@@ -28,6 +28,13 @@ echo "$input" > "$PAYLOAD_DUMP" 2>/dev/null || true
 hook_event=$(echo "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)
 cwd=$(echo "$input" | jq -r '.cwd // empty' 2>/dev/null)
 
+# 提取通知专属字段（Notification hook 通常带 message；不同版本字段名可能不同，全取）
+message=$(echo "$input" | jq -r '.message // empty' 2>/dev/null)
+reason=$(echo "$input" | jq -r '.reason // empty' 2>/dev/null)
+title=$(echo "$input" | jq -r '.title // empty' 2>/dev/null)
+# 剩余未知字段（排除已知字段后），用 jq 列出来，便于消息里带上更多上下文
+extra_fields=$(echo "$input" | jq -r 'to_entries | map(select(.key | IN("hook_event_name","cwd","message","reason","title","session_id","transcript_path","permission_mode") | not)) | .[] | "  \(.key): \(.value)"' 2>/dev/null | head -20)
+
 # 读 key：source ~/.claude/.env（set -a 让变量进环境），再取 WECHAT_WEBHOOK_KEY
 if [[ -f "$ENV_FILE" ]]; then
   set -a
@@ -41,16 +48,42 @@ if [[ -z "$webhook_key" ]]; then
   exit 0
 fi
 
-# 组装消息文本（cwd 取短路径：用 ~ 替换 $HOME 减少噪音）
+# 组装 markdown 消息（企微 markdown 类型，支持标题/加粗/引用/颜色，比 text 美观）
+# cwd 取短路径：用 ~ 替换 $HOME 减少噪音
 short_cwd="$cwd"
 if [[ -n "$cwd" && -n "$HOME" ]]; then
   short_cwd="${cwd/#$HOME/~}"
 fi
 
-# 用 jq -Rs 构造企微 text 消息 JSON body（防转义错）
-msg_body=$(jq -n --arg text "Claude 需要你确认
-事件: ${hook_event:-Notification}
-目录: ${short_cwd:-未知}" '{msgtype:"text",text:{content:$text}}' 2>/dev/null)
+# 组装 markdown 内容：标题 + 通知文案（message/reason/title）+ 目录 + 额外字段
+# 每次通知内容随 payload 变化，非固定文案
+md_lines=("## 🔔 Claude 通知")
+# 通知主体：优先 message，否则 reason，否则 title，都没有则给通用提示
+if [[ -n "$message" ]]; then
+  md_lines+=("**内容：** <font color=\"warning\">${message}</font>")
+elif [[ -n "$reason" ]]; then
+  md_lines+=("**原因：** <font color=\"warning\">${reason}</font>")
+elif [[ -n "$title" ]]; then
+  md_lines+=("**标题：** <font color=\"warning\">${title}</font>")
+else
+  md_lines+=("> <font color=\"comment\">Claude 正在等你确认</font>")
+fi
+# 次要字段（若 message 与 reason 都有，把另一个也带上）
+[[ -n "$reason" && -n "$message" ]] && md_lines+=("**原因：** ${reason}")
+[[ -n "$title" && -n "$message" ]] && md_lines+=("**标题：** ${title}")
+# 目录用引用风格
+md_lines+=("> **目录：** \`${short_cwd:-未知}\`")
+# 额外字段（非已知字段），用代码块风格列出
+if [[ -n "$extra_fields" ]]; then
+  md_lines+=("**其他：**")
+  md_lines+=("\`\`\`")
+  md_lines+=("$extra_fields")
+  md_lines+=("\`\`\`")
+fi
+md=$(printf '%s\n' "${md_lines[@]}")
+
+# 用 jq -Rs 构造企微 markdown 消息 JSON body（防转义错）
+msg_body=$(jq -n --arg content "$md" '{msgtype:"markdown",markdown:{content:$content}}' 2>/dev/null)
 
 if [[ -z "$msg_body" ]]; then
   exit 0
