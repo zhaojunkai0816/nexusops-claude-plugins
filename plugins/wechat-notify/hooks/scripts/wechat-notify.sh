@@ -56,27 +56,29 @@ if [[ -n "$cwd" && -n "$HOME" ]]; then
 fi
 
 # 组装 markdown 内容：标题 + 通知文案（message/reason/title）+ 目录 + 额外字段
-# 配色克制：主体用 comment 灰 + 加粗，不用刺眼高亮色（nexusops "色彩是信号不是装饰"）
-# 每次通知内容随 payload 变化，非固定文案
-md_lines=("## 🔔 Claude 通知")
+# 配色克制：主体加粗，状态码用 warning 色（需关注信号），目录 comment 灰弱化
+# 字段标签用行内代码做"标签化"，比"内容:"更结构化
+md_lines=("## 🔔 Claude 通知" "")
 # 通知主体：优先 message，否则 reason，否则 title，都没有则给通用提示
 if [[ -n "$message" ]]; then
-  md_lines+=("**内容：** ${message}")
+  md_lines+=("\`内容\` ${message}")
 elif [[ -n "$reason" ]]; then
-  md_lines+=("**原因：** ${reason}")
+  md_lines+=("\`原因\` <font color=\"warning\">${reason}</font>")
 elif [[ -n "$title" ]]; then
-  md_lines+=("**标题：** ${title}")
+  md_lines+=("\`标题\` ${title}")
 else
   md_lines+=("> <font color=\"comment\">Claude 正在等你确认</font>")
 fi
-# 次要字段（若 message 与 reason 都有，把另一个也带上）
-[[ -n "$reason" && -n "$message" ]] && md_lines+=("**原因：** ${reason}")
-[[ -n "$title" && -n "$message" ]] && md_lines+=("**标题：** ${title}")
-# 目录用引用风格 + 行内代码
-md_lines+=("> **目录：** \`${short_cwd:-未知}\`")
+# 次要字段（若 message 与 reason 都有，把另一个也带上，reason 用 warning 信号色）
+[[ -n "$reason" && -n "$message" ]] && md_lines+=("\`原因\` <font color=\"warning\">${reason}</font>")
+[[ -n "$title" && -n "$message" ]] && md_lines+=("\`标题\` ${title}")
+# 目录弱化：comment 灰 + 行内代码，放底部
+md_lines+=("")
+md_lines+=("<font color=\"comment\">目录 \`${short_cwd:-未知}\`</font>")
 # 额外字段（非已知字段），用代码块风格列出
 if [[ -n "$extra_fields" ]]; then
-  md_lines+=("**其他：**")
+  md_lines+=("")
+  md_lines+=("\`其他\`")
   md_lines+=("\`\`\`")
   md_lines+=("$extra_fields")
   md_lines+=("\`\`\`")

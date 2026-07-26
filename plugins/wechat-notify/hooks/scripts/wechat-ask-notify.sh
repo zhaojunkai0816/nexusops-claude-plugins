@@ -59,31 +59,46 @@ except Exception:
 questions = data.get('tool_input', {}).get('questions', []) or []
 if not questions:
     sys.exit(0)
-lines = ['## ❓ Claude 在问你']
+lines = ['## ❓ Claude 在问你', '']
 for i, q in enumerate(questions, 1):
     header = q.get('header', '')
     question = q.get('question', '')
     multi = q.get('multiSelect', False)
-    # 问题标题（header 作为小标题，question 作为正文）
+    # 问题 header 用 ### 副标题区分层级（比加粗更有结构）
     if header:
-        lines.append(f'**{i}. {header}**' + ('（可多选）' if multi else ''))
+        title = f'### {i}. {header}'
+        if multi:
+            title += ' <font color=\"comment\">（可多选）</font>'
+        lines.append(title)
+    # question 用引用做问题描述
     if question:
         lines.append(f'> {question}')
-    # 选项列表
+    lines.append('')  # 问题描述与选项之间空行
+    # 选项列表：label 加粗，(推荐) 用 info 绿色标识，description 用 comment 灰弱化
     options = q.get('options', []) or []
     for opt in options:
         label = opt.get('label', '')
         desc = opt.get('description', '')
-        if label:
-            line = f'- **{label}**'
-            if desc:
-                line += f' — {desc}'
-            lines.append(line)
+        if not label:
+            continue
+        # (推荐) 标识用 info 绿色，是"推荐"信号色
+        if '推荐' in label:
+            label_part = f'**{label.replace(\"(推荐)\", \"\")}** <font color=\"info\">推荐</font>'
+        else:
+            label_part = f'**{label}**'
+        if desc:
+            line = f'- {label_part} <font color=\"comment\">— {desc}</font>'
+        else:
+            line = f'- {label_part}'
+        lines.append(line)
+    if i < len(questions):
+        lines.append('')  # 问题之间空行分隔
 cwd = data.get('cwd', '')
 if cwd and cwd.startswith('$HOME'):
     cwd = '~' + cwd[len('$HOME'):]
 if cwd:
-    lines.append(f'> **目录：** \`{cwd}\`')
+    lines.append('')
+    lines.append(f'<font color=\"comment\">目录 \`{cwd}\`</font>')
 print('\n'.join(lines))
 " 2>/dev/null) || exit 0
 
