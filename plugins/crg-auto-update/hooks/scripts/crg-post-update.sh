@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # crg-post-update.sh —— PostToolUse hook：读配置路由到对应仓库做 CRG 增量更新
 #
-# 读 .claude/crg-auto-update.yaml 配置（纯 YAML，Python pyyaml 解析），按 mode 路由：
+# 读 .claude/code-review-graph.yaml 配置（纯 YAML，Python pyyaml 解析），按 mode 路由：
 # - single：编辑文件在 repo_root 下 → update --repo <repo_root>
 # - multi：编辑文件按路径前缀匹配 workspace_root/repos[i] → update 该子仓库
 #
 # 配置缺失 / disabled / 不命中 → 静默退出，不阻塞 Claude 编辑操作。
 #
-# 配置文件格式（.claude/crg-auto-update.yaml，不进 git）：
+# 配置文件格式（.claude/code-review-graph.yaml，不进 git）：
 #   enabled: true
 #   mode: multi                          # single | multi
 #   workspace_root: /path/to/workspace   # multi：repos 子目录父路径
@@ -21,7 +21,7 @@
 set -uo pipefail
 
 # 配置文件路径（相对项目根，Claude 启动 cwd 是项目根）
-CONFIG_FILE=".claude/crg-auto-update.yaml"
+CONFIG_FILE=".claude/code-review-graph.yaml"
 
 # 配置文件不存在 → 未配置，静默退出
 if [[ ! -f "$CONFIG_FILE" ]]; then

@@ -13,7 +13,7 @@ metadata:
 - YAML 不是给 bash 解析设计的，标量还行，列表/嵌套就难。
 
 **正确方案（crg-auto-update 用）：**
-- 配置文件 `.claude/crg-auto-update.yaml`（纯 YAML，无 `---` 包裹），不进 git。
+- 配置文件 `.claude/code-review-graph.yaml`（纯 YAML，无 `---` 包裹），不进 git。文件名用工具名（code-review-graph）而非插件名，一眼看懂管什么。
 - 脚本调 Python 一次性解析输出所需字段，bash 接收：
   ```bash
   PARSED=$(python3 -c "

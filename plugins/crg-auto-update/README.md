@@ -13,7 +13,7 @@ code-review-graph 图谱自动更新：编辑文件后按配置路由到对应�
 
 ## 配置
 
-在项目根建 `.claude/crg-auto-update.yaml`（不进 git）：
+在项目根建 `.claude/code-review-graph.yaml`（不进 git）：
 
 ### 多仓库模式（工作区含多个 sibling 仓库）
 
@@ -54,7 +54,7 @@ repo_root: /path/to/your/repo
 | `repos` | multi | 子目录名列表（YAML 多行列表） |
 | `repo_root` | single | 唯一仓库根路径 |
 
-> 配置用纯 YAML（非 frontmatter），Python `pyyaml` 解析。比 bash sed/awk 解析 YAML 稳，避免多行列表缩进坑。配置文件不进 git（项目 `.gitignore` 排除 `.claude/crg-auto-update.yaml`）。
+> 配置用纯 YAML（非 frontmatter），Python `pyyaml` 解析。比 bash sed/awk 解析 YAML 稳，避免多行列表缩进坑。配置文件不进 git（项目 `.gitignore` 排除 `.claude/code-review-graph.yaml`）。
 
 ## 前置依赖
 
