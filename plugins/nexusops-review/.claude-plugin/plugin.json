@@ -1,0 +1,8 @@
+{
+  "name": "nexusops-review",
+  "version": "0.1.0",
+  "description": "NexusOps 规则审查：加载项目本地 .claude/rules/ 逐条核对代码/文档，对话输出报告 + 落档 .claude/review-reports/。一套 skill 服务 nexusops devops 与 test-ledger（规则跟项目走，skill 不复制规则内容）",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

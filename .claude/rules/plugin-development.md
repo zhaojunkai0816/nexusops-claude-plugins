@@ -9,16 +9,20 @@ nexusops-plugins/
 ├── .claude-plugin/marketplace.json    # marketplace 清单（所有插件注册在这）
 ├── plugins/<plugin-name>/             # 每个插件一个子目录
 │   ├── .claude-plugin/plugin.json
-│   └── hooks/...
+│   └── hooks/ 或 skills/...
 └── README.md                           # 插件列表 + 安装说明
 ```
 
 - **新增插件**：`plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项（`name`/`source`/`description`/`version`）+ 更新根 README 插件列表。
-- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`，唯一、小写连字符。
+- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`nexusops-review`，唯一、小写连字符。
 
-## 二、hook 型插件最简结构
+## 二、插件形态：hook 型 + skill 型
 
-本仓库插件都是 **hook 型**（非 MCP server 型），最简结构：
+本仓库插件两种形态，按任务性质选：
+
+### hook 型（事件驱动自动跑）
+
+bash 脚本响应 Claude 事件（PostToolUse/SessionStart/Notification 等），适合**无需语义理解**的自动化（发通知、跑 CRG 增量更新、lint 级模式匹配）。最简结构：
 
 ```
 plugins/<name>/
@@ -29,11 +33,36 @@ plugins/<name>/
 └── README.md
 ```
 
-- **不造 npm 包式结构**（package.json/rollup/tsconfig 那是 MCP server 型，太重）。
 - **hooks.json 用 `${CLAUDE_PLUGIN_ROOT}`** 可移植路径，**禁**写死绝对路径：
   ```json
   "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/xxx.sh"
   ```
+
+### skill 型（主动调用，LLM 语义任务）
+
+用户 `/插件名:skill名` 主动触发，Claude 加载 SKILL.md 按指令执行，适合**需要语义理解**的任务（规则审查、代码生成、流程编排）。最简结构：
+
+```
+plugins/<name>/
+├── .claude-plugin/plugin.json          # name + version + description + author
+├── skills/
+│   └── <skill-name>/SKILL.md           # frontmatter + 指令正文
+└── README.md
+```
+
+- **SKILL.md frontmatter**：`name`/`description`（三人称 + 强触发短语）/`argument-hint`/`allowed-tools`。
+- **skill 不自带知识副本**：涉及项目规则的任务（如审查），skill 只写流程指令，规则真相源在项目 `.claude/rules/`，一套 skill 装多项目各自读各自规则，不漂移。
+- **正文对 Claude 写指令**（祈使句），不是写给用户看。
+
+### 选型判据
+
+- 任务靠**模式匹配 / bash** 能做 → hook 型
+- 任务需要 **LLM 理解规则 / 语义** → skill 型
+- 两者都需要（如改 .tsx 后自动扫红线 + 主动深审）→ 混合（skill 为主 + hook 兜底）
+
+### 共同约束
+
+- **不造 npm 包式结构**（package.json/rollup/tsconfig 那是 MCP server 型，hook 型 / skill 型都不需要）。
 
 ## 三、配置与代码分离（凭据隔离）
 
@@ -81,7 +110,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**插件代码/文档/待续清单写真实凭据值（占位符代替）。
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
-- **禁**npm 包式结构（hook 型插件不需要 package.json/rollup）。
+- **禁**npm 包式结构（hook 型/skill 型都不需要 package.json/rollup/tsconfig，那是 MCP server 型才需要）。
 - **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**commit 加 AI 署名 trailer。
 
@@ -89,11 +118,11 @@ hook 脚本**绝不阻塞 Claude 操作**：
 
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case 命名。
 - [ ] `marketplace.json` 加了该项 + 根 README 插件列表更新。
-- [ ] `plugin.json` + `hooks/hooks.json` 齐全，JSON 合法。
-- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径。
+- [ ] `plugin.json` 齐全且 JSON 合法；hook 型有 `hooks/hooks.json`，skill 型有 `skills/<name>/SKILL.md`（frontmatter 齐全）。
+- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径（hook 型）。
 - [ ] 凭据（若有）放 `~/.claude/`，插件代码不存 key，文档用占位符。
 - [ ] 可配置行为：凭据用 `~/.claude/.env`（source），复杂配置用 `.claude/<plugin>.yaml`（Python pyyaml）；配置缺失/disabled 静默退出。
-- [ ] hook 脚本失败静默 exit 0，不阻塞 Claude。
+- [ ] hook 脚本失败静默 exit 0，不阻塞 Claude（hook 型）。
 - [ ] dev 开发完合 master，push 两分支。
 - [ ] 提交前扫凭据残留；commit 无 AI 署名。
 - [ ] 改动 push 后告诉用户重启 Claude 才生效。

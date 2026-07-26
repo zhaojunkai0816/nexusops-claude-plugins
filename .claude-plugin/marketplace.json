@@ -15,6 +15,12 @@
       "source": "./plugins/crg-auto-update",
       "description": "code-review-graph 图谱自动更新：PostToolUse 按配置路由子仓库增量更新 + SessionStart 自启 daemon",
       "version": "0.1.0"
+    },
+    {
+      "name": "nexusops-review",
+      "source": "./plugins/nexusops-review",
+      "description": "NexusOps 规则审查：加载项目本地 .claude/rules/ 逐条核对代码/文档，对话输出报告 + 落档（一套 skill 服务 nexusops devops 与 test-ledger）",
+      "version": "0.1.0"
     }
   ]
 }
