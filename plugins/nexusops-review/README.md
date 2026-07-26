@@ -19,8 +19,9 @@ NexusOps 规则审查插件——加载项目本地 `.claude/rules/` 逐条核�
 | `uiux-review` | 前端代码（`.tsx`/`.ts`/`.css`/`.less`） | `.claude/rules/react-*.md`（design-values/tailwind/table-layout/code-organization/api-placement/comment） |
 | `backend-review` | 后端 Java（`.java`） | `.claude/rules/java-*.md`（code-style/validation/error-response/logging）+ `known-bad-patterns.md` |
 | `requirements-review` | 需求文档（`_index.md`/`story-*.md`/`spec/*.md`） | `.claude/rules/requirements-lifecycle.md`（目录分流/产品视角/三层结构/卡片优先/生命周期） |
+| `pytest-review` | pytest 用例（`tests/`/`ao/`/`services/`/`data/factories/`/`models/`） | `.claude/rules/pytest-*.md`（ao-layer/assertion/allure/db-assertion/test-structure/model，按项目实际有的核对） |
 
-> 后续可继续加：`pytest-review`（审用例）、`doc-architecture-review`（审架构文档）。
+> 后续可继续加：`doc-architecture-review`（审架构文档）。
 
 ## 用法
 
@@ -46,6 +47,16 @@ NexusOps 规则审查插件——加载项目本地 `.claude/rules/` 逐条核�
 /nexusops-review:requirements-review docs/requirements/epic-workspace   # 审指定 epic
 /nexusops-review:requirements-review docs/requirements/epic-workspace/feature-workspace-lifecycle/story-create.md  # 审单 story
 ```
+
+### 审 pytest 用例
+
+```
+/nexusops-review:pytest-review                                          # 审 git diff 改动
+/nexusops-review:pytest-review tests/epic_workspace_management          # 审指定 epic
+/nexusops-review:pytest-review ao/platform/user_ao.py                    # 审单 AO 文件
+```
+
+> 不同项目 pytest 规则集不同（nexusops 6 个、test-ledger 仅 test-structure），skill 按项目实际有的规则核对，缺的不凭记忆补。
 
 ### 报告形态
 
