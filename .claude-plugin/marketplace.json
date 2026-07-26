@@ -1,0 +1,14 @@
+{
+  "name": "nexusops-plugins",
+  "owner": {
+    "name": "zhaojunkai"
+  },
+  "plugins": [
+    {
+      "name": "wechat-notify",
+      "source": "./plugins/wechat-notify",
+      "description": "Claude Code 需要确认时发企业微信群通知（Notification hook → 企微 webhook）",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "Notification": [
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/wechat-notify.sh",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

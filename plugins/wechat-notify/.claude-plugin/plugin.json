@@ -1,0 +1,8 @@
+{
+  "name": "wechat-notify",
+  "version": "0.1.0",
+  "description": "Claude Code 需要确认时发企业微信群通知（Notification hook → 企微 webhook）",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}
