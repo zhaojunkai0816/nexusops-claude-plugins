@@ -7,6 +7,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。
 | 插件 | 说明 |
 | --- | --- |
 | [wechat-notify](plugins/wechat-notify/) | Claude Code 需要确认时发企业微信群通知（Notification hook → 企微 webhook） |
+| [crg-auto-update](plugins/crg-auto-update/) | code-review-graph 图谱自动更新（PostToolUse 路由子仓库 + SessionStart 自启 daemon） |
 
 ## 安装
 

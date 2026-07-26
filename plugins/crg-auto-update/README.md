@@ -1,0 +1,77 @@
+# crg-auto-update
+
+code-review-graph 图谱自动更新：编辑文件后按配置路由到对应子仓库做增量更新，会话开始时自动拉起 daemon。
+
+## 工作原理
+
+```
+编辑文件 → PostToolUse hook → 读 .claude/crg-auto-update.local.md 配置
+        → 按 mode 路由（single 直接 update / multi 前缀匹配子仓库）→ CRG incremental update
+
+会话开始 → SessionStart hook → 检查 daemon 状态 → 未运行则自动 daemon start
+```
+
+## 配置
+
+在项目根建 `.claude/crg-auto-update.local.md`（不进 git，.local.md 约定）：
+
+### 多仓库模式（工作区含多个 sibling 仓库）
+
+```markdown
+---
+enabled: true
+mode: multi
+workspace_root: /Users/zhaojunkai/Code/nexusops
+repos:
+  - nexusops-base
+  - nexusops-devops-common
+  - nexusops-devops-gateway
+  - nexusops-devops-platform
+  - nexusops-devops-test
+  - nexusops-devops-react
+  - nexusops-devops-pytest
+  - nexusops-pytest
+---
+```
+
+编辑文件按路径前缀匹配 `workspace_root/repos[i]`，命中则对该子仓库跑 `code-review-graph update --skip-flows`。
+
+### 单仓库模式
+
+```markdown
+---
+enabled: true
+mode: single
+repo_root: /path/to/your/repo
+---
+```
+
+编辑文件在 `repo_root` 下时，直接对该仓库 update。
+
+## 字段说明
+
+| 字段 | 适用模式 | 说明 |
+| --- | --- | --- |
+| `enabled` | 两者 | `true` 启用，缺省/`false` 静默退出 |
+| `mode` | — | `single` 或 `multi` |
+| `workspace_root` | multi | repos 子目录的父路径 |
+| `repos` | multi | 子目录名列表（多行 YAML 列表） |
+| `repo_root` | single | 唯一仓库根路径 |
+
+## 前置依赖
+
+- 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。
+- 多仓库模式：各子仓库已 `code-review-graph register` + `build` + `daemon add`（见项目 memory `crg-multi-repo-setup`）。
+- 单仓库模式：`repo_root` 已 register + build。
+
+## 安装
+
+见仓库根 [README.md](../../README.md)，启用 `crg-auto-update@nexusops-plugins`。
+
+## 设计要点
+
+- **配置与代码分离**：仓库列表在 `.local.md`（用户本地、不进 git），脚本只读配置不存配置。
+- **失败静默**：配置缺失/disabled/命令失败都不报错、不阻塞 Claude（hook 失败不应影响编辑操作）。
+- **daemon 自启通用**：SessionStart hook 不依赖仓库配置（daemon watch config 持久在 `~/.code-review-graph/`），只负责拉起 daemon。
+- **路由复用**：多仓库前缀匹配逻辑源自 nexusops 工作区已验证的脚本。
+- **Bash 不触发**：PostToolUse 只挂 Edit|Write（Bash 无 file_path 无法路由，靠 daemon 2s 轮询兜底）。

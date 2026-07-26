@@ -9,6 +9,12 @@
       "source": "./plugins/wechat-notify",
       "description": "Claude Code 需要确认时发企业微信群通知（Notification hook → 企微 webhook）",
       "version": "0.1.0"
+    },
+    {
+      "name": "crg-auto-update",
+      "source": "./plugins/crg-auto-update",
+      "description": "code-review-graph 图谱自动更新：PostToolUse 按配置路由子仓库增量更新 + SessionStart 自启 daemon",
+      "version": "0.1.0"
     }
   ]
 }
