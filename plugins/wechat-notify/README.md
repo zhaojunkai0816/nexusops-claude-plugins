@@ -10,17 +10,16 @@ Claude 需要确认 → Notification hook → wechat-notify.sh → curl 企微 w
 
 ## 配置 webhook key
 
-key **不进任何 git 仓库**，放用户全局目录（跨项目复用，天然隔离）：
+key **不进任何 git 仓库**，放用户全局 `.env`（跨项目复用，天然隔离）：
 
 ```bash
-mkdir -p ~/.claude/hooks
-printf '你的企微机器人key\n' > ~/.claude/hooks/wechat-webhook-key.txt
-chmod 600 ~/.claude/hooks/wechat-webhook-key.txt
+printf 'WECHAT_WEBHOOK_KEY=<你的企微机器人key>\n' > ~/.claude/.env
+chmod 600 ~/.claude/.env
 ```
 
-也可设环境变量 `WECHAT_WEBHOOK_KEY`（脚本先读 env，再 fallback 读该文件）。
+脚本 source `~/.claude/.env` 读 `WECHAT_WEBHOOK_KEY`。
 
-> 企微机器人 key 泄露 = 谁都能往群里发消息，故不入 git。
+> 企微机器人 key 泄露 = 谁都能往群里发消息，故不入 git。`~/.claude/` 不在任何 git 仓库下。
 
 ## 消息内容
 
@@ -41,7 +40,7 @@ Claude 需要你确认
 ## 设计要点
 
 - **只挂 Notification**：Claude 需要用户注意/确认时触发，正是"需要确认时通知"的语义。
-- **key 与代码分离**：key 在 `~/.claude/hooks/`，插件代码不存 key。
+- **key 与代码分离**：key 在 `~/.claude/.env`（`WECHAT_WEBHOOK_KEY`），插件代码不存 key。
 - **失败静默**：key 缺失或 curl 失败都不报错、不阻塞 Claude（hook 失败不应影响 Claude 本身的通知机制）。
 - **超时兜底**：curl `--max-time 5`，防网络卡住拖慢 Claude。
 - **可移植路径**：hook command 用 `${CLAUDE_PLUGIN_ROOT}`，不写死绝对路径。

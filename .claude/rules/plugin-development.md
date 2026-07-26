@@ -44,14 +44,15 @@ plugins/<name>/
 - README / 文档 / 待续清单用占位符，**禁**写真实凭据值。
 - 详见 memory `wechat-notify-key-separation`。
 
-## 四、可配置行为用 .local.md frontmatter
+## 四、可配置行为分两种载体
 
 插件行为需用户配置（如 crg-auto-update 的单/多仓库）时：
 
-- 配置文件 `.claude/<plugin-name>.local.md`（项目根，YAML frontmatter，**不进 git**）。
-- 脚本用 sed/awk 解析 frontmatter；列表字段用**多行 YAML 格式**，禁内联数组（解析脆）。
-- 配置缺失 / `enabled: false` → 静默退出，不报错。
-- 详见 memory `frontmatter-yaml-list-parsing` + rule `frontmatter-config.md`。
+- **简单标量凭据**（key/token）→ `~/.claude/.env`，bash `source` 读。
+- **复杂结构配置**（列表/嵌套/多字段）→ `.claude/<plugin>.yaml`（项目根，纯 YAML），Python `pyyaml` 解析。
+- 两种都**不进 git**（.env 在 `~/.claude/`，yaml 在项目根 .gitignore 排除）。
+- 配置缺失 / `enabled: false` / 语法错 → 静默退出，不报错。
+- 详见 rule `plugin-config.md` + memory `config-yaml-python-parsing`、`wechat-notify-key-separation`。
 
 ## 五、失败静默（硬约束）
 
@@ -81,7 +82,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**npm 包式结构（hook 型插件不需要 package.json/rollup）。
-- **禁**frontmatter 列表用内联数组（多行 YAML 格式）。
+- **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**commit 加 AI 署名 trailer。
 
 ## Checklist（新增/改动插件时）
@@ -91,7 +92,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - [ ] `plugin.json` + `hooks/hooks.json` 齐全，JSON 合法。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径。
 - [ ] 凭据（若有）放 `~/.claude/`，插件代码不存 key，文档用占位符。
-- [ ] 可配置行为走 `.local.md` frontmatter，配置缺失/disabled 静默退出。
+- [ ] 可配置行为：凭据用 `~/.claude/.env`（source），复杂配置用 `.claude/<plugin>.yaml`（Python pyyaml）；配置缺失/disabled 静默退出。
 - [ ] hook 脚本失败静默 exit 0，不阻塞 Claude。
 - [ ] dev 开发完合 master，push 两分支。
 - [ ] 提交前扫凭据残留；commit 无 AI 署名。

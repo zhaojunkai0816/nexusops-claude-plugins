@@ -13,12 +13,11 @@ code-review-graph 图谱自动更新：编辑文件后按配置路由到对应�
 
 ## 配置
 
-在项目根建 `.claude/crg-auto-update.local.md`（不进 git，.local.md 约定）：
+在项目根建 `.claude/crg-auto-update.yaml`（不进 git）：
 
 ### 多仓库模式（工作区含多个 sibling 仓库）
 
-```markdown
----
+```yaml
 enabled: true
 mode: multi
 workspace_root: /Users/zhaojunkai/Code/nexusops
@@ -31,19 +30,16 @@ repos:
   - nexusops-devops-react
   - nexusops-devops-pytest
   - nexusops-pytest
----
 ```
 
 编辑文件按路径前缀匹配 `workspace_root/repos[i]`，命中则对该子仓库跑 `code-review-graph update --skip-flows`。
 
 ### 单仓库模式
 
-```markdown
----
+```yaml
 enabled: true
 mode: single
 repo_root: /path/to/your/repo
----
 ```
 
 编辑文件在 `repo_root` 下时，直接对该仓库 update。
@@ -55,8 +51,10 @@ repo_root: /path/to/your/repo
 | `enabled` | 两者 | `true` 启用，缺省/`false` 静默退出 |
 | `mode` | — | `single` 或 `multi` |
 | `workspace_root` | multi | repos 子目录的父路径 |
-| `repos` | multi | 子目录名列表（多行 YAML 列表） |
+| `repos` | multi | 子目录名列表（YAML 多行列表） |
 | `repo_root` | single | 唯一仓库根路径 |
+
+> 配置用纯 YAML（非 frontmatter），Python `pyyaml` 解析。比 bash sed/awk 解析 YAML 稳，避免多行列表缩进坑。配置文件不进 git（项目 `.gitignore` 排除 `.claude/crg-auto-update.yaml`）。
 
 ## 前置依赖
 

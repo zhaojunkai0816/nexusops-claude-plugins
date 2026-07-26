@@ -5,8 +5,7 @@
 # 让用户不在终端前也能收到提醒。
 #
 # 设计要点：
-# - key 不进任何 git：先读 $WECHAT_WEBHOOK_KEY，再 fallback ~/.claude/hooks/wechat-webhook-key.txt，
-#   都无则静默退出（不报错、不阻塞 Claude）。
+# - key 不进任何 git：放 ~/.claude/.env（WECHAT_WEBHOOK_KEY=xxx），脚本 source 该文件读 env。
 # - 失败静默：hook 失败绝不影响 Claude 本身的通知机制，全程 || true + stderr 重定向。
 # - 超时兜底：curl --max-time 5，防网络卡住拖慢 Claude。
 # - payload 字段：hook_event_name / cwd 通用确定有；Notification 特有 message 字段待实测，
@@ -15,7 +14,7 @@
 set -uo pipefail
 
 WEBHOOK_URL_BASE="https://qyapi.weixin.qq.com/cgi-bin/webhook/send"
-KEY_FILE="$HOME/.claude/hooks/wechat-webhook-key.txt"
+ENV_FILE="$HOME/.claude/.env"
 PAYLOAD_DUMP="$HOME/.claude/hooks/last-notification-payload.json"
 
 # 读 stdin（Notification payload JSON）
@@ -29,11 +28,13 @@ echo "$input" > "$PAYLOAD_DUMP" 2>/dev/null || true
 hook_event=$(echo "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)
 cwd=$(echo "$input" | jq -r '.cwd // empty' 2>/dev/null)
 
-# 读 key：先 env，再 fallback 文件
-webhook_key="${WECHAT_WEBHOOK_KEY:-}"
-if [[ -z "$webhook_key" && -f "$KEY_FILE" ]]; then
-  webhook_key=$(head -1 "$KEY_FILE" 2>/dev/null | tr -d '[:space:]')
+# 读 key：source ~/.claude/.env（set -a 让变量进环境），再取 WECHAT_WEBHOOK_KEY
+if [[ -f "$ENV_FILE" ]]; then
+  set -a
+  . "$ENV_FILE" 2>/dev/null || true
+  set +a
 fi
+webhook_key="${WECHAT_WEBHOOK_KEY:-}"
 
 # key 缺失则静默退出（不报错、不阻塞 Claude）
 if [[ -z "$webhook_key" ]]; then
