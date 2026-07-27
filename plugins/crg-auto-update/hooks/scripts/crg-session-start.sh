@@ -17,7 +17,32 @@ set -uo pipefail
 status_output=$(code-review-graph daemon status 2>&1)
 
 if echo "$status_output" | grep -qE "^Daemon:\s+running"; then
-  # 已在跑，无需操作
+  # 已在跑。额外自检：若项目配了 code-review-graph.yaml 但子仓库不在 daemon watch 列表，
+  # 打印提示到 stderr（不阻塞会话，但让用户看见——避免"daemon 在跑却空覆盖"的静默坑）。
+  CONFIG_FILE=".claude/code-review-graph.yaml"
+  if [[ -f "$CONFIG_FILE" ]]; then
+    # 解析配置的子仓库路径，比对 daemon status 的 watch 列表
+    REPOS_JSON=$(python3 -c "
+import yaml, sys
+try:
+    c = yaml.safe_load(open('$CONFIG_FILE'))
+except Exception:
+    sys.exit(1)
+if not c or c.get('enabled') is not True:
+    sys.exit(1)
+ws = (c.get('workspace_root') or '').rstrip('/')
+for r in (c.get('repos') or []):
+    print(f'{ws}/{r}')
+" 2>/dev/null)
+    if [[ -n "$REPOS_JSON" ]]; then
+      while IFS= read -r repo_path; do
+        [[ -z "$repo_path" ]] && continue
+        if ! echo "$status_output" | grep -qF "$repo_path"; then
+          echo "[crg] daemon running but $repo_path not watched — run /crg-setup or /crg-doctor" >&2
+        fi
+      done <<< "$REPOS_JSON"
+    fi
+  fi
   exit 0
 fi
 

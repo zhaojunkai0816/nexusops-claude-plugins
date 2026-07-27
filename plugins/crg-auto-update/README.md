@@ -5,11 +5,26 @@ code-review-graph 图谱自动更新：编辑文件后按配置路由到对应�
 ## 工作原理
 
 ```
-编辑文件 → PostToolUse hook → 读 .claude/crg-auto-update.local.md 配置
+编辑文件 → PostToolUse hook → 读 .claude/code-review-graph.yaml 配置
         → 按 mode 路由（single 直接 update / multi 前缀匹配子仓库）→ CRG incremental update
 
 会话开始 → SessionStart hook → 检查 daemon 状态 → 未运行则自动 daemon start
+                              → 已运行但配置的子仓库未监听 → stderr 打印提示（跑 /crg-setup 或 /crg-doctor）
 ```
+
+## Slash Commands
+
+插件提供两个 slash command，在 Claude Code 对话里输入即可：
+
+### `/crg-setup` —— 首次接入一键建图
+
+读项目 `.claude/code-review-graph.yaml`，对每个子仓库执行 `register` + `build` + `daemon add`，重启 daemon 拉起 watcher，验证图谱非空与 watcher alive。新项目第一次用 CRG 跑这个，避免漏步导致图谱空覆盖。
+
+### `/crg-doctor` —— 一键诊断
+
+逐项检查 daemon 运行 / 配置就绪 / 子仓库已注册 / 图谱非空 / watcher alive 五项，输出 ✅/❌ 表 + 修复建议。图谱异常时跑这个定位问题。
+
+> 两个命令都是只读 + 按提示执行，不会动其他项目的已注册仓库。
 
 ## 配置
 
