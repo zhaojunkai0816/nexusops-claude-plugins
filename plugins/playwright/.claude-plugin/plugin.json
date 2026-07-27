@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "playwright",
+  "version": "0.1.0",
+  "description": "Playwright UI 自动化原子能力：ui-tester agent + UI 自动化方法论 skill（选器/web-first 断言/稳定性/失败分类）。独立用，未接入 feature-e2e-dev 引擎",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

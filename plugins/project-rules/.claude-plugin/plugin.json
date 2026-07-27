@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "project-rules",
+  "version": "0.1.0",
+  "description": "项目通用协作规范 skill：协作契约（Design by Contract + 置信度路由 + SOP）+ memory 约定 + 版本规范 + 验证门禁 + known-bad-patterns 陷阱清单（5 个 reference）。不含 agent，纯规范",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

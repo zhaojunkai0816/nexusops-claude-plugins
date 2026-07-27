@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "devops",
+  "version": "0.1.0",
+  "description": "DevOps 交付原子能力：devops-engineer agent + 部署/CI-CD 方法论 skill。项目专属部署规则（compose 全栈 vs standalone）留项目本地维护，插件不 sync",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

@@ -1,5 +1,6 @@
 {
   "name": "nexusops-plugins",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知/图谱/审查）+ 原子能力插件（编码/测试/设计/DevOps 规范与 agent）+ feature-e2e-dev 业务引擎编排端到端开发",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -17,9 +18,69 @@
       "version": "0.2.2"
     },
     {
-      "name": "nexusops-review",
-      "source": "./plugins/nexusops-review",
-      "description": "NexusOps 规则审查：加载项目本地 .claude/rules/ 逐条核对代码/文档，对话输出报告 + 落档（一套 skill 服务 nexusops devops 与 test-ledger）",
+      "name": "java-coding",
+      "source": "./plugins/java-coding",
+      "description": "Java 后端编码原子能力：backend-developer/tech-lead agent + 编码方法论 skill + java-validation/java-logging 规范 skill + java-code-style reference。供 feature-e2e-dev 编排调用",
+      "version": "0.1.0"
+    },
+    {
+      "name": "react-coding",
+      "source": "./plugins/react-coding",
+      "description": "React 前端编码原子能力：frontend-developer/ux-designer/ux-reviewer agent + 前端方法论 skill + react-api-placement/react-design-values reference。供 feature-e2e-dev 编排调用",
+      "version": "0.1.0"
+    },
+    {
+      "name": "project-rules",
+      "source": "./plugins/project-rules",
+      "description": "项目通用协作规范 skill：协作契约（Design by Contract + 置信度路由 + SOP）+ memory 约定 + 版本规范 + 验证门禁 + known-bad-patterns 陷阱清单（5 个 reference）。不含 agent，纯规范",
+      "version": "0.1.0"
+    },
+    {
+      "name": "pytest",
+      "source": "./plugins/pytest",
+      "description": "pytest 接口自动化原子能力：qa-engineer agent + api-test-method 方法论 skill（含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。供 feature-e2e-dev 编排调用",
+      "version": "0.1.0"
+    },
+    {
+      "name": "playwright",
+      "source": "./plugins/playwright",
+      "description": "Playwright UI 自动化原子能力：ui-tester agent + UI 自动化方法论 skill（选器/web-first 断言/稳定性/失败分类）。独立用，未接入 feature-e2e-dev 引擎",
+      "version": "0.1.0"
+    },
+    {
+      "name": "code-review",
+      "source": "./plugins/code-review",
+      "description": "代码审查原子能力：code-reviewer agent + 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）",
+      "version": "0.1.0"
+    },
+    {
+      "name": "product-design",
+      "source": "./plugins/product-design",
+      "description": "产品设计原子能力：product-owner/business-analyst agent + 需求拆解方法论 skill（读项目本地 requirements-lifecycle + cases-e2e 判例）",
+      "version": "0.1.0"
+    },
+    {
+      "name": "devops",
+      "source": "./plugins/devops",
+      "description": "DevOps 交付原子能力：devops-engineer agent + 部署/CI-CD 方法论 skill（项目专属部署规则留项目本地，插件不 sync）",
+      "version": "0.1.0"
+    },
+    {
+      "name": "feature-e2e-dev",
+      "source": "./plugins/feature-e2e-dev",
+      "description": "功能开发业务引擎：/feature-e2e-dev 命令编排需求→设计→编码→测试→审查全链路，调度各原子插件的 agents（类似官方 feature-dev）",
+      "version": "0.1.0"
+    },
+    {
+      "name": "junit",
+      "source": "./plugins/junit",
+      "description": "JUnit5 单元测试写法原子 skill：测试类结构、@Nested 分组、@DisplayName、AssertJ 断言、Mockito 严格模式、契约回归、3 个范式（纯写法，不含覆盖率）",
+      "version": "0.1.0"
+    },
+    {
+      "name": "jacoco",
+      "source": "./plugins/jacoco",
+      "description": "JaCoCo 覆盖率原子 skill：接入父 pom、跑报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值（纯覆盖率，不含单测写法）",
       "version": "0.1.0"
     }
   ]

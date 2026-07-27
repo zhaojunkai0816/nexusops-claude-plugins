@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "jacoco",
+  "version": "0.1.0",
+  "description": "JaCoCo 覆盖率原子 skill：接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值。纯覆盖率，不含单测写法（查 junit 插件）",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

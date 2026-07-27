@@ -1,0 +1,217 @@
+# 文档体系规范（architecture / backlog / requirements / spec）
+
+> 文档放哪、怎么命名、怎么流转、什么风格、**什么视角**。本规则是「必须 / 禁止」。
+> 体系总览见项目文档目录的 README（若有）；产出模板不在这里重复——epic `_index.md` 走 `pm-prd` skill、story 走 `pm-story-split` skill，本规则只管**约定**。
+
+## 一、四个目录（按「实现状态 + 文档视角」分）
+
+### `backlog/` -- 需求池（方案未定 / 待讨论 / 可能不做）
+
+- **放什么**：**还没确认要做**的需求，三类：
+  - **讨论中**：还没想清楚--idea、草稿、模糊方向、待探讨的问题。
+  - **方案可变**：有雏形但方案随时可能推翻重做。
+  - **可能不做**：暂存备查、未必落地。
+- **结构**：自由（一句话 idea / 半成品草稿 / 待讨论草稿均可），不强求 epic-feature-story。
+- **去向**：**确认要做**时，迁入 `requirements/`（标「待实现」），用 pm 技能写规格。
+- **与 requirements 的分界**：分界线是「**是否已确认要做**」，不是「是否已动手开发」--确认要做（哪怕还没动手）就进 `requirements/` 标「待实现」；未确认 / 方案飘忽 / 可能不做就留 `backlog/`。
+
+### `requirements/` -- 需求规格（已确认要做 / 已开发）
+
+- **放什么**：**已确认要做**的需求（含「准备实现但还没动手」的）。强制 epic-feature-story 三层（见第四节）。
+- **三态**（epic `_index.md` 顶部标其一，见第七节）：`待实现` / `实现中` / `已实现`。
+- **视角**：产品视角（用户故事 + 验收标准 + 业务规则），**不掺代码实现**（见第三节）。
+- **红线**：还没确认要做的需求**绝不放** `requirements/`（放 `backlog/`）。
+
+### `spec/` -- 详细设计（feature 级实现细化）
+
+- **放什么**：feature 级的「怎么呈现」：交互结构、字段规格、状态机、文案、边界细节。
+- **视角**：实现视角，映射 feature / story（`feature-<name>.md` / `story-<name>.md`）。
+- **核心边界**：见第二节。
+
+### `architecture/` -- 架构与高阶设计（HLD）
+
+- **放什么**：系统整体长什么样。总体架构、技术栈、子系统 / 域设计、权限 / IDOR 等跨切面架构规范。
+- **视角**：技术蓝图，跨多个 epic / feature，不映射单个 story。
+
+> 判定口诀：**未确认要做 / 方案飘忽 -> `backlog/`；已确认要做（含准备实现）-> `requirements/`（标「待实现」起，+ `spec/` 写详细设计）；系统架构 -> `architecture/`。**
+>
+> 一句话总览：**`backlog/` 方案未定/待讨论 · `requirements/` 做什么（待实现/实现中/已实现）· `spec/` 怎么呈现 · `architecture/` 系统怎么构建。**
+
+## 二、story vs spec：最重要的边界
+
+`requirements/` 的 story 与 `spec/` 的详细设计分工，是新体系的核心：
+
+**story（`requirements/`）-- 讲「做什么」**
+
+- 用户故事（作为谁、我希望、以便）
+- 验收标准（业务行为：给定情境、用户操作，预期业务结果）
+- 业务规则（如「空间必须保留至少一名管理员」「项目只能从空间内创建」）
+
+**spec（`spec/`）-- 讲「怎么呈现」**
+
+- 字段规格（展示哪些字段、必填 / 类型 / 校验 / 默认值）
+- 交互结构（页面布局 / 点击流 / 弹窗抽屉）
+- 状态机、文案清单、边界细节（极限 / 并发 / 性能）
+
+> 一句话：**story 只说功能，spec 展开字段与限制。** story 的 AC 写不下的实现级细节，都进 `spec/`，不塞回 story。
+>
+> 反例：story 里写「创建用户表单含 userCode（必填 / 文本 / 全局唯一 / 大小写不敏感）、username、email…」-- 这是 spec 的内容，应移到 `spec/feature-<name>.md`，story 只写「管理员能创建用户」。
+
+## 三、requirements/ 是产品设计文档，不是技术实现文档
+
+`requirements/` 下的文档（`_index.md` / `story-*.md`）是**产品设计规格**，从**产品 / 用户视角**写，**不考虑代码实现**。这是 requirements 文档的灵魂，违反即错。
+
+**该写的（产品视角）**：
+
+- 用户故事（作为谁、我希望、以便）
+- 验收标准（业务行为：给定业务情境，用户操作，预期业务结果）
+- 业务规则（如「空间必须始终保留至少一名空间管理员」）
+- 筛选项、交互流程、异常的业务反馈
+
+**禁写的（代码实现）**：
+
+- ❌ 权限码（`organization:workspace:edit`、`workspace:user:add`）-- 产品文档写「需要空间管理员权限」，不写权限码
+- ❌ API 路径（`/workspace/{wid}/status`、`POST /batchDelete`）-- 写「批量启停空间」，不写接口
+- ❌ 类名 / 方法名（`GlobalRole`、`ensureWorkspaceRole`、`validateOwnership`、`SecurityScope`）-- 这些是代码，不是需求
+- ❌ 技术机制（scope 隔离、乐观锁、联删 `UserRole`、播种内置角色、Flyway 迁移）-- 实现方案归 `architecture/`，不归产品需求
+- ❌ DB 字段 / 表结构（`adminUserId`、`scopeId`、`deleted`）-- 归数据设计
+- ❌ 字段级呈现细节（展示哪些字段、字段限制）-- 归 `spec/`，不归 story（见第二节）
+
+> 区分准则：一句话问自己--**「这是产品经理 / 用户关心的，还是程序员关心的？」**前者留，后者去。业务规则（如「留一个管理员」）是产品级，要留；实现该规则的手段（如「ensureWorkspaceRole 校验」）是技术级，要去。
+>
+> **怎么保证产品视角**：requirements 文档一律用 [`/pm-prd`](../skills/pm-prd/SKILL.md) + [`/pm-story-split`](../skills/pm-story-split/SKILL.md) 等 pm 技能产出，**不手写、不从代码反向梳理**。「基于代码反向梳理」产出的 as-built 文档不属于 requirements（那是代码注释 / 技术文档的范畴）。
+
+## 四、requirements/ 三层结构与命名（feature 文件夹不带序号）
+
+```text
+requirements/
+  epic-<english-kebab>/            ← 第 1 层：epic 文件夹（一个业务大块一个）
+    _index.md                      ← epic 索引：epic 概述 + 各 feature 描述 + 实现顺序 + 状态
+    feature-<english-kebab>/       ← 第 2 层：feature 文件夹（不带序号！）
+      story-<简短标识>.md          ← 第 3 层：story 文件，平铺在 feature 文件夹内
+      story-<简短标识>.md
+```
+
+命名卡片：
+
+- **epic 文件夹** -- `epic-<english-kebab>`，小写英文 + 连字符，`epic-` 前缀。一个业务大块一个。
+- **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
+- **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
+- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。
+- **feature 无独立索引** -- feature 的描述只在所属 epic 的 `_index.md` 写一次，不建碎片化的 feature 索引文件。
+
+**实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
+
+## 五、spec/ 命名与内容
+
+- **命名**（平铺，文件名映射 feature / story；按命名可互查，**不要求反向链接**）：
+  - feature 级：`feature-<name>.md`（一个 feature 共享一套设计，多 story 共用页面 / 字段 / 状态）。
+  - story 级：`story-<name>.md`（仅复杂 story 按需，如并发状态机）。
+- **何时建**：feature 进入设计 / 开发时建 feature 级；复杂 story 按需建 story 级；简单 story 不建（story 的 AC 够用）。
+- **内容**：交互结构、字段规格（卡片）、状态机、文案清单、设计稿链接、边界细节。
+- **与 story 协同（单向 spec → story）**：spec 在文头挂所设计 story 的链接做正向追溯；**story 不反向挂 spec 链接**（需求文档不感知其详细设计归属）。需求变改 `requirements/`、呈现细节变改 `spec/`，互不影响。
+
+## 六、architecture/ 定位
+
+- **放什么**：系统架构与高阶设计（HLD）--架构 / 模块 / 接口 / 技术栈 / 数据流 / 非功能。
+- **命名**（平铺）：按子系统 / 域命名（如 `系统架构设计.md`、`权限架构设计.md`），跨 epic / feature，不映射单个 feature / story。
+- **何时建**：子系统 / 大域进入技术设计时建（架构决策、模块划分、接口定约）。
+- **与 requirements / spec 协同**：requirements 定需求 -> architecture 定系统架构 -> spec 定呈现细节。需求变改 requirements、架构变改 architecture、呈现变改 spec，互不污染。
+
+## 七、生命周期与状态流转
+
+```text
+backlog（需求池 · 未确认要做：方案未定 / 待讨论 / 可能不做）
+   │  确认要做（迁入 requirements，标「待实现」）
+   ▼
+requirements（需求规格 · 做什么）+ spec（详细设计 · 怎么呈现）
+   │  状态：待实现 → 代码动手开发 → 实现中
+   │                    代码落地 + 测试通过（pytest / 单测绿）
+   │                    已实现
+   ▼
+requirements 的 epic _index.md · 状态：已实现
+```
+
+状态卡片（requirements 的 epic `_index.md` 顶部必标其一）：
+
+- **`待实现`** -- 已确认要做、准备实现，但**还没动手开发**。需求规格（epic-feature-story）已写、已评审定稿，等排期 / 等开工。一旦动手写代码即升「实现中」。
+- **`实现中`** -- 已动手开发，代码部分落地但未全部完成（含缺测试、缺前端、缺 scope 端点等 story 级缺口）。
+- **`已实现`** -- 对应功能已在代码中实现，且有测试覆盖（pytest 或 JUnit 单测）且通过。缺测试不算已实现，只能停在「实现中」。
+- **backlog 文档** -- 自由标注（讨论中 / 方案可变 / 可能不做），不强求状态字段。
+
+> **不再用**「目标模型 / tobe / 草稿 / 评审中 / 已确认」等状态词。「目标模型（tobe）」一律按代码实际改标 `待实现` / `实现中` / `已实现` 之一（见第十节迁移）。
+>
+> 状态是 epic 级（写在 `_index.md` 顶部），不要求每个 story 单独标状态--story 的进展看代码与测试，文档状态收敛到 epic。
+
+## 八、文档风格：卡片优先，少用表格
+
+需求 / 详细设计文档（`_index.md` / `story-*.md` / `spec/*.md` / backlog 下的 PRD）**尽量不用表格**，用「卡片」展示信息。
+
+**卡片范式**--一个条目一个带标题的小块，标题加粗或用 `###`，内容用列表：
+
+```markdown
+### 目标用户：平台管理员
+
+- 特征：维护平台账号的运维人员
+- 核心诉求：集中管理账号生命周期
+- 场景：日常账号增删改查、批量启停
+```
+
+**字段卡片**（`spec/` 必用）：
+
+```markdown
+**用户编码**
+
+- 必填：是
+- 类型：单行文本
+- 默认值：系统生成
+- 校验：全局唯一，大小写不敏感
+```
+
+什么时候**可以**用表格：真正需要二维对照的少量场景（如权限矩阵：角色 × 功能 × 数据范围）。能卡片化就卡片化，不要把「列表 of 属性」硬塞进表格。
+
+## 九、产出工作流（pm- 系列 skill）
+
+四件事各对应一个 skill，按顺序走。**模板在 skill 里，本规则不重复。**
+
+- `/pm-brainstorm` -- 产出创意清单（上游脑暴，记录不入 `requirements/`，暂存 `backlog/`）。
+- `/pm-prd` -- 写 epic `_index.md`（epic 概述 + 各 feature 描述 + 实现顺序）。每个 feature 模块对应一个 `feature-<name>/` 子文件夹。
+- `/pm-story-split` -- 对每个 feature，在 `feature-<name>/` 下拆出 `story-*.md`（纵向切片 + INVEST）。**story 只写功能**，字段 / 交互细节另入 `spec/`。
+- `/pm-prioritize` -- 对 backlog 排优先级、规划 Sprint。
+
+> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`，feature 进入设计时补 `spec/feature-<name>.md`；还在 `backlog` 孵化的需求不必提前结构化。
+
+## 十、现状迁移（接触时拉齐）
+
+> 目录级大迁移（旧 `software-requirements-specification/` -> `requirements/`、`high-level-design/`+`low-level-design/` -> `architecture/`+`spec/`）已完成。下列为接触单个文档时的渐进拉齐。
+
+迁移卡片：
+
+- **`f0x-<name>/` -> `feature-<name>/`** -- 接触到带序号的 feature 文件夹时去掉前缀；原实现顺序整理进 epic `_index.md` 的「实现顺序」小节，同步改相对链接。
+- **旧状态字段** -- `_index.md` 顶部「草稿 / 评审中 / 已确认 / 目标模型 / tobe」一律按代码实际改标「待实现 / 实现中 / 已实现」之一（代码已全实现+测试绿=已实现；已动手但未全完=实现中；已确认要做但未动手=待实现）。
+- **as-built 代码细节 -> 剥离** -- 接触到「基于代码反向梳理」的 requirements 文档（含权限码 / API / 类名 / scope / DB 字段等），把代码实现细节剥离，回归产品视角（业务规则保留、实现手段移 `architecture/`）。
+- **字段细节 -> 移 spec** -- 接触到 story 里塞了字段级呈现细节（展示哪些字段 / 字段限制）的，移到 `spec/feature-<name>.md`，story 只留功能。
+- **表格 -> 卡片** -- 接触到的需求 / 详细设计文档，把可卡片化的表格转成卡片。
+
+## 十一、红线
+
+- **`requirements/` 禁放未确认要做的需求**（放 `backlog/`）。分界线是「是否已确认要做」，不是「是否已动手开发」--确认要做但还没动手的，进 `requirements/` 标「待实现」；未确认 / 方案飘忽 / 可能不做的，留 `backlog/`。
+- **requirements 文档禁掺代码实现细节**（权限码 / API 路径 / 类名 / scope / DB 字段 / 技术机制）-- 产品视角；业务规则可留、实现手段不留；用 pm 技能产出，不从代码反向梳理。
+- **story 禁塞字段级呈现细节**（展示哪些字段 / 字段限制）-- 归 `spec/`；story 只讲功能。
+- **feature 文件夹禁带序号**（`f01-` / `f0x-` 是旧结构，待迁移）。顺序写进 `_index.md`，不进目录名。
+- **「已实现」状态禁虚标** -- 必须代码落地 + 测试通过；缺测试只能标「实现中」；还没动手只能标「待实现」（仍未确认要做的应退回 backlog）。
+- **需求 / 详细设计文档禁滥用表格** -- 用卡片；仅权限矩阵等真正二维对照场景例外。
+- **story 只能由 `/pm-story-split` 产出** -- 不手写，保证 INVEST + 纵向切片。
+- **依赖用可跳转 markdown 链接** -- story 间 / feature 间 / spec→story（正向）依赖一律链接，不用纯文本代码块；**story 不反向挂 spec 链接**。
+
+## 自检（写 / 迁文档时）
+
+- [ ] 这个需求**已确认要做**了吗？未确认 / 方案飘忽 / 可能不做 -> `backlog/`；已确认要做（含准备实现但未动手）-> `requirements/` 标「待实现」。
+- [ ] requirements 文档是**产品视角**吗？有没有掺权限码 / API / 类名 / scope / DB 字段 / 技术机制？（有则删--业务规则留、实现手段移 `architecture/`）
+- [ ] story 里有没有塞**字段级呈现细节**？（有则移 `spec/`，story 只留功能）
+- [ ] `requirements/` 下的 epic `_index.md` 顶部标了「待实现 / 实现中 / 已实现」之一？（按代码实际，不再用「目标模型 / tobe / 草稿 / 评审中 / 已确认」）
+- [ ] feature 文件夹是 `feature-<name>`（无序号）？实现顺序写进 `_index.md` 了？
+- [ ] 文档用卡片而非表格（除非真二维对照）？
+- [ ] 「已实现」状态有代码 + 测试绿背书，不是虚标？
+- [ ] story 由 `/pm-story-split` 产出，纵向切片、INVEST 通过？AC 具体、可测试（Given-When-Then，覆盖正常 + 异常）？
+- [ ] 详细设计（交互 / 字段 / 状态 / 文案）放 `spec/`，不混进 requirements story？

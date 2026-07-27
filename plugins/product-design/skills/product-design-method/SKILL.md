@@ -1,0 +1,63 @@
+---
+name: product-design-method
+description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当需求拆解/产品设计需要方法论指引时使用；规则细节读项目本地 .claude/rules/requirements-lifecycle.md + cases-e2e.md。
+---
+
+# product-design-method —— 产品设计方法论
+
+本 skill 只给**方法论与流程**，规则细节（文档体系/判例）读项目本地 `.claude/rules/requirements-lifecycle.md` + `cases-e2e.md`，不在此复制。
+
+## 一、需求优先级决策
+
+基于三维度拍板：
+- **业务价值**：影响面、收益、战略对齐
+- **紧迫度**：依赖 blocking、时间窗口
+- **依赖关系**：前置需求、并行冲突
+
+决策输出：做/不做/先做/后做 + 理由。
+
+## 二、产品视角 spec 产出（核心）
+
+spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现：
+
+### 必含结构
+- **用户故事**：作为<真实用户角色>，我希望<做某事>，以便<业务目的>——主语必须是真实用户，禁"系统/平台/后端"
+- **验收标准（AC）**：Given-When-Then 业务行为——主语是用户行为，禁接口动词（拉取/返回/调用），禁字段清单当 AC
+- **业务规则**：产品级行为约束（如"留一个管理员"），不是实现手段（如"ensureWorkspaceRole 校验"）
+- **非目标**：明确不做什么，划边界
+
+### 产品视角红线
+- ❌ 权限码 / API 路径 / 类名方法名 / 技术机制（scope/乐观锁/Redis/Flyway）
+- ❌ DB 字段表结构 / 接口字段清单当 AC
+- 判定口诀：**"这是产品经理/用户关心的，还是程序员关心的？"** 前者留，后者去。业务规则留，实现手段去。
+
+## 三、独立会话质检
+
+产品分析师写完 spec 后，业务分析师**独立会话**质检（不共享上下文）：
+- **业务规则**：遗漏分支？矛盾规则？未覆盖边界？
+- **产品视角**：AC 是用户行为还是接口契约？
+- **业务完整性**：依赖说清？非目标划了？
+- 输出违规清单（位置+证据+改法）+ 漏洞 + 判定（PASS/CONDITIONAL_PASS/FAIL）
+
+## 四、需求文档体系分流（按 requirements-lifecycle）
+
+- **backlog/**：未开发的需求（讨论中/待实现）
+- **requirements/**：已开发/已确认要做，强制 epic-feature-story 三层
+- **spec/**：feature 级"怎么呈现"（交互/字段/状态机/文案/边界）
+- **architecture/**：系统架构与 HLD（跨多个 epic/feature）
+
+口诀：还没动手 → backlog；确认要做/已开发 → requirements(+spec)；系统架构 → architecture。
+
+## 五、story vs spec 边界
+
+- **story 讲"做什么"**：用户故事、AC（业务行为 Given-When-Then）、业务规则
+- **spec 讲"怎么呈现"**：字段规格、交互结构、状态机、文案清单、边界细节
+- story 写不下的实现级细节进 spec，**不塞回 story**
+
+## 何时读规则文件
+
+本 skill 只给流程。具体规范查 reference：
+
+- **文档体系分流/产品视角判例**（通用）：查本 skill 的 `references/requirements-lifecycle.md`（文档放哪/命名/流转/视角）+ `references/cases-e2e.md`（正例+反例判例，产品视角 vs 技术设计边界）。这两份是纯通用方法论，跨项目适用。
+
+不凭记忆，以规则原文为准。

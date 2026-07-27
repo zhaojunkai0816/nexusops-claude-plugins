@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "java-coding",
+  "version": "0.1.0",
+  "description": "Java 后端编码原子能力：backend-developer / tech-lead agent + 编码方法论 skill + java-validation / java-logging 规范 skill + java-code-style reference。供 feature-e2e-dev 编排调用",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

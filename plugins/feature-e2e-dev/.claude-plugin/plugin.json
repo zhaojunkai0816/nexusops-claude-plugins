@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "feature-e2e-dev",
+  "version": "0.1.0",
+  "description": "功能开发业务引擎：/feature-e2e-dev 命令编排需求→设计→编码→测试→审查全链路，调度 product-design/java-coding/react-coding/pytest/code-review 等原子插件的 agents（类似官方 feature-dev）。自身不做具体活，只做编排",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

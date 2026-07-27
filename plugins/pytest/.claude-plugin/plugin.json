@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "pytest",
+  "version": "0.1.0",
+  "description": "pytest 接口自动化原子能力：qa-engineer agent + api-test-method 方法论 skill（AO 四层/断言/DB 断言/用例设计，含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。供 feature-e2e-dev 编排调用",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

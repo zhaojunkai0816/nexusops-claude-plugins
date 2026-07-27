@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "code-review",
+  "version": "0.1.0",
+  "description": "代码审查原子能力：code-reviewer agent + 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）。供 feature-e2e-dev 编排调用",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}
