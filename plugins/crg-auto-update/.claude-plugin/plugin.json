@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "crg-auto-update",
   "version": "0.2.2",
   "description": "code-review-graph 图谱自动更新：PostToolUse 按配置路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-update /crg-doctor 命令",
