@@ -1,6 +1,7 @@
 ---
 description: 首次接入 code-review-graph —— 读项目配置,对子仓库 register+build+daemon add,一键建图
 argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml)
+allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(sleep *)
 ---
 
 # CRG 首次接入

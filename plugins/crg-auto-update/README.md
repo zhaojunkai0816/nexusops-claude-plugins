@@ -87,7 +87,7 @@ repo_root: /path/to/your/repo
 
 ## 设计要点
 
-- **配置与代码分离**：仓库列表在 `.local.md`（用户本地、不进 git），脚本只读配置不存配置。
+- **配置与代码分离**：仓库列表在 `.claude/code-review-graph.yaml`（项目根、纯 YAML、不进 git），脚本只读配置不存配置。
 - **失败静默**：配置缺失/disabled/命令失败都不报错、不阻塞 Claude（hook 失败不应影响编辑操作）。
 - **daemon 自启通用**：SessionStart hook 不依赖仓库配置（daemon watch config 持久在 `~/.code-review-graph/`），只负责拉起 daemon。
 - **路由复用**：多仓库前缀匹配逻辑源自 nexusops 工作区已验证的脚本。

@@ -61,9 +61,9 @@ fi
 # 读 stdin（PostToolUse payload JSON）
 input=$(cat)
 
-# 校验 tool_name（matcher 已限 Edit|Write，双保险）
+# 校验 tool_name（matcher 已限 Edit|Write|MultiEdit，双保险）
 tool_name=$(echo "$input" | jq -r '.tool_name // empty' 2>/dev/null)
-if [[ "$tool_name" != "Edit" && "$tool_name" != "Write" ]]; then
+if [[ "$tool_name" != "Edit" && "$tool_name" != "Write" && "$tool_name" != "MultiEdit" ]]; then
   exit 0
 fi
 

@@ -1,6 +1,7 @@
 ---
 description: 配置变更后同步 CRG —— 比对当前配置与已接入状态,只补新增/未就绪仓库,已就绪的跳过
 argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml 比对现状)
+allowed-tools: Bash(code-review-graph *) Bash(sleep *)
 ---
 
 # CRG 配置变更同步
