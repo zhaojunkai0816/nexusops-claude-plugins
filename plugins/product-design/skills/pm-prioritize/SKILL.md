@@ -7,14 +7,6 @@ description: >
   当用户说"需求排序"、"优先级"、"RICE"、"ICE"、"需求排期"、"MoSCoW"、"排backlog"、
   "sprint规划"、"需求取舍"、"迭代规划"、"backlog排序"、"需求评估"时触发。
 argument-hint: "输入需求列表，如：1.用户评价功能 2.商品推荐 3.订单导出 4.会员等级"
-name_en: "requirement-prioritization"
-description_en: >
-  Enter a list of requirements and prioritize them using RICE, ICE, MoSCoW, or KANO models. Outputs
-  a priority matrix and sprint planning recommendations. Built-in framework selection decision tree
-  -- automatically recommends the best-fit framework based on data availability and the decision
-  context. Trigger when the user says "prioritize requirements", "prioritization", "RICE", "ICE",
-  "MoSCoW", "backlog prioritization", "sprint planning", "requirement ranking", "backlog grooming",
-  "iteration planning", "requirement trade-offs", "rank requirements", "prioritize backlog".
 ---
 
 # 需求优先级排序

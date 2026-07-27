@@ -38,7 +38,7 @@
     {
       "name": "pytest",
       "source": "./plugins/pytest",
-      "description": "pytest 接口自动化原子能力：qa-engineer agent + api-test-method 方法论 skill（含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。供 feature-e2e-dev 编排调用",
+      "description": "pytest 接口自动化原子能力：qa-engineer agent + api-test-method 方法论 skill（AO 四层/断言/DB 断言/用例设计，含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。供 feature-e2e-dev 编排调用",
       "version": "0.1.0"
     },
     {
@@ -50,37 +50,37 @@
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查原子能力：code-reviewer agent + 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）",
+      "description": "代码审查原子能力：code-reviewer agent + 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）。供 feature-e2e-dev 编排调用",
       "version": "0.1.0"
     },
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计原子能力：product-owner/business-analyst agent + 需求拆解方法论 skill（读项目本地 requirements-lifecycle + cases-e2e 判例）",
+      "description": "产品设计原子能力：product-owner/business-analyst agent + 需求拆解方法论 skill（脑暴/PRD/优先级/Story 拆分，读项目本地 requirements-lifecycle + cases-e2e 判例）。供 feature-e2e-dev 编排调用",
       "version": "0.1.0"
     },
     {
       "name": "devops",
       "source": "./plugins/devops",
-      "description": "DevOps 交付原子能力：devops-engineer agent + 部署/CI-CD 方法论 skill（项目专属部署规则留项目本地，插件不 sync）",
+      "description": "DevOps 交付原子能力：devops-engineer agent + 部署/CI-CD 方法论 skill。项目专属部署规则（compose 全栈 vs standalone）留项目本地维护，插件不 sync",
       "version": "0.1.0"
     },
     {
       "name": "feature-e2e-dev",
       "source": "./plugins/feature-e2e-dev",
-      "description": "功能开发业务引擎：/feature-e2e-dev 命令编排需求→设计→编码→测试→审查全链路，调度各原子插件的 agents（类似官方 feature-dev）",
+      "description": "功能开发业务引擎：/feature-e2e-dev 命令编排需求→设计→编码→测试→审查全链路，调度 product-design/java-coding/react-coding/pytest/code-review 等原子插件的 agents（类似官方 feature-dev）。自身不做具体活，只做编排",
       "version": "0.1.0"
     },
     {
       "name": "junit",
       "source": "./plugins/junit",
-      "description": "JUnit5 单元测试写法原子 skill：测试类结构、@Nested 分组、@DisplayName、AssertJ 断言、Mockito 严格模式、契约回归、3 个范式（纯写法，不含覆盖率）",
+      "description": "JUnit5 单元测试写法原子 skill：测试类结构、@Nested 分组、@DisplayName、AssertJ 断言、Mockito 严格模式、契约回归、3 个范式（服务/工具/异常）。纯写法，不含覆盖率（查 jacoco 插件）",
       "version": "0.1.0"
     },
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
-      "description": "JaCoCo 覆盖率原子 skill：接入父 pom、跑报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值（纯覆盖率，不含单测写法）",
+      "description": "JaCoCo 覆盖率原子 skill：接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值。纯覆盖率，不含单测写法（查 junit 插件）",
       "version": "0.1.0"
     }
   ]

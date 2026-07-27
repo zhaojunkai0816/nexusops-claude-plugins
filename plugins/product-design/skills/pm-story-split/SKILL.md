@@ -6,14 +6,6 @@ description: >
   当用户说"用户故事"、"需求拆解"、"AC"、"Story拆分"、"拆需求"、"拆Epic"、"写user story"、
   "验收标准"、"拆任务"、"story map"、"backlog整理"、"sprint拆解"时触发。
 argument-hint: "输入需求描述或Epic，如：用户可以通过微信支付购买会员"
-name_en: "user-story-breakdown"
-description_en: >
-  Break an Epic or large requirement into independently deliverable User Stories with Acceptance
-  Criteria and Story Point estimates. Built-in INVEST validation and 5 story-splitting patterns.
-  Trigger when the
-  user says "user story", "break down requirements", "split stories", "write user stories",
-  "acceptance criteria", "AC", "split epic", "backlog grooming", "sprint breakdown", "story map",
-  "break down tasks", "story splitting".
 ---
 
 # 用户故事拆解

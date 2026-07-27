@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "product-design",
   "version": "0.1.0",
-  "description": "产品设计原子能力：product-owner / business-analyst agent + 需求拆解方法论 skill（脑暴/PRD/优先级/Story 拆分，读项目本地 requirements-lifecycle + cases-e2e 判例）。供 feature-e2e-dev 编排调用",
+  "description": "产品设计原子能力：product-owner/business-analyst agent + 需求拆解方法论 skill（脑暴/PRD/优先级/Story 拆分，读项目本地 requirements-lifecycle + cases-e2e 判例）。供 feature-e2e-dev 编排调用",
   "author": {
     "name": "zhaojunkai"
   }

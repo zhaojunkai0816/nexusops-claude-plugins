@@ -6,14 +6,6 @@ description: >
   当用户说"写PRD"、"需求文档"、"产品需求"、"功能文档"、"PRD模板"、"撰写需求说明书"、"feature spec"、
   "产品需求文档"、"功能规格"、"需求规格说明"、"写需求"、"出需求文档"时触发。
 argument-hint: "输入功能需求描述，如：做一个会员积分商城，用户可用积分兑换商品"
-name_en: "prd-generation"
-description_en: >
-  Enter a feature description and generate a structured PRD complete with background analysis, goal
-  definition, feature inventory, interaction specs, analytics events, and acceptance criteria. Uses
-  differentiated templates based on product type (B2C / B2B / internal tool / platform). Trigger when the user says
-  "write a PRD", "product requirements", "feature spec", "PRD template", "requirement document",
-  "product requirement document", "feature specification", "draft a PRD", "create a PRD", "generate
-  requirements".
 ---
 
 # PRD生成

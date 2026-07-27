@@ -7,15 +7,6 @@ description: >
   当用户说"脑暴"、"头脑风暴"、"brainstorm"、"产品创意"、"功能点子"、
   "需求发散"、"想方案"、"有什么办法"、"怎么解决"、"创意发散"时触发。
 argument-hint: "输入需要脑暴的问题或方向，如：如何提升新用户次日留存"
-name_en: "product-brainstorm"
-description_en: >
-  Run a structured creative divergence session around a product problem or opportunity, producing a
-  screened idea list ready for the next step. Built-in SCAMPER, 5 Whys, constraint innovation, and
-  reverse brainstorming frameworks, plus an Impact/Effort rapid-screening matrix. Helps product
-  managers break out of mental ruts and generate high-quality solution candidates in a short time.
-  Trigger when the user says "brainstorm", "ideation", "product ideas", "feature ideas", "generate
-  ideas", "think of solutions", "how might we", "how to solve", "creative session", "diverge on
-  ideas", "idea generation".
 ---
 
 # 产品脑暴

@@ -14,7 +14,7 @@ nexusops-plugins/
 ```
 
 - **新增插件**：`plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项（`name`/`source`/`description`/`version`）+ 更新根 README 插件列表。
-- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`nexusops-review`，唯一、小写连字符。
+- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`java-coding`，唯一、小写连字符。
 
 ## 二、插件形态：hook 型 + skill 型
 
@@ -118,6 +118,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case 命名。
 - [ ] `marketplace.json` 加了该项 + 根 README 插件列表更新。
+- [ ] `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处，防漂移）。
 - [ ] `plugin.json` 齐全且 JSON 合法；hook 型有 `hooks/hooks.json`，skill 型有 `skills/<name>/SKILL.md`（frontmatter 齐全）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径（hook 型）。
 - [ ] 凭据（若有）放 `~/.claude/`，插件代码不存 key，文档用占位符。
