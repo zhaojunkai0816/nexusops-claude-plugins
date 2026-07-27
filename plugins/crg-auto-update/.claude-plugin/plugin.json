@@ -1,7 +1,7 @@
 {
   "name": "crg-auto-update",
-  "version": "0.2.0",
-  "description": "code-review-graph 图谱自动更新：PostToolUse 按配置路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-doctor 命令",
+  "version": "0.2.1",
+  "description": "code-review-graph 图谱自动更新：PostToolUse 按配置路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-update /crg-doctor 命令",
   "author": {
     "name": "zhaojunkai"
   }
