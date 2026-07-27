@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "react-coding",
   "version": "0.1.0",
-  "description": "React 前端编码原子能力：frontend-developer/ux-designer/ux-reviewer agent + 前端方法论 skill + react-api-placement/react-design-values reference。供 feature-e2e-dev 编排调用",
+  "description": "React 前端编码原子能力：frontend-developer/ux-designer/ux-reviewer agent（独立可调）+ 前端方法论 skill + react-api-placement/react-design-values reference。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
   "author": {
     "name": "zhaojunkai"
   }

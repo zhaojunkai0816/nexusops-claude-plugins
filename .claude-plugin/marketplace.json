@@ -1,6 +1,6 @@
 {
   "name": "nexusops-plugins",
-  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知/图谱/审查）+ 原子能力插件（编码/测试/设计/DevOps 规范与 agent）+ feature-e2e-dev 业务引擎编排端到端开发",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知/图谱自动化）+ 原子能力插件（编码/测试/设计/审查/DevOps 规范与 agent，独立可调）+ feature-e2e-dev 端到端引擎（workflow 编排聚合 agent 跑需求→质检→方案→编码→自检→测试全链路 + e2e-loop 飞轮反哺物料，对应端到端交付 2.0 体系）",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -20,13 +20,13 @@
     {
       "name": "java-coding",
       "source": "./plugins/java-coding",
-      "description": "Java 后端编码原子能力：backend-developer/tech-lead agent + 编码方法论 skill + java-validation/java-logging 规范 skill + java-code-style reference。供 feature-e2e-dev 编排调用",
+      "description": "Java 后端编码原子能力：backend-developer/tech-lead agent（独立可调）+ 编码方法论 skill + java-validation/java-logging 规范 skill + java-code-style reference。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
       "version": "0.1.0"
     },
     {
       "name": "react-coding",
       "source": "./plugins/react-coding",
-      "description": "React 前端编码原子能力：frontend-developer/ux-designer/ux-reviewer agent + 前端方法论 skill + react-api-placement/react-design-values reference。供 feature-e2e-dev 编排调用",
+      "description": "React 前端编码原子能力：frontend-developer/ux-designer/ux-reviewer agent（独立可调）+ 前端方法论 skill + react-api-placement/react-design-values reference。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
       "version": "0.1.0"
     },
     {
@@ -38,7 +38,7 @@
     {
       "name": "pytest",
       "source": "./plugins/pytest",
-      "description": "pytest 接口自动化原子能力：qa-engineer agent + api-test-method 方法论 skill（AO 四层/断言/DB 断言/用例设计，含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。供 feature-e2e-dev 编排调用",
+      "description": "pytest 接口自动化原子能力：qa-engineer agent（独立可调）+ api-test-method 方法论 skill（AO 四层/断言/DB 断言/用例设计，含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
       "version": "0.1.0"
     },
     {
@@ -50,13 +50,13 @@
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查原子能力：code-reviewer agent + 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）。供 feature-e2e-dev 编排调用",
+      "description": "代码审查原子能力：code-reviewer agent（独立可调）+ 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
       "version": "0.1.0"
     },
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计原子能力：product-owner/business-analyst agent + 需求拆解方法论 skill（脑暴/PRD/优先级/Story 拆分，读项目本地 requirements-lifecycle + cases-e2e 判例）。供 feature-e2e-dev 编排调用",
+      "description": "产品设计原子能力：product-owner/business-analyst agent（独立可调）+ 需求拆解方法论 skill（脑暴/PRD/优先级/Story 拆分，读项目本地 requirements-lifecycle + cases-e2e 判例）。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
       "version": "0.1.0"
     },
     {
@@ -68,8 +68,7 @@
     {
       "name": "feature-e2e-dev",
       "source": "./plugins/feature-e2e-dev",
-      "description": "功能开发业务引擎：/feature-e2e-dev 命令编排需求→设计→编码→测试→审查全链路，调度 product-design/java-coding/react-coding/pytest/code-review 等原子插件的 agents（类似官方 feature-dev）。自身不做具体活，只做编排",
-      "version": "0.1.0"
+      "description": "功能开发端到端引擎+统计&Loop 飞轮。workflow 编排需求→质检→方案→编码→自检→测试全链路，调度聚合在引擎内的 6 个 agent（product-owner/business-analyst/tech-lead/backend-developer/code-reviewer/qa-engineer）。仿 code-modernization 形态，对应端到端交付 2.0 五阶段+自检。--tier standard|simple|trivial 控深度，--to design|code|test 控终点。含 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化。"
     },
     {
       "name": "junit",

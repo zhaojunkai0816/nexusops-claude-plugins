@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace。
+NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 2.0 体系，落地为 Claude Code 插件：基础设施 + 原子能力插件（独立可调）+ feature-e2e-dev 端到端引擎（workflow 编排聚合 agent + loop 飞轮反哺物料）。
 
 ## 插件列表
 
@@ -11,9 +11,9 @@ NexusOps 团队的 Claude Code 插件 marketplace。
 | [wechat-notify](plugins/wechat-notify/) | Claude Code 权限确认/问问题/Bash 执行前发企业微信群通知（PreToolUse + Notification hook → 企微 webhook） |
 | [crg-auto-update](plugins/crg-auto-update/) | code-review-graph 图谱自动更新（PostToolUse 路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-update /crg-doctor 命令） |
 
-### 原子能力插件（规范 + 技能 + agent，可独立用、可被编排）
+### 原子能力插件（规范 + 技能 + agent，独立可调）
 
-每个原子插件聚焦一种能力，含 agent（执行者）+ 方法论 skill + 通用规范 skill/reference（去耦后跨项目适用）。agent 只引用项目本地 rules、不自带规则内容、不硬编码项目专属引用；通用规范进 skill/reference，项目专属规则留项目本地 .claude/rules/。
+每个原子插件聚焦一种能力，含 agent（执行者，独立可调）+ 方法论 skill + 通用规范 skill/reference（去耦后跨项目适用）。agent 只引用项目本地 rules、不自带规则内容、不硬编码项目专属引用；通用规范进 skill/reference，项目专属规则留项目本地 .claude/rules/。各 agent 亦聚合在 feature-e2e-dev 引擎内供编排（命名空间区分不冲突）。
 
 | 插件 | agent | skills / references |
 | --- | --- | --- |
@@ -28,19 +28,20 @@ NexusOps 团队的 Claude Code 插件 marketplace。
 | [junit](plugins/junit/) | （纯 skill，无 agent） | junit（JUnit5 写法） |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率） |
 
-### 业务引擎（编排原子插件）
+### 端到端引擎（workflow 编排聚合 agent + loop 飞轮）
 
 | 插件 | 说明 |
 | --- | --- |
-| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev <需求>` 命令编排需求→设计→编码→测试→审查全链路，调度上述原子插件的 agents（类似官方 feature-dev）。自身不做具体活，只做"包工头" |
+| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 6 个 agent（product-owner→business-analyst→tech-lead→backend-developer→code-reviewer→qa-engineer）跑需求→质检→方案→编码→自检→测试全链路，对应端到端交付 2.0 五阶段+自检。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
 
 ## 架构理念
 
-两层设计：
-- **原子插件**像工具箱里的螺丝刀/扳手——极致聚焦，只含一种能力的规范+技能+agent，无业务逻辑污染，可独立用。
-- **业务引擎**`feature-e2e-dev` 是"包工头"——接收需求，调度原子插件的 agent 干活，自身不需要懂具体怎么写 Java/React，上下文极干净。
+三层设计（对应端到端交付 2.0）：
+- **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
+- **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦聚合在引擎内，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
+- **端到端引擎**`feature-e2e-dev` 仿官方 code-modernization：workflow 脚本编排聚合在引擎内的 6 个 agent，自包含无跨插件依赖；subagent 不碰文件、内容经 schema 返回、阶段门控、主会话落盘。内置 loop 飞轮反哺物料，让流水线越跑越好。
 
-无限组合：开发纯前端项目只需编排 react-coding + playwright + code-review，底层原子插件不动。
+Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 统计&Loop 飞轮（反哺优化）——对应 2.0 的"可追溯/可验证/可优化"。
 
 ## 安装
 
