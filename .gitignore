@@ -2,3 +2,12 @@
 *.tmp
 *.swp
 *~
+
+# 本地配置不进 git(见 .claude/rules/plugin-config.md)
+# .claude/settings.json 是 Claude Code 本地设置(用户级权限规则等),不入仓库
+.claude/settings.json
+.claude/settings.local.json
+# 项目级插件配置(YAML,含仓库路径等,跟项目走但不进 git)
+.claude/*.yaml
+# 凭据(放 ~/.claude/.env,这里保险也排除)
+.claude/.env
