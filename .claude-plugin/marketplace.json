@@ -7,8 +7,8 @@
     {
       "name": "wechat-notify",
       "source": "./plugins/wechat-notify",
-      "description": "Claude Code 需要确认时发企业微信群通知（Notification hook → 企微 webhook）",
-      "version": "0.1.0"
+      "description": "Claude Code 权限确认/问问题/Bash 执行前发企业微信群通知（PreToolUse + Notification hook → 企微 webhook）",
+      "version": "0.2.0"
     },
     {
       "name": "crg-auto-update",

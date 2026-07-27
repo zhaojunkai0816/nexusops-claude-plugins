@@ -1,11 +1,12 @@
 {
   "Notification": [
     {
-      "matcher": "*",
+      "matcher": "",
       "hooks": [
         {
           "type": "command",
-          "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/wechat-notify.sh",
+          "command": "bash",
+          "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/scripts/wechat-notify.sh"],
           "timeout": 10
         }
       ]
@@ -17,7 +18,19 @@
       "hooks": [
         {
           "type": "command",
-          "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/wechat-ask-notify.sh",
+          "command": "bash",
+          "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/scripts/wechat-ask-notify.sh"],
+          "timeout": 10
+        }
+      ]
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash",
+          "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/scripts/wechat-bash-notify.sh"],
           "timeout": 10
         }
       ]
