@@ -1,6 +1,7 @@
 ---
 name: junit
 description: 给后端 Java 写 JUnit5 单元测试。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。纯单测写法，不含覆盖率（查 jacoco 插件）；web 控制器走接口测试，infra 仓储走集成测试，不在本 skill。
+user-invocable: false
 ---
 
 # junit -- JUnit5 单元测试写法

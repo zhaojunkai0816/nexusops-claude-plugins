@@ -1,6 +1,7 @@
 ---
 name: api-test-method
 description: pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（正向/负向/批量/边界）、AC 覆盖核对、Gate4 质量门。当接口测试需要方法论指引时使用——涉及「pytest 接口自动化、AO 四层、两层断言、Allure 分层、DB 只读断言、用例设计、AC 覆盖、Gate4」时使用。
+user-invocable: false
 ---
 
 # api-test-method —— pytest 接口自动化方法论

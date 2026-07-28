@@ -1,6 +1,7 @@
 ---
 name: jacoco
 description: JaCoCo Java 覆盖率。当用户要「跑 Java 覆盖率/看 JaCoCo 报告/加覆盖率门禁/覆盖率不下降/ratchet/ jacoco:check/目标 site jacoco」，或提到 jacoco、target/site/jacoco、jacoco.csv、覆盖率阈值时使用。纯覆盖率，不含单测写法（查 junit 插件）。
+user-invocable: false
 ---
 
 # jacoco -- JaCoCo 覆盖率

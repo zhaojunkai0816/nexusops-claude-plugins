@@ -1,6 +1,7 @@
 ---
 name: project-rules
 description: 项目通用协作规范：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）、memory 存放约定、版本规范、验证门禁、known-bad-patterns 陷阱清单。当用户要「协作流程、置信度路由、前置/后置断言、SOP、memory 怎么存、版本号怎么升、Gate 验证门、AI 易踩的坑、known-bad-patterns」，或问到项目协作约定、验证门禁、陷阱清单时使用。
+user-invocable: false
 ---
 
 # project-rules —— 项目通用协作规范

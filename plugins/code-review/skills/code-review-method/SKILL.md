@@ -1,6 +1,7 @@
 ---
 name: code-review-method
 description: 代码审查方法论：审查时机（mandatory/optional）、精确 diff 范围、对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、证据四要素、分级结论、接收反馈纪律（验证再实施/禁表演性赞同/push back）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、对待审查反馈、push back 审查意见」，或提到 code review、审查、reviewer、被审时使用。涵盖审查者与被审者两视角的通用纪律；项目特化规范（known-bad-patterns 等）由 agent 运行时 Grep 项目现状对照。
+user-invocable: false
 ---
 
 # code-review-method —— 代码审查方法论
