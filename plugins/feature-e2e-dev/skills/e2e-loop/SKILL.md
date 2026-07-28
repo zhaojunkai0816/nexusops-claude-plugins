@@ -57,7 +57,7 @@ feature-e2e-dev 引擎每跑一个需求，落盘到 `.claude/specs/<id>/`。e2e
 ## 飞轮改进点（按反哺价值排序）
 1. **[物料缺陷] plan 模板缺枚举定义章节**
    - 证据：近 N 个 complete 的 spec 在"数据模型设计"阶段对话轮次均值 X，高于其他阶段 2.3 倍
-   - 反哺：在 tech-lead agent prompt 或 plan 模板加"枚举定义"节
+   - 反哺：在 architect agent prompt 或 plan 模板加"枚举定义"节
    - 预期：对话轮次下降 ~40%（2.0 案例 benchmark）
 2. **[规则缺陷] known-bad-patterns 某条反复违反**
    - 证据：质检报告里"AC 是接口契约"出现 K 次

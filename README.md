@@ -32,7 +32,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | 说明 |
 | --- | --- |
-| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 6 个 agent（product-owner→business-analyst→tech-lead→backend-developer→code-reviewer→qa-engineer）跑需求→质检→方案→编码→自检→测试全链路，对应端到端交付 2.0 五阶段+自检。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
+| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
 
 ## 架构理念
 
