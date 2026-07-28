@@ -1,16 +1,19 @@
 # crg-auto-update
 
-code-review-graph 图谱自动更新：编辑文件后按配置路由到对应子仓库做增量更新，会话开始时自动拉起 daemon。
+code-review-graph 图谱自动更新：提交代码后由 git post-commit hook 触发，对该仓库做增量更新。语义干净——提交哪个仓库就更新哪个仓库的图谱，不依赖 daemon 轮询、不依赖编辑器 PostToolUse hook。
 
 ## 工作原理
 
 ```
-编辑文件 → PostToolUse hook → 读 .claude/code-review-graph.yaml 配置
-        → 按 mode 路由（single 直接 update / multi 前缀匹配子仓库）→ CRG incremental update
+git commit <某子仓库> → post-commit hook
+  → code-review-graph update --skip-flows（cwd=仓库根，自动检测当前仓库）
+  → 该仓库图谱增量更新（签名+FTS，~0.2s）
 
-会话开始 → SessionStart hook → 检查 daemon 状态 → 未运行则自动 daemon start
-                              → 已运行但配置的子仓库未监听 → stderr 打印提示（跑 /crg-setup / /crg-update / /crg-doctor）
+未提交的改动不进图谱——查图谱前若想反映未提交改动，手动跑：
+  code-review-graph update --repo <仓库路径>
 ```
+
+**为什么不用 daemon / PostToolUse hook**：daemon 轮询会漏检源码改动、误报 git 操作引起的 mtime 变化（日志刷 `Removed:` 但文件没删）；编辑器 PostToolUse hook 依赖宿主注入链路，不可控。git post-commit 时点明确、实现简单、与编辑器解耦。
 
 ## Slash Commands
 
@@ -51,7 +54,7 @@ repos:
   - nexusops-pytest
 ```
 
-编辑文件按路径前缀匹配 `workspace_root/repos[i]`，命中则对该子仓库跑 `code-review-graph update --skip-flows`。
+git hook 装到各子仓库的 `.git/hooks/post-commit`（跑 `install-git-hooks.sh`），提交哪个仓库就对该仓库 `code-review-graph update --skip-flows`（cwd 自动检测，不需 `--repo`）。
 
 ### 单仓库模式
 
@@ -61,7 +64,7 @@ mode: single
 repo_root: /path/to/your/repo
 ```
 
-编辑文件在 `repo_root` 下时，直接对该仓库 update。
+git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图谱。
 
 ## 字段说明
 
@@ -78,17 +81,24 @@ repo_root: /path/to/your/repo
 ## 前置依赖
 
 - 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。
-- 多仓库模式：各子仓库已 `code-review-graph register` + `build` + `daemon add`（见项目 memory `crg-multi-repo-setup`）。
+- 多仓库模式：各子仓库已 `code-review-graph register` + `build`（见项目 memory `crg-multi-repo-setup`）。**不需要 daemon**——本插件改用 git hook 触发，已停 daemon。
 - 单仓库模式：`repo_root` 已 register + build。
 
 ## 安装
 
-见仓库根 [README.md](../../README.md)，启用 `crg-auto-update@nexusops-plugins`。
+1. 启用插件：见仓库根 [README.md](../../README.md)，启用 `crg-auto-update@nexusops-plugins`。
+2. 装 git hook 到各子仓库（在项目根跑）：
+
+```bash
+bash <plugin路径>/hooks/scripts/install-git-hooks.sh
+```
+
+安装器读 `.claude/code-review-graph.yaml`，列出将装的仓库清单等 y/n 确认后，把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行权限。幂等——重复跑覆盖为最新版本，只碰配置内仓库，不动其他项目。`/crg-setup` 与 `/crg-update` 调用时传 `--yes` 跳过确认（非交互场景）。
 
 ## 设计要点
 
-- **配置与代码分离**：仓库列表在 `.claude/code-review-graph.yaml`（项目根、纯 YAML、不进 git），脚本只读配置不存配置。
-- **失败静默**：配置缺失/disabled/命令失败都不报错、不阻塞 Claude（hook 失败不应影响编辑操作）。
-- **daemon 自启通用**：SessionStart hook 不依赖仓库配置（daemon watch config 持久在 `~/.code-review-graph/`），只负责拉起 daemon。
-- **路由复用**：多仓库前缀匹配逻辑源自 nexusops 工作区已验证的脚本。
-- **Bash 不触发**：PostToolUse 只挂 Edit|Write（Bash 无 file_path 无法路由，靠 daemon 2s 轮询兜底）。
+- **git hook 触发，停 daemon**：提交即更新本仓库图谱，时点明确；不再依赖 daemon 轮询（漏检/误报）或 PostToolUse hook（宿主注入不可控）。
+- **配置与代码分离**：仓库列表在 `.claude/code-review-graph.yaml`（项目根、纯 YAML、不进 git），安装器只读配置不存配置。
+- **失败静默**：CLI 不在 PATH / update 报错都不阻塞 git commit（hook 失败不应影响提交）。
+- **自动检测仓库**：git hook 执行时 cwd = 仓库根，`update --skip-flows` 不带 `--repo` 自动认到当前仓库，脚本无需感知仓库身份。
+- **未提交改动不进图谱**：git hook 只在 commit 触发。查图谱前想反映未提交改动，手动 `code-review-graph update --repo <path>`。
