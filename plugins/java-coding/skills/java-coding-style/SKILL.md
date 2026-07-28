@@ -20,6 +20,8 @@ description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）�
 
 判定口诀：**业务逻辑下沉到 biz/domain，web 只做协议适配，infra 只做技术实现。** 某段逻辑放哪层有疑问时，问「换掉 HTTP 协议这段逻辑还在不在？在 → biz/domain；不在 → web」。
 
+> 四层职责细节、每层代码模式、归层决策树、反模式见同插件 `java-coding:ddd-code-style` skill。
+
 ## 二、分批编码 + Gate
 
 每批改完跑 Gate，绿了再下一批，不攒着：
@@ -57,6 +59,7 @@ description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）�
 执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
 
 - **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释规范、web 层 DTO 注释密度，跨项目适用。
+- **DDD 四层分层**（通用）：同插件 `java-coding:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
 - **枚举设计/对象映射/工具类**（通用）：本 skill 的 `references/java-coding-conventions.md`——业务枚举数字 code 边界转换、MapStruct `enum↔Integer` ordinal 陷阱、工具类选用优先级（JDK→Spring→Commons）。
 - **校验**（通用）：同插件 `java-coding:java-validation`——jakarta validation 用法、注解优先、null 放行、`@EnumValue` 防御、分组校验、禁手写防御性校验。
 - **日志**（通用）：同插件 `java-coding:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。

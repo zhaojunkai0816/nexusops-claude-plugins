@@ -17,7 +17,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | agent | skills / references |
 | --- | --- | --- |
-| [java-coding](plugins/java-coding/) | （纯规范，无 agent） | java-coding-style（+ java-code-style ref）+ java-validation + java-logging |
+| [java-coding](plugins/java-coding/) | （纯规范，无 agent） | ddd-code-style + java-coding-style（+ java-code-style/java-coding-conventions/java-pitfalls ref）+ java-validation + java-logging |
 | [react-coding](plugins/react-coding/) | frontend-developer, ux-designer, ux-reviewer | react-coding-method（+ react-api-placement/react-design-values ref） |
 | [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估：assess（五维度 0-100 + ML1-ML5 等级 + 雷达图短板）+ evolve（提升路径）+ project-rules（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范 5 个 ref，原 project-rules 插件并入）。借鉴 AINMM 框架 |
 | [pytest](plugins/pytest/) | qa-engineer | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model 4 个 ref）+ 6 个实操 skill |
