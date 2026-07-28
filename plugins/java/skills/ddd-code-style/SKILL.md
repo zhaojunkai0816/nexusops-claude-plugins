@@ -7,7 +7,7 @@ description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边
 
 > 本 skill 讲项目实际用的**四层分层落地**（职责边界 + 每层代码模式 + 归层决策树 + 反模式），不塞聚合根 / 值对象 / 领域事件等战术 DDD 理论——那些 Claude 已知、项目未用，不在此重复。
 > 依赖单向：web → biz → domain → infra。**禁逆向**（infra 不依赖 biz，domain 不依赖 web）。
-> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举/工具类见 java-coding-conventions；通用踩坑见 java-pitfalls。
+> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举/工具类见 java-coding-conventions；通用踩坑见 java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
 
 ## 一、四层职责
 
@@ -43,10 +43,12 @@ description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边
 
 ### infra 层
 
-- **XxxRepositoryImpl**：实现 domain Repository 接口，调 Mapper / Client。
-- **XxxPo（持久化对象）**：对应 DB 表，与 domain Entity 分离（Po ↔ Entity 经转换，不经 MapStruct 强耦合）。
-- **XxxMapper**：MyBatis-Plus 接口，纯数据访问。
+- **XxxRepositoryImpl**：实现 domain Repository 接口，**注入 IService 用高阶方法查库，不直接注入 Mapper**。
+- **XxxPo（持久化对象）**：对应 DB 表，与 domain Entity 分离（Po ↔ Entity 经 Converter 转换，Po 不外泄）。
+- **XxxMapper**：MyBatis-Plus BaseMapper，纯数据访问（只被 ServiceImpl 持有，对 RepositoryImpl 不可见）。
 - **XxxClient**：外部调用（Feign / 第三方），隔离技术细节。
+
+> infra 层 MyBatis-Plus 的 repo 四件套结构（po/mapper/service(IService+Impl)/repository）+ RepositoryImpl 用 IService 查库范例 + LambdaQueryWrapper 要点，详见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
 
 ## 三、归层决策树（这段代码放哪层）
 
@@ -84,5 +86,6 @@ description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边
 - [ ] BizService 经 domain Repository 接口拿数据，未直接注入 Mapper / Client。
 - [ ] DomainService 不碰技术实现（无 Mapper / HTTP 注入），只依赖 Repository 接口。
 - [ ] Repository 接口在 domain，实现在 infra，未在 domain import 实现类 / Po。
+- [ ] RepositoryImpl 注入 IService 查库，未直接注入 Mapper（详见 references/mybatis-plus）。
 - [ ] 依赖单向 web→biz→domain→infra，无逆向。
 - [ ] 归层用决策树过一遍（换协议还在不在 → 规则还是协调 → 技术实现）。

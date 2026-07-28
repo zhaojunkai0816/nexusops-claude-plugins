@@ -20,7 +20,7 @@
     {
       "name": "java",
       "source": "./plugins/java",
-      "description": "Java 后端编码规范能力：ddd-code-style DDD 四层分层 skill + java-coding-style 编码方法论 skill（+ java-code-style/java-coding-conventions/java-pitfalls ref）+ java-validation 校验规范 skill + java-logging 日志规范 skill。规范进 skill，跨项目适用；agent 在 feature-e2e-dev 引擎内",
+      "description": "Java 后端编码规范能力：ddd-code-style DDD 四层分层 skill（+ mybatis-plus ref：infra 层 MyBatis-Plus 落地）+ java-coding-style 编码方法论 skill（+ java-code-style/java-coding-conventions/java-pitfalls ref）+ java-validation 校验规范 skill + java-logging 日志规范 skill。规范进 skill，跨项目适用；agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
