@@ -1,13 +1,13 @@
 ---
 name: pytest-allure-report
-description: Allure 报告操作指南——加装饰器、写 Epic/Feature/Story、参数化 title 占位符、拆 step、attach 报文、生成与查看报告、配置分层标签。当用户要「加 allure 装饰器/写 epic feature story/参数化标题/拆 step/attach 报文/生成查看报告」时使用。硬约束（分层禁混用、Title/Severity 必填、反模式）在项目本地 .claude/rules/pytest-allure.md（若有，先确认存在再读，缺失跳过），本 skill 只讲怎么做。
+description: Allure 报告操作指南——加装饰器、写 Epic/Feature/Story、参数化 title 占位符、拆 step、attach 报文、生成与查看报告、配置分层标签。当用户要「加 allure 装饰器/写 epic feature story/参数化标题/拆 step/attach 报文/生成查看报告」时使用。硬约束（分层禁混用、Title/Severity 必填、反模式）详见 api-test-method 的 references/pytest-allure.md，本 skill 只讲怎么做。
 ---
 
 # pytest-allure-report —— Allure 报告操作
 
 ## 这个 skill 解决什么
 
-Allure 报告的**操作**指南：装饰器怎么放、title 怎么写、step 怎么拆、报文怎么 attach、报告怎么生成查看。**硬约束**（分层禁混用、Title/Severity 必填）在项目本地 `.claude/rules/pytest-allure.md`（若有，先确认存在再读，缺失跳过），本 skill 不重复。
+Allure 报告的**操作**指南：装饰器怎么放、title 怎么写、step 怎么拆、报文怎么 attach、报告怎么生成查看。**硬约束**（分层禁混用、Title/Severity 必填）详见 api-test-method 的 references/pytest-allure.md，本 skill 不重复。
 
 ## 装饰器速查表
 
@@ -129,5 +129,5 @@ poetry run pytest --clean-alluredir -v
 
 ## 参考
 
-- 硬约束：项目本地 `.claude/rules/pytest-allure.md`（若有，先确认存在再读，缺失跳过，不凭记忆）。
+- 硬约束：api-test-method 的 references/pytest-allure.md（不凭记忆，以该 reference 原文为准）。
 - canonical API 测试 / 单测：项目 canonical 用例文件（若有，按项目实际路径替换）。

@@ -1,6 +1,6 @@
 ---
 name: pytest-onboard-new-api
-description: 从零把一个后端 Controller 接口接入测试的端到端工作流（决策地图）。当用户要「测一个新接口/新 Controller/新模块」「从 Controller 到用例全流程」「接入 XXX 接口」「给这个接口加测试」，或点名某个 Controller 要端到端接入时使用。串联 pytest-ao-scaffold + pytest-api-test-case-design + 项目本地规则（pytest-model/pytest-allure/pytest-assertion，若有）+ 项目登录 fixture（若有）。单接口用例设计查 pytest-api-test-case-design（同插件内），业务多步流程（项目流程测试目录，若有）另议。
+description: 从零把一个后端 Controller 接口接入测试的端到端工作流（决策地图）。当用户要「测一个新接口/新 Controller/新模块」「从 Controller 到用例全流程」「接入 XXX 接口」「给这个接口加测试」，或点名某个 Controller 要端到端接入时使用。串联 pytest-ao-scaffold + pytest-api-test-case-design + 同插件 api-test-method 的 reference（pytest-model/pytest-allure/pytest-assertion）+ 项目登录 fixture（若有）。单接口用例设计查 pytest-api-test-case-design（同插件内），业务多步流程（项目流程测试目录，若有）另议。
 ---
 
 # pytest-onboard-new-api —— 新接口端到端接入
@@ -33,10 +33,10 @@ description: 从零把一个后端 Controller 接口接入测试的端到端工�
 
 1. **端点**：`@PostMapping("/xxx")` 的路径（填进项目端点配置，如有 `settings.yaml` 的 `endpoints` 树，按项目实际）。
 2. **参数类型**：`@RequestBody XxxRequest` / `@RequestParam` / `@PathVariable` / `List<Entity>`（批量契约）。
-3. **返回包裹**：项目响应包装类（如有 `ApiResult<T>`，成功 code 按项目约定，如 `code==0`）——参照项目本地错误响应约定（如有 `.claude/rules/java-error-response-convention.md`，若有，先确认存在再读，缺失跳过）的 HTTP 状态码 / 响应体 code 分层。
+3. **返回包裹**：项目响应包装类（如有 `ApiResult<T>`，成功 code 按项目约定，如 `code==0`）——参照项目全局异常处理器现状（agent 运行时 Grep @RestControllerAdvice / ApiResult，按项目既有模式）的 HTTP 状态码 / 响应体 code 分层。
 4. **校验注解 / 切面**：`@Valid`、项目后端校验链（如有 jakarta validation：`@NotBlank`/`@Size`/`@Pattern`/groups）、`@PreAuthorize`（权限码）、自定义校验。
 
-### 2. 建 Model（→ 项目本地 .claude/rules/pytest-model.md，若有）
+### 2. 建 Model（→ api-test-method 的 references/pytest-model.md）
 
 - `models/<name>.py` 加 `XxxRequest` / `XxxResponse`，继承项目 Model 基类（如有 `JavaBaseModel`）。
 - 只建模链路真正读取的字段；必填 `Field(...)` / 可选 `Field(None)`。
@@ -71,7 +71,7 @@ description: 从零把一个后端 Controller 接口接入测试的端到端工�
 
 - 八步推导法设计正/负/批量/边界用例。
 - **正向走 Service**（隐式信任其硬断言）；**负向直调 AO**（绕过 Service 的成功硬断言）。
-- Allure：模块级 `_EPIC`/`_FEATURE` + 方法级 `@allure.story`/`title`/`severity`（见项目本地 `.claude/rules/pytest-allure.md`，若有）。
+- Allure：模块级 `_EPIC`/`_FEATURE` + 方法级 `@allure.story`/`title`/`severity`（见 api-test-method 的 references/pytest-allure.md）。
 
 ### 8. 本地冒烟 → 真机 → 看报告
 
@@ -99,8 +99,8 @@ allure serve allure-results
 
 ## 与其它 skill / 规则的分工
 
-- 搭骨架 → `pytest-ao-scaffold`（同插件内）；用例设计 → `pytest-api-test-case-design`（同插件内）；建模 → 项目本地 `.claude/rules/pytest-model.md`（若有，先确认存在再读，缺失跳过）；
-  断言 → 项目本地 `.claude/rules/pytest-assertion.md`（若有）；报告 → `pytest-allure-report`（同插件内） / 项目本地 `.claude/rules/pytest-allure.md`（若有）；审查 → `pytest-ao-architecture-reviewer`（同插件内）。
+- 搭骨架 → `pytest-ao-scaffold`（同插件内）；用例设计 → `pytest-api-test-case-design`（同插件内）；建模 → api-test-method 的 references/pytest-model.md；
+  断言 → api-test-method 的 references/pytest-assertion.md；报告 → `pytest-allure-report`（同插件内） / api-test-method 的 references/pytest-allure.md；审查 → `pytest-ao-architecture-reviewer`（同插件内）。
 
 ## 参考
 

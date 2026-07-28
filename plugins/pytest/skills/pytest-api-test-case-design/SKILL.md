@@ -1,6 +1,6 @@
 ---
 name: pytest-api-test-case-design
-description: 为后端 Controller 接口设计 pytest 用例（正向/负向/批量/边界）。当用户要「给接口写测试/覆盖所有校验场景/逆向后端校验链/测 XXXController 的 save/insert/full」，或点名某个 Controller 设计用例时使用。核心是八步推导法：从后端校验链路（项目后端校验链：jakarta validation + 业务异常 + 错误码，按项目实际）反推用例集，负向绕过 Service 直调 AO。脚手架查 pytest-ao-scaffold，建模查项目本地 .claude/rules/pytest-model.md（若有），断言纪律查项目本地 .claude/rules/pytest-assertion.md（若有）。按接口类型（写操作/状态切换/查询/字段校验）的细化指引在 references/（若有）。
+description: 为后端 Controller 接口设计 pytest 用例（正向/负向/批量/边界）。当用户要「给接口写测试/覆盖所有校验场景/逆向后端校验链/测 XXXController 的 save/insert/full」，或点名某个 Controller 设计用例时使用。核心是八步推导法：从后端校验链路（项目后端校验链：jakarta validation + 业务异常 + 错误码，按项目实际）反推用例集，负向绕过 Service 直调 AO。脚手架查 pytest-ao-scaffold，建模详见 api-test-method 的 references/pytest-model.md，断言纪律详见 api-test-method 的 references/pytest-assertion.md。按接口类型（写操作/状态切换/查询/字段校验）的细化指引在 references/（若有）。
 ---
 
 # pytest-api-test-case-design —— 接口用例设计
@@ -18,7 +18,7 @@ description: 为后端 Controller 接口设计 pytest 用例（正向/负向/批
 ### 2. 扫校验注解（项目后端校验链：jakarta validation + 权限，按项目实际）
 
 - jakarta（若有）：`@NotBlank`/`@NotEmpty`/`@NotNull`/`@Size(min,max)`/`@Pattern(regexp)`/`@Email`/`@Min`/`@Max`/`@Valid`（级联）/groups（分组）。
-- 权限：`@PreAuthorize` 的权限码（如 `xxx:add`/`xxx:edit`）→ 权限契约用例（无权限应失败，错误码按项目约定，如有 `ACCESS_DENIED`(11005)，见项目本地错误响应约定，若有）。
+- 权限：`@PreAuthorize` 的权限码（如 `xxx:add`/`xxx:edit`）→ 权限契约用例（无权限应失败，错误码按项目约定，如有 `ACCESS_DENIED`(11005)，见项目全局异常处理器现状——agent 运行时 Grep `@RestControllerAdvice` / `ApiResult`，按项目既有模式）。
 - 这些注解在 **Controller 入口 / Service 之前**生效，先于业务校验。
 
 ### 3. 追 Service 校验链
@@ -49,7 +49,7 @@ Controller → Service → 抛业务异常（如有 `BizException(CommonResultCo
 
 ### 7. Allure 装饰
 
-模块级 `_EPIC`/`_FEATURE` + 方法级 `@allure.story`/`title`/`severity`（见项目本地 `.claude/rules/pytest-allure.md`，若有）。字段校验一个维度一个类，title 用 `{desc}` 占位。
+模块级 `_EPIC`/`_FEATURE` + 方法级 `@allure.story`/`title`/`severity`（详见 api-test-method 的 references/pytest-allure.md）。字段校验一个维度一个类，title 用 `{desc}` 占位。
 
 ### 8. 本地冒烟（无需后端）
 
@@ -72,7 +72,7 @@ poetry run pytest --collect-only -q                # 收集
 
 ## 项目错误响应分层（速查，按项目实际）
 
-详见项目本地错误响应约定（如有 `.claude/rules/java-error-response-convention.md`，若有，先确认存在再读，缺失跳过）：
+详见项目全局异常处理器现状（agent 运行时 Grep `@RestControllerAdvice` / `ApiResult`，按项目既有模式）：
 
 - **HTTP 200 + 成功 code**：业务成功（成功码按项目约定，如 `code==0`）。
 - **HTTP 200 + 失败 code**：业务失败（业务异常，如有 `BizException`）——负向用例的主战场。
@@ -97,8 +97,8 @@ poetry run pytest --collect-only -q                # 收集
 
 ## 与其它 skill / 规则的分工
 
-- 搭骨架 → `pytest-ao-scaffold`（同插件内）；接入全流程 → `pytest-onboard-new-api`（同插件内）；建模 → 项目本地 `.claude/rules/pytest-model.md`（若有，先确认存在再读，缺失跳过）；
-  断言纪律 → 项目本地 `.claude/rules/pytest-assertion.md`（若有）；报告 → 项目本地 `.claude/rules/pytest-allure.md`（若有）。
+- 搭骨架 → `pytest-ao-scaffold`（同插件内）；接入全流程 → `pytest-onboard-new-api`（同插件内）；建模 → api-test-method 的 references/pytest-model.md；
+  断言纪律 → api-test-method 的 references/pytest-assertion.md；报告 → api-test-method 的 references/pytest-allure.md。
 
 ## 参考
 

@@ -38,7 +38,7 @@
     {
       "name": "pytest",
       "source": "./plugins/pytest",
-      "description": "pytest 接口自动化原子能力：qa-engineer agent（独立可调）+ api-test-method 方法论 skill（AO 四层/断言/DB 断言/用例设计，含 pytest-ao-layer/assertion/db-assertion/model 4 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
+      "description": "pytest 接口自动化规范能力：api-test-method 方法论 skill（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。规范进 skill/reference，跨项目适用；agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {

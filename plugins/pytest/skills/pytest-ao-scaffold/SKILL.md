@@ -1,13 +1,13 @@
 ---
 name: pytest-ao-scaffold
-description: 搭建接口自动化的四层脚手架（AO/Service/Factory/Model）。当用户要「新建测试模块/加接口/搭分层骨架/写 AO/写 Service/写 Factory/写 Model」，或提到 AO 四层架构时使用。遵循项目硬约定：项目 Model 基类（若有，如 JavaBaseModel）+ 项目 Model 序列化方法（如 to_payload）、项目 Fake 工具（若有）、项目断言工具（若有，如 assert_api_result_success/require_success）、项目测试上下文机制（若有，如 TestContext+CtxKeys）、项目各后端按 ao/<backend>/ 目录分、项目 AO 基类（若有）不加端点前缀。用例设计查 pytest-api-test-case-design，建模约束看项目本地 .claude/rules/pytest-model.md（若有），接入全流程查 pytest-onboard-new-api，Allure 看 pytest-allure-report，审查看 pytest-ao-architecture-reviewer。
+description: 搭建接口自动化的四层脚手架（AO/Service/Factory/Model）。当用户要「新建测试模块/加接口/搭分层骨架/写 AO/写 Service/写 Factory/写 Model」，或提到 AO 四层架构时使用。遵循项目硬约定：项目 Model 基类（若有，如 JavaBaseModel）+ 项目 Model 序列化方法（如 to_payload）、项目 Fake 工具（若有）、项目断言工具（若有，如 assert_api_result_success/require_success）、项目测试上下文机制（若有，如 TestContext+CtxKeys）、项目各后端按 ao/<backend>/ 目录分、项目 AO 基类（若有）不加端点前缀。用例设计查 pytest-api-test-case-design，建模约束详见 api-test-method 的 references/pytest-model.md，接入全流程查 pytest-onboard-new-api，Allure 看 pytest-allure-report，审查看 pytest-ao-architecture-reviewer。
 ---
 
 # pytest-ao-scaffold —— 四层脚手架
 
 ## 这个 skill 解决什么
 
-把一个后端 Controller 接口接入测试，按 **AO / Service / Factory / Model** 四层搭好骨架（不含用例设计）。四层边界硬约束见项目本地 `.claude/rules/pytest-ao-layer.md`（若有，先确认存在再读，缺失跳过）；本 skill 给模板。
+把一个后端 Controller 接口接入测试，按 **AO / Service / Factory / Model** 四层搭好骨架（不含用例设计）。四层边界硬约束详见 api-test-method 的 references/pytest-ao-layer.md；本 skill 给模板。
 
 ## 🚨 项目硬约定（搭之前必读，按项目实际确认）
 
@@ -174,7 +174,7 @@ def user_service(user_ao, user_factory):
 ## 正向 vs 负向用例的分层选择
 
 - **正向用例** → 走 Service（Service 内部已硬断言成功）。
-- **负向用例** → **直调 AO**（绕过 Service，否则 Service 的硬断言会先抛）。见项目本地 `.claude/rules/pytest-assertion.md`（若有）规则四。
+- **负向用例** → **直调 AO**（绕过 Service，否则 Service 的硬断言会先抛）。详见 api-test-method 的 references/pytest-assertion.md 规则四。
 
 ## ❌ 反模式
 
@@ -197,6 +197,6 @@ def user_service(user_ao, user_factory):
 
 - **用例怎么设计**（正/负/批量/边界）→ `pytest-api-test-case-design` skill（同插件内）。
 - **接入全流程**（Controller → 四件套 → 用例 → 报告）→ `pytest-onboard-new-api` skill（同插件内）。
-- **建模约束**（不照搬实体、Field 约定、分组）→ 项目本地 `.claude/rules/pytest-model.md`（若有，先确认存在再读，缺失跳过）。
-- **断言纪律**（require/check 两层）→ 项目本地 `.claude/rules/pytest-assertion.md`（若有，先确认存在再读，缺失跳过）。
-- **报告装饰** → `pytest-allure-report` skill（同插件内） / 项目本地 `.claude/rules/pytest-allure.md`（若有）。
+- **建模约束**（不照搬实体、Field 约定、分组）→ api-test-method 的 references/pytest-model.md。
+- **断言纪律**（require/check 两层）→ api-test-method 的 references/pytest-assertion.md。
+- **报告装饰** → `pytest-allure-report` skill（同插件内） / api-test-method 的 references/pytest-allure.md。

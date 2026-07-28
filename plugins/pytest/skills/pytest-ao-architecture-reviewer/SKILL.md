@@ -1,6 +1,6 @@
 ---
 name: pytest-ao-architecture-reviewer
-description: 审查测试代码是否符合 AO 四层架构（AO/Service/Factory/Model）。当用户要「审查测试代码架构/检查 service/ao/factory 写得对不对/看分层边界/审查这段测试代码」时使用。给可逐项勾选的审查清单（每项一行），不重复模板——模板查 pytest-ao-scaffold，Model 规则查项目本地 .claude/rules/pytest-model.md（若有），Allure 规则查项目本地 .claude/rules/pytest-allure.md（若有），断言查项目本地 .claude/rules/pytest-assertion.md（若有）。
+description: 审查测试代码是否符合 AO 四层架构（AO/Service/Factory/Model）。当用户要「审查测试代码架构/检查 service/ao/factory 写得对不对/看分层边界/审查这段测试代码」时使用。给可逐项勾选的审查清单（每项一行），不重复模板——模板查 pytest-ao-scaffold，Model 规则详见 api-test-method 的 references/pytest-model.md，Allure 规则详见 api-test-method 的 references/pytest-allure.md，断言详见 api-test-method 的 references/pytest-assertion.md。
 ---
 
 # pytest-ao-architecture-reviewer —— 架构合规审查
@@ -81,7 +81,7 @@ description: 审查测试代码是否符合 AO 四层架构（AO/Service/Factory
 | step | 多请求拆 step ≤5-7、命名业务化 | 「step1」无意义名 |
 | attach | 走项目 allure 工具（若有），无手写 / 重复 attach | `allure.attach(json.dumps(...))` |
 
-## 跨层红线（见项目本地 .claude/rules/pytest-ao-layer.md，若有）
+## 跨层红线（见 api-test-method 的 references/pytest-ao-layer.md）
 
 - AO 触碰项目测试上下文 / 写业务逻辑 / 用裸 `model_dump`。
 - Factory 触碰网络 / context / 有副作用。
@@ -101,5 +101,5 @@ description: 审查测试代码是否符合 AO 四层架构（AO/Service/Factory
 
 ## 参考
 
-- 模板：`pytest-ao-scaffold`（同插件内）；Model 规则：项目本地 `.claude/rules/pytest-model.md`（若有，先确认存在再读，缺失跳过）；断言：项目本地 `.claude/rules/pytest-assertion.md`（若有）；Allure：项目本地 `.claude/rules/pytest-allure.md`（若有）；红线：项目本地 `.claude/rules/pytest-ao-layer.md`（若有）。
+- 模板：`pytest-ao-scaffold`（同插件内）；Model 规则：详见 `api-test-method` 的 references/pytest-model.md；断言：详见 `api-test-method` 的 references/pytest-assertion.md；Allure：详见 `api-test-method` 的 references/pytest-allure.md；红线：详见 `api-test-method` 的 references/pytest-ao-layer.md。
 - canonical 产物：项目内 canonical 实现文件（若有，按项目实际路径替换）。

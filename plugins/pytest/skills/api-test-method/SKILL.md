@@ -1,11 +1,11 @@
 ---
 name: api-test-method
-description: pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（正向/负向/批量/边界）、AC 覆盖核对、Gate4 质量门。当接口测试需要方法论指引时使用；规则细节读项目本地 .claude/rules/pytest-*.md。
+description: pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（正向/负向/批量/边界）、AC 覆盖核对、Gate4 质量门。当接口测试需要方法论指引时使用——涉及「pytest 接口自动化、AO 四层、两层断言、Allure 分层、DB 只读断言、用例设计、AC 覆盖、Gate4」时使用。
 ---
 
 # api-test-method —— pytest 接口自动化方法论
 
-本 skill 只给**方法论与流程**，规则细节（四层边界/断言/Allure/Model/DB/目录）读项目本地 `.claude/rules/pytest-*.md`，不在此复制。
+本 skill 只给**方法论与流程**，规则细节（四层边界/断言/Allure/Model/DB/目录）在同插件其他 skill + 本 skill 的 references，自包含、不读项目本地文件、不凭记忆。
 
 ## 一、AO 四层落地
 
@@ -58,11 +58,15 @@ description: pytest 接口自动化方法论：AO 四层落地、两层断言纪
 - AC 逐条核对：covered / gaps / redundant
 - 全覆盖不强行造、有缺口不瞒（判例四）
 
-## 何时读规则文件
+## 规则来源（同插件 skill + reference，非项目本地文件）
 
-本 skill 只给流程。具体规范查 reference + 项目本地 rules：
+本 skill 给方法论。具体规范查同插件其他 skill + 本 skill 的 references：
 
-- **AO 四层边界/两层断言/DB 断言/Model 建模**（通用）：查本 skill 的 `references/pytest-ao-layer.md` / `pytest-assertion.md` / `pytest-db-assertion.md` / `pytest-model.md`（纯通用，跨项目适用）。
-- **Allure 标签/测试目录组织**（项目专属）：读项目本地 `.claude/rules/pytest-allure.md` / `pytest-test-structure.md`（若有，先确认存在再读，缺失跳过不凭记忆——目录命名与 allure 约定各项目不同）。
+- **AO 四层边界**：[`references/pytest-ao-layer.md`](references/pytest-ao-layer.md)（AO/Service/Factory/Model 职责、依赖方向、跨层红线）。
+- **断言纪律**：[`references/pytest-assertion.md`](references/pytest-assertion.md)（require_* 硬 / check_* 软两层、Service 只用硬断言、负向用例 check_failed）。
+- **DB 断言**：[`references/pytest-db-assertion.md`](references/pytest-db-assertion.md)（只读红线、两层断言、雪花 id 转 int）。
+- **Model 建模**：[`references/pytest-model.md`](references/pytest-model.md)（不照搬实体、Request/Response 分离、to_payload、Field 约定）。
+- **Allure 标签**：[`references/pytest-allure.md`](references/pytest-allure.md)（分层禁混用、Title/Severity/id 必填、attach 走工具）。
+- **测试目录组织**：[`references/pytest-test-structure.md`](references/pytest-test-structure.md)（按 epic/feature 组织、snake_case、api/scenario 分离）。
 
-不凭记忆，以规则原文为准。不同项目规则集可能不同，以被测项目本地规则为准。
+不凭记忆，以这些 reference 原文为准。
