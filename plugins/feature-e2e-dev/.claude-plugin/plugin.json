@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "feature-e2e-dev",
   "version": "0.1.0",
-  "description": "功能开发端到端引擎+统计&Loop 飞轮。workflow 编排需求对齐→方案+质检→编码→自检→测试全链路，调度聚合在引擎内的 5 个 agent（product-owner/architect/code-developer/code-reviewer/tester，敏捷构成）。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈（原 backend-developer 合并前端）。仿 code-modernization 形态，对应端到端交付 2.0。--tier standard|simple|trivial 控深度，--to design|code|test 控终点。含 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化。",
+  "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，调度 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。--tier 控深度、--to 控终点",
   "author": {
     "name": "zhaojunkai"
   }

@@ -1,6 +1,6 @@
 {
   "name": "nexusops-plugins",
-  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知/图谱自动化）+ 原子能力插件（编码/测试/设计/审查/DevOps 规范与 agent，独立可调）+ feature-e2e-dev 端到端引擎（workflow 编排聚合 agent 跑需求→质检→方案→编码→自检→测试全链路 + e2e-loop 飞轮反哺物料，对应端到端交付 2.0 体系）",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知 / 图谱自动化）+ 原子能力插件（编码 / 测试 / 设计 / 审查，独立可调）+ feature-e2e-dev 端到端交付引擎",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -14,62 +14,56 @@
     {
       "name": "crg-auto-update",
       "source": "./plugins/crg-auto-update",
-      "description": "code-review-graph 图谱自动更新：PostToolUse 按配置路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-update /crg-doctor 命令",
-      "version": "0.2.2"
+      "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /crg-setup /crg-update /crg-doctor 命令(已停 daemon,纯 git hook 触发)",
+      "version": "0.3.0"
     },
     {
       "name": "java",
       "source": "./plugins/java",
-      "description": "Java 后端编码规范能力：ddd-code-style DDD 四层分层 skill（+ mybatis-plus ref：infra 层 MyBatis-Plus 落地）+ java-coding-style 编码方法论 skill（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation 校验规范 skill + java-logging 日志规范 skill + mapstruct 对象映射 skill（enum 陷阱/ecj 病桩排查）。规范进 skill，跨项目适用；agent 在 feature-e2e-dev 引擎内",
+      "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射。跨项目适用，agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
       "name": "react",
       "source": "./plugins/react",
-      "description": "React 前端编码通用方法论 skill（feature-based 组织/复杂交互组件/状态管理/就近 API/分批 Gate/通用 React 陷阱）。框架级通用，不绑特定 UI 库/样式方案/构建框架；项目特化技术选型（antd/Tailwind/Umi 等）靠 agent 运行时 Grep 现状。agent 在 feature-e2e-dev 引擎内",
+      "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱。框架级通用，项目特化靠 agent Grep 现状",
       "version": "0.1.0"
     },
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 成熟度初始化+评估+提升（借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。init 初始化上下文骨架（AGENTS.md/docs/MEMORY.md，ML1 起点）+ AINA 评估法五维度（上下文工程/能力封装/验证回路/协作契约/自进化）各 0-20 分（总分 0-100）评估 + ML1-ML5 等级 + 雷达图短板 + 提升路径（assess/evolve skill）+ project-rules 规范真相源（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范 5 个 reference，原 project-rules 插件并入）。纯规范+skill，无 agent",
+      "description": "AI Native 成熟度框架：init 初始化上下文骨架 + assess 五维度评估（0-100 分 / ML1-ML5 级）+ evolve 提升路径 + project-rules 规范真相源（原 project-rules 插件并入）。纯规范 + skill，无 agent",
       "version": "0.1.0"
     },
     {
       "name": "pytest",
       "source": "./plugins/pytest",
-      "description": "pytest 接口自动化规范能力：api-test-method 方法论 skill（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。规范进 skill/reference，跨项目适用；agent 在 feature-e2e-dev 引擎内",
+      "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查。跨项目适用，agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
       "name": "playwright",
       "source": "./plugins/playwright",
-      "description": "Playwright UI 自动化方法论 skill（选器优先级/web-first 断言/自动等待/用例隔离/稳定性/失败分类/strict mode）。通用 Playwright 方法论，项目特化 UI 约定靠 agent Grep 现状。独立用，未接入 feature-e2e-dev 引擎",
+      "description": "Playwright UI 自动化方法论 skill：选器优先级 / web-first 断言 / 自动等待 / 用例隔离 / 稳定性 / 失败分类 / strict mode。通用方法论，项目特化靠 agent Grep 现状",
       "version": "0.1.0"
     },
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查方法论 skill（审查者+被审者双视角，借鉴官方 superpowers）：审查时机/精确 diff/对抗性独立会话/多维度/风险打分/证据四要素/分级结论/接收反馈纪律。方法论进 skill；agent 在 feature-e2e-dev 引擎内",
+      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计方法论 skill 集：product-design-method（需求优先级/spec 产出/独立会话质检/文档体系分流，+ requirements-lifecycle/cases-e2e 2 ref）+ pm-brainstorm/prd/prioritize/story-split 4 个实操 skill。方法论进 skill，跨项目适用；agent 在 feature-e2e-dev 引擎内",
-      "version": "0.1.0"
-    },
-    {
-      "name": "devops",
-      "source": "./plugins/devops",
-      "description": "DevOps 交付原子能力：devops-engineer agent + 部署/CI-CD 方法论 skill。项目专属部署规则（compose 全栈 vs standalone）留项目本地维护，插件不 sync",
+      "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检）+ prd / prioritize / story-split 等实操 skill。agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
       "name": "feature-e2e-dev",
       "source": "./plugins/feature-e2e-dev",
       "version": "0.1.0",
-      "description": "功能开发端到端引擎+统计&Loop 飞轮。workflow 编排需求对齐→方案+质检→编码→自检→测试全链路，调度聚合在引擎内的 5 个 agent（product-owner/architect/code-developer/code-reviewer/tester，敏捷构成）。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈（原 backend-developer 合并前端）。仿 code-modernization 形态，对应端到端交付 2.0。--tier standard|simple|trivial 控深度，--to design|code|test 控终点。含 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化。"
+      "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，调度 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。--tier 控深度、--to 控终点"
     },
     {
       "name": "junit",

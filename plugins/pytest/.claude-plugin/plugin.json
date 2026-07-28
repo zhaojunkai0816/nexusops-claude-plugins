@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "pytest",
   "version": "0.1.0",
-  "description": "pytest 接口自动化规范能力：api-test-method 方法论 skill（AO 四层/断言/DB 断言/用例设计/Allure/目录，含 pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 reference）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）。规范进 skill/reference，跨项目适用；agent 在 feature-e2e-dev 引擎内",
+  "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查。跨项目适用，agent 在 feature-e2e-dev 引擎内",
   "author": {
     "name": "zhaojunkai"
   }
