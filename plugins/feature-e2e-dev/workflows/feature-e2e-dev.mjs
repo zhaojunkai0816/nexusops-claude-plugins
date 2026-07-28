@@ -39,7 +39,7 @@ export const meta = {
  * 不读项目本地 .claude/rules/（那是项目特化，公共插件不绑），不硬编码任何具体项目业务名
  * （epic/feature/story 文件由主会话或用户在 specId 上下文提供，agent 用 Grep/Read 按需找）。
  *
- * 用法：/feature-e2e-dev <需求标识> [--to design|code|test] [--tier standard|simple|trivial]
+ * 用法：/feature-e2e-dev:start <需求标识> [--to design|code|test] [--tier standard|simple|trivial]
  * 返回 landing：各阶段产出路径 + 内容，主会话统一落盘到 .claude/specs/<specId>/。
  */
 

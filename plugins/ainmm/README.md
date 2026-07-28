@@ -51,7 +51,7 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
 
 ## 与 feature-e2e-dev 的协作闭环
 
-每个项目先 `/ainmm:init` 初始化上下文骨架，`/feature-e2e-dev` 引擎跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
+每个项目先 `/ainmm:init` 初始化上下文骨架，`/feature-e2e-dev:start` 引擎跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
 
 ```
 /ainmm:init          → 生成 AGENTS.md / docs/ / MEMORY.md（ML1 起点骨架）
@@ -60,7 +60,7 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
         ↓
 /ainmm:evolve        → 给补短板路径
         ↓
-/feature-e2e-dev <需求> → 各 agent 读 AGENTS.md/MEMORY 恢复上下文 + 加载 ainmm:project-rules skill 拿规则
+/feature-e2e-dev:start <需求> → 各 agent 读 AGENTS.md/MEMORY 恢复上下文 + 加载 ainmm:project-rules skill 拿规则
         ↓
 /feature-e2e-dev:e2e-loop → 分析 session log 反哺物料（含 ainmm:project-rules）
 ```

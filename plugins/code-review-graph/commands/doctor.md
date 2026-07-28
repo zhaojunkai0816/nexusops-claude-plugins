@@ -29,7 +29,7 @@ allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *)
 `code-review-graph repos` 列出全局注册表。比对配置里的每个子仓库路径是否在注册表中。
 
 - 在 → ✅
-- 不在 → ❌ 这是"图谱空覆盖"最常见根因。建议:跑 `/crg-setup`,或对单个缺的 `code-review-graph register <path>`。
+- 不在 → ❌ 这是"图谱空覆盖"最常见根因。建议:跑 `/code-review-graph:setup`,或对单个缺的 `code-review-graph register <path>`。
 
 ### ③ 每个已注册子仓库的图谱是否非空
 
@@ -70,11 +70,10 @@ test -x <repo>/.git/hooks/post-commit && echo OK || echo MISSING
 | ③ 图谱非空 | ✅/❌ | 各仓库节点数 / Last updated |
 | ④ git hook 已装 | ✅/❌ | 缺:xxx |
 
-末尾给"下一步"建议:全绿则"CRG 健康,提交代码即自动更新图谱";有 ❌ 则列出修复命令(优先建议 `/crg-setup` 一键修,或单独跑安装器补 hook)。
+末尾给"下一步"建议:全绿则"CRG 健康,提交代码即自动更新图谱";有 ❌ 则列出修复命令(优先建议 `/code-review-graph:setup` 一键修,或单独跑安装器补 hook)。
 
 ## 不要做
 
 - 不要自动执行修复(诊断只读 + 给建议,用户确认后再修)。
 - 不要 `unregister` 任何仓库。
 - 不要 kill MCP serve 进程(MCP 工具传 `repo_root` 参数即可路由,无需重启 serve)。
-- 不要去查/启 daemon(本插件已停 daemon,改用 git hook)。

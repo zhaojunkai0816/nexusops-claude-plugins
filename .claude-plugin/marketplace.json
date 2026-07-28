@@ -12,9 +12,9 @@
       "version": "0.1.0"
     },
     {
-      "name": "crg-auto-update",
-      "source": "./plugins/crg-auto-update",
-      "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /crg-setup /crg-update /crg-doctor 命令(已停 daemon,纯 git hook 触发)",
+      "name": "code-review-graph",
+      "source": "./plugins/code-review-graph",
+      "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令",
       "version": "0.3.0"
     },
     {

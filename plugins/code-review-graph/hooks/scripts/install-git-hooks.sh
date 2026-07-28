@@ -9,9 +9,9 @@
 # 幂等:已存在则覆盖(确保是我们的版本)。只碰配置内仓库,不动其他项目。
 # 保留其他 hook(pre-commit 等不动),只装/覆盖 post-commit。
 #
-# 确认:默认列出将装的仓库清单,等用户 y/n 确认才装;--yes 跳过确认(供 /crg-setup 非交互调)。
+# 确认:默认列出将装的仓库清单,等用户 y/n 确认才装;--yes 跳过确认(供 /code-review-graph:setup 非交互调)。
 #
-# 不建图:本安装器只装 hook,不跑 build。首次建图走 /crg-setup(register+build+装 hook)。
+# 不建图:本安装器只装 hook,不跑 build。首次建图走 /code-review-graph:setup(register+build+装 hook)。
 #
 # 用法:在项目根(nexusops 工作区根)跑
 #   bash <plugin>/hooks/scripts/install-git-hooks.sh          # 交互式,列清单等确认
@@ -26,7 +26,7 @@ for arg in "$@"; do
     --yes|-y) ASSUME_YES=1 ;;
     -h|--help)
       echo "用法: install-git-hooks.sh [--yes]"
-      echo "  --yes  跳过确认,直接装(供 /crg-setup 等非交互场景)"
+      echo "  --yes  跳过确认,直接装(供 /code-review-graph:setup 等非交互场景)"
       exit 0 ;;
   esac
 done
@@ -128,7 +128,7 @@ if [[ $ASSUME_YES -eq 1 ]]; then
   echo -e "${CYAN}--yes 已传,跳过确认${RESET}"
 else
   if [[ ! -t 0 ]]; then
-    echo -e "${YELLOW}⚠ 非交互终端(stdin 非 tty),未装。手动跑请去掉管道;或在 /crg-setup 里用 --yes。${RESET}"
+    echo -e "${YELLOW}⚠ 非交互终端(stdin 非 tty),未装。手动跑请去掉管道;或在 /code-review-graph:setup 里用 --yes。${RESET}"
     exit 1
   fi
   read -rp "确认装 hook 到以上 ${#TARGETS[@]} 个仓库? [y/N] " confirm

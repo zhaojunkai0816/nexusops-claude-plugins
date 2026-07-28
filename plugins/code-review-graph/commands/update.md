@@ -6,18 +6,18 @@ allowed-tools: Bash(code-review-graph *) Bash(bash *) Bash(test *)
 
 # CRG 配置变更同步
 
-你正在帮用户在改完 `.claude/code-review-graph.yaml` 后同步 code-review-graph 状态。本命令**幂等**,只补差,已就绪的仓库不重做(不像 `/crg-setup` 全量建图)。
+你正在帮用户在改完 `.claude/code-review-graph.yaml` 后同步 code-review-graph 状态。本命令**幂等**,只补差,已就绪的仓库不重做(不像 `/code-review-graph:setup` 全量建图)。
 
-## 何时用这个 vs /crg-setup
+## 何时用这个 vs /code-review-graph:setup
 
-- `/crg-setup` —— **首次**接入,假设全部仓库都没建图,全量 build。
-- `/crg-update` —— **配置变更**后(加/删/改 repos 列表、改路径、改 mode),比对现状只补差,已就绪的跳过。
+- `/code-review-graph:setup` —— **首次**接入,假设全部仓库都没建图,全量 build。
+- `/code-review-graph:update` —— **配置变更**后(加/删/改 repos 列表、改路径、改 mode),比对现状只补差,已就绪的跳过。
 
-## 前置事实(同 /crg-setup)
+## 前置事实(同 /code-review-graph:setup)
 
 1. CLI 二进制 `code-review-graph` 在 PATH。
 2. CLI `repos` 列注册表;`build`/`update`/`status` 用 `--repo <path>`。
-3. **本插件已停 daemon,改用 git post-commit hook 触发图谱更新**——不再 `daemon add` / 重启 daemon。
+3. **本插件用 git post-commit hook 触发图谱更新,不用 daemon**。
 4. `register` 纯增量加法,不动其他项目。
 5. 配置文件是纯 YAML,声明性——改完即生效,无需"重载"动作,但**新仓库要建图才进图谱**。
 
@@ -74,7 +74,7 @@ code-review-graph build --repo <path>
 bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
 ```
 
-安装器幂等,对已装的覆盖为最新版,只碰配置内仓库。`--yes` 跳过交互确认(供 /crg-update 非交互调用;手动跑去掉 `--yes` 会列清单等确认)。全 A 且 hook 全装 → 跳过(避免无谓操作)。
+安装器幂等,对已装的覆盖为最新版,只碰配置内仓库。`--yes` 跳过交互确认(供 /code-review-graph:update 非交互调用;手动跑去掉 `--yes` 会列清单等确认)。全 A 且 hook 全装 → 跳过(避免无谓操作)。
 
 ### ⑤ 处理已删除仓库(配置里没了但还注册)
 
@@ -111,5 +111,3 @@ bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
 - 不要自动 unregister 配置里删除的仓库(可能别的项目用,只提示)。
 - 不要改 `~/.code-review-graph/` 全局配置文件。
 - 不要 kill MCP serve(传 repo_root 参数即可)。
-- 不要去查/启 daemon(本插件已停 daemon,改用 git hook)。
-- 不要 `daemon add` / 重启 daemon(已废弃)。
