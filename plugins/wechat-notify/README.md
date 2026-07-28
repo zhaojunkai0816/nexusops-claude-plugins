@@ -1,25 +1,27 @@
 # wechat-notify
 
-Claude Code 触发 **Notification** 事件（权限确认、空闲等待输入）时，自动发一条消息到企业微信群 webhook，让你不在终端前也能知道"该回来确认了"。同时在 **Bash 命令执行前**先发一条"即将执行什么命令"，让你提前知道要确认什么。
+Claude Code **需要你确认**（权限批准）或**问你问题**时，自动发一条消息到企业微信群 webhook，让你不在终端前也能知道"该回来确认/回答了"。
+
+> 只在两种场景发，不刷屏：
+> - **权限确认**（如 "Claude is requesting permission to use Bash"）→ Notification 的 `permission_prompt`
+> - **问你问题**（AskUserQuestion 工具）→ PreToolUse 拦截，发问题 + 选项
+>
+> 其它通知（空闲等待输入、MCP elicitation、后台 agent 等）一律不发。
 
 ## 工作原理
 
-三个 hook 协作，覆盖"Claude 需要你"的三个时机：
+两个 hook 协作，精确覆盖"Claude 需要你"的两个时机：
 
 ```
-Claude 即将跑 Bash → PreToolUse(Bash) → wechat-bash-notify.sh
-                                       → 提取命令 → 发"即将执行"通知（发完即放行）
+Claude 问你问题 → AskUserQuestion 工具 → PreToolUse（wechat-ask-notify.sh）
+                                      → 提取问题标题 + 选项 → 发详细通知
 
-Claude 要问你问题 → AskUserQuestion 工具 → PreToolUse hook（wechat-ask-notify.sh）
-                                          → 提取问题标题 + 选项 → 发详细通知
-
-Claude 等你确认/注意 → Notification 事件 → Notification hook（wechat-notify.sh）
-                                          → 发"等你确认"通知（带 payload 里的 message/reason）
+Claude 等你批准 → Notification(permission_prompt) → Notification hook（wechat-notify.sh）
+                                      → 发"需要你确认"通知（带 payload 的 message）
 ```
 
-- **Bash 命令通知**：在 Bash 工具执行前（权限弹窗前）从 `tool_input.command` 提取命令，发"即将执行"通知——你能在企微里看到"Claude 要跑什么命令"，发完即放行，不阻塞工具。
-- **AskUserQuestion 拦截**：在工具执行前从 `tool_input.questions` 提取问题 + 选项，发详细通知——你能在企微里看到"Claude 在问什么、有哪些选项"。
-- **Notification 通知**：Claude 需要你注意时触发（权限确认、空闲等待），发 payload 里带的通知内容。
+- **AskUserQuestion 拦截**：工具执行前从 `tool_input.questions` 提取问题 + 选项，发详细通知——你能在企微里看到"Claude 在问什么、有哪些选项"。
+- **权限确认通知**：Claude 需要你批准某次工具使用时触发 Notification 的 `permission_prompt`，发 payload 里带的通知正文（`message`，如 "Claude needs your permission"）。
 
 ## 配置 webhook key
 
@@ -38,34 +40,24 @@ chmod 600 ~/.claude/.env
 
 企微 **markdown** 类型，配色克制（主体灰 + 加粗，不用刺眼高亮色）：
 
-**Bash 命令通知**（PreToolUse 拦截，权限弹窗前）：
+**权限确认通知**（Notification → permission_prompt）：
 ```
-## ⚡ Claude 即将执行 Bash
-```
-<命令内容>
-```
+## 🔔 Claude 需要你确认
+<message，如 "Claude needs your permission">
 <font color="comment">目录 `<cwd>`</font>
 ```
 
 **AskUserQuestion 通知**（PreToolUse 拦截）：
 ```
 ## ❓ Claude 在问你
-**1. <header>**（可多选）
+### 1. <header>（可多选）
 > <question>
 - **<选项 label>** — <description>
 - ...
-> **目录：** `<cwd>`
-```
-
-**Notification 通知**（Notification hook）：
-```
-## 🔔 Claude 通知
-`内容` <message>
-`原因` <reason>
 <font color="comment">目录 `<cwd>`</font>
 ```
 
-> Notification hook 的 payload 字段（`message` / `reason` / `title`）由 Claude Code 提供，脚本优先取 `message`，其次 `reason`，其次 `title`，都没有则给通用提示。AskUserQuestion 的 `tool_input.questions` 结构确定，能稳定提取问题+选项。Bash 的 `tool_input.command` 为完整命令文本。
+> Notification 的 `notification_type` 由 hooks.json 的 matcher 限定为 `permission_prompt`，脚本只在权限确认时跑。`message` 为 Claude Code 给的通知正文。AskUserQuestion 的 `tool_input.questions` 结构确定，能稳定提取问题 + 选项。
 
 ## 安装
 
@@ -73,9 +65,9 @@ chmod 600 ~/.claude/.env
 
 ## 设计要点
 
-- **三个 hook 协作**：PreToolUse 拦 Bash 发"即将执行"，PreToolUse 拦 AskUserQuestion 发"问什么 + 选项"，Notification 发"等你确认"。
+- **只发两种，不刷屏**：Notification matcher 限定 `permission_prompt`（权限确认），外加 PreToolUse 拦 AskUserQuestion。不挂 Bash、不抓 `idle_prompt`，避免每条命令 / 每次回复结束都刷一条。
 - **key 与代码分离**：key 在 `~/.claude/.env`（`WECHAT_WEBHOOK_KEY`），插件代码不存 key。
-- **失败静默**：key 缺失或 curl 失败都不报错、不阻塞 Claude（hook 失败不应影响 Claude 本身的通知/工具机制）。
+- **失败静默**：key 缺失或 curl 失败都不报错、不阻塞 Claude（hook 失败不应影响 Claude 本身的通知 / 工具机制）。
 - **超时兜底**：curl `--max-time 5`，防网络卡住拖慢 Claude。
 - **可移植路径**：hook command 用 `${CLAUDE_PLUGIN_ROOT}`，不写死绝对路径。
 - **配色克制**：markdown 主体灰 + 加粗，不用刺眼高亮色。

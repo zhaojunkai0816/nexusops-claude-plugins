@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# wechat-notify.sh —— Notification hook 触发时发企业微信群通知
+# wechat-notify.sh —— Notification(permission_prompt) 触发时发企业微信群通知
 #
-# Claude Code 需要用户确认/注意时触发 Notification 事件，本脚本发一条消息到企微群 webhook，
-# 让用户不在终端前也能收到提醒。
+# Claude 需要你批准某次工具使用（权限确认）时触发 Notification 的 permission_prompt，
+# 本脚本发一条消息到企微群 webhook，让你不在终端前也能收到"该回来确认了"。
+#
+# hooks.json 的 Notification matcher 已限定 permission_prompt，故本脚本只在权限确认时跑；
+# idle_prompt（空闲等待输入）/ elicitation / agent 等其它通知类型一律不发，避免刷屏。
 #
 # 设计要点：
 # - key 不进任何 git：放 ~/.claude/.env（WECHAT_WEBHOOK_KEY=xxx），脚本 source 该文件读 env。
 # - 失败静默：hook 失败绝不影响 Claude 本身的通知机制，全程 || true + stderr 重定向。
 # - 超时兜底：curl --max-time 5，防网络卡住拖慢 Claude。
-# - payload 字段：hook_event_name / cwd 通用确定有；Notification 特有 message / reason / title，
-#   优先 message，其次 reason，其次 title，都没有则给通用提示。
+# - Notification payload：message（正文，优先）/ title（可选）。
+#   注意：Notification 没有 reason 字段（那是 Stop/PermissionDenied 等事件的字段），
+#   区分通知类型用 notification_type，由 hooks.json matcher 限定，脚本内不必再判。
 
 set -uo pipefail
 
@@ -20,12 +24,10 @@ ENV_FILE="$HOME/.claude/.env"
 input=$(cat)
 
 # 提取通用字段（容错：缺字段不报错）
-hook_event=$(echo "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)
 cwd=$(echo "$input" | jq -r '.cwd // empty' 2>/dev/null)
 
-# 提取通知专属字段（Notification hook 带 message / reason / title，全取容错）
+# Notification 专属字段：message（正文）/ title（可选）
 message=$(echo "$input" | jq -r '.message // empty' 2>/dev/null)
-reason=$(echo "$input" | jq -r '.reason // empty' 2>/dev/null)
 title=$(echo "$input" | jq -r '.title // empty' 2>/dev/null)
 
 # 读 key：source ~/.claude/.env（set -a 让变量进环境），再取 WECHAT_WEBHOOK_KEY
@@ -41,30 +43,25 @@ if [[ -z "$webhook_key" ]]; then
   exit 0
 fi
 
-# 组装 markdown 消息（企微 markdown 类型，支持标题/加粗/引用/颜色，比 text 美观）
+# 组装 markdown 消息（企微 markdown 类型，支持标题/加粗/引用/颜色）
 # cwd 取短路径：用 ~ 替换 $HOME 减少噪音
 short_cwd="$cwd"
 if [[ -n "$cwd" && -n "$HOME" ]]; then
   short_cwd="${cwd/#$HOME/~}"
 fi
 
-# 组装 markdown 内容：标题 + 通知文案（message/reason/title）+ 目录
-# 配色克制：主体加粗，状态码用 warning 色（需关注信号），目录 comment 灰弱化
-# 字段标签用行内代码做"标签化"，比"内容:"更结构化
-md_lines=("## 🔔 Claude 通知" "")
-# 通知主体：优先 message，否则 reason，否则 title，都没有则给通用提示
+# 主体：优先 message，其次 title，都没有则通用提示
+# 配色克制：主体加粗，目录 comment 灰弱化放底部
+md_lines=("## 🔔 Claude 需要你确认" "")
 if [[ -n "$message" ]]; then
-  md_lines+=("\`内容\` ${message}")
-elif [[ -n "$reason" ]]; then
-  md_lines+=("\`原因\` <font color=\"warning\">${reason}</font>")
+  md_lines+=("${message}")
 elif [[ -n "$title" ]]; then
   md_lines+=("\`标题\` ${title}")
 else
   md_lines+=("> <font color=\"comment\">Claude 正在等你确认</font>")
 fi
-# 次要字段（若 message 与 reason 都有，把另一个也带上，reason 用 warning 信号色）
-[[ -n "$reason" && -n "$message" ]] && md_lines+=("\`原因\` <font color=\"warning\">${reason}</font>")
-[[ -n "$title" && -n "$message" ]] && md_lines+=("\`标题\` ${title}")
+# title 作次要信息（若 message 也在）
+[[ -n "$title" && -n "$message" ]] && md_lines+=("<font color=\"comment\">${title}</font>")
 # 目录弱化：comment 灰 + 行内代码，放底部
 md_lines+=("")
 md_lines+=("<font color=\"comment\">目录 \`${short_cwd:-未知}\`</font>")
