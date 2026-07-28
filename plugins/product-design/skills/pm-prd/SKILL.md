@@ -211,7 +211,7 @@ argument-hint: "输入功能需求描述，如：做一个会员积分商城，�
 
 ## 落盘与文档体系
 
-PRD 生成后落盘到项目约定的需求文档目录（按项目文档体系，若有则遵循，无则按团队约定）。如项目本地 `.claude/rules/requirements-lifecycle.md`（若有）定义了需求文档分流规则，先确认存在再读，缺失则跳过、按通用习惯放置。
+PRD 生成后落盘到项目约定的需求文档目录。文档分流规则（backlog/requirements/spec 等放哪）见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md；按项目实际文档体系放置。
 
 ## 相关技能
 

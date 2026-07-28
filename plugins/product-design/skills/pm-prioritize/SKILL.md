@@ -150,7 +150,7 @@ argument-hint: "输入需求列表，如：1.用户评价功能 2.商品推荐 3
 
 ### 第五步：写入文档（如已连接）
 
-以Markdown格式输出完整排序结果。如需落盘到项目约定的需求文档目录，按项目文档体系（若有）放置；项目本地 `.claude/rules/requirements-lifecycle.md`（若有）定义了需求文档分流规则，先确认存在再读，缺失则跳过。
+以Markdown格式输出完整排序结果。如需落盘到项目约定的需求文档目录，按项目文档体系放置；文档分流规则见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
 ## 质量标准
 

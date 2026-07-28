@@ -1,64 +1,75 @@
 ---
 name: react-coding-method
-description: React 前端编码方法论：feature-based 组织、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-2 验证、踩坑返工流程。当前端编码需要方法论指引时使用；规则细节（目录/样式/注释/表格）读项目本地 .claude/rules/react-*.md。
+description: React 前端编码通用方法论：feature-based 组织、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-2 验证、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、feature-based、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则 时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。
 ---
 
 # react-coding-method —— React 前端编码方法论
 
-本 skill 只给**方法论与流程**，规则细节（目录组织/样式/注释/表格/设计价值观）读项目本地 `.claude/rules/react-*.md`，不在此复制。
+本 skill 只给**框架级通用方法论**。项目特化的技术选型（UI 组件库、样式方案、构建框架、表格组件、设计 token、主题策略）各项目不同——agent 运行时 Grep 项目现有代码确认既有模式，按项目现状写，不假设项目用某套，不读项目本地 rules 文件。
 
 ## 一、feature-based 组织
 
-按业务 feature 而非技术类型组织代码：`pages/<feature>/` + `components/<Component>/`，feature 内自含其页面、组件、API、类型。
+按业务 feature 而非技术类型组织代码：feature 内自含其页面、组件、API、类型。技术类型分（`components/` 放跨 feature 复用的，feature 专属的留 feature 内）只用于「真正跨 feature 复用」的代码。
+
+- 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）——不同框架（Umi/Next.js/Vite）目录约定不同，不硬塞某套。
+- 判定口诀：**这段代码只有这一个 feature 用 → 留 feature 内；≥2 个 feature 复用 → 提公共。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
 
 ## 二、复杂交互组件
 
-- **表单**：受控/非受控选择、校验时机、提交防重复
-- **表格**：若项目有表格方法论规则（定两头撑中间设底线兜滚动），按之实现列宽与固定列
-- **弹窗抽屉**：打开/关闭状态、数据回填、未保存离开二次确认
-- **状态流转**：状态机思维，覆盖所有 AC 场景
+- **表单**：受控/非受控选择、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）。组件库的表单 API（如 antd Form）按项目既有用法。
+- **表格**：列宽/固定列/横滚的取舍按项目表格组件（若有）既有模式——Grep 项目现有列表页怎么写列宽、固定列，照办。不假设项目用某表格库。
+- **弹窗/抽屉**：打开/关闭状态、数据回填、未保存离开二次确认。
+- **状态流转**：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
 ## 三、状态管理
 
-按项目实际选方案（Umi model / hooks / context），工作空间/项目切换等跨页状态提升，页面内状态就近。
+按项目实际选方案（Grep 项目既有用法）：跨页状态提升到全局（store/context/model），页面内状态就近。不硬塞某套状态管理库。
 
-## 四、就近 API
+- 判定口诀：**这个状态谁用？只本页 → 就近；跨页 → 提升。** 状态就近优先，提升是例外。
 
-- 页面/组件专属 API 就近放置（`api.ts` + `types.ts`）
-- 跨域复用才提升到公共 `services/`
-- 不一开始就放公共，避免过早抽象
+## 四、就近 API（colocation）
+
+页面/组件专属 API 就近放置（与它的唯一消费者放一起），跨域复用才提升到公共 `services/`。
+
+- 1 个消费者 → 放对应目录；≥2 个 → 提公共。
+- 不一开始就放公共，避免过早抽象（复用是事后确认的）。
+- 具体目录/文件名（`api.ts`+`types.ts` 还是单文件）按项目既有约定。
 
 ## 五、分批编码 + Gate
 
-每批改完跑 Gate：
+每批改完跑 Gate，绿了再下一批，不攒着：
 
 1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check` + `pnpm lint`）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
 
-任一 Gate 红即返工。
+任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
 
-## 六、踩坑返工
+## 六、踩坑返工（通用 React 陷阱）
 
-对照 `.claude/rules/known-bad-patterns.md` 前端 section 逐条避坑：
-- 禁原生色阶/硬编码 hex/rgb、`style={{color:'#'}}`
-- `@reference` 相对路径（非 `@/` 别名）
-- scoped CSS 类名/变量项目前缀全拼（非缩写）
-- 动态类名用 `cn()`（`twMerge`）
-- antd 组件定制走 `classNames`/`styles`（非 `.ant-xxx` 暴力覆盖、非 `!important`）
-- Snowflake ID 禁 `Number()`
-- 暗色靠 antd 算法，不写死 `dark:`
+编码中即时对照通用 React 陷阱，命中即记、即修：
 
-命中即记、即修。
+- **Snowflake ID 禁 `Number()`**：后端 Long 雪花 id 超 JS `Number.MAX_SAFE_INTEGER`（2^53），前端 `Number()` 截断后 id 不匹配——用 string 接收/比较。
+- **key 稳定唯一**：列表 `map` 渲染用稳定 id 做 key，禁用数组 index（顺序变 / 增删时 React 复用错乱）。
+- **useEffect 依赖完整**：依赖数组列全用到的响应式值；漏依赖致闭包读到旧值。Effect 里读 state/props 多半该改用事件处理函数或把逻辑挪对地方。
+- **派生状态别复制进 state**：能从 props/state 算出来的值不另存 state（`useState` 存派生值会脱同步）——直接算或在 useMemo 算。
+- **条件渲染别返回 undefined**：`{cond && <Comp/>}` 的 `cond` 是 `0`/`''` 会渲染 falsy 值，用 `cond ? <Comp/> : null` 或 `!!cond &&`。
+- **事件处理函数稳定**：传给子组件的回调用 useCallback 或模块级定义，禁每次渲染新建（致子组件无谓重渲染 / useEffect 依赖抖动）。
+- **样式不硬编码**：颜色/间距走项目设计 token / 组件库变量，禁裸 `style={{color:'#xxx'}}` 硬编码（项目主题/暗色切换失效）——具体样式体系按项目既有（Grep 现状）。
+
+> 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时 Grep 项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。
 
 ## 七、提交规范
 
-遵循项目 `CLAUDE.md`（若有）：中文 conventional-commits、禁 AI 署名、子仓库 `git -C`、前端 JSDoc 见 `react-comment.md`。
+遵循项目 `CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`、注释规范按项目既有（Grep 现状）。
 
-## 何时读规则文件
+## 规则来源（项目特化靠 agent Grep 现状）
 
-本 skill 只给流程。具体规范查 reference + 项目本地 rules：
+本 skill 给框架级通用方法论。项目特化的规范由 agent 运行时 Grep 项目现有代码确认既有模式，按现状写：
 
-- **API 放置/设计价值观**（通用）：查本 skill 的 `references/react-api-placement.md` / `react-design-values.md`（纯通用，跨项目适用）。
-- **目录组织/样式/注释/表格**（项目专属）：读项目本地 `.claude/rules/react-code-organization.md` / `react-tailwind.md` / `react-comment.md` / `react-table-layout.md`（若有，先确认存在再读，缺失跳过不凭记忆——目录结构/主题/构建工具/表格组件各项目不同）。
+- **样式体系**（Tailwind / CSS Modules / styled-components / 原生 CSS）、**UI 组件库**（antd / MUI / shadcn / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、`ConfigProvider`/主题配置、token 定义。
+- **表格组件**及列宽/固定列模式：Grep 项目现有列表页。
+- **构建框架**目录约定（Umi / Next.js / Vite）：Grep 项目 `src/` 目录结构 + 路由配置。
+- **注释规范**：Grep 项目现有 JSDoc/TSDoc 用法。
+- **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
 
-不凭记忆，以规则原文为准。
+公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。

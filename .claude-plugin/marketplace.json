@@ -26,7 +26,7 @@
     {
       "name": "react-coding",
       "source": "./plugins/react-coding",
-      "description": "React 前端编码原子能力：frontend-developer/ux-designer/ux-reviewer agent（独立可调）+ 前端方法论 skill + react-api-placement/react-design-values reference。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
+      "description": "React 前端编码通用方法论 skill（feature-based 组织/复杂交互组件/状态管理/就近 API/分批 Gate/通用 React 陷阱）。框架级通用，不绑特定 UI 库/样式方案/构建框架；项目特化技术选型（antd/Tailwind/Umi 等）靠 agent 运行时 Grep 现状。agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
@@ -50,13 +50,13 @@
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查原子能力：code-reviewer agent（独立可调）+ 对抗性多维度审查方法论 skill（读项目本地 rules/known-bad-patterns + verification-gates）。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
+      "description": "代码审查方法论 skill（审查者+被审者双视角，借鉴官方 superpowers）：审查时机/精确 diff/对抗性独立会话/多维度/风险打分/证据四要素/分级结论/接收反馈纪律。方法论进 skill；agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计原子能力：product-owner/business-analyst agent（独立可调）+ 需求拆解方法论 skill（脑暴/PRD/优先级/Story 拆分，读项目本地 requirements-lifecycle + cases-e2e 判例）。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
+      "description": "产品设计方法论 skill 集：product-design-method（需求优先级/spec 产出/独立会话质检/文档体系分流，+ requirements-lifecycle/cases-e2e 2 ref）+ pm-brainstorm/prd/prioritize/story-split 4 个实操 skill。方法论进 skill，跨项目适用；agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {

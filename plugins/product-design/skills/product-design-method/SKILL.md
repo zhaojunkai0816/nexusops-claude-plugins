@@ -1,11 +1,11 @@
 ---
 name: product-design-method
-description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当需求拆解/产品设计需要方法论指引时使用；规则细节读项目本地 .claude/rules/requirements-lifecycle.md + cases-e2e.md。
+description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当用户要「需求拆解、产品设计、写 spec、用户故事、验收标准 AC、优先级排序、story 拆分、需求文档放哪、产品视角 vs 技术视角」，或提到产品设计方法论、需求生命周期、epic-feature-story 时使用。
 ---
 
 # product-design-method —— 产品设计方法论
 
-本 skill 只给**方法论与流程**，规则细节（文档体系/判例）读项目本地 `.claude/rules/requirements-lifecycle.md` + `cases-e2e.md`，不在此复制。
+本 skill 只给**方法论与流程**，规则细节（文档体系/判例）在同插件的 references，自包含、不读项目本地文件、不凭记忆。
 
 ## 一、需求优先级决策
 
@@ -54,10 +54,11 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 - **spec 讲"怎么呈现"**：字段规格、交互结构、状态机、文案清单、边界细节
 - story 写不下的实现级细节进 spec，**不塞回 story**
 
-## 何时读规则文件
+## 规则来源（同插件 reference，非项目本地文件）
 
-本 skill 只给流程。具体规范查 reference：
+本 skill 给方法论。具体规范查同插件 reference：
 
-- **文档体系分流/产品视角判例**（通用）：查本 skill 的 `references/requirements-lifecycle.md`（文档放哪/命名/流转/视角）+ `references/cases-e2e.md`（正例+反例判例，产品视角 vs 技术设计边界）。这两份是纯通用方法论，跨项目适用。
+- **文档体系分流**（通用）：[`references/requirements-lifecycle.md`](references/requirements-lifecycle.md)——文档放哪/命名/流转/视角（architecture/backlog/requirements/spec 四目录、epic-feature-story 三层、story vs spec 边界）。
+- **产品视角判例**（通用）：[`references/cases-e2e.md`](references/cases-e2e.md)——正例+反例判例（产品视角 vs 技术设计边界、spec 正确写法与常见错误）。
 
-不凭记忆，以规则原文为准。
+不凭记忆，以 reference 原文为准。
