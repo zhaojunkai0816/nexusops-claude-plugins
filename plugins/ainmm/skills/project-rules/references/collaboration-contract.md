@@ -1,7 +1,7 @@
 # 协作契约（Design by Contract + 置信度路由 + SOP + 偏航检测）
 
 > 本文件是 AI 协作的**执行契约**——让 AI 从「辅助工具」升级为「可管理的执行者」（AINMM 的 D4 协作契约）。
-> 单人项目语境：用户即「组织」，[CLAUDE.md](../../CLAUDE.md) 的强声明驱动 AI 每次任务套本契约。
+> 单人项目语境：用户即「组织」，`CLAUDE.md` 的强声明驱动 AI 每次任务套本契约。
 > 与 [verification-gates.md](verification-gates.md)（门禁）配合：后置断言挂 Gate。
 
 ## 1. 契约式设计（Design by Contract）

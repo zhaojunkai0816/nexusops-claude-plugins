@@ -6,10 +6,10 @@
   },
   "plugins": [
     {
-      "name": "wechat-notify",
-      "source": "./plugins/wechat-notify",
-      "description": "Claude Code 权限确认/问问题/Bash 执行前发企业微信群通知（PreToolUse + Notification hook → 企微 webhook）",
-      "version": "0.2.0"
+      "name": "bark-notify",
+      "source": "./plugins/bark-notify",
+      "description": "Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API）",
+      "version": "0.1.0"
     },
     {
       "name": "crg-auto-update",
@@ -20,7 +20,7 @@
     {
       "name": "java-coding",
       "source": "./plugins/java-coding",
-      "description": "Java 后端编码原子能力：backend-developer/tech-lead agent（独立可调）+ 编码方法论 skill + java-validation/java-logging 规范 skill + java-code-style reference。agent 亦聚合在 feature-e2e-dev 引擎内供编排",
+      "description": "Java 后端编码规范能力：java-coding-style 编码方法论 skill（+ java-code-style ref：命名/注释）+ java-validation 校验规范 skill + java-logging 日志规范 skill。规范进 skill，跨项目适用；agent 在 feature-e2e-dev 引擎内",
       "version": "0.1.0"
     },
     {
@@ -30,9 +30,9 @@
       "version": "0.1.0"
     },
     {
-      "name": "project-rules",
-      "source": "./plugins/project-rules",
-      "description": "项目通用协作规范 skill：协作契约（Design by Contract + 置信度路由 + SOP）+ memory 约定 + 版本规范 + 验证门禁 + known-bad-patterns 陷阱清单（5 个 reference）。不含 agent，纯规范",
+      "name": "ainmm",
+      "source": "./plugins/ainmm",
+      "description": "AI Native 成熟度评估与提升（借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。AINA 五维度（上下文工程/能力封装/验证回路/协作契约/自进化）0-100 分评估 + ML1-ML5 等级 + 雷达图短板 + 提升路径（assess/evolve skill）+ project-rules 规范真相源（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范 5 个 reference，原 project-rules 插件并入）。纯规范+skill，无 agent",
       "version": "0.1.0"
     },
     {

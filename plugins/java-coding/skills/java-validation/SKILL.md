@@ -6,14 +6,14 @@ description: Java 校验注解使用规范。web 层入参校验优先用项目�
 # Java 校验注解使用规范（jakarta validation + 项目校验注解包）
 
 > 本规则是「优先 / 禁止」软引导：web 层入参校验**优先用**项目校验注解包（若有）的自定义注解 + jakarta 内置注解，**禁手写**防御性正则 / 枚举校验。
-> 与 [java-code-style.md](java-code-style.md)（命名/注释）、[java-error-response-convention.md](java-error-response-convention.md)（校验失败如何返回 400+10001）、[known-bad-patterns.md](known-bad-patterns.md)（手写校验反模式）并列。
+> 关联规则：命名/注释见 `java-coding:java-coding-style` 的 references/java-code-style；校验失败如何返回 400 见项目全局异常处理器现状（agent 运行时 Grep `@RestControllerAdvice`）；手写校验反模式见本 skill 第六节。
 > 校验注解实现：项目校验注解包（若有，按项目实际基建）；无此包的项目直接用 jakarta 内置注解（`@Pattern`/`@Size`/`@Email` 等）。
 
 ## 一、适用范围：仅 web 层入参
 
 | 层 | 用 jakarta validation? | 说明 |
 | --- | --- | --- |
-| **web**（Request / Vo / QO） | ✅ 本规范 | Controller 方法参数标 `@Valid`，触发字段注解校验，失败由全局异常处理器返 400+10001（见 [java-error-response-convention.md](java-error-response-convention.md)） |
+| **web**（Request / Vo / QO） | ✅ 本规范 | Controller 方法参数标 `@Valid`，触发字段注解校验，失败由全局异常处理器返 400（具体码见项目异常处理器现状，agent 运行时 Grep `@RestControllerAdvice`） |
 | **domain / biz** | ❌ 不用 | 领域校验走业务代码（抛业务异常），不经 jakarta validation |
 | **infra** | ❌ 不用 | 仓储层不校验入参 |
 
@@ -85,7 +85,7 @@ private String phone;   // null 由 @NotBlank 拦，非空时 @Phone 校验格�
 
 ## 五、分组校验：用 `ValidationGroups`
 
-新增/更新/删除同一 DTO 复用时，按 [known-bad-patterns.md](known-bad-patterns.md)「禁类级 @Validated」条目，方法参数级标 `@Validated(ValidationGroups.Create.class)`，字段注解配 `groups`：
+新增/更新/删除同一 DTO 复用时，按「禁类级 `@Validated`、用方法参数级 `@Validated`」约定，方法参数级标 `@Validated(ValidationGroups.Create.class)`，字段注解配 `groups`：
 
 ```java
 @NotNull(groups = ValidationGroups.Update.class)
@@ -94,7 +94,7 @@ private Long id;
 
 > `ValidationGroups`（示例，项目若有对应分组类则用；无则在项目 web 基建内自定义 `Create`/`Update`/`Delete` 分组接口）通常位于项目校验包（若有），本包注解的 `groups` 属性同样支持。
 
-## 六、禁手写防御性校验（反模式，详见 known-bad-patterns.md）
+## 六、禁手写防御性校验（反模式）
 
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证 → ✅ `@Phone`/`@IdCard`
 - ❌ Controller/Service 里手写 `if (!Arrays.asList(...).contains(status))` 校验枚举 → ✅ `@EnumValue`

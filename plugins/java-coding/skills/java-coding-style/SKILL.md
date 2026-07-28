@@ -1,11 +1,11 @@
 ---
-name: java-coding-method
-description: Java 后端编码方法论：DDD 四层(web/biz/domain/infra)落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工流程。当后端 Java 编码需要方法论指引时使用；规则细节读项目本地 .claude/rules/java-*.md。
+name: java-coding-style
+description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工流程。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、Spring Boot 3 后端编码」时使用。
 ---
 
-# java-coding-method —— Java 后端编码方法论
+# java-coding-style —— Java 后端编码方法论
 
-本 skill 只给**方法论与流程**，规则细节（命名/注释/校验/日志/错误响应）读项目本地 `.claude/rules/java-*.md`，不在此复制。
+本 skill 只给**方法论与流程**，规则细节（命名/注释/枚举/映射/工具类/踩坑）在同插件其他 skill + 本 skill 的 references，自包含、不读项目本地文件、不凭记忆。
 
 ## 一、DDD 四层落地
 
@@ -18,33 +18,31 @@ description: Java 后端编码方法论：DDD 四层(web/biz/domain/infra)落地
 | **domain** | 领域服务、业务规则、Repository 接口 | 依赖 web |
 | **infra** | Repository 实现、外部调用、DB | 业务规则 |
 
+判定口诀：**业务逻辑下沉到 biz/domain，web 只做协议适配，infra 只做技术实现。** 某段逻辑放哪层有疑问时，问「换掉 HTTP 协议这段逻辑还在不在？在 → biz/domain；不在 → web」。
+
 ## 二、分批编码 + Gate
 
-每批改完跑 Gate，绿了再下一批：
+每批改完跑 Gate，绿了再下一批，不攒着：
 
 1. **Gate1 编译**：`mvn compile`（或项目对应命令）通过
 2. **Gate2 风险打分**：若项目有 code-review-graph MCP，`detect_changes` 给改动风险打分；否则人工审 diff 自评
 3. **Gate3 单测**：相关单测通过
 
-任一 Gate 红即返工，不攒着。
+任一 Gate 红即返工当前批，不进下一批——攒着改到最后一起验证，定位成本指数级上升。
 
 ## 三、base 依赖处理（项目若有 nexusops-base）
 
-- base 改动先 `mvn install -DskipTests` 再编译下游，否则下游拿到旧 jar
-- base 版本号变更按项目 `versioning.md` 规范
+- base 改动先 `mvn install -DskipTests` 再编译下游，否则下游拿到旧 jar（**为什么**：下游编译从本地 .m2 拉 base，不 install 则拉到上一版，代码看着对编译却报符号缺失 / 行为是旧的）
+- base 版本号变更 bump 修订号（`0.0.N` → `0.0.(N+1)-SNAPSHOT`，不突破 `1.0.0`），只 bump 改动模块 + 下游同步——杜绝快照缓存复用旧 jar 致容器起不来
 - 不改 base 只消费时，确认本地 .m2 有对应版本
 
-## 四、踩坑返工
+## 四、踩坑返工（编码中即时对照）
 
-编码中对照 `.claude/rules/known-bad-patterns.md` 后端 section 逐条避坑：
-- `javax` → `jakarta`（Spring Boot 3）
-- 禁 `saveOrUpdate`、禁 MyBatis-Plus 清空字段 lambdaUpdate
-- 业务枚举用 code+label、Snowflake 序列化 String
-- MQ 消费者禁抛业务异常
-- 权限码枚举非裸字面量
-- optional 依赖不传递（需显式引入）
+编码中对照本插件踩坑 reference 逐条避坑，命中即记、即修（自包含，不读项目本地文件）：
 
-命中即记、即修。
+- **通用 Java 踩坑**：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段须 lambdaUpdate、Snowflake 序列化 String、模块依赖单向、业务代码不做数据清理、optional 依赖 + `@ConditionalOnBean`、重载传 null 歧义、path 常量名 等。每条 ❌ 错误 → ✅ 正确 → 为什么。
+- **枚举 / 工具类禁忌**：本 skill 的 [`references/java-coding-conventions.md`](references/java-coding-conventions.md)——枚举必须 code+label（禁裸 `name()`/`ordinal()`）、禁 hutool 走 commons-lang3/Spring、跨服务别抄通用工具。
+- **MQ 消费者禁抛业务异常**：见 java-logging skill（解析/校验失败 try-catch 跳过 + 记 WARN，禁抛触发 16 次重试 + 死信）。
 
 ## 五、提交规范
 
@@ -54,13 +52,15 @@ description: Java 后端编码方法论：DDD 四层(web/biz/domain/infra)落地
 - 子仓库操作 `git -C <repo>`
 - `/** */` 多行注释，禁单行
 
-## 何时读规则文件
+## 规则来源（我们自己的 skill，非项目本地文件）
 
-本 skill 只给编码流程。具体规范查同插件的其他 skill + reference + 项目本地 rules：
+执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
 
-- **命名/注释**（通用）：查本 skill 的 `references/java-code-style.md`（命名约定、注释规范，跨项目适用）。
-- **校验**（通用）：查同插件的 `java-validation` skill（jakarta validation 用法、注解优先、null 放行、@EnumValue 防御、分组校验、禁手写防御性校验）。
-- **日志**（通用）：查同插件的 `java-logging` skill（SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏）。
-- **错误响应**（项目专属）：读项目本地 `.claude/rules/java-error-response-convention.md`（若有，先确认存在再读，缺失跳过不凭记忆——依赖项目响应包装类/全局异常处理器，各项目不同）。
+- **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释规范、web 层 DTO 注释密度，跨项目适用。
+- **枚举设计/对象映射/工具类**（通用）：本 skill 的 `references/java-coding-conventions.md`——业务枚举数字 code 边界转换、MapStruct `enum↔Integer` ordinal 陷阱、工具类选用优先级（JDK→Spring→Commons）。
+- **校验**（通用）：同插件 `java-coding:java-validation`——jakarta validation 用法、注解优先、null 放行、`@EnumValue` 防御、分组校验、禁手写防御性校验。
+- **日志**（通用）：同插件 `java-coding:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。
+- **通用踩坑**（通用）：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段、Snowflake 序列化、模块依赖单向、optional 装配 等 AI 易踩陷阱（❌ 错误 → ✅ 正确 → 为什么）。
+- **错误响应**（项目专属）：删「读项目本地 .claude/rules/java-error-response-convention.md」。错误响应包装类/全局异常处理器各项目不同——agent 运行时 Grep 项目里现有的 `@RestControllerAdvice`/`ApiResult`/`GlobalExceptionHandler`，按项目既有模式写，不假设项目有某个文件。
 
-不凭记忆，以规则原文为准。
+公共插件不该假设项目有特定 rules 文件；项目特化靠 agent 运行时 Grep 看代码现状，不是 skill 的事。

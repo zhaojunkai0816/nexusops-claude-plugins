@@ -10,5 +10,5 @@
 - [CRG daemon CLI 陷阱](.claude/memory/crg-daemon-cli-gotchas.md) - daemon status 退出码恒 0、not running 含 running 子串；hook 脚本判断 daemon 必须解析输出内容（grep -qE "^Daemon:\s+running"）
 
 ## 插件配置
-- [凭据 key 与代码分离](.claude/memory/wechat-notify-key-separation.md) - 凭据放 ~/.claude/.env（WECHAT_WEBHOOK_KEY），脚本 source .env 读，文档用占位符禁写真实值
+- [凭据 key 与代码分离](.claude/memory/wechat-notify-key-separation.md) - 凭据放 ~/.claude/.env（如 BARK_KEY），脚本 source .env 读，文档用占位符禁写真实值
 - [复杂配置 YAML + Python 解析](.claude/memory/config-yaml-python-parsing.md) - 复杂配置用纯 YAML + pyyaml（非 frontmatter、非 bash awk）；awk 解析多行列表缩进坑是前车之鉴

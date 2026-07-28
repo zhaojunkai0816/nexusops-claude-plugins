@@ -57,7 +57,7 @@ workflow return 各阶段内容 + landing 路径。主会话在 `.claude/specs/<
 
 1. **顺序执行 + 门控**：阶段 2 FAIL 不进阶段 3；阶段 5 block 需返工。
 2. **agent 不碰文件**：每个 agent 经 schema 返回内容，不调 Write；主会话落盘。
-3. **规则来自我们自己的 skill**：所有 agent 调 Skill 工具加载对应插件的 skill（如 `product-design:product-design-method`、`java-coding:java-coding-method`、`project-rules:project-rules`），不凭记忆、不读项目本地 rules（公共插件不绑项目本地文件）。
+3. **规则来自我们自己的 skill**：所有 agent 调 Skill 工具加载对应插件的 skill（如 `product-design:product-design-method`、`java-coding:java-coding-style`、`ainmm:project-rules`），不凭记忆、不读项目本地 rules（公共插件不绑项目本地文件）。
 4. **置信度路由**：每阶段 agent 返回 confidence；低置信度处暂停问用户。
 5. **失败兜底**：任一 agent 未返回，workflow 记录已完成的阶段产出并结束，不强行继续。
 

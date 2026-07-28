@@ -47,7 +47,7 @@ description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle
 # agent 约束：引用我们自己的 skill（命名空间名），不读项目本地
 规则来源：我们自己的 skill（非项目本地文件），执行时遵循（调用 Skill 工具加载或参照其内容）：
 - `product-design:product-design-method` —— 含 requirements-lifecycle/cases-e2e reference
-- `project-rules:project-rules` —— 含 known-bad-patterns/verification-gates reference
+- `ainmm:project-rules` —— 含 known-bad-patterns/verification-gates reference
 不凭记忆——以这些 skill 的规则原文为准。
 ```
 

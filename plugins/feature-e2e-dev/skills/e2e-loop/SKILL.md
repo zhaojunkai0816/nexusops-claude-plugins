@@ -79,4 +79,4 @@ feature-e2e-dev 引擎每跑一个需求，落盘到 `.claude/specs/<id>/`。e2e
 
 - 引擎：`/feature-e2e-dev`（产 spec 文件夹）
 - 扫描 hook：`hooks/scripts/e2e-scan.sh`（自动产 .e2e-loop-scan.json）
-- 物料反哺目标：各原子插件的 skill/reference（`project-rules:project-rules` 的 known-bad-patterns/verification-gates、`product-design:product-design-method` 的 cases-e2e、`java-coding:*`、`pytest:api-test-method` 等）——这些是 agent 执行的规则来源，飞轮反哺它们
+- 物料反哺目标：各原子插件的 skill/reference（`ainmm:project-rules` 的 known-bad-patterns/verification-gates、`product-design:product-design-method` 的 cases-e2e、`java-coding:*`、`pytest:api-test-method` 等）——这些是 agent 执行的规则来源，飞轮反哺它们

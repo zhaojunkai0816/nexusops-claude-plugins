@@ -12,7 +12,7 @@
 | 5 | pytest/skills/pytest-api-test-case-design/SKILL.md |
 | 5 | devops/skills/devops-method/SKILL.md |
 | 4 | react-coding/skills/react-coding-method/SKILL.md |
-| 4 | java-coding/skills/java-coding-method/SKILL.md |
+| 4 | ~~java-coding/skills/java-coding-method/SKILL.md~~ → 已改名 java-coding-style 并去项目化（见 [[todo-java-coding-skill-refine]]，完成）|
 | 3 | pytest/skills/pytest-ao-architecture-reviewer/SKILL.md |
 | 3 | pytest/skills/pytest-allure-report/SKILL.md |
 | 3 | pytest/skills/api-test-method/SKILL.md |
@@ -22,8 +22,8 @@
 | 2 | product-design/skills/product-design-method/SKILL.md |
 | 2 | jacoco/skills/jacoco/SKILL.md |
 | 1 | pytest/skills/pytest-bdd-flow-test/SKILL.md |
-| 1 | project-rules/skills/project-rules/references/memory-convention.md |
-| 1 | project-rules/skills/project-rules/SKILL.md |
+| 1 | ainmm/skills/project-rules/references/memory-convention.md |
+| 1 | ainmm/skills/project-rules/SKILL.md |
 | 1 | product-design/skills/pm-story-split/SKILL.md |
 | 1 | product-design/skills/pm-prioritize/SKILL.md |
 | 1 | product-design/skills/pm-prd/SKILL.md |

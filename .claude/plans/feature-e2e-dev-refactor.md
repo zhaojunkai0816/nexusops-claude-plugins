@@ -152,7 +152,7 @@ MVP 先做 hook（spec 完整性自动扫）+ skill（手动分析 session log�
 ## 原子插件改造（第二阶段，本方案先不动）
 
 agent 移走后：
-- java-coding：删 agents/，留 skills（java-coding-method/java-validation/java-logging + reference）
+- java-coding：删 agents/，留 skills（java-coding-style/java-validation/java-logging + reference）
 - react-coding：删 agents/，留 skills
 - pytest：删 agents/，留 skills
 - code-review：agent 移进 feature-e2e-dev 后，此插件可删或留 skill

@@ -1,7 +1,7 @@
 # Known Bad Patterns（AI 不知道就会写错的陷阱清单）
 
 > 结构化踩坑清单（D5 自进化载体）。每条 `❌ 错误 → ✅ 正确 → 为什么`。时序经验流见 `MEMORY.md`，本文件是它的结构化提炼。
-> 后端规则详见 [java-code-style.md](java-code-style.md)、[java-error-response-convention.md](java-error-response-convention.md)；前端详见 [react-tailwind.md](react-tailwind.md)。
+> 后端规则详见 `java-coding:java-coding-style` 的 references/java-code-style.md、java-error-response-convention（项目特化，agent 运行时 Grep 项目全局异常处理器现状）；前端详见 `react-coding` 的前端 reference react-tailwind。
 
 ## 后端（Java / Spring Boot 3 / DDD）
 
@@ -94,7 +94,7 @@
 
 ### 禁手写防御性校验，用项目 base-validation 注解（若有）
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证；Controller/Service 里手写 `if (!Arrays.asList(0,1,2).contains(gender))` 校验枚举；散落各处手写密码强度正则
-- ✅ web 层入参用项目 base-validation 注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 [java-validation.md](java-validation.md)
+- ✅ web 层入参用项目 base-validation 注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java-coding:java-validation`
 - **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；本包注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。枚举入参一律标 `@EnumValue`，与 Jackson `@JsonCreator` 两道闸（防御深度）。注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
 
 ### 库级权限校验必须声明式（@RequireLibraryPermission，示例注解按项目实际）
@@ -133,7 +133,7 @@
 ### 禁原生色阶与硬编码色值
 - ❌ `bg-blue-500` / `text-[#fff]` / `style={{ color: '#1677ff' }}` / `.css` 里 `#xxxxxx`
 - ✅ 语义 token：`bg-primary` / `text-fg` / `border-line` / `rounded-lg`
-- **为什么**：[react-tailwind.md](react-tailwind.md) §1。色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。
+- **为什么**：`react-coding` 的前端 reference react-tailwind §1。色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。
 
 ### `@reference` 不能用 `@/` 别名
 - ❌ `@reference "@/styles/tailwind.css";`
@@ -143,7 +143,7 @@
 ### scoped CSS 必须项目命名空间前缀全拼
 - ❌ `.nx-table-host { }` / `--dt-body-h: 320px;`（缩写前缀，难检索、易撞名）
 - ✅ `.<项目前缀>-table-host { }` / `--<项目前缀>-table-body-h: 320px;`（示例按项目实际前缀全拼，如 `nexusops-`）
-- **为什么**：[react-tailwind.md](react-tailwind.md) §6。产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。
+- **为什么**：`react-coding` 的前端 reference react-tailwind §6。产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。
 
 ### 静态方法必须走 `<App>` bridge
 - ❌ 直接 `message.success('ok')` / `Modal.confirm({...})`（静态方法）
@@ -179,7 +179,7 @@
 ### 根目录是 workspace repo，直接提交；子项目才用 git -C
 - ❌ 误以为根目录「禁直接 git」、把 `.claude/` 改动也用 `git -C` 找子仓库提交——根目录本身就是 workspace git repo（remote 按项目实际），跟踪 `.claude/`、`AGENTS.md`/`CLAUDE.md`/`MEMORY.md`、`Taskfile.yml`、`deploy/` 等根文件
 - ✅ 根目录改动直接在根目录 repo 提交（或根目录内 git）；**子项目**（项目各顶层独立子仓，按项目实际）才是独立 git repo，操作必须 `git -C <子项目>`
-- **为什么**：根目录是工作空间 repo（跟踪 `.claude/` 配置），各子项目是独立 repo（非 submodule）。混淆会要么把根配置改动漏提交、要么把子项目改动错提交到 workspace repo。真相源见 [AGENTS.md](../../AGENTS.md) §仓库布局。
+- **为什么**：根目录是工作空间 repo（跟踪 `.claude/` 配置），各子项目是独立 repo（非 submodule）。混淆会要么把根配置改动漏提交、要么把子项目改动错提交到 workspace repo。真相源见 `AGENTS.md` §仓库布局。
 
 ### 验证新代码禁用单服务部署脚本
 - ❌ 改了后端代码用 `deploy/deploy-<svc>-dev.sh`（单服务）重启来跑 pytest 验证
@@ -194,7 +194,7 @@
 ### pytest 测试目录禁用连字符
 - ❌ `tests/epic-workspace-management/`（连字符）放 `__init__.py` 或建模块级 conftest
 - ✅ `tests/epic_workspace_management/`（**下划线**，合法 Python 包名，对应 requirements kebab 名）
-- **为什么**：连字符不是合法 Python 包名，pytest 按包导入报 `ModuleNotFoundError`。下划线才能 `__init__.py` + 模块级 conftest。详见 [pytest-test-structure.md](pytest-test-structure.md)。
+- **为什么**：连字符不是合法 Python 包名，pytest 按包导入报 `ModuleNotFoundError`。下划线才能 `__init__.py` + 模块级 conftest。详见 `pytest:api-test-method` 的 reference。
 
 ### 写 PRD：DDL 用 PostgreSQL
 - ❌ 写 PRD 时用 skill 默认 / 臆测的 DDL 方言（MySQL 等）
@@ -217,13 +217,13 @@
 - ❌ 写或改 requirements 文档时，见现有 `_index.md` / story 里已有 `platform:*` / `system:*` / `@RequirePermission` / `PLATFORM_ADMIN` / `scope` 等，就照着加 → 把技术实现细节（权限码、作用域裁定、鉴权机制）写进产品文档
 - ✅ requirements 一律**产品视角**：写「需要平台管理员权限」「平台定义模块是组织/空间可选能力的上界」，不写 `platform:module:*` / `system:module:*`→`platform:module:*` 裁定 / `@RequirePermission` 码；权限码归 `architecture/权限架构设计.md`，不归 requirements
 - ✅ 遇到既有 requirements 文档里已有权限码：**不跟样、不大改**——新增/追加内容保持干净（不新引入），历史遗留违规单独报告给用户，不在当前任务里擅自大改
-- **为什么**：[requirements-lifecycle.md](requirements-lifecycle.md) §三红线：requirements 是产品设计文档，禁掺权限码 / API 路径 / 类名 / scope / 技术机制。「现有文档这么写」≠「正确」——部分既有 requirements 文档里已有的权限码/作用域裁定是早于规则的技术债，跟样等于复制违规。技术作用域裁定（哪个 `system:*` 归 `platform:*`，按项目实际作用域）是架构决策，归 architecture，不归产品需求。
+- **为什么**：`product-design:product-design-method` 的 references/requirements-lifecycle.md §三红线：requirements 是产品设计文档，禁掺权限码 / API 路径 / 类名 / scope / 技术机制。「现有文档这么写」≠「正确」——部分既有 requirements 文档里已有的权限码/作用域裁定是早于规则的技术债，跟样等于复制违规。技术作用域裁定（哪个 `system:*` 归 `platform:*`，按项目实际作用域）是架构决策，归 architecture，不归产品需求。
 
 ### ecj 病桩 class 污染 target/classes（"bean 找不到但源码明明有"）
 - ❌ 报 `required a bean of type 'XxxConverter' that could not be found`，源码 / MapStruct 生成的 `.java` / `target/classes` 里的 `.class` 都看着正常，就直接怀疑 ComponentScan / MapperScan 配置、去改注解包路径
 - ✅ 先用 `javap -v target/classes/.../XxxImpl.class | grep -iE 'Unresolved|MissingTypes|InconsistentHierarchy|cannot be resolved'` 查 **ecj 病桩标记**：三标记任一命中 = 这个 class 是 Eclipse 编译器(ecj)编译失败时产出的占位 class（方法体是 `ldc "Unresolved compilation problem..."` 抛 Error、带 `@Component` 但类型层级断裂），`mvn package` 增量编译跳过它、把脏 class 打进 jar，Spring 注册时类型不匹配 → bean 找不到
 - ✅ 修复：`mvn clean compile -pl <模块> -am`（强制 javac + mapstruct-processor 重新生成正常 impl）→ `javap -v` 验证无三标记 → 重新部署。**`clean` 是关键**，不 clean 增量编译跳过脏 class
-- ✅ 防复发：项目 `deploy/deploy-lib.sh` 的 `maven_package()` 应在 package 前必调 clean（重试+rm -rf 兜底+失败 die，按项目实际脚本），**走 `deploy-compose-dev.sh` = clean 已自动做**；真正风险是绕过脚本用 IDE 直接 Build Image（用 IDE ecj 增量编译的脏 target/classes 打包），故构建镜像一律走 `deploy-compose-dev.sh`（与 [local-deployment.md](local-deployment.md) 红线一致），无需改脚本
+- ✅ 防复发：项目 `deploy/deploy-lib.sh` 的 `maven_package()` 应在 package 前必调 clean（重试+rm -rf 兜底+失败 die，按项目实际脚本），**走 `deploy-compose-dev.sh` = clean 已自动做**；真正风险是绕过脚本用 IDE 直接 Build Image（用 IDE ecj 增量编译的脏 target/classes 打包），故构建镜像一律走 `deploy-compose-dev.sh`（与 `devops:devops-method` 的 reference local-deployment 红线一致），无需改脚本
 - **为什么**：IDE 的 ecj 增量编译在类型未解析时仍生成带 `@Component` 的占位 class 写进 `target/classes`，绕过脚本的 clean 直接 `docker build` 会把脏 class 打进 jar。难诊断因为源码正常、`.java` 正常、`.class` 文件存在且带注解——只有反编译看常量池才发现是病桩。典型场景：某 Controller 注入 MapStruct converter 失败、容器 crash-loop，根因是镜像构建绕过了脚本（脚本已防）；走 `deploy-compose-dev.sh` 重新部署即修。
 - **补充新根因（非 IDE，Maven build 本身随机）**：即使走 `deploy-compose-dev.sh`（clean 已做），`mvn package` 仍偶发产出坏桩——根因有二：① **`.claude/worktrees/<name>/` 的 pom 副本污染 Maven reactor**（worktree 含完整子模块 pom，Maven 扫到导致类解析歧义）→ 删 worktree 缓解；② **maven-compiler-plugin 3.11.0 + MapStruct 编译竞态**（generated-sources 与主源码编译顺序不保证，主源码未编译完时 MapStruct 已生成坏桩）→ 随机复现，**重试 build 可解**（`for i in 1..5; do mvn package; javap 查 stub; 好则 break; done`）。根治建议：base pom maven-compiler-plugin 加 `<proc>full</proc>` 强制注解处理与编译顺序（影响全局，需 base bump + 下游同步）。诊断：`javap -v target/classes/.../*Impl.class | grep -cE 'Error|Unresolved'`，>0 即坏桩。
 
@@ -231,7 +231,7 @@
 - ❌ 写脚本判断 code-review-graph daemon 是否运行时用 `if code-review-graph daemon status; then ...`（靠退出码）或 `daemon status | grep -q "running"`（裸匹配 running）
 - ✅ `daemon status` 退出码**恒为 0**（不论是否运行，命令成功输出状态即返回 0），**必须解析输出内容**；且 `not running` 包含 `running` 子串，须锚定格式 `grep -qE "^Daemon:\s+running"`（匹配 `Daemon:  running`，排除 `Daemon:  not running`）
 - ✅ `daemon start` 是异步的——fork 后立即返回，daemon 真正就绪需 1-2 秒，脚本跑完立即查 status 可能仍 not running，等几秒才显示 running；`daemon start` 在已运行时退出码也 0（stderr 有 "already running" 噪音），故先 status 判断再 start 避免刷屏
-- **为什么**：给 CRG 加 SessionStart 自启 daemon hook（[.claude/hooks/crg-session-start.sh](../hooks/crg-session-start.sh)）时，初版用退出码判断、二版用裸 `grep "running"`，两版都把"未运行"误判成"已在跑"，`daemon start` 永不触发。CRG 是探索代码首选工具的基座（[CLAUDE.md](../../CLAUDE.md)），hook 失效 = 图谱停在旧版本 = "版本不对"。
+- **为什么**：给 CRG 加 SessionStart 自启 daemon hook（`.claude/hooks/crg-session-start.sh`（crg-auto-update 插件））时，初版用退出码判断、二版用裸 `grep "running"`，两版都把"未运行"误判成"已在跑"，`daemon start` 永不触发。CRG 是探索代码首选工具的基座（`CLAUDE.md`），hook 失效 = 图谱停在旧版本 = "版本不对"。
 
 ## base 子模块创建（脱敏/加密包踩坑）
 
@@ -282,12 +282,12 @@
 - ❌ story 名是接口动作名（示例 `story-fetch-context-permissions`，按项目实际）+ AC 写「按作用域类型与标识拉取，返回该用户在该作用域内的权限点列表」（接口字段契约当 AC）+ 业务规则夹「作用域归属取自可信上下文、不可伪造」（技术机制）+ 用户故事「作为系统，我希望提供统一入口」（示例 `story-unified-authenticate`，系统不是用户）
 - ✅ 重写为产品视角：feature 叫「我的身份与可见范围」（产品概念非接口名）；用户故事「作为平台用户，我希望登录后看到属于我的入口、看不到没权的，以便不被无关菜单干扰」（主语真实用户、价值是用户价值）；AC 用 Given-When-Then 写用户行为与业务结果「Given 我已登录，When 我进入工作台，Then 菜单与我被授予的全局权限一致——有权的可见、没权的不出现」；技术细节（字段清单/作用域标识/拉取时机/越权机制）标注「归详细设计/architecture」从产品 story **剥离移出**
 - **正反成对**：原技术 story 是反例（接口名+字段契约+系统主语），重写后的 spec 是正例（产品名+用户行为 AC+剥离技术细节）。参考项目内已有的正例 spec 文档（由需求分析 subagent 产出、独立质检 subagent 复核，按项目实际 agent/路径）
-- **为什么**：[requirements-lifecycle.md](requirements-lifecycle.md) §三红线——requirements 是产品设计文档，禁掺权限码/API/类名/scope/技术机制/DB 字段。「story 写成接口契约」是更隐蔽的违规：即便没写权限码，AC 用「返回 X/Y/Z 字段」「按作用域拉取」仍是后端接口的镜像，不是用户要做什么。判据：**AC 主语若是"拉取/返回/调用"等接口动词，或结果是字段清单，就是技术设计不是需求**。「story 讲做什么、spec 讲怎么呈现」同此理。修复用需求分析 subagent 重写 + 独立会话质检 subagent 复核（按项目实际 agent 配置）。**带真实样本的判例见 [cases-e2e.md](cases-e2e.md) 判例一**（正例 spec + 反例原 story + 边界判定）。
+- **为什么**：`product-design:product-design-method` 的 references/requirements-lifecycle.md §三红线——requirements 是产品设计文档，禁掺权限码/API/类名/scope/技术机制/DB 字段。「story 写成接口契约」是更隐蔽的违规：即便没写权限码，AC 用「返回 X/Y/Z 字段」「按作用域拉取」仍是后端接口的镜像，不是用户要做什么。判据：**AC 主语若是"拉取/返回/调用"等接口动词，或结果是字段清单，就是技术设计不是需求**。「story 讲做什么、spec 讲怎么呈现」同此理。修复用需求分析 subagent 重写 + 独立会话质检 subagent 复核（按项目实际 agent 配置）。**带真实样本的判例见 `product-design:product-design-method` 的 references/cases-e2e.md 判例一**（正例 spec + 反例原 story + 边界判定）。
 
 ### workflow 子 agent 写文件被权限拒（AbortError，非脚本错）
 - ❌ 手写 workflow 脚本让 subagent `agent()` 调 `Write` 写产出物（如 spec 文档）→ workflow 在后台跑、权限提示无法交互确认 → `AbortError: The user doesn't want to proceed with this tool use` → 整条 workflow 失败，journal 只有 `started` 没 result
 - ✅ **验证过的正解（方案 B）**：subagent **不碰文件系统**，产出内容经 schema 字段返回（如 `spec_content`/`report_content`/`plan_content`），workflow 把内容传给下游 agent（当字符串）或 return 给主会话，**由主会话（有交互权限）统一落盘**。下游 agent 不读文件、读 workflow 传入的字符串——这同时保证独立会话质检（reviewer 只看内容，不看 analyst 产出过程）。参考项目内 workflow 脚本 + 需求分析 subagent 定义（"不调用 Write 工具，内容经 schema 返回"，按项目实际路径）
 - ✅ 应急修法（已弃用，改方案 B）：从 transcript 的 `tool_use.Write.input.content` 抠被拒内容、主会话 `Write` 落盘——能救但不可持续，每次失败都得人工抠
 - ✅ 未验证的备选：subagent 定义加 `permissionMode: acceptEdits`（文档说 workflow 子 agent 始终 acceptEdits 并继承允许列表，但项目 settings 若覆盖写权限仍可能拦，未实测）
-- **为什么**：workflow 子 agent 在后台独立 context 跑，权限提示没有交互终端可确认，被拒即 AbortError。这不是脚本逻辑错——script 没问题、subagent 产出也对，纯粹是权限交互在非交互通道失效。方案 B 把"写文件"这个需要权限的动作移出 workflow 子 agent、归主会话，从根上避坑。且 workflow 脚本本身无文件系统访问（文档约束），本来就不能在脚本里 Write。诊断：看 transcript 末尾 `tool_result.is_error=true` + 错误信息含 "user doesn't want to proceed" = 权限拒，非 bug。**带真实样本的判例见 [cases-e2e.md](cases-e2e.md) 判例三**（反例 AbortError transcript + 正例方案 B + 边界）。
+- **为什么**：workflow 子 agent 在后台独立 context 跑，权限提示没有交互终端可确认，被拒即 AbortError。这不是脚本逻辑错——script 没问题、subagent 产出也对，纯粹是权限交互在非交互通道失效。方案 B 把"写文件"这个需要权限的动作移出 workflow 子 agent、归主会话，从根上避坑。且 workflow 脚本本身无文件系统访问（文档约束），本来就不能在脚本里 Write。诊断：看 transcript 末尾 `tool_result.is_error=true` + 错误信息含 "user doesn't want to proceed" = 权限拒，非 bug。**带真实样本的判例见 `product-design:product-design-method` 的 references/cases-e2e.md 判例三**（反例 AbortError transcript + 正例方案 B + 边界）。
 

@@ -64,4 +64,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑：
 - `references/verification-gates.md` —— 各 Gate 命令与判定（项目专属命令按实际替换）
 - `references/known-bad-patterns.md` —— 陷阱清单全文（项目专属类/包名按实际替换）
 
-不凭记忆，以规则原文为准。项目专属内容（部署/主题/架构）不在本 skill，读项目本地 `.claude/rules/`。
+不凭记忆，以规则原文为准。项目专属内容（部署/主题/架构）不在本 skill，agent 运行时 Grep 项目代码现状判断（不读项目本地 `.claude/rules/`，符合公共插件自包含原则）。

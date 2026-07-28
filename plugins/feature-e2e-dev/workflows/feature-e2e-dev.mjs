@@ -85,7 +85,7 @@ const analystResult = await agent(
     `你是 product-owner。对需求「${specId}」做产品需求对齐，产出纯产品视角 spec.md。`,
     '',
     '工作：',
-    '1. 加载规则 skill：调 Skill 工具加载 product-design:product-design-method（含 requirements-lifecycle/cases-e2e）+ project-rules:project-rules（含 known-bad-patterns 的 requirements 禁掺技术条目）',
+    '1. 加载规则 skill：调 Skill 工具加载 product-design:product-design-method（含 requirements-lifecycle/cases-e2e）+ ainmm:project-rules（含 known-bad-patterns 的 requirements 禁掺技术条目）',
     '2. 按 specId 找项目本地需求源（用 Grep/Read 找 backlog/requirements/ 下与 specId 相关的文档；若用户在主会话已说明需求，按说明做）',
     '3. 产纯产品视角 spec.md（内容放 spec_content 字段，不调 Write）：',
     '   - 用户故事主语是真实用户（禁"系统/平台/后端"）',
@@ -133,7 +133,7 @@ if (!skipReview) {
     [
       '你是 business-analyst。独立质检 spec.md 内容（不共享 product-owner 上下文，做局外人判定）。',
       '',
-      '1. 加载规则 skill：调 Skill 工具加载 product-design:product-design-method（含 requirements-lifecycle §二§三 + cases-e2e）+ project-rules:project-rules（含 known-bad-patterns 的 requirements 禁掺技术条目）',
+      '1. 加载规则 skill：调 Skill 工具加载 product-design:product-design-method（含 requirements-lifecycle §二§三 + cases-e2e）+ ainmm:project-rules（含 known-bad-patterns 的 requirements 禁掺技术条目）',
       '2. 审视下面传入的 spec 内容（不读文件，内容已传入）：',
       '',
       '===== SPEC CONTENT START =====',
@@ -188,7 +188,7 @@ const designResult = await agent(
   [
     '你是 tech-lead。把产品视角 spec 转为工程化技术方案 plan.md。',
     '',
-    '1. 加载规则 skill：调 Skill 工具加载 java-coding:java-coding-method + project-rules:project-rules（含 known-bad-patterns 后端/前端 section + verification-gates）',
+    '1. 加载规则 skill：调 Skill 工具加载 java-coding:java-coding-style + ainmm:project-rules（含 known-bad-patterns 后端/前端 section + verification-gates）',
     '2. 读既有代码现状（用 Grep 看相关模块，不空想方案）',
     '3. 基于 spec 内容出 plan.md（内容放 plan_content，不调 Write）：',
     '   - 系统结构/主流程/模块划分/组件交互/与现有架构关系',
@@ -253,7 +253,7 @@ const codingResult = await agent(
   [
     '你是 backend-developer。把 plan 拆成可执行 tasks.md，按批执行代码改动。',
     '',
-    '1. 加载规则 skill：调 Skill 工具加载 java-coding:java-coding-method + java-coding:java-validation + java-coding:java-logging + project-rules:project-rules（含 known-bad-patterns 全条 + verification-gates）',
+    '1. 加载规则 skill：调 Skill 工具加载 java-coding:java-coding-style + java-coding:java-validation + java-coding:java-logging + ainmm:project-rules（含 known-bad-patterns 全条 + verification-gates）',
     '2. 基于 plan 出 tasks.md（内容放 tasks_content，不调 Write 写 tasks.md）',
     '   - 分批次，每批独立可验证（编译过/测试绿/风险可接受）',
     '   - 遵循 plan 主导，不引入 plan 没有的模块/接口',
@@ -321,7 +321,7 @@ if (!skipSelfCheck) {
     [
       '你是 code-reviewer。独立会话对抗性审查本次代码改动（不共享 backend-developer 上下文，做局外人第二双眼）。',
       '',
-      '1. 加载规则 skill：调 Skill 工具加载 code-review:code-review-method + project-rules:project-rules（含 known-bad-patterns + verification-gates）',
+      '1. 加载规则 skill：调 Skill 工具加载 code-review:code-review-method + ainmm:project-rules（含 known-bad-patterns + verification-gates）',
       '2. 审视下面传入的 spec + plan + tasks + 代码改动清单（不读文件，内容已传入）：',
       '',
       '===== SPEC =====', analystResult.spec_content, '===== END =====',
@@ -386,7 +386,7 @@ if (!skipTest) {
     [
       '你是 qa-engineer。基于 spec 的 AC 核对既有测试覆盖，产出测试覆盖报告。',
       '',
-      '1. 加载规则 skill：调 Skill 工具加载 pytest:api-test-method（含 pytest-ao-layer/assertion/db-assertion/model）+ project-rules:project-rules（含 verification-gates Gate4 + cases-e2e 判例四）',
+      '1. 加载规则 skill：调 Skill 工具加载 pytest:api-test-method（含 pytest-ao-layer/assertion/db-assertion/model）+ ainmm:project-rules（含 verification-gates Gate4 + cases-e2e 判例四）',
       '2. 读下方 spec 的 AC + plan 的验证对齐',
       '3. 用 Grep 找项目里相关 epic/feature 的既有测试用例',
       '4. 逐条 AC 核对覆盖：✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口；标注冗余',

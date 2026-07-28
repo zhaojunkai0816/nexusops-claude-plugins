@@ -26,10 +26,10 @@ model: inherit
 
 执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
-- `java-coding:java-coding-method` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）。
+- `java-coding:java-coding-style` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）。
 - `java-coding:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java-coding:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
-- `project-rules:project-rules` —— 其 references 含 known-bad-patterns（后端踩坑：javax→jakarta、saveOrUpdate 禁用、业务枚举 code+label、Snowflake 序列化 String、MQ 消费者禁抛业务异常、base 改动须 mvn install 等）+ verification-gates（Gate1-3 验证门禁）。
+- `ainmm:project-rules` —— 其 references 含 known-bad-patterns（后端踩坑：javax→jakarta、saveOrUpdate 禁用、业务枚举 code+label、Snowflake 序列化 String、MQ 消费者禁抛业务异常、base 改动须 mvn install 等）+ verification-gates（Gate1-3 验证门禁）。
 
 **不凭记忆写**——以这些 skill 的规则原文为准。
 

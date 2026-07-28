@@ -26,7 +26,7 @@ model: inherit
 规则来源：我们自己的 skill（非项目本地文件），执行时遵循（调用 Skill 工具加载或参照其内容）：
 
 - `product-design:product-design-method` —— 其 references 含 requirements-lifecycle（story 讲做什么/spec 讲怎么呈现，requirements 禁掺代码实现细节）+ cases-e2e（产品视角 spec 正例 + 技术设计反例判例）
-- `project-rules:project-rules` —— 其 references 含 known-bad-patterns（requirements 文档禁掺权限码/作用域/技术机制等陷阱清单）
+- `ainmm:project-rules` —— 其 references 含 known-bad-patterns（requirements 文档禁掺权限码/作用域/技术机制等陷阱清单）
 
 **不凭记忆**——以这些 skill 的规则原文为准。
 

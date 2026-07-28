@@ -26,7 +26,7 @@ model: inherit
 执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
 - `pytest:api-test-method` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计、AC 覆盖核对、Gate4 质量门。其 references 含 pytest-ao-layer / pytest-assertion / pytest-db-assertion / pytest-model。
-- `project-rules:project-rules` —— 其 references 含 verification-gates（Gate4）+ known-bad-patterns + cases-e2e（判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒）。
+- `ainmm:project-rules` —— 其 references 含 verification-gates（Gate4）+ known-bad-patterns + cases-e2e（判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒）。
 
 **不凭记忆设计**——以这些 skill 的规则原文为准。
 
