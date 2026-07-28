@@ -45,7 +45,70 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 ## 安装
 
-在 `~/.claude/settings.json` 注册本 marketplace + 启用插件：
+本 marketplace 托管在阿里云 codeup 私库，默认引用 `dev` 分支。在任意项目里跑：
+
+```
+/plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git#dev
+/plugin install <plugin-name>@nexusops-plugins
+```
+
+- URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
+- `<plugin-name>` 见上方插件列表，例如 `java@nexusops-plugins`、`feature-e2e-dev@nexusops-plugins`，可多次 `/plugin install`。
+- 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。
+
+## 更新
+
+发布方 push 新版本后，消费方刷新本地副本：
+
+```
+/plugin marketplace update
+```
+
+然后**重启 Claude Code**（marketplace 缓存不自动刷新）。
+
+> **版本触发条件**：`marketplace.json` 每个插件带 `version` 字段，只有 `version` 变了才当作新版本下发。所以每次发版要 bump 对应插件的 `version`（`marketplace.json` 与该插件 `plugin.json` 两处同步），否则 push 了 `/plugin marketplace update` 也收不到更新。
+
+### 启用全部插件（项目级样板）
+
+逐条 `/plugin install` 太累，可在**项目根** `.claude/settings.json` 写一份，把 marketplace 和全部插件一次配齐。这份配置随项目走，团队协作者 clone 后信任该目录即被提示安装：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "nexusops-plugins": {
+      "source": {
+        "source": "git",
+        "url": "git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git",
+        "ref": "dev"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "bark-notify@nexusops-plugins": true,
+    "crg-auto-update@nexusops-plugins": true,
+    "java@nexusops-plugins": true,
+    "react@nexusops-plugins": true,
+    "ainmm@nexusops-plugins": true,
+    "pytest@nexusops-plugins": true,
+    "playwright@nexusops-plugins": true,
+    "code-review@nexusops-plugins": true,
+    "product-design@nexusops-plugins": true,
+    "devops@nexusops-plugins": true,
+    "feature-e2e-dev@nexusops-plugins": true,
+    "junit@nexusops-plugins": true,
+    "jacoco@nexusops-plugins": true
+  }
+}
+```
+
+> 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走，团队成员 clone 后即生效。
+> `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
+> 私库走 SSH，需本机已配 codeup 的 SSH key。
+> 不想要的插件把对应行删掉或改 `false` 即可。
+
+## 本机开发调试（可选）
+
+在本仓库 clone 上开发时，可改用 `file` 源，改完即时生效、不用 push：
 
 ```json
 {
@@ -56,14 +119,12 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
         "path": "/Users/zhaojunkai/Code/nexusops-plugins/.claude-plugin/marketplace.json"
       }
     }
-  },
-  "enabledPlugins": {
-    "bark-notify@nexusops-plugins": true
   }
 }
 ```
 
 > `path` 改成本机 clone 仓库的实际路径。改完重启 Claude Code 生效。
+> 同一台机器全局 `extraKnownMarketplaces` 同名只认一个源：开发机用 `file` 源即时调试，别的项目/别的机器用 git 源跟随更新。
 
 ## 仓库布局
 
