@@ -14,7 +14,7 @@ nexusops-plugins/
 ```
 
 - **新增插件**：`plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项（`name`/`source`/`description`/`version`）+ 更新根 README 插件列表。
-- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`nexusops-review`，唯一、小写连字符。
+- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`java`，唯一、小写连字符。
 
 ## 二、插件形态：hook 型 + skill 型
 
@@ -111,6 +111,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**npm 包式结构（hook 型/skill 型都不需要 package.json/rollup/tsconfig，那是 MCP server 型才需要）。
+- **禁**skill/agent 读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件（详见 `known-bad-patterns.md`）。
 - **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**commit 加 AI 署名 trailer。
 
@@ -118,6 +119,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case 命名。
 - [ ] `marketplace.json` 加了该项 + 根 README 插件列表更新。
+- [ ] `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处，防漂移）。
 - [ ] `plugin.json` 齐全且 JSON 合法；hook 型有 `hooks/hooks.json`，skill 型有 `skills/<name>/SKILL.md`（frontmatter 齐全）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径（hook 型）。
 - [ ] 凭据（若有）放 `~/.claude/`，插件代码不存 key，文档用占位符。

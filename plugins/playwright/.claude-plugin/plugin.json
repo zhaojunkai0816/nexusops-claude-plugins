@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "playwright",
+  "version": "0.1.0",
+  "description": "Playwright UI 自动化方法论 skill（选器优先级/web-first 断言/自动等待/用例隔离/稳定性/失败分类/strict mode）。通用 Playwright 方法论，项目特化 UI 约定靠 agent Grep 现状。独立用，未接入 feature-e2e-dev 引擎",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

@@ -1,0 +1,89 @@
+---
+name: pytest-allure
+description: Allure 报告硬约束——分层标签（API 用 Epic/Feature/Story、单测用 suite/sub_suite、禁混用）、Title 必填语义化、Severity 必标、step 拆分、attach 走工具不手写。操作做法查 pytest-allure-report skill。
+---
+
+# Allure 报告规范（硬约束）
+
+> 本规则是「必须 / 禁止」；操作（装饰器速查、生成查看）查 `pytest-allure-report` skill。
+> **基建类名约定**：下文 `allure_utils` / `apply_common_allure_labels` / `attach_json` 等为项目 allure 工具，其他项目按等价基建替换——agent 运行时 Grep 项目现有 allure 工具确认，不假设项目有某个工具。
+> 关联：测试目录组织见 [pytest-test-structure.md](pytest-test-structure.md)；四层边界见 [pytest-ao-layer.md](pytest-ao-layer.md)。
+
+## 核心原则
+
+- 报告是给人看的：一眼分清「这是哪个平台的哪个功能、测了什么场景、多严重、报文长啥样」。
+- 标签分层**不可混用**，Title **必填**，Severity **必标**，报文 attach **走工具不手写**。
+
+## 规则一：分层标签禁混用
+
+> Epic / Feature / Story **取自 requirements 文档同名**（epic / feature / story 的中文名），与测试目录三者同名——见 [pytest-test-structure](pytest-test-structure.md)。
+
+| 测试类型 | 用 | 位置 |
+| --- | --- | --- |
+| API 测试 | `Epic` + `Feature` + `Story` | 模块级 Epic/Feature + 类/方法级 Story |
+| 单元测试 | `suite` + `sub_suite` | 类级 |
+
+- **禁止** API 测试用 `suite/sub_suite`；**禁止** 单测用 `Epic/Feature/Story`。
+- Epic / Feature / Tag 用**模块级常量**复用（取值来自项目 allure 常量模块，若有），非硬编码、非泛名「XX 平台」：
+
+```python
+# 项目 allure 常量（若有，如 constants/allure.py），按项目实际路径/常量名替换
+from constants.allure import EPIC_XXX, FEATURE_XXX, TAG_XXX
+
+pytestmark = [
+    allure.epic(EPIC_XXX),
+    allure.feature(FEATURE_XXX),
+    allure.tag(TAG_XXX),
+]
+```
+
+- 多 Feature 文件（一个文件两个功能）：模块级只挂 `allure.epic`，每个类用 `@allure.feature(...)` 各自标。
+
+## 规则二：Title 必填语义化
+
+- 每个测试方法**必填** `@allure.title("...")`，中文语义化描述场景（非 `test_xxx[0]` 裸名）。
+- 参数化用 `{}` 占位符（与参数名完全一致）或 `ids`（优先级更高，覆盖占位符），**二选一**。
+- **禁止** title 内 `{...}` 字面量（会被 Allure 当格式占位符，`{x:fmt}` 直接报 `Invalid format specifier`）。要表达花括号改写文案或转义。
+
+## 规则三：Severity 必标
+
+- 每方法标 `@allure.severity(...)`：`BLOCKER` / `CRITICAL` / `NORMAL` / `MINOR` / `TRIVIAL`。
+- 核心业务场景 `CRITICAL`+，边界 / 辅助 `NORMAL` 及以下。
+- 项目若有 `@smoke` 标签自动映射 `CRITICAL` 的约定（流程测试 conftest 的 `pytest_collection_modifyitems`），按项目约定；无则手标。
+
+## 规则四：step 拆分
+
+- 多请求 / 复杂断言才拆 `with allure.step("..."):`；单用例 step ≤5-7，嵌套 ≤2。
+- 命名「动词+名词」业务语言（「创建用户」非「调用 create 接口」）。
+- 简单单接口用例无需 step。
+
+## 规则五：attach 走工具不手写
+
+- **禁止** `allure.attach(json.dumps(...))` 手写——走项目 allure 工具（若有 `attach_json` / `attach_response`）：
+  ```python
+  from utils.allure_utils import attach_json, attach_response  # 示例，按项目实际路径替换
+  attach_json("创建用户请求", request.to_payload())
+  attach_response("创建用户响应", result)
+  ```
+- 项目 APIClient（若有）默认自动 attach 每个请求/响应（敏感头脱敏、超长截断）——**用例里不要重复 attach 同一报文**。
+- 关闭自动 attach（纯单测/不需报告时，按项目 APIClient 实际 API）。
+
+## 规则六：id 必填唯一稳定
+
+- `@allure.id` 必填，唯一且稳定（不随用例改名变）——便于跨报告追踪、与需求 AC 关联。
+- 缺失 id 会导致同用例不同次运行无法对齐。
+
+## 红线
+
+- **禁止** API 测试与单测标签混用（API 用 suite / 单测用 Epic/Feature/Story）。
+- **禁止** title 缺失或裸 `test_xxx[0]`；**禁止** title 含 `{...}` 字面量。
+- **禁止** 缺 severity、缺 id。
+- **禁止** 手写 `allure.attach(json.dumps(...))`、重复 attach 同一报文。
+- **禁止** Epic/Feature 用硬编码字符串而非模块级常量（散落难维护、易泛名）。
+
+## Checklist
+
+- [ ] API 测试 Epic/Feature（模块级常量）+ Story + Title + Severity + id；单测 suite/sub_suite，未混用。
+- [ ] 参数化 title 用 `{}` 或 `ids`（二选一），无 `{...}` 字面量。
+- [ ] step ≤5-7、嵌套 ≤2、命名业务化。
+- [ ] attach 走项目 allure 工具（若有），未手写、未重复 attach。

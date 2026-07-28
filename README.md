@@ -1,18 +1,114 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace。
+NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 2.0 体系，落地为 Claude Code 插件：基础设施 + 原子能力插件（独立可调）+ feature-e2e-dev 端到端引擎（workflow 编排聚合 agent + loop 飞轮反哺物料）。
 
 ## 插件列表
 
+### 基础设施
+
 | 插件 | 说明 |
 | --- | --- |
-| [wechat-notify](plugins/wechat-notify/) | Claude Code 需要确认时发企业微信群通知（Notification hook → 企微 webhook） |
-| [crg-auto-update](plugins/crg-auto-update/) | code-review-graph 图谱自动更新（PostToolUse 路由子仓库 + SessionStart 自启 daemon） |
-| [nexusops-review](plugins/nexusops-review/) | 规则审查（skill 型：加载项目 .claude/rules/ 逐条核对，对话输出 + 落档；一套服务 nexusops devops 与 test-ledger） |
+| [bark-notify](plugins/bark-notify/) | Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API） |
+| [crg-auto-update](plugins/crg-auto-update/) | code-review-graph 图谱自动更新（PostToolUse 路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-update /crg-doctor 命令） |
+
+### 原子能力插件（规范 + 技能 + agent，独立可调）
+
+每个原子插件聚焦一种能力，含 agent（执行者，独立可调）+ 方法论 skill + 通用规范 skill/reference（去耦后跨项目适用）。agent 只引用项目本地 rules、不自带规则内容、不硬编码项目专属引用；通用规范进 skill/reference，项目专属规则留项目本地 .claude/rules/。各 agent 亦聚合在 feature-e2e-dev 引擎内供编排（命名空间区分不冲突）。
+
+| 插件 | agent | skills / references |
+| --- | --- | --- |
+| [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + mapstruct |
+| [react](plugins/react/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
+| [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估：assess（五维度 0-100 + ML1-ML5 等级 + 雷达图短板）+ evolve（提升路径）+ project-rules（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范 5 个 ref，原 project-rules 插件并入）。借鉴 AINMM 框架 |
+| [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
+| [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
+| [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
+| [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref）+ pm-brainstorm/prd/prioritize/story-split |
+| [devops](plugins/devops/) | devops-engineer | devops-method |
+| [junit](plugins/junit/) | （纯 skill，无 agent） | junit（JUnit5 写法） |
+| [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率） |
+
+### 端到端引擎（workflow 编排聚合 agent + loop 飞轮）
+
+| 插件 | 说明 |
+| --- | --- |
+| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
+
+## 架构理念
+
+三层设计（对应端到端交付 2.0）：
+- **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
+- **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦聚合在引擎内，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
+- **端到端引擎**`feature-e2e-dev` 仿官方 code-modernization：workflow 脚本编排聚合在引擎内的 6 个 agent，自包含无跨插件依赖；subagent 不碰文件、内容经 schema 返回、阶段门控、主会话落盘。内置 loop 飞轮反哺物料，让流水线越跑越好。
+
+Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 统计&Loop 飞轮（反哺优化）——对应 2.0 的"可追溯/可验证/可优化"。
 
 ## 安装
 
-在 `~/.claude/settings.json` 注册本 marketplace + 启用插件：
+本 marketplace 托管在阿里云 codeup 私库，默认引用 `dev` 分支。在任意项目里跑：
+
+```
+/plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git#dev
+/plugin install <plugin-name>@nexusops-plugins
+```
+
+- URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
+- `<plugin-name>` 见上方插件列表，例如 `java@nexusops-plugins`、`feature-e2e-dev@nexusops-plugins`，可多次 `/plugin install`。
+- 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。
+
+## 更新
+
+发布方 push 新版本后，消费方刷新本地副本：
+
+```
+/plugin marketplace update
+```
+
+然后**重启 Claude Code**（marketplace 缓存不自动刷新）。
+
+> **版本触发条件**：`marketplace.json` 每个插件带 `version` 字段，只有 `version` 变了才当作新版本下发。所以每次发版要 bump 对应插件的 `version`（`marketplace.json` 与该插件 `plugin.json` 两处同步），否则 push 了 `/plugin marketplace update` 也收不到更新。
+
+### 启用全部插件（项目级样板）
+
+逐条 `/plugin install` 太累，可在**项目根** `.claude/settings.json` 写一份，把 marketplace 和全部插件一次配齐。这份配置随项目走，团队协作者 clone 后信任该目录即被提示安装：
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "nexusops-plugins": {
+      "source": {
+        "source": "git",
+        "url": "git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git",
+        "ref": "dev"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "bark-notify@nexusops-plugins": true,
+    "crg-auto-update@nexusops-plugins": true,
+    "java@nexusops-plugins": true,
+    "react@nexusops-plugins": true,
+    "ainmm@nexusops-plugins": true,
+    "pytest@nexusops-plugins": true,
+    "playwright@nexusops-plugins": true,
+    "code-review@nexusops-plugins": true,
+    "product-design@nexusops-plugins": true,
+    "devops@nexusops-plugins": true,
+    "feature-e2e-dev@nexusops-plugins": true,
+    "junit@nexusops-plugins": true,
+    "jacoco@nexusops-plugins": true
+  }
+}
+```
+
+> 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走，团队成员 clone 后即生效。
+> `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
+> 私库走 SSH，需本机已配 codeup 的 SSH key。
+> 不想要的插件把对应行删掉或改 `false` 即可。
+
+## 本机开发调试（可选）
+
+在本仓库 clone 上开发时，可改用 `file` 源，改完即时生效、不用 push：
 
 ```json
 {
@@ -23,14 +119,12 @@ NexusOps 团队的 Claude Code 插件 marketplace。
         "path": "/Users/zhaojunkai/Code/nexusops-plugins/.claude-plugin/marketplace.json"
       }
     }
-  },
-  "enabledPlugins": {
-    "wechat-notify@nexusops-plugins": true
   }
 }
 ```
 
 > `path` 改成本机 clone 仓库的实际路径。改完重启 Claude Code 生效。
+> 同一台机器全局 `extraKnownMarketplaces` 同名只认一个源：开发机用 `file` 源即时调试，别的项目/别的机器用 git 源跟随更新。
 
 ## 仓库布局
 

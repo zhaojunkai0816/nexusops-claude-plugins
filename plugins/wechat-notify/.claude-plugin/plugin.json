@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "wechat-notify",
-  "version": "0.2.0",
-  "description": "Claude Code 权限确认/问问题/Bash 执行前发企业微信群通知（PreToolUse + Notification hook → 企微 webhook）",
-  "author": {
-    "name": "zhaojunkai"
-  }
-}

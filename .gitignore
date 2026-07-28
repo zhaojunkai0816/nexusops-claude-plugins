@@ -11,3 +11,5 @@
 .claude/*.yaml
 # 凭据(放 ~/.claude/.env,这里保险也排除)
 .claude/.env
+.trae
+docs/claude-plugins-official/

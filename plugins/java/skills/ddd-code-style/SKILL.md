@@ -1,0 +1,91 @@
+---
+name: ddd-code-style
+description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构 时使用。
+---
+
+# DDD 四层分层落地（web / biz / domain / infra）
+
+> 本 skill 讲项目实际用的**四层分层落地**（职责边界 + 每层代码模式 + 归层决策树 + 反模式），不塞聚合根 / 值对象 / 领域事件等战术 DDD 理论——那些 Claude 已知、项目未用，不在此重复。
+> 依赖单向：web → biz → domain → infra。**禁逆向**（infra 不依赖 biz，domain 不依赖 web）。
+> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举见 java-coding-style 的 references/enum-convention；工具类见 java-coding-style 的 references/util-selection；对象映射见 mapstruct；通用踩坑见 java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
+
+## 一、四层职责
+
+| 层 | 职责 | 典型类 | 禁止 |
+| --- | --- | --- | --- |
+| **web** | 协议适配：Controller、入参校验（`@Valid`）、响应组装 | `XxxController`、`XxxRequest`、`XxxVo`、`XxxConverter`（domain↔Vo） | 业务逻辑、直碰 DB |
+| **biz** | 业务编排：调用 domain 服务、跨域协调、事务边界 | `XxxBizService` | 直接碰 infra（经 domain Repository 接口）、领域规则 |
+| **domain** | 领域服务 + 业务规则 + Repository 接口 | `XxxDomainService`、`XxxRepository`（接口）、`XxxEntity`（领域实体） | 依赖 web、依赖 infra 实现 |
+| **infra** | 技术实现：Repository 实现、外部调用、DB | `XxxRepositoryImpl`、`XxxPo`（持久化对象）、`XxxMapper`、`XxxClient` | 业务规则、依赖 biz |
+
+记忆口诀：**web 协议、biz 编排、domain 规则、infra 实现。**
+
+## 二、每层代码模式
+
+### web 层
+
+- **Controller**：薄，只做「接请求 → `@Valid` 校验 → 调 biz → 组装响应」。一行业务判断都不该有。
+- **入参**：`XxxRequest` / `XxxVo` / `XxxQO`（Query Object），`@Valid` + `@EnumValue`（见 java-validation）。
+- **出参**：统一响应体 + `XxxVo`，经 Converter 从 domain 转换（见 mapstruct skill）。
+- **Converter**：domain ↔ Vo 跨层映射放 web 层（`@Mapper`），**不污染 domain**。
+
+### biz 层
+
+- **XxxBizService**：编排「调 domain 服务 + 跨域协调 + 事务边界（`@Transactional`）」。
+- **不碰 infra**：拿数据经 domain 的 Repository 接口，不直接注入 `XxxMapper` / `XxxClient`。
+- **不写领域规则**：规则归 domain，biz 只编排「先做什么再做什么」。
+
+### domain 层
+
+- **XxxDomainService**：封装业务规则 / 跨实体协调，**不碰技术实现**（不注入 Mapper、不发 HTTP）。
+- **XxxRepository（接口）**：定义数据访问契约（`findById` / `save` / `queryBy`），实现在 infra。
+- **XxxEntity（领域实体）**：带业务行为（不只是 getter/setter 的贫血模型）——但项目多偏贫血，至少把领域不变量校验放实体里。
+
+### infra 层
+
+- **XxxRepositoryImpl**：实现 domain Repository 接口，**注入 IService 用高阶方法查库，不直接注入 Mapper**。
+- **XxxPo（持久化对象）**：对应 DB 表，与 domain Entity 分离（Po ↔ Entity 经 Converter 转换，Po 不外泄）。
+- **XxxMapper**：MyBatis-Plus BaseMapper，纯数据访问（只被 ServiceImpl 持有，对 RepositoryImpl 不可见）。
+- **XxxClient**：外部调用（Feign / 第三方），隔离技术细节。
+
+> infra 层 MyBatis-Plus 的 repo 四件套结构（po/mapper/service(IService+Impl)/repository）+ RepositoryImpl 用 IService 查库范例 + LambdaQueryWrapper 要点，详见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
+
+## 三、归层决策树（这段代码放哪层）
+
+先问：**这段逻辑换掉 HTTP 协议还在不在？**
+
+- 不在（绑定 HTTP / 请求响应）→ **web**
+- 在 → 再问：**这段逻辑是「业务规则」还是「先做 A 再做 B 的协调」？**
+  - 业务规则（if 状态==X 则拒绝、计算某业务值）→ **domain**
+  - 协调（调 A 服务 + 调 B 服务 + 事务）→ **biz**
+- 都不是，是「读 DB / 调外部」的技术实现 → **infra**
+
+**反例自检**：
+- Controller 里有 `if (status == ACTIVE) ...` 业务判断 → 该下沉 domain 或 biz。
+- BizService 里直接 `xxxMapper.selectList()` → 该经 domain Repository 接口。
+- DomainService 里注入 `RestTemplate` → 违规，外部调用归 infra。
+
+## 四、反模式（禁）
+
+- ❌ **web 写业务逻辑**：Controller 里堆 if/业务计算 → ✅ 下沉 biz/domain，Controller 薄。
+- ❌ **biz 直碰 infra**：BizService 注入 Mapper / Client → ✅ 经 domain Repository 接口（依赖倒置）。
+- ❌ **domain 依赖 infra 实现**：DomainService import `XxxRepositoryImpl` / `XxxPo` → ✅ 只依赖 `XxxRepository` 接口。
+- ❌ **infra 写业务规则**：RepositoryImpl 里堆业务判断 → ✅ 规则归 domain，infra 纯技术。
+- ❌ **依赖逆向**：infra 依赖 biz、domain 依赖 web → ✅ 单向 web→biz→domain→infra。
+- ❌ **贫血 Entity + 厚 Service**：所有逻辑堆 BizService、Entity 只剩 getter/setter → ✅ 领域不变量校验尽量放 Entity / DomainService（项目可偏贫血，但核心不变量别散在 biz）。
+
+**为什么**：分层是为了**替换与测试**——web 可换协议、infra 可换实现、domain 可独立测。跨层依赖（biz 直碰 infra、domain 依赖 infra 实现）会让替换 / 测试时牵一发动全身，分层名存实亡。
+
+## 五、与编码方法论的关系
+
+本 skill 讲**怎么分层**。分批编码 / Gate / base 依赖 / 踩坑返工见 java-coding-style；分层后的命名 / 注释 / 枚举 / 校验 / 日志见各自 skill。分层是骨架，其他 skill 是骨架上的肌肉。
+
+## Checklist（新增/改动后端代码时）
+
+- [ ] Controller 薄，无业务判断，只 `@Valid` + 调 biz + 组装响应。
+- [ ] BizService 经 domain Repository 接口拿数据，未直接注入 Mapper / Client。
+- [ ] DomainService 不碰技术实现（无 Mapper / HTTP 注入），只依赖 Repository 接口。
+- [ ] Repository 接口在 domain，实现在 infra，未在 domain import 实现类 / Po。
+- [ ] RepositoryImpl 注入 IService 查库，未直接注入 Mapper（详见 references/mybatis-plus）。
+- [ ] 依赖单向 web→biz→domain→infra，无逆向。
+- [ ] 归层用决策树过一遍（换协议还在不在 → 规则还是协调 → 技术实现）。

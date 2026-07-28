@@ -1,0 +1,89 @@
+# ainmm —— AI Native 成熟度评估与提升
+
+> **借鉴 AINMM 框架，来源：https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g**
+>
+> 把"我们在用 AI、效率提升了一些"这种模糊感知，变成**可测量、可比较、可指导**的工程框架——评估当前 AI Native 成熟度到哪一级（ML1-ML5）、哪个维度最弱、下一步做什么。
+
+## 解决什么问题
+
+AI 的代码产出能力在快速增长，但团队端到端交付效率并未同步提升（Harness Gap）。大多数组织对自身的 AI 协作能力缺乏客观、可量化的评估手段。本插件用 AINMM（AI Native Maturity Model）模型把模糊感知变成可量化指标。
+
+## 三个 skill
+
+| skill | 命令 | 作用 |
+| --- | --- | --- |
+| `init` | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ 目录 + MEMORY.md 空索引），让 AI 认识项目。已有文档默认不覆盖 |
+| `assess` | `/ainmm:assess` | 用 AINA 评估法扫仓库现状 → 五维度（上下文工程/能力封装/验证回路/协作契约/自进化）各 0-20 打分（总分 0-100）→ ML1-ML5 等级 + 雷达图 + 最弱维度 + 下一步。报告落盘 `.claude/assess/ainmm-report.md` |
+| `evolve` | `/ainmm:evolve <ML1-ML5>` | 给当前等级 → 下一级的具体提升路径（核心行动 + 步骤 + 预期耗时 + 常见障碍 + 关键里程碑） |
+| `project-rules` | `/ainmm:project-rules` | PA1/PA3/PA4/PA5 规范真相源（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范） |
+
+## AINMM 模型速览
+
+**五大过程域**（对应 Harness 五层）：
+- PA1 上下文工程 —— AI 能否"认识"项目？
+- PA2 能力封装 —— AI 有没有"可控的手脚"？
+- PA3 验证回路 —— AI 的产出"可信任"吗？
+- PA4 协作契约 —— 人和 AI 边界清晰吗？
+- PA5 自进化 —— 系统越用越好吗？
+
+**五级成熟度**：
+| 等级 | 名称 | 一句话 |
+| --- | --- | --- |
+| ML1 | 已感知级 Aware | 上下文就位，AI 认识项目，仓库即真相源 |
+| ML2 | 已管理级 Managed | Skill 封装 + 基础门禁，AI 行为可预测可复制 |
+| ML3 | 已定义级 Defined | 契约式协作 + 置信度路由，组织级标准流程形成 |
+| ML4 | 已量化级 Quantitatively Managed | 数据驱动，自进化受控运行，Critic 审查 |
+| ML5 | 持续优化级 Optimizing | 进化可遗传，组织级持续创新，AI Native 成为组织资产 |
+
+**两种表示法**：阶段式（整体 ML 等级，取最低满足级）+ 雷达图式（五维度独立 0-20 分，总分 0-100）。等级由雷达图评分推导——五维度都达某级阈值 + 该级过程域全达成，才算该级。
+
+详细定义见 [skills/assess/references/](skills/assess/references/)：
+- [process-areas.md](skills/assess/references/process-areas.md) —— PA1-PA5 五大过程域
+- [ml-definitions.md](skills/assess/references/ml-definitions.md) —— ML1-ML5 等级定义
+- [scoring-rubric.md](skills/assess/references/scoring-rubric.md) —— D1-D5 五维度评分细则
+- [level-thresholds.md](skills/assess/references/level-thresholds.md) —— 等级↔雷达图阈值映射
+
+## 设计取舍
+
+- **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分，避免原文承认的"非 AGENTS.md 格式则不计分"偏差。
+- **project-rules 规范真相源**：原 `project-rules` 插件并入。它的 references（collaboration-contract / verification-gates / known-bad-patterns / memory-convention / versioning）就是 PA1/PA3/PA4/PA5 的工程实现——assess 评估这些规范落地几分，evolve 指引用这些规范补短板。
+- **不读项目本地 .claude/rules/**：本插件自包含通用，规范进自己的 reference。项目专属靠 assess 运行时 Grep 看代码现状。
+
+## 与 feature-e2e-dev 的协作闭环
+
+每个项目先 `/ainmm:init` 初始化上下文骨架，`/feature-e2e-dev` 引擎跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
+
+```
+/ainmm:init          → 生成 AGENTS.md / docs/ / MEMORY.md（ML1 起点骨架）
+        ↓
+/ainmm:assess        → 扫这些文档给 D1 分 + ML 等级 + 短板
+        ↓
+/ainmm:evolve        → 给补短板路径
+        ↓
+/feature-e2e-dev <需求> → 各 agent 读 AGENTS.md/MEMORY 恢复上下文 + 加载 ainmm:project-rules skill 拿规则
+        ↓
+/feature-e2e-dev:e2e-loop → 分析 session log 反哺物料（含 ainmm:project-rules）
+```
+
+**关键区分（合规）**：e2e agent 读的是**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过——项目尚未初始化 AINMM 不是故障），不是**规则层**（`.claude/rules/` 禁读，规则在 `ainmm:project-rules` skill 里）。两者各司其职，不触反模式一。
+
+## 评估输出示例
+
+```
+等级：ML2 已管理级（总分 44）
+D1 上下文工程 16/20 ✓ ML2 阈值≥12
+D2 能力封装 12/20 ✓ ML2 阈值≥8
+D3 验证回路 8/20  ✓ ML2 阈值≥8
+D4 协作契约 4/20  ✗ ML3 需≥10（短板，差 6）
+D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
+最弱维度：PA4 协作契约（4/20）—— 无文档化协作契约
+下一步：补契约式设计 + 8 阶段 SOP，详细路径用 /ainmm:evolve ML2
+```
+
+> 每维度得分取离散档 0/4/8/12/16/20（见 [scoring-rubric.md](skills/assess/references/scoring-rubric.md)），不取中间值。
+
+## 来源与致谢
+
+本插件的理论模型借鉴 **AINMM（AI Native Maturity Model）** 框架，文章来源：https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g 。模型借鉴 CMMI 五级递进思想，特化到 AI Native 研发范式。各等级定义、过程域、评分细则、阈值表均来自该文章（ML4/ML5 阈值取文章第五章正文）。
+
+> 注：AINMM 是通用参考框架，非必须逐字照搬的标准答案。不同团队的业务特点、技术债规模、人员情况各不同，落地时结合改造 ROI 和团队现状裁剪适配。
