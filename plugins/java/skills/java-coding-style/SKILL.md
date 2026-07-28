@@ -43,7 +43,8 @@ description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）�
 编码中对照本插件踩坑 reference 逐条避坑，命中即记、即修（自包含，不读项目本地文件）：
 
 - **通用 Java 踩坑**：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段须 lambdaUpdate、Snowflake 序列化 String、模块依赖单向、业务代码不做数据清理、optional 依赖 + `@ConditionalOnBean`、重载传 null 歧义、path 常量名 等。每条 ❌ 错误 → ✅ 正确 → 为什么。
-- **枚举 / 工具类禁忌**：本 skill 的 [`references/java-coding-conventions.md`](references/java-coding-conventions.md)——枚举必须 code+label（禁裸 `name()`/`ordinal()`）、禁 hutool 走 commons-lang3/Spring、跨服务别抄通用工具。
+- **枚举设计**：本 skill 的 [`references/enum-convention.md`](references/enum-convention.md)——业务枚举必须 code+label（禁裸 `name()`/`ordinal()`）、DB/API 边界用 code 转换。
+- **工具类选用**：本 skill 的 [`references/util-selection.md`](references/util-selection.md)——JDK→Spring→Commons 优先级、禁 hutool 走 commons-lang3/Spring、跨服务别抄通用工具。
 - **MQ 消费者禁抛业务异常**：见 java-logging skill（解析/校验失败 try-catch 跳过 + 记 WARN，禁抛触发 16 次重试 + 死信）。
 
 ## 五、提交规范
@@ -60,7 +61,9 @@ description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）�
 
 - **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释规范、web 层 DTO 注释密度，跨项目适用。
 - **DDD 四层分层**（通用）：同插件 `java:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
-- **枚举设计/对象映射/工具类**（通用）：本 skill 的 `references/java-coding-conventions.md`——业务枚举数字 code 边界转换、MapStruct `enum↔Integer` ordinal 陷阱、工具类选用优先级（JDK→Spring→Commons）。
+- **枚举设计**（通用）：本 skill 的 `references/enum-convention.md`——业务枚举数字 code 边界转换（DB/API 看 code、内部传引用）。
+- **对象映射**（通用）：同插件 `java:mapstruct`——MapStruct `enum↔Integer` ordinal 陷阱、ecj 病桩排查、web/infra 两场景 Converter。
+- **工具类选用**（通用）：本 skill 的 `references/util-selection.md`——工具类选用优先级（JDK→Spring→Commons）、禁 hutool、跨服务别抄通用工具。
 - **校验**（通用）：同插件 `java:java-validation`——jakarta validation 用法、注解优先、null 放行、`@EnumValue` 防御、分组校验、禁手写防御性校验。
 - **日志**（通用）：同插件 `java:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。
 - **通用踩坑**（通用）：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段、Snowflake 序列化、模块依赖单向、optional 装配 等 AI 易踩陷阱（❌ 错误 → ✅ 正确 → 为什么）。

@@ -6,7 +6,7 @@ description: MyBatis-Plus 在 DDD infra 层的标准落地：repo 四件套（po
 # MyBatis-Plus 在 DDD infra 层落地
 
 > ddd-code-style skill 的 infra 层实现细节 reference：MyBatis-Plus 持久化在 infra 层怎么组织——repo 四件套 + RepositoryImpl 用 IService 查库。
-> 关联：DDD 四层职责边界见 [ddd-code-style 主文](../SKILL.md)（本 reference 是其 infra 层的展开）；枚举 code 边界转换 + MapStruct ordinal 陷阱见 java-coding-style 的 references/java-coding-conventions。
+> 关联：DDD 四层职责边界见 [ddd-code-style 主文](../SKILL.md)（本 reference 是其 infra 层的展开）；枚举 code 边界转换见 java-coding-style 的 references/enum-convention；MapStruct ordinal 陷阱见 `java:mapstruct` skill。
 
 ## 一、repo 四件套结构
 
@@ -112,7 +112,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 
 - Po（持久化对象，对应表）与 domain Entity 分离——RepositoryImpl 经 Converter（`XxxPoEntityConverter`）转换，对外暴露 Entity。
 - **禁** Po 漏到 domain / biz / web 层（Po 是 infra 实现细节，不外泄；见 ddd-code-style 主文 infra 职责）。
-- Converter 用 MapStruct 或手写——枚举字段走 code 边界转换（见 java-coding-style 的 references/java-coding-conventions 枚举段，注意 MapStruct `enum→Integer` ordinal 陷阱）。
+- Converter 用 MapStruct 或手写——枚举字段走 code 边界转换（见 java-coding-style 的 references/enum-convention，MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
 
 ## 五、LambdaQueryWrapper 要点
 

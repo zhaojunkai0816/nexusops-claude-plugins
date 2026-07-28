@@ -7,7 +7,7 @@ description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边
 
 > 本 skill 讲项目实际用的**四层分层落地**（职责边界 + 每层代码模式 + 归层决策树 + 反模式），不塞聚合根 / 值对象 / 领域事件等战术 DDD 理论——那些 Claude 已知、项目未用，不在此重复。
 > 依赖单向：web → biz → domain → infra。**禁逆向**（infra 不依赖 biz，domain 不依赖 web）。
-> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举/工具类见 java-coding-conventions；通用踩坑见 java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
+> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举见 java-coding-style 的 references/enum-convention；工具类见 java-coding-style 的 references/util-selection；对象映射见 mapstruct；通用踩坑见 java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
 
 ## 一、四层职责
 
@@ -26,7 +26,7 @@ description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边
 
 - **Controller**：薄，只做「接请求 → `@Valid` 校验 → 调 biz → 组装响应」。一行业务判断都不该有。
 - **入参**：`XxxRequest` / `XxxVo` / `XxxQO`（Query Object），`@Valid` + `@EnumValue`（见 java-validation）。
-- **出参**：统一响应体 + `XxxVo`，经 Converter 从 domain 转换（见 java-coding-conventions MapStruct 段）。
+- **出参**：统一响应体 + `XxxVo`，经 Converter 从 domain 转换（见 mapstruct skill）。
 - **Converter**：domain ↔ Vo 跨层映射放 web 层（`@Mapper`），**不污染 domain**。
 
 ### biz 层
