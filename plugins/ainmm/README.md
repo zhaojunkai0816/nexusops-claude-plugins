@@ -12,7 +12,8 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
 
 | skill | 命令 | 作用 |
 | --- | --- | --- |
-| `assess` | `/ainmm:assess` | 扫仓库现状 → 五维度（上下文工程/能力封装/验证回路/协作契约/自进化）0-20 打分 → ML1-ML5 等级 + 雷达图 + 最弱维度 + 下一步。报告落盘 `.claude/assess/ainmm-report.md` |
+| `init` | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ 目录 + MEMORY.md 空索引），让 AI 认识项目。已有文档默认不覆盖 |
+| `assess` | `/ainmm:assess` | 用 AINA 评估法扫仓库现状 → 五维度（上下文工程/能力封装/验证回路/协作契约/自进化）各 0-20 打分（总分 0-100）→ ML1-ML5 等级 + 雷达图 + 最弱维度 + 下一步。报告落盘 `.claude/assess/ainmm-report.md` |
 | `evolve` | `/ainmm:evolve <ML1-ML5>` | 给当前等级 → 下一级的具体提升路径（核心行动 + 步骤 + 预期耗时 + 常见障碍 + 关键里程碑） |
 | `project-rules` | `/ainmm:project-rules` | PA1/PA3/PA4/PA5 规范真相源（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范） |
 
@@ -47,6 +48,24 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分，避免原文承认的"非 AGENTS.md 格式则不计分"偏差。
 - **project-rules 规范真相源**：原 `project-rules` 插件并入。它的 references（collaboration-contract / verification-gates / known-bad-patterns / memory-convention / versioning）就是 PA1/PA3/PA4/PA5 的工程实现——assess 评估这些规范落地几分，evolve 指引用这些规范补短板。
 - **不读项目本地 .claude/rules/**：本插件自包含通用，规范进自己的 reference。项目专属靠 assess 运行时 Grep 看代码现状。
+
+## 与 feature-e2e-dev 的协作闭环
+
+每个项目先 `/ainmm:init` 初始化上下文骨架，`/feature-e2e-dev` 引擎跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
+
+```
+/ainmm:init          → 生成 AGENTS.md / docs/ / MEMORY.md（ML1 起点骨架）
+        ↓
+/ainmm:assess        → 扫这些文档给 D1 分 + ML 等级 + 短板
+        ↓
+/ainmm:evolve        → 给补短板路径
+        ↓
+/feature-e2e-dev <需求> → 各 agent 读 AGENTS.md/MEMORY 恢复上下文 + 加载 ainmm:project-rules skill 拿规则
+        ↓
+/feature-e2e-dev:e2e-loop → 分析 session log 反哺物料（含 ainmm:project-rules）
+```
+
+**关键区分（合规）**：e2e agent 读的是**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过——项目尚未初始化 AINMM 不是故障），不是**规则层**（`.claude/rules/` 禁读，规则在 `ainmm:project-rules` skill 里）。两者各司其职，不触反模式一。
 
 ## 评估输出示例
 
