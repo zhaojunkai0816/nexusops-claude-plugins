@@ -69,7 +69,7 @@ const landing = {
 }
 
 phase('需求对齐')
-log(`feature-e2e-dev 流水线启动 · specId=${specId} · to=${to} · tier=${tier}`)
+log(`▶ feature-e2e-dev 流水线启动 · specId=${specId} · to=${to} · tier=${tier}`)
 
 // ── 阶段 1：product-owner 产产品视角 spec.md ──────────────────────
 const ANALYST_SCHEMA = {
@@ -82,6 +82,8 @@ const ANALYST_SCHEMA = {
     confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
   },
 }
+
+log('▶ 启动 product-owner · 产品需求对齐，产产品视角 spec.md（后台跑，完成自动通知）')
 
 const analystResult = await agent(
   [
@@ -110,7 +112,7 @@ if (!analystResult) {
 }
 landing.specContent = analystResult.spec_content
 landing.reportContent = null
-log(`product-owner 完成：置信度=${analystResult.confidence}，spec ${analystResult.spec_content.length} 字符`)
+log(`✓ product-owner 完成 · 置信度=${analystResult.confidence}，spec ${analystResult.spec_content.length} 字符`)
 
 // ── 阶段 2：architect 独立质检 spec + 出 plan（合并原 business-analyst + tech-lead）
 //    tier=trivial 跳过 spec 质检，直接出 plan
@@ -129,6 +131,8 @@ const ARCHITECT_SCHEMA = {
     confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
   },
 }
+
+log(`▶ 启动 architect · 独立会话质检 spec 业务规则（FAIL 则止）${skipReview ? '（tier=trivial 跳质检）' : ''}，通过则出 plan.md`)
 
 const architectResult = await agent(
   [
@@ -161,7 +165,7 @@ if (!architectResult) {
   return { ok: false, reason: 'architect null', specId, to, tier, analyst: analystResult, landing }
 }
 landing.reportContent = architectResult.report_content || null
-log(`architect 完成：spec 质检=${architectResult.spec_review_result}${architectResult.plan_content ? '，plan ' + architectResult.plan_content.length + ' 字符' : ''}`)
+log(`✓ architect 完成 · spec 质检=${architectResult.spec_review_result}${architectResult.plan_content ? '，plan ' + architectResult.plan_content.length + ' 字符' : ''}`)
 
 // spec 质检 FAIL 则不进入编码（spec 有阻塞问题，方案无意义）
 if (architectResult.spec_review_result === 'FAIL') {
@@ -191,7 +195,6 @@ if (stopAfterDesign) {
 
 // ── 阶段 3：code-developer 把 plan 转 tasks + 代码 ────────────────
 phase('编码')
-log('code-developer 把 plan 拆成可执行 tasks.md，按批执行前后端代码改动')
 
 const CODING_SCHEMA = {
   type: 'object',
@@ -212,6 +215,8 @@ const CODING_SCHEMA = {
     confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
   },
 }
+
+log('▶ 启动 code-developer · 把 plan 转 tasks.md + 前后端代码改动，每批跑 Gate（耗时较长，完成后通知）')
 
 const codingResult = await agent(
   [
@@ -240,7 +245,7 @@ if (!codingResult) {
   return { ok: false, reason: 'coding null', specId, to, tier, analyst: analystResult, architect: architectResult, landing }
 }
 landing.tasksContent = codingResult.tasks_content
-log(`code-developer 完成：置信度=${codingResult.confidence}，代码改动 ${(codingResult.code_changes_made || []).length} 项`)
+log(`✓ code-developer 完成 · 置信度=${codingResult.confidence}，代码改动 ${(codingResult.code_changes_made || []).length} 项`)
 
 // to=code：跑到编码为止，不进入自检/测试
 if (stopAfterCode) {
@@ -259,7 +264,6 @@ if (stopAfterCode) {
 let selfCheckResult = null
 if (!skipSelfCheck) {
   phase('编码后自检')
-  log('code-reviewer 独立会话多角色审查代码改动（对抗确认偏差，不共享 code-developer 上下文）')
 
   const SELFCHECK_SCHEMA = {
     type: 'object',
@@ -281,6 +285,8 @@ if (!skipSelfCheck) {
       confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
     },
   }
+
+  log('▶ 启动 code-reviewer · 独立会话多角色审查代码改动（产品/研发/SRE 三视角，对抗确认偏差）')
 
   selfCheckResult = await agent(
     [
@@ -314,7 +320,7 @@ if (!skipSelfCheck) {
     return { ok: false, reason: 'selfcheck null', specId, to, tier, analyst: analystResult, architect: architectResult, coding: codingResult, landing }
   }
   landing.reviewContent = selfCheckResult.review_content
-  log(`code-reviewer 完成：${selfCheckResult.verdict}`)
+  log(`✓ code-reviewer 完成 · ${selfCheckResult.verdict}`)
 
   // block 则不进入测试（必须修后重跑）
   if (selfCheckResult.verdict === 'block') {
@@ -329,7 +335,6 @@ if (!skipSelfCheck) {
 let testResult = null
 if (!skipTest) {
   phase('测试覆盖')
-  log('tester 基于 spec 的 AC 核对既有测试覆盖，产出测试覆盖报告')
 
   const TEST_SCHEMA = {
     type: 'object',
@@ -347,6 +352,8 @@ if (!skipTest) {
       confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
     },
   }
+
+  log('▶ 启动 tester · 基于 spec 的 AC 核对既有测试覆盖，产出测试覆盖报告')
 
   testResult = await agent(
     [
@@ -378,14 +385,14 @@ if (!skipTest) {
     return { ok: false, reason: 'test null', specId, to, tier, analyst: analystResult, architect: architectResult, coding: codingResult, selfCheck: selfCheckResult, landing }
   }
   landing.testReportContent = testResult.test_report_content
-  log(`tester 完成：置信度=${testResult.confidence}，AC覆盖 ${testResult.ac_coverage.covered}/${testResult.ac_coverage.total}，需新增 ${testResult.new_tests_needed}`)
+  log(`✓ tester 完成 · 置信度=${testResult.confidence}，AC覆盖 ${testResult.ac_coverage.covered}/${testResult.ac_coverage.total}，需新增 ${testResult.new_tests_needed}`)
 } else {
   log('tier=trivial，跳过测试覆盖。')
 }
 
 // ── 阶段 6：汇总 ─────────────────────────────────────────────
 phase('汇总')
-log(`全链路完成：spec 质检=${architectResult.spec_review_result} 方案=${architectResult.confidence} 编码=${codingResult.confidence} 自检=${selfCheckResult ? selfCheckResult.verdict : 'skipped'} 测试=${testResult ? testResult.confidence : 'skipped'}`)
+log(`✓ 全链路完成 · spec 质检=${architectResult.spec_review_result} 方案=${architectResult.confidence} 编码=${codingResult.confidence} 自检=${selfCheckResult ? selfCheckResult.verdict : 'skipped'} 测试=${testResult ? testResult.confidence : 'skipped'}`)
 if (testResult) {
   log(`AC 覆盖：${testResult.ac_coverage.covered}/${testResult.ac_coverage.total}（缺口 ${testResult.ac_coverage.gaps}，冗余 ${testResult.ac_coverage.redundant}）`)
 }
