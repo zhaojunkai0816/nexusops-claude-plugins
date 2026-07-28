@@ -14,7 +14,7 @@ nexusops-plugins/
 ```
 
 - **新增插件**：`plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项（`name`/`source`/`description`/`version`）+ 更新根 README 插件列表。
-- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`java-coding`，唯一、小写连字符。
+- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`java`，唯一、小写连字符。
 
 ## 二、插件形态：hook 型 + skill 型
 

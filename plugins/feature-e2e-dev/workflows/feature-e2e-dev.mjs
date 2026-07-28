@@ -188,7 +188,7 @@ const designResult = await agent(
   [
     '你是 tech-lead。把产品视角 spec 转为工程化技术方案 plan.md。',
     '',
-    '1. 加载规则 skill：调 Skill 工具加载 java-coding:java-coding-style + ainmm:project-rules（含 known-bad-patterns 后端/前端 section + verification-gates）',
+    '1. 加载规则 skill：调 Skill 工具加载 java:java-coding-style + ainmm:project-rules（含 known-bad-patterns 后端/前端 section + verification-gates）',
     '2. 读既有代码现状（用 Grep 看相关模块，不空想方案）',
     '3. 基于 spec 内容出 plan.md（内容放 plan_content，不调 Write）：',
     '   - 系统结构/主流程/模块划分/组件交互/与现有架构关系',
@@ -253,7 +253,7 @@ const codingResult = await agent(
   [
     '你是 backend-developer。把 plan 拆成可执行 tasks.md，按批执行代码改动。',
     '',
-    '1. 加载规则 skill：调 Skill 工具加载 java-coding:java-coding-style + java-coding:java-validation + java-coding:java-logging + ainmm:project-rules（含 known-bad-patterns 全条 + verification-gates）',
+    '1. 加载规则 skill：调 Skill 工具加载 java:java-coding-style + java:java-validation + java:java-logging + ainmm:project-rules（含 known-bad-patterns 全条 + verification-gates）',
     '2. 基于 plan 出 tasks.md（内容放 tasks_content，不调 Write 写 tasks.md）',
     '   - 分批次，每批独立可验证（编译过/测试绿/风险可接受）',
     '   - 遵循 plan 主导，不引入 plan 没有的模块/接口',

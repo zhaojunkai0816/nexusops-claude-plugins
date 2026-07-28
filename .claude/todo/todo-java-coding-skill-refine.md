@@ -21,8 +21,8 @@
 - [ ] SKILL.md frontmatter `name: java-coding-method` → `java-coding-style`
 - [ ] SKILL.md 一级标题 `# java-coding-method —— ...` → `# java-coding-style —— ...`
 - [ ] `README.md:20` 插件列表里的 `java-coding-method` → `java-coding-style`
-- [ ] `plugins/feature-e2e-dev/workflows/feature-e2e-dev.mjs:191` tech-lead 段 `java-coding:java-coding-method` → `java-coding:java-coding-style`
-- [ ] `plugins/feature-e2e-dev/workflows/feature-e2e-dev.mjs:256` backend-developer 段 `java-coding:java-coding-method` → `java-coding:java-coding-style`
+- [ ] `plugins/feature-e2e-dev/workflows/feature-e2e-dev.mjs:191` tech-lead 段 `java:java-coding-method` → `java:java-coding-style`
+- [ ] `plugins/feature-e2e-dev/workflows/feature-e2e-dev.mjs:256` backend-developer 段 `java:java-coding-method` → `java:java-coding-style`
 - [ ] `plugins/feature-e2e-dev/agents/backend-developer.md:29` 引用 + 描述
 - [ ] `plugins/feature-e2e-dev/agents/tech-lead.md:29` 引用 + 描述
 - [ ] `plugins/feature-e2e-dev/commands/feature-e2e-dev.md:60` 示例引用
@@ -47,7 +47,7 @@
 
 死链处：java-validation line 9/88；java-logging line 9/110/161。
 
-- [ ] 改跨插件命名空间引用：去 markdown 链接，正文写「详见 `ainmm:project-rules` 的 references/known-bad-patterns」「错误响应见项目全局异常处理器现状（Grep 查）」「命名注释见 `java-coding:java-coding-style` 的 references/java-code-style」。不自建副本（符合 skill 自包含 + 跨插件复用原则，避 known-bad-patterns「信息只存一处」）
+- [ ] 改跨插件命名空间引用：去 markdown 链接，正文写「详见 `ainmm:project-rules` 的 references/known-bad-patterns」「错误响应见项目全局异常处理器现状（Grep 查）」「命名注释见 `java:java-coding-style` 的 references/java-code-style」。不自建副本（符合 skill 自包含 + 跨插件复用原则，避 known-bad-patterns「信息只存一处」）
 - [ ] java-coding-style SKILL.md 内部对 java-code-style.md 的引用：改名后用相对路径 `references/java-code-style.md` 仍有效，确认不断
 
 ## 四、体量精简（P2）

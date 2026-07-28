@@ -23,7 +23,7 @@ DDD 分层合规、无循环依赖、不违反 [known-bad-patterns.md](known-bad
 | --- | --- | --- |
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响函数/流 | 改动是否越层（web 直接碰 infra、domain 引入 Spring 注解等） |
 | `get_impact_radius` / `get_affected_flows` | 评估改动爆炸半径 | 是否意外波及无关执行路径 |
-| rules 自检 | 对照 `java-coding:java-coding-style` 的 references/java-code-style.md / `react-coding` 的前端 reference react-tailwind / `react-coding` 的前端 reference react-table-layout / `react-coding:react-coding-method` 的 references/react-api-placement.md | 命名、分层、样式、API 放置合规 |
+| rules 自检 | 对照 `java:java-coding-style` 的 references/java-code-style.md / `react` 的前端 reference react-tailwind / `react` 的前端 reference react-table-layout / `react:react-coding-method` 的 references/react-api-placement.md | 命名、分层、样式、API 放置合规 |
 | known-bad-patterns | 逐条核对 | `javax.*`、`saveOrUpdate`、裸 `name()`、硬编码色值、`@/` 别名等 |
 
 > code-review-graph 图谱由 PostToolUse hook 在每次 Edit/Write 后自动增量更新，无需手动 build。
@@ -57,7 +57,7 @@ DDD 分层合规、无循环依赖、不违反 [known-bad-patterns.md](known-bad
 
 需要 `pnpm dev` 起前端 + 后端在跑。优先用 **code-review-graph MCP** 或浏览器（Playwright/chrome-devtools MCP）走真实交互，确认：
 - 三主题（antd / arco / arcoDark）切换无样式塌陷
-- 表格宽屏填满不滚、窄屏横滚且首末列固定（见 `react-coding` 的前端 reference react-table-layout）
+- 表格宽屏填满不滚、窄屏横滚且首末列固定（见 `react` 的前端 reference react-table-layout）
 - 状态展示「点+字+色」三件套，不只靠颜色
 - 首进无 reset.css 层叠 bug（文字变黑 → 见 [known-bad-patterns.md](known-bad-patterns.md) 诊断条）
 

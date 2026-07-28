@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "react-coding",
+  "name": "react",
   "version": "0.1.0",
   "description": "React 前端编码通用方法论 skill（feature-based 组织/复杂交互组件/状态管理/就近 API/分批 Gate/通用 React 陷阱）。框架级通用，不绑特定 UI 库/样式方案/构建框架；项目特化技术选型（antd/Tailwind/Umi 等）靠 agent 运行时 Grep 现状。agent 在 feature-e2e-dev 引擎内",
   "author": {

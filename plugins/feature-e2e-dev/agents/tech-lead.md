@@ -26,7 +26,7 @@ model: inherit
 
 执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
-- `java-coding:java-coding-style` —— Java 后端编码方法论：DDD 四层、分批编码 + Gate、踩坑返工。其 references 含 java-code-style。
+- `java:java-coding-style` —— Java 后端编码方法论：DDD 四层、分批编码 + Gate、踩坑返工。其 references 含 java-code-style。
 - `ainmm:project-rules` —— 其 references 含 known-bad-patterns（后端/前端踩坑清单，避免方案踩 javax→jakarta、saveOrUpdate、optional 依赖不传递等）+ verification-gates（Gate 把关）。
 
 **不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源，但不绑项目本地 rules 文件。

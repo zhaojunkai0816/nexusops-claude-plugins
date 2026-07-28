@@ -85,7 +85,7 @@ feature-e2e-dev/
 
 ## 与原子插件的关系
 
-本引擎的 agent 聚合在插件内，自包含。各原子能力插件（java-coding / pytest / react-coding 等）提供**规范与方法论 skill**（编码规范、测试方法论、脚手架），可独立 `/skill` 调用，也可被本引擎的 agent 在执行时参照（读项目本地 rules + 插件 skill/reference）。
+本引擎的 agent 聚合在插件内，自包含。各原子能力插件（java / pytest / react 等）提供**规范与方法论 skill**（编码规范、测试方法论、脚手架），可独立 `/skill` 调用，也可被本引擎的 agent 在执行时参照（读项目本地 rules + 插件 skill/reference）。
 
 ## 依赖
 

@@ -17,8 +17,8 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | agent | skills / references |
 | --- | --- | --- |
-| [java-coding](plugins/java-coding/) | （纯规范，无 agent） | ddd-code-style + java-coding-style（+ java-code-style/java-coding-conventions/java-pitfalls ref）+ java-validation + java-logging |
-| [react-coding](plugins/react-coding/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
+| [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style + java-coding-style（+ java-code-style/java-coding-conventions/java-pitfalls ref）+ java-validation + java-logging |
+| [react](plugins/react/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
 | [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估：assess（五维度 0-100 + ML1-ML5 等级 + 雷达图短板）+ evolve（提升路径）+ project-rules（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范 5 个 ref，原 project-rules 插件并入）。借鉴 AINMM 框架 |
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |

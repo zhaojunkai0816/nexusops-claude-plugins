@@ -1,7 +1,7 @@
 # Known Bad Patterns（AI 不知道就会写错的陷阱清单）
 
 > 结构化踩坑清单（D5 自进化载体）。每条 `❌ 错误 → ✅ 正确 → 为什么`。时序经验流见 `MEMORY.md`，本文件是它的结构化提炼。
-> 后端规则详见 `java-coding:java-coding-style` 的 references/java-code-style.md、java-error-response-convention（项目特化，agent 运行时 Grep 项目全局异常处理器现状）；前端详见 `react-coding` 的前端 reference react-tailwind。
+> 后端规则详见 `java:java-coding-style` 的 references/java-code-style.md、java-error-response-convention（项目特化，agent 运行时 Grep 项目全局异常处理器现状）；前端详见 `react` 的前端 reference react-tailwind。
 
 ## 后端（Java / Spring Boot 3 / DDD）
 
@@ -94,7 +94,7 @@
 
 ### 禁手写防御性校验，用项目 base-validation 注解（若有）
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证；Controller/Service 里手写 `if (!Arrays.asList(0,1,2).contains(gender))` 校验枚举；散落各处手写密码强度正则
-- ✅ web 层入参用项目 base-validation 注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java-coding:java-validation`
+- ✅ web 层入参用项目 base-validation 注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java:java-validation`
 - **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；本包注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。枚举入参一律标 `@EnumValue`，与 Jackson `@JsonCreator` 两道闸（防御深度）。注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
 
 ### 库级权限校验必须声明式（@RequireLibraryPermission，示例注解按项目实际）
@@ -133,7 +133,7 @@
 ### 禁原生色阶与硬编码色值
 - ❌ `bg-blue-500` / `text-[#fff]` / `style={{ color: '#1677ff' }}` / `.css` 里 `#xxxxxx`
 - ✅ 语义 token：`bg-primary` / `text-fg` / `border-line` / `rounded-lg`
-- **为什么**：`react-coding` 的前端 reference react-tailwind §1。色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。
+- **为什么**：`react` 的前端 reference react-tailwind §1。色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。
 
 ### `@reference` 不能用 `@/` 别名
 - ❌ `@reference "@/styles/tailwind.css";`
@@ -143,7 +143,7 @@
 ### scoped CSS 必须项目命名空间前缀全拼
 - ❌ `.nx-table-host { }` / `--dt-body-h: 320px;`（缩写前缀，难检索、易撞名）
 - ✅ `.<项目前缀>-table-host { }` / `--<项目前缀>-table-body-h: 320px;`（示例按项目实际前缀全拼，如 `nexusops-`）
-- **为什么**：`react-coding` 的前端 reference react-tailwind §6。产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。
+- **为什么**：`react` 的前端 reference react-tailwind §6。产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。
 
 ### 静态方法必须走 `<App>` bridge
 - ❌ 直接 `message.success('ok')` / `Modal.confirm({...})`（静态方法）

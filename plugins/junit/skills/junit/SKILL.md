@@ -154,7 +154,7 @@ Mockito 的 inline mock maker（byte-buddy）**在高版本 JDK 上 mock 普通�
 
 让被 mock 的依赖是**接口**（DDD port.in / port.out，依赖注入面向接口），Mockito mock 接口不需 byte-buddy instrument 具体类——**高版本 JDK 下也能 mock**。
 
-- biz 间依赖、biz→domain 依赖一律走接口，既符合 DDD 分层（见 `java-coding:ddd-code-style`），又规避 mock 工具与 JDK 版本耦合。
+- biz 间依赖、biz→domain 依赖一律走接口，既符合 DDD 分层（见 `java:ddd-code-style`），又规避 mock 工具与 JDK 版本耦合。
 - 这是**双向收益**：架构上依赖倒置 + 测试上 mock 友好，优先用此解法。
 
 ### 兜底解法：切 JDK 17 跑测试（治标）
@@ -186,5 +186,5 @@ mvn test
 ## 相关
 
 - 覆盖率：`jacoco` 插件
-- DDD 分层（被 mock 依赖走接口的架构依据）：`java-coding:ddd-code-style`
-- Java 风格（测试类命名/注释同生产代码）：`java-coding:java-coding-style` 的 references/java-code-style
+- DDD 分层（被 mock 依赖走接口的架构依据）：`java:ddd-code-style`
+- Java 风格（测试类命名/注释同生产代码）：`java:java-coding-style` 的 references/java-code-style
