@@ -57,8 +57,8 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=0.5
 
 ## 与 Gate3 的关系
 
-项目本地 `.claude/rules/verification-gates.md` 的 Gate3 用 JaCoCo 报告做证据：
-- 新增/修改服务类覆盖率不下降
+Gate3（覆盖率验证门禁）用 JaCoCo 报告做证据：
+- 新增/修改服务类覆盖率不下降（ratchet）
 - 报告路径作为 Gate3 通过证据
 
 ## Checklist
@@ -71,4 +71,4 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=0.5
 ## 相关
 
 - 单测写法：`junit` 插件
-- 覆盖率门禁映射：项目本地 `.claude/rules/verification-gates.md` Gate3
+- Gate3 覆盖率门禁：见上「与 Gate3 的关系」段
