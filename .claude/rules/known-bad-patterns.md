@@ -98,7 +98,7 @@ const specId = args.specId  // 从参数传入，不硬编码
 
 ### 正例
 
-两边都留，各用命名空间。引擎 workflow 用 `agentType: 'feature-e2e-dev:code-reviewer'`，独立调用用 `@code-review:code-reviewer`。详见 memory `plugin-agent-cross-plugin-namespace`。
+两边都留，各用命名空间。引擎 workflow 用 `agentType: 'feature-e2e-dev:code-reviewer'`，独立调用用 `@code-review:code-reviewer`。
 
 ## 四、workflow 嵌套超过一层
 
@@ -116,7 +116,7 @@ workflow({scriptPath: 'feature-e2e-dev.mjs'}, ...)  // 内部再 workflow() → 
 
 ### 正例
 
-复用 **agent**（跨插件调 agent 是原生支持），不复用 workflow 脚本。或外层用 `/loop` `/goal` 原生命令调度，不造 loop 插件。详见 memory。
+复用 **agent**（跨插件调 agent 是原生支持），不复用 workflow 脚本。或外层用 `/loop` `/goal` 原生命令调度，不造 loop 插件。
 
 ## 五、skill description 缺触发词
 
@@ -158,12 +158,12 @@ SKILL.md 只给方法论骨架（<200 行），详细规范移 `references/*.md`
 
 ```bash
 # hook 脚本里向 stderr 打印诊断
-echo "[crg] daemon running but $repo not watched" >&2
+echo "[my-plugin] config missing, skipping" >&2
 ```
 
 ### 为什么错
 
-公共插件的 hook 红线：失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。诊断该留给用户主动调的 command（如 /crg-doctor）。
+公共插件的 hook 红线：失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。诊断该留给用户主动调的 command（如 /code-review-graph:doctor）。
 
 ### 正例
 

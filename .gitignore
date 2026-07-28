@@ -13,3 +13,8 @@
 .claude/.env
 .trae
 docs/claude-plugins-official/
+# 第三方 skill/插件源码参考(本地查阅，不进 git)
+docs/ui-ux-pro-max/
+docs/ui-ux-pro-max-skill/
+docs/vercel-composition-patterns/
+docs/vercel-react-best-practices/

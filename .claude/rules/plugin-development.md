@@ -15,7 +15,7 @@ nexusops-plugins/
 
 - **新增插件**：`plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项（`name`/`source`/`description`/`version`）+ 更新根 README 插件列表。
 - **删插件**：删 `plugins/<name>/` 目录时**必须同步删 `marketplace.json` 对应注册项**（+ 根 README 插件列表）。只删目录不清 marketplace → 注册项变僵尸条目，指向不存在的 `source`，marketplace 加载报错。改 `plugin.json` 的 `name`/`version`/`description` 时同理必须同步 `marketplace.json`，两处逐字一致。
-- **插件名 kebab-case**：`wechat-notify`、`crg-auto-update`、`java`，唯一、小写连字符。
+- **插件名 kebab-case**：`wechat-notify`、`code-review-graph`、`java`，唯一、小写连字符。
 
 ## 二、插件形态：hook 型 + skill 型
 
@@ -73,17 +73,16 @@ plugins/<name>/
 - **凭据放用户全局目录**（`~/.claude/`，不进任何 git），**禁**进插件仓库。
 - 脚本读凭据用"env 优先 + 文件 fallback + 都无静默退出"三段式。
 - README / 文档 / 待续清单用占位符，**禁**写真实凭据值。
-- 详见 memory `wechat-notify-key-separation`。
 
 ## 四、可配置行为分两种载体
 
-插件行为需用户配置（如 crg-auto-update 的单/多仓库）时：
+插件行为需用户配置（如 code-review-graph 的单/多仓库）时：
 
 - **简单标量凭据**（key/token）→ `~/.claude/.env`，bash `source` 读。
 - **复杂结构配置**（列表/嵌套/多字段）→ `.claude/<plugin>.yaml`（项目根，纯 YAML），Python `pyyaml` 解析。
 - 两种都**不进 git**（.env 在 `~/.claude/`，yaml 在项目根 .gitignore 排除）。
 - 配置缺失 / `enabled: false` / 语法错 → 静默退出，不报错。
-- 详见 rule `plugin-config.md` + memory `config-yaml-python-parsing`、`wechat-notify-key-separation`。
+- 详见 rule `plugin-config.md`。
 
 ## 五、失败静默（硬约束）
 
@@ -99,7 +98,6 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - 本 marketplace 用 **git source** 安装（`~/.claude/settings.json` 的 `extraKnownMarketplaces`）。
 - 插件改动 push 后**必须重启 Claude Code** 才生效（marketplace 缓存不自动刷新）。
 - 默认分支（master）必须含最新插件内容——dev 开发完合 master 再 push。
-- 详见 memory `plugin-marketplace-git-source-install`。
 
 ## 七、提交规范
 
