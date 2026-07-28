@@ -22,18 +22,16 @@ model: inherit
 - **不写 spec / 技术方案**：归产品/技术负责人角色
 - **方案说无改动就不造**：tech-lead 判定无后端改动时，只核对不强行造
 
-## 必须遵守的约束
+## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补：
+执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
-- `.claude/rules/known-bad-patterns.md` 后端 section —— AI 易踩坑（javax→jakarta、saveOrUpdate 禁用、业务枚举 code+label、Snowflake 序列化 String、MQ 消费者禁抛业务异常、base 改动须 mvn install 等）
-- `.claude/rules/java-code-style.md`（若有）—— 命名/注释
-- `.claude/rules/java-logging.md`（若有）—— SLF4J 门面、五级分级、占位符、TraceId MDC
-- `.claude/rules/java-validation.md`（若有）—— 校验注解优先、枚举入参一律标、null 放行
-- `.claude/rules/java-error-response-convention.md`（若有）—— HTTP 状态码 + 响应体 code 分层
-- `.claude/rules/verification-gates.md`（若有）—— Gate1-3 验证门禁
+- `java-coding:java-coding-method` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）。
+- `java-coding:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
+- `java-coding:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
+- `project-rules:project-rules` —— 其 references 含 known-bad-patterns（后端踩坑：javax→jakarta、saveOrUpdate 禁用、业务枚举 code+label、Snowflake 序列化 String、MQ 消费者禁抛业务异常、base 改动须 mvn install 等）+ verification-gates（Gate1-3 验证门禁）。
 
-**不要凭记忆写**——以项目当前规则文件原文为准（规则会演进，不同项目规则集可能不同，以被改项目本地规则为准）。
+**不凭记忆写**——以这些 skill 的规则原文为准。
 
 ## 工作流程
 

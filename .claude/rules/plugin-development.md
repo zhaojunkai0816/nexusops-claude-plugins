@@ -111,6 +111,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**npm 包式结构（hook 型/skill 型都不需要 package.json/rollup/tsconfig，那是 MCP server 型才需要）。
+- **禁**skill/agent 读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件（详见 `known-bad-patterns.md`）。
 - **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**commit 加 AI 署名 trailer。
 

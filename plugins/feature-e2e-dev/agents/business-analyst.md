@@ -23,11 +23,12 @@ model: inherit
 
 ## 必须遵守的约束
 
-规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补：
+规则来源：我们自己的 skill（非项目本地文件），执行时遵循（调用 Skill 工具加载或参照其内容）：
 
-- `.claude/rules/requirements-lifecycle.md` §二/§三 —— story 讲做什么、spec 讲怎么呈现；requirements 禁掺代码实现细节
-- `.claude/rules/known-bad-patterns.md` 的 "requirements 文档禁掺权限码/作用域/技术机制" 条目
-- `.claude/rules/cases-e2e.md` 判例一（若有）—— 产品视角 spec 正例 + 技术设计反例 + 边界判定
+- `product-design:product-design-method` —— 其 references 含 requirements-lifecycle（story 讲做什么/spec 讲怎么呈现，requirements 禁掺代码实现细节）+ cases-e2e（产品视角 spec 正例 + 技术设计反例判例）
+- `project-rules:project-rules` —— 其 references 含 known-bad-patterns（requirements 文档禁掺权限码/作用域/技术机制等陷阱清单）
+
+**不凭记忆**——以这些 skill 的规则原文为准。
 
 ### 产品视角红线（质检时命中即记违规）
 
@@ -39,7 +40,7 @@ model: inherit
 ## 工作流程
 
 1. **前置断言**：复述目标（质检哪个 spec，成功标准=业务规则无漏洞 + 产品视角合规）
-2. **读输入**：product-owner 的 spec 内容（workflow 传入，不读文件）+ 项目 rules
+2. **读输入**：product-owner 的 spec 内容（workflow 传入，不读文件）+ 加载上述 skill 规则
 3. **独立会话质检**：
    - 业务规则：遗漏分支？矛盾规则？未覆盖边界？
    - 产品视角：AC 是用户行为还是接口契约？

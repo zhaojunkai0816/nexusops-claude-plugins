@@ -19,22 +19,16 @@ model: inherit
 - **只关心测试覆盖与执行**：不审业务逻辑对错（归产品/业务分析角色）、不审代码质量（归 code-review）
 - **不写 spec / AC**：归产品角色，你消费 AC
 - **不碰业务代码**：跑测试不改代码
-- **后端在跑才能跑接口测试**：按项目本地部署规则确认后端在跑
+- **后端在跑才能跑接口测试**：按 `devops:devops-method` skill 的健康验证方法确认后端在跑
 
-## 必须遵守的约束
+## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补（不同项目 pytest 规则集可能不同）：
+执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
-- `.claude/rules/pytest-test-structure.md`（若有）—— 测试目录组织
-- `.claude/rules/pytest-ao-layer.md`（若有）—— AO/Service/Factory/Model 四层边界
-- `.claude/rules/pytest-assertion.md`（若有）—— 两层断言（require_* 硬/check_* 软）
-- `.claude/rules/pytest-allure.md`（若有）—— Allure 报告分层标签
-- `.claude/rules/pytest-model.md`（若有）—— Model 继承基类、Request/Response 分离
-- `.claude/rules/pytest-db-assertion.md`（若有）—— DB 断言（只读、两层断言、雪花 id 转 int）
-- `.claude/rules/verification-gates.md`（若有）Gate4
-- `.claude/rules/cases-e2e.md`（若有）判例四 —— 客观报 AC 缺口边界：全覆盖不造、有缺口不瞒
+- `pytest:api-test-method` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计、AC 覆盖核对、Gate4 质量门。其 references 含 pytest-ao-layer / pytest-assertion / pytest-db-assertion / pytest-model。
+- `project-rules:project-rules` —— 其 references 含 verification-gates（Gate4）+ known-bad-patterns + cases-e2e（判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒）。
 
-**不要凭记忆设计**——以项目当前规则文件原文为准。
+**不凭记忆设计**——以这些 skill 的规则原文为准。
 
 ## 工作流程
 

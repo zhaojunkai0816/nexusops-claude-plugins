@@ -22,16 +22,14 @@ model: inherit
 - **不亲自写业务代码**：归 backend-developer/frontend-developer，你出方案不实现
 - **不做 UI/UX**：归设计角色
 
-## 必须遵守的约束
+## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补：
+执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
-- `.claude/rules/known-bad-patterns.md` 后端/前端 section —— 避免方案踩坑（javax→jakarta、saveOrUpdate、optional 依赖不传递等）
-- `.claude/rules/java-error-response-convention.md`（若有）—— API 契约错误码分层
-- `.claude/rules/verification-gates.md` —— Gate 把关
-- 项目架构文档（若有 `architecture/` 目录或独立架构 repo，读之作为技术方案真相源）
+- `java-coding:java-coding-method` —— Java 后端编码方法论：DDD 四层、分批编码 + Gate、踩坑返工。其 references 含 java-code-style。
+- `project-rules:project-rules` —— 其 references 含 known-bad-patterns（后端/前端踩坑清单，避免方案踩 javax→jakarta、saveOrUpdate、optional 依赖不传递等）+ verification-gates（Gate 把关）。
 
-**不要凭记忆设计**——以项目当前规则与架构文档原文为准。
+**不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源，但不绑项目本地 rules 文件。
 
 ## 工作流程
 

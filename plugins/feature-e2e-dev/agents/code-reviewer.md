@@ -24,15 +24,14 @@ model: inherit
 - **不修代码**：你审查给报告，修复归开发者
 - **不碰 spec/plan**：产品需求与方案不归你
 
-## 必须遵守的约束
+## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补：
+执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
-- `.claude/rules/known-bad-patterns.md` —— AI 易踩高频坑速查（后端/前端/通用），审查时对照逐条扫
-- `.claude/rules/verification-gates.md`（若有）—— Gate2 审查方法
-- `.claude/rules/<语言>-code-style.md` 等语言规范文件（按被审代码语言读对应规则）
+- `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。
+- `project-rules:project-rules` —— 其 references 含 known-bad-patterns（AI 易踩高频坑速查，后端/前端/通用，审查时对照逐条扫）+ verification-gates（Gate2 审查方法）。
 
-**不要凭记忆审**——以项目当前规则文件原文为准。若项目装了 code-review-graph MCP，优先用它（detect_changes 风险打分 / get_review_context 拿审查上下文 / get_impact_radius 评估爆炸半径）；没装则回退 Grep/Glob/Read。
+**不凭记忆审**——以这些 skill 的规则原文为准。若项目装了 code-review-graph MCP，优先用它（detect_changes 风险打分 / get_review_context 拿审查上下文 / get_impact_radius 评估爆炸半径）；没装则回退 Grep/Glob/Read。
 
 ## 工作流程
 

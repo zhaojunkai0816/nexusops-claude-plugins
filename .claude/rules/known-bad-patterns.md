@@ -1,0 +1,182 @@
+# 插件反模式清单（known-bad-patterns）
+
+> 写 nexusops-plugins 仓库的 skill/agent 时易踩的反模式。每条给**反例（错的长这样）+ 为什么错 + 正例（该怎么写）**。正反成对，才能把边界讲清楚。
+> 本文件是写插件的指引，不是被插件读的运行时规则——它和 `plugin-development.md` 互补，后者讲结构硬约束，本文件讲内容反模式。
+
+## 一、skill/agent 读项目本地 rules（最高频反模式）
+
+### 反例
+
+```markdown
+# 某 skill 的"何时读规则文件"段
+本 skill 只给流程。具体规范读项目本地：
+- `.claude/rules/known-bad-patterns.md`（先确认存在再读，缺失跳过不凭记忆）
+- `.claude/rules/java-*.md`（若有，以项目本地版为准）
+```
+
+```markdown
+# 某 agent 的"必须遵守的约束"段
+规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补：
+- `.claude/rules/requirements-lifecycle.md`
+- `.claude/rules/known-bad-patterns.md`
+```
+
+```yaml
+# 某 skill description
+description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle.md + cases-e2e.md。
+```
+
+### 为什么错
+
+- **skill 的定义就是自包含、跨项目通用**。读项目本地 `.claude/rules/` 就依赖了具体项目——装到没有那些文件的项目，skill 还在试图读不存在的文件，agent 困惑、出错。
+- "先确认存在再读，缺失跳过不凭记忆"听起来容错，实则把规则知识从 skill 里掏空了：有文件的项目靠文件、没文件的项目裸跑，质量随机。
+- 公共插件不该假设项目有任何特定文件。项目特化是项目自己的事，不是 skill 的事。
+
+### 正例
+
+规则进 **skill 自己的 reference**（同插件内），或引用**我们自己的其他插件 skill**（命名空间名）。项目专属靠 agent 运行时 Grep 看代码现状。
+
+```markdown
+# skill 正文：通用规则自包含，细节指自己的 reference
+本 skill 给方法论。具体规范查本 skill 的 references/：
+- [requirements-lifecycle.md](references/requirements-lifecycle.md) —— 文档体系
+- [cases-e2e.md](references/cases-e2e.md) —— 产品视角判例（正例+反例成对）
+```
+
+```markdown
+# agent 约束：引用我们自己的 skill（命名空间名），不读项目本地
+规则来源：我们自己的 skill（非项目本地文件），执行时遵循（调用 Skill 工具加载或参照其内容）：
+- `product-design:product-design-method` —— 含 requirements-lifecycle/cases-e2e reference
+- `project-rules:project-rules` —— 含 known-bad-patterns/verification-gates reference
+不凭记忆——以这些 skill 的规则原文为准。
+```
+
+```yaml
+# skill description：不提项目本地文件
+description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）。当需求拆解/产品设计需要方法论指引时使用。
+```
+
+### 项目专属规则怎么办
+
+不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
+
+## 二、skill/agent 硬编码具体项目业务名
+
+### 反例
+
+```javascript
+// workflow 脚本里 agent prompt
+'你是 product-owner。读 epic-security-management/_index.md',
+'读 feature-current-user 两 story：story-view-current-user.md、story-fetch-context-permissions.md',
+'把"当前用户信息拉取"+"上下文权限拉取"合并为"我的身份与可见范围"',
+```
+
+### 为什么错
+
+把一个具体项目（nexusops 的 epic-security-management）的需求硬编码进公共插件。装到别的项目，这些文件根本不存在，prompt 全是死引用。
+
+### 正例
+
+需求标识从 `$ARGUMENTS`/`args` 传入，agent prompt 只给方法论框架，让 agent 按需 Grep 找项目里的需求源。
+
+```javascript
+const specId = args.specId  // 从参数传入，不硬编码
+// agent prompt
+`你是 product-owner。对需求「${specId}」做产品需求对齐。`,
+'按 specId 用 Grep/Read 找项目本地需求源（backlog/requirements 下相关文档）；若主会话已说明需求，按说明做。',
+```
+
+## 三、同名 agent 重复定义冲突（误区）
+
+### 反例认知
+
+"feature-e2e-dev 有 code-reviewer，code-review 插件也有 code-reviewer，重复了，删一个。"
+
+### 为什么是误区
+
+同名 agent 跨插件靠**命名空间区分**不冲突（`feature-e2e-dev:code-reviewer` vs `code-review:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——引擎要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
+
+### 正例
+
+两边都留，各用命名空间。引擎 workflow 用 `agentType: 'feature-e2e-dev:code-reviewer'`，独立调用用 `@code-review:code-reviewer`。详见 memory `plugin-agent-cross-plugin-namespace`。
+
+## 四、workflow 嵌套超过一层
+
+### 反例
+
+```javascript
+// feature-e2e-loop 的 workflow 里调 feature-e2e-dev 的 workflow，
+// 而 feature-e2e-dev 的 workflow 内部又调另一个 workflow
+workflow({scriptPath: 'feature-e2e-dev.mjs'}, ...)  // 内部再 workflow() → throw
+```
+
+### 为什么错
+
+官方约束：workflow 嵌套只能一层，`workflow()` 在 child workflow 里再调 workflow 会 throw。
+
+### 正例
+
+复用 **agent**（跨插件调 agent 是原生支持），不复用 workflow 脚本。或外层用 `/loop` `/goal` 原生命令调度，不造 loop 插件。详见 memory。
+
+## 五、skill description 缺触发词
+
+### 反例
+
+```yaml
+description: Java 日志规范。
+```
+
+### 为什么错
+
+Claude 靠 description 决定何时自动加载 skill。缺触发词（用户会自然说的关键词），Claude 不知道何时该用它，skill 形同虚设。
+
+### 正例
+
+```yaml
+description: Java 日志规范。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏」，或提到日志规范、日志分级、链路追踪时使用。
+```
+
+把用户会自然说的关键词放进「当用户要…/或提到…」。
+
+## 六、SKILL.md 过长（>500 行）
+
+### 反例
+
+一个 SKILL.md 写了 800 行，所有细节都塞主文件。
+
+### 为什么错
+
+skill 一旦加载，内容全程在上下文，每行都是重复 token 成本。官方建议 <500 行，细节移 reference。
+
+### 正例
+
+SKILL.md 只给方法论骨架（<200 行），详细规范移 `references/*.md`，SKILL.md 里链接指向。Claude 按需读 reference，不一次全加载。
+
+## 七、hook 脚本弹 stderr / 阻塞 Claude
+
+### 反例
+
+```bash
+# hook 脚本里向 stderr 打印诊断
+echo "[crg] daemon running but $repo not watched" >&2
+```
+
+### 为什么错
+
+公共插件的 hook 红线：失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。诊断该留给用户主动调的 command（如 /crg-doctor）。
+
+### 正例
+
+hook 绝对静默；诊断逻辑移到独立 command（用户主动调时才输出）。详见 `plugin-development.md` 五、失败静默。
+
+---
+
+## Checklist（写/改 skill/agent 时对照）
+
+- [ ] skill/agent 不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）。
+- [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
+- [ ] skill description 含触发词（「当用户要…/或提到…」）。
+- [ ] SKILL.md <500 行，细节移 references/。
+- [ ] hook 静默 exit 0，诊断移独立 command。
+- [ ] 同名 agent 跨插件不删，靠命名空间区分。
+- [ ] workflow 嵌套不超一层，复用 agent 不复用 workflow 脚本。
