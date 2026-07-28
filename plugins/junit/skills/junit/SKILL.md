@@ -16,6 +16,7 @@ description: 给后端 Java 写 JUnit5 单元测试。当用户要「给 DomainS
 | 测试框架 | **JUnit 5 (Jupiter)** | `org.junit.jupiter.api.Test` 等，经 `spring-boot-starter-test` 引入 |
 | Mock | **Mockito 5** + `MockitoExtension` | `@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` |
 | 断言 | **AssertJ**（服务测试）+ JUnit5 assertions（工具测试） | `assertThat(...)` 链式，可读性优于 `assertEquals` |
+| 测试 JVM | **JDK 17（编译目标同款）** | 见下「Mockito JDK 兼容」——高版本 JVM 下 Mockito mock 普通类会失败 |
 
 > ⚠️ 若项目父 pom 残留 `junit.version` 4.x 死配置（历史模板，无依赖引用），**永远引 JUnit 5**，不要 `import org.junit.Test`（那是 4）。
 
@@ -141,6 +142,36 @@ class StringUtilsTest {
 - **未使用的 stub 会报 `UnnecessaryStubbingException`**。只 stub 当前用例用到的；`setUp` 里的通用 stub 若某用例不用，改用 `lenient().when(...)` 或下沉到具体用例。
 - **参数未匹配会报错**。`when(...)` 用精确参数值；要宽匹配用 `any()` / `anyString()` / `anyLong()` 等。
 
+## Mockito JDK 兼容（mock 普通类失败的坑）
+
+Mockito 的 inline mock maker（byte-buddy）**在高版本 JDK 上 mock 普通具体类会失败**——报 `Could not modify all classes [..., class java.lang.Object]` / `Mockito cannot mock this class`，用例整批 Error（非 Failure）。这是环境问题（测试 JVM 版本高于 Mockito 适配版本），与被测代码无关。
+
+### 根因
+
+测试 JVM 用了比项目编译目标更高的 JDK（如本机 `mvn` 默认拉 Homebrew 最新 JDK，而项目编译目标是 17）。surefire fork 的测试 JVM 跑高版本，byte-buddy 还没适配，mock 具体类（需 instrument 字节码）失败；**mock 接口不失败**（接口无需 instrument 具体类）。
+
+### 首选解法：被 mock 依赖走接口（治本）
+
+让被 mock 的依赖是**接口**（DDD port.in / port.out，依赖注入面向接口），Mockito mock 接口不需 byte-buddy instrument 具体类——**高版本 JDK 下也能 mock**。
+
+- biz 间依赖、biz→domain 依赖一律走接口，既符合 DDD 分层（见 `java-coding:ddd-code-style`），又规避 mock 工具与 JDK 版本耦合。
+- 这是**双向收益**：架构上依赖倒置 + 测试上 mock 友好，优先用此解法。
+
+### 兜底解法：切 JDK 17 跑测试（治标）
+
+若被 mock 的依赖暂时是具体类无法改接口，跑测试前显式切 JDK 17：
+
+```bash
+export JAVA_HOME=<JDK17 路径>   # mvn -v 确认 "Java version: 17"
+mvn test
+```
+
+或用项目的 task / maven toolchain / `.mvn/jvm.config` 固定 JDK 17，不依赖 shell `JAVA_HOME`。
+
+### 跨版本编译残留坑
+
+高版本 JDK 编译过的 `.class` 残留后，切回 JDK 17 增量编译可能报「找不到符号」（getCode 等）——`mvn clean compile` 强制重编即解。
+
 ## Checklist
 
 - [ ] `XxxServiceImplTest` 镜像被测类，放 `src/test/java/<同包>/`。
@@ -150,10 +181,10 @@ class StringUtilsTest {
 - [ ] 异常路径 `verify(repo, never())` 验证不落库。
 - [ ] 只 stub 用到的（严格模式）；值对象用 builder 造真实对象，不 mock。
 - [ ] 引的是 `org.junit.jupiter.api.Test`（JUnit 5），**不是** `org.junit.Test`（4）。
+- [ ] 被 mock 的依赖是接口（DDD port），非具体类——规避高版本 JDK mock 失败；若暂为具体类，跑测试前切 JDK 17。
 
 ## 相关
 
 - 覆盖率：`jacoco` 插件
-- 覆盖率门禁映射：项目本地 `.claude/rules/verification-gates.md` Gate3
-- Java 风格：项目本地 `.claude/rules/java-code-style.md`
-- 错误响应（业务异常抛出约定）：项目本地 `.claude/rules/java-error-response-convention.md`
+- DDD 分层（被 mock 依赖走接口的架构依据）：`java-coding:ddd-code-style`
+- Java 风格（测试类命名/注释同生产代码）：`java-coding:java-coding-style` 的 references/java-code-style
