@@ -1,6 +1,7 @@
 ---
 name: java-coding-style
 description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工流程。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、Spring Boot 3 后端编码」时使用。
+user-invocable: false
 ---
 
 # java-coding-style —— Java 后端编码方法论

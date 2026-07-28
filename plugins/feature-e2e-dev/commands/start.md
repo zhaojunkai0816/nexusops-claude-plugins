@@ -4,7 +4,7 @@ argument-hint: "<需求标识或简述> [--to design|code|test] [--tier standard
 allowed-tools: Workflow, Read, Write, Bash, Grep, Glob, Agent
 ---
 
-# /feature-e2e-dev —— 功能开发端到端引擎
+# /feature-e2e-dev:start —— 功能开发端到端引擎
 
 把 `$ARGUMENTS` 指定的需求，按端到端交付 2.0 流水线编排聚合的 5 个 agent（敏捷构成），分阶段执行、门控、产物落盘。
 

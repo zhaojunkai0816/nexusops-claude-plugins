@@ -29,7 +29,7 @@
 feature-e2e-dev/
 ├── .claude-plugin/plugin.json
 ├── commands/
-│   └── feature-e2e-dev.md        # /feature-e2e-dev <需求> [--to] [--tier]
+│   └── start.md                 # /feature-e2e-dev:start <需求> [--to] [--tier]
 ├── workflows/
 │   └── feature-e2e-dev.mjs       # 5 工位全链路 workflow
 ├── agents/                       # 5 个 agent 聚合在引擎内（自包含，无跨插件依赖）
@@ -48,7 +48,7 @@ feature-e2e-dev/
 ## 用法
 
 ```
-/feature-e2e-dev <需求标识> [--to design|code|test] [--tier standard|simple|trivial]
+/feature-e2e-dev:start <需求标识> [--to design|code|test] [--tier standard|simple|trivial]
 ```
 
 - **--to**：终点。`design`=跑到技术方案；`code`=跑到编码；`test`=全链路（默认）。

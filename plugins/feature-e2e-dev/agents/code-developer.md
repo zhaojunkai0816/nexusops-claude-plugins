@@ -30,6 +30,8 @@ model: inherit
 - `java:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
 - `react:react-coding-method` —— React 前端编码方法论：feature-based 组织、复杂交互组件、状态管理、就近 API、分批编码 + Gate1-2 验证。项目特化的 UI 库/样式/构建框架由运行时 Grep 项目现状定，不假设某套。
+- `vercel-composition-patterns` —— React 组合模式（复合组件/render props/context/React 19），写组件库或拆复杂组件时参考。若已装则调 Skill 加载，未装则按既有模式写、不报错。
+- `vercel-react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
 - `ainmm:project-rules` —— 其 references 含 known-bad-patterns（后端/前端踩坑全条）+ verification-gates（Gate1-3 验证门禁）。
 
 **不凭记忆写**——以这些 skill 的规则原文为准。按 plan 判断改动归后端还是前端，按需加载对应栈 skill 子集（后端改动加载 java 三件套，前端改动加载 react，不必全加载）。

@@ -227,12 +227,6 @@
 - **为什么**：IDE 的 ecj 增量编译在类型未解析时仍生成带 `@Component` 的占位 class 写进 `target/classes`，绕过脚本的 clean 直接 `docker build` 会把脏 class 打进 jar。难诊断因为源码正常、`.java` 正常、`.class` 文件存在且带注解——只有反编译看常量池才发现是病桩。典型场景：某 Controller 注入 MapStruct converter 失败、容器 crash-loop，根因是镜像构建绕过了脚本（脚本已防）；走 `deploy-compose-dev.sh` 重新部署即修。
 - **补充新根因（非 IDE，Maven build 本身随机）**：即使走 `deploy-compose-dev.sh`（clean 已做），`mvn package` 仍偶发产出坏桩——根因有二：① **`.claude/worktrees/<name>/` 的 pom 副本污染 Maven reactor**（worktree 含完整子模块 pom，Maven 扫到导致类解析歧义）→ 删 worktree 缓解；② **maven-compiler-plugin 3.11.0 + MapStruct 编译竞态**（generated-sources 与主源码编译顺序不保证，主源码未编译完时 MapStruct 已生成坏桩）→ 随机复现，**重试 build 可解**（`for i in 1..5; do mvn package; javap 查 stub; 好则 break; done`）。根治建议：base pom maven-compiler-plugin 加 `<proc>full</proc>` 强制注解处理与编译顺序（影响全局，需 base bump + 下游同步）。诊断：`javap -v target/classes/.../*Impl.class | grep -cE 'Error|Unresolved'`，>0 即坏桩。
 
-### CRG daemon CLI 陷阱：status 退出码恒 0 + not running 含 running 子串
-- ❌ 写脚本判断 code-review-graph daemon 是否运行时用 `if code-review-graph daemon status; then ...`（靠退出码）或 `daemon status | grep -q "running"`（裸匹配 running）
-- ✅ `daemon status` 退出码**恒为 0**（不论是否运行，命令成功输出状态即返回 0），**必须解析输出内容**；且 `not running` 包含 `running` 子串，须锚定格式 `grep -qE "^Daemon:\s+running"`（匹配 `Daemon:  running`，排除 `Daemon:  not running`）
-- ✅ `daemon start` 是异步的——fork 后立即返回，daemon 真正就绪需 1-2 秒，脚本跑完立即查 status 可能仍 not running，等几秒才显示 running；`daemon start` 在已运行时退出码也 0（stderr 有 "already running" 噪音），故先 status 判断再 start 避免刷屏
-- **为什么**：给 CRG 加 SessionStart 自启 daemon hook（`.claude/hooks/crg-session-start.sh`（crg-auto-update 插件））时，初版用退出码判断、二版用裸 `grep "running"`，两版都把"未运行"误判成"已在跑"，`daemon start` 永不触发。CRG 是探索代码首选工具的基座（`CLAUDE.md`），hook 失效 = 图谱停在旧版本 = "版本不对"。
-
 ## base 子模块创建（脱敏/加密包踩坑）
 
 ### MyBatis BaseTypeHandler 版本：用 3.5.x 不用父 pom 的 mybatis.version

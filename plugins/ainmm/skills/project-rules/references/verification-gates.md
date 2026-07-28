@@ -26,7 +26,7 @@ DDD 分层合规、无循环依赖、不违反 [known-bad-patterns.md](known-bad
 | rules 自检 | 对照 `java:java-coding-style` 的 references/java-code-style.md / `react` 的前端 reference react-tailwind / `react` 的前端 reference react-table-layout / `react:react-coding-method` 的 references/react-api-placement.md | 命名、分层、样式、API 放置合规 |
 | known-bad-patterns | 逐条核对 | `javax.*`、`saveOrUpdate`、裸 `name()`、硬编码色值、`@/` 别名等 |
 
-> code-review-graph 图谱由 PostToolUse hook 在每次 Edit/Write 后自动增量更新，无需手动 build。
+> code-review-graph 图谱由 git post-commit hook 在提交后增量更新本仓库图谱（提交哪个仓库就更新哪个），无需手动 build；未提交的改动不进图谱，需手动 `code-review-graph update --repo <path>` 刷新。
 
 ## Gate 3 — 单元测试
 

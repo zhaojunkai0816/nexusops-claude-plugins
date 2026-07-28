@@ -12,8 +12,8 @@ allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) B
 
 1. `code-review-graph` CLI 在 PATH(`which code-review-graph` 可查),二进制通常在 `~/.local/bin/code-review-graph`。
 2. **CLI 子命令与 MCP 工具名不一致**:CLI 是 `repos`(不是 `list-repos`),`build`/`update`/`status` 都用 `--repo <path>` 传仓库路径(不吃位置参数)。
-3. **本插件改用 git post-commit hook 触发图谱更新,已停 daemon**——不再 `daemon add`、不重启 daemon。提交哪个仓库就 update 哪个仓库(cwd 自动检测)。
-4. daemon 是**全机单例**,`register` 是纯增量加法,不会动其他项目的已注册仓库。
+3. **本插件用 git post-commit hook 触发图谱更新,不用 daemon**——提交哪个仓库就 update 哪个仓库(cwd 自动检测)。
+4. `register` 是纯增量加法,不会动其他项目的已注册仓库。
 5. 配置文件 `.claude/code-review-graph.yaml` 是纯 YAML(非 frontmatter),Python pyyaml 解析,不进 git。
 
 ## 执行流程
@@ -50,9 +50,9 @@ code-review-graph build --repo <path>
 bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
 ```
 
-安装器读 `.claude/code-review-graph.yaml`,列出将装的仓库清单(`--yes` 跳过交互确认,供 /crg-setup 非交互调用),把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行。幂等——已装的覆盖为最新版,只碰配置内仓库,不动其他项目。
+安装器读 `.claude/code-review-graph.yaml`,列出将装的仓库清单(`--yes` 跳过交互确认,供 /code-review-graph:setup 非交互调用),把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行。幂等——已装的覆盖为最新版,只碰配置内仓库,不动其他项目。
 
-> 手动跑安装器(不通过 /crg-setup)时去掉 `--yes`,会列清单等 y/n 确认后再装。
+> 手动跑安装器(不通过 /code-review-graph:setup)时去掉 `--yes`,会列清单等 y/n 确认后再装。
 
 ### ④ 验证(必须全过才算接入成功)
 
@@ -76,7 +76,6 @@ bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
 
 ## 不要做
 
-- 不要 `daemon add` / 重启 daemon(本插件已停 daemon,改用 git hook)。
 - 不要 `unregister` 任何已有仓库(会影响其他项目)。
 - 不要改 `~/.code-review-graph/` 全局配置文件(用 CLI 命令改,不手编辑)。
 - 不要动配置外的仓库(其他项目共用注册表)。

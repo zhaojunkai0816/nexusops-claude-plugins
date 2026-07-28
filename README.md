@@ -9,7 +9,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | 插件 | 说明 |
 | --- | --- |
 | [bark-notify](plugins/bark-notify/) | Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API） |
-| [crg-auto-update](plugins/crg-auto-update/) | code-review-graph 图谱自动更新（PostToolUse 路由子仓库增量更新 + SessionStart 自启 daemon + /crg-setup /crg-update /crg-doctor 命令） |
+| [code-review-graph](plugins/code-review-graph/) | code-review-graph 图谱自动更新（git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令） |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
@@ -32,7 +32,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | 说明 |
 | --- | --- |
-| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
+| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev:start <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
 
 ## 架构理念
 
@@ -85,7 +85,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
   },
   "enabledPlugins": {
     "bark-notify@nexusops-plugins": true,
-    "crg-auto-update@nexusops-plugins": true,
+    "code-review-graph@nexusops-plugins": true,
     "java@nexusops-plugins": true,
     "react@nexusops-plugins": true,
     "ainmm@nexusops-plugins": true,

@@ -1,6 +1,7 @@
 ---
 name: java-validation
 description: Java 校验注解使用规范。web 层入参校验优先用项目校验注解包（若有）+ jakarta 内置注解，禁手写防御性正则/枚举校验。当用户要「给 Request/Vo/QO 字段加校验、用 jakarta validation、@Valid/@EnumValue/@Phone/@IdCard、校验注解怎么选、null 放行、分组校验」，或提到校验注解、参数校验、ValidationGroups 时使用。
+user-invocable: false
 ---
 
 # Java 校验注解使用规范（jakarta validation + 项目校验注解包）

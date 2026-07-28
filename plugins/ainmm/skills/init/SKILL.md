@@ -57,7 +57,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ✓ MEMORY.md（生成/已存在跳过）
 
 下一步：跑 /ainmm:assess 评估当前成熟度等级 + 短板，再用 /ainmm:evolve 补到下一级。
-跑需求时：/feature-e2e-dev <需求> 引擎各 agent 会读 AGENTS.md/MEMORY 恢复上下文。
+跑需求时：/feature-e2e-dev:start <需求> 引擎各 agent 会读 AGENTS.md/MEMORY 恢复上下文。
 ```
 
 ## 红线

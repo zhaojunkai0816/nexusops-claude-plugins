@@ -1,14 +1,13 @@
 # 插件配置规范
 
 > 插件可配置行为分两种载体：**简单标量凭据用 `.env`（source）**，**复杂结构用 YAML + Python pyyaml 解析**。都不用 frontmatter、不用 bash sed/awk 解析 YAML。
-> 解析踩坑见 memory `config-yaml-python-parsing`；凭据隔离见 memory `wechat-notify-key-separation`。
 
 ## 一、两种载体选型
 
 | 场景 | 载体 | 解析方式 | 例子 |
 | --- | --- | --- | --- |
 | 简单标量（凭据/key/token） | `~/.claude/.env` | bash `source` | wechat-notify 的 `WECHAT_WEBHOOK_KEY` |
-| 复杂结构（列表/嵌套/多字段） | `.claude/<plugin>.yaml`（项目根） | Python `pyyaml` | crg-auto-update 的 mode/repos/workspace_root |
+| 复杂结构（列表/嵌套/多字段） | `.claude/<plugin>.yaml`（项目根） | Python `pyyaml` | code-review-graph 的 mode/repos/workspace_root |
 
 - **凭据放全局 `~/.claude/.env`**：跨项目复用、不进任何 git。
 - **项目特定配置放项目根 `.claude/<plugin>.yaml`**：跟项目走、不进 git（项目 .gitignore 排除）。
