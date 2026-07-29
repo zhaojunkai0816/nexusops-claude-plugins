@@ -1,0 +1,52 @@
+# React / 前端陷阱清单
+
+> AI 不知道就会写错的前端陷阱（React 19 / antd v6 / Tailwind v4）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
+> 前端编码方法论详见 `react:react-coding-method`。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定主题/组件/约定）由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
+
+## 样式 / Tailwind
+
+### 禁原生色阶与硬编码色值
+- ❌ `bg-blue-500` / `text-[#fff]` / `style={{ color: '#1677ff' }}` / `.css` 里 `#xxxxxx`
+- ✅ 语义 token：`bg-primary` / `text-fg` / `border-line` / `rounded-lg`
+- **为什么**：色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。详见 `react:react-coding-method`。
+
+### `@reference` 不能用 `@/` 别名
+- ❌ `@reference "@/styles/tailwind.css";`
+- ✅ `@reference "../../styles/tailwind.css";`（相对路径）
+- **为什么**：`@tailwindcss/postcss` 在 PostCSS 层自己解析路径，不走 webpack/tsconfig 的 `@/` 别名。写了会报 `Can't resolve '@/styles/...'`，dev server 起不来。改 CSS 报旧错先清 webpack 缓存。
+
+### scoped CSS 必须项目命名空间前缀全拼
+- ❌ `.nx-table-host { }` / `--dt-body-h: 320px;`（缩写前缀，难检索、易撞名）
+- ✅ `.<项目前缀>-table-host { }` / `--<项目前缀>-table-body-h: 320px;`（示例按项目实际前缀全拼，如 `myapp-`）
+- **为什么**：产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。详见 `react:react-coding-method`。
+
+## antd
+
+### 静态方法必须走 `<App>` bridge
+- ❌ 直接 `message.success('ok')` / `Modal.confirm({...})`（静态方法）
+- ✅ `<App>` 包裹根 + `App.useApp()` 拿 `message`/`modal` 实例
+- **为什么**：静态方法注入未分层样式，压过 `@layer antd`，弹窗后铃铛变小不恢复。全项目静态调用已批量转完、`tsc` 零错，别再引入新的静态调用。
+
+### 诊断：首进页面样式错乱（按钮/输入文字变黑）
+- 根因：Umi 自动 import 的 `antd/dist/reset.css` **未分层**，压过 `@layer antd`
+- 修：确认 reset.css 已被 alias 置空；**先查未分层 reset，再查 state**，别反向
+
+## 数据精度
+
+### Snowflake ID 禁 `Number()`
+- ❌ `Number(id)` / `parseInt(id)`（19 位丢精度）
+- ✅ id 类型 `string | number`，直接当字符串用
+- **为什么**：超 `2^53`，`Number()` 截断成错误值。
+
+## 测试
+
+### Vitest + jsdom：hook 测试崩溃「TextEncoder instanceof Uint8Array」
+- ❌ `pnpm test:run` 跑 hook 测试（import `@umijs/max` 等经 esbuild 转换的模块）报 `Invariant violation: "new TextEncoder().encode("") instanceof Uint8Array" is incorrectly false`，套件整体挂掉、零用例跑
+- ✅ `tests/setup.ts` 用 Node 原生 `TextEncoder`/`TextDecoder` 覆盖 jsdom 注入版：
+  ```ts
+  import { TextDecoder, TextEncoder } from 'node:util';
+  globalThis.TextEncoder = TextEncoder as unknown as typeof globalThis.TextEncoder;
+  globalThis.TextDecoder = TextDecoder as unknown as typeof globalThis.TextDecoder;
+  ```
+- **为什么**：jsdom 29 注入的 `TextEncoder` 返回的 `Uint8Array` 与 jsdom 的 `Uint8Array` 构造器不一致，esbuild 依赖该 invariant 崩溃。纯函数测试不 import 经 esbuild 的模块故不暴露，hook 测试一 import `@umijs/max` 即触发。Node 原生 `util.TextEncoder` 返回全局 `Uint8Array` 实例，invariant 成立。这是 vitest + jsdom 29 + 任何经 esbuild 的模块（umi/webpack 链产物）的通用陷阱，不限于本项目。配 hook 测试 mock 模式（`vi.hoisted` 提升、`@umijs/max` 顶层 mock、`importActual` 保留常量）见 `src/hooks/*.test.tsx`。

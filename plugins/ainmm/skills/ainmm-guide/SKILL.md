@@ -1,10 +1,10 @@
 ---
-name: method
-description: AINMM AI Native 成熟度方法论三合一（借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。涵盖：① 评估——扫仓库五维度（上下文工程/能力封装/验证回路/协作契约/自进化）0-20 打分，输出 ML1-ML5 等级 + 雷达图 + 短板 + 下一步；② 提升——给当前级到下一级的具体路径；③ 规范——协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 版本规范 / 验证门禁 / known-bad-patterns 陷阱清单。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/从 ML1 到 ML2/补短板/演进路径/协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/版本号怎么升/Gate 验证门/AI 易踩的坑/known-bad-patterns」，或问项目协作约定、验证门禁、陷阱清单时使用。
+name: ainmm-guide
+description: AINMM AI Native 成熟度方法论三合一（借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。涵盖：① 评估——扫仓库五维度（上下文工程/能力封装/验证回路/协作契约/自进化）0-20 打分，输出 ML1-ML5 等级 + 雷达图 + 短板 + 下一步；② 提升——给当前级到下一级的具体路径；③ 规范——协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁 / known-bad-patterns 陷阱清单。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/从 ML1 到 ML2/补短板/演进路径/协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns」，或问项目协作约定、验证门禁、陷阱清单时使用。
 user-invocable: false
 ---
 
-# method —— AINMM 成熟度方法论（评估 + 提升 + 规范）
+# ainmm-guide —— AINMM 成熟度方法论（评估 + 提升 + 规范）
 
 本 skill 是 AINMM 的方法论三合一，加载即全含。Claude 按用户意图自选分支执行——用户要评估就走评估分支，要提升路径就走提升分支，要查规范就走规范分支。借鉴 AINMM 框架（来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。
 
@@ -12,7 +12,7 @@ user-invocable: false
 
 - 用户要**评估**当前成熟度（打分/定级/看短板/雷达图/成熟度在哪一级）→ **评估分支**。
 - 用户要**提升**（从 MLx 到 MLy/补短板/演进路径/下一步做什么）→ **提升分支**。
-- 用户要**查规范**（协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/版本号/Gate 验证门/known-bad-patterns/陷阱清单）→ **规范分支**。
+- 用户要**查规范**（协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/known-bad-patterns/陷阱清单）→ **规范分支**。
 - 模糊时按上下文判：提到"评估/打分/等级"走评估；提到"提升/演进/补短板"走提升；提到具体规范词走规范。可多分支串联（评估→提升常用）。
 
 ---
@@ -28,7 +28,7 @@ user-invocable: false
 2. **扫仓库现状**（收集证据）：用 Glob/Grep/Read 扫证据源（语义判断，不硬匹配文件名）：
    > `.claude/rules/`、`CLAUDE.md` 等仅作 D1 **证据扫描**——判断「有无」以反映上下文工程成熟度，**不消费其规则内容**（本插件不读项目本地 rules 取知识）。
    - **D1 上下文工程**：`AGENTS.md`/`README.md`/`docs/`/`CLAUDE.md`/`.claude/rules/`/`MEMORY.md`/`.claude/memory/`。
-   - **D2 能力封装**：`skills/*/SKILL.md`/插件的 agent+skill/协议桥或网关配置。
+   - **D2 能力封装**：`skills/*/SKILL.md`/项目自身封装的 agent + skill、**已装插件提供的 skill/agent**（外部插件能力也算可调用能力）/协议桥或网关配置。评的是 AI 可调用的能力总量，自身封装与外部插件都计。
    - **D3 验证回路**：CI/CD/Makefile/Taskfile/maven/ArchUnit 或 code-review-graph 约束/测试配置/known-bad-patterns 是否挂 Gate。
    - **D4 协作契约**：协作契约文档/AGENTS.md 或 CLAUDE.md 里的 SOP/置信度路由/偏航检测信号。
    - **D5 自进化**：`MEMORY.md`/known-bad-patterns 更新活跃度/e2e-loop 等飞轮/指标监控/跨项目复用证据。
@@ -84,7 +84,7 @@ user-invocable: false
 2. **ML5 封顶判断**：当前 ML5 → 读 [references/paths.md](references/paths.md) 的「ML5 封顶」段，转向跨项目复用与生态建设（PA5 跨域能力）。结束。
 3. **读对应提升路径段**：读 [references/paths.md](references/paths.md) 里**当前级→下一级**那一段（只读这一段）：ML1 起点 / ML1→ML2 / ML2→ML3 / ML3→ML4 / ML4→ML5。同时读 [references/ml-definitions.md](references/ml-definitions.md) 拿目标级的关键过程域 SG/SP。
 4. **结合短板就近补强**：若评估报告在，读其最弱维度（PA），按当前级别**就近补强**——在目标级的 ML 定义里找该 PA 的 SP 作为本次重点（不回退到低级别已做过的步骤）。
-5. **按转型主动拉规范细节**：涉及 Gate 升级→读 [references/verification-gates.md](references/verification-gates.md) 给具体 Gate 命令与判定；涉及契约（→ML3）→读 [references/collaboration-contract.md](references/collaboration-contract.md) 给 DbC + 置信度路由 + SOP 写法；涉及踩坑沉淀→读 [references/known-bad-patterns.md](references/known-bad-patterns.md) 给清单范例；涉及 memory 机制→读 [references/memory-convention.md](references/memory-convention.md) 给存放约定。
+5. **按转型主动拉规范细节**：涉及 Gate 升级→读 [references/verification-gates.md](references/verification-gates.md) 给具体 Gate 命令与判定；涉及契约（→ML3）→读 [references/collaboration-contract.md](references/collaboration-contract.md) 给 DbC + 置信度路由 + SOP 写法；涉及踩坑沉淀→读对应技术栈的陷阱 reference（[java.md](references/java.md) / [react.md](references/react.md) / [pytest.md](references/pytest.md) / [general.md](references/general.md)）给清单范例；涉及 memory 机制→读 [references/memory-convention.md](references/memory-convention.md) 给存放约定。
 6. **输出 + 落盘**：核心行动 + 步骤（短板维度优先加粗）+ 预期耗时 + 常见障碍 + 关键里程碑。默认落盘 `.claude/assess/evolve-plan-<当前级>-to-<下一级>.md`，用户未要求则只输出。
 
 ### 提升红线
@@ -118,18 +118,13 @@ user-invocable: false
 - **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认）。
 - 详细查 [references/memory-convention.md](references/memory-convention.md)。
 
-### 版本规范（SemVer）
-
-- 版本号语义化：MAJOR.MINOR.PATCH。共享 base 改动 bump 版本，下游同步引用。
-- 详细查 [references/versioning.md](references/versioning.md)。
-
 ### 验证门禁（Gate）
 
 任务完成前跑 Gate，用证据做后置断言：Gate1 编译/类型 → Gate2 架构审查 → Gate3 单测+覆盖率 → Gate4 集成/E2E。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
 
 ### Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。完整清单查 [references/known-bad-patterns.md](references/known-bad-patterns.md)（按项目实际栈替换具体类/包名）。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。按技术栈分文件查：[java.md](references/java.md)（Java/Spring Boot）、[react.md](references/react.md)（React/antd/Tailwind）、[pytest.md](references/pytest.md)、[general.md](references/general.md)（commit/协作/workflow 通用）（项目专属类/包名按实际栈替换）。
 
 ### 规范分支红线
 
@@ -140,4 +135,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。完整清�
 
 ## 何时读 reference
 
-本 skill 给三分支的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）、规范全文（collaboration-contract/verification-gates/known-bad-patterns/memory-convention/versioning）全在 `references/`，执行对应分支时按需读，不在此复制。
+本 skill 给三分支的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）、规范全文（collaboration-contract/verification-gates/memory-convention）+ 陷阱清单（java/react/pytest/general 四个分文件）全在 `references/`，执行对应分支时按需读，不在此复制。

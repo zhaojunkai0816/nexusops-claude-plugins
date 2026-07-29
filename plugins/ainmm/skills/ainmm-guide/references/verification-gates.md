@@ -1,7 +1,7 @@
 # Verification Gates（验证门禁映射）
 
 > 把项目已有的验证手段显式映射到 AINMM 的 Gate1-4，让人与 AI 都清楚**「改完跑什么、什么算过」**。
-> 配合 [known-bad-patterns.md](known-bad-patterns.md)：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
+> 配合陷阱清单（[java.md](java.md) / [react.md](react.md) / [pytest.md](pytest.md) / [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 
 ## Gate 1 — 编译 / 类型
 
@@ -17,13 +17,13 @@
 
 ## Gate 2 — 架构 / 约束
 
-DDD 分层合规、无循环依赖、不违反 [known-bad-patterns.md](known-bad-patterns.md)。
+DDD 分层合规、无循环依赖、不违反陷阱清单（[java.md](java.md) / [react.md](react.md) / [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）。
 
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响函数/流 | 改动是否越层（web 直接碰 infra、domain 引入 Spring 注解等） |
 | `get_impact_radius` / `get_affected_flows` | 评估改动爆炸半径 | 是否意外波及无关执行路径 |
-| rules 自检 | 对照 `java:java-coding-style` 的 references/java-code-style.md / `react` 的前端 reference react-tailwind / `react` 的前端 reference react-table-layout / `react:react-coding-method` 的 references/react-api-placement.md | 命名、分层、样式、API 放置合规 |
+| rules 自检 | 对照 `java:java-coding-style` / `react:react-coding-method`（命名、分层、样式、API 放置合规） | 命名、分层、样式、API 放置合规 |
 | known-bad-patterns | 逐条核对 | `javax.*`、`saveOrUpdate`、裸 `name()`、硬编码色值、`@/` 别名等 |
 
 > code-review-graph 图谱由 git post-commit hook 在提交后增量更新本仓库图谱（提交哪个仓库就更新哪个），无需手动 build；未提交的改动不进图谱，需手动 `code-review-graph update --repo <path>` 刷新。
@@ -36,7 +36,7 @@ DDD 分层合规、无循环依赖、不违反 [known-bad-patterns.md](known-bad
 | 后端测试编译 | `mvn -f <项目对应后端 pom 路径> test-compile` | BUILD SUCCESS（先确保测试代码本身能编译） |
 | 后端覆盖率 | 跑完 `mvn ... test` 后看 `*-domain｜*-biz/target/site/jacoco/index.html` | 新增/修改的服务类覆盖率不下降（JaCoCo 已接入 base pom；覆盖率基线按项目实际，已测服务类建议 75–100%） |
 
-> JaCoCo 已接入项目 base 父 pom（`prepare-agent` + `report`），`mvn test` 自动生成 `target/site/jacoco/`（HTML/CSV/XML）。写法约定与分层策略见 skill `java-unit-test`。未常驻硬 `jacoco:check` 阈值（见 pom 注释），靠人工 ratchet「不下降」。
+> JaCoCo 已接入项目 base 父 pom（`prepare-agent` + `report`），`mvn test` 自动生成 `target/site/jacoco/`（HTML/CSV/XML）。写法约定与分层策略见 `junit:junit`。未常驻硬 `jacoco:check` 阈值（见 pom 注释），靠人工 ratchet「不下降」。
 
 ## Gate 4 — 集成 / 端到端
 
@@ -57,9 +57,9 @@ DDD 分层合规、无循环依赖、不违反 [known-bad-patterns.md](known-bad
 
 需要 `pnpm dev` 起前端 + 后端在跑。优先用 **code-review-graph MCP** 或浏览器（Playwright/chrome-devtools MCP）走真实交互，确认：
 - 三主题（antd / arco / arcoDark）切换无样式塌陷
-- 表格宽屏填满不滚、窄屏横滚且首末列固定（见 `react` 的前端 reference react-table-layout）
+- 表格宽屏填满不滚、窄屏横滚且首末列固定（见 `react:react-coding-method`）
 - 状态展示「点+字+色」三件套，不只靠颜色
-- 首进无 reset.css 层叠 bug（文字变黑 → 见 [known-bad-patterns.md](known-bad-patterns.md) 诊断条）
+- 首进无 reset.css 层叠 bug（文字变黑 → 见 [react.md](react.md) 诊断条）
 
 ## 默认改动后的最小验证集
 

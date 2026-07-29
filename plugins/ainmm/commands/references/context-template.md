@@ -82,7 +82,7 @@
 
 <!-- 一条记忆一行，格式：- [标题](.claude/memory/<name>.md) — 钩子 -->
 <!-- 记忆正文存 .claude/memory/<name>.md（frontmatter: name/description/metadata.type） -->
-<!-- 详见 ainmm:project-rules 的 references/memory-convention.md -->
+<!-- 详见 ainmm:ainmm-guide 的 references/memory-convention.md -->
 ```
 
 ## init 生成时的判定

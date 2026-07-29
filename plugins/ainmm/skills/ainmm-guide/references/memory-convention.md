@@ -9,7 +9,7 @@
 | --- | --- |
 | 记忆正文（一条一文件） | `.claude/memory/<name>.md` |
 | 索引（一行一条） | `MEMORY.md`（仓库根） |
-| 结构化陷阱提炼 | [`.claude/rules/known-bad-patterns.md`](known-bad-patterns.md) |
+| 结构化陷阱提炼 | 项目 `.claude/rules/known-bad-patterns.md`（init 填实，骨架取自本 skill 的 java/react/pytest/general.md） |
 
 ## 文件格式
 

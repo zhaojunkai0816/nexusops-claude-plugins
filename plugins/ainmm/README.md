@@ -13,7 +13,7 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
 ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（经验索引）——让 AI 认识项目。
-2. **协作机制 rules**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`/`memory-convention`/`versioning`——让 AI 行为可预测、产出可验证、契约清晰、经验可沉淀。
+2. **协作机制 rules**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`/`memory-convention`——让 AI 行为可预测、产出可验证、契约清晰、经验可沉淀。
 
 `init` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`method` skill 给评估/提升/规范方法论。
 
@@ -21,9 +21,9 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 | 类型 | 命令 | 作用 |
 | --- | --- | --- |
-| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（5 个，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成） |
+| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（4 个，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成） |
 | command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
-| skill | `ainmm:method` | AINMM 方法论三合一（`user-invocable: false`，Claude 自动加载按意图自选）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径；③ 规范——协作契约/memory/版本/Gate/known-bad-patterns |
+| skill | `ainmm:ainmm-guide` | AINMM 方法论三合一（`user-invocable: false`，Claude 自动加载按意图自选）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径；③ 规范——协作契约/memory/版本/Gate/known-bad-patterns |
 
 > `init` ↔ `update` 关系同 `code-review-graph:setup` ↔ `:update`：init 首次全量建、update 增量幂等补差。
 
@@ -47,23 +47,26 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 **两种表示法**：阶段式（整体 ML 等级，取最低满足级）+ 雷达图式（五维度独立 0-20 分，总分 0-100）。等级由雷达图评分推导——五维度都达某级阈值 + 该级过程域全达成，才算该级。
 
-详细定义见 [skills/method/references/](skills/method/references/)：
-- [process-areas.md](skills/method/references/process-areas.md) —— PA1-PA5 五大过程域
-- [ml-definitions.md](skills/method/references/ml-definitions.md) —— ML1-ML5 等级定义
-- [scoring-rubric.md](skills/method/references/scoring-rubric.md) —— D1-D5 五维度评分细则
-- [level-thresholds.md](skills/method/references/level-thresholds.md) —— 等级↔雷达图阈值映射
-- [paths.md](skills/method/references/paths.md) —— ML1→ML5 逐级提升路径
-- [collaboration-contract.md](skills/method/references/collaboration-contract.md) —— 协作契约全文
-- [verification-gates.md](skills/method/references/verification-gates.md) —— Gate1-4 命令与判定（项目专属命令按实际替换）
-- [known-bad-patterns.md](skills/method/references/known-bad-patterns.md) —— 陷阱清单（项目专属类/包名按实际替换）
-- [memory-convention.md](skills/method/references/memory-convention.md) —— memory 存放全文
-- [versioning.md](skills/method/references/versioning.md) —— 版本规范全文
+详细定义见 [skills/ainmm-guide/references/](skills/ainmm-guide/references/)：
+- [process-areas.md](skills/ainmm-guide/references/process-areas.md) —— PA1-PA5 五大过程域
+- [ml-definitions.md](skills/ainmm-guide/references/ml-definitions.md) —— ML1-ML5 等级定义
+- [scoring-rubric.md](skills/ainmm-guide/references/scoring-rubric.md) —— D1-D5 五维度评分细则
+- [level-thresholds.md](skills/ainmm-guide/references/level-thresholds.md) —— 等级↔雷达图阈值映射
+- [paths.md](skills/ainmm-guide/references/paths.md) —— ML1→ML5 逐级提升路径
+- [collaboration-contract.md](skills/ainmm-guide/references/collaboration-contract.md) —— 协作契约全文
+- [verification-gates.md](skills/ainmm-guide/references/verification-gates.md) —— Gate1-4 命令与判定（项目专属命令按实际替换）
+- 陷阱清单按技术栈分文件（项目专属类/包名按实际替换）：
+  - [java.md](skills/ainmm-guide/references/java.md) —— Java / Spring Boot / MyBatis-Plus 陷阱
+  - [react.md](skills/ainmm-guide/references/react.md) —— React / antd / Tailwind 陷阱
+  - [pytest.md](skills/ainmm-guide/references/pytest.md) —— pytest 陷阱
+  - [general.md](skills/ainmm-guide/references/general.md) —— commit / 协作 / workflow 通用陷阱
+- [memory-convention.md](skills/ainmm-guide/references/memory-convention.md) —— memory 存放全文
 
 ## 设计取舍
 
 - **init 探索填实，不复制空模板**：机制 rules 由 init 扫项目代码库提取真实技术栈/命令/陷阱填实（如检测 Spring Boot 3 → 写 javax→jakarta 陷阱；扫 pom.xml → 填真实 mvn 命令），扫不到才留 `<按项目实际填>` 占位符。不是留空模板让用户自己填。
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
-- **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/`known-bad-patterns` 等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 init 填实到项目 `.claude/rules/`，不在插件 reference 里。
+- **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 init 填实到项目 `.claude/rules/`，不在插件 reference 里。
 - **不读项目本地 .claude/rules/**：本插件自包含通用，规范进自己的 reference。项目专属靠 `method` skill 评估/`update` 运行时 Grep 看代码现状。
 
 ## 与 feature-e2e-dev 的协作闭环
@@ -73,16 +76,16 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 ```
 /ainmm:init          → 生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
         ↓
-/ainmm:method(评估)  → 扫这些文档给 D1 分 + ML 等级 + 短板
+/ainmm:ainmm-guide(评估)  → 扫这些文档给 D1 分 + ML 等级 + 短板
         ↓
-/ainmm:method(提升)  → 给补短板路径
+/ainmm:ainmm-guide(提升)  → 给补短板路径
         ↓
-/feature-e2e-dev:start <需求> → 各 agent 读 AGENTS.md/MEMORY 恢复上下文 + 加载 ainmm:method skill 拿规则
+/feature-e2e-dev:start <需求> → 各 agent 读 AGENTS.md/MEMORY 恢复上下文 + 加载 ainmm:ainmm-guide skill 拿规则
         ↓
 /ainmm:update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
-**关键区分（合规）**：e2e agent 读的是**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过——项目尚未初始化 AINMM 不是故障），不是**规则层**（`.claude/rules/` 禁读，规则在 `ainmm:method` skill 里）。两者各司其职，不触反模式一。
+**关键区分（合规）**：e2e agent 读的是**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过——项目尚未初始化 AINMM 不是故障），不是**规则层**（`.claude/rules/` 禁读，规则在 `ainmm:ainmm-guide` skill 里）。两者各司其职，不触反模式一。
 
 ## 评估输出示例
 
@@ -94,10 +97,10 @@ D3 验证回路 8/20  ✓ ML2 阈值≥8
 D4 协作契约 4/20  ✗ ML3 需≥10（短板，差 6）
 D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
 最弱维度：PA4 协作契约（4/20）—— 无文档化协作契约
-下一步：补契约式设计 + 8 阶段 SOP，详细路径用 /ainmm:method（提升分支）ML2
+下一步：补契约式设计 + 8 阶段 SOP，详细路径用 /ainmm:ainmm-guide（提升分支）ML2
 ```
 
-> 每维度得分取离散档 0/4/8/12/16/20（见 [scoring-rubric.md](skills/method/references/scoring-rubric.md)），不取中间值。
+> 每维度得分取离散档 0/4/8/12/16/20（见 [scoring-rubric.md](skills/ainmm-guide/references/scoring-rubric.md)），不取中间值。
 
 ## 来源与致谢
 

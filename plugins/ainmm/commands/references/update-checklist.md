@@ -7,8 +7,8 @@
 | 类别 | 位置 | 性质 | update 怎么维护 |
 | --- | --- | --- | --- |
 | **消费者项目上下文** | 项目根 `AGENTS.md`/`MEMORY.md`/`docs`、项目 `.claude/memory/` | 项目自己真实在用 | 漂移检测 + 修正 |
-| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/versioning 等） | 项目自己真实在用 | 过时检测，**只标不改内容**（rules 是项目真相源） |
-| **ainmm 插件自带 reference** | `plugins/ainmm/skills/method/references/` + `commands/references/` + SKILL.md/README | 跨项目方法论骨架+常见技术栈范例 | 一致性自动修 + 语义只标记 |
+| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns/memory-convention 等） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules 是项目真相源） |
+| **ainmm 插件自带 reference** | `plugins/ainmm/skills/ainmm-guide/references/` + `commands/references/` + SKILL.md/README | 跨项目方法论骨架+常见技术栈范例 | 一致性自动修 + 语义只标记 |
 
 **红线**：插件 reference 不复制全文当项目 rules；项目 rules 不被 update 自动改语义。
 
@@ -22,7 +22,7 @@
 - 索引：仓库根 `MEMORY.md`（跟 repo 走、git 跟踪、团队共享）。
 - 正文：`.claude/memory/<name>.md`（一条一文件，frontmatter: name/description/metadata.type）。
 - **不写全局** `~/.claude/projects/.../memory/`（那是 harness 默认，本项目覆盖它）。
-- 详细约定见本插件 `ainmm:method` skill 的 [memory-convention.md](../../skills/method/references/memory-convention.md)，**不在此复制**。
+- 详细约定见本插件 `ainmm:ainmm-guide` skill 的 [memory-convention.md](../../skills/ainmm-guide/references/memory-convention.md)，**不在此复制**。
 
 **漂移检测**：
 - **位置漂移**：`MEMORY.md` 在 `.claude/memory/` 下而非仓库根 → 识别为漂移，建议迁移（根 `MEMORY.md` 索引 + `.claude/memory/` 正文）。
@@ -36,11 +36,13 @@
 
 ### rules
 
-**过时检测原则**：**只检测、不自动改内容**。rules 是项目自定真相源，update 不替项目改规则。
+**增量同步原则**：rules 是项目自定真相源，update **可以加减但修改前必须与用户确认**（不自动改、不臆造）。
 
 - 扫 `.claude/rules/*.md`（无该目录则跳过该类）。
-- 判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。
-- 标出疑似过时项让用户确认，不自动改。
+- **过时检测**：判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。疑似过时项标出让用户确认移除。
+- **新增检测**：探索代码库发现新踩坑/新约定未被 rules 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（known-bad-patterns 尤其需要：随代码演进出新陷阱）。
+- **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
+- **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 
 ### docs
 
@@ -81,7 +83,7 @@
 
 ### 体检项
 
-- **SKILL.md 对账**：`skills/method/SKILL.md` 的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
+- **SKILL.md 对账**：`skills/ainmm-guide/SKILL.md` 的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（init 改 command 后、新增 update 后要同步）。
 - **AINMM 出处标注一致性**：各文档引用的来源 URL（https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）是否统一。
@@ -97,7 +99,7 @@
 ## 自检（update 执行后）
 
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账。
-- [ ] rules：过时项已标供人工确认（未自动改内容）。
+- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。

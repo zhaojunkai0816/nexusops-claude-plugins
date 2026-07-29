@@ -25,12 +25,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 **A. 消费者项目上下文类**：
 - **memory**：`.claude/memory/*.md` 正文 + 索引（根 `MEMORY.md`，若不在根而在 `.claude/memory/` 则识别为位置漂移）；正文 frontmatter 三字段（name/description/metadata.type）是否齐；索引↔正文对账（孤儿正文、悬空索引）。
-- **rules**：`.claude/rules/*.md`（无该目录则跳过）；判每条是否仍指向项目现状存在的东西（过时检测靠 Grep 当前代码，**不读 rules 内容当通用知识**）。**只标不改内容**——rules 是项目自定真相源。
+- **rules**：`.claude/rules/*.md`（无该目录则跳过）；判每条是否仍指向项目现状存在的东西（过时检测靠 Grep 当前代码，**不读 rules 内容当通用知识**）；探索代码库发现新踩坑/新约定未被覆盖则提议新增、发现重复提议合并。**所有加减改动修改前与用户确认**——rules 是项目自定真相源，update 提议、用户认可才落盘。
 - **docs**：`docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录）；有无孤儿、有无 `docs/README.md` 索引。
 - **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（若有）。
 - **claude**：根 `CLAUDE.md`——若存在且内容重复 AGENTS.md，改为指向（详见 [update-checklist.md](references/update-checklist.md)）；若不存在且 AGENTS.md 已建，可选建最小指向版。
 
-**B. 插件自带 reference 类（plugin-refs）**——只体检 ainmm 自己的文档（`plugins/ainmm/skills/method/` 下 SKILL.md + references、`commands/`、README）：
+**B. 插件自带 reference 类（plugin-refs）**——只体检 ainmm 自己的文档（`plugins/ainmm/skills/ainmm-guide/` 下 SKILL.md + references、`commands/`、README）：
 - SKILL.md 的 `description`/「何时读 reference」段与实际 reference 内容是否对账（引用的 reference 文件存不存在、描述准不准）。
 - reference 间交叉链接是否失效（`[x](y.md)` 指向不存在文件）。
 - README 的 skill/command 表是否过期（init 改 command、新增 update 后要同步）。
@@ -46,7 +46,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 **消费者类**：
 - memory：补 frontmatter、修正索引、合并/删孤儿、位置漂移迁移到统一约定（根 `MEMORY.md` 索引 + `.claude/memory/` 正文）。
-- rules：**只标过时项让用户确认，不自动改内容**（rules 是项目自定真相源）。
+- rules：**提议加新/移除过时/合并重复，每项修改前与用户确认**才落盘（rules 是项目自定真相源，update 提议不自动改）。
 - docs：补 `docs/README.md` 索引、标记孤儿，不删第三方参考目录。
 - agents：用扫到的当前现状修正 AGENTS.md 过时段落（技术栈/目录/约定漂移），保持"地图而非手册"体量。
 - claude：若 AGENTS.md 已建而 CLAUDE.md 缺，建最小 CLAUDE.md 指向 AGENTS.md；若 CLAUDE.md 存在且重复 AGENTS.md，精简为指向。
@@ -63,12 +63,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 新建：CLAUDE.md（指向 AGENTS.md）
 建议人工确认：.claude/rules/verification-gates.md 的 Gate3 命令可能过时（项目已换构建工具）
 
-下一步：跑 /ainmm:method 让 AI 重新评估成熟度（看同步后分数变化）。
+下一步：跑 /ainmm:ainmm-guide 让 AI 重新评估成熟度（看同步后分数变化）。
 ```
 
 ## 红线
 
-- **不改项目 `.claude/rules/` 内容**——只检测过时、标出供人工确认。rules 是项目自定真相源，update 不替项目改规则。
+- **改项目 `.claude/rules/` 前必须用户确认**——可加新/移除过时/合并重复，但每项修改前与用户确认才落盘，不自动改、不臆造。rules 是项目自定真相源，update 只提议。
 - **不改插件 reference 的规范语义**——只修机械一致性（链接/表格/标注/体量提示）。语义漂移列清单让人工定。
 - **不改源码**——只维护上下文物料。
 - **不删第三方 docs/ 目录**（.gitignore 排除的）。
