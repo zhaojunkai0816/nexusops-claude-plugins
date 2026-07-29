@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "java",
-  "version": "0.1.0",
-  "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射。跨项目适用，agent 在 feature-e2e-dev 引擎内",
+  "version": "0.2.0",
+  "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射 / lombok 注解消样板。跨项目适用，agent 在 feature-e2e-dev 引擎内",
   "author": {
     "name": "zhaojunkai"
   }
