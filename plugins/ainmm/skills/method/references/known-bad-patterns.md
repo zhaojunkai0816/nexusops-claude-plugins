@@ -13,7 +13,7 @@
 ### 禁类级 @Validated（参数校验用方法参数级 @Valid）
 - ❌ Controller 类上标 `@Validated`（想触发 page 的 `@Min` 等方法级校验）
 - ✅ GET 对象绑定：方法参数标 `@Valid`（`page(@Valid XxxQueryRequest req)`），触发 `BindException` → 400 + 10001；POST `@RequestBody`：方法参数标 `@Valid`/`@Validated`，触发 `MethodArgumentNotValidException`
-- **为什么**：类级 `@Validated` 会让该类所有方法的 `@RequestParam`/`@PathVariable` 都走 `ConstraintViolationException`（40002），范围误伤、语义错位（GET 对象绑定的字段级校验应走 `BindException`→10001 带字段错误 map）。项目惯例：校验一律在**方法参数级**标 `@Valid`（`@RequestBody` 可叠 `@Validated`），`GlobalExceptionHandler` 已处理 `BindException`（GET 绑定）与 `MethodArgumentNotValidException`（POST body），统一返 10001 + 字段错误。
+- **为什么**：类级 `@Validated` 会让该类所有方法的 `@RequestParam`/`@PathVariable` 都走 `ConstraintViolationException`，范围误伤、语义错位（GET 对象绑定的字段级校验应走 `BindException` 带字段错误 map）。项目惯例：校验一律在**方法参数级**标 `@Valid`（`@RequestBody` 可叠 `@Validated`），项目的全局异常处理器（按项目实际类名，如 `GlobalExceptionHandler`）已处理 `BindException`（GET 绑定）与 `MethodArgumentNotValidException`（POST body），统一返业务错误码 + 字段错误（错误码按项目实际）。
 
 ### junit4 死配置，实际用 JUnit 5
 - ❌ `import org.junit.Test;` / `import org.junit.runner.RunWith;`（JUnit 4，受项目 base 父 pom 里 `<junit.version>4.13.2</junit.version>` 死配置误导，按项目实际）
@@ -28,7 +28,7 @@
 ### MyBatis-Plus 清空字段须 lambdaUpdate 显式 set null
 - ❌ `entity.setField(null); service.updateById(entity);` 以为清空了字段（NOT_NULL 策略跳过 null，字段原值保留）
 - ✅ `lambdaUpdate().eq(归属).isNull(回收站).set(Po::getField, null).update();` 显式 `.set(字段, null)` 绕过 NOT_NULL 策略；DDL `NOT NULL` 列须同步放开 NULL 或置语义值（如 `0`/`ORIGINAL`），否则约束报错
-- **为什么**：MyBatis-Plus 默认 `FieldStrategy.NOT_NULL`，`updateById` 跳过 null 字段 -> 字段未被清空；即便不跳过，`NOT NULL` 列写 null 也触发约束。参考项目内已有清空字段的 repo impl（示例，按项目实际类名，如断开引用清空 originId/sourceLibraryId/sourceLibraryScope/syncStatus/isModified 的场景）。
+- **为什么**：MyBatis-Plus 默认 `FieldStrategy.NOT_NULL`，`updateById` 跳过 null 字段 -> 字段未被清空；即便不跳过，`NOT NULL` 列写 null 也触发约束。参考项目内已有清空字段的 repo impl（示例，按项目实际类名与字段，如断开引用清空某外键/状态字段的场景）。
 
 ### 业务枚举必须 code+label
 - ❌ `public enum Status { ACTIVE, INACTIVE }` + DB/JSON 存 `name()`
@@ -125,7 +125,7 @@
 ### optional 依赖不传递 + @ConditionalOnClass 不够，看 Bean 用 @ConditionalOnBean
 - ❌ base-web 依赖 base-observability 标 `<optional>true</optional>`，而 web 的 `WebMvcConfig` 构造注入 `RequestMetricsInterceptor`（observability 类）→ 下游 platform 经传递拿不到 observability jar → 启动 `ClassNotFoundException`
 - ❌ log 包 `MqAuditLogConfiguration` 只标 `@ConditionalOnClass(MessageQueueSender.class)` 就装配 publisher → test 侧类路径有 mq 包但未配 `producer.group`（base-mq 惰性装配，`MessageQueueSender` Bean 不在）→ 注入不存在的 Bean 失败启动
-- ✅ ① 装配级硬依赖（WebMvcConfig 注入 Bean）的模块依赖**不标 optional**（必依赖传递）；仅"用几个类、缺了不崩"的（如 GlobalExceptionHandler 用 security 异常类）才 optional。② 装配 Bean 时条件不只看类在不在，要看 Bean 在不在：`@ConditionalOnClass(X.class)` + `@ConditionalOnBean(X.class)` 叠加，类在且 Bean 在才装配
+- ✅ ① 装配级硬依赖（WebMvcConfig 注入 Bean）的模块依赖**不标 optional**（必依赖传递）；仅"用几个类、缺了不崩"的（如项目全局异常处理器用 security 异常类，按项目实际类名）才 optional。② 装配 Bean 时条件不只看类在不在，要看 Bean 在不在：`@ConditionalOnClass(X.class)` + `@ConditionalOnBean(X.class)` 叠加，类在且 Bean 在才装配
 - **为什么**：`optional` 依赖不传递给下游；`@ConditionalOnClass` 只判断类在类路径（jar 在），不判断容器里有没有 Bean——base-mq 惰性装配（配 `producer.group` 才有 `MessageQueueSender` Bean），纯消费者服务有 jar 无 Bean。两种坑都导致"类在/Bean 不在"的装配失败。参考项目 base-log 的 `MqAuditLogConfiguration`、base-web 的 observability 依赖（示例，按项目实际模块/类名）。
 
 ## 前端（React 19 / antd v6 / Tailwind v4）

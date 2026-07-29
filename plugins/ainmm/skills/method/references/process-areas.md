@@ -34,7 +34,7 @@
 - 建立 MEMORY.md，记录踩坑经验（问题→根因→解法）。
 - 上下文覆盖核心业务领域，AI 能理解业务语境。
 
-> **落地参考**：本插件 `project-rules` skill 的 [memory-convention.md](../../project-rules/references/memory-convention.md)（memory 存放约定）即 PA1 的工程实现。
+> **落地参考**：本 skill 的 [memory-convention.md](memory-convention.md)（memory 存放约定）即 PA1 的工程实现。
 
 ---
 
@@ -71,7 +71,7 @@
 - 验证门禁指标（通过率、平均修复时间）被监控。
 - Critic Agent 运行（AI 审 AI + 橡皮图章检测）。
 
-> **落地参考**：本插件 `project-rules` skill 的 [verification-gates.md](../../project-rules/references/verification-gates.md)（Gate1-4 命令与判定映射）即 PA3 的工程实现。
+> **落地参考**：本 skill 的 [verification-gates.md](verification-gates.md)（Gate1-4 命令与判定映射）即 PA3 的工程实现。
 
 ---
 
@@ -89,7 +89,7 @@
 - SP4.3 团队内推行统一协作流程：目标收敛 → 状态恢复 → 上下文装配 → 任务分块 → 链路设计 → 执行前校准 → 外部验证 → 回写。每阶段有明确输入、输出、完成判据。
 - SP4.4 偏航检测信号定义清晰：绕过阶段目标直接谈总目标、跳过中间产物直接改代码、用主观语气替代客观证据、混淆阶段完成和全局完成。
 
-> **落地参考**：本插件 `project-rules` skill 的 [collaboration-contract.md](../../project-rules/references/collaboration-contract.md)（DbC + 置信度路由 + 8 阶段 SOP + 偏航检测）即 PA4 的工程实现。
+> **落地参考**：本 skill 的 [collaboration-contract.md](collaboration-contract.md)（DbC + 置信度路由 + 8 阶段 SOP + 偏航检测）即 PA4 的工程实现。
 
 ---
 

@@ -1,0 +1,91 @@
+---
+description: AINMM 上下文初始化脚手架（借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ 目录 + MEMORY.md 空索引），并探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/versioning）。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/ML1 起点」时使用。
+argument-hint: "[--force]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成"
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+---
+
+# /ainmm:init —— AINMM 上下文初始化脚手架
+
+Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需的上下文骨架 + 协作机制 rules，让 AI 从"一无所知"到"认识项目"。借鉴 AINMM 框架（来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。
+
+## 执行流程
+
+### 1. 读模板（先加载，不凭记忆）
+
+读 [references/context-template.md](references/context-template.md) 拿 AGENTS.md / docs/README.md / MEMORY.md 骨架与生成判定。
+
+### 2. 扫项目现状（收集证据，不臆造）
+
+用 Glob/Grep/Read/Bash 扫：
+- **技术栈**：`pom.xml`/`build.gradle`（Java 栈与版本）、`package.json`（前端框架与版本）、`go.mod`/`requirements.txt`/`pyproject.toml` 等（按项目实际）。
+- **目录结构**：项目根关键目录 + 一句话用途（只列 AI 不知道会写错的，不面面俱到）。
+- **已有文档**：项目根有无 `AGENTS.md`、`docs/`、`MEMORY.md`、`.claude/rules/`（逐文件查 5 个机制文件存不存在）。
+- **本地开发/部署**：`deploy/` 脚本、`Taskfile.yml`/`Makefile`、README 里的起服务命令、端口、网关入口。
+- **构建/测试命令**：从 pom.xml 的 `<module>`/`<modules>`、package.json `scripts`、Taskfile/Makefile、pytest 配置（`pyproject.toml`/`pytest.ini` 的 markers）提取真实命令。
+
+### 3. 生成 AGENTS.md（~100-200 行，地图而非手册）
+
+按 [context-template.md](references/context-template.md) 的骨架，用扫到的真实信息替换占位符：
+- 项目概览/技术栈/目录结构/关键编码约定/本地开发/禁止事项/AI 能力边界。
+- **占位符原则**：扫到的填实，扫不到的保留 `<按项目实际填>` 占位符，**不臆造**。
+- **信息分级**：「AI 不知道就会写错」的放 AGENTS.md；「只是写不够好」的放 docs/ 链接。
+- **禁止事项**：若项目已有 `.claude/rules/known-bad-patterns.md`，**仅扫其存在性 + Read 提炼前几条高频红线句**进 AGENTS.md「禁止事项」（只放提炼后的红线句，不复制全文、不改原文件、不读其规则内容作为通用知识——通用知识在 `ainmm:method` skill 里）。
+
+**--force 判定**：若用户传 `--force` → 覆盖已有 AGENTS.md；否则已有 AGENTS.md 则跳过、只补缺失项（docs/ 骨架/MEMORY.md/机制 rules）。
+
+### 4. 生成 docs/ 骨架
+
+- 建 `docs/` 目录（若已有则跳过）+ `docs/README.md` 索引骨架（按模板）。
+- 不强行往 docs/ 塞内容——它是给项目自己往里放设计文档的容器。
+
+### 5. 生成 MEMORY.md（根，空索引）
+
+- 项目根无 `MEMORY.md` 则建空索引骨架（按模板，全是注释占位）。
+- 已有则不覆盖。
+- 记忆正文存 `.claude/memory/<name>.md`，索引在根 `MEMORY.md`——存放约定详见 `ainmm:method` skill 的 references/memory-convention.md。
+
+### 5.5 探索代码库生成机制 rules（填实，不复制占位符）
+
+若项目 `.claude/rules/` 缺以下文件，**扫项目代码库提取真实信息生成填实版**（同 AGENTS.md 逻辑：扫真实技术栈/命令/约定填实，不臆造、不留空占位；扫不到的项才留 `<按项目实际填>`）。以 `ainmm:method` skill 的 references 对应文件为方法论骨架底，往里填项目实情：
+
+- **`verification-gates.md`**：扫 pom.xml/package.json/Taskfile/Makefile/pytest 配置，提取真实构建/测试命令填进 Gate1-4 命令栏（如检测到 Maven → `mvn -pl <实际模块> -am compile`；pnpm → `pnpm type-check`；poetry pytest → `poetry run pytest -m <实际 marker>`）；扫 deploy 脚本提取端口/网关入口填进 Gate4。Gate1-4 方法论骨架保留，命令栏填项目真实命令，扫不到的留 `<按项目实际填>`。
+- **`known-bad-patterns.md`**：按检测到的技术栈从 `ainmm:method` 的 references/known-bad-patterns.md 范例取对应陷阱，**Grep 项目代码验证**项目专属类/包名后填实（如检测 Spring Boot 3 → 写 javax→jakarta；检测 MyBatis-Plus → 写 saveOrUpdate 禁用 + NOT_NULL 清空字段坑；检测 antd/Tailwind → 写原生色阶/硬编码色值禁用）。**只写项目技术栈实际会踩的**，非该栈的陷阱不写；`❌ 错误 → ✅ 正确 → 为什么` 结构；项目专属类/包名按 Grep 现状填，不臆造。
+- **`collaboration-contract.md`**：纯方法论（契约四件套/置信度路由/8 阶段 SOP/偏航检测），不绑技术栈，以 `ainmm:method` 的 references/collaboration-contract.md 为底生成（可原样）。
+- **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引），直接生成。
+- **`versioning.md`**：纯方法论（SemVer），直接生成；若扫到项目现有版本号（如 pom.xml `<version>`）写入"当前版本基线"段。
+
+**已有则跳过**（同 init 一贯原则，不覆盖项目既有 rules）。`--force` 才重生成。
+
+### 6. 验证（ML1 达标自检）
+
+读生成的 AGENTS.md，自答三问——「项目做什么？特定领域知识是什么？哪些事不能做？」答对即 ML1 起点达标。答不全 → 补 AGENTS.md 对应段落。
+
+### 7. 输出
+
+列生成的文件清单 + 一句话提示下一步：
+```
+✓ AGENTS.md（生成/已存在跳过）
+✓ docs/README.md（生成/已存在跳过）
+✓ MEMORY.md（生成/已存在跳过）
+✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
+✓ .claude/rules/collaboration-contract.md（生成/已存在跳过）
+✓ .claude/rules/known-bad-patterns.md（结合项目技术栈填实/已存在跳过）
+✓ .claude/rules/memory-convention.md（生成/已存在跳过）
+✓ .claude/rules/versioning.md（生成/已存在跳过）
+
+下一步：跑 /ainmm:method 让 AI 评估当前成熟度等级 + 短板，再给提升路径。
+演进后物料漂移：/ainmm:update 增量同步。
+跑需求时：/feature-e2e-dev:start <需求> 引擎各 agent 会读 AGENTS.md/MEMORY 恢复上下文。
+```
+
+## 红线
+
+- **不臆造**：扫不到的信息留占位符 `<按项目实际填>`，不编技术栈/命令/约定/陷阱。
+- **不碰既有 rules**：`.claude/rules/` 已有的机制文件不覆盖（--force 才重生成）；`.claude/rules/` 是项目自己的规则，init 只补缺失的机制文件，不改项目既有内容。规则通用知识在 `ainmm:method` skill 里。
+- **不覆盖已有上下文**：AGENTS.md/docs/MEMORY.md 已有则默认跳过，避免破坏用户既有文档。
+- **不碰代码**：init 只建文档骨架 + 机制 rules，不改任何源代码。
+- **失败不阻塞**：扫不到某项就留占位符，不报错中断。
+
+## 何时读 reference
+
+本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定在 [references/context-template.md](references/context-template.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:method` skill 的 references（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/versioning），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。

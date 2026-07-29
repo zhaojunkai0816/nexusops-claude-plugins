@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ainmm",
-  "version": "0.1.0",
-  "description": "AI Native 成熟度框架：init 初始化上下文骨架 + assess 五维度评估（0-100 分 / ML1-ML5 级）+ evolve 提升路径 + project-rules 规范真相源（原 project-rules 插件并入）。纯规范 + skill，无 agent",
+  "version": "0.2.0",
+  "description": "AI Native 成熟度框架：init 初始化上下文骨架 + 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/versioning）+ update 增量同步漂移 + method skill 三合一（评估 ML1-ML5 / 提升路径 / 协作规范）。借鉴 AINMM 框架",
   "author": {
     "name": "zhaojunkai"
   }
