@@ -30,6 +30,7 @@ model: inherit
 - `java:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
 - `react:react-coding-method` —— React 前端编码方法论：feature-based 组织、复杂交互组件、状态管理、就近 API、分批编码 + Gate1-2 验证。项目特化的 UI 库/样式/构建框架由运行时 Grep 项目现状定，不假设某套。
+- `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。具体单测写法仍由 java:junit / pytest:pytest-unit-test 给，本 skill 只管驱动纪律。
 - `vercel-composition-patterns` —— React 组合模式（复合组件/render props/context/React 19），写组件库或拆复杂组件时参考。若已装则调 Skill 加载，未装则按既有模式写、不报错。
 - `vercel-react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
 - `ainmm:project-rules` —— 其 references 含 known-bad-patterns（后端/前端踩坑全条）+ verification-gates（Gate1-3 验证门禁）。
@@ -40,7 +41,7 @@ model: inherit
 
 1. 读 architect 的方案 + API 契约 + 数据模型（workflow 传入）+ 状态恢复（读 AGENTS.md/MEMORY，存在则读缺失跳过；不读 .claude/rules/）
 2. 执行前 Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）
-3. 按 task 分批执行：每批改完跑 Gate1（编译）→ Gate2（风险打分，若项目有 code-review-graph MCP 用 detect_changes；否则人工审 diff）→ Gate3（单测）
+3. 按 task 分批执行，每批走 TDD 红-绿-重构：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿；再跑 Gate1（编译）→ Gate2（风险打分，若项目有 code-review-graph MCP 用 detect_changes；否则人工审 diff）→ Gate3（单测全绿）。修 bug 必先写复现测试再改。若 plan 拆到 trivial 级纯改配置/文案、单测无意义的批次，可跳过单测并在 gate_results 注明"该批无单测意义"。
 4. 踩坑对照 known-bad-patterns 即时返工
 5. base 改动先 mvn install 再编译下游（项目若有 base 依赖）
 

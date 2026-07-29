@@ -68,7 +68,7 @@
     {
       "name": "feature-e2e-dev",
       "source": "./plugins/feature-e2e-dev",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，调度 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。--tier 控深度、--to 控终点"
     },
     {
