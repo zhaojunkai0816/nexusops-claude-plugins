@@ -1,0 +1,248 @@
+---
+name: tdd-method
+description: 测试驱动开发方法论：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（没有失败测试就不写生产代码）+ 写好测试两原则（命名能抓的 bug、测真东西）+ 反合理化清单 + 修 bug 必先复现。当用户要「TDD、测试驱动、先写测试、red green refactor、红绿重构、给新功能加测试、修 bug 写测试、单元测试怎么驱动开发」，或提到 TDD、test-first、先测后码、watch it fail、最小实现、看测试失败时使用。纯方法论、与语言无关；具体测试写法（JUnit5/pytest/Playwright）查对应插件。
+user-invocable: false
+---
+
+# tdd-method —— 测试驱动开发方法论
+
+本 skill 给 TDD 的通用方法论：红-绿-重构循环 + 铁律 + 写好测试的原则 + 反合理化纪律。**与语言/框架无关**——具体测试怎么写（JUnit5 用 `@Nested`、pytest 用 `assert`/`raises`、Playwright 用 web-first 断言）由对应插件给，本 skill 不重复。项目特化（测什么/不测什么、分层）也由对应插件与 agent 运行时 Grep 项目现状决定，本 skill 只管"怎么驱动"。
+
+核心原则：**先写测试，看它失败，再写最小实现让它通过。** 没看过测试失败，就不知道它测的是不是对的东西。
+
+**违背规则的字面，就是违背规则的精神。**
+
+## 一、何时用 TDD
+
+**始终用**：新功能、修 bug、重构、行为变更。
+
+**例外（问用户后再跳）**：一次性原型、生成代码、配置文件。
+
+> 脑子里冒出"就这次跳过 TDD"——停。那是合理化。回到红-绿-重构。
+
+## 二、铁律
+
+```
+没有失败测试在前，不写任何生产代码
+```
+
+先写了实现再补测试？删掉，从头来。
+
+**没有例外**：
+- 别留作"参考"
+- 别"改一改"已有实现去对测试
+- 别看它
+- **删就是删**
+
+从测试出发重新实现。点。
+
+## 三、红-绿-重构
+
+```
+RED        写一个最小失败测试
+  ↓ 验证失败 → 失败原因对吗？
+GREEN      写最小代码让测试通过
+  ↓ 验证通过 → 全绿吗？
+REFACTOR  清理（保持全绿）
+  ↓ 下一个失败测试
+```
+
+### RED —— 写失败测试
+
+写**一个**最小测试，展示期望行为。
+
+**要求**：
+- 只测一个行为
+- 名字清晰描述行为（不是 `test1`）
+- 用真东西（除非不可避免才 mock）
+
+<Good>
+```java
+// 名字说清行为、测真东西、只一件事
+@Test
+@DisplayName("重试失败操作，最多 3 次")
+void retry_failedOperation_retries3Times() {
+    var attempts = new AtomicInteger();
+    var op = (Supplier<String>) () -> {
+        attempts.incrementAndGet();
+        if (attempts.get() < 3) throw new RuntimeException("fail");
+        return "success";
+    };
+
+    var result = retryer.retry(op);
+
+    assertThat(result).isEqualTo("success");
+    assertThat(attempts.get()).isEqualTo(3);
+}
+```
+</Good>
+
+<Bad>
+```java
+// 名字含糊、测的是 mock 不是代码
+@Test
+void retry_works() {
+    var mock = mock(Supplier.class);
+    when(mock.get())
+        .thenThrow(new RuntimeException())
+        .thenThrow(new RuntimeException())
+        .thenReturn("success");
+    retryer.retry(mock);
+    verify(mock, times(3)).get();
+}
+```
+</Bad>
+
+### 验证 RED —— 看它失败（强制，不可跳）
+
+```bash
+# 跑这一个测试
+mvn -q test -Dtest=XxxTest#retry_failedOperation_retries3Times
+# 或 pytest unit_tests/test_retryer.py::test_retry_3_times
+```
+
+确认：
+- 测试**失败**（不是报错/error）
+- 失败信息是预期的
+- 因**功能缺失**而失败（不是拼写错、import 错）
+
+**测试通过了？** 你在测已有行为，改测试。
+**测试报错了？** 修掉错误，重跑直到它**正确地失败**。
+
+### GREEN —— 最小实现
+
+写**最简单**的代码让测试通过。
+
+<Good>
+```java
+String retry(Supplier<String> op) {
+    for (int i = 0; i < 3; i++) {
+        try { return op.get(); }
+        catch (RuntimeException e) { if (i == 2) throw e; }
+    }
+    throw new IllegalStateException("unreachable");
+}
+```
+刚好够通过
+</Good>
+
+<Bad>
+```java
+String retry(Supplier<String> op, RetryOptions opts) {
+    // YAGNI：maxRetries/backoff/onRetry 全是没测过的需求
+}
+```
+过度设计
+</Bad>
+
+不要加测试没要求的功能、不要顺手重构别的代码、不要"顺手改进"。
+
+### 验证 GREEN —— 看它通过（强制）
+
+```bash
+mvn -q test -Dtest=XxxTest#retry_failedOperation_retries3Times
+```
+
+确认：
+- 测试通过
+- **其他测试也通过**
+- 输出干净（无 error、无 warning）
+
+**测试失败？** 修代码，不是修测试。
+**其他测试挂了？** 立刻修。
+
+### REFACTOR —— 清理
+
+**只在全绿后**：
+- 消除重复
+- 改名
+- 抽辅助方法
+
+**保持测试全绿**。不加新行为。
+
+### 重复
+
+为下一个行为写下一个失败测试。
+
+## 四、写好测试
+
+写或改任何测试前，读 [writing-good-tests.md](references/writing-good-tests.md) ——它让测试保持诚实：
+
+- 写测试前先**命名能抓的 bug**（让测试失败的生产改动是什么？是 bug 还是决策？）
+- 断言**真行为**，不断言 mock 的存在
+- 只有测试用的清理/辅助进测试工具，不进生产类
+- mock 前先搞懂被替换方法的真实副作用，只在慢/外部层 mock
+- 收尾前做**变异检查**：脑内改动生产代码，每个真实改动至少一个测试该失败
+
+## 五、常见合理化
+
+| 借口 | 真相 |
+| --- | --- |
+| "太简单不用测" | 简单代码会坏。写测试 30 秒。 |
+| "写完再测" | 事后写的测试一跑就过——证明不了任何东西。可能测错东西、测实现而非行为、漏掉你忘掉的边界。从没看过它失败，就没证明它能抓 bug。先写逼出那次失败。 |
+| "事后测试目标一样（重精神不重仪式）" | 事后测试答"它做了什么"；先写测试答"它该做什么"。事后测试被你已写的代码带偏——你验证你记得的用例，不是你本会发现的那批。有覆盖率却没证明测试能工作。 |
+| "手动测过了" | 手测是 ad-hoc：没记录覆盖了啥、代码变了没法重跑、压力下易漏。试过=没问题≠全面。自动测试每次跑得一样。 |
+| "删了 X 小时太浪费" | 沉没成本——那时间已花。真选择：TDD 重写（高信心）vs. 留着事后补测（低信心、多半带 bug）。留着信不过的代码才是浪费。 |
+| "留着当参考，再先写测试" | 你会改它。那还是事后测。删就是删。 |
+| "得先探索一下" | 可以。探索完扔掉，用 TDD 重来。 |
+| "测起来太难=设计不清" | 听测试的。难测=难用。 |
+| "TDD 太慢" | TDD 就是务实路径：commit 前抓 bug、防回归、敢重构。"务实的捷径"=在生产 debug，更慢。 |
+| "现有代码没测试" | 你在改进它。给它加测试。 |
+
+## 六、红旗 —— 停下，从头来
+
+- 先写了代码再补测试
+- 实现完了才写测试
+- 测试一跑就过
+- 说不出测试为什么失败
+- "以后再加测试"
+- 合理化"就这次"
+- "我手动测过了"
+- "事后测试目标一样"
+- "重精神不重仪式"
+- "留着当参考" / "改已有实现"
+- "已经花了 X 小时，删了浪费"
+- "TDD 是教条，我务实"
+- "这次不一样"
+
+**以上全部 = 删代码，用 TDD 重来。**
+
+## 七、修 bug = 先复现
+
+发现 bug？**先写一个复现它的失败测试**，再走红-绿-重构。测试证明修复、防回归。
+
+**绝不无测试修 bug。**
+
+## 八、卡住时
+
+| 问题 | 解法 |
+| --- | --- |
+| 不知道怎么测 | 写理想 API。先写断言。问用户。 |
+| 测试太复杂 | 设计太复杂。简化接口。 |
+| 啥都得 mock | 耦合太重。用依赖注入。 |
+| setup 巨大 | 抽辅助方法。还复杂？简化设计。 |
+
+## 九、验证清单
+
+收尾前逐条勾：
+
+- [ ] 每个新函数/方法都有测试
+- [ ] 实现前看过每个测试失败
+- [ ] 每个测试因预期原因失败（功能缺，非拼写错）
+- [ ] 为每个测试写了最小实现
+- [ ] 全部测试通过
+- [ ] 输出干净（无 error/warning）
+- [ ] 测试用真东西（不可避免才 mock）
+- [ ] 边界与异常都覆盖
+- [ ] 做过变异检查（脑内改动生产代码，有测试该失败）
+
+勾不全？跳了 TDD。从头来。
+
+## 十、最终规则
+
+```
+生产代码 → 先有失败测试
+否则      → 不是 TDD
+```
+
+未经用户许可，无例外。

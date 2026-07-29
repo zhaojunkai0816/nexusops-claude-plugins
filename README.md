@@ -23,6 +23,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
+| [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests ref 写好测试两原则/变异检查，借鉴官方 superpowers）。纯方法论、与语言无关，具体写法查 junit/pytest 等 |
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref）+ pm-brainstorm/prd/prioritize/story-split |
 | [devops](plugins/devops/) | devops-engineer | devops-method |
 | [junit](plugins/junit/) | （纯 skill，无 agent） | junit（JUnit5 写法） |
@@ -92,6 +93,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "pytest@nexusops-plugins": true,
     "playwright@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
+    "tdd@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "devops@nexusops-plugins": true,
     "feature-e2e-dev@nexusops-plugins": true,
