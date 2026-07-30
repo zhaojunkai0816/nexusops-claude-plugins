@@ -225,14 +225,19 @@ argument-hint: "输入需要脑暴的问题或方向，如：如何提升新用�
 - **缺乏背景信息**：基于通用产品逻辑进行发散，标注"建议补充具体数据以提高创意针对性"
 - **指定单一框架**：仅用指定框架发散，但建议"可追加其他框架获得更多维度的创意"
 
+## 落盘与文档体系
+
+创意清单落项目 `backlog/`（**脑暴不入 requirements/**——requirements 是已确认要做的需求，脑暴是未确认/方案飘忽/可能不做的孵化阶段）。文档体系分流规则见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
+
 ## 跨技能联动
 
-脑暴后的优质创意可通过以下技能进一步落地（按项目实际可用 skill 调用）：
-- `/pm-prd`：将Top创意转化为正式的产品需求文档
-- `/pm-prioritize`：创意清单整体纳入需求池进行正式排序
-- `/pm-story-split`：将创意拆解为可开发的用户故事
+脑暴后的优质创意确认要做后，通过以下技能落地（按项目实际可用 skill 调用）：
+- `/pm-prioritize`：创意清单整体纳入 backlog 排优先级、规划 Sprint
+- `/pm-prd`：确认要做的创意 → 写 epic `_index.md`（建 epic 层）
+- `/pm-story-split`：epic 的 feature → 在 feature 文件夹下拆 story-*.md（建 story 层）
 
 ## 相关技能
 
-- `/pm-prd`：创意 → 需求文档
-- `/pm-prioritize`：创意清单 → 正式排序
+- `/pm-prd`：创意 → epic `_index.md`
+- `/pm-prioritize`：创意清单 → 排序入 backlog
+- `/pm-story-split`：feature → story-*.md

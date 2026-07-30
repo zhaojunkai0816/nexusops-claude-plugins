@@ -62,8 +62,8 @@
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检）+ prd / prioritize / story-split 等实操 skill。agent 在 feature-e2e-dev 引擎内",
-      "version": "0.1.0"
+      "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检 / 文档体系分流）+ pm-prd（写 epic _index.md）/ pm-story-split（拆 story-*.md）/ pm-brainstorm / pm-prioritize 实操 skill，对齐 requirements-lifecycle 三层体系。agent 在 feature-e2e-dev 引擎内",
+      "version": "0.2.0"
     },
     {
       "name": "feature-e2e-dev",

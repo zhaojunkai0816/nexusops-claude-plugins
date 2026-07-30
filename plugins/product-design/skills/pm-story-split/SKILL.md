@@ -1,175 +1,163 @@
 ---
 name: pm-story-split
 description: >
-  从Epic或大需求中拆解出独立可交付的User Story，附带Acceptance Criteria和Story Point估算。
-  内置INVEST原则校验和5种Story拆分模式库。
-  当用户说"用户故事"、"需求拆解"、"AC"、"Story拆分"、"拆需求"、"拆Epic"、"写user story"、
-  "验收标准"、"拆任务"、"story map"、"backlog整理"、"sprint拆解"时触发。
-argument-hint: "输入需求描述或Epic，如：用户可以通过微信支付购买会员"
+  在 feature 文件夹下拆 story-*.md（纵向切片 + INVEST + 只写功能 + Given-When-Then AC），建立需求文档体系 epic-feature-story 三层中的 story 层。
+  落盘到 requirements/epic-<name>/feature-<name>/story-<简短标识>.md。
+  当用户说"用户故事"、"需求拆解"、"AC"、"Story拆分"、"拆需求"、"拆feature"、"写user story"、
+  "验收标准"、"拆story"、"写story文件"、"story切片"时触发。
+argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如：拆 feature-authentication 的登录相关 story"
 ---
 
-# 用户故事拆解
+# pm-story-split —— 拆 story-*.md
 
-将大需求或Epic拆解为独立可交付的User Story，确保每个Story符合INVEST原则。内置5种拆分模式和Story Point估算参考，输出可直接录入Jira等工具。
+把一个 feature 拆成若干 `story-*.md`——每个 story 是独立可交付的用户故事 + AC + 业务规则，符合 INVEST 原则、纵向切片、只写功能。这是需求文档体系 epic-feature-story 三层中的 **story 层**。
+
+> 文档体系规约（story vs spec 边界 / 命名 / 产品视角 / 卡片风格 / 红线）见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md，本 skill 只给拆分流程与模板，不重复规约。
+
+## 定位（在三层体系中）
+
+- **epic 层**（`/pm-prd` 产）：`requirements/epic-<name>/_index.md` —— epic 概述 + 各 feature 描述 + 实现顺序。
+- **story 层**（本 skill 产）：`requirements/epic-<name>/feature-<name>/story-*.md` —— 用户故事 + AC + 业务规则 + 依赖。
+- **详设层**（feature 进入设计时补）：`docs/spec/feature-<name>.md` / `docs/spec/story-<name>.md` —— 字段/交互/状态机/文案（呈现视角）。
+
+> 判据：本 skill 产 **story 级**（讲"做什么"），不是 epic 级、不是 spec 级。story 只写功能，字段/交互细节移 `spec/`，不塞回 story（红线）。
 
 ## 工作方式
 
-**独立能力**
-
-- INVEST原则校验每个Story
-- 5种拆分模式自动匹配
-- Given-When-Then格式AC
-- Story Point估算参考（Fibonacci/T-shirt）
-
+- 输入一个 feature 的描述（或 epic `_index.md` 里某 feature 段）→ 在该 feature 文件夹下拆 `story-*.md`
+- 纵向切片：每个 story 是端到端可交付的一小片（含前后端 + AC），不是按技术层横切（"前端 story / 后端 story"是反模式）
+- INVEST 校验每个 story
+- 产品视角：story 是产品设计规格，禁掺代码实现
+- 卡片风格，少用表格
 
 ## 输入要求
 
 | 字段 | 必填 | 说明 |
 |------|------|------|
-| 需求描述 | 是 | Epic或大需求的描述，可粘贴PRD片段 |
-| 拆分粒度 | 否 | Sprint级（1-3天）/ 迭代级（1-2周），默认Sprint级 |
-| 团队构成 | 否 | 前后端分离/全栈/含移动端，影响按端拆分的决策 |
-| 估算体系 | 否 | Fibonacci（1/2/3/5/8/13）/ T-shirt（S/M/L/XL），默认Fibonacci |
+| feature 描述 | 是 | 要拆的 feature 做什么，可粘贴 epic `_index.md` 的 feature 段 |
+| 已知 story 边界 | 否 | 用户若已有 story 划分则按其；否则按拆分模式自动拆 |
+| 业务规则 | 否 | 已知规则直接填，未知则标注"[业务规则待确认]" |
 
 ## 执行流程
 
-### 第一步：需求全貌梳理
+### 第一步：feature 需求全貌梳理
 
-提取需求中的：
+提取 feature 里的：
 - **涉及角色**：谁会用？（终端用户、管理员、运营...）
 - **核心流程**：主路径是什么？有哪些分支路径？
 - **业务规则**：有哪些约束和条件？
-- **数据实体**：涉及哪些数据对象？
+- **功能点**：feature 要交付哪些可独立验证的功能
 
 ### 第二步：选择拆分模式
 
-**5种Story拆分模式（按需求特点选择）**：
+**5 种 story 拆分模式（按 feature 特点选择）**：
 
 | 拆分模式 | 适用场景 | 示例 |
 |---------|---------|------|
-| **按工作流步骤** | 需求是一个完整流程 | 下单流程 → 选商品/填地址/选支付/确认订单 |
+| **按工作流步骤** | feature 是一个完整流程 | 下单流程 → 选商品/填地址/选支付/确认订单 |
 | **按业务规则变体** | 同一功能有多种规则 | 优惠计算 → 满减/折扣券/积分抵扣/组合优惠 |
-| **按数据操作（CRUD）** | 需求围绕一个数据对象 | 地址管理 → 新增/编辑/删除/设为默认 |
+| **按数据操作（CRUD）** | feature 围绕一个数据对象 | 地址管理 → 新增/编辑/删除/设为默认 |
 | **按角色视角** | 多角色使用同一功能 | 订单管理 → 用户看订单/商家处理订单/运营查数据 |
 | **按复杂度递进** | 功能有简单版和完整版 | 搜索 → 关键词搜索/筛选过滤/搜索建议/搜索历史 |
 
-> **选择原则**：先看需求像哪种模式，混合型需求组合使用。目标是每个Story可在1个Sprint内完成。
+> **选择原则**：先看 feature 像哪种模式，混合型组合使用。目标是每个 story 端到端可交付、可在 1 个迭代内完成。
 
 **拆分粒度校准**：
-- 拆出的Story数量 < 3个 → 可能拆得太粗，检查是否有隐藏的子流程
-- 拆出的Story数量 > 20个 → 可能拆得太细或需求本身是多个Epic，建议先分Epic
-- 单个Story估算 > 8 Points → 粒度太大，需继续拆分
+- 拆出 story 数 < 2 个 → 可能拆得太粗，检查是否有隐藏子功能
+- 拆出 story 数 > 8 个 → 可能拆得太细或 feature 本身该是多个 feature，建议回看 epic `_index.md` 的 feature 划分
+- **纵向切片**：每个 story 端到端（含前端交互 + 后端逻辑 + AC），禁横切"前端 story / 后端 story"（横切 story 无法独立交付）
 
-### 第三步：编写User Story + AC
+### 第三步：写 story-*.md
 
-每个Story使用以下格式：
+每个 story 一个文件 `story-<简短标识>.md`，按以下模板（纯产品视角，只写功能）：
 
+```markdown
+# story-{简短标识}：{中文名}
+
+**Epic**：epic-{name}
+**Feature**：feature-{name}
+
+## 用户故事
+
+作为{真实用户角色}，我希望{做某事}，以便{业务价值}。
+
+## 验收标准（AC）
+
+- **AC1（正常）**：Given {业务前提}，When {用户操作}，Then {预期业务结果}。
+- **AC2（异常）**：Given {异常前提}，When {用户操作}，Then {业务反馈/处理}。
+- **AC3（边界）**：Given {边界条件}，When {用户操作}，Then {预期处理}。
+...
+
+## 业务规则
+
+- {产品级行为约束1，如"空间必须始终保留至少一名管理员"}
+- {产品级行为约束2}
+...
+
+## 依赖
+
+- 依赖 [story-xxx](story-xxx.md) 的 {什么}
+- 被依赖：{其他 story 依赖本 story 的什么}
+
+## 非目标（按需）
+
+- {明确不做什么，划边界}
 ```
-### US-{编号}：{Story标题——动词开头，如"选择支付方式"}
 
-**角色**：作为{角色}
-**需求**：我希望{具体操作}
-**价值**：以便{业务价值}
-**优先级**：P0（必须）/ P1（重要）/ P2（Nice-to-have）
-**Story Points**：{估算值}
+**AC 质量评估**：每条 AC 必须满足：
+- **具体**：Given 有明确业务前提（如"用户已登录且余额≥100"），而非"用户已登录"
+- **可测试**：Then 有可验证的业务结果（如"订单状态变为已支付且扣减余额"），而非"支付成功"
+- **业务行为**：主语是用户行为，禁接口动词（拉取/返回/调用），禁字段清单当 AC
+- **覆盖边界**：每个 story 至少 1 条正常 AC + 1 条异常 AC
 
-**Acceptance Criteria**：
-- [ ] Given {前提条件}, When {操作}, Then {预期结果}
-- [ ] Given {异常前提}, When {操作}, Then {错误处理}
+### 第四步：INVEST 校验
 
-**依赖**：{依赖的其他Story编号，无则写"无"}
-**技术备注**：{开发需要注意的点，可选}
-```
-
-**Story Point估算参考（Fibonacci体系）**：
-
-| 点数 | 复杂度 | 参考工作量 | 典型场景 |
-|------|--------|----------|---------|
-| 1 | 极简 | <0.5天 | 改文案、调配置、加埋点 |
-| 2 | 简单 | 0.5-1天 | 简单CRUD的一项、表单验证 |
-| 3 | 中等 | 1-2天 | 带业务逻辑的完整功能点 |
-| 5 | 较复杂 | 2-4天 | 涉及多个模块联动的功能 |
-| 8 | 复杂 | 4-7天 | 新系统/新流程的核心模块 |
-| 13 | 需再拆 | >1周 | 说明Story粒度太大，必须继续拆分 |
-
-**AC质量评估**：每条AC必须满足：
-- **具体**：Given中有明确的前置条件（如"用户已登录且余额>=100元"），而非"用户已登录"
-- **可测试**：Then中有可验证的结果（如"余额减少100元且订单状态变为已支付"），而非"支付成功"
-- **覆盖边界**：每个Story至少1条正常流程AC + 1条异常流程AC
-
-### 第四步：INVEST校验
-
-对每个Story逐项校验：
+对每个 story 逐项校验：
 
 | 原则 | 校验问题 | 不通过的处理 |
 |------|---------|------------|
-| **I**ndependent | 删掉这个Story，其他Story还能独立交付吗？ | 有循环依赖的Story需合并或重新拆分 |
-| **N**egotiable | Story描述的是"做什么"还是"怎么做"？ | 删掉实现细节，只保留用户价值描述 |
-| **V**aluable | 这个Story交付后，用户能感知到价值吗？ | 纯技术重构类Story需挂靠到用户可感知的功能上 |
-| **E**stimable | 团队能在5分钟内给出一致的Story Point吗？ | 估算分歧大说明需求不清，先澄清再估算 |
-| **S**mall | 一个Sprint内能完成吗？ | 超出的Story继续拆分 |
-| **T**estable | AC是否具体到QA可以直接写测试用例？ | 补充具体的边界值和预期结果 |
+| **I**ndependent | 删掉这个 story，其他 story 还能独立交付吗？ | 有循环依赖的 story 需合并或重新拆 |
+| **N**egotiable | story 描述的是"做什么"还是"怎么做"？ | 删掉实现细节，只保留用户价值 |
+| **V**aluable | 这个 story 交付后，用户能感知到价值吗？ | 纯技术重构 story 需挂靠到用户可感知的功能 |
+| **E**stimable | 需求清楚到能估算吗？ | 估算分歧大说明需求不清，先澄清 |
+| **S**mall | 一个迭代内能完成吗？ | 超出的 story 继续拆 |
+| **T**estable | AC 是否具体到 QA 可以直接写测试用例？ | 补充具体的边界值和预期结果 |
 
 不通过的项标注警告并建议修正方案。
 
-**Story Definition of Ready（进入开发前必须满足）**：
+## 落盘与文档体系
 
-| 检查项 | 标准 | 不满足时的处理 |
-|--------|------|------------|
-| AC完整 | 至少1正常+1异常流程AC | 补充AC后再排入Sprint |
-| 无阻塞依赖 | 所有前置Story已完成或可Mock | 标注"Blocked"并排入后续Sprint |
-| 设计稿就绪 | 涉及UI的Story有对应设计稿 | 无设计稿则标注"需设计" |
-| 估算共识 | 团队对Points估算分歧<2倍 | 重新讨论需求范围直到达成共识 |
-| 业务规则确认 | 所有"[待确认]"项已有结论 | 找PM/业务方确认后再开发 |
+落盘到项目 `requirements/epic-<name>/feature-<name>/story-<简短标识>.md`：
 
-**依赖关系判断规则**：
-- **数据依赖**：Story B需要Story A创建的数据 → B依赖A
-- **接口依赖**：Story B调用Story A提供的接口 → B依赖A
-- **无依赖**：两个Story操作不同数据对象或不同角色 → 可并行开发
-- **伪依赖**：看起来有依赖但可以用Mock数据解耦 → 标注"可用Mock解耦"
-
-### 第五步：输出Story Map
-
-以Markdown格式输出完整Story Map：
-
-```markdown
-## Epic：{需求名称}
-
-### Story Map（用户旅程 → Story映射）
-
-| 用户旅程阶段 | Story | 优先级 | Points |
-|-------------|-------|--------|--------|
-| {阶段1} | US-001, US-002 | P0 | 5 |
-| {阶段2} | US-003, US-004 | P1 | 8 |
-
-### Sprint规划建议
-- **Sprint 1（MVP）**：{Story列表}，合计{X} Points
-- **Sprint 2**：{Story列表}，合计{X} Points
-
-### 依赖关系
-US-001 → US-003 → US-005（必须按此顺序开发）
-US-002、US-004（可并行开发）
+```
+requirements/
+  epic-<name>/
+    feature-<name>/
+      story-<简短标识1>.md    ← 本 skill 产
+      story-<简短标识2>.md
 ```
 
-## 质量标准
+- story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）。
+- **story 只写功能**，字段/交互/状态机/文案细节移 `docs/spec/feature-<name>.md` 或 `docs/spec/story-<name>.md`，不塞回 story。
+- 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
-1. 每个Story必须通过INVEST六项校验
-2. AC必须使用Given-When-Then格式，至少覆盖1个正常流程和1个异常流程
-3. Story之间的依赖关系需明确标注，并标注是否可用Mock解耦
-4. 估算为13点的Story必须继续拆分
-5. 输出的Story Map需包含Sprint规划建议
+## 红线
+
+1. **story 是产品视角**：禁掺权限码/API 路径/类名/技术机制/DB 字段（"产品经理关心的还是程序员关心的"判据，业务规则留、实现手段去）。
+2. **story 只写功能**：字段规格/交互结构/状态机/文案清单归 `spec/`，不塞回 story。
+3. **AC 是业务行为**：Given-When-Then 主语是用户行为，禁接口动词（拉取/返回/调用），禁字段清单当 AC。
+4. **纵向切片**：每个 story 端到端可交付，禁横切"前端 story / 后端 story"。
+5. **依赖用可跳转 markdown 链接**：story 间/feature 间依赖用 `[xxx](xxx.md)` 链接，不用纯文本。**story 不反向挂 spec 链接**（spec→story 单向）。
+6. **不手写 epic**：epic 由 `/pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
 
 ## 输入不足处理
 
-- **仅一句话需求**：先输出功能全貌脑图，确认范围后再拆Story
-- **需求过大（超过20个Story）**：建议拆为多个Epic，先确定MVP范围
-- **缺少业务规则**：标注"[业务规则待确认]"，给出可能的规则假设供用户确认
-
-## 落盘与文档体系
-
-Story 拆解后落盘到项目约定的需求文档目录。文档分流规则（backlog/requirements/spec 等放哪）见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md；按项目实际文档体系放置。
+- **仅一句话 feature**：先输出 feature 功能全貌脑图，确认范围后再拆 story
+- **feature 太大（超过 8 个 story）**：建议回看 epic `_index.md` 的 feature 划分，可能该拆成两个 feature
+- **缺业务规则**：标注"[业务规则待确认]"，给可能的规则假设供用户确认
 
 ## 相关技能
 
-- `/pm-prd`：先写PRD明确需求，再用本技能拆解为Story
-- `/pm-prioritize`：Story数量多时，用RICE排序确定Sprint优先级
+- `/pm-prd`：先写 epic `_index.md` 明确 epic 边界与 feature 划分，再用本 skill 拆 story
+- `/pm-brainstorm`：feature 还在脑暴阶段（未确认要做）→ 先脑暴入 backlog，确认要做再走本 skill
+- `/pm-prioritize`：多个 story 并行时排优先级、规划 Sprint（排序结果落 backlog，不进 requirements story）

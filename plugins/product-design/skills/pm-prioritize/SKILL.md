@@ -150,7 +150,7 @@ argument-hint: "输入需求列表，如：1.用户评价功能 2.商品推荐 3
 
 ### 第五步：写入文档（如已连接）
 
-以Markdown格式输出完整排序结果。如需落盘到项目约定的需求文档目录，按项目文档体系放置；文档分流规则见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
+以Markdown格式输出完整排序结果。排序结果落项目 `backlog/`（排优先级、规划 Sprint 是 backlog 的事——requirements 是已确认要做的需求规格，排期不入 requirements story）。排序确认后的高优先级需求进入 `requirements/` 时走 `/pm-prd` 建 epic `_index.md` + `/pm-story-split` 拆 story-*.md。文档体系分流规则见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
 ## 质量标准
 
@@ -174,5 +174,5 @@ argument-hint: "输入需求列表，如：1.用户评价功能 2.商品推荐 3
 
 ## 相关技能
 
-- `/pm-story-split`：排序完成后，高优先级需求 → 拆解为User Story
-- `/pm-prd`：排序确认后，Must Have需求 → 写PRD
+- `/pm-story-split`：排序确认后的高优先级需求 → 在 feature 文件夹下拆 story-*.md
+- `/pm-prd`：排序确认后的高优先级需求 → 写 epic `_index.md`（先建 epic 层再拆 story）

@@ -55,6 +55,17 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 - **spec 讲"怎么呈现"**：字段规格、交互结构、状态机、文案清单、边界细节
 - story 写不下的实现级细节进 spec，**不塞回 story**
 
+## 六、产出工作流（pm- 系列 skill）
+
+四件事各对应一个 skill，按需求成熟度顺序走（详见 references/requirements-lifecycle.md §九，模板在各 skill 内）：
+
+- `/pm-brainstorm` —— 产创意清单（上游脑暴，**入 backlog/，不入 requirements/**）。
+- `/pm-prd` —— 写 **epic `_index.md`**（epic 概述 + 各 feature 描述 + 实现顺序 + 状态）。每个 feature 模块对应一个 `feature-<name>/` 子文件夹（不建 feature 索引）。
+- `/pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能**，字段/交互细节另入 `spec/`。
+- `/pm-prioritize` —— 对 backlog 排优先级、规划 Sprint（排序结果入 backlog，不入 requirements story）。
+
+> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`，feature 进入设计时补 `spec/feature-<name>.md`；还在 `backlog` 孵化的需求不必提前结构化。
+
 ## 规则来源（同插件 reference，非项目本地文件）
 
 本 skill 给方法论。具体规范查同插件 reference：
