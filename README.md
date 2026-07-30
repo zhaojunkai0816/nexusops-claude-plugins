@@ -19,7 +19,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | --- | --- | --- |
 | [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + mapstruct + lombok |
 | [react](plugins/react/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
-| [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估：assess（五维度 0-100 + ML1-ML5 等级 + 雷达图短板）+ evolve（提升路径）+ project-rules（协作契约/验证门禁/known-bad-patterns/memory 约定/版本规范 5 个 ref，原 project-rules 插件并入）。借鉴 AINMM 框架 |
+| [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules + **文档库结构索引 docs/ainmm-docs-contents.md**（供 feature-e2e-dev 引擎落盘需规/详设，插件协作交接点）+ update 增量同步漂移；ainmm-guide skill 三合一（assess 五维度 0-100 + ML1-ML5 / evolve 提升路径 / project-rules 协作契约+验证门禁+known-bad-patterns+memory 约定）。借鉴 AINMM 框架 |
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
@@ -33,7 +33,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | 说明 |
 | --- | --- |
-| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev:start <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。architect 兼 spec 质检（原 business-analyst 并入）+技术方案；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫 spec 完整性 + skill 分析 session log 反哺物料优化 |
+| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev:start <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。**需规（story）与呈现详设落项目文档库**（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点，进 docs/requirements/、docs/spec/），工程产物落 .claude/specs/。architect 兼 spec 质检（原 business-analyst 并入）+技术方案+按需产呈现详设；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫工程产物完整性 + skill 分析 session log 反哺物料优化 |
 
 ## 架构理念
 

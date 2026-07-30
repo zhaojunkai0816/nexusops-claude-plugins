@@ -111,7 +111,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**npm 包式结构（hook 型/skill 型都不需要 package.json/rollup/tsconfig，那是 MCP server 型才需要）。
-- **禁**skill/agent 读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件（详见 `known-bad-patterns.md`）。
+- **禁**通用方法论 skill（java/react/pytest 等）读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件。**例外**：feature-e2e-dev 端到端引擎 agent 读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（存在则读、缺失跳过、不凭记忆，同 AGENTS.md 模式；通用方法论仍在 skill reference 不丢），详见 `known-bad-patterns.md` 反模式一例外条款。
 - **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**删 `plugins/<name>/` 目录不同步清 `marketplace.json` 注册项（变僵尸条目指向不存在的 source）。
 - **禁**commit 加 AI 署名 trailer。

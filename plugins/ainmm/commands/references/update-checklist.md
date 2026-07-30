@@ -46,9 +46,10 @@
 
 ### docs
 
-- 扫 `docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
+- 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 索引。
 - 补 `docs/README.md` 索引骨架（引用 [context-template.md](context-template.md) 的 docs/README.md 段，**不复制**）。
+- **文档库结构索引对账**：`docs/ainmm-docs-contents.md`（init 产，feature-e2e-dev 引擎读它落盘需规/详设）与 `docs/` 实际结构对账——新增了 epic/feature 目录但索引没更新、或索引列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新索引（机械同步，可自动修）。索引不存在但 `docs/` 已有结构 → 按 [docs-contents-template.md](docs-contents-template.md) 补生成。
 - 标记孤儿，不删第三方参考目录。
 
 ### agents
@@ -100,7 +101,7 @@
 
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘。
-- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）。
+- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、`ainmm-docs-contents.md` 与实际结构对账（或已补/修）。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。
 - [ ] plugin-refs：交叉链接有效、README 表格同步、出处统一、无 >500 行 reference。

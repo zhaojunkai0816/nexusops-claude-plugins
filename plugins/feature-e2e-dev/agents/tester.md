@@ -28,11 +28,11 @@ model: inherit
 - `pytest:api-test-method` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计、AC 覆盖核对、Gate4 质量门。其 references 含 pytest-ao-layer / pytest-assertion / pytest-db-assertion / pytest-model。
 - `ainmm:project-rules` —— 其 references 含 verification-gates（Gate4）+ known-bad-patterns + cases-e2e（判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒）。
 
-**不凭记忆设计**——以这些 skill 的规则原文为准。
+**不凭记忆设计**——以这些 skill 的规则原文为准。本项目是端到端引擎跑的具体项目，读项目 `.claude/rules/`（verification-gates 拿 Gate4 真实命令、known-bad-patterns 踩坑对照，存在则读、缺失跳过、不凭记忆）——通用方法论在 skill 不丢，项目 rules 是实例化补充（见 known-bad-patterns 例外条款）。
 
 ## 工作流程
 
-1. 读产品角色的 AC + architect 方案（workflow 传入）+ 状态恢复（读 AGENTS.md/MEMORY，存在则读缺失跳过；不读 .claude/rules/）
+1. 读产品角色的 AC + architect 方案（workflow 传入）+ 状态恢复（读 AGENTS.md/MEMORY + 项目 .claude/rules/，存在则读缺失跳过不凭记忆）
 2. grep 既有测试找可复用 AO/Service/Model
 3. 逐条 AC 核对覆盖：✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口；标注冗余
 4. 若有缺口：按业务场景组织新用例设计（@allure.id + severity + 业务 story，若项目有 allure 规则）

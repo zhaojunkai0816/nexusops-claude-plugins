@@ -3,7 +3,9 @@
 > 写 nexusops-plugins 仓库的 skill/agent 时易踩的反模式。每条给**反例（错的长这样）+ 为什么错 + 正例（该怎么写）**。正反成对，才能把边界讲清楚。
 > 本文件是写插件的指引，不是被插件读的运行时规则——它和 `plugin-development.md` 互补，后者讲结构硬约束，本文件讲内容反模式。
 
-## 一、skill/agent 读项目本地 rules（最高频反模式）
+## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
+
+> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**feature-e2e-dev 端到端引擎 agent 是例外**——它不是通用 skill，跑在已被 ainmm init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
 
 ### 反例
 
@@ -14,13 +16,6 @@
 - `.claude/rules/java-*.md`（若有，以项目本地版为准）
 ```
 
-```markdown
-# 某 agent 的"必须遵守的约束"段
-规则真相源在**项目本地** `.claude/rules/`，先确认存在再读，缺失则跳过、不凭记忆补：
-- `.claude/rules/requirements-lifecycle.md`
-- `.claude/rules/known-bad-patterns.md`
-```
-
 ```yaml
 # 某 skill description
 description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle.md + cases-e2e.md。
@@ -28,9 +23,9 @@ description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle
 
 ### 为什么错
 
-- **skill 的定义就是自包含、跨项目通用**。读项目本地 `.claude/rules/` 就依赖了具体项目——装到没有那些文件的项目，skill 还在试图读不存在的文件，agent 困惑、出错。
+- **通用方法论 skill 的定义就是自包含、跨项目通用**。读项目本地 `.claude/rules/` 就依赖了具体项目——装到没有那些文件的项目，skill 还在试图读不存在的文件，agent 困惑、出错。
 - "先确认存在再读，缺失跳过不凭记忆"听起来容错，实则把规则知识从 skill 里掏空了：有文件的项目靠文件、没文件的项目裸跑，质量随机。
-- 公共插件不该假设项目有任何特定文件。项目特化是项目自己的事，不是 skill 的事。
+- 公共插件（通用 skill）不该假设项目有任何特定文件。项目特化是项目自己的事，不是通用 skill 的事。
 
 ### 正例
 
@@ -43,14 +38,6 @@ description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle
 - [cases-e2e.md](references/cases-e2e.md) —— 产品视角判例（正例+反例成对）
 ```
 
-```markdown
-# agent 约束：引用我们自己的 skill（命名空间名），不读项目本地
-规则来源：我们自己的 skill（非项目本地文件），执行时遵循（调用 Skill 工具加载或参照其内容）：
-- `product-design:product-design-method` —— 含 requirements-lifecycle/cases-e2e reference
-- `ainmm:project-rules` —— 含 known-bad-patterns/verification-gates reference
-不凭记忆——以这些 skill 的规则原文为准。
-```
-
 ```yaml
 # skill description：不提项目本地文件
 description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）。当需求拆解/产品设计需要方法论指引时使用。
@@ -58,7 +45,19 @@ description: 产品设计方法论：需求优先级决策、产品视角 spec �
 
 ### 项目专属规则怎么办
 
-不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
+通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
+
+### 例外条款：feature-e2e-dev 引擎 agent 读项目 rules
+
+feature-e2e-dev 是**端到端引擎**，不是通用方法论 skill——它跑在"已被 `/ainmm:init` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+
+- 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
+- 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
+- 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
+
+**这不违反自包含**：通用方法论仍在 `ainmm:project-rules` / `java:*` / `pytest:*` 等 skill 的 reference 里（skill 自包含不丢），项目 rules 是"项目对通用规则的实例化补充"，agent 读了拿项目特化事实，不掏空 skill。模式仍是**"存在则读、缺失跳过、不凭记忆"**——项目没 init 过 ainmm（无 rules）则按已加载 skill 的通用规则跑，不阻塞。
+
+> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**端到端引擎 agent**（跑在具体项目里、消费该项目 ainmm init 产物）读项目 rules 拿实例化。两者各司其职。
 
 ## 二、skill/agent 硬编码具体项目业务名
 
@@ -173,7 +172,7 @@ hook 绝对静默；诊断逻辑移到独立 command（用户主动调时才输�
 
 ## Checklist（写/改 skill/agent 时对照）
 
-- [ ] skill/agent 不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）。
+- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；feature-e2e-dev 引擎 agent 读项目 rules 拿项目特化实例化（存在则读、缺失跳过、不凭记忆，见反模式一例外条款）。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
 - [ ] skill description 含触发词（「当用户要…/或提到…」）。
 - [ ] SKILL.md <500 行，细节移 references/。

@@ -9,25 +9,25 @@ description: 端到端交付统计&Loop 飞轮分析。读 .claude/specs/.e2e-lo
 
 ## 这个 skill 解决什么
 
-feature-e2e-dev 引擎每跑一个需求，落盘到 `.claude/specs/<id>/`。e2e-loop hook 自动扫这些产物的完整性，本 skill 分析扫描结果 + session log，找规律、定位物料缺陷，输出改进建议反哺 rules/skill/物料。
+feature-e2e-dev 引擎每跑一个需求，工程产物落盘到 `.claude/specs/<id>/`，需规与呈现详设落项目文档库（`docs/requirements/`、`docs/spec/`，读 `docs/ainmm-docs-contents.md` 决定落点）。e2e-loop hook 自动扫工作空间工程产物的完整性，本 skill 分析扫描结果 + session log，找规律、定位物料缺陷，输出改进建议反哺 rules/skill/物料。
 
 ## 4+1 检查体系（对应 2.0）
 
 ### 4 个问题检查维度
 
-1. **spec 完整性**（hook 自动扫）：`.claude/specs/<id>/` 下 spec.md / plan.md / tasks.md / check_reports/ 四项是否齐全。读 `.e2e-loop-scan.json` 看 complete/incomplete。
+1. **工程产物完整性**（hook 自动扫）：`.claude/specs/<id>/` 下 plan.md / tasks.md / check_reports/ 三项是否齐全（需规 story 落项目文档库、不在此扫，spec.md 留作 fallback 标记不算 missing）。读 `.e2e-loop-scan.json` 看 complete/incomplete。
 2. **session log 对话轮次异常**：某阶段（如数据模型设计）反复修改、对话轮次异常高 → 定位 plan 模板缺章节（如缺"枚举定义"），反哺模板。
 3. **规则违反频次**：质检/自检报告里同类违规反复出现 → 该规则可能表述不清或判例缺失，反哺 rules/cases-e2e。
 4. **物料缺陷定位**：agent 反复在某步卡住/pending_questions 集中在某主题 → 物料（skill/reference/rules）该部分有缺陷，反哺。
 
 ### +1 统计维度：Agent 生成判定
 
-4 硬指标全满足（spec.md + plan.md + tasks.md + check_reports/）才计入"Agent 端到端生成需求"。算生成率 = agent_generated_count / total。
+3 硬指标全满足（plan.md + tasks.md + check_reports/）才计入"Agent 端到端生成需求"（需规 story 进项目文档库不在此判定，是另一条资产线）。算生成率 = agent_generated_count / total。
 
 ## 执行流程
 
 1. **读扫描数据**：读 `.claude/specs/.e2e-loop-scan.json`（hook 自动产）。若无，提示用户先跑 feature-e2e-dev 产生 spec 文件夹，或手动 `bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/e2e-scan.sh`。
-2. **完整性分析**：列 incomplete 的 spec 文件夹及其 missing 项。这是"4 硬指标"未达标的需求。
+2. **完整性分析**：列 incomplete 的 spec 文件夹及其 missing 项（plan/tasks/check_reports 三硬指标，spec.md 不算 missing——需规落项目文档库是预期）。这是"3 硬指标"未达标的需求。
 3. **session log 分析**：挑几个 complete 的 spec 文件夹，读其 session/ 或对话记录（若有），看：
    - 哪个阶段对话轮次异常高（反复修改）
    - pending_questions 是否集中在某主题
@@ -46,8 +46,8 @@ feature-e2e-dev 引擎每跑一个需求，落盘到 `.claude/specs/<id>/`。e2e
 
 ## 统计
 - spec 文件夹总数：N
-- Agent 端到端生成：M（生成率 M/N）
-- incomplete：K（缺 spec.md: x, plan.md: y, ...）
+- Agent 端到端生成：M（生成率 M/N，3 硬指标 plan/tasks/check_reports 齐全）
+- incomplete：K（缺 plan.md: x, tasks.md: y, check_reports/: z）
 
 ## 完整性缺口
 | spec id | missing | 建议 |

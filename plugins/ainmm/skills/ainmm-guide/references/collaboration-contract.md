@@ -31,7 +31,7 @@ AI 对每个任务 / 子步骤自评置信度，按下表分流（阈值可随�
 | 阶段 | 做什么 | 完成判据 |
 | --- | --- | --- |
 | **① 目标收敛** | 复述需求 → 成功标准 → 约束 | 前置断言写清（用户确认或 AI 复述） |
-| **② 状态恢复** | 读 AGENTS.md / MEMORY + `git log` 核现状（规则在 `ainmm:ainmm-guide` skill 加载，**不读项目本地 `.claude/rules/`**） | 知道当前分支、已改了什么、相关约束 |
+| **② 状态恢复** | 读 AGENTS.md / MEMORY + `git log` 核现状 + **读项目 `.claude/rules/` 拿项目特化**（verification-gates 真实 Gate 命令 / known-bad-patterns 项目陷阱 / collaboration-contract 协作契约，存在则读缺失跳过不凭记忆；通用规则在 `ainmm:ainmm-guide` skill 加载） | 知道当前分支、已改了什么、相关约束、项目真实 Gate 命令 |
 | **③ 上下文装配** | code-review-graph 探影响面（先于 Grep/Read） | 知道改动爆炸半径、相关调用链 |
 | **④ 任务分块** | 拆成可独立验证的单元 | 每块有独立成功标准 |
 | **⑤ 链路设计** | 定改动文件 + 验证方式（跑哪个 Gate） | 改动清单 + 验证清单 |

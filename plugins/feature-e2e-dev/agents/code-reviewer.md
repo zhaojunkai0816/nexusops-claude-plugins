@@ -31,7 +31,7 @@ model: inherit
 - `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。
 - `ainmm:project-rules` —— 其 references 含 known-bad-patterns（AI 易踩高频坑速查，后端/前端/通用，审查时对照逐条扫）+ verification-gates（Gate2 审查方法）。
 
-**不凭记忆审**——以这些 skill 的规则原文为准。若项目装了 code-review-graph MCP，优先用它（detect_changes 风险打分 / get_review_context 拿审查上下文 / get_impact_radius 评估爆炸半径）；没装则回退 Grep/Glob/Read。
+**不凭记忆审**——以这些 skill 的规则原文为准。若项目装了 code-review-graph MCP，优先用它（detect_changes 风险打分 / get_review_context 拿审查上下文 / get_impact_radius 评估爆炸半径）；没装则回退 Grep/Glob/Read。本项目是端到端引擎跑的具体项目，读项目 `.claude/rules/`（known-bad-patterns 项目特化陷阱作审查对照、verification-gates Gate2，存在则读、缺失跳过、不凭记忆）——通用方法论在 skill 不丢，项目 rules 是实例化补充（见 known-bad-patterns 例外条款）。
 
 ## 工作流程
 

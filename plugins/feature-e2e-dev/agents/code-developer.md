@@ -35,11 +35,11 @@ model: inherit
 - `vercel-react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
 - `ainmm:project-rules` —— 其 references 含 known-bad-patterns（后端/前端踩坑全条）+ verification-gates（Gate1-3 验证门禁）。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。按 plan 判断改动归后端还是前端，按需加载对应栈 skill 子集（后端改动加载 java 三件套，前端改动加载 react，不必全加载）。
+**不凭记忆写**——以这些 skill 的规则原文为准。按 plan 判断改动归后端还是前端，按需加载对应栈 skill 子集（后端改动加载 java 三件套，前端改动加载 react，不必全加载）。本项目是端到端引擎跑的具体项目，读项目 `.claude/rules/`（verification-gates 拿 Gate1-3 真实命令、known-bad-patterns 全条踩坑对照，存在则读、缺失跳过、不凭记忆）——通用方法论在 skill 不丢，跑 Gate 时用项目真实命令（见 known-bad-patterns 例外条款）。
 
 ## 工作流程
 
-1. 读 architect 的方案 + API 契约 + 数据模型（workflow 传入）+ 状态恢复（读 AGENTS.md/MEMORY，存在则读缺失跳过；不读 .claude/rules/）
+1. 读 architect 的方案 + API 契约 + 数据模型（workflow 传入）+ 状态恢复（读 AGENTS.md/MEMORY + 项目 .claude/rules/，存在则读缺失跳过不凭记忆）
 2. 执行前 Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）
 3. 按 task 分批执行，每批走 TDD 红-绿-重构：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿；再跑 Gate1（编译）→ Gate2（风险打分，若项目有 code-review-graph MCP 用 detect_changes；否则人工审 diff）→ Gate3（单测全绿）。修 bug 必先写复现测试再改。若 plan 拆到 trivial 级纯改配置/文案、单测无意义的批次，可跳过单测并在 gate_results 注明"该批无单测意义"。
 4. 踩坑对照 known-bad-patterns 即时返工

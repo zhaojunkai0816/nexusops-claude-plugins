@@ -17,14 +17,14 @@ allowed-tools: Workflow, Read, Write, Bash, Grep, Glob, Agent
 ## 参数
 
 解析 `$ARGUMENTS`：
-- **specId**：需求标识（第一个非 `--` 参数）。用于落盘路径 `.claude/specs/<specId>/`。无则问用户。
+- **specId**：需求标识（第一个非 `--` 参数）。用于推断文档库落点 + 工程产物路径 `.claude/specs/<specId>/`。无则问用户。
 - **--to**：终点。`design`=跑到技术方案；`code`=跑到编码；`test`=全链路（默认）。
 - **--tier**：深度。`standard`=完整质检+自检+测试（默认）；`simple`=简化（跳编码后自检多角色、测试简化）；`trivial`=仅需求对齐+编码（跳质检、自检、测试）。
 
 ## 阶段与调度（5 阶段）
 
-1. **需求对齐**（product-owner）→ spec.md
-2. **方案+质检**（architect，独立会话门控）→ 先质检 spec（check_reports/check.summary.md），FAIL 则止；通过则出 plan.md
+1. **需求对齐**（product-owner）→ 需规 story（产品视角，落项目 `docs/requirements/.../story-*.md`）
+2. **方案+质检**（architect，独立会话门控）→ 先质检 spec（check_reports/check.summary.md），FAIL 则止；通过则出 plan.md + 按需产呈现详设（落项目 `docs/spec/story-*.md`）
 3. **编码**（code-developer）→ tasks.md + 前后端代码改动
 4. **编码后自检**（code-reviewer，独立会话门控）→ check_reports/code-review.md；block 则返工
 5. **测试覆盖**（tester）→ test-coverage.md
@@ -46,19 +46,28 @@ Workflow({
 
 ## 落盘产出
 
-workflow return 各阶段内容 + landing 路径。主会话在 `.claude/specs/<specId>/` 下落盘：
-- `spec.md` —— 产品视角需求规格（阶段 1 产）
-- `check_reports/check.summary.md` —— spec 质检报告（阶段 2 产，architect 质检产出）
-- `plan.md` —— 技术方案（阶段 2 产，architect 质检通过后出）
-- `tasks.md` —— 任务分解 + 代码改动清单（阶段 3 产）
-- `check_reports/code-review.md` —— 编码后自检报告，多角色（阶段 4 产）
-- `test-coverage.md` —— 测试覆盖 + AC 覆盖（阶段 5 产）
+workflow return 各阶段内容 + landing 路径。主会话分两路落盘（文档库结构来源 `docs/ainmm-docs-contents.md`，ainmm init 产，缺失则 product-owner 推断或 fallback）：
+
+**项目文档库**（需求资产，进 docs/，跟 repo 走、团队共享）：
+
+- `docs/requirements/epic-*/feature-*/story-<specId>.md` —— 需规（产品视角，product-owner 产）。落点由 product-owner 读 `docs/ainmm-docs-contents.md` + requirements-lifecycle 规约推断（归哪个 epic/feature）；项目无文档库则 fallback `.claude/specs/<specId>/spec.md`
+- `docs/spec/story-<specId>.md` —— 呈现详设（呈现视角，architect 按需产，平铺，文头反向链接 story）。spec 无呈现细节则不产
+
+**工作空间**（工程过程产物，进 .claude/specs/，不入文档库）：
+
+- `.claude/specs/<specId>/check_reports/check.summary.md` —— spec 质检报告（architect 质检产出）
+- `.claude/specs/<specId>/plan.md` —— 技术方案（architect 质检通过后出）
+- `.claude/specs/<specId>/tasks.md` —— 任务分解 + 代码改动清单（code-developer 产）
+- `.claude/specs/<specId>/check_reports/code-review.md` —— 编码后自检报告，多角色（code-reviewer 产）
+- `.claude/specs/<specId>/test-coverage.md` —— 测试覆盖 + AC 覆盖（tester 产）
+
+> 需规与详设是项目文档资产，必须进项目文档库（组织全局视角），不散落工作空间；工程产物是开发过程记录，落工作空间即可。文档库结构由 `/ainmm:init` 产 `docs/ainmm-docs-contents.md` 描述，引擎读它落盘——插件协作。
 
 ## 执行规则
 
 1. **顺序执行 + 门控**：阶段 2 spec 质检 FAIL 不进编码；阶段 4 block 需返工。
 2. **agent 不碰文件**：每个 agent 经 schema 返回内容，不调 Write；主会话落盘。
-3. **规则来自我们自己的 skill**：所有 agent 调 Skill 工具加载对应插件的 skill（如 `product-design:product-design-method`、`java:java-coding-style`、`react:react-coding-method`、`ainmm:project-rules`），不凭记忆、不读项目本地 rules（公共插件不绑项目本地文件）。
+3. **规则来自我们自己的 skill + 项目 rules 实例化**：通用方法论由 agent 调 Skill 工具加载对应插件 skill（`product-design:product-design-method`、`java:java-coding-style`、`react:react-coding-method`、`ainmm:project-rules` 等），不凭记忆；feature-e2e-dev 是端到端引擎（非通用 skill），跑在已被 ainmm init 的具体项目里，agent 额外读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目特化陷阱、collaboration-contract 拿协作契约）拿项目特化实例化——存在则读、缺失跳过、不凭记忆（同 AGENTS.md 模式；通用方法论在 skill 不丢，见 known-bad-patterns 例外条款）。
 4. **置信度路由**：每阶段 agent 返回 confidence；低置信度处暂停问用户。
 5. **失败兜底**：任一 agent 未返回，workflow 记录已完成的阶段产出并结束，不强行继续。
 
@@ -66,5 +75,5 @@ workflow return 各阶段内容 + landing 路径。主会话在 `.claude/specs/<
 
 1. 解析 `$ARGUMENTS` 得 specId + to + tier；specId 无则问用户。
 2. 触发 workflow（或 fallback 顺序调 agent）。
-3. 收 workflow return，主会话落盘到 `.claude/specs/<specId>/`。
-4. 输出汇总：各阶段 verdict + 落盘路径清单。
+3. 收 workflow return，按 landing 分两路落盘：需规与呈现详设落项目文档库（landing.storyPath / landing.specDesignPath），工程产物落工作空间 `.claude/specs/<specId>/`。
+4. 输出汇总：各阶段 verdict + 落盘路径清单（区分文档库 / 工作空间）。
