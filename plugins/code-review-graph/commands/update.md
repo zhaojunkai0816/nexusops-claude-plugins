@@ -110,4 +110,4 @@ bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
 - 不要对态 A 仓库做任何操作(幂等核心)。
 - 不要自动 unregister 配置里删除的仓库(可能别的项目用,只提示)。
 - 不要改 `~/.code-review-graph/` 全局配置文件。
-- 不要 kill MCP serve(传 repo_root 参数即可)。
+- 不要 kill MCP serve(MCP 工具传 `repo_root=<子仓库绝对路径>` 即可路由,无需重启;详见插件 README §FAQ Q1——MCP 返回 0 节点多半是没传 `repo_root`,不是 serve 进程问题)。

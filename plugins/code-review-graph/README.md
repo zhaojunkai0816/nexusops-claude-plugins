@@ -95,6 +95,71 @@ bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 
 安装器读 `.claude/code-review-graph.yaml`，列出将装的仓库清单等 y/n 确认后，把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行权限。幂等——重复跑覆盖为最新版本，只碰配置内仓库，不动其他项目。`/code-review-graph:setup` 与 `/code-review-graph:update` 调用时传 `--yes` 跳过确认（非交互场景）。
 
+## MCP 工具使用（写入端 vs 读取端分离）
+
+本插件只管**写入端**（git hook 提交即更新子仓库图谱）。**读取端**是 MCP server（`code-review-graph serve`，通常经项目 `.mcp.json` 配置），两者职责分离：
+
+| 层 | 职责 | 触发 | 配置 |
+| --- | --- | --- | --- |
+| 写入端（本插件） | commit 后增量更新子仓库图谱 | git post-commit hook | 各子仓库 `.git/hooks/post-commit` |
+| 读取端（MCP serve） | AI 调 `detect_changes`/`query_graph` 等查图谱 | MCP 工具调用 | 项目 `.mcp.json` |
+
+> 插件不碰 `.mcp.json`、不启动 MCP server——那是项目侧配置。插件只保证图谱建好并随提交更新，MCP 能否查到取决于调用时是否传对 `repo_root`（见 FAQ Q1）。
+
+## FAQ（常见问题）
+
+### Q1: CRG MCP 工具返回源码片段但 0 changed/impacted nodes，是插件坏了吗？
+
+**不是。** 这是最常见问题，根因是调 MCP 工具**没传 `repo_root`**。
+
+CRG 2.3.6 的 `serve` 子命令**单 repo 绑定**——项目 `.mcp.json` 里 `cwd` 通常是工作区根，MCP server 默认 `repo_root=.` 连**工作区根目录**的 `.code-review-graph/graph.db`。但多仓库模式下，工作区根不是任何单一代码仓库，那个 DB 是空库（0 节点）；各子仓库图谱建在 `<子仓库>/.code-review-graph/graph.db`，MCP server 默认**不读**。
+
+- `detect_changes`/`get_review_context` 会从 git diff 拿到**源码片段**（不依赖图谱），但查节点时落空 → **源码片段 + 0 nodes**
+- **修法**：调任何 CRG MCP 工具都显式传 `repo_root=<子仓库绝对路径>`（查哪个仓传哪个），MCP 即刻路由到该仓图谱
+
+```text
+list_graph_stats_tool(repo_root="/path/to/your/repo")        ← 验证连通
+detect_changes_tool(repo_root="/path/to/your/repo", ...)      ← 查改动
+query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
+```
+
+> 例外：`cross_repo_search_tool` 跨库搜索**不需要** `repo_root`（它在全部已注册仓库图谱上联合搜，结果带 `repo` 标注）。
+
+### Q2: 传了 `repo_root` 仍返回 0 节点？
+
+按序排查：
+
+1. **该子仓库没 build** —— `register` 只写注册表，不建图。在子仓库目录跑 `code-review-graph build`（或 `code-review-graph build --repo <path>`）。`update` 建不了空图，首次必须 `build`。
+2. **MCP server 进程缓存旧连接** —— 重开 IDE 会话 / 重连 MCP server。
+3. **`repo_root` 路径写错** —— 用绝对路径，确认 `<path>/.code-review-graph/graph.db` 存在且文件大小 >0。
+
+跑 `/code-review-graph:doctor` 可一键诊断（含第⑤项 MCP 读取端验证）。
+
+### Q3: `build` 和 `update` 有什么区别？为什么 `update` 建不了空图？
+
+| 命令 | 语义 | 何时用 |
+| --- | --- | --- |
+| `build --repo <path>` | **全量首次建图**（解析所有文件 → 建节点/边） | 空库 → 有图；首次接入、或图彻底坏了重建 |
+| `update --repo <path>` | **增量更新**（只重解析 git diff 改动的文件） | 已有图的日常刷新；未提交改动想进图谱时手动跑 |
+
+`update` 只处理"变化"，空库没有基线，所以建不了图——首次必须 `build`。`/code-review-graph:setup` 已封装 `register + build`；日常 commit 由 git hook 自动 `update --skip-flows`。
+
+### Q4: 还需要 daemon 吗？
+
+**写入端不需要**（git hook 已覆盖）。**读取端**：CRG 2.3.6 的 `serve` 是 MCP server 进程本身，不依赖 daemon；daemon（`code-review-graph daemon start`）是另一套（后台轮询更新），与本插件 git hook 机制**并存但不必需**。本插件设计上**不用 daemon**——git hook 提交即更新，时点更明确（见"设计要点"）。
+
+> 若项目 Taskfile 封了 `code-review-graph:up` 起 daemon，那是该项目的额外配置，非本插件要求。daemon 停了不影响 MCP 查询（查询读的是静态 DB 文件，daemon 只管写入）。
+
+### Q5: 图谱数据存在哪？删了会怎样？
+
+每个子仓库的图谱在 `<子仓库>/.code-review-graph/graph.db`（SQLite）。工作区根也可能有一个 `.code-review-graph/graph.db`（MCP serve 在根启动时连它，多仓模式下通常是空库）。daemon 配置在 `~/.code-review-graph/`（registry.json/watch.toml/daemon-state.json/logs），**不存图谱数据**。
+
+删 `<子仓库>/.code-review-graph/graph.db` → 该仓图谱丢失，需重新 `build`。不影响其他仓、不影响源码。
+
+### Q6: 新仓库怎么加入？
+
+三步走（缺一不可）：① `code-review-graph register <path> --alias <name>`（写注册表）→ ② `cd <path> && code-review-graph build`（建图）→ ③ 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook。或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build） / `/code-review-graph:update`（配置变更后幂等同步）。
+
 ## 设计要点
 
 - **git hook 触发，不用 daemon**：提交即更新本仓库图谱，时点明确；不依赖 daemon 轮询（漏检/误报），也不依赖 PostToolUse hook（宿主注入不可控）。
