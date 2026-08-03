@@ -59,6 +59,18 @@ test -x <repo>/.git/hooks/post-commit && echo OK || echo MISSING
 - ❌ 有缺 → 建议:跑安装器 `bash <插件路径>/hooks/scripts/install-git-hooks.sh` 一键补齐
 - ⚠️ 存在但非本插件版本(内容不含 `code-review-graph update --skip-flows`)→ 提示可能被其他工具覆盖,重跑安装器覆盖为本插件版本
 
+### ⑤ MCP 读取端验证(高频踩坑,必检)
+
+前三项查"写入端"(图谱建好没、hook 装没),本项查"读取端"——MCP server 能否真查到已建的图谱。这是"CRG 返回源码片段但 0 changed/impacted nodes"的核心诊断点。
+
+对配置里每个子仓库,调 MCP `list_graph_stats_tool` **显式传 `repo_root=<子仓库绝对路径>`**:
+
+- ✅ 返回的 `files_count` / `total_nodes` 与 ③ 的 CLI `status` 一致 → MCP 读取端通
+- ❌ 返回 0 节点(0 files / 0 nodes) → **没传 `repo_root`**(MCP server 默认连工作区根的空库)。修法:调任何 CRG MCP 工具都必须传 `repo_root=<子仓库绝对路径>`,见项目 `CLAUDE.md` §MCP Tools 硬约束 + `code-review-graph-guide.md` §子仓库路径速查表
+- ❌ 传了 `repo_root` 仍 0 节点 → 该子仓库没 build(回 ③ 修),或 MCP server 进程缓存旧连接(重开会话)
+
+> 根因:CRG 2.3.6 的 `serve` 单 repo 绑定,`.mcp.json` 的 `cwd` 是工作区根,MCP 默认 `repo_root=.` 连根目录空库;各子仓库图谱建在 `<子仓库>/.code-review-graph/graph.db`,MCP 不读。不传 `repo_root` = 白调。
+
 ## 输出格式
 
 给一个表格:
@@ -69,8 +81,9 @@ test -x <repo>/.git/hooks/post-commit && echo OK || echo MISSING
 | ② 子仓库已注册 | ✅/❌ | 缺:xxx |
 | ③ 图谱非空 | ✅/❌ | 各仓库节点数 / Last updated |
 | ④ git hook 已装 | ✅/❌ | 缺:xxx |
+| ⑤ MCP 读取端 | ✅/❌ | 各仓库 MCP 查到的节点数(应与③一致) |
 
-末尾给"下一步"建议:全绿则"CRG 健康,提交代码即自动更新图谱";有 ❌ 则列出修复命令(优先建议 `/code-review-graph:setup` 一键修,或单独跑安装器补 hook)。
+末尾给"下一步"建议:全绿则"CRG 健康,提交代码即自动更新图谱,调 MCP 记得传 repo_root";有 ❌ 则列出修复命令(优先建议 `/code-review-graph:setup` 一键修,或单独跑安装器补 hook;⑤❌ 则提示调 MCP 工具传 repo_root)。
 
 ## 不要做
 

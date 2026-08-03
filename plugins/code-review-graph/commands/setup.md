@@ -56,23 +56,29 @@ bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
 
 ### ④ 验证(必须全过才算接入成功)
 
-并行验证三项:
+并行验证四项:
 
 1. **注册表**:`code-review-graph repos` 输出含本次接入的仓库路径。
 2. **图谱非空**:`code-review-graph status --repo <path>` 对每个子仓库,文件数 >0、节点数 >0、语言正确(Java 仓库应有 java,React 应有 tsx/typescript)。
 3. **git hook 已装**:每个子仓库 `.git/hooks/post-commit` 存在且可执行。
-4. **MCP 工具可查**:调 MCP `list_graph_stats_tool` 传 `repo_root=<path>`,确认返回的 files_count 与 CLI `status` 一致(踩坑:MCP 不传 repo_root 会锁旧仓库上下文)。
+4. **🔴 MCP 读取端可查(必检,高频踩坑)**:对每个子仓库,调 MCP `list_graph_stats_tool` **显式传 `repo_root=<子仓库绝对路径>`**,确认返回的 `files_count` 与第 2 项 CLI `status` 一致。
+
+   - **踩坑**:不传 `repo_root` 时 MCP server 默认连工作区根的空库(`.mcp.json` 的 `cwd` 是工作区根,`serve` 单 repo 绑定),返回 0 节点——这是"CRG 返回源码片段但 0 changed/impacted nodes"的根因,不是插件 bug。
+   - **硬约束**:此后调任何 CRG MCP 工具(`detect_changes`/`get_review_context`/`query_graph`/...)都必须传 `repo_root=<子仓库绝对路径>`,查哪个仓传哪个。路径速查见项目 `code-review-graph-guide.md` §子仓库路径速查表;规范见项目 `CLAUDE.md` §MCP Tools 硬约束 + `known-bad-patterns.md`「CRG MCP 工具不传 repo_root → 0 nodes」。
+   - 传了 `repo_root` 仍 0 节点 → 该仓没 build(回第 2 项修);MCP server 缓存旧连接则重开会话。
 
 ### ⑤ 交付小结
 
 给用户一个表:每个子仓库一行(路径 / 文件数 / 节点数 / 边数 / 语言),git hook 状态一行,总接入仓库数。说明自此提交代码会自动增量更新该仓库图谱。
+
+**末尾必须提醒用户(及后续 AI 会话)一条硬约束**:此后调任何 CRG MCP 工具都必须传 `repo_root=<子仓库绝对路径>`,否则 MCP server 连工作区根空库返回 0 节点。把项目 `code-review-graph-guide.md` §子仓库路径速查表的链接给用户。
 
 ## 失败处理
 
 - `register` 报已存在 → 跳过该仓库的 register,仍需 build。
 - `build` 报错 → 看是否 base 未装(Java 项目消费 nexusops-base 快照需先 `mvn install`),或仓库路径无源码。
 - 安装器报"非 git 仓库" → 该子目录不是独立 git repo,跳过(不装 hook)。
-- MCP `list_graph_stats` 仍显示旧仓库 → 传 `repo_root` 参数绕过(serve 进程锁上下文,不必 kill)。
+- MCP `list_graph_stats` 不传 `repo_root` 返 0 节点 → **必传 `repo_root=<子仓库绝对路径>`**(serve 进程锁工作区根上下文,传参路由即可,不必 kill);详见第 ④ 项踩坑说明。
 
 ## 不要做
 
