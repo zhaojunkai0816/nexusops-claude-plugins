@@ -24,9 +24,15 @@
 
 > Java 后端无 lint-staged/eslint，lint 靠 Gate1 编译 + Gate2 架构审查（code-review-graph `detect_changes`）。若项目接了 spotless/checkstyle，可在 pre-commit 追加 `mvn spotless:check`。
 
+### 浏览器扩展项目（manifest.json）
+
+| 校验项 | 触发条件 | 通过标准 | 接入方式 |
+| --- | --- | --- | --- |
+| 版本号 + CHANGELOG 同步 | staged 含产品代码（`src/*.js`） | `manifest.json`（`version` 字段）+ `CHANGELOG.md` 必须同步 staged | `.githooks/pre-commit` + `git config core.hooksPath .githooks` |
+
 ### 校验脚本逻辑
 
-`git diff --cached --name-only` 取 staged 文件 -> grep 产品代码正则（`(^|/)src/main/.*\.(java|kt)$` 或 `(^|/)src/.*\.(ts|tsx)$`，排除 test/spec/d.ts）-> 命中则检查 CHANGELOG + 版本文件是否也在 staged 列表 -> 缺则 `exit 1` 拦截。项目侧复制 [scripts/check-version-bump.sh](scripts/check-version-bump.sh) 到 `scripts/` 即可。
+`git diff --cached --name-only` 取 staged 文件 -> grep 产品代码正则（`(^|/)src/main/.*\.(java|kt)$` 或 `(^|/)src/.*\.(ts|tsx|js|jsx)$`，排除 test/spec/d.ts）-> 命中则检查 CHANGELOG + 版本文件（`pom.xml` / `package.json` / `manifest.json`）是否也在 staged 列表 -> 缺则 `exit 1` 拦截。项目侧复制 [scripts/check-version-bump.sh](scripts/check-version-bump.sh) 到 `scripts/` 即可。
 
 ## Gate 1 - 编译 / 类型
 
