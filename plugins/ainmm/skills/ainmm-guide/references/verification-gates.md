@@ -3,7 +3,20 @@
 > 把项目已有的验证手段显式映射到 AINMM 的 Gate1-4，让人与 AI 都清楚**「改完跑什么、什么算过」**。
 > 配合陷阱清单（[java.md](java.md) / [react.md](react.md) / [pytest.md](pytest.md) / [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 
-## Gate 1 — 编译 / 类型
+## Gate 0 - 提交前门禁（pre-commit hook）
+
+提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
+
+| 校验项 | 触发条件 | 通过标准 | 接入方式 |
+| --- | --- | --- | --- |
+| 版本号 + CHANGELOG 同步 | staged 文件含产品代码（`src/main/*` / `src/*.ts/tsx`，排除 test/spec/d.ts） | `CHANGELOG.md` + 版本文件（`pom.xml`/`package.json`）必须同步 staged | husky pre-commit（前端）/ `.githooks` + `git config core.hooksPath .githooks`（后端无 npm） |
+| lint + format | staged 文件 | eslint/prettier 零错（lint-staged 增量处理） | husky pre-commit + lint-staged |
+
+> 版本号规则见项目 `versioning.md`：feat/fix/refactor/perf 必须 bump 版本 + 写 CHANGELOG（同一次提交）。纯文档/脚本/配置/测试文件不触发版本校验。
+>
+> 校验脚本逻辑：`git diff --cached --name-only` 取 staged 文件 -> grep 产品代码正则 -> 命中则检查 CHANGELOG + 版本文件是否也在 staged 列表 -> 缺则 `exit 1` 拦截。脚本放项目 `scripts/check-version-bump.sh`。
+
+## Gate 1 - 编译 / 类型
 
 最低门槛：代码能编译通过、类型正确。
 
@@ -63,7 +76,7 @@ DDD 分层合规、无循环依赖、不违反陷阱清单（[java.md](java.md) 
 
 ## 默认改动后的最小验证集
 
-- 纯后端：Gate1（`mvn compile`）→ Gate2（`detect_changes`）→ 触及逻辑则 Gate3
-- 纯前端：Gate1（`type-check` + `lint`）→ Gate2（rules 自检 + 图谱）
+- 纯后端：Gate0（pre-commit 自动）-> Gate1（`mvn compile`）-> Gate2（`detect_changes`）-> 触及逻辑则 Gate3
+- 纯前端：Gate0（pre-commit 自动）-> Gate1（`type-check` + `lint`）-> Gate2（rules 自检 + 图谱）
 - 跨端 / 接口变更：补 Gate4（pytest 对应 marker）
 - 改项目 base（若有）：先 `install` base，再验依赖它的服务
