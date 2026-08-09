@@ -5,16 +5,28 @@
 
 ## Gate 0 - 提交前门禁（pre-commit hook）
 
-提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
+提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。参考脚本：[scripts/check-version-bump.sh](scripts/check-version-bump.sh)。
+
+### 前端项目（React / Node.js）
 
 | 校验项 | 触发条件 | 通过标准 | 接入方式 |
 | --- | --- | --- | --- |
-| 版本号 + CHANGELOG 同步 | staged 文件含产品代码（`src/main/*` / `src/*.ts/tsx`，排除 test/spec/d.ts） | `CHANGELOG.md` + 版本文件（`pom.xml`/`package.json`）必须同步 staged | husky pre-commit（前端）/ `.githooks` + `git config core.hooksPath .githooks`（后端无 npm） |
-| lint + format | staged 文件 | eslint/prettier 零错（lint-staged 增量处理） | husky pre-commit + lint-staged |
+| lint + format | staged 的 `src/*.ts/tsx`（排除 test/spec/d.ts） | eslint/prettier 零错（lint-staged 增量处理） | husky pre-commit + lint-staged |
+| 版本号 + CHANGELOG 同步 | staged 含产品代码 | `package.json`（version 字段）+ `CHANGELOG.md` 必须同步 staged | husky pre-commit 追加 `bash scripts/check-version-bump.sh` |
 
 > 版本号规则见项目 `versioning.md`：feat/fix/refactor/perf 必须 bump 版本 + 写 CHANGELOG（同一次提交）。纯文档/脚本/配置/测试文件不触发版本校验。
->
-> 校验脚本逻辑：`git diff --cached --name-only` 取 staged 文件 -> grep 产品代码正则 -> 命中则检查 CHANGELOG + 版本文件是否也在 staged 列表 -> 缺则 `exit 1` 拦截。脚本放项目 `scripts/check-version-bump.sh`。
+
+### Java 后端项目（Maven / Spring Boot）
+
+| 校验项 | 触发条件 | 通过标准 | 接入方式 |
+| --- | --- | --- | --- |
+| 版本号 + CHANGELOG 同步 | staged 含产品代码（`src/main/*.java`，正则适配 Maven 多模块 `**/src/main/`） | `pom.xml`（`<version>` 标签）+ `CHANGELOG.md` 必须同步 staged | `.githooks/pre-commit` + `git config core.hooksPath .githooks`（后端无 npm，不用 husky） |
+
+> Java 后端无 lint-staged/eslint，lint 靠 Gate1 编译 + Gate2 架构审查（code-review-graph `detect_changes`）。若项目接了 spotless/checkstyle，可在 pre-commit 追加 `mvn spotless:check`。
+
+### 校验脚本逻辑
+
+`git diff --cached --name-only` 取 staged 文件 -> grep 产品代码正则（`(^|/)src/main/.*\.(java|kt)$` 或 `(^|/)src/.*\.(ts|tsx)$`，排除 test/spec/d.ts）-> 命中则检查 CHANGELOG + 版本文件是否也在 staged 列表 -> 缺则 `exit 1` 拦截。项目侧复制 [scripts/check-version-bump.sh](scripts/check-version-bump.sh) 到 `scripts/` 即可。
 
 ## Gate 1 - 编译 / 类型
 
