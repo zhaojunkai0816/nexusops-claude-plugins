@@ -7,7 +7,7 @@
 | 类别 | 位置 | 性质 | update 怎么维护 |
 | --- | --- | --- | --- |
 | **消费者项目上下文** | 项目根 `AGENTS.md`/`MEMORY.md`/`docs`、项目 `.claude/memory/` | 项目自己真实在用 | 漂移检测 + 修正 |
-| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns 红线精选/memory-convention）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
+| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/versioning/collaboration-contract/known-bad-patterns 红线精选/memory-convention）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
 | **ainmm 插件自带 reference** | `plugins/ainmm/skills/ainmm-guide/references/` + `commands/references/` + SKILL.md/README | 跨项目方法论骨架+常见技术栈范例 | 一致性自动修 + 语义只标记 |
 
 **红线**：插件 reference 不复制全文当项目 rules；项目 rules 不被 update 自动改语义。

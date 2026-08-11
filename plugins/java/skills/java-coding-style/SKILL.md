@@ -33,6 +33,8 @@ user-invocable: false
 
 任一 Gate 红即返工当前批，不进下一批——攒着改到最后一起验证，定位成本指数级上升。
 
+> 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。项目真实命令以 `.claude/rules/verification-gates.md`（ainmm:init 填实）为准。
+
 ## 三、base 依赖处理（项目若有 nexusops-base）
 
 - base 改动先 `mvn install -DskipTests` 再编译下游，否则下游拿到旧 jar（**为什么**：下游编译从本地 .m2 拉 base，不 install 则拉到上一版，代码看着对编译却报符号缺失 / 行为是旧的）

@@ -21,7 +21,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 | 类型 | 命令 | 作用 |
 | --- | --- | --- |
-| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（4 个，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成） |
+| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ 落地 Gate0 版本门禁脚本（check-version-bump.sh） |
 | command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
 | skill | `ainmm:ainmm-guide` | AINMM 方法论三合一（`user-invocable: false`，Claude 自动加载按意图自选）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径；③ 规范——协作契约/memory/版本/Gate/known-bad-patterns |
 
@@ -54,7 +54,8 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - [level-thresholds.md](skills/ainmm-guide/references/level-thresholds.md) —— 等级↔雷达图阈值映射
 - [paths.md](skills/ainmm-guide/references/paths.md) —— ML1→ML5 逐级提升路径
 - [collaboration-contract.md](skills/ainmm-guide/references/collaboration-contract.md) —— 协作契约全文
-- [verification-gates.md](skills/ainmm-guide/references/verification-gates.md) —— Gate1-4 命令与判定（项目专属命令按实际替换）
+- [verification-gates.md](skills/ainmm-guide/references/verification-gates.md) —— Gate0-4 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
+- [versioning.md](skills/ainmm-guide/references/versioning.md) —— 版本管理（SemVer + 开发期 bump 纪律，配 [scripts/check-version-bump.sh](skills/ainmm-guide/references/scripts/check-version-bump.sh) 门禁脚本）
 - 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
   - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
