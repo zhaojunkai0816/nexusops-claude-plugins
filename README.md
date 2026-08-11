@@ -27,7 +27,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [devops](plugins/devops/) | devops-engineer | devops-method |
 | [junit](plugins/junit/) | （纯 skill，无 agent） | junit（JUnit5 写法） |
-| [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率） |
+| [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率：maven 接入/报告/门禁）+ jacoco-cli（nexusops-jacoco CLI：解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流） |
 
 ### 端到端引擎（workflow 编排聚合 agent + loop 飞轮）
 
