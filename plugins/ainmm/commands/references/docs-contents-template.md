@@ -1,13 +1,13 @@
 # docs/ainmm-docs-contents.md 文档库结构索引模板
 
-> init 生成"文档库结构索引"时参照。这个索引文件是 ainmm 与 feature-e2e-dev 的**协作交接点**：init 产它描述本项目文档库长啥样、各类产物往哪落，feature-e2e-dev workflow 读它决定需规/详设落盘路径。
+> init 生成"文档库结构索引"时参照。这个索引文件描述本项目文档库长啥样、各类产物往哪落，供后续需求开发工作流落盘需规/详设时读。
 > 占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实结构则替换占位符。
 
 ## 为什么有这个文件
 
-feature-e2e-dev 引擎跑需求时会产出需规（story）、呈现详设（spec）、工程产物（plan/tasks/review/test）。前三者是**项目文档资产**，该进项目文档库（`docs/`），不散落工作空间（`.claude/specs/`）；工程产物是过程记录，落工作空间即可。
+需求开发工作流跑需求时会产出需规（story）、呈现详设（spec）、工程产物（plan/tasks/review/test）。前三者是**项目文档资产**，该进项目文档库（`docs/`），不散落工作空间（`.claude/specs/`）；工程产物是过程记录，落工作空间即可。
 
-但每个项目的文档库结构不完全一样（目录名、命名前缀、是否分 epic-feature-story），引擎不能假设统一结构。所以由 ainmm init 扫项目 `docs/` 现状，把**本项目实际的文档库结构与落点约定**写进 `docs/ainmm-docs-contents.md`，引擎读它按项目实际落盘。
+但每个项目的文档库结构不完全一样（目录名、命名前缀、是否分 epic-feature-story），工作流不能假设统一结构。所以由 ainmm init 扫项目 `docs/` 现状，把**本项目实际的文档库结构与落点约定**写进 `docs/ainmm-docs-contents.md`，工作流读它按项目实际落盘。
 
 **这个文件只描述"本项目文档库长啥样/东西往哪落"，不复制文档体系规约**。详细规约（requirements/spec/architecture 各自放什么、什么视角、怎么命名、怎么互链）查 `product-design:product-design-method` skill 的 references/requirements-lifecycle.md——那是规约真相源，本文件只描述本项目实际结构 + 指向规约。
 
@@ -16,7 +16,7 @@ feature-e2e-dev 引擎跑需求时会产出需规（story）、呈现详设（sp
 ```markdown
 # 文档库结构索引
 
-> 本文件描述本项目文档库结构与各类文档落点，供 feature-e2e-dev 引擎落盘需规/详设时读。
+> 本文件描述本项目文档库结构与各类文档落点，供后续需求开发工作流落盘需规/详设时读。
 > 文档体系规约（requirements/spec/architecture 各自放什么、什么视角、命名、互链）查 `product-design:product-design-method` skill 的 references/requirements-lifecycle.md——本文件只描述本项目实际结构 + 落点约定，不重复规约。
 
 ## 目录结构
@@ -49,7 +49,7 @@ feature-e2e-dev 引擎跑需求时会产出需规（story）、呈现详设（sp
 
 - 路径形态：`architecture/<子系统或域>/<主题>.md`（按子系统组织）
 - 视角：技术蓝图，跨多个 epic/feature
-- 引擎一般不产架构文档（归架构师人工/架构评审），只在 plan.md 里引用既有架构
+- 工作流一般不产架构文档（归架构师人工/架构评审），只在 plan.md 里引用既有架构
 
 ### 工程产物 → .claude/specs/<specId>/（工作空间，不入文档库）
 
@@ -64,7 +64,7 @@ feature-e2e-dev 引擎跑需求时会产出需规（story）、呈现详设（sp
 ## init 生成时的判定
 
 - **已有 `docs/` 且有 requirements/spec 等子目录**：扫实际结构填实——列实际 epic/feature 清单、实际目录名、实际命名前缀（如项目用 `story-` 还是 ` Story-`）。不臆造，按 `docs/` 真实长啥样写。
-- **没有 `docs/`**：按规约骨架建空目录（`docs/requirements/`、`docs/spec/`、`docs/architecture/`、`docs/backlog/` 各一个 `.gitkeep`）+ 本文件写"标准结构约定"（让后续 feature-e2e-dev 照着落，落第一个需求时自然建起 epic-feature-story）。
+- **没有 `docs/`**：按规约骨架建空目录（`docs/requirements/`、`docs/spec/`、`docs/architecture/`、`docs/backlog/` 各一个 `.gitkeep`）+ 本文件写"标准结构约定"（让后续需求开发工作流照着落，落第一个需求时自然建起 epic-feature-story）。
 - **已有 `docs/ainmm-docs-contents.md`**：不覆盖（同 init 一贯原则），`--force` 才重生成。
 - **占位符原则**：扫到的填实，扫不到的留 `<按项目实际填>`，不臆造。
 

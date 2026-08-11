@@ -32,7 +32,7 @@
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 成熟度框架：init 初始化上下文骨架 + 产文档库结构索引（ainmm-docs-contents.md，供 feature-e2e-dev 引擎落盘需规/详设）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ update 增量同步漂移 + ainmm-guide skill 三合一（评估 ML1-ML5 / 提升路径 / 协作规范）。借鉴 AINMM 框架",
+      "description": "AI Native 成熟度框架：init 初始化上下文骨架 + 产文档库结构索引（ainmm-docs-contents.md，供后续需求开发工作流落盘需规/详设）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ update 增量同步漂移 + ainmm-guide skill 三合一（评估 ML1-ML5 / 提升路径 / 协作规范）。借鉴 AINMM 框架",
       "version": "0.5.0"
     },
     {

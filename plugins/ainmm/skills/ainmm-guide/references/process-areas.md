@@ -115,4 +115,4 @@
 - SP5.7 虚拟 Monorepo 运行：AI 上下文从代码扩展到产品/设计/运维文档。
 - SP5.8 组织级 AI Native 能力：人员轮岗不影响 AI 协作能力，能力成为组织资产。
 
-> **落地参考**：本仓库 `feature-e2e-dev` 插件的 `e2e-loop` skill（hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形——把"经验沉淀"做成"飞轮反哺"。
+> **落地参考**：把"经验沉淀"做成"飞轮反哺"（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形。

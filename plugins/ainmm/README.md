@@ -67,11 +67,11 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - **init 探索填实，不复制空模板**：机制 rules 由 init 扫项目代码库提取真实技术栈/命令/陷阱填实（如检测 Spring Boot 3 → 写 javax→jakarta 陷阱；扫 pom.xml → 填真实 mvn 命令），扫不到才留 `<按项目实际填>` 占位符。不是留空模板让用户自己填。陷阱走三层：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），`.claude/pitfalls/<stack>-pitfalls.md` 放完整清单（按需读）。
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 init 填实到项目 `.claude/rules/`，不在插件 reference 里。
-- **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给 feature-e2e-dev 引擎 agent 执行时消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
+- **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
 
-## 与 feature-e2e-dev 的协作闭环
+## 与需求开发工作流的协作
 
-每个项目先 `/ainmm:init` 初始化上下文骨架 + 机制 rules，`/feature-e2e-dev:start` 引擎跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
+每个项目先 `/ainmm:init` 初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
 
 ```
 /ainmm:init          → 生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
@@ -80,12 +80,12 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
         ↓
 /ainmm:ainmm-guide(提升)  → 给补短板路径
         ↓
-/feature-e2e-dev:start <需求> → 各 agent 读 AGENTS.md/MEMORY + 项目 .claude/rules/ 拿项目特化（Gate 命令/陷阱/契约）+ 加载 ainmm:project-rules 等 skill 拿通用方法论
+需求开发工作流跑需求  → 各 agent 读 AGENTS.md/MEMORY + 项目 .claude/rules/ 拿项目特化（Gate 命令/陷阱/契约）+ 加载各栈 skill 拿通用方法论
         ↓
 /ainmm:update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
-**关键区分**：e2e agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化，存在则读、缺失跳过、不凭记忆）；**通用方法论**在 `ainmm:project-rules` / `java:*` / `pytest:*` 等skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。项目 rules 是 ainmm init 填实的"项目对通用规则的实例化"，agent 读它拿项目特化事实——两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化，存在则读、缺失跳过、不凭记忆）；**通用方法论**在 `ainmm:project-rules` / `java:*` / `pytest:*` 等 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。项目 rules 是 ainmm init 填实的"项目对通用规则的实例化"，agent 读它拿项目特化事实——两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
 
 ## 评估输出示例
 

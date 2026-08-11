@@ -49,7 +49,7 @@
 - 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 索引。
 - 补 `docs/README.md` 索引骨架（引用 [context-template.md](context-template.md) 的 docs/README.md 段，**不复制**）。
-- **文档库结构索引对账**：`docs/ainmm-docs-contents.md`（init 产，feature-e2e-dev 引擎读它落盘需规/详设）与 `docs/` 实际结构对账——新增了 epic/feature 目录但索引没更新、或索引列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新索引（机械同步，可自动修）。索引不存在但 `docs/` 已有结构 → 按 [docs-contents-template.md](docs-contents-template.md) 补生成。
+- **文档库结构索引对账**：`docs/ainmm-docs-contents.md`（init 产，后续需求开发工作流读它落盘需规/详设）与 `docs/` 实际结构对账——新增了 epic/feature 目录但索引没更新、或索引列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新索引（机械同步，可自动修）。索引不存在但 `docs/` 已有结构 → 按 [docs-contents-template.md](docs-contents-template.md) 补生成。
 - 标记孤儿，不删第三方参考目录。
 
 ### agents
