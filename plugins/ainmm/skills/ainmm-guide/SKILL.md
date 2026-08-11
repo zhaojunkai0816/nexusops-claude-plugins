@@ -84,7 +84,7 @@ user-invocable: false
 2. **ML5 封顶判断**：当前 ML5 → 读 [references/paths.md](references/paths.md) 的「ML5 封顶」段，转向跨项目复用与生态建设（PA5 跨域能力）。结束。
 3. **读对应提升路径段**：读 [references/paths.md](references/paths.md) 里**当前级→下一级**那一段（只读这一段）：ML1 起点 / ML1→ML2 / ML2→ML3 / ML3→ML4 / ML4→ML5。同时读 [references/ml-definitions.md](references/ml-definitions.md) 拿目标级的关键过程域 SG/SP。
 4. **结合短板就近补强**：若评估报告在，读其最弱维度（PA），按当前级别**就近补强**——在目标级的 ML 定义里找该 PA 的 SP 作为本次重点（不回退到低级别已做过的步骤）。
-5. **按转型主动拉规范细节**：涉及 Gate 升级→读 [references/verification-gates.md](references/verification-gates.md) 给具体 Gate 命令与判定；涉及契约（→ML3）→读 [references/collaboration-contract.md](references/collaboration-contract.md) 给 DbC + 置信度路由 + SOP 写法；涉及踩坑沉淀→读对应技术栈的陷阱 reference（[java.md](references/java.md) / [react.md](references/react.md) / [pytest.md](references/pytest.md) / [general.md](references/general.md)）给清单范例；涉及 memory 机制→读 [references/memory-convention.md](references/memory-convention.md) 给存放约定。
+5. **按转型主动拉规范细节**：涉及 Gate 升级→读 [references/verification-gates.md](references/verification-gates.md) 给具体 Gate 命令与判定；涉及契约（→ML3）→读 [references/collaboration-contract.md](references/collaboration-contract.md) 给 DbC + 置信度路由 + SOP 写法；涉及踩坑沉淀→读对应技术栈插件的陷阱 reference（`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`）给清单范例；通用协作陷阱读 [references/general.md](references/general.md)；涉及 memory 机制→读 [references/memory-convention.md](references/memory-convention.md) 给存放约定。
 6. **输出 + 落盘**：核心行动 + 步骤（短板维度优先加粗）+ 预期耗时 + 常见障碍 + 关键里程碑。默认落盘 `.claude/assess/evolve-plan-<当前级>-to-<下一级>.md`，用户未要求则只输出。
 
 ### 提升红线
@@ -124,7 +124,7 @@ user-invocable: false
 
 ### Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。按技术栈分文件查：[java.md](references/java.md)（Java/Spring Boot）、[react.md](references/react.md)（React/antd/Tailwind）、[pytest.md](references/pytest.md)、[general.md](references/general.md)（commit/协作/workflow 通用）（项目专属类/包名按实际栈替换）。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**按技术栈分到各栈插件**（ainmm:init 产项目侧 `.claude/rules/known-bad-patterns.md` 时从这些骨架 + 项目特化填实）：Java/Spring Boot 陷阱在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 陷阱在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 陷阱在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
 
 ### 规范分支红线
 
@@ -135,4 +135,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。按技术�
 
 ## 何时读 reference
 
-本 skill 给三分支的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）、规范全文（collaboration-contract/verification-gates/memory-convention）+ 陷阱清单（java/react/pytest/general 四个分文件）全在 `references/`，执行对应分支时按需读，不在此复制。
+本 skill 给三分支的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）、规范全文（collaboration-contract/verification-gates/memory-convention）+ 通用陷阱（general）全在 `references/`，执行对应分支时按需读，不在此复制。各技术栈的编码陷阱清单在各栈插件（`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`）。

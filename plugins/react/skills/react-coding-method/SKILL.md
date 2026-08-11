@@ -57,7 +57,7 @@ user-invocable: false
 - **事件处理函数稳定**：传给子组件的回调用 useCallback 或模块级定义，禁每次渲染新建（致子组件无谓重渲染 / useEffect 依赖抖动）。
 - **样式不硬编码**：颜色/间距走项目设计 token / 组件库变量，禁裸 `style={{color:'#xxx'}}` 硬编码（项目主题/暗色切换失效）——具体样式体系按项目既有（Grep 现状）。
 
-> 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时 Grep 项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。
+> 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时 Grep 项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。更细的栈级陷阱（Tailwind/antd/reset.css/数据精度/Vitest+jsdom 等）见 [`references/react-pitfalls.md`](references/react-pitfalls.md)。
 
 ## 七、提交规范
 

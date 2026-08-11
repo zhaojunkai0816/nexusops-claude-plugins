@@ -1,7 +1,7 @@
 # Verification Gates（验证门禁映射）
 
 > 把项目已有的验证手段显式映射到 AINMM 的 Gate1-4，让人与 AI 都清楚**「改完跑什么、什么算过」**。
-> 配合陷阱清单（[java.md](java.md) / [react.md](react.md) / [pytest.md](pytest.md) / [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
+> 配合陷阱清单（各栈插件的 pitfalls reference：`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`，加上本插件 [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 
 ## Gate 0 - 提交前门禁（pre-commit hook）
 
@@ -48,7 +48,7 @@
 
 ## Gate 2 — 架构 / 约束
 
-DDD 分层合规、无循环依赖、不违反陷阱清单（[java.md](java.md) / [react.md](react.md) / [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）。
+DDD 分层合规、无循环依赖、不违反陷阱清单（`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`，加上本插件 [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）。
 
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ DDD 分层合规、无循环依赖、不违反陷阱清单（[java.md](java.md) 
 - 三主题（antd / arco / arcoDark）切换无样式塌陷
 - 表格宽屏填满不滚、窄屏横滚且首末列固定（见 `react:react-coding-method`）
 - 状态展示「点+字+色」三件套，不只靠颜色
-- 首进无 reset.css 层叠 bug（文字变黑 → 见 [react.md](react.md) 诊断条）
+- 首进无 reset.css 层叠 bug（文字变黑 → 见 `react:react-coding-method` 的 `references/react-pitfalls.md` 诊断条）
 
 ## 默认改动后的最小验证集
 

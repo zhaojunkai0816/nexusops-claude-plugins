@@ -1,8 +1,9 @@
 # React / 前端陷阱清单
 
-> AI 不知道就会写错的前端陷阱（React 19 / antd v6 / Tailwind v4）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
-> 前端编码方法论详见 `react:react-coding-method`。
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定主题/组件/约定）由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
+> react-coding-method skill 的踩坑 reference：AI 写前端易踩的陷阱（React 19 / antd v6 / Tailwind v4）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
+> 通用（去项目特化）：项目专属（特定主题/组件/前缀/约定）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
+> 关联：前端编码方法论（feature-based / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-method` SKILL 正文。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## 样式 / Tailwind
 
@@ -37,7 +38,7 @@
 ### Snowflake ID 禁 `Number()`
 - ❌ `Number(id)` / `parseInt(id)`（19 位丢精度）
 - ✅ id 类型 `string | number`，直接当字符串用
-- **为什么**：超 `2^53`，`Number()` 截断成错误值。
+- **为什么**：超 `2^53`，`Number()` 截断成错误值。后端 Long 已 String 序列化，前端直接当字符串。
 
 ## 测试
 
@@ -49,4 +50,4 @@
   globalThis.TextEncoder = TextEncoder as unknown as typeof globalThis.TextEncoder;
   globalThis.TextDecoder = TextDecoder as unknown as typeof globalThis.TextDecoder;
   ```
-- **为什么**：jsdom 29 注入的 `TextEncoder` 返回的 `Uint8Array` 与 jsdom 的 `Uint8Array` 构造器不一致，esbuild 依赖该 invariant 崩溃。纯函数测试不 import 经 esbuild 的模块故不暴露，hook 测试一 import `@umijs/max` 即触发。Node 原生 `util.TextEncoder` 返回全局 `Uint8Array` 实例，invariant 成立。这是 vitest + jsdom 29 + 任何经 esbuild 的模块（umi/webpack 链产物）的通用陷阱，不限于本项目。配 hook 测试 mock 模式（`vi.hoisted` 提升、`@umijs/max` 顶层 mock、`importActual` 保留常量）见 `src/hooks/*.test.tsx`。
+- **为什么**：jsdom 29 注入的 `TextEncoder` 返回的 `Uint8Array` 与 jsdom 的 `Uint8Array` 构造器不一致，esbuild 依赖该 invariant 崩溃。纯函数测试不 import 经 esbuild 的模块故不暴露，hook 测试一 import `@umijs/max` 即触发。Node 原生 `util.TextEncoder` 返回全局 `Uint8Array` 实例，invariant 成立。这是 vitest + jsdom 29 + 任何经 esbuild 的模块（umi/webpack 链产物）的通用陷阱，不限于本项目。

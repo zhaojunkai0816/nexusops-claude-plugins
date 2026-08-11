@@ -55,11 +55,11 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - [paths.md](skills/ainmm-guide/references/paths.md) —— ML1→ML5 逐级提升路径
 - [collaboration-contract.md](skills/ainmm-guide/references/collaboration-contract.md) —— 协作契约全文
 - [verification-gates.md](skills/ainmm-guide/references/verification-gates.md) —— Gate1-4 命令与判定（项目专属命令按实际替换）
-- 陷阱清单按技术栈分文件（项目专属类/包名按实际替换）：
-  - [java.md](skills/ainmm-guide/references/java.md) —— Java / Spring Boot / MyBatis-Plus 陷阱
-  - [react.md](skills/ainmm-guide/references/react.md) —— React / antd / Tailwind 陷阱
-  - [pytest.md](skills/ainmm-guide/references/pytest.md) —— pytest 陷阱
-  - [general.md](skills/ainmm-guide/references/general.md) —— commit / 协作 / workflow 通用陷阱
+- 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
+  - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
+  - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
+  - `pytest:api-test-method` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
+  - [general.md](skills/ainmm-guide/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
 - [memory-convention.md](skills/ainmm-guide/references/memory-convention.md) —— memory 存放全文
 
 ## 设计取舍

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "pytest",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查。跨项目适用，agent 在 feature-e2e-dev 引擎内",
   "author": {
     "name": "zhaojunkai"
