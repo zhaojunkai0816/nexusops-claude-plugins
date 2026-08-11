@@ -1,18 +1,20 @@
 # agile-dev
 
-敏捷团队角色 agent 集。8 个角色 agent，每个 `@agile-dev:<role>` 独立可调。
+敏捷团队角色 agent 集。10 个角色 agent，每个 `@agile-dev:<role>` 独立可调。
 
 ## 这是什么
 
-一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PO 评个需求、让 uiux-designer 出个线框、让 java-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。每个 agent 跑在独立会话里，产出自然 markdown。
+一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PM 脑暴个需求、让 PO 评个优先级、让 requirements-auditor 审下需求文档、让 uiux-designer 出个线框、让 java-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。每个 agent 跑在独立会话里，产出自然 markdown。
 
-## 8 个角色
+## 10 个角色
 
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
-| [product-owner](agents/product-owner.md) | 产品负责人（PO） | `@agile-dev:product-owner` | 需求优先级决策、产出产品视角 spec（用户故事+Given-When-Then AC+业务规则+非目标）、产品方案验收 |
+| [product-owner](agents/product-owner.md) | 产品负责人（PO） | `@agile-dev:product-owner` | 领导产品组，调度多个 PM 脑暴设计需求、汇总定稿、拍板优先级、验收产品方案 |
+| [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则+非目标），多个 PM 分头出方案供 PO 对比 |
+| [requirements-auditor](agents/requirements-auditor.md) | 需求审查员 | `@agile-dev:requirements-auditor` | 独立会话对抗审需求文档是否符合规范（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 交互设计、线框/布局、设计系统（令牌+组件规格）、状态机/边界态、UX 文案、可访问性 |
-| [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | spec 质检（独立会话）、技术方案、API 契约、数据模型、技术决策 |
+| [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 业务规则漏洞审查（独立会话）+ 技术方案、API 契约、数据模型、技术决策 |
 | [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate |
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（产品/研发/SRE） |
@@ -22,9 +24,11 @@
 ## 用法
 
 ```
-@agile-dev:product-owner 帮我评下这个需求：……
+@agile-dev:product-manager 这个需求脑暴下，给我出个方案
+@agile-dev:product-owner 帮我调度 2 个 PM 出方案，汇总定稿
+@agile-dev:requirements-auditor 这段需求文档审下符不符合规范
 @agile-dev:uiux-designer 这个页面帮我出线框 + 设计令牌
-@agile-dev:architect 这段 spec 帮我质检 + 出技术方案
+@agile-dev:architect 这段定稿 spec 帮我审业务规则漏洞 + 出技术方案
 @agile-dev:java-developer 按 plan 实现 user-login 接口（DDD 四层）
 @agile-dev:react-developer 实现登录页组件，对照 uiux-designer 的线框
 @agile-dev:code-reviewer 看下当前分支的 diff 有没有问题
@@ -36,9 +40,11 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 角色分工边界
 
-- **设计工艺归 uiux-designer**：交互/线框/令牌/组件规格/状态机文案。PO 的 spec 只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer；architect 不再产呈现详设。
+- **PO 管、PM 写、auditor 审**：PO 领导产品组，**管理调度 + 汇总定稿 + 拍板**，不亲自写需求文档（归 PM）；product-manager 脑暴设计需求、写需求文档；requirements-auditor 独立对抗审需求文档是否符合规范（产品视角红线 + 文档体系）。
+- **architect 收缩聚焦技术**：需求文档先过 requirements-auditor 规范审查，architect 只审业务规则漏洞（遗漏分支/矛盾规则/未覆盖边界）+ 出技术方案，产品视角规范质检不再重复。
+- **设计工艺归 uiux-designer**：交互/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，react-developer 管 React/交互/a11y。两者按 architect 的 API 契约对接。
-- **交付链闭环**：PO（需求）→ uiux-designer（设计）→ architect（方案）→ java-developer / react-developer（实现）→ code-reviewer（自检）→ devops-engineer（部署/健康）→ tester（覆盖）。
+- **交付链闭环**：PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → requirements-auditor（规范审查）→ architect（业务规则+方案）→ java/react（实现）→ code-reviewer（自检）→ devops-engineer（部署/健康）→ tester（覆盖）。
 
 ## agent 读项目 rules
 
