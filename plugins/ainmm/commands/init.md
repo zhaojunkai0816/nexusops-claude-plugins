@@ -29,7 +29,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - 项目概览/技术栈/目录结构/关键编码约定/本地开发/禁止事项/AI 能力边界。
 - **占位符原则**：扫到的填实，扫不到的保留 `<按项目实际填>` 占位符，**不臆造**。
 - **信息分级**：「AI 不知道就会写错」的放 AGENTS.md；「只是写不够好」的放 docs/ 链接。
-- **禁止事项**：若项目已有 `.claude/rules/known-bad-patterns.md`，**仅扫其存在性 + Read 提炼前几条高频红线句**进 AGENTS.md「禁止事项」（只放提炼后的红线句，不复制全文、不改原文件、不读其规则内容作为通用知识——通用知识在 `ainmm:ainmm-guide` skill 里）。
+- **禁止事项**：若项目已有 `.claude/rules/known-bad-patterns.md`（红线精选）或 `.claude/pitfalls/`（完整清单），**仅扫其存在性 + Read 提炼 rules 版前几条高频红线句**进 AGENTS.md「禁止事项」（只放提炼后的红线句，不复制全文、不改原文件、不读其规则内容作为通用知识——通用知识在 `ainmm:ainmm-guide` skill 里）。
 
 **--force 判定**：若用户传 `--force` → 覆盖已有 AGENTS.md；否则已有 AGENTS.md 则跳过、只补缺失项（docs/ 骨架/MEMORY.md/机制 rules）。
 
@@ -50,7 +50,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 若项目 `.claude/rules/` 缺以下文件，**扫项目代码库提取真实信息生成填实版**（同 AGENTS.md 逻辑：扫真实技术栈/命令/约定填实，不臆造、不留空占位；扫不到的项才留 `<按项目实际填>`）。以 `ainmm:ainmm-guide` skill 的 references 对应文件为方法论骨架底，往里填项目实情：
 
 - **`verification-gates.md`**：扫 pom.xml/package.json/Taskfile/Makefile/pytest 配置，提取真实构建/测试命令填进 Gate1-4 命令栏（如检测到 Maven → `mvn -pl <实际模块> -am compile`；pnpm → `pnpm type-check`；poetry pytest → `poetry run pytest -m <实际 marker>`）；扫 deploy 脚本提取端口/网关入口填进 Gate4。Gate1-4 方法论骨架保留，命令栏填项目真实命令，扫不到的留 `<按项目实际填>`。
-- **`known-bad-patterns.md`**：以各技术栈插件的 pitfalls reference 为**通用范例骨架**——按检测到的技术栈读对应栈插件的陷阱 reference（Java/Spring Boot → `java:java-coding-style` 的 `references/java-pitfalls.md`；React/antd/Tailwind → `react:react-coding-method` 的 `references/react-pitfalls.md`；pytest → `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；commit/协作/workflow → `ainmm:ainmm-guide` 的 `references/general.md`），只读检测到的栈对应文件 + general.md。取对应通用陷阱，再**探索项目代码库发现项目专属陷阱**（Grep 项目真实的类/包/约定/踩坑，如项目特有的分层依赖约束、专属工具类、已知债），整理成 `❌ 错误 → ✅ 正确 → 为什么` 结构填入。**新增项目专属陷阱前与用户确认**（不臆造、用户认可才写）。检测不到对应技术栈的陷阱段不写（不硬凑）；该栈无预置范例则只生成骨架结构 + 提示「该项目技术栈无预置范例，按项目实际踩坑填」，不强求填实。
+- **`.claude/rules/known-bad-patterns.md`（红线精选 + 索引，控制在 ~100 行内）**：本文件**会话自动加载**，只放「每栈 3-5 条最致命红线 + 指向完整清单的索引」，不放陷阱全集（全集占常驻上下文不划算）。结构：① 一句话说明「完整陷阱清单在 `.claude/pitfalls/<stack>-pitfalls.md`，编码/审查涉该栈时主动读」；② 按检测到的栈，每栈挑 3-5 条「不知道就会写错、且最常踩」的红线（从对应栈插件 pitfalls reference + 项目代码库提取，`❌ 错误 → ✅ 正确 → 为什么`）；③ commit/协作/workflow 通用陷阱同样挑高频几条（来源 `ainmm:ainmm-guide` 的 `references/general.md`）。项目专属红线前与用户确认（不臆造）。**详见 [references/pitfalls-layout.md](references/pitfalls-layout.md) 的三层结构约定。**
+- **`.claude/pitfalls/<stack>-pitfalls.md`（完整陷阱清单，按需读，不自动加载）**：放`.claude/` 根下（**不放 `rules/`**——rules/ 全量自动加载，放那就失去瘦身意义）。按检测到的技术栈，每栈一个文件（`java-pitfalls.md` / `react-pitfalls.md` / `pytest-pitfalls.md` / `general-pitfalls.md`），内容是该栈**完整**陷阱清单：以对应栈插件 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `pytest:api-test-method` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-guide` 的 `references/general.md` 为通用骨架，再**探索项目代码库发现项目专属陷阱**（Grep 项目真实的类/包/约定/踩坑，如项目特有分层依赖约束、专属工具类、已知债）填实。`❌ 错误 → ✅ 正确 → 为什么` 结构。**新增项目专属陷阱前与用户确认**。检测不到的栈不生成对应文件（不硬凑）。rules/known-bad-patterns.md 的索引指向这些文件。
 - **`collaboration-contract.md`**：纯方法论（契约四件套/置信度路由/8 阶段 SOP/偏航检测），不绑技术栈，以 `ainmm:ainmm-guide` 的 references/collaboration-contract.md 为底生成（可原样）。
 - **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引），直接生成。
 
@@ -70,8 +71,9 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ✓ MEMORY.md（生成/已存在跳过）
 ✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
 ✓ .claude/rules/collaboration-contract.md（生成/已存在跳过）
-✓ .claude/rules/known-bad-patterns.md（结合项目技术栈填实/已存在跳过）
+✓ .claude/rules/known-bad-patterns.md（红线精选 + 索引，~100 行/已存在跳过）
 ✓ .claude/rules/memory-convention.md（生成/已存在跳过）
+✓ .claude/pitfalls/<stack>-pitfalls.md（完整陷阱清单，按需读，按检测到的栈生成/已存在跳过）
 
 下一步：跑 /ainmm:ainmm-guide 让 AI 评估当前成熟度等级 + 短板，再给提升路径。
 演进后物料漂移：/ainmm:update 增量同步。
@@ -81,11 +83,11 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 红线
 
 - **不臆造**：扫不到的信息留占位符 `<按项目实际填>`，不编技术栈/命令/约定/陷阱。
-- **不碰既有 rules**：`.claude/rules/` 已有的机制文件不覆盖（--force 才重生成）；`.claude/rules/` 是项目自己的规则，init 只补缺失的机制文件，不改项目既有内容。规则通用知识在 `ainmm:ainmm-guide` skill 里。
+- **不碰既有 rules / pitfalls**：`.claude/rules/` 已有的机制文件不覆盖（--force 才重生成）；`.claude/pitfalls/` 已有的陷阱清单不覆盖。两者都是项目自己的产物，init 只补缺失的，不改项目既有内容。规则通用知识在 `ainmm:ainmm-guide` skill 里。
 - **不覆盖已有上下文**：AGENTS.md/docs/MEMORY.md 已有则默认跳过，避免破坏用户既有文档。
 - **不碰代码**：init 只建文档骨架 + 机制 rules，不改任何源代码。
 - **失败不阻塞**：扫不到某项就留占位符，不报错中断。
 
 ## 何时读 reference
 
-本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定在 [references/context-template.md](references/context-template.md)，文档库结构索引模板在 [references/docs-contents-template.md](references/docs-contents-template.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:ainmm-guide` skill 的 references（verification-gates/collaboration-contract/known-bad-patterns/memory-convention），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。
+本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定在 [references/context-template.md](references/context-template.md)，文档库结构索引模板在 [references/docs-contents-template.md](references/docs-contents-template.md)，陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 [references/pitfalls-layout.md](references/pitfalls-layout.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:ainmm-guide` skill 的 references（verification-gates/collaboration-contract/known-bad-patterns/memory-convention），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。

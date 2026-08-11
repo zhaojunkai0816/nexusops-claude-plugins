@@ -36,7 +36,7 @@
 - <例：Snowflake ID 序列化为 String>
 - <例：注释禁单行 javadoc>
 
-> 完整陷阱清单见项目 `.claude/rules/known-bad-patterns.md`（若有；若无则删本行）。
+> 完整陷阱清单按栈分文件在 `.claude/pitfalls/`（按需读），红线精选 + 索引在 `.claude/rules/known-bad-patterns.md`（自动加载）。两者若无则删本行。
 
 ## 本地开发
 
@@ -89,5 +89,5 @@
 
 - **已有 AGENTS.md**：不覆盖，提示用户"已存在，init 只补缺失项（docs/ 骨架/MEMORY.md）"。
 - **技术栈/目录结构**：扫项目实际（pom.xml/package.json/目录树）填，占位符只在扫不到时保留。
-- **禁止事项**：扫项目本地 `.claude/rules/known-bad-patterns.md` 若有，提炼前几条进 AGENTS.md「禁止事项」（但 AGENTS.md 只放提炼后的红线，不复制全文）。
+- **禁止事项**：扫项目本地 `.claude/rules/known-bad-patterns.md`（红线精选）若有，提炼前几条进 AGENTS.md「禁止事项」（但 AGENTS.md 只放提炼后的红线，不复制全文）。完整清单在 `.claude/pitfalls/`，不在 AGENTS.md 重复。
 - **不碰**：`.claude/rules/`（项目规则，init 不动）、代码文件。

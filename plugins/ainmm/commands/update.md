@@ -27,7 +27,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **memory**：`.claude/memory/*.md` 正文 + 索引（根 `MEMORY.md`，若不在根而在 `.claude/memory/` 则识别为位置漂移）；正文 frontmatter 三字段（name/description/metadata.type）是否齐；索引↔正文对账（孤儿正文、悬空索引）。
 - **rules**：`.claude/rules/*.md`（无该目录则跳过）；判每条是否仍指向项目现状存在的东西（过时检测靠 Grep 当前代码，**不读 rules 内容当通用知识**）；探索代码库发现新踩坑/新约定未被覆盖则提议新增、发现重复提议合并。**所有加减改动修改前与用户确认**——rules 是项目自定真相源，update 提议、用户认可才落盘。
 - **docs**：`docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录）；有无孤儿、有无 `docs/README.md` 索引、`docs/ainmm-docs-contents.md` 文档库结构索引与实际 `docs/` 结构是否对账（新增 epic/feature 但索引没更新 → 漂移）。
-- **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（若有）。
+- **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。
 - **claude**：根 `CLAUDE.md`——若存在且内容重复 AGENTS.md，改为指向（详见 [update-checklist.md](references/update-checklist.md)）；若不存在且 AGENTS.md 已建，可选建最小指向版。
 
 **B. 插件自带 reference 类（plugin-refs）**——只体检 ainmm 自己的文档（`plugins/ainmm/skills/ainmm-guide/` 下 SKILL.md + references、`commands/`、README）：

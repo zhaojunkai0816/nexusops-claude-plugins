@@ -124,7 +124,7 @@ user-invocable: false
 
 ### Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**按技术栈分到各栈插件**（ainmm:init 产项目侧 `.claude/rules/known-bad-patterns.md` 时从这些骨架 + 项目特化填实）：Java/Spring Boot 陷阱在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 陷阱在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 陷阱在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（ainmm:init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**通用陷阱骨架在各栈插件**：Java/Spring Boot 在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
 
 ### 规范分支红线
 
