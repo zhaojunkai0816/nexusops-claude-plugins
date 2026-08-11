@@ -35,6 +35,12 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | --- | --- |
 | [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev:start <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。**需规（story）与呈现详设落项目文档库**（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点，进 docs/requirements/、docs/spec/），工程产物落 .claude/specs/。architect 兼 spec 质检（原 business-analyst 并入）+技术方案+按需产呈现详设；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫工程产物完整性 + skill 分析 session log 反哺物料优化 |
 
+### 敏捷团队角色 agent 集（独立可调，脱离流水线）
+
+| 插件 | 说明 |
+| --- | --- |
+| [agile-dev](plugins/agile-dev/) | 8 个敏捷角色 agent：`product-owner` / `uiux-designer` / `architect` / `java-developer` / `react-developer` / `code-reviewer` / `tester` / `devops-engineer`，每个 `@agile-dev:<role>` 独立可调。只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff）而不必拉起整条流水线时用。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。与 feature-e2e-dev 引擎各自独立、互不依赖 |
+
 ## 架构理念
 
 三层设计（对应端到端交付 2.0）：
@@ -97,6 +103,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "product-design@nexusops-plugins": true,
     "devops@nexusops-plugins": true,
     "feature-e2e-dev@nexusops-plugins": true,
+    "agile-dev@nexusops-plugins": true,
     "junit@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true
   }
