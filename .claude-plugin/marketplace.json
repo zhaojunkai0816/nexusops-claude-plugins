@@ -32,8 +32,8 @@
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 成熟度框架：init 初始化上下文骨架 + 产文档库结构索引（ainmm-docs-contents.md，供后续需求开发工作流落盘需规/详设）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ update 增量同步漂移 + ainmm-guide skill 三合一（评估 ML1-ML5 / 提升路径 / 协作规范）。借鉴 AINMM 框架",
-      "version": "0.5.0"
+      "description": "AI Native 成熟度框架：init 初始化上下文骨架（AGENTS.md ~100-200 行地图，含文档落点约定 + docs/ + MEMORY.md）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ update 增量同步漂移 + ainmm-guide skill 三合一（评估 ML1-ML5 / 提升路径 / 协作规范）。借鉴 AINMM 框架",
+      "version": "0.6.0"
     },
     {
       "name": "pytest",
@@ -68,8 +68,8 @@
     {
       "name": "feature-e2e-dev",
       "source": "./plugins/feature-e2e-dev",
-      "version": "0.3.0",
-      "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，调度 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。需规与详设落项目文档库（读 ainmm 产的 docs/ainmm-docs-contents.md），工程产物落工作空间。--tier 控深度、--to 控终点"
+      "version": "0.5.0",
+      "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，引用 agile-dev 团队的 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。需同时安装 agile-dev（引擎引用其 agent）。需规与详设落项目文档库（读 AGENTS.md「目录结构」段，ainmm init 产），工程产物落工作空间。--tier 控深度、--to 控终点"
     },
     {
       "name": "agile-dev",

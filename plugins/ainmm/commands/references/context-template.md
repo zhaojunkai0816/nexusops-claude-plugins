@@ -28,7 +28,13 @@
 - `src/main/java/...` —— 后端，DDD 四层 web/biz/domain/infra
 - `frontend/` —— 前端
 - `deploy/` —— 部署脚本
-- `docs/` —— 设计/架构文档（详见 docs/README.md）
+- `docs/` —— 项目文档库（详见 docs/README.md）。落点约定（需求开发工作流按此落盘）：
+  - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则+非目标）
+  - `docs/spec/story-<简短标识>.md` —— 呈现详设（线框/字段规格/状态机/文案，文头反向链接 story；无呈现细节则不产）
+  - `docs/architecture/<子系统>/<主题>.md` —— 架构蓝图（跨 epic/feature，归架构师人工）
+  - `docs/backlog/` —— 需求池（未确认要做）
+  - 工程产物（plan/tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/
+  - <扫项目 docs/ 现状填实际 epic/feature 清单与命名前缀；空项目写"暂无，按规约新建">
 
 ## 关键编码约定（AI 不知道就会写错的，放这；写不够好的放 docs/）
 

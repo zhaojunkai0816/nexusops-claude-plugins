@@ -71,7 +71,7 @@ feature-e2e-dev/
 
 ## 产出物落盘
 
-需规与呈现详设是**项目文档资产**，进项目文档库（跟 repo 走、团队共享）；工程产物是开发过程记录，落工作空间。文档库结构来源 `docs/ainmm-docs-contents.md`（ainmm init 产，缺失则 product-owner 推断或 fallback）。
+需规与呈现详设是**项目文档资产**，进项目文档库（跟 repo 走、团队共享）；工程产物是开发过程记录，落工作空间。文档库落点来源 AGENTS.md「目录结构」段（ainmm init 产，缺失则 product-owner 推断或 fallback）。
 
 **项目文档库**（需求资产）：
 
@@ -93,7 +93,7 @@ docs/spec/story-<specId>.md                           # 呈现详设（呈现视
 └── test-coverage.md              # 测试覆盖 + AC 覆盖
 ```
 
-> 与 ainmm 协作：`/ainmm:init` 产 `docs/ainmm-docs-contents.md` 描述项目文档库结构与落点约定，本引擎读它决定需规/详设往哪落——需规与详设进项目文档库（组织全局视角），不散落工作空间。
+> 与 ainmm 协作：`/ainmm:init` 把项目文档库落点约定写进 AGENTS.md「目录结构」段，本引擎读它决定需规/详设往哪落——需规与详设进项目文档库（组织全局视角），不散落工作空间。
 ## 统计&Loop 飞轮（e2e-loop）
 
 本插件内置 2.0 的"统计&Loop 工程"——流水线的质量改进部门，让流水线越跑越好。

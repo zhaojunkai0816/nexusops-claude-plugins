@@ -41,7 +41,7 @@ export const meta = {
  * （存在则读、缺失跳过、不凭记忆，同 AGENTS.md 模式；通用方法论仍在 skill 不丢，见 known-bad-patterns 例外条款）。
  * 不硬编码任何具体项目业务名（epic/feature/story 文件由主会话或用户在 specId 上下文提供，agent 用 Grep/Read 按需找）。
  *
- * 落盘分两路（读项目 docs/ainmm-docs-contents.md 决定文档库落点，ainmm init 产该索引）：
+ * 落盘分两路（读项目 AGENTS.md「目录结构」段决定文档库落点，ainmm init 产该地图）：
  *  - 需规（story）+ 呈现详设（spec design）→ 项目文档库（docs/requirements/...、docs/spec/...）
  *  - 工程产物（plan/tasks/review/test）→ 工作空间（.claude/specs/<specId>/，过程产物不入文档库）
  * 项目无文档库索引则需规 fallback .claude/specs/<specId>/spec.md。
@@ -66,7 +66,7 @@ const stopAfterDesign = to === 'design'
 const stopAfterCode = to === 'code'
 
 // 公共：各阶段失败时的 landing 收集器（已完成的阶段产出都带上，主会话能落已完成的）
-// 需规（story）与呈现详设（spec design）落项目文档库（读 docs/ainmm-docs-contents.md 决定路径）；
+// 需规（story）与呈现详设（spec design）落项目文档库（读 AGENTS.md「目录结构」段决定路径）；
 // 工程产物（plan/tasks/review/test）落 .claude/specs/<specId>/（工作空间，过程产物）。
 const landing = {
   // 需规落点（product-owner 推断）；项目无文档库则 fallback .claude/specs/<specId>/spec.md
@@ -111,7 +111,7 @@ const analystResult = await agent(
     '工作：',
     '1. 加载规则 skill：调 Skill 工具加载 product-design:product-design-method（含 requirements-lifecycle/cases-e2e）+ ainmm:project-rules（含 known-bad-patterns 的 requirements 禁掺技术条目）',
     '2. 状态恢复（AINMM SOP ②，读项目上下文层）：若项目根有 AGENTS.md 则读之拿项目概览/禁止事项（存在则读、缺失跳过不臆测）；若有 MEMORY.md 或 .claude/memory/ 则扫相关踩坑经验（存在则读、缺失跳过）。读项目 .claude/rules/known-bad-patterns.md 拿项目特化的 requirements 禁掺技术陷阱（存在则读、缺失跳过；通用方法论已在 skill 加载，项目 rules 是实例化补充）。三者皆无=项目尚未初始化 AINMM 上下文，按既有流程跑，不阻塞。',
-    '3. **确定需规落点**：读项目 docs/ainmm-docs-contents.md（ainmm init 产的文档库结构索引，存在则读、拿 requirements 落点约定与项目实际 epic/feature 清单）；缺失则 Grep docs/requirements/ 现状推断结构；都没有则 fallback 落 .claude/specs/<specId>/spec.md。按 specId 归属推断 story 落盘路径（docs/requirements/epic-xxx/feature-xxx/story-<specId>.md），归属不清或需新建 epic/feature 则在 pending_questions 提示用户确认、story_path_reason 说明，不臆造路径',
+    '3. **确定需规落点**：读项目 AGENTS.md「目录结构」段（ainmm init 产的项目地图，含 requirements/spec/architecture/backlog 落点约定与项目实际 epic/feature 清单，存在则读、缺失跳过）；缺失则 Grep docs/requirements/ 现状推断结构；都没有则 fallback 落 .claude/specs/<specId>/spec.md。按 specId 归属推断 story 落盘路径（docs/requirements/epic-xxx/feature-xxx/story-<specId>.md），归属不清或需新建 epic/feature 则在 pending_questions 提示用户确认、story_path_reason 说明，不臆造路径',
     '4. 按 specId 找项目本地需求源（用 Grep/Read 找 backlog/requirements/ 下与 specId 相关的文档；若用户在主会话已说明需求，按说明做）',
     '5. 产纯产品视角 spec.md（内容放 spec_content 字段，不调 Write）：',
     '   - 用户故事主语是真实用户（禁"系统/平台/后端"）',

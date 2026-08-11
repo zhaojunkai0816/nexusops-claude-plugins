@@ -37,7 +37,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 - 建 `docs/` 目录（若已有则跳过）+ `docs/README.md` 索引骨架（按模板）。
 - 不强行往 docs/ 塞内容——它是给项目自己往里放设计文档的容器。
-- **生成文档库结构索引**：读 [references/docs-contents-template.md](references/docs-contents-template.md) 拿模板，扫 `docs/` 现状（有无 requirements/spec/architecture/backlog，各目录实际结构与命名前缀），产 `docs/ainmm-docs-contents.md`——描述本项目文档库结构与各类产物落点约定，供后续需求开发工作流落盘需规/详设时读（项目文档资产交接点）。已有则跳过（`--force` 才重生成）。没 `docs/` 则按规约骨架建空目录（requirements/spec/architecture/backlog 各一个 `.gitkeep`）+ 写标准结构约定索引。扫到的结构填实，扫不到的留 `<按项目实际填>`。
+- **文档落点约定写进 AGENTS.md「目录结构」段**（见 [references/context-template.md](references/context-template.md)）：requirements/spec/architecture/backlog 各放什么 + 路径形态，几句话。不单开索引文件——文档库地图本就属于 AGENTS.md。没 `docs/` 则按规约骨架建空目录（requirements/spec/architecture/backlog 各一个 `.gitkeep`）。扫到的结构填实，扫不到的留 `<按项目实际填>`。
 
 ### 5. 生成 MEMORY.md（根，空索引）
 
@@ -67,7 +67,6 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ```
 ✓ AGENTS.md（生成/已存在跳过）
 ✓ docs/README.md（生成/已存在跳过）
-✓ docs/ainmm-docs-contents.md（文档库结构索引/已存在跳过——后续需求开发工作流读它落盘需规与详设）
 ✓ MEMORY.md（生成/已存在跳过）
 ✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
 ✓ .claude/rules/collaboration-contract.md（生成/已存在跳过）
@@ -77,7 +76,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 下一步：跑 /ainmm:ainmm-guide 让 AI 评估当前成熟度等级 + 短板，再给提升路径。
 演进后物料漂移：/ainmm:update 增量同步。
-跑需求时：需求开发工作流各 agent 会读 AGENTS.md/MEMORY 恢复上下文，需规与详设按 docs/ainmm-docs-contents.md 落项目文档库。
+跑需求时：需求开发工作流各 agent 会读 AGENTS.md/MEMORY 恢复上下文，按 AGENTS.md「目录结构」段的文档落点约定把需规与详设落项目文档库。
 ```
 
 ## 红线
@@ -90,4 +89,4 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 何时读 reference
 
-本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定在 [references/context-template.md](references/context-template.md)，文档库结构索引模板在 [references/docs-contents-template.md](references/docs-contents-template.md)，陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 [references/pitfalls-layout.md](references/pitfalls-layout.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:ainmm-guide` skill 的 references（verification-gates/collaboration-contract/known-bad-patterns/memory-convention），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。
+本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定（含文档落点约定）在 [references/context-template.md](references/context-template.md)，陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 [references/pitfalls-layout.md](references/pitfalls-layout.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:ainmm-guide` skill 的 references（verification-gates/collaboration-contract/known-bad-patterns/memory-convention），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。

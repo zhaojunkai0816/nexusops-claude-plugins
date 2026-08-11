@@ -9,7 +9,7 @@ description: 端到端交付统计&Loop 飞轮分析。读 .claude/specs/.e2e-lo
 
 ## 这个 skill 解决什么
 
-feature-e2e-dev 引擎每跑一个需求，工程产物落盘到 `.claude/specs/<id>/`，需规与呈现详设落项目文档库（`docs/requirements/`、`docs/spec/`，读 `docs/ainmm-docs-contents.md` 决定落点）。e2e-loop hook 自动扫工作空间工程产物的完整性，本 skill 分析扫描结果 + session log，找规律、定位物料缺陷，输出改进建议反哺 rules/skill/物料。
+feature-e2e-dev 引擎每跑一个需求，工程产物落盘到 `.claude/specs/<id>/`，需规与呈现详设落项目文档库（`docs/requirements/`、`docs/spec/`，读 AGENTS.md「目录结构」段决定落点）。e2e-loop hook 自动扫工作空间工程产物的完整性，本 skill 分析扫描结果 + session log，找规律、定位物料缺陷，输出改进建议反哺 rules/skill/物料。
 
 ## 4+1 检查体系（对应 2.0）
 

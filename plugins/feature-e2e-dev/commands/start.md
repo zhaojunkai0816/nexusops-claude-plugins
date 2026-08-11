@@ -46,11 +46,11 @@ Workflow({
 
 ## 落盘产出
 
-workflow return 各阶段内容 + landing 路径。主会话分两路落盘（文档库结构来源 `docs/ainmm-docs-contents.md`，ainmm init 产，缺失则 product-owner 推断或 fallback）：
+workflow return 各阶段内容 + landing 路径。主会话分两路落盘（文档库落点来源 AGENTS.md「目录结构」段，ainmm init 产，缺失则 product-owner 推断或 fallback）：
 
 **项目文档库**（需求资产，进 docs/，跟 repo 走、团队共享）：
 
-- `docs/requirements/epic-*/feature-*/story-<specId>.md` —— 需规（产品视角，product-owner 产）。落点由 product-owner 读 `docs/ainmm-docs-contents.md` + requirements-lifecycle 规约推断（归哪个 epic/feature）；项目无文档库则 fallback `.claude/specs/<specId>/spec.md`
+- `docs/requirements/epic-*/feature-*/story-<specId>.md` —— 需规（产品视角，product-owner 产）。落点由 product-owner 读 AGENTS.md「目录结构」段 + requirements-lifecycle 规约推断（归哪个 epic/feature）；项目无文档库则 fallback `.claude/specs/<specId>/spec.md`
 - `docs/spec/story-<specId>.md` —— 呈现详设（呈现视角，architect 按需产，平铺，文头反向链接 story）。spec 无呈现细节则不产
 
 **工作空间**（工程过程产物，进 .claude/specs/，不入文档库）：
@@ -61,7 +61,7 @@ workflow return 各阶段内容 + landing 路径。主会话分两路落盘（�
 - `.claude/specs/<specId>/check_reports/code-review.md` —— 编码后自检报告，多角色（code-reviewer 产）
 - `.claude/specs/<specId>/test-coverage.md` —— 测试覆盖 + AC 覆盖（tester 产）
 
-> 需规与详设是项目文档资产，必须进项目文档库（组织全局视角），不散落工作空间；工程产物是开发过程记录，落工作空间即可。文档库结构由 `/ainmm:init` 产 `docs/ainmm-docs-contents.md` 描述，引擎读它落盘——插件协作。
+> 需规与详设是项目文档资产，必须进项目文档库（组织全局视角），不散落工作空间；工程产物是开发过程记录，落工作空间即可。文档库落点由 `/ainmm:init` 写进 AGENTS.md「目录结构」段，引擎读它落盘。
 
 ## 执行规则
 

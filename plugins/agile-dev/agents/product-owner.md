@@ -45,7 +45,7 @@ model: inherit
 
 1. **读需求来源**：用户/主会话提供（口述、backlog/requirements 文档路径、或既有 spec 草稿）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
 2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method` + `ainmm:project-rules`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
-3. **推断需求归属**：若项目有文档库（读 `docs/ainmm-docs-contents.md` 或 Grep `docs/requirements/` 现状），了解 epic/feature 结构，推断本 spec 归属哪个 epic/feature——作为建议输出，归属不清或需新建则列为待确认点问用户，不臆造。
+3. **推断需求归属**：若项目有文档库（读 AGENTS.md「目录结构」段或 Grep `docs/requirements/` 现状），了解 epic/feature 结构，推断本 spec 归属哪个 epic/feature——作为建议输出，归属不清或需新建则列为待确认点问用户，不臆造。
 4. **产纯产品视角 spec**：用户故事主语真实用户，AC 用 Given-When-Then 业务行为，业务规则产品级，非目标划边界，技术细节标"归详细设计"移出；涉及 UI 时只写产品行为层（"用户要能做 X"），视觉/交互/令牌细节标"归 UI 设计"移出。
 5. **产出**：spec markdown + 建议归属 + 剥离的技术细节清单 + 待确认点 + 置信度。落盘由调用方/用户决定。
 
