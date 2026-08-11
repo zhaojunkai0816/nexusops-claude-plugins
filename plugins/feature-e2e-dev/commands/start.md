@@ -1,16 +1,16 @@
 ---
-description: 功能开发端到端引擎。把需求从产品对齐送到代码+自检+测试，workflow 编排聚合的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成），阶段门控、产物落盘。architect 兼 spec 质检+技术方案。--to design|code|test 控终点，--tier standard|simple|trivial 控深度。当要开发一个新功能、需要从需求到交付的完整流水线时使用。
+description: 功能开发端到端引擎。把需求从产品对齐送到代码+自检+测试，workflow 编排引用 agile-dev 团队的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成），阶段门控、产物落盘。architect 兼 spec 质检+技术方案。需同时安装 agile-dev（引擎引用其 agent）。--to design|code|test 控终点，--tier standard|simple|trivial 控深度。当要开发一个新功能、需要从需求到交付的完整流水线时使用。
 argument-hint: "<需求标识或简述> [--to design|code|test] [--tier standard|simple|trivial]"
 allowed-tools: Workflow, Read, Write, Bash, Grep, Glob, Agent
 ---
 
 # /feature-e2e-dev:start —— 功能开发端到端引擎
 
-把 `$ARGUMENTS` 指定的需求，按端到端交付 2.0 流水线编排聚合的 5 个 agent（敏捷构成），分阶段执行、门控、产物落盘。
+把 `$ARGUMENTS` 指定的需求，按端到端交付 2.0 流水线编排引用自 agile-dev 团队的 5 个 agent（敏捷构成），分阶段执行、门控、产物落盘。
 
 ## 编排模型
 
-本命令是"包工头"：自身不做具体活，通过 workflow 调度聚合在本插件内的 5 个 agent。每个 agent 在独立会话工作、经 schema 返回内容、不碰文件（避权限坑），主会话统一落盘。对应端到端交付 2.0 的"正向链路"：产品→方案+质检→编码→自检→测试。
+本命令是"包工头"：自身不做具体活，通过 workflow 调度引用自 agile-dev 团队的 5 个 agent。每个 agent 在独立会话工作、经 schema 返回内容、不碰文件（避权限坑），主会话统一落盘。对应端到端交付 2.0 的"正向链路"：产品→方案+质检→编码→自检→测试。
 
 **敏捷角色对照**：product-owner=PO / architect=架构师（兼需求质检，原 business-analyst 并入） / code-developer=Developer（前后端全栈，原 backend-developer 合并前端） / code-reviewer=交叉 review / tester=测试。
 
@@ -42,7 +42,7 @@ Workflow({
 })
 ```
 
-**无 Workflow 工具时**：按 workflow 内阶段顺序，用 Agent 工具依次调 `feature-e2e-dev:product-owner` → `feature-e2e-dev:architect` → `feature-e2e-dev:code-developer` → `feature-e2e-dev:code-reviewer` → `feature-e2e-dev:tester`，每阶段传上阶段产出（spec→plan→tasks），执行 tier/to 的跳过逻辑，门控检查同 workflow。
+**无 Workflow 工具时**：按 workflow 内阶段顺序，用 Agent 工具依次调 `agile-dev:product-owner` → `agile-dev:architect` → `agile-dev:code-developer` → `agile-dev:code-reviewer` → `agile-dev:tester`，每阶段传上阶段产出（spec→plan→tasks），执行 tier/to 的跳过逻辑，门控检查同 workflow。
 
 ## 落盘产出
 

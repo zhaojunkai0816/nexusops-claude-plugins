@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "feature-e2e-dev",
-  "version": "0.3.0",
-  "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，调度 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。需规与详设落项目文档库（读 ainmm 产的 docs/ainmm-docs-contents.md），工程产物落工作空间。--tier 控深度、--to 控终点",
+  "version": "0.4.0",
+  "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，引用 agile-dev 团队的 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。需同时安装 agile-dev（引擎引用其 agent）。需规与详设落项目文档库（读 ainmm 产的 docs/ainmm-docs-contents.md），工程产物落工作空间。--tier 控深度、--to 控终点",
   "author": {
     "name": "zhaojunkai"
   }

@@ -124,7 +124,7 @@ const analystResult = await agent(
     '',
     '重要：不调 Write。spec 内容经 spec_content 返回，落盘由主会话按 story_path 负责。',
   ].join('\n'),
-  { label: 'product-owner: 拆 Story+AC', phase: '需求对齐', schema: ANALYST_SCHEMA, agentType: 'feature-e2e-dev:product-owner' },
+  { label: 'product-owner: 拆 Story+AC', phase: '需求对齐', schema: ANALYST_SCHEMA, agentType: 'agile-dev:product-owner' },
 )
 
 if (!analystResult) {
@@ -188,7 +188,7 @@ const architectResult = await agent(
     '',
     '重要：不调 Write。质检报告经 report_content、方案经 plan_content、呈现详设经 spec_design_content 返回。',
   ].join('\n'),
-  { label: 'architect: 质检+方案+详设', phase: '方案+质检', schema: ARCHITECT_SCHEMA, agentType: 'feature-e2e-dev:architect' },
+  { label: 'architect: 质检+方案+详设', phase: '方案+质检', schema: ARCHITECT_SCHEMA, agentType: 'agile-dev:architect' },
 )
 
 if (!architectResult) {
@@ -270,7 +270,7 @@ const codingResult = await agent(
     '',
     '重要：不调 Write 写 tasks.md。tasks 内容经 tasks_content 返回；代码改动经 code_changes_made 描述（主会话决定落盘执行）。',
   ].join('\n'),
-  { label: 'code-developer: plan 转 code', phase: '编码', schema: CODING_SCHEMA, agentType: 'feature-e2e-dev:code-developer' },
+  { label: 'code-developer: plan 转 code', phase: '编码', schema: CODING_SCHEMA, agentType: 'agile-dev:code-developer' },
 )
 
 if (!codingResult) {
@@ -345,7 +345,7 @@ if (!skipSelfCheck) {
       '',
       '重要：不调 Write。报告经 review_content 返回。',
     ].join('\n'),
-    { label: 'code-reviewer: 编码后自检', phase: '编码后自检', schema: SELFCHECK_SCHEMA, agentType: 'feature-e2e-dev:code-reviewer' },
+    { label: 'code-reviewer: 编码后自检', phase: '编码后自检', schema: SELFCHECK_SCHEMA, agentType: 'agile-dev:code-reviewer' },
   )
 
   if (!selfCheckResult) {
@@ -410,7 +410,7 @@ if (!skipTest) {
       architectResult.plan_content,
       '===== PLAN END =====',
     ].join('\n'),
-    { label: 'tester: AC 覆盖核对', phase: '测试覆盖', schema: TEST_SCHEMA, agentType: 'feature-e2e-dev:tester' },
+    { label: 'tester: AC 覆盖核对', phase: '测试覆盖', schema: TEST_SCHEMA, agentType: 'agile-dev:tester' },
   )
 
   if (!testResult) {
