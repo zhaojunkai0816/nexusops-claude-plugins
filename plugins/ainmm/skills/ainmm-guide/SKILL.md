@@ -32,7 +32,7 @@ user-invocable: true
    - **D2 能力封装**：`skills/*/SKILL.md`/项目自身封装的 agent + skill、**已装插件提供的 skill/agent**（外部插件能力也算可调用能力）/协议桥或网关配置。评的是 AI 可调用的能力总量，自身封装与外部插件都计。
    - **D3 验证回路**：CI/CD/Makefile/Taskfile/maven/ArchUnit 或 code-review-graph 约束/测试配置/known-bad-patterns 是否挂 Gate。
    - **D4 协作契约**：协作契约文档/AGENTS.md 或 CLAUDE.md 里的 SOP/置信度路由/偏航检测信号。
-   - **D5 自进化**：`MEMORY.md`/known-bad-patterns 更新活跃度/e2e-loop 等飞轮/指标监控/跨项目复用证据/`.claude/observation/` 观测日志 + `.claude/assess/skill-usage-report.md`（观测报告，详见 `ainmm:ainmm-observation`）。
+   - **D5 自进化**：`MEMORY.md`/known-bad-patterns 更新活跃度/观测闭环等飞轮/指标监控/跨项目复用证据/`.claude/observation/` 观测日志 + `.claude/assess/skill-usage-report.md`（观测报告，详见 `ainmm:ainmm-observation`）。
 
 3. **五维度打分**（每维度 0-20）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维度定档，每分档**必须有仓库证据**，无证据不加分。维度独立打分，就高不就低，不取"半个档"（离散档 0/4/8/12/16/20）。
 

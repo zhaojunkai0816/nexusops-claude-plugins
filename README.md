@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 2.0 体系，落地为 Claude Code 插件：基础设施 + 原子能力插件（独立可调）+ feature-e2e-dev 端到端引擎（workflow 编排聚合 agent + loop 飞轮反哺物料）。
+NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 2.0 体系，落地为 Claude Code 插件：基础设施 + 原子能力插件（独立可调）+ agile-dev 交付命令（design/dev 编排完整交付链）。
 
 ## 插件列表
 
@@ -13,13 +13,13 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
-每个原子插件聚焦一种能力，含 agent（执行者，独立可调）+ 方法论 skill + 通用规范 skill/reference（去耦后跨项目适用）。agent 只引用项目本地 rules、不自带规则内容、不硬编码项目专属引用；通用规范进 skill/reference，项目专属规则留项目本地 .claude/rules/。各 agent 亦聚合在 feature-e2e-dev 引擎内供编排（命名空间区分不冲突）。
+每个原子插件聚焦一种能力，含 agent（执行者，独立可调）+ 方法论 skill + 通用规范 skill/reference（去耦后跨项目适用）。agent 只引用项目本地 rules、不自带规则内容、不硬编码项目专属引用；通用规范进 skill/reference，项目专属规则留项目本地 .claude/rules/。各 agent 亦被 agile-dev 命令调度（design/dev，命名空间区分不冲突）。
 
 | 插件 | agent | skills / references |
 | --- | --- | --- |
 | [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + mapstruct + lombok + junit（JUnit5 单测写法） |
 | [react](plugins/react/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
-| [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules + **文档库结构索引 docs/ainmm-docs-contents.md**（供 feature-e2e-dev 引擎落盘需规/详设，插件协作交接点）+ update 增量同步漂移；ainmm-guide skill 三合一（assess 五维度 0-100 + ML1-ML5 / evolve 提升路径 / project-rules 协作契约+验证门禁+known-bad-patterns+memory 约定）。借鉴 AINMM 框架 |
+| [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules + **文档库结构索引 docs/ainmm-docs-contents.md**（供 agile-dev 命令落盘需规/详设，插件协作交接点）+ update 增量同步漂移；ainmm-guide skill 三合一（assess 五维度 0-100 + ML1-ML5 / evolve 提升路径 / project-rules 协作契约+验证门禁+known-bad-patterns+memory 约定）。借鉴 AINMM 框架 |
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
@@ -28,26 +28,20 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [devops](plugins/devops/) | devops-engineer | devops-method |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率：maven 接入/报告/门禁）+ jacoco-cli（nexusops-jacoco CLI：解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流） |
 
-### 端到端引擎（workflow 编排聚合 agent + loop 飞轮）
+### 敏捷交付命令 + 角色 agent 集
 
 | 插件 | 说明 |
 | --- | --- |
-| [feature-e2e-dev](plugins/feature-e2e-dev/) | `/feature-e2e-dev:start <需求> [--to design\|code\|test] [--tier standard\|simple\|trivial]` workflow 编排聚合在引擎内的 5 个 agent（product-owner→architect→code-developer→code-reviewer→tester，敏捷构成）跑需求对齐→方案+质检→编码→自检→测试全链路，对应端到端交付 2.0。**需规（story）与呈现详设落项目文档库**（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点，进 docs/requirements/、docs/spec/），工程产物落 .claude/specs/。architect 兼 spec 质检（原 business-analyst 并入）+技术方案+按需产呈现详设；code-developer 前后端全栈。仿官方 code-modernization 形态（workflow 驱动 + agent 聚合自包含）。内置 e2e-loop 飞轮：hook 自动扫工程产物完整性 + skill 分析 session log 反哺物料优化 |
-
-### 敏捷团队角色 agent 集（独立可调，脱离流水线）
-
-| 插件 | 说明 |
-| --- | --- |
-| [agile-dev](plugins/agile-dev/) | 8 个敏捷角色 agent：`product-owner` / `uiux-designer` / `architect` / `java-developer` / `react-developer` / `code-reviewer` / `tester` / `devops-engineer`，每个 `@agile-dev:<role>` 独立可调。只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff）而不必拉起整条流水线时用。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。与 feature-e2e-dev 引擎各自独立、互不依赖 |
+| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:design <需求>`（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。**角色 agent 集**：10 个 `@agile-dev:<role>`（product-owner / product-manager / requirements-auditor / uiux-designer / architect / java-developer / react-developer / code-reviewer / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
 
 ## 架构理念
 
 三层设计（对应端到端交付 2.0）：
 - **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
-- **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦聚合在引擎内，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
-- **端到端引擎**`feature-e2e-dev` 仿官方 code-modernization：workflow 脚本编排聚合在引擎内的 6 个 agent，自包含无跨插件依赖；subagent 不碰文件、内容经 schema 返回、阶段门控、主会话落盘。内置 loop 飞轮反哺物料，让流水线越跑越好。
+- **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦被 agile-dev 命令调度，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
+- **敏捷交付命令**`agile-dev`：command 编排（不用 workflow 脚本）——design（PO 调度 PM + requirements-auditor 审查门产需规）、dev（architect 统筹技术交付链），主会话调度角色 agent、阶段门控、产物落盘。线性链路用命令比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 ainmm（ainmm:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
 
-Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 统计&Loop 飞轮（反哺优化）——对应 2.0 的"可追溯/可验证/可优化"。
+Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 观测反哺（ainmm 自进化观测）——对应 2.0 的"可追溯/可验证/可优化"。
 
 ## 安装
 
@@ -59,7 +53,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 ```
 
 - URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
-- `<plugin-name>` 见上方插件列表，例如 `java@nexusops-plugins`、`feature-e2e-dev@nexusops-plugins`，可多次 `/plugin install`。
+- `<plugin-name>` 见上方插件列表，例如 `java@nexusops-plugins`、`agile-dev@nexusops-plugins`，可多次 `/plugin install`。
 - 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。
 
 ## 更新
@@ -101,7 +95,6 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "tdd@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "devops@nexusops-plugins": true,
-    "feature-e2e-dev@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true
   }

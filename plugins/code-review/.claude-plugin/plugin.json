@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review",
-  "version": "0.1.0",
-  "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。agent 在 feature-e2e-dev 引擎内",
+  "version": "0.2.0",
+  "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"
   }

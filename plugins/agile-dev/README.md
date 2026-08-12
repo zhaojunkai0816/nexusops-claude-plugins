@@ -6,6 +6,23 @@
 
 一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PM 脑暴个需求、让 PO 评个优先级、让 requirements-auditor 审下需求文档、让 uiux-designer 出个线框、让 java-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。每个 agent 跑在独立会话里，产出自然 markdown。
 
+## 交付命令（完整交付链，命令编排不用 workflow）
+
+当要走完整交付链时用命令——主会话调度角色 agent，阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用命令比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
+
+| 命令 | 负责 | 干什么 |
+| --- | --- | --- |
+| [/agile-dev:design](commands/design.md) | PO | 调度 product-manager 分头脑暴写需求方案 + requirements-auditor 独立规范审查门，PO 汇总定稿，产定稿需规 story 落项目文档库 |
+| [/agile-dev:dev](commands/dev.md) | architect | 统筹技术交付链：业务规则审查（FAIL 则止）→ 技术方案 plan → 前后端编码（每批跑 Gate）→ 自检门（block 返工）→ 部署/健康 → 测试覆盖（质量门） |
+
+```
+/agile-dev:design 这个需求帮我出规范需规 --pms 2
+/agile-dev:dev story-user-login --stack all
+```
+
+- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。
+- **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
+
 ## 10 个角色
 
 | agent | 角色 | 调用 | 干什么 |

@@ -5,7 +5,7 @@
 
 ## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
 
-> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**feature-e2e-dev 端到端引擎 agent 是例外**——它不是通用 skill，跑在已被 ainmm init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
+> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 命令/agent 是例外**——它们不是通用 skill，跑在已被 ainmm init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
 
 ### 反例
 
@@ -47,9 +47,9 @@ description: 产品设计方法论：需求优先级决策、产品视角 spec �
 
 通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
 
-### 例外条款：feature-e2e-dev 引擎 agent 读项目 rules
+### 例外条款：agile-dev 命令/agent 读项目 rules
 
-feature-e2e-dev 是**端到端引擎**，不是通用方法论 skill——它跑在"已被 `/ainmm:init` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:init` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
@@ -57,7 +57,7 @@ feature-e2e-dev 是**端到端引擎**，不是通用方法论 skill——它跑
 
 **这不违反自包含**：通用方法论仍在 `ainmm:project-rules` / `java:*` / `pytest:*` 等 skill 的 reference 里（skill 自包含不丢），项目 rules 是"项目对通用规则的实例化补充"，agent 读了拿项目特化事实，不掏空 skill。模式仍是**"存在则读、缺失跳过、不凭记忆"**——项目没 init 过 ainmm（无 rules）则按已加载 skill 的通用规则跑，不阻塞。
 
-> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**端到端引擎 agent**（跑在具体项目里、消费该项目 ainmm init 产物）读项目 rules 拿实例化。两者各司其职。
+> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 命令/agent**（跑在具体项目里、消费该项目 ainmm init 产物）读项目 rules 拿实例化。两者各司其职。
 
 ## 二、skill/agent 硬编码具体项目业务名
 
@@ -89,33 +89,43 @@ const specId = args.specId  // 从参数传入，不硬编码
 
 ### 反例认知
 
-"feature-e2e-dev 有 code-reviewer，code-review 插件也有 code-reviewer，重复了，删一个。"
+"agile-dev 有 code-reviewer，code-review 插件也有 code-reviewer，重复了，删一个。"
 
 ### 为什么是误区
 
-同名 agent 跨插件靠**命名空间区分**不冲突（`feature-e2e-dev:code-reviewer` vs `code-review:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——引擎要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
+同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `code-review:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付命令要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
 
 ### 正例
 
-两边都留，各用命名空间。引擎 workflow 用 `agentType: 'feature-e2e-dev:code-reviewer'`，独立调用用 `@code-review:code-reviewer`。
+两边都留，各用命名空间。交付命令用 `agile-dev:code-reviewer`，独立调用用 `@code-review:code-reviewer`。
 
-## 四、workflow 嵌套超过一层
+## 四、交付链用 workflow 脚本编排（本仓库已放弃 workflow 形态）
 
 ### 反例
 
 ```javascript
-// feature-e2e-loop 的 workflow 里调 feature-e2e-dev 的 workflow，
-// 而 feature-e2e-dev 的 workflow 内部又调另一个 workflow
-workflow({scriptPath: 'feature-e2e-dev.mjs'}, ...)  // 内部再 workflow() → throw
+// workflow 脚本编排整个交付链（调度 5 个 agent），命令只触发它
+Workflow({ scriptPath: 'delivery.mjs', args: {...} })  // 445 行 mjs 编排一条线性流水线
 ```
 
 ### 为什么错
 
-官方约束：workflow 嵌套只能一层，`workflow()` 在 child workflow 里再调 workflow 会 throw。
+- **本仓库已放弃 workflow 形态**：交付链本质是线性链路，workflow 的强项是确定性控制流（并行 fan-out、循环、静态 stage），线性链路恰好是它最没发挥的场景。
+- command 编排（主会话调 Agent 工具）更灵活：按复杂度动态调度（PO 当场决定调度几个 PM）、门控失败当场返工/问用户。workflow 是静态的，得写死并行数、跑完再看 return。
+- 双份维护：同一批 agent 在 workflow 里调度一遍、在命令里又能调度一遍，改角色分工要动两处。
 
 ### 正例
 
-复用 **agent**（跨插件调 agent 是原生支持），不复用 workflow 脚本。或外层用 `/loop` `/goal` 原生命令调度，不造 loop 插件。
+交付链用 command（`commands/*.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:dev`。
+
+```markdown
+# /agile-dev:dev —— 主会话调 Agent 工具顺序调度角色 agent
+用 Agent 工具调 agile-dev:architect → 业务规则审查 + 技术方案
+门控 PASS 后调 agile-dev:java-developer / react-developer 写码
+再调 agile-dev:code-reviewer 自检门，block 返工重审
+```
+
+若仍要用 workflow，遵守官方约束：嵌套只能一层，`workflow()` 在 child workflow 里再调 workflow 会 throw；复用 agent（跨插件调 agent 是原生支持）不复用 workflow 脚本。
 
 ## 五、skill description 缺触发词
 
@@ -225,11 +235,11 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 
 ## Checklist（写/改 skill/agent 时对照）
 
-- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；feature-e2e-dev 引擎 agent 读项目 rules 拿项目特化实例化（存在则读、缺失跳过、不凭记忆，见反模式一例外条款）。
+- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿项目特化实例化（存在则读、缺失跳过、不凭记忆，见反模式一例外条款）。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
 - [ ] skill description 含触发词 + 「不该触发」边界（两段式边界声明：该触发 / 不该触发，宁可漏触发不过度触发，见反模式八）。
 - [ ] 反模式/规范条目按 P0/P1/P2 分级（P0 拦截、P1 提醒、P2 review 建议），不全强校验（见反模式九）。
 - [ ] SKILL.md <500 行，细节移 references/。
 - [ ] hook 静默 exit 0，诊断移独立 command。
 - [ ] 同名 agent 跨插件不删，靠命名空间区分。
-- [ ] workflow 嵌套不超一层，复用 agent 不复用 workflow 脚本。
+- [ ] 交付链用 command 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）。

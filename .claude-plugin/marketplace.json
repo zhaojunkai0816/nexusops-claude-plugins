@@ -1,6 +1,6 @@
 {
   "name": "nexusops-plugins",
-  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知 / 图谱自动化）+ 原子能力插件（编码 / 测试 / 设计 / 审查，独立可调）+ feature-e2e-dev 端到端交付引擎",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知 / 图谱自动化）+ 原子能力插件（编码 / 测试 / 设计 / 审查，独立可调）+ agile-dev 交付命令（design/dev 编排完整交付链）",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -20,7 +20,7 @@
     {
       "name": "java",
       "source": "./plugins/java",
-      "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射 / lombok 注解消样板 / JUnit5 单元测试写法。跨项目适用，agent 在 feature-e2e-dev 引擎内",
+      "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射 / lombok 注解消样板 / JUnit5 单元测试写法。跨项目适用，由 agile-dev 开发 agent 加载",
       "version": "0.5.0"
     },
     {
@@ -38,8 +38,8 @@
     {
       "name": "pytest",
       "source": "./plugins/pytest",
-      "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查。跨项目适用，agent 在 feature-e2e-dev 引擎内",
-      "version": "0.2.0"
+      "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查。跨项目适用，由 agile-dev 开发 agent 加载",
+      "version": "0.3.0"
     },
     {
       "name": "playwright",
@@ -50,8 +50,8 @@
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。agent 在 feature-e2e-dev 引擎内",
-      "version": "0.1.0"
+      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。由 agile-dev 开发 agent 加载",
+      "version": "0.2.0"
     },
     {
       "name": "tdd",
@@ -62,25 +62,19 @@
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检 / 文档体系分流）+ pm-prd（写 epic _index.md）/ pm-story-split（拆 story-*.md）/ pm-brainstorm / pm-prioritize 实操 skill，对齐 requirements-lifecycle 三层体系。agent 在 feature-e2e-dev 引擎内",
-      "version": "0.2.0"
-    },
-    {
-      "name": "feature-e2e-dev",
-      "source": "./plugins/feature-e2e-dev",
-      "version": "0.5.0",
-      "description": "功能开发端到端引擎 + Loop 飞轮。workflow 编排需求对齐→方案质检→编码→自检→测试全链路，引用 agile-dev 团队的 5 个敏捷 agent（product-owner/architect/code-developer/code-reviewer/tester）。需同时安装 agile-dev（引擎引用其 agent）。需规与详设落项目文档库（读 AGENTS.md「目录结构」段，ainmm init 产），工程产物落工作空间。--tier 控深度、--to 控终点"
+      "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检 / 文档体系分流）+ pm-prd（写 epic _index.md）/ pm-story-split（拆 story-*.md）/ pm-brainstorm / pm-prioritize 实操 skill，对齐 requirements-lifecycle 三层体系。由 agile-dev 产品角色 agent 加载",
+      "version": "0.3.0"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集：product-owner（管理调度 PM 脑暴/汇总定稿）/ product-manager / requirements-auditor / uiux-designer / architect / java-developer / react-developer / code-reviewer / tester / devops-engineer 10 个角色，@agile-dev:<role> 独立可调。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/ainmm 等插件 skill。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent",
-      "version": "0.1.0"
+      "description": "敏捷团队角色 agent 集（10 角色 @agile-dev:<role> 独立可调）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/ainmm 等插件 skill。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent",
+      "version": "0.2.0"
     },
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
-      "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率，不含单测写法（查 java:junit）",
+      "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率",
       "version": "0.3.0"
     }
   ]
