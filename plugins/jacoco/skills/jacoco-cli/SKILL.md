@@ -57,4 +57,3 @@ SELECT build_label, 1.0*lines_covered/(lines_covered+lines_missed) rate FROM bui
 ## 相关
 
 - maven 接入、跑报告、门禁 ratchet：`jacoco` skill
-- 单测写法：`java:junit` skill

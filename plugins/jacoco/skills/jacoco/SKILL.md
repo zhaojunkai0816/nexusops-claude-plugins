@@ -1,6 +1,6 @@
 ---
 name: jacoco
-description: JaCoCo Java 覆盖率。当用户要「跑 Java 覆盖率/看 JaCoCo 报告/加覆盖率门禁/覆盖率不下降/ratchet/ jacoco:check/目标 site jacoco」，或提到 jacoco、target/site/jacoco、jacoco.csv、覆盖率阈值时使用。纯覆盖率，不含单测写法（查 java:junit）。
+description: JaCoCo Java 覆盖率。当用户要「跑 Java 覆盖率/看 JaCoCo 报告/加覆盖率门禁/覆盖率不下降/ratchet/ jacoco:check/目标 site jacoco」，或提到 jacoco、target/site/jacoco、jacoco.csv、覆盖率阈值时使用。纯覆盖率。
 user-invocable: false
 ---
 
@@ -8,7 +8,7 @@ user-invocable: false
 
 ## 这个 skill 解决什么
 
-指导用 JaCoCo 看后端 Java 单元测试覆盖率、跑报告、设门禁。单测怎么写查 `java:junit` skill。
+指导用 JaCoCo 看后端 Java 单元测试覆盖率、跑报告、设门禁。
 
 ## 接入
 
@@ -72,5 +72,4 @@ Gate3（覆盖率验证门禁）用 JaCoCo 报告做证据：
 ## 相关
 
 - 覆盖率深分析（存库/对比/趋势/补测建议）：`jacoco-cli` skill
-- 单测写法：`java:junit` skill
 - Gate3 覆盖率门禁：见上「与 Gate3 的关系」段
