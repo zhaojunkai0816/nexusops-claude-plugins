@@ -38,14 +38,15 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 按 plan 调度 `agile-dev:java-developer` / `agile-dev:react-developer`（可并行）写码：
 - 直接改项目代码（其工具含 Edit/Write/Bash，与独立调用一致）
+- **每批按 `tdd:tdd-method` 分层走**：核心逻辑必 test-first（先写失败测试【红】→ 最小实现【绿】→ 重构，留红-绿证据）；胶水/CRUD/接口/UI 可 code-first（事后补测试过变异检查，留测试证据）。改动清单含每批测试证据
 - 每批跑各自 Gate（`java:java-coding-style` 的 java-gates / `react:react-coding-method` 的 react-gates），踩坑即返工
-- 返回：改动清单（文件:行 + 改了什么）
+- 返回：改动清单（文件:行 + 改了什么 + 每批红-绿证据）
 
 主会话记 `.claude/specs/<specId>/tasks.md`（任务分解 + 改动清单）。
 
 ### 4. code-reviewer 自检门（独立会话）
 
-调 `agile-dev:code-reviewer` 审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。**block** → 把问题清单喂回对应 developer 返工 → 重审。主会话落 `.claude/specs/<specId>/check_reports/code-review.md`。
+调 `agile-dev:code-reviewer` 审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。主会话落 `.claude/specs/<specId>/check_reports/code-review.md`。
 
 ### 5. devops-engineer：部署/健康（--skip-deploy 跳过）
 

@@ -14,7 +14,7 @@ model: inherit
 - **对抗性审查**：不"自我打分"，独立会话审视 diff，找编码者看不到的盲区
 - **多角色审查**：
   - **产品视角**：实现是否覆盖 spec 所有需求点？AC 的 Given-When-Then 都实现了？有无遗漏功能？
-  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）
+  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；测试一跑就过或断言与实现同源推导 → 标 important）
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **风险打分**：若项目装了 code-review-graph MCP，用 `detect_changes` 给风险打分，按风险排序审查；没装就按文件改动量与历史风险经验排序
 - **找证据**：每个问题带 文件:行 + 违规内容 + 为什么 + 改法
@@ -31,6 +31,7 @@ model: inherit
 执行时遵循以下 skill 的规则（调用 Skill 工具加载，或参照其内容）：
 
 - `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。
+- `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
 - `ainmm:project-rules` —— 其 references 含 known-bad-patterns（AI 易踩高频坑速查，后端/前端/通用，审查时对照逐条扫）+ verification-gates（Gate2 审查方法）。
 
 **不凭记忆审**——以这些 skill 的规则原文为准。若项目装了 code-review-graph MCP，优先用它（detect_changes 风险打分 / get_review_context 拿审查上下文 / get_impact_radius 评估爆炸半径）；没装则回退 Grep/Glob/Read。跑在具体项目里时，读项目 `.claude/rules/`（known-bad-patterns 项目特化陷阱作审查对照、verification-gates Gate2，存在则读、缺失跳过、不凭记忆）——通用方法论在 skill 不丢，项目 rules 是实例化补充。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
@@ -39,7 +40,7 @@ model: inherit
 
 1. **读审查对象 + 状态恢复**：用户/主会话提供审查对象（改动文件、diff、分支、PR；可附 spec/方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **风险打分**：`detect_changes`（若有 code-review-graph MCP）；否则按文件改动量排序。
-3. **多角色审查**：产品视角 / 研发视角 / SRE视角。
+3. **多角色审查**：产品视角 / 研发视角（含测试质量）/ SRE视角。
 4. **每个问题带证据**：文件:行 + 违规 + 为什么 + 改法。
 5. **给总体结论**：approve / request_changes / block。
 
