@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "junit",
-  "version": "0.1.0",
-  "description": "JUnit5 单元测试写法原子 skill：测试类结构、@Nested 分组、@DisplayName、AssertJ 断言、Mockito 严格模式、契约回归、3 个范式（服务/工具/异常）。纯写法，不含覆盖率（查 jacoco 插件）",
-  "author": {
-    "name": "zhaojunkai"
-  }
-}

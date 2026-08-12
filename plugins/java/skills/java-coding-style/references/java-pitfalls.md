@@ -2,7 +2,7 @@
 
 > java-coding-style skill 的踩坑 reference：AI 写 Java 后端易踩的陷阱，每条 **❌ 错误 → ✅ 正确 → 为什么**。
 > 通用（去项目特化）：项目专属类（如某 base 包的异常构造、特定权限注解、特定缓存类、特定 TypeHandler）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
-> 关联：枚举设计见 [enum-convention.md](enum-convention.md)；工具类选用见 [util-selection.md](util-selection.md)；对象映射见 `java:mapstruct` skill；命名 / 注释见 [java-code-style.md](java-code-style.md)；校验（含自定义注解、@Validated 用法）见 `java:java-validation`；日志（含 MQ 消费者禁抛）见 `java:java-logging`；单测写法见 `junit:junit`。
+> 关联：枚举设计见 [enum-convention.md](enum-convention.md)；工具类选用见 [util-selection.md](util-selection.md)；对象映射见 `java:mapstruct` skill；命名 / 注释见 [java-code-style.md](java-code-style.md)；校验（含自定义注解、@Validated 用法）见 `java:java-validation`；日志（含 MQ 消费者禁抛）见 `java:java-logging`；单测写法见 `java:junit`。
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## Spring Boot 3 / jakarta
@@ -20,7 +20,7 @@
 ### junit4 死配置，实际用 JUnit 5
 - ❌ `import org.junit.Test;` / `import org.junit.runner.RunWith;`（JUnit 4，受父 pom 里 junit4 版本属性死配置误导，按项目实际）
 - ✅ `import org.junit.jupiter.api.Test;` / `@ExtendWith(MockitoExtension.class)`（JUnit 5 Jupiter，经 `spring-boot-starter-test` 引入）
-- **为什么**：Spring Boot 3 的 `spring-boot-starter-test` 默认带 JUnit 5；pom 那个 junit4 版本属性是模板残留、无依赖引用。引 junit4 的 `@Test` 默认不被 surefire 执行（需加 vintage-engine 才识别）。单测写法见 `junit:junit`（JUnit5 写法原子 skill）。
+- **为什么**：Spring Boot 3 的 `spring-boot-starter-test` 默认带 JUnit 5；pom 那个 junit4 版本属性是模板残留、无依赖引用。引 junit4 的 `@Test` 默认不被 surefire 执行（需加 vintage-engine 才识别）。单测写法见 `java:junit`（JUnit5 写法原子 skill）。
 
 ### 禁手写防御性校验，用项目自定义校验注解（若有）
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证；Controller/Service 里手写 `if (!Arrays.asList(0,1,2).contains(gender))` 校验枚举；散落各处手写密码强度正则

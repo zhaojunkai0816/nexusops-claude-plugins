@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "jacoco",
-  "version": "0.2.0",
-  "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率，不含单测写法（查 junit 插件）",
+  "version": "0.3.0",
+  "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率，不含单测写法（查 java:junit）",
   "author": {
     "name": "zhaojunkai"
   }

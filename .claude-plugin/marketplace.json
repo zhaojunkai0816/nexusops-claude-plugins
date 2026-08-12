@@ -20,8 +20,8 @@
     {
       "name": "java",
       "source": "./plugins/java",
-      "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射 / lombok 注解消样板。跨项目适用，agent 在 feature-e2e-dev 引擎内",
-      "version": "0.4.0"
+      "description": "Java 后端编码规范 skill：DDD 四层分层 / 编码方法论 / 校验 / 日志 / mapstruct 对象映射 / lombok 注解消样板 / JUnit5 单元测试写法。跨项目适用，agent 在 feature-e2e-dev 引擎内",
+      "version": "0.5.0"
     },
     {
       "name": "react",
@@ -78,16 +78,10 @@
       "version": "0.1.0"
     },
     {
-      "name": "junit",
-      "source": "./plugins/junit",
-      "description": "JUnit5 单元测试写法原子 skill：测试类结构、@Nested 分组、@DisplayName、AssertJ 断言、Mockito 严格模式、契约回归、3 个范式（服务/工具/异常）。纯写法，不含覆盖率（查 jacoco 插件）",
-      "version": "0.1.0"
-    },
-    {
       "name": "jacoco",
       "source": "./plugins/jacoco",
-      "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率，不含单测写法（查 junit 插件）",
-      "version": "0.2.0"
+      "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率，不含单测写法（查 java:junit）",
+      "version": "0.3.0"
     }
   ]
 }

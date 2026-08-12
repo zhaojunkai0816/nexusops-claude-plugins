@@ -17,16 +17,15 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | agent | skills / references |
 | --- | --- | --- |
-| [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + mapstruct + lombok |
+| [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + mapstruct + lombok + junit（JUnit5 单测写法） |
 | [react](plugins/react/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
 | [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules + **文档库结构索引 docs/ainmm-docs-contents.md**（供 feature-e2e-dev 引擎落盘需规/详设，插件协作交接点）+ update 增量同步漂移；ainmm-guide skill 三合一（assess 五维度 0-100 + ML1-ML5 / evolve 提升路径 / project-rules 协作契约+验证门禁+known-bad-patterns+memory 约定）。借鉴 AINMM 框架 |
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
-| [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests ref 写好测试两原则/变异检查，借鉴官方 superpowers）。纯方法论、与语言无关，具体写法查 junit/pytest 等 |
+| [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests ref 写好测试两原则/变异检查，借鉴官方 superpowers）。纯方法论、与语言无关，具体写法查 java:junit / pytest 等 |
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [devops](plugins/devops/) | devops-engineer | devops-method |
-| [junit](plugins/junit/) | （纯 skill，无 agent） | junit（JUnit5 写法） |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率：maven 接入/报告/门禁）+ jacoco-cli（nexusops-jacoco CLI：解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流） |
 
 ### 端到端引擎（workflow 编排聚合 agent + loop 飞轮）
@@ -104,7 +103,6 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "devops@nexusops-plugins": true,
     "feature-e2e-dev@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
-    "junit@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true
   }
 }

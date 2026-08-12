@@ -35,7 +35,7 @@ DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](
 | 后端测试编译 | `mvn -f <后端根 pom 路径> test-compile` | BUILD SUCCESS（先确保测试代码本身能编译） |
 | 后端覆盖率 | 跑完 `mvn ... test` 看 `*/target/site/jacoco/index.html` | 新增/修改的服务类覆盖率不下降（JaCoCo 已接入 base pom；基线按项目实际） |
 
-> **覆盖率策略是 ratchet「不下降」**，不硬挂 `jacoco:check` 阈值（见 pom 注释）。新增/修改的代码应补测到项目既有基线水平。单测写法见 `junit:junit`。
+> **覆盖率策略是 ratchet「不下降」**，不硬挂 `jacoco:check` 阈值（见 pom 注释）。新增/修改的代码应补测到项目既有基线水平。单测写法见 `java:junit`。
 
 ## 后端默认最小验证集
 
