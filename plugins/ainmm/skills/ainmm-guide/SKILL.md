@@ -1,19 +1,20 @@
 ---
 name: ainmm-guide
-description: AINMM AI Native 成熟度方法论三合一（借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。涵盖：① 评估——扫仓库五维度（上下文工程/能力封装/验证回路/协作契约/自进化）0-20 打分，输出 ML1-ML5 等级 + 雷达图 + 短板 + 下一步；② 提升——给当前级到下一级的具体路径；③ 规范——协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁 / known-bad-patterns 陷阱清单。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/从 ML1 到 ML2/补短板/演进路径/协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns」，或问项目协作约定、验证门禁、陷阱清单时使用。
-user-invocable: false
+description: AINMM AI Native 成熟度评估与提升。① 评估——扫仓库五维度（上下文工程/能力封装/验证回路/协作契约/自进化）0-20 打分，输出 ML1-ML5 等级 + 雷达图 + 短板 + 下一步；② 提升——给当前级到下一级的具体路径。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/从 ML1 到 ML2/补短板/演进路径/下一步做什么」时使用。不要用于：查协作规范/Gate/memory/陷阱（用 ainmm:ainmm-norms）、出 skill 使用观测报告（用 ainmm:ainmm-observation）、初始化上下文（/ainmm:init）。
+user-invocable: true
 ---
 
-# ainmm-guide —— AINMM 成熟度方法论（评估 + 提升 + 规范）
+# ainmm-guide —— AINMM 成熟度评估与提升
 
-本 skill 是 AINMM 的方法论三合一，加载即全含。Claude 按用户意图自选分支执行——用户要评估就走评估分支，要提升路径就走提升分支，要查规范就走规范分支。借鉴 AINMM 框架（来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）。
+本 skill 是 AINMM 的**评估 + 提升**方法论（协作规范已拆到 `ainmm:ainmm-norms`，自进化观测在 `ainmm:ainmm-observation`）。Claude 按用户意图自选分支执行——用户要评估就走评估分支，要提升路径就走提升分支。借鉴 AINMM 框架。
 
 ## 意图识别（先判走哪个分支）
 
 - 用户要**评估**当前成熟度（打分/定级/看短板/雷达图/成熟度在哪一级）→ **评估分支**。
 - 用户要**提升**（从 MLx 到 MLy/补短板/演进路径/下一步做什么）→ **提升分支**。
-- 用户要**查规范**（协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/known-bad-patterns/陷阱清单）→ **规范分支**。
-- 模糊时按上下文判：提到"评估/打分/等级"走评估；提到"提升/演进/补短板"走提升；提到具体规范词走规范。可多分支串联（评估→提升常用）。
+- 用户要**查规范**（协作流程/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/known-bad-patterns/陷阱清单）→ **不是本 skill**，用 `ainmm:ainmm-norms`（自动加载）。
+- 用户要**看 skill 用得怎么样/观测报告/落地率** → **不是本 skill**，用 `ainmm:ainmm-observation`。
+- 模糊时按上下文判：提到"评估/打分/等级"走评估；提到"提升/演进/补短板"走提升。可多分支串联（评估→提升常用）。
 
 ---
 
@@ -31,7 +32,7 @@ user-invocable: false
    - **D2 能力封装**：`skills/*/SKILL.md`/项目自身封装的 agent + skill、**已装插件提供的 skill/agent**（外部插件能力也算可调用能力）/协议桥或网关配置。评的是 AI 可调用的能力总量，自身封装与外部插件都计。
    - **D3 验证回路**：CI/CD/Makefile/Taskfile/maven/ArchUnit 或 code-review-graph 约束/测试配置/known-bad-patterns 是否挂 Gate。
    - **D4 协作契约**：协作契约文档/AGENTS.md 或 CLAUDE.md 里的 SOP/置信度路由/偏航检测信号。
-   - **D5 自进化**：`MEMORY.md`/known-bad-patterns 更新活跃度/e2e-loop 等飞轮/指标监控/跨项目复用证据。
+   - **D5 自进化**：`MEMORY.md`/known-bad-patterns 更新活跃度/e2e-loop 等飞轮/指标监控/跨项目复用证据/`.claude/observation/` 观测日志 + `.claude/assess/skill-usage-report.md`（观测报告，详见 `ainmm:ainmm-observation`）。
 
 3. **五维度打分**（每维度 0-20）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维度定档，每分档**必须有仓库证据**，无证据不加分。维度独立打分，就高不就低，不取"半个档"（离散档 0/4/8/12/16/20）。
 
@@ -45,7 +46,6 @@ user-invocable: false
 
 ```markdown
 # AINMM 成熟度评估报告
-> 借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g
 > 评估时间：（当前日期）
 
 ## 等级
@@ -84,7 +84,7 @@ user-invocable: false
 2. **ML5 封顶判断**：当前 ML5 → 读 [references/paths.md](references/paths.md) 的「ML5 封顶」段，转向跨项目复用与生态建设（PA5 跨域能力）。结束。
 3. **读对应提升路径段**：读 [references/paths.md](references/paths.md) 里**当前级→下一级**那一段（只读这一段）：ML1 起点 / ML1→ML2 / ML2→ML3 / ML3→ML4 / ML4→ML5。同时读 [references/ml-definitions.md](references/ml-definitions.md) 拿目标级的关键过程域 SG/SP。
 4. **结合短板就近补强**：若评估报告在，读其最弱维度（PA），按当前级别**就近补强**——在目标级的 ML 定义里找该 PA 的 SP 作为本次重点（不回退到低级别已做过的步骤）。
-5. **按转型主动拉规范细节**：涉及 Gate 升级→读 [references/verification-gates.md](references/verification-gates.md) 给 Gate 方法论 + 对应栈插件 gates reference（`java:java-coding-style` 的 `references/java-gates.md` / `react:react-coding-method` 的 `references/react-gates.md`）给具体命令；涉及版本管理→读 [references/versioning.md](references/versioning.md) 给 SemVer + bump 纪律；涉及契约（→ML3）→读 [references/collaboration-contract.md](references/collaboration-contract.md) 给 DbC + 置信度路由 + SOP 写法；涉及踩坑沉淀→读对应技术栈插件的陷阱 reference（`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`）给清单范例；通用协作陷阱读 [references/general.md](references/general.md)；涉及 memory 机制→读 [references/memory-convention.md](references/memory-convention.md) 给存放约定。
+5. **按转型主动拉规范细节**：涉及 Gate 升级→读 `ainmm:ainmm-norms` 的 `references/verification-gates.md` 给 Gate 方法论 + 对应栈插件 gates reference（`java:java-coding-style` 的 `references/java-gates.md` / `react:react-coding-method` 的 `references/react-gates.md`）给具体命令；涉及版本管理→读 `ainmm:ainmm-norms` 的 `references/versioning.md` 给 SemVer + bump 纪律；涉及契约（→ML3）→读 `ainmm:ainmm-norms` 的 `references/collaboration-contract.md` 给 DbC + 置信度路由 + SOP 写法；涉及踩坑沉淀→读对应技术栈插件的陷阱 reference（`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`）给清单范例；通用协作陷阱读 `ainmm:ainmm-norms` 的 `references/general.md`；涉及 memory 机制→读 `ainmm:ainmm-norms` 的 `references/memory-convention.md` 给存放约定。
 6. **输出 + 落盘**：核心行动 + 步骤（短板维度优先加粗）+ 预期耗时 + 常见障碍 + 关键里程碑。默认落盘 `.claude/assess/evolve-plan-<当前级>-to-<下一级>.md`，用户未要求则只输出。
 
 ### 提升红线
@@ -96,43 +96,6 @@ user-invocable: false
 
 ---
 
-## 规范分支（原 project-rules）
-
-项目通用协作规范方法论，跨项目适用。具体细节查 `references/`。
-
-### 协作契约（Design by Contract）
-
-执行任务四步契约：
-1. **前置断言**：复述目标 + 成功标准（可验证），不模糊。
-2. **置信度路由**：高 >90% 自动 / 中 60-90% 标记 / 低 30-60% 暂停问 / 极低 <30% 拒绝；越红线一律拒绝。
-3. **8 阶段 SOP**：目标→状态→上下文→分块→链路→校准→验证→回写。
-4. **后置断言用证据**：用 Gate 证据，不用"我觉得对了"。
-
-**偏航信号**（触发即停，回归契约）：绕过标准 / 跳过产物 / 主观代客观 / 混淆阶段全局。
-
-详细查 [references/collaboration-contract.md](references/collaboration-contract.md)。
-
-### Memory 存放
-
-- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`（跟 repo 走、团队共享）。
-- **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认）。
-- 详细查 [references/memory-convention.md](references/memory-convention.md)。
-
-### 验证门禁（Gate）
-
-任务完成前跑 Gate，用证据做后置断言：Gate1 编译/类型 → Gate2 架构审查 → Gate3 单测+覆盖率 → Gate4 集成/E2E。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
-
-### Known Bad Patterns（AI 易踩陷阱）
-
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（ainmm:init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**通用陷阱骨架在各栈插件**：Java/Spring Boot 在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
-
-### 规范分支红线
-
-- 不凭记忆，以 reference 原文为准。
-- 项目专属内容（部署/主题/架构）不在本 skill，agent 运行时 Grep 项目代码现状判断（不读项目本地 `.claude/rules/`，符合公共插件自包含原则）。
-
----
-
 ## 何时读 reference
 
-本 skill 给三分支的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）、规范全文（collaboration-contract/verification-gates/versioning/memory-convention）+ 通用陷阱（general）全在 `references/`，执行对应分支时按需读，不在此复制。各技术栈的编码陷阱清单与门禁命令形态在各栈插件（陷阱：`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`；门禁：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`）。
+本 skill 给评估/提升的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）全在 `references/`，执行对应分支时按需读，不在此复制。协作契约/验证门禁/版本/memory/通用陷阱等**规范全文**在 `ainmm:ainmm-norms` skill 的 `references/`（collaboration-contract/verification-gates/versioning/memory-convention/general），提升涉及这些转型时跨引用。各技术栈的编码陷阱清单与门禁命令形态在各栈插件（陷阱：`java:java-coding-style` 的 `references/java-pitfalls.md`、`react:react-coding-method` 的 `references/react-pitfalls.md`、`pytest:api-test-method` 的 `references/pytest-pitfalls.md`；门禁：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`）。

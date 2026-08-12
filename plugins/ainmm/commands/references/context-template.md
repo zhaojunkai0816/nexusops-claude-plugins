@@ -1,7 +1,7 @@
 # AGENTS.md / docs/ / MEMORY.md 上下文模板
 
 > init skill 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
-> 借鉴 AINMM 框架（ML1 已感知级），来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g
+> 借鉴 AINMM 框架（ML1 已感知级）
 
 ## AGENTS.md 骨架（~100-200 行，地图而非手册）
 
@@ -88,7 +88,7 @@
 
 <!-- 一条记忆一行，格式：- [标题](.claude/memory/<name>.md) — 钩子 -->
 <!-- 记忆正文存 .claude/memory/<name>.md（frontmatter: name/description/metadata.type） -->
-<!-- 详见 ainmm:ainmm-guide 的 references/memory-convention.md -->
+<!-- 详见 ainmm:ainmm-norms 的 references/memory-convention.md -->
 ```
 
 ## init 生成时的判定

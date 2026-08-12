@@ -1,6 +1,6 @@
 # update 判定清单
 
-> `/ainmm:update` 执行时参照。各类漂移判定 + 修正动作。借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g
+> `/ainmm:update` 执行时参照。各类漂移判定 + 修正动作。借鉴 AINMM 框架
 
 ## 三类文件区分（不互搬，避免反模式一）
 
@@ -22,7 +22,7 @@
 - 索引：仓库根 `MEMORY.md`（跟 repo 走、git 跟踪、团队共享）。
 - 正文：`.claude/memory/<name>.md`（一条一文件，frontmatter: name/description/metadata.type）。
 - **不写全局** `~/.claude/projects/.../memory/`（那是 harness 默认，本项目覆盖它）。
-- 详细约定见本插件 `ainmm:ainmm-guide` skill 的 [memory-convention.md](../../skills/ainmm-guide/references/memory-convention.md)，**不在此复制**。
+- 详细约定见本插件 `ainmm:ainmm-norms` skill 的 [memory-convention.md](../../skills/ainmm-norms/references/memory-convention.md)，**不在此复制**。
 
 **漂移检测**：
 - **位置漂移**：`MEMORY.md` 在 `.claude/memory/` 下而非仓库根 → 识别为漂移，建议迁移（根 `MEMORY.md` 索引 + `.claude/memory/` 正文）。
@@ -76,6 +76,13 @@
 本文件只放 Claude Code 专属补充指令（若有），无则仅保留上面这一行。
 ```
 
+### observation
+
+- 扫 `.claude/observation/`（无该目录则提示「未装观测基建，跑 /ainmm:init 装」；用户不想装则跳过该类）。
+- **脚本漂移**：`.claude/observation/scripts/obs-capture.sh` 与 `ainmm:ainmm-observation` 的模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）。
+- **日志体量**：`.claude/observation/logs/*.log` 超过 ~10MB → 提示归档（切新文件，不删历史）。
+- **hooks 注册**：项目 `.claude/settings.json` 的 hooks 是否仍指向存在的脚本（脚本被删/路径变 → 标记失效）。
+
 ---
 
 ## B. 插件自带 reference 类（plugin-refs）
@@ -85,9 +92,11 @@
 ### 体检项
 
 - **SKILL.md 对账**：`skills/ainmm-guide/SKILL.md` 的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
+- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/versioning/memory-convention/general + scripts/）存在性；被 init.md（机制 rules 方法论骨架）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 init 与 README 要同步）。
+- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md + references/scripts/obs-capture.sh）存在性；被 init.md / ainmm-guide 评估 reference / README 引用是否一致（新增 skill 后 init 的 5.7 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
-- **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（init 改 command 后、新增 update 后要同步）。
-- **AINMM 出处标注一致性**：各文档引用的来源 URL（https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g）是否统一。
+- **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（init 改 command 后、新增 update/ainmm-observation 后要同步）。
+- **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》两个来源），skill/reference 不重复写 URL（避免多处漂移）。
 - **体量**：reference >500 行 → 提示拆分（反模式六：SKILL.md <500 行，细节移 reference；reference 同样不宜过长）。
 
 ### 修正原则
@@ -104,4 +113,5 @@
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。
-- [ ] plugin-refs：交叉链接有效、README 表格同步、出处统一、无 >500 行 reference。
+- [ ] observation：脚本与模板一致（或已提示重拷）、日志已归档提示、settings hooks 指向存在脚本。
+- [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

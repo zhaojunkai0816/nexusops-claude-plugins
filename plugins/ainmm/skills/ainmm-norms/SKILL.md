@@ -1,0 +1,48 @@
+---
+name: ainmm-norms
+description: AINMM 协作规范方法论。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ 版本管理 / known-bad-patterns 陷阱清单。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/版本 bump/版本管理/AI 易踩的坑/known-bad-patterns」，或问项目协作约定、验证门禁、陷阱清单时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）。
+user-invocable: false
+---
+
+# ainmm-norms —— AINMM 协作规范方法论
+
+项目通用协作规范方法论，跨项目适用。具体细节查 `references/`。本 skill 的 references 也是 `/ainmm:init` 生成项目机制 rules（`.claude/rules/`）的方法论骨架——init 以这里为底、往里填项目实情。
+
+## 协作契约（Design by Contract）
+
+执行任务四步契约：
+1. **前置断言**：复述目标 + 成功标准（可验证），不模糊。
+2. **置信度路由**：高 >90% 自动 / 中 60-90% 标记 / 低 30-60% 暂停问 / 极低 <30% 拒绝；越红线一律拒绝。
+3. **8 阶段 SOP**：目标→状态→上下文→分块→链路→校准→验证→回写。
+4. **后置断言用证据**：用 Gate 证据，不用"我觉得对了"。
+
+**偏航信号**（触发即停，回归契约）：绕过标准 / 跳过产物 / 主观代客观 / 混淆阶段全局。
+
+详细查 [references/collaboration-contract.md](references/collaboration-contract.md)。
+
+## Memory 存放
+
+- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`（跟 repo 走、团队共享）。
+- **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认）。
+- 详细查 [references/memory-convention.md](references/memory-convention.md)。
+
+## 验证门禁（Gate）
+
+任务完成前跑 Gate，用证据做后置断言：Gate1 编译/类型 → Gate2 架构审查 → Gate3 单测+覆盖率 → Gate4 集成/E2E。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
+
+## 版本管理
+
+产品代码改动必须同步 bump 版本 + 写 CHANGELOG（Gate0 提交前门禁）。SemVer 语义 + 开发期 bump 纪律查 [references/versioning.md](references/versioning.md)，门禁脚本模板在 [references/scripts/](references/scripts/)。
+
+## Known Bad Patterns（AI 易踩陷阱）
+
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（ainmm:init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**通用陷阱骨架在各栈插件**：Java/Spring Boot 在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
+
+## 规范红线
+
+- 不凭记忆，以 reference 原文为准。
+- 项目专属内容（部署/主题/架构）不在本 skill，agent 运行时 Grep 项目代码现状判断（不读项目本地 `.claude/rules/`，符合公共插件自包含原则）。
+
+## 何时读 reference
+
+本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、版本管理在 [references/versioning.md](references/versioning.md)、通用陷阱在 [references/general.md](references/general.md)。执行对应分支时按需读，不在此复制。

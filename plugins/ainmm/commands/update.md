@@ -1,6 +1,6 @@
 ---
 description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料重新对齐：同步 memory（位置漂移/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检 ainmm 插件自己的 reference（交叉链接/README 表格/出处/体量）。当用户要『更新上下文/同步 memory/整理 rules/更新 AGENTS.md CLAUDE.md/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
-argument-hint: "[--only memory|rules|docs|agents|claude|plugin-refs] [--dry-run]"
+argument-hint: "[--only memory|rules|docs|agents|claude|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
@@ -29,8 +29,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **docs**：`docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录）；有无孤儿、有无 `docs/README.md` 索引、AGENTS.md「目录结构」段的文档落点约定与实际 `docs/` 结构是否对账（新增 epic/feature 但 AGENTS.md 没更新 → 漂移）。
 - **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。
 - **claude**：根 `CLAUDE.md`——若存在且内容重复 AGENTS.md，改为指向（详见 [update-checklist.md](references/update-checklist.md)）；若不存在且 AGENTS.md 已建，可选建最小指向版。
+- **observation**：`.claude/observation/`（无则提示装，跳过）；脚本与 ainmm 模板漂移、日志体量、settings hooks 失效（判定见 [update-checklist.md](references/update-checklist.md)）。
 
-**B. 插件自带 reference 类（plugin-refs）**——只体检 ainmm 自己的文档（`plugins/ainmm/skills/ainmm-guide/` 下 SKILL.md + references、`commands/`、README）：
+**B. 插件自带 reference 类（plugin-refs）**——只体检 ainmm 自己的文档（`plugins/ainmm/skills/` 下 ainmm-guide/ainmm-norms/ainmm-observation 的 SKILL.md + references、`commands/`、README）：
 - SKILL.md 的 `description`/「何时读 reference」段与实际 reference 内容是否对账（引用的 reference 文件存不存在、描述准不准）。
 - reference 间交叉链接是否失效（`[x](y.md)` 指向不存在文件）。
 - README 的 skill/command 表是否过期（init 改 command、新增 update 后要同步）。
@@ -50,6 +51,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - docs：补 `docs/README.md` 索引、标记孤儿，不删第三方参考目录；AGENTS.md「目录结构」段的文档落点与实际结构对账——新增 epic/feature 等结构漂移用扫到的实际目录结构更新 AGENTS.md 对应段（机械同步，非语义改动，可自动修）。
 - agents：用扫到的当前现状修正 AGENTS.md 过时段落（技术栈/目录/约定漂移），保持"地图而非手册"体量。
 - claude：若 AGENTS.md 已建而 CLAUDE.md 缺，建最小 CLAUDE.md 指向 AGENTS.md；若 CLAUDE.md 存在且重复 AGENTS.md，精简为指向。
+- observation：脚本漂移（用户确认后重拷模板）、日志归档提示（不删历史）、settings hooks 失效修正——**机械项自动修，改 `.claude/observation/` 内容前用户确认**。
 
 **插件 reference 类**：
 - 自动修机械项——失效交叉链接、README 表格过期（init→command、新增 update 行）、SKILL.md「何时读 reference」与实际文件对账、AINMM 出处标注统一。

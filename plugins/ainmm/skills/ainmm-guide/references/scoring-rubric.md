@@ -1,6 +1,6 @@
 # 五维度评分细则（D1-D5, 0-20 分）
 
-> 每维度 0-20 分，总分 0-100 分。本细则 ainmm-guide skill 评估分支评分时逐条对照，给分须有仓库证据支撑（见到的文件/配置/指标），不凭印象。借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g
+> 每维度 0-20 分，总分 0-100 分。本细则 ainmm-guide skill 评估分支评分时逐条对照，给分须有仓库证据支撑（见到的文件/配置/指标），不凭印象。借鉴 AINMM 框架
 
 ## 评分总则
 
@@ -78,11 +78,11 @@
 | 0 | 无自进化机制，经验靠人记忆 |
 | 4 | 有 MEMORY.md 但更新不活跃 |
 | 8 | MEMORY.md 按"问题→根因→解法"结构化；Gotchas 清单运行 |
-| 12 | 定期 Skill 审查 + 离线优化；自进化与主运行时解耦 |
-| 16 | 关键指标（Gate 通过率、Review 修改率）持续采集；进化有数据支撑 |
+| 12 | 定期 Skill 审查 + 离线优化（或产出 skill-usage 观测报告）；自进化与主运行时解耦 |
+| 16 | 关键指标（Gate 通过率、Review 修改率、**skill 使用频率/落地率/绕过率**）持续采集；进化有数据支撑 |
 | 20 | 进化成果可复制给新项目；虚拟 Monorepo 运行；组织级 AI Native 能力形成 |
 
-**证据来源**：MEMORY.md / known-bad-patterns 更新活跃度 / e2e-loop 等飞轮机制 / 指标采集与监控 / 跨项目复用证据。
+**证据来源**：MEMORY.md / known-bad-patterns 更新活跃度 / e2e-loop 等飞轮机制 / 指标采集与监控 / **`.claude/observation/` 观测日志 + `.claude/assess/skill-usage-report.md`（观测报告）** / 跨项目复用证据。
 
 ---
 

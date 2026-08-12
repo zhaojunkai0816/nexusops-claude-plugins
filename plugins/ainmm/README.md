@@ -17,13 +17,15 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 `init` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`method` skill 给评估/提升/规范方法论。
 
-## 两个 command + 一个 skill
+## 两个 command + 三个 skill
 
 | 类型 | 命令 | 作用 |
 | --- | --- | --- |
-| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ 落地 Gate0 版本门禁脚本（check-version-bump.sh） |
-| command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
-| skill | `ainmm:ainmm-guide` | AINMM 方法论三合一（`user-invocable: false`，Claude 自动加载按意图自选）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径；③ 规范——协作契约/memory/版本/Gate/known-bad-patterns |
+| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ 落地 Gate0 版本门禁脚本（check-version-bump.sh）+ **默认装观测基建**（`.claude/observation/` 采集 hook + settings.json 注册，观测闭环是自进化的数据底座） |
+| command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、同步 observation 脚本、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
+| skill | `ainmm:ainmm-guide` | 成熟度评估 + 提升（动作类，可 `/` 调）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径 |
+| skill | `ainmm:ainmm-norms` | 协作规范方法论（`user-invocable: false`，Claude 相关时自动加载）：协作契约（DbC + 置信度路由 + 8 阶段 SOP）/ memory 存放 / 验证门禁 Gate0-4 / 版本管理 / known-bad-patterns 陷阱清单 |
+| skill | `ainmm:ainmm-observation` | 自进化观测——产出 skill 使用观测报告（使用频率/意图触发/落地率/绕过率/GAP 五指标）+ 反馈调优建议，驱动 skill 体系数据化演进。借鉴淘天《AI Coding 工程化》方法论 |
 
 > `init` ↔ `update` 关系同 `code-review-graph:setup` ↔ `:update`：init 首次全量建、update 增量幂等补差。
 
@@ -47,21 +49,25 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 **两种表示法**：阶段式（整体 ML 等级，取最低满足级）+ 雷达图式（五维度独立 0-20 分，总分 0-100）。等级由雷达图评分推导——五维度都达某级阈值 + 该级过程域全达成，才算该级。
 
-详细定义见 [skills/ainmm-guide/references/](skills/ainmm-guide/references/)：
+详细定义见 [skills/ainmm-guide/references/](skills/ainmm-guide/references/)（评估 + 提升）：
 - [process-areas.md](skills/ainmm-guide/references/process-areas.md) —— PA1-PA5 五大过程域
 - [ml-definitions.md](skills/ainmm-guide/references/ml-definitions.md) —— ML1-ML5 等级定义
 - [scoring-rubric.md](skills/ainmm-guide/references/scoring-rubric.md) —— D1-D5 五维度评分细则
 - [level-thresholds.md](skills/ainmm-guide/references/level-thresholds.md) —— 等级↔雷达图阈值映射
 - [paths.md](skills/ainmm-guide/references/paths.md) —— ML1→ML5 逐级提升路径
-- [collaboration-contract.md](skills/ainmm-guide/references/collaboration-contract.md) —— 协作契约全文
-- [verification-gates.md](skills/ainmm-guide/references/verification-gates.md) —— Gate0-4 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
-- [versioning.md](skills/ainmm-guide/references/versioning.md) —— 版本管理（SemVer + 开发期 bump 纪律，配 [scripts/check-version-bump.sh](skills/ainmm-guide/references/scripts/check-version-bump.sh) 门禁脚本）
+
+协作规范全文见 [skills/ainmm-norms/references/](skills/ainmm-norms/references/)（`ainmm:ainmm-norms` skill）：
+- [collaboration-contract.md](skills/ainmm-norms/references/collaboration-contract.md) —— 协作契约全文
+- [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-4 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
+- [versioning.md](skills/ainmm-norms/references/versioning.md) —— 版本管理（SemVer + 开发期 bump 纪律，配 [scripts/check-version-bump.sh](skills/ainmm-norms/references/scripts/check-version-bump.sh) 门禁脚本）
+- [general.md](skills/ainmm-norms/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
+- [memory-convention.md](skills/ainmm-norms/references/memory-convention.md) —— memory 存放全文
 - 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
   - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
   - `pytest:api-test-method` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
-  - [general.md](skills/ainmm-guide/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
-- [memory-convention.md](skills/ainmm-guide/references/memory-convention.md) —— memory 存放全文
+
+观测方法论（自进化闭环）见 [skills/ainmm-observation/references/observation.md](skills/ainmm-observation/references/observation.md) —— 5 个 skill 使用指标 + Hook 采集（4 类日志）+ 观测报告模板 + 反馈调优 + description 边界声明 + 反模式分级。
 
 ## 设计取舍
 
@@ -69,6 +75,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 init 填实到项目 `.claude/rules/`，不在插件 reference 里。
 - **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
+- **观测闭环默认装（自进化数据底座）**：init 默认生成 `.claude/observation/`（obs-capture.sh 采集 hook + settings.json 注册 + README），只记聚合字段不记 prompt 明文（数据隐私红线）。观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》）。
 
 ## 与需求开发工作流的协作
 
@@ -106,5 +113,7 @@ D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
 ## 来源与致谢
 
 本插件的理论模型借鉴 **AINMM（AI Native Maturity Model）** 框架，文章来源：https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g 。模型借鉴 CMMI 五级递进思想，特化到 AI Native 研发范式。各等级定义、过程域、评分细则、阈值表均来自该文章（ML4/ML5 阈值取文章第五章正文）。
+
+**观测方法论**（自进化观测飞轮：5 个 skill 使用指标 + Hook 采集 + 月度报告 + 反馈调优；description 边界声明；反模式分级 P0/P1/P2）借鉴淘天天猫 AI 助手团队《AI Coding 工程化》文章：https://mp.weixin.qq.com/s/fhcbG2_IyDq-QuH_dBHT-g 。
 
 > 注：AINMM 是通用参考框架，非必须逐字照搬的标准答案。不同团队的业务特点、技术债规模、人员情况各不同，落地时结合改造 ROI 和团队现状裁剪适配。

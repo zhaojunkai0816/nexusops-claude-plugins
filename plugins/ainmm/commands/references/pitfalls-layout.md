@@ -6,6 +6,18 @@
 
 `rules/` 的价值是「自动加载 → Claude 编码时无意识对照」。但陷阱清单是「偶尔踩坑时查」的参考，不是「每次编码都要无意识遵守」的硬约束。全集占常驻不划算——一个项目多栈，陷阱全集轻松几百行，每会话白白烧 token。
 
+## 反模式分级（P0 / P1 / P2，借鉴淘天 AI Coding 文章）
+
+三层结构本质是**按严重度分级**，与「严和好用冲突」的教训对应：
+
+| 级别 | 含义 | 落点 |
+| --- | --- | --- |
+| **P0** | 必须拦截（不知道就会写错、后果重） | 第 1 层 `.claude/rules/known-bad-patterns.md` 红线精选（自动加载） |
+| **P1** | 提醒不强拦（该注意但不致命） | 第 2 层 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单（按需读） |
+| **P2** | 仅 review 时建议（风格/倾向） | 各栈规范的 review 检查项 |
+
+> **生成时的分级原则**：不是所有陷阱都进红线——全条目强校验会让开发者觉得「用 skill 比手写还累」，落地率下降。只有「不知道就会写错 + 最常踩」的才进第 1 层红线（每栈 3-5 条），其余放第 2 层。分级粒度随观测数据微调（`ainmm:ainmm-observation` 报告反馈）。
+
 ## 三层结构
 
 ### 第 1 层 · `.claude/rules/known-bad-patterns.md`（红线精选 + 索引，~100 行，自动加载）
@@ -53,7 +65,7 @@
 
 内容 = 该栈**完整**陷阱清单：
 
-- **通用骨架**：对应栈插件的 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `pytest:api-test-method` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-guide` 的 `references/general.md`。
+- **通用骨架**：对应栈插件的 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `pytest:api-test-method` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md`。
 - **项目特化填实**：Grep 项目代码库发现项目专属陷阱（项目特有的类/包/约定/已知债），整理进对应栈文件。`❌ 错误 → ✅ 正确 → 为什么` 结构。
 - **新增项目专属陷阱前与用户确认**（不臆造）。
 

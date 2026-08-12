@@ -1,6 +1,6 @@
 # 提升路径（ML1 → ML5 逐级）
 
-> ainmm-guide skill 的提升分支按当前等级只读本文件对应的那一段，不一次全加载。借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g
+> ainmm-guide skill 的提升分支按当前等级只读本文件对应的那一段，不一次全加载。借鉴 AINMM 框架
 > 每段结构：核心行动 / 步骤 / 预期耗时 / 常见障碍 / 关键里程碑。等级定义与阈值见 [ml-definitions.md](ml-definitions.md)。
 
 ---
@@ -71,6 +71,7 @@
 
 **步骤**：
 1. 建立指标采集基线：系统性采集 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等关键指标。
+   - **建观测飞轮**：`/ainmm:init` 默认装采集 hook（4 类日志落 `.claude/observation/logs/`）→ 跑 `ainmm:ainmm-observation` 出 skill 使用观测报告（使用频率/落地率/绕过率/GAP）→ 月度反馈调优 description / 反模式分级。这一步是把「数据驱动」从口号变机制的实操路径，无数据无反馈，自进化转不起来。
 2. 引入 Critic Agent：部署 AI 审 AI 的对抗式审查，配合橡皮图章检测（大 diff + 零 issue = 可能走过场）。
 3. 建立进化元约束：所有控制面文本 Git 版本化、每次进化附带证据链、优化先在低风险任务验证。
 4. 校准置信度阈值：基于历史数据调整路由阈值，使 AI 自评置信度与实际通过率趋于一致。
@@ -91,6 +92,7 @@
 **核心行动**：实现进化成果的跨项目复用和生态建设，通用能力推动组织基础设施完善。
 
 **步骤**：
+0. **观测指标 SLO 化 + 自动调优**：把落地率 / 绕过率 / GAP 从「报告里的数」升级为「有 SLO 的指标」（如落地率≥70%、绕过率<10%），越过阈值反向自动调优 skill description / 反模式分级（先在低风险 skill 试，人工确认后放行）。
 1. 提取 Evolution Kit：把当前项目的通用 Harness 骨架（~70%）抽取为可复用工具包。
 2. 在新项目验证 Kit：选 2-3 个新项目用 Kit 快速搭建 Harness，验证达 ML2 时间 ≤3 天。
 3. 建立反哺机制：新项目进化成果（patterns、Skill、阈值）回流到 Kit，Kit 升级惠及其他项目——形成"双螺旋"。

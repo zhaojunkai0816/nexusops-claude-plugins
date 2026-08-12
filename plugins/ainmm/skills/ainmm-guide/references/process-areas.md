@@ -1,7 +1,7 @@
 # 五大过程域（Process Area, PA）
 
 > AINMM 将 AI Native 研发能力分解为五大过程域，每个对应 Harness 一层。本文件是 PA 定义真相源，[ml-definitions.md](ml-definitions.md) 各等级的关键过程域要求引用此处的 SG/SP 编号。
-> 借鉴 AINMM 框架，来源 https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g
+> 借鉴 AINMM 框架
 
 ## 速查
 
@@ -34,7 +34,7 @@
 - 建立 MEMORY.md，记录踩坑经验（问题→根因→解法）。
 - 上下文覆盖核心业务领域，AI 能理解业务语境。
 
-> **落地参考**：本 skill 的 [memory-convention.md](memory-convention.md)（memory 存放约定）即 PA1 的工程实现。
+> **落地参考**：`ainmm:ainmm-norms` 的 [memory-convention.md](../../ainmm-norms/references/memory-convention.md)（memory 存放约定）即 PA1 的工程实现。
 
 ---
 
@@ -71,7 +71,7 @@
 - 验证门禁指标（通过率、平均修复时间）被监控。
 - Critic Agent 运行（AI 审 AI + 橡皮图章检测）。
 
-> **落地参考**：本 skill 的 [verification-gates.md](verification-gates.md)（Gate1-4 命令与判定映射）即 PA3 的工程实现。
+> **落地参考**：`ainmm:ainmm-norms` 的 [verification-gates.md](../../ainmm-norms/references/verification-gates.md)（Gate1-4 命令与判定映射）即 PA3 的工程实现。
 
 ---
 
@@ -89,7 +89,7 @@
 - SP4.3 团队内推行统一协作流程：目标收敛 → 状态恢复 → 上下文装配 → 任务分块 → 链路设计 → 执行前校准 → 外部验证 → 回写。每阶段有明确输入、输出、完成判据。
 - SP4.4 偏航检测信号定义清晰：绕过阶段目标直接谈总目标、跳过中间产物直接改代码、用主观语气替代客观证据、混淆阶段完成和全局完成。
 
-> **落地参考**：本 skill 的 [collaboration-contract.md](collaboration-contract.md)（DbC + 置信度路由 + 8 阶段 SOP + 偏航检测）即 PA4 的工程实现。
+> **落地参考**：`ainmm:ainmm-norms` 的 [collaboration-contract.md](../../ainmm-norms/references/collaboration-contract.md)（DbC + 置信度路由 + 8 阶段 SOP + 偏航检测）即 PA4 的工程实现。
 
 ---
 
@@ -101,7 +101,7 @@
 - SP5.1 MEMORY.md 按"问题→根因→解法"结构化；Gotchas 清单运行。
 
 ### SG1+：关键指标量化管理（ML4）
-- SP5.2 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等指标持续采集。
+- SP5.2 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等指标持续采集；**skill 使用指标（使用频率/落地率/绕过率）+ 月度观测报告**（见 `ainmm:ainmm-observation` skill）。
 
 ### SG2：自进化机制运行（ML4）
 - SP5.3 定期 Skill 审查 + 离线优化。
@@ -115,4 +115,4 @@
 - SP5.7 虚拟 Monorepo 运行：AI 上下文从代码扩展到产品/设计/运维文档。
 - SP5.8 组织级 AI Native 能力：人员轮岗不影响 AI 协作能力，能力成为组织资产。
 
-> **落地参考**：把"经验沉淀"做成"飞轮反哺"（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形。
+> **落地参考**：把"经验沉淀"做成"飞轮反哺"（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形；完整观测闭环（Hook 采集 → 5 指标 → 观测报告 → 反馈调优）见 `ainmm:ainmm-observation` 的 [observation.md](../../ainmm-observation/references/observation.md)。

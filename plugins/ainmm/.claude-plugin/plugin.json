@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ainmm",
-  "version": "0.7.0",
-  "description": "AI Native 成熟度框架：init 初始化上下文骨架（AGENTS.md ~100-200 行地图，含文档落点约定 + docs/ + MEMORY.md）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ update 增量同步漂移 + ainmm-guide skill 三合一（评估 ML1-ML5 / 提升路径 / 协作规范）。借鉴 AINMM 框架",
+  "version": "0.8.0",
+  "description": "AI Native 成熟度框架：init 初始化上下文骨架（AGENTS.md ~100-200 行地图，含文档落点约定 + docs/ + MEMORY.md）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ 默认装观测基建（.claude/observation/ 采集 hook）+ update 增量同步漂移 + ainmm-guide skill（评估 ML1-ML5 / 提升路径）+ ainmm-norms skill（协作规范）+ ainmm-observation skill（自进化观测报告）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化方法论",
   "author": {
     "name": "zhaojunkai"
   }
