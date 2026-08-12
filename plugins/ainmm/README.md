@@ -17,17 +17,18 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 `init` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`method` skill 给评估/提升/规范方法论。
 
-## 两个 command + 三个 skill
+## 三个 command + 三个 skill
 
 | 类型 | 命令 | 作用 |
 | --- | --- | --- |
 | command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ 落地 Gate0 版本门禁脚本（check-version-bump.sh）+ **默认装观测基建**（`.claude/observation/` 采集 hook + settings.json 注册，观测闭环是自进化的数据底座） |
+| command | `/ainmm:reorg` | **老项目结构重组**——扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案 → 用户确认后收敛到标准形态（docs/ 分层 + AGENTS.md 地图 + CLAUDE.md 指向 + memory 归位 + 机制补建）。只重组文档/上下文/机制，不碰源码 |
 | command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、同步 observation 脚本、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估 + 提升（动作类，可 `/` 调）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论（`user-invocable: false`，Claude 相关时自动加载）：协作契约（DbC + 置信度路由 + 8 阶段 SOP）/ memory 存放 / 验证门禁 Gate0-4 / 版本管理 / known-bad-patterns 陷阱清单 |
 | skill | `ainmm:ainmm-observation` | 自进化观测——产出 skill 使用观测报告（使用频率/意图触发/落地率/绕过率/GAP 五指标）+ 反馈调优建议，驱动 skill 体系数据化演进。借鉴淘天《AI Coding 工程化》方法论 |
 
-> `init` ↔ `update` 关系同 `code-review-graph:setup` ↔ `:update`：init 首次全量建、update 增量幂等补差。
+> 三个 command 分工：`init` 冷启动（空项目）、`reorg` 老项目重组（有散乱内容）、`update` 增量同步（已上车项目演进后漂移）。关系同 `code-review-graph:setup` ↔ `:update`：首次全量建、演进增量幂等补差。
 
 ## AINMM 模型速览
 
@@ -79,10 +80,11 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 ## 与需求开发工作流的协作
 
-每个项目先 `/ainmm:init` 初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
+每个项目先 `/ainmm:init`（空项目）或 `/ainmm:reorg`（老项目有散乱内容）初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环：
 
 ```
-/ainmm:init          → 生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
+/ainmm:init          → 空项目：生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
+/ainmm:reorg         → 老项目：扫全貌 → 方案确认 → 收敛散乱结构到标准形态（docs 分层 + 上下文收敛 + memory 归位 + 机制补建）
         ↓
 /ainmm:ainmm-guide(评估)  → 扫这些文档给 D1 分 + ML 等级 + 短板
         ↓

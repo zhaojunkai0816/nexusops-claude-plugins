@@ -92,10 +92,11 @@
 ### 体检项
 
 - **SKILL.md 对账**：`skills/ainmm-guide/SKILL.md` 的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
+- **command 对账**：`commands/` 下 reorg.md + references/reorg-checklist.md 存在性；被 README / update-checklist 引用一致（新增 command 后 init/update/reorg 三分工与 README 表要同步）。
 - **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/versioning/memory-convention/general + scripts/）存在性；被 init.md（机制 rules 方法论骨架）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 init 与 README 要同步）。
 - **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md + references/scripts/obs-capture.sh）存在性；被 init.md / ainmm-guide 评估 reference / README 引用是否一致（新增 skill 后 init 的 5.7 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
-- **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（init 改 command 后、新增 update/ainmm-observation 后要同步）。
+- **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（新增/改 command 或 skill 后要同步，如 reorg、ainmm-observation）。
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》两个来源），skill/reference 不重复写 URL（避免多处漂移）。
 - **体量**：reference >500 行 → 提示拆分（反模式六：SKILL.md <500 行，细节移 reference；reference 同样不宜过长）。
 
