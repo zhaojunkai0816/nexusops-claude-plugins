@@ -2,7 +2,7 @@
 
 > ainmm-guide 的版本管理方法论 reference。两部分：① SemVer 通用规则；② 开发期版本 bump 纪律（解决「改了模块但下游/容器拿到旧产物」的缓存问题）。
 > 项目填实版（真实版本号、模块结构、当前版本策略）由 `ainmm:init` 生成到项目 `.claude/rules/versioning.md`。
-> 落地：Gate0 提交前门禁用 [scripts/check-version-bump.sh](scripts/check-version-bump.sh) 强制「产品代码改动必须 bump 版本 + 写 CHANGELOG」。
+> 落地：Gate0 提交前门禁双脚本——[scripts/check-version-bump.sh](scripts/check-version-bump.sh)（产品代码改动必须 bump + 写 CHANGELOG）+ [scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)（Maven 版本一致性：parent ref / 版本属性漏跟拦截）。
 
 ## 一、SemVer 通用规则
 
@@ -35,14 +35,49 @@
 - **只 bump 改动的模块**：未改动模块保持原版本，不连带升。
 - **下游同步**：被引用的模块升版后，引用它的下游仓对应版本属性同步升到新版本。经传递依赖引入的模块下游无需显式版本属性，但需确认传递链解析正确。
 
+### 两类「版本耦合」别混（漏跟的根因）
+
+「bump 漏跟」（父 pom 升版、子模块 parent ref 或版本属性没跟）来自两类**不同**的耦合，解法不同：
+
+| 耦合 | 是什么 | 能不能消掉 |
+| --- | --- | --- |
+| **Maven 继承 parent ref**：父 pom `<version>` 变了，子模块 `<parent><version>` 必须跟 | Maven 机制——不一致要么编不过，要么静默解析到本地仓旧父 | 绕不开，只能自动化：lockstep 仓用 `${revision}`（一处升、全部自动跟）；否则靠 `check-pom-version-sync.sh` 提交前拦 |
+| **依赖版本属性**：子模块 `<version>` 与父 pom `<properties><xxx.version>` 是**同一事实的两处声明** | 双真相源——bump 漏一处，下游 dependencyManagement 静默解析旧版 → 「下游/容器拿到旧产物」 | 能消掉：模块 `<version>` 引用父属性（单真相源），bump 只改一处 |
+
+> **不是「子迭代→父迭代」的级联**：父 pom 属性是子模块版本在下游暴露的唯一声明，模块升版后它必须跟着变，这不是父 pom 连带升版。父 pom 自身版本（聚合器，如 `0.0.1-SNAPSHOT`）独立于各模块版本，不因某模块改动而 bump——bump 它只发生在框架层/依赖管理本身变化时。
+
+### 单真相源（推荐，Maven 多模块）
+
+子模块 `<version>` 不写死，引用父 pom `<properties>` 里的属性（bump 只改属性一处，模块自动跟）：
+
+```xml
+<!-- 父 pom：属性是版本唯一声明 -->
+<properties>
+  <nexusops-base-core.version>0.0.4-SNAPSHOT</nexusops-base-core.version>
+</properties>
+```
+
+```xml
+<!-- 子模块 pom：不写死 version，引用父属性 -->
+<version>${nexusops-base-core.version}</version>
+```
+
+发布时用 [flatten-maven-plugin](https://www.mojohaus.org/flatten-maven-plugin/) 把 `${}` 解析掉（否则下游拿到带占位符的 pom）。若项目不用 flatten、坚持字面版本，则模块 `<version>` 与父属性必须**两处同时改**——交给 `check-pom-version-sync.sh` 兜底。
+
 ### bump 要改的位置（按项目构建结构）
 
-- **Maven 多模块**：改动的子模块自身 pom `<version>`；继承父 pom 版本的子模块加显式 `<version>` 再升（不动父 pom 自身版本）；父 pom `<properties>` 里对应 `<xxx.version>` 属性升版（供 dependencyManagement + 下游引用）；下游仓父 pom 对应版本属性升版。
-- **前端（package.json）**：改动的包 `version` 字段升版。
+- **Maven 多模块（单真相源）**：只改父 pom `<properties>` 里对应 `<xxx.version>` 属性；子模块 `<version>` 引用它。
+- **Maven 多模块（字面版本）**：改动的子模块自身 `<version>` **和**父 pom `<properties>` 里对应属性两处同步（同一事实）。
+- **父 pom 自身版本 bump**（聚合器/框架层升版）：同仓库内所有子模块 `<parent><version>` 同步——`mvn versions:set -DnewVersion=X` 一次性改齐，漏改由 `check-pom-version-sync.sh` 拦。
+- **前端（package.json）**：改动的包 `version` 字段升版——package.json 是版本唯一声明。
+  - **lock 不是版本文件，无需同步**：pnpm/yarn 的 lock（`pnpm-lock.yaml` / `yarn.lock`）不含应用自身版本，bump 后 lock 不变；npm 的 `package-lock.json` **含**应用版本（顶层 `version` + `packages[""].version` 两处），bump 后残留旧值属漂移但不影响构建——重生成或忽略均可。Gate0 也只把 package.json（非 lock）当版本文件。
 - **浏览器扩展（manifest.json）**：`version` 字段升版。
 
 ### 验证（Gate）
 
+- **Gate0 双脚本分工**：
+  - `check-version-bump.sh`——「产品代码改了必须 bump + 写 CHANGELOG」的存在性门禁（改没改、有没有 bump）。
+  - `check-pom-version-sync.sh`——「bump 后跟全没有」的一致性门禁：**任何 pom.xml 变更即触发**（纯 pom 改动也能兜住），校验 ① 子模块 `<parent><version>` == 父 pom 自身版本，② 父 pom `<properties><xxx.version>` == 对应子模块自身版本，不一致列出并拦截。
 - 被引用模块重新 install/发布成功（BUILD SUCCESS，新版产物发布）。
 - 下游编译通过（解析到新版本，无旧产物残留）。
 - 容器重建后启动无 `FileNotFoundException` / 版本冲突。
@@ -51,4 +86,4 @@
 
 - **版本 bump 与功能改动同一次提交**（commit message 体现改动内容即可，版本号变化是配套）。
 - 不单独提「chore: bump version」——它是改动的附属，不是独立动作。
-- Gate0 脚本 `check-version-bump.sh` 强制：产品代码改动必须同步 staged 版本文件 + CHANGELOG，缺则拦截。
+- Gate0 双脚本强制：产品代码改动必须同步 staged 版本文件 + CHANGELOG（`check-version-bump.sh`）；pom 版本漏跟（parent ref / 版本属性不同步）提交前拦截（`check-pom-version-sync.sh`）。

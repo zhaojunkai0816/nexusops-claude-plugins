@@ -62,7 +62,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 把版本门禁脚本模板复制到项目并启用（**已存在则跳过**）：
 - 复制 `ainmm:ainmm-guide` 的 `references/scripts/check-version-bump.sh` 到项目 `scripts/`（若无 scripts/ 目录则建）。
-- 接入 pre-commit hook：前端项目（有 npm）→ `.husky/pre-commit` 加 `bash scripts/check-version-bump.sh`；无 npm 的仓库（Java 等）→ `.githooks/pre-commit` + `git config core.hooksPath .githooks`。
+- **检测到 Maven（根有 pom.xml）**：额外复制 `references/scripts/check-pom-version-sync.sh` 到项目 `scripts/`（pom 版本一致性门禁，拦「bump 漏跟」）。
+- 接入 pre-commit hook：前端项目（有 npm）→ `.husky/pre-commit` 加 `bash scripts/check-version-bump.sh`（Maven 项目再补一行 `bash scripts/check-pom-version-sync.sh`）；无 npm 的仓库（Java 等）→ `.githooks/pre-commit` + `git config core.hooksPath .githooks`。
 - 不覆盖已有 hook 文件，只提示用户接入方式（脚本内部注释有接入说明）。
 - 项目已有自己的版本门禁则跳过，不强制。
 
@@ -83,7 +84,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ✓ .claude/rules/known-bad-patterns.md（红线精选 + 索引，~100 行/已存在跳过）
 ✓ .claude/rules/memory-convention.md（生成/已存在跳过）
 ✓ .claude/pitfalls/<stack>-pitfalls.md（完整陷阱清单，按需读，按检测到的栈生成/已存在跳过）
-✓ scripts/check-version-bump.sh + pre-commit 接入（Gate0 版本门禁，已存在跳过）
+✓ scripts/check-version-bump.sh + check-pom-version-sync.sh（Maven 项目）+ pre-commit 接入（Gate0 版本门禁，已存在跳过）
 
 下一步：跑 /ainmm:ainmm-guide 让 AI 评估当前成熟度等级 + 短板，再给提升路径。
 演进后物料漂移：/ainmm:update 增量同步。

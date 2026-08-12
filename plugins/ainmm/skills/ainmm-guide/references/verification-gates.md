@@ -11,12 +11,17 @@
 
 提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
 
-**核心校验：产品代码改动必须同步 bump 版本 + 写 CHANGELOG**（feat/fix/refactor/perf 同一次提交）。脚本模板：[scripts/check-version-bump.sh](scripts/check-version-bump.sh)，项目侧复制到 `scripts/` 并接入（前端 husky / 无 npm 仓库 `.githooks` + `core.hooksPath`）。版本规则详见 [versioning.md](versioning.md)。
+**核心校验①：产品代码改动必须同步 bump 版本 + 写 CHANGELOG**（feat/fix/refactor/perf 同一次提交）。脚本模板：[scripts/check-version-bump.sh](scripts/check-version-bump.sh)。
+
+**核心校验②（Java/Maven）：pom 版本一致性**——任何 pom.xml 变更时校验「bump 后跟全没有」：子模块 `<parent><version>` == 父 pom 自身版本、父 pom `<properties><xxx.version>` 属性 == 对应模块自身版本，漏跟（如父 pom 升版但某模块 parent ref 没跟）列出并拦截。脚本模板：[scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)。
+
+双脚本项目侧都复制到 `scripts/` 并接入（前端 husky / 无 npm 仓库 `.githooks` + `core.hooksPath`）。版本规则详见 [versioning.md](versioning.md)。
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
 | lint + format（仅前端） | staged 含 `src/*.ts/tsx`（排除 test） | eslint/prettier 零错（lint-staged） |
 | 版本号 + CHANGELOG 同步 | staged 含产品代码（`src/main/*.java|kt` 或 `src/*.ts|tsx|js|jsx`，排除 test） | 版本文件（pom.xml/package.json/manifest.json）+ CHANGELOG.md 必须同步 staged |
+| pom 版本一致性（Java） | staged 含任意 `pom.xml` | 子模块 `<parent><version>` == 父 pom 自身版本；`<properties><xxx.version>` == 对应模块自身版本（`check-pom-version-sync.sh`） |
 
 ## Gate 1 - 编译 / 类型
 
