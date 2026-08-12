@@ -66,7 +66,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 2. **审查独立**：architect / code-reviewer 独立会话，不共享编码者上下文。
 3. **落盘分两路**：需规/呈现详设 → 项目文档库（docs/requirements、docs/spec）；工程产物（plan/tasks/review/test）→ `.claude/specs/<specId>/`。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
-5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。
+5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 plan→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
 
 ## 相关
 

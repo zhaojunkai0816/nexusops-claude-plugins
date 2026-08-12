@@ -55,7 +55,7 @@ agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 a
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：通用方法论仍在 `ainmm:project-rules` / `java:*` / `pytest:*` 等 skill 的 reference 里（skill 自包含不丢），项目 rules 是"项目对通用规则的实例化补充"，agent 读了拿项目特化事实，不掏空 skill。模式仍是**"存在则读、缺失跳过、不凭记忆"**——项目没 init 过 ainmm（无 rules）则按已加载 skill 的通用规则跑，不阻塞。
+**这不违反自包含**：通用方法论仍在 `ainmm:ainmm-norms` / `java:*` / `pytest:*` 等 skill 的 reference 里（skill 自包含不丢），项目 rules 是"项目对通用规则的实例化补充"，agent 读了拿项目特化事实，不掏空 skill。模式仍是**"存在则读、缺失跳过、不凭记忆"**——项目没 init 过 ainmm（无 rules）则按已加载 skill 的通用规则跑，不阻塞。
 
 > 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 命令/agent**（跑在具体项目里、消费该项目 ainmm init 产物）读项目 rules 拿实例化。两者各司其职。
 

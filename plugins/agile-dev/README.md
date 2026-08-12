@@ -63,6 +63,10 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，react-developer 管 React/交互/a11y。两者按 architect 的 API 契约对接。
 - **交付链闭环**：PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → requirements-auditor（规范审查）→ architect（业务规则+方案）→ java/react（实现）→ code-reviewer（自检）→ devops-engineer（部署/健康）→ tester（覆盖）。
 
+## 可选外部 skill 依赖（增强非必需）
+
+uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**外部可选插件**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` / `ainmm:`），本插件不硬依赖任何外部插件。
+
 ## agent 读项目 rules
 
 本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目特化陷阱、collaboration-contract 拿协作契约）拿项目特化实例化——存在则读、缺失跳过、不凭记忆。通用方法论在各自引用的 skill 里，不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

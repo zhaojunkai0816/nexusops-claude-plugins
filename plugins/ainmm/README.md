@@ -95,7 +95,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 /ainmm:update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
-**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化，存在则读、缺失跳过、不凭记忆）；**通用方法论**在 `ainmm:project-rules` / `java:*` / `pytest:*` 等 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。项目 rules 是 ainmm init 填实的"项目对通用规则的实例化"，agent 读它拿项目特化事实——两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化，存在则读、缺失跳过、不凭记忆）；**通用方法论**在 `ainmm:ainmm-norms` / `java:*` / `pytest:*` 等 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。项目 rules 是 ainmm init 填实的"项目对通用规则的实例化"，agent 读它拿项目特化事实——两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
 
 ## 评估输出示例
 
