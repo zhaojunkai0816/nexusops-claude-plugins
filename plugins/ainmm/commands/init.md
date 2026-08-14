@@ -77,13 +77,37 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   ```json
   "hooks": {
     "PreToolUse": [
-      {"matcher": "Skill", "hook": "bash .claude/observation/scripts/obs-capture.sh"},
-      {"matcher": "Edit|Write", "hook": "bash .claude/observation/scripts/obs-capture.sh"}
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
+        ]
+      }
     ],
-    "UserPromptSubmit": [{"hook": "bash .claude/observation/scripts/obs-capture.sh"}],
-    "Stop": [{"hook": "bash .claude/observation/scripts/obs-capture.sh"}]
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
+        ]
+      }
+    ]
   }
   ```
+
+  > ⚠️ hooks 条目格式必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构。曾用扁平 `{"matcher", "hook": "..."}` 格式（2026-08-14 前的版本），Claude Code 校验报 `Settings file failed to parse: Expected array, but received undefined` 且**整个 settings.json 的 permissions 等全部失效**——新会话权限规则丢失即此因。
 - 已存在 `.claude/observation/` → 跳过（不覆盖项目已有产物）；`--force` 才重生成。
 
 > 装完即可用 `ainmm:ainmm-observation` 跑 skill 使用观测报告（数据积累一段时间后才有意义）。
