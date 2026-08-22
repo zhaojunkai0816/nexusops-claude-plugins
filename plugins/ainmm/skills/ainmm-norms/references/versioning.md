@@ -2,7 +2,7 @@
 
 > ainmm-guide 的版本管理方法论 reference。两部分：① SemVer 通用规则；② 开发期版本 bump 纪律（解决「改了模块但下游/容器拿到旧产物」的缓存问题）。
 > 项目填实版（真实版本号、模块结构、当前版本策略）由 `ainmm:init` 生成到项目 `.claude/rules/versioning.md`。
-> 落地：Gate0 提交前门禁双脚本——[scripts/check-version-bump.sh](scripts/check-version-bump.sh)（产品代码改动必须 bump + 写 CHANGELOG）+ [scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)（Maven 版本一致性：parent ref / 版本属性漏跟拦截）。
+> 落地：Gate0 提交前门禁三脚本——[scripts/check-version-bump.sh](scripts/check-version-bump.sh)（产品代码改动必须 bump + 写 CHANGELOG）+ [scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)（Maven 版本一致性：parent ref / 版本属性漏跟拦截）+ [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)（commit-msg：AI 署名 trailer 剥离 + 拦截，LLM 遵守规范之外脚本兜底）。
 
 ## 一、SemVer 通用规则
 
@@ -75,9 +75,10 @@
 
 ### 验证（Gate）
 
-- **Gate0 双脚本分工**：
-  - `check-version-bump.sh`——「产品代码改了必须 bump + 写 CHANGELOG」的存在性门禁（改没改、有没有 bump）。
-  - `check-pom-version-sync.sh`——「bump 后跟全没有」的一致性门禁：**任何 pom.xml 变更即触发**（纯 pom 改动也能兜住），校验 ① 子模块 `<parent><version>` == 父 pom 自身版本，② 父 pom `<properties><xxx.version>` == 对应子模块自身版本，不一致列出并拦截。
+- **Gate0 三脚本分工**：
+  - `check-version-bump.sh`（pre-commit）——「产品代码改了必须 bump + 写 CHANGELOG」的存在性门禁（改没改、有没有 bump）。
+  - `check-pom-version-sync.sh`（pre-commit）——「bump 后跟全没有」的一致性门禁：**任何 pom.xml 变更即触发**（纯 pom 改动也能兜住），校验 ① 子模块 `<parent><version>` == 父 pom 自身版本，② 父 pom `<properties><xxx.version>` == 对应子模块自身版本，不一致列出并拦截。
+  - `check-ai-signature.sh`（commit-msg）——「commit message 无 AI 署名」的兜底门禁：先剥自动注入的 AI Co-Authored-By trailer，再拦截剩余 AI 署名（Co-Authored-By <AI 身份> / Generated with / Generated-by / 🤖）。
 - 被引用模块重新 install/发布成功（BUILD SUCCESS，新版产物发布）。
 - 下游编译通过（解析到新版本，无旧产物残留）。
 - 容器重建后启动无 `FileNotFoundException` / 版本冲突。
@@ -86,4 +87,5 @@
 
 - **版本 bump 与功能改动同一次提交**（commit message 体现改动内容即可，版本号变化是配套）。
 - 不单独提「chore: bump version」——它是改动的附属，不是独立动作。
-- Gate0 双脚本强制：产品代码改动必须同步 staged 版本文件 + CHANGELOG（`check-version-bump.sh`）；pom 版本漏跟（parent ref / 版本属性不同步）提交前拦截（`check-pom-version-sync.sh`）。
+- **commit message 禁 AI 署名 trailer**（正文结束即结束）——LLM 遵守是第一道防线，`check-ai-signature.sh`（commit-msg hook）兜底拦截并剥自动注入项。
+- Gate0 三脚本强制：产品代码改动必须同步 staged 版本文件 + CHANGELOG（`check-version-bump.sh`）；pom 版本漏跟（parent ref / 版本属性不同步）提交前拦截（`check-pom-version-sync.sh`）；AI 署名提交前拦截（`check-ai-signature.sh`）。

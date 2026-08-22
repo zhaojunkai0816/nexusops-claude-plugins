@@ -82,6 +82,8 @@
 - **脚本漂移**：`.claude/observation/scripts/obs-capture.sh` 与 `ainmm:ainmm-observation` 的模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）。
 - **日志体量**：`.claude/observation/logs/*.log` 超过 ~10MB → 提示归档（切新文件，不删历史）。
 - **hooks 注册**：项目 `.claude/settings.json` 的 hooks 是否仍指向存在的脚本（脚本被删/路径变 → 标记失效）。
+- **hooks 格式体检（重要，坏格式致整个 settings.json 失效）**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（2026-08-14 前初始化的项目会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
+- **Gate0 门禁脚本漂移**：项目 `scripts/` 下的 check-version-bump.sh / check-pom-version-sync.sh（Maven）/ check-ai-signature.sh 与 ainmm 模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）；commit-msg hook（`.husky/commit-msg` 或 `.githooks/commit-msg`）是否接入 check-ai-signature.sh。
 
 ---
 
@@ -114,5 +116,5 @@
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。
-- [ ] observation：脚本与模板一致（或已提示重拷）、日志已归档提示、settings hooks 指向存在脚本。
+- [ ] observation：脚本与模板一致（或已提示重拷）、日志已归档提示、settings hooks 指向存在脚本且为嵌套格式（扁平格式已修或已标记）、Gate0 门禁脚本与模板一致。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

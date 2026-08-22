@@ -60,10 +60,12 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ### 5.6 落地 Gate0 提交前门禁（版本检查 githook）
 
-把版本门禁脚本模板复制到项目并启用（**已存在则跳过**）：
+把版本/提交门禁脚本模板复制到项目并启用（**已存在则跳过**）：
 - 复制 `ainmm:ainmm-norms` 的 `references/scripts/check-version-bump.sh` 到项目 `scripts/`（若无 scripts/ 目录则建）。
 - **检测到 Maven（根有 pom.xml）**：额外复制 `ainmm:ainmm-norms` 的 `references/scripts/check-pom-version-sync.sh` 到项目 `scripts/`（pom 版本一致性门禁，拦「bump 漏跟」）。
-- 接入 pre-commit hook：前端项目（有 npm）→ `.husky/pre-commit` 加 `bash scripts/check-version-bump.sh`（Maven 项目再补一行 `bash scripts/check-pom-version-sync.sh`）；无 npm 的仓库（Java 等）→ `.githooks/pre-commit` + `git config core.hooksPath .githooks`。
+- 复制 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh` 到项目 `scripts/`（**commit-msg 门禁**：剥自动注入的 AI Co-Authored-By + 拦 AI 署名 trailer。LLM 遵守「禁 AI 署名」规范是第一道防线，脚本是提交前兜底）。
+- 接入 pre-commit hook（版本门禁）：前端项目（有 npm）→ `.husky/pre-commit` 加 `bash scripts/check-version-bump.sh`（Maven 项目再补一行 `bash scripts/check-pom-version-sync.sh`）；无 npm 的仓库（Java 等）→ `.githooks/pre-commit` + `git config core.hooksPath .githooks`。
+- 接入 commit-msg hook（AI 署名门禁，只有 commit-msg 拿得到 message 文件路径）：前端项目（有 npm）→ `.husky/commit-msg` 加 `bash scripts/check-ai-signature.sh "$1"`；无 npm 的仓库 → `.githooks/commit-msg`（hooksPath 已在 pre-commit 接入时设过，同一套）。
 - 不覆盖已有 hook 文件，只提示用户接入方式（脚本内部注释有接入说明）。
 - 项目已有自己的版本门禁则跳过，不强制。
 
@@ -108,6 +110,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   ```
 
   > ⚠️ hooks 条目格式必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构。曾用扁平 `{"matcher", "hook": "..."}` 格式（2026-08-14 前的版本），Claude Code 校验报 `Settings file failed to parse: Expected array, but received undefined` 且**整个 settings.json 的 permissions 等全部失效**——新会话权限规则丢失即此因。
+- **合并前先体检既有 hooks**：项目 settings.json 已有观测条目且是旧版扁平格式（条目带 `"hook"` 单数键）→ **先改成嵌套结构再合并追加**（init「已存在则跳过」不覆盖，坏格式会一直残留；用户确认后修复）。写回后用 python3 `json.loads` round-trip 校验一次，解析失败立即还原、不落盘。
 - 已存在 `.claude/observation/` → 跳过（不覆盖项目已有产物）；`--force` 才重生成。
 
 > 装完即可用 `ainmm:ainmm-observation` 跑 skill 使用观测报告（数据积累一段时间后才有意义）。
@@ -129,7 +132,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ✓ .claude/rules/known-bad-patterns.md（红线精选 + 索引，~100 行/已存在跳过）
 ✓ .claude/rules/memory-convention.md（生成/已存在跳过）
 ✓ .claude/pitfalls/<stack>-pitfalls.md（完整陷阱清单，按需读，按检测到的栈生成/已存在跳过）
-✓ scripts/check-version-bump.sh + check-pom-version-sync.sh（Maven 项目）+ pre-commit 接入（Gate0 版本门禁，已存在跳过）
+✓ scripts/check-version-bump.sh + check-pom-version-sync.sh（Maven 项目）+ check-ai-signature.sh + pre-commit/commit-msg 接入（Gate0 版本/AI 署名门禁，已存在跳过）
 ✓ .claude/observation/（观测基建：obs-capture.sh + README + logs + settings.json hooks 注册，默认装/已存在跳过）
 
 下一步：跑 /ainmm:ainmm-guide 让 AI 评估当前成熟度等级 + 短板，再给提升路径。

@@ -9,6 +9,7 @@
 - ❌ 末尾加 `Co-Authored-By: Claude ...` / `🤖 Generated with [Claude Code]` / `Generated-by:`
 - ✅ 正文结束即结束，无任何 trailer；commit message 中文 + conventional-commits
 - **为什么**：项目规范明确禁止，**覆盖 Claude 的默认署名行为**。
+- **脚本兜底**：`scripts/check-ai-signature.sh`（commit-msg hook）剥自动注入项 + 拦截剩余 AI 署名——LLM 遵守是第一道，脚本是兜底（Cursor 等环境会自动注入，光靠自觉拦不住）。
 
 ## 协作流程
 
