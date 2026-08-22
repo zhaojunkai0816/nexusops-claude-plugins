@@ -71,7 +71,7 @@
 
 **步骤**：
 1. 建立指标采集基线：系统性采集 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等关键指标。
-   - **建观测飞轮**：`/ainmm:init` 默认装采集 hook（4 类日志落 `.claude/observation/logs/`）→ 跑 `ainmm:ainmm-observation` 出 skill 使用观测报告（使用频率/落地率/绕过率/GAP）→ 月度反馈调优 description / 反模式分级。这一步是把「数据驱动」从口号变机制的实操路径，无数据无反馈，自进化转不起来。
+   - **建观测飞轮**：观测采集是插件级的（ainmm hook 自动写全局台账 `~/.claude/observation/events.log`，装了插件的项目自动覆盖）→ 跑 `ainmm:ainmm-observation` 出 skill 使用观测报告（使用频率/死 skill/绕过率/过度触发）→ 周期性反馈调优 description / 反模式分级。这一步是把「数据驱动」从口号变机制的实操路径，无数据无反馈，自进化转不起来。
 2. 引入 Critic Agent：部署 AI 审 AI 的对抗式审查，配合橡皮图章检测（大 diff + 零 issue = 可能走过场）。
 3. 建立进化元约束：所有控制面文本 Git 版本化、每次进化附带证据链、优化先在低风险任务验证。
 4. 校准置信度阈值：基于历史数据调整路由阈值，使 AI 自评置信度与实际通过率趋于一致。

@@ -19,7 +19,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | --- | --- | --- |
 | [java](plugins/java/) | （纯规范，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + mapstruct + lombok + junit（JUnit5 单测写法） |
 | [react](plugins/react/) | （纯方法论，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架） |
-| [ainmm](plugins/ainmm/) | （纯规范+skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules + **文档库结构索引 docs/ainmm-docs-contents.md**（供 agile-dev 命令落盘需规/详设，插件协作交接点）+ update 增量同步漂移；ainmm-guide skill 三合一（assess 五维度 0-100 + ML1-ML5 / evolve 提升路径 / project-rules 协作契约+验证门禁+known-bad-patterns+memory 约定）。借鉴 AINMM 框架 |
+| [ainmm](plugins/ainmm/) | （hook + 纯规范 skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules 探索填实 + Gate0 门禁脚本 + **文档库结构索引 docs/ainmm-docs-contents.md**（供 agile-dev 命令落盘需规/详设，插件协作交接点）+ reorg 老项目重组 + update 增量同步漂移；ainmm-guide skill（评估五维度 ML1-ML5 / 提升路径）、ainmm-norms skill（协作规范）、ainmm-observation skill（自进化观测报告）；**插件级观测 hook**（装到哪采到哪 → 全局台账 ~/.claude/observation/，跨项目聚合 skill 使用数据，AINMM_OBS_ENABLED=false 可关）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化 |
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |

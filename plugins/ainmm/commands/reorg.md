@@ -27,7 +27,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **文档分布**：根目录/模块目录散落的 `.md` 文件（哪些是知识文档该进 docs/、哪些是临时/过程产物该留原处）。
 - **上下文**：根有无 `AGENTS.md`、`CLAUDE.md`、`README.md`；三者各自承载什么（职责是否混淆——README 是否塞满了 AGENTS.md 该有的地图知识、CLAUDE.md 是否与 AGENTS.md 重复）。
 - **memory**：根 `MEMORY.md`、`.claude/memory/`、散落在别处的记忆文件。
-- **机制**：`.claude/rules/`（4 个机制文件存在性）、`.claude/pitfalls/`、`.claude/observation/`。
+- **机制**：`.claude/rules/`（4 个机制文件存在性）、`.claude/pitfalls/`（观测为插件级全局采集，项目侧无产物，不查）。
 - **git 状态**：是否干净（重组动作能否被 git 跟踪、好回滚）。
 
 ### 2. 识别重组点（问题清单，分类）
@@ -37,7 +37,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **文档散乱**：散落的知识性 `.md` → 建议归入 `docs/` 对应子目录（requirements/spec/architecture/backlog）。
 - **上下文碎片**：无 `AGENTS.md` / README 塞满地图知识 / CLAUDE.md 与 AGENTS.md 职责不清 → 收敛（生成 AGENTS.md 地图、CLAUDE.md 收敛为指向版）。
 - **memory 散落**：记忆在根/全局/散落 → 归 `.claude/memory/` + 根 `MEMORY.md` 索引（存放约定见 `ainmm:ainmm-norms` 的 references/memory-convention.md）。
-- **机制缺失**：`.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）、`.claude/pitfalls/`、`.claude/observation/` 缺 → 补建（**同 `/ainmm:init` 5.5/5.6/5.7 逻辑**，跨引用不复制：5.5 机制 rules 填实、5.6 Gate0 版本门禁、5.7 观测基建）。
+- **机制缺失**：`.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）、`.claude/pitfalls/` 缺 → 补建（**同 `/ainmm:init` 5.5/5.6 逻辑**，跨引用不复制：5.5 机制 rules 填实、5.6 Gate0 版本门禁；观测为插件级全局采集，无需项目产物）。
 - **孤儿/重复/过时文档**：无引用的孤立文档、语义重叠的重复文档 → 标记或合并（**移动不删除**）。
 
 ### 3. 出重组方案（目标结构 + 动作表）
@@ -56,7 +56,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | 移动 | xxx.md / yyy.md | docs/requirements/ 或 docs/architecture/ | 低 |
 | 收敛 | README.md | 只留项目入口，地图知识移 AGENTS.md | 中 |
 | 归位 | 散落记忆 | .claude/memory/ + MEMORY.md 索引 | 中 |
-| 补建 | —— | .claude/rules/ + pitfalls/ + observation/（同 init 5.5-5.7） | 低 |
+| 补建 | —— | .claude/rules/ + pitfalls/（同 init 5.5-5.6；观测为插件级全局采集，无需项目产物） | 低 |
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```
 
@@ -74,7 +74,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 - **移动不删除**：老文档不丢（孤儿只标记不删），一切移动/合并前用户确认。
 - **不动源码**：只重组文档/上下文/机制（AI Native 结构），不移动任何代码文件。
-- **不覆盖已有机制**：rules/pitfalls/observation 已有则跳过（同 init 原则），`--force` 才重生成。
+- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 init 原则），`--force` 才重生成。
 - **不臆造**：扫不到就留建议/占位符，不编文档归属和技术栈。
 - **失败不阻塞**：单项扫不到/拿不准就标记待人工确认，不报错中断。
 

@@ -82,7 +82,7 @@
 | 16 | 关键指标（Gate 通过率、Review 修改率、**skill 使用频率/落地率/绕过率**）持续采集；进化有数据支撑 |
 | 20 | 进化成果可复制给新项目；虚拟 Monorepo 运行；组织级 AI Native 能力形成 |
 
-**证据来源**：MEMORY.md / known-bad-patterns 更新活跃度 / 观测闭环等飞轮机制 / 指标采集与监控 / **`.claude/observation/` 观测日志 + `.claude/assess/skill-usage-report.md`（观测报告）** / 跨项目复用证据。
+**证据来源**：MEMORY.md / known-bad-patterns 更新活跃度 / 观测闭环等飞轮机制 / 指标采集与监控 / **`~/.claude/observation/events.log` 全局观测台账 + `~/.claude/observation/reports/` 观测报告** / 跨项目复用证据。
 
 ---
 

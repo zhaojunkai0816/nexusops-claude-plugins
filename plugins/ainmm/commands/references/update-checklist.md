@@ -78,11 +78,12 @@
 
 ### observation
 
-- 扫 `.claude/observation/`（无该目录则提示「未装观测基建，跑 /ainmm:init 装」；用户不想装则跳过该类）。
-- **脚本漂移**：`.claude/observation/scripts/obs-capture.sh` 与 `ainmm:ainmm-observation` 的模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）。
-- **日志体量**：`.claude/observation/logs/*.log` 超过 ~10MB → 提示归档（切新文件，不删历史）。
-- **hooks 注册**：项目 `.claude/settings.json` 的 hooks 是否仍指向存在的脚本（脚本被删/路径变 → 标记失效）。
-- **hooks 格式体检（重要，坏格式致整个 settings.json 失效）**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（2026-08-14 前初始化的项目会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
+观测采集是**插件级**的（≥0.11：`plugins/ainmm/hooks/` → 全局台账 `~/.claude/observation/events.log`），项目侧本应零产物。本类查两件事——全局台账健康 + 旧版（≤0.10）项目级脚手架残留：
+
+- **全局台账健康**：`~/.claude/observation/events.log` 存在且有近期数据 → 健康；不存在或长期无新增 → 检查 ainmm 插件是否启用、`~/.claude/.env` 是否设了 `AINMM_OBS_ENABLED=false`（被关闭则如实提示）；超 ~10MB 应已自动轮转（切 `events.log.1`），`.1` 也过大 → 归档提示（不删历史）。
+- **旧版项目级脚手架残留（重要，残留会双采重复计数）**：项目 `.claude/settings.json` 的 hooks 里有 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来，**用户确认后移除**（插件级 hook 已接管采集）。
+- **settings.json 格式体检**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（2026-08-14 前初始化的项目会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
+- **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
 - **Gate0 门禁脚本漂移**：项目 `scripts/` 下的 check-version-bump.sh / check-pom-version-sync.sh（Maven）/ check-ai-signature.sh 与 ainmm 模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）；commit-msg hook（`.husky/commit-msg` 或 `.githooks/commit-msg`）是否接入 check-ai-signature.sh。
 
 ---
@@ -96,7 +97,7 @@
 - **SKILL.md 对账**：`skills/ainmm-guide/SKILL.md` 的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
 - **command 对账**：`commands/` 下 reorg.md + references/reorg-checklist.md 存在性；被 README / update-checklist 引用一致（新增 command 后 init/update/reorg 三分工与 README 表要同步）。
 - **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/versioning/memory-convention/general + scripts/）存在性；被 init.md（机制 rules 方法论骨架）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 init 与 README 要同步）。
-- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md + references/scripts/obs-capture.sh）存在性；被 init.md / ainmm-guide 评估 reference / README 引用是否一致（新增 skill 后 init 的 5.7 与 README 表要同步）。
+- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 init.md / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 init 的 5.7 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（新增/改 command 或 skill 后要同步，如 reorg、ainmm-observation）。
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》两个来源），skill/reference 不重复写 URL（避免多处漂移）。
@@ -116,5 +117,5 @@
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。
-- [ ] observation：脚本与模板一致（或已提示重拷）、日志已归档提示、settings hooks 指向存在脚本且为嵌套格式（扁平格式已修或已标记）、Gate0 门禁脚本与模板一致。
+- [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、Gate0 门禁脚本与模板一致。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

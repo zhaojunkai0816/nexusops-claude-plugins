@@ -63,8 +63,8 @@
 | `.claude/rules/`（4 机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 按 `/ainmm:init` 5.5 逻辑补建（扫项目技术栈填实） |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 按 `/ainmm:init` 5.5 逻辑补建（检测到的栈） |
 | Gate0 版本门禁 | `scripts/check-version-bump.sh` + pre-commit 接入 | 按 `/ainmm:init` 5.6 逻辑落地 |
-| `.claude/observation/` | 采集脚本 + settings hooks 注册 | 按 `/ainmm:init` 5.7 逻辑默认装 |
-| 已有 → **跳过不覆盖**（同 init 原则），`--force` 才重生成 |
+
+> 观测无项目侧机制（≥0.11 插件级 hook 全局采集，见 init 5.7），不在补建表内。已有 → **跳过不覆盖**（同 init 原则），`--force` 才重生成。
 
 ## E. 动作风险分级（确认策略）
 

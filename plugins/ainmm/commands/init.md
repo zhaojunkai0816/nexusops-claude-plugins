@@ -1,6 +1,6 @@
 ---
-description: AINMM 上下文初始化脚手架。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ 目录 + MEMORY.md 空索引），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention），并默认装观测基建（.claude/observation/ 采集 hook + settings.json 注册）。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/装观测 hook/ML1 起点」时使用。
-argument-hint: "[--force]  # 已有 AGENTS.md/rules/observation 默认不覆盖，--force 强制重生成"
+description: AINMM 上下文初始化脚手架。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ 目录 + MEMORY.md 空索引），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention），并落地 Gate0 提交门禁脚本；观测基建随插件全局采集（plugin 级 hook → ~/.claude/observation/ 全局台账，init 无需装项目脚手架、只清理旧版遗留）。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/ML1 起点」时使用。
+argument-hint: "[--force]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
@@ -69,51 +69,19 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - 不覆盖已有 hook 文件，只提示用户接入方式（脚本内部注释有接入说明）。
 - 项目已有自己的版本门禁则跳过，不强制。
 
-### 5.7 落地观测基建（**默认必装**，观测闭环是 PA5 自进化/ML4 量化的基建）
+### 5.7 观测：插件级全局采集 + 旧版脚手架清理（PA5 自进化/ML4 量化的基建）
 
-观测闭环（hook 采集 → 观测报告 → 反馈调优）是 ainmm 自进化的数据底座，**默认装**，不需要参数。产物在项目 `.claude/observation/`（拼全，不用缩写）：
-- 复制 `ainmm:ainmm-observation` 的 `references/scripts/obs-capture.sh` 到项目 `.claude/observation/scripts/`（无则建目录）。
-- 建 `.claude/observation/logs/` 目录 + `.claude/observation/.gitignore`（`logs/` 不入库，日志含敏感痕迹）。
-- 生成 `.claude/observation/README.md`：4 类日志位置（skill-usage/prompts/commit-snapshot/edits）+ **settings.json hooks 接入片段** + 数据隐私红线（只记聚合字段、不记 prompt 明文）。
-- **把 hook 注册进项目 `.claude/settings.json`**：读取现有 settings.json（无则建 `{}`），用 python3 合并 `hooks` 键（**保留项目已有 hooks，只追加缺失的观测条目，不覆盖**）写回：
-  ```json
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
-        ]
-      },
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {"type": "command", "command": "bash .claude/observation/scripts/obs-capture.sh"}
-        ]
-      }
-    ]
-  }
-  ```
+观测闭环（插件 hook 采集 → 全局台账 → 观测报告 → 反馈调优）是 ainmm 自进化的数据底座。**采集是插件级的**（≥0.11）：ainmm 自带 `hooks/hooks.json` + `scripts/obs-capture.py`，装了 ainmm 的项目自动被采集到全局台账 `~/.claude/observation/events.log`（跨项目聚合，观测对象是插件库的 skill 体系）——**init 不往项目里装任何观测产物**（不拷脚本、不改 settings.json、不建目录）。
 
-  > ⚠️ hooks 条目格式必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构。曾用扁平 `{"matcher", "hook": "..."}` 格式（2026-08-14 前的版本），Claude Code 校验报 `Settings file failed to parse: Expected array, but received undefined` 且**整个 settings.json 的 permissions 等全部失效**——新会话权限规则丢失即此因。
-- **合并前先体检既有 hooks**：项目 settings.json 已有观测条目且是旧版扁平格式（条目带 `"hook"` 单数键）→ **先改成嵌套结构再合并追加**（init「已存在则跳过」不覆盖，坏格式会一直残留；用户确认后修复）。写回后用 python3 `json.loads` round-trip 校验一次，解析失败立即还原、不落盘。
-- 已存在 `.claude/observation/` → 跳过（不覆盖项目已有产物）；`--force` 才重生成。
+init 在本步只做一件事——**清理旧版（≤0.10）项目级观测脚手架**（若检测到）：
 
-> 装完即可用 `ainmm:ainmm-observation` 跑 skill 使用观测报告（数据积累一段时间后才有意义）。
+- 读项目 `.claude/settings.json`（无则本步直接过），扫 `hooks` 键里 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来向用户说明「插件级 hook 已接管采集，项目级条目留着会双采重复计数」，**用户确认后移除这些条目**（用 python3 改 JSON：读现有 → 删观测条目 → 保留其余 → 写回 → `json.loads` round-trip 校验一次，解析失败立即还原、不落盘）。用户不确认则跳过不改。
+- 项目存在旧版 `.claude/observation/` 目录（scripts/logs/README，历史采集数据）→ **不删不动**，提示用户：历史日志是本地数据（含会话痕迹），可自行归档或删除，插件不再使用它。
+- 全新项目（无旧脚手架）→ 本步零动作，输出里说明「观测已由插件 hook 全局采集」。
+
+> ⚠️ settings.json 的 hooks 条目格式必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构。旧版扁平格式（条目带 `"hook"` 单数键，2026-08-14 前版本）会让 Claude Code 报 `Settings file failed to parse` 且**整个 settings.json 的 permissions 等全部失效**——检测到扁平格式先修复为嵌套再做条目移除（用户确认后改）。
+
+> 观测数据积累后跑 `ainmm:ainmm-observation` 出插件库维护视角的 skill 使用报告（死 skill/绕过率/过度触发/频率）。
 
 ### 6. 验证（ML1 达标自检）
 
@@ -133,11 +101,11 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ✓ .claude/rules/memory-convention.md（生成/已存在跳过）
 ✓ .claude/pitfalls/<stack>-pitfalls.md（完整陷阱清单，按需读，按检测到的栈生成/已存在跳过）
 ✓ scripts/check-version-bump.sh + check-pom-version-sync.sh（Maven 项目）+ check-ai-signature.sh + pre-commit/commit-msg 接入（Gate0 版本/AI 署名门禁，已存在跳过）
-✓ .claude/observation/（观测基建：obs-capture.sh + README + logs + settings.json hooks 注册，默认装/已存在跳过）
+✓ 观测：插件级 hook 全局采集（~/.claude/observation/，无项目产物）；旧版项目级观测 hooks 已清理（如检测到并确认）
 
 下一步：跑 /ainmm:ainmm-guide 让 AI 评估当前成熟度等级 + 短板，再给提升路径。
 演进后物料漂移：/ainmm:update 增量同步。
-自进化观测：/ainmm:ainmm-observation 出 skill 使用报告（数据积累一段时间后跑）。
+自进化观测：ainmm:ainmm-observation 分析全局台账出 skill 使用报告（数据积累一段时间后跑）。
 跑需求时：需求开发工作流各 agent 会读 AGENTS.md/MEMORY 恢复上下文，按 AGENTS.md「目录结构」段的文档落点约定把需规与详设落项目文档库。
 ```
 
@@ -151,4 +119,4 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 何时读 reference
 
-本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定（含文档落点约定）在 [references/context-template.md](references/context-template.md)，陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 [references/pitfalls-layout.md](references/pitfalls-layout.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates + 栈 gates / versioning / collaboration-contract / known-bad-patterns / memory-convention），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。观测基建的采集脚本与接入说明在 `ainmm:ainmm-observation` skill 的 references（scripts/obs-capture.sh + observation.md 的数据隐私红线），生成 `.claude/observation/` 时用。
+本 skill 给流程骨架。AGENTS.md/docs/MEMORY 模板片段与生成判定（含文档落点约定）在 [references/context-template.md](references/context-template.md)，陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 [references/pitfalls-layout.md](references/pitfalls-layout.md)，生成时必读。机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates + 栈 gates / versioning / collaboration-contract / known-bad-patterns / memory-convention），生成机制 rules 时参照对应 reference 的骨架、往里填项目实情。观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集，init 不装项目产物），方法论与台账格式见 `ainmm:ainmm-observation` skill 的 references/observation.md；init 只做旧版项目级脚手架清理（5.7）。

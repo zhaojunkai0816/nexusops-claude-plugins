@@ -17,16 +17,17 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 `init` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`method` skill 给评估/提升/规范方法论。
 
-## 三个 command + 三个 skill
+## 三个 command + 三个 skill + 一组观测 hook
 
 | 类型 | 命令 | 作用 |
 | --- | --- | --- |
-| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ 落地 Gate0 门禁脚本（check-version-bump.sh / check-pom-version-sync.sh / check-ai-signature.sh，版本 bump + AI 署名提交前兜底）+ **默认装观测基建**（`.claude/observation/` 采集 hook + settings.json 注册，观测闭环是自进化的数据底座） |
+| command | `/ainmm:init` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ 落地 Gate0 门禁脚本（check-version-bump.sh / check-pom-version-sync.sh / check-ai-signature.sh，版本 bump + AI 署名提交前兜底）+ 观测迁移清理（采集已由插件级 hook 全局接管，init 只清理旧版项目级脚手架） |
 | command | `/ainmm:reorg` | **老项目结构重组**——扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案 → 用户确认后收敛到标准形态（docs/ 分层 + AGENTS.md 地图 + CLAUDE.md 指向 + memory 归位 + 机制补建）。只重组文档/上下文/机制，不碰源码 |
-| command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、同步 observation 脚本、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
+| command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检全局观测台账、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估 + 提升（动作类，可 `/` 调）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论（`user-invocable: false`，Claude 相关时自动加载）：协作契约（DbC + 置信度路由 + 8 阶段 SOP）/ memory 存放 / 验证门禁 Gate0-4 / 版本管理 / known-bad-patterns 陷阱清单 |
-| skill | `ainmm:ainmm-observation` | 自进化观测——产出 skill 使用观测报告（使用频率/意图触发/落地率/绕过率/GAP 五指标）+ 反馈调优建议，驱动 skill 体系数据化演进。借鉴淘天《AI Coding 工程化》方法论 |
+| skill | `ainmm:ainmm-observation` | 自进化观测——分析全局台账（`~/.claude/observation/events.log`，插件级 hook 跨项目采集）出**插件库维护视角**报告（使用频率/死 skill/绕过率/过度触发/意图触发缺口）+ 反馈调优建议。借鉴淘天《AI Coding 工程化》方法论 |
+| hook | 观测采集（自动，无需配置） | 插件级 hooks/hooks.json → scripts/obs-capture.py：装了 ainmm 的项目自动采集 skill 触发/编辑文件/prompt 摘要/会话事件（7 类），跨项目聚合写全局台账 `~/.claude/observation/events.log`（目录 700/文件 600，不进任何 git；只记聚合字段不记 prompt 明文）。`~/.claude/.env` 设 `AINMM_OBS_ENABLED=false` 可关闭 |
 
 > 三个 command 分工：`init` 冷启动（空项目）、`reorg` 老项目重组（有散乱内容）、`update` 增量同步（已上车项目演进后漂移）。关系同 `code-review-graph:setup` ↔ `:update`：首次全量建、演进增量幂等补差。
 
@@ -68,7 +69,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
   - `pytest:api-test-method` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
 
-观测方法论（自进化闭环）见 [skills/ainmm-observation/references/observation.md](skills/ainmm-observation/references/observation.md) —— 5 个 skill 使用指标 + Hook 采集（4 类日志）+ 观测报告模板 + 反馈调优 + description 边界声明 + 反模式分级。
+观测方法论（自进化闭环）见 [skills/ainmm-observation/references/observation.md](skills/ainmm-observation/references/observation.md) —— 5 个 skill 使用指标（维护视角）+ 插件级 hook 采集（7 类事件 → 全局台账）+ 观测报告模板 + 反馈调优 + description 边界声明 + 反模式分级。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)。
 
 ## 设计取舍
 
@@ -76,7 +77,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 init 填实到项目 `.claude/rules/`，不在插件 reference 里。
 - **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
-- **观测闭环默认装（自进化数据底座）**：init 默认生成 `.claude/observation/`（obs-capture.sh 采集 hook + settings.json 注册 + README），只记聚合字段不记 prompt 明文（数据隐私红线）。观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》）。
+- **观测插件级全局采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集走插件级 hook（`hooks/hooks.json` + `scripts/obs-capture.py`），装了 ainmm 的项目自动生效，数据聚合到 `~/.claude/observation/events.log`（跨项目），`ainmm:ainmm-observation` 出维护视角报告（死 skill/绕过率/过度触发）。项目侧零产物（init 不再装 `.claude/observation/` 脚手架，旧版残留由 init/update 清理）。只记聚合字段不记 prompt 明文（数据隐私红线），`AINMM_OBS_ENABLED=false` 可关。观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件）。
 
 ## 与需求开发工作流的协作
 
