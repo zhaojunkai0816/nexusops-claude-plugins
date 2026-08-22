@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "agile-dev",
-  "version": "0.3.0",
-  "description": "敏捷团队角色 agent 集（10 角色 @agile-dev:<role> 独立可调）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/ainmm 等插件 skill。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent",
+  "version": "0.4.0",
+  "description": "敏捷团队角色 agent 集（11 角色 @agile-dev:<role> 独立可调，project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/ainmm 等插件 skill。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent",
   "author": {
     "name": "zhaojunkai"
   }
