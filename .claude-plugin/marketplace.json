@@ -68,8 +68,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集（12 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审，project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/ainmm 等插件 skill。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
-      "version": "0.6.0"
+      "description": "敏捷团队角色 agent 集（12 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审并自带 a11y-audit-method 审查执行清单 skill（WCAG 2.2 A/AA POUR 逐条清单+读屏走查），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/ainmm 等插件 skill。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
+      "version": "0.7.0"
     },
     {
       "name": "debug",

@@ -36,7 +36,7 @@
 | [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate |
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（产品/研发/SRE） |
-| [accessibility-specialist](agents/accessibility-specialist.md) | 可访问性专家 | `@agile-dev:accessibility-specialist` | 对照 WCAG 2.1 AA 独立审界面实现（语义化/ARIA/键盘/焦点/对比度/缩放），每条缺陷给组件级改法 |
+| [accessibility-specialist](agents/accessibility-specialist.md) | 可访问性专家 | `@agile-dev:accessibility-specialist` | 对照 WCAG 2.2 AA 独立审界面实现（语义化/ARIA/键盘/焦点/对比度/缩放），按 a11y-audit-method 清单（POUR 逐条 + 读屏走查）执行，每条缺陷给组件级改法 |
 | [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对、用例设计、跑 pytest（Gate4） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
