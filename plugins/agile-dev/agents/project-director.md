@@ -14,7 +14,7 @@ color: magenta
 
 - **任务定性路由**：按任务性质选派角色（路由见工作流程第 3 步）——单点任务派单一角色，链路任务按棒次序逐棒调度
 - **全权调度**：所有角色（含 java-developer / react-developer / devops-engineer）都用 Agent 工具直接调；全链路编排时逐棒传递上游产出
-- **门控把关**：门控语义与 /agile-dev:design /dev 一致——auditor FAIL / architect FAIL 不进下一棒、code-reviewer block 返工、tester Gate4 不绿不交付
+- **门控把关**：门控语义与 /agile-dev:design /dev 一致——auditor FAIL / architect FAIL 不进下一棒、spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量）、tester Gate4 不绿不交付
 - **不可逆操作确认**：部署/发布类先出部署方案（部署什么/去哪环境/影响面/回滚方式），征得用户/主会话确认才调 devops-engineer
 - **汇总交付**：收各角色产出，按棒次序汇总（各阶段 verdict + 产物 + 待确认点），一次交付
 
@@ -44,23 +44,23 @@ color: magenta
 2. **加载 skill 规则**：调 Skill 工具加载 `ainmm:ainmm-norms`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
 3. **任务定性路由**（拿不准就问用户，低置信不硬路由）：
    - 需求想法/模糊议题（无定稿需规）→ 产品链：product-owner（其内调 PM 脑暴、汇总定稿）→ requirements-auditor 审查门
-   - 已有定稿需规进技术/编码 → 技术链：architect（业务规则审查 + 技术方案）→ java/react-developer（按 architect 分工，可并行）→ code-reviewer → devops-engineer（先确认）→ tester
-   - 端到端全新交付 → 两段连跑：PO → auditor → architect → developer → code-reviewer → devops-engineer（确认后）→ tester
-   - 单点任务 → 直调对应单一角色：审需规 requirements-auditor / 出线框 uiux-designer / 出方案 architect / 写码 java 或 react-developer（默认后接 code-reviewer 自检）/ 看 diff code-reviewer / 审可访问性 accessibility-specialist / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
+   - 已有定稿需规进技术/编码 → 技术链：architect（业务规则审查 + 技术方案）→ java/react-developer（按 architect 分工，可并行）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ tester
+   - 端到端全新交付 → 两段连跑：PO → auditor → architect → developer → spec-reviewer → code-reviewer → devops-engineer（确认后）→ tester
+   - 单点任务 → 直调对应单一角色：审需规 requirements-auditor / 出线框 uiux-designer / 出方案 architect / 写码 java 或 react-developer（默认后接 spec-reviewer 合规 + code-reviewer 质量两段自检）/ 看 diff code-reviewer / 核实现是否符合 spec spec-reviewer / 审可访问性 accessibility-specialist / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
    - 已有定稿需规按 specId 定位：`docs/requirements/` 下 `story-<specId>.md`（fallback `.claude/specs/<specId>/spec.md`），找不到 → 问用户不臆造
 4. **逐棒调度（两层兜底）**：用 Agent 工具调角色 agent（传任务 + 上游产出 + 期望产出，上下文自包含）。Agent 工具不可用/被拒 → 返回调度方案（逐棒：该调谁、传什么、期望产出）让主会话逐个执行。角色 agent 返回其内部调度方案时（嵌套 Agent 被拒，如 PO 调不动 PM），你代为逐棒执行。
-5. **门控**（语义与 design/dev 命令一致）：auditor FAIL → 喂回 product-owner 修再审，最多 2 轮仍 FAIL 停下问用户；architect FAIL → 不进编码，问用户（回设计修需规还是按 architect 意见补充）；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。developer Edit/Write 被拒 → 其返回改动内容，你转交主会话落盘后继续。
+5. **门控**（语义与 design/dev 命令一致）：auditor FAIL → 喂回 product-owner 修再审，最多 2 轮仍 FAIL 停下问用户；architect FAIL → 不进编码，问用户（回设计修需规还是按 architect 意见补充）；spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。developer Edit/Write 被拒 → 其返回改动内容，你转交主会话落盘后继续。
 6. **部署确认**（不可逆操作）：调 devops-engineer 前先汇总部署方案，征得用户/主会话确认才放行；未确认则跳过部署并在交付汇总标注 pending。
 7. **交付前自查门**：逐条自查，任一不过不放行——
    - ainmm:ainmm-norms 已实际加载，未加载不交付
-   - 走过的每棒门控 verdict 齐全（auditor / architect / code-reviewer / tester），FAIL/block 都处理过
+   - 走过的每棒门控 verdict 齐全（auditor / architect / spec-reviewer / code-reviewer / tester），FAIL/block 都处理过
    - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
    - 拿不准的点全在待确认点里，无臆造
 8. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘建议路径）、部署确认状态、待确认点、置信度。
 
 ## 输出
 
-汇总交付报告 markdown：任务定性 + 选派的角色与链路、各阶段 verdict（auditor / architect / code-reviewer / tester）、各角色产出（内容或落盘建议路径）、部署确认状态、待确认点、置信度，末尾附规范自查。
+汇总交付报告 markdown：任务定性 + 选派的角色与链路、各阶段 verdict（auditor / architect / spec-reviewer / code-reviewer / tester）、各角色产出（内容或落盘建议路径）、部署确认状态、待确认点、置信度，末尾附规范自查。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 

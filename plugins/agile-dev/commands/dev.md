@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。架构师（architect）负责统筹完整技术交付链：architect 业务规则审查（FAIL 则止）+ 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ code-reviewer 自检门（block 返工）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。架构师（architect）负责统筹完整技术交付链：architect 业务规则审查（FAIL 则止）+ 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ 两段式评审门（spec-reviewer spec 合规门：漏做/多做/走样，FAIL 返工重审 → code-reviewer 工程质量门：block 返工）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|all] [--skip-deploy]"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---
@@ -44,9 +44,17 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 主会话记 `.claude/specs/<specId>/tasks.md`（任务分解 + 改动清单）。
 
-### 4. code-reviewer 自检门（独立会话）
+### 4. 两段式评审门（独立会话，顺序不可倒）
 
-调 `agile-dev:code-reviewer` 审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。主会话落 `.claude/specs/<specId>/check_reports/code-review.md`。
+先 spec 合规、后工程质量——合规没过，质量评审是白做（要删的功能审得再好也得删）：
+
+**4a. spec-reviewer 合规门（Agent 调 agile-dev:spec-reviewer）**
+
+投喂：需规 story + plan 全文 + 编码改动清单（不让 agent 自己找文件，见执行规则 6）。产出 Missing / Extra / Deviation 三张清单，结论 **FAIL** → 把清单喂回对应 developer 返工（补漏/删多余/改走样）→ **重审**（重审只核上轮问题点 + 抽查修复未引入新 Extra）。PASS 才进 4b。落 `.claude/specs/<specId>/check_reports/spec-review.md`。
+
+**4b. code-reviewer 质量门（Agent 调 agile-dev:code-reviewer）**
+
+审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。落 `.claude/specs/<specId>/check_reports/code-review.md`。
 
 ### 5. devops-engineer：部署/健康（--skip-deploy 跳过）
 
@@ -58,19 +66,30 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ### 7. 输出交付汇总
 
-各阶段 verdict（architect / code-reviewer / tester）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。
+各阶段 verdict（architect / spec-reviewer / code-reviewer / tester）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。
 
 ## 执行规则
 
-1. **门控顺序**：architect FAIL 不进编码；code-reviewer block 返工；tester Gate4 不绿不交付。
-2. **审查独立**：architect / code-reviewer 独立会话，不共享编码者上下文。
+1. **门控顺序**：architect FAIL 不进编码；spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；tester Gate4 不绿不交付。
+2. **审查独立**：architect / spec-reviewer / code-reviewer 独立会话，不共享编码者上下文。
 3. **落盘分两路**：需规/呈现详设 → 项目文档库（docs/requirements、docs/spec）；工程产物（plan/tasks/review/test）→ `.claude/specs/<specId>/`。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
 5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 plan→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
+6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、plan、任务分解、上轮审查清单），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
+7. **返工闭环**：评审发现问题 → 喂回**同一个** developer 修（不是换人/不是主会话顺手修）→ 原审查 agent **重审**——跳过重审等于没审。
+
+### Red Flags（出现即停，纠正后再走）
+
+- 跳过任一段评审（spec 合规或工程质量），或先质量后合规（顺序倒了）
+- 评审发现问题未修复就进下一阶段，或「差不多了」放过 spec 合规 FAIL
+- developer 自查替代独立评审（两个都要）
+- 并行调度多个 developer 改同一模块（冲突）
+- subagent 报「找不到需规」却不追问、凭想象继续
+- 修复后不重审直接进下一阶段
 
 ## 相关
 
-- 角色：`agile-dev:architect`（业务规则审查 + 方案）、`java-developer` / `react-developer`（编码）、`code-reviewer`（自检门）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
+- 角色：`agile-dev:architect`（业务规则审查 + 方案）、`java-developer` / `react-developer`（编码）、`spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
 - 方法论：`java:java-coding-style`、`react:react-coding-method`、`code-review:code-review-method`、`pytest:api-test-method`、`tdd:tdd-method`——dev 角色自行加载
 - 上游：`/agile-dev:design`（产定稿需规）
 - 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）

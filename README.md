@@ -33,7 +33,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | 说明 |
 | --- | --- |
-| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:design <需求>`（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→自检门→部署/健康→测试覆盖）。**角色 agent 集**：12 个 `@agile-dev:<role>`（project-director / product-owner / product-manager / requirements-auditor / uiux-designer / architect / java-developer / react-developer / code-reviewer / accessibility-specialist / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff、让 accessibility-specialist 审可访问性）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
+| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:design <需求>`（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→**两段式评审门**（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖）。**角色 agent 集**：13 个 `@agile-dev:<role>`（project-director / product-owner / product-manager / requirements-auditor / uiux-designer / architect / java-developer / react-developer / spec-reviewer / code-reviewer / accessibility-specialist / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff、让 accessibility-specialist 审可访问性）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
 
 ## 架构理念
 

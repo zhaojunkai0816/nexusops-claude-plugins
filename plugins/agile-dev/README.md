@@ -1,6 +1,6 @@
 # agile-dev
 
-敏捷团队角色 agent 集。12 个角色 agent，每个 `@agile-dev:<role>` 独立可调；不想自己挑角色，把任务交给 `@agile-dev:project-director` 总监调度。
+敏捷团队角色 agent 集。13 个角色 agent，每个 `@agile-dev:<role>` 独立可调；不想自己挑角色，把任务交给 `@agile-dev:project-director` 总监调度。
 
 ## 这是什么
 
@@ -13,7 +13,7 @@
 | 命令 | 负责 | 干什么 |
 | --- | --- | --- |
 | [/agile-dev:design](commands/design.md) | PO | 调度 product-manager 分头脑暴写需求方案 + requirements-auditor 独立规范审查门，PO 汇总定稿，产定稿需规 story 落项目文档库 |
-| [/agile-dev:dev](commands/dev.md) | architect | 统筹技术交付链：业务规则审查（FAIL 则止）→ 技术方案 plan → 前后端编码（每批跑 Gate）→ 自检门（block 返工）→ 部署/健康 → 测试覆盖（质量门） |
+| [/agile-dev:dev](commands/dev.md) | architect | 统筹技术交付链：业务规则审查（FAIL 则止）→ 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门） |
 
 ```
 /agile-dev:design 这个需求帮我出规范需规 --pms 2
@@ -23,7 +23,7 @@
 - **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
 
-## 12 个角色
+## 13 个角色
 
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
@@ -35,7 +35,8 @@
 | [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 业务规则漏洞审查（独立会话）+ 技术方案、API 契约、数据模型、技术决策 |
 | [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate |
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
-| [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（产品/研发/SRE） |
+| [spec-reviewer](agents/spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
+| [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量。两段式评审第二段（工程质量） |
 | [accessibility-specialist](agents/accessibility-specialist.md) | 可访问性专家 | `@agile-dev:accessibility-specialist` | 对照 WCAG 2.2 AA 独立审界面实现（语义化/ARIA/键盘/焦点/对比度/缩放），按 a11y-audit-method 清单（POUR 逐条 + 读屏走查）执行，每条缺陷给组件级改法 |
 | [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对、用例设计、跑 pytest（Gate4） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
@@ -67,7 +68,8 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **设计工艺归 uiux-designer**：交互/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、accessibility-specialist 独立深审实现（WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y，归 accessibility-specialist。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，react-developer 管 React/交互/a11y。两者按 architect 的 API 契约对接。
-- **交付链闭环**：project-director 定性路由后——PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → requirements-auditor（规范审查）→ architect（业务规则+方案）→ java/react（实现）→ code-reviewer（自检）→ devops-engineer（部署/健康）→ tester（覆盖）。
+- **两段式评审**：spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
+- **交付链闭环**：project-director 定性路由后——PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → requirements-auditor（规范审查）→ architect（业务规则+方案）→ java/react（实现）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ tester（覆盖）。
 
 ## 可选外部 skill 依赖（增强非必需）
 
