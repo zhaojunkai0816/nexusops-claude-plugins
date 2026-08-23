@@ -1,6 +1,6 @@
 ---
 name: ui-test-method
-description: Playwright UI 自动化方法论：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、登录页 fresh context、strict mode 多元素匹配。当用户要「写 Playwright UI 测试、UI 自动化、选选择器、web-first 断言、用例隔离、flaky 排查、E2E 前端测试、page object」，或提到 Playwright、UI 测试、E2E、selector、locator、expect、toBeVisible 时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名约定、业务 UI 约定）由 agent 运行时 Grep 项目现状。
+description: Playwright UI 自动化方法论：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、登录页 fresh context、strict mode 多元素匹配；本地应用验证（with_server.py 前后端多服务器编排、侦察-行动模式、networkidle 陷阱）。当用户要「写 Playwright UI 测试、UI 自动化、选选择器、web-first 断言、用例隔离、flaky 排查、E2E 前端测试、page object、本地起前后端服务验证页面、联调验证」，或提到 Playwright、UI 测试、E2E、selector、locator、expect、toBeVisible、networkidle 时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名约定、业务 UI 约定）由 agent 运行时 Grep 项目现状。
 user-invocable: false
 ---
 
@@ -60,6 +60,10 @@ Playwright 默认 strict mode：locator 匹配到**多个**元素时 action 会�
 - **选择器失效**（DOM 结构变 / 选器脆性）→ 修选器，重跑。
 - **断言失败**（实际行为与预期不符）→ 报缺陷，**不擅自放宽断言**。
 - **环境问题**（服务未起 / 网络 / 超时）→ 报环境，标记重跑。
+
+## 八、本地应用验证（起服务看真实页面）
+
+要起本地前后端服务做联调/可视化验证时——多服务器编排（本插件 `scripts/with_server.py`）、侦察-行动模式、**networkidle 前勿查 DOM** 陷阱——见 [local-app-verification.md](references/local-app-verification.md)。脚本当黑盒用：先 `--help`，不读源码防上下文污染。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 

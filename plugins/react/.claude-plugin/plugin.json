@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "react",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱。框架级通用，项目特化靠 agent Grep 现状",
   "author": {
     "name": "zhaojunkai"
