@@ -10,15 +10,19 @@
   - 规则：javax→jakarta / junit4 / hutool / printStackTrace / System.out / 日志拼接 / saveOrUpdate / 单行 javadoc / 行尾注释 / 类级 @Validated / DTO 缩写 / 集合 List 后缀 / 手写防御性校验。
   - 验证：反例 13 类全命中、正例零误报；nexusops-base 全仓回归 98 条全为真实存量债、J01-J06/J08/J12/J14 零误报。
   - 精度处理（后续插件会复用的经验）：J11 豁免 `@ConfigurationProperties`（Spring 标准配置属性校验，非违规）；J10 剥字符串字面量后再匹配（URL/文案里的 `//` 不误报）。
+- **pytest 插件 lint hook**（同构复制 java 模板，v0.4.0）：
+  - 结构同 java：`pytest-lint.sh` 总入口 + `rules/` 一规则一文件（P01-P12 共 12 条）+ `pytest-lint-hook.sh`（stdin JSON 解析，非 .py 静默跳过）。
+  - 规则：Allure 注解完备性（AST：每 test_ 方法必填 title/severity/id + 文件内 id 重复检测）/ 标签混用（suite/sub_suite）/ Epic-Feature-Tag 硬编码字符串 / AO 层红线（model_dump/check_/TestContext/依赖 Service）/ Service 软断言 / Service 手搓 Request / Service 直用 api_client / 手写 attach / HTTP 200 判成功 / 测试目录连字符 / 裸 pydantic BaseModel / 直接 faker。
+  - 验证：反例 12 类全命中、正例零误报；nexusops-devops-pytest 全仓回归 184 条（P01 86 / P06 51 / P03 43 / P07 3 / P09 1）全为真实存量债，与预调研 grep 计数逐一吻合；P02/P04/P05/P08/P10/P11/P12 零命中零误报。
+  - 精度处理（后续插件会复用的经验）：P01 跳过 `@pytest.fixture`（fixture 恰以 test_ 命名不误报——回归发现）；`@smoke`/`@pytest.mark.smoke` 视为已满足 severity（项目约定自动映射）；P03 只查字面量调用、story 不查（中文名取自 requirements 是惯例）；P04 依赖 Service 的模式须覆盖 `from services.xxx import` 子模块形式；P06 排除字符不含 `.`（`models.TagRequest(` 带前缀手搓也要报）。
 
 ## 未完成（按优先级）
 
-1. **dev → master 合并 + push**（java lint 提交还在 dev；仓库约定 master 须含最新插件内容；push 后**重启 Claude Code** 生效——marketplace 缓存不自动刷新）。
-2. **pytest 插件 lint**（价值最高）：Allure 注解完备性（每方法 `@allure.id`/`title`/`severity`，id 重复检测）、API 测试禁 `suite/sub_suite`、Epic/Feature/Tag 未走 `constants/allure.py` 常量（硬编码字符串检测）、AO 层红线（`ao/` 目录出现 `model_dump(`/`check_`/`TestContext`）、Service 层 `check_` 软断言、测试目录连字符检测。静态分析为主，建议 Python 实现（AST/grep 混合），规则契约同 java（`<行号>\t<码>\t<提示>`）。
-3. **react 插件 lint**：硬编码色值（`bg-blue-500`/`#[hex]`/`rgba(`）、静态方法（裸 `message.success(`/`Modal.confirm(`）、`Number(id)`/`parseInt(id)`、`@reference "@/`、scoped css 缺 `nexusops-` 前缀。
-4. **jacoco 插件覆盖率 ratchet 脚本**：`git diff` 变更类列表 → 解析 jacoco CSV → 对比缓存基线 JSON → 输出涨跌，自动化「新增/修改类覆盖率不下降」人工 ratchet。
-5. **requirements-lint / changelog-gen**（锦上添花）：requirements 文档技术细节泄漏 grep 审计（`platform:*`/`@RequirePermission` 等）、conventional-commits → CHANGELOG 生成。
-6. **既有 ainmm check 脚本收编**：`check-ai-signature.sh` 等三个「项目复制」模式脚本可升级为插件 hook/命令，免复制。
+1. **react 插件 lint**：硬编码色值（`bg-blue-500`/`#[hex]`/`rgba(`）、静态方法（裸 `message.success(`/`Modal.confirm(`）、`Number(id)`/`parseInt(id)`、`@reference "@/`、scoped css 缺 `nexusops-` 前缀。
+2. **jacoco 插件覆盖率 ratchet 脚本**：`git diff` 变更类列表 → 解析 jacoco CSV → 对比缓存基线 JSON → 输出涨跌，自动化「新增/修改类覆盖率不下降」人工 ratchet。
+3. **requirements-lint / changelog-gen**（锦上添花）：requirements 文档技术细节泄漏 grep 审计（`platform:*`/`@RequirePermission` 等）、conventional-commits → CHANGELOG 生成。
+4. **既有 ainmm check 脚本收编**：`check-ai-signature.sh` 等三个「项目复制」模式脚本可升级为插件 hook/命令，免复制。
+5. ~~dev → master 合并 + push~~：与 memory「提交落 dev 不碰 master」冲突，按 memory 执行——dev push 即发布（消费方跟 dev），不动 master。
 
 ## 关键约束（做后续项时遵守）
 
@@ -32,3 +36,5 @@
 
 - lint 是行级 grep，不做完整语法分析：多行日志拼接（跨行 `+`）查不到；J10 行尾注释对 char 字面量剥离覆盖有限（`'a'` 已剥，转义 `'\''` 极端场景可能漏）。可接受——lint 是兜底非全量。
 - nexusops-base 存量债 98 条（J13 56 / J05 29 / J09 10 / J10 3）不要求清——hook 只对新编辑文件即时反馈，存量按接触时改。
+- nexusops-devops-pytest 存量债 184 条（P01 86 / P06 51 / P03 43 / P07 3 / P09 1）同样不要求清，存量按接触时改。
+- pytest lint 已知边界：P02 识别 API 测试靠 epic_*/feature_* 路径启发（tests/api/ 直挂的旧文件不触发 suite 禁用，靠混用检测兜底）；P10 只查 `tests/` 下路径组件；P01 是文件内 id 查重（跨文件重复靠 allure 报告侧/CI 查）。
