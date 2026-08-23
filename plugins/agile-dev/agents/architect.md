@@ -39,6 +39,8 @@ color: blue
 执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
 
 - `product-design:product-design-method` —— 其 references 含 requirements-lifecycle（requirements 禁掺代码实现细节、spec 命名与内容规约）+ cases-e2e（产品视角 spec 正例 + 技术设计反例判例，质检时对照）。
+- `java:java-api-design` —— 制定 API 契约时对照（资源建模/方法语义/分页/错误结构/序列化约定/幂等/版本兼容，出契约环节必载）。
+- `db:db-design-migration` —— 数据模型设计与迁移方案时对照（选型/索引/多租户/零停机改表，出数据模型环节必载）。
 - `ainmm:ainmm-norms` —— 其 references 含 known-bad-patterns（后端/前端踩坑清单 + requirements 禁掺技术条目）+ verification-gates（Gate 把关）。
 
 **加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——质检判定与技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。

@@ -1,0 +1,102 @@
+---
+name: java-api-design
+description: REST API 设计原则（Java 后端）：资源建模（名词复数/层级嵌套）、HTTP 方法语义与幂等、分页过滤排序参数约定、统一错误响应结构、状态码选用、版本策略、写操作幂等（Idempotency-Key）、序列化约定（Long 雪花 ID 转 String、时间 ISO-8601、金额分存储）、批量与异步任务接口。当用户要「设计 REST 接口、定义 API 契约、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：具体 Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、GraphQL/内部 RPC 契约、前端 API 调用层组织（查 react:react-coding-method）。
+user-invocable: false
+---
+
+# java-api-design —— REST API 设计原则
+
+设计 REST 接口 / 出 API 契约时逐节对照。**API 是对外的契约**——前端、第三方、联调与文档都依赖它，改错成本比内部代码高一个量级。
+
+> 项目特化（统一响应包装类、错误码枚举、已有分页对象）由 agent 运行时 Grep 项目现状按既有模式写——本 skill 给通用原则，不假设项目用某套包装。
+
+## 一、资源建模
+
+- **URL 是名词，动作用 HTTP 方法**：`/api/orders/{id}` 不是 `/api/getOrder`。
+- **集合用复数**：`/users`、`/orders`，全 API 一致。
+- **层级表达从属**：`GET /users/{id}/orders`（查某用户的订单）——嵌套**最多两层**，更深的关系用查询参数（`GET /orders?userId=x`）。
+- **真正的「动作」语义**：状态机迁移等无法映射到 CRUD 的操作，用「子资源 + 动词」收敛到一处：`POST /orders/{id}/cancellation`（发起取消）、`POST /orders/{id}/payment`——比满地 `/cancelOrder` `/payOrder` 可枚举。
+
+<Good>
+```
+GET    /api/v1/users              分页列表
+POST   /api/v1/users              创建
+GET    /api/v1/users/{id}         详情
+PATCH  /api/v1/users/{id}         部分更新
+DELETE /api/v1/users/{id}         删除
+GET    /api/v1/users/{id}/orders  从属资源
+POST   /api/v1/orders/{id}/cancellation   状态动作收敛
+```
+</Good>
+
+<Bad>
+```
+POST /api/createUser     POST /api/getUserById
+POST /api/deleteUser     POST /api/updateUserInfo
+POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无幂等语义、无缓存语义
+```
+</Bad>
+
+## 二、方法语义与幂等
+
+| 方法 | 语义 | 幂等 | 用对 |
+| --- | --- | --- | --- |
+| GET | 读，**无副作用** | ✅ | 列表/详情；绝不用于「查询并修改」 |
+| POST | 创建 / 非幂等动作 | ❌ | 默认不重试；写操作要幂等见六 |
+| PUT | 全量替换 | ✅ | 客户端给完整资源 |
+| PATCH | 部分更新 | ❌（顺序敏感） | 更新若干字段；语义要固定（JSON Merge Patch 类） |
+| DELETE | 删除 | ✅ | 重复删返回 204/404 都算成功语义 |
+
+## 三、分页 / 过滤 / 排序
+
+- **列表接口必须分页**：默认 `page=1&page_size=20`，`page_size` 服务端设上限（≤100）。
+- 响应结构：`items` + `total` + `page` + `page_size`（+ `pages`/`has_next`）——**字段名全 API 统一**（Grep 项目既有分页对象照办）。
+- 过滤用查询参数（`?status=PAID&type=X`）；跨层级深层过滤也走查询参数不加深嵌套。
+- 排序 `?sort=created_at:desc`，**排序字段白名单**（防任意列名进 SQL，见 security:secure-coding-method 注入节）。
+- 深翻页/数据变动频繁场景考虑游标（`?cursor=xxx`）——offset 深翻页性能差且会漏/重。
+
+## 四、错误响应与状态码
+
+- **结构统一**：`code`（业务错误码/枚举）+ `message`（用户可读）+ `details`（字段级校验错误等，可选）。**前端靠 code 分支，不 parse message**。
+- 状态码对齐语义：400 参数错 / 401 未认证 / 403 无权限 / 404 不存在 / 409 冲突（重复创建/版本冲突）/ 422 校验不过 / 429 限流 / 5xx 服务端（**不把业务失败硬塞 200**，也别用 500 表达业务错）。
+- 校验错误给**字段级明细**（哪个字段、为什么、收到什么值），不是一句「invalid」。
+- 错误信息不泄漏内部细节（栈/SQL/类名），见 security 攻击面清单七。
+
+## 五、序列化约定（跨端契约，最容易踩）
+
+- **Long 雪花 ID 一律 String 序列化**——超 JS `Number.MAX_SAFE_INTEGER`（2^53），前端 `Number()` 即截断（呼应 react 陷阱清单）。
+- 时间：ISO-8601 UTC（`2026-08-23T08:00:00Z`）或毫秒时间戳，**全 API 统一一种**。
+- 金额：**分（整数）存储与传输**，字段名带单位语义（`amountInCents`/`totalFee`），避免浮点精度问题。
+- 枚举用字符串名（`"PAID"`）不用序号——加枚举值不炸老客户端。
+- 字段命名 camelCase 统一；DTO 字段可空性明确（ nullable 给默认值或文档标注）。
+
+## 六、写操作幂等与并发
+
+- **POST 天然不幂等**——支付/下单等重试敏感接口加幂等键：客户端生成 `Idempotency-Key` 头（或业务单号），服务端查重返回原结果。
+- **乐观锁并发控制**：更新带版本号（`If-Match: v3` 或 body 里的 `version` 字段），冲突返 409——防 ABA 覆盖。
+- 重复创建判重：唯一约束 + 冲突返 409 带已有资源 id，不是报 500。
+
+## 七、版本与兼容
+
+- URL 版本（`/api/v1/`）最直白，团队起步首选；Header 版本留给纯 API 平台场景。
+- **不兼容变更才升大版本**：删字段/改语义/改必填。加字段（可选、有默认）是兼容变更，不升版本。
+- 废弃走两步：标 `Deprecated` 头 + 文档公告 → 观察调用量归零 → 下个大版本删。
+- DTO 与内部领域模型**分开**——API 结构不镜像数据库表（内部重构不应破坏契约）。
+
+## 八、批量与异步
+
+- 批量接口：`POST /orders/batch-retrieval`（批量查）/ `POST /orders/batch-cancellation`——**批量上限 + 部分失败结构**（每项独立 success/error），不是全成全败。
+- 耗时操作（导出/报表）：**202 + 任务资源**（`POST /exports` → 202 带 `/exports/{id}`）→ 前端轮询任务状态——不要同步阻塞大事务。
+
+## 验证清单
+
+出 API 契约前逐条勾：
+
+- [ ] URL 全名词复数、层级 ≤2 层、动作收敛到子资源
+- [ ] 每个接口的方法幂等性与业务语义匹配（GET 无副作用）
+- [ ] 列表全分页，page_size 有上限，排序字段白名单
+- [ ] 错误结构统一，字段级校验明细，状态码语义对
+- [ ] Long→String / 时间 / 金额分 / 枚举字符串 的序列化约定全过
+- [ ] 重试敏感的 POST 有幂等键，并发更新有乐观锁
+- [ ] 不兼容变更才升版本；本次变更是兼容还是不兼容已判定
+- [ ] DTO 与领域模型分离，响应结构未泄漏内部表结构
