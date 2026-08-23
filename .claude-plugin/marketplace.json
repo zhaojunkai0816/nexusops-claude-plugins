@@ -84,6 +84,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "changelog",
+      "source": "./plugins/changelog",
+      "description": "CHANGELOG 生成 skill：扫 git 提交历史（识别 conventional-commits）→ 分类（新功能/优化/修复/破坏性变更）→ 技术提交翻译成用户语言 → 过滤噪音（refactor/test/chore）→ 产 Keep a Changelog 或自定义风格（CHANGELOG_STYLE.md 品牌语气）的发布说明。发版/周报/月报/应用商店更新文案可用",
+      "version": "0.1.0"
+    },
+    {
       "name": "jacoco",
       "source": "./plugins/jacoco",
       "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率",
