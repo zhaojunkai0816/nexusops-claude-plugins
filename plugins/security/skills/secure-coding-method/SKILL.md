@@ -1,0 +1,81 @@
+---
+name: secure-coding-method
+description: 安全编码方法论：按攻击面组织的防御清单——注入预防（SQL/NoSQL/命令/LDAP，参数化查询为唯一解）、输出按上下文编码、HTTP 安全头与 CSP、Cookie 三属性（HttpOnly/Secure/SameSite）、CSRF 五路防御、SSRF 目标 allowlist、认证授权（bcrypt/Argon2 密码哈希、JWT 签名校验与过期、OAuth PKCE、最小权限）、错误信息与日志防泄漏。当用户要「写安全的接口、防 SQL 注入、防 XSS、防 CSRF、防 SSRF、安全头配置、CSP、JWT 怎么存、OAuth PKCE、密码哈希、cookie 安全属性、日志脱敏、限流」，或在写认证/支付/文件上传/外部调用等敏感代码前时使用。写安全代码导向（防御清单 + 判例对照），不是渗透测试或合规审计。不要用于：渗透测试/漏洞利用、法规合规判定（GDPR/等保）、前端 UI 安全以外的视觉问题、基础设施网络配置。
+user-invocable: false
+---
+
+# secure-coding-method —— 安全编码方法论
+
+本 skill 给后端安全编码的通用方法论：**按攻击面组织防御**——每个攻击面一份「必须做什么 / 禁止什么」的清单，写敏感代码前后对照。与语言无关（示例 Java/TS 混用），具体框架写法靠 agent Grep 项目现状。
+
+核心纪律（写任何敏感能力前自查）：
+
+1. **输入：不信任任何外来数据**——请求参数、头、body、cookie、文件、第三方接口返回，全部按敌意数据处理。
+2. **默认拒绝**——allowlist 优先于 blocklist；校验失败按失败处理（fail securely），不「宽容放行」。
+3. **最小权限**——DB 账号、文件路径、内网访问、token scope，都只给必需的最小集。
+4. **不泄漏**——错误信息给用户看的不含内部细节，日志不落敏感值，栈不给前端。
+5. **纵深防御**——单层防护会被绕过，校验 + 参数化 + 最小权限 + 日志多层叠加。
+
+## 一、攻击面清单（写敏感代码必对照）
+
+| 攻击面 | 核心防御 | 详见 |
+| --- | --- | --- |
+| SQL/NoSQL/命令/LDAP 注入 | **参数化查询/预编译是唯一解**，拼接即漏洞 | [attack-surface-checklist.md](references/attack-surface-checklist.md) 一 |
+| XSS / 输出注入 | 按输出上下文编码（HTML/JS/CSS/URL），模板自动转义不手拼 | 同上 二 |
+| SSRF / 外部请求 | 目标 allowlist（协议+域名+端口），禁内网地址，限超时与响应大小 | 同上 三 |
+| 文件上传/下载 | 类型白名单 + 随机存储名 + 路径规整防穿越 + Content-Type 校验 | 同上 四 |
+| HTTP 安全头 / Cookie | CSP/HSTS/X-Content-Type-Options + Cookie 三属性 | 同上 五 |
+| CSRF | 五路防御组合（见下） | 同上 六 |
+| 敏感数据与日志 | 分类分级、脱敏、日志防注入 | 同上 七 |
+| 认证授权 | 密码哈希/JWT/OAuth PKCE/会话管理 | [auth-patterns.md](references/auth-patterns.md) |
+
+## 二、CSRF 五路防御（组合用，不是五选一）
+
+1. **CSRF token**：服务端生成、随表单/请求头提交、服务端校验（cookie 会话制的必配）。
+2. **double-submit cookie**：token 放 cookie + 请求头各一份，服务端比对（无状态方案）。
+3. **Origin/Referer 校验**：非 GET 请求校验 Origin（缺失/不匹配即拒）。
+4. **SameSite Cookie**：`SameSite=Strict`/`Lax` 让浏览器不带 cookie 发跨站请求——现代浏览器的基础防线。
+5. **敏感操作再认证**：改密/支付等关键动作要求重新验证（密码/二次确认），token 被盗也挡得住。
+
+**实践**：SameSite（浏览器层）+ token 或 double-submit（应用层）+ Origin 校验（纵深）三路并用；纯 Bearer token（不进 cookie）的 API 无 CSRF 风险。
+
+## 三、写敏感代码的流程
+
+1. **先问攻击面**：这个功能暴露了什么输入？能触发什么副作用（写库/发请求/写文件/花额度）？
+2. **对照清单设计**：按 [attack-surface-checklist.md](references/attack-surface-checklist.md) 逐攻击面定防御方案，认证授权按 [auth-patterns.md](references/auth-patterns.md)。
+3. **复用项目既有防御**：Grep 项目现有的鉴权注解/参数校验/脱敏工具/安全头配置——用项目统一机制，不另造。
+4. **实现**：每条防御落到代码，校验失败的路径明确处理（400/403，不是静默忽略）。
+5. **产出自查**：对照下面的验证清单勾完才算完。
+
+## 四、常见判例（正反对照）
+
+<Good>
+```java
+// 参数化 + allowlist 排序字段
+String orderBy = ALLOWED_SORT_FIELDS.contains(req.getSort()) ? req.getSort() : "created_at";
+return jdbc.query("SELECT * FROM orders WHERE user_id = ? ORDER BY " + orderBy,
+        mapper, userId);
+```
+</Good>
+
+<Bad>
+```java
+// 拼接即注入
+return jdbc.query("SELECT * FROM orders WHERE user_id = " + userId
+        + " ORDER BY " + req.getSort(), mapper);   // sort 参数直通 SQL
+```
+</Bad>
+
+## 五、验证清单
+
+写完敏感能力逐条勾：
+
+- [ ] 所有外来输入有校验（类型/范围/格式/长度），allowlist 优先
+- [ ] 所有 SQL/命令走了参数化/预编译，无字符串拼接
+- [ ] 输出按上下文编码，模板未关闭自动转义
+- [ ] 外部请求目标在 allowlist 内，超时/大小有限制
+- [ ] Cookie 带 HttpOnly + Secure + SameSite；token 不过期永生
+- [ ] 写操作有 CSRF 防御（cookie 会话制）
+- [ ] 错误响应不含栈/SQL/内部路径；日志无密码/token/身份证号明文
+- [ ] 权限校验在服务端逐资源做（不是只藏按钮）
+- [ ] 敏感操作有审计日志（谁、何时、对什么、结果）

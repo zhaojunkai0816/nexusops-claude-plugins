@@ -78,6 +78,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "security",
+      "source": "./plugins/security",
+      "description": "后端安全编码插件：secure-coding-method 方法论 skill（按攻击面组织的防御清单：注入/输出编码/安全头与 Cookie/CSRF 五路防御/SSRF allowlist/参数化查询/日志防泄漏 + 认证授权模式：密码哈希/JWT/OAuth PKCE/会话）+ backend-security-coder agent（写安全代码的执行者，独立可调）。写安全代码与安全审计分工：本插件管『写』，审计评估归 code-review/security-review 流程",
+      "version": "0.1.0"
+    },
+    {
       "name": "jacoco",
       "source": "./plugins/jacoco",
       "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率",

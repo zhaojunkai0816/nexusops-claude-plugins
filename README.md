@@ -25,6 +25,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
 | [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests ref 写好测试两原则/变异检查，借鉴官方 superpowers）。纯方法论、与语言无关，具体写法查 java:junit / pytest 等 |
 | [debug](plugins/debug/) | （纯方法论，无 agent） | debug-method（错误三轴分类 + 排查六步 + Five Whys + 假设评分制 + 策略选择矩阵 + 栈帧分析 + 分布式调试；+ error-taxonomy/hypothesis-driven-debugging/stack-trace-analysis/distributed-debugging 4 个 ref，借鉴 CodeBuddy error-debugging + debugging-toolkit 合并改造）。纯方法论、与语言无关，修复回归测试查 tdd:tdd-method |
+| [security](plugins/security/) | backend-security-coder | secure-coding-method（攻击面防御清单：注入/输出编码/SSRF/文件/安全头与 Cookie/CSRF 五路/日志防泄漏；+ attack-surface-checklist / auth-patterns 2 个 ref（密码哈希/JWT/OAuth PKCE/会话/IDOR/限流），借鉴 CodeBuddy backend-api-security 改造）。写安全代码导向，审计归 code-review/security-review |
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率：maven 接入/报告/门禁）+ jacoco-cli（nexusops-jacoco CLI：解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流） |
 
@@ -94,6 +95,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "code-review@nexusops-plugins": true,
     "tdd@nexusops-plugins": true,
     "debug@nexusops-plugins": true,
+    "security@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true
