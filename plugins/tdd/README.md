@@ -8,6 +8,8 @@ TDD（测试驱动开发）方法论原子 skill。借鉴 Superpowers 的 test-d
 
 - **红-绿-重构循环**：先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构
 - **铁律**：没有失败测试在前，不写任何生产代码
+- **GREEN 三策略**：Fake It 造假 / 显然实现 / 三角化 + 技术债交接（reference）
+- **量化重构触发器**：圈复杂度>10 / 方法>20 行 / 类>200 行 + 坏味道→手法映射（reference）
 - **写好测试两原则**：命名能抓的 bug / 测真东西（reference）
 - **反合理化清单** + 修 bug 先复现 + 变异检查
 
@@ -32,7 +34,10 @@ plugins/tdd/
 └── skills/
     └── tdd-method/
         ├── SKILL.md                          # 红-绿-重构 + 铁律 + 反合理化
-        └── references/writing-good-tests.md  # 写好测试两原则 + 变异检查
+        └── references/
+            ├── writing-good-tests.md         # 写好测试两原则 + 变异检查
+            ├── green-strategies.md           # GREEN 三策略 + 技术债交接 + RED 失败三分类
+            └── refactoring-triggers.md       # 量化重构触发器 + 坏味道→手法映射
 ```
 
 ## 安装

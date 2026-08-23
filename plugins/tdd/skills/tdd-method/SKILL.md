@@ -113,17 +113,16 @@ mvn -q test -Dtest=XxxTest#retry_failedOperation_retries3Times
 # 或 pytest unit_tests/test_retryer.py::test_retry_3_times
 ```
 
-确认：
-- 测试**失败**（不是报错/error）
-- 失败信息是预期的
-- 因**功能缺失**而失败（不是拼写错、import 错）
+确认失败落在**缺实现**类（不是测试自身错、更不是意外通过）——失败三分类与判定见 [green-strategies.md](references/green-strategies.md) 四：
+
+- 测试**失败**（不是报错/error）、失败信息是预期的、因**功能缺失**而失败（不是拼写错、import 错）
 
 **测试通过了？** 你在测已有行为，改测试。
 **测试报错了？** 修掉错误，重跑直到它**正确地失败**。
 
 ### GREEN —— 最小实现
 
-写**最简单**的代码让测试通过。
+写**最简单**的代码让测试通过。三条正路（**Fake It 造假 / 显然实现 / 三角化**，选用判据见 [green-strategies.md](references/green-strategies.md) 一）——一个例子先造假硬编码，两个不同例子出现才三角化出通用实现。
 
 <Good>
 ```java
@@ -163,6 +162,8 @@ mvn -q test -Dtest=XxxTest#retry_failedOperation_retries3Times
 **测试失败？** 修代码，不是修测试。
 **其他测试挂了？** 立刻修。
 
+GREEN 走了捷径（硬编码/简化结构）不算错，**捷径留进技术债清单**交 REFACTOR 消化（无测试路径的债是隐藏功能，删）——见 [green-strategies.md](references/green-strategies.md) 三。
+
 ### REFACTOR —— 清理
 
 **只在全绿后**：
@@ -170,7 +171,7 @@ mvn -q test -Dtest=XxxTest#retry_failedOperation_retries3Times
 - 改名
 - 抽辅助方法
 
-**保持测试全绿**。不加新行为。
+**触发器说了算**（圈复杂度>10 / 方法>20 行 / 类>200 行 / 重复>3 行等，命中任一即重构）、改什么按**坏味道→手法映射**、一次一个手法小步走保持全绿——量化触发器与手法清单见 [refactoring-triggers.md](references/refactoring-triggers.md)。不加新行为。
 
 ### 重复
 
@@ -234,12 +235,15 @@ mvn -q test -Dtest=XxxTest#retry_failedOperation_retries3Times
 
 - [ ] 每个新函数/方法都有测试
 - [ ] 实现前看过每个测试失败
-- [ ] 每个测试因预期原因失败（功能缺，非拼写错）
+- [ ] 每个测试因预期原因失败（功能缺，非测试自身错）
+- [ ] GREEN 走了三策略之一（Fake It/显然/三角化），没超前泛化
+- [ ] GREEN 的捷径全记入技术债清单（每条有测试路径）
 - [ ] 为每个测试写了最小实现
 - [ ] 全部测试通过
 - [ ] 输出干净（无 error/warning）
 - [ ] 测试用真东西（不可避免才 mock）
 - [ ] 边界与异常都覆盖
+- [ ] 重构触发器核过（圈复杂度/方法/类长度），命中的已按手法清单处理
 - [ ] 做过变异检查（脑内改动生产代码，有测试该失败）
 
 勾不全？跳了 TDD。从头来。

@@ -23,7 +23,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [pytest](plugins/pytest/) | （纯规范+skill，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（通用 Playwright 方法论；项目特化 UI 约定靠 agent Grep 现状） |
 | [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
-| [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests ref 写好测试两原则/变异检查，借鉴官方 superpowers）。纯方法论、与语言无关，具体写法查 java:junit / pytest 等 |
+| [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests（两原则/变异检查）+ green-strategies（Fake It/三角化/技术债交接，借鉴 CodeBuddy tdd-workflows）+ refactoring-triggers（量化触发器/坏味道→手法）3 个 ref）。纯方法论、与语言无关，具体写法查 java:junit / pytest 等 |
 | [debug](plugins/debug/) | （纯方法论，无 agent） | debug-method（错误三轴分类 + 排查六步 + Five Whys + 假设评分制 + 策略选择矩阵 + 栈帧分析 + 分布式调试；+ error-taxonomy/hypothesis-driven-debugging/stack-trace-analysis/distributed-debugging 4 个 ref，借鉴 CodeBuddy error-debugging + debugging-toolkit 合并改造）。纯方法论、与语言无关，修复回归测试查 tdd:tdd-method |
 | [security](plugins/security/) | backend-security-coder | secure-coding-method（攻击面防御清单：注入/输出编码/SSRF/文件/安全头与 Cookie/CSRF 五路/日志防泄漏；+ attack-surface-checklist / auth-patterns 2 个 ref（密码哈希/JWT/OAuth PKCE/会话/IDOR/限流），借鉴 CodeBuddy backend-api-security 改造）。写安全代码导向，审计归 code-review/security-review |
 | [changelog](plugins/changelog/) | （纯 skill，无 agent） | changelog-generator（git 历史 → 分类 → 翻译成用户语言 → 过滤噪音 → Keep a Changelog / CHANGELOG_STYLE.md 自定义语气；发版说明/周报/商店文案，实操可 / 调，借鉴 CodeBuddy changelog-generator） |
