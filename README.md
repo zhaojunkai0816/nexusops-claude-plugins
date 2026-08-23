@@ -27,6 +27,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [debug](plugins/debug/) | （纯方法论，无 agent） | debug-method（错误三轴分类 + 排查六步 + Five Whys + 假设评分制 + 策略选择矩阵 + 栈帧分析 + 分布式调试；+ error-taxonomy/hypothesis-driven-debugging/stack-trace-analysis/distributed-debugging 4 个 ref，借鉴 CodeBuddy error-debugging + debugging-toolkit 合并改造）。纯方法论、与语言无关，修复回归测试查 tdd:tdd-method |
 | [security](plugins/security/) | backend-security-coder | secure-coding-method（攻击面防御清单：注入/输出编码/SSRF/文件/安全头与 Cookie/CSRF 五路/日志防泄漏；+ attack-surface-checklist / auth-patterns 2 个 ref（密码哈希/JWT/OAuth PKCE/会话/IDOR/限流），借鉴 CodeBuddy backend-api-security 改造）。写安全代码导向，审计归 code-review/security-review |
 | [changelog](plugins/changelog/) | （纯 skill，无 agent） | changelog-generator（git 历史 → 分类 → 翻译成用户语言 → 过滤噪音 → Keep a Changelog / CHANGELOG_STYLE.md 自定义语气；发版说明/周报/商店文案，实操可 / 调，借鉴 CodeBuddy changelog-generator） |
+| [db](plugins/db/) | （纯方法论，无 agent） | db-design-migration（schema 设计：选型矩阵/反规范化权衡/索引策略/多租户三模式 + 零停机迁移：Expand-Contract/NOT NULL 三步/Blue-Green 双写/回滚；+ schema-design / zero-downtime-migration 2 个 ref，PG 主 + MySQL 差异，借鉴 CodeBuddy database-migrations + database-design 改造）。补 architect 数据层深度 |
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率：maven 接入/报告/门禁）+ jacoco-cli（nexusops-jacoco CLI：解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流） |
 
@@ -98,6 +99,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "debug@nexusops-plugins": true,
     "security@nexusops-plugins": true,
     "changelog@nexusops-plugins": true,
+    "db@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true
