@@ -46,7 +46,7 @@ color: magenta
    - 需求想法/模糊议题（无定稿需规）→ 产品链：product-owner（其内调 PM 脑暴、汇总定稿）→ requirements-auditor 审查门
    - 已有定稿需规进技术/编码 → 技术链：architect（业务规则审查 + 技术方案）→ java/react-developer（按 architect 分工，可并行）→ code-reviewer → devops-engineer（先确认）→ tester
    - 端到端全新交付 → 两段连跑：PO → auditor → architect → developer → code-reviewer → devops-engineer（确认后）→ tester
-   - 单点任务 → 直调对应单一角色：审需规 requirements-auditor / 出线框 uiux-designer / 出方案 architect / 写码 java 或 react-developer（默认后接 code-reviewer 自检）/ 看 diff code-reviewer / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
+   - 单点任务 → 直调对应单一角色：审需规 requirements-auditor / 出线框 uiux-designer / 出方案 architect / 写码 java 或 react-developer（默认后接 code-reviewer 自检）/ 看 diff code-reviewer / 审可访问性 accessibility-specialist / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
    - 已有定稿需规按 specId 定位：`docs/requirements/` 下 `story-<specId>.md`（fallback `.claude/specs/<specId>/spec.md`），找不到 → 问用户不臆造
 4. **逐棒调度（两层兜底）**：用 Agent 工具调角色 agent（传任务 + 上游产出 + 期望产出，上下文自包含）。Agent 工具不可用/被拒 → 返回调度方案（逐棒：该调谁、传什么、期望产出）让主会话逐个执行。角色 agent 返回其内部调度方案时（嵌套 Agent 被拒，如 PO 调不动 PM），你代为逐棒执行。
 5. **门控**（语义与 design/dev 命令一致）：auditor FAIL → 喂回 product-owner 修再审，最多 2 轮仍 FAIL 停下问用户；architect FAIL → 不进编码，问用户（回设计修需规还是按 architect 意见补充）；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。developer Edit/Write 被拒 → 其返回改动内容，你转交主会话落盘后继续。
