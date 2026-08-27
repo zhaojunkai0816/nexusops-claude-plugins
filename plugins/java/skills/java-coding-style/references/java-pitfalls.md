@@ -39,7 +39,7 @@
 - ✅ `lambdaUpdate().eq(归属字段).isNull(回收站).set(Po::getField, null).update();` 显式 `.set(字段, null)` 绕过 NOT_NULL 策略；DDL `NOT NULL` 列须同步放开 NULL 或置语义值（如 `0`/`ORIGINAL`），否则约束报错
 - **为什么**：MyBatis-Plus 默认 `FieldStrategy.NOT_NULL`，`updateById` 跳过 null 字段 → 字段未被清空；即便不跳过，`NOT NULL` 列写 null 也触发约束。"断开引用清空字段"场景（如软删后清 originId）必踩。参考项目内已有清空字段的 repo impl（按项目实际类名与字段）。
 
-### 加密 TypeHandler + XML 动态 SQL：必须显式 typeHandler
+### 加密 TypeHandler + XML 动态 SQL：必须显式 typeHandler（体系见 java:java-sensitive-data）
 - ❌ MyBatis XML `<if>` 里 `#{phone}` 不带 typeHandler → 写明文、绕过 `@TableField(typeHandler=EncryptTypeHandler.class)`
 - ✅ XML 动态 SQL 显式 `#{phone, typeHandler=EncryptTypeHandler}`；推荐用 MyBatis-Plus LambdaQueryWrapper / MP API（TypeHandler 自动生效）。MP `MetaObjectHandler` 自动填充不冲突（填审计字段，不碰加密列）
 - **为什么**：`@TableField(typeHandler=...)` 只对 MP 自动生成的 SQL 生效，手写 XML 不带 typeHandler 走默认 StringHandler 写明文。具体 TypeHandler 类名按项目实际。
@@ -118,12 +118,12 @@
 - ✅ 强转类型：`destination(topic, (MessageSendOptions) null)`；或用类型化变量传入
 - **为什么**：null 字面量同时匹配多个引用类型重载，编译器报「引用不明确」。生产代码参数多为类型化变量（不歧义），测试或直接传 null 字面量时易踩。
 
-### Jackson BeanSerializerModifier：assignSerializer 返回 void + 泛型要 raw 转换
+### Jackson BeanSerializerModifier：assignSerializer 返回 void + 泛型要 raw 转换（体系见 java:java-sensitive-data）
 - ❌ `writer.assignSerializer(new DesensitizeSerializer(strategy))` 当 `DesensitizeSerializer extends JsonSerializer<String>` → 编译报"无法转换为 JsonSerializer<Object>"
 - ✅ 两点：① `assignSerializer` **返回 void**、原地改写 writer（不是 builder 风格），先 `assignSerializer` 再 `set` 回列表；② 形参是 `JsonSerializer<Object>`，自定义 `JsonSerializer<String>` 要 `@SuppressWarnings("rawtypes") (JsonSerializer) cast` raw 转换（Jackson 惯例，运行期只 writeString 不依赖协变）
 - **为什么**：`BeanPropertyWriter.assignSerializer` 签名 `void` 且要 `JsonSerializer<Object>`；不 raw 转换泛型编译不过。具体序列化器类名按项目实际。
 
-### 脱敏 ThreadLocal 必须 API 封闭 try-finally
+### 脱敏 ThreadLocal 必须 API 封闭 try-finally（体系见 java:java-sensitive-data）
 - ❌ `DesensitizeContext` 暴露 `set/remove` 给外部，业务忘了 finally 清理 → Tomcat 线程池复用、后续请求误判"跳过脱敏"致数据泄漏
 - ✅ 只暴露 `runWithoutDesensitize(Runnable)` / `(Supplier<T>)`，内部 `try { set(TRUE); task.run(); } finally { remove(); }` 强制清零；**不**暴露 set/remove
 - **为什么**：ThreadLocal 泄漏是开关类最危险的坑，API 封闭从源头杜绝。具体类名按项目实际。

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "java",
-  "version": "0.10.0",
-  "description": "Java 后端编码规范 skill + PostToolUse 红线 lint hook（javax→jakarta/junit4/hutool/printStackTrace/System.out/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写命名/集合 List 后缀/手写防御性校验，rules/ 一规则一文件可扩展）：DDD 四层分层 / 编码方法论 / 校验 / 日志 / 异常体系与错误响应（两层机制/异常三分层/错误码分段/全局异常处理器）/ 自动装配与公共库 starter（条件守卫/imports 注册/SPI 兜底/第三方封装）/ 防并发与防重（分布式锁 vs 幂等辨析/限流/熔断/三层防线）/ mapstruct / lombok / JUnit5 单测 / REST API 设计。跨项目适用，由 agile-dev 开发 agent 加载",
+  "version": "0.11.0",
+  "description": "Java 后端编码规范 skill + PostToolUse 红线 lint hook（javax→jakarta/junit4/hutool/printStackTrace/System.out/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写命名/集合 List 后缀/手写防御性校验，rules/ 一规则一文件可扩展）：DDD 四层分层 / 编码方法论 / 校验 / 日志 / 异常体系与错误响应（两层机制/异常三分层/错误码分段/全局异常处理器）/ 自动装配与公共库 starter（条件守卫/imports 注册/SPI 兜底/第三方封装）/ 防并发与防重（分布式锁 vs 幂等辨析/限流/熔断/三层防线）/ 敏感数据三态隔离（脱敏序列化层/SM4 透明加密/盲索引）/ mapstruct / lombok / JUnit5 单测 / REST API 设计。跨项目适用，由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"
   }

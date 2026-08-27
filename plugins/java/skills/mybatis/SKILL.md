@@ -7,7 +7,7 @@ user-invocable: false
 # mybatis —— MyBatis-Plus DAO 层编码指引
 
 > 项目用 MyBatis-Plus 做持久化。本 skill 给 DAO 层（infra 持久化）标准写法：分层栈、分页、审计字段、乐观锁/软删除、JSON 扩展列、全局装配、自定义批量方法、单测。自包含、不读项目本地文件。
-> 关联：DDD infra 层 repo 四件套组织见同插件 `java:ddd-code-style` 的 references/mybatis-plus；Po↔Entity 转换与 MapStruct 陷阱见 `java:mapstruct`；枚举 code 边界见 java-coding-style 的 references/enum-convention；应用层防护（分布式锁/幂等，与 DB 乐观锁构成三层防线）见 `java:java-concurrency-guard`。
+> 关联：DDD infra 层 repo 四件套组织见同插件 `java:ddd-code-style` 的 references/mybatis-plus；Po↔Entity 转换与 MapStruct 陷阱见 `java:mapstruct`；枚举 code 边界见 java-coding-style 的 references/enum-convention；应用层防护（分布式锁/幂等，与 DB 乐观锁构成三层防线）见 `java:java-concurrency-guard`；敏感字段加密 TypeHandler 与盲索引见 `java:java-sensitive-data`。
 
 ## 〇、DAO 基础设施自建原则（硬约束）
 
