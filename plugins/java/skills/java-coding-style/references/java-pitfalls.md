@@ -136,7 +136,7 @@
 - ✅ ① 装配级硬依赖（配置类注入 Bean）的模块依赖**不标 optional**（必依赖传递）；仅"用几个类、缺了不崩"的才 optional。② 装配 Bean 时条件不只看类在不在，要看 Bean 在不在：`@ConditionalOnClass(X.class)` + `@ConditionalOnBean(X.class)` 叠加，类在且 Bean 在才装配
 - **为什么**：`optional` 依赖不传递给下游；`@ConditionalOnClass` 只判断类在类路径（jar 在），不判断容器里有没有 Bean——惰性装配的 Bean 有 jar 无 Bean 时会踩坑。两种坑都导致"类在/Bean 不在"的装配失败。具体类名/模块名按项目实际。写公共库/starter 的完整装配规范（姿势三档/守卫铁律/注册/SPI）见 `java:java-autoconfigure`。
 
-### 幂等防连点用 RBucket.trySet，不用 RLock；mock RBucket 泛型用 doReturn
+### 幂等防连点用 RBucket.trySet，不用 RLock；mock RBucket 泛型用 doReturn（体系见 java:java-concurrency-guard）
 - ❌ 防用户连点重复提交用 `@DistributedLock`（方法结束 `finally` 释锁 + watchdog 续期）——第一次返回后锁立刻释放，连点的第二次能立即拿锁再次落库，防不住
 - ✅ 幂等用 Redisson `RBucket.trySet(value, ttl, unit)`（= Redis `SET NX EX`，**无 watchdog、TTL 内不主动释放、到期自然失效**），写固定 TTL token、方法结束不释。防超卖用 lock、防连点用 idempotent（两包互补，需同时防可两注解叠加）
 - ❌ 测试 mock `RBucket<String> bucket` 时 `when(redissonClient.getBucket(k)).thenReturn(bucket)` 编译报「RBucket<String> 无法转换为 RBucket<Object>」——`getBucket` 返回 `RBucket<Object>`，泛型不协变

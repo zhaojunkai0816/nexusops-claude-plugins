@@ -1,0 +1,249 @@
+# 防护四件套自建模板（锁 / 幂等 / 限流 / 熔断）
+
+> 项目没有等价防护基建（Grep `@DistributedLock`/`@Idempotent` 等无命中）时按本模板自建：注解 + 切面 + 共用 SpEL 解析。装配注册（imports/开关/条件守卫）见 `java:java-autoconfigure`，此处只给防护本体。类名/包名按项目改。
+> 同族同构约定：方法注解 + SpEL key + AOP 切面 + 失败抛业务异常（HTTP 200 + 业务码）。
+
+## 〇、共用 SpEL key 解析器（带缓存）
+
+```java
+/** SpEL key 解析：字面量 / #param / 嵌套字段 / 方法调用，Expression 缓存防重复解析。 */
+public class SpelKeyParser {
+
+    private final ExpressionParser parser = new SpelExpressionParser();
+    private final ParameterNameDiscoverer nameDiscoverer = new DefaultParameterNameDiscoverer();
+    private final ConcurrentMap<String, Expression> cache = new ConcurrentHashMap<>();
+
+    public String parse(String keyExpr, Method method, Object[] args) {
+        Expression expr = cache.computeIfAbsent(method.toGenericString() + "|" + keyExpr,
+                k -> parser.parseExpression(keyExpr));
+        EvaluationContext ctx = new MethodBasedEvaluationContext(
+                null, method, args, nameDiscoverer);
+        return String.valueOf(expr.getValue(ctx));
+    }
+}
+```
+
+**复用判据**（见 java-autoconfigure 六）：多个防护模块共用一份解析器时，单向依赖可复用；会成环各自带一份。
+
+## 一、@DistributedLock（短持有 + watchdog）
+
+```java
+/** 分布式锁注解：key 为 SpEL（必须含业务维度），waitTime 抢锁等待，expireTime=-1 启用 watchdog。 */
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface DistributedLock {
+    String key();
+    long waitTime() default 3;          // 秒：抢不到锁的排队上限
+    long expireTime() default -1;       // 秒：-1=watchdog 自动续期；>0=固定持有到期强释
+    String message() default "操作冲突，请稍后重试";
+}
+```
+
+```java
+/** 锁切面：解析 key → 加锁 → 执行 → finally 释锁。 */
+@Aspect
+@RequiredArgsConstructor
+public class DistributedLockAspect {
+
+    private final String keyPrefix;
+    private final SpelKeyParser spelKeyParser;
+    private final LockOperator lockOperator;
+
+    @Around("@annotation(distributedLock)")
+    public Object around(ProceedingJoinPoint pjp, DistributedLock distributedLock) throws Throwable {
+        String key = keyPrefix + spelKeyParser.parse(distributedLock.key(),
+                ((MethodSignature) pjp.getSignature()).getMethod(), pjp.getArgs());
+        if (!lockOperator.tryLock(key, distributedLock.waitTime(), distributedLock.expireTime())) {
+            throw new BizException(CommonResultCode.LOCK_CONFLICT, distributedLock.message());  // HTTP 200 + 业务码
+        }
+        try {
+            return pjp.proceed();
+        } finally {
+            lockOperator.unlock(key);    // finally 必释；释放安全由实现校验持有者
+        }
+    }
+}
+```
+
+```java
+/** 锁操作接口：抽接口便于单测 mock；Redisson 实现（可重入锁 + watchdog）。 */
+public interface LockOperator {
+    boolean tryLock(String key, long waitTimeSeconds, long expireTimeSeconds);
+    void unlock(String key);
+}
+
+public class RedissonLockOperator implements LockOperator {
+    private final RedissonClient redisson;
+
+    @Override
+    public boolean tryLock(String key, long waitTime, long expireTime) {
+        RLock lock = redisson.getLock(key);
+        try {
+            // leaseTime=-1 → watchdog：每 10s 自动续期到 30s，业务超时不误释、宕机不死锁
+            return lock.tryLock(waitTime, expireTime, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    @Override
+    public void unlock(String key) {
+        RLock lock = redisson.getLock(key);
+        if (lock.isHeldByCurrentThread()) {   // 只释自己持有的，防误释他人锁
+            lock.unlock();
+        }
+    }
+}
+```
+
+## 二、@Idempotent（长持有 token，TTL 不释放）
+
+```java
+/** 幂等注解：TTL 窗口内同 key 第二次提交直接拦截。 */
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Idempotent {
+    String key();                          // SpEL，含业务维度
+    boolean userScoped() default false;    // 叠加用户维度（同业务不同用户互不干扰）
+    int expireTime() default 5;            // 秒：幂等窗口（提交类 5-10s）
+    String message() default "请勿重复提交";
+}
+```
+
+```java
+/** 幂等切面：trySet 抢占（SET NX EX 原子语义），抢到放行、抢不到拦截。 */
+@Aspect
+@RequiredArgsConstructor
+public class IdempotentAspect {
+
+    private final String keyPrefix;
+    private final SpelKeyParser spelKeyParser;
+    private final IdempotentTokenStore tokenStore;
+    private final IdempotentUserResolver userResolver;   // SPI：Noop 兜底，security 在类路径时给真实实现
+
+    @Around("@annotation(idempotent)")
+    public Object around(ProceedingJoinPoint pjp, Idempotent idempotent) throws Throwable {
+        String key = keyPrefix + spelKeyParser.parse(idempotent.key(),
+                ((MethodSignature) pjp.getSignature()).getMethod(), pjp.getArgs());
+        if (idempotent.userScoped() && userResolver.resolveUserId() != null) {
+            key += ":u:" + userResolver.resolveUserId();
+        }
+        if (key.length() > 128) {
+            key = DigestUtils.md5DigestAsHex(key.getBytes());   // 超长摘要，防 Redis key 过长
+        }
+        // trySet = SET NX EX：TTL 内不释放、方法结束不释放、到期自然失效
+        if (!tokenStore.tryAcquire(key, idempotent.expireTime())) {
+            throw new BizException(CommonResultCode.IDEMPOTENT_REJECTED, idempotent.message());
+        }
+        return pjp.proceed();      // 抢到即放行；token 不在 finally 删——删了幂等窗口就穿了
+    }
+}
+```
+
+```java
+/** token 存取接口：fail-open 开关在实现里（Redis 异常 → 放行/拦截按配置）。 */
+public interface IdempotentTokenStore {
+    boolean tryAcquire(String key, int ttlSeconds);
+}
+
+public class RedissonTokenStore implements IdempotentTokenStore {
+    private final RedissonClient redisson;
+    private final boolean failOpen;    // true=Redis 挂了放行（默认）；资金类配 false 拦截
+
+    @Override
+    public boolean tryAcquire(String key, int ttlSeconds) {
+        try {
+            RBucket<String> bucket = redisson.getBucket(key);
+            return bucket.trySet("1", ttlSeconds, TimeUnit.SECONDS);   // Redis 原子 SET NX EX
+        } catch (Exception e) {
+            return failOpen;           // 防护是增强不是依赖；代价高的业务改 fail-close
+        }
+    }
+}
+```
+
+## 三、@RateLimit（令牌桶，SpEL 维度）
+
+```java
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface RateLimit {
+    String key() default "";            // SpEL 维度：空=按方法；'#userId'/'#ip' 按维度
+    int capacity() default 100;         // 桶容量（突发上限）
+    int refillTokens() default 10;      // 每周期补充令牌数
+    int refillPeriodSeconds() default 1;
+    String message() default "请求过于频繁，请稍后重试";
+}
+```
+
+```java
+/** 限流切面：Bucket4j 单机内存令牌桶——多实例各自限流（全局精确配额需分布式方案）。 */
+@Aspect
+@RequiredArgsConstructor
+public class RateLimitAspect {
+
+    private final ConcurrentMap<String, Bucket> buckets = new ConcurrentHashMap<>();
+
+    @Around("@annotation(rateLimit)")
+    public Object around(ProceedingJoinPoint pjp, RateLimit rateLimit) throws Throwable {
+        String key = bucketKey(pjp, rateLimit);      // 方法签名 [+ SpEL 维度值]
+        Bucket bucket = buckets.computeIfAbsent(key, k -> Bucket.builder()
+                .addLimit(Bandwidth.classic(rateLimit.capacity(),
+                        Refill.greedy(rateLimit.refillTokens(),
+                                Duration.ofSeconds(rateLimit.refillPeriodSeconds()))))
+                .build());
+        if (!bucket.tryConsume(1)) {
+            throw new BizException(CommonResultCode.RATE_LIMITED, rateLimit.message());
+        }
+        return pjp.proceed();
+    }
+}
+```
+
+## 四、@CircuitBreaker（resilience4j 状态机）
+
+```java
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface CircuitBreaker {
+    String name();                       // 熔断器名 = 依赖标识（如 "third-party-sms"）
+    float failureRateThreshold() default 50f;   // 失败率 %
+    int slidingWindowSize() default 10;         // 统计窗口调用数
+    String message() default "服务暂不可用，请稍后重试";
+}
+```
+
+```java
+/** 熔断切面：标在「对外部依赖的调用」上（客户端方法），不包自家纯内存逻辑。 */
+@Aspect
+@RequiredArgsConstructor
+public class CircuitBreakerAspect {
+
+    private final CircuitBreakerRegistry registry;   // resilience4j：单机状态机，重启清零
+
+    @Around("@annotation(cb)")
+    public Object around(ProceedingJoinPoint pjp, CircuitBreaker cb) throws Throwable {
+        io.github.resilience4j.circuitbreaker.CircuitBreaker breaker =
+                registry.circuitBreaker(cb.name(), io.github.resilience4j.circuitbreaker
+                        .CircuitBreakerConfig.custom()
+                        .failureRateThreshold(cb.failureRateThreshold())
+                        .slidingWindowSize(cb.slidingWindowSize())
+                        .build());
+        try {
+            return breaker.executeSupplier(() -> { try { return pjp.proceed(); }
+                    catch (Throwable t) { throw new RuntimeException(t); } });
+        } catch (CallNotPermittedException e) {      // OPEN 期间直接拒绝（快速失败）
+            throw new BizException(CommonResultCode.CIRCUIT_BREAKER_OPEN, cb.message());
+        }
+    }
+}
+```
+
+## 红线
+
+- **禁**固定 key（无业务维度）——全局串行/全局一次性，事故级。
+- **禁**幂等 token 主动删除/finally 释放——窗口穿透。
+- **禁**绕过操作接口直用 `RedissonClient` 加解锁——误释他人锁。
+- **禁**拿 `RLock` 做幂等 token（方法返回即释，防不住连点）；**禁**拿 token 做互斥（TTL 过后照样并发）。
+- **禁**熔断包自家内存逻辑/漏标外部依赖调用——前者无意义，后者才是熔断的目标场景。
