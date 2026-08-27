@@ -7,7 +7,7 @@ user-invocable: false
 # Java 校验注解使用规范（jakarta validation + 项目校验注解包）
 
 > 本规则是「优先 / 禁止」软引导：web 层入参校验**优先用**项目校验注解包（若有）的自定义注解 + jakarta 内置注解，**禁手写**防御性正则 / 枚举校验。
-> 关联规则：命名/注释见 `java:java-coding-style` 的 references/java-code-style；校验失败如何返回 400 见项目全局异常处理器现状（agent 运行时 Grep `@RestControllerAdvice`）；手写校验反模式见本 skill 第六节。
+> 关联规则：命名/注释见 `java:java-coding-style` 的 references/java-code-style；校验失败如何返回 400（`MethodArgumentNotValidException`/`BindException` 双路转换）见 `java:java-error-handling`；手写校验反模式见本 skill 第六节。
 > 校验注解实现：项目校验注解包（若有，按项目实际基建）；无此包的项目直接用 jakarta 内置注解（`@Pattern`/`@Size`/`@Email` 等）。
 
 ## 一、适用范围：仅 web 层入参

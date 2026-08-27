@@ -1,6 +1,6 @@
 ---
 name: java-api-design
-description: REST API 设计原则（Java 后端）：资源建模（名词复数/层级嵌套）、HTTP 方法语义与幂等、分页过滤排序参数约定、统一错误响应结构、状态码选用、版本策略、写操作幂等（Idempotency-Key）、序列化约定（Long 雪花 ID 转 String、时间 ISO-8601、金额分存储）、批量与异步任务接口。当用户要「设计 REST 接口、定义 API 契约、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：具体 Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、GraphQL/内部 RPC 契约、前端 API 调用层组织（查 react:react-coding-method）。
+description: REST API 设计原则（Java 后端）：资源建模（名词复数/层级嵌套）、HTTP 方法语义与幂等、分页过滤排序参数约定、统一错误响应结构、状态码选用、版本策略、写操作幂等（Idempotency-Key）、序列化约定（Long 雪花 ID 转 String、时间 ISO-8601、金额分存储）、批量与异步任务接口。当用户要「设计 REST 接口、定义 API 契约、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：具体 Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制与异常体系实现（查 java:java-error-handling）、GraphQL/内部 RPC 契约、前端 API 调用层组织（查 react:react-coding-method）。
 user-invocable: false
 ---
 
@@ -58,7 +58,7 @@ POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无�
 ## 四、错误响应与状态码
 
 - **结构统一**：`code`（业务错误码/枚举）+ `message`（用户可读）+ `details`（字段级校验错误等，可选）。**前端靠 code 分支，不 parse message**。
-- 状态码对齐语义：400 参数错 / 401 未认证 / 403 无权限 / 404 不存在 / 409 冲突（重复创建/版本冲突）/ 422 校验不过 / 429 限流 / 5xx 服务端（**不把业务失败硬塞 200**，也别用 500 表达业务错）。
+- 状态码对齐语义：400 参数错 / 401 未认证 / 403 无权限 / 404 不存在 / 409 冲突（重复创建/版本冲突）/ 422 校验不过 / 429 限流 / 5xx 服务端（**别用 500 表达业务错**）。业务级失败走 HTTP 200+业务码 还是 4xx，按团队两层机制约定——统一见 `java:java-error-handling` 一。
 - 校验错误给**字段级明细**（哪个字段、为什么、收到什么值），不是一句「invalid」。
 - 错误信息不泄漏内部细节（栈/SQL/类名），见 security 攻击面清单七。
 

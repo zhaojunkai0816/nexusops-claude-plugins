@@ -8,7 +8,7 @@ user-invocable: false
 
 > 本 skill 讲项目实际用的**四层分层落地**（职责边界 + 每层代码模式 + 归层决策树 + 反模式），不塞聚合根 / 值对象 / 领域事件等战术 DDD 理论——那些 Claude 已知、项目未用，不在此重复。
 > 依赖单向：web → biz → domain → infra。**禁逆向**（infra 不依赖 biz，domain 不依赖 web）。
-> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举见 java-coding-style 的 references/enum-convention；工具类见 java-coding-style 的 references/util-selection；对象映射见 mapstruct；通用踩坑见 java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
+> 关联：编码方法论（分批编码/Gate/base）见 java-coding-style；命名/注释见 java-code-style；枚举见 java-coding-style 的 references/enum-convention；工具类见 java-coding-style 的 references/util-selection；对象映射见 mapstruct；错误怎么抛见 java-error-handling；通用踩坑见 java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
 
 ## 一、四层职责
 

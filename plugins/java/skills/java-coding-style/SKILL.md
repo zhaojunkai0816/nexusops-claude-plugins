@@ -70,6 +70,6 @@ user-invocable: false
 - **校验**（通用）：同插件 `java:java-validation`——jakarta validation 用法、注解优先、null 放行、`@EnumValue` 防御、分组校验、禁手写防御性校验。
 - **日志**（通用）：同插件 `java:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。
 - **通用踩坑**（通用）：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段、Snowflake 序列化、模块依赖单向、optional 装配 等 AI 易踩陷阱（❌ 错误 → ✅ 正确 → 为什么）。
-- **错误响应**（项目专属）：删「读项目本地 .claude/rules/java-error-response-convention.md」。错误响应包装类/全局异常处理器各项目不同——agent 运行时 Grep 项目里现有的 `@RestControllerAdvice`/`ApiResult`/`GlobalExceptionHandler`，按项目既有模式写，不假设项目有某个文件。
+- **错误响应与异常体系**（通用）：同插件 `java:java-error-handling`——HTTP 状态码与响应体 code 两层机制、异常三分层、错误码分段、全局异常处理器、过滤器/异步链路的坑。项目特化的包装类/处理器由该 skill 指引 agent Grep 项目现状（`@RestControllerAdvice`/`ApiResult`）确认。
 
 公共插件不该假设项目有特定 rules 文件；项目特化靠 agent 运行时 Grep 看代码现状，不是 skill 的事。
