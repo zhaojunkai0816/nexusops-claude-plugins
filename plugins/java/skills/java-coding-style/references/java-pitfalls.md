@@ -130,11 +130,11 @@
 
 ## Spring Boot 装配
 
-### optional 依赖不传递 + @ConditionalOnClass 不够，看 Bean 用 @ConditionalOnBean
+### optional 依赖不传递 + @ConditionalOnClass 不够，看 Bean 用 @ConditionalOnBean（体系见 java:java-autoconfigure）
 - ❌ 模块 A 依赖模块 B 标 `<optional>true</optional>`，而 A 的配置类构造注入了 B 的 Bean → 下游经传递拿不到 B 的 jar → 启动 `ClassNotFoundException`
 - ❌ 只标 `@ConditionalOnClass(X.class)` 就装配依赖 X 的 Bean → 类路径有 X 的 jar 但未满足装配条件（如 X 的 Bean 惰性装配、缺配置项不创建）→ 注入不存在的 Bean 失败启动
 - ✅ ① 装配级硬依赖（配置类注入 Bean）的模块依赖**不标 optional**（必依赖传递）；仅"用几个类、缺了不崩"的才 optional。② 装配 Bean 时条件不只看类在不在，要看 Bean 在不在：`@ConditionalOnClass(X.class)` + `@ConditionalOnBean(X.class)` 叠加，类在且 Bean 在才装配
-- **为什么**：`optional` 依赖不传递给下游；`@ConditionalOnClass` 只判断类在类路径（jar 在），不判断容器里有没有 Bean——惰性装配的 Bean 有 jar 无 Bean 时会踩坑。两种坑都导致"类在/Bean 不在"的装配失败。具体类名/模块名按项目实际。
+- **为什么**：`optional` 依赖不传递给下游；`@ConditionalOnClass` 只判断类在类路径（jar 在），不判断容器里有没有 Bean——惰性装配的 Bean 有 jar 无 Bean 时会踩坑。两种坑都导致"类在/Bean 不在"的装配失败。具体类名/模块名按项目实际。写公共库/starter 的完整装配规范（姿势三档/守卫铁律/注册/SPI）见 `java:java-autoconfigure`。
 
 ### 幂等防连点用 RBucket.trySet，不用 RLock；mock RBucket 泛型用 doReturn
 - ❌ 防用户连点重复提交用 `@DistributedLock`（方法结束 `finally` 释锁 + watchdog 续期）——第一次返回后锁立刻释放，连点的第二次能立即拿锁再次落库，防不住

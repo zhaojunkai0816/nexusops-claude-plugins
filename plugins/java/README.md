@@ -4,7 +4,7 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook。跨项目通�
 
 ## 组成
 
-- **skills/**：ddd-code-style / java-coding-style（+ java-code-style / enum-convention / util-selection / java-pitfalls / java-gates reference）/ java-validation / java-logging / java-error-handling（+ error-infrastructure / global-exception-handler 模板 reference）/ java-api-design / mapstruct / lombok / junit。语义类规范（分层依赖、枚举 code+label、Snowflake 序列化……）靠 skill + code-review-graph。
+- **skills/**：ddd-code-style / java-coding-style（+ java-code-style / enum-convention / util-selection / java-pitfalls / java-gates reference）/ java-validation / java-logging / java-error-handling（+ error-infrastructure / global-exception-handler 模板 reference）/ java-autoconfigure（+ autoconfigure-templates 模板 reference）/ java-api-design / mapstruct / lombok / junit。语义类规范（分层依赖、枚举 code+label、Snowflake 序列化……）靠 skill + code-review-graph。
 - **hooks/**：PostToolUse 红线 lint——Edit/Write 落盘 `.java` 后自动跑机械可查的死规则，发现违规把清单反馈给 Claude 即时修复（非阻塞，编辑已落盘）。
 
 ## lint 规则（rules/ 一规则一文件）

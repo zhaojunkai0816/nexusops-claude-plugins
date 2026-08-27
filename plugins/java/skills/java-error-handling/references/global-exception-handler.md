@@ -143,7 +143,7 @@ public class GlobalExceptionHandler {
 
 扩展点：
 
-- **可选指标挂钩**：构造注入 `ObjectProvider<ExceptionCounterMetrics>`（`getIfAvailable()` 判空再记）——observability 不在类路径时安全跳过，库纯净性见 java-coding-style 的 references/java-pitfalls。
+- **可选指标挂钩**：构造注入 `ObjectProvider<ExceptionCounterMetrics>`（`getIfAvailable()` 判空再记）——observability 不在类路径时安全跳过，可选协作者注入与库纯净性见 `java:java-autoconfigure` 六。
 - **同档不同类型须单独 handler**：平行异常（不继承 Biz/System 的领域异常，如 FileStorageBizException）不会被父类 handler 接住——**继承体系或独立 handler，二选一别漏**。
 - handler 方法**不加 public 之外的修饰**、返回 `ResponseEntity<ApiResult<...>>`，别直接返回 ApiResult 丢失状态码控制。
 
