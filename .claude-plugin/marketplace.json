@@ -104,8 +104,8 @@
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
-      "description": "本地 JaCoCo：jacoco（maven 报告/ratchet）+ jacoco-cli（nexusops-jacoco CLI/Node MCP）。平台 dogfood 见 autotest-loop",
-      "version": "0.5.0"
+      "description": "本地 JaCoCo：内置 nexusops-jacoco.jar + jacoco/jacoco-cli skill。补测方法论见 autotest-loop",
+      "version": "0.6.0"
     },
     {
       "name": "autotest-loop",

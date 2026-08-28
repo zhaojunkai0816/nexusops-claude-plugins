@@ -18,10 +18,15 @@ user-invocable: false
 
 ## Setup
 
+优先用**本插件内置** CLI（`bin/nexusops-jacoco` → `lib/nexusops-jacoco.jar`）：
+
 ```bash
-npm i -g nexusops-jacoco-cli   # or clone + ./bin/nexusops-jacoco
-# optional MCP: node <path>/mcp/server.mjs  (cwd = business repo)
+# 插件根 = marketplace 安装目录或 ~/Code/nexusops-plugins/plugins/jacoco
+$JACOCO_PLUGIN/bin/nexusops-jacoco --version
+$JACOCO_PLUGIN/bin/nexusops-jacoco report <exec> --classfiles <dir> --format json
 ```
+
+需 JRE 8+。备选：`npm i -g nexusops-jacoco-cli`（版本可能漂移，skill 默认按插件 jar）。
 
 `.exec` and classfiles must be **same build**. Default DB: `.nexusops-jacoco/coverage.db`.
 

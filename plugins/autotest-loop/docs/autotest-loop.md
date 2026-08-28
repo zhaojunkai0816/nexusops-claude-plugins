@@ -19,9 +19,9 @@
 
 ## 2. 工具
 
-- **CLI**：`nexusops-jacoco`（`npm i -g nexusops-jacoco-cli`）  
-- **可选 MCP**：`node …/mcp/server.mjs`（工具名见 jacoco 插件 `jacoco-cli`）  
-- **硬约束**：`.exec` 与 `classfiles`（如 `target/classes`）必须**同一次构建**
+- **CLI（优先）**：jacoco 插件内置 `$JACOCO_PLUGIN/bin/nexusops-jacoco`（vendored jar）  
+- **备选**：全局 `nexusops-jacoco`（npm / 源码仓）  
+- **硬约束**：`.exec` 与 `classfiles` 必须**同一次构建**
 
 命令速查（细节 → jacoco 插件 skill `jacoco-cli`）：
 

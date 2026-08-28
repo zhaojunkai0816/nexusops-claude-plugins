@@ -14,7 +14,7 @@ user-invocable: false
 ## First
 
 Read [docs/autotest-loop.md](../../docs/autotest-loop.md).  
-CLI flags → jacoco plugin skill **`jacoco-cli`**（命令是 **`nexusops-jacoco`**，不是 `ledger`）。
+CLI flags → jacoco 插件 skill **`jacoco-cli`**；命令优先 **`$JACOCO_PLUGIN/bin/nexusops-jacoco`**（内置 jar），不是 `ledger`。
 
 ## One round
 
