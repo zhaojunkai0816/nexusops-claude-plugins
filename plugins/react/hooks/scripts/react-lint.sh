@@ -4,14 +4,16 @@
 # 架构:本入口只做「发现文件 → 过滤 → 逐规则跑 → 聚合输出」;
 # 规则本体在 rules/ 下一规则一文件(R01-*.sh … R07-*.sh,文件名 = 规则码前缀,字典序即执行序),
 # 新增规则 = 往 rules/ 丢一个遵循契约的脚本,本入口零改动。
-# 规则契约:入参 <file>,命中输出 `<行号>\t<规则码>\t<提示>`(无命中无输出),恒 exit 0。
+# 规则契约:入参 <file>,命中输出 `<行号>\t<规则码>\t<提示>\t<档位>`(第 4 列档位:B=红线/W=提醒,缺省 B;
+# 无命中无输出),恒 exit 0。
 # 规则来源:skills/react-coding-method/references/react-pitfalls.md 的机械可查项;
 # 语义类规则(组件拆分/状态选型/性能……)仍靠 skill,不在本脚本。
 #
 # 用法:
 #   react-lint.sh <file>...     检查指定文件(.tsx/.ts/.css)
 #   react-lint.sh <dir>...      递归检查目录(自动跳过 node_modules/.umi/dist 等)
-# 退出码: 0=干净(或无可检输入), 1=有违规;违规清单输出到 stdout,格式 file:line: [Rxx] 提示
+# 退出码: 0=干净或仅提醒(W 档), 1=有红线(B 档)违规;
+# 每条违规输出 `<档位>\tfile:line: [Rxx] 提示`(首列机器读档位,人看展示时剥掉)
 set -uo pipefail
 
 script_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
@@ -28,8 +30,9 @@ lint_file() {
     esac
     [ -f "$rule" ] || continue
     bash "$rule" "$file" 2>/dev/null || true
-  done | sort -n | while IFS=$'\t' read -r line code msg; do
-    printf '%s:%s: [%s] %s\n' "$file" "$line" "$code" "$msg"
+  done | sort -n | while IFS=$'\t' read -r line code msg sev; do
+    [ -n "$sev" ] || sev=B
+    printf '%s\t%s:%s: [%s] %s\n' "$sev" "$file" "$line" "$code" "$msg"
   done
   return 0
 }
@@ -66,7 +69,10 @@ report="$(
 )" || true
 
 if [ -n "$report" ]; then
-  printf '%s\n' "$report"
-  exit 1
+  # 展示剥掉首列档位;有 B 档(红线)才 exit 1,仅 W 档(提醒)仍 exit 0
+  printf '%s\n' "$report" | cut -f2-
+  if printf '%s\n' "$report" | grep -q '^B' 2>/dev/null; then
+    exit 1
+  fi
 fi
 exit 0

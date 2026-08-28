@@ -26,8 +26,8 @@
     {
       "name": "react",
       "source": "./plugins/react",
-      "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱 + PostToolUse 红线 lint hook（硬编码色值 / antd 静态方法 / Snowflake ID 丢精度 / @reference 别名 / scoped css 前缀等 7 条机械规则，落盘 .tsx/.ts/.css 自动查）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "0.4.0"
+      "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱 + PostToolUse lint hook（硬编码色值 / antd 静态方法 / Snowflake ID 丢精度 / @reference 别名 / scoped css 前缀 / 布局 px 硬编码等 8 条机械规则，B 红线档 exit 2 反馈强修、W 提醒档 additionalContext 注入，落盘 .tsx/.ts/.css 自动查）。框架级通用，项目特化靠 agent Grep 现状",
+      "version": "0.5.0"
     },
     {
       "name": "ainmm",

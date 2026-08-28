@@ -12,6 +12,11 @@
 - ✅ 语义 token：`bg-primary` / `text-fg` / `border-line` / `rounded-lg`
 - **为什么**：色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。详见 `react:react-coding-method`。
 
+### 布局尺寸少硬编码 px,优先走 token(W 提醒档,不强制)
+- ❌ `padding: 12px 16px` / `width: calc(100% - 12px)` / `font-size: 14px`(布局间距/尺寸/字号裸 px)
+- ✅ 走 spacing/尺寸 token(Tailwind spacing scale / 项目尺寸变量);token 定义行(`--x-h: 320px`)本身就是 px,合法
+- **为什么**:px 合法场景多(1px 边框、box-shadow 偏移、媒体查询),且 token 体系未必有对应值——强拦截会逼出乱造 token。所以布局 px 是 **W 提醒档**(hook 走 `additionalContext` 注入,Claude 知悉可酌情处理),硬编码色值才是 B 红线档(exit 2 强制修)。规则本:`hooks/scripts/rules/R08-hardcoded-px-css.sh`(白名单属性法,豁免 1px/0px、`--` 定义行、`styles/`)。
+
 ### `@reference` 不能用 `@/` 别名
 - ❌ `@reference "@/styles/tailwind.css";`
 - ✅ `@reference "../../styles/tailwind.css";`（相对路径）

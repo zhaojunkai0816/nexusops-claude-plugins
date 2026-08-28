@@ -21,7 +21,7 @@ feature-based 组织合规、样式/API 放置合规、不违反踩坑清单（[
 | --- | --- | --- |
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响组件/流 | 组件边界是否越权、状态管理是否合理 |
 | 组织自检 | 对照 SKILL 正文（feature-based 组织 / 就近 API / 状态管理） | 目录组织、API 放置、状态提升位置 |
-| 踩坑对照 | 逐条核对 [react-pitfalls.md](react-pitfalls.md) | 硬编码色值、`@/` 别名、静态方法走 `<App>`、Snowflake 禁 `Number()` |
+| 踩坑对照 | 逐条核对 [react-pitfalls.md](react-pitfalls.md) | 硬编码色值、布局 px(W 提醒档)、`@/` 别名、静态方法走 `<App>`、Snowflake 禁 `Number()` |
 
 ## 前端可视化验证（交互确认）
 
