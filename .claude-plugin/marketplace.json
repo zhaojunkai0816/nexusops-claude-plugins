@@ -105,13 +105,13 @@
       "name": "jacoco",
       "source": "./plugins/jacoco",
       "description": "本地 JaCoCo：内置 nexusops-jacoco.jar + jacoco/jacoco-cli skill。补测方法论见 autotest-loop",
-      "version": "0.6.0"
+      "version": "0.6.1"
     },
     {
       "name": "autotest-loop",
       "source": "./plugins/autotest-loop",
-      "description": "方法论：本地 nexusops-jacoco 驱动自动化补测闭环（analyze→suggest→写测→diff）。不含 ledger/平台 dogfood",
-      "version": "0.2.0"
+      "description": "本地覆盖率 CLI 驱动补测；初始化 .autotest-loop（config/rounds）。MCP 可选。不含 ledger dogfood",
+      "version": "0.3.0"
     }
   ]
 }

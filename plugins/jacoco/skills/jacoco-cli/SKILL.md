@@ -28,19 +28,21 @@ $JACOCO_PLUGIN/bin/nexusops-jacoco report <exec> --classfiles <dir> --format jso
 
 需 JRE 8+。备选：`npm i -g nexusops-jacoco-cli`（版本可能漂移，skill 默认按插件 jar）。
 
-`.exec` and classfiles must be **same build**. Default DB: `.nexusops-jacoco/coverage.db`.
+Default DB: **`.autotest-loop/coverage.db`**. 项目目录脚手架与 `config.yaml` → **autotest-loop** 插件（`init-autotest-loop.sh`）。闭环以 **CLI 为准**；MCP 可选。
 
 ## Commands (AI: prefer `--format json`)
 
-| Goal | CLI | MCP |
+| Goal | CLI | MCP（可选） |
 | --- | --- | --- |
 | One-shot | `report <exec> --classfiles <dir>` | `report_coverage` |
-| Persist | `store <exec> --classfiles <dir> --label <id>` | `store_coverage` |
+| Persist | `store` / autotest-loop `cli-from-config.sh store` | `store_coverage` |
 | Hotspots | `analyze --by-exec … --top 10` or `--label <id>` | `analyze_coverage` |
 | Suggest | `suggest --by-exec … --top 10 --format md` | `suggest_tests` |
 | Diff | `diff <before> <after>` | `diff_coverage` |
 | Trend | `trend [--prefix] [--last N]` | `trend_coverage` |
 | List / show | `history` / `show <label>` | `history_builds` / `show_coverage` |
+
+Prefer **CLI** for loops；MCP only if already wired.
 
 ## Local AI feedback (5 steps)
 
@@ -54,7 +56,7 @@ $JACOCO_PLUGIN/bin/nexusops-jacoco report <exec> --classfiles <dir> --format jso
 
 - Default **exclude mismatch** (`no_match`); fix with same-build re-store, not tool blame  
 - `diff A B` = A→B; positive DELTA = B higher  
-- SQL optional: `sqlite3 .nexusops-jacoco/coverage.db`  
+- SQL optional: `sqlite3 .autotest-loop/coverage.db`  
 - Maven HTML / ratchet gate → sibling skill **jacoco**
 
 ## See also

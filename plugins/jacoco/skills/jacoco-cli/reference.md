@@ -9,7 +9,7 @@ nexusops-jacoco report <exec> --classfiles <dir> [--format table|json|csv] [--ex
 ## store / history / show
 
 ```bash
-nexusops-jacoco store <exec> --classfiles <dir> --label <id> [--db .nexusops-jacoco/coverage.db] [--fail-on-existing]
+nexusops-jacoco store <exec> --classfiles <dir> --label <id> [--db .autotest-loop/coverage.db] [--fail-on-existing]
 nexusops-jacoco history [--db] [--prefix] [--pattern] [--last N] [--format json]
 nexusops-jacoco show <label> [--db] [--format json] [--include-mismatch]
 ```

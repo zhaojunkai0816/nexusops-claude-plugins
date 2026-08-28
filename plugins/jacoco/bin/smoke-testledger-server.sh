@@ -6,7 +6,7 @@ PLUGIN_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CLI="$PLUGIN_ROOT/bin/nexusops-jacoco"
 SERVER_ROOT="${1:-$HOME/Code/nexusops-test-ledger/nexusops-test-ledger-server}"
 EXEC="$SERVER_ROOT/nexusops-test-ledger-server-self-coverage/target/unit-merged.exec"
-DB="$SERVER_ROOT/.nexusops-jacoco/plugin-smoke.db"
+DB="$SERVER_ROOT/.autotest-loop/plugin-smoke.db"
 LABEL="plugin-smoke-$(date +%Y%m%d%H%M%S)"
 
 CLASSFILES=(
