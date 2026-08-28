@@ -30,7 +30,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [db](plugins/db/) | （纯方法论，无 agent） | db-design-migration（schema 设计：选型矩阵/反规范化权衡/索引策略/多租户三模式 + 零停机迁移：Expand-Contract/NOT NULL 三步/Blue-Green 双写/回滚；+ schema-design / zero-downtime-migration 2 个 ref，PG 主 + MySQL 差异，借鉴 CodeBuddy database-migrations + database-design 改造）。补 architect 数据层深度 |
 | [incident](plugins/incident/) | （纯方法论，无 agent） | incident-response（SEV 分级 + 先止血后根因响应流程 + blameless postmortem + on-call 交接；+ runbook-template / postmortem-template / oncall-handoff 3 个 ref，根因排查衔接 debug:debug-method、行动项沉淀衔接 ainmm rules/MEMORY，借鉴 CodeBuddy incident-response） |
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
-| [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（JaCoCo 覆盖率：maven 接入/报告/门禁）+ jacoco-cli（nexusops-jacoco CLI：解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流） |
+| [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | jacoco（maven 接入/报告/门禁）+ jacoco-cli（CLI/Node MCP 总览）+ ai-feedback-loop / build-coverage / analyze-coverage / suggest-tests / diff-coverage / trend-coverage / query-coverage-db（本地 .exec 反哺闭环；与 TestLedger `ledger` 互补） |
 
 ### 敏捷交付命令 + 角色 agent 集
 
