@@ -74,5 +74,6 @@ user-invocable: false
 - **自动装配/公共库（starter）**（通用）：同插件 `java:java-autoconfigure`——装配姿势三档（默认/惰性/@Enable）、条件守卫铁律、Boot 3 imports 注册、@ConditionalOnMissingBean 覆盖点、SPI+Noop 兜底、第三方封装、库纯净性。
 - **防并发/防重**（通用）：同插件 `java:java-concurrency-guard`——分布式锁 vs 幂等辨析（短持有续期 vs 长持有 TTL）、限流/熔断、SpEL key 业务维度、AOP 自调用失效、三层防线（应用锁→幂等→DB 乐观锁）。
 - **敏感数据三态**（通用）：同插件 `java:java-sensitive-data`——DB 密文/内存明文/输出掩码三态隔离、脱敏只发生在序列化层、SM4-GCM 透明加解密、盲索引、XML 动态 SQL typeHandler 红线。
+- **Redis 缓存**（通用）：同插件 `java:redis-cache`——key 命名空间、TTL 纪律与正负缓存、read-through/cache-aside、穿透击穿雪崩三防、序列化多态白名单防 RCE、Lettuce/Redisson 并存。
 
 公共插件不该假设项目有特定 rules 文件；项目特化靠 agent 运行时 Grep 看代码现状，不是 skill 的事。

@@ -8,7 +8,7 @@ user-invocable: false
 
 > 本 skill 讲业务代码遇到「防超卖 / 防连点 / 限流 / 熔断」时**选哪个、怎么标、坑在哪**。四个能力同族同构：方法注解 + SpEL key + AOP 切面 + 失败抛业务异常（HTTP 200 + 业务码，前端可直显 message）。
 > **基建类名约定**：下文 `@DistributedLock`/`@Idempotent`/`@RateLimit`/`@CircuitBreaker`/`LockOperator`/`IdempotentTokenStore` 等为 nexusops base 库的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有防护注解确认；没有等价基建时按 [`references/guard-templates.md`](references/guard-templates.md) 模板自建（装配侧见 `java:java-autoconfigure`）。
-> 关联：拦截后的错误响应见 `java:java-error-handling`（200+业务码）；DB 层乐观锁 `@Version` 见 `java:mybatis`（最后兜底防线）；RBucket mock 泛型坑见 java-coding-style 的 references/java-pitfalls；装配写法见 `java:java-autoconfigure`。
+> 关联：拦截后的错误响应见 `java:java-error-handling`（200+业务码）；DB 层乐观锁 `@Version` 见 `java:mybatis`（最后兜底防线）；RBucket mock 泛型坑见 java-coding-style 的 references/java-pitfalls；装配写法见 `java:java-autoconfigure`；Redis 当缓存用（与锁的 Redisson 并存各自连接）的规范见 `java:redis-cache`。
 
 ## 一、选型决策（核心：四件套各防什么，不可互替）
 
