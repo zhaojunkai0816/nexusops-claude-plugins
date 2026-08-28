@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "autotest-loop",
+  "version": "0.2.0",
+  "description": "方法论：用本地 nexusops-jacoco CLI/MCP 驱动自动化补测闭环（analyze→suggest→写测→diff）。不含 ledger/平台 dogfood。",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

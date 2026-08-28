@@ -71,6 +71,7 @@ Gate3（覆盖率验证门禁）用 JaCoCo 报告做证据：
 
 ## 相关
 
-- 覆盖率深分析（存库/对比/趋势/补测建议）：`jacoco-cli` 及同插件 `ai-feedback-loop` / `suggest-tests` 等
+- 本地 `.exec` 深分析：`jacoco-cli`
+- 平台 API dogfood 闭环：插件 **autotest-loop**
 - Gate3 覆盖率门禁：见上「与 Gate3 的关系」段
 - 工具本体：`nexusops-jacoco-cli`（Java CLI + Node MCP）

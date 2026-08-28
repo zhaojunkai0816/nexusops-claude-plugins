@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "jacoco",
-  "version": "0.4.0",
-  "description": "JaCoCo 覆盖率 skill 集：maven 接入/门禁（jacoco）+ nexusops-jacoco CLI 与 Node MCP（存库/分析/补测建议/对比/趋势/SQL/AI 反哺闭环）。本地化覆盖率，不依赖 TestLedger 平台。",
+  "version": "0.5.0",
+  "description": "本地 JaCoCo 覆盖率：jacoco（maven 报告/ratchet）+ jacoco-cli（nexusops-jacoco CLI/Node MCP：.exec 存库/分析/补测建议）。平台 dogfood 闭环见 autotest-loop 插件。",
   "author": {
     "name": "zhaojunkai"
   }

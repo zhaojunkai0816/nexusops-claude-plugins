@@ -104,8 +104,14 @@
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
-      "description": "JaCoCo 覆盖率 skill 集：jacoco（接入父 pom、跑测试出报告、看 HTML/CSV、门禁 ratchet 策略、成熟模块临时阈值）+ jacoco-cli（nexusops-jacoco CLI 解析 .exec 存库/分析/对比/趋势/补测建议/SQL 查库/AI 反哺测试工作流）。纯覆盖率",
-      "version": "0.3.0"
+      "description": "本地 JaCoCo：jacoco（maven 报告/ratchet）+ jacoco-cli（nexusops-jacoco CLI/Node MCP）。平台 dogfood 见 autotest-loop",
+      "version": "0.5.0"
+    },
+    {
+      "name": "autotest-loop",
+      "source": "./plugins/autotest-loop",
+      "description": "方法论：本地 nexusops-jacoco 驱动自动化补测闭环（analyze→suggest→写测→diff）。不含 ledger/平台 dogfood",
+      "version": "0.2.0"
     }
   ]
 }
