@@ -8,7 +8,15 @@
 | 项目目录 | [docs/project-dir.md](docs/project-dir.md) → `.autotest-loop/` |
 | 初始化 | [`bin/init-autotest-loop.sh`](bin/init-autotest-loop.sh) |
 | 读 config 跑 CLI | [`bin/cli-from-config.sh`](bin/cli-from-config.sh) |
-| Skill | `autotest-loop`（首次进仓会脚手架完整目录） |
+| Skill | `autotest-loop`（首次进仓脚手架完整目录；不挂样例路径） |
+| 采集 `.exec` | 插件 **jacoco** → skill `jacoco` |
 | 命令细节 | 插件 **jacoco** → skill `jacoco-cli` |
 
-**不是** TestLedger `ledger` / 平台 Job dogfood（那是项目文档的事）。
+## 安装
+
+```text
+/plugin install jacoco@nexusops-plugins
+/plugin install autotest-loop@nexusops-plugins
+```
+
+平台推送 / Job / 凭证规程不在本插件。

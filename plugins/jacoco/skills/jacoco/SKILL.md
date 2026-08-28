@@ -1,77 +1,146 @@
 ---
 name: jacoco
-description: JaCoCo Java 覆盖率。当用户要「跑 Java 覆盖率/看 JaCoCo 报告/加覆盖率门禁/覆盖率不下降/ratchet/ jacoco:check/目标 site jacoco」，或提到 jacoco、target/site/jacoco、jacoco.csv、覆盖率阈值时使用。纯覆盖率。
+description: >
+  JaCoCo 覆盖率采集与 Maven 报告/门禁。当用户要跑 Java 覆盖率、挂 javaagent、
+  jar/Docker 采集 .exec、单元/运行时测试覆盖、jacoco:check、ratchet、target/site/jacoco
+  时使用。分析 .exec → 用 jacoco-cli；补测循环方法论 → autotest-loop。
 user-invocable: false
 ---
 
-# jacoco -- JaCoCo 覆盖率
+# jacoco — 覆盖率采集与 Maven 报告
 
 ## 这个 skill 解决什么
 
-指导用 JaCoCo 看后端 Java 单元测试覆盖率、跑报告、设门禁。
+指导 **如何产出同源 `.exec`（及 Maven HTML）**，以及 ratchet 门禁。  
+**不**解析/建议补测（→ **jacoco-cli** / **autotest-loop**）。  
+**不**描述任何具体业务仓或平台 Job 规程。
 
-## 接入
+## 安装本插件
 
-JaCoCo 接入项目父 pom（若项目有共享 base 则在其 pom），所有 Java 模块继承，`mvn test` 自动在 `target/site/jacoco/` 生成报告。
+在 Claude Code 中（marketplace 已按团队约定添加后）：
 
-若项目未接入，在父 pom 加 `jacoco-maven-plugin`（prepare-agent + report goal），子模块自动继承。
-
-## 跑报告
-
-```bash
-# 跑测试 + 出报告（按项目实际 pom 路径）
-mvn -f <项目模块 pom 路径> test
-
-# 看 HTML 报告（按类/方法/行/分支，高亮未覆盖行）
-open <项目模块路径>/target/site/jacoco/index.html
-
-# 看 CSV（便于脚本聚合多模块）
-cat <项目模块路径>/target/site/jacoco/jacoco.csv
+```text
+/plugin install jacoco@nexusops-plugins
+/plugin install autotest-loop@nexusops-plugins
 ```
 
-## 报告读法
+更新：`/plugin marketplace update` 后**重启**会话。  
+插件根记为 `$JACOCO_PLUGIN`（安装目录下的 `plugins/jacoco`）。内置 CLI：`$JACOCO_PLUGIN/bin/nexusops-jacoco`（需 JRE 8+）。
 
-- **行覆盖**：哪些代码行被执行
-- **分支覆盖**：if/switch 分支走了几条（比行覆盖更严）
-- **高亮**：红色未覆盖、绿色已覆盖、黄色部分分支
-- 按类/方法/行/分支四级下钻，定位未覆盖的具体代码
+## 硬约束（四档共通）
 
-## 门禁策略：ratchet（不下降）
+1. **`.exec` 与 `classfiles` 必须同一次构建**（同一 commit / 同一 `mvn package` 产物）。失配类勿当缺口补测。  
+2. **单元测试产物**与**长驻进程 dump 产物**勿混同一分析 label。  
+3. 长驻进程的 agent **不会**因父 pom 写了 `prepare-agent` 自动出现——必须显式 `-javaagent`（jar / Docker ENTRYPOINT）。  
+4. 控制口（`output=tcpserver` 的 port）**仅内网/本机**；禁止对公网裸奔。
 
-**核心原则**：新增或修改的服务类，其覆盖率**不得下降**。
+Agent 官方参数见 JaCoCo 文档；常用键：`destfile`、`output`（`file` | `tcpserver` | `none`）、`address`、`port`、`includes` / `excludes`（ ant 风格包名）。
 
-不追求全模块统一阈值——0 测试模块强行设阈值会阻挡"第一个测试"落地：
-- 一个大模块加一个测试，bundle 覆盖率仍可能 <1%
-- 硬阈值反而 fail，逼人放弃
+---
 
-**ratchet 做法**：记录当前覆盖率基线，后续只要求"不低于基线"，已覆盖的代码不能丢覆盖，新代码鼓励补测但不阻断。
+## 档 1 — 单元测试（Maven Surefire）
 
-## 临时阈值（成熟模块）
+**目标**：`mvn test` 过程中插桩，得到模块 `target/jacoco.exec`（或约定路径）与 `target/site/jacoco/`。
 
-需要对某成熟模块强制阈值时，临时跑（未常驻）：
+**接入**：父 POM（或共享 BOM 父工程）配置 `jacoco-maven-plugin`：`prepare-agent`（绑定 test）+ `report`。子模块继承即可。
 
 ```bash
-mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=0.5
+mvn -f <root-or-module>/pom.xml test
+# HTML
+open <module>/target/site/jacoco/index.html
+# CSV（脚本聚合）
+cat <module>/target/site/jacoco/jacoco.csv
 ```
 
-待 domain/biz 整体到 ~40% 再考虑常驻硬阈值。
+**多模块**：需要统一 `.exec` 时，用插件 `merge`（或项目已有的 merge 模块）合成一份；`classfiles` 指向各业务模块 `target/classes`（勿用 test-classes 冒充生产类）。
 
-## 与 Gate3 的关系
+**报告读法**：行 / 分支；红未覆盖、绿已覆盖、黄部分分支。
 
-Gate3（覆盖率验证门禁）用 JaCoCo 报告做证据：
-- 新增/修改服务类覆盖率不下降（ratchet）
-- 报告路径作为 Gate3 通过证据
+---
+
+## 档 2 — 运行时测试（打正在跑的 JVM）
+
+**目标**：被测服务已启动并挂 agent；用接口/UI/脚本打流量后 **dump** 得到 `.exec`。
+
+顺序：
+
+```text
+构建 classfiles → 带 agent 启动进程 → 跑运行时测试 → dump .exec →（可选）停进程
+```
+
+- Agent 建议 `output=tcpserver`，测完用官方 `jacococli dump`（或等价工具）拉到文件。  
+- 也可用 `output=file` + `destfile=…`，在**进程正常退出**时落盘（kill -9 可能丢数据）。  
+- `includes` 收窄到业务包，减小噪声与体积。  
+- dump 时刻：一轮运行时套件结束后；中途 dump 只反映到当前为止的探针。
+
+分析时 `classfiles` 必须来自**启动该进程所用的那次构建**。
+
+---
+
+## 档 3 — jar 直接运行
+
+**目标**：`java -jar` 长驻进程可采集。
+
+```bash
+java \
+  -javaagent:<path/to/org.jacoco.agent-runtime.jar>=destfile=<coverage.exec>,output=tcpserver,address=*,port=<port>,includes=<pkg.* > \
+  -jar <app.jar>
+```
+
+要点：
+
+- runtime agent jar 与分析用的 JaCoCo **主版本对齐**（常见 0.8.x）。  
+- Spring Boot 等 fat jar：`classfiles` 用构建时的 `target/classes` 或从同构建解出的 class，**不要**随便换一台机器上的旧 jar。  
+- 重启进程会清空内存探针；要对比前后轮次就分别 dump 并换 label。  
+- `address=*` 仅当监听面可控（本机 / 容器网络）；生产对外暴露需另做网络策略，本 skill 默认内网。
+
+`output=file` 适合短生命周期 CLI 式进程；服务型进程优先 `tcpserver` + 显式 dump。
+
+---
+
+## 档 4 — Docker 运行
+
+**目标**：容器内 JVM 挂 agent，宿主机或同网络侧 dump。
+
+做法（概念）：
+
+1. 镜像内放入 agent jar（或挂载只读卷）。  
+2. `ENTRYPOINT`/`CMD` 在 `java` 前插入同一套 `-javaagent=…`（参数同档 3）。  
+3. `EXPOSE` / compose `ports` 映射 **agent 控制口**（不是业务 HTTP 口，除非刻意共用——不推荐）。  
+4. 从宿主机：`jacococli dump --address <host> --port <mapped> --destfile <out.exec>`。  
+5. 可选：把 `destfile` 指到挂载卷，依赖优雅停机落盘（仍不如 tcpserver 可控）。
+
+注意：
+
+- 多副本各自 dump，勿假定共享一份内存探针。  
+- 镜像内的 class 与宿主机拿去分析的 `classfiles` 必须同源构建。  
+- 控制口不要映射到公网。
+
+---
+
+## Maven HTML 与门禁（ratchet）
+
+**原则**：新增或修改的服务类，覆盖率**不得下降**。  
+避免对全模块设统一硬阈值——零测模块会被「第一个测试仍 <1%」卡死。
+
+做法：记录基线，后续只要求不低于基线；需要时再对成熟模块临时：
+
+```bash
+mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
+```
+
+常驻硬阈值等模块整体有稳定基线后再考虑。
 
 ## Checklist
 
-- [ ] 父 pom 已接入 `jacoco-maven-plugin`（prepare-agent + report）。
-- [ ] `mvn test` 通过且 `target/site/jacoco/` 报告生成。
-- [ ] 被测类覆盖率不低于基线（ratchet）。
-- [ ] 报告路径记录到 Gate3 证据。
+- [ ] 插件已 `/plugin install jacoco`（需要 CLI 分析时再装 `autotest-loop`）  
+- [ ] 明确本轮是档 1 / 2 / 3 / 4，产物与 label 不混用  
+- [ ] `.exec` 与 `classfiles` 同源  
+- [ ] 长驻进程已显式 `-javaagent`；Docker 已映射控制口且非公网  
+- [ ] 需要门禁时有 ratchet 或临时 `jacoco:check` 证据  
 
 ## 相关
 
-- 本地 `.exec` 深分析：`jacoco-cli`
-- 平台 API dogfood 闭环：插件 **autotest-loop**
-- Gate3 覆盖率门禁：见上「与 Gate3 的关系」段
-- 工具本体：`nexusops-jacoco-cli`（Java CLI + Node MCP）
+- 解析 / suggest / diff：`jacoco-cli`  
+- 补测循环：`autotest-loop`  
+- 官方 agent 参数：JaCoCo Agent 文档（`output` / `destfile` / `includes`）

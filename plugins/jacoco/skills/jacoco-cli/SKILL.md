@@ -4,63 +4,69 @@ description: >
   Local nexusops-jacoco CLI/MCP for Java coverage from .exec — store/analyze/suggest/diff/trend
   against SQLite coverage.db. Use when the user wants local coverage analysis, AI unit-test
   feedback from jacoco.exec, mismatch handling, or mentions nexusops-jacoco / coverage.db /
-  suggest tests. Coverage-driven补测方法论见 autotest-loop；平台 ledger/dogfood 见项目文档。
+  suggest tests. How to produce .exec (unit/runtime/jar/Docker) → sibling skill jacoco.
+  Coverage-driven补测方法论 → autotest-loop.
 user-invocable: false
 ---
 
-# jacoco-cli — local coverage CLI / MCP
+# jacoco-cli — 本地覆盖率 CLI / MCP
 
 ## Scope
 
-**In**: parse local `.exec` + `target/classes` → report / store / analyze / suggest / diff / trend.  
-**Out（方法论）**: 怎么排队补测、怎么验收 → **autotest-loop**（仍用 `nexusops-jacoco`）。  
-**Out（平台）**: `ledger` / Job dogfood → **项目文档**，不是本 skill。
+**In**：本地 `.exec` + `classfiles` → report / store / analyze / suggest / diff / trend。  
+**Out（采集）**：Maven / javaagent / Docker 如何挂探针 → 同插件 skill **jacoco**。  
+**Out（方法论）**：排队补测与验收 → **autotest-loop**。  
+**Out**：任何具体业务仓、平台 Job、推送凭证规程——不在本 skill。
 
-## Setup
+## 安装
 
-优先用**本插件内置** CLI（`bin/nexusops-jacoco` → `lib/nexusops-jacoco.jar`）：
+```text
+/plugin install jacoco@nexusops-plugins
+```
+
+可选方法论插件：`/plugin install autotest-loop@nexusops-plugins`。  
+更新后执行 `/plugin marketplace update` 并重启会话。
+
+插件根 = `$JACOCO_PLUGIN`。优先用内置 CLI（与 skill 版本绑定）：
 
 ```bash
-# 插件根 = marketplace 安装目录或 ~/Code/nexusops-plugins/plugins/jacoco
 $JACOCO_PLUGIN/bin/nexusops-jacoco --version
 $JACOCO_PLUGIN/bin/nexusops-jacoco report <exec> --classfiles <dir> --format json
 ```
 
-需 JRE 8+。备选：`npm i -g nexusops-jacoco-cli`（版本可能漂移，skill 默认按插件 jar）。
+需 **JRE 8+**。备选全局 `npm i -g nexusops-jacoco-cli`（易与插件 jar 漂移，默认不用）。
 
-Default DB: **`.autotest-loop/coverage.db`**. 项目目录脚手架与 `config.yaml` → **autotest-loop** 插件（`init-autotest-loop.sh`）。闭环以 **CLI 为准**；MCP 可选。
+默认库路径：**`.autotest-loop/coverage.db`**。目录脚手架 / `config.yaml` → **autotest-loop**（`init-autotest-loop.sh`）。闭环以 **CLI 为准**；MCP 可选。
 
-## Commands (AI: prefer `--format json`)
+## Commands（优先 `--format json`）
 
 | Goal | CLI | MCP（可选） |
 | --- | --- | --- |
 | One-shot | `report <exec> --classfiles <dir>` | `report_coverage` |
-| Persist | `store` / autotest-loop `cli-from-config.sh store` | `store_coverage` |
-| Hotspots | `analyze --by-exec … --top 10` or `--label <id>` | `analyze_coverage` |
-| Suggest | `suggest --by-exec … --top 10 --format md` | `suggest_tests` |
+| Persist | `store`；或 autotest-loop `cli-from-config.sh store` | `store_coverage` |
+| Hotspots | `analyze --by-exec … --top 10` 或 `--label <id>` | `analyze_coverage` |
+| Suggest | `suggest … --top 10 --format md\|json` | `suggest_tests` |
 | Diff | `diff <before> <after>` | `diff_coverage` |
 | Trend | `trend [--prefix] [--last N]` | `trend_coverage` |
 | List / show | `history` / `show <label>` | `history_builds` / `show_coverage` |
 
-Prefer **CLI** for loops；MCP only if already wired.
+## 本地反馈五步
 
-## Local AI feedback (5 steps)
-
-1. `report` / `analyze --top 10` — where to focus  
-2. `suggest --format md|json` — signatures + missed lines/branches (**no codegen**)  
-3. Write tests from `linesMissed` + source (not from vague suggestions alone)  
-4. Re-run tests → new `.exec`  
-5. `store` before/after + `diff` — verify DELTA  
+1. `report` / `analyze --top 10`  
+2. `suggest`（**不生成代码**）  
+3. 据 `linesMissed` + 源码写测  
+4. 再跑 → 新 `.exec`（采集见 **jacoco**）  
+5. `store` + `diff` 看类级 DELTA  
 
 ## Rules
 
-- Default **exclude mismatch** (`no_match`); fix with same-build re-store, not tool blame  
-- `diff A B` = A→B; positive DELTA = B higher  
-- SQL optional: `sqlite3 .autotest-loop/coverage.db`  
-- Maven HTML / ratchet gate → sibling skill **jacoco**
+- 默认排除 mismatch；同源重测修复，勿据此乱补测  
+- `diff A B` = A→B；正 DELTA = B 更高  
+- 可选：`sqlite3 .autotest-loop/coverage.db`  
+- HTML / ratchet / agent 挂载 → **jacoco**
 
 ## See also
 
-- Command details: [reference.md](reference.md)  
-- 循环方法论: plugin **autotest-loop**  
-- 平台 Job / `ledger` → 项目内 dogfood 文档
+- 命令细节：[reference.md](reference.md)  
+- 采集四档：**jacoco**  
+- 补测循环：**autotest-loop**

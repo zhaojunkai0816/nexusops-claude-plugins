@@ -1,7 +1,7 @@
 # autotest-loop — 本地覆盖率驱动自动化补测（方法论）
 
 > 用 **本地覆盖率 CLI**（`nexusops-jacoco`）看缺口 → 按优先级写/改自动化测试 → 再跑再量，循环。  
-> **MCP 可选**（非前置）。**不依赖** TestLedger 平台、`ledger`、Job / `tlk_`。
+> **MCP 可选**（非前置）。不写平台推送 / Job / 凭证规程。
 
 ## 项目目录
 
@@ -17,8 +17,8 @@
 | 层 | 典型落点 | 本方法论 |
 | --- | --- | --- |
 | 单测 | `*Test.java` / 模块 `mvn test` | ✅ 主场景 |
-| 接口/UI 自动化 | 项目 autotest 仓 | ✅ 若能稳定打到被测进程并产出同源 `.exec` |
-| 平台快照 / Allure 推送 | `ledger …` | ❌ 不在本插件范围 |
+| 接口/UI 自动化 | 仓内或独立自动化工程 | ✅ 若能打到被测进程并产出同源 `.exec` |
+| 平台快照 / 报告推送 | 各仓自有工具链 | ❌ 不在本插件范围 |
 
 ## 2. 工具
 
@@ -58,9 +58,9 @@
 
 ## 5. 与 jacoco 插件
 
-| | **jacoco** | **autotest-loop**（本文） |
-| --- | --- | --- |
-| 内容 | 怎么装 maven / 怎么敲 CLI·MCP | **何时循环、如何排队补测、如何验收** |
-| 命令 | `nexusops-jacoco …` | 同一套命令，强调工作流 |
+| | **jacoco** | **jacoco-cli** | **autotest-loop** |
+| --- | --- | --- | --- |
+| 内容 | 安装；单元/运行时/jar/Docker 采集；Maven HTML；ratchet | 解析 / suggest / diff | 循环、ROI、验收、`.autotest-loop` |
+| 命令 | agent / `mvn test` | `nexusops-jacoco …` | `cli-from-config.sh` 等同套 CLI |
 
-平台 Job 反哺（allure push / coverage trigger）→ **项目内文档**，不进本插件。
+平台推送与 Job 规程 → 各仓自有文档，不进本插件。
