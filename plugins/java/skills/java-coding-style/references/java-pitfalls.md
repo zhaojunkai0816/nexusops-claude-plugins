@@ -27,6 +27,16 @@
 - ✅ web 层入参用项目自定义校验注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java:java-validation`
 - **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；项目自定义注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。枚举入参一律标 `@EnumValue`，与 Jackson `@JsonCreator` 两道闸（防御深度）。注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
 
+### springfox 注解混入 Boot 3（起不来/文档空白）
+- ❌ Controller/模型标 `@Api`/`@ApiOperation`/`@ApiModel`，或引 `springfox-swagger2`/`springfox-boot-starter`
+- ✅ 统一 OpenAPI3 注解 `@Tag`/`@Operation`/`@Schema` + `knife4j-openapi3-jakarta-spring-boot-starter`
+- **为什么**：springfox 是 Boot 2 时代的 swagger 实现，Boot 3（jakarta）下停止维护起不来（同 javax→jakarta 断层）；两套注解并存时扫描器只认一套，另一套是死注解。文档注解纪律见 `java:java-api-doc`。
+
+### 生产忘关文档页（接口清单泄漏）
+- ❌ prod profile 没关文档，doc.html / swagger-ui 生产可匿名访问
+- ✅ prod 双开关：`knife4j.production: true`（屏蔽 doc.html）+ `springdoc.swagger-ui.enabled: false`（关 UI 且默认 SwaggerConfig 不装配）；文档只在 dev/local 开
+- **为什么**：文档页等价于把全部接口路径/参数结构递给攻击者侦察。配置口径见 `java:java-api-doc`。
+
 ## 持久化（MyBatis-Plus）
 
 ### 禁用 saveOrUpdate

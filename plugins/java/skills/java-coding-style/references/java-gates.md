@@ -22,7 +22,7 @@ DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](
 
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |
-| **java 插件 lint hook** | 装 java 插件后 Edit/Write 落盘 `.java` **自动跑**（无需手动）；全量扫描 `bash <插件>/hooks/scripts/java-lint.sh <dir>` | 机械可查红线兜底（javax/junit4/hutool/printStackTrace/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写/集合 List 后缀/手写校验） |
+| **java 插件 lint hook** | 装 java 插件后 Edit/Write 落盘 `.java` **自动跑**（无需手动）；全量扫描 `bash <插件>/hooks/scripts/java-lint.sh <dir>` | 机械可查红线兜底（javax/junit4/hutool/printStackTrace/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写/集合 List 后缀/手写校验）；**两档分流**：B 红线拦（exit 2 强修）、W 提醒不强制（如 swagger 文档注解 J15，见 `java:java-api-doc`） |
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响函数/流 | 改动是否越层（web 直接碰 infra、domain 引入 Spring 注解） |
 | `get_impact_radius` / `get_affected_flows` | 评估改动爆炸半径 | 是否意外波及无关执行路径 |
 | 分层自检 | 对照 `java:ddd-code-style`（web/biz/domain/infra 四层职责 + 依赖方向） | 层间依赖方向、域模型不掺框架注解 |
