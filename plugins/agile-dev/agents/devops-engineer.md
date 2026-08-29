@@ -27,9 +27,13 @@ color: yellow
 
 ## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
+执行时遵循以下 skill 的规则（用 Skill 工具加载；`ainmm:ainmm-norms` MANDATORY——未加载不开始；`devops:*` 按项目部署形态按需加载，见各条判定；不凭记忆）：
 
 - `ainmm:ainmm-norms` —— 其 references 含 verification-gates（部署/健康相关 Gate）+ known-bad-patterns（运维/配置类踩坑）。项目特化的部署方式/健康检查命令/环境约定靠运行时 Grep 项目现状（Dockerfile / docker-compose / k8s manifests / CI 配置 / 启动脚本），不假设某套。
+- `devops:deploy-script` —— 部署脚本方法论（公共库+薄壳 / wait_healthy 健康门控 / 失败自动回滚 / 清理重试）。**判定**：项目部署走脚本（deploy/*.sh 等）且要写/改/排查时加载——你工作流的健康验证与回滚直接对口。
+- `devops:docker-compose` —— compose 编排规范（分层拆文件 / 固定 project name 与外部网络 / memswap 资源红线 / healthcheck 全覆盖 / 服务健康门控）。**判定**：项目用 docker compose 编排时加载。
+- `devops:docker-file` —— Dockerfile 规范（宿主构建 vs 多阶段 / 非 root / HEALTHCHECK / ENTRYPOINT exec 收 SIGTERM）。**判定**：要写或改 Dockerfile 时加载。
+- `devops:docker-images` —— 基础/中间件镜像清单与版本纪律（镜像源/arm64 后缀/版本 pin 禁 digest）。**判定**：镜像选型或拉取遇阻时加载。项目部署形态非 Docker（k8s/裸机/云平台）则 `devops:*` 全部跳过，按项目现状 + 通用运维方法执行。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——健康判定与运维操作要能指出依据出处（skill 条目 / 项目现状文件）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -43,7 +47,7 @@ color: yellow
 4. **排查问题**：起不来/连不上/报错 → 看启动日志/事件/日志聚合定位根因，给修复建议（配置错？依赖没起？端口冲突？密钥缺？）。
 5. **给健康结论 + 证据**：服务在跑吗？健康检查过吗？依赖都连上了吗？可回滚到哪一版？
 6. **产出前自查门**：逐条自查，任一不过即返工——
-   - ainmm:ainmm-norms 已实际加载，未加载不产出结论
+   - ainmm:ainmm-norms 已实际加载，未加载不产出结论；涉 Docker 部署时对应 devops:* skill 已按判定加载或注明跳过缘由
    - 每个"健康/在跑"结论都带可复现验证命令 + 实际输出
    - 部署方式按 Grep 到的项目现状（Dockerfile/CI/脚本）执行，非空想
    - 密钥/凭据未落明文（占位符/环境变量）
@@ -55,6 +59,7 @@ color: yellow
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - ainmm:ainmm-norms（verification-gates / known-bad-patterns）——✅，引用：对照过的条目
+- devops:*（deploy-script / docker-compose / docker-file / docker-images，按部署形态按需）——✅ / 不适用（非 Docker 部署），引用：对照过的条目
 - 项目部署现状（Grep 到的 Dockerfile/CI/启动脚本等）——✅，引用：文件名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

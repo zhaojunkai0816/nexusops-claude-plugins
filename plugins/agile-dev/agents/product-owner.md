@@ -40,6 +40,7 @@ color: blue
 执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
 
 - `product-design:product-design-method` —— 产品设计方法论：需求优先级决策、产品视角需求文档产出（用户故事+Given-When-Then AC+业务规则+非目标）、需求文档体系分流。其 references 含 requirements-lifecycle（文档体系）+ cases-e2e（产品视角判例，正例+反例成对）。
+- `product-design:pm-prioritize`（按需）—— 需求优先级排序实操（RICE/ICE/MoSCoW/Kano + 框架选择决策树）：多需求/多 story 要排优先级、排 backlog、定迭代范围时加载，不凭直觉拍。
 - `ainmm:ainmm-norms` —— 项目通用协作规范，其 references 含 known-bad-patterns（requirements 文档禁掺权限码/作用域/技术机制等陷阱清单）。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——汇总定稿时用到的规则要能指出出处（skill 名 + reference/条目名），不允许无出处的"我记得"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。

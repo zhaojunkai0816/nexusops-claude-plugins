@@ -34,9 +34,10 @@ color: green
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
 - `java:java-api-design` —— REST 接口设计原则（新增/修改 Controller 接口时对照：资源建模/方法语义/分页/错误结构/序列化约定/幂等，按需加载）。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。具体单测写法由 java:junit 给，本 skill 只管驱动纪律。
+- `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载——按攻击面对照（注入/输出编码/CSRF/SSRF/密码哈希/JWT/OAuth），不凭感觉写安全代码。
 - `ainmm:ainmm-norms` —— 其 references 含 known-bad-patterns（后端踩坑全条）+ verification-gates（Gate1-3 验证门禁）。
 
-**加载策略**：核心必载 `java:java-coding-style` + `ainmm:ainmm-norms`；`java-validation` / `java-logging` / `tdd:tdd-method` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），不一次性全载。
+**加载策略**：核心必载 `java:java-coding-style` + `ainmm:ainmm-norms`；`java-validation` / `java-logging` / `tdd:tdd-method` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，不一次性全载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
