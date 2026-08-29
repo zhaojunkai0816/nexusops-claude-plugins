@@ -45,7 +45,7 @@ user-invocable: false
 
 任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
 
-> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/react-gates.md`](references/react-gates.md)。项目真实命令以 `.claude/rules/verification-gates.md`（ainmm:init 填实）为准。
+> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/react-gates.md`](references/react-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:init 填实）则以其中真实命令为准；**缺失则跳过**，按 react-gates.md 的通用命令形态执行，不凭记忆臆造。
 
 ## 六、踩坑返工（通用 React 陷阱）
 

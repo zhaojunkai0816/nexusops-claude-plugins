@@ -47,7 +47,7 @@ color: cyan
 
 1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；Grep 确认项目 UI 库/样式方案/状态库/构建框架/组件组织方式，按既有模式落地。
-3. **分批 TDD 编码**：每批走红-绿-重构——先写失败前端单测（红）→ 最小实现（绿）→ 重构保持绿；再跑 Gate1（tsc + lint）→ Gate2（风险打分，若有 code-review-graph MCP 用 detect_changes，否则人工审 diff）→ Gate3（前端单测）。修 bug 必先写复现测试再改。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。
+3. **分批 TDD 编码**：每批走红-绿-重构——先写失败前端单测（红）→ 最小实现（绿）→ 重构保持绿；再跑 Gate1（tsc + lint）→ Gate2（风险打分：用主会话投喂的 detect_changes 评分，本 agent 调不到 MCP，没投喂就人工审 diff）→ Gate3（前端单测）。修 bug 必先写复现测试再改。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——

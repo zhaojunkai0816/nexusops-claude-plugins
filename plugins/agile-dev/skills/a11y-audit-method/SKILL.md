@@ -10,7 +10,7 @@ user-invocable: false
 
 ## 一、审查流程
 
-1. **自动检查打底**：已装 chrome-devtools MCP 则跑 a11y 审查/lighthouse（覆盖约 30-50% 问题），产出初筛清单。
+1. **自动检查打底**：chrome-devtools MCP 的 a11y 审查/lighthouse 由**主会话代跑**（覆盖约 30-50% 问题），结果随 prompt 投喂给你——agent 工具集不含 MCP 工具，自己调不到；主会话未投喂则跳过本步，直接从人工核开始（初筛覆盖损失如实注明）。
 2. **POUR 逐条人工核**：打开 [wcag-aa-checklist.md](references/wcag-aa-checklist.md)，按 Perceivable → Operable → Understandable → Robust 顺序逐条核，每条记录 过/不过/不适用。
 3. **键盘走查**：纯键盘过一遍主路径（Tab/Shift+Tab/Enter/Space/Esc/方向键）——焦点可达、顺序合理、指示可见、模态陷阱、无死角。
 4. **读屏走查**：按 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 的脚本走关键路径（本机有什么读屏用什么，macOS 用 VoiceOver）——页面加载播报、地标/标题导航、表单标签与错误、动态更新播报。

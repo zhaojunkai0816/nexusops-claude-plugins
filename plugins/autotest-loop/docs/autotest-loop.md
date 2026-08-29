@@ -23,6 +23,7 @@
 ## 2. 工具
 
 - **CLI（默认、够用）**：jacoco 插件 `$JACOCO_PLUGIN/bin/nexusops-jacoco`；本插件 `$AUTOTEST_LOOP_PLUGIN/bin/cli-from-config.sh`  
+  - **插件根解析**：`$AUTOTEST_LOOP_PLUGIN` = 本文档所在插件根（`docs/` 的上一级）；`$JACOCO_PLUGIN` = 同 marketplace 的 `../jacoco`（相对 `$AUTOTEST_LOOP_PLUGIN`）。Skill autotest-loop 的 SKILL.md 里有可直接执行的解析命令。  
 - **MCP**：可选，不是闭环条件  
 - **硬约束**：`.exec` 与 `classfiles` 必须**同一次构建**
 

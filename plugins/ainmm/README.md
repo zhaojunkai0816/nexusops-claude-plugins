@@ -15,7 +15,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（经验索引）——让 AI 认识项目。
 2. **协作机制 rules + 陷阱三层**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`（红线精选+索引，自动加载）/`memory-convention`——让 AI 行为可预测、产出可验证、契约清晰；完整陷阱清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻上下文）。
 
-`init` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`method` skill 给评估/提升/规范方法论。
+`init` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`ainmm-guide` / `ainmm-norms` / `ainmm-observation` 三个 skill 给评估/提升/规范/观测方法论。
 
 ## 三个 command + 三个 skill + 一组观测 hook
 

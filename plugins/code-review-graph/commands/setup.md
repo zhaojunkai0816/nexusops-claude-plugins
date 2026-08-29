@@ -47,7 +47,7 @@ code-review-graph build --repo <path>
 建图后,装 git hook 让后续提交自动增量更新图谱:
 
 ```bash
-bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
+bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh --yes
 ```
 
 安装器读 `.claude/code-review-graph.yaml`,列出将装的仓库清单(`--yes` 跳过交互确认,供 /code-review-graph:setup 非交互调用),把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行。幂等——已装的覆盖为最新版,只碰配置内仓库,不动其他项目。

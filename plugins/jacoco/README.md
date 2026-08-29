@@ -15,7 +15,7 @@
 /plugin install jacoco@nexusops-plugins
 ```
 
-插件根记为 `$JACOCO_PLUGIN`。
+插件根 = 本 README 所在目录（插件安装目录下的 `plugins/jacoco`）。
 
 ## 内置 CLI（vendored jar）
 
@@ -26,8 +26,8 @@ plugins/jacoco/
 ```
 
 ```bash
-$JACOCO_PLUGIN/bin/nexusops-jacoco --version
-$JACOCO_PLUGIN/bin/nexusops-jacoco report <exec> --classfiles <dir> --format json
+./bin/nexusops-jacoco --version
+./bin/nexusops-jacoco report <exec> --classfiles <dir> --format json
 ```
 
 需 **JRE 8+**。更新 jar 见 `lib/README.md`。优先插件 `bin/`，避免全局 npm 包版本漂移。

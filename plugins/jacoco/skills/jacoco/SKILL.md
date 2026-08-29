@@ -25,7 +25,7 @@ user-invocable: false
 ```
 
 更新：`/plugin marketplace update` 后**重启**会话。  
-插件根记为 `$JACOCO_PLUGIN`（安装目录下的 `plugins/jacoco`）。内置 CLI：`$JACOCO_PLUGIN/bin/nexusops-jacoco`（需 JRE 8+）。
+**插件根解析（执行 CLI 前必做）**：本 SKILL.md 位于 `<插件根>/skills/jacoco/SKILL.md`，插件根即其**上两级目录**。执行 CLI 前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`。内置 CLI：`"$JACOCO_PLUGIN/bin/nexusops-jacoco"`（需 JRE 8+）。
 
 ## 硬约束（四档共通）
 
@@ -35,6 +35,11 @@ user-invocable: false
 4. 控制口（`output=tcpserver` 的 port）**仅内网/本机**；禁止对公网裸奔。
 
 Agent 官方参数见 JaCoCo 文档；常用键：`destfile`、`output`（`file` | `tcpserver` | `none`）、`address`、`port`、`includes` / `excludes`（ ant 风格包名）。
+
+**外部依赖获取**（档 2/3/4 需要；插件内置的只有分析端 CLI，不含 agent runtime jar 与 dump 工具）：
+
+- **agent runtime jar**：`mvn dependency:get -Dartifact=org.jacoco:org.jacoco.agent:0.8.12`（解出 `org.jacoco.agent-0.8.12-runtime.jar` 供 `-javaagent` 挂），或从 Maven Central 直下。版本与内置 CLI 解析端同 0.8.x 系列（`.exec` 格式向下兼容，建议同版本）。
+- **dump 工具**（仅 `tcpserver` 模式需要；`output=file` 靠进程正常退出落盘可不用）：官方 `org.jacoco.cli` nodeps 包——`mvn dependency:get -Dartifact=org.jacoco:org.jacoco.cli:0.8.12:nodeps` 后 `java -jar org.jacoco.cli-0.8.12-nodeps.jar dump --address <host> --port <port> --destfile <out.exec>`。
 
 ---
 

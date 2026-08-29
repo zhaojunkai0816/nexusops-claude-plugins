@@ -2,6 +2,8 @@
 
 对齐 `.code-review-graph`：工具状态落在被测仓根下的隐藏目录。
 
+> 下文 `$AUTOTEST_LOOP_PLUGIN` = autotest-loop 插件根（本文档 `docs/` 的上一级）；`$JACOCO_PLUGIN` = 同 marketplace 的 `../jacoco`。解析命令见 skill autotest-loop 的 SKILL.md「插件根解析」。
+
 ## 完整布局（初始化必齐）
 
 Skill **autotest-loop** 首次进仓或手动：

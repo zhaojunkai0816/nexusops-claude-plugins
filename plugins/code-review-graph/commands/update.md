@@ -71,7 +71,7 @@ code-review-graph build --repo <path>
 只要有态 C 新增,或任何态 B 的 hook 缺失,跑安装器一次性补齐:
 
 ```bash
-bash <插件路径>/hooks/scripts/install-git-hooks.sh --yes
+bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh --yes
 ```
 
 安装器幂等,对已装的覆盖为最新版,只碰配置内仓库。`--yes` 跳过交互确认(供 /code-review-graph:update 非交互调用;手动跑去掉 `--yes` 会列清单等确认)。全 A 且 hook 全装 → 跳过(避免无谓操作)。

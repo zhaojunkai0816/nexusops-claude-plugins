@@ -4,14 +4,14 @@
 
 ## 一、服务器生命周期（scripts/with_server.py）
 
-本插件自带编排脚本（插件目录 `scripts/with_server.py`）：起一个或多个服务 → 等端口就绪 → 跑你的命令 → 结束后统一清理。**先 `--help` 再用**（脚本当黑盒调，不读源码——防上下文污染）。
+本插件自带编排脚本（`<插件根>/scripts/with_server.py`；**插件根解析**：本 reference 位于 `<插件根>/skills/ui-test-method/references/`，插件根即其**上三级目录**，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`）：起一个或多个服务 → 等端口就绪 → 跑你的命令 → 结束后统一清理。**先 `--help` 再用**（脚本当黑盒调，不读源码——防上下文污染）。
 
 ```bash
 # 单服务：前端 dev server
-python <插件目录>/scripts/with_server.py --server "npm run dev" --port 5173 -- python verify.py
+python "$PLUGIN_ROOT/scripts/with_server.py" --server "npm run dev" --port 5173 -- python verify.py
 
 # 前后端双服务（后端 3000 + 前端 5173）
-python <插件目录>/scripts/with_server.py \
+python "$PLUGIN_ROOT/scripts/with_server.py" \
   --server "mvn spring-boot:run" --port 8080 \
   --server "pnpm dev" --port 5173 \
   -- python verify.py

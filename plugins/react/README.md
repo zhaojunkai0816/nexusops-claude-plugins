@@ -11,16 +11,24 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 
 | 码 | 规则 |
 | --- | --- |
-| R01 | Tailwind 原生色阶类（`bg-blue-500` 等）与任意值色类（`text-[#fff]`），ts/tsx，走语义 token（`bg-primary` / `text-fg` / `border-line`） |
-| R02 | css 硬编码色值（hex / `rgb(` / `rgba(`），剥 `/* */` 注释与 `var(--ant-*, 兜底)` 后查；`styles/` 目录（token 绑定层/全局样式，antd 原生默认兜底合法）豁免 |
+| R01 | Tailwind 原生色阶类（`bg-blue-500` 等）与任意值色类（`text-[#fff]`），ts/tsx，若项目有语义 token 层则走 token（`bg-primary` / `text-fg` / `border-line`）（**W 提醒档**——未建 token 层的项目原生色阶合法，B 强拦会逼出乱造 token） |
+| R02 | css 硬编码色值（hex / `rgb(` / `rgba(`），剥 `/* */` 注释与 `var(--xxx, 兜底)` 后查；token 定义行（`--foo: #…`）与 `styles/` 目录豁免（**W 提醒档**，同 R08 口径——项目未建 token 层时不强拦） |
 | R03 | tsx 内联 `style=` 硬编码色值（固定分类色板常量文件不在范围，非主题色不查） |
 | R04 | antd 静态方法：行首锚定 import 从 antd 直导 `message`/`notification`（实例用法经 `App.useApp()`，不会这样导入；锚定排除注释里的示例 import）+ `Modal.confirm` 等大写静态调用（小写 `modal.confirm` 是 useApp 实例不报） |
 | R05 | Snowflake ID 禁 `Number()`/`parseInt()`（19 位超 2^53 丢精度），id 直接当字符串用；`Number(width)` 等非 id 变量不误报 |
 | R06 | `@reference "@/..."` 别名（PostCSS 层不解析 tsconfig 别名，dev server 起不来），须相对路径 |
-| R07 | scoped css 类选择器须 `nexusops-` 前缀全拼（`.ant-` 覆盖选择器豁免；`styles/` 全局层豁免） |
+| R07 | scoped css 类选择器须项目命名空间前缀全拼（`.ant-` 覆盖选择器豁免；`styles/` 全局层豁免）。**前缀从项目根 `.claude/react.yaml` 的 `css_prefix` 读（Python pyyaml，容错静默）；未配置则本规则整条跳过**——通用插件不硬编码项目前缀，团队仓配 `css_prefix: nexusops` 后行为同旧版 |
 | R08 | css 布局尺寸硬编码 px（**W 提醒档**）：白名单属性法只查 padding/margin/inset/gap/width/height/top/right/bottom/left/font-size/border-radius，剥注释、豁免 `--` token 定义行与 `1px`/`0px`、`styles/` 豁免、`@media` 条件不误报（box-shadow 偏移不在白名单，shadow token 体系各项目不一） |
 
-规则分两档：**B 红线**（exit 2 → stderr，Claude 当场修）/ **W 提醒**（additionalContext 注入，Claude 知悉可酌情处理）。判据——误报面大或修复路径不确定（token 未必有对应值）的规则用 W，别用 B 逼出乱造 token；色值类修复确定，用 B。
+规则分两档：**B 红线**（exit 2 → stderr，Claude 当场修）/ **W 提醒**（additionalContext 注入，Claude 知悉可酌情处理）。判据——误报面大、依赖项目现状（token 层是否建立）或修复路径不确定的规则用 W，别用 B 逼出乱造 token；确定性高（antd 静态方法/`@reference` 别名）的才用 B。
+
+## 项目配置（`.claude/react.yaml`，项目根，不进 git）
+
+```yaml
+css_prefix: nexusops   # scoped css 类前缀约定（R07）；缺省/解析失败 → R07 整条跳过
+```
+
+解析用 Python pyyaml（遵循 plugin-config 规范），文件不存在/语法错/字段缺失一律静默跳过，不报错。
 
 ## 新增规则
 
@@ -44,6 +52,6 @@ bash <插件目录>/hooks/scripts/react-lint.sh <file.tsx|.ts|.css | dir>
 
 - hook 失败静默（exit 0），绝不阻塞 Claude——红线（B 档）反馈经 PostToolUse exit 2 送 stderr、提醒（W 档）经 `hookSpecificOutput.additionalContext` 注入，均非阻断。
 - lint 只收**模式匹配可查、无需语义理解**的规则；语义类规则进 skill，不塞 lint。
-- R07 的 `nexusops-` 前缀是团队仓命名空间约定（全队前端仓统一）；css 自定义变量前缀（`--nexusops-*`）噪声大不进 lint，靠 skill + agent Grep。
+- R07 的前缀走 `.claude/react.yaml` 的 `css_prefix`（未配置不查）；css 自定义变量前缀（`--<前缀>-*`）噪声大不进 lint，靠 skill + agent Grep。
 - 色值规则精度取舍：ts 裸 hex 不查（固定分类色板常量文件是合法场景），只查 className 类名、css、内联 style 三处。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。

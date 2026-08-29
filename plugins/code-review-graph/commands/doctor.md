@@ -68,7 +68,7 @@ test -x <repo>/.git/hooks/post-commit && echo OK || echo MISSING
 判定:post-commit 存在且可执行。
 
 - ✅ 全装 → 显示各仓库 hook 状态
-- ❌ 有缺 → 建议:跑安装器 `bash <插件路径>/hooks/scripts/install-git-hooks.sh` 一键补齐
+- ❌ 有缺 → 建议:跑安装器 `bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh` 一键补齐
 - ⚠️ 存在但非本插件版本(内容不含 `code-review-graph update --skip-flows`)→ 提示可能被其他工具覆盖,重跑安装器覆盖为本插件版本
 
 ### ⑤ MCP 读取端验证(高频踩坑,必检)

@@ -1,16 +1,16 @@
-# 端到端交付 2.0 判例库（Cases）
+# 产品设计判例库（Cases）
 
-> 文章四层约束（原则→宪法→规则→判例）的第四层：判例。判例成对出现正例与反例，说明"符合规则的正确写法长这样"与"违反规则的常见错误长这样、错在哪、怎么修"。
-> 与 [known-bad-patterns.md](known-bad-patterns.md)「端到端交付 2.0」section 互补：known-bad-patterns 是反模式速查（❌→✅ 一句话），本文件是**带真实样本的判例**（正例附完整产物、反例附原文 + 诊断 + 修正）。
-> 供 subagent 遇到类似场景时引用：pm-analyst 写 spec 前看判例一正例、pm-reviewer 质检时看反例诊断要点、dev-coder 处理"无改动"看判例二正例。
+> 判例是规则体系的第四层：成对出现正例与反例，说明"符合规则的正确写法长这样"与"违反规则的常见错误长这样、错在哪、怎么修"。
+> 与 [requirements-lifecycle.md](requirements-lifecycle.md) 互补：lifecycle 讲文档体系与流程，本文件是**带完整正反例的判例**（反例附原文特征 + 诊断，正例附要点 + 判定边界）。判例自含——正反例全文内嵌，不外链项目样本。
+> 供角色 agent 遇到类似场景时引用：product-manager 写 spec 前看判例一、requirements-auditor 质检时看反例诊断要点、java/react-developer 处理"无改动"看判例二、tester 核对覆盖看判例四。
 
 ## 判例一：产品需求文档写成技术设计（spec/story 视角）
 
-**对应规则**：[requirements-lifecycle.md](requirements-lifecycle.md) §三 + [known-bad-patterns.md](known-bad-patterns.md)「需求文档写成技术设计」
+**对应规则**：[requirements-lifecycle.md](requirements-lifecycle.md) §三（需求三层与产品视角红线）
 
 ### 反例（❌ 原技术 story）
 
-**样本**：项目需求文档目录下的 `epic-<名>/feature-<名>/story-<名>.md`（原样保留，未改；按项目实际路径）
+**典型样本**（某平台类项目的原始技术 story，特征通用）：
 
 **反例特征**（逐条诊断）：
 
@@ -21,9 +21,7 @@
 
 ### 正例（✅ 产品视角重写）
 
-**样本**：[`.claude/specs/security-current-user/spec.md`](../specs/security-current-user/spec.md)（pm-analyst 产出，pm-reviewer 独立质检 CONDITIONAL_PASS）
-
-**正例特征**（对照反例的修正）：
+**正例要点**（product-manager 产出、requirements-auditor 独立质检通过的 spec 形态）：
 
 - **feature/story 名是产品概念**：重写为「登录后认识自己」（spec 标题），副标题「当前用户与上下文权限」。用户视角的"我是谁 + 我能做什么"，非接口动作。
 - **AC 是 Given-When-Then 用户行为**：AC-1"Given 我已成功登录，When 我进入工作台，Then 系统呈现我的身份信息...菜单与操作按此呈现"——主语是"我"（用户），结果是用户可感知的可见性（"菜单按此呈现"），非字段清单。
@@ -34,110 +32,104 @@
 ### 判例边界（什么时候算违规、什么时候不算）
 
 - **算违规**：产品 story 正文（§1-5）出现权限码/API 路径/类名/技术机制词/字段契约式 AC
-- **不算违规**：§7「移出」段引用技术术语说明"这些已移出"——这是变更说明/迁移日志，非把技术当需求写进正文（pm-reviewer 判 §6.2 复述技术枚举为"非违规提醒点"同此理）
+- **不算违规**：§7「移出」段引用技术术语说明"这些已移出"——这是变更说明/迁移日志，非把技术当需求写进正文（requirements-auditor 判 §6.2 复述技术枚举为"非违规提醒点"同此理）
 - **不算违规**：依赖段用 markdown 链接指向 architecture 文档（引用归架构的机制，不在产品文档展开）
 
 ---
 
-## 判例二：dev-coder 处理"plan 说无代码改动"
+## 判例二：开发 agent 处理"plan 说无代码改动"
 
-**对应规则**：[dev-coder.md](../agents/dev-coder.md)「若 plan 明确"无代码改动"，则只产 tasks 说明不强行造改动」+ 文章「基于模型能力下限设计、稳定安全优先」
+**对应规则**：java/react-developer 通用纪律「按 plan 主导、不偏离设计、不为显得干活而产出」
 
 ### 反例（❌ 强行造改动）
 
-**假设场景**：plan 明确"feature 已实现，无新增工程改动"（new_modules=[]），dev-coder 仍硬造一批代码改动（如"重构 ProfileController""新增 CurrentUserResponse 字段"）。
+**假设场景**：plan 明确"feature 已实现，无新增工程改动"（new_modules=[]），开发 agent 仍硬造一批代码改动（如"重构某 Controller""新增某 Response 字段"）。
 
 **反例特征**：
 
-- **为显得干活而瞎改**：plan 说不改，dev-coder 改了——违背"按 plan 主导、不偏离设计"
+- **为显得干活而瞎改**：plan 说不改，developer 改了——违背"按 plan 主导、不偏离设计"
 - **改了就要跑 Gate，瞎改必返工**：造的改动跑 Gate1 编译可能挂（如改了已实现接口的签名），浪费 token
-- **违背稳定安全优先**：文章主张"不让 agent 为表现而过度产出"，强行造改动是反例
+- **违背稳定安全优先**：不让 agent 为表现而过度产出，强行造改动是反例
 
 ### 正例（✅ plan 说无改动就只产核对清单）
 
-**样本**：[`.claude/specs/security-current-user/tasks.md`](../specs/security-current-user/tasks.md)（dev-coder 产出，agentId `a23f0720da355725e`，workflow `wf_8bd1908e-d3d`）
+**正例要点**（开发 agent 在"无改动"场景的标准产出形态）：
 
-**正例特征**：
-
-- **前置断言明确"不新增、不改架构、不动代码"**：tasks.md 开头引用 plan §6/§7，置信度路由判定"高（>90%）——plan 主导、文件已 grep 核对存在"。
-- **4 批次全是核对非改动**：批次1后端既有实现核对（grep ProfileController 存在 + AC1/3/7 闭合）/ 批次2前端核对 / 批次3既有测试覆盖核对 / 批次4 spec 移交项定位。`code_changes_made: 0 项`。
+- **前置断言明确"不新增、不改架构、不动代码"**：tasks 开头引用 plan 对应章节，置信度判定"高——plan 主导、涉及文件已 grep 核对存在"。
+- **批次全是核对非改动**：后端既有实现核对（grep 关键类存在 + AC 逐条闭合）/ 前端核对 / 既有测试覆盖核对 / spec 移交项定位。`code_changes_made: 0 项`。
 - **客观证据**：每批次用文件存在性 grep + AC 逐条闭合做证据，非"我觉得"。
-- **Gate 判断正确**：无代码改动 → Gate2 detect_changes N/A，不瞎跑 Gate。
-- **文档移交项明确定位**：批次4标 docs/spec/feature-current-user.md 待写，且"非 dev-coder 职责"——不越界。
+- **Gate 判断正确**：无代码改动 → 编译/静态 Gate 不瞎跑，说明 N/A 缘由。
+- **文档移交项明确定位**：标注哪些文档待写，且"非 developer 职责"——不越界。
 
 ### 判例边界
 
-- **算违规**：plan 说有代码改动，dev-coder 偷懒只产核对清单不执行——偏离 plan 主导
-- **不算违规**：plan 说无改动，dev-coder 产核对清单 + 标注文档移交项——正确行为
-- **判定要点**：看 plan 的 new_modules/§9 落地结论，dev-coder 是否与之对齐
+- **算违规**：plan 说有代码改动，developer 偷懒只产核对清单不执行——偏离 plan 主导
+- **不算违规**：plan 说无改动，developer 产核对清单 + 标注文档移交项——正确行为
+- **判定要点**：看 plan 的 new_modules/落地结论，developer 是否与之对齐
 
 ---
 
-## 判例三：workflow 子 agent 写文件（方案 B 边界）
+## 判例三：审查/质检 agent（独立会话）不落盘——内容返回主会话统一 Write
 
-**对应规则**：[known-bad-patterns.md](known-bad-patterns.md)「workflow 子 agent 写文件被权限拒（方案 B）」
+**对应规则**：agile-dev 命令执行规则「审查/质检 agent（requirements-auditor / architect / spec-reviewer / code-reviewer / tester 等）不调 Write——后台独立会话的 Write 权限提示无交互终端可确认，会被拒；agent 返回内容，主会话统一落盘」
 
-### 反例（❌ subagent 直接 Write）
+### 反例（❌ 审查 agent 直接 Write）
 
-**样本**：workflow `wf_8ea89ea0-855`（首次 product-design），pm-analyst 调 `Write` 写 spec.md → `tool_result.is_error=true` "user doesn't want to proceed" → AbortError → 整条 workflow 失败，journal 仅 1 条 started 无 result。
+**典型场景**：product-manager（后台独立会话跑）把 spec 直接 `Write` 到项目文档库 → 权限提示无法交互确认 → 被拒 → 该轮产出丢失，编排链路中断。
 
-**反例特征**：workflow 子 agent 在后台独立 context 跑，权限提示没有交互终端可确认，被拒即 AbortError。这不是脚本逻辑错——script 没问题、subagent 产出也对，纯粹是权限交互在非交互通道失效。
+**反例特征**：后台 agent 在独立 context 跑，权限提示没有交互终端可确认，被拒即失败。这不是 agent 逻辑错——产出内容也对，纯粹是权限交互在非交互通道失效。
 
-### 正例（✅ 方案 B：subagent 不碰文件，内容经 schema 返回）
+### 正例（✅ agent 只读+返回内容，主会话统一落盘）
 
-**样本**：workflow `wf_4eced77a-94c` 起的所有 workflow（product-design / product-design-full / product-to-code / product-to-test）
+**正例要点**（agile-dev design/dev 命令的现行落盘模型）：
 
-**正例特征**：
-
-- **subagent 不调 Write**：产出内容经 schema 字段返回（`spec_content` / `report_content` / `plan_content` / `tasks_content` / `test_report_content`）
-- **workflow 把内容传给下游**：下游 agent 不读文件、读 workflow 传入的字符串（如 pm-reviewer 接收 spec_content 做质检，dev-tech-designer 接收 spec_content 出 plan）——同时保证独立会话质检（reviewer 只看内容，不看 analyst 产出过程）
-- **主会话统一落盘**：workflow return 的 `landing` 字段含所有内容 + 路径，主会话（有交互权限）一次性 Write 落盘
-- **workflow 脚本本身无文件系统访问**（文档约束），所以也不能在脚本里 Write
+- **审查/质检 agent 不调 Write**：产出内容作为返回值交回主会话（spec 全文 / 审查报告 / plan / 测试覆盖报告）
+- **下游 agent 不读文件、读传入内容**：requirements-auditor 质检接收主会话投喂的 spec 全文——同时保证独立会话质检（reviewer 只看内容，不看上游产出过程，对抗确认偏差）
+- **主会话统一落盘**：主会话（有交互权限）按两路约定一次性 Write——需规/呈现详设进项目文档库，工程产物进 `.claude/specs/`
+- **开发 agent 例外**：java-developer / react-developer 直接 Edit/Write 改代码（其权限提示在主会话可交互确认，与独立调用一致）；权限被拒则降级——返回改动内容由主会话落盘
 
 ### 判例边界
 
-- **算违规**：workflow 子 agent 调 Write/Edit 写产出物 → 权限拒 AbortError
-- **不算违规**：subagent 调 Read/Grep/Glob 读文件（只读不需权限交互）
-- **不算违规**：主会话起的子 agent（非 workflow 后台）调 Write —— 有交互终端可确认（如本判例库就是主会话子 agent 写的）
+- **算违规**：审查/质检类 agent（无 Write 工具或后台独立会话）试图落盘产出物 → 权限拒、链路断
+- **不算违规**：agent 调 Read/Grep/Glob 读项目文件（只读不需权限交互）
+- **不算违规**：开发 agent（java-developer / react-developer）直接改代码——工具集含 Edit/Write，主会话可确认；被拒则降级主会话落盘
 
 ---
 
-## 判例四：qa-auditor 客观报 AC 缺口（不强行造测试）
+## 判例四：tester 客观报 AC 缺口（不强行造测试）
 
-**对应规则**：[qa-auditor.md](../agents/qa-auditor.md)「AC 全覆盖则不强行造新测试」+ 文章「独立视角发现盲区」
+**对应规则**：tester 纪律「AC 全覆盖则不强行造新测试；有缺口不瞒」
 
 ### 反例（❌ 强行造测试 / 强行报全过）
 
-**假设场景**：qa-auditor 发现 AC 覆盖 1/7，但为了"显得流水线完整"要么强行报"全部覆盖"、要么硬造一堆无锚点的测试。
+**假设场景**：tester 发现 AC 覆盖 1/7，但为了"显得流水线完整"要么强行报"全部覆盖"、要么硬造一堆无锚点的测试。
 
 **反例特征**：不客观——既不报真实缺口，造的测试也不基于 spec AC。
 
 ### 正例（✅ 客观报缺口 + 给落地路径）
 
-**样本**：[`.claude/specs/security-current-user/test-coverage.md`](../specs/security-current-user/test-coverage.md)（qa-auditor 产出，agentId `a52a7e4fb89c1d6e1`，workflow `wf_6bd9802c-141`）
+**正例要点**（tester 覆盖核对报告的标准形态）：
 
-**正例特征**：
-
-- **AC 逐条核对带证据**：7 条 AC 逐条标注状态（✅覆盖/⚠间接/❌缺口/N/A）+ 既有用例定位（文件:类:方法）+ 缺口说明
-- **客观报 1/7**：不为流水线好看而虚报，AC-1/4/5/6/7 全缺、AC-3 仅间接、AC-2 接口层 N/A（前端降级归前端）
-- **诊断根因**：接口已实现但测试侧基建全缺（端点未注册、无 model、无 AO/Service）——这是真实测试债
-- **给完整落地路径**：前置基建 6 项 + 2 测试文件 9 用例（TC-CU-001..009，按业务场景组织、@allure.id 必填）+ 3 待澄清问题
-- **不越界**：既有测试技术债（旧 tests/api/platform/）记录但不擅自改
+- **AC 逐条核对带证据**：N 条 AC 逐条标注状态（✅覆盖/⚠间接/❌缺口/N/A）+ 既有用例定位（文件:类:方法）+ 缺口说明
+- **客观报真实覆盖率**：不为流水线好看而虚报，缺口逐条列出、间接覆盖注明"间接"、非本端职责标 N/A（如前端降级归前端）
+- **诊断根因**：区分"功能未实现"与"实现已有但测试侧基建缺"（如端点未注册、无 model、无测试分层）——这是真实测试债
+- **给完整落地路径**：前置基建清单 + 测试文件/用例规划（按业务场景组织、allure id 等项目约定标注）+ 待澄清问题
+- **不越界**：既有测试技术债记录但不擅自改
 
 ### 判例边界
 
 - **算违规**：AC 全覆盖时硬造缺口 / AC 有缺口时硬报全过 —— 都不客观
-- **不算违规**：AC 全覆盖时报"已覆盖无需新增" —— 正确行为（同 dev-coder 判例二逻辑）
+- **不算违规**：AC 全覆盖时报"已覆盖无需新增" —— 正确行为（同判例二逻辑）
 - **判定要点**：AC 核对必须有逐条证据（既有用例定位或缺口说明），结论基于证据非"我觉得"
 
 ---
 
 ## 如何使用本判例库
 
-- **pm-analyst**：写 spec 前看判例一正例（产品视角长这样）+ 反例（技术设计长这样、错在哪）
-- **pm-reviewer**：质检时看判例一反例诊断要点 + 边界（§7 移出段不算违规）
-- **dev-coder**：处理"无改动"看判例二正例 + 边界（plan 说有改动偷懒才算违规）
-- **qa-auditor**：核对覆盖看判例四正例 + 边界（全覆盖不造、有缺口不瞒）
-- **workflow 编写者**：看判例三正例（方案 B）+ 反例（subagent 直接 Write 必 AbortError）
+- **product-manager**：写 spec 前看判例一正例（产品视角长这样）+ 反例（技术设计长这样、错在哪）
+- **requirements-auditor**：质检时看判例一反例诊断要点 + 边界（§7 移出段不算违规）
+- **java/react-developer**：处理"无改动"看判例二正例 + 边界（plan 说有改动偷懒才算违规）
+- **tester**：核对覆盖看判例四正例 + 边界（全覆盖不造、有缺口不瞒）
+- **审查/质检类 agent 与主会话编排**：看判例三（agent 返回内容、主会话统一落盘）
 
-判例随流水线试跑持续沉淀——ops-loop-auditor 4+1 扫描发现的新问题，反哺成新判例补进本库（飞轮）。
+判例随交付试跑持续沉淀——项目复盘与 `ainmm:ainmm-observation` 观测发现的新问题，反哺成新判例补进本库（飞轮）。

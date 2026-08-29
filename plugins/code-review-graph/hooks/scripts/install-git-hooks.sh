@@ -149,6 +149,18 @@ for repo in "${TARGETS[@]}"; do
     continue
   fi
   target="$hooks_dir/post-commit"
+  # 已有且非本插件版本的 post-commit → 先备份再覆盖(用户自定义 hook 不可再生,直接覆盖即丢失)
+  # 本插件版本判定同 doctor:内容含 code-review-graph update --skip-flows
+  if [[ -f "$target" ]] && ! grep -q 'code-review-graph update --skip-flows' "$target" 2>/dev/null; then
+    bak="${target}.bak.$(date +%Y%m%d%H%M%S)"
+    if cp "$target" "$bak" 2>/dev/null; then
+      echo -e "  ${YELLOW}↳ 已有自定义 post-commit,已备份: $(basename "$bak")${RESET}"
+    else
+      echo -e "${RED}✗ $repo: 备份已有 post-commit 失败,跳过(不覆盖)${RESET}"
+      FAIL=$((FAIL + 1))
+      continue
+    fi
+  fi
   if cp "$HOOK_TEMPLATE" "$target" 2>/dev/null && chmod +x "$target" 2>/dev/null; then
     echo -e "${GREEN}✓ ${repo}${RESET} → $target"
     OK=$((OK + 1))

@@ -19,3 +19,7 @@ docs/ui-ux-pro-max/
 docs/ui-ux-pro-max-skill/
 docs/vercel-composition-patterns/
 docs/vercel-react-best-practices/
+
+# Python 编译产物(实测 obs-capture 等脚本时生成)
+__pycache__/
+*.pyc

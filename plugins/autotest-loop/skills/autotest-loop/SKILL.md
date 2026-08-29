@@ -19,7 +19,14 @@ user-invocable: false
 ```
 
 更新：`/plugin marketplace update` 后重启会话。  
-记 `$JACOCO_PLUGIN`、`$AUTOTEST_LOOP_PLUGIN` 为两插件根（常为同 marketplace 下的 `plugins/jacoco` 与 `plugins/autotest-loop`）。
+**插件根解析（执行脚本前必做）**：本 SKILL.md 位于 `<插件根>/skills/autotest-loop/SKILL.md`，插件根即其**上两级目录**；jacoco 插件同 marketplace，通常在同级 `../jacoco`。执行前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）：
+
+```bash
+AUTOTEST_LOOP_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"
+JACOCO_PLUGIN="$(cd "$AUTOTEST_LOOP_PLUGIN/../jacoco" 2>/dev/null && pwd)"   # cli-from-config.sh 自带同级探测,显式设 env 更稳
+```
+
+下文 `$AUTOTEST_LOOP_PLUGIN` / `$JACOCO_PLUGIN` 均指上述解析结果。
 
 ## First（初始化）
 

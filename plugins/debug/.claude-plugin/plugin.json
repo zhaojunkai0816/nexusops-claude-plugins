@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "debug",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "调试方法论 skill：错误三轴分类（严重度×类型×可复现性，分类决定策略）+ 系统化排查六步 + Five Whys + 假设评分制（概率分+证伪标准）+ 策略选择矩阵（交互式/可观测性/时间旅行/混沌/统计）+ 栈帧分析 + 分布式调试（correlation ID 追链路/级联失败/时间线重建）+ 生产安全埋点。纯方法论，与语言无关；修复回归测试查 tdd:tdd-method",
   "author": {
     "name": "zhaojunkai"

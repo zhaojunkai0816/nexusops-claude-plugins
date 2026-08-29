@@ -20,7 +20,24 @@ if ! command -v code-review-graph >/dev/null 2>&1; then
 fi
 
 # 增量更新本仓库图谱。--skip-flows 只重解析签名+FTS(快,~0.2s),不重跑社区/流检测。
-# stderr 重定向防刷屏,|| true 防 update 报错阻塞 commit。
-code-review-graph update --skip-flows >/dev/null 2>&1 || true
+# stderr 重定向防刷屏;后台+watchdog 兜底 60s 超时——post-commit 是同步执行的,
+# update 挂死(SQLite 锁竞争/大仓冷缓存)会卡住 git commit,必须兜底;超时同样静默。
+# macOS 无 GNU timeout,用后台+轮询 kill 实现(兼容 BSD)。
+code-review-graph update --skip-flows >/dev/null 2>&1 &
+upd_pid=$!
+(
+  i=0
+  while [ "$i" -lt 60 ]; do
+    sleep 1
+    kill -0 "$upd_pid" 2>/dev/null || exit 0
+    i=$((i + 1))
+  done
+  kill -9 "$upd_pid" 2>/dev/null || true
+  exit 0
+) &
+watchdog_pid=$!
+wait "$upd_pid" 2>/dev/null || true
+kill "$watchdog_pid" 2>/dev/null || true
+wait "$watchdog_pid" 2>/dev/null || true
 
 exit 0

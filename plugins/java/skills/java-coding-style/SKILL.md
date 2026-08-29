@@ -33,7 +33,7 @@ user-invocable: false
 
 任一 Gate 红即返工当前批，不进下一批——攒着改到最后一起验证，定位成本指数级上升。
 
-> 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。项目真实命令以 `.claude/rules/verification-gates.md`（ainmm:init 填实）为准。
+> 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:init 填实）则以其中真实命令为准；**缺失则跳过**，按 java-gates.md 的通用命令形态执行，不凭记忆臆造。
 
 ## 三、base 依赖处理（项目若有 nexusops-base）
 

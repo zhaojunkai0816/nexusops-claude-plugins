@@ -27,7 +27,7 @@ Skill 矩阵（nexusops-plugins 各插件 SKILL.md + description）
       │  agent 按 description 触发（装了插件的项目里）
       ▼
 agent 执行
-      │  插件级 hook 采集（7 类事件 → 全局台账）
+      │  插件级 hook 采集（6 类事件 → 全局台账）
       ▼
 ~/.claude/observation/events.log（跨项目聚合）
       │  周期性跑一次 ainmm:ainmm-observation
@@ -61,7 +61,7 @@ agent 执行
 
 ## 3. Hook 基建（插件级采集）
 
-### 7 类事件 → 全局台账
+### 6 类事件 → 全局台账
 
 注册在 `plugins/ainmm/hooks/hooks.json`（plugin 级，装了 ainmm 的项目自动生效，无需任何项目侧配置）：
 
@@ -70,10 +70,11 @@ agent 执行
 | `SessionStart` | `session-start` | 会话开始 + source（startup/resume/clear） |
 | `UserPromptSubmit` | `prompt` | prompt 的 **sha256 摘要 + 长度**，**不记明文** |
 | `PreToolUse`（`Skill`） | `skill` | skill 全名（`插件:skill`），不记参数 |
-| `PreToolUse`（`Edit\|Write\|NotebookEdit`） | `edit-pre` | 目标文件路径（编辑尝试，权限被拒也计入） |
 | `PostToolUse`（`Edit\|Write\|NotebookEdit`） | `edit-post` | 目标文件路径（**编辑成功**，绕过率/过度触发用这行算） |
 | `Stop` | `stop` | 会话结束（会话边界） |
 | `PreCompact` | `compact` | 上下文压缩 + trigger |
+
+> 0.11.1 起撤销 `PreToolUse`（Edit\|Write\|NotebookEdit）挂载：PreToolUse 是同步阻塞的——每次文件编辑都先付一次 python 冷启动（实测 ~160ms），重度重构会话累计 10-30s，而「想编辑 vs 编辑成功」的区分分析价值很低（PostToolUse 事件本身就意味着编辑发生了）。历史台账里的 `edit-pre` 行仍保留、报告按 event 过滤不受影响。
 
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷`——cwd 列是跨项目聚合与绕过判定的关键。采集脚本：`plugins/ainmm/scripts/obs-capture.py`（纯 Python 单文件，stdin 直读 hook payload，杜绝旧版 bash heredoc 吞 stdin 的陷阱）。
 

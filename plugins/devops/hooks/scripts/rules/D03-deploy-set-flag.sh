@@ -4,7 +4,7 @@
 # 比直接失败危险得多。硬开头 set -euo pipefail。
 # 范围:文件名 deploy*/build*/reset*/rollback* 开头,或路径含 /deploy/ 的 .sh(部署入口性质);
 # 豁免 *lib*.sh / *common*.sh / _ 前缀(被 source 的公共库,set 标志由入口脚本统一定,库自带会串改调用方 shell)。
-# 判定宽松:任何带 e 标志的 set(set -e / set -eo pipefail / set -euo pipefail)都算过。
+# 判定宽松:任何带 e 标志的 set(set -e / set -eo pipefail / set -euo pipefail)或 set -o errexit 都算过。
 set -uo pipefail
 file="${1:-}"
 [ -n "$file" ] || exit 0
@@ -28,7 +28,7 @@ case "$base" in
 esac
 [ "$in_scope" -eq 1 ] || exit 0
 
-if ! grep -Eq '^[[:space:]]*set[[:space:]]+-[a-zA-Z]*e' "$file" 2>/dev/null; then
+if ! grep -Eq '^[[:space:]]*set[[:space:]]+(-[a-zA-Z]*e|-[a-zA-Z]*[[:space:]]+-o[[:space:]]+errexit|-o[[:space:]]+errexit)' "$file" 2>/dev/null; then
   printf '1\tD03\t部署脚本缺 set -e(失败必须 fail-fast,推荐 set -euo pipefail):中途出错不立即退出会带着坏状态继续部署\tB\n'
 fi
 exit 0

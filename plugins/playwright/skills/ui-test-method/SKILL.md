@@ -63,7 +63,7 @@ Playwright 默认 strict mode：locator 匹配到**多个**元素时 action 会�
 
 ## 八、本地应用验证（起服务看真实页面）
 
-要起本地前后端服务做联调/可视化验证时——多服务器编排（本插件 `scripts/with_server.py`）、侦察-行动模式、**networkidle 前勿查 DOM** 陷阱——见 [local-app-verification.md](references/local-app-verification.md)。脚本当黑盒用：先 `--help`，不读源码防上下文污染。
+要起本地前后端服务做联调/可视化验证时——多服务器编排（本插件 `scripts/with_server.py`，插件根 = 本 SKILL.md 上两级目录：`PLUGIN_ROOT="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`）、侦察-行动模式、**networkidle 前勿查 DOM** 陷阱——见 [local-app-verification.md](references/local-app-verification.md)。脚本当黑盒用：先 `--help`，不读源码防上下文污染。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 

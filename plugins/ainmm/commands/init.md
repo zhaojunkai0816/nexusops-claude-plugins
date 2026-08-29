@@ -37,7 +37,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 - 建 `docs/` 目录（若已有则跳过）+ `docs/README.md` 索引骨架（按模板）。
 - 不强行往 docs/ 塞内容——它是给项目自己往里放设计文档的容器。
-- **文档落点约定写进 AGENTS.md「目录结构」段**（见 [references/context-template.md](references/context-template.md)）：requirements/spec/architecture/backlog 各放什么 + 路径形态，几句话。不单开索引文件——文档库地图本就属于 AGENTS.md。没 `docs/` 则按规约骨架建空目录（requirements/spec/architecture/backlog 各一个 `.gitkeep`）。扫到的结构填实，扫不到的留 `<按项目实际填>`。
+- **文档落点约定写进 AGENTS.md「目录结构」段**（见 [references/context-template.md](references/context-template.md)）：requirements/spec/architecture/backlog 各放什么 + 路径形态，几句话。没 `docs/` 则按规约骨架建空目录（requirements/spec/architecture/backlog 各一个 `.gitkeep`）。扫到的结构填实，扫不到的留 `<按项目实际填>`。
+- **产文档库结构薄索引 `docs/ainmm-docs-contents.md`（≤10 行，已有则不覆盖）**：这是 agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）的落盘交接点——其 design/dev 命令读本文件决定需规/详设落盘位置。内容就三段：① 一句话指向 AGENTS.md「目录结构」段（详细地图在那里，本文件只做指针防漂移）；② `docs/requirements/…`（需规 story）、`docs/spec/…`（呈现详设）、`docs/architecture/…`、`docs/backlog/…` 各一行一句话；③ 提示「本项目文档库实际落点如有调整，改本文件」。**不把 AGENTS.md 的目录段复制进来**——AGENTS.md 是真相源，本文件是指针（防两处漂移）。项目无 `docs/`（init 刚建）→ 按规约骨架写默认形态。
 
 ### 5. 生成 MEMORY.md（根，空索引）
 
@@ -93,6 +94,7 @@ init 在本步只做一件事——**清理旧版（≤0.10）项目级观测脚
 ```
 ✓ AGENTS.md（生成/已存在跳过）
 ✓ docs/README.md（生成/已存在跳过）
+✓ docs/ainmm-docs-contents.md（文档库结构薄索引，agile-dev 落盘交接点/已存在跳过）
 ✓ MEMORY.md（生成/已存在跳过）
 ✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
 ✓ .claude/rules/versioning.md（版本规范，结合项目现状填实/已存在跳过）

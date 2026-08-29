@@ -19,7 +19,7 @@ awk '
     if ($0 ~ /^[ \t]*#/) next   # 注释行跳过(防「# curl 探活说明」类注释误报)
     buf = (buf == "") ? $0 : buf " " $0
     if ($0 ~ /\\[ \t]*$/) { sub(/\\[ \t]*$/, "", buf); next }
-    if (buf ~ /(^|[^a-zA-Z0-9_.-])curl[ \t]/ && buf !~ /--max-time|--connect-timeout|-m[[:space:]=]/) {
+    if (buf ~ /(^|[^a-zA-Z0-9_.-])curl[ \t]/ && buf !~ /--max-time|--connect-timeout|-m[0-9[:space:]=]/) {
       printf "%d\tD07\tcurl 缺超时兜底(--max-time/--connect-timeout),对端无响应会挂死整个脚本;有界轮询循环内的探活 curl 可酌情\tW\n", NR
     }
     buf = ""

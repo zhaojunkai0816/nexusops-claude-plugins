@@ -1,7 +1,7 @@
 # React 前端验证门禁（Gate 参考）
 
 > react-coding-method 的 Gate reference：前端编码每批改完**跑什么、什么算过**。每条给命令形态 + 通过标准。
-> 方法论（Gate0-4 是什么、怎么判）见 `ainmm:ainmm-guide` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态 + 前端可视化验证。**项目特化**（真实命令、构建框架、UI 库）由 `ainmm:init` 填实到项目 `.claude/rules/verification-gates.md`，本文件不绑具体项目。
+> 方法论（Gate0-4 是什么、怎么判）见 `ainmm:ainmm-guide` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态 + 前端可视化验证。**项目特化**（真实命令、构建框架、UI 库）由 `ainmm:init` 填实到项目 `.claude/rules/verification-gates.md`——**该文件存在则读、缺失则跳过**（按本文件通用命令形态执行，不凭记忆臆造、不擅自新建项目 rules），本文件不绑具体项目。
 > 关联：编码方法论（feature-based/复杂交互/状态管理/就近 API）见 SKILL 正文；踩坑见 [react-pitfalls.md](react-pitfalls.md)。
 
 ## Gate 1 — 类型 + lint
@@ -40,7 +40,7 @@ feature-based 组织合规、样式/API 放置合规、不违反踩坑清单（[
 | **Playwright MCP**（`.mcp.json` `playwright`） | MCP 工具调用式单次交互（`browser_*`） | 工具调用形式（workflow/subagent 里）、单次截图/快照 |
 | **独立 Playwright 测试仓**（持久化 UI 回归） | 独立 repo 存**长期跑**的 UI 回归用例（四层映射 + storageState） | 写要沉淀成回归用例的、跨重跑的 |
 
-> 一句话：**临时看页面用 CLI、工具调用式单次用 MCP、要沉淀成回归用例进独立测试仓**。三者不互斥，按场景选；别用测试仓做一次性查看，也别开 CLI 去跑要持久化的回归。项目实际工具集以 `.claude/rules/verification-gates.md` 为准。
+> 一句话：**临时看页面用 CLI、工具调用式单次用 MCP、要沉淀成回归用例进独立测试仓**。三者不互斥，按场景选；别用测试仓做一次性查看，也别开 CLI 去跑要持久化的回归。项目实际工具集：`.claude/rules/verification-gates.md` 存在则读、缺失则跳过。
 
 ## 前端默认最小验证集
 

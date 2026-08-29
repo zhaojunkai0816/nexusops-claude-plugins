@@ -27,7 +27,7 @@ user-invocable: false
 可选方法论插件：`/plugin install autotest-loop@nexusops-plugins`。  
 更新后执行 `/plugin marketplace update` 并重启会话。
 
-插件根 = `$JACOCO_PLUGIN`。优先用内置 CLI（与 skill 版本绑定）：
+**插件根解析（执行 CLI 前必做）**：本 SKILL.md 位于 `<插件根>/skills/jacoco-cli/SKILL.md`，插件根即其**上两级目录**。执行前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`。优先用内置 CLI（与 skill 版本绑定）：
 
 ```bash
 $JACOCO_PLUGIN/bin/nexusops-jacoco --version

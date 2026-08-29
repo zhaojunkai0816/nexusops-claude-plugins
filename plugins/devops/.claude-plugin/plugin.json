@@ -1,7 +1,9 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "devops",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "本地 Docker 部署规范 skill + PostToolUse lint hook 两档分流（B 红线档 exit 2 反馈强修/W 提醒档 additionalContext 注入不强制：FROM latest/ENTRYPOINT 缺 exec/部署脚本缺 set -e/无 HEALTHCHECK/root 运行/docker run 缺 --restart/curl 无超时/compose 缺 healthcheck·service_healthy·memswap，rules/ 一规则一文件可扩展）：Dockerfile 编写（宿主构建产物 vs 多阶段两种模式/非 root 固定 UID/alpine vs ubuntu 用户语法坑/时区/HEALTHCHECK/ENTRYPOINT exec 收 SIGTERM/JVM 参数生产硬编码 dev 可覆盖/.dockerignore）+ 前端部署（React 两种进镜像模式/nginx.conf SPA·剥前缀反代·resolver 127.0.0.11·host-gateway）/ compose 编排（分层拆文件/固定项目名与外部网络/资源配额 memswap=memlimit/healthcheck 全覆盖/rocketmq user root 坑）/ 部署脚本（公共库+薄壳/健康门控/失败自动回滚/架构分流/清理重试）/ 常见镜像清单（ddn-k8s 镜像源/arm64 后缀/版本 pin 禁 digest）。跨项目适用，由 agile-dev 开发 agent 加载",
-  "author": { "name": "zhaojunkai" }
+  "author": {
+    "name": "zhaojunkai"
+  }
 }
