@@ -4,7 +4,7 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook。跨项目通�
 
 ## 组成
 
-- **skills/**：ddd-code-style / java-coding-style（+ java-code-style / enum-convention / util-selection / java-pitfalls / java-gates reference）/ java-validation / java-logging / java-error-handling（+ error-infrastructure / global-exception-handler 模板 reference）/ java-autoconfigure（+ autoconfigure-templates 模板 reference）/ java-concurrency-guard（+ guard-templates 模板 reference）/ java-sensitive-data（+ sensitive-data-templates 模板 reference）/ redis-cache（+ redis-cache-templates 模板 reference）/ java-api-doc（接口文档 swagger+knife4j，+ java-api-doc-templates 模板 reference）/ java-api-design / mapstruct / lombok / junit。语义类规范（分层依赖、枚举 code+label、Snowflake 序列化……）靠 skill + code-review-graph。
+- **skills/**：ddd-code-style / java-coding-style（+ java-code-style / enum-convention / util-selection / java-pitfalls / java-gates reference）/ java-performance-coding（高并发 / 低 CPU 编码纪律 36 条，+ perf-cpu / perf-memory / perf-structure reference，重构自京东技术《打造高性能、低CPU消耗系统—36种编码实战技巧》）/ java-validation / java-logging / java-error-handling（+ error-infrastructure / global-exception-handler 模板 reference）/ java-autoconfigure（+ autoconfigure-templates 模板 reference）/ java-concurrency-guard（+ guard-templates 模板 reference）/ java-sensitive-data（+ sensitive-data-templates 模板 reference）/ redis-cache（+ redis-cache-templates 模板 reference）/ java-api-doc（接口文档 swagger+knife4j，+ java-api-doc-templates 模板 reference）/ java-api-design / mapstruct / lombok / junit。语义类规范（分层依赖、枚举 code+label、Snowflake 序列化……）靠 skill + code-review-graph。
 - **hooks/**：PostToolUse lint——Edit/Write 落盘 `.java` 后自动跑机械可查的死规则，**两档分流**：B 档红线违规清单走 stderr + exit 2 反馈给 Claude 即时强修；仅 W 档提醒走 `hookSpecificOutput.additionalContext` 注入知悉、不强制修（非阻塞，编辑已落盘）。
 
 ## lint 规则（rules/ 一规则一文件，两档分流 B=红线/W=提醒）
@@ -25,6 +25,9 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook。跨项目通�
 | J13 | B | 集合变量 xxxList/xxxSet 后缀（用复数名词） |
 | J14 | B | 手写防御性校验（@Pattern 手机号/身份证正则、Arrays.asList contains 枚举校验） |
 | J15 | W | Controller 缺 `@Tag` / 接口方法缺 `@Operation`（文档可读性提醒；`@Hidden` 类/方法豁免，见 java-api-doc skill） |
+| J16 | W | `Pattern.compile` 非 `static final` 声明（每次重建 NFA，见 java-performance-coding P33） |
+| J17 | W | `new SimpleDateFormat`（创建贵 + 线程不安全，用静态 `DateTimeFormatter`，见 P09） |
+| J18 | W | for/while 循环体内字符串拼接 `+= "…"` / `= x + "…"`（O(n²)，用 StringBuilder，见 P03） |
 
 ## 新增规则
 
