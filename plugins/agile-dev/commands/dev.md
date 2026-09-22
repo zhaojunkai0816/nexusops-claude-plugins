@@ -32,7 +32,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ### 2. 主会话落盘
 
 - plan → `.claude/specs/<specId>/plan.md`
-- 呈现详设（按需）→ 项目文档库 `docs/spec/story-<specId>.md`（读 docs/ainmm-docs-contents.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec-design.md`）
+- 呈现详设（按需）→ 项目文档库 `docs/spec/story-<specId>.md`（读 .claude/rules/docs-convention.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec-design.md`）
 
 ### 3. 编码：java/react-developer（Agent 调，按 --stack）
 

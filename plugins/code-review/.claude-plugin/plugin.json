@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review",
-  "version": "0.2.0",
-  "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。由 agile-dev 开发 agent 加载",
+  "version": "0.3.0",
+  "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。由 agile-dev 开发 agent 加载。+ code-review-skill（awesome-skills 第三方 vendor 收集：16000+ 行 20+ 语言模块化审查清单库，与 code-review-method 互补——method 管审查流程与纪律，skill 管多语言逐项 checklist）",
   "author": {
     "name": "zhaojunkai"
   }

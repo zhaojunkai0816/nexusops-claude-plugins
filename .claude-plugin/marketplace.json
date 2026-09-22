@@ -1,6 +1,6 @@
 {
   "name": "nexusops-plugins",
-  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知 / 图谱自动化）+ 原子能力插件（编码 / 测试 / 设计 / 审查，独立可调）+ agile-dev 交付命令（design/dev 编排完整交付链）",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（通知 / 图谱自动化）+ 原子能力插件（编码 / 测试 / 设计 / 审查，独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付命令（design/dev 编排完整交付链）",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -14,8 +14,8 @@
     {
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
-      "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令",
-      "version": "0.3.2"
+      "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + 4 个图谱配套 skill：debug-issue（图谱导航系统化排障）/ explore-codebase（图谱导航理解代码库结构）/ refactor-safely（依赖分析安全重构）/ review-changes（变更检测结构化审查），依赖项目已建图谱",
+      "version": "0.4.0"
     },
     {
       "name": "java",
@@ -56,8 +56,8 @@
     {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。由 agile-dev 开发 agent 加载",
-      "version": "0.2.0"
+      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 风险打分 / 证据四要素 / 分级结论。由 agile-dev 开发 agent 加载。+ code-review-skill（awesome-skills 第三方 vendor 收集：16000+ 行 20+ 语言模块化审查清单库，与 code-review-method 互补——method 管审查流程与纪律，skill 管多语言逐项 checklist）",
+      "version": "0.3.0"
     },
     {
       "name": "tdd",
@@ -69,13 +69,13 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检 / 文档体系分流）+ pm-prd（写 epic _index.md）/ pm-story-split（拆 story-*.md）/ pm-brainstorm / pm-prioritize 实操 skill，对齐 requirements-lifecycle 三层体系。由 agile-dev 产品角色 agent 加载",
-      "version": "0.3.1"
+      "version": "0.3.2"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审并自带 a11y-audit-method 审查执行清单 skill（WCAG 2.2 A/AA POUR 逐条清单+读屏走查），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/ainmm 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
-      "version": "0.8.3"
+      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审并自带 a11y-audit-method 审查执行清单 skill（WCAG 2.2 A/AA POUR 逐条清单+读屏走查），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/ainmm 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
+      "version": "0.8.4"
     },
     {
       "name": "debug",
@@ -92,8 +92,8 @@
     {
       "name": "changelog",
       "source": "./plugins/changelog",
-      "description": "CHANGELOG 生成 skill：扫 git 提交历史（识别 conventional-commits）→ 分类（新功能/优化/修复/破坏性变更）→ 技术提交翻译成用户语言 → 过滤噪音（refactor/test/chore）→ 产 Keep a Changelog 或自定义风格（CHANGELOG_STYLE.md 品牌语气）的发布说明。发版/周报/月报/应用商店更新文案可用",
-      "version": "0.1.0"
+      "description": "CHANGELOG 生成 skill：扫 git 提交历史（识别 conventional-commits）→ 分类（新功能/优化/修复/破坏性变更）→ 技术提交翻译成用户语言 → 过滤噪音（refactor/test/chore）→ 产 Keep a Changelog 或自定义风格（CHANGELOG_STYLE.md 品牌语气）的发布说明。发版/周报/月报/应用商店更新文案可用。+ git-log-to-daily-report（第三方 vendor 收集：git 提交日志→日报/工时统计报告，文件变更/行数/工作量统计，timesheet 跟踪）",
+      "version": "0.2.0"
     },
     {
       "name": "db",

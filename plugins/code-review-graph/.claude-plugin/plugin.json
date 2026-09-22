@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review-graph",
-  "version": "0.3.2",
-  "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令",
+  "version": "0.4.0",
+  "description": "code-review-graph 图谱自动更新:git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + 4 个图谱配套 skill：debug-issue（图谱导航系统化排障）/ explore-codebase（图谱导航理解代码库结构）/ refactor-safely（依赖分析安全重构）/ review-changes（变更检测结构化审查），依赖项目已建图谱",
   "author": {
     "name": "zhaojunkai"
   }

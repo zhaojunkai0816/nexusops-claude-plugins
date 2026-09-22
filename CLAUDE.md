@@ -55,7 +55,7 @@ nexusops-plugins/
 - **落盘分两路**：
   - 需规（story）+ 呈现详设（spec design）→ **项目文档库** `docs/requirements/...`、`docs/spec/...`（需求资产，跟 repo 走）
   - 工程产物（plan/tasks/review/test）→ **工作空间** `.claude/specs/<specId>/`（过程产物）
-  - 文档库落点由 agent 读 **`docs/ainmm-docs-contents.md`**（`ainmm:init` 产的文档库结构索引）推断——这是 ainmm 插件与 agile-dev 命令的协作交接点。
+  - 文档库落点由 agent 读 **`.claude/rules/docs-convention.md`**（`ainmm:init` 产的落点薄索引，机制文件随 rules 自动加载）推断——这是 ainmm 插件与 agile-dev 命令的协作交接点（仅敏捷需求流形态项目有；通用形态项目不跑需求流）。
 
 ## 本仓库开发任务（无 build/test）
 

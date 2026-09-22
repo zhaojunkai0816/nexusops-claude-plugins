@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 2.0 体系，落地为 Claude Code 插件：基础设施 + 原子能力插件（独立可调）+ agile-dev 交付命令（design/dev 编排完整交付链）。
+NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 2.0 体系，落地为 Claude Code 插件：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付命令（design/dev 编排完整交付链）。
 
 ## 插件列表
 
@@ -9,7 +9,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | 插件 | 说明 |
 | --- | --- |
 | [bark-notify](plugins/bark-notify/) | Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API） |
-| [code-review-graph](plugins/code-review-graph/) | code-review-graph 图谱自动更新（git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令） |
+| [code-review-graph](plugins/code-review-graph/) | code-review-graph 图谱自动更新（git post-commit hook 提交即更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令）+ 4 个图谱配套 skill（debug-issue 图谱导航排障 / explore-codebase 图谱导航理解代码库 / refactor-safely 依赖分析安全重构 / review-changes 变更检测结构化审查，依赖项目已建图谱） |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
@@ -20,25 +20,31 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [java](plugins/java/) | （规范 skill + lint hook，无 agent） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ java-code-style/enum-convention/util-selection/java-pitfalls ref）+ java-validation + java-logging + java-error-handling（异常体系与错误响应：HTTP 状态码 vs 响应体 code 两层机制/异常三分层/错误码分段/全局异常处理器/过滤器与异步链路坑，+ error-infrastructure/global-exception-handler 自建模板 ref，提炼自 nexusops-base 异常体系实践）+ java-autoconfigure（自动装配与公共库 starter：装配姿势三档（默认/惰性/@Enable）/条件守卫铁律（Class 只判类路径须叠 Bean）/Boot 3 imports 注册/@ConditionalOnMissingBean 覆盖点/SPI+Noop 兜底/第三方封装/库纯净性，+ autoconfigure-templates 自建模板 ref，提炼自 nexusops-base 15 模块装配实践）+ java-concurrency-guard（防并发与防重：分布式锁 vs 幂等关键辨析（短持有续期防超卖 vs 长持有 TTL 防连点不可互替）/限流令牌桶/熔断状态机/SpEL key 业务维度/fail-open 取舍/AOP 自调用失效/三层防线（应用锁→幂等→DB 乐观锁），+ guard-templates 自建模板 ref，提炼自 nexusops-base lock/idempotent/ratelimit 实践）+ java-sensitive-data（敏感数据三态隔离：DB 密文/内存明文/输出掩码各归其层/脱敏只发生在 Jackson 序列化层不改内存值/SM4-GCM 透明加解密（TypeHandler 写加密读解密）/密文特性三连（IV 随机禁唯一索引、精确匹配盲索引、模糊查询天然不支持）/XML 动态 SQL 显式 typeHandler 红线/解密失败降级/密钥不进日志，+ sensitive-data-templates 自建模板 ref，提炼自 nexusops-base desensitize/encrypt 实践）+ redis-cache（Redis 缓存使用规范：key 命名空间+服务前缀隔离/TTL 纪律（禁永不过期/正负缓存分离防穿透/抖动防雪崩）/read-through 回源单点收口/cache-aside 一致性（先更库后删缓存）/序列化多态 NON_FINAL 必配白名单防 RCE+独立 ObjectMapper/Lettuce 缓存与 Redisson 锁并存各自连接各自配置/Lua 原子复合操作，+ redis-cache-templates 自建模板 ref，提炼自 nexusops-base cache 实践）+ java-api-doc（接口文档 swagger+knife4j：knife4j-openapi3-jakarta starter 禁混 springfox/@Tag 分组+@Operation 业务语义 summary+@Schema 边界与 null 语义注解纪律/@Hidden 内部端点/starter 默认 OpenAPI Bean 收口/packages-to-scan/Bearer SecurityScheme 免手贴 token/生产屏蔽双开关/防漂移与 @Schema 不泄敏感样例，+ java-api-doc-templates 自建模板 ref，提炼自 nexusops-base/platform swagger 实践）+ java-api-design（REST 设计原则：资源建模/幂等/序列化约定/版本，借鉴 CodeBuddy api-design-principles 蒸馏）+ mapstruct + lombok + junit（JUnit5 单测写法）+ **PostToolUse lint hook 两档分流**（Edit/Write 落盘 .java 自动查 14 条机械规则，B 红线档 exit 2 反馈强修 / W 提醒档 additionalContext 注入酌情：javax→jakarta/junit4/hutool/printStackTrace/System.out/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写/集合 List 后缀/手写校验 + swagger 文档注解提醒 J15（W 档），rules/ 一规则一文件可扩展，javax/junit4 探测 Spring Boot 2 存量项目自动跳过，详见 [plugins/java/README](plugins/java/README.md)） |
 | [react](plugins/react/) | （规范 skill + lint hook，无 agent） | react-coding-method（框架级通用方法论；项目特化技术选型靠 agent Grep 现状，不绑 UI 库/样式/构建框架）+ **PostToolUse lint hook**（Edit/Write 落盘 .tsx/.ts/.css 自动查 8 条机械规则，B 红线档 exit 2 反馈强修 / W 提醒档 additionalContext 注入酌情：Tailwind 原生色阶/任意值色类/css·内联 style 硬编码色值/antd 静态方法/Snowflake ID 丢精度/@reference @ 别名/scoped css 前缀（项目 .claude/react.yaml css_prefix 配置驱动，未配置不查）/布局 px 硬编码（提醒档），rules/ 一规则一文件可扩展，详见 [plugins/react/README](plugins/react/README.md)） |
 | [devops](plugins/devops/) | （规范 skill + lint hook，无 agent） | 本地 Docker 部署规范（不做生产 CI/CD）：docker-images（基础/中间件镜像清单 + ddn-k8s 镜像源/arm64 后缀/版本 pin 禁 digest）+ docker-file（构建产物宿主 COPY vs 多阶段两种模式/非 root UID 1001/alpine vs ubuntu 用户语法坑/挂载点预建 chown/ENTRYPOINT exec 收 SIGTERM/JVM 参数两档/前端 React 两种进镜像 + nginx.conf 六条惯例：SPA try_files·剥前缀反代·resolver 127.0.0.11·host-gateway，+ 全文模板 ref）+ docker-compose（分层拆文件/固定 project name=网络名/跨 compose external network+脚本门控/memswap=memlimit 配额红线/healthcheck 全覆盖含 rocketmq bash /dev/tcp/rocketmq user root 坑，+ infra·app 全文模板 ref）+ deploy-script（公共库+薄壳/set -euo pipefail/健康门控+失败自动回滚/裸网络 label 毒坑/构建产物校验门禁，+ deploy-common 全文模板 ref，提炼自 nexusops deploy/ 与 ledger deploy 实践）+ **PostToolUse lint hook**（Edit/Write 落盘 Dockerfile*/*.sh/*compose*.yml 自动查 10 条机械规则，B 红线档 exit 2 反馈强修 / W 提醒档 additionalContext 注入酌情：FROM latest/ENTRYPOINT 缺 exec/部署脚本缺 set -e + 无 HEALTHCHECK/root 运行/docker run 缺 --restart/curl 无超时/compose 缺 healthcheck·service_healthy·memswap，rules/ 一规则一文件可扩展，详见 [plugins/devops/README](plugins/devops/README.md)） |
-| [ainmm](plugins/ainmm/) | （hook + 纯规范 skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules 探索填实 + Gate0 门禁脚本 + **文档库结构索引 docs/ainmm-docs-contents.md**（供 agile-dev 命令落盘需规/详设，插件协作交接点）+ reorg 老项目重组 + update 增量同步漂移；ainmm-guide skill（评估五维度 ML1-ML5 / 提升路径）、ainmm-norms skill（协作规范）、ainmm-observation skill（自进化观测报告）；**插件级观测 hook**（装到哪采到哪 → 全局台账 ~/.claude/observation/，跨项目聚合 skill 使用数据，AINMM_OBS_ENABLED=false 可关）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化 |
+| [ainmm](plugins/ainmm/) | （hook + 纯规范 skill，无 agent） | AI Native 成熟度评估 + 上下文脚手架：init 产 AGENTS.md/docs/MEMORY + 机制 rules 探索填实 + **可选模块按项目形态装配非全家桶**（版本规范 + Gate0 版本门禁仅版本化交付项目装、**敏捷需求文档骨架** requirements/spec/backlog + 落点约定 + .claude/rules/docs-convention.md 落点薄索引仅需求驱动项目装供 agile-dev 落盘交接、库/工具/纯文档项目走通用 docs 形态；AI 署名门禁与版本无关默认装）+ reorg 老项目重组 + update 增量同步漂移（含形态漂移对账）；ainmm-guide skill（评估五维度 ML1-ML5 / 提升路径）、ainmm-norms skill（协作规范，版本管理选装）、ainmm-observation skill（自进化观测报告）；**插件级观测 hook**（装到哪采到哪 → 全局台账 ~/.claude/observation/，跨项目聚合 skill 使用数据，AINMM_OBS_ENABLED=false 可关）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化 |
 | [pytest](plugins/pytest/) | （规范 skill + lint hook，无 agent） | api-test-method（+ pytest-ao-layer/assertion/db-assertion/model/allure/test-structure 6 个 ref）+ 6 个实操 skill（allure-report/ao-scaffold/ao-architecture-reviewer/api-test-case-design/bdd-flow-test/onboard-new-api）+ **PostToolUse lint hook 两档分流**（Edit/Write 落盘 .py 自动查 12 条机械规则：B 档强修——标签混用/硬编码 Epic-Feature-Tag/AO 层红线/Service 软断言·手搓 Request·api_client/手写 attach/直接 faker；W 档提醒——Allure 注解完备+id 重复/HTTP 200 判成功/连字符目录/裸 BaseModel（依赖项目采用前提的规则不强拦），rules/ 一规则一文件可扩展，详见 [plugins/pytest/README](plugins/pytest/README.md)） |
 | [playwright](plugins/playwright/) | （纯方法论，无 agent） | ui-test-method（选器/web-first 断言/自动等待/用例隔离/稳定性/失败分类；+ local-app-verification ref：with_server.py 多服务器编排 + 侦察-行动 + networkidle 陷阱，借鉴 Apache-2.0 webapp-testing。项目特化靠 agent Grep 现状） |
-| [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers） |
+| [code-review](plugins/code-review/) | （纯方法论，无 agent） | code-review-method（审查者+被审者双视角，借鉴官方 superpowers）+ code-review-skill（第三方 vendor 收集：awesome-skills 16000+ 行 20+ 语言模块化审查清单库，与 method 互补——method 管流程纪律，skill 管逐项 checklist） |
 | [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests（两原则/变异检查）+ green-strategies（Fake It/三角化/技术债交接，借鉴 CodeBuddy tdd-workflows）+ refactoring-triggers（量化触发器/坏味道→手法）3 个 ref）。纯方法论、与语言无关，具体写法查 java:junit / pytest 等 |
 | [debug](plugins/debug/) | （纯方法论，无 agent） | debug-method（错误三轴分类 + 排查六步 + Five Whys + 假设评分制 + 策略选择矩阵 + 栈帧分析 + 分布式调试；+ error-taxonomy/hypothesis-driven-debugging/stack-trace-analysis/distributed-debugging 4 个 ref，借鉴 CodeBuddy error-debugging + debugging-toolkit 合并改造）。纯方法论、与语言无关，修复回归测试查 tdd:tdd-method |
 | [security](plugins/security/) | backend-security-coder | secure-coding-method（攻击面防御清单：注入/输出编码/SSRF/文件/安全头与 Cookie/CSRF 五路/日志防泄漏；+ attack-surface-checklist / auth-patterns 2 个 ref（密码哈希/JWT/OAuth PKCE/会话/IDOR/限流），借鉴 CodeBuddy backend-api-security 改造）。写安全代码导向，审计归 code-review/security-review |
-| [changelog](plugins/changelog/) | （纯 skill，无 agent） | changelog-generator（git 历史 → 分类 → 翻译成用户语言 → 过滤噪音 → Keep a Changelog / CHANGELOG_STYLE.md 自定义语气；发版说明/周报/商店文案，实操可 / 调，借鉴 CodeBuddy changelog-generator） |
+| [changelog](plugins/changelog/) | （纯 skill，无 agent） | changelog-generator（git 历史 → 分类 → 翻译成用户语言 → 过滤噪音 → Keep a Changelog / CHANGELOG_STYLE.md 自定义语气；发版说明/周报/商店文案，实操可 / 调，借鉴 CodeBuddy changelog-generator）+ git-log-to-daily-report（第三方 vendor 收集：git 提交日志 → 日报/工时统计，文件变更/行数/工作量） |
 | [db](plugins/db/) | （纯方法论，无 agent） | db-design-migration（schema 设计：选型矩阵/反规范化权衡/索引策略/多租户三模式 + 零停机迁移：Expand-Contract/NOT NULL 三步/Blue-Green 双写/回滚；+ schema-design / zero-downtime-migration 2 个 ref，PG 主 + MySQL 差异，借鉴 CodeBuddy database-migrations + database-design 改造）。补 architect 数据层深度 |
 | [incident](plugins/incident/) | （纯方法论，无 agent） | incident-response（SEV 分级 + 先止血后根因响应流程 + blameless postmortem + on-call 交接；+ runbook-template / postmortem-template / oncall-handoff 3 个 ref，根因排查衔接 debug:debug-method、行动项沉淀衔接 ainmm rules/MEMORY，借鉴 CodeBuddy incident-response） |
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | **内置** `lib/nexusops-jacoco.jar` + `bin/nexusops-jacoco`；skill：jacoco + jacoco-cli；补测方法论见 autotest-loop |
 | [autotest-loop](plugins/autotest-loop/) | （纯 skill + 规程文档，无 agent） | **方法论**：本地 `nexusops-jacoco` 驱动补测闭环；主文档 [docs/autotest-loop.md](plugins/autotest-loop/docs/autotest-loop.md)。**不含** `ledger`/平台 dogfood |
 
+### 第三方 skill 收录（vendor 单一维护源）
+
+收集此前散落在 `~/.claude/skills`、`~/.trae-cn/skills`、`~/.agents/skills` 与 nexusops 项目 `.claude/skills` 的第三方/社区 skill——**vendor 原样收录**进插件（不改写内容），git 版本化、marketplace 分发，消灭多份手工副本（单一维护源）。与自研方法论插件分离；升级 upstream = 整目录替换 + bump version。各插件 README 记录了副本来源与新旧取舍。
+
+既有插件的 vendor 增补：`code-review` += code-review-skill（awesome-skills 审查清单库）、`code-review-graph` += 4 个图谱配套 skill（debug-issue / explore-codebase / refactor-safely / review-changes）、`changelog` += git-log-to-daily-report（日报/工时）。**不收录** skill-creator——官方 marketplace 已有同名插件，避免双份。
+
 ### 敏捷交付命令 + 角色 agent 集
 
 | 插件 | 说明 |
 | --- | --- |
-| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:design <需求>`（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→**两段式评审门**（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖）。**角色 agent 集**：13 个 `@agile-dev:<role>`（project-director / product-owner / product-manager / requirements-auditor / uiux-designer / architect / java-developer / react-developer / spec-reviewer / code-reviewer / accessibility-specialist / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff、让 accessibility-specialist 审可访问性）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 docs/ainmm-docs-contents.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
+| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:design <需求>`（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→**两段式评审门**（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖）。**角色 agent 集**：13 个 `@agile-dev:<role>`（project-director / product-owner / product-manager / requirements-auditor / uiux-designer / architect / java-developer / react-developer / spec-reviewer / code-reviewer / accessibility-specialist / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PO 评需求、让 uiux-designer 出线框、让 code-reviewer 看 diff、让 accessibility-specialist 审可访问性）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 .claude/rules/docs-convention.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
 
 ## 架构理念
 
@@ -107,7 +113,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "incident@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
-    "jacoco@nexusops-plugins": true
+    "jacoco@nexusops-plugins": true,
+    "autotest-loop@nexusops-plugins": true
   }
 }
 ```
