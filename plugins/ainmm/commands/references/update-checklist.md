@@ -7,7 +7,7 @@
 | 类别 | 位置 | 性质 | update 怎么维护 |
 | --- | --- | --- | --- |
 | **消费者项目上下文** | 项目根 `AGENTS.md`/`MEMORY.md`/`docs`、项目 `.claude/memory/` | 项目自己真实在用 | 漂移检测 + 修正 |
-| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/versioning/collaboration-contract/known-bad-patterns 红线精选/memory-convention）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
+| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns 红线精选/memory-convention + versioning、docs-convention 按形态选装）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
 | **ainmm 插件自带 reference** | `plugins/ainmm/skills/ainmm-guide/references/` + `commands/references/` + SKILL.md/README | 跨项目方法论骨架+常见技术栈范例 | 一致性自动修 + 语义只标记 |
 
 **红线**：插件 reference 不复制全文当项目 rules；项目 rules 不被 update 自动改语义。
@@ -42,14 +42,15 @@
 - **过时检测**：判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。疑似过时项标出让用户确认移除。
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
 - **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
+- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + Gate0 版本脚本 + pre-commit 版本行，判定同 `/ainmm:init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 
 ### docs
 
 - 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 索引。
-- 补 `docs/README.md` 索引骨架（引用 [context-template.md](context-template.md) 的 docs/README.md 段，**不复制**）。
-- **文档落点对账**：AGENTS.md「目录结构」段的文档落点约定（requirements/spec/architecture/backlog 各放什么）与 `docs/` 实际结构对账——新增了 epic/feature 目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。
+- 补 `docs/README.md` 索引骨架（引用 `ainmm:ainmm-norms` 的 `references/context-template.md` 的 docs/README.md 段，**不复制**）。
+- **文档落点对账**：AGENTS.md「目录结构」段的文档落点约定（requirements/spec/architecture/backlog 各放什么；**仅需求驱动形态有**）与 `docs/` 实际结构对账——新增了 epic/feature 目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。通用形态项目只对账目录描述与实际一致。**文档形态漂移**：通用形态项目（AGENTS.md 无落点约定）新出现 `docs/requirements/` 等需求流目录 → 项目开始跑需求工作流，提议补落点约定 + `.claude/rules/docs-convention.md`（用户确认后落盘）。**旧版索引迁移（≤0.12 init 产物）**：`docs/ainmm-docs-contents.md` 存在（旧版把落点索引产在 docs/ 下）→ 提议 git mv 到 `.claude/rules/docs-convention.md`（机制归位：它是落点契约不是文档内容，docs/ 保持纯文档容器），用户确认后迁移；AGENTS.md 目录段不动（真相源未变）。
 - 标记孤儿，不删第三方参考目录。
 
 ### agents
@@ -84,7 +85,7 @@
 - **旧版项目级脚手架残留（重要，残留会双采重复计数）**：项目 `.claude/settings.json` 的 hooks 里有 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来，**用户确认后移除**（插件级 hook 已接管采集）。
 - **settings.json 格式体检**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（2026-08-14 前初始化的项目会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
 - **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
-- **Gate0 门禁脚本漂移**：项目 `scripts/` 下的 check-version-bump.sh / check-pom-version-sync.sh（Maven）/ check-ai-signature.sh 与 ainmm 模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）；commit-msg hook（`.husky/commit-msg` 或 `.githooks/commit-msg`）是否接入 check-ai-signature.sh。
+- **Gate0 门禁脚本漂移**：项目 `scripts/` 下的 check-version-bump.sh / check-pom-version-sync.sh（Maven）**仅已装项目比对**（形态判定未启用版本模块的项目跳过——没装不是漂移），与 ainmm 模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）；check-ai-signature.sh（默认装）始终比对；commit-msg hook（`.husky/commit-msg` 或 `.githooks/commit-msg`）是否接入 check-ai-signature.sh。
 
 ---
 
@@ -94,9 +95,10 @@
 
 ### 体检项
 
-- **SKILL.md 对账**：`skills/ainmm-guide/SKILL.md` 的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
+- **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms/ainmm-docs/ainmm-versioning）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
 - **command 对账**：`commands/` 下 reorg.md + references/reorg-checklist.md 存在性；被 README / update-checklist 引用一致（新增 command 后 init/update/reorg 三分工与 README 表要同步）。
-- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/versioning/memory-convention/general + scripts/）存在性；被 init.md（机制 rules 方法论骨架）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 init 与 README 要同步）。
+- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/memory-convention/pitfalls-layout/context-template + scripts/check-ai-signature.sh）存在性；被 init.md（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 init 与 README 要同步）。
+- **ainmm-docs / ainmm-versioning 对账**：`skills/ainmm-docs/`（SKILL.md + references/general-docs-layout/agile-docs-layout）、`skills/ainmm-versioning/`（SKILL.md + references/versioning.md + scripts/check-version-bump/check-pom-version-sync）存在性；**两 skill 均为 `user-invocable: false` + `disable-model-invocation: true`（非全员、禁自动加载）**——被 init.md（2.6 用户确认后显式调）/ reorg-checklist / update 形态漂移 / README 引用是否一致（改成自动加载或改了 frontmatter 后 init 与 README 要同步）。
 - **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 init.md / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 init 的 5.7 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（新增/改 command 或 skill 后要同步，如 reorg、ainmm-observation）。
@@ -113,9 +115,9 @@
 ## 自检（update 执行后）
 
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账。
-- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘。
-- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）。
+- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）。
+- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。
-- [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、Gate0 门禁脚本与模板一致。
+- [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已装 Gate0 门禁脚本与模板一致（版本门禁未装≠漂移）。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

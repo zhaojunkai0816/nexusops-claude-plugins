@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: AINMM 协作规范方法论。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ 版本管理 / known-bad-patterns 陷阱清单。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/版本 bump/版本管理/AI 易踩的坑/known-bad-patterns」，或问项目协作约定、验证门禁、陷阱清单时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）。
+description: AINMM 协作规范方法论（纯 ainmm 核心）。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、docs 结构设计（用 ainmm:ainmm-docs）、版本管理（用 ainmm:ainmm-versioning）。
 user-invocable: false
 ---
 
@@ -30,13 +30,17 @@ user-invocable: false
 
 任务完成前跑 Gate，用证据做后置断言：Gate1 编译/类型 → Gate2 架构审查 → Gate3 单测+覆盖率 → Gate4 集成/E2E。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
 
-## 版本管理
+## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
-产品代码改动必须同步 bump 版本 + 写 CHANGELOG（Gate0 提交前门禁）。SemVer 语义 + 开发期 bump 纪律查 [references/versioning.md](references/versioning.md)，门禁脚本模板在 [references/scripts/](references/scripts/)。
+`/ainmm:init` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引的**纯模板**（不含生成判定与装配方法论，判定在 init/reorg 命令正文，docs 结构选型在 `ainmm:ainmm-docs`）在 [references/context-template.md](references/context-template.md)。
+
+## 版本管理（正交模块，非本 skill 核心）
+
+版本方法与 Gate0 版本门禁脚本是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（SemVer + 开发期 bump + check-version-bump.sh / check-pom-version-sync.sh）。本 skill 只保留与版本无关的 **AI 署名门禁**（commit-msg 剥离 AI trailer，默认装），脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh)。
 
 ## Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（ainmm:init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**通用陷阱骨架在各栈插件**：Java/Spring Boot 在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**三层结构约定**（为什么 rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。**通用陷阱骨架在各栈插件**：Java/Spring Boot 在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
 
 ## 规范红线
 
@@ -45,4 +49,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 
 ## 何时读 reference
 
-本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、版本管理在 [references/versioning.md](references/versioning.md)、通用陷阱在 [references/general.md](references/general.md)。执行对应分支时按需读，不在此复制。
+本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、AGENTS.md/docs/MEMORY 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`，不在此复制。执行对应分支时按需读，不在此复制。

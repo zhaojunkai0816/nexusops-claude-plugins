@@ -5,6 +5,8 @@
 
 ## 目标结构（标准 AI Native 形态）
 
+> docs/ 分层用 `ainmm:ainmm-docs` 的结构确认（用户从候选里选：需求驱动型 → requirements/spec/architecture/backlog；通用 A-D → 各自目录树）；版本模块经用户确认选装（信号只作推荐，方法论见 `ainmm:ainmm-versioning`）；AI 署名门禁默认装。观测为插件级全局采集，项目侧无 observation/ 产物。
+
 ```
 <项目根>
 ├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界
@@ -13,23 +15,19 @@
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
 │   ├── README.md      # 文档库索引
-│   ├── requirements/  # 需规（epic/feature/story 分层）
-│   ├── spec/          # 呈现详设
-│   ├── architecture/  # 架构蓝图（跨 epic/feature）
-│   └── backlog/       # 需求池
+│   └── <按结构确认选定的子目录：需求驱动型 requirements/spec/architecture/backlog；通用 A-D 按各自目录树，候选见 `ainmm:ainmm-docs` 的 references/general-docs-layout.md>
 ├── .claude/
-│   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）
+│   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning、docs-convention 落点薄索引 按结构确认选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
-│   ├── memory/        # 记忆正文（一条一文件）
-│   └── observation/   # 观测基建（scripts/logs/README）
-└── scripts/           # Gate0 版本门禁脚本（check-version-bump.sh）
+│   └── memory/        # 记忆正文（一条一文件）
+└── scripts/           # Gate0 门禁脚本（版本门禁按形态选装；check-ai-signature.sh 默认装）
 ```
 
 ## A. 文档归位判定
 
 | 文档类型 | 特征 | 归位 | 动作 |
 | --- | --- | --- | --- |
-| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录 | 移动（git mv 保历史） |
+| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按结构确认选定的结构归位——需求驱动型 requirements/spec/architecture/backlog；通用 A-D 按各自目录树，候选项见 `ainmm:ainmm-docs` 的 references/general-docs-layout.md，不硬造需求目录） | 移动（git mv 保历史） |
 | **模块文档** | 跟某个源码模块强绑定、模块内才能读懂 | 留模块内（`<模块>/README.md`） | 不动 |
 | **临时/过程产物** | 一次性备忘、草稿、临时方案 | 留原处或 `.claude/todo/` | 标记，不搬 |
 | **孤儿文档** | 无任何引用、语义孤立 | 原地 | 标记孤儿，建议人工看后删/归档 |
@@ -41,7 +39,7 @@
 
 | 当前状态 | 问题 | 目标动作 |
 | --- | --- | --- |
-| 无 `AGENTS.md`，README 塞满地图知识 | README 承担了地图职责，AI 每次靠 README 但结构不标准 | **新建 AGENTS.md**（按 context-template 骨架，从 README+扫到的技术栈提炼，~100-200 行），README 收敛为入口 |
+| 无 `AGENTS.md`，README 塞满地图知识 | README 承担了地图职责，AI 每次靠 README 但结构不标准 | **新建 AGENTS.md**（按 `ainmm:ainmm-norms` 的 references/context-template.md 骨架，从 README+扫到的技术栈提炼，~100-200 行），README 收敛为入口 |
 | 无 `AGENTS.md`，也无 README 承载知识 | 上下文空白 | **新建 AGENTS.md** + docs/ 索引 |
 | `AGENTS.md` 存在但内容过时/占位多 | 地图失效 | **更新** AGENTS.md 过时段落（扫当前现状填实） |
 | `CLAUDE.md` 与 AGENTS.md 重复 | 双真相源漂移 | **CLAUDE.md 收敛为指向版**（只留 Claude Code 专属补充） |
@@ -60,11 +58,14 @@
 
 | 机制 | 存在性检查 | 缺失动作 |
 | --- | --- | --- |
-| `.claude/rules/`（4 机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 按 `/ainmm:init` 5.5 逻辑补建（扫项目技术栈填实） |
-| `.claude/pitfalls/` | `<stack>-pitfalls.md` | 按 `/ainmm:init` 5.5 逻辑补建（检测到的栈） |
-| Gate0 版本门禁 | `scripts/check-version-bump.sh` + pre-commit 接入 | 按 `/ainmm:init` 5.6 逻辑落地 |
+| `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
+| `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
+| `.claude/rules/docs-convention.md`（选装） | 存在性 + docs 结构选择 | 需求驱动型才补建落点薄索引（模板见 `ainmm:ainmm-docs` 的 references/agile-docs-layout.md）；通用结构不产 |
+| `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
+| Gate0 版本门禁（选装） | `scripts/check-version-bump.sh`（+ Maven `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
+| Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
-> 观测无项目侧机制（≥0.11 插件级 hook 全局采集，见 init 5.7），不在补建表内。已有 → **跳过不覆盖**（同 init 原则），`--force` 才重生成。
+> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 init 原则），`--force` 才重生成。
 
 ## E. 动作风险分级（确认策略）
 
@@ -81,5 +82,5 @@
 - [ ] 未移动任何源码文件。
 - [ ] docs/ 有 README 索引、分层正确；AGENTS.md 是地图、CLAUDE.md 是指向（不双写）。
 - [ ] memory 归位（根 MEMORY.md + .claude/memory/ 正文 + frontmatter 齐 + 索引对账）。
-- [ ] 缺失机制已补建（rules/pitfalls/observation），已有机制未覆盖。
+- [ ] 缺失机制已补建（rules 基础四件 + pitfalls；versioning 与版本门禁按形态判定），已有机制未覆盖。
 - [ ] 跑 ainmm:ainmm-guide 评估对比重组前后（D1 应提升），证明重组有效。

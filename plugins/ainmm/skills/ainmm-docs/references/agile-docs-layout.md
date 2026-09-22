@@ -1,0 +1,83 @@
+# 敏捷需求流文档落点约定
+
+> 本文件是 `ainmm:ainmm-norms` skill 的 reference（需求驱动型 docs 装配）。命令确认用户选「需求驱动型」后按本文件落地。聚合敏捷需求流形态专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；通用形态结构见同目录 [general-docs-layout.md](general-docs-layout.md)。
+> 与 agile-dev 命令的交接点：agile-dev 各角色不读本文件，读项目侧 `.claude/rules/docs-convention.md`（init 产、≤10 行薄索引、随 rules 自动加载）拿落点。
+
+## 文档库分层（仅敏捷需求流形态建）
+
+```
+docs/
+├── README.md          # 文档库索引（两形态都建，骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）
+├── requirements/      # 需规（产品视角，跑需求流才建）
+│   └── epic-<kebab>/
+│       ├── _index.md           # epic 概览（可选，多个 feature 时建）
+│       └── feature-<kebab>/
+│           └── story-<简短标识>.md   # 用户故事 + AC + 业务规则 + 非目标
+├── spec/              # 呈现详设（线框/字段/状态机/文案，文头反向链接 story；无呈现细节则不产）
+│   └── story-<简短标识>.md
+├── architecture/      # 架构蓝图（跨 epic/feature，归架构师人工）
+│   └── <子系统>/<主题>.md
+└── backlog/           # 需求池（未确认要做）
+```
+
+**工程产物（plan/tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/**——docs/ 保持纯文档容器，过程产物与文档资产分离。
+
+## 各层职责一句话
+
+| 目录 | 视角 | 产谁 | 何时产 |
+| --- | --- | --- | --- |
+| `docs/requirements/` | 产品 | `/agile-dev:design` 的 product-manager | 定稿需规落盘 |
+| `docs/spec/` | 呈现 | `/agile-dev:dev` 的 architect（按需） | 涉及字段/交互/状态机/文案才产 |
+| `docs/architecture/` | 架构 | 架构师人工 | 跨 epic/feature 的蓝图归档 |
+| `docs/backlog/` | 待办 | 产品 | 未确认要做的需求暂存 |
+
+> 命名规则：epic/feature 用 kebab-case；story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；spec 文件名与 story 同标识（`story-<同一标识>.md`），文头反向链接 story 路径。
+
+## `.claude/rules/docs-convention.md` 落点薄索引（≤10 行）
+
+init 在敏捷需求流形态下产此文件（通用形态不产）。它是**机制文件不是文档内容**——放 `.claude/rules/` 不放 `docs/`（rules/ 会话自动加载，agile-dev 各角色无需特意找文件；docs/ 保持纯文档容器）。**不放 docs-convention.md 是设计如此不是缺东西**——通用形态项目无此文件，agile-dev 落盘走 fallback（见各 command）。
+
+模板（已有则不覆盖，init 不动项目既有内容）：
+
+```markdown
+# docs-convention —— 文档库落点薄索引
+
+> 详细地图在 [AGENTS.md](../../AGENTS.md) 的「目录结构」段，本文件只做指针防漂移。
+
+## 落点
+
+- `docs/requirements/epic-<kebab>/feature-<kebab>/story-<标识>.md` —— 需规（用户故事+AC+业务规则）
+- `docs/spec/story-<标识>.md` —— 呈现详设（线框/字段/状态机/文案，文头反向链接 story）
+- `docs/architecture/<子系统>/<主题>.md` —— 架构蓝图
+- `docs/backlog/` —— 需求池（未确认要做）
+- 工程产物（plan/tasks/review/test）→ `.claude/specs/<specId>/`（不进 docs/）
+
+> 本项目文档库实际落点如有调整，改本文件。
+```
+
+**关键约束**：不把 AGENTS.md 的目录段复制进 docs-convention.md——AGENTS.md 是真相源，本文件是指针（防两处漂移）。
+
+## AGENTS.md 「目录结构」段敏捷形态补丁
+
+通用结构 A-D 的目录段写法见同目录 [general-docs-layout.md](general-docs-layout.md)（各自子目录清单）。**需求驱动型**在该段**追加**以下内容（替换通用 docs/ 一行）：
+
+```markdown
+- `docs/` —— 项目文档库（详见 docs/README.md）。
+  - **敏捷需求流形态**（跑 `/agile-dev:design` 与 `/agile-dev:dev` 的项目）——落点约定（写文档的 agent 按此落盘）：
+    - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则+非目标）
+    - `docs/spec/story-<简短标识>.md` —— 呈现详设（线框/字段规格/状态机/文案，文头反向链接 story；无呈现细节则不产）
+    - `docs/architecture/<子系统>/<主题>.md` —— 架构蓝图（跨 epic/feature，归架构师人工）
+    - `docs/backlog/` —— 需求池（未确认要做）
+    - 工程产物（plan/tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/
+    - <扫项目 docs/ 现状填实际 epic/feature 清单与命名前缀；空项目写"暂无，按规约新建">
+```
+
+> 扫不到项目既有 epic/feature 清单时，保留占位符 `<扫项目 docs/ 现状填实际 epic/feature 清单与命名前缀；空项目写"暂无，按规约新建">`，不臆造。
+
+## 装配判定
+
+需求驱动型由命令用 AskUserQuestion **用户确认**后才装配（不自动判定，不因 DDD/需求信号自动建；flag / 信号只参与候选推荐）。
+
+- **用户确认需求驱动型** → 命令建 requirements/spec/architecture/backlog 空骨架（各一个 `.gitkeep`）+ AGENTS.md 目录段追加本补丁 + 产 docs-convention.md（≤10 行薄索引）。
+- **选通用结构 A-D / 最小兜底** → 不建需求骨架、不写落点约定、不产 docs-convention.md；目录段用 [general-docs-layout.md](general-docs-layout.md) 对应该结构的写法。
+- **docs 结构漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补装落点约定 + docs-convention.md（用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。

@@ -28,13 +28,7 @@
 - `src/main/java/...` —— 后端，DDD 四层 web/biz/domain/infra
 - `frontend/` —— 前端
 - `deploy/` —— 部署脚本
-- `docs/` —— 项目文档库（详见 docs/README.md）。落点约定（需求开发工作流按此落盘）：
-  - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则+非目标）
-  - `docs/spec/story-<简短标识>.md` —— 呈现详设（线框/字段规格/状态机/文案，文头反向链接 story；无呈现细节则不产）
-  - `docs/architecture/<子系统>/<主题>.md` —— 架构蓝图（跨 epic/feature，归架构师人工）
-  - `docs/backlog/` —— 需求池（未确认要做）
-  - 工程产物（plan/tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/
-  - <扫项目 docs/ 现状填实际 epic/feature 清单与命名前缀；空项目写"暂无，按规约新建">
+- `docs/` —— 项目文档库（详见 docs/README.md）。
 
 ## 关键编码约定（AI 不知道就会写错的，放这；写不够好的放 docs/）
 
@@ -62,6 +56,8 @@
 - 可端到端验证：<协议桥/网关入口，若有>
 ```
 
+> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。init 2.6 用户确认结构后，用**所选结构**的 AGENTS.md 目录段写法替换该行——通用结构 A-D 写法见 `ainmm:ainmm-docs` 的 [references/general-docs-layout.md](../../ainmm-docs/references/general-docs-layout.md)，需求驱动型见 `ainmm:ainmm-docs` 的 [references/agile-docs-layout.md](../../ainmm-docs/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+
 ## docs/README.md 骨架（索引，非手册）
 
 ```markdown
@@ -71,9 +67,7 @@
 
 ## 目录索引
 
-- `architecture/` —— 架构设计（若有）
-- `data-model/` —— 数据模型（若有）
-- `<其他按项目实际>`
+- <列各子目录 + 一句话用途，按所选结构填；通用结构见 `ainmm:ainmm-docs` 的 references/general-docs-layout.md、需求流结构见 references/agile-docs-layout.md>
 
 ## 约定
 
@@ -88,12 +82,7 @@
 
 <!-- 一条记忆一行，格式：- [标题](.claude/memory/<name>.md) — 钩子 -->
 <!-- 记忆正文存 .claude/memory/<name>.md（frontmatter: name/description/metadata.type） -->
-<!-- 详见 ainmm:ainmm-norms 的 references/memory-convention.md -->
+<!-- 详见同目录 memory-convention.md（本就是本 skill 的 reference） -->
 ```
 
-## init 生成时的判定
-
-- **已有 AGENTS.md**：不覆盖，提示用户"已存在，init 只补缺失项（docs/ 骨架/MEMORY.md）"。
-- **技术栈/目录结构**：扫项目实际（pom.xml/package.json/目录树）填，占位符只在扫不到时保留。
-- **禁止事项**：扫项目本地 `.claude/rules/known-bad-patterns.md`（红线精选）若有，提炼前几条进 AGENTS.md「禁止事项」（但 AGENTS.md 只放提炼后的红线，不复制全文）。完整清单在 `.claude/pitfalls/`，不在 AGENTS.md 重复。
-- **不碰**：`.claude/rules/`（项目规则，init 不动）、代码文件。
+> 本文件是纯模板（骨架），不含生成判定——AGENTS.md/docs/MEMORY 的骨架生成与装配由命令按本文件执行，判定与方法（docs 结构选型/陷阱分层/装配流程）在本 skill 其余 reference 与命令正文，不在本文件重复（避免双处维护漂移）。
