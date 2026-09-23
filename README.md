@@ -33,6 +33,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | **内置** `lib/nexusops-jacoco.jar` + `bin/nexusops-jacoco`；skill：jacoco + jacoco-cli；补测方法论见 autotest-loop |
 | [autotest-loop](plugins/autotest-loop/) | （纯 skill + 规程文档，无 agent） | **方法论**：本地 `nexusops-jacoco` 驱动补测闭环；主文档 [docs/autotest-loop.md](plugins/autotest-loop/docs/autotest-loop.md)。**不含** `ledger`/平台 dogfood |
+| [python](plugins/python/) | （纯方法论，无 agent） | python-formatting（代码格式化四件套 black+isort+flake8+pre-commit：black 唯一真相源/行宽三处一致防打架/isort profile=black/flake8 冲突规则让路与中文 docstring 放宽/import 三段排序/格式化验证门禁 Gate1，+ 配置全文模板/门禁排障 2 个 ref，提炼自 bosssoft-autotest 格式化实践） |
 
 ### 第三方 skill 收录（vendor 单一维护源）
 
@@ -114,7 +115,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "product-design@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true,
-    "autotest-loop@nexusops-plugins": true
+    "autotest-loop@nexusops-plugins": true,
+    "python@nexusops-plugins": true
   }
 }
 ```
