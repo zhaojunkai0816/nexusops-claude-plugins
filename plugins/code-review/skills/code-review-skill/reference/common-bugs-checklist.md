@@ -1,6 +1,6 @@
 # Common Bugs Checklist
 
-Quick-reference bug patterns organized by category. For detailed code examples, explanations, and comprehensive review checklists, see the dedicated language guides linked below.
+Quick-reference bug patterns organized by category.
 
 ## Universal Issues
 
@@ -39,7 +39,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] `parseInt` without radix parameter
 - [ ] Modifying array/object during iteration
 
-**Full guide:** [TypeScript Review Guide](typescript.md)
 
 ## React / React 19
 
@@ -75,7 +74,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Testing implementation details instead of user-visible behavior
 - [ ] Using `getBy*` for async content (use `findBy*`)
 
-**Full guide:** [React Review Guide](react.md)
 
 ## Vue 3
 
@@ -90,7 +88,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Directly mutating props instead of emitting events
 - [ ] `watchEffect` with unclear dependencies causing over-triggering
 
-**Full guide:** [Vue 3 Review Guide](vue.md)
 
 ## Python
 
@@ -104,7 +101,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Not closing files (use `with` statement)
 - [ ] Missing type annotations on public functions
 
-**Full guide:** [Python Review Guide](python.md)
 
 ## Rust
 
@@ -136,7 +132,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] String concatenation in loops without `with_capacity`
 - [ ] `Box<dyn Trait>` when `impl Trait` would work
 
-**Full guide:** [Rust Review Guide](rust.md)
 
 ## Go
 
@@ -149,7 +144,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Map used before initialization
 - [ ] Error wrapping with `%v` instead of `%w` (breaks `errors.Is`/`errors.As`)
 
-**Full guide:** [Go Review Guide](go.md)
 
 ## Java / Spring Boot
 
@@ -161,7 +155,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] `Optional.get()` without `isPresent()` check
 - [ ] Stream operations with side effects
 
-**Full guide:** [Java Review Guide](java.md)
 
 ## PHP
 
@@ -176,7 +169,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Errors hidden with `@` or swallowed in empty `catch` blocks
 - [ ] File uploads using client-provided names or missing MIME/size validation
 
-**Full guide:** [PHP Review Guide](php.md)
 
 ## Swift
 
@@ -190,7 +182,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Implicitly unwrapped optional (`var x: T!`) outside IBOutlets
 - [ ] Over-broad access control (`public` / `open` where `internal` suffices)
 
-**Full guide:** [Swift Review Guide](swift.md)
 
 ## C
 
@@ -201,7 +192,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Resource leaks (missing `free`, `fclose`, etc.)
 - [ ] Missing `static` on file-local functions/variables
 
-**Full guide:** [C Review Guide](c.md)
 
 ## C++
 
@@ -211,7 +201,6 @@ Quick-reference bug patterns organized by category. For detailed code examples, 
 - [ ] Dangling references from returned iterators or references
 - [ ] Unnecessary copies (missing `std::move` or pass-by-reference)
 
-**Full guide:** [C++ Review Guide](cpp.md)
 
 ## SQL
 
