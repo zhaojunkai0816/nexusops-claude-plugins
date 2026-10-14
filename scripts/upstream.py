@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""上游同步工具：管理 plugins/ 下带 upstream.json 的第三方收录插件。
+
+每个第三方收录插件目录放一个 upstream.json，回答"这插件的代码抄自哪个上游仓库
+哪个子目录、哪次提交"，并声明唯一的本地适配（路径改写规则），例如：
+
+    {
+      "name": "ui-ux-pro-max",
+      "upstream_url": "https://github.com/owner/repo",
+      "upstream_repo": "owner/repo",
+      "upstream_ref": "main",
+      "upstream_path": ".claude/skills/xxx",
+      "vendored_sha": "<收录时上游该子目录最新 commit>",
+      "vendored_date": "2026-10-14",
+      "mirror": "https://gh-proxy.com",
+      "copy_extra": ["LICENSE"],
+      "replacements": [
+        {"glob": "**/*.md", "find": "${A}/x", "replace": "${B}/y"}
+      ],
+      "notes": "..."
+    }
+
+约定：每个第三方 skill 单独一个插件；更新 = 整目录替换（不做手工patch），
+本地适配只允许 replacements 这种机械改写，保证随时可无损重放。
+
+子命令：
+    list                  本地清单（不联网）
+    check [name ...]      联网查上游子目录最新 commit，对比本地记录（有更新 exit 1）
+    update name...|--all  拉上游整目录替换 + 重放 replacements + 刷新 upstream.json
+    diff [name ...]       核对内容 ?= 上游 + 已声明改写（查未登记手改，有差异 exit 1）
+    通用选项：--no-mirror 绕过镜像直连克隆
+"""
+
+import argparse
+import datetime
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PLUGINS_DIR = REPO_ROOT / "plugins"
+API_TIMEOUT = 15
+CLONE_TIMEOUT = 300
+
+
+def discover(names=None):
+    """收集 plugins/*/upstream.json，可按插件名过滤。返回 (插件目录, 元数据) 列表。"""
+    names = set(names) if names else None
+    found = []
+    for meta_path in sorted(PLUGINS_DIR.glob("*/upstream.json")):
+        plugin_dir = meta_path.parent
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        if names and meta["name"] not in names:
+            continue
+        found.append((plugin_dir, meta))
+    if names:
+        missing = names - {m["name"] for _, m in found}
+        if missing:
+            sys.exit(f"错误：找不到这些收录插件（缺 upstream.json）：{', '.join(sorted(missing))}")
+    return found
+
+
+def api_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "nexusops-upstream-sync"})
+    try:
+        with urllib.request.urlopen(req, timeout=API_TIMEOUT) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as e:
+        if e.code == 403:
+            sys.exit("错误：GitHub API 限流（403），稍后再试或配置 token")
+        sys.exit(f"错误：GitHub API {e.code}：{url}")
+    except urllib.error.URLError as e:
+        sys.exit(f"错误：GitHub API 不可达：{e.reason}")
+
+
+def upstream_latest_for_path(meta):
+    """上游仓库里 upstream_path 子目录的最新 commit（check/update 都以它为准——
+    上游其他文件变动不算"有更新"）。"""
+    url = (f"https://api.github.com/repos/{meta['upstream_repo']}/commits"
+           f"?path={meta['upstream_path']}&sha={meta['upstream_ref']}&per_page=1")
+    commits = api_json(url)
+    if not commits:
+        sys.exit(f"错误：上游 {meta['upstream_path']} 查不到提交，检查 upstream_path/ref 是否写对")
+    c = commits[0]
+    return c["sha"], c["commit"]["committer"]["date"], c["commit"]["message"].splitlines()[0]
+
+
+def upstream_head(meta):
+    url = f"https://api.github.com/repos/{meta['upstream_repo']}/commits/{meta['upstream_ref']}"
+    return api_json(url)["sha"]
+
+
+def cmd_list():
+    rows = []
+    for plugin_dir, meta in discover():
+        plugin_json = plugin_dir / ".claude-plugin" / "plugin.json"
+        version = json.load(open(plugin_json, encoding="utf-8")).get("version", "?") \
+            if plugin_json.exists() else "缺plugin.json"
+        rows.append((meta["name"], version, meta["upstream_repo"],
+                     meta.get("upstream_path", ""), meta.get("vendored_date", "?"),
+                     meta.get("vendored_sha", "?")[:8]))
+    if not rows:
+        print("（plugins/ 下还没有带 upstream.json 的收录插件）")
+        return
+    print(f"{'插件':<18}{'版本':<10}{'上游仓库':<40}{'上游子目录':<32}{'收录日期':<12}{'收录SHA':<10}")
+    for r in rows:
+        print(f"{r[0]:<18}{r[1]:<10}{r[2]:<40}{r[3]:<32}{r[4]:<12}{r[5]:<10}")
+
+
+def cmd_check(names):
+    outdated = 0
+    for plugin_dir, meta in discover(names):
+        local_sha = meta.get("vendored_sha", "")
+        latest_sha, latest_date, latest_msg = upstream_latest_for_path(meta)
+        if local_sha == latest_sha:
+            print(f"✓ {meta['name']}：已是上游最新（{latest_sha[:8]} {latest_date[:10]}）")
+        else:
+            outdated += 1
+            print(f"↑ {meta['name']}：有更新")
+            print(f"    本地  {local_sha[:8] or '（未记录）'}（{meta.get('vendored_date', '?')}）")
+            print(f"    上游  {latest_sha[:8]}（{latest_date[:10]}）{latest_msg}")
+            print(f"    执行：python3 scripts/upstream.py update {meta['name']}")
+    sys.exit(1 if outdated else 0)
+
+
+def clone_upstream(meta, no_mirror):
+    mirror = meta.get("mirror")
+    clone_url = upstream_url = meta["upstream_url"]
+    if mirror and not no_mirror:
+        clone_url = f"{mirror.rstrip('/')}/{upstream_url}"
+    tmp = Path(tempfile.mkdtemp(prefix="upstream-sync-"))
+    clone_url = clone_url + ".git" if not clone_url.endswith(".git") else clone_url
+    print(f"    克隆 {clone_url}")
+    try:
+        subprocess.run(["git", "clone", "--depth", "1", clone_url, str(tmp)],
+                       check=True, capture_output=True, timeout=CLONE_TIMEOUT)
+    except subprocess.CalledProcessError as e:
+        hint = "（镜像失败可试 --no-mirror 直连）" if mirror and not no_mirror else ""
+        sys.exit(f"错误：克隆失败{hint}\n{e.stderr.decode(errors='replace').strip()}")
+    except subprocess.TimeoutExpired:
+        sys.exit("错误：克隆超时")
+    # 权威校验：克隆到的 HEAD 必须与 GitHub API 一致（防镜像篡改/缓存滞后）
+    head = subprocess.run(["git", "-C", str(tmp), "rev-parse", "HEAD"],
+                          check=True, capture_output=True, text=True).stdout.strip()
+    expect = upstream_head(meta)
+    if head != expect:
+        shutil.rmtree(tmp, ignore_errors=True)
+        sys.exit(f"错误：克隆 HEAD {head[:8]} 与 API 权威 HEAD {expect[:8]} 不一致，弃用本次克隆")
+    return tmp
+
+
+def glob_match(rel_posix, pattern):
+    """支持 ** 跨目录的 glob 匹配（fnmatch 不认识 **，且 '**/*.md' 匹配不到顶层文件）。"""
+    regex, i, n = [], 0, len(pattern)
+    while i < n:
+        c = pattern[i]
+        if c == '*':
+            if pattern[i:i + 2] == '**':
+                regex.append('.*')
+                i += 2
+                if i < n and pattern[i] == '/':
+                    i += 1  # '**/' 吞掉斜杠，使 '**/*.md' 也能匹配顶层文件
+            else:
+                regex.append('[^/]*')
+                i += 1
+        elif c == '?':
+            regex.append('[^/]')
+            i += 1
+        else:
+            regex.append(re.escape(c))
+            i += 1
+    return re.fullmatch(''.join(regex), rel_posix) is not None
+
+
+def replay_replacements(target: Path, replacements):
+    """在替换后的目录里重放机械路径改写（幂等：改写后 find 串不再存在）。"""
+    hit_files = set()
+    for rep in replacements or []:
+        pattern, find, replace = rep["glob"], rep["find"], rep["replace"]
+        for f in target.rglob("*"):
+            if not f.is_file() or not glob_match(f.relative_to(target).as_posix(), pattern):
+                continue
+            try:
+                text = f.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue  # 二进制文件跳过
+            if find in text:
+                f.write_text(text.replace(find, replace), encoding="utf-8")
+                hit_files.add(f.relative_to(target).as_posix())
+    return sorted(hit_files)
+
+
+def cmd_update(names, no_mirror):
+    targets = discover([] if names == ["--all"] else names)
+    if not targets:
+        sys.exit("错误：没有指定要更新的插件（用 update <name>... 或 update --all）")
+    for plugin_dir, meta in targets:
+        print(f"▶ 更新 {meta['name']} ← {meta['upstream_repo']}")
+        src_root = clone_upstream(meta, no_mirror)
+        src = src_root / meta["upstream_path"]
+        if not src.is_dir():
+            shutil.rmtree(src_root, ignore_errors=True)
+            sys.exit(f"错误：上游不存在 {meta['upstream_path']}，检查 upstream.json")
+
+        skill_dir = Path(meta["upstream_path"]).name
+        target = plugin_dir / "skills" / skill_dir
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(src, target)
+        for extra in meta.get("copy_extra", []):
+            extra_src = src_root / extra
+            if extra_src.is_file():
+                shutil.copy2(extra_src, target / extra_src.name)
+
+        changed = replay_replacements(target, meta.get("replacements"))
+
+        latest_sha, _, _ = upstream_latest_for_path(meta)
+        meta["vendored_sha"] = latest_sha
+        meta["vendored_date"] = datetime.date.today().isoformat()
+        with open(plugin_dir / "upstream.json", "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        shutil.rmtree(src_root, ignore_errors=True)
+
+        files = sum(1 for _ in target.rglob("*") if _.is_file())
+        print(f"    ✓ 整目录替换 skills/{skill_dir}/（{files} 个文件），记录上游 {latest_sha[:8]}")
+        print(f"    ✓ 路径改写命中：{', '.join(changed) if changed else '（无）'}")
+
+    validate_manifests()
+
+
+def validate_manifests():
+    """更新后自检：plugin.json 可解析 + 与 marketplace.json 注册项逐字一致（防漂移）。"""
+    with open(REPO_ROOT / ".claude-plugin" / "marketplace.json", encoding="utf-8") as f:
+        registry = {p["name"]: p for p in json.load(f)["plugins"]}
+    for plugin_dir, meta in discover():
+        with open(plugin_dir / ".claude-plugin" / "plugin.json", encoding="utf-8") as f:
+            plugin = json.load(f)
+        name = plugin["name"]
+        if name not in registry:
+            print(f"    ⚠ {name} 未注册进 marketplace.json")
+        elif plugin["version"] != registry[name]["version"] \
+                or plugin["description"] != registry[name]["description"]:
+            print(f"    ⚠ {name} 的 version/description 与 marketplace.json 不一致，须逐字同步")
+    print("✓ 清单自检完成")
+
+
+def cmd_diff(names, no_mirror):
+    """核对插件内容是否 = 上游原版 + 已声明改写（replacements 重放到上游副本再比对）。
+    报差异即存在未登记的手改（下次 update 会冲掉）或上游已更新（该跑 update）。"""
+    bad = 0
+    for plugin_dir, meta in discover(set(names) if names else None):
+        skill_dir = Path(meta["upstream_path"]).name
+        target = plugin_dir / "skills" / skill_dir
+        if not target.is_dir():
+            print(f"✗ {meta['name']}：缺 skills/{skill_dir}/，先 update")
+            bad += 1
+            continue
+        print(f"▶ 核对 {meta['name']}：内容 ?= 上游 {meta.get('vendored_sha', '?')[:8]} + 已声明改写")
+        src_root = clone_upstream(meta, no_mirror)
+        src = src_root / meta["upstream_path"]
+        for extra in meta.get("copy_extra", []):  # copy_extra 并进上游副本，不算差异
+            p = src_root / extra
+            if p.is_file():
+                shutil.copy2(p, src / p.name)
+        replay_replacements(src, meta.get("replacements"))
+        result = subprocess.run(
+            ["diff", "-rq", "-x", "__pycache__", "-x", ".DS_Store", str(src), str(target)],
+            capture_output=True, text=True)
+        if result.returncode == 0:
+            print("    ✓ 零差异")
+        else:
+            bad += 1
+            print("    ✗ 有差异（未登记的手改，update 会冲掉；或上游已更新，跑 update）：")
+            for line in result.stdout.splitlines():
+                print("      " + line)
+        shutil.rmtree(src_root, ignore_errors=True)
+    sys.exit(1 if bad else 0)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="第三方收录插件的上游同步工具")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list", help="列出所有收录插件（不联网）")
+    p_check = sub.add_parser("check", help="联网查上游是否有更新")
+    p_check.add_argument("names", nargs="*", help="插件名，缺省查全部")
+    p_update = sub.add_parser("update", help="拉上游整目录替换")
+    p_update.add_argument("names", nargs="+", help="插件名，或 --all")
+    p_update.add_argument("--no-mirror", action="store_true", help="绕过镜像直连克隆")
+    p_diff = sub.add_parser("diff", help="核对内容 ?= 上游 + 已声明改写（查未登记手改）")
+    p_diff.add_argument("names", nargs="*", help="插件名，缺省查全部")
+    p_diff.add_argument("--no-mirror", action="store_true", help="绕过镜像直连克隆")
+    args = parser.parse_args()
+
+    if args.cmd == "list":
+        cmd_list()
+    elif args.cmd == "check":
+        cmd_check(set(args.names))
+    elif args.cmd == "update":
+        cmd_update(args.names, args.no_mirror)
+    elif args.cmd == "diff":
+        cmd_diff(args.names, args.no_mirror)
+
+
+if __name__ == "__main__":
+    main()

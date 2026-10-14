@@ -1,0 +1,22 @@
+{
+  "name": "ui-ux-pro-max",
+  "upstream_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "upstream_repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "upstream_ref": "main",
+  "upstream_path": ".claude/skills/ui-ux-pro-max",
+  "license": "MIT",
+  "vendored_sha": "477bcb28c9812b385cb51a4605ddf30d7b2266e2",
+  "vendored_date": "2026-10-14",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "replacements": [
+    {
+      "glob": "**/*",
+      "find": "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max",
+      "replace": "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max"
+    }
+  ],
+  "notes": "上游仓库 .claude/skills/ 下另有 6 个姊妹 skill（design/banner-design/ui-styling/brand/slides/design-system）。按『每个第三方 skill 单独插件』约定：如需引入，各自新建独立插件，upstream.json 的 upstream_path 指到对应子目录即可，scripts/upstream.py 无需改动。"
+}

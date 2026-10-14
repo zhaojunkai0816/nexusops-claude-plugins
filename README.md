@@ -41,6 +41,20 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 既有插件的 vendor 增补：`code-review` += code-review-skill（awesome-skills 审查清单库）、`code-review-graph` += 4 个图谱配套 skill（debug-issue / explore-codebase / refactor-safely / review-changes）、`changelog` += git-log-to-daily-report（日报/工时）。**不收录** skill-creator——官方 marketplace 已有同名插件，避免双份。
 
+**2026-10 起新约定：新收第三方 skill 一律单独插件**（不再往既有插件里塞）。每个收录插件目录放一个 `upstream.json`，记录"代码抄自哪个上游仓库哪个子目录、哪次提交"，以及唯一的本地适配（路径改写规则）；上游同步用 `scripts/upstream.py`：
+
+```bash
+python3 scripts/upstream.py check                  # 查所有收录插件的上游有没有新版本
+python3 scripts/upstream.py diff <plugin-name>     # 核对内容 = 上游 + 已声明改写（查未登记手改）
+python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录替换，自动重放路径改写
+```
+
+收录边界：上游**内容**（SKILL.md 正文 / references / data / 脚本逻辑）禁改；**配置**适配（装载路径、frontmatter 可见性等）允许，但必须走 `upstream.json` 的 `replacements` 声明（update 自动重放）或放插件层文件——未登记的手改会被 update 冲掉。
+
+| 收录插件 | 上游 | 说明 |
+| --- | --- | --- |
+| [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计智能：可搜索设计数据库（84 风格/192 配色/74 字体搭配/98 UX 准则 ×22 技术栈），`search.py --design-system` 产设计系统/`--domain` 深查/`--stack` 落地指南；设计知识查询归它，产品设计流程归 product-design，前端编码规范归 react |
+
 ### 敏捷交付命令 + 角色 agent 集
 
 | 插件 | 说明 |
