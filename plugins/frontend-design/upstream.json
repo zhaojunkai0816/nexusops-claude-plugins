@@ -1,0 +1,14 @@
+{
+  "name": "frontend-design",
+  "upstream_url": "https://github.com/anthropics/skills",
+  "upstream_repo": "anthropics/skills",
+  "upstream_ref": "main",
+  "upstream_path": "skills/frontend-design",
+  "license": "Apache-2.0",
+  "vendored_sha": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
+  "vendored_date": "2026-10-14",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [],
+  "replacements": [],
+  "notes": "无配置适配，SKILL.md 与 LICENSE.txt 保持上游原样。frontmatter 可见性（user-invocable 等）不自动套用本仓库约定，由用户明确指定后才加 replacements（2026-10-14 约定）。上游 anthropics/skills 同仓库还有 docx/pdf/pptx/xlsx 等官方 skill，如需引入各自新建独立插件。"
+}

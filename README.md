@@ -54,6 +54,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | 收录插件 | 上游 | 说明 |
 | --- | --- | --- |
 | [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计智能：可搜索设计数据库（84 风格/192 配色/74 字体搭配/98 UX 准则 ×22 技术栈），`search.py --design-system` 产设计系统/`--domain` 深查/`--stack` 落地指南；设计知识查询归它，产品设计流程归 product-design，前端编码规范归 react |
+| [frontend-design](plugins/frontend-design/) | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方） | 前端设计美学：先定大胆美学方向再动手，字体/配色/动效/构图/氛围五抓手，避千篇一律 AI 味审美；原样收录零适配（可见性等配置由用户指定）；"有设计感"归它，设计知识查询归 ui-ux-pro-max，前端编码规范归 react |
 
 ### 敏捷交付命令 + 角色 agent 集
 

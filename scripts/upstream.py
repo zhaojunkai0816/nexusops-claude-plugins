@@ -34,6 +34,7 @@
 import argparse
 import datetime
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -68,7 +69,11 @@ def discover(names=None):
 
 
 def api_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "nexusops-upstream-sync"})
+    headers = {"User-Agent": "nexusops-upstream-sync"}
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"  # 未认证 60 次/时易限流，配 token 提到 5000
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=API_TIMEOUT) as resp:
             return json.load(resp)
@@ -149,7 +154,11 @@ def clone_upstream(meta, no_mirror):
     # 权威校验：克隆到的 HEAD 必须与 GitHub API 一致（防镜像篡改/缓存滞后）
     head = subprocess.run(["git", "-C", str(tmp), "rev-parse", "HEAD"],
                           check=True, capture_output=True, text=True).stdout.strip()
-    expect = upstream_head(meta)
+    try:
+        expect = upstream_head(meta)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)  # 校验失败也清理克隆副本
+        raise
     if head != expect:
         shutil.rmtree(tmp, ignore_errors=True)
         sys.exit(f"错误：克隆 HEAD {head[:8]} 与 API 权威 HEAD {expect[:8]} 不一致，弃用本次克隆")

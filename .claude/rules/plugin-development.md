@@ -75,9 +75,11 @@ plugins/<name>/
 - **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`，kebab-case），**禁**塞进既有自研插件（历史存量如 code-review 里的 code-review-skill 保留不动，新增一律单独）。原因：上游同步是**整目录替换**，混装会把上游内容和自研内容耦死，单独插件才能一键无损更新、版本独立演进。
 - **收录 = 整目录原样拷贝，内容禁改**。上游真相源 = SKILL.md 正文指令、references、data、脚本逻辑——**禁**改写、删减、翻译、"顺手优化"。
 - **配置允许改，用于适配插件仓库形态**（如装载路径指向、frontmatter 的 `user-invocable`/`allowed-tools` 按本仓库 skill 可见性规范调整、平台差异字段）。两条纪律：①能表达成机械替换的（路径改写如 `${CLAUDE_PLUGIN_ROOT}/.claude/skills/x` → `${CLAUDE_PLUGIN_ROOT}/skills/x`、frontmatter 加一行）必须声明在 `upstream.json` 的 `replacements`（glob + find + replace）——`update` 时自动重放，永不被上游覆盖；②`replacements` 表达不了的适配放**插件层**承载（`plugin.json`、插件级 hooks、插件 README），不进 `skills/<上游skill>/` 目录——整目录替换只动 skill 目录。**禁**手改 skill 目录内文件又不登记：下次 `upstream.py update` 直接冲掉。
+- **可见性配置由用户指定，不自动套用**：收录第三方 skill 时**禁**自作主张给 frontmatter 加 `user-invocable` 等本仓库约定字段——默认保持上游原样（`replacements` 为空），用户明确要求后才加（2026-10-14）。
 - **目录必备 `upstream.json`**（本仓库自定义登记文件，Claude Code 不解析）：上游 `upstream_repo`/`upstream_ref`/`upstream_path`、`vendored_sha`（**path 级最新 commit，不是仓库 HEAD**——上游别的文件变动不算"有更新"）、`vendored_date`、`mirror`、`copy_extra`（如 LICENSE，保留上游署名/许可证合规）、`replacements`。
 - **上游同步只用 `scripts/upstream.py`**：`check`（联网对比，有更新 exit 1，可接 cron/CI）/ `update <name>|--all`（镜像克隆 → GitHub API 权威 HEAD 校验 → 整目录替换 → 重放 replacements → 刷新 upstream.json → 清单防漂移自检）/ `diff`（核对内容 ?= 上游 + 已声明改写，抓未登记手改）。**禁**手工下载/复制覆盖——绕过 SHA 记录和路径改写，与下次 update 冲突。
 - **更新后同步发版**：bump `plugin.json` 的 `version` + `marketplace.json` 对应项（逐字一致），README 分工说明如有变化一并改。
+- **署名尊重上游**：收录插件 `plugin.json` 的 `author` 必须署**上游作者**（公司名或 GitHub 用户名，附上游 URL），**禁**署自己/团队——代码是别人的，我们的工作只是收录与配置适配；LICENSE 必须随 skill 目录保留。
 - **分工写清楚**：插件 README 和 `plugin.json` description 里写明本插件管什么、与哪些自研插件分工（上游能力关键词 + 中文分工说明），防止与自研方法论插件职责重叠。
 
 ## 四、配置与代码分离（凭据隔离）
@@ -142,7 +144,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - [ ] 凭据（若有）放 `~/.claude/`，插件代码不存 key，文档用占位符。
 - [ ] 可配置行为：凭据用 `~/.claude/.env`（source），复杂配置用 `.claude/<plugin>.yaml`（Python pyyaml）；配置缺失/disabled 静默退出。
 - [ ] hook 脚本失败静默 exit 0，不阻塞 Claude（hook 型）。
-- [ ] 收录插件（有 upstream.json）：`vendored_sha` 是 path 级 commit；`python3 scripts/upstream.py diff <name>` 报零差异（内容 = 上游 + 已声明改写，无未登记手改）；`check <name>` 报"已是上游最新"；上游有更新时先 `update` 再 bump version 同步 marketplace.json。
+- [ ] 收录插件（有 upstream.json）：`vendored_sha` 是 path 级 commit；`python3 scripts/upstream.py diff <name>` 报零差异（内容 = 上游 + 已声明改写，无未登记手改）；`check <name>` 报"已是上游最新"；`plugin.json` 的 `author` 署上游作者（公司/GitHub 名 + URL），LICENSE 保留；上游有更新时先 `update` 再 bump version 同步 marketplace.json。
 - [ ] dev 开发完合 master，push 两分支。
 - [ ] 提交前扫凭据残留；commit 无 AI 署名。
 - [ ] 改动 push 后告诉用户重启 Claude 才生效。
