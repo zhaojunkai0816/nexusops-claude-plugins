@@ -61,4 +61,4 @@ pytest -v --gherkin-terminal-reporter
 
 - 只影响 BDD 用例的 hook/marker 逻辑 → BDD 所在目录的 conftest（`tests/scenario/conftest.py` 或 feature 的 `scenario/conftest.py`）。
 - 全局报告类（cucumberjson 配置在 CLI/ini）不受 conftest 影响。
-- 注意仓库规则：session 级 fixture 只在根 conftest 定义，BDD 目录 conftest 只放 BDD 专属逻辑（[pytest-test-structure.md](../../../api-test-method/references/pytest-test-structure.md)）。
+- 注意仓库规则：session 级 fixture 只在根 conftest 定义，BDD 目录 conftest 只放 BDD 专属逻辑（[pytest-test-structure.md](../../api-test-method/references/pytest-test-structure.md)）。
