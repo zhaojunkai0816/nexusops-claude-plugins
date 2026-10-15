@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
+  "name": "antd",
+  "version": "0.1.0",
+  "description": "antd 组件知识 CLI skill（收录自 ant-design/ant-design-cli，MIT，scripts/upstream.py 管上游同步）：@ant-design/cli 离线组件知识查询与项目诊断——写码前查 API（info props/demo 可运行示例/semantic 语义样式/token 设计变量/design.md 设计语言）、全量文档 doc、组件清单 list、跨版本迁移 migrate（--apply 产 agent 迁移提示）与 changelog 区间对比、项目诊断 doctor（React 兼容/重复安装/peer 依赖/SSR/babel 插件等 10 项）/env 环境快照/usage 用量统计/lint（废弃 API/a11y/性能）、bug 反馈 bug·bug-cli（先预览经用户确认再提交）、CLI 自升级 upgrade；知识快照覆盖 antd v3-v6（55+ 小版本），--version 对齐项目版本，--format json 结构化输出。插件级 .mcp.json 注册 antd MCP（npx -y @ant-design/cli mcp，8 工具 2 提示词，MCP 配置详见插件 docs/mcp.md）。管 antd 知识查询/诊断/迁移；React 编码方法论与 antd 静态方法 lint 红线归 react 插件",
+  "author": {
+    "name": "Ant Design",
+    "url": "https://github.com/ant-design"
+  }
+}

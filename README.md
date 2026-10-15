@@ -55,6 +55,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | --- | --- | --- |
 | [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计 skill 家族（skills_root 整目录同步，上游新增 skill 自动跟上）：主 skill 可搜索设计数据库（84 风格/192 配色/74 字体搭配/98 UX 准则 ×22 技术栈），`search.py --design-system` 产设计系统/`--domain` 深查/`--stack` 落地指南；姊妹 skill design-system（三层令牌+组件规格）/ui-styling（shadcn+Tailwind）/design（logo/CIP/横幅等物料）/brand/slides/banner-design；设计知识查询归它，产品设计流程归 product-design，前端编码规范归 react |
 | [frontend-design](plugins/frontend-design/) | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方） | 前端设计美学：先定大胆美学方向再动手，字体/配色/动效/构图/氛围五抓手，避千篇一律 AI 味审美；原样收录零适配（可见性等配置由用户指定）；"有设计感"归它，设计知识查询归 ui-ux-pro-max，前端编码规范归 react |
+| [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI skill：`@ant-design/cli` 离线知识快照（antd v3-v6）——写码前查 API（info/demo/semantic/token/design.md）、doc/list 全量文档与组件清单、migrate 跨版本迁移 + changelog 对比、doctor/env/usage/lint 项目诊断、bug 反馈预览确认后提交；插件级 .mcp.json 内置官方 antd MCP（`npx @ant-design/cli mcp`，8 工具 2 提示词，配置变体见插件 docs/mcp.md）。管 antd 知识查询/诊断/迁移，React 编码方法论归 react |
 
 ### 敏捷交付命令 + 角色 agent 集
 
