@@ -33,7 +33,7 @@ tests/
 - **`__init__.py` + 模块级 `conftest.py`**：每个 epic / feature / api / scenario 目录放空 `__init__.py`（包化）；需要 feature 级 fixture / hook 时在该 feature 建子目录级 `conftest.py`。
 - **api/**：单接口测试。一个接口（或一组紧密动作）一个文件。
 - **scenario/**：跨接口业务流程（多接口编排出一条业务链路）。一个场景一个文件。
-- **跨 feature / 跨 epic 的 bdd 流程**仍放 `tests/flow/`（见 `pytest-bdd-flow-test` skill）；feature 内的跨接口流程放该 feature 的 `scenario/`。
+- **跨 feature / 跨 epic 的 bdd 流程**放 `tests/scenario/`（见 `pytest-bdd` skill）；feature 内的跨接口流程放该 feature 的 `scenario/`。
 
 ## 三、AO 四层是跨 epic 共享基建，不搬进 epic
 
@@ -71,7 +71,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 
 - [ ] tests/ 按 epic_*/feature_*/ 组织，镜像 requirements，未按后端分。
 - [ ] 目录全 snake_case，无连字符；epic/feature 文件夹命名对应 requirements。
-- [ ] feature 下 api/（单接口）+ scenario/（跨接口流程）分离；跨 epic 流程放 tests/flow/。
+- [ ] feature 下 api/（单接口）+ scenario/（跨接口流程）分离；跨 epic 流程放 tests/scenario/。
 - [ ] 每目录有 `__init__.py`；feature 级 fixture 放该 feature conftest。
 - [ ] AO 四层留在测试仓根，未搬进 epic/feature。
 - [ ] session 级登录/客户端在根 conftest，未在子 conftest 重复定义。

@@ -14,7 +14,7 @@ description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖
 | 测 | 不测 |
 | --- | --- |
 | `utils/`（或等价基础设施包）纯逻辑：断言辅助 / fake 数据 / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染 | API 接口测试（→ `pytest:pytest-api-dev`） |
-| API 客户端的纯函数：结果解析 / 是否重试 / token 刷新 / 脱敏辅助 | 业务流程测试（未来 `tests/flow/`） |
+| API 客户端的纯函数：结果解析 / 是否重试 / token 刷新 / 脱敏辅助 | 业务流程测试（`tests/scenario/`，查 `pytest:pytest-bdd`） |
 | 通用 model 的语义（如结果对象的字段语义） | 需要真后端的链路（AO/Service 联网） |
 
 **判定标准**：能在进程内 import + 调用、不依赖真后端 → 单测。需要 HTTP / 后端 → API 测试。

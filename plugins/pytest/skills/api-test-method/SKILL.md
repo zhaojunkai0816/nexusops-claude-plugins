@@ -68,7 +68,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 - `pytest-api-dev` —— 接口测试开发全流程：搭四层基建 → 八步法设计用例 → Allure 装饰出报告（+4 份接口类型指引 references）。
 - `pytest-ao-architecture-reviewer` —— 审查测试代码是否符合四层架构（signal→验证→失败症状清单）。
-- `pytest-bdd-flow-test` —— pytest-bdd（Gherkin）业务流程测试。
+- `pytest-bdd` —— pytest-bdd（Gherkin）业务流程测试。
 - `pytest-unit-test` —— 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率。
 
 **周边（同插件非 skill）**：PostToolUse lint hook（P01-P12 机械规则，落盘 `.py` 自动查）。

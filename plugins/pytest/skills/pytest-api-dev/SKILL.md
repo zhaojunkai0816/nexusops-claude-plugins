@@ -1,6 +1,6 @@
 ---
 name: pytest-api-dev
-description: pytest 接口测试开发全流程：搭 AO 四层脚手架（AO/Service/Factory/Model + fixture 装配）、八步推导法设计用例（正向/负向/批量/边界，从后端校验链反推）、Allure 装饰与报告。当用户要「搭分层骨架/写 AO/写 Service/写 Factory/写 Model/新建测试模块/加接口/给接口写测试/覆盖所有校验场景/逆向后端校验链/测一个新 Controller/端到端接入新接口/加 allure 装饰器/写 epic feature story/参数化标题/拆 step/attach 报文/生成查看报告」，或提到 AO 四层架构、新接口接入时使用。硬约束（四层边界/断言纪律/Allure 规范/建模规范）在 pytest:api-test-method 的 references。不要用于：BDD 业务流程测试（查 pytest:pytest-bdd-flow-test）、utils 单测（查 pytest:pytest-unit-test）、测试代码架构审查（查 pytest:pytest-ao-architecture-reviewer）。
+description: pytest 接口测试开发全流程：搭 AO 四层脚手架（AO/Service/Factory/Model + fixture 装配）、八步推导法设计用例（正向/负向/批量/边界，从后端校验链反推）、Allure 装饰与报告。当用户要「搭分层骨架/写 AO/写 Service/写 Factory/写 Model/新建测试模块/加接口/给接口写测试/覆盖所有校验场景/逆向后端校验链/测一个新 Controller/端到端接入新接口/加 allure 装饰器/写 epic feature story/参数化标题/拆 step/attach 报文/生成查看报告」，或提到 AO 四层架构、新接口接入时使用。硬约束（四层边界/断言纪律/Allure 规范/建模规范）在 pytest:api-test-method 的 references。不要用于：BDD 业务流程测试（查 pytest:pytest-bdd）、utils 单测（查 pytest:pytest-unit-test）、测试代码架构审查（查 pytest:pytest-ao-architecture-reviewer）。
 ---
 
 # pytest-api-dev —— 接口测试开发全流程
@@ -15,7 +15,7 @@ description: pytest 接口测试开发全流程：搭 AO 四层脚手架（AO/Se
 | 二、设计用例 | 八步推导法（正/负/批量/边界）+ 4 份接口类型指引 | 下文「二」+ [references](references/) |
 | 三、装饰与验收 | Allure 装饰 → 本地冒烟 → 真机 → 报告 | 下文「三」 |
 
-> 其他场景：审查测试代码 → `pytest:pytest-ao-architecture-reviewer`；BDD 流程测试 → `pytest:pytest-bdd-flow-test`；utils 单测 → `pytest:pytest-unit-test`。
+> 其他场景：审查测试代码 → `pytest:pytest-ao-architecture-reviewer`；BDD 流程测试 → `pytest:pytest-bdd`；utils 单测 → `pytest:pytest-unit-test`。
 
 ## 🚨 项目硬约定（搭之前必读，按项目实际确认）
 

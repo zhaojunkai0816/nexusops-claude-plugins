@@ -27,7 +27,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱 + PostToolUse lint hook 两档分流（B 档强修：antd 静态方法 / Snowflake ID / @reference 别名；W 档提醒：硬编码色值 / Tailwind 原生色阶 / 布局 px；scoped css 前缀须项目 .claude/react.yaml css_prefix 配置未配置不查，落盘 .tsx/.ts/.css 自动查 8 条机械规则）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "0.6.0"
+      "version": "0.7.0"
     },
     {
       "name": "devops",
@@ -45,7 +45,7 @@
       "name": "pytest",
       "source": "./plugins/pytest",
       "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查 + PostToolUse lint hook 两档分流（B 档强修：标签混用 / AO 四层红线 / 手写 attach 等；W 档提醒：allure 注解完备 / 200 判成功 / 目录连字符 / Model 基类——依赖项目采用前提的规则不强拦，落盘 .py 自动查 12 条机械规则）。跨项目适用，由 agile-dev 开发 agent 加载",
-      "version": "0.6.0"
+      "version": "0.7.0"
     },
     {
       "name": "playwright",
