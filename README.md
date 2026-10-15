@@ -11,6 +11,8 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [bark-notify](plugins/bark-notify/) | Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API） |
 | [code-review-graph](plugins/code-review-graph/) | code-review-graph 图谱全套（hook + skill）：git post-commit hook 提交即增量更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + **code-review-graph 使用手册 skill**（30 个 MCP 工具选型/参数/陷阱 + 六大工作流 + **接入自理**——agent 确认后自装 CLI/配 .mcp.json+.mcp.json.example/register+build/装 hook，不甩用户 + CLI 参考 + FAQ 含上游 install 残留清理；agent 查图谱的方法论真相源），依赖项目已建图谱 |
 
+| [yuque](plugins/yuque/) | 语雀官方 MCP 接入（MCP 型，零 skill：.mcp.json 注册官方 yuque-mcp，npx -y 免安装）；token 不进插件仓库——${YUQUE_PERSONAL_TOKEN} 展开引用、真实 token 放 ~/.claude/.env（变量名 YUQUE_PERSONAL_TOKEN 源码核实，YUQUE_TOKEN 无效）。管语雀 MCP 通道，个人知识流水归 yuque-personal（独立 marketplace） |
+
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
 每个原子插件聚焦一种能力，含 agent（执行者，独立可调）+ 方法论 skill + 通用规范 skill/reference（去耦后跨项目适用）。agent 只引用项目本地 rules、不自带规则内容、不硬编码项目专属引用；通用规范进 skill/reference，项目专属规则留项目本地 .claude/rules/。各 agent 亦被 agile-dev 命令调度（design/dev，命名空间区分不冲突）。
@@ -141,7 +143,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "antd@nexusops-plugins": true,
     "vercel-composition-patterns@nexusops-plugins": true,
     "vercel-react-best-practices@nexusops-plugins": true,
-    "playwright-cli@nexusops-plugins": true
+    "playwright-cli@nexusops-plugins": true,
+    "yuque@nexusops-plugins": true
   }
 }
 ```

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "yuque",
+  "version": "0.1.0",
+  "description": "语雀官方 MCP 接入插件（MCP 型，零 skill 零 hook）：插件级 .mcp.json 注册官方 yuque-mcp（yuque/yuque-mcp-server，MIT，npx -y 免全局安装），语雀知识库/文档/小记/TOC/检索直达 AI 助手；凭据隔离——token 不进插件仓库，.mcp.json 经 ${YUQUE_PERSONAL_TOKEN} 展开引用，真实 token 放 ~/.claude/.env（https://www.yuque.com/settings/tokens 签发）；注意环境变量名是 YUQUE_PERSONAL_TOKEN（源码核实），YUQUE_TOKEN 无效。管语雀 MCP 通道；个人知识流水（日报/摘要/风格提取）归 yuque-personal 插件（独立 marketplace）",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}
