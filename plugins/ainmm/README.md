@@ -26,7 +26,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | command | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检全局观测台账、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估 + 提升（动作类，可 `/` 调）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论（全员，`user-invocable: false`，Claude 相关时自动加载）：协作契约（DbC + 置信度路由 + 8 阶段 SOP——② 注入 / ⑧ 提取 Self-Improving 学习事件钩子）/ memory 存放 / 验证门禁 Gate0-4 / known-bad-patterns 陷阱清单 / AI 署名门禁 |
-| skill | `ainmm:ainmm-self-improving` | Self-Improving 持续学习闭环（全员，`user-invocable: false`，任务收尾/沉淀相关时自动加载）：任务收尾按**五类学习事件**（verified 已验证 / refuted 被排除驳回 / insufficient 证据不足 / correction 用户纠正 / outdated 知识过时）提取沉淀，判据自判宁缺毋滥，**落既有载体零新载体**，`/ainmm:update` 效果回写三态（更新/降权/停用）+ 稳定模式升维（≥3 次提炼进 rules），SOP ② 下次注入不重走已排除路径 |
+| skill | `ainmm:ainmm-self-improving` | Self-Improving 持续学习闭环（全员，`user-invocable: false`，任务收尾/沉淀相关时自动加载）：任务收尾按**五类学习事件**（verified 已验证 / refuted 被排除驳回 / insufficient 证据不足 / correction 用户纠正 / outdated 知识过时）提取沉淀 + 重复操作识别，判据自判宁缺毋滥，**知识落既有载体零新知识载体**，`/ainmm:update` 效果回写三态（更新/降权/停用）+ 稳定模式**两型升维**（知识 ≥3 次进 rules / 重复操作 ≥3 次固化项目 skill·hook，通用的提议进插件库）+ 固化效果对账，SOP ② 下次注入不重走已排除路径、不重写已固化流程 |
 | skill | `ainmm:ainmm-docs` | 文档库结构设计方法论（**非全员，`user-invocable: false` + `disable-model-invocation: true` 禁自动加载**——init/reorg 用户确认需要后显式调用，或用户主动问 docs 结构时）：按项目产物形态给候选结构（应用 A/库 B/CLI C/纯文档 D/需求驱动/最小兜底），用户确认后落地 |
 | skill | `ainmm:ainmm-versioning` | 版本管理方法论（**非全员，禁自动加载**——init/reorg 用户确认启用版本模块后显式调用）：SemVer + 开发期 bump 纪律 + Gate0 版本门禁（check-version-bump / check-pom-version-sync），版本化交付项目用 |
 | skill | `ainmm:ainmm-observation` | 自进化观测——跑 `scripts/obs-report.py`（确定性口径）对全局台账（`~/.claude/observation/events.log`，插件级 hook 跨项目采集）出**插件库维护视角**报告（消费总览/死 skill/漏触发候选/过度触发候选，样本不足不下结论）+ 解释 §6 反馈调优建议。借鉴淘天《AI Coding 工程化》方法论 |
@@ -66,7 +66,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-4 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
 - [general.md](skills/ainmm-norms/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
 
-Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/references/self-improving.md](skills/ainmm-self-improving/references/self-improving.md)（`ainmm:ainmm-self-improving` skill，全员）——学习事件类型学五类 / 沉淀判据（必沉淀·值得·不沉淀 + 五问自检）/ 元数据纪律（有来源有边界有版本）/ 落点路由（零新载体）/ 稳定模式升维 / 注入匹配 / 效果回写三态 / 反模式正反成对。
+Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/references/self-improving.md](skills/ainmm-self-improving/references/self-improving.md)（`ainmm:ainmm-self-improving` skill，全员）——学习事件类型学五类 / 沉淀判据（必沉淀·值得·不沉淀 + 五问自检 + 操作型三条）/ 元数据纪律（有来源有边界有版本）/ 落点路由（零新知识载体）/ 两型升维（知识进 rules · 操作固化 skill/hook + 通用性路由）/ 注入匹配 / 效果回写三态 + 固化效果对账 / 反模式正反成对。
 - [memory-convention.md](skills/ainmm-norms/references/memory-convention.md) —— memory 存放全文
 - [pitfalls-layout.md](skills/ainmm-norms/references/pitfalls-layout.md) —— 陷阱三层结构约定（rules/ 红线索引 + `.claude/pitfalls/` 全集 + P0/P1/P2 分级）
 - [scripts/check-ai-signature.sh](skills/ainmm-norms/references/scripts/check-ai-signature.sh) —— AI 署名门禁（commit-msg 剥离 AI trailer，与版本无关默认装）
@@ -93,7 +93,7 @@ docs 结构全文见 [skills/ainmm-docs/references/](skills/ainmm-docs/reference
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 init 填实到项目 `.claude/rules/`，不在插件 reference 里。
 - **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
 - **观测插件级全局采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集走插件级 hook（`hooks/hooks.json` + `scripts/obs-capture.py`），装了 ainmm 的项目自动生效，数据聚合到 `~/.claude/observation/events.log`（跨项目），`ainmm:ainmm-observation` 出维护视角报告（死 skill/绕过率/过度触发）。项目侧零产物（init 不再装 `.claude/observation/` 脚手架，旧版残留由 init/update 清理）。只记聚合字段不记 prompt 明文（数据隐私红线），`AINMM_OBS_ENABLED=false` 可关。观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件）。
-- **Self-Improving 落既有载体，零新载体零新目录**：持续学习是独立 skill（`ainmm:ainmm-self-improving`，方法论）+ collaboration-contract / memory-convention 骨架携带 SOP ② 注入 / ⑧ 提取钩子（项目侧零新 rules 文件），沉淀形态就是 memory 条目与 known-bad-patterns 反例条目——与 AgentLoop「经验实体」等价但零新基建。判据宁缺毋滥（防腐第一道在入口：进度进 todo、猜测不记、能查到的不记），元数据三件套（来源/边界/版本），稳定模式（同类 ≥3 次）才升维固化进 rules（update 提示、用户确认）。与 observation 飞轮分工：observation 观测插件库（维护视角），Self-Improving 沉淀项目业务知识（项目视角），两环并行不混。
+- **Self-Improving 零新知识载体，操作固化走能力载体**：持续学习是独立 skill（`ainmm:ainmm-self-improving`，方法论）+ collaboration-contract / memory-convention 骨架携带 SOP ② 注入 / ⑧ 提取钩子（项目侧零新 rules 文件），**知识**沉淀形态就是 memory 条目与 known-bad-patterns 反例条目——与 AgentLoop「经验实体」等价但零新基建。判据宁缺毋滥（防腐第一道在入口：进度进 todo、猜测不记、能查到的不记），元数据三件套（来源/边界/版本），稳定模式（同类 ≥3 次）才升维——知识型固化进 rules（update 提示、用户确认）；**操作型固化项目 skill（语义流程）/ hook（确定性检查）**（平台既有能力载体，非项目自创文档类型；command/agent 是用户主动建的编排层不进升维路由），跨项目通用的提议进本插件库——项目环发现模式 → 插件库沉淀 → observation 台账验证，两环接成完整自循环。固化效果有对账：观测台账采集所有 Skill 触发（含项目级），固化后仍次次手写 → 修边界或降级。与 observation 飞轮分工：observation 观测插件库（维护视角），Self-Improving 沉淀项目业务知识（项目视角），两环并行不混。
 
 ## 与需求开发工作流的协作
 

@@ -41,7 +41,8 @@
 **漂移检测**：
 - **停用（过时）**：条目引用的 `file:line`/命令/路径已变（Grep 当前代码核对）→ 以现状为准修正或删除，同步索引。
 - **降权（存疑）**：条目曾被命中但用户再次纠正/不适用 → 标注存疑并修订 description 边界（**不直接删**——失败本身是知识）。
-- **升维建议**：同类学习事件沉淀出现 ≥3 次仍未提炼进 rules 自动加载层 → 列升维候选（known-bad-patterns 红线 / verification-gates 检查项）。
+- **两型升维建议**：同类沉淀出现 ≥3 次仍未升维 → 列升维候选——**知识型**提炼进 rules 自动加载层（known-bad-patterns 红线 / verification-gates 检查项）；**操作型**（重复多步流程）按选型固化项目 skill（`.claude/skills/`，语义流程）或 hook（`.claude/settings.json`，确定性检查），判定跨项目通用的提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 迁移草稿）。
+- **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 两段式边界或降级回 memory。
 
 **修正动作**：三态处置 + 升维建议全部**列清单用户确认后落盘**（沿 rules 确认红线）；索引对账随 memory 类走。
 
