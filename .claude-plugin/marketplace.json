@@ -66,10 +66,16 @@
       "version": "0.2.1"
     },
     {
+      "name": "webapp-testing",
+      "source": "./plugins/webapp-testing",
+      "description": "Web 应用交互实测引导 skill（自研，流程借鉴 CodeBuddy webapp-testing 插件）：用户说「帮我测一下这个网页/应用」时六步引导——检查项目 → 推断启动命令并确认 → 后台起服务（PID 记录/端口占用检查/就绪轮询/只清自己的进程）→ 分流（有前端走浏览器实测、纯 API 走 curl 逐接口核对）→ 登录策略（桌面环境有头模式用户手动登录，Linux 无桌面降级 cookie·token 注入或 API 登录，凭据不落盘）→ playwright-cli 实测（快照分析/逐动作截图/可选录屏）出如实报告；Smart Context Awareness 先扫对话上下文跳过已知信息、确认类问题一轮问完。管「跑起来实测出报告」；写 Playwright 测试代码归 playwright 插件，pytest 接口自动化归 pytest 插件，浏览器 CLI 操作能力归 playwright-cli 插件",
+      "version": "0.1.0"
+    },
+    {
       "name": "code-review",
       "source": "./plugins/code-review",
-      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 对抗性独立会话 / 多维度 / 深挖确认（防误报）/ 风险打分 / 证据四要素 / 分级结论 / 审查后写回（领域陷阱沉淀）。由 agile-dev 开发 agent 加载。+ code-review-skill（awesome-skills 第三方 vendor 收集，已瘦身：语言无关横切审查清单——通用缺陷模式 / 质量反模式 / 性能 / 安全 / 架构专项，与 code-review-method 互补——method 管审查流程与纪律，skill 管逐项 checklist）",
-      "version": "0.4.0"
+      "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 按规模分诊审查深度（影响半径修正）/ 对抗性独立会话 / 多维度 / 深挖确认（防误报）/ 风险打分 / 证据四要素 / 分级结论 / 审查后写回（领域陷阱沉淀）。由 agile-dev 开发 agent 加载。+ code-review-skill（awesome-skills 第三方 vendor 收集，已瘦身：语言无关横切审查清单——通用缺陷模式 / 质量反模式 / 性能 / 安全 / 架构专项，与 code-review-method 互补——method 管审查流程与纪律，skill 管逐项 checklist）",
+      "version": "0.5.0"
     },
     {
       "name": "tdd",
