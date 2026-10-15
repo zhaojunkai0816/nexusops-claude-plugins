@@ -74,8 +74,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审并自带 a11y-audit-method 审查执行清单 skill（WCAG 2.2 A/AA POUR 逐条清单+读屏走查），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:init 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
-      "version": "0.8.5"
+      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审（按 a11y:a11y-audit-method 审查执行清单跑 WCAG 2.2 A/AA POUR 逐条+读屏走查，a11y 插件已装则加载），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:init 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/a11y 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例、accessibility-specialist 已装则必载 a11y:a11y-audit-method 审查清单）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
+      "version": "0.9.0"
     },
     {
       "name": "debug",
@@ -135,6 +135,12 @@
       "name": "frontend-design",
       "source": "./plugins/frontend-design",
       "description": "前端设计美学 skill（收录自 anthropics/skills，Apache-2.0，scripts/upstream.py 管上游同步）：指导产出有辨识度、production-grade 的前端界面，避开千篇一律的 AI 味审美——先定大胆美学方向（极简/最大化/复古未来/编辑杂志/粗野主义等）再动手，落地抓五件事：有性格的字体组合（禁 Inter/Roboto/系统字体）、主色+锐利强调色而非平均分配、CSS-only 动效与页面加载编排、非对称/重叠/破格构图、背景氛围与视觉细节（渐变网格/噪点/叠层透明/定制光标），并禁紫渐变白底等 AI 通用套路。管『怎么把 UI 做得有设计感』；设计知识数据库归 ui-ux-pro-max，前端编码规范归 react，设计落地查询归 agile-dev:uiux-designer",
+      "version": "0.1.0"
+    },
+    {
+      "name": "a11y",
+      "source": "./plugins/a11y",
+      "description": "可访问性（a11y）审查方法论原子插件：a11y-audit-method skill（user-invocable: false，审 a11y 时 Claude 自动加载）——WCAG 2.2 A/AA 全量审查清单（POUR 四原则组织、每条 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷三级分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。分工：审查执行方法论归本插件；独立会话深审执行者归 agile-dev:accessibility-specialist（跨插件加载本 skill）；浏览器实操工具归 chrome-devtools-mcp 的 a11y 审查/lighthouse",
       "version": "0.1.0"
     }
   ]

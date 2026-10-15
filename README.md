@@ -27,6 +27,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [tdd](plugins/tdd/) | （纯方法论，无 agent） | tdd-method（红-绿-重构循环 + 铁律 + 反合理化清单；+ writing-good-tests（两原则/变异检查）+ green-strategies（Fake It/三角化/技术债交接，借鉴 CodeBuddy tdd-workflows）+ refactoring-triggers（量化触发器/坏味道→手法）3 个 ref）。纯方法论、与语言无关，具体写法查 java:junit / pytest 等 |
 | [debug](plugins/debug/) | （纯方法论，无 agent） | debug-method（错误三轴分类 + 排查六步 + Five Whys + 假设评分制 + 策略选择矩阵 + 栈帧分析 + 分布式调试；+ error-taxonomy/hypothesis-driven-debugging/stack-trace-analysis/distributed-debugging 4 个 ref，借鉴 CodeBuddy error-debugging + debugging-toolkit 合并改造）。纯方法论、与语言无关，修复回归测试查 tdd:tdd-method |
 | [security](plugins/security/) | backend-security-coder | secure-coding-method（攻击面防御清单：注入/输出编码/SSRF/文件/安全头与 Cookie/CSRF 五路/日志防泄漏；+ attack-surface-checklist / auth-patterns 2 个 ref（密码哈希/JWT/OAuth PKCE/会话/IDOR/限流），借鉴 CodeBuddy backend-api-security 改造）。写安全代码导向，审计归 code-review/security-review |
+| [a11y](plugins/a11y/) | （纯方法论，无 agent） | a11y-audit-method（WCAG 2.2 A/AA 审查执行清单：POUR 四原则逐条 good/bad 对照 + 读屏走查脚本（VoiceOver/NVDA）+ 缺陷三级分级 critical/serious/moderate + 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）；+ wcag-aa-checklist / screen-reader-walkthrough 2 个 ref。原 agile-dev 内 accessibility-specialist 专属清单，按原子能力分层提取）。深审执行者归 agile-dev:accessibility-specialist（跨插件加载），浏览器实操归 chrome-devtools-mcp |
 | [changelog](plugins/changelog/) | （纯 skill，无 agent） | changelog-generator（git 历史 → 分类 → 翻译成用户语言 → 过滤噪音 → Keep a Changelog / CHANGELOG_STYLE.md 自定义语气；发版说明/周报/商店文案，实操可 / 调，借鉴 CodeBuddy changelog-generator）+ git-log-to-daily-report（第三方 vendor 收集：git 提交日志 → 日报/工时统计，文件变更/行数/工作量） |
 | [db](plugins/db/) | （纯方法论，无 agent） | db-design-migration（schema 设计：选型矩阵/反规范化权衡/索引策略/多租户三模式 + 零停机迁移：Expand-Contract/NOT NULL 三步/Blue-Green 双写/回滚；+ schema-design / zero-downtime-migration 2 个 ref，PG 主 + MySQL 差异，借鉴 CodeBuddy database-migrations + database-design 改造）。补 architect 数据层深度 |
 | [incident](plugins/incident/) | （纯方法论，无 agent） | incident-response（SEV 分级 + 先止血后根因响应流程 + blameless postmortem + on-call 交接；+ runbook-template / postmortem-template / oncall-handoff 3 个 ref，根因排查衔接 debug:debug-method、行动项沉淀衔接 ainmm rules/MEMORY，借鉴 CodeBuddy incident-response） |
@@ -124,6 +125,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "tdd@nexusops-plugins": true,
     "debug@nexusops-plugins": true,
     "security@nexusops-plugins": true,
+    "a11y@nexusops-plugins": true,
     "changelog@nexusops-plugins": true,
     "db@nexusops-plugins": true,
     "incident@nexusops-plugins": true,

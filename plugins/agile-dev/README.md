@@ -37,7 +37,7 @@
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
 | [spec-reviewer](agents/spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量。两段式评审第二段（工程质量） |
-| [accessibility-specialist](agents/accessibility-specialist.md) | 可访问性专家 | `@agile-dev:accessibility-specialist` | 对照 WCAG 2.2 AA 独立审界面实现（语义化/ARIA/键盘/焦点/对比度/缩放），按 a11y-audit-method 清单（POUR 逐条 + 读屏走查）执行，每条缺陷给组件级改法 |
+| [accessibility-specialist](agents/accessibility-specialist.md) | 可访问性专家 | `@agile-dev:accessibility-specialist` | 对照 WCAG 2.2 AA 独立审界面实现（语义化/ARIA/键盘/焦点/对比度/缩放），按 `a11y:a11y-audit-method` 清单（POUR 逐条 + 读屏走查，a11y 插件已装则加载）执行，每条缺陷给组件级改法 |
 | [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对、用例设计、跑 pytest（Gate4） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
@@ -58,7 +58,7 @@
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:init` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:init` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -73,7 +73,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 可选外部 skill 依赖（增强非必需）
 
-uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**外部可选插件**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何外部插件。
+uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**外部可选插件**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。accessibility-specialist 引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）是本 marketplace 内独立插件（`/plugin install a11y@nexusops-plugins`），装了按清单执行、未装如实标注按 WCAG 通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何外部插件。
 
 ## agent 读项目 rules
 
