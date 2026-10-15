@@ -80,8 +80,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **`versioning.md`（仅 2.6 用户确认启用版本模块时生成）**：以 `ainmm:ainmm-versioning` 的 references/versioning.md 为方法论骨架（SemVer + 开发期 bump），填项目现状（当前版本号、模块结构、是否 0.y.z-SNAPSHOT 初始开发、各模块独立 bump 还是统一版本）。已有版本规范则跳过；用户确认未启用 → 整个不生成（非版本化交付项目无此约束）。
 - **`.claude/rules/known-bad-patterns.md`（红线精选 + 索引，控制在 ~100 行内）**：本文件**会话自动加载**，只放「每栈 3-5 条最致命红线 + 指向完整清单的索引」，不放陷阱全集（全集占常驻上下文不划算）。结构：① 一句话说明「完整陷阱清单在 `.claude/pitfalls/<stack>-pitfalls.md`，编码/审查涉该栈时主动读」；② 按检测到的栈，每栈挑 3-5 条「不知道就会写错、且最常踩」的红线（从对应栈插件 pitfalls reference + 项目代码库提取，`❌ 错误 → ✅ 正确 → 为什么`）；③ commit/协作/workflow 通用陷阱同样挑高频几条（来源 `ainmm:ainmm-norms` 的 `references/general.md`）。项目专属红线前与用户确认（不臆造）。**三层结构约定详见 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md。**
 - **`.claude/pitfalls/<stack>-pitfalls.md`（完整陷阱清单，按需读，不自动加载）**：放`.claude/` 根下（**不放 `rules/`**——rules/ 全量自动加载，放那就失去瘦身意义）。按检测到的技术栈，每栈一个文件（`java-pitfalls.md` / `react-pitfalls.md` / `pytest-pitfalls.md` / `general-pitfalls.md`），内容是该栈**完整**陷阱清单：以对应栈插件 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `pytest:api-test-method` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md` 为通用骨架，再**探索项目代码库发现项目专属陷阱**（Grep 项目真实的类/包/约定/踩坑，如项目特有分层依赖约束、专属工具类、已知债）填实。`❌ 错误 → ✅ 正确 → 为什么` 结构。**新增项目专属陷阱前与用户确认**。检测不到的栈不生成对应文件（不硬凑）。rules/known-bad-patterns.md 的索引指向这些文件。
-- **`collaboration-contract.md`**：纯方法论（契约四件套/置信度路由/8 阶段 SOP/偏航检测），不绑技术栈，以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底生成（可原样）。
-- **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引），直接生成。
+- **`collaboration-contract.md`**：纯方法论（契约四件套/置信度路由/8 阶段 SOP——② 含学习沉淀注入、⑧ 含 Self-Improving 学习事件提取钩子（指向 `ainmm:ainmm-self-improving` skill）/偏航检测），不绑技术栈，以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底生成（可原样）。
+- **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引 + 任务收尾学习事件提取时机），直接生成。
 
 **已有则跳过**（同 init 一贯原则，不覆盖项目既有 rules）。`--force` 才重生成。
 

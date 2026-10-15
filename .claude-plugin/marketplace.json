@@ -38,8 +38,8 @@
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 成熟度框架：init 初始化上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md，可选模块按用户确认装配非全家桶——版本规范/版本门禁仅用户确认启用版本模块的项目装、敏捷需求文档骨架（requirements/spec/backlog + .claude/rules/docs-convention.md 落点薄索引，供 agile-dev 落盘交接）仅用户确认需求驱动型项目装、库/工具/纯文档项目走通用形态）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ 插件级观测 hook 全局台账（~/.claude/observation/，跨项目聚合 skill 使用数据，项目侧零产物）+ reorg 老项目结构重组（docs 结构/版本模块均用户确认后装）+ update 增量同步漂移（含形态漂移对账：项目开始发版/跑需求经用户确认提示补装 + 旧版 docs/ainmm-docs-contents.md 迁移提议）+ ainmm-guide skill（评估 ML1-ML5 / 提升路径）+ ainmm-norms skill（协作规范，全员默认装）+ ainmm-docs / ainmm-versioning skill（docs 结构 / 版本管理，非全员禁自动加载，init/reorg 用户确认需要后才调用）+ ainmm-observation skill（自进化观测报告）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化方法论",
-      "version": "0.12.0"
+      "description": "AI Native 成熟度框架：init 初始化上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md，可选模块按用户确认装配非全家桶——版本规范/版本门禁仅用户确认启用版本模块的项目装、敏捷需求文档骨架（requirements/spec/backlog + .claude/rules/docs-convention.md 落点薄索引，供 agile-dev 落盘交接）仅用户确认需求驱动型项目装、库/工具/纯文档项目走通用形态）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）+ 插件级观测 hook 全局台账（~/.claude/observation/，跨项目聚合 skill 使用数据，项目侧零产物）+ reorg 老项目结构重组（docs 结构/版本模块均用户确认后装）+ update 增量同步漂移（含形态漂移对账：项目开始发版/跑需求经用户确认提示补装 + 旧版 docs/ainmm-docs-contents.md 迁移提议）+ ainmm-guide skill（评估 ML1-ML5 / 提升路径）+ ainmm-norms skill（协作规范，全员默认装）+ ainmm-self-improving skill（Self-Improving 持续学习闭环：任务收尾五类学习事件提取 + 落既有载体零新载体 + update 效果回写，全员）+ ainmm-docs / ainmm-versioning skill（docs 结构 / 版本管理，非全员禁自动加载，init/reorg 用户确认需要后才调用）+ ainmm-observation skill（自进化观测报告）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化 + AgentLoop 经验自进化方法论",
+      "version": "0.13.0"
     },
     {
       "name": "pytest",

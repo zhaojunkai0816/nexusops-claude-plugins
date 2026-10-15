@@ -31,6 +31,7 @@ metadata:
 ## 写入时机
 
 - **新踩坑**：**双写**——时序进 `.claude/memory/<name>.md`（+ 更新根 `MEMORY.md` 索引）+ 结构化提炼进 `known-bad-patterns.md`。
+- **任务收尾学习事件提取（Self-Improving，SOP ⑧）**：按五类学习事件（verified 已验证 / refuted 被排除驳回 / insufficient 证据不足 / correction 用户纠正 / outdated 知识过时）过一遍会话——correction 与 refuted **全量**、verified 按判据；判据与落点见 `ainmm:ainmm-self-improving` skill（refuted 沉淀的是「为什么错」的反例知识，与下条「不保留已知错误的历史 memory」不冲突——过时事实才删除）。
 - **重大架构/约定变更**：更新 memory + `AGENTS.md` 约定索引表。
 - **memory 过时**：以**现状为准**——核对代码后修正或删除，并同步根 `MEMORY.md` 索引。不保留"已知错误"的历史 memory（它会误导）。
 

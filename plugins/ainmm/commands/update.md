@@ -1,6 +1,6 @@
 ---
-description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料重新对齐：同步 memory（位置漂移/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md/CLAUDE.md、体检 ainmm 插件自己的 reference（交叉链接/README 表格/出处/体量）。当用户要『更新上下文/同步 memory/整理 rules/更新 AGENTS.md CLAUDE.md/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
-argument-hint: "[--only memory|rules|docs|agents|claude|observation|plugin-refs] [--dry-run]"
+description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料重新对齐：同步 memory（位置漂移/frontmatter/索引对账）、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用三态 + 升维建议）、整理 docs、更新 AGENTS.md/CLAUDE.md、体检 ainmm 插件自己的 reference（交叉链接/README 表格/出处/体量）。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
+argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
@@ -26,6 +26,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 **A. 消费者项目上下文类**：
 - **memory**：`.claude/memory/*.md` 正文 + 索引（根 `MEMORY.md`，若不在根而在 `.claude/memory/` 则识别为位置漂移）；正文 frontmatter 三字段（name/description/metadata.type）是否齐；索引↔正文对账（孤儿正文、悬空索引）。
 - **rules**：`.claude/rules/*.md`（无该目录则跳过）；判每条是否仍指向项目现状存在的东西（过时检测靠 Grep 当前代码，**不读 rules 内容当通用知识**）；探索代码库发现新踩坑/新约定未被覆盖则提议新增、发现重复提议合并。**形态漂移**：无 `versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 发版 tag / deploy 发版流水线 / 多模块版本依赖）→ **AskUserQuestion 问用户是否补装版本模块**（信号作推荐，同 `/ainmm:init` 2.5 收集 + 2.6 确认），用户确认才落地；已装 `versioning.md` 但项目已明确停发版/纯文档化 → 提议退场（移除 rules + 版本门禁脚本 + pre-commit 版本行）。**所有加减改动修改前与用户确认**——rules 是项目自定真相源，update 提议、用户认可才落盘。
+- **self-improving（学习沉淀效果回写）**：`.claude/memory/*.md` 与 rules 里的学习类沉淀条目按三态对账——引用的 file:line/命令/路径是否仍成立（失效→停用）、命中后不适用/被再次纠正（→降权，标注存疑修订边界）、同类沉淀出现 ≥3 次未提炼进 rules 自动加载层（→升维建议）；判据见 `ainmm:ainmm-self-improving` skill 的 self-improving.md §7。
 - **docs**：`docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录）；有无孤儿、有无 `docs/README.md` 索引；AGENTS.md「目录结构」段的文档落点约定与实际 `docs/` 结构是否对账（落点约定仅需求驱动形态有；通用形态只对账目录描述与实际一致，新增 epic/feature 但 AGENTS.md 没更新 → 漂移）。**文档形态漂移**：通用形态项目（无落点约定）新出现 `docs/requirements/` 等需求流目录 → 项目开始跑需求工作流了，**AskUserQuestion 问用户是否补装文档骨架**（docs 结构候选 + 确认，同 init 2.6 Q1，`ainmm:ainmm-docs` 禁自动加载需显式调用），用户确认后补落点约定 + `.claude/rules/docs-convention.md`。
 - **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。
 - **claude**：根 `CLAUDE.md`——若存在且内容重复 AGENTS.md，改为指向（详见 [update-checklist.md](references/update-checklist.md)）；若不存在且 AGENTS.md 已建，可选建最小指向版。
@@ -48,6 +49,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 **消费者类**：
 - memory：补 frontmatter、修正索引、合并/删孤儿、位置漂移迁移到统一约定（根 `MEMORY.md` 索引 + `.claude/memory/` 正文）。
 - rules：**提议加新/移除过时/合并重复，每项修改前与用户确认**才落盘（rules 是项目自定真相源，update 提议不自动改）。
+- self-improving：三态处置（有效保留/存疑修订/过时清理）与升维建议**列清单用户确认**才落盘（沿 rules 确认红线）。
 - docs：补 `docs/README.md` 索引、标记孤儿，不删第三方参考目录；AGENTS.md「目录结构」段的文档落点与实际结构对账——新增 epic/feature 等结构漂移用扫到的实际目录结构更新 AGENTS.md 对应段（机械同步，非语义改动，可自动修）；文档形态漂移（通用形态项目出现需求流目录）→ 提议补落点约定 + docs-convention.md，用户确认后落盘。
 - agents：用扫到的当前现状修正 AGENTS.md 过时段落（技术栈/目录/约定漂移），保持"地图而非手册"体量。
 - claude：若 AGENTS.md 已建而 CLAUDE.md 缺，建最小 CLAUDE.md 指向 AGENTS.md；若 CLAUDE.md 存在且重复 AGENTS.md，精简为指向。
