@@ -23,6 +23,13 @@
 约定：每个第三方 skill 单独一个插件；更新 = 整目录替换（不做手工patch），
 本地适配只允许 replacements 这种机械改写，保证随时可无损重放。
 
+两种收录形态（由 upstream.json 表达）：
+  默认         一个插件收录一个 skill：upstream_path 指向上游某 skill 子目录
+               （如 .claude/skills/xxx），替换到本插件 skills/<子目录名>/。
+  skills_root  上游是 skill 家族仓库且全家收录：upstream_path 指向含全部 skill
+               的目录（如 .claude/skills）并声明 "skills_root": true，替换到本插件
+               skills/ 整目录——上游新增 skill 随 update 自动带上，插件内仍禁混装自研内容。
+
 子命令：
     list                  本地清单（不联网）
     check [name ...]      联网查上游子目录最新 commit，对比本地记录（有更新 exit 1）
@@ -206,6 +213,14 @@ def replay_replacements(target: Path, replacements):
     return sorted(hit_files)
 
 
+def local_target(plugin_dir, meta):
+    """upstream_path 在本插件内的落点：默认 skills/<子目录名>（一插件一 skill）；
+    skills_root: true 时为 skills/ 整目录（家族仓库全家收录，update 整体替换）。"""
+    if meta.get("skills_root"):
+        return plugin_dir / "skills"
+    return plugin_dir / "skills" / Path(meta["upstream_path"]).name
+
+
 def cmd_update(names, no_mirror):
     targets = discover([] if names == ["--all"] else names)
     if not targets:
@@ -219,7 +234,7 @@ def cmd_update(names, no_mirror):
             sys.exit(f"错误：上游不存在 {meta['upstream_path']}，检查 upstream.json")
 
         skill_dir = Path(meta["upstream_path"]).name
-        target = plugin_dir / "skills" / skill_dir
+        target = local_target(plugin_dir, meta)
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(src, target)
@@ -239,7 +254,8 @@ def cmd_update(names, no_mirror):
         shutil.rmtree(src_root, ignore_errors=True)
 
         files = sum(1 for _ in target.rglob("*") if _.is_file())
-        print(f"    ✓ 整目录替换 skills/{skill_dir}/（{files} 个文件），记录上游 {latest_sha[:8]}")
+        where = "skills/" if meta.get("skills_root") else f"skills/{skill_dir}/"
+        print(f"    ✓ 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
         print(f"    ✓ 路径改写命中：{', '.join(changed) if changed else '（无）'}")
 
     validate_manifests()
@@ -266,10 +282,9 @@ def cmd_diff(names, no_mirror):
     报差异即存在未登记的手改（下次 update 会冲掉）或上游已更新（该跑 update）。"""
     bad = 0
     for plugin_dir, meta in discover(set(names) if names else None):
-        skill_dir = Path(meta["upstream_path"]).name
-        target = plugin_dir / "skills" / skill_dir
+        target = local_target(plugin_dir, meta)
         if not target.is_dir():
-            print(f"✗ {meta['name']}：缺 skills/{skill_dir}/，先 update")
+            print(f"✗ {meta['name']}：缺 {target.relative_to(plugin_dir)}/，先 update")
             bad += 1
             continue
         print(f"▶ 核对 {meta['name']}：内容 ?= 上游 {meta.get('vendored_sha', '?')[:8]} + 已声明改写")

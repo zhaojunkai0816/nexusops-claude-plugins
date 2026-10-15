@@ -3,10 +3,10 @@
   "upstream_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
   "upstream_repo": "nextlevelbuilder/ui-ux-pro-max-skill",
   "upstream_ref": "main",
-  "upstream_path": ".claude/skills/ui-ux-pro-max",
+  "upstream_path": ".claude/skills",
   "license": "MIT",
-  "vendored_sha": "477bcb28c9812b385cb51a4605ddf30d7b2266e2",
-  "vendored_date": "2026-10-14",
+  "vendored_sha": "616663179c5f9b5e2b3e07cab23ac9cad76378f3",
+  "vendored_date": "2026-10-15",
   "mirror": "https://gh-proxy.com",
   "copy_extra": [
     "LICENSE"
@@ -18,5 +18,6 @@
       "replace": "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max"
     }
   ],
-  "notes": "上游仓库 .claude/skills/ 下另有 6 个姊妹 skill（design/banner-design/ui-styling/brand/slides/design-system）。按『每个第三方 skill 单独插件』约定：如需引入，各自新建独立插件，upstream.json 的 upstream_path 指到对应子目录即可，scripts/upstream.py 无需改动。"
+  "notes": "上游 skill 家族仓库全家收录（skills_root 整 skills/ 目录同步）：主 skill ui-ux-pro-max + 姊妹 banner-design/brand/design/design-system/slides/ui-styling 共 7 个，上游新增 skill 随 update 自动带上。插件内禁混装自研内容（第三方收录红线不变）。",
+  "skills_root": true
 }
