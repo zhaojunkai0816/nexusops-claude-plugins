@@ -56,6 +56,8 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计 skill 家族（skills_root 整目录同步，上游新增 skill 自动跟上）：主 skill 可搜索设计数据库（84 风格/192 配色/74 字体搭配/98 UX 准则 ×22 技术栈），`search.py --design-system` 产设计系统/`--domain` 深查/`--stack` 落地指南；姊妹 skill design-system（三层令牌+组件规格）/ui-styling（shadcn+Tailwind）/design（logo/CIP/横幅等物料）/brand/slides/banner-design；设计知识查询归它，产品设计流程归 product-design，前端编码规范归 react |
 | [frontend-design](plugins/frontend-design/) | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方） | 前端设计美学：先定大胆美学方向再动手，字体/配色/动效/构图/氛围五抓手，避千篇一律 AI 味审美；原样收录零适配（可见性等配置由用户指定）；"有设计感"归它，设计知识查询归 ui-ux-pro-max，前端编码规范归 react |
 | [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI skill：`@ant-design/cli` 离线知识快照（antd v3-v6）——写码前查 API（info/demo/semantic/token/design.md）、doc/list 全量文档与组件清单、migrate 跨版本迁移 + changelog 对比、doctor/env/usage/lint 项目诊断、bug 反馈预览确认后提交；插件级 .mcp.json 内置官方 antd MCP（`npx @ant-design/cli mcp`，8 工具 2 提示词，配置变体见插件 docs/mcp.md）。管 antd 知识查询/诊断/迁移，React 编码方法论归 react |
+| [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React 组合模式：复合组件拆布尔 prop / children 优先 render props / 显式 variants / 状态提升下放 / Context 窄接口 / React 19 禁 forwardRef，每规则 incorrect vs correct 对照 + AGENTS.md 聚合全文。管组件怎么组合、怎么设计可复用 API，性能优化归 vercel-react-best-practices，编码方法论与 lint 红线归 react |
+| [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React/Next.js 性能优化 70 规则 8 类按影响分级（async- 消瀑布/bundle- 包体/server- 服务端取数/client- 取数/rerender- 重渲染/rendering- 渲染 hydration/js- 微优化/advanced- 进阶），每规则 incorrect vs correct + 影响量化 + AGENTS.md 聚合全文。管怎么跑得快，组件组合归 vercel-composition-patterns，编码方法论与 lint 红线归 react |
 
 ### 敏捷交付命令 + 角色 agent 集
 
@@ -132,7 +134,12 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "product-design@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true,
-    "python@nexusops-plugins": true
+    "python@nexusops-plugins": true,
+    "ui-ux-pro-max@nexusops-plugins": true,
+    "frontend-design@nexusops-plugins": true,
+    "antd@nexusops-plugins": true,
+    "vercel-composition-patterns@nexusops-plugins": true,
+    "vercel-react-best-practices@nexusops-plugins": true
   }
 }
 ```

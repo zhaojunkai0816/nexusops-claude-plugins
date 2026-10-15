@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "vercel-composition-patterns",
+  "version": "0.1.0",
+  "description": "React 组合模式 skill（收录自 vercel-labs/agent-skills，MIT，scripts/upstream.py 管上游同步）：让组件 API 可扩展不腐烂的组合套路——复合组件拆解布尔 prop 泛滥、children 优先于 render props、显式 variants、状态提升与下放、Context 接口设计（窄接口/解耦实现细节）、React 19 变化（禁 forwardRef，ref 作 prop）；每条规则 incorrect vs correct 对照 + 适用场景，面向 agent 与人共读。管『组件怎么组合、怎么设计可复用 API』；React/Next.js 性能优化归 vercel-react-best-practices，框架级编码方法论与 antd 静态方法等 lint 红线归 react",
+  "author": {
+    "name": "Vercel",
+    "url": "https://github.com/vercel-labs"
+  }
+}

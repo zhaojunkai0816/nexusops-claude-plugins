@@ -138,6 +138,18 @@
       "version": "0.1.0"
     },
     {
+      "name": "vercel-composition-patterns",
+      "source": "./plugins/vercel-composition-patterns",
+      "description": "React 组合模式 skill（收录自 vercel-labs/agent-skills，MIT，scripts/upstream.py 管上游同步）：让组件 API 可扩展不腐烂的组合套路——复合组件拆解布尔 prop 泛滥、children 优先于 render props、显式 variants、状态提升与下放、Context 接口设计（窄接口/解耦实现细节）、React 19 变化（禁 forwardRef，ref 作 prop）；每条规则 incorrect vs correct 对照 + 适用场景，面向 agent 与人共读。管『组件怎么组合、怎么设计可复用 API』；React/Next.js 性能优化归 vercel-react-best-practices，框架级编码方法论与 antd 静态方法等 lint 红线归 react",
+      "version": "0.1.0"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "source": "./plugins/vercel-react-best-practices",
+      "description": "React/Next.js 性能优化 skill（收录自 vercel-labs/agent-skills，MIT，scripts/upstream.py 管上游同步）：Vercel Engineering 70 条规则 8 类按影响分级——async- 消瀑布（CRITICAL）/bundle- 包体（CRITICAL）/server- 服务端取数（HIGH）/client- 客户端取数/rerender- 重渲染/rendering- 渲染与 hydration/js- JS 微优化/advanced- 进阶模式，每条 incorrect vs correct 对照 + 影响量化，面向 agent 自动重构与代码生成。管『怎么跑得快』；组件组合模式归 vercel-composition-patterns，框架级编码方法论与 antd 静态方法等 lint 红线归 react",
+      "version": "0.1.0"
+    },
+    {
       "name": "a11y",
       "source": "./plugins/a11y",
       "description": "可访问性（a11y）审查方法论原子插件：a11y-audit-method skill（user-invocable: false，审 a11y 时 Claude 自动加载）——WCAG 2.2 A/AA 全量审查清单（POUR 四原则组织、每条 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷三级分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。分工：审查执行方法论归本插件；独立会话深审执行者归 agile-dev:accessibility-specialist（跨插件加载本 skill）；浏览器实操工具归 chrome-devtools-mcp 的 a11y 审查/lighthouse",

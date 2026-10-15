@@ -1,0 +1,14 @@
+{
+  "name": "vercel-react-best-practices",
+  "upstream_url": "https://github.com/vercel-labs/agent-skills",
+  "upstream_repo": "vercel-labs/agent-skills",
+  "upstream_ref": "main",
+  "upstream_path": "skills/react-best-practices",
+  "license": "MIT",
+  "vendored_sha": "dc8367e6f91c022d83361f03c3313fa05e848ee5",
+  "vendored_date": "2026-10-15",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [],
+  "replacements": [],
+  "notes": "原样收录官方 skill 零适配（frontmatter 可见性不自动套用本仓库约定，2026-10-14 约定）；上游仓库无 LICENSE 文件，MIT 以 SKILL.md frontmatter license 声明为准。上游同仓库还有 composition-patterns / web-design-guidelines / vercel-optimize / deploy-to-vercel / react-view-transitions 等 skill，如需引入各自新建独立插件，不混装。"
+}
