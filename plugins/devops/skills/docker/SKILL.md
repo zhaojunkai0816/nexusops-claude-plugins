@@ -13,6 +13,7 @@ user-invocable: false
 | 任务 | 规范 | 全文模板 |
 | --- | --- | --- |
 | 选基础/中间件镜像、镜像源、arm64、版本纪律 | [`references/docker-images.md`](references/docker-images.md)（清单型，无模板） | — |
+| 给 agent 接 Docker MCP 工具（mcpServers 配置与选型） | [`references/mcp-docker.md`](references/mcp-docker.md)（配置型，无模板） | — |
 | Java Dockerfile | [`references/java/dockerfile.md`](references/java/dockerfile.md) | [`java/dockerfile-templates.md`](references/java/dockerfile-templates.md) |
 | 前端部署（React 进镜像 + nginx 托管/反代） | [`references/nginx/deploy.md`](references/nginx/deploy.md) | [`references/nginx/deploy-templates.md`](references/nginx/deploy-templates.md) |
 | compose 编排 | [`references/compose/compose.md`](references/compose/compose.md) | [`compose/compose-templates.md`](references/compose/compose-templates.md) |
