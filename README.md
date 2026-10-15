@@ -62,6 +62,8 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React 组合模式：复合组件拆布尔 prop / children 优先 render props / 显式 variants / 状态提升下放 / Context 窄接口 / React 19 禁 forwardRef，每规则 incorrect vs correct 对照 + AGENTS.md 聚合全文。管组件怎么组合、怎么设计可复用 API，性能优化归 vercel-react-best-practices，编码方法论与 lint 红线归 react |
 | [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React/Next.js 性能优化 70 规则 8 类按影响分级（async- 消瀑布/bundle- 包体/server- 服务端取数/client- 取数/rerender- 重渲染/rendering- 渲染 hydration/js- 微优化/advanced- 进阶），每规则 incorrect vs correct + 影响量化 + AGENTS.md 聚合全文。管怎么跑得快，组件组合归 vercel-composition-patterns，编码方法论与 lint 红线归 react |
 | [playwright-cli](plugins/playwright-cli/) | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方） | Playwright CLI 浏览器自动化：agent 经 playwright-cli 命令直接驱动浏览器（导航/填表/截图/数据提取/测试生成/tracing/video/storage state/request mock），快照落 .playwright-cli/ 文件不灌上下文，token 效率优于 MCP 形态；CLI 本体 npm 全局装、skill Setup 自理。管 agent 操作浏览器干活，写测试代码方法论归 playwright:ui-test-method，MCP 形态归 microsoft/playwright-mcp（不重复收录） |
+| [modern-web-app](plugins/modern-web-app/) | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步） | Vite+React+TS+Tailwind+shadcn 脚手架：init-webapp.sh 一条命令产全配置新项目（Tailwind 3.4.19 带 shadcn 主题/40+ shadcn 组件预装/Radix 全依赖/路径别名 @//Node 20+ 自动 pin Vite/带 package-lock 可复现），已适配 ${CLAUDE_PLUGIN_ROOT} 绝对路径调用。管 shadcn 栈新项目脚手架，React 编码方法论归 react，设计知识归 ui-ux-pro-max，antd 栈项目用 antd |
+| [lucide-icons](plugins/lucide-icons/) | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步；脚本 MIT） | Lucide 图标 CLI：node CLI 搜/下/定制 1000+ 图标——search 模糊搜索、list/info 元数据、download 产 SVG 或全类型 React 组件（定制 color/size/stroke-width）、refresh 刷缓存（24h TTL，lucide-static 可离线）；首次用在 scripts/ npm install（Node ≥18，更新后需重装）。管图标资源获取（UI 禁 emoji 当图标），antd 项目 @ant-design/icons 知识归 antd，React 编码归 react |
 
 ### 敏捷交付命令 + 角色 agent 集
 
@@ -145,6 +147,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "vercel-composition-patterns@nexusops-plugins": true,
     "vercel-react-best-practices@nexusops-plugins": true,
     "playwright-cli@nexusops-plugins": true,
+    "modern-web-app@nexusops-plugins": true,
+    "lucide-icons@nexusops-plugins": true,
     "yuque@nexusops-plugins": true,
     "mysql@nexusops-plugins": true
   }

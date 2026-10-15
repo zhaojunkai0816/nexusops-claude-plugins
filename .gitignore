@@ -23,3 +23,7 @@ docs/vercel-react-best-practices/
 # Python 编译产物(实测 obs-capture 等脚本时生成)
 __pycache__/
 *.pyc
+
+# Node 依赖与运行时缓存(lucide-icons skill 本地试跑时产生)
+node_modules/
+plugins/lucide-icons/skills/lucide-icons/cache/
