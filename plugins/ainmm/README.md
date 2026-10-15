@@ -112,7 +112,7 @@ docs 结构全文见 [skills/ainmm-docs/references/](skills/ainmm-docs/reference
 /ainmm:update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
-**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化，存在则读、缺失跳过、不凭记忆）；**通用方法论**在 `ainmm:ainmm-norms` / `java:*` / `pytest:*` 等 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。项目 rules 是 ainmm init 填实的"项目对通用规则的实例化"，agent 读它拿项目特化事实——两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化——ainmm init 已把 ainmm-norms 的方法论骨架填实到这里，**机制规则以项目版为唯一运行时真相源**，agile-dev 角色 agent 不再加载 ainmm-norms skill 骨架，防双份真相源）；**栈通用方法论**在 `java:*` / `pytest:*` 等各栈 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。`ainmm:ainmm-norms` skill 本体的定位 = init 的生成模板 + 主会话协作规范（Claude 相关时自动加载）。两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
 
 ## 评估输出示例
 

@@ -73,6 +73,7 @@ plugins/<name>/
 收录第三方/社区开源 skill 时的硬约定（2026-10 起）：
 
 - **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`，kebab-case），**禁**塞进既有自研插件（历史存量如 code-review 里的 code-review-skill 保留不动，新增一律单独）。原因：上游同步是**整目录替换**，混装会把上游内容和自研内容耦死，单独插件才能一键无损更新、版本独立演进。
+- **例外：skill 家族仓库全家收录用 `skills_root`**。上游是同一仓库的 skill 家族（如 ui-ux-pro-max-skill 的 `.claude/skills/` 下 7 个 skill）且**全家都要**时，一个插件 + upstream.json 声明 `"skills_root": true`、`upstream_path` 指向含全部 skill 的目录（`.claude/skills`），`update` 整目录替换本插件 `skills/`——上游新增 skill 自动带上。只要个别 skill 时仍一插件一 skill（未收的姊妹不要混进来）；插件 `skills/` 内仍**禁混装自研内容**（整目录替换会冲掉）。
 - **收录 = 整目录原样拷贝，内容禁改**。上游真相源 = SKILL.md 正文指令、references、data、脚本逻辑——**禁**改写、删减、翻译、"顺手优化"。
 - **配置允许改，用于适配插件仓库形态**（如装载路径指向、frontmatter 的 `user-invocable`/`allowed-tools` 按本仓库 skill 可见性规范调整、平台差异字段）。两条纪律：①能表达成机械替换的（路径改写如 `${CLAUDE_PLUGIN_ROOT}/.claude/skills/x` → `${CLAUDE_PLUGIN_ROOT}/skills/x`、frontmatter 加一行）必须声明在 `upstream.json` 的 `replacements`（glob + find + replace）——`update` 时自动重放，永不被上游覆盖；②`replacements` 表达不了的适配放**插件层**承载（`plugin.json`、插件级 hooks、插件 README），不进 `skills/<上游skill>/` 目录——整目录替换只动 skill 目录。**禁**手改 skill 目录内文件又不登记：下次 `upstream.py update` 直接冲掉。
 - **可见性配置由用户指定，不自动套用**：收录第三方 skill 时**禁**自作主张给 frontmatter 加 `user-invocable` 等本仓库约定字段——默认保持上游原样（`replacements` 为空），用户明确要求后才加（2026-10-14）。
@@ -127,7 +128,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**npm 包式结构（hook 型/skill 型都不需要 package.json/rollup/tsconfig，那是 MCP server 型才需要）。
-- **禁**通用方法论 skill（java/react/pytest 等）读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件。**例外**：agile-dev 命令/agent（`/agile-dev:design`、`/agile-dev:dev` 调度下的角色 agent）读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（存在则读、缺失跳过、不凭记忆，同 AGENTS.md 模式；通用方法论仍在 skill reference 不丢），详见 `known-bad-patterns.md` 反模式一例外条款。
+- **禁**通用方法论 skill（java/react/pytest 等）读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件。**例外**：agile-dev 命令/agent（`/agile-dev:design`、`/agile-dev:dev` 调度下的角色 agent）读项目 `.claude/rules/` 拿 Gate 命令/陷阱/契约实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms skill 骨架——它是 init 的生成模板；存在则读、缺失如实标待确认、不凭记忆，同 AGENTS.md 模式；栈通用方法论仍在各栈 skill reference 不丢），详见 `known-bad-patterns.md` 反模式一例外条款。
 - **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**删 `plugins/<name>/` 目录不同步清 `marketplace.json` 注册项（变僵尸条目指向不存在的 source）。
 - **禁**第三方收录插件手改上游**内容**（SKILL.md 正文指令 / references / data / 脚本逻辑）或手工下载覆盖——**配置**层适配（路径、frontmatter 可见性等）只允许经 `upstream.json` `replacements` 声明（update 自动重放）或放插件层文件承载，上游同步只走 `scripts/upstream.py`（未登记的手改会在下次 update 时丢失）。

@@ -39,7 +39,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：init 初始化上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md，可选模块按用户确认装配非全家桶——CRG 代码图谱接入/补全（.claude/code-review-graph.yaml + .mcp.json/.mcp.json.example + register/build + git post-commit hook + code-exploration rule，确认后 agent 自理）、版本规范/版本门禁仅用户确认启用版本模块的项目装、敏捷需求文档骨架（requirements/spec/backlog + .claude/rules/docs-convention.md 落点薄索引，供 agile-dev 落盘交接）仅用户确认需求驱动型项目装、库/工具/纯文档项目走通用形态）+ 探索代码库提取填实机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/code-exploration）+ 代码探索规范（CRG 优先：结构性代码问题先查图谱再 Grep，repo_root 必传等硬约束 + 降级链 + agent 自理接入，方法论在 ainmm-norms）+ 插件级观测 hook 全局台账（~/.claude/observation/，跨项目聚合 skill 使用数据，项目侧零产物）+ reorg 老项目结构重组（docs 结构/版本模块均用户确认后装）+ update 增量同步漂移（含形态漂移对账：项目开始发版/跑需求经用户确认提示补装 + CRG 五面对账（yaml↔工作区↔图谱↔hook↔.mcp.json）+ 旧版 docs/ainmm-docs-contents.md 迁移提议）+ ainmm-guide skill（评估 ML1-ML5 / 提升路径）+ ainmm-norms skill（协作规范，全员默认装）+ ainmm-self-improving skill（Self-Improving 持续学习闭环：任务收尾五类学习事件提取 + 落既有载体零新载体 + update 效果回写，全员）+ ainmm-docs / ainmm-versioning skill（docs 结构 / 版本管理，非全员禁自动加载，init/reorg 用户确认需要后才调用）+ ainmm-observation skill（自进化观测报告）。借鉴 AINMM 框架 + 淘天 AI Coding 工程化 + AgentLoop 经验自进化方法论",
-      "version": "0.15.0"
+      "version": "0.15.1"
     },
     {
       "name": "pytest",
@@ -74,8 +74,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审并自带 a11y-audit-method 审查执行清单 skill（WCAG 2.2 A/AA POUR 逐条清单+读屏走查），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 拿项目特化实例化（存在则读、缺失跳过），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/ainmm 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
-      "version": "0.8.4"
+      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审并自带 a11y-audit-method 审查执行清单 skill（WCAG 2.2 A/AA POUR 逐条清单+读屏走查），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:init 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
+      "version": "0.8.5"
     },
     {
       "name": "debug",
@@ -128,8 +128,8 @@
     {
       "name": "ui-ux-pro-max",
       "source": "./plugins/ui-ux-pro-max",
-      "description": "UI/UX 设计智能 skill（收录自 nextlevelbuilder/ui-ux-pro-max-skill，MIT，scripts/upstream.py 管上游同步）：本地可搜索设计数据库——84 风格/192 配色/74 字体搭配/192 产品类型推理规则/98 UX 准则/104 图标/16 GSAP 动效预设/25 图表 ×22 技术栈（React/Next.js/Vue/Nuxt/Svelte/SwiftUI/Flutter/Tailwind/shadcn 等）；search.py 三用法：--design-system 产完整设计系统（风格+配色+字阶+特效+反模式，--persist 落盘 MASTER.md 跨会话复用，--variance/--motion/--density 三档微调）、--domain 按维度深查（style/color/typography/ux/chart/gsap/icons 等）、--stack 出技术栈落地指南。管设计知识查询与视觉决策依据；产品设计流程归 product-design，前端编码规范归 react，交互设计工艺归 agile-dev:uiux-designer",
-      "version": "0.1.0"
+      "description": "UI/UX 设计 skill 家族（收录自 nextlevelbuilder/ui-ux-pro-max-skill，MIT，scripts/upstream.py skills_root 整目录同步，上游新增 skill 自动跟上）：主 skill ui-ux-pro-max 本地可搜索设计数据库——84 风格/192 配色/74 字体搭配/192 产品类型推理规则/98 UX 准则/104 图标/16 GSAP 动效预设/25 图表 ×22 技术栈（React/Next.js/Vue/Nuxt/Svelte/SwiftUI/Flutter/Tailwind/shadcn 等）；search.py 三用法：--design-system 产完整设计系统（风格+配色+字阶+特效+反模式，--persist 落盘 MASTER.md 跨会话复用）、--domain 按维度深查（style/color/typography/ux/chart/gsap/icons 等）、--stack 出技术栈落地指南。姊妹 skill：design-system（三层令牌 primitive→semantic→component + 组件规格）、ui-styling（shadcn/ui + Tailwind 样式与可访问组件）、design（logo/CIP/横幅/图标等综合物料）、brand（品牌）、slides（演示）、banner-design（横幅）。管设计知识查询与视觉决策依据；产品设计流程归 product-design，前端编码规范归 react，交互设计工艺归 agile-dev:uiux-designer",
+      "version": "0.2.0"
     },
     {
       "name": "frontend-design",
