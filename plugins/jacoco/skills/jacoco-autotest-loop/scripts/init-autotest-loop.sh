@@ -2,8 +2,8 @@
 # 在被测仓根初始化完整 .autotest-loop/（config + process + rounds）
 set -euo pipefail
 
-PLUGIN_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SCAFFOLD="$PLUGIN_ROOT/scaffold"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCAFFOLD="$SCRIPT_DIR/../assets"
 ROOT="${1:-.}"
 ROOT="$(cd "$ROOT" && pwd)"
 DEST="$ROOT/.autotest-loop"
@@ -34,4 +34,4 @@ touch "$DEST/rounds/.gitkeep"
 echo ""
 echo "OK: $DEST"
 echo "下一步：编辑 $DEST/config.yaml 填本仓 exec / classfiles / label"
-echo "命令：插件 bin/cli-from-config.sh store|analyze|suggest …"
+echo "命令：$SCRIPT_DIR/cli-from-config.sh store|analyze|suggest …"

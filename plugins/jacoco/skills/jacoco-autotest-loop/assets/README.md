@@ -11,4 +11,4 @@
 
 **工具优先 CLI**（jacoco 插件 `bin/nexusops-jacoco`）。MCP 可选，不是闭环前置条件。
 
-初始化：插件 `bin/init-autotest-loop.sh`，或由 skill **autotest-loop** 首次执行时脚手架。
+初始化：skill **jacoco-autotest-loop**（`scripts/init-autotest-loop.sh`）首次执行时脚手架。

@@ -41,7 +41,7 @@ color: green
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **找可复用 AO/Service/Model**：grep 项目既有测试。
 3. **逐条 AC 核对覆盖**：✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口；标注冗余。
-4. **若有缺口**：按业务场景组织新用例设计（对照 `pytest:pytest-api-dev` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则）。代码覆盖率债（行/分支覆盖非 AC 覆盖）不在本环节展开——指路 `autotest-loop` 插件（本地覆盖率 CLI 补测闭环），如实记入遗留。
+4. **若有缺口**：按业务场景组织新用例设计（对照 `pytest:pytest-api-dev` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则）。代码覆盖率债（行/分支覆盖非 AC 覆盖）不在本环节展开——指路 `jacoco:jacoco-autotest-loop`（本地覆盖率 CLI 补测闭环），如实记入遗留。
 5. **给质量门结论**：Gate4 过/不过 + 证据。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载，未加载不产出报告

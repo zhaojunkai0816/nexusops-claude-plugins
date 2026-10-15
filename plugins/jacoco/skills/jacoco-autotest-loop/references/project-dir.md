@@ -2,14 +2,14 @@
 
 对齐 `.code-review-graph`：工具状态落在被测仓根下的隐藏目录。
 
-> 下文 `$AUTOTEST_LOOP_PLUGIN` = autotest-loop 插件根（本文档 `docs/` 的上一级）；`$JACOCO_PLUGIN` = 同 marketplace 的 `../jacoco`。解析命令见 skill autotest-loop 的 SKILL.md「插件根解析」。
+> 下文 `$JACOCO_PLUGIN` = jacoco 插件根（CLI 与脚本所在插件）；`$LOOP_SCRIPTS` = `$JACOCO_PLUGIN/skills/jacoco-autotest-loop/scripts`。解析命令见 skill **jacoco-autotest-loop** 的 SKILL.md「安装与插件根解析」。
 
 ## 完整布局（初始化必齐）
 
-Skill **autotest-loop** 首次进仓或手动：
+Skill **jacoco-autotest-loop** 首次进仓或手动：
 
 ```bash
-$AUTOTEST_LOOP_PLUGIN/bin/init-autotest-loop.sh <被测仓根>
+"$LOOP_SCRIPTS/init-autotest-loop.sh" <被测仓根>
 ```
 
 | 路径 | 用途 | 提交？ |
@@ -31,7 +31,7 @@ classfiles:
   - path/to/module/target/classes
 ```
 
-路径相对**被测仓根**。`bin/cli-from-config.sh` 读此文件拼 CLI；`nexusops-jacoco` 本体可不读。
+路径相对**被测仓根**。skill 的 `scripts/cli-from-config.sh` 读此文件拼 CLI；`nexusops-jacoco` 本体可不读。
 
 ## rounds/
 
@@ -46,11 +46,11 @@ YYYY-MM-DD-<label>-suggest.json
 
 ```bash
 # 推荐：走 config
-$AUTOTEST_LOOP_PLUGIN/bin/cli-from-config.sh store
-$AUTOTEST_LOOP_PLUGIN/bin/cli-from-config.sh archive analyze --top 10
+"$LOOP_SCRIPTS/cli-from-config.sh" store
+"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 10
 
 # 或直接 CLI
-$JACOCO_PLUGIN/bin/nexusops-jacoco store <exec> --classfiles <dir> --label <id>
+"$JACOCO_PLUGIN/bin/nexusops-jacoco" store <exec> --classfiles <dir> --label <id>
 # 默认 db → ./.autotest-loop/coverage.db
 ```
 

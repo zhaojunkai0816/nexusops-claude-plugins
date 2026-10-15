@@ -3,7 +3,7 @@ name: jacoco
 description: >
   JaCoCo 覆盖率采集与 Maven 报告/门禁。当用户要跑 Java 覆盖率、挂 javaagent、
   jar/Docker 采集 .exec、单元/运行时测试覆盖、jacoco:check、ratchet、target/site/jacoco
-  时使用。分析 .exec → 用 jacoco-cli；补测循环方法论 → autotest-loop。
+  时使用。分析 .exec → 用 jacoco-cli；补测闭环 → 同插件 jacoco-autotest-loop。
 user-invocable: false
 ---
 
@@ -12,7 +12,7 @@ user-invocable: false
 ## 这个 skill 解决什么
 
 指导 **如何产出同源 `.exec`（及 Maven HTML）**，以及 ratchet 门禁。  
-**不**解析/建议补测（→ **jacoco-cli** / **autotest-loop**）。  
+**不**解析/建议补测（→ **jacoco-cli** / **jacoco-autotest-loop**）。  
 **不**描述任何具体业务仓或平台 Job 规程。
 
 ## 安装本插件
@@ -21,7 +21,6 @@ user-invocable: false
 
 ```text
 /plugin install jacoco@nexusops-plugins
-/plugin install autotest-loop@nexusops-plugins
 ```
 
 更新：`/plugin marketplace update` 后**重启**会话。  
@@ -138,7 +137,7 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
 
 ## Checklist
 
-- [ ] 插件已 `/plugin install jacoco`（需要 CLI 分析时再装 `autotest-loop`）  
+- [ ] 插件已 `/plugin install jacoco`（CLI 分析 / 补测闭环 skill 同在本插件）  
 - [ ] 明确本轮是档 1 / 2 / 3 / 4，产物与 label 不混用  
 - [ ] `.exec` 与 `classfiles` 同源  
 - [ ] 长驻进程已显式 `-javaagent`；Docker 已映射控制口且非公网  
@@ -147,5 +146,5 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
 ## 相关
 
 - 解析 / suggest / diff：`jacoco-cli`  
-- 补测循环：`autotest-loop`  
+- 补测闭环：`jacoco-autotest-loop`  
 - 官方 agent 参数：JaCoCo Agent 文档（`output` / `destfile` / `includes`）

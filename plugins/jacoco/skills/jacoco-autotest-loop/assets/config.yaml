@@ -1,5 +1,5 @@
 # 本仓覆盖率闭环默认路径（相对被测仓根）。
-# Skill / bin/cli-from-config.sh 读此文件拼命令；nexusops-jacoco 本体可不读。
+# Skill jacoco-autotest-loop 的 scripts/cli-from-config.sh 读此文件拼命令；nexusops-jacoco 本体可不读。
 #
 # 改完后下一轮 store/analyze 即生效。exec 与 classfiles 必须同源构建。
 

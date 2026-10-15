@@ -1,4 +1,4 @@
-# autotest-loop — 本地覆盖率驱动自动化补测（方法论）
+# jacoco-autotest-loop — 本地覆盖率驱动自动化补测（方法论）
 
 > 用 **本地覆盖率 CLI**（`nexusops-jacoco`）看缺口 → 按优先级写/改自动化测试 → 再跑再量，循环。  
 > **MCP 可选**（非前置）。不写平台推送 / Job / 凭证规程。
@@ -6,7 +6,7 @@
 ## 项目目录
 
 被测仓根建完整 **`.autotest-loop/`**（`config.yaml` + `process.md` + `rounds/` + 默认 `coverage.db`）。  
-首次：`bin/init-autotest-loop.sh` 或 skill 初始化。说明见 [project-dir.md](project-dir.md)。
+首次：本 skill `scripts/init-autotest-loop.sh` 或 skill 初始化。说明见 [project-dir.md](project-dir.md)。
 
 把「覆盖率报告」变成可执行的补测队列：
 
@@ -22,19 +22,19 @@
 
 ## 2. 工具
 
-- **CLI（默认、够用）**：jacoco 插件 `$JACOCO_PLUGIN/bin/nexusops-jacoco`；本插件 `$AUTOTEST_LOOP_PLUGIN/bin/cli-from-config.sh`  
-  - **插件根解析**：`$AUTOTEST_LOOP_PLUGIN` = 本文档所在插件根（`docs/` 的上一级）；`$JACOCO_PLUGIN` = 同 marketplace 的 `../jacoco`（相对 `$AUTOTEST_LOOP_PLUGIN`）。Skill autotest-loop 的 SKILL.md 里有可直接执行的解析命令。  
+- **CLI（默认、够用）**：jacoco 插件 `$JACOCO_PLUGIN/bin/nexusops-jacoco`；本 skill `$LOOP_SCRIPTS/cli-from-config.sh`（`$LOOP_SCRIPTS` = `$JACOCO_PLUGIN/skills/jacoco-autotest-loop/scripts`）  
+  - **插件根解析**：`$JACOCO_PLUGIN` = 本插件根。skill **jacoco-autotest-loop** 的 SKILL.md 里有可直接执行的解析命令。  
 - **MCP**：可选，不是闭环条件  
 - **硬约束**：`.exec` 与 `classfiles` 必须**同一次构建**
 
-命令速查（细节 → jacoco 插件 skill `jacoco-cli`）：
+命令速查（细节 → 同插件 skill `jacoco-cli`）：
 
 | 目的 | 命令 |
 | --- | --- |
-| 初始化目录 | `init-autotest-loop.sh <仓根>` |
-| 按 config 入库 | `cli-from-config.sh store` |
-| 热点并归档 | `cli-from-config.sh archive analyze --top 10` |
-| 建议并归档 | `cli-from-config.sh archive suggest --top 5` |
+| 初始化目录 | `"$LOOP_SCRIPTS/init-autotest-loop.sh" <仓根>` |
+| 按 config 入库 | `"$LOOP_SCRIPTS/cli-from-config.sh" store` |
+| 热点并归档 | `"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 10` |
+| 建议并归档 | `"$LOOP_SCRIPTS/cli-from-config.sh" archive suggest --top 5` |
 | 看全局 | `nexusops-jacoco report <exec> --classfiles <dir> --format json` |
 | 涨跌 | `nexusops-jacoco diff <before> <after> --db …` |
 
@@ -57,9 +57,9 @@
 - 多候选增量按**行号并集**估，勿简单相加  
 - 成效看 **类/方法 missed↓**（`diff`），不要只盯全局行%  
 
-## 5. 与 jacoco 插件
+## 5. 同插件三 skill 分工
 
-| | **jacoco** | **jacoco-cli** | **autotest-loop** |
+| | **jacoco** | **jacoco-cli** | **jacoco-autotest-loop**（本 skill） |
 | --- | --- | --- | --- |
 | 内容 | 安装；单元/运行时/jar/Docker 采集；Maven HTML；ratchet | 解析 / suggest / diff | 循环、ROI、验收、`.autotest-loop` |
 | 命令 | agent / `mvn test` | `nexusops-jacoco …` | `cli-from-config.sh` 等同套 CLI |

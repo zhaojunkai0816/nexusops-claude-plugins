@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 # 读被测仓 .autotest-loop/config.yaml，拼 nexusops-jacoco 子命令。
 # 用法（在被测仓根）:
-#   $PLUGIN/bin/cli-from-config.sh store
-#   $PLUGIN/bin/cli-from-config.sh analyze [--top 10]
-#   $PLUGIN/bin/cli-from-config.sh suggest [--top 5]
-#   $PLUGIN/bin/cli-from-config.sh archive analyze|suggest   # 把 stdout 写入 rounds/
+#   <插件>/skills/jacoco-autotest-loop/scripts/cli-from-config.sh store
+#   <插件>/skills/jacoco-autotest-loop/scripts/cli-from-config.sh analyze [--top 10]
+#   <插件>/skills/jacoco-autotest-loop/scripts/cli-from-config.sh suggest [--top 5]
+#   <插件>/skills/jacoco-autotest-loop/scripts/cli-from-config.sh archive analyze|suggest   # 把 stdout 写入 rounds/
 # 额外 CLI 参数原样追加；可用环境变量覆盖:
 #   AUTOTEST_LOOP_LABEL  AUTOTEST_LOOP_EXEC  AUTOTEST_LOOP_DB  JACOCO_BIN
 set -euo pipefail
 
-PLUGIN_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"   # scripts → skill → skills → 插件根
 ROOT="${AUTOTEST_LOOP_ROOT:-.}"
 ROOT="$(cd "$ROOT" && pwd)"
 CFG="$ROOT/.autotest-loop/config.yaml"
 
 if [[ ! -f "$CFG" ]]; then
-  echo "缺少 $CFG — 先跑: $PLUGIN_ROOT/bin/init-autotest-loop.sh $ROOT" >&2
+  echo "缺少 $CFG — 先跑: $SCRIPT_DIR/init-autotest-loop.sh $ROOT" >&2
   exit 1
 fi
 
@@ -48,14 +49,12 @@ cfg_classfiles() {
 
 JACOCO_BIN="${JACOCO_BIN:-}"
 if [[ -z "$JACOCO_BIN" ]]; then
-  if [[ -x "${JACOCO_PLUGIN:-}/bin/nexusops-jacoco" ]]; then
-    JACOCO_BIN="$JACOCO_PLUGIN/bin/nexusops-jacoco"
-  elif [[ -x "$PLUGIN_ROOT/../jacoco/bin/nexusops-jacoco" ]]; then
-    JACOCO_BIN="$PLUGIN_ROOT/../jacoco/bin/nexusops-jacoco"
+  if [[ -x "$PLUGIN_ROOT/bin/nexusops-jacoco" ]]; then
+    JACOCO_BIN="$PLUGIN_ROOT/bin/nexusops-jacoco"
   elif command -v nexusops-jacoco >/dev/null 2>&1; then
     JACOCO_BIN="$(command -v nexusops-jacoco)"
   else
-    echo "找不到 nexusops-jacoco — 设 JACOCO_PLUGIN 或把 jacoco 插件与本插件同级安装" >&2
+    echo "找不到 nexusops-jacoco — 设 JACOCO_BIN 或检查 jacoco 插件安装" >&2
     exit 1
   fi
 fi
