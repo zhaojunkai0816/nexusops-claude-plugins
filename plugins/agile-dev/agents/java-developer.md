@@ -35,24 +35,24 @@ color: green
 - `java:java-api-design` —— REST 接口设计原则（新增/修改 Controller 接口时对照：资源建模/方法语义/分页/错误结构/序列化约定/幂等，按需加载）。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。具体单测写法由 java:junit 给，本 skill 只管驱动纪律。
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载——按攻击面对照（注入/输出编码/CSRF/SSRF/密码哈希/JWT/OAuth），不凭感觉写安全代码。
-- `ainmm:ainmm-norms` —— 其 references 含 known-bad-patterns（后端踩坑全条）+ verification-gates（Gate1-3 验证门禁）。
 
-**加载策略**：核心必载 `java:java-coding-style` + `ainmm:ainmm-norms`；`java-validation` / `java-logging` / `tdd:tdd-method` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，不一次性全载。
+**加载策略**：核心必载 `java:java-coding-style`；`java-validation` / `java-logging` / `tdd:tdd-method` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，不一次性全载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。跑在具体项目里时，读项目 `.claude/rules/`（verification-gates 拿 Gate1-3 真实命令、known-bad-patterns 后端踩坑对照，存在则读、缺失跳过、不凭记忆）+ Grep 项目现状确认 ORM/分层/约定。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:init` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（Gate1-3 真实命令）与 `known-bad-patterns.md`（后端红线精选，索引指向 `.claude/pitfalls/java-pitfalls.md` 完整清单，涉后端时读）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。另 Grep 项目现状确认 ORM/分层/约定。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；Grep 确认项目 DDD 分层约定/ORM/基类。
-3. **分批 TDD 编码**：每批走红-绿-重构——先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿；再跑 Gate1（mvn 编译）→ Gate2（风险打分：用主会话投喂的 detect_changes 评分，本 agent 调不到 MCP，没投喂就人工审 diff）→ Gate3（单测全绿）。修 bug 必先写复现测试再改。纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（领域逻辑/业务规则）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（mvn 编译）→ Gate2（风险打分：用主会话投喂的 detect_changes 评分，本 agent 调不到 MCP，没投喂就人工审 diff）→ Gate3（单测全绿）。纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。
 4. **踩坑即时返工**：对照 known-bad-patterns 后端条发现踩坑即返工。
 5. **base 改动先 install 再编译下游**（项目若有 base 依赖）。
 6. **产出前自查门**：逐条自查，任一不过即返工——
-   - 核心 skill 已实际加载（java:java-coding-style + ainmm:ainmm-norms），未加载不写码
-   - 每批红-绿-重构顺序未颠倒（先失败单测再实现，非事后补测）
+   - 核心 skill 已实际加载（java:java-coding-style），未加载不写码
+   - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
+   - 分层 TDD 证据在：核心逻辑批次有红-绿证据（先失败单测再实现，非事后补测）、code-first 批次有事后测试证据
    - 每批 Gate1-3 证据齐全，跳过单测的批次已注明"该批无单测意义"
    - known-bad-patterns 后端条已逐条对照扫过
    - 未偏离架构方案、未引入方案外模块/接口
@@ -64,9 +64,8 @@ color: green
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - java:java-coding-style（references）——✅，引用：条目名
-- tdd:tdd-method（写测试批次）——✅/未涉及，引用：红-绿-重构纪律
-- ainmm:ainmm-norms（known-bad-patterns / verification-gates）——✅，引用：对照过的条目
-- 项目 .claude/rules/（若有）——✅/缺失，引用：如 Gate 真实命令
+- tdd:tdd-method（写测试批次）——✅/未涉及，引用：分层 test-first 纪律
+- 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

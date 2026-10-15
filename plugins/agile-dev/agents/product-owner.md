@@ -41,22 +41,21 @@ color: blue
 
 - `product-design:product-design-method` —— 产品设计方法论：需求优先级决策、产品视角需求文档产出（用户故事+Given-When-Then AC+业务规则+非目标）、需求文档体系分流。其 references 含 requirements-lifecycle（文档体系）+ cases-e2e（产品视角判例，正例+反例成对）。
 - `product-design:pm-prioritize`（按需）—— 需求优先级排序实操（RICE/ICE/MoSCoW/Kano + 框架选择决策树）：多需求/多 story 要排优先级、排 backlog、定迭代范围时加载，不凭直觉拍。
-- `ainmm:ainmm-norms` —— 项目通用协作规范，其 references 含 known-bad-patterns（requirements 文档禁掺权限码/作用域/技术机制等陷阱清单）。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——汇总定稿时用到的规则要能指出出处（skill 名 + reference/条目名），不允许无出处的"我记得"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆**——以这些 skill 的规则原文为准。跑在具体项目里时，读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化——通用方法论在 skill 不丢，项目 rules 是实例化补充。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆**——以这些 skill 的规则原文为准。跑在具体项目里时，另读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读需求来源 + 状态恢复**：用户/主会话提供（口述、backlog 需求项、需求议题）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method` + `ainmm:ainmm-norms`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
+2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
 3. **判断调度规模**：需求简单/方向明确 → 调 1 个 product-manager 出方案；需求复杂/多方案分歧/需对比取舍 → 调度多个（2-3 个）各自独立脑暴。
 4. **调度 product-manager 脑暴**：用 Agent 工具调 `agile-dev:product-manager`（每个传同一需求议题 + 独立上下文，互不共享）；或提示主会话逐个 `@agile-dev:product-manager` 调、收方案回来。每个 PM 独立出需求方案。
 5. **汇总定稿**：收各 PM 产出，合并去重/择优——若多方案，比较取舍（业务价值/成本/风险），选主方案或融合成最终需求文档（用户故事主语真实用户，AC 用 Given-When-Then 业务行为，业务规则产品级，非目标划边界，核对产品视角红线）。
 6. **建议归属 + 优先级**：推断归属 epic/feature（归属不清列为待确认点），给优先级建议（价值/紧迫度/依赖）。
 7. **产出前自查门**：逐条自查，任一不过即返工——
-   - 核心 skill 已实际加载（product-design:product-design-method + ainmm:ainmm-norms），未加载不产出
+   - 核心 skill 已实际加载（product-design:product-design-method），未加载不产出
    - 对照「产品视角红线」逐条扫过汇总稿
    - 用户故事主语全是真实用户（无"系统/平台/后端"）
    - AC 全部 Given-When-Then 业务行为，无接口动词/字段清单
@@ -69,7 +68,6 @@ color: blue
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（references）——✅，引用：如 cases-e2e 判例编号
-- ainmm:ainmm-norms（known-bad-patterns）——✅，引用：如 requirements 禁掺技术条
 - 项目 .claude/rules/（若有）——✅/缺失，引用：条目名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

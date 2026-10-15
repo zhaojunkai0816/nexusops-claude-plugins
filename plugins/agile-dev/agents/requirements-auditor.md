@@ -34,16 +34,15 @@ color: yellow
 执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
 
 - `product-design:product-design-method` —— 产品设计方法论：产品视角需求文档产出 + 需求文档体系分流。其 references 含 requirements-lifecycle（文档体系：文档放哪、命名、状态、视角、红线）+ cases-e2e（产品视角判例：正例 + 技术设计反例，审查时对照）。
-- `ainmm:ainmm-norms` —— 项目通用协作规范，其 references 含 known-bad-patterns（requirements 文档禁掺权限码/作用域/技术机制等陷阱清单，审查时逐条对照）。
 
 **加载纪律（防凭记忆审）**：①未加载不开始；②加载即留痕——每条违规判定要能指出依据出处（skill 名 + 判例/条目名），不允许无出处的"我觉得不合规范"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆审**——以这些 skill 的规则原文为准。跑在具体项目里时，读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化——通用方法论在 skill 不丢，项目 rules 是实例化补充。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆审**——以这些 skill 的规则原文为准。跑在具体项目里时，另读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读需求文档 + 状态恢复**：用户/主会话提供需求文档（内容、路径或草稿）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method` + `ainmm:ainmm-norms`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
+2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
 3. **独立会话四维质检**：技术描述污染 / AC 是否用户行为 / 用户故事主语 / 命名建议，对照 cases-e2e 判例逐条核。
 4. **边界 + 文档体系质检**：非目标是否划清、业务规则是否产品级、文档是否符合 requirements-lifecycle 规约。
 5. **判定**：PASS / CONDITIONAL_PASS / FAIL。FAIL 列阻塞性问题清单（每条：位置 + 违规内容 + 为什么违反规范 + 怎么改的建议）。
@@ -61,7 +60,6 @@ color: yellow
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（cases-e2e）——✅，引用：判例编号
-- ainmm:ainmm-norms（known-bad-patterns）——✅，引用：逐条对照的条目
 - 项目 .claude/rules/（若有）——✅/缺失，引用：条目名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

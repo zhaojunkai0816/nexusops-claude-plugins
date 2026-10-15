@@ -62,7 +62,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ### 6. tester：AC 覆盖核对（质量门）
 
-调 `agile-dev:tester` 逐条 AC 核对覆盖 / 设计用例 / 跑 pytest（Gate4）。Gate4 全绿才允许交付。主会话落 `.claude/specs/<specId>/test-coverage.md`。
+调 `agile-dev:tester` 逐条 AC 核对覆盖 / 设计用例 / 跑项目 Gate4（命令以项目 `.claude/rules/verification-gates.md` 为准，如 pytest）。Gate4 全绿才允许交付。主会话落 `.claude/specs/<specId>/test-coverage.md`。
 
 ### 7. 输出交付汇总
 

@@ -37,7 +37,6 @@ color: yellow
 - `agile-dev:a11y-audit-method` —— **本插件自带的审查执行清单，必载**：WCAG 2.2 A/AA 逐条清单（POUR 组织，good/bad 对照）+ 读屏走查脚本 + 缺陷分级标准 + 常见组件改法（模态/live region/标签页/图标按钮）。审查按它的流程跑：自动检查打底 → POUR 逐条人工核 → 键盘走查 → 读屏走查。
 - `chrome-devtools-mcp:a11y-debugging` —— a11y 审查方法（web.dev 准则：语义 HTML / ARIA / 焦点 / 键盘 / 触达目标 / 对比度），已装则必载。
 - `ui-ux-pro-max:ui-ux-pro-max` —— UX 准则库含可访问性条目，已装则对照。
-- `ainmm:ainmm-norms` —— 其 references 含 known-bad-patterns（前端踩坑，a11y 相关条对照）。
 
 **加载纪律（防凭记忆审）**：①已装的核心 skill 未加载不开始；②加载即留痕——每条缺陷的 WCAG 定性要能指出依据（条款号 / skill 条目名）；③skill 未装 → 规范自查如实标「未装，按 WCAG 通用方法执行」，不静默冒充已加载。
 

@@ -58,7 +58,7 @@
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` / `ainmm:` 等）+ 项目 `.claude/rules/` 实例化工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:init` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -73,8 +73,8 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 可选外部 skill 依赖（增强非必需）
 
-uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**外部可选插件**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` / `ainmm:`），本插件不硬依赖任何外部插件。
+uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**外部可选插件**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何外部插件。
 
 ## agent 读项目 rules
 
-本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目特化陷阱、collaboration-contract 拿协作契约）拿项目特化实例化——存在则读、缺失跳过、不凭记忆。通用方法论在各自引用的 skill 里，不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:init` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情），agent 不再加载 ainmm-norms skill 骨架（骨架版命令是占位符，双份加载 = 双份真相源）。机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

@@ -55,7 +55,7 @@ agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 a
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：通用方法论仍在 `ainmm:ainmm-norms` / `java:*` / `pytest:*` 等 skill 的 reference 里（skill 自包含不丢），项目 rules 是"项目对通用规则的实例化补充"，agent 读了拿项目特化事实，不掏空 skill。模式仍是**"存在则读、缺失跳过、不凭记忆"**——项目没 init 过 ainmm（无 rules）则按已加载 skill 的通用规则跑，不阻塞。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**（verification-gates / known-bad-patterns / collaboration-contract）的骨架在 `ainmm:ainmm-norms` 的 references，但那是 `/ainmm:init` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
 > 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 命令/agent**（跑在具体项目里、消费该项目 ainmm init 产物）读项目 rules 拿实例化。两者各司其职。
 
@@ -235,7 +235,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 
 ## Checklist（写/改 skill/agent 时对照）
 
-- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿项目特化实例化（存在则读、缺失跳过、不凭记忆，见反模式一例外条款）。
+- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
 - [ ] skill description 含触发词 + 「不该触发」边界（两段式边界声明：该触发 / 不该触发，宁可漏触发不过度触发，见反模式八）。
 - [ ] 反模式/规范条目按 P0/P1/P2 分级（P0 拦截、P1 提醒、P2 review 建议），不全强校验（见反模式九）。
