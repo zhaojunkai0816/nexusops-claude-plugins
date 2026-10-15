@@ -32,8 +32,8 @@
     {
       "name": "devops",
       "source": "./plugins/devops",
-      "description": "本地 Docker 部署规范 skill + PostToolUse lint hook 两档分流（B 红线档 exit 2 反馈强修/W 提醒档 additionalContext 注入不强制：FROM latest/ENTRYPOINT 缺 exec/部署脚本缺 set -e/无 HEALTHCHECK/root 运行/docker run 缺 --restart/curl 无超时/compose 缺 healthcheck·service_healthy·memswap，rules/ 一规则一文件可扩展）：Dockerfile 编写（宿主构建产物 vs 多阶段两种模式/非 root 固定 UID/alpine vs ubuntu 用户语法坑/时区/HEALTHCHECK/ENTRYPOINT exec 收 SIGTERM/JVM 参数生产硬编码 dev 可覆盖/.dockerignore）+ 前端部署（React 两种进镜像模式/nginx.conf SPA·剥前缀反代·resolver 127.0.0.11·host-gateway）/ compose 编排（分层拆文件/固定项目名与外部网络/资源配额 memswap=memlimit/healthcheck 全覆盖/rocketmq user root 坑）/ 部署脚本（公共库+薄壳/健康门控/失败自动回滚/架构分流/清理重试）/ 常见镜像清单（ddn-k8s 镜像源/arm64 后缀/版本 pin 禁 digest）。跨项目适用，由 agile-dev 开发 agent 加载",
-      "version": "0.1.2"
+      "description": "本地 Docker 部署规范双 skill：docker（镜像选型与版本纪律 / Java Dockerfile / 前端 nginx 部署 / compose 编排，references 按场景分子目录、规范与全文模板分文件，红线速览内收）+ deploy（部署脚本：公共库薄壳 / 健康门控 / 失败自动回滚 / 清理网络坑）。提炼自 nexusops 实践，跨项目适用，由 agile-dev 开发 agent 加载",
+      "version": "0.2.0"
     },
     {
       "name": "ainmm",
@@ -74,8 +74,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审（按 a11y:a11y-audit-method 审查执行清单跑 WCAG 2.2 A/AA POUR 逐条+读屏走查，a11y 插件已装则加载），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:init 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/a11y 等插件 skill（devops-engineer 按部署形态加载 devops:* 四 skill、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例、accessibility-specialist 已装则必载 a11y:a11y-audit-method 审查清单）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
-      "version": "0.9.1"
+      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，accessibility-specialist 可访问性深审（按 a11y:a11y-audit-method 审查执行清单跑 WCAG 2.2 A/AA POUR 逐条+读屏走查，a11y 插件已装则加载），project-director 智能调度总入口：判任务性质选派角色、全权编排完整交付链）+ 交付命令：/agile-dev:design（PO 调度 product-manager 脑暴 + requirements-auditor 规范审查门，产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→两段式评审门（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:init 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/a11y 等插件 skill（devops-engineer 按部署形态加载 devops:* 双 skill（docker/deploy）、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例、accessibility-specialist 已装则必载 a11y:a11y-audit-method 审查清单）。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
+      "version": "0.9.2"
     },
     {
       "name": "debug",

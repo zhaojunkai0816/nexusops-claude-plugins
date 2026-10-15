@@ -1,20 +1,10 @@
-# docker-compose 自建模板（infra + app 分层双文件全文）
+# docker compose 全文模板（infra 中间件 + app 业务双文件）
 
-> 触发条件：项目没有等价 compose（Grep `*compose*.yml` 无命中）时按本模板自建。项目名/服务名/端口按项目改；镜像版本与镜像源见 `devops:docker-images`，Dockerfile 见 `devops:docker-file`，驱动脚本见 `devops:deploy-script`。
-> 同族同构约定：中间件一份（低频）、业务一份（高频）两个文件、同一个 project name；业务服务镜像本地构建 `pull_policy: never`；所有 service 带 healthcheck + mem_limit/memswap_limit 成对相等。
+> 触发条件：项目没有等价 compose（Grep `*compose*.yml` 无命中）时按本模板自建。项目名/服务名/端口按项目改；镜像版本与源见 [`../docker-images.md`](../docker-images.md)。
+> 编排规范与红线见 [`compose.md`](compose.md)，本文件只给可抄全文，不复述规范。
+> 同族同构：两文件共用同一个 project name（= 网络名）；所有 service 带 healthcheck 与 mem_limit/memswap_limit 成对相等。
 
-## 〇、总约定（两文件共用）
-
-```yaml
-# 文件头:name 固定 project name 且 = 网络名。
-# 漏配时 project name 取目录名,目录改名/挪位 → 卷/网络前缀全变 → 容器找不到原网络/卷。
-name: myproject
-```
-
-- 镜像引用惯例:`${POSTGRES_IMAGE:-postgres:16-alpine}`——compose 兜底官方多架构 tag,具体架构变体由部署脚本 `uname -m` 分流后 export 注入(机器差异不进 yml)。
-- 配额惯例:全部 `${VAR:-默认}` 变量化,.env.example 注释写清每个数字来历(mem_limit 与 -Xmx 的余量关系等),高低配机器同文件两档。
-
-## 一、infra 层模板（低频:中间件,建网络）
+## 〇、infra 层模板（低频：中间件，建网络）
 
 ```yaml
 name: myproject
@@ -129,7 +119,7 @@ volumes:
   rmq_store:
 ```
 
-## 二、app 层模板（高频重建：业务服务；网络 external 引用）
+## 一、app 层模板（高频重建：业务服务；网络 external 引用）
 
 ```yaml
 name: myproject
@@ -186,7 +176,7 @@ services:
       retries: 6
 
 # app 层不 depends_on 中间件(不同 compose 项目互不可见):
-# 就绪顺序由部署脚本健康门控保证——先 up infra 等 healthy,再 up app(见 devops:deploy-script)
+# 就绪顺序由部署脚本健康门控保证——先 up infra 等 healthy,再 up app(见 devops:deploy)
 networks:
   myproject:
     external: true
@@ -196,22 +186,10 @@ volumes:
   service_logs:
 ```
 
-敏感项强制模板（按需加进 service 的 environment）：
+## 二、敏感项强制模板（按需加进 service 的 environment）
 
 ```yaml
     environment:
       APP_JWT_SECRET: ${APP_JWT_SECRET:?必须显式提供 JWT 密钥(>= 32 字节随机;export 或写 .env)}
       # ${VAR:?msg} 缺失直接失败,禁静默弱默认;本地开发可由部署脚本兜底随机生成 + WARN
 ```
-
-## 红线
-
-- **禁** 漏配 `name:`（project name 漂移 = 网络/卷前缀漂移，容器失联数据"丢失"）。
-- **禁** 跨 compose 项目用 depends_on（互不可见）——用 external network + 部署脚本健康门控。
-- **禁** 容器互访写 localhost（容器内 localhost 是自己）；用服务名/别名。
-- **禁** mem_limit 单配不配 memswap_limit（吃 swap → 莫名 Exit 255）；两者必须相等。
-- **禁** rocketmq 类镜像漏 `user: root`（非 root 用户写 root 属主卷 → crash-loop）；也禁无差别全量提权。
-- **禁** healthcheck 用 nc/curl 探 rocketmq（镜像没有）；/dev/tcp 探活必须 `bash -c`（dash 不支持）。
-- **禁** 敏感项 `${VAR:-弱默认}` 静默兜底——用 `${VAR:?msg}` 强制显式。
-- **禁** init SQL 里放 schema 演进（只放建库；演进走 Flyway 等应用迁移，且 init 仅首启空卷执行）。
-- **禁** 重置数据一把梭 `down -v` 删全部卷——用明确列出卷清单的重置脚本（MQ/上传卷按需保留）。

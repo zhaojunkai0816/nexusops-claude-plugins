@@ -2,7 +2,7 @@
 
 > 触发条件：项目没有等价部署库（Grep `deploy/` 或 `*deploy*.sh` 无命中）时按本模板自建。项目名/服务清单/端口按项目改。
 > 同族同构约定：公共逻辑全进 `deploy-common.sh`（被 source，不直接执行、不 set 全局标志）；每个服务一份薄壳 `build-<svc>.sh`（设变量 + 可选 pre_build 回调 + `deploy_flow "$@"`）；总入口 `deploy-app.sh`（日常）/ `deploy-infra.sh`（全量）/ `reset-db.sh`（重置）调薄壳与 compose。
-> 配套：compose 文件模板见 `devops:docker-compose` references；Dockerfile 见 `devops:docker-file` references。
+> 配套：compose 与 Dockerfile 模板见 `devops:docker` 的 references/（compose/compose-templates.md、java/dockerfile-templates.md、nginx/deploy-templates.md）。
 
 ## 〇、颜色库与基础助手（lib 开头）
 
@@ -264,12 +264,12 @@ deploy_flow() {
 ## 红线
 
 - **禁** 多服务脚本整段复制粘贴（公共逻辑进 lib，薄壳只放差异变量与回调）。
-- **禁** lib 内 `set -euo pipefail`（被 source 串改调用方）；入口脚本必须有（lint D03）。
+- **禁** lib 内 `set -euo pipefail`（被 source 串改调用方）；入口脚本必须有。
 - **禁** compose/docker 命令用字符串拼接（用 bash 数组）。
 - **禁** 可选变量（JAVA_OPTS 等直传 compose 的）不兜底——空串冲掉镜像内默认值。
 - **禁** wait_healthy 无超时上限、或容器退出后还傻等（退出即 dump 日志 die）。
 - **禁** 部署失败不回滚（先记 prev_ref，失败重起旧版本；无候选明说人工介入）。
-- **禁** `docker rm -f $(docker ps -q)` 一把梭删容器（逐个精确删，清单集中在 lib）。
+- **禁** `docker rm -f $(docker ps -q)` 一把梭删容器（逐个精确删，清单集中在 lib）；禁 `docker run` 不带 `--restart`。
 - **禁** 关键清理（network rm）失败 `|| true` 静默吞——disconnect + 重试后显式 die。
 - **禁** --build-only 路径上建 docker 网络（裸网络无 label 毒化 compose up）。
 - **禁** 并行构建 Maven 多服务（target 竞争互相污染）；顺序构建 + 日志前缀 + 失败聚合。
