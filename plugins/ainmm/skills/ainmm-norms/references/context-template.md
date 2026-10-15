@@ -38,6 +38,14 @@
 
 > 完整陷阱清单按栈分文件在 `.claude/pitfalls/`（按需读），红线精选 + 索引在 `.claude/rules/known-bad-patterns.md`（自动加载）。两者若无则删本行。
 
+## 代码探索（CRG 知识图谱）
+
+- 本<项目/工作区，multi 写工作区名 + 子仓清单>已接入 code-review-graph 知识图谱：结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG MCP 工具**（`mcp__code-review-graph__*`）再 Grep，token 中位省 ~65x。
+- **硬约束**：任何 CRG 工具显式传 `repo_root=<仓库绝对路径>`（速查表在 `.claude/rules/code-exploration.md`）；图谱只含**已提交**改动，查图前想反映未提交改动先手动 update。
+- 图谱随 git commit 自动增量更新（post-commit hook），无需手动维护；完整用法（30 工具/工作流/FAQ）见 `code-review-graph:code-review-graph` skill。
+
+> 本段为条件段：未接入 CRG 则整段删除，不留空标题。
+
 ## 本地开发
 
 - 起：<按项目实际。例 ./deploy/deploy-compose-dev.sh>

@@ -2,6 +2,15 @@
 
 code-review-graph 图谱自动更新：提交代码后由 git post-commit hook 触发，对该仓库做增量更新。语义干净——提交哪个仓库就更新哪个仓库的图谱，不依赖 daemon 轮询、不依赖编辑器 PostToolUse hook。
 
+## 使用手册 skill（agent 查图谱的方法论真相源）
+
+`code-review-graph:code-review-graph` skill（`user-invocable: false`，Claude 涉图谱任务时自动加载）是 CRG 的完整使用手册：
+
+- **30 个 MCP 工具全量参考**——选型、参数、返回结构、陷阱（`references/mcp-tools.md`）。
+- **六大工作流**——接入自理（agent 确认后自装 CLI/配 .mcp.json+.mcp.json.example/register+build/装 hook，不甩给用户）、探索代码库、调试排障、变更审查、PR 审查、安全重构（`references/workflows.md`）。
+- **CLI 参考 + FAQ**——repo_root 0 节点排查、build vs update、上游 `install` 残留清理、daemon status 陷阱、版本差异（`references/cli-and-faq.md`）。
+- **硬约束**——任何 MCP 工具显式传 `repo_root=<仓库绝对路径>`（唯一例外 cross_repo_search/list_repos）；`get_minimal_context` 先行；`detail_level="minimal"` 默认。
+
 ## 工作原理
 
 ```
@@ -104,7 +113,7 @@ bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 | 写入端（本插件） | commit 后增量更新子仓库图谱 | git post-commit hook | 各子仓库 `.git/hooks/post-commit` |
 | 读取端（MCP serve） | AI 调 `detect_changes`/`query_graph` 等查图谱 | MCP 工具调用 | 项目 `.mcp.json` |
 
-> 插件不碰 `.mcp.json`、不启动 MCP server——那是项目侧配置。插件只保证图谱建好并随提交更新，MCP 能否查到取决于调用时是否传对 `repo_root`（见 FAQ Q1）。
+> 插件本身不碰 `.mcp.json`、不启动 MCP server——那是项目侧配置。**agent 侧的接入自理**（检测未接入 → 用户确认 → 自装 CLI/最小 merge `.mcp.json`+`.mcp.json.example`/register+build/装 hook）由手册 skill 的「接入自理」工作流承载，不走本插件的 hooks/commands。插件只保证图谱建好并随提交更新，MCP 能否查到取决于调用时是否传对 `repo_root`（见 FAQ Q1）。
 
 ## FAQ（常见问题）
 
@@ -124,6 +133,8 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 ```
 
 > 例外：`cross_repo_search_tool` 跨库搜索**不需要** `repo_root`（它在全部已注册仓库图谱上联合搜，结果带 `repo` 标注）。
+
+> 全部 30 个工具的参数/选型/陷阱与六大工作流见 **`code-review-graph:code-review-graph` 使用手册 skill**（上方「使用手册 skill」一节），本 FAQ 只留插件机制侧问题。
 
 ### Q2: 传了 `repo_root` 仍返回 0 节点？
 
@@ -159,6 +170,10 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 ### Q6: 新仓库怎么加入？
 
 三步走（缺一不可）：① `code-review-graph register <path> --alias <name>`（写注册表）→ ② `cd <path> && code-review-graph build`（建图）→ ③ 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook。或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build） / `/code-review-graph:update`（配置变更后幂等同步）。
+
+### Q7: 项目跑过上游 `code-review-graph install`，留下重复东西怎么办？
+
+上游 `install` 会写：`.claude/settings.json` 的 PostToolUse/SessionStart hooks（与本插件 git post-commit 机制**重复更新**，建议移除）、`.claude/skills/` 4 个英文 skill（与本插件手册 skill 重复，可删）、git pre-commit 风险摘要 hook（可删）、`.mcp.json` 条目（保留，但 command 须绝对路径）。一键清理：`code-review-graph uninstall --platform claude-code`（2.3.8+，保留图谱数据），再跑 `/code-review-graph:update` 补回我们的 hook。详见手册 skill 的 `references/cli-and-faq.md` Q5。
 
 ## 设计要点
 

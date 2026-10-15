@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: AINMM 协作规范方法论（纯 ainmm 核心）。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、docs 结构设计（用 ainmm:ainmm-docs）、版本管理（用 ainmm:ainmm-versioning）。
+description: AINMM 协作规范方法论（纯 ainmm 核心）。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ 代码探索规范（CRG 优先——结构性代码问题先查图谱再 Grep，repo_root 必传等硬约束与降级链）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/探索代码/找调用链/影响面分析/CRG 代码图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、docs 结构设计（用 ainmm:ainmm-docs）、版本管理（用 ainmm:ainmm-versioning）、CRG 全部 30 个工具的参数/工作流/FAQ 细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
 user-invocable: false
 ---
 
@@ -30,6 +30,10 @@ user-invocable: false
 
 任务完成前跑 Gate，用证据做后置断言：Gate1 编译/类型 → Gate2 架构审查 → Gate3 单测+覆盖率 → Gate4 集成/E2E。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
 
+## 代码探索（CRG 优先）
+
+结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束：① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点）；② `get_minimal_context` 先行；③ `detail_level="minimal"` 默认；④ 图谱只含已提交改动（未提交先手动 update）。降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。判定表、降级细节、init 生成项目 rule 的骨架见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
+
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
 `/ainmm:init` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引的**纯模板**（不含生成判定与装配方法论，判定在 init/reorg 命令正文，docs 结构选型在 `ainmm:ainmm-docs`）在 [references/context-template.md](references/context-template.md)。
@@ -49,4 +53,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 
 ## 何时读 reference
 
-本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、AGENTS.md/docs/MEMORY 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`，不在此复制。执行对应分支时按需读，不在此复制。
+本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、代码探索规范（CRG 优先）在 [references/code-exploration.md](references/code-exploration.md)、AGENTS.md/docs/MEMORY 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。执行对应分支时按需读，不在此复制。

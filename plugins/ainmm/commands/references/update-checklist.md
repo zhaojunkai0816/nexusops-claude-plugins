@@ -56,6 +56,19 @@
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + Gate0 版本脚本 + pre-commit 版本行，判定同 `/ainmm:init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 
+### crg（CRG 接入对账）
+
+**适用前提**：`.claude/code-review-graph.yaml` 存在（已接入）或 `/ainmm:init` 2.5 的 CRG 信号命中（如 `.mcp.json` 有条目）；两者皆无则跳过该类（未接入项目，update 只在有图谱诉求时提议接入，不主动推销）。
+
+**五面对账**：
+- **yaml ↔ 工作区**：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` vs 实际 sibling git 仓清单（多出新 sibling 仓未入配置 → 提议补，用户确认；配置里的仓目录已不存在 → 提议移除，用户确认）。
+- **图谱已建**：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节（缺 → 该仓没 build，`register` 过≠建过图）。
+- **hook 已装**：每仓 `.git/hooks/post-commit` 存在且可执行。
+- **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是绝对路径**（裸 `uvx`/`npx` 会静默 0 工具——GUI spawn 的 PATH 不含 `~/.local/bin`）；`.mcp.json.example` 样板与之一致；`.gitignore` 排除 `.mcp.json`。
+- **rule 在位**：`.claude/rules/code-exploration.md` 存在且 repo_root 速查表与实际仓清单一致（新仓入配置后速查表要补行）。
+
+**修正动作**：注册/建图/hook 类漂移 → 指引执行 `/code-review-graph:update`（幂等三态补全，不在此重复其逻辑）；yaml/.mcp.json/example/rule 的补改 → **用户确认后落盘**（沿 rules 确认红线）；`.claude/rules/code-exploration.md` 速查表机械同步可自动修（同 docs 落点对账待遇）。
+
 ### docs
 
 - 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。

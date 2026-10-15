@@ -1,0 +1,39 @@
+# 代码探索规范（CRG 优先）
+
+> 方法论骨架（自包含、跨项目通用），`/ainmm:init` 步骤 5.5 以此为底生成项目 `.claude/rules/code-exploration.md`（填项目 repo_root 速查表）。完整工具手册在 `code-review-graph:code-review-graph` skill（30 个 MCP 工具参数/工作流/FAQ）——本文件只定「何时用、硬约束、降级」，不复制工具细节。
+
+## 原则
+
+**结构性代码问题先查图谱，再 Grep。**「找定义、谁调用我、我调用谁、改动波及谁、入口到这里走哪条路、这模块谁在用」这类问题，CRG 图谱一次定向查询就出答案（token 中位省 ~65x）；盲 Grep + 通读文件是下策（费 token 且答不了关系问题）。
+
+**图谱定位 ≠ 读码**：图谱缩小范围，动手前仍 Read 实现与其测试确认现状。
+
+## 判定表
+
+| 问题形态 | 做法 |
+| --- | --- |
+| 找类/函数/文件在哪、大概叫什么 | CRG `semantic_search_nodes_tool` |
+| 谁调用/谁被调用/谁引用/谁导入 | CRG `query_graph_tool`（callers_of/callees_of/references_to/imports_of/importers_of） |
+| 改动影响面、审查上下文 | CRG `detect_changes_tool` / `get_impact_radius_tool` |
+| 执行路径（入口→…→这里）、触发点 | CRG `list_flows_tool` + `get_flow_tool` |
+| 模块划分、架构理解 | CRG `get_architecture_overview_tool` / communities |
+| 有没有测试覆盖 | CRG `query_graph_tool(pattern="tests_for")` |
+| 跨仓库找代码 | CRG `cross_repo_search_tool`（全注册表联合搜） |
+| **非代码文本**（配置值、字符串常量、文档、日志文案） | **Grep**（图谱不索引这些语义） |
+| 项目机制/约定（rules/AGENTS.md 写的） | **Read 项目文档**（不是图谱的事） |
+
+## 硬约束（P0）
+
+1. **任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`**（查哪个仓传哪个；唯一例外 `cross_repo_search_tool`/`list_repos_tool`）。多仓工作区必踩：serve 绑 `.mcp.json` 的 cwd（工作区根）→ 默认连空库 → 症状「返回源码片段但 0 nodes」。
+2. **`get_minimal_context_tool(task=...)` 先行**——一切图谱任务的第一个调用。
+3. **`detail_level="minimal"` 默认**，不够再升 standard。
+4. **新鲜度**：图谱只含**已提交**改动（git post-commit hook 自动增量）。查图前想反映未提交改动，先 `code-review-graph update --repo <path>` 或 MCP `build_or_update_graph_tool`。
+5. **register ≠ build**：register 只写注册表不建图，空库必须 build（update 建不了空图）。
+
+## 降级链（图谱不可用时不硬等）
+
+MCP 工具不可见（`.mcp.json` 未配）/ CLI 不在 PATH / 图谱未建（0 节点）→ 正常 **Grep/Read 干活**，同时 **AskUserQuestion 问用户是否要接入**；用户确认后 **agent 自理接入**（自装 CLI、最小 merge `.mcp.json`+`.mcp.json.example`（command 用绝对路径——GUI spawn 的 PATH 不含 `~/.local/bin`，裸写命令名静默起不来）、register+build、装 git post-commit hook），全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」。用户不确认 → Grep/Read 继续干，不纠缠。
+
+## `/ainmm:init` 生成项目 rule 的骨架
+
+项目侧 `.claude/rules/code-exploration.md`（会话自动加载，控制在 ~30-50 行）：CRG 优先原则一句话 + 判定表指针（指本 skill）+ **repo_root 速查表**（项目实情填实：single 模式一行 `repo_root=<绝对路径>`；multi 模式列全 `<仓库名> → <绝对路径>`）+ 降级链一句话 + 手册指针（`code-review-graph:code-review-graph`）。只填速查表等项目实情，方法论不复述（避免与 skill 双份维护）。
