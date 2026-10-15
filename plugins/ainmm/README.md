@@ -29,8 +29,8 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 持续学习闭环（全员，`user-invocable: false`，任务收尾/沉淀相关时自动加载）：任务收尾按**五类学习事件**（verified 已验证 / refuted 被排除驳回 / insufficient 证据不足 / correction 用户纠正 / outdated 知识过时）提取沉淀，判据自判宁缺毋滥，**落既有载体零新载体**，`/ainmm:update` 效果回写三态（更新/降权/停用）+ 稳定模式升维（≥3 次提炼进 rules），SOP ② 下次注入不重走已排除路径 |
 | skill | `ainmm:ainmm-docs` | 文档库结构设计方法论（**非全员，`user-invocable: false` + `disable-model-invocation: true` 禁自动加载**——init/reorg 用户确认需要后显式调用，或用户主动问 docs 结构时）：按项目产物形态给候选结构（应用 A/库 B/CLI C/纯文档 D/需求驱动/最小兜底），用户确认后落地 |
 | skill | `ainmm:ainmm-versioning` | 版本管理方法论（**非全员，禁自动加载**——init/reorg 用户确认启用版本模块后显式调用）：SemVer + 开发期 bump 纪律 + Gate0 版本门禁（check-version-bump / check-pom-version-sync），版本化交付项目用 |
-| skill | `ainmm:ainmm-observation` | 自进化观测——分析全局台账（`~/.claude/observation/events.log`，插件级 hook 跨项目采集）出**插件库维护视角**报告（使用频率/死 skill/绕过率/过度触发/意图触发缺口）+ 反馈调优建议。借鉴淘天《AI Coding 工程化》方法论 |
-| hook | 观测采集（自动，无需配置） | 插件级 hooks/hooks.json → scripts/obs-capture.py：装了 ainmm 的项目自动采集 skill 触发/编辑文件/prompt 摘要/会话事件（7 类），跨项目聚合写全局台账 `~/.claude/observation/events.log`（目录 700/文件 600，不进任何 git；只记聚合字段不记 prompt 明文）。`~/.claude/.env` 设 `AINMM_OBS_ENABLED=false` 可关闭 |
+| skill | `ainmm:ainmm-observation` | 自进化观测——跑 `scripts/obs-report.py`（确定性口径）对全局台账（`~/.claude/observation/events.log`，插件级 hook 跨项目采集）出**插件库维护视角**报告（消费总览/死 skill/漏触发候选/过度触发候选，样本不足不下结论）+ 解释 §6 反馈调优建议。借鉴淘天《AI Coding 工程化》方法论 |
+| hook | 观测采集（自动，无需配置） | 插件级 hooks/hooks.json → scripts/obs-capture.py：装了 ainmm 的项目自动采集三类消费形态（skill 触发/references 直读/agent 调度）+ 编辑文件 + prompt 意图分桶（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）+ 会话插件快照（死 skill 真分母），跨项目聚合写全局台账 `~/.claude/observation/events.log`（目录 700/文件 600，不进任何 git；只记聚合字段不记 prompt 明文；台账比转录活得久，快照/意图采集时落全可历史追溯）。`~/.claude/.env` 设 `AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集 |
 
 > 三个 command 分工：`init` 冷启动（空项目）、`reorg` 老项目重组（有散乱内容）、`update` 增量同步（已上车项目演进后漂移）。关系同 `code-review-graph:setup` ↔ `:update`：首次全量建、演进增量幂等补差。
 
@@ -83,7 +83,7 @@ docs 结构全文见 [skills/ainmm-docs/references/](skills/ainmm-docs/reference
 - [versioning.md](skills/ainmm-versioning/references/versioning.md) —— SemVer + 开发期 bump 纪律 + 门禁脚本语义
 - [scripts/check-version-bump.sh](skills/ainmm-versioning/references/scripts/check-version-bump.sh) / [scripts/check-pom-version-sync.sh](skills/ainmm-versioning/references/scripts/check-pom-version-sync.sh) —— 版本门禁脚本（pre-commit，仅用户确认启用版本模块的项目装）
 
-观测方法论（自进化闭环）见 [skills/ainmm-observation/references/observation.md](skills/ainmm-observation/references/observation.md) —— 5 个 skill 使用指标（维护视角）+ 插件级 hook 采集（7 类事件 → 全局台账）+ 观测报告模板 + 反馈调优 + description 边界声明 + 反模式分级。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)。
+观测方法论（自进化闭环）见 [skills/ainmm-observation/references/observation.md](skills/ainmm-observation/references/observation.md) —— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）+ 确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
 
 ## 设计取舍
 

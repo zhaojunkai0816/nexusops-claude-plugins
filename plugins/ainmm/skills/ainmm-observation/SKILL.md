@@ -1,49 +1,47 @@
 ---
 name: ainmm-observation
-description: AINMM 自进化观测——分析全局观测台账（~/.claude/observation/events.log，插件级 hook 跨项目采集），产出插件库维护视角的 skill 使用报告（使用频率/死 skill/绕过率/过度触发/意图触发缺口）+ 反馈调优建议，驱动 nexusops-plugins 的 skill 体系数据化演进。借鉴淘天天猫 AI 团队《AI Coding 工程化》方法论。当用户要「看 skill 用得怎么样/自进化观测/月度观测报告/skill 使用频率/绕过率/哪些 skill 没被触发/死 skill/调 skill description/数据驱动优化 skill/AI Coding 工程化复盘」时使用。不要用于：成熟度评估打分（用 ainmm:ainmm-guide 评估分支）、上下文初始化（用 /ainmm:init）、需求开发、代码审查。
+description: AINMM 自进化观测——跑 obs-report.py 对全局观测台账（~/.claude/observation/events.log，插件级 hook 跨项目采集：skill 触发/references 直读/agent 调度/prompt 意图分桶/插件快照）出插件库维护视角报告（消费总览/死 skill/漏触发候选/过度触发候选）+ 反馈调优建议，驱动 nexusops-plugins 的 skill 体系数据化演进。当用户要「看 skill 用得怎么样/自进化观测/月度观测报告/skill 使用频率/哪些 skill 没被触发/死 skill/漏触发/过度触发/调 skill description/数据驱动优化 skill/AI Coding 工程化复盘」时使用。不要用于：成熟度评估打分（用 ainmm:ainmm-guide 评估分支）、上下文初始化（用 /ainmm:init）、需求开发、代码审查。
 user-invocable: true
 ---
 
 # ainmm-observation —— AINMM 自进化观测
 
-分析全局观测台账，产出**插件库维护视角**的 skill 使用报告，驱动 skill 体系数据化演进。这是 ainmm **PA5 自进化**的执行入口（方法论详见 [references/observation.md](references/observation.md)）。
+对全局观测台账跑**确定性报告脚本**，**解释**结果并给反馈建议，驱动 skill 体系数据化演进。这是 ainmm **PA5 自进化**的执行入口（方法论详见 [references/observation.md](references/observation.md)）。
 
-## 架构（插件级采集 + 全局台账）
+## 架构（插件级采集 + 全局台账 + 确定性报告）
 
-观测对象是**插件库的 skill 体系**（nexusops-plugins），不是某个项目：ainmm 插件自带 plugin 级 hook（`hooks/hooks.json` → `scripts/obs-capture.py`），装了 ainmm 的每个项目自动被采集，数据统一落 `~/.claude/observation/events.log`。**没有 per-project 脚手架**（旧版 ≤0.10 的 `.claude/observation/` 项目脚手架已废弃，/ainmm:init|update 负责清理）。
+观测对象是**插件库的 skill 体系**（nexusops-plugins），不是某个项目。三件套：
 
-## 何时用 / 何时不用
+- **采集**：插件级 hook（`hooks/hooks.json` → `scripts/obs-capture.py`），装了 ainmm 的项目自动写入 `~/.claude/observation/events.log`。三类消费形态都入账——skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具，agile-dev 编排路径）；prompt 落**领域意图分桶**（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）；会话开始落**插件快照**（死 skill 的真分母）。
+- **计算**：`scripts/obs-report.py` 把指标口径钉死（join/去重/分桶/样本底线），两次运行同窗口同台账数字必然一致。
+- **解释**：本 skill 读脚本输出，补写 §6 反馈建议——模型不即兴算数。
 
-- **用**：周期性复盘（月度）、用户问「skill 用得怎么样 / 哪些 skill 没被触发 / 哪些是死 skill / 该调哪个 description」、数据驱动优化插件库。
-- **不用**：评估 AI Native 成熟度等级（那是 `ainmm:ainmm-guide` 评估分支）、初始化上下文（`/ainmm:init`）、需求开发/代码审查。
+台账比会话转录活得久（转录默认 30 天清理，项目转录目录会消失）——快照与意图在**采集时**落全，历史追溯只依赖台账自身。
 
 ## 流程
 
-1. **扫数据源**（不凭记忆）：
-   - `~/.claude/observation/events.log`（+ 轮转的 `events.log.1`）——全局台账，**主数据源**。不存在或恒空 → 检查：ainmm 插件是否启用、插件版本 ≥0.11、`~/.claude/.env` 是否设了 `AINMM_OBS_ENABLED=false`（关闭则如实报告无法观测）。
-   - `plugins/*/`（nexusops-plugins 仓库）——插件清单 + 各 SKILL.md description（频率/绕过/过度触发的比对基准）。
-   - `~/.claude/observation/reports/`——历史报告（进化轨迹对比）。
-   - 落地率/GAP 需要时：按台账 cwd 列定位各项目仓库，用各仓 `git log` 比对（次级指标，见下）。
+1. **跑报告脚本**（一切数字出自脚本，不凭记忆、不手算）：
 
-2. **算 5 个指标**（维护视角，定义与口径见 [references/observation.md](references/observation.md) §2）：
-   - **使用频率**：各 skill 触发次数排名（按 sid 去重近似会话数）。
-   - **死 skill**：时间窗内零触发的 skill → 合并/下线候选。
-   - **绕过率**：会话编辑了某类型文件（`*.java`/`*.tsx`/`*.py` 等）但无对应栈 skill 触发——按文件类型判定，不依赖项目锚定路径。
-   - **过度触发**：skill 触发了但该会话无相关类型编辑 → description 边界太宽。
-   - **意图触发缺口**：**受限指标**——prompt 只记 sha256 摘要（隐私红线），只能列「该类型工作会话零触发」清单，**看不到原因**（漏触发 vs 故意绕开），原因标注「需结合用户回忆判断」，如实写进局限声明。
+   ```bash
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/obs-report.py --since <YYYY-MM-DD>
+   ```
 
-3. **输出报告**：按 §4 模板 6 段 + 反馈建议（调哪个 description / 哪个 skill 合并下线 / 反模式分级怎么调）。**敢于摊开数据**——不健康指标最有价值。
+   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`~/.claude/.env` 是否设 `AINMM_OBS_ENABLED=false`，如实报告无法观测的原因。
 
-4. **落盘**：报告写到 `~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`（跟台账同处，不进任何 git）。用户未要求落盘则只输出。
+2. **核对 §0 数据覆盖**：插件快照/意图分桶覆盖率低（0.14 前旧格式会话占比高）时，如实声明「本窗 §2-§4 可信度受限」，不硬凑结论；覆盖率随新数据积累自然回升。
+
+3. **解释补写 §6 反馈建议**：结合 §1-§5 给可执行建议——调哪个 skill 的 description（按两段式边界：漏触发补触发词、过度触发收紧边界段）/ 哪个死 skill 合并下线（先排除「近期才装/场景少见」）/ 反模式分级怎么调。每条建议标注依据的指标行；**敢于摊开数据**，不健康指标最有价值；标「样本不足」的行不下结论。
+
+4. **落盘**：`--out` 已写则把 §6 补进文件，否则全份写入 `~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`（跟台账同处，不进任何 git）。用户未要求落盘则只在对话输出。
 
 ## 红线
 
-- **数据隐私**：只出聚合指标 + 文件路径，**不输出任何 prompt 明文 / 代码内容**；台账/报告都在 `~/.claude/` 下，不进任何 git。
-- **不归因个人**：只讲机制/指标，不点名谁绕过谁没落地；绕过率给原因假设（description 不主动 / 小改不值得）。
-- **建议需用户确认才落盘调优**：报告给建议，改 description / 分级前与用户确认，不自动改。
-- **不凭记忆**：先读 observation.md 方法论再执行；分档/结论须有数据支撑，无数据标注局限。
+- **数据隐私**：只出聚合指标 + 文件路径；prompt 只有领域分桶与摘要，**不输出任何 prompt 明文/代码内容**；台账/报告都在 `~/.claude/` 下不进任何 git。
+- **不归因个人**：只讲机制/指标；漏触发/过度触发是候选信号不是定罪，处置前与用户确认，不自动改。
+- **不手算指标**：数字只出自 obs-report.py（可复现），模型只做 §6 解释。
+- **先读方法论再执行**：[references/observation.md](references/observation.md)。
 
 ## 与 ainmm 其他能力的衔接
 
-- 观测报告 §6 反馈建议 → 用户确认 → 在 **nexusops-plugins 仓库**改 skill description（按两段式边界写法）/ 调反模式分级（P0/P1/P2）/ 合并下线死 skill → `plugin.json` + `marketplace.json` 版本同步 → push 后重启 Claude Code 生效。
-- 观测闭环（插件 hook + 全局台账 + 报告 + 反馈）是 **D5 自进化 12-16 分 / ML4 量化级** 的证据——有没有台账数据、有没有报告，评估分支会据此打分。
+- §6 反馈建议 → 用户确认 → 在 **nexusops-plugins 仓库**改 skill description（两段式边界写法）/ 调反模式分级（P0/P1/P2）/ 合并下线死 skill → `plugin.json` + `marketplace.json` 版本同步 → push 后重启 Claude Code 生效。
+- 观测闭环（hook 采集 + 全局台账 + 确定性报告 + 反馈调优）是 **D5 自进化 12-16 分 / ML4 量化级** 的证据——有没有台账、有没有报告，评估分支据此打分。

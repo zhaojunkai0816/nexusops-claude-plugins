@@ -1,39 +1,68 @@
 #!/usr/bin/env python3
-"""ainmm 观测采集 hook（插件级 → 全局台账），纯 Python 单文件。
+"""ainmm 观测采集 hook v2（插件级 → 全局台账），纯 Python 单文件。
 
 架构：观测对象是「插件库的 skill 体系」（nexusops-plugins），不是某个项目——插件装到哪，
 本 hook 就在哪个项目生效，数据统一追加到全局台账 ~/.claude/observation/events.log，
-跨项目聚合后供 ainmm:ainmm-observation 出插件库维护视角的报告（死 skill/绕过/过度触发/频率）。
+跨项目聚合后供 ainmm:ainmm-observation 出插件库维护视角的报告（obs-report.py 确定性算指标）。
 
-台账：~/.claude/observation/events.log（目录 700 / 文件 600，不进任何 git；>10MB 轮转切 .1 保留一代）。
-关闭：~/.claude/.env 里 AINMM_OBS_ENABLED=false → 静默退出（默认开，不配即采集）。
+台账行格式：`时间戳 | event | sid(8位) | cwd | 载荷...`（载荷以 ' | ' 分列）。
+台账比会话转录活得久（转录默认 30 天清理）——所以快照/意图分桶等上下文**在采集时落全**，
+历史追溯只依赖台账自身，不依赖转录存在。
+
+事件与载荷（v2，0.14.0）：
+  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...>
+      —— plugins 从 ~/.claude/plugins/installed_plugins.json 读 user 级 + projectPath
+         匹配当前 cwd 的 project 级（死 skill 指标的真分母）；读不到记 ?
+  prompt | sha256:<16位摘要> | len=N | dom=<domain,...>
+      —— dom 是 prompt 在本地按 obs-domains.json 关键词匹配出的**领域分桶**（≤4 个），
+         只落 domain 名不落明文（隐私红线不变，但补回「意图」信号——漏触发指标的依据）
+  skill | <skill 全名，插件:skill>          （Skill 工具触发）
+  agent | <subagent_type>                   （Agent/Task 工具调度——agile-dev 编排路径的消费形态）
+  skill-read | <plugin:skill 或 skill>      （Read 直读了某 skill 目录下文件——references 消费/绕过 Skill 工具的信号）
+  edit-post | <tool> | <文件路径>           （Edit/Write/NotebookEdit/MultiEdit 编辑成功）
+  stop | （回合结束）     compact | trigger
+  （历史格式兼容：旧 session-start 无 host=/plugins=、旧 prompt 无 dom=，obs-report.py 自动容错）
+
+关闭开关（~/.claude/.env，只解析 KEY=VALUE 行不 source）：
+  AINMM_OBS_ENABLED=false      全局关闭（默认开）
+  AINMM_OBS_TRACK_READS=false  关闭 Read 采集（默认开）——PostToolUse(Read) 每次 Read 都拉起
+      本进程做路径过滤，虽异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标。
+
 红线：全程静默退出码 0，不阻塞 Claude、不弹 stderr；只记聚合字段（skill 名/工具名/文件路径/
-prompt sha256 摘要 + cwd），不记 prompt 明文、不记代码内容——采集即责任。
+prompt sha256 摘要 + 领域分桶 + cwd），不记 prompt 明文、不记代码内容——采集即责任。
+
+已知局限（写进报告局限声明）：子代理（subagent）内部的 Skill 调用与 Read 是否触发 plugin hook
+未经验证——agile-dev 编排靠主会话的 agent 事件兜底可见；skill-read 只覆盖主会话 Read。
 
 历史注记（v0.10.0 教训）：旧 bash 实现里 `python3 - <<'PY'` 的 heredoc 会占住 python 的 stdin，
-hook 事件 JSON 丢失 → 日志恒空，只能先 cat 进变量再经 env 传。纯 Python 单文件后 hook payload
-直接从 sys.stdin 读，该陷阱从结构上消失。
+hook 事件 JSON 丢失 → 日志恒空。纯 Python 单文件后 hook payload 直接从 sys.stdin 读，该陷阱
+从结构上消失。
 """
+import hashlib
 import json
 import os
+import socket
 import sys
 import time
-import hashlib
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+DOMAINS_FILE = os.path.join(SCRIPT_DIR, 'obs-domains.json')
+_WORD_CHARS = set('abcdefghijklmnopqrstuvwxyz0123456789_')
 
 
-def _enabled():
-    """总开关：~/.claude/.env 的 AINMM_OBS_ENABLED=false 关闭（默认开）。只解析 KEY=VALUE 行，不 source。"""
+def _env_flag(name, default):
+    """读 ~/.claude/.env 的 KEY=VALUE 行（不 source）。未配置返回 default。"""
     try:
         path = os.path.join(os.path.expanduser('~'), '.claude', '.env')
         with open(path) as f:
             for line in f:
                 line = line.strip()
-                if line.startswith('AINMM_OBS_ENABLED='):
+                if line.startswith(name + '='):
                     val = line.split('=', 1)[1].strip().strip('"\'')
-                    return val != 'false'
+                    return val.lower() != 'false'
     except Exception:
         pass
-    return True
+    return default
 
 
 def _prepare_log():
@@ -50,6 +79,92 @@ def _prepare_log():
     return log
 
 
+def _kw_hit(text, kw):
+    """ASCII 关键词做词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。"""
+    k = kw.lower()
+    if not kw.isascii():
+        return k in text
+    start = 0
+    while True:
+        i = text.find(k, start)
+        if i < 0:
+            return False
+        before = text[i - 1] if i > 0 else ''
+        j = i + len(k)
+        after = text[j] if j < len(text) else ''
+        if before not in _WORD_CHARS and after not in _WORD_CHARS:
+            return True
+        start = i + 1
+
+
+def _match_domains(prompt):
+    """prompt 本地匹配意图分桶（只返回 domain 名列表，不落明文）。"""
+    try:
+        with open(DOMAINS_FILE) as f:
+            domains = json.load(f).get('domains', {})
+    except Exception:
+        return []
+    low = prompt.lower()
+    hits = []
+    for dom, cfg in domains.items():
+        for kw in (cfg or {}).get('kws', []):
+            if _kw_hit(low, kw):
+                hits.append(dom)
+                break
+    return hits[:4]
+
+
+def _active_plugins(cwd):
+    """当前 cwd 活跃的插件快照（user 级 + projectPath 前缀匹配的 project 级），name@ver 逗号串。"""
+    try:
+        path = os.path.join(os.path.expanduser('~'), '.claude', 'plugins', 'installed_plugins.json')
+        with open(path) as f:
+            data = json.load(f)
+    except Exception:
+        return '?'
+    out = []
+    for key, installs in (data.get('plugins') or {}).items():
+        name = key.split('@', 1)[0]
+        for inst in installs or []:
+            scope = inst.get('scope')
+            if scope == 'user' or (scope == 'project' and cwd.startswith(str(inst.get('projectPath') or '\x00'))):
+                out.append('%s@%s' % (name, inst.get('version', '?')))
+                break
+    return ','.join(sorted(out)) if out else '-'
+
+
+def _known_plugins():
+    """已装插件名集合（installed_plugins.json），skill-read 路径归plugin 用的比对基准。"""
+    try:
+        path = os.path.join(os.path.expanduser('~'), '.claude', 'plugins', 'installed_plugins.json')
+        with open(path) as f:
+            data = json.load(f)
+        return {key.split('@', 1)[0] for key in (data.get('plugins') or {})}
+    except Exception:
+        return set()
+
+
+def _skill_from_path(path, known):
+    """从被 Read 的文件路径提取 plugin:skill / skill；不在任何 skills/ 目录下返回 None。
+
+    路径形态多样（插件缓存 <插件>/<版本>/skills/、仓库检出 plugins/<插件>/skills/、
+    本地 .claude/skills/<skill>/），纯位置启发式会把临近目录误当插件名——
+    所以取 skills/ 前最多两段，与已知插件名集合比对，命中才算 plugin。
+    """
+    segs = path.split('/')
+    try:
+        i = segs.index('skills')
+    except ValueError:
+        return None
+    if i + 1 >= len(segs) or not segs[i + 1]:
+        return None
+    skill = segs[i + 1]
+    for cand in reversed(segs[max(0, i - 2):i]):  # 近者优先
+        if cand and cand in known:
+            return '%s:%s' % (cand, skill)
+    return skill
+
+
 def _build_line(data):
     """从 hook payload 提取一行台账记录（脱敏）。不认识的事件返回 None。"""
     ts = time.strftime('%Y-%m-%d %H:%M:%S')
@@ -58,27 +173,44 @@ def _build_line(data):
     cwd = data.get('cwd') or ''
 
     def line(etype, *parts):
-        return f"{ts} | {etype} | {sid} | {cwd} | " + ' | '.join(str(p) for p in parts)
+        return '%s | %s | %s | %s | ' % (ts, etype, sid, cwd) + ' | '.join(str(p) for p in parts)
 
     if ev in ('PreToolUse', 'PostToolUse'):
         tool = data.get('tool_name', '')
         ti = data.get('tool_input') or {}
-        phase = 'edit-pre' if ev == 'PreToolUse' else 'edit-post'
-        if tool == 'Skill':
-            # 只记 skill 名（插件:skill 全名），不记参数/内容
-            return line('skill', ti.get('skill', ''))
-        if tool in ('Edit', 'Write', 'NotebookEdit'):
-            # 只记目标文件路径，不记内容；Pre/Post 分记（区分「想编辑」与「编辑成功」）
+        if ev == 'PreToolUse':
+            if tool == 'Skill':
+                # 只记 skill 名（插件:skill 全名），不记参数/内容
+                return line('skill', ti.get('skill', ''))
+            if tool in ('Agent', 'Task'):
+                # 编排调度（agile-dev 角色 agent 等），只记 subagent_type
+                return line('agent', ti.get('subagent_type', ''))
+            return None
+        # PostToolUse
+        if tool in ('Edit', 'Write', 'NotebookEdit', 'MultiEdit'):
+            # 只记目标文件路径，不记内容（PostToolUse 即编辑成功）
             path = ti.get('file_path') or ti.get('notebook_path') or ''
-            return line(phase, tool, path)
+            return line('edit-post', tool, path)
+        if tool == 'Read':
+            path = ti.get('file_path') or ''
+            if '/skills/' not in path:
+                return None
+            name = _skill_from_path(path, _known_plugins())
+            return line('skill-read', name) if name else None
         return None
     if ev == 'UserPromptSubmit':
         prompt = data.get('prompt', '')
-        # 隐私：只记 sha256 摘要 + 长度，不记明文
+        # 隐私：只记 sha256 摘要 + 长度 + 领域分桶，不记明文
         digest = hashlib.sha256(prompt.encode('utf-8')).hexdigest()[:16]
-        return line('prompt', f'sha256:{digest}', f'len={len(prompt)}')
+        doms = ','.join(_match_domains(prompt)) or '-'
+        return line('prompt', 'sha256:' + digest, 'len=%d' % len(prompt), 'dom=' + doms)
     if ev == 'SessionStart':
-        return line('session-start', data.get('source', ''))
+        try:
+            host = socket.gethostname().split('.', 1)[0]
+        except Exception:
+            host = '?'
+        return line('session-start', data.get('source', ''),
+                    'host=' + host, 'plugins=' + _active_plugins(cwd))
     if ev == 'Stop':
         return line('stop')
     if ev == 'PreCompact':
@@ -87,14 +219,17 @@ def _build_line(data):
 
 
 def main():
-    if not _enabled():
+    if not _env_flag('AINMM_OBS_ENABLED', True):
         return
+    track_reads = _env_flag('AINMM_OBS_TRACK_READS', True)
     raw = sys.stdin.read()
     if not raw.strip():
         return
     try:
         data = json.loads(raw)
     except Exception:
+        return
+    if not track_reads and data.get('tool_name') == 'Read':
         return
     out = _build_line(data)
     if not out:
