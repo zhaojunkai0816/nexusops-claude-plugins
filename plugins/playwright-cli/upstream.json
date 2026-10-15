@@ -1,0 +1,16 @@
+{
+  "name": "playwright-cli",
+  "upstream_url": "https://github.com/microsoft/playwright-cli",
+  "upstream_repo": "microsoft/playwright-cli",
+  "upstream_ref": "main",
+  "upstream_path": "skills/playwright-cli",
+  "license": "Apache-2.0",
+  "vendored_sha": "83368cb3bfc0b2bd8ff8af4ade8e0107461ed421",
+  "vendored_date": "2026-10-15",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "replacements": [],
+  "notes": "原样收录官方 skill 零适配（frontmatter 可见性不自动套用本仓库约定，2026-10-14 约定）；收录时上游 skills/playwright-cli 最新 commit 83368cb3（2026-09-28，roll Playwright 1.64.0-alpha）。CLI 本体不入库：@playwright/cli 走 npm 全局安装（npm install -g @playwright/cli@latest），skill 的 Setup 段自理；上游同仓库还有 .claude/skills/dev（发布流程 skill，团队用不到不收）。注意 .codebuddy 中转副本只有 7 个 references（缺 element-attributes/playwright-tests/pr-attachments），以本插件上游直同步为准。"
+}

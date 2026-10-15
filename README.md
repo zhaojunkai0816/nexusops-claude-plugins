@@ -58,6 +58,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI skill：`@ant-design/cli` 离线知识快照（antd v3-v6）——写码前查 API（info/demo/semantic/token/design.md）、doc/list 全量文档与组件清单、migrate 跨版本迁移 + changelog 对比、doctor/env/usage/lint 项目诊断、bug 反馈预览确认后提交；插件级 .mcp.json 内置官方 antd MCP（`npx @ant-design/cli mcp`，8 工具 2 提示词，配置变体见插件 docs/mcp.md）。管 antd 知识查询/诊断/迁移，React 编码方法论归 react |
 | [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React 组合模式：复合组件拆布尔 prop / children 优先 render props / 显式 variants / 状态提升下放 / Context 窄接口 / React 19 禁 forwardRef，每规则 incorrect vs correct 对照 + AGENTS.md 聚合全文。管组件怎么组合、怎么设计可复用 API，性能优化归 vercel-react-best-practices，编码方法论与 lint 红线归 react |
 | [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React/Next.js 性能优化 70 规则 8 类按影响分级（async- 消瀑布/bundle- 包体/server- 服务端取数/client- 取数/rerender- 重渲染/rendering- 渲染 hydration/js- 微优化/advanced- 进阶），每规则 incorrect vs correct + 影响量化 + AGENTS.md 聚合全文。管怎么跑得快，组件组合归 vercel-composition-patterns，编码方法论与 lint 红线归 react |
+| [playwright-cli](plugins/playwright-cli/) | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方） | Playwright CLI 浏览器自动化：agent 经 playwright-cli 命令直接驱动浏览器（导航/填表/截图/数据提取/测试生成/tracing/video/storage state/request mock），快照落 .playwright-cli/ 文件不灌上下文，token 效率优于 MCP 形态；CLI 本体 npm 全局装、skill Setup 自理。管 agent 操作浏览器干活，写测试代码方法论归 playwright:ui-test-method，MCP 形态归 microsoft/playwright-mcp（不重复收录） |
 
 ### 敏捷交付命令 + 角色 agent 集
 
@@ -139,7 +140,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "frontend-design@nexusops-plugins": true,
     "antd@nexusops-plugins": true,
     "vercel-composition-patterns@nexusops-plugins": true,
-    "vercel-react-best-practices@nexusops-plugins": true
+    "vercel-react-best-practices@nexusops-plugins": true,
+    "playwright-cli@nexusops-plugins": true
   }
 }
 ```

@@ -150,6 +150,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "playwright-cli",
+      "source": "./plugins/playwright-cli",
+      "description": "Playwright CLI 浏览器自动化 skill（收录自 microsoft/playwright-cli，Apache-2.0，scripts/upstream.py 管上游同步）：agent 经 playwright-cli 命令直接驱动浏览器——导航/点击/填表/截图/数据提取，快照落 .playwright-cli/ 文件不灌上下文（官方定位 CLI+SKILL 形态面向 coding agent，token 效率优于 Playwright MCP，MCP 留给需持久浏览器会话的探索式自动化/自愈测试），+ 测试生成/tracing/video/storage state/request mock/PR 附件等 10 个场景 references；CLI 本体 @playwright/cli 走 npm 全局安装，skill Setup 自理（未找到则 npm install -g @playwright/cli@latest，Node ≥18）。管『agent 直接操作浏览器干活』；写 Playwright 测试代码的方法论归 playwright:ui-test-method",
+      "version": "0.1.0"
+    },
+    {
       "name": "a11y",
       "source": "./plugins/a11y",
       "description": "可访问性（a11y）审查方法论原子插件：a11y-audit-method skill（user-invocable: false，审 a11y 时 Claude 自动加载）——WCAG 2.2 A/AA 全量审查清单（POUR 四原则组织、每条 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷三级分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。分工：审查执行方法论归本插件；独立会话深审执行者归 agile-dev:accessibility-specialist（跨插件加载本 skill）；浏览器实操工具归 chrome-devtools-mcp 的 a11y 审查/lighthouse",
