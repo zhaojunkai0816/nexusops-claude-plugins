@@ -6,7 +6,7 @@ description: Model 层建模规范——不照搬后端实体表、Request/Respo
 # Model 层建模规范
 
 > Model 继承 `JavaBaseModel`（`models/common.py`）。本规则是「必须 / 禁止」。
-> 四层边界见 `pytest-ao-layer.md`；脚手架模板见 `ao-scaffold` skill。
+> 四层边界见 `pytest-ao-layer.md`；模板见 `pytest:pytest-api-dev` skill「一、搭四层基建」。
 
 ## 核心原则：不顺着后端烂设计
 

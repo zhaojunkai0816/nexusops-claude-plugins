@@ -6,7 +6,7 @@ description: 断言规范——两层断言纪律（require_* 硬 Fail-Fast + ch
 # 断言规范（两层断言纪律）
 
 > 入口统一走 `ResponseChecker`（`utils/assert_utils.py`）。**禁止**再造散落的 `assert_*`。
-> 硬约束在此；怎么做查 `ao-scaffold` / `api-test-case-design` skill。
+> 硬约束在此；怎么做查 `pytest:pytest-api-dev` skill。
 
 ## 核心原则：分层断言
 

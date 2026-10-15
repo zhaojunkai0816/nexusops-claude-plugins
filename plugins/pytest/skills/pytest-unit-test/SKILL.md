@@ -1,6 +1,6 @@
 ---
 name: pytest-unit-test
-description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖率集成。当用户要「给 utils 写单测/测纯逻辑工具/加覆盖率/配 pytest-cov/看覆盖率」，或提到 unit_tests/pytest-cov/coverage/--cov/suite/sub_suite 时使用。API 测试查 `pytest:api-test-method`，脚手架查 `pytest:pytest-ao-scaffold`。单测放顶层 unit_tests/（不触发 session 级 fixture/后端），用 suite/sub_suite 分层。
+description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖率集成。当用户要「给 utils 写单测/测纯逻辑工具/加覆盖率/配 pytest-cov/看覆盖率」，或提到 unit_tests/pytest-cov/coverage/--cov/suite/sub_suite 时使用。API 接口测试开发查 `pytest:pytest-api-dev`，方法论总纲查 `pytest:api-test-method`。单测放顶层 unit_tests/（不触发 session 级 fixture/后端），用 suite/sub_suite 分层。
 ---
 
 # pytest-unit-test —— 基础设施单测 + 覆盖率
@@ -13,7 +13,7 @@ description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖
 
 | 测 | 不测 |
 | --- | --- |
-| `utils/`（或等价基础设施包）纯逻辑：断言辅助 / fake 数据 / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染 | API 接口测试（→ `pytest:api-test-method`） |
+| `utils/`（或等价基础设施包）纯逻辑：断言辅助 / fake 数据 / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染 | API 接口测试（→ `pytest:pytest-api-dev`） |
 | API 客户端的纯函数：结果解析 / 是否重试 / token 刷新 / 脱敏辅助 | 业务流程测试（未来 `tests/flow/`） |
 | 通用 model 的语义（如结果对象的字段语义） | 需要真后端的链路（AO/Service 联网） |
 

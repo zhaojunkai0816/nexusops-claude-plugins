@@ -7,7 +7,7 @@ description: 接口测试目录组织规范——按 requirements 的 epic/featu
 
 > 本规则是「必须 / 禁止」硬约束：测试目录组织 + 文件命名。
 > **基建类名约定**：下文 `nexusops-devops-pytest` 等为项目测试仓，其他项目按实际仓名替换——agent 运行时 Grep 项目实际目录确认。
-> 关联：AO 四层见 [pytest-ao-layer.md](pytest-ao-layer.md)；Allure 标签见 [pytest-allure.md](pytest-allure.md)；用例设计查 `pytest-api-test-case-design` skill。
+> 关联：AO 四层见 [pytest-ao-layer.md](pytest-ao-layer.md)；Allure 标签见 [pytest-allure.md](pytest-allure.md)；用例设计与脚手架查 `pytest:pytest-api-dev` skill。
 
 ## 一、目录结构：按需求 epic/feature 组织，不按后端分
 

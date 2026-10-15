@@ -1,13 +1,13 @@
 ---
 name: pytest-bdd-flow-test
-description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景」，或提到 pytest-bdd/Gherkin/Scenario/step_defs/feature 时使用。单接口测试查 pytest-api-test-case-design，脚手架查 pytest-ao-scaffold。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。BDD 放该 feature 的 scenario/（feature 内跨接口流程）或 tests/flow/（跨 feature/epic 流程），用 Epic/Feature/Story 分层，@smoke 标签按项目约定自动映射 CRITICAL 严重度（若有）。
+description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景」，或提到 pytest-bdd/Gherkin/Scenario/step_defs/feature 时使用。单接口测试开发（脚手架+用例设计）查 pytest:pytest-api-dev。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。BDD 放该 feature 的 scenario/（feature 内跨接口流程）或 tests/flow/（跨 feature/epic 流程），用 Epic/Feature/Story 分层，@smoke 标签按项目约定自动映射 CRITICAL 严重度（若有）。
 ---
 
 # pytest-bdd-flow-test —— 业务流程测试（pytest-bdd）
 
 ## 这个 skill 解决什么
 
-用 **pytest-bdd（Gherkin）** 写**多步骤多状态**的业务流程测试（创建→更新→切换→删除、审批流、全生命周期）。单接口测试（一个 Controller 方法的正/负/边界）→ `pytest-api-test-case-design`（同插件内），不是本 skill。
+用 **pytest-bdd（Gherkin）** 写**多步骤多状态**的业务流程测试（创建→更新→切换→删除、审批流、全生命周期）。单接口测试（一个 Controller 方法的正/负/边界）→ `pytest:pytest-api-dev`（同插件内），不是本 skill。
 
 ## 适用边界：何时用 BDD，何时用 pytest 编排（先读）
 
@@ -36,7 +36,7 @@ description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「�
 
 ## 放哪：scenario/ 还是 tests/flow/
 
-BDD 有两个位置（目录组织详见 `api-test-method` 的 references/pytest-test-structure.md）：
+BDD 有两个位置（目录组织详见 [pytest-test-structure.md](../api-test-method/references/pytest-test-structure.md)）：
 
 - **feature 内的跨接口流程**（最常见）→ 该 feature 的 `scenario/features/` + `scenario/step_defs/`。
 - **跨 feature / 跨 epic 的流程** → `tests/flow/features/` + `tests/flow/step_defs/`。
@@ -131,7 +131,7 @@ def _create_active_user(user_service, scenario_context):  # scenario_context 为
 ## 断言：业务终态
 
 - 流程测试断**多步后的业务终态**（用户状态==0、邮箱已更新、删除后不可查），不是单响应 success。
-- 前置 / Given / When 里走 service（隐式信任其硬断言）；终态 Then 里可直调 ao 查状态 + 项目断言工具软断言（如有 `check_*`）。
+- 前置 / Given / When 里走 service（隐式信任其硬断言）；终态 Then 里可直调 ao 查状态 + 项目断言工具软断言（如有 `check_*`）。断言纪律详见 [pytest-assertion.md](../api-test-method/references/pytest-assertion.md)。
 
 ## 前置数据与清理
 
@@ -159,9 +159,9 @@ def _create_active_user(user_service, scenario_context):  # scenario_context 为
 - [ ] 终态断言查业务状态；前置走 service 隐式信任。
 - [ ] Epic/Feature/Tag 走项目 allure 常量（非硬编码、非 Controller 名）；`pytest.mark.flow`；severity 按项目约定自动标或手标。
 
-## 与其它 skill / 规则的分工
+## 与其它 skill 的分工
 
-- 单接口用例 → `pytest-api-test-case-design`（同插件内）；脚手架 → `pytest-ao-scaffold`（同插件内）；断言纪律 → 详见 `api-test-method` 的 references/pytest-assertion.md；Allure → 详见 `api-test-method` 的 references/pytest-allure.md；目录组织 → 详见 `api-test-method` 的 references/pytest-test-structure.md。
+全部 skill 与 reference 的分工见 `pytest:api-test-method` 的全插件路由表（唯一路由中心，本 skill 不另维护）。
 
 ## 参考
 

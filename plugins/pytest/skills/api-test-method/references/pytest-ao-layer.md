@@ -1,12 +1,12 @@
 ---
 name: pytest-ao-layer
-description: AO 四层架构（AO/Service/Factory/Model）边界硬约束——职责划分、依赖方向、禁止越界。搭脚手架看 ao-scaffold skill，审查看 ao-architecture-reviewer skill，字段建模看 pytest-model.md。
+description: AO 四层架构（AO/Service/Factory/Model）边界硬约束——职责划分、依赖方向、禁止越界。搭脚手架看 pytest:pytest-api-dev，审查看 pytest:pytest-ao-architecture-reviewer，字段建模看 pytest-model.md。
 ---
 
 # AO 四层架构边界（硬约束）
 
 > nexusops 接口自动化采用 **AO / Service / Factory / Model** 四层。本规则是「必须 / 禁止」，
-> 做法查 `ao-scaffold` skill，审查清单查 `ao-architecture-reviewer` skill。
+> 做法查 `pytest:pytest-api-dev` skill（「一、搭四层基建」），审查清单查 `pytest:pytest-ao-architecture-reviewer` skill。
 
 ## 核心原则
 

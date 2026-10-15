@@ -30,7 +30,7 @@ color: green
 
 - `pytest:api-test-method` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计、AC 覆盖核对、Gate4 质量门。其 references 含 pytest-ao-layer / pytest-assertion / pytest-db-assertion / pytest-model。
 - `product-design:product-design-method`（按需）—— 其 references 含 cases-e2e.md 判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒，缺口处置对照。
-- `pytest:pytest-api-test-case-design`（按需）—— 接口用例设计八步推导法：从后端校验链（jakarta validation + 业务异常 + 错误码）反推正向/负向/边界用例集。有缺口要设计新用例时加载，不凭感觉凑用例。
+- `pytest:pytest-api-dev`（按需）—— 接口测试开发全流程，含用例设计八步推导法：从后端校验链（jakarta validation + 业务异常 + 错误码）反推正向/负向/边界用例集（「二、设计用例」节 + 4 份接口类型指引 references）。有缺口要设计新用例时加载，不凭感觉凑用例。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与 Gate4 判定要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -41,7 +41,7 @@ color: green
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **找可复用 AO/Service/Model**：grep 项目既有测试。
 3. **逐条 AC 核对覆盖**：✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口；标注冗余。
-4. **若有缺口**：按业务场景组织新用例设计（对照 `pytest:pytest-api-test-case-design` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则）。代码覆盖率债（行/分支覆盖非 AC 覆盖）不在本环节展开——指路 `autotest-loop` 插件（本地覆盖率 CLI 补测闭环），如实记入遗留。
+4. **若有缺口**：按业务场景组织新用例设计（对照 `pytest:pytest-api-dev` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则）。代码覆盖率债（行/分支覆盖非 AC 覆盖）不在本环节展开——指路 `autotest-loop` 插件（本地覆盖率 CLI 补测闭环），如实记入遗留。
 5. **给质量门结论**：Gate4 过/不过 + 证据。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载，未加载不产出报告
