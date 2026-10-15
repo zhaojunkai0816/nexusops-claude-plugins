@@ -12,6 +12,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [code-review-graph](plugins/code-review-graph/) | code-review-graph 图谱全套（hook + skill）：git post-commit hook 提交即增量更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + **code-review-graph 使用手册 skill**（30 个 MCP 工具选型/参数/陷阱 + 六大工作流 + **接入自理**——agent 确认后自装 CLI/配 .mcp.json+.mcp.json.example/register+build/装 hook，不甩用户 + CLI 参考 + FAQ 含上游 install 残留清理；agent 查图谱的方法论真相源），依赖项目已建图谱 |
 
 | [yuque](plugins/yuque/) | 语雀官方 MCP 接入（MCP 型，零 skill：.mcp.json 注册官方 yuque-mcp，npx -y 免安装）；token 不进插件仓库——${YUQUE_PERSONAL_TOKEN} 展开引用、真实 token 放 ~/.claude/.env（变量名 YUQUE_PERSONAL_TOKEN 源码核实，YUQUE_TOKEN 无效）。管语雀 MCP 通道，个人知识流水归 yuque-personal（独立 marketplace） |
+| [mysql](plugins/mysql/) | MySQL MCP 接入（MCP 型，零 skill：.mcp.json 注册社区 mysql_mcp_server，uvx 免安装）；连接信息 ${MYSQL_*} 展开引用放 ~/.claude/.env（仅 MYSQL_USER 必填，DATABASE 不配=多库模式），上游警告 Claude Code 下项目 .env 不生效必须走 env 块；建议只读账号。管 MySQL 查询通道，库表设计与迁移方法论归 db |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
@@ -144,7 +145,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "vercel-composition-patterns@nexusops-plugins": true,
     "vercel-react-best-practices@nexusops-plugins": true,
     "playwright-cli@nexusops-plugins": true,
-    "yuque@nexusops-plugins": true
+    "yuque@nexusops-plugins": true,
+    "mysql@nexusops-plugins": true
   }
 }
 ```
