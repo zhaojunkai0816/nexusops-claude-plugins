@@ -88,6 +88,15 @@ def pytest_collection_modifyitems(items):
             item.add_marker(allure.severity(allure.severity_level.CRITICAL))
 ```
 
+## pytest-bdd 能力全集（references，按需读）
+
+上面是写用例时的速览；完整能力蒸馏在 references，遇到对应场景再读：
+
+- [gherkin-syntax.md](references/gherkin-syntax.md) —— Gherkin 全语法支持：Background、Outline 多表+tag、Rule、Datatable/Docstring、`# language: zh-CN`，及已移除特性清单。
+- [step-definitions.md](references/step-definitions.md) —— step 定义机制：step 即 fixture（可见性/就近覆盖）、四种 parser 选型与 converters、target_fixture、复用 fixture 作 step、conftest 共享 step、程序化生成 step（stacklevel）。
+- [scenario-binding.md](references/scenario-binding.md) —— 绑定与收集：@scenario 手动 vs scenarios() 批量、feature 路径三层解析、代码生成三件工具（`pytest-bdd generate` / `--generate-missing` / `migrate`）、场景没跑的排障。
+- [hooks-and-reporting.md](references/hooks-and-reporting.md) —— 7 个场景/步骤级 hook、`pytest_bdd_apply_tag` 接管 tag（如 `@todo`→skip）、Cucumber JSON 报告、Gherkin 终端输出。
+
 ## feature 文件写法（4 要素）
 
 ```gherkin
