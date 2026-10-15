@@ -1,6 +1,6 @@
 ---
 name: tdd-method
-description: 测试驱动开发方法论：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（没有失败测试就不写生产代码）+ 写好测试两原则（命名能抓的 bug、测真东西）+ 反合理化清单 + 修 bug 必先复现。当用户要「TDD、测试驱动、先写测试、red green refactor、红绿重构、给新功能加测试、修 bug 写测试、单元测试怎么驱动开发」，或提到 TDD、test-first、先测后码、watch it fail、最小实现、看测试失败、后补测试、Test-First vs Code-First 时使用。按脆弱度分层：核心逻辑/算法必 test-first，胶水/CRUD/接口/UI 可 code-first（后补测试要过变异检查）。纯方法论、与语言无关；具体测试写法（JUnit5/pytest/Playwright）查对应插件。不要用于：具体测试写法（查对应插件 java:junit / pytest:pytest-unit-test / playwright:ui-test-method）、纯覆盖率统计、代码审查、非测试相关任务。
+description: 测试驱动开发方法论：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（没有失败测试就不写生产代码）+ 写好测试两原则（命名能抓的 bug、测真东西）+ 反合理化清单 + 修 bug 必先复现。当用户要「TDD、测试驱动、先写测试、red green refactor、红绿重构、给新功能加测试、修 bug 写测试、遗留代码补测试、重构前补测试、单元测试怎么驱动开发」，或提到 TDD、test-first、先测后码、watch it fail、最小实现、看测试失败、后补测试、Test-First vs Code-First 时使用。按脆弱度分层：核心逻辑/算法必 test-first，胶水/CRUD/接口/UI 可 code-first（后补测试要过变异检查）。纯方法论、与语言无关；具体测试写法（JUnit5/pytest/Playwright）查对应插件。不要用于：具体测试写法（查对应插件 java:junit / pytest:pytest-unit-test / playwright:ui-test-method）、纯覆盖率统计、代码审查、非测试相关任务。
 user-invocable: false
 ---
 
@@ -27,6 +27,8 @@ user-invocable: false
 **分层 ≠ 合理化**：问自己"这段是核心逻辑吗？"——有分支/业务规则/算法 → 必须 test-first（铁律）；只是胶水/CRUD → 可 code-first。**后补 ≠ 不补**：单个模块完成能跑后就立刻补对应测试，不拖到交付末；事后补的测试必须能抓真实改动——过变异检查（脑内改生产代码，至少一个测试该失败），否则是自欺测试（见四）。
 
 **其他例外（问用户后再跳）**：一次性原型、生成代码、配置文件。
+
+**存量代码没测试、要重构**：从表征测试钉现状开始，测不动就挖接缝——走法见 [legacy-code-testing.md](references/legacy-code-testing.md)。
 
 > 脑子里冒出"就这次跳过 TDD"——停。分不清是分层还是合理化？问：这段是核心逻辑吗？是 → 回红-绿-重构。
 
@@ -67,6 +69,7 @@ REFACTOR  清理（保持全绿）
 - 只测一个行为
 - 名字清晰描述行为（不是 `test1`）
 - 用真东西（除非不可避免才 mock）
+- 边界先列全再动手：空/零/null、边界值、特殊字符、非法状态、外部失败（网络/超时/权限）——实现写完再想边界必漏
 
 <Good>
 ```java
@@ -171,7 +174,7 @@ GREEN 走了捷径（硬编码/简化结构）不算错，**捷径留进技术�
 - 改名
 - 抽辅助方法
 
-**触发器说了算**（圈复杂度>10 / 方法>20 行 / 类>200 行 / 重复>3 行等，命中任一即重构）、改什么按**坏味道→手法映射**、一次一个手法小步走保持全绿——量化触发器与手法清单见 [refactoring-triggers.md](references/refactoring-triggers.md)。不加新行为。
+**触发器说了算**（圈复杂度>10 / 方法>20 行 / 类>200 行 / 重复>3 行等，命中任一即重构）、改什么按**坏味道→手法映射**、一次一个手法小步走保持全绿——量化触发器、手法清单与大范围改动的安全模式见 [refactoring-triggers.md](references/refactoring-triggers.md)。不加新行为。
 
 ### 重复
 
