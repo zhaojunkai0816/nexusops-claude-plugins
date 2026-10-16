@@ -1,6 +1,6 @@
 ---
 name: incident-response
-description: 事故响应与复盘方法论：SEV1-4 分级（响应时限）+ 响应流程（Critical 先止血后根因：回滚/扩容/降级优先，恢复后再离线分析）+ 服务 runbook 9 段式模板（检测/triage/缓解/根因/恢复/验证回滚/沟通模板/升级矩阵）+ blameless postmortem（对事不对人、时间线、5 Whys 根因、带 owner 和截止日的行动项）+ on-call 交接模板。当用户要「写事故应急手册/runbook、线上出事了怎么响应、定事故等级 SEV、写复盘/postmortem/故障报告、事故沟通通报、值班交接」，或线上事故处理与复盘时使用。不要用于：纯代码 bug 调试方法论（查 debug:debug-method，本 skill 管响应与复盘流程）、部署执行（查 agile-dev:devops-engineer）、可观测平台建设。
+description: 事故响应与复盘方法论：SEV1-4 分级（响应时限）+ 响应流程（Critical 先止血后根因：回滚/扩容/降级优先，恢复后再离线分析）+ 服务 runbook 9 段式模板（检测/triage/缓解/根因/恢复/验证回滚/沟通模板/升级矩阵）+ blameless postmortem（对事不对人、时间线、5 Whys 根因、带 owner 和截止日的行动项）+ on-call 交接模板。当用户要「写事故应急手册/runbook、线上出事了怎么响应、定事故等级 SEV、写复盘/postmortem/故障报告、事故沟通通报、值班交接」，或线上事故处理与复盘时使用。不要用于：纯代码 bug 调试方法论（查 debug:debug-method，本 skill 管响应与复盘流程）、部署执行（查 devops:deploy）、可观测平台建设。
 user-invocable: false
 ---
 

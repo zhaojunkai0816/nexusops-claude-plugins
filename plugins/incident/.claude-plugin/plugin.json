@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "incident",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "事故响应与复盘方法论 skill：SEV1-4 分级 + 响应流程（Critical 先止血后根因）+ 9 段式服务 runbook 模板（检测/triage/缓解/根因/恢复/验证回滚/沟通/升级矩阵）+ blameless postmortem 模板（时间线/5 Whys/行动项）+ on-call 交接模板。根因排查衔接 debug:debug-method，复盘行动项沉淀进项目 .claude/rules 与 MEMORY（衔接 ainmm）",
   "author": {
     "name": "zhaojunkai"

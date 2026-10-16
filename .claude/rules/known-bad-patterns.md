@@ -43,6 +43,16 @@ description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle
 description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）。当需求拆解/产品设计需要方法论指引时使用。
 ```
 
+### 引用方向单向：agent → skill，skill 不反向点名消费者（硬规范）
+
+skill（含 references）**禁止**反向引用「谁在用它」——不写「XX agent 加载本 skill」「XX agent 深审时按它执行」这类消费方描述：
+
+- **为什么错**：skill 的定义是通用自包含。写死消费者 = 消费方改名/合并时 skill 跟着改（ui 评审角色两轮更名都牵连过 skill 文案）；装到没有那个 agent 的环境，描述变死引用、误导触发判断。
+- **正例**：SKILL.md description 只写自己是什么、何时触发、不用于什么——「不要用于」边界的指路**指向 skill/插件名**（如「查 debug:debug-method」「归 devops 插件」），不指向具体 agent；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
+- **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
+- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。
+- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 ainmm-docs 的 agile-docs-layout.md——其存在意义就是 ainmm↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+
 ### 项目专属规则怎么办
 
 通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
@@ -236,6 +246,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 ## Checklist（写/改 skill/agent 时对照）
 
 - [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）。
+- [ ] skill（含 references）不反向引用消费它的 agent/插件命令（引用方向单向：agent → skill，见反模式一硬规范）——「不要用于」边界指路指向 skill/插件名不指向具体 agent；分工说明只放插件 README / plugin.json description。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
 - [ ] skill description 含触发词 + 「不该触发」边界（两段式边界声明：该触发 / 不该触发，宁可漏触发不过度触发，见反模式八）。
 - [ ] 反模式/规范条目按 P0/P1/P2 分级（P0 拦截、P1 提醒、P2 review 建议），不全强校验（见反模式九）。

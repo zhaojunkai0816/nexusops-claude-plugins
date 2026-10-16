@@ -15,7 +15,7 @@
 ## 分工边界
 
 - a11y 审查执行方法论（清单/走查/分级）→ 本插件
-- 独立会话深审执行者（对照清单跑完整审查、出报告）→ `agile-dev:accessibility-specialist`（跨插件加载本 skill，已装则必载）
+- 独立会话深审执行者（对照清单跑完整审查、出报告）→ `agile-dev:uiux-reviewer`（a11y 深审模式，跨插件加载本 skill，已装则必载）
 - 浏览器实操工具（a11y 审查/lighthouse/读屏调试）→ chrome-devtools-mcp
 - 视觉设计工艺 → uiux-designer / frontend-design / ui-ux-pro-max；代码工程质量 → code-review
 

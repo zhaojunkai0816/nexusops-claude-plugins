@@ -1,12 +1,12 @@
 ---
 name: a11y-audit-method
-description: 可访问性审查执行方法：WCAG 2.2 A/AA 全量审查清单（按 POUR 四原则组织，每条带 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。当要对照 WCAG 审查页面或组件、修复 a11y 缺陷、做读屏走查、验证 ARIA 实现时使用。agile-dev:accessibility-specialist 深审时跨插件加载的执行清单。不要用于：视觉设计工艺、代码工程质量审查、性能优化。
+description: 可访问性审查执行方法：WCAG 2.2 A/AA 全量审查清单（按 POUR 四原则组织，每条带 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。当要对照 WCAG 审查页面或组件、修复 a11y 缺陷、做读屏走查、验证 ARIA 实现时使用。不要用于：视觉设计工艺、代码工程质量审查、性能优化。
 user-invocable: false
 ---
 
 # a11y-audit-method —— WCAG 审查执行清单
 
-本 skill 是 a11y 审查的**可执行检查清单**（独立可用；agile-dev:accessibility-specialist 深审时也按它执行）：先按 POUR 四原则逐条核 WCAG 2.2 A/AA，再做读屏关键路径走查，最后按严重度分级出缺陷。完整逐条清单见 references——**审查时必须打开对照，不凭记忆**。
+本 skill 是 a11y 审查的**可执行检查清单**（独立可用）：先按 POUR 四原则逐条核 WCAG 2.2 A/AA，再做读屏关键路径走查，最后按严重度分级出缺陷。完整逐条清单见 references——**审查时必须打开对照，不凭记忆**。
 
 ## 一、审查流程
 

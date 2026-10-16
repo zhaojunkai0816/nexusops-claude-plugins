@@ -34,7 +34,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
    - 已有定稿需规进技术/编码 → 技术链：architect（业务规则审查 + 技术方案）→ java/react-developer（按 architect 分工，可并行）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ tester
    - 端到端全新交付 → 两段连跑：主会话当 PO（design 流程）→ product-reviewer → architect → developer → spec-reviewer → code-reviewer → devops-engineer（确认后）→ tester
-   - 单点任务 → 直调对应单一角色：评需规 product-reviewer / 出线框 uiux-designer / 评界面视觉 uiux-reviewer / 出方案 architect / 写码 java 或 react-developer（默认后接 spec-reviewer 合规 + code-reviewer 质量两段自检）/ 看 diff code-reviewer / 核实现是否符合 spec spec-reviewer / 审可访问性 accessibility-specialist / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
+   - 单点任务 → 直调对应单一角色：评需规 product-reviewer / 出线框 uiux-designer / 评界面视觉·审 a11y uiux-reviewer / 出方案 architect / 写码 java 或 react-developer（默认后接 spec-reviewer 合规 + code-reviewer 质量两段自检）/ 看 diff code-reviewer / 核实现是否符合 spec spec-reviewer / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
    - 已有定稿需规按 specId 定位：`docs/requirements/` 下 `story-<specId>.md`（fallback `.claude/specs/<specId>/spec.md`），找不到 → 问用户不臆造
 4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行。
 5. **门控**：product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户；architect FAIL → 不进编码，问用户（回设计修需规还是按 architect 意见补充）；spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。
@@ -49,5 +49,5 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ## 相关
 
 - 固定链路命令：`/agile-dev:design <需求>`（产品链直跳）、`/agile-dev:dev <specId>`（技术链直跳）
-- 角色：全部 `@agile-dev:<role>`（12 个，见插件 README 角色表）
+- 角色：全部 `@agile-dev:<role>`（11 个，见插件 README 角色表）
 - 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:init` 产，仅 init 过的项目有）
