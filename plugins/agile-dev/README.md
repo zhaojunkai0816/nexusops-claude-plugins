@@ -13,8 +13,8 @@
 | 命令 | 负责 | 干什么 |
 | --- | --- | --- |
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（门控同 design/dev），汇总交付 |
-| [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维加权评分 + 规范质检），产定稿需规 story 落项目文档库 |
-| [/agile-dev:dev](commands/dev.md) | architect | 统筹技术交付链：业务规则审查（FAIL 则止）→ 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门） |
+| [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
+| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门） |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
@@ -30,10 +30,10 @@
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
 | [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则+非目标），多个 PM 分头出方案供对比 |
-| [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
+| [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 用户视角梳理、交互设计、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
 | [uiux-reviewer](agents/uiux-reviewer.md) | UI/UX 评审员（双模式） | `@agile-dev:uiux-reviewer` | ①视觉评审：五维加权评分（视觉层级/一致性/排版留白/色彩/可访问性视觉层，识图）+ 设计还原度双图对比 + 可执行建议（px/色值/对比度）；②a11y 深审：WCAG 2.2 A/AA POUR 逐条 + 键盘/读屏走查 + 组件级改法（按 `a11y:a11y-audit-method` 清单执行） |
-| [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 业务规则漏洞审查（独立会话）+ 技术方案、API 契约、数据模型、技术决策 |
+| [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 纯做架构：技术方案、API 契约、数据模型、技术决策、架构一致性 + 前后端分工建议（前置：需规已过 product-reviewer 评审） |
 | [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate |
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
 | [spec-reviewer](agents/spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
@@ -46,10 +46,10 @@
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
 @agile-dev:product-manager 这个需求脑暴下，给我出个方案
-@agile-dev:product-reviewer 这段需求文档评审下，质量和规范都给个结论
+@agile-dev:product-reviewer 这段需求文档评审下，质量/规范/业务规则都给个结论
 @agile-dev:uiux-designer 这个页面帮我出线框 + 设计令牌
 @agile-dev:uiux-reviewer 评下登录页的视觉规范，设计稿和实现截图都给你
-@agile-dev:architect 这段定稿 spec 帮我审业务规则漏洞 + 出技术方案
+@agile-dev:architect 这段定稿 spec 帮我出技术方案
 @agile-dev:java-developer 按 plan 实现 user-login 接口（DDD 四层）
 @agile-dev:react-developer 实现登录页组件，对照 uiux-designer 的线框
 @agile-dev:code-reviewer 看下当前分支的 diff 有没有问题
@@ -64,13 +64,13 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 - **总监是命令、design/dev 是固定链路直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（门控语义与 design/dev 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design、/agile-dev:dev 是用户跳过总监路由、直入固定链路的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
-- **architect 收缩聚焦技术**：需求文档先过 product-reviewer 产品评审，architect 只审业务规则漏洞（遗漏分支/矛盾规则/未覆盖边界）+ 出技术方案，产品视角评审不再重复。
+- **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，dev 链由主会话编排（按 architect 的方案与分工调度 developers）。
 - **设计工艺归 uiux-designer**：交互/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。
 - **uiux-designer 产、uiux-reviewer 审**：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审——视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `a11y:a11y-audit-method` 清单执行）。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，react-developer 管 React/交互/a11y。两者按 architect 的 API 契约对接。
 - **两段式评审**：spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
-- **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审）→ architect（业务规则+方案）→ java/react（实现）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ tester（覆盖）。
+- **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ java/react（实现）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ tester（覆盖）。
 
 ## 可选外部 skill 依赖（增强非必需）
 

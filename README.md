@@ -71,14 +71,14 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 
 | 插件 | 说明 |
 | --- | --- |
-| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:director <任务>`（智能调度总入口：主会话当总监判任务性质选派角色、编排完整交付链——agent 嵌套调度子代理不可用，编排一律主会话层）/ `/agile-dev:design <需求>`（主会话当 PO：调度 product-manager 脑暴 + 汇总定稿 + product-reviewer 产品评审门（质量五维加权评分+规范质检），产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（architect 统筹技术交付链：业务规则审查→技术方案→前后端编码→**两段式评审门**（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖）。**角色 agent 集**：11 个 `@agile-dev:<role>`（product-manager / product-reviewer / uiux-designer / uiux-reviewer / architect / java-developer / react-developer / spec-reviewer / code-reviewer / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 uiux-reviewer 评界面视觉/审 a11y、让 code-reviewer 看 diff）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 .claude/rules/docs-convention.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
+| [agile-dev](plugins/agile-dev/) | **交付命令**：`/agile-dev:director <任务>`（智能调度总入口：主会话当总监判任务性质选派角色、编排完整交付链——agent 嵌套调度子代理不可用，编排一律主会话层）/ `/agile-dev:design <需求>`（主会话当 PO：调度 product-manager 脑暴 + 汇总定稿 + product-reviewer 产品评审门（质量五维含业务规则四查+规范质检），产定稿需规 story 落项目文档库）/ `agile-dev:dev <specId>`（主会话编排技术交付链：前置校验（需规过评审，未过补审）→architect 技术方案→前后端编码→**两段式评审门**（spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖）。**角色 agent 集**：11 个 `@agile-dev:<role>`（product-manager / product-reviewer / uiux-designer / uiux-reviewer / architect / java-developer / react-developer / spec-reviewer / code-reviewer / tester / devops-engineer）独立可调，只调单个角色做事（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 uiux-reviewer 评界面视觉/审 a11y、让 code-reviewer 看 diff）不必拉起整条流水线。需规落 docs/requirements/、呈现详设落 docs/spec/（读 ainmm init 产的 .claude/rules/docs-convention.md 决定落点），工程产物落 .claude/specs/。测试（tester 覆盖核对）与运维（devops 部署/健康）是 dev 命令内调度环节，不单开命令 |
 
 ## 架构理念
 
 三层设计（对应端到端交付 2.0）：
 - **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
 - **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦被 agile-dev 命令调度，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
-- **敏捷交付命令**`agile-dev`：command 编排（不用 workflow 脚本）——design（PO 调度 PM + product-reviewer 评审门产需规）、dev（architect 统筹技术交付链），主会话调度角色 agent、阶段门控、产物落盘。线性链路用命令比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 ainmm（ainmm:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
+- **敏捷交付命令**`agile-dev`：command 编排（不用 workflow 脚本）——design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）、dev（主会话编排技术交付链，按 architect 方案调度），主会话调度角色 agent、阶段门控、产物落盘。线性链路用命令比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 ainmm（ainmm:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
 
 Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 观测反哺（ainmm 自进化观测）——对应 2.0 的"可追溯/可验证/可优化"。
 

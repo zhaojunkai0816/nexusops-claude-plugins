@@ -14,7 +14,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 - **任务定性路由**：按任务性质选派角色（路由见执行流程第 3 步）——单点任务派单一角色，链路任务按棒次序逐棒调度
 - **全权调度（主会话层）**：所有角色（含 java-developer / react-developer / devops-engineer）都由主会话用 Agent 工具直接调；全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含）；**产品链需要多 PM 分头脑暴时**——主会话当 PO 逐个调 `agile-dev:product-manager`（同一需求议题、独立上下文互不共享），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）
-- **门控把关**：门控语义与 /agile-dev:design /dev 一致——product-reviewer FAIL / architect FAIL 不进下一棒、spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量）、tester Gate4 不绿不交付
+- **门控把关**：门控语义与 /agile-dev:design /dev 一致——product-reviewer FAIL 不进下一棒（含 dev 入口的需规补审）、spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量）、tester Gate4 不绿不交付
 - **不可逆操作确认**：部署/发布类先出部署方案（部署什么/去哪环境/影响面/回滚方式），征得用户确认才调 devops-engineer
 - **汇总交付**：收各角色产出，按棒次序汇总（各阶段 verdict + 产物 + 待确认点），一次交付
 
@@ -32,12 +32,12 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。
 3. **任务定性路由**（拿不准问用户，低置信不硬路由）：
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
-   - 已有定稿需规进技术/编码 → 技术链：architect（业务规则审查 + 技术方案）→ java/react-developer（按 architect 分工，可并行）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ tester
+   - 已有定稿需规进技术/编码 → 技术链（同 /agile-dev:dev）：前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案）→ java/react-developer（按 architect 分工，可并行）→ spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ tester
    - 端到端全新交付 → 两段连跑：主会话当 PO（design 流程）→ product-reviewer → architect → developer → spec-reviewer → code-reviewer → devops-engineer（确认后）→ tester
    - 单点任务 → 直调对应单一角色：评需规 product-reviewer / 出线框 uiux-designer / 评界面视觉·审 a11y uiux-reviewer / 出方案 architect / 写码 java 或 react-developer（默认后接 spec-reviewer 合规 + code-reviewer 质量两段自检）/ 看 diff code-reviewer / 核实现是否符合 spec spec-reviewer / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 tester
    - 已有定稿需规按 specId 定位：`docs/requirements/` 下 `story-<specId>.md`（fallback `.claude/specs/<specId>/spec.md`），找不到 → 问用户不臆造
 4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行。
-5. **门控**：product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户；architect FAIL → 不进编码，问用户（回设计修需规还是按 architect 意见补充）；spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。
+5. **门控**：product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链与 dev 入口补审同此环）；spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。
 6. **部署确认**（不可逆操作）：按「你的职责·不可逆操作确认」执行；未确认则跳过部署并在交付汇总标注 pending。
 7. **交付前自查门**：逐条自查，任一不过不放行——
    - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认

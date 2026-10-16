@@ -1,12 +1,12 @@
 ---
-description: 技术开发命令。架构师（architect）负责统筹完整技术交付链：architect 业务规则审查（FAIL 则止）+ 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ 两段式评审门（spec-reviewer spec 合规门：漏做/多做/走样，FAIL 返工重审 → code-reviewer 工程质量门：block 返工）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规已过 product-reviewer 评审含业务规则，未过先补审）→ architect 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ 两段式评审门（spec-reviewer spec 合规门：漏做/多做/走样，FAIL 返工重审 → code-reviewer 工程质量门：block 返工）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|all] [--skip-deploy]"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---
 
-# /agile-dev:dev —— 技术开发（architect 负责）
+# /agile-dev:dev —— 技术开发（主会话编排）
 
-从定稿需规出发，跑完整技术交付链：业务规则审查 → 技术方案 → 编码 → 自检 → 部署/健康 → 测试覆盖。architect 统筹，主会话调度各角色 agent，阶段门控、产物落盘。**测试（tester 覆盖核对）与运维（devops 部署/健康）都作为本命令内的调度环节，不单独开命令**——单角色仍可 `@agile-dev:<role>` 独立调。
+从已过评审的定稿需规出发，跑完整技术交付链：前置校验 → 技术方案 → 编码 → 自检 → 部署/健康 → 测试覆盖。主会话编排（按 architect 的方案与分工调度各角色 agent），阶段门控、产物落盘。**测试（tester 覆盖核对）与运维（devops 部署/健康）都作为本命令内的调度环节，不单独开命令**——单角色仍可 `@agile-dev:<role>` 独立调。
 
 ## 参数
 
@@ -17,17 +17,19 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ## 执行流程
 
-### 0. 定位需规源
+### 0. 定位需规源 + 前置校验
 
 按 specId Grep/Read 找定稿需规：`docs/requirements/` 下 `story-<specId>.md`（或 fallback `.claude/specs/<specId>/spec.md`）。找不到 → 提示先跑 `/agile-dev:design`，不臆造需求。
 
-### 1. architect：业务规则审查 + 技术方案（Agent 调 agile-dev:architect）
+**前置校验**：需规是否已过 product-reviewer 评审（含业务规则四查）——有评审 verdict 痕迹则过；外部来的需规无评审痕迹 → 先调 `agile-dev:product-reviewer` 补一轮评审（FAIL 喂回修复重审，同 design 命令返工环，最多 2 轮仍 FAIL 停下问用户），过了才进技术方案。
 
-调 `agile-dev:architect`（同步），传入需规 + 要求：
-- **业务规则审查**（独立会话，对抗确认偏差）：遗漏分支 / 矛盾规则 / 未覆盖边界 / 不合理假设 → PASS / CONDITIONAL_PASS / FAIL。**FAIL 则止**——停下问用户（回 design 修需规，还是按 architect 意见补充）。
-- 通过后出**技术方案 plan**：API 契约 / 数据模型 / 技术决策 / 前后端分工，按需产呈现详设（呈现视角，落文档库）。
+### 1. architect：技术方案（Agent 调 agile-dev:architect）
 
-返回：verdict + plan content +（按需）呈现详设 content + 建议落点。
+调 `agile-dev:architect`（同步），传入定稿需规全文 + 要求：
+
+出**技术方案 plan**：API 契约 / 数据模型 / 技术决策 / 前后端分工，按需产呈现详设（呈现视角，落文档库）。
+
+返回：plan content +（按需）呈现详设 content + 建议落点 + 待确认点。plan 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。
 
 ### 2. 主会话落盘
 
@@ -66,12 +68,12 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ### 7. 输出交付汇总
 
-各阶段 verdict（architect / spec-reviewer / code-reviewer / tester）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。
+各阶段结论（前置校验/补审 verdict（若有）、plan 就绪、spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。
 
 ## 执行规则
 
-1. **门控顺序**：architect FAIL 不进编码；spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；tester Gate4 不绿不交付。
-2. **审查独立**：architect / spec-reviewer / code-reviewer 独立会话，不共享编码者上下文。
+1. **门控顺序**：前置校验不过（需规未过评审）不进技术方案；spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；tester Gate4 不绿不交付。
+2. **审查独立**：spec-reviewer / code-reviewer 独立会话，不共享编码者上下文。
 3. **落盘分两路**：需规/呈现详设 → 项目文档库（docs/requirements、docs/spec）；工程产物（plan/tasks/review/test）→ `.claude/specs/<specId>/`。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
 5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 plan→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
@@ -89,7 +91,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ## 相关
 
-- 角色：`agile-dev:architect`（业务规则审查 + 方案）、`java-developer` / `react-developer`（编码）、`spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
+- 角色：`agile-dev:architect`（技术方案）、`java-developer` / `react-developer`（编码）、`spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
 - 方法论：`java:java-coding-style`、`react:react-coding-method`、`code-review:code-review-method`、`pytest:api-test-method`、`tdd:tdd-method`——dev 角色自行加载
 - 上游：`/agile-dev:design`（产定稿需规）
 - 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）

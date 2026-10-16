@@ -1,5 +1,5 @@
 ---
-description: 需求设计命令。主会话当产品负责人（PO）：调度产品经理（product-manager）分头脑暴写需求方案，汇总去重/择优定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维加权评分+规范质检），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm init 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
+description: 需求设计命令。主会话当产品负责人（PO）：调度产品经理（product-manager）分头脑暴写需求方案，汇总去重/择优定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm init 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
@@ -56,7 +56,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ### 4. product-reviewer 独立评审门（主会话调，PO 角色不介入判定）
 
 用 Agent 工具调 `agile-dev:product-reviewer`（独立会话，**只投喂定稿需规全文**——不投喂脑暴方案与汇总过程，评审者只看定稿内容，对抗确认偏差），审定稿需规：
-- **需求质量五维**：目标与价值 / 完整性 / 一致性 / 可测性 / 范围边界（加权评分）
+- **需求质量五维**：目标与价值 / 完整性（含业务规则四查：遗漏分支 / 矛盾规则 / 未覆盖边界 / 不合理假设）/ 一致性 / 可测性 / 范围边界（加权评分）
 - **规范四维**：技术描述污染 / AC 是否用户行为 / 用户故事主语 / 命名
 - **边界**：非目标是否划清、业务规则是否产品级（不掺实现手段）
 - 结论：PASS / CONDITIONAL_PASS（仅命名建议，可过）/ FAIL
