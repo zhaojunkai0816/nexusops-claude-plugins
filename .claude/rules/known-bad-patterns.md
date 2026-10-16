@@ -53,6 +53,16 @@ skill（含 references）**禁止**反向引用「谁在用它」——不写「
 - **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。
 - **例外**：专门承担跨插件协作契约的 reference 不在此列（如 ainmm-docs 的 agile-docs-layout.md——其存在意义就是 ainmm↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
 
+### 引用优先自家收录版 + 命名空间全称（硬规范）
+
+agent/command 引用 skill 时：
+
+- **必须用完整 `插件名:skill名` 命名空间引用**，禁裸插件名——裸名在多 marketplace 环境有歧义，且读者不知道该调插件里的哪个 skill。
+- **本 marketplace 已收录同源插件的，必须引用自家收录版**，不引用外部源——同源 skill 装两份 = 双份真相源，自家版随仓库发版可控（vercel-*、ui-ux-pro-max、frontend-design、playwright-cli 等均已收录，引用一律 `插件名:skill名`）。
+- **未收录的外部 skill 只能作可选增强**（「已装则载」+ 未装如实标注回退），不得标必载；某外部 skill 成为角色的 MANDATORY 依赖时，先收录进本 marketplace 再引用。
+- **正例**：`vercel-composition-patterns:composition-patterns`（已收录 → 自家版 + 命名空间全称）。
+- **反例**：裸名 `vercel-composition-patterns`；我们收录了 vercel-react-best-practices 却去引用外部源。
+
 ### 项目专属规则怎么办
 
 通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
@@ -247,6 +257,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 
 - [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）。
 - [ ] skill（含 references）不反向引用消费它的 agent/插件命令（引用方向单向：agent → skill，见反模式一硬规范）——「不要用于」边界指路指向 skill/插件名不指向具体 agent；分工说明只放插件 README / plugin.json description。
+- [ ] agent/command 引用 skill 用完整 `插件名:skill名`（禁裸插件名）；本 marketplace 已收录同源插件的用自家收录版；未收录的外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用（见反模式一「引用优先自家收录版」）。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
 - [ ] skill description 含触发词 + 「不该触发」边界（两段式边界声明：该触发 / 不该触发，宁可漏触发不过度触发，见反模式八）。
 - [ ] 反模式/规范条目按 P0/P1/P2 分级（P0 拦截、P1 提醒、P2 review 建议），不全强校验（见反模式九）。

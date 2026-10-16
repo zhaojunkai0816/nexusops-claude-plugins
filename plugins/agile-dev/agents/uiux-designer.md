@@ -45,8 +45,8 @@ color: magenta
 
 参考前端可行性（**若已装则调，未装则跳过**）：
 
-- `vercel-composition-patterns` —— React 组合模式，判断设计的组件拆分可行性。
-- `vercel-react-best-practices` —— React/Next.js 性能，设计时考量性能约束。
+- `vercel-composition-patterns:composition-patterns` —— React 组合模式，判断设计的组件拆分可行性。
+- `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能，设计时考量性能约束。
 
 **不凭记忆设计**——以上 skill 若已装则调 Skill 工具加载（公共插件不假设环境有特定外部插件，未装则按通用设计方法做、不报错）。跑在具体项目里时，读项目 `.claude/rules/`（若有设计规范/品牌约束，存在则读、缺失跳过、不凭记忆）+ Grep 项目既有设计令牌/组件库（看项目用的 UI 库与样式约定，设计与之对齐）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 

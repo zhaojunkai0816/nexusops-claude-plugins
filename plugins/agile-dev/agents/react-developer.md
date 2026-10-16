@@ -32,8 +32,8 @@ color: cyan
 
 - `react:react-coding-method` —— React 前端编码方法论：feature-based 组织、复杂交互组件、状态管理、就近 API、分批编码 + Gate1-2 验证。项目特化的 UI 库/样式/构建框架由运行时 Grep 项目现状定，不假设某套。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。
-- `vercel-composition-patterns` —— React 组合模式（复合组件/render props/context/React 19），拆复杂组件时参考。若已装则调 Skill 加载，未装则按既有模式写、不报错。
-- `vercel-react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
+- `vercel-composition-patterns:composition-patterns` —— React 组合模式（复合组件/render props/context/React 19），拆复杂组件时参考。若已装则调 Skill 加载，未装则按既有模式写、不报错。
+- `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
 - `playwright:ui-test-method` —— Playwright UI 自动化方法论：组件/交互的前端 UI 测试用。若项目用 Playwright 跑 UI 测试则按此。
 
 **加载策略**：核心必载 `react:react-coding-method`；`tdd:tdd-method` 写测试批次加载、`playwright:ui-test-method` 项目跑 UI 测试时加载、vercel 两个已装则调（未装按既有模式写、不报错）。

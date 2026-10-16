@@ -74,7 +74,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 可选外部 skill 依赖（增强非必需）
 
-uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**外部可选插件**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）是本 marketplace 内独立插件（`/plugin install a11y@nexusops-plugins`），装了按清单执行、未装如实标注按 WCAG 通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何外部插件。
+uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（DevTools MCP server：快照/lighthouse/网络/堆分析）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
 
 ## agent 读项目 rules
 

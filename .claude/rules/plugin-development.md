@@ -130,6 +130,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - **禁**npm 包式结构（hook 型/skill 型都不需要 package.json/rollup/tsconfig，那是 MCP server 型才需要）。
 - **禁**通用方法论 skill（java/react/pytest 等）读项目本地 `.claude/rules/`——skill 必须自包含通用，规则进自己的 reference；项目专属靠 agent 运行时 Grep 看代码现状，不假设项目有某个 rules 文件。**例外**：agile-dev 命令/agent（`/agile-dev:design`、`/agile-dev:dev` 调度下的角色 agent）读项目 `.claude/rules/` 拿 Gate 命令/陷阱/契约实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms skill 骨架——它是 init 的生成模板；存在则读、缺失如实标待确认、不凭记忆，同 AGENTS.md 模式；栈通用方法论仍在各栈 skill reference 不丢），详见 `known-bad-patterns.md` 反模式一例外条款。
 - **禁**skill（含 references）反向引用消费它的 agent/插件命令——引用方向单向：agent → skill，skill 必须通用自包含不写「谁在用它」；「不要用于」边界指路指向 skill/插件名不指向具体 agent；分工说明只放插件 README / plugin.json description（例外：跨插件协作契约 reference 与观测事实陈述，详见 `known-bad-patterns.md` 反模式一「引用方向单向」）。
+- **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——引用一律完整 `插件名:skill名`；本 marketplace 已收录同源插件的用自家收录版；未收录的外部 skill 只作可选增强（「已装则载」+ 未装回退），MANDATORY 依赖先收录再引用（详见 `known-bad-patterns.md` 反模式一「引用优先自家收录版」）。
 - **禁**frontmatter 列表用内联数组（复杂配置用 YAML + Python pyyaml，不用 frontmatter）。
 - **禁**删 `plugins/<name>/` 目录不同步清 `marketplace.json` 注册项（变僵尸条目指向不存在的 source）。
 - **禁**第三方收录插件手改上游**内容**（SKILL.md 正文指令 / references / data / 脚本逻辑）或手工下载覆盖——**配置**层适配（路径、frontmatter 可见性等）只允许经 `upstream.json` `replacements` 声明（update 自动重放）或放插件层文件承载，上游同步只走 `scripts/upstream.py`（未登记的手改会在下次 update 时丢失）。
@@ -143,6 +144,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 - [ ] `plugin.json` 齐全且 JSON 合法；hook 型有 `hooks/hooks.json`，skill 型有 `skills/<name>/SKILL.md`（frontmatter 齐全）。
 - [ ] skill 可见性：方法论/规范类 skill 设 `user-invocable: false`（藏菜单、Claude 自动加载），实操动作类留默认可 `/` 调（skill 型）。
 - [ ] skill（含 references）不反向引用消费它的 agent/插件命令——「不要用于」边界指路指向 skill/插件名；分工说明只放插件 README / plugin.json description（见 known-bad-patterns 反模式一「引用方向单向」）。
+- [ ] agent/command 的 skill 引用均为完整 `插件名:skill名`（无裸名）；已收录同源插件用自家收录版；未收录的外部 skill 只作可选增强（见 known-bad-patterns 反模式一「引用优先自家收录版」）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径（hook 型）。
 - [ ] 凭据（若有）放 `~/.claude/`，插件代码不存 key，文档用占位符。
 - [ ] 可配置行为：凭据用 `~/.claude/.env`（source），复杂配置用 `.claude/<plugin>.yaml`（Python pyyaml）；配置缺失/disabled 静默退出。
