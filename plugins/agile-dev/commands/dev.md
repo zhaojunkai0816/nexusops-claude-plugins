@@ -92,6 +92,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ## 相关
 
 - 角色：`agile-dev:architect`（技术方案）、`java-developer` / `react-developer`（编码）、`spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
+- 调研支持：`agile-dev:general-agent`（兜底）——需规已定稿但要先摸清现有代码在哪/怎么串时，可先派它广搜取证，把结论随上下文投喂给 architect（它只调研不判定，架构方案仍归 architect）
 - 方法论：`java:java-coding-style`、`react:react-coding-method`、`code-review:code-review-method`、`pytest:api-test-method`、`tdd:tdd-method`——dev 角色自行加载
 - 上游：`/agile-dev:design`（产定稿需规）
 - 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）

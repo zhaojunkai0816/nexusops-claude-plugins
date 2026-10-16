@@ -1,6 +1,6 @@
 # agile-dev
 
-敏捷团队角色 agent 集。11 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO）由命令的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`。
+敏捷团队角色 agent 集。12 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO）由命令的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`。
 
 ## 这是什么
 
@@ -24,11 +24,13 @@
 
 - **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm init 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产），未装/图谱未建回退 Grep/Read 不硬等。
 
-## 11 个角色
+## 12 个角色
 
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
+| [general-agent](agents/general-agent.md) | 通用代理（兜底执行者） | `@agile-dev:general-agent` | 兜底：大代码库搜索（代码/配置/模式，CRG 图谱优先）/ 多文件分析（理解系统架构）/ 跨文件取证的复杂问题调研 / 多步任务执行 / 无专职开发代理的编码兜底（Java/React 之外的语言、脚本、配置改动）。任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时用它；**只调研执行不做判定**，落到专职角色则指路 |
 | [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则+非目标），多个 PM 分头出方案供对比 |
 | [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 用户视角梳理、交互设计、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
@@ -45,6 +47,7 @@
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
+@agile-dev:general-agent 查下项目里权限校验都在哪做的、怎么串起来的
 @agile-dev:product-manager 这个需求脑暴下，给我出个方案
 @agile-dev:product-reviewer 这段需求文档评审下，质量/规范/业务规则都给个结论
 @agile-dev:uiux-designer 这个页面帮我出线框 + 设计令牌
@@ -62,6 +65,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 角色分工边界
 
+- **general-agent 是兜底不是抢活**：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定——调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/React 业务代码），如实指路，不硬扛；Java/React 之外没有专职开发代理的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
 - **总监是命令、design/dev 是固定链路直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（门控语义与 design/dev 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design、/agile-dev:dev 是用户跳过总监路由、直入固定链路的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，dev 链由主会话编排（按 architect 的方案与分工调度 developers）。

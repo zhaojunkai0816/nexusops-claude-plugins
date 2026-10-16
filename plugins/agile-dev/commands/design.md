@@ -85,6 +85,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ## 相关
 
 - 角色：`agile-dev:product-manager`（脑暴写方案）、`agile-dev:product-reviewer`（产品评审门）
+- 调研支持：`agile-dev:general-agent`（兜底）——需求议题涉及「现有系统怎么做的/相关需求文档在哪」时，可先派它广搜取证再交 PM 脑暴（它只调研不产出需求文档，写需规仍归 PM）
 - 方法论：`product-design:product-design-method`（主会话做 PO 汇总定稿时加载）、`product-design:pm-prioritize`（排优先级按需）——PM/reviewer agent 自行加载各自 skill
 - 下一步：`/agile-dev:dev <specId>`（技术方案 + 编码 + 自检 + 部署 + 测试覆盖）
 - 文档库落点：`.claude/rules/docs-convention.md`（ainmm:init 产，仅敏捷需求流形态项目有）
