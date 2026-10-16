@@ -30,7 +30,7 @@ nexusops-plugins/
 
 - **基础设施（hook 型）**：事件驱动、无需语义理解。`bark-notify`（权限确认/AskUserQuestion 时推 Bark 到 iPhone）、`code-review-graph`（git post-commit hook 提交即增量更新图谱 + `:setup`/`:update`/`:doctor` 命令 + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / pytest / playwright / code-review / tdd / product-design / jacoco / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
-- **敏捷交付命令（`agile-dev`）**：command 编排（design/dev）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
+- **敏捷交付命令（`agile-dev`）**：command 编排（design/dev/director）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
 ## 插件形态与选型
 
@@ -45,13 +45,13 @@ nexusops-plugins/
 - 方法论/规范类 skill 设 `user-invocable: false`（藏 `/` 菜单、Claude 相关时自动加载）；实操动作类留默认可 `/` 调。
 - **交付链用 command 编排，不用 workflow 脚本**（本仓库已放弃 workflow 形态）：线性链路主会话调 Agent 工具调度 agent，比确定性 workflow 灵活——按复杂度动态调度、门控失败当场返工/问用户。
 
-## agile-dev 交付命令（design/dev，最复杂的一块，读多文件才懂）
+## agile-dev 交付命令（design/dev/director，最复杂的一块，读多文件才懂）
 
-- `/agile-dev:design <需求> [--pms N]` 入口在 `commands/design.md`（PO 负责）：调度 product-manager 分头脑暴写需求方案 + requirements-auditor **独立规范审查门**，PO 汇总定稿，产定稿需规 story 落项目文档库。
+- `/agile-dev:design <需求> [--pms N]` 入口在 `commands/design.md`（主会话当 PO）：调度 product-manager 分头脑暴写需求方案、汇总去重/择优定稿，过 product-reviewer **独立产品评审门**（质量五维加权评分 + 规范质检），产定稿需规 story 落项目文档库。
 - `/agile-dev:dev <specId> [--stack java|react|all] [--skip-deploy]` 入口在 `commands/dev.md`（architect 负责）：业务规则审查（FAIL 则止）→ 技术方案 plan → 前后端编码（每批跑 Gate）→ code-reviewer 自检门（block 返工）→ devops-engineer 部署/健康 → tester AC 覆盖核对（质量门）。
 - **编排模型**：命令是「包工头」——主会话调 Agent 工具调度 agile-dev 角色 agent，阶段门控、产物落盘。**不用 workflow 脚本**（线性链路用命令更灵活：按复杂度动态调度、门控失败当场返工/问用户）。
-- **关键设计（防权限坑）**：审查/质检 agent（requirements-auditor / architect / code-reviewer / tester）**不调 Write**——后台 agent 的 Write 权限提示无法交互确认会被拒；改为 agent **返回内容**，**主会话统一落盘**。dev 角色（java-developer / react-developer）直接改代码（其工具含 Edit/Write，与独立调用一致；遇权限被拒则改主会话落盘）。
-- **architect / code-reviewer / requirements-auditor 是独立会话**——不共享上游上下文，只读传入内容 + skill 规则，做「局外人」判定（对抗确认偏差）。
+- **关键设计（防权限坑）**：审查/质检 agent（product-reviewer / architect / code-reviewer / tester）**不调 Write**——后台 agent 的 Write 权限提示无法交互确认会被拒；改为 agent **返回内容**，**主会话统一落盘**。dev 角色（java-developer / react-developer）直接改代码（其工具含 Edit/Write，与独立调用一致；遇权限被拒则改主会话落盘）。
+- **architect / code-reviewer / product-reviewer 是独立会话**——不共享上游上下文，只读传入内容 + skill 规则，做「局外人」判定（对抗确认偏差）。
 - **落盘分两路**：
   - 需规（story）+ 呈现详设（spec design）→ **项目文档库** `docs/requirements/...`、`docs/spec/...`（需求资产，跟 repo 走）
   - 工程产物（plan/tasks/review/test）→ **工作空间** `.claude/specs/<specId>/`（过程产物）

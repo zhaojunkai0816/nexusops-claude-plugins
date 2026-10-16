@@ -65,7 +65,7 @@ agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 a
 
 ```javascript
 // workflow 脚本里 agent prompt
-'你是 product-owner。读 epic-security-management/_index.md',
+'你是 product-manager。读 epic-security-management/_index.md',
 '读 feature-current-user 两 story：story-view-current-user.md、story-fetch-context-permissions.md',
 '把"当前用户信息拉取"+"上下文权限拉取"合并为"我的身份与可见范围"',
 ```
@@ -81,7 +81,7 @@ agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 a
 ```javascript
 const specId = args.specId  // 从参数传入，不硬编码
 // agent prompt
-`你是 product-owner。对需求「${specId}」做产品需求对齐。`,
+`你是 product-manager。对需求「${specId}」做产品需求对齐。`,
 '按 specId 用 Grep/Read 找项目本地需求源（backlog/requirements 下相关文档）；若主会话已说明需求，按说明做。',
 ```
 

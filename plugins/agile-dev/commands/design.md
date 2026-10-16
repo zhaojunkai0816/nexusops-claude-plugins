@@ -1,12 +1,34 @@
 ---
-description: 需求设计命令。产品负责人（PO）负责：调度产品经理（product-manager）分头脑暴写需求方案 + requirements-auditor 独立规范审查门，PO 汇总定稿，产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm init 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
+description: 需求设计命令。主会话当产品负责人（PO）：调度产品经理（product-manager）分头脑暴写需求方案，汇总去重/择优定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维加权评分+规范质检），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm init 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
-allowed-tools: Agent, Read, Write, Grep, Glob, Bash
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
 
-# /agile-dev:design —— 需求设计（PO 负责）
+# /agile-dev:design —— 需求设计（主会话当 PO）
 
-把模糊需求想法/议题，经「PM 脑暴 → PO 汇总定稿 → requirements-auditor 独立审查门」三段，产出定稿需规 story，落项目文档库。本命令是"包工头"：主会话调度 agile-dev 角色 agent，PO 负责产品决策，审查门独立会话执行（对抗确认偏差）。
+你是产品负责人（PO），领导产品组，总体负责需求。**你管理调度、汇总定稿、拍板，不亲自脑暴写需求文档**——写文档归 product-manager。
+
+把模糊需求想法/议题，经「调度 PM 脑暴 → PO 汇总定稿 → product-reviewer 独立评审门」三段，产出定稿需规 story，落项目文档库。本命令是"包工头"：主会话调度 agile-dev 角色 agent（agent 嵌套调度子代理不可用，编排一律在主会话层，PO 角色由主会话扮演），评审门独立会话执行（对抗确认偏差）。
+
+## PO 职责（主会话承担）
+
+- **管理调度**：按需求复杂度与多方案需求，调度 1 个或多个 product-manager 分头脑暴——每个 PM 独立出方案（独立会话、互不共享上下文）。需要多方案对比取舍时调度多个
+- **汇总定稿**：收各 PM 产出，合并去重/择优——多方案时比较取舍（业务价值/成本/风险），选主方案或融合成最终需求文档（用户故事 + Given-When-Then AC + 业务规则 + 非目标）
+- **需求优先级决策**：基于业务价值、紧迫度、依赖关系，决定需求做不做、先做哪个（多需求/backlog 排序时加载 `product-design:pm-prioritize`，不凭直觉拍）
+- **需求归属定稿**：按需求内容/标识推断归属哪个 epic/feature（归属不清则问用户，不臆造）
+- **业务价值把关**：需求偏离业务目标时，叫停或调整方向
+
+## 产品视角红线（汇总定稿时命中即改）
+
+- ❌ 权限码 / API 路径 / 类名方法名 / 技术机制（scope/乐观锁/Redis/Flyway）
+- ❌ DB 字段表结构 / 接口字段清单当 AC
+- ❌ 用户故事主语是"系统"（系统不是用户）
+- ❌ AC 主语是"拉取/返回/调用"等接口动词，或结果是字段清单
+- 判定口诀："这是产品经理/用户关心的，还是程序员关心的？" 前者留，后者去。业务规则留，实现手段去。
+
+## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
+
+汇总定稿前用 Skill 工具加载 `product-design:product-design-method`（产品视角需求文档产出 + 需求文档体系规约，MANDATORY——不凭记忆）；排优先级按需加载 `product-design:pm-prioritize`。跑在具体项目里时，另读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）。
 
 ## 参数
 
@@ -20,42 +42,49 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 读 `.claude/rules/docs-convention.md`（存在则读/随 rules 自动加载，缺失跳过不凭记忆；旧版路径 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）——这是 `ainmm:init` 产的落点薄索引，决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm init（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
-### 2. 调度 PO 汇总定稿（Agent 调 agile-dev:product-owner）
+### 2. 调度 PM 分头脑暴（主会话逐个 Agent 调）
 
-用 Agent 工具调 `agile-dev:product-owner`（同步），把需求 + 文档库落点约定传给它。PO 按需用其 Agent 工具调度 `agile-dev:product-manager`（--pms 个数）分头脑暴出需求方案，汇总去重/择优定稿。要求它返回：
+按 `--pms`（默认 1-2 个，按复杂度判断）逐个用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + 独立上下文（互不共享），各自独立出需求方案（主方案 + 备选思路与取舍 + 建议归属 + 待确认点）。
+
+### 3. PO 汇总定稿
+
+收各 PM 产出，合并去重/择优（见「PO 职责·汇总定稿」），对照「产品视角红线」逐条扫过汇总稿，产出：
 - 定稿需规 content（用户故事 + Given-When-Then AC + 业务规则 + 非目标，从产品/用户视角，禁掺代码实现）
 - 建议落点（归哪个 epic/feature；归属不清标注待确认，不臆造）
+- 优先级建议（价值/紧迫度/依赖）
 
-### 3. requirements-auditor 独立审查门（主会话调，不由 PO 控制）
+### 4. product-reviewer 独立评审门（主会话调，PO 角色不介入判定）
 
-用 Agent 工具调 `agile-dev:requirements-auditor`（独立会话，不共享 PO/PM 上下文），审定稿需规：
-- **四维规范**：技术描述污染 / AC 是否用户行为 / 用户故事主语 / 命名
+用 Agent 工具调 `agile-dev:product-reviewer`（独立会话，**只投喂定稿需规全文**——不投喂脑暴方案与汇总过程，评审者只看定稿内容，对抗确认偏差），审定稿需规：
+- **需求质量五维**：目标与价值 / 完整性 / 一致性 / 可测性 / 范围边界（加权评分）
+- **规范四维**：技术描述污染 / AC 是否用户行为 / 用户故事主语 / 命名
 - **边界**：非目标是否划清、业务规则是否产品级（不掺实现手段）
 - 结论：PASS / CONDITIONAL_PASS（仅命名建议，可过）/ FAIL
 
-**FAIL** → 把违规清单喂回 PO（再调一次 product-owner，让它修）→ 重审。最多 2 轮，仍 FAIL 则停下问用户（人工判断是规范过严还是需规真有问题）。
+**FAIL** → 主会话当 PO 按违规清单修定稿（需要新方案时再调 PM）→ 重审。最多 2 轮，仍 FAIL 则停下问用户（人工判断是评审过严还是需规真有问题）。
 
-### 4. 落盘
+### 5. 落盘
 
-主会话统一写文件（PO/auditor 只返回内容、不碰文件——后台 agent 的 Write 权限提示无法交互确认会被拒）：
+主会话统一写文件（PM/reviewer 只返回内容、不碰文件——后台 agent 的 Write 权限提示无法交互确认会被拒）：
 - 定稿需规 → 项目文档库 `docs/requirements/.../story-<id>.md`（按步骤 1 的落点约定；无文档库则 fallback `.claude/specs/<id>/spec.md`）
 
 > 呈现详设（spec design）不在本命令产——它归 dev 命令的 architect（技术侧）。本命令只到产品侧需规定稿。
 
-### 5. 输出
+### 6. 输出
 
-落盘路径 + 需规摘要 + verdict（auditor 结论）+ 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
+落盘路径 + 需规摘要 + verdict（reviewer 结论）+ 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
 
 ## 执行规则
 
-1. **审查门独立**：requirements-auditor 由主会话调，不被 PO 控制，保证局外人判定。
+1. **评审门独立**：product-reviewer 独立会话、只看定稿内容——不共享 PO 汇总过程与 PM 脑暴方案，保证局外人判定。
 2. **主会话落盘**：agent 只返回内容，主会话 Write。
 3. **不臆造**：落点约定缺失 / 需求归属不清 → 问用户，不猜。臆造的需求归属/落点会让整份需规落进错误的文档体系，下游 plan→编码→测试全跟着错位，越往下游返工成本越高。
-4. **门控**：auditor FAIL 不落盘定稿，返工后重审。
+4. **门控**：reviewer FAIL 不落盘定稿，PO 修后重审。
+5. **PO 不亲自写需求文档**：方案产出归 PM，你只汇总去重/择优/拍板——不绕过 PM 自写自审定稿（失去多方案对比与独立评审的意义）。
 
 ## 相关
 
-- 角色：`agile-dev:product-owner`（汇总定稿/拍板）、`agile-dev:product-manager`（脑暴写方案）、`agile-dev:requirements-auditor`（规范审查门）
-- 方法论：`product-design:product-design-method`（需求优先级 / spec 产出 / 文档体系分流）——PO/PM/auditor 自行加载
+- 角色：`agile-dev:product-manager`（脑暴写方案）、`agile-dev:product-reviewer`（产品评审门）
+- 方法论：`product-design:product-design-method`（主会话做 PO 汇总定稿时加载）、`product-design:pm-prioritize`（排优先级按需）——PM/reviewer agent 自行加载各自 skill
 - 下一步：`/agile-dev:dev <specId>`（技术方案 + 编码 + 自检 + 部署 + 测试覆盖）
 - 文档库落点：`.claude/rules/docs-convention.md`（ainmm:init 产，仅敏捷需求流形态项目有）
