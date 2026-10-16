@@ -51,7 +51,7 @@ nexusops-plugins/
 - `/agile-dev:dev <specId> [--stack java|react|all] [--skip-deploy]` 入口在 `commands/dev.md`（主会话编排）：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ code-reviewer 自检门（block 返工）→ devops-engineer 部署/健康 → tester AC 覆盖核对（质量门）。
 - **编排模型**：命令是「包工头」——主会话调 Agent 工具调度 agile-dev 角色 agent，阶段门控、产物落盘。**不用 workflow 脚本**（线性链路用命令更灵活：按复杂度动态调度、门控失败当场返工/问用户）。
 - **关键设计（防权限坑）**：审查/质检 agent（product-reviewer / architect / code-reviewer / tester）**不调 Write**——后台 agent 的 Write 权限提示无法交互确认会被拒；改为 agent **返回内容**，**主会话统一落盘**。dev 角色（java-developer / react-developer）直接改代码（其工具含 Edit/Write，与独立调用一致；遇权限被拒则改主会话落盘）。
-- **product-reviewer / spec-reviewer / code-reviewer 是独立会话**——不共享上游上下文，只读传入内容 + skill 规则，做「局外人」判定（对抗确认偏差）。
+- **product-reviewer / product-spec-reviewer / code-reviewer 是独立会话**——不共享上游上下文，只读传入内容 + skill 规则，做「局外人」判定（对抗确认偏差）。
 - **落盘分两路**：
   - 需规（story）+ 呈现详设（spec design）→ **项目文档库** `docs/requirements/...`、`docs/spec/...`（需求资产，跟 repo 走）
   - 工程产物（plan/tasks/review/test）→ **工作空间** `.claude/specs/<specId>/`（过程产物）
