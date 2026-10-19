@@ -140,7 +140,7 @@ hook 脚本**绝不阻塞 Claude 操作**：
 
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case 命名。
 - [ ] `marketplace.json` 加了该项 + 根 README 插件列表更新。（删插件时同理：删目录 + 删 marketplace 注册项 + 删 README 条目，三处同步。）
-- [ ] `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处，防漂移）。
+- [ ] `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处，防漂移）；动过任一清单的提交前跑 `python3 scripts/manifest-check.py` 机械复验（改 marketplace 版本号**禁盲替换版本字符串**——同版本号的多插件会被连带误伤，2026-10 react 曾因此被 pytest 发版连抬两版）。
 - [ ] `plugin.json` 齐全且 JSON 合法；hook 型有 `hooks/hooks.json`，skill 型有 `skills/<name>/SKILL.md`（frontmatter 齐全）。
 - [ ] skill 可见性：方法论/规范类 skill 设 `user-invocable: false`（藏菜单、Claude 自动加载），实操动作类留默认可 `/` 调（skill 型）。
 - [ ] skill（含 references）不反向引用消费它的 agent/插件命令——「不要用于」边界指路指向 skill/插件名；分工说明只放插件 README / plugin.json description（见 known-bad-patterns 反模式一「引用方向单向」）。
