@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ui-ux-pro-max",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "UI/UX 设计 skill 家族（收录自 nextlevelbuilder/ui-ux-pro-max-skill，MIT，scripts/upstream.py skills_root 整目录同步，上游新增 skill 自动跟上）：主 skill ui-ux-pro-max 本地可搜索设计数据库——84 风格/192 配色/74 字体搭配/192 产品类型推理规则/98 UX 准则/104 图标/16 GSAP 动效预设/25 图表 ×22 技术栈（React/Next.js/Vue/Nuxt/Svelte/SwiftUI/Flutter/Tailwind/shadcn 等）；search.py 三用法：--design-system 产完整设计系统（风格+配色+字阶+特效+反模式，--persist 落盘 MASTER.md 跨会话复用）、--domain 按维度深查（style/color/typography/ux/chart/gsap/icons 等）、--stack 出技术栈落地指南。姊妹 skill：design-system（三层令牌 primitive→semantic→component + 组件规格）、ui-styling（shadcn/ui + Tailwind 样式与可访问组件）、design（logo/CIP/横幅/图标等综合物料）、brand（品牌）、slides（演示）、banner-design（横幅）。管设计知识查询与视觉决策依据；产品设计流程归 product-design，前端编码规范归 react，交互设计工艺归 agile-dev:uiux-designer",
   "author": {
     "name": "nextlevelbuilder",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "a11y",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "可访问性（a11y）审查方法论原子插件：a11y-audit-method skill（user-invocable: false，审 a11y 时 Claude 自动加载）——WCAG 2.2 A/AA 全量审查清单（POUR 四原则组织、每条 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷三级分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。分工：审查执行方法论归本插件；独立会话深审执行者归 agile-dev:uiux-reviewer（a11y 深审模式，跨插件加载本 skill）；浏览器实操工具归 chrome-devtools-mcp 的 a11y 审查/lighthouse",
   "author": {
     "name": "zhaojunkai"

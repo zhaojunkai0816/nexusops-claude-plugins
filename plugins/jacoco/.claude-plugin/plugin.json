@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "jacoco",
-  "version": "0.7.0",
+  "version": "1.0.0",
   "description": "本地 JaCoCo：jacoco（maven/ratchet）+ jacoco-cli + jacoco-autotest-loop（补测闭环：循环/ROI/.autotest-loop 工作区）；内置 lib/nexusops-jacoco.jar 与 bin/nexusops-jacoco。采集四档（单元/运行时/jar/Docker）+ CLI。",
   "author": {
     "name": "zhaojunkai"

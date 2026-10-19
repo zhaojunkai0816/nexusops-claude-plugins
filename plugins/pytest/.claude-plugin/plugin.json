@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "pytest",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查 + PostToolUse lint hook 两档分流（B 档强修：标签混用 / AO 四层红线 / 手写 attach 等；W 档提醒：allure 注解完备 / 200 判成功 / 目录连字符 / Model 基类——依赖项目采用前提的规则不强拦，落盘 .py 自动查 12 条机械规则）。跨项目适用，由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"

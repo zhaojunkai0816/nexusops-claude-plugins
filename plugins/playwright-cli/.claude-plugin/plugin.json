@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "playwright-cli",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Playwright CLI 浏览器自动化 skill（收录自 microsoft/playwright-cli，Apache-2.0，scripts/upstream.py 管上游同步）：agent 经 playwright-cli 命令直接驱动浏览器——导航/点击/填表/截图/数据提取，快照落 .playwright-cli/ 文件不灌上下文（官方定位 CLI+SKILL 形态面向 coding agent，token 效率优于 Playwright MCP，MCP 留给需持久浏览器会话的探索式自动化/自愈测试），+ 测试生成/tracing/video/storage state/request mock/PR 附件等 10 个场景 references；CLI 本体 @playwright/cli 走 npm 全局安装，skill Setup 自理（未找到则 npm install -g @playwright/cli@latest，Node ≥18）。管『agent 直接操作浏览器干活』；写 Playwright 测试代码的方法论归 playwright:ui-test-method",
   "author": {
     "name": "Microsoft Corporation",

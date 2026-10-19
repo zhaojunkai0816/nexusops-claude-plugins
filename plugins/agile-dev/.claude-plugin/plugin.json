@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "agile-dev",
-  "version": "0.17.0",
+  "version": "1.0.0",
   "description": "敏捷团队角色 agent 集（12 角色 @agile-dev:<role> 独立可调，含兜底执行者 general-agent（大代码库搜索 / 多文件分析 / 复杂问题调研 / 多步任务执行，专职角色都不匹配时才派，只调研执行不做判定），uiux-reviewer 双模式评审（视觉：五维加权评分+设计还原度双图对比，识图；a11y 深审：按 a11y:a11y-audit-method 审查执行清单跑 WCAG 2.2 A/AA POUR 逐条+读屏走查，a11y 插件已装则加载））+ 交付命令：/agile-dev:director（智能调度总入口：主会话当总监判任务性质选派角色、编排完整交付链，门控同 design/dev（纯基建/配置类单点任务仅 code-reviewer 单段自检，不派合规门）——agent 嵌套调度子代理不可用，编排一律主会话层）/agile-dev:design（主会话当 PO：调度 product-manager 脑暴 + 汇总定稿 + product-reviewer 独立产品评审门（质量五维含业务规则四查+规范质检），产定稿需规 story 落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（主会话编排技术交付链：前置校验（需规过评审，未过补审）→architect 技术方案→前后端编码→两段式评审门（product-spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量）→部署/健康→测试覆盖，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:init 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/pytest/code-review/tdd/devops/security/a11y 等插件 skill（devops-engineer 按部署形态加载 devops:* 双 skill（docker/deploy）、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例、uiux-reviewer a11y 模式已装则必载 a11y:a11y-audit-method 审查清单）。涉代码探索的 agent（general-agent/architect/java-developer/react-developer/product-spec-reviewer/code-reviewer/tester/uiux-reviewer）放开 MCP 访问（执行型默认全继承；审查型 disallowedTools 只禁 Edit/Write）——结构性问题先查 code-review-graph 图谱（显式传 repo_root，速查表读项目 .claude/rules/code-exploration.md），未装/图谱未建回退 Grep/Read。开发角色按语言/栈命名（java-developer / react-developer），以后加别的栈（python/vue 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
   "author": {
     "name": "zhaojunkai"
