@@ -28,7 +28,7 @@ nexusops-plugins/
 
 ## 架构：三层设计（对应端到端交付 2.0）
 
-- **基础设施（hook 型）**：事件驱动、无需语义理解。`bark-notify`（权限确认/AskUserQuestion 时推 Bark 到 iPhone）、`code-review-graph`（git post-commit hook 提交即增量更新图谱 + `:setup`/`:update`/`:doctor` 命令 + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
+- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + `:setup`/`:update`/`:doctor` 命令 + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / pytest / playwright / code-review / tdd / product-design / jacoco / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
 - **敏捷交付命令（`agile-dev`）**：command 编排（design/dev/director）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
@@ -60,7 +60,8 @@ nexusops-plugins/
 ## 本仓库开发任务（无 build/test）
 
 - **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
-- **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。
+- **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。
+- **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前扫凭据残留**：`grep -rn "<真实凭据>" . --exclude-dir=.git`。
 - **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**。
 - **改动 push 后**：提醒用户重启 Claude Code 才生效。

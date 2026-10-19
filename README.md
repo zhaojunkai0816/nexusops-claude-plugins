@@ -8,7 +8,6 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 
 | 插件 | 说明 |
 | --- | --- |
-| [bark-notify](plugins/bark-notify/) | Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API） |
 | [code-review-graph](plugins/code-review-graph/) | code-review-graph 图谱全套（hook + skill）：git post-commit hook 提交即增量更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + **code-review-graph 使用手册 skill**（30 个 MCP 工具选型/参数/陷阱 + 六大工作流 + **接入自理**——agent 确认后自装 CLI/配 .mcp.json+.mcp.json.example/register+build/装 hook，不甩用户 + CLI 参考 + FAQ 含上游 install 残留清理；agent 查图谱的方法论真相源），依赖项目已建图谱 |
 
 | [yuque](plugins/yuque/) | 语雀官方 MCP 接入（MCP 型，零 skill：.mcp.json 注册官方 yuque-mcp，npx -y 免安装）；token 不进插件仓库——${YUQUE_PERSONAL_TOKEN} 展开引用、真实 token 放 ~/.claude/.env（变量名 YUQUE_PERSONAL_TOKEN 源码核实，YUQUE_TOKEN 无效）。管语雀 MCP 通道，个人知识流水归 yuque-personal（独立 marketplace） |
@@ -123,7 +122,6 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     }
   },
   "enabledPlugins": {
-    "bark-notify@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,
     "java@nexusops-plugins": true,
     "react@nexusops-plugins": true,

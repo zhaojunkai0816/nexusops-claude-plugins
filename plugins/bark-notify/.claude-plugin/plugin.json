@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "bark-notify",
-  "version": "0.1.0",
-  "description": "Claude Code 权限确认/AskUserQuestion 时推 Bark 到 iPhone（Notification permission_prompt + PreToolUse hook → Bark API）",
-  "author": {
-    "name": "zhaojunkai"
-  }
-}
