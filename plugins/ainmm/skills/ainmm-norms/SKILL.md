@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: AINMM 协作规范方法论（纯 ainmm 核心）。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ 代码探索规范（CRG 优先——结构性代码问题先查图谱再 Grep，repo_root 必传等硬约束与降级链）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/探索代码/找调用链/影响面分析/CRG 代码图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、docs 结构设计（用 ainmm:ainmm-docs）、版本管理（用 ainmm:ainmm-versioning）、CRG 全部 30 个工具的参数/工作流/FAQ 细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
+description: AINMM 协作规范方法论（纯 ainmm 核心）。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ 代码探索规范（CRG 优先——结构性代码问题先查图谱再 Grep，repo_root 必传等硬约束与降级链）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/探索代码/找调用链/影响面分析/CRG 代码图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、CRG 全部 30 个工具的参数/工作流/FAQ 细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
 user-invocable: false
 ---
 
@@ -36,7 +36,7 @@ user-invocable: false
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
-`/ainmm:init` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引的**纯模板**（不含生成判定与装配方法论，判定在 init/reorg 命令正文，docs 结构选型在 `ainmm:ainmm-docs`）在 [references/context-template.md](references/context-template.md)。
+`/ainmm:init` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引的**纯模板**（不含生成判定与装配方法论，判定在 init/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`）在 [references/context-template.md](references/context-template.md)。
 
 ## 版本管理（正交模块，非本 skill 核心）
 

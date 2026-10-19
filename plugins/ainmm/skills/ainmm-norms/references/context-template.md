@@ -64,7 +64,9 @@
 - 可端到端验证：<协议桥/网关入口，若有>
 ```
 
-> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。init 2.6 用户确认结构后，用**所选结构**的 AGENTS.md 目录段写法替换该行——通用结构 A-D 写法见 `ainmm:ainmm-docs` 的 [references/general-docs-layout.md](../../ainmm-docs/references/general-docs-layout.md)，需求驱动型见 `ainmm:ainmm-docs` 的 [references/agile-docs-layout.md](../../ainmm-docs/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。init 2.6 用户勾选目录组后，按**勾选组的片段拼接**替换该行——组片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（目录总览四组），需求流组见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+
+> **仓库布局段（仅多模块工作区形态）**：根 git + sibling 独立 git 子仓的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块目录 ↔ 技术栈 ↔ 职责 + 「跨模块知识在本工作区 docs/」分流说明），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。单仓项目不增设。
 
 ## docs/README.md 骨架（索引，非手册）
 
@@ -75,7 +77,9 @@
 
 ## 目录索引
 
-- <列各子目录 + 一句话用途，按所选结构填；通用结构见 `ainmm:ainmm-docs` 的 references/general-docs-layout.md、需求流结构见 references/agile-docs-layout.md>
+- <列实际所建子目录 + 一句话用途，按 2.6 勾选的目录组拼；目录总览见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md、需求流组细节见 references/agile-docs-layout.md>
+
+<!-- 勾业务知识组时，目录索引后增设「知识地图（按需查阅路径）」段：懂名词→domain/ · 动链路→flows/ · 动接口→services/ · 问为什么→decisions/ · 查依赖→infrastructure/ · 找原始资料→references/（写法见 `ainmm:ainmm-knowledge` 的 references/knowledge-methodology.md「知识地图」节） -->
 
 ## 约定
 

@@ -1,13 +1,12 @@
 ---
 name: ainmm-versioning
 description: 版本管理方法论（非全员模块，版本化交付项目才用）——SemVer 语义 + 开发期版本 bump 纪律（改了模块但下游/容器拿旧产物） + Gate0 提交前版本门禁脚本（check-version-bump.sh / check-pom-version-sync.sh + pre-commit 接入）。当用户要「版本 bump/版本号怎么升/CHANGELOG/SemVer/版本治理/多模块版本同步/pom 版本一致性/发版前版本检查」时使用。不要用于：非版本化交付项目（纯文档/个人脚本）、AI 署名门禁（默认装，属 ainmm:ainmm-norms）、docs 结构与 memory 设计。
-user-invocable: false
 disable-model-invocation: true
 ---
 
 # ainmm-versioning —— 版本管理方法论
 
-正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载）。由 `/ainmm:init` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后按需调用本 skill 落地；独立场景——用户主动要求版本治理方法论——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。**纯文档 / 无发版产物 / 无下游消费版本的项目不启用**，无 bump/CHANGELOG 约束、不装版本门禁。细节在 `references/`。
+正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。由 `/ainmm:init` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。**纯文档 / 无发版产物 / 无下游消费版本的项目不启用**，无 bump/CHANGELOG 约束、不装版本门禁。细节在 `references/`。
 
 ## 适用范围判定
 

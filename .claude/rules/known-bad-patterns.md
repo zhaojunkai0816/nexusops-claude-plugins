@@ -50,8 +50,8 @@ skill（含 references）**禁止**反向引用「谁在用它」——不写「
 - **为什么错**：skill 的定义是通用自包含。写死消费者 = 消费方改名/合并时 skill 跟着改（ui 评审角色两轮更名都牵连过 skill 文案）；装到没有那个 agent 的环境，描述变死引用、误导触发判断。
 - **正例**：SKILL.md description 只写自己是什么、何时触发、不用于什么——「不要用于」边界的指路**指向 skill/插件名**（如「查 debug:debug-method」「归 devops 插件」），不指向具体 agent；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
 - **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
-- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。
-- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 ainmm-docs 的 agile-docs-layout.md——其存在意义就是 ainmm↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 ainmm 命令与 ainmm-knowledge / ainmm-versioning 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
+- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 ainmm-knowledge 的 agile-docs-layout.md——其存在意义就是 ainmm↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
 
 ### 引用优先自家收录版 + 命名空间全称（硬规范）
 

@@ -1,13 +1,13 @@
 # 敏捷需求流文档落点约定
 
-> 本文件是 `ainmm:ainmm-norms` skill 的 reference（需求驱动型 docs 装配）。命令确认用户选「需求驱动型」后按本文件落地。聚合敏捷需求流形态专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；通用形态结构见同目录 [general-docs-layout.md](general-docs-layout.md)。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户勾选「需求流组」后按本文件落地。聚合需求流组专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；目录总览与其余组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
 > 与 agile-dev 命令的交接点：agile-dev 各角色不读本文件，读项目侧 `.claude/rules/docs-convention.md`（init 产、≤10 行薄索引、随 rules 自动加载）拿落点。
 
-## 文档库分层（仅敏捷需求流形态建）
+## 文档库分层（勾选需求流组才建）
 
 ```
 docs/
-├── README.md          # 文档库索引（两形态都建，骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）
+├── README.md          # 文档库索引（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）
 ├── requirements/      # 需规（产品视角，跑需求流才建）
 │   └── epic-<kebab>/
 │       ├── _index.md           # epic 概览（可选，多个 feature 时建）
@@ -15,7 +15,7 @@ docs/
 │           └── story-<简短标识>.md   # 用户故事 + AC + 业务规则 + 非目标
 ├── spec/              # 呈现详设（线框/字段/状态机/文案，文头反向链接 story；无呈现细节则不产）
 │   └── story-<简短标识>.md
-├── architecture/      # 架构蓝图（跨 epic/feature，归架构师人工）
+├── architecture/      # 架构蓝图（跨 epic/feature，归架构师人工）——属应用设计组，同勾才建
 │   └── <子系统>/<主题>.md
 └── backlog/           # 需求池（未确认要做）
 ```
@@ -59,7 +59,7 @@ init 在敏捷需求流形态下产此文件（通用形态不产）。它是**�
 
 ## AGENTS.md 「目录结构」段敏捷形态补丁
 
-通用结构 A-D 的目录段写法见同目录 [general-docs-layout.md](general-docs-layout.md)（各自子目录清单）。**需求驱动型**在该段**追加**以下内容（替换通用 docs/ 一行）：
+其余组的目录段片段见同目录 [general-docs-layout.md](general-docs-layout.md)（目录总览四组）。**需求流组**在该段**追加**以下内容（替换默认 docs/ 一行）：
 
 ```markdown
 - `docs/` —— 项目文档库（详见 docs/README.md）。
@@ -76,8 +76,8 @@ init 在敏捷需求流形态下产此文件（通用形态不产）。它是**�
 
 ## 装配判定
 
-需求驱动型由命令用 AskUserQuestion **用户确认**后才装配（不自动判定，不因 DDD/需求信号自动建；flag / 信号只参与候选推荐）。
+需求流组由命令在知识目录组装的 multiSelect 勾选中**用户勾选**后才装配（不自动判定，不因 DDD/需求信号自动建；flag / 信号只参与组推荐）。
 
-- **用户确认需求驱动型** → 命令建 requirements/spec/architecture/backlog 空骨架（各一个 `.gitkeep`）+ AGENTS.md 目录段追加本补丁 + 产 docs-convention.md（≤10 行薄索引）。
-- **选通用结构 A-D / 最小兜底** → 不建需求骨架、不写落点约定、不产 docs-convention.md；目录段用 [general-docs-layout.md](general-docs-layout.md) 对应该结构的写法。
-- **docs 结构漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补装落点约定 + docs-convention.md（用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。
+- **用户勾选需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`；architecture/ 属应用设计组，同勾才建骨架）+ AGENTS.md 目录段追加本补丁 + 产 docs-convention.md（≤10 行薄索引）。architecture 落点行（补丁与 docs-convention.md 模板中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同勾才建」不冲突。
+- **未勾需求流组** → 不建需求骨架、不写落点约定、不产 docs-convention.md；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应勾选组的片段拼接。
+- **目录漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补装落点约定 + docs-convention.md（用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。
