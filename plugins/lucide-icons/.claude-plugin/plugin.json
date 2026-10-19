@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
   "name": "lucide-icons",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Lucide 图标 CLI skill（复制自 CodeBuddy cb_teams marketplace 本地副本并清理 CodeBuddy 痕迹，无公开 git 上游、不参与 upstream.py 同步）：node CLI 搜/下/定制 1000+ Lucide 图标——search 模糊搜索、list/info 元数据、download 产 SVG 或全类型 React 组件（可定制 color/size/stroke-width）、refresh 刷缓存（24h TTL；装 lucide-static 可离线）；首次使用需在 scripts/ 下 npm install（Node ≥18）。UI 图标资源获取归它（UI 禁 emoji 当图标）；antd 项目的 @ant-design/icons 知识归 antd 插件，React 编码方法论归 react 插件",
   "author": {
     "name": "CodeBuddy Teams",

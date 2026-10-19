@@ -135,49 +135,49 @@
       "name": "ui-ux-pro-max",
       "source": "./plugins/ui-ux-pro-max",
       "description": "UI/UX 设计 skill 家族（收录自 nextlevelbuilder/ui-ux-pro-max-skill，MIT，scripts/upstream.py skills_root 整目录同步，上游新增 skill 自动跟上）：主 skill ui-ux-pro-max 本地可搜索设计数据库——84 风格/192 配色/74 字体搭配/192 产品类型推理规则/98 UX 准则/104 图标/16 GSAP 动效预设/25 图表 ×22 技术栈（React/Next.js/Vue/Nuxt/Svelte/SwiftUI/Flutter/Tailwind/shadcn 等）；search.py 三用法：--design-system 产完整设计系统（风格+配色+字阶+特效+反模式，--persist 落盘 MASTER.md 跨会话复用）、--domain 按维度深查（style/color/typography/ux/chart/gsap/icons 等）、--stack 出技术栈落地指南。姊妹 skill：design-system（三层令牌 primitive→semantic→component + 组件规格）、ui-styling（shadcn/ui + Tailwind 样式与可访问组件）、design（logo/CIP/横幅/图标等综合物料）、brand（品牌）、slides（演示）、banner-design（横幅）。管设计知识查询与视觉决策依据；产品设计流程归 product-design，前端编码规范归 react，交互设计工艺归 agile-dev:uiux-designer",
-      "version": "1.0.0"
+      "version": "0.2.0"
     },
     {
       "name": "frontend-design",
       "source": "./plugins/frontend-design",
       "description": "前端设计美学 skill（收录自 anthropics/skills，Apache-2.0，scripts/upstream.py 管上游同步）：指导产出有辨识度、production-grade 的前端界面，避开千篇一律的 AI 味审美——先定大胆美学方向（极简/最大化/复古未来/编辑杂志/粗野主义等）再动手，落地抓五件事：有性格的字体组合（禁 Inter/Roboto/系统字体）、主色+锐利强调色而非平均分配、CSS-only 动效与页面加载编排、非对称/重叠/破格构图、背景氛围与视觉细节（渐变网格/噪点/叠层透明/定制光标），并禁紫渐变白底等 AI 通用套路。管『怎么把 UI 做得有设计感』；设计知识数据库归 ui-ux-pro-max，前端编码规范归 react，设计落地查询归 agile-dev:uiux-designer",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "antd",
       "source": "./plugins/antd",
       "description": "antd 组件知识 CLI skill（收录自 ant-design/ant-design-cli，MIT，scripts/upstream.py 管上游同步）：@ant-design/cli 离线组件知识查询与项目诊断——写码前查 API（info props/demo 可运行示例/semantic 语义样式/token 设计变量/design.md 设计语言）、全量文档 doc、组件清单 list、跨版本迁移 migrate（--apply 产 agent 迁移提示）与 changelog 区间对比、项目诊断 doctor（React 兼容/重复安装/peer 依赖/SSR/babel 插件等 10 项）/env 环境快照/usage 用量统计/lint（废弃 API/a11y/性能）、bug 反馈 bug·bug-cli（先预览经用户确认再提交）、CLI 自升级 upgrade；知识快照覆盖 antd v3-v6（55+ 小版本），--version 对齐项目版本，--format json 结构化输出。插件级 .mcp.json 注册 antd MCP（npx -y @ant-design/cli mcp，8 工具 2 提示词，MCP 配置详见插件 docs/mcp.md）。管 antd 知识查询/诊断/迁移；React 编码方法论与 antd 静态方法 lint 红线归 react 插件",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "vercel-composition-patterns",
       "source": "./plugins/vercel-composition-patterns",
       "description": "React 组合模式 skill（收录自 vercel-labs/agent-skills，MIT，scripts/upstream.py 管上游同步）：让组件 API 可扩展不腐烂的组合套路——复合组件拆解布尔 prop 泛滥、children 优先于 render props、显式 variants、状态提升与下放、Context 接口设计（窄接口/解耦实现细节）、React 19 变化（禁 forwardRef，ref 作 prop）；每条规则 incorrect vs correct 对照 + 适用场景，面向 agent 与人共读。管『组件怎么组合、怎么设计可复用 API』；React/Next.js 性能优化归 vercel-react-best-practices，框架级编码方法论与 antd 静态方法等 lint 红线归 react",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "vercel-react-best-practices",
       "source": "./plugins/vercel-react-best-practices",
       "description": "React/Next.js 性能优化 skill（收录自 vercel-labs/agent-skills，MIT，scripts/upstream.py 管上游同步）：Vercel Engineering 70 条规则 8 类按影响分级——async- 消瀑布（CRITICAL）/bundle- 包体（CRITICAL）/server- 服务端取数（HIGH）/client- 客户端取数/rerender- 重渲染/rendering- 渲染与 hydration/js- JS 微优化/advanced- 进阶模式，每条 incorrect vs correct 对照 + 影响量化，面向 agent 自动重构与代码生成。管『怎么跑得快』；组件组合模式归 vercel-composition-patterns，框架级编码方法论与 antd 静态方法等 lint 红线归 react",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "playwright-cli",
       "source": "./plugins/playwright-cli",
       "description": "Playwright CLI 浏览器自动化 skill（收录自 microsoft/playwright-cli，Apache-2.0，scripts/upstream.py 管上游同步）：agent 经 playwright-cli 命令直接驱动浏览器——导航/点击/填表/截图/数据提取，快照落 .playwright-cli/ 文件不灌上下文（官方定位 CLI+SKILL 形态面向 coding agent，token 效率优于 Playwright MCP，MCP 留给需持久浏览器会话的探索式自动化/自愈测试），+ 测试生成/tracing/video/storage state/request mock/PR 附件等 10 个场景 references；CLI 本体 @playwright/cli 走 npm 全局安装，skill Setup 自理（未找到则 npm install -g @playwright/cli@latest，Node ≥18）。管『agent 直接操作浏览器干活』；写 Playwright 测试代码的方法论归 playwright:ui-test-method",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "modern-web-app",
       "source": "./plugins/modern-web-app",
       "description": "Vite+React+TS+Tailwind+shadcn 脚手架 skill（复制自 CodeBuddy cb_teams marketplace 本地副本并清理 CodeBuddy 痕迹，无公开 git 上游、不参与 upstream.py 同步）：init-webapp.sh 一条命令产全配置新项目——React+TypeScript（Vite）/Tailwind CSS 3.4.19 带 shadcn 主题/40+ shadcn 组件预装/Radix UI 全依赖/路径别名 @//Node 20+ 兼容（自动 pin Vite 版本），模板带 package-lock 可复现安装。shadcn 栈新 web 项目脚手架归它；React 编码方法论与 lint 红线归 react 插件，设计知识查询归 ui-ux-pro-max 插件，antd 栈项目的组件知识归 antd 插件",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "lucide-icons",
       "source": "./plugins/lucide-icons",
       "description": "Lucide 图标 CLI skill（复制自 CodeBuddy cb_teams marketplace 本地副本并清理 CodeBuddy 痕迹，无公开 git 上游、不参与 upstream.py 同步）：node CLI 搜/下/定制 1000+ Lucide 图标——search 模糊搜索、list/info 元数据、download 产 SVG 或全类型 React 组件（可定制 color/size/stroke-width）、refresh 刷缓存（24h TTL；装 lucide-static 可离线）；首次使用需在 scripts/ 下 npm install（Node ≥18）。UI 图标资源获取归它（UI 禁 emoji 当图标）；antd 项目的 @ant-design/icons 知识归 antd 插件，React 编码方法论归 react 插件",
-      "version": "1.0.0"
+      "version": "0.1.0"
     },
     {
       "name": "a11y",

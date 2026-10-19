@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "vercel-react-best-practices",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "React/Next.js 性能优化 skill（收录自 vercel-labs/agent-skills，MIT，scripts/upstream.py 管上游同步）：Vercel Engineering 70 条规则 8 类按影响分级——async- 消瀑布（CRITICAL）/bundle- 包体（CRITICAL）/server- 服务端取数（HIGH）/client- 客户端取数/rerender- 重渲染/rendering- 渲染与 hydration/js- JS 微优化/advanced- 进阶模式，每条 incorrect vs correct 对照 + 影响量化，面向 agent 自动重构与代码生成。管『怎么跑得快』；组件组合模式归 vercel-composition-patterns，框架级编码方法论与 antd 静态方法等 lint 红线归 react",
   "author": {
     "name": "Vercel",
