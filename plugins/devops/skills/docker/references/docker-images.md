@@ -20,6 +20,7 @@
 | 中间件 | 镜像 |
 | --- | --- |
 | PostgreSQL | `postgres:16-alpine` |
+| MySQL | `mysql:8.0`（本地已有 ddn-k8s arm64 全称；init 仅建库，字符集 utf8mb4） |
 | Redis | `redis:7-alpine` |
 | RocketMQ | `apache/rocketmq:5.3.3`（基于 ubuntu：有 bash 无 nc/curl，探活写法见 [`compose/compose.md`](compose/compose.md) 三；默认以非 root 用户 rocketmq 跑，卷属主处理见 [`compose/compose.md`](compose/compose.md) 五） |
 | RocketMQ 控制台 | `apacherocketmq/rocketmq-dashboard:latest`（无版本化 tag 的看板工具，唯一 latest 豁免） |
@@ -28,7 +29,8 @@
 
 - **国内拉不动官方源 → ddn-k8s 代理前缀**：`swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/<官方路径>:<tag>`（华为云 SWR 对 Docker Hub 官方镜像的转发缓存），全仓库统一此前缀。
 - **arm64 机器（Apple Silicon）**：同源 tag 加 `-linuxarm64` 后缀（如 `postgres:16-alpine-linuxarm64`）；amd64 用原 tag。
-- **机器差异不进 yml**：compose 里镜像写 `${POSTGRES_IMAGE:-postgres:16-alpine}` 兜底官方多架构 tag，具体架构变体由部署脚本 `uname -m` 分流后 export 注入（见 `devops:deploy`）。compose 保持纯静态，换机器不改 yml。
+- **本地已有镜像优先（防现场拉取）**：新项目选镜像先跑 `docker images` 查本机已拉清单，命中满足版本纪律的镜像（同用途、pin 版本相同或兼容）直接引用其完整 `repository:tag` 全称（保留原源前缀，不重打 tag）——零拉取秒起；未命中再按上面清单 + ddn-k8s 前缀拉。本机已拉清单是环境事实，优先级高于清单默认 tag。
+- **机器差异不进 yml**：compose 镜像变量兜底默认写**国内源 arm64 变体全称**（如 `${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64}`）——dev 机裸跑 `docker compose up` 直起、不碰 Docker Hub（bosssoft-rule-engine 定稿实践）；amd64 或直连官方源在 `.env` 覆盖，服务器部署也可由部署脚本 `uname -m` 分流后 export 注入（见 `devops:deploy`）。compose 保持纯静态，换机器不改 yml。
 
 ## 四、版本纪律
 
@@ -41,6 +43,7 @@
 
 - [ ] 基础/中间件镜像全部 pin 具体版本 tag（`:latest` 仅限 dashboard 类无版本化 tag 的工具）
 - [ ] 无 `@sha256:` digest 锁定
-- [ ] compose 中间件镜像带 `${VAR:-官方tag}` 兜底，架构差异由部署脚本注入而非写死在 yml
+- [ ] compose 中间件镜像带 `${VAR:-国内源arm64全称}` 兜底（不指 Docker Hub 官方源），架构差异由 .env 或部署脚本注入而非写死新 yml
 - [ ] 本机为 arm64 时确认镜像带 `-linuxarm64` 后缀（或该 tag 官方多架构可直接用）
+- [ ] 新项目脚手架已先查 `docker images` 本地清单（命中即用全称零拉取）
 - [ ] 项目沿用既有镜像源（Grep 现有 FROM/image 行确认），不擅自混用两个源

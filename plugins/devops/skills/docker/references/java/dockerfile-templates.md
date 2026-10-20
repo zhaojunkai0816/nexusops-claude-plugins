@@ -81,7 +81,7 @@ ENTRYPOINT ["sh", "-c", "exec java -javaagent:/opt/jacoco/jacocoagent.jar=destfi
 # agent jar 的进来方式二选一:COPY vendor 到镜像 / 构建期 ARG 版本 + ADD 远程 maven central URL 后 chmod 444
 ```
 
-dev.amd64 与 dev.arm64 仅 FROM 一行不同（官方多架构 tag），其余逐字一致。
+dev.amd64 与 dev.arm64 仅 FROM 一行不同（同一 ddn-k8s 源：arm64 带 `-linuxarm64` 后缀 / amd64 用无后缀 tag），其余逐字一致；也可单文件 `ARG RUNTIME_IMAGE=<国内源全称>` + compose `build.args` 注入（bosssoft-rule-engine 形态，与多文件二选一等价）。
 
 ## 二、.dockerignore 模板（与宿主构建模式配套）
 

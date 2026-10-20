@@ -1,6 +1,6 @@
 ---
 name: docker
-description: 本地 Docker 资产规范三合一（镜像选型/Dockerfile/compose 编排，提炼自 nexusops 实践）。当用户要「选镜像/镜像拉不动/arm64、写 Dockerfile/镜像太大/容器收不到 stop 信号/时区或权限不对/前端怎么部署/SPA 刷新 404/反代 502/nginx 怎么配、写 docker-compose/起中间件/服务起不来/depends_on 不生效/容器互访不通/Exit 255/healthcheck 怎么写」时使用。覆盖：镜像源与版本纪律（ddn-k8s 前缀/arm64 后缀/pin 版本禁 latest）、Java Dockerfile（非 root UID/挂载点预建 chown/ENTRYPOINT exec 收 SIGTERM/JVM 两档）、前端进镜像与 nginx 惯例（SPA try_files/剥前缀反代/resolver）、compose 编排（分层拆文件/固定 project name=网络名/external network/memswap=mem_limit/healthcheck 全覆盖/敏感项 ${VAR:?} 强制）。不要用于：部署脚本流程与回滚（查 devops:deploy）、React 组件与前端业务编码、K8s 编排与生产 CI/CD。
+description: 本地 Docker 资产规范三合一（镜像选型/Dockerfile/compose 编排，提炼自 nexusops 实践）。当用户要「选镜像/镜像拉不动/arm64、初始化脚手架容器化/新项目起容器、写 Dockerfile/镜像太大/容器收不到 stop 信号/时区或权限不对/前端怎么部署/SPA 刷新 404/反代 502/nginx 怎么配、写 docker-compose/起中间件/服务起不来/depends_on 不生效/容器互访不通/Exit 255/healthcheck 怎么写」时使用。覆盖：镜像源与版本纪律（ddn-k8s 前缀/arm64 后缀/pin 版本禁 latest/本地已有镜像优先/兜底默认国内源）、Java Dockerfile（非 root UID/挂载点预建 chown/ENTRYPOINT exec 收 SIGTERM/JVM 两档）、前端进镜像与 nginx 惯例（SPA try_files/剥前缀反代/resolver）、compose 编排（分层拆文件/固定 project name=网络名/external network/memswap=mem_limit/healthcheck 全覆盖/敏感项 ${VAR:?} 强制）。不要用于：部署脚本流程与回滚（查 devops:deploy）、React 组件与前端业务编码、K8s 编排与生产 CI/CD。
 user-invocable: false
 ---
 
@@ -21,6 +21,7 @@ user-invocable: false
 ## 红线速览（细则与合法豁免见各规范文件）
 
 - 基础/中间件镜像 pin 具体版本 tag 禁 `:latest`；禁 `@sha256:` digest 锁定；本地业务镜像 `latest + pull_policy: never` 合法（docker-images.md 四）。
+- 新项目选镜像先查本机 `docker images`（命中 pin 版直接引用全称零拉取）；compose 镜像兜底默认指国内源 arm64 变体全称、不指 Docker Hub——dev 机裸跑不碰 Hub（docker-images.md 三）。
 - ENTRYPOINT 必须让主进程收 SIGTERM：shell 形式或 `sh -c` 缺 `exec` 即红线，`docker stop` 优雅停机全失效（java/nginx 模板均已按此写）。
 - 非 root 固定 UID 1001；建用户语法跟基础镜像家族走（alpine `addgroup -S` / ubuntu `groupadd -r`，抄错直接构建失败）。
 - 挂载点必须在 Dockerfile 预建 + chown（命名卷首挂 root 属主，app 写不进，极难排查）。

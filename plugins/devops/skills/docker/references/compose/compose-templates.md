@@ -11,7 +11,8 @@ name: myproject
 
 services:
   postgres:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    # 兜底默认=国内源 arm64 变体全称(dev 机裸跑不碰 Docker Hub);amd64/直连官方源在 .env 覆盖(docker-images.md 三)
+    image: ${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64}
     container_name: myproject-postgres        # 固定容器名:脚本 inspect/logs/精确删的前提
     restart: unless-stopped
     networks:
@@ -38,7 +39,7 @@ services:
       start_period: 20s
 
   redis:
-    image: ${REDIS_IMAGE:-redis:7-alpine}
+    image: ${REDIS_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/redis:7-alpine-linuxarm64}
     container_name: myproject-redis
     restart: unless-stopped
     networks:
@@ -66,7 +67,7 @@ services:
 
   # MQ 类服务三件套:user root / bash /dev/tcp 探活 / 配置挂稳定路径
   mq-namesrv:
-    image: ${MQ_IMAGE:-apache/rocketmq:5.3.3}
+    image: ${MQ_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/apache/rocketmq:5.3.3-linuxarm64}
     container_name: myproject-mq-namesrv
     restart: unless-stopped
     networks:
@@ -83,7 +84,7 @@ services:
       retries: 5
 
   mq-broker:
-    image: ${MQ_IMAGE:-apache/rocketmq:5.3.3}
+    image: ${MQ_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/apache/rocketmq:5.3.3-linuxarm64}
     container_name: myproject-mq-broker
     # 官方镜像默认以非 root 用户 rocketmq 跑,而 Docker 命名卷首挂归 root——写 store/日志全失败
     # → crash-loop。必须显式 user: root(postgres/redis 镜像自 chown 不用提权,只对确认需要的提权)
