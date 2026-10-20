@@ -27,3 +27,6 @@ __pycache__/
 # Node 依赖与运行时缓存(lucide-icons skill 本地试跑时产生)
 node_modules/
 plugins/lucide-icons/skills/lucide-icons/cache/
+
+# Claude Code 本地 marketplace 调试缓存(file 源调试产生,不入库)
+.plugins-cache.json
