@@ -54,7 +54,7 @@ plugins/<name>/
 ```
 
 - **SKILL.md frontmatter**：`name`/`description`（三人称 + 强触发短语）/`argument-hint`/`allowed-tools`。
-- **skill 可见性 `user-invocable`**（默认 `true`，所有 skill 默认堆 `/` 菜单）：方法论/规范/背景知识类 skill（如编码规范、审查方法论、日志规范）设 `user-invocable: false`，从 `/` 菜单隐藏、Claude 相关时自动加载；实操动作/工作流类 skill（如脚手架、报告生成、初始化）保持默认可 `/` 调。判据——用户会主动敲 `/skill名` 发起的留可调，Claude 写代码时自动该引用的藏。详见官方文档 `docs/claude/skills/skills.md`（`user-invocable: false` 隐藏菜单 / `disable-model-invocation: true` 反向禁自动加载）。
+- **skill 可见性 `user-invocable`**（默认 `true`，所有 skill 默认堆 `/` 菜单）：方法论/规范/背景知识类 skill（如编码规范、审查方法论、日志规范）设 `user-invocable: false`，从 `/` 菜单隐藏、Claude 相关时自动加载；实操动作/工作流类 skill（如脚手架、报告生成、初始化）保持默认可 `/` 调。判据——用户会主动敲 `/skill名` 发起的留可调，Claude 写代码时自动该引用的藏。详见官方文档 `docs/references/claude/skills/skills.md`（`user-invocable: false` 隐藏菜单 / `disable-model-invocation: true` 反向禁自动加载）。
 - **skill 不自带知识副本**：涉及项目规则的任务（如审查），skill 只写流程指令，规则真相源在项目 `.claude/rules/`，一套 skill 装多项目各自读各自规则，不漂移。
 - **正文对 Claude 写指令**（祈使句），不是写给用户看。
 

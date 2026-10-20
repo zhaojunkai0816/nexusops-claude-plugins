@@ -19,11 +19,11 @@ nexusops-plugins/
 ├── plugins/<plugin-name>/             # 每插件一个子目录
 │   ├── .claude-plugin/plugin.json     # 插件清单
 │   └── hooks/ 或 skills/ 或 commands/ # 插件组件
-├── docs/claude/                       # vendor 官方 Claude Code 文档（本地参考，git 跟踪）
+├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
 └── .claude/plans|todo|skills/         # 本地工作产物（不参与运行）
 ```
 
-- `docs/` 其余子目录（superpowers / ui-ux-pro-max / vercel-* / claude-plugins-official）是**第三方参考源码，gitignore 排除**，本地查阅、不进 git。
+- `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/` 同为 gitignore 本地参考。
 - `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办；`.claude/skills/skill-judge/` 是本地 skill（评估 skill 质量）。
 
 ## 架构：三层设计（对应端到端交付 2.0）

@@ -104,6 +104,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 然后**重启 Claude Code**（marketplace 缓存不自动刷新）。
 
+> 安装/升级的常见坑与症状速查见 [docs/troubleshooting/plugin-install-update.md](docs/troubleshooting/plugin-install-update.md)。
+
 > **版本触发条件**：`marketplace.json` 每个插件带 `version` 字段，只有 `version` 变了才当作新版本下发。所以每次发版要 bump 对应插件的 `version`（`marketplace.json` 与该插件 `plugin.json` 两处同步），否则 push 了 `/plugin marketplace update` 也收不到更新。
 
 ### 启用全部插件（项目级样板）
@@ -186,6 +188,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 ```
 nexusops-plugins/
 ├── .claude-plugin/marketplace.json    # marketplace 清单
+├── docs/                              # 项目知识库（docs/README.md 知识地图）：domain 概念 / decisions 设计裁定 ADR / references 参考资料 / topics 主题 / troubleshooting 排错
 └── plugins/<plugin-name>/             # 每个插件一个子目录
     ├── .claude-plugin/plugin.json
     └── hooks/ 或 skills/...
