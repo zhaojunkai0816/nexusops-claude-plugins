@@ -5,6 +5,7 @@ description: >
   落盘到 requirements/epic-<name>/feature-<name>/story-<简短标识>.md。
   当用户说"用户故事"、"需求拆解"、"AC"、"Story拆分"、"拆需求"、"拆feature"、"写user story"、
   "验收标准"、"拆story"、"写story文件"、"story切片"时触发。
+  不要用于：epic 级文档（查 product-design:pm-prd）、优先级排序（查 product-design:pm-prioritize）。
 argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如：拆 feature-authentication 的登录相关 story"
 ---
 

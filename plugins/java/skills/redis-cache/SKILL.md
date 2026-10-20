@@ -1,6 +1,6 @@
 ---
 name: redis-cache
-description: Java 后端 Redis 缓存使用规范：key 命名空间设计（namespace:key + 服务前缀隔离）、TTL 纪律（禁永不过期/正负缓存/TTL 抖动防雪崩）、read-through 回源模式、cache-aside 一致性（先更库后删缓存）、穿透/击穿/雪崩三防落地（负缓存短 TTL/锁互斥回源/随机抖动）、序列化红线（String key 可读 + JSON value + 多态 NON_FINAL 必配白名单防 RCE）、独立 ObjectMapper 不污染全局、Lettuce 缓存与 Redisson 锁并存各自连接各自配置、统一入口薄封装不散用裸 RedisTemplate、Lua 脚本原子复合操作、什么不该进缓存。当用户要「加缓存、Redis 缓存、缓存 key 怎么起、缓存穿透/击穿/雪崩、TTL 设多长、缓存和数据库一致性、read-through、负缓存、RedisTemplate 序列化、GenericJackson2JsonRedisSerializer、缓存对象反序列化失败、Lettuce、redisTemplate 配置」，或 review 缓存代码时使用。不要用于：分布式锁/幂等/限流的 Redis 防护语义（查 java:java-concurrency-guard）、Redis 连接的自动装配与 starter 写法（查 java:java-autoconfigure）、DB 侧查询优化（查 java:mybatis）、本地缓存 Caffeine 选型对比。
+description: Java 后端 Redis 缓存使用规范。当用户要「加缓存、Redis 缓存、缓存 key 怎么起、缓存穿透/击穿/雪崩、TTL 设多长、缓存和数据库一致性、read-through、负缓存、RedisTemplate 序列化、GenericJackson2JsonRedisSerializer、缓存对象反序列化失败、Lettuce、redisTemplate 配置」，或 review 缓存代码时使用。覆盖：key 命名空间+服务前缀隔离、TTL 纪律（禁永不过期/正负缓存分离防穿透/抖动防雪崩）、read-through 回源单点收口、cache-aside 一致性（先更库后删缓存）、序列化红线（多态 NON_FINAL 必配白名单防 RCE+独立 ObjectMapper）、Lettuce 缓存与 Redisson 锁并存各自配置、Lua 原子复合操作、什么不该进缓存。不要用于：分布式锁/幂等/限流的防护语义（查 java:java-concurrency-guard）、Redis 连接的 starter 装配（查 java:java-autoconfigure）、DB 侧查询优化（查 java:mybatis）、本地缓存 Caffeine 选型对比。
 user-invocable: false
 ---
 

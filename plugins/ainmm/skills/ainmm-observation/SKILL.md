@@ -1,6 +1,6 @@
 ---
 name: ainmm-observation
-description: AINMM 自进化观测——跑 obs-report.py 对全局观测台账（~/.claude/observation/events.log，插件级 hook 跨项目采集：skill 触发/references 直读/agent 调度/prompt 意图分桶/插件快照）出插件库维护视角报告（消费总览/死 skill/漏触发候选/过度触发候选）+ 反馈调优建议，驱动 nexusops-plugins 的 skill 体系数据化演进。当用户要「看 skill 用得怎么样/自进化观测/月度观测报告/skill 使用频率/哪些 skill 没被触发/死 skill/漏触发/过度触发/调 skill description/数据驱动优化 skill/AI Coding 工程化复盘」时使用。不要用于：成熟度评估打分（用 ainmm:ainmm-guide 评估分支）、上下文初始化（用 /ainmm:init）、需求开发、代码审查。
+description: AINMM 自进化观测。当用户要「看 skill 用得怎么样/自进化观测/月度观测报告/skill 使用频率/哪些 skill 没被触发/死 skill/漏触发/过度触发/调 skill description/数据驱动优化 skill/AI Coding 工程化复盘」时使用。跑 obs-report.py 对全局观测台账（~/.claude/observation/events.log，插件级 hook 跨项目采集：skill 触发/references 直读/agent 调度/prompt 意图分桶/插件快照）出插件库维护视角报告（消费总览/死 skill/漏触发候选/过度触发候选）+ 反馈调优建议，驱动 nexusops-plugins 的 skill 体系数据化演进。不要用于：成熟度评估打分（用 ainmm:ainmm-guide）、上下文初始化（用 /ainmm:init）、需求开发、代码审查。
 user-invocable: true
 ---
 

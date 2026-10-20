@@ -1,6 +1,6 @@
 ---
 name: java-sensitive-data
-description: Java 后端敏感数据三态隔离规范（脱敏 + 字段加密）：DB 密文 / 内存明文 / 响应与日志掩码三态各归其层——存储层 SM4-GCM 透明加解密（@Encrypt + MyBatis TypeHandler 写加密读解密业务全程明文）、输出层 Jackson 序列化脱敏（@Desensitize 字段注解不改内存值）、密文特性（IV 随机密文不固定禁唯一索引等值比较、精确匹配用盲索引、模糊查询天然不支持）、XML 动态 SQL #{} 不带 typeHandler 绕过加密红线、解密失败降级（NULL/THROW 不泄密文脏明文）、密钥不进日志可换 KMS、三档脱敏开关（全局/类 @DesensitizeIgnore/线程级 runWithoutDesensitize）、ThreadLocal try-finally。当用户要「字段脱敏、手机号打码、身份证掩码、数据加密存储、SM4、国密、敏感字段怎么处理、@Desensitize、@Encrypt、EncryptTypeHandler、盲索引、加密字段怎么查询、脱敏注解、导出原始数据、个人信息保护合规」，或 review 敏感数据处理时使用。不要用于：日志侧脱敏策略与 @OperateLog（查 java:java-logging）、JSON 扩展列 TypeHandler 通用用法（查 java:mybatis）、纯前端正则打码、接口鉴权（token/权限）。
+description: Java 后端敏感数据三态隔离规范（脱敏+字段加密）。当用户要「字段脱敏、手机号打码、身份证掩码、数据加密存储、SM4、国密、敏感字段怎么处理、@Desensitize、@Encrypt、EncryptTypeHandler、盲索引、加密字段怎么查询、导出原始数据、个人信息保护合规」，或 review 敏感数据处理时使用。覆盖：DB 密文/内存明文/输出掩码三态各归其层——SM4-GCM 透明加解密（TypeHandler 写加密读解密、业务全程明文）、Jackson 序列化脱敏（@Desensitize 不改内存值）、密文特性三连（IV 随机禁唯一索引、精确匹配盲索引、模糊查询天然不支持）、XML 动态 SQL 显式 typeHandler 红线、解密失败降级不泄密文、密钥不进日志。不要用于：日志侧脱敏策略与 @OperateLog（查 java:java-logging）、JSON 扩展列 TypeHandler 通用用法（查 java:mybatis）、纯前端正则打码、接口鉴权（token/权限）。
 user-invocable: false
 ---
 

@@ -4,8 +4,8 @@ description: >
   Local nexusops-jacoco CLI/MCP for Java coverage from .exec — store/analyze/suggest/diff/trend
   against SQLite coverage.db. Use when the user wants local coverage analysis, AI unit-test
   feedback from jacoco.exec, mismatch handling, or mentions nexusops-jacoco / coverage.db /
-  suggest tests. How to produce .exec (unit/runtime/jar/Docker) → sibling skill jacoco.
-  Coverage-driven补测闭环 → jacoco-autotest-loop.
+  suggest tests. Do not use for: producing .exec (sibling skill jacoco), coverage-driven test
+  loop (jacoco-autotest-loop), non-Java coverage.
 user-invocable: false
 ---
 

@@ -3,7 +3,7 @@ name: jacoco
 description: >
   JaCoCo 覆盖率采集与 Maven 报告/门禁。当用户要跑 Java 覆盖率、挂 javaagent、
   jar/Docker 采集 .exec、单元/运行时测试覆盖、jacoco:check、ratchet、target/site/jacoco
-  时使用。分析 .exec → 用 jacoco-cli；补测闭环 → 同插件 jacoco-autotest-loop。
+  时使用。不要用于：分析 .exec 与 CLI 用法（查同插件 jacoco-cli）、补测闭环（查同插件 jacoco-autotest-loop）、Python 覆盖率（查 pytest:pytest-unit-test）。
 user-invocable: false
 ---
 

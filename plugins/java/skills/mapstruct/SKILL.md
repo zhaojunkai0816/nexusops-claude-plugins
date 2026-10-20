@@ -1,6 +1,6 @@
 ---
 name: mapstruct
-description: MapStruct 对象映射规范：web 层 Converter（domain↔Vo）+ infra 层 Converter（Entity↔Po）两场景、enum↔Integer ordinal 陷阱、enum↔code default method、派生字段 expression、List 映射、名字不一致映射、componentModel="spring"、ecj 病桩污染排查（bean 找不到 → javap -v 查三标记 → clean compile）。当用户要「写 Converter/MapStruct 映射、domain 转 Vo、Entity 转 Po、enum 映射 Integer、@Mapping expression、MapStruct 编译报错、Converter bean 找不到、mapstruct-processor、generated-sources」，或提到 MapStruct、@Mapper、@Mapping、Converter、ordinal、ecj 病桩 时使用。
+description: MapStruct 对象映射规范：web 层 Converter（domain↔Vo）+ infra 层 Converter（Entity↔Po）两场景、enum↔Integer ordinal 陷阱、enum↔code default method、派生字段 expression、List 映射、名字不一致映射、componentModel="spring"、ecj 病桩污染排查（bean 找不到 → javap -v 查三标记 → clean compile）。当用户要「写 Converter/MapStruct 映射、domain 转 Vo、Entity 转 Po、enum 映射 Integer、@Mapping expression、MapStruct 编译报错、Converter bean 找不到、mapstruct-processor、generated-sources」，或提到 MapStruct、@Mapper、@Mapping、Converter、ordinal、ecj 病桩 时使用。 不要用于：JSON 序列化与敏感数据转换（查 java:java-sensitive-data）、PO/Mapper 持久层写法（查 java:mybatis）。
 user-invocable: false
 ---
 

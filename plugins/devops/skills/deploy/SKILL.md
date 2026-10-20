@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: 本地 Docker 部署脚本规范（提炼自 nexusops deploy/ 与 ledger deploy.sh 实践）：公共库+薄壳结构（多服务禁复制粘贴、lib 不 set 全局标志）、脚本骨架硬约定（set -euo pipefail/TTY 颜色库/bash 数组存 compose 命令/uname -m 架构分流注入镜像与 Dockerfile/.env 自动 source/可选变量兜底非空防空串冲掉镜像默认）、健康门控与失败自动回滚（wait_healthy 轮询/容器退出即 dump 日志 die/prev_ref 失败回滚/rollback 子命令排除 latest）、清理与网络坑（精确删容器/network rm disconnect+重试/裸网络 label 毒坑/--build-only 不建网/reset 明确列卷）、docker 命令惯例（ps|grep -qx 存在性/inspect --format/决策失败 die 防御清理 || true/顺序构建日志前缀/curl --max-time）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或 review 部署/运维 bash 脚本时使用。不要用于：compose 文件与 Dockerfile 本身（查 devops:docker）、生产 CI/CD 流水线、通用业务 bash 工具脚本。
+description: 本地 Docker 部署脚本规范（提炼自 nexusops deploy/ 与 ledger deploy 实践）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或 review 部署/运维 bash 脚本时使用。覆盖：公共库+薄壳结构（多服务禁复制粘贴）、脚本骨架硬约定（set -euo pipefail/架构分流注入镜像/.env 自动 source）、健康门控与失败自动回滚（wait_healthy 轮询/容器退出 dump 日志 die/prev_ref 回滚）、清理与网络坑（精确删容器/裸网络 label 毒坑）、docker 命令惯例。不要用于：compose 文件与 Dockerfile 本身（查 devops:docker）、生产 CI/CD 流水线、通用业务 bash 工具脚本。
 user-invocable: false
 ---
 

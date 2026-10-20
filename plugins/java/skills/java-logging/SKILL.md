@@ -1,6 +1,6 @@
 ---
 name: java-logging
-description: Java 日志规范。SLF4J 门面 + Logback、五级分级（ERROR/WARN/INFO/DEBUG/TRACE）、占位符、异常打印、TraceId 走 MDC、操作日志注解、脱敏、各层职责。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏、logback 配置」，或提到日志规范、日志分级、链路追踪时使用。
+description: Java 日志规范。SLF4J 门面 + Logback、五级分级（ERROR/WARN/INFO/DEBUG/TRACE）、占位符、异常打印、TraceId 走 MDC、操作日志注解、脱敏、各层职责。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏、logback 配置」，或提到日志规范、日志分级、链路追踪时使用。 不要用于：普通业务代码审查、非日志相关性能优化、敏感字段脱敏体系（查 java:java-sensitive-data）、前端日志。
 user-invocable: false
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: code-review-method
-description: 代码审查方法论 + 语言无关横切清单库（单 skill，流程与 checklist 一体）：审查时机（mandatory/optional）、精确 diff 范围、按规模分诊审查深度（小改动逐行深审、大改动浅审结构性问题并建议拆分，影响半径修正档位）、对抗性独立会话（先读项目 REVIEW.md 审查指引）、多维度审查（安全/性能/正确性/架构兼容/可维护性/测试/规范，专项清单 reference/ 扫到可疑再读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分排序、证据四要素、按类报问题（同类全量修不逐行点名）、分级结论（pre-existing 存量问题单列）、重审纪律（只核上轮问题点+新增 diff、3 轮上限、不重复报）、审查后写回（新确认领域陷阱沉淀进项目 known-bad-patterns，每条带最小复现样例；规则失效反向检测）、接收反馈纪律（验证再实施/禁表演性赞同/push back）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见」，或提到 code review、审查、reviewer、被审时使用。不要用于：测试怎么写（tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取其清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。涵盖审查者与被审者两视角的通用纪律；项目特化规范（known-bad-patterns / REVIEW.md 等）审查时读项目现状对照、审查后写回沉淀，读 + 写闭环。
+description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话（先读项目 REVIEW.md 审查指引）、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
 user-invocable: false
 ---
 

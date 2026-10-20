@@ -27,19 +27,19 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill + PostToolUse lint hook 两档分流（B 红线档 exit 2 反馈强修/W 提醒档 additionalContext 注入不强制：javax→jakarta/junit4/hutool/printStackTrace/System.out/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写命名/集合 List 后缀/手写防御性校验 + swagger 文档注解提醒 J15 + 性能提醒 J16-J18（Pattern 未静态化/SimpleDateFormat/循环内字符串拼接），rules/ 一规则一文件可扩展）：DDD 四层分层 / 编码方法论 / 性能编码 36 条（高并发热点纪律：类型统一减转换/循环拼接用 StringBuilder/集合容量预估/Pattern 与日期格式器预编译静态复用/异常只用于异常/高并发慎用 Stream/Set-Map 查找替链式分支/JSON 禁字符串透传/批量处理替循环单条/内存对齐字段排序）/ 校验 / 日志 / 异常体系与错误响应（两层机制/异常三分层/错误码分段/全局异常处理器）/ 自动装配与公共库 starter（条件守卫/imports 注册/SPI 兜底/第三方封装）/ 防并发与防重（分布式锁 vs 幂等辨析/限流/熔断/三层防线）/ 敏感数据三态隔离（脱敏序列化层/SM4 透明加密/盲索引）/ Redis 缓存（命名空间/TTL 与正负缓存/read-through/三防/序列化白名单防 RCE）/ 接口文档 swagger+knife4j（@Tag/@Operation/@Schema 注解纪律/配置收口/Bearer SecurityScheme/生产屏蔽双开关/禁混 springfox）/ mapstruct / lombok / JUnit5 单测 / REST API 设计。跨项目适用，由 agile-dev 开发 agent 加载",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱 + PostToolUse lint hook 两档分流（B 档强修：antd 静态方法 / Snowflake ID / @reference 别名；W 档提醒：硬编码色值 / Tailwind 原生色阶 / 布局 px；scoped css 前缀须项目 .claude/react.yaml css_prefix 配置未配置不查，落盘 .tsx/.ts/.css 自动查 8 条机械规则）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署规范双 skill + 插件级 Docker MCP（.mcp.json 注册 mcp-server-docker）：docker（镜像选型与版本纪律 / Java Dockerfile / 前端 nginx 部署 / compose 编排，references 按场景分子目录、规范与全文模板分文件，红线速览内收）+ deploy（部署脚本：公共库薄壳 / 健康门控 / 失败自动回滚 / 清理网络坑）。提炼自 nexusops 实践，跨项目适用，由 agile-dev 开发 agent 加载",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "ainmm",
@@ -51,13 +51,13 @@
       "name": "pytest",
       "source": "./plugins/pytest",
       "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查 + PostToolUse lint hook 两档分流（B 档强修：标签混用 / AO 四层红线 / 手写 attach 等；W 档提醒：allure 注解完备 / 200 判成功 / 目录连字符 / Model 基类——依赖项目采用前提的规则不强拦，落盘 .py 自动查 12 条机械规则）。跨项目适用，由 agile-dev 开发 agent 加载",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "playwright",
       "source": "./plugins/playwright",
       "description": "Playwright UI 自动化方法论 skill：选器优先级 / web-first 断言 / 自动等待 / 用例隔离 / 稳定性 / 失败分类 / strict mode / 本地应用验证（with_server.py 多服务器编排 + 侦察-行动 + networkidle 陷阱）。通用方法论，项目特化靠 agent Grep 现状",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "webapp-testing",
@@ -69,7 +69,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 按规模分诊审查深度（影响半径修正）/ 对抗性独立会话（读项目 REVIEW.md 审查指引）/ 多维度 / 深挖确认（防误报）/ 风险打分 / 证据四要素 / 分级结论（pre-existing 存量问题单列）/ 按类报问题（同类全量修）/ 重审纪律（只核上轮+新增 diff、3 轮上限）/ 审查后写回（领域陷阱沉淀 + 规则失效检测）。由 agile-dev 开发 agent 加载。单 skill 一体横切审查信号库 reference/（衍生自 awesome-skills/code-review-skill，MIT，已重构为中文信号库：通用缺陷含各栈高危模式 / 质量反模式 / 性能 / 安全 / 架构，扫到可疑维度再按需读）",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "name": "tdd",
@@ -81,7 +81,7 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检 / 文档体系分流）+ pm-prd（写 epic _index.md）/ pm-story-split（拆 story-*.md）/ pm-brainstorm / pm-prioritize 实操 skill，对齐 requirements-lifecycle 三层体系。由 agile-dev 产品角色 agent 加载",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "agile-dev",
@@ -105,25 +105,25 @@
       "name": "changelog",
       "source": "./plugins/changelog",
       "description": "CHANGELOG 生成 skill：扫 git 提交历史（识别 conventional-commits）→ 分类（新功能/优化/修复/破坏性变更）→ 技术提交翻译成用户语言 → 过滤噪音（refactor/test/chore）→ 产 Keep a Changelog 或自定义风格（CHANGELOG_STYLE.md 品牌语气）的发布说明。发版/周报/月报/应用商店更新文案可用。+ git-log-to-daily-report（第三方 vendor 收集：git 提交日志→日报/工时统计报告，文件变更/行数/工作量统计，timesheet 跟踪）",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "db",
       "source": "./plugins/db",
       "description": "数据库设计与迁移方法论 skill：schema 设计（选型矩阵/范式 vs 反规范化/索引策略/多租户三模式）+ 零停机迁移（Expand-Contract 三阶段/NOT NULL 安全加列/Blue-Green 双写/分批回填/回滚脚本，PG 与 MySQL 差异注明）。补 agile-dev:architect 数据层深度，方案导向不直接执行",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "incident",
       "source": "./plugins/incident",
       "description": "事故响应与复盘方法论 skill：SEV1-4 分级 + 响应流程（Critical 先止血后根因）+ 9 段式服务 runbook 模板（检测/triage/缓解/根因/恢复/验证回滚/沟通/升级矩阵）+ blameless postmortem 模板（时间线/5 Whys/行动项）+ on-call 交接模板。根因排查衔接 debug:debug-method，复盘行动项沉淀进项目 .claude/rules 与 MEMORY（衔接 ainmm）",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
       "description": "本地 JaCoCo：jacoco（maven/ratchet）+ jacoco-cli + jacoco-autotest-loop（补测闭环：循环/ROI/.autotest-loop 工作区）；内置 lib/nexusops-jacoco.jar 与 bin/nexusops-jacoco。采集四档（单元/运行时/jar/Docker）+ CLI。",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "python",
@@ -183,7 +183,7 @@
       "name": "a11y",
       "source": "./plugins/a11y",
       "description": "可访问性（a11y）审查方法论原子插件：a11y-audit-method skill（user-invocable: false，审 a11y 时 Claude 自动加载）——WCAG 2.2 A/AA 全量审查清单（POUR 四原则组织、每条 good/bad 对照）+ 读屏走查（VoiceOver/NVDA 命令与走查脚本）+ 缺陷三级分级（critical/serious/moderate）+ 常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。分工：审查执行方法论归本插件；独立会话深审执行者归 agile-dev:uiux-reviewer（a11y 深审模式，跨插件加载本 skill）；浏览器实操工具归 chrome-devtools-mcp 的 a11y 审查/lighthouse",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "chrome-devtools-mcp",

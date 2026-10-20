@@ -1,6 +1,6 @@
 ---
 name: ui-test-method
-description: Playwright UI 自动化方法论：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、登录页 fresh context、strict mode 多元素匹配；本地应用验证（with_server.py 前后端多服务器编排、侦察-行动模式、networkidle 陷阱）。当用户要「写 Playwright UI 测试、UI 自动化、选选择器、web-first 断言、用例隔离、flaky 排查、E2E 前端测试、page object、本地起前后端服务验证页面、联调验证」，或提到 Playwright、UI 测试、E2E、selector、locator、expect、toBeVisible、networkidle 时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名约定、业务 UI 约定）由 agent 运行时 Grep 项目现状。
+description: Playwright UI 自动化方法论：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、登录页 fresh context、strict mode 多元素匹配；本地应用验证（with_server.py 前后端多服务器编排、侦察-行动模式、networkidle 陷阱）。当用户要「写 Playwright UI 测试、UI 自动化、选选择器、web-first 断言、用例隔离、flaky 排查、E2E 前端测试、page object、本地起前后端服务验证页面、联调验证」，或提到 Playwright、UI 测试、E2E、selector、locator、expect、toBeVisible、networkidle 时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名约定、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 pytest:api-test-method）。
 user-invocable: false
 ---
 

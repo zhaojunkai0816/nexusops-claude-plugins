@@ -1,6 +1,6 @@
 ---
 name: java-api-doc
-description: Java 后端接口文档规范（swagger + knife4j / OpenAPI3）：栈选型与版本红线（knife4j-openapi3-jakarta starter=springdoc 系、swagger-annotations 版本对齐 knife4j 兼容矩阵、禁混 springfox 2.x 注解）、注解纪律（类 @Tag 文档分组/方法 @Operation summary 写业务语义不抄方法名/Request 与 Vo 类和字段 @Schema description 带边界与 null 语义/内部端点 @Hidden/不逐方法堆 @ApiResponse）、配置收口（starter 默认 OpenAPI Bean 覆盖点/packages-to-scan 防扫第三方/knife4j.setting 中文化/Bearer SecurityScheme 免手贴 token/生产屏蔽双开关）、防漂移与信息泄漏（改字段同步改注解/@Schema 不写真实敏感样例值）。当用户要「加 swagger、knife4j、接口文档、接口在文档里不显示、@Tag、@Operation、@Schema、doc.html、swagger-ui、OpenAPI 注解、生产要不要开 swagger、文档怎么配、联调调接口带 token」，或 review 接口文档注解时使用。不要用于：REST 契约设计原则（URL/方法语义/分页/错误码，查 java:java-api-design）、SwaggerConfig 与 starter 装配守卫写法（查 java:java-autoconfigure）、敏感字段脱敏加密体系（查 java:java-sensitive-data）、全局异常与错误响应机制（查 java:java-error-handling）。
+description: Java 后端接口文档规范（swagger + knife4j / OpenAPI3）。当用户要「加 swagger、knife4j、接口文档、接口在文档里不显示、@Tag、@Operation、@Schema、doc.html、swagger-ui、OpenAPI 注解、生产要不要开 swagger、文档怎么配、联调调接口带 token」，或 review 接口文档注解时使用。覆盖：栈选型与版本红线（knife4j-openapi3-jakarta starter、swagger-annotations 对齐兼容矩阵、禁混 springfox 2.x）、注解纪律（@Tag 文档分组/@Operation summary 写业务语义/@Schema 带边界与 null 语义/@Hidden 内部端点）、配置收口（packages-to-scan 防扫第三方/Bearer SecurityScheme 免手贴 token/生产屏蔽双开关）、防漂移与信息泄漏（改字段同步注解/不写真实敏感样例值）。不要用于：REST 契约设计原则（查 java:java-api-design）、SwaggerConfig 与 starter 装配守卫（查 java:java-autoconfigure）、敏感字段脱敏加密体系（查 java:java-sensitive-data）、全局异常与错误响应（查 java:java-error-handling）。
 user-invocable: false
 ---
 

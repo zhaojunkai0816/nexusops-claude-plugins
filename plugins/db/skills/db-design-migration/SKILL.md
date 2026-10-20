@@ -1,6 +1,6 @@
 ---
 name: db-design-migration
-description: 数据库设计与迁移方法论：schema 设计（选型矩阵：关系/文档/时序/图/搜索按一致性与查询模式选、3NF 与反规范化权衡、索引策略 B-tree/联合/部分/覆盖、多租户共享表-独立 schema-独立库三模式）+ 零停机迁移（Expand-Contract 三阶段、安全加 NOT NULL 列、Blue-Green 双写换表、分批回填、迁移前校验与回滚脚本，PostgreSQL 与 MySQL 差异注明）。当用户要「设计表结构/数据模型、数据库选型、加字段/改列类型/改约束怎么不停机、大表加索引、迁移历史数据、多租户数据隔离方案、分库分表」，或做数据层技术方案评审时使用。设计与方法论导向；不要用于：执行迁移（归 DBA/运维流程）、SQL 写法规范（归 java 插件 mybatis 相关）、NoSQL 具体操作、性能调优 profiling。
+description: 数据库设计与迁移方法论。当用户要「设计表结构/数据模型、数据库选型、加字段/改列类型/改约束怎么不停机、大表加索引、迁移历史数据、多租户数据隔离方案、分库分表」，或做数据层技术方案评审时使用。覆盖：schema 设计（关系/文档/时序/图/搜索选型矩阵、3NF 与反规范化权衡、索引策略 B-tree/联合/部分/覆盖、多租户共享表-独立 schema-独立库三模式）+ 零停机迁移（Expand-Contract 三阶段、安全加 NOT NULL 列、Blue-Green 双写换表、分批回填、迁移前校验与回滚脚本，PostgreSQL 与 MySQL 差异注明）。不要用于：执行迁移（归 DBA/运维流程）、SQL 写法规范（查 java:mybatis）、NoSQL 具体操作、性能调优 profiling。
 user-invocable: false
 ---
 

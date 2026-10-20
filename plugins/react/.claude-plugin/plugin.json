@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "react",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React 前端编码方法论 skill：feature-based 组织 / 复杂交互组件 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱 + PostToolUse lint hook 两档分流（B 档强修：antd 静态方法 / Snowflake ID / @reference 别名；W 档提醒：硬编码色值 / Tailwind 原生色阶 / 布局 px；scoped css 前缀须项目 .claude/react.yaml css_prefix 配置未配置不查，落盘 .tsx/.ts/.css 自动查 8 条机械规则）。框架级通用，项目特化靠 agent Grep 现状",
   "author": {
     "name": "zhaojunkai"

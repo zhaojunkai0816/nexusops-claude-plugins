@@ -1,6 +1,6 @@
 ---
 name: changelog-generator
-description: CHANGELOG / 发布说明生成器：扫 git 提交历史（识别 conventional-commits：feat/fix/perf/refactor 等）→ 分类成 新功能/优化/修复/破坏性变更 → 把技术提交翻译成用户看得懂的语言 → 过滤噪音（refactor/test/chore 内部提交）→ 产结构化 changelog。当用户要「生成 changelog、写发布说明、release notes、版本更新日志、应用商店更新文案、产品周报/月报的更新汇总」时使用。支持 CHANGELOG_STYLE.md 自定义语气与格式。不要用于：commit message 规范检查、版本号决策（semver bump）、非 git 来源的内容汇总。
+description: CHANGELOG / 发布说明生成器。当用户要「生成 changelog、写发布说明、release notes、版本更新日志、应用商店更新文案、产品周报/月报的更新汇总」时使用。能力：扫 git 提交历史识别 conventional-commits（feat/fix/perf/refactor 等）、按新功能/优化/修复/破坏性变更分类、把技术提交翻译成用户看得懂的语言、过滤内部噪音提交（refactor/test/chore）、产结构化 changelog；支持 CHANGELOG_STYLE.md 自定义语气与格式。不要用于：commit message 规范检查、版本号决策（semver bump）、非 git 来源的内容汇总。
 ---
 
 # changelog-generator —— CHANGELOG 生成器

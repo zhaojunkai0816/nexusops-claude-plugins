@@ -1,6 +1,6 @@
 ---
 name: lombok
-description: Lombok 注解规范：用注解消重复样板（getter/setter/构造/equals/hashCode/toString/builder/log）。当用户要「写 Java 实体/DTO/VO、加 getter setter、加构造器、写 builder、写 toString equals、加日志字段、@Data @Getter @Setter @RequiredArgsConstructor @AllArgsConstructor @NoArgsConstructor @Builder @Slf4j @Value @UtilityClass」，或提到 Lombok、样板代码、手写一堆 getter、@Data、@Builder、构造注入、Slf4j 时使用。核心纪律——出现重复样板先想 Lombok 注解，别手写；同时避坑（@Data 不上 Hibernate 实体、@Builder 配 @AllArgsConstructor/@NoArgsConstructor、@SneakyThrows 不吞受检异常）。
+description: Lombok 注解规范：用注解消重复样板（getter/setter/构造/equals/hashCode/toString/builder/log）。当用户要「写 Java 实体/DTO/VO、加 getter setter、加构造器、写 builder、写 toString equals、加日志字段、@Data @Getter @Setter @RequiredArgsConstructor @AllArgsConstructor @NoArgsConstructor @Builder @Slf4j @Value @UtilityClass」，或提到 Lombok、样板代码、手写一堆 getter、@Data、@Builder、构造注入、Slf4j 时使用。核心纪律——出现重复样板先想 Lombok 注解，别手写；同时避坑（@Data 不上 Hibernate 实体、@Builder 配 @AllArgsConstructor/@NoArgsConstructor、@SneakyThrows 不吞受检异常）。 不要用于：对象映射（查 java:mapstruct）、非 Java 语言样板代码。
 user-invocable: false
 ---
 
