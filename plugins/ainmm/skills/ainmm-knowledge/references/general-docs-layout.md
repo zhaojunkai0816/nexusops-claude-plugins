@@ -1,15 +1,33 @@
-# 知识目录总览与按需装配（init/reorg 共用）
+# 知识目录装配（init/reorg 共用）——既有优先 + 证据驱动推导
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层）。装配模型：**不选结构套餐，按需装配**——命令扫项目证据，从全量目录总览（下文四组）推导本项目需要的目录组，AskUserQuestion multiSelect 让用户勾选，确认后只建勾选组。**知识内容方法论**（沉淀判断/写法/知识地图/反向填实/保鲜）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；**需求流组细节**（落点约定/docs-convention.md/AGENTS.md 补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
-> 选型原则：**不自动判定、不预设单一样板**——信号只作组推荐，用户勾选才落地；已有 `docs/` 目录一律跳过不覆盖（勾选只增不改，现状天然保留，无需「保留现状」选项）。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**发现既有知识库 → 没有才推导新建 → 用户确认后创建**。推导用先例词表（四组参考结构）做启发，不预设套餐——结构跟项目走，项目自有目录名照样可用。**知识内容方法论**（沉淀判断/写法/知识地图/反向填实/保鲜）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；**需求流目录细节**（落点约定/docs-convention.md/AGENTS.md 补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
 
-## 为什么按组装配，不选整套结构
+## 第一步：发现既有知识库（有就遵循，没有才建）
 
-- 真实项目是混形态——判例 bosssoft-devops-workspace：docs/ 同时有需求流目录（requirements/spec/backlog）与业务知识目录（decisions/）。套餐模型下要靠「结构叠加」特例补丁；目录总览模型下就是两组都勾，无互斥无特例。
-- 一组都不需要 → 仅 `docs/README.md` 兜底（自然涌现，不是候选之一）。
-- **按组建不按目录挑**：勾一个组建全组——组内目录互为覆盖约束（空目录即知识缺口清单），拆散挑就失去这个作用；确实不想要的个别目录可在选项备注去掉。
+装配不是从「建 docs/」开始，是从「找知识库」开始——旧项目早有知识载体是常态：
 
-## 目录总览（全量四组）
+| 既有形态 | 识别方式 | 治理方式 |
+| --- | --- | --- |
+| 已有 `docs/` 结构 | 直接可见 | **沿用既有目录**做增量治理（缺什么补什么：README 索引/知识地图/保鲜），不重排不另建 |
+| wiki / 内部文档站 | README / AGENTS.md 指向的链接 | 知识库在仓外——只把「入口链接 + 什么问题查哪里」写进 AGENTS.md 与 docs README，**不在仓内复制建库** |
+| 根目录散文档 / 代码目录内嵌 md | 散落的 `*.md` | 遵循现状就近治理（索引补一行），归拢整合是 `/ainmm:reorg` 的活，不是装配默认 |
+| 独立文档仓 / git 子模块 | sibling 仓、submodule | 知识库在那个仓——同 wiki 处理，本仓只留指针 |
+| **仓库即知识库** | 产物本体是知识/文档（文档站源码、方法论仓、插件市场这类） | 知识库不在 docs/ 子目录而在仓库整体——治理对象是根结构（README 即索引、目录即章节），不套「应用 + docs/」 |
+
+**判定**：发现任一既有载体 → 先例词表仅作**补缺参考**（既有结构缺哪块补哪块，命名对齐既有词汇），治理项与用户确认后增量落地；什么都没有且用户需要知识库 → 走第二步推导新建。
+
+## 第二步：证据驱动推导（无既有知识库时）
+
+从扫描证据推导本项目的知识目录集——推导依据优先级：**既有结构 > 产物形态 > 领域信号 > 用户自述**：
+
+1. **扫证据**：产物形态（应用 / 库 / CLI / 纯文档 / 双产物）；工作区布局（根 git + sibling 独立 git 子仓）；业务域信号（DDD 分层包、业务名词密集）；需求流信号（用户明说要跑 `/agile-dev`、已有 `docs/requirements/` 等目录）。
+2. **推导目录集**：按证据从先例词表（下文四组）挑对应结构做**初始提案**——沿用先例命名的价值：组内目录互为覆盖约束（空目录=知识缺口清单）、知识地图路径惯例统一。证据指向先例没覆盖的形态（CLI+SDK 双产物、数据平台、monorepo 前端包……）是常态不是异常——按项目自己的词汇命名，README 索引写清定位即可。
+3. **用户确认**：推导结果列给用户（每目录一句定位 + 依据），可增删改名。AskUserQuestion 是**可选交互形态**——选项多时用 multiSelect 勾选，用户已说明白或推导结果简单时直接列清单确认。**空提案 = 仅 README 兜底**（自然涌现，不是候选之一）。
+4. **创建**：见文末「创建动作」。
+
+## 先例词表（四组参考结构）
+
+> 常见形态的参考结构：沿用命名可获覆盖约束与路径惯例，按项目词汇改也合法；整组采用是默认建议（组内目录互为覆盖约束），裁剪/混用/自定都行。
 
 ### 组一 · 业务知识组
 
@@ -24,13 +42,12 @@
 | `infrastructure/` | 系统依赖什么：缓存/MQ/定时任务/deploy 等**中间件使用设计**（表结构定义归组三 `data-model/`，两组同勾不重复放） | 中间件依赖多 |
 | `references/` | 权威参考：PRD/API 文档/数据字典——只放链接指针不复制正文 | 外部文档多 |
 
-- **固定结构即知识覆盖约束**：README 增设「知识地图（按需查阅路径）」段，给 AI 确定性阅读路径（懂名词→domain · 动链路→flows · 问为什么→decisions · 查依赖→infrastructure · 找原始资料→references），写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节。
+- **README 增设「知识地图（按需查阅路径）」段**，给 AI 确定性阅读路径（懂名词→domain · 动链路→flows · 问为什么→decisions · 查依赖→infrastructure · 找原始资料→references），写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节。
 - **一篇一主题**：一个业务概念/一条链路/一个服务或模块/一个决策，文件名即检索入口。
-- **AGENTS.md 目录段片段**（勾本组时写入）：
+- **AGENTS.md 目录段片段**（沿用本组命名时写入）：
   ```
   - `docs/` —— 项目知识库（详见 docs/README.md 知识地图）：domain/ 业务领域（概念消歧/规则/状态机） · flows/ 业务流程（场景→链路） · services/ 服务与模块契约 · decisions/ 架构决策（ADR/兼容原因） · infrastructure/ 基础设施（缓存/MQ/中间件） · references/ 参考资料
   ```
-- **推荐信号**：业务域信号（DDD 分层包 domain/application/infra、多模块业务平台、业务名词密集）→ 本组标推荐；无需求流信号时置首，有需求流信号时需求流组置首、本组描述提示可同勾（零冲突）。
 - **出处**：目录体系借鉴京东海博《AI-Native 落地保障》库存知识库与高德《架构师 Agent 系统化落地》领域知识库实践（描述自写融合，非原文收录）。
 
 ### 组二 · 需求流组
@@ -43,9 +60,9 @@
 | `spec/` | 呈现详设（线框/字段/状态机/文案），story 驱动按需产 | 同上 |
 | `backlog/` | 需求池（未确认要做） | 同上 |
 
-- **机制产物**：建组时额外产 `.claude/rules/docs-convention.md` 落点薄索引（≤10 行，agile-dev 各角色读它拿落点）——**只有本组建时产**。
+- **机制产物**：本组建时额外产 `.claude/rules/docs-convention.md` 落点薄索引（≤10 行，agile-dev 各角色读它拿落点）——**只有本组建时产**。
 - **细节**（完整目录树/命名规则/docs-convention 模板/AGENTS.md 目录段补丁）见 [agile-docs-layout.md](agile-docs-layout.md)。
-- **推荐信号**：需求流信号（已有 `docs/requirements/` 等目录 / 用户明说要跑 `/agile-dev`）→ 本组推荐置首（优先级最高）。**DDD 分层不是本组信号**（那是组一的）——不因扫到 DDD 自动建需求目录。
+- **注意**：DDD 分层不是本组信号（那是组一的）——不因扫到 DDD 自动建需求目录；本组只在用户确认需要时装配。
 
 ### 组三 · 应用设计组
 
@@ -59,7 +76,6 @@
 | `ops/` | 部署/运维/配置说明 | 有 `deploy/`、运维脚本 |
 
 - **AGENTS.md 目录段片段**（按实际建目录列）：`architecture/ 架构 · design/ 详设 · data-model/ 数据模型 · ops/ 部署运维`。
-- **推荐信号**：后端应用（pom Spring/独立服务）且无业务域信号 → 本组标推荐；有业务域信号时组一优先，本组按需同勾（业务系统也有技术详设要放）。
 
 ### 组四 · 库/工具文档组
 
@@ -75,12 +91,11 @@
 | `topics/` | 按主题组织的知识文档 | 纯 `*.md` 知识仓 |
 
 - **AGENTS.md 目录段片段**（按实际建目录列）：`guide/ 使用指南 · api/ API 参考 · examples/ 示例 · changelog/ 版本变更 · troubleshooting/ 常见问题 · topics/ 主题文档`。
-- **推荐信号**：`package.json` 有 exports/files → api+guide 推荐勾本组；`bin/` CLI 或 scripts 集合 → guide+troubleshooting；纯 md 仓 → topics。
 
 ## 落位（正交维度，对所有组生效）
 
 - **单仓**：`docs/` 在仓根。
-- **多模块工作区**（根 git + sibling 独立 git 子仓，检测逻辑同 CRG multi）：**知识库集中 workspace 根 `docs/`**——跨模块知识（产品域/端到端链路/模块契约/跨模块决策/共享基建）都在这；模块仓**默认不建**，某模块确有独有复杂度**经用户确认后按需薄建**（只建需要的目录，不搬全套——5 模块 × 全组全家桶是灾难）。两级分流：模块知识留模块、跨模块知识留工作区、接口处互相链接不复制。
+- **多模块工作区**（根 git + sibling 独立 git 子仓，检测逻辑同 CRG multi）：**知识库集中 workspace 根 `docs/`**——跨模块知识（产品域/端到端链路/模块契约/跨模块决策/共享基建）都在这；模块仓**默认不建**，某模块确有独有复杂度**经用户确认后按需薄建**（只建需要的目录，不搬全套）。两级分流：模块知识留模块、跨模块知识留工作区、接口处互相链接不复制。
 - **工作区形态 AGENTS.md 增补「仓库布局」表**（工作区地图职责）：
   ```
   ## 仓库布局
@@ -93,17 +108,11 @@
   > 各模块是独立 git（操作 `git -C <repo>`），跨模块知识在本工作区 docs/；模块内部知识留模块（如有模块 docs/），接口处互相链接不复制。
   ```
 
-## 组装：扫描证据 → 组推荐 → 用户勾选
-
-1. **扫信号**：产物形态（`package.json` exports / pom 应用 vs 库 / `bin/` / `deploy/` / 纯 md）；**工作区布局**（根是否 git 仓 + 有无 sibling 独立 git 子仓）；业务域信号（DDD 分层包、业务名词密集）；需求流信号（已有 `docs/requirements/` 等 / 用户明说要跑 `/agile-dev`）；已有 `docs/` 现状子目录。
-2. **AskUserQuestion（一题 multiSelect，四个组选项）**：每选项给组名 + 一句定位 + 目录清单 preview；按 2.5 信号在选项描述标推荐依据（需求流信号 → 组二置首标推荐；业务域信号 → 组一标推荐；后端应用无业务域 → 组三标推荐；库/工具信号 → 组四标推荐）。**全不选（Other 注明）= 仅 README 兜底**。
-3. **工作区形态加一问**：「模块仓是否按需薄建 docs」（默认不建）。
-
 ## 创建动作（用户确认后，init 步骤 4 / reorg 执行）
 
-- **按勾选组建全组目录**（每空目录 `.gitkeep`；已有目录跳过，同 init 一贯原则不覆盖）。**工作区形态**：目录建在 workspace 根 `docs/`，模块仓不建（用户确认薄建个别模块除外）。
-- `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）；**勾组一 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
-- AGENTS.md「目录结构」段按勾选组拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**工作区形态增补「仓库布局」表**（见「落位」节）。
-- **勾组二** → 产 `.claude/rules/docs-convention.md` 落点薄索引（模板见 agile-docs-layout.md「docs-convention.md」段）；其余组不产。
-- **勾组一 + 存量系统**（已有代码）→ AskUserQuestion 问是否反向填实（用户确认后按 [knowledge-methodology.md](knowledge-methodology.md)「反向填实」节执行，初稿一律标「AI 初稿待人工确认」）；空项目跳过。
-- **全不选** → 不建任何子目录，仅 `docs/README.md` 索引占位，AGENTS.md 目录段写"子目录按主题出现时再建"。
+- **按确认的目录集建目录**（各一个 `.gitkeep`；已有目录跳过，同 init 一贯原则不覆盖）。**工作区形态**：目录建在 workspace 根 `docs/`，模块仓不建（用户确认薄建个别模块除外）。
+- `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
+- AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**工作区形态增补「仓库布局」表**（见「落位」节）。
+- **确认结果含需求流组** → 产 `.claude/rules/docs-convention.md` 落点薄索引（模板见 agile-docs-layout.md）；其余组不产。
+- **含组一 + 存量系统**（已有代码）→ 可选**反向填实**（经用户确认，方法见 [knowledge-methodology.md](knowledge-methodology.md)「反向填实」节）；空项目跳过。
+- **空确认（全不选）** → 不建任何子目录，仅 `docs/README.md` 索引占位，AGENTS.md 目录段写"子目录按主题出现时再建"。

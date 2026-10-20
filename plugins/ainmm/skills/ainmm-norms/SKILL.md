@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: AINMM 协作规范方法论（纯 ainmm 核心）。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ 代码探索规范（CRG 优先——结构性代码问题先查图谱再 Grep，repo_root 必传等硬约束与降级链）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/探索代码/找调用链/影响面分析/CRG 代码图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、CRG 全部 30 个工具的参数/工作流/FAQ 细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
+description: AINMM 协作规范方法论。涵盖：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁（Gate0-4）/ known-bad-patterns 陷阱清单（三层结构）/ 代码探索规范（CRG 图谱优先）/ AGENTS.md/docs/MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/前置后置断言/SOP/memory 怎么存/Gate 验证门/AI 易踩的坑/known-bad-patterns/陷阱清单/探索代码/找调用链/影响面分析/CRG 代码图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估/提升（用 ainmm:ainmm-guide）、skill 使用观测报告（用 ainmm:ainmm-observation）、上下文初始化（/ainmm:init）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、CRG 全部 30 个工具的参数/工作流/FAQ 细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
 user-invocable: false
 ---
 
@@ -44,7 +44,7 @@ user-invocable: false
 
 ## Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**三层结构约定**（为什么 rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。**通用陷阱骨架在各栈插件**：Java/Spring Boot 在 `java:java-coding-style` 的 `references/java-pitfalls.md`、React/antd/Tailwind 在 `react:react-coding-method` 的 `references/react-pitfalls.md`、pytest 在 `pytest:api-test-method` 的 `references/pytest-pitfalls.md`；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（init 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**三层结构约定**（为什么 rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。**通用陷阱骨架在各栈插件**（`java:java-coding-style` / `react:react-coding-method` / `pytest:api-test-method` 的 pitfalls reference）；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
 
 ## 规范红线
 

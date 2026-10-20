@@ -5,7 +5,7 @@
 
 ## 目标结构（标准 AI Native 形态）
 
-> docs/ 分层用 `ainmm:ainmm-knowledge` 的目录总览按需装配（multiSelect 勾组：需求流组 → requirements/spec/backlog；业务知识组 → domain/flows/services/decisions/infrastructure/references；应用设计组/库工具组按信号推荐；全不选仅 README 兜底；工作区形态知识库集中 workspace 根 docs/，模块仓按需薄建）；版本模块经用户确认选装（信号只作推荐，方法论见 `ainmm:ainmm-versioning`）；AI 署名门禁默认装。观测为插件级全局采集，项目侧无 observation/ 产物。
+> docs/ 分层用 `ainmm:ainmm-knowledge` 装配（先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表四组作参考命名，用户确认后建；空确认仅 README 兜底；工作区形态知识库集中 workspace 根 docs/，模块仓按需薄建）；版本模块经用户确认选装（信号只作推荐，方法论见 `ainmm:ainmm-versioning`）；AI 署名门禁默认装。观测为插件级全局采集，项目侧无 observation/ 产物。
 
 ```
 <项目根>
@@ -15,7 +15,7 @@
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
 │   ├── README.md      # 文档库索引
-│   └── <按勾选组建的子目录：需求流组 requirements/spec/backlog；业务知识组 domain/flows/services/decisions/infrastructure/references；应用设计组/库工具组按勾选，目录总览见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md>
+│   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md>
 ├── .claude/
 │   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning、docs-convention 落点薄索引 按结构确认选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
@@ -27,7 +27,7 @@
 
 | 文档类型 | 特征 | 归位 | 动作 |
 | --- | --- | --- | --- |
-| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按勾选目录组归位——需求流组 requirements/spec/backlog、业务知识组 domain/flows/services/decisions 等，目录总览见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md，不硬造需求目录） | 移动（git mv 保历史） |
+| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按确认的知识目录归位——先例词表见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md，不硬造需求目录；既有 wiki/文档仓为主的项目留原处只补指针） | 移动（git mv 保历史） |
 | **模块文档** | 跟某个源码模块强绑定、模块内才能读懂 | 留模块内（`<模块>/README.md`） | 不动 |
 | **临时/过程产物** | 一次性备忘、草稿、临时方案 | 留原处或 `.claude/todo/` | 标记，不搬 |
 | **孤儿文档** | 无任何引用、语义孤立 | 原地 | 标记孤儿，建议人工看后删/归档 |
@@ -60,7 +60,7 @@
 | --- | --- | --- |
 | `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
-| `.claude/rules/docs-convention.md`（选装） | 存在性 + 是否勾需求流组 | 勾需求流组才补建落点薄索引（模板见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md）；其余组不产 |
+| `.claude/rules/docs-convention.md`（选装） | 存在性 + 是否确认需求流目录 | 确认含需求流才补建落点薄索引（模板见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md）；未确认不产 |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
 | Gate0 版本门禁（选装） | `scripts/check-version-bump.sh`（+ Maven `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |

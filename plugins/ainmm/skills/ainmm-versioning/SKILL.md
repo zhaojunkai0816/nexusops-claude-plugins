@@ -1,6 +1,6 @@
 ---
 name: ainmm-versioning
-description: 版本管理方法论（非全员模块，版本化交付项目才用）——SemVer 语义 + 开发期版本 bump 纪律（改了模块但下游/容器拿旧产物） + Gate0 提交前版本门禁脚本（check-version-bump.sh / check-pom-version-sync.sh + pre-commit 接入）。当用户要「版本 bump/版本号怎么升/CHANGELOG/SemVer/版本治理/多模块版本同步/pom 版本一致性/发版前版本检查」时使用。不要用于：非版本化交付项目（纯文档/个人脚本）、AI 署名门禁（默认装，属 ainmm:ainmm-norms）、docs 结构与 memory 设计。
+description: 版本管理方法论（非全员模块，版本化交付项目才用）——SemVer 语义、开发期 bump 纪律、Gate0 提交前版本门禁。当用户要「版本 bump/版本号怎么升/SemVer/版本治理/多模块版本同步/pom 版本一致性/发版前版本检查」时使用。不要用于：非版本化交付项目（纯文档/个人脚本）、AI 署名门禁（默认装，属 ainmm:ainmm-norms）、docs 结构与 memory 设计。
 disable-model-invocation: true
 ---
 

@@ -1,9 +1,9 @@
 # 敏捷需求流文档落点约定
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户勾选「需求流组」后按本文件落地。聚合需求流组专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；目录总览与其余组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；既有知识库发现、证据驱动推导与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
 > 与 agile-dev 命令的交接点：agile-dev 各角色不读本文件，读项目侧 `.claude/rules/docs-convention.md`（init 产、≤10 行薄索引、随 rules 自动加载）拿落点。
 
-## 文档库分层（勾选需求流组才建）
+## 文档库分层（确认需要需求流目录才建）
 
 ```
 docs/
@@ -59,7 +59,7 @@ init 在敏捷需求流形态下产此文件（通用形态不产）。它是**�
 
 ## AGENTS.md 「目录结构」段敏捷形态补丁
 
-其余组的目录段片段见同目录 [general-docs-layout.md](general-docs-layout.md)（目录总览四组）。**需求流组**在该段**追加**以下内容（替换默认 docs/ 一行）：
+其余目录的段片段见同目录 [general-docs-layout.md](general-docs-layout.md)（先例词表四组）。**需求流**目录在该段**追加**以下内容（替换默认 docs/ 一行）：
 
 ```markdown
 - `docs/` —— 项目文档库（详见 docs/README.md）。
@@ -76,8 +76,8 @@ init 在敏捷需求流形态下产此文件（通用形态不产）。它是**�
 
 ## 装配判定
 
-需求流组由命令在知识目录组装的 multiSelect 勾选中**用户勾选**后才装配（不自动判定，不因 DDD/需求信号自动建；flag / 信号只参与组推荐）。
+需求流目录在装配推导结果**经用户确认**后才装配（不自动判定，不因 DDD/需求信号自动建；信号只参与推导推荐）。
 
-- **用户勾选需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`；architecture/ 属应用设计组，同勾才建骨架）+ AGENTS.md 目录段追加本补丁 + 产 docs-convention.md（≤10 行薄索引）。architecture 落点行（补丁与 docs-convention.md 模板中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同勾才建」不冲突。
-- **未勾需求流组** → 不建需求骨架、不写落点约定、不产 docs-convention.md；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应勾选组的片段拼接。
+- **确认结果含需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`；architecture/ 属应用设计组，同确认才建骨架）+ AGENTS.md 目录段追加本补丁 + 产 docs-convention.md（≤10 行薄索引）。architecture 落点行（补丁与 docs-convention.md 模板中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同确认才建」不冲突。
+- **确认结果不含需求流组** → 不建需求骨架、不写落点约定、不产 docs-convention.md；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应确认目录的片段拼接。
 - **目录漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补装落点约定 + docs-convention.md（用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。
