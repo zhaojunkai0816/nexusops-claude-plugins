@@ -42,12 +42,12 @@ color: blue
 
 **加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:init` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读 spec + 核对前置条件 + 状态恢复**：用户/主会话提供 spec（口述、文档路径或既有 spec 内容）；按「前置条件」核对，未过审如实标注。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。加载上述 skill 规则。
-2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱（`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产；MCP 不可见/图谱未建回退 Grep，不硬等）+ Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动；有 `architecture/` 目录则读之作架构真相源。
+2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱（`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；MCP 不可见/图谱未建回退 Grep，不硬等）+ Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动；有 `architecture/` 目录则读之作架构真相源。
 3. **出技术方案**：系统结构 / 主流程 / 模块划分 / 组件交互 / 与现有架构关系（不含伪代码、不写呈现层字段）。
 4. **制定 API 契约 + 数据模型**：契约（前后端签名/字段/错误码/版本/向后兼容）+ 数据模型（表/字段/索引/迁移）。
 5. **技术决策 + 分工建议**：取舍点拍板，复用既有架构不另起炉灶；前后端分工建议写进 plan。

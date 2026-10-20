@@ -36,7 +36,7 @@ color: green
 
 1. **收对照材料**：需规 story + plan 全文 + 实现改动清单/diff（主会话投喂；投喂缺失先要）。
 2. **建核对矩阵**：spec 的功能点 / 业务规则 / AC / 非目标 逐条编号，plan 的交付项逐条编号——每条后面标 实现/未实现/部分。
-3. **逐条核对**：定位实现优先查 code-review-graph 图谱（`semantic_search_nodes_tool` 找实现位置、`query_graph_tool` 查调用方，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产；MCP 不可见/图谱未建回退 Grep/Glob，不硬等），Read 实现代码验证标记；发现 spec 外的改动逐个判断来源（plan 有没有依据）。
+3. **逐条核对**：定位实现优先查 code-review-graph 图谱（`semantic_search_nodes_tool` 找实现位置、`query_graph_tool` 查调用方，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；MCP 不可见/图谱未建回退 Grep/Glob，不硬等），Read 实现代码验证标记；发现 spec 外的改动逐个判断来源（plan 有没有依据）。
 4. **产出三张清单**：每条带 spec 出处（story 的 AC/规则条目）+ 实现位置（文件:行）+ 处置（补做/删除/修正/让 architect 裁决）。
 5. **给结论**：**PASS**（三张清单全空或仅剩 architect 裁决项）/ **FAIL**（有 Missing/Extra/Deviation）——FAIL 必须修复后**重审**（重审只核上轮问题点 + 抽查修复未引入新 Extra）。**重审收敛**：不重复报已报过的问题、不翻旧账；同一合规问题审改 **3 轮**仍 FAIL → 停下如实报告「3 轮未收敛——多半是 spec 内部矛盾或方案要重议」，不再烧轮次。
 6. **产出前自查门**：任一不过即返工——

@@ -1,6 +1,6 @@
 # 陷阱清单三层结构约定（项目侧）
 
-> 本文件是 `ainmm:init` 生成项目侧陷阱产物时的结构约定。核心问题：`.claude/rules/*.md` 会话**全量自动加载**，把完整陷阱清单放 rules/ 会占满每次上下文（nexusops 实测 24 文件 / 2732 行 / 231KB 全量加载）。拆三层：rules/ 只留红线索引（常驻省 token），完整清单下沉到 `.claude/pitfalls/`（按需读，不占常驻）。
+> 本文件是 `ainmm:initialize` 生成项目侧陷阱产物时的结构约定。核心问题：`.claude/rules/*.md` 会话**全量自动加载**，把完整陷阱清单放 rules/ 会占满每次上下文（nexusops 实测 24 文件 / 2732 行 / 231KB 全量加载）。拆三层：rules/ 只留红线索引（常驻省 token），完整清单下沉到 `.claude/pitfalls/`（按需读，不占常驻）。
 
 ## 为什么不直接放 rules/
 
@@ -84,7 +84,7 @@
 
 rules/known-bad-patterns.md 自动加载时，Claude 看到头部「完整清单在 .claude/pitfalls/，涉该栈时主动读」+ 索引段。编码/审查涉及某栈（如写 Java 后端代码），Claude 按索引主动 Read `.claude/pitfalls/java-pitfalls.md` 对照避坑。这个"触发"靠 rules 版的索引句 + agent 的栈判断。
 
-## init 生成判定
+## initialize 生成判定
 
 - `.claude/rules/known-bad-patterns.md` 不存在 → 生成红线精选 + 索引版（~100 行）。
 - `.claude/pitfalls/` 不存在 → 建目录 + 按检测到的栈生成各栈完整清单文件。

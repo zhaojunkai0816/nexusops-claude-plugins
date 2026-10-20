@@ -4,7 +4,7 @@
 > **本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
 > - Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)
 > - React 前端 → `react:react-coding-method` 的 [`references/react-gates.md`](../../../../react/skills/react-coding-method/references/react-gates.md)
-> **项目填实版**（真实模块名/命令/覆盖率基线）由 `ainmm:init` 按检测到的栈 + 项目现状生成到 `.claude/rules/verification-gates.md`，编码时以项目版为准。
+> **项目填实版**（真实模块名/命令/覆盖率基线）由 `ainmm:initialize` 按检测到的栈 + 项目现状生成到 `.claude/rules/verification-gates.md`，编码时以项目版为准。
 > 配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 
 ## Gate 0 - 提交前门禁（pre-commit hook）

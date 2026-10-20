@@ -5,7 +5,7 @@
 
 ## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
 
-> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 命令/agent 是例外**——它们不是通用 skill，跑在已被 ainmm init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
+> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 命令/agent 是例外**——它们不是通用 skill，跑在已被 ainmm initialize 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
 
 ### 反例
 
@@ -71,15 +71,15 @@ agent/command 引用 skill 时：
 
 ### 例外条款：agile-dev 命令/agent 读项目 rules
 
-agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:init` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**（verification-gates / known-bad-patterns / collaboration-contract）的骨架在 `ainmm:ainmm-norms` 的 references，但那是 `/ainmm:init` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**（verification-gates / known-bad-patterns / collaboration-contract）的骨架在 `ainmm:ainmm-norms` 的 references，但那是 `/ainmm:initialize` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
-> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 命令/agent**（跑在具体项目里、消费该项目 ainmm init 产物）读项目 rules 拿实例化。两者各司其职。
+> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 命令/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
 
 ## 二、skill/agent 硬编码具体项目业务名
 

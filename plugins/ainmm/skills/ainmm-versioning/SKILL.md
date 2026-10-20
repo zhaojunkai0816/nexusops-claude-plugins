@@ -6,11 +6,11 @@ disable-model-invocation: true
 
 # ainmm-versioning —— 版本管理方法论
 
-正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。由 `/ainmm:init` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。**纯文档 / 无发版产物 / 无下游消费版本的项目不启用**，无 bump/CHANGELOG 约束、不装版本门禁。细节在 `references/`。
+正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。由 `/ainmm:initialize` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。**纯文档 / 无发版产物 / 无下游消费版本的项目不启用**，无 bump/CHANGELOG 约束、不装版本门禁。细节在 `references/`。
 
 ## 适用范围判定
 
-启用本方法的项目信号：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、git tag 含版本号）。信号缺失/拿不准 → 不启用或问用户；`/ainmm:init` 装配时按此判定，也可直接按本 skill 评估项目该不该启用。
+启用本方法的项目信号：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、git tag 含版本号）。信号缺失/拿不准 → 不启用或问用户；`/ainmm:initialize` 装配时按此判定，也可直接按本 skill 评估项目该不该启用。
 
 ## SemVer 语义要点
 
@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 ## 开发期 bump 纪律（核心）
 
-**改了模块必须同步 bump 版本 + 写 CHANGELOG**——否则下游/容器拿到旧产物缓存。多模块 Maven：改子模块要同步 parent ref / 版本属性。**项目填实版**（真实版本号、模块结构、当前策略）由 init 扫项目现状生成到项目 `.claude/rules/versioning.md`，编码时以项目版为准；方法论模板在本 skill [references/versioning.md](references/versioning.md)。
+**改了模块必须同步 bump 版本 + 写 CHANGELOG**——否则下游/容器拿到旧产物缓存。多模块 Maven：改子模块要同步 parent ref / 版本属性。**项目填实版**（真实版本号、模块结构、当前策略）由 initialize 扫项目现状生成到项目 `.claude/rules/versioning.md`，编码时以项目版为准；方法论模板在本 skill [references/versioning.md](references/versioning.md)。
 
 ## Gate0 版本门禁（提交前）
 

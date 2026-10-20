@@ -3,7 +3,7 @@
 > java-coding-style skill 的踩坑 reference：AI 写 Java 后端易踩的陷阱，每条 **❌ 错误 → ✅ 正确 → 为什么**。
 > 通用（去项目特化）：项目专属类（如某 base 包的异常构造、特定权限注解、特定缓存类、特定 TypeHandler）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
 > 关联：枚举设计见 [enum-convention.md](enum-convention.md)；工具类选用见 [util-selection.md](util-selection.md)；对象映射见 `java:mapstruct` skill；命名 / 注释见 [java-code-style.md](java-code-style.md)；校验（含自定义注解、@Validated 用法）见 `java:java-validation`；日志（含 MQ 消费者禁抛）见 `java:java-logging`；单测写法见 `java:junit`。
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## Spring Boot 3 / jakarta
 

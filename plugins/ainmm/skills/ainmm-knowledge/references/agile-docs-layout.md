@@ -1,7 +1,7 @@
 # 敏捷需求流文档落点约定
 
 > 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；既有知识库发现、证据驱动推导与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
-> 与 agile-dev 命令的交接点：agile-dev 各角色不读本文件，读项目侧 `.claude/rules/docs-convention.md`（init 产、≤10 行薄索引、随 rules 自动加载）拿落点。
+> 与 agile-dev 命令的交接点：agile-dev 各角色不读本文件，读项目侧 `.claude/rules/docs-convention.md`（initialize 产、≤10 行薄索引、随 rules 自动加载）拿落点。
 
 ## 文档库分层（确认需要需求流目录才建）
 
@@ -35,9 +35,9 @@ docs/
 
 ## `.claude/rules/docs-convention.md` 落点薄索引（≤10 行）
 
-init 在敏捷需求流形态下产此文件（通用形态不产）。它是**机制文件不是文档内容**——放 `.claude/rules/` 不放 `docs/`（rules/ 会话自动加载，agile-dev 各角色无需特意找文件；docs/ 保持纯文档容器）。**不放 docs-convention.md 是设计如此不是缺东西**——通用形态项目无此文件，agile-dev 落盘走 fallback（见各 command）。
+initialize 在敏捷需求流形态下产此文件（通用形态不产）。它是**机制文件不是文档内容**——放 `.claude/rules/` 不放 `docs/`（rules/ 会话自动加载，agile-dev 各角色无需特意找文件；docs/ 保持纯文档容器）。**不放 docs-convention.md 是设计如此不是缺东西**——通用形态项目无此文件，agile-dev 落盘走 fallback（见各 command）。
 
-模板（已有则不覆盖，init 不动项目既有内容）：
+模板（已有则不覆盖，initialize 不动项目既有内容）：
 
 ```markdown
 # docs-convention —— 文档库落点薄索引

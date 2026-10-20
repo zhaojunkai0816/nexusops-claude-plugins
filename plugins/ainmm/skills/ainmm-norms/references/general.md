@@ -1,7 +1,7 @@
 # 通用 / 协作陷阱清单
 
 > 跨技术栈的公共陷阱（commit / 协作流程 / Claude Code workflow）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
 
 ## commit
 

@@ -1,6 +1,6 @@
 # 代码探索规范（CRG 优先）
 
-> 方法论骨架（自包含、跨项目通用），`/ainmm:init` 步骤 5.5 以此为底生成项目 `.claude/rules/code-exploration.md`（填项目 repo_root 速查表）。完整工具手册在 `code-review-graph:code-review-graph` skill（30 个 MCP 工具参数/工作流/FAQ）——本文件只定「何时用、硬约束、降级」，不复制工具细节。
+> 方法论骨架（自包含、跨项目通用），`/ainmm:initialize` 步骤 5.5 以此为底生成项目 `.claude/rules/code-exploration.md`（填项目 repo_root 速查表）。完整工具手册在 `code-review-graph:code-review-graph` skill（30 个 MCP 工具参数/工作流/FAQ）——本文件只定「何时用、硬约束、降级」，不复制工具细节。
 
 ## 原则
 
@@ -34,6 +34,6 @@
 
 MCP 工具不可见（`.mcp.json` 未配）/ CLI 不在 PATH / 图谱未建（0 节点）→ 正常 **Grep/Read 干活**，同时 **AskUserQuestion 问用户是否要接入**；用户确认后 **agent 自理接入**（自装 CLI、最小 merge `.mcp.json`+`.mcp.json.example`（command 用绝对路径——GUI spawn 的 PATH 不含 `~/.local/bin`，裸写命令名静默起不来）、register+build、装 git post-commit hook），全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」。用户不确认 → Grep/Read 继续干，不纠缠。
 
-## `/ainmm:init` 生成项目 rule 的骨架
+## `/ainmm:initialize` 生成项目 rule 的骨架
 
 项目侧 `.claude/rules/code-exploration.md`（会话自动加载，控制在 ~30-50 行）：CRG 优先原则一句话 + 判定表指针（指本 skill）+ **repo_root 速查表**（项目实情填实：single 模式一行 `repo_root=<绝对路径>`；multi 模式列全 `<仓库名> → <绝对路径>`）+ 降级链一句话 + 手册指针（`code-review-graph:code-review-graph`）。只填速查表等项目实情，方法论不复述（避免与 skill 双份维护）。

@@ -29,7 +29,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ## 执行流程
 
 1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。
+2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
 3. **任务定性路由**（拿不准问用户，低置信不硬路由）：
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
    - 已有定稿需规进技术/编码 → 技术链（同 /agile-dev:dev）：前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案）→ java/react-developer（按 architect 分工，可并行）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ tester
@@ -52,4 +52,4 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 - 固定链路命令：`/agile-dev:design <需求>`（产品链直跳）、`/agile-dev:dev <specId>`（技术链直跳）
 - 角色：全部 `@agile-dev:<role>`（12 个，见插件 README 角色表）——含兜底执行者 `general-agent`（调研/搜索/多步执行，专职角色都不匹配时才派）
-- 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:init` 产，仅 init 过的项目有）
+- 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:initialize` 产，仅 init 过的项目有）

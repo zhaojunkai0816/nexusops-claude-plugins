@@ -23,8 +23,8 @@
 ```
 
 - **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。
-- **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm init 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
-- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产），未装/图谱未建回退 Grep/Read 不硬等。
+- **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm initialize 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 12 个角色
 
@@ -61,7 +61,7 @@
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:init` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:initialize` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -82,4 +82,4 @@ uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）�
 
 ## agent 读项目 rules
 
-本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:init` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情），agent 不再加载 ainmm-norms skill 骨架（骨架版命令是占位符，双份加载 = 双份真相源）。机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:initialize` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情），agent 不再加载 ainmm-norms skill 骨架（骨架版命令是占位符，双份加载 = 双份真相源）。机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

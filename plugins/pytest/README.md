@@ -5,7 +5,7 @@ pytest 自动化 skill 集 + PostToolUse lint hook（两档分流，与 java/rea
 ## 组成
 
 - **skills/**（5 个，单一真相源：规则硬约束在 reference、流程与模板在实操 skill、路由表只在 api-test-method）：
-  - `api-test-method`（hidden 方法论总纲 + 全插件路由中心）——references 7 个：pytest-allure / pytest-ao-layer / pytest-assertion / pytest-db-assertion / pytest-model / pytest-test-structure / pytest-pitfalls（跨项目通用陷阱骨架，ainmm:init 以此为底填项目专属陷阱）。
+  - `api-test-method`（hidden 方法论总纲 + 全插件路由中心）——references 7 个：pytest-allure / pytest-ao-layer / pytest-assertion / pytest-db-assertion / pytest-model / pytest-test-structure / pytest-pitfalls（跨项目通用陷阱骨架，ainmm:initialize 以此为底填项目专属陷阱）。
   - `pytest-api-dev`——接口测试开发全流程：搭四层基建（AO/Service/Factory/Model + fixture）→ 八步法设计用例（正/负/批量/边界）→ Allure 装饰与报告；references 4 份接口类型指引（write-ops / state-toggle / query / field-validation）。
   - `pytest-ao-architecture-reviewer`——架构合规审查清单（signal→验证→失败症状），P0/P1/P2 分级 + 修法指向。
   - `pytest-bdd`——pytest-bdd（Gherkin）业务流程测试：适用边界判定、目录 `tests/scenario/`（scenario 默认叫法，历史项目遵循现状）、step_defs 免 test_ 前缀（python_files 收集机制）、tag 自动变 mark、scenario_context 跨步骤状态；references 4 份能力蒸馏（gherkin 语法全集 / step 定义机制 / 场景绑定与代码生成 / hooks 与报告，蒸馏自 pytest-bdd 源码）。

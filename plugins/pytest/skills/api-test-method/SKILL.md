@@ -62,7 +62,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - [pytest-model.md](references/pytest-model.md) —— 不照搬实体、Request/Response 分离、Field 约定、分组校验。
 - [pytest-db-assertion.md](references/pytest-db-assertion.md) —— DB 只读红线、两层断言、雪花 id 转 int、表名速查。
 - [pytest-test-structure.md](references/pytest-test-structure.md) —— tests/ 按 epic/feature 组织、snake_case、conftest 分层。
-- [pytest-pitfalls.md](references/pytest-pitfalls.md) —— 跨项目通用 pytest 陷阱骨架（ainmm:init 以此为骨架填项目专属陷阱）。
+- [pytest-pitfalls.md](references/pytest-pitfalls.md) —— 跨项目通用 pytest 陷阱骨架（ainmm:initialize 以此为骨架填项目专属陷阱）。
 
 **实操 skill（同插件，`pytest:` 命名空间）**：
 

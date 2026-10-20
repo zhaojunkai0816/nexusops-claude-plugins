@@ -26,4 +26,4 @@ description: 项目知识库建设方法论。当用户要「建知识库/项目
 
 ## 装配与落地
 
-发现既有 → 推导 → 用户确认 → 创建的完整流程（含先例词表、落位、创建动作）唯一真相源在 [references/general-docs-layout.md](references/general-docs-layout.md)。命令执行编排（交互形态/落盘时机）由 `/ainmm:init`、`/ainmm:reorg` 命令正文负责，本 skill 只给方法论，不重复流程细节。
+发现既有 → 推导 → 用户确认 → 创建的完整流程（含先例词表、落位、创建动作）唯一真相源在 [references/general-docs-layout.md](references/general-docs-layout.md)。命令执行编排（交互形态/落盘时机）由 `/ainmm:initialize`、`/ainmm:reorg` 命令正文负责，本 skill 只给方法论，不重复流程细节。

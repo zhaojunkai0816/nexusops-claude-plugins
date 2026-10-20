@@ -1,7 +1,7 @@
 # Java 后端验证门禁（Gate 参考）
 
 > java-coding-style 的 Gate reference：后端编码每批改完**跑什么、什么算过**。每条给命令形态 + 通过标准。
-> 方法论（Gate0-4 是什么、怎么判）见 `ainmm:ainmm-guide` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态。**项目特化**（真实模块名、覆盖率基线、base 模块名）由 `ainmm:init` 填实到项目 `.claude/rules/verification-gates.md`，本文件不绑具体项目。
+> 方法论（Gate0-4 是什么、怎么判）见 `ainmm:ainmm-guide` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态。**项目特化**（真实模块名、覆盖率基线、base 模块名）由 `ainmm:initialize` 填实到项目 `.claude/rules/verification-gates.md`，本文件不绑具体项目。
 > 关联：DDD 分层见 `java:ddd-code-style`；命名/注释见 [java-code-style.md](java-code-style.md)；踩坑见 [java-pitfalls.md](java-pitfalls.md)。
 
 ## Gate 1 — 编译 / 类型

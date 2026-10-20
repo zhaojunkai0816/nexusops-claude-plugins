@@ -54,12 +54,12 @@
 - **过时检测**：判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。疑似过时项标出让用户确认移除。
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
 - **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
-- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + Gate0 版本脚本 + pre-commit 版本行，判定同 `/ainmm:init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
+- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + Gate0 版本脚本 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 
 ### crg（CRG 接入对账）
 
-**适用前提**：`.claude/code-review-graph.yaml` 存在（已接入）或 `/ainmm:init` 2.5 的 CRG 信号命中（如 `.mcp.json` 有条目）；两者皆无则跳过该类（未接入项目，update 只在有图谱诉求时提议接入，不主动推销）。
+**适用前提**：`.claude/code-review-graph.yaml` 存在（已接入）或 `/ainmm:initialize` 2.5 的 CRG 信号命中（如 `.mcp.json` 有条目）；两者皆无则跳过该类（未接入项目，update 只在有图谱诉求时提议接入，不主动推销）。
 
 **五面对账**：
 - **yaml ↔ 工作区**：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` vs 实际 sibling git 仓清单（多出新 sibling 仓未入配置 → 提议补，用户确认；配置里的仓目录已不存在 → 提议移除，用户确认）。
@@ -75,7 +75,7 @@
 - 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 索引。
 - 补 `docs/README.md` 索引骨架（引用 `ainmm:ainmm-norms` 的 `references/context-template.md` 的 docs/README.md 段，**不复制**）。
-- **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，docs-convention.md 有）额外对 epic/feature 对账。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（同 init 2.6 Q1 的遵循既有/推导确认，用户确认后落盘；需求流补落点约定 + docs-convention.md）。**知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写。**旧版索引迁移（≤0.12 init 产物）**：`docs/ainmm-docs-contents.md` 存在（旧版把落点索引产在 docs/ 下）→ 提议 git mv 到 `.claude/rules/docs-convention.md`（机制归位：它是落点契约不是文档内容，docs/ 保持纯文档容器），用户确认后迁移；AGENTS.md 目录段不动（真相源未变）。
+- **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，docs-convention.md 有）额外对 epic/feature 对账。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（同 initialize 2.6 Q1 的遵循既有/推导确认，用户确认后落盘；需求流补落点约定 + docs-convention.md）。**知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写。**旧版索引迁移（≤0.12 initialize 产物）**：`docs/ainmm-docs-contents.md` 存在（旧版把落点索引产在 docs/ 下）→ 提议 git mv 到 `.claude/rules/docs-convention.md`（机制归位：它是落点契约不是文档内容，docs/ 保持纯文档容器），用户确认后迁移；AGENTS.md 目录段不动（真相源未变）。
 - 标记孤儿，不删第三方参考目录。
 
 ### agents
@@ -121,11 +121,11 @@
 ### 体检项
 
 - **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms/ainmm-knowledge/ainmm-versioning）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
-- **command 对账**：`commands/` 下 reorg.md + references/reorg-checklist.md 存在性；被 README / update-checklist 引用一致（新增 command 后 init/update/reorg 三分工与 README 表要同步）。
-- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/memory-convention/pitfalls-layout/context-template + scripts/check-ai-signature.sh）存在性；被 init.md（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 init 与 README 要同步）。
+- **command 对账**：`commands/` 下 reorg.md + references/reorg-checklist.md 存在性；被 README / update-checklist 引用一致（新增 command 后 initialize/update/reorg 三分工与 README 表要同步）。
+- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/memory-convention/pitfalls-layout/context-template + scripts/check-ai-signature.sh）存在性；被 initialize.md（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 initialize 与 README 要同步）。
 - **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md + references/self-improving.md）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ memory-convention（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
-- **ainmm-knowledge / ainmm-versioning 对账**：`skills/ainmm-knowledge/`（SKILL.md + references/general-docs-layout/agile-docs-layout/knowledge-methodology）、`skills/ainmm-versioning/`（SKILL.md + references/versioning.md + scripts/check-version-bump/check-pom-version-sync）存在性；**`ainmm-versioning` 为 `disable-model-invocation: true`（非全员、禁自动加载——用户 `/` 可显式调，命令一律直接 Read 其 references）；`ainmm-knowledge` 可自动加载（init/reorg 编排时仍直接 Read 其 references）**——被 init.md（2.6 用户确认后读其 references）/ reorg-checklist / update 知识目录漂移 / README 引用是否一致（改了 frontmatter 或加载模型后 init 与 README 要同步）。
-- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 init.md / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 init 的 5.7 与 README 表要同步）。
+- **ainmm-knowledge / ainmm-versioning 对账**：`skills/ainmm-knowledge/`（SKILL.md + references/general-docs-layout/agile-docs-layout/knowledge-methodology）、`skills/ainmm-versioning/`（SKILL.md + references/versioning.md + scripts/check-version-bump/check-pom-version-sync）存在性；**`ainmm-versioning` 为 `disable-model-invocation: true`（非全员、禁自动加载——用户 `/` 可显式调，命令一律直接 Read 其 references）；`ainmm-knowledge` 可自动加载（initialize/reorg 编排时仍直接 Read 其 references）**——被 initialize.md（2.6 用户确认后读其 references）/ reorg-checklist / update 知识目录漂移 / README 引用是否一致（改了 frontmatter 或加载模型后 initialize 与 README 要同步）。
+- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 initialize.md / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 initialize 的 5.7 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（新增/改 command 或 skill 后要同步，如 reorg、ainmm-observation）。
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》+ AgentLoop《AI Coding 的观测与科学降本》三个来源），skill/reference 不重复写 URL（避免多处漂移）。

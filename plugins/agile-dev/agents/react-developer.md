@@ -39,12 +39,12 @@ color: cyan
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:init` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（前端 Gate 真实命令）与 `known-bad-patterns.md`（前端红线精选，索引指向 `.claude/pitfalls/react-pitfalls.md` 完整清单，涉前端时读）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。另摸项目现状确认 UI 库/样式方案/状态库/构建框架（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（前端 Gate 真实命令）与 `known-bad-patterns.md`（前端红线精选，索引指向 `.claude/pitfalls/react-pitfalls.md` 完整清单，涉前端时读）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另摸项目现状确认 UI 库/样式方案/状态库/构建框架（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产；MCP 不可见/图谱未建回退 Grep，不硬等），Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
+2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；MCP 不可见/图谱未建回退 Grep，不硬等），Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
 3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（tsc + lint）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂且 code-review-graph MCP 可用就自己跑 `detect_changes_tool`（显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（前端单测）。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条发现踩坑即返工。

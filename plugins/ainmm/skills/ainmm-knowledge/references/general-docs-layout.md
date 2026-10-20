@@ -1,4 +1,4 @@
-# 知识目录装配（init/reorg 共用）——既有优先 + 证据驱动推导
+# 知识目录装配（initialize/reorg 共用）——既有优先 + 证据驱动推导
 
 > 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**发现既有知识库 → 没有才推导新建 → 用户确认后创建**。推导用先例词表（四组参考结构）做启发，不预设套餐——结构跟项目走，项目自有目录名照样可用。**知识内容方法论**（沉淀判断/写法/知识地图/反向填实/保鲜）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；**需求流目录细节**（落点约定/docs-convention.md/AGENTS.md 补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
 
@@ -108,9 +108,9 @@
   > 各模块是独立 git（操作 `git -C <repo>`），跨模块知识在本工作区 docs/；模块内部知识留模块（如有模块 docs/），接口处互相链接不复制。
   ```
 
-## 创建动作（用户确认后，init 步骤 4 / reorg 执行）
+## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）
 
-- **按确认的目录集建目录**（各一个 `.gitkeep`；已有目录跳过，同 init 一贯原则不覆盖）。**工作区形态**：目录建在 workspace 根 `docs/`，模块仓不建（用户确认薄建个别模块除外）。
+- **按确认的目录集建目录**（各一个 `.gitkeep`；已有目录跳过，同 initialize 一贯原则不覆盖）。**工作区形态**：目录建在 workspace 根 `docs/`，模块仓不建（用户确认薄建个别模块除外）。
 - `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
 - AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**工作区形态增补「仓库布局」表**（见「落位」节）。
 - **确认结果含需求流组** → 产 `.claude/rules/docs-convention.md` 落点薄索引（模板见 agile-docs-layout.md）；其余组不产。

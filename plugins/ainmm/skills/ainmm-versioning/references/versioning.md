@@ -1,8 +1,8 @@
 # 版本管理规范（SemVer + 开发期 bump）
 
-> **适用范围（选装模块）**：本规范解决「版本化交付」场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。库/服务/基础组件适用；纯文档、无发版产物、无下游消费版本的项目可不启用（`/ainmm:init` 形态判定），未启用项目无 bump/CHANGELOG 约束、不装 Gate0 版本门禁。
+> **适用范围（选装模块）**：本规范解决「版本化交付」场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。库/服务/基础组件适用；纯文档、无发版产物、无下游消费版本的项目可不启用（`/ainmm:initialize` 形态判定），未启用项目无 bump/CHANGELOG 约束、不装 Gate0 版本门禁。
 > ainmm-guide 的版本管理方法论 reference。两部分：① SemVer 通用规则；② 开发期版本 bump 纪律（解决「改了模块但下游/容器拿到旧产物」的缓存问题）。
-> 项目填实版（真实版本号、模块结构、当前版本策略）由 `ainmm:init` 生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
+> 项目填实版（真实版本号、模块结构、当前版本策略）由 `ainmm:initialize` 生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
 > 落地：Gate0 提交前门禁脚本——[scripts/check-version-bump.sh](scripts/check-version-bump.sh)（产品代码改动必须 bump + 写 CHANGELOG）+ [scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)（Maven 版本一致性：parent ref / 版本属性漏跟拦截）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 
 ## 一、SemVer 通用规则

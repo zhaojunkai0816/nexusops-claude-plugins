@@ -2,7 +2,7 @@
 
 > api-test-method skill 的踩坑 reference：AI 写 pytest 测试易踩的陷阱。每条 `❌ 错误 → ✅ 正确 → 为什么`。
 > 接口测试方法论（AO 四层 / 两层断言 / Allure / DB 断言 / Model / Gate4）详见 `pytest:api-test-method` SKILL 正文与本 skill 其他 references。
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:init` 探索代码库提取填实到项目 `.claude/pitfalls/pytest-pitfalls.md`，不在此。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/pitfalls/pytest-pitfalls.md`，不在此。
 
 ## 目录 / 包名
 

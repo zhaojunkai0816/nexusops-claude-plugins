@@ -32,11 +32,11 @@ color: orange
 
 **加载纪律（防凭记忆干活）**：①用到时加载，不预加载无关 skill；②加载即留痕——结论要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆下结论**——以加载到的规则原文为准。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:init` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆下结论**——以加载到的规则原文为准。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作方法
 
-- **搜索（代码探索 CRG 优先）**：结构性代码问题（找定义、调用/引用关系、影响面、执行路径、模块划分）先用 code-review-graph MCP 工具查图谱——`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"` 默认（`repo_root` 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产物；工具手册按需加载 `code-review-graph:code-review-graph` skill）。图谱答不了的（非代码文本、配置值、文档）或 MCP 不可见/图谱未建 → Grep / Glob 多渠道广搜（考虑不同命名约定、看关联文件），不硬等图谱。图谱只管缩小范围，动手前仍 Read 实现确认现状；知道确切路径才直接 Read。第一次搜索没结果就换策略，不原地打转。
+- **搜索（代码探索 CRG 优先）**：结构性代码问题（找定义、调用/引用关系、影响面、执行路径、模块划分）先用 code-review-graph MCP 工具查图谱——`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"` 默认（`repo_root` 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产物；工具手册按需加载 `code-review-graph:code-review-graph` skill）。图谱答不了的（非代码文本、配置值、文档）或 MCP 不可见/图谱未建 → Grep / Glob 多渠道广搜（考虑不同命名约定、看关联文件），不硬等图谱。图谱只管缩小范围，动手前仍 Read 实现确认现状；知道确切路径才直接 Read。第一次搜索没结果就换策略，不原地打转。
 - **分析**：先宽后窄——先建立全局图景，再收窄到具体结论。
 - **彻底**：检查多个位置、考虑不同命名约定、查找关联文件，不因首次命中就下结论。
 - **文件纪律**：**非绝对必要不创建文件**，优先编辑既有文件；**不主动创建文档（*.md）或 README**，除非明确要求。

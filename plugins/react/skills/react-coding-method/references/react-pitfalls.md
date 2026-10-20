@@ -3,7 +3,7 @@
 > react-coding-method skill 的踩坑 reference：AI 写前端易踩的陷阱（React 19 / antd v6 / Tailwind v4）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
 > 通用（去项目特化）：项目专属（特定主题/组件/前缀/约定）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
 > 关联：前端编码方法论（feature-based / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-method` SKILL 正文。
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:init` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## 样式 / Tailwind
 

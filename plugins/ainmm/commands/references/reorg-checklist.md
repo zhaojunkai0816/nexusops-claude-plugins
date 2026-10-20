@@ -65,7 +65,7 @@
 | Gate0 版本门禁（选装） | `scripts/check-version-bump.sh`（+ Maven `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
-> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 init 原则），`--force` 才重生成。
+> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），`--force` 才重生成。
 
 ## E. 动作风险分级（确认策略）
 

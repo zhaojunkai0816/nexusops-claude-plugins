@@ -1,7 +1,7 @@
 # Self-Improving（持续学习与自我进化）
 
 > 学习不是任务结束后的独立复盘模块，而是**贯穿发现/分析/执行/修复全过程**的机制：每次任务不只产出结论，还识别**学习事件**，结构化沉淀进项目知识库；知识/代码变化再触发结构更新，形成「结论沉淀 → 知识增强 → 结构更新 → 下次推理更准」的认知闭环。借鉴 AgentLoop《AI Coding 的观测与科学降本》经验自进化（经验生命周期 + 有来源/有边界/有版本 + 效果回写，出处 URL 见插件 README 来源与致谢）。
-> 本文件是 `ainmm:ainmm-self-improving` skill 的方法论正文；项目侧机制由 `/ainmm:init` 生成的 collaboration-contract / memory-convention 骨架携带（SOP ② 注入 / ⑧ 提取钩子），**不新建项目 rules 文件、零新知识载体**（操作固化为能力载体，见 §5）。
+> 本文件是 `ainmm:ainmm-self-improving` skill 的方法论正文；项目侧机制由 `/ainmm:initialize` 生成的 collaboration-contract / memory-convention 骨架携带（SOP ② 注入 / ⑧ 提取钩子），**不新建项目 rules 文件、零新知识载体**（操作固化为能力载体，见 §5）。
 
 ## 0. 闭环全景与两环分工
 

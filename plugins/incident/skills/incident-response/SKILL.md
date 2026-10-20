@@ -71,9 +71,9 @@ Blameless 原则 + 完整模板 + 快速版（SEV3 用）见 [postmortem-templat
 
 ## 五、行动项沉淀（闭环，衔接 ainmm）
 
-复盘的终点不是文档，是规则更新（落点文件**存在则先读再追加防重复；不存在则跳过沉淀，并在报告里提示用户先跑 `/ainmm:init`——不擅自新建项目结构**）：
+复盘的终点不是文档，是规则更新（落点文件**存在则先读再追加防重复；不存在则跳过沉淀，并在报告里提示用户先跑 `/ainmm:initialize`——不擅自新建项目结构**）：
 
-- 模式类教训（「全量刷缓存会打挂下游」）→ 沉淀进项目 `.claude/rules/known-bad-patterns.md`（`/ainmm:init` 体系），下次 AI 写代码自动避坑
+- 模式类教训（「全量刷缓存会打挂下游」）→ 沉淀进项目 `.claude/rules/known-bad-patterns.md`（`/ainmm:initialize` 体系），下次 AI 写代码自动避坑
 - 长期记忆类（「备份窗口 02:00-03:00 有锁竞争」）→ 项目 `MEMORY.md`
 - Gate 类改进（「发布前必查连接池配置」）→ `.claude/rules/verification-gates.md`
 - 防复发动作（告警阈值/测试/检查项）按 P0 先落，文档后补

@@ -1,5 +1,5 @@
 ---
-description: 需求设计命令。主会话当产品负责人（PO）：调度产品经理（product-manager）分头脑暴写需求方案，汇总去重/择优定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm init 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
+description: 需求设计命令。主会话当产品负责人（PO）：调度产品经理（product-manager）分头脑暴写需求方案，汇总去重/择优定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm initialize 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
@@ -40,7 +40,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ### 1. 读文档库落点约定
 
-读 `.claude/rules/docs-convention.md`（存在则读/随 rules 自动加载，缺失跳过不凭记忆；旧版路径 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）——这是 `ainmm:init` 产的落点薄索引，决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm init（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
+读 `.claude/rules/docs-convention.md`（存在则读/随 rules 自动加载，缺失跳过不凭记忆；旧版路径 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）——这是 `ainmm:initialize` 产的落点薄索引，决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
 ### 2. 调度 PM 分头脑暴（主会话逐个 Agent 调）
 
@@ -88,4 +88,4 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - 调研支持：`agile-dev:general-agent`（兜底）——需求议题涉及「现有系统怎么做的/相关需求文档在哪」时，可先派它广搜取证再交 PM 脑暴（它只调研不产出需求文档，写需规仍归 PM）
 - 方法论：`product-design:product-design-method`（主会话做 PO 汇总定稿时加载）、`product-design:pm-prioritize`（排优先级按需）——PM/reviewer agent 自行加载各自 skill
 - 下一步：`/agile-dev:dev <specId>`（技术方案 + 编码 + 自检 + 部署 + 测试覆盖）
-- 文档库落点：`.claude/rules/docs-convention.md`（ainmm:init 产，仅敏捷需求流形态项目有）
+- 文档库落点：`.claude/rules/docs-convention.md`（ainmm:initialize 产，仅敏捷需求流形态项目有）

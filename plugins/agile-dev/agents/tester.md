@@ -34,12 +34,12 @@ color: green
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与 Gate4 判定要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆设计**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:init` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（Gate4 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:init`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆设计**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（Gate4 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:init 产）；MCP 不可见/图谱未建回退 Grep 项目既有测试，不硬等。
+2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产）；MCP 不可见/图谱未建回退 Grep 项目既有测试，不硬等。
 3. **逐条 AC 核对覆盖**：✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口；标注冗余。
 4. **若有缺口**：按业务场景组织新用例设计（对照 `pytest:pytest-api-dev` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则）。代码覆盖率债（行/分支覆盖非 AC 覆盖）不在本环节展开——指路 `jacoco:jacoco-autotest-loop`（本地覆盖率 CLI 补测闭环），如实记入遗留。
 5. **给质量门结论**：Gate4 过/不过 + 证据。

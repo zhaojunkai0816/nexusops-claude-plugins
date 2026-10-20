@@ -1,6 +1,6 @@
 # AGENTS.md / docs/ / MEMORY.md 上下文模板
 
-> init skill 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
+> initialize skill 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
 > 借鉴 AINMM 框架（ML1 已感知级）
 
 ## AGENTS.md 骨架（~100-200 行，地图而非手册）
@@ -64,7 +64,7 @@
 - 可端到端验证：<协议桥/网关入口，若有>
 ```
 
-> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。init 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（遵循既有知识库的项目按既有结构如实写）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表四组），需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（遵循既有知识库的项目按既有结构如实写）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表四组），需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
 
 > **仓库布局段（仅多模块工作区形态）**：根 git + sibling 独立 git 子仓的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块目录 ↔ 技术栈 ↔ 职责 + 「跨模块知识在本工作区 docs/」分流说明），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。单仓项目不增设。
 
