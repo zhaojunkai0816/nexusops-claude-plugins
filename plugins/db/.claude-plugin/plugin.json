@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "db",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "数据库设计与迁移方法论 skill：schema 设计（选型矩阵/范式 vs 反规范化/索引策略/多租户三模式）+ 产出物组织（知识/工程分层：知识库放设计按业务域拆分、可执行 DDL 归工程侧不进知识文档、字段字典单一真相源、空库不预铺迁移体系）+ 零停机迁移（Expand-Contract 三阶段/NOT NULL 安全加列/Blue-Green 双写/分批回填/回滚脚本，PG 与 MySQL 差异注明）。补 agile-dev:architect 数据层深度，方案导向不直接执行",
   "author": {
     "name": "zhaojunkai"
