@@ -95,6 +95,11 @@
 - ✅ 跨层调用迁调用方到上层侧，底层不依赖上层
 - **为什么**：Maven 模块依赖单向（底层是被依赖方），反向引用会循环依赖、编译失败。底层要保持无业务语义。DDD 分层详见 `java:ddd-code-style`。
 
+### DDD 四层 pom 照抄调用链（domain→infra 成环，P0）
+- ❌ 多模块项目把 pom 依赖照调用链写成 `web→biz→domain→infra`（domain 模块依赖 infra 模块、infra 零依赖）
+- ✅ 编译依赖：web→biz→domain、**infra→domain**（infra 实现 domain 的 Repository 接口必须依赖它）；web（启动模块）依赖 biz+domain+infra 组装；domain 零兄弟依赖
+- **为什么**：「domain 调 infra」是运行时经接口的调用方向，不是编译依赖方向——RepositoryImpl 在 infra `implements` domain 的接口，infra 看不见 domain 就编译不过，补依赖又与 domain→infra 成环。两个方向的完整正误对照见 `java:ddd-code-style` 的 references/module-dependency.md。
+
 ## Spring / WebFlux / 网关
 
 ### 网关 WebFlux 必须排除 tomcat-embed-core

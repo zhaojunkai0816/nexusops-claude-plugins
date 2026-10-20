@@ -10,14 +10,14 @@ user-invocable: false
 
 ## 一、DDD 四层落地
 
-后端按 web / biz / domain / infra 四层组织，依赖单向：web → biz → domain → infra。
+后端按 web / biz / domain / infra 四层组织。**调用方向** web → biz → domain ⇢ infra（⇢ = 经 Repository 接口多态，依赖倒置）；**编译依赖方向** web → biz → domain，**infra → domain**（infra 实现 domain 接口必须依赖它；禁 domain→infra——多模块下成环编译不过）。
 
 | 层 | 职责 | 禁止 |
 | --- | --- | --- |
 | **web** | Controller、入参校验、响应组装 | 业务逻辑 |
 | **biz** | 业务编排、调用 domain 服务、事务边界 | 直接碰 infra |
-| **domain** | 领域服务、业务规则、Repository 接口 | 依赖 web |
-| **infra** | Repository 实现、外部调用、DB | 业务规则 |
+| **domain** | 领域服务、业务规则、Repository 接口 | 依赖 web、依赖 infra |
+| **infra** | Repository 实现、外部调用、DB | 业务规则、依赖 biz |
 
 判定口诀：**业务逻辑下沉到 biz/domain，web 只做协议适配，infra 只做技术实现。** 某段逻辑放哪层有疑问时，问「换掉 HTTP 协议这段逻辑还在不在？在 → biz/domain；不在 → web」。
 

@@ -22,7 +22,7 @@ infra 层每个聚合一个 `repo/` 包，含四件套：
 └── repository/XxxRepositoryImpl.java  @Repository，注入 XxxService 查库，对外暴露领域 Entity
 ```
 
-> Repository 接口（`XxxRepository`）定义在 domain 层（依赖倒置：domain 定义"要什么数据"，infra 实现"怎么拿"），RepositoryImpl 在 infra 实现它。
+> Repository 接口（`XxxRepository`）定义在 domain 层（依赖倒置：domain 定义"要什么数据"，infra 实现"怎么拿"），RepositoryImpl 在 infra 实现它——因此 Maven 多模块下是 **infra 模块依赖 domain 模块**（不是 domain 依赖 infra，那会和 implements 成环编译不过）；两个方向的正误对照见 [`module-dependency.md`](module-dependency.md)。
 
 ## 二、核心原则：RepositoryImpl 用 IService 查库，不直接用 Mapper
 
