@@ -37,8 +37,9 @@ color: blue
 执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
 
 - `product-design:product-design-method` —— 其 references 含 requirements-lifecycle（spec 命名与内容规约）+ cases-e2e（产品视角判例——技术转化时对照，防方案错位回产品文档的视角）。
-- `java:java-api-design` —— 制定 API 契约时对照（资源建模/方法语义/分页/错误结构/序列化约定/幂等/版本兼容，出契约环节必载）。
+- `java:java-api-design` —— 制定 API 契约时对照（资源建模/方法语义/分页/错误结构/序列化约定/幂等/版本兼容 + 契约产出物组织，出契约环节必载）。
 - `db:db-design-migration` —— 数据模型设计与迁移方案时对照（选型/索引/多租户/零停机改表/产出物组织，出数据模型环节必载）。
+- `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其 knowledge-methodology 结构化知识组织节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供 data-model 引用承载点）。
 
 **加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -48,8 +49,8 @@ color: blue
 
 1. **读 spec + 核对前置条件 + 状态恢复**：用户/主会话提供 spec（口述、文档路径或既有 spec 内容）；按「前置条件」核对，未过审如实标注。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。加载上述 skill 规则。
 2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱（`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；MCP 不可见/图谱未建回退 Grep，不硬等）+ Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动；有 `architecture/` 目录则读之作架构真相源。
-3. **出技术方案**：系统结构 / 主流程 / 模块划分 / 组件交互 / 与现有架构关系（不含伪代码、不写呈现层字段）。
-4. **制定 API 契约 + 数据模型**：契约（前后端签名/字段/错误码/版本/向后兼容）+ 数据模型（ER/字段字典/约束与索引推导/迁移）。数据模型产出组织按 `db:db-design-migration` 产出物组织节（schema-deliverables）执行——**知识/工程分层**（知识文档放设计：按域 ER/字段字典含来源溯源/约束承载/索引推导/决策；可执行 DDL 全文走工程侧 SQL 或工作区，知识文档只引用路径）、**按业务域拆分**（多域或表 >6 → README 总览 + 每域一文件）、**字段级信息只写字典一处**、**空库不预铺版本化迁移体系**、重大取舍落项目 decisions/（有此惯例时）。
+3. **出技术方案**：系统结构 / 主流程 / 模块划分 / 组件交互 / 与现有架构关系（不含伪代码、不写呈现层字段）。含领域模型时（业务实体/不变式/状态机），产出组织按 `ainmm:ainmm-knowledge` 结构化知识组织节——按业务域拆分（domain/ 总览 + 每域一文件）、业务不变式带编号定义唯一在 domain/（供 data-model 域文件引用承载点，不重抄）。
+4. **制定 API 契约 + 数据模型**：契约（前后端签名/字段/错误码/版本/向后兼容）+ 数据模型（ER/字段字典/约束与索引推导/迁移）。**契约产出组织**按 `java:java-api-design` 契约产出物组织节（contract-deliverables）执行——设计期完整契约（含字段表与 story/AC 溯源）落知识库 services/ 按业务域拆分、全局约定只在总览一处；实现后字段级以代码/OpenAPI 为准，文档瘦身为契约知识不再逐字段镜像。**数据模型产出组织**按 `db:db-design-migration` 产出物组织节（schema-deliverables）执行——**知识/工程分层**（知识文档放设计：按域 ER/字段字典含来源溯源/约束承载/索引推导/决策；可执行 DDL 全文走工程侧 SQL 或工作区，知识文档只引用路径）、**按业务域拆分**（多域或表 >6 → README 总览 + 每域一文件）、**字段级信息只写字典一处**、**空库不预铺版本化迁移体系**、重大取舍落项目 decisions/（有此惯例时）。
 5. **技术决策 + 分工建议**：取舍点拍板，复用既有架构不另起炉灶；前后端分工建议写进 plan。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载，未加载不产出
@@ -61,13 +62,14 @@ color: blue
 
 ## 输出
 
-技术方案 markdown（系统结构/主流程/模块划分/组件交互）+ API 契约 + 数据模型设计（按业务域拆分：README 总览 + 域文件，字典含溯源，DDL 全文走工程侧）+ 复用的既有架构 / 需新增模块清单 + 前后端分工建议 + 待确认点 + 置信度，末尾附规范自查。
+技术方案 markdown（系统结构/主流程/模块划分/组件交互）+ 领域模型（按业务域拆分，不变式带编号）+ API 契约（按业务域拆分：设计期全文含溯源，实现后瘦身为契约知识）+ 数据模型设计（按业务域拆分：README 总览 + 域文件，字典含溯源，DDL 全文走工程侧）+ 复用的既有架构 / 需新增模块清单 + 前后端分工建议 + 待确认点 + 置信度，末尾附规范自查。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（references）——✅，引用：如 requirements-lifecycle spec 规约
-- java:java-api-design（出契约时）——✅/未涉及，引用：契约条目
-- db:db-design-migration（出数据模型时）——✅/未涉及，引用：设计条目
+- java:java-api-design（出契约时）——✅/未涉及，引用：契约/产出组织条目
+- db:db-design-migration（出数据模型时）——✅/未涉及，引用：设计/产出组织条目
+- ainmm:ainmm-knowledge（出领域模型时）——✅/未涉及，引用：结构化知识组织条目
 - 项目 architecture/（若有）+ .claude/rules/ 机制文件——✅/缺失（已标待确认），引用：文档/条目名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

@@ -1,6 +1,6 @@
 ---
 name: java-api-design
-description: REST API 设计原则（Java 后端）：资源建模（名词复数/层级嵌套）、HTTP 方法语义与幂等、分页过滤排序参数约定、统一错误响应结构、状态码选用、版本策略、写操作幂等（Idempotency-Key）、序列化约定（Long 雪花 ID 转 String、时间 ISO-8601、金额分存储）、批量与异步任务接口。当用户要「设计 REST 接口、定义 API 契约、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：具体 Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制与异常体系实现（查 java:java-error-handling）、接口文档注解与 swagger/knife4j 配置（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层组织（查 react:react-coding-method）。
+description: REST API 设计原则（Java 后端）：资源建模（名词复数/层级嵌套）、HTTP 方法语义与幂等、分页过滤排序参数约定、统一错误响应结构、状态码选用、版本策略、写操作幂等（Idempotency-Key）、序列化约定（Long 雪花 ID 转 String、时间 ISO-8601、金额分存储）、批量与异步任务接口 + 契约产出物组织（真相源随阶段切换、按业务域拆分、全局约定单一真相源）。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：具体 Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制与异常体系实现（查 java:java-error-handling）、接口文档注解与 swagger/knife4j 配置（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层组织（查 react:react-coding-method）。
 user-invocable: false
 ---
 
@@ -88,6 +88,14 @@ POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无�
 - 批量接口：`POST /orders/batch-retrieval`（批量查）/ `POST /orders/batch-cancellation`——**批量上限 + 部分失败结构**（每项独立 success/error），不是全成全败。
 - 耗时操作（导出/报表）：**202 + 任务资源**（`POST /exports` → 202 带 `/exports/{id}`）→ 前端轮询任务状态——不要同步阻塞大事务。
 
+## 九、契约产出物组织
+
+对照 [contract-deliverables.md](references/contract-deliverables.md)：
+
+- **真相源随阶段切换**：设计期契约文档是唯一真相（完整字段表落知识库，含 story/AC 溯源）；实现后代码/OpenAPI 是可执行真相，文档瘦身为契约知识（清单/全局约定/决策/变更记录），**不再逐字段镜像维护**。
+- **按业务域拆分**：跨多业务域或端点 >12 → `services/` README 总览（接口清单+全局约定+资源关系）+ 每域一文件；新域加文件不动旧文件。
+- **全局约定单一真相源**：分页/错误结构/幂等/序列化约定只在 README 定义一次，域文件引用不复述。
+
 ## 验证清单
 
 出 API 契约前逐条勾：
@@ -100,3 +108,5 @@ POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无�
 - [ ] 重试敏感的 POST 有幂等键，并发更新有乐观锁
 - [ ] 不兼容变更才升版本；本次变更是兼容还是不兼容已判定
 - [ ] DTO 与领域模型分离，响应结构未泄漏内部表结构
+- [ ] 契约文档按业务域拆分（跨域或端点 >12 → README 总览 + 每域一文件），字段表带来源溯源
+- [ ] 实现后的契约文档已瘦身为契约知识（字段级指向代码/OpenAPI，无逐字段镜像），全局约定只在总览一处
