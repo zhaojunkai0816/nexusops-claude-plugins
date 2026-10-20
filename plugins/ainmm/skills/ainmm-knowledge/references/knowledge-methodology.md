@@ -54,7 +54,7 @@
 - 动链路 → flows/（场景如何落到 API/消息/数据）
 - 动接口 → services/（对外契约，改契约先看调用方）
 - 问为什么 → decisions/（历史决策与兼容原因，勿凭代码臆断业务规则）
-- 查依赖 → infrastructure/（缓存/MQ/中间件使用设计；表结构定义在 data-model/（应用设计组），未勾组三时才落这）
+- 查依赖 → infrastructure/（缓存/MQ/中间件使用设计；表结构知识文档在 data-model/（应用设计组，可执行 DDL 归工程侧），未勾组三时才落这）
 - 找原始资料 → references/
 ```
 

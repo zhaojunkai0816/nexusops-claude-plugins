@@ -72,7 +72,7 @@
 | --- | --- | --- |
 | `architecture/` | 系统架构/模块划分/技术选型 | 后端应用/平台 |
 | `design/` | 核心方案详设（状态机/流程/接口契约） | 有核心机制要详设 |
-| `data-model/` | 数据模型与表结构定义（DDL/ER/字段字典；与组一 `infrastructure/` 的边界——表结构归这，中间件使用设计归那，两组同勾不重复放） | 有 DB schema |
+| `data-model/` | 数据模型知识（按业务域 ER/字段字典/约束与索引推导/决策；可执行 DDL 归工程侧 DB 脚本不进知识库，对齐 db:db-design-migration 产出物组织；与组一 `infrastructure/` 的边界——表结构归这，中间件使用设计归那，两组同勾不重复放） | 有 DB schema |
 | `ops/` | 部署/运维/配置说明 | 有 `deploy/`、运维脚本 |
 
 - **AGENTS.md 目录段片段**（按实际建目录列）：`architecture/ 架构 · design/ 详设 · data-model/ 数据模型 · ops/ 部署运维`。

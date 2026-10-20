@@ -1,6 +1,7 @@
 # 零停机迁移详解
 
-> db-design-migration SKILL.md 二的展开。示例以 PostgreSQL 为主，MySQL 差异逐处注明。
+> db-design-migration SKILL.md 三的展开。示例以 PostgreSQL 为主，MySQL 差异逐处注明。
+> 适用边界：本参考纪律适用于「**有迁移工具 / 有存量数据**」的演进场景——全新空库初建不适用（一个 DDL 文件直接建库，不预铺版本化迁移体系，见 [schema-deliverables.md](schema-deliverables.md)）。
 
 ## 铁律：Expand-Contract 两版上线
 
