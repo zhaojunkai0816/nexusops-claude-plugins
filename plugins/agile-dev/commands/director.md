@@ -38,12 +38,13 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
    - 兜底调研/搜索/编码任务 → 上面都不匹配时派 `agile-dev:general-agent`：大代码库搜索（找代码/配置/模式在哪，CRG 图谱优先）/ 多文件分析（理解系统架构怎么串）/ 跨文件取证的复杂问题调研 / 多步执行任务 / 无专职开发代理的编码（Java/React 之外的语言、脚本、配置改动，由它 Edit/Write 兜底）。**兜底是最后一项，不是第一项**——先判专职角色，都落不上才派它；已知确切路径的单文件读取直接 Read 更快，别派它
    - 已有定稿需规按 specId 定位：`docs/requirements/` 下 `story-<specId>.md`（fallback `.claude/specs/<specId>/spec.md`），找不到 → 问用户不臆造
 4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行。
-5. **门控**：product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链与 dev 入口补审同此环）；product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审；tester Gate4 不绿 → 不交付，缺口反馈。
+5. **门控**：product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链与 dev 入口补审同此环）；product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）；tester Gate4 不绿 → 不交付，缺口反馈。
 6. **部署确认**（不可逆操作）：按「你的职责·不可逆操作确认」执行；未确认则跳过部署并在交付汇总标注 pending。
 7. **交付前自查门**：逐条自查，任一不过不放行——
    - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
    - 走过的每棒门控 verdict 齐全（product-reviewer / architect / product-spec-reviewer / code-reviewer / tester），FAIL/block 都处理过
    - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
+   - 敏感路径改动（八类，同 /agile-dev:dev 风险分级人审清单）已停下等用户拍板，未默认放行
    - 拿不准的点全在待确认点里，无臆造
 8. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径）、部署确认状态、待确认点、置信度。
 

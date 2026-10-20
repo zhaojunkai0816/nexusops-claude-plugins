@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规已过 product-reviewer 评审含业务规则，未过先补审）→ architect 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门：漏做/多做/走样，FAIL 返工重审 → code-reviewer 工程质量门：block 返工）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规已过 product-reviewer 评审含业务规则，未过先补审）→ architect 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门：漏做/多做/走样，FAIL 返工重审 3 轮上限 → code-reviewer 工程质量门：block 返工、重审只核上轮+新增 diff）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）→ 风险分级人审（敏感路径用户拍板）+ 交付汇总（每个变更带如何回退）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|all] [--skip-deploy]"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---
@@ -52,11 +52,11 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 **4a. product-spec-reviewer 合规门（Agent 调 agile-dev:product-spec-reviewer）**
 
-投喂：需规 story + plan 全文 + 编码改动清单（不让 agent 自己找文件，见执行规则 6）。产出 Missing / Extra / Deviation 三张清单，结论 **FAIL** → 把清单喂回对应 developer 返工（补漏/删多余/改走样）→ **重审**（重审只核上轮问题点 + 抽查修复未引入新 Extra）。PASS 才进 4b。落 `.claude/specs/<specId>/check_reports/spec-review.md`。
+投喂：需规 story + plan 全文 + 编码改动清单（不让 agent 自己找文件，见执行规则 6）。产出 Missing / Extra / Deviation 三张清单，结论 **FAIL** → 把清单喂回对应 developer 返工（补漏/删多余/改走样）→ **重审**（重审只核上轮问题点 + 抽查修复未引入新 Extra）。PASS 才进 4b。落 `.claude/specs/<specId>/check_reports/spec-review.md`。同一合规问题返工重审最多 **3 轮**，仍 FAIL 停下问用户（多半是 spec 内部矛盾或方案要重议，不是改代码能解）。
 
 **4b. code-reviewer 质量门（Agent 调 agile-dev:code-reviewer）**
 
-审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。落 `.claude/specs/<specId>/check_reports/code-review.md`。
+审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。**重审收敛**：只核上轮问题点修复验证 + 新增 diff，不重复报已报问题（pre-existing 存量问题单列不计入）；同一段代码审改最多 **3 轮**，仍 block 停下问用户，不无限烧轮次。落 `.claude/specs/<specId>/check_reports/code-review.md`。
 
 ### 5. devops-engineer：部署/健康（--skip-deploy 跳过）
 
@@ -68,7 +68,14 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ### 7. 输出交付汇总
 
-各阶段结论（前置校验/补审 verdict（若有）、plan 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。
+各阶段结论（前置校验/补审 verdict（若有）、plan 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
+
+**风险分级人审（按改动内容定档，不按提出人）**：自动化门全绿后按改动触达面定档——
+
+- **敏感路径（必须用户确认后才算交付）**：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API（八类敏感面，与 code-reviewer 的 security 必载清单同一份定义、改一处两处同步）；
+- **低风险（门全绿即过，汇总告知）**：纯新增文件、文案/样式、配置新增、内部工具调整。
+
+敏感路径改动即使全绿也**停下来等用户拍板**，不默认放行。
 
 ## 执行规则
 
@@ -78,7 +85,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
 5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 plan→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
 6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、plan、任务分解、上轮审查清单），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
-7. **返工闭环**：评审发现问题 → 喂回**同一个** developer 修（不是换人/不是主会话顺手修）→ 原审查 agent **重审**——跳过重审等于没审。
+7. **返工闭环**：评审发现问题 → 喂回**同一个** developer 修（不是换人/不是主会话顺手修）→ 原审查 agent **重审**——跳过重审等于没审。**3 轮上限**：同一问题审改 3 轮仍不过 → 停下问用户（多半方案要重议），不开第 4 轮。**判例记录（评审 eval 埋点，不阻塞）**：重审通过后在对应 check_reports 末尾追加「判例记录」小节，本轮每个 finding 一行：摘要 + 处置（修复后通过 / push back 成立 / 存疑未决）+ 轮次——这是评审 eval 集的原始样本（修复后通过=正样本，push back 成立=噪音负样本），被动积累，供 reviewer skill/prompt 变更后回放对比。
 
 ### Red Flags（出现即停，纠正后再走）
 
@@ -88,6 +95,8 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 - 并行调度多个 developer 改同一模块（冲突）
 - subagent 报「找不到需规」却不追问、凭想象继续
 - 修复后不重审直接进下一阶段
+- 同一问题返工超 3 轮还在烧轮次、不升级问用户
+- 敏感路径改动门全绿后不等用户确认就算交付
 
 ## 相关
 

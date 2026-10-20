@@ -45,3 +45,4 @@ user-invocable: true
 
 - §6 反馈建议 → 用户确认 → 在 **nexusops-plugins 仓库**改 skill description（两段式边界写法）/ 调反模式分级（P0/P1/P2）/ 合并下线死 skill → `plugin.json` + `marketplace.json` 版本同步 → push 后重启 Claude Code 生效。
 - 观测闭环（hook 采集 + 全局台账 + 确定性报告 + 反馈调优）是 **D5 自进化 12-16 分 / ML4 量化级** 的证据——有没有台账、有没有报告，评估分支据此打分。
+- 评审质量旁路指标（评审轮次 rounds-to-pass / 误报率 / 判例分级）出自各项目 `.claude/specs/<specId>/check_reports/` 的「判例记录」（agile-dev dev 命令返工闭环落盘），**不进全局台账、obs-report.py 不统计**——要分析按判例记录单独汇总，别在台账/报告里找。

@@ -79,7 +79,7 @@
 4. 高风险函数逐个 `query_graph_tool(pattern="tests_for", target=<函数>)` 核测试覆盖。
 5. 输出按高/中/低风险分组：改了什么、为什么要紧、测试覆盖状态、建议修复 + 合并建议。给未测改动建议具体测试用例。
 
-完整审查方法论（对抗性独立会话/精确 diff/双视角）用 `code-review:code-review`；本工作流是它「拿上下文」环节的图谱执行。
+完整审查方法论（对抗性独立会话/精确 diff/双视角）用 `code-review:code-review-method`；本工作流是它「拿上下文」环节的图谱执行。
 
 ## 工作流五：PR/分支审查（review-pr）
 
