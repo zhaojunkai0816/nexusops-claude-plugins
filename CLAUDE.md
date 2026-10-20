@@ -20,6 +20,7 @@ nexusops-plugins/
 │   ├── .claude-plugin/plugin.json     # 插件清单
 │   └── hooks/ 或 skills/ 或 commands/ # 插件组件
 ├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
+├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，过时即删——见 rules 保鲜规范）
 └── .claude/plans|todo|skills/         # 本地工作产物（不参与运行）
 ```
 
@@ -72,6 +73,7 @@ nexusops-plugins/
 - `.claude/rules/plugin-development.md`：仓库布局、插件形态、第三方开源 skill 收录（单独插件 + upstream.json + scripts/upstream.py 同步）、配置与凭据分离、hook 失败静默 exit 0、提交规范、红线。
 - `.claude/rules/plugin-config.md`：配置两种载体——简单标量凭据用 `~/.claude/.env`（bash source）；复杂结构用项目根 `.claude/<plugin>.yaml`（Python pyyaml）。都禁 frontmatter、禁进 git。
 - `.claude/rules/known-bad-patterns.md`：写 skill/agent 的反模式——通用方法论 skill 自包含不读项目本地 rules、不硬编码具体项目业务名、description 带触发词、SKILL.md <500 行、hook 静默、同名 agent 靠命名空间区分不删、交付链用 command 编排不用 workflow 脚本。
+- `.claude/rules/memory-and-decisions-hygiene.md`：记忆与决策保鲜——过时/无用直接删除不留 deprecated 挂置、删后同步改根 MEMORY.md 与 docs/README.md 索引、新裁定落 ADR（docs/decisions/）不只写记忆。
 
 ## 代码访问
 
