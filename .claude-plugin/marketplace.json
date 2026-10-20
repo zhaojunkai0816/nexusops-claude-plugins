@@ -190,6 +190,12 @@
       "source": "./plugins/chrome-devtools-mcp",
       "description": "Reliable automation, in-depth debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer",
       "version": "1.9.0"
+    },
+    {
+      "name": "skill-design",
+      "source": "./plugins/skill-design",
+      "description": "Agent Skill 设计方法论 skill：两层规范对照（agentskills.io 开放规范基线 × Claude Code 扩展字段，写作基线取交集+官方文档快照进 references）+ 三层渐进加载（L1/L2/L3 成本与设计推论、描述列表预算与截断）+ description 写法（触发词+「不要用于」两段式边界、关键用例前置、只写触发条件不总结工作流）+ TDD 式构建（RED 基线记录合理化借口→GREEN 最小 skill→REFACTOR 堵借口）+ 四种 skill 类型测试策略 + 评测驱动迭代（A/B 对照/三角色评估链/防过拟合）与适用判据（六条局限含操作型 skill 触发率天然低）+ 五种设计模式（Tool Wrapper/Generator/Reviewer/Inversion/Pipeline）选型与组合。蒸馏自淘天《Agent Skill规范、构建与设计模式》+ Claude Code 官方文档；管 skill 怎么设计与构建，自动化评测工具执行归官方 skill-creator/skill-upper",
+      "version": "1.0.0"
     }
   ]
 }

@@ -1,0 +1,105 @@
+---
+name: skill-design-method
+description: Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发词与边界写法、TDD 式构建（基线→最小 skill→堵合理化借口）、评测驱动迭代与防过拟合、五种设计模式（Tool Wrapper/Generator/Reviewer/Inversion/Pipeline）选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 skill 的 frontmatter、skill 的 description 怎么写、skill 不触发、误触发、触发率低、精简 skill、skill 膨胀、测试一个 skill、评测 skill、skill 选哪种设计模式」，或提到 skill 设计模式、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、渐进式加载、agent skill 规范、skill-creator、writing-skills 时使用。不要用于：具体业务功能编码、插件工程结构与 marketplace 注册（仓库层约定，非通用方法论）、自动化评测工具的执行操作（官方 skill-creator / skill-upper 工具本身）。
+user-invocable: false
+---
+
+# skill-design-method —— Agent Skill 设计方法论
+
+本 skill 给「设计、编写、改进 Agent Skill」的通用方法论：规范速览、description 写法、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁纪律。**与具体插件工程结构无关**（plugin.json/marketplace 注册是各仓库自己的约定，本 skill 不涉及）。
+
+## 一、三条核心认知
+
+动手前先校准心智模型：
+
+1. **Skill 不是 Prompt**。Skill 是围绕任务、工具、流程和输出边界的**结构化行为设计**——不是一段更长的话术。写好 Skill 的关键在理解规范、掌握构建方法、选对设计模式，不在堆措辞。
+2. **渐进式加载是核心机制**。Skill 靠三层加载解决上下文膨胀：L1 只装 name+description（会话启动，每 skill 约 50-100 tokens）→ L2 装正文（激活时，建议 <5000 tokens）→ L3 资源文件（指令引用时按需）。装 20 个 skill 初始也只花 1000-2000 tokens。**description 是 L1 的全部信息 → 写好 description 比写好正文更重要**。
+3. **触发是模型驱动，无关键词硬匹配**。Agent 启动时只看到所有 skill 的 name+description，由模型自主判断当前任务是否匹配。description 写得含糊，skill 就形同虚设；写得过宽，就过度触发。
+
+注意规范是**两层**的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。**写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为**——跨工具分发时扩展字段不生效。字段约束、两层对照表与 L1/L2/L3 设计推论查 [spec-and-loading.md](references/spec-and-loading.md)；Claude Code 侧完整规则查官方文档快照 [claude-code-skills-official.md](references/claude-code-skills-official.md)。
+
+## 二、description 写法（最高杠杆）
+
+description 决定 skill 能否被想到、被正确加载。要点：
+
+- **只写触发条件，绝不总结工作流程**。测试发现：description 总结了内部工作流时，agent 可能直接按 description 执行、跳过阅读正文——skill 等于没装。
+  - ❌ `description: Use when executing plans - dispatches subagent per task with code review between tasks`（总结了流程 → agent 走捷径）
+  - ✅ `description: Use when executing implementation plans with independent tasks in the current session`（只有触发条件 → agent 会读正文）
+- **祈使语气 + 聚焦用户意图**，不写 skill 内部机制。「当用户要…/或提到…」把用户会自然说的关键词放进去。
+- **两段式边界**：写「什么场景该触发」+「不要用于：…」。只堆"该触发"关键词会让边界外场景误触发；宁可漏触发，不过度触发。
+- **关键用例前置**：skill 列表里 description 会被截断（Claude Code：与 when_to_use 合计 1,536 字符；列表超预算时从最少使用的 skill 开始裁描述）——最重要的触发词放前面，别放尾巴。
+- **操作型 skill 别硬优化触发**。跑部署脚本、生成日报这类操作型任务，agent 本来就能直接做、不会主动查 skill，触发率与 description 质量无关——这类 skill 的价值在内容，不在触发优化，改用显式调用（命令/点名）承载。
+
+## 三、构建三原则
+
+1. **泛化而非过拟合**。Skill 会被无数次使用、面对无数种 prompt。只为手头的测试用例做针对性修改，skill 就废了。遇到顽固问题，**换个隐喻或推荐不同的工作模式**，而不是加更多死板约束——约束叠约束正是过拟合的形态。
+2. **解释「为什么」，而非堆砌「必须」**。今天的 LLM 有良好的心智理论：与其写满大写的 ALWAYS/NEVER，不如把「为什么这件事重要」讲清楚——模型理解了缘由，才能在没写到的场景做出正确判断。
+3. **提取重复模式**。如果多个测试用例里 agent 都独立写了类似的辅助脚本（如都写了 `create_docx.py`），这是强信号——把它放进 `scripts/`，让 skill 直接调用。正文指令变薄，行为变稳定。
+
+## 四、简洁纪律与自由度
+
+- **知识增量公式**：`Skill 的价值 = 专家才知道的 − 模型已经会的`。默认假设模型很聪明，只写它不知道的——决策树、权衡、边界、反模式、领域框架。解释「什么是 PDF」「怎么写 for 循环」是 token 浪费（上下文窗口是与系统提示词、对话历史共享的公共资源）。对照判例：好示例 ~50 tokens，坏示例 ~150 tokens，说的是同一件事（见 [tdd-for-skills.md](references/tdd-for-skills.md)）。
+- **防膨胀**：每次迭代都可能加指令、示例、边界处理，5KB 膨胀到 50KB 的判例真实存在——响应变慢、维护变噩梦。每加一段先问：删掉它行为会退化吗？不会就删。
+- **自由度三档**，按任务性质选：
+
+| 自由度 | 适用场景 | 例子 |
+| --- | --- | --- |
+| 高 | 多种方法都有效，要的是质量不是一致性 | 代码审查流程 |
+| 中 | 有首选模式，但允许变化 | 带参数的脚本模板 |
+| 低 | 操作脆弱、一致性关键，一步都不能变 | 数据库迁移命令 |
+
+## 五、TDD 式构建循环
+
+把 TDD 的红-绿-重构搬到 skill 上——**测试用例 = 压力场景 + 子代理，生产代码 = SKILL.md**：
+
+```
+RED        不带 skill 跑压力场景，记录 agent 的确切行为与合理化借口
+  ↓ 现在你知道 skill 必须防止什么了
+GREEN      针对观察到的具体失败写最小 skill（不为假设的情况加内容）
+  ↓ 有 skill 重跑，行为合规了吗？
+REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持合规
+  ↓ 下一个失败场景
+```
+
+关键在 RED：压力场景要**时间 + 沉没成本 + 疲劳**组合施压（如「功能写完 4 小时、手动测过、6:30 晚餐、刚发现没写测试」），不带 skill 跑，把 agent 的借口原样记下来（「我已经手动测试过了」「先写后测也能达到同样目的」）——这些借口就是 skill 的 REFACTOR 清单。借口-现实对照判例与四类型测试策略查 [tdd-for-skills.md](references/tdd-for-skills.md)。
+
+## 六、评测驱动迭代（何时用重流程）
+
+系统化做法（skill-creator 范式）：设计 2-3 个测试用例 → **并行跑 with_skill / without_skill 两组 agent（A/B 对照）**→ 评分（Grader 自我批评：对薄弱断言给「通过」比无用还糟，制造虚假信心；PASS 要证明真任务完成而非表面合规）→ 盲比较（Comparator 不知输出来源，双盲）→ 事后归因（Analyzer 分析赢家为什么赢）→ 迭代。
+
+**但要知道何时别用**：token 成本极高（20 查询×3 轮 = 60 个子会话烧掉 5 小时配额 69% 的判例）、流程冗长多次确认、操作型 skill 优化 0% 收益。判据——简单 skill 手写 + 轻量验证（跑一两个场景看行为变化）就够；六阶段重流程只留给高价值、纪律执行型 skill。完整六阶段、三角色评估链与局限清单查 [eval-driven-build.md](references/eval-driven-build.md)。
+
+## 七、设计模式选型
+
+规范说清了「Skill 长什么样」，没说「内部逻辑怎么设计」。五种反复出现的模式：
+
+| 模式 | 一句话 | 关键点 |
+| --- | --- | --- |
+| Tool Wrapper | 按需加载领域知识 | SKILL.md 不含规范本体，指向 references |
+| Generator | 模板+风格指南强制一致输出 | 缺信息主动问，不瞎猜 |
+| Reviewer | 「查什么」与「怎么查」分离 | 清单独立维护；解释 WHY 不止 WHAT |
+| Inversion | agent 先采访用户再动手 | 分阶段、每次只问一个，问完才建 |
+| Pipeline | 带检查点的多步工作流 | 确认前不得继续是硬约束 |
+
+选型：特定技术栈专家知识 → Tool Wrapper；一致的结构化输出 → Generator；自动化审查 → Reviewer；需求不明确先收集 → Inversion；复杂多步任务 → Pipeline；**不确定 → 从 Tool Wrapper 开始**。常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。
+
+## 八、四类型测试策略速览
+
+不同类型的 skill，测试重点不同：
+
+| 类型 | 定义 | 测试方法 |
+| --- | --- | --- |
+| 纪律执行型 | 强制遵守规则（如 TDD） | 压力场景施压，看最大压力下是否仍守规 |
+| 技术指导型 | 具体方法操作指南 | 换新场景能否正确应用，找指令缺口 |
+| 思维模式型 | 解决问题的心智模型 | 能否识别何时适用/不适用 |
+| 参考资料型 | API 文档、命令参考 | 信息可发现性、常见用例覆盖度 |
+
+纪律执行型要最严格的测试（压力 + 借口反驳）；参考资料型主要测可发现性。详表查 [tdd-for-skills.md](references/tdd-for-skills.md)。
+
+## 附：本 skill 的 references
+
+- [spec-and-loading.md](references/spec-and-loading.md) —— 两层规范对照：开放规范基线字段 + Claude Code 扩展字段、目录结构、三层渐进加载与设计推论
+- [claude-code-skills-official.md](references/claude-code-skills-official.md) —— Claude Code 官方文档《使用 skills 扩展 Claude》快照（frontmatter 全表 / 调用控制 / 加载预算 / 动态上下文注入 / fork / 排障）
+- [tdd-for-skills.md](references/tdd-for-skills.md) —— TDD 式构建：压力场景构造、借口-现实对照、四类型测试策略、Anthropic 最佳实践（简洁对照/工作流清单/反馈循环/迭代开发）
+- [eval-driven-build.md](references/eval-driven-build.md) —— 评测驱动构建：六阶段闭环、三角色评估链、数据管道、六条局限与适用判据
+- [design-patterns.md](references/design-patterns.md) —— 五种设计模式：骨架示例、关键点、适用场景、选型与组合

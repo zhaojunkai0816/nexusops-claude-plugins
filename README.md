@@ -38,6 +38,7 @@ NexusOps 团队的 Claude Code 插件 marketplace。参考阿里端到端交付 
 | [product-design](plugins/product-design/) | （纯方法论，无 agent） | product-design-method（+ requirements-lifecycle/cases-e2e 2 个 ref，串联 pm- 系列产出工作流）+ pm-prd（写 epic `_index.md`）/ pm-story-split（拆 `story-*.md`，对齐三层体系）/ pm-brainstorm / pm-prioritize |
 | [jacoco](plugins/jacoco/) | （纯 skill，无 agent） | **内置** `lib/nexusops-jacoco.jar` + `bin/nexusops-jacoco`；skills：jacoco（采集四档 + ratchet）+ jacoco-cli（CLI 细节）+ jacoco-autotest-loop（补测闭环：循环/ROI/`.autotest-loop/` 工作区，skill 下挂 scripts + references + assets 脚手架；原独立插件 autotest-loop 已并入） |
 | [python](plugins/python/) | （纯方法论，无 agent） | python-formatting（代码格式化四件套 black+isort+flake8+pre-commit：black 唯一真相源/行宽三处一致防打架/isort profile=black/flake8 冲突规则让路与中文 docstring 放宽/import 三段排序/格式化验证门禁 Gate1，+ 配置全文模板/门禁排障 2 个 ref，提炼自 bosssoft-autotest 格式化实践） |
+| [skill-design](plugins/skill-design/) | （纯方法论，无 agent） | skill-design-method（Agent Skill 设计方法论：**两层规范对照**——agentskills.io 开放规范基线 × Claude Code 扩展字段、写作基线取交集（name=目录名/description≤1024）+ 官方文档整篇快照随 skill 分发；三层渐进加载与描述列表预算（关键用例前置）；description 写法（只写触发条件不总结工作流 + 两段式边界）；构建三原则（泛化不过拟合/解释为什么/提取重复模式）；TDD 式构建（RED 压力场景记合理化借口→GREEN 最小→REFACTOR 堵借口）+ 四类型测试策略；评测驱动迭代（A/B 对照/Grader·Comparator·Analyzer 三角色）与六条局限适用判据（操作型 skill 触发率天然低等）；五种设计模式 Tool Wrapper/Generator/Reviewer/Inversion/Pipeline 选型与组合。蒸馏自淘天《Agent Skill规范、构建与设计模式》+ Claude Code 官方文档；自动化评测工具执行归官方 skill-creator/skill-upper） |
 
 ### 第三方 skill 收录（vendor 单一维护源）
 
@@ -153,7 +154,8 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "modern-web-app@nexusops-plugins": true,
     "lucide-icons@nexusops-plugins": true,
     "yuque@nexusops-plugins": true,
-    "mysql@nexusops-plugins": true
+    "mysql@nexusops-plugins": true,
+    "skill-design@nexusops-plugins": true
   }
 }
 ```
