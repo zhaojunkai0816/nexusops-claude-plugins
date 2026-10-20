@@ -72,7 +72,7 @@ plugins/<name>/
 
 收录第三方/社区开源 skill 时的硬约定（2026-10 起）：
 
-- **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`，kebab-case），**禁**塞进既有自研插件（历史存量如 code-review 里的 code-review-skill 保留不动，新增一律单独）。原因：上游同步是**整目录替换**，混装会把上游内容和自研内容耦死，单独插件才能一键无损更新、版本独立演进。
+- **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`，kebab-case），**禁**塞进既有自研插件（新增一律单独；历史存量 code-review 里的 code-review-skill 已于 2026-10-20 并入同插件 code-review-method 单 skill——其无 upstream.json、瘦身后已与上游断链，本就非同步收录，耦合顾虑不适用）。原因：上游同步是**整目录替换**，混装会把上游内容和自研内容耦死，单独插件才能一键无损更新、版本独立演进。
 - **例外：skill 家族仓库全家收录用 `skills_root`**。上游是同一仓库的 skill 家族（如 ui-ux-pro-max-skill 的 `.claude/skills/` 下 7 个 skill）且**全家都要**时，一个插件 + upstream.json 声明 `"skills_root": true`、`upstream_path` 指向含全部 skill 的目录（`.claude/skills`），`update` 整目录替换本插件 `skills/`——上游新增 skill 自动带上。只要个别 skill 时仍一插件一 skill（未收的姊妹不要混进来）；插件 `skills/` 内仍**禁混装自研内容**（整目录替换会冲掉）。
 - **收录 = 整目录原样拷贝，内容禁改**。上游真相源 = SKILL.md 正文指令、references、data、脚本逻辑——**禁**改写、删减、翻译、"顺手优化"。
 - **配置允许改，用于适配插件仓库形态**（如装载路径指向、frontmatter 的 `user-invocable`/`allowed-tools` 按本仓库 skill 可见性规范调整、平台差异字段）。两条纪律：①能表达成机械替换的（路径改写如 `${CLAUDE_PLUGIN_ROOT}/.claude/skills/x` → `${CLAUDE_PLUGIN_ROOT}/skills/x`、frontmatter 加一行）必须声明在 `upstream.json` 的 `replacements`（glob + find + replace）——`update` 时自动重放，永不被上游覆盖；②`replacements` 表达不了的适配放**插件层**承载（`plugin.json`、插件级 hooks、插件 README），不进 `skills/<上游skill>/` 目录——整目录替换只动 skill 目录。**禁**手改 skill 目录内文件又不登记：下次 `upstream.py update` 直接冲掉。

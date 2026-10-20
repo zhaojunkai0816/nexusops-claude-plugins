@@ -67,6 +67,8 @@ agent/command 引用 skill 时：
 
 通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
 
+**对照数据 ≠ 方法论外包**（2026-10-20 补，判 code-review:code-review-method 读 REVIEW.md 时立的边界）：通用 skill 把项目既有文件当**输入数据**消费不属本反模式——如审查时读项目根 `REVIEW.md`、Grep known-bad-patterns 现状（存在则读、缺失按通用方法论跑、审查后写回）。判据：**拿掉项目文件后 skill 还能不能独立给出完整方法论**——能（方法论与清单自包含，项目文件只是审查对象/对照物，同 AGENTS.md「存在则读」模式）就是对照数据；不能（skill 只给流程、规范内容依赖项目文件）就是方法论外包，打击的是后者。
+
 ### 例外条款：agile-dev 命令/agent 读项目 rules
 
 agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:init` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
@@ -109,15 +111,15 @@ const specId = args.specId  // 从参数传入，不硬编码
 
 ### 反例认知
 
-"agile-dev 有 code-reviewer，code-review 插件也有 code-reviewer，重复了，删一个。"
+"agile-dev 有 code-reviewer，官方 feature-dev 也有 code-reviewer，重复了，删一个。"
 
 ### 为什么是误区
 
-同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `code-review:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付命令要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
+同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `feature-dev:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付命令要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
 
 ### 正例
 
-两边都留，各用命名空间。交付命令用 `agile-dev:code-reviewer`，独立调用用 `@code-review:code-reviewer`。
+两边都留，各用命名空间。交付链用 `agile-dev:code-reviewer`；通用独立审查走 `code-review:code-review-method` skill（该插件纯方法论、刻意不带 agent）——别把「删一个」当成解冲突手段。
 
 ## 四、交付链用 workflow 脚本编排（本仓库已放弃 workflow 形态）
 
@@ -255,7 +257,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 
 ## Checklist（写/改 skill/agent 时对照）
 
-- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）。
+- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
 - [ ] skill（含 references）不反向引用消费它的 agent/插件命令（引用方向单向：agent → skill，见反模式一硬规范）——「不要用于」边界指路指向 skill/插件名不指向具体 agent；分工说明只放插件 README / plugin.json description。
 - [ ] agent/command 引用 skill 用完整 `插件名:skill名`（禁裸插件名）；本 marketplace 已收录同源插件的用自家收录版；未收录的外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用（见反模式一「引用优先自家收录版」）。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
