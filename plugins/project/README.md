@@ -1,0 +1,18 @@
+# project —— 团队项目初始化标准
+
+新项目/新仓库初始化时的**标准清单**插件：后端 Java 技术栈与版本基线、前端初始化配置、pytest 自动化测试必配清单、镜像与运行时基线。管「初始化时用什么、配什么」（What）；编码方法论（How）归各栈插件。
+
+## skill
+
+- **new**（`/project:new` 语义自动触发）—— 初始化编排入口：确认部件与技术栈（必须询问禁瞎猜：前端 React/Vue 等分叉项先问再做）→ 逐 reference 对表落骨架 → 冒烟验证 → 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:dev`）。references：
+  - `java.md` —— Java 17 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG/Flyway 11 版本表、DDD 五模块骨架、迁移结构
+  - `react.md` —— Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind 4 + vitest 配置清单（八 scripts / eslint flat + prettier / alias）
+  - `vue.md` —— Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind 4 + vitest（vue-tsc / unplugin 按需自动导入）
+  - `autotest.md` —— poetry 管包，pytest 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + --alluredir）+ AO 四层目录骨架 + conftest 装配
+  - `images.md` —— temurin 17-jre / PG 16 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
+
+## 与其他插件的分工
+
+- **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `pytest:api-test-method`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
+- **与 ainmm 分工**：本插件管**工程骨架**（代码/依赖/配置目录）；`/ainmm:initialize` 管**AI 上下文**（AGENTS.md/rules/memory/CRG）。初始化一个新项目两步走：先 `/project:new` 落工程骨架，再 `/ainmm:initialize` 落上下文。
+- 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

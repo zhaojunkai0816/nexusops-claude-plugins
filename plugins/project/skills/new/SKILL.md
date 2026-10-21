@@ -1,0 +1,40 @@
+---
+name: new
+description: 团队项目初始化标准——后端 Java 技术栈与版本基线、前端初始化配置清单、pytest 自动化测试必配清单、镜像与运行时基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、搭自动化测试项目、搭 autotest、新项目技术选型、用什么框架什么版本、基础镜像选什么」时使用。 不要用于：已有项目写代码的方法论（后端分层查 java:ddd-code-style、前端查 react:react-coding-method / vue:vue-coding-method、测试查 pytest:api-test-method）、Dockerfile/compose 完整规范与模板（查 devops:docker / devops:deploy）、AI 上下文初始化（/ainmm:initialize）、需求设计（/agile-dev:design）。
+---
+
+# new —— 团队项目初始化标准
+
+> 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style`、AO 四层归 `pytest:api-test-method`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。初始化时先按本 skill 定骨架，编码时再按需加载对应栈 skill，本 skill 不复制它们的内容。
+> 版本随升级窗口演进——升级时改本插件 reference 发版，不在单个项目里现场漂移。
+
+## 初始化流程
+
+1. **确认部件与技术栈（必须询问，禁瞎猜）**：问清两件事——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（前端 React 还是 Vue、后端/DB 用什么等）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工；只有本 skill 标准里写死的基线项（如 Java 17、pytest 8）不必再问。
+2. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
+3. **冒烟验证**：后端 `mvn compile` + 起 health 接口；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）。
+4. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:dev`。
+
+## 部件速查
+
+| 部件 | reference | 一句话标准 |
+| --- | --- | --- |
+| 后端 Java | [references/java.md](references/java.md) | Java 17 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
+| 前端 React | [references/react.md](references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind + vitest |
+| 前端 Vue | [references/vue.md](references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest |
+| 自动化测试 | [references/autotest.md](references/autotest.md) | py3.12 + poetry + pytest 8 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 |
+| 镜像/部署 | [references/images.md](references/images.md) | temurin 17-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
+
+## 红线
+
+- **禁**技术栈未经用户确认就动工——前端 React/Vue、DB 选型等分叉项必须先问，瞎猜选错全盘返工。
+- **禁**搭骨架时把必配项降为「按需补」——各 reference 的「必配」清单是硬要求，标注「按需」的才可省。
+- **禁**现场漂移版本基线——项目确需偏离（换 DB、换框架）先向用户确认，并把偏离记入项目 README/AGENTS.md；基线本身要改则改本插件发版。
+- **禁**把各栈编码方法论复制进本 skill——真相源在各栈 skill，本 skill 单向引用。
+
+## Checklist（初始化完一个部件时）
+
+- [ ] 版本逐项对表（java-backend / frontend / autotest 的版本表），无「看着装个差不多版本」。
+- [ ] 必配清单全绿（依赖 + 配置文件 + 目录骨架），无「按需补」注释残留。
+- [ ] 骨架冒烟通过（后端 compile/health、前端 dev、autotest skip 全绿）。
+- [ ] 已向用户指路交接（编码栈 skill / /ainmm:initialize / /agile-dev:dev）。
