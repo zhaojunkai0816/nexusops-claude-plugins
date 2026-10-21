@@ -13,12 +13,18 @@ import {
   sortRows,
   summaryParts,
   statusLineOf,
+  tailLinesOf,
   targetsOf,
   type Config,
   type RepoView,
 } from '../hooks/register'
 
 tier('user')
+
+/** 冲刷 fire-and-forget 异步链（按钮 onPress 是 void 异步） */
+const flush = async () => {
+  for (let i = 0; i < 5; i++) await new Promise<void>(resolve => setTimeout(resolve, 0))
+}
 
 const MULTI_YAML = [
   'enabled: true',
@@ -77,8 +83,9 @@ const statusOut = (st: RepoState) =>
 const ok = (stdout: string) => ({ value: { exitCode: 0, stdout, stderr: '' } })
 const fail = () => ({ value: { exitCode: 1, stdout: '', stderr: '' } })
 
-/** 面板渲染入参（形状同官方 diff mod 测试的 PANE fixture） */
+/** 面板渲染入参（形状同官方 diff mod 测试的 PANE fixture；plugin 指明挂载方） */
 const PANE = {
+  plugin: 'code-review-graph',
   component: 'Pane',
   surface: 'terminal',
   requestId: 'crg-graph',
@@ -112,15 +119,35 @@ export function wire(
   config: Config,
   repos: Record<string, RepoState>,
   pythonOk: () => boolean = () => true,
+  fs: {
+    list: (path: string) => { name: string; kind: 'dir' | 'file' }[]
+    exists: (path: string) => boolean
+  } = { list: () => [], exists: () => false },
+  /** update 桩应答前的挂起点（护栏测试把第一次手动操作挂住在跑状态） */
+  pauseUpdate: () => Promise<void> = () => Promise.resolve(),
 ) {
   const updates: { repo: string; base: string }[] = []
   const statuses: (string | undefined)[] = []
   const paneOpens: { id: string; focus?: boolean }[] = []
   const storeSets: { key: string; value: unknown }[] = []
+  const toasts: string[] = []
+  const runs: string[][] = [] // code-review-graph register/build 调用（交互操作断言用）
   const flag = (argv: readonly string[], name: string): string => argv[argv.indexOf(name) + 1] ?? ''
+  const cfg: Config = { ...config, repos: [...config.repos] } // 可变副本：接入追加后 refresh 能带上
+
+  // $.ui.ask 的弹窗应答（null = 无人应答 → deny，ask reject 走 fail-open）
+  let askAnswer: string | null = 'status 详情'
 
   on('session.start', (_$, e) => ({ cwd: e.cwd })) // 测试环境无引擎实现，底层自答
-  on('tool.call', () => ({ result: 'ran' })) // tool.call 底层自答（须在首调 $ 前注册）
+  on('tool.call', (_$, e) => {
+    // $.ui.ask 作为 AskUserQuestion 工具调用到达：按 askAnswer 应答，其余工具照跑
+    const questions = (e as { questions?: { question: string }[] }).questions
+    if (questions !== undefined && questions.length > 0) {
+      if (askAnswer === null) return { deny: 'nobody answered' }
+      return { result: { answers: { [questions[0].question]: askAnswer } } }
+    }
+    return { result: 'ran' } // tool.call 底层自答（须在首调 $ 前注册）
+  })
   on('command.register', () => ({ value: undefined }))
   on('command.run', () => ({ text: '' }))
   on('store.get', () => ({ value: undefined }))
@@ -133,16 +160,30 @@ export function wire(
     return { value: { isPlaced: true } }
   })
   on('ui.invalidate', () => ({ value: undefined }))
+  on('ui.toast', (_$, e) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+  on('fs.list', (_$, e) => ({ value: fs.list(e.path) }))
+  on('fs.exists', (_$, e) => ({ value: fs.exists(e.path) }))
 
-  on('process.run', (_$, e) => {
+  on('process.run', async (_$, e) => {
     const [program, sub] = e.argv
-    if (program === 'python3')
-      return e.argv[3] === CONFIG_PATH ? (pythonOk() ? ok(JSON.stringify(config)) : fail()) : fail()
+    if (program === 'python3') {
+      if (String(e.argv[2]).includes('safe_dump')) {
+        // 接入的配置追加：真实改 cfg.repos（下次 refresh 的解析桩会带上）
+        const name = e.argv[4] ?? ''
+        if (name !== '' && !cfg.repos.includes(name)) cfg.repos.push(name)
+        return ok('')
+      }
+      return e.argv[3] === CONFIG_PATH ? (pythonOk() ? ok(JSON.stringify(cfg)) : fail()) : fail()
+    }
     if (program === 'code-review-graph' && sub === 'status') {
       const st = repos[flag(e.argv, '--repo')]
       return st ? ok(statusOut(st)) : fail()
     }
     if (program === 'code-review-graph' && sub === 'update') {
+      await pauseUpdate()
       const name = flag(e.argv, '--repo')
       const st = repos[name]
       updates.push({ repo: name, base: flag(e.argv, '--base') ?? '' })
@@ -151,6 +192,21 @@ export function wire(
         if (st.behind !== 'diverged') st.behind = 0
       }
       return st?.updateFails ? { value: { exitCode: 1, stdout: '', stderr: 'boom' } } : ok('Incremental: 3 files updated')
+    }
+    if (program === 'code-review-graph' && sub === 'register') {
+      runs.push(e.argv)
+      return ok('Registered')
+    }
+    if (program === 'code-review-graph' && sub === 'build') {
+      // 全量 build：建出/重建图谱（未建 → 新鲜；变基 → 重建到 head）
+      const name = flag(e.argv, '--repo')
+      const st = repos[name]
+      runs.push(e.argv)
+      if (st) {
+        st.graphAt = st.head
+        st.behind = 0
+      }
+      return ok('Built: 2,256 files parsed')
     }
     if (program === 'git' && e.argv.includes('rev-list')) {
       const st = repos[flag(e.argv, '-C')]
@@ -165,7 +221,17 @@ export function wire(
     statuses.push(e.text)
     return { value: undefined }
   })
-  return { updates, statuses, paneOpens, storeSets }
+  return {
+    updates,
+    statuses,
+    paneOpens,
+    storeSets,
+    toasts,
+    runs,
+    setAsk: (answer: string | null) => {
+      askAnswer = answer
+    },
+  }
 }
 
 const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work' }
@@ -435,5 +501,189 @@ describe('register', () => {
     expect(text).toContain('● 新鲜') // 图例（状态不只靠颜色）
     expect(text).toContain('立即检查')
     expect(text.indexOf('repo-a'), '问题仓置顶').toBeLessThan(text.indexOf('repo-b'))
+  })
+})
+
+describe('面板交互操作（1.4.0 操作台）', () => {
+  test('tailLinesOf：去空行 + 截尾（输出区最多 N 行）', () => {
+    expect(tailLinesOf('a\n\nb\nc\n', 2)).toEqual(['b', 'c'])
+    expect(tailLinesOf('x\ny\nz\n', 5)).toEqual(['x', 'y', 'z'])
+    expect(tailLinesOf('', 5)).toEqual([])
+  })
+
+  test('[同步]：落后仓手动增量（带 --base 图谱commit），不受自动 attempted 护栏限制；toast 摘要', async ($, on) => {
+    const clock = mock.clock(on)
+    const app = repo({ behind: 3, updateHeals: false })
+    const { updates, toasts } = wire(on, configOf({}), { '/work/app': app })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS) // 自动尝试 1 次失败 → attempted 占位 + fallback 提示
+    expect(updates).toHaveLength(1)
+
+    app.updateHeals = true // 环境修好后再手动点（显式点击 = 用户意图，绕过护栏）
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    await ui.press({ key: 'heal-/work/app' })
+    await flush()
+    await ui.unmount()
+
+    expect(updates).toHaveLength(2)
+    expect(updates[1]?.base).toBe('575803b27589')
+    expect(toasts).toContain('app 同步完成')
+  })
+
+  test('[同步]：健康仓也可手动同步（幂等增量，--base 当前图谱commit）', async ($, on) => {
+    const clock = mock.clock(on)
+    const { updates } = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+    expect(updates).toEqual([])
+
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    await ui.press({ key: 'heal-/work/app' })
+    await flush()
+    await ui.unmount()
+
+    expect(updates).toEqual([{ repo: '/work/app', base: 'aaaa11111111' }])
+  })
+
+  test('[建图]/[重建]：未建与变基都走全量 build（--repo，不带 --base），成后转新鲜', async ($, on) => {
+    const clock = mock.clock(on)
+    const { runs, statuses } = wire(
+      on,
+      configOf({ mode: 'multi', workspace_root: '/work', repos: ['repo-a', 'repo-b'] }),
+      {
+        '/work/repo-a': repo({ head: 'eeee55555555', graphAt: null, behind: 'unbuilt' }),
+        '/work/repo-b': repo({ behind: 'diverged' }),
+      },
+    )
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    await ui.press({ key: 'heal-/work/repo-a' }) // 未建 → [建图]
+    await ui.press({ key: 'heal-/work/repo-b' }) // 变基 → [重建]
+    await flush()
+    await ui.unmount()
+
+    expect(runs).toEqual([
+      ['code-review-graph', 'build', '--repo', '/work/repo-a'],
+      ['code-review-graph', 'build', '--repo', '/work/repo-b'],
+    ])
+    expect(statuses.at(-1)).toMatch('图谱新鲜 2/2') // build 后复查双双转新鲜
+  })
+
+  test('[诊] 弹窗：选 status 详情 → 跑 status 且输出区渲染结果', async ($, on) => {
+    const clock = mock.clock(on)
+    const w = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
+    w.setAsk('status 详情')
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    await ui.press({ key: 'diag-/work/app' })
+    await flush()
+    await ui.unmount()
+
+    expect(w.toasts).toContain('app status完成')
+    const again = await $.ui.mount({ ...PANE, surface: 'terminal' }) // 重新挂载取 invalidate 后的新树
+    expect(await again.find({ type: 'Text', text: 'Nodes: 90' })).toBeDefined() // 输出区含 status 结果
+    expect(await again.find({ type: 'Text', text: /app · status · ✓/ })).toBeDefined()
+    await again.unmount()
+  })
+
+  test('[诊] 弹窗：选取消 / 无人应答（deny）→ 不跑任何命令（fail-open）', async ($, on) => {
+    const clock = mock.clock(on)
+    const w = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    w.setAsk('取消')
+    await ui.press({ key: 'diag-/work/app' })
+    await flush()
+    w.setAsk(null) // 弹窗被关 / claude -p 无人可问 → ask reject
+    await ui.press({ key: 'diag-/work/app' })
+    await flush()
+    await ui.unmount()
+
+    expect(w.runs).toEqual([]) // 两种放弃路径都不动
+    expect(w.toasts).toEqual([])
+  })
+
+  test('运行中护栏：同仓在跑时连点只执行一次，完成后护栏释放可再点', async ($, on) => {
+    const clock = mock.clock(on)
+    // 门闩：置位后第一次 update 挂住不放，模拟"操作进行中"；释放才应答
+    let gateOn = false
+    let release: (() => void) | undefined
+    const { updates, toasts } = wire(
+      on,
+      configOf({}),
+      { '/work/app': repo({ head: 'ffff66666666', graphAt: 'aaaa11111111', behind: 3, updateHeals: false }) },
+      () => true,
+      { list: () => [], exists: () => false },
+      () => (gateOn ? new Promise<void>(r => { release = r }) : Promise.resolve()),
+    )
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS) // 自动 1 次（失败，behind 保持 3）
+    expect(updates).toHaveLength(1)
+
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    gateOn = true
+    await ui.press({ key: 'heal-/work/app' }) // 手动①：挂住在跑（running 占位）
+    await ui.press({ key: 'heal-/work/app' }) // 连点 → 护栏拦截，不产生第二个 update
+    await flush()
+    expect(toasts).toContain('app 操作进行中')
+    expect(updates).toHaveLength(1) // 手动①的 update 还挂在门闩上
+
+    gateOn = false
+    release?.()
+    await flush()
+    expect(updates).toHaveLength(2) // 手动①完成，护栏释放
+
+    await ui.press({ key: 'heal-/work/app' }) // 可再点
+    await flush()
+    await ui.unmount()
+    expect(updates).toHaveLength(3)
+  })
+
+  test('[接入]：面板发现 workspace 未接仓，弹窗确认后 register+配置+build，刷新纳入守护', async ($, on) => {
+    const clock = mock.clock(on)
+    const w = wire(
+      on,
+      configOf({ mode: 'multi', workspace_root: '/work', repos: ['repo-a'] }),
+      {
+        '/work/repo-a': repo({ behind: 0, graphAt: 'aaaa11111111' }),
+        '/work/repo-c': repo({ head: '888877776666', graphAt: '888877776666', behind: 0 }),
+      },
+      () => true,
+      {
+        list: path =>
+          path === '/work'
+            ? [{ name: 'repo-a', kind: 'dir' }, { name: 'repo-c', kind: 'dir' }, { name: 'docs', kind: 'dir' }]
+            : [],
+        exists: path => path.endsWith('repo-c/.git'), // docs 不是 git 仓，repo-a 已配置不查
+      },
+    )
+    w.setAsk('接入并建图')
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    expect(await ui.find({ type: 'Text', text: /未接入（1 个/ })).toBeDefined() // 发现区只列 repo-c
+    expect(await ui.find({ type: 'Text', text: 'repo-c' })).toBeDefined()
+    await ui.press({ key: 'adopt-/work/repo-c' })
+    await flush()
+    await ui.unmount()
+
+    expect(w.runs).toContainEqual(['code-review-graph', 'register', '/work/repo-c'])
+    expect(w.runs).toContainEqual(['code-review-graph', 'build', '--repo', '/work/repo-c'])
+    expect(w.toasts).toContain('repo-c 已接入并建图')
+    expect(w.statuses.at(-1)).toBe('图谱新鲜 2/2') // 配置已带上 repo-c，双仓纳入守护
   })
 })

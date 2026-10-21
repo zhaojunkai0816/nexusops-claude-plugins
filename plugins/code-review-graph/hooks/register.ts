@@ -2,7 +2,7 @@ import type { Engine, On, Timer } from 'claude-code'
 
 // —— 图谱新鲜度守护（code-review-graph 的 mod 组件）——
 //
-// 三件套：检测（observe）→ 自动追平 → 实时呈现。
+// 三件套：检测（observe）→ 自动追平 → 实时呈现；1.4.0 起加第四件：面板交互操作。
 //
 // 1. 检测：周期（180s）+ HEAD 移动类 git 操作后去抖 3s（等 post-commit hook 跑完），
 //    对比 `code-review-graph status` 的 Built at commit 与 HEAD 的 rev-list count。
@@ -10,8 +10,15 @@ import type { Engine, On, Timer } from 'claude-code'
 //    （base 必须显式给图谱 commit：CLI 默认 HEAD~1，多 commits 落后会漏中间提交）；
 //    同一 HEAD 只自动尝试一次；未追平（失败/已变基/`auto_update: false`）落回手动提示。
 // 3. 实时呈现：输入框上方**常驻状态行**（健康也显示「图谱新鲜」，不再隐身）+
-//    `/crg` 命令开**侧栏面板**（多仓表格：分支@commit/落后/未建图 + 立即检查按钮，
-//    开过一次跨会话自动恢复，仅宽终端自动摆位）。
+//    `/crg` 命令开**侧栏面板**（多仓表格 + 立即检查按钮，开过一次跨会话自动恢复）。
+// 4. 面板操作（交互操作台，1.4.0）：仓库行按钮**显式点击**直接干活——
+//    [同步]（增量 update --base，幂等，健康仓也可手动刷；未建 [建图]/变基 [重建]
+//    走全量 build，update 建不了空图）、[诊] 弹 `$.ui.ask` 对话窗选操作
+//    （status 详情 / 全量重建 / 取消）；multi 工作区还扫出**未接入**的 git 仓，
+//    [接入] 一键 register + build + 写进 yaml repos（显式点击才动配置）。
+//    输出落面板底部输出区（跨刷新留存）+ toast 摘要 + 操作后视图/状态行联动刷新。
+//    纪律：动作必须显式点击才执行；弹窗无人应答/被关 = 不做事（fail-open）；
+//    手动同步是用户意图，不受自动更新的 attempted 护栏限制（护栏只防自动重试烧）。
 //
 // 边界：未配置 → 状态行与面板数据静默清空（结构性问题留给 /code-review-graph:doctor，
 // 面板里如实标注「未建图」行）。一切失败静默，不弹错、不阻塞。
@@ -215,6 +222,194 @@ function nameOf(path: string): string {
   return path.replace(/\/+$/, '').split('/').at(-1) ?? path
 }
 
+// —— 面板交互操作（1.4.0）：$ 只传给模块顶层函数——validate 硬约束 ——
+
+/** 面板底部输出区（点按钮跑命令后填；refresh 不清空——操作结果跨刷新留存） */
+export type ActionOutput = { repo: string; label: string; exitCode: number; lines: readonly string[] }
+
+let lastOutput: ActionOutput | undefined
+
+/** 手动操作运行中护栏（同仓连点去重；完成即清） */
+const running = new Set<string>()
+
+/** 多仓工作区下发现但未接入守护的 git 仓（面板「未接入」区数据源） */
+let outside: { name: string; repo: string }[] = []
+
+/** 输出截尾（面板输出区最多 max 行，去空行） */
+export function tailLinesOf(text: string, max = 12): string[] {
+  return text.split('\n').map(l => l.trimEnd()).filter(l => l !== '').slice(-max)
+}
+
+/** [同步] 按钮文案（全状态可用）：未建 [建图]、变基 [重建]、其余 [同步]（幂等增量） */
+export function healLabelOf(v: Pick<RepoView, 'behind'>): string {
+  return v.behind === 'unbuilt' ? '建图' : v.behind === 'diverged' ? '重建' : '同步'
+}
+
+// 接入新仓时把仓库名追加进 yaml repos（python+pyyaml，仓库规范；显式点击才动配置。
+// safe_dump 会重排格式——配置本由 :setup 生成、无注释，README 已注明）
+const APPEND_REPO_PY = [
+  'import sys, yaml',
+  'p, name = sys.argv[1], sys.argv[2]',
+  'try:',
+  '    c = yaml.safe_load(open(p)) or {}',
+  'except Exception:',
+  '    sys.exit(1)',
+  'repos = list(c.get("repos") or [])',
+  'if name not in repos:',
+  '    repos.append(name)',
+  'c["repos"] = repos',
+  'try:',
+  '    with open(p, "w") as f:',
+  '        yaml.safe_dump(c, f, allow_unicode=True, sort_keys=False)',
+  'except Exception:',
+  '    sys.exit(1)',
+].join('\n')
+
+/** 跑一个操作命令：输出落面板输出区 → 视图/状态行刷新 → toast 摘要（无 UI 会话跳过） */
+async function runAction(
+  $: Engine,
+  repo: string,
+  name: string,
+  label: string,
+  argv: readonly string[],
+): Promise<void> {
+  try {
+    const ran = await $.process.run(argv, { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined)
+    lastOutput = {
+      repo: name,
+      label,
+      exitCode: ran?.exitCode ?? -1,
+      lines: tailLinesOf(`${ran?.stdout ?? ''}\n${ran?.stderr ?? ''}`),
+    }
+    await refresh($) // 操作可能改变图谱状态 → 状态行/面板跟着新
+    try {
+      $.ui.toast(ran !== undefined && ran.exitCode === 0 ? `${name} ${label}完成` : `${name} ${label}未成功（详情见面板）`)
+    } catch {
+      // claude -p 等无 UI 会话：跳过提示
+    }
+  } finally {
+    running.delete(repo)
+  }
+}
+
+/** 已在跑 → toast 提示并跳过；返回 false */
+function busyGuard($: Engine, repo: string, name: string): boolean {
+  if (!running.has(repo)) return false
+  try {
+    $.ui.toast(`${name} 操作进行中`)
+  } catch {
+    // 无 UI 会话
+  }
+  return true
+}
+
+/** 手动同步（行按钮，全状态可用）：未建/变基走全量 build（update 建不了空图）；其余走幂等增量 update --base */
+async function healRepo($: Engine, v: RepoView): Promise<void> {
+  if (busyGuard($, v.repo, v.name)) return
+  running.add(v.repo)
+  if (v.behind === 'unbuilt' || v.behind === 'diverged') {
+    await runAction($, v.repo, v.name, v.behind === 'unbuilt' ? '建图' : '全量重建', [
+      'code-review-graph',
+      'build',
+      '--repo',
+      v.repo,
+    ])
+  } else {
+    await runAction($, v.repo, v.name, '同步', [
+      'code-review-graph',
+      'update',
+      '--skip-flows',
+      '--repo',
+      v.repo,
+      '--base',
+      v.commit ?? '',
+    ])
+  }
+}
+
+/** 诊断（行按钮）：`$.ui.ask` 弹窗选操作——status 详情 / 全量重建；取消与无人应答 = 不做事 */
+async function diagRepo($: Engine, v: RepoView): Promise<void> {
+  let answer = ''
+  try {
+    answer = await $.ui.ask(`${v.name} 做什么？`, ['status 详情', '全量重建', '取消'])
+  } catch {
+    return // 弹窗被关 / claude -p 无人可问：fail-open，不动
+  }
+  if (answer === '取消' || busyGuard($, v.repo, v.name)) return
+  running.add(v.repo)
+  if (answer === '全量重建') {
+    await runAction($, v.repo, v.name, '全量重建', ['code-review-graph', 'build', '--repo', v.repo])
+  } else {
+    await runAction($, v.repo, v.name, 'status', ['code-review-graph', 'status', '--repo', v.repo])
+  }
+}
+
+/** 接入未接仓（[接入] 按钮）：register（CLI 注册表）→ yaml repos 追加 → build 建图 → 刷新纳入守护 */
+async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<void> {
+  let answer = ''
+  try {
+    answer = await $.ui.ask(`接入 ${v.name}（${v.repo}）到图谱守护？`, ['接入并建图', '取消'])
+  } catch {
+    return // fail-open
+  }
+  if (answer === '取消' || busyGuard($, v.repo, v.name)) return
+  running.add(v.repo)
+  try {
+    const steps: { label: string; ran: { exitCode: number; stdout: string } | undefined }[] = []
+    steps.push({
+      label: 'register',
+      ran: await $.process.run(['code-review-graph', 'register', v.repo], { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined),
+    })
+    steps.push({
+      label: 'config',
+      ran: await $.process.run(['python3', '-c', APPEND_REPO_PY, CONFIG_PATH, v.name], { timeoutMs: 15_000 }).catch(() => undefined),
+    })
+    steps.push({
+      label: 'build',
+      ran: await $.process.run(['code-review-graph', 'build', '--repo', v.repo], { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined),
+    })
+    const bad = steps.find(s => s.ran === undefined || s.ran.exitCode !== 0)
+    lastOutput = {
+      repo: v.name,
+      label: '接入',
+      exitCode: bad === undefined ? 0 : (bad.ran?.exitCode ?? -1),
+      lines: tailLinesOf(
+        steps.map(s => `${s.label}: ${s.ran === undefined ? '超时/无法启动' : `exit ${s.ran.exitCode} ${(s.ran.stdout.split('\n')[0] ?? '').trim()}`}`).join('\n'),
+      ),
+    }
+    await refresh($)
+    try {
+      $.ui.toast(bad === undefined ? `${v.name} 已接入并建图` : `${v.name} 接入未完成（${bad.label} 失败，详情见面板）`)
+    } catch {
+      // 无 UI 会话
+    }
+  } finally {
+    running.delete(v.repo)
+  }
+}
+
+/** 扫 workspace_root 一层子目录里的 git 仓，排除已配置的（上限 8 个防巨工作区刷屏） */
+async function discoverOf($: Engine, config: Config): Promise<{ name: string; repo: string }[]> {
+  try {
+    const root = config.workspace_root.replace(/\/+$/, '')
+    const entries = await $.fs.list(root).catch(() => undefined)
+    if (entries === undefined) return []
+    const known = new Set(targetsOf(config))
+    const found: { name: string; repo: string }[] = []
+    for (const entry of entries) {
+      if (entry.kind !== 'dir' || entry.name.startsWith('.')) continue
+      const repo = `${root}/${entry.name}`
+      if (known.has(repo)) continue
+      if ((await $.fs.exists(`${repo}/.git`).catch(() => false)) !== true) continue
+      found.push({ name: entry.name, repo })
+      if (found.length >= 8) break
+    }
+    return found
+  } catch {
+    return []
+  }
+}
+
 /** 跑一个命令拿结果；起不来/超时按 undefined 处理（静默） */
 function runOf($: Engine, argv: readonly string[], timeoutMs: number) {
   return $.process.run(argv, { timeoutMs }).catch(() => undefined)
@@ -284,6 +479,8 @@ async function refresh($: Engine): Promise<void> {
       for (const repo of targets) first.push(await viewOf($, repo))
       view = first
       configured = true
+      // multi：扫 workspace 下未接入的 git 仓（面板「未接入」区；失败静默为空）
+      outside = config.mode === 'multi' && config.workspace_root !== '' ? await discoverOf($, config) : []
 
       const stale = first.filter(v => behindOf(v) !== undefined)
       if (stale.length > 0 && config.auto_update) {
@@ -316,10 +513,12 @@ async function refresh($: Engine): Promise<void> {
     } else {
       configured = false // 未配置/未启用：清行清视图
       view = []
+      outside = []
     }
   } catch {
     configured = false // 任何失败静默：清行，不报错
     view = []
+    outside = []
   }
   checkedAt = Date.now()
   try {
@@ -394,7 +593,8 @@ export function register(on: On) {
         Text({ children: [' '] }),
         Text({ children: ['─'.repeat(Math.max(8, Math.min(e.props.bodyColumns - 2, 48)))], dimColor: true }),
         Text({ children: [' '] }),
-        // 仓库行：问题仓两行卡置顶，健康仓单行收起
+        // 仓库行：问题仓两行卡置顶，健康仓单行收起；行尾操作按钮（[同步/建图/重建]
+        // 全状态可用 + [诊]——VS Code 无 hotkey 靠点击，语义不丢）
         ...rows.flatMap(v => {
           const { color } = markOf(v)
           const [l1, l2] = rowTextsOf(v)
@@ -406,17 +606,46 @@ export function register(on: On) {
               Text({ children: [line1.slice(0, 1)], color }),
               Text({ children: [v.name], bold: true }),
               Text({ children: [line1.slice(v.name.length + 2)], color: badgeColored ? undefined : color }),
+              Button({ key: `heal-${v.repo}`, label: healLabelOf(v), plain: true, onPress: () => void healRepo($, v) }),
+              Button({ key: `diag-${v.repo}`, label: '诊', plain: true, onPress: () => void diagRepo($, v) }),
             ]}),
             ...(v.behind === 0
               ? []
               : [Box({ flexDirection: 'row', children: [Text({ children: [line2], dimColor: true })] }), Text({ children: [' '] })]),
           ]
         }),
+        // 未接入区：workspace 下发现但不在配置里的 git 仓，[接入] 一键 register+build+进配置
+        ...(outside.length > 0
+          ? [
+              Text({ children: [' '] }),
+              Text({ children: [`＋ 未接入（${outside.length} 个，workspace 下发现）`], dimColor: true }),
+              ...outside.map(o =>
+                Box({ flexDirection: 'row', columnGap: 1, children: [
+                  Text({ children: ['＋'], dimColor: true }),
+                  Text({ children: [o.name], bold: true }),
+                  Button({ key: `adopt-${o.repo}`, label: '接入', plain: true, onPress: () => void adoptRepo($, o) }),
+                ]}),
+              ),
+            ]
+          : []),
         ...(rows.length === 0
           ? [Text({ children: ['未配置（.claude/code-review-graph.yaml）——配置后状态行与面板生效'], dimColor: true })]
           : []),
         Text({ children: [' '] }),
         Text({ children: ['● 新鲜   ▲ 落后   ✕ 变基   ○ 未建'], dimColor: true }),
+        // 操作输出区（最近一次按钮命令的结果，跨刷新留存）
+        ...(lastOutput !== undefined
+          ? [
+              Text({ children: [' '] }),
+              Text({
+                children: [`▸ ${lastOutput.repo} · ${lastOutput.label} · ${lastOutput.exitCode === 0 ? '✓' : `exit ${lastOutput.exitCode}`}`],
+                dimColor: true,
+              }),
+              ...lastOutput.lines.map(l =>
+                Text({ children: [l.slice(0, Math.max(20, Math.min(e.props.bodyColumns - 2, 100)))], dimColor: true }),
+              ),
+            ]
+          : []),
       ],
     })
   })
