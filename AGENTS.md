@@ -29,7 +29,7 @@ nexusops-plugins/
 
 ## 架构：三层设计（对应端到端交付 2.0）
 
-- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + `:setup`/`:update`/`:doctor` 命令 + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
+- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平，未追平才状态行手动提示） + `:setup`/`:update`/`:doctor` 命令 + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / pytest / playwright / code-review / tdd / product-design / jacoco / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
 - **敏捷交付命令（`agile-dev`）**：command 编排（design/dev/director）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
@@ -38,6 +38,7 @@ nexusops-plugins/
 | 形态 | 用途 | 结构 |
 | --- | --- | --- |
 | hook 型 | 事件驱动自动跑（发通知、跑 CRG 更新、lint 级模式匹配） | `hooks/hooks.json` + `hooks/scripts/*.sh` |
+| mod 型 | 进程内事件 hook：界面呈现/交互确认/skill 展开遥测等现有形态做不到的（Claude Code v2.1.287+，重、按需选） | `hooks/hooks.json` 的 `modules` + `hooks/register.ts` + `tests/*.test.ts` |
 | skill 型 | 主动调用、LLM 语义任务 | `skills/<name>/SKILL.md` + `references/` |
 | command | 用户 `/插件:command` 触发（如 `agile-dev:design`、`agile-dev:dev`、`ainmm:initialize`） | `commands/*.md` |
 | agent | 命令编排内聚合执行者 | `agents/*.md` |
@@ -61,6 +62,7 @@ nexusops-plugins/
 ## 本仓库开发任务（无 build/test）
 
 - **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
+- **mod 型插件校验**：`claude plugin validate plugins/<name>`（静态扫描）+ `claude plugin test plugins/<name>`（无会话测试，mod 型专属工具链）。
 - **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。**全量/里程碑升版只覆盖自研插件**——收录插件（README 收录表全体，含 CodeBuddy 复制件）版本跟上游走（上游 update 才 bump），禁随我方里程碑连动（2026-10-19 全量 1.0.0 曾误连带 8 个收录插件已回退）。
 - **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前扫凭据残留**：`grep -rn "<真实凭据>" . --exclude-dir=.git`。

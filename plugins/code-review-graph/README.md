@@ -24,6 +24,16 @@ git commit <某子仓库> → post-commit hook
 
 **为什么不用 daemon / PostToolUse hook**：daemon 轮询会漏检源码改动、误报 git 操作引起的 mtime 变化（日志刷 `Removed:` 但文件没删）；编辑器 PostToolUse hook 依赖宿主注入链路，不可控。git post-commit 时点明确、实现简单、与编辑器解耦。
 
+## mod：图谱新鲜度守护（自动追平 + 状态行兜底）
+
+插件带一个 mod（`hooks/register.ts`，Claude Code v2.1.287+ 自动加载，旧版本静默忽略），补 post-commit hook 覆盖不到的场景（hook 未装 / 提交时 CLI 缺失 / 仓外提交 / 切分支）：
+
+- **检测时机**：会话启动后首查（~100ms）→ 周期复查（180s）→ Bash 跑完 git 提交/拉取/变基/切分支类命令后去抖 3s 即时复查（等 post-commit hook 跑完）。
+- **检测方式**：`code-review-graph status` 的 `Built at commit` 对 `git rev-list --count <图谱commit>..HEAD`，得落后 commit 数。
+- **自动追平**：落后即自动跑 `code-review-graph update --skip-flows --repo <仓> --base <图谱commit>`（base 必须显式给图谱 commit——CLI 默认 `HEAD~1`，落后多提交会漏中间的），追平即清状态行。实测 65 commits 落后约 2s 追平。
+- **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 输入框上方状态行落回手动提示（`图谱落后 … · 手动: /code-review-graph:update`）。同一 HEAD 只自动尝试一次，不重复烧。
+- **静默边界**：未配置 / 未启用 / 未建图不报不修（留给 `/code-review-graph:doctor`），一切失败静默清状态行，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
+
 ## Slash Commands
 
 插件提供三个 slash command，在 Claude Code 对话里输入即可：
@@ -84,6 +94,7 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 | `workspace_root` | multi | repos 子目录的父路径 |
 | `repos` | multi | 子目录名列表（YAML 多行列表） |
 | `repo_root` | single | 唯一仓库根路径 |
+| `auto_update` | mod | 缺省 `true`：检测到落后自动跑增量更新追平；`false` 只在状态行给手动提示 |
 
 > 配置用纯 YAML（非 frontmatter），Python `pyyaml` 解析。比 bash sed/awk 解析 YAML 稳，避免多行列表缩进坑。配置文件不进 git（项目 `.gitignore` 排除 `.claude/code-review-graph.yaml`）。
 
@@ -92,6 +103,7 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 - 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。
 - 多仓库模式：各子仓库已 `code-review-graph register` + `build`。本插件用 git hook 触发更新，不依赖 daemon。
 - 单仓库模式：`repo_root` 已 register + build。
+- mod 图谱新鲜度守护：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+ 状态行可见）。旧版本忽略 mod 组件，其余功能不受影响。
 
 ## 安装
 
