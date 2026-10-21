@@ -2,6 +2,8 @@
 name: python-formatting
 description: Python 代码格式化规范：black + isort + flake8 + pre-commit 四件套落地（black 唯一真相源防工具打架/行宽三处一致/import 三段排序/docstring 检查与中文放宽/格式化验证门禁）。当用户要「Python 代码格式化、格式检查不过、配置 black、配置 isort、配置 flake8、配置 pre-commit、import 排序、行宽设置、Python 代码风格统一」，或提到 Python 格式化工具链、Python 代码规范时使用。不要用于：pytest 测试方法论与用例设计（归 pytest 插件）、f-string/format 等字符串格式化语义问题、Java/前端等非 Python 格式化、业务逻辑审查。
 user-invocable: false
+paths:
+  - "**/*.py"
 ---
 
 # python-formatting —— Python 代码格式化四件套

@@ -92,7 +92,8 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、skill 型 SKILL.md、mod 型 modules + register.ts）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
-- [ ] mod 型：`claude plugin validate` 零错误 + `claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
+- [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
+- [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
 - [ ] skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `~/.claude/`、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。

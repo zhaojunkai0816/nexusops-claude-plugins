@@ -6,28 +6,34 @@
 
 ## 第一批：立即可做（低风险、直接收益）
 
-- [ ] **B1 `claude plugin validate` 纳入提交前清单**
+- [x] **B1 `claude plugin validate` 纳入提交前清单**
   - 官方 CLI：manifest schema、组件路径存在/逃逸、严格对象未知键、保留名、hooks 变量引号全查；与自研 `manifest-check.py`（逐字一致/僵尸注册）互补。
   - 改：`CLAUDE.md` + `AGENTS.md`（同源）「本仓库开发任务」节、`.claude/rules/plugin-development.md` 提交清单（N1 落地删 CLAUDE.md 后仅改 AGENTS.md）。
   - 注意：CI/严格场景用 `--strict`；本仓产物若放 `bin/` 需 v2.1.281+ 才不告警。
-- [ ] **B2 `claude plugin details` 量化 always-on token，精简 SKILL.md description**
+  - ✅ 落地 2026-10-21：AGENTS.md「插件校验（官方 CLI）」行推广到全形态（mod 型 test 保留专行）、plugin-development.md Checklist 加通用 validate 项（mod 型行去重）。jacoco 实测通过（目录级 LICENSE/icon 警告仅影响门户提交，不影响校验结果）。
+- [~] **B2 `claude plugin details` 量化 always-on token，精简 SKILL.md description**
   - always-on = 每组件 name + description + when_to_use；description+when_to_use 合计截断 1536 字符。
   - 先 `claude --plugin-dir plugins/<name> plugin details <name>` 测量记录，再挑最重的裁。
   - 裁完用 B6 的 eval 验证触发没坏（`tool_used: Skill` grader）。
-- [ ] **B3 skill frontmatter `paths`——按栈限定自动加载**
+  - 📊 基线（2026-10-21 全量实测，单位 tok/每会话）：**java 1,921** · **ainmm 1,060** · **agile-dev 1,023** · ui-ux-pro-max 709 · chrome-devtools-mcp 524 · pytest 478 · product-design 439 · jacoco 272 · devops 258 · security 188 · playwright 156 · react 146 · skill-design 144 · code-review/debug/tdd ~130 · incident 100 · lucide-icons 97 · vercel×2 ~92 · python 92 · changelog 89 · modern-web-app 84 · webapp-testing 77 · antd 75 · a11y 67 · frontend-design 59 · CRG 170 · playwright-cli 27 · mysql/yuque 0。全启用合计 ~9.2k tok。
+  - 待裁对象：**java（16 skill 描述 1.9k）**、**ainmm/agile-dev（描述超长）**——裁法按 B4 规范（description 保短保触发、长上下文迁 when_to_use）；注意 **B3 的 `paths` 不减 always-on**（skill 列表仍展示 name+description，paths 只管自动加载时机）——降 token 靠 B2 裁描述 + N5 消费侧 skillOverrides。
+- [x] **B3 skill frontmatter `paths`——按栈限定自动加载**
   - 语义：仅约束「自动加载」，显式 `/调` 与 agent 经 Skill 工具显式加载不受影响，agile-dev 流程不受冲击。
   - 对象（栈绑定型 skill）：java 全部 16 个（`**/*.java`）、react-coding-method（tsx/jsx/ts/js）、pytest 5 个（`**/*.py`）、python-formatting（`**/*.py`）。
   - 语言无关型（tdd/debug/code-review/incident/db/security/a11y/changelog）不加。
-- [ ] **B4 `when_to_use` 字段落地 + skill-design 规范更新**
+  - ✅ 落地 2026-10-21：23 个 skill 全部插入 `paths:` frontmatter（java×16 `**/*.java`、pytest×5 `**/*.py`、python-formatting `**/*.py`、react-coding-method `**/*.{tsx,jsx,ts,js}` 四条列表式）；**pytest-bdd 额外加 `**/*.feature`**（Gherkin 主产物是 .feature，只限 .py 会漏触发）。
+- [x] **B4 `when_to_use` 字段落地 + skill-design 规范更新**
   - 新字段：触发上下文与 description 分离，两者合计 1536 上限；「不要用于」边界迁过去，description 保短保触发。
   - 改：`plugins/skill-design/skills/skill-design-method/SKILL.md` description 写法节；references 官方快照标注需重抓。
   - 72 个 skill 全量迁移是长尾活，先立规范，逐插件渐进（每插件改动随发版走）。
+  - ✅ 落地 2026-10-21：skill-design「description 写法」节新增 `when_to_use` 拆分要点（description 保短保触发、边界迁 when_to_use、合计 1536、Claude Code 扩展不承载核心行为、存量长尾随发版渐进）；官方快照 claude-code-skills-official.md 已从 2026-10-21 版 skills.md 重拷（含 when_to_use/命令并入 skills 说明，头注保留）。
 - [ ] **B5 `claude plugin eval` 试点**
   - 官方评测：每用例 WITH/无插件双臂对照，Δ 是插件真实贡献；先手写用例（不花钱），跑的时机由用户定（每次运行是真实模型调用）。
   - 试点对象：触发型 skill 选 1 个（建议 a11y 或 debug）；格式见 `docs/references/claude/plugins/plugin-evals.md`「手动编写用例」。
-- [ ] **B6 jacoco `bin/` 裸命令简化**
+- [x] **B6 jacoco `bin/` 裸命令简化**
   - 官方新机制：插件根 `bin/` 启用即上 Bash PATH，裸命令可跑。现 SKILL.md 还在教手动解析插件根拼路径（skills/jacoco/SKILL.md:27 一带），改「优先裸命令、手动解析留作降级」；三个 jacoco skill 都要过一遍。
   - ⚠️ 补注（2026-10-21 审核核实）：claude.ai / Cowork **拒装**带顶级 `bin/` 的插件（host-marketplace.md:97）——本仓 CLI 消费不受影响；若日后收录插件用 `bin/`，README 需注明此限制。
+  - ✅ 落地 2026-10-21：jacoco / jacoco-cli 改「裸命令优先、插件根手动解析留作降级」；jacoco-autotest-loop 拆两半——CLI 裸命令即可、**脚本路径**（`cli-from-config.sh`）仍需解析（脚本不在 bin/ 不上 PATH；脚本内部已 bin 优先 + PATH 兜底解析，无需改）。
 - [x] **N1 AGENTS.md 单真相源——CLAUDE.md 退役**（内容级；裁定见 ADR [2026-10-21-project-instructions-agents-md-single-source](../../docs/decisions/2026-10-21-project-instructions-agents-md-single-source.md)）
   - 官方机制（memory.md §AGENTS.md）：v2.1.277+ 默认 `claude-md-or-agents-md`——无 CLAUDE.md 时**直读 AGENTS.md**，CLAUDE.md 存在则抢占不读；`~/.claude/CLAUDE.md`、托管 CLAUDE.md、`.claude/rules/` **不抢占、继续并行加载**（ainmm 机制 rules 体系不受影响）。
   - ✅ 落地 2026-10-21：① 本仓已删 CLAUDE.md（两文件漂移差异先行合并——CLAUDE.md 独有的收录插件发版教训并入 AGENTS.md），AGENTS.md 头注释改「唯一项目指令真相源」；② ainmm update.md + update-checklist.md 改「**合并退役、一律删除**」——独有内容并入（通用→AGENTS.md 对应段；Claude Code 专属→`.claude/rules/`）后删文件，**不保留任何形态**（@导入/指向版都不建；用户二次裁定收紧，ADR 备选节已记录）；③ reorg.md + reorg-checklist.md B 表同步；④ ainmm README 措辞。陷阱注记（CLAUDE.local.md 抢占直读等）已写入 update-checklist「claude」节。

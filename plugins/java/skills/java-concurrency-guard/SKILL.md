@@ -2,6 +2,8 @@
 name: java-concurrency-guard
 description: Java 后端防并发/防重/流量防护选型与使用。当用户要「防超卖、防重复提交、防连点、加分布式锁、幂等处理、接口限流、熔断降级、@DistributedLock、@Idempotent、@RateLimit、@CircuitBreaker、Redisson、并发扣减怎么防、锁 key 怎么设计、watchdog 续期、trySet、幂等 token」，或 review 并发防护代码时使用。覆盖：分布式锁（短持有+watchdog 续期，防超卖互斥）vs 幂等（长持有 token TTL，防连点重复提交）关键辨析不可互替、限流令牌桶按 SpEL 维度、熔断失败率状态机、AOP 自调用注解失效坑、三层防线（应用锁→幂等→DB 乐观锁）、锁冲突/限流/熔断错误码约定。不要用于：锁/幂等基建的自动装配与 starter 写法（查 java:java-autoconfigure）、DB 层乐观锁 @Version（查 java:mybatis）、单机 JUC/线程池并发工具、前端防抖节流。
 user-invocable: false
+paths:
+  - "**/*.java"
 ---
 
 # java-concurrency-guard —— 防并发 / 防重 / 流量防护（锁 / 幂等 / 限流 / 熔断）

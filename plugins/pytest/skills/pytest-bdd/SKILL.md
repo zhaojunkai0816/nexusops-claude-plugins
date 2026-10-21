@@ -1,6 +1,9 @@
 ---
 name: pytest-bdd
 description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景」，或提到 pytest-bdd/Gherkin/Scenario/step_defs/feature 文件时使用。单接口测试开发（脚手架+用例设计）查 pytest:pytest-api-dev。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。 不要用于：接口自动化用例设计（查 pytest:pytest-api-dev）、单元测试（查 pytest:pytest-unit-test）。
+paths:
+  - "**/*.py"
+  - "**/*.feature"
 ---
 
 # pytest-bdd —— 业务流程测试（Gherkin）

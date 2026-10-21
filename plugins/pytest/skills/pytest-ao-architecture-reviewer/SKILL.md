@@ -1,6 +1,8 @@
 ---
 name: pytest-ao-architecture-reviewer
 description: 审查测试代码是否符合 AO 四层架构（AO/Service/Factory/Model）。当用户要「审查测试代码架构/检查 service/ao/factory 写得对不对/看分层边界/审查这段测试代码」时使用。给可逐项勾选的审查清单（signal → 验证 → 失败症状），按 P0/P1/P2 分级。模板与修法查 pytest:pytest-api-dev，规则详见 pytest:api-test-method 的 references。 不要用于：写接口测试用例（查 pytest:pytest-api-dev）、通用代码审查（查 code-review:code-review-method）。
+paths:
+  - "**/*.py"
 ---
 
 # pytest-ao-architecture-reviewer —— 架构合规审查

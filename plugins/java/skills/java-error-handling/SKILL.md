@@ -2,6 +2,8 @@
 name: java-error-handling
 description: Java 后端错误响应与异常体系：HTTP 状态码与响应体 code 两层机制（业务级错误返 HTTP 200+业务码）、统一响应体 ApiResult、异常三分层（BizException/SystemException/ParameterException）、错误码分段、全局异常处理器 @RestControllerAdvice、过滤器异常到不了 ControllerAdvice、认证三码辨析（过期/无效/吊销）、异常链 cause 查找、新增错误码改动路径。当用户要「抛业务异常、加错误码、写全局异常处理器、@RestControllerAdvice、错误怎么返回前端、BizException、HTTP 状态码和响应体 code 怎么分层、设计异常体系、401/403 在哪返回、Controller 要不要 try-catch」，或 review 异常处理/错误响应代码时使用。不要用于：REST 资源建模/URL/方法语义/分页契约（查 java:java-api-design）、校验注解怎么标（查 java:java-validation）、日志级别与格式（查 java:java-logging）。
 user-invocable: false
+paths:
+  - "**/*.java"
 ---
 
 # java-error-handling —— 错误响应与异常体系

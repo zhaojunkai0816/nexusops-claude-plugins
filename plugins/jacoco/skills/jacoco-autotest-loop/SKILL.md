@@ -21,7 +21,7 @@ user-invocable: false
 ```
 
 更新：`/plugin marketplace update` 后重启会话。  
-**插件根解析（执行脚本前必做）**：本 SKILL.md 位于 `<插件根>/skills/jacoco-autotest-loop/SKILL.md`，插件根即其**上两级目录**；CLI 与脚本同在本插件内。执行前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）：
+**脚本路径解析（执行脚本前必做）**：脚本不在 PATH（插件 `bin/` 才上 PATH），执行前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）；**CLI 本体（`nexusops-jacoco`）裸命令即可**——插件启用即挂 PATH，`cli-from-config.sh` 内部也已做 bin 优先解析：
 
 ```bash
 JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"

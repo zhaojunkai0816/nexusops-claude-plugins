@@ -2,6 +2,11 @@
 name: react-coding-method
 description: React 前端编码通用方法论：feature-based 组织、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-2 验证、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、feature-based、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则 时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。 不要用于：组件组合模式（查 vercel-composition-patterns:composition-patterns）、性能优化（查 vercel-react-best-practices:react-best-practices）、UI/UX 设计与设计知识（查 ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
+paths:
+  - "**/*.tsx"
+  - "**/*.jsx"
+  - "**/*.ts"
+  - "**/*.js"
 ---
 
 # react-coding-method —— React 前端编码方法论

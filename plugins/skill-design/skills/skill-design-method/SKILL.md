@@ -27,6 +27,7 @@ description 决定 skill 能否被想到、被正确加载。要点：
   - ✅ `description: Use when executing implementation plans with independent tasks in the current session`（只有触发条件 → agent 会读正文）
 - **祈使语气 + 聚焦用户意图**，不写 skill 内部机制。「当用户要…/或提到…」把用户会自然说的关键词放进去。
 - **两段式边界**：写「什么场景该触发」+「不要用于：…」。只堆"该触发"关键词会让边界外场景误触发；宁可漏触发，不过度触发。
+- **触发上下文拆 `when_to_use`（Claude Code 扩展字段）**：description 保短保触发（放最关键用例），「不要用于」边界与长触发短语/示例请求迁 `when_to_use`——skill 列表里两者合并展示、合计 1,536 字符截断。注意：`when_to_use` 是 Claude Code 扩展（agentskills.io 基线无此字段），不承载核心行为，跨工具分发时 description 仍须独立成立。72 个存量 skill 的迁移是长尾活——新写/大改 skill 时顺手迁，不专项翻修。
 - **关键用例前置**：skill 列表里 description 会被截断（Claude Code：与 when_to_use 合计 1,536 字符；列表超预算时从最少使用的 skill 开始裁描述）——最重要的触发词放前面，别放尾巴。
 - **操作型 skill 别硬优化触发**。跑部署脚本、生成日报这类操作型任务，agent 本来就能直接做、不会主动查 skill，触发率与 description 质量无关——这类 skill 的价值在内容，不在触发优化，改用显式调用（命令/点名）承载。
 

@@ -24,7 +24,7 @@ user-invocable: false
 ```
 
 更新：`/plugin marketplace update` 后**重启**会话。  
-**插件根解析（执行 CLI 前必做）**：本 SKILL.md 位于 `<插件根>/skills/jacoco/SKILL.md`，插件根即其**上两级目录**。执行 CLI 前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`。内置 CLI：`"$JACOCO_PLUGIN/bin/nexusops-jacoco"`（需 JRE 8+）。
+**执行 CLI（裸命令优先）**：插件启用即把插件根 `bin/` 挂上 Bash PATH——直接裸命令 `nexusops-jacoco`（需 JRE 8+）。裸命令不可用（旧版本会话/PATH 未含插件 bin/）才降级手动解析插件根：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`，跑 `"$JACOCO_PLUGIN/bin/nexusops-jacoco"`（插件根即本 SKILL.md 上两级目录，不猜安装缓存目录）。
 
 ## 硬约束（四档共通）
 

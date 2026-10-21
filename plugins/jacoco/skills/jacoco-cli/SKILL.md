@@ -26,12 +26,14 @@ user-invocable: false
 
 更新后执行 `/plugin marketplace update` 并重启会话。
 
-**插件根解析（执行 CLI 前必做）**：本 SKILL.md 位于 `<插件根>/skills/jacoco-cli/SKILL.md`，插件根即其**上两级目录**。执行前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`。优先用内置 CLI（与 skill 版本绑定）：
+**执行 CLI（裸命令优先）**：插件启用即把插件根 `bin/` 挂上 Bash PATH——直接裸命令（优先内置 CLI，与 skill 版本绑定）：
 
 ```bash
-$JACOCO_PLUGIN/bin/nexusops-jacoco --version
-$JACOCO_PLUGIN/bin/nexusops-jacoco report <exec> --classfiles <dir> --format json
+nexusops-jacoco --version
+nexusops-jacoco report <exec> --classfiles <dir> --format json
 ```
+
+裸命令不可用（旧版本会话/PATH 未含插件 bin/）才降级手动解析插件根（本 SKILL.md 上两级目录，不猜安装缓存目录）：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"` 后跑 `"$JACOCO_PLUGIN/bin/nexusops-jacoco"`。
 
 需 **JRE 8+**。备选全局 `npm i -g nexusops-jacoco-cli`（易与插件 jar 漂移，默认不用）。
 
