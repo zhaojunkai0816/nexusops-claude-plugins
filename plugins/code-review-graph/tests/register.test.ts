@@ -7,6 +7,7 @@ import {
   FIRST_DELAY_MS,
   REFRESH_DELAY_MS,
   graphMetaOf,
+  staleNoteOf,
   movesHead,
   relativeOf,
   rowTextsOf,
@@ -205,7 +206,7 @@ export function wire(
         st.graphAt = st.head
         st.behind = 0
       }
-      return ok('Built: 2,256 files parsed')
+      return ok(Array.from({ length: 15 }, (_, i) => `built line ${i + 1}`).join('\n'))
     }
     if (program === 'git' && e.argv.includes('rev-list')) {
       const st = repos[flag(e.argv, '-C')]
@@ -567,6 +568,15 @@ describe('面板交互操作（1.4.0/1.5.0 操作台）', () => {
       ['code-review-graph', 'build', '--repo', '/work/repo-b'],
     ])
     expect(statuses.at(-1)).toMatch('图谱新鲜 2/2') // build 后复查双双转新鲜
+
+    const out = await $.ui.mount({ ...PANE, surface: 'terminal' }) // 输出区：截尾提示 + 清空
+    expect(await out.find({ type: 'Text', text: /截尾：共 15 行，还剩 3 行/ })).toBeDefined()
+    expect(await out.find({ key: 'clear-output' })).toBeDefined()
+    await out.press({ key: 'clear-output' })
+    await out.unmount()
+    const cleared = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    expect(await cleared.find({ type: 'Text', text: /截尾/ })).toBeUndefined() // 已清空
+    await cleared.unmount()
   })
 
   test('[诊断]：面板内开操作菜单（不弹主会话），选 status 详情 → 跑命令且输出区渲染', async ($, on) => {
@@ -737,5 +747,98 @@ describe('带状区状态行（1.5.0）', () => {
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
     expect(await $.ui.render(BAND)).toMatchObject({ type: 'Text', children: ['engine band'] }) // 原样透传
+  })
+})
+
+/** ToolResult 渲染入参（附着标注位；工具字段在顶层） */
+const TOOLRESULT = (toolUseId: string) => ({
+  plugin: 'code-review-graph',
+  component: 'ToolResult',
+  surface: 'terminal',
+  requestId: toolUseId,
+  viewport: { columns: 160, rows: 40 },
+  props: {},
+  tool: 'mcp__code-review-graph__get_review_context_tool',
+  tool_use_id: toolUseId,
+  output: { nodes: 42 },
+  isErrored: false,
+})
+
+describe('带状区自适应工具栏 + 查询结果附着标注（1.6.0）', () => {
+  test('staleNoteOf：目标仓落后出标注；新鲜/非守护仓不出；无映射回退最差', () => {
+    const targets = new Map([['tu-1', '/work/app'], ['tu-2', '/work/fresh'], ['tu-3', '/other/repo']])
+    const v = [view({ name: 'app', repo: '/work/app', behind: 5 }), view({ name: 'fresh', repo: '/work/fresh', behind: 0 })]
+    expect(staleNoteOf(targets, v, 'tu-1')?.text).toContain('落后 5 commits（app）')
+    expect(staleNoteOf(targets, v, 'tu-2')).toBe(undefined) // 目标仓新鲜
+    expect(staleNoteOf(targets, v, 'tu-3')).toBe(undefined) // 非守护仓（别的 repo_root）
+    expect(staleNoteOf(targets, v, 'tu-unknown')?.text).toContain('app') // 无映射回退最差
+    expect(staleNoteOf(new Map(), [view({ behind: 0 })], 'tu-x')).toBe(undefined) // 全新鲜不标
+  })
+
+  test('带状区自适应（健康）：追平后只有 [面板]，不显示快捷动作', async ($, on) => {
+    const clock = mock.clock(on)
+    wire(on, configOf({}), { '/work/app': repo({ behind: 4, updateHeals: true }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS) // updateHeals=true 自动追平 → 健康
+    const healthy = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect(await healthy.find({ type: 'Button', text: '面板' })).toBeDefined()
+    expect(await healthy.find({ type: 'Button', text: '更新落后' })).toBeUndefined() // 健康不显示快捷动作
+    await healthy.unmount()
+  })
+
+  test('带状区自适应（落后）：多一枚 [更新落后] 一键修，不开面板', async ($, on) => {
+    const clock = mock.clock(on)
+    const w = wire(on, configOf({}), {
+      '/work/app': repo({ behind: 4, updateHeals: false, graphAt: '575803b27589', head: '777700000000' }),
+    })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS) // 自动失败 → 保持落后
+    const stale = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect(await stale.find({ type: 'Button', text: '更新落后' })).toBeDefined()
+    await stale.press({ key: 'band-update-all' }) // 一键修
+    await flush()
+    await stale.unmount()
+    expect(w.updates.at(-1)?.repo).toBe('/work/app')
+  })
+
+  test('ToolResult 标注：查 CRG 时目标仓落后 → 结果块现场追加警示 + [立即更新]，点击更新', async ($, on) => {
+    const clock = mock.clock(on)
+    on('ui.render', () => ({ type: 'Text', props: {}, children: ['engine result'] })) // 原渲染底层
+    wire(on, configOf({}), { '/work/app': repo({ behind: 3, updateHeals: false }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    // Claude 发起 CRG 查询（tool.call 记 tool_use_id → repo_root 映射）
+    await $.tool.call({
+      tool: 'mcp__code-review-graph__get_review_context_tool',
+      tool_use_id: 'tu-obs-1',
+      repo_root: '/work/app',
+    } as never)
+
+    // mount 只透传固定字段（tool 进不去 matcher），标注树用 $.ui.render 直接驱动断言
+    const tree = await $.ui.render(TOOLRESULT('tu-obs-1'))
+    const text = textOf(tree)
+    expect(text).toContain('engine result') // 原渲染保留
+    expect(text).toContain('⚠ 图谱落后 3 commits（app）· 此查询结果可能过期') // 现场警示
+    expect(text).toContain('立即更新') // 现场一键更新按钮（onPress 走 healRepo，路径同面板测试）
+  })
+
+  test('ToolResult 标注：目标仓健康 → 直通零噪音（原渲染原样返回）', async ($, on) => {
+    const clock = mock.clock(on)
+    on('ui.render', () => ({ type: 'Text', props: {}, children: ['engine result'] }))
+    wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    await $.tool.call({
+      tool: 'mcp__code-review-graph__query_graph_tool',
+      tool_use_id: 'tu-obs-2',
+      repo_root: '/work/app',
+    } as never)
+    expect(await $.ui.render(TOOLRESULT('tu-obs-2'))).toMatchObject({ type: 'Text', children: ['engine result'] })
   })
 })

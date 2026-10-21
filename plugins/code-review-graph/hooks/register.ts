@@ -2,16 +2,18 @@ import type { Engine, On, Timer } from 'claude-code'
 
 // —— 图谱新鲜度守护（code-review-graph 的 mod 组件）——
 //
-// 三件套：检测（observe）→ 自动追平 → 实时呈现；1.4.0 起加第四件：面板交互操作。
+// 三件套：检测（observe）→ 自动追平 → 实时呈现；1.4.0 起加面板交互操作；1.6.0 起
+// 加带状区自适应工具栏与 CRG 查询结果附着标注。
 //
 // 1. 检测：周期（180s）+ HEAD 移动类 git 操作后去抖 3s（等 post-commit hook 跑完），
 //    对比 `code-review-graph status` 的 Built at commit 与 HEAD 的 rev-list count。
 // 2. 自动追平：落后即自动跑 `update --skip-flows --base <图谱commit>`
 //    （base 必须显式给图谱 commit：CLI 默认 HEAD~1，多 commits 落后会漏中间提交）；
 //    同一 HEAD 只自动尝试一次；未追平（失败/已变基/`auto_update: false`）落回手动提示。
-// 3. 实时呈现（健康也常亮，不再隐身）：带状区状态行 + **行尾 [面板] 按钮**（点击直开
-//    面板，免敲 /crg；带状区渲染时清纯文本行防双行，不渲染的 surface 留纯状态行）。
-//    `/crg` 命令开**侧栏面板**（开过一次跨会话自动恢复）。
+// 3. 实时呈现（健康也常亮，不再隐身）：带状区自适应工具栏（状态文本按健康度着色 +
+//    行尾按钮——落后仓存在时多一枚 [更新落后] 一键修，平时只有 [面板]；带状区渲染时
+//    清纯文本行防双行，不渲染的 surface 留纯状态行）。`/crg` 命令开**侧栏面板**（开过
+//    一次跨会话自动恢复）。
 // 4. 面板操作（交互操作台，1.4.0；1.5.0 起反馈全在面板内）：仓库行按钮**显式点击**
 //    直接干活——[更新]（增量 update --base，幂等，健康仓也可手动刷；未建 [建图]/
 //    变基 [重建] 走全量 build，update 建不了空图）、[诊断] 在**面板内**开操作菜单
@@ -21,6 +23,10 @@ import type { Engine, On, Timer } from 'claude-code'
 //    底部输出区（跨刷新留存）+ 操作后视图/状态行联动刷新，不弹 toast。
 //    纪律：动作必须显式点击才执行；同仓操作进行中护栏防连点；
 //    手动更新是用户意图，不受自动更新的 attempted 护栏限制（护栏只防自动重试烧）。
+// 5. 查询结果附着标注（1.6.0）：Claude 调 CRG MCP 工具查图谱时若目标仓落后，在
+//    **结果块现场**追加警示行 + [立即更新/建图/重建]（tool.call 记 tool_use_id→repo_root
+//    映射，ToolResult 按 id 归仓；原渲染 next(e) 引用原样保留）。目标新鲜/非守护仓 →
+//    直通零噪音。防「拿过期图谱结论改代码」的静默错误。
 //
 // 边界：未配置 → 状态行与面板数据静默清空（结构性问题留给 /code-review-graph:doctor，
 // 面板里如实标注「未建图」行）。一切失败静默，不弹错、不阻塞。
@@ -252,7 +258,14 @@ function nameOf(path: string): string {
 // —— 面板交互操作（1.4.0）：$ 只传给模块顶层函数——validate 硬约束 ——
 
 /** 面板底部输出区（点按钮跑命令后填；refresh 不清空——操作结果跨刷新留存） */
-export type ActionOutput = { repo: string; label: string; exitCode: number; lines: readonly string[] }
+export type ActionOutput = {
+  repo: string
+  label: string
+  exitCode: number
+  lines: readonly string[]
+  /** 非空总行数（> lines.length 时渲染截尾提示） */
+  total: number
+}
 
 let lastOutput: ActionOutput | undefined
 
@@ -261,6 +274,47 @@ const running = new Set<string>()
 
 /** 多仓工作区下发现但未接入守护的 git 仓（面板「未接入」区数据源） */
 let outside: { name: string; repo: string }[] = []
+
+/** CRG MCP 查询的 tool_use_id → 目标仓（tool.call 时记，ToolResult 标注时查） */
+const queryTargets = new Map<string, string>()
+
+function rememberQuery(toolUseId: string | undefined, repoRoot: string): void {
+  if (toolUseId === undefined || toolUseId === '') return
+  if (queryTargets.size >= 128) {
+    const oldest = queryTargets.keys().next().value
+    if (oldest !== undefined) queryTargets.delete(oldest)
+  }
+  queryTargets.set(toolUseId, repoRoot)
+}
+
+/** ToolResult 附着标注（目标仓 + 文案；目标仓新鲜/未知返回 undefined 不标） */
+export type StaleNote = { repo: RepoView; text: string }
+
+export function staleNoteOf(
+  targets: ReadonlyMap<string, string>,
+  v: readonly RepoView[],
+  toolUseId: string,
+): StaleNote | undefined {
+  const noteOf = (r: RepoView): StaleNote | undefined => {
+    if (r.behind === 'diverged') return { repo: r, text: `⚠ 图谱在旧提交（${r.name} 已变基）· 此查询结果可能过期` }
+    if (r.behind === 'unbuilt') return { repo: r, text: `⚠ ${r.name} 图谱未建 · 此查询可能空结果` }
+    if (typeof r.behind === 'number' && r.behind > 0) return { repo: r, text: `⚠ 图谱落后 ${r.behind} commits（${r.name}）· 此查询结果可能过期` }
+    return undefined
+  }
+  const repo = targets.get(toolUseId)
+  if (repo !== undefined) {
+    const hit = v.find(r => r.repo === repo)
+    return hit === undefined ? undefined : noteOf(hit) // 查的不是守护内仓（别的 repo_root）：不标
+  }
+  // 没记到目标（工具没带 repo_root / 映射被逐出）：任一守护仓有问题才标，取最差的
+  const worst =
+    v.find(r => r.behind === 'diverged') ??
+    [...v]
+      .filter((r): r is RepoView & { behind: number } => typeof r.behind === 'number' && r.behind > 0)
+      .sort((a, b) => b.behind - a.behind)[0] ??
+    v.find(r => r.behind === 'unbuilt')
+  return worst === undefined ? undefined : noteOf(worst)
+}
 
 /** 输出截尾（面板输出区最多 max 行，去空行） */
 export function tailLinesOf(text: string, max = 12): string[] {
@@ -308,11 +362,13 @@ async function runAction(
       // 无 UI 会话（claude -p 等）
     }
     const ran = await $.process.run(argv, { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined)
+    const text = `${ran?.stdout ?? ''}\n${ran?.stderr ?? ''}`
     lastOutput = {
       repo: name,
       label,
       exitCode: ran?.exitCode ?? -1,
-      lines: tailLinesOf(`${ran?.stdout ?? ''}\n${ran?.stderr ?? ''}`),
+      lines: tailLinesOf(text),
+      total: text.split('\n').filter(l => l.trim() !== '').length,
     }
     await refresh($) // 操作可能改变图谱状态 → 状态行/面板跟着新；输出区呈现结果
   } finally {
@@ -421,13 +477,15 @@ async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<
       ran: await $.process.run(['code-review-graph', 'build', '--repo', v.repo], { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined),
     })
     const bad = steps.find(s => s.ran === undefined || s.ran.exitCode !== 0)
+    const stepText = steps
+      .map(s => `${s.label}: ${s.ran === undefined ? '超时/无法启动' : `exit ${s.ran.exitCode} ${(s.ran.stdout.split('\n')[0] ?? '').trim()}`}`)
+      .join('\n')
     lastOutput = {
       repo: v.name,
       label: '接入',
       exitCode: bad === undefined ? 0 : (bad.ran?.exitCode ?? -1),
-      lines: tailLinesOf(
-        steps.map(s => `${s.label}: ${s.ran === undefined ? '超时/无法启动' : `exit ${s.ran.exitCode} ${(s.ran.stdout.split('\n')[0] ?? '').trim()}`}`).join('\n'),
-      ),
+      lines: tailLinesOf(stepText),
+      total: steps.length,
     }
     await refresh($) // 配置已带上 → 状态行/面板纳入守护
   } finally {
@@ -593,9 +651,17 @@ async function openPane($: Engine): Promise<void> {
   await $.store.set('paneOpen', true)
 }
 
+/** 带状区快捷动作：更新全部落后仓（每仓走 healRepo——增量快、护栏防重、面板见「更新中…」态） */
+function updateStale($: Engine): void {
+  for (const v of view) {
+    if (typeof v.behind === 'number' && v.behind > 0) void healRepo($, v)
+  }
+}
+
 /**
  * 注册 mod 的 hook：session.start 起周期检查 + 首查 + /crg 面板命令与自动恢复；
- * Bash 跑完后若命令移动了 git HEAD，去抖即时刷新；ui.render 画面板仪表盘与带状区入口。
+ * Bash 跑完后若命令移动了 git HEAD，去抖即时刷新；ui.render 画面板仪表盘、带状区
+ * 工具栏与 CRG 查询结果附着标注；tool.call 记 CRG 查询的 repo 归属。
  */
 export function register(on: On) {
   on('session.start', async ($, e, next) => {
@@ -737,26 +803,44 @@ export function register(on: On) {
           Text({ children: ['✕ 变基'], color: 'red' }),
           Text({ children: ['○ 未建'], dimColor: true }),
         ]}),
-        // 操作输出区（最近一次按钮命令的结果，跨刷新留存）
+        // 操作输出区（最近一次按钮命令的结果，跨刷新留存；✓ 绿 / exit 红，可清空）
         ...(lastOutput !== undefined
           ? [
               Text({ children: [' '] }),
-              Text({
-                children: [`▸ ${lastOutput.repo} · ${lastOutput.label} · ${lastOutput.exitCode === 0 ? '✓' : `exit ${lastOutput.exitCode}`}`],
-                dimColor: true,
-              }),
+              Box({ flexDirection: 'row', justifyContent: 'space-between', children: [
+                Text({
+                  children: [`▸ ${lastOutput.repo} · ${lastOutput.label} · ${lastOutput.exitCode === 0 ? '✓' : `exit ${lastOutput.exitCode}`}`],
+                  color: lastOutput.exitCode === 0 ? 'green' : 'red',
+                }),
+                Button({
+                  key: 'clear-output',
+                  label: '清空',
+                  plain: true,
+                  onPress: () => {
+                    lastOutput = undefined
+                    try {
+                      $.ui.invalidate('ui.render')
+                    } catch {
+                      // 无 UI 会话
+                    }
+                  },
+                }),
+              ]}),
               ...lastOutput.lines.map(l =>
                 Text({ children: [l.slice(0, Math.max(20, Math.min(e.props.bodyColumns - 2, 100)))], dimColor: true }),
               ),
+              ...(lastOutput.total > lastOutput.lines.length
+                ? [Text({ children: [`（截尾：共 ${lastOutput.total} 行，还剩 ${lastOutput.total - lastOutput.lines.length} 行）`], dimColor: true })]
+                : []),
             ]
           : []),
       ],
     })
   })
 
-  // 输入框上方带状区：**状态行文本 + 行尾 [面板] 按钮同一行**（space-between，按钮贴
-  // 最右），点击直开面板免敲 /crg。谁渲染谁负责清：带状区画了就把纯文本 $.ui.status
-  // 清掉（防同一信息双行）；不渲染带状区的 surface 纯状态行保留。
+  // 输入框上方带状区：**自适应迷你工具栏**——状态文本按健康度着色（变基红/落后黄/未建
+  // dim），右侧按钮随状态自适应（落后仓存在 → [更新落后] 一键修，平时只有 [面板]）。
+  // 谁渲染谁负责清：带状区画了就把纯文本 $.ui.status 清掉（防同一信息双行）。
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const text = statusLineOf(view, undefined, configured)
     if (text === undefined) return next(e)
@@ -766,15 +850,87 @@ export function register(on: On) {
     } catch {
       // 无 UI 会话
     }
+    const stale = view.filter(s => typeof s.behind === 'number' && s.behind > 0)
+    const color = view.some(s => s.behind === 'diverged') ? 'red' : stale.length > 0 ? 'yellow' : undefined
+    const allUnbuilt = view.length > 0 && view.every(s => s.behind === 'unbuilt')
     return Box({
       flexDirection: 'row',
       justifyContent: 'space-between',
       children: [
-        Text({ children: [text] }),
-        Button({ key: 'crg-band-open', label: '面板', plain: true, onPress: () => void openPane($) }),
+        Text({ children: [text], color, dimColor: allUnbuilt }),
+        Box({ flexDirection: 'row', columnGap: 1, children: [
+          ...(stale.length > 0
+            ? [
+                Button({
+                  key: 'band-update-all',
+                  label: running.size > 0 ? '更新中…' : '更新落后',
+                  plain: true,
+                  onPress: () => updateStale($),
+                }),
+              ]
+            : []),
+          Button({ key: 'crg-band-open', label: '面板', plain: true, onPress: () => void openPane($) }),
+        ]}),
       ],
     })
   })
+
+  // CRG MCP 查询的 repo 归属（observe）：tool.call 带 repo_root 入参，记 tool_use_id → 仓
+  // （ToolResult 不带入参，标注靠这张映射查目标仓）
+  on('tool.call', { tool: /^mcp__code-review-graph__/ }, ($, e, next) => {
+    try {
+      const input = e as {
+        tool_use_id?: unknown
+        repo_root?: unknown
+        input?: { repo_root?: unknown }
+        args?: { repo_root?: unknown }
+      }
+      const rr =
+        typeof input.repo_root === 'string'
+          ? input.repo_root
+          : typeof input.input?.repo_root === 'string'
+            ? input.input.repo_root
+            : typeof input.args?.repo_root === 'string'
+              ? input.args.repo_root
+              : undefined
+      if (rr !== undefined) rememberQuery(input.tool_use_id as string | undefined, rr)
+    } catch {
+      // 静默
+    }
+    return next(e)
+  }).catch(async (_$, _e, next) => next(_e))
+
+  // CRG 查询结果的附着标注：Claude 拿到的图谱结果若是过期时点产的，在**结果块现场**
+  // 追加警示行 + [立即更新]——面板/带状区给不了的位置价值（信息被消费的地方提醒）。
+  // 目标仓新鲜/不是守护内仓 → next(e) 直通一个像素不多画（零噪音）。
+  on('ui.render', { component: 'ToolResult', tool: /^mcp__code-review-graph__/ }, async ($, e, next) => {
+    const note = staleNoteOf(queryTargets, view, e.tool_use_id)
+    if (note === undefined || !configured) return next(e)
+    const original = await next(e) // 引擎（或后续 mod）的原渲染引用，原样保留
+    try {
+      const { Box, Text, Button } = $.ui.resolve(e)
+      return Box({
+        flexDirection: 'column',
+        children: [
+          original as never,
+          Box({ flexDirection: 'row', columnGap: 1, children: [
+            Text({ children: [note.text], color: 'yellow' }),
+            Button({
+              key: `stale-heal-${e.tool_use_id}`,
+              label: note.repo.behind === 'unbuilt' ? '建图' : note.repo.behind === 'diverged' ? '重建' : '立即更新',
+              plain: true,
+              onPress: () => {
+                // 按下去时取最新视图里的该仓（渲染快照可能已过期），查不到再用快照
+                void healRepo($, view.find(r => r.repo === note.repo.repo) ?? note.repo)
+              },
+            }),
+          ]}),
+        ],
+      })
+    } catch {
+      return original // 包不上就原样返回，绝不破坏原渲染
+    }
+  }).catch(async (_$, _e, next) => next(_e))
 
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const result = await next(e)
