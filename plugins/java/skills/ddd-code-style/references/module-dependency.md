@@ -36,6 +36,7 @@ web（启动模块）
 
 要点：
 
+- 公共基础模块（`<app>-common` 或公司既有 common/core jar）承载 BizException/ErrorCode/PageResult 等多层消费横切，各业务模块按需依赖——它不在上图依赖链里，与「domain 零兄弟依赖」不冲突（那条指**业务**兄弟模块；结构细则见 [`minimal-example.md`](minimal-example.md)）。
 - **infra 依赖 domain 是合法且必须的**——实现接口/转换 Po↔Entity 都要 import domain 的类型。
 - **domain 依赖 infra 是致命的**（见第三节，成环）。
 - web 只依赖 biz 也能传递拿到 domain，但启动组装直接依赖 infrastructure 更显式（不靠传递依赖装配 bean）。
