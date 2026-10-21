@@ -9,9 +9,9 @@ import type { Engine, On, Timer } from 'claude-code'
 // 2. 自动追平：落后即自动跑 `update --skip-flows --base <图谱commit>`
 //    （base 必须显式给图谱 commit：CLI 默认 HEAD~1，多 commits 落后会漏中间提交）；
 //    同一 HEAD 只自动尝试一次；未追平（失败/已变基/`auto_update: false`）落回手动提示。
-// 3. 实时呈现（健康也常亮，不再隐身）：终端/Desktop 的**带状区状态行 + 末尾 [面板]
-//    按钮**（点击直开面板，免敲 /crg，不另占行）；VS Code 扩展不渲染带状区，退回
-//    纯文本 `$.ui.status` 状态行。`/crg` 命令开**侧栏面板**（开过一次跨会话自动恢复）。
+// 3. 实时呈现（健康也常亮，不再隐身）：带状区状态行 + **行尾 [面板] 按钮**（点击直开
+//    面板，免敲 /crg；带状区渲染时清纯文本行防双行，不渲染的 surface 留纯状态行）。
+//    `/crg` 命令开**侧栏面板**（开过一次跨会话自动恢复）。
 // 4. 面板操作（交互操作台，1.4.0；1.5.0 起反馈全在面板内）：仓库行按钮**显式点击**
 //    直接干活——[更新]（增量 update --base，幂等，健康仓也可手动刷；未建 [建图]/
 //    变基 [重建] 走全量 build，update 建不了空图）、[诊断] 在**面板内**开操作菜单
@@ -574,14 +574,7 @@ async function refresh($: Engine): Promise<void> {
   }
   checkedAt = Date.now()
   try {
-    // 带状区可渲染的 surface（终端/Desktop）由带状区承载状态行（同一行末尾带 [面板]
-    // 按钮），不再叠一行纯文本 status；其余 surface（VS Code 扩展）退回 $.ui.status。
-    const surfaces = await $.session.surfaces().catch(() => [] as readonly string[])
-    if (surfaces.includes('terminal') || surfaces.includes('desktop')) {
-      $.ui.status(undefined) // 清纯文本行，防从带状区 surface 切换后残留
-    } else {
-      $.ui.status(line ?? statusLineOf(view, undefined, configured))
-    }
+    $.ui.status(line ?? statusLineOf(view, undefined, configured))
   } catch {
     // 绘制面不可用（claude -p 等无 UI 会话）时忽略
   }
@@ -761,16 +754,21 @@ export function register(on: On) {
     })
   })
 
-  // 输入框上方带状区（终端/Desktop）：**状态行本身 + 末尾 [面板] 按钮**——点击直开面板
-  // （免敲 /crg），不另占一行（refresh 在这些 surface 下不设 $.ui.status，无双行重复）。
-  // VS Code 扩展不渲染带状区 → 那边保留纯文本状态行 + /crg 命令。
+  // 输入框上方带状区：**状态行文本 + 行尾 [面板] 按钮同一行**（space-between，按钮贴
+  // 最右），点击直开面板免敲 /crg。谁渲染谁负责清：带状区画了就把纯文本 $.ui.status
+  // 清掉（防同一信息双行）；不渲染带状区的 surface 纯状态行保留。
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const text = statusLineOf(view, undefined, configured)
     if (text === undefined) return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
+    try {
+      $.ui.status(undefined) // 带状区承载状态行：清纯文本行
+    } catch {
+      // 无 UI 会话
+    }
     return Box({
       flexDirection: 'row',
-      columnGap: 1,
+      justifyContent: 'space-between',
       children: [
         Text({ children: [text] }),
         Button({ key: 'crg-band-open', label: '面板', plain: true, onPress: () => void openPane($) }),

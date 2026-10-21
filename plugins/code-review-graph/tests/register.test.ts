@@ -135,8 +135,6 @@ export function wire(
   } = { list: () => [], exists: () => false },
   /** update 桩应答前的挂起点（护栏测试把第一次手动操作挂住在跑状态） */
   pauseUpdate: () => Promise<void> = () => Promise.resolve(),
-  /** $.session.surfaces 的回答：默认 vscode（纯状态行分支），带状区分支测试传 terminal */
-  surfaces: readonly string[] = ['vscode'],
 ) {
   const updates: { repo: string; base: string }[] = []
   const statuses: (string | undefined)[] = []
@@ -148,7 +146,6 @@ export function wire(
   const cfg: Config = { ...config, repos: [...config.repos] } // 可变副本：接入追加后 refresh 能带上
 
   on('session.start', (_$, e) => ({ cwd: e.cwd })) // 测试环境无引擎实现，底层自答
-  on('session.surfaces', () => ({ value: surfaces }))
   on('tool.call', () => ({ result: 'ran' })) // tool.call 底层自答（须在首调 $ 前注册）
   on('command.register', () => ({ value: undefined }))
   on('command.run', () => ({ text: '' }))
@@ -712,31 +709,23 @@ describe('带状区状态行（1.5.0）', () => {
     expect(storeSets).toContainEqual({ key: 'paneOpen', value: true })
   })
 
-  test('surface=terminal：带状区承载状态行（纯 $.ui.status 清行）', async ($, on) => {
+  test('谁渲染谁清：带状区画了即清纯状态行（防双行），没画时纯状态行保留', async ($, on) => {
     const clock = mock.clock(on)
-    const term = wire(
+    const w = wire(
       on,
       configOf({}),
       { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) },
       () => true,
       { list: () => [], exists: () => false },
-      () => Promise.resolve(),
-      ['terminal'],
     )
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
-    expect(term.statuses.at(-1)).toBe(undefined) // 不再叠一行纯文本，带状区承载
-    const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
-    expect(await band.find({ type: 'Text', text: /图谱新鲜/ })).toBeDefined()
-    await band.unmount()
-  })
+    expect(w.statuses.at(-1)).toMatch('图谱新鲜') // 带状区还没渲染 → 纯状态行在
 
-  test('surface=vscode：不渲染带状区 → 退回纯 $.ui.status 状态行', async ($, on) => {
-    const clock = mock.clock(on)
-    const vscode = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
-    await $.session.start(START)
-    await clock.advance(FIRST_DELAY_MS)
-    expect(vscode.statuses.at(-1)).toMatch('图谱新鲜')
+    const band = await $.ui.mount({ ...BAND, surface: 'terminal' }) // 带状区渲染
+    expect(await band.find({ type: 'Text', text: /图谱新鲜/ })).toBeDefined()
+    expect(w.statuses.at(-1)).toBe(undefined) // 带状区已承载 → 纯文本行被清，无双行
+    await band.unmount()
   })
 
   test('未配置：带状区直通（不画按钮）', async ($, on) => {
