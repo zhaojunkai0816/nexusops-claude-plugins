@@ -1,6 +1,6 @@
 ---
 name: vue-coding-method
-description: Vue 前端编码通用方法论：组合式 API 组件写法、feature-based 组织、状态管理、就近 API、分批编码 + Gate1-2 验证、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。 不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: Vue 前端编码通用方法论：组合式 API 组件写法、feature-based 组织、状态管理、就近 API、分批编码 + Gate1-2 验证、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
 paths:
   - "**/*.vue"
@@ -25,6 +25,7 @@ paths:
 - **派生用 computed，副作用用 watch**：能从响应式状态算出来的值用 `computed`，不 watch 后赋值再存 ref（派生状态复制进 ref 会脱同步）。
 - **组件通信**：props down / emits up；深层共享用 provide/inject 或状态库，**禁逐层透传（props drilling）**。
 - **复杂交互组件**（表单/表格/弹窗）的取舍同通用方法论：校验时机、提交防重复、打开/关闭状态、数据回填、未保存离开二次确认；组件库表单 API 按项目既有用法。
+- **SFC 区块/script 内组织顺序、命名约定**（组件 PascalCase 多词 / composable `use` 前缀 / 目录参考骨架 / 路由组织 / ESLint 基线 / 注释三层粒度）查 [`vue:vue-standards`](../vue-standards/SKILL.md)。
 
 ## 三、状态管理
 
@@ -32,6 +33,7 @@ paths:
 
 - 判定口诀：**这个状态谁用？只本页 → 就近；跨页 → 提升。** 状态就近优先，提升是例外。
 - 可复用有状态逻辑封装成 composables（组合式函数），放法同 feature 判定口诀。
+- **提升后的 store 怎么写**（setup store 组织/storeToRefs 解构/$patch 批量/readonly 导出/异步统一进 store/Vuex 存量兼容）查 [`vue:vue-state-management`](../vue-state-management/SKILL.md)。
 
 ## 四、就近 API（colocation）
 
@@ -65,6 +67,7 @@ paths:
 - **样式不硬编码**：颜色/间距走项目设计 token / 组件库变量，禁裸 `style="color:'#xxx'"` 硬编码（项目主题/暗色切换失效）——具体样式体系按项目既有（Grep 现状）。
 
 > 项目特化的样式反模式与更细的栈级陷阱（响应性系统/watch 深浅/TypeScript/Element Plus（项目用 EP 时适用）/Vitest 测试等）见 [`references/vue-pitfalls.md`](references/vue-pitfalls.md)。
+> 性能与加载优化（v-if vs v-show 判定、computed 拆分、虚拟滚动、路由懒加载、异步组件、shallowRef、防抖节流）展开查 [`vue:vue-performance`](../vue-performance/SKILL.md)；组件测试写法（Vitest + @vue/test-utils、断言纪律）查 [`vue:vue-test`](../vue-test/SKILL.md)。
 
 ## 七、提交规范
 

@@ -44,6 +44,11 @@
 - ✅ `const model = defineModel<T>()`；低版本按既有 `props/emits` 模式
 - **为什么**：3.4 宏消样板；但要按项目版本定，不混用两套。
 
+### 频繁切换的显隐用 v-show，少变条件用 v-if
+- ❌ tab/折叠面板等高频切换块用 `v-if`（反复挂载/卸载子树）
+- ✅ 高频切换 `v-show`（只切 display）；少变/初始不渲染（权限块、空态）用 `v-if`；复杂条件收敛成 computed
+- **为什么**：v-if 挂载卸载整棵子树，高频切换开销大；v-show 常驻 DOM 只切样式，初始不渲染的场景白占 DOM。展开见 `vue:vue-performance`。
+
 ## watch / computed
 
 ### watch 侦听 reactive 对象是浅层
@@ -60,6 +65,11 @@
 - ❌ `watch(id, async () => { const d = await fetch(id); data.value = d })`（旧请求后到覆盖新结果）
 - ✅ `watch(id, async (v, old, onCleanup) => { const c = new AbortController(); onCleanup(() => c.abort()); ... })`
 - **为什么**：连续变更时先发后至，旧响应覆盖新状态。
+
+### 「创建时跑一次 + 变化再跑」用 immediate，不 created/watch 双写
+- ❌ `onMounted(() => fetch())` + `watch(keyword, () => fetch())` 两条路维护同一逻辑
+- ✅ `watch(keyword, () => fetch(), { immediate: true })` 一处收口
+- **为什么**：双写必漂移——改 fetch 逻辑漏改一处；immediate 让首次执行走同一条路。对象形式 watch 才好加 `deep`/`immediate` 选项，需配置的侦听优先配置对象写法。
 
 ## 生命周期与清理
 
@@ -108,6 +118,42 @@
 - ❌ `formRef.validate()` 不 await 就继续提交
 - ✅ `await formRef.validate()`（reject 时 catch 或 try/catch），自定义校验器返回 Promise
 - **为什么**：validate 返回 Promise，同步往下走=校验没过也提交。
+
+## 状态管理（Pinia）
+
+### store 解构丢响应性，用 storeToRefs
+- ❌ `const { users, activeUsers } = useUserStore()`（state/getter 解构成普通值，页面不更新）
+- ✅ `const store = useUserStore(); const { users } = storeToRefs(store)`；方法直接解（`const { fetchUsers } = store`）
+- **为什么**：解构拔出的是值快照；`storeToRefs` 保持 ref 包装。store 组织规范展开见 `vue:vue-state-management`。
+
+### 批量更新用 $patch，禁循环逐字段连改
+- ❌ 循环里 `store.items[i] = x` 逐条赋值（每次触发一遍订阅与渲染调度）
+- ✅ `store.$patch(state => { ... })` 一次提交
+- **为什么**：$patch 合并多次变更为一次通知；批量导入/轮询回填场景逐条改成倍触发副作用。
+
+### 组件禁复制 store 状态为本地副本
+- ❌ `const localUsers = ref([])`，另写一份与 store 相同的数据再手工同步
+- ✅ 只读消费用 `storeToRefs`；表单编辑场景拷贝编辑、提交回写（`ref({ ...store.user })`）
+- **为什么**：两份状态手工同步必漂移；单一数据源原则。
+
+## 加载与渲染
+
+### 路由组件/重型组件懒加载
+- ❌ 路由表静态 `import OrderList from './OrderList.vue'`（全页面打进首屏 bundle）
+- ✅ `component: () => import('@/pages/OrderList.vue')`；图表/编辑器等重型组件 `defineAsyncComponent(() => import(...))`
+- **为什么**：首屏只打主包，页面/重组件按需分 chunk。展开见 `vue:vue-performance`。
+
+### 千条级列表上虚拟滚动
+- ❌ 几千条数据裸 `v-for` 全量渲染（DOM 数量是卡顿根因）
+- ✅ 虚拟滚动只渲染可视区（vueuse `useVirtualList` / 组件库虚拟表格，按项目既有依赖）；数据层先考虑分页/懒加载
+- **为什么**：全量 DOM 的渲染与内存开销别的优化救不回；数据能切小先切小。
+
+## 样式
+
+### 组件样式默认 scoped，穿透用 :deep()
+- ❌ 改子组件/组件库样式就把 style 的 scoped 摘掉写全局，或用 `/deep/`、`>>>`（Vue 2 废弃语法）
+- ✅ `<style scoped>` + `:deep(.el-table__row)`；主题级定制走组件库 css 变量不硬覆盖
+- **为什么**：全局样式互相污染且难溯源；Vue 3 统一 `:deep()`，旧语法新版本不保证支持。硬编码色值陷阱另见 SKILL 正文第六节（lint 本 `V02`）。
 
 ## 数据精度
 

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "vue",
-  "version": "1.0.0",
-  "description": "Vue 前端编码方法论 skill：组合式 API 组件写法 / feature-based 组织 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱 + PostToolUse lint hook 两档分流（B 档强修：Snowflake ID 丢精度；W 档提醒：css 与 .vue 硬编码色值；落盘 .vue/.ts/.css 自动查 2 条机械规则，rules/ 一规则一文件可扩展）。框架级通用（Vue 3 组合式 API 基线），项目特化靠 agent Grep 现状，不绑 UI 库/样式/构建框架；Element Plus 无官方 CLI/MCP 故不做独立收录插件，EP 高频陷阱进 vue-pitfalls 参考",
+  "version": "1.1.0",
+  "description": "Vue 前端 skill 矩阵：主方法论 vue-coding-method（组合式 API 组件写法 / feature-based 组织 / 状态管理 / 就近 API / 分批 Gate / 常见陷阱）+ 专项四件套（vue-standards 编码规范·命名·SFC 结构·路由组织·ESLint / vue-state-management Pinia·storeToRefs·$patch·Vuex 存量 / vue-performance 渲染·加载·响应性开销优化 / vue-test Vitest·@vue/test-utils）+ PostToolUse lint hook 两档分流（B 档强修：Snowflake ID 丢精度；W 档提醒：css 与 .vue 硬编码色值；落盘 .vue/.ts/.css 自动查 2 条机械规则，rules/ 一规则一文件可扩展）。框架级通用（Vue 3 组合式 API 基线），项目特化靠 agent Grep 现状，不绑 UI 库/样式/构建框架；Element Plus 无官方 CLI/MCP 故不做独立收录插件，EP 高频陷阱进 vue-pitfalls 参考",
   "author": {
     "name": "zhaojunkai"
   }

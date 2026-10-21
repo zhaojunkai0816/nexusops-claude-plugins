@@ -4,7 +4,7 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
 
 ## 组成
 
-- **skills/**：vue-coding-method（+ vue-pitfalls / vue-gates reference）。语义类规范（组合式 API 写法、组件拆分、状态选型、feature 组织……）靠 skill。
+- **skills/**：vue skill 矩阵——`vue-coding-method` 主方法论（+ `vue-pitfalls` / `vue-gates` reference）+ 专项四件套：`vue-standards`（编码规范：SFC 结构/命名/目录骨架/路由组织/ESLint/注释）、`vue-state-management`（Pinia setup store/storeToRefs/$patch/Vuex 存量）、`vue-performance`（v-if vs v-show/computed 拆分/虚拟滚动/懒加载/shallowRef）、`vue-test`（Vitest + @vue/test-utils）。语义类规范（组合式 API 写法、组件拆分、状态选型、feature 组织……）靠 skill。
 - **hooks/**：PostToolUse lint——Edit/Write 落盘 `.vue` / `.ts` / `.css` 后自动跑机械可查的死规则，按档分流：B 红线违规把清单反馈给 Claude 即时修复（exit 2，非阻塞，编辑已落盘），W 提醒违规经 `additionalContext` 注入（Claude 知悉，不强制修）。
 
 ## lint 规则（rules/ 一规则一文件）
