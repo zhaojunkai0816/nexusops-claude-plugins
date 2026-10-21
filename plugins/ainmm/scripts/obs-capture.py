@@ -9,7 +9,7 @@
 台账比会话转录活得久（转录默认 30 天清理）——所以快照/意图分桶等上下文**在采集时落全**，
 历史追溯只依赖台账自身，不依赖转录存在。
 
-事件与载荷（v2，0.14.0）：
+事件与载荷（v2，0.14.0；v1.6.0 起 mod 事件并入同一台账）：
   session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...>
       —— plugins 从 ~/.claude/plugins/installed_plugins.json 读 user 级 + projectPath
          匹配当前 cwd 的 project 级（死 skill 指标的真分母）；读不到记 ?
@@ -21,9 +21,24 @@
   skill-read | <plugin:skill 或 skill>      （Read 直读了某 skill 目录下文件——references 消费/绕过 Skill 工具的信号）
   edit-post | <tool> | <文件路径>           （Edit/Write/NotebookEdit/MultiEdit 编辑成功）
   stop | （回合结束）     compact | trigger
+  mod 进程内事件（v1.6.0，hooks/register.ts 经 process.run 以 --append 模式调起本脚本）：
+  skill-prompt | <skill 全名> | src=<source> | plugin=<pluginName>
+      —— skill 真实展开（settings hook 只能看 Skill 工具调用快照；展开含自动加载等路径）；
+         src/plugin 来源字段需 Claude Code v2.1.299+，旧版记 -
+  agent-spawn | <subagent_type> | model=<解析后模型>   （子代理真实启动，deny 不记）
+  agent-offer | <type> | src=<source>    （类型被提供——死 agent 分母；mod 侧会话内同类型去重）
+  turn | dur=<ms> | in=N | out=N | cache_r=N | cache_w=N | model=<模型> | agent=<类型或->
+      —— 每 turn token 用量（turn.complete 的 e.usage：逐响应求和 + 最后模型）；agent=-
+         主循环，其余为 subagent 类型（agentId 经 agent-spawn 映射归型）；无 usage 不落行
   （历史格式兼容：旧 session-start 无 host=/plugins=、旧 prompt 无 dom=，obs-report.py 自动容错）
 
-关闭开关（~/.claude/.env，只解析 KEY=VALUE 行不 source）：
+两种入口：
+  stdin 模式（settings hook）：hook payload JSON 从 stdin 读，_build_line 提取。
+  --append 模式（mod）：argv = [etype, sid, cwd, 载荷...]，仅限 mod 事件白名单，
+      与 stdin 模式共用 _prepare_log（轮转/权限）与开关检查——**台账单写入口**。
+
+关闭开关（userConfig 面板优先——settings hook 进程环境注入 CLAUDE_PLUGIN_OPTION_*；
+mod 侧由 register.ts 读 options 自行把关，--append 模式仍回退查 ~/.claude/.env 的 KEY=VALUE 行）：
   AINMM_OBS_ENABLED=false      全局关闭（默认开）
   AINMM_OBS_TRACK_READS=false  关闭 Read 采集（默认开）——PostToolUse(Read) 每次 Read 都拉起
       本进程做路径过滤，虽异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标。
@@ -47,7 +62,13 @@ import time
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DOMAINS_FILE = os.path.join(SCRIPT_DIR, 'obs-domains.json')
+MOD_EVENTS = ('skill-prompt', 'agent-spawn', 'agent-offer', 'turn')
 _WORD_CHARS = set('abcdefghijklmnopqrstuvwxyz0123456789_')
+
+
+def _sanitize(text):
+    """台账分列符安全：换行/竖线会破坏行结构，替换掉。"""
+    return str(text).replace('\r', ' ').replace('\n', ' ').replace('|', '/')
 
 
 def _env_flag(name, default):
@@ -223,8 +244,32 @@ def _build_line(data):
     return None
 
 
+def append_mod_line(argv):
+    """mod 采集入口：argv = [etype, sid, cwd, 载荷...]，仅限白名单事件。
+
+    与 stdin 模式共用 _prepare_log（轮转/权限）——台账单写入口；非法事件静默丢弃。
+    """
+    if len(argv) < 3 or argv[0] not in MOD_EVENTS:
+        return
+    etype = _sanitize(argv[0])
+    sid = _sanitize(argv[1])[:8]
+    cwd = _sanitize(argv[2])
+    parts = [_sanitize(p) for p in argv[3:]]
+    ts = time.strftime('%Y-%m-%d %H:%M:%S')
+    line = '%s | %s | %s | %s' % (ts, etype, sid, cwd)
+    if parts:
+        line += ' | ' + ' | '.join(parts)
+    log = _prepare_log()
+    fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, 'a') as f:
+        f.write(line + '\n')
+
+
 def main():
     if not _env_flag('AINMM_OBS_ENABLED', True):
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == '--append':
+        append_mod_line(sys.argv[2:])
         return
     track_reads = _env_flag('AINMM_OBS_TRACK_READS', True)
     raw = sys.stdin.read()

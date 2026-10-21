@@ -12,7 +12,10 @@ user-invocable: true
 
 观测对象是**插件库的 skill 体系**（nexusops-plugins），不是某个项目。三件套：
 
-- **采集**：插件级 hook（`hooks/hooks.json` → `scripts/obs-capture.py`），装了 ainmm 的项目自动写入 `~/.claude/observation/events.log`。三类消费形态都入账——skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具，agile-dev 编排路径）；prompt 落**领域意图分桶**（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）；会话开始落**插件快照**（死 skill 的真分母）。
+- **采集（两层，同写一台账）**：
+  - **settings hook 快照**（`hooks/hooks.json` → `scripts/obs-capture.py`，stdin 模式）：skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具）+ 编辑文件 + prompt 领域意图分桶（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）+ 会话插件快照（死 skill 真分母）。
+  - **mod 进程内补采**（`hooks/register.ts`，Claude Code v2.1.287+，旧版静默忽略）：skill **真实展开**（skill.prompt，含 src/plugin 来源）、agent **真实启动**（agent.spawn，deny 不记）与 offer（死 agent 分母）、**每 turn token 用量**（turn.complete，in/out/cache 读写 + 模型 + 时长，子代理经 agentId 归型）。经 `obs-capture.py --append` 写同一台账（单写入口：轮转/权限/开关复用）。
+  - 双记去重：**mod 事件优先、快照兜底**——同会话有 mod 行时快照行不计为另一次消费（obs-report.py 钉死口径）。
 - **计算**：`scripts/obs-report.py` 把指标口径钉死（join/去重/分桶/样本底线），两次运行同窗口同台账数字必然一致。
 - **解释**：本 skill 读脚本输出，补写 §6 反馈建议——模型不即兴算数。
 
@@ -26,13 +29,13 @@ user-invocable: true
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/obs-report.py --since <YYYY-MM-DD>
    ```
 
-   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`~/.claude/.env` 是否设 `AINMM_OBS_ENABLED=false`，如实报告无法观测的原因。
+   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`~/.claude/.env` 是否设 `AINMM_OBS_ENABLED=false`，如实报告无法观测的原因。§5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。
 
-2. **核对 §0 数据覆盖**：插件快照/意图分桶覆盖率低（0.14 前旧格式会话占比高）时，如实声明「本窗 §2-§4 可信度受限」，不硬凑结论；覆盖率随新数据积累自然回升。
+2. **核对 §0 数据覆盖**：插件快照/意图分桶覆盖率低（0.14 前旧格式会话占比高）时，如实声明「本窗 §2-§4 可信度受限」，不硬凑结论；mod 采集覆盖率低（升级后新会话少）时同理声明「§5 token 维度样本薄、跨口径不可环比」；覆盖率随新数据积累自然回升。
 
-3. **解释补写 §6 反馈建议**：结合 §1-§5 给可执行建议——调哪个 skill 的 description（按两段式边界：漏触发补触发词、过度触发收紧边界段）/ 哪个死 skill 合并下线（先排除「近期才装/场景少见」）/ 反模式分级怎么调。每条建议标注依据的指标行；**敢于摊开数据**，不健康指标最有价值；标「样本不足」的行不下结论。
+3. **解释补写 §7 反馈建议**：结合 §1-§6 给可执行建议——调哪个 skill 的 description（按两段式边界：漏触发补触发词、过度触发收紧边界段）/ 哪个死 skill 合并下线（先排除「近期才装/场景少见」）/ 反模式分级怎么调 / 成本大头落在哪些 agent·模型·会话（§5，评估编排开销与模型选型）。每条建议标注依据的指标行；**敢于摊开数据**，不健康指标最有价值；标「样本不足」的行不下结论。
 
-4. **落盘**：`--out` 已写则把 §6 补进文件，否则全份写入 `~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`（跟台账同处，不进任何 git）。用户未要求落盘则只在对话输出。
+4. **落盘**：`--out` 已写则把 §7 补进文件，否则全份写入 `~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`（跟台账同处，不进任何 git）。用户未要求落盘则只在对话输出。
 
 ## 红线
 

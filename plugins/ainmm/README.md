@@ -17,7 +17,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 `initialize` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-knowledge` / `ainmm-versioning` / `ainmm-observation` 六个 skill 给评估/提升/规范/Self-Improving 学习闭环/知识库建设/版本管理/观测方法论。
 
-## 三个 command + 六个 skill + 一组观测 hook
+## 三个 command + 六个 skill + 观测采集（hook + mod）
 
 | 类型 | 命令 | 作用 |
 | --- | --- | --- |
@@ -30,7 +30,8 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | skill | `ainmm:ainmm-knowledge` | 知识库建设方法论（**可自动加载**——description 两段式边界防误触发；initialize/reorg 用户确认后命令直接读其 references 落地）：结构层=**既有知识库优先**（wiki/散文档/独立文档仓/仓库即知识库，先遵循治理不另起炉灶）+ 没有才证据驱动推导（先例词表四组参考命名，项目自有目录名可用，用户确认后建）+ 单仓/multi 工作区/monorepo 三种落位 + README 知识地图确定性阅读路径；内容层=知识方法论（分流矩阵/沉淀判断三问/知识文档写法含元语消歧与 ADR/反向填实 AI 初稿待人工确认/回源原则/保鲜废弃 deprecated 不删） |
 | skill | `ainmm:ainmm-versioning` | 版本管理方法论（**非全员，`disable-model-invocation: true` 禁自动加载**——用户可 `/ainmm:ainmm-versioning` 显式调；initialize/reorg 用户确认启用版本模块后命令直接读其 references 落地）：SemVer + 开发期 bump 纪律 + Gate0 版本门禁（check-version-bump / check-pom-version-sync），版本化交付项目用 |
 | skill | `ainmm:ainmm-observation` | 自进化观测——跑 `scripts/obs-report.py`（确定性口径）对全局台账（`~/.claude/observation/events.log`，插件级 hook 跨项目采集）出**插件库维护视角**报告（消费总览/死 skill/漏触发候选/过度触发候选，样本不足不下结论）+ 解释 §6 反馈调优建议。借鉴淘天《AI Coding 工程化》方法论 |
-| hook | 观测采集（自动，无需配置） | 插件级 hooks/hooks.json → scripts/obs-capture.py：装了 ainmm 的项目自动采集三类消费形态（skill 触发/references 直读/agent 调度）+ 编辑文件 + prompt 意图分桶（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）+ 会话插件快照（死 skill 真分母），跨项目聚合写全局台账 `~/.claude/observation/events.log`（目录 700/文件 600，不进任何 git；只记聚合字段不记 prompt 明文；台账比转录活得久，快照/意图采集时落全可历史追溯）。`~/.claude/.env` 设 `AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集 |
+| hook | 观测采集·快照层（自动，无需配置） | 插件级 hooks/hooks.json → scripts/obs-capture.py（stdin 模式）：装了 ainmm 的项目自动采集三类消费形态（skill 触发/references 直读/agent 调度）+ 编辑文件 + prompt 意图分桶（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）+ 会话插件快照（死 skill 真分母），跨项目聚合写全局台账 `~/.claude/observation/events.log`（目录 700/文件 600，不进任何 git；只记聚合字段不记 prompt 明文；台账比转录活得久，快照/意图采集时落全可历史追溯）。`~/.claude/.env` 设 `AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集 |
+| mod | 观测采集·进程内补采层（自动，Claude Code v2.1.287+，旧版静默忽略） | hooks/register.ts（纯 observe，失败静默）：**skill 真实展开**（skill.prompt——含自动加载等快照看不到的路径，附 src/plugin 来源（v2.1.299+））、**agent 真实启动**（agent.spawn，deny 不记，附解析后模型）与 **offer**（类型被提供——死 agent 分母，会话内同类型去重）、**每 turn token 用量**（turn.complete：in/out/cache 读写 + 模型 + 时长，子代理 turn 经 agentId→类型映射归型）。经 `obs-capture.py --append` 写同一台账（单写入口：轮转/权限/开关复用）；报告按「**mod 事件优先、快照兜底**」去重，token 维度（§5）只有 mod 会话。mod 测试：`claude plugin test plugins/ainmm` |
 
 > 三个 command 分工：`initialize` 冷启动（空项目）、`reorg` 老项目重组（有散乱内容）、`update` 增量同步（已上车项目演进后漂移）。关系同 `code-review-graph:setup` ↔ `:update`：首次全量建、演进增量幂等补差。
 
@@ -93,7 +94,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/references/
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 initialize 填实到项目 `.claude/rules/`，不在插件 reference 里。
 - **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
-- **观测插件级全局采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集走插件级 hook（`hooks/hooks.json` + `scripts/obs-capture.py`），装了 ainmm 的项目自动生效，数据聚合到 `~/.claude/observation/events.log`（跨项目），`ainmm:ainmm-observation` 出维护视角报告（死 skill/绕过率/过度触发）。项目侧零产物（initialize 不再装 `.claude/observation/` 脚手架，旧版残留由 initialize/update 清理）。只记聚合字段不记 prompt 明文（数据隐私红线），`AINMM_OBS_ENABLED=false` 可关。观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件）。
+- **观测插件级全局采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集两层（settings hook 快照 + mod 进程内补采，见上表），装到哪采到哪，数据聚合到 `~/.claude/observation/events.log`（跨项目），`ainmm:ainmm-observation` 出维护视角报告（消费总览/死 skill/漏触发/过度触发 + token 成本，mod 事件优先快照兜底去重）。项目侧零产物（initialize 不再装 `.claude/observation/` 脚手架，旧版残留由 initialize/update 清理）。只记聚合字段不记 prompt 明文（数据隐私红线；token 计数是聚合用量不含内容），`AINMM_OBS_ENABLED=false` 可关。观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件；mod 补采层的选型评估见仓库 docs/topics/mod-opportunities.md §2②）。
 - **Self-Improving 零新知识载体，操作固化走能力载体**：持续学习是独立 skill（`ainmm:ainmm-self-improving`，方法论）+ collaboration-contract / memory-convention 骨架携带 SOP ② 注入 / ⑧ 提取钩子（项目侧零新 rules 文件），**知识**沉淀形态就是 memory 条目与 known-bad-patterns 反例条目——与 AgentLoop「经验实体」等价但零新基建。判据宁缺毋滥（防腐第一道在入口：进度进 todo、猜测不记、能查到的不记），元数据三件套（来源/边界/版本），稳定模式（同类 ≥3 次）才升维——知识型固化进 rules（update 提示、用户确认）；**操作型固化项目 skill（语义流程）/ hook（确定性检查）**（平台既有能力载体，非项目自创文档类型；command/agent 是用户主动建的编排层不进升维路由），跨项目通用的提议进本插件库——项目环发现模式 → 插件库沉淀 → observation 台账验证，两环接成完整自循环。固化效果有对账：观测台账采集所有 Skill 触发（含项目级），固化后仍次次手写 → 修边界或降级。与 observation 飞轮分工：observation 观测插件库（维护视角），Self-Improving 沉淀项目业务知识（项目视角），两环并行不混。
 
 ## 与需求开发工作流的协作
@@ -129,6 +130,11 @@ D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
 ```
 
 > 每维度得分取离散档 0/4/8/12/16/20（见 [scoring-rubric.md](skills/ainmm-guide/references/scoring-rubric.md)），不取中间值。
+
+## 版本基线
+
+- 观测 mod 补采层（`hooks/register.ts`，v1.6.0 起）：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）；skill 来源字段（src=/plugin=）需 v2.1.299+，旧版记 `-`。旧版本忽略 `modules` 键静默降级——快照采集与其余组件不受影响，报告自动回退快照口径。
+- 其余组件（command / skill / settings hook）：无版本基线要求；采集与报告依赖 python3 标准库（无第三方包）。
 
 ## 来源与致谢
 

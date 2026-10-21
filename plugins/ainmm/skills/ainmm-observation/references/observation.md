@@ -30,6 +30,16 @@
 
 v0.14 对症下药：意图分桶（§3）/ 插件快照（§3）/ 确定性报告脚本 / 三类消费形态。**教训本身是资产**——任何观测指标上线前，先拿真实数据验一遍「这个数字能回答什么问题、分母是什么」。
 
+### 0.2 v1.5→v1.6 的 mod 采集升级（2026-10-21，为什么加进程内事件）
+
+settings hook 快照的三类结构性盲区（mod 形态才看得到，见 docs/topics/mod-opportunities.md §2②）：
+
+- **skill 只有工具调用快照**：PreToolUse(Skill) 看不到自动加载/命令展开等真实展开路径，也拿不到来源（哪个插件/项目级/内置）——`skill.prompt` 事件两者都有（src/plugin 字段需 Claude Code v2.1.299+）。
+- **agent 只有调度快照**：PreToolUse(Agent) 在权限检查前触发，被拒的调度也入账；`agent.spawn` 的 next 解析才是真实启动（deny 不记），`agent.offer` 给出「被提供」分母（offer 多启动少 = 死 agent 候选，类比死 skill）。
+- **token 完全没有**：`turn.complete` 的 e.usage 带每 turn 四项 token 计数 + 最后模型 + 子代理 agentId（取 turn.complete 而非 turn.step：usage 已逐响应求和，一行/turn，不占流式热路径）。
+
+mod 与 settings hook **并存**（hooks.json 同时声明 `modules` 与 `hooks`），同一事件可能双记——口径钉死为**mod 事件优先、快照兜底**：同会话有 skill-prompt/agent-spawn 行时，该会话的 skill/agent 快照行不计为另一次消费；无 mod 行的会话（旧版 ainmm / Claude Code <v2.1.287）回退快照口径。token 维度只有 mod 会话，跨口径不环比。
+
 ## 1. 观测闭环（飞轮）
 
 ```
@@ -56,39 +66,49 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 ## 2. 指标（v2，插件库维护视角，obs-report.py 钉死口径）
 
 - **样本底线**：任何率值分母 < 20 会话标「样本不足」，不下结论。单人维护者数据密度低，宁可少说不可说错。
-- **三类消费形态**：skill（Skill 工具触发，`插件:skill` 全名）；skill-read（Read 直读 skill 目录文件——references 消费 + 绕过 Skill 工具的信号）；agent（Agent/Task 调度 `subagent_type`——agile-dev 编排路径）。同一秒同 skill 重试去重。
+- **三类消费形态**：skill（展开优先——mod skill-prompt 真实展开，快照 Skill 工具调用兜底）；skill-read（Read 直读 skill 目录文件——references 消费 + 绕过 Skill 工具的信号）；agent（真实启动优先——mod agent-spawn，快照 Agent/Task 调度兜底）。同一秒同 skill 重试去重；**mod 事件优先、快照兜底**的双记去重见 §0.2。
 
 | 指标 | 定义 | 数据来源 | 判读口径 |
 | --- | --- | --- | --- |
-| **消费总览（§1）** | 三类消费形态各自的次数与参与会话数 | skill/skill-read/agent 行 | 频率本身只是背景板，价值在与其他指标交叉 |
+| **消费总览（§1）** | 三类消费形态各自的次数与参与会话数 + agent offer/启动分母表 | skill-prompt/skill、skill-read、agent-spawn/agent、agent-offer 行 | 频率本身只是背景板，价值在与其他指标交叉 |
 | **死 skill（§2）** | 分母=窗口内**插件快照并集**中各插件的 skill 清单，零触发且零直读者 | session-start 的 plugins= × installed_plugins.json 枚举 | 装了才算；先排除「近期才装/场景少见」，合并下线需用户确认 |
 | **漏触发候选（§3）** | 会话 prompt 命中某领域意图（dom 分桶），但该领域 skill 全程零触发零直读 | prompt 的 dom= × skill/skill-read 行 | **意图 + 相关类型编辑 + 零触发**才是重嫌疑；只意图命中可能只是随口一问。指向 description 触发词缺失 |
 | **过度触发候选（§4）** | skill 触发的那类会话里，既无该领域意图命中也无该领域扩展名编辑（「双无」） | skill 行 × dom= × edit-post 扩展名 | 双无=边界太宽信号，指向 description 边界段缺失。不在领域表内的 skill 如实标「无法判定」 |
+| **Token 成本（§5）** | 每 turn token（in/out/cache 读写）按归属（主循环/agent 类型）、模型、会话聚合 | mod turn 行 | 成本大头定位（哪个 agent/模型贵）、编排开销评估；只有 mod 会话，快照会话不在分母 |
 
 - 意图分桶表 `scripts/obs-domains.json`：domain → {skill 前缀, 关键词, 相关扩展名}。ASCII 关键词做词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。**扩充插件库时同步维护**；宁可漏报不可误报。
 - 次级指标（需要时才算，成本高）：**落地率**（skill 启动后 6h 内对应 cwd 仓是否产生 commit）、**GAP**（模型输出 vs 实际 commit 文件）——逐仓 git 查询，暂未脚本化。
 
-## 3. Hook 基建（插件级采集 v2）
+## 3. Hook 基建（插件级采集 v2 + mod 补采层 v1.6）
 
 ### 事件 → 全局台账
 
-注册在 `plugins/ainmm/hooks/hooks.json`（plugin 级，装了 ainmm 的项目自动生效，项目侧零配置）：
+settings hook 注册在 `plugins/ainmm/hooks/hooks.json` 的 `hooks` 键（plugin 级，装了 ainmm 的项目自动生效，项目侧零配置）；mod 注册在同文件 `modules` 键（`hooks/register.ts`，Claude Code v2.1.287+，旧版静默忽略——`modules` 与 `hooks` 可共存）：
 
 | 事件（hook） | 台账 event | 载荷（脱敏） |
 | --- | --- | --- |
 | `SessionStart` | `session-start` | source ｜ host=主机名 ｜ **plugins=活跃插件快照 name@ver**（user 级 + projectPath 匹配 cwd 的 project 级，读 installed_plugins.json） |
 | `UserPromptSubmit` | `prompt` | sha256 摘要 + 长度 ｜ **dom=领域分桶**（本地按 obs-domains.json 匹配，≤4 个，只落 domain 名） |
-| `PreToolUse`（`Skill`） | `skill` | skill 全名，不记参数 |
-| `PreToolUse`（`Agent\|Task`） | `agent` | subagent_type（编排调度） |
+| `PreToolUse`（`Skill`） | `skill` | skill 全名，不记参数（快照口径，被 mod 行遮蔽时兜底） |
+| `PreToolUse`（`Agent\|Task`） | `agent` | subagent_type（调度快照，被 mod 行遮蔽时兜底） |
 | `PostToolUse`（`Edit\|Write\|NotebookEdit\|MultiEdit`） | `edit-post` | 工具名 + 目标文件路径（编辑成功） |
 | `PostToolUse`（`Read`） | `skill-read` | `plugin:skill`（仅当路径命中 skills/ 目录；与已装插件名比对定位 plugin，定位不到落裸 skill 名） |
 | `Stop` / `PreCompact` | `stop` / `compact` | 回合结束 / 压缩 trigger |
 
+mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一台账——mod 经 `$.process.run` 调 `obs-capture.py --append`，**台账单写入口**：轮转/权限/开关检查都在 python 侧，`$.fs.write` 是整文件替换不可用）：
+
+| mod 事件 | 台账 event | 载荷（脱敏） |
+| --- | --- | --- |
+| `skill.prompt` | `skill-prompt` | skill 全名（裸名+pluginName 拼回命名空间）｜ src=来源 ｜ plugin=插件名（来源字段需 v2.1.299+，旧版记 -） |
+| `agent.spawn`（next 解析后） | `agent-spawn` | subagent_type ｜ model=解析后模型（deny 不记；agentId→类型映射供 turn 归型） |
+| `agent.offer` | `agent-offer` | type ｜ src=来源（死 agent 分母；mod 侧会话内同类型去重） |
+| `turn.complete` | `turn` | dur=ms ｜ in= ｜ out= ｜ cache_r= ｜ cache_w= ｜ model=最后应答模型 ｜ agent=类型或-（主循环；无 usage 的零响应 turn 不落行） |
+
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷...`。**台账比会话转录活得久**（转录默认 30 天清理、项目转录目录会消失）——所以快照/意图在采集时落全，历史追溯只依赖台账自身。
 
-**运维**：目录 700 / 文件 600；超 10MB 轮转切 `events.log.1`（保留一代）；开关在 `~/.claude/.env`：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3。历史行（0.14 前旧格式）obs-report.py 自动容错，不进新指标分母。
+**运维**：目录 700 / 文件 600；超 10MB 轮转切 `events.log.1`（保留一代）；开关优先 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入环境变量），回退 `~/.claude/.env` 同名 KEY：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3。历史行（0.14 前旧格式 / 1.6 前无 mod 事件）obs-report.py 自动容错，不进新指标分母。
 
-**已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论。
+**已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比。
 
 > 历史注记：v0.10 曾用 per-project 脚手架（无法跨项目聚合，0.11 废弃）；v0.10 bash heredoc 吞 stdin 致日志恒空（0.12 起纯 Python 单文件，stdin 直读）；v0.11.1 撤 PreToolUse(Edit)（同步阻塞，每次编辑 ~160ms python 冷启动）。
 
@@ -98,13 +118,13 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 - 台账与报告都在 `~/.claude/` 下（目录 700/文件 600），**不进任何 git**。
 - 报告只出聚合指标 + 文件路径；处置建议需用户确认，不自动改。
 
-## 4. 观测报告（obs-report.py 生成 §0-§5，模型补 §6）
+## 4. 观测报告（obs-report.py 生成 §0-§6，模型补 §7）
 
 ```bash
 python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--out FILE]
 ```
 
-六段语义：§0 数据来源与覆盖（快照/意图覆盖率、多主机、局限声明）→ §1 消费总览 → §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 口径备忘 → §6 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整，每条标依据行 + 「需用户确认」）。
+七段语义：§0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）→ §1 消费总览（含 agent offer/启动分母表）→ §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 Token 成本（归属/模型/top 会话，仅 mod 会话）→ §6 口径备忘（含 mod 优先快照兜底去重）→ §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头定位，每条标依据行 + 「需用户确认」）。
 
 **原则：敢于摊开数据。** 漏触发多、死 skill 多、过度触发——这些「不健康」指标比「用了多少次」更有价值，因为它们暴露问题。月度复盘的 90% 价值在问题里。
 
@@ -144,7 +164,7 @@ skill description 是「70% 的工作」——难的不是内容，是让 agent 
 ## 自检（观测报告交付前）
 
 - [ ] 一切数字出自 obs-report.py（未手算）；窗口与样本底线如实标注。
-- [ ] §0 声明了数据覆盖（快照/意图覆盖率）与局限（子代理未验证、意图是关键词近似）。
+- [ ] §0 声明了数据覆盖（快照/意图/**mod** 覆盖率）与局限（子代理未验证、意图是关键词近似、token 只有 mod 会话）。
 - [ ] 标「样本不足」的行没有下结论；死 skill 先排除了「近期才装/场景少见」。
 - [ ] 未输出任何 prompt 明文/代码内容；只出聚合指标 + 文件路径。
 - [ ] 不归因个人（只讲机制/指标）；漏触发/过度触发表述为候选信号。

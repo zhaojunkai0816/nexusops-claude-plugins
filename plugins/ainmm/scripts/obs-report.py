@@ -11,16 +11,21 @@
 默认台账 ~/.claude/observation/（自动并读 events.log + events.log.1）；默认窗口最近 30 天；
 --min-sample 低于该会话数的率值标「样本不足」（默认 20）。输出 markdown 到 stdout，--out 落盘。
 
-指标口径（v2，与 references/observation.md §2 一致）：
+指标口径（v3，与 references/observation.md §2 一致）：
   消费形态三类——skill（Skill 工具触发）/ skill-read（Read 直读 skill 目录文件）/
   agent（Agent/Task 调度）。同一 sid 同一 skill 同一秒只计一次（重试/重复加载去重）。
+  **mod 事件优先、快照兜底（v1.6.0 起）**：同会话有 skill-prompt/agent-spawn（mod 进程内
+  事件）时，该会话的 skill/agent 快照行视为同一次消费的双记、不再计入；无 mod 行的
+  会话（旧版 ainmm 或 Claude Code <v2.1.287）按快照口径计。token 维度（§5）只有
+  mod turn 行，快照会话无此数据。
   死 skill 分母=时间窗内 session-start 落的插件快照并集（装了才算，未装不算）。
   漏触发候选=会话 prompt 命中某领域意图（dom 分桶）但该领域 skill 全窗零触发零直读。
   过度触发候选=skill 触发的那类会话里，既无该领域意图命中也无该领域扩展名编辑。
   率值一律带分母；分母 < min-sample 标样本不足，不下结论。
 
 历史格式兼容：旧台账行（session-start 无 host=/plugins=、prompt 无 dom=）自动容错，
-受影响会话计入 §0「数据覆盖」的 legacy 缺口，不混入新指标分母。
+受影响会话计入 §0「数据覆盖」的 legacy 缺口，不混入新指标分母；1.6.0 前的行没有
+mod 事件（skill-prompt/agent-spawn/agent-offer/turn），相关段落自动降级为快照口径。
 """
 import argparse
 import collections
@@ -87,7 +92,8 @@ def ext_of(path):
 
 class Session:
     __slots__ = ('first', 'cwd', 'prompts', 'doms', 'skills', 'reads', 'agents',
-                 'edits', 'has_dom_data', 'snapshot')
+                 'edits', 'has_dom_data', 'snapshot', 'skill_prompts', 'agent_spawns',
+                 'agent_offers', 'turns', 'has_mod')
 
     def __init__(self):
         self.first = None
@@ -100,6 +106,12 @@ class Session:
         self.edits = collections.Counter()  # 扩展名 -> 次数
         self.has_dom_data = False
         self.snapshot = None     # plugins= 快照（list 或 None）
+        # —— mod 事件（v1.6.0+）——
+        self.skill_prompts = []  # [(秒级ts, skill名, src, plugin)]
+        self.agent_spawns = []   # [(秒级ts, subagent_type)]
+        self.agent_offers = set()  # 类型集合（mod 侧已会话内去重）
+        self.turns = []          # [{dur,in,out,cache_r,cache_w,model,agent}]
+        self.has_mod = False
 
 
 def build_sessions(events, since, until):
@@ -137,6 +149,35 @@ def build_sessions(events, since, until):
                 if part.startswith('plugins='):
                     snap = part[8:]
                     s.snapshot = [] if snap in ('-', '?') else snap.split(',')
+        elif ev == 'skill-prompt':
+            if payload:
+                src = next((p[4:] for p in payload[1:] if p.startswith('src=')), '-')
+                plugin = next((p[7:] for p in payload[1:] if p.startswith('plugin=')), '-')
+                s.skill_prompts.append((int(ts.timestamp()), payload[0], src, plugin))
+                s.has_mod = True
+        elif ev == 'agent-spawn':
+            if payload:
+                s.agent_spawns.append((int(ts.timestamp()), payload[0]))
+                s.has_mod = True
+        elif ev == 'agent-offer':
+            if payload:
+                s.agent_offers.add(payload[0])
+                s.has_mod = True
+        elif ev == 'turn':
+            d = {}
+            for part in payload:
+                if '=' in part:
+                    k, v = part.split('=', 1)
+                    if k in ('dur', 'in', 'out', 'cache_r', 'cache_w'):
+                        try:
+                            d[k] = int(v)
+                        except ValueError:
+                            pass
+                    elif k in ('model', 'agent'):
+                        d[k] = v
+            if 'in' in d and 'out' in d:  # 完整行才计（缺核心字段的历史/残行跳过）
+                s.turns.append(d)
+                s.has_mod = True
     return sessions
 
 
@@ -150,6 +191,20 @@ def dedup(pairs):
         seen.add(key)
         out.append(name)
     return out
+
+
+def effective_skills(s):
+    """该会话的 skill 消费名列表（mod skill-prompt 优先，快照兜底）。"""
+    if s.skill_prompts:
+        return dedup([(t, n) for t, n, _, _ in s.skill_prompts]), True
+    return dedup(s.skills), False
+
+
+def effective_agents(s):
+    """该会话的 agent 调度名列表（mod agent-spawn 优先，快照兜底）。"""
+    if s.agent_spawns:
+        return dedup(s.agent_spawns), True
+    return dedup(s.agents), False
 
 
 def session_label(s):
@@ -192,21 +247,29 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
     lines = []
     add = lines.append
 
-    # ---------- 聚合 ----------
+    # ---------- 聚合（mod 事件优先、快照兜底）----------
     all_sessions = list(sessions.values())
     n_sessions = len(all_sessions)
     skill_counts = collections.Counter()
     skill_sess = collections.defaultdict(set)
+    skill_mod = collections.defaultdict(set)   # name -> 用 mod 口径计数的会话
     read_counts = collections.Counter()
     agent_counts = collections.Counter()
+    agent_mod = collections.defaultdict(set)
     for sid, s in sessions.items():
-        for name in dedup(s.skills):
+        names, via_mod = effective_skills(s)
+        for name in names:
             skill_counts[name] += 1
             skill_sess[name].add(sid)
+            if via_mod:
+                skill_mod[name].add(sid)
         for r in s.reads:
             read_counts[r] += 1
-        for name in dedup(s.agents):
+        agents, agent_via_mod = effective_agents(s)
+        for name in agents:
             agent_counts[name] += 1
+            if agent_via_mod:
+                agent_mod[name].add(sid)
 
     # ---------- §0 ----------
     add('# Skill 使用观测报告（%s）' % window_desc)
@@ -222,22 +285,50 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
         % (coverage['snap_sessions'], n_sessions, coverage['snap_pct']))
     add('- 意图分桶覆盖：%d/%d 会话有 dom 数据——无 dom 的会话不进漏触发/过度触发分母。'
         % (coverage['dom_sessions'], n_sessions))
+    add('- mod 采集覆盖：%d/%d 会话——skill 真实展开/agent 真实启动/每 turn token（ainmm ≥1.6.0 '
+        '且 Claude Code v2.1.287+，重启后新会话起算）。无 mod 的会话 skill/agent 计数回退快照口径，无 token 数据（§5）。'
+        % (coverage['mod_sessions'], n_sessions))
     add('- 已知局限：子代理内部 Skill/Read 是否入账未验证（agent 调度在主会话可见）；'
         'prompt 只落领域标签与摘要，意图判定是关键词近似——是候选信号不是结论。')
     add('')
 
     # ---------- §1 消费总览 ----------
-    add('## §1 消费总览（skill 触发 / references 直读 / agent 调度）')
+    add('## §1 消费总览（skill 展开/触发 · references 直读 · agent 调度）')
     add('')
     if skill_counts or read_counts or agent_counts:
+
+        def skill_form(name):
+            mods, tot = len(skill_mod.get(name) or ()), len(skill_sess.get(name) or ())
+            if mods == 0:
+                return 'Skill 工具'
+            return 'Skill 展开（mod）' if mods == tot else 'Skill 展开+快照'
+
+        def agent_form(name):
+            # agent_mod 按会话记，无会话集（agent_counts 是次口径）——有任一 mod 会话即标
+            return 'agent 启动（mod）' if agent_mod.get(name) else 'agent 调度'
+
         add('| 消费形态 | 对象 | 次数 | 参与会话数 |')
         add('| --- | --- | --- | --- |')
         for name, c in skill_counts.most_common():
-            add('| Skill 工具 | `%s` | %d | %d |' % (name, c, len(skill_sess[name])))
+            add('| %s | `%s` | %d | %d |' % (skill_form(name), name, c, len(skill_sess[name])))
         for name, c in read_counts.most_common():
             add('| references 直读 | `%s` | %d | - |' % (name, c))
         for name, c in agent_counts.most_common():
-            add('| agent 调度 | `%s` | %d | - |' % (name, c))
+            add('| %s | `%s` | %d | - |' % (agent_form(name), name, c))
+        add('')
+        # agent 分母小表（mod agent-offer：被提供 vs 真实启动——死 agent 信号）
+        offer_sess = collections.Counter()
+        for s in sessions.values():
+            for t in s.agent_offers:
+                offer_sess[t] += 1
+        if offer_sess:
+            add('| agent 类型 | 被提供会话数（offer） | 启动次数 |')
+            add('| --- | --- | --- |')
+            for t, n in sorted(offer_sess.items(), key=lambda kv: (-kv[1], kv[0])):
+                add('| `%s` | %d | %d |' % (t, n, agent_counts.get(t, 0)))
+            add('')
+            add('> offer 多、启动少 = 「被提供但没被调度」的候选（类比死 skill）；先排除「场景少见/近期才装」。')
+            add('')
     else:
         add('（窗口内无任何 skill 消费记录）')
     add('')
@@ -279,11 +370,12 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
     for sid, s in sessions.items():
         if not s.has_dom_data:
             continue
+        eff_skills, _ = effective_skills(s)
         for dom in s.doms:
             dom_intent_sess[dom].add(sid)
             cfg = domains.get(dom) or {}
             prefixes = cfg.get('skills', [])
-            fired = any(any(n.startswith(p) for p in prefixes) for n in dedup(s.skills))
+            fired = any(any(n.startswith(p) for p in prefixes) for n in eff_skills)
             read = any(any(n.startswith(p) for p in prefixes) for n in s.reads)
             if not fired and not read:
                 dom_miss[dom].append(s)
@@ -327,7 +419,7 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
     add('')
     over = collections.defaultdict(lambda: [0, 0])  # skill -> [候选数, 总触发会话数]
     for sid, s in sessions.items():
-        fired = dedup(s.skills)
+        fired, _ = effective_skills(s)
         if not fired or not s.has_dom_data:
             continue
         for name in fired:
@@ -357,16 +449,87 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
             % '、'.join('`%s`' % u for u in sorted(unknown)))
     add('')
 
-    # ---------- §5 口径备忘 ----------
-    add('## §5 口径备忘')
+    # ---------- §5 Token 成本（mod turn 事件）----------
+    add('## §5 Token 成本（每 turn，mod 采集）')
+    add('')
+    turn_sessions = [s for s in sessions.values() if s.turns]
+    if not turn_sessions:
+        add('（窗口内无 turn 数据——mod 采集（ainmm ≥1.6.0 且 Claude Code v2.1.287+，重启后新会话）才有本节）')
+    else:
+        def fmt_n(v):
+            return '{:,}'.format(v)
+
+        def agg(items, key):
+            return fmt_n(sum(t[key] for t in items))
+
+        all_turns = [(s, t) for s in turn_sessions for t in s.turns]
+        n_turns = len(all_turns)
+        add('| 会话数 | turn 数 | input | output | cache 读 | cache 写 |')
+        add('| --- | --- | --- | --- | --- | --- |')
+        add('| %d | %d | %s | %s | %s | %s |' % (
+            len(turn_sessions), n_turns,
+            agg([t for _s, t in all_turns], 'in'), agg([t for _s, t in all_turns], 'out'),
+            agg([t for _s, t in all_turns], 'cache_r'), agg([t for _s, t in all_turns], 'cache_w')))
+        add('')
+        # 归属拆分：主循环 / 各 subagent 类型（输入 token 占比——成本大头定位）
+        by_agent = collections.defaultdict(lambda: [0, 0, 0])  # 归属 -> [turns, in, out]
+        for _s, t in all_turns:
+            a = t.get('agent', '-')
+            by_agent[a][0] += 1
+            by_agent[a][1] += t['in']
+            by_agent[a][2] += t['out']
+        tot_in = sum(v[1] for v in by_agent.values())
+        add('| 归属 | turns | input | output | input 占比 |')
+        add('| --- | --- | --- | --- | --- |')
+        ordered = sorted(  # 主循环置顶，其余按 input 降序（同值按名稳定）
+            ((k, v) for k, v in by_agent.items() if k != '-'),
+            key=lambda kv: (-kv[1][1], kv[0]))[:10]
+        if '-' in by_agent:
+            ordered.insert(0, ('-', by_agent['-']))
+        for a, (n, i, o) in ordered:
+            label = '主循环' if a == '-' else ('未知 agentId' if a == '?' else '`%s`' % a)
+            pct = '%.0f%%' % (100.0 * i / tot_in) if tot_in else '-'
+            add('| %s | %d | %s | %s | %s |' % (label, n, fmt_n(i), fmt_n(o), pct))
+        add('')
+        # 模型分布
+        by_model = collections.defaultdict(lambda: [0, 0, 0])
+        for _s, t in all_turns:
+            by_model[t.get('model', '?')][0] += 1
+            by_model[t.get('model', '?')][1] += t['in']
+            by_model[t.get('model', '?')][2] += t['out']
+        if by_model:
+            add('| 模型 | turns | input | output |')
+            add('| --- | --- | --- | --- |')
+            for m, (n, i, o) in sorted(by_model.items(), key=lambda kv: -kv[1][1])[:10]:
+                add('| `%s` | %d | %s | %s |' % (m, n, fmt_n(i), fmt_n(o)))
+            add('')
+        # 成本 top 会话（input+output 降序，最多 10 行）
+        add('成本 top 会话（按 input+output）：')
+        add('')
+        add('| 会话 | turns | input | output |')
+        add('| --- | --- | --- | --- |')
+        ranked = sorted(
+            turn_sessions,
+            key=lambda s: -sum(t['in'] + t['out'] for t in s.turns))[:10]
+        for s in ranked:
+            i, o = sum(t['in'] for t in s.turns), sum(t['out'] for t in s.turns)
+            add('| %s | %d | %s | %s |' % (session_label(s), len(s.turns), fmt_n(i), fmt_n(o)))
+        add('')
+        add('> token 数据只有 mod 会话（§0 mod 覆盖率）；快照会话的 turn 不在本节分母——跨口径环比需等 mod 覆盖率上来。')
+        add('')
+
+    # ---------- §6 口径备忘 ----------
+    add('## §6 口径备忘')
     add('')
     add('- 同一秒同 skill 重试去重；references 直读按「会话内出现过」计（同名去重）；edit-pre（历史事件）不参与计算；sid 取前 8 位，冲突概率忽略。')
+    add('- mod 事件优先、快照兜底：同会话有 skill-prompt/agent-spawn 时，该会话的 skill/agent 快照行不计（视为同一次消费的双记）；跨窗口混排时形态列标「展开+快照」。')
+    add('- turn 行只记有 usage 的 turn（零响应即中断不落行）；agent= 由 agent-spawn 的 agentId→类型映射推出，映射缺失记 ?（mod 重载窗口）；agent-offer 会话内同类型只计一次。')
     add('- 率值只是信号：处置永远回到 description 两段式边界（该触发/不该触发）与人工确认，不自动改。')
     add('')
-    add('## §6 反馈建议')
+    add('## §7 反馈建议')
     add('')
-    add('（由 ainmm:ainmm-observation 结合 §1-§5 解释补写：调哪个 description / 哪个 skill 合并下线 / '
-        '分级如何调；每条建议标注依据的指标行，并标「需用户确认」。）')
+    add('（由 ainmm:ainmm-observation 结合 §1-§6 解释补写：调哪个 description / 哪个 skill 合并下线 / '
+        '分级如何调 / 成本大头在哪些 agent·模型·会话；每条建议标注依据的指标行，并标「需用户确认」。）')
     add('')
     return '\n'.join(lines)
 
@@ -384,7 +547,8 @@ def main():
     sessions = build_sessions(events, since, until)
     domains = load_domains()
 
-    coverage = {'hosts': set(), 'snap_sessions': 0, 'dom_sessions': 0, 'snap_plugins': set()}
+    coverage = {'hosts': set(), 'snap_sessions': 0, 'dom_sessions': 0, 'snap_plugins': set(),
+                'mod_sessions': 0}
     for s in sessions.values():
         if s.snapshot is not None:
             coverage['snap_sessions'] += 1
@@ -392,6 +556,8 @@ def main():
                 coverage['snap_plugins'].add(p.split('@', 1)[0])
         if s.has_dom_data:
             coverage['dom_sessions'] += 1
+        if s.has_mod:
+            coverage['mod_sessions'] += 1
     coverage['snap_pct'] = (100.0 * coverage['snap_sessions'] / len(sessions)) if sessions else 0.0
     # host 从原始事件里取（session-start 载荷）
     for ts, ev, sid, cwd, payload in events:
