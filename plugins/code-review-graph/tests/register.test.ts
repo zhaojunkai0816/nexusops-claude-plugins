@@ -8,7 +8,10 @@ import {
   REFRESH_DELAY_MS,
   graphMetaOf,
   movesHead,
-  rowTextOf,
+  relativeOf,
+  rowTextsOf,
+  sortRows,
+  summaryParts,
   statusLineOf,
   targetsOf,
   type Config,
@@ -229,15 +232,59 @@ describe('register', () => {
     )
   })
 
-  test('rowTextOf：面板行的四种文案', () => {
-    expect(rowTextOf(view({ behind: 'unbuilt' }))).toBe('未建图 · 接入: /code-review-graph:setup')
-    expect(rowTextOf(view({ behind: 'diverged' }))).toBe('在旧提交（已变基）· 手动: /code-review-graph:update')
-    expect(rowTextOf(view({ behind: 5, commit: '575803b2758', branch: 'dev' }))).toBe(
-      '落后 5 commits · dev@575803b27',
-    )
-    expect(rowTextOf(view({ behind: 0, commit: '575803b2758', branch: 'dev' }))).toBe(
-      '新鲜 dev@575803b27',
-    )
+  test('rowTextsOf：健康单行收起（图标+名+详情）；问题两行卡（徽标+dim 详情）', () => {
+    expect(rowTextsOf(view({ behind: 0, commit: '575803b2758', branch: 'dev', updated: 'x' }))).toEqual([
+      '● app  dev @ 575803b27',
+    ])
+    expect(rowTextsOf(view({ behind: 5, commit: '575803b2758', branch: 'dev' }))).toEqual([
+      '▲ app  落后 5',
+      '  dev @ 575803b27',
+    ])
+    expect(rowTextsOf(view({ behind: 'diverged' }))).toEqual([
+      '✕ app  已变基',
+      `  在旧提交 · 手动: /code-review-graph:update`,
+    ])
+    expect(rowTextsOf(view({ behind: 'unbuilt' }))).toEqual([
+      '○ app  未建图',
+      '  接入: /code-review-graph:setup',
+    ])
+  })
+
+  test('sortRows：落后降序 → 变基 → 未建 → 新鲜；同级按名稳定', () => {
+    const rows = [
+      view({ name: 'fresh-a', behind: 0 }),
+      view({ name: 'stale-b', behind: 5 }),
+      view({ name: 'stale-a', behind: 9 }),
+      view({ name: 'diverged-c', behind: 'diverged' }),
+      view({ name: 'unbuilt-d', behind: 'unbuilt' }),
+    ]
+    expect(sortRows(rows).map(r => r.name)).toEqual(['stale-a', 'stale-b', 'diverged-c', 'unbuilt-d', 'fresh-a'])
+  })
+
+  test('summaryParts：四段计数（渲染时过滤零段）', () => {
+    expect(
+      summaryParts([
+        view({ behind: 0 }),
+        view({ behind: 0 }),
+        view({ behind: 3 }),
+        view({ behind: 'diverged' }),
+      ]),
+    ).toEqual([
+      { label: '新鲜', count: 2, color: 'green' },
+      { label: '落后', count: 1, color: 'yellow' },
+      { label: '变基', count: 1, color: 'red' },
+      { label: '未建', count: 0 },
+    ])
+  })
+
+  test('relativeOf：刚刚 / 分钟 / 小时 / 天 / 解析失败 undefined', () => {
+    const ago = (mins: number) => new Date(Date.now() - mins * 60_000).toISOString()
+    expect(relativeOf(undefined)).toBe(undefined)
+    expect(relativeOf('garbage')).toBe(undefined)
+    expect(relativeOf(ago(0))).toBe('刚刚')
+    expect(relativeOf(ago(5))).toBe('5 分钟前')
+    expect(relativeOf(ago(90))).toBe('2 小时前')
+    expect(relativeOf(ago(60 * 25))).toBe('1 天前')
   })
 
   test('落后即自动追平：update 带 --base=图谱commit，追平后常亮新鲜', async ($, on) => {
@@ -251,7 +298,7 @@ describe('register', () => {
 
     expect(updates).toEqual([{ repo: '/work/app', base: '575803b27589' }])
     expect(statuses, '过程中出现过「自动更新中」').toContain('图谱落后 3 commits · 自动更新中')
-    expect(statuses.at(-1)).toBe('图谱新鲜') // 追平 → 常亮新鲜
+    expect(statuses.at(-1)).toBe('图谱新鲜 · dev@aaaa11111') // 追平 → 常亮（单仓带分支@commit）
   })
 
   test('自动未追平：落回手动提示；同一 HEAD 周期不重试，新提交才重试', async ($, on) => {
@@ -297,7 +344,7 @@ describe('register', () => {
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
-    expect(statuses.at(-1)).toBe('图谱新鲜') // 起步是新鲜的
+    expect(statuses.at(-1)).toBe('图谱新鲜 · dev@cccc33333') // 起步是新鲜的（提交前 graphAt=cccc33333333）
 
     app.head = 'dddd44444444' // 提交后图谱落后
     app.behind = 5
@@ -306,7 +353,7 @@ describe('register', () => {
 
     await clock.advance(REFRESH_DELAY_MS)
     expect(updates).toHaveLength(1)
-    expect(statuses.at(-1)).toBe('图谱新鲜') // 自动追平 → 常亮
+    expect(statuses.at(-1)).toBe('图谱新鲜 · dev@dddd44444') // 自动追平 → 常亮（追到提交后 head）
   })
 
   test('未配置清行；未建图给接入指引且零 update 调用', async ($, on) => {
@@ -377,11 +424,16 @@ describe('register', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     const text = textOf(await $.ui.render(PANE))
-    expect(text).toContain('仓库图谱状态')
-    expect(text).toContain('repo-a')
-    expect(text).toContain('落后 5 commits')
-    expect(text).toContain('repo-b')
-    expect(text).toContain('新鲜 dev@aaaa11111')
+    expect(text).toContain('图谱状态') // 头部
+    expect(text).toContain('1 新鲜') // 总览条非零段
+    expect(text).toContain('1 落后')
+    expect(text).toContain('repo-a') // 问题仓两行卡：徽标 + dim 详情
+    expect(text).toContain('落后 5')
+    expect(text).toContain('dev @ 575803b27')
+    expect(text).toContain('repo-b') // 健康仓单行收起
+    expect(text).toContain('dev @ aaaa11111')
+    expect(text).toContain('● 新鲜') // 图例（状态不只靠颜色）
     expect(text).toContain('立即检查')
+    expect(text.indexOf('repo-a'), '问题仓置顶').toBeLessThan(text.indexOf('repo-b'))
   })
 })

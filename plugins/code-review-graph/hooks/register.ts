@@ -120,7 +120,7 @@ export function targetsOf(config: Config): string[] {
   return []
 }
 
-/** 组常驻状态行：未配置清行；未建图给接入指引；落后按模式；健康常亮「图谱新鲜」 */
+/** 组常驻状态行：未配置清行；未建图给接入指引；落后按模式；健康常亮（单仓带分支@commit） */
 export function statusLineOf(
   v: readonly RepoView[],
   mode: StatusMode | undefined,
@@ -148,7 +148,67 @@ export function statusLineOf(
   }
   if (v.every(s => s.behind === 'unbuilt')) return `图谱未建 · 接入: /code-review-graph:setup`
   const fresh = v.filter(s => s.behind === 0).length
-  return v.length > 1 ? `图谱新鲜 ${fresh}/${v.length}` : '图谱新鲜'
+  if (v.length === 1) {
+    const only = v[0]
+    const at = only !== undefined && only.commit !== undefined ? ` · ${only.branch ?? '—'}@${only.commit.slice(0, 9)}` : ''
+    return `图谱新鲜${at}`
+  }
+  return `图谱新鲜 ${fresh}/${v.length}`
+}
+
+/** 相对时间（面板呈现）：刚刚 / N 分钟前 / N 小时前 / N 天前；解析不了返回 undefined */
+export function relativeOf(iso?: string): string | undefined {
+  if (iso === undefined) return undefined
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return undefined
+  const mins = Math.max(0, Math.round((Date.now() - t) / 60_000))
+  if (mins < 1) return '刚刚'
+  if (mins < 60) return `${mins} 分钟前`
+  const hours = Math.round(mins / 60)
+  if (hours < 24) return `${hours} 小时前`
+  return `${Math.round(hours / 24)} 天前`
+}
+
+/** 严重度排序：落后（降序）→ 变基 → 未建 → 新鲜（同名稳定）；问题仓置顶扫视即达 */
+export function sortRows(rows: readonly RepoView[]): RepoView[] {
+  const rank = (v: RepoView) =>
+    v.behind === 0 ? 3 : v.behind === 'unbuilt' ? 2 : v.behind === 'diverged' ? 1 : 0
+  return [...rows].sort((a, b) => rank(a) - rank(b) || (typeof b.behind === 'number' && typeof a.behind === 'number' ? b.behind - a.behind : 0) || a.name.localeCompare(b.name))
+}
+
+/** 总览条的分段计数（只取非零段，渲染时过滤） */
+export function summaryParts(v: readonly RepoView[]): { label: string; count: number; color?: string }[] {
+  const of = (pred: (s: RepoView) => boolean) => v.filter(pred).length
+  return [
+    { label: '新鲜', count: of(s => s.behind === 0), color: 'green' },
+    { label: '落后', count: of(s => typeof s.behind === 'number' && s.behind > 0), color: 'yellow' },
+    { label: '变基', count: of(s => s.behind === 'diverged'), color: 'red' },
+    { label: '未建', count: of(s => s.behind === 'unbuilt') },
+  ]
+}
+
+/** 状态三重编码的图标与颜色（图标+颜色+文字，不只靠颜色——a11y） */
+function markOf(v: RepoView): { mark: string; color: string | undefined } {
+  if (v.behind === 0) return { mark: '●', color: 'green' }
+  if (v.behind === 'unbuilt') return { mark: '○', color: undefined }
+  if (v.behind === 'diverged') return { mark: '✕', color: 'red' }
+  return { mark: '▲', color: 'yellow' }
+}
+
+/** 仓库行（纯函数）：健康单行收起、问题两行卡（行 1 图标+名+徽标，行 2 dim 详情） */
+export function rowTextsOf(v: RepoView): string[] {
+  const { mark } = markOf(v)
+  const at = v.commit !== undefined ? `${v.branch ?? '—'} @ ${v.commit.slice(0, 9)}` : undefined
+  const rel = relativeOf(v.updated)
+  if (v.behind === 0) return [`${mark} ${v.name}  ${at ?? ''}${rel !== undefined ? ` · ${rel}` : ''}`.trimEnd()]
+  const badge = v.behind === 'unbuilt' ? '未建图' : v.behind === 'diverged' ? '已变基' : `落后 ${v.behind}`
+  const detail =
+    v.behind === 'unbuilt'
+      ? '接入: /code-review-graph:setup'
+      : v.behind === 'diverged'
+        ? `在旧提交 · ${MANUAL_HINT}`
+        : `${at ?? ''}${rel !== undefined ? ` · ${rel}` : ''}`.replace(/^ · /, '').trim()
+  return [`${mark} ${v.name}  ${badge}`, detail === '' ? ' ' : `  ${detail}`]
 }
 
 function nameOf(path: string): string {
@@ -274,18 +334,11 @@ async function refresh($: Engine): Promise<void> {
   }
 }
 
-/** 面板单仓一行的状态文案（纯函数，测试直接覆盖） */
-export function rowTextOf(v: RepoView): string {
-  if (v.behind === 'unbuilt') return '未建图 · 接入: /code-review-graph:setup'
-  const at = `${v.branch ?? ''}@${(v.commit ?? '').slice(0, 9)}`
-  if (v.behind === 'diverged') return `在旧提交（已变基）· ${MANUAL_HINT}`
-  if (v.behind > 0) return `落后 ${v.behind} commits · ${at}`
-  return `新鲜 ${at}`
-}
+/** 面板单仓行文案（rowTextsOf 取代）：健康单行收起、问题两行卡 */
 
 /**
  * 注册 mod 的 hook：session.start 起周期检查 + 首查 + /crg 面板命令与自动恢复；
- * Bash 跑完后若命令移动了 git HEAD，去抖即时刷新；ui.render 画面板。
+ * Bash 跑完后若命令移动了 git HEAD，去抖即时刷新；ui.render 画面板仪表盘。
  */
 export function register(on: On) {
   on('session.start', async ($, e, next) => {
@@ -311,31 +364,60 @@ export function register(on: On) {
     return next(e)
   })
 
+  // 仪表盘布局（状态页范式：总览条 → 严重度排序的仓库卡 → 图例）。
+  // 状态三重编码：图标 + 颜色 + 文字（不只靠颜色）；VS Code 忽略 mono/weight 等
+  // prop 时语义不丢（图标与文字承载状态）。
   on('ui.render', { component: 'Pane' }, async ($, e, next) => {
     if (e.requestId !== PANE_ID) return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
     const time = checkedAt === 0 ? '—' : new Date(checkedAt).toLocaleTimeString()
+    const rows = sortRows(view)
+    const summary = summaryParts(view).filter(s => s.count > 0)
+
     return Box({
       flexDirection: 'column',
       children: [
+        // 头部：标题 + 检查时间
         Box({ flexDirection: 'row', columnGap: 2, children: [
-          Text({ children: ['仓库图谱状态'], weight: 'semibold' }),
+          Text({ children: ['图谱状态'], bold: true }),
           Text({ children: [`检查于 ${time}`], dimColor: true }),
         ]}),
         Text({ children: [' '] }),
-        ...view.map(v =>
-          Box({ flexDirection: 'row', columnGap: 2, children: [
-            Text({ children: [v.name.padEnd(18)], mono: true }),
-            Text({
-              children: [rowTextOf(v)],
-              color: v.behind === 0 ? 'green' : v.behind === 'unbuilt' ? undefined : 'yellow',
-            }),
-          ]}),
-        ),
-        view.length === 0 ? Text({ children: ['未配置（.claude/code-review-graph.yaml）'], dimColor: true }) : undefined,
+        // 总览条（非零段计数）+ 主操作
+        Box({ flexDirection: 'row', columnGap: 3, children: [
+          ...summary.map(s =>
+            Text({ children: [`${s.count} ${s.label}`], color: s.color, bold: true }),
+          ),
+          Text({ children: ['│'], dimColor: true }),
+          Button({ key: 'check', label: '立即检查 (r)', hotkey: 'r', onPress: () => void refresh($) }),
+        ]}),
         Text({ children: [' '] }),
-        Button({ key: 'check', label: '立即检查 (r)', hotkey: 'r', onPress: () => void refresh($) }),
-      ].filter(x => x !== undefined),
+        Text({ children: ['─'.repeat(Math.max(8, Math.min(e.props.bodyColumns - 2, 48)))], dimColor: true }),
+        Text({ children: [' '] }),
+        // 仓库行：问题仓两行卡置顶，健康仓单行收起
+        ...rows.flatMap(v => {
+          const { color } = markOf(v)
+          const [l1, l2] = rowTextsOf(v)
+          const line1 = l1 ?? v.name
+          const line2 = l2 ?? ''
+          const badgeColored = v.behind === 0 || v.behind === 'unbuilt'
+          return [
+            Box({ flexDirection: 'row', columnGap: 1, children: [
+              Text({ children: [line1.slice(0, 1)], color }),
+              Text({ children: [v.name], bold: true }),
+              Text({ children: [line1.slice(v.name.length + 2)], color: badgeColored ? undefined : color }),
+            ]}),
+            ...(v.behind === 0
+              ? []
+              : [Box({ flexDirection: 'row', children: [Text({ children: [line2], dimColor: true })] }), Text({ children: [' '] })]),
+          ]
+        }),
+        ...(rows.length === 0
+          ? [Text({ children: ['未配置（.claude/code-review-graph.yaml）——配置后状态行与面板生效'], dimColor: true })]
+          : []),
+        Text({ children: [' '] }),
+        Text({ children: ['● 新鲜   ▲ 落后   ✕ 变基   ○ 未建'], dimColor: true }),
+      ],
     })
   })
 
