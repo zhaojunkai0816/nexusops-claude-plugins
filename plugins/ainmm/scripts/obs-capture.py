@@ -51,7 +51,12 @@ _WORD_CHARS = set('abcdefghijklmnopqrstuvwxyz0123456789_')
 
 
 def _env_flag(name, default):
-    """读 ~/.claude/.env 的 KEY=VALUE 行（不 source）。未配置返回 default。"""
+    """读配置开关：userConfig 官方注入（CLAUDE_PLUGIN_OPTION_<KEY>）优先，回退 ~/.claude/.env 的 KEY=VALUE 行（不 source）。未配置返回 default。"""
+    # userConfig（/config 面板配置，Claude Code 注入 hook 进程环境）
+    opt = os.environ.get('CLAUDE_PLUGIN_OPTION_' + name)
+    if opt is not None and opt != '':
+        return opt.lower() != 'false'
+    # 旧载体回退：~/.claude/.env
     try:
         path = os.path.join(os.path.expanduser('~'), '.claude', '.env')
         with open(path) as f:

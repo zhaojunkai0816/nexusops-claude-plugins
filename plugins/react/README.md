@@ -55,3 +55,13 @@ bash <插件目录>/hooks/scripts/react-lint.sh <file.tsx|.ts|.css | dir>
 - R07 的前缀走 `.claude/react.yaml` 的 `css_prefix`（未配置不查）；css 自定义变量前缀（`--<前缀>-*`）噪声大不进 lint，靠 skill + agent Grep。
 - 色值规则精度取舍：ts 裸 hex 不查（固定分类色板常量文件是合法场景），只查 className 类名、css、内联 style 三处。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。
+
+## 搭配推荐：代码智能 LSP（消费侧自装）
+
+装官方 **typescript-lsp** 插件获得 TS/JSX 代码智能——跳转定义/引用查找/类型信息走 LSP，与 CRG 图谱互补（图谱管调用链/影响面结构查询，LSP 管精确符号定位）：
+
+```
+/plugin install typescript-lsp@claude-plugins-official
+```
+
+比插件自带 `.lsp.json` 稳（版本随官方插件维护、不自带 server 产物），本插件不捆绑、消费方按需安装。

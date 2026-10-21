@@ -52,3 +52,13 @@ bash <插件目录>/hooks/scripts/java-lint.sh <file.java | dir>
 - hook 失败静默（exit 0），绝不阻塞 Claude——B 档红线经 PostToolUse exit 2 送 stderr（非阻断），仅 W 档提醒走 `hookSpecificOutput.additionalContext` 注入知悉。
 - lint 只收**模式匹配可查、无需语义理解**的规则；语义类规则进 skill，不塞 lint。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。
+
+## 搭配推荐：代码智能 LSP（消费侧自装）
+
+装官方 **jdtls-lsp** 插件（Eclipse JDT LS）获得 Java 代码智能——跳转定义/引用查找/符号搜索走 LSP，与 CRG 图谱互补（图谱管调用链/影响面结构查询，LSP 管精确符号定位）：
+
+```
+/plugin install jdtls-lsp@claude-plugins-official
+```
+
+比插件自带 `.lsp.json` 稳（版本随官方插件维护、不自带 server 产物），本插件不捆绑、消费方按需安装。

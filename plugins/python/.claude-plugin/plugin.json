@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "python",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Python 编码规范 skill：代码格式化四件套方法论（black + isort + flake8 + pre-commit + editorconfig，black 唯一格式化真相源/行宽三处一致防打架/isort profile=black/flake8 冲突规则让路与中文 docstring 放宽/import 三段排序/pre-commit 基础卫生钩子/格式化验证门禁 Gate1 与排障，+ 配置全文模板与门禁排障 2 个 ref，提炼自 bosssoft-autotest 格式化实践）。跨项目适用，Python 项目通用",
   "author": {
     "name": "zhaojunkai"

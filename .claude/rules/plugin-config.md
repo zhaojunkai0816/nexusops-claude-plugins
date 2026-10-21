@@ -1,15 +1,17 @@
 # 插件配置规范
 
-> 插件可配置行为分两种载体：**简单标量凭据用 `.env`（source）**，**复杂结构用 YAML + Python pyyaml 解析**。都不用 frontmatter、不用 bash sed/awk 解析 YAML。
+> 插件可配置行为分三种载体：**官方 `userConfig`（plugin.json 声明，`/config` 面板收集，sensitive 进安全存储）优先**，**简单标量回退 `~/.claude/.env`（source）**，**复杂结构用 YAML + Python pyyaml 解析**。都不用 frontmatter、不用 bash sed/awk 解析 YAML。
 
-## 一、两种载体选型
+## 一、三种载体选型
 
 | 场景 | 载体 | 解析方式 | 例子 |
 | --- | --- | --- | --- |
-| 简单标量（凭据/key/token） | `~/.claude/.env` | bash `source` | wechat-notify 的 `WECHAT_WEBHOOK_KEY` |
+| 插件自收集的标量/开关（凭据/key/token/开关） | plugin.json `userConfig`（**首选，官方**） | hook 脚本读 `CLAUDE_PLUGIN_OPTION_<KEY>` 环境变量；MCP/LSP 配置用 `${user_config.KEY}` 替换 | ainmm 的 `AINMM_OBS_ENABLED` |
+| 存量兼容 / 跨插件共享 env | `~/.claude/.env` | bash `source`（**回退载体**，新插件不再首选） | yuque 的 `YUQUE_PERSONAL_TOKEN`（经 .mcp.json env 引用） |
 | 复杂结构（列表/嵌套/多字段） | `.claude/<plugin>.yaml`（项目根） | Python `pyyaml` | code-review-graph 的 mode/repos/workspace_root |
 
-- **凭据放全局 `~/.claude/.env`**：跨项目复用、不进任何 git。
+- **userConfig（官方，2026-10 起）**：plugin.json 声明（严格 schema：`type`/`title`/`description` 必填 + 可选 `default`/`required`/`options`/`sensitive`），用户经 `/config` 面板配置；`sensitive: true` 进系统安全存储而非明文 settings.json；hook 进程环境自动注入 `CLAUDE_PLUGIN_OPTION_<KEY>`（KEY 大写）；MCP/LSP 配置里 `${user_config.KEY}` 替换（**shell 形式 hook 命令里禁用** `${user_config.*}`——从环境读）。存量消费者兼容：脚本读 `CLAUDE_PLUGIN_OPTION_<KEY>` 优先、`.env` 同名 key 回退（两段式，零破坏迁移，例 ainmm obs-capture.py）。
+- **凭据放全局 `~/.claude/.env`**：跨项目复用、不进任何 git（降级为 userConfig 的兼容回退；MCP env 展开引用 `${KEY}` 只认进程环境，这类暂留 .env，迁 userConfig 需一次性改 .mcp.json 引用 + 消费者重配）。
 - **项目特定配置放项目根 `.claude/<plugin>.yaml`**：跟项目走、不进 git（项目 .gitignore 排除）。
 - **都不用 frontmatter**（`.local.md` + `---` 包裹）——多一层 sed 取 frontmatter 多余且易错。
 
@@ -18,7 +20,7 @@
 ### 文件格式（`~/.claude/.env`，不进 git）
 
 ```
-WECHAT_WEBHOOK_KEY=<你的企微机器人key>
+YUQUE_PERSONAL_TOKEN=<你的语雀token>
 OTHER_TOKEN=<其他凭据>
 ```
 
@@ -31,8 +33,8 @@ if [[ -f "$ENV_FILE" ]]; then
   . "$ENV_FILE" 2>/dev/null || true
   set +a
 fi
-webhook_key="${WECHAT_WEBHOOK_KEY:-}"
-[[ -z "$webhook_key" ]] && exit 0  # 缺失静默退出
+yuque_token="${YUQUE_PERSONAL_TOKEN:-}"
+[[ -z "$yuque_token" ]] && exit 0  # 缺失静默退出
 ```
 
 - `set -a` 让 .env 变量导出到环境，`set +a` 关闭。
