@@ -1,6 +1,6 @@
 ---
 name: java-performance-coding
-description: Java 高并发/低 CPU 性能编码纪律（36 条）。当用户要「性能优化、降 CPU、提升 QPS、高并发编码、热点路径优化、核心链路编码、性能 review、写性能敏感代码」，或提到「CPU 高、CPU 飙升、性能反模式、百万 QPS、热点方法」时使用。覆盖：热点路径类型统一减少转换、循环内拼接用 StringBuilder、集合初始化预估容量、异常只用于异常、Pattern/DateTimeFormatter 预编译静态复用、高并发慎用 Stream/parallelStream、Set/Map 查找替链式分支、批量处理替循环单条等。不要用于：JVM 调优/GC 参数/SQL 与索引优化/架构级扩容（本 skill 只管编码层微观性能，那些查对应专项）。
+description: Java 高并发/低 CPU 性能编码纪律（36 条）。当用户要「性能优化、降 CPU、提升 QPS、高并发编码、热点路径优化、核心链路编码、性能 review、写性能敏感代码」，或提到「CPU 高、CPU 飙升、性能反模式、百万 QPS、热点方法」时使用。不要用于：JVM 调优/GC 参数/SQL 与索引优化/架构级扩容（本 skill 只管编码层微观性能，那些查对应专项）。
 user-invocable: false
 paths:
   - "**/*.java"

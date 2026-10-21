@@ -14,9 +14,10 @@
 - [~] **B2 `claude plugin details` 量化 always-on token，精简 SKILL.md description**
   - always-on = 每组件 name + description + when_to_use；description+when_to_use 合计截断 1536 字符。
   - 先 `claude --plugin-dir plugins/<name> plugin details <name>` 测量记录，再挑最重的裁。
-  - 裁完用 B6 的 eval 验证触发没坏（`tool_used: Skill` grader）。
-  - 📊 基线（2026-10-21 全量实测，单位 tok/每会话）：**java 1,921** · **ainmm 1,060** · **agile-dev 1,023** · ui-ux-pro-max 709 · chrome-devtools-mcp 524 · pytest 478 · product-design 439 · jacoco 272 · devops 258 · security 188 · playwright 156 · react 146 · skill-design 144 · code-review/debug/tdd ~130 · incident 100 · lucide-icons 97 · vercel×2 ~92 · python 92 · changelog 89 · modern-web-app 84 · webapp-testing 77 · antd 75 · a11y 67 · frontend-design 59 · CRG 170 · playwright-cli 27 · mysql/yuque 0。全启用合计 ~9.2k tok。
-  - 待裁对象：**java（16 skill 描述 1.9k）**、**ainmm/agile-dev（描述超长）**——裁法按 B4 规范（description 保短保触发、长上下文迁 when_to_use）；注意 **B3 的 `paths` 不减 always-on**（skill 列表仍展示 name+description，paths 只管自动加载时机）——降 token 靠 B2 裁描述 + N5 消费侧 skillOverrides。
+  - 裁完用 B5 的 eval 验证触发没坏（`tool_used: Skill` grader）。
+  - 📊 基线（2026-10-21 全量实测，单位 tok/每会话）：**java 1,921** · **ainmm 1,060** · **agile-dev 1,023** · ui-ux-pro-max 709 · chrome-devtools-mcp 524 · pytest 478 · product-design 439 · jacoco 272 · devops 258 · security 188 · CRG 170 · playwright 156 · react 146 · skill-design 144 · code-review/debug/tdd ~130 · incident 100 · lucide-icons 97 · vercel×2 ~92 · python 92 · changelog 89 · modern-web-app 84 · webapp-testing 77 · antd 75 · a11y 67 · frontend-design 59 · playwright-cli 27 · mysql/yuque 0。全启用合计 ~9.2k tok。
+  - ✂️ 第一轮裁剪（2026-10-21，三大户）：**java 1,921→1,400**（删 6 个「覆盖：」内容清单段——本就踩 skill-design「description 绝不总结内容」反模式 + 压超长开头）、**ainmm 1,060→919**（3 command 巨型 description 压半，执行细节归正文）、**agile-dev 1,023→978**（3 command 链路枚举压缩）。合计 -707 tok/会话。注意 **B3 的 `paths` 不减 always-on**（skill 列表仍展示 name+description）——降 token 靠 B2 裁描述 + N5 消费侧 skillOverrides。
+  - 待做长尾：ainmm/agile-dev 各 skill/agent description（本轮只裁了 command）、ui-ux-pro-max/chrome-devtools-mcp（收录插件，内容禁改——只能消费侧 name-only，见 N5）；裁后用 B5 eval 验证触发。
 - [x] **B3 skill frontmatter `paths`——按栈限定自动加载**
   - 语义：仅约束「自动加载」，显式 `/调` 与 agent 经 Skill 工具显式加载不受影响，agile-dev 流程不受冲击。
   - 对象（栈绑定型 skill）：java 全部 16 个（`**/*.java`）、react-coding-method（tsx/jsx/ts/js）、pytest 5 个（`**/*.py`）、python-formatting（`**/*.py`）。
@@ -27,9 +28,10 @@
   - 改：`plugins/skill-design/skills/skill-design-method/SKILL.md` description 写法节；references 官方快照标注需重抓。
   - 72 个 skill 全量迁移是长尾活，先立规范，逐插件渐进（每插件改动随发版走）。
   - ✅ 落地 2026-10-21：skill-design「description 写法」节新增 `when_to_use` 拆分要点（description 保短保触发、边界迁 when_to_use、合计 1536、Claude Code 扩展不承载核心行为、存量长尾随发版渐进）；官方快照 claude-code-skills-official.md 已从 2026-10-21 版 skills.md 重拷（含 when_to_use/命令并入 skills 说明，头注保留）。
-- [ ] **B5 `claude plugin eval` 试点**
+- [x] **B5 `claude plugin eval` 试点**
   - 官方评测：每用例 WITH/无插件双臂对照，Δ 是插件真实贡献；先手写用例（不花钱），跑的时机由用户定（每次运行是真实模型调用）。
   - 试点对象：触发型 skill 选 1 个（建议 a11y 或 debug）；格式见 `docs/references/claude/plugins/plugin-evals.md`「手动编写用例」。
+  - ✅ 落地 2026-10-21：debug 插件试点 `plugins/debug/evals/` 两用例——intermittent-race-trace（间歇性失败排查）+ stacktrace-root-cause（栈帧根因分析），各带 llm criteria + `tool_used: Skill` skill-fired 双评分器（结果 + 是否由 skill 产生两维）；`.gitignore` 排除 `plugins/*/evals/results/`。**跑**：插件根 `claude plugin eval .`（真实模型调用，时机用户定）；跑通后再给 debug 补反例用例（不过度触发检测——否定型 grader 语义待查）。
 - [x] **B6 jacoco `bin/` 裸命令简化**
   - 官方新机制：插件根 `bin/` 启用即上 Bash PATH，裸命令可跑。现 SKILL.md 还在教手动解析插件根拼路径（skills/jacoco/SKILL.md:27 一带），改「优先裸命令、手动解析留作降级」；三个 jacoco skill 都要过一遍。
   - ⚠️ 补注（2026-10-21 审核核实）：claude.ai / Cowork **拒装**带顶级 `bin/` 的插件（host-marketplace.md:97）——本仓 CLI 消费不受影响；若日后收录插件用 `bin/`，README 需注明此限制。

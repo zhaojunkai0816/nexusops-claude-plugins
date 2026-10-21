@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规已过 product-reviewer 评审含业务规则，未过先补审）→ architect 技术方案 plan → java/react-developer 按 plan 编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门：漏做/多做/走样，FAIL 返工重审 3 轮上限 → code-reviewer 工程质量门：block 返工、重审只核上轮+新增 diff）→ devops-engineer 部署/健康验证 → tester AC 覆盖核对（质量门）→ 风险分级人审（敏感路径用户拍板）+ 交付汇总（每个变更带如何回退）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → java/react-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 交付汇总（带回退说明）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|all] [--skip-deploy]"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---

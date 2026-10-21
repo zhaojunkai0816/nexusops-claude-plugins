@@ -1,6 +1,6 @@
 ---
 name: java-coding-style
-description: Java 后端编码方法论：DDD 四层（web/biz/domain/infra）落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工流程。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、Spring Boot 3 后端编码」时使用。 不要用于：Java 各专项规范（日志查 java:java-logging、校验查 java:java-validation、异常查 java:java-error-handling、接口文档查 java:java-api-doc 等专项 skill）、非 Java 语言编码。
+description: Java 后端编码方法论（DDD 四层 + 分批编码 Gate 验证）。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、Spring Boot 3 后端编码」时使用。 不要用于：Java 各专项规范（日志查 java:java-logging、校验查 java:java-validation、异常查 java:java-error-handling、接口文档查 java:java-api-doc 等专项 skill）、非 Java 语言编码。
 user-invocable: false
 paths:
   - "**/*.java"

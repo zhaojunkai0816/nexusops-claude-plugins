@@ -1,6 +1,6 @@
 ---
 name: ddd-code-style
-description: Java 后端 DDD 四层分层落地：web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式、多模块 pom 依赖方向。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、模块依赖成环 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
+description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、模块依赖成环 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
 user-invocable: false
 paths:
   - "**/*.java"

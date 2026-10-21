@@ -1,5 +1,5 @@
 ---
-description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，都不匹配则落 general-agent 兜底——大代码库搜索/多文件分析/复杂问题调研/多步任务执行），全权编排完整交付链（门控语义与 /agile-dev:design /dev 一致：评审 FAIL 不进编码、review block 返工、Gate4 不绿不交付），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、用户已明确指定单一角色（直接 @agile-dev:<role>）。
+description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与 /agile-dev:design /dev 一致），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
 argument-hint: "<任务描述或目标>"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---

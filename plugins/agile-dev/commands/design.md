@@ -1,5 +1,5 @@
 ---
-description: 需求设计命令。主会话当产品负责人（PO）：调度产品经理（product-manager）分头脑暴写需求方案，汇总去重/择优定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标），落项目文档库 docs/requirements/（读 .claude/rules/docs-convention.md 决定落点，ainmm initialize 产，仅敏捷需求流形态项目有）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
+description: 需求设计命令。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规 story（用户故事 + Given-When-Then AC + 业务规则 + 非目标）落项目文档库 docs/requirements/（落点读 .claude/rules/docs-convention.md）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---

@@ -1,5 +1,5 @@
 ---
-description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料重新对齐：同步 memory（位置漂移/frontmatter/索引对账）、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用三态 + 升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 收敛退役）、CRG 代码图谱接入对账（yaml repos↔工作区实际仓库↔图谱已建↔hook 已装↔.mcp.json 条目，漂移指引 /code-review-graph:update）、体检 ainmm 插件自己的 reference（交叉链接/README 表格/出处/体量）。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
+description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料幂等对齐：同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:update）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
 argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---

@@ -1,6 +1,6 @@
 ---
 name: java-api-design
-description: REST API 设计原则（Java 后端）：资源建模（名词复数/层级嵌套）、HTTP 方法语义与幂等、分页过滤排序参数约定、统一错误响应结构、状态码选用、版本策略、写操作幂等（Idempotency-Key）、序列化约定（Long 雪花 ID 转 String、时间 ISO-8601、金额分存储）、批量与异步任务接口 + 契约产出物组织（真相源随阶段切换、按业务域拆分、全局约定单一真相源）。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：具体 Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制与异常体系实现（查 java:java-error-handling）、接口文档注解与 swagger/knife4j 配置（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层组织（查 react:react-coding-method）。
+description: REST API 设计原则与契约产出物组织（Java 后端）——资源建模、方法语义与幂等、分页/错误响应/状态码/版本/序列化约定。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制实现（查 java:java-error-handling）、接口文档注解（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层（查 react:react-coding-method）。
 user-invocable: false
 paths:
   - "**/*.java"
