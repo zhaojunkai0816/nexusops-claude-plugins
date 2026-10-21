@@ -20,11 +20,11 @@ description: 团队项目初始化标准——后端 Java 技术栈与版本基�
 
 | 部件 | reference | 一句话标准 |
 | --- | --- | --- |
-| 后端 Java | [references/java.md](references/java.md) | Java 17 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
-| 前端 React | [references/react.md](references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind + vitest |
-| 前端 Vue | [references/vue.md](references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest |
-| 自动化测试 | [references/autotest.md](references/autotest.md) | py3.12 + poetry + pytest 8 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 |
-| 镜像/部署 | [references/images.md](references/images.md) | temurin 17-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
+| 后端 Java | [references/java.md](../../references/java.md) | Java 17 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
+| 前端 React | [references/react.md](../../references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind + vitest |
+| 前端 Vue | [references/vue.md](../../references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest |
+| 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.12 + poetry + pytest 8 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 |
+| 镜像/部署 | [references/images.md](../../references/images.md) | temurin 17-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
 
 ## 红线
 
