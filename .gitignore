@@ -32,3 +32,7 @@ plugins/lucide-icons/skills/lucide-icons/cache/
 .plugins-cache.json
 # plugin eval 运行产物(官方约定不进 git)
 plugins/*/evals/results/
+
+# CRG post-commit 机器本地符号链接(指 .git/hooks/,机器相关不入库;
+# 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)
+.githooks/post-commit
