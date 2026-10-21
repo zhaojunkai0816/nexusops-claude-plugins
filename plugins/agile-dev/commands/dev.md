@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 交付汇总（带回退说明）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy]"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---
@@ -27,18 +27,19 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 调 `agile-dev:architect`（同步），传入定稿需规全文 + 要求：
 
-出**技术方案 plan**：API 契约 / 数据模型 / 技术决策 / 前后端分工，按需产呈现详设（呈现视角，落文档库）。
+出**技术 spec**（每 story 必产、落 `docs/spec/story-<specId>.md`）：分层落位 / API 契约与数据模型引用（知识库路径）/ 技术决策 / 前后端分工，按需附呈现详设附录节。**全局架构篇**（`docs/architecture/`）有则令其对齐，缺失则令其按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产（业务全景 + 技术标准）。
 
-返回：plan content +（按需）呈现详设 content + 建议落点 + 待确认点。plan 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。
+返回：spec 全文（可整体落盘）+（缺失时）全局篇全文 + 待确认点。spec 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。
 
 ### 2. 主会话落盘
 
-- plan → `.claude/specs/<specId>/plan.md`
-- 呈现详设（按需）→ 项目文档库 `docs/spec/story-<specId>.md`（读 .claude/rules/docs-convention.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec-design.md`）
+- **spec 全文 → 项目文档库 `docs/spec/story-<specId>.md`**（读 .claude/rules/docs-convention.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec.md`）——技术 spec 是文档资产（spec 合规门对照基准），**必须落盘，不是可选项**
+- （缺失时）全局篇全文 → `docs/architecture/`（目录未建则首篇落盘即建）
+- 过程产物（tasks/review/test）→ `.claude/specs/<specId>/`（工作空间，不进 docs/）
 
 ### 3. 编码：java/react/vue-developer（Agent 调，按 --stack）
 
-按 plan 调度 `agile-dev:java-developer` / `agile-dev:react-developer` / `agile-dev:vue-developer`（按 plan 定的前端栈选 react/vue-developer，可并行）写码：
+按 spec 调度 `agile-dev:java-developer` / `agile-dev:react-developer` / `agile-dev:vue-developer`（按 spec 定的前端栈选 react/vue-developer，可并行）写码：
 - 直接改项目代码（其工具含 Edit/Write/Bash，与独立调用一致）
 - **每批按 `tdd:tdd-method` 分层走**：核心逻辑必 test-first（先写失败测试【红】→ 最小实现【绿】→ 重构，留红-绿证据）；胶水/CRUD/接口/UI 可 code-first（事后补测试过变异检查，留测试证据）。改动清单含每批测试证据
 - 每批跑各自 Gate（`java:java-coding-style` 的 java-gates / `react:react-coding-method` 的 react-gates / `vue:vue-coding-method` 的 vue-gates），踩坑即返工
@@ -52,7 +53,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 **4a. product-spec-reviewer 合规门（Agent 调 agile-dev:product-spec-reviewer）**
 
-投喂：需规 story + plan 全文 + 编码改动清单（不让 agent 自己找文件，见执行规则 6）。产出 Missing / Extra / Deviation 三张清单，结论 **FAIL** → 把清单喂回对应 developer 返工（补漏/删多余/改走样）→ **重审**（重审只核上轮问题点 + 抽查修复未引入新 Extra）。PASS 才进 4b。落 `.claude/specs/<specId>/check_reports/spec-review.md`。同一合规问题返工重审最多 **3 轮**，仍 FAIL 停下问用户（多半是 spec 内部矛盾或方案要重议，不是改代码能解）。
+投喂：需规 story + 技术 spec（docs/spec/story-<specId>.md）全文 + 编码改动清单（不让 agent 自己找文件，见执行规则 6）。产出 Missing / Extra / Deviation 三张清单，结论 **FAIL** → 把清单喂回对应 developer 返工（补漏/删多余/改走样）→ **重审**（重审只核上轮问题点 + 抽查修复未引入新 Extra）。PASS 才进 4b。落 `.claude/specs/<specId>/check_reports/spec-review.md`。同一合规问题返工重审最多 **3 轮**，仍 FAIL 停下问用户（多半是 spec 内部矛盾或方案要重议，不是改代码能解）。
 
 **4b. code-reviewer 质量门（Agent 调 agile-dev:code-reviewer）**
 
@@ -68,7 +69,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ### 7. 输出交付汇总
 
-各阶段结论（前置校验/补审 verdict（若有）、plan 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
+各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
 
 **风险分级人审（按改动内容定档，不按提出人）**：自动化门全绿后按改动触达面定档——
 
@@ -81,10 +82,10 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 1. **门控顺序**：前置校验不过（需规未过评审）不进技术方案；product-spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；tester Gate4 不绿不交付。
 2. **审查独立**：product-spec-reviewer / code-reviewer 独立会话，不共享编码者上下文。
-3. **落盘分两路**：需规/呈现详设 → 项目文档库（docs/requirements、docs/spec）；工程产物（plan/tasks/review/test）→ `.claude/specs/<specId>/`。
+3. **落盘分两路**：需规 + 技术 spec（必产）/呈现详设（按需附录）→ 项目文档库（docs/requirements、docs/spec）；过程产物（tasks/review/test）→ `.claude/specs/<specId>/`。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
-5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 plan→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
-6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、plan、任务分解、上轮审查清单），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
+5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 spec→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
+6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、技术 spec、任务分解、上轮审查清单），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
 7. **返工闭环**：评审发现问题 → 喂回**同一个** developer 修（不是换人/不是主会话顺手修）→ 原审查 agent **重审**——跳过重审等于没审。**3 轮上限**：同一问题审改 3 轮仍不过 → 停下问用户（多半方案要重议），不开第 4 轮。**判例记录（评审 eval 埋点，不阻塞）**：重审通过后在对应 check_reports 末尾追加「判例记录」小节，本轮每个 finding 一行：摘要 + 处置（修复后通过 / push back 成立 / 存疑未决）+ 轮次——这是评审 eval 集的原始样本（修复后通过=正样本，push back 成立=噪音负样本），被动积累，供 reviewer skill/prompt 变更后回放对比。
 
 ### Red Flags（出现即停，纠正后再走）

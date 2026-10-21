@@ -13,25 +13,46 @@ docs/
 │       ├── _index.md           # epic 概览（可选，多个 feature 时建）
 │       └── feature-<kebab>/
 │           └── story-<简短标识>.md   # 用户故事 + AC + 业务规则 + 非目标
-├── spec/              # 呈现详设（线框/字段/状态机/文案，文头反向链接 story；无呈现细节则不产）
+├── spec/              # 技术 spec（架构师产出，每 story 一份，必须）+ 呈现详设（按需附录节）
 │   └── story-<简短标识>.md
-├── architecture/      # 架构蓝图（跨 epic/feature，归架构师人工）——属应用设计组，同勾才建
+├── architecture/      # 全局架构篇（首篇，料齐即产）+ 子系统蓝图——属应用设计组，同勾才建
 │   └── <子系统>/<主题>.md
 └── backlog/           # 需求池（未确认要做）
 ```
 
-**工程产物（plan/tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/**——docs/ 保持纯文档容器，过程产物与文档资产分离。
+**工程产物（tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/**——docs/ 保持纯文档容器，过程产物与文档资产分离；**技术 spec（plan）是文档资产落 `docs/spec/`**（spec 合规门的对照基准，跟 repo 走不随工作空间清理）。
 
 ## 各层职责一句话
 
 | 目录 | 视角 | 产谁 | 何时产 |
 | --- | --- | --- | --- |
 | `docs/requirements/` | 产品 | `/agile-dev:design` 的 product-manager | 定稿需规落盘 |
-| `docs/spec/` | 呈现 | `/agile-dev:dev` 的 architect（按需） | 涉及字段/交互/状态机/文案才产 |
-| `docs/architecture/` | 架构 | 架构师人工 | 跨 epic/feature 的蓝图归档 |
+| `docs/spec/` | 技术 + 呈现 | `/agile-dev:dev` 的 architect（经主会话落盘） | **技术 spec 每个 story 必产**（分层落位/契约与模型引用/技术决策/分工）；呈现详设（字段/交互/状态机/文案）按需作附录节 |
+| `docs/architecture/` | 架构 | architect（经主会话落盘） | 全局架构篇料齐即产（见下节）；子系统蓝图随时 |
 | `docs/backlog/` | 待办 | 产品 | 未确认要做的需求暂存 |
 
 > 命名规则：epic/feature 用 kebab-case；story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；spec 文件名与 story 同标识（`story-<同一标识>.md`），文头反向链接 story 路径。
+
+## 全局架构篇产出规约（`docs/architecture/` 的首篇）
+
+全局架构要求与每 story 的 spec 是两层：**全局篇跨需规长期演进（改一处全局生效），spec 跟 story 走（一 story 一份）**——不混写，spec 只引用全局篇不复制。
+
+**内容清单**（技术标准引用不重写，业务上下文撑起的决策才是正文）：
+
+- 领域划分与模块边界（业务域 → 模块/聚合落位）
+- 通用契约指针（错误响应/分页/鉴权约定——指向 services/ 或公共依赖，不重抄）
+- 横切决策（鉴权体系/多租户/审计/幂等基线）
+- 非功能基线（性能/安全/可观测要求）
+- 技术栈与分层：**引用项目初始化标准**（`project:new` 的 references / 项目 AGENTS.md），只记项目特有偏离
+
+**出生时机（料齐即产，不赌固定时点）**：判定规则一条——**技术骨架已定 + 业务全景可得（PRD/backlog/原型/需求文档在项目里）→ 产；缺一样 → 跳过留给下一个有时机的入口**：
+
+| 入口 | 行为 |
+| --- | --- |
+| `/project:new` 初始化收尾 | 扫项目业务文档：有 → 顺产全局篇（目录未建则首篇落盘即建）；没有 → 跳过，交接语标注「全局篇待首个需规 architect 补产」 |
+| architect（每需规） | 有 → 读并对齐出 spec（偏离叫停/提修订）；缺失 → 按**业务全景（PRD/backlog/原型 + 本需规）+ 技术标准**补产，再出本需规 spec |
+
+**演进**：后续架构变更走 `docs/decisions/` ADR + 更新全局篇，不另起炉灶。
 
 ## `.claude/rules/docs-convention.md` 落点薄索引（≤10 行）
 
@@ -47,10 +68,10 @@ initialize 在敏捷需求流形态下产此文件（通用形态不产）。它
 ## 落点
 
 - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<标识>.md` —— 需规（用户故事+AC+业务规则）
-- `docs/spec/story-<标识>.md` —— 呈现详设（线框/字段/状态机/文案，文头反向链接 story）
-- `docs/architecture/<子系统>/<主题>.md` —— 架构蓝图
+- `docs/spec/story-<标识>.md` —— 技术 spec（架构师产，每 story 必产：分层落位/契约与模型引用/技术决策/分工）+ 呈现详设（按需附录节），文头反向链接 story
+- `docs/architecture/<子系统>/<主题>.md` —— 全局架构篇（首篇）+ 子系统蓝图
 - `docs/backlog/` —— 需求池（未确认要做）
-- 工程产物（plan/tasks/review/test）→ `.claude/specs/<specId>/`（不进 docs/）
+- 工程产物（tasks/review/test）→ `.claude/specs/<specId>/`（不进 docs/）
 
 > 本项目文档库实际落点如有调整，改本文件。
 ```
@@ -65,10 +86,10 @@ initialize 在敏捷需求流形态下产此文件（通用形态不产）。它
 - `docs/` —— 项目文档库（详见 docs/README.md）。
   - **敏捷需求流形态**（跑 `/agile-dev:design` 与 `/agile-dev:dev` 的项目）——落点约定（写文档的 agent 按此落盘）：
     - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则+非目标）
-    - `docs/spec/story-<简短标识>.md` —— 呈现详设（线框/字段规格/状态机/文案，文头反向链接 story；无呈现细节则不产）
-    - `docs/architecture/<子系统>/<主题>.md` —— 架构蓝图（跨 epic/feature，归架构师人工）
+    - `docs/spec/story-<简短标识>.md` —— 技术 spec（架构师产，每 story 必产：分层落位/契约与模型引用/技术决策/分工）+ 呈现详设（按需附录节），文头反向链接 story
+    - `docs/architecture/<子系统>/<主题>.md` —— 全局架构篇（首篇，料齐即产）+ 子系统蓝图
     - `docs/backlog/` —— 需求池（未确认要做）
-    - 工程产物（plan/tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/
+    - 工程产物（tasks/review/test）落工作空间 `.claude/specs/<specId>/`，不进 docs/（技术 spec 是文档资产，落 docs/spec/）
     - <扫项目 docs/ 现状填实际 epic/feature 清单与命名前缀；空项目写"暂无，按规约新建">
 ```
 
