@@ -2,9 +2,12 @@
   "mcpServers": {
     "yuque": {
       "command": "npx",
-      "args": ["-y", "yuque-mcp"],
+      "args": [
+        "-y",
+        "yuque-mcp"
+      ],
       "env": {
-        "YUQUE_PERSONAL_TOKEN": "${YUQUE_PERSONAL_TOKEN}"
+        "YUQUE_PERSONAL_TOKEN": "${user_config.YUQUE_PERSONAL_TOKEN}"
       }
     }
   }

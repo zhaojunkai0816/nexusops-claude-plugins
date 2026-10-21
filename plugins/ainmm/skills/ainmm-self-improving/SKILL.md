@@ -1,6 +1,6 @@
 ---
 name: ainmm-self-improving
-description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified 已验证判断 / refuted 被排除路径 / insufficient 取证线索 / correction 用户纠正 / outdated 知识过时）提取沉淀，落项目既有知识载体（零新载体），稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook），update 效果回写，下次任务注入不重走弯路。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/提炼成 skill/Self-Improving/自我进化机制/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（用 ainmm:ainmm-norms 的 memory-convention）、上下文初始化（/ainmm:initialize）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
+description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（用 ainmm:ainmm-norms 的 memory-convention）、上下文初始化（/ainmm:initialize）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
 user-invocable: false
 ---
 

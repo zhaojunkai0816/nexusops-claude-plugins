@@ -17,7 +17,7 @@
   - 裁完用 B5 的 eval 验证触发没坏（`tool_used: Skill` grader）。
   - 📊 基线（2026-10-21 全量实测，单位 tok/每会话）：**java 1,921** · **ainmm 1,060** · **agile-dev 1,023** · ui-ux-pro-max 709 · chrome-devtools-mcp 524 · pytest 478 · product-design 439 · jacoco 272 · devops 258 · security 188 · CRG 170 · playwright 156 · react 146 · skill-design 144 · code-review/debug/tdd ~130 · incident 100 · lucide-icons 97 · vercel×2 ~92 · python 92 · changelog 89 · modern-web-app 84 · webapp-testing 77 · antd 75 · a11y 67 · frontend-design 59 · playwright-cli 27 · mysql/yuque 0。全启用合计 ~9.2k tok。
   - ✂️ 第一轮裁剪（2026-10-21，三大户）：**java 1,921→1,400**（删 6 个「覆盖：」内容清单段——本就踩 skill-design「description 绝不总结内容」反模式 + 压超长开头）、**ainmm 1,060→919**（3 command 巨型 description 压半，执行细节归正文）、**agile-dev 1,023→978**（3 command 链路枚举压缩）。合计 -707 tok/会话。注意 **B3 的 `paths` 不减 always-on**（skill 列表仍展示 name+description）——降 token 靠 B2 裁描述 + N5 消费侧 skillOverrides。
-  - 待做长尾：ainmm/agile-dev 各 skill/agent description（本轮只裁了 command）、ui-ux-pro-max/chrome-devtools-mcp（收录插件，内容禁改——只能消费侧 name-only，见 N5）；裁后用 B5 eval 验证触发。
+  - ✅ 长尾第二轮（2026-10-21）：ainmm 919→**872**（norms/observation/self-improving 三 skill 压机制枚举）、agile-dev 978→**950**（product-reviewer/uiux-reviewer/product-spec-reviewer 三 agent 压评审机制细节）。**累计：ainmm 1,060→872（-18%）、agile-dev 1,023→950（-7%）**。剩余长尾：ui-ux-pro-max/chrome-devtools-mcp（收录插件内容禁改——只能消费侧 name-only，见 N5）；触发质量回归用 B5 eval 验证（跑的时机用户定）。
 - [x] **B3 skill frontmatter `paths`——按栈限定自动加载**
   - 语义：仅约束「自动加载」，显式 `/调` 与 agent 经 Skill 工具显式加载不受影响，agile-dev 流程不受冲击。
   - 对象（栈绑定型 skill）：java 全部 16 个（`**/*.java`）、react-coding-method（tsx/jsx/ts/js）、pytest 5 个（`**/*.py`）、python-formatting（`**/*.py`）。
@@ -54,7 +54,7 @@
 - [x] **B8 `userConfig` 迁移评估**——yuque/mysql 标量凭据改官方弹窗收集（sensitive 进安全存储）；需同步改写 `.claude/rules/plugin-config.md` 三载体分工。
   - ✅ 机制已验证（2026-10-21）：hook 进程环境注入 `CLAUDE_PLUGIN_OPTION_<KEY>`（官方明示，manifest-reference「引用保存的值」）；MCP/LSP 配置可 `${user_config.KEY}` 替换（sensitive 完整替换）；shell 形式 hook 命令里 `${user_config.*}` 被拒（从环境读）。
   - ✅ 落地：**ainmm `AINMM_OBS_ENABLED` 迁 userConfig**（boolean 开关，/config 面板配置；obs-capture.py 读 `CLAUDE_PLUGIN_OPTION_*` 优先、`.env` 同名 key 回退——两段式零破坏）；`plugin-config.md` 升三载体（userConfig 首选 / .env 兼容回退 / YAML 复杂结构），过时 wechat-notify 例子（插件已下架）换 yuque。
-  - 暂缓：yuque/mysql（MCP env 展开引用 `${YUQUE_PERSONAL_TOKEN}` 迁 `${user_config.*}` 需消费者一次性重配 token——待专门迁移窗口）；wechat-notify 已下架跳过。
+  - ✅ 二轮落地（2026-10-21 窗口开）：**yuque/mysql 已迁**——plugin.json 声明 userConfig（token/password sensitive 进安全存储、host/port/database 带默认）、.mcp.json env 切 `${user_config.*}` 官方引用，两插件 1.0.0→1.1.0、validate 双过、README 配置节重写（存量 .env 用户面板重配一次，mysql 高级项仍走进程环境透传）、plugin-config.md 例更新。wechat-notify 已下架跳过。**userConfig 迁移全量完成，本项彻底关单。**
 - [x] **B9 `dependencies` 显式声明**——agile-dev 对 java/pytest/devops/security/a11y 等声明依赖（支持 `^1.2` 约束）；可选做角色捆绑包薄插件。
   - ✅ 落地 2026-10-21：agile-dev plugin.json `dependencies` 九插件裸名（java/react/pytest/devops/security/a11y/code-review/tdd/product-design——交付链角色承载件）。**裸名不用版本约束**：约束解析依赖依赖方打 git release tag（本仓只 bump marketplace version 不打 tag），等打 tag 流程建立后再加 `^`。角色捆绑包不做（dependencies 已覆盖其职能）。
 - [x] **B10 agent frontmatter 三件套（agile-dev）**——`skills:` 预加载（小而必用的审查清单）/ `memory: project`（code-reviewer 判例、tester 项目结构，衔接 ainmm self-improving 与记忆保鲜规则）/ `isolation: worktree`（developer 并行批编码）。

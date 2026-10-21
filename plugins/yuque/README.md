@@ -5,21 +5,20 @@
 - 上游：语雀官方 [yuque/yuque-mcp-server](https://github.com/yuque/yuque-mcp-server)（MIT），npm 包 [`yuque-mcp`](https://www.npmjs.com/package/yuque-mcp)，`npx -y` 免全局安装。
 - 仓库本身不自研内容，**不设 upstream.json**（无 skill 收录，devops 插件 .mcp.json 同例）。
 
-## 配置（三步，token 不进插件仓库）
+## 配置（两步，token 不进插件仓库）
 
 1. **签发 token**：语雀 [开发者设置](https://www.yuque.com/settings/tokens) 创建 personal access token。
-2. **写入全局凭据**（二选一，禁写进本插件目录）：
-   - `~/.claude/.env` 加一行：`YUQUE_PERSONAL_TOKEN=<你的token>`（Claude Code 启动时自动加载）；
-   - 或 shell profile `export YUQUE_PERSONAL_TOKEN=<你的token>`。
-3. **重启 Claude Code**（装插件 + 环境变量都需重启生效）。
+2. **`/plugin` 配置面板填入**（1.1.0 起走官方 userConfig）：插件配置项「语雀 Personal Token」（sensitive——值进系统安全存储，不落任何明文文件），或 `/config` 面板同一入口。填完**重启 Claude Code**。
 
-原理：`.mcp.json` 里写的是 `${YUQUE_PERSONAL_TOKEN}` 展开引用，Claude Code 从进程环境取值注入，真实 token 只存在于用户全局目录（本仓库 rule「配置与凭据分离」）。
+原理：`.mcp.json` env 里是 `${user_config.YUQUE_PERSONAL_TOKEN}` 官方替换引用，值由 Claude Code 从插件配置（安全存储）注入 MCP server。
+
+> **存量迁移（0.x/1.0 用户）**：旧版走 `~/.claude/.env` 的 `YUQUE_PERSONAL_TOKEN`——1.1.0 起 env 引用已切 `${user_config.*}`，**旧 .env 条目不再生效**，需在配置面板重填一次（一次性）。
 
 ### ⚠️ 环境变量名：`YUQUE_PERSONAL_TOKEN`（不是 YUQUE_TOKEN）
 
-网上流传的配置片段常写 `YUQUE_TOKEN`——**无效**，服务端会报 `Error: YUQUE_PERSONAL_TOKEN environment variable or --token argument is required`。已核源码（`dist/index.js:5`）：只认 `YUQUE_PERSONAL_TOKEN` 环境变量，或 `--token=` 启动参数。自签发 CLI（`npx yuque-mcp install --token=...`）会把 token 明文写进各客户端配置文件，本插件不采用——token 落 `~/.claude/.env` 更干净。
+服务端只认 `YUQUE_PERSONAL_TOKEN` 环境变量（已核源码 `dist/index.js:5`）——userConfig 的 key 即按此命名，注入后即同名环境变量，天然对上。自签发 CLI（`npx yuque-mcp install --token=...`）会把 token 明文写进各客户端配置文件，本插件不采用。
 
-自建语雀（私有化部署）可另设 `YUQUE_BASE_URL` 指向自建 API 地址（源码支持，默认官方云）。
+自建语雀（私有化部署）可另设 `YUQUE_BASE_URL` 指向自建 API 地址（shell profile `export` 进程环境透传，源码支持，默认官方云）。
 
 ## 官方信息
 

@@ -15,13 +15,13 @@
       "name": "yuque",
       "source": "./plugins/yuque",
       "description": "语雀官方 MCP 接入插件（MCP 型，零 skill 零 hook）：插件级 .mcp.json 注册官方 yuque-mcp（yuque/yuque-mcp-server，MIT，npx -y 免全局安装），语雀知识库/文档/小记/TOC/检索直达 AI 助手；凭据隔离——token 不进插件仓库，.mcp.json 经 ${YUQUE_PERSONAL_TOKEN} 展开引用，真实 token 放 ~/.claude/.env（https://www.yuque.com/settings/tokens 签发）；注意环境变量名是 YUQUE_PERSONAL_TOKEN（源码核实），YUQUE_TOKEN 无效。管语雀 MCP 通道；个人知识流水（日报/摘要/风格提取）归 yuque-personal 插件（独立 marketplace）",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "name": "mysql",
       "source": "./plugins/mysql",
       "description": "MySQL MCP 接入插件（MCP 型，零 skill 零 hook）：插件级 .mcp.json 注册社区 mysql_mcp_server（designcomputer/mysql_mcp_server，MIT，uvx 免安装，Python ≥3.11 需本机有 uv），表资源列举/execute_sql（SELECT·SHOW·DESCRIBE + DML 带 destructive 提示）/get_schema_info 元数据，MYSQL_DATABASE 不配则多库模式（库名.表名跨库查）；凭据隔离——连接信息不进插件仓库，env 块 ${MYSQL_*} 展开引用（host/port 内置缺省，user/password/database 放 ~/.claude/.env），上游明确警告 Claude Code 工作目录下项目 .env 不生效、必须走 MCP env 块；建议只读账号接入。管 MySQL 查询通道；库表设计与零停机迁移方法论归 db 插件",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "relevance": {
         "topic": "MySQL",
         "signals": {

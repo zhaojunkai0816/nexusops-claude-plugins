@@ -6,12 +6,12 @@
 
 | 场景 | 载体 | 解析方式 | 例子 |
 | --- | --- | --- | --- |
-| 插件自收集的标量/开关（凭据/key/token/开关） | plugin.json `userConfig`（**首选，官方**） | hook 脚本读 `CLAUDE_PLUGIN_OPTION_<KEY>` 环境变量；MCP/LSP 配置用 `${user_config.KEY}` 替换 | ainmm 的 `AINMM_OBS_ENABLED` |
-| 存量兼容 / 跨插件共享 env | `~/.claude/.env` | bash `source`（**回退载体**，新插件不再首选） | yuque 的 `YUQUE_PERSONAL_TOKEN`（经 .mcp.json env 引用） |
+| 插件自收集的标量/开关（凭据/key/token/开关） | plugin.json `userConfig`（**首选，官方**） | hook 脚本读 `CLAUDE_PLUGIN_OPTION_<KEY>` 环境变量；MCP/LSP 配置用 `${user_config.KEY}` 替换 | ainmm `AINMM_OBS_ENABLED` 开关 · yuque/mysql 凭据（1.1.0 起已迁） |
+| 存量兼容 / 进程环境透传（MCP 高级项等） | `~/.claude/.env` / shell profile | bash `source` / `export`（**回退载体**） | mysql 高级项（SSL/SSH 隧道等）经进程环境透传 |
 | 复杂结构（列表/嵌套/多字段） | `.claude/<plugin>.yaml`（项目根） | Python `pyyaml` | code-review-graph 的 mode/repos/workspace_root |
 
 - **userConfig（官方，2026-10 起）**：plugin.json 声明（严格 schema：`type`/`title`/`description` 必填 + 可选 `default`/`required`/`options`/`sensitive`），用户经 `/config` 面板配置；`sensitive: true` 进系统安全存储而非明文 settings.json；hook 进程环境自动注入 `CLAUDE_PLUGIN_OPTION_<KEY>`（KEY 大写）；MCP/LSP 配置里 `${user_config.KEY}` 替换（**shell 形式 hook 命令里禁用** `${user_config.*}`——从环境读）。存量消费者兼容：脚本读 `CLAUDE_PLUGIN_OPTION_<KEY>` 优先、`.env` 同名 key 回退（两段式，零破坏迁移，例 ainmm obs-capture.py）。
-- **凭据放全局 `~/.claude/.env`**：跨项目复用、不进任何 git（降级为 userConfig 的兼容回退；MCP env 展开引用 `${KEY}` 只认进程环境，这类暂留 .env，迁 userConfig 需一次性改 .mcp.json 引用 + 消费者重配）。
+- **凭据放全局 `~/.claude/.env`**：跨项目复用、不进任何 git（已无活跃必选使用者——yuque/mysql 已迁 userConfig，存量消费者按插件 README 一次性重配；MCP env 展开引用 `${KEY}` 只认进程环境，高级项透传仍走 shell profile）。
 - **项目特定配置放项目根 `.claude/<plugin>.yaml`**：跟项目走、不进 git（项目 .gitignore 排除）。
 - **都不用 frontmatter**（`.local.md` + `---` 包裹）——多一层 sed 取 frontmatter 多余且易错。
 
