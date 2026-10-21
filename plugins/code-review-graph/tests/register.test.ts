@@ -6,11 +6,13 @@ import {
   CONFIG_PATH,
   FIRST_DELAY_MS,
   REFRESH_DELAY_MS,
-  graphCommitOf,
+  graphMetaOf,
   movesHead,
-  statusTextOf,
+  rowTextOf,
+  statusLineOf,
   targetsOf,
   type Config,
+  type RepoView,
 } from '../hooks/register'
 
 tier('user')
@@ -35,10 +37,12 @@ const configOf = (over: Partial<Config>): Config => ({
 
 /** 每个仓库的可变状态：测试里模拟提交/更新直接改这里（debug.test.ts 复用） */
 export type RepoState = {
-  /** 当前 HEAD（rev-parse 的回答 + 自动更新重试护栏的判据） */
+  /** 当前 HEAD（rev-parse 的回答 + 自动更新重试护栏的判据；假 sha 用十六进制） */
   head: string
   /** 图谱所在 commit；null = 未建图（status 输出无 Built at commit） */
   graphAt: string | null
+  /** status 输出的 Built on branch */
+  branch: string
   /** rev-list --count 的回答；'diverged' = 图谱 commit 不可达（exit 128） */
   behind: number | 'diverged'
   /** update 成功是否把图谱追到 head */
@@ -48,20 +52,58 @@ export type RepoState = {
 }
 
 export const repo = (over: Partial<RepoState> = {}): RepoState => ({
-  head: 'head1',
-  graphAt: '575803b2758',
+  head: 'aaaa11111111',
+  graphAt: '575803b27589',
+  branch: 'dev',
   behind: 3,
   updateHeals: true,
   ...over,
 })
 
-const statusOut = (graphAt: string) =>
-  ['Nodes: 90', 'Edges: 972', `Built at commit: ${graphAt}`].join('\n')
+const statusOut = (st: RepoState) =>
+  st.graphAt === null
+    ? 'Nodes: 0\nEdges: 0\nFiles: 0\n'
+    : [
+        'Nodes: 90',
+        'Edges: 972',
+        'Last updated: 2026-10-21T12:00:00',
+        `Built on branch: ${st.branch}`,
+        `Built at commit: ${st.graphAt}`,
+      ].join('\n')
 
 const ok = (stdout: string) => ({ value: { exitCode: 0, stdout, stderr: '' } })
 const fail = () => ({ value: { exitCode: 1, stdout: '', stderr: '' } })
 
-/** 接一个模拟会话：fs/process/ui 全打桩，repos 是仓库状态，返回可断言的记录器 */
+/** 面板渲染入参（形状同官方 diff mod 测试的 PANE fixture） */
+const PANE = {
+  component: 'Pane',
+  surface: 'terminal',
+  requestId: 'crg-graph',
+  viewport: { columns: 160, rows: 40 },
+  props: {
+    title: 'code-review-graph 图谱状态',
+    isFocused: false,
+    bodyColumns: 80,
+    placement: 'dock',
+    scroll: { offset: 0, bodyRows: 30 },
+    view: {},
+  },
+} as const
+
+/** 渲染树的可见文本（形状同官方 diff mod 测试的 textOf） */
+function textOf(tree: unknown): string {
+  if (typeof tree === 'string' || typeof tree === 'number') return String(tree)
+  if (Array.isArray(tree)) return tree.map(textOf).join('')
+  if (typeof tree !== 'object' || !tree) return ''
+  const props: unknown = Reflect.get(tree, 'props')
+  const lead = (prop: string) => {
+    const v = typeof props === 'object' && props ? Reflect.get(props, prop) : undefined
+    return typeof v === 'string' ? v : ''
+  }
+  return `${lead('label')}${lead('source')}${textOf(Reflect.get(tree, 'children') ?? [])}`
+}
+
+/** 接一个模拟会话：fs/process/ui/store/command 全打桩，repos 是仓库状态，返回记录器 */
 export function wire(
   on: On,
   config: Config,
@@ -70,10 +112,24 @@ export function wire(
 ) {
   const updates: { repo: string; base: string }[] = []
   const statuses: (string | undefined)[] = []
+  const paneOpens: { id: string; focus?: boolean }[] = []
+  const storeSets: { key: string; value: unknown }[] = []
   const flag = (argv: readonly string[], name: string): string => argv[argv.indexOf(name) + 1] ?? ''
 
-  on('session.start', ($, e) => ({ cwd: e.cwd })) // 测试环境无引擎实现，底层自答
+  on('session.start', (_$, e) => ({ cwd: e.cwd })) // 测试环境无引擎实现，底层自答
   on('tool.call', () => ({ result: 'ran' })) // tool.call 底层自答（须在首调 $ 前注册）
+  on('command.register', () => ({ value: undefined }))
+  on('command.run', () => ({ text: '' }))
+  on('store.get', () => ({ value: undefined }))
+  on('store.set', (_$, e) => {
+    storeSets.push({ key: e.key, value: e.value })
+    return { value: undefined }
+  })
+  on('ui.open', (_$, e) => {
+    paneOpens.push({ id: e.id, focus: e.focus })
+    return { value: { isPlaced: true } }
+  })
+  on('ui.invalidate', () => ({ value: undefined }))
 
   on('process.run', (_$, e) => {
     const [program, sub] = e.argv
@@ -81,7 +137,7 @@ export function wire(
       return e.argv[3] === CONFIG_PATH ? (pythonOk() ? ok(JSON.stringify(config)) : fail()) : fail()
     if (program === 'code-review-graph' && sub === 'status') {
       const st = repos[flag(e.argv, '--repo')]
-      return st?.graphAt ? ok(statusOut(st.graphAt)) : ok('Nodes: 0\n')
+      return st ? ok(statusOut(st)) : fail()
     }
     if (program === 'code-review-graph' && sub === 'update') {
       const name = flag(e.argv, '--repo')
@@ -106,22 +162,29 @@ export function wire(
     statuses.push(e.text)
     return { value: undefined }
   })
-  const logs: string[] = []
-  on('ui.log', (_$, e) => {
-    logs.push(e.text)
-    return { value: undefined }
-  })
-  return { updates, statuses, logs }
+  return { updates, statuses, paneOpens, storeSets }
 }
 
 const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work' }
+const RUN = { command: 'crg', args: '', origin: { kind: 'composer' as const }, presentation: { isFullscreen: true, columns: 160 } }
+
+const view = (over: Partial<RepoView>): RepoView => ({
+  name: 'app',
+  repo: '/work/app',
+  behind: 3,
+  ...over,
+})
 
 describe('register', () => {
-  test('graphCommitOf：取 Built at commit；空图/报错输出返回 undefined', () => {
-    expect(graphCommitOf(statusOut('575803b2758'))).toBe('575803b2758')
-    expect(graphCommitOf('Nodes: 0\nEdges: 0\n')).toBe(undefined)
-    expect(graphCommitOf('')).toBe(undefined)
-    expect(graphCommitOf('usage: code-review-graph status')).toBe(undefined)
+  test('graphMetaOf：取 commit/branch/updated；空图/报错输出返回 undefined', () => {
+    expect(graphMetaOf(statusOut(repo({})))).toEqual({
+      commit: '575803b27589',
+      branch: 'dev',
+      updated: '2026-10-21T12:00:00',
+    })
+    expect(graphMetaOf('Nodes: 0\nEdges: 0\n')).toBe(undefined)
+    expect(graphMetaOf('')).toBe(undefined)
+    expect(graphMetaOf('usage: code-review-graph status')).toBe(undefined)
   })
 
   test('movesHead：移动 HEAD 的 git 操作才触发；查询类/非 git 不触发', () => {
@@ -144,20 +207,40 @@ describe('register', () => {
     expect(targetsOf(configOf({ mode: 'weird' }))).toEqual([])
   })
 
-  test('statusTextOf：三种模式文案；追平返回 undefined', () => {
-    expect(statusTextOf([], 'manual')).toBe(undefined)
-    const stale = [{ name: 'app', repo: '/work/app', commit: 'abc', behind: 3 }]
-    expect(statusTextOf(stale, 'manual')).toBe('图谱落后 3 commits · 更新: /code-review-graph:update')
-    expect(statusTextOf(stale, 'updating')).toBe('图谱落后 3 commits · 自动更新中')
-    expect(statusTextOf(stale, 'fallback')).toBe(
-      '图谱落后 3 commits · 自动更新未追平，手动: /code-review-graph:update',
-    )
-    expect(statusTextOf([{ name: 'app', repo: '/work/app', commit: 'abc', behind: 'diverged' }], 'fallback')).toBe(
+  test('statusLineOf：落后三模式；健康常亮；多仓计数；未建图给接入指引；未配置清行', () => {
+    expect(statusLineOf([], undefined, false)).toBe(undefined)
+    const stale = [view({ behind: 3 })]
+    expect(statusLineOf(stale, 'manual', true)).toMatch('图谱落后 3 commits · 更新: /code-review-graph:update')
+    expect(statusLineOf(stale, 'updating', true)).toBe('图谱落后 3 commits · 自动更新中')
+    expect(statusLineOf(stale, 'fallback', true)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /code-review-graph:update')
+    expect(statusLineOf([view({ behind: 'diverged' })], 'fallback', true)).toBe(
       '图谱在旧提交（已变基） · 自动更新未追平，手动: /code-review-graph:update',
+    )
+    expect(statusLineOf([view({ behind: 0 })], undefined, true)).toBe('图谱新鲜')
+    expect(
+      statusLineOf(
+        [view({ name: 'a', behind: 0 }), view({ name: 'b', behind: 0 }), view({ name: 'c', behind: 'unbuilt' })],
+        undefined,
+        true,
+      ),
+    ).toBe('图谱新鲜 2/3')
+    expect(statusLineOf([view({ behind: 'unbuilt' })], undefined, true)).toBe(
+      '图谱未建 · 接入: /code-review-graph:setup',
     )
   })
 
-  test('落后即自动追平：update 带 --base=图谱commit，追平后清行', async ($, on) => {
+  test('rowTextOf：面板行的四种文案', () => {
+    expect(rowTextOf(view({ behind: 'unbuilt' }))).toBe('未建图 · 接入: /code-review-graph:setup')
+    expect(rowTextOf(view({ behind: 'diverged' }))).toBe('在旧提交（已变基）· 手动: /code-review-graph:update')
+    expect(rowTextOf(view({ behind: 5, commit: '575803b2758', branch: 'dev' }))).toBe(
+      '落后 5 commits · dev@575803b27',
+    )
+    expect(rowTextOf(view({ behind: 0, commit: '575803b2758', branch: 'dev' }))).toBe(
+      '新鲜 dev@575803b27',
+    )
+  })
+
+  test('落后即自动追平：update 带 --base=图谱commit，追平后常亮新鲜', async ($, on) => {
     const clock = mock.clock(on)
     const { updates, statuses } = wire(on, configOf({}), {
       '/work/app': repo({ behind: 3, updateHeals: true }),
@@ -166,9 +249,9 @@ describe('register', () => {
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
 
-    expect(updates).toEqual([{ repo: '/work/app', base: '575803b2758' }])
+    expect(updates).toEqual([{ repo: '/work/app', base: '575803b27589' }])
     expect(statuses, '过程中出现过「自动更新中」').toContain('图谱落后 3 commits · 自动更新中')
-    expect(statuses.at(-1)).toBe(undefined) // 追平 → 清行
+    expect(statuses.at(-1)).toBe('图谱新鲜') // 追平 → 常亮新鲜
   })
 
   test('自动未追平：落回手动提示；同一 HEAD 周期不重试，新提交才重试', async ($, on) => {
@@ -181,13 +264,13 @@ describe('register', () => {
     expect(statuses.at(-1)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /code-review-graph:update')
     expect(updates).toHaveLength(1)
 
-    await clock.advance(CHECK_INTERVAL_MS) // 同一 head1：不再重试
+    await clock.advance(CHECK_INTERVAL_MS) // 同一 head：不再重试
     expect(updates).toHaveLength(1)
 
-    app.head = 'head2' // 新提交（HEAD 移动）
+    app.head = 'bbbb22222222' // 新提交（HEAD 移动）
     await clock.advance(CHECK_INTERVAL_MS)
     expect(updates).toHaveLength(2)
-    expect(updates[1]?.base).toBe('575803b2758')
+    expect(updates[1]?.base).toBe('575803b27589')
   })
 
   test('auto_update: false：只提示不自动更新', async ($, on) => {
@@ -207,14 +290,14 @@ describe('register', () => {
 
   test('git 提交后去抖即时刷新（不等周期）', async ($, on) => {
     const clock = mock.clock(on)
-    // 假 sha 必须是十六进制（graphCommitOf 的正则约束）；head 值全测试唯一
-    // （attempted 护栏是模块级状态，跨测试不复位，撞上会被误判跳过）
+    // 假 sha 十六进制（graphMetaOf 正则约束）；head 值全测试唯一
+    // （attempted 护栏是模块级状态，跨测试不复位，撞上会被误判跳过更新）
     const app = repo({ head: 'cccc33333333', behind: 0, graphAt: 'cccc33333333', updateHeals: true })
     const { updates, statuses } = wire(on, configOf({}), { '/work/app': app })
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
-    expect(statuses.at(-1)).toBe(undefined) // 起步是新鲜的
+    expect(statuses.at(-1)).toBe('图谱新鲜') // 起步是新鲜的
 
     app.head = 'dddd44444444' // 提交后图谱落后
     app.behind = 5
@@ -223,10 +306,10 @@ describe('register', () => {
 
     await clock.advance(REFRESH_DELAY_MS)
     expect(updates).toHaveLength(1)
-    expect(statuses.at(-1)).toBe(undefined) // 自动追平 → 清行
+    expect(statuses.at(-1)).toBe('图谱新鲜') // 自动追平 → 常亮
   })
 
-  test('未配置 / 未启用 / 未建图：清行静默、零 update 调用', async ($, on) => {
+  test('未配置清行；未建图给接入指引且零 update 调用', async ($, on) => {
     const clock = mock.clock(on)
     let pythonOk = false
     const { updates, statuses } = wire(
@@ -243,7 +326,7 @@ describe('register', () => {
 
     pythonOk = true
     await clock.advance(CHECK_INTERVAL_MS)
-    expect(statuses.at(-1)).toBe(undefined) // 未建图（无 Built at commit）：留给 doctor
+    expect(statuses.at(-1)).toBe('图谱未建 · 接入: /code-review-graph:setup')
     expect(updates).toEqual([])
   })
 
@@ -262,11 +345,43 @@ describe('register', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     expect(updates.map(u => u.repo)).toEqual(['/work/repo-a', '/work/repo-b'])
-    expect(statuses).toContain(
-      '图谱落后： repo-a 在旧提交、repo-b 落后 7 commits · 自动更新中',
+    expect(statuses).toContain('图谱落后： repo-a 在旧提交、repo-b 落后 7 commits · 自动更新中')
+    expect(statuses.at(-1)).toBe('图谱在旧提交（已变基） · 自动更新未追平，手动: /code-review-graph:update')
+  })
+
+  test('/crg 开面板（焦点+记住偏好）', async ($, on) => {
+    const clock = mock.clock(on)
+    const { paneOpens, storeSets } = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+    expect(paneOpens).toEqual([]) // 没开过不自动弹
+
+    await $.command.run(RUN)
+    expect(paneOpens.at(-1)).toMatchObject({ id: 'crg-graph', focus: true })
+    expect(storeSets).toContainEqual({ key: 'paneOpen', value: true })
+  })
+
+  test('面板渲染多仓表格 + 立即检查按钮', async ($, on) => {
+    const clock = mock.clock(on)
+    wire(
+      on,
+      configOf({ mode: 'multi', workspace_root: '/work', repos: ['repo-a', 'repo-b'] }),
+      {
+        '/work/repo-a': repo({ behind: 5, updateHeals: false }), // 不自愈，保持落后供渲染断言
+        '/work/repo-b': repo({ behind: 0, graphAt: 'aaaa11111111' }),
+      },
     )
-    expect(statuses.at(-1)).toBe(
-      '图谱在旧提交（已变基） · 自动更新未追平，手动: /code-review-graph:update',
-    )
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+
+    const text = textOf(await $.ui.render(PANE))
+    expect(text).toContain('仓库图谱状态')
+    expect(text).toContain('repo-a')
+    expect(text).toContain('落后 5 commits')
+    expect(text).toContain('repo-b')
+    expect(text).toContain('新鲜 dev@aaaa11111')
+    expect(text).toContain('立即检查')
   })
 })

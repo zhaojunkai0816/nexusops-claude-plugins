@@ -24,15 +24,18 @@ git commit <某子仓库> → post-commit hook
 
 **为什么不用 daemon / PostToolUse hook**：daemon 轮询会漏检源码改动、误报 git 操作引起的 mtime 变化（日志刷 `Removed:` 但文件没删）；编辑器 PostToolUse hook 依赖宿主注入链路，不可控。git post-commit 时点明确、实现简单、与编辑器解耦。
 
-## mod：图谱新鲜度守护（自动追平 + 状态行兜底）
+## mod：图谱新鲜度守护（自动追平 + 实时呈现）
 
 插件带一个 mod（`hooks/register.ts`，Claude Code v2.1.287+ 自动加载，旧版本静默忽略），补 post-commit hook 覆盖不到的场景（hook 未装 / 提交时 CLI 缺失 / 仓外提交 / 切分支）：
 
 - **检测时机**：会话启动后首查（~100ms）→ 周期复查（180s）→ Bash 跑完 git 提交/拉取/变基/切分支类命令后去抖 3s 即时复查（等 post-commit hook 跑完）。
 - **检测方式**：`code-review-graph status` 的 `Built at commit` 对 `git rev-list --count <图谱commit>..HEAD`，得落后 commit 数。
-- **自动追平**：落后即自动跑 `code-review-graph update --skip-flows --repo <仓> --base <图谱commit>`（base 必须显式给图谱 commit——CLI 默认 `HEAD~1`，落后多提交会漏中间的），追平即清状态行。实测 65 commits 落后约 2s 追平。
-- **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 输入框上方状态行落回手动提示（`图谱落后 … · 手动: /code-review-graph:update`）。同一 HEAD 只自动尝试一次，不重复烧。
-- **静默边界**：未配置 / 未启用 / 未建图不报不修（留给 `/code-review-graph:doctor`），一切失败静默清状态行，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
+- **自动追平**：落后即自动跑 `code-review-graph update --skip-flows --repo <仓> --base <图谱commit>`（base 必须显式给图谱 commit——CLI 默认 `HEAD~1`，落后多提交会漏中间的），追平即恢复常亮。实测 65 commits 落后约 2s 追平。
+- **实时呈现**（1.2.0 起）：
+  - **常驻状态行**（输入框上方，健康也常亮不再隐身）：`图谱新鲜 · 图谱新鲜 2/3 · 图谱落后 N commits · 自动更新中 · 自动更新未追平，手动: … · 图谱未建 · 接入: …`，随每轮检查刷新。
+  - **`/crg` 侧栏面板**：多仓表格（仓库名 / 分支@commit / 落后量 / 未建图标注 / Last updated）+ `r` 键「立即检查」按钮。宽全屏终端停靠会话记录旁；开过一次跨会话自动恢复（`$.store` 记偏好，关掉即取消）。VS Code 扩展（v2.1.299+）在聊天面板内呈现。
+- **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 状态行落回手动提示（`/code-review-graph:update`）。同一 HEAD 只自动尝试一次，不重复烧。
+- **静默边界**：未配置 / 未启用 → 状态行与面板数据静默清空；未建图在状态行给一行接入指引、面板标注 `未建图` 行，结构性诊断仍走 `/code-review-graph:doctor`。一切失败静默，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
 
 ## Slash Commands
 
