@@ -29,7 +29,7 @@ user-invocable: true
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/obs-report.py --since <YYYY-MM-DD>
    ```
 
-   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`~/.claude/.env` 是否设 `AINMM_OBS_ENABLED=false`，如实报告无法观测的原因。§5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。
+   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`~/.claude/.env` 是否设 `AINMM_OBS_ENABLED=false`，如实报告无法观测的原因。§5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。装了独立观测 CLI `nexusops-obs`（PATH 可见且 `~/.claude/observation/observation.db` 已建）时，本脚本自动转发出 SQLite 台账报告（可视化面板 `nexusops-obs dashboard`；一次性迁移 `nexusops-obs import`，数字同口径），未装自动回退文本台账，本步骤用法不变。
 
 2. **核对 §0 数据覆盖**：插件快照/意图分桶覆盖率低（0.14 前旧格式会话占比高）时，如实声明「本窗 §2-§4 可信度受限」，不硬凑结论；mod 采集覆盖率低（升级后新会话少）时同理声明「§5 token 维度样本薄、跨口径不可环比」；覆盖率随新数据积累自然回升。
 

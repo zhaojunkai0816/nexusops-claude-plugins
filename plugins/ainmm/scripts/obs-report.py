@@ -33,6 +33,7 @@ import datetime
 import glob
 import json
 import os
+import shutil
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -534,7 +535,23 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
     return '\n'.join(lines)
 
 
+def _forward_cli():
+    """装了独立观测 CLI（nexusops-obs 在 PATH 且 SQLite 台账已建）则转发报告，否则回退本脚本。
+
+    转发目标 `nexusops-obs report` + 同名参数（--since/--until/--min-sample/--out），
+    输出契约一致（markdown 到 stdout / --out 落盘）；--ledger 是本插件特有参数（CLI 无），
+    显式指定时走本脚本读文本台账。SQLite 台账未建（未跑 nexusops-obs import）也回退。
+    """
+    exe = shutil.which('nexusops-obs')
+    if not exe or '--ledger' in sys.argv:
+        return
+    if not os.path.exists(os.path.join(os.path.expanduser('~'), '.claude', 'observation', 'observation.db')):
+        return
+    os.execv(exe, [exe, 'report'] + sys.argv[1:])
+
+
 def main():
+    _forward_cli()
     args = parse_args()
     until = datetime.datetime.combine(
         datetime.date.fromisoformat(args.until) if args.until else datetime.date.today(),

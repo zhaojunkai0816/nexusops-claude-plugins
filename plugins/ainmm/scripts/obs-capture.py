@@ -56,6 +56,7 @@ hook 事件 JSON 丢失 → 日志恒空。纯 Python 单文件后 hook payload 
 import hashlib
 import json
 import os
+import shutil
 import socket
 import sys
 import time
@@ -265,7 +266,20 @@ def append_mod_line(argv):
         f.write(line + '\n')
 
 
+def _forward_cli():
+    """装了独立观测 CLI（nexusops-obs 在 PATH）则整进程转发，未装静默回退本脚本文本台账。
+
+    转发目标 `nexusops-obs capture [--append ETYPE SID CWD 载荷...]` 与本项目脚本同参，
+    stdin/argv 原样透传；SQLite 台账（~/.claude/observation/observation.db）由 CLI 自建自写。
+    独立 CLI 仓库：nexusops-plugins-ainmm-observation（capture/import/report/query/export/dashboard）。
+    """
+    exe = shutil.which('nexusops-obs')
+    if exe:
+        os.execv(exe, [exe, 'capture'] + sys.argv[1:])
+
+
 def main():
+    _forward_cli()
     if not _env_flag('AINMM_OBS_ENABLED', True):
         return
     if len(sys.argv) > 1 and sys.argv[1] == '--append':
