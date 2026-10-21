@@ -1,6 +1,6 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → java/react-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 交付汇总（带回退说明）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
-argument-hint: "<specId> [--stack java|react|all] [--skip-deploy]"
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 交付汇总（带回退说明）。需规落项目文档库、工程产物落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy]"
 allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 ---
 
@@ -12,7 +12,7 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 解析 `$ARGUMENTS`：
 - **specId**：需求标识（需规 story 名，如 story-user-login）。用于定位需规源 + 工程产物路径 `.claude/specs/<specId>/`。无则问用户。
-- **--stack**：编码范围。`java`=只后端、`react`=只前端、`all`=前后端都跑（默认，按需自动判断）。
+- **--stack**：编码范围。`java`=只后端、`react`=只前端（React 栈）、`vue`=只前端（Vue 栈）、`all`=前后端都跑（默认，按需自动判断前端栈）。
 - **--skip-deploy**：跳过部署/健康验证（devops-engineer 阶段）。
 
 ## 执行流程
@@ -36,12 +36,12 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 - plan → `.claude/specs/<specId>/plan.md`
 - 呈现详设（按需）→ 项目文档库 `docs/spec/story-<specId>.md`（读 .claude/rules/docs-convention.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec-design.md`）
 
-### 3. 编码：java/react-developer（Agent 调，按 --stack）
+### 3. 编码：java/react/vue-developer（Agent 调，按 --stack）
 
-按 plan 调度 `agile-dev:java-developer` / `agile-dev:react-developer`（可并行）写码：
+按 plan 调度 `agile-dev:java-developer` / `agile-dev:react-developer` / `agile-dev:vue-developer`（按 plan 定的前端栈选 react/vue-developer，可并行）写码：
 - 直接改项目代码（其工具含 Edit/Write/Bash，与独立调用一致）
 - **每批按 `tdd:tdd-method` 分层走**：核心逻辑必 test-first（先写失败测试【红】→ 最小实现【绿】→ 重构，留红-绿证据）；胶水/CRUD/接口/UI 可 code-first（事后补测试过变异检查，留测试证据）。改动清单含每批测试证据
-- 每批跑各自 Gate（`java:java-coding-style` 的 java-gates / `react:react-coding-method` 的 react-gates），踩坑即返工
+- 每批跑各自 Gate（`java:java-coding-style` 的 java-gates / `react:react-coding-method` 的 react-gates / `vue:vue-coding-method` 的 vue-gates），踩坑即返工
 - 返回：改动清单（文件:行 + 改了什么 + 每批红-绿证据）
 
 主会话记 `.claude/specs/<specId>/tasks.md`（任务分解 + 改动清单）。
@@ -100,8 +100,8 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 ## 相关
 
-- 角色：`agile-dev:architect`（技术方案）、`java-developer` / `react-developer`（编码）、`product-spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
+- 角色：`agile-dev:architect`（技术方案）、`java-developer` / `react-developer` / `vue-developer`（编码）、`product-spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
 - 调研支持：`agile-dev:general-agent`（兜底）——需规已定稿但要先摸清现有代码在哪/怎么串时，可先派它广搜取证，把结论随上下文投喂给 architect（它只调研不判定，架构方案仍归 architect）
-- 方法论：`java:java-coding-style`、`react:react-coding-method`、`code-review:code-review-method`、`pytest:api-test-method`、`tdd:tdd-method`——dev 角色自行加载
+- 方法论：`java:java-coding-style`、`react:react-coding-method`、`vue:vue-coding-method`、`code-review:code-review-method`、`pytest:api-test-method`、`tdd:tdd-method`——dev 角色自行加载
 - 上游：`/agile-dev:design`（产定稿需规）
 - 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）
