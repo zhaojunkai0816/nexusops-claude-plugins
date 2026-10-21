@@ -49,10 +49,9 @@
   - 增补（2026-10-21 复审）：再加 `permissionMode`（java/react-developer 改码角色）、`effort`/`maxTurns`（审查角色档位与回合护栏）。⚠️ 教训在先：`mcpServers`/`hooks` 两字段**对插件子代理忽略**（sub-agents.md frontmatter 表明示）——本仓 agent 全是插件 agent，新字段采用前先核插件子代理适用性。
 - [ ] **B11 `${CLAUDE_PLUGIN_DATA}`**——ainmm 观测台账（现 `~/.claude/observation/`）评估迁官方持久目录（跨更新保留、卸载清理）。
 - [ ] **B12 marketplace 顶级 `renames` / `forceRemoveDeletedPlugins`**——插件改名/下架运维字段，登记备用。
-- [ ] **N3 monorepo 形态支持**（机制级；设计裁定见 ADR [2026-10-21-ainmm-multi-module-forms-monorepo](../../docs/decisions/2026-10-21-ainmm-multi-module-forms-monorepo.md)，官方依据 large-codebases.md——todo 原清单漏收录该文档）
-  - initialize 2.5 检测扩**三分支**：single / multi（根+sibling 独立 git 子仓，现状）/ **monorepo**（单 git 仓多模块；信号：pnpm-workspace.yaml、根 package.json `workspaces`、lerna/turbo.json、根 pom.xml 多 `<modules>`、go.work、apps|packages|services 目录布局）。
-  - 落地物料：根 AGENTS.md 仓库布局表（复用 multi 表模板，行对象子仓→模块目录）+ **模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，官方嵌套按需加载；模块无独有复杂度默认不建）+ 机制 rules 仍集中根 `.claude/rules/`（模块专属红线可用 `paths: <module>/**` frontmatter）+ verification-gates 按模块限定填实（`mvn -pl <module> -am` / `pnpm --filter <pkg>`）+ docs/MEMORY 集中仓根 + CRG single mode + update 模块清单漂移对账。
-  - 涉及：initialize.md（2.5/3/5.5）、ainmm-knowledge general-docs-layout.md、context-template.md、update.md+checklist。
+- [x] **N3 monorepo 形态支持**（机制级；设计裁定见 ADR [2026-10-21-ainmm-multi-module-forms-monorepo](../../docs/decisions/2026-10-21-ainmm-multi-module-forms-monorepo.md)，官方依据 large-codebases.md——todo 原清单漏收录该文档）
+  - ✅ 落地 2026-10-21：initialize 2.5 检测扩**三分支**（single / multi / **monorepo**——信号：pnpm-workspace.yaml、根 package.json `workspaces`、lerna/turbo.json、根 pom.xml 多 `<modules>`、go.work、apps|packages|services 目录布局；与 multi 判定口径 = 模块是否独立 git 仓）；根 AGENTS.md 仓库布局表（行对象=模块目录）+ **模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，嵌套按需加载，默认不建、用户确认后生成，模板在 general-docs-layout「落位」节）+ verification-gates 按模块限定填实（`mvn -pl` / `pnpm --filter`）+ CRG single（repo_root=仓根）+ update/checklist 模块清单漂移对账与形态对账。改动：initialize.md（description/2.5/2.6/3/4/5.5/5.8/7/红线）、general-docs-layout.md、context-template.md、update.md、update-checklist.md。
+  - 待实测：拿真实 monorepo 项目跑 `/ainmm:initialize` 验证三分支判定与模块级 AGENTS.md 生成（发版后验证）。
 - [ ] **N6 command→skill 形态迁移评估**（机制级评估；2026-10-21 全插件复审新增）
   - 官方定性：`.claude/commands/` 是**较旧格式**（仍支持，但缺 `name`/`paths` 字段、无支持文件捆绑），「新工作更倾向于 skill」。本仓 command 入口共 9 个：agile-dev（design/dev/director）、ainmm（initialize/update/reorg）、code-review-graph（setup/update/doctor）。
   - 迁移收益：统一形态 + `paths` 限定 + `context: fork` 可用 + skill 可被模型自动触发（command 仅用户敲）。commands 仍受官方支持，不急于迁；**采纳需新 ADR**（与 2026-08-12 command-not-workflow 裁定不冲突——那是 command vs workflow 脚本，这是 command vs skill 形态）。

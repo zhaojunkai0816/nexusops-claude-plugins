@@ -20,7 +20,7 @@
 
 从扫描证据推导本项目的知识目录集——推导依据优先级：**既有结构 > 产物形态 > 领域信号 > 用户自述**：
 
-1. **扫证据**：产物形态（应用 / 库 / CLI / 纯文档 / 双产物）；工作区布局（根 git + sibling 独立 git 子仓）；业务域信号（DDD 分层包、业务名词密集）；需求流信号（用户明说要跑 `/agile-dev`、已有 `docs/requirements/` 等目录）。
+1. **扫证据**：产物形态（应用 / 库 / CLI / 纯文档 / 双产物）；工作区布局三分支（单仓 / multi 工作区：根 + sibling 独立 git 子仓 / monorepo：单 git 仓多模块）；业务域信号（DDD 分层包、业务名词密集）；需求流信号（用户明说要跑 `/agile-dev`、已有 `docs/requirements/` 等目录）。
 2. **推导目录集**：按证据从先例词表（下文四组）挑对应结构做**初始提案**——沿用先例命名的价值：组内目录互为覆盖约束（空目录=知识缺口清单）、知识地图路径惯例统一。证据指向先例没覆盖的形态（CLI+SDK 双产物、数据平台、monorepo 前端包……）是常态不是异常——按项目自己的词汇命名，README 索引写清定位即可。
 3. **用户确认**：推导结果列给用户（每目录一句定位 + 依据），可增删改名。AskUserQuestion 是**可选交互形态**——选项多时用 multiSelect 勾选，用户已说明白或推导结果简单时直接列清单确认。**空提案 = 仅 README 兜底**（自然涌现，不是候选之一）。
 4. **创建**：见文末「创建动作」。
@@ -95,8 +95,10 @@
 ## 落位（正交维度，对所有组生效）
 
 - **单仓**：`docs/` 在仓根。
-- **多模块工作区**（根 git + sibling 独立 git 子仓，检测逻辑同 CRG multi）：**知识库集中 workspace 根 `docs/`**——跨模块知识（产品域/端到端链路/模块契约/跨模块决策/共享基建）都在这；模块仓**默认不建**，某模块确有独有复杂度**经用户确认后按需薄建**（只建需要的目录，不搬全套）。两级分流：模块知识留模块、跨模块知识留工作区、接口处互相链接不复制。
-- **工作区形态 AGENTS.md 增补「仓库布局」表**（工作区地图职责）：
+- **多模块形态两变体**（判定口径 = 模块是否独立 git 仓，`git -C <模块> rev-parse` 成功即独立仓；multi 检测逻辑同 CRG multi，两处共用）：
+  - **multi 工作区**（根 git + sibling 独立 git 子仓）：**知识库集中 workspace 根 `docs/`**——跨模块知识（产品域/端到端链路/模块契约/跨模块决策/共享基建）都在这；模块仓**默认不建**，某模块确有独有复杂度**经用户确认后按需薄建**（只建需要的目录，不搬全套）。两级分流：模块知识留模块、跨模块知识留工作区、接口处互相链接不复制。
+  - **monorepo**（单 git 仓多模块。信号：`pnpm-workspace.yaml`、根 package.json `workspaces`、lerna·turbo.json、根 pom.xml 多 `<modules>`、`go.work`、apps·packages·services 目录各含构建文件）：**知识库集中仓根 `docs/`**（同工作区分流原则）；模块目录默认不建 docs/；模块特有上下文走**模块级 `<module>/AGENTS.md` 薄版**（~30-60 行）——Claude Code 在该子树工作（Read 该目录文件）时**按需加载**（嵌套指令机制：根 AGENTS.md 常驻、模块版按需，上下文不互相污染），无独有复杂度的模块不建（根「仓库布局」表一句话够）；模块专属红线可在根 `.claude/rules/` 用 `paths: <module>/**` frontmatter 限定加载（集中管理优于嵌套 `.claude/rules/` 目录）。
+- **多模块形态 AGENTS.md 增补「仓库布局」表**（工作区地图职责；multi 行对象 = 子仓、monorepo 行对象 = 模块目录）：
   ```
   ## 仓库布局
 
@@ -105,14 +107,29 @@
   | `<module-a>/` | <栈> | <一句话职责；对外契约见 docs/services/> |
   | ... | | |
 
-  > 各模块是独立 git（操作 `git -C <repo>`），跨模块知识在本工作区 docs/；模块内部知识留模块（如有模块 docs/），接口处互相链接不复制。
+  > <multi：各模块是独立 git（操作 `git -C <repo>`），跨模块知识在本工作区 docs/；模块内部知识留模块（如有模块 docs/），接口处互相链接不复制。>
+  > <monorepo：单 git 仓多模块（git 操作同仓）；跨模块知识在仓根 docs/；模块特有上下文在 `<module>/AGENTS.md`（若有），接口处互相链接不复制。>
+  ```
+- **monorepo 模块级 AGENTS.md 薄版模板**（经用户确认、为确有独有复杂度的模块生成，initialize 步骤 3 扫模块实际填实）：
+  ```
+  # <模块名>
+
+  <一句话模块定位——根 AGENTS.md「仓库布局」表该行职责的展开。>
+
+  ## 技术栈（只写与根不同的）
+
+  ## 起停/构建（模块内命令，根级已有的不重复）
+
+  ## 目录结构（AI 不知道会写错的）
+
+  ## 禁止事项（模块特有红线；通用红线在根 AGENTS.md / .claude/rules/）
   ```
 
 ## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）
 
-- **按确认的目录集建目录**（各一个 `.gitkeep`；已有目录跳过，同 initialize 一贯原则不覆盖）。**工作区形态**：目录建在 workspace 根 `docs/`，模块仓不建（用户确认薄建个别模块除外）。
+- **按确认的目录集建目录**（各一个 `.gitkeep`；已有目录跳过，同 initialize 一贯原则不覆盖）。**多模块形态**：目录建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块（子仓/模块目录）不建（用户确认薄建个别模块除外）。
 - `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
-- AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**工作区形态增补「仓库布局」表**（见「落位」节）。
+- AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**多模块形态增补「仓库布局」表**（见「落位」节；monorepo 另按需生成模块级 `<module>/AGENTS.md` 薄版，模板同节）。
 - **确认结果含需求流组** → 产 `.claude/rules/docs-convention.md` 落点薄索引（模板见 agile-docs-layout.md）；其余组不产。
 - **含组一 + 存量系统**（已有代码）→ 可选**反向填实**（经用户确认，方法见 [knowledge-methodology.md](knowledge-methodology.md)「反向填实」节）；空项目跳过。
 - **空确认（全不选）** → 不建任何子目录，仅 `docs/README.md` 索引占位，AGENTS.md 目录段写"子目录按主题出现时再建"。

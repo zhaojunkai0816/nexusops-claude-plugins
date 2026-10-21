@@ -1,5 +1,5 @@
 ---
-description: AINMM 老项目结构重组——一次性把散乱的老项目收敛到标准 AI Native 形态。扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案（目标结构 + 每项动作表）→ 用户确认后落盘：docs/ 分层（知识库既有优先 + 证据驱动推导，同 /ainmm:initialize 2.5 证据收集 + 2.6 确认；工作区形态知识库集中 workspace 根 docs/）+ AGENTS.md 地图（旧形态 CLAUDE.md 收敛退役）+ .claude/memory/ 归位 + 补建机制（rules/pitfalls，复用 initialize 逻辑，版本模块经用户确认选装同 initialize 2.6）。当用户要「重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新组织 docs/重新规划项目结构」时使用。
+description: AINMM 老项目结构重组——一次性把散乱的老项目收敛到标准 AI Native 形态。扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案（目标结构 + 每项动作表）→ 用户确认后落盘：docs/ 分层（知识库既有优先 + 证据驱动推导，同 /ainmm:initialize 2.5 证据收集 + 2.6 确认；多模块形态——multi 工作区/monorepo——知识库集中根 docs/）+ AGENTS.md 地图（旧形态 CLAUDE.md 收敛退役）+ .claude/memory/ 归位 + 补建机制（rules/pitfalls，复用 initialize 逻辑，版本模块经用户确认选装同 initialize 2.6）。当用户要「重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新组织 docs/重新规划项目结构」时使用。
 argument-hint: "[--dry-run] [--only docs|context|memory|mechanism]  # 默认先出方案需确认；--dry-run 只报告不落盘"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---

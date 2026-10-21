@@ -5,7 +5,7 @@
 
 ## 目标结构（标准 AI Native 形态）
 
-> docs/ 分层用 `ainmm:ainmm-knowledge` 装配（先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表四组作参考命名，用户确认后建；空确认仅 README 兜底；工作区形态知识库集中 workspace 根 docs/，模块仓按需薄建）；版本模块经用户确认选装（信号只作推荐，方法论见 `ainmm:ainmm-versioning`）；AI 署名门禁默认装。观测为插件级全局采集，项目侧无 observation/ 产物。
+> docs/ 分层用 `ainmm:ainmm-knowledge` 装配（先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表四组作参考命名，用户确认后建；空确认仅 README 兜底；多模块形态——multi 工作区/monorepo——知识库集中根 docs/，模块按需薄建）；版本模块经用户确认选装（信号只作推荐，方法论见 `ainmm:ainmm-versioning`）；AI 署名门禁默认装。观测为插件级全局采集，项目侧无 observation/ 产物。
 
 ```
 <项目根>

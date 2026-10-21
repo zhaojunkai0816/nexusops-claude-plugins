@@ -62,7 +62,7 @@
 **适用前提**：`.claude/code-review-graph.yaml` 存在（已接入）或 `/ainmm:initialize` 2.5 的 CRG 信号命中（如 `.mcp.json` 有条目）；两者皆无则跳过该类（未接入项目，update 只在有图谱诉求时提议接入，不主动推销）。
 
 **五面对账**：
-- **yaml ↔ 工作区**：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` vs 实际 sibling git 仓清单（多出新 sibling 仓未入配置 → 提议补，用户确认；配置里的仓目录已不存在 → 提议移除，用户确认）。
+- **yaml ↔ 工作区**：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` vs 实际 sibling git 仓清单（多出新 sibling 仓未入配置 → 提议补，用户确认；配置里的仓目录已不存在 → 提议移除，用户确认）。**形态对账**：单 git 仓（含 monorepo）应 `single`（repo_root=仓根，不按模块拆库）；根非 git 仓 + sibling 独立子仓才 `multi`——配置形态与实际布局不符 → 提议改，用户确认。
 - **图谱已建**：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节（缺 → 该仓没 build，`register` 过≠建过图）。
 - **hook 已装**：每仓 `.git/hooks/post-commit` 存在且可执行。
 - **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是绝对路径**（裸 `uvx`/`npx` 会静默 0 工具——GUI spawn 的 PATH 不含 `~/.local/bin`）；`.mcp.json.example` 样板与之一致；`.gitignore` 排除 `.mcp.json`。
@@ -83,6 +83,7 @@
 - 根 `AGENTS.md` 是否存在。
 - 技术栈/版本（pom.xml/package.json 等）是否与 AGENTS.md 写的一致 → 不一致即漂移。
 - 目录结构是否与当前代码现状一致（Grep/Read 核对）。
+- **monorepo 模块清单对账**：「仓库布局」表行 ↔ 实际模块目录——新模块目录未入表 → 补行（机械同步可自动修）；表列模块已删 → 提议清行（用户确认）；新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 initialize；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量）。
 - 「禁止事项」段是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。
 - **修正**：用扫到的当前现状修正 AGENTS.md 过时段落，保持"地图而非手册"体量（~100-200 行）。
 

@@ -40,7 +40,7 @@
 
 ## 代码探索（CRG 知识图谱）
 
-- 本<项目/工作区，multi 写工作区名 + 子仓清单>已接入 code-review-graph 知识图谱：结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG MCP 工具**（`mcp__code-review-graph__*`）再 Grep，token 中位省 ~65x。
+- 本<项目/工作区，multi 写工作区名 + 子仓清单；monorepo 写仓根>已接入 code-review-graph 知识图谱：结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG MCP 工具**（`mcp__code-review-graph__*`）再 Grep，token 中位省 ~65x。
 - **硬约束**：任何 CRG 工具显式传 `repo_root=<仓库绝对路径>`（速查表在 `.claude/rules/code-exploration.md`）；图谱只含**已提交**改动，查图前想反映未提交改动先手动 update。
 - 图谱随 git commit 自动增量更新（post-commit hook），无需手动维护；完整用法（30 工具/工作流/FAQ）见 `code-review-graph:code-review-graph` skill。
 
@@ -66,7 +66,7 @@
 
 > **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（遵循既有知识库的项目按既有结构如实写）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表四组），需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
 
-> **仓库布局段（仅多模块工作区形态）**：根 git + sibling 独立 git 子仓的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块目录 ↔ 技术栈 ↔ 职责 + 「跨模块知识在本工作区 docs/」分流说明），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。单仓项目不增设。
+> **仓库布局段（多模块形态——multi 工作区 / monorepo）**：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明；multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。**monorepo 另有模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，经用户确认为确有独有复杂度的模块生成——Claude 在该子树工作才按需加载，模板同「落位」节）。单仓项目不增设。
 
 ## docs/README.md 骨架（索引，非手册）
 
