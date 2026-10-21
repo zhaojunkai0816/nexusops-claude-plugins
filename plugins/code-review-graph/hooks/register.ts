@@ -9,16 +9,18 @@ import type { Engine, On, Timer } from 'claude-code'
 // 2. 自动追平：落后即自动跑 `update --skip-flows --base <图谱commit>`
 //    （base 必须显式给图谱 commit：CLI 默认 HEAD~1，多 commits 落后会漏中间提交）；
 //    同一 HEAD 只自动尝试一次；未追平（失败/已变基/`auto_update: false`）落回手动提示。
-// 3. 实时呈现：输入框上方**常驻状态行**（健康也显示「图谱新鲜」，不再隐身）+
-//    `/crg` 命令开**侧栏面板**（多仓表格 + 立即检查按钮，开过一次跨会话自动恢复）。
-// 4. 面板操作（交互操作台，1.4.0）：仓库行按钮**显式点击**直接干活——
-//    [同步]（增量 update --base，幂等，健康仓也可手动刷；未建 [建图]/变基 [重建]
-//    走全量 build，update 建不了空图）、[诊] 弹 `$.ui.ask` 对话窗选操作
-//    （status 详情 / 全量重建 / 取消）；multi 工作区还扫出**未接入**的 git 仓，
-//    [接入] 一键 register + build + 写进 yaml repos（显式点击才动配置）。
-//    输出落面板底部输出区（跨刷新留存）+ toast 摘要 + 操作后视图/状态行联动刷新。
-//    纪律：动作必须显式点击才执行；弹窗无人应答/被关 = 不做事（fail-open）；
-//    手动同步是用户意图，不受自动更新的 attempted 护栏限制（护栏只防自动重试烧）。
+// 3. 实时呈现（健康也常亮，不再隐身）：终端/Desktop 的**带状区状态行 + 末尾 [面板]
+//    按钮**（点击直开面板，免敲 /crg，不另占行）；VS Code 扩展不渲染带状区，退回
+//    纯文本 `$.ui.status` 状态行。`/crg` 命令开**侧栏面板**（开过一次跨会话自动恢复）。
+// 4. 面板操作（交互操作台，1.4.0；1.5.0 起反馈全在面板内）：仓库行按钮**显式点击**
+//    直接干活——[更新]（增量 update --base，幂等，健康仓也可手动刷；未建 [建图]/
+//    变基 [重建] 走全量 build，update 建不了空图）、[诊断] 在**面板内**开操作菜单
+//    （status 详情 / 全量重建 / 取消——选择留在面板，不弹主会话对话框不进会话流）；
+//    multi 工作区还扫出**未接入**的 git 仓，[接入并建图] 一键 register + build +
+//    写进 yaml repos（文案即确认）。反馈全在面板：按钮转「…中…」态 + 命令输出落
+//    底部输出区（跨刷新留存）+ 操作后视图/状态行联动刷新，不弹 toast。
+//    纪律：动作必须显式点击才执行；同仓操作进行中护栏防连点；
+//    手动更新是用户意图，不受自动更新的 attempted 护栏限制（护栏只防自动重试烧）。
 //
 // 边界：未配置 → 状态行与面板数据静默清空（结构性问题留给 /code-review-graph:doctor，
 // 面板里如实标注「未建图」行）。一切失败静默，不弹错、不阻塞。
@@ -91,7 +93,7 @@ export type RepoView = {
 /** 状态行的四种形态：手动提示 / 自动更新中 / 自动未追平落回手动 / 未建图 */
 export type StatusMode = 'manual' | 'updating' | 'fallback'
 
-// —— 实时视图（模块级状态：refresh 填、状态行与面板读）——
+// —— 实时视图（模块级状态：refresh 填、状态行/带状区与面板读）——
 let view: RepoView[] = []
 let configured = false
 let checkedAt = 0
@@ -161,6 +163,31 @@ export function statusLineOf(
     return `图谱新鲜${at}`
   }
   return `图谱新鲜 ${fresh}/${v.length}`
+}
+
+/** 带状区状态行文案 = statusLineOf（bandLabelOf 已并入，未配置返回 undefined 不画） */
+
+/** 立即检查（面板按钮）：点击即转「检查中…」态，完成恢复——反馈可见 */
+let checking = false
+
+async function checkNow($: Engine): Promise<void> {
+  if (checking) return
+  checking = true
+  try {
+    $.ui.invalidate('ui.render')
+  } catch {
+    // 无 UI 会话
+  }
+  try {
+    await refresh($)
+  } finally {
+    checking = false
+    try {
+      $.ui.invalidate('ui.render')
+    } catch {
+      // 无 UI 会话
+    }
+  }
 }
 
 /** 相对时间（面板呈现）：刚刚 / N 分钟前 / N 小时前 / N 天前；解析不了返回 undefined */
@@ -240,9 +267,9 @@ export function tailLinesOf(text: string, max = 12): string[] {
   return text.split('\n').map(l => l.trimEnd()).filter(l => l !== '').slice(-max)
 }
 
-/** [同步] 按钮文案（全状态可用）：未建 [建图]、变基 [重建]、其余 [同步]（幂等增量） */
+/** [更新] 按钮文案（全状态可用）：未建 [建图]、变基 [重建]、其余 [更新]（幂等增量） */
 export function healLabelOf(v: Pick<RepoView, 'behind'>): string {
-  return v.behind === 'unbuilt' ? '建图' : v.behind === 'diverged' ? '重建' : '同步'
+  return v.behind === 'unbuilt' ? '建图' : v.behind === 'diverged' ? '重建' : '更新'
 }
 
 // 接入新仓时把仓库名追加进 yaml repos（python+pyyaml，仓库规范；显式点击才动配置。
@@ -265,7 +292,8 @@ const APPEND_REPO_PY = [
   '    sys.exit(1)',
 ].join('\n')
 
-/** 跑一个操作命令：输出落面板输出区 → 视图/状态行刷新 → toast 摘要（无 UI 会话跳过） */
+/** 跑一个操作命令：点击即反馈（按钮转「更新中…」态，反馈全在面板内不弹 toast）→
+ *  输出落面板输出区 → 视图/状态行刷新。 */
 async function runAction(
   $: Engine,
   repo: string,
@@ -274,6 +302,11 @@ async function runAction(
   argv: readonly string[],
 ): Promise<void> {
   try {
+    try {
+      $.ui.invalidate('ui.render') // 面板重绘出「更新中…」按钮态
+    } catch {
+      // 无 UI 会话（claude -p 等）
+    }
     const ran = await $.process.run(argv, { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined)
     lastOutput = {
       repo: name,
@@ -281,31 +314,25 @@ async function runAction(
       exitCode: ran?.exitCode ?? -1,
       lines: tailLinesOf(`${ran?.stdout ?? ''}\n${ran?.stderr ?? ''}`),
     }
-    await refresh($) // 操作可能改变图谱状态 → 状态行/面板跟着新
-    try {
-      $.ui.toast(ran !== undefined && ran.exitCode === 0 ? `${name} ${label}完成` : `${name} ${label}未成功（详情见面板）`)
-    } catch {
-      // claude -p 等无 UI 会话：跳过提示
-    }
+    await refresh($) // 操作可能改变图谱状态 → 状态行/面板跟着新；输出区呈现结果
   } finally {
     running.delete(repo)
+    try {
+      $.ui.invalidate('ui.render') // 恢复按钮态
+    } catch {
+      // 无 UI 会话
+    }
   }
 }
 
-/** 已在跑 → toast 提示并跳过；返回 false */
-function busyGuard($: Engine, repo: string, name: string): boolean {
-  if (!running.has(repo)) return false
-  try {
-    $.ui.toast(`${name} 操作进行中`)
-  } catch {
-    // 无 UI 会话
-  }
-  return true
+/** 已在跑 → 跳过（按钮已在面板里转「更新中…」态，不需要额外提示） */
+function busyGuard(repo: string): boolean {
+  return running.has(repo)
 }
 
-/** 手动同步（行按钮，全状态可用）：未建/变基走全量 build（update 建不了空图）；其余走幂等增量 update --base */
+/** 手动更新（行按钮，全状态可用）：未建/变基走全量 build（update 建不了空图）；其余走幂等增量 update --base */
 async function healRepo($: Engine, v: RepoView): Promise<void> {
-  if (busyGuard($, v.repo, v.name)) return
+  if (busyGuard(v.repo)) return
   running.add(v.repo)
   if (v.behind === 'unbuilt' || v.behind === 'diverged') {
     await runAction($, v.repo, v.name, v.behind === 'unbuilt' ? '建图' : '全量重建', [
@@ -315,7 +342,7 @@ async function healRepo($: Engine, v: RepoView): Promise<void> {
       v.repo,
     ])
   } else {
-    await runAction($, v.repo, v.name, '同步', [
+    await runAction($, v.repo, v.name, '更新', [
       'code-review-graph',
       'update',
       '--skip-flows',
@@ -327,34 +354,59 @@ async function healRepo($: Engine, v: RepoView): Promise<void> {
   }
 }
 
-/** 诊断（行按钮）：`$.ui.ask` 弹窗选操作——status 详情 / 全量重建；取消与无人应答 = 不做事 */
-async function diagRepo($: Engine, v: RepoView): Promise<void> {
-  let answer = ''
+/** 诊断（行按钮）：面板内开该仓的操作菜单（status 详情 / 全量重建 / 取消）——选择留在面板，
+ *  不弹主会话对话框（$.ui.ask 会以 AskUserQuestion 出现在会话流里，抢主会话焦点）。 */
+let actionMenu: { repo: string; name: string } | undefined
+
+function diagRepo($: Engine, v: RepoView): void {
+  actionMenu = { repo: v.repo, name: v.name }
   try {
-    answer = await $.ui.ask(`${v.name} 做什么？`, ['status 详情', '全量重建', '取消'])
+    $.ui.invalidate('ui.render')
   } catch {
-    return // 弹窗被关 / claude -p 无人可问：fail-open，不动
+    // 无 UI 会话
   }
-  if (answer === '取消' || busyGuard($, v.repo, v.name)) return
+}
+
+/** 菜单里点了具体操作：收起菜单跑命令（status 只读 / 全量重建） */
+async function menuRun($: Engine, v: RepoView, kind: 'status' | 'rebuild'): Promise<void> {
+  actionMenu = undefined
+  if (busyGuard(v.repo)) {
+    try {
+      $.ui.invalidate('ui.render')
+    } catch {
+      // 无 UI 会话
+    }
+    return
+  }
   running.add(v.repo)
-  if (answer === '全量重建') {
+  if (kind === 'rebuild') {
     await runAction($, v.repo, v.name, '全量重建', ['code-review-graph', 'build', '--repo', v.repo])
   } else {
     await runAction($, v.repo, v.name, 'status', ['code-review-graph', 'status', '--repo', v.repo])
   }
 }
 
-/** 接入未接仓（[接入] 按钮）：register（CLI 注册表）→ yaml repos 追加 → build 建图 → 刷新纳入守护 */
-async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<void> {
-  let answer = ''
+/** 收起操作菜单（取消） */
+function menuClose($: Engine): void {
+  actionMenu = undefined
   try {
-    answer = await $.ui.ask(`接入 ${v.name}（${v.repo}）到图谱守护？`, ['接入并建图', '取消'])
+    $.ui.invalidate('ui.render')
   } catch {
-    return // fail-open
+    // 无 UI 会话
   }
-  if (answer === '取消' || busyGuard($, v.repo, v.name)) return
+}
+
+/** 接入未接仓（[接入并建图] 按钮——文案即确认，选择留在面板不弹主会话窗）：
+ *  register（CLI 注册表）→ yaml repos 追加 → build 建图；结果落面板输出区，刷新纳入守护。 */
+async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<void> {
+  if (busyGuard(v.repo)) return
   running.add(v.repo)
   try {
+    try {
+      $.ui.invalidate('ui.render') // 按钮转「接入中…」态
+    } catch {
+      // 无 UI 会话
+    }
     const steps: { label: string; ran: { exitCode: number; stdout: string } | undefined }[] = []
     steps.push({
       label: 'register',
@@ -377,14 +429,14 @@ async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<
         steps.map(s => `${s.label}: ${s.ran === undefined ? '超时/无法启动' : `exit ${s.ran.exitCode} ${(s.ran.stdout.split('\n')[0] ?? '').trim()}`}`).join('\n'),
       ),
     }
-    await refresh($)
+    await refresh($) // 配置已带上 → 状态行/面板纳入守护
+  } finally {
+    running.delete(v.repo)
     try {
-      $.ui.toast(bad === undefined ? `${v.name} 已接入并建图` : `${v.name} 接入未完成（${bad.label} 失败，详情见面板）`)
+      $.ui.invalidate('ui.render')
     } catch {
       // 无 UI 会话
     }
-  } finally {
-    running.delete(v.repo)
   }
 }
 
@@ -522,12 +574,19 @@ async function refresh($: Engine): Promise<void> {
   }
   checkedAt = Date.now()
   try {
-    $.ui.status(line ?? statusLineOf(view, undefined, configured))
+    // 带状区可渲染的 surface（终端/Desktop）由带状区承载状态行（同一行末尾带 [面板]
+    // 按钮），不再叠一行纯文本 status；其余 surface（VS Code 扩展）退回 $.ui.status。
+    const surfaces = await $.session.surfaces().catch(() => [] as readonly string[])
+    if (surfaces.includes('terminal') || surfaces.includes('desktop')) {
+      $.ui.status(undefined) // 清纯文本行，防从带状区 surface 切换后残留
+    } else {
+      $.ui.status(line ?? statusLineOf(view, undefined, configured))
+    }
   } catch {
     // 绘制面不可用（claude -p 等无 UI 会话）时忽略
   }
   try {
-    $.ui.invalidate('ui.render') // 面板跟着新数据重绘
+    $.ui.invalidate('ui.render') // 面板与带状区跟着新数据重绘
   } catch {
     // 同上
   }
@@ -535,9 +594,15 @@ async function refresh($: Engine): Promise<void> {
 
 /** 面板单仓行文案（rowTextsOf 取代）：健康单行收起、问题两行卡 */
 
+/** 开面板（带焦点）并记偏好——带状区按钮与 /crg 命令共用入口 */
+async function openPane($: Engine): Promise<void> {
+  await $.ui.open({ id: PANE_ID, title: 'code-review-graph 图谱状态', focus: true, closeOnEscape: true })
+  await $.store.set('paneOpen', true)
+}
+
 /**
  * 注册 mod 的 hook：session.start 起周期检查 + 首查 + /crg 面板命令与自动恢复；
- * Bash 跑完后若命令移动了 git HEAD，去抖即时刷新；ui.render 画面板仪表盘。
+ * Bash 跑完后若命令移动了 git HEAD，去抖即时刷新；ui.render 画面板仪表盘与带状区入口。
  */
 export function register(on: On) {
   on('session.start', async ($, e, next) => {
@@ -553,8 +618,7 @@ export function register(on: On) {
   })
 
   on('command.run', { command: 'crg' }, async $ => {
-    await $.ui.open({ id: PANE_ID, title: 'code-review-graph 图谱状态', focus: true, closeOnEscape: true })
-    await $.store.set('paneOpen', true)
+    await openPane($)
     return {} // 会话记录不打印
   })
 
@@ -588,7 +652,7 @@ export function register(on: On) {
             Text({ children: [`${s.count} ${s.label}`], color: s.color, bold: true }),
           ),
           Text({ children: ['│'], dimColor: true }),
-          Button({ key: 'check', label: '立即检查 (r)', hotkey: 'r', onPress: () => void refresh($) }),
+          Button({ key: 'check', label: checking ? '检查中…' : '立即检查 (r)', hotkey: 'r', onPress: () => void checkNow($) }),
         ]}),
         Text({ children: [' '] }),
         Text({ children: ['─'.repeat(Math.max(8, Math.min(e.props.bodyColumns - 2, 48)))], dimColor: true }),
@@ -601,19 +665,54 @@ export function register(on: On) {
           const line1 = l1 ?? v.name
           const line2 = l2 ?? ''
           const badgeColored = v.behind === 0 || v.behind === 'unbuilt'
+          const inFlight = running.has(v.repo) // 点击后的「进行中」态（runAction 起/止 invalidate 联动）
           return [
             Box({ flexDirection: 'row', columnGap: 1, children: [
               Text({ children: [line1.slice(0, 1)], color }),
               Text({ children: [v.name], bold: true }),
               Text({ children: [line1.slice(v.name.length + 2)], color: badgeColored ? undefined : color }),
-              Button({ key: `heal-${v.repo}`, label: healLabelOf(v), plain: true, onPress: () => void healRepo($, v) }),
-              Button({ key: `diag-${v.repo}`, label: '诊', plain: true, onPress: () => void diagRepo($, v) }),
+              Button({
+                key: `heal-${v.repo}`,
+                label: inFlight ? `${healLabelOf(v)}中…` : healLabelOf(v),
+                plain: true,
+                dimColor: inFlight,
+                onPress: () => void healRepo($, v),
+              }),
+              Button({ key: `diag-${v.repo}`, label: '诊断', plain: true, dimColor: inFlight, onPress: () => diagRepo($, v) }),
             ]}),
             ...(v.behind === 0
               ? []
               : [Box({ flexDirection: 'row', children: [Text({ children: [line2], dimColor: true })] }), Text({ children: [' '] })]),
           ]
         }),
+        // 操作菜单（[诊断] 打开——选择留在面板内，不弹主会话对话框）
+        ...(actionMenu !== undefined
+          ? [
+              Text({ children: [' '] }),
+              Box({ flexDirection: 'row', columnGap: 1, children: [
+                Text({ children: [`▸ ${actionMenu.name} · 选操作：`], dimColor: true }),
+                Button({
+                  key: 'menu-status',
+                  label: 'status 详情',
+                  plain: true,
+                  onPress: () => {
+                    const target = view.find(r => r.repo === actionMenu?.repo)
+                    if (target !== undefined) void menuRun($, target, 'status')
+                  },
+                }),
+                Button({
+                  key: 'menu-rebuild',
+                  label: '全量重建',
+                  plain: true,
+                  onPress: () => {
+                    const target = view.find(r => r.repo === actionMenu?.repo)
+                    if (target !== undefined) void menuRun($, target, 'rebuild')
+                  },
+                }),
+                Button({ key: 'menu-cancel', label: '取消', plain: true, onPress: () => menuClose($) }),
+              ]}),
+            ]
+          : []),
         // 未接入区：workspace 下发现但不在配置里的 git 仓，[接入] 一键 register+build+进配置
         ...(outside.length > 0
           ? [
@@ -623,7 +722,13 @@ export function register(on: On) {
                 Box({ flexDirection: 'row', columnGap: 1, children: [
                   Text({ children: ['＋'], dimColor: true }),
                   Text({ children: [o.name], bold: true }),
-                  Button({ key: `adopt-${o.repo}`, label: '接入', plain: true, onPress: () => void adoptRepo($, o) }),
+                  Button({
+                    key: `adopt-${o.repo}`,
+                    label: running.has(o.repo) ? '接入中…' : '接入并建图',
+                    plain: true,
+                    dimColor: running.has(o.repo),
+                    onPress: () => void adoptRepo($, o),
+                  }),
                 ]}),
               ),
             ]
@@ -632,7 +737,13 @@ export function register(on: On) {
           ? [Text({ children: ['未配置（.claude/code-review-graph.yaml）——配置后状态行与面板生效'], dimColor: true })]
           : []),
         Text({ children: [' '] }),
-        Text({ children: ['● 新鲜   ▲ 落后   ✕ 变基   ○ 未建'], dimColor: true }),
+        // 图例（与仓库行同色编码：绿/黄/红/灰）
+        Box({ flexDirection: 'row', columnGap: 2, children: [
+          Text({ children: ['● 新鲜'], color: 'green' }),
+          Text({ children: ['▲ 落后'], color: 'yellow' }),
+          Text({ children: ['✕ 变基'], color: 'red' }),
+          Text({ children: ['○ 未建'], dimColor: true }),
+        ]}),
         // 操作输出区（最近一次按钮命令的结果，跨刷新留存）
         ...(lastOutput !== undefined
           ? [
@@ -646,6 +757,23 @@ export function register(on: On) {
               ),
             ]
           : []),
+      ],
+    })
+  })
+
+  // 输入框上方带状区（终端/Desktop）：**状态行本身 + 末尾 [面板] 按钮**——点击直开面板
+  // （免敲 /crg），不另占一行（refresh 在这些 surface 下不设 $.ui.status，无双行重复）。
+  // VS Code 扩展不渲染带状区 → 那边保留纯文本状态行 + /crg 命令。
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const text = statusLineOf(view, undefined, configured)
+    if (text === undefined) return next(e)
+    const { Box, Text, Button } = $.ui.resolve(e)
+    return Box({
+      flexDirection: 'row',
+      columnGap: 1,
+      children: [
+        Text({ children: [text] }),
+        Button({ key: 'crg-band-open', label: '面板', plain: true, onPress: () => void openPane($) }),
       ],
     })
   })

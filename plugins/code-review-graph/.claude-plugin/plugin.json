@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review-graph",
-  "version": "1.4.0",
-  "description": "code-review-graph 图谱全套：git post-commit hook 提交即增量更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + code-review-graph 使用手册 skill（30 个 MCP 工具选型/参数/陷阱 + 六大工作流 + 接入自理（agent 自装 CLI/配 .mcp.json+example/register+build/装 hook）+ CLI 参考 + FAQ，agent 查图谱的方法论真相源）+ mod 图谱新鲜度守护（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + /crg 侧栏操作台——每仓 [同步/建图/重建/诊] 按钮直接干活（弹窗选操作）、发现 workspace 未接仓一键接入 register+build+进配置），依赖项目已建图谱",
+  "version": "1.5.0",
+  "description": "code-review-graph 图谱全套：git post-commit hook 提交即增量更新本仓库图谱 + /code-review-graph:setup :update :doctor 命令 + code-review-graph 使用手册 skill（30 个 MCP 工具选型/参数/陷阱 + 六大工作流 + 接入自理（agent 自装 CLI/配 .mcp.json+example/register+build/装 hook）+ CLI 参考 + FAQ，agent 查图谱的方法论真相源）+ mod 图谱新鲜度守护（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + /crg 侧栏操作台——每仓 [更新/建图/重建/诊断] 按钮直接干活（反馈全在面板：按钮「…中…」态+底部输出区，不弹 toast）、[诊断] 面板内菜单选操作（不弹主会话）、发现 workspace 未接仓一键接入 register+build+进配置 + 带状区状态行末尾按钮直开面板（VS Code 退纯状态行）），依赖项目已建图谱",
   "author": {
     "name": "zhaojunkai"
   }

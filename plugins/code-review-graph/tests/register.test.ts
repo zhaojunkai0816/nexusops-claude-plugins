@@ -100,6 +100,16 @@ const PANE = {
   },
 } as const
 
+/** 带状区渲染入参（AbovePrompt 单一实例） */
+const BAND = {
+  plugin: 'code-review-graph',
+  component: 'AbovePrompt',
+  surface: 'terminal',
+  requestId: 'AbovePrompt',
+  viewport: { columns: 160, rows: 40 },
+  props: { hasSurvey: false, isWorking: false, maxRows: 3, bodyColumns: 80, scroll: { offset: 0 }, view: {} },
+} as const
+
 /** 渲染树的可见文本（形状同官方 diff mod 测试的 textOf） */
 function textOf(tree: unknown): string {
   if (typeof tree === 'string' || typeof tree === 'number') return String(tree)
@@ -125,6 +135,8 @@ export function wire(
   } = { list: () => [], exists: () => false },
   /** update 桩应答前的挂起点（护栏测试把第一次手动操作挂住在跑状态） */
   pauseUpdate: () => Promise<void> = () => Promise.resolve(),
+  /** $.session.surfaces 的回答：默认 vscode（纯状态行分支），带状区分支测试传 terminal */
+  surfaces: readonly string[] = ['vscode'],
 ) {
   const updates: { repo: string; base: string }[] = []
   const statuses: (string | undefined)[] = []
@@ -135,19 +147,9 @@ export function wire(
   const flag = (argv: readonly string[], name: string): string => argv[argv.indexOf(name) + 1] ?? ''
   const cfg: Config = { ...config, repos: [...config.repos] } // 可变副本：接入追加后 refresh 能带上
 
-  // $.ui.ask 的弹窗应答（null = 无人应答 → deny，ask reject 走 fail-open）
-  let askAnswer: string | null = 'status 详情'
-
   on('session.start', (_$, e) => ({ cwd: e.cwd })) // 测试环境无引擎实现，底层自答
-  on('tool.call', (_$, e) => {
-    // $.ui.ask 作为 AskUserQuestion 工具调用到达：按 askAnswer 应答，其余工具照跑
-    const questions = (e as { questions?: { question: string }[] }).questions
-    if (questions !== undefined && questions.length > 0) {
-      if (askAnswer === null) return { deny: 'nobody answered' }
-      return { result: { answers: { [questions[0].question]: askAnswer } } }
-    }
-    return { result: 'ran' } // tool.call 底层自答（须在首调 $ 前注册）
-  })
+  on('session.surfaces', () => ({ value: surfaces }))
+  on('tool.call', () => ({ result: 'ran' })) // tool.call 底层自答（须在首调 $ 前注册）
   on('command.register', () => ({ value: undefined }))
   on('command.run', () => ({ text: '' }))
   on('store.get', () => ({ value: undefined }))
@@ -228,9 +230,6 @@ export function wire(
     storeSets,
     toasts,
     runs,
-    setAsk: (answer: string | null) => {
-      askAnswer = answer
-    },
   }
 }
 
@@ -504,17 +503,17 @@ describe('register', () => {
   })
 })
 
-describe('面板交互操作（1.4.0 操作台）', () => {
+describe('面板交互操作（1.4.0/1.5.0 操作台）', () => {
   test('tailLinesOf：去空行 + 截尾（输出区最多 N 行）', () => {
     expect(tailLinesOf('a\n\nb\nc\n', 2)).toEqual(['b', 'c'])
     expect(tailLinesOf('x\ny\nz\n', 5)).toEqual(['x', 'y', 'z'])
     expect(tailLinesOf('', 5)).toEqual([])
   })
 
-  test('[同步]：落后仓手动增量（带 --base 图谱commit），不受自动 attempted 护栏限制；toast 摘要', async ($, on) => {
+  test('[更新]：落后仓手动增量（带 --base 图谱commit），不受自动 attempted 护栏限制', async ($, on) => {
     const clock = mock.clock(on)
     const app = repo({ behind: 3, updateHeals: false })
-    const { updates, toasts } = wire(on, configOf({}), { '/work/app': app })
+    const { updates } = wire(on, configOf({}), { '/work/app': app })
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS) // 自动尝试 1 次失败 → attempted 占位 + fallback 提示
@@ -528,10 +527,9 @@ describe('面板交互操作（1.4.0 操作台）', () => {
 
     expect(updates).toHaveLength(2)
     expect(updates[1]?.base).toBe('575803b27589')
-    expect(toasts).toContain('app 同步完成')
   })
 
-  test('[同步]：健康仓也可手动同步（幂等增量，--base 当前图谱commit）', async ($, on) => {
+  test('[更新]：健康仓也可手动更新（幂等增量，--base 当前图谱commit）', async ($, on) => {
     const clock = mock.clock(on)
     const { updates } = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
 
@@ -574,27 +572,31 @@ describe('面板交互操作（1.4.0 操作台）', () => {
     expect(statuses.at(-1)).toMatch('图谱新鲜 2/2') // build 后复查双双转新鲜
   })
 
-  test('[诊] 弹窗：选 status 详情 → 跑 status 且输出区渲染结果', async ($, on) => {
+  test('[诊断]：面板内开操作菜单（不弹主会话），选 status 详情 → 跑命令且输出区渲染', async ($, on) => {
     const clock = mock.clock(on)
     const w = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
-    w.setAsk('status 详情')
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
 
     const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-    await ui.press({ key: 'diag-/work/app' })
-    await flush()
+    await ui.press({ key: 'diag-/work/app' }) // [诊断] → 面板内菜单
     await ui.unmount()
 
-    expect(w.toasts).toContain('app status完成')
-    const again = await $.ui.mount({ ...PANE, surface: 'terminal' }) // 重新挂载取 invalidate 后的新树
+    const menu = await $.ui.mount({ ...PANE, surface: 'terminal' }) // invalidate 后的新树
+    expect(await menu.find({ type: 'Text', text: '▸ app · 选操作：' })).toBeDefined() // 选择留在面板
+    await menu.press({ key: 'menu-status' })
+    await flush()
+    await menu.unmount()
+
+    const again = await $.ui.mount({ ...PANE, surface: 'terminal' })
     expect(await again.find({ type: 'Text', text: 'Nodes: 90' })).toBeDefined() // 输出区含 status 结果
     expect(await again.find({ type: 'Text', text: /app · status · ✓/ })).toBeDefined()
+    expect(await again.find({ type: 'Text', text: '▸ app · 选操作：' })).toBeUndefined() // 菜单已收起
     await again.unmount()
   })
 
-  test('[诊] 弹窗：选取消 / 无人应答（deny）→ 不跑任何命令（fail-open）', async ($, on) => {
+  test('[诊断] 菜单：选取消 → 只收菜单，不跑任何命令', async ($, on) => {
     const clock = mock.clock(on)
     const w = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
 
@@ -602,24 +604,26 @@ describe('面板交互操作（1.4.0 操作台）', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
-    w.setAsk('取消')
     await ui.press({ key: 'diag-/work/app' })
-    await flush()
-    w.setAsk(null) // 弹窗被关 / claude -p 无人可问 → ask reject
-    await ui.press({ key: 'diag-/work/app' })
-    await flush()
     await ui.unmount()
 
-    expect(w.runs).toEqual([]) // 两种放弃路径都不动
-    expect(w.toasts).toEqual([])
+    const menu = await $.ui.mount({ ...PANE, surface: 'terminal' }) // 菜单按钮在重绘后的新树里
+    await menu.press({ key: 'menu-cancel' })
+    await flush()
+    await menu.unmount()
+
+    expect(w.runs).toEqual([]) // 取消不动
+    const after = await $.ui.mount({ ...PANE, surface: 'terminal' })
+    expect(await after.find({ type: 'Text', text: '▸ app · 选操作：' })).toBeUndefined()
+    await after.unmount()
   })
 
-  test('运行中护栏：同仓在跑时连点只执行一次，完成后护栏释放可再点', async ($, on) => {
+  test('运行中护栏：同仓在跑时连点只执行一次，按钮转「更新中…」，完成后护栏释放可再点', async ($, on) => {
     const clock = mock.clock(on)
     // 门闩：置位后第一次 update 挂住不放，模拟"操作进行中"；释放才应答
     let gateOn = false
     let release: (() => void) | undefined
-    const { updates, toasts } = wire(
+    const { updates } = wire(
       on,
       configOf({}),
       { '/work/app': repo({ head: 'ffff66666666', graphAt: 'aaaa11111111', behind: 3, updateHeals: false }) },
@@ -637,21 +641,26 @@ describe('面板交互操作（1.4.0 操作台）', () => {
     await ui.press({ key: 'heal-/work/app' }) // 手动①：挂住在跑（running 占位）
     await ui.press({ key: 'heal-/work/app' }) // 连点 → 护栏拦截，不产生第二个 update
     await flush()
-    expect(toasts).toContain('app 操作进行中')
     expect(updates).toHaveLength(1) // 手动①的 update 还挂在门闩上
+    await ui.unmount()
+
+    const mid = await $.ui.mount({ ...PANE, surface: 'terminal' }) // 重挂载取「进行中」按钮态
+    expect(await mid.find({ type: 'Button', text: '更新中…' })).toBeDefined()
+    await mid.unmount()
 
     gateOn = false
     release?.()
     await flush()
     expect(updates).toHaveLength(2) // 手动①完成，护栏释放
 
-    await ui.press({ key: 'heal-/work/app' }) // 可再点
+    const again = await $.ui.mount({ ...PANE, surface: 'terminal' }) // 可再点
+    await again.press({ key: 'heal-/work/app' })
     await flush()
-    await ui.unmount()
+    await again.unmount()
     expect(updates).toHaveLength(3)
   })
 
-  test('[接入]：面板发现 workspace 未接仓，弹窗确认后 register+配置+build，刷新纳入守护', async ($, on) => {
+  test('[接入并建图]：发现 workspace 未接仓，文案即确认直接跑 register+配置+build，刷新纳入守护', async ($, on) => {
     const clock = mock.clock(on)
     const w = wire(
       on,
@@ -669,21 +678,75 @@ describe('面板交互操作（1.4.0 操作台）', () => {
         exists: path => path.endsWith('repo-c/.git'), // docs 不是 git 仓，repo-a 已配置不查
       },
     )
-    w.setAsk('接入并建图')
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
 
     const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
     expect(await ui.find({ type: 'Text', text: /未接入（1 个/ })).toBeDefined() // 发现区只列 repo-c
-    expect(await ui.find({ type: 'Text', text: 'repo-c' })).toBeDefined()
-    await ui.press({ key: 'adopt-/work/repo-c' })
+    await ui.press({ key: 'adopt-/work/repo-c' }) // 按钮文案即确认，直接跑
     await flush()
     await ui.unmount()
 
     expect(w.runs).toContainEqual(['code-review-graph', 'register', '/work/repo-c'])
     expect(w.runs).toContainEqual(['code-review-graph', 'build', '--repo', '/work/repo-c'])
-    expect(w.toasts).toContain('repo-c 已接入并建图')
     expect(w.statuses.at(-1)).toBe('图谱新鲜 2/2') // 配置已带上 repo-c，双仓纳入守护
+  })
+})
+
+describe('带状区状态行（1.5.0）', () => {
+  test('带状区 = 状态行文本 + 末尾 [面板] 按钮；点击直开面板并记偏好（免敲 /crg）', async ($, on) => {
+    const clock = mock.clock(on)
+    const { paneOpens, storeSets } = wire(on, configOf({}), { '/work/app': repo({ behind: 3, updateHeals: false }) })
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS) // 自动没追平（保持落后）
+
+    const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect(await ui.find({ type: 'Text', text: /图谱落后 3 commits/ })).toBeDefined() // 状态行本体
+    expect(await ui.find({ key: 'crg-band-open' })).toBeDefined()
+    await ui.press({ key: 'crg-band-open' })
+    await ui.unmount()
+
+    expect(paneOpens).toContainEqual({ id: 'crg-graph', focus: true })
+    expect(storeSets).toContainEqual({ key: 'paneOpen', value: true })
+  })
+
+  test('surface=terminal：带状区承载状态行（纯 $.ui.status 清行）', async ($, on) => {
+    const clock = mock.clock(on)
+    const term = wire(
+      on,
+      configOf({}),
+      { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) },
+      () => true,
+      { list: () => [], exists: () => false },
+      () => Promise.resolve(),
+      ['terminal'],
+    )
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+    expect(term.statuses.at(-1)).toBe(undefined) // 不再叠一行纯文本，带状区承载
+    const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+    expect(await band.find({ type: 'Text', text: /图谱新鲜/ })).toBeDefined()
+    await band.unmount()
+  })
+
+  test('surface=vscode：不渲染带状区 → 退回纯 $.ui.status 状态行', async ($, on) => {
+    const clock = mock.clock(on)
+    const vscode = wire(on, configOf({}), { '/work/app': repo({ behind: 0, graphAt: 'aaaa11111111' }) })
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+    expect(vscode.statuses.at(-1)).toMatch('图谱新鲜')
+  })
+
+  test('未配置：带状区直通（不画按钮）', async ($, on) => {
+    const clock = mock.clock(on)
+    let pythonOk = false
+    on('ui.render', () => ({ type: 'Text', props: {}, children: ['engine band'] })) // 直通后的底层
+    wire(on, configOf({}), { '/work/app': repo({ behind: 0 }) }, () => pythonOk)
+
+    await $.session.start(START)
+    await clock.advance(FIRST_DELAY_MS)
+    expect(await $.ui.render(BAND)).toMatchObject({ type: 'Text', children: ['engine band'] }) // 原样透传
   })
 })
