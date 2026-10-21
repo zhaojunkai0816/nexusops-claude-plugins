@@ -1,6 +1,6 @@
 ---
 name: java
-description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Plus + MapStruct + PostgreSQL + Flyway 版本基线、必配依赖清单、DDD 五模块骨架、Flyway 迁移结构。
+description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Plus + MapStruct + PostgreSQL + Flyway + Knife4j 版本基线、必配/按需依赖清单、DDD 五模块骨架、Flyway 迁移结构。
 ---
 
 # 后端 Java 初始化标准
@@ -12,11 +12,13 @@ description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Pl
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
 | Java | **17** | LTS |
-| Spring Boot | **3.5.x**（starter-parent） | 管住 jackson/validation/lombok 等常用版本，子项不另钉 |
+| Spring Boot | **3.5.x**（starter-parent） | 管住 jackson/validation/lombok/commons-lang3/micrometer 等常用版本，子项不另钉 |
 | MyBatis-Plus | **3.5.x** | `mybatis-plus-spring-boot3-starter` + `mybatis-plus-jsqlparser` 连引 |
 | MapStruct | **1.6.x**（钉版） | Boot BOM 不管理；`mapstruct` + `mapstruct-processor` 连引 |
 | Flyway | **11.x**（钉版） | Boot BOM 不管理；11 按 DB 拆模块，PG 必连引 `flyway-database-postgresql` |
 | PostgreSQL 驱动 | Boot BOM 管 | `org.postgresql:postgresql` |
+| Knife4j | **4.5.0**（钉版） | Boot BOM 不管理；`knife4j-openapi3-jakarta-spring-boot-starter` |
+| Swagger Annotations | **2.2.19**（钉版） | `io.swagger.core.v3:swagger-annotations`；与 knife4j 兼容性对齐，独立钉版不随 BOM 漂 |
 | JaCoCo | **0.8.x** | 覆盖率采集，用法查 `jacoco:jacoco` |
 
 ## 二、必配依赖
@@ -27,17 +29,37 @@ description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Pl
     <mybatis-plus.version>3.5.17</mybatis-plus.version>
     <mapstruct.version>1.6.3</mapstruct.version>
     <flyway.version>11.7.2</flyway.version>
+    <knife4j.version>4.5.0</knife4j.version>
+    <swagger-annotations.version>2.2.19</swagger-annotations.version>
 </properties>
 ```
 
-- **根 pom**：`lombok`（provided）+ `spring-boot-starter-test`（test）。
-- **web 模块**：`spring-boot-starter-web` + `spring-boot-starter-validation` + `spring-boot-starter-json`；接口文档 `knife4j-openapi3-jakarta-spring-boot-starter`（注解纪律查 `java:java-api-doc`）。
+- **根 pom**：`lombok`（provided）+ `spring-boot-starter-test`（test）+ `spring-boot-configuration-processor`（optional，写 `@ConfigurationProperties` 的模块用）。
+- **web 模块**：`spring-boot-starter-web` + `spring-boot-starter-validation` + `spring-boot-starter-json` + `spring-boot-starter-aop`（切面底座）+ `spring-boot-starter-actuator`（health 探活）+ `micrometer-registry-prometheus`（指标暴露，BOM 管版本）；接口文档 `knife4j-openapi3-jakarta-spring-boot-starter` + `swagger-annotations`（Vo 打 `@Schema`，注解纪律查 `java:java-api-doc`）。
+- **common 模块**：`commons-lang3`（BOM 管版本）。
 - **infra 模块**：MyBatis-Plus 两件套 + PG 驱动 + Flyway 两件套（迁移脚本在 infra classpath）。
 - **domain 模块**：零框架依赖（纯接口/实体/枚举/dto）。
 - **MapStruct**：用到对象转换的模块引 `mapstruct` + `mapstruct-processor`（processor 置 provided；与 Lombok 共存时按 mapstruct 官方 binding 配置，查 `java:mapstruct`）。
 - **单测**：`h2`（test，PG 兼容模式跑 repo 层测试）；写法查 `java:junit`。
 
-## 三、模块骨架（DDD 五模块）
+## 三、按需依赖（用到才引）
+
+> 只列公共开源依赖，团队自研 base 模块不在本标准。用到才引、用到才进 properties，禁全量预铺。钉版为团队验证过的口径（与 nexusops-base 对齐）。
+
+| 能力 | 依赖 | 钉版 | 备注 |
+| --- | --- | --- | --- |
+| Redis 缓存 | `spring-boot-starter-data-redis` | BOM 管 | 用法查 `java:redis-cache` |
+| 认证 | `spring-boot-starter-security` + `jjwt-api` + `java-jwt` | 0.12.6 / 3.10.3 | 两套 JWT 并存：jjwt 新链路、java-jwt 存量校验 |
+| SSO | `spring-security-oauth2-client` + `spring-security-oauth2-jose` | Security BOM 管 | OAuth2 登录与 JWT 校验 |
+| 服务间调用 | `spring-cloud-starter-openfeign` + `spring-cloud-dependencies`（BOM import） | 跟 Boot 配对 | Boot 3.5.x → 2025.0.x（2024.0.3 配 Boot 3.4，勿照抄） |
+| MQ | `rocketmq-spring-boot-starter` | 2.3.3 | 生产 `RocketMQTemplate` / 消费 `@RocketMQMessageListener` |
+| 分布式锁/幂等 | `redisson`（裸库非 starter）+ `spring-boot-starter-aop` | 3.49.0 | 裸库避免 Boot 版本耦合；可重入锁 + 看门狗续期 |
+| 限流/熔断 | `bucket4j-core` + `resilience4j-circuitbreaker`（配 aop） | 8.10.1 / 2.2.0 | 单机令牌桶 + 状态机熔断 |
+| 国密加密 | `bcprov-jdk18on` | 1.78.1 | SM4-GCM 等国密算法底层 |
+| 文件存储 | `x-file-storage-spring` + `commons-pool2` | 2.3.0 / BOM 管 | local 起步，云 SDK optional 不拽入 |
+| Excel 导入导出 | `easyexcel` | 3.3.4 | 读写 Excel |
+
+## 四、模块骨架（DDD 五模块）
 
 ```
 <app>-backend/
@@ -51,7 +73,7 @@ description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Pl
 
 模块内包结构与 pom 依赖方向（**infra → domain**，不是 domain → infra）查 `java:ddd-code-style`。
 
-## 四、数据库迁移
+## 五、数据库迁移
 
 - **PostgreSQL**；Flyway 脚本在 `<app>-infra/src/main/resources/db/migration/`，起步 `V1__init_schema.sql`（建表）+ `V2__seed_data.sql`（种子）。
 - 迁移只增不改：已合入的 `V<n>` 禁修改，变更新增 `V<n+1>`。
@@ -60,7 +82,8 @@ description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Pl
 
 - [ ] Boot starter-parent 3.5.x，版本集中根 pom properties。
 - [ ] 五模块齐（common 第一天建），pom 依赖方向 infra→domain 无环。
-- [ ] MyBatis-Plus 两件套 / MapStruct 两件套 / PG 驱动 / Flyway 两件套齐。
+- [ ] MyBatis-Plus 两件套 / MapStruct 两件套 / PG 驱动 / Flyway 两件套 / Knife4j+Swagger Annotations 齐。
+- [ ] web 模块 starter-web/validation/json/aop/actuator + prometheus 指标 + health 探活。
+- [ ] 按需依赖不预铺：表内项用到才引、才进 properties。
 - [ ] db/migration 起步 V1 建表 + V2 种子。
-- [ ] web 模块 starter-web/validation/json + health 接口可探活。
 - [ ] `mvn compile` 过 + 启动 health 200。
