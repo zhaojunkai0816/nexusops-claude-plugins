@@ -63,7 +63,7 @@ user-invocable: false
 
 ## 七、提交规范
 
-遵循项目 `CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`、注释规范按项目既有（Grep 现状）。
+遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`、注释规范按项目既有（Grep 现状）。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 

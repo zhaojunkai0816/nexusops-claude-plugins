@@ -88,19 +88,18 @@
 
 ### claude
 
-- 根 `CLAUDE.md` 是否存在。
-- **分工原则**：`AGENTS.md` 主体（通用上下文）+ `CLAUDE.md` 指向它（单一真相源，不双写）。
-- 若 `CLAUDE.md` 存在且内容重复 `AGENTS.md` → 精简为指向版。
-- 若 `CLAUDE.md` 不存在且 `AGENTS.md` 已建 → 可选建最小指向版。
+- 根 `CLAUDE.md` 默认**不应存在**——`AGENTS.md` 是唯一项目指令真相源：Claude Code ≥v2.1.277 在无 CLAUDE.md 时自动直读 AGENTS.md；`~/.claude/CLAUDE.md` 与 `.claude/rules/` 不参与抢占、照常并行加载（机制 rules 体系不受影响）。
+- `CLAUDE.md` 存在即漂移 → **合并退役**（用户确认后执行）：
+  - 与 AGENTS.md 重复的内容 → 随文件删除；
+  - 独有的**通用**内容 → 并入 AGENTS.md 对应段（地图体量守 ~100-200 行）；
+  - 独有的 **Claude Code 专属**指令 → 移 `.claude/rules/<主题>.md`（Claude Code 特有机制位，其他工具不读）；
+  - 删除 CLAUDE.md——**不保留任何形态**（@导入版、指向版都不建；旧「markdown 链接指向版」本就从未生效——链接启动时不展开进上下文）。
+- **不新建 CLAUDE.md**。
 
-**CLAUDE.md 指向版模板**：
+**陷阱**：
 
-```markdown
-# CLAUDE.md
-
-本仓库通用上下文见 [AGENTS.md](AGENTS.md)（项目地图、技术栈、目录、约定、禁止事项）。
-本文件只放 Claude Code 专属补充指令（若有），无则仅保留上面这一行。
-```
+- `CLAUDE.local.md` 也会抢占 AGENTS.md 直读——个人本地注记场景建议把「项目说明」设置改为 `claude-md-and-agents-md`（两者兼得），别顺手建 CLAUDE.local.md。
+- 直读形态的 AGENTS.md 不触发 InstructionsLoaded hook（本插件产物无此 hook，一般无感）。
 
 ### observation
 
@@ -145,6 +144,6 @@
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
-- [ ] claude：CLAUDE.md 指向 AGENTS.md（不重复）。
+- [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
 - [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已装 Gate0 门禁脚本与模板一致（版本门禁未装≠漂移）。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

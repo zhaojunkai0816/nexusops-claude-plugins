@@ -1,12 +1,12 @@
 ---
-description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料重新对齐：同步 memory（位置漂移/frontmatter/索引对账）、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用三态 + 升维建议）、整理 docs、更新 AGENTS.md/CLAUDE.md、CRG 代码图谱接入对账（yaml repos↔工作区实际仓库↔图谱已建↔hook 已装↔.mcp.json 条目，漂移指引 /code-review-graph:update）、体检 ainmm 插件自己的 reference（交叉链接/README 表格/出处/体量）。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
+description: AINMM 上下文增量同步——项目演进后把漂移、过时、组织散乱的物料重新对齐：同步 memory（位置漂移/frontmatter/索引对账）、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用三态 + 升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 收敛退役）、CRG 代码图谱接入对账（yaml repos↔工作区实际仓库↔图谱已建↔hook 已装↔.mcp.json 条目，漂移指引 /code-review-graph:update）、体检 ainmm 插件自己的 reference（交叉链接/README 表格/出处/体量）。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
 argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
 # /ainmm:update —— AINMM 上下文增量同步
 
-项目演进后，上下文物料（memory/rules/docs/AGENTS.md/CLAUDE.md）和 ainmm 插件自己的 reference 都会漂移、过时、组织散乱。本命令**幂等**增量同步：比对现状只补差、修漂移，已对齐的跳过（不像 `/ainmm:initialize` 冷启动全量建骨架）。
+项目演进后，上下文物料（memory/rules/docs/AGENTS.md）和 ainmm 插件自己的 reference 都会漂移、过时、组织散乱。本命令**幂等**增量同步：比对现状只补差、修漂移，已对齐的跳过（不像 `/ainmm:initialize` 冷启动全量建骨架）。
 
 ## 何时用这个 vs /ainmm:initialize
 
@@ -29,7 +29,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **self-improving（学习沉淀效果回写）**：`.claude/memory/*.md` 与 rules 里的学习类沉淀条目按三态对账——引用的 file:line/命令/路径是否仍成立（失效→停用）、命中后不适用/被再次纠正（→降权，标注存疑修订边界）、同类沉淀出现 ≥3 次未升维（→**两型升维建议**：知识型提炼进 rules 自动加载层 / 操作型固化项目 skill·hook，跨项目通用的提议进插件库）+ 已固化 skill 效果对账（grep 观测台账拿「固化后用没用」证据）；判据见 `ainmm:ainmm-self-improving` skill 的 self-improving.md §5/§7。
 - **docs**：`docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录）；有无孤儿、有无 `docs/README.md` 索引；AGENTS.md「目录结构」段的目录清单与实际 `docs/` 结构是否对账（新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录不存在 → 漂移，机械同步）。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，**问用户是否补齐对应知识结构**（同 initialize 2.6 Q1 的遵循既有/推导确认，命令直接读 `ainmm:ainmm-knowledge` 的 references），用户确认后补建；需求流补落点约定 + `.claude/rules/docs-convention.md`。**知识保鲜对账**（勾了业务知识组的项目）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写（回源与保鲜判据见 `ainmm:ainmm-knowledge` 的 references/knowledge-methodology.md）。
 - **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、代码探索段与 CRG 实际接入状态一致（接入状态变了段没变 → 漂移；速查表指向的 `.claude/rules/code-exploration.md` 存在）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。
-- **claude**：根 `CLAUDE.md`——若存在且内容重复 AGENTS.md，改为指向（详见 [update-checklist.md](references/update-checklist.md)）；若不存在且 AGENTS.md 已建，可选建最小指向版。
+- **claude**：根 `CLAUDE.md`——默认**不应存在**（AGENTS.md 单真相源，Claude Code ≥v2.1.277 无 CLAUDE.md 时直读，`.claude/rules/` 不受影响照常加载）。存在即漂移：**合并退役**——独有内容并入（通用 → AGENTS.md 对应段；Claude Code 专属 → `.claude/rules/`）后删除，不保留任何形态（判定与陷阱详见 [update-checklist.md](references/update-checklist.md)）；不存在且 AGENTS.md 已建 → **正常态，不建**。
 - **crg（CRG 接入对账，仅已接入或 2.5 信号命中的项目）**：`.claude/code-review-graph.yaml` 的 repos ↔ 工作区实际 sibling git 仓 ↔ 各仓图谱已建（`<repo>/.code-review-graph/graph.db`）↔ git post-commit hook 已装 ↔ `.mcp.json`/`.mcp.json.example` 有 CRG 条目（command 须绝对路径），五面互相对账（判定见 [update-checklist.md](references/update-checklist.md)）。漂移（新仓未入配置/图谱未建/hook 缺失/条目缺失）→ 提示执行 `/code-review-graph:update`（幂等补全）；未接入项目出现源码仓 + 用户有图谱诉求 → 提议走 `/ainmm:initialize` 的 CRG 模块（AskUserQuestion 确认，同 initialize 2.6 Q3）。
 - **observation**：全局观测台账健康（`~/.claude/observation/events.log` 体量/轮转/是否被 `AINMM_OBS_ENABLED=false` 关闭）+ 旧版项目级观测脚手架残留检测（项目 settings.json 仍指向 `.claude/observation/scripts/` 的 hooks 条目 → 提示移除；旧 `.claude/observation/` 目录 → 归档提示，不删）（判定见 [update-checklist.md](references/update-checklist.md)）。
 
@@ -53,7 +53,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - self-improving：三态处置（有效保留/存疑修订/过时清理）与两型升维建议（知识进 rules / 操作固化 skill·hook，选型与通用性路由见 self-improving.md §5）**列清单用户确认**才落盘（沿 rules 确认红线）。
 - docs：补 `docs/README.md` 索引、标记孤儿，不删第三方参考目录；AGENTS.md「目录结构」段的文档落点与实际结构对账——新增 epic/feature 等结构漂移用扫到的实际目录结构更新 AGENTS.md 对应段（机械同步，非语义改动，可自动修）；文档形态漂移（通用形态项目出现需求流目录）→ 提议补落点约定 + docs-convention.md，用户确认后落盘。
 - agents：用扫到的当前现状修正 AGENTS.md 过时段落（技术栈/目录/约定漂移），保持"地图而非手册"体量。
-- claude：若 AGENTS.md 已建而 CLAUDE.md 缺，建最小 CLAUDE.md 指向 AGENTS.md；若 CLAUDE.md 存在且重复 AGENTS.md，精简为指向。
+- claude：CLAUDE.md → **合并退役**（独有内容并入 AGENTS.md 对应段 / Claude Code 专属移 `.claude/rules/`，用户确认后删文件）；**不新建、不保留任何形态的 CLAUDE.md**。
 - crg：漂移项**列清单 + 修复指引**（执行 `/code-review-graph:update` 幂等补全；插件未启用按 `code-review-graph:code-review-graph` skill「接入自理」手动做）；`.mcp.json`/example 条目缺失或 command 非绝对路径 → 同 initialize 5.8 的最小 merge 规则补/修（改前用户确认）；配置 yaml 加仓改动用户确认后落盘。
 - observation：旧版项目级观测 hooks 条目移除（用户确认后删，插件级 hook 已接管，双采会重复计数）、全局台账归档提示（不删历史）——**机械项自动修，改 settings.json 前用户确认**。
 
@@ -66,8 +66,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 列改动清单（改了/新建了/建议人工确认了哪些）+ 提示下一步：
 ```
 改了：memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段、README 表格
-新建：CLAUDE.md（指向 AGENTS.md）
+收敛：CLAUDE.md 已合并退役（独有内容并入 AGENTS.md/rules 后删除，如有）
 建议人工确认：.claude/rules/verification-gates.md 的 Gate3 命令可能过时（项目已换构建工具）
+体检建议：官方 /doctor prompt-audit 一把审 AGENTS.md + .claude/rules/ + memory 的冗余与冲突；/context 的 Memory files 列表可核指令加载现状（AGENTS.md 与 rules 是否都在）
 
 下一步：跑 /ainmm:ainmm-guide 让 AI 重新评估成熟度（看同步后分数变化）。
 ```

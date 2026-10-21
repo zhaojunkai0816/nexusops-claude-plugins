@@ -64,7 +64,7 @@ bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh --yes
 4. **🔴 MCP 读取端可查(必检,高频踩坑)**:对每个子仓库,调 MCP `list_graph_stats_tool` **显式传 `repo_root=<子仓库绝对路径>`**,确认返回的 `files_count` 与第 2 项 CLI `status` 一致。
 
    - **踩坑**:不传 `repo_root` 时 MCP server 默认连工作区根的空库(`.mcp.json` 的 `cwd` 是工作区根,`serve` 单 repo 绑定),返回 0 节点——这是"CRG 返回源码片段但 0 changed/impacted nodes"的根因,不是插件 bug。
-   - **硬约束**:此后调任何 CRG MCP 工具(`detect_changes`/`get_review_context`/`query_graph`/...)都必须传 `repo_root=<子仓库绝对路径>`,查哪个仓传哪个。路径速查见项目 `code-review-graph-guide.md` §子仓库路径速查表;规范见项目 `CLAUDE.md` §MCP Tools 硬约束 + `known-bad-patterns.md`「CRG MCP 工具不传 repo_root → 0 nodes」。
+   - **硬约束**:此后调任何 CRG MCP 工具(`detect_changes`/`get_review_context`/`query_graph`/...)都必须传 `repo_root=<子仓库绝对路径>`,查哪个仓传哪个。路径速查见项目 `code-review-graph-guide.md` §子仓库路径速查表;规范见项目 `AGENTS.md`/`CLAUDE.md` §MCP Tools 硬约束 + `known-bad-patterns.md`「CRG MCP 工具不传 repo_root → 0 nodes」。
    - 传了 `repo_root` 仍 0 节点 → 该仓没 build(回第 2 项修);MCP server 缓存旧连接则重开会话。
 
 ### ⑤ 交付小结

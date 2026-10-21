@@ -28,21 +28,16 @@
 - [ ] **B6 jacoco `bin/` 裸命令简化**
   - 官方新机制：插件根 `bin/` 启用即上 Bash PATH，裸命令可跑。现 SKILL.md 还在教手动解析插件根拼路径（skills/jacoco/SKILL.md:27 一带），改「优先裸命令、手动解析留作降级」；三个 jacoco skill 都要过一遍。
   - ⚠️ 补注（2026-10-21 审核核实）：claude.ai / Cowork **拒装**带顶级 `bin/` 的插件（host-marketplace.md:97）——本仓 CLI 消费不受影响；若日后收录插件用 `bin/`，README 需注明此限制。
-- [ ] **N1 AGENTS.md 单真相源——CLAUDE.md 指向版退役**（内容级；裁定见 ADR [2026-10-21-project-instructions-agents-md-single-source](../../docs/decisions/2026-10-21-project-instructions-agents-md-single-source.md)）
+- [x] **N1 AGENTS.md 单真相源——CLAUDE.md 退役**（内容级；裁定见 ADR [2026-10-21-project-instructions-agents-md-single-source](../../docs/decisions/2026-10-21-project-instructions-agents-md-single-source.md)）
   - 官方机制（memory.md §AGENTS.md）：v2.1.277+ 默认 `claude-md-or-agents-md`——无 CLAUDE.md 时**直读 AGENTS.md**，CLAUDE.md 存在则抢占不读；`~/.claude/CLAUDE.md`、托管 CLAUDE.md、`.claude/rules/` **不抢占、继续并行加载**（ainmm 机制 rules 体系不受影响）。
-  - ① **本仓删 CLAUDE.md**（裁定 2026-10-21），AGENTS.md 头注释改「唯一项目指令真相源」——本仓现双文件同源维护，正是官方「删除早期的 AGENTS.md 解决方案」节点名要清理的形态。
-  - ② ainmm `commands/update.md`:32,56,69 + `references/update-checklist.md`:91-103 改「默认不建 CLAUDE.md；已有且与 AGENTS.md 重复→删；确需 Claude Code 专属补充/老版本兼容→收敛为 `@AGENTS.md` 导入+专属段」。**废弃现 markdown 链接指向版模板**——`[AGENTS.md](AGENTS.md)` 链接启动时不展开进上下文，指向版从未真正生效（实质缺陷）。
-  - ③ `commands/reorg.md` + `references/reorg-checklist.md`:13,45-46,83 同步；④ ainmm README.md:25-26 描述行措辞。
-  - 陷阱注记（写进 update-checklist）：`CLAUDE.local.md` 也会抢占 AGENTS.md 直读（个人本地注记场景改用 `claude-md-and-agents-md` 设置）；老版本（<2.1.277）/Bedrock·禁遥测（<2.1.281）会话兜底用 `@AGENTS.md` 导入。
-- [ ] **N2 内容修正（反模式违规 + 措辞过时）**
-  - ① `plugins/pytest/skills/api-test-method/references/pytest-model.md`:62 删硬编码「根目录 CLAUDE.md『枚举 code+label 约定』」引用——踩 known-bad-patterns 反模式二（通用 skill 硬编码具体项目约定）。
-  - ② 措辞过时 5 处「项目 `CLAUDE.md`（若有）」→「项目 `AGENTS.md`/`CLAUDE.md`（若有）」：java-coding-style SKILL.md:55、react-coding-method SKILL.md:66、code-review-method SKILL.md:147、code-review-graph setup.md:67、doctor.md:81。
-- [ ] **N4 `/doctor prompt-audit` + `/context` 纳入维护流程**（内容级；2026-10-21 全插件复审新增）
-  - 官方 `/doctor prompt-audit` 一把审项目指令文件（CLAUDE.md/AGENTS.md/`.claude/` 下 rules/skill/命令）的冗余与冲突——ainmm `commands/update.md` 体检项加一条「建议用户跑 prompt-audit」（项目侧 AGENTS.md/rules/MEMORY 冲突检测的官方补充）。
-  - `/context` 用于验证指令加载现状——N1 落地验证（删本仓 CLAUDE.md 后确认 AGENTS.md + `.claude/rules/` 照常加载）就用它。
-- [ ] **N5 消费侧上下文成本控制指引**（内容级；同上新增）
-  - 本 marketplace 33 插件、70+ skill，全装消费者的 always-on 成本真实存在。根 README 增「消费侧瘦身」节：`skillOverrides` 低频 skill 置 `name-only`（不占描述预算）、`skillListingBudgetFraction`/`skillListingMaxDescChars` 调预算、按需启用插件。
-  - 与 B2（生产侧裁 description/when_to_use）互补——生产侧减肥 + 消费侧按需，两头做。
+  - ✅ 落地 2026-10-21：① 本仓已删 CLAUDE.md（两文件漂移差异先行合并——CLAUDE.md 独有的收录插件发版教训并入 AGENTS.md），AGENTS.md 头注释改「唯一项目指令真相源」；② ainmm update.md + update-checklist.md 改「**合并退役、一律删除**」——独有内容并入（通用→AGENTS.md 对应段；Claude Code 专属→`.claude/rules/`）后删文件，**不保留任何形态**（@导入/指向版都不建；用户二次裁定收紧，ADR 备选节已记录）；③ reorg.md + reorg-checklist.md B 表同步；④ ainmm README 措辞。陷阱注记（CLAUDE.local.md 抢占直读等）已写入 update-checklist「claude」节。
+  - 本仓改动生效需**重启 Claude Code 后用 `/context` 验证**：Memory files 应含 AGENTS.md + `.claude/rules/` 全套（`.claude/rules/` 不受抢占影响）。
+- [x] **N2 内容修正（反模式违规 + 措辞过时）**
+  - ✅ 落地 2026-10-21：① pytest-model.md:62 硬编码「根目录 CLAUDE.md『枚举 code+label 约定』」引用已删（改自包含表述「项目已有枚举建模约定的以项目现状为准」）；② 5 处措辞已改「项目 `AGENTS.md`/`CLAUDE.md`（若有）」（java:55、react:66、code-review:147、CRG setup:67、doctor:81）。
+- [x] **N4 `/doctor prompt-audit` + `/context` 纳入维护流程**（内容级；2026-10-21 全插件复审新增）
+  - ✅ 落地 2026-10-21：ainmm update.md 输出节已加「体检建议」——`/doctor prompt-audit` 一把审项目指令文件（AGENTS.md + `.claude/rules/` + memory）冗余冲突、`/context` 核加载现状；N1 落地验证同样用 `/context`。
+- [x] **N5 消费侧上下文成本控制指引**（内容级；同上新增）
+  - ✅ 落地 2026-10-21：根 README「更新」节下新增「上下文成本控制（消费侧瘦身）」——按需启用 / `skillOverrides` name-only / `skillListingBudgetFraction`·`skillListingMaxDescChars` / `/context` 测量先行。
 
 ## 第二批：值得排期（有设计取舍，先落 ADR 再动）
 

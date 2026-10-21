@@ -78,7 +78,7 @@ test -x <repo>/.git/hooks/post-commit && echo OK || echo MISSING
 对配置里每个子仓库,调 MCP `list_graph_stats_tool` **显式传 `repo_root=<子仓库绝对路径>`**:
 
 - ✅ 返回的 `files_count` / `total_nodes` 与 ③ 的 CLI `status` 一致 → MCP 读取端通
-- ❌ 返回 0 节点(0 files / 0 nodes) → **没传 `repo_root`**(MCP server 默认连工作区根的空库)。修法:调任何 CRG MCP 工具都必须传 `repo_root=<子仓库绝对路径>`,见项目 `CLAUDE.md` §MCP Tools 硬约束 + `code-review-graph-guide.md` §子仓库路径速查表
+- ❌ 返回 0 节点(0 files / 0 nodes) → **没传 `repo_root`**(MCP server 默认连工作区根的空库)。修法:调任何 CRG MCP 工具都必须传 `repo_root=<子仓库绝对路径>`,见项目 `AGENTS.md`/`CLAUDE.md` §MCP Tools 硬约束 + `code-review-graph-guide.md` §子仓库路径速查表
 - ❌ 传了 `repo_root` 仍 0 节点 → 该子仓库没 build(回 ③ 修),或 MCP server 进程缓存旧连接(重开会话)
 
 > 根因:CRG 2.3.6 的 `serve` 单 repo 绑定,`.mcp.json` 的 `cwd` 是工作区根,MCP 默认 `repo_root=.` 连根目录空库;各子仓库图谱建在 `<子仓库>/.code-review-graph/graph.db`,MCP 不读。不传 `repo_root` = 白调。

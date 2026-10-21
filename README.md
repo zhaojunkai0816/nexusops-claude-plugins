@@ -165,6 +165,24 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 > 私库走 SSH，需本机已配 codeup 的 SSH key。
 > 不想要的插件把对应行删掉或改 `false` 即可。
 
+### 上下文成本控制（消费侧瘦身）
+
+每个启用插件的 skill，其 name + description（+ `when_to_use`，合计截断 1536 字符）**每轮常驻上下文**——本 marketplace 33 插件、70+ skill，全启用不是零成本。按项目实际控制：
+
+- **按需启用**（最直接）：`enabledPlugins` 只开项目真用的栈；纯前端项目不必开 java/pytest/db/mysql。
+- **`skillOverrides` 降为 `"name-only"`**：偶尔用、不想占描述预算的 skill，在 `.claude/settings.json` 里置 name-only（列表只留名字、不带 description；显式 `/调` 与 agent 语义加载不受影响）：
+
+```json
+{
+  "skillOverrides": {
+    "skill-name@plugin-name": "name-only"
+  }
+}
+```
+
+- **预算调节**（兜底手段）：`skillListingBudgetFraction`（skill 列表占上下文比例，默认偏小）/ `skillListingMaxDescChars`（单条描述上限）。
+- **测量先行**：`/context` 看当前会话上下文构成，再决定裁谁（官方机制详见 `docs/references/claude/skills.md` skillOverrides 节）。
+
 ## 本机开发调试（可选）
 
 在本仓库 clone 上开发时，可改用 `file` 源，改完即时生效、不用 push：
@@ -175,7 +193,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "nexusops-plugins": {
       "source": {
         "source": "file",
-        "path": "/Users/zhaojunkai/Code/nexusops-plugins/.claude-plugin/marketplace.json"
+        "path": "<本机 clone 路径>/.claude-plugin/marketplace.json"
       }
     }
   }

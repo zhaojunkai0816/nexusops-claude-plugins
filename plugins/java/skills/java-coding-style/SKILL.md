@@ -52,7 +52,7 @@ user-invocable: false
 
 ## 五、提交规范
 
-遵循项目 `CLAUDE.md`（若有）：
+遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：
 - commit message 中文 + conventional-commits
 - 禁 AI 署名 trailer
 - 子仓库操作 `git -C <repo>`

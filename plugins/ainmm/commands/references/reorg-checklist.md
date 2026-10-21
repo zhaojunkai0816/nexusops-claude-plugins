@@ -9,8 +9,7 @@
 
 ```
 <项目根>
-├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界
-├── CLAUDE.md          # 指向版（若有）：只放 Claude Code 专属补充，无则指向 AGENTS.md
+├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界（唯一项目指令真相源，不配 CLAUDE.md）
 ├── MEMORY.md          # 经验索引（一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
@@ -42,8 +41,8 @@
 | 无 `AGENTS.md`，README 塞满地图知识 | README 承担了地图职责，AI 每次靠 README 但结构不标准 | **新建 AGENTS.md**（按 `ainmm:ainmm-norms` 的 references/context-template.md 骨架，从 README+扫到的技术栈提炼，~100-200 行），README 收敛为入口 |
 | 无 `AGENTS.md`，也无 README 承载知识 | 上下文空白 | **新建 AGENTS.md** + docs/ 索引 |
 | `AGENTS.md` 存在但内容过时/占位多 | 地图失效 | **更新** AGENTS.md 过时段落（扫当前现状填实） |
-| `CLAUDE.md` 与 AGENTS.md 重复 | 双真相源漂移 | **CLAUDE.md 收敛为指向版**（只留 Claude Code 专属补充） |
-| `CLAUDE.md` 缺 | 无 Claude Code 专属指令 | 可选**建最小指向版** |
+| `CLAUDE.md` 与 AGENTS.md 重复 | 双真相源漂移 | **合并退役**：独有内容并入（通用→AGENTS.md 对应段；Claude Code 专属→`.claude/rules/`）后**删除**——不保留任何形态（@导入版、指向版都不建） |
+| `CLAUDE.md` 缺 | —— | **正常态，不建**（Claude Code ≥v2.1.277 无 CLAUDE.md 时直读 AGENTS.md；`.claude/rules/` 不受影响照常加载） |
 
 ## C. memory 归位判定
 
@@ -80,7 +79,7 @@
 - [ ] 所有动作都经用户确认落盘；`--dry-run` 模式未写盘。
 - [ ] 未删除任何文档（孤儿只标记）；移动均用 git mv 保历史。
 - [ ] 未移动任何源码文件。
-- [ ] docs/ 有 README 索引、分层正确；AGENTS.md 是地图、CLAUDE.md 是指向（不双写）。
+- [ ] docs/ 有 README 索引、分层正确；AGENTS.md 是唯一项目指令地图（CLAUDE.md 已合并退役删除/本就不存在）。
 - [ ] memory 归位（根 MEMORY.md + .claude/memory/ 正文 + frontmatter 齐 + 索引对账）。
 - [ ] 缺失机制已补建（rules 基础四件 + pitfalls；versioning 与版本门禁按形态判定），已有机制未覆盖。
 - [ ] 跑 ainmm:ainmm-guide 评估对比重组前后（D1 应提升），证明重组有效。

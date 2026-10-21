@@ -59,7 +59,7 @@ description: Model 层建模规范——不照搬后端实体表、Request/Respo
 ## 规则七：命名与注释
 
 - 类 docstring 必须写明：「参照后端 `XxxController.yyy` 链路」，以及**有意省略了哪些字段、为什么**。
-- 枚举字段用 `code + label` 双字段约定（见根目录 CLAUDE.md「枚举 code+label 约定」），DB/JSON 用 code。
+- 枚举字段用 `code + label` 双字段（项目已有枚举建模约定的，以项目现状为准），DB/JSON 用 code。
 
 ## Checklist
 
