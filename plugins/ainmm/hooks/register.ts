@@ -143,6 +143,9 @@ let paneOut: { lines: string[] } | undefined
 /** dashboard 打开中护栏（防连点） */
 let opening = false
 
+/** dashboard 停止中护栏（防连点） */
+let stopping = false
+
 /** 千分位压缩（面板概览用）：1234 → 1.2K */
 export function fmtCompact(v: unknown): string {
   const n = Number(v)
@@ -218,12 +221,37 @@ export async function launchDashboard($: Engine): Promise<void> {
     paneOut = {
       lines: (r.stdout ?? '').includes('OPEN_FAILED')
         ? [`浏览器打开失败——手动访问 ${DASHBOARD_URL}`]
-        : [`面板已打开：${DASHBOARD_URL}（服务已常驻；停止：pkill -f nexusops-obs）`],
+        : [`面板已打开：${DASHBOARD_URL}（服务已常驻后台，停止用面板 [停止] 按钮）`],
     }
   } catch {
     paneOut = { lines: [`启动失败——${INSTALL_HINT}`] }
   } finally {
     opening = false
+    invalidateQuiet($)
+  }
+}
+
+/**
+ * 停止本地可视化面板服务（pkill dashboard 进程；没在跑也如实反馈）。
+ * 设计纪律：凡是提示用户手动敲命令的操作一律做成按钮——手动命令只留给无法自动化场景。
+ */
+export async function stopDashboard($: Engine): Promise<void> {
+  if (stopping) return
+  stopping = true
+  try {
+    invalidateQuiet($)
+    const r = await $.process.run(
+      ['sh', '-c', "pkill -f 'nexusops-obs dashboard' && echo STOPPED || echo NOT_RUNNING"],
+      { timeoutMs: APPEND_TIMEOUT_MS },
+    )
+    const out = r.stdout ?? ''
+    paneOut = {
+      lines: [out.includes('STOPPED') ? '面板服务已停止' : '面板服务本来就没在跑'],
+    }
+  } catch {
+    paneOut = { lines: ['停止失败（进程清理异常）'] }
+  } finally {
+    stopping = false
     invalidateQuiet($)
   }
 }
@@ -293,8 +321,54 @@ export function register(on: On, options: PluginOptions | undefined) {
 
   on('command.run', { command: 'ainmm-report' }, async $ => {
     await openObsPane($)
-    return {} // 不进会话记录
+    // 返回一行进会话记录：CommandOutput 附着按钮的宿主块（对话窗内可操作入口）
+    return { text: `观测面板已打开（侧栏）· 可视化报表 ${DASHBOARD_URL}` }
   })
+
+  // 对话窗内的可操作消息块：在 /ainmm-report 自己的命令输出块现场附按钮（CRG 查询
+  // 结果标注同款附着范式——mod 不能凭空往对话流插消息，但能在已有块上就地加行）。
+  // 识别靠 marker 文本（命令返回的一行话），别的命令输出直通零噪音。
+  on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
+    const x = e as unknown as { output?: unknown; text?: unknown; content?: unknown }
+    const body = [x.output, x.text, x.content]
+      .map(v => (typeof v === 'string' ? v : ''))
+      .join('\n')
+    if (!body.includes('观测面板已打开')) return next(e)
+    const original = await next(e) // 引擎（或后续 mod）的原渲染引用，原样保留
+    try {
+      const { Box, Button } = $.ui.resolve(e)
+      return Box({
+        flexDirection: 'column',
+        children: [
+          original as never,
+          Box({ flexDirection: 'row', columnGap: 1, children: [
+            Button({
+              key: 'co-open',
+              label: opening ? '打开中…' : '打开可视化面板',
+              plain: true,
+              dimColor: opening,
+              onPress: () => void launchDashboard($),
+            }),
+            Button({
+              key: 'co-stop',
+              label: stopping ? '停止中…' : '停止',
+              plain: true,
+              dimColor: stopping,
+              onPress: () => void stopDashboard($),
+            }),
+            Button({
+              key: 'co-refresh',
+              label: '刷新概览',
+              plain: true,
+              onPress: () => void refreshStats($).then(() => invalidateQuiet($)),
+            }),
+          ]}),
+        ],
+      })
+    } catch {
+      return original // 包不上就原样返回，绝不破坏原渲染
+    }
+  }).catch(async (_$, _e, next) => next(_e))
 
   // 面板渲染：概览行 + [打开可视化面板]/[刷新] + 底部输出区（反馈全在面板内）
   on('ui.render', { component: 'Pane' }, async ($, e, next) => {
@@ -317,6 +391,13 @@ export function register(on: On, options: PluginOptions | undefined) {
             plain: true,
             dimColor: opening,
             onPress: () => void launchDashboard($),
+          }),
+          Button({
+            key: 'obs-stop',
+            label: stopping ? '停止中…' : '停止',
+            plain: true,
+            dimColor: stopping,
+            onPress: () => void stopDashboard($),
           }),
           Button({
             key: 'obs-refresh',

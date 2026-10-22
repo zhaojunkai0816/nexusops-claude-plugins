@@ -37,6 +37,8 @@ function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
     body: JSON.stringify([{ sessions: 5, skill_prompts: 7, tok_in: 120000, tok_out: 34000 }]),
     err: '',
   }
+  /** sh -c 桩的 stdout（打开流程空串=成功；停止流程 STOPPED/NOT_RUNNING） */
+  const sh = { stdout: '' }
   on('session.id', () => ({ value: sid }))
   on('session.cwd', () => ({ value: '/work/app' }))
   on('session.start', () => ({ cwd: '/work/app' })) // 测试环境无引擎实现，底层自答
@@ -62,7 +64,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
       expect(e.init?.timeoutMs).toBe(APPEND_TIMEOUT_MS)
       return { value: { exitCode: stats.code, stdout: stats.body, stderr: stats.err } }
     }
-    if (program === 'sh') return { value: { exitCode: 0, stdout: '', stderr: '' } } // 起服 + 开浏览器
+    if (program === 'sh') return { value: { exitCode: 0, stdout: sh.stdout, stderr: '' } } // 起服/停止 + 开浏览器
     return { value: { exitCode: 1, stdout: '', stderr: '' } }
   })
   on('skill.prompt', (_$, e) => ({ text: e.text }))
@@ -71,7 +73,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
     spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' },
   )
   on('turn.complete', () => ({ text: '' }))
-  return { appends, runs, commands, paneOpens, stats }
+  return { appends, runs, commands, paneOpens, stats, sh }
 }
 
 /** skill.prompt 驱动入参（带 v2.1.299+ 来源字段——本地 d.ts 未收录，断言收窄） */
@@ -276,6 +278,16 @@ describe('/ainmm-report 快捷入口', () => {
     },
   } as const
   const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
+  /** 命令输出块（/ainmm-report 返回的一行话是附着宿主；output 为引擎事件顶层字段） */
+  const CMDOUT = {
+    plugin: 'ainmm',
+    component: 'CommandOutput',
+    surface: 'terminal',
+    requestId: 'cmd-out-1',
+    viewport: { columns: 160, rows: 40 },
+    props: { command: 'ainmm-report', bodyColumns: 80 },
+    output: '观测面板已打开（侧栏）· 可视化报表 http://127.0.0.1:8741',
+  } as const
   const RUN = {
     command: 'ainmm-report',
     args: '',
@@ -338,6 +350,46 @@ describe('/ainmm-report 快捷入口', () => {
     const after = await $.ui.mount(PANE) // invalidate 后的新树：输出区有成功反馈
     expect(await after.find({ type: 'Text', text: /面板已打开/ })).toBeDefined()
     await after.unmount()
+  })
+
+  test('[停止] 点击：pkill 停服；没在跑也如实反馈', async ($, on) => {
+    const { runs, sh } = wire(on)
+    await $.session.start(START)
+
+    const ui = await $.ui.mount(PANE)
+    sh.stdout = 'STOPPED'
+    await ui.press({ key: 'obs-stop' })
+    await flush()
+    await ui.unmount()
+
+    const kill = runs.find(r => r[0] === 'sh' && String(r[2]).includes('pkill'))
+    expect(kill, '点击后 pkill dashboard 进程').toBeDefined()
+    const stopped = await $.ui.mount(PANE)
+    expect(await stopped.find({ type: 'Text', text: '面板服务已停止' })).toBeDefined()
+    await stopped.unmount()
+
+    sh.stdout = 'NOT_RUNNING'
+    const ui2 = await $.ui.mount(PANE)
+    await ui2.press({ key: 'obs-stop' })
+    await flush()
+    await ui2.unmount()
+    const idle = await $.ui.mount(PANE)
+    expect(await idle.find({ type: 'Text', text: '面板服务本来就没在跑' })).toBeDefined()
+    await idle.unmount()
+  })
+
+  test('对话窗附着：/ainmm-report 命令输出块现场附操作按钮（可操作消息块）', async ($, on) => {
+    on('ui.render', () => ({ type: 'Text', props: {}, children: ['观测面板已打开（侧栏）· 可视化报表 http://127.0.0.1:8741'] })) // 原渲染底层
+    wire(on)
+
+    await $.session.start(START)
+
+    const tree = await $.ui.render(CMDOUT)
+    const text = textOf(tree)
+    expect(text).toContain('观测面板已打开') // 原渲染保留
+    expect(text).toContain('打开可视化面板') // 现场按钮：对话流内可操作
+    expect(text).toContain('停止')
+    expect(text).toContain('刷新概览')
   })
 
   test('CLI 未装（query 非 0 退出）：概览行给安装指引，不报错', async ($, on) => {
