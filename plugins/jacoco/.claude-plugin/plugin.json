@@ -1,8 +1,24 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "jacoco",
-  "version": "1.1.0",
-  "description": "本地 JaCoCo：jacoco（maven/ratchet）+ jacoco-cli + jacoco-autotest-loop（补测闭环：循环/ROI/.autotest-loop 工作区）；内置 lib/nexusops-jacoco.jar 与 bin/nexusops-jacoco。采集四档（单元/运行时/jar/Docker）+ CLI。",
+  "version": "1.2.0",
+  "description": "本地 JaCoCo：jacoco（maven/ratchet）+ jacoco-cli + jacoco-autotest-loop（补测闭环：循环/ROI/.autotest-loop 工作区）；内置 lib/nexusops-jacoco.jar 与 bin/nexusops-jacoco。采集四档（单元/运行时/jar/Docker）+ CLI。+ mod 覆盖率驾驶舱（/jacoco-loop 只读面板）",
+  "userConfig": {
+    "JACOCO_LOOP_PANEL_ENABLED": {
+      "type": "boolean",
+      "title": "覆盖率驾驶舱面板开关",
+      "description": "覆盖率驾驶舱面板开关，默认开；关闭后 /jacoco-loop 与面板不启用，三 skill 不受影响",
+      "default": true
+    },
+    "JACOCO_LOOP_PANEL_INTERVAL_SECONDS": {
+      "type": "number",
+      "title": "面板自动刷新周期（秒）",
+      "description": "覆盖率驾驶舱面板打开期间的自动刷新周期（秒）",
+      "default": 180,
+      "min": 30,
+      "max": 3600
+    }
+  },
   "author": {
     "name": "zhaojunkai"
   }

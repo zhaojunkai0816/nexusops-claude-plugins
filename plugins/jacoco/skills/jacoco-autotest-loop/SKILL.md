@@ -68,7 +68,7 @@ CLI flags → **`jacoco-cli`**。
 ```text
 1. 同源跑测 → 更新 config 指向的 exec/classes
 2. cli-from-config.sh store
-3. cli-from-config.sh archive analyze --top 10
+3. cli-from-config.sh archive analyze --top 9999
 4. cli-from-config.sh archive suggest --top 5
 5. ROI 排队写自动化（翻源码看 linesMissed）
 6. 再跑 → store → diff 验收
@@ -77,7 +77,7 @@ CLI flags → **`jacoco-cli`**。
 
 ```bash
 "$LOOP_SCRIPTS/cli-from-config.sh" store
-"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 10
+"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 9999
 "$LOOP_SCRIPTS/cli-from-config.sh" archive suggest --top 5
 ```
 
@@ -90,6 +90,7 @@ CLI flags → **`jacoco-cli`**。
 - 默认排除 mismatch；失配靠同源重测  
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  
+- 归档用全量 `--top`（如 `--top 9999`）——历史轮点可还原（覆盖率看板趋势/对比依赖）；ROI 优先级看 suggest `--top 5`  
 - 本 skill **不**挂接任何具体仓、业务模块或样例路径  
 
 ## 同插件分工
