@@ -14,15 +14,15 @@
 | --- | --- | --- |
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（门控同 design/dev），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
-| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门） |
+| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门；`--test` 加测试补全——tester 补测设计 → general-agent 落接口/UI/BDD e2e 测试码 → tester 复核） |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
 /agile-dev:design 这个需求帮我出规范需规 --pms 2
-/agile-dev:dev story-user-login --stack all
+/agile-dev:dev story-user-login --stack all --test   # --test：加测试补全（接口/UI/BDD e2e 落码）
 ```
 
-- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。
+- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。dev 带 `--test` 时测试补全（tester 补测设计 → general-agent 落码 → tester 复核）也是链内环节；不带则止于 AC 覆盖核对，行/分支覆盖率债走 `jacoco:jacoco-autotest-loop`。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm initialize 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
 - **收尾知识沉淀判断（三命令统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 提取五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/`，零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
@@ -41,7 +41,7 @@
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量。两段式评审第二段（工程质量） |
-| [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对、用例设计、跑 pytest（Gate4） |
+| [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对、用例设计/补测设计（接口/UI/BDD e2e 分层）、跑 pytest（Gate4） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
 ## 用法
