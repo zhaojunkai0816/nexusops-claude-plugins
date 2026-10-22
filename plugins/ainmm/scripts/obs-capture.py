@@ -27,10 +27,17 @@
          src/plugin 来源字段需 Claude Code v2.1.299+，旧版记 -
   agent-spawn | <subagent_type> | model=<解析后模型>   （子代理真实启动，deny 不记）
   agent-offer | <type> | src=<source>    （类型被提供——死 agent 分母；mod 侧会话内同类型去重）
-  turn | dur=<ms> | in=N | out=N | cache_r=N | cache_w=N | model=<模型> | agent=<类型或->
+  turn | dur=<ms> | in=N | out=N | cache_r=N | cache_w=N | model=<模型> | agent=<类型或-> [| task=<id>]
       —— 每 turn token 用量（turn.complete 的 e.usage：逐响应求和 + 最后模型）；agent=-
-         主循环，其余为 subagent 类型（agentId 经 agent-spawn 映射归型）；无 usage 不落行
-  （历史格式兼容：旧 session-start 无 host=/plugins=、旧 prompt 无 dom=，obs-report.py 自动容错）
+         主循环，其余为 subagent 类型（agentId 经 agent-spawn 映射归型）；无 usage 不落行；
+         会话有活跃任务（v1.11.0 起任务台账）时行尾追加 task=<活跃任务id>，无则不加
+  task-start | task=<id> | desc=<一句话> | src=delivery|auto | sid_full=<完整会话id>
+      —— 任务开始（v1.11.0 起项目任务台账）：src=delivery 交付链 marker 显式注册 /
+         src=auto mod 兜底（agent.spawn 时无活跃任务）；sid_full 供报告侧精确回查原会话
+  task-end | task=<id> | src=delivery
+      —— 任务结项（v1.11.0 起，交付链 marker 显式；无 end 的任务由报告侧推导状态）
+  （历史格式兼容：旧 session-start 无 host=/plugins=、旧 prompt 无 dom=、旧 turn 无 task=，
+  obs-report.py 自动容错）
 
 两种入口：
   stdin 模式（settings hook）：hook payload JSON 从 stdin 读，_build_line 提取。
@@ -63,7 +70,7 @@ import time
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DOMAINS_FILE = os.path.join(SCRIPT_DIR, 'obs-domains.json')
-MOD_EVENTS = ('skill-prompt', 'agent-spawn', 'agent-offer', 'turn')
+MOD_EVENTS = ('skill-prompt', 'agent-spawn', 'agent-offer', 'turn', 'task-start', 'task-end')
 _WORD_CHARS = set('abcdefghijklmnopqrstuvwxyz0123456789_')
 
 

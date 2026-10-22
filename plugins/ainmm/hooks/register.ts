@@ -12,6 +12,15 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 //      子代理 turn 带 agentId，用 agent-spawn 建的 agentId→类型映射归到 subagent 类型。
 //      取 turn.complete 而非 turn.step：e.usage 已是逐响应求和 + 最后模型 + agentId，
 //      同字段一行/turn，且不占流式热路径。无 usage 的 turn（零响应即中断/报错）不落行。
+//   4. 项目任务台账（1.11.0，epic-project-task-ledger V0）——注册主从两通道：
+//      显式（主）：tool.call(Bash) 命令含 `ainmm-task-register start|end ...` marker 即解析
+//      （交付链命令 echo 触发，转录可见可审计；解析失败静默忽略——脏 marker 不产生脏账），
+//      代发 task-start（task/desc/src=delivery/sid_full）与 task-end（task/src=delivery）；
+//      兜底（辅）：agent.spawn 时本会话无活跃任务 → 建 auto-<sid8> 任务（src=auto）。
+//      一会话同时只一个活跃任务（V1 不做栈），新 start 覆盖旧活跃为隐式取代（报告侧推导
+//      superseded）；turn.complete 载荷在有活跃任务时追加 task=<id>——token 三维归账的 join 键。
+//      mod 实例即会话级，活跃任务放模块级状态即可；会话结束不感知（V1 如实不做，
+//      无 end 超时任务由报告侧标 auto-closed）。
 //
 // 台账写入口不变：$.fs.write 是整文件替换（非 append 且有 4MiB 上限）——一律
 // $.process.run 起 obs-capture.py --append（python 侧统一做轮转/权限/开关，单写入口）。
@@ -104,6 +113,55 @@ export function offerFirstTime(
   return true
 }
 
+// —— 项目任务台账：marker 解析（纯函数，1.11.0）——
+
+/** 交付链显式注册的 marker 关键字（design.md §4.1：`ainmm-task-register start|end ...`） */
+export const TASK_MARKER = 'ainmm-task-register'
+
+/** 解析结果：start 带 desc（行内剩余），end 只有 taskId */
+export type TaskMarker = { action: 'start' | 'end'; taskId: string; desc: string }
+
+/**
+ * 解析 Bash 命令里的任务注册 marker（格式固定、空格分隔；引号由 echo 包裹时剥对称壳）。
+ * 取含 marker 的第一行（一行一注册）；格式不对返回 null——脏 marker 静默忽略零副作用：
+ * start 须有 taskId + 非空描述；end 须恰好一个 taskId；未知动作/缺参/多参一律拒。
+ */
+export function parseTaskMarker(command: string): TaskMarker | null {
+  const line = command.split('\n').find(l => l.includes(TASK_MARKER))
+  if (line === undefined) return null
+  const tokens = line.slice(line.indexOf(TASK_MARKER) + TASK_MARKER.length).trim().split(/\s+/).filter(t => t !== '')
+  /** 剥首尾包裹引号（echo "..." / echo '...' 的壳落在 token 首尾；taskId 等取值不含引号） */
+  const unq = (t: string): string => t.replace(/^["']+/, '').replace(/["']+$/, '')
+  const action = unq(tokens[0] ?? '')
+  if (action === 'end') {
+    if (tokens.length !== 2) return null
+    const taskId = unq(tokens[1] ?? '')
+    return taskId === '' ? null : { action: 'end', taskId, desc: '' }
+  }
+  if (action === 'start') {
+    if (tokens.length < 3) return null // start 必须带 taskId + 描述（缺即脏）
+    const taskId = unq(tokens[1] ?? '')
+    let desc = tokens.slice(2).join(' ')
+    if (desc.startsWith('"') || desc.startsWith("'")) desc = desc.slice(1) // echo 包裹引号的壳
+    if (desc.endsWith('"') || desc.endsWith("'")) desc = desc.slice(0, -1)
+    return taskId === '' || desc.trim() === '' ? null : { action: 'start', taskId, desc }
+  }
+  return null
+}
+
+/** tool.call 的 Bash 命令串：e 顶层 command（真机形状），input.command/tool_input.command 防御式兜底 */
+export function commandOf(e: unknown): string | undefined {
+  const x = e as {
+    command?: unknown
+    input?: { command?: unknown }
+    tool_input?: { command?: unknown }
+  }
+  if (typeof x.command === 'string') return x.command
+  if (typeof x.input?.command === 'string') return x.input.command
+  if (typeof x.tool_input?.command === 'string') return x.tool_input.command
+  return undefined
+}
+
 // —— 模块级状态（跨事件共享；validate 要求 $ 只传给模块顶层函数）——
 
 /** agentId → subagent 类型（agent.spawn 的 next 结果带回 agentId，turn.complete 归型用） */
@@ -111,6 +169,9 @@ const agentTypes = new Map<string, string>()
 
 /** agent-offer 的会话内去重表（sid → 已记类型集合） */
 const offered = new Map<string, Set<string>>()
+
+/** 本会话活跃任务（mod 实例即会话级；null = 无活跃任务——兜底注册与 turn 归账的判据） */
+let activeTask: { taskId: string; desc: string; src: string } | null = null
 
 /** 登记 agentId→类型映射（容量超限丢最旧） */
 function rememberAgent(types: Map<string, string>, agentId: string | undefined, type: string): void {
@@ -263,7 +324,7 @@ export async function openObsPane($: Engine): Promise<void> {
 }
 
 /**
- * 注册 mod 的 hook：四类采集事件全部纯 observe——记账 fire-and-forget（不占事件链延迟），
+ * 注册 mod 的 hook：五类采集事件全部纯 observe——记账 fire-and-forget（不占事件链延迟），
  * 失败静默；.catch fail-open 保证 mod 挂了不阻塞任何事件。
  * 1.9.0 起兼 /ainmm-report 快捷入口：session.start 注册命令（放最后，撞车抛错不影响采集）。
  */
@@ -285,17 +346,33 @@ export function register(on: On, options: PluginOptions | undefined) {
     return next(e)
   }).catch(async (_$, _e, next) => next(_e))
 
-  // 子代理真实启动（deny 不记）；next 结果带回 agentId，登记归型映射
+  // 子代理真实启动（deny 不记）；next 结果带回 agentId，登记归型映射。
+  // 兜底注册（1.11.0）：本会话无活跃任务时建 auto-<sid8> 任务（显式注册到达后覆盖接管；
+  // deny / sid 拿不到不建——宁缺毋滥，该轮如实归「未关联」）。
   on('agent.spawn', async ($, e, next) => {
     const result = await next(e)
     if (enabled && result !== undefined && !('deny' in result)) {
       rememberAgent(agentTypes, result.agentId, e.subagentType)
       void recordSpawn($, e.subagentType, result.model)
+      if (activeTask === null) {
+        try {
+          const sid = await $.session.id().catch(() => '')
+          // 并发兜底护栏：sid 解析的 await 让出期间，另一并发 spawn 可能已置位活跃任务——
+          // 复检后不再兜底（重复 auto 任务行）。非对称竞态窗口仅此一行，无锁可用，复检即护栏。
+          if (sid !== '' && activeTask === null) {
+            activeTask = { taskId: `auto-${sid.slice(0, 8)}`, desc: 'auto (fallback)', src: 'auto' }
+            void recordTaskStart($, activeTask.taskId, activeTask.desc, activeTask.src)
+          }
+        } catch {
+          // 静默红线：兜底判定失败不记、不阻塞
+        }
+      }
     }
     return result
   }).catch(async (_$, _e, next) => next(_e))
 
-  // 每 turn 的 token 用量（含子代理 turn）；无 usage（零响应）不记
+  // 每 turn 的 token 用量（含子代理 turn）；无 usage（零响应）不记。
+  // 有活跃任务时 recordTurn 内部给载荷追加 task=<id>（三维归账 join 键；无则不加，宁缺毋滥）。
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
     if (enabled && e.usage !== undefined) {
@@ -304,9 +381,40 @@ export function register(on: On, options: PluginOptions | undefined) {
     return result
   }).catch(async (_$, _e, next) => next(_e))
 
+  // 项目任务显式注册（1.11.0）：交付链命令 echo 的 marker 经 Bash 到达，解析后代发
+  // task-start/task-end（mod 持有真实 sid/cwd/sid_full，命令本身零副作用、转录可审计）。
+  // observe：next 直通在后；deny 纪律同 agent.spawn——被拒的命令没执行，marker 不产生
+  // 任何副作用（TODO 真机待验证 tool.call 被拒时 result 的 deny 形状，暂按 spawn 同款处理）；
+  // 解析失败静默忽略（脏 marker 不产生脏账）；整体 try/catch fail-open。
+  on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
+    const result = await next(e)
+    try {
+      if (enabled && result !== undefined && !('deny' in result)) {
+        const cmd = commandOf(e)
+        if (cmd !== undefined && cmd.includes(TASK_MARKER)) {
+          const m = parseTaskMarker(cmd)
+          if (m?.action === 'start') {
+            // 新 start 覆盖旧活跃 = 旧任务隐式被取代（报告侧按同 sid 后续 start 推导 superseded）
+            activeTask = { taskId: m.taskId, desc: m.desc, src: 'delivery' }
+            void recordTaskStart($, m.taskId, m.desc, 'delivery')
+          } else if (m?.action === 'end') {
+            if (activeTask !== null && activeTask.taskId === m.taskId) activeTask = null
+            void recordTaskEnd($, m.taskId)
+          }
+          // m === null（格式不对）：静默忽略，零 emit 零副作用
+        }
+      }
+    } catch {
+      // 静默红线：marker 处理失败不影响 Bash 执行
+    }
+    return result
+  }).catch(async (_$, _e, next) => next(_e))
+
   // —— /ainmm-report 快捷入口（观测面板）——
   // session.start 注册斜杠命令：放最后，命令名撞车抛错不影响上面的采集。
+  // 顺带清任务台账活跃状态（mod 实例即会话级，新会话起跑无活跃任务——兜底判定/turn 归账的干净起点）。
   on('session.start', async ($, e, next) => {
+    activeTask = null
     try {
       await $.command.register({
         name: 'ainmm-report',
@@ -472,16 +580,49 @@ async function recordOffer($: Engine, type: string, source: string | undefined):
   }
 }
 
-/** turn.complete 记账 */
+/** turn.complete 记账；归账键取 turn 完成时刻的活跃任务（await 前先读，防后续事件改写状态），无则不加 */
 async function recordTurn(
   $: Engine,
   durationMs: number,
   usage: TurnUsageLike,
   agentId: string | undefined,
 ): Promise<void> {
+  const task = activeTask === null ? undefined : activeTask.taskId
   try {
     const [sid, cwd] = await contextOf($)
-    append($, 'turn', sid, cwd, turnPartsOf(durationMs, usage, agentTypeOf(agentTypes, agentId)))
+    const parts = turnPartsOf(durationMs, usage, agentTypeOf(agentTypes, agentId))
+    if (task !== undefined) parts.push(`task=${task}`)
+    append($, 'turn', sid, cwd, parts)
+  } catch {
+    // 静默红线
+  }
+}
+
+/** 任务开始记账（显式 marker 或兜底；sid_full 用完整会话 id，报告侧精确回查、8 位兜底前缀） */
+async function recordTaskStart(
+  $: Engine,
+  task: string,
+  desc: string,
+  src: string,
+): Promise<void> {
+  try {
+    const [sid, cwd] = await contextOf($)
+    append($, 'task-start', sid, cwd, [
+      `task=${task}`,
+      `desc=${desc}`,
+      `src=${src}`,
+      `sid_full=${sid}`,
+    ])
+  } catch {
+    // 静默红线
+  }
+}
+
+/** 任务结项记账（显式 marker） */
+async function recordTaskEnd($: Engine, task: string): Promise<void> {
+  try {
+    const [sid, cwd] = await contextOf($)
+    append($, 'task-end', sid, cwd, [`task=${task}`, 'src=delivery'])
   } catch {
     // 静默红线
   }

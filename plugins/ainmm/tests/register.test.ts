@@ -3,9 +3,11 @@ import { describe, expect, test, tier } from 'claude-code/testing'
 
 import {
   agentTypeOf,
+  commandOf,
   fmtCompact,
   isEnabled,
   offerFirstTime,
+  parseTaskMarker,
   skillNameOf,
   skillSourceOf,
   turnPartsOf,
@@ -24,10 +26,10 @@ const flush = async () => {
 /**
  * 接一个模拟会话：session.id/cwd、process.run 打桩 + 四类事件底层自答（须在首调 $ 前注册）。
  * appends 收集每次 --append 的 [etype, sid, cwd, 载荷...]；runs 收集完整 argv 供形状断言。
- * spawnDeny 置 true 后 agent.spawn 底层改答 deny（on 不能在首调 $ 后再注册，用闭包状态切换）。
+ * spawnDeny/toolDeny 置 true 后对应底层改答 deny（on 不能在首调 $ 后再注册，用闭包状态切换）。
  * stats 是 nexusops-obs query 的桩应答（快捷入口概览行），测试中途可翻转。
  */
-function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
+function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }, toolDeny = { deny: false }) {
   const appends: string[][] = []
   const runs: string[][] = []
   const commands: string[] = []
@@ -73,6 +75,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
     spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' },
   )
   on('turn.complete', () => ({ text: '' }))
+  on('tool.call', () => (toolDeny.deny ? { deny: 'refused' } : { result: 'ran' })) // tool.call 底层自答（任务 marker 测试驱动用）
   return { appends, runs, commands, paneOpens, stats, sh }
 }
 
@@ -108,6 +111,9 @@ const SPAWN = (over: Record<string, unknown> = {}) => ({
   fork: false,
   ...over,
 })
+
+/** 会话起跑事件（session.start 驱动——顺带复位任务台账活跃状态，模块级状态跨测试不复位） */
+const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
 
 describe('register 纯函数', () => {
   test('isEnabled：缺省开；AINMM_OBS_ENABLED=false 关', () => {
@@ -186,9 +192,10 @@ describe('register 事件流', () => {
     expect(appends[0]?.[5]).toBe('plugin=plugin-dev')
   })
 
-  test('agent.spawn：启动成功记 agent-spawn（含模型）；deny 不记', async ($, on) => {
+  test('agent.spawn：启动成功记 agent-spawn（含模型）+ 兜底建 auto 任务；deny 不记', async ($, on) => {
     const spawnDeny = { deny: false }
     const { appends } = wire(on, 'sess-spawn', spawnDeny)
+    await $.session.start(START) // 复位任务台账活跃状态（模块级状态跨测试不复位）
     const started = await $.agent.spawn(SPAWN({ subagentType: 'Explore' }))
     expect(started).toEqual({ model: 'claude-opus-5', agentId: 'agent-1' }) // 结果直通
     spawnDeny.deny = true // 底层改答拒绝启动
@@ -196,19 +203,39 @@ describe('register 事件流', () => {
     expect(denied).toEqual({ deny: 'refused' })
     await flush()
     expect(appends).toEqual([
+      // 首个成功 spawn 时本会话无活跃任务 → 兜底注册 auto 任务（1.11.0）；deny 不兜底不再记
       ['agent-spawn', 'sess-spawn', '/work/app', 'Explore', 'model=claude-opus-5'],
+      [
+        'task-start',
+        'sess-spawn',
+        '/work/app',
+        'task=auto-sess-spa',
+        'desc=auto (fallback)',
+        'src=auto',
+        'sid_full=sess-spawn',
+      ],
     ])
   })
 
   test('turn.complete：usage 入账且子代理经映射归型；无 usage 的 turn 不记', async ($, on) => {
     const { appends } = wire(on)
-    await $.agent.spawn(SPAWN({ subagentType: 'agile-dev:code-reviewer' })) // 建 agent-1 映射
+    await $.session.start(START) // 复位任务台账活跃状态
+    await $.agent.spawn(SPAWN({ subagentType: 'agile-dev:code-reviewer' })) // 建 agent-1 映射（无活跃 → 兜底 auto 任务）
     await $.turn.complete(TURN({ agentId: 'agent-1', usage: USAGE }))
     await $.turn.complete(TURN({ usage: USAGE })) // 主循环 turn
     await $.turn.complete(TURN({ agentId: 'agent-1', usage: undefined })) // 零响应：不落行
     await flush()
     expect(appends).toEqual([
       ['agent-spawn', 'sess-0001', '/work/app', 'agile-dev:code-reviewer', 'model=claude-opus-5'],
+      [
+        'task-start',
+        'sess-0001',
+        '/work/app',
+        'task=auto-sess-000',
+        'desc=auto (fallback)',
+        'src=auto',
+        'sid_full=sess-0001',
+      ],
       [
         'turn',
         'sess-0001',
@@ -220,6 +247,7 @@ describe('register 事件流', () => {
         'cache_w=800',
         'model=claude-opus-5',
         'agent=agile-dev:code-reviewer',
+        'task=auto-sess-000', // 活跃任务存在 → turn 载荷带归账键
       ],
       [
         'turn',
@@ -232,6 +260,7 @@ describe('register 事件流', () => {
         'cache_w=800',
         'model=claude-opus-5',
         'agent=-',
+        'task=auto-sess-000',
       ],
     ])
   })
@@ -260,6 +289,221 @@ describe('register 事件流', () => {
   })
 })
 
+describe('项目任务台账（1.11.0）', () => {
+  test('parseTaskMarker：echo 引号包裹/单引号/裸命令皆可解析，desc 取行内剩余并剥引号壳', () => {
+    expect(parseTaskMarker('echo "ainmm-task-register start epic-x/s1 实现登录"')).toEqual({
+      action: 'start',
+      taskId: 'epic-x/s1',
+      desc: '实现登录',
+    })
+    expect(parseTaskMarker("echo 'ainmm-task-register start t1 multi word desc'")).toEqual({
+      action: 'start',
+      taskId: 't1',
+      desc: 'multi word desc',
+    })
+    expect(parseTaskMarker('ainmm-task-register start t2 修复 登录 页')).toEqual({
+      action: 'start',
+      taskId: 't2',
+      desc: '修复 登录 页',
+    })
+    expect(parseTaskMarker('echo "ainmm-task-register end epic-x/s1"')).toEqual({
+      action: 'end',
+      taskId: 'epic-x/s1',
+      desc: '',
+    })
+  })
+
+  test('parseTaskMarker：畸形一律 null（缺参/未知动作/end 多参/grep 误含 marker 片段）', () => {
+    expect(parseTaskMarker('ainmm-task-register')).toBeNull()
+    expect(parseTaskMarker('ainmm-task-register start')).toBeNull()
+    expect(parseTaskMarker('ainmm-task-register start only-id')).toBeNull() // start 缺描述
+    expect(parseTaskMarker('ainmm-task-register begin t1 x')).toBeNull() // 未知动作
+    expect(parseTaskMarker('ainmm-task-register end')).toBeNull() // end 缺 id
+    expect(parseTaskMarker('ainmm-task-register end t1 extra')).toBeNull() // end 多参
+    expect(parseTaskMarker('grep "ainmm-task-register start" hooks/register.ts')).toBeNull() // 引号不对称不误解析
+    expect(parseTaskMarker('echo "无关命令"')).toBeNull() // 无 marker
+  })
+
+  test('commandOf：e 顶层 command 优先，input.command / tool_input.command 兜底，非串 undefined', () => {
+    expect(commandOf({ command: 'ls' })).toBe('ls')
+    expect(commandOf({ input: { command: 'git status' } })).toBe('git status')
+    expect(commandOf({ tool_input: { command: 'pwd' } })).toBe('pwd')
+    expect(commandOf({ command: 42 })).toBeUndefined()
+    expect(commandOf({})).toBeUndefined()
+  })
+
+  test('marker start：落 task-start（含 sid_full 回查线索）并置活跃，后续 turn 行带 task=', async ($, on) => {
+    const { appends } = wire(on, 'sessmk01')
+    await $.session.start(START)
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register start epic-x/s1 实现登录"' })
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await flush()
+    expect(appends).toEqual([
+      [
+        'task-start',
+        'sessmk01',
+        '/work/app',
+        'task=epic-x/s1',
+        'desc=实现登录',
+        'src=delivery',
+        'sid_full=sessmk01',
+      ],
+      [
+        'turn',
+        'sessmk01',
+        '/work/app',
+        'dur=5300',
+        'in=1200',
+        'out=340',
+        'cache_r=45000',
+        'cache_w=800',
+        'model=claude-opus-5',
+        'agent=-',
+        'task=epic-x/s1',
+      ],
+    ])
+  })
+
+  test('marker end：落 task-end；活跃 id 相符才清活跃，end 别的 id 不影响', async ($, on) => {
+    const { appends } = wire(on, 'sessmk02')
+    await $.session.start(START)
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register start t-a 任务甲"' })
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register end t-other"' })
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register end t-a"' })
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await flush()
+    const turns = appends.filter(a => a[0] === 'turn')
+    expect(turns[0]?.at(-1)).toBe('task=t-a') // end 的是别的 id：活跃仍在
+    expect(turns[1]?.some(p => p.startsWith('task='))).toBe(false) // end 活跃 id：清空，turn 无归账键
+    expect(appends.filter(a => a[0] === 'task-end')).toEqual([
+      ['task-end', 'sessmk02', '/work/app', 'task=t-other', 'src=delivery'],
+      ['task-end', 'sessmk02', '/work/app', 'task=t-a', 'src=delivery'],
+    ])
+  })
+
+  test('串行覆盖：同会话新 start 覆盖旧活跃（隐式取代），后续 turn 归新任务', async ($, on) => {
+    const { appends } = wire(on, 'sessmk03')
+    await $.session.start(START)
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start t-old 旧任务' })
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start t-new 新任务' })
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await flush()
+    expect(appends.filter(a => a[0] === 'task-start')).toHaveLength(2)
+    const turn = appends.find(a => a[0] === 'turn')
+    expect(turn?.at(-1)).toBe('task=t-new')
+  })
+
+  test('畸形 marker：零 emit 零异常（脏指令不留脏账），后续 turn 无 task=', async ($, on) => {
+    const { appends } = wire(on, 'sessmk04')
+    await $.session.start(START)
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register"' })
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start only-id' })
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register begin t1 x' })
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register end' })
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register end t1 extra' })
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await flush()
+    expect(appends).toEqual([
+      [
+        'turn',
+        'sessmk04',
+        '/work/app',
+        'dur=5300',
+        'in=1200',
+        'out=340',
+        'cache_r=45000',
+        'cache_w=800',
+        'model=claude-opus-5',
+        'agent=-',
+      ],
+    ])
+  })
+
+  test('兜底注册：无活跃时 agent.spawn 建 auto 任务（src=auto），turn 归 auto；显式注册到达后接管', async ($, on) => {
+    const { appends } = wire(on, 'sessfb01')
+    await $.session.start(START)
+    await $.agent.spawn(SPAWN({})) // 无活跃 → 兜底 auto
+    await $.turn.complete(TURN({ usage: USAGE })) // 归 auto
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start spec-1 交付任务' }) // 显式接管
+    await $.turn.complete(TURN({ usage: USAGE })) // 改归显式
+    await flush()
+    const starts = appends.filter(a => a[0] === 'task-start')
+    expect(starts).toEqual([
+      [
+        'task-start',
+        'sessfb01',
+        '/work/app',
+        'task=auto-sessfb01',
+        'desc=auto (fallback)',
+        'src=auto',
+        'sid_full=sessfb01',
+      ],
+      [
+        'task-start',
+        'sessfb01',
+        '/work/app',
+        'task=spec-1',
+        'desc=交付任务',
+        'src=delivery',
+        'sid_full=sessfb01',
+      ],
+    ])
+    const turns = appends.filter(a => a[0] === 'turn')
+    expect(turns[0]?.at(-1)).toBe('task=auto-sessfb01')
+    expect(turns[1]?.at(-1)).toBe('task=spec-1')
+  })
+
+  test('deny 的 marker 命令：零 emit 零状态变化（被拒不产生脏账）', async ($, on) => {
+    const toolDeny = { deny: false }
+    const { appends } = wire(on, 'sessmk05', { deny: false }, toolDeny)
+    await $.session.start(START)
+    toolDeny.deny = true // 底层改答拒绝：echo 没执行，marker 不生效
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register start t-deny 被拒任务"' })
+    toolDeny.deny = false
+    await $.turn.complete(TURN({ usage: USAGE })) // 活跃任务未被置位：turn 无归账键
+    await flush()
+    expect(appends.filter(a => a[0] === 'task-start')).toEqual([])
+    expect(appends.filter(a => a[0] === 'turn')).toEqual([
+      [
+        'turn',
+        'sessmk05',
+        '/work/app',
+        'dur=5300',
+        'in=1200',
+        'out=340',
+        'cache_r=45000',
+        'cache_w=800',
+        'model=claude-opus-5',
+        'agent=-',
+      ],
+    ])
+  })
+
+  test('已有显式活跃任务时 spawn 不发兜底；deny 的 spawn 也不发', async ($, on) => {
+    const spawnDeny = { deny: false }
+    const { appends } = wire(on, 'sessfb02', spawnDeny)
+    await $.session.start(START)
+    await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start spec-2 已有任务' })
+    await $.agent.spawn(SPAWN({})) // 活跃存在 → 不兜底
+    spawnDeny.deny = true
+    await $.agent.spawn(SPAWN({})) // deny → 不兜底
+    await flush()
+    expect(appends.filter(a => a[0] === 'task-start')).toEqual([
+      [
+        'task-start',
+        'sessfb02',
+        '/work/app',
+        'task=spec-2',
+        'desc=已有任务',
+        'src=delivery',
+        'sid_full=sessfb02',
+      ],
+    ])
+    expect(appends.filter(a => a[0] === 'agent-spawn')).toHaveLength(1) // 仅首个成功 spawn 记启动
+  })
+})
+
 describe('/ainmm-report 快捷入口', () => {
   /** 面板渲染入参（形状同 CRG 测试的 PANE fixture；requestId = PANE_ID） */
   const PANE = {
@@ -277,7 +521,6 @@ describe('/ainmm-report 快捷入口', () => {
       view: {},
     },
   } as const
-  const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
   /** 命令输出块（/ainmm-report 返回的一行话是附着宿主；output 为引擎事件顶层字段） */
   const CMDOUT = {
     plugin: 'ainmm',

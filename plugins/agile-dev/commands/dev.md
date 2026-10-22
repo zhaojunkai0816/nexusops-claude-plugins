@@ -21,6 +21,14 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 
 按 specId Grep/Read 找定稿需规：`docs/requirements/` 下 `story-<specId>.md`（或 fallback `.claude/specs/<specId>/spec.md`）。找不到 → 提示先跑 `/agile-dev:design`，不臆造需求。
 
+**任务注册（起跑固定步骤）**：需规定位成功后，主会话发一次任务注册指令（会话内可见、事后可审计）：
+
+```bash
+echo "ainmm-task-register start <specId> <需规 story 标题>"
+```
+
+指令由 ainmm 观测 mod 解析后落任务台账（token 三维归集与按任务找回会话用，技术锚点见本仓库 `docs/requirements/epic-project-task-ledger/design.md`）；指令失败静默、不阻塞交付链。
+
 **前置校验**：需规是否已过 product-reviewer 评审（含业务规则四查）——有评审 verdict 痕迹则过；外部来的需规无评审痕迹 → 先调 `agile-dev:product-reviewer` 补一轮评审（FAIL 喂回修复重审，同 design 命令返工环，最多 2 轮仍 FAIL 停下问用户），过了才进技术方案。
 
 ### 1. architect：技术方案（Agent 调 agile-dev:architect）
@@ -68,6 +76,15 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
 调 `agile-dev:tester` 逐条 AC 核对覆盖 / 设计用例 / 跑项目 Gate4（命令以项目 `.claude/rules/verification-gates.md` 为准，如 pytest）。Gate4 全绿才允许交付。主会话落 `.claude/specs/<specId>/test-coverage.md`。
 
 ### 7. 输出交付汇总
+
+**状态回写 + 任务结项（收尾固定步骤，未做不算交付）**：
+
+- **回写需求状态**：按本轮产物推导并回写 epic `_index.md` 三态——编码已动 → 「实现中」；product-spec-reviewer PASS + code-reviewer PASS（block 已清）+ tester Gate4 全绿 + test-coverage.md 落盘 → 「已实现」。状态锚定客观事实，原状态留 git 历史；项目无 requirements 体系则跳过。
+- **任务结项**：
+
+```bash
+echo "ainmm-task-register end <specId>"
+```
 
 各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
 

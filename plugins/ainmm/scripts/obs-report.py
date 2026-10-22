@@ -6,10 +6,12 @@
 
 用法：
   python3 obs-report.py [--ledger DIR_OR_PATH] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
-                        [--min-sample N] [--out FILE]
+                        [--min-sample N] [--project CWD前缀] [--out FILE]
 
 默认台账 ~/.claude/observation/（自动并读 events.log + events.log.1）；默认窗口最近 30 天；
---min-sample 低于该会话数的率值标「样本不足」（默认 20）。输出 markdown 到 stdout，--out 落盘。
+--min-sample 低于该会话数的率值标「样本不足」（默认 20）；--project 只看 cwd 以该前缀开头的
+会话（项目过滤，全报告生效——CLI 未跟进该参数前显式指定时不转发，走本脚本读文本台账）。
+输出 markdown 到 stdout，--out 落盘。
 
 指标口径（v3，与 references/observation.md §2 一致）：
   消费形态三类——skill（Skill 工具触发）/ skill-read（Read 直读 skill 目录文件）/
@@ -23,9 +25,10 @@
   过度触发候选=skill 触发的那类会话里，既无该领域意图命中也无该领域扩展名编辑。
   率值一律带分母；分母 < min-sample 标样本不足，不下结论。
 
-历史格式兼容：旧台账行（session-start 无 host=/plugins=、prompt 无 dom=）自动容错，
+历史格式兼容：旧台账行（session-start 无 host=/plugins=、prompt 无 dom=、turn 无 task=）自动容错，
 受影响会话计入 §0「数据覆盖」的 legacy 缺口，不混入新指标分母；1.6.0 前的行没有
-mod 事件（skill-prompt/agent-spawn/agent-offer/turn），相关段落自动降级为快照口径。
+mod 事件（skill-prompt/agent-spawn/agent-offer/turn），相关段落自动降级为快照口径；
+1.11.0 前的行没有任务事件（task-start/task-end），§5A/§5B 自动降级为空提示。
 """
 import argparse
 import collections
@@ -48,6 +51,7 @@ def parse_args():
     ap.add_argument('--since', default=None, help='窗口起始 YYYY-MM-DD（默认最近 30 天）')
     ap.add_argument('--until', default=None, help='窗口结束 YYYY-MM-DD（默认今天）')
     ap.add_argument('--min-sample', type=int, default=DEFAULT_MIN_SAMPLE, help='率值的样本底线（默认 20）')
+    ap.add_argument('--project', default=None, help='只看 cwd 以该前缀开头的会话（项目过滤，全报告生效）')
     ap.add_argument('--out', default=None, help='报告落盘路径（默认只打印 stdout）')
     return ap.parse_args()
 
@@ -117,6 +121,7 @@ class Session:
 
 def build_sessions(events, since, until):
     sessions = collections.defaultdict(Session)
+    tasks = {'starts': [], 'ends': []}  # 项目任务台账行（1.11.0+；任务表/三维透视的派生源）
     for ts, ev, sid, cwd, payload in events:
         if ts < since or ts > until:
             continue
@@ -174,12 +179,35 @@ def build_sessions(events, since, until):
                             d[k] = int(v)
                         except ValueError:
                             pass
-                    elif k in ('model', 'agent'):
+                    elif k in ('model', 'agent', 'task'):
                         d[k] = v
             if 'in' in d and 'out' in d:  # 完整行才计（缺核心字段的历史/残行跳过）
                 s.turns.append(d)
                 s.has_mod = True
-    return sessions
+        elif ev == 'task-start':
+            d = _kv_payload(payload, ('task', 'desc', 'src', 'sid_full'))
+            if 'task' in d:
+                d.update(ts=ts, sid=sid, cwd=cwd)
+                tasks['starts'].append(d)
+                s.has_mod = True
+        elif ev == 'task-end':
+            d = _kv_payload(payload, ('task', 'src'))
+            if 'task' in d:
+                d.update(ts=ts, sid=sid, cwd=cwd)
+                tasks['ends'].append(d)
+                s.has_mod = True
+    return sessions, tasks
+
+
+def _kv_payload(payload, keys):
+    """key=value 载荷列提取（只取 keys 内的键；无 task 的残行丢弃——残缺如实不入表）。"""
+    d = {}
+    for part in payload:
+        if '=' in part:
+            k, v = part.split('=', 1)
+            if k in keys:
+                d[k] = v
+    return d
 
 
 def dedup(pairs):
@@ -244,7 +272,7 @@ def enumerate_installed_skills(plugins_json_path, plugin_names):
     return out
 
 
-def fmt_markdown(sessions, domains, args, window_desc, coverage):
+def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     lines = []
     add = lines.append
 
@@ -519,12 +547,135 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage):
         add('> token 数据只有 mod 会话（§0 mod 覆盖率）；快照会话的 turn 不在本节分母——跨口径环比需等 mod 覆盖率上来。')
         add('')
 
+    # ---------- §5A 项目任务台账（task-start/task-end，报告侧派生视图）----------
+    add('## §5A 项目任务台账（v1.11.0 起 task-start/task-end，报告侧派生）')
+    add('')
+    starts, ends = tasks['starts'], tasks['ends']
+    if not starts and not ends:
+        add('（窗口内无任务台账数据——ainmm ≥1.11.0 且 Claude Code v2.1.287+，重启后新会话起算；'
+            '交付链显式注册经 `ainmm-task-register` marker，无注册会话派子代理后记 auto 兜底任务）')
+        add('')
+    else:
+        now = datetime.datetime.now()
+        starts_by_sid = collections.defaultdict(list)
+        for st in starts:
+            starts_by_sid[st['sid']].append(st)
+        tok_by_task = collections.defaultdict(lambda: [0, 0])  # task -> [input, output]
+        assoc_by_cwd = collections.defaultdict(int)   # cwd -> 关联 turn token（入+出）
+        unassoc_by_cwd = collections.defaultdict(int)  # cwd -> 未关联 turn token（入+出）
+        for s in sessions.values():
+            for t in s.turns:
+                if 'task' in t:
+                    b = tok_by_task[t['task']]
+                    b[0] += t['in']
+                    b[1] += t['out']
+                    assoc_by_cwd[s.cwd] += t['in'] + t['out']
+                else:
+                    unassoc_by_cwd[s.cwd] += t['in'] + t['out']
+
+        def dur_words(st):
+            """状态二元组：end 配对优先 > 同 sid 后续 start 取代 > 超 24h 自动结项 > active。"""
+            later = [x['ts'] for x in starts_by_sid.get(st['sid'], []) if x['ts'] > st['ts']]
+            next_start = min(later) if later else None
+            end_ts = None
+            for e in ends:
+                if (e['sid'] == st['sid'] and e['task'] == st['task'] and e['ts'] >= st['ts']
+                        and (next_start is None or e['ts'] < next_start)):
+                    end_ts = e['ts'] if end_ts is None else min(end_ts, e['ts'])
+            if end_ts is not None:
+                return 'closed', end_ts
+            if next_start is not None:
+                return 'superseded', next_start
+            if (now - st['ts']).total_seconds() > 24 * 3600:
+                return 'auto-closed', None
+            return 'active', None
+
+        def fmt_dur(sec):
+            if sec is None or sec < 0:
+                return '-'
+            if sec < 3600:
+                return '%dm' % round(sec / 60)
+            if sec < 48 * 3600:
+                return '%.1fh' % (sec / 3600)
+            return '%.1fd' % (sec / 86400)
+
+        def token_words(task):
+            b = tok_by_task.get(task)
+            return '{:,}'.format(b[0] + b[1]) if b else '-'  # 无关联 turn 如实标 -，不编 0
+
+        # 按项目分组汇总（cwd → 任务/状态计数 + 关联与未关联 token）
+        add('项目汇总（cwd 前缀 %s）：' % ('过滤：%s' % args.project if args.project else '全量'))
+        add('')
+        add('| 项目（cwd） | 任务数 | closed | active | superseded | auto-closed | 关联 token（入+出） | 未关联 token |')
+        add('| --- | --- | --- | --- | --- | --- | --- | --- |')
+        cwd_rows = {}
+        for st in starts:
+            row = cwd_rows.setdefault(st['cwd'], [0, 0, 0, 0, 0, 0])
+            row[0] += 1
+            status, _ = dur_words(st)
+            row[['closed', 'active', 'superseded', 'auto-closed'].index(status) + 1] += 1
+        for cwd, row in sorted(cwd_rows.items()):
+            add('| %s | %d | %d | %d | %d | %d | %s | %s |' % (
+                cwd, row[0], row[1], row[2], row[3], row[4],
+                '{:,}'.format(assoc_by_cwd.get(cwd, 0)),
+                '{:,}'.format(unassoc_by_cwd[cwd]) if unassoc_by_cwd.get(cwd) else '-'))
+        add('')
+        # 任务清单（最新在前；时长口径见 §6）
+        add('任务清单（状态推导：closed=有 end；superseded=同会话后续另有 start；'
+            'auto-closed=无 end 且首行距今 >24h；其余 active）：')
+        add('')
+        add('| 任务 | 描述 | 来源 | 状态 | 开始 | 时长 | token（入+出） | 会话线索 |')
+        add('| --- | --- | --- | --- | --- | --- | --- | --- |')
+        for st in sorted(starts, key=lambda x: x['ts'], reverse=True):
+            status, until = dur_words(st)
+            dur = ((until or now) - st['ts']).total_seconds()
+            clue = st.get('sid_full') or '%s（仅短前缀）' % st['sid']
+            add('| `%s` | %s | %s | %s | %s | %s | %s | `%s` |' % (
+                st['task'], st.get('desc', '-') or '-', st.get('src', '-') or '-',
+                status, st['ts'].strftime('%m-%d %H:%M'), fmt_dur(dur),
+                token_words(st['task']), clue))
+        add('')
+        add('> 报告是台账的派生视图：auto-closed/superseded 只是标注，不回头改台账（台账只追加）；'
+            'token 列按窗口内 turn 行 `task=` 键 join，无关联 turn 如实标 -；'
+            '会话线索 sid_full 精确回查、8 位 sid 列兜底前缀。')
+        add('')
+
+    # ---------- §5B token 三维透视（项目 × 任务 × 代理）----------
+    add('## §5B token 三维透视（cwd × task × agent，turn 行 task= 键 join）')
+    add('')
+    d3 = collections.defaultdict(lambda: [0, 0, 0])  # (cwd, task, agent) -> [turns, in, out]
+    for s in sessions.values():
+        for t in s.turns:
+            row = d3[(s.cwd, t.get('task') or '（未关联）', t.get('agent', '-'))]
+            row[0] += 1
+            row[1] += t['in']
+            row[2] += t['out']
+    if not d3:
+        add('（窗口内无 turn 数据——mod 采集（ainmm ≥1.6.0 且 Claude Code v2.1.287+）才有本节）')
+        add('')
+    else:
+        add('| 项目（cwd） | 任务 | 代理 | turns | input | output |')
+        add('| --- | --- | --- | --- | --- | --- |')
+        rows = sorted(d3.items(), key=lambda kv: (-kv[1][1], kv[0]))[:30]
+        for (cwd, task, agent), (n, i, o) in rows:
+            add('| %s | %s | %s | %d | %s | %s |' % (
+                cwd, '`%s`' % task if task != '（未关联）' else task,
+                '`%s`' % agent if agent not in ('-', '?') else ('主循环' if agent == '-' else '未知 agentId'),
+                n, '{:,}'.format(i), '{:,}'.format(o)))
+        if len(d3) > 30:
+            add('')
+            add('（共 %d 组，按 input 降序只列前 30——过滤某项目用 --project 前缀）' % len(d3))
+        add('')
+        add('> 「未关联」= turn 发生时会话无活跃任务（宁缺毋滥不猜归属）；无 task= 键的旧行同样归此桶。')
+        add('')
+
     # ---------- §6 口径备忘 ----------
     add('## §6 口径备忘')
     add('')
     add('- 同一秒同 skill 重试去重；references 直读按「会话内出现过」计（同名去重）；edit-pre（历史事件）不参与计算；sid 取前 8 位，冲突概率忽略。')
     add('- mod 事件优先、快照兜底：同会话有 skill-prompt/agent-spawn 时，该会话的 skill/agent 快照行不计（视为同一次消费的双记）；跨窗口混排时形态列标「展开+快照」。')
     add('- turn 行只记有 usage 的 turn（零响应即中断不落行）；agent= 由 agent-spawn 的 agentId→类型映射推出，映射缺失记 ?（mod 重载窗口）；agent-offer 会话内同类型只计一次。')
+    add('- 任务台账（§5A/§5B，1.11.0+）：状态=有 end 记 closed / 同会话后续另有 start 记 superseded（隐式取代）/ 无 end 且首行距今 >24h 记 auto-closed（报告侧标注不改台账）/ 其余 active；时长= start→end（closed）、start→被取代时点（superseded）、start→now（active 与 auto-closed）；token 按 turn 行 `task=` 键 join（窗口内跨会话同任务合并）；turn 无 task= 键（无活跃任务或 1.11.0 前旧行）归「未关联」，不猜归属。')
     add('- 率值只是信号：处置永远回到 description 两段式边界（该触发/不该触发）与人工确认，不自动改。')
     add('')
     add('## §7 反馈建议')
@@ -540,10 +691,11 @@ def _forward_cli():
 
     转发目标 `nexusops-obs report` + 同名参数（--since/--until/--min-sample/--out），
     输出契约一致（markdown 到 stdout / --out 落盘）；--ledger 是本插件特有参数（CLI 无），
-    显式指定时走本脚本读文本台账。SQLite 台账未建（未跑 nexusops-obs import）也回退。
+    显式指定时走本脚本读文本台账；--project CLI 侧未跟进（epic V0 非目标，排期跟进），
+    显式指定时同样回退本脚本。SQLite 台账未建（未跑 nexusops-obs import）也回退。
     """
     exe = shutil.which('nexusops-obs')
-    if not exe or '--ledger' in sys.argv:
+    if not exe or '--ledger' in sys.argv or '--project' in sys.argv:
         return
     if not os.path.exists(os.path.join(os.path.expanduser('~'), '.claude', 'observation', 'observation.db')):
         return
@@ -561,7 +713,9 @@ def main():
     else:
         since = datetime.datetime.combine(until.date() - datetime.timedelta(days=30), datetime.time.min)
     events = load_events(ledger_paths(args.ledger))
-    sessions = build_sessions(events, since, until)
+    if args.project:
+        events = [e for e in events if e[3].startswith(args.project)]
+    sessions, tasks = build_sessions(events, since, until)
     domains = load_domains()
 
     coverage = {'hosts': set(), 'snap_sessions': 0, 'dom_sessions': 0, 'snap_plugins': set(),
@@ -584,7 +738,9 @@ def main():
                     coverage['hosts'].add(part[5:])
 
     window_desc = '%s ~ %s' % (since.date(), until.date())
-    md = fmt_markdown(sessions, domains, args, window_desc, coverage)
+    if args.project:
+        window_desc = '项目 %s · %s' % (args.project, window_desc)
+    md = fmt_markdown(sessions, domains, args, window_desc, coverage, tasks)
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, 'w') as f:
