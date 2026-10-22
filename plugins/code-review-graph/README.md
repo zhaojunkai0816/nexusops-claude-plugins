@@ -7,7 +7,7 @@ code-review-graph 图谱自动更新：提交代码后由 git post-commit hook �
 `code-review-graph:code-review-graph` skill（`user-invocable: false`，Claude 涉图谱任务时自动加载）是 CRG 的完整使用手册：
 
 - **30 个 MCP 工具全量参考**——选型、参数、返回结构、陷阱（`references/mcp-tools.md`）。
-- **六大工作流**——接入自理（agent 确认后自装 CLI/配 .mcp.json+.mcp.json.example/register+build/装 hook，不甩给用户）、探索代码库、调试排障、变更审查、PR 审查、安全重构（`references/workflows.md`）。
+- **六大工作流**——接入自理（agent 确认后自装 CLI/配 .mcp.json+.mcp.json.example/加 permissions 权限白名单/register+build/装 hook，不甩给用户）、探索代码库、调试排障、变更审查、PR 审查、安全重构（`references/workflows.md`）。
 - **CLI 参考 + FAQ**——repo_root 0 节点排查、build vs update、上游 `install` 残留清理、daemon status 陷阱、版本差异（`references/cli-and-faq.md`）。
 - **硬约束**——任何 MCP 工具显式传 `repo_root=<仓库绝对路径>`（唯一例外 cross_repo_search/list_repos）；`get_minimal_context` 先行；`detail_level="minimal"` 默认。
 
@@ -50,7 +50,7 @@ git commit <某子仓库> → post-commit hook
 
 ### `/code-review-graph:setup` —— 首次接入一键建图
 
-读项目 `.claude/code-review-graph.yaml`，对每个子仓库执行 `register` + `build`，再装 git post-commit hook（调 `install-git-hooks.sh`），验证图谱非空与 hook 已装。新项目第一次用 CRG 跑这个，避免漏步导致图谱空覆盖。假设全部仓库都没建图，全量 build。
+读项目 `.claude/code-review-graph.yaml`，对每个子仓库执行 `register` + `build`，再装 git post-commit hook（调 `install-git-hooks.sh`）+ 项目 `.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 调用免弹窗——缺这步 agent 试一次被拒就回退 Grep/Read），验证图谱非空 / hook 已装 / 白名单已加。新项目第一次用 CRG 跑这个，避免漏步导致图谱空覆盖。假设全部仓库都没建图，全量 build。
 
 ### `/code-review-graph:update` —— 配置变更后同步（幂等）
 

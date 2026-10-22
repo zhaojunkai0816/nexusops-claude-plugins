@@ -89,7 +89,7 @@ omitClaudeMd: true
 ## 工作流程
 
 1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱（`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；MCP 不可见/图谱未建回退 Grep，不硬等），Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
+2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱（`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
 3. **执行评审**：
    - **视觉模式**：定场景（走查/验收/还原度/竞品·多设备）→ 五维逐维评（每维至少 2-3 个具体评审点）→ 按数值纪律评分。
    - **a11y 模式**：自动检查打底（三档取先：主会话投喂则分析 / 没投喂且 chrome-devtools MCP 可用就自己跑 lighthouse_audit / 都没有跳过）→ POUR 逐条人工核（开 wcag-aa-checklist 对照）→ 键盘走查 → 读屏关键路径走查 → 缺陷定级（critical/important/suggestion）。

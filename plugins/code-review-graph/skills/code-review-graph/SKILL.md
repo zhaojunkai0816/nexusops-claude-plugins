@@ -23,6 +23,7 @@ CRG 把代码库解析成结构图谱（节点=文件/类/函数/类型/测试�
 5. **`base` 语义**：分支 ref（如 `origin/main`）自动解析为与 HEAD 的 merge-base（对齐 GitHub "Files changed"）；`HEAD~3` 等 rev 原样用。
 6. **`build` 全量 ≠ `update` 增量**：空库必须 `build`（update 没有基线建不了图）；已有图日常 `update`。
 7. **图谱定位 ≠ 读码**：图谱缩小范围，动手前仍 Read 实现与其测试确认现状。
+8. **MCP 工具是 deferred（不在直接可调列表）**：先 ToolSearch 载入（如 `select:mcp__code-review-graph__get_minimal_context_tool`）再调——**未载入不算「不可见」**；只有调用报错（权限被拒/图谱未建）才算不可用，才回退 Grep 并注明原因。
 
 ## 场景 → 工具速查
 
@@ -65,7 +66,7 @@ MCP 是 agent 的读取端；CLI 另有三类用途：①建图维护（`build`/
 检测信号任一命中——MCP 工具不可见（`.mcp.json` 无 CRG 条目）/ CLI 不在 PATH / `list_graph_stats_tool` 报无图或 0 节点——先 **AskUserQuestion 问用户「要不要我接入 CRG 代码图谱」**（一句话说明收益与将做的事），**用户确认后自理全流程**，不拿「请自己跑 /code-review-graph:setup」打发：
 
 1. **CLI 未装** → 自行安装：`uv tool install code-review-graph`（无 uv 则 `pip install --user code-review-graph`），装完 `which code-review-graph` 确认。
-2. **`.mcp.json` 无条目** → 自行最小 merge：只加 `mcpServers.code-review-graph`，不动其他条目；**command 必须写绝对路径**（`"$(which uvx)"` 解析结果，如 `/Users/<user>/.local/bin/uvx`）——GUI 应用 spawn MCP server 时 PATH 不含 `~/.local/bin`/nvm bin，裸写 `uvx`/`npx` 会**静默起不来**（0 工具、无报错，历史实测踩坑）。同时同步 **`.mcp.json.example` 样板进 git**（团队成员照抄，command 放绝对路径占位符）并确认 `.gitignore` 排除 `.mcp.json`。改完 MCP 配置须重载会话才生效。
+2. **`.mcp.json` 无条目** → 自行最小 merge：只加 `mcpServers.code-review-graph`，不动其他条目；**command 必须写绝对路径**（`"$(which uvx)"` 解析结果，如 `/Users/<user>/.local/bin/uvx`）——GUI 应用 spawn MCP server 时 PATH 不含 `~/.local/bin`/nvm bin，裸写 `uvx`/`npx` 会**静默起不来**（0 工具、无报错，历史实测踩坑）。同时同步 **`.mcp.json.example` 样板进 git**（团队成员照抄，command 放绝对路径占位符）并确认 `.gitignore` 排除 `.mcp.json`。改完 MCP 配置须重载会话才生效。**同项目 `.claude/settings.json` 的 `permissions.allow` 追加 `"mcp__code-review-graph"`**（python3 最小 merge，server 级一条放行全部图谱工具）——缺这步 subagent（后台/并行）调 CRG 的权限提示无法交互确认会被拒，agent 试一次就回退 Grep/Read，图谱形同虚设。
 3. **register + build 各仓**（两步独立，register 只写注册表不建图；空库必须 build，update 建不了空图）：`code-review-graph register <path>` → `code-review-graph build --repo <path>`；多仓工作区每仓都做。
 4. **git post-commit hook**：本会话有本插件命令时直接执行 `/code-review-graph:update`（幂等补全注册/建图/hook）；拿不到插件安装器则手动写 hook 脚本（内容见 [references/workflows.md](references/workflows.md) 附录）。
 5. **验证**：`list_graph_stats_tool(repo_root=<绝对路径>)` 节点 >0、语言正确；MCP 配置是新加的提醒用户重开会话。
@@ -77,6 +78,7 @@ MCP 是 agent 的读取端；CLI 另有三类用途：①建图维护（`build`/
 - **返回源码片段但 0 nodes** → 没传 `repo_root`（硬约束 1）。
 - **传了 repo_root 仍 0 节点** → 该仓没 build（register 过≠建过图，回接入自理第 3 步）/ MCP server 缓存旧连接（重开会话）/ 路径写错（确认 `<path>/.code-review-graph/graph.db` 存在且 >0 字节）。
 - **MCP 0 工具且无报错** → `.mcp.json` 的 command 不是绝对路径（接入自理第 2 步）。
+- **agent 一律走 Grep/Read 不查图谱** → 权限白名单缺 `mcp__code-review-graph`（接入自理第 2 步）/ 工具 deferred 未载入（硬约束 8）。
 - 更多排障（解析失败/锁/图损坏/embeddings/daemon status 陷阱） → [references/cli-and-faq.md](references/cli-and-faq.md)。
 
 ## 何时读 reference

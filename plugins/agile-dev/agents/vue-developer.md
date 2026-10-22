@@ -47,8 +47,8 @@ color: cyan
 ## 工作流程
 
 1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；MCP 不可见/图谱未建回退 Grep，不硬等），Grep 确认项目 UI 库/样式方案/状态库/构建框架/Vue 版本（props 解构响应性等写法按版本定），按既有模式落地。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（vue-tsc + lint）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂且 code-review-graph MCP 可用就自己跑 `detect_changes_tool`（显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（前端单测）。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。
+2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 确认项目 UI 库/样式方案/状态库/构建框架/Vue 版本（props 解构响应性等写法按版本定），按既有模式落地。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（vue-tsc + lint）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（前端单测）。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条（完整清单 `.claude/pitfalls/vue-pitfalls.md`，存在则读）发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——

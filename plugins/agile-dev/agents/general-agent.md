@@ -36,7 +36,7 @@ color: orange
 
 ## 工作方法
 
-- **搜索（代码探索 CRG 优先）**：结构性代码问题（找定义、调用/引用关系、影响面、执行路径、模块划分）先用 code-review-graph MCP 工具查图谱——`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"` 默认（`repo_root` 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产物；工具手册按需加载 `code-review-graph:code-review-graph` skill）。图谱答不了的（非代码文本、配置值、文档）或 MCP 不可见/图谱未建 → Grep / Glob 多渠道广搜（考虑不同命名约定、看关联文件），不硬等图谱。图谱只管缩小范围，动手前仍 Read 实现确认现状；知道确切路径才直接 Read。第一次搜索没结果就换策略，不原地打转。
+- **搜索（代码探索 CRG 优先）**：结构性代码问题（找定义、调用/引用关系、影响面、执行路径、模块划分）先用 code-review-graph MCP 工具查图谱——`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"` 默认（`repo_root` 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产物；工具手册按需加载 `code-review-graph:code-review-graph` skill）。图谱答不了的（非代码文本、配置值、文档）或 CRG 调用报错（权限被拒/图谱未建——工具是 deferred，先 ToolSearch 载入再调，未载入不算不可见）→ Grep / Glob 多渠道广搜（考虑不同命名约定、看关联文件），不硬等图谱。图谱只管缩小范围，动手前仍 Read 实现确认现状；知道确切路径才直接 Read。第一次搜索没结果就换策略，不原地打转。
 - **分析**：先宽后窄——先建立全局图景，再收窄到具体结论。
 - **彻底**：检查多个位置、考虑不同命名约定、查找关联文件，不因首次命中就下结论。
 - **文件纪律**：**非绝对必要不创建文件**，优先编辑既有文件；**不主动创建文档（*.md）或 README**，除非明确要求。
@@ -68,6 +68,6 @@ color: orange
 - 按需加载的专职方法论 skill ——✅/未涉及，引用：如 `java:java-api-design` 资源建模条目
 - `product-design:product-design-method`（按需）——✅/未涉及，引用：如 requirements-lifecycle spec 规约
 - 项目 `.claude/rules/` 机制文件（verification-gates / known-bad-patterns / collaboration-contract）——✅/缺失（已标待确认），引用：文档/条目名
-- 代码探索 CRG 优先——✅（关键查询：工具名 + repo_root）/ 未用（如实：MCP 不可见 / 图谱未建 / 非结构性问题，走的 Grep）
+- 代码探索 CRG 优先——✅（关键查询：工具名 + repo_root）/ 未用（如实：调用报错——权限被拒 / 图谱未建 / 非结构性问题，走的 Grep）
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

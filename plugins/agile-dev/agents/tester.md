@@ -39,7 +39,7 @@ color: green
 ## 工作流程
 
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产）；MCP 不可见/图谱未建回退 Grep 项目既有测试，不硬等。
+2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产）；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
 3. **逐条 AC 核对覆盖**：✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口；标注冗余。
 4. **若有缺口**：按业务场景组织新用例设计（对照 `pytest:pytest-api-dev` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则）。代码覆盖率债（行/分支覆盖非 AC 覆盖）不在本环节展开——指路 `jacoco:jacoco-autotest-loop`（本地覆盖率 CLI 补测闭环），如实记入遗留。
 5. **给质量门结论**：Gate4 过/不过 + 证据。

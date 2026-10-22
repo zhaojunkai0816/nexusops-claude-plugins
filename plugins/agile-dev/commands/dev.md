@@ -1,7 +1,7 @@
 ---
 description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy]"
-allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
 
 # /agile-dev:dev —— 技术开发（主会话编排）
@@ -39,6 +39,8 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 返回：spec 全文（可整体落盘）+（缺失时）全局篇全文 + 待确认点。spec 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。
 
+**图谱投喂（CRG 已接入项目，派 architect 前主会话先跑）**：项目 `.claude/rules/code-exploration.md` 存在（repo_root 速查表）→ 主会话先 ToolSearch 载入 `mcp__code-review-graph` 工具（deferred 不在直接可调列表，`select:` 工具名），跑 `get_minimal_context_tool(task="<specId> 技术方案", repo_root=...)` + `detect_changes_tool(repo_root=...)`，结果摘要 + repo_root 随 prompt 传给 architect——图谱先行，不空手 Grep。未接入项目按 agent 侧降级走，不阻塞。
+
 ### 2. 主会话落盘
 
 - **spec 全文 → 项目文档库 `docs/spec/story-<specId>.md`**（读 .claude/rules/docs-convention.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec.md`）——技术 spec 是文档资产（spec 合规门对照基准），**必须落盘，不是可选项**
@@ -49,6 +51,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 按 spec 调度 `agile-dev:java-developer` / `agile-dev:react-developer` / `agile-dev:vue-developer`（按 spec 定的前端栈选 react/vue-developer，可并行）写码：
 - 直接改项目代码（其工具含 Edit/Write/Bash，与独立调用一致）
+- **图谱投喂**：派工 prompt 带 `repo_root`（速查表）+ 步骤 1 的 `detect_changes` 风险评分——developer Gate2「优先用主会话投喂的评分」要喂得上（子代理调 CRG 要过 deferred 载入 + 权限门，主会话先跑最省）
 - **每批按 `tdd:tdd-method` 分层走**：核心逻辑必 test-first（先写失败测试【红】→ 最小实现【绿】→ 重构，留红-绿证据）；胶水/CRUD/接口/UI 可 code-first（事后补测试过变异检查，留测试证据）。改动清单含每批测试证据
 - 每批跑各自 Gate（`java:java-coding-style` 的 java-gates / `react:react-coding-method` 的 react-gates / `vue:vue-coding-method` 的 vue-gates），踩坑即返工
 - 返回：改动清单（文件:行 + 改了什么 + 每批红-绿证据）
@@ -65,7 +68,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 **4b. code-reviewer 质量门（Agent 调 agile-dev:code-reviewer）**
 
-审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。**重审收敛**：只核上轮问题点修复验证 + 新增 diff，不重复报已报问题（pre-existing 存量问题单列不计入）；同一段代码审改最多 **3 轮**，仍 block 停下问用户，不无限烧轮次。落 `.claude/specs/<specId>/check_reports/code-review.md`。
+投喂：diff/改动文件 + `detect_changes` 风险评分（CRG 可查时主会话先跑，与步骤 1 同源）+ 相关 spec 节选。审 diff → PASS / block（问题清单带 文件:行 + 为什么 + 改法）。审查含**测试质量检查**（对照 `tdd:tdd-method` 的 writing-good-tests：测试命名破坏、断言真行为、无镜像断言/变化探测器、非事后补测凑数）。**block** → 把问题清单喂回对应 developer 返工 → 重审。**重审收敛**：只核上轮问题点修复验证 + 新增 diff，不重复报已报问题（pre-existing 存量问题单列不计入）；同一段代码审改最多 **3 轮**，仍 block 停下问用户，不无限烧轮次。落 `.claude/specs/<specId>/check_reports/code-review.md`。
 
 ### 5. devops-engineer：部署/健康（--skip-deploy 跳过）
 
@@ -104,7 +107,7 @@ echo "ainmm-task-register end <specId>"
 3. **落盘分两路**：需规 + 技术 spec（必产）/呈现详设（按需附录）→ 项目文档库（docs/requirements、docs/spec）；过程产物（tasks/review/test）→ `.claude/specs/<specId>/`。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
 5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 spec→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
-6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、技术 spec、任务分解、上轮审查清单），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
+6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、技术 spec、任务分解、上轮审查清单、CRG 图谱查询结果——repo_root + detect_changes 评分），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
 7. **返工闭环**：评审发现问题 → 喂回**同一个** developer 修（不是换人/不是主会话顺手修）→ 原审查 agent **重审**——跳过重审等于没审。**3 轮上限**：同一问题审改 3 轮仍不过 → 停下问用户（多半方案要重议），不开第 4 轮。**判例记录（评审 eval 埋点，不阻塞）**：重审通过后在对应 check_reports 末尾追加「判例记录」小节，本轮每个 finding 一行：摘要 + 处置（修复后通过 / push back 成立 / 存疑未决）+ 轮次——这是评审 eval 集的原始样本（修复后通过=正样本，push back 成立=噪音负样本），被动积累，供 reviewer skill/prompt 变更后回放对比。
 
 ### Red Flags（出现即停，纠正后再走）
