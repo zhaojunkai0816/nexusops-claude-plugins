@@ -36,6 +36,41 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 > 三个 command 分工：`initialize` 冷启动（空项目）、`reorg` 老项目重组（有散乱内容）、`update` 增量同步（已上车项目演进后漂移）。关系同 `code-review-graph:setup` ↔ `:update`：首次全量建、演进增量幂等补差。
 
+## 上手：任务台账与 token 视图（1.11.0+）
+
+重启 Claude Code 生效后**全自动采集，零配置零手敲**：
+
+- 任务登记：`/agile-dev:dev` 起跑/收尾各登记一次（taskId=specId）；没走交付链、直接派 agent 的会话自动落 `auto-<会话id>` 兜底任务
+- turn 归账：每轮 token 记到活跃任务名下（无活跃任务归「未关联」，不猜）
+- 会话要点引擎（F0，会话内）：改动/测试状态/里程碑/用户拍板/决定与结论自动记要点——本版本是采集层、无独立界面，呈现面（水位仪表/临终托管/收束卡）见 epic 路线；开关在 /config（`AINMM_LIFEGUARD_ENABLED` / `AINMM_LIFEGUARD_SEMANTIC`）
+
+**看花了多少**（台账 SQLite：`~/.claude/observation/observation.db`）：
+
+```bash
+# 按项目（今天）：谁烧得最多一目了然
+sqlite3 ~/.claude/observation/observation.db \
+  "SELECT cwd, COUNT(*) turns, SUM(tok_in+tok_out) tokens FROM events
+   WHERE etype='turn' AND ts>=DATE('now') GROUP BY cwd ORDER BY tokens DESC"
+
+# 按任务：turn 行 task= 归账键（auto-* = 兜底任务）
+sqlite3 ~/.claude/observation/observation.db \
+  "SELECT cwd, ts, parts FROM events WHERE etype='turn' AND parts LIKE '%task=%' ORDER BY id DESC"
+
+# 按 agent：turn 行 agent= 字段即子代理类型（主循环为 -）
+```
+
+完整报告（任务清单四态 + 项目×任务×agent 三维透视）：
+
+```bash
+python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>
+```
+
+> **已知缝隙**：装了 nexusops-obs 的机器，capture 走 SQLite、文本台账停更——`--project` 回退读文本台账，只含装 CLI 前的旧数据。装 CLI 机器上项目/任务视图以上面 SQL 为准，CLI schema 同步后排期收敛（已列队）。
+
+**全局 30 天概览**：`/ainmm-report`（侧栏面板，跨项目聚合，既有能力，不受上述缝隙影响）。
+
+**索引派生化（本仓库维护者）**：`python3 scripts/gen-docs-index.py` 生成 docs 目录索引、`--check` 提交前查漂移。
+
 ## AINMM 模型速览
 
 **五大过程域**（对应 Harness 五层）：
