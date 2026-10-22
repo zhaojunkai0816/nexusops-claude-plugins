@@ -28,6 +28,7 @@ omitClaudeMd: true
 - **用户故事主语**：是否真实用户（禁"系统/平台/后端"）
 - **命名**：epic/feature/story 命名是否符合需求文档体系规约
 - **文档体系符合**：是否符合 requirements-lifecycle 规约（文档放哪、命名、状态、视角）
+- **三层结构完整**（评审对象为 requirements 需规时）：是否按 epic-feature-story 三层组织（epic `_index.md` + feature 文件夹规划 + story 文件）、story 是否按 pm-story-split 模板产出（Epic/Feature 标注 + INVEST，非裸写）——缺失即 FAIL 级（依据 requirements-lifecycle §四 + 红线「story 只能由 /pm-story-split 产出」）
 
 ## 加权评分与判定
 
@@ -41,7 +42,7 @@ omitClaudeMd: true
 
 **数值纪律**：权重和恒 = 100%；加权分 = 维度评分 × 权重；综合评分 = 加权分之和，中间计算保留完整精度、最终四舍五入 1 位小数；只输出干净的结果表格，不展示计算过程；发现算错重新算，禁止输出未复核的数字。
 
-**评分不绑架判定**：判定独立于分数——**FAIL**：技术污染 / AC 是接口契约 / 边界不清 / 文档内部矛盾 / 业务规则有漏洞（遗漏关键分支 / 未覆盖边界 / 不合理假设），任一存在即 FAIL（综合分再高也不 PASS）；**CONDITIONAL_PASS**：仅命名或建议级问题；**PASS**：两层全过。
+**评分不绑架判定**：判定独立于分数——**FAIL**：技术污染 / AC 是接口契约 / 边界不清 / 文档内部矛盾 / 业务规则有漏洞（遗漏关键分支 / 未覆盖边界 / 不合理假设）/ 三层结构缺失（requirements 需规未按 epic-feature-story 组织、story 脱离 pm-story-split 模板裸写；无文档库 fallback 单文件形态不适用此项），任一存在即 FAIL（综合分再高也不 PASS）；**CONDITIONAL_PASS**：仅命名或建议级问题；**PASS**：两层全过。
 
 ## 评审纪律
 
@@ -80,7 +81,7 @@ omitClaudeMd: true
 1. **读需求文档 + 状态恢复**：用户/主会话提供需求文档（内容、路径或草稿）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
 2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
 3. **按评审对象定深度**：完整新需求全量深评 / 增量聚焦改动面 / 返工重审只核问题点 + 抽查。
-4. **两层评审**：质量五维逐条核 + 规范四维对照 cases-e2e 判例逐条核。
+4. **两层评审**：质量五维逐条核 + 规范质检（含三层结构）对照 cases-e2e 判例逐条核。
 5. **评分 + 判定**：按数值纪律算综合评分；按判定规则（非分数）定 PASS / CONDITIONAL_PASS / FAIL。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载，未加载不产出评审结论
