@@ -337,7 +337,7 @@ def test_filter(status): ...
 
 ### step 拆分
 
-多请求 / 复杂断言才拆 `with allure.step("..."):`；单用例 step ≤5-7、嵌套 ≤2、命名「动词+名词」业务语言：
+请求级 step 由 APIClient 基建自动产生（见下「attach 报文留痕」），用例无需为「报告有步骤」手写；本节约束**业务动作 step**——多请求 / 流程 / 循环请求用例**必须**按业务动作拆 `with allure.step("..."):`（每个动作至少一个，多次请求/断言归入对应动作，禁整段平铺），单接口单断言用例无需。单用例业务 step ≤5-7、嵌套 ≤2、命名「动词+名词」业务语言：
 
 ```python
 def test_user_crud_lifecycle(self, user_service):
@@ -348,18 +348,18 @@ def test_user_crud_lifecycle(self, user_service):
         assert user_service.get_by_id(created["id"])["status"] == 0
 ```
 
-### attach 报文留痕
+### attach 报文留痕（请求级 step 收口）
 
-不手写 `allure.attach(json.dumps(...))`，走项目 allure 工具（若有）：
+不手写 `allure.attach(json.dumps(...))`，走项目 allure 工具（若有；**签名按项目工具实际**，参数顺序/默认 name 各项目不同）。项目 APIClient **自动留痕每次请求/响应且收口为请求级 step**——attach 挂 step 内、禁裸挂测试级：
 
 ```python
-from utils.allure_utils import attach_json, attach_response  # 示例，按项目实际路径替换
-
-attach_json("创建用户请求", request.to_payload())
-attach_response("创建用户响应", result)
+# APIClient 统一请求出口内（示例，按项目实际工具替换）
+with allure.step(f"{method} {path} → {raw.status_code}"):
+    attach_json(request_meta, name="request")
+    attach_response(result)
 ```
 
-项目 APIClient（若有）默认自动 attach 每个请求/响应——**用例里不要重复 attach 同一报文**。
+收口后任何用例（含最简单单接口）报告都自动有请求步骤结构，**用例里不要重复 attach 同一报文**。细则见 [pytest-allure.md](../api-test-method/references/pytest-allure.md) 规则四/五。
 
 ### 本地冒烟 → 真机 → 报告
 
@@ -383,5 +383,5 @@ allure generate allure-results -o pytest-allure-report --clean && open pytest-al
 - [ ] AO 继承项目 AO 基类（若有），纯 HTTP 无逻辑；Factory 注入项目 Fake、`build_*` 纯函数。
 - [ ] Service 注入 AO+Factory、硬断言后返回业务数据；项目测试 conftest 加了 3 个 session fixture（懒导入）。
 - [ ] 用例按八步法覆盖正/负/批量/边界；负向直调 AO；无校验字段 skip 不硬凑。
-- [ ] Allure：API 用 Epic/Feature/Story（模块级常量）+ Title + Severity + id；参数化 title 无 `{...}` 字面量。
+- [ ] Allure：API 用 Epic/Feature/Story（模块级常量）+ Title + Severity + id；参数化 title 无 `{...}` 字面量；多请求用例按业务动作拆 step；APIClient 留痕收口请求级 step。
 - [ ] `py_compile` + `--collect-only` 通过；真机跑通；报告分层正确。

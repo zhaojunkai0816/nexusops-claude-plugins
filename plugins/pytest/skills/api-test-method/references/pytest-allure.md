@@ -1,6 +1,6 @@
 ---
 name: pytest-allure
-description: Allure 报告硬约束——分层标签（API 用 Epic/Feature/Story、单测用 suite/sub_suite、禁混用）、Title 必填语义化、Severity 必标、step 拆分、attach 走工具不手写。操作做法查 pytest:pytest-api-dev 的「三、Allure 装饰与报告」节。
+description: Allure 报告硬约束——分层标签（API 用 Epic/Feature/Story、单测用 suite/sub_suite、禁混用）、Title 必填语义化、Severity 必标、请求级 step 由 APIClient 基建收口、多请求用例必拆业务 step、留痕走工具不手写。操作做法查 pytest:pytest-api-dev 的「三、Allure 装饰与报告」节。
 ---
 
 # Allure 报告规范（硬约束）
@@ -13,6 +13,7 @@ description: Allure 报告硬约束——分层标签（API 用 Epic/Feature/Sto
 
 - 报告是给人看的：一眼分清「这是哪个平台的哪个功能、测了什么场景、多严重、报文长啥样」。
 - 标签分层**不可混用**，Title **必填**，Severity **必标**，报文 attach **走工具不手写**。
+- 报告必须有步骤结构：请求级 step 由 APIClient 基建自动收口（规则五），业务动作 step 由用例按场景拆（规则四）——API 用例报告**禁**退化为平铺附件。
 
 ## 规则一：分层标签禁混用
 
@@ -53,20 +54,31 @@ pytestmark = [
 
 ## 规则四：step 拆分
 
-- 多请求 / 复杂断言才拆 `with allure.step("..."):`；单用例 step ≤5-7，嵌套 ≤2。
-- 命名「动词+名词」业务语言（「创建用户」非「调用 create 接口」）。
-- 简单单接口用例无需 step。
+- **请求级 step 由基建自动产生**（见规则五），用例无需为「报告有步骤」手写——本条约束的是**业务动作 step**。
+- **多请求 / 流程 / 循环请求用例必须拆** `with allure.step("..."):`：按业务动作归组（每个动作至少一个 step，多次请求/断言归入对应动作），禁整段平铺。
+- 单接口单断言用例无需业务 step（报告已有请求级 step 兜底）。
+- 单用例业务 step ≤5-7，嵌套 ≤2；命名「动词+名词」业务语言（「创建用户」非「调用 create 接口」）。
 
-## 规则五：attach 走工具不手写
+## 规则五：留痕收口——请求级 step + attach 走工具（APIClient 自动）
 
-- **禁止** `allure.attach(json.dumps(...))` 手写——走项目 allure 工具（若有 `attach_json` / `attach_response`）：
+- **禁止** `allure.attach(json.dumps(...))` 手写——走项目 allure 工具（若有 `attach_json` / `attach_response`；**签名按项目工具实际**，参数顺序/默认 name 各项目不同）：
   ```python
-  from utils.allure_utils import attach_json, attach_response  # 示例，按项目实际路径替换
-  attach_json("创建用户请求", request.to_payload())
-  attach_response("创建用户响应", result)
+  from utils.allure_utils import attach_json, attach_response  # 示例，按项目实际路径/签名替换
+  attach_json(request.to_payload(), name="创建用户请求")
+  attach_response(result)
   ```
-- 项目 APIClient（若有）默认自动 attach 每个请求/响应（敏感头脱敏、超长截断）——**用例里不要重复 attach 同一报文**。
-- 关闭自动 attach（纯单测/不需报告时，按项目 APIClient 实际 API）。
+- 项目 APIClient（若有）**必须自动留痕每次请求/响应，且收口为请求级 step**——attach 挂 step 内，禁裸挂测试级（裸 attach 让报告退化为附件平铺、无步骤结构）：
+
+  ```python
+  # APIClient 统一请求出口内（示例，按项目实际工具替换）
+  with allure.step(f"{method} {path} → {raw.status_code}"):
+      attach_json(request_meta, name="request")
+      attach_response(result)
+  ```
+
+  收口后任何用例（含最简单单接口）报告都自动有请求步骤结构，用例作者零成本；敏感头脱敏、超长截断照旧。
+- **用例里不要重复 attach 同一报文**（基建已留痕）。
+- 关闭自动留痕（纯单测/不需报告时，按项目 APIClient 实际 API）。
 
 ## 规则六：id 必填唯一稳定
 
@@ -79,11 +91,14 @@ pytestmark = [
 - **禁止** title 缺失或裸 `test_xxx[0]`；**禁止** title 含 `{...}` 字面量。
 - **禁止** 缺 severity、缺 id。
 - **禁止** 手写 `allure.attach(json.dumps(...))`、重复 attach 同一报文。
+- **禁止** APIClient 自动留痕只 attach 不包请求级 step（API 用例报告无步骤结构）。
+- **禁止** 多请求 / 流程 / 循环请求用例无业务 step（整段平铺）。
 - **禁止** Epic/Feature 用硬编码字符串而非模块级常量（散落难维护、易泛名）。
 
 ## Checklist
 
 - [ ] API 测试 Epic/Feature（模块级常量）+ Story + Title + Severity + id；单测 suite/sub_suite，未混用。
 - [ ] 参数化 title 用 `{}` 或 `ids`（二选一），无 `{...}` 字面量。
-- [ ] step ≤5-7、嵌套 ≤2、命名业务化。
+- [ ] 多请求/流程用例按业务动作拆 step；单接口用例靠请求级 step（基建自动）兜底。
+- [ ] APIClient 留痕 = 请求级 step 收口 + attach 挂 step 内（非裸 attach）；用例业务 step ≤5-7、嵌套 ≤2、命名业务化。
 - [ ] attach 走项目 allure 工具（若有），未手写、未重复 attach。

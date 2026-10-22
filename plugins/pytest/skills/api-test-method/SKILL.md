@@ -35,7 +35,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 ## 三、Allure 分层标签（若项目用 allure）
 
 - API 测试：`Epic` + `Feature` + `Story`（取自 requirements 同名）；单测：`suite` + `sub_suite`，**禁混用**。
-- Title 必填语义化、Severity 必标、id 必填唯一稳定；attach 走项目工具不手写。
+- Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。
 
 ## 四、DB 只读断言（若项目接了 DB）
 
@@ -60,7 +60,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 - [pytest-ao-layer.md](references/pytest-ao-layer.md) —— AO 四层边界、依赖方向、跨层红线表。
 - [pytest-assertion.md](references/pytest-assertion.md) —— 两层断言纪律、负向直调 AO（规则四）、软断言写法。
-- [pytest-allure.md](references/pytest-allure.md) —— 分层禁混用、Title/Severity/id 必填、step/attach 约束。
+- [pytest-allure.md](references/pytest-allure.md) —— 分层禁混用、Title/Severity/id 必填、请求级 step 收口 + 业务 step 拆分、留痕走工具。
 - [pytest-model.md](references/pytest-model.md) —— 不照搬实体、Request/Response 分离、Field 约定、分组校验。
 - [pytest-db-assertion.md](references/pytest-db-assertion.md) —— DB 只读红线、两层断言、雪花 id 转 int、表名速查。
 - [pytest-test-structure.md](references/pytest-test-structure.md) —— tests/ 按 epic/feature 组织、snake_case、conftest 分层。
