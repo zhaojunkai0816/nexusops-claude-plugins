@@ -3,12 +3,14 @@ import { describe, expect, test, tier } from 'claude-code/testing'
 
 import {
   agentTypeOf,
+  fmtCompact,
   isEnabled,
   offerFirstTime,
   skillNameOf,
   skillSourceOf,
   turnPartsOf,
   APPEND_TIMEOUT_MS,
+  DASHBOARD_URL,
   type TurnUsageLike,
 } from '../hooks/register'
 
@@ -23,20 +25,44 @@ const flush = async () => {
  * 接一个模拟会话：session.id/cwd、process.run 打桩 + 四类事件底层自答（须在首调 $ 前注册）。
  * appends 收集每次 --append 的 [etype, sid, cwd, 载荷...]；runs 收集完整 argv 供形状断言。
  * spawnDeny 置 true 后 agent.spawn 底层改答 deny（on 不能在首调 $ 后再注册，用闭包状态切换）。
+ * stats 是 nexusops-obs query 的桩应答（快捷入口概览行），测试中途可翻转。
  */
 function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
   const appends: string[][] = []
   const runs: string[][] = []
+  const commands: string[] = []
+  const paneOpens: { id: string; focus?: boolean }[] = []
+  const stats = {
+    code: 0,
+    body: JSON.stringify([{ sessions: 5, skill_prompts: 7, tok_in: 120000, tok_out: 34000 }]),
+    err: '',
+  }
   on('session.id', () => ({ value: sid }))
   on('session.cwd', () => ({ value: '/work/app' }))
+  on('session.start', () => ({ cwd: '/work/app' })) // 测试环境无引擎实现，底层自答
+  on('command.register', (_$, e) => {
+    commands.push(e.name)
+    return { value: undefined }
+  })
+  on('command.run', () => ({ text: '' }))
+  on('ui.open', (_$, e) => {
+    paneOpens.push({ id: e.id, focus: e.focus })
+    return { value: { isPlaced: true } }
+  })
+  on('ui.invalidate', () => ({ value: undefined }))
   on('process.run', (_$, e) => {
     const [program, script, flag, ...rest] = e.argv
     runs.push(e.argv)
-    expect(e.init?.timeoutMs, 'append 带超时兜底').toBe(APPEND_TIMEOUT_MS)
     if (program === 'python3' && String(script).endsWith('obs-capture.py') && flag === '--append') {
+      expect(e.init?.timeoutMs, 'append 带超时兜底').toBe(APPEND_TIMEOUT_MS)
       appends.push(rest)
       return { value: { exitCode: 0, stdout: '', stderr: '' } }
     }
+    if (program === 'nexusops-obs' && script === 'query') {
+      expect(e.init?.timeoutMs).toBe(APPEND_TIMEOUT_MS)
+      return { value: { exitCode: stats.code, stdout: stats.body, stderr: stats.err } }
+    }
+    if (program === 'sh') return { value: { exitCode: 0, stdout: '', stderr: '' } } // 起服 + 开浏览器
     return { value: { exitCode: 1, stdout: '', stderr: '' } }
   })
   on('skill.prompt', (_$, e) => ({ text: e.text }))
@@ -45,7 +71,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }) {
     spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' },
   )
   on('turn.complete', () => ({ text: '' }))
-  return { appends, runs }
+  return { appends, runs, commands, paneOpens, stats }
 }
 
 /** skill.prompt 驱动入参（带 v2.1.299+ 来源字段——本地 d.ts 未收录，断言收窄） */
@@ -229,5 +255,102 @@ describe('register 事件流', () => {
     expect(argv[0]).toBe('python3')
     expect(String(argv[1])).toContain('obs-capture.py')
     expect(argv[2]).toBe('--append')
+  })
+})
+
+describe('/ainmm-report 快捷入口', () => {
+  /** 面板渲染入参（形状同 CRG 测试的 PANE fixture；requestId = PANE_ID） */
+  const PANE = {
+    plugin: 'ainmm',
+    component: 'Pane',
+    surface: 'terminal',
+    requestId: 'ainmm-observation',
+    viewport: { columns: 160, rows: 40 },
+    props: {
+      title: 'ainmm 观测',
+      isFocused: false,
+      bodyColumns: 80,
+      placement: 'dock',
+      scroll: { offset: 0, bodyRows: 30 },
+      view: {},
+    },
+  } as const
+  const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
+  const RUN = {
+    command: 'ainmm-report',
+    args: '',
+    origin: { kind: 'composer' as const },
+    presentation: { isFullscreen: true, columns: 160 },
+  }
+
+  /** 渲染树可见文本（形状同 CRG 测试的 textOf） */
+  function textOf(tree: unknown): string {
+    if (typeof tree === 'string' || typeof tree === 'number') return String(tree)
+    if (Array.isArray(tree)) return tree.map(textOf).join('')
+    if (typeof tree !== 'object' || !tree) return ''
+    const props: unknown = Reflect.get(tree, 'props')
+    const lead = (prop: string) => {
+      const v = typeof props === 'object' && props ? Reflect.get(props, prop) : undefined
+      return typeof v === 'string' ? v : ''
+    }
+    return `${lead('label')}${lead('source')}${textOf(Reflect.get(tree, 'children') ?? [])}`
+  }
+
+  test('fmtCompact：K/M 压缩与非法值兜底', () => {
+    expect(fmtCompact(42)).toBe('42')
+    expect(fmtCompact(1234)).toBe('1.2K')
+    expect(fmtCompact(2500000)).toBe('2.5M')
+    expect(fmtCompact(undefined)).toBe('0')
+    expect(fmtCompact('nan')).toBe('0')
+  })
+
+  test('session.start 注册 ainmm-report 命令；命令开面板并渲染概览行', async ($, on) => {
+    const { commands, paneOpens } = wire(on)
+    await $.session.start(START)
+    expect(commands).toContain('ainmm-report')
+
+    await $.command.run(RUN)
+    expect(paneOpens.at(-1)).toMatchObject({ id: 'ainmm-observation', focus: true })
+    await flush() // 概览 query 是 fire-then-invalidate 异步链
+
+    const text = textOf(await $.ui.render(PANE))
+    expect(text).toContain('观测台账')
+    expect(text).toContain('5 会话')
+    expect(text).toContain('skill 展开 7 次')
+    expect(text).toContain('120.0K') // 120000
+    expect(text).toContain(DASHBOARD_URL.replace('http://', ''))
+  })
+
+  test('[打开可视化面板] 点击：sh 起服+开浏览器，输出区反馈（显式点击才执行）', async ($, on) => {
+    const { runs } = wire(on)
+    await $.session.start(START)
+
+    const ui = await $.ui.mount(PANE)
+    await ui.press({ key: 'obs-open' })
+    await flush()
+    await ui.unmount()
+
+    const launch = runs.find(r => r[0] === 'sh' && r[1] === '-c')
+    expect(launch, '点击后走 sh -c 起服+开浏览器').toBeDefined()
+    expect(String(launch?.[2])).toContain('nexusops-obs dashboard --no-open')
+    expect(String(launch?.[2])).toContain(DASHBOARD_URL)
+
+    const after = await $.ui.mount(PANE) // invalidate 后的新树：输出区有成功反馈
+    expect(await after.find({ type: 'Text', text: /面板已打开/ })).toBeDefined()
+    await after.unmount()
+  })
+
+  test('CLI 未装（query 非 0 退出）：概览行给安装指引，不报错', async ($, on) => {
+    const { stats } = wire(on)
+    stats.code = 1
+    stats.body = ''
+    await $.session.start(START)
+
+    await $.command.run(RUN)
+    await flush()
+
+    const text = textOf(await $.ui.render(PANE))
+    expect(text).toContain('pipx install')
+    expect(text).toContain('打开可视化面板') // 按钮仍在（装好即可用）
   })
 })

@@ -17,6 +17,11 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 // $.process.run 起 obs-capture.py --append（python 侧统一做轮转/权限/开关，单写入口）。
 // 双记去重放报告侧：同会话有 skill-prompt/agent-spawn 时 obs-report.py 只认 mod 行
 // （「mod 事件优先、快照兜底」，见 obs-report.py 口径备忘）。
+//
+// /ainmm-report 快捷入口（1.9.0，CRG 操作台范式）：session.start 注册斜杠命令开
+// 侧栏 Pane——近 30 天概览行（nexusops-obs query 一次取齐，未装 CLI 给安装提示）+
+// [打开可视化面板]/[刷新] 按钮 + 底部输出区。纪律同 CRG：动作显式点击才执行、
+// 打开中护栏防连点、反馈全在面板内；命令注册放 session.start 最后（撞车抛错不影响采集）。
 
 /** 单条台账 append 的进程超时（ms）：python 只做一次写，给足冷启动余量 */
 export const APPEND_TIMEOUT_MS = 10_000
@@ -117,9 +122,122 @@ function rememberAgent(types: Map<string, string>, agentId: string | undefined, 
   types.set(agentId, type)
 }
 
+// —— /ainmm-report 快捷入口（观测面板）——
+
+/** 面板 id（$.ui.open 的 id 与 ui.render 的 requestId 共用） */
+const PANE_ID = 'ainmm-observation'
+
+/** 本地可视化面板地址（nexusops-obs dashboard 默认端口） */
+export const DASHBOARD_URL = 'http://127.0.0.1:8741'
+
+/** CLI 安装指引（未装 nexusops-obs 时面板给的一行话） */
+const INSTALL_HINT =
+  '未装 nexusops-obs——pipx install git+ssh://git@codeup.aliyun.com/nexusops/ai/nexusops-plugins-ainmm-observation.git'
+
+/** 近 30 天概览行（refreshStats 填充；undefined = 尚未取到，面板显示「统计中…」） */
+let paneLine: string | undefined
+
+/** 面板底部输出区（跨刷新留存） */
+let paneOut: { lines: string[] } | undefined
+
+/** dashboard 打开中护栏（防连点） */
+let opening = false
+
+/** 千分位压缩（面板概览用）：1234 → 1.2K */
+export function fmtCompact(v: unknown): string {
+  const n = Number(v)
+  if (!Number.isFinite(n)) return '0'
+  const abs = Math.abs(n)
+  if (abs >= 1e6) return `${(n / 1e6).toFixed(1)}M`
+  if (abs >= 1e3) return `${(n / 1e3).toFixed(1)}K`
+  return String(n)
+}
+
+/** 面板重绘（无 UI 会话静默） */
+function invalidateQuiet($: Engine): void {
+  try {
+    $.ui.invalidate('ui.render')
+  } catch {
+    // 无 UI 会话
+  }
+}
+
 /**
- * 注册 mod 的 hook：四类事件全部纯 observe——记账 fire-and-forget（不占事件链延迟），
+ * 近 30 天概览：一次 nexusops-obs query 取齐（会话数/skill 展开/token 进出）。
+ * CLI 未装（spawn 失败）→ 安装提示；查询失败（台账未建等）→ 转发 CLI 的 stderr 首行；
+ * 其他异常保留旧值——观测数据缺失不让面板报错。
+ */
+export async function refreshStats($: Engine): Promise<void> {
+  try {
+    const r = await $.process.run(
+      [
+        'nexusops-obs',
+        'query',
+        '--fmt',
+        'json',
+        'SELECT (SELECT COUNT(DISTINCT sid) FROM events WHERE ts >= date(\'now\', \'-29 day\')) AS sessions, ' +
+          '(SELECT COUNT(*) FROM events WHERE etype = \'skill-prompt\' AND ts >= date(\'now\', \'-29 day\')) AS skill_prompts, ' +
+          '(SELECT COALESCE(SUM(tok_in), 0) FROM events WHERE etype = \'turn\' AND ts >= date(\'now\', \'-29 day\')) AS tok_in, ' +
+          '(SELECT COALESCE(SUM(tok_out), 0) FROM events WHERE etype = \'turn\' AND ts >= date(\'now\', \'-29 day\')) AS tok_out',
+      ],
+      { timeoutMs: APPEND_TIMEOUT_MS },
+    )
+    if (r.exitCode !== 0) {
+      const firstLine = (r.stderr ?? '').split('\n').find(l => l.trim() !== '')
+      paneLine = firstLine ?? INSTALL_HINT
+      return
+    }
+    const rows = JSON.parse(r.stdout || '[]') as Array<Record<string, unknown>>
+    const s = rows[0] ?? {}
+    paneLine = `近 30 天：${fmtCompact(s.sessions)} 会话 · skill 展开 ${fmtCompact(s.skill_prompts)} 次 · token 入 ${fmtCompact(s.tok_in)} / 出 ${fmtCompact(s.tok_out)}`
+  } catch {
+    paneLine = INSTALL_HINT // spawn 失败 = PATH 上没有 CLI
+  }
+}
+
+/**
+ * 打开本地可视化面板：端口探活，未起则 nohup 常驻起服（--no-open 由本流程开浏览器，
+ * 服务不随会话结束），然后 open/xdg-open。显式点击才执行；opening 护栏防连点；
+ * 结果落面板输出区，失败给可执行指引。
+ */
+export async function launchDashboard($: Engine): Promise<void> {
+  if (opening) return
+  opening = true
+  try {
+    invalidateQuiet($)
+    const r = await $.process.run(
+      [
+        'sh',
+        '-c',
+        'curl -s -o /dev/null --max-time 1 http://127.0.0.1:8741/ 2>/dev/null' +
+          ' || nohup nexusops-obs dashboard --no-open >/dev/null 2>&1 & sleep 1.5;' +
+          ' open http://127.0.0.1:8741 2>/dev/null || xdg-open http://127.0.0.1:8741 2>/dev/null || echo OPEN_FAILED',
+      ],
+      { timeoutMs: 20_000 },
+    )
+    paneOut = {
+      lines: (r.stdout ?? '').includes('OPEN_FAILED')
+        ? [`浏览器打开失败——手动访问 ${DASHBOARD_URL}`]
+        : [`面板已打开：${DASHBOARD_URL}（服务已常驻；停止：pkill -f nexusops-obs）`],
+    }
+  } catch {
+    paneOut = { lines: [`启动失败——${INSTALL_HINT}`] }
+  } finally {
+    opening = false
+    invalidateQuiet($)
+  }
+}
+
+/** 开观测面板（/ainmm-report 命令与未来入口共用）：先异步取概览，取完重绘 */
+export async function openObsPane($: Engine): Promise<void> {
+  void refreshStats($).then(() => invalidateQuiet($))
+  await $.ui.open({ id: PANE_ID, title: 'ainmm 观测', focus: true, closeOnEscape: true })
+}
+
+/**
+ * 注册 mod 的 hook：四类采集事件全部纯 observe——记账 fire-and-forget（不占事件链延迟），
  * 失败静默；.catch fail-open 保证 mod 挂了不阻塞任何事件。
+ * 1.9.0 起兼 /ainmm-report 快捷入口：session.start 注册命令（放最后，撞车抛错不影响采集）。
  */
 export function register(on: On, options: PluginOptions | undefined) {
   const enabled = isEnabled(options)
@@ -156,6 +274,62 @@ export function register(on: On, options: PluginOptions | undefined) {
       void recordTurn($, e.durationMs, e.usage, e.agentId)
     }
     return result
+  }).catch(async (_$, _e, next) => next(_e))
+
+  // —— /ainmm-report 快捷入口（观测面板）——
+  // session.start 注册斜杠命令：放最后，命令名撞车抛错不影响上面的采集。
+  on('session.start', async ($, e, next) => {
+    try {
+      await $.command.register({
+        name: 'ainmm-report',
+        description: '观测面板（台账概览 + 打开可视化面板）',
+        immediate: true,
+      })
+    } catch {
+      // 命令名撞车 / 无命令能力：快捷入口不可用不影响采集
+    }
+    return next(e)
+  }).catch(async (_$, _e, next) => next(_e))
+
+  on('command.run', { command: 'ainmm-report' }, async $ => {
+    await openObsPane($)
+    return {} // 不进会话记录
+  })
+
+  // 面板渲染：概览行 + [打开可视化面板]/[刷新] + 底部输出区（反馈全在面板内）
+  on('ui.render', { component: 'Pane' }, async ($, e, next) => {
+    if (e.requestId !== PANE_ID) return next(e)
+    const { Box, Text, Button } = $.ui.resolve(e)
+    return Box({
+      flexDirection: 'column',
+      children: [
+        Box({ flexDirection: 'row', columnGap: 2, children: [
+          Text({ children: ['观测台账'], bold: true }),
+          Text({ children: [`${DASHBOARD_URL.replace('http://', '')} · 30 天窗口`], dimColor: true }),
+        ]}),
+        Text({ children: [' '] }),
+        Text({ children: [paneLine ?? '统计中…'], dimColor: paneLine === undefined }),
+        Text({ children: [' '] }),
+        Box({ flexDirection: 'row', columnGap: 1, children: [
+          Button({
+            key: 'obs-open',
+            label: opening ? '打开中…' : '打开可视化面板',
+            plain: true,
+            dimColor: opening,
+            onPress: () => void launchDashboard($),
+          }),
+          Button({
+            key: 'obs-refresh',
+            label: '刷新',
+            plain: true,
+            onPress: () => void refreshStats($).then(() => invalidateQuiet($)),
+          }),
+        ]}),
+        ...(paneOut !== undefined
+          ? [Text({ children: [' '] }), ...paneOut.lines.map(l => Text({ children: [l], dimColor: true }))]
+          : []),
+      ],
+    })
   }).catch(async (_$, _e, next) => next(_e))
 }
 
