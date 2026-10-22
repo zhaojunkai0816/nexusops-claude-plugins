@@ -24,6 +24,7 @@
 
 - **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm initialize 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
+- **收尾知识沉淀判断（三命令统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 提取五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/`，零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 12 个角色
@@ -74,7 +75,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，react-developer 管 React/交互/a11y。两者按 architect 的 API 契约对接。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
-- **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ tester（覆盖）。
+- **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ tester（覆盖）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
 
 ## 可选外部 skill 依赖（增强非必需）
 

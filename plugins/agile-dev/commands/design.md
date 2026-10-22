@@ -1,5 +1,5 @@
 ---
-description: 需求设计命令。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标；落点读 .claude/rules/docs-convention.md）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
+description: 需求设计命令。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标；落点读 .claude/rules/docs-convention.md），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
@@ -74,9 +74,13 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 > 呈现详设（spec design）不在本命令产——它归 dev 命令的 architect（技术侧）。本命令只到产品侧需规定稿。
 
-### 6. 输出
+### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 
-落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
+用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别过一遍本轮需求设计——用户对归属/优先级/边界的纠正拍板、reviewer 驳回原因（同类问题反复出现值得记）、PM 方案被舍弃的思路与理由。有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在输出记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
+
+### 7. 输出
+
+落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
 
 ## 执行规则
 

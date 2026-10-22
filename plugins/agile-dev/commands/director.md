@@ -1,7 +1,7 @@
 ---
-description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与 /agile-dev:design /dev 一致），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
+description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与 /agile-dev:design /dev 一致，收尾知识沉淀判断同 design/dev——ainmm Self-Improving 五类学习事件 + 重复操作识别），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
 argument-hint: "<任务描述或目标>"
-allowed-tools: Agent, Read, Write, Grep, Glob, Bash
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
 
 # /agile-dev:director —— 智能调度总入口（主会话当总监）
@@ -45,8 +45,10 @@ allowed-tools: Agent, Read, Write, Grep, Glob, Bash
    - 走过的每棒门控 verdict 齐全（product-reviewer / architect / product-spec-reviewer / code-reviewer / tester），FAIL/block 都处理过
    - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
    - 敏感路径改动（八类，同 /agile-dev:dev 风险分级人审清单）已停下等用户拍板，未默认放行
+   - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
    - 拿不准的点全在待确认点里，无臆造
-8. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径）、部署确认状态、待确认点、置信度。
+8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别过一遍本轮任务——用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作。有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
+9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、待确认点、置信度。
 
 ## 相关
 

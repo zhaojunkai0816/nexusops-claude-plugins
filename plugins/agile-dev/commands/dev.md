@@ -1,7 +1,7 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对 → 风险分级人审 + 收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy]"
-allowed-tools: Agent, Read, Write, Grep, Glob, Bash
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
 
 # /agile-dev:dev —— 技术开发（主会话编排）
@@ -77,7 +77,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 ### 7. 输出交付汇总
 
-**状态回写 + 任务结项（收尾固定步骤，未做不算交付）**：
+**状态回写 + 任务结项 + 知识沉淀判断（收尾固定步骤，未做不算交付）**：
 
 - **回写需求状态**：按本轮产物推导并回写 epic `_index.md` 三态——编码已动 → 「实现中」；product-spec-reviewer PASS + code-reviewer PASS（block 已清）+ tester Gate4 全绿 + test-coverage.md 落盘 → 「已实现」。状态锚定客观事实，原状态留 git 历史；项目无 requirements 体系则跳过。
 - **任务结项**：
@@ -86,7 +86,9 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 echo "ainmm-task-register end <specId>"
 ```
 
-各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
+- **知识沉淀判断（Self-Improving 收尾）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程）过一遍本轮交付——用户纠正、评审门拦下的问题与返工原因、Gate 报错与证伪路径、技术决策依据、重复多步操作。有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上列事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
+
+各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / tester 的 verdict）+ 落盘路径清单（区分文档库 / 工作空间）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
 
 **风险分级人审（按改动内容定档，不按提出人）**：自动化门全绿后按改动触达面定档——
 
@@ -115,6 +117,7 @@ echo "ainmm-task-register end <specId>"
 - 修复后不重审直接进下一阶段
 - 同一问题返工超 3 轮还在烧轮次、不升级问用户
 - 敏感路径改动门全绿后不等用户确认就算交付
+- 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过）
 
 ## 相关
 
@@ -123,3 +126,4 @@ echo "ainmm-task-register end <specId>"
 - 方法论：`java:java-coding-style`、`react:react-coding-method`、`vue:vue-coding-method`、`code-review:code-review-method`、`pytest:api-test-method`、`tdd:tdd-method`——dev 角色自行加载
 - 上游：`/agile-dev:design`（产定稿需规）
 - 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）
+- 知识沉淀：`ainmm:ainmm-self-improving`（收尾五类学习事件提取 + 重复操作识别的判据与落点路由真相源，收尾固定步骤调用）
