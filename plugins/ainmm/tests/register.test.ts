@@ -8,6 +8,7 @@ import {
   isEnabled,
   offerFirstTime,
   parseTaskMarker,
+  resultNotRun,
   skillNameOf,
   skillSourceOf,
   turnPartsOf,
@@ -26,10 +27,22 @@ const flush = async () => {
 /**
  * 接一个模拟会话：session.id/cwd、process.run 打桩 + 四类事件底层自答（须在首调 $ 前注册）。
  * appends 收集每次 --append 的 [etype, sid, cwd, 载荷...]；runs 收集完整 argv 供形状断言。
- * spawnDeny/toolDeny 置 true 后对应底层改答 deny（on 不能在首调 $ 后再注册，用闭包状态切换）。
+ * spawnDeny/toolDeny 是闭包开关（on 不能在首调 $ 后再注册）：deny=true 底层改答 mod 主动
+ * 拒收形状 {deny}；isError=true 改答权限拒绝形状（2026-10-22 headless spike 实测：
+ * { ref, isError: true, result: 'Error: …', text: '…' }，证据 /tmp/lifeguard-spike/out/toolcall.jsonl）。
  * stats 是 nexusops-obs query 的桩应答（快捷入口概览行），测试中途可翻转。
  */
-function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }, toolDeny = { deny: false }) {
+type DenySwitch = { deny?: boolean; isError?: boolean }
+
+/** 权限拒绝的真实形状（spike 实测；spawn 侧未实测，测试按同款构造） */
+const PERMISSION_DENIED = {
+  ref: {},
+  isError: true,
+  result: 'Error: needs approval',
+  text: 'Error: needs approval',
+}
+
+function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: DenySwitch = {}) {
   const appends: string[][] = []
   const runs: string[][] = []
   const commands: string[] = []
@@ -71,11 +84,11 @@ function wire(on: On, sid = 'sess-0001', spawnDeny = { deny: false }, toolDeny =
   })
   on('skill.prompt', (_$, e) => ({ text: e.text }))
   on('agent.offer', () => ({ isOffered: true }))
-  on('agent.spawn', () =>
-    spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' },
-  )
+  on('agent.spawn', () => (spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' })) // spawn 桩引擎只认 { model } / { deny }（isError 形状不可表达，见台账 describe 尾注）
   on('turn.complete', () => ({ text: '' }))
-  on('tool.call', () => (toolDeny.deny ? { deny: 'refused' } : { result: 'ran' })) // tool.call 底层自答（任务 marker 测试驱动用）
+  on('tool.call', () =>
+    toolDeny.deny ? { deny: 'refused' } : toolDeny.isError ? PERMISSION_DENIED : { result: 'ran' },
+  ) // tool.call 底层自答（任务 marker 测试驱动用）
   return { appends, runs, commands, paneOpens, stats, sh }
 }
 
@@ -479,6 +492,45 @@ describe('项目任务台账（1.11.0）', () => {
       ],
     ])
   })
+
+  test('resultNotRun：deny 主动拒收与 isError 权限拒绝都算未执行，成功结果不算', () => {
+    expect(resultNotRun({ deny: 'refused' })).toBe(true) // mod 主动拒收形状
+    expect(resultNotRun(PERMISSION_DENIED)).toBe(true) // 权限拒绝（spike 实测形状）
+    expect(resultNotRun({ result: 'ran' })).toBe(false)
+    expect(resultNotRun({ model: 'claude-opus-5', agentId: 'agent-1' })).toBe(false)
+    expect(resultNotRun(undefined)).toBe(true)
+    expect(resultNotRun(null)).toBe(true)
+    expect(resultNotRun('Error: x')).toBe(true) // 非对象保守视为未执行
+  })
+
+  test('marker 命令权限被拒（isError 形状）：零 emit 零状态变化（被拒不产生脏账）', async ($, on) => {
+    const toolDeny: DenySwitch = { isError: true }
+    const { appends } = wire(on, 'sessmk06', {}, toolDeny)
+    await $.session.start(START)
+    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register start t-iserr 被拒任务"' })
+    await $.turn.complete(TURN({ usage: USAGE })) // 活跃任务未被置位：turn 无归账键
+    await flush()
+    expect(appends.filter(a => a[0] === 'task-start')).toEqual([])
+    expect(appends.filter(a => a[0] === 'turn')).toEqual([
+      [
+        'turn',
+        'sessmk06',
+        '/work/app',
+        'dur=5300',
+        'in=1200',
+        'out=340',
+        'cache_r=45000',
+        'cache_w=800',
+        'model=claude-opus-5',
+        'agent=-',
+      ],
+    ])
+  })
+
+  // spawn 权限拒绝（isError 形状）不可经桩驱动：测试引擎对 agent.spawn 桩只认
+  // { model } / { deny } 两种应答，isError 形状被拒收（HooksError: no implementation）。
+  // 防御覆盖由 resultNotRun 单测（isError → true）承担；运行时判定与 marker 的
+  // isError 用例同款（resultNotRun）。
 
   test('已有显式活跃任务时 spawn 不发兜底；deny 的 spawn 也不发', async ($, on) => {
     const spawnDeny = { deny: false }

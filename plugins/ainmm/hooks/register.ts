@@ -162,6 +162,20 @@ export function commandOf(e: unknown): string | undefined {
   return undefined
 }
 
+/**
+ * 「未执行」判定——被拒/报错的调用不产生任何台账副作用。
+ * 形状依据（2026-10-22 headless spike 实测，证据 /tmp/lifeguard-spike/out/toolcall.jsonl）：
+ * 权限被拒的 tool.call，next(e) 返回 `{ ref, isError: true, result: 'Error: <文案>', text: '<文案>' }`
+ * ——不是 `{ deny }`；`{deny: reason}` 是 mod 主动拒收（handler 返回值）的形状，权限拒绝走
+ * isError；tool.check 层则是 `{ decision: 'ask', reason }`。spawn 的权限拒绝确切形状未实测，
+ * isError 判定系防御性同款。非对象/undefined/null 一律视为未执行（保守：宁不记不脏记）。
+ */
+export function resultNotRun(result: unknown): boolean {
+  if (result === null || typeof result !== 'object') return true
+  const r = result as { deny?: unknown; isError?: unknown }
+  return 'deny' in r || !!r.isError
+}
+
 // —— 模块级状态（跨事件共享；validate 要求 $ 只传给模块顶层函数）——
 
 /** agentId → subagent 类型（agent.spawn 的 next 结果带回 agentId，turn.complete 归型用） */
@@ -346,12 +360,12 @@ export function register(on: On, options: PluginOptions | undefined) {
     return next(e)
   }).catch(async (_$, _e, next) => next(_e))
 
-  // 子代理真实启动（deny 不记）；next 结果带回 agentId，登记归型映射。
-  // 兜底注册（1.11.0）：本会话无活跃任务时建 auto-<sid8> 任务（显式注册到达后覆盖接管；
-  // deny / sid 拿不到不建——宁缺毋滥，该轮如实归「未关联」）。
+  // 子代理真实启动（被拒不记——deny 或 isError，见 resultNotRun）；next 结果带回 agentId，
+  // 登记归型映射。兜底注册（1.11.0）：本会话无活跃任务时建 auto-<sid8> 任务（显式注册到达后
+  // 覆盖接管；被拒 / sid 拿不到不建——宁缺毋滥，该轮如实归「未关联」）。
   on('agent.spawn', async ($, e, next) => {
     const result = await next(e)
-    if (enabled && result !== undefined && !('deny' in result)) {
+    if (enabled && !resultNotRun(result)) {
       rememberAgent(agentTypes, result.agentId, e.subagentType)
       void recordSpawn($, e.subagentType, result.model)
       if (activeTask === null) {
@@ -383,13 +397,13 @@ export function register(on: On, options: PluginOptions | undefined) {
 
   // 项目任务显式注册（1.11.0）：交付链命令 echo 的 marker 经 Bash 到达，解析后代发
   // task-start/task-end（mod 持有真实 sid/cwd/sid_full，命令本身零副作用、转录可审计）。
-  // observe：next 直通在后；deny 纪律同 agent.spawn——被拒的命令没执行，marker 不产生
-  // 任何副作用（TODO 真机待验证 tool.call 被拒时 result 的 deny 形状，暂按 spawn 同款处理）；
-  // 解析失败静默忽略（脏 marker 不产生脏账）；整体 try/catch fail-open。
+  // observe：next 直通在后；未执行判定（deny/权限拒绝 isError，形状见 resultNotRun doc 与
+  // spike 证据）——被拒的命令没执行，marker 不产生任何副作用；解析失败静默忽略（脏 marker
+  // 不产生脏账）；整体 try/catch fail-open。
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const result = await next(e)
     try {
-      if (enabled && result !== undefined && !('deny' in result)) {
+      if (enabled && !resultNotRun(result)) {
         const cmd = commandOf(e)
         if (cmd !== undefined && cmd.includes(TASK_MARKER)) {
           const m = parseTaskMarker(cmd)
@@ -413,7 +427,10 @@ export function register(on: On, options: PluginOptions | undefined) {
   // —— /ainmm-report 快捷入口（观测面板）——
   // session.start 注册斜杠命令：放最后，命令名撞车抛错不影响上面的采集。
   // 顺带清任务台账活跃状态（mod 实例即会话级，新会话起跑无活跃任务——兜底判定/turn 归账的干净起点）。
-  on('session.start', async ($, e, next) => {
+  // 带 { cwd: /.*/ } matcher（cwd 是 SessionStartInput 必有字段，正则全匹配=行为等价裸注册）：
+  // 官方规则同一事件无 matcher 每插件只能注册一次，1.12.0 起本插件由 lifeguard.ts 单模块
+  // 宿主装载、session.start 存在第二路消费的可能——matcher-ful 声明保证多路 hook 合法共存。
+  on('session.start', { cwd: /.*/ }, async ($, e, next) => {
     activeTask = null
     try {
       await $.command.register({
