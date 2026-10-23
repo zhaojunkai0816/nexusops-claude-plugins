@@ -2,11 +2,11 @@
 name: autotest-loop
 description: >
   覆盖率驱动的自动化补测闭环方法论（原 jacoco-autotest-loop）：本地 nexusops-autotest-loop-cli CLI 的 store/analyze/suggest/diff
-  循环、ROI 排队补测、.autotest-loop/ 工作区（config/rounds/台账）。当用户要「按覆盖率补测、
-  补测闭环、AI 反哺补测、autotest-loop」，或提到 coverage.db、.autotest-loop、补测轮次时使用。
-  产出 .exec（单元/运行时/jar/Docker 采集）→ jacoco:jacoco；CLI 命令细节 → autotest:autotest-loop-cli。
-  首次进仓先初始化完整 .autotest-loop/。不要用于：agent/Maven 采集接入与 ratchet 门禁（jacoco:jacoco 管）、
-  一次性查看覆盖率报告（autotest:autotest-loop-cli report 即可）。
+  循环、ROI 四区分级排队、.autotest-loop/ 工作区（config/rounds/台账）；双链驱动——单元轮（单测口径）与接口轮（真栈运行时合并口径）。
+  当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元测试/接口测试补全、单测与接口测试边界、双口径」，或提到
+  coverage.db、.autotest-loop、补测轮次时使用。产出 .exec（单元/运行时/jar/Docker 采集）→ jacoco:jacoco；CLI 命令细节 →
+  autotest:autotest-loop-cli。首次进仓先初始化完整 .autotest-loop/。不要用于：agent/Maven 采集接入与 ratchet 门禁（jacoco:jacoco 管）、
+  一次性查看覆盖率报告（autotest:autotest-loop-cli report 即可）、接口用例设计本身（autotest:api-test-method 管）。
 user-invocable: false
 ---
 
@@ -53,8 +53,22 @@ LOOP_SCRIPTS="$AUTOTEST_PLUGIN/skills/autotest-loop/scripts"
 然后**立刻**改 `config.yaml`，钉死本仓相对路径（由当前仓自行填写，本 skill 不提供样例路径）。
 
 细读 [references/methodology.md](references/methodology.md) + [references/project-dir.md](references/project-dir.md)。  
+单元/接口测试分层判定 → [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)。  
 如何挂 agent / 单元·运行时·jar·Docker 出 `.exec` → **`jacoco:jacoco`**。  
 CLI flags → **`autotest:autotest-loop-cli`**。
+
+## 双链驱动：单元轮与接口轮
+
+loop 驱动两种测试轮型，**靠 label 前缀分账，勿混同一分析 label**（单元产物与长驻进程 dump 混账 = 台账污染）：
+
+| 轮型 | label 前缀 | 覆盖率来源 | 回答的问题 | 补测动作 |
+| --- | --- | --- | --- | --- |
+| **单元轮** | `unit-<id>` | 各栈单测跑测产出（`mvn test` exec / vitest istanbul JSON） | 红了之后**定位有多快**（开发内环信号） | 按缺口补单测 |
+| **接口轮** | `autotest-<id>` | 接口自动化真栈跑测 → 运行时覆盖 dump（容器 JVM agent） | 行为**是否已被上下层夹住**（质量信号） | 接口用例按 AC 扩充（→ `autotest:api-test-method`） |
+
+- 两种轮型共用下方 One round 骨架，仅 exec 来源与 label 不同；缺口属于哪一层由**测试分层边界**定（→ [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)）。
+- **合并口径高 ≠ 单测冗余**：接口流量合并口径说明行为被夹住，但接口红了要往下分层定位、跑一轮要起栈——单元口径的价值是内环反馈速度 + 审计出示 + 钉高价值分支。
+- 同源硬约束不变：exec 与 classfiles 必须同一次构建（接口轮 = agent 与 classfiles 同源，store 校验 0 mismatch 才算同源成立）。
 
 ## CLI vs MCP
 
@@ -86,7 +100,8 @@ CLI flags → **`autotest:autotest-loop-cli`**。
 ## Rules
 
 - Tooling = **local CLI**（MCP 可选）  
-- `suggest` 不写代码；翻源码看 `linesMissed`  
+- `suggest` 是**弱信号**：枚举/常量 `<clinit>`、纯 DTO、生成代码不是测试任务——翻源码定性后再排队（四区分级见 methodology.md §4）  
+- 迭代终止四选一：达目标线 / 边际成本超限 / 豁免清单确认 / suggest 弱信号枯竭——不恋战  
 - 默认排除 mismatch；失配靠同源重测  
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  
