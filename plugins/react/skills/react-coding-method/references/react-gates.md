@@ -25,7 +25,7 @@ feature-based 组织合规、样式/API 放置合规、不违反踩坑清单（[
 
 ## 前端可视化验证（交互确认）
 
-需要前端 `dev` 起 + 后端在跑。**起服务的编排**（单/多服务器启停 + 端口就绪等待）用 `autotest:ui-test-method` 的 `scripts/with_server.py`（先 `--help` 当黑盒用）；验证时先等 `networkidle` 再查 DOM。**优先用浏览器工具走真实交互**（项目内 `/playwright-cli`、Playwright MCP / chrome-devtools MCP，按项目实际可用工具），确认：
+需要前端 `dev` 起 + 后端在跑。**起服务的编排**（单/多服务器启停 + 端口就绪等待）用 `autotest:playwright-ui-autotest` 的 `scripts/with_server.py`（先 `--help` 当黑盒用）；验证时先等 `networkidle` 再查 DOM。**优先用浏览器工具走真实交互**（项目内 `/playwright-cli`、Playwright MCP / chrome-devtools MCP，按项目实际可用工具），确认：
 
 - 主题切换无样式塌陷（若项目多主题）
 - 表格宽屏填满不滚、窄屏横滚且首末列固定（按项目表格组件实际）

@@ -113,7 +113,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/references/
 - 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
   - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
-  - `autotest:api-test-method` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
+  - `autotest:pytest-api-autotest` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
 
 知识库建设全文见 [skills/ainmm-knowledge/references/](skills/ainmm-knowledge/references/)（`ainmm:ainmm-knowledge` skill——可自动加载，`/ainmm:initialize` 2.6 / `/ainmm:reorg` 用户确认需要知识库结构后命令读其 references）：
 - [general-docs-layout.md](skills/ainmm-knowledge/references/general-docs-layout.md) —— 既有知识库发现与遵循（wiki/散文档/独立文档仓/仓库即知识库）+ 证据驱动推导装配 + 先例词表四组 + 单仓/工作区落位 + 创建动作

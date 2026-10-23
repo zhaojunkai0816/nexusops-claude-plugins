@@ -1,8 +1,3 @@
----
-name: hooks-and-reporting
-description: pytest-bdd hooks（场景/步骤级 7 个 + apply_tag 定制 tag→mark）、Cucumber JSON 报告、Gherkin 终端输出。pytest-bdd skill 的 reference。
----
-
 # hooks 与报告
 
 > 蒸馏自 pytest-bdd 源码（hooks.py / plugin.py / reporting.py / cucumber_json.py / gherkin_terminal_reporter.py）。写 conftest 做定制（severity 映射、跳过策略、自动留痕）或接 CI 报告时读。
@@ -20,7 +15,16 @@ description: pytest-bdd hooks（场景/步骤级 7 个 + apply_tag 定制 tag→
 | `pytest_bdd_step_func_lookup_error(..., exception)` | 步骤文本找不到定义 | 缺 step 的报告化（比裸报错友好） |
 
 - 参数里的 `feature` / `scenario` / `step` 是解析对象：`.name`、`.tags`、`.keyword`、`.line_number` 可用——按 tag/名字做逻辑不用解析 nodeid 字符串。
-- 团队现状：`@smoke` → Allure severity 的映射走的是 pytest 原生 `pytest_collection_modifyitems` + `get_closest_marker("smoke")`（tag 已自动变 mark，见 SKILL.md）；上面这套 hook 是更细粒度的补充，需要步骤级/场景级动作时再上。
+- 团队现状：`@smoke` → Allure severity 映射走 pytest 原生 `pytest_collection_modifyitems`（tag 已自动变 mark），需要 severity 映射时在 BDD 所在目录 conftest 加：
+
+```python
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if item.get_closest_marker("smoke"):
+            item.add_marker(allure.severity(allure.severity_level.CRITICAL))
+```
+
+- 上面 7 个 hook 是比 marker 更细粒度的补充，需要步骤级/场景级动作时再上。
 
 ## tag → mark 的接管：`pytest_bdd_apply_tag`
 
@@ -61,4 +65,4 @@ pytest -v --gherkin-terminal-reporter
 
 - 只影响 BDD 用例的 hook/marker 逻辑 → BDD 所在目录的 conftest（`tests/scenario/conftest.py` 或 feature 的 `scenario/conftest.py`）。
 - 全局报告类（cucumberjson 配置在 CLI/ini）不受 conftest 影响。
-- 注意仓库规则：session 级 fixture 只在根 conftest 定义，BDD 目录 conftest 只放 BDD 专属逻辑（[pytest-test-structure.md](../../api-test-method/references/pytest-test-structure.md)）。
+- 注意仓库规则：session 级 fixture 只在根 conftest 定义，BDD 目录 conftest 只放 BDD 专属逻辑（[structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」）。

@@ -95,7 +95,7 @@
 ## 4. 与覆盖率闭环（autotest-loop）的关系
 
 - **补测轮判层**：缺口落在哪一层 → 按 §1 决策树定补测手段 → 四区分级排优先级（见 [methodology.md](methodology.md) §4）
-- **接口用例扩充**按 AC 走（`autotest:api-test-method`）；入口层契约补全走本文件 §3
+- **接口用例扩充**按 AC 走（`autotest:pytest-api-autotest`）；入口层契约补全走本文件 §3
 - **期望去重**：这条期望在下层单测或接口自动化里没有重复（§5 checklist）
 
 ## 5. 落地 Checklist

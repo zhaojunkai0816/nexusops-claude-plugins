@@ -18,15 +18,9 @@ user-invocable: false
 **Out（方法论）**：排队补测与验收 → **autotest:autotest-loop**。  
 **Out**：任何具体业务仓、平台 Job、推送凭证规程——不在本 skill。
 
-## 安装
+## 执行 CLI（裸命令优先）
 
-```text
-/plugin install autotest@nexusops-plugins
-```
-
-更新后执行 `/plugin marketplace update` 并重启会话。
-
-**执行 CLI（裸命令优先）**：插件启用即把插件根 `bin/` 挂上 Bash PATH——直接裸命令（优先内置 CLI，与 skill 版本绑定）：
+插件启用即把插件根 `bin/` 挂上 Bash PATH——直接裸命令（优先内置 CLI，与 skill 版本绑定）：
 
 ```bash
 nexusops-autotest-loop-cli --version

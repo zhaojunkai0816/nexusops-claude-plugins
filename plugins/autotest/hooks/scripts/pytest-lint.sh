@@ -8,8 +8,8 @@
 # 无命中无输出),恒 exit 0。
 # 档位纪律(与 java/react/devops 同构,0.4.1 起):团队约定浓度高/误报面大的规则(P01 allure 注解、
 # P09 200 判成功、P10 目录连字符、P11 Model 基类)用 W 档注入提醒不强制;确定性高的才 B 档强修。
-# 规则来源:skills/api-test-method/references/ 下 pytest-allure / pytest-ao-layer /
-# pytest-assertion / pytest-test-structure / pytest-pitfalls 的机械可查项;
+# 规则来源:skills/pytest-api-autotest/references/ 下 allure-rules / structure-rules /
+# assertion-rules / pytest-pitfalls 的机械可查项;
 # 语义类规则(用例设计/断言充分性/step 拆分粒度……)仍靠 skill,不在本脚本。
 #
 # 用法:

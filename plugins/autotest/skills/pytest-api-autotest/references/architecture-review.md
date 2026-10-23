@@ -1,13 +1,6 @@
----
-name: pytest-ao-architecture-reviewer
-description: 审查测试代码是否符合 AO 四层架构（AO/Service/Factory/Model）。当用户要「审查测试代码架构/检查 service/ao/factory 写得对不对/看分层边界/审查这段测试代码」时使用。给可逐项勾选的审查清单（signal → 验证 → 失败症状），按 P0/P1/P2 分级。模板与修法查 autotest:pytest-api-dev，规则详见 autotest:api-test-method 的 references。 不要用于：写接口测试用例（查 autotest:pytest-api-dev）、通用代码审查（查 code-review:code-review-method）。
-paths:
-  - "**/*.py"
----
+# architecture-review —— AO 四层架构合规审查（审查形态）
 
-# pytest-ao-architecture-reviewer —— 架构合规审查
-
-审查代码是否符合 AO 四层架构。只给**可勾选的清单**（signal → 验证 → 失败症状），模板照 `autotest:pytest-api-dev` 抄，规则红线详见 [pytest-ao-layer.md](../api-test-method/references/pytest-ao-layer.md)。
+审查代码是否符合 AO 四层架构。只给**可勾选的清单**（signal → 验证 → 失败症状），模板照 [dev-workflow.md](dev-workflow.md) 抄，规则红线详见 [structure-rules.md](./structure-rules.md)「一」。
 
 ## 分级约定（对齐仓库 P0/P1/P2 哲学）
 
@@ -19,7 +12,7 @@ paths:
 
 1. **定位层**：先判断被审文件属于 Model / AO / Factory / Service / Fixture 哪一层（看目录）。
 2. **逐项过清单**：按下表逐条验证，记录命中的级别。
-3. **查反模式**：逐条对照 [pytest-ao-layer.md](../api-test-method/references/pytest-ao-layer.md) 的跨层红线表（本 skill 不复制该表）。
+3. **查反模式**：逐条对照 [structure-rules.md](./structure-rules.md)「一」的跨层红线表（本 skill 不复制该表）。
 4. **跨层一致性**：依赖方向、命名、Allure 标签是否贯通。
 
 ## Model 层审查
@@ -91,12 +84,12 @@ paths:
 
 | 失败类别 | 修法参照 |
 | --- | --- |
-| 任何 P0 跨层红线 | 对照 [pytest-ao-layer.md](../api-test-method/references/pytest-ao-layer.md) 对应红线条目的「说明」列改 |
-| Model 层不合规 | 按 `autotest:pytest-api-dev`「步骤 2」模板重写（继承基类、Field 约定、docstring） |
-| AO / Factory / Service 结构不对 | 按 `autotest:pytest-api-dev`「步骤 4 / 步骤 5」模板重写 |
-| fixture 装配不对 | 按 `autotest:pytest-api-dev`「步骤 5」fixture 三件套补齐 |
-| 断言纪律不对 | 对照 [pytest-assertion.md](../api-test-method/references/pytest-assertion.md) 规则一/规则四 |
-| Allure 标签不对 | 按 `autotest:pytest-api-dev`「三、Allure 装饰与报告」速查表补 |
+| 任何 P0 跨层红线 | 对照 [structure-rules.md](./structure-rules.md)「一」对应红线条目的「说明」列改 |
+| Model 层不合规 | 按 [dev-workflow.md](dev-workflow.md)「步骤 2」模板重写（继承基类、Field 约定、docstring） |
+| AO / Factory / Service 结构不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 4 / 步骤 5」模板重写 |
+| fixture 装配不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 5」fixture 三件套补齐 |
+| 断言纪律不对 | 对照 [assertion-rules.md](./assertion-rules.md) 规则一/规则四 |
+| Allure 标签不对 | 按 [dev-workflow.md](dev-workflow.md)「三、Allure 装饰与报告」速查表补 |
 
 ## 输出格式建议
 

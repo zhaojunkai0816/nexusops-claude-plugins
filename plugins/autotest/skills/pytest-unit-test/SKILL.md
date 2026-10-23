@@ -1,6 +1,6 @@
 ---
 name: pytest-unit-test
-description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖率集成。当用户要「给 utils 写单测/测纯逻辑工具/加覆盖率/配 pytest-cov/看覆盖率」，或提到 unit_tests/pytest-cov/coverage/--cov/suite/sub_suite 时使用。API 接口测试开发查 `autotest:pytest-api-dev`，方法论总纲查 `autotest:api-test-method`。单测放顶层 unit_tests/（不触发 session 级 fixture/后端），用 suite/sub_suite 分层。 不要用于：接口测试（查 autotest:pytest-api-dev）、BDD 场景测试（查 autotest:pytest-bdd）、Java 单测（查 java:junit）。
+description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖率集成。当用户要「给 utils 写单测/测纯逻辑工具/加覆盖率/配 pytest-cov/看覆盖率」，或提到 unit_tests/pytest-cov/coverage/--cov/suite/sub_suite 时使用。API 接口测试开发查 `autotest:pytest-api-autotest`，方法论总纲查 `autotest:pytest-api-autotest`。单测放顶层 unit_tests/（不触发 session 级 fixture/后端），用 suite/sub_suite 分层。 不要用于：接口测试（查 autotest:pytest-api-autotest）、BDD 场景测试（查 autotest:pytest-bdd）、Java 单测（查 java:junit）。
 paths:
   - "**/*.py"
 ---
@@ -15,7 +15,7 @@ paths:
 
 | 测 | 不测 |
 | --- | --- |
-| `utils/`（或等价基础设施包）纯逻辑：断言辅助 / fake 数据 / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染 | API 接口测试（→ `autotest:pytest-api-dev`） |
+| `utils/`（或等价基础设施包）纯逻辑：断言辅助 / fake 数据 / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染 | API 接口测试（→ `autotest:pytest-api-autotest`） |
 | API 客户端的纯函数：结果解析 / 是否重试 / token 刷新 / 脱敏辅助 | 业务流程测试（`tests/scenario/`，查 `autotest:pytest-bdd`） |
 | 通用 model 的语义（如结果对象的字段语义） | 需要真后端的链路（AO/Service 联网） |
 
@@ -108,6 +108,6 @@ pytest unit_tests/ --cov --cov-fail-under=80
 - [ ] Allure 用 suite/sub_suite + 中文 title；无 api/flow marker。
 - [ ] 覆盖率只在 `unit_tests/` 开 `--cov`。
 
-## 参考真实产物
+## 落地方式
 
-- 参考项目内既有 `unit_tests/` 产物（如两层断言 + 路径解析、假 HTTP 响应解析、上下文协议用例），按本 skill 范式镜像被测模块组织。
+项目特化（被测模块清单、既有 `unit_tests/` 的组织与范式）由 agent 运行时 Grep 项目现状——已有单测目录则镜像其组织，没有则按本 skill 三范式从零起。

@@ -6,7 +6,7 @@
 #   <插件>/skills/autotest-loop/scripts/cli-from-config.sh suggest [--top 5]
 #   <插件>/skills/autotest-loop/scripts/cli-from-config.sh archive analyze|suggest   # 把 stdout 写入 rounds/
 # 额外 CLI 参数原样追加；可用环境变量覆盖:
-#   AUTOTEST_LOOP_LABEL  AUTOTEST_LOOP_EXEC  AUTOTEST_LOOP_DB  JACOCO_BIN
+#   AUTOTEST_LOOP_LABEL  AUTOTEST_LOOP_EXEC  AUTOTEST_LOOP_DB  AUTOTEST_LOOP_BIN（旧名 JACOCO_BIN 兼容）
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -47,14 +47,14 @@ cfg_classfiles() {
   ' "$CFG"
 }
 
-JACOCO_BIN="${JACOCO_BIN:-}"
-if [[ -z "$JACOCO_BIN" ]]; then
+CLI_BIN="${AUTOTEST_LOOP_BIN:-${JACOCO_BIN:-}}"   # 旧名 JACOCO_BIN 兼容
+if [[ -z "$CLI_BIN" ]]; then
   if [[ -x "$PLUGIN_ROOT/bin/nexusops-autotest-loop-cli" ]]; then
-    JACOCO_BIN="$PLUGIN_ROOT/bin/nexusops-autotest-loop-cli"
+    CLI_BIN="$PLUGIN_ROOT/bin/nexusops-autotest-loop-cli"
   elif command -v nexusops-autotest-loop-cli >/dev/null 2>&1; then
-    JACOCO_BIN="$(command -v nexusops-autotest-loop-cli)"
+    CLI_BIN="$(command -v nexusops-autotest-loop-cli)"
   else
-    echo "找不到 nexusops-autotest-loop-cli — 设 JACOCO_BIN 或检查 autotest 插件安装" >&2
+    echo "找不到 nexusops-autotest-loop-cli — 设 AUTOTEST_LOOP_BIN 或检查 autotest 插件安装" >&2
     exit 1
   fi
 fi
@@ -97,21 +97,21 @@ case "$CMD" in
       echo "没有任何可用 classfiles" >&2
       exit 1
     fi
-    exec "$JACOCO_BIN" store "$EXEC" "${CF_ARGS[@]}" --label "$LABEL" --db "$DB" "$@"
+    exec "$CLI_BIN" store "$EXEC" "${CF_ARGS[@]}" --label "$LABEL" --db "$DB" "$@"
     ;;
   analyze|suggest|history|trend)
-    exec "$JACOCO_BIN" "$CMD" --label "$LABEL" --db "$DB" "$@"
+    exec "$CLI_BIN" "$CMD" --label "$LABEL" --db "$DB" "$@"
     ;;
   show|diff)
     # show/diff 参数因命令而异，只注入 --db；label 由调用方传
-    exec "$JACOCO_BIN" "$CMD" --db "$DB" "$@"
+    exec "$CLI_BIN" "$CMD" --db "$DB" "$@"
     ;;
   archive)
     KIND="${1:-}"
     shift || true
     case "$KIND" in
       analyze|suggest)
-        "$JACOCO_BIN" "$KIND" --label "$LABEL" --db "$DB" --format json "$@" | archive_out "$KIND"
+        "$CLI_BIN" "$KIND" --label "$LABEL" --db "$DB" --format json "$@" | archive_out "$KIND"
         ;;
       *)
         echo "usage: $0 archive analyze|suggest [--top N]" >&2

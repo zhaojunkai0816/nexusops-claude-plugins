@@ -31,6 +31,6 @@ nexusops-autotest-loop-cli diff <baseline> <new> [--db] --format json
 nexusops-autotest-loop-cli trend [--db] [--prefix] [--pattern] [--last N] --format json
 ```
 
-## MCP
+## MCP（可选）
 
-Configure `node …/mcp/server.mjs`. Relative paths resolve against MCP process cwd (set to the app under test).
+MCP 形态由 npm 全局包附带提供（`npm i -g nexusops-autotest-loop-cli` 后按包内 README 配置 `report_coverage` / `store_coverage` / `analyze_coverage` / `suggest_tests` / `diff_coverage` / `trend_coverage` / `history_builds` / `show_coverage`）；插件内置 `bin/` 只提供 CLI，闭环不依赖 MCP。相对路径相对 MCP 进程 cwd（指向被测仓根）。

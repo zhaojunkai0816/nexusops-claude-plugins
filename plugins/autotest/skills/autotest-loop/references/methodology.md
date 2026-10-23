@@ -42,12 +42,8 @@
 
 ### 3.0 双口径与 label 前缀（勿混账）
 
-| 口径 | label 前缀 | exec 来源 | 回答的问题 |
-| --- | --- | --- | --- |
-| **纯单测口径** | `unit-<id>` | 各栈单测跑测产物（单测框架挂采集：Maven Surefire exec / vitest istanbul JSON） | 红了之后**定位有多快**（内环反馈信号） |
-| **单元+自动化合并口径** | `autotest-<id>` | 接口自动化真栈运行时 dump（容器 JVM agent；OFF/enabled 多栈态取并集） | 行为**是否已被上下层夹住**（质量信号） |
+单元轮 label 前缀 `unit-<id>`、接口轮 `autotest-<id>`——**勿混同一分析 label**（单元产物与长驻进程 dump 混账 = 台账污染）。轮型定义、口径价值与补测动作见 SKILL.md「双链驱动」表，此处不重复。
 
-- 合并口径高 ≠ 单测冗余——价值定位（内环速度/审计出示/钉高价值分支）见 SKILL.md「双链驱动」。
 - 工作区 `config.yaml` 保持其默认档位语义（如接口轮档 4），另一轮型用 `AUTOTEST_LOOP_LABEL` / `AUTOTEST_LOOP_EXEC` 环境变量覆盖，**不改 config 默认值**。
 
 ### 3.1 检查清单
@@ -92,11 +88,8 @@ suggest 只做结构化推断、不写代码；必须翻源码看 `linesMissed` 
 5. **AC 对照**：新测试类文头注明对应 story AC / 业务规则条目号，对不上任何 AC/规则的「覆盖型测试」退回
 6. **豁免纪律**：只允许防御性不可达（注释自证）与生成代码/纯数据载体两类；禁「难测所以豁免」式兜底豁免
 
-## 5. 插件分工（jacoco 采集在隔壁插件）
+## 5. 插件分工
 
-| | **jacoco:jacoco** | **autotest:autotest-loop-cli** | **autotest:autotest-loop**（本 skill） |
-| --- | --- | --- | --- |
-| 内容 | 安装；单元/运行时/jar/Docker 采集；Maven HTML；ratchet | 解析 / suggest / diff | 循环、ROI、验收、`.autotest-loop` |
-| 命令 | agent / `mvn test` | `nexusops-autotest-loop-cli …` | `cli-from-config.sh` 等同套 CLI |
+采集（`jacoco:jacoco`）/ CLI（`autotest:autotest-loop-cli`）/ 闭环（本 skill）三方分工见 SKILL.md「插件分工」表，不在此重复。
 
 平台推送与 Job 规程 → 各仓自有文档，不进本插件。

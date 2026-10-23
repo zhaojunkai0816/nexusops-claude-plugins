@@ -14,24 +14,24 @@
 | --- | --- | --- |
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（门控同 design/dev），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
-| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门；`--test` 加测试补全——tester 补测设计 → general-agent 落接口/UI/BDD e2e 测试码 → tester 复核） |
+| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门；`--test` 加测试补全——tester 一体补测（单元/接口/UI/BDD e2e 分层：设计+落码+自验）+ Gate4 收口） |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
 /agile-dev:design 这个需求帮我出规范需规 --pms 2
-/agile-dev:dev story-user-login --stack all --test   # --test：加测试补全（接口/UI/BDD e2e 落码）
+/agile-dev:dev story-user-login --stack all --test   # --test：加测试补全（单元/接口/UI/BDD e2e 落码）
 ```
 
-- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。dev 带 `--test` 时测试补全（tester 补测设计 → general-agent 落码 → tester 复核）也是链内环节；不带则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
+- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。dev 带 `--test` 时测试补全（tester 一体补测：设计+落码+自验）也是链内环节；不带则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm initialize 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
 - **收尾知识沉淀判断（三命令统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 提取五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/`，零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
-- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer / vue-developer / tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。tester 双模式：覆盖核对保持只读产出报告（靠纪律），补测模式落码需 Write（不禁工具）。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
-## 12 个角色
+## 13 个角色
 
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
-| [general-agent](agents/general-agent.md) | 通用代理（兜底执行者） | `@agile-dev:general-agent` | 兜底：大代码库搜索（代码/配置/模式，CRG 图谱优先）/ 多文件分析（理解系统架构）/ 跨文件取证的复杂问题调研 / 多步任务执行 / 无专职开发代理的编码兜底（Java/React 之外的语言、脚本、配置改动）。任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时用它；**只调研执行不做判定**，落到专职角色则指路 |
+| [general-agent](agents/general-agent.md) | 通用代理（兜底执行者） | `@agile-dev:general-agent` | 兜底：大代码库搜索（代码/配置/模式，CRG 图谱优先）/ 多文件分析（理解系统架构）/ 跨文件取证的复杂问题调研 / 多步任务执行 / 无专职开发代理的编码兜底（各栈 developer 与 tester 落码之外的语言、脚本、配置改动）。任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时用它；**只调研执行不做判定**，落到专职角色则指路 |
 | [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则+非目标），多个 PM 分头出方案供对比 |
 | [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 用户视角梳理、交互设计、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
@@ -41,7 +41,7 @@
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量。两段式评审第二段（工程质量） |
-| [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对、用例设计/补测设计（接口/UI/BDD e2e 分层）、跑 pytest（Gate4） |
+| [tester](agents/tester.md) | 测试工程师 | `@agile-dev:tester` | AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层），全程遵循 autotest-loop 机制（判层/双链口径/ROI/防退化门）、跑 pytest（Gate4） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
 ## 用法
@@ -66,7 +66,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 角色分工边界
 
-- **general-agent 是兜底不是抢活**：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定——调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/React 业务代码），如实指路，不硬扛；Java/React 之外没有专职开发代理的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
+- **general-agent 是兜底不是抢活**：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定——调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/React/Vue 业务代码/要落测试码），如实指路，不硬扛；专职开发代理（java/react/vue-developer、tester 补测落码）之外没有匹配的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
 - **总监是命令、design/dev 是固定链路直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（门控语义与 design/dev 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design、/agile-dev:dev 是用户跳过总监路由、直入固定链路的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，dev 链由主会话编排（按 architect 的方案与分工调度 developers）。

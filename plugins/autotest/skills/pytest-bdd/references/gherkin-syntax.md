@@ -1,8 +1,3 @@
----
-name: gherkin-syntax
-description: Gherkin 语法在 pytest-bdd 中的完整支持——Feature/Background/Scenario Outline（多表+tag）/Rule/Datatable/Docstring/多语言。pytest-bdd skill 的 reference。
----
-
 # Gherkin 语法支持（pytest-bdd 实现版）
 
 > pytest-bdd 实现的是 Gherkin 官方规范的**子集 + 若干扩展**。写 feature 文件前过一遍这张能力地图，别按 Cucumber 全集想象。蒸馏自 pytest-bdd 源码（gherkin-official 解析器）与官方文档。

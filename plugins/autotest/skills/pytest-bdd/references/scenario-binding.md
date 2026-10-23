@@ -1,8 +1,3 @@
----
-name: scenario-binding
-description: 场景绑定与收集——@scenario 手动 / scenarios() 批量、python_files 收集前提、feature 路径三层解析、代码生成（pytest-bdd generate / --generate-missing / migrate）。pytest-bdd skill 的 reference。
----
-
 # 场景绑定与收集机制
 
 > 蒸馏自 pytest-bdd 源码（scenario.py / generation.py / scripts.py）。回答三件事：场景怎么绑定成测试、feature 文件去哪找、缺的代码怎么生成。

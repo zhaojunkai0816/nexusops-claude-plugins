@@ -1,13 +1,8 @@
----
-name: pytest-allure
-description: Allure 报告硬约束——分层标签（API 用 Epic/Feature/Story、单测用 suite/sub_suite、禁混用）、Title 必填语义化、Severity 必标、请求级 step 由 APIClient 基建收口、多请求用例必拆业务 step、留痕走工具不手写。操作做法查 autotest:pytest-api-dev 的「三、Allure 装饰与报告」节。
----
-
 # Allure 报告规范（硬约束）
 
-> 本规则是「必须 / 禁止」；操作（装饰器速查、生成查看）查 `autotest:pytest-api-dev` 的「三、Allure 装饰与报告」节。
+> 本规则是「必须 / 禁止」；操作（装饰器速查、生成查看）查 `autotest:pytest-api-autotest` 的「三、Allure 装饰与报告」节。
 > **基建类名约定**：下文 `allure_utils` / `apply_common_allure_labels` / `attach_json` 等为项目 allure 工具，其他项目按等价基建替换——agent 运行时 Grep 项目现有 allure 工具确认，不假设项目有某个工具。
-> 关联：测试目录组织见 [pytest-test-structure.md](pytest-test-structure.md)；四层边界见 [pytest-ao-layer.md](pytest-ao-layer.md)。
+> 关联：测试目录组织与四层边界见 [structure-rules.md](structure-rules.md)。
 
 ## 核心原则
 
@@ -17,7 +12,7 @@ description: Allure 报告硬约束——分层标签（API 用 Epic/Feature/Sto
 
 ## 规则一：分层标签禁混用
 
-> Epic / Feature / Story **取自 requirements 文档同名**（epic / feature / story 的中文名），与测试目录三者同名——见 [pytest-test-structure](pytest-test-structure.md)。
+> Epic / Feature / Story **取自 requirements 文档同名**（epic / feature / story 的中文名），与测试目录三者同名——见 [structure-rules.md](structure-rules.md)「三」。
 
 | 测试类型 | 用 | 位置 |
 | --- | --- | --- |

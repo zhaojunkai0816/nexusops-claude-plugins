@@ -1,8 +1,3 @@
----
-name: step-definitions
-description: step 定义全机制——step 即 fixture、四种 parser 与 converters、target_fixture、复用 fixture 作 step、conftest 共享 step、程序化生成 step。pytest-bdd skill 的 reference。
----
-
 # step 定义机制（given / when / then / step）
 
 > 蒸馏自 pytest-bdd 源码（steps.py / scenario.py）。核心心智模型：**step 定义就是 pytest fixture**——`@given/@when/@then` 把函数注册成 fixture，场景执行时按步骤文本找到它注入调用。

@@ -6,13 +6,11 @@
 
 ### 1. pytest 接口测试（AO 四层 + lint hook）
 
-**方法论与实操 skill**（`api-test-method` 是 hidden 总纲 + 全插件路由中心，规则硬约束单一真相源在它的 references）：
+**方法论与实操 skill**（`pytest-api-autotest` 是 hidden 接口测试一体 skill——总纲 + 开发全流程 + 架构审查三合一，规则硬约束单一真相源在它的 references）：
 
 | Skill | 用途 |
 | --- | --- |
-| `api-test-method` | 方法论总纲：AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4；references 7 份（ao-layer / assertion / db-assertion / model / allure / test-structure / pitfalls——pitfalls 为 `ainmm:initialize` 的陷阱骨架契约） |
-| `pytest-api-dev` | 接口测试开发全流程：搭四层基建（AO/Service/Factory/Model + fixture）→ 八步推导法设计用例（从后端校验链反推正/负/批量/边界）→ Allure 装饰与报告；references 4 份接口类型指引（write-ops / state-toggle / query / field-validation） |
-| `pytest-ao-architecture-reviewer` | 架构合规审查清单（signal→验证→失败症状），P0/P1/P2 分级 + 修法指向 |
+| `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲（AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4）+ 开发全流程（搭四层基建 → AC 映射+八步推导法设计用例 → Allure 装饰与报告；需求侧 AC 先行 / 实现侧存量补测双入口）+ 架构合规审查（P0/P1/P2 可勾选清单 + 修法指向）；references 7 份（规则库 4：structure-rules 架构与目录（四层+建模+tests 组织三合一）/ assertion-rules 断言纪律（响应两层+DB 只读二合一）/ allure-rules 报告规范 / pytest-pitfalls 陷阱骨架——文件名是 `ainmm:initialize` 跨插件契约不改；开发 2：dev-workflow 全流程 + case-design 用例设计一文件四节（写操作/状态切换/查询/字段校验）；审查 1：architecture-review） |
 | `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/scenario/` 目录、step_defs 免 test_ 前缀、tag 自动变 mark、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
@@ -35,9 +33,9 @@
 
 档位判据：依赖项目采用前提（P01/P11）或与本次编辑无因果（P10）的用 **W** 提醒不强拦；确定性高的团队约定（P02-P08/P12）**B** 强修（exit 2 反馈给 Claude 即时修复，非阻塞）。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净或仅 W、1=有 B 红线）。
 
-### 2. Playwright UI 自动化（ui-test-method + with_server.py）
+### 2. Playwright UI 自动化（playwright-ui-autotest + with_server.py）
 
-`ui-test-method`（纯方法论，Claude 写 UI 测试场景自动加载）：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / 稳定性与 flaky 排查 / 失败分类 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
+`playwright-ui-autotest`（纯方法论，Claude 写 UI 测试场景自动加载；原 ui-test-method）：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / 稳定性与 flaky 排查 / 失败分类 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
 
@@ -67,14 +65,10 @@
 
 ```bash
 nexusops-autotest-loop-cli --version
-nexusops-autotest-loop-cli report <exec> --classfiles <dir> --format json
 nexusops-autotest-loop-cli analyze --by-exec <exec> --classfiles <dir> --top 10 --format json
-nexusops-autotest-loop-cli suggest --by-exec <exec> --classfiles <dir> --top 10 --format md
-nexusops-autotest-loop-cli diff <before> <after> --format json   # 正 DELTA = 后者更高
-nexusops-autotest-loop-cli trend --last 10 --format json
 ```
 
-命令全集与 MCP 配置见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
+命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
 
 ## 安装与启用
 
@@ -90,7 +84,7 @@ nexusops-autotest-loop-cli trend --last 10 --format json
 
 ```text
 plugins/autotest/
-├── bin/nexusops-autotest-loop-cli   # CLI 入口（bash 包装，四 skill 共用）
+├── bin/nexusops-autotest-loop-cli   # CLI 入口（bash 包装，全部 skill 共用）
 ├── lib/nexusops-autotest-loop-cli.jar  # vendored fat jar 2.0.0（更新见 lib/README.md）
 ├── lib/README.md
 ├── hooks/
@@ -99,14 +93,12 @@ plugins/autotest/
 │   └── scripts/                     # pytest lint：总入口 + rules/ 一规则一文件（P01-P12 + _lib.sh）
 ├── tests/register.test.ts           # mod 测试（claude plugin test）
 ├── tsconfig.json                    # mod 类型检查基座
-├── scripts/with_server.py           # 本地多服务器编排（ui-test-method 配套）
+├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
-    ├── api-test-method/             # 接口方法论总纲 + 路由中心（references 7 份）
-    ├── pytest-api-dev/              # 接口实操全流程（references 4 份类型指引）
-    ├── pytest-ao-architecture-reviewer/
+    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查（references 7 份，主题命名：structure/assertion/allure/pitfalls + workflow/case-design/review）
     ├── pytest-bdd/                  # Gherkin 业务流程测试（references 4 份）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
-    ├── ui-test-method/              # Playwright UI 方法论（+ local-app-verification ref）
+    ├── playwright-ui-autotest/      # Playwright UI 方法论（+ local-app-verification ref）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     └── autotest-loop-cli/           # CLI 用法（references/cli-commands.md）
 ```
@@ -127,8 +119,8 @@ plugins/autotest/
 
 | 原插件 / skill | 版本 | 现命名空间 |
 | --- | --- | --- |
-| pytest 插件全部（5 skills + lint hook） | 1.2.0 | `autotest:api-test-method` / `autotest:pytest-api-dev` / `autotest:pytest-ao-architecture-reviewer` / `autotest:pytest-bdd` / `autotest:pytest-unit-test` |
-| playwright 插件全部（ui-test-method + with_server.py） | 1.0.1 | `autotest:ui-test-method` |
+| pytest 插件全部（5 skills + lint hook） | 1.2.0 | `autotest:pytest-api-autotest`（api-test-method + pytest-api-dev + ao-architecture-reviewer 三合一）/ `autotest:pytest-bdd` / `autotest:pytest-unit-test` |
+| playwright 插件全部（ui-test-method + with_server.py） | 1.0.1 | `autotest:playwright-ui-autotest` |
 | jacoco 插件的 jacoco-autotest-loop（连 bin/lib/mod 组件） | — | `autotest:autotest-loop`（驾驶舱 `/jacoco-loop` 随迁） |
 | jacoco 插件的 jacoco-cli | — | `autotest:autotest-loop-cli` |
 | 命令名 nexusops-jacoco | — | `nexusops-autotest-loop-cli` |

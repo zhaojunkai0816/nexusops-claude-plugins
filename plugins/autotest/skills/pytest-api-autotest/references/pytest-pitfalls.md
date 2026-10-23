@@ -1,7 +1,7 @@
 # pytest 陷阱清单
 
-> api-test-method skill 的踩坑 reference：AI 写 pytest 测试易踩的陷阱。每条 `❌ 错误 → ✅ 正确 → 为什么`。
-> 接口测试方法论（AO 四层 / 两层断言 / Allure / DB 断言 / Model / Gate4）详见 `autotest:api-test-method` SKILL 正文与本 skill 其他 references。
+> pytest-api-autotest skill 的踩坑 reference：AI 写 pytest 测试易踩的陷阱。每条 `❌ 错误 → ✅ 正确 → 为什么`。
+> 接口测试方法论（AO 四层 / 两层断言 / Allure / DB 断言 / Model / Gate4）详见 `autotest:pytest-api-autotest` SKILL 正文与本 skill 其他 references。
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/pitfalls/pytest-pitfalls.md`，不在此。
 
 ## 目录 / 包名
@@ -9,19 +9,19 @@
 ### pytest 测试目录禁用连字符
 - ❌ `tests/epic-workspace-management/`（连字符）放 `__init__.py` 或建模块级 conftest
 - ✅ `tests/epic_workspace_management/`（**下划线**，合法 Python 包名，对应 requirements kebab 名）
-- **为什么**：连字符不是合法 Python 包名，pytest 按包导入报 `ModuleNotFoundError`。下划线才能 `__init__.py` + 模块级 conftest。用例组织详见 [pytest-test-structure.md](pytest-test-structure.md)。
+- **为什么**：连字符不是合法 Python 包名，pytest 按包导入报 `ModuleNotFoundError`。下划线才能 `__init__.py` + 模块级 conftest。用例组织详见 [structure-rules.md](structure-rules.md)「三」。
 
 ## 断言强度
 
 ### 断言过弱——只断「有响应」或「成功」
 - ❌ `assert resp is not None` / 只 `check_success(result)`
 - ✅ 断具体业务契约：`check_field_equals(result, "data.records.0.status", 0)`、`check_msg_contains(result, "不能为空")`
-- **为什么**：只断成功的用例在接口删字段、返回错数据时照样绿——等于没测。查询用例尤其要断结构契约（见 `autotest:pytest-api-dev` 的 query 指引）。
+- **为什么**：只断成功的用例在接口删字段、返回错数据时照样绿——等于没测。查询用例尤其要断结构契约（见 `autotest:pytest-api-autotest` 的 query 指引）。
 
 ### 失败 message 用精确等
 - ❌ `check_msg(result, "用户名长度必须在2到20之间")`
 - ✅ `check_msg_contains(result, "长度")` / `check_msg_matches(result, r"长度.*2.*20")`
-- **为什么**：后端 message 常带动态片段（插入值/时间）且随文案调整漂移，精确等让用例集体变红。断言纪律详见 [pytest-assertion.md](pytest-assertion.md)。
+- **为什么**：后端 message 常带动态片段（插入值/时间）且随文案调整漂移，精确等让用例集体变红。断言纪律详见 [assertion-rules.md](assertion-rules.md)。
 
 ## 稳定性
 

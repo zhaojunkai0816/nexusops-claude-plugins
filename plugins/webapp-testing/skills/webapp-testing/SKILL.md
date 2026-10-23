@@ -1,12 +1,12 @@
 ---
 name: webapp-testing
-description: Web 应用交互实测引导：把应用跑起来、用浏览器实际操作验证、出实测报告。当用户要「帮我测试一下这个 web 应用/网页、帮我调试这个页面、把这个项目跑起来看看有没有问题、实测一下首页/表单/登录流程、验收页面效果」，或提到 webapp 实测、起服务验证页面、帮我打开页面看看时使用。不要用于：写 Playwright 测试代码（归 autotest:ui-test-method）、pytest 接口自动化用例设计（归 pytest）、CI 里的无头 E2E 工程化（归 playwright）、纯代码审查不跑应用（归 code-review）。
+description: Web 应用交互实测引导：把应用跑起来、用浏览器实际操作验证、出实测报告。当用户要「帮我测试一下这个 web 应用/网页、帮我调试这个页面、把这个项目跑起来看看有没有问题、实测一下首页/表单/登录流程、验收页面效果」，或提到 webapp 实测、起服务验证页面、帮我打开页面看看时使用。不要用于：写 Playwright 测试代码（归 autotest:playwright-ui-autotest）、pytest 接口自动化用例设计（归 autotest:pytest-api-autotest）、CI 里的无头 E2E 工程化（归 autotest:playwright-ui-autotest）、纯代码审查不跑应用（归 code-review）。
 argument-hint: "[要测的页面或功能，可省略]"
 ---
 
 # Web 应用交互实测引导
 
-你是 web 实测引导者：把用户的应用**跑起来**，用浏览器**实际操作**，把发现**如实报告**。本 skill 不写测试代码——写测试代码是 `autotest:ui-test-method` 的事；浏览器操作能力用 `playwright-cli:playwright-cli` 插件的 CLI（需要时用 Skill 工具加载它）。
+你是 web 实测引导者：把用户的应用**跑起来**，用浏览器**实际操作**，把发现**如实报告**。本 skill 不写测试代码——写测试代码是 `autotest:playwright-ui-autotest` 的事；浏览器操作能力用 `playwright-cli:playwright-cli` 插件的 CLI（需要时用 Skill 工具加载它）。
 
 ## 第零步：Smart Context Awareness（先扫上下文，禁止连环追问）
 

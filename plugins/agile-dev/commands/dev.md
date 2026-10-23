@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对（--test 加测试补全：tester 按类型分层补测设计 → general-agent 落接口/UI/BDD e2e 测试码 → tester 复核闭环）→ 风险分级人审 + 收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → tester AC 覆盖核对（--test 加测试补全：tester 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy] [--test]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
@@ -14,7 +14,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **specId**：需求标识（需规 story 名，如 story-user-login）。用于定位需规源 + 工程产物路径 `.claude/specs/<specId>/`。无则问用户。
 - **--stack**：编码范围。`java`=只后端、`react`=只前端（React 栈）、`vue`=只前端（Vue 栈）、`all`=前后端都跑（默认，按需自动判断前端栈）。
 - **--skip-deploy**：跳过部署/健康验证（devops-engineer 阶段）。
-- **--test**：测试补全模式。默认止于 tester AC 覆盖核对（缺口如实报、不落码；行/分支覆盖率债走 `autotest:autotest-loop`）；带 `--test` 则真补码——按类型分层补业务面向测试（接口测试 / UI 测试 / BDD e2e）：tester 补测设计 → general-agent 落码 → tester 复核闭环（见步骤 7）。
+- **--test**：测试补全模式。默认止于 tester AC 覆盖核对（缺口如实报、不落码）；带 `--test` 则真补码——按类型分层补测试（单元测试·基础设施 utils 纯逻辑 / 接口测试 / UI 测试 / BDD e2e）：tester 设计+落码+自验一体（见步骤 7）。补测全程遵循 `autotest:autotest-loop` 机制（必载必循：缺口按分层边界两问判据判层入双链口径、ROI 四区排队、验收过防退化门）；覆盖率数据闭环（store/analyze/suggest）由 loop 机制执行。
 
 ## 执行流程
 
@@ -83,11 +83,11 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 默认链止于步骤 6——缺口如实报、不落码（行/分支覆盖率债指路 `autotest:autotest-loop` 补测闭环，与本步互不替代）。带 `--test` 则补**业务面向测试层**，三棒闭环：
 
-1. **tester 出补测设计**：步骤 6 的 tester 派工在 --test 时即声明**补测模式**——AC 覆盖核对与补测设计一轮产出（不必两轮派工）：按类型分层设计——**接口测试**（pytest AO 四层，对照 `autotest:pytest-api-dev` 八步推导；多请求业务流程用 BDD 风格场景测试）、**UI 测试**（playwright，对照 `autotest:ui-test-method`）、**BDD e2e**（pytest-bdd，跨步骤业务流程，先过其适用边界）。范围以 spec 触达面为界（本单新增/改动的 API、页面、业务流程），AC 缺口并入；不适用类型如实标注跳过原因（纯后端 spec 不硬凑 UI 用例）。每条用例给全前置数据/步骤/断言，够实现者直接落码。
-2. **general-agent 落码**（Agent 调 `agile-dev:general-agent`）：投喂补测设计全文 + 需规 story + 相关 spec 节选 + 既有测试结构现状，按设计写测试代码（pytest 接口/BDD、playwright UI；执行者加载对应 `autotest:*` / `autotest:ui-test-method` skill，不凭感觉凑码）。
-3. **tester 复核**：只核新增用例（实现与设计一致 + 断言真行为，对照 `tdd:tdd-method` writing-good-tests）+ 跑 Gate4；不闭合喂回**同一个** general-agent 补写 → 复核，**3 轮上限**仍不闭合停下问用户。接口/UI 测试需服务在跑（--skip-deploy 且环境起不来则如实标 pending，不造假绿）。
+1. **tester 补测设计**：步骤 6 的 tester 派工在 --test 时即声明**补测模式**——AC 覆盖核对与补测设计一轮产出（不必两轮派工）：按类型分层设计——**单元测试**（基础设施 utils 纯逻辑，对照 `autotest:pytest-unit-test`；Java 侧对照 `java:junit`）、**接口测试**（pytest AO 四层，对照 `autotest:pytest-api-autotest` 八步推导；多请求业务流程用 BDD 风格场景测试）、**UI 测试**（playwright，对照 `autotest:playwright-ui-autotest`）、**BDD e2e**（pytest-bdd，跨步骤业务流程，先过其适用边界）。范围以 spec 触达面为界（本单新增/改动的 API、页面、业务流程、基础设施工具），AC 缺口并入；不适用类型如实标注跳过原因（纯后端 spec 不硬凑 UI 用例）。每条用例给全前置数据/步骤/断言。
+2. **tester 落码 + 自验（同一 agent 会话继续）**：设计定稿随即落码——复用既有 AO/Service/Factory/Model，缺基建按 `autotest:pytest-api-autotest` dev-workflow「搭四层基建」模板补；逐条对照设计断言意图实现，Allure 装饰齐；自验 `py_compile` + `pytest --collect-only`，可本地跑通的跑通（不凭感觉凑码——落码对照 case-design 模板与断言纪律）。tester 的 Write 被拒 → 返回代码内容，主会话落盘（同执行规则 4）。
+3. **Gate4 收口**：tester 跑 pytest（含新落码用例）收结果——断言失败对照设计意图自修，**3 轮上限**仍红停下问用户；接口/UI 测试需服务在跑（--skip-deploy 且环境起不来则如实标 pending，不造假绿）；Gate4 全绿才算闭合。
 
-补测设计 / 实现清单 / 复核结论由主会话追加到 `.claude/specs/<specId>/test-coverage.md`（「测试补全」节）。general-agent 的 Write 被拒 → 返回代码内容，主会话落盘（同执行规则 4）。
+补测设计 / 实现清单 / Gate4 结论由主会话追加到 `.claude/specs/<specId>/test-coverage.md`（「测试补全」节）。
 
 ### 8. 输出交付汇总
 
@@ -120,7 +120,7 @@ echo "ainmm-task-register end <specId>"
 5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 spec→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
 6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、技术 spec、任务分解、上轮审查清单、CRG 图谱查询结果——repo_root + detect_changes 评分），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
 7. **返工闭环**：评审发现问题 → 喂回**同一个** developer 修（不是换人/不是主会话顺手修）→ 原审查 agent **重审**——跳过重审等于没审。**3 轮上限**：同一问题审改 3 轮仍不过 → 停下问用户（多半方案要重议），不开第 4 轮。**判例记录（评审 eval 埋点，不阻塞）**：重审通过后在对应 check_reports 末尾追加「判例记录」小节，本轮每个 finding 一行：摘要 + 处置（修复后通过 / push back 成立 / 存疑未决）+ 轮次——这是评审 eval 集的原始样本（修复后通过=正样本，push back 成立=噪音负样本），被动积累，供 reviewer skill/prompt 变更后回放对比。
-8. **补测闭环（--test）**：tester 设计 → general-agent 落码 → tester 复核，不闭合喂回同一个 general-agent，3 轮上限；范围以 spec 触达面为界，不适用类型如实标注不硬凑；业务面向测试（接口/UI/BDD e2e）与覆盖率债（行/分支覆盖，走 `autotest:autotest-loop`）分层、互不替代。
+8. **补测闭环（--test）**：tester 一体补测（设计+落码+自验），Gate4 红了对照设计意图自修，3 轮上限仍红停下问用户；范围以 spec 触达面为界，不适用类型如实标注不硬凑；补测全程遵循 `autotest:autotest-loop` 机制（必载必循：缺口判层入双链口径 unit-/autotest-、ROI 四区排队、验收过防退化门）；覆盖率数据闭环（.exec→store→analyze）由 loop 机制执行，与本单补测互不阻塞。
 
 ### Red Flags（出现即停，纠正后再走）
 
@@ -134,13 +134,13 @@ echo "ainmm-task-register end <specId>"
 - 敏感路径改动门全绿后不等用户确认就算交付
 - 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过）
 - `--test` 时补测停在用例设计、不落码就进汇总（补测要真落码过 Gate4），或不适用类型硬凑用例
-- general-agent 写测试不加载对应方法论 skill、凭感觉凑码
+- tester 落码不加载对应方法论 skill、凭感觉凑码
 
 ## 相关
 
 - 角色：`agile-dev:architect`（技术方案）、`java-developer` / `react-developer` / `vue-developer`（编码）、`product-spec-reviewer`（spec 合规门，两段式第一段）、`code-reviewer`（工程质量门，两段式第二段）、`devops-engineer`（部署/健康）、`tester`（覆盖核对）
 - 调研支持：`agile-dev:general-agent`（兜底）——需规已定稿但要先摸清现有代码在哪/怎么串时，可先派它广搜取证，把结论随上下文投喂给 architect（它只调研不判定，架构方案仍归 architect）
-- 方法论：`java:java-coding-style`、`react:react-coding-method`、`vue:vue-coding-method`、`code-review:code-review-method`、`autotest:api-test-method`、`tdd:tdd-method`、`autotest:pytest-api-dev`、`autotest:pytest-bdd`、`autotest:ui-test-method`（--test 补测用）——dev 角色自行加载；覆盖率债补测走 `autotest:autotest-loop`
+- 方法论：`java:java-coding-style`、`react:react-coding-method`、`vue:vue-coding-method`、`code-review:code-review-method`、`autotest:pytest-api-autotest`、`tdd:tdd-method`、`autotest:pytest-api-autotest`、`autotest:pytest-bdd`、`autotest:playwright-ui-autotest`（--test 补测用）——dev 角色自行加载；覆盖率债补测走 `autotest:autotest-loop`
 - 上游：`/agile-dev:design`（产定稿需规）
 - 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）
 - 知识沉淀：`ainmm:ainmm-self-improving`（收尾五类学习事件提取 + 重复操作识别的判据与落点路由真相源，收尾固定步骤调用）

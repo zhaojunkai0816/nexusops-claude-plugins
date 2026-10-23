@@ -1,10 +1,10 @@
 # 本地应用验证（服务器编排 + 侦察-行动）
 
-> ui-test-method SKILL.md 的联调场景 reference：要**起本地服务看真实页面/跑自动化**时用——多服务器生命周期、侦察-行动模式、networkidle 陷阱。素材源自 Apache-2.0 webapp-testing skill 蒸馏。
+> playwright-ui-autotest SKILL.md 的联调场景 reference：要**起本地服务看真实页面/跑自动化**时用——多服务器生命周期、侦察-行动模式、networkidle 陷阱。素材源自 Apache-2.0 webapp-testing skill 蒸馏。
 
 ## 一、服务器生命周期（scripts/with_server.py）
 
-本插件自带编排脚本（`<插件根>/scripts/with_server.py`；**插件根解析**：本 reference 位于 `<插件根>/skills/ui-test-method/references/`，插件根即其**上三级目录**，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`）：起一个或多个服务 → 等端口就绪 → 跑你的命令 → 结束后统一清理。**先 `--help` 再用**（脚本当黑盒调，不读源码——防上下文污染）。
+本插件自带编排脚本（`<插件根>/scripts/with_server.py`；**插件根解析**：本 reference 位于 `<插件根>/skills/playwright-ui-autotest/references/`，插件根即其**上三级目录**，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`）：起一个或多个服务 → 等端口就绪 → 跑你的命令 → 结束后统一清理。**先 `--help` 再用**（脚本当黑盒调，不读源码——防上下文污染）。
 
 ```bash
 # 单服务：前端 dev server

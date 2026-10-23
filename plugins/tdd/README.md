@@ -22,7 +22,7 @@ TDD（测试驱动开发）方法论原子 skill。借鉴 Superpowers 的 test-d
 
 - Java JUnit5 单测 → `java:junit`
 - pytest 基础设施单测 → `autotest:pytest-unit-test`
-- Playwright UI 测试 → `autotest:ui-test-method`
+- Playwright UI 测试 → `autotest:playwright-ui-autotest`
 - 覆盖率 → `jacoco` / `pytest-cov`
 
 项目特化（测什么/不测什么、分层）由这些插件与 agent 运行时 Grep 项目现状决定，本 skill 不假设。

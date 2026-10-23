@@ -1,0 +1,326 @@
+# 用例设计指引（按接口类型：写操作 · 状态切换 · 查询 · 字段校验）
+
+> 八步推导法（见 [dev-workflow.md](dev-workflow.md)「二」）定下用例集后，按当前接口类型选读本文件对应节。每节独立成主题，互不依赖；跨节公共纪律（负向直调 AO、动态 message 用 contains、自建自清）不重复，见各节内指向。
+
+## 一、写操作（新增 / 修改 / 删除）
+
+> 适用：`@PostMapping` / `@PutMapping` 写入类接口。本节管写操作**特有契约**（重复/唯一性、不存在 id、批量、乐观锁）；字段级校验矩阵见「四」。
+
+### 用例集模式
+
+- [ ] 正向：走 Service 建一条，验业务终态（能查回、字段对）。
+- [ ] 字段参数化：每个校验注解一组参数（矩阵见「四」）。
+- [ ] 重复/唯一性：建一条再建同唯一键，期望失败（见下）。
+- [ ] 不存在 id：改/删不存在的 id，测后端实际契约（报错 or 静默成功）。
+- [ ] 批量契约：`List<Entity>` 入参的取首/整批/空列表。
+- [ ] 乐观锁 `ver`（若实体带）：ver 不匹配期望失败。
+
+### 字段参数化（指向「四」）
+
+字段级「校验注解 → 参数组 → 期望」矩阵是字段校验的单一真相源，见「四」映射表（含 `@NotBlank`/`@Size`/`@Email`/`@Positive` 等）与基线+篡改方法。写操作场景套用要点：
+
+- 参数组只测**注解声明过的边界**——后端没声明校验的字段进 skip 策略（「四」的 skip 策略节）。
+- 负向**直调 AO**（不走 Service）：
+
+```python
+@pytest.mark.parametrize(
+    ("desc", "username"),
+    [("空字符串", ""), ("纯空格", "   ")],
+    ids=["empty", "blank"],
+)
+@allure.title("创建用户：username 非空校验——{desc}")
+def test_create_username_invalid(self, user_ao, user_factory, desc, username):
+    request = user_factory.build_create_request(username=username)
+    result = user_ao.create(request)          # 负向直调 AO
+    check_failed(result)
+    check_msg_contains(result, "用户名")
+```
+
+### 重复 / 唯一性
+
+- 建一条 → 再建同唯一键（同 username / 同 code）→ 期望失败，断「已存在」语义 code。
+- **陷阱：唯一索引含软删标志**。若后端唯一索引是 `(username, deleted)` 且删除是**物理删**，软删后同值可再建；若索引不含 `deleted` 而删除是软删（`deleted=1` 仍在表里），**同值重建会撞唯一索引返回 500**。先用 DB 断言或 Grep 后端 DDL 确认索引构成，再决定期望值——别凭感觉写「应该能重建」。
+- 唯一性冲突的 message 常是数据库异常透传（不带业务 code），这类用 `xfail(strict=False)` 或只断失败。
+
+### 不存在 id
+
+- 修改/删除不存在的 id（如 `999999999`）：
+  - 后端有校验 → 期望失败 + 「不存在」语义 code。
+  - 后端无校验（update 影响 0 行也返回成功）→ **测实际契约**：断成功 + DB 断言确认没写进脏数据。写用例前 grep 后端 Service 确认走哪条路。
+
+### 批量契约（`List<Entity>` 入参）
+
+后端批量接口的实际行为三种可能，grep 实现确认后测**实际行为**：
+
+| 后端实现 | 契约 | 用例 |
+| --- | --- | --- |
+| 循环逐条处理 | 整批生效 | 传 2 条验 2 条都生效 |
+| `selectByIds(...).get(0)` / `list.get(0)` | **只处理首元素** | 传 2 个 id 验只有第一个被改（这是契约不是 bug 时记入用例注释） |
+| 先校验再全删 | 原子性 | 传「1 个存在 + 1 个不存在」验整批失败（若后端如此） |
+
+- 空列表 `[]`：期望失败（多数后端 `@NotEmpty` 拦）或静默成功——测实际契约。
+
+### 乐观锁 `ver`（若实体带）
+
+- 流程：查详情拿 `ver` → 携带正确 `ver` 修改 → 成功且 `ver+1`。
+- 并发语义：旧 `ver` 再改一次 → 期望失败（「数据已被修改」类 code）。
+- 缺 `ver` / `ver=-1`：测后端实际行为（有的框架当作无条件更新——这是**契约漏洞**，用例如实记录并标注）。
+
+### 断言选择速查
+
+- 正向 → Service（隐式硬断言）+ 终态查询断言。
+- 负向 → 直调 AO + `check_failed(code)` + `check_msg_contains`（动态 message 禁精确等）。
+- 落库终态（软删/审计字段）→ DB 只读断言（见 [assertion-rules.md](assertion-rules.md)「二」）。
+
+### ❌ 反例 / ✅ 正例
+
+- ❌ 负向用例走 Service（被 Service 内硬断言挡掉，测不到负向契约）。
+  ✅ 直调 AO 拿失败响应再软断言。
+- ❌ 参数化只测非法值不测边界合法值（`@Size(min=2)` 只测 1）。
+  ✅ min-1 失败 + min/max 通过双侧都测。
+- ❌ 批量接口只传单元素（测不出取首/整批契约差异）。
+  ✅ 至少一组多元素用例验证批量语义。
+
+## 二、状态切换（启用 / 禁用 / 发布 / 归档）
+
+> 适用：改变实体状态的接口（`updateStatus` / `enable` / `disable` / `publish` 等）。状态切换的坑集中在**批量语义、幂等、前置状态**三点。
+
+### 用例集模式
+
+- [ ] 正向切换：建数据 → 切换 → 验终态（status 变了）。
+- [ ] 幂等：同一状态再切一次 → 测后端实际契约（成功 or 报「已处于该状态」）。
+- [ ] 前置状态：从「不该能切的状态」发起切换 → 测后端是否拦截。
+- [ ] 批量切换：多 id 的实际批量语义（见下「selectByIds.get(0) 陷阱」）。
+- [ ] 不存在 id：切换不存在的 id → 按后端实际契约断言。
+
+### 核心陷阱：`selectByIds.get(0)`（只处理首元素）
+
+后端批量状态切换常见实现：
+
+```java
+// 后端 Service 疑似实现
+entity = selectByIds(idList).get(0);   // ← 只取第一个
+entity.setStatus(target);
+updateById(entity);
+```
+
+**测试要做的**：传 2 个 id，断言**只有第一个被切换**（第二个 status 不变）。这是「测后端实际契约」而非「测理想行为」——如果团队判定这是 bug，用例先按实际行为断言并标 `@allure.issue` 关联缺陷；修复后再翻期望值。
+
+```python
+def test_disable_batch_only_first(self, user_service, user_ao, user_factory):
+    with allure.step("建两个启用用户"):
+        id_a = user_service.create()["id"]
+        id_b = user_service.create()["id"]
+    with allure.step("批量禁用两个 id"):
+        user_ao.update_status([int(id_a), int(id_b)], 0)   # 直调 AO（契约验证不走 Service 假设）
+    with allure.step("断言批量语义：只有首个被禁用"):
+        check_field_equals(user_ao.get_by_id(id_a), "status", 0)
+        check_field_equals(user_ao.get_by_id(id_b), "status", 1)   # 未被切换
+```
+
+> 先 grep 后端确认批量实现（`get(0)` / 循环 / 流式），按实际语义写期望值。
+
+### 幂等（重复切换）
+
+- 已禁用再禁用：后端可能①静默成功（幂等设计）②报「已禁用」业务错。两种都是合法契约——grep 后端有没有前置状态校验，按实际断言。
+- 已禁用再启用再禁用：状态往返一轮，验终态正确（防「状态机单向」实现）。
+
+### 前置状态依赖（按确定性分类处理）
+
+「草稿才能发布」「启用才能归档」这类**前置状态校验**属于八步法第 4 步的**状态依赖**类：
+
+- 断言只到「失败」（`check_failed`），**不硬等 message**——前置状态文案跨环境最不稳。
+- 构造非法前置状态的方式：直接用 AO 绕过业务流把数据拧到非法状态（如直调删除接口制造「已删除再启用」），比凑业务路径快。
+
+### 状态断言：选 API 还是 DB
+
+| 场景 | 断言手段 |
+| --- | --- |
+| 详情/列表接口**返回** status | API 断言（`check_field_equals(path, "status", 0)`），首选 |
+| 切换接口返回体**不含**新状态 | 切换后再查详情断终态（两步） |
+| status 与软删/审计字段联动（禁用同时 `deleted=1`？） | DB 只读断言（见 [assertion-rules.md](assertion-rules.md)「二」） |
+| 怀疑「响应说成功但库里没改」 | DB 断言兜底验证（API 不可信场景） |
+
+### 数据清理
+
+状态切换用例会把数据拧到中间态——收尾 `finally` 里删除自建数据，别把「已禁用」残留给后续用例当前置（下个用例假设「新建即启用」会被污染）。
+
+### ❌ 反例 / ✅ 正例
+
+- ❌ 批量切换只传 1 个 id（永远测不出 get(0) 陷阱）。
+  ✅ 多元素用例断言每个 id 的实际终态。
+- ❌ 幂等用例硬等「已禁用」message（状态依赖文案，跨环境不稳）。
+  ✅ `check_failed` 只断失败。
+- ❌ 切换后只断响应 success 不验终态。
+  ✅ 再查详情/DB 断 status 实际变了。
+
+## 三、查询（分页 / 列表 / 详情 / 标量）
+
+> 适用：只读接口。查询接口没有「负向业务校验」主战场，重心在**结构契约、边界、空结果**。
+
+### 用例集模式
+
+- [ ] 有数据正向：预置 ≥1 条匹配数据，断结构 + total。
+- [ ] 无匹配：断空结果契约（`total == 0` + 空 records，**不是报错**）。
+- [ ] 过滤条件参数化：每个过滤字段「命中 / 不命中」两组。
+- [ ] 分页边界：page 语义、超界、pageSize 边界。
+- [ ] 详情不存在 id：404 语义 / 空对象 / 报错——测实际契约。
+- [ ] 标量接口：项目响应包装类泛型（示例 `ApiResult[T]`）直接断值。
+
+### 核心纪律：断结构，不只断 code
+
+查询用例的主断言是**响应结构契约**，不是「接口返回成功」：
+
+```python
+def test_page_default(self, user_service, user_ao):
+    user_service.create()   # 前置建一条（走 Service 隐式信任硬断言）
+    result = user_ao.page(PageRequest(page_num=1, page_size=10))
+    check_success(result)
+    check_field_exists(result, "data.records")        # 结构存在
+    check_list_length(result, "data.records", None, at_least=1)   # 有数据
+    check_field_type(result, "data.total", int)       # 类型契约
+    check_field_exists(result, "data.records.0.userCode")   # 元素字段契约
+```
+
+> ❌ 只 `check_success` 的查询用例 = 没测任何东西（接口删掉 records 字段它照样绿）。
+
+### total 语义
+
+- 预置数据 + 命中过滤 → `total ≥ 1`（**用 ≥ 不用 ==**——并行/残留数据下 == 会 flaky）。
+- 无匹配 → `total == 0` 且 `records == []`（断「空列表」而非「null」，两者契约不同，测后端实际返回）。
+- total 是「过滤后总数」还是「当前页条数」——分页翻页用例验证（page=1 和 page=2 的 total 应一致）。
+
+### 分页边界
+
+| 输入 | 期望（按后端实际契约校准） |
+| --- | --- |
+| `page=1, size=10`（默认页） | 正常返回 |
+| `page=0` | 后端当第 1 页 or 报参数错——grep 校验注解确认 |
+| 超界页（数据 2 条，`page=999`） | 空 records + total 不变，**不报错** |
+| `size=0` / 负数 | 后端 `@Min(1)` 拦 or 框架默认值——按实际 |
+| 超大 `size=100000` | 后端有 `@Max` 上限则测越界；无上限的记契约风险 |
+| 数据 > size | 翻页：page=2 返回剩余，无重复无遗漏（全量 id 对比） |
+
+### 过滤条件参数化
+
+- 每个过滤字段独立参数化：「命中值」（预置数据能查到）+「不命中值」（查不到但合法）。
+- 组合过滤：抽 1~2 个高频组合（非全笛卡尔积）。
+- 模糊匹配（LIKE）：前缀 / 中缀 / 特殊字符（`%`、`_`）——特殊字符测后端是否转义（未转义是 bug，如实记录）。
+
+```python
+@pytest.mark.parametrize(
+    ("desc", "keyword", "expect_hit"),
+    [("命中用户名前缀", "autotest_u", True), ("不命中", "no_such_prefix_zzz", False)],
+)
+@allure.title("按关键字模糊查用户：{desc}")
+def test_filter_keyword(self, user_ao, desc, keyword, expect_hit):
+    result = user_ao.page(PageRequest(keyword=keyword))
+    if expect_hit:
+        check_field_min(result, "data.total", 1)
+    else:
+        check_field_equals(result, "data.total", 0)
+```
+
+### 详情接口
+
+- 存在 id：断全字段契约（建时传入什么，查回应是什么——**双向断言**）。
+- 不存在 id：后端可能①`data=null` + 成功码 ②业务错「不存在」③404——grep 后端实现，按实际契约断言，别按 REST 教科书猜。
+- 越权 id（别人的数据）：若接口有归属校验 → 期望查不到；无校验 → 记 IDOR 契约风险（越权矩阵归 pytest 编排，不放查询用例）。
+
+### 标量接口（`data` 是 bool / int / str）
+
+- 直接用项目响应包装类泛型 `ApiResult[T]`（如 `ApiResult[bool]`），**禁**为标量造空 `XxxResponse`（见 [structure-rules.md](structure-rules.md)「二」规则三）。
+- 断言直接断值：`check_field_equals(result, "data", True)`。
+
+### 数据预置策略
+
+- 查询用例的前置数据**自建自清**（`service.create()` + `finally` 删），不依赖库里恰好有的存量数据（环境漂移会 flaky）。
+- 「无匹配」用例用**确定不存在的关键字**（带时间戳/随机后缀），防与并行数据撞车。
+
+## 四、字段校验（必填 / 格式 / 长度 / 枚举 / 金额日期）
+
+> 适用：以「验证字段约束」为主体的接口（八步法第 2 步扫出的校验注解密集时）。本节是「校验注解 → 用例组」矩阵的单一真相源（写操作/状态切换等节都指向这里）。核心方法：**基线 + 篡改 + 双向断言**。
+
+### 核心方法：基线 + 篡改 + 双向断言
+
+1. **基线**：走 Service 建一条全合法数据（隐式信任其硬断言）——证明「合法输入能通过」。
+2. **篡改**：每次**只改一个字段**为非法值，其余保持合法（直调 AO 发请求）——隔离变量，失败归因唯一。
+3. **双向断言**：既断**失败 code**（`check_failed(code=...)`）又断 **message 语义**（`check_msg_contains`）——只断 code 不断 message 时后端把「用户名必填」错报成「手机号必填」测不出来。
+
+```python
+@pytest.mark.parametrize(
+    ("desc", "field", "value", "code_hint"),
+    [
+        ("手机号格式非法", "phone", "123", "手机号"),
+        ("邮箱格式非法", "email", "not-an-email", "邮箱"),
+        ("性别越界", "gender", 99, "性别"),
+    ],
+    ids=["phone", "email", "gender"],
+)
+@allure.title("创建用户：{desc}")
+def test_create_field_invalid(self, user_ao, user_factory, desc, field, value, code_hint):
+    request = user_factory.build_create_request()   # 基线：Factory 出全合法值
+    setattr(request, field, value)                 # 只篡改一个字段
+    result = user_ao.create(request)               # 直调 AO
+    check_failed(result)
+    check_msg_contains(result, code_hint)          # 双向：code + message 语义
+```
+
+> Factory 的 `build_*` 未传参数自动生成合法值——基线天然成立，篡改用 `setattr` 或 `build_<field>=value` 传入。
+
+### 校验注解 → 用例映射（单一真相源）
+
+| jakarta 注解 | 用例组 | 断言要点 |
+| --- | --- | --- |
+| `@NotBlank` | `""` / `"   "`（纯空格）/ 缺字段 | 失败 + 字段名进 message |
+| `@NotEmpty` | `[]` / `null` | 失败 |
+| `@NotNull` | `null`（字段置 None 且序列化带出） | 失败 |
+| `@Size(min,max)` | min-1 / min / max / max+1 | 越界失败，边界过（双侧） |
+| `@Pattern` | 合法样本 / 非法样本 / 边界字符 | 非法失败 |
+| `@Email` | 缺 @ / 双 @ / 中文 / 合法 | 非法失败 |
+| `@Min` / `@Max` / `@DecimalMin` | 边界 / 边界±最小步长 | 越界失败 |
+| `@Positive` | `0` / `-1` | 失败 |
+| `@Past` / `@Future` | 过去 / 未来各一 | 方向错失败 |
+| 枚举字典（`@Range` 或业务校验） | 合法值 / 非法值（如 -1、999） | 非法失败（**配置依赖类**：只断失败不硬等 message） |
+| 金额（`@DecimalMin("0.00")`） | 0 / 0.01 / 负数 / 超精度（0.001） | 负数失败；超精度测后端舍入契约 |
+
+> 字段名进 message 的断言用字段中文名 `contains`（后端 message 常是「手机号不能为空」），别等整句。
+
+### 后端无校验的字段：skip 策略
+
+八步法扫完校验链后，**没有校验注解、业务代码也不 check 的字段**：
+
+- ❌ 别写「传非法值期望失败」用例——后端不拦，用例必红；就算今天碰巧失败也是脆弱用例（随实现漂移）。
+- ✅ 显式记录契约现状：
+
+```python
+@pytest.mark.skip(reason="后端 nickname 无格式校验（UserController.create 无 @Pattern），非法值可写入——契约风险已记录")
+def test_create_nickname_invalid(self): ...
+```
+
+- skip 的 `reason` 写清「后端现状 + 风险」——它就是活的契约清单，review 时一眼看出哪些字段裸奔。
+- 若团队决定补校验：修复后去掉 skip 翻转期望，用例资产不丢。
+
+### 动态 message：contains / 正则，禁精确等
+
+- 失败 message 常带动态片段（插入的值、时间戳、字段长度）——`check_msg_contains(result, "不能为空")` 而非 `check_msg(result, "用户名不能为空")`。
+- 需要更强匹配用 `check_msg_matches`（正则）：`r"用户名.*长度.*2.*20"`。
+- **确定性分类**（八步法第 4 步）在此落地：确定性 message 可 contains；配置/状态依赖（字典文案、环境变量拼接）只断 `check_failed`。
+
+### jakarta groups（分组校验）
+
+后端同一 Request 多组必填（新增组 / 修改组）时：
+
+- 测试侧 Model 按「私有基类 + 分组子类」建模（见 [structure-rules.md](structure-rules.md)「二」规则六）。
+- 用例按组分类：每组一套必填缺失参数化（只测**该组声明**的必填字段，别跨组）。
+
+### ❌ 反例 / ✅ 正例
+
+- ❌ 一次篡改多个字段（失败归因不明，不知道哪个校验拦的）。
+  ✅ 单字段篡改 + 参数化隔离。
+- ❌ 只断失败不断 message（错误码张冠李戴测不出）。
+  ✅ `check_failed` + `check_msg_contains` 双向。
+- ❌ 给无校验字段硬写失败期望（脆弱用例）。
+  ✅ `skip(reason=契约现状)` 显式记录。
+- ❌ `check_msg` 精确等整句（文案一改全红）。
+  ✅ contains 关键词 / 正则。

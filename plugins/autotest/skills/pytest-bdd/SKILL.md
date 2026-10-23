@@ -1,6 +1,6 @@
 ---
 name: pytest-bdd
-description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景」，或提到 pytest-bdd/Gherkin/Scenario/step_defs/feature 文件时使用。单接口测试开发（脚手架+用例设计）查 autotest:pytest-api-dev。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。 不要用于：接口自动化用例设计（查 autotest:pytest-api-dev）、单元测试（查 autotest:pytest-unit-test）。
+description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景」，或提到 pytest-bdd/Gherkin/Scenario/step_defs/feature 文件时使用。单接口测试开发（脚手架+用例设计）查 autotest:pytest-api-autotest。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。 不要用于：接口自动化用例设计（查 autotest:pytest-api-autotest）、单元测试（查 autotest:pytest-unit-test）。
 paths:
   - "**/*.py"
   - "**/*.feature"
@@ -8,7 +8,7 @@ paths:
 
 # pytest-bdd —— 业务流程测试（Gherkin）
 
-用 **pytest-bdd（Gherkin）** 写**多步骤多状态**的业务流程测试（创建→更新→切换→删除、审批流、全生命周期）。单接口测试（一个 Controller 方法的正/负/边界）→ `autotest:pytest-api-dev`（同插件内），不是本 skill。
+用 **pytest-bdd（Gherkin）** 写**多步骤多状态**的业务流程测试（创建→更新→切换→删除、审批流、全生命周期）。单接口测试（一个 Controller 方法的正/负/边界）→ `autotest:pytest-api-autotest`（同插件内），不是本 skill。
 
 > 本 skill 的收集/解析机制均从 pytest-bdd 源码确认（`scenarios()` 注入调用模块、step 即 fixture、tag 自动变 mark），不是猜测。
 
@@ -68,28 +68,17 @@ markers = [
 
 - `*/step_defs/*.py` 含路径分隔符，pytest 按全路径匹配（fnmatch 语义），所有 step_defs 下的模块都会被收集。
 - markers 注册避免 `PytestUnknownMarkWarning`（Gherkin tag 会自动变成同名 pytest mark，见下）。
-- 每个目录放 `__init__.py`（同 [pytest-test-structure.md](../api-test-method/references/pytest-test-structure.md)）——防两个 step_defs 目录下同名 `<name>.py` 触发 pytest 模块名冲突。
+- 每个目录放 `__init__.py`（同 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」）——防两个 step_defs 目录下同名 `<name>.py` 触发 pytest 模块名冲突。
 
-## 收集与解析机制（源码确认，排障用）
+## 收集与解析机制（速览——机制从源码确认，完整蒸馏在 references）
 
-- **`scenarios()` 把场景注入调用模块**：它向 step_def 模块的 locals 写入 `test_<场景名>` 函数。模块必须被 pytest 收集（匹配 `python_files`）场景才会跑——step_defs 免 test_ 前缀就必须配上面的 `python_files`。
-- **feature 路径解析**：`scenarios("../features/x.feature")` 相对 step_def 文件所在目录；也可配 ini 的 `bdd_features_base_dir`（单一 features 根时 `scenarios("x.feature")` 免相对路径——团队两处落点用相对路径更稳）。
-- **step 定义就是 pytest fixture**（`@given/@when/@then` 注册为 fixture）：步骤可放 step_def 模块、conftest 或共享模块，按 fixture 可见性解析。同名 step 文本冲突时按 fixture 作用域就近覆盖。
-- **步骤解析四种 parser**：
-  - 默认 **string**：**全等匹配**（`==`）——step 文本含标点/空格/引号必须 byte 一致，这就是「命名铁律」的根源。
-  - `parsers.parse('... "{email}"')`：`{name}` 占位（`{n:d}` 可转 int），参数名必须与占位名一致。
-  - `parsers.cfparse`：parse 增强版（类型卡片 `{kind:Type+}`）。
-  - `parsers.re(r'...(?P<id>\d+)')`：正则 fullmatch + named groups。
-- **Gherkin tag 自动变 pytest mark**（`pytest_bdd_apply_tag` 默认行为）：feature 顶部 `@scenario` → 所有场景自动挂 `pytest.mark.scenario`，`-m scenario` 直接过滤——**step_defs 里不必再手挂 `pytest.mark`**，pytestmark 只留 allure 标签。
-- **`@smoke` → severity 映射**：conftest 用 marker 判断（比 nodeid 字符串匹配稳）：
+写用例只需知道三条：
 
-```python
-# tests/scenario/conftest.py（或 BDD 所在目录 conftest，按项目实际）
-def pytest_collection_modifyitems(items):
-    for item in items:
-        if item.get_closest_marker("smoke"):
-            item.add_marker(allure.severity(allure.severity_level.CRITICAL))
-```
+- **step 定义就是 pytest fixture**（`@given/@when/@then` 注册为 fixture）：步骤可放 step_def 模块、conftest 或共享模块，按 fixture 可见性就近解析；默认 string parser 是 `==` 全等——这是「命名铁律」的根源。parser 选型 / target_fixture / 共享 step → [step-definitions.md](references/step-definitions.md)。
+- **Gherkin tag 自动变 pytest mark**：feature 顶部 `@scenario` → 全场景自动挂 `pytest.mark.scenario`，`-m scenario` 直接过滤——**step_defs 里不必再手挂 `pytest.mark`**，pytestmark 只留 allure 标签。语法与 tag 规则 → [gherkin-syntax.md](references/gherkin-syntax.md)。
+- **`@smoke` → Allure severity 映射**走 conftest 的 `pytest_collection_modifyitems` + `get_closest_marker("smoke")`（比 nodeid 字符串匹配稳）——样板与 hooks 全表 → [hooks-and-reporting.md](references/hooks-and-reporting.md)。
+
+场景没被收集 / 绑定不上等排障 → [scenario-binding.md](references/scenario-binding.md)「排障」节。
 
 ## pytest-bdd 能力全集（references，按需读）
 
@@ -178,7 +167,7 @@ def _update_email(user_service, scenario_context, email):  # 参数名与占位�
 ## 断言：业务终态
 
 - 流程测试断**多步后的业务终态**（用户状态==0、邮箱已更新、删除后不可查），不是单响应 success。
-- 前置 / Given / When 里走 service（隐式信任其硬断言）；终态 Then 里可直调 ao 查状态 + 项目断言工具软断言（如有 `check_*`）。断言纪律详见 [pytest-assertion.md](../api-test-method/references/pytest-assertion.md)。
+- 前置 / Given / When 里走 service（隐式信任其硬断言）；终态 Then 里可直调 ao 查状态 + 项目断言工具软断言（如有 `check_*`）。断言纪律详见 [assertion-rules.md](../pytest-api-autotest/references/assertion-rules.md)。
 
 ## Scenario Outline（Gherkin 原生参数化）
 
@@ -226,4 +215,4 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 
 ## 与其它 skill 的分工
 
-全部 skill 与 reference 的分工见 `autotest:api-test-method` 的全插件路由表（唯一路由中心，本 skill 不另维护）。
+全部 skill 与 reference 的分工见 `autotest:pytest-api-autotest` 的全插件路由表（唯一路由中心，本 skill 不另维护）。
