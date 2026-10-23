@@ -284,8 +284,8 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "团队项目初始化标准 skill：后端 Java 技术栈与版本基线（Java 17/Boot 3.5/MyBatis-Plus 3.5/MapStruct/PG+Flyway 11/Knife4j 4.5，必配+按需公共依赖清单，DDD 五模块骨架）、前端初始化配置双形态（React：React19+antd6+Tailwind4 / Vue：Vue3+element-plus+Tailwind4，Node20+pnpm+Vite+TS5+vitest 同构）、pytest 自动化测试必配清单（poetry 管包，allure-pytest/pytest-bdd/pytest-check/faker/psycopg 禁按需补 + pytest.ini 模板含 scenario marker + AO 四层目录骨架）、镜像与运行时基线（temurin 17-jre 宿主构建只 COPY 非 root/PG16/compose 骨架）。初始化必先询问技术栈禁瞎猜；存量项目对账补齐走 update skill（缺→补/漂→问/按需→跳，换栈只识别指路）。只定标准 What，编码方法论 How 归各栈插件（java/autotest/react/vue/devops）单向引用不复制；工程骨架与 /ainmm:initialize 的 AI 上下文分工两步走",
-      "version": "1.3.0",
+      "description": "团队项目初始化标准 skill：后端 Java 技术栈与版本基线（Java 17/Boot 3.5/MyBatis-Plus 3.5/MapStruct/PG+Flyway 11/Knife4j 4.5，必配+按需公共依赖清单，DDD 五模块骨架）、前端初始化配置双形态（React：React19+antd6+Tailwind4 / Vue：Vue3+element-plus+Tailwind4，Node20+pnpm+Vite+TS5+vitest 同构）、pytest 自动化测试必配清单（poetry 管包，allure-pytest/pytest-bdd/pytest-check/faker/psycopg 禁按需补 + pytest.ini 模板含 scenario marker + AO 四层目录骨架 + pre-commit 格式化门禁 black/isort/flake8）、镜像与运行时基线（temurin 17-jre 宿主构建只 COPY 非 root/PG16/compose 骨架）。初始化必先询问技术栈禁瞎猜；存量项目对账补齐走 update skill（缺→补/漂→问/按需→跳，换栈只识别指路）。只定标准 What，编码方法论 How 归各栈插件（java/autotest/react/vue/devops）单向引用不复制；工程骨架与 /ainmm:initialize 的 AI 上下文分工两步走",
+      "version": "1.4.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

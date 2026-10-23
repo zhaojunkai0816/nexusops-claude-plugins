@@ -11,7 +11,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 ## 对账流程
 
 1. **确认对账范围**：问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
-2. **扫现状**：逐部件读项目实际配置——后端读 pom.xml（properties 版本 + 依赖 + 模块结构）、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/poetry.lock + pytest.ini + 目录骨架、镜像读 Dockerfile/docker-compose.yml/.env.example。
+2. **扫现状**：逐部件读项目实际配置——后端读 pom.xml（properties 版本 + 依赖 + 模块结构）、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/poetry.lock + pytest.ini + .pre-commit-config.yaml/.flake8 + 目录骨架、镜像读 Dockerfile/docker-compose.yml/.env.example。
 3. **逐项对表**：拿对应 reference（[java](../../references/java.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
 
    | 分类 | 判定 | 处置 |

@@ -1,6 +1,6 @@
 ---
 name: autotest
-description: pytest 自动化测试项目初始化标准：Python 3.12 + poetry 管包 + pytest 8 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点。
+description: pytest 自动化测试项目初始化标准：Python 3.12 + poetry 管包 + pytest 8 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点、pre-commit 提交门禁（black/isort/flake8 格式化三件套 + line-length 三处同值 120）。
 ---
 
 # 自动化测试（autotest）初始化标准
@@ -74,6 +74,116 @@ autotest/
 - AO/api_client 全 session 级共享；登录态 fixture 注入客户端。
 - DB 断言 fixture（`db_client`）：连后端同库，**只读**。
 
+## 五、代码格式化与提交门禁：pre-commit + black/isort/flake8
+
+> 提交即格式化，格式分歧不进 git。格式化工具链是**必配**，不是「按需」。
+
+- 四件套放 `[tool.poetry.group.dev.dependencies]`（第一节运行时必配不拆组，工具链是纯开发侧，单独 dev 组）：
+
+```toml
+[tool.poetry.group.dev.dependencies]
+pre-commit = "^4.6.0"          # Git 提交前检查框架
+black = "^24.4.2"              # 代码格式化
+isort = "^5.13.2"              # import 排序
+flake8 = "^7.0.0"              # 代码风格检查
+flake8-docstrings = "^1.7.0"   # docstring 检查（手动跑 flake8 与 pre-commit 行为一致）
+```
+
+- `.pre-commit-config.yaml` 模板（repo 用 gitee nexusops 镜像源，直连 GitHub 慢且不稳）：
+
+```yaml
+repos:
+  # 通用钩子（基础检查）
+  - repo: https://gitee.com/nexusops/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace    # 删除行尾空白字符
+      - id: end-of-file-fixer      # 确保文件以空行结尾
+      - id: check-yaml             # 检查 YAML 文件语法
+      - id: check-json             # 检查 JSON 文件语法
+      - id: check-merge-conflict   # 检查合并冲突标记
+      - id: detect-private-key     # 检测私钥泄露
+  # flake8 - Python 代码风格检查
+  - repo: https://gitee.com/nexusops/flake8
+    rev: 7.0.0
+    hooks:
+      - id: flake8
+        additional_dependencies:
+          - flake8-docstrings==1.7.0   # 检查 docstring 格式
+          - flake8-bugbear==24.2.6     # 额外的 bug 检测规则
+  # isort - 导入语句排序
+  - repo: https://gitee.com/nexusops/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        args:
+          - --profile=black   # 与 black 格式化工具兼容
+          - --line-length=120 # 与 black / pyproject.toml 行宽一致，避免手动与 pre-commit 打架
+  # black - Python 代码格式化
+  - repo: https://gitee.com/nexusops/black
+    rev: 24.4.2
+    hooks:
+      - id: black
+        args:
+          - --line-length=120   # 行长度限制为 120 字符
+```
+
+- pyproject 收尾两段配置（手动 `black .` / `isort .` 与 pre-commit 行为完全一致，避免格式化打架）：
+
+```toml
+[tool.black]
+line-length = 120
+target-version = ["py312"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+```
+
+- `.flake8`（E501 行宽交给 black 管；ignore 与 black 冲突项 + 中文 docstring 误报放宽）：
+
+```ini
+[flake8]
+# E501 行宽超限交给 black 管；W503/E203 与 black 冲突；D415/D200/D403 放宽 docstring（中文 docstring 误报）
+ignore =
+    E501,
+    W503,
+    E203,
+    D415,
+    D200,
+    D403
+max-line-length = 120
+exclude =
+    .git,
+    __pycache__,
+    *.pyc,
+    *.pyo,
+    *.egg-info,
+    venv,
+    .venv
+select = E,W,F,D
+docstring-convention = google
+```
+
+- `.editorconfig`（root 兜底：UTF-8 / LF / 末行换行 / 去行尾空白，`[*.py]` 4 空格缩进——与通用钩子的 trailing-whitespace/end-of-file-fixer 双保险）：
+
+```ini
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.py]
+indent_style = space
+indent_size = 4
+```
+
+- **line-length 三处同值（120）是硬要求**：`.pre-commit-config.yaml`（black/isort args）+ pyproject（`[tool.black]`/`[tool.isort]`）+ `.flake8`（max-line-length）——改一处必同步其余，否则手动格式化与提交门禁互相打架。
+- 启用：`poetry run pre-commit install`（新 clone 跑一次装钩子）；存量项目全量过一遍 `poetry run pre-commit run --all-files`。
+
 ## Checklist
 
 - [ ] poetry 管理：pyproject.toml + poetry.lock 进 git。
@@ -81,4 +191,6 @@ autotest/
 - [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/**scenario**/e2e）/ --alluredir。
 - [ ] 目录骨架照抄：ao/services/data/factories/models/utils/constants/tests 全建。
 - [ ] conftest：base_url env 优先 + 后端探测 skip + session fixtures。
+- [ ] 格式化门禁齐：.pre-commit-config.yaml + .flake8 + .editorconfig 落盘；line-length 三处同值 120（yaml args / pyproject / flake8）。
+- [ ] `poetry run pre-commit install` 已装钩子，`pre-commit run --all-files` 全绿。
 - [ ] tests/ 已有 test_health.py 冒烟例；后端没起时跑 pytest = SKIPPED 全绿 exit 0。
