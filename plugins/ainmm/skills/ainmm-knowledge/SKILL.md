@@ -1,6 +1,6 @@
 ---
 name: ainmm-knowledge
-description: 项目知识库建设方法论。当用户要「建知识库/项目文档怎么组织/docs 目录怎么设计/业务知识怎么沉淀/知识地图/设计决策记下来/为什么这样设计要记录/反向填实/知识库保鲜/多模块工作区/monorepo 知识库放哪/旧项目已有文档怎么治理/遵循项目既有文档结构」，或问某项目该建哪些知识目录、知识放 docs 还是 wiki、知识往哪个载体分流时使用。不要用于：memory 记忆与学习事件沉淀（用 ainmm:ainmm-self-improving）、陷阱清单（用 ainmm:ainmm-norms）、成熟度评估（用 ainmm:ainmm-guide）、版本管理（用 ainmm:ainmm-versioning）、日常编码中顺带提到「文档/docs」而无知识库建设意图（不加载）。
+description: 项目知识库建设方法论。当用户要「建知识库/项目文档怎么组织/docs 目录怎么设计/业务知识怎么沉淀/知识地图/设计决策记下来/为什么这样设计要记录/反向填实/知识库保鲜/SOP 放哪/操作手册/运维手册/发版流程记下来/工作流程沉淀成 SOP/多模块工作区/monorepo 知识库放哪/旧项目已有文档怎么治理/遵循项目既有文档结构」，或问某项目该建哪些知识目录、知识放 docs 还是 wiki、知识往哪个载体分流时使用。不要用于：memory 记忆与学习事件沉淀（用 ainmm:ainmm-self-improving）、陷阱清单与 AI 协作流程纪律（用 ainmm:ainmm-norms——协作 SOP 是纪律约定不是知识文档）、成熟度评估（用 ainmm:ainmm-guide）、版本管理（用 ainmm:ainmm-versioning）、部署/排障执行本身（用 devops:deploy / incident:incident-response——本 skill 只管流程知识怎么沉淀，不管执行）、日常编码中顺带提到「文档/docs」而无知识库建设意图（不加载）。
 ---
 
 # ainmm-knowledge —— 项目知识库建设方法论
