@@ -155,8 +155,8 @@
     {
       "name": "security",
       "source": "./plugins/security",
-      "description": "后端安全编码插件：secure-coding-method 方法论 skill（按攻击面组织的防御清单：注入/输出编码/安全头与 Cookie/CSRF 五路防御/SSRF allowlist/参数化查询/日志防泄漏 + 认证授权模式：密码哈希/JWT/OAuth PKCE/会话）+ backend-security-coder agent（写安全代码的执行者，独立可调）。写安全代码与安全审计分工：本插件管『写』，审计评估归 code-review/security-review 流程",
-      "version": "1.0.0"
+      "description": "安全编码插件：secure-coding-method 方法论 skill（按攻击面组织的防御清单：注入/输出编码/安全头与 Cookie/CSRF 五路防御/SSRF allowlist/参数化查询/日志防泄漏 + 认证授权模式：密码哈希/JWT/OAuth PKCE/会话）+ frontend-anti-tamper 方法论 skill（前端反调试与反爬防护：该不该上的决策树/8 种 DevTools 探测器选型与误报面/惩罚渐进升级/分层反爬架构）+ backend-security-coder agent（写安全代码的执行者，独立可调）。写安全代码与安全审计分工：本插件管『写』，审计评估归 code-review/security-review 流程",
+      "version": "1.1.0"
     },
     {
       "name": "changelog",
