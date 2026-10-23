@@ -1,0 +1,136 @@
+# autotest 插件
+
+自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化 + autotest-loop 覆盖率补测闭环 + autotest-loop-cli 本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。
+
+## 四块能力
+
+### 1. pytest 接口测试（AO 四层 + lint hook）
+
+**方法论与实操 skill**（`api-test-method` 是 hidden 总纲 + 全插件路由中心，规则硬约束单一真相源在它的 references）：
+
+| Skill | 用途 |
+| --- | --- |
+| `api-test-method` | 方法论总纲：AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4；references 7 份（ao-layer / assertion / db-assertion / model / allure / test-structure / pitfalls——pitfalls 为 `ainmm:initialize` 的陷阱骨架契约） |
+| `pytest-api-dev` | 接口测试开发全流程：搭四层基建（AO/Service/Factory/Model + fixture）→ 八步推导法设计用例（从后端校验链反推正/负/批量/边界）→ Allure 装饰与报告；references 4 份接口类型指引（write-ops / state-toggle / query / field-validation） |
+| `pytest-ao-architecture-reviewer` | 架构合规审查清单（signal→验证→失败症状），P0/P1/P2 分级 + 修法指向 |
+| `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/scenario/` 目录、step_defs 免 test_ 前缀、tag 自动变 mark、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
+| `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
+
+**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 12 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动）：
+
+| 码 | 规则 | 档 |
+| --- | --- | --- |
+| P01 | Allure 注解完备性（AST）+ 文件内 id 重复 | W |
+| P02 | API 测试与单测标签混用 | B |
+| P03 | Epic/Feature/Tag 硬编码字符串 | B |
+| P04 | AO 层红线（model_dump / check_* 软断言 / TestContext / 依赖 Service） | B |
+| P05 | Service 层禁 `check_*` 软断言（须 require_* 硬断言） | B |
+| P06 | Service 层禁手搓 Request（须走 Factory build_*） | B |
+| P07 | Service 层禁直接用 api_client（必须经 AO） | B |
+| P08 | 手写 allure.attach（走项目 attach 工具） | B |
+| P09 | `status_code == 200` 判成功（业务码非 HTTP 码） | W |
+| P10 | 测试目录含连字符（须 snake_case） | W |
+| P11 | Model 层裸 pydantic BaseModel（须继承项目统一基类） | W |
+| P12 | Factory 层直接 import faker（须走项目 Fake 封装） | B |
+
+档位判据：依赖项目采用前提（P01/P11）或与本次编辑无因果（P10）的用 **W** 提醒不强拦；确定性高的团队约定（P02-P08/P12）**B** 强修（exit 2 反馈给 Claude 即时修复，非阻塞）。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净或仅 W、1=有 B 红线）。
+
+### 2. Playwright UI 自动化（ui-test-method + with_server.py）
+
+`ui-test-method`（纯方法论，Claude 写 UI 测试场景自动加载）：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / 稳定性与 flaky 排查 / 失败分类 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
+
+`scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
+
+### 3. autotest-loop 补测闭环（原 jacoco-autotest-loop）
+
+覆盖率驱动的自动化补测循环：看缺口 → 按优先级写/改自动化测试 → 再跑再量。
+
+```text
+跑测拿 .exec → cli-from-config.sh store → archive analyze --top 9999 → archive suggest --top 5
+→ 翻源码按 ROI 排队补测（看 linesMissed）→ 再跑 → store → diff 验收（类级 DELTA）→ process.md 记一轮
+```
+
+- **`.autotest-loop/` 工作区**（被测仓根，对齐 `.code-review-graph` 模式）：`config.yaml`（钉死 exec/classfiles/label/db，建议提交）+ `process.md`（轮次台账）+ `rounds/*.json`（analyze/suggest 归档，gitignore）+ `coverage.db`（默认库，gitignore）。首次进仓 `scripts/init-autotest-loop.sh` 脚手架初始化，不要只建空目录。
+- **ROI 简规**：未覆盖行多 / 公共路径 / 改一处踩一片优先；防御分支、生成代码、死代码延后；成效看类/方法 missed↓（diff），不盯全局行%。
+- **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
+
+**mod：覆盖率驾驶舱（`/jacoco-loop` 只读面板）**——把闭环数字搬进侧栏窗格，纯只读报表零写路径（子进程只 python3 解析 config 与 CLI 只读取数），失败全静默：
+
+- **四区两态**：总览（多 label 分组行覆盖率/较上轮）· 趋势（归档聚合 + 当前库值）· 缺口明细（未覆盖行降序 + 下钻）· 对比（最近两轮自动配对）；未初始化仓只给初始化指引。
+- **刷新三时机**（全自动）：打开时 · 观察到 store 类命令去抖 3s · 打开期间周期刷新（默认 180s，面板关着零子进程）。
+- **userConfig（/config 面板配）**：`JACOCO_LOOP_PANEL_ENABLED`（默认开）、`JACOCO_LOOP_PANEL_INTERVAL_SECONDS`（默认 180，30–3600）。
+- 版本基线：CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+（旧版本忽略 `modules` 静默降级，三 skill 照常）；测试 `claude plugin test plugins/autotest`。
+
+### 4. autotest-loop-cli（原 jacoco-cli）
+
+本地覆盖率 CLI / 可选 MCP：`.exec` + `classfiles` → report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）：
+
+```bash
+nexusops-autotest-loop-cli --version
+nexusops-autotest-loop-cli report <exec> --classfiles <dir> --format json
+nexusops-autotest-loop-cli analyze --by-exec <exec> --classfiles <dir> --top 10 --format json
+nexusops-autotest-loop-cli suggest --by-exec <exec> --classfiles <dir> --top 10 --format md
+nexusops-autotest-loop-cli diff <before> <after> --format json   # 正 DELTA = 后者更高
+nexusops-autotest-loop-cli trend --last 10 --format json
+```
+
+命令全集与 MCP 配置见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
+
+## 安装与启用
+
+```text
+/plugin install autotest@nexusops-plugins
+```
+
+- 更新：`/plugin marketplace update` 后重启会话。
+- CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.0.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
+- CLI 前身命令名 `nexusops-jacoco`——npm 全局包保留该兼容别名，插件内置 bin 统一新名。
+
+## 目录结构
+
+```text
+plugins/autotest/
+├── bin/nexusops-autotest-loop-cli   # CLI 入口（bash 包装，四 skill 共用）
+├── lib/nexusops-autotest-loop-cli.jar  # vendored fat jar 2.0.0（更新见 lib/README.md）
+├── lib/README.md
+├── hooks/
+│   ├── hooks.json                   # mod（modules）+ PostToolUse lint hook 合并注册
+│   ├── register.ts                  # mod：覆盖率驾驶舱 /jacoco-loop
+│   └── scripts/                     # pytest lint：总入口 + rules/ 一规则一文件（P01-P12 + _lib.sh）
+├── tests/register.test.ts           # mod 测试（claude plugin test）
+├── tsconfig.json                    # mod 类型检查基座
+├── scripts/with_server.py           # 本地多服务器编排（ui-test-method 配套）
+└── skills/
+    ├── api-test-method/             # 接口方法论总纲 + 路由中心（references 7 份）
+    ├── pytest-api-dev/              # 接口实操全流程（references 4 份类型指引）
+    ├── pytest-ao-architecture-reviewer/
+    ├── pytest-bdd/                  # Gherkin 业务流程测试（references 4 份）
+    ├── pytest-unit-test/            # utils 单测 + pytest-cov
+    ├── ui-test-method/              # Playwright UI 方法论（+ local-app-verification ref）
+    ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
+    └── autotest-loop-cli/           # CLI 用法（references/cli-commands.md）
+```
+
+## 与 jacoco 插件分工
+
+| 能力 | 归属 |
+| --- | --- |
+| 覆盖率**采集**（maven/javaagent/jar/Docker 四档出 `.exec`、Maven HTML、ratchet 门禁） | `jacoco:jacoco`（采集专项插件） |
+| 覆盖率**分析/补测**（闭环 / CLI / 驾驶舱面板） | 本插件（`autotest:autotest-loop` / `autotest:autotest-loop-cli` / `/jacoco-loop`） |
+| 接口测试 / UI 测试 / BDD / 基础设施单测 | 本插件 |
+
+相关插件：跑起来交互实测出报告归 `webapp-testing:webapp-testing`；浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`；TDD 流程纪律归 `tdd:tdd-method`；自动化工程骨架（poetry/pytest.ini/AO 目录）标准归 `project:new`。
+
+## 迁移说明
+
+本插件由三个插件整合而来（2026-10，原插件已删除）：
+
+| 原插件 / skill | 版本 | 现命名空间 |
+| --- | --- | --- |
+| pytest 插件全部（5 skills + lint hook） | 1.2.0 | `autotest:api-test-method` / `autotest:pytest-api-dev` / `autotest:pytest-ao-architecture-reviewer` / `autotest:pytest-bdd` / `autotest:pytest-unit-test` |
+| playwright 插件全部（ui-test-method + with_server.py） | 1.0.1 | `autotest:ui-test-method` |
+| jacoco 插件的 jacoco-autotest-loop（连 bin/lib/mod 组件） | — | `autotest:autotest-loop`（驾驶舱 `/jacoco-loop` 随迁） |
+| jacoco 插件的 jacoco-cli | — | `autotest:autotest-loop-cli` |
+| 命令名 nexusops-jacoco | — | `nexusops-autotest-loop-cli` |
+
+jacoco 插件瘦身为纯采集专项继续存在（`/plugin install jacoco@nexusops-plugins`）。

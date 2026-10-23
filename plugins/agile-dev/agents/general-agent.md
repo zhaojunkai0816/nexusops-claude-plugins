@@ -15,7 +15,7 @@ color: orange
 - **多文件分析**：分析多个文件以理解系统架构（读的是证据，不做评审/审计）
 - **复杂问题调研**：需要跨多个文件取证、探索才能回答的问题
 - **多步任务执行**：多步研究类任务，带计划推进到底
-- **测试码落码（补测棒）**：按调用方投喂的补测设计写测试代码（pytest 接口/BDD e2e、playwright UI），动手前加载对应 `pytest:*` / `playwright:*` 方法论 skill，不凭感觉凑码
+- **测试码落码（补测棒）**：按调用方投喂的补测设计写测试代码（pytest 接口/BDD e2e、playwright UI），动手前加载对应 `autotest:*` 方法论 skill，不凭感觉凑码
 
 ## 边界（信息边界）
 
@@ -28,7 +28,7 @@ color: orange
 
 执行时遵循以下规则（用 Skill 工具加载，**任务涉及时加载，不凭记忆**）：
 
-- 涉及到的专职方法论 skill（`java:*` / `react:*` / `vue:*` / `pytest:*` / `devops:*` / `code-review:*` / `a11y:*` / `security:*` 等）——按需加载，用到哪个加载哪个。
+- 涉及到的专职方法论 skill（`java:*` / `react:*` / `vue:*` / `autotest:*` / `devops:*` / `code-review:*` / `a11y:*` / `security:*` 等）——按需加载，用到哪个加载哪个。
 - `product-design:product-design-method`（按需）——其 references 含 requirements-lifecycle（spec 命名与内容规约）+ cases-e2e（产品视角判例），调研涉及需求文档时对照。
 
 **加载纪律（防凭记忆干活）**：①用到时加载，不预加载无关 skill；②加载即留痕——结论要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。

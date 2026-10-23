@@ -1,6 +1,6 @@
 ---
 name: junit
-description: 给后端 Java 写 JUnit5 单元测试。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。不要用于：覆盖率统计与补测闭环（查 jacoco:jacoco）、TDD 流程纪律（查 tdd:tdd-method）、接口/E2E 测试（查 pytest:api-test-method / playwright:ui-test-method）；web 控制器走接口测试、infra 仓储走集成测试，不在本 skill。
+description: 给后端 Java 写 JUnit5 单元测试。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。不要用于：覆盖率统计与补测闭环（查 jacoco:jacoco）、TDD 流程纪律（查 tdd:tdd-method）、接口/E2E 测试（查 autotest:api-test-method / autotest:ui-test-method）；web 控制器走接口测试、infra 仓储走集成测试，不在本 skill。
 user-invocable: false
 paths:
   - "**/*.java"

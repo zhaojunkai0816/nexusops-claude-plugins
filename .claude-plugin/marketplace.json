@@ -101,43 +101,15 @@
       "version": "1.15.0"
     },
     {
-      "name": "pytest",
-      "source": "./plugins/pytest",
-      "description": "pytest 自动化 skill：接口测试方法论（AO 四层 / 断言 / DB 断言 / Allure）+ 基础设施单测（utils 纯逻辑 + pytest-cov 覆盖率）+ 接口实操脚手架与审查 + PostToolUse lint hook 两档分流（B 档强修：标签混用 / AO 四层红线 / 手写 attach 等；W 档提醒：allure 注解完备 / 200 判成功 / 目录连字符 / Model 基类——依赖项目采用前提的规则不强拦，落盘 .py 自动查 12 条机械规则）。跨项目适用，由 agile-dev 开发 agent 加载",
-      "version": "1.2.0",
-      "relevance": {
-        "topic": "pytest 自动化测试",
-        "signals": {
-          "filesRead": [
-            "**/*.py",
-            "**/pytest.ini",
-            "**/conftest.py"
-          ]
-        }
-      }
-    },
-    {
-      "name": "playwright",
-      "source": "./plugins/playwright",
-      "description": "Playwright UI 自动化方法论 skill：选器优先级 / web-first 断言 / 自动等待 / 用例隔离 / 稳定性 / 失败分类 / strict mode / 本地应用验证（with_server.py 多服务器编排 + 侦察-行动 + networkidle 陷阱）。通用方法论，项目特化靠 agent Grep 现状",
-      "version": "1.0.1",
-      "relevance": {
-        "topic": "Playwright",
-        "signals": {
-          "cli": [
-            "playwright"
-          ],
-          "filesRead": [
-            "**/*.spec.ts",
-            "**/playwright.config.*"
-          ]
-        }
-      }
+      "name": "autotest",
+      "source": "./plugins/autotest",
+      "description": "自动化测试一体插件：pytest 接口测试（AO 四层方法论 + 实操脚手架 + 架构审查 + BDD + 基础设施单测 + PostToolUse lint hook 12 条机械规则两档分流）+ Playwright UI 自动化方法论（选器/web-first 断言/自动等待/用例隔离/稳定性，with_server.py 本地多服务器编排）+ autotest-loop 补测闭环（store/analyze/suggest/diff/trend 循环 + ROI 排队 + .autotest-loop/ 工作区 + 覆盖率驾驶舱 mod /jacoco-loop 只读面板，原 jacoco-autotest-loop）+ autotest-loop-cli CLI 用法（原 jacoco-cli）；内置 lib/nexusops-autotest-loop-cli.jar 2.0.0 + bin 挂 PATH（CLI 前身 nexusops-jacoco，兼容别名保留）",
+      "version": "1.0.0"
     },
     {
       "name": "webapp-testing",
       "source": "./plugins/webapp-testing",
-      "description": "Web 应用交互实测引导 skill（自研，流程借鉴 CodeBuddy webapp-testing 插件）：用户说「帮我测一下这个网页/应用」时六步引导——检查项目 → 推断启动命令并确认 → 后台起服务（PID 记录/端口占用检查/就绪轮询/只清自己的进程）→ 分流（有前端走浏览器实测、纯 API 走 curl 逐接口核对）→ 登录策略（桌面环境有头模式用户手动登录，Linux 无桌面降级 cookie·token 注入或 API 登录，凭据不落盘）→ playwright-cli 实测（快照分析/逐动作截图/可选录屏）出如实报告；Smart Context Awareness 先扫对话上下文跳过已知信息、确认类问题一轮问完。管「跑起来实测出报告」；写 Playwright 测试代码归 playwright 插件，pytest 接口自动化归 pytest 插件，浏览器 CLI 操作能力归 playwright-cli 插件",
+      "description": "Web 应用交互实测引导 skill（自研，流程借鉴 CodeBuddy webapp-testing 插件）：用户说「帮我测一下这个网页/应用」时六步引导——检查项目 → 推断启动命令并确认 → 后台起服务（PID 记录/端口占用检查/就绪轮询/只清自己的进程）→ 分流（有前端走浏览器实测、纯 API 走 curl 逐接口核对）→ 登录策略（桌面环境有头模式用户手动登录，Linux 无桌面降级 cookie·token 注入或 API 登录，凭据不落盘）→ playwright-cli 实测（快照分析/逐动作截图/可选录屏）出如实报告；Smart Context Awareness 先扫对话上下文跳过已知信息、确认类问题一轮问完。管「跑起来实测出报告」；写 Playwright 测试代码归 autotest 插件，pytest 接口自动化归 autotest 插件，浏览器 CLI 操作能力归 playwright-cli 插件",
       "version": "1.0.0",
       "relevance": {
         "topic": "Web 端到端测试",
@@ -159,7 +131,7 @@
     {
       "name": "tdd",
       "source": "./plugins/tdd",
-      "description": "TDD 方法论 skill：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（无失败测试不写生产代码）+ GREEN 三策略（Fake It/显然实现/三角化）+ 量化重构触发器（圈复杂度>10/方法>20 行/类>200 行 + 坏味道→手法映射）+ 大步重构安全模式（扩张-收缩/抽象分支/绞杀者）+ 技术债交接 + 写好测试两原则 + 反合理化清单 + 遗留代码补测（表征测试/黄金主/接缝）。纯方法论，与语言无关；具体写法查对应插件（java:JUnit5 / pytest 等）",
+      "description": "TDD 方法论 skill：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（无失败测试不写生产代码）+ GREEN 三策略（Fake It/显然实现/三角化）+ 量化重构触发器（圈复杂度>10/方法>20 行/类>200 行 + 坏味道→手法映射）+ 大步重构安全模式（扩张-收缩/抽象分支/绞杀者）+ 技术债交接 + 写好测试两原则 + 反合理化清单 + 遗留代码补测（表征测试/黄金主/接缝）。纯方法论，与语言无关；具体写法查对应插件（java:JUnit5 / autotest 等）",
       "version": "1.0.0"
     },
     {
@@ -171,7 +143,7 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，含兜底执行者 general-agent（大代码库搜索 / 多文件分析 / 复杂问题调研 / 多步任务执行，专职角色都不匹配时才派，只调研执行不做判定），uiux-reviewer 双模式评审（视觉：五维加权评分+设计还原度双图对比，识图；a11y 深审：按 a11y:a11y-audit-method 审查执行清单跑 WCAG 2.2 A/AA POUR 逐条+读屏走查，a11y 插件已装则加载））+ 交付命令：/agile-dev:director（智能调度总入口：主会话当总监判任务性质选派角色、编排完整交付链，门控同 design/dev（纯基建/配置类单点任务仅 code-reviewer 单段自检，不派合规门；用户明说补全测试时技术链尾追加补测棒同 dev --test）——agent 嵌套调度子代理不可用，编排一律主会话层）/agile-dev:design（主会话当 PO：调度 product-manager 脑暴 + 汇总定稿 + product-reviewer 独立产品评审门（质量五维含业务规则四查+规范质检），产定稿需规（epic-feature-story 三层：epic _index.md + feature 文件夹 + story 文件）落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（主会话编排技术交付链：前置校验（需规过评审，未过补审）→architect 技术方案（数据模型产出按业务域拆分、知识/工程分层，DDL 全文走工程侧不进知识库）→前后端编码→两段式评审门（product-spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量，重审收敛 3 轮上限+判例记录埋点）→部署/健康→测试覆盖（--test 加测试补全：tester 按类型分层补测设计（接口/UI/BDD e2e 按适用面）→general-agent 落码→tester 复核 3 轮上限；默认只核不落码，覆盖率债走 jacoco:jacoco-autotest-loop）→风险分级人审（敏感路径用户拍板）+收尾知识沉淀判断（ainmm Self-Improving 五类学习事件+重复操作识别，三命令统一收尾固定步骤）+交付汇总带如何回退，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:initialize 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/vue/pytest/code-review/tdd/devops/security/a11y 等插件 skill（devops-engineer 按部署形态加载 devops:* 双 skill（docker/deploy）、java-developer/react-developer/vue-developer 涉容器资产时按需 devops:docker（镜像源/Dockerfile/compose）、java-developer/code-reviewer 按需 security 防御清单、tester 按需 pytest 用例推导与 cases-e2e 判例（补测设计按需加 playwright:ui-test-method / pytest:pytest-bdd）、uiux-reviewer a11y 模式已装则必载 a11y:a11y-audit-method 审查清单）。涉代码探索的 agent（general-agent/architect/java-developer/react-developer/vue-developer/product-spec-reviewer/code-reviewer/tester/uiux-reviewer）放开 MCP 访问（执行型默认全继承；审查型 disallowedTools 只禁 Edit/Write）——结构性问题先查 code-review-graph 图谱（显式传 repo_root，速查表读项目 .claude/rules/code-exploration.md），未装/图谱未建回退 Grep/Read。开发角色按语言/栈命名（java-developer / react-developer / vue-developer），以后加别的栈（python 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
+      "description": "敏捷团队角色 agent 集（13 角色 @agile-dev:<role> 独立可调，含兜底执行者 general-agent（大代码库搜索 / 多文件分析 / 复杂问题调研 / 多步任务执行，专职角色都不匹配时才派，只调研执行不做判定），uiux-reviewer 双模式评审（视觉：五维加权评分+设计还原度双图对比，识图；a11y 深审：按 a11y:a11y-audit-method 审查执行清单跑 WCAG 2.2 A/AA POUR 逐条+读屏走查，a11y 插件已装则加载））+ 交付命令：/agile-dev:director（智能调度总入口：主会话当总监判任务性质选派角色、编排完整交付链，门控同 design/dev（纯基建/配置类单点任务仅 code-reviewer 单段自检，不派合规门；用户明说补全测试时技术链尾追加补测棒同 dev --test）——agent 嵌套调度子代理不可用，编排一律主会话层）/agile-dev:design（主会话当 PO：调度 product-manager 脑暴 + 汇总定稿 + product-reviewer 独立产品评审门（质量五维含业务规则四查+规范质检），产定稿需规（epic-feature-story 三层：epic _index.md + feature 文件夹 + story 文件）落项目文档库，落点读 ainmm init 产的 .claude/rules/docs-convention.md）/agile-dev:dev（主会话编排技术交付链：前置校验（需规过评审，未过补审）→architect 技术方案（数据模型产出按业务域拆分、知识/工程分层，DDL 全文走工程侧不进知识库）→前后端编码→两段式评审门（product-spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量，重审收敛 3 轮上限+判例记录埋点）→部署/健康→测试覆盖（--test 加测试补全：tester 按类型分层补测设计（接口/UI/BDD e2e 按适用面）→general-agent 落码→tester 复核 3 轮上限；默认只核不落码，覆盖率债走 autotest:autotest-loop）→风险分级人审（敏感路径用户拍板）+收尾知识沉淀判断（ainmm Self-Improving 五类学习事件+重复操作识别，三命令统一收尾固定步骤）+交付汇总带如何回退，评审发现问题喂回原 developer 修后重审+上下文投喂+Red Flags）。每个 agent 读项目 .claude/rules/ 机制 rules（/ainmm:initialize 已实例化填实，机制规则唯一运行时真相源、不加载 ainmm-norms skill 骨架，缺失如实标待确认），通用方法论引用 product-design/java/react/vue/autotest/code-review/tdd/devops/security/a11y 等插件 skill（devops-engineer 按部署形态加载 devops:* 双 skill（docker/deploy）、java-developer/react-developer/vue-developer 涉容器资产时按需 devops:docker（镜像源/Dockerfile/compose）、java-developer/code-reviewer 按需 security 防御清单、tester 按需 autotest 用例推导与 cases-e2e 判例（补测设计按需加 autotest:ui-test-method / autotest:pytest-bdd）、uiux-reviewer a11y 模式已装则必载 a11y:a11y-audit-method 审查清单）。涉代码探索的 agent（general-agent/architect/java-developer/react-developer/vue-developer/product-spec-reviewer/code-reviewer/tester/uiux-reviewer）放开 MCP 访问（执行型默认全继承；审查型 disallowedTools 只禁 Edit/Write）——结构性问题先查 code-review-graph 图谱（显式传 repo_root，速查表读项目 .claude/rules/code-exploration.md），未装/图谱未建回退 Grep/Read。开发角色按语言/栈命名（java-developer / react-developer / vue-developer），以后加别的栈（python 等）就是新 agent。每个 agent 内置加载纪律（加载即留痕）+ 产出前自查门 + 输出必带规范自查（规则引用留痕，防凭记忆干活）",
       "version": "1.9.0"
     },
     {
@@ -216,8 +188,8 @@
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
-      "description": "本地 JaCoCo：jacoco（maven/ratchet）+ jacoco-cli + jacoco-autotest-loop（补测闭环：循环/ROI/.autotest-loop 工作区）；内置 lib/nexusops-jacoco.jar 与 bin/nexusops-jacoco。采集四档（单元/运行时/jar/Docker）+ CLI。+ mod 覆盖率驾驶舱（/jacoco-loop 只读面板）",
-      "version": "1.2.0",
+      "description": "本地 JaCoCo 覆盖率采集专项：jacoco skill（maven/javaagent/jar/Docker 采集四档 + ratchet 门禁 + Maven HTML）。补测闭环/CLI 用法/驾驶舱已迁 autotest 插件（autotest:autotest-loop / autotest:autotest-loop-cli）",
+      "version": "1.3.0",
       "relevance": {
         "topic": "JaCoCo 覆盖率",
         "signals": {
@@ -276,7 +248,7 @@
     {
       "name": "playwright-cli",
       "source": "./plugins/playwright-cli",
-      "description": "Playwright CLI 浏览器自动化 skill（收录自 microsoft/playwright-cli，Apache-2.0，scripts/upstream.py 管上游同步）：agent 经 playwright-cli 命令直接驱动浏览器——导航/点击/填表/截图/数据提取，快照落 .playwright-cli/ 文件不灌上下文（官方定位 CLI+SKILL 形态面向 coding agent，token 效率优于 Playwright MCP，MCP 留给需持久浏览器会话的探索式自动化/自愈测试），+ 测试生成/tracing/video/storage state/request mock/PR 附件等 10 个场景 references；CLI 本体 @playwright/cli 走 npm 全局安装，skill Setup 自理（未找到则 npm install -g @playwright/cli@latest，Node ≥18）。管『agent 直接操作浏览器干活』；写 Playwright 测试代码的方法论归 playwright:ui-test-method",
+      "description": "Playwright CLI 浏览器自动化 skill（收录自 microsoft/playwright-cli，Apache-2.0，scripts/upstream.py 管上游同步）：agent 经 playwright-cli 命令直接驱动浏览器——导航/点击/填表/截图/数据提取，快照落 .playwright-cli/ 文件不灌上下文（官方定位 CLI+SKILL 形态面向 coding agent，token 效率优于 Playwright MCP，MCP 留给需持久浏览器会话的探索式自动化/自愈测试），+ 测试生成/tracing/video/storage state/request mock/PR 附件等 10 个场景 references；CLI 本体 @playwright/cli 走 npm 全局安装，skill Setup 自理（未找到则 npm install -g @playwright/cli@latest，Node ≥18）。管『agent 直接操作浏览器干活』；写 Playwright 测试代码的方法论归 autotest:ui-test-method",
       "version": "0.1.0"
     },
     {
@@ -312,7 +284,7 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "团队项目初始化标准 skill：后端 Java 技术栈与版本基线（Java 17/Boot 3.5/MyBatis-Plus 3.5/MapStruct/PG+Flyway 11/Knife4j 4.5，必配+按需公共依赖清单，DDD 五模块骨架）、前端初始化配置双形态（React：React19+antd6+Tailwind4 / Vue：Vue3+element-plus+Tailwind4，Node20+pnpm+Vite+TS5+vitest 同构）、pytest 自动化测试必配清单（poetry 管包，allure-pytest/pytest-bdd/pytest-check/faker/psycopg 禁按需补 + pytest.ini 模板含 scenario marker + AO 四层目录骨架）、镜像与运行时基线（temurin 17-jre 宿主构建只 COPY 非 root/PG16/compose 骨架）。初始化必先询问技术栈禁瞎猜；存量项目对账补齐走 update skill（缺→补/漂→问/按需→跳，换栈只识别指路）。只定标准 What，编码方法论 How 归各栈插件（java/pytest/react/vue/devops）单向引用不复制；工程骨架与 /ainmm:initialize 的 AI 上下文分工两步走",
+      "description": "团队项目初始化标准 skill：后端 Java 技术栈与版本基线（Java 17/Boot 3.5/MyBatis-Plus 3.5/MapStruct/PG+Flyway 11/Knife4j 4.5，必配+按需公共依赖清单，DDD 五模块骨架）、前端初始化配置双形态（React：React19+antd6+Tailwind4 / Vue：Vue3+element-plus+Tailwind4，Node20+pnpm+Vite+TS5+vitest 同构）、pytest 自动化测试必配清单（poetry 管包，allure-pytest/pytest-bdd/pytest-check/faker/psycopg 禁按需补 + pytest.ini 模板含 scenario marker + AO 四层目录骨架）、镜像与运行时基线（temurin 17-jre 宿主构建只 COPY 非 root/PG16/compose 骨架）。初始化必先询问技术栈禁瞎猜；存量项目对账补齐走 update skill（缺→补/漂→问/按需→跳，换栈只识别指路）。只定标准 What，编码方法论 How 归各栈插件（java/autotest/react/vue/devops）单向引用不复制；工程骨架与 /ainmm:initialize 的 AI 上下文分工两步走",
       "version": "1.3.0",
       "relevance": {
         "topic": "项目初始化",

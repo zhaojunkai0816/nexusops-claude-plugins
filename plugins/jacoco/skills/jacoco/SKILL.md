@@ -3,7 +3,7 @@ name: jacoco
 description: >
   JaCoCo 覆盖率采集与 Maven 报告/门禁。当用户要跑 Java 覆盖率、挂 javaagent、
   jar/Docker 采集 .exec、单元/运行时测试覆盖、jacoco:check、ratchet、target/site/jacoco
-  时使用。不要用于：分析 .exec 与 CLI 用法（查同插件 jacoco-cli）、补测闭环（查同插件 jacoco-autotest-loop）、Python 覆盖率（查 pytest:pytest-unit-test）。
+  时使用。不要用于：分析 .exec 与 CLI 用法（查 autotest:autotest-loop-cli）、补测闭环（查 autotest:autotest-loop）、Python 覆盖率（查 autotest:pytest-unit-test）。
 user-invocable: false
 ---
 
@@ -12,7 +12,7 @@ user-invocable: false
 ## 这个 skill 解决什么
 
 指导 **如何产出同源 `.exec`（及 Maven HTML）**，以及 ratchet 门禁。  
-**不**解析/建议补测（→ **jacoco-cli** / **jacoco-autotest-loop**）。  
+**不**解析/建议补测（→ **autotest:autotest-loop-cli** / **autotest:autotest-loop**）。  
 **不**描述任何具体业务仓或平台 Job 规程。
 
 ## 安装本插件
@@ -24,7 +24,7 @@ user-invocable: false
 ```
 
 更新：`/plugin marketplace update` 后**重启**会话。  
-**执行 CLI（裸命令优先）**：插件启用即把插件根 `bin/` 挂上 Bash PATH——直接裸命令 `nexusops-jacoco`（需 JRE 8+）。裸命令不可用（旧版本会话/PATH 未含插件 bin/）才降级手动解析插件根：`JACOCO_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`，跑 `"$JACOCO_PLUGIN/bin/nexusops-jacoco"`（插件根即本 SKILL.md 上两级目录，不猜安装缓存目录）。
+本插件只管采集（产出 `.exec` 与 Maven HTML），**不含分析端 CLI**——分析/补测的 CLI（`nexusops-autotest-loop-cli`，需 JRE 8+）随 autotest 插件分发并挂 PATH：`/plugin install autotest@nexusops-plugins`，用法查 `autotest:autotest-loop-cli`。
 
 ## 硬约束（四档共通）
 
@@ -137,7 +137,7 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
 
 ## Checklist
 
-- [ ] 插件已 `/plugin install jacoco`（CLI 分析 / 补测闭环 skill 同在本插件）  
+- [ ] 插件已 `/plugin install jacoco`（采集专项；分析/补测闭环需另装 autotest 插件）  
 - [ ] 明确本轮是档 1 / 2 / 3 / 4，产物与 label 不混用  
 - [ ] `.exec` 与 `classfiles` 同源  
 - [ ] 长驻进程已显式 `-javaagent`；Docker 已映射控制口且非公网  
@@ -145,6 +145,6 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
 
 ## 相关
 
-- 解析 / suggest / diff：`jacoco-cli`  
-- 补测闭环：`jacoco-autotest-loop`  
+- 解析 / suggest / diff：`autotest:autotest-loop-cli`  
+- 补测闭环：`autotest:autotest-loop`  
 - 官方 agent 参数：JaCoCo Agent 文档（`output` / `destfile` / `includes`）

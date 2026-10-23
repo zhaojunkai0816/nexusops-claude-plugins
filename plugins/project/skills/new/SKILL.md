@@ -1,11 +1,11 @@
 ---
 name: new
-description: 团队项目初始化标准——后端 Java 技术栈与版本基线、前端初始化配置清单、pytest 自动化测试必配清单、镜像与运行时基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、搭自动化测试项目、搭 autotest、新项目技术选型、用什么框架什么版本、基础镜像选什么」时使用。 不要用于：已有项目写代码的方法论（后端分层查 java:ddd-code-style、前端查 react:react-coding-method / vue:vue-coding-method、测试查 pytest:api-test-method）、Dockerfile/compose 完整规范与模板（查 devops:docker / devops:deploy）、AI 上下文初始化（/ainmm:initialize）、需求设计（/agile-dev:design）。
+description: 团队项目初始化标准——后端 Java 技术栈与版本基线、前端初始化配置清单、pytest 自动化测试必配清单、镜像与运行时基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、搭自动化测试项目、搭 autotest、新项目技术选型、用什么框架什么版本、基础镜像选什么」时使用。 不要用于：已有项目写代码的方法论（后端分层查 java:ddd-code-style、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:api-test-method）、Dockerfile/compose 完整规范与模板（查 devops:docker / devops:deploy）、AI 上下文初始化（/ainmm:initialize）、需求设计（/agile-dev:design）。
 ---
 
 # new —— 团队项目初始化标准
 
-> 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style`、AO 四层归 `pytest:api-test-method`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。初始化时先按本 skill 定骨架，编码时再按需加载对应栈 skill，本 skill 不复制它们的内容。
+> 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style`、AO 四层归 `autotest:api-test-method`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。初始化时先按本 skill 定骨架，编码时再按需加载对应栈 skill，本 skill 不复制它们的内容。
 > 版本随升级窗口演进——升级时改本插件 reference 发版，不在单个项目里现场漂移。
 
 ## 初始化流程

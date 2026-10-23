@@ -76,7 +76,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 - **开局不读 reference**：先按信号扫 diff，扫出可疑维度才读对应清单，一次至多 1-2 份——开局全读 = 2000+ 行清单灌进上下文，稀释的是对 diff 的注意力。
 - **混合 diff 分批配**：前后端都动时按模块分批审，各批只配该栈相关的清单节（React 批读 common-bugs 的 React 节，不连 Go/Java 节一起读）。
 - **没扫到安全疑点不读 security**：只有扫到越权/注入/泄露信号才读 `security-review-guide.md` 对应小节，不预防性通读。
-- `reference/` 衍生自 [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill)（MIT 出处声明保留），已重构为中文审查信号库：删语言教学清单（与 java / pytest / react 插件冗余）、团队流程内容、优化教程与工具推荐，保留并重排判别信号与反例。这里只装语言无关通用模式；**项目特有**陷阱走第十节写回沉淀进项目清单，不写进本 skill。清单里发现的模式按第七节证据四要素报告。
+- `reference/` 衍生自 [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill)（MIT 出处声明保留），已重构为中文审查信号库：删语言教学清单（与 java / autotest / react 插件冗余）、团队流程内容、优化教程与工具推荐，保留并重排判别信号与反例。这里只装语言无关通用模式；**项目特有**陷阱走第十节写回沉淀进项目清单，不写进本 skill。清单里发现的模式按第七节证据四要素报告。
 
 ## 五、深挖确认：有罪推定 → 调用链 → 自我辩论
 

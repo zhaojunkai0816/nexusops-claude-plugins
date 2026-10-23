@@ -113,7 +113,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/references/
 - 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
   - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
-  - `pytest:api-test-method` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
+  - `autotest:api-test-method` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
 
 知识库建设全文见 [skills/ainmm-knowledge/references/](skills/ainmm-knowledge/references/)（`ainmm:ainmm-knowledge` skill——可自动加载，`/ainmm:initialize` 2.6 / `/ainmm:reorg` 用户确认需要知识库结构后命令读其 references）：
 - [general-docs-layout.md](skills/ainmm-knowledge/references/general-docs-layout.md) —— 既有知识库发现与遵循（wiki/散文档/独立文档仓/仓库即知识库）+ 证据驱动推导装配 + 先例词表四组 + 单仓/工作区落位 + 创建动作
@@ -153,7 +153,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/references/
 /ainmm:update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
-**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化——ainmm initialize 已把 ainmm-norms 的方法论骨架填实到这里，**机制规则以项目版为唯一运行时真相源**，agile-dev 角色 agent 不再加载 ainmm-norms skill 骨架，防双份真相源）；**栈通用方法论**在 `java:*` / `pytest:*` 等各栈 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。`ainmm:ainmm-norms` skill 本体的定位 = initialize 的生成模板 + 主会话协作规范（Claude 相关时自动加载）。两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化——ainmm initialize 已把 ainmm-norms 的方法论骨架填实到这里，**机制规则以项目版为唯一运行时真相源**，agile-dev 角色 agent 不再加载 ainmm-norms skill 骨架，防双份真相源）；**栈通用方法论**在 `java:*` / `autotest:*` 等各栈 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。`ainmm:ainmm-norms` skill 本体的定位 = initialize 的生成模板 + 主会话协作规范（Claude 相关时自动加载）。两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
 
 ## 评估输出示例
 

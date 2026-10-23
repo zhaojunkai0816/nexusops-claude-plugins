@@ -65,7 +65,7 @@
 
 内容 = 该栈**完整**陷阱清单：
 
-- **通用骨架**：对应栈插件的 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `pytest:api-test-method` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md`。
+- **通用骨架**：对应栈插件的 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `autotest:api-test-method` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md`。
 - **项目特化填实**：Grep 项目代码库发现项目专属陷阱（项目特有的类/包/约定/已知债），整理进对应栈文件。`❌ 错误 → ✅ 正确 → 为什么` 结构。
 - **新增项目专属陷阱前与用户确认**（不臆造）。
 

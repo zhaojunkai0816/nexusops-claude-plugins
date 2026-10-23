@@ -1,6 +1,6 @@
 # webapp-testing
 
-Web 应用交互实测引导——用户说「帮我测一下这个网页/应用」时，把应用跑起来、用浏览器实际操作、出如实报告。**不写测试代码**（那是 playwright 插件的事）。
+Web 应用交互实测引导——用户说「帮我测一下这个网页/应用」时，把应用跑起来、用浏览器实际操作、出如实报告。**不写测试代码**（那是 autotest 插件的事）。
 
 ## 安装
 
@@ -43,7 +43,7 @@ marketplace 启用即可（见根 README）。浏览器实测依赖 `playwright-
 | 职责 | 归属 |
 | --- | --- |
 | 跑起来交互实测、出报告 | 本插件 |
-| 写 Playwright 测试代码（选器/断言/隔离/flaky） | playwright 插件（ui-test-method） |
+| 写 Playwright 测试代码（选器/断言/隔离/flaky） | autotest 插件（ui-test-method） |
 | agent 操作浏览器的 CLI 能力 | playwright-cli 插件 |
-| pytest 接口自动化用例设计 | pytest 插件 |
+| pytest 接口自动化用例设计 | autotest 插件 |
 | 不跑应用的代码审查 | code-review 插件 |

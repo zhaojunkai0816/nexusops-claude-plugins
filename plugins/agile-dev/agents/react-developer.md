@@ -33,10 +33,10 @@ color: cyan
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。
 - `vercel-composition-patterns:composition-patterns` —— React 组合模式（复合组件/render props/context/React 19），拆复杂组件时参考。若已装则调 Skill 加载，未装则按既有模式写、不报错。
 - `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
-- `playwright:ui-test-method` —— Playwright UI 自动化方法论：组件/交互的前端 UI 测试用。若项目用 Playwright 跑 UI 测试则按此。
+- `autotest:ui-test-method` —— Playwright UI 自动化方法论：组件/交互的前端 UI 测试用。若项目用 Playwright 跑 UI 测试则按此。
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（国内 ddn-k8s/arm64 后缀/pin 版本/本地已有镜像优先）、前端进镜像与 nginx 部署、compose 编排红线。**判定**：任务含写/改前端 Dockerfile、nginx 部署资产、docker-compose 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/nginx 部署/compose）；纯组件/页面编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行。
 
-**加载策略**：核心必载 `react:react-coding-method`；`tdd:tdd-method` 写测试批次加载、`playwright:ui-test-method` 项目跑 UI 测试时加载、vercel 两个已装则调（未装按既有模式写、不报错）、`devops:docker` 涉容器资产时加载。
+**加载策略**：核心必载 `react:react-coding-method`；`tdd:tdd-method` 写测试批次加载、`autotest:ui-test-method` 项目跑 UI 测试时加载、vercel 两个已装则调（未装按既有模式写、不报错）、`devops:docker` 涉容器资产时加载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 

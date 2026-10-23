@@ -22,7 +22,7 @@
 /agile-dev:dev story-user-login --stack all --test   # --test：加测试补全（接口/UI/BDD e2e 落码）
 ```
 
-- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。dev 带 `--test` 时测试补全（tester 补测设计 → general-agent 落码 → tester 复核）也是链内环节；不带则止于 AC 覆盖核对，行/分支覆盖率债走 `jacoco:jacoco-autotest-loop`。
+- **测试与运维不单开命令**：tester 覆盖核对、devops 部署/健康是 dev 命令内的调度环节；单角色仍可 `@agile-dev:tester` / `@agile-dev:devops-engineer` 独立调。dev 带 `--test` 时测试补全（tester 补测设计 → general-agent 落码 → tester 复核）也是链内环节；不带则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、呈现详设落 `docs/spec/`（读 ainmm initialize 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
 - **收尾知识沉淀判断（三命令统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 提取五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/`，零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / react-developer / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / react-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / tester / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
@@ -62,7 +62,7 @@
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:initialize` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:initialize` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -79,7 +79,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 可选外部 skill 依赖（增强非必需）
 
-uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（DevTools MCP server：快照/lighthouse/网络/堆分析）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `pytest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
+uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（DevTools MCP server：快照/lighthouse/网络/堆分析）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
 
 ## agent 读项目 rules
 

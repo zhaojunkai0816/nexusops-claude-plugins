@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
   "name": "webapp-testing",
   "version": "1.0.0",
-  "description": "Web 应用交互实测引导 skill（自研，流程借鉴 CodeBuddy webapp-testing 插件）：用户说「帮我测一下这个网页/应用」时六步引导——检查项目 → 推断启动命令并确认 → 后台起服务（PID 记录/端口占用检查/就绪轮询/只清自己的进程）→ 分流（有前端走浏览器实测、纯 API 走 curl 逐接口核对）→ 登录策略（桌面环境有头模式用户手动登录，Linux 无桌面降级 cookie·token 注入或 API 登录，凭据不落盘）→ playwright-cli 实测（快照分析/逐动作截图/可选录屏）出如实报告；Smart Context Awareness 先扫对话上下文跳过已知信息、确认类问题一轮问完。管「跑起来实测出报告」；写 Playwright 测试代码归 playwright 插件，pytest 接口自动化归 pytest 插件，浏览器 CLI 操作能力归 playwright-cli 插件",
+  "description": "Web 应用交互实测引导 skill（自研，流程借鉴 CodeBuddy webapp-testing 插件）：用户说「帮我测一下这个网页/应用」时六步引导——检查项目 → 推断启动命令并确认 → 后台起服务（PID 记录/端口占用检查/就绪轮询/只清自己的进程）→ 分流（有前端走浏览器实测、纯 API 走 curl 逐接口核对）→ 登录策略（桌面环境有头模式用户手动登录，Linux 无桌面降级 cookie·token 注入或 API 登录，凭据不落盘）→ playwright-cli 实测（快照分析/逐动作截图/可选录屏）出如实报告；Smart Context Awareness 先扫对话上下文跳过已知信息、确认类问题一轮问完。管「跑起来实测出报告」；写 Playwright 测试代码归 autotest 插件，pytest 接口自动化归 autotest 插件，浏览器 CLI 操作能力归 playwright-cli 插件",
   "author": {
     "name": "NexusOps",
     "url": "https://codeup.aliyun.com/nexusops/ai/nexusops-plugins"

@@ -5,7 +5,7 @@ description: pytest 自动化测试项目初始化标准：Python 3.12 + poetry 
 
 # 自动化测试（autotest）初始化标准
 
-> project:new 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `pytest:api-test-method`（方法论总纲）与 `pytest:pytest-api-dev`（实操流程）。
+> project:new 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `autotest:api-test-method`（方法论总纲）与 `autotest:pytest-api-dev`（实操流程）。
 > **必配清单是硬要求，只有标注「按需」的可省。**
 
 ## 一、包管理：poetry
@@ -64,8 +64,8 @@ autotest/
             └── scenario/         业务流程用例（pytest 编排）；BDD 场景 features/ 与 step_defs/ 就近放这里
 ```
 
-- epic/feature/story 目录名与需求文档（requirements）同名对齐；Allure 的 Epic/Feature/Story 标签取自同名中文（纪律查 `pytest:api-test-method` 的 pytest-allure reference）。
-- BDD 落位**就近原则**：feature 内流程放 `feature_*/scenario/features/*.feature` + `scenario/step_defs/*.py`，不集中放顶层 `tests/bdd/`（查 `pytest:pytest-bdd` 目录与命名约定）。
+- epic/feature/story 目录名与需求文档（requirements）同名对齐；Allure 的 Epic/Feature/Story 标签取自同名中文（纪律查 `autotest:api-test-method` 的 pytest-allure reference）。
+- BDD 落位**就近原则**：feature 内流程放 `feature_*/scenario/features/*.feature` + `scenario/step_defs/*.py`，不集中放顶层 `tests/bdd/`（查 `autotest:pytest-bdd` 目录与命名约定）。
 
 ## 四、conftest 装配要点
 

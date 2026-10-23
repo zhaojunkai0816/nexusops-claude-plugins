@@ -29,7 +29,7 @@ agent 经 `playwright-cli` 命令直接驱动浏览器：导航/点击/填表/�
 ## 分工
 
 - **本插件**：agent 直接操作浏览器干活（CLI 命令式）。
-- **playwright 插件**：写 Playwright 测试**代码**的方法论（ui-test-method：选器/断言/隔离/稳定性）——两者互补，做 E2E 时可同装。
+- **autotest 插件**：写 Playwright 测试**代码**的方法论（ui-test-method：选器/断言/隔离/稳定性）——两者互补，做 E2E 时可同装。
 - **playwright-mcp**（未收录）：MCP 工具形态，需要持久浏览器会话的探索式场景自配。
 
 ## 上游同步
