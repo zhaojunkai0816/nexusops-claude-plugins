@@ -1,6 +1,6 @@
 ---
 name: java-coding-style
-description: Java 后端编码方法论（DDD 四层 + 分批编码 Gate 验证）。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、Spring Boot 3 后端编码」时使用。 不要用于：Java 各专项规范（日志查 java:java-logging、校验查 java:java-validation、异常查 java:java-error-handling、接口文档查 java:java-api-doc 等专项 skill）、非 Java 语言编码。
+description: Java 后端编码方法论（DDD 四层 + 分批编码 Gate 验证）。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、控制流嵌套过深、if-else 太多、嵌套层数、分支密度、Spring Boot 3 后端编码」时使用。 不要用于：Java 各专项规范（日志查 java:java-logging、校验查 java:java-validation、异常查 java:java-error-handling、接口文档查 java:java-api-doc 等专项 skill）、非 Java 语言编码。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -48,6 +48,7 @@ paths:
 编码中对照本插件踩坑 reference 逐条避坑，命中即记、即修（自包含，不读项目本地文件）：
 
 - **通用 Java 踩坑**：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段须 lambdaUpdate、Snowflake 序列化 String、模块依赖单向、业务代码不做数据清理、optional 依赖 + `@ConditionalOnBean`、重载传 null 歧义、path 常量名 等。每条 ❌ 错误 → ✅ 正确 → 为什么。
+- **控制流结构与分支密度**：本 skill 的 [`references/control-flow.md`](references/control-flow.md)——三轴复杂度预算（嵌套深度/圈复杂度/重复模式，P0/P1/P2 阈值）、五手法（卫语句/提取降维/表驱动/流式谓词/状态机显式化）、扁平 if 瀑布规则表化、解析器类超深豁免唯一路径。lint hook J19/J20 命中按此重构。
 - **枚举设计**：本 skill 的 [`references/enum-convention.md`](references/enum-convention.md)——业务枚举必须 code+label（禁裸 `name()`/`ordinal()`）、DB/API 边界用 code 转换。
 - **工具类选用**：本 skill 的 [`references/util-selection.md`](references/util-selection.md)——JDK→Spring→Commons 优先级、禁 hutool 走 commons-lang3/Spring、跨服务别抄通用工具。
 - **MQ 消费者禁抛业务异常**：见 java-logging skill（解析/校验失败 try-catch 跳过 + 记 WARN，禁抛触发 16 次重试 + 死信）。
@@ -65,6 +66,7 @@ paths:
 执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
 
 - **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释规范、web 层 DTO 注释密度，跨项目适用。
+- **控制流结构与分支密度**（通用）：本 skill 的 `references/control-flow.md`——三轴复杂度预算（嵌套深度/圈复杂度/重复模式）、五手法（卫语句/提取降维/表驱动/流式谓词/状态机显式化）、规则表化与超深豁免条款。
 - **DDD 四层分层**（通用）：同插件 `java:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
 - **枚举设计**（通用）：本 skill 的 `references/enum-convention.md`——业务枚举数字 code 边界转换（DB/API 看 code、内部传引用）。
 - **对象映射**（通用）：同插件 `java:mapstruct`——MapStruct `enum↔Integer` ordinal 陷阱、ecj 病桩排查、web/infra 两场景 Converter。

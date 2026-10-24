@@ -97,7 +97,36 @@ def process(order):
         ...
 ```
 
-**审查要点**：三元嵌套 ≥2 层？if/else 嵌套 ≥3 层？能换 lookup table、early return 或 `match` 吗？（多分支按键取值 → 查找表；卫语句 → 拍平主路径。）
+**审查要点**：三元嵌套 ≥2 层？if/else 嵌套 ≥4 层（≥5 层为 P0 红线）？能换 lookup table、early return 或 `match` 吗？（多分支按键取值 → 查找表；卫语句 → 拍平主路径。）解析器/协议/重试类本质状态机的深嵌套先判豁免：状态是否已显式化（enum 状态 + 每状态转移方法）——已显式化不报，仍是布尔标志隐式状态机（`inQuotes`/`escapedQuote` 类）才报。
+
+## 分支密度与重复分支
+
+嵌套深度健康不代表结构健康——扁平 if 瀑布每层深度 1，但分支数和重复度爆表：
+
+```python
+# ❌ 扁平瀑布：10 个 if 顺序堆叠，「谓词 → 返回文案」三元组重复 7 次，
+#    还有一条 7 条件布尔链藏在一行里
+def validate(order):
+    if order.user is None: return "user required"
+    if not order.items: return "items required"
+    if order.warehouse is None and order.in_stock: return "warehouse required"
+    if (row.a == "" or row.b is None or row.c is None or row.d == ""
+            or row.e == "" or row.f is None or row.g is None):
+        return "incomplete"
+    # ... ×6 同构
+
+# ✅ 规则表：校验器列表顺序即校验顺序，每条独立命名、独立可测
+CHECKS = [require_user, require_items, require_warehouse, rows_complete, ...]
+
+def validate(order):
+    for check in CHECKS:
+        error = check(order)
+        if error is not None:
+            return error
+    return None
+```
+
+**审查要点**：单函数 if ≥10 或圈复杂度 >15？同一「判断 → 动作」三元组 ≥3 处（按类报，见 SKILL.md 第七节）？任一布尔链 ≥3 个条件（提取命名谓词，别让人读布尔代数）？有序短路校验 ≥10 条 → 规则表化；≤5 条的卫语句瀑布不报（硬抽象比瀑布更难读）。
 
 ## 复制粘贴变种
 
