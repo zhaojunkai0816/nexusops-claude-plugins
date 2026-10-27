@@ -61,11 +61,12 @@
 
 ### 4. autotest-loop-cli（原 jacoco-cli）
 
-本地覆盖率 CLI / 可选 MCP：`.exec` + `classfiles` → report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）：
+本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。2.0.0：跨源 diff 拒绝、跨源同标识写入拒绝、history 带 SOURCE 列。
 
 ```bash
 nexusops-autotest-loop-cli --version
 nexusops-autotest-loop-cli analyze --by-exec <exec> --classfiles <dir> --top 10 --format json
+nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓根> --label live-<id>   # 前端 istanbul JSON，自动识别
 ```
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。

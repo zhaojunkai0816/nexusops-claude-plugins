@@ -2,11 +2,13 @@
 name: autotest-loop
 description: >
   覆盖率驱动的自动化补测闭环方法论（原 jacoco-autotest-loop）：本地 nexusops-autotest-loop-cli CLI 的 store/analyze/suggest/diff
-  循环、ROI 四区分级排队、.autotest-loop/ 工作区（config/rounds/台账）；双链驱动——单元轮（单测口径）与接口轮（真栈运行时合并口径）。
-  当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元测试/接口测试补全、单测与接口测试边界、双口径」，或提到
-  coverage.db、.autotest-loop、补测轮次时使用。产出 .exec（单元/运行时/jar/Docker 采集）→ jacoco:jacoco；CLI 命令细节 →
-  autotest:autotest-loop-cli。首次进仓先初始化完整 .autotest-loop/。不要用于：agent/Maven 采集接入与 ratchet 门禁（jacoco:jacoco 管）、
-  一次性查看覆盖率报告（autotest:autotest-loop-cli report 即可）、接口用例设计本身（autotest:pytest-api-autotest 管）。
+  循环、ROI 四区分级排队、.autotest-loop/ 工作区（config/rounds/台账）；三链驱动——单元轮（单测口径）/ 接口轮（真栈运行时合并口径）/
+  UI 运行时轮（live 快照，采集件 nexusops-fe-coverage-agent）。
+  当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元测试/接口测试补全、单测与接口测试边界、双口径、UI 运行时覆盖率
+  实时拉取（live 轮）」，或提到 coverage.db、.autotest-loop、补测轮次时使用。产出 .exec（单元/运行时/jar/Docker 采集）→ jacoco:jacoco；
+  前端运行时快照 → nexusops-fe-coverage-agent；CLI 命令细节 → autotest:autotest-loop-cli。首次进仓先初始化完整 .autotest-loop/。
+  不要用于：agent/Maven 采集接入与 ratchet 门禁（jacoco:jacoco 管）、一次性查看覆盖率报告（autotest:autotest-loop-cli report 即可）、
+  接口用例设计本身（autotest:pytest-api-autotest 管）、前端插桩构建配置（nexusops-fe-coverage-agent 仓管）。
 user-invocable: false
 ---
 
@@ -52,16 +54,17 @@ LOOP_SCRIPTS="$AUTOTEST_PLUGIN/skills/autotest-loop/scripts"
 如何挂 agent / 单元·运行时·jar·Docker 出 `.exec` → **`jacoco:jacoco`**。  
 CLI flags → **`autotest:autotest-loop-cli`**。
 
-## 双链驱动：单元轮与接口轮
+## 三链驱动：单元轮 / 接口轮 / UI 运行时轮
 
-loop 驱动两种测试轮型，**靠 label 前缀分账，勿混同一分析 label**（单元产物与长驻进程 dump 混账 = 台账污染）：
+loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 label**（单元产物与长驻进程 dump 混账 = 台账污染）：
 
 | 轮型 | label 前缀 | 覆盖率来源 | 回答的问题 | 补测动作 |
 | --- | --- | --- | --- | --- |
 | **单元轮** | `unit-<id>` | 各栈单测跑测产出（`mvn test` exec / vitest istanbul JSON） | 红了之后**定位有多快**（开发内环信号） | 按缺口补单测 |
 | **接口轮** | `autotest-<id>` | 接口自动化真栈跑测 → 运行时覆盖 dump（容器 JVM agent） | 行为**是否已被上下层夹住**（质量信号） | 接口用例按 AC 扩充（→ `autotest:pytest-api-autotest`） |
+| **UI 运行时轮** | `live-<id>` | 部署页人工操作/E2E 过程实时快照（采集件 **nexusops-fe-coverage-agent**，独立仓建设中） | 哪些代码**没被真实操作碰到**（缺口发现/死代码/回归圈定） | 交互流程补测或确认不可达（→ `autotest:playwright-ui-autotest`） |
 
-- 两种轮型共用下方 One round 骨架，仅 exec 来源与 label 不同；缺口属于哪一层由**测试分层边界**定（→ [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)）。
+- 三种轮型共用下方 One round 骨架，仅 exec 来源与 label 不同；缺口属于哪一层由**测试分层边界**定（→ [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)）。
 - **合并口径高 ≠ 单测冗余**：接口流量合并口径说明行为被夹住，但接口红了要往下分层定位、跑一轮要起栈——单元口径的价值是内环反馈速度 + 审计出示 + 钉高价值分支。
 - 同源硬约束不变：exec 与 classfiles 必须同一次构建（接口轮 = agent 与 classfiles 同源，store 校验 0 mismatch 才算同源成立）。
 
@@ -101,7 +104,8 @@ loop 驱动两种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 | Skill | 管什么 |
 | --- | --- |
 | `jacoco:jacoco` | 采集（跨插件）：单元 / 运行时 / jar / Docker 出 `.exec`；Maven HTML；ratchet |
-| `autotest:autotest-loop-cli` | CLI / MCP 命令细节（report / store / analyze / suggest / diff / trend） |
+| `autotest:autotest-loop-cli` | CLI / MCP 命令细节（report / store / analyze / suggest / diff / trend；双源：.exec + istanbul JSON） |
 | `autotest:autotest-loop`（本 skill） | 循环、ROI、验收、`.autotest-loop/` 工作区 |
+| nexusops-fe-coverage-agent（独立仓） | UI 运行时轮采集件（`live-` 前缀快照，建设中）；前端插桩构建配置 |
 
 平台推送 CLI、Job 绑定、凭证、dogfood 台账 → 各仓自有开发文档，不在本插件。

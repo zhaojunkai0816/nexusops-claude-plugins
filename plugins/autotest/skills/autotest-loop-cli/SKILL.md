@@ -1,11 +1,13 @@
 ---
 name: autotest-loop-cli
 description: >
-  Local nexusops-autotest-loop-cli CLI/MCP for Java coverage from .exec — store/analyze/suggest/diff/trend
-  against SQLite coverage.db. Use when the user wants local coverage analysis, AI unit-test
-  feedback from jacoco.exec, mismatch handling, or mentions nexusops-autotest-loop-cli / coverage.db /
-  suggest tests. Do not use for: producing .exec (jacoco:jacoco), coverage-driven test
-  loop (autotest:autotest-loop), non-Java coverage.
+  Local nexusops-autotest-loop-cli CLI/MCP — dual-source coverage CLI, input auto-detected: JaCoCo
+  .exec (Java) + istanbul JSON (frontend vitest/E2E/live) — report/store/analyze/suggest/diff/trend
+  against SQLite coverage.db. Use when the user wants local coverage analysis, storing coverage into
+  the台账 (label), AI unit-test feedback, mismatch/cross-source guard, frontend coverage-final.json /
+  live 覆盖率入账, or mentions nexusops-autotest-loop-cli / coverage.db / suggest tests. Do not use
+  for: producing coverage data (Java 采集 jacoco:jacoco, 前端运行时采集 nexusops-fe-coverage-agent),
+  coverage-driven test loop (autotest:autotest-loop), 前端插桩构建配置（nexusops-fe-coverage-agent）.
 user-invocable: false
 ---
 
@@ -13,7 +15,9 @@ user-invocable: false
 
 ## Scope
 
-**In**：本地 `.exec` + `classfiles` → report / store / analyze / suggest / diff / trend。  
+**In**：覆盖率文件**双源自动识别** → report / store / analyze / suggest / diff / trend：  
+- JaCoCo `.exec` + `classfiles`（Java：单元/运行时/jar/Docker 采集，采集法 → jacoco:jacoco）  
+- istanbul JSON（前端：vitest / E2E / live 快照，配 `--source-root`；采集件 nexusops-fe-coverage-agent）  
 **Out（采集）**：Maven / javaagent / Docker 如何挂探针 → **jacoco:jacoco**。  
 **Out（方法论）**：排队补测与验收 → **autotest:autotest-loop**。  
 **Out**：任何具体业务仓、平台 Job、推送凭证规程——不在本 skill。

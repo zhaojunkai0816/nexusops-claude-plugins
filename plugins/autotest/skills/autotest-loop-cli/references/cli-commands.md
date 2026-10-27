@@ -1,5 +1,19 @@
 # autotest-loop-cli reference
 
+## 2.0.0 双源输入（JaCoCo .exec + istanbul JSON，自动识别）
+
+```bash
+# 前端 istanbul JSON（vitest / E2E / live 快照）——无需 --classfiles
+nexusops-autotest-loop-cli report coverage/coverage-final.json --source-root <仓根> --format json
+nexusops-autotest-loop-cli store  coverage/coverage-final.json --source-root <仓根> --label live-<id>
+
+# 输入格式自动识别（.exec 魔数 / JSON 首字符），歧义宁可报错
+# istanbul 输入：给 --classfiles / --exclude → exit 1 报错；exec 输入缺 --classfiles → exit 2
+# --source-root：路径规范化基准根（缺省调用方 cwd）；跨轮 diff 对齐前提 = 两轮基准根一致
+# 跨源防护：diff 拒绝 java×web 对比（exit 1）；store 同标识跨源覆盖拒绝（exit 1，同源幂等覆盖不变）
+# history 表格带 SOURCE 列（JAVA/WEB）；istanbul 分支维度本期不入台账（行/语句/函数三维）
+```
+
 ## report
 
 ```bash
