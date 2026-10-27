@@ -50,6 +50,7 @@
 
 - **`.autotest-loop/` 工作区**（被测仓根，对齐 `.code-review-graph` 模式）：`config.yaml`（钉死 exec/classfiles/label/db，建议提交）+ `process.md`（轮次台账）+ `rounds/*.json`（analyze/suggest 归档，gitignore）+ `coverage.db`（默认库，gitignore）。首次进仓 `scripts/init-autotest-loop.sh` 脚手架初始化，不要只建空目录。
 - **ROI 简规**：未覆盖行多 / 公共路径 / 改一处踩一片优先；防御分支、生成代码、死代码延后；成效看类/方法 missed↓（diff），不盯全局行%。
+- **UI 运行时轮（`live-<id>`）**：部署页人工操作/E2E 实时快照，采集件为独立仓 nexusops-fe-coverage-agent（CDP 拉取 / 页内 beacon 静默上报 → collector 聚合）；快照语义 = 操作路径覆盖（无断言强度），不设质量阈值。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
 **mod：覆盖率驾驶舱（`/jacoco-loop` 只读面板）**——把闭环数字搬进侧栏窗格，纯只读报表零写路径（子进程只 python3 解析 config 与 CLI 只读取数），失败全静默：
