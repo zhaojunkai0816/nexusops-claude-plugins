@@ -10,7 +10,7 @@ description: 团队项目初始化标准——后端 Java 技术栈与版本基�
 
 ## 初始化流程
 
-1. **确认部件与技术栈（必须询问，禁瞎猜）**：问清两件事——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（前端 React 还是 Vue、后端/DB 用什么等）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工；只有本 skill 标准里写死的基线项（如 Java 17、pytest 8）不必再问。
+1. **确认部件与技术栈（必须询问，禁瞎猜）**：问清两件事——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（前端 React 还是 Vue、后端/DB 用什么等）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工；只有本 skill 标准里写死的基线项（如 Java 21、pytest 8）不必再问。
 2. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
 3. **冒烟验证**：后端 `mvn compile` + 起 health 接口；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `poetry run pre-commit run --all-files` 全绿。
 4. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
@@ -20,11 +20,11 @@ description: 团队项目初始化标准——后端 Java 技术栈与版本基�
 
 | 部件 | reference | 一句话标准 |
 | --- | --- | --- |
-| 后端 Java | [references/java.md](../../references/java.md) | Java 17 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
+| 后端 Java | [references/java.md](../../references/java.md) | Java 21 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
 | 前端 React | [references/react.md](../../references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind + vitest |
 | 前端 Vue | [references/vue.md](../../references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest |
 | 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.12 + poetry + pytest 8 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 + pre-commit 格式化门禁（black/isort/flake8，line-length 三处同值） |
-| 镜像/部署 | [references/images.md](../../references/images.md) | temurin 17-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
+| 镜像/部署 | [references/images.md](../../references/images.md) | temurin 21-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
 
 ## 红线
 

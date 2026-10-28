@@ -1,6 +1,6 @@
 ---
 name: images
-description: 镜像与运行时初始化基线：temurin 17-jre 国内源 + 宿主构建只 COPY + 非 root 运行 + compose 编排 + PG 16。Dockerfile/compose 完整规范与全文模板查 devops 插件，本 reference 只定初始化时的选型基线。
+description: 镜像与运行时初始化基线：temurin 21-jre 国内源 + 宿主构建只 COPY + 非 root 运行 + compose 编排 + PG 16。Dockerfile/compose 完整规范与全文模板查 devops 插件，本 reference 只定初始化时的选型基线。
 ---
 
 # 镜像与部署初始化基线
@@ -11,7 +11,7 @@ description: 镜像与运行时初始化基线：temurin 17-jre 国内源 + 宿�
 
 | 用途 | 镜像 | 说明 |
 | --- | --- | --- |
-| 后端运行时 | `eclipse-temurin:17-jre` | JRE 够用（jar 宿主已构建）；国内经华为云 SWR `swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/` 前缀拉，架构 tag 按宿主（arm64 后缀），经 compose `.env` 的 `RUNTIME_IMAGE` 可覆盖 |
+| 后端运行时 | `eclipse-temurin:21-jre` | JRE 够用（jar 宿主已构建）；国内经华为云 SWR `swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/` 前缀拉，架构 tag 按宿主（arm64 后缀），经 compose `.env` 的 `RUNTIME_IMAGE` 可覆盖 |
 | PostgreSQL | `postgres:16-alpine` | 同上国内源；数据 named volume 持久化 |
 | 前端静态 | `nginx:<stable>-alpine`（按需） | 前端进镜像方式与 nginx.conf 惯例查 `devops:docker` 的 nginx 节 |
 
@@ -39,7 +39,7 @@ description: 镜像与运行时初始化基线：temurin 17-jre 国内源 + 宿�
 
 ## Checklist
 
-- [ ] 镜像 tag 全 pin（temurin 17-jre / postgres 16-alpine），.env 可覆盖。
+- [ ] 镜像 tag 全 pin（temurin 21-jre / postgres 16-alpine），.env 可覆盖。
 - [ ] 宿主构建只 COPY，镜像内无 Maven。
 - [ ] 非 root + exec ENTRYPOINT + HEALTHCHECK + 挂载点 chown 四条齐。
 - [ ] compose db/app 两服务 + healthcheck + .env.example 进 git。

@@ -10,11 +10,11 @@
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
 
 references（插件级共享标准）：
-  - `java.md` —— Java 17 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG/Flyway 11 + Knife4j 4.5 版本表、必配+按需公共依赖清单、DDD 五模块骨架、迁移结构
+  - `java.md` —— Java 21 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG/Flyway 11 + Knife4j 4.5 版本表、必配+按需公共依赖清单、DDD 五模块骨架、迁移结构
   - `react.md` —— Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind 4 + vitest 配置清单（八 scripts / eslint flat + prettier / alias）
   - `vue.md` —— Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind 4 + vitest（vue-tsc / unplugin 按需自动导入）
   - `autotest.md` —— poetry 管包，pytest 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + --alluredir）+ AO 四层目录骨架 + conftest 装配
-  - `images.md` —— temurin 17-jre / PG 16 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
+  - `images.md` —— temurin 21-jre / PG 16 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
 
 ## 与其他插件的分工
 

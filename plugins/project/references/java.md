@@ -1,6 +1,6 @@
 ---
 name: java
-description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Plus + MapStruct + PostgreSQL + Flyway + Knife4j 版本基线、必配/按需依赖清单、DDD 五模块骨架、Flyway 迁移结构。
+description: 后端 Java 项目初始化标准：Java 21 + Boot 3.5 + MyBatis-Plus + MapStruct + PostgreSQL + Flyway + Knife4j 版本基线、必配/按需依赖清单、DDD 五模块骨架、Flyway 迁移结构。
 ---
 
 # 后端 Java 初始化标准
@@ -11,7 +11,7 @@ description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Pl
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
-| Java | **17** | LTS |
+| Java | **21** | LTS |
 | Spring Boot | **3.5.x**（starter-parent） | 管住 jackson/validation/lombok/commons-lang3/micrometer 等常用版本，子项不另钉 |
 | MyBatis-Plus | **3.5.x** | `mybatis-plus-spring-boot3-starter` + `mybatis-plus-jsqlparser` 连引 |
 | MapStruct | **1.6.x**（钉版） | Boot BOM 不管理；`mapstruct` + `mapstruct-processor` 连引 |
@@ -21,11 +21,13 @@ description: 后端 Java 项目初始化标准：Java 17 + Boot 3.5 + MyBatis-Pl
 | Swagger Annotations | **2.2.19**（钉版） | `io.swagger.core.v3:swagger-annotations`；与 knife4j 兼容性对齐，独立钉版不随 BOM 漂 |
 | JaCoCo | **0.8.x** | 覆盖率采集，用法查 `jacoco:jacoco` |
 
+**Java 21 特性口径**：语言特性全开——record / sealed / text block（17 起已有）+ 21 新增的 switch 模式匹配 / record patterns / `SequencedCollection`；虚拟线程按需开（Boot 配 `spring.threads.virtual.enabled=true`，IO 密集服务收益大，注意 synchronized 长持锁块会 pin 平台载体的老坑——字节数组缓冲/文件 IO 段优先挪出 synchronized）。**preview 特性禁进生产**（如 string templates——21 时是预览、后续版本已回撤，未定稿的 API 会随 JDK 升级破坏编译）。
+
 ## 二、必配依赖
 
 ```xml
 <properties>
-    <java.version>17</java.version>
+    <java.version>21</java.version>
     <mybatis-plus.version>3.5.17</mybatis-plus.version>
     <mapstruct.version>1.6.3</mapstruct.version>
     <flyway.version>11.7.2</flyway.version>
