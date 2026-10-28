@@ -1,6 +1,6 @@
 # security
 
-安全编码插件：后端安全编码 + 前端反调试反爬防护，方法论 skill + 执行 agent。素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）。
+安全插件：安全方法论 skill + 授权渗透测试执行 agent。secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:backend-security-coder）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-method 为授权渗透测试方法论（仅限已书面授权目标）。
 
 ## 组件
 
@@ -13,13 +13,19 @@
   - `references/detectors.md`：8 种 DevTools 探测器（console 序列化劫持三变体/DefineId/窗口尺寸/无限 debugger/Performance/DebugLib）原理 + 实现 + 误报面 + 组合选型基线
   - `references/punishment-design.md`：惩罚渐进阶梯（L1 静默→L4 会话标记）+ 误伤控制（灰度/冷却/白名单/恢复路径）+ 后端联动
   - `references/defense-architecture.md`：六层反爬架构（前端只是第一层，动态 token/混淆/指纹/验证码/通信编码在后端）+ 攻击面认知 + 落地顺序
-- `agents/backend-security-coder.md`：写安全代码的执行 agent（`@security:backend-security-coder` 独立可调），敏感能力实现、漏洞修复、安全加固改造
+- `skills/pentest-method/`（`user-invocable: false`，渗透测试任务时 Claude 自动加载；**仅限已获书面授权的目标**）
+  - **SKILL.md**：授权三要素门槛（授权/scope/ROE，P0 缺一停工）+ 六阶段流程索引 + 最小影响纪律 + 证据纪律 + 报告前验证清单
+  - `references/recon-and-enumeration.md`：被动侦察（证书透明度/注册主体反查/dorking/泄漏扫描/指纹）与主动枚举（端口/子域/目录/JS 挖接口/OpenAPI）手法与工具基线
+  - `references/web-vuln-testing.md`：七面验证清单（认证会话/注入/XSS/越权/SSRF/文件上传/配置）——每面探针手法、成立判据、误报排除、取证分寸；与 secure-coding-method 的 attack-surface-checklist 攻防对照
+  - `references/report-template.md`：报告结构 + 漏洞条目模板 + 定级判据（critical→low）+ 复测纪律（只测原漏洞点+关联面）
+- `agents/pentester.md`：授权渗透测试的执行 agent（`@security:pentester` 独立可调），渗透执行、上线前安全验收、修复后复验
 
 ## 分工边界
 
-- 写安全代码 / 修漏洞 → 本插件 secure-coding-method（agent 执行）
+- 写安全代码 / 修漏洞 → 方法论在本插件 secure-coding-method（落码执行角色归 agile-dev:backend-security-coder，必载本 skill）
 - 前端反调试 / 防爬 / 防代码扒取防护设计 → 本插件 frontend-anti-tamper（方法论，不含执行 agent）
-- Web 漏洞类（XSS/CSRF/CSP/SSRF）→ secure-coding-method，不归 frontend-anti-tamper
-- 成体系安全审计 / 渗透规划 → code-review / security-review 流程（发现的问题可交回本 agent 修）
-- 爬虫开发 / 绕过第三方站点防护 → 不支持（前者非安全能力，后者越界）
+- 授权渗透测试 / 上线前安全验收 / 修复后复验 → 本插件 pentest-method（pentester agent 执行；授权+scope+ROE 齐备才开工）
+- Web 漏洞类（XSS/CSRF/CSP/SSRF）→ secure-coding-method（防御视角）+ pentest-method（验证视角），不归 frontend-anti-tamper
+- 成体系安全审计（非渗透形态）→ code-review / security-review 流程（发现的问题可交回 agile-dev:backend-security-coder 修）
+- 爬虫开发 / 绕过第三方站点防护 / 未授权目标测试 → 不支持（前两者非授权安全能力，后者越界）
 - 基础设施安全（网络/容器/密钥服务）→ agile-dev:devops-engineer
