@@ -1,6 +1,6 @@
 ---
 name: java-concurrency-guard
-description: Java 后端防并发/防重/流量防护选型与使用。当用户要「防超卖、防重复提交、防连点、加分布式锁、幂等处理、接口限流、熔断降级、@DistributedLock、@Idempotent、@RateLimit、@CircuitBreaker、Redisson、并发扣减怎么防、锁 key 怎么设计、watchdog 续期、trySet、幂等 token」，或 review 并发防护代码时使用。不要用于：锁/幂等基建的自动装配与 starter 写法（查 java:java-autoconfigure）、DB 层乐观锁 @Version（查 java:mybatis）、单机 JUC/线程池并发工具、前端防抖节流。
+description: Java 后端防并发/防重/流量防护选型与使用。当用户要「防超卖、防重复提交、防连点、加分布式锁、幂等处理、接口限流、熔断降级、@DistributedLock、@Idempotent、@RateLimit、@CircuitBreaker、Redisson、并发扣减怎么防、锁 key 怎么设计、watchdog 续期、trySet、幂等 token、开虚拟线程、virtual threads、spring.threads.virtual.enabled」，或 review 并发防护代码时使用。不要用于：锁/幂等基建的自动装配与 starter 写法（查 java:java-autoconfigure）、DB 层乐观锁 @Version（查 java:mybatis）、单机 JUC/线程池并发工具、前端防抖节流。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -89,6 +89,15 @@ public ApiResult<Void> submit(Long formId) { ... }
 
 - message 可由注解属性覆盖（`message = "..."`），code 保持稳定分段——前端按 code 分支、不 parse message（见 `java:java-error-handling` 二）。
 - 新增防护拦截类型时：先落业务码枚举（20000 段领域子段），别复用限流/幂等的既有码。
+
+## 七、虚拟线程开启后的纪律（按需：`spring.threads.virtual.enabled=true` 才适用）
+
+基线 Java 21 后 IO 密集服务可开虚拟线程（Boot 配 `spring.threads.virtual.enabled=true`，Tomcat 请求线程虚拟化）。开了之后四件套语义不变，纪律多三条（未开启的项目不涉及）：
+
+- **synchronized 长持锁块要挪**：虚拟线程在 synchronized 块内会 pin 住载体平台线程（JDK 21 未解决 pinning）——块内做文件 IO / 大缓冲拷贝 / 下游调用的，换 `ReentrantLock` 或把慢操作挪出同步块；短临界区（纯内存操作）可留。
+- **ThreadLocal 别挂重物**：虚拟线程按请求海量创建，ThreadLocal 里的重对象（大 buffer / 缓存实例）随线程量线性放大内存——跨请求复用走单例组件字段，不挂线程。
+- **别池化虚拟线程**：线程是「租的」不是「养的」——并发用 per-task（`Executors.newVirtualThreadPerTaskExecutor` / `Thread.ofVirtual()`），传统线程池调参（核心数/队列长度）那套对它无效；CPU 密集型服务不开（虚拟线程只救 IO 等待）。
+- 资源上限不随线程数走：DB 连接池 / 信号量 / 下游配额才是真瓶颈，`@RateLimit` / `@CircuitBreaker` 照常标、语义不变。
 
 ## 验证清单
 
