@@ -4,10 +4,13 @@ import { describe, expect, test, tier } from 'claude-code/testing'
 import {
   agentTypeOf,
   commandOf,
+  consumeCtx,
+  ctxOfUsage,
   fmtCompact,
   isEnabled,
   offerFirstTime,
   parseTaskMarker,
+  rememberCtx,
   resultNotRun,
   skillNameOf,
   skillSourceOf,
@@ -54,6 +57,8 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   }
   /** sh -c 桩的 stdout（打开流程空串=成功；停止流程 STOPPED/NOT_RUNNING） */
   const sh = { stdout: '' }
+  /** turn.step 桩应答的 usage（null = 中断零响应；测试中途可翻转） */
+  const stepUsage = { value: USAGE as typeof USAGE | null }
   on('session.id', () => ({ value: sid }))
   on('session.cwd', () => ({ value: '/work/app' }))
   on('session.start', () => ({ cwd: '/work/app' })) // 测试环境无引擎实现，底层自答
@@ -86,10 +91,23 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   on('agent.offer', () => ({ isOffered: true }))
   on('agent.spawn', () => (spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' })) // spawn 桩引擎只认 { model } / { deny }（isError 形状不可表达，见台账 describe 尾注）
   on('turn.complete', () => ({ text: '' }))
+  // turn.step 是流式事件，stub 须为异步生成器（test.md：yield 流片段，return 整请求结果）
+  on('turn.step', async function* (_$, e) {
+    yield { kind: 'text', index: 0, text: 'ok' }
+    const x = e as { turnId?: unknown; index?: unknown }
+    return {
+      turnId: x.turnId,
+      index: x.index,
+      answer: 'ok',
+      toolUses: [],
+      stopReason: 'end_turn',
+      usage: stepUsage.value,
+    }
+  })
   on('tool.call', () =>
     toolDeny.deny ? { deny: 'refused' } : toolDeny.isError ? PERMISSION_DENIED : { result: 'ran' },
   ) // tool.call 底层自答（任务 marker 测试驱动用）
-  return { appends, runs, commands, paneOpens, stats, sh }
+  return { appends, runs, commands, paneOpens, stats, sh, stepUsage }
 }
 
 /** skill.prompt 驱动入参（带 v2.1.299+ 来源字段——本地 d.ts 未收录，断言收窄） */
@@ -154,7 +172,7 @@ describe('register 纯函数', () => {
     ).toEqual({ source: 'plugin' })
   })
 
-  test('turnPartsOf：dur/in/out/cache_r/cache_w/model/agent 七段', () => {
+  test('turnPartsOf：dur/in/out/cache_r/cache_w/model/agent 七段；ctx 有值附第八段（水位）', () => {
     expect(turnPartsOf(5300, USAGE, '-')).toEqual([
       'dur=5300',
       'in=1200',
@@ -164,7 +182,38 @@ describe('register 纯函数', () => {
       'model=claude-opus-5',
       'agent=-',
     ])
+    expect(turnPartsOf(5300, USAGE, '-', 47000)).toEqual([
+      'dur=5300',
+      'in=1200',
+      'out=340',
+      'cache_r=45000',
+      'cache_w=800',
+      'model=claude-opus-5',
+      'agent=-',
+      'ctx=47000',
+    ])
     expect(turnPartsOf(99.6, USAGE, 'x')).toContain('dur=100')
+  })
+
+  test('ctxOfUsage：三段和（Anthropic 语义 ≈ 完整 prompt）；字段缺失按 0（翻译防御）', () => {
+    expect(ctxOfUsage(USAGE)).toBe(47000)
+    expect(ctxOfUsage({ input_tokens: 100 })).toBe(100)
+    expect(ctxOfUsage({ input_tokens: 100, cache_read_input_tokens: 50 })).toBe(150)
+    expect(ctxOfUsage({})).toBe(0)
+  })
+
+  test('rememberCtx/consumeCtx：按 agentId 键独立、消费即清、未记 undefined、超限丢最旧', () => {
+    const ctxs = new Map<string, number>()
+    rememberCtx(ctxs, undefined, 1) // 主循环键 '-'
+    rememberCtx(ctxs, 'agent-1', 2)
+    expect(consumeCtx(ctxs, undefined)).toBe(1)
+    expect(consumeCtx(ctxs, undefined)).toBeUndefined() // 消费即清
+    expect(consumeCtx(ctxs, 'agent-2')).toBeUndefined() // 未记如实缺
+    expect(consumeCtx(ctxs, 'agent-1')).toBe(2) // 子代理键独立
+    for (let i = 0; i < 512; i++) rememberCtx(ctxs, `k${i}`, i)
+    rememberCtx(ctxs, 'k-new', 1000) // 超限丢最旧（k0）
+    expect(ctxs.has('k0')).toBe(false)
+    expect(ctxs.has('k-new')).toBe(true)
   })
 
   test('agentTypeOf：主循环 -；已知映射取名；未知 ?', () => {
@@ -276,6 +325,32 @@ describe('register 事件流', () => {
         'task=auto-sess-000',
       ],
     ])
+  })
+
+  test('turn.step 记末次响应 ctx，turn.complete 消费落 ctx= 字段；无 step/零响应不带 ctx', async ($, on) => {
+    const { appends, stepUsage } = wire(on, 'sessctx01')
+    await $.session.start(START) // 复位任务台账与水位表
+    const driveStep = (over: Record<string, unknown> = {}) =>
+      $.turn.step({ turnId: 't', index: 0, model: 'claude-opus-5', messageCount: 1, ...over })
+    const readAll = async (s: ReturnType<typeof $.turn.step>) => {
+      let r = await s.next()
+      while (r.done !== true) r = await s.next()
+    }
+    await readAll(driveStep()) // 主循环 step：ctx 入表
+    await $.turn.complete(TURN({ usage: USAGE })) // complete 消费 → 行带 ctx=
+    await readAll(driveStep({ agentId: 'agent-1' })) // 子代理键独立
+    await $.turn.complete(TURN({ agentId: 'agent-1', usage: USAGE }))
+    await $.turn.complete(TURN({ usage: USAGE })) // 无 step 的 turn：不带 ctx（如实缺）
+    stepUsage.value = null // 零响应（中断）：usage null 不记 ctx
+    await readAll(driveStep())
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await flush()
+    const turns = appends.filter(a => a[0] === 'turn')
+    expect(turns).toHaveLength(4)
+    expect(turns[0]).toContain('ctx=47000') // 1200 + 45000 + 800
+    expect(turns[1]).toContain('ctx=47000')
+    expect(turns[2]?.some(p => p.startsWith('ctx='))).toBe(false)
+    expect(turns[3]?.some(p => p.startsWith('ctx='))).toBe(false)
   })
 
   test('agent.offer：同会话同类型去重，跨类型各记一次', async ($, on) => {

@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy] [--test]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
@@ -91,9 +91,10 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 ### 8. 输出交付汇总
 
-**状态回写 + 任务结项 + 知识沉淀判断（收尾固定步骤，未做不算交付）**：
+**状态回写 + 现场清理 + 任务结项 + 知识沉淀判断（收尾固定步骤，未做不算交付）**：
 
 - **回写需求状态**：按本轮产物推导并回写 epic `_index.md` 三态——编码已动 → 「实现中」；product-spec-reviewer PASS + code-reviewer PASS（block 已清）+ qa Gate4 全绿 + test-coverage.md 落盘 → 「已实现」。状态锚定客观事实，原状态留 git 历史；项目无 requirements 体系则跳过。
+- **现场清理**：清点本轮产出的废弃物，列清单征用户确认后清理——未进最终 diff 的调试/试验文件与临时脚本、备份副本、被替换的旧版 spec 附录或作废段落、方案调整后已失准的过期文档。代码废弃物可借 CRG 影响面 / LSP 未引用检测辅助识别，文档废弃物对照最终 spec 逐段核。先列后删（删除是敏感操作），拿不准是否废弃的列待确认点，不擅自删；无废弃物也显式记一行「无清理项」。
 - **任务结项**：
 
 ```bash
@@ -133,6 +134,7 @@ echo "ainmm-task-register end <specId>"
 - 同一问题返工超 3 轮还在烧轮次、不升级问用户
 - 敏感路径改动门全绿后不等用户确认就算交付
 - 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过）
+- 收尾跳过现场清理（调试/试验废弃物未清点征确认就交付）
 - `--test` 时补测停在用例设计、不落码就进汇总（补测要真落码过 Gate4），或不适用类型硬凑用例
 - qa 落码不加载对应方法论 skill、凭感觉凑码
 

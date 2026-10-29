@@ -1,12 +1,12 @@
 ---
 name: playwright-ui-autotest
-description: Playwright UI 自动化方法论：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、登录页 fresh context、strict mode 多元素匹配；本地应用验证（with_server.py 前后端多服务器编排、侦察-行动模式、networkidle 陷阱）。当用户要「写 Playwright UI 测试、UI 自动化、选选择器、web-first 断言、用例隔离、flaky 排查、E2E 前端测试、page object、本地起前后端服务验证页面、联调验证」，或提到 Playwright、UI 测试、E2E、selector、locator、expect、toBeVisible、networkidle 时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名约定、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 autotest:pytest-api-autotest）。（原 ui-test-method）
+description: Playwright UI 自动化方法论：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、选器失效自愈（语义锚点、语义重定位、治愈人工复核）、登录页 fresh context、strict mode 多元素匹配；本地应用验证（with_server.py 前后端多服务器编排、侦察-行动模式、networkidle 陷阱）。当用户要「写 Playwright UI 测试、UI 自动化、选选择器、web-first 断言、用例隔离、flaky 排查、E2E 前端测试、page object、选器失效自愈、语义锚点定位、本地起前后端服务验证页面、联调验证」，或提到 Playwright、UI 测试、E2E、selector、locator、expect、toBeVisible、networkidle、self-healing 时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名约定、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 autotest:pytest-api-autotest）。（原 ui-test-method）
 user-invocable: false
 ---
 
 # playwright-ui-autotest —— Playwright UI 自动化方法论（原 ui-test-method）
 
-Playwright UI 自动化的选器、断言、等待、隔离、稳定性与失败分类方法论。通用 Playwright 方法论；项目特化的 UI 约定（组件库选器偏好、test-id 命名、业务页面结构）由 agent 运行时 Grep 项目现有 UI 测试代码确认既有模式，不读项目本地 rules 文件、不凭记忆。
+Playwright UI 自动化的选器、断言、等待、隔离、稳定性、失败分类与自愈方法论。通用 Playwright 方法论；项目特化的 UI 约定（组件库选器偏好、test-id 命名、业务页面结构）由 agent 运行时 Grep 项目现有 UI 测试代码确认既有模式，不读项目本地 rules 文件、不凭记忆。
 
 ## 一、选器优先级
 
@@ -57,11 +57,30 @@ Playwright 默认 strict mode：locator 匹配到**多个**元素时 action 会�
 
 每条失败用例归入以下三类之一，驱动后续动作：
 
-- **选择器失效**（DOM 结构变 / 选器脆性）→ 修选器，重跑。
+- **选择器失效**（DOM 结构变 / 选器脆性）→ 按自愈路径处理（见 §八：语义重定位 → 候选验证 → 人工复核固化），重跑。
 - **断言失败**（实际行为与预期不符）→ 报缺陷，**不擅自放宽断言**。
 - **环境问题**（服务未起 / 网络 / 超时）→ 报环境，标记重跑。
 
-## 八、本地应用验证（起服务看真实页面）
+## 八、自愈优先（语义锚点 + 失败自愈）
+
+UI 测试的头号维护成本是 DOM 一变选器全红。两半对策：**写**的时候语义与实现分离（为可自愈而写），**修**的时候先语义重定位再动手（自愈优先于手改）。
+
+**写：语义锚点，locator 集中可替换**
+
+- page object / 用例引用目标一律用**业务语义名**（如 `搜索输入框`、`提交订单按钮`），locator 实现集中在 page object 元素区一处定义，用例正文不散落裸 locator——DOM 变了只改实现一处，语义名不动则用例逻辑与断言都不动。
+- 每个语义名的 locator 按 §一 优先级选当前最优实现；语义与实现分离后，「修选器」退化为替换实现，不碰断言与流程。
+
+**修：失败先自愈，治愈必复核**
+
+选择器失效类失败按三层走，**不直接红、也不盲改**：
+
+1. **语义重定位**：拿语义名在当前页面找候选——role / label 换同义变体（文案改了试近义词）、test-id 改名前后缀对比、结构化属性（`name` / `placeholder` / `aria-label`）匹配。
+2. **候选验证**：候选必须过「行为一致」验——断言上下文内可见可交互、唯一匹配（过 strict mode）；只凭文本相似就认不算数。
+3. **人工复核固化**：新 locator 作为**候选**报告（旧选器 → 新选器 + 重定位依据），人工确认后固化回 page object——自愈结果**不静默生效**：文案/结构改动可能是业务变更，该红的测试不能被自愈掩盖。
+
+**边界**：自愈只管「目标还在、找法失效」；语义重定位找不到合理候选 = 目标本身没了，按断言失败 / 产品变更报缺陷，不自愈。自愈不是重试——不靠重跑掩盖失败，每次自愈留「旧 → 新」痕迹待复核。
+
+## 九、本地应用验证（起服务看真实页面）
 
 要起本地前后端服务做联调/可视化验证时——多服务器编排（本插件 `scripts/with_server.py`，插件根 = 本 SKILL.md 上两级目录：`PLUGIN_ROOT="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`）、侦察-行动模式、**networkidle 前勿查 DOM** 陷阱——见 [local-app-verification.md](references/local-app-verification.md)。脚本当黑盒用：先 `--help`，不读源码防上下文污染。
 

@@ -20,6 +20,11 @@
   事件）时，该会话的 skill/agent 快照行视为同一次消费的双记、不再计入；无 mod 行的
   会话（旧版 ainmm 或 Claude Code <v2.1.287）按快照口径计。token 维度（§5）只有
   mod turn 行，快照会话无此数据。
+  上下文水位（§5，1.17.0 起）：水位 = turn 行的 ctx= 字段（末次响应瞬时上下文，采集侧
+  turn.step 逐请求记忆、turn.complete 落行消费）——turn 的 in/cache 字段本身是逐响应求和
+  （多请求 turn 放大 N 倍），不能当瞬时上下文用。会话水位 = max(ctx)；45%/55% 经验警戒线
+  只对窗口已知模型（claude 系：含 [1m] 记 1M、否则 200K）判占比，窗口未知模型（glm 等）
+  只列绝对值不判 %；ctx 理论 ≤ 窗口，超窗 = 该模型/路由的 usage 翻译口径存疑。
   死 skill 分母=时间窗内 session-start 落的插件快照并集（装了才算，未装不算）。
   漏触发候选=会话 prompt 命中某领域意图（dom 分桶）但该领域 skill 全窗零触发零直读。
   过度触发候选=skill 触发的那类会话里，既无该领域意图命中也无该领域扩展名编辑。
@@ -174,7 +179,7 @@ def build_sessions(events, since, until):
             for part in payload:
                 if '=' in part:
                     k, v = part.split('=', 1)
-                    if k in ('dur', 'in', 'out', 'cache_r', 'cache_w'):
+                    if k in ('dur', 'in', 'out', 'cache_r', 'cache_w', 'ctx'):
                         try:
                             d[k] = int(v)
                         except ValueError:
@@ -544,6 +549,50 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             i, o = sum(t['in'] for t in s.turns), sum(t['out'] for t in s.turns)
             add('| %s | %d | %s | %s |' % (session_label(s), len(s.turns), fmt_n(i), fmt_n(o)))
         add('')
+        # 上下文水位（会话级峰值）：ctx = 末次响应瞬时上下文（1.17.0 采集，模型无关）。
+        # in/cache 字段是逐响应求和（多请求 turn 放大 N 倍），不能当瞬时水位用——教训见
+        # observation.md §0.3。窗口已知模型（claude 系）判 45%/55%；窗口未知只列绝对值。
+        levels_known, levels_unknown = [], []
+        no_ctx_sessions = 0
+        for s in turn_sessions:
+            ctx_turns = [t for t in s.turns if 'ctx' in t]
+            if not ctx_turns:
+                no_ctx_sessions += 1
+                continue
+            peak_t = max(ctx_turns, key=lambda t: t['ctx'])
+            peak, model = peak_t['ctx'], peak_t.get('model', '?')
+            m = (model or '').lower()
+            win = (1000000 if '[1m]' in m else 200000) if 'claude' in m else None
+            target = levels_known if win is not None else levels_unknown
+            target.append(((peak / win) if win else 0.0, s, peak, model, win))
+        hot = [x for x in levels_known if x[0] > 0.55]
+        warm = [x for x in levels_known if 0.45 < x[0] <= 0.55]
+        add('上下文水位（ctx = 末次响应瞬时上下文；警戒线 45%~55% 经验值，窗口已知模型才判占比）：')
+        add('')
+        if not levels_known and not levels_unknown:
+            add('（窗口内无可算会话：turn 行均无 ctx 字段——1.17.0 前采集或零响应中断，等新数据积累）')
+            add('')
+        else:
+            add('峰值 >55%%：**%d/%d 会话**（窗口已知模型中，「该开会话/该压缩」候选信号）；45%%~55%%：+%d 个。'
+                % (len(hot), len(levels_known), len(warm)))
+            add('')
+            rows = sorted(levels_known, key=lambda x: (-x[0], -x[2])) + sorted(levels_unknown, key=lambda x: -x[2])
+            shown = [x for x in rows if x[4] is None or x[0] > 0.45][:15]  # 窗口已知只列超警戒线；窗口未知列绝对值
+            add('| 会话 | 水位峰值（ctx） | 模型 | 近似窗口 | 占窗口 |')
+            add('| --- | --- | --- | --- | --- |')
+            for ratio, s, peak, model, win in shown:
+                pct = ('%.0f%%' % (ratio * 100.0)) if win else '-（窗口未知，不判占比）'
+                add('| %s | %s | `%s` | %s | %s |' % (
+                    session_label(s), fmt_n(peak), model, fmt_n(win) if win else '-', pct))
+            add('')
+            notes = []
+            if no_ctx_sessions:
+                notes.append('%d 个会话的 turn 行无 ctx（1.17.0 前采集或零响应中断），不进水位' % no_ctx_sessions)
+            if any(x[0] > 1.0 for x in levels_known):
+                notes.append('存在 ctx 超近似窗口的会话——ctx 理论 ≤ 窗口，超窗说明该模型/路由的 usage 翻译口径存疑，数字仅作绝对量参考')
+            if notes:
+                add('> ' + '；'.join(notes) + '。')
+                add('')
         add('> token 数据只有 mod 会话（§0 mod 覆盖率）；快照会话的 turn 不在本节分母——跨口径环比需等 mod 覆盖率上来。')
         add('')
 
@@ -677,11 +726,13 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     add('- turn 行只记有 usage 的 turn（零响应即中断不落行）；agent= 由 agent-spawn 的 agentId→类型映射推出，映射缺失记 ?（mod 重载窗口）；agent-offer 会话内同类型只计一次。')
     add('- 任务台账（§5A/§5B，1.11.0+）：状态=有 end 记 closed / 同会话后续另有 start 记 superseded（隐式取代）/ 无 end 且首行距今 >24h 记 auto-closed（报告侧标注不改台账）/ 其余 active；时长= start→end（closed）、start→被取代时点（superseded）、start→now（active 与 auto-closed）；token 按 turn 行 `task=` 键 join（窗口内跨会话同任务合并）；turn 无 task= 键（无活跃任务或 1.11.0 前旧行）归「未关联」，不猜归属。')
     add('- 率值只是信号：处置永远回到 description 两段式边界（该触发/不该触发）与人工确认，不自动改。')
+    add('- 上下文水位（§5）：水位 = turn 行 ctx= 字段（末次响应瞬时上下文，1.17.0 起采集）——turn 的 in/cache 字段是逐响应求和（多请求 turn 放大 N 倍），不能当瞬时上下文用；会话水位 = max(ctx)；45%~55% 经验警戒线只对窗口已知模型（claude 系：含 [1m] 记 1M、否则 200K）判占比，窗口未知模型只列绝对值不判 %；ctx 理论 ≤ 窗口，超窗 = usage 翻译口径存疑。')
     add('')
     add('## §7 反馈建议')
     add('')
     add('（由 ainmm:ainmm-observation 结合 §1-§6 解释补写：调哪个 description / 哪个 skill 合并下线 / '
-        '分级如何调 / 成本大头在哪些 agent·模型·会话；每条建议标注依据的指标行，并标「需用户确认」。）')
+        '分级如何调 / 成本大头在哪些 agent·模型·会话、哪些会话上下文水位超 45%~55% 警戒线；'
+        '每条建议标注依据的指标行，并标「需用户确认」。）')
     add('')
     return '\n'.join(lines)
 

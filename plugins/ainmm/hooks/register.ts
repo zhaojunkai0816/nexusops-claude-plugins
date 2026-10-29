@@ -12,6 +12,12 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 //      子代理 turn 带 agentId，用 agent-spawn 建的 agentId→类型映射归到 subagent 类型。
 //      取 turn.complete 而非 turn.step：e.usage 已是逐响应求和 + 最后模型 + agentId，
 //      同字段一行/turn，且不占流式热路径。无 usage 的 turn（零响应即中断/报错）不落行。
+//      求和口径是「成本」视角；「瞬时水位」另采（1.17.0）——turn.complete 的 usage 对多请求
+//      turn 是 N 倍放大（每请求的 cache 都计入），除以窗口算不出瞬时上下文（2026-10-29 台账
+//      实测验尸：峰值 turn 30M、全会话 input 才 1.9M）。故加 turn.step 观察者：每请求结束后
+//      只在内存记「末次响应 ctx = in+cache_r+cache_w」（上下文单调增长，末次请求即峰值；
+//      Anthropic 语义三者和 ≈ 该请求完整 prompt，各模型/路由经协议翻译后同形状），零 I/O 不占
+//      热路径；turn.complete 落行时消费为 ctx= 字段，报告侧对窗口已知模型判 45%~55% 警戒线。
 //   4. 项目任务台账（1.11.0，epic-project-task-ledger V0）——注册主从两通道：
 //      显式（主）：tool.call(Bash) 命令含 `ainmm-task-register start|end ...` marker 即解析
 //      （交付链命令 echo 触发，转录可见可审计；解析失败静默忽略——脏 marker 不产生脏账），
@@ -37,6 +43,9 @@ export const APPEND_TIMEOUT_MS = 10_000
 
 /** agentId→类型映射条数上限（长会话/多子代理防无限增长，超出丢最旧） */
 const AGENT_MAP_CAP = 512
+
+/** 末次响应 ctx 表上限（按 agentId 键；超出丢最旧） */
+const CTX_CAP = 512
 
 /** agent-offer 会话内去重表上限（sid → 已记类型集合；超出丢最旧会话） */
 const OFFER_CAP = 128
@@ -71,9 +80,14 @@ export type TurnUsageLike = {
   model: string
 }
 
-/** turn.complete → 台账 turn 行载荷（纯函数） */
-export function turnPartsOf(durationMs: number, usage: TurnUsageLike, agent: string): string[] {
-  return [
+/** turn.complete → 台账 turn 行载荷（纯函数）；ctx 有值时附水位字段（1.17.0） */
+export function turnPartsOf(
+  durationMs: number,
+  usage: TurnUsageLike,
+  agent: string,
+  ctx?: number,
+): string[] {
+  const parts = [
     `dur=${Math.max(0, Math.round(durationMs))}`,
     `in=${usage.input_tokens}`,
     `out=${usage.output_tokens}`,
@@ -82,6 +96,48 @@ export function turnPartsOf(durationMs: number, usage: TurnUsageLike, agent: str
     `model=${usage.model}`,
     `agent=${agent}`,
   ]
+  if (ctx !== undefined) parts.push(`ctx=${ctx}`)
+  return parts
+}
+
+/**
+ * 末次响应的瞬时上下文（水位采集，1.17.0）：in + cache_r + cache_w。
+ * Anthropic usage 语义下三者之和 ≈ 该请求的完整 prompt（未命中 + 缓存命中 + 新写缓存）；
+ * 上下文在 turn 内单调增长，末次请求的 ctx 即本 turn 峰值水位。
+ * usage 是协议翻译后的 Anthropic 形状，各模型/路由同口径——字段缺失按 0（防御）。
+ */
+export function ctxOfUsage(usage: {
+  input_tokens?: number
+  cache_read_input_tokens?: number
+  cache_creation_input_tokens?: number
+}): number {
+  return (
+    (usage.input_tokens ?? 0) +
+    (usage.cache_read_input_tokens ?? 0) +
+    (usage.cache_creation_input_tokens ?? 0)
+  )
+}
+
+/** 记某 agent 的末次响应 ctx（容量超限丢最旧） */
+export function rememberCtx(
+  ctxs: Map<string, number>,
+  agentId: string | undefined,
+  ctx: number,
+): void {
+  const key = agentId ?? '-'
+  if (ctxs.size >= CTX_CAP && !ctxs.has(key)) {
+    const oldest = ctxs.keys().next().value
+    if (oldest !== undefined) ctxs.delete(oldest)
+  }
+  ctxs.set(key, ctx)
+}
+
+/** 取走某 agent 的末次响应 ctx（turn.complete 消费即清；无记录返回 undefined，如实缺） */
+export function consumeCtx(ctxs: Map<string, number>, agentId: string | undefined): number | undefined {
+  const key = agentId ?? '-'
+  const v = ctxs.get(key)
+  ctxs.delete(key)
+  return v
 }
 
 /** turn 的归属：主循环（无 agentId）记 '-'，子代理查映射，查不到（mod 重载丢状态）记 '?' */
@@ -180,6 +236,9 @@ export function resultNotRun(result: unknown): boolean {
 
 /** agentId → subagent 类型（agent.spawn 的 next 结果带回 agentId，turn.complete 归型用） */
 const agentTypes = new Map<string, string>()
+
+/** agentId（'-'=主循环）→ 末次响应瞬时上下文（turn.step 记、turn.complete 消费即清） */
+const lastCtx = new Map<string, number>()
 
 /** agent-offer 的会话内去重表（sid → 已记类型集合） */
 const offered = new Map<string, Set<string>>()
@@ -386,14 +445,30 @@ export function register(on: On, options: PluginOptions | undefined) {
   }).catch(async (_$, _e, next) => next(_e))
 
   // 每 turn 的 token 用量（含子代理 turn）；无 usage（零响应）不记。
-  // 有活跃任务时 recordTurn 内部给载荷追加 task=<id>（三维归账 join 键；无则不加，宁缺毋滥）。
+  // 水位采集（1.17.0）：消费 turn.step 攒下的「末次响应 ctx」，行内附 ctx= 字段——
+  // 求和口径算不出瞬时水位（多请求 turn 放大 N 倍），ctx 才是报告侧水位的真相源。
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
     if (enabled && e.usage !== undefined) {
-      void recordTurn($, e.durationMs, e.usage, e.agentId)
+      void recordTurn($, e.durationMs, e.usage, e.agentId, consumeCtx(lastCtx, e.agentId))
     }
     return result
   }).catch(async (_$, _e, next) => next(_e))
+
+  // 末次响应瞬时上下文（水位采集，1.17.0）：turn.step 每请求结束后只在内存记 ctx——
+  // 上下文单调增长，末次请求即本 turn 峰值；零 I/O 只动一个 Map，不占流式热路径。
+  on('turn.step', async function* (_, e, next) {
+    const result = yield* next(e)
+    if (enabled) {
+      const usage = (result as { usage?: { input_tokens?: number } } | undefined)?.usage
+      if (usage && typeof usage.input_tokens === 'number') {
+        rememberCtx(lastCtx, e.agentId, ctxOfUsage(usage))
+      }
+    }
+    return result
+  }).catch(async function* (_, _e, next) {
+    return yield* next(_e)
+  })
 
   // 项目任务显式注册（1.11.0）：交付链命令 echo 的 marker 经 Bash 到达，解析后代发
   // task-start/task-end（mod 持有真实 sid/cwd/sid_full，命令本身零副作用、转录可审计）。
@@ -432,6 +507,7 @@ export function register(on: On, options: PluginOptions | undefined) {
   // 宿主装载、session.start 存在第二路消费的可能——matcher-ful 声明保证多路 hook 合法共存。
   on('session.start', { cwd: /.*/ }, async ($, e, next) => {
     activeTask = null
+    lastCtx.clear() // 水位表同复位（mod 实例即会话级，新会话干净起点；测试跨测试状态同理）
     try {
       await $.command.register({
         name: 'ainmm-report',
@@ -597,17 +673,18 @@ async function recordOffer($: Engine, type: string, source: string | undefined):
   }
 }
 
-/** turn.complete 记账；归账键取 turn 完成时刻的活跃任务（await 前先读，防后续事件改写状态），无则不加 */
+/** turn.complete 记账；归账键与水位 ctx 都在 await 前先读（防后续事件改写状态），无则不加 */
 async function recordTurn(
   $: Engine,
   durationMs: number,
   usage: TurnUsageLike,
   agentId: string | undefined,
+  ctx?: number,
 ): Promise<void> {
   const task = activeTask === null ? undefined : activeTask.taskId
   try {
     const [sid, cwd] = await contextOf($)
-    const parts = turnPartsOf(durationMs, usage, agentTypeOf(agentTypes, agentId))
+    const parts = turnPartsOf(durationMs, usage, agentTypeOf(agentTypes, agentId), ctx)
     if (task !== undefined) parts.push(`task=${task}`)
     append($, 'turn', sid, cwd, parts)
   } catch {
