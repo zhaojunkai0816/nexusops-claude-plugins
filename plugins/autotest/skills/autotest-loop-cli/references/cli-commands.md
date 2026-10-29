@@ -18,7 +18,8 @@ nexusops-autotest-loop-cli store  coverage/coverage-final.json --source-root <�
 
 ```bash
 # 覆盖率驾驶舱看板（只读，127.0.0.1，默认端口 7319）：项目=租户域 IA、首页跨项目总览、单轮明细包路径过滤、趋势
-nexusops-autotest-loop-cli report serve [--db .autotest-loop/coverage.db] [--port 7319]
+# 台账路径四级解析链（≥2.5.0，下同）：--db > $AUTOTEST_LOOP_DB > cwd 既有 ./.autotest-loop/coverage.db > ~/.autotest-loop/coverage.db
+nexusops-autotest-loop-cli report serve [--db <path>] [--port 7319]
 
 # 项目归属：**先归属后使用**——首轮 store 即注册（--project <名>；缺省从当前 git 仓名推导）
 nexusops-autotest-loop-cli store <input> --label <label> --project <name>
@@ -44,7 +45,7 @@ nexusops-autotest-loop-cli report <exec> --classfiles <dir> [--format table|json
 ## store / history / show
 
 ```bash
-nexusops-autotest-loop-cli store <exec> --classfiles <dir> --label <id> [--db .autotest-loop/coverage.db] [--fail-on-existing]
+nexusops-autotest-loop-cli store <exec> --classfiles <dir> --label <id> [--db <path>] [--fail-on-existing]
 nexusops-autotest-loop-cli history [--db] [--prefix] [--pattern] [--last N] [--format json]
 nexusops-autotest-loop-cli show <label> [--db] [--format json] [--include-mismatch]
 ```

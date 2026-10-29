@@ -44,7 +44,8 @@ LOOP_SCRIPTS="$AUTOTEST_PLUGIN/skills/autotest-loop/scripts"
   process.md
   rounds/README.md
   rounds/.gitkeep
-  coverage.db      # store 后出现；gitignore
+  coverage.db      # store 后出现；gitignore（CLI ≥2.5.0 裸调 CLI 缺省落全局
+                   #   ~/.autotest-loop/coverage.db；闭环经 config.yaml db 恒钉工作区）
 ```
 
 然后**立刻**改 `config.yaml`，钉死本仓相对路径（由当前仓自行填写，本 skill 不提供样例路径）。

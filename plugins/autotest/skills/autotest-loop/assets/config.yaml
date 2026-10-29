@@ -3,6 +3,8 @@
 #
 # 改完后下一轮 store/analyze 即生效。exec 与 classfiles 必须同源构建。
 
+# 闭环台账钉在工作区（cli-from-config.sh 恒以本值显式 --db，不受 CLI ≥2.5.0
+# 全局解析链影响；要跟随全局台账删掉本字段并让脚本走 $AUTOTEST_LOOP_DB/缺省链）。
 db: .autotest-loop/coverage.db
 
 # store / analyze / suggest 默认 label；也可每轮覆盖为带日期的 id

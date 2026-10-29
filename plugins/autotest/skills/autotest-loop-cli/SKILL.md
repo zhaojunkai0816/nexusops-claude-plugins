@@ -37,7 +37,7 @@ nexusops-autotest-loop-cli report <exec> --classfiles <dir> --format json
 
 需 **JRE 8+**。备选全局 `npm i -g nexusops-autotest-loop-cli`（易与插件 jar 漂移，默认不用）。
 
-默认库路径：**`.autotest-loop/coverage.db`**。目录脚手架 / `config.yaml` → **autotest:autotest-loop**（`scripts/init-autotest-loop.sh`）。闭环以 **CLI 为准**；MCP 可选。
+台账路径（CLI ≥2.5.0 四级解析链，所有带 `--db` 的命令共用）：`--db` 显式 > `$AUTOTEST_LOOP_DB` > cwd 既有 `.autotest-loop/coverage.db` > 全局缺省 `~/.autotest-loop/coverage.db`（多项目共库 SSOT；store 成功行前有 `ledger: <路径>` 显性落库位置）。目录脚手架 / `config.yaml` → **autotest:autotest-loop**（`scripts/init-autotest-loop.sh`）。闭环以 **CLI 为准**；MCP 可选。
 
 ## Commands（优先 `--format json`）
 

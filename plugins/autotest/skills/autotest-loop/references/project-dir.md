@@ -51,9 +51,11 @@ YYYY-MM-DD-<label>-suggest.json
 
 # 或直接 CLI
 "$AUTOTEST_PLUGIN/bin/nexusops-autotest-loop-cli" store <exec> --classfiles <dir> --label <id>
-# 默认 db → ./.autotest-loop/coverage.db
+# 缺省走四级解析链（CLI ≥2.5.0）：cwd 既有 ./.autotest-loop/coverage.db 优先，
+# 否则全局 ~/.autotest-loop/coverage.db。config.yaml 的 db 字段即显式 --db
+# （cli-from-config.sh 恒带 --db，闭环恒钉工作区台账，不受解析链影响）。
 ```
 
 **MCP 可选**，闭环不依赖。
 
-旧默认 `.nexusops-autotest-loop-cli/coverage.db` 已废弃；可 `mv` 到 `.autotest-loop/` 或 `--db` 显式指向。
+旧默认 `.nexusops-autotest-loop-cli/coverage.db` 已废弃；可 `mv` 到 `.autotest-loop/` 或 `--db` 显式指向。CLI ≥2.5.0 起新项目裸调 CLI 的轮次缺省落全局台账（`~/.autotest-loop/coverage.db`）；要钉工作区就用 config.yaml + cli-from-config.sh（或手动 `--db`）。
