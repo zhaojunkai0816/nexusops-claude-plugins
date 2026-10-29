@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "security",
   "version": "1.2.0",
-  "description": "安全插件：secure-coding-method 方法论 skill（按攻击面组织的防御清单：注入/输出编码/安全头与 Cookie/CSRF 五路防御/SSRF allowlist/参数化查询/日志防泄漏 + 认证授权模式：密码哈希/JWT/OAuth PKCE/会话）+ frontend-anti-tamper 方法论 skill（前端反调试与反爬防护：该不该上的决策树/8 种 DevTools 探测器选型与误报面/惩罚渐进升级/分层反爬架构）+ pentest-method 方法论 skill（授权渗透测试六阶段：授权与 scope 确认为 P0 门槛/侦察/枚举/漏洞逐面验证/受控利用/报告，仅限已获书面授权的目标）+ pentester agent（授权渗透测试执行者：渗透执行/上线前安全验收/修复后复验，独立可调）。攻防闭环分工：防御清单的落码执行归 agile-dev:backend-security-coder（必载 secure-coding-method），渗透发现的问题交它修、修后 pentester 复验",
+  "description": "安全插件：secure-coding-method 方法论 skill（按攻击面组织的防御清单：注入/输出编码/安全头与 Cookie/CSRF 五路防御/SSRF allowlist/参数化查询/日志防泄漏 + 认证授权模式：密码哈希/JWT/OAuth PKCE/会话）+ frontend-anti-tamper 方法论 skill（前端反调试与反爬防护：该不该上的决策树/8 种 DevTools 探测器选型与误报面/惩罚渐进升级/分层反爬架构）+ pentest-method 方法论 skill（授权渗透测试六阶段：授权与 scope 确认为 P0 门槛/侦察/枚举/漏洞逐面验证/受控利用/报告，仅限已获书面授权的目标）+ pentester agent（授权渗透测试执行者：渗透执行/上线前安全验收/修复后复验，独立可调）。攻防闭环分工：防御清单的落码执行归 agile-dev:security-developer（必载 secure-coding-method），安全测试/渗透发现的问题交它修——轻量回归归 agile-dev:security-tester、完整复验归 pentester",
   "author": {
     "name": "zhaojunkai"
   }
