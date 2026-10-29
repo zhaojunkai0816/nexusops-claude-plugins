@@ -12,18 +12,18 @@
 
 提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
 
-**核心校验①（版本模块，选装）：产品代码改动必须同步 bump 版本 + 写 CHANGELOG**（feat/fix/refactor/perf 同一次提交）。脚本在正交模块 `ainmm:ainmm-versioning` 的 `references/scripts/check-version-bump.sh`。
+**核心校验①（版本模块，选装）：普通提交禁带版本字段变更**——版本字段只由发版脚本改（AI 时代版本模型：开发期版本字段冻结，产物可追溯靠构建身份 `X.Y.Z-<sha>`；发版提交 chore(release) 以 `--no-verify` 过本门禁，方法见 `ainmm:ainmm-versioning` 的 versioning.md）。脚本在正交模块 `ainmm:ainmm-versioning` 的 `references/scripts/check-version-freeze.sh`。
 
 **核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性**——任何 pom.xml 变更时校验「bump 后跟全没有」：子模块 `<parent><version>` == 父 pom 自身版本、父 pom `<properties><xxx.version>` 属性 == 对应模块自身版本，漏跟（如父 pom 升版但某模块 parent ref 没跟）列出并拦截。脚本在正交模块 `ainmm:ainmm-versioning` 的 `references/scripts/check-pom-version-sync.sh`。
 
 **核心校验③（默认装）：commit message 无 AI 署名 trailer**（Co-Authored-By <AI 身份> / Generated with / 🤖）——先剥自动注入的 AI Co-Authored-By，再拦剩余 AI 署名。挂 **commit-msg hook**（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
 
-脚本模板项目侧复制到 `scripts/` 并接入（前端 husky / 无 npm 仓库 `.githooks` + `core.hooksPath`；check-ai-signature.sh 挂 `.husky/commit-msg` 或 `.githooks/commit-msg`）。**①②由命令按版本化交付信号判定选装**（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`；**③ AI 署名门禁与版本无关，默认装**（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
+脚本模板项目侧复制到 `scripts/` 并接入（前端 husky 挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`——追加一行转发、逻辑本体在版本化 scripts/，重克隆重接一次；check-ai-signature.sh 挂 commit-msg）。**①②由命令按版本化交付信号判定选装**（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`；**③ AI 署名门禁与版本无关，默认装**（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
 | lint + format（仅前端） | staged 含 `src/*.ts/tsx`（排除 test） | eslint/prettier 零错（lint-staged） |
-| 版本号 + CHANGELOG 同步（版本模块，选装） | staged 含产品代码（`src/main/*.java|kt` 或 `src/*.ts|tsx|js|jsx`，排除 test） | 版本文件（pom.xml/package.json/manifest.json）+ CHANGELOG.md 必须同步 staged |
+| 版本字段冻结（版本模块，选装） | staged 含版本文件（pom.xml/package.json/manifest.json） | 普通提交不带版本字段变更（自身 `version` / `<revision>`）；发版提交 chore(release) 走 `--no-verify` |
 | pom 版本一致性（版本模块，选装；Java） | staged 含任意 `pom.xml` | 子模块 `<parent><version>` == 父 pom 自身版本；`<properties><xxx.version>` == 对应模块自身版本（脚本见 `ainmm:ainmm-versioning`） |
 
 ## Gate 1 - 编译 / 类型

@@ -4,12 +4,13 @@
 # 脚本先剥掉主流 AI 身份的 trailer 再检查，保证落库 message 无 AI 署名。
 # AI 身份关键词清单只在此处维护，各仓库 commit-msg hook 薄调用本脚本。
 #
-# 与 check-version-bump.sh / check-pom-version-sync.sh（pre-commit）不同，本脚本挂 commit-msg hook
+# 与 check-version-freeze.sh / check-pom-version-sync.sh（pre-commit）不同，本脚本挂 commit-msg hook
 # （只有 commit-msg 拿得到 commit message 文件路径）。
 #
 # 接入方式：
-#   前端（husky）：.husky/commit-msg 加 `bash scripts/check-ai-signature.sh "$1"`
-#   后端 / 无 npm 仓库：.githooks/commit-msg + `git config core.hooksPath .githooks`（与 pre-commit 同一套）
+#   前端（husky 管理）：.husky/commit-msg 加 `bash scripts/check-ai-signature.sh "$1"`
+#   无 npm 仓库：.git/hooks/commit-msg 追加一行 `bash scripts/check-ai-signature.sh "$1"`（文件可执行；
+#     core.hooksPath 已设则加到该目录的 hook。.git/hooks 不进版本库，重克隆重跑一次接入即可）
 #
 # 版本文件自动识别：无（纯文本检查，跨栈通用）
 # 项目侧把本文件复制到 scripts/check-ai-signature.sh 即可。

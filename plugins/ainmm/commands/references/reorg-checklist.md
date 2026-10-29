@@ -61,7 +61,7 @@
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
 | `.claude/rules/docs-convention.md`（选装） | 存在性 + 是否确认需求流目录 | 确认含需求流才补建落点薄索引（模板见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md）；未确认不产 |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
-| Gate0 版本门禁（选装） | `scripts/check-version-bump.sh`（+ Maven `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
+| Gate0 版本门禁（选装） | `scripts/check-version-freeze.sh`（+ Maven 字面布局 `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
 > 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），`--force` 才重生成。

@@ -1,32 +1,30 @@
 ---
 name: ainmm-versioning
-description: 版本管理方法论（非全员模块，版本化交付项目才用）——SemVer 语义、开发期 bump 纪律、Gate0 提交前版本门禁。当用户要「版本 bump/版本号怎么升/SemVer/版本治理/多模块版本同步/pom 版本一致性/发版前版本检查」时使用。不要用于：非版本化交付项目（纯文档/个人脚本）、AI 署名门禁（默认装，属 ainmm:ainmm-norms）、docs 结构与 memory 设计。
+description: 版本管理方法论（非全员模块，版本化交付项目才用）——提交规范（Conventional Commits：格式/type→版本位矩阵/BREAKING 显式/AI 禁改版本字段）、AI 时代版本模型（构建身份≠发布版本、版本号由发版脚本从提交推导、开发期版本字段冻结）、SemVer 语义、多模块版本布局（${revision} 锁步/parent ref 漏跟）、CHANGELOG 生成（发布说明/release notes/周报月报/应用商店更新文案）、Gate0 版本门禁。当用户要「版本 bump/版本号怎么升/SemVer/版本治理/多模块版本同步/pom 版本一致性/发版前版本检查/提交规范/commit message 怎么写/生成 changelog/写发布说明/版本更新日志/应用商店更新文案」，或问发版流程、release-please、提交与版本映射时使用。不要用于：非版本化交付项目（纯文档/个人脚本——但 CHANGELOG 生成/周报汇总任何 git 项目可用）、AI 署名门禁（默认装，属 ainmm:ainmm-norms）、docs 结构与 memory 设计（查 ainmm:ainmm-knowledge）、非 git 来源的内容汇总。
 disable-model-invocation: true
 ---
 
-# ainmm-versioning —— 版本管理方法论
+# ainmm-versioning —— 版本管理方法论（提交规范 → 版本 → CHANGELOG 三层一体）
 
-正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。由 `/ainmm:initialize` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存。**纯文档 / 无发版产物 / 无下游消费版本的项目不启用**，无 bump/CHANGELOG 约束、不装版本门禁。细节在 `references/`。
+正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。由 `/ainmm:initialize` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理/提交规范/CHANGELOG 生成方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存、发布说明产出。
 
 ## 适用范围判定
 
-启用本方法的项目信号：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、git tag 含版本号）。信号缺失/拿不准 → 不启用或问用户；`/ainmm:initialize` 装配时按此判定，也可直接按本 skill 评估项目该不该启用。
+启用本方法的项目信号：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、git tag 含版本号）。信号缺失/拿不准 → 不启用或问用户；`/ainmm:initialize` 装配时按此判定。**例外**：CHANGELOG 生成（发布说明/周报/月报/商店文案）任何 git 项目可单独用，不受版本模块启用判定约束。
 
-## SemVer 语义要点
+## 三层模型（信号 → 决策 → 记录）
 
-`MAJOR.MINOR.PATCH`：破坏性变更升 MAJOR、新增向后兼容功能升 MINOR、修复升 PATCH。开发期（0.y.z）可灵活 bump MINOR。完整规则见 [references/versioning.md](references/versioning.md)。
-
-## 开发期 bump 纪律（核心）
-
-**改了模块必须同步 bump 版本 + 写 CHANGELOG**——否则下游/容器拿到旧产物缓存。多模块 Maven：改子模块要同步 parent ref / 版本属性。**项目填实版**（真实版本号、模块结构、当前策略）由 initialize 扫项目现状生成到项目 `.claude/rules/versioning.md`，编码时以项目版为准；方法论模板在本 skill [references/versioning.md](references/versioning.md)。
+1. **提交规范（信号层）**：Conventional Commits——type 是版本位的计算输入 + CHANGELOG 分类依据。全文 [references/commit-convention.md](references/commit-convention.md)：格式、type→版本位→CHANGELOG 归类统一矩阵、release 提交、AI 纪律（**AI 禁改版本字段**、type 准确性由人合并 PR 时确认、禁 AI 署名）。
+2. **版本纪律（决策层）**：AI 时代模型——**构建身份 ≠ 发布版本**。开发期版本字段冻结（产物可追溯靠 `X.Y.Z-<sha>` 构建身份）；发版期脚本从提交推导 SemVer 一条龙（算版本 → 生成 CHANGELOG → bump → tag → publish，本地/CI 同一份），人只拍板何时发。前端 monorepo 单选 **release-please**；Java 多模块 `${revision}` + flatten。全文 [references/versioning.md](references/versioning.md)。
+3. **CHANGELOG（记录层）**：提交即变更日志，发版时从提交历史生成，禁手写。生成方法论（定范围 → 分类 → 翻译成用户语言 → 噪音过滤 → 格式/变体）在 [references/changelog.md](references/changelog.md)。
 
 ## Gate0 版本门禁（提交前）
 
-- [references/scripts/check-version-bump.sh](references/scripts/check-version-bump.sh) —— 产品代码改动必须 bump + CHANGELOG（Gate0 兜底）。
-- [references/scripts/check-pom-version-sync.sh](references/scripts/check-pom-version-sync.sh) —— Maven 版本一致性（parent ref / 版本属性漏跟拦截），仅 Maven 项目。
-- 接入：前端（有 npm）→ `.husky/pre-commit`；无 npm 仓库 → `.githooks/pre-commit` + `git config core.hooksPath .githooks`。不覆盖已有 hook，只提示接入方式。
+- [references/scripts/check-version-freeze.sh](references/scripts/check-version-freeze.sh) —— 版本字段冻结：普通提交禁带版本字段变更（发版提交 `--no-verify` 过）。
+- [references/scripts/check-pom-version-sync.sh](references/scripts/check-pom-version-sync.sh) —— Maven 字面版本布局一致性（parent ref / 版本属性漏跟拦截），仅 Maven 项目；`${revision}` 锁步布局下结构性不需要。
+- 接入：前端（husky 管理）→ `.husky/pre-commit`；无 npm 仓库 → 直装 `.git/hooks/pre-commit`（追加一行转发，逻辑本体在版本化的 scripts/；`core.hooksPath` 已设则加到该目录的 hook）。不覆盖已有 hook，只追加。
 - **AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer，默认装），属 `ainmm:ainmm-norms`，不由本 skill 覆盖。
 
 ## 何时读 reference
 
-本 skill 给版本方法论骨架。SemVer 完整规则 + 各期 bump 纪律 + 门禁脚本语义在 [references/versioning.md](references/versioning.md)；脚本模板在 [references/scripts/](references/scripts/)，接入时按项目实际复制到 `scripts/`。
+本 skill 给三层骨架。提交格式与映射矩阵在 [references/commit-convention.md](references/commit-convention.md)；SemVer 完整规则 + AI 时代版本模型（开发期冻结/发版脚本/护栏）+ 多模块布局 + 前端/Java 落地 + 门禁脚本语义在 [references/versioning.md](references/versioning.md)；CHANGELOG 生成方法与变体在 [references/changelog.md](references/changelog.md)；脚本模板在 [references/scripts/](references/scripts/)，接入时按项目实际复制到 `scripts/`。

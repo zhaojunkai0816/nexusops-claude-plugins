@@ -1,9 +1,7 @@
----
-name: changelog-generator
-description: CHANGELOG / 发布说明生成器。当用户要「生成 changelog、写发布说明、release notes、版本更新日志、应用商店更新文案、产品周报/月报的更新汇总」时使用。能力：扫 git 提交历史识别 conventional-commits（feat/fix/perf/refactor 等）、按新功能/优化/修复/破坏性变更分类、把技术提交翻译成用户看得懂的语言、过滤内部噪音提交（refactor/test/chore）、产结构化 changelog；支持 CHANGELOG_STYLE.md 自定义语气与格式。不要用于：commit message 规范检查、版本号决策（semver bump）、非 git 来源的内容汇总。
----
+# CHANGELOG 生成（提交历史 → 用户看得懂的发布说明）
 
-# changelog-generator —— CHANGELOG 生成器
+> 记录层方法论（借鉴 CodeBuddy changelog-generator 蒸馏改造）。自动化位次：有 release-please 的项目，发版时 CHANGELOG 由工具自动生成（见 [versioning.md](versioning.md) 四节）是首选；本文件的方法用于——未上 release-please 的项目手动/半自动生成、周报月报汇总、应用商店文案等变体场景。
+> 信号来源与分类矩阵（type → CHANGELOG 归列）在 [commit-convention.md](commit-convention.md)；版本号决策在 [versioning.md](versioning.md)。本文件只管「怎么把提交翻译成用户语言」。
 
 把 git 提交历史变成用户看得懂的发布说明。核心价值不在罗列提交，在**翻译**：`feat(order): 引入乐观锁重试` 对用户是「下单更稳了，偶尔的失败会自动重试」。
 
@@ -15,17 +13,7 @@ description: CHANGELOG / 发布说明生成器。当用户要「生成 changelog
    git log --no-merges v1.2.0..HEAD --pretty=format:"%h %s"   # 或按日期 --since
    ```
 
-2. **分类**（按 conventional-commits 前缀映射）：
-
-   | commit 前缀 | 归类 | 用户视角 |
-   | --- | --- | --- |
-   | `feat` | ✨ 新功能 | 「现在可以…」 |
-   | `fix` | 🐛 修复 | 「修复了…问题」 |
-   | `perf` | ⚡ 优化 | 「…更快/更省了」 |
-   | `refactor` / `test` / `chore` / `docs` / `ci` | **噪音，默认不出现** | 内部改进用户无感 |
-   | 含 `BREAKING CHANGE` / `!` | 💥 破坏性变更 | **置顶**：「升级前须知…」+ 迁移提示 |
-
-   非规范提交按语义归类（看 diff 概要猜不了就归入「其他改进」或不列）。
+2. **分类**：按 [commit-convention.md](commit-convention.md) 矩阵的「CHANGELOG 归类」列分组（✨ 新功能 / 🐛 修复 / ⚡ 优化 / 💥 破坏性变更置顶）。非规范提交按语义归类（看 diff 概要，猜不了归「其他改进」或不列）。
 
 3. **翻译成用户语言**——每条过三问：
    - 这个改动**用户感知到什么**？（不是「重构了支付模块」而是「支付加载更快了」）
@@ -33,7 +21,7 @@ description: CHANGELOG / 发布说明生成器。当用户要「生成 changelog
    - 有没有**用户不需要懂的词**？（数据库名/类名/设计模式 → 删或换）
    - 同主题多个提交**合并成一条**（5 个 fix 一个功能 → 一条修复说明）。
 
-4. **过滤噪音**：refactor/test/chore 不出现——例外：perf 可作为「优化」列出（有用户可感收益时）。
+4. **过滤噪音**：refactor/test/chore/docs/ci/build 不出现——例外：perf 有用户可感收益时作「优化」列出（矩阵已定）。
 
 5. **套格式**（默认 Keep a Changelog 风格；项目根有 `CHANGELOG_STYLE.md` 则按它的语气/格式/分组覆盖默认）：
 
@@ -61,11 +49,12 @@ description: CHANGELOG / 发布说明生成器。当用户要「生成 changelog
 - **不泄密**：内部代号、未发布功能、安全细节（如漏洞原理）、内部系统名不进 changelog。
 - **破坏性变更永不静默**：有 `BREAKING CHANGE` 一定置顶并写清用户要做什么。
 - **语气跟项目**：CHANGELOG_STYLE.md 是唯一语气权威（正式/活泼/极简），没配置默认朴素直白，不堆营销词。
+- **生成而非手写**：版本化交付项目的 CHANGELOG 条目从提交历史生成（脚本/工具），禁手写条目、禁事后补——提交规范是唯一上游。
 
 ## 变体
 
 - 应用商店/客户端更新文案：只留最重要的 3~5 条，更口语化。
-- 周报/月报汇总：按周/月聚合，标题带时间范围。
+- 周报/月报汇总：按周/月聚合，标题带时间范围（任何 git 项目可用，不要求启用版本模块）。
 - 团队内部 release notes：可保留技术细节（噪音过滤放宽，refactor 归「内部改进」一段）——用户说明要，说明内部版。
 
 ## 验证清单

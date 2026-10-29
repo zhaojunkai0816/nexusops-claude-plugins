@@ -3,13 +3,14 @@
 # 解决「bump 漏跟」（父 pom 升版但子模块 parent ref / 父属性没跟）：
 #   ① 子模块 <parent><version> 必须 == 同仓库内父 pom 自身 <version>（Maven 机制，绕不开）
 #   ② 父 pom <properties> 里 <xxx.version> 属性必须 == 对应子模块自身 <version>（双真相源同步）
-# 与 check-version-bump.sh（「产品代码改了必须 bump + CHANGELOG」的存在性门禁）互补：
-#   它管「改没改、有没有 bump」，本脚本管「bump 后跟全没有」。纯 pom 改动也能被本脚本兜住。
+# 与 check-version-freeze.sh（「普通提交禁带版本字段变更」的冻结门禁）互补：
+#   本脚本管字面版本布局下「bump 后跟全没有」（${revision} 锁步布局结构性不需要本脚本）。纯 pom 改动也能兜住。
 # 见 verification-gates.md Gate 0 + versioning.md。
 #
 # 接入方式：
-#   前端（husky）：.husky/pre-commit 加 `bash scripts/check-pom-version-sync.sh`
-#   后端 / 无 npm 仓库：.githooks/pre-commit + `git config core.hooksPath .githooks`
+#   前端（husky 管理）：.husky/pre-commit 加 `bash scripts/check-pom-version-sync.sh`
+#   无 npm 仓库：.git/hooks/pre-commit 追加一行 `bash scripts/check-pom-version-sync.sh`（文件可执行；
+#     core.hooksPath 已设则加到该目录的 hook。.git/hooks 不进版本库，重克隆重跑一次接入即可）
 #
 # 依赖：python3（stdlib，无第三方包）。
 set -uo pipefail

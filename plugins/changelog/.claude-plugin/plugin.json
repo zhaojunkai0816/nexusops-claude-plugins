@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "changelog",
-  "version": "1.0.1",
-  "description": "CHANGELOG 生成 skill：扫 git 提交历史（识别 conventional-commits）→ 分类（新功能/优化/修复/破坏性变更）→ 技术提交翻译成用户语言 → 过滤噪音（refactor/test/chore）→ 产 Keep a Changelog 或自定义风格（CHANGELOG_STYLE.md 品牌语气）的发布说明。发版/周报/月报/应用商店更新文案可用。+ git-log-to-daily-report（第三方 vendor 收集：git 提交日志→日报/工时统计报告，文件变更/行数/工作量统计，timesheet 跟踪）",
-  "author": {
-    "name": "zhaojunkai"
-  }
-}
