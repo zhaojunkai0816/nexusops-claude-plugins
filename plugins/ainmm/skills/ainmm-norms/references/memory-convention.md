@@ -26,6 +26,7 @@ metadata:
 
 - **type**：`user`（用户画像/偏好）/ `feedback`（工作方式反馈）/ `project`（进行中工作、目标、约束）/ `reference`（外部资源指针）。
 - 相对日期转绝对（"昨天" → "2026-07-15"）。
+- 项目内文件引用用**相对项目根**路径（如 `src/main/java/...:42`），禁绝对路径——memory 跟 repo 走、跨机器同步，绝对路径换机器即死链。
 - `[[name]]` 可 liberal 链接（未匹配也不报错，标记待写）。
 
 ## 写入时机
@@ -48,3 +49,4 @@ metadata:
 - [ ] frontmatter 三字段齐全（`name` / `description` / `metadata.type`）。
 - [ ] 根 `MEMORY.md` 索引已加/更新对应行。
 - [ ] 高频踩坑同时进了 `known-bad-patterns.md`。
+- [ ] 项目内文件引用是相对项目根路径（无 `/Users/...` 类绝对路径）。

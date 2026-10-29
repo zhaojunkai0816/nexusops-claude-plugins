@@ -64,6 +64,8 @@ color: cyan
 
 需求方案 markdown，**按 epic-feature-story 三层组织**：epic `_index.md` 草案（epic 概述 + feature 划分 + 实现顺序 + 状态）+ 各 story-*.md 草案（用户故事 + Given-When-Then AC + 业务规则 + 非目标，各带建议落点路径 epic-<name>/feature-<name>/story-<id>）+ 脑暴的备选思路与取舍 + 待确认点 + 置信度，末尾附规范自查。
 
+建议落点路径一律相对项目文档库根（`docs/requirements/...`）；文中引用项目内现有文件也用**相对项目根**路径，禁绝对路径——需规是 git 资产，绝对路径换机器即死链。
+
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（references）——✅，引用：如 cases-e2e 判例编号

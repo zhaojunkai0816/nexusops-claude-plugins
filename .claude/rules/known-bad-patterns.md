@@ -253,6 +253,26 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 
 分级粒度随观测数据微调（`ainmm:ainmm-observation` 报告反馈：过严降使用率、过松漏拦截）。
 
+## 十、生成文档引用项目内文件用绝对路径
+
+### 反例
+
+agent 写 spec / 审查报告 / memory / 知识文档时，把工具输出里的路径原样照抄进文档：
+
+```markdown
+详见 /Users/zhangsan/Code/nexusops/src/main/java/com/x/OrderService.java:42
+```
+
+### 为什么错
+
+agent 的 Read/Grep 工具输出、`pwd` 全是绝对路径，产文档不显式约束就照抄——文档进了 git，换一台机器 / 换一个克隆位置，所有路径死链。文档是跨机器、跨成员读的 git 资产，路径必须跟 repo 走。而且这条 agent 不会自己想到，必须在产文档的 agent/command 里显式写明。
+
+### 正例
+
+引用项目内文件一律**相对项目根**（与 git 内路径一致）：`src/main/java/com/x/OrderService.java:42`。在产文档的 agent/command 里显式写明这条约束。
+
+**仓库外/环境专属路径不受限**：`.mcp.json` 的 command（MCP spawn PATH 坑）、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——那些本来就是机器本地实情，绝对才是对的。
+
 ---
 
 ## Checklist（写/改 skill/agent 时对照）
@@ -267,3 +287,4 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 - [ ] hook 静默 exit 0，诊断移独立 command。
 - [ ] 同名 agent 跨插件不删，靠命名空间区分。
 - [ ] 交付链用 command 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）。
+- [ ] 产文档的 agent/command（spec/审查报告/memory/知识文档）写明「引用项目内文件一律相对项目根，禁绝对路径」，仓库外/环境专属路径不受限（见反模式十）。

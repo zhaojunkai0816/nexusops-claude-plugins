@@ -71,6 +71,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - epic 层 → 项目文档库 `docs/requirements/epic-<english-kebab>/_index.md`（新建全稿 / 既有增量更新），并建 feature-<english-kebab>/ 子文件夹（feature 无独立索引）
 - story 层 → `docs/requirements/epic-<name>/feature-<name>/story-<简短标识>.md`（单 story 小需求同样落此形态）
 - 落点根目录按步骤 1 的 docs-convention.md 约定；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
+- 落盘内容里引用项目内文件的路径一律**相对项目根**（agent 稿里带 `/Users/...` 类绝对路径的，落盘前改写为相对）——文档进 git、跨机器可读
 
 > 呈现详设（spec design）不在本命令产——它归 dev 命令的 architect（技术侧）。本命令只到产品侧需规定稿。
 

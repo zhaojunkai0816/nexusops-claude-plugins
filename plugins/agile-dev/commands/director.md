@@ -50,7 +50,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；无废弃物也显式记「无清理项」，不静默跳过）
    - 拿不准的点全在待确认点里，无臆造
 8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
-9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、待确认点、置信度。
+9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、待确认点、置信度。
 
 ## 相关
 

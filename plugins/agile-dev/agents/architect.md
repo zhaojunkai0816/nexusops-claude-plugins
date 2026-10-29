@@ -65,6 +65,8 @@ color: blue
 
 技术 spec markdown（**每 story 必产、必须落盘 `docs/spec/story-<标识>.md`**——分层落位 + API 契约与数据模型**引用**知识库路径不重抄 + 技术决策取舍 + 前后端分工；呈现详设按需作附录节；文头反向链接 story）+（首次/缺失时）全局架构篇全文（落 `docs/architecture/`）+ 领域模型（按业务域拆分，不变式带编号）+ API 契约（按业务域拆分：设计期全文含溯源，实现后瘦身为契约知识）+ 数据模型设计（按业务域拆分：README 总览 + 域文件，字典含溯源，DDL 全文走工程侧）+ 复用的既有架构 / 需新增模块清单 + 待确认点 + 置信度，末尾附规范自查。
 
+spec 与知识产出里引用项目内文件（代码/知识库文档）一律**相对项目根**路径（如 `src/main/java/...`、`docs/architecture/...`），禁绝对路径——文档是 git 资产，绝对路径换机器即死链。
+
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（references）——✅，引用：如 requirements-lifecycle spec 规约

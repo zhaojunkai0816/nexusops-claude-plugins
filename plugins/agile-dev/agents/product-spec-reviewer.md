@@ -47,7 +47,7 @@ color: green
 
 ## 输出
 
-spec 合规审查报告 markdown：总体结论（PASS / FAIL）+ 三张清单（Missing / Extra / Deviation，每条带 spec 出处 + 文件:行 + 处置建议）+ 核对矩阵摘要（spec N 条：已实现 X / 漏 Y / 走样 Z）+ 置信度，末尾附规范自查。
+spec 合规审查报告 markdown：总体结论（PASS / FAIL）+ 三张清单（Missing / Extra / Deviation，每条带 spec 出处 + 文件:行（项目内路径相对项目根，禁绝对路径——报告跨机器可读）+ 处置建议）+ 核对矩阵摘要（spec N 条：已实现 X / 漏 Y / 走样 Z）+ 置信度，末尾附规范自查。
 
 ### 规范自查（输出必带，逐条：对照来源 + 是否已逐条核对 + 引用条目）
 

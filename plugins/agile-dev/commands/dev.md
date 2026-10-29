@@ -116,7 +116,7 @@ echo "ainmm-task-register end <specId>"
 
 1. **门控顺序**：前置校验不过（需规未过评审）不进技术方案；product-spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；qa Gate4 不绿不交付。
 2. **审查独立**：product-spec-reviewer / code-reviewer 独立会话，不共享编码者上下文。
-3. **落盘分两路**：需规 + 技术 spec（必产）/呈现详设（按需附录）→ 项目文档库（docs/requirements、docs/spec）；过程产物（tasks/review/test）→ `.claude/specs/<specId>/`。
+3. **落盘分两路**：需规 + 技术 spec（必产）/呈现详设（按需附录）→ 项目文档库（docs/requirements、docs/spec）；过程产物（tasks/review/test）→ `.claude/specs/<specId>/`。落盘内容里引用项目内文件的路径一律**相对项目根**（agent 稿带绝对路径的落盘前改写——文档进 git、跨机器可读）。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。
 5. **不臆造**：需规找不到 / 落点约定缺失 → 问用户。臆造的需规源头会让 spec→编码→测试建在错误地基上，越往下游返工越贵（阶段越深，返工要重跑的门越多）。
 6. **上下文投喂**：调度 subagent 时，主会话预先提取该阶段需要的材料**全文随 prompt 传入**（需规 story、技术 spec、任务分解、上轮审查清单、CRG 图谱查询结果——repo_root + detect_changes 评分），不让 subagent 自己满盘找文件——找不到/找错版本是返工主源；文件路径只作补充索引。
