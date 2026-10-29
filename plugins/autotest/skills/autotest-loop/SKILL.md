@@ -93,6 +93,8 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 - Tooling = **local CLI**（MCP 可选）  
 - `suggest` 是**弱信号**：枚举/常量 `<clinit>`、纯 DTO、生成代码不是测试任务——翻源码定性后再排队（四区分级见 methodology.md §4）  
 - 迭代终止四选一：达目标线 / 边际成本超限 / 豁免清单确认 / suggest 弱信号枯竭——不恋战  
+- label 用 canonical 四形态（`<链前缀>-<序号>` / `<主题>-<序号>` / `r<序号>` / 一次性主题对照），序号同项目内自增——详见 `autotest:autotest-loop-cli` 的 cli-commands.md  
+- 项目归属先定：首轮 store 即注册（`--project`，缺省 git 仓名推导）；unassigned 是独立分组，与项目轮互不可 diff  
 - 默认排除 mismatch；失配靠同源重测  
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  

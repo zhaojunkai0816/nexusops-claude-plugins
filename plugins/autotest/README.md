@@ -53,7 +53,7 @@
 - **UI 运行时轮（`live-<id>`）**：部署页人工操作/E2E 实时快照，采集件为独立仓 nexusops-fe-coverage-agent（CDP 拉取 / 页内 beacon 静默上报 → collector 聚合）；快照语义 = 操作路径覆盖（无断言强度），不设质量阈值。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
-**mod：覆盖率驾驶舱（`/jacoco-loop` 只读面板）**——把闭环数字搬进侧栏窗格，纯只读报表零写路径（子进程只 python3 解析 config 与 CLI 只读取数），失败全静默：
+**mod：覆盖率驾驶舱侧栏面板（`/jacoco-loop` 只读）**——闭环数字的侧栏速览，纯只读报表零写路径（子进程只 python3 解析 config 与 CLI 只读取数），失败全静默；**全功能网页版驾驶舱由 CLI 自带**：`nexusops-autotest-loop-cli report serve`（只读 127.0.0.1:7319，项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势，2.1.0 起）：
 
 - **四区两态**：总览（多 label 分组行覆盖率/较上轮）· 趋势（归档聚合 + 当前库值）· 缺口明细（未覆盖行降序 + 下钻）· 对比（最近两轮自动配对）；未初始化仓只给初始化指引。
 - **刷新三时机**（全自动）：打开时 · 观察到 store 类命令去抖 3s · 打开期间周期刷新（默认 180s，面板关着零子进程）。
@@ -62,12 +62,13 @@
 
 ### 4. autotest-loop-cli（原 jacoco-cli）
 
-本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。2.0.0：跨源 diff 拒绝、跨源同标识写入拒绝、history 带 SOURCE 列。
+本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend + 覆盖率驾驶舱看板（`report serve`，只读 127.0.0.1:7319，项目=租户域 IA），落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。2.4.0：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
 
 ```bash
 nexusops-autotest-loop-cli --version
 nexusops-autotest-loop-cli analyze --by-exec <exec> --classfiles <dir> --top 10 --format json
-nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓根> --label live-<id>   # 前端 istanbul JSON，自动识别
+nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓根> --label live-01 --project gab   # 前端 istanbul JSON 自动识别；首轮 store 即注册项目
+nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 ```
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。

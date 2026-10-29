@@ -14,6 +14,27 @@ nexusops-autotest-loop-cli store  coverage/coverage-final.json --source-root <�
 # history 表格带 SOURCE 列（JAVA/WEB）；istanbul 分支维度本期不入台账（行/语句/函数三维）
 ```
 
+## 2.1–2.4 看板 / 项目维度 / 默认排除 / label 规范
+
+```bash
+# 覆盖率驾驶舱看板（只读，127.0.0.1，默认端口 7319）：项目=租户域 IA、首页跨项目总览、单轮明细包路径过滤、趋势
+nexusops-autotest-loop-cli report serve [--db .autotest-loop/coverage.db] [--port 7319]
+
+# 项目归属：**先归属后使用**——首轮 store 即注册（--project <名>；缺省从当前 git 仓名推导）
+nexusops-autotest-loop-cli store <input> --label <label> --project <name>
+# unassigned 为保留字（拒绝作项目名）且是独立分组：unassigned 轮与项目轮 diff 互拒，勿让轮次落 unassigned
+
+# Java .exec 默认排除实体类：词表 [dto, vo, entity, po] 全段匹配（repository 不误伤），store 默认生效
+nexusops-autotest-loop-cli store <exec> --classfiles <dir> --label unit-01                # 默认排除
+nexusops-autotest-loop-cli store <exec> --classfiles <dir> --label unit-01 --no-default-exclude   # 全量
+# istanbul 输入不适用默认排除（传 --no-default-exclude 明确报错）
+```
+
+- **label canonical 四形态**：`<链前缀>-<序号>`（unit-01 / autotest-02 / live-14，闭环三链专属）/ `<主题>-<序号>`（security-1）/ `r<序号>`（r01，说不出主题的默认）/ `<主题>`（before/after 一次性对照）；序号**同项目内**自增，新轮建议纯数字（`autotest-r1` 旧形态容忍不提示）
+- **store 软提示**：label 不合规范时 stderr 出 `[hint]` 结构化建议；`unit-/autotest-/live-` 链前缀豁免、失败路径不提示，退出码与 stdout 不变
+- 看板能力：首页跨项目总览（逐项目卡片，绝不跨项目合并数字）、域内列表/明细/趋势、包路径过滤（纯呈现层过滤，API 契约零改动）
+- **跨项目防护**：diff 异项目（含一方 unassigned）→ exit 1 `cross-project diff not supported`；history 表格带 PROJECT 列；show stderr 提示 build project
+
 ## report
 
 ```bash
