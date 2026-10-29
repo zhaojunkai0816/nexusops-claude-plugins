@@ -101,7 +101,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 echo "ainmm-task-register end <specId>"
 ```
 
-- **知识沉淀判断（Self-Improving 收尾）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程）过一遍本轮交付——用户纠正、评审门拦下的问题与返工原因、Gate 报错与证伪路径、技术决策依据、重复多步操作。有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上列事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
+- **知识沉淀判断（Self-Improving 收尾）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节按 Red Flags 退回重报）；②你自己在编排全程的第一手观察（用户对编排的纠正、门控轮次与返工升级原因、Gate 报错与证伪路径、技术决策依据）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程）判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上列事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
 
 各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / qa 的 verdict）+ 补测结果（--test 时：各类型补测条数 / 闭合轮次 / 不适用类型及原因）+ 落盘路径清单（区分文档库 / 工作空间）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
 
@@ -133,7 +133,7 @@ echo "ainmm-task-register end <specId>"
 - 修复后不重审直接进下一阶段
 - 同一问题返工超 3 轮还在烧轮次、不升级问用户
 - 敏感路径改动门全绿后不等用户确认就算交付
-- 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过）
+- 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过），或 agent 报告缺「学习事件候选」末节未退回重报
 - 收尾跳过现场清理（调试/试验废弃物未清点征确认就交付）
 - `--test` 时补测停在用例设计、不落码就进汇总（补测要真落码过 Gate4），或不适用类型硬凑用例
 - qa 落码不加载对应方法论 skill、凭感觉凑码
