@@ -29,6 +29,16 @@
 - 格式 `chore(release): vX.Y.Z`——仓库里**唯一允许携带版本字段变更**的提交。
 - 发版脚本打该提交时 `--no-verify` 过 Gate0 freeze 门禁（见 [versioning.md](versioning.md) 四节）——版本变更只出现在发版提交。
 
+## 敏感信息禁令（硬约束）
+
+**凡进 git 历史的文本禁敏感信息——提交信息（subject/body/footer）与代码注释同罪**。注释随代码提交一起进历史，与提交信息受同一禁令约束。
+
+- **算敏感信息的**：密码/token/API key/私钥、带账号密码的连接串（JDBC/Mongo/Redis URL）、内网真实地址与拓扑细节、客户真实数据样本。
+- **为什么硬**：git 历史默认只增不删，push 即随克隆/fork/平台缓存扩散——删除提交 ≠ 删除泄露，凭据一旦进历史视同已泄露。
+- **正确做法**：凭据走环境变量/密钥管理（配置文件进 `.gitignore`）；文档与注释一律占位符（`your-api-key` / `<token>` / `${DB_PASSWORD}`）。
+- **已泄露处置**：**先轮换凭据，再谈改历史**（`git filter-repo` 也抹不掉已被克隆的副本）——轮换优先级高于抹历史。
+- **兜底门禁**：Gate0 [scripts/check-secrets.sh](scripts/check-secrets.sh)——pre-commit 扫 staged diff（注释行一并命中）+ commit-msg 扫提交信息，已知凭据形状 + 赋值形态的启发式首道网；**检不住 ≠ 允许写**，误报占位符化改写法，不绕门禁。
+
 ## AI 纪律（硬约束）
 
 - **AI 禁改版本字段**：package.json `version` / pom `<revision>` / manifest.json `version` 只由发版脚本改——AI 高频提交下，比「忘升」更常见的是「乱升」，把改版本从 AI 的合法操作里移除。
