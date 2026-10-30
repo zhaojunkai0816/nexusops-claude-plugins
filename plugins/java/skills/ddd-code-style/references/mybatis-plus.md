@@ -111,6 +111,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 ## 四、Po ↔ Entity 转换（Po 不外泄）
 
 - Po（持久化对象，对应表）与 domain Entity 分离——RepositoryImpl 经 Converter（`XxxPoEntityConverter`）转换，对外暴露 Entity。
+- 后缀统一 `Po`（`TaskPo`/`TestPlanPo`），不写 `PO`（家族约定，全仓一致）。
 - **禁** Po 漏到 domain / biz / web 层（Po 是 infra 实现细节，不外泄；见 ddd-code-style 主文 infra 职责）。
 - Converter 用 MapStruct 或手写——枚举字段走 code 边界转换（见 java-coding-style 的 references/enum-convention，MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
 
@@ -124,7 +125,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 ## 六、反模式
 
 - ❌ RepositoryImpl 直接注入 `XxxMapper`，用 `baseMapper.insert/selectList` → ✅ 注入 IService 用 `save/list`。
-- ❌ 不建 IService（觉得"省一层"）让 RepositoryImpl 持 Mapper → ✅ 建 IService，RepositoryImpl 用它（省的是模板代码，不是这一层）。
+- ❌ 不建 IService（觉得"省一层"）或建半套（只建 service 接口没建 impl / 没建 mapper）让 RepositoryImpl 持 Mapper → ✅ po / mapper / service(IService)+impl / repository **一次建齐**（省的是模板代码，不是这一层）。
 - ❌ RepositoryImpl 手写 SQL 字符串 / 拼 JDBC → ✅ 走 wrapper 或 IService 链式。
 - ❌ Po 漏到 domain 层（domain import Po）→ ✅ Po 只在 infra，经 Converter 转 Entity。
 - ❌ RepositoryImpl 里写业务规则（if 业务判断）→ ✅ 业务规则回 domain，infra 纯持久化（见 ddd-code-style 反模式）。

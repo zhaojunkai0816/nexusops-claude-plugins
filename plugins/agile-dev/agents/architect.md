@@ -38,6 +38,7 @@ color: blue
 
 - `product-design:product-design-method` —— 其 references 含 requirements-lifecycle（spec 命名与内容规约）+ cases-e2e（产品视角判例——技术转化时对照，防方案错位回产品文档的视角）。
 - `java:java-api-design` —— 制定 API 契约时对照（资源建模/方法语义/分页/错误结构/序列化约定/幂等/版本兼容 + 契约产出物组织，出契约环节必载）。
+- `java:ddd-code-style`（涉后端方案时）—— 分层落位与签名设计对照：web→biz 签名口径（实体写经 web converter 转 Entity 入参、登录/查询/状态散参直传、converter 第一选择）、包结构白名单与 base 包规则——spec 把落位与签名型态写清，developer 端不自由发挥；纯前端方案不加载。
 - `db:db-design-migration` —— 数据模型设计与迁移方案时对照（选型/索引/多租户/零停机改表/产出物组织，出数据模型环节必载）。
 - `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其 knowledge-methodology 结构化知识组织节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供 data-model 引用承载点）。
 

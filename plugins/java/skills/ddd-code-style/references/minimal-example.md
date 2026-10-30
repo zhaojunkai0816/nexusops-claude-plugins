@@ -48,7 +48,9 @@ description: DDD 四层最小完整示例：一个聚合（task）走通 web/biz
             ├── controller/TaskController.java       薄控制器
             ├── request/TaskCreateRequest.java       入参（@Valid）
             ├── vo/TaskVo.java                       出参
-            └── converter/TaskVoEntityConverter.java Entity → Vo
+            └── converter/
+                ├── TaskRequestConverter.java        Request → Entity（converter 第一选择）
+                └── TaskVoEntityConverter.java       Entity → Vo
 ```
 
 - `src/test/java` 与 main 同构镜像（聚合包 + 层内子包），测试类跟着被测类走。
@@ -64,11 +66,12 @@ description: DDD 四层最小完整示例：一个聚合（task）走通 web/biz
 public class TaskController {
 
     private final TaskBizService taskBizService;                 // biz 的接口
+    private final TaskRequestConverter taskRequestConverter;     // Request → Entity（converter 第一选择）
     private final TaskVoEntityConverter taskVoEntityConverter;
 
     @PostMapping
     public ApiResult<Long> create(@Valid @RequestBody TaskCreateRequest request) {
-        return ApiResult.success(taskBizService.create(request.getTitle()));   // ApiResult 用项目公共依赖的统一响应体
+        return ApiResult.success(taskBizService.create(taskRequestConverter.toEntity(request)));   // Request 止步 web 层，转 Entity 入 biz
     }
 
     @GetMapping("/list")
@@ -87,6 +90,15 @@ public class TaskCreateRequest {
     @NotBlank(message = "任务标题不能为空")
     @Size(max = 100, message = "任务标题最长 100 字")
     private String title;
+}
+```
+
+```java
+// <app>-web: task.converter.TaskRequestConverter —— 入参映射走 converter（第一选择），controller 禁手写 builder/setter 组装 Entity
+@Mapper(componentModel = "spring")
+public interface TaskRequestConverter {
+
+    TaskEntity toEntity(TaskCreateRequest request);
 }
 ```
 
@@ -118,8 +130,8 @@ public interface TaskVoEntityConverter {
 // <app>-biz: task.TaskBizService —— 接口平铺聚合根；签名只用 domain 类型，不建 model 包
 public interface TaskBizService {
 
-    /** 创建任务，返回新任务 ID。 */
-    Long create(String title);
+    /** 创建任务，返回新任务 ID（实体写：Entity 入参，Request 已在 web 层转 Entity）。 */
+    Long create(TaskEntity task);
 
     /** 全部任务（web 层转 Vo 直出）。 */
     List<TaskEntity> listAll();
@@ -136,8 +148,8 @@ public class TaskBizServiceImpl implements TaskBizService {
 
     @Override
     @Transactional
-    public Long create(String title) {
-        return taskDomainService.create(title).getId();   // 编排薄时甚至可直接透传；规则在 domain
+    public Long create(TaskEntity task) {
+        return taskDomainService.create(task).getId();    // 编排薄时甚至可直接透传；规则在 domain
     }
 
     @Override
@@ -209,7 +221,7 @@ public interface TaskRepository {
 // <app>-domain: task.service.TaskDomainService —— 领域服务接口
 public interface TaskDomainService {
 
-    TaskEntity create(String title);
+    TaskEntity create(TaskEntity task);
 
     List<TaskEntity> listAll();
 }
@@ -224,14 +236,12 @@ public class TaskDomainServiceImpl implements TaskDomainService {
     private final TaskRepository taskRepository;          // domain 的接口，Spring 注入 infra 实现
 
     @Override
-    public TaskEntity create(String title) {
-        if (taskRepository.existsByTitle(title)) {        // 业务规则（重名拒绝）在 domain，不在 web/biz
+    public TaskEntity create(TaskEntity task) {
+        if (taskRepository.existsByTitle(task.getTitle())) {   // 业务规则（重名拒绝）在 domain，不在 web/biz
             throw new IllegalStateException("同名任务已存在");
         }
-        TaskEntity entity = new TaskEntity();
-        entity.setTitle(title);
-        entity.setStatus(TaskStatus.OPEN.getCode());
-        return taskRepository.save(entity);
+        task.setStatus(TaskStatus.OPEN.getCode());        // 实体缺省值由 domain 补全（converter 只做字段映射）
+        return taskRepository.save(task);
     }
 
     @Override
@@ -329,5 +339,7 @@ LLM 自由生成时最常造出白名单外的包——对着这张表归位：
 | `web/<聚合>/model/`（Request/Vo 混放） | 协议对象不分子包 | `web/<聚合>/{request/,vo/}` |
 | infra 聚合下平铺 `po/` `mapper/` `service/` `repository/` | 四件套没收拢 | 全部收进 `<聚合>/repo/` 下 |
 | 模块级 `domain/common/`（ErrorCode/PageResult/BizException） | 横切基础设施不是领域内容；且多层消费（domain 抛 BizException、Repository 签名用 PageResult） | 公共基础模块：公司既有 common/core jar 优先，**没有就自建 `<app>-common`**（业务模块都依赖它）；**禁挪 web**（domain→web 反向依赖）、禁留 domain。ApiResult/全局异常处理器/TraceIdFilter 等纯 web 消费的横切留 web 模块级包，不挪 |
+| biz 签名收 Request（`TaskBizService.create(TaskCreateRequest)`、`page(UserPageRequest)`） | Request 是 web 协议对象，跨层污染编排/领域签名 | 实体写：web `XxxRequestConverter` 转 Entity，biz 收 Entity；登录/查询/状态散参直传（主文签名口径） |
+| controller 手写 builder/setter 组装 Entity（`TaskEntity.builder()…build()`） | 绕过 converter 第一选择，映射散落 controller 不可测 | web `XxxRequestConverter`（MapStruct）转 Entity，加工逻辑写 converter default 方法 |
 
 > 表里没有的新类型：先问「协议对象还是领域模型还是技术实现」，再回主文白名单找子包——仍没有就说明该建独立职责包（如 infra 的 `parser/`），但**只在 infra 这种技术层自建**，biz/domain/web 三层不发明新包名。
