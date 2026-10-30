@@ -1,6 +1,6 @@
 ---
 name: ddd-code-style
-description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
+description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -23,6 +23,8 @@ paths:
 
 记忆口诀：**web 协议、biz 编排、domain 规则、infra 实现。**
 依赖口诀：**调用向下走接口，实现向上做依赖**——编译依赖 web→biz→domain、infra→domain（infra 是 domain 接口的实现方，依赖 domain 合法且必须；domain 零依赖）。
+
+类名后缀基准（家族约定，nexusops 47 个实体全部 `XxxEntity`）：上表「典型类」的 `Xxx` 前缀即命名——**领域实体必带 `Entity` 后缀**（`User`→`UserEntity`、`Task`→`TaskEntity`），禁裸实体名（丢层信息，且易与 dto/读模型/Po 撞名）；其余对齐表列 `XxxController`/`XxxRequest`/`XxxVo`/`XxxBizService(Impl)`/`XxxDomainService(Impl)`/`XxxRepository(Impl)`/`XxxPo`/`XxxMapper`/`XxxService(Impl)`/`XxxClient`。**转换器三类，命名双端点名**：`XxxPoEntityConverter`（infra，Po↔Entity——**Entity 端禁省**，禁 `XxxPoConverter`/裸 `XxxConverter`，实体统一 `XxxEntity` 后 Po↔Entity 就是 Po↔XxxEntity）、`XxxRequestConverter`/`XxxVoConverter`（web）。domain 内辅助类按语义命名不受此限（`XxxResolver`/`XxxAdapter`/`XxxContext`）。
 
 ## 二、包结构：按聚合分包（目录怎么长）
 
@@ -102,7 +104,7 @@ PageResult<TestPlanListItem> pagePlans(Long projectId, String status, String key
 void completePlan(Long projectId, Long planId);                                              // 状态迁移散参
 ```
 
-**converter 第一选择（硬规则）**：所有跨层对象映射——Request↔Entity（web）、Entity↔Vo（web）、Po↔Entity（infra）——一律走 converter（MapStruct，见 java:mapstruct）。**controller 手写 `XxxEntity.builder()...` / setter 组装是反例**（存量项目有此写法的，改到即迁；映射含加工逻辑写 converter 的 default 方法，不加在 controller）。converter 命名 `XxxRequestConverter` / `XxxVoConverter` / `XxxPoEntityConverter`，都放各层 `converter/` 子包。
+**converter 第一选择（硬规则）**：所有跨层对象映射——Request↔Entity（web）、Entity↔Vo（web）、Po↔Entity（infra）——一律走 converter（MapStruct，见 java:mapstruct）。**controller 手写 `XxxEntity.builder()...` / setter 组装是反例**（存量项目有此写法的，改到即迁；映射含加工逻辑写 converter 的 default 方法，不加在 controller）。converter 都放各层 `converter/` 子包，命名对第一节后缀基准（`XxxPoEntityConverter` 双端点名，Entity 端禁省）。
 
 反例：`login(LoginCommand)`、`pagePlans(UserPageRequest)`（Request 进 biz）；`create(String title, String desc, Integer priority, ...)`（实体写拆散参——字段一多签名失控，应收 Entity）；controller 里手撸 builder 组装 Entity。
 
@@ -135,6 +137,7 @@ void completePlan(Long projectId, Long planId);                                 
 - ❌ **controller 手写 builder/setter 组装 Entity**（P1，converter 第一选择）：`XxxEntity.builder().title(...).build()` 散在 controller → ✅ web 层 `XxxRequestConverter`（MapStruct）转 Entity，加工逻辑写 converter default 方法。
 - ❌ **repo 四件套建一半**（P0 漏件，生成高发）：只建 RepositoryImpl+Po+Mapper 不建 IService 壳（"省一层"），或只建 service 接口没建 impl/mapper → ✅ po / mapper / service(IService)+impl / repository 一次建齐（细目见 references/mybatis-plus.md）。
 - ❌ **层名段编码进包路径**（P1，新项目生成高发）：模块已叫 `<app>-domain`，包再插 `com.x.app.server.domain.iam.entity.User` → ✅ 聚合直接挂应用根包 `com.x.app.iam.entity.User`（base 包规则见第二节）。
+- ❌ **裸实体名**（P1，生成高发）：`domain/<聚合>/entity/User`、`entity/Role`——丢层信息，且易与读模型/Po 撞名 → ✅ `UserEntity`/`RoleEntity`（后缀基准见第一节；存量裸名改到即迁）。
 
 **为什么**：分层是为了**替换与测试**——web 可换协议、infra 可换实现、domain 可独立测。跨层依赖（biz 直碰 infra、domain 依赖 infra 实现）会让替换 / 测试时牵一发动全身，分层名存实亡。
 
@@ -154,6 +157,7 @@ void completePlan(Long projectId, Long planId);                                 
 - [ ] 归层用决策树过一遍（换协议还在不在 → 规则还是协调 → 技术实现）。
 - [ ] 包结构按聚合分包对齐第二节白名单，无自造子包（biz 无 `model/`/`XxxBizConfig`、domain `service/` 无 Command/Result、web 聚合无 `model/`、infra 四件套收拢在 `repo/`）；搭骨架/新聚合落包按 minimal-example 逐包对齐。
 - [ ] biz 签名分型对口径：实体写传 Entity（Request 在 web 层经 converter 转换，不跨层），登录/查询/状态散参直传，读模型返回 domain dto。
-- [ ] 跨层映射全走 converter（Request↔Entity / Entity↔Vo / Po↔Entity），controller 无手写 builder/setter 组装 Entity。
+- [ ] 跨层映射全走 converter（Request↔Entity / Entity↔Vo / Po↔Entity），controller 无手写 builder/setter 组装 Entity；Po↔Entity 转换器双端点名 `XxxPoEntityConverter`（禁 `XxxPoConverter`/裸 `XxxConverter`）。
 - [ ] infra repo 四件套一次建齐（po / mapper / service+impl / repository），无半套。
 - [ ] 包路径无层名段（聚合直接挂应用根包）；基础/技术 jar 用平台级根包与应用包分离。
+- [ ] 实体带 `Entity` 后缀（`XxxEntity`），无裸 `User`/`Role` 类名；其余类名对齐第一节后缀基准。
