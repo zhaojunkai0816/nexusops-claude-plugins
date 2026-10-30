@@ -140,35 +140,95 @@ Factory → Fake + Model
 - 类 docstring 必须写明：「参照后端 `XxxController.yyy` 链路」，以及**有意省略了哪些字段、为什么**。
 - 枚举字段用 `code + label` 双字段（项目已有枚举建模约定的，以项目现状为准），DB/JSON 用 code。
 
-## 三、测试目录组织（tests/ 镜像 requirements）
+## 三、测试目录组织（tests/ 镜像 requirements + marker 体系）
 
-> 目录组织 + 文件命名的「必须 / 禁止」。关联：Allure 标签同名纪律见 [allure-rules.md](allure-rules.md) 规则一；BDD 流程落点见 `autotest:pytest-bdd` skill。
+> 目录组织 + 文件命名 + marker 体系的「必须 / 禁止」。**本节是目录结构与 marker 的唯一真相源**，BDD skill（`autotest:pytest-bdd`）只留 BDD 写法细节不另维护结构矩阵。关联：Allure 标签同名纪律见 [allure-rules.md](allure-rules.md) 规则一。
 
-### 目录结构：按需求 epic/feature 组织，不按后端分
+### 目录结构：story 级两轮（api/ui）+ BDD 唯一大本营（bdd/）
 
-测试目录**镜像 requirements 的 epic-feature 结构**，不按后端（如 platform / test）分：
+测试目录**镜像 requirements 的 epic-feature 结构**，不按后端（如 platform / test）分；story 级用例按轮次分 `api/` `ui/`，BDD 全部集中 `tests/bdd/` 单一大本营：
 
 ```text
 tests/
 ├── epic_<english_snake>/            ← 第 1 层：对应 requirements 的 epic（kebab→snake）
-│   ├── feature_<english_snake>/     ← 第 2 层：对应 requirements 的 feature
-│   │   ├── api/                     ← 单接口测试（一个接口的所有用例）
-│   │   │   └── test_<动作>.py
-│   │   └── scenario/                ← 跨接口业务流程测试（多接口编排）
-│   │       └── test_<场景>.py
+│   └── feature_<english_snake>/     ← 第 2 层：对应 requirements 的 feature
+│       ├── api/                     ← 接口轮用例（目录自动打 api 标）
+│       │   └── test_<动作或场景>.py   ← 单接口 + 跨接口 pytest 编排（流程场景另手挂 scenario 标）
+│       └── ui/                      ← UI 轮用例（目录自动打 ui 标，PO 模式）
+│           └── test_<页面动作>.py
+└── bdd/                             ← ★ BDD 唯一大本营（业务语言，形态无关）
+    ├── conftest.py                  ← steps 收编 star-import + scenario_context（BDD 全域唯一）
+    ├── features/                    ← 唯一 Gherkin 池（剧本按业务流程命名，不分 api/ui 形态）
+    │   └── <域>_<流程>.feature
+    ├── steps/                       ← 共享步骤库：层级 × 业务域
+    │   ├── common/<数据,db>_steps.py
+    │   ├── api/<域>_steps.py        ← 走 AO/Service（薄胶水）
+    │   └── ui/<域>_steps.py         ← 走 pages/ PO
+    ├── scenario/                    ← 接口驱动 runner（pytestmark = api + scenario）
+    │   └── test_<流程>.py           ← scenarios("../features/<流程>.feature") 绑定
+    └── e2e/                         ← 页面驱动 runner（pytestmark = ui + e2e，默认屏蔽）
+        └── test_<流程>.py
 ```
 
 - requirements 用 kebab（文档惯例），测试侧是其 **kebab→snake** 映射，二者 1:1 对应、仅分隔符不同。
+- **story 级用例**（单接口正负边界、页面动作）进 epic/feature 的 `api/` `ui/`；**业务流程场景**（跨接口编排、有业务叙事）一律 Gherkin 化进 `bdd/features/` 由 runner 绑定执行——BDD 不散落 feature 内。存量 feature 内 `scenario/` 子目录迁移：讲得出业务故事的迁 `bdd/features/` Gherkin 化，讲不了的降 `api/` pytest 编排（历史项目整体布局遵循现状，新工程一律 bdd/ 大本营）。
+- **同一流程两种形态的分工**：接口驱动流程 → `bdd/scenario/` runner；页面级真 e2e（从 UI 出发、依赖完整前后端栈）→ `bdd/e2e/` runner。两者共用同一 features 池与同一套 steps——形态只体现在 runner 与 steps（api 步走 AO/Service、ui 步走 pages/ PO），剧本是业务语言不分形态。
 
 ### 命名卡片
 
 - **目录一律 snake_case，不用连字符**——Python 合法包名，可放 `__init__.py`、可建模块级 `conftest.py`。
 - **epic 文件夹** `epic_<english_snake>`：对应 requirements 的 epic（如 requirements `epic-workspace-management` → tests `epic_workspace_management`）。一个 epic 一个顶层文件夹。
 - **feature 文件夹** `feature_<english_snake>`：对应 requirements 的 feature。一个 feature 一个子文件夹，**不带序号**。
-- **`__init__.py` + 模块级 `conftest.py`**：每个 epic / feature / api / scenario 目录放空 `__init__.py`（包化）；需要 feature 级 fixture / hook 时在该 feature 建子目录级 `conftest.py`。
-- **api/**：单接口测试。一个接口（或一组紧密动作）一个文件。
-- **scenario/**：跨接口业务流程（多接口编排出一条业务链路）。一个场景一个文件。
-- **跨 feature / 跨 epic 的 bdd 流程**放 `tests/scenario/`（见 `autotest:pytest-bdd` skill）；feature 内的跨接口流程放该 feature 的 `scenario/`。
+- **`__init__.py` + 模块级 `conftest.py`**：epic / feature / api / ui / bdd 各级目录放空 `__init__.py`（包化）；需要 feature 级 fixture / hook 时在该 feature 建子目录级 `conftest.py`。
+- **api/**：接口轮。一个接口（或一组紧密动作）一个文件；跨接口 pytest 编排（越权矩阵 / 断言密集 / 数据驱动等不适用 BDD 的）也放这里，另手挂 `pytest.mark.scenario`。
+- **ui/**：UI 轮。PO 模式页面用例；page object 归位按项目现状（agent Grep 确认），本规则不约束 pages/ 位置。
+- **bdd/features/**：一个业务流程一个 `.feature`，业务语言命名（`<域>_<流程>.feature`），**不**按 api/ui 形态分目录。
+- **bdd/steps/**：按「层级 × 业务域」两维组织——`common/`（数据 / DB 等形态无关）、`api/`（走 AO/Service）、`ui/`（走 pages/ PO）；域文件如 `auth_steps.py` / `user_steps.py`。
+- **bdd/scenario/ 与 bdd/e2e/**：runner 目录，`test_<流程>.py` 与所绑定的 `features/<流程>.feature` 同名 1:1。
+
+### marker 五件套（注册 + 打标）
+
+| marker | 语义 | 打标方式 |
+| --- | --- | --- |
+| `smoke` | 核心冒烟（服务连通 + 统一响应契约），本地/CI 第一时间跑（`-m smoke`） | 手挂 / Gherkin `@smoke` tag 自动 |
+| `scenario` | 业务场景/流程用例（跨接口编排与 BDD 流程） | Gherkin `@scenario` tag 自动 / pytest 编排手挂 |
+| `e2e` | 跨端端到端（页面级真 e2e，从 UI 出发依赖完整前后端栈），**默认不跑**，显式 `-m e2e` | `bdd/e2e/` runner pytestmark |
+| `api` | 接口轮用例（单接口 + BDD 场景） | 目录路径自动打标 |
+| `ui` | UI 轮用例（PO 页面用例 + 页面级 e2e） | 目录路径自动打标 |
+
+打标三机制各司其职，禁混用：
+
+- **路径自动打标**（api/ui）：根 conftest 按路径段打，轮次目录量大免手挂——
+
+```python
+# 根 conftest.py
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        rel = str(item.fspath)
+        if "/api/" in rel:
+            item.add_marker(pytest.mark.api)
+        if "/ui/" in rel:
+            item.add_marker(pytest.mark.ui)
+```
+
+- **Gherkin tag 自动**（scenario / smoke）：feature 顶部 `@scenario` → 全场景挂 scenario 标，`@smoke` → smoke 标（机制见 `autotest:pytest-bdd` skill）。
+- **runner pytestmark 自报形态**：`bdd/scenario/test_*.py` 挂 `pytestmark = [pytest.mark.api, pytest.mark.scenario, ...allure]`；`bdd/e2e/test_*.py` 挂 `pytestmark = [pytest.mark.ui, pytest.mark.e2e, ...allure]`（与 Gherkin tag 自动打的 scenario 标同件不冲突）。
+
+pyproject 配置样板（五 marker 全注册 + e2e 默认屏蔽）：
+
+```toml
+[tool.pytest.ini_options]
+markers = [
+    "smoke: 核心冒烟(服务连通+统一响应契约),本地/CI 第一时间跑",
+    "scenario: 业务场景/流程用例(跨接口编排与 BDD 流程)",
+    "e2e: 跨端端到端(页面级真 e2e,默认不跑,显式 -m e2e)",
+    "api: 接口轮用例(单接口 + BDD 场景,目录路径自动打标)",
+    "ui: UI 轮用例(PO 页面用例 + 页面级 e2e,目录路径自动打标)",
+]
+addopts = "-m 'not e2e'"   # e2e 默认屏蔽；显式 -m e2e 才跑页面级真 e2e
+```
+
+- 跑法口径：本地/CI 第一时间 `-m smoke` 冒烟 → 默认全量（api + ui + scenario）→ 发版/联调窗口显式 `-m e2e`。
 
 ### AO 四层是跨 epic 共享基建，不搬进 epic
 
@@ -187,11 +247,14 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 
 | conftest 位置 | scope | 放什么 |
 | --- | --- | --- |
-| 项目根 conftest | session | 登录 fixture、测试上下文、APIClient、Endpoints 扁平化 |
+| 项目根 conftest | session | 登录 fixture、测试上下文、APIClient、Endpoints 扁平化、api/ui 路径自动打标 hook |
+| `tests/bdd/conftest.py` | function | BDD 全域唯一：steps 收编 star-import、`scenario_context` fixture |
 | feature 子目录 conftest（按需） | function/class | 该 feature 专用的 fixture / hook |
 
 - session 级共享（登录令牌、客户端）放根 conftest；**禁止**在 epic/feature conftest 重复定义 session 级登录（污染共享令牌）。
 - 多后端客户端由根 conftest 统一注入各 AO。
+- **steps 收编**：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 `autotest:pytest-bdd` skill），runner 测试要看见就得进可见域——`tests/bdd/conftest.py` 里 star-import 全部 steps 模块（`from steps.api.auth_steps import *`），注入名非下划线开头随 star-import 进 conftest globals，对 `bdd/` 子树全场景可见；**新建 steps 模块必须同步加 import**，漏了即 `StepDefinitionNotFoundError`；steps 模块**禁**定义 `__all__`（截断 star-import）。
+- **scenario_context 唯一收口**在 `tests/bdd/conftest.py`（项目 pytest 包已提供同名 plugin fixture 的以包为准，agent Grep 确认）——禁多处重复定义。
 
 ### 红线
 
@@ -201,3 +264,15 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 - **禁止** feature 文件夹带序号——feature 无序，按业务语义命名。
 - **禁止** 重复定义 session 级登录 fixture——根 conftest 统一管。
 - **禁止** 目录缺 `__init__.py`——不包化会导致 pytest 收集 / import 异常。
+- **禁止** BDD 散落 feature 内 `scenario/` 子目录——唯一大本营 `tests/bdd/`（历史项目存量遵循现状，新工程一律 bdd/）。
+- **禁止** e2e 默认参与常规跑——addopts 必须带 `-m 'not e2e'`，显式 `-m e2e` 才跑。
+- **禁止** 同一步骤文本多处定义——steps 模块经 conftest star-import 收编后，跨模块同文本按 import 顺序静默覆盖；写同文本新语义前先查 `bdd/steps/` 既有定义。
+
+### Checklist（搭目录 / 提交前）
+
+- [ ] epic/feature 两层镜像 requirements（kebab→snake），story 级只分 api/ui 两轮。
+- [ ] BDD 全在 tests/bdd/：features 唯一池 + steps 层级×域 + 双 runner；feature 内无 scenario/ 子目录。
+- [ ] pyproject：五 marker 全注册 + addopts `-m 'not e2e'`。
+- [ ] 根 conftest：api/ui 路径自动打标 hook；bdd/conftest：steps star-import 收编 + scenario_context 唯一。
+- [ ] runner 与 feature 1:1 同名绑定，pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）。
+- [ ] `pytest --collect-only -q` 场景全收集；`-m smoke` / `-m e2e` 过滤符合预期。

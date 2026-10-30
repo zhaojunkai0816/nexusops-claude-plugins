@@ -4,9 +4,9 @@
 
 ## 本质与可见性
 
-- step 注册进**定义它的模块**；fixture 可见性规则照常生效：step_def 模块 → 所在目录 conftest → 上级 conftest → 插件。
+- step fixture 注册进**定义模块 globals**（`pytestbdd_stepdef_*` 名，注入机制见 [scenario-binding.md](scenario-binding.md)「收集前提」）；可见性规则照常生效：定义模块 → 所在目录 conftest → 上级 conftest → 插件。
 - 同一步骤文本多处定义时，按 fixture 作用域**就近覆盖**（子目录 conftest 的 step 覆盖上层同名同文本 step）。
-- 团队落点：只属于某个 feature 的 step 写在该 feature 的 step_defs；跨 feature 通用的（如「已用超管建立会话登录」）放 BDD 目录 conftest 共享。
+- 团队落点：steps 全部进 `tests/bdd/steps/` 按「层级 × 业务域」两维组织（`common/` 形态无关、`api/` 走 AO/Service、`ui/` 走 pages/ PO），经 `tests/bdd/conftest.py` star-import 对 `bdd/` 子树全场景可见；**同一步骤文本全域只定义一次**——收编后跨模块同文本按 import 顺序静默覆盖。
 
 ## 四个装饰器
 
@@ -56,7 +56,7 @@ fixture 在同 scope 内**只求值一次并缓存**（pytest 本义）——ses
 
 ## conftest 共享 step
 
-step 是 fixture → 直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义。适合登录、造基础数据等通用步骤。注意 conftest 里的 step 也占名字空间，文本起业务语义名防撞。
+step 是 fixture → 直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义。适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`，见 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」conftest 分层）——直写通用步骤与收编 import 共存；conftest 里的 step 也占名字空间，文本起业务语义名防撞。
 
 ## 程序化生成 step（批量）
 

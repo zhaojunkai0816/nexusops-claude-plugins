@@ -1,6 +1,6 @@
 ---
 name: pytest-bdd
-description: 用 pytest-bdd（Gherkin）写业务流程测试。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景」，或提到 pytest-bdd/Gherkin/Scenario/step_defs/feature 文件时使用。单接口测试开发（脚手架+用例设计）查 autotest:pytest-api-autotest。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。 不要用于：接口自动化用例设计（查 autotest:pytest-api-autotest）、单元测试（查 autotest:pytest-unit-test）。
+description: 用 pytest-bdd（Gherkin）写业务流程测试（tests/bdd/ 唯一大本营：features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景/BDD 场景」，或提到 pytest-bdd/Gherkin/Scenario/feature 文件/steps/scenario_context 时使用。单接口测试开发（脚手架+用例设计）查 autotest:pytest-api-autotest。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。 不要用于：接口自动化用例设计（查 autotest:pytest-api-autotest）、单元测试（查 autotest:pytest-unit-test）。
 paths:
   - "**/*.py"
   - "**/*.feature"
@@ -20,62 +20,53 @@ paths:
 | --- | --- | --- |
 | ✅ **正向治理主流程**（有业务故事线、PM/测试经理关心、AC 是 Given-When-Then） | BDD | Gherkin 让非技术人员读懂验收标准；步骤是业务语言（「转移所有权」非「调 transfer 接口」） |
 | ❌ **负向越权矩阵**（N 种角色调同一接口断言 403/越权） | pytest 编排 | `@pytest.mark.parametrize` 几行搞定；BDD 要给每角色写 Scenario Outline + step，更啰嗦 |
-| ❌ **断言密集型**（级联删除查 A/B/C/D 的 DB 状态 + 关联行数） | pytest 编排 | 核心是断言细节，Gherkin 表达不了，全塞进 Then step 里 feature 成摆设、真实逻辑还在 step_defs |
+| ❌ **断言密集型**（级联删除查 A/B/C/D 的 DB 状态 + 关联行数） | pytest 编排 | 核心是断言细节，Gherkin 表达不了，全塞进 Then step 里 feature 成摆设、真实逻辑还在 steps |
 | ❌ **数据驱动**（同流程跑 N 组参数） | pytest 编排 | 复杂数据驱动 `parametrize` 远比 Scenario Outline 灵活（Outline 只适合 2~3 组可读示例，见下文） |
 | ⚠ **保护不变式**（如「某实体始终至少一名管理员」贯穿多步） | 看主线 | 主线是正向主流程 → BDD（不变式作为其中一个 Then）；纯验不变式无叙事 → pytest |
 
-**判定口诀**：问自己「这条场景讲得出一个业务故事吗（作为谁、为某目的、做某事、得到某业务结果）」——讲得出且 PM 会想读 → BDD；讲不出、本质是「N 种输入 × 断言」 → pytest 编排（归 `feature_*/api/` 或 `feature_*/scenario/test_*.py`）。
+**判定口诀**：问自己「这条场景讲得出一个业务故事吗（作为谁、为某目的、做某事、得到某业务结果）」——讲得出且 PM 会想读 → BDD（进 `tests/bdd/`）；讲不出、本质是「N 种输入 × 断言」 → pytest 编排（归 `feature_*/api/`，流程场景另手挂 `pytest.mark.scenario`）。
 
 ## 与单接口测试的区别
 
 | 维度 | 单接口（`feature_*/api/`） | 业务流程（BDD） |
 | --- | --- | --- |
-| 范式 | pytest 函数/类 | pytest-bdd Gherkin（.feature + step_defs） |
+| 范式 | pytest 函数/类 | pytest-bdd Gherkin（.feature + steps + runner） |
 | 状态 | 单请求 | 跨步骤共享（scenario_context） |
 | 断言 | 单响应字段 | 业务终态（多步后查状态） |
 | 分层 | Epic/Feature/Story | Epic/Feature/Story（同） |
 
-## 目录与命名（默认约定）
+## 目录与命名（bdd/ 唯一大本营）
 
-**默认叫法统一用 `scenario`**：目录 `tests/scenario/`、feature 内子目录 `scenario/`、上下文 fixture `scenario_context`、marker `@scenario`。**历史项目已有别的叫法（如 `tests/flow/`、`flow_context`、`flow` marker）则遵循项目现状**——agent 先看项目已有 BDD 产物的目录与命名再动手，不把旧项目硬迁新约。
+目录结构与 marker 体系的**真相源在 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」**（tests/ 镜像 requirements + `tests/bdd/` 大本营 + marker 五件套 + conftest 分层），本节只留 BDD 专属细节，不另维护结构矩阵。
 
-两处落点：
+BDD 全部进 `tests/bdd/`：
 
-- **feature 内的跨接口流程**（最常见）→ 该 feature 的 `scenario/features/<name>.feature` + `scenario/step_defs/<name>.py`。
-- **跨 feature / 跨 epic 的流程** → `tests/scenario/features/<name>.feature` + `tests/scenario/step_defs/<name>.py`。
+- **`features/` 唯一 Gherkin 池**——剧本按业务流程命名（`<域>_<流程>.feature`），不分 api/ui 形态（形态只体现在 runner 与 steps）。
+- **`steps/` 共享步骤库**——按「层级 × 业务域」两维组织：`common/`（数据/DB 等形态无关）、`api/`（走 AO/Service）、`ui/`（走 pages/ PO）；step 薄胶水，全项目流程复用，不随 feature 1:1。
+- **`scenario/` 接口驱动 runner**——`test_<流程>.py` 与 feature 同名 1:1 绑定，pytestmark = api + scenario。
+- **`e2e/` 页面驱动 runner**——页面级真 e2e（从 UI 出发依赖完整前后端栈），pytestmark = ui + e2e，默认 `-m "not e2e"` 屏蔽（addopts 样板在 structure-rules）。
+- **`bdd/conftest.py`**——steps 收编 star-import + `scenario_context` 唯一收口（收编机制见下「收集与解析机制」）。
 
-> 不要为「跨 feature」硬把 feature 内的流程塞进 `tests/scenario/`——feature 内聚优先；只有真跨 feature/epic 才提升。
+**历史项目已有别的叫法/布局（如 `tests/flow/`、feature 内 `scenario/` 子目录、`step_defs/` 免前缀模式、`flow_context`）则遵循项目现状**——agent 先看项目已有 BDD 产物的目录与命名再动手，不把旧项目硬迁新约；新工程一律 bdd/ 大本营。
 
-### 命名铁律（三者同名绑定）
+### 绑定命名铁律（runner ↔ feature 同名 1:1）
 
-```
-<scenario 或 tests/scenario>/features/<name>.feature      ← Gherkin 剧本
-<scenario 或 tests/scenario>/step_defs/<name>.py          ← 薄胶水步骤定义（不带 test_ 前缀）
-scenarios("../features/<name>.feature")                    ← step_def 模块顶部绑定（相对 step_def 文件）
-```
-
-**step_defs 不带 `test_` 前缀**（薄胶水层不是测试文件）。前提是 pytest 配置把 `step_defs/` 纳入收集（见下「收集机制」）：
-
-```toml
-# pyproject.toml
-[tool.pytest.ini_options]
-python_files = ["test_*.py", "*/step_defs/*.py"]
-markers = [
-    "scenario: BDD 业务流程测试",
-    "smoke: 核心冒烟场景",
-]
+```text
+tests/bdd/features/<流程>.feature             ← Gherkin 剧本
+tests/bdd/scenario/test_<流程>.py             ← runner（test_ 前缀，pytest 默认收集）
+scenarios("../features/<流程>.feature")        ← runner 模块顶部绑定（相对 runner 文件，e2e/ 同理）
 ```
 
-- `*/step_defs/*.py` 含路径分隔符，pytest 按全路径匹配（fnmatch 语义），所有 step_defs 下的模块都会被收集。
-- markers 注册避免 `PytestUnknownMarkWarning`（Gherkin tag 会自动变成同名 pytest mark，见下）。
-- 每个目录放 `__init__.py`（同 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」）——防两个 step_defs 目录下同名 `<name>.py` 触发 pytest 模块名冲突。
+- runner 文件**带 test_ 前缀**（新结构 runner 即测试模块，无需 `python_files` 扩展；历史 step_defs 免前缀模式的收集前提见 [scenario-binding.md](references/scenario-binding.md)）。
+- steps 不随 feature 1:1——一个 feature 的剧本组合多个域的 steps；同一步骤文本全域只定义一次（跨模块同文本经 conftest 收编会静默覆盖）。
+- 各目录放 `__init__.py`（包化，同 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」）。
 
 ## 收集与解析机制（速览——机制从源码确认，完整蒸馏在 references）
 
 写用例只需知道三条：
 
-- **step 定义就是 pytest fixture**（`@given/@when/@then` 注册为 fixture）：步骤可放 step_def 模块、conftest 或共享模块，按 fixture 可见性就近解析；默认 string parser 是 `==` 全等——这是「命名铁律」的根源。parser 选型 / target_fixture / 共享 step → [step-definitions.md](references/step-definitions.md)。
-- **Gherkin tag 自动变 pytest mark**：feature 顶部 `@scenario` → 全场景自动挂 `pytest.mark.scenario`，`-m scenario` 直接过滤——**step_defs 里不必再手挂 `pytest.mark`**，pytestmark 只留 allure 标签。语法与 tag 规则 → [gherkin-syntax.md](references/gherkin-syntax.md)。
+- **step 定义就是 pytest fixture**（`@given/@when/@then` 注册为 fixture，注入**定义模块 globals**）：新结构里 steps 模块（`tests/bdd/steps/`）经 `tests/bdd/conftest.py` star-import 收编进 `bdd/` 子树可见域——**新建 steps 模块必须同步在 conftest 加 import**，漏了场景找不到 step；parser 选型 / target_fixture / 共享 step → [step-definitions.md](references/step-definitions.md)。
+- **Gherkin tag 自动变 pytest mark**：feature 顶部 `@scenario` → 全场景自动挂 `pytest.mark.scenario`，`@smoke` → smoke 标，`-m scenario` / `-m smoke` 直接过滤——**steps 与 runner 都不必再手挂这两个 mark**；runner 的形态标（api/ui/e2e）走 pytestmark（样板见 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」marker 节）。语法与 tag 规则 → [gherkin-syntax.md](references/gherkin-syntax.md)。
 - **`@smoke` → Allure severity 映射**走 conftest 的 `pytest_collection_modifyitems` + `get_closest_marker("smoke")`（比 nodeid 字符串匹配稳）——样板与 hooks 全表 → [hooks-and-reporting.md](references/hooks-and-reporting.md)。
 
 场景没被收集 / 绑定不上等排障 → [scenario-binding.md](references/scenario-binding.md)「排障」节。
@@ -112,32 +103,21 @@ Feature: 用户全生命周期管理           ← 顶部 @scenario 标签 + Fea
 ```
 
 - 步骤用**中文业务语言**（「创建用户」非「调用 create 接口」）；关键字（Given/When/Then）默认英文。要全文中文可加 `# language: zh-CN` 头（gherkin-official 解析器支持，关键字变 假如/当/那么/场景/功能）——团队默认英文关键字 + 中文步骤文本。
-- `@scenario`/`@smoke` 是 Gherkin tag，自动变 pytest mark（见「收集与解析机制」）。
+- `@scenario`/`@smoke` 是 Gherkin tag，自动变 pytest mark（见「收集与解析机制」）；**形态标签（api/ui/e2e）不进剧本**——形态是 runner 的事，pytestmark 自报（见下）。
 
-## step_defs 写法（薄胶水原则）
+## steps 写法（薄胶水原则）
 
-每个 step = 「取 scenario_context → 调 service/ao → 结果写回 scenario_context」。
+steps 模块放 `tests/bdd/steps/<层级>/<域>_steps.py`（common/api/ui 三层），只定义步骤不绑剧本。每个 step = 「取 scenario_context → 调 service/ao（或 pages/ PO）→ 结果写回 scenario_context」。
 
 ```python
-from pytest_bdd import given, parsers, scenarios, then, when
-import allure
-
-# 项目 allure 常量（若有，如 constants/allure.py），按项目实际路径/常量名替换
-from constants.allure import EPIC_XXX, FEATURE_XXX, TAG_DOMAIN_XXX
-
-scenarios("../features/user_lifecycle.feature")   # ← 命名铁律
-
-pytestmark = [
-    allure.epic(EPIC_XXX),
-    allure.feature(FEATURE_XXX),
-    allure.tag(TAG_DOMAIN_XXX),   # ← 宏观业务域常量，非 Controller 名 / 非 "Flow"
-]   # pytest.mark.scenario 不用挂——feature 顶部 @scenario 标签已自动生效
+# tests/bdd/steps/api/user_steps.py
+from pytest_bdd import given, parsers, when
 
 _FLOW_USER_ID = "flow_user_id"   # scenario_context 键（模块级常量，禁魔法字符串）
 
 
 @given("已创建一个活跃用户")
-def _create_active_user(user_service, scenario_context):  # scenario_context 为项目 BDD 上下文 fixture（若有）
+def _create_active_user(user_service, scenario_context):  # scenario_context 为 BDD 上下文 fixture（bdd/conftest 收口）
     created = user_service.create()
     scenario_context[_FLOW_USER_ID] = int(created["id"])    # 写回共享状态
 
@@ -147,14 +127,63 @@ def _update_email(user_service, scenario_context, email):  # 参数名与占位�
     user_service.update_email(scenario_context[_FLOW_USER_ID], email)
 ```
 
+新写/新建 steps 模块后**必须**在 `tests/bdd/conftest.py` 加 star-import 收编：
+
+```python
+# tests/bdd/conftest.py —— steps 收编 + scenario_context 唯一收口
+from pytest_bdd import given
+
+from steps.common.data_steps import *   # noqa: F401
+from steps.common.db_steps import *     # noqa: F401
+from steps.api.auth_steps import *      # noqa: F401
+from steps.api.user_steps import *      # noqa: F401
+from steps.ui.auth_steps import *       # noqa: F401
+
+
+@given("已用超管建立会话登录")
+def _admin_session_login(session_auth):   # 通用步骤也可直写 conftest（fixture 可见性就近）
+    pass
+
+
+@pytest.fixture
+def scenario_context() -> dict:
+    """单 Scenario 共享 dict，每场景独立一份、隔离互不污染。"""
+    return {}
+```
+
+## runner 写法（绑定 + 形态自报）
+
+runner 模块只做两件事：`scenarios()` 绑定 feature + pytestmark 自报形态与 allure 标签。
+
+```python
+# tests/bdd/scenario/test_user_lifecycle.py —— 接口驱动 runner（api + scenario）
+import allure
+import pytest
+from pytest_bdd import scenarios
+
+# 项目 allure 常量（若有，如 constants/allure.py），按项目实际路径/常量名替换
+from constants.allure import EPIC_XXX, FEATURE_XXX, TAG_DOMAIN_XXX
+
+scenarios("../features/user_lifecycle.feature")   # ← 与 feature 同名 1:1
+
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.scenario,
+    allure.epic(EPIC_XXX),
+    allure.feature(FEATURE_XXX),
+    allure.tag(TAG_DOMAIN_XXX),   # ← 宏观业务域常量，非 Controller 名 / 非 "Flow"
+]
+# e2e runner（tests/bdd/e2e/test_*.py）形态标换 pytest.mark.ui + pytest.mark.e2e
+```
+
 **禁止**（薄胶水红线）：
-- ❌ step 里手搓 HTTP / 拼 Request（必须走 service/ao）。
+- ❌ step 里手搓 HTTP / 拼 Request（必须走 service/ao 或 pages/ PO）。
 - ❌ step 里写业务规则 / 重复 service 逻辑。
 - ❌ step 里 `if response.code == 0` 判定（判定归 service/test）。
 
 ## 跨步骤状态：scenario_context + 模块级常量键
 
-- `scenario_context`（项目 pytest 包提供的 **function 级** plugin fixture，若有）：单个 Scenario 内共享 dict，每场景独立一份、隔离互不污染。**默认就叫 scenario_context**（历史项目已改名则以项目 pytest 包实际为准，agent 运行时 Grep 确认 fixture 名）。
+- `scenario_context`（function 级 BDD 上下文 fixture）：单个 Scenario 内共享 dict，每场景独立一份、隔离互不污染。**唯一收口在 `tests/bdd/conftest.py`**（收编旧布局多处重复定义；项目 pytest 包已提供同名 plugin fixture 的以包为准，agent 运行时 Grep 确认 fixture 名与来源）。
 - step 之间**禁**靠返回值传状态，统一读写 `scenario_context[<模块级常量>]`。pytest-bdd 官方也有 `@given(..., target_fixture="x")` 把返回值注入为 fixture 的机制——适合「单步产出给紧邻步骤用」；跨多步读写共享状态仍统一 scenario_context（可变 dict 直观、不用管 fixture 链），两种风格不混用。
 - session 级共享（如登录令牌）仍走项目登录 fixture（如有 `session_auth`，由根 conftest 管，session 级单例）。
 
@@ -191,27 +220,31 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 
 ## 坑清单
 
-- **适用边界没过**：越权 / 断言密集 / 数据驱动硬塞 BDD → feature 成摆设、step_defs 膨胀（先判定该不该 BDD）。
-- **命名铁律**三者不一致 → 场景绑不上 / Allure Feature 错。
+- **适用边界没过**：越权 / 断言密集 / 数据驱动硬塞 BDD → feature 成摆设、steps 膨胀（先判定该不该 BDD）。
+- **命名铁律**：runner 与 feature 不同名 / 绑定相对路径错层 → 场景绑不上 / Allure Feature 错。
 - **step 文本 byte 一致**（默认 string parser 是 `==` 全等，含标点/引号/空格）；参数化步骤必须用 `parsers.parse`，占位名与函数参数名一致。
-- **step_defs 免 test_ 前缀忘了配 `python_files`** → 场景静默不被收集（`pytest --collect-only -q` 验证）。
-- **markers 未注册** → `PytestUnknownMarkWarning` 刷屏（tag 自动变 mark，`@scenario`/`@smoke` 都要注册）。
-- **两个 step_defs 目录同名文件无 `__init__.py`** → pytest 模块名冲突（import file mismatch）。
-- **禁**靠 step 返回值跨多步传状态 → 用 `scenario_context`（历史项目以项目包实际为准）。
+- **新建 steps 模块忘了在 bdd/conftest star-import** → 场景报 `StepDefinitionNotFoundError`（收编机制见「收集与解析机制」）。
+- **steps 模块定义 `__all__`** → star-import 被截断，注入的 step fixture（`pytestbdd_stepdef_*` 名）导不出去 → 全域找不到 step。
+- **同一步骤文本多处定义** → conftest star-import 后按 import 顺序静默覆盖（后者胜），先查 `bdd/steps/` 既有定义再写。
+- **markers 未注册** → `PytestUnknownMarkWarning` 刷屏（tag 自动变 mark，五件套全注册，样板见 structure-rules「三」）。
+- **addopts 漏配 `-m "not e2e"`** → 常规跑会拉进页面级真 e2e（依赖完整前后端栈，CI 红一片）。
+- **两个同层级目录同名模块无 `__init__.py`** → pytest 模块名冲突（import file mismatch）。
+- **禁**靠 step 返回值跨多步传状态 → 用 `scenario_context`（收口 bdd/conftest，历史项目以项目包实际为准）。
 - 项目登录 fixture 是 session 单例，**禁**在 step 里重复登录污染共享令牌。
 
 ## Checklist
 
-- [ ] **先过「适用边界」**：这条场景有业务叙事、PM 会想读吗？是 → BDD；越权/断言密集/数据驱动 → pytest 编排。
-- [ ] 放对位置：feature 内跨接口 → 该 feature 的 `scenario/`；跨 feature/epic → `tests/scenario/`（历史项目遵循现有目录）。
-- [ ] `features/<name>.feature` ↔ `step_defs/<name>.py`（无 test_ 前缀）↔ `scenarios("../features/<name>.feature")` 同名。
-- [ ] `python_files` 含 `*/step_defs/*.py`；markers 注册 `scenario`/`smoke`；各目录有 `__init__.py`。
-- [ ] feature 顶部 `@scenario`，核心场景 `@smoke`；Feature 3 段式；步骤中文业务语言。
-- [ ] step 薄胶水：只 scenario_context→service/ao→写回；无业务逻辑 / 无裸 HTTP / 无手搓 Request。
+- [ ] **先过「适用边界」**：这条场景有业务叙事、PM 会想读吗？是 → BDD（`tests/bdd/`）；越权/断言密集/数据驱动 → pytest 编排（`feature_*/api/` 手挂 scenario 标）。
+- [ ] 放对位置：BDD 全进 `tests/bdd/`（features 唯一池，feature 内无 scenario/ 子目录；历史项目遵循现有布局）。
+- [ ] `features/<流程>.feature` ↔ runner `test_<流程>.py` 同名 1:1；steps 按「层级 × 业务域」放 `steps/{common,api,ui}/`。
+- [ ] 新建/改动 steps 模块后在 `bdd/conftest.py` 补 star-import；markers 五件套全注册 + addopts `-m "not e2e"`（样板见 structure-rules「三」）。
+- [ ] runner pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）+ allure 标签；`__init__.py` 齐全。
+- [ ] feature 顶部 `@scenario`，核心场景 `@smoke`；Feature 3 段式；步骤中文业务语言；形态标签不进剧本。
+- [ ] step 薄胶水：只 scenario_context→service/ao（或 pages/ PO）→写回；无业务逻辑 / 无裸 HTTP / 无手搓 Request。
 - [ ] 跨步骤状态走 `scenario_context` + 模块级常量键，不靠返回值。
 - [ ] 终态断言查业务状态；前置走 service 隐式信任。
 - [ ] Epic/Feature/Tag 走项目 allure 常量（非硬编码、非 Controller 名）；severity 由 conftest 按 `@smoke` marker 映射或手标。
-- [ ] `pytest --collect-only -q` 能收集到场景（防 python_files 配漏）。
+- [ ] `pytest --collect-only -q` 能收集到场景；`-m smoke` / `-m e2e` 过滤符合预期。
 
 ## 与其它 skill 的分工
 

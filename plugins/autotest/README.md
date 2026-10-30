@@ -11,7 +11,7 @@
 | Skill | 用途 |
 | --- | --- |
 | `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲（AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4）+ 开发全流程（搭四层基建 → AC 映射+八步推导法设计用例 → Allure 装饰与报告；需求侧 AC 先行 / 实现侧存量补测双入口）+ 架构合规审查（P0/P1/P2 可勾选清单 + 修法指向）；references 7 份（规则库 4：structure-rules 架构与目录（四层+建模+tests 组织三合一）/ assertion-rules 断言纪律（响应两层+DB 只读二合一）/ allure-rules 报告规范 / pytest-pitfalls 陷阱骨架——文件名是 `ainmm:initialize` 跨插件契约不改；开发 2：dev-workflow 全流程 + case-design 用例设计一文件四节（写操作/状态切换/查询/字段校验）；审查 1：architecture-review） |
-| `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/scenario/` 目录、step_defs 免 test_ 前缀、tag 自动变 mark、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
+| `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
 **PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 12 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动）：

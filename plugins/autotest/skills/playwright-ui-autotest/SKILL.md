@@ -84,6 +84,12 @@ UI 测试的头号维护成本是 DOM 一变选器全红。两半对策：**写*
 
 要起本地前后端服务做联调/可视化验证时——多服务器编排（本插件 `scripts/with_server.py`，插件根 = 本 SKILL.md 上两级目录：`PLUGIN_ROOT="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`）、侦察-行动模式、**networkidle 前勿查 DOM** 陷阱——见 [local-app-verification.md](references/local-app-verification.md)。脚本当黑盒用：先 `--help`，不读源码防上下文污染。
 
+## 十、UI 轮落点与运行口径
+
+- **story 级 UI 用例**（PO 模式页面动作）→ `tests/epic_*/feature_*/ui/test_*.py`——目录自动打 `ui` 标（路径打标样板见 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」marker 节）。
+- **页面级真 e2e**（从 UI 出发、依赖完整前后端栈）→ `tests/bdd/e2e/` runner（pytestmark = ui + e2e），默认 `-m "not e2e"` 屏蔽，发版/联调窗口显式 `-m e2e` 跑；其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池（写法见 `autotest:pytest-bdd` skill）。
+- 目录结构与 marker 五件套的真相源在同插件 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」，本 skill 不另维护。
+
 ## 规则来源（项目特化靠 agent Grep 现状）
 
 本 skill 给通用 Playwright 方法论。项目特化的 UI 约定由 agent 运行时 Grep 项目现有 UI 测试代码确认既有模式：
