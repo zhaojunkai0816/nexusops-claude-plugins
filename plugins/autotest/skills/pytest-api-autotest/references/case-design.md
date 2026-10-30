@@ -286,6 +286,30 @@ def test_create_field_invalid(self, user_ao, user_factory, desc, field, value, c
 
 > 字段名进 message 的断言用字段中文名 `contains`（后端 message 常是「手机号不能为空」），别等整句。
 
+### 校验注解对账矩阵（设计产物，硬性，禁静默遗漏）
+
+上面的映射表只解决「每条注解怎么测」，本节解决「**测没测，怎么证明没漏**」。凡 Request DTO 带 jakarta 校验注解的接口（写操作为主，需求侧/实现侧两入口都算），设计产出必须含**注解 → 用例对账矩阵**——每个 DTO 每条注解一行，三态必居其一：
+
+| 状态 | 含义 |
+| --- | --- |
+| **covered** | 有对应用例（按上映射表出参数组，负向 + 边界合法双侧） |
+| **n-a** | 对账在别处——`@Valid` 级联转嵌套 DTO 自身对账、groups 转分组子类用例；写明去向 |
+| **skip** | 后端实际无此校验（注解缺失且业务代码不 check），按下方 skip 策略记录契约风险 |
+
+```markdown
+<!-- 模板：跟用例设计产物走（补测设计 / 覆盖报告附表 / 测试模块 CASE_MATRIX.md），Grep 可查 -->
+| DTO.字段 | 注解 | 状态 | 用例 / 依据 |
+| --- | --- | --- | --- |
+| UserCreateRequest.username | @NotBlank | covered | test_create_username_invalid[empty/blank] |
+| UserCreateRequest.phone | @Pattern | covered | test_create_field_invalid[phone] + 边界合法 1 组 |
+| UserCreateRequest.deptIds | @Valid 级联 | n-a | 转 DeptItemRequest 自身对账 |
+| UserCreateRequest.nickname | （无注解） | skip | 后端无校验，非法值可写入——契约风险已记录 |
+```
+
+- **对账不依赖 AC**：AC 是业务行为视角，注解是实现契约——真相源在后端 DTO，story 没提也照样扫（八步法第 2 步）。
+- **禁静默遗漏**：矩阵里不允许「没扫到」状态——扫了没测就写 skip/n-a 及理由；连矩阵都没有 = 字段校验没做（审查按 P1 拦，见 [architecture-review.md](architecture-review.md)「用例集对账审查」）。
+- **矛盾上抛**：对账发现注解约束与 story 业务规则冲突（如 `@Size(max=20)` vs 产品说 50）→ 上抛调用方/需求侧裁决回写 story，不私改期望值。
+
 ### 后端无校验的字段：skip 策略
 
 八步法扫完校验链后，**没有校验注解、业务代码也不 check 的字段**：
@@ -318,6 +342,8 @@ def test_create_nickname_invalid(self): ...
 
 - ❌ 一次篡改多个字段（失败归因不明，不知道哪个校验拦的）。
   ✅ 单字段篡改 + 参数化隔离。
+- ❌ 交付了 48 条用例但注解对账矩阵缺失，30+ 条注解大部分静默无着落（ happy path 一路绿，字段校验测了个位数）。
+  ✅ 矩阵随设计产出，每条注解 covered / n-a / skip 有着落。
 - ❌ 只断失败不断 message（错误码张冠李戴测不出）。
   ✅ `check_failed` + `check_msg_contains` 双向。
 - ❌ 给无校验字段硬写失败期望（脆弱用例）。

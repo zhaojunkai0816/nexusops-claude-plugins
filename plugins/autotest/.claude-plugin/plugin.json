@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "autotest",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "自动化测试一体插件：pytest 接口测试（AO 四层方法论 + 实操脚手架 + 架构审查 + BDD + 基础设施单测 + PostToolUse lint hook 12 条机械规则两档分流）+ Playwright UI 自动化方法论（选器/web-first 断言/自动等待/用例隔离/稳定性/失败分类/自愈，with_server.py 本地多服务器编排）+ autotest-loop 补测闭环（store/analyze/suggest/diff/trend 循环 + ROI 排队 + .autotest-loop/ 工作区 + 覆盖率驾驶舱 mod /jacoco-loop 只读面板，原 jacoco-autotest-loop）+ autotest-loop-cli CLI 用法（原 jacoco-cli；双源 JaCoCo .exec + istanbul JSON + 覆盖率驾驶舱看板 report serve + 项目维度）；内置 lib/nexusops-autotest-loop-cli.jar 2.4.0 + bin 挂 PATH（CLI 前身 nexusops-jacoco，兼容别名保留）",
   "userConfig": {
     "JACOCO_LOOP_PANEL_ENABLED": {

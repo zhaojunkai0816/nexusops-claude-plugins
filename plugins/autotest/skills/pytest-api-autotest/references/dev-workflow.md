@@ -214,7 +214,7 @@ def user_service(user_ao, user_factory):
 ### 需求侧入口：AC → 用例映射（先做）
 
 1. 读 story 的 AC（Given-When-Then），逐条转业务场景用例：Given=前置数据（Service 建）、When=接口动作、Then=业务终态断言（断言纪律见 [assertion-rules.md](assertion-rules.md)）。
-2. AC 写不清的实现细节（错误码、校验分支、边界值、批量语义）→ 记为**待补清单**，交给下方八步推导法第 2-4 步从后端实现确认。
+2. **字段校验对账（硬性，AC 映射完不是终点）**：凡 Request DTO 带 jakarta 校验注解的接口，必跑八步推导法第 1-2 步扫后端注解，产「注解 → 用例」对账矩阵（covered / n-a / skip 三态，模板见 [case-design.md](case-design.md)「四」对账矩阵节）——真相源是后端 DTO 注解，story 没提也照样扫，禁静默遗漏。AC 写不清的实现细节（错误码、校验分支、边界值、批量语义）→ 同样记**待补清单**，交第 2-4 步从后端实现确认。
 3. 后端未就绪：四层基建照「一」先行（契约从 tech spec / 接口文档抽），用例可先写、按项目约定标注待联调（如 `skip` 标「待后端就绪」）；后端就绪后跑「步骤 0 冒烟」校准，出入回写 spec。
 4. 测试发现 AC 之外的必要场景 → 别私造 AC：用例注释挂对应业务规则/需求条目号；确实无出处就如实标「超 AC 补强」，交需求侧裁决是否回写 story。
 
@@ -394,5 +394,6 @@ allure generate allure-results -o pytest-allure-report --clean && open pytest-al
 - [ ] AO 继承项目 AO 基类（若有），纯 HTTP 无逻辑；Factory 注入项目 Fake、`build_*` 纯函数。
 - [ ] Service 注入 AO+Factory、硬断言后返回业务数据；项目测试 conftest 加了 3 个 session fixture（懒导入）。
 - [ ] 用例按八步法覆盖正/负/批量/边界；负向直调 AO；无校验字段 skip 不硬凑。
+- [ ] 校验注解对账矩阵齐（带 jakarta 注解的接口必带）：每条注解 covered / n-a 有着落、无注解字段进 skip 记录，无静默遗漏（见 [case-design.md](case-design.md)「四」）。
 - [ ] Allure：API 用 Epic/Feature/Story（模块级常量）+ Title + Severity + id；参数化 title 无 `{...}` 字面量；多请求用例按业务动作拆 step；APIClient 留痕收口请求级 step。
 - [ ] `py_compile` + `--collect-only` 通过；真机跑通；报告分层正确。

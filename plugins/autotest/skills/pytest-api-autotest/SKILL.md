@@ -57,6 +57,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - 按业务场景（非接口动作）组织；正向 / 负向 / 批量 / 边界 四类。
 - **需求侧**（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补。
 - **实现侧**（存量补测）：从后端校验链路（校验注解 + 业务异常 + 错误码）反推用例集。
+- **字段校验对账（硬性，两入口共同底线）**：凡 Request DTO 带 jakarta 校验注解的接口，必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态，模板见 [case-design.md](references/case-design.md)「四」）——真相源是后端 DTO 注解，AC 没提也照样扫，禁静默遗漏。
 - 复用既有 AO/Service/Model，不重复造。
 
 ### 六、Gate4 质量门
@@ -64,6 +65,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）按项目实际。
 - 跑 pytest 收结果，分类失败：断言失败 / 通信异常 / 后端没起。
 - AC 逐条核对：covered / gaps / redundant；全覆盖不强行造、有缺口不瞒。
+- 校验注解对账复核：带 jakarta 注解的接口都有对账矩阵，每条 covered / n-a / skip 有着落，矩阵与实际用例对得上，无静默遗漏。
 
 ## References
 
