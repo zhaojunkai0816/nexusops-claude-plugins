@@ -35,6 +35,8 @@ paths:
 
 任一 Gate 红即返工当前批，不进下一批——攒着改到最后一起验证，定位成本指数级上升。
 
+随 Gate2 一并对照（文档注解自检）：本批新增/改动的 web 层 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界写进描述）、Controller 方法 `@Operation` 摘要同步——**只写 javadoc 不标 `@Schema` = 接口文档无字段说明**（前置铁律见 `references/java-code-style.md`，写法见 `java:java-api-doc`）。
+
 > 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 java-gates.md 的通用命令形态执行，不凭记忆臆造。
 
 ## 三、base 依赖处理（项目若有 nexusops-base）

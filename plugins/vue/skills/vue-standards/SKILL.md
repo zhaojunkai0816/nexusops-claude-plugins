@@ -109,6 +109,14 @@ Vue 项目的 lint 基线（项目已有配置以项目为准，缺配置的项�
 2. **函数级**（导出函数/composable 写）：`@param` / `@returns` / 必要时 `@example`——非导出的局部函数简单一行足够
 3. **逻辑级**（只写「为什么」）：解释实现思路/取舍（如「二分查找把 O(n) 降到 O(log n)」「规避 Safari 的 xxx bug」）——**禁复述代码**（`// 设置 loading 为 true` 这类零价值注释）
 
+**必覆盖对象**（新增/改动逐一对照的硬基线，不随项目有无样例漂移——「Grep 项目现有注释用法」只在项目已有好样例时有效，冷启动区域按本清单兜底）：
+
+- **导出函数 / composable**：函数级注释（`@param`/`@returns`），公共模块补文件级
+- **组件 props / emits**：`defineProps`/`defineEmits` 每项一行说明，组件头一段职责说明
+- **store 异步 action / 非直觉 getter**：写「为什么」（同步 setter 不强求）
+- **request 层拦截器与 helper**（token 单飞刷新、错误去重弹栈这类机制）：必写「为什么」——最典型的非直觉关键逻辑
+- **utils 导出函数**：一句话用途 + 边界
+
 ## 存量兼容（Vue 2 / options API 项目）
 
 - 组件选项顺序基线：`name → components → props → data → computed → watch → 生命周期（按调用序）→ methods → render`，未用的选项缺省。

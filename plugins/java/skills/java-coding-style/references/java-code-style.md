@@ -35,6 +35,8 @@ public class CodeNoteDemo {
 
 ## web 层 DTO 注释密度（不与 @Schema 重复）
 
+> **前置铁律**：Request/Vo 类与字段**必标 `@Schema(description=...)`**（写法与 description 边界见 `java:java-api-doc`）——本节只解决「@Schema 与 javadoc 并存时的去重」，**未标 @Schema 不构成豁免**。只写字段 javadoc 不标 @Schema = swagger 文档无字段说明，是缺陷不是风格选择（文档层消费的是 @Schema，不是 javadoc）。
+
 web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(description=...)` 表达字段语义，**字段级 javadoc 不再重复 `@Schema` 的描述**——重复即噪音。
 
 - ❌ 字段 javadoc 只是把 `@Schema` 的描述抄一遍：

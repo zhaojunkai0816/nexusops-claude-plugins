@@ -1,6 +1,6 @@
 ---
 name: vue-coding-method
-description: Vue 前端编码通用方法论：组合式 API 组件写法、feature-based 组织、状态管理、就近 API、分批编码 + Gate1-2 验证、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: Vue 前端编码通用方法论：组合式 API 组件写法、feature-based 组织、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
 paths:
   - "**/*.vue"
@@ -49,6 +49,7 @@ paths:
 
 1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check`（vue-tsc）+ `pnpm lint`）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
+3. **Gate3 注释门**：导出函数/composable/组件 props+emits 有 JSDoc；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释——必覆盖对象全表查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节
 
 任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
 
@@ -71,7 +72,7 @@ paths:
 
 ## 七、提交规范
 
-遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`、注释规范按项目既有（Grep 现状）。
+遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`；提交前确认本批已过 Gate3 注释门。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 
@@ -80,7 +81,7 @@ paths:
 - **样式体系**（Tailwind / CSS Modules / 原生 CSS / scoped CSS）、**UI 组件库**（Element Plus / Ant Design Vue / Native UI / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、主题配置、token 定义。
 - **构建框架**目录约定（Vite / Nuxt）：Grep 项目 `src/` 目录结构 + 路由配置。
 - **状态库**（Pinia / 项目既有 store）：Grep 现有 store 组织。
-- **注释规范**：Grep 项目现有注释用法。
+- **注释规范**：硬基线（三层粒度 + 必覆盖对象，即 Gate3 注释门对照）查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节，不随项目漂移；风格样例（有无分节注释等）Grep 项目现有注释用法。
 - **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
 
 公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。
