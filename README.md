@@ -87,7 +87,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 本 marketplace 托管在阿里云 codeup 私库，默认引用 `dev` 分支。在任意项目里跑：
 
 ```
-/plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git#dev
+/plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
 /plugin install <plugin-name>@nexusops-plugins
 ```
 
@@ -119,7 +119,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "nexusops-plugins": {
       "source": {
         "source": "git",
-        "url": "git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git",
+        "url": "git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git",
         "ref": "dev"
       }
     }

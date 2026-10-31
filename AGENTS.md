@@ -8,7 +8,7 @@ NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交
 
 - **改插件 → push → 重启 Claude Code 才生效**（marketplace 缓存不自动刷新）。
 - 默认分支 `master`；开发在 `dev` 分支，开发完合 `master`，**两个分支都要 push**（消费方默认跟 `dev`，`master` 是稳定版）。
-- 仓库托管在阿里云 codeup 私库（`git@codeup.aliyun.com:nexusops/ai/nexusops-plugins.git`）。
+- 仓库托管在阿里云 codeup 私库（`git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git`）。
 
 ## 仓库布局
 
