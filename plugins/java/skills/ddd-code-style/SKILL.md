@@ -1,6 +1,6 @@
 ---
 name: ddd-code-style
-description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
+description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀、domain 能不能写多表 join、跨聚合查询放哪层、聚合放 domain 还是 infra」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径、DDD 聚合边界、读侧拼装 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -77,6 +77,7 @@ paths:
 
 - **XxxDomainService**：封装业务规则 / 跨实体协调，**不碰技术实现**（不注入 Mapper、不发 HTTP）。
 - **XxxRepository（接口）**：定义数据访问契约（`findById` / `save` / `queryBy`），实现在 infra。
+- **「聚合」两义别混**（归层判断高发混淆）：DDD 聚合（Aggregate）是**写侧一致性边界**（聚合根 + 不变量守护），不是读侧多表数据拼装；跨聚合读侧链路（如用户→角色→权限），**契约在 domain**（Repository 接口方法声明领域问题），**拼装实现归 infra**（单条 JOIN vs 多次单表查询内存拼是技术取舍）——domain 零技术依赖、不写取数编排，没有业务规则含量的 JOIN 不是领域逻辑，搬进 DomainService 是假聚合真查表。
 - **XxxEntity（领域实体）**：带业务行为（不只是 getter/setter 的贫血模型）——但项目多偏贫血，至少把领域不变量校验放实体里。
 
 ### infra 层

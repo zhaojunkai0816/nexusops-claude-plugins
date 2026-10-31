@@ -30,7 +30,7 @@ paths:
 | domain 领域服务 `*DomainServiceImpl`（纯 Java，无 Spring 注解） | web 控制器（零业务逻辑，走接口测试） |
 | biz 编排服务 `*BizServiceImpl`（mock 掉 domain 服务） | infra 仓储实现（依赖 MyBatis-Plus 等，走集成测试） |
 | base-core 纯工具类（`StringUtils` / `CollectionUtils` / `ApiResult` 等） | Entity / DTO / VO（纯数据载体，无逻辑） |
-| 工具类的纯函数 + 边界（null / 空 / 空白） | Mapper（保持空，数据清理归 DBA） |
+| 工具类的纯函数 + 边界（null / 空 / 空白） | Mapper（联查 SQL 走集成测试；数据清理归 DBA） |
 
 **判定标准**：能在进程内 `new` 出来 + 调用、不依赖 Spring 容器 / 数据库 / HTTP → 单测。需要容器或外部依赖 → 集成测试。
 

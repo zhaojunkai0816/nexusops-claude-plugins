@@ -1,6 +1,6 @@
 ---
 name: mybatis
-description: MyBatis-Plus DAO 层编码指引。当用户要「写 DAO/持久化、MyBatis-Plus、Mapper/IService/Repository、PO、分页、PageResult/PageUtil、审计字段、乐观锁、软删除、扩展属性、JSON 列、TypeHandler、LambdaQueryWrapper/LambdaUpdateWrapper、批量更新、exists 幂等」，或提到 MyBatis-Plus、分页、audit 字段、@Version、@TableLogic、MetaObjectHandler、分页插件时使用。 不要用于：表结构设计与零停机迁移（查 db:db-design-migration）、Redis 缓存（查 java:redis-cache）、敏感字段加密体系（查 java:java-sensitive-data）。
+description: MyBatis-Plus DAO 层编码指引。当用户要「写 DAO/持久化、MyBatis-Plus、Mapper/IService/Repository、PO、分页、PageResult/PageUtil、审计字段、乐观锁、软删除、扩展属性、JSON 列、TypeHandler、LambdaQueryWrapper/LambdaUpdateWrapper、批量更新、exists 幂等、跨表联查、JOIN、多表查询放哪」，或提到 MyBatis-Plus、分页、audit 字段、@Version、@TableLogic、MetaObjectHandler、分页插件时使用。 不要用于：表结构设计与零停机迁移（查 db:db-design-migration）、Redis 缓存（查 java:redis-cache）、敏感字段加密体系（查 java:java-sensitive-data）。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -22,7 +22,7 @@ infra 层每个聚合一个 repo 四件套（详细组织见 `java:ddd-code-styl
 ```
 <aggregate>/repo/
 ├── po/XxxPo.java                    持久化对象（@TableName 对应表）
-├── mapper/XxxMapper.java            extends BaseMapper<XxxPo>（保持空）
+├── mapper/XxxMapper.java            extends BaseMapper<XxxPo>（只放 Wrapper 表达不了的联查 SQL）
 ├── service/XxxService.java          extends IService<XxxPo>
 ├── service/impl/XxxServiceImpl.java extends ServiceImpl<XxxMapper, XxxPo>
 └── repository/XxxRepositoryImpl.java  @Repository，注入 XxxService 查库
@@ -31,7 +31,8 @@ infra 层每个聚合一个 repo 四件套（详细组织见 `java:ddd-code-styl
 核心原则（判定口诀）：
 - **RepositoryImpl 注入 IService，不直接注入 Mapper**。Mapper 只被 ServiceImpl 持有（`ServiceImpl<XxxMapper, XxxPo>`），对 RepositoryImpl 不可见。
 - **Po ↔ Entity 经 Converter 转换，Po 不外泄**到 domain/biz/web。
-- **自定义 / 批量方法放 ServiceImpl**，Mapper 保持空：bulk UPDATE 走 `baseMapper.update(null, wrapper)` 拿受影响行数；带归属隔离的逻辑删除走 `baseMapper.delete(wrapper)`；幂等检查走 `baseMapper.exists(wrapper)`。
+- **自定义 / 批量方法放 ServiceImpl**，Mapper 不写 Wrapper 能表达的 SQL：bulk UPDATE 走 `baseMapper.update(null, wrapper)` 拿受影响行数；带归属隔离的逻辑删除走 `baseMapper.delete(wrapper)`；幂等检查走 `baseMapper.exists(wrapper)`。
+- **跨表联查（JOIN）是 Mapper 唯一例外**：Wrapper 无法表达 JOIN，联查 SQL 放 Mapper（`@Select` 注解或 XML，只读侧、单聚合内），返回单表 PO——JOIN 只做过滤/去重/排序，不跨表拼新结构；调用链仍收口：IService 声明方法 + ServiceImpl 透传 `baseMapper`，RepositoryImpl 依旧只注入 IService。多表查询的**契约在 domain**（Repository 接口方法），SQL 本体是技术实现只能落 infra（归层决策树：读 DB → infra，SQL 物理上进不了 domain）。
 - **条件 wrapper 只拼 WHERE（buildWrapper）**；orderBy 只在返回行的 page/list 调用处按需追加——count/exists 复用带 ORDER BY 的 wrapper，PostgreSQL 严格模式报「column must appear in GROUP BY」（MySQL 宽容，只在 PG 炸）。
 
 ## 二、分页标准流
@@ -85,6 +86,7 @@ MybatisPlusConfig 装配两个 Bean：
 ## 七、反模式
 
 - ❌ RepositoryImpl 直接注入 Mapper / 手写 SQL 字符串 → ✅ 注入 IService 用高阶方法（save/list/exists/count/removeByIds/lambdaQuery）。
+- ❌ Wrapper 能表达的查询写进 Mapper / 联查由 RepositoryImpl 绕过 IService 直调 Mapper → ✅ Wrapper 归 wrapper；Mapper 只放 JOIN SQL，调用链仍经 ServiceImpl 收口。
 - ❌ 手写分页组装 / 手填审计字段 / 手拼 JSON → ✅ 复用项目自建 PageUtil / MetaObjectHandler / TypeHandler。
 - ❌ count/exists 复用带 ORDER BY 的 wrapper → ✅ orderBy 只在返回行查询处追加（PostgreSQL 严格模式）。
 - ❌ `@TableField(typeHandler)` 忘配 `autoResultMap` → ✅ select 走 typeHandler 的前提。
@@ -98,5 +100,5 @@ MybatisPlusConfig 装配两个 Bean：
 - [ ] 审计字段经 MetaObjectHandler 自动填充；PO fill 注解与处理器字段一一对应；只增表豁免 update/version 有注释。
 - [ ] 乐观锁 @Version + 软删除 @TableLogic 注解正确；插件链装配（乐观锁在前、分页最后 + 显式 DbType）。
 - [ ] JSON 扩展列用 TypeHandler + `@TableName(autoResultMap = true)`。
-- [ ] 自定义 / 批量方法放 ServiceImpl（affected rows / exists 语义），Mapper 保持空。
+- [ ] 自定义 / 批量方法放 ServiceImpl（affected rows / exists 语义）；Mapper 只承载 Wrapper 表达不了的 JOIN SQL，联查经 IService 收口。
 - [ ] 单测覆盖 PageUtil / MetaObjectHandler / TypeHandler 纯逻辑，期望值独立计算。
