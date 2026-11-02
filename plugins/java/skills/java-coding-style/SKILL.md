@@ -74,6 +74,10 @@ paths:
 - **对象映射**（通用）：同插件 `java:mapstruct`——MapStruct `enum↔Integer` ordinal 陷阱、ecj 病桩排查、web/infra 两场景 Converter。
 - **工具类选用**（通用）：本 skill 的 `references/util-selection.md`——工具类选用优先级（JDK→Spring→Commons）、禁 hutool、跨服务别抄通用工具。
 - **校验**（通用）：同插件 `java:java-validation`——jakarta validation 用法、注解优先、null 放行、`@EnumValue` 防御、分组校验、禁手写防御性校验。
+- **接口文档注解**（通用）：同插件 `java:java-api-doc`——@Tag/@Operation/@Schema 标注纪律、null 语义与取值边界进 description、改字段同步改注解、生产屏蔽双开关。
+- **DAO 层（MyBatis-Plus）**（通用）：同插件 `java:mybatis`——分页 PageResult/PageUtil、审计字段/乐观锁/软删除、JSON 列 TypeHandler、批量与 exists 幂等、跨表联查落位。
+- **Lombok**（通用）：同插件 `java:lombok`——注解消重复样板（getter/setter/构造/equals/hashCode/builder/log），出现重复样板先想 Lombok 别手写。
+- **性能编码**（通用）：同插件 `java:java-performance-coding`——热点路径/高并发编码纪律（编码层微观性能；JVM 调优/SQL 索引/架构扩容另查专项）。
 - **日志**（通用）：同插件 `java:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。
 - **通用踩坑**（通用）：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段、Snowflake 序列化、模块依赖单向、optional 装配 等 AI 易踩陷阱（❌ 错误 → ✅ 正确 → 为什么）。
 - **错误响应与异常体系**（通用）：同插件 `java:java-error-handling`——HTTP 状态码与响应体 code 两层机制、异常三分层、错误码分段、全局异常处理器、过滤器/异步链路的坑。项目特化的包装类/处理器由该 skill 指引 agent Grep 项目现状（`@RestControllerAdvice`/`ApiResult`）确认。

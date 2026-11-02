@@ -275,6 +275,33 @@ agent 的 Read/Grep 工具输出、`pwd` 全是绝对路径，产文档不显式
 
 ---
 
+## 十一、skill 落地不接线（有内容、交付链没人加载）
+
+### 反例
+
+```markdown
+# 新 skill（如 java:java-api-doc）写完了：@Tag/@Operation/@Schema 纪律三处齐备
+# 但交付链两端都没接：
+#   java-developer 装配清单 —— 没有它（写接口层时永远不加载）
+#   code-reviewer 审查对照 —— 没有它（漏标了门禁也拦不住）
+# 结果：生成代码裸奔没 @Schema，纪律形同虚设
+```
+
+### 为什么错
+
+skill description 的触发词只管**主会话自动触发**；角色 agent 是 subagent，不共享主会话的自动触发，只按自己定义里的装配清单用 Skill 工具加载——清单里没有 = 交付链上永远不可达（除非用户恰好说出触发词）。「内容写了」≠「会被读到」。2026-10-31 实证：@Schema 纪律三处齐备（专项 skill + 核心 skill Gate 自检 + reference 铁律），生成代码仍裸奔，根因就是 java-developer / code-reviewer 两端都没接 `java:java-api-doc`。
+
+### 正例
+
+新 skill 落地时同步检查两端接线：
+
+- **生产端**：哪个角色 agent 干这活？把 skill 加进它的必载/按需清单（带触发判定：什么批次加载，如「凡落接口层即载，不等用户提『文档』」）。
+- **审查端**：纪律类 skill 对应的审查门（code-reviewer 等）加对照条目——开发端漏了审查端要能拦住（两道门独立，别指望一道）。
+- **中继可达**：自包含方法论 skill 经核心 skill 的规则来源索引中继也算接线（如 java-coding-style 规则来源列全插件专项），但中继 ≤ 一跳，别指望三级传递。
+- **判定要不要接**：工具型/直驱型不接——用户主动调的（project:new/update）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-formatting）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
+
+---
+
 ## Checklist（写/改 skill/agent 时对照）
 
 - [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
@@ -288,3 +315,4 @@ agent 的 Read/Grep 工具输出、`pwd` 全是绝对路径，产文档不显式
 - [ ] 同名 agent 跨插件不删，靠命名空间区分。
 - [ ] 交付链用 command 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）。
 - [ ] 产文档的 agent/command（spec/审查报告/memory/知识文档）写明「引用项目内文件一律相对项目根，禁绝对路径」，仓库外/环境专属路径不受限（见反模式十）。
+- [ ] 新 skill 落地接线检查：交付链角色要用的纪律进消费 agent 装配清单（必载/按需 + 触发判定），纪律类同步审查门对照条目；经核心 skill 索引中继 ≤ 一跳；纯工具/直驱型不接（判定见反模式十一）。

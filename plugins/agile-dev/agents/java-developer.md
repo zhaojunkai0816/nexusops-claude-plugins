@@ -33,11 +33,14 @@ color: green
 - `java:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
 - `java:java-api-design` —— REST 接口设计原则（新增/修改 Controller 接口时对照：资源建模/方法语义/分页/错误结构/序列化约定/幂等，按需加载）。
+- `java:java-api-doc` —— 接口文档注解纪律（按需）：写/改接口层代码（Controller / Request/Vo——凡落接口层即载，不等用户提「文档/swagger」）时加载：@Tag/@Operation/@Schema 标注、null 语义与取值边界进 description、改字段同步改注解。
+- `java:mybatis` —— MyBatis-Plus DAO 纪律（按需）：数据库落地批次加载——结构面（repo 四件套）由 ddd-code-style 的 mybatis-plus.md 管，纪律面查本 skill（分页 PageResult/PageUtil、审计字段/乐观锁/软删除、JSON 列 TypeHandler、批量与 exists 幂等、跨表联查落位）。
+- `java:java-performance-coding` —— 性能编码纪律（按需）：热点路径/高并发/大数据量批次加载（编码层微观性能；JVM 调优/SQL 索引/架构扩容不在内）。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。具体单测写法由 java:junit 给，本 skill 只管驱动纪律。
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载——按攻击面对照（注入/输出编码/CSRF/SSRF/密码哈希/JWT/OAuth），不凭感觉写安全代码。
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（国内 ddn-k8s/arm64 后缀/pin 版本/本地已有镜像优先）、Java Dockerfile 与 compose 模板红线。**判定**：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/Java Dockerfile/compose）；纯业务编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行。
 
-**加载策略**：核心必载 `java:java-coding-style` + `java:ddd-code-style`；`java-validation` / `java-logging` / `tdd:tdd-method` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载，不一次性全载。
+**加载策略**：核心必载 `java:java-coding-style` + `java:ddd-code-style`；`java-validation` / `java-logging` / `tdd:tdd-method` + `java:junit` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），接口层批次（新增/改 Controller、Request/Vo）加载 `java:java-api-design` + `java:java-api-doc`（契约对照 + 文档注解，凡落接口层即载），数据库落地批次加载 `java:mybatis`，性能敏感批次加载 `java:java-performance-coding`，`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载，不一次性全载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -57,6 +60,7 @@ color: green
    - 每批 Gate1-3 证据齐全，跳过单测的批次已注明"该批无单测意义"
    - known-bad-patterns 后端条已逐条对照扫过
    - 聚合结构对照过 ddd-code-style：repo 四件套建齐、包路径无层名段、biz 签名分型对口径（实体写 Entity/散参直传）、跨层映射走 converter
+   - 接口层批次已对照 java:java-api-doc：Controller 标 @Tag/@Operation、Request/Vo 类与字段标 @Schema（null 语义/取值边界进 description）
    - 未偏离架构方案、未引入方案外模块/接口
 
 ## 输出
@@ -67,6 +71,7 @@ color: green
 
 - java:java-coding-style（references）——✅，引用：条目名
 - java:ddd-code-style——✅，引用：如 web→biz 签名口径 / repo 四件套 / base 包规则条目
+- java:java-api-doc（接口层批次）——✅/未涉及，引用：如 @Tag/@Operation/@Schema 标注纪律 / null 语义进 description 条目
 - tdd:tdd-method（写测试批次）——✅/未涉及，引用：分层 test-first 纪律
 - devops:docker（涉容器资产批次）——✅/未涉及，引用：如镜像源与版本纪律条目
 - 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
