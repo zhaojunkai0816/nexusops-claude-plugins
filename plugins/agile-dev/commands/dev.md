@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/，自包含详细设计：核心链路叙述+复杂链路配图，域级链路出 flows 设计稿）→ java/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 产物退役仪式——过程态出 docs/flows 校准/契约蒸馏 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test/待确认）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|react|vue|all] [--skip-deploy] [--test]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
@@ -36,16 +36,18 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 调 `agile-dev:architect`（同步），传入定稿需规全文 + 要求：
 
-出**技术 spec**（每 story 必产、落 `docs/spec/story-<specId>.md`）：分层落位 / API 契约与数据模型引用（知识库路径）/ 技术决策 / 前后端分工，按需附呈现详设附录节。**全局架构篇**（`docs/architecture/`）有则令其对齐，缺失则令其按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产（业务全景 + 技术标准）。
+出**技术 spec**（每 story 必产、落 `docs/spec/story-<specId>.md`）：**自包含详细设计**（规约见 `ainmm:ainmm-knowledge` 的 agile-docs-layout「技术 spec 产出规约」）——核心链路叙述自包含（编排顺序/失败分支/状态转换讲完整）、复杂链路（跨层 ≥3 跳/异步/状态机/跨域）配时序图或状态表，字段级才引用知识库路径；分层落位 / 契约与模型引用 / 技术决策一行一项自包含（结论+理由+被否备选） / 前后端分工，按需附呈现详设附录节。**flows**：域级多 story 共享的关键链路命中触发规则 → 设计稿时序图落 `docs/flows/`。**全局架构篇**（`docs/architecture/`）有则令其对齐，缺失则令其按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产（业务全景 + 技术标准）。
 
-返回：spec 全文（可整体落盘）+（缺失时）全局篇全文 + 待确认点。spec 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。
+返回：spec 全文（可整体落盘）+ flows 设计稿（命中时）+（缺失时）全局篇全文 + 待确认点。spec 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。**待确认点不进 docs/**——落工作空间 `.claude/specs/<specId>/pending.md`，编码前必须清零。
 
 **图谱投喂（CRG 已接入项目，派 architect 前主会话先跑）**：项目 `.claude/rules/code-exploration.md` 存在（repo_root 速查表）→ 主会话先 ToolSearch 载入 `mcp__code-review-graph` 工具（deferred 不在直接可调列表，`select:` 工具名），跑 `get_minimal_context_tool(task="<specId> 技术方案", repo_root=...)` + `detect_changes_tool(repo_root=...)`，结果摘要 + repo_root 随 prompt 传给 architect——图谱先行，不空手 Grep。未接入项目按 agent 侧降级走，不阻塞。
 
 ### 2. 主会话落盘
 
 - **spec 全文 → 项目文档库 `docs/spec/story-<specId>.md`**（读 .claude/rules/docs-convention.md 决定落点，缺失 fallback `.claude/specs/<specId>/spec.md`）——技术 spec 是文档资产（spec 合规门对照基准），**必须落盘，不是可选项**
+- （命中时）flows 设计稿 → `docs/flows/<链路名>.md` + README 索引行（目录未建落盘即建）
 - （缺失时）全局篇全文 → `docs/architecture/`（目录未建则首篇落盘即建）
+- **待确认点 → `.claude/specs/<specId>/pending.md`**（开放点清单，不进 docs/）——拍板后结论折进归属载体（域语义→契约卡片/数据形态→data-model/横切→全局篇或 ADR）条目即删
 - 过程产物（tasks/review/test）→ `.claude/specs/<specId>/`（工作空间，不进 docs/）
 
 ### 3. 编码：java/react/vue-developer（Agent 调，按 --stack）
@@ -95,6 +97,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 - **回写需求状态**：按本轮产物推导并回写 epic `_index.md` 三态——编码已动 → 「实现中」；product-spec-reviewer PASS + code-reviewer PASS（block 已清）+ qa Gate4 全绿 + test-coverage.md 落盘 → 「已实现」。状态锚定客观事实，原状态留 git 历史；项目无 requirements 体系则跳过。
 - **现场清理**：清点本轮产出的废弃物，列清单征用户确认后清理——未进最终 diff 的调试/试验文件与临时脚本、备份副本、被替换的旧版 spec 附录或作废段落、方案调整后已失准的过期文档。代码废弃物可借 CRG 影响面 / LSP 未引用检测辅助识别，文档废弃物对照最终 spec 逐段核。先列后删（删除是敏感操作），拿不准是否废弃的列待确认点，不擅自删；无废弃物也显式记一行「无清理项」。
+- **产物退役仪式（知识库防污染收尾，与现场清理并行）**：①**过程态出 docs**——待确认处置/批次计划/决策前调研基线从知识文档清出或删（git 留底），知识文档零「待确认」字样；**pending 清零对账**——`.claude/specs/<specId>/pending.md` 逐条核：已拍板的折进归属载体（域语义→契约语义卡片/数据形态→data-model 决策节/横切→全局篇或 ADR）后条目删，仍未决的产品级开放题转 `docs/backlog/`、实现细节级删；②**flows 校准**——本轮触达的链路设计稿按码校准（类名/配置/分支核对）翻「已校准（日期）」，欠账链路在交付汇总显式列出；③**契约蒸馏**——实现后字段级以代码/OpenAPI 为准，本轮触达的契约文档瘦身（规则见 `java:java-api-design` 契约产出物组织节）；④**取舍理由蒸馏**——spec 里值得长期记的取舍按去向分账落位（规约同 agile-docs-layout「技术 spec 产出规约」技术决策节）。仪式各项无涉及也显式记一行，不静默跳过。
 - **任务结项**：
 
 ```bash
@@ -135,6 +138,7 @@ echo "ainmm-task-register end <specId>"
 - 敏感路径改动门全绿后不等用户确认就算交付
 - 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过），或 agent 报告缺「学习事件候选」末节未退回重报
 - 收尾跳过现场清理（调试/试验废弃物未清点征确认就交付）
+- 收尾跳过产物退役仪式（过程态滞留知识库/pending 未对账清零/flows 欠校准不显式列出/契约文档未蒸馏），或待确认点写进了 docs/ 知识文档
 - `--test` 时补测停在用例设计、不落码就进汇总（补测要真落码过 Gate4），或不适用类型硬凑用例
 - qa 落码不加载对应方法论 skill、凭感觉凑码
 

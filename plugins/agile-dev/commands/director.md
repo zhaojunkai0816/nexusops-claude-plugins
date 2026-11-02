@@ -1,5 +1,5 @@
 ---
-description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与 /agile-dev:design /dev 一致，收尾知识沉淀判断同 design/dev——ainmm Self-Improving 五类学习事件 + 重复操作识别；用户明说补全测试时链尾追加补测棒：qa 一体补测（设计+落码+自验，同 /agile-dev:dev --test），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
+description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与收尾固定步骤均同 /agile-dev:design /dev——现场清理 + 产物退役仪式（过程态出 docs/flows 校准/契约与取舍理由蒸馏）+ 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别；用户明说补全测试时链尾追加补测棒：qa 一体补测（设计+落码+自验，同 /agile-dev:dev --test），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
 argument-hint: "<任务描述或目标>"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
@@ -32,8 +32,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
 3. **任务定性路由**（拿不准问用户，低置信不硬路由）：
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
-   - 已有定稿需规进技术/编码 → 技术链（同 /agile-dev:dev）：前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案）→ java/react/vue-developer（按 architect 分工定前端栈，可并行）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ qa（用户明说补全测试时再接补测棒：qa 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验），同 /agile-dev:dev --test 语义）
-   - 端到端全新交付 → 两段连跑：主会话当 PO（design 流程）→ product-reviewer → architect → developer → product-spec-reviewer → code-reviewer → devops-engineer（确认后）→ qa（用户明说补全测试时同上接补测棒）
+   - 已有定稿需规进技术/编码 → 技术链（同 /agile-dev:dev）：前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案：**自包含详细设计**——核心链路叙述自包含+复杂链路配图，域级关键链路出 flows 设计稿落 `docs/flows/`；**待确认点落 `.claude/specs/<specId>/pending.md` 不进 docs/**）→ java/react/vue-developer（按 architect 分工定前端栈，可并行）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ qa（用户明说补全测试时再接补测棒：qa 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验），同 /agile-dev:dev --test 语义）
+   - 端到端全新交付 → 两段连跑：主会话当 PO（design 流程）→ product-reviewer → architect（技术方案，要求同技术链——自包含 spec + flows 设计稿 + 待确认落工作空间）→ developer → product-spec-reviewer → code-reviewer → devops-engineer（确认后）→ qa（用户明说补全测试时同上接补测棒）
    - 单点任务 → 直调对应单一角色：评需规 product-reviewer / 出线框 uiux-designer / 评界面视觉·审 a11y uiux-reviewer / 出方案 architect / 写码 java 或 react/vue-developer（业务逻辑改动：默认后接 product-spec-reviewer 合规 + code-reviewer 质量两段自检；纯工程基建/配置类——lint/format/构建/依赖等，无业务逻辑、无定稿需规——只接 code-reviewer 质量单段自检，不派 product-spec-reviewer，无需求可对照，改动范围由主会话按用户确认范围把关）/ 看 diff code-reviewer / 核实现是否符合 spec product-spec-reviewer / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 qa / 补测试（单元/接口/UI/BDD e2e 按适用面）qa 一体补测（设计+落码+自验）
    - **单点任务升格判据（判小防走窄）**：看着是单点，触达任一即升格技术链全门控（architect → developer → 两段式评审 → qa）——敏感路径八类之一（清单同 /agile-dev:dev 风险分级人审，不在此复列）、跨多文件/多模块、改既有公共契约（API/共享组件/数据模型）；拿不准按链路处理，宁可全门控不放行裸奔
    - 兜底调研/搜索/编码任务 → 上面都不匹配时派 `agile-dev:general-agent`：大代码库搜索（找代码/配置/模式在哪，CRG 图谱优先）/ 多文件分析（理解系统架构怎么串）/ 跨文件取证的复杂问题调研 / 多步执行任务 / 无专职开发代理的编码（Java/React/Vue 之外的语言、脚本、配置改动，由它 Edit/Write 兜底）。**兜底是最后一项，不是第一项**——先判专职角色，都落不上才派它；已知确切路径的单文件读取直接 Read 更快，别派它
@@ -48,9 +48,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 敏感路径改动（八类，同 /agile-dev:dev 风险分级人审清单）已停下等用户拍板，未默认放行
    - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
    - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；无废弃物也显式记「无清理项」，不静默跳过）
+   - 产物退役仪式已做（同 /agile-dev:dev 收尾：过程态出 docs / pending 清零对账——已拍板折归属载体后条目删、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏；无涉及也显式记行，不静默跳过）
    - 拿不准的点全在待确认点里，无臆造
 8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
-9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、待确认点、置信度。
+9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、待确认点、置信度。
 
 ## 相关
 
