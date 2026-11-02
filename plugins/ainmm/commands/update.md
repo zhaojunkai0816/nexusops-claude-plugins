@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ### 1. 加载判定标准
 
-读 [references/update-checklist.md](references/update-checklist.md) 拿各类漂移判定 + 修正动作。
+读 [references/update-checklist.md](../references/update-checklist.md) 拿各类漂移判定 + 修正动作。
 
 ### 2. 扫现状（收集漂移证据）
 
@@ -30,9 +30,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **docs**：`docs/` 下**项目自身文档**（排除 .gitignore 已排除的第三方参考目录）；有无孤儿、有无 `docs/README.md` 索引；AGENTS.md「目录结构」段的目录清单与实际 `docs/` 结构是否对账（新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录不存在 → 漂移，机械同步）。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，**问用户是否补齐对应知识结构**（同 initialize 2.6 Q1 的遵循既有/推导确认，命令直接读 `ainmm:ainmm-knowledge` 的 references），用户确认后补建；需求流补落点约定 + `.claude/rules/docs-convention.md`。**落点约定形态对账**（已勾需求流的项目）：AGENTS.md 目录段 + docs-convention.md ↔ `ainmm:ainmm-knowledge` 的 agile-docs-layout 最新补丁模板对账——缺 flows 落点行 / 知识库准入三判据行即漂移（插件升版的补丁更新靠此传导进老项目，不要求重跑 initialize）。**知识库过程态污染**：docs/ 知识文档出现「待确认」字样 / 批次计划 / 决策前调研基线、flows/ 设计稿关联代码近期大改未校准 → 列清单提议按退役仪式处置（过程态出 docs / flows 校准 / 契约与取舍理由蒸馏）。**知识保鲜对账**（勾了业务知识组的项目）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写（回源与保鲜判据见 `ainmm:ainmm-knowledge` 的 references/knowledge-methodology.md）。
 - **路径漂移（跨 memory / docs / AGENTS.md）**：文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓库外/环境专属路径不受限（`.mcp.json` command、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——机器本地实情，本来就该绝对）。
 - **agents**：根 `AGENTS.md` 是否存在、技术栈/目录结构是否与当前代码现状一致（Grep/Read 核对）、代码探索段与 CRG 实际接入状态一致（接入状态变了段没变 → 漂移；速查表指向的 `.claude/rules/code-exploration.md` 存在）、禁止事项是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。**monorepo 模块清单对账**：「仓库布局」表行 ↔ 实际模块目录（新模块目录未入表 → 补行；表列模块已删 → 提议清行，机械同步）；新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 initialize；已有模块 AGENTS.md 的技术栈/命令漂移同 agents 类修）。
-- **claude**：根 `CLAUDE.md`——默认**不应存在**（AGENTS.md 单真相源，Claude Code ≥v2.1.277 无 CLAUDE.md 时直读，`.claude/rules/` 不受影响照常加载）。存在即漂移：**合并退役**——独有内容并入（通用 → AGENTS.md 对应段；Claude Code 专属 → `.claude/rules/`）后删除，不保留任何形态（判定与陷阱详见 [update-checklist.md](references/update-checklist.md)）；不存在且 AGENTS.md 已建 → **正常态，不建**。
-- **crg（CRG 接入对账，仅已接入或 2.5 信号命中的项目）**：`.claude/code-review-graph.yaml` 的 repos ↔ 工作区实际 sibling git 仓 ↔ 各仓图谱已建（`<repo>/.code-review-graph/graph.db`）↔ git post-commit hook 已装 ↔ `.mcp.json`/`.mcp.json.example` 有 CRG 条目（command 须绝对路径），五面互相对账 + **形态对账**（单 git 仓含 monorepo 应 single（repo_root=仓根）；根非 git 仓 + sibling 独立子仓才 multi——配置形态与实际布局不符 → 提议改，用户确认）（判定见 [update-checklist.md](references/update-checklist.md)）。漂移（新仓未入配置/图谱未建/hook 缺失/条目缺失）→ 提示执行 `/code-review-graph:update`（幂等补全）；未接入项目出现源码仓 + 用户有图谱诉求 → 提议走 `/ainmm:initialize` 的 CRG 模块（AskUserQuestion 确认，同 initialize 2.6 Q3）。
-- **observation**：全局观测台账健康（`~/.claude/observation/events.log` 体量/轮转/是否被 `AINMM_OBS_ENABLED=false` 关闭）+ 旧版项目级观测脚手架残留检测（项目 settings.json 仍指向 `.claude/observation/scripts/` 的 hooks 条目 → 提示移除；旧 `.claude/observation/` 目录 → 归档提示，不删）（判定见 [update-checklist.md](references/update-checklist.md)）。
+- **claude**：根 `CLAUDE.md`——默认**不应存在**（AGENTS.md 单真相源，Claude Code ≥v2.1.277 无 CLAUDE.md 时直读，`.claude/rules/` 不受影响照常加载）。存在即漂移：**合并退役**——独有内容并入（通用 → AGENTS.md 对应段；Claude Code 专属 → `.claude/rules/`）后删除，不保留任何形态（判定与陷阱详见 [update-checklist.md](../references/update-checklist.md)）；不存在且 AGENTS.md 已建 → **正常态，不建**。
+- **crg（CRG 接入对账，仅已接入或 2.5 信号命中的项目）**：`.claude/code-review-graph.yaml` 的 repos ↔ 工作区实际 sibling git 仓 ↔ 各仓图谱已建（`<repo>/.code-review-graph/graph.db`）↔ git post-commit hook 已装 ↔ `.mcp.json`/`.mcp.json.example` 有 CRG 条目（command 须绝对路径），五面互相对账 + **形态对账**（单 git 仓含 monorepo 应 single（repo_root=仓根）；根非 git 仓 + sibling 独立子仓才 multi——配置形态与实际布局不符 → 提议改，用户确认）（判定见 [update-checklist.md](../references/update-checklist.md)）。漂移（新仓未入配置/图谱未建/hook 缺失/条目缺失）→ 提示执行 `/code-review-graph:update`（幂等补全）；未接入项目出现源码仓 + 用户有图谱诉求 → 提议走 `/ainmm:initialize` 的 CRG 模块（AskUserQuestion 确认，同 initialize 2.6 Q3）。
+- **observation**：全局观测台账健康（`~/.claude/observation/events.log` 体量/轮转/是否被 `AINMM_OBS_ENABLED=false` 关闭）+ 旧版项目级观测脚手架残留检测（项目 settings.json 仍指向 `.claude/observation/scripts/` 的 hooks 条目 → 提示移除；旧 `.claude/observation/` 目录 → 归档提示，不删）（判定见 [update-checklist.md](../references/update-checklist.md)）。
 
 **B. 插件自带 reference 类（plugin-refs）**——只体检 ainmm 自己的文档（`plugins/ainmm/skills/` 下 ainmm-guide/ainmm-norms/ainmm-knowledge/ainmm-versioning/ainmm-observation 的 SKILL.md + references、`commands/`、README）：
 - SKILL.md 的 `description`/「何时读 reference」段与实际 reference 内容是否对账（引用的 reference 文件存不存在、描述准不准）。
@@ -84,4 +84,4 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 何时读 reference
 
-本 skill 给流程骨架。各类判定标准 + 漂移典型 + 修正动作表在 [references/update-checklist.md](references/update-checklist.md)，执行时必读。
+本 skill 给流程骨架。各类判定标准 + 漂移典型 + 修正动作表在 [references/update-checklist.md](../references/update-checklist.md)，执行时必读。

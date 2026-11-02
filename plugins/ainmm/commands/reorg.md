@@ -32,7 +32,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ### 2. 识别重组点（问题清单，分类）
 
-按 [references/reorg-checklist.md](references/reorg-checklist.md) 逐类判定：
+按 [references/reorg-checklist.md](../references/reorg-checklist.md) 逐类判定：
 
 - **文档散乱**：散落的知识性 `.md` → 就近归位或建议归入 `docs/` 对应子目录——按 2.6 确认的知识目录归位（先例词表见 `ainmm:ainmm-knowledge`；项目既有结构优先遵循），**不硬造需求目录**（信号收集同 `/ainmm:initialize` 2.5）。
 - **上下文碎片**：无 `AGENTS.md` / README 塞满地图知识 / CLAUDE.md 与 AGENTS.md 职责不清 → 收敛（生成 AGENTS.md 地图、CLAUDE.md 合并退役——独有内容并入后删除、不保留任何形态，判定表见 reorg-checklist B 节）。
@@ -80,4 +80,4 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 何时读 reference
 
-本命令给流程骨架。各类「组织问题」的识别判定 + 目标结构 + 动作模板 + 风险分级在 [references/reorg-checklist.md](references/reorg-checklist.md)，执行时必读。memory 归位约定在 `ainmm:ainmm-norms` 的 references/memory-convention.md；机制补建逻辑在 `/ainmm:initialize` 的 2.5/5.5-5.7（跨引用，不在此复制）；验证用 `ainmm:ainmm-guide` 评估分支。
+本命令给流程骨架。各类「组织问题」的识别判定 + 目标结构 + 动作模板 + 风险分级在 [references/reorg-checklist.md](../references/reorg-checklist.md)，执行时必读。memory 归位约定在 `ainmm:ainmm-norms` 的 references/memory-convention.md；机制补建逻辑在 `/ainmm:initialize` 的 2.5/5.5-5.7（跨引用，不在此复制）；验证用 `ainmm:ainmm-guide` 评估分支。
