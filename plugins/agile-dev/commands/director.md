@@ -1,5 +1,5 @@
 ---
-description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与收尾固定步骤均同 /agile-dev:design /dev——现场清理 + 产物退役仪式（过程态出 docs/flows 校准/契约与取舍理由蒸馏）+ 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别；用户明说补全测试时链尾追加补测棒：qa 一体补测（设计+落码+自验，同 /agile-dev:dev --test），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
+description: 智能调度总入口命令。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（门控语义与收尾固定步骤均同 /agile-dev:design /dev——现场清理 + 产物退役仪式（过程态出 docs/flows 校准/契约与取舍理由蒸馏/知识库正向对账——该沉的知识逐项核已落归属载体，排期沉淀承诺不认）+ 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别；用户明说补全测试时链尾追加补测棒：qa 一体补测（设计+落码+自验，同 /agile-dev:dev --test），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、技术交付固定链路（/agile-dev:dev 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
 argument-hint: "<任务描述或目标>"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
@@ -48,7 +48,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 敏感路径改动（八类，同 /agile-dev:dev 风险分级人审清单）已停下等用户拍板，未默认放行
    - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
    - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；无废弃物也显式记「无清理项」，不静默跳过）
-   - 产物退役仪式已做（同 /agile-dev:dev 收尾：过程态出 docs / pending 清零对账——已拍板折归属载体后条目删、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏；无涉及也显式记行，不静默跳过）
+   - 产物退役仪式已做（同 /agile-dev:dev 收尾：过程态出 docs / pending 清零对账——已拍板折归属载体后条目删、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——该沉的知识逐项核已落归属载体，锁在 spec/单体里的搬移归位、排期沉淀承诺不认；无涉及也显式记行，不静默跳过）
    - 拿不准的点全在待确认点里，无臆造
 8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
 9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、待确认点、置信度。
