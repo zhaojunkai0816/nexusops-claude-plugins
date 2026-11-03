@@ -36,7 +36,7 @@
   - 官方新机制：插件根 `bin/` 启用即上 Bash PATH，裸命令可跑。现 SKILL.md 还在教手动解析插件根拼路径（skills/jacoco/SKILL.md:27 一带），改「优先裸命令、手动解析留作降级」；三个 jacoco skill 都要过一遍。
   - ⚠️ 补注（2026-10-21 审核核实）：claude.ai / Cowork **拒装**带顶级 `bin/` 的插件（host-marketplace.md:97）——本仓 CLI 消费不受影响；若日后收录插件用 `bin/`，README 需注明此限制。
   - ✅ 落地 2026-10-21：jacoco / jacoco-cli 改「裸命令优先、插件根手动解析留作降级」；jacoco-autotest-loop 拆两半——CLI 裸命令即可、**脚本路径**（`cli-from-config.sh`）仍需解析（脚本不在 bin/ 不上 PATH；脚本内部已 bin 优先 + PATH 兜底解析，无需改）。
-- [x] **N1 AGENTS.md 单真相源——CLAUDE.md 退役**（内容级；裁定见 ADR [2026-10-21-project-instructions-agents-md-single-source](../../docs/decisions/2026-10-21-project-instructions-agents-md-single-source.md)）
+- [x] **N1 AGENTS.md 单真相源——CLAUDE.md 退役**（内容级；裁定见 ADR [adr-20261021-project-instructions-agents-md-single-source](../../docs/decisions/adr-20261021-project-instructions-agents-md-single-source.md)）
   - 官方机制（memory.md §AGENTS.md）：v2.1.277+ 默认 `claude-md-or-agents-md`——无 CLAUDE.md 时**直读 AGENTS.md**，CLAUDE.md 存在则抢占不读；`~/.claude/CLAUDE.md`、托管 CLAUDE.md、`.claude/rules/` **不抢占、继续并行加载**（ainmm 机制 rules 体系不受影响）。
   - ✅ 落地 2026-10-21：① 本仓已删 CLAUDE.md（两文件漂移差异先行合并——CLAUDE.md 独有的收录插件发版教训并入 AGENTS.md），AGENTS.md 头注释改「唯一项目指令真相源」；② ainmm update.md + update-checklist.md 改「**合并退役、一律删除**」——独有内容并入（通用→AGENTS.md 对应段；Claude Code 专属→`.claude/rules/`）后删文件，**不保留任何形态**（@导入/指向版都不建；用户二次裁定收紧，ADR 备选节已记录）；③ reorg.md + reorg-checklist.md B 表同步；④ ainmm README 措辞。陷阱注记（CLAUDE.local.md 抢占直读等）已写入 update-checklist「claude」节。
   - 本仓改动生效需**重启 Claude Code 后用 `/context` 验证**：Memory files 应含 AGENTS.md + `.claude/rules/` 全套（`.claude/rules/` 不受抢占影响）。
@@ -63,10 +63,10 @@
   - ✅ 评估结论（2026-10-21）：**不迁**。官方定位是插件私有依赖缓存（node_modules/venv/生成代码，卸载即删——manifest-reference 明示）；观测台账要**跨卸载存活 + 用户可直接查看/归档**（update-checklist 台账健康检查、轮转/归档流程都指向 `~/.claude/observation/`），迁了反而丢数据访问性。机制上 hook 可用 `${CLAUDE_PLUGIN_DATA}`（已核），但定位不匹配。
 - [x] **B12 marketplace 顶级 `renames` / `forceRemoveDeletedPlugins`**——插件改名/下架运维字段，登记备用。
   - ✅ 登记（2026-10-21）：本仓暂无插件改名/下架计划；真要动时查 `docs/references/claude/plugins/marketplace-reference.md`（`renames` 旧名→新名映射保消费方设置连续、`forceRemoveDeletedPlugins` 删目录时清理消费端）。默认分支双轨（dev/master）下改名要两分支同步。
-- [x] **N3 monorepo 形态支持**（机制级；设计裁定见 ADR [2026-10-21-ainmm-multi-module-forms-monorepo](../../docs/decisions/2026-10-21-ainmm-multi-module-forms-monorepo.md)，官方依据 large-codebases.md——todo 原清单漏收录该文档）
+- [x] **N3 monorepo 形态支持**（机制级；设计裁定见 ADR [adr-20261021-ainmm-multi-module-forms-monorepo](../../docs/decisions/adr-20261021-ainmm-multi-module-forms-monorepo.md)，官方依据 large-codebases.md——todo 原清单漏收录该文档）
   - ✅ 落地 2026-10-21：initialize 2.5 检测扩**三分支**（single / multi / **monorepo**——信号：pnpm-workspace.yaml、根 package.json `workspaces`、lerna/turbo.json、根 pom.xml 多 `<modules>`、go.work、apps|packages|services 目录布局；与 multi 判定口径 = 模块是否独立 git 仓）；根 AGENTS.md 仓库布局表（行对象=模块目录）+ **模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，嵌套按需加载，默认不建、用户确认后生成，模板在 general-docs-layout「落位」节）+ verification-gates 按模块限定填实（`mvn -pl` / `pnpm --filter`）+ CRG single（repo_root=仓根）+ update/checklist 模块清单漂移对账与形态对账。改动：initialize.md（description/2.5/2.6/3/4/5.5/5.8/7/红线）、general-docs-layout.md、context-template.md、update.md、update-checklist.md。
   - 待实测：拿真实 monorepo 项目跑 `/ainmm:initialize` 验证三分支判定与模块级 AGENTS.md 生成（发版后验证）。
-- [x] **N6 command→skill 形态迁移评估**（机制级评估；2026-10-21 全插件复审新增；裁定 ADR [2026-10-21-command-skill-dual-form](../../docs/decisions/2026-10-21-command-skill-dual-form.md)）
+- [x] **N6 command→skill 形态迁移评估**（机制级评估；2026-10-21 全插件复审新增；裁定 ADR [adr-20261021-command-skill-dual-form](../../docs/decisions/adr-20261021-command-skill-dual-form.md)）
   - 官方定性：`.claude/commands/` 是**较旧格式**（仍支持，但缺 `name`/`paths` 字段、无支持文件捆绑），「新工作更倾向于 skill」。本仓 command 入口共 9 个：agile-dev（design/dev/director）、ainmm（initialize/update/reorg）、code-review-graph（setup/update/doctor）。
   - 迁移收益：统一形态 + `paths` 限定 + `context: fork` 可用 + skill 可被模型自动触发（command 仅用户敲）。commands 仍受官方支持，不急于迁；**采纳需新 ADR**（与 2026-08-12 command-not-workflow 裁定不冲突——那是 command vs workflow 脚本，这是 command vs skill 形态）。
   - 评估重点：update/doctor 这类「条件触发」入口迁 skill 后能否被模型适时自动加载（用户忘了敲命令的场景）；design/dev 仍是重交互入口，迁移动机弱。

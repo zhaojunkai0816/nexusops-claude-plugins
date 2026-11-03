@@ -78,7 +78,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause） | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn` | `autotest:quality-metrics` + `code-review:code-review-method` 审查对照 |
 | [unclebob/uml-viewer](https://github.com/unclebob/uml-viewer) | 动态 UML 可视化（CRAP/变异分着色，需 Clojure CLI + Java 21+） | 暂不接入（与 CRG 职能重叠；仓库暂无 LICENSE 文件，仅致谢） |
 
-安装布局真相源：`autotest:quality-metrics` 第一节（`QUALITY_TOOLS_DIR` 缺省 `~/Code/open`，**mutator 与 crapper 必须同级**）；`project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。集成裁定见 [docs/decisions/2026-11-03-quality-metrics-cli-integration.md](docs/decisions/2026-11-03-quality-metrics-cli-integration.md)。
+安装布局真相源：`autotest:quality-metrics` 第一节（`QUALITY_TOOLS_DIR` 缺省 `~/Code/open`，**mutator 与 crapper 必须同级**）；`project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。集成裁定见 [docs/decisions/adr-20261103-quality-metrics-cli-integration.md](docs/decisions/adr-20261103-quality-metrics-cli-integration.md)。
 
 ### 敏捷交付命令 + 角色 agent 集
 

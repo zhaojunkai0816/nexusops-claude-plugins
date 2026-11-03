@@ -24,4 +24,4 @@ metadata:
 
 **Why:** 静态分析以秒级成本消掉正则结构性盲区并排除口径外误报，且表达力上限高得多（J15 缺席检查、J18 循环上下文，正则版自认「宁漏勿扰」启发式）；正则零依赖可作 semgrep 缺席时兜底（守「hook 失败静默」红线）。
 
-**How to apply:** 用户尚未最终拍板（已问「要不要直接开始改插件」）。若拍板：12 条验证过的规则在 `/tmp/j-semgrep-rules.yml`（临时，需正式落盘），落进 `plugins/java` 的 `hooks/scripts/rules/semgrep/`、hook 包装加引擎探测、J13 补全限定形态，版本 0.15.0。后续第二层 Gate 编译级扫描（ArchUnit 分层/SpotBugs/ErrorProne）+ 静态结果喂 code-reviewer 的漏斗（不自研引擎纪律见 [docs/decisions/2026-10-15-vendor-quality-bar.md](../../docs/decisions/2026-10-15-vendor-quality-bar.md)）；16 skill 的 A/B/C 盘底数据见上一版结论仍有效。
+**How to apply:** 用户尚未最终拍板（已问「要不要直接开始改插件」）。若拍板：12 条验证过的规则在 `/tmp/j-semgrep-rules.yml`（临时，需正式落盘），落进 `plugins/java` 的 `hooks/scripts/rules/semgrep/`、hook 包装加引擎探测、J13 补全限定形态，版本 0.15.0。后续第二层 Gate 编译级扫描（ArchUnit 分层/SpotBugs/ErrorProne）+ 静态结果喂 code-reviewer 的漏斗（不自研引擎纪律见 [docs/decisions/adr-20261015-vendor-quality-bar.md](../../docs/decisions/adr-20261015-vendor-quality-bar.md)）；16 skill 的 A/B/C 盘底数据见上一版结论仍有效。

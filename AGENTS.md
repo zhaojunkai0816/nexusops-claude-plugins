@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本文件是本仓库**唯一项目指令真相源**（AGENTS.md 开放标准：Codex CLI / Cursor 等跨工具直读；Claude Code ≥v2.1.277 无 CLAUDE.md 时自动直读——不再维护 CLAUDE.md，裁定 2026-10-21 见 `docs/decisions/2026-10-21-project-instructions-agents-md-single-source.md`）。**注意：本仓库产物是 Claude Code 插件**——目录结构、清单路径、生效机制均以 Claude Code 为准，本文所有路径为真实路径。
+本文件是本仓库**唯一项目指令真相源**（AGENTS.md 开放标准：Codex CLI / Cursor 等跨工具直读；Claude Code ≥v2.1.277 无 CLAUDE.md 时自动直读——不再维护 CLAUDE.md，裁定 2026-10-21 见 `docs/decisions/adr-20261021-project-instructions-agents-md-single-source.md`）。**注意：本仓库产物是 Claude Code 插件**——目录结构、清单路径、生效机制均以 Claude Code 为准，本文所有路径为真实路径。
 
 ## 这是什么仓库
 

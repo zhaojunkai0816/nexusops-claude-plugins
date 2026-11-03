@@ -27,7 +27,7 @@
 ### command 型（较旧格式，存量保留）
 
 - `commands/*.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`）——官方定性**较旧格式**（仍完整支持；缺 `name`/`paths` 字段、无支持文件捆绑）。
-- **存量 9 个入口保留不迁**（agile-dev design/dev/director · ainmm initialize/update/reorg · CRG setup/update/doctor，裁定见 [ADR command-skill-dual-form](../../docs/decisions/2026-10-21-command-skill-dual-form.md)）；**新增入口默认 skill 形态**（skill 享有支持文件/`paths`/`context: fork`/自动触发全套能力；确属纯人工触发的向导型例外可用 command，需说明）。
+- **存量 9 个入口保留不迁**（agile-dev design/dev/director · ainmm initialize/update/reorg · CRG setup/update/doctor，裁定见 [ADR command-skill-dual-form](../../docs/decisions/adr-20261021-command-skill-dual-form.md)）；**新增入口默认 skill 形态**（skill 享有支持文件/`paths`/`context: fork`/自动触发全套能力；确属纯人工触发的向导型例外可用 command，需说明）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）
 

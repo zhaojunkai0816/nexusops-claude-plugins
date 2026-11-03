@@ -13,4 +13,4 @@ metadata:
 
 2026-10-14 补充：跨工具分发的现成候选已确认为 vercel-labs 的 `npx skills` CLI（skills.sh 生态）——任意含 SKILL.md 的 GitHub 仓库都是源，自动检测各 agent（含 ZCode `.zcode/skills/`），symlink 安装，`add/find/list/update/rm` 子命令，无版本管理。评估结论：它基本覆盖了原平台想法的跨工具分发差异点，~2027-03 复评时可直接拿它当候选，不必自建平台。
 
-**How to apply:** 用户再提平台/skill 市场想法时，回到这个结论与差异点清单，别当新需求从零讨论；提示词类诉求一律引导进 prompts 插件。跨工具分发痛点仍痛时优先推荐 `npx skills` 而非写平台。相关收录裁定档案：[docs/decisions/2026-10-14-vendor-collection-single-plugin-upstream.md](../../docs/decisions/2026-10-14-vendor-collection-single-plugin-upstream.md)。
+**How to apply:** 用户再提平台/skill 市场想法时，回到这个结论与差异点清单，别当新需求从零讨论；提示词类诉求一律引导进 prompts 插件。跨工具分发痛点仍痛时优先推荐 `npx skills` 而非写平台。相关收录裁定档案：[docs/decisions/adr-20261014-vendor-collection-single-plugin-upstream.md](../../docs/decisions/adr-20261014-vendor-collection-single-plugin-upstream.md)。

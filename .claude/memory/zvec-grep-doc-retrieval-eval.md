@@ -15,4 +15,4 @@ metadata:
 - **形态裁定（我的建议，待用户认）**：以「全局基础设施」形态接入（npm 全局装 + `zg install`），不走插件分发；好用后再插件化，插件增量=检索选型方法论 skill（何时 Grep/CRG/zg、中文模型约定、索引维护约定）——CRG「基础设施在外、方法论 skill 在插件」同构模式。
 - 实用细节：索引嵌入式存 `<root>/.zvec-grep/`；MCP 是 loopback HTTP（127.0.0.1:7999/mcp）客户端无关；模型下载 HF 不通自动 fallback ModelScope（国内友好）；本地模型零凭据，远端 embedding 需显式授权。
 
-关联：知识库装配裁定 [docs/decisions/2026-10-16-knowledge-assembly-not-presets.md](../../docs/decisions/2026-10-16-knowledge-assembly-not-presets.md)、[[nexusops-plugins-open-items]]。
+关联：知识库装配裁定 [docs/decisions/adr-20261016-knowledge-assembly-not-presets.md](../../docs/decisions/adr-20261016-knowledge-assembly-not-presets.md)、[[nexusops-plugins-open-items]]。
