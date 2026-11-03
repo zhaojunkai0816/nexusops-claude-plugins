@@ -103,8 +103,8 @@
     {
       "name": "autotest",
       "source": "./plugins/autotest",
-      "description": "自动化测试一体插件：pytest 接口测试（AO 四层方法论 + 实操脚手架 + 架构审查 + BDD + 基础设施单测 + PostToolUse lint hook 12 条机械规则两档分流）+ Playwright UI 自动化方法论（选器/web-first 断言/自动等待/用例隔离/稳定性/失败分类/自愈，with_server.py 本地多服务器编排）+ autotest-loop 补测闭环（store/analyze/suggest/diff/trend 循环 + ROI 排队 + .autotest-loop/ 工作区 + 覆盖率驾驶舱 mod /jacoco-loop 只读面板，原 jacoco-autotest-loop）+ autotest-loop-cli CLI 用法（原 jacoco-cli；双源 JaCoCo .exec + istanbul JSON + 覆盖率驾驶舱看板 report serve + 项目维度）；内置 lib/nexusops-autotest-loop-cli.jar 2.4.0 + bin 挂 PATH（CLI 前身 nexusops-jacoco，兼容别名保留）",
-      "version": "1.4.0"
+      "description": "自动化测试一体插件：pytest 接口测试（AO 四层方法论 + 实操脚手架 + 架构审查 + BDD + 基础设施单测 + PostToolUse lint hook 12 条机械规则两档分流）+ Playwright UI 自动化方法论（选器/web-first 断言/自动等待/用例隔离/稳定性/失败分类/自愈，with_server.py 本地多服务器编排）+ autotest-loop 补测闭环（store/analyze/suggest/diff/trend 循环 + ROI 排队 + .autotest-loop/ 工作区 + 覆盖率驾驶舱 mod /jacoco-loop 只读面板，原 jacoco-autotest-loop）+ autotest-loop-cli CLI 用法（原 jacoco-cli；双源 JaCoCo .exec + istanbul JSON + 覆盖率驾驶舱看板 report serve + 项目维度）+ quality-metrics 质量度量工具族方法论（unclebob crapper/mutator/dryer 外置 CLI：CRAP 风险排序/变异幸存/重复检测，机器级安装已装则用未装不阻塞）；内置 lib/nexusops-autotest-loop-cli.jar 2.4.0 + bin 挂 PATH（CLI 前身 nexusops-jacoco，兼容别名保留）",
+      "version": "1.5.0"
     },
     {
       "name": "webapp-testing",
@@ -126,13 +126,13 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 按规模分诊审查深度（影响半径修正）/ 对抗性独立会话（读项目 REVIEW.md 审查指引）/ 多维度 / 深挖确认（防误报）/ 风险打分 / 证据四要素 / 分级结论（pre-existing 存量问题单列）/ 按类报问题（同类全量修）/ 重审纪律（只核上轮+新增 diff、3 轮上限）/ 审查后写回（领域陷阱沉淀 + 规则失效检测）。由 agile-dev 开发 agent 加载。单 skill 一体横切审查信号库 reference/（衍生自 awesome-skills/code-review-skill，MIT，已重构为中文信号库：通用缺陷含各栈高危模式 / 质量反模式 / 性能 / 安全 / 架构，扫到可疑维度再按需读）",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     {
       "name": "tdd",
       "source": "./plugins/tdd",
       "description": "TDD 方法论 skill：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（无失败测试不写生产代码）+ GREEN 三策略（Fake It/显然实现/三角化）+ 量化重构触发器（圈复杂度>10/方法>20 行/类>200 行 + 坏味道→手法映射）+ 大步重构安全模式（扩张-收缩/抽象分支/绞杀者）+ 技术债交接 + 写好测试两原则 + 反合理化清单 + 遗留代码补测（表征测试/黄金主/接缝）。纯方法论，与语言无关；具体写法查对应插件（java:JUnit5 / autotest 等）",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "name": "product-design",
@@ -278,8 +278,8 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "团队项目初始化标准 skill：后端 Java 技术栈与版本基线（Java 21/Boot 3.5/MyBatis-Plus 3.5/MapStruct/PG+Flyway 11/Knife4j 4.5，必配+按需公共依赖清单，DDD 五模块骨架）、前端初始化配置双形态（React：React19+antd6+Tailwind4 / Vue：Vue3+element-plus+Tailwind4，Node20+pnpm+Vite+TS5+vitest 同构）、pytest 自动化测试必配清单（poetry 管包，allure-pytest/pytest-bdd/pytest-check/faker/psycopg 禁按需补 + pytest.ini 模板含 scenario marker + AO 四层目录骨架 + pre-commit 格式化门禁 black/isort/flake8）、镜像与运行时基线（temurin 21-jre 宿主构建只 COPY 非 root/PG16/compose 骨架）。初始化必先询问技术栈禁瞎猜；存量项目对账补齐走 update skill（缺→补/漂→问/按需→跳，换栈只识别指路）。只定标准 What，编码方法论 How 归各栈插件（java/autotest/react/vue/devops）单向引用不复制；工程骨架与 /ainmm:initialize 的 AI 上下文分工两步走",
-      "version": "1.5.0",
+      "description": "团队项目初始化标准 skill：后端 Java 技术栈与版本基线（Java 21/Boot 3.5/MyBatis-Plus 3.5/MapStruct/PG+Flyway 11/Knife4j 4.5，必配+按需公共依赖清单，DDD 五模块骨架）、前端初始化配置双形态（React：React19+antd6+Tailwind4 / Vue：Vue3+element-plus+Tailwind4，Node20+pnpm+Vite+TS5+vitest 同构）、pytest 自动化测试必配清单（poetry 管包，allure-pytest/pytest-bdd/pytest-check/faker/psycopg 禁按需补 + pytest.ini 模板含 scenario marker + AO 四层目录骨架 + pre-commit 格式化门禁 black/isort/flake8）、镜像与运行时基线（temurin 21-jre 宿主构建只 COPY 非 root/PG16/compose 骨架）。初始化必先询问技术栈禁瞎猜；存量项目对账补齐走 update skill（缺→补/漂→问/按需→跳，换栈只识别指路）。只定标准 What，编码方法论 How 归各栈插件（java/autotest/react/vue/devops）单向引用不复制；工程骨架与 /ainmm:initialize 的 AI 上下文分工两步走；质量度量 CLI 机器级检查条件步（unclebob crapper/dryer/mutator 三库齐备 + mutator 与 crapper 同级 + .metrics/ gitignore，布局查 autotest:quality-metrics）",
+      "version": "1.6.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

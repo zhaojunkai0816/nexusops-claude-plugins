@@ -100,6 +100,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  
 - 归档用全量 `--top`（如 `--top 9999`）——历史轮点可还原（覆盖率看板趋势/对比依赖）；ROI 优先级看 suggest `--top 5`  
+- 风险排序增强（可选）：装了质量度量工具族时，ROI 排队叠加 crapper `--changed` CRAP 分（覆盖率说「没测到」，CRAP 说「没测到**且复杂**」，按分降序）与 mutator 幸存者（断言薄弱→补断言非补覆盖）——用法查 `autotest:quality-metrics`（已装则用，未装按本 skill 原流程）  
 - 本 skill **不**挂接任何具体仓、业务模块或样例路径  
 
 ## 插件分工
@@ -109,6 +110,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 | `jacoco:jacoco` | 采集（跨插件）：单元 / 运行时 / jar / Docker 出 `.exec`；Maven HTML；ratchet |
 | `autotest:autotest-loop-cli` | CLI / MCP 命令细节（report / store / analyze / suggest / diff / trend；双源：.exec + istanbul JSON） |
 | `autotest:autotest-loop`（本 skill） | 循环、ROI、验收、`.autotest-loop/` 工作区 |
+| `autotest:quality-metrics` | 度量增强（可选）：crapper CRAP 风险排序 / mutator 变异幸存者 / dryer 重复检测（外置 CLI，已装则用） |
 | nexusops-fe-coverage-agent（独立仓） | UI 运行时轮采集件（CDP 拉取器 / 页内 beacon reporter / collector 聚合，`live-` 前缀 istanbul 快照）；前端插桩构建配置 |
 
 平台推送 CLI、Job 绑定、凭证、dogfood 台账 → 各仓自有开发文档，不在本插件。

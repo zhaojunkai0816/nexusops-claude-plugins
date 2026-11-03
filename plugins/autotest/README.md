@@ -2,7 +2,7 @@
 
 自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化 + autotest-loop 覆盖率补测闭环 + autotest-loop-cli 本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。
 
-## 四块能力
+## 五块能力
 
 ### 1. pytest 接口测试（AO 四层 + lint hook）
 
@@ -73,6 +73,16 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
 
+### 5. quality-metrics 质量度量工具族（外置 CLI，已装则用）
+
+Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust / Python / Clojure）使用方法论，给补测排队与审查供度量信号：
+
+- **crapper**：CRAP 风险分 = CC² × (1−覆盖率)³ + CC——「复杂 ∧ 欠测」函数排序，补测优先级的权重信号（autotest-loop ROI 排队叠加）
+- **mutator**：变异测试——幸存变异体定位「测试过了但断言不住」，tdd 变异检查的工具化落地
+- **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
+
+机器级安装（`QUALITY_TOOLS_DIR` 缺省 `~/Code/open`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节；`project:new` / `project:update` 的初始化/对账流程含检查步（三库齐备 + 项目 `.gitignore` 加 `.metrics/`）。第四库 uml-viewer（动态 UML 可视化，需 Clojure CLI + Java 21+）暂不进交付链，致谢见根 README「外置质量工具族」。纪律：**已装则用、未装降级人工判读不阻塞**；度量信号 P1/P2 分级、不设硬门禁。
+
 ## 安装与启用
 
 ```text
@@ -103,7 +113,8 @@ plugins/autotest/
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
     ├── playwright-ui-autotest/      # Playwright UI 方法论（+ local-app-verification ref）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
-    └── autotest-loop-cli/           # CLI 用法（references/cli-commands.md）
+    ├── autotest-loop-cli/           # CLI 用法（references/cli-commands.md）
+    └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，已装则用）
 ```
 
 ## 与 jacoco 插件分工
