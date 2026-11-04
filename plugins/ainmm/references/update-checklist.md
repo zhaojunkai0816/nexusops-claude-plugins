@@ -55,6 +55,7 @@
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
 - **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + Gate0 版本脚本 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
+- **协作契约形态对账**：项目 `.claude/rules/collaboration-contract.md` ↔ `ainmm:ainmm-norms` 的 references/collaboration-contract.md 最新模板——缺新增条目（如「委派型任务：待确认点决策收账」§3.1）→ 提议补行（用户确认后落盘；只补缺失条目，不改项目特化内容——项目版是运行时真相源，模板只作补丁比对，不整体替换）。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 
 ### crg（CRG 接入对账）
@@ -77,6 +78,19 @@
 - 补 `docs/README.md` 索引骨架（引用 `ainmm:ainmm-norms` 的 `references/context-template.md` 的 docs/README.md 段，**不复制**）。
 - **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，docs-convention.md 有）额外对 epic/feature 对账。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（同 initialize 2.6 Q1 的遵循既有/推导确认，用户确认后落盘；需求流补落点约定 + docs-convention.md）。**知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写。**ADR 序号制迁移**：`docs/decisions/adr-<序号>-*.md` 序数编号命名 → 提议改 `adr-YYYYMMDD-<slug>.md`（日期取文头决策日，缺则取 git 首次提交日），同步改标题序号、互链与 docs/README 索引。**`design/` 目录退役迁移**：`docs/design/` 存在（旧先例词表组三产物）→ 提议迁移（用户确认）：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`、前端呈现物 → `docs/ui/`，数字/序号前缀文件名一并改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 索引同步。**执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。**旧版索引迁移（≤0.12 initialize 产物）**：`docs/ainmm-docs-contents.md` 存在（旧版把落点索引产在 docs/ 下）→ 提议 git mv 到 `.claude/rules/docs-convention.md`（机制归位：它是落点契约不是文档内容，docs/ 保持纯文档容器），用户确认后迁移；AGENTS.md 目录段不动（真相源未变）。
 - 标记孤儿，不删第三方参考目录。
+- **知识文档文头对账**（建议级，只提示不拦）：
+  - 文头元数据行（`> 来源: … · 确认: YYYY-MM-DD · 状态: active|deprecated`）缺失或不完整 → 提示补（规约「可选但推荐」，判据见 `ainmm:ainmm-knowledge` 的 knowledge-methodology.md，不在此复制）；`sop/` 文档另缺「最近验证：YYYY-MM-DD」→ 同提示。
+  - `状态: deprecated` 的文档仍被 `docs/README.md` 索引或别的文档当有效引用 → 提示复核（改废弃指针 / 移出索引 / 人工确认删除），**不自动删**。
+  - `docs/flows/*.md` 缺文头「校准状态」（`设计稿`｜`已校准（<日期>）`）→ 提示补；`docs/spec/story-*.md` 缺反向 story 链接 → 提示补。
+  - epic `_index.md` 顶部状态卡片缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按「待实现 / 实现中 / 已实现」归一（按代码实际判，判据见 `product-design:product-design-method` 的 requirements-lifecycle 第七节）。
+- **标识符对账**（真相源是 `product-design:product-design-method` 的 requirements-lifecycle 第十二节，本文件不复制规则）：story 文头缺 `id:` 或非 `<域>-<NNN>` 形态；正文出现裸序号（`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号）；ADR 文头缺同串 ID（`id: ADR-YYYYMMDD-<slug>` 或 `**ID**：…`）→ **列清单提议渐进迁移**，不自动改（语义层；存量迁移不强制一次改完，迁移前保持原样）。代码注释 / 测试用例 / OpenAPI 侧的 ID 引用不归 update（编码与审查门负责），update 只在文档侧定义缺失时列清单。
+- **文件名标签**：文件名带日期标签（`2026-11-04-*.md`）→ 与里程碑/版本标签同处理（按内容语义改名；`decisions/` 的 `adr-YYYYMMDD-<slug>.md` 是规则例外）。
+- **过程产物载体对账**（`.claude/` 下，机械项用户确认后执行）：
+  - `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前；`todo-*.md`、`*-YYYY-MM-DD.md`、带里程碑标签都算漂移）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
+  - `.claude/specs/<specId>/pending.md` 旧形态残留 → 读入并入 `.claude/specs/decisions.md`（按 specId 分组，一条一行）后删除。
+  - `.claude/specs/decisions.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
+  - 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
+- **decisions/ 边界**：`docs/decisions/` 出现任务清单/开发计划（→ 根 `TODO.md`）、状态跟踪（→ 删或折进结论）、业务规则（→ `docs/domain/`）→ 列清单提议迁移；只收写得出背景 + 被否备选的已拍板裁定。
 
 ### agents
 
@@ -142,8 +156,9 @@
 
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
-- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）。
+- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）；协作契约缺新增条目已对账。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账。
+- [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec 反向链接、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单；文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
 - [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已装 Gate0 门禁脚本与模板一致（版本门禁未装≠漂移）。
