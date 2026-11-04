@@ -1,6 +1,6 @@
 # python 插件
 
-Python 编码规范 skill 集（当前：代码格式化）。跨项目通用、自包含（规则真相源在本插件 reference，不读项目本地 rules）。提炼自 bosssoft-autotest 的格式化工具链实践（black + isort + flake8 + pre-commit，行宽 120 全套配置与门禁）。
+Python 编码规范 skill 集（当前：代码格式化）。跨项目通用、自包含（规则真相源在本插件 reference，不读项目本地 rules）。
 
 ## 组成
 

@@ -28,7 +28,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 echo "ainmm-task-register start <specId> <需规 story 标题>"
 ```
 
-指令由 ainmm 观测 mod 解析后落任务台账（token 三维归集与按任务找回会话用，技术锚点见本仓库 `docs/requirements/epic-project-task-ledger/_index.md`）；指令失败静默、不阻塞交付链。
+指令由 ainmm 观测 mod 解析后落任务台账（token 三维归集与按任务找回会话用，技术锚点见 `ainmm:ainmm-observation`）；指令失败静默、不阻塞交付链。
 
 **前置校验**：需规是否已过 product-reviewer 评审（含业务规则四查）——有评审 verdict 痕迹则过；外部来的需规无评审痕迹 → 先调 `agile-dev:product-reviewer` 补一轮评审（FAIL 喂回修复重审，同 design 命令返工环，最多 2 轮仍 FAIL 停下问用户），过了才进技术方案。
 

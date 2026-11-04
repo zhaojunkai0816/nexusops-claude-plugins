@@ -98,7 +98,7 @@ EOF
 ## 失败处理
 
 - `register` 报已存在 → 跳过该仓库的 register,仍需 build。
-- `build` 报错 → 看是否 base 未装(Java 项目消费 nexusops-base 快照需先 `mvn install`),或仓库路径无源码。
+- `build` 报错 → 看是否 base 未装(Java 项目消费团队 base 快照需先 `mvn install`),或仓库路径无源码。
 - 安装器报"非 git 仓库" → 该子目录不是独立 git repo,跳过(不装 hook)。
 - MCP `list_graph_stats` 不传 `repo_root` 返 0 节点 → **必传 `repo_root=<子仓库绝对路径>`**(serve 进程锁工作区根上下文,传参路由即可,不必 kill);详见第 ④ 项踩坑说明。
 

@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "devops",
   "version": "1.0.3",
-  "description": "本地 Docker 部署规范双 skill + 插件级 Docker MCP（.mcp.json 注册 mcp-server-docker）：docker（镜像选型与版本纪律 / 双架构纪律（单架构源 tag 后缀/${VAR:?} 守卫注入/buildx 交叉构建）/ Java Dockerfile / 前端 nginx 部署 / compose 编排，references 按场景分子目录、规范与全文模板分文件，红线速览内收）+ deploy（部署脚本：公共库薄壳 / 架构解析注入镜像 / 应用镜像交叉构建 buildx / 健康门控 / 失败自动回滚 / 清理网络坑）。提炼自 nexusops 实践，跨项目适用，由 agile-dev 开发 agent 加载",
+  "description": "本地 Docker 部署规范双 skill + 插件级 Docker MCP（.mcp.json 注册 mcp-server-docker）：docker（镜像选型与版本纪律 / 双架构纪律（单架构源 tag 后缀/${VAR:?} 守卫注入/buildx 交叉构建）/ Java Dockerfile / 前端 nginx 部署 / compose 编排，references 按场景分子目录、规范与全文模板分文件，红线速览内收）+ deploy（部署脚本：公共库薄壳 / 架构解析注入镜像 / 应用镜像交叉构建 buildx / 健康门控 / 失败自动回滚 / 清理网络坑）。跨项目适用，由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"
   }

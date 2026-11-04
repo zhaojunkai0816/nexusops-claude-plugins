@@ -89,6 +89,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——一律完整 `插件名:skill名`；已收录同源用自家版；未收录外部 skill 只作可选增强，MANDATORY 依赖先收录再引用。
 - **禁**frontmatter 列表用内联数组。
 - **禁**删 `plugins/<name>/` 不同步清 marketplace 注册项。
+- **禁**插件文案写来源归属句——「提炼自 XX」整句删（项目名与「团队实践」泛化都不要，删除不是换词）；项目文档锚点、条件逻辑绑定项目专属库名同禁（锚点指自家插件/skill，团队 base 库用泛称）；外部开源/官方文档借鉴只在 README 保留引用（尊重开源）；环境配置示例不受限（known-bad-patterns 反模式十二）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
 - **禁**commit 加 AI 署名 trailer。
 
@@ -103,5 +104,6 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `~/.claude/`、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。
+- [ ] 插件文案无项目名关联（来源归属/项目文档锚点/项目专属库名——见 `known-bad-patterns.md` 反模式十二）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；commit 无 AI 署名。
 - [ ] 改动 push 后提醒用户重启 Claude Code 生效。

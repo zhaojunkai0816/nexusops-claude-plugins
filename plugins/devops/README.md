@@ -1,6 +1,6 @@
 # devops 插件
 
-本地 Docker 部署规范 skill + 插件级 MCP 服务器（`.mcp.json` 注册 `uvx mcp-server-docker`，前提 uv + Docker daemon，选型与边界见 docker skill `references/mcp-docker.md`）。跨项目通用（规则真相源在本插件，不读项目本地 rules）。提炼自团队 Docker 部署工作区的真实实践（统一部署入口 + 双架构守卫防线，含 amd64 拉错架构走 QEMU 静默降级的事故复盘）。范围明确**不做生产 CI/CD**（Jenkinsfile/镜像仓库/SSH 远程发布），只覆盖本地 docker 部署与项目 Docker 资产。
+本地 Docker 部署规范 skill + 插件级 MCP 服务器（`.mcp.json` 注册 `uvx mcp-server-docker`，前提 uv + Docker daemon，选型与边界见 docker skill `references/mcp-docker.md`）。跨项目通用（规则真相源在本插件，不读项目本地 rules）。范围明确**不做生产 CI/CD**（Jenkinsfile/镜像仓库/SSH 远程发布），只覆盖本地 docker 部署与项目 Docker 资产。
 
 ## skills
 

@@ -39,7 +39,7 @@ paths:
 
 > 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 java-gates.md 的通用命令形态执行，不凭记忆臆造。
 
-## 三、base 依赖处理（项目若有 nexusops-base）
+## 三、base 依赖处理（项目若有团队 base 库）
 
 - base 改动先 `mvn install -DskipTests` 再编译下游，否则下游拿到旧 jar（**为什么**：下游编译从本地 .m2 拉 base，不 install 则拉到上一版，代码看着对编译却报符号缺失 / 行为是旧的）
 - base 版本号变更 bump 修订号（`0.0.N` → `0.0.(N+1)-SNAPSHOT`，不突破 `1.0.0`），只 bump 改动模块 + 下游同步——杜绝快照缓存复用旧 jar 致容器起不来

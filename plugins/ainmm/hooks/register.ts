@@ -18,7 +18,7 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 //      只在内存记「末次响应 ctx = in+cache_r+cache_w」（上下文单调增长，末次请求即峰值；
 //      Anthropic 语义三者和 ≈ 该请求完整 prompt，各模型/路由经协议翻译后同形状），零 I/O 不占
 //      热路径；turn.complete 落行时消费为 ctx= 字段，报告侧对窗口已知模型判 45%~55% 警戒线。
-//   4. 项目任务台账（1.11.0，epic-project-task-ledger V0）——注册主从两通道：
+//   4. 项目任务台账（1.11.0 V0）——注册主从两通道：
 //      显式（主）：tool.call(Bash) 命令含 `ainmm-task-register start|end ...` marker 即解析
 //      （交付链命令 echo 触发，转录可见可审计；解析失败静默忽略——脏 marker 不产生脏账），
 //      代发 task-start（task/desc/src=delivery/sid_full）与 task-end（task/src=delivery）；
