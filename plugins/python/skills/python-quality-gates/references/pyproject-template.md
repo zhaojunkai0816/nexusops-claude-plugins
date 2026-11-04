@@ -77,6 +77,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+"unit_tests/**" = ["S101", "S105", "S106"]
+# 若额外启用 PLR 规则族，测试目录再补 "PLR2004"（断言里的魔法值）
 "migrations/**" = ["E501", "N999", "S608", "UP"]
 "**/deps.py" = ["B008"]
 

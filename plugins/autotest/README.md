@@ -2,6 +2,8 @@
 
 自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化 + autotest-loop 覆盖率补测闭环 + autotest-loop-cli 本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。
 
+> **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `python:python-quality-gates` 的 pyproject 模板与 legacy-black-migration 为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
+
 ## 五块能力
 
 ### 1. pytest 接口测试（AO 四层 + lint hook）
@@ -125,7 +127,7 @@ plugins/autotest/
 | 覆盖率**分析/补测**（闭环 / CLI / 驾驶舱面板） | 本插件（`autotest:autotest-loop` / `autotest:autotest-loop-cli` / `/jacoco-loop`） |
 | 接口测试 / UI 测试 / BDD / 基础设施单测 | 本插件 |
 
-相关插件：跑起来交互实测出报告归 `webapp-testing:webapp-testing`；浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`；TDD 流程纪律归 `tdd:tdd-method`；自动化工程骨架（poetry/pytest.ini/AO 目录）标准归 `project:new`。
+相关插件：跑起来交互实测出报告归 `webapp-testing:webapp-testing`；浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`；TDD 流程纪律归 `tdd:tdd-method`；自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:new`。
 
 ## 迁移说明
 

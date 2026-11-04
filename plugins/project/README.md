@@ -14,7 +14,7 @@ references（插件级共享标准）：
   - `python.md` —— Python 3.12 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、api/service/repository/models/clients 目录骨架、pre-commit/CI 同构、Dockerfile 多阶段非 root、冒烟六项
   - `react.md` —— Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind 4 + vitest 配置清单（八 scripts / eslint flat + prettier / alias）
   - `vue.md` —— Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind 4 + vitest（vue-tsc / unplugin 按需自动导入）
-  - `autotest.md` —— poetry 管包，pytest 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + --alluredir）+ AO 四层目录骨架 + conftest 装配
+  - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移），pytest 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + --alluredir）+ AO 四层目录骨架 + conftest 装配 + pre-commit ruff 门禁（行宽单处配置）
   - `images.md` —— temurin 21-jre / PG 16 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
 
 ## 与其他插件的分工

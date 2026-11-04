@@ -1,5 +1,7 @@
 # 存量项目迁移：black + isort + flake8 → ruff
 
+> **本迁移是强制终态**：存量 black / isort / flake8 项目必须迁到 ruff；可分提交、分阶段，但不得长期停在旧工具链。迁移期间旧命令只作临时过渡，列为阻塞项。
+
 适用：已有 `black` / `isort` / `flake8` 配置的存量 Python 项目。目标是把三套配置收口到 ruff，且**不改业务代码、不制造大 diff**。
 
 ## 一、迁移前检查

@@ -1,6 +1,6 @@
 ---
 name: pytest-unit-test
-description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖率集成。当用户要「给 utils 写单测/测纯逻辑工具/加覆盖率/配 pytest-cov/看覆盖率」，或提到 unit_tests/pytest-cov/coverage/--cov/suite/sub_suite 时使用。API 接口测试开发查 `autotest:pytest-api-autotest`，方法论总纲查 `autotest:pytest-api-autotest`。单测放顶层 unit_tests/（不触发 session 级 fixture/后端），用 suite/sub_suite 分层。 不要用于：接口测试（查 autotest:pytest-api-autotest）、BDD 场景测试（查 autotest:pytest-bdd）、Java 单测（查 java:junit）。
+description: 写基础设施单测（utils/infra 纯逻辑）+ pytest-cov 覆盖率集成。当用户要「给 utils 写单测/测纯逻辑工具/加覆盖率/配 pytest-cov/看覆盖率」，或提到 unit_tests/pytest-cov/coverage/--cov/suite/sub_suite 时使用。工具链强制 uv + ruff（`uv run pytest`）。API 接口测试开发查 `autotest:pytest-api-autotest`，方法论总纲查 `autotest:pytest-api-autotest`。单测放顶层 unit_tests/（不触发 session 级 fixture/后端），用 suite/sub_suite 分层。 不要用于：接口测试（查 autotest:pytest-api-autotest）、BDD 场景测试（查 autotest:pytest-bdd）、Java 单测（查 java:junit）。
 paths:
   - "**/*.py"
 ---
@@ -75,6 +75,13 @@ def test_unique_int_code_length():
 | marker | unit | api/flow 等 |
 | 覆盖率意义 | ✅ 进程内，真实 | ❌ 打外进程后端，无意义 |
 
+## 测试工具链（强制 uv + ruff）
+
+团队统一 **uv + ruff + pytest**：
+
+- 测试命令一律 `uv run pytest unit_tests/`；测试依赖放 `[dependency-groups] dev`（pytest / pytest-cov / ruff / mypy）。
+- **禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（配置与迁移步骤见 `python:python-quality-gates` 的 `references/pyproject-template.md` 与 `references/legacy-black-migration.md`）。迁移完成前可临时 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。
+
 ## pytest-cov 覆盖率集成
 
 **核心洞察：只对 `unit_tests/` 开 `--cov`。** API/flow 测试打的是**外进程后端**，coverage.py 测不到，数字会误导。
@@ -83,14 +90,14 @@ def test_unique_int_code_length():
 
 ```bash
 # 基本用法：跑 unit_tests 并出覆盖率
-pytest unit_tests/ --cov --cov-report=term-missing
+uv run pytest unit_tests/ --cov --cov-report=term-missing
 
 # HTML 报告
-pytest unit_tests/ --cov --cov-report=html
+uv run pytest unit_tests/ --cov --cov-report=html
 open htmlcov/index.html
 
 # 设阈值门禁（按模块类型定）
-pytest unit_tests/ --cov --cov-fail-under=80
+uv run pytest unit_tests/ --cov --cov-fail-under=80
 ```
 
 阈值参考（`fail_under`）：

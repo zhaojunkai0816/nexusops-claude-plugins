@@ -146,7 +146,44 @@ async def test_fetch_profile_handles_timeout(client):
 - 或用 `schemathesis` 按 OpenAPI 自动生成属性测试，覆盖参数边界。
 - 契约测试放 CI，与集成测试分开跑（不依赖数据库）。
 
-## 十、自查
+## 十、测试的工具链
+
+工具链基线是 **uv + ruff + pytest**，完整配置以 `python:python-quality-gates` 的 [`references/pyproject-template.md`](../python-quality-gates/references/pyproject-template.md) 为唯一真相源，本节只写测试场景的接线，不重复配置全文。
+
+### 1. 执行命令
+
+```bash
+uv run pytest                     # 全量
+uv run pytest tests/unit          # 单元层
+uv run pytest -m integration      # 集成层
+uv run pytest --cov=src --cov-report=term-missing
+```
+
+- 测试依赖放 `[dependency-groups] dev`：`pytest` / `pytest-asyncio` / `pytest-cov` / `respx` / `polyfactory` / `time-machine` / `asgi-lifespan` / `ruff` / `mypy`。
+- **强制 uv 作为团队基线**。存量 poetry / pip 项目必须迁移：按 `python:python-quality-gates` 的迁移说明切到 uv（`uv init` → `uv add --dev ...` → `uv lock`）；迁移完成前可临时用 `poetry run pytest` / `pytest` 执行，但列为阻塞项，不得作为终态。
+- CI 与本地跑同一条命令（`uv sync --frozen && uv run pytest`），避免「本地绿 CI 红」。
+
+### 2. ruff 测试规则
+
+- `PT`（pytest 风格）规则在测试目录**必须开**，抓 `assert` 误用、fixture 写法、参数化写法等。
+- 测试目录**必须**配 per-file-ignores（完整片段见 quality-gates 模板）：
+
+```toml
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "PLR2004"]
+"unit_tests/**" = ["S101", "S105", "S106", "PLR2004"]
+```
+
+| 忽略 | 理由 |
+| --- | --- |
+| `S101` | `assert` 是 pytest 的断言本体，不是「生产代码用 assert」 |
+| `S105` / `S106` | 测试里的假密码/假 token 是固定装置，不是真实凭据 |
+| `PLR2004` | 断言里的魔法值可读性更好（仅 `PLR` 规则族启用时生效） |
+
+- **禁**为测试全局 ignore `PT` / `S101`——per-file 精确到测试目录；生产代码的 `assert` 仍要被拦。
+- 测试代码同样过 `mypy`（`uv run mypy src tests`）；fixture 动态类型确难标注时局部 ignore 并写原因。
+
+## 十一、自查
 
 - [ ] 核心业务规则有单元测试，跨层行为有集成测试，分层不过度。
 - [ ] fixture scope 合理，DB 测试每例隔离（事务回滚或 truncate）。
@@ -155,3 +192,5 @@ async def test_fetch_profile_handles_timeout(client):
 - [ ] 无真实 sleep，时间用 time-machine 冻结。
 - [ ] 每个测试有行为断言，无镜像断言/空断言。
 - [ ] 测试库与开发/生产库物理隔离。
+- [ ] 测试用 `uv run pytest` 执行（存量 poetry/pip 项目已列迁移项，未长期固化旧方式）。
+- [ ] 测试目录 per-file-ignores 已配置（`S101/S105/S106/PLR2004`），未全局 ignore `PT`/`S101`。

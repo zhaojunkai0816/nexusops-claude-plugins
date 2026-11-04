@@ -38,7 +38,7 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 
 ## 三、ruff 规则族
 
-新项目统一 **ruff** 管格式 + lint + import 排序（替代 black + isort + flake8）。规则按「能稳定抓真问题」选，不追求数量：
+新项目统一 **ruff** 管格式 + lint + import 排序（**强制**，禁 black + isort + flake8 并存）。规则按「能稳定抓真问题」选，不追求数量：
 
 | 规则族 | 抓什么 | 为什么必须开 |
 | --- | --- | --- |
@@ -181,4 +181,4 @@ layers = ["app.api", "app.service", "app.repository", "app.models"]
 
 ## 十一、存量项目迁移
 
-存量 black + isort + flake8 项目不要一次性换血：先让 ruff 以兼容模式接管格式（`ruff format` 与 black 输出基本一致），lint 规则分批开，确认零 diff 后删旧配置。完整迁移步骤与回退见 [`references/legacy-black-migration.md`](references/legacy-black-migration.md)。
+存量 black + isort + flake8 项目**必须迁移到 ruff**，但可分提交、分阶段：先让 ruff 以兼容模式接管格式（`ruff format` 与 black 输出基本一致），lint 规则分批开，确认零 diff 后删旧配置。**迁移是强制终态，不得长期停在旧三件套**；完整迁移步骤与回退见 [`references/legacy-black-migration.md`](references/legacy-black-migration.md)。

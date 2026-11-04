@@ -1,6 +1,8 @@
 # Python + FastAPI 工程标准
 
 > 仅覆盖 **FastAPI** 后端栈。管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 `python:python-quality-gates` 的 `references/pyproject-template.md`。
+>
+> **工具链强制**：Python 项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
 
 ## 一、版本基线
 
@@ -36,7 +38,7 @@
 - `pyproject.toml`：`[project]` 声明 `requires-python = ">=3.12"` 与依赖；`[dependency-groups] dev` 放开发依赖。
 - `uv.lock` **进 git**；CI 与镜像用 `uv sync --frozen`。
 - `.python-version` 写 `3.12`（uv/pyenv 识别）。
-- **禁** `requirements.txt` 与 `pyproject.toml` 双份依赖；存量项目迁移时收口。
+- **禁** `requirements.txt` 与 `pyproject.toml` 双份依赖；**禁** poetry/pip 作为新项目包管理。存量 poetry/pip 项目必须迁移到 uv（迁移完成前列为阻塞项，不得作为终态）。
 
 ### 2. 工具配置（全部在 pyproject）
 
@@ -45,7 +47,7 @@
 - `[tool.pytest.ini_options]`：`asyncio_mode = "auto"`、markers（unit/integration/contract）、coverage 参数。
 - `[tool.importlinter]`：分层契约 `app.api → app.service → app.repository → app.models`。
 - `[tool.coverage.*]`：source=src，排除 migrations。
-- **禁** `setup.cfg` / `.flake8` / `mypy.ini` 散落配置。
+- **禁** `setup.cfg` / `.flake8` / `mypy.ini` 散落配置；**禁** black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 python:python-quality-gates）。
 
 ### 3. 目录骨架
 
@@ -153,8 +155,8 @@ uv run alembic upgrade head
 
 ## 五、Checklist
 
-- [ ] Python 3.12 + uv + `uv.lock` 进 git。
-- [ ] pyproject 单一真相源，无散落 setup.cfg/.flake8/mypy.ini。
+- [ ] Python 3.12 + uv + `uv.lock` 进 git（禁 poetry/pip 新项目，存量必须迁移）。
+- [ ] pyproject 单一真相源，无散落 setup.cfg/.flake8/mypy.ini；无 black/isort/flake8 并存。
 - [ ] ruff / mypy strict / pytest / import-linter / coverage 配置齐。
 - [ ] 目录骨架按 api/service/repository/models/clients 落位。
 - [ ] pydantic-settings 配置入口 + `.env.example` 占位符。

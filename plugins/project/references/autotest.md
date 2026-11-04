@@ -1,30 +1,41 @@
 ---
 name: autotest
-description: pytest 自动化测试项目初始化标准：Python 3.12 + poetry 管包 + pytest 8 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点、pre-commit 提交门禁（black/isort/flake8 格式化三件套 + line-length 三处同值 120）。
+description: pytest 自动化测试项目初始化标准：Python 3.12 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 8 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 python:python-quality-gates 的迁移指引切到 uv + ruff。
 ---
 
 # 自动化测试（autotest）初始化标准
 
 > project:new 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `autotest:pytest-api-autotest`（方法论总纲）与 `autotest:pytest-api-autotest`（实操流程）。
 > **必配清单是硬要求，只有标注「按需」的可省。**
+> **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
 
-## 一、包管理：poetry
+## 一、包管理：uv（强制）；poetry/pip 存量必须迁移
 
-- `pyproject.toml` 管依赖 + `poetry.lock` 进 git；`package-mode = false`（仅依赖管理不打包）。
-- 必配依赖（`[tool.poetry.dependencies]`，测试项目的运行时就是测试本身，不拆 dev 组）：
+- 新项目统一 **uv**：`pyproject.toml` + `uv.lock` 进 git，CI/本地 `uv sync --frozen`；**禁**裸 `pip install` 后不落 pyproject。
+- 必配依赖（测试项目的运行时就是测试本身，放 `[project.dependencies]`；工具链放 `[dependency-groups] dev`）：
 
 ```toml
-[tool.poetry.dependencies]
-python = "^3.12"
-pytest = "^8.0"
-allure-pytest = "^2.13"     # Allure 报告——从第一天生效，用例要打全分层标签
-pytest-bdd = "^7.0"         # Gherkin 业务流程测试
-pytest-check = "^1.0"       # 软断言（用例内多检查点）
-requests = "^2.31"          # HTTP 客户端（需 HTTP/2 才换 httpx）
-faker = "^20.0"             # 测试数据构造（Factory 层注入）
-psycopg = {version = ">=3.2", extras = ["binary"]}   # DB 只读断言（PG；其他 DB 换驱动）
-openpyxl = "^3.1"           # xlsx 导入导出断言（纯 JSON 项目可省，按需）
+[project]
+requires-python = ">=3.12"
+dependencies = [
+    "pytest>=8.0,<9",
+    "allure-pytest>=2.13,<3",     # Allure 报告——从第一天生效，用例要打全分层标签
+    "pytest-bdd>=7.0,<8",         # Gherkin 业务流程测试
+    "pytest-check>=1.0,<2",       # 软断言（用例内多检查点）
+    "requests>=2.31,<3",          # HTTP 客户端（需 HTTP/2 才换 httpx）
+    "faker>=20.0,<40",            # 测试数据构造（Factory 层注入）
+    "psycopg[binary]>=3.2,<4",    # DB 只读断言（PG；其他 DB 换驱动）
+    "openpyxl>=3.1,<4",           # xlsx 导入导出断言（纯 JSON 项目可省，按需）
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.9.10",               # 格式 + lint + import 排序，与 pre-commit rev 同版本
+    "pre-commit>=4.0,<5",
+]
 ```
+
+- **poetry/pip 存量项目必须迁移**：迁移路径 `uv init` → 依赖搬进 `[project.dependencies]` / `[dependency-groups] dev` → `uv lock` → 删 `poetry.lock`/`requirements.txt`；迁移完成前可临时用 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。完整迁移与 pyproject 模板见 `python:python-quality-gates` 的 `references/pyproject-template.md`。
 
 ## 二、pytest.ini 模板
 
@@ -46,7 +57,7 @@ markers =
 ```
 autotest/
 ├── pyproject.toml
-├── poetry.lock
+├── uv.lock                  # uv 管理（poetry 存量项目迁移前为 poetry.lock）
 ├── pytest.ini
 ├── conftest.py               根装配：base_url（env 优先）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
 ├── ao/                       一个 Controller 一个 AO（纯 HTTP）
@@ -74,22 +85,22 @@ autotest/
 - AO/api_client 全 session 级共享；登录态 fixture 注入客户端。
 - DB 断言 fixture（`db_client`）：连后端同库，**只读**。
 
-## 五、代码格式化与提交门禁：pre-commit + black/isort/flake8
+## 五、代码格式化与提交门禁：pre-commit + ruff
 
 > 提交即格式化，格式分歧不进 git。格式化工具链是**必配**，不是「按需」。
+> 统一 **ruff**（格式 + lint + import 排序），**禁** black + isort + flake8 并存；存量 black 项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移。
 
-- 四件套放 `[tool.poetry.group.dev.dependencies]`（第一节运行时必配不拆组，工具链是纯开发侧，单独 dev 组）：
+- 工具链放 `[dependency-groups] dev`（与 `python:python-quality-gates` 的 pyproject 模板同源）：
 
 ```toml
-[tool.poetry.group.dev.dependencies]
-pre-commit = "^4.6.0"          # Git 提交前检查框架
-black = "^24.4.2"              # 代码格式化
-isort = "^5.13.2"              # import 排序
-flake8 = "^7.0.0"              # 代码风格检查
-flake8-docstrings = "^1.7.0"   # docstring 检查（手动跑 flake8 与 pre-commit 行为一致）
+[dependency-groups]
+dev = [
+    "ruff==0.9.10",               # 格式 + lint + import 排序，pre-commit rev 同版本
+    "pre-commit>=4.0,<5",
+]
 ```
 
-- `.pre-commit-config.yaml` 模板（repo 用 gitee nexusops 镜像源，直连 GitHub 慢且不稳）：
+- `.pre-commit-config.yaml` 模板（repo 用 gitee nexusops 镜像源，直连 GitHub 慢且不稳；无镜像用 `astral-sh/ruff-pre-commit`）：
 
 ```yaml
 repos:
@@ -97,72 +108,34 @@ repos:
   - repo: https://gitee.com/nexusops/pre-commit-hooks
     rev: v4.6.0
     hooks:
-      - id: trailing-whitespace    # 删除行尾空白字符
-      - id: end-of-file-fixer      # 确保文件以空行结尾
-      - id: check-yaml             # 检查 YAML 文件语法
-      - id: check-json             # 检查 JSON 文件语法
-      - id: check-merge-conflict   # 检查合并冲突标记
-      - id: detect-private-key     # 检测私钥泄露
-  # flake8 - Python 代码风格检查
-  - repo: https://gitee.com/nexusops/flake8
-    rev: 7.0.0
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: detect-private-key
+  # ruff - 格式 + lint + import 排序
+  - repo: https://gitee.com/nexusops/ruff-pre-commit
+    rev: v0.9.10   # 必须与 dev 组 ruff 版本一致
     hooks:
-      - id: flake8
-        additional_dependencies:
-          - flake8-docstrings==1.7.0   # 检查 docstring 格式
-          - flake8-bugbear==24.2.6     # 额外的 bug 检测规则
-  # isort - 导入语句排序
-  - repo: https://gitee.com/nexusops/isort
-    rev: 5.13.2
-    hooks:
-      - id: isort
-        args:
-          - --profile=black   # 与 black 格式化工具兼容
-          - --line-length=120 # 与 black / pyproject.toml 行宽一致，避免手动与 pre-commit 打架
-  # black - Python 代码格式化
-  - repo: https://gitee.com/nexusops/black
-    rev: 24.4.2
-    hooks:
-      - id: black
-        args:
-          - --line-length=120   # 行长度限制为 120 字符
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
 ```
 
-- pyproject 收尾两段配置（手动 `black .` / `isort .` 与 pre-commit 行为完全一致，避免格式化打架）：
+- pyproject 配置（完整规则族见 `python:python-quality-gates`；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF`）：
 
 ```toml
-[tool.black]
+[tool.ruff]
 line-length = 120
-target-version = ["py312"]
+target-version = "py312"
 
-[tool.isort]
-profile = "black"
-line_length = 120
-```
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "S", "PT", "RUF"]
+ignore = ["E501"]   # 行宽由 ruff format 管
 
-- `.flake8`（E501 行宽交给 black 管；ignore 与 black 冲突项 + 中文 docstring 误报放宽）：
-
-```ini
-[flake8]
-# E501 行宽超限交给 black 管；W503/E203 与 black 冲突；D415/D200/D403 放宽 docstring（中文 docstring 误报）
-ignore =
-    E501,
-    W503,
-    E203,
-    D415,
-    D200,
-    D403
-max-line-length = 120
-exclude =
-    .git,
-    __pycache__,
-    *.pyc,
-    *.pyo,
-    *.egg-info,
-    venv,
-    .venv
-select = E,W,F,D
-docstring-convention = google
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
 ```
 
 - `.editorconfig`（root 兜底：UTF-8 / LF / 末行换行 / 去行尾空白，`[*.py]` 4 空格缩进——与通用钩子的 trailing-whitespace/end-of-file-fixer 双保险）：
@@ -181,16 +154,16 @@ indent_style = space
 indent_size = 4
 ```
 
-- **line-length 三处同值（120）是硬要求**：`.pre-commit-config.yaml`（black/isort args）+ pyproject（`[tool.black]`/`[tool.isort]`）+ `.flake8`（max-line-length）——改一处必同步其余，否则手动格式化与提交门禁互相打架。
-- 启用：`poetry run pre-commit install`（新 clone 跑一次装钩子）；存量项目全量过一遍 `poetry run pre-commit run --all-files`。
+- **行宽只在 `pyproject.toml` 的 `[tool.ruff] line-length` 定义一处**（ruff format 与 ruff check 共用），不再有 black/isort/flake8 三处同步问题。
+- 启用：`uv run pre-commit install`（新 clone 跑一次装钩子）；存量项目全量过一遍 `uv run pre-commit run --all-files`。
 
 ## Checklist
 
-- [ ] poetry 管理：pyproject.toml + poetry.lock 进 git。
+- [ ] uv 管理：pyproject.toml + uv.lock 进 git（poetry/pip 存量项目已列迁移项，未固化旧形态）。
 - [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / faker / psycopg——无「按需补」注释残留。
 - [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/**scenario**/e2e）/ --alluredir。
 - [ ] 目录骨架照抄：ao/services/data/factories/models/utils/constants/tests 全建。
 - [ ] conftest：base_url env 优先 + 后端探测 skip + session fixtures。
-- [ ] 格式化门禁齐：.pre-commit-config.yaml + .flake8 + .editorconfig 落盘；line-length 三处同值 120（yaml args / pyproject / flake8）。
-- [ ] `poetry run pre-commit install` 已装钩子，`pre-commit run --all-files` 全绿。
+- [ ] 格式化门禁齐：.pre-commit-config.yaml + pyproject `[tool.ruff]` + .editorconfig 落盘；行宽只在 pyproject 定义一处（120）。
+- [ ] `uv run pre-commit install` 已装钩子，`uv run pre-commit run --all-files` 全绿。
 - [ ] tests/ 已有 test_health.py 冒烟例；后端没起时跑 pytest = SKIPPED 全绿 exit 0。

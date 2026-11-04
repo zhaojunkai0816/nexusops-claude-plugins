@@ -6,7 +6,7 @@
 
 | 领域 | 必须用 | 质量保证点 | 禁 / 替代 |
 | --- | --- | --- | --- |
-| 包与项目管理 | **uv** | `uv.lock` 可复现、`uv sync --frozen`、解析快 | 新项目禁裸 pip + 无锁 requirements；存量可先 poetry |
+| 包与项目管理 | **uv** | `uv.lock` 可复现、`uv sync --frozen`、解析快 | 新项目禁 poetry / pip / 无锁 requirements；存量 poetry/pip **必须迁移到 uv**（迁移期可临时保留，不得作为终态） |
 | Lint/格式化 | **ruff** | 格式 + lint + import 排序一个工具，规则族精确可配 | 新项目禁 black+isort+flake8 三件套并存 |
 | 类型检查 | **mypy**（strict） | CI 门禁；pydantic 插件理解模型 | 禁 pyright + mypy 混用（选一个，mypy 与 pydantic 生态更顺） |
 | Web 框架 | **FastAPI** | 类型驱动 OpenAPI，Depends 注入，边界模型即契约 | 禁 Flask / Django / Litestar（团队 Python 服务端统一 FastAPI） |

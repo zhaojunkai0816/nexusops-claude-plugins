@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
+description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
 user-invocable: false
 paths:
   - "**/*.py"
@@ -62,7 +62,8 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 ### 六、Gate4 质量门
 
-- 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）按项目实际。
+- 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目 `.claude/rules/verification-gates.md` 的真实 marker 为准。
+- **测试工具链（强制 uv + ruff）**：团队统一 **uv + ruff + pytest**，测试命令一律 `uv run pytest ...`。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（`uv init` → `uv add --dev ...` → `uv lock`，配置见 `python:python-quality-gates` 的 `references/pyproject-template.md`）；迁移完成前可临时 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。
 - 跑 pytest 收结果，分类失败：断言失败 / 通信异常 / 后端没起。
 - AC 逐条核对：covered / gaps / redundant；全覆盖不强行造、有缺口不瞒。
 - 校验注解对账复核：带 jakarta 注解的接口都有对账矩阵，每条 covered / n-a / skip 有着落，矩阵与实际用例对得上，无静默遗漏。
