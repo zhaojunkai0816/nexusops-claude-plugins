@@ -3,6 +3,7 @@
 > 触发条件：项目没有等价 compose（Grep `*compose*.yml` 无命中）时按本模板自建。项目名/服务名/端口按项目改；镜像版本与源见 [`../docker-images.md`](../docker-images.md)。
 > 编排规范与红线见 [`compose.md`](compose.md)，本文件只给可抄全文，不复述规范。
 > 同族同构：两文件共用同一个 project name（= 网络名）；所有 service 带 healthcheck 与 mem_limit/memswap_limit 成对相等。
+> 架构敏感镜像行（中间件 `*_IMAGE`）用 `${VAR:?}` 守卫——值由部署入口脚本 `uname -m` 解析注入，直连 compose 拒启并指路（`docker-images.md` 三·3）；项目暂无入口脚本时才临时改 `${VAR:-国内源带后缀全称}` 过渡。
 
 ## 〇、infra 层模板（低频：中间件，建网络）
 
@@ -11,8 +12,8 @@ name: myproject
 
 services:
   postgres:
-    # 兜底默认=国内源 arm64 变体全称(dev 机裸跑不碰 Docker Hub);amd64/直连官方源在 .env 覆盖(docker-images.md 三)
-    image: ${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64}
+    # 架构敏感:由部署脚本按 uname -m 注入(arm64 → -linuxarm64 后缀);:? 守卫拦下直连 compose 拉错架构(docker-images.md 三·3)
+    image: ${POSTGRES_IMAGE:?架构敏感镜像变量未由部署脚本注入(自动补 -linuxarm64 后缀)——直接 docker compose up 禁止,请走 ./deploy/scripts/deploy.sh up}
     container_name: myproject-postgres        # 固定容器名:脚本 inspect/logs/精确删的前提
     restart: unless-stopped
     networks:
@@ -39,7 +40,8 @@ services:
       start_period: 20s
 
   redis:
-    image: ${REDIS_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/redis:7-alpine-linuxarm64}
+    # 架构后缀规则同 postgres(:? 守卫,由部署脚本注入)
+    image: ${REDIS_IMAGE:?架构敏感镜像变量未由部署脚本注入(自动补 -linuxarm64 后缀)——直接 docker compose up 禁止,请走 ./deploy/scripts/deploy.sh up}
     container_name: myproject-redis
     restart: unless-stopped
     networks:
@@ -67,7 +69,8 @@ services:
 
   # MQ 类服务三件套:user root / bash /dev/tcp 探活 / 配置挂稳定路径
   mq-namesrv:
-    image: ${MQ_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/apache/rocketmq:5.3.3-linuxarm64}
+    # 架构后缀规则同 postgres(:? 守卫,由部署脚本注入)
+    image: ${MQ_IMAGE:?架构敏感镜像变量未由部署脚本注入(自动补 -linuxarm64 后缀)——直接 docker compose up 禁止,请走 ./deploy/scripts/deploy.sh up}
     container_name: myproject-mq-namesrv
     restart: unless-stopped
     networks:
@@ -84,7 +87,7 @@ services:
       retries: 5
 
   mq-broker:
-    image: ${MQ_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/apache/rocketmq:5.3.3-linuxarm64}
+    image: ${MQ_IMAGE:?架构敏感镜像变量未由部署脚本注入(自动补 -linuxarm64 后缀)——直接 docker compose up 禁止,请走 ./deploy/scripts/deploy.sh up}
     container_name: myproject-mq-broker
     # 官方镜像默认以非 root 用户 rocketmq 跑,而 Docker 命名卷首挂归 root——写 store/日志全失败
     # → crash-loop。必须显式 user: root(postgres/redis 镜像自 chown 不用提权,只对确认需要的提权)
@@ -129,6 +132,11 @@ services:
   my-service:
     image: my-service:latest                 # 本地构建镜像不进 registry
     pull_policy: never                       # 防 compose 误去 remote 拉 latest
+    # 若走 compose build(而非脚本 docker build),架构敏感基础镜像同样经 build.args + :? 守卫注入:
+    # build:
+    #   context: ../../my-service-repo
+    #   args:
+    #     RUNTIME_IMAGE: ${RUNTIME_IMAGE:?架构敏感镜像变量未由部署脚本注入——请走 ./deploy/scripts/deploy.sh up}
     container_name: myproject-my-service
     restart: unless-stopped
     networks:

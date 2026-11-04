@@ -7,8 +7,10 @@
 
 | 模式 | 做法 | 适用 | 取舍 |
 | --- | --- | --- | --- |
-| 多阶段镜像内构建（默认） | `FROM node AS builder` 镜像内 `pnpm build`，第二阶段只 COPY dist | 任何机器能 build，不依赖宿主 Node | builder 层构建慢（amd64 QEMU 仿真下 npm install 更慢），但产物层干净 |
+| 多阶段镜像内构建（默认） | `ARG BUILDER_IMAGE`/`ARG NGINX_IMAGE` 置顶注入（部署脚本按架构传变体 tag），builder 镜像内 `pnpm build`，第二阶段只 COPY dist | 任何机器能 build，不依赖宿主 Node | builder 层构建慢（amd64 QEMU 仿真下 npm install 更慢），但产物层干净 |
 | 宿主构建 + 镜像只 COPY | 宿主 `pnpm build` 产出 dist 直接 COPY，**nginx 基础镜像经 `ARG NGINX_IMAGE` 注入**（部署脚本按架构传 arm64 变体 tag） | 构建由部署脚本统一驱动的场景 | 依赖宿主 Node/pnpm 版本一致 |
+
+**基础镜像 ARG 注入是两种模式的共同前提**：单架构源（ddn-k8s）无 manifest list，FROM 裸 tag 在 arm64 机上会拉到 amd64 走 QEMU 静默降级（识别与验证见 [`../docker-images.md`](../docker-images.md) 三·2）——builder 与 nginx 基础镜像一律 `ARG <镜像变量>` 置顶 + 默认值放国内源 amd64 全称，由部署脚本按目标架构覆盖。给异构架构出包时 builder 在 QEMU 下跑 node/pnpm 会慢但可用；alpine + pnpm 的 musl 原生绑定坑见下方红线。
 
 配套红线：`.dockerignore` 排除 `node_modules`、`src`、`tests`、`coverage`，但**宿主构建变体必须保留 `dist/`**（多阶段 dist 由 builder 产出，不进上下文）；排掉产物构建直接失败。完整清单见 [`deploy-templates.md`](deploy-templates.md) 三。
 
@@ -27,7 +29,9 @@
 
 ## 三、红线
 
-- **禁** FROM `:latest` / `@sha256:` digest 锁定（豁免边界见 [`../docker-images.md`](../docker-images.md) 四）。
+- **禁** FROM `:latest` / `@sha256:` digest 锁定（豁免边界见 [`../docker-images.md`](../docker-images.md) 四）；**禁** Docker Hub 官方裸名 FROM 与 `# syntax=` 解析器指令（前者直连 Hub 国内拉不动，后者去 Hub 拉 BuildKit frontend 国内超时，详见 [`../java/dockerfile.md`](../java/dockerfile.md) 三红线）。
+- **禁** builder/nginx 基础镜像写死单一架构裸 tag（单架构源无 manifest list，arm64 机拉到 amd64 走 QEMU 静默降级）——必须 `ARG <镜像变量>` 注入（见一）。
+- **禁** alpine + pnpm ≥10 构建不验证原生绑定：libc 门控的 optional 依赖（rolldown/oxc-parser 等 `*-musl` binding）在 alpine 容器会「已下载但不物化」，构建报 `Cannot find module` 才暴露。通用解：`ARG TARGETPLATFORM` 映射 musl 架构名（`linux/arm64→arm64-musl`、`linux/amd64→x64-musl`），从 lockfile 提取全部 `*<架构名>*` 包逐个 `npm pack` 解压进 `node_modules`，末尾 `node -e "import('<绑定包>')"` 验证——全文见 [`deploy-templates.md`](deploy-templates.md) 〇。
 - **禁** nginx「变量 upstream」与「proxy_pass 尾 `/`」两种剥前缀方式混用——前缀剥两次或不剥，404。
 - **禁** Linux 部署反代宿主服务不加 `--add-host=host.docker.internal:host-gateway`。
 - **禁** .dockerignore 排掉构建产物（宿主构建变体的 `dist/`）——构建直接失败。

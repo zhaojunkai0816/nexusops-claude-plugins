@@ -13,7 +13,7 @@
 | 前端 builder | `node:20-alpine3.20` | 多阶段构建的编译阶段，产物 dist 由下一阶段 COPY；pnpm 经 `npm install -g pnpm@9` 装 |
 | 前端托管 | `nginx:stable-alpine3.23` | 用 **stable** 不用 mainline/latest；托管静态资源 + 反代 |
 
-选型判据：**运行时镜像选 jre 不选 jdk**（不编译只要跑，体积差一倍）；builder 阶段才用全量工具链。同服务多环境（生产 amd64 / 本机 arm64）拆多个 Dockerfile 文件（`Dockerfile` / `Dockerfile.dev.arm64` / `Dockerfile.dev.amd64`），文件头注释放对照表，部署脚本按架构选文件。
+选型判据：**运行时镜像选 jre 不选 jdk**（不编译只要跑，体积差一倍）；builder 阶段才用全量工具链。同服务多环境（生产 amd64 / 本机 arm64）的架构差异处理两形态二选一：**单文件 `ARG <基础镜像变量>` + compose `build.args`/构建脚本注入**（跨架构出包必需，见三·5）或多文件变体（`Dockerfile` / `Dockerfile.dev.arm64` / `Dockerfile.dev.amd64`，文件头注释放对照表，部署脚本按架构选文件）；写死某一架构的 FROM 全称作唯一 Dockerfile 是**双架构事故形态**——换机即错。
 
 ## 二、中间件镜像清单（本地 compose 常用）
 
@@ -27,10 +27,35 @@
 
 ## 三、镜像源与架构
 
-- **国内拉不动官方源 → ddn-k8s 代理前缀**：`swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/<官方路径>:<tag>`（华为云 SWR 对 Docker Hub 官方镜像的转发缓存），全仓库统一此前缀。
-- **arm64 机器（Apple Silicon）**：同源 tag 加 `-linuxarm64` 后缀（如 `postgres:16-alpine-linuxarm64`）；amd64 用原 tag。
-- **本地已有镜像优先（防现场拉取）**：新项目选镜像先跑 `docker images` 查本机已拉清单，命中满足版本纪律的镜像（同用途、pin 版本相同或兼容）直接引用其完整 `repository:tag` 全称（保留原源前缀，不重打 tag）——零拉取秒起；未命中再按上面清单 + ddn-k8s 前缀拉。本机已拉清单是环境事实，优先级高于清单默认 tag。
-- **机器差异不进 yml**：compose 镜像变量兜底默认写**国内源 arm64 变体全称**（如 `${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64}`）——dev 机裸跑 `docker compose up` 直起、不碰 Docker Hub（bosssoft-rule-engine 定稿实践）；amd64 或直连官方源在 `.env` 覆盖，服务器部署也可由部署脚本 `uname -m` 分流后 export 注入（见 `devops:deploy`）。compose 保持纯静态，换机器不改 yml。
+### 1. 源前缀（网络事实）
+
+- **国内拉不动官方源 → ddn-k8s 代理前缀**：`swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/<官方路径>:<tag>`（华为云 SWR 对 Docker Hub 官方镜像的转发缓存）。源前缀收敛为一个 `REGISTRY` 变量（`.env` 配，部署脚本 `${REGISTRY:-<默认前缀>}` 取用），**禁在任何 FROM/image 行写 `docker.io` / Docker Hub 官方短名**（如 `FROM eclipse-temurin:21-jre`）——裸官方名 = 直连 Hub = 国内拉不动或龟速，这是生成物不可用的头号原因。
+- 注意转发缓存是**单架构**源（无 manifest list，见下），官方源的「多架构自动选型」在它身上不成立。
+
+### 2. 源的架构语义（双架构第一课）
+
+- **多架构源（官方 Docker Hub）**：manifest list 一个 tag 带多架构，Docker 按宿主自动选型——tag 本身不定架构。
+- **单架构源（ddn-k8s 转发缓存）**：没有 manifest list，**架构体现在 tag 后缀**：arm64 → `<tag>-linuxarm64`，amd64 → 无后缀原 tag（如 `mysql:8.0` amd64 / `mysql:8.0-linuxarm64` arm64）。Docker 无法自动选型，tag 写错架构就拉错。
+- **验证**：`docker image inspect <image> --format '{{.Architecture}}'`——任何「镜像架构对不对」的判断都跑这条，不猜。
+- **QEMU 静默降级（最毒的坑）**：架构不符时 Docker 只打一行 `platform does not match` **警告**，然后默默用 QEMU 模拟跑——表现是「容器能起但巨慢/偶发崩溃/内存行为怪异」，极难排查。看到这行警告必须停，不是能跑就算对。
+
+### 3. 架构敏感镜像变量纪律（`${VAR:?}` 守卫 + 脚本注入，2026-11-04 事故防线）
+
+架构敏感镜像变量（RUNTIME/BUILDER/NGINX/MYSQL/REDIS/MINIO 等一切带架构后缀语义的 `*_IMAGE`）**不经人手**，由部署入口脚本按 `uname -m` 解析后 export 注入 compose（环境变量优先级高于 `.env`，不用改文件）。配套三件套缺一不可：
+
+- **compose 侧 `${VAR:?}` 守卫**：架构敏感镜像行写 `image: ${MYSQL_IMAGE:?架构敏感镜像变量未由部署脚本注入——直接 docker compose up 禁止，请走 ./deploy/scripts/deploy.sh up}`。守卫报错文案**必须指路修复方式**（走哪个入口脚本）。直连 compose 拿不到注入值 → 显式拒启，把「拉错架构走 QEMU」的静默事故变成显式启动失败。
+- **`.env`/`.env.example` 禁配架构敏感 `*_IMAGE` 行**：手填无后缀 plain tag 是事故根源（绕过脚本直连时必拉错架构）。`.env` 只放端口/口令/`REGISTRY` 前缀/非架构变量。
+- **脚本侧归一化解析**：`uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）→ 按源的架构规则拼后缀 → `with_arch` 幂等处理（先剥旧后缀再拼新）。模板见 `devops:deploy` 的 deploy-script-templates 一。
+
+过渡豁免：项目还没有部署入口脚本、纯 compose 裸跑时，`${VAR:-<国内源带后缀全称>}` 兜底可用（默认值必须带完整架构后缀、注释标明架构），但属**待补形态**——补入口脚本后改成守卫。兜底裸 tag（无后缀）任何场景都禁。
+
+### 4. 本地已有镜像优先（防现场拉取）
+
+新项目选镜像先跑 `docker images` 查本机已拉清单，命中满足版本纪律的镜像（同用途、pin 版本相同或兼容）直接引用其完整 `repository:tag` 全称（保留原源前缀，不重打 tag）——零拉取秒起；未命中再按上面清单 + `REGISTRY` 前缀拉。本机已拉清单是环境事实，优先级高于清单默认 tag。
+
+### 5. 应用镜像交叉构建（buildx）
+
+`docker build` 默认只产出**宿主架构**——Apple Silicon 上打的 arm64 镜像无法在 amd64 服务器跑，反之亦然。给另一架构出包必须 `docker buildx build --platform linux/amd64`（或 `linux/arm64,linux/amd64` 双架构）；**多平台 manifest 无法 `--load` 进本地 Image Store，必须 `--push` 推远端仓库**再由服务器 pull。交叉构建脚本模板（含 `--platform` 参数化与身份 tag）见 `devops:deploy` 的 deploy-script-templates；Dockerfile 侧配合「基础镜像 ARG 注入」（见一、选型判据与 java/nginx 模板）。中间件官方多架构镜像 `docker pull` 自动选型，不需本条处理——本条只管**本地构建的应用镜像**。
 
 ## 四、版本纪律
 
@@ -42,8 +67,10 @@
 ## 检查清单
 
 - [ ] 基础/中间件镜像全部 pin 具体版本 tag（`:latest` 仅限 dashboard 类无版本化 tag 的工具）
-- [ ] 无 `@sha256:` digest 锁定
-- [ ] compose 中间件镜像带 `${VAR:-国内源arm64全称}` 兜底（不指 Docker Hub 官方源），架构差异由 .env 或部署脚本注入而非写死新 yml
-- [ ] 本机为 arm64 时确认镜像带 `-linuxarm64` 后缀（或该 tag 官方多架构可直接用）
+- [ ] 无 `@sha256:` digest 锁定；无 Docker Hub 官方裸名 FROM/image 行（全部经 `REGISTRY` 前缀）
+- [ ] 架构敏感镜像变量：compose 侧 `${VAR:?}` 守卫（报错文案指路入口脚本）+ 部署脚本 `uname -m` 注入 + `.env` 无 `*_IMAGE` 行；无入口脚本的过渡态兜底值带完整架构后缀
+- [ ] 本机为 arm64 时确认镜像带 `-linuxarm64` 后缀（或该 tag 官方多架构可直接用）；存疑跑 `docker image inspect --format '{{.Architecture}}'` 验证
+- [ ] 给异构架构出包走 `docker buildx --platform`（多平台 `--push` 不 `--load`），应用 Dockerfile 基础镜像 ARG 注入
+- [ ] Dockerfile 无 `# syntax=` 指令（去 Docker Hub 拉 BuildKit frontend，国内超时）
 - [ ] 新项目脚手架已先查 `docker images` 本地清单（命中即用全称零拉取）
 - [ ] 项目沿用既有镜像源（Grep 现有 FROM/image 行确认），不擅自混用两个源

@@ -48,13 +48,15 @@ SERVICES=( "service" "web" )                                  # 构建顺序:Mav
 READY_TIMEOUT="${READY_TIMEOUT:-180}"
 ```
 
-## 一、架构分流与 .env（入口脚本开头）
+## 一、架构解析与 .env（入口脚本开头）
 
 ```bash
 set -euo pipefail                      # 入口脚本统一;lib 不 set
 cd "$(dirname "$0")"
 
-# .env:不存在从 example 复制;set -a 导出给 compose/子进程
+# .env:不存在从 example 复制;set -a 导出给 compose/子进程。
+# ⚠️ .env 禁配架构敏感 *_IMAGE 行——手填 plain tag 是拉错架构走 QEMU 的事故根源;
+#    .env 只放端口/口令/REGISTRY 前缀/非架构变量,镜像行全部由下方 resolve 注入。
 if [ ! -f deploy/.env ] && [ -f deploy/.env.example ]; then
     cp deploy/.env.example deploy/.env
 fi
@@ -67,23 +69,57 @@ if [ -z "${JAVA_OPTS:-}" ]; then
     export JAVA_OPTS="-server -Xss256k -Xms1g -Xmx1g -XX:MetaspaceSize=256m"
 fi
 
-# 架构分流:机器差异(Dockerfile 变体/镜像 tag)全在这,compose 保持纯静态
-ARCH="$(uname -m)"
-case "${ARCH}" in
-    arm64|aarch64)
-        export DOCKERFILE="Dockerfile.dev.arm64"
-        export POSTGRES_IMAGE="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64"
-        export REDIS_IMAGE="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/redis:7-alpine-linuxarm64"
-        ;;
-    x86_64|amd64)
-        export DOCKERFILE="Dockerfile.dev.amd64"
-        export POSTGRES_IMAGE="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine"
-        export REDIS_IMAGE="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/redis:7-alpine"
-        ;;
-    *) echo "[ERROR] 不支持的架构: $ARCH (仅支持 arm64/amd64)" >&2; exit 1 ;;
-esac
+# ==================== 架构解析:归一化 → 后缀 → 幂等拼装 → 注入 ====================
+# 单架构镜像源(ddn-k8s)无 manifest list,架构体现在 tag 后缀:arm64 → -linuxarm64,amd64 → 原 tag。
+# compose 侧架构敏感镜像行写 ${VAR:?} 守卫(见 devops:docker 的 docker-images.md 三·3),
+# 本脚本是唯一注入点——直连 compose 拿不到值会显式拒启,把拉错架构的静默事故变成显式失败。
+REGISTRY_DEFAULT="swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io"
+REGISTRY="${REGISTRY:-${REGISTRY_DEFAULT}}"        # 换源只改 .env 的 REGISTRY,不改脚本
+
+detect_arch() {
+    case "$(uname -m)" in
+    arm64 | aarch64) echo "arm64" ;;
+    x86_64 | amd64) echo "amd64" ;;
+    *) echo "未知架构: $(uname -m)" >&2; exit 1 ;;
+    esac
+}
+
+arch_suffix() {
+    case "$1" in
+    arm64) echo "-linuxarm64" ;;
+    amd64) echo "" ;;
+    *) echo "不支持的镜像架构: $1" >&2; exit 1 ;;
+    esac
+}
+
+# 幂等:先剥已有后缀再拼当前架构的(重复执行/换架构都安全)
+with_arch() {
+    local base="$1" suffix="$2"
+    base="${base%-linuxarm64}"
+    printf '%s%s' "${base}" "${suffix}"
+}
+
+IMAGE_ARCH="${IMAGE_ARCH:-auto}"
+[ "${IMAGE_ARCH}" = "auto" ] && IMAGE_ARCH="$(detect_arch)"   # --arch=amd64 之类可强制覆盖
+export IMAGE_ARCH
+
+resolve_images() {
+    local suffix; suffix="$(arch_suffix "${IMAGE_ARCH}")"
+    # 每个架构敏感镜像一行:脚本内默认值带 REGISTRY 前缀,with_arch 补后缀,export 注入 compose
+    MYSQL_IMAGE="$(with_arch "${MYSQL_IMAGE:-${REGISTRY}/mysql:8.0}" "${suffix}")"
+    REDIS_IMAGE="$(with_arch "${REDIS_IMAGE:-${REGISTRY}/redis:7-alpine}" "${suffix}")"
+    RUNTIME_IMAGE="$(with_arch "${RUNTIME_IMAGE:-${REGISTRY}/library/eclipse-temurin:17-jre-alpine}" "${suffix}")"
+    BUILDER_IMAGE="$(with_arch "${BUILDER_IMAGE:-${REGISTRY}/node:20-alpine3.20}" "${suffix}")"
+    NGINX_IMAGE="$(with_arch "${NGINX_IMAGE:-${REGISTRY}/nginx:stable-alpine3.23}" "${suffix}")"
+    export MYSQL_IMAGE REDIS_IMAGE RUNTIME_IMAGE BUILDER_IMAGE NGINX_IMAGE
+    log_info "目标镜像架构: ${IMAGE_ARCH}($(uname -m)) → MySQL=${MYSQL_IMAGE} JRE=${RUNTIME_IMAGE}"
+}
+resolve_images
+
 export DOCKER_BUILDKIT=1
 ```
+
+> 旧写法（case 里每架构硬编码整串镜像 ref，两份重复清单）已被本节取代——归一化 + 后缀拼装一份清单管双架构，新增镜像只加一行。
 
 ## 二、健康门控（lib）
 
@@ -261,6 +297,57 @@ deploy_flow() {
 }
 ```
 
+## 六、应用镜像交叉构建（build-image.sh 模式：arm64 本机 ↔ amd64 服务器双架构出包）
+
+`docker build` 默认只产宿主架构——Apple Silicon 上打的 arm64 镜像无法在 amd64 服务器跑（反之亦然）。给异构架构出包走 `docker buildx build --platform`，脚本化模板：
+
+```bash
+#!/usr/bin/env bash
+# build-image.sh —— 用 buildx 构建指定 CPU 架构的应用镜像
+# 用法:
+#   ./build-image.sh                       # 默认构建宿主架构,--load 进本地 docker images
+#   ./build-image.sh linux/amd64           # 给 amd64 服务器产镜像
+#   ./build-image.sh linux/arm64,linux/amd64 --push   # 多架构必须 --push 推远端
+# 前提:Dockerfile 基础镜像 ARG 注入(RUNTIME_IMAGE 等,见 devops:docker 的 java/dockerfile-templates.md)
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+[ -f "${SCRIPT_DIR}/../.env" ] && { set -a; . "${SCRIPT_DIR}/../.env"; set +a; }
+
+APP_IMAGE="${APP_IMAGE:-my-service:latest}"
+HOST_PLATFORM="linux/$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')"
+PLATFORMS="${1:-${APP_PLATFORMS:-${HOST_PLATFORM}}}"     # 参数 > .env 的 APP_PLATFORMS > 宿主架构
+
+# 多平台 ⟹ 必须 --push:本地 Image Store 不支持 manifest list,--load 直接报错
+OUTPUT_MODE="--load"
+for arg in "$@"; do [ "${arg}" = "--push" ] && OUTPUT_MODE="--push"; done
+if [ "${OUTPUT_MODE}" = "--load" ] && [ "${PLATFORMS}" != "${PLATFORMS#*,}" ]; then
+    echo "错误:多架构(${PLATFORMS})不支持 --load,请加 --push 推送到远端仓库后由服务器 pull" >&2
+    exit 1
+fi
+
+# 身份 tag:X.Y.Z-<sha>[-dirty] —— 回答「这份产物是哪次提交编出来的」;工作区脏加 -dirty 警示不可追溯
+VERSION="$(grep -m1 -oE '<version>[^<]+</version>' pom.xml 2>/dev/null | sed -E 's|</?version>||g' | tr -d '[:space:]')"
+SHA="$(git rev-parse --short HEAD 2>/dev/null || echo "")"
+[ -n "$(git status --porcelain 2>/dev/null)" ] && SHA="${SHA}-dirty"
+
+TAG_ARGS=(--tag "${APP_IMAGE}")
+if [ -n "${VERSION}" ] && [ -n "${SHA}" ]; then
+    TAG_ARGS+=(--tag "${APP_IMAGE%%:*}:${VERSION}-${SHA}")
+fi
+
+echo "==> 目标镜像: ${APP_IMAGE}  架构: ${PLATFORMS}  输出: ${OUTPUT_MODE}"
+docker buildx build \
+    --platform "${PLATFORMS}" \
+    "${TAG_ARGS[@]}" \
+    "${OUTPUT_MODE}" \
+    "$(cd "${SCRIPT_DIR}/.." && pwd)"
+```
+
+- **交叉构建的目标基础镜像要跟平台走**：`--platform linux/amd64` 时 ARG 注入的基础镜像必须是 amd64 tag（单架构源无 manifest list，buildx 不会自动选型）——`--build-arg RUNTIME_IMAGE=<amd64 全称>` 显式传。
+- **中间件不在本条范围**：官方多架构镜像 `docker pull` 自动选型（本仓库用的单架构源才需要 tag 后缀，见一）；本条只管本地构建的应用镜像。
+- **验证**：出包后 `docker image inspect <image> --format '{{.Architecture}}'` 核对，或 `docker buildx imagetools inspect <远端镜像>` 看 manifest list。
+
 ## 红线
 
 - **禁** 多服务脚本整段复制粘贴（公共逻辑进 lib，薄壳只放差异变量与回调）。
@@ -273,3 +360,5 @@ deploy_flow() {
 - **禁** 关键清理（network rm）失败 `|| true` 静默吞——disconnect + 重试后显式 die。
 - **禁** --build-only 路径上建 docker 网络（裸网络无 label 毒化 compose up）。
 - **禁** 并行构建 Maven 多服务（target 竞争互相污染）；顺序构建 + 日志前缀 + 失败聚合。
+- **禁** `.env` 配架构敏感 `*_IMAGE` 行（手填 plain tag = 拉错架构走 QEMU 静默降级）；架构敏感镜像行全部由脚本 `resolve_images` 注入，compose 侧 `${VAR:?}` 守卫配套（见一与 `devops:docker` 的 docker-images.md 三·3）。
+- **禁** 给异构架构出包裸 `docker build`（只产宿主架构）——必须 `buildx --platform`；多平台禁 `--load`（本地 Image Store 不支持 manifest list，必须 `--push`）。

@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: 本地 Docker 部署脚本规范（提炼自 nexusops deploy/ 与 ledger deploy 实践）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或 review 部署/运维 bash 脚本时使用。覆盖：公共库+薄壳结构（多服务禁复制粘贴）、脚本骨架硬约定（set -euo pipefail/架构分流注入镜像/.env 自动 source）、健康门控与失败自动回滚（wait_healthy 轮询/容器退出 dump 日志 die/prev_ref 回滚）、清理与网络坑（精确删容器/裸网络 label 毒坑）、docker 命令惯例。不要用于：compose 文件与 Dockerfile 本身（查 devops:docker）、生产 CI/CD 流水线、通用业务 bash 工具脚本。
+description: 本地 Docker 部署脚本规范（提炼自团队 Docker 部署实践，跨项目通用）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或涉「双架构/arm64/amd64/交叉构建/buildx --platform/镜像架构不对/QEMU 慢/platform does not match」，或 review 部署/运维 bash 脚本时使用。覆盖：公共库+薄壳结构（多服务禁复制粘贴）、脚本骨架硬约定（set -euo pipefail/架构解析注入镜像 uname -m→后缀→:? 守卫配套/.env 禁配架构敏感镜像行）、应用镜像交叉构建（buildx --platform/多平台必须 --push/身份 tag）、健康门控与失败自动回滚（wait_healthy 轮询/容器退出 dump 日志 die/prev_ref 回滚）、清理与网络坑（精确删容器/裸网络 label 毒坑）、docker 命令惯例。不要用于：compose 文件与 Dockerfile 本身（查 devops:docker）、生产 CI/CD 流水线、通用业务 bash 工具脚本。
 user-invocable: false
 ---
 
@@ -19,7 +19,7 @@ user-invocable: false
 
 - **开头四件套**：`set -euo pipefail` + 颜色库（`[[ -t 1 ]]` TTY 检测，非 TTY 降级为空串防日志文件进转义符）+ `log_info/log_warn/log_error/log_step/die` + 路径自定位（`BASH_SOURCE` 定位，脚本任意 cwd 可跑）。
 - **compose 命令探测 + bash 数组**：`docker compose` 优先、降级 `docker-compose`、都没有 `die`；命令存**数组**（`COMPOSE=(docker compose -f "$YML")`，调用 `"${COMPOSE[@]}" up -d`）——字符串拼命令遇空格就拆错。
-- **架构分流**：`uname -m` case（arm64|aarch64 / x86_64|amd64，else 报错退出）→ export 具体 Dockerfile 文件名与带架构后缀的镜像 env；compose 里全是 `${VAR:-官方tag}` 兜底（机器差异不进 yml）。构建前 `export DOCKER_BUILDKIT=1`。
+- **架构解析（双架构防线，细节与全文见 [`references/deploy-script-templates.md`](references/deploy-script-templates.md) 一）**：`uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）→ 按源的架构规则拼 tag 后缀（单架构源 arm64 → `-linuxarm64`，amd64 → 原 tag）→ `with_arch` 幂等拼装 → export 注入 compose；compose 侧架构敏感镜像行配 `${VAR:?}` 守卫（报错文案指路本入口脚本），**`.env` 禁配架构敏感 `*_IMAGE` 行**。镜像源前缀收敛为 `REGISTRY` 变量（脚本兜底国内源，换源只改 .env）。给异构架构出包的应用镜像走 `buildx --platform`（多平台必须 `--push`），见 deploy-script-templates 六。构建前 `export DOCKER_BUILDKIT=1`。
 - **.env 惯例**：不存在则从 `.env.example` 自动复制；`set -a; source .env; set +a` 导出。**可选变量必须兜底非空**：compose 里 `JAVA_OPTS: ${JAVA_OPTS}` 这类直传，空串会把镜像内 `ENV JAVA_OPTS` 默认值**整个冲掉**（容器缺 JVM 参数起不来），脚本层 `[ -z "${JAVA_OPTS:-}" ] && export JAVA_OPTS="<默认>"`。
 - **构建产物校验门禁**：Java 构建前暂停 IDE Java 语言服务（`pgrep -f redhat.java` → `kill -STOP`，trap EXIT 保证 `kill -CONT` 恢复；kill 会 VSCode 自动重启，STOP 不会）——IDE 增量编译的坏桩 class 会污染 target；打完 jar 用 `jar tf` 抽查产物无 `Unresolved compilation` 病桩才允许部署。`mvn clean` 失败重试 + 兜底强删 target——clean 失败继续 package 会复用旧坏桩。
 
@@ -58,3 +58,5 @@ user-invocable: false
 - 禁 --build-only 路径上建 docker 网络（裸网络无 label 毒化 compose up）。
 - 禁并行构建 Maven 多服务（target 竞争互相污染）；顺序构建 + 日志前缀 + 失败聚合。
 - 禁 curl 不带 `--max-time`（有界轮询循环内可酌情）。
+- 禁 `.env` 配架构敏感 `*_IMAGE` 行（手填 plain tag = 拉错架构走 QEMU 静默降级）；镜像行由脚本注入 + compose `${VAR:?}` 守卫配套。
+- 禁给异构架构出包裸 `docker build`（只产宿主架构）——`buildx --platform`；多平台禁 `--load`，必须 `--push`。

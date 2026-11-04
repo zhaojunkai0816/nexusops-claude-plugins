@@ -38,7 +38,7 @@ color: green
 - `java:java-performance-coding` —— 性能编码纪律（按需）：热点路径/高并发/大数据量批次加载（编码层微观性能；JVM 调优/SQL 索引/架构扩容不在内）。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。具体单测写法由 java:junit 给，本 skill 只管驱动纪律。
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载——按攻击面对照（注入/输出编码/CSRF/SSRF/密码哈希/JWT/OAuth），不凭感觉写安全代码。
-- `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（国内 ddn-k8s/arm64 后缀/pin 版本/本地已有镜像优先）、Java Dockerfile 与 compose 模板红线。**判定**：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/Java Dockerfile/compose）；纯业务编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行。
+- `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（`REGISTRY` 前缀禁 Docker Hub 裸名/禁 `# syntax=` 指令/单架构源 arm64 后缀/双架构 `${VAR:?}` 守卫注入/pin 版本/本地已有镜像优先）、Java Dockerfile（基础镜像 ARG 注入）与 compose 模板红线。**判定**：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/Java Dockerfile/compose）；纯业务编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
 
 **加载策略**：核心必载 `java:java-coding-style` + `java:ddd-code-style`；`java-validation` / `java-logging` / `tdd:tdd-method` + `java:junit` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），接口层批次（新增/改 Controller、Request/Vo）加载 `java:java-api-design` + `java:java-api-doc`（契约对照 + 文档注解，凡落接口层即载），数据库落地批次加载 `java:mybatis`，性能敏感批次加载 `java:java-performance-coding`，`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载，不一次性全载。
 

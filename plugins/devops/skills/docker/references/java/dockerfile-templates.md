@@ -7,9 +7,10 @@
 
 ```dockerfile
 # ============================================================================
-# 生产镜像(amd64)。构建前提:宿主 mvn package 产出 <module>-web/target/app.jar,
+# 生产镜像。构建前提:宿主 mvn package 产出 <module>-web/target/app.jar,
 # 本文件只 COPY 不在镜像内编译。构建由 deploy 脚本统一驱动(build-args 传版本元数据)。
-# 与 dev 变体差异:无 JaCoCo agent / JVM 参数硬编码不可覆盖 / 基础镜像 alpine amd64。
+# 与 dev 变体差异:无 JaCoCo agent / JVM 参数硬编码不可覆盖 / 基础镜像默认 amd64。
+# ⚠️ 禁加 `# syntax=` 指令(去 Docker Hub 拉 BuildKit frontend,国内网络超时卡死构建)
 # ============================================================================
 FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:17-jre-alpine
 
@@ -81,7 +82,15 @@ ENTRYPOINT ["sh", "-c", "exec java -javaagent:/opt/jacoco/jacocoagent.jar=destfi
 # agent jar 的进来方式二选一:COPY vendor 到镜像 / 构建期 ARG 版本 + ADD 远程 maven central URL 后 chmod 444
 ```
 
-dev.amd64 与 dev.arm64 仅 FROM 一行不同（同一 ddn-k8s 源：arm64 带 `-linuxarm64` 后缀 / amd64 用无后缀 tag），其余逐字一致；也可单文件 `ARG RUNTIME_IMAGE=<国内源全称>` + compose `build.args` 注入（bosssoft-rule-engine 形态，与多文件二选一等价）。
+多文件变体适用于**机型固定**的场景（本机 dev + 固定 amd64 生产机，各写各的）；**跨架构交付**（arm64 机给 amd64 服务器出包、或同一镜像发双架构）用单文件 ARG 注入形态，二选一：
+
+```dockerfile
+# 基础镜像 ARG 注入(默认 amd64 全称;目标架构由构建方覆盖)
+ARG RUNTIME_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:17-jre-alpine
+FROM ${RUNTIME_IMAGE}
+```
+
+注入方式二选一：compose `build.args: {RUNTIME_IMAGE: ${RUNTIME_IMAGE:?...}}`（部署脚本 `uname -m` 解析后注入，守卫语义见 `../docker-images.md` 三·3）；或 `docker buildx build --platform linux/amd64 --build-arg RUNTIME_IMAGE=<amd64 全称>`（多平台 `--push`，见 `devops:deploy` 的 deploy-script-templates）。注意 ARG 值换架构后基础镜像家族可能变（arm64 变体多为 ubuntu 系）——建用户语法跟家族走（见一）。
 
 ## 二、.dockerignore 模板（与宿主构建模式配套）
 

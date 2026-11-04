@@ -6,8 +6,14 @@
 ## 〇、React 多阶段 Dockerfile（镜像内构建，任何机器可 build）
 
 ```dockerfile
+# 基础镜像 ARG 注入:单架构源无 manifest list,写死裸 tag 在 arm64 机拉成 amd64 走 QEMU 静默降级。
+# 默认 amd64 全称;目标架构由部署脚本/compose build.args 覆盖(arm64 → -linuxarm64 后缀,见 ../docker-images.md 三)
+# ⚠️ 禁加 `# syntax=` 指令(去 Docker Hub 拉 BuildKit frontend,国内网络超时)
+ARG BUILDER_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:20-alpine3.20
+ARG NGINX_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/nginx:stable-alpine3.23
+
 # ============================= 第一阶段:pnpm 编译 React =============================
-FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:20-alpine3.20 AS builder
+FROM ${BUILDER_IMAGE} AS builder
 WORKDIR /app
 # 先只拷清单装依赖——源码改动不击穿 install 层缓存
 COPY package.json pnpm-lock.yaml ./
@@ -18,13 +24,34 @@ COPY . .
 RUN pnpm run build
 
 # ============================= 第二阶段:nginx 托管静态资源 =============================
-FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/nginx:stable-alpine3.23
+FROM ${NGINX_IMAGE}
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder /app/dist /usr/share/nginx/html/myapp   # 子路径部署:与前端构建 base 路径匹配
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
 CMD ["nginx", "-g", "daemon off;"]   # 前台跑,daemon off 必须
+```
+
+### alpine + pnpm musl 原生绑定补装（按需：build 报 `Cannot find module` 且涉 rolldown/oxc-parser 等原生包时加在 install 之后）
+
+```dockerfile
+# pnpm ≥10 在 alpine 对 libc 门控的 optional dep「已下载但不物化」。从 lockfile 提取本架构全部
+# *-musl binding,逐个 npm pack 解压进 node_modules——不动清单文件,新增 musl 门控依赖自动覆盖
+ARG TARGETPLATFORM
+RUN case "${TARGETPLATFORM}" in \
+        linux/arm64) MUSL_ARCH="arm64-musl" ;; \
+        linux/amd64) MUSL_ARCH="x64-musl" ;; \
+        *) echo "未覆盖平台 ${TARGETPLATFORM}:跳过补装,构建如报 native binding 再扩" && exit 0 ;; \
+    esac \
+    && PKGS=$(grep -oE "'@[a-zA-Z0-9._/-]*${MUSL_ARCH}@[0-9][0-9a-zA-Z.+-]*':" pnpm-lock.yaml | grep -v "'@pnpm/" | tr -d "':" | sort -u) \
+    && for pkg in $PKGS; do \
+        ver="${pkg##*@}"; name="${pkg%@${ver}}"; \
+        mkdir -p "/app/node_modules/$(dirname "$name")/${name##*/}"; \
+        (cd /tmp && TGZ=$(npm pack "$pkg" --registry=https://registry.npmmirror.com | tail -1) \
+            && tar -xzf "$TGZ" -C "/app/node_modules/$(dirname "$name")/${name##*/}" --strip-components=1) || exit 1; \
+    done \
+    && node -e "import('rolldown').then(()=>console.log('binding OK')).catch(e=>{console.error(String(e).slice(0,200));process.exit(1)})"
 ```
 
 ## 一、React 宿主构建变体（dist 在宿主产出，镜像只 COPY）

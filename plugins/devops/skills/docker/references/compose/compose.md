@@ -30,7 +30,7 @@
 
 ## 四、变量与配置注入
 
-- **兜底与强制两用**：`${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64}` 兜底（默认指国内源 arm64 变体，dev 机裸跑不碰 Docker Hub；amd64/直连在 .env 覆盖或部署脚本注入，见 [`../docker-images.md`](../docker-images.md) 三）；敏感项 `${JWT_SECRET:?必须显式提供}`——**缺失直接失败，禁静默用弱默认**（本地脚本可兜底随机生成 + WARN）。
+- **架构敏感镜像变量：守卫优先，兜底禁裸 tag**（架构语义与事故背景见 [`../docker-images.md`](../docker-images.md) 三）：有部署入口脚本（默认形态）→ 架构敏感镜像行 `${MYSQL_IMAGE:?架构敏感变量未由部署脚本注入——直接 compose up 禁止，走 ./deploy/scripts/deploy.sh up}` 强制守卫，报错文案指路入口脚本，镜像值由脚本 `uname -m` 解析后 export 注入，`.env` 禁配 `*_IMAGE` 行；项目暂无入口脚本的过渡态 → `${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:16-alpine-linuxarm64}` 兜底可用，但兜底值必须带完整架构后缀全称并注释标明。敏感项 `${JWT_SECRET:?必须显式提供}`——**缺失直接失败，禁静默用弱默认**（本地脚本可兜底随机生成 + WARN）。
 - **env_file 与 environment 的关系**：`env_file` 批量灌（引用各子仓自己的 `.env`，凭据跟仓走不进 compose），`environment:` 显式覆盖本地指向（postgres/redis 容器名等）——environment 优先级高，`.env` 里的远程 DB 值被有意压掉。
 - **`pwd` 语义**：compose 的相对路径基于 compose 文件所在目录（不是执行目录），跨目录引用子仓 `.env` 用 `../../<svc>/.env`。
 - **数据双模式**：默认保数据（命名卷不删）；重置 = 专门脚本删指定卷 + 重建（明确列出删哪些卷，MQ 卷/上传卷按需保留，**禁一把梭 `down -v` 删全部**）。
@@ -50,5 +50,6 @@
 - **禁** rocketmq 类镜像漏 `user: root`（非 root 用户写 root 属主卷 → crash-loop）；也禁无差别全量提权。
 - **禁** healthcheck 用 nc/curl 探 rocketmq（镜像没有）；/dev/tcp 探活必须 `bash -c`（dash 不支持）。
 - **禁** 敏感项 `${VAR:-弱默认}` 静默兜底——用 `${VAR:?msg}` 强制显式。
+- **禁** 架构敏感镜像变量兜底裸 tag（无架构后缀的 plain tag = 拉错架构走 QEMU 静默降级，见 [`../docker-images.md`](../docker-images.md) 三·2）；有部署入口脚本时禁 `${VAR:-}` 兜底（必须 `${VAR:?}` 守卫）、禁 `.env` 配 `*_IMAGE` 行。
 - **禁** init SQL 里放 schema 演进（只放建库；演进走 Flyway 等应用迁移，且 init 仅首启空卷执行）。
 - **禁** 重置数据一把梭 `down -v` 删全部卷——用明确列出卷清单的重置脚本（MQ/上传卷按需保留）。
