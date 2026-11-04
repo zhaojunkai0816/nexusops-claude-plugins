@@ -42,6 +42,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 读 `.claude/rules/docs-convention.md`（存在则读/随 rules 自动加载，缺失跳过不凭记忆；旧版路径 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）——这是 `ainmm:initialize` 产的落点薄索引，决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
+**决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按需求标识分组）。此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
+
 ### 2. 调度 PM 分头脑暴（主会话逐个 Agent 调）
 
 按 `--pms`（默认 1-2 个，按复杂度判断）逐个用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**（需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载）+ 独立上下文（互不共享），各自独立出需求方案（主方案 + 备选思路与取舍 + 建议归属 + 待确认点）。
@@ -81,7 +83,17 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ### 7. 输出
 
-落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
+落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」** + 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
+
+## 决策与风险处理（每次 Agent 返回后必做）
+
+子代理只负责报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
+
+- **能自主决定的** → 直接定，记一行到 `.claude/specs/decisions.md`（按需求标识分组）：`- 决定：<结论>（理由：<一句>；回退：<一句>）`
+- **需要用户拍板的** → 一次汇总问清（不逐条打断）；产品语义/AC/范围变化、需求归属不清、与用户已表达意图冲突，必须问，不臆造。
+- **遗留风险** → 记一行：`- 风险：<一句>（影响：<面>；回退：<一句>）`，交付汇总里告知。
+- **有确实需要用户拍板且未解决的项** → 不宣称交付；汇总单列「待你确认」并说明为什么必须你定。其余能自主定的主会话直接定、不阻塞。用户明确说「按你的建议走」→ 按建议执行，记一行「用户授权」。
+- 台账保持简短：一条一行，不写长篇；已拍板项补一句结论即可。
 
 ## 执行规则
 
@@ -90,6 +102,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 3. **不臆造**：落点约定缺失 / 需求归属不清 → 问用户，不猜。臆造的需求归属/落点会让整份需规落进错误的文档体系，下游 plan→编码→测试全跟着错位，越往下游返工成本越高。
 4. **门控**：reviewer FAIL 不落盘定稿，PO 修后重审。
 5. **PO 不亲自写需求文档**：方案产出归 PM，你只汇总去重/择优/拍板——不绕过 PM 自写自审定稿（失去多方案对比与独立评审的意义）。
+6. **待确认/风险逐条处置**：每次 Agent 返回后按「决策与风险处理」处理，不静默略过——能自主定的直接定并记理由/回退，确实需用户拍的汇总问；有确实需用户拍板且未解决的项不宣称交付，汇总单列「待你确认」。
 
 ## 相关
 

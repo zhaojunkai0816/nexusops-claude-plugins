@@ -32,7 +32,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
 3. **任务定性路由**（拿不准问用户，低置信不硬路由）：
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
-   - 已有定稿需规进技术/编码 → 技术链（同 /agile-dev:dev）：前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案：**自包含详细设计**——核心链路叙述自包含+复杂链路配图，域级关键链路出 flows 设计稿落 `docs/flows/`；**待确认点落 `.claude/specs/<specId>/pending.md` 不进 docs/**）→ java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ qa（用户明说补全测试时再接补测棒：qa 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验），同 /agile-dev:dev --test 语义）
+   - 已有定稿需规进技术/编码 → 技术链（同 /agile-dev:dev）：前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案：**自包含详细设计**——核心链路叙述自包含+复杂链路配图，域级关键链路出 flows 设计稿落 `docs/flows/`；**待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/specs/decisions.md`（按 specId 分组）不进 docs/**）→ java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（先确认）→ qa（用户明说补全测试时再接补测棒：qa 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验），同 /agile-dev:dev --test 语义）
    - 端到端全新交付 → 两段连跑：主会话当 PO（design 流程）→ product-reviewer → architect（技术方案，要求同技术链——自包含 spec + flows 设计稿 + 待确认落工作空间）→ developer → product-spec-reviewer → code-reviewer → devops-engineer（确认后）→ qa（用户明说补全测试时同上接补测棒）
    - 单点任务 → 直调对应单一角色：评需规 product-reviewer / 出线框 uiux-designer / 评界面视觉·审 a11y uiux-reviewer / 出方案 architect / 写码 java 或 python 或 react/vue-developer（业务逻辑改动：默认后接 product-spec-reviewer 合规 + code-reviewer 质量两段自检；纯工程基建/配置类——lint/format/构建/依赖等，无业务逻辑、无定稿需规——只接 code-reviewer 质量单段自检，不派 product-spec-reviewer，无需求可对照，改动范围由主会话按用户确认范围把关）/ 看 diff code-reviewer / 核实现是否符合 spec product-spec-reviewer / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 qa / 补测试（单元/接口/UI/BDD e2e 按适用面）qa 一体补测（设计+落码+自验）
    - **单点任务升格判据（判小防走窄）**：看着是单点，触达任一即升格技术链全门控（architect → developer → 两段式评审 → qa）——敏感路径八类之一（清单同 /agile-dev:dev 风险分级人审，不在此复列）、跨多文件/多模块、改既有公共契约（API/共享组件/数据模型）；拿不准按链路处理，宁可全门控不放行裸奔
@@ -48,10 +48,21 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 敏感路径改动（八类，同 /agile-dev:dev 风险分级人审清单）已停下等用户拍板，未默认放行
    - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
    - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；无废弃物也显式记「无清理项」，不静默跳过）
-   - 产物退役仪式已做（同 /agile-dev:dev 收尾：过程态出 docs / pending 清零对账——已拍板折归属载体后条目删、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——该沉的知识逐项核已落归属载体，锁在 spec/单体里的搬移归位、排期沉淀承诺不认；无涉及也显式记行，不静默跳过）
+   - 产物退役仪式已做（同 /agile-dev:dev 收尾：过程态出 docs / **台账对账**——已拍板折归属载体后补一句结论、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——该沉的知识逐项核已落归属载体，锁在 spec/单体里的搬移归位、排期沉淀承诺不认；无涉及也显式记行，不静默跳过）
+   - 子代理返回的待确认点/遗留风险已逐条处置并记 `.claude/specs/decisions.md`（能自主定的已直接定并记理由/回退）；确实需要用户拍板且未解决的项已停下问用户、未宣称交付
    - 拿不准的点全在待确认点里，无臆造
 8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
-9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、待确认点、置信度。
+9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、**决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」，不说已交付**、置信度。
+
+## 决策与风险处理（每次 Agent 返回后必做）
+
+子代理只负责报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
+
+- **能自主决定的** → 直接定，记一行到 `.claude/specs/decisions.md`（按 specId 分组）：`- 决定：<结论>（理由：<一句>；回退：<一句>）`
+- **需要用户拍板的** → 一次汇总问清（不逐条打断）；敏感/不可逆项（支付/资金、鉴权/权限、DB migration、依赖升级、删改公共 API、部署/删除）必须问，不默认放行。
+- **遗留风险** → 记一行：`- 风险：<一句>（影响：<面>；回退：<一句>）`，交付汇总里告知。
+- **有确实需要用户拍板且未解决的项** → 不宣称交付；汇总单列「待你确认」并说明为什么必须你定。其余能自主定的主会话直接定、不阻塞。用户明确说「按你的建议走」→ 按建议执行，记一行「用户授权」。
+- 台账保持简短：一条一行，不写长篇；已拍板项补一句结论即可。
 
 ## 相关
 

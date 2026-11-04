@@ -30,6 +30,8 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 指令由 ainmm 观测 mod 解析后落任务台账（token 三维归集与按任务找回会话用，技术锚点见 `ainmm:ainmm-observation`）；指令失败静默、不阻塞交付链。
 
+**决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按 specId 分组；旧 `.claude/specs/<specId>/pending.md` 读入并并入后删除）。此后每次 Agent 返回，先按下方「决策与风险处理」逐条处置，再进下一步。
+
 **前置校验**：需规是否已过 product-reviewer 评审（含业务规则四查）——有评审 verdict 痕迹则过；外部来的需规无评审痕迹 → 先调 `agile-dev:product-reviewer` 补一轮评审（FAIL 喂回修复重审，同 design 命令返工环，最多 2 轮仍 FAIL 停下问用户），过了才进技术方案。
 
 ### 1. architect：技术方案（Agent 调 agile-dev:architect）
@@ -38,7 +40,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 出**技术 spec**（每 story 必产、落 `docs/spec/story-<specId>.md`）：**自包含详细设计**（规约见 `ainmm:ainmm-knowledge` 的 agile-docs-layout「技术 spec 产出规约」）——核心链路叙述自包含（编排顺序/失败分支/状态转换讲完整）、复杂链路（跨层 ≥3 跳/异步/状态机/跨域）配时序图或状态表，字段级才引用知识库路径；分层落位 / 契约与模型引用 / 技术决策一行一项自包含（结论+理由+被否备选） / 前后端分工，按需附呈现详设附录节。**flows**：域级多 story 共享的关键链路命中触发规则 → 设计稿时序图落 `docs/flows/`。**全局架构篇**（`docs/architecture/`）有则令其对齐，缺失则令其按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产（业务全景 + 技术标准）。
 
-返回：spec 全文（可整体落盘）+ flows 设计稿（命中时）+（缺失时）全局篇全文 + 待确认点。spec 内的业务规则开放点（若有）→ 问用户确认后再进编码，不臆造。**待确认点不进 docs/**——落工作空间 `.claude/specs/<specId>/pending.md`，编码前必须清零。
+返回：spec 全文（可整体落盘）+ flows 设计稿（命中时）+（缺失时）全局篇全文 + 待确认点/遗留风险。**待确认点与风险不进 docs/**——由主会话按「决策与风险处理」逐条处置：能自主定的直接定并记台账（理由+回退），业务规则/产品语义开放点等确实必须用户拍的汇总问清；进入编码前每条都必须已处置，不留无人管的条目。
 
 **图谱投喂（CRG 已接入项目，派 architect 前主会话先跑）**：项目 `.claude/rules/code-exploration.md` 存在（repo_root 速查表）→ 主会话先 ToolSearch 载入 `mcp__code-review-graph` 工具（deferred 不在直接可调列表，`select:` 工具名），跑 `get_minimal_context_tool(task="<specId> 技术方案", repo_root=...)` + `detect_changes_tool(repo_root=...)`，结果摘要 + repo_root 随 prompt 传给 architect——图谱先行，不空手 Grep。未接入项目按 agent 侧降级走，不阻塞。
 
@@ -48,7 +50,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 - **知识产物同批落盘（spec 是交付件不是沉淀，与 spec 同批落、不排期）**：architect 返回的领域模型 → 项目地图声明的域知识载体（`docs/domain/` 等）、契约设计期全文 → 契约载体（`docs/services/` 或等价）、数据模型知识文档 → 数据模型载体（`docs/data-model/` 或等价；DDL 全文走工程侧）——落点以 `.claude/rules/docs-convention.md`/AGENTS.md 目录段为准（目录未建落盘即建 + README 索引行）；**文件名 = 内容语义**（域/主题/story 标识），禁里程碑/版本标签（`mvp-v1.md` 这类）
 - （命中时）flows 设计稿 → `docs/flows/<链路名>.md` + README 索引行（目录未建落盘即建）
 - （缺失时）全局篇全文 → `docs/architecture/`（目录未建则首篇落盘即建）
-- **待确认点 → `.claude/specs/<specId>/pending.md`**（开放点清单，不进 docs/）——拍板后结论折进归属载体（域语义→契约卡片/数据形态→data-model/横切→全局篇或 ADR）条目即删
+- **待确认点/遗留风险 → `.claude/specs/decisions.md`**（按 specId 分组，一条一行，不进 docs/）——主会话自主决定的记「结论+理由+回退」；要用户拍板的汇总问；拍板后结论折进归属载体（域语义→契约卡片/数据形态→data-model/横切→全局篇或 ADR），台账补一句结论
 - 过程产物（tasks/review/test）→ `.claude/specs/<specId>/`（工作空间，不进 docs/）
 
 ### 3. 编码：java/python/react/vue-developer（Agent 调，按 --stack）
@@ -98,7 +100,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 - **回写需求状态**：按本轮产物推导并回写 epic `_index.md` 三态——编码已动 → 「实现中」；product-spec-reviewer PASS + code-reviewer PASS（block 已清）+ qa Gate4 全绿 + test-coverage.md 落盘 → 「已实现」。状态锚定客观事实，原状态留 git 历史；项目无 requirements 体系则跳过。
 - **现场清理**：清点本轮产出的废弃物，列清单征用户确认后清理——未进最终 diff 的调试/试验文件与临时脚本、备份副本、被替换的旧版 spec 附录或作废段落、方案调整后已失准的过期文档。代码废弃物可借 CRG 影响面 / LSP 未引用检测辅助识别，文档废弃物对照最终 spec 逐段核。先列后删（删除是敏感操作），拿不准是否废弃的列待确认点，不擅自删；无废弃物也显式记一行「无清理项」。
-- **产物退役仪式（知识库防污染收尾，与现场清理并行）**：①**过程态出 docs**——待确认处置/批次计划/决策前调研基线从知识文档清出或删（git 留底），知识文档零「待确认」字样；**pending 清零对账**——`.claude/specs/<specId>/pending.md` 逐条核：已拍板的折进归属载体（域语义→契约语义卡片/数据形态→data-model 决策节/横切→全局篇或 ADR）后条目删，仍未决的产品级开放题转 `docs/backlog/`、实现细节级删；②**flows 校准**——本轮触达的链路设计稿按码校准（类名/配置/分支核对）翻「已校准（日期）」，欠账链路在交付汇总显式列出；③**契约蒸馏**——实现后字段级以代码/OpenAPI 为准，本轮触达的契约文档瘦身（规则见 `java:java-api-design` 契约产出物组织节）；④**取舍理由蒸馏**——spec 里值得长期记的取舍按去向分账落位（规约同 agile-docs-layout「技术 spec 产出规约」技术决策节）；⑤**知识库正向对账**——本轮产出该沉的知识（决策/概念/领域规则/机制详设/契约/数据结构）逐项核已落归属载体（分流判据同 agile-docs-layout「产出按载体分流」），锁在 spec/全局篇单体里的搬移归位、「本文件已承担后续补产」式排期承诺不认，地图声明了却空转的知识目录如实列出。仪式各项无涉及也显式记一行，不静默跳过。
+- **产物退役仪式（知识库防污染收尾，与现场清理并行）**：①**过程态出 docs**——待确认处置/批次计划/决策前调研基线从知识文档清出或删（git 留底），知识文档零「待确认」字样；**台账对账**——`.claude/specs/decisions.md` 中本 specId 的条目逐条核：已拍板的折进归属载体（域语义→契约语义卡片/数据形态→data-model 决策节/横切→全局篇或 ADR）后补一句结论，仍未决的产品级开放题转 `docs/backlog/`、实现细节级删；②**flows 校准**——本轮触达的链路设计稿按码校准（类名/配置/分支核对）翻「已校准（日期）」，欠账链路在交付汇总显式列出；③**契约蒸馏**——实现后字段级以代码/OpenAPI 为准，本轮触达的契约文档瘦身（规则见 `java:java-api-design` 契约产出物组织节）；④**取舍理由蒸馏**——spec 里值得长期记的取舍按去向分账落位（规约同 agile-docs-layout「技术 spec 产出规约」技术决策节）；⑤**知识库正向对账**——本轮产出该沉的知识（决策/概念/领域规则/机制详设/契约/数据结构）逐项核已落归属载体（分流判据同 agile-docs-layout「产出按载体分流」），锁在 spec/全局篇单体里的搬移归位、「本文件已承担后续补产」式排期承诺不认，地图声明了却空转的知识目录如实列出。仪式各项无涉及也显式记一行，不静默跳过。
 - **任务结项**：
 
 ```bash
@@ -107,7 +109,7 @@ echo "ainmm-task-register end <specId>"
 
 - **知识沉淀判断（Self-Improving 收尾）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节按 Red Flags 退回重报）；②你自己在编排全程的第一手观察（用户对编排的纠正、门控轮次与返工升级原因、Gate 报错与证伪路径、技术决策依据）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程）判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上列事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
 
-各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / qa 的 verdict）+ 补测结果（--test 时：各类型补测条数 / 闭合轮次 / 不适用类型及原因）+ 落盘路径清单（区分文档库 / 工作空间）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ 遗留事项。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
+各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / qa 的 verdict）+ 补测结果（--test 时：各类型补测条数 / 闭合轮次 / 不适用类型及原因）+ 落盘路径清单（区分文档库 / 工作空间）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），并给台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」，不说已交付**。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
 
 **风险分级人审（按改动内容定档，不按提出人）**：自动化门全绿后按改动触达面定档——
 
@@ -115,6 +117,16 @@ echo "ainmm-task-register end <specId>"
 - **低风险（门全绿即过，汇总告知）**：纯新增文件、文案/样式、配置新增、内部工具调整。
 
 敏感路径改动即使全绿也**停下来等用户拍板**，不默认放行。
+
+## 决策与风险处理（每次 Agent 返回后必做）
+
+子代理只负责报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
+
+- **能自主决定的** → 直接定，记一行到 `.claude/specs/decisions.md`（按 specId 分组）：`- 决定：<结论>（理由：<一句>；回退：<一句>）`
+- **需要用户拍板的** → 一次汇总问清（不逐条打断）；敏感/不可逆项（支付/资金、鉴权/权限、DB migration、依赖升级、删改公共 API、部署/删除）必须问，不默认放行。
+- **遗留风险** → 记一行：`- 风险：<一句>（影响：<面>；回退：<一句>）`，交付汇总里告知。
+- **有确实需要用户拍板且未解决的项** → 不宣称交付；汇总单列「待你确认」并说明为什么必须你定。其余能自主定的主会话直接定、不阻塞。用户明确说「按你的建议走」→ 按建议执行，记一行「用户授权」。
+- 台账保持简短：一条一行，不写长篇；已拍板项补一句结论即可。
 
 ## 执行规则
 
@@ -137,6 +149,8 @@ echo "ainmm-task-register end <specId>"
 - 修复后不重审直接进下一阶段
 - 同一问题返工超 3 轮还在烧轮次、不升级问用户
 - 敏感路径改动门全绿后不等用户确认就算交付
+- 子代理返回的待确认点/遗留风险未逐条处置（漏读、只挑容易的、攒到收尾），或台账有未处置项 / 确实需用户拍板且未解决的项却进下一阶段或宣称交付
+- 自主决定没记理由与回退，或交付汇总缺「决策与风险」清单
 - 收尾跳过知识沉淀判断（状态回写/结项做了、沉淀没判，或不判就静默略过），或 agent 报告缺「学习事件候选」末节未退回重报
 - 收尾跳过现场清理（调试/试验废弃物未清点征确认就交付）
 - 收尾跳过产物退役仪式（过程态滞留知识库/pending 未对账清零/flows 欠校准不显式列出/契约文档未蒸馏/正向对账没跑——该沉淀的知识锁在 spec 或单体文件里未搬移归位），或待确认点写进了 docs/ 知识文档
