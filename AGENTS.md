@@ -30,7 +30,7 @@ nexusops-plugins/
 ## 架构：三层设计（对应端到端交付 2.0）
 
 - **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:update`/`:doctor` 命令 + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
-- **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / autotest（pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合） / code-review / tdd / product-design / jacoco（覆盖率采集专项） / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
+- **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / autotest（pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合） / performance（跨栈通用：k6 负载 + 前端 Lighthouse CI + 判定与基线；栈专项取证分布在各栈插件） / code-review / tdd / product-design / jacoco（覆盖率采集专项） / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
 - **敏捷交付命令（`agile-dev`）**：command 编排（design/dev/director）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
 ## 插件形态与选型

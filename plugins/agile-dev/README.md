@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（门控同 design/dev），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
-| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan → 前后端编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门；`--test` 加测试补全——qa 一体补测（单元/接口/UI/BDD e2e 分层：设计+落码+自验）+ Gate4 收口） |
+| [/agile-dev:dev](commands/dev.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan（含性能目标与热点路径）→ 前后端编码（每批跑 Gate + 性能影响评估）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门；有性能目标补 Gate5；`--test` 加测试补全——qa 一体补测（单元/接口/UI/BDD e2e 分层：设计+落码+自验）+ Gate4 收口） |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
@@ -37,16 +37,16 @@
 | [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 用户视角梳理、交互设计、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
 | [uiux-reviewer](agents/uiux-reviewer.md) | UI/UX 评审员（双模式） | `@agile-dev:uiux-reviewer` | ①视觉评审：五维加权评分（视觉层级/一致性/排版留白/色彩/可访问性视觉层，识图）+ 设计还原度双图对比 + 可执行建议（px/色值/对比度）；②a11y 深审：WCAG 2.2 A/AA POUR 逐条 + 键盘/读屏走查 + 组件级改法（按 `a11y:a11y-audit-method` 清单执行） |
-| [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 纯做架构：技术方案、API 契约、数据模型、技术决策、架构一致性 + 前后端分工建议（前置：需规已过 product-reviewer 评审） |
-| [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate |
-| [python-developer](agents/python-developer.md) | 后端开发工程师（Python/FastAPI） | `@agile-dev:python-developer` | FastAPI 分层（api/service/repository/models/clients）+ pydantic 边界模型 + API 契约 + SQLAlchemy/Alembic + 异步正确性 + 可观测，每批跑 Python Gate |
-| [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate |
-| [vue-developer](agents/vue-developer.md) | 前端开发工程师（Vue） | `@agile-dev:vue-developer` | Vue 3 组合式 API 组件/页面/交互 + 状态管理（Pinia）+ 可访问性 + 响应式，每批跑前端 Gate |
+| [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 纯做架构：技术方案、API 契约、数据模型、技术决策、架构一致性 + **性能目标与热点路径** + 前后端分工建议（前置：需规已过 product-reviewer 评审） |
+| [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate + 性能影响评估 |
+| [python-developer](agents/python-developer.md) | 后端开发工程师（Python/FastAPI） | `@agile-dev:python-developer` | FastAPI 分层（api/service/repository/models/clients）+ pydantic 边界模型 + API 契约 + SQLAlchemy/Alembic + 异步正确性 + 可观测，每批跑 Python Gate + 性能影响评估 |
+| [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
+| [vue-developer](agents/vue-developer.md) | 前端开发工程师（Vue） | `@agile-dev:vue-developer` | Vue 3 组合式 API 组件/页面/交互 + 状态管理（Pinia）+ 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
 | [security-tester](agents/security-tester.md) | 安全测试工程师 | `@agile-dev:security-tester` | 高频例行安全核验（自家项目）：安全验收、安全 AC 核对、越权抽查（双账号法）、修复后回归、漏扫结果甄别；攻击性渗透归 security:pentester |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
-| [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量。两段式评审第二段（工程质量） |
-| [qa](agents/qa.md) | QA 工程师 | `@agile-dev:qa` | AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层），全程遵循 autotest-loop 机制（判层/双链口径/ROI/防退化门）、跑 pytest（Gate4） |
+| [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 性能证据核对（性能敏感 diff 必须有结论/证据）。两段式评审第二段（工程质量） |
+| [qa](agents/qa.md) | QA 工程师 | `@agile-dev:qa` | AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层），全程遵循 autotest-loop 机制（判层/双链口径/ROI/防退化门）、跑 pytest（Gate4）；有性能目标时执行 Gate5（k6/JMH/Lighthouse/EXPLAIN） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
 ## 用法
@@ -83,6 +83,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **安全三角色分工**：写安全代码/修漏洞归 security-developer（必载 `security:secure-coding-method` 防御清单）；例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security-tester；攻击性渗透/完整复验归 security:pentester（security 插件，交付链外专项、授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security-tester、完整复验归 security:pentester。code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
+- **性能四层分工**：architect 在 spec 定性能目标与热点路径（不自行拍目标）/ developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理 / qa 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`）/ code-reviewer 核性能结论与验证证据是否成立。编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
 - **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ qa（覆盖）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
 

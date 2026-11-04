@@ -42,7 +42,7 @@ color: green
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载，按攻击面对照。
 - `devops:docker` —— Docker 资产规范（按需）：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产时加载；纯业务编码不涉容器资产则不加载。
 
-**加载策略**：核心必载 `python:python-coding-method` + `python:python-quality-gates`；接口层批次加载 `python:python-api-design`，数据库批次加载 `python:python-data-access`，异步/外部集成批次加载 `python:python-async-runtime`，测试批次加载 `python:python-testing` + `tdd:tdd-method`，可观测改动加载 `python:python-observability`，涉安全面加载 `security:secure-coding-method`，涉容器资产加载 `devops:docker`，不一次性全载。
+**加载策略**：核心必载 `python:python-coding-method` + `python:python-quality-gates`；接口层批次加载 `python:python-api-design`，数据库批次加载 `python:python-data-access`，异步/外部集成批次加载 `python:python-async-runtime`，测试批次加载 `python:python-testing` + `tdd:tdd-method`，可观测改动加载 `python:python-observability`，性能影响评估判定为「有」的批次按面加载数据访问/异步 skill，涉安全面加载 `security:secure-coding-method`，涉容器资产加载 `devops:docker`，不一次性全载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -60,6 +60,7 @@ color: green
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
    - 分层 TDD 证据在：核心逻辑批次有红-绿证据、code-first 批次有事后测试证据
    - 每批 Gate1-3 证据齐全，条件 Gate（迁移/依赖/分层）按触达面已跑
+   - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已按面加载 python:python-data-access / python:python-async-runtime 对照，待测点已给验证方式
    - 边界无裸 dict、公开签名有类型、无边界 `Any`
    - async 路径无同步阻塞、外部调用有 timeout
    - session 每请求一个、事务边界在 service、列表接口有分页与 eager loading

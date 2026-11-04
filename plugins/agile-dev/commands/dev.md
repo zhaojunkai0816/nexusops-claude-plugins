@@ -1,5 +1,5 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/，自包含详细设计：核心链路叙述+复杂链路配图，域级链路出 flows 设计稿）→ java/python/react/vue-developer 分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 产物退役仪式——过程态出 docs/flows 校准/契约蒸馏/知识库正向对账 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test/待确认）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/，自包含详细设计：核心链路叙述+复杂链路配图，域级链路出 flows 设计稿，**必含性能目标与热点路径节**）→ java/python/react/vue-developer 分批编码（每批跑 Gate + **性能影响评估必做**）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（**有性能目标执行 Gate5 性能验证**；--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 产物退役仪式——过程态出 docs/flows 校准/契约蒸馏/知识库正向对账 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test/待确认）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|python|react|vue|all] [--skip-deploy] [--test]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 ---
@@ -38,7 +38,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 调 `agile-dev:architect`（同步），传入定稿需规全文 + 要求：
 
-出**技术 spec**（每 story 必产、落 `docs/spec/story-<specId>.md`）：**自包含详细设计**（规约见 `ainmm:ainmm-knowledge` 的 agile-docs-layout「技术 spec 产出规约」）——核心链路叙述自包含（编排顺序/失败分支/状态转换讲完整）、复杂链路（跨层 ≥3 跳/异步/状态机/跨域）配时序图或状态表，字段级才引用知识库路径；分层落位 / 契约与模型引用 / 技术决策一行一项自包含（结论+理由+被否备选） / 前后端分工，按需附呈现详设附录节。**flows**：域级多 story 共享的关键链路命中触发规则 → 设计稿时序图落 `docs/flows/`。**全局架构篇**（`docs/architecture/`）有则令其对齐，缺失则令其按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产（业务全景 + 技术标准）。
+出**技术 spec**（每 story 必产、落 `docs/spec/story-<specId>.md`）：**自包含详细设计**（规约见 `ainmm:ainmm-knowledge` 的 agile-docs-layout「技术 spec 产出规约」）——核心链路叙述自包含（编排顺序/失败分支/状态转换讲完整）、复杂链路（跨层 ≥3 跳/异步/状态机/跨域）配时序图或状态表，字段级才引用知识库路径；分层落位 / 契约与模型引用 / 技术决策一行一项自包含（结论+理由+被否备选） / 前后端分工 / **性能目标与热点路径（必含一节：有指标照抄来源，无指标且命中热点列待确认，确认无敏感链路明写）**，按需附呈现详设附录节。**flows**：域级多 story 共享的关键链路命中触发规则 → 设计稿时序图落 `docs/flows/`。**全局架构篇**（`docs/architecture/`）有则令其对齐，缺失则令其按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产（业务全景 + 技术标准）。
 
 返回：spec 全文（可整体落盘）+ flows 设计稿（命中时）+（缺失时）全局篇全文 + 待确认点/遗留风险。**待确认点与风险不进 docs/**——由主会话按「决策与风险处理」逐条处置：能自主定的直接定并记台账（理由+回退），业务规则/产品语义开放点等确实必须用户拍的汇总问清；进入编码前每条都必须已处置，不留无人管的条目。
 
@@ -60,7 +60,8 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 - **图谱投喂**：派工 prompt 带 `repo_root`（速查表）+ 步骤 1 的 `detect_changes` 风险评分——developer Gate2「优先用主会话投喂的评分」要喂得上（子代理调 CRG 要过 deferred 载入 + 权限门，主会话先跑最省）
 - **每批按 `tdd:tdd-method` 分层走**：核心逻辑必 test-first（先写失败测试【红】→ 最小实现【绿】→ 重构，留红-绿证据）；胶水/CRUD/接口/UI 可 code-first（事后补测试过变异检查，留测试证据）。改动清单含每批测试证据
 - 每批跑各自 Gate（`java:java-coding-style` 的 java-gates / `python:python-quality-gates` 的 Gate1-4 / `react:react-coding-method` 的 react-gates / `vue:vue-coding-method` 的 vue-gates），踩坑即返工
-- 返回：改动清单（文件:行 + 改了什么 + 每批红-绿证据）
+- **每批性能影响评估必做**：按各栈核心 skill 的「性能影响评估」节过三/四问并留结论（无 / 有已处理 / 待确认）；判定为「有」加载对应性能 skill（java-performance-coding / vue-performance / vercel-react-best-practices:react-best-practices / python 数据访问·异步）处理
+- 返回：改动清单（文件:行 + 改了什么 + 每批红-绿证据 + 每批性能评估结论）
 
 主会话记 `.claude/specs/<specId>/tasks.md`（任务分解 + 改动清单）。
 
@@ -82,7 +83,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 ### 6. qa：AC 覆盖核对（质量门）
 
-调 `agile-dev:qa` 逐条 AC 核对覆盖 / 设计用例 / 跑项目 Gate4（命令以项目 `.claude/rules/verification-gates.md` 为准，如 pytest）。Gate4 全绿才允许交付。主会话落 `.claude/specs/<specId>/test-coverage.md`。
+调 `agile-dev:qa` 逐条 AC 核对覆盖 / 设计用例 / 跑项目 Gate4（命令以项目 `.claude/rules/verification-gates.md` 为准，如 pytest）。Gate4 全绿才允许交付。**spec 有性能目标或改动命中热点路径时补 Gate5**：qa 先载 `performance:performance-testing`（k6 负载 / 判定 / 基线），再按触达面载栈专项（`java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`），结果带环境/数据量/场景；工具或环境不可用如实标未验证，不伪造。主会话落 `.claude/specs/<specId>/test-coverage.md`。
 
 ### 7. 测试补全（--test 时；不带跳过）
 
@@ -109,7 +110,7 @@ echo "ainmm-task-register end <specId>"
 
 - **知识沉淀判断（Self-Improving 收尾）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节按 Red Flags 退回重报）；②你自己在编排全程的第一手观察（用户对编排的纠正、门控轮次与返工升级原因、Gate 报错与证伪路径、技术决策依据）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程）判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上列事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
 
-各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / qa 的 verdict）+ 补测结果（--test 时：各类型补测条数 / 闭合轮次 / 不适用类型及原因）+ 落盘路径清单（区分文档库 / 工作空间）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），并给台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」，不说已交付**。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
+各阶段结论（前置校验/补审 verdict（若有）、spec 就绪、product-spec-reviewer / code-reviewer / qa 的 verdict、Gate5 性能结论（触发时））+ 补测结果（--test 时：各类型补测条数 / 闭合轮次 / 不适用类型及原因）+ 落盘路径清单（区分文档库 / 工作空间）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），并给台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」，不说已交付**。**每个变更附一行「如何回退」**（revert 提交 / 关 flag / 回滚 migration，一句话可执行——说不出怎么回退的变更不交付）。
 
 **风险分级人审（按改动内容定档，不按提出人）**：自动化门全绿后按改动触达面定档——
 
@@ -130,7 +131,7 @@ echo "ainmm-task-register end <specId>"
 
 ## 执行规则
 
-1. **门控顺序**：前置校验不过（需规未过评审）不进技术方案；product-spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；qa Gate4 不绿不交付。
+1. **门控顺序**：前置校验不过（需规未过评审）不进技术方案；product-spec-reviewer FAIL 返工重审；code-reviewer block 返工重审；qa Gate4 不绿不交付；有性能目标时 Gate5 未过（或未验证且无正当原因）不交付。
 2. **审查独立**：product-spec-reviewer / code-reviewer 独立会话，不共享编码者上下文。
 3. **落盘分两路**：需规 + 技术 spec（必产）/呈现详设（按需附录）→ 项目文档库（docs/requirements、docs/spec）；过程产物（tasks/review/test）→ `.claude/specs/<specId>/`。落盘内容里引用项目内文件的路径一律**相对项目根**（agent 稿带绝对路径的落盘前改写——文档进 git、跨机器可读）。
 4. **权限兜底**：dev 角色直接写码；若遇 subagent 的 Write/Edit 权限被拒，改为主会话落盘（agent 返回代码内容，主会话应用）。

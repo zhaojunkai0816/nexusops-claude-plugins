@@ -43,9 +43,22 @@
 
 需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。**若项目有网关，网关是唯一入口**：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）见 `autotest:pytest-api-autotest`。
 
+## Gate 5 — 性能（条件门）
+
+**触发条件**（满足任一即做，不是每次改代码都跑）：spec/需求有性能目标（P95/QPS/并发数/首屏指标）；改动命中热点路径（高频接口、大表查询、批量导入、首屏渲染、高频交互）。
+
+最低门槛：
+
+- 同一场景、同一环境、同一数据量可复现；结论必须带**环境 + 数据量 + 场景**三要素。
+- 有目标：P95 ≤ 目标、错误率 < 1%、吞吐 ≥ 目标。
+- 无目标：有基线且不比基线退化 > 10%；无基线先建基线，本次标「基线建立」，不宣告通过。
+- 手段：接口/服务负载默认 **k6**（场景脚本进仓库、thresholds 超阈值退出码 99，CI 可直接判红）；按验证面加载栈专项——Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）、Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）、前端指标 `performance:web-performance-testing`（Lighthouse CI / bundle / Profiler）、SQL 执行计划 `db:db-performance-testing`（EXPLAIN / 慢查询，在生产量级数据上测）。通用场景、判定与基线见 `performance:performance-testing`。
+- 不触发或项目无压测条件 → 交付证据中如实标「未做性能验证 + 原因」，不阻塞、不伪造数据。
+
 ## 默认改动后的最小验证集
 
 - 纯后端：Gate0（pre-commit 自动）→ Gate1（Java `mvn compile` / Python `ruff + mypy`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（Java `mvn test` / Python `pytest`）
 - 纯前端：Gate0（pre-commit 自动）→ Gate1（`type-check` + `lint`）→ Gate2（图谱 + 组织自检）→ 涉及交互则可视化验证
 - 跨端 / 接口变更：补 Gate4（pytest 对应 marker）
+- 命中性能触发条件：补 Gate5（按验证面：k6 负载 / Java JMH / Python profiling / 前端 Lighthouse CI / DB EXPLAIN，目标或基线 + 三要素证据）
 - 改项目 base（若有）：先 `install` base，再验依赖它的服务

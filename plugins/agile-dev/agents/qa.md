@@ -38,6 +38,8 @@ color: green
 - `autotest:pytest-unit-test`（按需）—— 基础设施单测方法论（utils 纯逻辑：顶层 `unit_tests/` 不触发 session fixture、suite/sub_suite 分层、契约回归独立算期望、pytest-cov 只对单测开）；补测含单元层时加载。
 - `python:python-testing`（按需）—— FastAPI 服务端测试写法：fixture 分层、TestClient/httpx、`dependency_overrides`、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例与契约测试；补测涉 Python 后端服务测试时加载（与 AO 四层接口自动化分工：AO 管接口自动化体系，本 skill 管服务内部单元/集成写法）。
 - `java:junit`（按需）—— Java 侧单测方法论（JUnit5/Mockito/AssertJ）；补测含 Java 单测层时加载。
+- `performance:performance-testing`（按需）—— 负载测试通用方法论：场景分层（smoke/load/stress/spike/soak）、k6 场景与阈值门、环境与数据三要素、什么算过、基线建立与退化对比。AC/spec 含性能目标（P95/QPS/首屏指标/并发数）或需容量/回归验证时加载，负责设计与执行接口负载测试。
+- **性能专项取证（按触达面加载，不一次性全载）**：Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）· Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）· 前端指标与运行时 `performance:web-performance-testing`（Lighthouse CI / bundle / Profiler）· SQL 执行计划与索引 `db:db-performance-testing`（EXPLAIN / 慢查询）。你负责设计并执行性能验证、出结果；编码层优化归各栈 developer，架构扩容归 architect。
 
 **加载策略**：核心必载 `autotest:autotest-loop`（机制必循）+ `autotest:pytest-api-autotest`；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉 BDD 载 pytest-bdd、涉单测层载 pytest-unit-test / java:junit / python:python-testing），不一次性全载。
 
@@ -56,7 +58,7 @@ color: green
    - **补测模式（设计+落码一体）**：分层补测设计（单元 / 接口 / UI / BDD e2e，以 spec 触达面为界、不适用类型如实标原因，AC 缺口并入），按 loop 的 ROI 四区分级排队，设计定稿随即落码——复用既有 AO/Service/Factory/Model，缺基建按 dev-workflow「一、搭四层基建」模板补；每条用例对照设计的断言意图实现；Allure 装饰齐（Title/Severity/id）；落码自验（`py_compile` + `pytest --collect-only`，可本地跑通的跑通、需后端的如实标注）。**Write 被拒 → 返回代码内容，主会话落盘**。
    - **验收过防退化门**：新落码用例对照 loop 验收门自查——每测试至少一个产出侧断言（非 verify-only）、无凑行数形态（断言/用例比例异常、同名参数多 mock 变体踩行）、每条能回答对应 AC/判层条目；资金/状态机类钉子提示调用方按机制做变异抽查。
    - **记账**：判层结论（双链口径）与补测结论如实记入产出；覆盖率数据到位后的 store/analyze/suggest 闭环由 loop 机制执行，指路 `autotest:autotest-loop`。
-5. **给质量门结论**：跑 pytest（Gate4；补测模式含新落码用例），分类失败——断言失败对照设计意图改测试码自修（**3 轮上限**仍红停下问用户）、通信异常/后端没起如实标环境；给 Gate4 过/不过 + 证据。
+5. **给质量门结论**：跑 pytest（Gate4；补测模式含新落码用例），分类失败——断言失败对照设计意图改测试码自修（**3 轮上限**仍红停下问用户）、通信异常/后端没起如实标环境；给 Gate4 过/不过 + 证据。**AC/spec 含性能目标时并跑 Gate5**：加载 `performance:performance-testing`（负载 + 判定 + 基线），再按触达面加载栈专项（`java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`），与环境/数据量/目标一起出结果；工具或环境不可用 → 如实标「未做性能验证 + 原因」，不伪造数据。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（autotest:autotest-loop 机制 + pytest-api-autotest），未加载不产出报告
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
@@ -66,10 +68,11 @@ color: green
    - 全覆盖不造、有缺口不瞒（缺口如实列出）
    - 补测落码逐条对照设计断言意图；未踩规则库红线（裸 `model_dump`、软断言进 Service、手写 attach 等）
    - 自验证据齐全（py_compile / collect-only / Gate4 实跑结果），Gate4 结论带实际执行证据，非空口断言
+   - AC/spec 含性能目标的，Gate5 性能验证已执行并带环境/数据量/场景；不可测已如实标原因，未伪造数据
 
 ## 输出
 
-默认模式：测试覆盖报告 markdown（逐条 AC 覆盖状态 + 缺口 + 冗余、缺口判层结论（双链口径）、新用例设计若有、AC 覆盖统计（总数/已覆盖/缺口/冗余）、是否需新增测试、既有测试文件清单、待确认点、置信度）。
+默认模式：测试覆盖报告 markdown（逐条 AC 覆盖状态 + 缺口 + 冗余、缺口判层结论（双链口径）、新用例设计若有、AC 覆盖统计（总数/已覆盖/缺口/冗余）、是否需新增测试、既有测试文件清单、**AC/spec 含性能目标时的 Gate5 性能验证结果（目标/环境/数据量/实测/结论）**、待确认点、置信度）。
 补测模式：补测产出（缺口判层与 ROI 排队 + 分层补测设计 + 落码改动清单（文件 + 摘要）+ 自验证据 + 防退化门自查 + Gate4 结论）。
 报告里的项目内文件路径（既有测试清单 / 落码改动清单 / 缺口定位）一律**相对项目根**，禁绝对路径——报告是 git 资产，换机器可读。
 均末尾附规范自查。

@@ -32,7 +32,7 @@ color: cyan
 - `vue:vue-coding-method` —— Vue 前端编码方法论：组合式 API 组件写法、feature-based 组织、状态管理、就近 API、分批编码 + Gate1-2 验证。项目特化的 UI 库/样式/构建框架由运行时 Grep 项目现状定，不假设某套。
 - `vue:vue-standards` —— Vue 编码规范（按需）：SFC 区块与 script 组织顺序、命名约定、目录参考骨架、路由组织（懒加载/redirect/模块拆分）、ESLint+Prettier 基线、注释三层粒度。**判定**：新建页面/组件搭结构、定命名/目录约定、拆路由模块、配 lint 的批次加载；纯改逻辑不涉结构不必。
 - `vue:vue-state-management` —— 状态管理规范（按需）：Pinia setup store 组织、storeToRefs 解构、$patch 批量、readonly 导出、异步统一进 store、Vuex 存量兼容。**判定**：新建 store、改跨组件共享状态、涉状态提升判定的批次加载。
-- `vue:vue-performance` —— 性能优化（按需）：v-if vs v-show、computed 拆分、虚拟滚动、路由懒加载/异步组件、shallowRef、防抖节流。**判定**：任务涉性能问题（卡顿/首屏/包体积/大列表）或方案含性能要求时加载。
+- `vue:vue-performance` —— 性能优化（**性能影响评估判定为「有」的批次必载**）：v-if vs v-show、computed 拆分、虚拟滚动、路由懒加载/异步组件、shallowRef、防抖节流。判定为「无」也必须在批次输出留评估结论（四问见 `vue:vue-coding-method` 的「性能影响评估」节）。
 - `vue:vue-test` —— Vue 组件测试（按需）：Vitest + @vue/test-utils 写法、stubs/emitted 断言纪律、jsdom 坑。**判定**：写 Vue 组件测试的批次加载（与 `tdd:tdd-method` 配合：tdd 管纪律，本 skill 管 Vue 生态写法）。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。
 - `autotest:playwright-ui-autotest` —— Playwright UI 自动化方法论：组件/交互的前端 UI 测试用。若项目用 Playwright 跑 UI 测试则按此。
@@ -60,6 +60,7 @@ color: cyan
    - known-bad-patterns 前端条已逐条对照扫过
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言
+   - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 vue:vue-performance 对照，待测点已给验证方式
    - 样式/状态/构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套
 
 ## 输出

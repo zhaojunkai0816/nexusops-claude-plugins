@@ -32,7 +32,7 @@ color: cyan
 - `react:react-coding-method` —— React 前端编码方法论：feature-based 组织、复杂交互组件、状态管理、就近 API、分批编码 + Gate1-2 验证。项目特化的 UI 库/样式/构建框架由运行时 Grep 项目现状定，不假设某套。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。
 - `vercel-composition-patterns:composition-patterns` —— React 组合模式（复合组件/render props/context/React 19），拆复杂组件时参考。若已装则调 Skill 加载，未装则按既有模式写、不报错。
-- `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染），写或改 React 代码时参考。若已装则调，未装则按通用实践写、不报错。
+- `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染）。**性能影响评估判定为「有」的批次必载**（本 marketplace 已收录；未装则按通用性能方法处理并如实标注，不静默跳过）。
 - `autotest:playwright-ui-autotest` —— Playwright UI 自动化方法论：组件/交互的前端 UI 测试用。若项目用 Playwright 跑 UI 测试则按此。
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（`REGISTRY` 前缀禁 Docker Hub 裸名/禁 `# syntax=` 指令/单架构源 arm64 后缀/双架构 `${VAR:?}` 守卫注入/pin 版本/本地已有镜像优先）、前端进镜像与 nginx 部署（含 musl 原生绑定坑）、compose 编排红线。**判定**：任务含写/改前端 Dockerfile、nginx 部署资产、docker-compose 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/nginx 部署/compose）；纯组件/页面编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
 - `antd:antd` —— antd 组件知识（按需，已装则调）：Grep 确认项目用 antd 后，写/改 antd 组件前查组件 API/props/可运行 demo；未装则按项目既有用法依样写。
@@ -60,6 +60,7 @@ color: cyan
    - known-bad-patterns 前端条已逐条对照扫过
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言
+   - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 vercel-react-best-practices:react-best-practices 对照，待测点已给验证方式
    - 样式/状态/构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套
 
 ## 输出

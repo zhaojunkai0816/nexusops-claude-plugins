@@ -50,8 +50,24 @@ paths:
 1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check`（vue-tsc）+ `pnpm lint`）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
 3. **Gate3 注释门**：导出函数/composable/组件 props+emits 有 JSDoc；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号内容 + 完整 ID（禁裸 `AC5` / `§4.1` / 过程语言）——必覆盖对象全表查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节
+4. **性能影响评估（每批必做，不可跳过）**：见本节末。
 
 任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
+
+### 性能影响评估（每批必做）
+
+性能不是「页面卡了才管」的可选项。每批改动都必须回答四问并留结论，不允许「没想过」：
+
+1. **渲染放大**：这次改动会不会让高频交互（输入/滚动/拖拽/hover）触发大范围重渲染？computed 是否被拆到最小依赖？v-if/v-show 选对了吗？
+2. **列表与数据规模**：渲染的列表会到千条级吗？有无一次拉全量、缺分页、缺虚拟滚动、大对象进 `ref` 深层响应式追踪？
+3. **请求与响应式开销**：有无循环内请求、可并行却串行、重复请求未去重；大数组/大对象是否需要 `shallowRef`/`markRaw`？
+4. **包体积与加载**：路由是否懒加载、重组件是否异步、组件库是否按需引入？
+
+结论三态写进本批输出：`性能影响：无（理由） / 有（已按 X 处理） / 待确认（原因 + 待测点）`。
+
+- 判定为「有」→ 加载 `vue:vue-performance` 逐条对照处理。
+- 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / Vue DevTools 见 `performance:web-performance-testing`），不得默认无影响。
+- **评估必做 ≠ 微优化必做**：判定不是热点的，不做无度量支撑的微优化（可读性优先）；但「不做」是评估后的结论，不是跳过评估的理由。
 
 > 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。
 

@@ -33,6 +33,8 @@ color: orange
 
 **加载纪律（防凭记忆干活）**：①用到时加载，不预加载无关 skill；②加载即留痕——结论要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
+**性能影响评估（兜底编码任务必做）**：你兜底执行其他语言/脚本/配置类编码时，同样逐批过三问——放大效应（是否在请求/循环路径）、规模效应（数据量是否增长）、重复与远程成本（循环内 IO/重复计算）——结论三态写进产出（无/有已处理/待确认）。判定为「有」→ 有对应栈性能 skill 则加载，没有则按通用原则处理并标待确认，不默认无影响。
+
 **不凭记忆下结论**——以加载到的规则原文为准。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作方法

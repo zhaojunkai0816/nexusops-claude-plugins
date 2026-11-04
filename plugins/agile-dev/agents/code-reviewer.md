@@ -37,7 +37,8 @@ memory: project
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`（按需）—— Java 注释审查对照：diff 注释是否自包含（需求 ID 是否来自登记索引且内容在前、有无孤立 AC/章节号、有无「二轮/拍板/待确认」过程语言代替机制说明）、ADR/INV 编号是否单独承载信息、共享契约模块注释是否外溢域知识（注释追踪号纪律见其 `references/java-code-style.md`）。diff 新增/改动注释较多时加载。
-- **Java 专项纪律（按需，按 diff 触达面对应加载审查对照）**：日志面 `java:java-logging` / 校验面 `java:java-validation` / 错误响应面 `java:java-error-handling`（码表是否按限界上下文拆枚举、共享码表注释是否外溢 story/ADR/领域内部决策、内部技术分诊码是否混入 API 码表） / DAO 面 `java:mybatis` / 缓存面 `java:redis-cache` / 并发幂等面 `java:java-concurrency-guard` / 敏感数据面 `java:java-sensitive-data` / 性能面 `java:java-performance-coding`——SRE 视角点到的「日志规范/参数校验/安全」按触达面载对应 skill 对照，不凭记忆审。
+- **Java 专项纪律（按需，按 diff 触达面对应加载审查对照）**：日志面 `java:java-logging` / 校验面 `java:java-validation` / 错误响应面 `java:java-error-handling`（码表是否按限界上下文拆枚举、共享码表注释是否外溢 story/ADR/领域内部决策、内部技术分诊码是否混入 API 码表） / DAO 面 `java:mybatis` / 缓存面 `java:redis-cache` / 并发幂等面 `java:java-concurrency-guard` / 敏感数据面 `java:java-sensitive-data` / **性能面 `java:java-performance-coding`（diff 命中请求路径/循环/大数据量/高频创建时必载，不按「感觉」跳过）**——SRE 视角点到的「日志规范/参数校验/安全/性能」按触达面载对应 skill 对照，不凭记忆审。
+- `performance:performance-testing`（按需）—— 性能验证证据核对：spec 有性能目标或 diff 命中热点路径/大表查询/批量/首屏时加载，核对交付侧是否给出可成立的结果（环境 + 数据量 + 场景 + 基线/目标）；需要判断证据方法本身是否成立时，按面另载 `java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`。只核证据，不替开发做压测。
 - **Python 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/python-backend-review.md`（P0/P1/P2 审查信号），再按触达面加载——编码/分层面 `python:python-coding-method` / 工程门禁面 `python:python-quality-gates` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`——涉 Python 后端改动时按触达面加载，重点核 async 阻塞、N+1、事务边界、边界模型完整性、迁移评审、依赖准入。
 - **前端专项纪律（按需，按 diff 触达栈加载）**：React diff 查 `react:react-coding-method` 的 Gate3 注释门（`references/react-gates.md`）；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的 Gate3（`references/vue-gates.md`）——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
@@ -58,6 +59,7 @@ memory: project
    - 项目机制 rules（known-bad-patterns / verification-gates）已读；缺失已如实标待确认
    - 每条问题带 文件:行 + 违规 + 为什么 + 改法（无证据的猜测不列）
    - 测试质量维度已审（镜像断言/变化探测器/只测框架/断言与实现同源推导）
+   - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；spec 有性能目标时已核验证证据（环境 + 数据量 + 场景 + 目标/基线），未静默跳过
    - 敏感面 diff（八类：支付/鉴权/上传/外部调用/migration/CI/依赖升级/公共 API 删改）已载 security 清单审过
    - 报告开头有 finding 计数（零 finding 写 nothing to fix）；同类问题按类合并；pre-existing 单列未混入返工清单
    - 风格偏好类只标 suggestion，未混入 critical/important
