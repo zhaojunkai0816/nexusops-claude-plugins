@@ -115,4 +115,4 @@
 - SP5.7 虚拟 Monorepo 运行：AI 上下文从代码扩展到产品/设计/运维文档。
 - SP5.8 组织级 AI Native 能力：人员轮岗不影响 AI 协作能力，能力成为组织资产。
 
-> **落地参考**：把"经验沉淀"做成"飞轮反哺"（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形；完整观测闭环（Hook 采集 → 5 指标 → 观测报告 → 反馈调优）见 `ainmm:ainmm-observation` 的 [observation.md](../../ainmm-observation/references/observation.md)。
+> **落地参考**：把"经验沉淀"做成"飞轮反哺"（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形；完整观测闭环（Hook 采集 → 5 指标 → 观测报告 → 反馈调优）见 `ainmm:ainmm-observation` 的 [SKILL.md](../../ainmm-observation/SKILL.md)。

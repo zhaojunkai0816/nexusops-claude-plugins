@@ -36,7 +36,7 @@
 
 ### self-improving（学习沉淀效果回写）
 
-沉淀不是写完就结束——学习类条目（memory 学习事件 + rules/pitfalls 反例）按三态对账。判据见本插件 `ainmm:ainmm-self-improving` skill 的 [self-improving.md](../../skills/ainmm-self-improving/references/self-improving.md) §7，**不在此复制**。
+沉淀不是写完就结束——学习类条目（memory 学习事件 + rules/pitfalls 反例）按三态对账。判据见本插件 `ainmm:ainmm-self-improving` skill 的 [SKILL.md](../../skills/ainmm-self-improving/SKILL.md) §7，**不在此复制**。
 
 **漂移检测**：
 - **停用（过时）**：条目引用的 `file:line`/命令/路径已变（Grep 当前代码核对）→ 以现状为准修正或删除，同步索引。
@@ -123,9 +123,9 @@
 - **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms/ainmm-knowledge/ainmm-versioning）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
 - **command 对账**：`commands/` 下 reorg.md + 插件根 `references/reorg-checklist.md` 存在性（commands/ 子目录不放散 md——validator 把 commands/ 下的 .md 当命令扫描，无 frontmatter 即警告）；被 README / update-checklist 引用一致（新增 command 后 initialize/update/reorg 三分工与 README 表要同步）。
 - **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/memory-convention/pitfalls-layout/context-template + scripts/check-ai-signature.sh）存在性；被 initialize.md（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 initialize 与 README 要同步）。
-- **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md + references/self-improving.md）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ memory-convention（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
+- **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md 单文件自包含）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ memory-convention（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
 - **ainmm-knowledge / ainmm-versioning 对账**：`skills/ainmm-knowledge/`（SKILL.md + references/general-docs-layout/agile-docs-layout/knowledge-methodology）、`skills/ainmm-versioning/`（SKILL.md + references/versioning.md/commit-convention.md/changelog.md + scripts/check-version-freeze/check-pom-version-sync）存在性；**`ainmm-versioning` 为 `disable-model-invocation: true`（非全员、禁自动加载——用户 `/` 可显式调，命令一律直接 Read 其 references）；`ainmm-knowledge` 可自动加载（initialize/reorg 编排时仍直接 Read 其 references）**——被 initialize.md（2.6 用户确认后读其 references）/ reorg-checklist / update 知识目录漂移 / README 引用是否一致（改了 frontmatter 或加载模型后 initialize 与 README 要同步）。
-- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md + references/observation.md）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 initialize.md / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 initialize 的 5.7 与 README 表要同步）。
+- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 单文件自包含）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 initialize.md / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 initialize 的 5.7 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/command 表与实际一致（新增/改 command 或 skill 后要同步，如 reorg、ainmm-observation）。
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》+ AgentLoop《AI Coding 的观测与科学降本》三个来源），skill/reference 不重复写 URL（避免多处漂移）。

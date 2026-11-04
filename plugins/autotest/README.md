@@ -71,7 +71,7 @@ nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓
 nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 ```
 
-命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` 的 [references/cli-commands.md](skills/autotest-loop-cli/references/cli-commands.md)。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
+命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` SKILL.md（单文件自包含，含「命令全参数」节）。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
 
 ### 5. quality-metrics 质量度量工具族（外置 CLI，已装则用）
 
@@ -113,7 +113,7 @@ plugins/autotest/
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
     ├── playwright-ui-autotest/      # Playwright UI 方法论（+ local-app-verification ref）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
-    ├── autotest-loop-cli/           # CLI 用法（references/cli-commands.md）
+    ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
     └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，已装则用）
 ```
 
