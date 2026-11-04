@@ -334,7 +334,7 @@ description: Python 编码规范 skill：……（……，提炼自 bosssoft-au
 
 ### 边界
 
-- 团队/组织名作语境合法（「nexusops 团队网络环境惯例」），但「提炼自 …」归属句式一律不出现。**外部开源/官方文档的借鉴引用保留**（尊重开源）：「借鉴 AINMM 框架」+文章链接、「流程借鉴 CodeBuddy」这类外部上游引用放插件 README/description——那是引用外部出处，不是项目关联。
+- 团队/组织名作语境合法（「nexusops 团队网络环境惯例」），但「提炼自 …」归属句式一律不出现。**外部开源/官方文档的借鉴引用只放插件 README**（尊重开源）：「借鉴 AINMM 框架」+文章链接、「流程借鉴 CodeBuddy」这类外部上游引用——**description（plugin.json/marketplace/SKILL.md frontmatter）不写**，描述是触发面，归属字样是纯污染。
 - `docs/` 参考文章（docs/references、第三方源码参考等本地资料）不在此列——参考资料本来就该如实标注来源。
 
 ---
