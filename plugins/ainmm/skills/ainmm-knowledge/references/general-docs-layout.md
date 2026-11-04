@@ -126,7 +126,7 @@
   ## 禁止事项（模块特有红线；通用红线在根 AGENTS.md / .claude/rules/）
   ```
 
-- **执行用任务清单不进知识库**：「写个 todo / 任务清单 / 开发顺序 / 排期」这类勾选执行的清单 → 仓库根 `TODO.md`（勾选制工作文件，干完删或归 git 历史；项目已有任务载体如 issue/看板则沿用既有）；与 specId 绑定的批次任务 → 工作空间 `.claude/specs/<specId>/`（需求流项目）。**禁落 docs/ 知识目录**——architecture/、ui/、decisions/ 都不是计划的家（执行清单干完即弃，不满足知识准入）；AGENTS.md「目录结构」段给根 `TODO.md` 列一行（存在时）。
+- **执行用任务清单不进知识库**：「写个 todo / 任务清单 / 开发顺序 / 排期」这类勾选执行的清单 → 仓库根 `TODO.md`（勾选制工作文件，干完删或归 git 历史；项目已有任务载体如 issue/看板则沿用既有）；与 specId 绑定的批次任务 → 工作空间 `.claude/specs/<specId>/`（需求流项目）；会话/未完成工作 todo → `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，一个批次/会话一个文件）。**禁落 docs/ 知识目录**——architecture/、ui/、decisions/ 都不是计划的家（执行清单干完即弃，不满足知识准入）；AGENTS.md「目录结构」段给根 `TODO.md` 列一行（存在时）。
 
 ## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）
 

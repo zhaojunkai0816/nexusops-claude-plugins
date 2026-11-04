@@ -37,7 +37,7 @@ AI 对每个任务 / 子步骤自评置信度，按下表分流（阈值可随�
 | **⑤ 链路设计** | 定改动文件 + 验证方式（跑哪个 Gate） | 改动清单 + 验证清单 |
 | **⑥ 执行前校准** | 复述「将做什么」+ 置信度自评 | 自评达标才执行 |
 | **⑦ 外部验证** | 跑 Gate1-4（= 后置断言） | 证据齐（编译/测试/截图） |
-| **⑧ 回写** | **按 Self-Improving 学习事件清单提取**（verified/refuted/insufficient/correction/outdated 五类——correction 与 refuted 全量、verified 按判据，判据与落点见 `ainmm:ainmm-self-improving` skill）+ **重复操作识别**（固定 ≥3 步、跨会话重复的流程 → 操作型沉淀，固化判据见同 skill §5）+ 踩坑进 known-bad-patterns / 架构变更进 AGENTS / **未完成工作进 `.claude/todo/`** | 学习事件沉淀到位（纠正/排除全量），知识沉淀到位，重复操作已识别 |
+| **⑧ 回写** | **按 Self-Improving 学习事件清单提取**（verified/refuted/insufficient/correction/outdated 五类——correction 与 refuted 全量、verified 按判据，判据与落点见 `ainmm:ainmm-self-improving` skill）+ **重复操作识别**（固定 ≥3 步、跨会话重复的流程 → 操作型沉淀，固化判据见同 skill §5）+ 踩坑进 known-bad-patterns / 架构变更进 AGENTS / **未完成工作进 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前）** | 学习事件沉淀到位（纠正/排除全量），知识沉淀到位，重复操作已识别 |
 
 > 轻量允许：小改动（typo / 单行）可压缩 ②-⑥，但 **①（目标）、⑦（验证）、⑧（回写）不可省**。
 
@@ -63,4 +63,4 @@ AI 对每个任务 / 子步骤自评置信度，按下表分流（阈值可随�
 - [ ] 交付小结含客观证据，无「应该」「大概」。
 - [ ] 偏航信号都没触发（或触发后已回归）。
 - [ ] 踩坑 / 架构变更已回写（⑧）。
-- [ ] 未完成工作已写进 `.claude/todo/`（待续清单 + 踩坑记录，下次继续的入口）。
+- [ ] 未完成工作已写进 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前；待续清单 + 踩坑记录，下次继续的入口）。
