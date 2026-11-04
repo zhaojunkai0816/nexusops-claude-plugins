@@ -35,7 +35,7 @@ paths:
 
 任一 Gate 红即返工当前批，不进下一批——攒着改到最后一起验证，定位成本指数级上升。
 
-随 Gate2 一并对照（文档注解自检）：本批新增/改动的 web 层 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界写进描述）、Controller 方法 `@Operation` 摘要同步——**只写 javadoc 不标 `@Schema` = 接口文档无字段说明**（前置铁律见 `references/java-code-style.md`，写法见 `java:java-api-doc`）。
+随 Gate2 一并对照（文档注解自检）：本批新增/改动的 web 层 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界写进描述）、Controller 方法 `@Operation` 摘要同步——**只写 javadoc 不标 `@Schema` = 接口文档无字段说明**（前置铁律见 `references/java-code-style.md`，写法见 `java:java-api-doc`）。同时注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前；无轮次/拍板等过程痕迹（纪律见 `references/java-code-style.md` 的「注释的追踪号」）。
 
 > 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 java-gates.md 的通用命令形态执行，不凭记忆臆造。
 
@@ -67,7 +67,7 @@ paths:
 
 执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
 
-- **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释规范、web 层 DTO 注释密度，跨项目适用。
+- **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释规范（含「注释的追踪号」纪律：需求 ID 必须可解析、内容在前、限粒度、禁过程语言）、web 层 DTO 注释密度，跨项目适用。
 - **控制流结构与分支密度**（通用）：本 skill 的 `references/control-flow.md`——三轴复杂度预算（嵌套深度/圈复杂度/重复模式）、五手法（卫语句/提取降维/表驱动/流式谓词/状态机显式化）、规则表化与超深豁免条款。
 - **DDD 四层分层**（通用）：同插件 `java:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
 - **枚举设计**（通用）：本 skill 的 `references/enum-convention.md`——业务枚举数字 code 边界转换（DB/API 看 code、内部传引用）。

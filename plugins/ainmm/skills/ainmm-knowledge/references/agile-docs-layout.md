@@ -12,7 +12,7 @@ docs/
 │   └── epic-<kebab>/
 │       ├── _index.md           # epic 概览（可选，多个 feature 时建）
 │       └── feature-<kebab>/
-│           └── story-<简短标识>.md   # 用户故事 + AC + 业务规则 + 非目标
+│           └── story-<简短标识>.md   # 用户故事 + AC + 业务规则 + 非目标；文头 frontmatter 带稳定 ID id: <域>-<NNN>，AC/R 标签带该前缀（标识符规则见 product-design:product-design-method 的 requirements-lifecycle 第十二节）
 ├── spec/              # 技术 spec（架构师产出，每 story 一份，必须；自包含详细设计，规约见下）+ 呈现详设（按需附录节）
 │   └── story-<简短标识>.md
 ├── flows/             # 域级关键链路时序图（设计稿→已校准，规约见下）

@@ -97,7 +97,7 @@ requirements/
 - **epic 文件夹** -- `epic-<english-kebab>`，小写英文 + 连字符，`epic-` 前缀。一个业务大块一个。
 - **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
 - **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
-- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。
+- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 frontmatter 的 `id:`（`<域>-<NNN>`），文件名不承载 ID；标识符定义与编号规则见第十二节。
 - **feature 无独立索引** -- feature 的描述只在所属 epic 的 `_index.md` 写一次，不建碎片化的 feature 索引文件。
 
 **实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
@@ -203,6 +203,35 @@ requirements 的 epic _index.md · 状态：已实现
 - **需求 / 详细设计文档禁滥用表格** -- 用卡片；仅权限矩阵等真正二维对照场景例外。
 - **story 只能由 `/pm-story-split` 产出** -- 不手写，保证 INVEST + 纵向切片。
 - **依赖用可跳转 markdown 链接** -- story 间 / feature 间 / spec→story（正向）依赖一律链接，不用纯文本代码块；**story 不反向挂 spec 链接**。
+
+## 十二、需求与决策标识符（AC / R / BR / INV / D / ADR）
+
+需求文档、代码注释、审查报告里出现的缩写与编号，含义与引用规则如下。**文档与代码互相引用时，一律用可解析 ID**——禁只写 `AC5` / `§4.1` 这种离开所在文档就找不到的局部编号。
+
+| 标识 | 全称 | 含义 | 作用域 | 编号形态（示例） |
+| --- | --- | --- | --- | --- |
+| Epic | — | 一条完整业务能力 | 项目 | `epic-<name>`（目录） |
+| Feature | — | epic 下的功能分组 | epic | `feature-<name>`（目录） |
+| Story | 用户故事 | 可独立验收的一条需求 | feature | `<DOMAIN>-<NNN>`（域前缀 + 域内序号） |
+| AC | Acceptance Criteria 验收标准 | story 内 Given-When-Then 验收条款 | story | `<STORY-ID>-AC<n>` |
+| R | Rule 业务规则 | story 内产品级业务规则 | story | `<STORY-ID>-R<n>` |
+| BR | Business Rule 业务规则 | 跨 story 的 epic 级规则 | epic | `<DOMAIN>-BR<n>` |
+| INV | Invariant 不变量 | 任何操作都必须保持成立的约束 | 域 / 全局 | `<DOMAIN>-INV<n>`；跨域 `INV-<n>` |
+| D | Decision 决策点 | 技术方案里拍板的设计选择 | story / 域 | `<STORY-ID>-D<n>`；域级 `<DOMAIN>-D<n>` |
+| ADR | Architecture Decision Record 架构决策记录 | 跨域 / 架构级「为什么这么定」的决策档案 | 项目 | `ADR-YYYYMMDD-<slug>`（日期制文件名） |
+| PO | Product Owner 产品负责人 | 需求最终拍板人（角色，不是标识符） | — | — |
+
+**规则**：
+
+- **Story 号在域内分配**：写在 story 文档 frontmatter 的 `id:`（如 `id: ORDER-003`），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。frontmatter 是 ID 的真相源，文件改名不动 ID。
+- **Story 子项一律带 story 前缀**：AC / R / D 用 `<STORY-ID>-<类型><序号>`。`grep <STORY-ID>` 同时命中需求定义与全部代码引用——跨文档追溯就靠这个前缀。
+- **跨 story 的规则用域前缀**：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`，跨域不变量用全局 `INV-<n>`。
+- **ADR 沿用日期制文件名**（`adr-YYYYMMDD-<slug>.md`），引用用文件名主干，不自造短号。
+- **代码注释引用格式**：一行即可，内容在前、ID 在尾——`// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。` ID 写全（不写裸 `AC5`），不写 URL / 链接（没有可访问文档站点时链接是死链）；ID 不能代替说明，删掉 ID 后信息不能变少；限粒度（类 / 方法级非显然规则），不逐字段堆。
+- **ID 生命周期**：文档改名 / 移动只改索引路径，ID 不变；story 拆分 / 合并时旧 ID 标 `superseded` 废弃、新 story 取新号，代码引用由校验脚本报出并重映射；已删 ID 永不复用。
+- **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号，按「所属 story / 域 + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。
+
+> 代码注释侧的完整纪律（内容在前、可解析、限粒度、禁过程语言、共享契约从严）见各栈编码 skill（如 `java:java-coding-style` 的 `java-code-style`「注释的追踪号」）；本节只管需求文档侧的标识符定义与编号。
 
 ## 自检（写 / 迁文档时）
 

@@ -32,6 +32,7 @@ color: green
 - `java:ddd-code-style` —— DDD 四层落地结构真相源（核心，与 java-coding-style 并列必载）：包结构白名单 + base 包规则（聚合挂应用根包、层名不进包路径、基础 jar 平台级根包）、infra repo 四件套一次建齐、web→biz 签名口径（实体写经 web converter 转 Entity 入参、登录/查询/状态散参直传、converter 第一选择禁手写组装）、归层决策树、反模式。
 - `java:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
+- `java:java-error-handling` —— 错误响应与异常体系（按需）：新增/改错误码、抛业务异常、改全局异常处理器时加载——两层机制、异常三分层、码表按限界上下文拆枚举、共享码表注释边界、内部技术分诊码不入 API 码表。
 - `java:java-api-design` —— REST 接口设计原则（新增/修改 Controller 接口时对照：资源建模/方法语义/分页/错误结构/序列化约定/幂等，按需加载）。
 - `java:java-api-doc` —— 接口文档注解纪律（按需）：写/改接口层代码（Controller / Request/Vo——凡落接口层即载，不等用户提「文档/swagger」）时加载：@Tag/@Operation/@Schema 标注、null 语义与取值边界进 description、改字段同步改注解。
 - `java:mybatis` —— MyBatis-Plus DAO 纪律（按需）：数据库落地批次加载——结构面（repo 四件套）由 ddd-code-style 的 mybatis-plus.md 管，纪律面查本 skill（分页 PageResult/PageUtil、审计字段/乐观锁/软删除、JSON 列 TypeHandler、批量与 exists 幂等、跨表联查落位）。
@@ -40,7 +41,7 @@ color: green
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载——按攻击面对照（注入/输出编码/CSRF/SSRF/密码哈希/JWT/OAuth），不凭感觉写安全代码。
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（`REGISTRY` 前缀禁 Docker Hub 裸名/禁 `# syntax=` 指令/单架构源 arm64 后缀/双架构 `${VAR:?}` 守卫注入/pin 版本/本地已有镜像优先）、Java Dockerfile（基础镜像 ARG 注入）与 compose 模板红线。**判定**：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/Java Dockerfile/compose）；纯业务编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
 
-**加载策略**：核心必载 `java:java-coding-style` + `java:ddd-code-style`；`java-validation` / `java-logging` / `tdd:tdd-method` + `java:junit` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），接口层批次（新增/改 Controller、Request/Vo）加载 `java:java-api-design` + `java:java-api-doc`（契约对照 + 文档注解，凡落接口层即载），数据库落地批次加载 `java:mybatis`，性能敏感批次加载 `java:java-performance-coding`，`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载，不一次性全载。
+**加载策略**：核心必载 `java:java-coding-style` + `java:ddd-code-style`；`java-validation` / `java-logging` / `tdd:tdd-method` + `java:junit` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），错误码/异常批次（新增或改错误码、抛业务异常、改全局异常处理器）加载 `java:java-error-handling`，接口层批次（新增/改 Controller、Request/Vo）加载 `java:java-api-design` + `java:java-api-doc`（契约对照 + 文档注解，凡落接口层即载），数据库落地批次加载 `java:mybatis`，性能敏感批次加载 `java:java-performance-coding`，`security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载，不一次性全载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -60,7 +61,9 @@ color: green
    - 每批 Gate1-3 证据齐全，跳过单测的批次已注明"该批无单测意义"
    - known-bad-patterns 后端条已逐条对照扫过
    - 聚合结构对照过 ddd-code-style：repo 四件套建齐、包路径无层名段、biz 签名分型对口径（实体写 Entity/散参直传）、跨层映射走 converter
-   - 接口层批次已对照 java:java-api-doc：Controller 标 @Tag/@Operation、Request/Vo 类与字段标 @Schema（null 语义/取值边界进 description）
+   - 接口层批次已对照 java:java-api-doc：Controller 标 @Tag/@Operation、Request/Vo 类与字段标 @Schema（null 语义/取值边界进 description）、@Schema/@Operation 描述无需求 ID/链接（需求锚点留在 javadoc）
+   - 错误码/异常批次已对照 java:java-error-handling：码表按限界上下文拆枚举、共享码表注释无 story/ADR/领域内部决策、内部技术分诊码未混入 API 码表
+   - 注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前、限粒度；无轮次/拍板等过程痕迹（ADR/INV 编号只作尾注且附决策内容）
    - 未偏离架构方案、未引入方案外模块/接口
 
 ## 输出
@@ -72,6 +75,7 @@ color: green
 - java:java-coding-style（references）——✅，引用：条目名
 - java:ddd-code-style——✅，引用：如 web→biz 签名口径 / repo 四件套 / base 包规则条目
 - java:java-api-doc（接口层批次）——✅/未涉及，引用：如 @Tag/@Operation/@Schema 标注纪律 / null 语义进 description 条目
+- java:java-error-handling（错误码/异常批次）——✅/未涉及，引用：如码表按限界上下文拆枚举 / 共享码表注释边界 / 内部技术分诊码不入表 条目
 - tdd:tdd-method（写测试批次）——✅/未涉及，引用：分层 test-first 纪律
 - devops:docker（涉容器资产批次）——✅/未涉及，引用：如镜像源与版本纪律条目
 - 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令

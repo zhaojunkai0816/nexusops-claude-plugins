@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "java",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "Java 后端编码规范 skill + PostToolUse lint hook 两档分流（B 红线档 exit 2 反馈强修/W 提醒档 additionalContext 注入不强制：javax→jakarta/junit4/hutool/printStackTrace/System.out/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写命名/集合 List 后缀/手写防御性校验 + swagger 文档注解提醒 J15 + 性能提醒 J16-J18（Pattern 未静态化/SimpleDateFormat/循环内字符串拼接）+ 控制流提醒 J19-J20（嵌套 ≥5 层/else-if 链 ≥5 分支），rules/ 一规则一文件可扩展）：DDD 四层分层 / 编码方法论（+控制流三轴预算与五手法 ref）/ 性能编码 36 条（高并发热点纪律：类型统一减转换/循环拼接用 StringBuilder/集合容量预估/Pattern 与日期格式器预编译静态复用/异常只用于异常/高并发慎用 Stream/Set-Map 查找替链式分支/JSON 禁字符串透传/批量处理替循环单条/内存对齐字段排序）/ 校验 / 日志 / 异常体系与错误响应（两层机制/异常三分层/错误码分段/全局异常处理器）/ 自动装配与公共库 starter（条件守卫/imports 注册/SPI 兜底/第三方封装）/ 防并发与防重（分布式锁 vs 幂等辨析/限流/熔断/三层防线/虚拟线程开启后纪律）/ 敏感数据三态隔离（脱敏序列化层/SM4 透明加密/盲索引）/ Redis 缓存（命名空间/TTL 与正负缓存/read-through/三防/序列化白名单防 RCE）/ 接口文档 swagger+knife4j（@Tag/@Operation/@Schema 注解纪律/配置收口/Bearer SecurityScheme/生产屏蔽双开关/禁混 springfox）/ mapstruct / lombok / JUnit5 单测 / REST API 设计（+ 契约产出物组织：真相源随阶段切换、按业务域拆分、全局约定单一真相源） + flyway-consolidate（Flyway 迁移文件整合实操：上线前 /java:flyway-consolidate 主动调，扫描摸底→业务域划分设计（域/粒度/文件清单/外键执行序）拍板→终态式（默认）或拼接式生成→空库回放 schema+data dump 比对零差异才交付→存量库重置指引；上线后迁移只前向禁合并）。跨项目适用，由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"

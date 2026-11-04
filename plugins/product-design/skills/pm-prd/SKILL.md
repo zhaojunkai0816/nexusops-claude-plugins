@@ -130,6 +130,8 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 - 被依赖：{其他 epic 依赖本 epic 的什么}
 ```
 
+> epic 级业务规则（BR）按需在「epic 边界」后加 `## 业务规则（epic 级）` 节，条目编号 `<域>-BR<n>`（标识符规则见 requirements-lifecycle 第十二节）；没有跨 story 规则可省略整节。story 级 AC / R 由 `/pm-story-split` 产出并带 story ID 前缀。
+
 ### 第四步：epic `_index.md` 自检
 
 | 检查项 | 判断标准 |
@@ -141,6 +143,7 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 | 依赖用链接 | 依赖其他 epic 用 `[epic-xxx](../epic-xxx/_index.md)` 可跳转链接 |
 | 产品视角 | 无权限码/API/类名/技术机制/DB 字段（"产品经理关心的还是程序员关心的"判据） |
 | 卡片风格 | 目标用户用卡片，不滥用表格 |
+| epic 级规则编号 | 有 BR 时编号 `<域>-BR<n>`，不带裸 `BR-1`（标识符规则见 requirements-lifecycle 第十二节） |
 
 不通过的项标注并提示修改建议。
 

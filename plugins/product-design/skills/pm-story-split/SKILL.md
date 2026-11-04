@@ -73,6 +73,9 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 每个 story 一个文件 `story-<简短标识>.md`，按以下模板（纯产品视角，只写功能）：
 
 ```markdown
+---
+id: {DOMAIN}-{NNN}          # story 稳定 ID：域前缀 + 域内序号，分配后不重排不复用（规则见 requirements-lifecycle 第十二节）
+---
 # story-{简短标识}：{中文名}
 
 **Epic**：epic-{name}
@@ -84,15 +87,15 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 ## 验收标准（AC）
 
-- **AC1（正常）**：Given {业务前提}，When {用户操作}，Then {预期业务结果}。
-- **AC2（异常）**：Given {异常前提}，When {用户操作}，Then {业务反馈/处理}。
-- **AC3（边界）**：Given {边界条件}，When {用户操作}，Then {预期处理}。
+- **{DOMAIN}-{NNN}-AC1（正常）**：Given {业务前提}，When {用户操作}，Then {预期业务结果}。
+- **{DOMAIN}-{NNN}-AC2（异常）**：Given {异常前提}，When {用户操作}，Then {业务反馈/处理}。
+- **{DOMAIN}-{NNN}-AC3（边界）**：Given {边界条件}，When {用户操作}，Then {预期处理}。
 ...
 
 ## 业务规则
 
-- {产品级行为约束1，如"空间必须始终保留至少一名管理员"}
-- {产品级行为约束2}
+- **{DOMAIN}-{NNN}-R1** {产品级行为约束1，如"空间必须始终保留至少一名管理员"}
+- **{DOMAIN}-{NNN}-R2** {产品级行为约束2}
 ...
 
 ## 依赖
@@ -104,6 +107,8 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 - {明确不做什么，划边界}
 ```
+
+> **ID 规则**：story frontmatter 的 `id:` 是稳定 ID 的真相源，文件名不承载 ID；AC / R 标签一律带 story 前缀（`<ID>-AC<n>` / `<ID>-R<n>`），便于 `grep <ID>` 同时命中需求定义与代码引用。epic 级规则用 `<域>-BR<n>`，域内不变量 `<域>-INV<n>`，跨域不变量 `INV-<n>`——缩写含义与完整编号规则见 `product-design:product-design-method` 的 requirements-lifecycle 第十二节。
 
 **AC 质量评估**：每条 AC 必须满足：
 - **具体**：Given 有明确业务前提（如"用户已登录且余额≥100"），而非"用户已登录"
@@ -139,6 +144,7 @@ requirements/
 ```
 
 - story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）。
+- story 文头 frontmatter 必写稳定 ID `id: <域>-<NNN>`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二节）。
 - **story 只写功能**，字段/交互/状态机/文案细节移 `docs/spec/feature-<name>.md` 或 `docs/spec/story-<name>.md`，不塞回 story。
 - 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
@@ -150,6 +156,7 @@ requirements/
 4. **纵向切片**：每个 story 端到端可交付，禁横切"前端 story / 后端 story"。
 5. **依赖用可跳转 markdown 链接**：story 间/feature 间依赖用 `[xxx](xxx.md)` 链接，不用纯文本。**story 不反向挂 spec 链接**（spec→story 单向）。
 6. **不手写 epic**：epic 由 `/pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
+7. **ID 必填且带前缀**：story frontmatter 无 `id:`、AC / R 标签仍是裸 `AC1` / `R1` → 返工；ID 是跨文档与代码追溯的锚点。
 
 ## 输入不足处理
 

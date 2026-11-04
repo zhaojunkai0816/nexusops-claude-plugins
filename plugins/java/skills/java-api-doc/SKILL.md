@@ -41,6 +41,14 @@ paths:
 - **`@Schema` 不写真实敏感样例值**——手机号/身份证等示例用掩码样例（`138****0000`），不把测试环境真值贴进 description（样例值会进文档页与 /v3/api-docs JSON，扩大敏感数据暴露面，见 `java:java-sensitive-data`）。
 - Long 雪花 ID 转 String（前端精度丢失）是 **Jackson 序列化层**的事（全局配置/`@JsonSerialize`），与 `@Schema` 无关——别在文档注解上做序列化补偿（序列化约定见 `java:java-api-design`）。
 
+## 五、需求追踪号与 OpenAPI（没有文档站点时）
+
+**没有可访问的文档站点 → 不挂任何链接**（`externalDocs` 指过去是死链，`x-requirement-id` 没有消费方也不用加）。规则收成两条：
+
+- **Java 注释（Javadoc / 行内）**：一行即可，写「内容 + 完整需求 ID」——ID 写全（`ORDER-003-AC5`），不写裸 `AC5`；不写 URL / 链接。如 `// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。`
+- **OpenAPI 注解（`@Operation` / `@Schema` / `@Parameter`）**：description 只写调用方需要的业务语义（字段是什么、null 含义、取值边界），**不写需求 ID、不写链接**——调用方解析不了，文档重组后还会变成死引用。需求锚点留在同一方法的 Javadoc 上。
+- **例外（可选）**：若团队希望 Swagger 里能搜到需求号，只在 `@Operation.description` 末尾加纯文本 `（需求 ORDER-003-AC5）`，不做链接、不加扩展；默认不加。
+
 ## 验证清单
 
 写/改接口、review Controller 前逐条勾：
@@ -52,3 +60,4 @@ paths:
 - [ ] packages-to-scan 配了业务包；生产 profile 双开关关了文档（knife4j.production + swagger-ui.enabled）
 - [ ] 需登录态调试的接口有 Bearer SecurityScheme（或按项目现状说明为何不配）
 - [ ] 改字段同步改了文档注解；@Schema 里没有真实敏感样例值
+- [ ] @Schema / @Parameter / @Operation 描述无需求 ID 与链接（除非团队显式要求纯文本尾注）
