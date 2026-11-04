@@ -339,6 +339,105 @@ description: Python 编码规范 skill：……（……，提炼自 bosssoft-au
 
 ---
 
+## 十三、skill 文档内嵌完整脚本（可执行逻辑该是文件不是文档段）
+
+### 反例
+
+````markdown
+### 四类文件判别脚本
+
+```bash
+python3 - <<'EOF'
+import re, pathlib
+d = pathlib.Path('src/main/resources/db/migration')
+（……40 行完整脚本……）
+EOF
+```
+````
+
+### 为什么错
+
+- reference 一加载，脚本全文跟着进上下文——每次调用都重复烧 token，而脚本本可以是磁盘上读一次就够的文件。
+- 脚本写文档里 = LLM 每次照文档现敲 heredoc，易抄错、无法单测、出参不稳定；逻辑改了文档跟着改，双份维护。
+- 脚本是**可执行资产**（可测试、可复用、出参可契约化），不是文档里的代码段。
+
+### 正例
+
+脚本落 skill 的 `scripts/`（随插件分发），文档只写**怎么调 + 出参长什么样 + 退出码**：
+
+````markdown
+### 四类文件判别
+
+```bash
+python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migration
+```
+
+- 出参：四段清单（版本化/Repeatable/callback/散落）+ `!! 版本冲突` 行
+- 退出码：0 正常 / 2 冲突需人工裁决
+````
+
+（实例：`java:flyway-consolidate` 的 `scripts/classify_migrations.py`、`scripts/touch_map.py`、`scripts/replay_verify.py`——文档三行，逻辑全在文件里。）
+
+---
+
+## 十四、必读内容强拆 reference（单场景 skill 为分而分）
+
+### 反例
+
+一个单用途 skill（一个场景、一条流程），SKILL.md 五步流程每步都写「详见 references/playbook.md」——而 playbook 装的是推导规则/命令/模板这类**不读就干不了活**的操作细节。
+
+### 为什么错
+
+- reference 的价值是**按需加载**：只有「部分触发场景才需要」的内容拆出去才省 token。必经路径的内容拆出去，AI 每次触发仍必读它——多一次 Read 往返 + 链接跳转间接层，总 token 反而更多，纯开销。
+- 「SKILL.md <500 行就拆 reference」是对反模式六的逆读误解：行数不是拆分依据，**条件性才是**。为分而分 = 假模块化。
+
+### 正例
+
+- 单场景 skill：流程 + 操作细节 + 命令 + 模板全在 SKILL.md 本体（总行数 <500 即可，如 `java:flyway-consolidate`）。
+- 真正适合 reference 的：条件性分支内容（多数触发用不到，如 a11y 的读屏走查只在深审模式用）、多场景各取所需的大规范（java-coding-style 按主题分文件按需读）。
+- 判据一句话：**这个文件会被每次触发都读吗？** 会 → 合并进本体；只有部分场景读 → 才值得 reference。
+
+### 边界
+
+- 与反模式六不矛盾：六管「全塞本体超 500 行」——超了拆的是**条件性细节**；本条管「必读细节也拆」。
+- scripts/ 不受本条影响（反模式十三）：脚本是磁盘资产不进上下文，与文档分合无关。
+
+---
+
+## 十五、正文写死环境专属命令流水线（可变量进文档）
+
+### 反例
+
+```bash
+# SKILL.md 正文整段写死 MySQL 回放验证流水线
+docker run -d --name mig-replay-old -e MYSQL_ROOT_PASSWORD=replay -p 33061:3306 mysql:8.0
+docker exec mig-replay-old mysqldump --no-data --compact ... | grep -v 'AUTO_INCREMENT=' | sed ... > /tmp/old.sql
+diff /tmp/old.sql /tmp/new.sql && echo SCHEMA-EQUAL
+（……十几行 docker/mysqldump/sed 流水线……）
+```
+
+### 为什么错
+
+- 命令流水线是**环境可变量**：换 PG/Oracle、无 docker、端口被占，整段作废——写进每次必载的正文 = 大概率错误知识常驻上下文。
+- 十几行命令里不变的只有几行方法论（双库回放→dump→归一化→diff），命令本体占的 token 全是为可变量付的。
+
+### 正例
+
+不变量与可变量分离：**方法论（引擎无关）留正文**，可变执行参数化进 `scripts/`（引擎为参数），文档只写调用+出参+退出码；脚本不覆盖的引擎按方法论现生成命令。
+
+```bash
+python3 <skill目录>/scripts/replay_verify.py --engine mysql --old-dir <旧目录> --new-dir <新目录>
+```
+
+判据一句话：**这段命令在所有目标环境都成立吗？** 不成立 → 方法论与执行分离，别把可变量写进正文。（实例：`java:flyway-consolidate` 的 `replay_verify.py --engine mysql|pg`，正文 12 行替代原 40 行命令。）
+
+### 边界
+
+- 与十三分工：十三管形式（逻辑该是脚本文件不是文档段）；本条管内容（写死的流水线含环境可变量——即使已放进脚本，引擎等维度也必须参数化，不能写死）。
+- 与反模式十互补：十说仓库外/环境专属路径「绝对才是对的」——那指配置示例记录机器实情；本条管 skill 正文教条（skill 跨项目通用，正文只能装不变量）。
+
+---
+
 ## Checklist（写/改 skill/agent 时对照）
 
 - [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
@@ -354,3 +453,6 @@ description: Python 编码规范 skill：……（……，提炼自 bosssoft-au
 - [ ] 产文档的 agent/command（spec/审查报告/memory/知识文档）写明「引用项目内文件一律相对项目根，禁绝对路径」，仓库外/环境专属路径不受限（见反模式十）。
 - [ ] 新 skill 落地接线检查：交付链角色要用的纪律进消费 agent 装配清单（必载/按需 + 触发判定），纪律类同步审查门对照条目；经核心 skill 索引中继 ≤ 一跳；纯工具/直驱型不接（判定见反模式十一）。
 - [ ] 插件文案（plugin.json description / 插件 README / SKILL.md / references）无来源归属句（「提炼自 …」项目名与团队泛化都整句删）、无项目文档锚点（「技术锚点见 XX 项目 docs」）、无项目专属库名（条件关联用「团队 base 库」泛称）；外部开源借鉴引用保留在 README（尊重开源）；环境配置示例不受限（见反模式十二）。
+- [ ] reference 不内嵌完整脚本——可执行逻辑落 skill `scripts/` 文件（随插件分发），文档只写调用方式+出参+退出码（见反模式十三）。
+- [ ] reference 只收条件性按需内容——每次触发必读的内容留 SKILL.md 本体（单场景 skill 不拆 reference），判据是条件性不是行数，不为分而分（见反模式十四）。
+- [ ] 正文不写死环境专属命令流水线（引擎/工具可变）——不变量方法论留正文，可变执行参数化进 scripts/（引擎为参数），文档只写调用+出参+退出码（见反模式十五）。
