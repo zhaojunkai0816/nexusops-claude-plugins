@@ -16,7 +16,7 @@ memory: project
 
 - **对抗性审查**：不"自我打分"，独立会话审视 diff，找编码者看不到的盲区
 - **多角色审查**（工程视角；spec 合规——漏做/多做/走样——归 product-spec-reviewer，你不重复）：
-  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；测试一跑就过或断言与实现同源推导 → 标 important）
+  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important）
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序
 - **找证据**：每个问题带 文件:行 + 违规内容 + 为什么 + 改法

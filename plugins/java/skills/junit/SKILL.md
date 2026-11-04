@@ -50,6 +50,7 @@ paths:
 
 - **类命名**：`XxxServiceImplTest`（镜像被测类），放 `src/test/java/<同包>/`。
 - **方法命名**：`method_whenCondition_result`（如 `save_whenNameExists_throwsBizException`）或 `method_returnsX`。中文 `@DisplayName` 描述语义。
+- **用例带需求 ID**：非显然用例在 `@DisplayName` 末尾或方法 Javadoc 写完整需求 ID（如 `@DisplayName("未读不可删（ORDER-003-AC5）")`）；禁裸 `AC5` / `§4.1` / 过程语言（二轮 / 拍板 / 待确认）。
 - **`@Nested` 按方法分组**：一个被测方法一个内部类，类名用方法名（`class Save`、`class FindById`）。
 - **`@BeforeEach` 造测试数据**：用 Entity 的 builder 造真实对象，**不 mock 值对象**。
 - **AssertJ 优先**：`assertThat(result).isNotNull()`、`assertThatThrownBy(...).isInstanceOf(项目业务异常类.class).hasMessageContaining("...")`。
@@ -180,6 +181,7 @@ mvn test
 - [ ] `XxxServiceImplTest` 镜像被测类，放 `src/test/java/<同包>/`。
 - [ ] `@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks`，**无 `@SpringBootTest`**。
 - [ ] `@Nested` 按方法分组，方法名 `method_when_result`，中文 `@DisplayName`。
+- [ ] 非显然用例带完整需求 ID（`@DisplayName` 尾注或 Javadoc），无裸 `AC5` / `§4.1` / 过程语言。
 - [ ] AssertJ 断言；异常用 `assertThatThrownBy` + `isInstanceOf(项目业务异常类.class)`。
 - [ ] 异常路径 `verify(repo, never())` 验证不落库。
 - [ ] 只 stub 用到的（严格模式）；值对象用 builder 造真实对象，不 mock。

@@ -78,7 +78,7 @@ paths:
 - **样式体系**（Tailwind / CSS Modules / styled-components / 原生 CSS）、**UI 组件库**（antd / MUI / shadcn / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、`ConfigProvider`/主题配置、token 定义。
 - **表格组件**及列宽/固定列模式：Grep 项目现有列表页。
 - **构建框架**目录约定（Umi / Next.js / Vite）：Grep 项目 `src/` 目录结构 + 路由配置。
-- **注释规范**：Gate3 注释门三项是硬基线，不随项目漂移；JSDoc 风格样例（有无分节注释等）Grep 项目现有用法。
+- **注释规范**：Gate3 注释门三项是硬基线，不随项目漂移；JSDoc 风格样例（有无分节注释等）Grep 项目现有用法；**测试文件同适用**：用例名 / 注释带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）。
 - **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
 
 公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。

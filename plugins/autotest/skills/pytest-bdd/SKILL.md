@@ -243,6 +243,7 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 - [ ] step 薄胶水：只 scenario_context→service/ao（或 pages/ PO）→写回；无业务逻辑 / 无裸 HTTP / 无手搓 Request。
 - [ ] 跨步骤状态走 `scenario_context` + 模块级常量键，不靠返回值。
 - [ ] 终态断言查业务状态；前置走 service 隐式信任。
+- [ ] 场景带规范需求 ID 注释（`# ORDER-003-AC5`）；需要按需求过滤时加下划线 tag（`@ORDER_003_AC5`），不做裸 `AC5` / 过程语言。
 - [ ] Epic/Feature/Tag 走项目 allure 常量（非硬编码、非 Controller 名）；severity 由 conftest 按 `@smoke` marker 映射或手标。
 - [ ] `pytest --collect-only -q` 能收集到场景；`-m smoke` / `-m e2e` 过滤符合预期。
 

@@ -193,4 +193,11 @@ uv run pytest --cov=src --cov-report=term-missing
 - [ ] 每个测试有行为断言，无镜像断言/空断言。
 - [ ] 测试库与开发/生产库物理隔离。
 - [ ] 测试用 `uv run pytest` 执行（存量 poetry/pip 项目已列迁移项，未长期固化旧方式）。
+- [ ] 用例 docstring 带完整需求 ID（无裸 `AC5` / `§4.1` / 过程语言）。
+
+## 十二、用例与需求追踪（ID 纪律）
+
+- 测试模块 / 用例 docstring 首行写清对应的完整需求 ID（如 `"""ORDER-003-AC5 未读不可删"""`）；一条用例覆盖多条 AC 时全部列出。
+- ID 写全（域前缀），禁裸 `AC5` / `§4.1` / 过程语言（二轮 / 拍板 / 待确认），不写 URL / 链接。
+- 需求 → 用例的追溯矩阵由 docstring 的 ID 汇总生成，不手维护第二份。
 - [ ] 测试目录 per-file-ignores 已配置（`S101/S105/S106/PLR2004`），未全局 ignore `PT`/`S101`。

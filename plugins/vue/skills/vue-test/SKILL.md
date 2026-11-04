@@ -70,3 +70,8 @@ describe('UserProfile', () => {
 ## 六、与 Gate3 的衔接
 
 前端 Gate3（单测批次）跑 `vitest run`（或项目既有 test script）：红-绿证据与批次纪律按 `tdd:tdd-method`；命令形态与项目特化以 `.claude/rules/verification-gates.md` 为准（存在则读、缺失按通用形态执行）。
+
+## 七、用例与需求追踪
+
+- `describe` / `it` 标题或用例上方注释写完整需求 ID（如 `it('未读不可删（ORDER-003-AC5）', ...)`）；禁裸 `AC5` / `§4.1` / 过程语言（二轮 / 拍板 / 待确认）。
+- 组件测试与 AC 的对应关系从用例标题 / 注释的 ID 汇总生成，不手维护第二份。

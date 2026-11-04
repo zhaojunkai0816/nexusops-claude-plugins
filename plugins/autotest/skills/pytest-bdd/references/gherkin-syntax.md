@@ -91,6 +91,8 @@ feature 文件首行 `# language: zh-CN` 后可用中文关键字（假如/当/�
 
 `#` 开头行是注释（`# language:` 头是特例）。
 
+- **需求追踪**：场景上方用注释行写规范 ID `# ORDER-003-AC5`（canonical，grep 直接命中）；如需按需求过滤，另加合法 tag `@ORDER_003_AC5`（tag 不能含 `-` / `.`，只能下划线形式）。注释是追溯锚，tag 是过滤手段，两者并存。
+
 ## 团队使用边界速览
 
 - 常用：Background、Outline（2~3 组示例）、tag、`And`/`But`。

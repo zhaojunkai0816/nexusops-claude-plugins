@@ -81,7 +81,7 @@ paths:
 - **样式体系**（Tailwind / CSS Modules / 原生 CSS / scoped CSS）、**UI 组件库**（Element Plus / Ant Design Vue / Native UI / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、主题配置、token 定义。
 - **构建框架**目录约定（Vite / Nuxt）：Grep 项目 `src/` 目录结构 + 路由配置。
 - **状态库**（Pinia / 项目既有 store）：Grep 现有 store 组织。
-- **注释规范**：硬基线（三层粒度 + 必覆盖对象，即 Gate3 注释门对照）查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节，不随项目漂移；风格样例（有无分节注释等）Grep 项目现有注释用法。
+- **注释规范**：硬基线（三层粒度 + 必覆盖对象，即 Gate3 注释门对照）查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节，不随项目漂移；风格样例（有无分节注释等）Grep 项目现有注释用法；**测试文件同适用**：用例名 / 注释带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）。
 - **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
 
 公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。

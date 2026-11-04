@@ -54,7 +54,13 @@ test -f alembic.ini && echo "alembic"
 - **纯函数优先**：能写成纯函数的逻辑不要挂到类上；需要状态才用类。
 - **不吞异常**：`except Exception: pass` 是红线；捕获后要么处理、要么加日志再抛、要么收窄到具体异常类型。
 
-## 五、常见陷阱（Top 10，完整清单见 reference）
+## 五、注释与文档字符串（含需求追踪）
+
+- **公开函数 / 类写 docstring**：一句话说明「做什么 + 边界」；实现细节不写。
+- **需求追踪号**：非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注（如 `"""未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。"""`）；ID 写全（域前缀，不写裸 `AC5` / `§4.1`），不写 URL / 链接，禁「二轮 / 拍板 / 待确认」过程语言。
+- **测试文件同样适用**：用例 docstring / 模块 docstring 写清对应 AC；写法见 `python:python-testing`。
+
+## 六、常见陷阱（Top 10，完整清单见 reference）
 
 1. **可变默认参数**：`def f(items: list = [])` → 用 `None` + 函数内初始化。
 2. **裸 `except` / `except Exception` 吞掉**：至少收窄类型，保留 `exc_info`。
@@ -69,13 +75,13 @@ test -f alembic.ini && echo "alembic"
 
 完整 30+ 条（含 `datetime`、`pathlib`、`contextmanager`、序列化、并发、异常链）见 [`references/python-pitfalls.md`](references/python-pitfalls.md)——编码/自审时按需读。
 
-## 六、与项目约定的关系
+## 七、与项目约定的关系
 
 - 项目 `AGENTS.md` / `.claude/rules/` 存在则读，按项目实例化约定执行（Gate 真实命令、分层目录名、既有异常基类）。
 - 项目已有模式优先：新增代码跟随现有目录与命名，不借机重构；确需偏离先在方案里说明。
 - 结构性问题先查 code-review-graph 图谱（显式传 `repo_root`），配置/依赖类事实 Grep/Read。
 
-## 七、产出前自查
+## 八、产出前自查
 
 - [ ] 框架与目录按项目现状 Grep 确认，未套用假设的模板。
 - [ ] 所有入口/出口/配置有 pydantic 模型，无裸 dict 跨层。
