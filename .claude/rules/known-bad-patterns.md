@@ -298,7 +298,7 @@ skill description 的触发词只管**主会话自动触发**；角色 agent 是
 - **生产端**：哪个角色 agent 干这活？把 skill 加进它的必载/按需清单（带触发判定：什么批次加载，如「凡落接口层即载，不等用户提『文档』」）。
 - **审查端**：纪律类 skill 对应的审查门（code-reviewer 等）加对照条目——开发端漏了审查端要能拦住（两道门独立，别指望一道）。
 - **中继可达**：自包含方法论 skill 经核心 skill 的规则来源索引中继也算接线（如 java-coding-style 规则来源列全插件专项），但中继 ≤ 一跳，别指望三级传递。
-- **判定要不要接**：工具型/直驱型不接——用户主动调的（project:new/update）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-formatting）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
+- **判定要不要接**：工具型/直驱型不接——用户主动调的（project:new/update）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
 
 ---
 

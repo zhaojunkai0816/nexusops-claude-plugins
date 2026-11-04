@@ -4,13 +4,14 @@
 
 ## skill
 
-标准五份在**插件级 [references/](references/)**（java / react / vue / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
+标准六份在**插件级 [references/](references/)**（java / python / react / vue / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
 
 - **new**（初始化）—— 确认部件与技术栈（必须询问禁瞎猜：前端 React/Vue 等分叉项先问再做）→ 逐 reference 对表落骨架 → 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:dev`）。**正向：对表落盘**。
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
 
 references（插件级共享标准）：
   - `java.md` —— Java 21 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG/Flyway 11 + Knife4j 4.5 版本表、必配+按需公共依赖清单、DDD 五模块骨架、迁移结构
+  - `python.md` —— Python 3.12 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、api/service/repository/models/clients 目录骨架、pre-commit/CI 同构、Dockerfile 多阶段非 root、冒烟六项
   - `react.md` —— Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind 4 + vitest 配置清单（八 scripts / eslint flat + prettier / alias）
   - `vue.md` —— Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind 4 + vitest（vue-tsc / unplugin 按需自动导入）
   - `autotest.md` —— poetry 管包，pytest 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + --alluredir）+ AO 四层目录骨架 + conftest 装配

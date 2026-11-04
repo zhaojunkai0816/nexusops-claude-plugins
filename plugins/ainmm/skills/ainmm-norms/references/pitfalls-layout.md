@@ -61,11 +61,11 @@
 
 **关键：放 `.claude/` 根下，不放 `rules/`**（放 rules/ 就会被自动加载，失去瘦身意义）。按栈分文件，每栈一个：
 
-- `java-pitfalls.md` / `react-pitfalls.md` / `pytest-pitfalls.md` / `general-pitfalls.md`（按项目实际栈生成，没检测到的栈不生成）
+- `java-pitfalls.md` / `python-pitfalls.md` / `react-pitfalls.md` / `pytest-pitfalls.md` / `general-pitfalls.md`（按项目实际栈生成，没检测到的栈不生成）
 
 内容 = 该栈**完整**陷阱清单：
 
-- **通用骨架**：对应栈插件的 pitfalls reference（`java:java-coding-style` / `react:react-coding-method` / `autotest:pytest-api-autotest` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md`。
+- **通用骨架**：对应栈插件的 pitfalls reference（`java:java-coding-style` / `python:python-coding-method` 的 `references/python-pitfalls.md` / `react:react-coding-method` / `autotest:pytest-api-autotest` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md`。
 - **项目特化填实**：Grep 项目代码库发现项目专属陷阱（项目特有的类/包/约定/已知债），整理进对应栈文件。`❌ 错误 → ✅ 正确 → 为什么` 结构。
 - **新增项目专属陷阱前与用户确认**（不臆造）。
 

@@ -36,9 +36,10 @@ color: green
 - `autotest:playwright-ui-autotest`（按需）—— UI 自动化用例设计与落码方法论（稳健选器、web-first 断言、用例隔离）；补测涉 UI 层时加载。
 - `autotest:pytest-bdd`（按需）—— BDD 业务流程测试方法论（Gherkin 场景 + 适用边界 + step_defs 薄胶水）；补测涉多请求业务流程/BDD e2e 时加载，先过适用边界再定 BDD 形态（负向越权/断言密集场景 pytest 编排更直接，不硬上 BDD）。
 - `autotest:pytest-unit-test`（按需）—— 基础设施单测方法论（utils 纯逻辑：顶层 `unit_tests/` 不触发 session fixture、suite/sub_suite 分层、契约回归独立算期望、pytest-cov 只对单测开）；补测含单元层时加载。
+- `python:python-testing`（按需）—— FastAPI 服务端测试写法：fixture 分层、TestClient/httpx、`dependency_overrides`、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例与契约测试；补测涉 Python 后端服务测试时加载（与 AO 四层接口自动化分工：AO 管接口自动化体系，本 skill 管服务内部单元/集成写法）。
 - `java:junit`（按需）—— Java 侧单测方法论（JUnit5/Mockito/AssertJ）；补测含 Java 单测层时加载。
 
-**加载策略**：核心必载 `autotest:autotest-loop`（机制必循）+ `autotest:pytest-api-autotest`；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉 BDD 载 pytest-bdd、涉单测层载 pytest-unit-test / java:junit），不一次性全载。
+**加载策略**：核心必载 `autotest:autotest-loop`（机制必循）+ `autotest:pytest-api-autotest`；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉 BDD 载 pytest-bdd、涉单测层载 pytest-unit-test / java:junit / python:python-testing），不一次性全载。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计、落码与 Gate4 判定要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -48,7 +49,7 @@ color: green
 
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；补测模式由调用方明示，可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产）；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
-3. **逐条 AC 核对覆盖 + 校验注解对账（两路必做）**：AC 逐条标 ✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口，标注冗余。**接口层另一路不依赖 AC**：凡 Request DTO 带 jakarta 校验注解的接口，产「注解 → 用例」对账矩阵（covered / n-a / skip 三态，模板与规则见 `autotest:pytest-api-autotest` 的 case-design「四」对账矩阵节）——缺口不只来自 AC，注解对出来的同样算缺口、同入判层；注解约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
+3. **逐条 AC 核对覆盖 + 校验注解对账（两路必做）**：AC 逐条标 ✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口，标注冗余。**接口层另一路不依赖 AC**：凡 Request DTO 带校验约束的接口（Java jakarta 注解 / Python pydantic 字段约束），产「约束 → 用例」对账矩阵（covered / n-a / skip 三态，模板与规则见 `autotest:pytest-api-autotest` 的 case-design「四」对账矩阵节）——缺口不只来自 AC，约束对出来的同样算缺口、同入判层；约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
 4. **若有缺口（在 autotest-loop 机制内处理）**：
    - **判层（先做，对所有缺口）**：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入双链口径（单元轮 `unit-<id>` / 接口轮 `autotest-<id>`，label 勿混账）——缺口来源不限于覆盖率，AC 缺口同样判层（入口层契约缺口归单测层、业务行为缺口归接口层）。
    - **默认模式**：按业务场景组织新用例设计（对照 `autotest:pytest-api-autotest` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则），产出设计不落码。

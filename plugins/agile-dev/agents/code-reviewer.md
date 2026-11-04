@@ -37,6 +37,7 @@ memory: project
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - **Java 专项纪律（按需，按 diff 触达面对应加载审查对照）**：日志面 `java:java-logging` / 校验面 `java:java-validation` / 错误响应面 `java:java-error-handling` / DAO 面 `java:mybatis` / 缓存面 `java:redis-cache` / 并发幂等面 `java:java-concurrency-guard` / 敏感数据面 `java:java-sensitive-data` / 性能面 `java:java-performance-coding`——SRE 视角点到的「日志规范/参数校验/安全」按触达面载对应 skill 对照，不凭记忆审。
+- **Python 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/python-backend-review.md`（P0/P1/P2 审查信号），再按触达面加载——编码/分层面 `python:python-coding-method` / 工程门禁面 `python:python-quality-gates` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`——涉 Python 后端改动时按触达面加载，重点核 async 阻塞、N+1、事务边界、边界模型完整性、迁移评审、依赖准入。
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
 
 **加载纪律（防凭记忆审）**：①未加载不开始；②加载即留痕——每条问题的定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"感觉有问题"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。

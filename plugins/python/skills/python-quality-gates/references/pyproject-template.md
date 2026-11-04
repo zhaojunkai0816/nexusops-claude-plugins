@@ -1,0 +1,177 @@
+# pyproject 全文模板（新项目）
+
+Python 3.12 + uv + ruff + mypy + pytest + import-linter。按项目实际改 `name` / `description` / 依赖，其余照抄。所有工具配置只此一处，禁止再建 `setup.cfg` / `.flake8` / `mypy.ini`。
+
+```toml
+[project]
+name = "example-service"
+version = "0.1.0"
+description = "Example Python service"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.34,<1",
+    "gunicorn>=23,<24",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "sqlalchemy[asyncio]>=2.0.36,<3",
+    "asyncpg>=0.30,<1",
+    "alembic>=1.14,<2",
+    "httpx>=0.28,<1",
+    "tenacity>=9,<10",
+    "structlog>=24,<26",
+    "redis>=5.2,<6",
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.9.10",
+    "mypy==1.14.1",
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.25,<1",
+    "pytest-cov>=6,<7",
+    "respx>=0.22,<1",
+    "polyfactory>=2.20,<3",
+    "time-machine>=2.16,<3",
+    "asgi-lifespan>=2.1,<3",
+    "import-linter>=2.2,<3",
+    "pip-audit>=2.7,<3",
+    "deptry>=0.22,<1",
+    "pre-commit>=4,<5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",      # pycodestyle + pyflakes
+    "I",                 # import 排序（替代 isort）
+    "UP",                # pyupgrade
+    "B",                 # bugbear
+    "SIM", "C4", "PERF", # 简化与性能
+    "S",                 # bandit 安全
+    "ASYNC",             # async 误用
+    "BLE",               # blind except
+    "DTZ",               # naive datetime
+    "T20",               # print
+    "G",                 # logging 格式
+    "TRY",               # 异常设计
+    "N",                 # 命名
+    "RUF",               # ruff 自身规则
+    "PLW",               # pylint 警告子集
+    "PT",                # pytest 风格
+]
+ignore = [
+    "E501",   # 行宽由 ruff format 管
+    "B008",   # FastAPI Depends() 默认参数是框架用法（下方对依赖注入文件精确豁免亦可）
+    "S104",   # 服务监听 0.0.0.0 是容器部署正常形态
+    "TRY003", # 要求把长错误消息移进异常类，对业务错误码体系噪音大
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"migrations/**" = ["E501", "N999", "S608", "UP"]
+"**/deps.py" = ["B008"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_any_unimported = true
+exclude = ["migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_decorators = false
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers --cov=src --cov-report=term-missing --cov-report=xml"
+markers = [
+    "unit: 纯逻辑单元测试",
+    "integration: 依赖数据库/外部服务的集成测试",
+    "contract: 契约测试",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/migrations/*", "*/__main__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]
+
+[tool.importlinter]
+root_packages = ["app"]
+
+[[tool.importlinter.contracts]]
+name = "分层依赖单向"
+type = "layers"
+layers = ["app.api", "app.service", "app.repository", "app.models"]
+
+[tool.deptry]
+extend_exclude = ["migrations", "tests"]
+
+# pip-audit 例外不写 pyproject（避免隐藏负债）：CI 命令里用
+# `uv run pip-audit --ignore-vuln <ID>` 逐条加，并在注释写原因与到期复查日期。
+```
+
+## 配套 `.pre-commit-config.yaml`
+
+```yaml
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.9.10   # 必须与 dependency-groups dev 里的 ruff 版本一致
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: detect-private-key
+```
+
+## 配套 CI 命令（与本地 Gate 逐字一致）
+
+```bash
+uv sync --frozen
+uv run ruff format --check .
+uv run ruff check .
+uv run mypy src tests
+uv run lint-imports
+uv run pytest
+uv run deptry .
+uv run pip-audit
+```
+
+## 调整说明
+
+- **同步 FastAPI**：去掉 `sqlalchemy[asyncio]` / `asyncpg`，换 `psycopg[binary]`；`asyncio_mode` 不设。
+- **库项目**：`[project]` 加 `readme` / `license` / `classifiers`，`requires-python` 可放宽；依赖版本用兼容范围。
+- **ruff 版本升级**：`dependency-groups` 与 pre-commit `rev` 同一提交一起改，跑全量确认零 diff。

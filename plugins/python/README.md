@@ -1,13 +1,38 @@
 # python 插件
 
-Python 编码规范 skill 集（当前：代码格式化）。跨项目通用、自包含（规则真相源在本插件 reference，不读项目本地 rules）。
+Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包含（规则真相源在本插件 reference，不读项目本地 rules）。覆盖「怎么写代码」与「怎么保证代码质量」，工程骨架标准归 project 插件。
 
 ## 组成
 
-- **skills/python-formatting**：方法论主文件——一个真相源防工具打架（black 唯一真相源/行宽三处一致/isort profile=black/flake8 冲突规则让路）、四件套职责分工、import 三段排序、命令速查、格式化验证门禁（Gate1）、常见坑 7 条。
-- **references/formatting-toolchain.md**：四份配置全文模板（pyproject black+isort 片段 / .flake8 / .pre-commit-config.yaml / .editorconfig），每条 ignore 带理由，版本配套 pin，存量项目首次接入五步。
-- **references/formatting-gates.md**：格式化验证门禁命令与通过标准、修复顺序、排障表（打架/漂移/误报/插件漏装）、style 提交标注。
+| Skill | 管什么 |
+| --- | --- |
+| [python-quality-gates](skills/python-quality-gates/SKILL.md) | 工程质量四道闸：ruff（格式+lint+import 排序）、mypy strict、pytest + coverage ratchet、import-linter 分层契约；pyproject 单一真相源、pre-commit/CI 同构、pip-audit/deptry 依赖门禁、Gate1-4 命令、存量 black 迁移 |
+| [python-coding-method](skills/python-coding-method/SKILL.md) | 编码方法论：类型优先、边界模型化、FastAPI 分层落位（api/service/repository/models/clients）、分批编码 + 每批 Gate、Python 陷阱清单 |
+| [python-api-design](skills/python-api-design/SKILL.md) | 接口契约：pydantic v2 请求/响应/查询模型分离、字段校验、统一错误结构与错误码、分页/幂等/版本、OpenAPI 注解即契约 |
+| [python-data-access](skills/python-data-access/SKILL.md) | SQLAlchemy 2.0 typed 模型、session/事务边界、N+1 与 eager loading、分页、审计/软删除/乐观锁、防注入、Alembic 迁移纪律 |
+| [python-async-runtime](skills/python-async-runtime/SKILL.md) | 异步正确性：async 里禁同步阻塞、外部调用强制 timeout、TaskGroup/gather、取消与优雅关闭、后台任务边界、GIL、分布式锁与幂等 |
+| [python-testing](skills/python-testing/SKILL.md) | 测试写法：fixture 分层、TestClient/httpx、dependency_overrides、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例、契约测试 |
+| [python-observability](skills/python-observability/SKILL.md) | 可观测：logging/structlog 门面、JSON 结构化、trace_id contextvars + 中间件、访问/错误日志、PII 脱敏、Prometheus 指标 |
+
+## references
+
+- `python-quality-gates/references/`：pyproject 全文模板（ruff/mypy/pytest/import-linter/coverage）、依赖基线与准入清单、存量 black+isort+flake8 迁移 ruff。
+- `python-coding-method/references/`：FastAPI 目录落位口径、Python 后端陷阱完整清单（30+ 条，P0/P1/P2 分级）。
+- `python-api-design/references/templates.md`：请求/响应/分页模型、业务异常、统一错误响应、全局异常处理器、路由示例。
+- `python-data-access/references/`：SQLAlchemy 2.0 typed 模型/session/repository/service 模板、Alembic 工作流与迁移评审清单。
+
+## 技术基线
+
+Python 3.12 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-settings · SQLAlchemy 2.0 + Alembic · asyncpg/psycopg 3 · httpx · pytest。完整选型与「必须用/禁」见 `python-quality-gates/references/dependency-baseline.md`。
 
 ## 为什么没有 lint hook
 
-格式化规则的机械执行者就是 black/isort/flake8 工具本身（AST 级重排，比 grep hook 准），插件不重复造一层 grep 兜底；skill 的价值在「工具不打架的配置纪律 + 门禁化流程 + 排障」。
+机械规则由 ruff 规则族（`E/F/B/S/ASYNC/BLE/DTZ/T20/G/TRY/PERF…`）在写码与 CI 时拦截，比 grep hook 准且可自动修；本插件不重复造一层模式匹配兜底。语义类规范（边界模型、事务边界、异步阻塞、N+1）靠 skill + code-review 对照。
+
+## 与其他插件的分工
+
+- 工程骨架/版本基线/依赖清单 → `project` 插件（`references/python.md`）。
+- 测试框架与 AO 四层/Allure/BDD/UI 自动化 → `autotest` 插件。
+- 数据库设计、索引、零停机迁移方案 → `db` 插件；Alembic 操作纪律在本插件。
+- 代码审查流程与横切缺陷库 → `code-review` 插件；Python 专项审查信号见其 `reference/python-backend-review.md`。
+- 部署/Dockerfile → `devops` 插件；安全编码清单 → `security` 插件。

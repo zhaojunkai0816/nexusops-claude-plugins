@@ -3,6 +3,7 @@
 > 把项目已有的验证手段显式映射到 AINMM 的 Gate0-4，让人与 AI 都清楚**「改完跑什么、什么算过」**。
 > **本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
 > - Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)
+> - Python/FastAPI 后端 → `python:python-quality-gates` 的 Gate 命令节 + [`references/pyproject-template.md`](../../../../python/skills/python-quality-gates/references/pyproject-template.md)
 > - React 前端 → `react:react-coding-method` 的 [`references/react-gates.md`](../../../../react/skills/react-coding-method/references/react-gates.md)
 > - Vue 前端 → `vue:vue-coding-method` 的 [`references/vue-gates.md`](../../../../vue/skills/vue-coding-method/references/vue-gates.md)
 > **项目填实版**（真实模块名/命令/覆盖率基线）由 `ainmm:initialize` 按检测到的栈 + 项目现状生成到 `.claude/rules/verification-gates.md`，编码时以项目版为准。
@@ -22,13 +23,13 @@
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
-| lint + format（仅前端） | staged 含 `src/*.ts/tsx`（排除 test） | eslint/prettier 零错（lint-staged） |
+| lint + format（前端 / Python） | staged 含 `src/*.ts/tsx`（排除 test）或 `*.py` | eslint/prettier 零错（lint-staged）或 ruff format --check + ruff check 零错 |
 | 版本字段冻结（版本模块，选装） | staged 含版本文件（pom.xml/package.json/manifest.json） | 普通提交不带版本字段变更（自身 `version` / `<revision>`）；发版提交 chore(release) 走 `--no-verify` |
 | pom 版本一致性（版本模块，选装；Java） | staged 含任意 `pom.xml` | 子模块 `<parent><version>` == 父 pom 自身版本；`<properties><xxx.version>` == 对应模块自身版本（脚本见 `ainmm:ainmm-versioning`） |
 
 ## Gate 1 - 编译 / 类型
 
-最低门槛：代码能编译通过、类型正确。**Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`）；**前端**：`tsc` 类型检查 + `eslint`。命令形态与通过标准见栈 Gate reference。
+最低门槛：代码能编译通过、类型正确。**Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`）；**Python**：`ruff format --check .` + `ruff check .` + `mypy src`（strict）；**前端**：`tsc` 类型检查 + `eslint`。命令形态与通过标准见栈 Gate reference。
 
 ## Gate 2 — 架构 / 约束
 
@@ -36,7 +37,7 @@
 
 ## Gate 3 — 单元测试
 
-相关单测全绿。**Java**：`mvn test` + 覆盖率 JaCoCo ratchet「不下降」；**前端**：组件/逻辑单测。命令形态见栈 Gate reference。
+相关单测全绿。**Java**：`mvn test` + 覆盖率 JaCoCo ratchet「不下降」；**Python**：`uv run pytest` + coverage ratchet（`--cov=src`，不下降）+ `alembic check`（改模型时）；**前端**：组件/逻辑单测。命令形态见栈 Gate reference。
 
 ## Gate 4 — 集成 / 端到端
 
@@ -44,7 +45,7 @@
 
 ## 默认改动后的最小验证集
 
-- 纯后端：Gate0（pre-commit 自动）→ Gate1（`mvn compile`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3
+- 纯后端：Gate0（pre-commit 自动）→ Gate1（Java `mvn compile` / Python `ruff + mypy`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（Java `mvn test` / Python `pytest`）
 - 纯前端：Gate0（pre-commit 自动）→ Gate1（`type-check` + `lint`）→ Gate2（图谱 + 组织自检）→ 涉及交互则可视化验证
 - 跨端 / 接口变更：补 Gate4（pytest 对应 marker）
 - 改项目 base（若有）：先 `install` base，再验依赖它的服务
