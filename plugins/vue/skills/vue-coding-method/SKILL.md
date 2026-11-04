@@ -49,7 +49,7 @@ paths:
 
 1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check`（vue-tsc）+ `pnpm lint`）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
-3. **Gate3 注释门**：导出函数/composable/组件 props+emits 有 JSDoc；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释——必覆盖对象全表查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节
+3. **Gate3 注释门**：导出函数/composable/组件 props+emits 有 JSDoc；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号内容 + 完整 ID（禁裸 `AC5` / `§4.1` / 过程语言）——必覆盖对象全表查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节
 
 任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
 

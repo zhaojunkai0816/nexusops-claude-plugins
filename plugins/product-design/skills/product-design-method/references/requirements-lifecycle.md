@@ -216,20 +216,33 @@ requirements 的 epic _index.md · 状态：已实现
 | AC | Acceptance Criteria 验收标准 | story 内 Given-When-Then 验收条款 | story | `<STORY-ID>-AC<n>` |
 | R | Rule 业务规则 | story 内产品级业务规则 | story | `<STORY-ID>-R<n>` |
 | BR | Business Rule 业务规则 | 跨 story 的 epic 级规则 | epic | `<DOMAIN>-BR<n>` |
-| INV | Invariant 不变量 | 任何操作都必须保持成立的约束 | 域 / 全局 | `<DOMAIN>-INV<n>`；跨域 `INV-<n>` |
+| INV | Invariant 不变量 | 任何操作都必须保持成立的约束 | 域 | `<DOMAIN>-INV<n>`（**所有不变量带域前缀**；跨域约束归权威域或 `PLAT-INV<n>`，禁裸 `INV-N`） |
 | D | Decision 决策点 | 技术方案里拍板的设计选择 | story / 域 | `<STORY-ID>-D<n>`；域级 `<DOMAIN>-D<n>` |
-| ADR | Architecture Decision Record 架构决策记录 | 跨域 / 架构级「为什么这么定」的决策档案 | 项目 | `ADR-YYYYMMDD-<slug>`（日期制文件名） |
+| ADR | Architecture Decision Record 架构决策记录 | 跨域 / 架构级「为什么这么定」的决策档案 | 项目 | `ADR-YYYYMMDD-<slug>`（文件名小写 `adr-...`，ID 大写；文档文头写出同串 ID，禁短号 `ADR-0007`） |
 | PO | Product Owner 产品负责人 | 需求最终拍板人（角色，不是标识符） | — | — |
 
 **规则**：
 
 - **Story 号在域内分配**：写在 story 文档 frontmatter 的 `id:`（如 `id: ORDER-003`），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。frontmatter 是 ID 的真相源，文件改名不动 ID。
 - **Story 子项一律带 story 前缀**：AC / R / D 用 `<STORY-ID>-<类型><序号>`。`grep <STORY-ID>` 同时命中需求定义与全部代码引用——跨文档追溯就靠这个前缀。
-- **跨 story 的规则用域前缀**：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`，跨域不变量用全局 `INV-<n>`。
-- **ADR 沿用日期制文件名**（`adr-YYYYMMDD-<slug>.md`），引用用文件名主干，不自造短号。
+- **跨 story 的规则用域前缀**：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`（**禁裸 `INV-N`**——不同域各自从 1 编号，裸号在多个域重复，grep 无法定位）；跨域约束归权威域或 `PLAT-INV<n>`。
+- **ADR 用日期制 ID**：文件名 `adr-YYYYMMDD-<slug>.md`（小写），规范 ID 为 `ADR-YYYYMMDD-<slug>`（大写）；**文档文头必须写出该 ID**（frontmatter `id:` 或 `**ID**：ADR-...`），代码引用同一串；禁短号 `ADR-0007`——短号没有对应文档，反向搜索必然落空。
 - **代码注释引用格式**：一行即可，内容在前、ID 在尾——`// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。` ID 写全（不写裸 `AC5`），不写 URL / 链接（没有可访问文档站点时链接是死链）；ID 不能代替说明，删掉 ID 后信息不能变少；限粒度（类 / 方法级非显然规则），不逐字段堆。
 - **ID 生命周期**：文档改名 / 移动只改索引路径，ID 不变；story 拆分 / 合并时旧 ID 标 `superseded` 废弃、新 story 取新号，代码引用由校验脚本报出并重映射；已删 ID 永不复用。
-- **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号，按「所属 story / 域 + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。
+- **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号 / 裸 `INV-N` / `ADR-0007` 短号，按「所属 story / 域 / 日期式 ADR + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。
+
+**ID 定义处（反向搜索的锚）**——文档里的定义处必须写出与代码引用**完全相同的字符串**：
+
+| 类型 | 定义处 | 写法示例 |
+| --- | --- | --- |
+| Story | story 文档 frontmatter | `id: ORDER-003` |
+| AC / R / D | story 正文标签 | `**ORDER-003-AC5** ...` |
+| BR | epic `_index.md` 规则小节 | `**ORDER-BR3** ...` |
+| INV | `docs/domain/<域>.md` 不变量小节 | `**ORDER-INV6** ...` |
+| ADR | `docs/decisions/adr-...md` 文头 | `id: ADR-YYYYMMDD-<slug>` 或 `**ID**：ADR-...` |
+
+- 大小写、分隔符、域前缀必须与代码引用**逐字一致**；禁短号、裸序号、`§章节号`（如 `ADR-0007`、裸 `INV-06`、`AC5`、`§4.1`）。
+- 验收：`grep -rn "<ID>" docs <code-root>` 必须同时命中定义处与引用处；只命中代码 = 文档没定义，只命中文档 = 代码没关联。
 
 > 代码注释侧的完整纪律（内容在前、可解析、限粒度、禁过程语言、共享契约从严）见各栈编码 skill（如 `java:java-coding-style` 的 `java-code-style`「注释的追踪号」）；本节只管需求文档侧的标识符定义与编号。
 
