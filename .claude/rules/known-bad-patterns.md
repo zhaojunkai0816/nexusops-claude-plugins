@@ -378,6 +378,11 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
 
 （实例：`java:flyway-consolidate` 的 `scripts/classify_migrations.py`、`scripts/touch_map.py`、`scripts/replay_verify.py`——文档三行，逻辑全在文件里。）
 
+### 边界
+
+- **模板即产物豁免**：代码段若「执行者是人拿去改、不是 agent 当场跑」（产物模板，如 devops `deploy-script-templates.md` 部署脚本、java 各 `-templates.md`、db 回滚脚本模板——参数占位、配纪律说明），可留文档；**agent 执行的流程脚本才落 `scripts/`**。判据一句话：谁执行——人适配 = 模板留文档，agent 跑 = 逻辑进脚本文件。
+- 收录插件（有 upstream.json）内容禁改，本条不适用。
+
 ---
 
 ## 十四、必读内容强拆 reference（单场景 skill 为分而分）
@@ -435,6 +440,7 @@ python3 <skill目录>/scripts/replay_verify.py --engine mysql --old-dir <旧目�
 
 - 与十三分工：十三管形式（逻辑该是脚本文件不是文档段）；本条管内容（写死的流水线含环境可变量——即使已放进脚本，引擎等维度也必须参数化，不能写死）。
 - 与反模式十互补：十说仓库外/环境专属路径「绝对才是对的」——那指配置示例记录机器实情；本条管 skill 正文教条（skill 跨项目通用，正文只能装不变量）。
+- 参数化模板与单行示例豁免：`${VAR}` 占位的产物模板（devops 部署/Dockerfile 模板类）、带占位符的单行示例（`curl -s http://localhost:<port>` 健康探测）不是「写死流水线」——打击的是整段无可适配点的可执行流水线。
 
 ---
 
