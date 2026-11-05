@@ -5,7 +5,7 @@
 
 ## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
 
-> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 命令/agent 是例外**——它们不是通用 skill，跑在已被 ainmm initialize 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
+> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 编排入口（skill）/agent 是例外**——它们不是通用方法论 skill，跑在已被 ainmm initialize 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
 
 ### 反例
 
@@ -69,9 +69,9 @@ agent/command 引用 skill 时：
 
 **对照数据 ≠ 方法论外包**（2026-10-20 补，判 code-review:code-review-method 读 REVIEW.md 时立的边界）：通用 skill 把项目既有文件当**输入数据**消费不属本反模式——如审查时读项目根 `REVIEW.md`、Grep known-bad-patterns 现状（存在则读、缺失按通用方法论跑、审查后写回）。判据：**拿掉项目文件后 skill 还能不能独立给出完整方法论**——能（方法论与清单自包含，项目文件只是审查对象/对照物，同 AGENTS.md「存在则读」模式）就是对照数据；不能（skill 只给流程、规范内容依赖项目文件）就是方法论外包，打击的是后者。
 
-### 例外条款：agile-dev 命令/agent 读项目 rules
+### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
 
-agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:dev`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
@@ -79,7 +79,7 @@ agile-dev 命令（`/agile-dev:design`、`/agile-dev:dev`）调度下的角色 a
 
 **这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**（verification-gates / known-bad-patterns / collaboration-contract）的骨架在 `ainmm:ainmm-norms` 的 references，但那是 `/ainmm:initialize` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
-> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 命令/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
+> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
 
 ## 二、skill/agent 硬编码具体项目业务名
 
@@ -115,7 +115,7 @@ const specId = args.specId  // 从参数传入，不硬编码
 
 ### 为什么是误区
 
-同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `feature-dev:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付命令要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
+同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `feature-dev:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付入口要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
 
 ### 正例
 
@@ -133,12 +133,12 @@ Workflow({ scriptPath: 'delivery.mjs', args: {...} })  // 445 行 mjs 编排一�
 ### 为什么错
 
 - **本仓库已放弃 workflow 形态**：交付链本质是线性链路，workflow 的强项是确定性控制流（并行 fan-out、循环、静态 stage），线性链路恰好是它最没发挥的场景。
-- command 编排（主会话调 Agent 工具）更灵活：按复杂度动态调度（PO 当场决定调度几个 PM）、门控失败当场返工/问用户。workflow 是静态的，得写死并行数、跑完再看 return。
-- 双份维护：同一批 agent 在 workflow 里调度一遍、在命令里又能调度一遍，改角色分工要动两处。
+- 入口 skill 编排（主会话调 Agent 工具）更灵活：按复杂度动态调度（PO 当场决定调度几个 PM）、门控失败当场返工/问用户。workflow 是静态的，得写死并行数、跑完再看 return。
+- 双份维护：同一批 agent 在 workflow 里调度一遍、在入口 skill 里又能调度一遍，改角色分工要动两处。
 
 ### 正例
 
-交付链用 command（`commands/*.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:dev`。
+交付链用入口 skill（`skills/<name>/SKILL.md`，`disable-model-invocation: true` 手动触发——command 形态 2026-11-05 起全面退役，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:dev`。
 
 ```markdown
 # /agile-dev:dev —— 主会话调 Agent 工具顺序调度角色 agent
@@ -540,7 +540,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 
 ## Checklist（写/改 skill/agent 时对照）
 
-- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
+- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 编排入口（skill）/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
 - [ ] skill（含 references）不反向引用消费它的 agent/插件命令（引用方向单向：agent → skill，见反模式一硬规范）——「不要用于」边界指路指向 skill/插件名不指向具体 agent；分工说明只放插件 README / plugin.json description。
 - [ ] agent/command 引用 skill 用完整 `插件名:skill名`（禁裸插件名）；本 marketplace 已收录同源插件的用自家收录版；未收录的外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用（见反模式一「引用优先自家收录版」）。
 - [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
@@ -549,7 +549,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 - [ ] SKILL.md <500 行，细节移 references/。
 - [ ] hook 静默 exit 0，诊断移独立 command。
 - [ ] 同名 agent 跨插件不删，靠命名空间区分。
-- [ ] 交付链用 command 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）。
+- [ ] 交付链用入口 skill 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）；不新增 command 形态入口（已全面退役）。
 - [ ] 产文档的 agent/command（spec/审查报告/memory/知识文档）写明「引用项目内文件一律相对项目根，禁绝对路径」，仓库外/环境专属路径不受限（见反模式十）。
 - [ ] 新 skill 落地接线检查：交付链角色要用的纪律进消费 agent 装配清单（必载/按需 + 触发判定），纪律类同步审查门对照条目；经核心 skill 索引中继 ≤ 一跳；纯工具/直驱型不接（判定见反模式十一）。
 - [ ] 插件文案（plugin.json description / 插件 README / SKILL.md / references）无来源归属句（「提炼自 …」项目名与团队泛化都整句删）、无项目文档锚点（「技术锚点见 XX 项目 docs」）、无项目专属库名（条件关联用「团队 base 库」泛称）；外部开源借鉴引用保留在 README（尊重开源）；环境配置示例不受限（见反模式十二）。

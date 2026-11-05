@@ -1,12 +1,14 @@
 ---
-description: 技术开发命令。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/，自包含详细设计：核心链路叙述+复杂链路配图，域级链路出 flows 设计稿，**必含性能目标与热点路径节**）→ java/python/react/vue-developer 分批编码（每批跑 Gate + **性能影响评估必做**）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（**有性能目标执行 Gate5 性能验证**；--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 产物退役仪式——过程态出 docs/flows 校准/契约蒸馏/知识库正向对账 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test/待确认）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
+name: dev
+description: 技术开发入口（手动触发）。主会话编排完整技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（落 docs/spec/，自包含详细设计：核心链路叙述+复杂链路配图，域级链路出 flows 设计稿，**必含性能目标与热点路径节**）→ java/python/react/vue-developer 分批编码（每批跑 Gate + **性能影响评估必做**）→ 两段式评审门（product-spec-reviewer spec 合规门 + code-reviewer 工程质量门，FAIL/block 返工）→ devops-engineer 部署 → qa AC 覆盖核对（**有性能目标执行 Gate5 性能验证**；--test 加测试补全：qa 一体补测——按类型分层补测设计 + 直接落单元/接口/UI/BDD e2e 测试码 + 自验，Gate4 红了自修 3 轮上限；全程遵循 autotest-loop 机制判层/ROI/防退化门）→ 风险分级人审 + 收尾（现场清理 + 产物退役仪式——过程态出 docs/flows 校准/契约蒸馏/知识库正向对账 + 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）+ 交付汇总（带回退说明）。需规与技术 spec 落项目文档库（docs/requirements、docs/spec），过程产物（tasks/review/test/待确认）落 .claude/specs/<specId>/。当需规已定稿、要进入技术方案/编码/自检/交付时使用；需规未定稿先跑 /agile-dev:design。
 argument-hint: "<specId> [--stack java|python|react|vue|all] [--skip-deploy] [--test]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
+disable-model-invocation: true
 ---
 
 # /agile-dev:dev —— 技术开发（主会话编排）
 
-从已过评审的定稿需规出发，跑完整技术交付链：前置校验 → 技术方案 → 编码 → 自检 → 部署/健康 → 测试覆盖（--test 加测试补全）。主会话编排（按 architect 的方案与分工调度各角色 agent），阶段门控、产物落盘。**测试（qa 覆盖核对）与运维（devops 部署/健康）都作为本命令内的调度环节，不单独开命令**——单角色仍可 `@agile-dev:<role>` 独立调。
+从已过评审的定稿需规出发，跑完整技术交付链：前置校验 → 技术方案 → 编码 → 自检 → 部署/健康 → 测试覆盖（--test 加测试补全）。主会话编排（按 architect 的方案与分工调度各角色 agent），阶段门控、产物落盘。**测试（qa 覆盖核对）与运维（devops 部署/健康）都作为本 skill 内的调度环节，不单独开入口**——单角色仍可 `@agile-dev:<role>` 独立调。
 
 ## 参数
 
@@ -32,7 +34,7 @@ echo "ainmm-task-register start <specId> <需规 story 标题>"
 
 **决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按 specId 分组；旧 `.claude/specs/<specId>/pending.md` 读入并并入后删除）。此后每次 Agent 返回，先按下方「决策与风险处理」逐条处置，再进下一步。
 
-**前置校验**：需规是否已过 product-reviewer 评审（含业务规则四查）——有评审 verdict 痕迹则过；外部来的需规无评审痕迹 → 先调 `agile-dev:product-reviewer` 补一轮评审（FAIL 喂回修复重审，同 design 命令返工环，最多 2 轮仍 FAIL 停下问用户），过了才进技术方案。
+**前置校验**：需规是否已过 product-reviewer 评审（含业务规则四查）——有评审 verdict 痕迹则过；外部来的需规无评审痕迹 → 先调 `agile-dev:product-reviewer` 补一轮评审（FAIL 喂回修复重审，同 design 入口返工环，最多 2 轮仍 FAIL 停下问用户），过了才进技术方案。
 
 ### 1. architect：技术方案（Agent 调 agile-dev:architect）
 
@@ -165,5 +167,5 @@ echo "ainmm-task-register end <specId>"
 - 调研支持：`agile-dev:general-agent`（兜底）——需规已定稿但要先摸清现有代码在哪/怎么串时，可先派它广搜取证，把结论随上下文投喂给 architect（它只调研不判定，架构方案仍归 architect）
 - 方法论：`java:java-coding-style`、`python:python-coding-method`、`python:python-quality-gates`、`react:react-coding-method`、`vue:vue-coding-method`、`code-review:code-review-method`、`autotest:pytest-api-autotest`、`tdd:tdd-method`、`autotest:pytest-api-autotest`、`autotest:pytest-bdd`、`autotest:playwright-ui-autotest`（--test 补测用）——dev 角色自行加载；覆盖率债补测走 `autotest:autotest-loop`
 - 上游：`/agile-dev:design`（产定稿需规）
-- 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本命令）
+- 观测/成熟度：`ainmm:ainmm-guide`、`ainmm:ainmm-observation`（自进化观测报告，不依赖本 skill）
 - 知识沉淀：`ainmm:ainmm-self-improving`（收尾五类学习事件提取 + 重复操作识别的判据与落点路由真相源，收尾固定步骤调用）

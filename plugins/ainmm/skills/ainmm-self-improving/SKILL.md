@@ -135,7 +135,7 @@ user-invocable: false
 | 每次靠语义理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` |
 | 确定性模式匹配/脚本可做（lint 级检查、通知） | hook | 项目 `.claude/settings.json`（hook 静默红线：失败不报错不阻塞） |
 
-- **command / agent 不进升维路由**——那是用户主动创建的编排层（如 agile-dev 的 commands/agents），self-improving 只自动提议 skill / hook。
+- **command / agent 不进升维路由**——那是用户主动创建的编排层（如项目 `.claude/commands/`、`.claude/agents/` 的自建编排；插件编排入口一律 skill 形态），self-improving 只自动提议 skill / hook。
 - **通用性路由**：判定跨项目通用（不依赖本项目业务名/结构）→ 提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 给迁移草稿，人在插件仓库走 plugin-dev 流程发版）——项目环发现模式 → 插件库沉淀 → observation 台账验证使用，两环接成完整自循环。
 - **固化产物质量底线**：description 两段式边界（「当用户要…」触发词 + 「不要用于…」边界段）；SKILL.md <500 行、细节移 references。
 - **固化后处置**：原 memory 条目改指向（description 改「流程已固化为 skill x」，正文保留步骤与计数），不删历史。

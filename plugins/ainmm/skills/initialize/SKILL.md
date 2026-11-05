@@ -1,7 +1,9 @@
 ---
-description: AINMM 上下文初始化脚手架。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/code-exploration）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库建设既有优先 / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点」时使用。
+name: initialize
+description: AINMM 上下文初始化脚手架（手动触发）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/code-exploration）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库建设既有优先 / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点」时使用。
 argument-hint: "[--force] [--no-versioning]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成；--no-versioning 明确跳过版本模块"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+disable-model-invocation: true
 ---
 
 # /ainmm:initialize —— AINMM 上下文初始化脚手架
@@ -123,7 +125,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 - **`.claude/code-review-graph.yaml`**：不存在则按 2.5 判定的布局生成（multi：`enabled/mode/workspace_root/repos`；single：`enabled/mode/repo_root`——**monorepo → single**（repo_root=仓根，不按模块拆库）；字段语义与模板见 `code-review-graph` 插件 README「配置」节）；**已存在则跳过不覆盖**，只对账后提示差异（工作区有配置外 sibling 仓可提议补进 repos，用户确认后改）。
 - **`.mcp.json` + `.mcp.json.example`**：python3 最小 merge + round-trip 校验，仅当缺 `mcpServers.code-review-graph` 条目时添加——**command 用绝对路径**（`"$(which uvx)"` 解析结果；GUI 应用 spawn MCP server 的 PATH 不含 `~/.local/bin`/nvm bin，裸写 `uvx` 会静默起不来——0 工具、无报错，历史实测踩坑）；已有条目不覆盖，只验证 command 是绝对路径、不是则提示。同步写/更新 **`.mcp.json.example` 样板进 git**（command 放绝对路径占位符 `/Users/<你的用户名>/.local/bin/uvx`），确认项目 `.gitignore` 排除 `.mcp.json`（没有就补一行）。
 - **项目 `.claude/settings.json` 权限白名单**：python3 最小 merge——`permissions.allow` 追加 `"mcp__code-review-graph"`（server 级一条放行全部图谱工具；文件不存在则新建，已有条目不重复加，round-trip 校验失败还原不落盘；项目若约定 settings.json 不进 git 则同结构写 `settings.local.json`）。**缺这步 subagent 每次调 CRG 都弹权限，并行/后台 agent 的权限提示无法交互确认会被拒** → agent 回退 Grep/Read，图谱接入形同虚设（历史实测：dev 链 developer 全走 Read 的根因之一）。
-- **register + build + git post-commit hook**：本会话有 `code-review-graph` 插件 → 直接执行 `/code-review-graph:update`（幂等三态：已就绪跳过/部分补缺/全新完整三步，含装 hook 与验证）；插件未启用 → 按 `code-review-graph:code-review-graph` skill「接入自理」五步手动做（CLI 未装先 `uv tool install code-review-graph`，register ≠ build 两步独立都跑，hook 脚本从该 skill 同插件目录取）。
+- **register + build + git post-commit hook**：用 Skill 工具加载 `code-review-graph:code-review-graph` 手册 skill（模型可加载），按其「接入自理」工作流执行幂等三态（已就绪跳过/部分补缺/全新完整三步，含装 hook 与验证；CLI 未装先 `uv tool install code-review-graph`，register ≠ build 两步独立都跑，hook 脚本从该 skill 同插件目录取）；不便自理时告知用户跑 `/code-review-graph:update`（该入口仅手动触发，Claude 不能代调）。
 - **验证**：每仓 MCP `list_graph_stats_tool(repo_root=<绝对路径>)` 节点 >0、语言正确；`.claude/settings.json` 的 `permissions.allow` 含 `mcp__code-review-graph`；`.mcp.json` 条目是本次新加 → 提醒用户**重开会话/重载 MCP** 才生效。
 
 ### 6. 验证（ML1 达标自检）

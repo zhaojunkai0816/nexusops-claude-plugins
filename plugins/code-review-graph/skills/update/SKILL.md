@@ -1,12 +1,14 @@
 ---
+name: update
 description: 配置变更后同步 CRG —— 比对当前配置与已接入状态,只补新增/未就绪仓库,已就绪的跳过
 argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml 比对现状)
 allowed-tools: Bash(code-review-graph *) Bash(bash *) Bash(test *)
+disable-model-invocation: true
 ---
 
 # CRG 配置变更同步
 
-你正在帮用户在改完 `.claude/code-review-graph.yaml` 后同步 code-review-graph 状态。本命令**幂等**,只补差,已就绪的仓库不重做(不像 `/code-review-graph:setup` 全量建图)。
+你正在帮用户在改完 `.claude/code-review-graph.yaml` 后同步 code-review-graph 状态。本 skill**幂等**,只补差,已就绪的仓库不重做(不像 `/code-review-graph:setup` 全量建图)。
 
 ## 何时用这个 vs /code-review-graph:setup
 
@@ -103,7 +105,7 @@ bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh --yes
 - `register` 报已存在 → 该仓库其实是态 B/C 的边界,继续 build。
 - `build` 报错 → Java 项目查 base 是否 `mvn install` 到 .m2;或路径无源码。
 - 安装器报"非 git 仓库" → 该子目录不是独立 git repo,跳过(不装 hook)。
-- 全 A 但用户说图谱不准 → 那是图谱过期不是配置变更,建议 `code-review-graph update --repo <path>` 增量刷新,或 `build --repo <path>` 全量重建,不在本命令范围。
+- 全 A 但用户说图谱不准 → 那是图谱过期不是配置变更,建议 `code-review-graph update --repo <path>` 增量刷新,或 `build --repo <path>` 全量重建,不在本 skill 范围。
 
 ## 不要做
 

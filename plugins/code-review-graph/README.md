@@ -44,9 +44,9 @@ git commit <某子仓库> → post-commit hook
 - **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 状态行落回手动提示（`/code-review-graph:update`）。同一 HEAD 只自动尝试一次，不重复烧。
 - **静默边界**：未配置 / 未启用 → 状态行与面板数据静默清空；未建图在状态行给一行接入指引、面板标注 `未建图` 行，结构性诊断仍走 `/code-review-graph:doctor`。一切失败静默，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
 
-## Slash Commands
+## 入口 skill（手动触发）
 
-插件提供三个 slash command，在 Claude Code 对话里输入即可：
+插件提供三个编排入口 skill（均 `disable-model-invocation: true`——仅用户 `/` 显式触发，Claude 不自动调），在 Claude Code 对话里输入即可：
 
 ### `/code-review-graph:setup` —— 首次接入一键建图
 
@@ -60,7 +60,7 @@ git commit <某子仓库> → post-commit hook
 
 逐项检查 配置就绪 / 子仓库已注册 / 图谱非空 / git hook 已装 四项，输出 ✅/❌ 表 + 修复建议。图谱异常时跑这个定位问题。
 
-> 三个命令都是只读 + 按提示执行，不会动其他项目的已注册仓库。
+> 三个入口都是只读 + 按提示执行，不会动其他项目的已注册仓库。
 
 ## 配置
 
@@ -135,7 +135,7 @@ bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 | 写入端（本插件） | commit 后增量更新子仓库图谱 | git post-commit hook | 各子仓库 `.git/hooks/post-commit` |
 | 读取端（MCP serve） | AI 调 `detect_changes`/`query_graph` 等查图谱 | MCP 工具调用 | 项目 `.mcp.json` |
 
-> 插件本身不碰 `.mcp.json`、不启动 MCP server——那是项目侧配置。**agent 侧的接入自理**（检测未接入 → 用户确认 → 自装 CLI/最小 merge `.mcp.json`+`.mcp.json.example`/register+build/装 hook）由手册 skill 的「接入自理」工作流承载，不走本插件的 hooks/commands。插件只保证图谱建好并随提交更新，MCP 能否查到取决于调用时是否传对 `repo_root`（见 FAQ Q1）。
+> 插件本身不碰 `.mcp.json`、不启动 MCP server——那是项目侧配置。**agent 侧的接入自理**（检测未接入 → 用户确认 → 自装 CLI/最小 merge `.mcp.json`+`.mcp.json.example`/register+build/装 hook）由手册 skill 的「接入自理」工作流承载，不走本插件的 hooks/编排入口。插件只保证图谱建好并随提交更新，MCP 能否查到取决于调用时是否传对 `repo_root`（见 FAQ Q1）。
 
 ## FAQ（常见问题）
 
