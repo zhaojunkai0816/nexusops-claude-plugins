@@ -5,14 +5,14 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 # update —— 存量项目对表补齐
 
-> 基准与 project:new 同源：插件级 [references/](../../references/) 六份标准（java / python / react / vue / autotest / images）——**new 正向对表落盘，本 skill 反向对账补齐**，单一真相源。幂等：已是绿的项跳过，跑多次结果一致。
+> 基准与 project:new 同源：插件级 [references/](../../references/) 七份标准（java / python / react / vue / vanilla / autotest / images）——**new 正向对表落盘，本 skill 反向对账补齐**，单一真相源。幂等：已是绿的项跳过，跑多次结果一致。
 > 场景：项目初始化时没按标准配齐（缺 allure/DB 驱动/faker 这类）、版本落后于基线、回头补某个部件。
 
 ## 对账流程
 
 1. **确认对账范围**：问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
 2. **扫现状**：逐部件读项目实际配置——后端 Java 读 pom.xml（properties 版本 + 依赖 + 模块结构）、后端 Python 读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架、镜像读 Dockerfile/docker-compose.yml/.env.example。
-3. **逐项对表**：拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
+3. **逐项对表**：拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
 
    | 分类 | 判定 | 处置 |
    | --- | --- | --- |

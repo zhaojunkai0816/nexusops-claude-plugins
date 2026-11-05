@@ -5,6 +5,13 @@
 > 关联：前端编码方法论（views/ 页面目录 / 组合式 API / 状态管理 / 就近 API / 分批编码 + Gate）见 `vue:vue-coding-method` SKILL 正文。
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
+## 组件库
+
+### 禁止手搓基础组件
+- ❌ 裸 `<div>` + CSS 拼按钮/输入框/下拉/弹窗/表格/Toast/日期选择
+- ✅ 用项目既有组件库；**未确定 → element-plus**，库缺组件先用库内基础件组合，仍缺再自研并注释记录理由
+- **为什么**：手搓控件缺可访问性、键盘交互、焦点管理与样式一致性，维护成本远高于引入库；组件库只选一套，不混用。shadcn/ui 仅 React，Vue 侧不套用。
+
 ## 响应性系统
 
 ### `reactive` 解构丢响应性

@@ -1,0 +1,146 @@
+---
+name: vanilla
+description: 纯前端（无框架）项目初始化标准：Node 20 + pnpm + Vite + TypeScript 5 + Tailwind CSS 4，多页面 HTML 入口、原生 DOM/Web Components、ESLint flat + Prettier、Vitest + @testing-library/dom + jsdom；不引入 React/Vue 等框架。
+---
+
+# 纯前端（无框架）初始化标准
+
+> project:new 的前端部件 reference（无框架形态；React 见 [react.md](react.md)，Vue 见 [vue.md](vue.md)）。只定**栈与配置清单**；原生 DOM/Web Components 写法按本文件第六节纪律执行。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
+
+## 一、适用与不适用
+
+**适用**：静态站点、落地页、单页小工具、少量交互页面、需要嵌入第三方页面的独立小组件、无需前端路由与复杂状态的项目。
+
+**不适用**：多角色/多模块后台、复杂路由与表单、复杂状态管理、需要成熟组件生态 → 选 [React](react.md) 或 [Vue](vue.md)。
+
+## 二、版本基线
+
+| 项 | 版本 | 说明 |
+| --- | --- | --- |
+| Node | **≥ 20** | engines 声明钉住 |
+| 包管理 | **pnpm** | lockfile 进 git |
+| 构建 | **Vite**（最新稳定）+ `@tailwindcss/vite` | 多页面用 MPA 多入口 |
+| 语言 | **TypeScript 5.x** | `tsc --noEmit` 只做类型检查 |
+| 样式 | **Tailwind CSS 4** | CSS 入口 `@import "tailwindcss"`，v4 零配置 |
+| 组件 | **原生 DOM / Web Components** | 不引入 React/Vue；组件库选型见第六节 |
+| Lint/格式 | **eslint 10**（flat）+ typescript-eslint + **prettier** | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
+| 测试 | **vitest** + `@testing-library/dom` + jsdom | 纯函数与 DOM 行为都可测 |
+
+- **不引入**：jQuery、lodash 全量、Bootstrap 等老式全家桶；现代浏览器原生 API 已覆盖。
+- 运行时依赖应为 0 或极少；能用平台 API 就不加库。
+
+## 三、package.json 骨架要点
+
+- `"type": "module"`、`"private": true`、`engines.node >= 20`。
+- scripts 八枚（缺一不可）：
+
+```json
+{
+  "dev": "vite",
+  "build": "vite build",
+  "preview": "vite preview",
+  "type-check": "tsc --noEmit",
+  "lint": "eslint .",
+  "lint:fix": "eslint . --fix",
+  "format": "prettier --write .",
+  "test": "vitest run"
+}
+```
+
+- devDependencies 关键件：`vite` + `@tailwindcss/vite` + `tailwindcss` + `typescript` + `@eslint/js` + `typescript-eslint` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@testing-library/dom` / `jsdom`）。
+
+## 四、工程配置清单
+
+- `vite.config.ts`：`@tailwindcss/vite` 插件 + `@` alias（`src/`）+ dev 代理（`/api` → 后端）+ **MPA 多入口**（`build.rollupOptions.input` 列出各 `.html`）。
+- **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；设计 token 用 CSS 变量（`:root` 定义、Tailwind 主题引用），不散落魔法色值。
+- `tsconfig.json`：strict、`lib` 含 `DOM`/`DOM.Iterable`/`ES2022`、paths alias 与 vite 一致、`noUncheckedIndexedAccess`。
+- **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
+- `eslint.config.js`（flat）：`@eslint/js` + `typescript-eslint` + `globals.browser`，末位挂 `eslint-config-prettier`。
+- `.gitignore`：node_modules / dist / *.local。
+
+格式基线（照抄即用，全仓唯一一份）：
+
+```js
+// prettier.config.mjs
+/** @type {import('prettier').Config} */
+export default {
+  printWidth: 100,
+  tabWidth: 2,
+  semi: false,
+  singleQuote: true,
+  trailingComma: 'all',
+  arrowParens: 'always',
+  endOfLine: 'lf',
+  plugins: ['prettier-plugin-tailwindcss'],
+};
+```
+
+Lint 基线（flat config，照抄即用）：
+
+```js
+// eslint.config.js
+import js from '@eslint/js'
+import tseslint from 'typescript-eslint'
+import prettierConfig from 'eslint-config-prettier'
+import globals from 'globals'
+
+export default [
+  { ignores: ['dist/', 'coverage/'] },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    languageOptions: { globals: globals.browser },
+  },
+  // 末位关闭与 prettier 冲突的格式规则
+  prettierConfig,
+]
+```
+
+## 五、目录骨架
+
+多页面用根级 `.html` 入口 + `src/pages/<page>/` 脚本；不用前端路由，页面跳转走原生 `<a href>`。
+
+```
+index.html                     # 首页入口
+about.html                     # 其他页面入口（每页一个，Vite MPA 多入口）
+src/
+├── pages/
+│   └── home/
+│       └── main.ts            # 与根级 index.html 对应
+├── components/                # 可复用 DOM 片段 / Web Components
+├── api/                       # fetch 封装（跨页面共享）
+├── utils/                     # 纯函数
+├── styles/                    # 全局样式 + Tailwind 入口
+├── types/                     # 全局类型
+└── assets/                    # 图片、字体等
+```
+
+- **页面**：一个 HTML 入口 + 对应 `src/pages/<page>/main.ts`；页面私有逻辑/样式放该页目录内，跨页面复用才提升到顶层 `components/`、`api/`、`utils/`。
+- **不需要客户端路由**：多页面导航用原生链接；确需 SPA 路由/复杂状态 → 改选 React/Vue，不在纯前端里手写 mini 路由。
+- **组件**：可复用 UI 用 Web Components（`customElements.define`）或返回 DOM 的纯函数；样式隔离需求明确时才用 Shadow DOM。
+
+## 六、原生开发纪律（禁手搓组件库）
+
+- **基础控件禁手搓**：按钮、输入框、下拉、弹窗、日期选择、Toast 等，不允许用裸 `div` + CSS 拼一套。优先原生语义 HTML（`<button>` / `<input>` / `<select>` / `<dialog>`）配合 Tailwind 与可访问性属性。
+- **需要成体系组件库时**：选 Web Components 形态的库（如 Shoelace / Web Awesome），或改选 React + shadcn/ui——shadcn/ui 仅 React，纯前端项目不适用；**禁止自研一套设计系统**。
+- **语义与可访问性**：可点击元素用 `<button>`/`<a>`，不用 `<div onclick>`；表单控件配 `<label>`；弹窗用 `<dialog>` 并管理焦点；键盘可达。
+- **DOM 操作**：事件用事件委托；渲染用户输入用 `textContent`/DOM API，禁 `innerHTML` 拼接未转义内容（XSS）；重复片段用 `<template>` 克隆。
+- **状态**：模块级状态 + `CustomEvent` 通信；不要手写 mini 框架（响应式/虚拟 DOM）。
+- **请求**：统一 `api/` 封装 `fetch`（AbortController 超时、非 2xx 抛错、JSON 解析），页面不裸写 fetch。
+- **兼容**：只面向现代浏览器（ES2022+）；不引 polyfill，除非项目明确要求旧浏览器。
+
+## 七、测试基建
+
+- vitest + jsdom + `@testing-library/dom`：纯函数单测、DOM 行为测试（渲染/事件/可访问性）；测试目录起步 `tests/`。
+
+## Checklist
+
+- [ ] Node ≥20 + pnpm + Vite + TS 5 + Tailwind 4，版本对表无漂移。
+- [ ] 八个 scripts 齐（type-check / lint / format / test 在列）。
+- [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias。
+- [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
+- [ ] 多页面入口在 `vite.config.ts` 的 MPA input 中列全。
+- [ ] 无框架依赖（无 React/Vue/jQuery）；基础控件未手搓。
+- [ ] vitest + @testing-library/dom + jsdom 配好，`pnpm test` 空跑绿。
+- [ ] `pnpm dev` 起得来、代理到后端 health 可通。

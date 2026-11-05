@@ -3,6 +3,7 @@
 > 仅覆盖 **FastAPI** 后端栈。管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 `python:python-quality-gates` 的 `references/pyproject-template.md`。
 >
 > **工具链强制**：Python 项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
 

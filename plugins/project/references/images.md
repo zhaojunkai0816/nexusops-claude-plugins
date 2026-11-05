@@ -6,6 +6,7 @@ description: 镜像与运行时初始化基线：temurin 21-jre 国内源 + 宿�
 # 镜像与部署初始化基线
 
 > project:new 的镜像部件 reference。只定**初始化时选什么**；Dockerfile 写法细则、compose 编排规范、deploy 脚本模板查 `devops:docker` 与 `devops:deploy`（全文模板在那里，此处不重复）。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、镜像选型基线
 

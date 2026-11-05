@@ -1,6 +1,6 @@
 ---
 name: new
-description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术栈与版本基线、前端初始化配置清单、pytest 自动化测试必配清单、镜像与运行时基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、搭自动化测试项目、搭 autotest、新项目技术选型、用什么框架什么版本、基础镜像选什么」时使用。 不要用于：已有项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范与模板（查 devops:docker / devops:deploy）、AI 上下文初始化（/ainmm:initialize）、需求设计（/agile-dev:design）。
+description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术栈与版本基线、前端初始化配置清单（React/Vue/纯前端无框架）、UI 组件库选型（未确定默认 shadcn/ui，禁手搓）、pytest 自动化测试必配清单、镜像与运行时基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、原生前端、无框架前端、搭自动化测试项目、搭 autotest、新项目技术选型、用什么框架什么版本、基础镜像选什么」时使用。 不要用于：已有项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范与模板（查 devops:docker / devops:deploy）、AI 上下文初始化（/ainmm:initialize）、需求设计（/agile-dev:design）。
 ---
 
 # new —— 团队项目初始化标准
@@ -10,12 +10,13 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 ## 初始化流程
 
-1. **确认部件与技术栈（必须询问，禁瞎猜）**：问清两件事——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（后端 Java 还是 Python/FastAPI、前端 React 还是 Vue、DB 用什么等）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工；只有本 skill 标准里写死的基线项（如 Java 21、Python 3.12、pytest 8、**Python 工具链 uv + ruff**）不必再问，也不允许用户选 poetry/pip/black。
-2. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
-3. **冒烟验证**：后端 Java `mvn compile` + 起 health 接口；后端 Python `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
-4. **质量度量 CLI 检查（条件步，机器级一次装多项目复用）**：项目要跑测试质量度量 / 补测时，检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 `~/.claude/.env` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库（unclebob 仓）——缺则 `git clone https://github.com/unclebob/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记交接语不阻塞），并确认项目 `.gitignore` 含 `.metrics/`（度量快照禁进 git）。布局与调用细节查 `autotest:quality-metrics`；本机已装齐则跳过。
-5. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
-6. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:dev`。
+1. **确认部件与技术栈（必须用 AskUserQuestion，禁纯文本问/禁瞎猜）**：用 AskUserQuestion 问清——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（后端 Java 还是 Python/FastAPI、前端 React / Vue / 纯前端无框架、DB 用什么、UI 组件库用什么）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工。
+2. **确认版本基线（必须用 AskUserQuestion，未确认禁编码/禁落盘）**：读对应 reference 的版本基线，**把各部件版本表完整呈现给用户逐项确认**——推荐选项为「按团队基线」，备选为「指定偏离（请说明要改的项）」/「暂缓该部件」。用户确认后才进入下一步；基线项也不许默认暗落。用户提出偏离时，明确记录偏离项、影响与风险，再按确认结果执行。
+3. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
+4. **冒烟验证**：后端 Java `mvn compile` + 起 health 接口；后端 Python `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
+5. **质量度量 CLI 检查（条件步，机器级一次装多项目复用）**：项目要跑测试质量度量 / 补测时，检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 `~/.claude/.env` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库（unclebob 仓）——缺则 `git clone https://github.com/unclebob/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记交接语不阻塞），并确认项目 `.gitignore` 含 `.metrics/`（度量快照禁进 git）。布局与调用细节查 `autotest:quality-metrics`；本机已装齐则跳过。
+6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
+7. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:dev`。
 
 ## 部件速查
 
@@ -23,14 +24,16 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 | --- | --- | --- |
 | 后端 Java | [references/java.md](../../references/java.md) | Java 21 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
 | 后端 Python | [references/python.md](../../references/python.md) | Python 3.12 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict，api/service/repository/models/clients 分层 |
-| 前端 React | [references/react.md](../../references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind + vitest |
-| 前端 Vue | [references/vue.md](../../references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest |
+| 前端 React | [references/react.md](../../references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + Tailwind + vitest；UI 库未确定默认 shadcn/ui（禁手搓） |
+| 前端 Vue | [references/vue.md](../../references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest；UI 库未确定默认 element-plus（禁手搓） |
+| 前端纯静态（无框架） | [references/vanilla.md](../../references/vanilla.md) | Node 20 + pnpm + Vite + TS 5 + Tailwind 4 + 原生 DOM/Web Components + vitest，不用 React/Vue |
 | 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.12 + uv 管包（强制）+ pytest 8 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 + pre-commit ruff 门禁（行宽单处配置） |
 | 镜像/部署 | [references/images.md](../../references/images.md) | temurin 21-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
 
 ## 红线
 
-- **禁**技术栈未经用户确认就动工——前端 React/Vue、DB 选型等分叉项必须先问，瞎猜选错全盘返工。
+- **禁**技术栈/部件未经用户确认就动工——前端 React/Vue/纯前端、UI 组件库、DB 选型等分叉项必须先问，瞎猜选错全盘返工。
+- **禁**跳过 AskUserQuestion 确认版本基线——**整个版本基线必须用 AskUserQuestion 呈现给用户逐项确认后才可编码/落盘**；基线项也不许默认暗落。
 - **禁**搭骨架时把必配项降为「按需补」——各 reference 的「必配」清单是硬要求，标注「按需」的才可省。
 - **禁**现场漂移版本基线——项目确需偏离（换 DB、换框架）先向用户确认，并把偏离记入项目 README/AGENTS.md；基线本身要改则改本插件发版。
 - **禁** Python 项目用 poetry / pip / black / isort / flake8——工具链固定 **uv + ruff**；存量项目必须迁移，不提供「保留偏离」选项。
@@ -38,7 +41,8 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 ## Checklist（初始化完一个部件时）
 
-- [ ] 版本逐项对表（java-backend / python-backend / frontend / autotest 的版本表），无「看着装个差不多版本」。
+- [ ] 部件、技术栈、UI 组件库经 AskUserQuestion 确认。
+- [ ] **版本基线经 AskUserQuestion 逐项确认**（含所有默认基线项），无「默认暗落」。
 - [ ] 必配清单全绿（依赖 + 配置文件 + 目录骨架），无「按需补」注释残留。
 - [ ] Python 部件工具链为 uv + ruff（有 `uv.lock`、pyproject 单一配置），无 poetry/pip/black/isort/flake8。
 - [ ] 骨架冒烟通过（后端 compile/health、Python `uv run ruff/mypy`、前端 dev、autotest skip 全绿）。

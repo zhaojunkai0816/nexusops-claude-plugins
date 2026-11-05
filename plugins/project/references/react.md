@@ -1,11 +1,12 @@
 ---
 name: react
-description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 19 + TypeScript 5 + antd 6 + Tailwind CSS 技术栈、工程配置清单（eslint flat/prettier/tsconfig/vite）、vitest 测试基建、scripts 约定。
+description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 19 + TypeScript 5 + Tailwind CSS 4 技术栈、UI 组件库选型（未确定默认 shadcn/ui，禁手搓基础组件；antd 6 可选）、工程配置清单（eslint flat/prettier/tsconfig/vite）、vitest 测试基建、scripts 约定。
 ---
 
 # React 前端初始化标准
 
 > project:new 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定**栈与配置清单**；组件写法/目录组织查 `react:react-coding-method` 第一节。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
 
@@ -16,7 +17,7 @@ description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 1
 | 构建 | **Vite 8** + `@vitejs/plugin-react` | |
 | React | **19** + react-dom | |
 | 路由 | **react-router 8** | |
-| UI 库 | **antd 6** + dayjs | 不引 moment |
+| UI 库 | **shadcn/ui**（未确定时默认）/ **antd 6**（用户指定） | 禁止手搓基础组件；两套不混用 |
 | 样式 | **Tailwind CSS 4** + `@tailwindcss/vite` | 原子样式；v4 零配置（CSS 入口 `@import "tailwindcss"`） |
 | TypeScript | **5.x** | `tsc --noEmit` 只做类型检查 |
 | Lint/格式 | **eslint 10**（flat）+ typescript-eslint + **prettier** | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
@@ -43,6 +44,16 @@ description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 1
 - devDependencies 关键件：`@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
 
 ## 三、工程配置清单
+
+### UI 组件库选型（必问，禁手搓）
+
+- **初始化必须问清用哪个组件库**；用户未确定 → **默认 shadcn/ui**，已确定 antd / MUI / 自有库 → 按用户选择，不自作主张替换。
+- **禁止手搓基础组件**：按钮、输入框、下拉、弹窗、表格、Toast、日期选择等，不允许用裸 `div` + CSS 自行拼一套。库缺的组件先用 Radix primitives 组合，仍缺再自研，并在代码注释记录理由。
+- **shadcn/ui（源码级组件，不是依赖包）**：`pnpm dlx shadcn@latest init` 生成 `components.json`，`pnpm dlx shadcn@latest add <component>` 按需加入；代码落在 `src/components/ui/`，**允许按项目需要修改**（这是它的设计，不视为改上游）。
+- **shadcn/ui 前置**：Tailwind 4 + `@` alias + `cn()`（`clsx` + `tailwind-merge`）；图标用 `lucide-react`。组件库只选一套，不与 antd 混用。
+- **antd 形态**：日期用自带 dayjs（不引 moment）；Tailwind preflight 与 antd 样式冲突时用 `@layer` 归位，不全局覆盖 antd 类。
+
+### 工程配置
 
 - `vite.config.ts`：react 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
@@ -115,6 +126,7 @@ export default [
 
 - 页面 → `src/pages/<domain>/<Page>.tsx`；域内专属的组件/API/类型/hook 就近放 `src/pages/<domain>/`。
 - 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/hooks/`、`src/stores/`、`src/utils/`、`src/types/`。
+- **shadcn/ui 组件落 `src/components/ui/`**（CLI add 生成，不手写基础控件）；业务组合组件放 `src/components/business/`。
 - **禁**建 `src/features/`（不是本项目标准）；文件路由框架（Umi `src/pages/`、Next `app/`）沿用其路由目录，不另建并行体系。
 
 ## 五、测试基建
@@ -123,7 +135,8 @@ export default [
 
 ## Checklist
 
-- [ ] Node ≥20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind 4，版本对表无漂移。
+- [ ] Node ≥20 + pnpm + Vite + React 19 + TS 5 + Tailwind 4，版本对表无漂移。
+- [ ] UI 组件库已确认：未确定用 shadcn/ui，已定 antd/MUI 按用户；无手搓基础组件；两套不混用。
 - [ ] 八个 scripts 齐（type-check / lint / format / test 在列）。
 - [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias 前后端一致。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。

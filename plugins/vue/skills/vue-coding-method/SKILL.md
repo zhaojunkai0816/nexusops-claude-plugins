@@ -31,6 +31,7 @@ src/
 
 ## 二、组件写法（组合式 API）
 
+- **组件库先选型**：项目已定 element-plus / Naive UI / Ant Design Vue 等按既有；**未确定 → element-plus**。**禁止手搓基础控件**（按钮/输入框/下拉/弹窗/表格/Toast/日期选择），库缺组件先用库内基础件组合，仍缺再自研并在注释记录理由；组件库只选一套，不混用。
 - **`<script setup>` 优先**：单文件组件默认写法；选项式 API 只在改既有 options API 组件时保持同构（不顺手重写）。
 - **props/emits 类型化**：`defineProps<{...}>()` / `defineEmits<{...}>()` 泛型定义，不裸 JS 对象声明（TS 项目）。
 - **响应性纪律**：`ref` 在 `<script>` 里带 `.value`、模板自动解包；`reactive` **禁直接解构**（解构后变普通值丢响应性）——解构用 `toRefs()` 或改 `ref`；props 解构响应性依赖 Vue 3.5+ 编译器支持，按项目 Vue 版本定（Grep package.json），低版本直接 `props.x` 访问。

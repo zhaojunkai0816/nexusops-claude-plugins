@@ -6,6 +6,7 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 # Vue 前端初始化标准
 
 > project:new 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定**栈与配置清单**；组件写法/组合式 API/目录组织查 `vue:vue-coding-method`（目录骨架细节查 `vue:vue-standards` 第四节）。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
 
@@ -44,6 +45,15 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 - devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
 
 ## 三、工程配置清单
+
+### UI 组件库选型（必问，禁手搓）
+
+- **初始化必须问清用哪个组件库**；用户未确定 → **默认 element-plus**，已确定 Naive UI / Ant Design Vue / 自有库 → 按用户选择。
+- **禁止手搓基础组件**：按钮、输入框、下拉、弹窗、表格、Toast、日期选择等，不允许用裸 `div` + CSS 自行拼一套。库缺的组件先用库内基础件组合，仍缺再自研并记录理由。
+- shadcn/ui 仅 React；Vue 侧 shadcn-vue 是社区移植，用户明确要 shadcn 风格时再评估引入，默认仍用 element-plus。组件库只选一套。
+- **element-plus**：按需自动导入（`unplugin-auto-import` + `unplugin-vue-components`）；图标用 `@element-plus/icons-vue`；日期用自带 dayjs。
+
+### 工程配置
 
 - `vite.config.ts`：vue 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **element-plus 按需自动导入**：`unplugin-auto-import` + `unplugin-vue-components`（`ElementPlusResolver`）——模板组件/ElMessage 等 API 免手动 import；样式随组件按需注入。
@@ -147,6 +157,7 @@ export default [
 ## Checklist
 
 - [ ] Node ≥20 + pnpm + Vite + Vue 3.5 + TS 5 + element-plus + Tailwind 4，版本对表无漂移。
+- [ ] UI 组件库已确认：未确定用 element-plus，已定其他按用户；无手搓基础组件；只选一套。
 - [ ] 八个 scripts 齐（type-check 用 vue-tsc / lint / format / test 在列）。
 - [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs）+ tsconfig strict + alias 前后端一致。
 - [ ] element-plus 经 unplugin 按需自动导入配置好。

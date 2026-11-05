@@ -5,6 +5,13 @@
 > 关联：前端编码方法论（pages/ 页面目录 / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-method` SKILL 正文。
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
+## 组件库
+
+### 禁止手搓基础组件
+- ❌ 裸 `<div>` + CSS 拼按钮/输入框/下拉/弹窗/表格/Toast/日期选择
+- ✅ 用项目既有组件库；**未确定 → shadcn/ui**（`pnpm dlx shadcn@latest add <component>`，源码落 `src/components/ui/`），库缺组件先用 Radix primitives 组合，仍缺再自研并注释记录理由
+- **为什么**：手搓控件缺可访问性、键盘交互、焦点管理与样式一致性，维护成本远高于引入库；组件库只选一套，不与 antd/MUI 混用。
+
 ## 样式 / Tailwind
 
 ### 禁原生色阶与硬编码色值

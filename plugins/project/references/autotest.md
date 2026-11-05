@@ -6,6 +6,7 @@ description: pytest 自动化测试项目初始化标准：Python 3.12 + uv 管�
 # 自动化测试（autotest）初始化标准
 
 > project:new 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `autotest:pytest-api-autotest`（方法论总纲）与 `autotest:pytest-api-autotest`（实操流程）。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 > **必配清单是硬要求，只有标注「按需」的可省。**
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
 

@@ -6,6 +6,7 @@ description: 后端 Java 项目初始化标准：Java 21 + Boot 3.5 + MyBatis-Pl
 # 后端 Java 初始化标准
 
 > project:new 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单/最小示例查 `java:ddd-code-style`（搭模块按其 minimal-example 逐包对齐），编码规范查 `java:java-coding-style`。
+> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
 
