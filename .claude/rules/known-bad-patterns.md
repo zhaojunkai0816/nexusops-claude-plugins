@@ -493,6 +493,51 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 
 ---
 
+## 十七、文档堆料塞表格（monster cell / 索引层复述明细）
+
+> 本反模式管**仓库与插件的文档层**（根 README / 插件 README / marketplace.json 与 plugin.json description）：文档要简洁、切中要点、易阅读。与反模式十二分工：十二管文案里**不该出现什么**（来源归属/项目锚点），本条管**该装多少**——堆料本身也是反模式。
+
+### 反例
+
+```markdown
+| 插件 | agent | skills / references |
+| --- | --- | --- |
+| [java](plugins/java/) | （规范 skill + lint hook） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ …ref——控制流结构与分支密度：三轴复杂度预算（嵌套深度/圈复杂度/重复模式）+ 五手法（卫语句/提取降维/表驱动…））+ java-autoconfigure（…装配姿势三档（默认/惰性/@Enable）…）（……一格 2000+ 字，整份组件清单塞进一个表格 cell） |
+| [agile-dev](plugins/agile-dev/) | **交付命令**：/director（智能调度总入口：…升格全链门控——agent 嵌套调度子代理不可用…）/ /design（…质量五维含业务规则四查+规范质检…）…（一行塞一整条流水线说明，表格当文章写） |
+```
+
+（变体：说明列塞配置路径/规则清单/安装命令；表格中间插空行把一张表截成两截；cell 里堆「84 风格/192 配色/19 条规则」式数字明细；marketplace 描述写成千字组件清单。）
+
+### 为什么错
+
+- **表格是扫视结构**：每格 10 秒内读完才有意义。塞千字长文后列对齐失效、渲染成一堵字墙，读者「不知道咋看」——可读性成本直接转嫁给每个读者。
+- **索引层复述明细 = 双份真相源**：根 README cell 写一遍组件清单、插件 README 再写一遍，必漂移（增删不同步的实证已发生）。
+- **易变数字会腐烂**：规则条数/风格数/组件数堆在文档里，上游一升级全成错信息。
+
+### 正例
+
+**文档分层，索引层只做索引**：
+
+- `marketplace.json` / 根 README 插件列表：**一句话说明**（是什么 → 管什么 → 分工边界，≤150 字），点插件名跳插件 README 看明细。
+- **插件 README**：组件清单/配置格式/规则明细/安装——明细的承载层。
+- **SKILL.md / references**：方法论正文。
+
+```markdown
+| 插件 | 形态 | 说明 |
+| --- | --- | --- |
+| [java](plugins/java/) | skill + lint hook | Java 后端编码规范 skill 集：DDD 分层/校验/日志/…/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载 |
+```
+
+- **流程性内容用列表不用表格**：命令说明/步骤链路是线性文本，用列表小节分段读；表格只留给真正的多对象对照（如收录表「插件 | 上游 | 说明」）。
+- **表格里只放不腐烂的事实**：上游署名/license（收录表上游列）合法；易变数字明细沉到插件 README。
+- 长文档开头加**「怎么读这份文档」导航**（找插件/装更新/理解设计各跳哪节），胜过大段背景铺陈。
+
+### 判据
+
+一句话：**这个格子/这段话读者 10 秒能读完吗？** 读不完 → 明细下沉到对应 README、索引层放链接。写索引层时先问「读者在这里要做什么决定」——只服务「用哪个插件/怎么装」，服务不了的信息链出去。
+
+---
+
 ## Checklist（写/改 skill/agent 时对照）
 
 - [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
@@ -512,3 +557,4 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 - [ ] reference 只收条件性按需内容——每次触发必读的内容留 SKILL.md 本体（单场景 skill 不拆 reference），判据是条件性不是行数，不为分而分（见反模式十四）。
 - [ ] 正文不写死环境专属命令流水线（引擎/工具可变）——不变量方法论留正文，可变执行参数化进 scripts/（引擎为参数），文档只写调用+出参+退出码（见反模式十五）。
 - [ ] 规定目录结构时跟随生态/框架约定（Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录），不硬推 `features/` 等自造体系；页面专属代码就近、跨域共享才提顶层（见反模式十六）。
+- [ ] 文档索引层（根 README 插件列表 / marketplace 与 plugin.json description）一句话说明 ≤150 字，表格只做索引不塞明细（单格 10 秒读不完即 monster cell）；流程性内容用列表不用表格；明细沉插件 README，表格只放不腐烂事实（上游署名/license）（见反模式十七）。
