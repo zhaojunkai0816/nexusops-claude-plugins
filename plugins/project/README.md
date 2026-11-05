@@ -6,7 +6,7 @@
 
 标准七份在**插件级 [references/](references/)**（java / python / react / vue / vanilla / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
 
-- **new**（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架 → 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:dev`）。**正向：对表落盘**。
+- **new**（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架 → 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
 
 references（插件级共享标准）：

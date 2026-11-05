@@ -31,7 +31,7 @@ nexusops-plugins/
 
 - **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:update`/`:doctor` 入口 skill（手动触发） + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / autotest（pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合） / performance（跨栈通用：k6 负载 + 前端 Lighthouse CI + 判定与基线；栈专项取证分布在各栈插件） / code-review / tdd / product-design / jacoco（覆盖率采集专项） / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
-- **敏捷交付入口（`agile-dev`）**：入口 skill 编排（design/dev/director，均 `disable-model-invocation: true` 手动触发）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
+- **敏捷交付入口（`agile-dev`）**：入口 skill 编排（design/director，均 `disable-model-invocation: true` 手动触发；技术链并入 director——2026-11-05 起 dev 入口退役）调度角色 agent，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
 ## 插件形态与选型
 
@@ -42,16 +42,16 @@ nexusops-plugins/
 | skill 型 | 主动调用、LLM 语义任务 | `skills/<name>/SKILL.md` + `references/` |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-> command 形态（`commands/*.md`）已全面退役（2026-11-05，[ADR](docs/decisions/adr-20261105-command-to-skill-full-migration.md)）：九个编排入口（agile-dev design/dev/director · ainmm initialize/update/reorg · CRG setup/update/doctor）均为 `disable-model-invocation: true` 的手动触发 skill，`/插件:名` 调用串不变；**不准再新增 command 入口**。
+> command 形态（`commands/*.md`）已全面退役（2026-11-05，[ADR](docs/decisions/adr-20261105-command-to-skill-full-migration.md)）：八个编排入口（agile-dev design/director · ainmm initialize/update/reorg · CRG setup/update/doctor）均为 `disable-model-invocation: true` 的手动触发 skill，`/插件:名` 调用串不变；**不准再新增 command 入口**。
 
 - **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint` / `allowed-tools`。
 - 方法论/规范类 skill 设 `user-invocable: false`（藏 `/` 菜单、Claude 相关时自动加载）；实操动作类留默认可 `/` 调。**禁自动加载的 skill**（非全员模块如 ainmm-knowledge / ainmm-versioning，以及全部编排入口 skill）只设 `disable-model-invocation: true`、**不设** `user-invocable: false`——用户 `/` 可显式调、Claude 不自动加载。
 - **交付链用入口 skill 编排，不用 workflow 脚本**（本仓库已放弃 workflow 形态）：线性链路主会话调 Agent 工具调度 agent，比确定性 workflow 灵活——按复杂度动态调度、门控失败当场返工/问用户。
 
-## agile-dev 交付入口（design/dev/director，最复杂的一块，读多文件才懂）
+## agile-dev 交付入口（design/director，最复杂的一块，读多文件才懂）
 
 - `/agile-dev:design <需求> [--pms N]` 入口在 `skills/design/SKILL.md`（主会话当 PO）：调度 product-manager 分头脑暴写需求方案、汇总去重/择优定稿，过 product-reviewer **独立产品评审门**（质量五维含业务规则四查 + 规范质检），产定稿需规（epic-feature-story 三层）落项目文档库。
-- `/agile-dev:dev <specId> [--stack java|react|all] [--skip-deploy]` 入口在 `skills/dev/SKILL.md`（主会话编排）：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术 spec（每 story 必产、落 docs/spec/；全局架构篇缺失先按 ainmm:ainmm-knowledge 规约补产）→ 前后端编码（每批跑 Gate）→ code-reviewer 自检门（block 返工）→ devops-engineer 部署/健康 → tester AC 覆盖核对（质量门）。
+- `/agile-dev:director <任务>` 入口在 `skills/director/SKILL.md`（主会话当总监，**唯一技术链入口**——`skills/dev/` 已于 2026-11-05 退役并入，[ADR](docs/decisions/adr-20261105-dev-entry-retire-merge-into-director.md)）：判任务性质路由（产品链/技术链/单点/兜底）；技术链 = 任务注册 → 前置校验（需规未过评审先调 product-reviewer 补审）→ architect 技术 spec（每 story 必产、落 docs/spec/；全局架构篇缺失先按 ainmm:ainmm-knowledge 规约补产）→ 前后端分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量）→ **过门即最小提交** → devops-engineer 部署/健康 → qa AC 覆盖核对（质量门）。**大批量任务（≥3 可独立交付单元或预估 ≥20 文件）必须拆细粒度单元、按优先级逐单元过门、每单元最小提交**——纪律见 `skills/director/references/batch-splitting.md`（命中才读）。
 - **编排模型**：入口 skill 是「包工头」——主会话调 Agent 工具调度 agile-dev 角色 agent，阶段门控、产物落盘。**不用 workflow 脚本**（线性链路用入口编排更灵活：按复杂度动态调度、门控失败当场返工/问用户）。
 - **关键设计（防权限坑）**：审查/质检 agent（product-reviewer / architect / code-reviewer / tester）**不调 Write**——后台 agent 的 Write 权限提示无法交互确认会被拒；改为 agent **返回内容**，**主会话统一落盘**。dev 角色（java-developer / react-developer）直接改代码（其工具含 Edit/Write，与独立调用一致；遇权限被拒则改主会话落盘）。
 - **product-reviewer / product-spec-reviewer / code-reviewer 是独立会话**——不共享上游上下文，只读传入内容 + skill 规则，做「局外人」判定（对抗确认偏差）。

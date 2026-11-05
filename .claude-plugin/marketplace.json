@@ -149,8 +149,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：16 角色 agent（@agile-dev:<role> 独立可调）+ director/design/dev 三入口 skill（手动触发）——主会话当 PO/编排者调度角色、阶段门控、产物落盘，跑完整交付链。agent 读项目机制 rules，方法论引用各栈插件 skill",
-      "version": "1.25.0"
+      "description": "敏捷交付编排：16 角色 agent（@agile-dev:<role> 独立可调）+ director/design 双入口 skill（手动触发，技术链并入 director）——主会话当 PO/编排者调度角色、阶段门控、产物落盘，跑完整交付链。agent 读项目机制 rules，方法论引用各栈插件 skill",
+      "version": "1.26.0"
     },
     {
       "name": "debug",

@@ -8,12 +8,12 @@
 ## P1 指挥台（纯 observe，零拦截）—— agile-dev 1.4.0 → 1.5.0
 
 - [ ] **P1.0 前置验证**（`claude --plugin-dir plugins/agile-dev` 热重载真机，别让设计建立在未验证假设上）：
-  - `skill.prompt` 对 command 文件（agile-dev:dev/design/director 的 .md）的展开是否触发、`e.skill` 取值形态（带不带命名空间）。
+  - `skill.prompt` 对 skill 文件（agile-dev:design/director 的 SKILL.md）的展开是否触发、`e.skill` 取值形态（带不带命名空间）。
   - `$.agent.list()` 状态时效与字段；`turn.complete` 的 agentId 与 spawn 结果 agentId 是否同源（②已验，复核即可）。
 - [ ] **P1.1 信号三层**（`hooks/register.ts` + `hooks/hooks.json` 加 `modules` + tsconfig，三件套同 ①②）：
-  - 锚点层（确定事实）：`skill.prompt`（skill=agile-dev:dev|design|director）→ 链启动；specId 从展开文本正则提取首参（**只提 id 不落正文**，隐私同 ② dom 分桶模式）。
+  - 锚点层（确定事实）：`skill.prompt`（skill=agile-dev:design|director）→ 链启动；specId 从展开文本正则提取首参（**只提 id 不落正文**，隐私同 ② dom 分桶模式）。
   - 时间线层（确定事实）：`agent.spawn` subagentType 序列（每次 spawn 一行：角色/起止/token/live 状态）+ `turn.complete` per-agent token 聚合（agentId→类型→阶段，主循环 token 也计）+ `$.agent.list()` 实时状态 + `tool.call`(Write/Edit) 到 `.claude/specs/<specId>/**` 的产物感知。
-  - 投影层（解释推断）：带游标状态机把时间线映射到管道（dev：需规校验→方案→编码→合规审⇄返工→质量审⇄返工→部署→测试；design：脑暴→汇总→评审→落盘）；返工轮=游标过 4a/4b 后再 spawn developer + 同 reviewer 重复 spawn（dev 命令规则里是确定语义）；**映射不确定（director 乱序/@单角色散调）回退时间线视图，不硬编管道**。
+  - 投影层（解释推断）：带游标状态机把时间线映射到管道（director 技术链：需规校验→方案→编码→合规审⇄返工→质量审⇄返工→部署→测试；design：脑暴→汇总→评审→落盘）；返工轮=游标过 4a/4b 后再 spawn developer + 同 reviewer 重复 spawn（director 技术链规则里是确定语义）；**映射不确定（director 乱序/@单角色散调）回退时间线视图，不硬编管道**。
   - reviewer verdict：`turn.complete` e.answer 正则提取 PASS/CONDITIONAL_PASS/FAIL/block（只取一个 token 丢弃正文）。
 - [ ] **P1.2 链生命周期**：新命令展开替换旧链 / session.end / 空闲超时（agent list 全空 + N 分钟无 spawn）→ 结束；状态行清、面板保留终态。
 - [ ] **P1.3 呈现**（复用 CRG 1.3.0 仪表盘范式）：

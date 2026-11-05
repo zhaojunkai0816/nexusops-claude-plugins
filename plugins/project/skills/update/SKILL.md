@@ -1,6 +1,6 @@
 ---
 name: update
-description: 存量项目对团队标准的对账与补齐——扫描现状逐项对表（版本漂移/必配缺失/骨架缺口），三分类处置（缺→补 / 漂→问 / 按需→跳），确认后补齐并冒烟复验。当用户要「检查项目配置、对表标准、补齐配置、配置体检、缺依赖/缺配置、版本落后要不要升、技术栈对齐标准」时使用。 不要用于：从零初始化项目（查 project:new）、换栈迁移的实施（antd→element-plus / 换 DB 这类改存量代码的迁移不自动做——本 skill 只识别偏离并问用户，实施按规模走 architect / /agile-dev:dev 或先改插件基线）、AI 上下文对账（/ainmm:update）、CRG 图谱对账（/code-review-graph:update）。
+description: 存量项目对团队标准的对账与补齐——扫描现状逐项对表（版本漂移/必配缺失/骨架缺口），三分类处置（缺→补 / 漂→问 / 按需→跳），确认后补齐并冒烟复验。当用户要「检查项目配置、对表标准、补齐配置、配置体检、缺依赖/缺配置、版本落后要不要升、技术栈对齐标准」时使用。 不要用于：从零初始化项目（查 project:new）、换栈迁移的实施（antd→element-plus / 换 DB 这类改存量代码的迁移不自动做——本 skill 只识别偏离并问用户，实施按规模走 architect / /agile-dev:director 或先改插件基线）、AI 上下文对账（/ainmm:update）、CRG 图谱对账（/code-review-graph:update）。
 ---
 
 # update —— 存量项目对表补齐
@@ -17,7 +17,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
    | 分类 | 判定 | 处置 |
    | --- | --- | --- |
    | **缺**（必配项没有：依赖/配置文件/骨架目录） | 标准「必配」清单里的项项目里找不到 | 列出 → 用户确认后按 reference 补齐 |
-   | **漂**（版本偏离基线 / 形态偏离：pip vs uv，requirements vs pyproject） | 同一项存在但与基线不同 | **不自动改**——列偏离项问用户：①升回基线（版本小升级：改钉版 + 冒烟）②确认保留偏离（记入项目 README/AGENTS.md，标准要变则先改插件基线）③换栈级偏离（antd vs element-plus、换 DB、Flask 换 FastAPI）指路 architect / /agile-dev:dev 单独立项，本 skill 不做实施 |
+   | **漂**（版本偏离基线 / 形态偏离：pip vs uv，requirements vs pyproject） | 同一项存在但与基线不同 | **不自动改**——列偏离项问用户：①升回基线（版本小升级：改钉版 + 冒烟）②确认保留偏离（记入项目 README/AGENTS.md，标准要变则先改插件基线）③换栈级偏离（antd vs element-plus、换 DB、Flask 换 FastAPI）指路 architect / /agile-dev:director 单独立项，本 skill 不做实施 |
    | **按需**（标准标注「按需」的项没配） | openpyxl/POI 这类 | 跳过不报，或一行带过 |
 
    **Python 工具链不设「保留偏离」**：poetry / pip / black / isort / flake8 → **必须迁移到 uv + ruff**（按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 执行，配置见 `references/pyproject-template.md`）。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。

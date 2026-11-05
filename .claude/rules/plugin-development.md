@@ -26,7 +26,7 @@
 
 ### command 型（已全面退役，2026-11-05 起）
 
-- **本仓 command 形态全面退役，存量已全量迁 skill**：9 个入口（agile-dev design/dev/director · ainmm initialize/update/reorg · CRG setup/update/doctor）均为 `skills/<入口名>/SKILL.md`，`commands/` 目录已删。裁定见 [ADR command-to-skill-full-migration](../../docs/decisions/adr-20261105-command-to-skill-full-migration.md)。
+- **本仓 command 形态全面退役，存量已全量迁 skill**：8 个入口（agile-dev design/director · ainmm initialize/update/reorg · CRG setup/update/doctor）均为 `skills/<入口名>/SKILL.md`，`commands/` 目录已删。裁定见 [ADR command-to-skill-full-migration](../../docs/decisions/adr-20261105-command-to-skill-full-migration.md)（agile-dev:dev 迁完同日退役、技术链并入 director，见 [ADR dev-entry-retire-merge-into-director](../../docs/decisions/adr-20261105-dev-entry-retire-merge-into-director.md)）。
 - **编排入口 skill 统一形态**：设 `disable-model-invocation: true`（仅 `/插件:名` 手动触发，Claude 不自动调；调用串与原 command 一致，`argument-hint`/`allowed-tools`/`$ARGUMENTS` 语义等价平移）；不设 `user-invocable: false`（保留 `/` 显式调）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）

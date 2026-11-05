@@ -71,7 +71,7 @@ agent/command 引用 skill 时：
 
 ### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
 
-agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:dev`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
@@ -138,10 +138,10 @@ Workflow({ scriptPath: 'delivery.mjs', args: {...} })  // 445 行 mjs 编排一�
 
 ### 正例
 
-交付链用入口 skill（`skills/<name>/SKILL.md`，`disable-model-invocation: true` 手动触发——command 形态 2026-11-05 起全面退役，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:dev`。
+交付链用入口 skill（`skills/<name>/SKILL.md`，`disable-model-invocation: true` 手动触发——command 形态 2026-11-05 起全面退役，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:director`。
 
 ```markdown
-# /agile-dev:dev —— 主会话调 Agent 工具顺序调度角色 agent
+# /agile-dev:director —— 主会话调 Agent 工具顺序调度角色 agent
 用 Agent 工具调 agile-dev:architect → 业务规则审查 + 技术方案
 门控 PASS 后调 agile-dev:java-developer / react-developer 写码
 再调 agile-dev:code-reviewer 自检门，block 返工重审

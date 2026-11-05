@@ -8,24 +8,24 @@
 
 ## 交付入口（完整交付链，入口 skill 编排不用 workflow）
 
-当要走完整交付链时用入口 skill——三者均 `disable-model-invocation: true`（仅 `/` 手动触发，Claude 不自动调）。主会话调度角色 agent，阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
+当要走完整交付链时用入口 skill——两者均 `disable-model-invocation: true`（仅 `/` 手动触发，Claude 不自动调）。主会话调度角色 agent，阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
 
 | 入口 | 负责 | 干什么 |
 | --- | --- | --- |
-| [/agile-dev:director](skills/director/SKILL.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（门控同 design/dev），汇总交付 |
+| [/agile-dev:director](skills/director/SKILL.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链——2026-11-05 起 dev 入口退役并入；门控同 design；大批量任务拆细粒度单元逐个过门、过门即最小提交，纪律见 [references/batch-splitting.md](skills/director/references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](skills/design/SKILL.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
-| [/agile-dev:dev](skills/dev/SKILL.md) | 主会话（编排） | 主会话编排技术交付链：前置校验（需规过 product-reviewer 评审，未过先补审）→ architect 技术方案 plan（含性能目标与热点路径）→ 前后端编码（每批跑 Gate + 性能影响评估）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量，FAIL/block 返工重审）→ 部署/健康 → 测试覆盖（质量门；有性能目标补 Gate5；`--test` 加测试补全——qa 一体补测（单元/接口/UI/BDD e2e 分层：设计+落码+自验）+ Gate4 收口） |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
+/agile-dev:director 批量实现 epic-x 下全部 story，拆细粒度按优先级来
 /agile-dev:design 这个需求帮我出规范需规 --pms 2
-/agile-dev:dev story-user-login --stack all --test   # --test：加测试补全（单元/接口/UI/BDD e2e 落码）
 ```
 
-- **测试与运维不单开入口**：qa 覆盖核对、devops 部署/健康是 dev 入口内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。dev 带 `--test` 时测试补全（qa 一体补测：设计+落码+自验）也是链内环节；不带则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
+- **测试与运维不单开入口**：qa 覆盖核对、devops 部署/健康是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。测试补全（qa 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；不补则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
+- **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](skills/director/references/batch-splitting.md)）不得一锅端——拆细粒度单元（≤10 文件/单元）、按优先级（依赖序先行）逐单元跑全链门控、每单元过门即最小提交（主会话 commit 不 push）、测试随批闭合不留欠账。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、技术 spec 与呈现详设落 `docs/spec/`，架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读 ainmm initialize 产的 `.claude/rules/docs-convention.md` 决定落点，仅敏捷需求流形态项目有），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）——待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」返回（agent 定义已强制，缺决策要素退回重报）；能自主决定的直接定并记「结论+理由+回退」，需用户拍板的汇总问清（敏感/不可逆项必须问），全部一行一条记 `.claude/specs/decisions.md`（按 specId 分组）。交付汇总列「自主 N / 待你确认 M / 遗留 K」——**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
-- **收尾知识沉淀判断（三入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节（agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘）+ 主会话一手观察；按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
+- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节（agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘）+ 主会话一手观察；按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / python-developer / react-developer / vue-developer / qa）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。qa 双模式：覆盖核对保持只读产出报告（靠纪律），补测模式落码需 Write（不禁工具）。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 16 个角色
@@ -75,9 +75,9 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 ## 角色分工边界
 
 - **general-agent 是兜底不是抢活**：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定——调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/Python/React/Vue 业务代码/要落测试码），如实指路，不硬扛；专职开发代理（java/python/react/vue-developer、qa 补测落码）之外没有匹配的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
-- **总监是总入口、design/dev 是固定链路直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（门控语义与 design/dev 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design、/agile-dev:dev 是用户跳过总监路由、直入固定链路的快捷方式。
+- **总监是总入口、design 是需求设计直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链已并入——门控语义与 design 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
-- **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，dev 链由主会话编排（按 architect 的方案与分工调度 developers）。
+- **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
 - **设计工艺归 uiux-designer**：交互/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。
 - **uiux-designer 产、uiux-reviewer 审**：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审——视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `a11y:a11y-audit-method` 清单执行）。
 - **安全三角色分工**：写安全代码/修漏洞归 security-developer（必载 `security:secure-coding-method` 防御清单）；例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security-tester；攻击性渗透/完整复验归 security:pentester（security 插件，交付链外专项、授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security-tester、完整复验归 security:pentester。code-reviewer 审查取 security 防御清单作对照、不落码。

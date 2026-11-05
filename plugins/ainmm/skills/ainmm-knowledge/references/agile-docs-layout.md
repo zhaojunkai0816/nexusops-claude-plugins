@@ -48,7 +48,7 @@ docs/
 | 目录 | 视角 | 产谁 | 何时产 |
 | --- | --- | --- | --- |
 | `docs/requirements/` | 产品 | `/agile-dev:design` 的 product-manager | 定稿需规落盘 |
-| `docs/spec/` | 技术 + 呈现 | `/agile-dev:dev` 的 architect（经主会话落盘） | **技术 spec 每个 story 必产**（自包含详细设计，规约见下）；呈现详设（字段/交互/状态机/文案）按需作附录节 |
+| `docs/spec/` | 技术 + 呈现 | `/agile-dev:director` 技术链的 architect（经主会话落盘） | **技术 spec 每个 story 必产**（自包含详细设计，规约见下）；呈现详设（字段/交互/状态机/文案）按需作附录节 |
 | `docs/flows/` | 技术 | architect 产设计稿 | 域级关键链路命中触发规则时（规约见下）；dev 收尾退役仪式按码校准 |
 | `docs/architecture/` | 架构 | architect（经主会话落盘） | 全局架构篇料齐即产（见下节）；子系统蓝图随时 |
 | `docs/backlog/` | 待办 | 产品 | 未确认要做的需求暂存 |
@@ -135,7 +135,7 @@ initialize 在敏捷需求流形态下产此文件（通用形态不产）。它
 
 ```markdown
 - `docs/` —— 项目文档库（详见 docs/README.md）。
-  - **敏捷需求流形态**（跑 `/agile-dev:design` 与 `/agile-dev:dev` 的项目）——落点约定（写文档的 agent 按此落盘）：
+  - **敏捷需求流形态**（跑 `/agile-dev:design` 与 `/agile-dev:director` 技术链的项目）——落点约定（写文档的 agent 按此落盘）：
     - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则+非目标）；文头 frontmatter 带稳定 ID `id: <域>-<NNN>`（AC/R 标签带该前缀，标识符规则见 `product-design:product-design-method` 的 requirements-lifecycle 第十二节）
     - `docs/spec/story-<简短标识>.md` —— 技术 spec（架构师产，每 story 必产：核心链路自包含叙述+复杂链路配图/分层落位/契约与模型引用/技术决策一句话+去向分账/分工）+ 呈现详设（按需附录节），文头反向链接 story
     - `docs/flows/<链路名>.md` —— 域级关键链路时序图（设计稿→实现后校准，README 一行一链路索引）

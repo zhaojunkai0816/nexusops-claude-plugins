@@ -1,6 +1,6 @@
 ---
 name: design
-description: 需求设计入口（手动触发）。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标；落点读 .claude/rules/docs-convention.md），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:dev。
+description: 需求设计入口（手动触发）。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标；落点读 .claude/rules/docs-convention.md），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:director。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 disable-model-invocation: true
@@ -77,7 +77,7 @@ disable-model-invocation: true
 - 落点根目录按步骤 1 的 docs-convention.md 约定；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
 - 落盘内容里引用项目内文件的路径一律**相对项目根**（agent 稿里带 `/Users/...` 类绝对路径的，落盘前改写为相对）——文档进 git、跨机器可读
 
-> 呈现详设（spec design）不在本 skill 产——它归 dev 入口的 architect（技术侧）。本 skill 只到产品侧需规定稿。
+> 呈现详设（spec design）不在本 skill 产——它归技术链的 architect（`/agile-dev:director` 技术链编排，或 `@agile-dev:architect` 独立调）。本 skill 只到产品侧需规定稿。
 
 ### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 
@@ -85,7 +85,7 @@ disable-model-invocation: true
 
 ### 7. 输出
 
-落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」** + 下一步提示（`/agile-dev:dev <specId>` 进入技术方案/编码）。
+落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」** + 下一步提示（`/agile-dev:director <specId>` 进入技术方案/编码）。
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
@@ -111,5 +111,5 @@ disable-model-invocation: true
 - 角色：`agile-dev:product-manager`（脑暴写方案）、`agile-dev:product-reviewer`（产品评审门）
 - 调研支持：`agile-dev:general-agent`（兜底）——需求议题涉及「现有系统怎么做的/相关需求文档在哪」时，可先派它广搜取证再交 PM 脑暴（它只调研不产出需求文档，写需规仍归 PM）
 - 方法论：`product-design:product-design-method`（主会话做 PO 汇总定稿时加载）、`product-design:pm-prioritize`（排优先级按需）——PM 产三层必载 `product-design:pm-prd` + `product-design:pm-story-split`（agent 自行加载）
-- 下一步：`/agile-dev:dev <specId>`（技术方案 + 编码 + 自检 + 部署 + 测试覆盖）
+- 下一步：`/agile-dev:director <specId>`（技术方案 + 编码 + 两段式评审 + 部署 + 测试覆盖）
 - 文档库落点：`.claude/rules/docs-convention.md`（ainmm:initialize 产，仅敏捷需求流形态项目有）

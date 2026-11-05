@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace（34 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/dev 编排完整交付链）。
+NexusOps 团队的 Claude Code 插件 marketplace（34 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design 编排完整交付链）。
 
 **怎么读这份文档**：
 
@@ -48,17 +48,16 @@ NexusOps 团队的 Claude Code 插件 marketplace（34 个插件）。参考阿�
 
 ### 敏捷交付入口 + 角色 agent 集
 
-**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：16 角色 agent（`@agile-dev:<role>` 独立可调）+ 三个入口 skill（均 `disable-model-invocation: true`，仅 `/` 手动触发），主会话当 PO/编排者调度角色、阶段门控、产物落盘，跑完整交付链。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
+**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：16 角色 agent（`@agile-dev:<role>` 独立可调）+ 两个入口 skill（均 `disable-model-invocation: true`，仅 `/` 手动触发），主会话当 PO/编排者调度角色、阶段门控、产物落盘，跑完整交付链。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
 
-三条交付入口：
+两条交付入口：
 
-- `/agile-dev:director <任务>` — 智能调度总入口：判任务性质选派角色、编排完整交付链；单点任务触敏感面/跨模块/改公共契约升格全链门控（纯基建/配置类仅 code-reviewer 单段自检）。
+- `/agile-dev:director <任务>` — 智能调度总入口（含技术链，2026-11-05 起 dev 入口退役并入）：判任务性质选派角色、编排完整交付链——需规补审 → architect 技术方案 → 分批编码 → 两段式评审门（product-spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量，重审 3 轮收敛）→ 部署/健康 → 测试覆盖（明说补测试时 qa 一体补测：设计+落码+自验）→ 收尾（现场清理 + 知识沉淀判断）；大批量任务必须拆细粒度单元、按优先级逐单元过门、过门即最小提交；单点任务触敏感面/跨模块/改公共契约升格全链门控（纯基建/配置类仅 code-reviewer 单段自检）。
 - `/agile-dev:design <需求>` — 主会话当 PO：product-manager 分头脑暴需求方案 → 汇总定稿 → product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规（epic-feature-story 三层）落项目文档库。
-- `/agile-dev:dev <specId>` — 主会话编排技术交付链：前置校验（需规过评审，未过补审）→ architect 技术方案 → 前后端编码 → 两段式评审门（product-spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量，重审 3 轮收敛）→ 部署/健康 → 测试覆盖（`--test` qa 一体补测：设计+落码+自验）→ 收尾（现场清理 + 知识沉淀判断）。
 
 16 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / react-developer / vue-developer / security-developer / security-tester / code-reviewer / qa / devops-engineer。单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。
 
-产物落盘：需规 `docs/requirements/`、技术 spec `docs/spec/`（落点读 ainmm initialize 产的 `.claude/rules/docs-convention.md`），工程过程产物 `.claude/specs/`。测试（qa）与部署（devops-engineer）是 dev 入口内调度环节，不单开入口。
+产物落盘：需规 `docs/requirements/`、技术 spec `docs/spec/`（落点读 ainmm initialize 产的 `.claude/rules/docs-convention.md`），工程过程产物 `.claude/specs/`。测试（qa）与部署（devops-engineer）是 director 技术链内调度环节，不单开入口。
 
 ### 第三方 skill 收录（vendor 单一维护源）
 
