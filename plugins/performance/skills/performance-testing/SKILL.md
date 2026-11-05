@@ -1,6 +1,6 @@
 ---
 name: performance-testing
-description: 接口/服务负载测试与性能验证通用方法论：k6 场景脚本（脚本即代码进 git、thresholds 超阈值退出码 99 即门禁、Docker 零安装可跑）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、基线建立与退化对比、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、k6」时使用。不要用于：Java 微基准/JVM 取证（查 java:java-performance-testing）、Python profiling（查 python:python-performance-testing）、前端 Lighthouse/bundle（查 performance:web-performance-testing）、SQL 执行计划与索引取证（查 db:db-performance-testing）、编码层怎么写才快（查各栈性能 coding skill）、JVM 调优/架构扩容。
+description: 接口/服务性能测试通用方法论：性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/开环闭环负载模型/Little's Law/容量拐点）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、判定口径、基线与退化门、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、性能测试项目结构、性能测试理论、负载模型」时使用。不要用于：k6 脚本怎么写/executor 选型/场景模式/参数化（查 performance:k6-performance-testing）、Java 微基准/JVM 取证（查 java:java-performance-testing）、Python profiling（查 python:python-performance-testing）、前端 Lighthouse/bundle（查 performance:web-performance-testing）、SQL 执行计划与索引取证（查 db:db-performance-testing）、编码层怎么写才快（查各栈性能 coding skill）、JVM 调优/架构扩容。
 user-invocable: false
 ---
 
@@ -10,7 +10,8 @@ user-invocable: false
 
 | 要测什么 | 用哪个 skill | 工具 |
 | --- | --- | --- |
-| 接口 / 服务负载、容量、稳定性 | **本 skill** | k6 |
+| 接口 / 服务负载、容量、稳定性（方法论与判定） | **本 skill** | 场景分层 / 三要素 / 判定 / 报告 |
+| k6 脚本怎么写（executor、场景模式、thresholds、参数化） | `performance:k6-performance-testing` | k6 |
 | Java 热点方法微基准、JVM 运行时取证 | `java:java-performance-testing` | JMH / async-profiler / arthas |
 | Python 函数/协程 profiling、内存 | `python:python-performance-testing` | cProfile / py-spy / tracemalloc |
 | 前端加载与运行时指标 | `performance:web-performance-testing` | Lighthouse CI / bundle / Profiler |
@@ -30,105 +31,46 @@ user-invocable: false
 
 顺序：**先 smoke 再 load**，脚本本身没跑通时压出来的数字没有意义。stress/spike/soak 只在上表场景触发时做，不每次改代码都跑。
 
-## 二、k6 落地
+## 二、性能测试项目结构（独立压测仓）
 
-### 目录形态（进仓库，跟代码一起评审）
+**形态判定**：压测代码默认进**独立压测仓**——跨服务场景、独立 CI 节奏、压测权限与数据隔离都更干净；被测服务就在本仓、要跟业务代码一起评审时，放服务仓 `performance/` 目录。两种形态目录一致，只是根位置不同。
 
-```
-performance/
-├── scenarios/          # 一场景一文件，如 order-list.js
-├── lib/                # 登录、数据准备、公共断言
-├── baselines/          # 基线 summary JSON（一场景一文件，文件名带日期/版本）
-├── results/            # 本次运行结果（gitignore，或只在 CI artifact）
-└── README.md           # 环境、数据量、运行命令、目标值来源
-```
+| 目录/文件 | 职责 | 纪律 |
+| --- | --- | --- |
+| `scenarios/` | 一场景一文件（如 `order-list.js`），只放 `options` 与业务流程 | 一文件一目的，不把 smoke/load/stress 混写；场景名用业务名 |
+| `lib/` | 环境校验、登录、公共断言、共享数据加载 | 不写业务场景；必填环境变量缺失时直接失败，不带病开跑 |
+| `data/`（可选） | 测试数据与准备/清理脚本 | 固定随机种子；数据带独立前缀/租户，可重复准备与清理 |
+| `baselines/` | 基线 summary JSON，一场景一文件，文件名带日期/版本 | 进 git；环境、数据量、脚本任一变化 = 新基线 |
+| `results/` | 本次运行结果 | 不进 git（CI artifact 或本地临时目录） |
+| `scripts/` | 数据生成、报告转换、基线对比等辅助脚本 | 可执行资产落文件，不散落一次性命令 |
+| `.env.example` | 环境变量模板（地址/账号/场景参数） | 真实凭据只进本地 `.env`，不进 git |
+| `README.md` | 目标来源、环境与数据量、运行命令、判定口径 | 三要素缺一不可；新增场景同步更新 |
+| CI 配置 | MR 跑 smoke；load 手动或发版前跑；结果留档 | 阈值失败必须让流水线红（k6 退出码 99） |
 
-### 场景模板
+组织原则：
 
-```js
-import http from 'k6/http';
-import { check, sleep } from 'k6';
-import { login } from '../lib/auth.js';
+- 压测仓是**工程资产**，不是一次性脚本：场景可重复执行、可评审、可对比。
+- 一个场景对应一个明确的性能问题；混合链路单独成文件，不在一个场景里堆所有接口。
+- 参数化（VU/QPS/时长/数据量）走环境变量或场景 `options`，不硬编码。
+- 基线跟着场景走：新增场景先建基线，再谈退化门。
 
-export const options = {
-  scenarios: {
-    load: {
-      executor: 'ramping-vus',
-      startVUs: 0,
-      stages: [
-        { duration: '30s', target: 20 }, // 爬坡
-        { duration: '3m', target: 20 },  // 稳态
-        { duration: '30s', target: 0 },  // 收尾
-      ],
-      gracefulRampDown: '10s',
-    },
-  },
-  thresholds: {
-    http_req_failed: ['rate<0.01'],                 // 错误率 < 1%
-    http_req_duration: ['p(95)<500', 'p(99)<1000'], // 与 spec 目标一致
-  },
-  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
-};
+## 三、性能测试理论（指标与负载模型）
 
-// 登录一次，所有 VU 共享 token；若服务端按 token 限流则改为 per-VU 登录
-export function setup() {
-  return { token: login(__ENV.BASE_URL, __ENV.PERF_USER, __ENV.PERF_PASS) };
-}
+> 公式推导、容量推算与常见误判案例见 [references/performance-theory.md](references/performance-theory.md)——设计负载模型、做容量评估、解释异常指标时读。
 
-export default function (data) {
-  const res = http.get(`${__ENV.BASE_URL}/api/orders?page=1&size=20`, {
-    headers: { Authorization: `Bearer ${data.token}` },
-    tags: { name: 'order-list' },
-  });
-  check(res, {
-    'status 200': (r) => r.status === 200,
-    'business code ok': (r) => r.json('code') === 0,
-    'has items': (r) => Array.isArray(r.json('data.items')),
-  });
-  sleep(1); // 模拟思考时间；压满吞吐时去掉
-}
-```
+- **四个基本量**：并发（同时处理请求数）、吞吐（RPS/QPS）、延迟（响应时间）、错误率。四者互相约束，单个数字没有意义。
+- **看分位数不看平均**：P95/P99 反映尾延迟；平均值会被少数极慢请求淹没。报告必须写清分位口径。
+- **开环 vs 闭环**：固定到达率（开环）更接近真实外部流量；固定 VU + 思考时间（闭环）会因服务变慢而降低发压速率，掩盖排队（coordinated omission）。对外服务按到达率建模。
+- **Little's Law**：并发 ≈ 吞吐 × 平均驻留时间。用来校验数字自洽、由目标 QPS 与可接受延迟反推所需并发。
+- **容量拐点**：吞吐不再随负载增长、延迟非线性上升、错误率突增的那一级；容量上限取拐点前一级，并留安全水位。
+- **饱和度**：CPU/内存/IO/连接池/线程池/GC 任一打满都是瓶颈信号；用利用率、饱和度、错误三轴（USE）定位。
+- **可比性**：环境、数据量、脚本、参数任一变化都不可直接比较；基线对比要固定其余变量。
 
-要点：
+## 四、k6 实现与场景模式
 
-- **阈值来自需求/spec 的性能目标**，不自己拍数字。目标缺失时先建基线，把「不比基线退化 > 10%」当门。
-- `tags.name` 让同名请求在报告里聚合，别让 URL 里的 ID 把指标拆碎。
-- 写操作场景必须准备独立测试数据并清理，不能压坏共享环境。
-- 需要外部数据文件用 `open()` / `SharedArray`，不在循环里读文件。
+本 skill 只定「测什么、怎么判、结构怎么组织」。k6 的 executor 选型、通用场景模式库（只读列表/详情/登录/写操作/混合链路/数据驱动/上传下载/尖峰/长稳）、thresholds 与自定义指标、生命周期、数据加载、运行与 CI、常见陷阱，查 `performance:k6-performance-testing`。
 
-### 运行
-
-```bash
-# 本机已装 k6
-k6 run performance/scenarios/order-list.js
-
-# 未装 k6：用 Docker，零安装
-docker run --rm -i -v "$PWD:/work" -w /work grafana/k6 run performance/scenarios/order-list.js
-
-# 出 summary JSON 供归档/对比
-k6 run --summary-export=performance/baselines/order-list-20261104.json performance/scenarios/order-list.js
-```
-
-- 环境变量：`-e BASE_URL=... -e PERF_USER=...`，密码从环境注入，不写进脚本。
-- 退出码：`0` 通过；`99` 阈值失败（CI 直接判红）；其他为脚本/环境错误。
-- `--summary-export` 的 JSON 就是基线文件；不要用控制台截图当证据。
-
-### 基线对比（退化门）
-
-脚本随本 skill 分发：
-
-```bash
-python3 <本 skill 目录>/scripts/compare_baseline.py \
-  performance/baselines/order-list-20261001.json \
-  performance/baselines/order-list-20261104.json \
-  --max-regression 10
-```
-
-- 默认比较：`http_req_duration` 的 p(95)/p(99)（越低越好）、`http_req_failed` 的 rate（越低越好）、`http_reqs` 的 rate（越高越好）。
-- 出参：逐指标 `baseline / current / change / verdict` 表。
-- 退出码：`0` 无退化；`1` 有指标退化超过阈值；`2` 输入文件不可用或缺指标。
-
-## 三、环境与数据纪律（结论可信的前提）
+## 五、环境与数据纪律（结论可信的前提）
 
 - **专用环境**：压测期间没有其他负载；共享环境先确认不会影响他人。
 - **记录三要素**：环境规格（CPU/内存/网络/中间件版本）、数据量（行数/文件大小）、场景参数（VU/QPS/时长）。
@@ -137,7 +79,7 @@ python3 <本 skill 目录>/scripts/compare_baseline.py \
 - **同一场景同一参数才可比**：改环境、改数据量、改脚本 = 新基线。
 - **不在生产压测**：除非明确授权 + 限流 + 低峰 + 可回滚，且提前通知相关方。
 
-## 四、什么算过
+## 六、什么算过
 
 | 情况 | 判定 |
 | --- | --- |
@@ -148,7 +90,7 @@ python3 <本 skill 目录>/scripts/compare_baseline.py \
 
 接口可按重要性分档：核心链路（支付/登录/下单）、普通接口、后台任务，各自目标不同，不搞一刀切。
 
-## 五、报告与产物
+## 七、报告与产物
 
 ```markdown
 # 性能测试报告：<场景>
@@ -178,13 +120,13 @@ python3 <本 skill 目录>/scripts/compare_baseline.py \
 
 落点：
 
-- 运行结果与报告（过程产物）→ `.claude/specs/<specId>/performance/`（工作空间，不进 docs）。
-- 长期基线 `summary.json` → 项目 `performance/baselines/`（工程资产，随仓库走）。
+- 运行结果与报告（过程产物）→ `.claude/specs/<specId>/performance/`（工作空间，不进 docs），或压测仓 `results/`（不进 git）。
+- 长期基线 `summary.json` → 压测仓 `baselines/`（工程资产，随仓库走；in-repo 形态即服务仓 `performance/baselines/`）。
 - 稳定结论（容量上限、架构瓶颈）→ 项目架构/容量文档；一次性数据不进知识库。
 
 报告里引用项目内文件一律**相对项目根**，禁绝对路径。
 
-## 六、失败与不可测
+## 八、失败与不可测
 
 - k6 未安装、环境起不来、测试数据造不出 → 如实标「未做性能验证」+ 原因 + 建议，**不拿本机空跑、mock 数据或估算值冒充压测结果**。
 - 压出瓶颈 → 交编码层优化（各栈性能 coding skill）或架构决策；需要定位到具体方法/SQL/渲染点时，按上文路由表加载对应栈的专项 skill 取证。

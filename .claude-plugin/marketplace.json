@@ -131,8 +131,8 @@
     {
       "name": "performance",
       "source": "./plugins/performance",
-      "description": "性能验证跨栈通用层：k6 负载测试 + 前端 Lighthouse CI + 场景判定与基线对比。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件",
-      "version": "0.1.1"
+      "description": "性能验证跨栈通用层：通用性能方法论（项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds）+ 前端 Lighthouse CI。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件",
+      "version": "0.2.0"
     },
     {
       "name": "tdd",

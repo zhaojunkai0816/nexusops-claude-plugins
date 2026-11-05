@@ -34,7 +34,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（34 个插件）。参考阿�
 | [db](plugins/db/) | skill | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行 |
 | [webapp-testing](plugins/webapp-testing/) | skill | Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli |
 | [code-review](plugins/code-review/) | skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载 |
-| [performance](plugins/performance/) | skill | 性能验证跨栈通用层：k6 负载测试 + 前端 Lighthouse CI + 场景判定与基线对比。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件 |
+| [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 前端 Lighthouse CI + 性能测试执行 agent。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件 |
 | [tdd](plugins/tdd/) | skill | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关 |
 | [debug](plugins/debug/) | skill | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method |
 | [incident](plugins/incident/) | skill | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method |
