@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "python",
-  "version": "2.2.0",
-  "description": "Python 服务端（FastAPI）编码规范 skill 集：工程质量门禁（pyproject 单一真相源/ruff 格式+lint+import 排序一把梭/mypy strict/pre-commit 与 CI 同构/coverage ratchet/import-linter 分层契约/pip-audit+deptry 依赖门禁/Gate1-4/存量 black 迁移，+ pyproject 全文模板、依赖基线与准入清单 2 个 ref）+ 编码方法论（类型优先/边界模型化/FastAPI 分层落位/分批编码+每批 Gate/Python 陷阱清单，+ FastAPI 落位与 30+ 条陷阱 2 个 ref）+ 接口契约（pydantic v2 请求响应查询模型分离/统一错误结构与错误码/分页幂等版本/OpenAPI 注解即契约，+ 模板 ref）+ 数据访问（SQLAlchemy 2.0 typed/session 与事务边界/N+1 与 eager loading/审计软删乐观锁/防注入/Alembic 迁移纪律，+ SQLAlchemy 模板与 Alembic 工作流 2 个 ref）+ 异步运行时（async 禁同步阻塞/强制 timeout/TaskGroup/取消与优雅关闭/后台任务边界/GIL/分布式锁与幂等）+ 测试（fixture 分层/TestClient/dependency_overrides/DB 事务回滚/respx/polyfactory/time-machine/契约测试）+ 可观测（logging+structlog/trace_id contextvars/访问与错误日志/PII 脱敏/Prometheus）+ 性能测试取证（cProfile/py-spy/tracemalloc/asyncio 慢回调与事件循环阻塞/查询次数取证）。工具链强制 uv + ruff（禁新项目 poetry/pip/black/isort/flake8，存量必须迁移），Python 3.12 + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic，仅覆盖 FastAPI 栈。跨项目适用，由 agile-dev:python-developer 加载",
+  "version": "2.2.1",
+  "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
   "author": {
     "name": "zhaojunkai"
   }

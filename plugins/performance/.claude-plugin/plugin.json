@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "performance",
-  "version": "0.1.0",
-  "description": "性能验证插件（跨栈通用层）：接口/服务负载测试以 k6 为准（脚本即代码进 git、thresholds 超阈值退出码即门禁、Docker 零安装可跑，明确不用 JMeter）+ 前端性能验证（Lighthouse CI 指标门 / bundle 体积 / React Profiler·Vue DevTools 运行时取证）+ 通用判定与基线（场景分层 smoke/load/stress/spike/soak、环境与数据三要素、退化对比 scripts/compare_baseline.py）。栈专项取证分布在各栈插件：Java 微基准/JVM 归 java:java-performance-testing、Python profiling 归 python:python-performance-testing、SQL 执行计划归 db:db-performance-testing。管「性能怎么量化验证、什么算过」，不管编码层怎么写才快与 JVM 调优/架构扩容",
+  "version": "0.1.1",
+  "description": "性能验证跨栈通用层：k6 负载测试 + 前端 Lighthouse CI + 场景判定与基线对比。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件",
   "author": {
     "name": "zhaojunkai"
   }

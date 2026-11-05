@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "product-design",
-  "version": "1.2.0",
-  "description": "产品设计方法论 skill 集：product-design-method（需求优先级 / spec 产出 / 独立会话质检 / 文档体系分流）+ pm-prd（写 epic _index.md）/ pm-story-split（拆 story-*.md）/ pm-brainstorm / pm-prioritize 实操 skill，对齐 requirements-lifecycle 三层体系。由 agile-dev 产品角色 agent 加载",
+  "version": "1.2.1",
+  "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
   "author": {
     "name": "zhaojunkai"
   }

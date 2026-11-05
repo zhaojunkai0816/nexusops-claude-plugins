@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "mysql",
-  "version": "1.1.0",
-  "description": "MySQL MCP 接入插件（MCP 型，零 skill 零 hook）：插件级 .mcp.json 注册社区 mysql_mcp_server（designcomputer/mysql_mcp_server，MIT，uvx 免安装，Python ≥3.11 需本机有 uv），表资源列举/execute_sql（SELECT·SHOW·DESCRIBE + DML 带 destructive 提示）/get_schema_info 元数据，MYSQL_DATABASE 不配则多库模式（库名.表名跨库查）；凭据隔离——连接信息不进插件仓库，env 块 ${MYSQL_*} 展开引用（host/port 内置缺省，user/password/database 放 ~/.claude/.env），上游明确警告 Claude Code 工作目录下项目 .env 不生效、必须走 MCP env 块；建议只读账号接入。管 MySQL 查询通道；库表设计与零停机迁移方法论归 db 插件",
+  "version": "1.1.1",
+  "description": "MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息放 ~/.claude/.env 不进插件仓库；库表设计与零停机迁移方法论归 db 插件",
   "userConfig": {
     "MYSQL_HOST": {
       "type": "string",

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "component-cli",
-  "version": "0.1.0",
-  "description": "组件库知识 CLI 构建方法论 skill（user-invocable: false）：把自研组件库封装成 agent 可查询的离线 CLI——五个决策点（知识面优先级/数据源/版本策略/交付形态/命令命名）+ 六阶段路线（数据契约 → 抽取管线 → 运行时数据层 → 命令面 → skill·MCP·setup 接入 → 质量门与发布）+ 数据契约（MetadataStore/ComponentData/PropData，双语成对字段、跨版本稳定 schema、版本快照解析）+ 抽取管线（组件发现/props 表/示例/token/语义槽/变更日志，数据派生不手写、空 props 校验门、同步 fail-closed）+ 命令面（list/info/doc/demo/token/semantic/changelog + usage/lint/doctor/env + migrate + mcp/setup + upgrade，全局 --format/--version/--lang/--detail，JSON 契约、错误码、退出码 0/1/2）+ agent 接入（skill 何时用、MCP 工具与注解、setup 幂等写 Claude/Cursor/VS Code/Codex/GitHub Actions）+ 源适配（Markdown/TS 类型/Storybook/token/changeset）+ 质量门（抽取校验、测试无副作用、发布同步、版本对齐、spec 纪律）+ P0/P1/P2 陷阱。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件，组件视觉设计归前端设计类 skill",
+  "version": "0.1.1",
+  "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
   "author": {
     "name": "zhaojunkai"
   }

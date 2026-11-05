@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review",
-  "version": "1.5.0",
-  "description": "代码审查方法论 skill（审查者 + 被审者双视角）：审查时机 / 精确 diff / 按规模分诊审查深度（影响半径修正）/ 对抗性独立会话（读项目 REVIEW.md 审查指引）/ 多维度 / 深挖确认（防误报）/ 风险打分 / 证据四要素 / 分级结论（pre-existing 存量问题单列）/ 按类报问题（同类全量修）/ 重审纪律（只核上轮+新增 diff、3 轮上限）/ 审查后写回（领域陷阱沉淀 + 规则失效检测）。由 agile-dev 开发 agent 加载。单 skill 一体横切审查信号库 reference/（已重构为中文信号库：通用缺陷含各栈高危模式 / 质量反模式 / 性能 / 安全 / 架构 / Python 后端专项（FastAPI async 阻塞、timeout、N+1、事务边界、裸 dict、迁移评审、依赖准入），扫到可疑维度再按需读）",
+  "version": "1.5.1",
+  "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"
   }

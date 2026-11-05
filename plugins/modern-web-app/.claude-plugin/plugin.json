@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
   "name": "modern-web-app",
-  "version": "0.1.1",
-  "description": "Vite+React+TS+Tailwind+shadcn 脚手架 skill（无公开 git 上游、不参与 upstream.py 同步）：init-webapp.sh 一条命令产全配置新项目——React+TypeScript（Vite）/Tailwind CSS 3.4.19 带 shadcn 主题/40+ shadcn 组件预装/Radix UI 全依赖/路径别名 @//Node 20+ 兼容（自动 pin Vite 版本），模板带 package-lock 可复现安装。shadcn 栈新 web 项目脚手架归它；React 编码方法论与 lint 红线归 react 插件，设计知识查询归 ui-ux-pro-max 插件，antd 栈项目的组件知识归 antd 插件",
+  "version": "0.1.2",
+  "description": "Vite+React+TS+Tailwind+shadcn 脚手架 skill：init-webapp.sh 一条命令产全配置新项目（40+ 组件预装/路径别名/可复现 lock）。管 shadcn 栈新项目脚手架；编码方法论归 react，设计知识归 ui-ux-pro-max",
   "author": {
     "name": "CodeBuddy Teams",
     "url": "https://cnb.cool/codebuddy/cbteamsmarketplace"

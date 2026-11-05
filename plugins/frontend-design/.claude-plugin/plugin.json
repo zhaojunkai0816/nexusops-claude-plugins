@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "frontend-design",
   "version": "0.1.0",
-  "description": "前端设计美学 skill（收录自 anthropics/skills，Apache-2.0，scripts/upstream.py 管上游同步）：指导产出有辨识度、production-grade 的前端界面，避开千篇一律的 AI 味审美——先定大胆美学方向（极简/最大化/复古未来/编辑杂志/粗野主义等）再动手，落地抓五件事：有性格的字体组合（禁 Inter/Roboto/系统字体）、主色+锐利强调色而非平均分配、CSS-only 动效与页面加载编排、非对称/重叠/破格构图、背景氛围与视觉细节（渐变网格/噪点/叠层透明/定制光标），并禁紫渐变白底等 AI 通用套路。管『怎么把 UI 做得有设计感』；设计知识数据库归 ui-ux-pro-max，前端编码规范归 react，设计落地查询归 agile-dev:uiux-designer",
+  "description": "前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react",
   "author": {
     "name": "Anthropic",
     "url": "https://github.com/anthropics"
