@@ -444,6 +444,55 @@ python3 <skill目录>/scripts/replay_verify.py --engine mysql --old-dir <旧目�
 
 ---
 
+## 十六、skill/agent 规定目录结构硬套自造体系（feature-first 反模式）
+
+### 反例
+
+```markdown
+# 某前端 skill 的目录组织段
+## 一、feature-based 组织
+
+按业务 feature 而非技术类型组织代码：feature 内自含其页面、组件、API、类型。
+src/features/<domain>/{pages,components,api.ts,types.ts}
+（并断言 views/ 是 Vue CLI 遗留、pages/ 是文件路由约定，都不是架构）
+```
+
+### 为什么错
+
+- **违反生态与框架约定**：Vue 项目页面惯例是 `views/`，React/TS 是 `pages/`；Umi（`src/pages/`）、Next（`app/`）、Nuxt（`pages/`）的路由目录是框架契约。插件硬推 `features/` = 在开发者心智和框架契约之外造第二套体系。
+- **两套域划分**：文件路由框架下路由目录本身就是页面边界，再建平行的 `src/features/` 树，路由与实现脱节，改一个业务要跨两棵树找。
+- **共享无处安放**：自造体系常把共享挤进 feature 内部或另开 `shared/`；而生态惯例本来就是「页面目录 + 顶层共享层（components/api/hooks/stores/utils）」——顶层共享目录是常规，不是缺陷。
+- **目录组织是项目特化**：通用 skill 只该给判定原则（页面放哪、共享何时提升），不能一刀切规定目录名；名字按生态/框架/项目现状定。
+- 实证：`project:new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
+
+### 正例
+
+页面按生态/框架约定放，页面专属就近、跨域共享才提顶层：
+
+```
+# Vue（Vite）
+src/views/<domain>/<Page>.vue
+src/views/<domain>/{components,api.ts,composables.ts,types.ts}   # 页面域私有
+src/{components,api,composables,stores,utils,types}/             # 跨域共享层
+
+# React/TS（Vite）
+src/pages/<domain>/<Page>.tsx
+src/pages/<domain>/{components,api.ts,hooks.ts,types.ts}         # 页面域私有
+src/{components,api,hooks,stores,utils,types}/                   # 跨域共享层
+```
+
+- 判定口诀：只有本业务域用 → 留页面域目录；≥2 个业务域共用 → 提顶层共享层。复用事后确认，不预判。
+- 文件路由框架（Umi `src/pages/`、Next `app/`、Nuxt `pages/`）沿用其路由目录，域名目录就地组织，不另建 `views/` / `features/` 并行体系。
+- 目录细节按项目既有（Grep 现状）；skill 只给原则与默认骨架，不发明体系。
+
+### 边界
+
+- 打击的是**通用 skill 硬推自造目录体系**，不是禁止按域组织。页面域目录内就近放私有代码（`views/<domain>/components/`）是生态常规，允许且推荐。
+- 框架/项目已有约定时跟随现状；只在无约定（Vite SPA 新建项目）时给默认骨架（Vue `views/`、React `pages/` + 顶层共享层）。
+- 与反模式二分工：二管业务名硬编码；本条管目录体系与生态/框架约定冲突。
+
+---
+
 ## Checklist（写/改 skill/agent 时对照）
 
 - [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 命令/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
@@ -462,3 +511,4 @@ python3 <skill目录>/scripts/replay_verify.py --engine mysql --old-dir <旧目�
 - [ ] reference 不内嵌完整脚本——可执行逻辑落 skill `scripts/` 文件（随插件分发），文档只写调用方式+出参+退出码（见反模式十三）。
 - [ ] reference 只收条件性按需内容——每次触发必读的内容留 SKILL.md 本体（单场景 skill 不拆 reference），判据是条件性不是行数，不为分而分（见反模式十四）。
 - [ ] 正文不写死环境专属命令流水线（引擎/工具可变）——不变量方法论留正文，可变执行参数化进 scripts/（引擎为参数），文档只写调用+出参+退出码（见反模式十五）。
+- [ ] 规定目录结构时跟随生态/框架约定（Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录），不硬推 `features/` 等自造体系；页面专属代码就近、跨域共享才提顶层（见反模式十六）。

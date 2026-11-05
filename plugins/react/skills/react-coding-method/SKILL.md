@@ -1,6 +1,6 @@
 ---
 name: react-coding-method
-description: React 前端编码通用方法论：feature-based 组织、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、feature-based、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则 时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。 不要用于：组件组合模式（查 vercel-composition-patterns:composition-patterns）、性能优化（查 vercel-react-best-practices:react-best-practices）、UI/UX 设计与设计知识（查 ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: React 前端编码通用方法论：目录组织（pages/ 页面 + 顶层共享）、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、pages 目录、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则 时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。 不要用于：组件组合模式（查 vercel-composition-patterns:composition-patterns）、性能优化（查 vercel-react-best-practices:react-best-practices）、UI/UX 设计与设计知识（查 ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
 paths:
   - "**/*.tsx"
@@ -13,12 +13,24 @@ paths:
 
 本 skill 只给**框架级通用方法论**。项目特化的技术选型（UI 组件库、样式方案、构建框架、表格组件、设计 token、主题策略）各项目不同——agent 运行时 Grep 项目现有代码确认既有模式，按项目现状写，不假设项目用某套，不读项目本地 rules 文件。
 
-## 一、feature-based 组织
+## 一、目录组织（pages/ 页面 + 顶层共享）
 
-按业务 feature 而非技术类型组织代码：feature 内自含其页面、组件、API、类型。技术类型分（`components/` 放跨 feature 复用的，feature 专属的留 feature 内）只用于「真正跨 feature 复用」的代码。
+页面统一放 `pages/`，跨页面共享的代码放顶层基础设施目录。一个业务域一个页面目录，域内专属的组件/API/类型/hook 就近放。
 
-- 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）——不同框架（Umi/Next.js/Vite）目录约定不同，不硬塞某套。
-- 判定口诀：**这段代码只有这一个 feature 用 → 留 feature 内；≥2 个 feature 复用 → 提公共。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
+```
+src/
+├── api/ · components/ · hooks/ · layouts/ · router/ · stores/ · styles/ · types/ · utils/   # 顶层共享层
+└── pages/
+    └── order/
+        ├── OrderList.tsx
+        ├── components/       # 仅本域页面使用的组件
+        ├── api.ts            # 仅本域使用的请求
+        ├── hooks.ts          # 仅本域使用的逻辑
+        └── types.ts          # 仅本域使用的类型
+```
+
+- 判定口诀：**只有本业务域用 → 留 `pages/<domain>/` 内；≥2 个业务域共用 → 提顶层共享目录。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
+- 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）；Umi `src/pages/`、Next `app/`、Nuxt `pages/` 等文件路由框架沿用其路由目录，域名目录就地组织，不另建并行体系。
 
 ## 二、复杂交互组件
 

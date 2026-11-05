@@ -84,7 +84,7 @@ export const useUserStore = defineStore('user', () => {
 
 - 只本组件/本页用 → 组件 ref / 页面级 composable，**不进 store**（store 只收跨页共享的真全局态：登录态、字典、权限、跨页业务实体）。
 - 「页面 A 跳页面 B 要带状态」 → 优先路由参数/查询串，持久共享才进 store。
-- 预判「以后可能共用」不是进 store 的理由——复用是事后确认的（同 feature-based 判定）。
+- 预判「以后可能共用」不是进 store 的理由——复用是事后确认的（同就近判定）。
 
 ## 五、Vuex 存量兼容（Vue 2 项目 / 已有 Vuex 的项目）
 

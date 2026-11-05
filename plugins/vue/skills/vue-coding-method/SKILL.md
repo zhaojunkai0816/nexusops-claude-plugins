@@ -1,6 +1,6 @@
 ---
 name: vue-coding-method
-description: Vue 前端编码通用方法论：组合式 API 组件写法、feature-based 组织、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: Vue 前端编码通用方法论：组合式 API 组件写法、目录组织（views/ 页面 + 顶层共享）、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
 paths:
   - "**/*.vue"
@@ -10,12 +10,24 @@ paths:
 
 本 skill 只给**框架级通用方法论**（Vue 3 组合式 API 基线，Vue 2/options API 老项目不覆盖，按项目现状维护）。项目特化的技术选型（UI 组件库、样式方案、构建框架、状态库）各项目不同——agent 运行时 Grep 项目现有代码确认既有模式，按项目现状写，不假设项目用某套，不读项目本地 rules 文件。
 
-## 一、feature-based 组织
+## 一、目录组织（views/ 页面 + 顶层共享）
 
-按业务 feature 而非技术类型组织代码：feature 内自含其页面、组件、API、类型、composables。技术类型分（`components/` 放跨 feature 复用的，feature 专属的留 feature 内）只用于「真正跨 feature 复用」的代码。
+页面统一放 `views/`，跨页面共享的代码放顶层基础设施目录。一个业务域一个页面目录，域内专属的组件/API/类型/composable 就近放。
 
-- 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）——不同构建框架（Vite/Nuxt）目录约定不同，不硬塞某套。
-- 判定口诀：**这段代码只有这一个 feature 用 → 留 feature 内；≥2 个 feature 复用 → 提公共。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
+```
+src/
+├── api/ · components/ · composables/ · layouts/ · router/ · stores/ · styles/ · types/ · utils/   # 顶层共享层
+└── views/
+    └── order/
+        ├── OrderList.vue
+        ├── components/       # 仅本域页面使用的组件
+        ├── api.ts            # 仅本域使用的请求
+        ├── composables.ts    # 仅本域使用的逻辑
+        └── types.ts          # 仅本域使用的类型
+```
+
+- 判定口诀：**只有本业务域用 → 留 `views/<domain>/` 内；≥2 个业务域共用 → 提顶层共享目录。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
+- 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）；Nuxt `pages/`、Umi `src/pages/`、Next `app/` 等文件路由框架沿用其路由目录，域名目录就地组织，不另建并行体系。完整骨架查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第四节。
 
 ## 二、组件写法（组合式 API）
 

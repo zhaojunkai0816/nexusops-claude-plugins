@@ -5,7 +5,7 @@ description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 1
 
 # React 前端初始化标准
 
-> project:new 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定**栈与配置清单**；组件写法/feature 组织查 `react:react-coding-method`。
+> project:new 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定**栈与配置清单**；组件写法/目录组织查 `react:react-coding-method` 第一节。
 
 ## 一、版本基线
 
@@ -109,7 +109,15 @@ export default [
 ]
 ```
 
-## 四、测试基建
+## 四、目录骨架
+
+初始化必须落出页面目录 + 顶层共享层（细节与命名查 `react:react-coding-method` 第一节）：
+
+- 页面 → `src/pages/<domain>/<Page>.tsx`；域内专属的组件/API/类型/hook 就近放 `src/pages/<domain>/`。
+- 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/hooks/`、`src/stores/`、`src/utils/`、`src/types/`。
+- **禁**建 `src/features/`（不是本项目标准）；文件路由框架（Umi `src/pages/`、Next `app/`）沿用其路由目录，不另建并行体系。
+
+## 五、测试基建
 
 - vitest + jsdom 环境 + `@testing-library/jest-dom`（setup 文件引入）；测试目录起步 `tests/`。
 

@@ -46,32 +46,43 @@ user-invocable: false
 
 - 反例：`user-profile.vue` / `product_list.vue` / `FormatDate.js`（大小写混用导致 import 路径跨 OS 出问题——macOS 大小写不敏感、Linux 敏感）。
 
-## 四、目录参考骨架
+## 四、目录骨架（views/ 页面 + 顶层共享）
 
-技术分域骨架（按项目既有取舍，**不硬塞**——项目已有结构优先）：
+页面统一放 `views/`，共享代码放顶层基础设施目录。一个业务域一个页面目录，域内专属的组件/接口/类型就近放——页面和它的私有代码共变，但不发明 `features/` 之类的平行体系。
 
 ```
 src/
-├── api/                 # API 层：modules/ 按业务域 + interceptors.ts（拦截器）
-├── components/          # 公共组件（真正跨 feature 复用的才进）
+├── api/                 # 跨页面共享的请求层：modules/ 按业务域 + interceptors.ts
+├── assets/              # 静态资源
+├── components/          # 跨页面共享组件
 │   ├── common/          # 通用展示组件
 │   └── business/        # 跨页业务组件
-├── composables/         # 跨页复用的组合式函数
+├── composables/         # 跨页面共享组合式函数
 ├── layouts/             # 布局组件
-├── pages/ (或 views/)   # 路由页面
-├── router/              # 路由：index.ts + modules/ 按域拆 + guards.ts
-├── stores/              # 状态：每业务域一 store 文件（组织规范查 vue:vue-state-management）
-├── styles/              # 全局样式/设计 token
-├── types/               # 全局类型
-└── utils/               # 工具：constants.ts / helpers.ts / validators.ts
+├── router/              # 路由：modules/ 按域拆 + guards.ts
+├── stores/              # 全局状态（Pinia；组织规范查 vue:vue-state-management）
+├── styles/              # 全局样式 / 设计 token
+├── types/               # 全局类型（后端契约等）
+├── utils/               # 与业务无关的工具：constants.ts / helpers.ts / validators.ts
+└── views/               # 路由页面：一个业务域一个目录
+    └── order/
+        ├── OrderList.vue      # 页面
+        ├── OrderDetail.vue    # 同域页面
+        ├── components/        # 仅本域页面使用的组件
+        ├── api.ts             # 仅本域使用的请求
+        ├── composables.ts     # 仅本域使用的逻辑
+        └── types.ts           # 仅本域使用的类型
 ```
 
-- 这份骨架与 feature-based 组织（`vue:vue-coding-method` 第一节）的关系：feature 专属的页面/组件/API/composable 留 feature 内，`components/`、`composables/` 只收**真正跨 feature 复用**的——复用是事后确认的，不预判。
+- **页面统一在 `views/`**：路由指向 `views/<domain>/<Page>.vue`，不散落到 `components/`，也不另建 `features/` 目录。
+- **共享判定**：只有本域用的组件/请求/类型/composable 留 `views/<domain>/` 内；**≥2 个业务域共用才提升到顶层** `components/`、`api/`、`composables/`、`utils/`。复用是事后确认的，不预判。
+- **依赖方向单向**：`views/` → 顶层共享；顶层共享不 import `views/`；`views/` 各域之间不互相 import，需要共享就提升到顶层。
 - **公共组件用文件夹管理**：`components/Foo/` 下 `Foo.vue` + `index.ts` 暴露（`export { default as Foo } from './Foo.vue'`），后续加子组件/样式/测试有处放，import 路径稳定（`@/components/Foo` 不因内部重构变）。
+- **文件路由框架沿用框架目录**：Nuxt 的 `pages/`、Umi 的 `src/pages/`、Next 的 `app/` 是框架路由边界，域名目录就地组织页面专属代码，**不另建 `views/` 或 `features/` 与之并行**；顶层共享目录规则不变。
 
 ## 五、路由组织
 
-- **路由组件一律懒加载**：`component: () => import('@/pages/OrderList.vue')`——首屏只打主包，页面按需分 chunk。重型组件（图表/编辑器）同理用 `defineAsyncComponent(() => import(...))`（性能依据详见 `vue:vue-performance`）。
+- **路由组件一律懒加载**：`component: () => import('@/views/order/OrderList.vue')`——首屏只打主包，页面按需分 chunk。重型组件（图表/编辑器）同理用 `defineAsyncComponent(() => import(...))`（性能依据详见 `vue:vue-performance`）。
 - **根路径用 redirect，不直接绑组件**：`{ path: '/', redirect: '/home' }`——默认入口变更只改 redirect 一行，不动组件配置。
 - **按模块拆路由文件**：`router/modules/order.ts`、`router/modules/user.ts` 各导出本域路由数组，`index.ts` 聚合——避免单文件千行路由表，路由变更按域定位。
 - **守卫集中** `router/guards.ts`：鉴权/埋点/标题等全局守卫一处注册，不散在组件里。

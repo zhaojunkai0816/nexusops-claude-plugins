@@ -5,7 +5,7 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 
 # Vue 前端初始化标准
 
-> project:new 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定**栈与配置清单**；组件写法/组合式 API/feature 组织查 `vue:vue-coding-method`。
+> project:new 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定**栈与配置清单**；组件写法/组合式 API/目录组织查 `vue:vue-coding-method`（目录骨架细节查 `vue:vue-standards` 第四节）。
 
 ## 一、版本基线
 
@@ -132,7 +132,15 @@ export default [
 ]
 ```
 
-## 四、测试基建
+## 四、目录骨架
+
+初始化必须落出页面目录 + 顶层共享层（细节与命名查 `vue:vue-standards` 第四节）：
+
+- 页面 → `src/views/<domain>/<Page>.vue`；域内专属的组件/API/类型/composable 就近放 `src/views/<domain>/`。
+- 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/composables/`、`src/stores/`、`src/utils/`、`src/types/`。
+- **禁**建 `src/features/`（不是本项目标准）；Vue 文件路由框架（Nuxt）沿用其 `pages/`，不另建 `views/`。
+
+## 五、测试基建
 
 - vitest + jsdom 环境 + `@vue/test-utils`（mount/shallowMount）；测试目录起步 `tests/`。
 

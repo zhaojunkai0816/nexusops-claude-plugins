@@ -35,7 +35,7 @@ user-invocable: false
 
 ```ts
 // ✅ 动态 import，页面按 chunk 分包，首屏只打主包
-{ path: '/orders', component: () => import('@/pages/OrderList.vue') }
+{ path: '/orders', component: () => import('@/views/order/OrderList.vue') }
 ```
 
 - ❌ 静态 `import OrderList from ...` 进路由表——全部页面打进首屏 bundle。
