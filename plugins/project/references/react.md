@@ -40,17 +40,74 @@ description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 1
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `globals` + `eslint-config-prettier` + `prettier` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
+- devDependencies 关键件：`@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
 
 ## 三、工程配置清单
 
 - `vite.config.ts`：react 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
-- **prettier**：`.prettierrc` 最小配置（printWidth/semi 等按团队口味定一次全局统一），`.prettierignore` 排 dist。
-- `eslint.config.js`（flat）：`@eslint/js` + `typescript-eslint` + react-hooks/react-refresh + globals，末位挂 `eslint-config-prettier`。
+- **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
+- `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
 - `index.html` + `public/` + `src/`（main.tsx / App.tsx / 路由入口 + 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local。
+
+格式基线（照抄即用，全仓唯一一份，子目录不另立）：
+
+```js
+// prettier.config.mjs
+/** @type {import('prettier').Config} */
+export default {
+  // 单行宽度：TS 泛型 / JSX 嵌套在 80 下换行过碎，100 兼顾可读性与 diff 噪声
+  printWidth: 100,
+  // 缩进 2 空格，JS/TS/React 生态一致
+  tabWidth: 2,
+  // 行尾不写分号，全仓统一，避免两种风格混用
+  semi: false,
+  // 字符串单引号；JSX 属性保持默认双引号
+  singleQuote: true,
+  // 多行结构尾逗号，增删末项只动一行
+  trailingComma: 'all',
+  // 单参数箭头函数也带括号，后续加参数 / 类型标注不改结构
+  arrowParens: 'always',
+  // 统一 LF，跨平台协作不产生整文件 diff
+  endOfLine: 'lf',
+  // Tailwind 类名按官方插件统一排序
+  plugins: ['prettier-plugin-tailwindcss'],
+};
+```
+
+Lint 基线（flat config，照抄即用）：
+
+```js
+// eslint.config.js
+import js from '@eslint/js'
+import tseslint from 'typescript-eslint'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import prettierConfig from 'eslint-config-prettier'
+import globals from 'globals'
+
+export default [
+  // 构建 / 覆盖率产物不参与 lint
+  { ignores: ['dist/', 'coverage/'] },
+  // ESLint 官方推荐规则
+  js.configs.recommended,
+  // TypeScript 推荐规则（含 TS 解析器）
+  ...tseslint.configs.recommended,
+  // Hooks 规则（依赖数组、调用位置）
+  reactHooks.configs['recommended-latest'],
+  // Fast Refresh 约束：组件文件只导出组件
+  reactRefresh.configs.vite,
+  {
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+  // 末位关闭与 prettier 冲突的格式规则
+  prettierConfig,
+]
+```
 
 ## 四、测试基建
 
@@ -60,7 +117,7 @@ description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 1
 
 - [ ] Node ≥20 + pnpm + Vite + React 19 + TS 5 + antd 6 + Tailwind 4，版本对表无漂移。
 - [ ] 八个 scripts 齐（type-check / lint / format / test 在列）。
-- [ ] eslint flat + **prettier（.prettierrc）** + tsconfig strict + alias 前后端一致。
+- [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias 前后端一致。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
 - [ ] vitest + testing-library + jsdom 配好，`pnpm test` 空跑绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。

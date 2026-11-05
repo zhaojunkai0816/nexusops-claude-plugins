@@ -41,7 +41,7 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `globals` + `eslint-config-prettier` + `prettier` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
+- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
 
 ## 三、工程配置清单
 
@@ -49,10 +49,88 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 - **element-plus 按需自动导入**：`unplugin-auto-import` + `unplugin-vue-components`（`ElementPlusResolver`）——模板组件/ElMessage 等 API 免手动 import；样式随组件按需注入。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 element-plus 共存注意样式优先级（冲突时 `@layer` 归位，不全局覆盖组件库类）。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
-- **prettier**：`.prettierrc` 最小配置（printWidth/semi 等按团队口味定一次全局统一），`.prettierignore` 排 dist。
-- `eslint.config.js`（flat）：`@eslint/js` + `eslint-plugin-vue`（flat 推荐预设）+ typescript-eslint + globals，末位挂 `eslint-config-prettier`。
+- **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
+- `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
 - `index.html` + `public/` + `src/` 起步（main.ts / App.vue / router 入口 / stores / 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local / auto-imports.d.ts、components.d.ts（unplugin 生成物）。
+
+格式基线（照抄即用，全仓唯一一份，子目录不另立）：
+
+```js
+// prettier.config.mjs
+/** @type {import('prettier').Config} */
+export default {
+  // 单行宽度：模板属性 / 泛型在 80 下换行过碎，100 兼顾可读性与 diff 噪声
+  printWidth: 100,
+  // 缩进 2 空格，JS/TS/Vue 生态一致
+  tabWidth: 2,
+  // 行尾不写分号，全仓统一，避免两种风格混用
+  semi: false,
+  // 字符串单引号
+  singleQuote: true,
+  // 多行结构尾逗号，增删末项只动一行
+  trailingComma: 'all',
+  // 单参数箭头函数也带括号，后续加参数 / 类型标注不改结构
+  arrowParens: 'always',
+  // 统一 LF，跨平台协作不产生整文件 diff
+  endOfLine: 'lf',
+  // Tailwind 类名按官方插件统一排序
+  plugins: ['prettier-plugin-tailwindcss'],
+};
+```
+
+Lint 基线（flat config，照抄即用）：
+
+```js
+// eslint.config.js
+import js from '@eslint/js'
+import pluginVue from 'eslint-plugin-vue'
+import tseslint from 'typescript-eslint'
+import prettierConfig from 'eslint-config-prettier'
+import globals from 'globals'
+
+export default [
+  // 构建 / 覆盖率产物与 unplugin 生成物不参与 lint
+  { ignores: ['dist/', 'coverage/', 'auto-imports.d.ts', 'components.d.ts'] },
+  // ESLint 官方推荐规则
+  js.configs.recommended,
+  // TypeScript 推荐规则（含 TS 解析器）
+  ...tseslint.configs.recommended,
+  // Vue 官方 flat 推荐预设
+  ...pluginVue.configs['flat/recommended'],
+  // .vue 的 <script lang="ts"> 交给 TS 解析器
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parserOptions: { parser: tseslint.parser },
+    },
+  },
+  {
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      // 组件名多词 + PascalCase，防止与原生 HTML 标签冲突
+      'vue/multi-word-component-names': 'error',
+      'vue/component-definition-name-casing': ['error', 'PascalCase'],
+      'vue/component-name-in-template-casing': ['error', 'PascalCase'],
+      // props 只读，禁止子组件直接改（响应性红线）
+      'vue/no-mutating-props': 'error',
+      // emits 必须显式声明（类型推导 + 审查可查）
+      'vue/require-explicit-emits': 'error',
+      // v-html 有 XSS 风险，出现即需人工复核
+      'vue/no-v-html': 'warn',
+      // 未使用变量：模板交给 vue 规则，脚本交给 TS 规则
+      'vue/no-unused-vars': 'error',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // 控制台只保留 warn/error；生产收紧交给构建 / CI
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+    },
+  },
+  // 末位关闭与 prettier 冲突的格式规则
+  prettierConfig,
+]
+```
 
 ## 四、测试基建
 
@@ -62,7 +140,7 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 
 - [ ] Node ≥20 + pnpm + Vite + Vue 3.5 + TS 5 + element-plus + Tailwind 4，版本对表无漂移。
 - [ ] 八个 scripts 齐（type-check 用 vue-tsc / lint / format / test 在列）。
-- [ ] eslint flat（vue 插件）+ prettier（.prettierrc）+ tsconfig strict + alias 前后端一致。
+- [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs）+ tsconfig strict + alias 前后端一致。
 - [ ] element-plus 经 unplugin 按需自动导入配置好。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
 - [ ] vitest + @vue/test-utils + jsdom 配好，`pnpm test` 空跑绿。
