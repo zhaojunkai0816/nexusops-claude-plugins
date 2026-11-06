@@ -42,7 +42,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
+- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `eslint-plugin-jsdoc`（**65.4.4**，注释门）+ `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
 
 ## 三、工程配置清单
 
@@ -61,6 +61,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
 - **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
+- **注释门（必配）**：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空——导出函数 / composable / 组件 / 类必须有 JSDoc；**TS 类型走签名，JSDoc 不写 `{type}`**；块标签前空一行；`pnpm lint`（Gate1）强制，违规即红。
 - `index.html` + `public/` + `src/` 起步（main.ts / App.vue / router 入口 / stores / 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local / auto-imports.d.ts、components.d.ts（unplugin 生成物）。
 
@@ -98,6 +99,7 @@ import pluginVue from 'eslint-plugin-vue'
 import tseslint from 'typescript-eslint'
 import prettierConfig from 'eslint-config-prettier'
 import globals from 'globals'
+import jsdoc from 'eslint-plugin-jsdoc'
 
 export default [
   // 构建 / 覆盖率产物与 unplugin 生成物不参与 lint
@@ -137,6 +139,33 @@ export default [
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
   },
+  // 注释门：导出函数 / composable / 组件 / 类必须有 JSDoc，参数与返回值说明完整
+  jsdoc.configs['flat/recommended-typescript'],
+  {
+    rules: {
+      'jsdoc/require-jsdoc': ['error', {
+        publicOnly: true,
+        require: {
+          FunctionDeclaration: true,
+          MethodDefinition: true,
+          ClassDeclaration: true,
+          ArrowFunctionExpression: false,
+          FunctionExpression: false,
+        },
+        contexts: ['ExportDefaultDeclaration', 'ExportNamedDeclaration'],
+      }],
+      'jsdoc/require-description': 'error',
+      'jsdoc/require-param': 'error',
+      'jsdoc/require-param-description': 'error',
+      'jsdoc/require-returns': 'error',
+      'jsdoc/require-returns-description': 'error',
+      'jsdoc/check-param-names': 'error',
+      'jsdoc/check-tag-names': 'error',
+      'jsdoc/no-blank-block-descriptions': 'error',
+      'jsdoc/tag-lines': ['error', 'any', { startLines: 1 }],
+      'jsdoc/no-types': 'error',
+    },
+  },
   // 末位关闭与 prettier 冲突的格式规则
   prettierConfig,
 ]
@@ -160,6 +189,7 @@ export default [
 - [ ] UI 组件库已确认：未确定用 element-plus，已定其他按用户；无手搓基础组件；只选一套。
 - [ ] 八个 scripts 齐（type-check 用 vue-tsc / lint / format / test 在列）。
 - [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs）+ tsconfig strict + alias 前后端一致。
+- [ ] 注释门落：`eslint-plugin-jsdoc` 已配，导出函数 / composable / 组件 / 类 JSDoc 完整，`pnpm lint` 零错。
 - [ ] element-plus 经 unplugin 按需自动导入配置好。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
 - [ ] vitest + @vue/test-utils + jsdom 配好，`pnpm test` 空跑绿。

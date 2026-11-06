@@ -8,7 +8,7 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 
 | Skill | 管什么 |
 | --- | --- |
-| [python-quality-gates](skills/python-quality-gates/SKILL.md) | 工程质量四道闸：ruff（格式+lint+import 排序）、mypy strict、pytest + coverage ratchet、import-linter 分层契约；pyproject 单一真相源、pre-commit/CI 同构、pip-audit/deptry 依赖门禁、Gate1-4 命令、存量 black 迁移 |
+| [python-quality-gates](skills/python-quality-gates/SKILL.md) | 工程质量四道闸：ruff（格式+lint+import 排序+docstring 门）、mypy strict、pytest + coverage ratchet、import-linter 分层契约；pyproject 单一真相源、pre-commit/CI 同构、pip-audit/deptry 依赖门禁、Gate1-4 命令、存量 black 迁移 |
 | [python-coding-method](skills/python-coding-method/SKILL.md) | 编码方法论：类型优先、边界模型化、FastAPI 分层落位（api/service/repository/models/clients）、分批编码 + 每批 Gate、Python 陷阱清单 |
 | [python-api-design](skills/python-api-design/SKILL.md) | 接口契约：pydantic v2 请求/响应/查询模型分离、字段校验、统一错误结构与错误码、分页/幂等/版本、OpenAPI 注解即契约 |
 | [python-data-access](skills/python-data-access/SKILL.md) | SQLAlchemy 2.0 typed 模型、session/事务边界、N+1 与 eager loading、分页、审计/软删除/乐观锁、防注入、Alembic 迁移纪律 |
@@ -30,7 +30,7 @@ Python 3.13 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-se
 
 ## 为什么没有 lint hook
 
-机械规则由 ruff 规则族（`E/F/B/S/ASYNC/BLE/DTZ/T20/G/TRY/PERF…`）在写码与 CI 时拦截，比 grep hook 准且可自动修；本插件不重复造一层模式匹配兜底。语义类规范（边界模型、事务边界、异步阻塞、N+1）靠 skill + code-review 对照。
+机械规则由 ruff 规则族（`E/F/B/S/ASYNC/BLE/DTZ/T20/G/TRY/PERF/D…`）在写码与 CI 时拦截，比 grep hook 准且可自动修；本插件不重复造一层模式匹配兜底。语义类规范（边界模型、事务边界、异步阻塞、N+1）靠 skill + code-review 对照。
 
 ## 与其他插件的分工
 

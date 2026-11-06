@@ -124,7 +124,7 @@ repos:
       - id: ruff-format
 ```
 
-- pyproject 配置（完整规则族见 `python:python-quality-gates`；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF`）：
+- pyproject 配置（完整规则族见 `python:python-quality-gates`；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
 
 ```toml
 [tool.ruff]
@@ -132,11 +132,18 @@ line-length = 120
 target-version = "py313"
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "UP", "B", "S", "PT", "RUF"]
-ignore = ["E501"]   # 行宽由 ruff format 管
+select = ["E", "W", "F", "I", "UP", "B", "S", "PT", "RUF", "D"]
+# RUF001/002/003：中文文档与注释使用全角标点，属预期
+# D415：中文 docstring 以「。」结尾，ASCII 标点规则不适用
+# D105/D107：魔术方法与 __init__ 的说明写在类 docstring 里，不单独要求
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "D415", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
+"__init__.py" = ["D104"]
 ```
 
 - `.editorconfig`（root 兜底：UTF-8 / LF / 末行换行 / 去行尾空白，`[*.py]` 4 空格缩进——与通用钩子的 trailing-whitespace/end-of-file-fixer 双保险）：
@@ -166,5 +173,6 @@ indent_size = 4
 - [ ] 目录骨架照抄：ao/services/data/factories/models/utils/constants/tests 全建。
 - [ ] conftest：base_url env 优先 + 后端探测 skip + session fixtures。
 - [ ] 格式化门禁齐：.pre-commit-config.yaml + pyproject `[tool.ruff]` + .editorconfig 落盘；行宽只在 pyproject 定义一处（120）。
+- [ ] 注释门齐：ruff `D` 已开（`convention = "google"` + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] `uv run pre-commit install` 已装钩子，`uv run pre-commit run --all-files` 全绿。
 - [ ] tests/ 已有 test_health.py 冒烟例；后端没起时跑 pytest = SKIPPED 全绿 exit 0。

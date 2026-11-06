@@ -62,15 +62,21 @@ select = ["I"]
 
 ## 三、中文 docstring 的 D 规则
 
-原 flake8-docstrings 若配了 `D415/D200/D403` 放宽，ruff 侧同样处理：
+`D`（docstring）默认开：模块 / 类 / 公开函数与方法必须有 docstring。中文项目按下列配置——中文句号与全角标点单独放宽，不改规则本体：
 
 ```toml
 [tool.ruff.lint]
 select = ["D"]
-ignore = ["D415", "D200", "D403"]  # 中文 docstring 常见误报
+ignore = ["D415", "D105", "D107"]   # 中文句号 / 魔术方法说明并入类 docstring
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["D104"]
 ```
 
-只对确实要 docstring 检查的项目开 `D`；不确定就不开，避免误报刷屏。
+全角标点项目另 ignore `RUF001/002/003`（与 D 无关，但同属中文误报源）。不要为了绕开误报把 `D` 全关——收紧 ignore 到具体规则，保留「缺 docstring」信号。
 
 ## 四、验证
 

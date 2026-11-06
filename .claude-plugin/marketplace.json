@@ -52,8 +52,8 @@
     {
       "name": "react",
       "source": "./plugins/react",
-      "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.4.2",
+      "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
+      "version": "1.5.0",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -70,8 +70,8 @@
     {
       "name": "vue",
       "source": "./plugins/vue",
-      "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库",
-      "version": "1.4.2"
+      "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
+      "version": "1.5.0"
     },
     {
       "name": "devops",
@@ -203,8 +203,8 @@
     {
       "name": "python",
       "source": "./plugins/python",
-      "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
-      "version": "2.2.2",
+      "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
+      "version": "2.3.0",
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {
@@ -280,8 +280,8 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
-      "version": "1.10.0",
+      "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
+      "version": "1.11.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

@@ -36,6 +36,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **Python 3.12 → 3.13**：`requires-python = ">=3.13"` + `ruff target-version = "py313"` + `mypy python_version = "3.13"` 三处同改；`.python-version` 写 `3.13`；Dockerfile 两阶段 `python:3.13-slim`；`uv lock` 重算。
 - **工具链**：ruff `0.17.4`（pre-commit rev 同步）、pre-commit-hooks `v6.0.0`、mypy `2.4.1`、uv `0.13.7`。
 - **测试/依赖**：pytest `9.2`、pytest-asyncio `1.4`、pytest-cov `7.1`、polyfactory `3.5`、redis `8.1`、structlog `26.1`、gunicorn `26`。逐项改 `[dependency-groups] dev` / `[project.dependencies]` 后 `uv lock`。
+- **注释门（必补）**：ruff `D` 未开 → 按 `python:python-quality-gates` 第三节补 `select = ["D"]` + `convention = "google"` + 中文 ignore（`D415` / `D105` / `D107` / `RUF001-003`）+ `__init__.py` 豁免 `D104`；补齐后 `uv run ruff check .` 零错。
 - **冒烟**：`uv sync --frozen` → `ruff format --check .` → `ruff check .` → `mypy src` → `pytest`。
 
 ### Java（references/java.md）
@@ -52,6 +53,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **构建/语言**：Vite `8`（React 用 `@vitejs/plugin-react` 6，Vue 用 `@vitejs/plugin-vue` 6）、TypeScript `6`、ESLint `10` + `@eslint/js` 10 + typescript-eslint `8.72`。
 - **React**：React `19.3` + react-router `8`；**Vue**：Vue `3.5` + vue-router `5` + pinia `4` + element-plus `2.14`。
 - **Tailwind 3 → 4**：加 `@tailwindcss/vite` 并在 vite 插件接入；CSS 入口改 `@import "tailwindcss"` + `@theme inline`；删 `tailwind.config.js` / `postcss.config.js`；`components.json` 的 `tailwind.config` 置空；`tailwindcss-animate` 换 `tw-animate-css`。
+- **注释门（必补）**：缺 `eslint-plugin-jsdoc` → 按 `references/react.md` / `vue.md` / `vanilla.md` 补依赖 **65.4.4** + flat `flat/recommended-typescript` + `require-jsdoc` / `require-param` / `require-returns` 规则；补齐后 `pnpm lint` 零错。
 - **冒烟**：`pnpm install` → `pnpm type-check` → `pnpm lint` → `pnpm test` 空跑 → `pnpm build`。
 
 ### autotest（references/autotest.md）
@@ -75,6 +77,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **禁**盲覆盖项目已有配置——合并式补齐（往 pom 的 properties 加行、往 markers 加枚举），不动项目自有内容。
 - **禁**补齐后不冒烟就报完成——每个部件按其 Checklist 复验。
 - **禁** Java 注释门设保留偏离——所有 Java 项目必须接 Checkstyle 注释门（配置原样拷贝，规则真相源在 `java:java-coding-style`）。
+- **禁**关注释门：前端 `eslint-plugin-jsdoc` / Python ruff `D` 同 Java 一样必开，违规即 Gate1 红；精确 ignore 可以，关整族/skip 不行。
 
 ## Checklist（每次对账完）
 
@@ -85,6 +88,8 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 质量度量 CLI 检查已过（跑度量场景：三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore；未跑度量场景可跳过）。
 - [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评时间。
 - [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根 + pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
+- [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
+- [ ] Python 部件注释门已补齐：ruff `D` 已开 + `uv run ruff check .` 零错。
 - [ ] 迁移未与业务改动混提交；同一版本的多处落点已同步。
 - [ ] 保留的偏离已记入项目 README/AGENTS.md。
 - [ ] 每项补齐附回退一行。

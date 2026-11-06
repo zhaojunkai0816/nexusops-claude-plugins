@@ -67,13 +67,20 @@ select = [
     "RUF",               # ruff 自身规则
     "PLW",               # pylint 警告子集
     "PT",                # pytest 风格
+    "D",                 # docstring（注释门）
 ]
 ignore = [
     "E501",   # 行宽由 ruff format 管
     "B008",   # FastAPI Depends() 默认参数是框架用法（下方对依赖注入文件精确豁免亦可）
     "S104",   # 服务监听 0.0.0.0 是容器部署正常形态
     "TRY003", # 要求把长错误消息移进异常类，对业务错误码体系噪音大
+    "RUF001", "RUF002", "RUF003", # 中文文档与注释使用全角标点，属预期
+    "D415",   # 中文 docstring 以「。」结尾，ASCII 标点规则不适用
+    "D105", "D107", # 魔术方法与 __init__ 的说明写在类 docstring 里，不单独要求
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
@@ -81,6 +88,7 @@ ignore = [
 # 若额外启用 PLR 规则族，测试目录再补 "PLR2004"（断言里的魔法值）
 "migrations/**" = ["E501", "N999", "S608", "UP"]
 "**/deps.py" = ["B008"]
+"__init__.py" = ["D104"]
 
 [tool.ruff.format]
 quote-style = "double"

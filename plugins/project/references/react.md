@@ -41,7 +41,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
+- devDependencies 关键件：`@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `eslint-plugin-jsdoc`（**65.4.4**，注释门）+ `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
 
 ## 三、工程配置清单
 
@@ -60,6 +60,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
 - **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
+- **注释门（必配）**：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空——导出函数 / hook / 组件 / 类必须有 JSDoc；**TS 类型走签名，JSDoc 不写 `{type}`**；块标签前空一行；`pnpm lint`（Gate1）强制，违规即红。
 - `index.html` + `public/` + `src/`（main.tsx / App.tsx / 路由入口 + 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local。
 
@@ -98,6 +99,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import prettierConfig from 'eslint-config-prettier'
 import globals from 'globals'
+import jsdoc from 'eslint-plugin-jsdoc'
 
 export default [
   // 构建 / 覆盖率产物不参与 lint
@@ -113,6 +115,33 @@ export default [
   {
     languageOptions: {
       globals: globals.browser,
+    },
+  },
+  // 注释门：导出函数 / hook / 组件 / 类必须有 JSDoc，参数与返回值说明完整
+  jsdoc.configs['flat/recommended-typescript'],
+  {
+    rules: {
+      'jsdoc/require-jsdoc': ['error', {
+        publicOnly: true,
+        require: {
+          FunctionDeclaration: true,
+          MethodDefinition: true,
+          ClassDeclaration: true,
+          ArrowFunctionExpression: false,
+          FunctionExpression: false,
+        },
+        contexts: ['ExportDefaultDeclaration', 'ExportNamedDeclaration'],
+      }],
+      'jsdoc/require-description': 'error',
+      'jsdoc/require-param': 'error',
+      'jsdoc/require-param-description': 'error',
+      'jsdoc/require-returns': 'error',
+      'jsdoc/require-returns-description': 'error',
+      'jsdoc/check-param-names': 'error',
+      'jsdoc/check-tag-names': 'error',
+      'jsdoc/no-blank-block-descriptions': 'error',
+      'jsdoc/tag-lines': ['error', 'any', { startLines: 1 }],
+      'jsdoc/no-types': 'error',
     },
   },
   // 末位关闭与 prettier 冲突的格式规则
@@ -139,6 +168,7 @@ export default [
 - [ ] UI 组件库已确认：未确定用 shadcn/ui，已定 antd/MUI 按用户；无手搓基础组件；两套不混用。
 - [ ] 八个 scripts 齐（type-check / lint / format / test 在列）。
 - [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias 前后端一致。
+- [ ] 注释门落：`eslint-plugin-jsdoc` 已配，导出函数 / hook / 组件 / 类 JSDoc 完整，`pnpm lint` 零错。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
 - [ ] vitest + testing-library + jsdom 配好，`pnpm test` 空跑绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。

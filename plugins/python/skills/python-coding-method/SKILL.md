@@ -70,7 +70,7 @@ test -f alembic.ini && echo "alembic"
 
 ## 五、注释与文档字符串（含需求追踪）
 
-- **公开函数 / 类写 docstring**：一句话说明「做什么 + 边界」；实现细节不写。
+- **公开函数 / 类写 docstring（机器强制）**：ruff `D` 随 `ruff check` 跑——模块 / 类 / 公开函数与方法必须有 docstring，一句话说明「做什么 + 边界」；实现细节不写。中文兼容配置见 `python:python-quality-gates` 第三节。
 - **需求追踪号**：非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注（如 `"""未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。"""`）；ID 写全（域前缀，不写裸 `AC5` / `§4.1`），不写 URL / 链接，禁「二轮 / 拍板 / 待确认」过程语言。
 - **测试文件同样适用**：用例 docstring / 模块 docstring 写清对应 AC；写法见 `python:python-testing`。
 

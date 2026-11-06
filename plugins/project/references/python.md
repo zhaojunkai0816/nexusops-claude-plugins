@@ -43,7 +43,8 @@
 
 ### 2. 工具配置（全部在 pyproject）
 
-- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 python:python-quality-gates 第三节。
+- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 `python:python-quality-gates` 第三节（**含 `D` docstring 注释门**）。
+- **注释门（必配）**：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制——模块 / 类 / 公开函数与方法必须有 docstring；中文兼容 ignore `["E501", "RUF001", "RUF002", "RUF003", "D415", "D105", "D107"]`，`__init__.py` 豁免 `D104`。规则真相源见 `python:python-quality-gates` 第三节。
 - `[tool.mypy]`：`strict = true`、`plugins = ["pydantic.mypy"]`。
 - `[tool.pytest.ini_options]`：`asyncio_mode = "auto"`、markers（unit/integration/contract）、coverage 参数。
 - `[tool.importlinter]`：分层契约 `app.api → app.service → app.repository → app.models`。
@@ -159,6 +160,7 @@ uv run alembic upgrade head
 - [ ] Python 3.13 + uv + `uv.lock` 进 git（禁 poetry/pip 新项目，存量必须迁移）。
 - [ ] pyproject 单一真相源，无散落 setup.cfg/.flake8/mypy.ini；无 black/isort/flake8 并存。
 - [ ] ruff / mypy strict / pytest / import-linter / coverage 配置齐。
+- [ ] 注释门齐：ruff `D` 已开（`convention = "google"` + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] 目录骨架按 api/service/repository/models/clients 落位。
 - [ ] pydantic-settings 配置入口 + `.env.example` 占位符。
 - [ ] pre-commit 与 CI 命令同构、版本 pin 一致。

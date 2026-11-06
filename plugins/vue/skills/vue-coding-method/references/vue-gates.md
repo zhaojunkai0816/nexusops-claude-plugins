@@ -48,7 +48,7 @@ views/ 页面目录与顶层共享分层合规、样式/API 放置合规、不�
 
 | 检查项 | 通过标准 |
 | --- | --- |
-| 导出函数 / composable | 有 JSDoc（`@param`/`@returns`） |
+| 导出函数 / composable | 有 JSDoc（`@param`/`@returns`）；`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制 |
 | 组件 props / emits | 每项一行说明，组件头一段职责说明 |
 | 非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖） | 该处有「为什么」注释 |
 | 需求追踪号 | 非显然业务规则 / 交互约束有「内容 + 完整 ID」尾注；无裸 `AC5` / `§4.1` / 过程语言 |
