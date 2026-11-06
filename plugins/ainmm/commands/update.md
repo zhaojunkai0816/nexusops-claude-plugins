@@ -1,14 +1,12 @@
 ---
-name: update
 description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:update）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
 argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
-disable-model-invocation: true
 ---
 
 # /ainmm:update —— AINMM 上下文增量同步
 
-项目演进后，上下文物料（memory/rules/docs/AGENTS.md）和 ainmm 插件自己的 reference 都会漂移、过时、组织散乱。本 skill **幂等**增量同步：比对现状只补差、修漂移，已对齐的跳过（不像 `/ainmm:initialize` 冷启动全量建骨架）。
+项目演进后，上下文物料（memory/rules/docs/AGENTS.md）和 ainmm 插件自己的 reference 都会漂移、过时、组织散乱。本命令 **幂等**增量同步：比对现状只补差、修漂移，已对齐的跳过（不像 `/ainmm:initialize` 冷启动全量建骨架）。
 
 ## 何时用这个 vs /ainmm:initialize
 
@@ -150,7 +148,7 @@ disable-model-invocation: true
 **只体检 ainmm 自己的文档**，不碰消费者项目文件。体检项：
 
 - **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms/ainmm-knowledge/ainmm-versioning + 编排入口 initialize/update/reorg）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
-- **编排入口 skill 对账**：`skills/initialize/`、`skills/update/`、`skills/reorg/` 的 SKILL.md 存在性；三者均 `disable-model-invocation: true`（手动触发，Claude 不自动调）；被 README 引用一致（新增/更名入口后 initialize/update/reorg 三分工与 README 表要同步）。
+- **编排入口 command 对账**：`commands/initialize.md`、`commands/update.md`、`commands/reorg.md` 的存在性；三者均为手动触发 command（用户 `/` 调用，Claude 不自动调）；被 README 引用一致（新增/更名入口后 initialize/update/reorg 三分工与 README 表要同步）。
 - **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/memory-convention/pitfalls-layout/context-template + scripts/check-ai-signature.sh）存在性；被 initialize 入口（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 initialize 与 README 要同步）。
 - **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md 单文件自包含）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ memory-convention（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
 - **ainmm-knowledge / ainmm-versioning 对账**：`skills/ainmm-knowledge/`（SKILL.md + references/general-docs-layout/agile-docs-layout/knowledge-methodology）、`skills/ainmm-versioning/`（SKILL.md + references/versioning.md/commit-convention.md/changelog.md + scripts/check-version-freeze/check-pom-version-sync）存在性；**`ainmm-versioning` 为 `disable-model-invocation: true`（非全员、禁自动加载——用户 `/` 可显式调，编排入口一律直接 Read 其 references）；`ainmm-knowledge` 可自动加载（initialize/reorg 编排时仍直接 Read 其 references）**——被 initialize 入口（2.6 用户确认后读其 references）/ reorg 入口 / update 知识目录漂移 / README 引用是否一致（改了 frontmatter 或加载模型后 initialize 与 README 要同步）。

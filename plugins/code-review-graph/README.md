@@ -44,9 +44,9 @@ git commit <某子仓库> → post-commit hook
 - **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 状态行落回手动提示（`/code-review-graph:update`）。同一 HEAD 只自动尝试一次，不重复烧。
 - **静默边界**：未配置 / 未启用 → 状态行与面板数据静默清空；未建图在状态行给一行接入指引、面板标注 `未建图` 行，结构性诊断仍走 `/code-review-graph:doctor`。一切失败静默，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
 
-## 入口 skill（手动触发）
+## 入口 command（手动触发）
 
-插件提供三个编排入口 skill（均 `disable-model-invocation: true`——仅用户 `/` 显式触发，Claude 不自动调），在 Claude Code 对话里输入即可：
+插件提供三个编排入口 command（仅用户 `/` 显式触发，Claude 不自动调），在 Claude Code 对话里输入即可：
 
 ### `/code-review-graph:setup` —— 首次接入一键建图
 

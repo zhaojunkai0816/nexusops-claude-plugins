@@ -1,9 +1,7 @@
 ---
-name: initialize
 description: AINMM 上下文初始化脚手架（手动触发）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention/code-exploration）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库建设既有优先 / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点」时使用。
 argument-hint: "[--force] [--no-versioning]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成；--no-versioning 明确跳过版本模块"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
-disable-model-invocation: true
 ---
 
 # /ainmm:initialize —— AINMM 上下文初始化脚手架
@@ -170,4 +168,4 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 
 ## 何时读 reference
 
-本 skill 给流程骨架。AGENTS.md/docs/MEMORY 通用模板（纯骨架，不含生成判定，见步骤 3-5）在 `ainmm:ainmm-norms` 的 `references/context-template.md`；**知识目录总览 / 组装 / 创建动作 / 知识内容方法论**（2.6 用户勾选知识目录时必读）在 `ainmm:ainmm-knowledge`（references/general-docs-layout.md + agile-docs-layout.md + knowledge-methodology.md）；陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md；**代码探索规范（CRG 优先）方法论与项目 rule 骨架**（2.6 Q3 / 5.5 / 5.8 用）在 `ainmm:ainmm-norms` 的 references/code-exploration.md（CRG 工具细节/接入自理五步在 `code-review-graph:code-review-graph` skill）。机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates / collaboration-contract / known-bad-patterns / memory-convention）；**版本模块**（versioning.md + Gate0 版本脚本）方法论在 `ainmm:ainmm-versioning`（2.6 用户确认启用版本模块后才引用）。观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集，initialize 不装项目产物），方法论与台账格式见 `ainmm:ainmm-observation` skill 的 SKILL.md（单文件自包含）；initialize 只做旧版项目级脚手架清理（5.7）。
+本命令 给流程骨架。AGENTS.md/docs/MEMORY 通用模板（纯骨架，不含生成判定，见步骤 3-5）在 `ainmm:ainmm-norms` 的 `references/context-template.md`；**知识目录总览 / 组装 / 创建动作 / 知识内容方法论**（2.6 用户勾选知识目录时必读）在 `ainmm:ainmm-knowledge`（references/general-docs-layout.md + agile-docs-layout.md + knowledge-methodology.md）；陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md；**代码探索规范（CRG 优先）方法论与项目 rule 骨架**（2.6 Q3 / 5.5 / 5.8 用）在 `ainmm:ainmm-norms` 的 references/code-exploration.md（CRG 工具细节/接入自理五步在 `code-review-graph:code-review-graph` skill）。机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates / collaboration-contract / known-bad-patterns / memory-convention）；**版本模块**（versioning.md + Gate0 版本脚本）方法论在 `ainmm:ainmm-versioning`（2.6 用户确认启用版本模块后才引用）。观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集，initialize 不装项目产物），方法论与台账格式见 `ainmm:ainmm-observation` skill 的 SKILL.md（单文件自包含）；initialize 只做旧版项目级脚手架清理（5.7）。

@@ -1,14 +1,12 @@
 ---
-name: doctor
 description: CRG 一键诊断 —— 查 配置/注册/图谱/git hook/MCP 读取端 五项健康,指出缺哪步怎么修
 argument-hint: (无需参数,自动读当前项目配置)
 allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *)
-disable-model-invocation: true
 ---
 
 # CRG 诊断
 
-你正在帮用户诊断 code-review-graph 在当前项目的健康状态。本 skill 把"图谱为什么是空的/没更新"这种排查固化成五项检查,逐项给 ✅/❌ + 修复建议。
+你正在帮用户诊断 code-review-graph 在当前项目的健康状态。本命令把"图谱为什么是空的/没更新"这种排查固化成五项检查,逐项给 ✅/❌ + 修复建议。
 
 > 本插件已停 daemon、改用 git post-commit hook 触发图谱更新。诊断项相应调整:不再查 daemon/watcher,改查 git hook 是否装到各仓库;另加第⑤项查 MCP 读取端(高频踩坑)。
 
@@ -22,7 +20,7 @@ disable-model-invocation: true
 | git hook 装了但图谱不更新 | hook 不可执行,或 CLI 不在 PATH,或没 commit(hook 只在 commit 触发) | `test -x <仓>/.git/hooks/post-commit`;`which code-review-graph`;手动 `code-review-graph update --repo <仓>` 刷未提交改动 |
 | daemon 停了影响查询吗? | 不影响——查询读静态 DB 文件,daemon 只管写入 | 无需处理;本插件用 git hook 不依赖 daemon |
 
-> 完整 FAQ 见插件 README §FAQ。本 skill 五项检查覆盖以上所有根因。
+> 完整 FAQ 见插件 README §FAQ。本命令 五项检查覆盖以上所有根因。
 
 ## 检查项(逐项跑,输出 ✅/❌ + 详情)
 

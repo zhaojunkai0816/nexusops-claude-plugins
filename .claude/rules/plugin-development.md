@@ -24,10 +24,11 @@
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`。
 - 正文对 Claude 写指令（祈使句），不写给用户。
 
-### command 型（已全面退役，2026-11-05 起）
+### command 型（手动入口，首选）
 
-- **本仓 command 形态全面退役，存量已全量迁 skill**：8 个入口（agile-dev design/director · ainmm initialize/update/reorg · CRG setup/update/doctor）均为 `skills/<入口名>/SKILL.md`，`commands/` 目录已删。裁定见 [ADR command-to-skill-full-migration](../../docs/decisions/adr-20261105-command-to-skill-full-migration.md)（agile-dev:dev 迁完同日退役、技术链并入 director，见 [ADR dev-entry-retire-merge-into-director](../../docs/decisions/adr-20261105-dev-entry-retire-merge-into-director.md)）。
-- **编排入口 skill 统一形态**：设 `disable-model-invocation: true`（仅 `/插件:名` 手动触发，Claude 不自动调；调用串与原 command 一致，`argument-hint`/`allowed-tools`/`$ARGUMENTS` 语义等价平移）；不设 `user-invocable: false`（保留 `/` 显式调）。
+- `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发，调用最简单；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。
+- **手动入口一律 command 形态**：agile-dev design/director/quick · ainmm initialize/update/reorg · CRG setup/update/doctor。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map 等）。
+- 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）
 
@@ -40,7 +41,7 @@
 
 ### 选型判据
 
-- 模式匹配 / bash 能做 → hook 型；LLM 理解规则/语义 → skill 型；**进程内事件处理 / 界面呈现 / 交互确认 / skill 展开遥测**（现有形态做不到的）→ mod 型；兼有则混合（skill 为主 + hook 兜底）。
+- 模式匹配 / bash 能做 → hook 型；**纯手动入口（用户敲 `/` 触发、无需模型自动调）→ command 型**；LLM 理解规则/语义、需被 agent/流程加载 → skill 型；**进程内事件处理 / 界面呈现 / 交互确认 / skill 展开遥测**（现有形态做不到的）→ mod 型；兼有则混合（skill 为主 + hook 兜底）。
 - **禁**npm 包式结构（package.json/rollup 那是 MCP server 型；mod 型只配纯 tsconfig.json 供编辑器检查）。
 
 ## 三、第三方开源 skill 收录
@@ -84,8 +85,8 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**mod 阻塞事件链——observe 型 `next(e)` 直通；拦截/改写型 `.catch` fail-open。
 - **禁**npm 包式结构。
-- **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（skill）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 ainmm-norms 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
-- **禁**再用 command 形态（`commands/*.md`）新增任何入口——2026-11-05 起全面退役，存量已全量迁 skill；一切新入口一律 skill 形态，纯人工触发的设 `disable-model-invocation: true`。
+- **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（command）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 ainmm-norms 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
+- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 不可被模型自动或经 Skill 工具程序化调用）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。
 - **禁**skill（含 references）反向引用消费它的 agent/插件命令——引用方向单向 agent → skill；分工说明只放插件 README / plugin.json description（例外：跨插件协作契约 reference 与观测事实陈述）。
 - **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——一律完整 `插件名:skill名`；已收录同源用自家版；未收录外部 skill 只作可选增强，MANDATORY 依赖先收录再引用。
 - **禁**frontmatter 列表用内联数组。
@@ -98,11 +99,11 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 ## Checklist（新增/改动插件时）
 
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
-- [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、skill 型 SKILL.md、mod 型 modules + register.ts）。
+- [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
-- [ ] skill 可见性按判据设 `user-invocable`；编排入口 skill 设 `disable-model-invocation: true`（手动触发）；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
+- [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `~/.claude/`、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。

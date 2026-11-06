@@ -14,7 +14,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（33 个插件）。参考阿�
 
 | 插件 | 说明 |
 | --- | --- |
-| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/update/doctor 入口 skill（手动触发）+ 使用手册 skill（MCP 工具选型与查询方法论）。依赖项目已建图谱 |
+| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/update/doctor 入口 command（手动触发）+ 使用手册 skill（MCP 工具选型与查询方法论）。依赖项目已建图谱 |
 | [yuque](plugins/yuque/) | 语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 放 `~/.claude/.env`（YUQUE_PERSONAL_TOKEN）不进插件仓库；个人知识流水归 yuque-personal 插件（独立 marketplace） |
 | [mysql](plugins/mysql/) | MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息放 `~/.claude/.env` 不进插件仓库；库表设计与零停机迁移方法论归 db 插件 |
 
@@ -48,7 +48,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（33 个插件）。参考阿�
 
 ### 敏捷交付入口 + 角色 agent 集
 
-**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：16 角色 agent（`@agile-dev:<role>` 独立可调）+ 三个入口 skill（均 `disable-model-invocation: true`，仅 `/` 手动触发），主会话当 PO/编排者调度角色、阶段门控、产物落盘，跑完整交付链。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
+**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：16 角色 agent（`@agile-dev:<role>` 独立可调）+ 三个入口 command（仅 `/` 手动触发），主会话当 PO/编排者调度角色、阶段门控、产物落盘，跑完整交付链。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
 
 三条交付入口：
 
@@ -104,7 +104,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 
 - **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
 - **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦被 agile-dev 编排入口调度，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
-- **敏捷交付入口** `agile-dev`：入口 skill 编排（主会话调 Agent 工具，不用 workflow 脚本）——director（智能调度总入口）/ design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）/ dev（主会话编排技术交付链，按 architect 方案调度），主会话调度角色 agent、阶段门控、产物落盘。线性链路用入口编排比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 ainmm（ainmm:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
+- **敏捷交付入口** `agile-dev`：入口 command 编排（主会话调 Agent 工具，不用 workflow 脚本）——director（智能调度总入口，含技术链）/ design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）/ quick（小改动主会话直做），主会话调度角色 agent、阶段门控、产物落盘。线性链路用入口编排比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 ainmm（ainmm:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
 
 Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 观测反哺（ainmm 自进化观测）——对应 2.0 的"可追溯/可验证/可优化"。
 

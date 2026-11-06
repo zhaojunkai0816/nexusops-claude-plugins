@@ -1,14 +1,12 @@
 ---
-name: setup
 description: 首次接入 code-review-graph —— 读项目配置,对子仓库 register+build,装 git post-commit hook,一键建图
 argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml)
 allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *)
-disable-model-invocation: true
 ---
 
 # CRG 首次接入
 
-你正在帮用户对一个新项目做 code-review-graph 首次接入。本 skill 把"手动几步"固化成一道流程,避免漏步导致图谱空覆盖。
+你正在帮用户对一个新项目做 code-review-graph 首次接入。本命令把"手动几步"固化成一道流程,避免漏步导致图谱空覆盖。
 
 ## 前置事实(已踩坑,务必遵守)
 

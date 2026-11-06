@@ -133,12 +133,12 @@ Workflow({ scriptPath: 'delivery.mjs', args: {...} })  // 445 行 mjs 编排一�
 ### 为什么错
 
 - **本仓库已放弃 workflow 形态**：交付链本质是线性链路，workflow 的强项是确定性控制流（并行 fan-out、循环、静态 stage），线性链路恰好是它最没发挥的场景。
-- 入口 skill 编排（主会话调 Agent 工具）更灵活：按复杂度动态调度（PO 当场决定调度几个 PM）、门控失败当场返工/问用户。workflow 是静态的，得写死并行数、跑完再看 return。
-- 双份维护：同一批 agent 在 workflow 里调度一遍、在入口 skill 里又能调度一遍，改角色分工要动两处。
+- 入口 command 编排（主会话调 Agent 工具）更灵活：按复杂度动态调度（PO 当场决定调度几个 PM）、门控失败当场返工/问用户。workflow 是静态的，得写死并行数、跑完再看 return。
+- 双份维护：同一批 agent 在 workflow 里调度一遍、在入口 command 里又能调度一遍，改角色分工要动两处。
 
 ### 正例
 
-交付链用入口 skill（`skills/<name>/SKILL.md`，`disable-model-invocation: true` 手动触发——command 形态 2026-11-05 起全面退役，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:director`。
+交付链用入口 command（`commands/<name>.md`，仅 `/插件:名` 手动触发，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:director`。
 
 ```markdown
 # /agile-dev:director —— 主会话调 Agent 工具顺序调度角色 agent
@@ -587,7 +587,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 - [ ] SKILL.md <500 行，细节移 references/。
 - [ ] hook 静默 exit 0，诊断移独立 command。
 - [ ] 同名 agent 跨插件不删，靠命名空间区分。
-- [ ] 交付链用入口 skill 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）；不新增 command 形态入口（已全面退役）。
+- [ ] 交付链用入口 command 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）；纯手动入口用 command，需要模型/流程加载的用 skill。
 - [ ] 产文档的 agent/command（spec/审查报告/memory/知识文档）写明「引用项目内文件一律相对项目根，禁绝对路径」，仓库外/环境专属路径不受限（见反模式十）。
 - [ ] 新 skill 落地接线检查：交付链角色要用的纪律进消费 agent 装配清单（必载/按需 + 触发判定），纪律类同步审查门对照条目；经核心 skill 索引中继 ≤ 一跳；纯工具/直驱型不接（判定见反模式十一）。
 - [ ] 插件文案（plugin.json description / 插件 README / SKILL.md / references）无来源归属句（「提炼自 …」项目名与团队泛化都整句删）、无项目文档锚点（「技术锚点见 XX 项目 docs」）、无项目专属库名（条件关联用「团队 base 库」泛称）；外部开源借鉴引用保留在 README（尊重开源）；环境配置示例不受限（见反模式十二）。
