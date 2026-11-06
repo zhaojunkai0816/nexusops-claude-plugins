@@ -69,7 +69,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 | **性能** | N+1、循环内 IO/远程调用、大对象全量加载、缺分页/索引、前端整列表重渲染 | `reference/performance-review-guide.md`（Web Vitals / 内存 / 算法） |
 | **正确性** | 边界/空值/并发、**错误路径上的资源清理**、事务边界、幂等（重试会重复扣吗） | `reference/common-bugs-checklist.md`（含 TS/React/Vue/Python/Go/Java 高危模式） |
 | **架构/兼容** | 分层越界、循环依赖、**公共 API·契约变更调用方没全改**、默认值·序列化·DB schema 变更不向后兼容、依赖 major 跳级 | `reference/architecture-review-guide.md`（SOLID 识别信号 / 耦合内聚） |
-| **可维护性** | 命名表意、重复（同模式 ≥3 处即一类）、复杂度、魔法数、行为变了注释/文档没跟着 | `reference/code-quality-universal.md`（复用/参数膨胀/TOCTOU/抽象泄漏） |
+| **可维护性** | 命名表意、重复（同模式 ≥3 处即一类）、复杂度、魔法数、行为变了注释/文档没跟着、注释复述代码/零价值、过程语言代替机制说明 | `reference/code-quality-universal.md`（复用/参数膨胀/TOCTOU/抽象泄漏） |
 | **测试** | 新行为有新测试跟着、测试测真行为非镜像断言、bug 修复带回归测试 | 对照 `tdd:tdd-method` 的 writing-good-tests 原则 |
 | **规范** | 对照项目既有规范（Grep 项目 known-bad-patterns / 编码规范现状，按项目实际对照） | 项目本地清单（第十节写回维护） |
 | **Python 后端** | async 里同步阻塞、外部调用无 timeout、N+1、裸 dict 跨层、事务边界、SQL 拼接、迁移未评审 | `reference/python-backend-review.md`（FastAPI/SQLAlchemy 专项信号，P0/P1/P2） |

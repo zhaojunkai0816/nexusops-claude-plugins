@@ -22,7 +22,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 | 部件 | reference | 一句话标准 |
 | --- | --- | --- |
-| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL 18/Flyway 11 + Knife4j，DDD 五模块 |
+| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL 18/Flyway 11 + Knife4j，DDD 五模块 + Checkstyle 注释门（C1–C12） |
 | 后端 Python | [references/python.md](../../references/python.md) | Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict，api/service/repository/models/clients 分层 |
 | 前端 React | [references/react.md](../../references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓） |
 | 前端 Vue | [references/vue.md](../../references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓） |
@@ -38,12 +38,14 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 - **禁**现场漂移版本基线——项目确需偏离（换 DB、换框架）先向用户确认，并把偏离记入项目 README/AGENTS.md；基线本身要改则改本插件发版。
 - **禁** Python 项目用 poetry / pip / black / isort / flake8——工具链固定 **uv + ruff**；存量项目必须迁移，不提供「保留偏离」选项。
 - **禁**把各栈编码方法论复制进本 skill——真相源在各栈 skill，本 skill 单向引用。
+- **禁**现场改注释门规则——`checkstyle-comments.xml` 只从 `java:java-coding-style` 原样拷贝；规则要变先改插件发版。
 
 ## Checklist（初始化完一个部件时）
 
 - [ ] 部件、技术栈、UI 组件库经 AskUserQuestion 确认。
 - [ ] **版本基线经 AskUserQuestion 逐项确认**（含所有默认基线项），无「默认暗落」。
 - [ ] 必配清单全绿（依赖 + 配置文件 + 目录骨架），无「按需补」注释残留。
+- [ ] Java 部件注释门已落：`checkstyle-comments.xml` 原样拷贝 + pom 绑 `validate`，`mvn validate` 零违规。
 - [ ] Python 部件工具链为 uv + ruff（有 `uv.lock`、pyproject 单一配置），无 poetry/pip/black/isort/flake8。
 - [ ] 骨架冒烟通过（后端 compile/health、Python `uv run ruff/mypy`、前端 dev、autotest skip 全绿）。
 - [ ] 质量度量 CLI 检查已过（跑度量场景：三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore；未跑度量场景可跳过）。

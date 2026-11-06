@@ -10,7 +10,7 @@
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
 
 references（插件级共享标准）：
-  - `java.md` —— Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 11 + Knife4j 4.5 版本表、必配+按需公共依赖清单、DDD 五模块骨架、迁移结构
+  - `java.md` —— Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 11 + Knife4j 4.5 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C12）、DDD 五模块骨架、迁移结构
   - `python.md` —— Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、api/service/repository/models/clients 目录骨架、pre-commit/CI 同构、Dockerfile 多阶段非 root、冒烟六项
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入）；UI 组件库未确定默认 element-plus，禁手搓

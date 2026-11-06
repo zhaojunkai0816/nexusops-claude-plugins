@@ -29,7 +29,7 @@
 
 ## Gate 1 - 编译 / 类型
 
-最低门槛：代码能编译通过、类型正确。**Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`）；**Python**：`ruff format --check .` + `ruff check .` + `mypy src`（strict）；**前端**：`tsc` 类型检查 + `eslint`。命令形态与通过标准见栈 Gate reference。
+最低门槛：代码能编译通过、类型正确。**Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`；项目接入 Checkstyle 时 `validate` 阶段含注释门 C1–C12，违规即红）；**Python**：`ruff format --check .` + `ruff check .` + `mypy src`（strict）；**前端**：`tsc` 类型检查 + `eslint`。命令形态与通过标准见栈 Gate reference。
 
 ## Gate 2 — 架构 / 约束
 

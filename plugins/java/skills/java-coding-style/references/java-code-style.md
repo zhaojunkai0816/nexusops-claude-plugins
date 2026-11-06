@@ -11,6 +11,8 @@
 
 ---
 
+> 机器可查的注释门（C1–C12：类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S6）。
+
 请不要使用行尾注释:方法内部单行注释，在被注释语句上方另起一行，使用//注释。方法内部多行注释使用/* */注释。注意与代码对齐。
 
 

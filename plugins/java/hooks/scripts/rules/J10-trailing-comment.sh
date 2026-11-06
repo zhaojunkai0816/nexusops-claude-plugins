@@ -4,7 +4,7 @@
 # 跟踪 Java 15+ 文本块（""" 对）状态，文本块内容行不查（块内容里的 // 示例文字不误报）。
 # 性能：旧实现逐行 spawn sed+grep（2400 行 ≈ 4800 个进程，10.5s 逼近 hooks.json 15s timeout）；
 # 单遍 awk 全文件一次扫完（<0.01s），千倍提速。
-# 规则来源：java-code-style.md「禁行尾注释」。
+# 规则来源：java-comment-standard.md C8（编辑时投影；构建期权威门为 checkstyle-comments.xml 的 TrailingComment）。
 set -uo pipefail
 file="$1"
 awk '

@@ -28,7 +28,7 @@ color: green
 
 执行时遵循以下 skill 的规则（用 Skill 工具加载；核心 skill MANDATORY——未加载不开始，按需 skill 用到时加载，见下方加载策略；不凭记忆）：
 
-- `java:java-coding-style` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）。
+- `java:java-coding-style` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）、java-comment-standard（注释门 C1–C12 与 Maven 接入）。
 - `java:ddd-code-style` —— DDD 四层落地结构真相源（核心，与 java-coding-style 并列必载）：包结构白名单 + base 包规则（聚合挂应用根包、层名不进包路径、基础 jar 平台级根包）、infra repo 四件套一次建齐、web→biz 签名口径（实体写经 web converter 转 Entity 入参、登录/查询/状态散参直传、converter 第一选择禁手写组装）、归层决策树、反模式。
 - `java:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
@@ -51,7 +51,7 @@ color: green
 
 1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；找现有实现/调用关系先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 确认项目 DDD 分层约定/ORM/基类。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（领域逻辑/业务规则）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（mvn 编译）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（单测全绿）。纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（领域逻辑/业务规则）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（mvn 编译；项目接入注释门时 `validate` 阶段 Checkstyle 违规即 Gate1 红）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（单测全绿）。纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。
 4. **踩坑即时返工**：对照 known-bad-patterns 后端条发现踩坑即返工。
 5. **base 改动先 install 再编译下游**（项目若有 base 依赖）。
 6. **产出前自查门**：逐条自查，任一不过即返工——
@@ -65,6 +65,7 @@ color: green
    - 接口层批次已对照 java:java-api-doc：Controller 标 @Tag/@Operation、Request/Vo 类与字段标 @Schema（null 语义/取值边界进 description）、@Schema/@Operation 描述无需求 ID/链接（需求锚点留在 javadoc）
    - 错误码/异常批次已对照 java:java-error-handling：码表按限界上下文拆枚举、共享码表注释无 story/ADR/领域内部决策、内部技术分诊码未混入 API 码表
    - 注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前、限粒度；无轮次/拍板等过程痕迹（ADR/INV 编号只作尾注且附决策内容）
+   - 注释门已过：项目接入 Checkstyle 时 Gate1 零违规；未接入时按 java:java-coding-style 的 `references/java-comment-standard.md` C1–C12 自查（类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行 Javadoc、禁行尾注释）
    - 未偏离架构方案、未引入方案外模块/接口
 
 ## 输出
