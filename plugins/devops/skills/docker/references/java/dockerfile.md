@@ -26,7 +26,7 @@ Java 镜像固定走宿主构建模式：宿主 `mvn package` 产出 app.jar，D
 
 - **禁** FROM `:latest`（版本漂移不可复现）；**禁** `@sha256:` digest 锁定（代理源淘汰旧 digest 直接构建失败）。豁免边界见 [`../docker-images.md`](../docker-images.md) 四。
 - **禁** `# syntax=` 解析器指令——它去 Docker Hub 拉 BuildKit frontend，国内网络直接超时卡死构建；需要新特性就升级本机 Docker，不加指令。
-- **禁** Docker Hub 官方裸名 FROM（`FROM eclipse-temurin:21-jre` 这类）——直连 Hub 国内拉不动，一律走 `REGISTRY` 前缀全称（见 [`../docker-images.md`](../docker-images.md) 三·1）。
+- **禁** Docker Hub 官方裸名 FROM（`FROM eclipse-temurin:25-jre` 这类）——直连 Hub 国内拉不动，一律走 `REGISTRY` 前缀全称（见 [`../docker-images.md`](../docker-images.md) 三·1）。
 - **禁** ENTRYPOINT shell 形式或 `sh -c` 缺 `exec`——SIGTERM 收不到，优雅停机全失效。
 - **禁** 建用户语法与基础镜像家族错配（alpine `addgroup -S` / ubuntu `groupadd -r`，抄错构建直接失败；构建期报 `addgroup: unknown option -S` / `unknown group app` 即此坑）。
 - **禁** 挂载点不预建 chown——命名卷首挂 root 属主，app 写不进，应用层报错极难归因（挂载目录写不进/上传失败先查这里，不是应用 bug）。

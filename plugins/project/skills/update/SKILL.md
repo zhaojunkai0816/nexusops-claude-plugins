@@ -17,7 +17,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
    | 分类 | 判定 | 处置 |
    | --- | --- | --- |
    | **缺**（必配项没有：依赖/配置文件/骨架目录） | 标准「必配」清单里的项项目里找不到 | 列出 → 用户确认后按 reference 补齐 |
-   | **漂**（版本偏离基线 / 形态偏离：pip vs uv，requirements vs pyproject） | 同一项存在但与基线不同 | **不自动改**——列偏离项问用户：①升回基线（版本小升级：改钉版 + 冒烟）②确认保留偏离（记入项目 README/AGENTS.md，标准要变则先改插件基线）③换栈级偏离（antd vs element-plus、换 DB、Flask 换 FastAPI）指路 architect / /agile-dev:director 单独立项，本 skill 不做实施 |
+   | **漂**（版本偏离基线 / 形态偏离：pip vs uv，requirements vs pyproject） | 同一项存在但与基线不同 | **版本漂移按基线迁移**（默认动作）：列目标版本、breaking 风险、迁移步骤 → 用户确认范围后执行（见「版本基线迁移矩阵」）；**形态/换栈偏移**（pip vs uv、antd vs element-plus、换 DB）只识别 + 指路 architect / /agile-dev:director，本 skill 不做实施。版本漂移不默认保留旧版本；确需保留须写明理由与复评时间并记入项目 README/AGENTS.md |
    | **按需**（标准标注「按需」的项没配） | openpyxl/POI 这类 | 跳过不报，或一行带过 |
 
    **Python 工具链不设「保留偏离」**：poetry / pip / black / isort / flake8 → **必须迁移到 uv + ruff**（按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 执行，配置见 `references/pyproject-template.md`）。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
@@ -27,9 +27,49 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 6. **质量度量 CLI 检查（条件步，机器级）**：项目要跑测试质量度量 / 补测时，对账 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 `~/.claude/.env` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库齐备——缺则 `git clone https://github.com/unclebob/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记报告不阻塞），并确认项目 `.gitignore` 含 `.metrics/`。布局细节查 `autotest:quality-metrics`；已装齐则跳过（幂等）。
 7. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
 
+## 版本基线迁移矩阵
+
+基线真相源是同目录 [references/](../../references/)（new 与 update 共用）。版本漂移按下列目标迁移，**每项迁移单独提交，不与业务改动混在一起**：
+
+### Python（references/python.md）
+
+- **Python 3.12 → 3.13**：`requires-python = ">=3.13"` + `ruff target-version = "py313"` + `mypy python_version = "3.13"` 三处同改；`.python-version` 写 `3.13`；Dockerfile 两阶段 `python:3.13-slim`；`uv lock` 重算。
+- **工具链**：ruff `0.17.4`（pre-commit rev 同步）、pre-commit-hooks `v6.0.0`、mypy `2.4.1`、uv `0.13.7`。
+- **测试/依赖**：pytest `9.2`、pytest-asyncio `1.4`、pytest-cov `7.1`、polyfactory `3.5`、redis `8.1`、structlog `26.1`、gunicorn `26`。逐项改 `[dependency-groups] dev` / `[project.dependencies]` 后 `uv lock`。
+- **冒烟**：`uv sync --frozen` → `ruff format --check .` → `ruff check .` → `mypy src` → `pytest`。
+
+### Java（references/java.md）
+
+- **JDK 17/21 → 25**：根 pom `<java.version>25</java.version>`、maven-compiler `release` 25、CI 镜像、运行时 `eclipse-temurin:25-jre(-alpine)` 同步。
+- **Boot 3.x → 3.5.16**（starter-parent）。**当前基线是 Boot 3，不迁 Boot 4**。
+- **依赖**：MyBatis-Plus `3.5.18`（boot3 starter）、Flyway `11.20.3`（PG 连引 `flyway-database-postgresql`）、JaCoCo `0.8.13`、java-jwt `4.5.0`、easyexcel `4.0.3`、redisson `3.52.0`、resilience4j `2.3.0`、bcprov `1.80`、rocketmq starter `2.3.6`、Spring Cloud `2025.0.3`；Knife4j `4.5.0` + swagger-annotations `2.2.19`。
+- **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
+
+### 前端（references/react.md / vue.md / vanilla.md）
+
+- **Node 20 → 24**：`engines.node >= 24`、CI/builder `node:24-alpine`、pnpm `12`。
+- **构建/语言**：Vite `8`（React 用 `@vitejs/plugin-react` 6，Vue 用 `@vitejs/plugin-vue` 6）、TypeScript `6`、ESLint `10` + `@eslint/js` 10 + typescript-eslint `8.72`。
+- **React**：React `19.3` + react-router `8`；**Vue**：Vue `3.5` + vue-router `5` + pinia `4` + element-plus `2.14`。
+- **Tailwind 3 → 4**：加 `@tailwindcss/vite` 并在 vite 插件接入；CSS 入口改 `@import "tailwindcss"` + `@theme inline`；删 `tailwind.config.js` / `postcss.config.js`；`components.json` 的 `tailwind.config` 置空；`tailwindcss-animate` 换 `tw-animate-css`。
+- **冒烟**：`pnpm install` → `pnpm type-check` → `pnpm lint` → `pnpm test` 空跑 → `pnpm build`。
+
+### autotest（references/autotest.md）
+
+- pytest `9.2`、pytest-bdd `8.1`、pytest-check `2.10`、allure-pytest `2.16`、faker `40`、requests `2.34`、ruff `0.17.4`、pre-commit `4.x`；Python 版本与工具链同上（3.13）。
+- **冒烟**：`uv sync --frozen` → `ruff check .` → `pytest --collect-only` → 后端未起时 SKIPPED 全绿。
+
+### 镜像与部署（references/images.md + `devops:docker`）
+
+- **运行镜像**：`eclipse-temurin:25-jre(-alpine)`、`node:24-alpine`、`postgres:18-alpine`、`mysql:8.4`、`redis:8-alpine`。
+- **一处不能漏**：Dockerfile 的 `FROM` / `ARG *_IMAGE` 默认值、compose 的 `image:`、`.env.example`、部署脚本的镜像默认值——四处一起改，只改一处会拉出混搭版本。
+- **架构后缀纪律**：国内单架构源 arm64 用 `<tag>-linuxarm64`；架构敏感 `*_IMAGE` 由部署脚本 `uname -m` 解析后注入，`.env` 禁配架构敏感镜像行（见 `devops:docker` 三）。
+- **冒烟**：`docker compose up -d` → health 200；`docker image inspect <image> --format '{{.Architecture}}'` 核对架构。
+
 ## 红线
 
-- **禁**未经用户确认改「漂」项——版本/形态偏离可能是项目有意为之，对账只报告不擅动；**例外**：Python 工具链（poetry/pip/black/isort/flake8 → uv + ruff）不设保留偏离，必须迁移（向用户明确列为必做项，按确认流程实施）。
+- **禁**未经用户确认动存量——版本漂移默认按基线迁移（确认范围后执行），但**不默认保留旧版本**；确需保留必须写理由与复评时间。形态/换栈偏移只识别指路，不做实施。**例外**：Python 工具链（poetry/pip/black/isort/flake8 → uv + ruff）不设保留偏离，必须迁移（向用户明确列为必做项，按确认流程实施）。
+- **禁**迁移与业务改动混提交——每项版本迁移单独提交，迁移失败可整体回退。
+- **禁**只改一处版本——同一版本散布在 pom/pyproject/package.json/pre-commit/Dockerfile/compose/.env/部署脚本时逐处同步，漏一处即混搭。
 - **禁**换栈迁移的实施（组件库/DB/包管理形态大迁移）——识别 + 指路，不越界改存量代码；**例外**：Python 工具链迁移按 `python:python-quality-gates` 的 legacy 指引实施（先向用户确认范围，迁移本身是强制项）。
 - **禁**盲覆盖项目已有配置——合并式补齐（往 pom 的 properties 加行、往 markers 加枚举），不动项目自有内容。
 - **禁**补齐后不冒烟就报完成——每个部件按其 Checklist 复验。
@@ -41,5 +81,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 补齐是合并式落盘，未覆盖项目自有内容。
 - [ ] 冒烟复验过（各部件 Checklist 项），证据在报告里。
 - [ ] 质量度量 CLI 检查已过（跑度量场景：三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore；未跑度量场景可跳过）。
+- [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评时间。
+- [ ] 迁移未与业务改动混提交；同一版本的多处落点已同步。
 - [ ] 保留的偏离已记入项目 README/AGENTS.md。
 - [ ] 每项补齐附回退一行。

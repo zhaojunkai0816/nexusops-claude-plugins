@@ -77,7 +77,7 @@
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）+ Docker MCP。由 agile-dev 开发 agent 加载",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -281,7 +281,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
-      "version": "1.9.2",
+      "version": "1.9.3",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

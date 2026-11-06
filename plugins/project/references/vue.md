@@ -156,7 +156,7 @@ export default [
 
 ## Checklist
 
-- [ ] Node ≥20 + pnpm + Vite + Vue 3.5 + TS 5 + element-plus + Tailwind 4，版本对表无漂移。
+- [ ] Node ≥24 + pnpm + Vite 8 + Vue 3.5 + vue-router 5 + pinia 4 + TS 6 + element-plus + Tailwind 4，版本对表无漂移。
 - [ ] UI 组件库已确认：未确定用 element-plus，已定其他按用户；无手搓基础组件；只选一套。
 - [ ] 八个 scripts 齐（type-check 用 vue-tsc / lint / format / test 在列）。
 - [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs）+ tsconfig strict + alias 前后端一致。
