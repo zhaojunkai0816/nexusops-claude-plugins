@@ -9,24 +9,24 @@
 
 | 类别 | 组件 | 版本基线 |
 | --- | --- | --- |
-| 运行时 | Python | **3.12** |
+| 运行时 | Python | **3.13** |
 | 包管理 | **uv** | 最新稳定版，`uv.lock` 进 git |
 | Web | FastAPI | `>=0.115,<1` |
 | ASGI server | uvicorn | `>=0.34,<1` |
-| 生产 server | gunicorn（UvicornWorker） | `>=23,<24` |
+| 生产 server | gunicorn（UvicornWorker） | `>=26,<27` |
 | 校验/配置 | pydantic / pydantic-settings | `>=2.10,<3` / `>=2.7,<3` |
 | ORM | SQLAlchemy | `>=2.0.36,<3`（typed） |
 | 迁移 | Alembic | `>=1.14,<2` |
 | DB 驱动 | asyncpg（异步）/ psycopg 3（同步） | `>=0.30,<1` / `>=3.2,<4` |
 | HTTP 客户端 | httpx | `>=0.28,<1` |
 | 重试 | tenacity | `>=9,<10` |
-| 日志 | structlog | `>=24,<26` |
-| 缓存 | redis | `>=5.2,<6` |
+| 日志 | structlog | `>=26.1,<27` |
+| 缓存 | redis | `>=8.1,<9` |
 | 认证 | PyJWT + argon2-cffi | JWT `>=2.10,<3` / argon2 `>=23,<25` |
 | Lint/格式 | ruff | 单一 pin（与 pre-commit rev 同版本） |
-| 类型 | mypy | `>=1.14,<2`，strict |
-| 测试 | pytest / pytest-asyncio / pytest-cov | `>=8.3,<9` / `>=0.25,<1` / `>=6,<7` |
-| 测试增强 | respx / polyfactory / time-machine | `>=0.22,<1` / `>=2.20,<3` / `>=2.16,<3` |
+| 类型 | mypy | `>=2.4,<3`，strict |
+| 测试 | pytest / pytest-asyncio / pytest-cov | `>=9.2,<10` / `>=1.4,<2` / `>=7.1,<8` |
+| 测试增强 | respx / polyfactory / time-machine | `>=0.22,<1` / `>=3.5,<4` / `>=2.16,<3` |
 | 结构/依赖门禁 | import-linter / pip-audit / deptry | `>=2.2,<3` / `>=2.7,<3` / `>=0.22,<1` |
 | 提交钩子 | pre-commit | `>=4,<5` |
 
@@ -36,14 +36,14 @@
 
 ### 1. 包管理与项目元数据
 
-- `pyproject.toml`：`[project]` 声明 `requires-python = ">=3.12"` 与依赖；`[dependency-groups] dev` 放开发依赖。
+- `pyproject.toml`：`[project]` 声明 `requires-python = ">=3.13"` 与依赖；`[dependency-groups] dev` 放开发依赖。
 - `uv.lock` **进 git**；CI 与镜像用 `uv sync --frozen`。
-- `.python-version` 写 `3.12`（uv/pyenv 识别）。
+- `.python-version` 写 `3.13`（uv/pyenv 识别）。
 - **禁** `requirements.txt` 与 `pyproject.toml` 双份依赖；**禁** poetry/pip 作为新项目包管理。存量 poetry/pip 项目必须迁移到 uv（迁移完成前列为阻塞项，不得作为终态）。
 
 ### 2. 工具配置（全部在 pyproject）
 
-- `[tool.ruff]`：`line-length = 120`、`target-version = "py312"`、规则族见 python:python-quality-gates 第三节。
+- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 python:python-quality-gates 第三节。
 - `[tool.mypy]`：`strict = true`、`plugins = ["pydantic.mypy"]`。
 - `[tool.pytest.ini_options]`：`asyncio_mode = "auto"`、markers（unit/integration/contract）、coverage 参数。
 - `[tool.importlinter]`：分层契约 `app.api → app.service → app.repository → app.models`。
@@ -104,8 +104,8 @@ project/
 ### 6. Dockerfile 基线
 
 ```dockerfile
-FROM python:3.12-slim AS builder
-ARG UV_VERSION=0.7.0   # 随团队基线升级，禁 latest
+FROM python:3.13-slim AS builder
+ARG UV_VERSION=0.13.7   # 随团队基线升级，禁 latest
 COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION} /uv /uvx /bin/
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -114,7 +114,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
 RUN uv sync --frozen --no-dev
 
-FROM python:3.12-slim
+FROM python:3.13-slim
 WORKDIR /app
 RUN useradd --create-home --uid 1001 app
 COPY --from=builder --chown=app:app /app /app
@@ -156,7 +156,7 @@ uv run alembic upgrade head
 
 ## 五、Checklist
 
-- [ ] Python 3.12 + uv + `uv.lock` 进 git（禁 poetry/pip 新项目，存量必须迁移）。
+- [ ] Python 3.13 + uv + `uv.lock` 进 git（禁 poetry/pip 新项目，存量必须迁移）。
 - [ ] pyproject 单一真相源，无散落 setup.cfg/.flake8/mypy.ini；无 black/isort/flake8 并存。
 - [ ] ruff / mypy strict / pytest / import-linter / coverage 配置齐。
 - [ ] 目录骨架按 api/service/repository/models/clients 落位。

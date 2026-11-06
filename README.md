@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace（34 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design 编排完整交付链）。
+NexusOps 团队的 Claude Code 插件 marketplace（33 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design 编排完整交付链）。
 
 **怎么读这份文档**：
 
@@ -82,7 +82,6 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」；组件组合归 vercel-composition-patterns |
 | [playwright-cli](plugins/playwright-cli/) | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方） | Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」；写测试方法论归 autotest |
 | [chrome-devtools-mcp](plugins/chrome-devtools-mcp/) | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方） | Chrome DevTools 官方 MCP：浏览器自动化/网络/性能/快照/lighthouse + 7 个配套 skill（a11y 审查/LCP 调优/内存泄漏调试等）。管浏览器实操工具；a11y 方法论归 a11y 插件 |
-| [modern-web-app](plugins/modern-web-app/) | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步） | Vite+React+TS+Tailwind+shadcn 脚手架 skill：init-webapp.sh 一条命令产全配置新项目（40+ 组件预装/路径别名/可复现 lock）。管 shadcn 栈新项目脚手架；编码方法论归 react，设计知识归 ui-ux-pro-max |
 | [lucide-icons](plugins/lucide-icons/) | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步；脚本 MIT） | Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件 |
 
 ### 外置质量工具族（unclebob 四库——非收录 vendor，机器级安装）
@@ -183,7 +182,6 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "vercel-react-best-practices@nexusops-plugins": true,
     "playwright-cli@nexusops-plugins": true,
     "chrome-devtools-mcp@nexusops-plugins": true,
-    "modern-web-app@nexusops-plugins": true,
     "lucide-icons@nexusops-plugins": true
   }
 }

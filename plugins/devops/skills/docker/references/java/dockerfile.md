@@ -12,7 +12,7 @@ Java 镜像固定走宿主构建模式：宿主 `mvn package` 产出 app.jar，D
 
 ## 二、Java 镜像规范
 
-- **非 root 固定 UID/GID 1001**：建 `app` 用户 + 末尾 `USER app`。UID 固定（不随机）是为了挂载卷属主可预期。**基础镜像决定语法**：alpine 用 `addgroup -S -g 1001 app && adduser -S -u 1001 -G app app`；ubuntu 系（dev 版 temurin 17-jre）用 `groupadd -r -g 1001 app && useradd -r -u 1001 -g app -d /app -s /usr/sbin/nologin app`——**照抄错语法构建直接失败**。
+- **非 root 固定 UID/GID 1001**：建 `app` 用户 + 末尾 `USER app`。UID 固定（不随机）是为了挂载卷属主可预期。**基础镜像决定语法**：alpine 用 `addgroup -S -g 1001 app && adduser -S -u 1001 -G app app`；ubuntu 系（dev 版 temurin 25-jre）用 `groupadd -r -g 1001 app && useradd -r -u 1001 -g app -d /app -s /usr/sbin/nologin app`——**照抄错语法构建直接失败**。
 - **挂载点必须 Dockerfile 预建 + chown**：`RUN mkdir -p /var/log/nexusops /tmp/dumps /app/uploads && chown -R app:app ...`。不预建的后果：容器以 app 跑、命名卷首挂到不存在目录时 Docker 以 **root** 建空目录 → app 无写权限 → 上传/日志静默失败（返错码才暴露，极难排查）。
 - **时区**：`ENV TZ=Asia/Shanghai` + `RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone`。日志时间戳与 DB 时区对齐全靠它，漏配日志时间差 8 小时。
 - **EXPOSE + HEALTHCHECK**：`HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/actuator/health || exit 1`。`--start-period` 给足冷启动（Spring 大堆 40s 起，加 agent 的更长）；用 wget 不用 curl（temurin alpine 自带 wget 无 curl）。

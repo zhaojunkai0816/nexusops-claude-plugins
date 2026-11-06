@@ -9,7 +9,7 @@
 # 基础镜像 ARG 注入:单架构源无 manifest list,写死裸 tag 在 arm64 机拉成 amd64 走 QEMU 静默降级。
 # 默认 amd64 全称;目标架构由部署脚本/compose build.args 覆盖(arm64 → -linuxarm64 后缀,见 ../docker-images.md 三)
 # ⚠️ 禁加 `# syntax=` 指令(去 Docker Hub 拉 BuildKit frontend,国内网络超时)
-ARG BUILDER_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:20-alpine3.20
+ARG BUILDER_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:24-alpine
 ARG NGINX_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/nginx:stable-alpine3.23
 
 # ============================= 第一阶段:pnpm 编译 React =============================

@@ -12,7 +12,7 @@
 # 与 dev 变体差异:无 JaCoCo agent / JVM 参数硬编码不可覆盖 / 基础镜像默认 amd64。
 # ⚠️ 禁加 `# syntax=` 指令(去 Docker Hub 拉 BuildKit frontend,国内网络超时卡死构建)
 # ============================================================================
-FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:17-jre-alpine
+FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:25-jre-alpine
 
 ARG APP_NAME="my-service"          # 镜像名,构建脚本 -build-arg 注入
 ARG VERSION=1.0.0
@@ -22,7 +22,7 @@ LABEL org.opencontainers.image.title="${APP_NAME}" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
-      org.opencontainers.image.base.name="eclipse-temurin:17-jre-alpine"
+      org.opencontainers.image.base.name="eclipse-temurin:25-jre-alpine"
 
 # 非 root:alpine(BusyBox)语法;固定 UID/GID 1001 让挂载卷属主可预期
 RUN addgroup -S -g 1001 app \
@@ -61,7 +61,7 @@ ENTRYPOINT ["java", "-server", "-Xss256k", "-Xms512m", "-Xmx512m", \
 ```dockerfile
 # 与生产的差异逐条:
 # ① 基础镜像:arm64 变体(镜像源的 arm64 tag 基础镜像多为 ubuntu 系)——建用户必须换 shadow 语法
-FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:17-jre-linuxarm64
+FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:25-jre-linuxarm64
 #    ^ ubuntu 系:groupadd/useradd 而非 addgroup -S/adduser -S(BusyBox 语法在 ubuntu 直接报错)
 RUN groupadd -r -g 1001 app \
     && useradd -r -u 1001 -g app -d /app -s /usr/sbin/nologin app \
@@ -86,7 +86,7 @@ ENTRYPOINT ["sh", "-c", "exec java -javaagent:/opt/jacoco/jacocoagent.jar=destfi
 
 ```dockerfile
 # 基础镜像 ARG 注入(默认 amd64 全称;目标架构由构建方覆盖)
-ARG RUNTIME_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:17-jre-alpine
+ARG RUNTIME_IMAGE=swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/library/eclipse-temurin:25-jre-alpine
 FROM ${RUNTIME_IMAGE}
 ```
 

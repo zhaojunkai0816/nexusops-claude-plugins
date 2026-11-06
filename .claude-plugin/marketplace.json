@@ -38,7 +38,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.12.1",
+      "version": "1.12.2",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -77,7 +77,7 @@
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）+ Docker MCP。由 agile-dev 开发 agent 加载",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -204,7 +204,7 @@
       "name": "python",
       "source": "./plugins/python",
       "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {
@@ -254,12 +254,6 @@
       "version": "0.1.0"
     },
     {
-      "name": "modern-web-app",
-      "source": "./plugins/modern-web-app",
-      "description": "Vite+React+TS+Tailwind+shadcn 脚手架 skill：init-webapp.sh 一条命令产全配置新项目（40+ 组件预装/路径别名/可复现 lock）。管 shadcn 栈新项目脚手架；编码方法论归 react，设计知识归 ui-ux-pro-max",
-      "version": "0.1.2"
-    },
-    {
       "name": "lucide-icons",
       "source": "./plugins/lucide-icons",
       "description": "Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件",
@@ -287,7 +281,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
-      "version": "1.9.1",
+      "version": "1.9.2",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

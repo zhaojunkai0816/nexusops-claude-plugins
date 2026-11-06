@@ -31,7 +31,7 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 关键纪律：
 
 1. **行宽只在一处定义**：`[tool.ruff] line-length = 120`。ruff format 与 ruff check 共用，不再有「black 与 isort 各配一个行宽」的打架问题。
-2. **Python 版本只在一处定义**：`[project] requires-python` + `[tool.ruff] target-version = "py312"` + `[tool.mypy] python_version = "3.12"` 三处同值。升级版本时三处一起改。
+2. **Python 版本只在一处定义**：`[project] requires-python` + `[tool.ruff] target-version = "py313"` + `[tool.mypy] python_version = "3.13"` 三处同值。升级版本时三处一起改。
 3. **依赖声明只在 `[project.dependencies]`**（或 `dependency-groups`），`uv.lock` 锁死；禁止手改 lock、禁 `pip install` 改环境后不落 pyproject。
 4. **测试/开发依赖用 dependency-groups**，不进生产依赖。
 5. 工具配置全部 pin 在 `[dependency-groups] dev` 里，CI 与本地装同一份。
@@ -71,7 +71,7 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 
 ```toml
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true
@@ -97,13 +97,13 @@ exclude = ["migrations/"]
 ```yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.10   # 与依赖 pin 同版本
+    rev: v0.17.4   # 与依赖 pin 同版本
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer

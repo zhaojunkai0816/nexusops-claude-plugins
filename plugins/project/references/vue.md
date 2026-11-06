@@ -1,6 +1,6 @@
 ---
 name: vue
-description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + TypeScript 5 + element-plus + Tailwind CSS 技术栈、工程配置清单（eslint flat/prettier/tsconfig/vite/按需自动导入）、vitest 测试基建、scripts 约定。
+description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5 + TypeScript 6 + vue-router 5 + pinia 4 + element-plus + Tailwind CSS 技术栈、工程配置清单（eslint flat/prettier/tsconfig/vite/按需自动导入）、vitest 测试基建、scripts 约定。
 ---
 
 # Vue 前端初始化标准
@@ -12,21 +12,21 @@ description: Vue 前端项目初始化标准：Node 20 + pnpm + Vite + Vue 3 + T
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
-| Node | **≥ 20** | engines 声明钉住 |
+| Node | **≥ 24**（LTS） | engines 声明钉住 |
 | 包管理 | **pnpm** | lockfile 进 git |
-| 构建 | **Vite** + `@vitejs/plugin-vue` | |
+| 构建 | **Vite 8** + `@vitejs/plugin-vue`（6.x） | |
 | Vue | **3.5.x** | 组合式 API 基线 |
-| 路由 | **vue-router 4** | |
-| 状态 | **pinia 3** | Vue 3 官方配套 |
+| 路由 | **vue-router 5** | |
+| 状态 | **pinia 4** | Vue 3 官方配套 |
 | UI 库 | **element-plus** + `@element-plus/icons-vue` | 默认组件库；日期依赖自带 dayjs |
 | 样式 | **Tailwind CSS 4** + `@tailwindcss/vite` | 原子样式；v4 零配置（CSS 入口 `@import "tailwindcss"`） |
-| TypeScript | **5.x** | `vue-tsc --noEmit` 类型检查 |
-| Lint/格式 | **eslint**（flat）+ `eslint-plugin-vue` + typescript-eslint + **prettier** | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
-| 测试 | **vitest** + `@vue/test-utils` + jsdom | |
+| TypeScript | **6.x** | `vue-tsc --noEmit` 类型检查 |
+| Lint/格式 | **eslint 10**（flat）+ `eslint-plugin-vue` + typescript-eslint + **prettier** | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
+| 测试 | **vitest 5** + `@vue/test-utils` + jsdom | |
 
 ## 二、package.json 骨架要点
 
-- `"type": "module"`、`"private": true`、`engines.node >= 20`。
+- `"type": "module"`、`"private": true`、`engines.node >= 24`。
 - scripts 八枚（缺一不可）：
 
 ```json

@@ -1,6 +1,6 @@
 ---
 name: react
-description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 19 + TypeScript 5 + Tailwind CSS 4 技术栈、UI 组件库选型（未确定默认 shadcn/ui，禁手搓基础组件；antd 6 可选）、工程配置清单（eslint flat/prettier/tsconfig/vite）、vitest 测试基建、scripts 约定。
+description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React 19 + TypeScript 6 + Tailwind CSS 4 技术栈、UI 组件库选型（未确定默认 shadcn/ui，禁手搓基础组件；antd 6 可选）、工程配置清单（eslint flat/prettier/tsconfig/vite）、vitest 测试基建、scripts 约定。
 ---
 
 # React 前端初始化标准
@@ -12,20 +12,20 @@ description: React 前端项目初始化标准：Node 20 + pnpm + Vite + React 1
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
-| Node | **≥ 20** | engines 声明钉住 |
+| Node | **≥ 24**（LTS） | engines 声明钉住 |
 | 包管理 | **pnpm** | lockfile 进 git |
-| 构建 | **Vite 8** + `@vitejs/plugin-react` | |
+| 构建 | **Vite 8** + `@vitejs/plugin-react`（6.x） | |
 | React | **19** + react-dom | |
 | 路由 | **react-router 8** | |
 | UI 库 | **shadcn/ui**（未确定时默认）/ **antd 6**（用户指定） | 禁止手搓基础组件；两套不混用 |
 | 样式 | **Tailwind CSS 4** + `@tailwindcss/vite` | 原子样式；v4 零配置（CSS 入口 `@import "tailwindcss"`） |
-| TypeScript | **5.x** | `tsc --noEmit` 只做类型检查 |
+| TypeScript | **6.x** | `tsc --noEmit` 只做类型检查 |
 | Lint/格式 | **eslint 10**（flat）+ typescript-eslint + **prettier** | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
-| 测试 | **vitest** + @testing-library/react + jsdom | |
+| 测试 | **vitest 5** + @testing-library/react + jsdom | |
 
 ## 二、package.json 骨架要点
 
-- `"type": "module"`、`"private": true`、`engines.node >= 20`。
+- `"type": "module"`、`"private": true`、`engines.node >= 24`。
 - scripts 八枚（缺一不可）：
 
 ```json
@@ -135,7 +135,7 @@ export default [
 
 ## Checklist
 
-- [ ] Node ≥20 + pnpm + Vite + React 19 + TS 5 + Tailwind 4，版本对表无漂移。
+- [ ] Node ≥24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4，版本对表无漂移。
 - [ ] UI 组件库已确认：未确定用 shadcn/ui，已定 antd/MUI 按用户；无手搓基础组件；两套不混用。
 - [ ] 八个 scripts 齐（type-check / lint / format / test 在列）。
 - [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias 前后端一致。

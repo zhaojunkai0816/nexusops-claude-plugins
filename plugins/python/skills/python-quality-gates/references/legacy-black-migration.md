@@ -25,7 +25,7 @@ black --check . | tail -5
 ```toml
 [tool.ruff]
 line-length = 120          # 与现有 black line-length 相同
-target-version = "py312"   # 与现有 target-version 相同
+target-version = "py313"   # 与现有 target-version 相同
 
 [tool.ruff.format]
 quote-style = "double"     # 与 black 默认一致

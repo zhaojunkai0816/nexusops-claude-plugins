@@ -1,17 +1,17 @@
 # pyproject 全文模板（新项目）
 
-Python 3.12 + uv + ruff + mypy + pytest + import-linter。按项目实际改 `name` / `description` / 依赖，其余照抄。所有工具配置只此一处，禁止再建 `setup.cfg` / `.flake8` / `mypy.ini`。
+Python 3.13 + uv + ruff + mypy + pytest + import-linter。按项目实际改 `name` / `description` / 依赖，其余照抄。所有工具配置只此一处，禁止再建 `setup.cfg` / `.flake8` / `mypy.ini`。
 
 ```toml
 [project]
 name = "example-service"
 version = "0.1.0"
 description = "Example Python service"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.115,<1",
     "uvicorn[standard]>=0.34,<1",
-    "gunicorn>=23,<24",
+    "gunicorn>=26,<27",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "sqlalchemy[asyncio]>=2.0.36,<3",
@@ -19,19 +19,19 @@ dependencies = [
     "alembic>=1.14,<2",
     "httpx>=0.28,<1",
     "tenacity>=9,<10",
-    "structlog>=24,<26",
-    "redis>=5.2,<6",
+    "structlog>=26.1,<27",
+    "redis>=8.1,<9",
 ]
 
 [dependency-groups]
 dev = [
-    "ruff==0.9.10",
-    "mypy==1.14.1",
-    "pytest>=8.3,<9",
-    "pytest-asyncio>=0.25,<1",
-    "pytest-cov>=6,<7",
+    "ruff==0.17.4",
+    "mypy==2.4.1",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.4,<2",
+    "pytest-cov>=7.1,<8",
     "respx>=0.22,<1",
-    "polyfactory>=2.20,<3",
+    "polyfactory>=3.5,<4",
     "time-machine>=2.16,<3",
     "asgi-lifespan>=2.1,<3",
     "import-linter>=2.2,<3",
@@ -46,7 +46,7 @@ build-backend = "hatchling.build"
 
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py313"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
@@ -87,7 +87,7 @@ quote-style = "double"
 indent-style = "space"
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true
@@ -142,13 +142,13 @@ extend_exclude = ["migrations", "tests"]
 ```yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.10   # 必须与 dependency-groups dev 里的 ruff 版本一致
+    rev: v0.17.4   # 必须与 dependency-groups dev 里的 ruff 版本一致
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer

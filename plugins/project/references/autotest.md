@@ -1,6 +1,6 @@
 ---
 name: autotest
-description: pytest 自动化测试项目初始化标准：Python 3.12 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 8 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 python:python-quality-gates 的迁移指引切到 uv + ruff。
+description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 9 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 python:python-quality-gates 的迁移指引切到 uv + ruff。
 ---
 
 # 自动化测试（autotest）初始化标准
@@ -17,21 +17,21 @@ description: pytest 自动化测试项目初始化标准：Python 3.12 + uv 管�
 
 ```toml
 [project]
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
-    "pytest>=8.0,<9",
-    "allure-pytest>=2.13,<3",     # Allure 报告——从第一天生效，用例要打全分层标签
-    "pytest-bdd>=7.0,<8",         # Gherkin 业务流程测试
-    "pytest-check>=1.0,<2",       # 软断言（用例内多检查点）
-    "requests>=2.31,<3",          # HTTP 客户端（需 HTTP/2 才换 httpx）
-    "faker>=20.0,<40",            # 测试数据构造（Factory 层注入）
+    "pytest>=9.2,<10",
+    "allure-pytest>=2.16,<3",     # Allure 报告——从第一天生效，用例要打全分层标签
+    "pytest-bdd>=8.1,<9",         # Gherkin 业务流程测试
+    "pytest-check>=2.10,<3",      # 软断言（用例内多检查点）
+    "requests>=2.34,<3",          # HTTP 客户端（需 HTTP/2 才换 httpx）
+    "faker>=40,<41",              # 测试数据构造（Factory 层注入）
     "psycopg[binary]>=3.2,<4",    # DB 只读断言（PG；其他 DB 换驱动）
     "openpyxl>=3.1,<4",           # xlsx 导入导出断言（纯 JSON 项目可省，按需）
 ]
 
 [dependency-groups]
 dev = [
-    "ruff==0.9.10",               # 格式 + lint + import 排序，与 pre-commit rev 同版本
+    "ruff==0.17.4",               # 格式 + lint + import 排序，与 pre-commit rev 同版本
     "pre-commit>=4.0,<5",
 ]
 ```
@@ -96,7 +96,7 @@ autotest/
 ```toml
 [dependency-groups]
 dev = [
-    "ruff==0.9.10",               # 格式 + lint + import 排序，pre-commit rev 同版本
+    "ruff==0.17.4",               # 格式 + lint + import 排序，pre-commit rev 同版本
     "pre-commit>=4.0,<5",
 ]
 ```
@@ -107,7 +107,7 @@ dev = [
 repos:
   # 通用钩子（基础检查）
   - repo: https://gitee.com/nexusops/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -117,7 +117,7 @@ repos:
       - id: detect-private-key
   # ruff - 格式 + lint + import 排序
   - repo: https://gitee.com/nexusops/ruff-pre-commit
-    rev: v0.9.10   # 必须与 dev 组 ruff 版本一致
+    rev: v0.17.4   # 必须与 dev 组 ruff 版本一致
     hooks:
       - id: ruff
         args: [--fix]
@@ -129,7 +129,7 @@ repos:
 ```toml
 [tool.ruff]
 line-length = 120
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "S", "PT", "RUF"]

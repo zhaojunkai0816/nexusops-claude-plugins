@@ -106,10 +106,10 @@ export IMAGE_ARCH
 resolve_images() {
     local suffix; suffix="$(arch_suffix "${IMAGE_ARCH}")"
     # 每个架构敏感镜像一行:脚本内默认值带 REGISTRY 前缀,with_arch 补后缀,export 注入 compose
-    MYSQL_IMAGE="$(with_arch "${MYSQL_IMAGE:-${REGISTRY}/mysql:8.0}" "${suffix}")"
-    REDIS_IMAGE="$(with_arch "${REDIS_IMAGE:-${REGISTRY}/redis:7-alpine}" "${suffix}")"
-    RUNTIME_IMAGE="$(with_arch "${RUNTIME_IMAGE:-${REGISTRY}/library/eclipse-temurin:17-jre-alpine}" "${suffix}")"
-    BUILDER_IMAGE="$(with_arch "${BUILDER_IMAGE:-${REGISTRY}/node:20-alpine3.20}" "${suffix}")"
+    MYSQL_IMAGE="$(with_arch "${MYSQL_IMAGE:-${REGISTRY}/mysql:8.4}" "${suffix}")"
+    REDIS_IMAGE="$(with_arch "${REDIS_IMAGE:-${REGISTRY}/redis:8-alpine}" "${suffix}")"
+    RUNTIME_IMAGE="$(with_arch "${RUNTIME_IMAGE:-${REGISTRY}/library/eclipse-temurin:25-jre-alpine}" "${suffix}")"
+    BUILDER_IMAGE="$(with_arch "${BUILDER_IMAGE:-${REGISTRY}/node:24-alpine}" "${suffix}")"
     NGINX_IMAGE="$(with_arch "${NGINX_IMAGE:-${REGISTRY}/nginx:stable-alpine3.23}" "${suffix}")"
     export MYSQL_IMAGE REDIS_IMAGE RUNTIME_IMAGE BUILDER_IMAGE NGINX_IMAGE
     log_info "目标镜像架构: ${IMAGE_ARCH}($(uname -m)) → MySQL=${MYSQL_IMAGE} JRE=${RUNTIME_IMAGE}"

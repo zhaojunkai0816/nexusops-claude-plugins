@@ -8,9 +8,9 @@
 
 | 用途 | 镜像 | 关键差异 |
 | --- | --- | --- |
-| Java 生产 | `eclipse-temurin:17-jre-alpine` | alpine 系，建用户用 BusyBox 语法 `addgroup -S` / `adduser -S` |
-| Java dev（本机 dogfood） | `eclipse-temurin:17-jre` | **ubuntu 系**（部分镜像源的 arm64 变体已由 alpine 换 ubuntu），建用户须用 shadow 语法 `groupadd -r` / `useradd -r`——照抄 alpine 语法直接报错 |
-| 前端 builder | `node:20-alpine3.20` | 多阶段构建的编译阶段，产物 dist 由下一阶段 COPY；pnpm 经 `npm install -g pnpm@9` 装 |
+| Java 生产 | `eclipse-temurin:25-jre-alpine` | alpine 系，建用户用 BusyBox 语法 `addgroup -S` / `adduser -S` |
+| Java dev（本机 dogfood） | `eclipse-temurin:25-jre` | **ubuntu 系**（部分镜像源的 arm64 变体已由 alpine 换 ubuntu），建用户须用 shadow 语法 `groupadd -r` / `useradd -r`——照抄 alpine 语法直接报错 |
+| 前端 builder | `node:24-alpine` | 多阶段构建的编译阶段，产物 dist 由下一阶段 COPY；pnpm 经 `npm install -g pnpm@12` 装 |
 | 前端托管 | `nginx:stable-alpine3.23` | 用 **stable** 不用 mainline/latest；托管静态资源 + 反代 |
 
 选型判据：**运行时镜像选 jre 不选 jdk**（不编译只要跑，体积差一倍）；builder 阶段才用全量工具链。同服务多环境（生产 amd64 / 本机 arm64）的架构差异处理两形态二选一：**单文件 `ARG <基础镜像变量>` + compose `build.args`/构建脚本注入**（跨架构出包必需，见三·5）或多文件变体（`Dockerfile` / `Dockerfile.dev.arm64` / `Dockerfile.dev.amd64`，文件头注释放对照表，部署脚本按架构选文件）；写死某一架构的 FROM 全称作唯一 Dockerfile 是**双架构事故形态**——换机即错。
@@ -19,9 +19,9 @@
 
 | 中间件 | 镜像 |
 | --- | --- |
-| PostgreSQL | `postgres:16-alpine` |
-| MySQL | `mysql:8.0`（本地已有 ddn-k8s arm64 全称；init 仅建库，字符集 utf8mb4） |
-| Redis | `redis:7-alpine` |
+| PostgreSQL | `postgres:18-alpine` |
+| MySQL | `mysql:8.4`（LTS；本地若只有 8.0 全称按「本地已有镜像优先」沿用，新项目基线用 8.4；init 仅建库，字符集 utf8mb4） |
+| Redis | `redis:8-alpine` |
 | RocketMQ | `apache/rocketmq:5.3.3`（基于 ubuntu：有 bash 无 nc/curl，探活写法见 [`compose/compose.md`](compose/compose.md) 三；默认以非 root 用户 rocketmq 跑，卷属主处理见 [`compose/compose.md`](compose/compose.md) 五） |
 | RocketMQ 控制台 | `apacherocketmq/rocketmq-dashboard:latest`（无版本化 tag 的看板工具，唯一 latest 豁免） |
 
@@ -29,13 +29,13 @@
 
 ### 1. 源前缀（网络事实）
 
-- **国内拉不动官方源 → ddn-k8s 代理前缀**：`swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/<官方路径>:<tag>`（华为云 SWR 对 Docker Hub 官方镜像的转发缓存）。源前缀收敛为一个 `REGISTRY` 变量（`.env` 配，部署脚本 `${REGISTRY:-<默认前缀>}` 取用），**禁在任何 FROM/image 行写 `docker.io` / Docker Hub 官方短名**（如 `FROM eclipse-temurin:21-jre`）——裸官方名 = 直连 Hub = 国内拉不动或龟速，这是生成物不可用的头号原因。
+- **国内拉不动官方源 → ddn-k8s 代理前缀**：`swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/<官方路径>:<tag>`（华为云 SWR 对 Docker Hub 官方镜像的转发缓存）。源前缀收敛为一个 `REGISTRY` 变量（`.env` 配，部署脚本 `${REGISTRY:-<默认前缀>}` 取用），**禁在任何 FROM/image 行写 `docker.io` / Docker Hub 官方短名**（如 `FROM eclipse-temurin:25-jre`）——裸官方名 = 直连 Hub = 国内拉不动或龟速，这是生成物不可用的头号原因。
 - 注意转发缓存是**单架构**源（无 manifest list，见下），官方源的「多架构自动选型」在它身上不成立。
 
 ### 2. 源的架构语义（双架构第一课）
 
 - **多架构源（官方 Docker Hub）**：manifest list 一个 tag 带多架构，Docker 按宿主自动选型——tag 本身不定架构。
-- **单架构源（ddn-k8s 转发缓存）**：没有 manifest list，**架构体现在 tag 后缀**：arm64 → `<tag>-linuxarm64`，amd64 → 无后缀原 tag（如 `mysql:8.0` amd64 / `mysql:8.0-linuxarm64` arm64）。Docker 无法自动选型，tag 写错架构就拉错。
+- **单架构源（ddn-k8s 转发缓存）**：没有 manifest list，**架构体现在 tag 后缀**：arm64 → `<tag>-linuxarm64`，amd64 → 无后缀原 tag（如 `mysql:8.4` amd64 / `mysql:8.4-linuxarm64` arm64）。Docker 无法自动选型，tag 写错架构就拉错。
 - **验证**：`docker image inspect <image> --format '{{.Architecture}}'`——任何「镜像架构对不对」的判断都跑这条，不猜。
 - **QEMU 静默降级（最毒的坑）**：架构不符时 Docker 只打一行 `platform does not match` **警告**，然后默默用 QEMU 模拟跑——表现是「容器能起但巨慢/偶发崩溃/内存行为怪异」，极难排查。看到这行警告必须停，不是能跑就算对。
 

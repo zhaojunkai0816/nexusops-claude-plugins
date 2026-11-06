@@ -22,13 +22,13 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 | 部件 | reference | 一句话标准 |
 | --- | --- | --- |
-| 后端 Java | [references/java.md](../../references/java.md) | Java 21 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL/Flyway 11，DDD 五模块 |
-| 后端 Python | [references/python.md](../../references/python.md) | Python 3.12 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict，api/service/repository/models/clients 分层 |
-| 前端 React | [references/react.md](../../references/react.md) | Node 20 + pnpm + Vite + React 19 + TS 5 + Tailwind + vitest；UI 库未确定默认 shadcn/ui（禁手搓） |
-| 前端 Vue | [references/vue.md](../../references/vue.md) | Node 20 + pnpm + Vite + Vue 3 + TS 5 + element-plus + Tailwind + vitest；UI 库未确定默认 element-plus（禁手搓） |
-| 前端纯静态（无框架） | [references/vanilla.md](../../references/vanilla.md) | Node 20 + pnpm + Vite + TS 5 + Tailwind 4 + 原生 DOM/Web Components + vitest，不用 React/Vue |
-| 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.12 + uv 管包（强制）+ pytest 8 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 + pre-commit ruff 门禁（行宽单处配置） |
-| 镜像/部署 | [references/images.md](../../references/images.md) | temurin 21-jre 非 root + 宿主构建只 COPY + compose + PG 16 |
+| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL 18/Flyway 11 + Knife4j，DDD 五模块 |
+| 后端 Python | [references/python.md](../../references/python.md) | Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict，api/service/repository/models/clients 分层 |
+| 前端 React | [references/react.md](../../references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓） |
+| 前端 Vue | [references/vue.md](../../references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓） |
+| 前端纯静态（无框架） | [references/vanilla.md](../../references/vanilla.md) | Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest，不用 React/Vue |
+| 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动，AO 四层目录骨架 + pre-commit ruff 门禁（行宽单处配置） |
+| 镜像/部署 | [references/images.md](../../references/images.md) | temurin 25-jre 非 root + 宿主构建只 COPY + compose + PG 18 |
 
 ## 红线
 

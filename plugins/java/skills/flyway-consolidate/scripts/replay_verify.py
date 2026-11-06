@@ -6,7 +6,7 @@
   python3 replay_verify.py --engine pg    --old-dir <...> --new-dir <...> [--keep] [--out-dir DIR]
 
 - 两目录内版本化文件（V*/数字前缀）自动按版本数值排序回放；Repeatable（R__）/callback/散落自动跳过。
-- docker 起一次性容器（mysql:8.0 / postgres:16，throwaway 密码，随机空闲端口），结束自动清理（--keep 保留排查）。
+- docker 起一次性容器（mysql:8.4 / postgres:18，throwaway 密码，随机空闲端口），结束自动清理（--keep 保留排查）。
 - 归一化噪音：AUTO_INCREMENT 尾值 / DEFINER 子句（PG 侧 dump 天然无噪音，正则空转无害）。
 
 出参: 过程行 + 判定行 SCHEMA-EQUAL / SCHEMA-DIFF（附 diff 前 40 行）/ DATA-EQUAL / DATA-DIFF（同）；
@@ -138,12 +138,12 @@ def start(engine_kind, run, side):
     port = free_port()
     container = f"mig-replay-{run}-{side}"
     if engine_kind == "mysql":
-        image = "mysql:8.0"
+        image = "mysql:8.4"
         args = ["docker", "run", "-d", "--name", container, "-e", f"MYSQL_ROOT_PASSWORD={PW}",
                 "-p", f"127.0.0.1:{port}:3306", image]
         eng = Mysql(engine_kind, container, port, None)
     else:
-        image = "postgres:16"
+        image = "postgres:18"
         args = ["docker", "run", "-d", "--name", container, "-e", "POSTGRES_PASSWORD=" + PW,
                 "-p", f"127.0.0.1:{port}:5432", image]
         eng = Pg(engine_kind, container, port, None)
