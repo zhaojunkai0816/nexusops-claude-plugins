@@ -100,7 +100,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  
 - 归档用全量 `--top`（如 `--top 9999`）——历史轮点可还原（覆盖率看板趋势/对比依赖）；ROI 优先级看 suggest `--top 5`  
-- 风险排序增强（可选）：装了质量度量工具族时，ROI 排队叠加 crapper `--changed` CRAP 分（覆盖率说「没测到」，CRAP 说「没测到**且复杂**」，按分降序）与 mutator 幸存者（断言薄弱→补断言非补覆盖）——用法查 `autotest:quality-metrics`（已装则用，未装按本 skill 原流程）  
+- 风险排序增强：探测三库（命令见 `autotest:quality-metrics` 第一节）；装了则 ROI 排队叠加 crapper `--changed` CRAP 分（覆盖率说「没测到」，CRAP 说「没测到**且复杂**」，按分降序）与 mutator 幸存者（断言薄弱→补断言非补覆盖）；没装则**明确反馈缺少哪个工具**（报名字 + 安装命令），按本 skill 原流程继续。  
 - 本 skill **不**挂接任何具体仓、业务模块或样例路径  
 
 ## 插件分工

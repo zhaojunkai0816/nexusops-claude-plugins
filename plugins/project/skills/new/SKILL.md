@@ -14,7 +14,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 2. **确认版本基线（必须用 AskUserQuestion，未确认禁编码/禁落盘）**：读对应 reference 的版本基线，**把各部件版本表完整呈现给用户逐项确认**——推荐选项为「按团队基线」，备选为「指定偏离（请说明要改的项）」/「暂缓该部件」。用户确认后才进入下一步；基线项也不许默认暗落。用户提出偏离时，明确记录偏离项、影响与风险，再按确认结果执行。
 3. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
 4. **冒烟验证**：后端 Java `mvn compile` + 起 health 接口；后端 Python `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
-5. **质量度量 CLI 检查（条件步，机器级一次装多项目复用）**：项目要跑测试质量度量 / 补测时，检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 `~/.claude/.env` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库（unclebob 仓）——缺则 `git clone https://github.com/unclebob/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记交接语不阻塞），并确认项目 `.gitignore` 含 `.metrics/`（度量快照禁进 git）。布局与调用细节查 `autotest:quality-metrics`；本机已装齐则跳过。
+5. **质量度量 CLI 检查（条件步，机器级一次装多项目复用）**：项目要跑测试质量度量 / 补测时，检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 `~/.claude/.env` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库（unclebob 仓的团队镜像）——缺则 `git clone https://gitee.com/nexusops/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记交接语不阻塞），并确认项目 `.gitignore` 含 `.metrics/`（度量快照禁进 git）。布局与调用细节查 `autotest:quality-metrics`；本机已装齐则跳过。
 6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
 7. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:director`。
 

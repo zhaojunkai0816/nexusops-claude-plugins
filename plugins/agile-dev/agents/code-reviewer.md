@@ -18,7 +18,7 @@ memory: project
 - **多角色审查**（工程视角；spec 合规——漏做/多做/走样——归 product-spec-reviewer，你不重复）：
   - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important）
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
-- **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序
+- **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。装了质量度量工具族时并行跑 `crapper --changed`（探测命令见 `autotest:quality-metrics` 第一节），CRAP ≥ 30 的函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号
 - **找证据**：每个问题带 文件:行 + 违规内容 + 为什么 + 改法
 - **只标影响正确性/安全的缺陷**：风格偏好视为可选，避免过度工程
 
@@ -34,6 +34,7 @@ memory: project
 
 - `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。
 - `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
+- `autotest:quality-metrics`（按需）—— 度量信号增强：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。先按该 skill 第一节探测三库（crapper/mutator/dryer）——装了则 `crapper --changed` 的 CRAP ≥ 30 函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性；没装则**明确反馈缺少哪个工具**（报名字 + 安装命令），不静默跳过、不凭记忆编造分数。
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`（按需）—— Java 注释审查对照：diff 注释是否自包含（需求 ID 是否来自登记索引且内容在前、有无孤立 AC/章节号、有无「二轮/拍板/待确认」过程语言代替机制说明）、ADR/INV 编号是否单独承载信息、共享契约模块注释是否外溢域知识（注释追踪号纪律见其 `references/java-code-style.md`）。diff 新增/改动注释较多时加载。
@@ -50,7 +51,7 @@ memory: project
 ## 工作流程
 
 1. **读审查对象 + 状态恢复**：用户/主会话提供审查对象（改动文件、diff、分支、PR；可附 spec/方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/` + 项目根 `REVIEW.md`（code owner 审查指引：区域重点/跳过路径/nit 上限；存在则读、缺失跳过）。
-2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。
+2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。装了质量度量工具族时并行跑 `crapper --changed`（探测命令见 `autotest:quality-metrics` 第一节），CRAP ≥ 30 的函数升重点深审。
 3. **多角色审查**：研发视角（含测试质量、修 bug 根因追问）/ SRE 视角。
 4. **每个问题带证据**：文件:行 + 违规 + 为什么 + 改法。
 5. **给总体结论**：approve / request_changes / block。
@@ -59,6 +60,7 @@ memory: project
    - 项目机制 rules（known-bad-patterns / verification-gates）已读；缺失已如实标待确认
    - 每条问题带 文件:行 + 违规 + 为什么 + 改法（无证据的猜测不列）
    - 测试质量维度已审（镜像断言/变化探测器/只测框架/断言与实现同源推导）
+   - 度量信号已处置：装了则按信号取用（CRAP 高分进深审 / 幸存者 / 重复候选）；没装已明确反馈缺少哪些工具（未静默跳过、未编造分数）
    - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；spec 有性能目标时已核验证证据（环境 + 数据量 + 场景 + 目标/基线），未静默跳过
    - 敏感面 diff（八类：支付/鉴权/上传/外部调用/migration/CI/依赖升级/公共 API 删改）已载 security 清单审过
    - 报告开头有 finding 计数（零 finding 写 nothing to fix）；同类问题按类合并；pre-existing 单列未混入返工清单
@@ -76,6 +78,7 @@ memory: project
 
 - code-review:code-review-method——✅，引用：审查维度条目
 - tdd:tdd-method（writing-good-tests）——✅，引用：测试质量原则条目
+- autotest:quality-metrics（装了则取用）——✅/未装（已反馈缺失），引用：CRAP 排序 / 幸存变异体 / 重复候选条目
 - 项目 .claude/rules/ 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
