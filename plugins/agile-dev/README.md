@@ -1,24 +1,26 @@
 # agile-dev
 
-敏捷团队角色 agent 集。16 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO）由入口 skill 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`。
+敏捷团队角色 agent 集。16 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO）由入口 skill 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、小改动想在主会话直接做完用 `/agile-dev:quick`。
 
 ## 这是什么
 
 一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PM 脑暴个需求、让 product-reviewer 评审下需求文档、让 uiux-designer 出个线框、让 java-developer / python-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。每个 agent 跑在独立会话里，产出自然 markdown。不知道该调哪个角色、或想把任务一站式从需求做到交付时，`/agile-dev:director` 让主会话当总监判任务性质选派角色、编排完整链路（agent 嵌套调度子代理当前不可用，编排一律在主会话层）。
 
-## 交付入口（完整交付链，入口 skill 编排不用 workflow）
+## 交付入口（入口 skill 编排不用 workflow）
 
-当要走完整交付链时用入口 skill——两者均 `disable-model-invocation: true`（仅 `/` 手动触发，Claude 不自动调）。主会话调度角色 agent，阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
+当要交付时用入口 skill——三个入口均 `disable-model-invocation: true`（仅 `/` 手动触发，Claude 不自动调）。director/design 由主会话调度角色 agent，quick 由主会话亲自执行；阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
 
 | 入口 | 负责 | 干什么 |
 | --- | --- | --- |
 | [/agile-dev:director](skills/director/SKILL.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链——2026-11-05 起 dev 入口退役并入；门控同 design；大批量任务拆细粒度单元逐个过门、过门即最小提交，纪律见 [references/batch-splitting.md](skills/director/references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](skills/design/SKILL.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
+| [/agile-dev:quick](skills/quick/SKILL.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [stack-loading-map](skills/stack-loading-map/SKILL.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate1-3，收尾派一次 code-reviewer 独立审查后最小提交 |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
 /agile-dev:director 批量实现 epic-x 下全部 story，拆细粒度按优先级来
 /agile-dev:design 这个需求帮我出规范需规 --pms 2
+/agile-dev:quick 把订单导出接口的分页参数加上，顺手补单测
 ```
 
 - **测试与运维不单开入口**：qa 覆盖核对、devops 部署/健康是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。测试补全（qa 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；不补则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
