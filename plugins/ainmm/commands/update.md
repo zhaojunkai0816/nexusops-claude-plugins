@@ -67,6 +67,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **过时检测**：判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。疑似过时项标出让用户确认移除。
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
 - **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
+- **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + Gate0 版本脚本 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **协作契约形态对账**：项目 `.claude/rules/collaboration-contract.md` ↔ `ainmm:ainmm-norms` 的 references/collaboration-contract.md 最新模板——缺新增条目（如「委派型任务：待确认点决策收账」§3.1）→ 提议补行（用户确认后落盘；只补缺失条目，不改项目特化内容——项目版是运行时真相源，模板只作补丁比对，不整体替换）。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
@@ -202,7 +203,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
-- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）；协作契约缺新增条目已对账。
+- [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec 反向链接、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单；文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。

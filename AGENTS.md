@@ -15,7 +15,8 @@ NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交
 ```
 nexusops-plugins/
 ├── .claude-plugin/marketplace.json    # marketplace 清单：所有插件注册在这
-├── .claude/rules/*.md                 # 本仓库硬约束（会话自动加载，见下）
+├── .claude/rules/*.md                 # 本仓库硬约束（会话自动加载，见下；单文件目标 ≤150 行）
+├── .claude/pitfalls/*.md              # 完整反例/判例（按需读，不自动加载；rules 只留红线 + 索引）
 ├── plugins/<plugin-name>/             # 每插件一个子目录
 │   ├── .claude-plugin/plugin.json     # 插件清单
 │   └── hooks/ 或 skills/              # 插件组件
@@ -78,7 +79,7 @@ nexusops-plugins/
 
 - `.claude/rules/plugin-development.md`：仓库布局、插件形态、第三方开源 skill 收录（单独插件 + upstream.json + scripts/upstream.py 同步）、配置与凭据分离、hook 失败静默 exit 0、提交规范、红线。
 - `.claude/rules/plugin-config.md`：配置两种载体——简单标量凭据用 `~/.claude/.env`（bash source）；复杂结构用项目根 `.claude/<plugin>.yaml`（Python pyyaml）。都禁 frontmatter、禁进 git。
-- `.claude/rules/known-bad-patterns.md`：写 skill/agent 的反模式——通用方法论 skill 自包含不读项目本地 rules、不硬编码具体项目业务名、description 带触发词、SKILL.md <500 行、hook 静默、同名 agent 靠命名空间区分不删、交付链用入口 command 编排不用 workflow 脚本、目录组织跟随生态/框架约定（Vue views/ · React pages/）不硬推 features/。
+- `.claude/rules/known-bad-patterns.md`：写 skill/agent 的反模式**红线层**（一~十八，P0/P1 分级，常驻自动加载）——通用方法论 skill 自包含不读项目本地 rules、不硬编码具体项目业务名、description 带触发词、SKILL.md <500 行、hook 静默、同名 agent 靠命名空间区分不删、交付链用入口编排不用 workflow 脚本、目录组织跟随生态/框架约定（Vue views/ · React pages/）不硬推 features/。完整反例 → 为什么错 → 正例判例在 `.claude/pitfalls/plugin-authoring-pitfalls.md`（按需读，编号一一对应）。
 - `.claude/rules/memory-and-decisions-hygiene.md`：记忆与决策保鲜——过时/无用直接删除不留 deprecated 挂置、删后同步改根 MEMORY.md 与 docs/README.md 索引、新裁定落 ADR（docs/decisions/）不只写记忆。
 
 ## 代码访问

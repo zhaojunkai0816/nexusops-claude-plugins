@@ -1,599 +1,87 @@
-# 插件反模式清单（known-bad-patterns）
+# 插件反模式红线（known-bad-patterns）
 
-> 写 nexusops-plugins 仓库的 skill/agent 时易踩的反模式。每条给**反例（错的长这样）+ 为什么错 + 正例（该怎么写）**。正反成对，才能把边界讲清楚。
-> 本文件是写插件的指引，不是被插件读的运行时规则——它和 `plugin-development.md` 互补，后者讲结构硬约束，本文件讲内容反模式。
+> **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行。它与 `plugin-development.md` 互补——后者讲结构硬约束，本文件讲内容反模式。
+> **完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）——写/改 skill·agent·插件文档，或要判断某条边界时，先 Read 对应章节。
+> **条目编号一~十八稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
 
-## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
+## 一、通用方法论 skill 自包含（P0）
 
-> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 编排入口（skill）/agent 是例外**——它们不是通用方法论 skill，跑在已被 ainmm initialize 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
+- 通用方法论 skill（java/react/pytest/playwright/code-review/product-design 等）**不读项目本地 `.claude/rules/`**：规则进自己 reference 或引用自家其他插件 skill；项目专属靠 agent 运行时 Grep/Read 代码现状。
+- **对照数据 ≠ 方法论外包**：把项目文件当输入数据读（REVIEW.md、Grep 项目现状）不违反。判据：拿掉项目文件后 skill 还能独立给出完整方法论吗——能就对；不能（只剩流程）就错。
+- **例外（agile-dev 编排入口/agent）**：可读项目 `.claude/rules/`（verification-gates / known-bad-patterns / collaboration-contract）拿机制实例化——存在则读、缺失如实标待确认（建议先 `/ainmm:initialize`）、不凭记忆、不阻塞；只读项目版、**不加载 `ainmm:ainmm-norms` 骨架**（防双份真相源）。
+- **引用方向单向 agent → skill**：skill（含 references）不反向点名消费它的 agent/command；分工说明只放插件 README / plugin.json description。「不要用于」边界指路指向 skill/插件名，不指向具体 agent。同插件 command↔skill 装配接线可一句带过（同版本同发版，不构成跨插件耦合）。
+- **引用用完整 `插件名:skill名`**：禁裸插件名；本 marketplace 已收录同源插件的用自家版；未收录外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用。
 
-### 反例
+## 二、不硬编码具体项目业务名（P0）
 
-```markdown
-# 某 skill 的"何时读规则文件"段
-本 skill 只给流程。具体规范读项目本地：
-- `.claude/rules/known-bad-patterns.md`（先确认存在再读，缺失跳过不凭记忆）
-- `.claude/rules/java-*.md`（若有，以项目本地版为准）
-```
+需求标识从 `$ARGUMENTS`/`args` 传入；agent prompt 只给方法论框架，项目需求源让 agent 运行时 Grep 找。
 
-```yaml
-# 某 skill description
-description: ...规则细节读项目本地 .claude/rules/requirements-lifecycle.md + cases-e2e.md。
-```
+## 三、同名 agent 跨插件靠命名空间共存（P1）
 
-### 为什么错
+`agile-dev:code-reviewer` vs `feature-dev:code-reviewer` 不冲突，别把「删一个」当解冲突手段。
 
-- **通用方法论 skill 的定义就是自包含、跨项目通用**。读项目本地 `.claude/rules/` 就依赖了具体项目——装到没有那些文件的项目，skill 还在试图读不存在的文件，agent 困惑、出错。
-- "先确认存在再读，缺失跳过不凭记忆"听起来容错，实则把规则知识从 skill 里掏空了：有文件的项目靠文件、没文件的项目裸跑，质量随机。
-- 公共插件（通用 skill）不该假设项目有任何特定文件。项目特化是项目自己的事，不是通用 skill 的事。
+## 四、交付链用入口编排，不用 workflow 脚本（P0）
 
-### 正例
+主会话调 Agent 工具调度角色 agent：按复杂度动态调度、门控失败当场返工；workflow 静态、双份维护。入口形态按 `plugin-development.md` 现行规定。
 
-规则进 **skill 自己的 reference**（同插件内），或引用**我们自己的其他插件 skill**（命名空间名）。项目专属靠 agent 运行时 Grep 看代码现状。
+## 五、skill description 必须有触发词（P0）
 
-```markdown
-# skill 正文：通用规则自包含，细节指自己的 reference
-本 skill 给方法论。具体规范查本 skill 的 references/：
-- [requirements-lifecycle.md](references/requirements-lifecycle.md) —— 文档体系
-- [cases-e2e.md](references/cases-e2e.md) —— 产品视角判例（正例+反例成对）
-```
+写用户会自然说的关键词（「当用户要…/或提到…」），否则 Claude 不知道该何时加载。
 
-```yaml
-# skill description：不提项目本地文件
-description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）。当需求拆解/产品设计需要方法论指引时使用。
-```
+## 六、SKILL.md 不宜过长（P1）
 
-### 引用方向单向：agent → skill，skill 不反向点名消费者（硬规范）
+目标 <500 行；超出时把**条件性细节**移 `references/`——不是为分而分（见十四）。
 
-skill（含 references）**禁止**反向引用「谁在用它」——不写「XX agent 加载本 skill」「XX agent 深审时按它执行」这类消费方描述：
+## 七、hook 脚本静默、不阻塞 Claude（P0）
 
-- **为什么错**：skill 的定义是通用自包含。写死消费者 = 消费方改名/合并时 skill 跟着改（ui 评审角色两轮更名都牵连过 skill 文案）；装到没有那个 agent 的环境，描述变死引用、误导触发判断。
-- **正例**：SKILL.md description 只写自己是什么、何时触发、不用于什么——「不要用于」边界的指路**指向 skill/插件名**（如「查 debug:debug-method」「归 devops 插件」），不指向具体 agent；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
-- **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
-- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 ainmm 命令与 ainmm-knowledge / ainmm-versioning 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
-- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 ainmm-knowledge 的 agile-docs-layout.md——其存在意义就是 ainmm↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude；诊断移用户主动调的 command。
 
-### 引用优先自家收录版 + 命名空间全称（硬规范）
+## 八、description 要写「不该触发」边界（P0）
 
-agent/command 引用 skill 时：
+两段式：该触发 + 不该触发。宁可漏触发，不过度触发（过度触发比漏触发危害更大）。
 
-- **必须用完整 `插件名:skill名` 命名空间引用**，禁裸插件名——裸名在多 marketplace 环境有歧义，且读者不知道该调插件里的哪个 skill。
-- **本 marketplace 已收录同源插件的，必须引用自家收录版**，不引用外部源——同源 skill 装两份 = 双份真相源，自家版随仓库发版可控（vercel-*、ui-ux-pro-max、frontend-design、playwright-cli 等均已收录，引用一律 `插件名:skill名`）。
-- **未收录的外部 skill 只能作可选增强**（「已装则载」+ 未装如实标注回退），不得标必载；某外部 skill 成为角色的 MANDATORY 依赖时，先收录进本 marketplace 再引用。
-- **正例**：`vercel-composition-patterns:composition-patterns`（已收录 → 自家版 + 命名空间全称）。
-- **反例**：裸名 `vercel-composition-patterns`；我们收录了 vercel-react-best-practices 却去引用外部源。
+## 九、反模式/规范条目分级（P1）
 
-### 项目专属规则怎么办
+P0 必须拦截 / P1 提醒不强拦 / P2 仅 review 建议；不全强校验（过严降使用率）。
 
-通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
+## 十、产文档引用项目内文件用相对路径（P0）
 
-**对照数据 ≠ 方法论外包**（2026-10-20 补，判 code-review:code-review-method 读 REVIEW.md 时立的边界）：通用 skill 把项目既有文件当**输入数据**消费不属本反模式——如审查时读项目根 `REVIEW.md`、Grep known-bad-patterns 现状（存在则读、缺失按通用方法论跑、审查后写回）。判据：**拿掉项目文件后 skill 还能不能独立给出完整方法论**——能（方法论与清单自包含，项目文件只是审查对象/对照物，同 AGENTS.md「存在则读」模式）就是对照数据；不能（skill 只给流程、规范内容依赖项目文件）就是方法论外包，打击的是后者。
+相对项目根（与 git 路径一致），禁绝对路径；仓库外/环境专属路径不受限。产文档的 agent/command 必须显式写明这条。
 
-### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
+## 十一、新 skill 落地要接线（P0）
 
-agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+- **生产端**：活由哪个角色 agent 干 → 进它的装配清单（必载/按需 + 触发判定）。
+- **审查端**：纪律类 skill 同步进审查门对照条目（两道门独立）。
+- **中继 ≤ 一跳**（经核心 skill 索引可达）；工具型/直驱型不接。判据：交付链角色干活时需要这份纪律吗？
 
-- 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
-- 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
-- 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
+## 十二、插件文案不写项目来源归属（P0）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**（verification-gates / known-bad-patterns / collaboration-contract）的骨架在 `ainmm:ainmm-norms` 的 references，但那是 `/ainmm:initialize` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+「提炼自 XX」整句删（项目名与「团队实践」泛化都删，删除不是换词）；不写项目文档锚点、不绑定项目专属库名（用「团队 base 库」泛称）。外部开源借鉴只放插件 README，不进 description。
 
-> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
+## 十三、可执行脚本落 `scripts/`，不内嵌文档（P0）
 
-## 二、skill/agent 硬编码具体项目业务名
+文档只写调用方式 + 出参 + 退出码；脚本逻辑进 `scripts/`（随插件分发）。**模板即产物豁免**（人拿去改的产物模板可留文档）；收录插件（upstream.json）禁改。
 
-### 反例
+## 十四、不把必读内容强拆 reference（P1）
 
-```javascript
-// workflow 脚本里 agent prompt
-'你是 product-manager。读 epic-security-management/_index.md',
-'读 feature-current-user 两 story：story-view-current-user.md、story-fetch-context-permissions.md',
-'把"当前用户信息拉取"+"上下文权限拉取"合并为"我的身份与可见范围"',
-```
+拆分依据是**条件性**（只有部分触发场景才需要）不是行数；单场景 skill 的流程 + 操作细节 + 命令 + 模板全留 SKILL.md 本体（<500 行）。
 
-### 为什么错
+## 十五、正文不写死环境专属命令流水线（P1）
 
-把一个具体项目（nexusops 的 epic-security-management）的需求硬编码进公共插件。装到别的项目，这些文件根本不存在，prompt 全是死引用。
+方法论（引擎无关）留正文，可变执行参数化进 `scripts/`（引擎等为参数）；文档只写调用 + 出参 + 退出码。参数化模板与单行示例豁免。
 
-### 正例
+## 十六、目录结构跟随生态/框架约定（P0）
 
-需求标识从 `$ARGUMENTS`/`args` 传入，agent prompt 只给方法论框架，让 agent 按需 Grep 找项目里的需求源。
+Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有代码就近（`views/<domain>/components/`），≥2 业务域共用才提顶层共享层。不硬推 `features/` 等自造体系；仅在无约定时给默认骨架。
 
-```javascript
-const specId = args.specId  // 从参数传入，不硬编码
-// agent prompt
-`你是 product-manager。对需求「${specId}」做产品需求对齐。`,
-'按 specId 用 Grep/Read 找项目本地需求源（backlog/requirements 下相关文档）；若主会话已说明需求，按说明做。',
-```
+## 十七、文档索引层不堆料（P0）
 
-## 三、同名 agent 重复定义冲突（误区）
+根 README 插件列表 / marketplace 与 plugin.json description：一句话说明（是什么 → 管什么 → 分工边界，≤150 字）；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表；明细沉插件 README，表格只放不腐烂事实。
 
-### 反例认知
+## 十八、插件内容只放执行事实，不放讨论（P0）
 
-"agile-dev 有 code-reviewer，官方 feature-dev 也有 code-reviewer，重复了，删一个。"
-
-### 为什么是误区
-
-同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `feature-dev:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付入口要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
-
-### 正例
-
-两边都留，各用命名空间。交付链用 `agile-dev:code-reviewer`；通用独立审查走 `code-review:code-review-method` skill（该插件纯方法论、刻意不带 agent）——别把「删一个」当成解冲突手段。
-
-## 四、交付链用 workflow 脚本编排（本仓库已放弃 workflow 形态）
-
-### 反例
-
-```javascript
-// workflow 脚本编排整个交付链（调度 5 个 agent），命令只触发它
-Workflow({ scriptPath: 'delivery.mjs', args: {...} })  // 445 行 mjs 编排一条线性流水线
-```
-
-### 为什么错
-
-- **本仓库已放弃 workflow 形态**：交付链本质是线性链路，workflow 的强项是确定性控制流（并行 fan-out、循环、静态 stage），线性链路恰好是它最没发挥的场景。
-- 入口 command 编排（主会话调 Agent 工具）更灵活：按复杂度动态调度（PO 当场决定调度几个 PM）、门控失败当场返工/问用户。workflow 是静态的，得写死并行数、跑完再看 return。
-- 双份维护：同一批 agent 在 workflow 里调度一遍、在入口 command 里又能调度一遍，改角色分工要动两处。
-
-### 正例
-
-交付链用入口 command（`commands/<name>.md`，仅 `/插件:名` 手动触发，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:director`。
-
-```markdown
-# /agile-dev:director —— 主会话调 Agent 工具顺序调度角色 agent
-用 Agent 工具调 agile-dev:architect → 业务规则审查 + 技术方案
-门控 PASS 后调 agile-dev:java-developer / react-developer 写码
-再调 agile-dev:code-reviewer 自检门，block 返工重审
-```
-
-若仍要用 workflow，遵守官方约束：嵌套只能一层，`workflow()` 在 child workflow 里再调 workflow 会 throw；复用 agent（跨插件调 agent 是原生支持）不复用 workflow 脚本。
-
-## 五、skill description 缺触发词
-
-### 反例
-
-```yaml
-description: Java 日志规范。
-```
-
-### 为什么错
-
-Claude 靠 description 决定何时自动加载 skill。缺触发词（用户会自然说的关键词），Claude 不知道何时该用它，skill 形同虚设。
-
-### 正例
-
-```yaml
-description: Java 日志规范。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏」，或提到日志规范、日志分级、链路追踪时使用。
-```
-
-把用户会自然说的关键词放进「当用户要…/或提到…」。
-
-## 六、SKILL.md 过长（>500 行）
-
-### 反例
-
-一个 SKILL.md 写了 800 行，所有细节都塞主文件。
-
-### 为什么错
-
-skill 一旦加载，内容全程在上下文，每行都是重复 token 成本。官方建议 <500 行，细节移 reference。
-
-### 正例
-
-SKILL.md 只给方法论骨架（<200 行），详细规范移 `references/*.md`，SKILL.md 里链接指向。Claude 按需读 reference，不一次全加载。
-
-## 七、hook 脚本弹 stderr / 阻塞 Claude
-
-### 反例
-
-```bash
-# hook 脚本里向 stderr 打印诊断
-echo "[my-plugin] config missing, skipping" >&2
-```
-
-### 为什么错
-
-公共插件的 hook 红线：失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。诊断该留给用户主动调的 command（如 /code-review-graph:doctor）。
-
-### 正例
-
-hook 绝对静默；诊断逻辑移到独立 command（用户主动调时才输出）。详见 `plugin-development.md` 五、失败静默。
-
-## 八、skill description 只堆触发词、无「不该触发」边界
-
-> 承接反模式五（缺触发词）。五讲"必须有触发词"，八讲"只有触发词还不够，要写明边界"。借鉴淘天天猫 AI 团队《AI Coding 工程化》：**description 是 70% 的工作，不是关键词堆叠，是边界声明**。
-
-### 反例
-
-```yaml
-description: Java 日志规范。当用户要「打日志、日志级别、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏、日志规范、日志分级、链路追踪、Logback、Async、JSON 日志」时使用。
-```
-
-堆了十几个关键词，全是"该触发"，没有"不该触发"——范围太宽，agent 在非日志场景也容易误触发。
-
-### 为什么错
-
-skill 的难点不是内容，是让 agent 在正确场景**想到**用它。只写"什么时候该触发"不写"什么时候不该触发"，边界外场景 agent 无法判断该不该用 → 过度触发 → 开发者烦 → 主动使用率下降（比漏触发危害更大）。策略倾向「宁可漏触发也不过度触发」。
-
-### 正例
-
-```yaml
-description: Java 日志规范。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏」，或提到日志规范、日志分级、链路追踪时使用。不要用于：普通业务代码审查、非日志相关的性能优化、前端日志。
-```
-
-写「什么场景该触发」+「什么场景不该触发」两段，**明确边界比堆关键词有效**。
-
-## 九、反模式/规范条目全强校验，不分级
-
-### 反例
-
-```markdown
-# 某 skill 的陷阱清单
-本文档所有条目都是必须拦截的硬约束：
-- ❌ 不写 xxx（必须）
-- ❌ 不写 yyy（必须）
-（16 条全标"必须"）
-```
-
-### 为什么错
-
-范式过严（全条目强校验）让开发者觉得「用 skill 比手写还累」——业务有点点偏离就要绕，落地率下降。文章教训：「严」和「好用」冲突，需要持续微调。
-
-### 正例
-
-按严重度分级，P0 拦截、P1 提醒、P2 review 建议：
-
-```markdown
-## 陷阱分级
-- **P0（必须拦截）**：绕过网关直连后端端口、Node 直推 GUI —— 不知道就会写错且后果重，放 known-bad-patterns 红线（自动加载）
-- **P1（提醒不强拦）**：日志不打 TraceId、对象映射手写 —— 该注意但不致命，放完整清单（按需读）
-- **P2（仅 review 建议）**：命名倾向、注释风格 —— review 检查项
-```
-
-分级粒度随观测数据微调（`ainmm:ainmm-observation` 报告反馈：过严降使用率、过松漏拦截）。
-
-## 十、生成文档引用项目内文件用绝对路径
-
-### 反例
-
-agent 写 spec / 审查报告 / memory / 知识文档时，把工具输出里的路径原样照抄进文档：
-
-```markdown
-详见 /Users/zhangsan/Code/nexusops/src/main/java/com/x/OrderService.java:42
-```
-
-### 为什么错
-
-agent 的 Read/Grep 工具输出、`pwd` 全是绝对路径，产文档不显式约束就照抄——文档进了 git，换一台机器 / 换一个克隆位置，所有路径死链。文档是跨机器、跨成员读的 git 资产，路径必须跟 repo 走。而且这条 agent 不会自己想到，必须在产文档的 agent/command 里显式写明。
-
-### 正例
-
-引用项目内文件一律**相对项目根**（与 git 内路径一致）：`src/main/java/com/x/OrderService.java:42`。在产文档的 agent/command 里显式写明这条约束。
-
-**仓库外/环境专属路径不受限**：`.mcp.json` 的 command（MCP spawn PATH 坑）、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——那些本来就是机器本地实情，绝对才是对的。
+无「暂缓 / 待定 / 待实测 / 预研 / EOL 讨论」等不确定表述；暂不升级只写当前 pin、不加注释；讨论与迁移路线落 `docs/topics/`，插件与 docs 不互相引用。
 
 ---
 
-## 十一、skill 落地不接线（有内容、交付链没人加载）
-
-### 反例
-
-```markdown
-# 新 skill（如 java:java-api-doc）写完了：@Tag/@Operation/@Schema 纪律三处齐备
-# 但交付链两端都没接：
-#   java-developer 装配清单 —— 没有它（写接口层时永远不加载）
-#   code-reviewer 审查对照 —— 没有它（漏标了门禁也拦不住）
-# 结果：生成代码裸奔没 @Schema，纪律形同虚设
-```
-
-### 为什么错
-
-skill description 的触发词只管**主会话自动触发**；角色 agent 是 subagent，不共享主会话的自动触发，只按自己定义里的装配清单用 Skill 工具加载——清单里没有 = 交付链上永远不可达（除非用户恰好说出触发词）。「内容写了」≠「会被读到」。2026-10-31 实证：@Schema 纪律三处齐备（专项 skill + 核心 skill Gate 自检 + reference 铁律），生成代码仍裸奔，根因就是 java-developer / code-reviewer 两端都没接 `java:java-api-doc`。
-
-### 正例
-
-新 skill 落地时同步检查两端接线：
-
-- **生产端**：哪个角色 agent 干这活？把 skill 加进它的必载/按需清单（带触发判定：什么批次加载，如「凡落接口层即载，不等用户提『文档』」）。
-- **审查端**：纪律类 skill 对应的审查门（code-reviewer 等）加对照条目——开发端漏了审查端要能拦住（两道门独立，别指望一道）。
-- **中继可达**：自包含方法论 skill 经核心 skill 的规则来源索引中继也算接线（如 java-coding-style 规则来源列全插件专项），但中继 ≤ 一跳，别指望三级传递。
-- **判定要不要接**：工具型/直驱型不接——用户主动调的（project:new/update）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
-
----
-
-## 十二、插件文案与具体项目关联（来源归属 / 项目文档锚点）
-
-### 反例
-
-```yaml
-# plugin.json description / SKILL.md description
-description: Python 编码规范 skill：……（……，提炼自 bosssoft-autotest 格式化实践）。
-```
-
-```markdown
-<!-- SKILL.md 正文 / 插件 README -->
-素材提炼自 nexusops-base 15 个模块的装配实践（含踩坑）。
-素材提炼自团队 base 库装配模块族的实践（含踩坑）。 ← 泛化到团队同样错：归属句该删，不是换词
-技术锚点见本仓库 `docs/requirements/epic-project-task-ledger/_index.md`。
-## 三、base 依赖处理（项目若有 nexusops-base）
-```
-
-### 为什么错
-
-- **marketplace 插件是团队公共资产，装进哪个项目就该像为哪个项目而生**。文案写「提炼自 XX 项目」= 主动声明与某项目绑定：装到别的项目的用户看到无关项目名只会困惑；项目改名/下线，插件文案变死关联，还得回头清插件。
-- 来源归属对用户没有信息价值——用户要的是「这条规范管什么、何时触发」，不是「从哪提炼的」。**正确动作是整句删除，不是换词泛化**——「提炼自团队实践」同样无价值（「团队实践」不构成任何信息，句子还在占上下文）。溯源价值进 git commit message 与 `docs/topics/` 笔记（仓库文档层），不进插件文案。
-- 与反模式二分工：二管**行为层**硬编码项目业务名（prompt/脚本里写死 epic/story 文件名）；本条管**文案层**的项目来源归属与项目文档锚点——不写死行为，也会让插件显得「属于某个项目」。
-
-### 正例
-
-- 来源归属整句删除：正文直接从「本 skill 讲…怎么写」开始，不写从哪提炼——项目名、团队泛化都删。
-- 技术锚点指向自家插件/skill：「技术锚点见 `ainmm:ainmm-observation`」，不指向任何项目的文档库路径。
-- 条件关联用泛称保留价值：「项目若有团队 base 库」而非「项目若有 nexusops-base」——条件结构留着（存在则用、缺失跳过），具体库名不进插件。
-- 机器/环境专属配置示例不受限（承接反模式十仓库外路径豁免）：CRG yaml 示例里的 repo 清单、`.mcp.json` command 绝对路径——那是环境实情，不是项目归属。
-
-### 边界
-
-- 团队/组织名作语境合法（「nexusops 团队网络环境惯例」），但「提炼自 …」归属句式一律不出现。**外部开源/官方文档的借鉴引用只放插件 README**（尊重开源）：「借鉴 AINMM 框架」+文章链接、「流程借鉴 CodeBuddy」这类外部上游引用——**description（plugin.json/marketplace/SKILL.md frontmatter）不写**，描述是触发面，归属字样是纯污染。
-- `docs/` 参考文章（docs/references、第三方源码参考等本地资料）不在此列——参考资料本来就该如实标注来源。
-
----
-
-## 十三、skill 文档内嵌完整脚本（可执行逻辑该是文件不是文档段）
-
-### 反例
-
-````markdown
-### 四类文件判别脚本
-
-```bash
-python3 - <<'EOF'
-import re, pathlib
-d = pathlib.Path('src/main/resources/db/migration')
-（……40 行完整脚本……）
-EOF
-```
-````
-
-### 为什么错
-
-- reference 一加载，脚本全文跟着进上下文——每次调用都重复烧 token，而脚本本可以是磁盘上读一次就够的文件。
-- 脚本写文档里 = LLM 每次照文档现敲 heredoc，易抄错、无法单测、出参不稳定；逻辑改了文档跟着改，双份维护。
-- 脚本是**可执行资产**（可测试、可复用、出参可契约化），不是文档里的代码段。
-
-### 正例
-
-脚本落 skill 的 `scripts/`（随插件分发），文档只写**怎么调 + 出参长什么样 + 退出码**：
-
-````markdown
-### 四类文件判别
-
-```bash
-python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migration
-```
-
-- 出参：四段清单（版本化/Repeatable/callback/散落）+ `!! 版本冲突` 行
-- 退出码：0 正常 / 2 冲突需人工裁决
-````
-
-（实例：`java:flyway-consolidate` 的 `scripts/classify_migrations.py`、`scripts/touch_map.py`、`scripts/replay_verify.py`——文档三行，逻辑全在文件里。）
-
-### 边界
-
-- **模板即产物豁免**：代码段若「执行者是人拿去改、不是 agent 当场跑」（产物模板，如 devops `deploy-script-templates.md` 部署脚本、java 各 `-templates.md`、db 回滚脚本模板——参数占位、配纪律说明），可留文档；**agent 执行的流程脚本才落 `scripts/`**。判据一句话：谁执行——人适配 = 模板留文档，agent 跑 = 逻辑进脚本文件。
-- 收录插件（有 upstream.json）内容禁改，本条不适用。
-
----
-
-## 十四、必读内容强拆 reference（单场景 skill 为分而分）
-
-### 反例
-
-一个单用途 skill（一个场景、一条流程），SKILL.md 五步流程每步都写「详见 references/playbook.md」——而 playbook 装的是推导规则/命令/模板这类**不读就干不了活**的操作细节。
-
-### 为什么错
-
-- reference 的价值是**按需加载**：只有「部分触发场景才需要」的内容拆出去才省 token。必经路径的内容拆出去，AI 每次触发仍必读它——多一次 Read 往返 + 链接跳转间接层，总 token 反而更多，纯开销。
-- 「SKILL.md <500 行就拆 reference」是对反模式六的逆读误解：行数不是拆分依据，**条件性才是**。为分而分 = 假模块化。
-
-### 正例
-
-- 单场景 skill：流程 + 操作细节 + 命令 + 模板全在 SKILL.md 本体（总行数 <500 即可，如 `java:flyway-consolidate`）。
-- 真正适合 reference 的：条件性分支内容（多数触发用不到，如 a11y 的读屏走查只在深审模式用）、多场景各取所需的大规范（java-coding-style 按主题分文件按需读）。
-- 判据一句话：**这个文件会被每次触发都读吗？** 会 → 合并进本体；只有部分场景读 → 才值得 reference。
-
-### 边界
-
-- 与反模式六不矛盾：六管「全塞本体超 500 行」——超了拆的是**条件性细节**；本条管「必读细节也拆」。
-- scripts/ 不受本条影响（反模式十三）：脚本是磁盘资产不进上下文，与文档分合无关。
-
----
-
-## 十五、正文写死环境专属命令流水线（可变量进文档）
-
-### 反例
-
-```bash
-# SKILL.md 正文整段写死 MySQL 回放验证流水线
-docker run -d --name mig-replay-old -e MYSQL_ROOT_PASSWORD=replay -p 33061:3306 mysql:8.0
-docker exec mig-replay-old mysqldump --no-data --compact ... | grep -v 'AUTO_INCREMENT=' | sed ... > /tmp/old.sql
-diff /tmp/old.sql /tmp/new.sql && echo SCHEMA-EQUAL
-（……十几行 docker/mysqldump/sed 流水线……）
-```
-
-### 为什么错
-
-- 命令流水线是**环境可变量**：换 PG/Oracle、无 docker、端口被占，整段作废——写进每次必载的正文 = 大概率错误知识常驻上下文。
-- 十几行命令里不变的只有几行方法论（双库回放→dump→归一化→diff），命令本体占的 token 全是为可变量付的。
-
-### 正例
-
-不变量与可变量分离：**方法论（引擎无关）留正文**，可变执行参数化进 `scripts/`（引擎为参数），文档只写调用+出参+退出码；脚本不覆盖的引擎按方法论现生成命令。
-
-```bash
-python3 <skill目录>/scripts/replay_verify.py --engine mysql --old-dir <旧目录> --new-dir <新目录>
-```
-
-判据一句话：**这段命令在所有目标环境都成立吗？** 不成立 → 方法论与执行分离，别把可变量写进正文。（实例：`java:flyway-consolidate` 的 `replay_verify.py --engine mysql|pg`，正文 12 行替代原 40 行命令。）
-
-### 边界
-
-- 与十三分工：十三管形式（逻辑该是脚本文件不是文档段）；本条管内容（写死的流水线含环境可变量——即使已放进脚本，引擎等维度也必须参数化，不能写死）。
-- 与反模式十互补：十说仓库外/环境专属路径「绝对才是对的」——那指配置示例记录机器实情；本条管 skill 正文教条（skill 跨项目通用，正文只能装不变量）。
-- 参数化模板与单行示例豁免：`${VAR}` 占位的产物模板（devops 部署/Dockerfile 模板类）、带占位符的单行示例（`curl -s http://localhost:<port>` 健康探测）不是「写死流水线」——打击的是整段无可适配点的可执行流水线。
-
----
-
-## 十六、skill/agent 规定目录结构硬套自造体系（feature-first 反模式）
-
-### 反例
-
-```markdown
-# 某前端 skill 的目录组织段
-## 一、feature-based 组织
-
-按业务 feature 而非技术类型组织代码：feature 内自含其页面、组件、API、类型。
-src/features/<domain>/{pages,components,api.ts,types.ts}
-（并断言 views/ 是 Vue CLI 遗留、pages/ 是文件路由约定，都不是架构）
-```
-
-### 为什么错
-
-- **违反生态与框架约定**：Vue 项目页面惯例是 `views/`，React/TS 是 `pages/`；Umi（`src/pages/`）、Next（`app/`）、Nuxt（`pages/`）的路由目录是框架契约。插件硬推 `features/` = 在开发者心智和框架契约之外造第二套体系。
-- **两套域划分**：文件路由框架下路由目录本身就是页面边界，再建平行的 `src/features/` 树，路由与实现脱节，改一个业务要跨两棵树找。
-- **共享无处安放**：自造体系常把共享挤进 feature 内部或另开 `shared/`；而生态惯例本来就是「页面目录 + 顶层共享层（components/api/hooks/stores/utils）」——顶层共享目录是常规，不是缺陷。
-- **目录组织是项目特化**：通用 skill 只该给判定原则（页面放哪、共享何时提升），不能一刀切规定目录名；名字按生态/框架/项目现状定。
-- 实证：`project:new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
-
-### 正例
-
-页面按生态/框架约定放，页面专属就近、跨域共享才提顶层：
-
-```
-# Vue（Vite）
-src/views/<domain>/<Page>.vue
-src/views/<domain>/{components,api.ts,composables.ts,types.ts}   # 页面域私有
-src/{components,api,composables,stores,utils,types}/             # 跨域共享层
-
-# React/TS（Vite）
-src/pages/<domain>/<Page>.tsx
-src/pages/<domain>/{components,api.ts,hooks.ts,types.ts}         # 页面域私有
-src/{components,api,hooks,stores,utils,types}/                   # 跨域共享层
-```
-
-- 判定口诀：只有本业务域用 → 留页面域目录；≥2 个业务域共用 → 提顶层共享层。复用事后确认，不预判。
-- 文件路由框架（Umi `src/pages/`、Next `app/`、Nuxt `pages/`）沿用其路由目录，域名目录就地组织，不另建 `views/` / `features/` 并行体系。
-- 目录细节按项目既有（Grep 现状）；skill 只给原则与默认骨架，不发明体系。
-
-### 边界
-
-- 打击的是**通用 skill 硬推自造目录体系**，不是禁止按域组织。页面域目录内就近放私有代码（`views/<domain>/components/`）是生态常规，允许且推荐。
-- 框架/项目已有约定时跟随现状；只在无约定（Vite SPA 新建项目）时给默认骨架（Vue `views/`、React `pages/` + 顶层共享层）。
-- 与反模式二分工：二管业务名硬编码；本条管目录体系与生态/框架约定冲突。
-
----
-
-## 十七、文档堆料塞表格（monster cell / 索引层复述明细）
-
-> 本反模式管**仓库与插件的文档层**（根 README / 插件 README / marketplace.json 与 plugin.json description）：文档要简洁、切中要点、易阅读。与反模式十二分工：十二管文案里**不该出现什么**（来源归属/项目锚点），本条管**该装多少**——堆料本身也是反模式。
-
-### 反例
-
-```markdown
-| 插件 | agent | skills / references |
-| --- | --- | --- |
-| [java](plugins/java/) | （规范 skill + lint hook） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ …ref——控制流结构与分支密度：三轴复杂度预算（嵌套深度/圈复杂度/重复模式）+ 五手法（卫语句/提取降维/表驱动…））+ java-autoconfigure（…装配姿势三档（默认/惰性/@Enable）…）（……一格 2000+ 字，整份组件清单塞进一个表格 cell） |
-| [agile-dev](plugins/agile-dev/) | **交付命令**：/director（智能调度总入口：…升格全链门控——agent 嵌套调度子代理不可用…）/ /design（…质量五维含业务规则四查+规范质检…）…（一行塞一整条流水线说明，表格当文章写） |
-```
-
-（变体：说明列塞配置路径/规则清单/安装命令；表格中间插空行把一张表截成两截；cell 里堆「84 风格/192 配色/19 条规则」式数字明细；marketplace 描述写成千字组件清单。）
-
-### 为什么错
-
-- **表格是扫视结构**：每格 10 秒内读完才有意义。塞千字长文后列对齐失效、渲染成一堵字墙，读者「不知道咋看」——可读性成本直接转嫁给每个读者。
-- **索引层复述明细 = 双份真相源**：根 README cell 写一遍组件清单、插件 README 再写一遍，必漂移（增删不同步的实证已发生）。
-- **易变数字会腐烂**：规则条数/风格数/组件数堆在文档里，上游一升级全成错信息。
-
-### 正例
-
-**文档分层，索引层只做索引**：
-
-- `marketplace.json` / 根 README 插件列表：**一句话说明**（是什么 → 管什么 → 分工边界，≤150 字），点插件名跳插件 README 看明细。
-- **插件 README**：组件清单/配置格式/规则明细/安装——明细的承载层。
-- **SKILL.md / references**：方法论正文。
-
-```markdown
-| 插件 | 形态 | 说明 |
-| --- | --- | --- |
-| [java](plugins/java/) | skill + lint hook | Java 后端编码规范 skill 集：DDD 分层/校验/日志/…/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载 |
-```
-
-- **流程性内容用列表不用表格**：命令说明/步骤链路是线性文本，用列表小节分段读；表格只留给真正的多对象对照（如收录表「插件 | 上游 | 说明」）。
-- **表格里只放不腐烂的事实**：上游署名/license（收录表上游列）合法；易变数字明细沉到插件 README。
-- 长文档开头加**「怎么读这份文档」导航**（找插件/装更新/理解设计各跳哪节），胜过大段背景铺陈。
-
-### 判据
-
-一句话：**这个格子/这段话读者 10 秒能读完吗？** 读不完 → 明细下沉到对应 README、索引层放链接。写索引层时先问「读者在这里要做什么决定」——只服务「用哪个插件/怎么装」，服务不了的信息链出去。
-
----
-
-## 十八、插件内容混入暂缓/不确定/预研（讨论内容该进 docs/）
-
-### 反例
-
-```markdown
-# plugins/project/references/java.md
-## 五、Boot 4 迁移预研（暂缓，生态就绪再动）
-> 结论：当前基线留在 Boot 3.5.16……但 Knife4j 与部分按需依赖未跟上，迁移需专项排期。
-- 待生态就绪再动
-- RocketMQ 可能可用，需实测
-```
-
-```toml
-# 插件模板
-"pytest-bdd>=8.1,<9",   # 9.x 仍太新，暂不跟进
-"pytest-check>=2.10,<3", # 3.x 仍太新，暂不跟进
-```
-
-### 为什么错
-
-- **插件是分发给所有项目/agent 的执行依据，必须直接可信、可直接照做**。写「暂缓 / 待定 / 待实测 / 可能可用 / 仍太新」，执行者无法判断到底按什么做——到底是现在能用，还是不能用？
-- 这些是**团队讨论过程与决策理由**，会随讨论变化，写进插件就随插件版本分发、还容易和基线漂移（今天暂缓、明天启用，插件文档两处不同步）。
-- 与反模式十二（文案不写来源归属）同源：插件文案只对「使用者怎么用」负责，不对「我们讨论过什么」负责。
-
-### 正例
-
-**执行内容进插件，讨论内容进 `docs/`**：
-
-- 插件 reference 只写**选定基线 + 怎么用**。某项暂不升级就只写当前 pin，不加「暂不跟进」注释：`"pytest-bdd>=8.1,<9"`。
-- 兼容性预研、迁移路线、暂缓原因、EOL 时间线、候选替代方案 → `docs/topics/<主题>.md`（如 `docs/topics/java-boot4-migration-readiness.md`），并在 `docs/README.md` 索引登记。
-- 插件与 docs **不互相引用**：插件不链仓库内 docs（装到别的项目是死链），docs 可以引用插件基线作为「现状」。
-
-### 判据
-
-一句话：**这段话是执行者照着做的，还是团队讨论用的？** 执行 → 插件；讨论/不确定/待定 → `docs/`。插件里出现「暂缓 / 待确认 / 待实测 / 可能 / 预研」就该挪走。
-
----
-
-## Checklist（写/改 skill/agent 时对照）
-
-- [ ] 通用方法论 skill（java/react/pytest 等）不读项目本地 `.claude/rules/`（规则进自己 reference 或引用其他插件 skill）；agile-dev 编排入口（skill）/agent 读项目 rules 拿机制实例化（机制 rules 是唯一运行时真相源、不加载 ainmm-norms 骨架；存在则读、缺失如实标待确认，见反模式一例外条款）；项目文件作对照数据读（REVIEW.md 等，存在则读、方法论仍自包含）不属违反（判据见反模式一「对照数据 ≠ 方法论外包」）。
-- [ ] skill（含 references）不反向引用消费它的 agent/插件命令（引用方向单向：agent → skill，见反模式一硬规范）——「不要用于」边界指路指向 skill/插件名不指向具体 agent；分工说明只放插件 README / plugin.json description。
-- [ ] agent/command 引用 skill 用完整 `插件名:skill名`（禁裸插件名）；本 marketplace 已收录同源插件的用自家收录版；未收录的外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用（见反模式一「引用优先自家收录版」）。
-- [ ] skill/agent 不硬编码具体项目业务名（需求标识从参数传入，agent Grep 找项目源）。
-- [ ] skill description 含触发词 + 「不该触发」边界（两段式边界声明：该触发 / 不该触发，宁可漏触发不过度触发，见反模式八）。
-- [ ] 反模式/规范条目按 P0/P1/P2 分级（P0 拦截、P1 提醒、P2 review 建议），不全强校验（见反模式九）。
-- [ ] SKILL.md <500 行，细节移 references/。
-- [ ] hook 静默 exit 0，诊断移独立 command。
-- [ ] 同名 agent 跨插件不删，靠命名空间区分。
-- [ ] 交付链用入口 command 编排（主会话调 Agent），不用 workflow 脚本（见反模式四）；纯手动入口用 command，需要模型/流程加载的用 skill。
-- [ ] 产文档的 agent/command（spec/审查报告/memory/知识文档）写明「引用项目内文件一律相对项目根，禁绝对路径」，仓库外/环境专属路径不受限（见反模式十）。
-- [ ] 新 skill 落地接线检查：交付链角色要用的纪律进消费 agent 装配清单（必载/按需 + 触发判定），纪律类同步审查门对照条目；经核心 skill 索引中继 ≤ 一跳；纯工具/直驱型不接（判定见反模式十一）。
-- [ ] 插件文案（plugin.json description / 插件 README / SKILL.md / references）无来源归属句（「提炼自 …」项目名与团队泛化都整句删）、无项目文档锚点（「技术锚点见 XX 项目 docs」）、无项目专属库名（条件关联用「团队 base 库」泛称）；外部开源借鉴引用保留在 README（尊重开源）；环境配置示例不受限（见反模式十二）。
-- [ ] reference 不内嵌完整脚本——可执行逻辑落 skill `scripts/` 文件（随插件分发），文档只写调用方式+出参+退出码（见反模式十三）。
-- [ ] reference 只收条件性按需内容——每次触发必读的内容留 SKILL.md 本体（单场景 skill 不拆 reference），判据是条件性不是行数，不为分而分（见反模式十四）。
-- [ ] 正文不写死环境专属命令流水线（引擎/工具可变）——不变量方法论留正文，可变执行参数化进 scripts/（引擎为参数），文档只写调用+出参+退出码（见反模式十五）。
-- [ ] 规定目录结构时跟随生态/框架约定（Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录），不硬推 `features/` 等自造体系；页面专属代码就近、跨域共享才提顶层（见反模式十六）。
-- [ ] 文档索引层（根 README 插件列表 / marketplace 与 plugin.json description）一句话说明 ≤150 字，表格只做索引不塞明细（单格 10 秒读不完即 monster cell）；流程性内容用列表不用表格；明细沉插件 README，表格只放不腐烂事实（上游署名/license）（见反模式十七）。
-- [ ] 插件内容直接可信可用：无「暂缓 / 待定 / 待实测 / 预研 / EOL 讨论」等不确定表述；暂不升级只写当前 pin 不加注释，讨论与迁移路线落 `docs/topics/`（见反模式十八）。
+**完整判例**：[`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md) —— 每条的反例 / 为什么错 / 正例 / 边界成对给出；改具体条目前必读。
