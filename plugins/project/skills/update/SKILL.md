@@ -1,6 +1,6 @@
 ---
 name: update
-description: 存量项目对团队标准的对账与补齐——扫描现状逐项对表（版本漂移/必配缺失/骨架缺口），三分类处置（缺→补 / 漂→问 / 按需→跳），确认后补齐并冒烟复验。当用户要「检查项目配置、对表标准、补齐配置、配置体检、缺依赖/缺配置、版本落后要不要升、技术栈对齐标准」时使用。 不要用于：从零初始化项目（查 project:new）、换栈迁移的实施（antd→element-plus / 换 DB 这类改存量代码的迁移不自动做——本 skill 只识别偏离并问用户，实施按规模走 architect / /agile-dev:director 或先改插件基线）、AI 上下文对账（/ainmm:update）、CRG 图谱对账（/code-review-graph:update）。
+description: 存量项目对团队标准的对账与补齐——扫描现状逐项对表（版本漂移/必配缺失/骨架缺口），三分类处置（缺→补 / 漂→问 / 按需→跳），确认后补齐并冒烟复验。当用户要「检查项目配置、对表标准、补齐配置、配置体检、缺依赖/缺配置、版本落后要不要升、技术栈对齐标准」时使用。 不要用于：从零初始化项目（查 project:new）、换栈迁移的实施（antd→element-plus / 换 DB 这类改存量代码的迁移不自动做——本 skill 只识别偏离并问用户，实施按规模走 architect / /agile-dev:director 或先改插件基线）、AI 上下文对账（/ainmm:update）、CRG 图谱对账（/ainmm:update 的 crg 类或 /code-review-graph:setup）。
 ---
 
 # update —— 存量项目对表补齐

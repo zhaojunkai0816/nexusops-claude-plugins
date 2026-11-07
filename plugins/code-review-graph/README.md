@@ -41,26 +41,22 @@ git commit <某子仓库> → post-commit hook
   - **反馈全在面板内，不弹 toast 不进会话流**：点击瞬间按钮转 dim「更新中… / 建图中… / 接入中…」态（「立即检查」转「检查中…」），命令输出落面板**底部输出区**（跨刷新留存；标题 `✓` 绿 / `exit N` 红，超 12 行标截尾提示，[清空] 可清），操作后视图/状态行联动刷新——CLI 跑几秒到几十秒期间不再「点了像没点」。
   - **纪律**：动作必须**显式点击**才执行（onPress 不顺手干别的）；同仓操作进行中连点只执行一次（护栏，按钮处于「…中…」态即提示）；手动更新是用户意图，不受自动更新「同一 HEAD 只试一次」护栏限制。底部图例与仓库行同色编码（绿/黄/红/灰）。
 - **查询结果附着标注**（1.6.0 起）：Claude 调 CRG MCP 工具查图谱时若**目标仓落后/未建/已变基**，在结果块现场追加警示行 + [立即更新/建图/重建]（`tool.call` 记 tool_use_id→repo_root 映射、`ToolResult` 按 id 归仓，引擎原渲染原样保留）——防「拿过期图谱结论改代码」的静默错误，按钮就在信息被消费的地方。目标仓健康/非守护仓 → 直通零噪音。
-- **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 状态行落回手动提示（`/code-review-graph:update`）。同一 HEAD 只自动尝试一次，不重复烧。
+- **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 状态行落回手动提示（`/crg` 面板，仓库行 [更新]/[重建] 一键修）。同一 HEAD 只自动尝试一次，不重复烧。
 - **静默边界**：未配置 / 未启用 → 状态行与面板数据静默清空；未建图在状态行给一行接入指引、面板标注 `未建图` 行，结构性诊断仍走 `/code-review-graph:doctor`。一切失败静默，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
 
 ## 入口 command（手动触发）
 
-插件提供三个编排入口 command（仅用户 `/` 显式触发，Claude 不自动调），在 Claude Code 对话里输入即可：
+插件提供两个编排入口 command（仅用户 `/` 显式触发，Claude 不自动调），在 Claude Code 对话里输入即可：
 
 ### `/code-review-graph:setup` —— 首次接入一键建图
 
 读项目 `.claude/code-review-graph.yaml`，对每个子仓库执行 `register` + `build`，再装 git post-commit hook（调 `install-git-hooks.sh`）+ 项目 `.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 调用免弹窗——缺这步 agent 试一次被拒就回退 Grep/Read），验证图谱非空 / hook 已装 / 白名单已加。新项目第一次用 CRG 跑这个，避免漏步导致图谱空覆盖。假设全部仓库都没建图，全量 build。
 
-### `/code-review-graph:update` —— 配置变更后同步（幂等）
-
-改完 `.claude/code-review-graph.yaml`（加/删/改 repos 列表、改路径、改 mode）后跑这个。比对当前配置与已接入状态，把每个仓库归到三态：已就绪（跳过）/ 部分就绪（只补缺的步骤）/ 全新（完整三步）。只补差，已就绪的仓库不重 build，避免对 Java 多模块无谓的全量重建。配置里删除的仓库不自动清理（可能别的项目用），只列出提示用户确认。
-
 ### `/code-review-graph:doctor` —— 一键诊断
 
 逐项检查 配置就绪 / 子仓库已注册 / 图谱非空 / git hook 已装 四项，输出 ✅/❌ 表 + 修复建议。图谱异常时跑这个定位问题。
 
-> 三个入口都是只读 + 按提示执行，不会动其他项目的已注册仓库。
+> 两个入口都是只读 + 按提示执行，不会动其他项目的已注册仓库。配置变更（加仓）的幂等补差由 `/crg` 面板「接入并建图」与手册 skill「接入自理」工作流覆盖。
 
 ## 配置
 
@@ -124,7 +120,7 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 ```
 
-安装器读 `.claude/code-review-graph.yaml`，列出将装的仓库清单等 y/n 确认后，把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行权限。幂等——重复跑覆盖为最新版本，只碰配置内仓库，不动其他项目。`/code-review-graph:setup` 与 `/code-review-graph:update` 调用时传 `--yes` 跳过确认（非交互场景）。
+安装器读 `.claude/code-review-graph.yaml`，列出将装的仓库清单等 y/n 确认后，把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行权限。幂等——重复跑覆盖为最新版本，只碰配置内仓库，不动其他项目。`/code-review-graph:setup` 调用时传 `--yes` 跳过确认（非交互场景）。
 
 ## MCP 工具使用（写入端 vs 读取端分离）
 
@@ -191,11 +187,11 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 
 ### Q6: 新仓库怎么加入？
 
-三步走（缺一不可）：① `code-review-graph register <path> --alias <name>`（写注册表）→ ② `cd <path> && code-review-graph build`（建图）→ ③ 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook。或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build） / `/code-review-graph:update`（配置变更后幂等同步）。
+三步走（缺一不可）：① `code-review-graph register <path> --alias <name>`（写注册表）→ ② `cd <path> && code-review-graph build`（建图）→ ③ 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook。或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build）；已接入工作区加仓用 `/crg` 面板「接入并建图」一键（register + build + 写进配置）。
 
 ### Q7: 项目跑过上游 `code-review-graph install`，留下重复东西怎么办？
 
-上游 `install` 会写：`.claude/settings.json` 的 PostToolUse/SessionStart hooks（与本插件 git post-commit 机制**重复更新**，建议移除）、`.claude/skills/` 4 个英文 skill（与本插件手册 skill 重复，可删）、git pre-commit 风险摘要 hook（可删）、`.mcp.json` 条目（保留，但 command 须绝对路径）。一键清理：`code-review-graph uninstall --platform claude-code`（2.3.8+，保留图谱数据），再跑 `/code-review-graph:update` 补回我们的 hook。详见手册 skill 的 `references/cli-and-faq.md` Q5。
+上游 `install` 会写：`.claude/settings.json` 的 PostToolUse/SessionStart hooks（与本插件 git post-commit 机制**重复更新**，建议移除）、`.claude/skills/` 4 个英文 skill（与本插件手册 skill 重复，可删）、git pre-commit 风险摘要 hook（可删）、`.mcp.json` 条目（保留，但 command 须绝对路径）。一键清理：`code-review-graph uninstall --platform claude-code`（2.3.8+，保留图谱数据），再跑安装器补回我们的 hook（`install-git-hooks.sh`，见「安装」节）。详见手册 skill 的 `references/cli-and-faq.md` Q5。
 
 ## 设计要点
 

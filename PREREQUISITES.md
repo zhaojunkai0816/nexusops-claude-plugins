@@ -47,7 +47,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 
 - CLI：`uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`；团队既有装法是 `uvx code-review-graph` 直跑）。
 - 配置解析：系统 `python3` + `pyyaml`。
-- 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`，配置变更跑 `/code-review-graph:update`。
+- 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`（后续加仓可用 `/crg` 面板「接入并建图」一键）。
 - 可选语义检索：`pip install "code-review-graph[embeddings]"`（或配云 provider 环境变量）。
 - mod 图谱守护：Claude Code 版本见第 0 节。
 

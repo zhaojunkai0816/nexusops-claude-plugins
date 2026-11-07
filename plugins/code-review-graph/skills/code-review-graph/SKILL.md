@@ -68,7 +68,7 @@ MCP 是 agent 的读取端；CLI 另有三类用途：①建图维护（`build`/
 1. **CLI 未装** → 自行安装：`uv tool install code-review-graph`（无 uv 则 `pip install --user code-review-graph`），装完 `which code-review-graph` 确认。
 2. **`.mcp.json` 无条目** → 自行最小 merge：只加 `mcpServers.code-review-graph`，不动其他条目；**command 必须写绝对路径**（`"$(which uvx)"` 解析结果，如 `/Users/<user>/.local/bin/uvx`）——GUI 应用 spawn MCP server 时 PATH 不含 `~/.local/bin`/nvm bin，裸写 `uvx`/`npx` 会**静默起不来**（0 工具、无报错，历史实测踩坑）。同时同步 **`.mcp.json.example` 样板进 git**（团队成员照抄，command 放绝对路径占位符）并确认 `.gitignore` 排除 `.mcp.json`。改完 MCP 配置须重载会话才生效。**同项目 `.claude/settings.json` 的 `permissions.allow` 追加 `"mcp__code-review-graph"`**（python3 最小 merge，server 级一条放行全部图谱工具）——缺这步 subagent（后台/并行）调 CRG 的权限提示无法交互确认会被拒，agent 试一次就回退 Grep/Read，图谱形同虚设。
 3. **register + build 各仓**（两步独立，register 只写注册表不建图；空库必须 build，update 建不了空图）：`code-review-graph register <path>` → `code-review-graph build --repo <path>`；多仓工作区每仓都做。
-4. **git post-commit hook**：本会话有本插件命令时直接执行 `/code-review-graph:update`（幂等补全注册/建图/hook）；拿不到插件安装器则手动写 hook 脚本（内容见 [references/workflows.md](references/workflows.md) 附录）。
+4. **git post-commit hook**：跑插件安装器 `bash <插件根>/hooks/scripts/install-git-hooks.sh --yes`（幂等，读项目 `.claude/code-review-graph.yaml` 逐仓装；插件根 = 本 skill 目录上两级）；拿不到安装器则手动写 hook 脚本（内容见 [references/workflows.md](references/workflows.md) 附录）；用户手动入口为 `/code-review-graph:setup`。
 5. **验证**：`list_graph_stats_tool(repo_root=<绝对路径>)` 节点 >0、语言正确；MCP 配置是新加的提醒用户重开会话。
 
 用户**不确认** → 降级：Grep/Read 正常干活，不再纠缠。

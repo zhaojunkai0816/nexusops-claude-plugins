@@ -86,7 +86,7 @@ code-review-graph serve [--http] [--tools ...]   # MCP server 本体；项目侧
 
 ### Q5: 项目跑过上游 `code-review-graph install`，怎么清理？
 
-`install` 写了 4 样：`.mcp.json` 条目（保留，检查 command 是绝对路径）；`.claude/settings.json` 的 PostToolUse/SessionStart hooks（**建议移除**——与 git post-commit 双机制重复 update，SessionStart 每次开会对全仓跑 status）；`.claude/skills/` 4 个英文 skill（explore-codebase/review-changes/debug-issue/refactor-safely，**可删**——本插件手册 skill 是超集）；git pre-commit hook 带 `# >>> code-review-graph pre-commit hook >>>` 标记块（可删）。一键：`code-review-graph uninstall --platform claude-code`（2.3.8+，只解绑该平台配置、保留图谱数据与其他平台），再补跑我们的 hook 安装（`/code-review-graph:update`）。
+`install` 写了 4 样：`.mcp.json` 条目（保留，检查 command 是绝对路径）；`.claude/settings.json` 的 PostToolUse/SessionStart hooks（**建议移除**——与 git post-commit 双机制重复 update，SessionStart 每次开会对全仓跑 status）；`.claude/skills/` 4 个英文 skill（explore-codebase/review-changes/debug-issue/refactor-safely，**可删**——本插件手册 skill 是超集）；git pre-commit hook 带 `# >>> code-review-graph pre-commit hook >>>` 标记块（可删）。一键：`code-review-graph uninstall --platform claude-code`（2.3.8+，只解绑该平台配置、保留图谱数据与其他平台），再补跑我们的 hook 安装（`hooks/scripts/install-git-hooks.sh`，见插件 README「安装」节）。
 
 ### Q6: daemon status 显示不对 / 想确认 daemon 状态？
 

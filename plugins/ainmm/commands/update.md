@@ -1,5 +1,5 @@
 ---
-description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:update）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
+description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:setup）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
 argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
@@ -85,7 +85,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是绝对路径**（裸 `uvx`/`npx` 会静默 0 工具——GUI spawn 的 PATH 不含 `~/.local/bin`）；`.mcp.json.example` 样板与之一致；`.gitignore` 排除 `.mcp.json`。
 - **AGENTS.md「代码探索」段在位**：接入项目 AGENTS.md 应含该段（缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）；`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与实际仓清单一致（新仓入配置后 yaml 补行；仓外参考仓路径在 workspace.local KEY）。**存量 rule 迁移**：`.claude/rules/code-exploration.md` 存在（旧版产物）→ 提议迁移——repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），用户确认后执行。
 
-**修正动作**：注册/建图/hook 类漂移 → 指引用户跑 `/code-review-graph:update`（幂等三态补全，该入口仅手动触发，不在此重复其逻辑）；yaml/.mcp.json/example/AGENTS.md 段的补改 → **用户确认后落盘**（沿 rules 确认红线）；AGENTS.md 代码探索段与 yaml 速查机械同步可自动修（同 docs 落点对账待遇）；存量 `.claude/rules/code-exploration.md` 迁移确认后执行。
+**修正动作**：注册/建图/hook 类漂移 → 按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；已就绪仓会全量重 build）；yaml/.mcp.json/example/AGENTS.md 段的补改 → **用户确认后落盘**（沿 rules 确认红线）；AGENTS.md 代码探索段与 yaml 速查机械同步可自动修（同 docs 落点对账待遇）；存量 `.claude/rules/code-exploration.md` 迁移确认后执行。
 
 ##### docs
 
@@ -180,7 +180,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。
 - **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」。
 - **claude**（确认后删）：CLAUDE.md 合并退役——独有通用内容并入 AGENTS.md、Claude Code 专属移 `.claude/rules/`，然后删文件。不新建、不保留任何形态。
-- **crg**（列清单 + 指引）：漂移项指引用户跑 `/code-review-graph:update`（该入口仅手动触发；插件未启用按 `code-review-graph:code-review-graph` skill「接入自理」）；`.mcp.json` / example / 配置 yaml 的补改，确认后落盘。
+- **crg**（列清单 + 指引）：漂移项按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；逐仓增量修走 `/crg` 面板）；`.mcp.json` / example / 配置 yaml 的补改，确认后落盘。
 - **observation**（确认后执行）：旧版项目级观测 hooks 条目移除（双采会重复计数；改 settings.json 前确认）；全局台账归档只提示，不删历史。
 
 **插件 reference（只体检 ainmm 自己的文档）**

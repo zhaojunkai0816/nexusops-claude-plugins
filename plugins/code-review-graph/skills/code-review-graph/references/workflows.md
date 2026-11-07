@@ -37,8 +37,8 @@
 
    多仓工作区（sibling 多 git 仓）**每仓都做**；图谱各自在 `<子仓>/.code-review-graph/graph.db`。
 4. **装 git post-commit hook**（此后提交即自动增量更新，团队不用 daemon/PostToolUse）：
-   - 本会话有本插件命令 → 直接执行 `/code-review-graph:update`（幂等：已就绪跳过/部分补缺/全新三步，含装 hook）；或用户手动跑它。
-   - 拿不到插件命令 → 直接拷 hook 脚本：与本 skill 同插件，本 skill 目录**上两级**即插件根，`<插件根>/hooks/scripts/crg-git-post-commit.sh` 拷到各仓 `.git/hooks/post-commit` 并 `chmod +x`。
+   - 跑插件安装器：与本 skill 同插件，本 skill 目录**上两级**即插件根，`bash <插件根>/hooks/scripts/install-git-hooks.sh --yes`（幂等，读项目 `.claude/code-review-graph.yaml` 逐仓装；用户手动入口 `/code-review-graph:setup`）。
+   - 拿不到安装器 → 直接拷 hook 脚本：`<插件根>/hooks/scripts/crg-git-post-commit.sh` 拷到各仓 `.git/hooks/post-commit` 并 `chmod +x`。
 5. **验证**（全过才算接入成功）：每仓 `list_graph_stats_tool(repo_root=<绝对路径>)` 节点 >0、语言正确；`.mcp.json` 是本次新加的 → 提醒用户**重开会话/重载 MCP**（配置不热生效）。末尾给用户一张表：每仓路径/文件数/节点数/语言 + hook 状态。
 
 ### 日常维护

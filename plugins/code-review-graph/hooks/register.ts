@@ -49,8 +49,8 @@ export const CONFIG_PATH = '.claude/code-review-graph.yaml'
 /** 面板窗格 id（$/crg 命令开） */
 const PANE_ID = 'crg-graph'
 
-/** 状态行尾的手动兜底指引 */
-const MANUAL_HINT = '手动: /code-review-graph:update'
+/** 状态行尾的手动兜底指引（/crg 面板：仓库行 [更新]/[建图]/[重建] 一键修） */
+const MANUAL_HINT = '手动: /crg 面板'
 
 // python3 + pyyaml 解析配置（仓库规范：复杂配置不做手写 YAML 解析）。
 // 配置路径经 argv 传入，python 子进程继承会话 cwd（process.run 默认），

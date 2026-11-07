@@ -30,7 +30,7 @@ nexusops-plugins/
 
 ## 架构：三层设计（对应端到端交付 2.0）
 
-- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:update`/`:doctor` 入口 command（手动触发） + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
+- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:doctor` 入口 command（手动触发） + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / autotest（pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合） / performance（跨栈通用：k6 负载 + 前端 Lighthouse CI + 判定与基线；栈专项取证分布在各栈插件） / code-review / tdd / product-design / jacoco（覆盖率采集专项） / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
 - **敏捷交付入口（`agile-dev`）**：入口 command 编排（design/director/quick，均手动触发；技术链并入 director——2026-11-05 起 dev 入口退役；quick 为主会话直做小改动）调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
@@ -44,7 +44,7 @@ nexusops-plugins/
 | skill 型 | 主动调用、模型语义加载/可被流程程序化调用 | `skills/<name>/SKILL.md` + `references/` |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/director/quick · ainmm initialize/update/reorg · CRG setup/update/doctor。command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map）。
+> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/director/quick · ainmm initialize/update/reorg · CRG setup/doctor。command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map）。
 
 - **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint` / `allowed-tools`。
 - **command frontmatter**：`description` / `argument-hint` / `allowed-tools`（文件名即命令名，无 `name`；command 本身仅 `/` 手动触发，无需 `disable-model-invocation`）。

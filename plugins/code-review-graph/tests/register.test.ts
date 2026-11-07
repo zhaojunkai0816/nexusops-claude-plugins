@@ -276,11 +276,11 @@ describe('register', () => {
   test('statusLineOf：落后三模式；健康常亮；多仓计数；未建图给接入指引；未配置清行', () => {
     expect(statusLineOf([], undefined, false)).toBe(undefined)
     const stale = [view({ behind: 3 })]
-    expect(statusLineOf(stale, 'manual', true)).toMatch('图谱落后 3 commits · 更新: /code-review-graph:update')
+    expect(statusLineOf(stale, 'manual', true)).toMatch('图谱落后 3 commits · 更新: /crg 面板')
     expect(statusLineOf(stale, 'updating', true)).toBe('图谱落后 3 commits · 自动更新中')
-    expect(statusLineOf(stale, 'fallback', true)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /code-review-graph:update')
+    expect(statusLineOf(stale, 'fallback', true)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /crg 面板')
     expect(statusLineOf([view({ behind: 'diverged' })], 'fallback', true)).toBe(
-      '图谱在旧提交（已变基） · 自动更新未追平，手动: /code-review-graph:update',
+      '图谱在旧提交（已变基） · 自动更新未追平，手动: /crg 面板',
     )
     expect(statusLineOf([view({ behind: 0 })], undefined, true)).toBe('图谱新鲜')
     expect(
@@ -305,7 +305,7 @@ describe('register', () => {
     ])
     expect(rowTextsOf(view({ behind: 'diverged' }))).toEqual([
       '✕ app  已变基',
-      `  在旧提交 · 手动: /code-review-graph:update`,
+      `  在旧提交 · 手动: /crg 面板`,
     ])
     expect(rowTextsOf(view({ behind: 'unbuilt' }))).toEqual([
       '○ app  未建图',
@@ -371,7 +371,7 @@ describe('register', () => {
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
-    expect(statuses.at(-1)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /code-review-graph:update')
+    expect(statuses.at(-1)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /crg 面板')
     expect(updates).toHaveLength(1)
 
     await clock.advance(CHECK_INTERVAL_MS) // 同一 head：不再重试
@@ -395,7 +395,7 @@ describe('register', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     expect(updates).toEqual([])
-    expect(statuses.at(-1)).toBe('图谱落后 3 commits · 更新: /code-review-graph:update')
+    expect(statuses.at(-1)).toBe('图谱落后 3 commits · 更新: /crg 面板')
   })
 
   test('git 提交后去抖即时刷新（不等周期）', async ($, on) => {
@@ -456,7 +456,7 @@ describe('register', () => {
 
     expect(updates.map(u => u.repo)).toEqual(['/work/repo-a', '/work/repo-b'])
     expect(statuses).toContain('图谱落后： repo-a 在旧提交、repo-b 落后 7 commits · 自动更新中')
-    expect(statuses.at(-1)).toBe('图谱在旧提交（已变基） · 自动更新未追平，手动: /code-review-graph:update')
+    expect(statuses.at(-1)).toBe('图谱在旧提交（已变基） · 自动更新未追平，手动: /crg 面板')
   })
 
   test('/crg 开面板（焦点+记住偏好）', async ($, on) => {
