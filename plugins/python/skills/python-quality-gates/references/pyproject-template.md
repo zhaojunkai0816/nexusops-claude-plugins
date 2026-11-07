@@ -75,7 +75,7 @@ ignore = [
     "S104",   # 服务监听 0.0.0.0 是容器部署正常形态
     "TRY003", # 要求把长错误消息移进异常类，对业务错误码体系噪音大
     "RUF001", "RUF002", "RUF003", # 中文文档与注释使用全角标点，属预期
-    "D415",   # 中文 docstring 以「。」结尾，ASCII 标点规则不适用
+    "D400", "D415", # 只认 ASCII 句点，中文「。」一律误报（D400 现靠 google convention 关闭，显式 ignore 防上游行为翻转）
     "D105", "D107", # 魔术方法与 __init__ 的说明写在类 docstring 里，不单独要求
 ]
 
@@ -83,8 +83,14 @@ ignore = [
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
+# 测试目录宽条目（含 conftest.py 与 helper 模块）：S 码豁免
 "tests/**" = ["S101", "S105", "S106"]
 "unit_tests/**" = ["S101", "S105", "S106"]
+# 测试模块窄条目（ruff 对多个匹配 glob 取并集）：再豁免 D102/D103——测试函数/方法名即规格，
+# 不逼 docstring（同 Java 注释门 C4 测试分级豁免口径）。D100/D101 保留（模块/类一行说明这套测什么域）；
+# conftest.py 与 helper 模块不在窄 glob 内，fixture/builder 仍要 docstring。
+"tests/**/test_*.py" = ["S101", "S105", "S106", "D102", "D103"]
+"unit_tests/**/test_*.py" = ["S101", "S105", "S106", "D102", "D103"]
 # 若额外启用 PLR 规则族，测试目录再补 "PLR2004"（断言里的魔法值）
 "migrations/**" = ["E501", "N999", "S608", "UP"]
 "**/deps.py" = ["B008"]

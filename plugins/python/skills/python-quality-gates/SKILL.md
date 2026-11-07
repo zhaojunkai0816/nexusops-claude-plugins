@@ -63,11 +63,12 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 必须配的 per-file-ignores（否则会误报，反而逼人全局关规则）：
 
 - 测试目录：`S101`（pytest 用 assert）、`PLR2004`（断言里的魔法值）。
+- 测试模块（`test_*.py`）：`D102` / `D103`——测试函数/方法名即规格，不逼 docstring（与 Java 注释门测试分级豁免同口径）；`D100` / `D101` 保留（模块/类一行说明），`conftest.py` 与测试 helper 模块不豁免（fixture/builder 仍要 docstring）。
 - FastAPI 依赖注入文件：`B008`（`Depends()` 默认参数是框架用法，不是 bug）。
 - 迁移目录（`migrations/`）：`E501`、`N999`、`S608` 等生成代码规则。
 - 包标记 `__init__.py`：`D104`（仅作目录标记，不要求包级 docstring）。
 
-**`D`（docstring）默认开**：模块 / 类 / 公开函数与方法必须有 docstring（注释门）；中文项目配 `[tool.ruff.lint.pydocstyle] convention = "google"`，并 ignore `D415`（中文以「。」结尾）+ `D105` / `D107`（魔术方法与 `__init__` 说明并入类 docstring）+ `RUF001/002/003`（全角标点属预期），`__init__.py` 豁免 `D104`。**`ANN`（全量注解）不默认开**：mypy strict 已覆盖类型，ANN 噪音大。
+**`D`（docstring）默认开**：模块 / 类 / 公开函数与方法必须有 docstring（注释门）；中文项目配 `[tool.ruff.lint.pydocstyle] convention = "google"`，并 ignore `D400` / `D415`（二者只认 ASCII 句点，中文「。」结尾一律误报）+ `D105` / `D107`（魔术方法与 `__init__` 说明并入类 docstring）+ `RUF001/002/003`（全角标点属预期），`__init__.py` 豁免 `D104`；测试模块（`test_*.py`）豁免 `D102` / `D103`（测试函数名即规格）。**`ANN`（全量注解）不默认开**：mypy strict 已覆盖类型，ANN 噪音大。
 
 ## 四、mypy strict
 

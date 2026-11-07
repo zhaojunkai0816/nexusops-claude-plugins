@@ -49,9 +49,9 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 3.5 + MyBatis-Pl
 
 ## 三、注释门（必配，构建期强制）
 
-- 根目录落 `checkstyle-comments.xml`：从 `java:java-coding-style` 的 `references/checkstyle-comments.xml` **原样拷贝**，禁现场改规则；C1–C12 条文与 S1–S6 语义项见同 skill 的 `references/java-comment-standard.md`。
+- 根目录落 `checkstyle-comments.xml` + `checkstyle-suppressions.xml`：从 `java:java-coding-style` 的 `references/` **原样拷贝**（同目录两件），禁现场改规则；C1–C12 条文、测试分级豁免与 S1–S6 语义项见同 skill 的 `references/java-comment-standard.md`。
 - 根 pom 绑 `maven-checkstyle-plugin` 3.6.0 到 `validate` 阶段：`configLocation` 指根配置、`includeTestSourceDirectory=true`、`failOnViolation=true`、`violationSeverity=warning`；完整 pom 片段照 `java:java-coding-style` 的 `references/java-comment-standard.md` 四、接入。
-- 通过标准：`mvn validate` / `mvn compile` 注释门零违规（含测试源码）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。
+- 通过标准：`mvn validate` / `mvn compile` 注释门零违规（测试源码分级豁免——豁免仪式项，保留类级说明与格式纪律）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。
 
 ## 四、按需依赖（用到才引）
 > 只列公共开源依赖，团队自研 base 模块不在本标准。用到才引、用到才进 properties，禁全量预铺。钉版为团队验证过的口径（与团队 base 库版本口径对齐）。
@@ -93,7 +93,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 3.5 + MyBatis-Pl
 - [ ] Boot starter-parent 3.5.16，版本集中根 pom properties。
 - [ ] 五模块齐（common 第一天建），pom 依赖方向 infra→domain 无环。
 - [ ] MyBatis-Plus 两件套 / MapStruct 两件套 / PG 驱动 / Flyway 两件套 / Knife4j+Swagger Annotations 齐。
-- [ ] 注释门齐：根 `checkstyle-comments.xml` 原样拷贝 + pom 绑 `validate`（`failOnViolation=true`、`includeTestSourceDirectory=true`），`mvn validate` 零违规。
+- [ ] 注释门齐：根 `checkstyle-comments.xml` + `checkstyle-suppressions.xml` 原样拷贝 + pom 绑 `validate`（`failOnViolation=true`、`includeTestSourceDirectory=true`），`mvn validate` 零违规。
 - [ ] web 模块 starter-web/validation/json/aop/actuator + prometheus 指标 + health 探活。
 - [ ] 按需依赖不预铺：表内项用到才引、才进 properties。
 - [ ] db/migration 起步 V1 建表 + V2 种子。

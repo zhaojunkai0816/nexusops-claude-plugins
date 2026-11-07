@@ -13,10 +13,21 @@
   C8     禁行尾注释
   C9-C11 Javadoc 内容：摘句成句、块标签前空行、标签描述非空
   C12    public / protected 方法的 Javadoc 必须含 @param / @return
+
+  测试源码分级豁免：C2/C3/C12 由 checkstyle-suppressions.xml 按 src/test/java
+  路径豁免；C4 测试生命周期注解方法（@Test 等，方法名即规格）由下方
+  allowedAnnotations 豁免，helper/fixture 仍要求一句话说明；C1 类级 Javadoc
+  与 C7-C11 格式纪律测试仍查。条文与理由见 java-comment-standard.md。
 -->
 <module name="Checker">
     <property name="charset" value="UTF-8"/>
     <property name="fileExtensions" value="java"/>
+
+    <!-- 测试源码分级豁免（C2 @author / C3 @date / C12 @param、@return）；文件缺失时按未豁免全量执行 -->
+    <module name="SuppressionFilter">
+        <property name="file" value="${config_loc}/checkstyle-suppressions.xml"/>
+        <property name="optional" value="true"/>
+    </module>
 
     <module name="TreeWalker">
         <!-- C1-C3 -->
@@ -35,10 +46,10 @@
             <property name="tokens" value="CLASS_DEF,INTERFACE_DEF,ENUM_DEF,RECORD_DEF"/>
         </module>
 
-        <!-- C4 -->
+        <!-- C4（测试生命周期注解方法豁免——方法名即规格，helper/fixture 仍要一句话说明） -->
         <module name="MissingJavadocMethod">
             <property name="scope" value="private"/>
-            <property name="allowedAnnotations" value="Override"/>
+            <property name="allowedAnnotations" value="Override,Test,Before,After,BeforeClass,AfterClass,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,RepeatedTest"/>
         </module>
 
         <!-- C12 public / protected 方法的 Javadoc 必须含 @param / @return -->

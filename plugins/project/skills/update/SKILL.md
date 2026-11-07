@@ -44,7 +44,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **JDK 17/21 → 25**：根 pom `<java.version>25</java.version>`、maven-compiler `release` 25、CI 镜像、运行时 `eclipse-temurin:25-jre(-alpine)` 同步。
 - **Boot 3.x → 3.5.16**（starter-parent）。**当前基线是 Boot 3，不迁 Boot 4**。
 - **依赖**：MyBatis-Plus `3.5.18`（boot3 starter）、Flyway `11.20.3`（PG 连引 `flyway-database-postgresql`）、JaCoCo `0.8.13`、java-jwt `4.5.0`、easyexcel `4.0.3`、redisson `3.52.0`、resilience4j `2.3.0`、bcprov `1.80`、rocketmq starter `2.3.6`、Spring Cloud `2025.0.3`；Knife4j `4.5.0` + swagger-annotations `2.2.19`。
-- **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/checkstyle-comments.xml` 原样拷贝 + 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）；补齐后 `mvn validate` 零违规。
+- **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` / `checkstyle-suppressions.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/` 原样拷贝两份配置（同目录）+ 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）；补齐后 `mvn validate` 零违规。
 - **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
 
 ### 前端（references/react.md / vue.md / vanilla.md）

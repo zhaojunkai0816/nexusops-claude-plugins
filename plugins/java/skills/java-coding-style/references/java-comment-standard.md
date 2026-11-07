@@ -10,7 +10,7 @@
 | C1 | 类 / 接口 / 枚举 / record / 注解声明必须有 Javadoc | `MissingJavadocType` |
 | C2 | 类型 Javadoc 必须含非空 `@author` | `JavadocType` |
 | C3 | 类型 Javadoc 必须含 `@date`，格式 `yyyy/MM/dd` | `WriteTag` |
-| C4 | 所有方法（含私有）与构造器必须有方法级 Javadoc；`@Override` 豁免 | `MissingJavadocMethod` |
+| C4 | 所有方法（含私有）与构造器必须有方法级 Javadoc；`@Override` 与测试生命周期注解豁免 | `MissingJavadocMethod` |
 | C5 | public 字段必须有 Javadoc | `JavadocVariable` |
 | C6 | 枚举常量逐个必须有 Javadoc | `JavadocVariable` |
 | C7 | 禁单行 Javadoc，`/**` 与 `*/` 各占一行（纯文字单行同样拦） | `SingleLineJavadoc` + `RegexpSinglelineJava` |
@@ -22,7 +22,7 @@
 
 - `@date` 取创建日期；`@author` 取本机 `workspace.local` 的 `<项目前缀>_DOC_AUTHOR`（项目根 `workspace.example` 为入库模板，含字段说明；未配置回退 `git config user.name`）——**工具只校验存在与格式，不校验真实性**，禁抄他人、禁写死模板值。
 - 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，**禁止为过门写空话**（过 C 门不免除 S4）。
-- 测试源码同标准（`includeTestSourceDirectory=true`）。
+- 测试源码分级豁免（`includeTestSourceDirectory=true` + `checkstyle-suppressions.xml`）：豁免仪式项——C2 `@author`、C3 `@date`、C12 `@param`/`@return`、C4 的测试生命周期注解方法（`@Test` / `@BeforeEach` 等，方法名即规格）；保留 C1 类级 Javadoc 与 C7–C11 格式纪律，helper/fixture 仍要求一句话说明。复述测试名的 Javadoc 正是本标准禁的空话，不为过门而写。
 
 ## 二、语义项（S1–S6，评审门）
 
@@ -37,11 +37,11 @@
 
 ## 三、采纳
 
-所有项目（新项目与存量项目重构）一律按本文件全量接入，不设降级档、不做 baseline / ratchet：C1–C12 与 S1–S6 全量执行，测试源码同查。存量项目随重构把注释补齐，未通过即构建红。
+所有项目（新项目与存量项目重构）一律按本文件全量接入，不设降级档、不做 baseline / ratchet：C1–C12 与 S1–S6 全量执行；测试源码按第一节分级豁免（豁免仪式项，保留类级说明与格式纪律）。存量项目随重构把注释补齐，未通过即构建红。
 
 ## 四、接入（Maven）
 
-1. 把 [`checkstyle-comments.xml`](checkstyle-comments.xml) 拷到项目构建根（`configLocation` 指向它）。
+1. 把 [`checkstyle-comments.xml`](checkstyle-comments.xml) 与 [`checkstyle-suppressions.xml`](checkstyle-suppressions.xml) 拷到项目构建根**同一目录**（`configLocation` 指向前者；filter 经 `${config_loc}` 取后者，文件缺失时按未豁免全量执行）。
 2. 父 pom 加插件，绑 `validate` 阶段，`failOnViolation=true`：
 
 ```xml
@@ -91,3 +91,4 @@
 - [ ] Javadoc 首句以「。」结尾；块标签前空行、描述非空
 - [ ] public / protected 方法：有参数标 `@param`，非 void 标 `@return`
 - [ ] 语义项 S1–S6 已对照（评审门）
+- [ ] 测试源码：测试类有类级 Javadoc；`@Test` 等测试方法可无方法 Javadoc（方法名即规格）；无行尾注释、无单行 Javadoc
