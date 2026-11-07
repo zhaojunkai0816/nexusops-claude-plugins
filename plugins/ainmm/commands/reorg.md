@@ -25,15 +25,16 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ```
 <项目根>
 ├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界（唯一项目指令真相源，不配 CLAUDE.md）
-├── MEMORY.md          # 经验索引（一行一条，指向 .claude/memory/<name>.md）
+├── workspace.example  # workspace.local 的入库模板（机器私有信息收口：署名/仓外参考仓 KEY）
+├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
 │   ├── README.md      # 文档库索引
 │   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md>
 ├── .claude/
-│   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning、docs-convention 落点薄索引 按结构确认选装）
+│   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning 按形态选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
-│   └── memory/        # 记忆正文（一条一文件）
+│   └── memory/        # 记忆正文（一条一文件，gitignore 本地）
 └── scripts/           # Gate0 门禁脚本（版本门禁按形态选装；check-ai-signature.sh 默认装）
 ```
 
@@ -75,9 +76,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 #### C. memory 归位判定
 
-- 存放约定（真相源）：`ainmm:ainmm-norms` 的 references/memory-convention.md，不在此复制。
+- 存放约定（真相源）：`ainmm:ainmm-norms` 的 references/memory-convention.md，不在此复制——**memory 是本地个人工作记忆（gitignore），团队级知识按分流判据落 rules/pitfalls/docs 归属载体**。
 - **索引位置**：根 `MEMORY.md`（不在根而在 `.claude/memory/` 下 → 识别为位置漂移，归根）。
 - **正文位置**：`.claude/memory/<name>.md`（散落在根/全局/其他目录 → 归位）。
+- **gitignore**：`.gitignore` 缺 `.claude/memory/` 与 `MEMORY.md` 两行 → 补（机械项）；误被 git 跟踪 → `git rm --cached` 提议（用户确认）。
+- **团队知识误入 memory**：三判据命中的条目 → 列迁移清单（搬归属载体，memory 留指针或删，用户确认）。
 - **frontmatter**：正文缺 name/description/metadata.type 任一 → 补。
 - **索引↔正文对账**：孤儿正文（有正文无索引行）/ 悬空索引（有索引无正文）→ 对账修正。
 - **过时 memory**：引用 file:line/运行时行为前先核对当前代码，过时则修正或删除，同步索引。
@@ -88,7 +91,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | --- | --- | --- |
 | `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
-| `.claude/rules/docs-convention.md`（选装） | 存在性 + 是否确认需求流目录 | 确认含需求流才补建落点薄索引（模板见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md）；未确认不产 |
+| `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
+| `workspace.example` + `workspace.local` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「workspace 骨架」节补（KEY=value 机器私有信息收口 + `.gitignore` 补 `/workspace.local`）；已有只补缺失 KEY |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
 | Gate0 版本门禁（选装） | `scripts/check-version-freeze.sh`（+ Maven 字面布局 `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |

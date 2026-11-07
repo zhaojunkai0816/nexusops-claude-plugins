@@ -51,7 +51,7 @@ color: green
 ## 工作流程
 
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；补测模式由调用方明示，可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产）；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
+2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 workspace.local KEY，/ainmm:initialize 产）；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
 3. **逐条 AC 核对覆盖 + 校验注解对账（两路必做）**：AC 逐条标 ✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口，标注冗余。**接口层另一路不依赖 AC**：凡 Request DTO 带校验约束的接口（Java jakarta 注解 / Python pydantic 字段约束），产「约束 → 用例」对账矩阵（covered / n-a / skip 三态，模板与规则见 `autotest:pytest-api-autotest` 的 case-design「四」对账矩阵节）——缺口不只来自 AC，约束对出来的同样算缺口、同入判层；约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
 4. **若有缺口（在 autotest-loop 机制内处理）**：
    - **判层（先做，对所有缺口）**：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入双链口径（单元轮 `unit-<id>` / 接口轮 `autotest-<id>`，label 勿混账）——缺口来源不限于覆盖率，AC 缺口同样判层（入口层契约缺口归单测层、业务行为缺口归接口层）。

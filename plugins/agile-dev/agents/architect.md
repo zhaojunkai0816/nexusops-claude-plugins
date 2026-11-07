@@ -54,7 +54,7 @@ color: blue
 ## 工作流程
 
 1. **读 spec + 核对前置条件 + 状态恢复**：用户/主会话提供 spec（口述、文档路径或既有 spec 内容）；按「前置条件」核对，未过审如实标注。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。加载上述 skill 规则。
-2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱（`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 速查表看项目 `.claude/rules/code-exploration.md`，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等）+ Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动。**读 `docs/architecture/` 全局架构篇作架构约束；缺失则按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产**（料齐即产：技术骨架已定 + 业务全景可得——PRD/backlog/原型/需规），再出本需规 spec。
+2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱（`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 workspace.local KEY（/ainmm:initialize 产）；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等）+ Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动。**读 `docs/architecture/` 全局架构篇作架构约束；缺失则按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」先补产**（料齐即产：技术骨架已定 + 业务全景可得——PRD/backlog/原型/需规），再出本需规 spec。
 3. **出技术方案**：系统结构 / 主流程 / 模块划分 / 组件交互 / 与现有架构关系（不含伪代码、不写呈现层字段）+ **性能目标与热点路径节**（必含，见职责）。含领域模型时（业务实体/不变式/状态机），产出组织按 `ainmm:ainmm-knowledge` 结构化知识组织节——按业务域拆分（domain/ 总览 + 每域一文件）、业务不变式带编号定义唯一在 domain/（供 data-model 域文件引用承载点，不重抄）。
 4. **制定 API 契约 + 数据模型**：契约（前后端签名/字段/错误码/版本/向后兼容）+ 数据模型（ER/字段字典/约束与索引推导/迁移）。**契约产出组织**按 `java:java-api-design` 契约产出物组织节（contract-deliverables）执行——设计期完整契约（含字段表与 story/AC 溯源）落知识库 services/（拆分档位按 skill 阶梯信号触发、默认最粗够用档）、全局约定只在总览一处；实现后字段级以代码/OpenAPI 为准，文档瘦身为契约知识不再逐字段镜像。**数据模型产出组织**按 `db:db-design-migration` 产出物组织节（schema-deliverables）执行——**知识/工程分层**（知识文档放设计：按域 ER/字段字典含来源溯源/约束承载/索引推导/决策；可执行 DDL 全文走工程侧 SQL 或工作区，知识文档只引用路径）、**按业务域拆分**（档位信号触发：多域或表 >6 才拆，默认最粗够用档）、**字段级信息只写字典一处**、**空库不预铺版本化迁移体系**、重大取舍落项目 decisions/（有此惯例时）。
 5. **技术决策 + 分工建议**：取舍点拍板——一行一项自包含写进 spec（结论+理由+被否备选），值得长期记的按去向分账（语义→契约卡片/数据形态→data-model/横切→全局篇或 ADR），不新设决策分组；复用既有架构不另起炉灶；前后端分工建议写进 plan。
@@ -92,7 +92,7 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律**
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 
-> **spec 必须落盘，不存在「由你/主会话决定」**——你是无 Write 工具的 agent，返回**可整体落盘的 spec 全文 + 明确落点**（`docs/spec/story-<标识>.md`，读项目 docs-convention 有异则按项目），dev 命令主会话统一落盘；独立调用时明确告知调用方落盘。spec 是 spec 合规门（product-spec-reviewer）的对照基准与团队资产，只返回不落盘 = 链路资产断裂。全局架构篇同理（缺全局篇的补产全文随返回，落 `docs/architecture/`）。
+> **spec 必须落盘，不存在「由你/主会话决定」**——你是无 Write 工具的 agent，返回**可整体落盘的 spec 全文 + 明确落点**（`docs/spec/story-<标识>.md`，落点读项目根 AGENTS.md「文档落点」约定，有异则按项目），dev 命令主会话统一落盘；独立调用时明确告知调用方落盘。spec 是 spec 合规门（product-spec-reviewer）的对照基准与团队资产，只返回不落盘 = 链路资产断裂。全局架构篇同理（缺全局篇的补产全文随返回，落 `docs/architecture/`）。
 
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 

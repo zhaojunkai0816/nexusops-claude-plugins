@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: AINMM 协作规范方法论：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放 / 验证门禁 Gate0-4 / known-bad-patterns 陷阱清单三层结构 / 代码探索规范（CRG 图谱优先）/ AGENTS.md·docs·MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/SOP/memory 怎么存/Gate 验证门/陷阱清单/known-bad-patterns/探索代码/找调用链/影响面分析/CRG 图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估（用 ainmm:ainmm-guide）、观测报告（用 ainmm:ainmm-observation）、初始化（/ainmm:initialize）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、CRG 30 工具参数/工作流细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
+description: AINMM 协作规范方法论：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放（本地记忆 + 团队知识分流判据）/ 机器私有信息收口（workspace.local）/ 验证门禁 Gate0-4 / known-bad-patterns 陷阱清单三层结构 / 代码探索规范（CRG 图谱优先）/ AGENTS.md·docs·MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/SOP/memory 怎么存/记忆进不进 git/绝对路径等个人信息怎么处理/workspace.local/Gate 验证门/陷阱清单/known-bad-patterns/探索代码/找调用链/影响面分析/CRG 图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估（用 ainmm:ainmm-guide）、观测报告（用 ainmm:ainmm-observation）、初始化（/ainmm:initialize）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、CRG 30 工具参数/工作流细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
 user-invocable: false
 ---
 
@@ -20,11 +20,14 @@ user-invocable: false
 
 详细查 [references/collaboration-contract.md](references/collaboration-contract.md)。
 
-## Memory 存放
+## Memory 存放（本地个人工作记忆）
 
-- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`（跟 repo 走、团队共享）。
-- **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认）。
-- 详细查 [references/memory-convention.md](references/memory-convention.md)。
+- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`——**两者 gitignore，本地个人工作记忆**（不跟 repo 走、不团队共享、跨机器不同步；个人工作态才进 memory）。
+- **团队级知识不进 memory**：先过知识库准入三判据（长期有效/代码表达不了/唯一真相源），命中即落归属载体（known-bad-patterns/pitfalls、docs ADR/domain/services…），memory 至多留 type: reference 指针——分流判据详见 [references/memory-convention.md](references/memory-convention.md)。
+- **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认，收在项目目录内，同样只在本机）。
+- 机器私有信息（作者署名、仓外参考仓绝对路径）不进任何记忆/入库文档——收口 `workspace.local`（KEY=value + 入库模板 workspace.example），生成物一律引用 KEY。
+
+详细查 [references/memory-convention.md](references/memory-convention.md)。
 
 ## 验证门禁（Gate）
 
@@ -32,11 +35,11 @@ user-invocable: false
 
 ## 代码探索（CRG 优先）
 
-结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束：① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点）；② `get_minimal_context` 先行；③ `detail_level="minimal"` 默认；④ 图谱只含已提交改动（未提交先手动 update）。降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。判定表、降级细节、initialize 生成项目 rule 的骨架见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
+结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束：① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；项目侧速查真相源 = `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` + workspace.local 的 `<前缀>_*_PATH` KEY）；② `get_minimal_context` 先行；③ `detail_level="minimal"` 默认；④ 图谱只含已提交改动（未提交先手动 update）。降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段，repo_root 实际值在 yaml 与 workspace.local（机器私有，不入 git）；判定表、降级细节、项目侧承载见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
-`/ainmm:initialize` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引的**纯模板**（不含生成判定与装配方法论，判定在 initialize/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`）在 [references/context-template.md](references/context-template.md)。
+`/ainmm:initialize` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引（本地记忆）+ workspace.example/local（机器私有信息收口）的**纯模板**（不含生成判定与装配方法论，判定在 initialize/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`）在 [references/context-template.md](references/context-template.md)。
 
 ## 版本管理（正交模块，非本 skill 核心）
 
@@ -53,4 +56,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 
 ## 何时读 reference
 
-本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、代码探索规范（CRG 优先）在 [references/code-exploration.md](references/code-exploration.md)、AGENTS.md/docs/MEMORY 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。执行对应分支时按需读，不在此复制。
+本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放与本地化分流约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、代码探索规范与项目侧承载在 [references/code-exploration.md](references/code-exploration.md)、AGENTS.md/docs/MEMORY/workspace 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。执行对应分支时按需读，不在此复制。

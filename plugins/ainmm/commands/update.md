@@ -18,7 +18,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | 类别 | 位置 | 性质 | update 怎么维护 |
 | --- | --- | --- | --- |
 | **消费者项目上下文** | 项目根 `AGENTS.md`/`MEMORY.md`/`docs`、项目 `.claude/memory/` | 项目自己真实在用 | 漂移检测 + 修正 |
-| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns 红线精选/memory-convention + versioning、docs-convention 按形态选装）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
+| **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns 红线精选/memory-convention + versioning 按形态选装）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
 | **ainmm 插件自带 reference** | `plugins/ainmm/skills/*/SKILL.md` + 各 skill `references/`（含编排入口 initialize/update/reorg）+ README | 跨项目方法论骨架+常见技术栈范例 | 一致性自动修 + 语义只标记 |
 
 **红线**：插件 reference 不复制全文当项目 rules；项目 rules 不被 update 自动改语义。
@@ -32,12 +32,14 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ##### memory
 
 **位置约定**（统一标准，漂移即错位）：
-- 索引：仓库根 `MEMORY.md`（跟 repo 走、git 跟踪、团队共享）。
-- 正文：`.claude/memory/<name>.md`（一条一文件，frontmatter: name/description/metadata.type）。
-- **不写全局** `~/.claude/projects/.../memory/`（那是 harness 默认，本项目覆盖它）。
+- **本地个人工作记忆**：正文 `.claude/memory/<name>.md`（一条一文件，frontmatter: name/description/metadata.type）+ 索引仓库根 `MEMORY.md`——**两者 gitignore，不进 git、不团队共享**（个人工作态才进 memory；团队级知识按 memory-convention 分流判据落 rules/pitfalls/docs 归属载体）。
+- `.gitignore` 须含 `.claude/memory/` 与 `MEMORY.md` 两行（缺即漂移，机械补）。
+- **不写全局** `~/.claude/projects/.../memory/`（那是 harness 默认，本项目收在项目目录内，同样只在本机）。
 - 详细约定见本插件 `ainmm:ainmm-norms` skill 的 [memory-convention.md](../../ainmm-norms/references/memory-convention.md)，**不在此复制**。
 
 **漂移检测**：
+- **gitignore 缺行**：未排除 `.claude/memory/` / `MEMORY.md` → 机械补两行（自动修）。
+- **团队知识误入 memory**：memory 条目实为团队级知识（知识库准入三判据命中）→ 列迁移清单（确认后搬归属载体——known-bad-patterns/pitfalls/docs ADR/domain 等，memory 留 reference 指针或删）。
 - **位置漂移**：`MEMORY.md` 在 `.claude/memory/` 下而非仓库根 → 识别为漂移，建议迁移（根 `MEMORY.md` 索引 + `.claude/memory/` 正文）。
 - **frontmatter 缺失**：正文缺 name/description/metadata.type 任一 → 标记补齐。
 - **索引↔正文对账**：
@@ -45,7 +47,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
   - 悬空索引：根 `MEMORY.md` 指向不存在的 `.claude/memory/<name>.md` → 标记删索引行或补正文。
 - **过时 memory**：memory 是 point-in-time 观察，引用 `file:line` / 运行时行为前先核对当前代码；过时则修正或删除（不保留"已知错误"的历史 memory），同步根 `MEMORY.md` 索引。
 
-**修正动作**：补 frontmatter、修正/合并/删孤儿、位置漂移迁移、索引对账。
+**修正动作**：补 frontmatter、修正/合并/删孤儿、位置漂移迁移、索引对账、`.gitignore` 补行、团队知识误入迁移（确认后）。
 
 ##### self-improving（学习沉淀效果回写）
 
@@ -81,16 +83,16 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **图谱已建**：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节（缺 → 该仓没 build，`register` 过≠建过图）。
 - **hook 已装**：每仓 `.git/hooks/post-commit` 存在且可执行。
 - **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是绝对路径**（裸 `uvx`/`npx` 会静默 0 工具——GUI spawn 的 PATH 不含 `~/.local/bin`）；`.mcp.json.example` 样板与之一致；`.gitignore` 排除 `.mcp.json`。
-- **rule 在位**：`.claude/rules/code-exploration.md` 存在且 repo_root 速查表与实际仓清单一致（新仓入配置后速查表要补行）。
+- **AGENTS.md「代码探索」段在位**：接入项目 AGENTS.md 应含该段（缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）；`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与实际仓清单一致（新仓入配置后 yaml 补行；仓外参考仓路径在 workspace.local KEY）。**存量 rule 迁移**：`.claude/rules/code-exploration.md` 存在（旧版产物）→ 提议迁移——repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），用户确认后执行。
 
-**修正动作**：注册/建图/hook 类漂移 → 指引用户跑 `/code-review-graph:update`（幂等三态补全，该入口仅手动触发，不在此重复其逻辑）；yaml/.mcp.json/example/rule 的补改 → **用户确认后落盘**（沿 rules 确认红线）；`.claude/rules/code-exploration.md` 速查表机械同步可自动修（同 docs 落点对账待遇）。
+**修正动作**：注册/建图/hook 类漂移 → 指引用户跑 `/code-review-graph:update`（幂等三态补全，该入口仅手动触发，不在此重复其逻辑）；yaml/.mcp.json/example/AGENTS.md 段的补改 → **用户确认后落盘**（沿 rules 确认红线）；AGENTS.md 代码探索段与 yaml 速查机械同步可自动修（同 docs 落点对账待遇）；存量 `.claude/rules/code-exploration.md` 迁移确认后执行。
 
 ##### docs
 
 - 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 索引。
 - 补 `docs/README.md` 索引骨架（引用 `ainmm:ainmm-norms` 的 `references/context-template.md` 的 docs/README.md 段，**不复制**）。
-- **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，docs-convention.md 有）额外对 epic/feature 对账。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（同 initialize 2.6 Q1 的遵循既有/推导确认，用户确认后落盘；需求流补落点约定 + docs-convention.md）。**知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写。**ADR 序号制迁移**：`docs/decisions/adr-<序号>-*.md` 序数编号命名 → 提议改 `adr-YYYYMMDD-<slug>.md`（日期取文头决策日，缺则取 git 首次提交日），同步改标题序号、互链与 docs/README 索引。**`design/` 目录退役迁移**：`docs/design/` 存在（旧先例词表组三产物）→ 提议迁移（用户确认）：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`、前端呈现物 → `docs/ui/`，数字/序号前缀文件名一并改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 索引同步。**执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。**旧版索引迁移（≤0.12 initialize 产物）**：`docs/ainmm-docs-contents.md` 存在（旧版把落点索引产在 docs/ 下）→ 提议 git mv 到 `.claude/rules/docs-convention.md`（机制归位：它是落点契约不是文档内容，docs/ 保持纯文档容器），用户确认后迁移；AGENTS.md 目录段不动（真相源未变）。
+- **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，AGENTS.md「目录结构」段敏捷形态补丁）额外对 epic/feature 对账。**知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（同 initialize 2.6 Q1 的遵循既有/推导确认，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁）。**知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；文头「确认」日期久远且关联代码近期大改的知识文档 → 提示人工复核，不自动改写。**ADR 序号制迁移**：`docs/decisions/adr-<序号>-*.md` 序数编号命名 → 提议改 `adr-YYYYMMDD-<slug>.md`（日期取文头决策日，缺则取 git 首次提交日），同步改标题序号、互链与 docs/README 索引。**`design/` 目录退役迁移**：`docs/design/` 存在（旧先例词表组三产物）→ 提议迁移（用户确认）：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`、前端呈现物 → `docs/ui/`，数字/序号前缀文件名一并改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 索引同步。**执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。**旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `ainmm:ainmm-knowledge` 的 agile-docs-layout.md 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
 - 标记孤儿，不删第三方参考目录。
 - **知识文档文头对账**（建议级，只提示不拦）：
   - 文头元数据行（`> 来源: … · 确认: YYYY-MM-DD · 状态: active|deprecated`）缺失或不完整 → 提示补（规约「可选但推荐」，判据见 `ainmm:ainmm-knowledge` 的 knowledge-methodology.md，不在此复制）；`sop/` 文档另缺「最近验证：YYYY-MM-DD」→ 同提示。
@@ -142,7 +144,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ##### 路径漂移（跨 memory / docs / AGENTS.md）
 
-文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓库外/环境专属路径不受限（`.mcp.json` command、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——机器本地实情，本来就该绝对）。
+文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；署名/仓外参考仓等机器私有信息 → 提议收口 `workspace.local`（KEY=value，gitignore；模板见 workspace.example，生成约定见 `ainmm:ainmm-norms` 的 references/context-template.md「workspace 骨架」节），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command、`.claude/code-review-graph.yaml` 的 repo_root、workspace.local 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
 
 #### B. 插件自带 reference 类（plugin-refs）
 
@@ -169,12 +171,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 **消费者项目**
 
-- **memory**（自动修）：补 frontmatter、索引↔正文对账、合并/删孤儿；位置漂移迁到统一约定——根 `MEMORY.md` 索引 + `.claude/memory/` 正文。
+- **memory**（自动修）：补 frontmatter、索引↔正文对账、合并/删孤儿、`.gitignore` 补 `.claude/memory/`+`MEMORY.md` 两行；位置漂移迁到统一约定——根 `MEMORY.md` 索引 + `.claude/memory/` 正文；团队知识误入 memory 的迁移确认后执行。
 - **rules**（确认后落盘）：新增 / 移除过时 / 合并重复，每项先问；协作契约缺模板新增条目（如「委派型任务：待确认点决策收账」）一并提议补行。rules 是项目自定真相源，update 只提议。
 - **self-improving**（确认后落盘）：三态处置（有效保留 / 存疑修订 / 过时清理）+ 两型升维建议（知识进 rules / 操作固化 skill·hook；选型见 `ainmm:ainmm-self-improving` SKILL.md §5）。
 - **docs**：
   - **自动修**：补 `docs/README.md` 索引、标记孤儿（不删第三方参考目录）；AGENTS.md 目录段按实际结构对账；文档正文里的绝对路径改写为相对项目根（先列清单，环境专属路径不动）；根 `TODO.md` 存在时 AGENTS.md 目录段补一行。
-  - **确认后落盘**：文档形态漂移（通用项目长出需求流目录）→ 补落点约定 + docs-convention.md；落点约定缺 flows 行 / 知识库准入判据行 → 按 agile-docs-layout 最新模板补行；story ID / 裸编号 / ADR 短号 → 按第十二节列渐进迁移清单；`.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入 `decisions.md`；`decisions/` 误放 → 载体分流迁移。
+  - **确认后落盘**：文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁（不产 rules 薄索引）；落点约定缺 flows 行 / 知识库准入判据行 → 按 agile-docs-layout 最新补丁补行；存量 `docs/ainmm-docs-contents.md` / `.claude/rules/docs-convention.md` 迁移合并（真相源唯一化 AGENTS.md）；story ID / 裸编号 / ADR 短号 → 按第十二节列渐进迁移清单；`.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入 `decisions.md`；`decisions/` 误放 → 载体分流迁移。
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。
 - **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」。
 - **claude**（确认后删）：CLAUDE.md 合并退役——独有通用内容并入 AGENTS.md、Claude Code 专属移 `.claude/rules/`，然后删文件。不新建、不保留任何形态。
@@ -201,7 +203,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 自检（update 执行后）
 
-- [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账。
+- [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移已对账（补装/退场提议均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账。

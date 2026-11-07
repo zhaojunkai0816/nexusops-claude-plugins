@@ -14,7 +14,7 @@ user-invocable: false
 
 知识沉淀的形态就是既有载体的条目——不建案例库、不加新知识文档类型、不在项目新建 rules 文件；操作固化走平台既有能力载体：
 
-- **知识载体**：`.claude/memory/<name>.md`（+ 根 `MEMORY.md` 索引）+ `.claude/rules/known-bad-patterns.md` 反例条目（`/ainmm:initialize` 产的三层体系）。
+- **知识载体**：`.claude/memory/<name>.md`（+ 根 `MEMORY.md` 索引——**本地个人工作记忆，gitignore 不进 git、不团队共享**）+ `.claude/rules/known-bad-patterns.md` 反例条目（**团队真相源**，`/ainmm:initialize` 产的三层体系）。落 memory 前先过 memory-convention 的分流判据——团队级判例/约定优先落 rules/pitfalls/docs 归属载体，memory 收个人工作态与时序细节。
 - **能力载体**：项目 `.claude/skills/<name>/SKILL.md` 与 `.claude/settings.json` hooks——重复操作 ≥3 次跨会话、用户确认后固化（command/agent 是用户主动建的编排层，不在升维路由内）。
 - **提取入口**：协作契约 SOP ⑧ 回写（`ainmm:ainmm-norms` 的 collaboration-contract.md——initialize 生成项目 rules 的骨架——携带钩子）。
 - **注入入口**：SOP ② 状态恢复（同上，含项目 `.claude/skills/` 既有固化能力优先复用）。
@@ -120,6 +120,8 @@ user-invocable: false
 | correction | memory（type: feedback，既有 Why + How to apply 格式） | 用户纠正 |
 | outdated | 不落盘——提示跑 `/ainmm:update` | 对账走 update 提议-确认 |
 | 操作型（重复多步流程） | memory（type: project，记步骤清单 + 出现计数） | 步骤 + 计数，≥3 次升维固化（下） |
+
+> **本地化注记**：memory 落点条目是**本地个人工作记忆**（`.gitignore` 排除 `.claude/memory/` 与 `MEMORY.md`，不进 git、不团队共享）；correction/refuted 中含**团队级判例/约定**的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs——分流判据见 `ainmm:ainmm-norms` 的 references/memory-convention.md），否则换机器即丢。
 
 **两型升维（固化纪律）**——同类沉淀第 **3** 次出现才固化，**一次不固化，稳定才固化**（从大量轨迹提取出稳定模式，才沉淀为经验实体）：
 

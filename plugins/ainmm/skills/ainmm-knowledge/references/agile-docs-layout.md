@@ -1,7 +1,7 @@
 # 敏捷需求流文档落点约定
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + docs-convention.md 模板 + AGENTS.md 目录段补丁）；既有知识库发现、证据驱动推导与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
-> 与 agile-dev 命令的交接点：agile-dev 各角色不读本文件，读项目侧 `.claude/rules/docs-convention.md`（initialize 产、≤10 行薄索引、随 rules 自动加载）拿落点。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + AGENTS.md 目录段补丁）；既有知识库发现、证据驱动推导与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
+> 与 agile-dev 命令的交接点：agile-dev 各角色读项目根 `AGENTS.md`「目录结构」段「文档落点」小节拿落点（本文件「AGENTS.md 目录段补丁」节产出的约定，initialize 敏捷形态产物）——**不产 `.claude/rules/docs-convention.md` 薄索引**（真相源唯一化；存量该文件由 `/ainmm:update` 提议迁移合并后删除）。
 
 ## 文档库分层（确认需要需求流目录才建）
 
@@ -100,34 +100,9 @@ docs/
 - **生命周期**：设计期随 spec 出草图（状态=设计稿）；实现合入后 dev 收尾**退役仪式**按码校准（类名/配置/分支核对）翻「已校准」——校准不欠账，欠账链路在退役仪式清单显式列出。
 - **索引**：`docs/flows/README.md` 一行一链路（链路名 → 文件 → 校准状态）。
 
-## `.claude/rules/docs-convention.md` 落点薄索引（≤10 行）
+## 落点约定真相源（AGENTS.md 目录段，不产 rules 薄索引）
 
-initialize 在敏捷需求流形态下产此文件（通用形态不产）。它是**机制文件不是文档内容**——放 `.claude/rules/` 不放 `docs/`（rules/ 会话自动加载，agile-dev 各角色无需特意找文件；docs/ 保持纯文档容器）。**不放 docs-convention.md 是设计如此不是缺东西**——通用形态项目无此文件，agile-dev 落盘走 fallback（见各 command）。
-
-模板（已有则不覆盖，initialize 不动项目既有内容）：
-
-```markdown
-# docs-convention —— 文档库落点薄索引
-
-> 详细地图在 [AGENTS.md](../../AGENTS.md) 的「目录结构」段，本文件只做指针防漂移。
-
-## 落点
-
-- `docs/requirements/epic-<kebab>/feature-<kebab>/story-<标识>.md` —— 需规（用户故事+AC+业务规则）；文头 frontmatter `id: <域>-<NNN>`（AC/R 带前缀）
-- `docs/spec/story-<标识>.md` —— 技术 spec（架构师产，每 story 必产：核心链路自包含叙述+复杂链路配图/分层落位/契约与模型引用/技术决策一句话+去向分账/分工）+ 呈现详设（按需附录节），文头反向链接 story
-- `docs/flows/<链路名>.md` —— 域级关键链路时序图（设计稿→实现后校准，README 一行一链路索引）
-- `docs/architecture/<子系统>/<主题>.md` —— 全局架构篇（首篇）+ 子系统蓝图
-- `docs/backlog/` —— 需求池（未确认要做）
-- 工程产物（tasks/review/test）→ `.claude/specs/<specId>/`（不进 docs/）
-- 任务清单/开发顺序（执行用）→ 仓库根 `TODO.md`（勾选制工作文件，不进 docs/；specId 批次任务 → `.claude/specs/<specId>/`）
-- 会话/未完成工作 todo → `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，slug 内容语义；一个批次/会话一个文件，完成即删或并入根 `TODO.md`）
-- 产出按载体分流（决策→decisions/规则→domain/字段级走代码/批次计划走工作空间）+ 文件名内容语义禁里程碑标签（ADR 日期制命名例外）——判据全文见 AGENTS.md「目录结构」段
-- 知识库准入三判据（长期有效 / 代码表达不了 / 唯一真相源）+ 过程态禁入 docs/ + 退役仪式——判据全文见 AGENTS.md「目录结构」段，本文件只做指针
-
-> 本项目文档库实际落点如有调整，改本文件。
-```
-
-**关键约束**：不把 AGENTS.md 的目录段复制进 docs-convention.md——AGENTS.md 是真相源，本文件是指针（防两处漂移）。
+落点约定的**唯一真相源是根 `AGENTS.md`「目录结构」段的敏捷形态补丁**（见下节）——上文的分层/准入判据/各层职责都已在补丁行里齐备，initialize 落地时**不另产** `.claude/rules/docs-convention.md` 之类的 rules 薄索引（复述真相源、占常驻上下文，还可能漂移）。**存量迁移**：旧版产物 `docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 由 `/ainmm:update` 的 docs 类提议迁移（核对 AGENTS.md 补丁在位、缺行按本文件补，然后删除旧文件），用户确认后执行。
 
 ## AGENTS.md 「目录结构」段敏捷形态补丁
 
@@ -153,6 +128,6 @@ initialize 在敏捷需求流形态下产此文件（通用形态不产）。它
 
 需求流目录在装配推导结果**经用户确认**后才装配（不自动判定，不因 DDD/需求信号自动建；信号只参与推导推荐）。
 
-- **确认结果含需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`；architecture/ 属应用设计组，同确认才建骨架）+ AGENTS.md 目录段追加本补丁 + 产 docs-convention.md（≤10 行薄索引）。architecture 落点行（补丁与 docs-convention.md 模板中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同确认才建」不冲突。flows/ 同模式不预建骨架，落点行恒保留（首个链路图落盘即建）。
-- **确认结果不含需求流组** → 不建需求骨架、不写落点约定、不产 docs-convention.md；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应确认目录的片段拼接。
-- **目录漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补装落点约定 + docs-convention.md（用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。
+- **确认结果含需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`；architecture/ 属应用设计组，同确认才建骨架）+ AGENTS.md 目录段追加本补丁（落点约定真相源，**不产 rules 薄索引**）。architecture 落点行（补丁中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同确认才建」不冲突。flows/ 同模式不预建骨架，落点行恒保留（首个链路图落盘即建）。
+- **确认结果不含需求流组** → 不建需求骨架、不写落点约定；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应确认目录的片段拼接。
+- **目录漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补落点约定（AGENTS.md 目录段追加本补丁，用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。

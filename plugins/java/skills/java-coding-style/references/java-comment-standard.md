@@ -20,7 +20,7 @@
 | C11 | 块标签描述非空 | `NonEmptyAtclauseDescription` |
 | C12 | public / protected 方法的 Javadoc 必须含 `@param`（有参数时）与 `@return`（非 void 时） | `JavadocMethod` |
 
-- `@author` / `@date` 的值由开发者创建类时按本机 git 配置填写（`git config user.name`、创建日期），**工具只校验存在与格式，不校验真实性**——禁抄他人、禁写死模板值。
+- `@date` 取创建日期；`@author` 取本机 `workspace.local` 的 `<项目前缀>_DOC_AUTHOR`（项目根 `workspace.example` 为入库模板，含字段说明；未配置回退 `git config user.name`）——**工具只校验存在与格式，不校验真实性**，禁抄他人、禁写死模板值。
 - 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，**禁止为过门写空话**（过 C 门不免除 S4）。
 - 测试源码同标准（`includeTestSourceDirectory=true`）。
 

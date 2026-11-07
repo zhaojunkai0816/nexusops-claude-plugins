@@ -14,7 +14,7 @@ description: 项目知识库建设方法论。当用户要「建知识库/项目
 | **结构层**（知识库骨架） | [references/general-docs-layout.md](references/general-docs-layout.md) | 既有知识库发现与遵循、证据驱动推导（发现→推导→用户确认→创建）、先例词表（四组参考结构）、单仓/工作区落位 |
 | **内容层**（知识方法论） | [references/knowledge-methodology.md](references/knowledge-methodology.md) | 什么知识值得沉淀、往哪个载体分流、知识文档怎么写、知识地图怎么维护、反向填实、回源与保鲜 |
 
-**需求流目录**（跑 `/agile-dev` 的落点约定 + docs-convention.md）细节在 [references/agile-docs-layout.md](references/agile-docs-layout.md)。
+**需求流目录**（跑 `/agile-dev` 的落点约定——真相源在 AGENTS.md「目录结构」段补丁，不产 rules 薄索引）细节在 [references/agile-docs-layout.md](references/agile-docs-layout.md)。
 
 ## 核心原则
 

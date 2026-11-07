@@ -1,6 +1,6 @@
 # 代码探索规范（CRG 优先）
 
-> 方法论骨架（自包含、跨项目通用），`/ainmm:initialize` 步骤 5.5 以此为底生成项目 `.claude/rules/code-exploration.md`（填项目 repo_root 速查表）。完整工具手册在 `code-review-graph:code-review-graph` skill（30 个 MCP 工具参数/工作流/FAQ）——本文件只定「何时用、硬约束、降级」，不复制工具细节。
+> 方法论骨架（自包含、跨项目通用）。完整工具手册在 `code-review-graph:code-review-graph` skill（30 个 MCP 工具参数/工作流/FAQ）——本文件只定「何时用、硬约束、降级」与项目侧承载方式，不复制工具细节。
 
 ## 原则
 
@@ -34,6 +34,11 @@
 
 CRG 工具通常是 **deferred**（不在直接可调列表）——**先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见**。调用报错才算不可用：权限被拒（缺权限白名单）/ `.mcp.json` 未配 / CLI 不在 PATH / 图谱未建（0 节点）→ 正常 **Grep/Read 干活**，同时 **AskUserQuestion 问用户是否要接入**；用户确认后 **agent 自理接入**（自装 CLI、最小 merge `.mcp.json`+`.mcp.json.example`（command 用绝对路径——GUI spawn 的 PATH 不含 `~/.local/bin`，裸写命令名静默起不来）、`.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 免弹窗）、register+build、装 git post-commit hook），全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」。用户不确认 → Grep/Read 继续干，不纠缠。
 
-## `/ainmm:initialize` 生成项目 rule 的骨架
+## `/ainmm:initialize` 的项目侧承载（不产 rule 文件）
 
-项目侧 `.claude/rules/code-exploration.md`（会话自动加载，控制在 ~30-50 行）：CRG 优先原则一句话 + 判定表指针（指本 skill）+ **repo_root 速查表**（项目实情填实：single 模式一行 `repo_root=<绝对路径>`；multi 模式列全 `<仓库名> → <绝对路径>`）+ 降级链一句话（含 deferred 先 ToolSearch 载入再调、调用报错才回退）+ 手册指针（`code-review-graph:code-review-graph`）。只填速查表等项目实情，方法论不复述（避免与 skill 双份维护）。
+项目侧**不产** `.claude/rules/code-exploration.md`：方法论在本 skill 与手册 skill（落 rules 属复述，占常驻上下文），repo_root 速查表的实际值是机器私有绝对路径（不该进 git）。承载两处：
+
+- **AGENTS.md「代码探索」段**（接入时生成）：原则一句话 + 硬约束三句（含 deferred 先 ToolSearch 载入再调）+ 降级链一句话 + 手册指针——浓缩自本文件，判定表不复述（骨架见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）。
+- **repo_root 速查表真相源 = `.claude/code-review-graph.yaml`**（`repo_root`/`repos` 字段，机器私有实情，gitignore）+ workspace.local 的 `<前缀>_*_PATH` KEY（仓外参考仓/基座仓）。查哪个仓传哪个路径，两处合起来就是全表。
+
+**存量迁移**：旧版产物 `.claude/rules/code-exploration.md` 由 `/ainmm:update` 的 crg 类提议迁移（速查表并进 yaml、原则并进 AGENTS.md 段后删除文件，`.gitignore` 对应行一并清），用户确认后执行。

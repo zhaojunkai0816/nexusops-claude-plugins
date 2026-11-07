@@ -1,5 +1,5 @@
 ---
-description: 需求设计入口（手动触发）。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标；落点读 .claude/rules/docs-convention.md），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:director。
+description: 需求设计入口（手动触发）。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标；落点读根 AGENTS.md「文档落点」约定），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:director。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ---
@@ -40,7 +40,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ### 1. 读文档库落点约定
 
-读 `.claude/rules/docs-convention.md`（存在则读/随 rules 自动加载，缺失跳过不凭记忆；旧版路径 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）——这是 `ainmm:initialize` 产的落点薄索引，决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
+读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态），决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
 **决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按需求标识分组）。此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
 
@@ -72,7 +72,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 主会话统一写文件（PM/reviewer 只返回内容、不碰文件——后台 agent 的 Write 权限提示无法交互确认会被拒）：
 - epic 层 → 项目文档库 `docs/requirements/epic-<english-kebab>/_index.md`（新建全稿 / 既有增量更新），并建 feature-<english-kebab>/ 子文件夹（feature 无独立索引）
 - story 层 → `docs/requirements/epic-<name>/feature-<name>/story-<简短标识>.md`（单 story 小需求同样落此形态）
-- 落点根目录按步骤 1 的 docs-convention.md 约定；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
+- 落点根目录按步骤 1 的文档落点约定（AGENTS.md）；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
 - 落盘内容里引用项目内文件的路径一律**相对项目根**（agent 稿里带 `/Users/...` 类绝对路径的，落盘前改写为相对）——文档进 git、跨机器可读
 
 > 呈现详设（spec design）不在本命令 产——它归技术链的 architect（`/agile-dev:director` 技术链编排，或 `@agile-dev:architect` 独立调）。本命令 只到产品侧需规定稿。
@@ -110,4 +110,4 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - 调研支持：`agile-dev:general-agent`（兜底）——需求议题涉及「现有系统怎么做的/相关需求文档在哪」时，可先派它广搜取证再交 PM 脑暴（它只调研不产出需求文档，写需规仍归 PM）
 - 方法论：`product-design:product-design-method`（主会话做 PO 汇总定稿时加载）、`product-design:pm-prioritize`（排优先级按需）——PM 产三层必载 `product-design:pm-prd` + `product-design:pm-story-split`（agent 自行加载）
 - 下一步：`/agile-dev:director <specId>`（技术方案 + 编码 + 两段式评审 + 部署 + 测试覆盖）
-- 文档库落点：`.claude/rules/docs-convention.md`（ainmm:initialize 产，仅敏捷需求流形态项目有）
+- 文档库落点：根 AGENTS.md「目录结构」段「文档落点」约定（ainmm:initialize 敏捷需求流形态产物；存量 .claude/rules/docs-convention.md 兼容读取）

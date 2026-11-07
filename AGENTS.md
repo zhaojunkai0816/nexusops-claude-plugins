@@ -62,7 +62,7 @@ nexusops-plugins/
 - **落盘分两路**：
   - 需规（story）+ 技术 spec（架构师必产：分层落位/契约与模型引用/技术决策/分工；呈现详设按需附录）+ 架构知识产物（领域模型/契约设计期全文/数据模型知识文档 → 项目地图声明的归属载体，与 spec 同批落不排期）→ **项目文档库** `docs/requirements/...`、`docs/spec/story-<specId>.md` 等（需求资产，跟 repo 走；spec 是合规门对照基准；知识文档文件名内容语义禁里程碑标签）
   - 过程产物（tasks/review/test）→ **工作空间** `.claude/specs/<specId>/`（技术 spec 不在工作空间——升文档库）
-  - 文档库落点由 agent 读 **`.claude/rules/docs-convention.md`**（`ainmm:initialize` 产的落点薄索引，机制文件随 rules 自动加载）推断——这是 ainmm 插件与 agile-dev 编排入口的协作交接点（仅勾了需求流组的项目有；未勾项目不跑需求流）。
+  - 文档库落点由 agent 读根 **`AGENTS.md`「目录结构」段「文档落点」约定**推断——这是 ainmm 插件与 agile-dev 编排入口的协作交接点（`/ainmm:initialize` 敏捷需求流形态产物，真相源唯一不产 rules 薄索引；存量 `.claude/rules/docs-convention.md` 兼容读取；未勾需求流组的项目不跑需求流）。
 
 ## 本仓库开发任务（无 build/test）
 
