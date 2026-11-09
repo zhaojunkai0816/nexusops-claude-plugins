@@ -59,7 +59,13 @@ if [[ ! -f "$CONFIG_FILE" ]]; then
 fi
 
 # Python 解析 YAML:输出 mode / workspace_root / repo_root,其后 repos 多行
-PARSED=$(python3 -c "
+# 解释器解析链:python3(macOS/Linux)→ python/py(Windows;Windows 无 python3 常名)
+PY_BIN="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || command -v py 2>/dev/null)"
+if [[ -z "$PY_BIN" ]]; then
+  echo -e "${RED}✗ 未找到 python(需 python3/python/py 任一在 PATH)${RESET}"
+  exit 1
+fi
+PARSED=$("$PY_BIN" -c "
 import yaml, sys
 try:
     c = yaml.safe_load(open('$CONFIG_FILE'))

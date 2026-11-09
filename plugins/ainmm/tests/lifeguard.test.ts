@@ -142,6 +142,10 @@ function wire(on: On) {
     const argv = (e as { argv: readonly string[] }).argv
     const init = (e as { init?: unknown }).init
     const [program, script, flag, ...rest] = argv
+    if (String(script) === '--version') {
+      // 解释器探测桩:仅 python3 应答可用 → resolvePython 跨平台稳定解析出 python3
+      return { value: { exitCode: program === 'python3' ? 0 : 1, stdout: '', stderr: '' } }
+    }
     if (program === 'python3' && String(script).endsWith('obs-capture.py') && flag === '--append') {
       appends.push(rest)
     }

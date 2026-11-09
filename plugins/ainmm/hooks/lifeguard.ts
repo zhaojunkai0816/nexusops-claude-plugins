@@ -1,6 +1,6 @@
 import type { Engine, On, PluginOptions } from 'claude-code'
 
-import { register as registerObservation, resultNotRun } from './register'
+import { register as registerObservation, resolvePython, resultNotRun } from './register'
 
 // —— 会话要点引擎（context-lifeguard F0；hooks.json 单模块装载的宿主入口）——
 //
@@ -1137,8 +1137,13 @@ async function applyDraftConfirm($: Engine): Promise<void> {
       cwd,
       entries: picked.map(d => ({ category: d.category, attribution: d.attribution, text: d.text })),
     })
+    const py = await resolvePython($)
+    if (py === null) {
+      fail()
+      return
+    }
     const r = await $.process.run(
-      ['python3', `${$.plugin.root}/scripts/memory-candidate.py`, '--payload', payload],
+      [py, `${$.plugin.root}/scripts/memory-candidate.py`, '--payload', payload],
       { stdin: payload, timeoutMs: MEM_WRITE_TIMEOUT_MS },
     )
     if (!writtenCountOf(r)) {

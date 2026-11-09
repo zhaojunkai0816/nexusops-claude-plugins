@@ -202,9 +202,15 @@ function wire(on: On, fx: Fixture) {
     return { value: undefined }
   })
   on('process.run', async (_$, e) => {
-    runs.push([...e.argv])
     const [program, sub] = e.argv
+    if (String(sub) === '--version') {
+      // 解释器探测桩:仅 python3 应答可用;pymissing 场景全缺 → resolvePython 落 null(探测不记入 runs)
+      const available = program === 'python3' && fx.config !== 'pymissing'
+      return { value: { exitCode: available ? 0 : 1, stdout: '', stderr: '' } }
+    }
+    runs.push([...e.argv])
     if (program === 'python3') {
+      // pymissing 模拟解释器起不来:resolvePython 可能已缓存可用(进程级缓存),真 spawn 失败仍归 broken
       if (fx.config === 'pymissing') throw new Error('spawn python3: not found')
       if (fx.config === 'missing') return ok('{"exists":false}')
       if (fx.config === 'broken') return ok('{"exists":true,"broken":true}')

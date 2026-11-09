@@ -74,6 +74,10 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   on('ui.invalidate', () => ({ value: undefined }))
   on('process.run', (_$, e) => {
     const [program, script, flag, ...rest] = e.argv
+    if (String(script) === '--version') {
+      // 解释器探测桩:仅 python3 应答可用 → resolvePython 跨平台稳定解析出 python3(探测不记入 runs)
+      return { value: { exitCode: program === 'python3' ? 0 : 1, stdout: '', stderr: '' } }
+    }
     runs.push(e.argv)
     if (program === 'python3' && String(script).endsWith('obs-capture.py') && flag === '--append') {
       expect(e.init?.timeoutMs, 'append 带超时兜底').toBe(APPEND_TIMEOUT_MS)

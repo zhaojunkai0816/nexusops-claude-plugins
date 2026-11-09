@@ -5,7 +5,8 @@ import type { Engine, On, PluginOptions, Timer } from 'claude-code'
 // /jacoco-loop 打开侧栏窗格：总览（多 label 分组全列）· 趋势（形态 A 归档聚合+当前库值 /
 // 形态 B 多 label 同序列）· 缺口明细（类降序 + 行段下钻）· 对比（同序列最近两轮）。
 //
-// 红线（epic §8.9）：面板零写路径——子进程仅 python3（只读解析 config）/ nexusops-autotest-loop-cli
+// 红线（epic §8.9）：面板零写路径——子进程仅 python 解析链探测出的解释器（只读解析 config）/
+// nexusops-autotest-loop-cli
 // history|show|diff（实测只读），$.fs 仅 read/list/stat/exists，禁 store/analyze/suggest；
 // 无任何操作按钮（仅阅读性展开/折叠/翻页）；全失败路径静默（不弹错不阻塞，三 skill 照常）。
 //
@@ -15,7 +16,7 @@ import type { Engine, On, PluginOptions, Timer } from 'claude-code'
 //
 // 数据策略（epic §8.2）：mod 只做壳，数据全走 nexusops-autotest-loop-cli 子进程 JSON，不直查
 // coverage.db；绕行 cli-from-config.sh（其对 history/trend 自动拼 CLI 不认的 --label），
-// 自己解析 .autotest-loop/config.yaml（python3+pyyaml，CRG PARSE_CONFIG 同款）后直调
+// 自己解析 .autotest-loop/config.yaml（python+pyyaml，CRG PARSE_CONFIG 同款）后直调
 // CLI 显式 --db/--format。取数命令清单见 epic §8.2 表。
 
 /** 面板窗格 id（/jacoco-loop 命令开；ui.render 按 requestId 判定） */
@@ -708,6 +709,30 @@ export function compareLinesOf(cv: ComparisonView): string[] {
 // IO 层（$ 只出现在模块顶层函数——validate 硬约束）
 // ————————————————————————————————————————————————
 
+// —— python 解释器探测（Windows 无 python3 常名，仅 python/py；解释器解析链 + 进程级缓存）——
+
+/** 候选统一 python3 → python → py：macOS/Linux 首个即中；Windows 上 python3 spawn 失败
+ *  （ENOENT，mod 运行时无 process 全局，不判平台）自然落到 python/py。
+ *  WindowsApps 的 python 商店 stub --version 退出码非 0，探测同样跳过，无须特判。 */
+const PY_CANDIDATES: readonly string[] = ['python3', 'python', 'py']
+
+let pyProbe: Promise<string | null> | undefined
+
+/** 探测 PATH 上可用的 python 解释器（进程级缓存含 in-flight；全缺返回 null，调用方静默归类——失败静默红线） */
+function resolvePython($: Engine): Promise<string | null> {
+  pyProbe ??= (async () => {
+    for (const cand of PY_CANDIDATES) {
+      const ok = await $.process
+        .run([cand, '--version'], { timeoutMs: 3_000 })
+        .then(r => r.exitCode === 0)
+        .catch(() => false)
+      if (ok) return cand
+    }
+    return null
+  })()
+  return pyProbe
+}
+
 // python3 + pyyaml 解析 .autotest-loop/config.yaml（仓库规范：复杂配置不做手写 YAML 解析）。
 // 分态输出（epic §8.2）：缺失 {exists:false} / 解析失败 {exists:true,broken:true} /
 // 正常 {exists:true,db,label,exec,root}（db/exec 相对路径按仓根转绝对）——均 exit 0，
@@ -760,13 +785,11 @@ async function runJson<T>(
   return data === undefined ? { kind: 'fail' } : { kind: 'ok', data }
 }
 
-/** config 解析（python3+pyyaml 子进程；python3 缺失/超时/解析失败 → broken，绝不误判为未初始化） */
+/** config 解析（python+pyyaml 子进程；python 缺失/超时/解析失败 → broken，绝不误判为未初始化） */
 async function parseConfigOf($: Engine, cwd: string): Promise<ParsedConfig> {
-  const res = await runJson(
-    $,
-    ['python3', '-c', PARSE_CONFIG, `${cwd}/.autotest-loop/config.yaml`],
-    parseConfigOut,
-  )
+  const py = await resolvePython($)
+  if (py === null) return { kind: 'broken' } // python 全缺 → 配置态不可判,归 broken
+  const res = await runJson($, [py, '-c', PARSE_CONFIG, `${cwd}/.autotest-loop/config.yaml`], parseConfigOut)
   return res.kind === 'ok' ? res.data : { kind: 'broken' }
 }
 

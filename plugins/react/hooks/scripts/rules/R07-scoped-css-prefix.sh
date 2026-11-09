@@ -25,7 +25,9 @@ dir="$(dirname "$file")"
 i=0
 while [ "$i" -lt 8 ] && [ -n "$dir" ] && [ "$dir" != "/" ]; do
   if [ -f "$dir/.claude/react.yaml" ]; then
-    prefix="$(python3 - "$dir/.claude/react.yaml" <<'PYEOF' 2>/dev/null
+    # python 解释器解析链:python3(macOS/Linux)→ python/py(Windows);皆缺则解析空,视同未配置
+    NU_PYTHON="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || command -v py 2>/dev/null)"
+    prefix="$("$NU_PYTHON" - "$dir/.claude/react.yaml" <<'PYEOF' 2>/dev/null
 import re, sys
 try:
     import yaml

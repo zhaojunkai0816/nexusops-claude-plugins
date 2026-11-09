@@ -16,7 +16,7 @@
 | `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
-**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 12 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动）：
+**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 12 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动。依赖 python3/python/py 任一在 PATH——解释器解析链，跨平台；Windows 需 Git for Windows 供 Git Bash——全缺静默跳过）：
 
 | 码 | 规则 | 档 |
 | --- | --- | --- |
@@ -55,7 +55,7 @@
 - **UI 运行时轮（`live-<id>`）**：部署页人工操作/E2E 实时快照，采集件为独立仓 nexusops-fe-coverage-agent（CDP 拉取 / 页内 beacon 静默上报 → collector 聚合）；快照语义 = 操作路径覆盖（无断言强度），不设质量阈值。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
-**mod：覆盖率驾驶舱侧栏面板（`/jacoco-loop` 只读）**——闭环数字的侧栏速览，纯只读报表零写路径（子进程只 python3 解析 config 与 CLI 只读取数），失败全静默；**全功能网页版驾驶舱由 CLI 自带**：`nexusops-autotest-loop-cli report serve`（只读 127.0.0.1:7319，项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势，2.1.0 起）：
+**mod：覆盖率驾驶舱侧栏面板（`/jacoco-loop` 只读）**——闭环数字的侧栏速览，纯只读报表零写路径（子进程只 python 解析链探测出的解释器解析 config 与 CLI 只读取数），失败全静默；**全功能网页版驾驶舱由 CLI 自带**：`nexusops-autotest-loop-cli report serve`（只读 127.0.0.1:7319，项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势，2.1.0 起）：
 
 - **四区两态**：总览（多 label 分组行覆盖率/较上轮）· 趋势（归档聚合 + 当前库值）· 缺口明细（未覆盖行降序 + 下钻）· 对比（最近两轮自动配对）；未初始化仓只给初始化指引。
 - **刷新三时机**（全自动）：打开时 · 观察到 store 类命令去抖 3s · 打开期间周期刷新（默认 180s，面板关着零子进程）。

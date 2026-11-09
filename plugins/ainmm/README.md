@@ -175,8 +175,8 @@ D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
 ## 版本基线
 
 - 观测 mod 补采层（`hooks/register.ts`，v1.6.0 起）：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）；skill 来源字段（src=/plugin=）需 v2.1.299+，旧版记 `-`。旧版本忽略 `modules` 键静默降级——快照采集与其余组件不受影响，报告自动回退快照口径。
-- 会话要点引擎 mod（`hooks/lifeguard.ts`，v1.12.0 起；1.13.0 起同模块含会话资源仪表 + 临终托管/收束卡/压缩随行——水位状态行/toast/面板与收束卡需有 UI 的会话，headless 静默无呈现；入册脚本 `scripts/memory-candidate.py` 依赖 python3 标准库）：同上 v2.1.287+ 基线（与观测 mod 同 `modules` 加载机制，旧版本静默降级不采集）。
-- 其余组件（入口 command / skill / settings hook）：无版本基线要求；采集与报告依赖 python3 标准库（无第三方包）。
+- 会话要点引擎 mod（`hooks/lifeguard.ts`，v1.12.0 起；1.13.0 起同模块含会话资源仪表 + 临终托管/收束卡/压缩随行——水位状态行/toast/面板与收束卡需有 UI 的会话，headless 静默无呈现；入册脚本 `scripts/memory-candidate.py` 依赖 python 标准库）：同上 v2.1.287+ 基线（与观测 mod 同 `modules` 加载机制，旧版本静默降级不采集）。
+- 其余组件（入口 command / skill / settings hook）：无版本基线要求；采集与报告依赖 python 标准库（无第三方包），解释器按 python3 → python → py 解析链定位（Windows 三者任一即可，事件 hook 需 Git for Windows 供 Git Bash）。`onFailure` 兜底字段需 Claude Code v2.1.295+（旧版忽略该字段；旧版 + 无 Git Bash 的 Windows 上 PreToolUse hook 失败仍可能阻断工具调用）。
 
 ## 来源与致谢
 

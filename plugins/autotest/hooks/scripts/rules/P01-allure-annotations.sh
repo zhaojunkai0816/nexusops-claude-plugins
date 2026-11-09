@@ -5,7 +5,7 @@
 # 每个测试方法必填 @allure.title / @allure.severity / @allure.id;
 # @allure.id 文件内重复即报(唯一稳定,跨报告追踪)。
 # @smoke / @pytest.mark.smoke 视为已满足 severity(项目约定自动映射 CRITICAL)。
-# 只查测试文件(test_*.py / *_test.py);python3 缺失或语法错静默跳过。
+# 只查测试文件(test_*.py / *_test.py);python 缺失或语法错静默跳过。
 set -uo pipefail
 file="${1:-}"
 [ -n "$file" ] || exit 0
@@ -14,7 +14,9 @@ case "$(basename "$file")" in
   *) exit 0 ;;
 esac
 
-python3 - "$file" <<'PYEOF' 2>/dev/null || true
+# python 解释器解析链:python3(macOS/Linux)→ python/py(Windows);皆缺则命令名落空,`|| true` 静默跳过
+NU_PYTHON="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || command -v py 2>/dev/null)"
+"$NU_PYTHON" - "$file" <<'PYEOF' 2>/dev/null || true
 import ast
 import sys
 

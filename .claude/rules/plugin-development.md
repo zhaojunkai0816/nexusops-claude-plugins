@@ -15,6 +15,7 @@
 
 - `hooks/hooks.json`（事件 → 脚本配置）+ `hooks/scripts/<name>.sh`。
 - command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径，**禁**写死绝对路径。
+- **Windows 兼容（硬约束）**：hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）；脚本内 bash/python 解释器走解析链（`command -v python3 || python || py`）**禁**硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
 - 失败静默见第六节。
 
 ### skill 型（LLM 语义任务）
