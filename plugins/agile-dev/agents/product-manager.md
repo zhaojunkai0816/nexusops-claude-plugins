@@ -62,7 +62,7 @@ color: cyan
 
 ## 输出
 
-需求方案 markdown，**按 epic-feature-story 三层组织**：epic `_index.md` 草案（epic 概述 + feature 划分 + 实现顺序 + 状态）+ 各 story-*.md 草案（用户故事 + Given-When-Then AC + 业务规则 + 非目标，各带建议落点路径 epic-<name>/feature-<name>/story-<id>）+ 脑暴的备选思路与取舍 + 待确认点 + 置信度，末尾附规范自查。待确认点逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策。
+需求方案 markdown，**按 epic-feature-story 三层组织**：epic `_index.md` 草案（epic 概述 + feature 划分 + 实现顺序 + 状态）+ 各 story-*.md 草案（用户故事 + Given-When-Then AC + 业务规则 + 非目标，各带建议落点路径 epic-<name>/feature-<name>/story-<简短标识>——**简短标识取内容语义，禁 `<域>-<NNN>` 编号名**，稳定 ID 只写 frontmatter `id:`）+ 脑暴的备选思路与取舍 + 待确认点 + 置信度，末尾附规范自查。待确认点逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策。
 
 建议落点路径一律相对项目文档库根（`docs/requirements/...`）；文中引用项目内现有文件也用**相对项目根**路径，禁绝对路径——需规是 git 资产，绝对路径换机器即死链。
 

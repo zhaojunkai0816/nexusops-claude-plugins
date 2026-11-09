@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md 地图 + docs/ 知识库 + 机制 rules 按栈实例化）+ update 漂移对账 + reorg 结构重组（三入口 command，手动触发）+ 协作规范/知识库/版本管理/持续学习/观测报告 skill 集",
-      "version": "1.32.0"
+      "version": "1.32.1"
     },
     {
       "name": "autotest",
@@ -150,13 +150,13 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.2.2"
+      "version": "1.2.3"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent（@agile-dev:<role> 独立可调）+ director/design/quick 三入口 command（手动触发）——director 编排完整交付链、design 产需规、quick 小改动主会话直做；阶段门控、产物落盘。agent 读项目机制 rules，方法论引用各栈插件 skill",
-      "version": "1.28.3"
+      "version": "1.28.4"
     },
     {
       "name": "debug",

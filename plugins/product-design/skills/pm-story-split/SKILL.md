@@ -70,7 +70,7 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 ### 第三步：写 story-*.md
 
-每个 story 一个文件 `story-<简短标识>.md`，按以下模板（纯产品视角，只写功能）：
+每个 story 一个文件 `story-<简短标识>.md`（**简短标识取内容语义**，如 `todo-lists` / `清单导出`；不是 `todo-001` 这类 ID 编号——文件名不承载 ID），按以下模板（纯产品视角，只写功能）：
 
 ```markdown
 ---
@@ -145,7 +145,7 @@ requirements/
       story-<简短标识2>.md
 ```
 
-- story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）。
+- story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；**简短标识取内容语义，禁直接用稳定 ID 编号**（`story-todo-001`、`story-ORDER-003` 这类文件名检索不出内容）。
 - feature 文件夹若只有 `.gitkeep` 占位，落首个 story 时一并删除该 `.gitkeep`（目录已非空，占位无意义）。
 - story 文头 frontmatter 必写稳定 ID `id: <域>-<NNN>`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二节）。
 - **story 只写功能**，字段/交互/状态机/文案细节移 `docs/spec/feature-<name>.md` 或 `docs/spec/story-<name>.md`，不塞回 story。

@@ -40,7 +40,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ### 1. 读文档库落点约定
 
-读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态），决定需规落 `docs/requirements/<epic>/<feature>/story-<id>.md` 还是别的形态。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
+读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态），决定需规落 `docs/requirements/<epic>/<feature>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；稳定 ID 只进 frontmatter `id:`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
 **决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按需求标识分组）。此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
 
@@ -71,7 +71,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 主会话统一写文件（PM/reviewer 只返回内容、不碰文件——后台 agent 的 Write 权限提示无法交互确认会被拒）：
 - epic 层 → 项目文档库 `docs/requirements/epic-<english-kebab>/_index.md`（新建全稿 / 既有增量更新），并建 feature-<english-kebab>/ 子文件夹（feature 无独立索引）
-- story 层 → `docs/requirements/epic-<name>/feature-<name>/story-<简短标识>.md`（单 story 小需求同样落此形态）
+- story 层 → `docs/requirements/epic-<name>/feature-<name>/story-<简短标识>.md`（单 story 小需求同样落此形态；简短标识取内容语义，禁 `<域>-<NNN>` 编号名）
 - 落点根目录按步骤 1 的文档落点约定（AGENTS.md）；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
 - 落盘内容里引用项目内文件的路径一律**相对项目根**（agent 稿里带 `/Users/...` 类绝对路径的，落盘前改写为相对）——文档进 git、跨机器可读
 

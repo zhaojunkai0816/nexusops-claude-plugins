@@ -26,7 +26,7 @@ omitClaudeMd: true
 - **技术描述污染**：权限码 / API 路径 / 类名方法名 / 技术机制（scope/乐观锁/Redis/Flyway）是否混入需求文档
 - **AC 是否用户行为**：主语是否"拉取/返回/调用"等接口动词、结果是否字段清单
 - **用户故事主语**：是否真实用户（禁"系统/平台/后端"）
-- **命名**：epic/feature/story 命名是否符合需求文档体系规约
+- **命名**：epic/feature/story 命名是否符合需求文档体系规约——**story 文件名承载 ID（`story-<域>-<NNN>`，如 `story-todo-001`）是硬约束违反，按 FAIL 处理**（语义标识才是检索入口；改名连锁索引与代码引用，事后修成本高）
 - **文档体系符合**：是否符合 requirements-lifecycle 规约（文档放哪、命名、状态、视角）
 - **三层结构完整**（评审对象为 requirements 需规时）：是否按 epic-feature-story 三层组织（epic `_index.md` + feature 文件夹规划 + story 文件）、story 是否按 pm-story-split 模板产出（Epic/Feature 标注 + INVEST，非裸写）——缺失即 FAIL 级（依据 requirements-lifecycle §四 + 红线「story 只能由 /pm-story-split 产出」）
 
@@ -42,7 +42,7 @@ omitClaudeMd: true
 
 **数值纪律**：权重和恒 = 100%；加权分 = 维度评分 × 权重；综合评分 = 加权分之和，中间计算保留完整精度、最终四舍五入 1 位小数；只输出干净的结果表格，不展示计算过程；发现算错重新算，禁止输出未复核的数字。
 
-**评分不绑架判定**：判定独立于分数——**FAIL**：技术污染 / AC 是接口契约 / 边界不清 / 文档内部矛盾 / 业务规则有漏洞（遗漏关键分支 / 未覆盖边界 / 不合理假设）/ 三层结构缺失（requirements 需规未按 epic-feature-story 组织、story 脱离 pm-story-split 模板裸写；无文档库 fallback 单文件形态不适用此项），任一存在即 FAIL（综合分再高也不 PASS）；**CONDITIONAL_PASS**：仅命名或建议级问题；**PASS**：两层全过。
+**评分不绑架判定**：判定独立于分数——**FAIL**：技术污染 / AC 是接口契约 / 边界不清 / 文档内部矛盾 / 业务规则有漏洞（遗漏关键分支 / 未覆盖边界 / 不合理假设）/ story 文件名承载 ID（`story-<域>-<NNN>`）/ 三层结构缺失（requirements 需规未按 epic-feature-story 组织、story 脱离 pm-story-split 模板裸写；无文档库 fallback 单文件形态不适用此项），任一存在即 FAIL（综合分再高也不 PASS）；**CONDITIONAL_PASS**：仅其余命名或建议级问题；**PASS**：两层全过。
 
 ## 评审纪律
 

@@ -53,7 +53,7 @@ docs/
 | `docs/architecture/` | 架构 | architect（经主会话落盘） | 全局架构篇料齐即产（见下节）；子系统蓝图随时 |
 | `docs/backlog/` | 待办 | 产品 | 未确认要做的需求暂存 |
 
-> 命名规则：epic/feature 用 kebab-case；story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；spec 文件名与 story 同标识（`story-<同一标识>.md`），文头反向链接 story 路径。
+> 命名规则：epic/feature 用 kebab-case；story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；**文件名不承载 ID（禁 `story-<域>-<NNN>`，如 `story-todo-001`），稳定 ID 只进 frontmatter `id:`**；spec 文件名与 story 同标识（`story-<同一标识>.md`），文头反向链接 story 路径。
 
 ## 全局架构篇产出规约（`docs/architecture/` 的首篇）
 
@@ -80,7 +80,7 @@ docs/
 
 ## 技术 spec 产出规约（自包含详细设计，不是分工路由单）
 
-每 story 一份（`docs/spec/story-<标识>.md`，文头反向链接 story）。**内容分账：设计本体自包含叙述，字段级引用知识库**——读者不必追 3 个以上链接就能看懂本 story 核心链路怎么做、为什么跑得通：
+每 story 一份（`docs/spec/story-<简短标识>.md`，与 story 文件名同语义标识、不跟 `<域>-<NNN>` ID，文头反向链接 story）。**内容分账：设计本体自包含叙述，字段级引用知识库**——读者不必追 3 个以上链接就能看懂本 story 核心链路怎么做、为什么跑得通：
 
 - **背景与链接**：一行目标 + story/契约/数据模型/域知识路径（引用不重抄 AC）。
 - **核心链路设计**（spec 的主体，自包含）：关键编排的时序/步骤叙述，含失败分支语义与状态转换——「先什么后什么、失败会怎样、并发/竞态怎么兜」在此讲完整。**复杂链路必配图**（mermaid 时序图或状态表，设计期标「设计稿」），命中任一：跨层调用 ≥3 跳 / 异步链路 / 状态机转换 / 跨域交互。仅本 story 消费的编排图内嵌 spec；域级多 story 共享的链路落 `docs/flows/`（见下节）并在 spec 引用。

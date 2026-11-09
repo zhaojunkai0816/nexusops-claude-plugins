@@ -98,7 +98,7 @@ requirements/
 - **epic 文件夹** -- `epic-<english-kebab>`，小写英文 + 连字符，`epic-` 前缀。一个业务大块一个。
 - **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
 - **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
-- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 frontmatter 的 `id:`（`<域>-<NNN>`），文件名不承载 ID；标识符定义与编号规则见第十二节。
+- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 frontmatter 的 `id:`（`<域>-<NNN>`），文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
 - **feature 无独立索引** -- feature 的描述只在所属 epic 的 `_index.md` 写一次，不建碎片化的 feature 索引文件。
 
 **实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
