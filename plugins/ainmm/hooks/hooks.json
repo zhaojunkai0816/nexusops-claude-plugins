@@ -12,6 +12,13 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/prune-gitkeep.sh\"",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue"
           }
         ]
       }
@@ -63,6 +70,13 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/prune-gitkeep.sh\"",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"

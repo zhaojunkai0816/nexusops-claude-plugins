@@ -146,6 +146,7 @@ requirements/
 ```
 
 - story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）。
+- feature 文件夹若只有 `.gitkeep` 占位，落首个 story 时一并删除该 `.gitkeep`（目录已非空，占位无意义）。
 - story 文头 frontmatter 必写稳定 ID `id: <域>-<NNN>`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二节）。
 - **story 只写功能**，字段/交互/状态机/文案细节移 `docs/spec/feature-<name>.md` 或 `docs/spec/story-<name>.md`，不塞回 story。
 - 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。

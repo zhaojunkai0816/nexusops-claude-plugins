@@ -29,7 +29,6 @@ copy_if_missing "$SCAFFOLD/README.md" "$DEST/README.md"
 copy_if_missing "$SCAFFOLD/config.yaml" "$DEST/config.yaml"
 copy_if_missing "$SCAFFOLD/process.md" "$DEST/process.md"
 copy_if_missing "$SCAFFOLD/rounds/README.md" "$DEST/rounds/README.md"
-touch "$DEST/rounds/.gitkeep"
 
 echo ""
 echo "OK: $DEST"

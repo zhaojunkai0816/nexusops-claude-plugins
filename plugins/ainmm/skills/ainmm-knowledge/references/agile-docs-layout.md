@@ -128,6 +128,6 @@ docs/
 
 需求流目录在装配推导结果**经用户确认**后才装配（不自动判定，不因 DDD/需求信号自动建；信号只参与推导推荐）。
 
-- **确认结果含需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`；architecture/ 属应用设计组，同确认才建骨架）+ AGENTS.md 目录段追加本补丁（落点约定真相源，**不产 rules 薄索引**）。architecture 落点行（补丁中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同确认才建」不冲突。flows/ 同模式不预建骨架，落点行恒保留（首个链路图落盘即建）。
+- **确认结果含需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`，目录内落首篇文档后即删——ainmm 插件 hook 自动清理；architecture/ 属应用设计组，同确认才建骨架）+ AGENTS.md 目录段追加本补丁（落点约定真相源，**不产 rules 薄索引**）。architecture 落点行（补丁中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同确认才建」不冲突。flows/ 同模式不预建骨架，落点行恒保留（首个链路图落盘即建）。
 - **确认结果不含需求流组** → 不建需求骨架、不写落点约定；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应确认目录的片段拼接。
 - **目录漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补落点约定（AGENTS.md 目录段追加本补丁，用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。

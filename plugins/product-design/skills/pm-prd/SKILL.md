@@ -160,6 +160,7 @@ requirements/
 ```
 
 - epic 文件夹 `epic-<english-kebab>`（`epic-` 前缀），feature 文件夹 `feature-<english-kebab>`（`feature-` 前缀、无序号）。
+- **`.gitkeep` 只在 feature 文件夹为空时占位**：`/pm-story-split` 落首个 story 时删除同目录 `.gitkeep`（装了 ainmm 插件时其 hook 也会自动清理非空目录的 `.gitkeep`）。
 - **不建 feature `_index.md`**（红线：feature 无独立索引，描述只在 epic `_index.md` 写一次）。
 - 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
