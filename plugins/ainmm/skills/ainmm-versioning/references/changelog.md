@@ -1,16 +1,17 @@
 # CHANGELOG 生成（提交历史 → 用户看得懂的发布说明）
 
-> 记录层方法论（借鉴 CodeBuddy changelog-generator 蒸馏改造）。自动化位次：有 release-please 的项目，发版时 CHANGELOG 由工具自动生成（见 [versioning.md](versioning.md) 四节）是首选；本文件的方法用于——未上 release-please 的项目手动/半自动生成、周报月报汇总、应用商店文案等变体场景。
+> 记录层方法论。自动化位次：有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md) 四节）；其余项目 **AI 跑 `compute-release.py` 取分组原料后翻译**（半自动，禁手写编造）；本文件的方法同样用于周报月报汇总、应用商店文案等变体场景。
 > 信号来源与分类矩阵（type → CHANGELOG 归列）在 [commit-convention.md](commit-convention.md)；版本号决策在 [versioning.md](versioning.md)。本文件只管「怎么把提交翻译成用户语言」。
 
 把 git 提交历史变成用户看得懂的发布说明。核心价值不在罗列提交，在**翻译**：`feat(order): 引入乐观锁重试` 对用户是「下单更稳了，偶尔的失败会自动重试」。
 
 ## 流程
 
-1. **定范围**：按用户指定取提交区间——`git log <tag>..HEAD` / 日期区间 / 最近 N 条。没指定就问（默认从上一个版本 tag 到 HEAD）。
+1. **定范围**：按用户指定取提交区间——`git log <tag>..HEAD` / 日期区间 / 最近 N 条。没指定就问（默认从上一个版本 tag 到 HEAD）。版本模块项目直接跑 `python3 scripts/compute-release.py [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
 
    ```bash
-   git log --no-merges v1.2.0..HEAD --pretty=format:"%h %s"   # 或按日期 --since
+   python3 scripts/compute-release.py                 # 上一个 tag..HEAD，输出建议版本 + 分组提交
+   git log --no-merges v1.2.0..HEAD --pretty=format:"%h %s"   # 无脚本时手工取（或按日期 --since）
    ```
 
 2. **分类**：按 [commit-convention.md](commit-convention.md) 矩阵的「CHANGELOG 归类」列分组（✨ 新功能 / 🐛 修复 / ⚡ 优化 / 💥 破坏性变更置顶）。非规范提交按语义归类（看 diff 概要，猜不了归「其他改进」或不列）。
@@ -41,10 +42,11 @@
    - 修复了…（描述症状，不是描述代码）
    ```
 
-6. **产出处置**：写入项目 `CHANGELOG.md`（新版本插在最上）或单独输出给用户拷走；提醒用户**发布前人工过一遍**——翻译可能丢关键限制条件（灰度/仅某端）。
+6. **产出处置**：写入项目 `CHANGELOG.md`（新版本插在最上）或单独输出给用户拷走；**AI 自查验证清单**（范围/破坏性置顶/可回溯 hash）后即可随发版提交；对外 publish 前给人过目一次（发布不可逆）。
 
 ## 纪律
 
+- **AI 生成，禁手写**：AI 跑 `compute-release.py` 取分组提交，再按下列规则翻译成用户语言；禁编造、禁事后补条目。
 - **不编造**：每条说明必须能对应到具体 commit（hash 可查）；找不到用户可感收益的改动宁可不列。
 - **不泄密**：内部代号、未发布功能、安全细节（如漏洞原理）、内部系统名不进 changelog。
 - **破坏性变更永不静默**：有 `BREAKING CHANGE` 一定置顶并写清用户要做什么。

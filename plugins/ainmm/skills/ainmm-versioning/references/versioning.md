@@ -3,7 +3,7 @@
 > **适用范围（选装模块）**：本规范解决「版本化交付」场景——发版产物给下游、多模块版本依赖、产物缓存、发布说明产出。库/服务/基础组件适用；纯文档、无发版产物、无下游消费版本的项目不启用（`/ainmm:initialize` 形态判定），未启用项目无版本 bump/CHANGELOG 约束、不装 Gate0 版本门禁。**例外**：CHANGELOG 生成（发布说明/周报/月报）任何 git 项目可单独用（见 [changelog.md](changelog.md)）。
 > 三层一体：**提交规范（信号）→ 版本纪律（决策）→ CHANGELOG（记录）**。提交规范全文在 [commit-convention.md](commit-convention.md)；CHANGELOG 生成方法在 [changelog.md](changelog.md)；本文件管 SemVer 语义与版本纪律。
 > 项目填实版（真实版本号、模块结构、发版方式/发版脚本路径、当前策略）由 `ainmm:initialize` 生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
-> 落地：Gate0 提交前门禁——[scripts/check-version-freeze.sh](scripts/check-version-freeze.sh)（版本字段冻结：普通提交禁带版本字段变更）+ [scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)（Maven 字面版本布局的一致性门禁）+ [scripts/check-secrets.sh](scripts/check-secrets.sh)（敏感信息禁令：pre-commit 扫 staged diff——注释行一并命中——+ commit-msg 扫提交信息，见 commit-convention.md「敏感信息禁令」）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
+> 落地：发版推导脚本 [scripts/compute-release.py](scripts/compute-release.py)（从 Conventional Commits 算 next version + 输出 CHANGELOG 分组原料）；Gate0 提交前门禁——[scripts/check-version-freeze.sh](scripts/check-version-freeze.sh)（版本字段冻结：普通提交禁带版本字段变更，有发版流水线的项目装）+ [scripts/check-version-bump.sh](scripts/check-version-bump.sh)（存量模式：产品代码改动必须 bump + 写 CHANGELOG，无发版流水线的项目装）+ [scripts/check-pom-version-sync.sh](scripts/check-pom-version-sync.sh)（Maven 字面版本布局的一致性门禁）+ [scripts/check-secrets.sh](scripts/check-secrets.sh)（敏感信息禁令：pre-commit 扫 staged diff——注释行一并命中——+ commit-msg 扫提交信息，见 commit-convention.md「敏感信息禁令」）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 
 ## 一、SemVer 通用规则
 
@@ -30,39 +30,46 @@
 
 AI 高频改码下，版本管理的第一性原理是**把「每次构建的唯一标识」与「对外发布的正式版本」分开**：
 
-1. **构建身份 ≠ 发布版本**——每次提交有唯一可追溯的构建身份（CI 生成、带 sha/构建号），正式版本是低频的 SemVer，由人拍板。
-2. **版本号是算出来的，不是写出来的**——下一个版本由发版脚本从 Conventional Commits 推导（type → 版本位映射见 [commit-convention.md](commit-convention.md) 矩阵），版本字段只允许发版脚本改。
-3. **人只拍板「何时发」**——发什么版本（脚本算）、怎么发（脚本跑），都不进人的操作清单。
+1. **构建身份 ≠ 发布版本**——每次提交有唯一可追溯的构建身份（CI 生成、带 sha/构建号），正式版本是低频的 SemVer。
+2. **版本号是算出来的，不是写出来的**——下一个版本由发版脚本从 Conventional Commits 推导（[scripts/compute-release.py](scripts/compute-release.py)，type → 版本位映射见 [commit-convention.md](commit-convention.md) 矩阵）；**AI 跑脚本拿结果，禁手写数字**。
+3. **AI 直接决定并发起发版**——算版本、生成 CHANGELOG、bump、tag、发版提交都由 AI 执行；人只保留两处介入点：**major 的破坏性判断**（对外契约承诺）与 **publish/deploy 执行**（不可逆对外动作）。
 
 ### 分工
 
-- **AI**：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）——AI 唯一的版本相关职责。
-- **发版脚本**：算版本 → 生成 CHANGELOG → 改版本字段 → tag → 发产物。**本地与 CI 跑同一份**（本地 dry-run 预览，CI 带凭据真发）。
-- **人**：合并 PR 时确认 type 准确性（尤其 BREAKING）、决定何时触发发版、批 major。
+- **AI**：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）+ **发起并执行发版**（跑 `compute-release.py` → 生成 CHANGELOG → 改版本字段 → tag → 发版提交）。AI 不手写版本数字，但可以且应当执行发版脚本写入版本字段。
+- **发版脚本**：算版本 → 生成 CHANGELOG 原料 → 改版本字段 → tag → 发产物。**本地与 CI 跑同一份**（本地默认 dry-run 预览，CI 带凭据真发）。
+- **人**：只在两处介入——确认 major 是否真破坏对外契约；确认 publish/deploy 执行（tag 不可重发、已发布版本不可变）。其余不参与。
 
 ### 开发期（版本字段冻结）
 
-- **AI / 人不改版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——普通提交不带版本变更，Gate0 `check-version-freeze.sh` 拦截。
-- 产物可追溯由**构建身份**承担：镜像 tag `X.Y.Z-<sha>` / CI 构建号 / 唯一 SNAPSHOT——下游区分产物靠 sha 化标识，不靠人改版本号。这替代旧的「逐改动 bump」纪律，同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手 bump）两类事故。
-- **存量例外**：低频纯人工交付、暂无发版脚本的项目，可保留「改动即 bump」模式（多模块规则见第三节），门禁退回「产品代码改动必须 bump + 写 CHANGELOG」的存在性检查——一旦上发版脚本即切回本模型。
+- **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里由脚本按推导结果写入，普通提交不带版本变更，Gate0 `check-version-freeze.sh` 拦截。
+- 产物可追溯由**构建身份**承担：镜像 tag `X.Y.Z-<sha>` / CI 构建号 / 唯一 SNAPSHOT——下游区分产物靠 sha 化标识，不靠人改版本号。这同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手填数字）两类事故。
 
-### 发版期（脚本一条龙）
+### 发版期（AI 一条龙）
 
 ```text
-scripts/release（本地 / CI 同一份）
+scripts/release（本地 / CI 同一份；本地默认 --dry-run）
   1. precheck    工作区干净、在主分支、与远端同步
-  2. compute     从提交历史按 type 矩阵推导 next version（feat→minor，fix/perf→patch，BREAKING→major）
-  3. changelog   从同一段提交生成 CHANGELOG（方法见 changelog.md），禁手写条目
-  4. bump        改版本字段（Java: versions:set-property 改 <revision>；前端: 改 package.json——只允许脚本改）
+  2. compute     python3 scripts/compute-release.py [--base <ref>]  # 从提交推导 next version + 分组提交
+  3. changelog   AI 按 changelog.md 把分组提交翻译成用户语言，写 CHANGELOG
+  4. bump        按项目布局改版本字段（Java: versions:set-property 改 <revision>；前端: package.json）
   5. tag         git tag vX.Y.Z + 发版提交 chore(release): vX.Y.Z（--no-verify 过 freeze 门禁）
-  6. publish     本地默认 --dry-run 只打印计划；CI 带凭据才真 deploy/publish
+  6. publish     本地默认 --dry-run 只打印计划；CI 带凭据才真 deploy/publish（执行前人确认）
 ```
 
 **护栏四条**：
-- 版本字段写权独占发版脚本，AI / 人禁改。
-- BREAKING 必须显式标记（`!` 或 footer），major 必过人。
+- 版本字段写权归发版脚本：AI 跑脚本写入，禁手工填数字；人可复核。
+- BREAKING 必须显式标记（`!` 或 footer），major 执行前人确认「是否真破坏对外契约」。
 - tag 即真相源，已发版本不可重发（同版本号构建幂等失败）。
-- 发布单一路径，只有发版脚本能 deploy/publish。
+- 发布单一路径，只有发版脚本能 deploy/publish，执行前确认。
+
+### 存量模式（无发版脚本）：AI 逐改动决定
+
+低频纯人工交付、暂无发版流水线的项目，AI 按 type 矩阵**逐改动决定 bump + 写 CHANGELOG**，不等人指令：
+
+- 每个产品代码改动提交同时完成：`compute-release.py` 确认 bump 位 → 改版本字段（多模块位置见第三节）→ 按 [changelog.md](changelog.md) 写 CHANGELOG → 三处变更放进同一个提交。
+- Gate0 装 `check-version-bump.sh`（产品代码变了但版本字段与 CHANGELOG 都没变 → 拦）；**不装** `check-version-freeze.sh`（freeze 只适用于有发版脚本、版本字段集中冻结的模式）。
+- 一旦上了发版脚本/CI 流水线，切回「开发期冻结 + 发版期一条龙」模型。
 
 ## 三、多模块版本布局与一致性
 
@@ -96,10 +103,10 @@ scripts/release（本地 / CI 同一份）
 
 ## 四、前端 monorepo（pnpm）落地：release-please（单选）
 
-- **release-please（manifest 模式）**：直接消费 Conventional Commits——合并进主分支后自动开 release PR（逐包版本 + 逐包 `CHANGELOG.md` 全算好），**人 merge 即发版**。本地可跑 `npx release-please release-pr` / `github-release`（与 CI 同一工具）。
-- **单选理由（对 CHANGELOG 维护最省）**：从已有提交推导、**零附加物**——团队规范产出的提交就是版本与 CHANGELOG 的直接输入，CHANGELOG 维护零额外负担；release PR 是人拍板的落点，版本内容透明可改。
+- **release-please（manifest 模式）**：直接消费 Conventional Commits——合并进主分支后自动开 release PR（逐包版本 + 逐包 `CHANGELOG.md` 全算好），**合并即发版**。AI 复核 release PR 的版本与 CHANGELOG 后合并（无合并权限时请人合并）；本地可跑 `npx release-please release-pr` / `github-release`（与 CI 同一工具）。
+- **单选理由（对 CHANGELOG 维护最省）**：从已有提交推导、**零附加物**——团队规范产出的提交就是版本与 CHANGELOG 的直接输入，CHANGELOG 维护零额外负担；release PR 是版本内容的透明复核点，AI 可直接推进。
 - 不选 **Changesets**：意图制要求每次改动附带一个 changeset 文件，AI 高频提交下是持续摩擦（未来确需逐包 bump 意图精控再引入）。
-- 不选 **semantic-release**：monorepo 支持弱，且连「何时发」都自动化，违背「人只拍板何时发」原则。
+- 不选 **semantic-release**：monorepo 支持弱，且把 publish（不可逆对外发布）也全自动，跳过 major/publish 的人工确认护栏。
 
 ## 五、Java 多模块落地：`${revision}` + flatten-maven-plugin
 
@@ -110,5 +117,5 @@ scripts/release（本地 / CI 同一份）
 
 ## 六、CHANGELOG 维护（记录层）
 
-- **提交即变更日志**：CHANGELOG 条目从提交历史生成——release-please 自动（第四节）/ 发版脚本按 [changelog.md](changelog.md) 方法生成——禁手写条目、禁事后补；提交规范（[commit-convention.md](commit-convention.md)）是唯一上游。
+- **提交即变更日志**：CHANGELOG 条目从提交历史生成——release-please 自动（第四节）/ AI 跑 `compute-release.py` 取分组原料后按 [changelog.md](changelog.md) 翻译——禁手写编造、禁事后补；提交规范（[commit-convention.md](commit-convention.md)）是唯一上游。
 - CHANGELOG 语气/格式可由项目根 `CHANGELOG_STYLE.md` 定制（生成方法与变体见 changelog.md）。

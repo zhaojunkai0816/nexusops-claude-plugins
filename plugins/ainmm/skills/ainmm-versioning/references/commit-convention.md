@@ -26,7 +26,7 @@
 
 ## release 提交（发版脚本的产物）
 
-- 格式 `chore(release): vX.Y.Z`——仓库里**唯一允许携带版本字段变更**的提交。
+- 格式 `chore(release): vX.Y.Z`——仓库里**唯一允许携带版本字段变更**的提交，由发版脚本（或 AI 跑发版脚本）产出。
 - 发版脚本打该提交时 `--no-verify` 过 Gate0 freeze 门禁（见 [versioning.md](versioning.md) 四节）——版本变更只出现在发版提交。
 
 ## 敏感信息禁令（硬约束）
@@ -41,7 +41,7 @@
 
 ## AI 纪律（硬约束）
 
-- **AI 禁改版本字段**：package.json `version` / pom `<revision>` / manifest.json `version` 只由发版脚本改——AI 高频提交下，比「忘升」更常见的是「乱升」，把改版本从 AI 的合法操作里移除。
-- **type 准确是版本正确性的上游**：把 fix 写成 feat 就多升一档——type 的真值由人合并 PR 时确认，拿不准在 PR 描述里说明；BREAKING/major 必过人。
-- **AI 不单独发版**：发版走发版脚本 / release PR，由人触发。
+- **AI 不手写版本字段**：package.json `version` / pom `<revision>` / manifest.json `version` 只由发版脚本按提交推导写入——**AI 跑脚本改，禁手工填数字**（高频提交下「乱升」比「忘升」更难查）。
+- **AI 直接发起发版**：跑发版脚本完成 compute → CHANGELOG → bump → tag → 发版提交，不等人工指令。**publish/deploy 与 major 执行前必须人确认**——前者不可逆（tag 不可重发、已发布版本不可变），后者是对外契约承诺。
+- **type 准确是版本正确性的上游**：把 fix 写成 feat 就多升一档——AI 提交前自查 type，拿不准在 PR 描述里说明；BREAKING 必须显式标记。
 - **commit message 禁 AI 署名 trailer**（正文结束即结束）——LLM 遵守是第一道防线，`ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`（commit-msg hook）兜底拦截并剥自动注入项。

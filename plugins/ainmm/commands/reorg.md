@@ -94,7 +94,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
 | `workspace.example` + `workspace.local` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「workspace 骨架」节补（KEY=value 机器私有信息收口 + `.gitignore` 补 `/workspace.local`）；已有只补缺失 KEY |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
-| Gate0 版本门禁（选装） | `scripts/check-version-freeze.sh`（+ Maven 字面布局 `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
+| Gate0 版本门禁（选装） | `scripts/compute-release.py` + 按发版模式二选一：有流水线 `check-version-freeze.sh` / 存量 `check-version-bump.sh`（+ Maven 字面布局 `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
 > 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），`--force` 才重生成。
