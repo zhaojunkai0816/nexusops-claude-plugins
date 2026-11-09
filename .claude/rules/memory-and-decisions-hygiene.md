@@ -30,6 +30,7 @@
 - **禁**保留「已知过时」的记忆/决策挂置（本仓库选直接删，不选标废留置；deprecated 标记只用于「已确认过时但仍有历史参考价值」的人工保留场景，默认不用）。
 - **禁**删后不改对应索引（MEMORY.md / docs/README.md）。
 - **禁**把裁定档案只写记忆不落 ADR——记忆是会话经验层，团队级「为什么」进 `docs/decisions/`（分流见 `docs/domain/content-carriers.md`）。
+- **禁** tracked 文档（ADR / docs / README）的来源与关联指向 `.claude/todo/`、`.claude/specs/`、`.claude/plans/` 等 gitignore 过程产物——读者 clone 后看不到；改指 ADR / `docs/` 长期文档。
 
 ## Checklist（维护记忆/决策时）
 
@@ -37,3 +38,4 @@
 - [ ] 删除后根 `MEMORY.md` / `docs/README.md` 索引同步。
 - [ ] 新裁定落 ADR 时检查是否取代旧 ADR，取代则删旧。
 - [ ] 存量索引行 ↔ 实际文件一一对应。
+- [ ] tracked 文档的来源/关联只指长期载体（ADR / docs/），无 gitignore 过程产物路径。
