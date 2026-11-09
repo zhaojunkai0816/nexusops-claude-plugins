@@ -11,7 +11,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 ## 对账流程
 
 1. **确认对账范围**：问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
-2. **扫现状**：逐部件读项目实际配置——后端 Java 读 pom.xml（properties 版本 + 依赖 + 模块结构）、后端 Python 读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架、镜像读 Dockerfile/docker-compose.yml/.env.example。
+2. **扫现状**：逐部件读项目实际配置——后端 Java 读 pom.xml（properties 版本 + 依赖 + 模块结构）、后端 Python 读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架 + `config/settings.yaml` / `config/environments.yaml`（多环境）+ `utils/env_config.py` + `.env.example`、镜像读 Dockerfile/docker-compose.yml/.env.example。
 3. **逐项对表**：拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
 
    | 分类 | 判定 | 处置 |
@@ -36,7 +36,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **Python 3.12 → 3.13**：`requires-python = ">=3.13"` + `ruff target-version = "py313"` + `mypy python_version = "3.13"` 三处同改；`.python-version` 写 `3.13`；Dockerfile 两阶段 `python:3.13-slim`；`uv lock` 重算。
 - **工具链**：ruff `0.17.4`（pre-commit rev 同步）、pre-commit-hooks `v6.0.0`、mypy `2.4.1`、uv `0.13.7`。
 - **测试/依赖**：pytest `9.2`、pytest-asyncio `1.4`、pytest-cov `7.1`、polyfactory `3.5`、redis `8.1`、structlog `26.1`、gunicorn `26`。逐项改 `[dependency-groups] dev` / `[project.dependencies]` 后 `uv lock`。
-- **注释门（必补）**：ruff `D` 未开 → 按 `python:python-quality-gates` 第三节补 `select = ["D"]` + `convention = "google"` + 中文 ignore（`D415` / `D105` / `D107` / `RUF001-003`）+ `__init__.py` 豁免 `D104`；补齐后 `uv run ruff check .` 零错。
+- **注释门（必补）**：ruff `D` 未开 → 按 `python:python-quality-gates` 第三节补 `select = ["D"]` + `convention = "google"` + 中文 ignore（`D400` / `D415` / `D105` / `D107` / `RUF001-003`）+ `__init__.py` 豁免 `D104`；补齐后 `uv run ruff check .` 零错。
 - **冒烟**：`uv sync --frozen` → `ruff format --check .` → `ruff check .` → `mypy src` → `pytest`。
 
 ### Java（references/java.md）

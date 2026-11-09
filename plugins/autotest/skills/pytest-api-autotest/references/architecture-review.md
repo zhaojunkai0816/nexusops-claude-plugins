@@ -80,6 +80,19 @@
 | P2 | step | 多请求拆 step ≤5-7、命名业务化 | 「step1」无意义名 |
 | P0 | attach | 走项目 allure 工具（若有），无手写 / 重复 attach | `allure.attach(json.dumps(...))` |
 
+## 环境与配置审查（多环境项目）
+
+| 级 | 信号 | 验证 | 失败症状 |
+| --- | --- | --- | --- |
+| P0 | 地址 / 账号 / 数据域单点 | 地址、账号、租户、DSN 全从 `env_config` 派生（单环境项目可退回 env 变量） | 写死地址 / 账号、切环境漏改 |
+| P0 | 环境不回退 | 未知环境 / 受保护未授权 / 缺密钥 / 缺 `base_url` 时 exit 2 | 静默跑错环境或半套配置 |
+| P0 | 能力门控 | 写操作用例挂 `requires("write_ops")`、DB 断言挂 `requires("db_assertions")`；无 `if env == ...` 分支 | 受保护环境误跑写操作 |
+| P1 | 配置分层 | 环境无关进 `settings.yaml`、环境差异进 `environments.yaml`，同一值不两处维护 | 配置漂移、双真相源 |
+| P1 | 凭据分离 | 凭据只在 `.env` / CI 密钥，YAML 无敏感值；`.env*` 已 gitignore | 凭据进 git |
+| P1 | 数据隔离 | 造数带 `data.prefix`，租户 / 账号按环境，存量 ID 走 `data.baseline` | 跨环境数据 / 账号串扰 |
+| P1 | 报告标识 | `environment.properties` 含 `TEST_ENV` / `API_BASE_URL` / `CAPABILITIES` | 报告无法归因环境 |
+| P2 | 受保护环境配置 | 只读 DB、`write_ops: false`、`e2e: false`、专用只读账号 | 用高权账号跑只读冒烟 |
+
 ## 发现问题后怎么修（指向）
 
 | 失败类别 | 修法参照 |
@@ -112,4 +125,5 @@
 - [ ] **Fixture**：session 级、AO 依赖登录 fixture+正确 client、懒导入。
 - [ ] **断言**：Service 硬断言、成功判项目响应包装类 `is_success`（若有）。
 - [ ] **Allure**：分层正确、Title+Severity+id 齐全、attach 走工具（若有）。
+- [ ] **环境（多环境项目）**：地址 / 账号 / 数据域从 `env_config` 派生、未知 / 受保护环境 fail fast、写操作与 DB 断言有 `requires` 门控、凭据不进 YAML；规则见 [environment-config.md](./environment-config.md)。
 - [ ] **对账**：带校验注解的接口有「注解 → 用例」矩阵，无静默遗漏（P1，见「用例集对账审查」）。

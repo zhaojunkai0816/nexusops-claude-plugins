@@ -37,7 +37,7 @@ paths:
 
 ## 目录与命名（bdd/ 唯一大本营）
 
-目录结构与 marker 体系的**真相源在 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」**（tests/ 镜像 requirements + `tests/bdd/` 大本营 + marker 五件套 + conftest 分层），本节只留 BDD 专属细节，不另维护结构矩阵。
+目录结构与 marker 体系的**真相源在 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」**（tests/ 镜像 requirements + `tests/bdd/` 大本营 + marker 五件套 + `requires` 能力门控 + conftest 分层），本节只留 BDD 专属细节，不另维护结构矩阵。
 
 BDD 全部进 `tests/bdd/`：
 
@@ -216,6 +216,7 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 
 - 需要业务数据 → 流程内 `service.create()` 自建，并在流程末步删除（见样例的「禁用→删除」收尾）。
 - 项目若无预算/组织/审批流预置数据体系，用 `.env` 超管经项目登录 fixture（如有 `session_auth`）登录即可。
+- **多环境**：账号从选中环境的账号池取（`account("role")`），feature / steps 禁写死地址、账号、租户；场景依赖环境能力（短信 / 审批流 / 写操作）时挂 `@pytest.mark.requires("能力名")`，缺能力自动 skip；完整机制见 [environment-config.md](../pytest-api-autotest/references/environment-config.md)。
 - 破坏性负向场景（如故意制造脏数据）**不要**在 BDD 里跑——BDD 只跑「业务应成功」的正向链路（负向越权归 `api/` 的 pytest 编排，见「适用边界」）。
 
 ## 坑清单
@@ -226,7 +227,7 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 - **新建 steps 模块忘了在 bdd/conftest star-import** → 场景报 `StepDefinitionNotFoundError`（收编机制见「收集与解析机制」）。
 - **steps 模块定义 `__all__`** → star-import 被截断，注入的 step fixture（`pytestbdd_stepdef_*` 名）导不出去 → 全域找不到 step。
 - **同一步骤文本多处定义** → conftest star-import 后按 import 顺序静默覆盖（后者胜），先查 `bdd/steps/` 既有定义再写。
-- **markers 未注册** → `PytestUnknownMarkWarning` 刷屏（tag 自动变 mark，五件套全注册，样板见 structure-rules「三」）。
+- **markers 未注册** → `PytestUnknownMarkWarning` 刷屏（tag 自动变 mark，五件套 + `requires` 全注册，样板见 structure-rules「三」）。
 - **addopts 漏配 `-m "not e2e"`** → 常规跑会拉进页面级真 e2e（依赖完整前后端栈，CI 红一片）。
 - **两个同层级目录同名模块无 `__init__.py`** → pytest 模块名冲突（import file mismatch）。
 - **禁**靠 step 返回值跨多步传状态 → 用 `scenario_context`（收口 bdd/conftest，历史项目以项目包实际为准）。
@@ -237,7 +238,7 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 - [ ] **先过「适用边界」**：这条场景有业务叙事、PM 会想读吗？是 → BDD（`tests/bdd/`）；越权/断言密集/数据驱动 → pytest 编排（`feature_*/api/` 手挂 scenario 标）。
 - [ ] 放对位置：BDD 全进 `tests/bdd/`（features 唯一池，feature 内无 scenario/ 子目录；历史项目遵循现有布局）。
 - [ ] `features/<流程>.feature` ↔ runner `test_<流程>.py` 同名 1:1；steps 按「层级 × 业务域」放 `steps/{common,api,ui}/`。
-- [ ] 新建/改动 steps 模块后在 `bdd/conftest.py` 补 star-import；markers 五件套全注册 + addopts `-m "not e2e"`（样板见 structure-rules「三」）。
+- [ ] 新建/改动 steps 模块后在 `bdd/conftest.py` 补 star-import；markers 五件套 + `requires` 全注册 + addopts `-m "not e2e"`（样板见 structure-rules「三」）。
 - [ ] runner pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）+ allure 标签；`__init__.py` 齐全。
 - [ ] feature 顶部 `@scenario`，核心场景 `@smoke`；Feature 3 段式；步骤中文业务语言；形态标签不进剧本。
 - [ ] step 薄胶水：只 scenario_context→service/ao（或 pages/ PO）→写回；无业务逻辑 / 无裸 HTTP / 无手搓 Request。
@@ -245,6 +246,7 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 - [ ] 终态断言查业务状态；前置走 service 隐式信任。
 - [ ] 场景带规范需求 ID 注释（`# ORDER-003-AC5`）；需要按需求过滤时加下划线 tag（`@ORDER_003_AC5`），不做裸 `AC5` / 过程语言。
 - [ ] Epic/Feature/Tag 走项目 allure 常量（非硬编码、非 Controller 名）；severity 由 conftest 按 `@smoke` marker 映射或手标。
+- [ ] 场景依赖环境能力（短信 / 审批流 / 写操作）时挂 `requires` 标记；账号走 `account("role")`，不写死地址 / 账号 / 租户。
 - [ ] `pytest --collect-only -q` 能收集到场景；`-m smoke` / `-m e2e` 过滤符合预期。
 
 ## 与其它 skill 的分工

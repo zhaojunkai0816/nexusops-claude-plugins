@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
+description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查、多环境配置与切换（settings/environments/.env 三层、八段配置模型、账号池、能力门控、受保护环境护栏）；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界、多环境跑测试、切测试环境、TEST_ENV、受保护环境、测试配置」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
 user-invocable: false
 paths:
   - "**/*.py"
@@ -16,7 +16,8 @@ paths:
 | --- | --- | --- |
 | **写/改接口测试**（搭四层基建 → AC 映射+八步法设计用例 → Allure 装饰出报告） | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（双入口全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读对应节） |
 | **审查测试代码架构合规**（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状，P0/P1/P2 可勾选清单 + 一页纸总清单） |
-| **查规则红线**（层边界/断言/建模/Allure/DB/目录组织/陷阱） | 规则库 | 下方 References 规则库 4 篇 |
+| **查规则红线**（层边界/断言/建模/Allure/DB/目录组织/陷阱） | 规则库 | 下方 References 规则库 5 篇 |
+| **配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境** | 规则库 | [environment-config.md](references/environment-config.md) |
 
 ## 决策骨架（六节速览——细节以上表 references 为准）
 
@@ -76,6 +77,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - [assertion-rules.md](references/assertion-rules.md) —— 断言纪律二合一：响应两层断言（require_*/check_*、负向直调 AO、软断言不重跑）+ DB 只读断言（何时用、只读红线、ID 类型契约）。
 - [allure-rules.md](references/allure-rules.md) —— Allure 报告规范：分层禁混用、Title/Severity/id 必填、请求级 step 收口 + 业务 step 拆分、attach 走工具。
 - [pytest-pitfalls.md](references/pytest-pitfalls.md) —— 跨项目通用 pytest 陷阱骨架（ainmm:initialize 以此为骨架填项目专属陷阱；文件名是跨插件契约，不改）。
+- [environment-config.md](references/environment-config.md) —— 多环境配置与切换：`settings.yaml` / `environments.yaml` / `.env.<env>` 三层载体、八段配置模型（http/web/db/data/auth/external/capabilities/limits）、`TEST_ENV` 单点解析与深合并、pydantic 校验、账号池与数据域隔离、`requires` 能力门控、受保护环境护栏、CI 按环境跑法。
 
 **开发形态**：
 

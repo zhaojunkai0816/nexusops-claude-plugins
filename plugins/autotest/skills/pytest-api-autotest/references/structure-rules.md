@@ -196,6 +196,8 @@ tests/
 | `api` | 接口轮用例（单接口 + BDD 场景） | 目录路径自动打标 |
 | `ui` | UI 轮用例（PO 页面用例 + 页面级 e2e） | 目录路径自动打标 |
 
+> `requires(name)` 是**能力门控标记**（不属于五类测试标记）：环境缺该能力时自动 skip，如 `@pytest.mark.requires("write_ops")`；机制见 [environment-config.md](environment-config.md)「七」。
+
 打标三机制各司其职，禁混用：
 
 - **路径自动打标**（api/ui）：根 conftest 按路径段打，轮次目录量大免手挂——
@@ -224,6 +226,7 @@ markers = [
     "e2e: 跨端端到端(页面级真 e2e,默认不跑,显式 -m e2e)",
     "api: 接口轮用例(单接口 + BDD 场景,目录路径自动打标)",
     "ui: UI 轮用例(PO 页面用例 + 页面级 e2e,目录路径自动打标)",
+    "requires(name): 当前环境必须具备的能力,缺失自动 skip(write_ops/db_assertions/e2e 等)",
 ]
 addopts = "-m 'not e2e'"   # e2e 默认屏蔽；显式 -m e2e 才跑页面级真 e2e
 ```
@@ -247,11 +250,12 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 
 | conftest 位置 | scope | 放什么 |
 | --- | --- | --- |
-| 项目根 conftest | session | 登录 fixture、测试上下文、APIClient、Endpoints 扁平化、api/ui 路径自动打标 hook |
+| 项目根 conftest | session | 登录 fixture、测试上下文、APIClient、Endpoints 扁平化、环境解析（`utils/env_config.py` → `env_config` / `base_url`）、能力门控 autouse fixture、api/ui 路径自动打标 hook |
 | `tests/bdd/conftest.py` | function | BDD 全域唯一：steps 收编 star-import、`scenario_context` fixture |
 | feature 子目录 conftest（按需） | function/class | 该 feature 专用的 fixture / hook |
 
 - session 级共享（登录令牌、客户端）放根 conftest；**禁止**在 epic/feature conftest 重复定义 session 级登录（污染共享令牌）。
+- 多环境解析（`TEST_ENV` → `config/environments.yaml`）**唯一收口在 `utils/env_config.py`**，根 conftest 只装配 `env_config` / `base_url` fixture 与能力门控；epic/feature conftest 不重复解析环境，规则见 [environment-config.md](environment-config.md)。
 - 多后端客户端由根 conftest 统一注入各 AO。
 - **steps 收编**：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 `autotest:pytest-bdd` skill），runner 测试要看见就得进可见域——`tests/bdd/conftest.py` 里 star-import 全部 steps 模块（`from steps.api.auth_steps import *`），注入名非下划线开头随 star-import 进 conftest globals，对 `bdd/` 子树全场景可见；**新建 steps 模块必须同步加 import**，漏了即 `StepDefinitionNotFoundError`；steps 模块**禁**定义 `__all__`（截断 star-import）。
 - **scenario_context 唯一收口**在 `tests/bdd/conftest.py`（项目 pytest 包已提供同名 plugin fixture 的以包为准，agent Grep 确认）——禁多处重复定义。
@@ -273,6 +277,6 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 - [ ] epic/feature 两层镜像 requirements（kebab→snake），story 级只分 api/ui 两轮。
 - [ ] BDD 全在 tests/bdd/：features 唯一池 + steps 层级×域 + 双 runner；feature 内无 scenario/ 子目录。
 - [ ] pyproject：五 marker 全注册 + addopts `-m 'not e2e'`。
-- [ ] 根 conftest：api/ui 路径自动打标 hook；bdd/conftest：steps star-import 收编 + scenario_context 唯一。
+- [ ] 根 conftest：`env_config` + `base_url` + 能力门控 autouse fixture；api/ui 路径自动打标 hook；bdd/conftest：steps star-import 收编 + scenario_context 唯一。
 - [ ] runner 与 feature 1:1 同名绑定，pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）。
 - [ ] `pytest --collect-only -q` 场景全收集；`-m smoke` / `-m e2e` 过滤符合预期。

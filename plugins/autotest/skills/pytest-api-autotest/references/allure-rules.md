@@ -80,6 +80,36 @@ pytestmark = [
 - `@allure.id` 必填，唯一且稳定（不随用例改名变）——便于跨报告追踪、与需求 AC 关联。
 - 缺失 id 会导致同用例不同次运行无法对齐。
 
+## 规则七：报告必须标识环境
+
+- 一份 Allure 报告对应一个被测环境；缺环境标识 = 结果无法归因，跨环境数字不可比。
+- 由 `env_config` fixture 首次加载时写 `allure-results/environment.properties`（`--clean-alluredir` 在 configure 阶段清理，fixture 内写入安全）：
+
+```python
+# utils/allure_utils.py
+def write_allure_environment(env: EnvConfig, config: pytest.Config) -> None:
+    """把环境标识写入 Allure environment.properties。"""
+    results = Path(config.getoption("--alluredir") or "allure-results")
+    results.mkdir(parents=True, exist_ok=True)
+    values = {
+        "TEST_ENV": env.name,
+        "API_BASE_URL": env.http.base_url,
+        "WEB_BASE_URL": env.web.base_url or "",
+        "CAPABILITIES": ",".join(env.capabilities.enabled()),
+        "GIT_BRANCH": os.getenv("CI_COMMIT_REF_NAME", ""),
+        "GIT_COMMIT": os.getenv("CI_COMMIT_SHA", ""),
+    }
+    (results / "environment.properties").write_text(
+        "\n".join(f"{k}={v}" for k, v in values.items()), encoding="utf-8"
+    )
+```
+
+- 调用点在 `env_config` fixture（见 [environment-config.md](environment-config.md)「六」）；**不用 `pytest_sessionstart`**——避免 `pytest unit_tests/` 被迫加载环境配置与密钥。
+- 单环境回退同样返回 `EnvConfig`，照常写 `TEST_ENV=local` / `API_BASE_URL`，报告仍可归因。
+- `CAPABILITIES` 记录本报告实际具备的能力，skip 的用例可据此解释。
+- 跨环境聚合报告时按 `TEST_ENV` 分组 / 过滤；**禁止**把不同环境结果合成一个通过率。
+- 多环境配置整体纪律见 [environment-config.md](environment-config.md)。
+
 ## 红线
 
 - **禁止** API 测试与单测标签混用（API 用 suite / 单测用 Epic/Feature/Story）。
@@ -94,6 +124,7 @@ pytestmark = [
 
 - [ ] API 测试 Epic/Feature（模块级常量）+ Story + Title + Severity + id；单测 suite/sub_suite，未混用。
 - [ ] 参数化 title 用 `{}` 或 `ids`（二选一），无 `{...}` 字面量。
+- [ ] 报告带环境标识：`environment.properties` 含 `TEST_ENV` / `API_BASE_URL` / `WEB_BASE_URL` / `CAPABILITIES`（多环境项目）。
 - [ ] 多请求/流程用例按业务动作拆 step；单接口用例靠请求级 step（基建自动）兜底。
 - [ ] APIClient 留痕 = 请求级 step 收口 + attach 挂 step 内（非裸 attach）；用例业务 step ≤5-7、嵌套 ≤2、命名业务化。
 - [ ] attach 走项目 allure 工具（若有），未手写、未重复 attach。

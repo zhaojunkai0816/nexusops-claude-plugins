@@ -22,6 +22,7 @@ paths:
 **判定标准**：能在进程内 import + 调用、不依赖真后端 → 单测。需要 HTTP / 后端 → API 测试。
 
 > `unit_tests/` 在 `tests/` 之外，**不触发** `tests/conftest.py` 的 session 级 fixture（如登录鉴权，无需后端），可独立快速跑（如 `pytest unit_tests/`）。
+> 根 `conftest.py` 的 `env_config` 是**懒加载**：单测不请求它、也不挂 `requires` 时不会读取 `config/environments.yaml` / 环境密钥，`pytest unit_tests/` 保持零环境依赖。
 
 ## 写法约定
 

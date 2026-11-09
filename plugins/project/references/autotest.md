@@ -24,6 +24,8 @@ dependencies = [
     "pytest-bdd>=8.1,<9",         # Gherkin 业务流程测试
     "pytest-check>=2.10,<3",      # 软断言（用例内多检查点）
     "requests>=2.34,<3",          # HTTP 客户端（需 HTTP/2 才换 httpx）
+    "pydantic>=2.10,<3",          # Model 类型契约 + 多环境配置校验
+    "pyyaml>=6,<7",               # config/environments.yaml 解析
     "faker>=40,<41",              # 测试数据构造（Factory 层注入）
     "psycopg[binary]>=3.2,<4",    # DB 只读断言（PG；其他 DB 换驱动）
     "openpyxl>=3.1,<4",           # xlsx 导入导出断言（纯 JSON 项目可省，按需）
@@ -51,6 +53,7 @@ markers =
     regression: 业务回归用例集（story 落地后按 AC 扩充）
     scenario: 业务场景/流程用例（跨接口编排与 BDD 流程）
     e2e: 跨端端到端用例（依赖完整前端+后端栈，默认不跑，需显式 -m e2e）
+    requires(name): 当前环境必须具备的能力，缺失自动 skip（write_ops / db_assertions / e2e 等）
 ```
 
 ## 三、目录骨架
@@ -60,12 +63,17 @@ autotest/
 ├── pyproject.toml
 ├── uv.lock                  # uv 管理（poetry 存量项目迁移前为 poetry.lock）
 ├── pytest.ini
-├── conftest.py               根装配：base_url（env 优先）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
+├── .env.example              # 凭据占位模板（进 git）；真实 .env* 进 .gitignore
+├── config/
+│   ├── settings.yaml         # 环境无关：endpoints 路径树 / 默认请求头 / 业务常量（可选）
+│   ├── environments.yaml     # 多环境差异：主机 / 账号引用 / 数据域 / DB / 能力开关（单环境可省）
+│   └── environments.<env>.local.yaml  # 本机覆盖（gitignore）
+├── conftest.py               根装配：env_config / base_url + 能力门控 + 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
 ├── ao/                       一个 Controller 一个 AO（纯 HTTP）
 ├── services/                 业务编排：Factory 构造 → AO 发请求 → 硬断言
 ├── data/factories/           纯数据构建，注入 faker
 ├── models/                   Request/Response 类型契约（pydantic）
-├── utils/                    api_client / assert_utils / allure 工具
+├── utils/                    api_client / assert_utils / allure 工具 / env_config.py（多环境加载）
 ├── constants/                endpoints 端点常量
 └── tests/
     ├── conftest.py           业务级 fixtures（登录态/跨用例共享）
@@ -81,10 +89,13 @@ autotest/
 
 ## 四、conftest 装配要点
 
-- `base_url`：环境变量优先（如 `APP_API_BASE_URL`），缺省 `http://localhost:8080`（对齐后端 SERVER_PORT）。
+- **环境配置**：多环境项目由 `utils/env_config.py` 从 `config/environments.yaml` 解析（`TEST_ENV` 缺省 YAML `default`，再缺省 `local`；`--env` 可覆盖），`env_config` fixture 懒加载、`base_url` 从 `env_config.http.base_url` 派生；单环境项目无 `environments.yaml` 时回退 `APP_API_BASE_URL`（缺省 `http://localhost:8080`，对齐后端 SERVER_PORT）。完整纪律查 `autotest:pytest-api-autotest` 的 environment-config reference。
+- **能力门控**：`requires(name)` 标记 + autouse fixture，环境缺能力自动 skip（`write_ops` / `db_assertions` / `e2e` 等）；禁写 `if env == ...`。
+- **受保护环境**（如 prod）：缺 `ALLOW_PROTECTED_ENV=1` 启动即 exit 2；未知环境 / 缺密钥 / 缺 `base_url` 同样 fail fast，不静默回退。
+- `.env.example` 进 git（占位值）、`.env*` 与 `config/environments.*.local.yaml` 进 `.gitignore`；缺必需密钥启动即报错，不用空值续跑。
 - **后端可达性探测**（session 级 autouse）：TCP 连不上 `pytest.skip` 全部接口用例——后端没起 = SKIPPED（exit 0）不算失败；任何 HTTP 状态码（含 404）都算在跑。
-- AO/api_client 全 session 级共享；登录态 fixture 注入客户端。
-- DB 断言 fixture（`db_client`）：连后端同库，**只读**。
+- AO/api_client 全 session 级共享；登录态 fixture 注入客户端，多角色账号走 `account("role")`。
+- DB 断言 fixture（`db_client`）：连接从 `env_config.db.connections` 取（可多库），**只读**；用例挂 `requires("db_assertions")`。
 
 ## 五、代码格式化与提交门禁：pre-commit + ruff
 
@@ -134,9 +145,9 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "S", "PT", "RUF", "D"]
 # RUF001/002/003：中文文档与注释使用全角标点，属预期
-# D415：中文 docstring 以「。」结尾，ASCII 标点规则不适用
+# D400/D415：只认 ASCII 句点，中文「。」结尾一律误报
 # D105/D107：魔术方法与 __init__ 的说明写在类 docstring 里，不单独要求
-ignore = ["E501", "RUF001", "RUF002", "RUF003", "D415", "D105", "D107"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "D400", "D415", "D105", "D107"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -165,13 +176,26 @@ indent_size = 4
 - **行宽只在 `pyproject.toml` 的 `[tool.ruff] line-length` 定义一处**（ruff format 与 ruff check 共用），不再有 black/isort/flake8 三处同步问题。
 - 启用：`uv run pre-commit install`（新 clone 跑一次装钩子）；存量项目全量过一遍 `uv run pre-commit run --all-files`。
 
+## 六、多环境配置（出现多套被测环境时）
+
+- 三层载体：环境无关 → `config/settings.yaml`；环境差异 → `config/environments.yaml`；敏感值 → `.env.<env>` / CI 密钥；本机覆盖 → `config/environments.<env>.local.yaml`（gitignore）。
+- 八段模型：`http` / `web` / `db` / `data` / `auth` / `external` / `capabilities` / `limits`——主机、超时、账号池、数据域、DB 连接、外部依赖模式、能力开关、并发限流全部进配置，不进代码。
+- 加载机制：`utils/env_config.py` 做 `defaults` → 环境 → 本机覆盖深合并 + `${VAR}` 插值 + pydantic 校验；根 conftest 只装配 `env_config` / `base_url` / `account` fixture 与能力门控。
+- 行为差异：用 `capabilities` + `@pytest.mark.requires("...")`，禁 `if env == ...`；写操作 / DB 断言 / E2E 必须挂标记。
+- 隔离：每环境独立数据前缀 / 租户 / 账号池 / DB，测试库与开发 / 生产物理隔离；造数带前缀、清理只清本前缀。
+- 受保护环境：只读 DB + `write_ops: false` + `e2e: false` + 专用只读账号；`ALLOW_PROTECTED_ENV=1` 才启动，CI 人工审批。
+- 单环境项目不建 `environments.yaml`，继续走 `APP_API_BASE_URL` 回退。
+- 完整规则（YAML 模板、`utils/env_config.py` 代码、conftest 装配、报告环境标识、CI 跑法、迁移与红线）查 `autotest:pytest-api-autotest` 的 environment-config reference。
+
 ## Checklist
 
 - [ ] uv 管理：pyproject.toml + uv.lock 进 git（poetry/pip 存量项目已列迁移项，未固化旧形态）。
-- [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / faker / psycopg——无「按需补」注释残留。
-- [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/**scenario**/e2e）/ --alluredir。
+- [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / pydantic / pyyaml / faker / psycopg——无「按需补」注释残留。
+- [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/**scenario**/e2e）+ `requires` 门控标记 / --alluredir。
 - [ ] 目录骨架照抄：ao/services/data/factories/models/utils/constants/tests 全建。
-- [ ] conftest：base_url env 优先 + 后端探测 skip + session fixtures。
+- [ ] conftest：`env_config` / `base_url` 从 `utils/env_config.py` 派生（单环境走环境变量）+ 能力门控 + 后端探测 skip + session fixtures。
+- [ ] 多环境项目：三层载体（settings.yaml / environments.yaml / .env.<env>）+ `TEST_ENV` 选择 + `utils/env_config.py` 校验 + `.env.example` 进 git；受保护环境只读、需授权、默认只跑只读。
+- [ ] 写操作 / DB 断言 / E2E 用例挂 `requires` 标记，无 `if env == ...` 环境分支。
 - [ ] 格式化门禁齐：.pre-commit-config.yaml + pyproject `[tool.ruff]` + .editorconfig 落盘；行宽只在 pyproject 定义一处（120）。
 - [ ] 注释门齐：ruff `D` 已开（`convention = "google"` + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] `uv run pre-commit install` 已装钩子，`uv run pre-commit run --all-files` 全绿。

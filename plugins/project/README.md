@@ -15,7 +15,7 @@ references（插件级共享标准）：
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / eslint-plugin-jsdoc 注释门 / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入 / eslint-plugin-jsdoc 注释门）；UI 组件库未确定默认 element-plus，禁手搓
   - `vanilla.md` —— 纯前端无框架：Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest + eslint-plugin-jsdoc 注释门，多页面 MPA，不引入 React/Vue
-  - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移），pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + --alluredir）+ AO 四层目录骨架 + conftest 装配 + pre-commit ruff 门禁（行宽单处配置 + ruff `D` docstring 注释门）
+  - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移），pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/pydantic/pyyaml/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + requires 能力门控 + --alluredir）+ AO 四层目录骨架 + conftest 装配 + 多环境骨架（settings.yaml / environments.yaml / .env.example / utils/env_config.py + TEST_ENV）+ pre-commit ruff 门禁（行宽单处配置 + ruff `D` docstring 注释门）
   - `images.md` —— temurin 25-jre / PG 18 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
 
 ## 与其他插件的分工

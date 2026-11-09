@@ -42,9 +42,10 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 
 > 目录路径为通用示例，按项目实际目录结构替换。四层职责边界与跨层红线详见 [structure-rules.md](./structure-rules.md)「一」。
 
-### 步骤 0：先冒烟（确认接口能通）
+### 步骤 0：先定环境，再冒烟（确认接口能通）
 
-- 确认项目登录 fixture（如有 `session_auth`）能登录（对应后端 `BASE_URL` 起、`.env` 配好登录凭据）。
+- **先定环境**：多环境项目按 [environment-config.md](environment-config.md) 落 `config/environments.yaml`（环境差异：主机/账号引用/数据域/DB/能力开关）+ `utils/env_config.py`（加载与校验），用 `TEST_ENV`（缺省 `local`）或 `--env` 选环境；环境无关的端点路径树放 `config/settings.yaml`；单环境项目可简化为 `base_url` 环境变量回退。环境差异进 YAML、行为差异用 `capabilities`，不进代码分支。
+- 确认项目登录 fixture（如有 `session_auth`）能登录（选中环境的 `base_url` 可达、对应 `.env.<env>` 配好账号凭据）；多角色场景走 `account("role")` 取账号池。
 - 手写一条最小冒烟：直调 AO，项目断言工具硬断言成功（如有 `assert_api_result_success(response)`），确认成功 code（按项目约定，如 `code == 0`）。
 - 需求侧交付且后端未就绪时，冒烟**顺延**到后端联调就绪——四层基建与用例可先行，不空等。
 

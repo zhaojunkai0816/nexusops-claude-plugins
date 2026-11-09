@@ -12,9 +12,11 @@
 
 | Skill | 用途 |
 | --- | --- |
-| `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲（AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4）+ 开发全流程（搭四层基建 → AC 映射+八步推导法设计用例 → Allure 装饰与报告；需求侧 AC 先行 / 实现侧存量补测双入口）+ 架构合规审查（P0/P1/P2 可勾选清单 + 修法指向）；references 7 份（规则库 4：structure-rules 架构与目录（四层+建模+tests 组织三合一）/ assertion-rules 断言纪律（响应两层+DB 只读二合一）/ allure-rules 报告规范 / pytest-pitfalls 陷阱骨架——文件名是 `ainmm:initialize` 跨插件契约不改；开发 2：dev-workflow 全流程 + case-design 用例设计一文件四节（写操作/状态切换/查询/字段校验）；审查 1：architecture-review） |
-| `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
+| `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲（AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4）+ 开发全流程（搭四层基建 → AC 映射+八步推导法设计用例 → Allure 装饰与报告；需求侧 AC 先行 / 实现侧存量补测双入口）+ 架构合规审查（P0/P1/P2 可勾选清单 + 修法指向）+ 多环境配置（settings/environments/.env 三层 + 八段模型 + `requires` 能力门控）；references 8 份（规则库 5：structure-rules 架构与目录（四层+建模+tests 组织三合一）/ assertion-rules 断言纪律（响应两层+DB 只读二合一）/ allure-rules 报告规范 / pytest-pitfalls 陷阱骨架——文件名是 `ainmm:initialize` 跨插件契约不改 / environment-config 多环境配置；开发 2：dev-workflow 全流程 + case-design 用例设计一文件四节（写操作/状态切换/查询/字段校验）；审查 1：architecture-review） |
+| `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）+ `requires` 能力门控、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
+
+**多环境**：三层载体——环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`；八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验；环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip；受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。完整规则见 `pytest-api-autotest` 的 environment-config reference。
 
 **PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 12 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动。依赖 python3/python/py 任一在 PATH——解释器解析链，跨平台；Windows 需 Git for Windows 供 Git Bash——全缺静默跳过）：
 
@@ -110,7 +112,7 @@ plugins/autotest/
 ├── tsconfig.json                    # mod 类型检查基座
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
-    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查（references 7 份，主题命名：structure/assertion/allure/pitfalls + workflow/case-design/review）
+    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 8 份：structure/assertion/allure/pitfalls/environment + workflow/case-design/review；assets/env_config.py 加载器模板）
     ├── pytest-bdd/                  # Gherkin 业务流程测试（references 4 份）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
     ├── playwright-ui-autotest/      # Playwright UI 方法论（+ local-app-verification ref）
