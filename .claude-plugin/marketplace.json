@@ -38,7 +38,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.15.1",
+      "version": "1.15.2",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent（@agile-dev:<role> 独立可调）+ director/design/quick 三入口 command（手动触发）——director 编排完整交付链、design 产需规、quick 小改动主会话直做；阶段门控、产物落盘。agent 读项目机制 rules，方法论引用各栈插件 skill",
-      "version": "1.28.5"
+      "version": "1.28.6"
     },
     {
       "name": "debug",

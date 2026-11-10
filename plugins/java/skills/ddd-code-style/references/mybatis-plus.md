@@ -22,6 +22,8 @@ infra 层每个聚合一个 `repo/` 包，含四件套：
 └── repository/XxxRepositoryImpl.java  @Repository，注入 XxxService 查库，对外暴露领域 Entity
 ```
 
+> **验收看继承链与注入面，不看文件存在**：四个文件都在、但 `XxxMapper` 不继承 `BaseMapper` / `XxxService` 不继承 `IService` / `XxxServiceImpl` 不继承 `ServiceImpl` / RepositoryImpl 注入的是 Mapper——都算**四件套缺失**（空心四件套）。生成后逐个 grep `extends` 与构造器注入类型确认。
+
 > Repository 接口（`XxxRepository`）定义在 domain 层（依赖倒置：domain 定义"要什么数据"，infra 实现"怎么拿"），RepositoryImpl 在 infra 实现它——因此 Maven 多模块下是 **infra 模块依赖 domain 模块**（不是 domain 依赖 infra，那会和 implements 成环编译不过）；两个方向的正误对照见 [`module-dependency.md`](module-dependency.md)。
 
 ## 二、核心原则：RepositoryImpl 用 IService 查库，不直接用 Mapper
@@ -115,7 +117,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 - Po（持久化对象，对应表）与 domain Entity 分离——RepositoryImpl 经 Converter（`XxxPoEntityConverter`）转换，对外暴露 Entity。
 - 后缀统一 `Po`（`TaskPo`/`TestPlanPo`），不写 `PO`（家族约定，全仓一致）。
 - **禁** Po 漏到 domain / biz / web 层（Po 是 infra 实现细节，不外泄；见 ddd-code-style 主文 infra 职责）。
-- Converter 用 MapStruct 或手写——枚举字段走 code 边界转换（见 java-coding-style 的 references/enum-convention，MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
+- **Converter 默认 MapStruct**（`@Mapper(componentModel = "spring")`，特殊加工写 default 方法）——不因「字段少」「有 JSON 解析」退回 `@Component` + 手写 setter。手写 Converter 仅在 MapStruct 无法表达时例外，且必须在类 Javadoc 写明原因。枚举字段走 code 边界转换（见 java-coding-style 的 references/enum-convention，MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
 
 ## 五、LambdaQueryWrapper 要点
 
@@ -128,6 +130,8 @@ public class XxxRepositoryImpl implements XxxRepository {
 
 - ❌ RepositoryImpl 直接注入 `XxxMapper`，用 `baseMapper.insert/selectList` → ✅ 注入 IService 用 `save/list`。
 - ❌ 不建 IService（觉得"省一层"）或建半套（只建 service 接口没建 impl / 没建 mapper）让 RepositoryImpl 持 Mapper → ✅ po / mapper / service(IService)+impl / repository **一次建齐**（省的是模板代码，不是这一层）。
+- ❌ **空心四件套**：四个文件都在，但 Mapper 不继承 `BaseMapper`、Service 不继承 `IService`、ServiceImpl 不继承 `ServiceImpl`——目录形状骗过 review，MP 高阶能力一个没有 → ✅ 继承链齐 + RepositoryImpl 注入 IService。
+- ❌ Converter 用 `@Component` + 手写 setter（以「字段少 / 有特殊加工」为由）→ ✅ MapStruct `@Mapper`，加工写 default 方法；确实无法表达才手写并在 Javadoc 写明原因。
 - ❌ RepositoryImpl 手写 SQL 字符串 / 拼 JDBC → ✅ 走 wrapper 或 IService 链式。
 - ❌ Po 漏到 domain 层（domain import Po）→ ✅ Po 只在 infra，经 Converter 转 Entity。
 - ❌ RepositoryImpl 里写业务规则（if 业务判断）→ ✅ 业务规则回 domain，infra 纯持久化（见 ddd-code-style 反模式）。
@@ -135,9 +139,8 @@ public class XxxRepositoryImpl implements XxxRepository {
 
 ## Checklist
 
-- [ ] repo 四件套齐全：po / mapper / service(IService+Impl) / repository(RepositoryImpl)。
-- [ ] `XxxService extends IService<XxxPo>`，`XxxServiceImpl extends ServiceImpl<XxxMapper, XxxPo>`。
+- [ ] repo 四件套齐全且**继承链完整**：`XxxMapper extends BaseMapper<XxxPo>`、`XxxService extends IService<XxxPo>`、`XxxServiceImpl extends ServiceImpl<XxxMapper, XxxPo>`（文件存在但继承链缺失 = 空心四件套，不算过）。
 - [ ] RepositoryImpl 注入 `XxxService`（IService），**未直接注入 Mapper**。
 - [ ] 用 IService 高阶方法（save/list/exists/count/removeByIds/lambdaQuery），未退回 baseMapper。
-- [ ] Po ↔ Entity 经 Converter，Po 未外泄到 domain/biz/web。
+- [ ] Po ↔ Entity 经 **MapStruct** Converter（`@Mapper`），Po 未外泄到 domain/biz/web；手写 Converter 有 Javadoc 原因。
 - [ ] LambdaQueryWrapper 条件式传参；orderBy 与 count/exists 分离；exists 只 select id。

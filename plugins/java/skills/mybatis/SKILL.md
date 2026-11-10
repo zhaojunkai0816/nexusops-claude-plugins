@@ -97,7 +97,7 @@ MybatisPlusConfig 装配两个 Bean：
 ## Checklist
 
 - [ ] 项目已具备 DAO 基础设施（PageResult / PageUtil / MetaObjectHandler / JSON TypeHandler），缺则按 references 模板补齐。
-- [ ] repo 四件套齐全；RepositoryImpl 注入 IService 未直接注入 Mapper；Po 经 Converter 不外泄。
+- [ ] repo 四件套齐全且继承链完整（`Mapper extends BaseMapper` / `Service extends IService` / `Impl extends ServiceImpl<Mapper, Po>`，文件齐但继承缺=空心四件套）；RepositoryImpl 注入 IService 未直接注入 Mapper；Po 经 MapStruct Converter 不外泄。
 - [ ] 分页走 PageUtil（参数归一化）+ PageResult 返回，未手写。
 - [ ] 审计字段经 MetaObjectHandler 自动填充；PO fill 注解与处理器字段一一对应；只增表豁免 update/version 有注释。
 - [ ] 乐观锁 @Version + 软删除 @TableLogic 注解正确；插件链装配（乐观锁在前、分页最后 + 显式 DbType）。

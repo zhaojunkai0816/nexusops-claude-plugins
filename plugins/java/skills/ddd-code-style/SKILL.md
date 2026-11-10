@@ -87,7 +87,7 @@ paths:
 - **XxxMapper**：MyBatis-Plus BaseMapper，纯数据访问（只被 ServiceImpl 持有，对 RepositoryImpl 不可见）。
 - **XxxClient**：外部调用（Feign / 第三方），隔离技术细节。
 
-> infra 层 MyBatis-Plus 的 repo 四件套结构（po/mapper/service(IService+Impl)/repository）+ RepositoryImpl 用 IService 查库范例 + LambdaQueryWrapper 要点，详见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。**四件套一次建齐**（po / mapper / service+impl / repository）——建一半（缺 service 壳、缺 impl、缺 mapper）即漏件返工。
+> infra 层 MyBatis-Plus 的 repo 四件套结构（po/mapper/service(IService+Impl)/repository）+ RepositoryImpl 用 IService 查库范例 + LambdaQueryWrapper 要点，详见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。**四件套一次建齐**（po / mapper / service+impl / repository）——**判据是继承链与注入面**（`Mapper extends BaseMapper`、`Service extends IService`、`ServiceImpl extends ServiceImpl<Mapper, Po>`、RepositoryImpl 注入 IService），不是四个文件在不在；文件齐但继承链缺 = 空心四件套，同样返工。
 
 ### web→biz 签名口径（先分型，再定签名）
 
@@ -105,7 +105,7 @@ PageResult<TestPlanListItem> pagePlans(Long projectId, String status, String key
 void completePlan(Long projectId, Long planId);                                              // 状态迁移散参
 ```
 
-**converter 第一选择（硬规则）**：所有跨层对象映射——Request↔Entity（web）、Entity↔Vo（web）、Po↔Entity（infra）——一律走 converter（MapStruct，见 java:mapstruct）。**controller 手写 `XxxEntity.builder()...` / setter 组装是反例**（存量项目有此写法的，改到即迁；映射含加工逻辑写 converter 的 default 方法，不加在 controller）。converter 都放各层 `converter/` 子包，命名对第一节后缀基准（`XxxPoEntityConverter` 双端点名，Entity 端禁省）。
+**converter 第一选择（硬规则）**：所有跨层对象映射——Request↔Entity（web）、Entity↔Vo（web）、Po↔Entity（infra）——一律走 converter（MapStruct，见 java:mapstruct）。**controller 手写 `XxxEntity.builder()...` / setter 组装是反例**（存量项目有此写法的，改到即迁；映射含加工逻辑写 converter 的 default 方法，不加在 controller）。**infra 的 Po↔Entity 同样默认 MapStruct `@Mapper`**——不因「字段少 / 有 JSON 解析 / 特殊加工」退回 `@Component` + 手写 setter；手写 Converter 仅在 MapStruct 无法表达时例外，且类 Javadoc 必须写明原因。converter 都放各层 `converter/` 子包，命名对第一节后缀基准（`XxxPoEntityConverter` 双端点名，Entity 端禁省）。
 
 反例：`login(LoginCommand)`、`pagePlans(UserPageRequest)`（Request 进 biz）；`create(String title, String desc, Integer priority, ...)`（实体写拆散参——字段一多签名失控，应收 Entity）；controller 里手撸 builder 组装 Entity。
 
@@ -137,6 +137,8 @@ void completePlan(Long projectId, Long planId);                                 
 - ❌ **Request 跨层进 biz/domain / 给登录查询造参数对象**（P1 签名口径）：`UserBizService.page(UserPageRequest)`、`login(LoginCommand)` → ✅ 实体写经 web converter 转 Entity 入参，登录/查询/状态散参直传，读模型返回 domain dto（口径见第三节）。
 - ❌ **controller 手写 builder/setter 组装 Entity**（P1，converter 第一选择）：`XxxEntity.builder().title(...).build()` 散在 controller → ✅ web 层 `XxxRequestConverter`（MapStruct）转 Entity，加工逻辑写 converter default 方法。
 - ❌ **repo 四件套建一半**（P0 漏件，生成高发）：只建 RepositoryImpl+Po+Mapper 不建 IService 壳（"省一层"），或只建 service 接口没建 impl/mapper → ✅ po / mapper / service(IService)+impl / repository 一次建齐（细目见 references/mybatis-plus.md）。
+- ❌ **空心四件套**（P0，比漏件更隐蔽）：四个文件都在，但 Mapper 不继承 `BaseMapper`、Service 不继承 `IService`、ServiceImpl 不继承 `ServiceImpl`，Service 退化成 Mapper 的薄转发 → 目录形状骗过 review，MP 高阶能力全无 → ✅ 继承链齐 + RepositoryImpl 注入 IService（判定见 references/mybatis-plus.md 第一节）。
+- ❌ **Po↔Entity Converter 手写**（P1）：`@Component` + setter 手工搬字段（以「字段少 / 有 JSON 解析」为由）→ ✅ MapStruct `@Mapper`，加工写 default 方法；无法表达才手写并在 Javadoc 写明原因。
 - ❌ **层名段编码进包路径**（P1，新项目生成高发）：模块已叫 `<app>-domain`，包再插 `com.x.app.server.domain.iam.entity.User` → ✅ 聚合直接挂应用根包 `com.x.app.iam.entity.User`（base 包规则见第二节）。
 - ❌ **裸实体名**（P1，生成高发）：`domain/<聚合>/entity/User`、`entity/Role`——丢层信息，且易与读模型/Po 撞名 → ✅ `UserEntity`/`RoleEntity`（后缀基准见第一节；存量裸名改到即迁）。
 
@@ -159,6 +161,6 @@ void completePlan(Long projectId, Long planId);                                 
 - [ ] 包结构按聚合分包对齐第二节白名单，无自造子包（biz 无 `model/`/`XxxBizConfig`、domain `service/` 无 Command/Result、web 聚合无 `model/`、infra 四件套收拢在 `repo/`）；搭骨架/新聚合落包按 minimal-example 逐包对齐。
 - [ ] biz 签名分型对口径：实体写传 Entity（Request 在 web 层经 converter 转换，不跨层），登录/查询/状态散参直传，读模型返回 domain dto。
 - [ ] 跨层映射全走 converter（Request↔Entity / Entity↔Vo / Po↔Entity），controller 无手写 builder/setter 组装 Entity；Po↔Entity 转换器双端点名 `XxxPoEntityConverter`（禁 `XxxPoConverter`/裸 `XxxConverter`）。
-- [ ] infra repo 四件套一次建齐（po / mapper / service+impl / repository），无半套。
+- [ ] infra repo 四件套一次建齐（po / mapper / service+impl / repository），无半套；**继承链完整**（Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl<Mapper, Po>），非空心四件套。
 - [ ] 包路径无层名段（聚合直接挂应用根包）；基础/技术 jar 用平台级根包与应用包分离。
 - [ ] 实体带 `Entity` 后缀（`XxxEntity`），无裸 `User`/`Role` 类名；其余类名对齐第一节后缀基准。
