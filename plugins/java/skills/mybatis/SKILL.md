@@ -28,6 +28,8 @@ infra 层每个聚合一个 repo 四件套（详细组织见 `java:ddd-code-styl
 └── repository/XxxRepositoryImpl.java  @Repository，注入 XxxService 查库
 ```
 
+> **依赖版本差异（3.5.17 起）**：`IService` / `ServiceImpl` 的包路径变更——3.5.16 及更早 `com.baomidou.mybatisplus.extension.service.IService` / `...extension.service.impl.ServiceImpl`；3.5.17 起（含 3.5.18）`com.baomidou.mybatisplus.spring.service.IService` / `...spring.service.impl.ServiceImpl`（类移入 `mybatis-plus-spring` 模块，旧包无兼容类）。升级 MP 后 import 必须同步改，否则编译失败；依赖无需新增，starter 经 `mybatis-plus` 传递依赖 `mybatis-plus-spring`。
+
 核心原则（判定口诀）：
 - **RepositoryImpl 注入 IService，不直接注入 Mapper**。Mapper 只被 ServiceImpl 持有（`ServiceImpl<XxxMapper, XxxPo>`），对 RepositoryImpl 不可见。
 - **Po ↔ Entity 经 Converter 转换，Po 不外泄**到 domain/biz/web。

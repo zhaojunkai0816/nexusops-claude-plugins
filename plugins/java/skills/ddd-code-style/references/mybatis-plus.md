@@ -55,6 +55,8 @@ public class XxxServiceImpl extends ServiceImpl<XxxMapper, XxxPo> implements Xxx
 }
 ```
 
+> import 版本差异：MP 3.5.17 起（含 3.5.18）为 `com.baomidou.mybatisplus.spring.service.IService` / `com.baomidou.mybatisplus.spring.service.impl.ServiceImpl`；3.5.16 及更早为 `com.baomidou.mybatisplus.extension.service` 下同名类。升级后旧 import 无兼容类，编译失败，须同步改。
+
 **RepositoryImpl（注入 IService，不是 Mapper）**：
 
 ```java
