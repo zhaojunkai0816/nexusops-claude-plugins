@@ -228,7 +228,7 @@ public interface TaskDomainService {
 ```
 
 ```java
-// <app>-domain: task.service.impl.TaskDomainServiceImpl —— 业务规则在此；只依赖 Repository 接口，零技术实现
+// <app>-domain: task.service.impl.TaskDomainServiceImpl —— 业务规则在此；只依赖 Repository 接口，@Service 由 Spring 扫描（无需 web 装配 Config）
 @Service
 @RequiredArgsConstructor
 public class TaskDomainServiceImpl implements TaskDomainService {
@@ -332,6 +332,7 @@ LLM 自由生成时最常造出白名单外的包——对着这张表归位：
 | --- | --- | --- |
 | `biz/<聚合>/model/XxxSaveRequest`、`XxxDetailVo` | Request/Vo 是 web 协议对象，混进编排层 | `web/<聚合>/request/`、`web/<聚合>/vo/` |
 | `biz/<聚合>/XxxBizConfig` | biz 无配置装配职责 | 技术装配归 infra / web 模块级 `config/`；纯参数配置用 `@ConfigurationProperties` 归 infra。多数情况是**删**——不是每个聚合都要 Config |
+| `web/config/XxxDomainConfig`（为 domain 服务写 `@Bean` 装配） | domain 实现标 `@Service` 即可扫描，装配类纯样板 | 删；domain 实现直接 `@Service` + 构造器注入 |
 | `domain/<聚合>/model/XxxRow`、`query/XxxQuery` | 领域读写模型另起包名 | 统一进 `domain/<聚合>/dto/`（领域消费）或 `web/<聚合>/{request,vo}/`（纯协议） |
 | `domain/<聚合>/service/XxxCommand`、`XxxResult` | service 包只放 service | `domain/<聚合>/dto/` |
 | `domain/<聚合>/client/XxxClient` | 外部调用是技术实现 | `infrastructure/<聚合>/client/`；domain 需要外部数据时同 Repository 模式：domain 定义接口、infra 实现 |

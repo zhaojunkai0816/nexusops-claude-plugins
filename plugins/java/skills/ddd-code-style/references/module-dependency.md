@@ -1,6 +1,6 @@
 ---
 name: module-dependency
-description: DDD 四层 Maven 多模块依赖方向正误对照：调用方向 ≠ 编译依赖方向，infra 依赖 domain（依赖倒置），domain 零依赖；含 pom 正误示例、成环根因、模块内代码落位。多模块后端搭 pom / 排查「Repository 接口在 domain、实现在 infra 编译不过」时读。
+description: DDD 四层 Maven 多模块依赖方向正误对照：调用方向 ≠ 编译依赖方向，infra 依赖 domain（依赖倒置），domain 不依赖兄弟业务模块；含 pom 正误示例、成环根因、模块内代码落位。多模块后端搭 pom / 排查「Repository 接口在 domain、实现在 infra 编译不过」时读。
 ---
 
 # DDD 四层 Maven 多模块依赖方向（infra → domain）
@@ -57,7 +57,7 @@ web（启动模块）
 
 ## 四、模块内代码落位（接口在 domain、实现在 infra 的证据）
 
-**domain**（零框架依赖，签名只用领域类型）：
+**domain**（可依赖 Spring 注解，签名只用领域类型；不依赖兄弟业务模块）：
 
 ```java
 // <app>-domain: <聚合>.repository.XxxRepository —— 纯接口，只有 Entity/Dto，无 MyBatis/Spring Data 痕迹
@@ -67,6 +67,8 @@ public interface LoginLogRepository {
     Optional<LoginLogEntity> findById(Long id);
 }
 ```
+
+domain 的领域服务实现标 `@Service`，由 Spring 组件扫描进容器；web 不需要为 domain 服务写 `@Configuration` 装配类。
 
 **infrastructure**（import 面的一半是 domain 的类型——这就是它必须依赖 domain 的原因）：
 

@@ -1,6 +1,6 @@
 ---
 name: ddd-code-style
-description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀、domain 能不能写多表 join、跨聚合查询放哪层、聚合放 domain 还是 infra」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径、DDD 聚合边界、读侧拼装 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
+description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀、domain 能不能写多表 join、跨聚合查询放哪层、聚合放 domain 还是 infra、domain 服务要不要标 @Service、领域服务怎么装配进容器」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径、DDD 聚合边界、读侧拼装 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -18,11 +18,11 @@ paths:
 | --- | --- | --- | --- |
 | **web** | 协议适配：Controller、入参校验（`@Valid`）、响应组装 | `XxxController`、`XxxRequest`、`XxxVo`、`XxxConverter`（Request↔Entity / Entity↔Vo） | 业务逻辑、直碰 DB |
 | **biz** | 业务编排：调用 domain 服务、跨域协调、事务边界 | `XxxBizService` | 直接碰 infra（经 domain Repository 接口）、领域规则 |
-| **domain** | 领域服务 + 业务规则 + Repository 接口 | `XxxDomainService`、`XxxRepository`（接口）、`XxxEntity`（领域实体） | 依赖 web、依赖 infra 实现 |
+| **domain** | 领域服务 + 业务规则 + Repository 接口（实现类标 `@Service` + 构造器注入） | `XxxDomainService`、`XxxRepository`（接口）、`XxxEntity`（领域实体） | 依赖 web、依赖 infra 实现、依赖 MyBatis |
 | **infra** | 技术实现：Repository 实现、外部调用、DB | `XxxRepositoryImpl`、`XxxPo`（持久化对象）、`XxxMapper`、`XxxClient` | 业务规则、依赖 biz |
 
 记忆口诀：**web 协议、biz 编排、domain 规则、infra 实现。**
-依赖口诀：**调用向下走接口，实现向上做依赖**——编译依赖 web→biz→domain、infra→domain（infra 是 domain 接口的实现方，依赖 domain 合法且必须；domain 零依赖）。
+依赖口诀：**调用向下走接口，实现向上做依赖**——编译依赖 web→biz→domain、infra→domain（infra 是 domain 接口的实现方，依赖 domain 合法且必须；domain 只依赖 common / spring-context，不依赖兄弟业务模块）。
 
 类名后缀基准（家族约定，nexusops 47 个实体全部 `XxxEntity`）：上表「典型类」的 `Xxx` 前缀即命名——**领域实体必带 `Entity` 后缀**（`User`→`UserEntity`、`Task`→`TaskEntity`），禁裸实体名（丢层信息，且易与 dto/读模型/Po 撞名）；其余对齐表列 `XxxController`/`XxxRequest`/`XxxVo`/`XxxBizService(Impl)`/`XxxDomainService(Impl)`/`XxxRepository(Impl)`/`XxxPo`/`XxxMapper`/`XxxService(Impl)`/`XxxClient`。**转换器三类，命名双端点名**：`XxxPoEntityConverter`（infra，Po↔Entity——**Entity 端禁省**，禁 `XxxPoConverter`/裸 `XxxConverter`，实体统一 `XxxEntity` 后 Po↔Entity 就是 Po↔XxxEntity）、`XxxRequestConverter`/`XxxVoConverter`（web）。domain 内辅助类按语义命名不受此限（`XxxResolver`/`XxxAdapter`/`XxxContext`）。
 
@@ -76,7 +76,7 @@ paths:
 
 ### domain 层
 
-- **XxxDomainService**：封装业务规则 / 跨实体协调，**不碰技术实现**（不注入 Mapper、不发 HTTP）。
+- **XxxDomainService**：封装业务规则 / 跨实体协调，**不碰技术实现**（不注入 Mapper、不发 HTTP）。实现类标 `@Service` + 构造器注入（`@RequiredArgsConstructor`），由 Spring 组件扫描进容器——**不需要在 web 写 `@Configuration` 装配类**；domain 模块可依赖 `spring-context`，单测仍可直接 `new`。
 - **XxxRepository（接口）**：定义数据访问契约（`findById` / `save` / `queryBy`），实现在 infra。
 - **「聚合」两义别混**（归层判断高发混淆）：DDD 聚合（Aggregate）是**写侧一致性边界**（聚合根 + 不变量守护），不是读侧多表数据拼装；跨聚合读侧链路（如用户→角色→权限），**契约在 domain**（Repository 接口方法声明领域问题），**拼装实现归 infra**（单条 JOIN vs 多次单表查询内存拼是技术取舍）——domain 零技术依赖、不写取数编排，没有业务规则含量的 JOIN 不是领域逻辑，搬进 DomainService 是假聚合真查表。
 - **XxxEntity（领域实体）**：带业务行为（不只是 getter/setter 的贫血模型）——但项目多偏贫血，至少把领域不变量校验放实体里。
@@ -130,6 +130,7 @@ void completePlan(Long projectId, Long planId);                                 
 - ❌ **web 写业务逻辑**：Controller 里堆 if/业务计算 → ✅ 下沉 biz/domain，Controller 薄。
 - ❌ **biz 直碰 infra**：BizService 注入 Mapper / Client → ✅ 经 domain Repository 接口（依赖倒置）。
 - ❌ **domain 依赖 infra 实现**：DomainService import `XxxRepositoryImpl` / `XxxPo` → ✅ 只依赖 `XxxRepository` 接口。
+- ❌ **为纯 domain 服务在 web 写 `@Configuration` 装配类**（`XxxDomainConfig` + `@Bean`）：domain 实现标 `@Service` 即可被扫描，装配类纯样板 → ✅ 删配置类，domain 实现直接 `@Service` + 构造器注入；只有数据源 / 线程池 / Jackson 等技术装配才进 web 模块级 `config/`。
 - ❌ **infra 写业务规则**：RepositoryImpl 里堆业务判断 → ✅ 规则归 domain，infra 纯技术。
 - ❌ **依赖逆向**：infra 依赖 biz、domain 依赖 web、biz 依赖 web → ✅ 编译依赖单向 web→biz→domain、infra→domain。
 - ❌ **pom 照抄调用链把 domain→infra 写进依赖**（P0，多模块必炸）：把「web → biz → domain → infra」当 Maven 模块依赖抄成 pom（domain 模块依赖 infra 模块、infra 零依赖）→ infra 的 RepositoryImpl implements domain 接口时看不见接口，补 infra→domain 又成环，`mvn compile` 失败 → ✅ pom 里 **infra 依赖 domain**、domain 零兄弟依赖、web（启动模块）依赖 biz+domain+infra 组装。调用方向 ≠ 编译依赖方向，正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
@@ -153,7 +154,7 @@ void completePlan(Long projectId, Long planId);                                 
 
 - [ ] Controller 薄，无业务判断，只 `@Valid` + 调 biz + 组装响应。
 - [ ] BizService 经 domain Repository 接口拿数据，未直接注入 Mapper / Client。
-- [ ] DomainService 不碰技术实现（无 Mapper / HTTP 注入），只依赖 Repository 接口。
+- [ ] DomainService 标 `@Service` + 构造器注入（可标注解、可 `new` 测），不碰技术实现（无 Mapper / HTTP 注入），只依赖 Repository 接口；无 web 装配 Config。
 - [ ] Repository 接口在 domain，实现在 infra，未在 domain import 实现类 / Po。
 - [ ] RepositoryImpl 注入 IService 查库，未直接注入 Mapper（详见 references/mybatis-plus）。
 - [ ] 调用单向 web→biz→domain（domain 经 Repository 接口调 infra 实现），biz/domain 未 import infra 实现类 / Po / Mapper。
