@@ -14,9 +14,9 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-图格式：多分支/失败路径用 `architecture:graphviz-diagrams`；小型时序草图可用 Mermaid；C4 Dynamic 视图用 `architecture:c4-modeling`。
+图格式：多分支/失败路径用 `diagramming:graphviz-diagrams`；小型时序草图用 `diagramming:mermaid-diagrams`；C4 Dynamic 视图用 `architecture:c4-modeling`。
 
 ## 场景边界
 

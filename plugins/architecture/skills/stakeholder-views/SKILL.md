@@ -13,9 +13,9 @@ user-invocable: false
 若尚未加载，先读：
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-已有模型来自 `system-modeling` / `flow-mapping` / `deployment-topology` / `evolution-planner` / `risk-review`；图用 `architecture:c4-modeling` 或 `architecture:graphviz-diagrams`。
+已有模型来自 `system-modeling` / `flow-mapping` / `deployment-topology` / `evolution-planner` / `risk-review`；图用 `architecture:c4-modeling` 或 `diagramming:graphviz-diagrams`。
 
 ## 场景边界
 

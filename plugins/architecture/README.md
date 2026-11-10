@@ -17,10 +17,8 @@
 | [`stakeholder-views`](skills/stakeholder-views/SKILL.md) | 按受众（高管/产品/业务/研发/运维/安全）裁剪视图、语言与交付物 |
 | [`architecture-health`](skills/architecture-health/SKILL.md) | 产物与代码/配置/运行时/ADR 的一致性、过期检测、diff、CI 式检查 |
 | [`c4-modeling`](skills/c4-modeling/SKILL.md) | C4 / Structurizr DSL 基础：landscape / context / container / component |
-| [`graphviz-diagrams`](skills/graphviz-diagrams/SKILL.md) | Graphviz DOT 基础：稠密依赖、流、部署、风险、血缘图的布局与可读性 |
-| [`drawio-delivery`](skills/drawio-delivery/SKILL.md) | 可选 Draw.io 可编辑交付与本地 MCP 安装指引（仅在用户明确要求时使用） |
 
-共享参考在 [`references/`](references/)：架构契约、证据模型、图格式选型、交付配方、业务应用适配度。
+共享参考在 [`references/`](references/)：架构契约、证据模型、业务应用适配度。图格式选型、布局与渲染交付由 `diagramming` 插件提供（本插件声明依赖）。
 
 ## 产物落点
 
@@ -30,21 +28,15 @@
 - 落点优先读项目根 `AGENTS.md`「目录结构」段的文档落点；项目无 `docs/` 知识库时落工作空间，不擅自建目录。
 - 引用项目内文件一律相对项目根路径，禁绝对路径。
 
-## 交付方式
+## 图格式与交付（依赖 diagramming 插件）
 
-- 图源（`.dot` / `.dsl` / `.mmd` / `.puml` / `.drawio`）必须写成真实文件，不在聊天里内联全文；回复只引用路径。
-- 渲染是可选增强：已装 graphviz 用 `dot -Tsvg`，已装 structurizr-cli 用 `export`；Mermaid 由 Markdown 渲染器显示；Draw.io 仅在明确要求时走可选 MCP。工具缺失不影响源文件交付，如实说明即可。
-
-## 可选依赖
-
-| 工具 | 用途 | 缺失时 |
-| --- | --- | --- |
-| graphviz（`dot`） | DOT → SVG/PNG | 保留 `.dot` 源文件，交付可读文本 |
-| structurizr-cli | Structurizr DSL 校验/导出 | 保留 `.dsl` 源文件 |
-| Draw.io MCP | 可编辑 `.drawio` 交付 | 改用 DOT/Mermaid，或留 `.drawio` 源文件 |
+- 图类型选型、DOT/Mermaid/PlantUML/Draw.io 语法与布局、源文件落盘与可选渲染，统一走 `diagramming` 插件的 skill：`diagramming:diagram-format-selection` / `diagramming:graphviz-diagrams` / `diagramming:mermaid-diagrams` / `diagramming:drawio-delivery`。
+- 本插件只定义架构产物（现状模型/视图/证据索引/评审/计划）的命名与落点；图源仍必须落盘，渲染工具缺失只降级、不阻塞。
+- C4/Structurizr DSL 的语义建模仍在本插件（`c4-modeling`）；`diagramming` 负责格式与交付，不定义架构语义。
 
 ## 分工边界
 
+- 图格式选型、布局可读性、源文件落盘与渲染交付 → `diagramming` 插件；本插件只定义架构语义与产物。
 - 结构化证据数据（调用、依赖、影响半径、执行流、社区划分）→ [`code-review-graph:code-review-graph`](../code-review-graph/skills/code-review-graph/SKILL.md) 的图谱工具；本插件消费这些数据做架构表达。
 - 代码级审查（diff 正确性/安全/性能）→ [`code-review:code-review-method`](../code-review/skills/code-review-method/SKILL.md)；系统级架构风险展开用 `risk-review`。
 - 技术 spec、API 契约、数据模型设计 → `agile-dev:architect` 与 `db` / `java` / `python` 插件；本插件补现状理解与架构视图表达。

@@ -14,9 +14,9 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-图用 `architecture:graphviz-diagrams`；已确认的结构转普通建模用 `architecture:system-modeling`；目标态与迁移路线用 `architecture:evolution-planner`。
+图用 `diagramming:graphviz-diagrams`；已确认的结构转普通建模用 `architecture:system-modeling`；目标态与迁移路线用 `architecture:evolution-planner`。
 
 ## 场景边界
 

@@ -14,7 +14,7 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
 ## 场景边界
 

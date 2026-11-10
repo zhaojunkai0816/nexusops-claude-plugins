@@ -1,39 +1,39 @@
 ---
 name: graphviz-diagrams
-description: Graphviz DOT 图基础。当用户要「Graphviz、DOT 图、依赖关系图、调用图、影响图、部署拓扑图、数据血缘图、风险地图、流程图（稠密/多分支）」，或需要把稠密架构关系转成可维护、可过滤、可 diff 的 DOT 源文件时使用。不要用于：C4 语义模型（查 architecture:c4-modeling）、Markdown 内嵌的小型时序图（Mermaid 即可）、代码级审查（查 code-review:code-review-method）。
+description: Graphviz DOT 图基础。当用户要「Graphviz、DOT 图、依赖/调用/影响/部署/血缘/风险图、多分支流程图、稠密关系图」，或需要把大量关系转成可维护、可过滤、可 diff 的 DOT 源文件时使用。不要用于：Markdown 内嵌的小型流程图/时序图（用 diagramming:mermaid-diagrams）、C4/架构语义建模（查 architecture:c4-modeling）、数据图表/仪表盘（dataviz）、UI 线框（product-design / ui-ux-pro-max）。
 user-invocable: false
 ---
 
 # graphviz-diagrams —— Graphviz DOT 基础
 
-把非 C4 的架构关系（依赖、流、部署、风险、血缘、影响）转成布局可控、可过滤、可复用的 DOT 源文件。
+把稠密关系（依赖、调用、影响、部署、血缘、风险、多分支流程）转成布局可控、可过滤、可复用的 DOT 源文件。
 
 ## 何时使用
 
 - 关系稠密、节点多、需要分簇/过滤/布局控制。
 - 依赖图、影响图、调用图、部署/运行时图、数据血缘、风险地图、多分支流程图。
-- `system-modeling` / `dependency-impact` / `flow-mapping` / `deployment-topology` / `risk-review` 需要出图时。
+- 调用方插件（如 architecture、db）需要 DOT 出图时。
 
-不用于：C4 语义模型（用 `c4-modeling`）；**小规模**、Markdown 内嵌的序列/状态草图（Mermaid 更省事）。
+不用于：小规模 Markdown 内嵌图（Mermaid 更省事）；C4 语义模型；数据图表；UI 设计。
 
 ## 共享门
 
 若尚未加载，先读：
 
-- [../../references/architecture-contract.md](../../references/architecture-contract.md)
-- [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- [../../references/format-selection.md](../../references/format-selection.md)
+- [../../references/readability-and-layout.md](../../references/readability-and-layout.md)
+- [../../references/delivery-recipes.md](../../references/delivery-recipes.md)
 - [references/graphviz-scenarios.md](references/graphviz-scenarios.md)（场景模板与陷阱）
 
 ## 核心规则
 
-1. **一图一问**：依赖、影响、部署、风险不混画。图超过约 25 个节点先拆图 + 出索引。
+1. **一图一问**：依赖、影响、部署、风险不混画。超过约 25 个节点先拆图 + 索引。
 2. **稳定 ID + 可读标签**：`node_id [label="业务语言"]`；ID 用于引用与 diff，label 给人读。
 3. **形状编码类型**：人/系统/服务/模块/数据库/队列/外部系统/基础设施用不同 shape/color，并在图例说明。
 4. **边标签写关系**：calls / reads / writes / publishes / subscribes / deploys-to / owns / depends-on / routes-to；不要把句子塞进边标签。
 5. **边界用 cluster**：系统、团队、信任域、网络、环境用 `subgraph cluster_*` 标注。
 6. **稠密图默认 `rankdir=TB`**；`rankdir=LR` 只用于短线性血缘/流量/服务路径且宽度可控。
-7. **确定性对齐**：推断节点/边用虚线或 `style=dashed` + 标签 `inferred`；未知区域单独成簇或标 `unknown`，不补成完整路径。
+7. **确定性对齐**：推断节点/边用虚线 + 标签 `inferred`；未知区域单独成簇或标 `unknown`。
 8. **图源落盘**：`.dot` 文件必须写入磁盘，回复只引用路径。
 
 ## DOT 骨架

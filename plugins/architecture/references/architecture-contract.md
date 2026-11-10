@@ -10,7 +10,7 @@
 4. **稳定标识**：节点/边用稳定 ID（如 `service.order-api`、`edge.order-api-to-payment`），图才能再生、diff、回溯源码。
 5. **渐进披露**：先给高层全景，再按需下钻模块、数据、部署、风险、变更。
 6. **人读摘要**：每份架构产物带一段短说明——目的、受众、范围、假设、下一步。
-7. **技能透明**：产物注明由哪个场景 skill 产出、由哪个基础 skill 塑形（如 `flow-mapping` + `graphviz-diagrams`）。
+7. **技能透明**：产物注明由哪个场景 skill 产出、由哪个基础 skill 塑形（如 `flow-mapping` + `diagramming:graphviz-diagrams`）。
 
 ## 视角层级
 

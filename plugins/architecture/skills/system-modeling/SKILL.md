@@ -16,9 +16,9 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-输出 C4 时用 `architecture:c4-modeling`；稠密模块/关系图用 `architecture:graphviz-diagrams`。目标若是业务应用，读 [../../references/business-application-fitness.md](../../references/business-application-fitness.md)。
+输出 C4 时用 `architecture:c4-modeling`；稠密模块/关系图用 `diagramming:graphviz-diagrams`。目标若是业务应用，读 [../../references/business-application-fitness.md](../../references/business-application-fitness.md)。
 
 ## 场景边界
 

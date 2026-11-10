@@ -1,6 +1,6 @@
 ---
 name: c4-modeling
-description: C4 / Structurizr DSL 建模基础。当用户要「C4 模型、系统上下文图、容器图、组件图、Structurizr DSL、workspace.dsl、系统全景图」，或要把架构证据转成可维护的 C4 语义源时使用。输出 Structurizr DSL 源文件落盘，视图按需导出。不要用于：稠密依赖/风险/血缘大图（查 architecture:graphviz-diagrams）、部署/运行时拓扑（查 architecture:deployment-topology）、代码级审查（查 code-review:code-review-method）。
+description: C4 / Structurizr DSL 建模基础。当用户要「C4 模型、系统上下文图、容器图、组件图、Structurizr DSL、workspace.dsl、系统全景图」，或要把架构证据转成可维护的 C4 语义源时使用。输出 Structurizr DSL 源文件落盘，视图按需导出。不要用于：稠密依赖/风险/血缘大图（查 diagramming:graphviz-diagrams）、部署/运行时拓扑（查 architecture:deployment-topology）、代码级审查（查 code-review:code-review-method）。
 user-invocable: false
 ---
 
@@ -22,7 +22,7 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 - [references/c4model-examples.md](references/c4model-examples.md)（需要示例时读）
 
 ## 建模规则
@@ -70,7 +70,7 @@ workspace "系统名" "一句话说明" {
 - 节点先声明再引用；边两端必须存在。
 - 视图用 `include *` 或显式包含；不要导出空视图。
 - 不写与证据不符的容器/组件；未知区域用说明文字或单独 unknown 节点表达。
-- DSL 是源文件，落盘；渲染/校验见 [delivery-recipes.md](../../references/delivery-recipes.md)。
+- DSL 是源文件，落盘；渲染/校验见 `diagramming:diagram-format-selection`。
 
 ## 视图选择
 
@@ -87,7 +87,7 @@ workspace "系统名" "一句话说明" {
 
 - `workspace.dsl` 或 `<system>.structurizr.dsl`（落盘）。
 - `architecture-understanding.md` 或 `<view>.summary.md`：范围、受众、假设、阅读顺序、未知项。
-- 需要静态图时导出 SVG（可选，见 delivery-recipes）。
+- 需要静态图时导出 SVG（可选，见 `diagramming:diagram-format-selection`）。
 - 引用项目内文件用相对项目根路径。
 
 ## 自查

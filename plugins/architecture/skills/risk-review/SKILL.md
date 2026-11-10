@@ -14,9 +14,9 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-结构化信号先查 `code-review-graph:code-review-graph`：`get_hub_nodes_tool`（热点）、`get_bridge_nodes_tool`（桥）、`get_surprising_connections_tool`（意外耦合）、`get_knowledge_gaps_tool`、`detect_changes_tool`（变更风险）。图用 `architecture:graphviz-diagrams`。
+结构化信号先查 `code-review-graph:code-review-graph`：`get_hub_nodes_tool`（热点）、`get_bridge_nodes_tool`（桥）、`get_surprising_connections_tool`（意外耦合）、`get_knowledge_gaps_tool`、`detect_changes_tool`（变更风险）。图用 `diagramming:graphviz-diagrams`。
 
 ## 场景边界
 

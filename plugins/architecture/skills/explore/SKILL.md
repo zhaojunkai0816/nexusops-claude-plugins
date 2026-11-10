@@ -14,7 +14,7 @@ user-invocable: true
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
 后续场景 skill 若已加载这些参考，不重复读。
 
@@ -35,8 +35,8 @@ user-invocable: true
 基础 skill（按图格式调用，不单独路由）：
 
 - C4 / Structurizr DSL → `architecture:c4-modeling`
-- 稠密关系 / 大图 DOT → `architecture:graphviz-diagrams`
-- 可编辑 Draw.io（仅明确要求）→ `architecture:drawio-delivery`
+- 稠密关系 / 大图 DOT → `diagramming:graphviz-diagrams`
+- 可编辑 Draw.io（仅明确要求）→ `diagramming:drawio-delivery`
 
 ## 工作流
 
@@ -44,7 +44,7 @@ user-invocable: true
 2. **收集证据**：项目已建 CRG 图谱时先查 `code-review-graph:code-review-graph`（`get_architecture_overview_tool` / `get_minimal_context_tool` 先行、显式 `repo_root`、`detail_level="minimal"`、deferred 先 ToolSearch）；再读 README、构建文件、路由、API、schema、IaC、ADR、测试。图谱不可用才回退 Grep/Read 并注明原因。
 3. **选最小场景组合**：一个主场景 + 必要的基础 skill。不要为了显得全面把所有场景都跑一遍。
 4. **出证据模型**：节点/边带稳定 ID、状态、置信度、`sourceRefs`；未知显式列出。
-5. **选图**：按 [diagram-formats.md](../../references/diagram-formats.md) 选择；C4 语义用 `c4-modeling`，稠密关系用 `graphviz-diagrams`。
+5. **选图**：按 `diagramming:diagram-format-selection` 选择；C4 语义用 `architecture:c4-modeling`，稠密关系用 `diagramming:graphviz-diagrams`。
 6. **交付**：图源落盘 + 说明 + 证据索引 + 未知/验证动作；落点按 [architecture-contract.md](../../references/architecture-contract.md)。
 
 ## 路由反模式

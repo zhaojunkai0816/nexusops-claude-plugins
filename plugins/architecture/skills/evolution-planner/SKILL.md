@@ -14,9 +14,9 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-图用 `architecture:graphviz-diagrams`；目标态 C4 用 `architecture:c4-modeling`；风险输入用 `architecture:risk-review`；低证据遗留系统先走 `architecture:legacy-discovery`。
+图用 `diagramming:graphviz-diagrams`；目标态 C4 用 `architecture:c4-modeling`；风险输入用 `architecture:risk-review`；低证据遗留系统先走 `architecture:legacy-discovery`。
 
 ## 场景边界
 

@@ -14,9 +14,9 @@ user-invocable: false
 
 - [../../references/architecture-contract.md](../../references/architecture-contract.md)
 - [../../references/evidence-model.md](../../references/evidence-model.md)
-- [../../references/diagram-formats.md](../../references/diagram-formats.md)
+- 图格式与交付：`diagramming:diagram-format-selection`
 
-图用 `architecture:graphviz-diagrams`；C4 容器关系用 `architecture:c4-modeling`。
+图用 `diagramming:graphviz-diagrams`；C4 容器关系用 `architecture:c4-modeling`。
 
 ## 场景边界
 
