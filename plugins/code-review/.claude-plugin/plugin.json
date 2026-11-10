@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载",
   "author": {
     "name": "zhaojunkai"

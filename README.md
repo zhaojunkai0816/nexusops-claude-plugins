@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace（33 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/quick 编排交付）。
+NexusOps 团队的 Claude Code 插件 marketplace（36 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/quick 编排交付）。
 
 **怎么读这份文档**：
 
@@ -33,6 +33,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（33 个插件）。参考阿�
 | [jacoco](plugins/jacoco/) | skill | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件 |
 | [devops](plugins/devops/) | skill + MCP | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）+ Docker MCP。由 agile-dev 开发 agent 加载 |
 | [db](plugins/db/) | skill | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行 |
+| [architecture](plugins/architecture/) | skill | 架构理解与可视化方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康 + Graphviz/Structurizr/Mermaid 图源落盘。补 agile-dev:architect 架构表达，结构化证据源归 CRG |
 | [webapp-testing](plugins/webapp-testing/) | skill | Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli |
 | [code-review](plugins/code-review/) | skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载 |
 | [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 前端 Lighthouse CI + 性能测试执行 agent。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件 |
