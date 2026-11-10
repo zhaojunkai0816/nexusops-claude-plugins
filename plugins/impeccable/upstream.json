@@ -13,5 +13,5 @@
     "NOTICE.md"
   ],
   "replacements": [],
-  "notes": "只收录 skill 本体（SKILL.md + references + scripts + data + LICENSE/NOTICE）。上游 plugin/ 的 3 条设计检测 hook 与 4 个 helper agents 不入库：hook 与仓库静默/不阻塞红线冲突，helper agents 缺失时 skill 走自带的 degraded inline 路径。引擎二进制不在仓库，首次运行按 scripts/VERSION 从上游 Releases 下载（校验 engine-checksums.txt）；受限网络设 IMPECCABLE_DOWNLOAD_BASE 走镜像。"
+  "notes": "只收录 skill 本体（SKILL.md + references + scripts + data + LICENSE/NOTICE）。上游 plugin/agents 的 4 个 helper agents 不入库（缺失时 skill 走自带 degraded inline 路径）。上游 hooks 未原样收录；本插件 hooks/ 为插件层适配：shell/onFailure + 引擎预检，未缓存静默退出，绝不在 hook 内下载。引擎二进制不入库，首次运行按 scripts/VERSION 从上游 Releases 下载（校验 engine-checksums.txt）；受限网络设 IMPECCABLE_DOWNLOAD_BASE 走镜像。plugin.json 版本含本地 hook 适配（4.8.3），skill 内容基线为上游 4.8.2。"
 }

@@ -34,7 +34,7 @@ Claude 在 UI 设计/改造/评审任务中按 description 自动加载；也可
 
 上游文档把入口写作 `/impeccable <子命令>`；本 marketplace 用插件命名空间形式 `/impeccable:impeccable`。
 
-## 引擎（首次运行）
+## 引擎与自动检测
 
 skill 自带的启动器 `skills/impeccable/scripts/impeccable` 首次运行会下载自包含引擎二进制（约 19MB，无需 Node），并用 `scripts/engine-checksums.txt` 校验。受限网络可让它走镜像：
 
@@ -44,13 +44,22 @@ export IMPECCABLE_DOWNLOAD_BASE="https://gh-proxy.com/https://github.com/pbakaus
 
 也可用 `IMPECCABLE_BIN` 指向已有二进制。引擎不可用时 skill 会按自带降级路径直接读 `PRODUCT.md` / `DESIGN.md` 继续，不阻塞设计工作。
 
+**先预热一次**（跑任意 `/impeccable:impeccable` 命令或 `init` 即可），引擎会落到 `~/.impeccable/bin/<VERSION>/`；缓存后自动检测 hook 才生效。
+
+## 自动检测 hook
+
+`hooks/hooks.json` 是**插件层适配版**，不是上游原样：
+
+- `SessionStart` / `PostToolUse`（`Edit|Write`）/ `Stop` 三事件；`shell: bash` + `onFailure: continue`。
+- `hooks/scripts/impeccable-hook.sh` 先检查引擎是否已缓存（`IMPECCABLE_BIN` → 插件内 `scripts/bin/<os>-<arch>` → `~/.impeccable/bin/<VERSION>`），未缓存直接静默 `exit 0`——**绝不在 hook 内下载**；执行失败也 `exit 0`，不阻塞 Claude。
+- 关闭：项目 `.impeccable/config.json` 设 `hook.enabled: false`，或环境变量 `IMPECCABLE_HOOK_DISABLED=1`。
+- 上游 4 个 helper agents 未收录，相关重流程走 skill 自带的 degraded inline 路径。
+
 ## 收录范围
 
 - **已收录**：`skills/impeccable/` 整目录（SKILL.md + references + scripts + data + LICENSE + NOTICE.md），内容未改写。
-- **未收录**：上游 `plugin/agents/` 的 4 个 helper agents 与 `plugin/hooks/` 的 3 条设计检测 hook（SessionStart / PostToolUse / Stop）。
-  - hook 与仓库「静默、不阻塞」红线冲突，且首次触发可能下载引擎；本仓库不代装。
-  - helper agents 缺失时 skill 走自带的 degraded inline 路径，主流程可用。
-  - 需要完整能力时，按上游文档单独安装完整插件或在项目内手动接入检测器。
+- **未收录**：上游 `plugin/agents/` 的 4 个 helper agents（asset producer / documenter / finish reviewer / manual edit applier）；缺失时 skill 走自带的 degraded inline 路径。
+- **hooks 为插件层适配**：上游 `plugin/hooks/hooks.json` 未原样收录；本插件的适配版见上节，满足仓库「hook 静默、不阻塞」红线。
 
 ## 上游同步
 
