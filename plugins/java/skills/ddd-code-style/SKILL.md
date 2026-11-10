@@ -44,6 +44,7 @@ paths:
 - 文件解析/导出等技术实现归 **infra**（聚合下按技术域建包）。
 - 模块级横切分两类：**纯 web 消费**（统一响应体 ApiResult/全局异常处理器/TraceId 过滤器）→ web 模块级包；**多层消费**（BizException/ErrorCode/PageResult——domain 要抛/签名要用）→ 公共基础模块（公司既有 common/core jar；**没有就自建 `<app>-common`**，业务模块都依赖它）——**禁放 web**（domain 抛 BizException 会反向依赖）、**禁塞 domain/common**（横切不是领域内容）。码表**目录形态**（多域按限界上下文拆枚举、共享码表注释只写契约、内部技术码不入表）按 `java:java-error-handling` §四——本 skill 只管「放哪个模块」，不管「码表怎么长」。
 - **base 包规则（两条）**：① 应用四层模块共享**应用根包**（`com.<org>.<app>`），聚合直接挂其下、**层名不进包路径**——分层已由 Maven 模块名表达（`<app>-domain`），包路径禁再插 `web./biz./domain./infrastructure.` 段（`com.x.app.domain.iam.entity.User` 一个意思说两遍）。正例 `com.example.app.task.entity`；反例 `com.example.app.server.domain.iam.entity.User`。② 公共基础 / 技术基建 jar（BizException/PageResult/security/mybatis/redis 等）另用**平台级根包**（`com.<org>.base.*`），与应用根包**有意分离**——基础构件跨应用复用、不绑应用名，包内按技术域分子包（`common/`、`security/`、`mybatis/`），不按聚合。
+- **split package 取舍（共享根包的已知结果）**：共享根包 + web/infra 各带 `converter/`，使 `<应用根包>.<聚合>.converter` 同时出现在 `<app>-web.jar` 与 `<app>-infrastructure.jar`——这是**全仓唯一**跨 jar 同名的层内子包（其余子包白名单无交集：domain/infra 的 `service/`、`repository/` 被 infra 收进 `repo/` 后不同名）。classpath 运行、Spring / MapStruct / MyBatis 扫描均无影响，类名不同不冲突；仅引入 JPMS 或 ArchUnit split-package 规则时才构成违规。要归零就把 infra 的 Po↔Entity converter 收进 `repo/converter/`（与四件套收拢一致），属约定变更，存量项目按改到即迁处理。
 - **DTO 归位总表**（后缀定语义、**落位是唯一硬约束**——「用不用 DTO」不是问题，「落在哪」才是；后缀大小写跟仓内现状走：`XxxDto` 主流、feign 契约见 `XxxDTO`，禁的是落位错不是叫法）：
 
 | 后缀 / 形态 | 语义 | 落位 | 边界 |
@@ -163,4 +164,5 @@ void completePlan(Long projectId, Long planId);                                 
 - [ ] 跨层映射全走 converter（Request↔Entity / Entity↔Vo / Po↔Entity），controller 无手写 builder/setter 组装 Entity；Po↔Entity 转换器双端点名 `XxxPoEntityConverter`（禁 `XxxPoConverter`/裸 `XxxConverter`）。
 - [ ] infra repo 四件套一次建齐（po / mapper / service+impl / repository），无半套；**继承链完整**（Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl<Mapper, Po>），非空心四件套。
 - [ ] 包路径无层名段（聚合直接挂应用根包）；基础/技术 jar 用平台级根包与应用包分离。
+- [ ] 知晓 `<聚合>.converter` 在 web/infra 两 jar 同名（split package，共享根包的已知结果）：classpath 运行与框架扫描无影响，仅引入 JPMS / ArchUnit split-package 规则时才需归零（infra converter 收进 `repo/converter/`）。
 - [ ] 实体带 `Entity` 后缀（`XxxEntity`），无裸 `User`/`Role` 类名；其余类名对齐第一节后缀基准。
