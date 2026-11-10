@@ -57,6 +57,8 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 
 - `vite.config.ts`：react 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
+- **语义 token 层（必配）**：`src/styles/tokens.css` 用 Tailwind 4 `@theme` 定义语义色/间距（`--color-primary-*` / `--color-fg` / `--color-bg` / `--color-border` / `--spacing-*`）；组件只用 `bg-primary` / `text-fg` / `border-line` 等语义类，禁原生色阶 / 任意值色 / 硬编码 hex（lint R01/R02/R03 B 档）。
+- **`.claude/react.yaml`（项目根，随项目提交共享）**：`css_prefix: <命名空间>`——scoped css 类前缀，lint R07 B 档校验，缺失即拦。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
 - **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
@@ -170,5 +172,7 @@ export default [
 - [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias 前后端一致。
 - [ ] 注释门落：`eslint-plugin-jsdoc` 已配，导出函数 / hook / 组件 / 类 JSDoc 完整，`pnpm lint` 零错。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
+- [ ] 语义 token 层已建（`src/styles/tokens.css`），组件无原生色阶/任意值色/硬编码 hex。
+- [ ] `.claude/react.yaml` 已配 `css_prefix`（随项目提交）。
 - [ ] vitest + testing-library + jsdom 配好，`pnpm test` 空跑绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。

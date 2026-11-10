@@ -25,7 +25,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 4. **确认后补齐**：缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
 5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
 6. **质量度量 CLI 检查（条件步，机器级）**：项目要跑测试质量度量 / 补测时，对账 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 `~/.claude/.env` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库齐备——缺则 `git clone https://gitee.com/nexusops/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记报告不阻塞），并确认项目 `.gitignore` 含 `.metrics/`。布局细节查 `autotest:quality-metrics`；已装齐则跳过（幂等）。
-7. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
+7. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
 
 ## 版本基线迁移矩阵
 
@@ -91,5 +91,5 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
 - [ ] Python 部件注释门已补齐：ruff `D` 已开 + `uv run ruff check .` 零错。
 - [ ] 迁移未与业务改动混提交；同一版本的多处落点已同步。
-- [ ] 保留的偏离已记入项目 README/AGENTS.md。
+- [ ] 保留的偏离已记入项目 README/AGENTS.md，且带 owner + 复评期限（无期限不得保留）。
 - [ ] 每项补齐附回退一行。

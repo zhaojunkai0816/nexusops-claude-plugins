@@ -16,6 +16,8 @@
 - `hooks/hooks.json`（事件 → 脚本配置）+ `hooks/scripts/<name>.sh`。
 - command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径，**禁**写死绝对路径。
 - **Windows 兼容（硬约束）**：hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）；脚本内 bash/python 解释器走解析链（`command -v python3 || python || py`）**禁**硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
+- **跨工具（ZCode 兼容，硬约束）**：hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop`（ZCode 同事件名，另有 PreToolUse / UserPromptSubmit / PermissionRequest / PostToolUseFailure）；ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。**ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎；ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`。`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
+- **lint 规则约定**：规则 ID 全局唯一 `<stack>-<规则名>`（输出/注释/测试都用，如 `pytest-raw-assert`）；实现放 `hooks/scripts/lint.py`（Python 引擎 + `RULES` 注册表；java 拆 `lint_core.py` 引擎 + `rules_java.py` 规则）；shell 只留解释器解析启动器，不承载检测逻辑。新增规则同步四处：`rule_*` 函数、`RULES` 注册表、`docs/references/lint-rules.md` 登记表、pytest 误报边界用例。**不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
 - 失败静默见第六节。
 
 ### skill 型（LLM 语义任务）
@@ -37,7 +39,7 @@
 - **observe 型 hook 必须 `next(e)` 直通 + `.catch` fail-open**；全程 try/catch、UI 状态静默清理，禁阻塞事件链。
 - 遥测 hook 必须 `{ to: 'collector' }` matcher（不加 validate 不过）。
 - `$` 只能传给**模块顶层**声明的函数（validate 硬约束）。
-- README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code 扩展 v2.1.299+；旧版本忽略 `modules` 静默降级）。
+- README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code 扩展 v2.1.299+；旧版本忽略 `modules` 静默降级）。**ZCode 无进程内 mod 能力**——mod 功能仅 Claude Code 可用，README 标注该侧降级（skill/hook 部分不受影响）。
 - **范式与坑见 `docs/topics/mod-development-notes.md`（开发前必读）**。
 
 ### 选型判据
@@ -60,7 +62,7 @@
 
 ## 四、配置与凭据分离
 
-- 凭据（webhook key/token）放 `~/.claude/`（不进任何 git），**禁**进插件仓库；脚本读凭据 env 优先 + 文件 fallback + 都无静默退出。
+- 凭据（webhook key/token）走 plugin.json `userConfig`（`sensitive: true` 进安全存储），**禁**进插件仓库、**禁**落项目文件；脚本只读 `CLAUDE_PLUGIN_OPTION_<KEY>`，无配置静默退出（不再做 `.env` 文件 fallback）。
 - 文档一律占位符，**禁**真实凭据值。
 - 可配置行为两载体（`.env` / `.claude/<plugin>.yaml`）的格式与解析全文见 rule `plugin-config.md`（真相源）：配置缺失 / `enabled: false` / 语法错 → 静默退出。
 
@@ -106,8 +108,11 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
+- [ ] lint 规则档位：确定性标准一律 **B 拦截**；W 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `~/.claude/`、文档占位符；配置缺失/disabled 静默退出。
+- [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
+- [ ] lint 规则：全局 ID `<stack>-<规则名>`；函数 + `RULES` + `docs/references/lint-rules.md` + 单测四处同步；确定性规则 B，W 仅限启发式。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。
 - [ ] 插件文案无项目名关联（来源归属/项目文档锚点/项目专属库名——见 `known-bad-patterns.md` 反模式十二）；插件内容无暂缓/不确定/预研表述（讨论落 `docs/topics/`——见反模式十八）。
 - [ ] 改根 README 插件列表 / marketplace description 时保持一句话说明（≤150 字）；根 README 表格只做索引不塞明细，流程性内容用列表（见 `known-bad-patterns.md` 反模式十七）。

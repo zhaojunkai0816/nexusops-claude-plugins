@@ -6,7 +6,7 @@ user-invocable: false
 
 # vue-standards —— Vue 项目编码规范
 
-本 skill 管**代码长什么样**：SFC 结构、命名、目录、路由组织、lint 配置、注释。组件写法方法论（响应性纪律/通信/复杂交互）查 `vue:vue-coding-method`。Vue 3 组合式 API 基线；Vue 2/options API 存量项目按「存量兼容」标注的条目对照。目录/命名的**项目特化**（真实目录约定、已有 lint 配置）agent 运行时 Grep 项目现状——本 skill 给通用基线，项目既有约定优先。
+本 skill 管**代码长什么样**：SFC 结构、命名、目录、路由组织、lint 配置、注释。组件写法方法论（响应性纪律/通信/复杂交互）查 `vue:vue-coding-method`。Vue 3 组合式 API 基线；Vue 2/options API 存量按「存量迁移」条款处理（新代码不写 options API，改到即迁）。目录/命名的**项目特化**（真实目录约定、已有 lint 配置）agent 运行时 Grep 项目现状——本 skill 给通用基线。
 
 ## 一、SFC 区块结构
 
@@ -156,7 +156,8 @@ export default {
 - **request 层拦截器与 helper**（token 单飞刷新、错误去重弹栈这类机制）：必写「为什么」——最典型的非直觉关键逻辑
 - **utils 导出函数**：一句话用途 + 边界
 
-## 存量兼容（Vue 2 / options API 项目）
+## 存量迁移（Vue 2 / options API 项目）
 
-- 组件选项顺序基线：`name → components → props → data → computed → watch → 生命周期（按调用序）→ methods → render`，未用的选项缺省。
-- 上述各条在 options API 下同构适用（命名/目录/路由/注释不变；props 类型化用 `Object` 声明或 `PropType<T>`）。改存量组件保持同构，不顺手重写成组合式。
+- **Vue 2 只维护不新增**：新组件/新页面一律 Vue 3 组合式 API；存量组件改到即迁（本次改动涉及的组件按组合式重写），不等到专项迁移。
+- 迁移期的 options API 写法：组件选项顺序基线 `name → components → props → data → computed → watch → 生命周期（按调用序）→ methods → render`，未用的选项缺省；props 类型化用 `Object` 声明或 `PropType<T>`。
+- 全局 API 迁移按 Vue 3 官方 mapping（`new Vue` → `createApp`、filters → 函数/computed、`$listeners` → `$attrs`），不为兼容 Vue 2 保留双轨。

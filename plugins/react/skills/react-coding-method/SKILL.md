@@ -92,7 +92,7 @@ src/
 - **派生状态别复制进 state**：能从 props/state 算出来的值不另存 state（`useState` 存派生值会脱同步）——直接算或在 useMemo 算。
 - **条件渲染别返回 undefined**：`{cond && <Comp/>}` 的 `cond` 是 `0`/`''` 会渲染 falsy 值，用 `cond ? <Comp/> : null` 或 `!!cond &&`。
 - **事件处理函数稳定**：传给子组件的回调用 useCallback 或模块级定义，禁每次渲染新建（致子组件无谓重渲染 / useEffect 依赖抖动）。
-- **样式不硬编码**：颜色/间距走项目设计 token / 组件库变量，禁裸 `style={{color:'#xxx'}}` 硬编码（项目主题/暗色切换失效）——具体样式体系按项目既有（Grep 现状）。
+- **样式不硬编码（硬标准）**：颜色/间距一律走语义 token（`src/styles/tokens.css` 等）或组件库变量，禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（项目主题/暗色切换失效）。**语义 token 层是项目标准**：新项目先建 token 层再写组件（`project:new` 前端形态含此项），存量项目改到即迁；具体 token 文件位置按项目现状（Grep 确认）。
 
 > 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时 Grep 项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。更细的栈级陷阱（Tailwind/antd/reset.css/数据精度/Vitest+jsdom 等）见 [`references/react-pitfalls.md`](references/react-pitfalls.md)。
 

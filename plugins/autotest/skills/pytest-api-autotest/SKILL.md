@@ -45,10 +45,10 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 **断言自封装（强制，先建后用）**：项目开始写接口用例前，先落断言层 `utils/assert_utils.py`（模板 [assets/assert_utils.py](assets/assert_utils.py)：`ResponseChecker` 硬 `require_*` + 软 `check_*`；已有断言基建包的项目建适配层 re-export，不重复实现第二套）；Service 暴露领域语义 `require_<domain>`；`tests/` 只编排场景 + 调语义断言，**禁裸 `assert`**（含 `with check: assert`——多检查点用项目 `check_*` 助手，`with check:` 只出现在断言层内部）；纯逻辑自检（如数据目录长度）保留时须在该行或紧邻上一行注释「纯逻辑自检」。验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0（`unit_tests/` 与 `conftest.py` 除外；Hook P13 红线会拦截反馈）。
 
-### 三、Allure 分层标签（若项目用 allure）
+### 三、Allure 分层标签（团队强制）
 
 - API 测试：`Epic` + `Feature` + `Story`（取自 requirements 同名）；单测：`suite` + `sub_suite`，**禁混用**。
-- Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。
+- Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。lint P01（B 档）按层校验：API 测试 title/severity/id 全查，单测只查 title。
 
 ### 四、DB 只读断言（若项目接了 DB）
 

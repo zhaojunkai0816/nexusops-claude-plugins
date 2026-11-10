@@ -6,7 +6,7 @@
 #   <插件>/skills/autotest-loop/scripts/cli-from-config.sh suggest [--top 5]
 #   <插件>/skills/autotest-loop/scripts/cli-from-config.sh archive analyze|suggest   # 把 stdout 写入 rounds/
 # 额外 CLI 参数原样追加；可用环境变量覆盖:
-#   AUTOTEST_LOOP_LABEL  AUTOTEST_LOOP_EXEC  AUTOTEST_LOOP_DB  AUTOTEST_LOOP_BIN（旧名 JACOCO_BIN 兼容）
+#   AUTOTEST_LOOP_LABEL  AUTOTEST_LOOP_EXEC  AUTOTEST_LOOP_DB  AUTOTEST_LOOP_BIN
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -47,7 +47,7 @@ cfg_classfiles() {
   ' "$CFG"
 }
 
-CLI_BIN="${AUTOTEST_LOOP_BIN:-${JACOCO_BIN:-}}"   # 旧名 JACOCO_BIN 兼容
+CLI_BIN="${AUTOTEST_LOOP_BIN:-}"
 if [[ -z "$CLI_BIN" ]]; then
   if [[ -x "$PLUGIN_ROOT/bin/nexusops-autotest-loop-cli" ]]; then
     CLI_BIN="$PLUGIN_ROOT/bin/nexusops-autotest-loop-cli"

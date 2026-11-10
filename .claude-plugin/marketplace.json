@@ -14,14 +14,14 @@
     {
       "name": "yuque",
       "source": "./plugins/yuque",
-      "description": "语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 放 ~/.claude/.env（YUQUE_PERSONAL_TOKEN）不进插件仓库；个人知识流水归 yuque-personal 插件（独立 marketplace）",
-      "version": "1.1.1"
+      "description": "语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 经 /config 面板配置进安全存储（不进任何项目文件）；个人知识流水归 yuque-personal 插件（独立 marketplace）",
+      "version": "1.1.2"
     },
     {
       "name": "mysql",
       "source": "./plugins/mysql",
-      "description": "MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息放 ~/.claude/.env 不进插件仓库；库表设计与零停机迁移方法论归 db 插件",
-      "version": "1.1.1",
+      "description": "MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息经 /config 面板配置进安全存储，不进任何项目文件；库表设计与零停机迁移方法论归 db 插件",
+      "version": "1.1.2",
       "relevance": {
         "topic": "MySQL",
         "signals": {
@@ -38,7 +38,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.15.3",
+      "version": "1.16.0",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -53,7 +53,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.6.1",
+      "version": "1.7.0",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -71,7 +71,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.6.1"
+      "version": "1.7.0"
     },
     {
       "name": "devops",
@@ -98,13 +98,13 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md 地图 + docs/ 知识库 + 机制 rules 按栈实例化）+ update 漂移对账 + reorg 结构重组（三入口 command，手动触发）+ 协作规范/知识库/版本管理/持续学习/观测报告 skill 集",
-      "version": "1.32.1"
+      "version": "1.33.0"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 自动化方法论 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
-      "version": "1.9.0"
+      "version": "1.10.0"
     },
     {
       "name": "webapp-testing",
@@ -126,7 +126,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载",
-      "version": "1.5.4"
+      "version": "1.6.0"
     },
     {
       "name": "performance",
@@ -305,7 +305,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
-      "version": "1.13.0",
+      "version": "1.14.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

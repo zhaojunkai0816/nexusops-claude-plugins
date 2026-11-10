@@ -97,7 +97,7 @@ paths:
 | J17 | `new SimpleDateFormat`（创建贵 + 线程不安全） | P09 |
 | J18 | for/while 循环体内字符串拼接（`+= "…"` / `= x + "…"`） | P03 |
 
-W 档走 additionalContext 知悉不强拦（存量面大，修复口径见对应条目）。
+W 档走 additionalContext 知悉不强拦（这三条是检测启发式/局部合法形态无法机械区分，修复口径见对应条目）。
 
 ## 验证清单
 

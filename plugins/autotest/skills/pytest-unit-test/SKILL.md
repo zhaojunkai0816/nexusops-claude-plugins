@@ -29,7 +29,7 @@ paths:
 - 文件 `test_<module>.py` 镜像被测模块：`test_assertions.py` ↔ `assert_utils.py`、`test_fake.py` ↔ `fake.py`。
 - **无独立 conftest**——用根 `conftest.py` 的 session fixtures（fake/faker 等）；多数单测自建对象即可，不依赖 fixture。
 - 纯逻辑 `assert`；异常路径 `pytest.raises(..., match=...)`。
-- Allure 分层用 **`@allure.suite` + `@allure.sub_suite`**（**禁** Epic/Feature/Story——那是 API 测试的分层）；`@allure.title` 中文。
+- Allure 分层用 **`@allure.suite` + `@allure.sub_suite`**（**禁** Epic/Feature/Story——那是 API 测试的分层）；`@allure.title` 中文必填（lint P01 对 `unit_tests/` 只校验 title，id/severity 是 API 测试要求）。
 - **禁** `@pytest.mark.api/flow`；可挂 `@pytest.mark.unit`。
 - **永不联网**：需要 HTTP 响应时**构造假的**（如 `httpx.Response(200, json={...})`），不发真请求。
 

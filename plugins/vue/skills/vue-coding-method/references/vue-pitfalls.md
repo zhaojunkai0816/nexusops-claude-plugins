@@ -167,7 +167,7 @@
 ### Snowflake ID 禁 `Number()`
 - ❌ `Number(id)` / `parseInt(id)`（19 位丢精度）
 - ✅ id 类型 `string | number`，直接当字符串用
-- **为什么**：超 `2^53`，`Number()` 截断成错误值。后端 Long 已 String 序列化，前端直接当字符串。lint 规则本：`hooks/scripts/rules/V01-snowflake-number.sh`（B 红线档）。
+- **为什么**：超 `2^53`，`Number()` 截断成错误值。后端 Long 已 String 序列化，前端直接当字符串。lint 规则本：`hooks/scripts/lint.py::rule_v01`（`vue-snowflake-number`，B 红线档）。
 
 ## 测试
 

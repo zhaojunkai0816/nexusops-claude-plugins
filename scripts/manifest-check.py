@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """marketplace.json ↔ plugins/*/.claude-plugin/plugin.json 一致性校验。
 
-校验三项（防漂移硬约束，见 .claude/rules/plugin-development.md）：
+校验四项（防漂移硬约束，见 .claude/rules/plugin-development.md）：
   1. 每个插件 plugin.json 的 name/version/description 与 marketplace.json 对应项逐字一致
   2. marketplace 无僵尸条目（注册了但磁盘无插件目录/清单）
   3. 磁盘无漏注册插件（有 plugin.json 但 marketplace 未注册）
+  4. 已用 userConfig 的插件，描述不得再声称凭据放 ~/.claude/.env（描述过期即报）
 
 用法：python3 scripts/manifest-check.py   （仓库根执行）
 退出码：0 全部一致；1 有问题（输出明细）。
@@ -59,6 +60,12 @@ def main() -> int:
             pv, mv = pj.get(field), entry.get(field)
             if pv != mv:
                 problems.append(f"[{name}] {field} 漂移: plugin.json={pv!r} vs marketplace={mv!r}")
+        # 描述过期：已用 userConfig 的插件不得再声称凭据放 ~/.claude/.env
+        desc = pj.get("description") or ""
+        if pj.get("userConfig") and ".claude/.env" in desc:
+            problems.append(
+                f"[{name}] 描述仍写 ~/.claude/.env，但插件已用 userConfig——改为 /config 面板/安全存储"
+            )
 
     # 僵尸条目：marketplace 注册但磁盘没有
     for name in mk:

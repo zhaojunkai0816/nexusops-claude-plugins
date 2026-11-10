@@ -18,25 +18,27 @@
 
 **多环境**：三层载体——环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`；八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验；环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip；受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。完整规则见 `pytest-api-autotest` 的 environment-config reference。
 
-**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 13 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动。依赖 python3/python/py 任一在 PATH——解释器解析链，跨平台；Windows 需 Git for Windows 供 Git Bash——全缺静默跳过）：
+**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 13 条机械规则，全部 B 红线；规则是 `hooks/scripts/lint.py` 里的 `rule_*` 函数，新增规则 = 加函数 + `RULES` 一行，不再一规则一 shell 文件。依赖 python3/python/py 任一在 PATH——解释器解析链；**Claude Code 与 ZCode 共用同一 `PostToolUse`**：Claude 侧红线 exit 2 + stderr 强反馈，ZCode 侧降级 `additionalContext`（其 PostToolUse 无 exit 2 语义，检查结果不丢）。**格式化/通用 lint 归 L2 项目门禁（uv + ruff + pytest），本 hook 只做项目约定；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3 周期跑）**，分层见 [docs/references/lint-rules.md](../../docs/references/lint-rules.md)。hook 失败静默 exit 0）：
 
-| 码 | 规则 | 档 |
-| --- | --- | --- |
-| P01 | Allure 注解完备性（AST）+ 文件内 id 重复 | W |
-| P02 | API 测试与单测标签混用 | B |
-| P03 | Epic/Feature/Tag 硬编码字符串 | B |
-| P04 | AO 层红线（model_dump / check_* 软断言 / TestContext / 依赖 Service） | B |
-| P05 | Service 层禁 `check_*` 软断言（须 require_* 硬断言） | B |
-| P06 | Service 层禁手搓 Request（须走 Factory build_*） | B |
-| P07 | Service 层禁直接用 api_client（必须经 AO） | B |
-| P08 | 手写 allure.attach（走项目 attach 工具） | B |
-| P09 | `status_code == 200` 判成功（业务码非 HTTP 码） | W |
-| P10 | 测试目录含连字符（须 snake_case） | W |
-| P11 | Model 层裸 pydantic BaseModel（须继承项目统一基类） | W |
-| P12 | Factory 层直接 import faker（须走项目 Fake 封装） | B |
-| P13 | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | B |
+| 规则 ID | 码 | 规则 | 档 |
+| --- | --- | --- | --- |
+| pytest-allure-annotations | P01 | Allure 注解完备性（AST）+ 文件内 id 重复（API 测试要求 title/severity/id；单测要求 title） | B |
+| pytest-allure-label-mixing | P02 | API 测试与单测标签混用 | B |
+| pytest-allure-hardcoded-label | P03 | Epic/Feature/Tag 硬编码字符串 | B |
+| pytest-ao-layer | P04 | AO 层红线（model_dump / check_* 软断言 / TestContext / 依赖 Service） | B |
+| pytest-service-soft-assert | P05 | Service 层禁 `check_*` 软断言（须 require_* 硬断言） | B |
+| pytest-service-raw-request | P06 | Service 层禁手搓 Request（须走 Factory build_*） | B |
+| pytest-service-api-client | P07 | Service 层禁直接用 api_client（必须经 AO） | B |
+| pytest-handwritten-attach | P08 | 手写 allure.attach（走项目 attach 工具） | B |
+| pytest-http-code-success | P09 | 接口/服务层 `status_code == 200` 判成功（业务码非 HTTP 码；单测假 Response 按路径排除） | B |
+| pytest-hyphen-test-dir | P10 | 测试目录含连字符（须 snake_case，改到即迁） | B |
+| pytest-bare-pydantic-model | P11 | Model 层裸 pydantic BaseModel（须继承项目统一基类） | B |
+| pytest-faker-direct-import | P12 | Factory 层直接 import faker（须走项目 Fake 封装） | B |
+| pytest-raw-assert | P13 | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | B |
 
-档位判据：依赖项目采用前提（P01/P11）或与本次编辑无因果（P10）的用 **W** 提醒不强拦；确定性高的团队约定（P02-P08/P12/P13）**B** 强修（exit 2 反馈给 Claude 即时修复，非阻塞）。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净或仅 W、1=有 B 红线）。
+规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；实现见 `hooks/scripts/lint.py` 的 `rule_p*` 函数与 `RULES` 注册表；全量登记见 [docs/references/lint-rules.md](../../docs/references/lint-rules.md)。短码 Pxx 只作插件内索引。
+
+档位判据：本插件全部规则为 **B 红线**（exit 2 反馈给 Claude 即时修复，非阻塞）；W 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净、1=有 B 红线）。
 
 ### 2. Playwright UI 自动化（playwright-ui-autotest + with_server.py）
 
@@ -96,7 +98,7 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 
 - 更新：`/plugin marketplace update` 后重启会话。
 - CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.0.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
-- CLI 前身命令名 `nexusops-jacoco`——npm 全局包保留该兼容别名，插件内置 bin 统一新名。
+- CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）；旧名 `nexusops-jacoco` 与 `JACOCO_BIN` 环境变量不再支持。
 
 ## 目录结构
 
@@ -108,7 +110,7 @@ plugins/autotest/
 ├── hooks/
 │   ├── hooks.json                   # mod（modules）+ PostToolUse lint hook 合并注册
 │   ├── register.ts                  # mod：覆盖率驾驶舱 /jacoco-loop
-│   └── scripts/                     # pytest lint：总入口 + rules/ 一规则一文件（P01-P13 + _lib.sh）
+│   └── scripts/                     # pytest lint：lint.py（引擎 + 13 条规则）+ 两个薄 sh 入口（CLI / PostToolUse hook）
 ├── tests/register.test.ts           # mod 测试（claude plugin test）
 ├── tsconfig.json                    # mod 类型检查基座
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）

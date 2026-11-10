@@ -44,8 +44,8 @@
   --append 模式（mod）：argv = [etype, sid, cwd, 载荷...]，仅限 mod 事件白名单，
       与 stdin 模式共用 _prepare_log（轮转/权限）与开关检查——**台账单写入口**。
 
-关闭开关（userConfig 面板优先——settings hook 进程环境注入 CLAUDE_PLUGIN_OPTION_*；
-mod 侧由 register.ts 读 options 自行把关，--append 模式仍回退查 ~/.claude/.env 的 KEY=VALUE 行）：
+关闭开关（userConfig 面板——settings hook 进程环境注入 CLAUDE_PLUGIN_OPTION_*；
+mod 侧由 register.ts 读 options 自行把关，--append 模式同读注入的 CLAUDE_PLUGIN_OPTION_*）：
   AINMM_OBS_ENABLED=false      全局关闭（默认开）
   AINMM_OBS_TRACK_READS=false  关闭 Read 采集（默认开）——PostToolUse(Read) 每次 Read 都拉起
       本进程做路径过滤，虽异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标。
@@ -80,22 +80,10 @@ def _sanitize(text):
 
 
 def _env_flag(name, default):
-    """读配置开关：userConfig 官方注入（CLAUDE_PLUGIN_OPTION_<KEY>）优先，回退 ~/.claude/.env 的 KEY=VALUE 行（不 source）。未配置返回 default。"""
-    # userConfig（/config 面板配置，Claude Code 注入 hook 进程环境）
+    """读配置开关：只认 userConfig 官方注入（CLAUDE_PLUGIN_OPTION_<KEY>）；未配置返回 default。"""
     opt = os.environ.get('CLAUDE_PLUGIN_OPTION_' + name)
     if opt is not None and opt != '':
         return opt.lower() != 'false'
-    # 旧载体回退：~/.claude/.env
-    try:
-        path = os.path.join(os.path.expanduser('~'), '.claude', '.env')
-        with open(path) as f:
-            for line in f:
-                line = line.strip()
-                if line.startswith(name + '='):
-                    val = line.split('=', 1)[1].strip().strip('"\'')
-                    return val.lower() != 'false'
-    except Exception:
-        pass
     return default
 
 

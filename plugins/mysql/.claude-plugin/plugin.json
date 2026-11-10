@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "mysql",
-  "version": "1.1.1",
-  "description": "MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息放 ~/.claude/.env 不进插件仓库；库表设计与零停机迁移方法论归 db 插件",
+  "version": "1.1.2",
+  "description": "MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息经 /config 面板配置进安全存储，不进任何项目文件；库表设计与零停机迁移方法论归 db 插件",
   "userConfig": {
     "MYSQL_HOST": {
       "type": "string",

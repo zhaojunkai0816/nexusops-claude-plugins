@@ -29,7 +29,7 @@ user-invocable: true
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/obs-report.py --since <YYYY-MM-DD>
    ```
 
-   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`~/.claude/.env` 是否设 `AINMM_OBS_ENABLED=false`，如实报告无法观测的原因。§5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。装了独立观测 CLI `nexusops-obs`（PATH 可见且 `~/.claude/observation/observation.db` 已建）时，本脚本自动转发出 SQLite 台账报告（可视化面板 `nexusops-obs dashboard`；一次性迁移 `nexusops-obs import`，数字同口径），未装自动回退文本台账，本步骤用法不变。
+   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`/config` 面板是否关闭了 `AINMM_OBS_ENABLED`，如实报告无法观测的原因。§5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。装了独立观测 CLI `nexusops-obs`（PATH 可见且 `~/.claude/observation/observation.db` 已建）时，本脚本自动转发出 SQLite 台账报告（可视化面板 `nexusops-obs dashboard`；一次性迁移 `nexusops-obs import`，数字同口径），未装自动回退文本台账，本步骤用法不变。
 
 2. **核对 §0 数据覆盖**：插件快照/意图分桶覆盖率低（0.14 前旧格式会话占比高）时，如实声明「本窗 §2-§4 可信度受限」，不硬凑结论；mod 采集覆盖率低（升级后新会话少）时同理声明「§5 token 维度样本薄、跨口径不可环比」；覆盖率随新数据积累自然回升。
 
@@ -153,7 +153,7 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷...`。**台账比会话转录活得久**（转录默认 30 天清理、项目转录目录会消失）——所以快照/意图在采集时落全，历史追溯只依赖台账自身。
 
-**运维**：目录 700 / 文件 600；超 10MB 轮转切 `events.log.1`（保留一代）；开关优先 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入环境变量），回退 `~/.claude/.env` 同名 KEY：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3。历史行（0.14 前旧格式 / 1.6 前无 mod 事件）obs-report.py 自动容错，不进新指标分母。
+**运维**：目录 700 / 文件 600；超 10MB 轮转切 `events.log.1`（保留一代）；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3。历史行（0.14 前旧格式 / 1.6 前无 mod 事件）obs-report.py 自动容错，不进新指标分母。
 
 **已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比。
 

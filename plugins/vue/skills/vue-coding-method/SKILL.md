@@ -8,7 +8,7 @@ paths:
 
 # vue-coding-method —— Vue 前端编码方法论
 
-本 skill 只给**框架级通用方法论**（Vue 3 组合式 API 基线，Vue 2/options API 老项目不覆盖，按项目现状维护）。项目特化的技术选型（UI 组件库、样式方案、构建框架、状态库）各项目不同——agent 运行时 Grep 项目现有代码确认既有模式，按项目现状写，不假设项目用某套，不读项目本地 rules 文件。
+本 skill 只给**框架级通用方法论**（Vue 3 组合式 API 基线；Vue 2/options API 存量按 `vue:vue-standards` 的存量迁移条款处理——新代码不写 options API，改到即迁）。项目特化的技术选型（UI 组件库、样式方案、构建框架、状态库）各项目不同——agent 运行时 Grep 项目现有代码确认既有模式，按项目现状写，不假设项目用某套，不读项目本地 rules 文件。
 
 ## 一、目录组织（views/ 页面 + 顶层共享）
 
@@ -46,7 +46,7 @@ src/
 
 - 判定口诀：**这个状态谁用？只本页 → 就近；跨页 → 提升。** 状态就近优先，提升是例外。
 - 可复用有状态逻辑封装成 composables（组合式函数），放法同 feature 判定口诀。
-- **提升后的 store 怎么写**（setup store 组织/storeToRefs 解构/$patch 批量/readonly 导出/异步统一进 store/Vuex 存量兼容）查 [`vue:vue-state-management`](../vue-state-management/SKILL.md)。
+- **提升后的 store 怎么写**（setup store 组织/storeToRefs 解构/$patch 批量/readonly 导出/异步统一进 store/Vuex 存量迁移）查 [`vue:vue-state-management`](../vue-state-management/SKILL.md)。
 
 ## 四、就近 API（colocation）
 

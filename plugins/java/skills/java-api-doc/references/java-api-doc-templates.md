@@ -186,7 +186,7 @@ public class OrderCreateRequest {
 
 - **禁混 springfox 系**注解（`@Api`/`@ApiOperation`/`@ApiModel`/`@EnableSwagger2`）与依赖——Boot 3 起不来，两套并存另一套是死注解。
 - 版本父 pom 统一管；swagger-annotations 跟 knife4j 兼容矩阵走；子模块不写版本号。
-- Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint J15 W 档提醒）。
+- Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint J15 B 档拦截）。
 - `packages-to-scan` 必配业务包，不扫第三方端点。
 - 生产双开关：`knife4j.production: true` + `springdoc.swagger-ui.enabled: false`，缺一即泄漏。
 - `@Schema`/`@Operation` 不写真实敏感样例值；改字段同步改文档注解。

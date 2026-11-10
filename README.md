@@ -16,8 +16,8 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | 插件 | 说明 |
 | --- | --- |
 | [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（MCP 工具选型与查询方法论）。依赖项目已建图谱 |
-| [yuque](plugins/yuque/) | 语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 放 `~/.claude/.env`（YUQUE_PERSONAL_TOKEN）不进插件仓库；个人知识流水归 yuque-personal 插件（独立 marketplace） |
-| [mysql](plugins/mysql/) | MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息放 `~/.claude/.env` 不进插件仓库；库表设计与零停机迁移方法论归 db 插件 |
+| [yuque](plugins/yuque/) | 语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 经 `/config` 面板配置进安全存储（不进任何项目文件）；个人知识流水归 yuque-personal 插件（独立 marketplace） |
+| [mysql](plugins/mysql/) | MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息经 `/config` 面板配置进安全存储，不进任何项目文件；库表设计与零停机迁移方法论归 db 插件 |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 

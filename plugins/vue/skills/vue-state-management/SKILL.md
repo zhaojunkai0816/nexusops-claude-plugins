@@ -1,12 +1,12 @@
 ---
 name: vue-state-management
-description: Vue 状态管理规范（Pinia 主基线 + Vuex 存量）：setup store 组织（状态/computed/按功能分组的方法）、storeToRefs 保响应解构、$patch 批量更新、readonly 导出、异步操作统一进 store、按业务域拆 store、Vuex 模块化组织。当用户要「Pinia store 怎么写、状态放哪、storeToRefs、全局状态、跨组件共享状态、$patch、Pinia 还是 Vuex、store 怎么拆模块」，或提到状态管理、Pinia、Vuex、store、全局状态时使用。不要用于：组件内局部状态的响应性写法（查 vue:vue-coding-method）、性能向的 shallowRef/批量更新细节（查 vue:vue-performance）。
+description: Vue 状态管理规范（Pinia 主基线 + Vuex 存量迁移）：setup store 组织（状态/computed/按功能分组的方法）、storeToRefs 保响应解构、$patch 批量更新、readonly 导出、异步操作统一进 store、按业务域拆 store、Vuex 模块化组织与改到即迁。当用户要「Pinia store 怎么写、状态放哪、storeToRefs、全局状态、跨组件共享状态、$patch、Pinia 还是 Vuex、store 怎么拆模块」，或提到状态管理、Pinia、Vuex、store、全局状态时使用。不要用于：组件内局部状态的响应性写法（查 vue:vue-coding-method）、性能向的 shallowRef/批量更新细节（查 vue:vue-performance）。
 user-invocable: false
 ---
 
 # vue-state-management —— Vue 状态管理规范
 
-本 skill 管**共享状态怎么组织**。选型判定（状态就近优先、何时提升全局）见 `vue:vue-coding-method` 第三节口诀；本 skill 管提升后的 store 怎么写。Pinia 为 Vue 3 主基线；Vuex 只在存量项目维护（不改写）。项目已有多 store 组织方式 Grep 现状为准。
+本 skill 管**共享状态怎么组织**。选型判定（状态就近优先、何时提升全局）见 `vue:vue-coding-method` 第三节口诀；本 skill 管提升后的 store 怎么写。Pinia 为 Vue 3 主基线；Vuex 只维护不新建、改到即迁（见第五节）。
 
 ## 一、Pinia setup store 组织
 
@@ -86,11 +86,10 @@ export const useUserStore = defineStore('user', () => {
 - 「页面 A 跳页面 B 要带状态」 → 优先路由参数/查询串，持久共享才进 store。
 - 预判「以后可能共用」不是进 store 的理由——复用是事后确认的（同就近判定）。
 
-## 五、Vuex 存量兼容（Vue 2 项目 / 已有 Vuex 的项目）
+## 五、Vuex 存量迁移（Vue 2 项目 / 已有 Vuex 的项目）
 
-只维护不新建：新状态优先就近或按项目现状；确需扩展 Vuex 时按模块化组织：
+**只维护不新建、改到即迁**：新状态一律 Pinia（或组件内 ref/composable）；存量 Vuex 模块只做缺陷修复，本次改动触达的模块按 Pinia setup store 重写（模块化组织到 `stores/<域>.ts`），不保留双轨。迁移期扩展 Vuex 时按模块化组织：
 
 - `store/` 下 `state.js` / `getters.js` / `mutations.js` / `actions.js` + `modules/` 一域一模块（`modules/order.js`）。
-- 模块内 `namespaced: true`，组件 `mapState('order', ...)` / `dispatch('order/fetch', ...)` 带命名空间。
+- 模块内 `namespaced: true`，组件 `mapState('order', ...)` / `dispatch('order/fetch')` 带命名空间。
 - 不在组件直接 `$store.state.x.y.z` 深链取值——经 getter 收口，防 store 结构重构牵连组件。
-- **不把 Vuex 老项目顺手迁 Pinia**——迁移是独立技术决策，单独立项。

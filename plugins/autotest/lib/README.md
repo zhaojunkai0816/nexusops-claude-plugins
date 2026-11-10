@@ -1,6 +1,6 @@
 # 内置 fat jar（nexusops-autotest-loop-cli 2.4.0）
 
-源仓构建后拷贝（源仓 = nexusops-autotest-loop-cli，本地目录同名；CLI 前身命令名 nexusops-jacoco）：
+源仓构建后拷贝（源仓 = nexusops-autotest-loop-cli，本地目录同名）：
 
 ```bash
 ./mvnw -q package -DskipTests -f ~/Code/nexusops-autotest-loop-cli/pom.xml

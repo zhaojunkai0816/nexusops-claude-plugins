@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "yuque",
-  "version": "1.1.1",
-  "description": "语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 放 ~/.claude/.env（YUQUE_PERSONAL_TOKEN）不进插件仓库；个人知识流水归 yuque-personal 插件（独立 marketplace）",
+  "version": "1.1.2",
+  "description": "语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 经 /config 面板配置进安全存储（不进任何项目文件）；个人知识流水归 yuque-personal 插件（独立 marketplace）",
   "userConfig": {
     "YUQUE_PERSONAL_TOKEN": {
       "type": "string",
