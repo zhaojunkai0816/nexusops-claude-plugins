@@ -37,8 +37,8 @@
 | [general-agent](agents/general-agent.md) | 通用代理（兜底执行者） | `@agile-dev:general-agent` | 兜底：大代码库搜索（代码/配置/模式，CRG 图谱优先）/ 多文件分析（理解系统架构）/ 跨文件取证的复杂问题调研 / 多步任务执行 / 无专职开发代理的编码兜底（各栈 developer 与 qa 落码之外的语言、脚本、配置改动）。任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时用它；**只调研执行不做判定**，落到专职角色则指路 |
 | [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则+非目标），多个 PM 分头出方案供对比 |
 | [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
-| [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 用户视角梳理、交互设计、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
-| [uiux-reviewer](agents/uiux-reviewer.md) | UI/UX 评审员（双模式） | `@agile-dev:uiux-reviewer` | ①视觉评审：五维加权评分（视觉层级/一致性/排版留白/色彩/可访问性视觉层，识图）+ 设计还原度双图对比 + 可执行建议（px/色值/对比度）；②a11y 深审：WCAG 2.2 A/AA POUR 逐条 + 键盘/读屏走查 + 组件级改法（按 `a11y:a11y-audit-method` 清单执行） |
+| [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 视觉母题、交互面清单、交互设计、浮层/确认规格、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
+| [uiux-reviewer](agents/uiux-reviewer.md) | UI/UX 评审员（双模式） | `@agile-dev:uiux-reviewer` | ①视觉评审：五维加权评分（识图）+ 设计还原度双图对比 + 交互面覆盖审计（浮层/原生弹窗）+ 可执行建议（px/色值/对比度）；②a11y 深审：WCAG 2.2 A/AA POUR 逐条 + 键盘/读屏走查 + 组件级改法（按 `a11y:a11y-audit-method` 清单执行） |
 | [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 纯做架构：技术方案、API 契约、数据模型、技术决策、架构一致性 + **性能目标与热点路径** + 前后端分工建议（前置：需规已过 product-reviewer 评审） |
 | [java-developer](agents/java-developer.md) | 后端开发工程师 | `@agile-dev:java-developer` | Java DDD 四层（web/biz/domain/infra）+ API 落地 + 领域逻辑 + DB 落地，每批跑后端 Gate + 性能影响评估 |
 | [python-developer](agents/python-developer.md) | 后端开发工程师（Python/FastAPI） | `@agile-dev:python-developer` | FastAPI 分层（api/service/repository/models/clients）+ pydantic 边界模型 + API 契约 + SQLAlchemy/Alembic + 异步正确性 + 可观测，每批跑 Python Gate + 性能影响评估 |
@@ -80,7 +80,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **总监是总入口、design 是需求设计直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链已并入——门控语义与 design 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
-- **设计工艺归 uiux-designer**：交互/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。
+- **设计工艺归 uiux-designer**：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。**浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面**，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
 - **uiux-designer 产、uiux-reviewer 审**：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审——视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `a11y:a11y-audit-method` 清单执行）。
 - **安全三角色分工**：写安全代码/修漏洞归 security-developer（必载 `security:secure-coding-method` 防御清单）；例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security-tester；攻击性渗透/完整复验归 security:pentester（security 插件，交付链外专项、授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security-tester、完整复验归 security:pentester。code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。

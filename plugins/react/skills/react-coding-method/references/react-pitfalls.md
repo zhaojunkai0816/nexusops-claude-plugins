@@ -12,6 +12,11 @@
 - ✅ 用项目既有组件库；**未确定 → shadcn/ui**（`pnpm dlx shadcn@latest add <component>`，源码落 `src/components/ui/`），库缺组件先用 Radix primitives 组合，仍缺再自研并注释记录理由
 - **为什么**：手搓控件缺可访问性、键盘交互、焦点管理与样式一致性，维护成本远高于引入库；组件库只选一套，不与 antd/MUI 混用。
 
+### 禁原生浏览器弹窗
+- ❌ `window.confirm('确定删除？')` / `alert()` / `prompt()` ——包括未保存离开的 `beforeunload`/route guard 里用原生 confirm
+- ✅ 组件库确认弹窗：shadcn `AlertDialog`（`pnpm dlx shadcn@latest add alert-dialog`）/ antd `Modal.confirm`（经 `<App>` bridge）；确认按钮写具体动作（「删除笔记」非「确定」），破坏性操作配 danger 色，异步操作给按钮 loading + 防重复点击
+- **为什么**：原生弹窗不受设计令牌控制（暗色/圆角/字体全脱节），按钮文案与焦点/键盘行为不可定制，是 UI 一致性最显眼的破口；它也不属于「组件库只选一套」的体系内控件。
+
 ## 样式 / Tailwind
 
 ### 禁原生色阶与硬编码色值
