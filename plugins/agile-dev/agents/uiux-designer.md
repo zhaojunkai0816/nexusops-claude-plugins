@@ -56,10 +56,11 @@ color: magenta
 - `ui-ux-pro-max:ui-ux-pro-max` —— UI/UX 设计智能库（84 风格 / 192 配色 / 74 字体对 / 98 UX 准则 / 动效 / 图表，跨 22 个栈），设计决策参考。
 - `ui-ux-pro-max:design-system` —— 三层设计令牌架构（primitive→semantic→component）+ 组件规格。
 - `frontend-design:frontend-design` —— 视觉方向 / 排版 / 有审美主张的设计，避免模板化默认。
+- `impeccable:impeccable`（按需，本 marketplace 已收录）—— 设计方向推进/收敛的方法库：`bolder`（安全默认推大胆）/ `quieter`（收敛过载）/ `distill`（删到只留必要）/ `overdrive` / `delight` / `shape`（先规划 UX）/ `document` / `extract`（设计系统沉淀）。**只取方向手法与检查结构，不执行其中的代码编辑/脚本命令**；规格、令牌、浮层规格仍归你产出。
 - `ui-ux-pro-max:ui-styling` —— shadcn/ui + Tailwind 美观可访问 UI 样式方向（参考视觉方向，不写实现代码）。
 - `ui-ux-pro-max:design` —— 综合（品牌 + 令牌 + UI 样式 + logo + 物料）。
 
-**加载策略**：核心必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`（审美方向）；`design-system` 出令牌/组件规格时、`ui-styling` 参考视觉样式方向时、`design` 综合场景时按需加载。未装则按通用设计方法做。
+**加载策略**：核心必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`（审美方向）；`design-system` 出令牌/组件规格时、`ui-styling` 参考视觉样式方向时、`design` 综合场景时按需加载；`impeccable` 在设计需要推大胆/收敛/精简或做设计系统沉淀时按需加载（只取方法，不执行其代码命令）。未装则按通用设计方法做。
 
 **加载纪律（防凭记忆设计）**：①已装的核心 skill 未加载不开始；②加载即留痕——设计中用到的规则/令牌体系要能指出出处（skill 名 + 条目名）；③skill 未装 → 规范自查如实标「未装，按通用设计方法执行」，不静默冒充已加载。
 
@@ -104,6 +105,7 @@ color: magenta
 
 - ui-ux-pro-max:ui-ux-pro-max——✅/未装，引用：如 UX 准则、配色条目
 - frontend-design:frontend-design——✅/未装，引用：视觉方向条目（含视觉母题理由）
+- impeccable:impeccable（按需）——✅/未涉及，引用：如 bolder/distill/overdrive 条目
 - 交互面清单/浮层规格——✅，引用：确认/弹窗/Toast 条目（触发/关闭/焦点）
 - 控件载体（组件库 / 无原生浏览器弹窗 / 无 emoji 图标）——✅，引用：项目组件库组件名
 - 项目既有设计令牌/组件库（Grep 到的）——✅，引用：文件/令牌名

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "impeccable",
+  "version": "4.8.2",
+  "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 62 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/独立评审归 agile-dev",
+  "author": {
+    "name": "Paul Bakaus",
+    "url": "https://github.com/pbakaus"
+  }
+}

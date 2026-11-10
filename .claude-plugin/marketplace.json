@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent（@agile-dev:<role> 独立可调）+ director/design/quick 三入口 command（手动触发）——director 编排完整交付链、design 产需规、quick 小改动主会话直做；阶段门控、产物落盘。agent 读项目机制 rules，方法论引用各栈插件 skill",
-      "version": "1.28.6"
+      "version": "1.28.7"
     },
     {
       "name": "debug",
@@ -234,6 +234,12 @@
       "source": "./plugins/frontend-design",
       "description": "前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react",
       "version": "0.1.0"
+    },
+    {
+      "name": "impeccable",
+      "source": "./plugins/impeccable",
+      "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 62 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/独立评审归 agile-dev",
+      "version": "4.8.2"
     },
     {
       "name": "antd",

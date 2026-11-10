@@ -1,0 +1,17 @@
+{
+  "name": "impeccable",
+  "upstream_url": "https://github.com/pbakaus/impeccable",
+  "upstream_repo": "pbakaus/impeccable",
+  "upstream_ref": "main",
+  "upstream_path": "plugin/skills/impeccable",
+  "license": "Apache-2.0",
+  "vendored_sha": "ec229b48547f24685ffb22aa51c462c5ae27908c",
+  "vendored_date": "2026-11-10",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "replacements": [],
+  "notes": "只收录 skill 本体（SKILL.md + references + scripts + data + LICENSE/NOTICE）。上游 plugin/ 的 3 条设计检测 hook 与 4 个 helper agents 不入库：hook 与仓库静默/不阻塞红线冲突，helper agents 缺失时 skill 走自带的 degraded inline 路径。引擎二进制不在仓库，首次运行按 scripts/VERSION 从上游 Releases 下载（校验 engine-checksums.txt）；受限网络设 IMPECCABLE_DOWNLOAD_BASE 走镜像。"
+}

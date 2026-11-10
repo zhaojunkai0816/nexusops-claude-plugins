@@ -72,7 +72,7 @@
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:initialize` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` 等）+ 项目 `.claude/rules/` 机制规则（`/ainmm:initialize` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -91,7 +91,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 ## 可选外部 skill 依赖（增强非必需）
 
-uiux-designer / react-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（DevTools MCP server：快照/lighthouse/网络/堆分析）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `python:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
+uiux-designer / uiux-reviewer / react-developer / vue-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`impeccable`（设计迭代/检测：bolder/critique/audit/polish 等，按需加载）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（DevTools MCP server：快照/lighthouse/网络/堆分析）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `python:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
 
 ## agent 读项目 rules
 
