@@ -5,5 +5,13 @@
 # 退出码：0=干净；1=有 B 红线。
 set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
-py="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || command -v py 2>/dev/null)" || exit 0
+py=""
+for cand in python3 python py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+    py="$cand"
+    break
+  fi
+done
+[ -n "$py" ] || exit 0
+export PYTHONIOENCODING=utf-8
 exec "$py" "${dir}/lint.py" --cli "$@"

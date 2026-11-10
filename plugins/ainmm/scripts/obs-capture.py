@@ -173,7 +173,8 @@ def _skill_from_path(path, known):
     本地 .claude/skills/<skill>/），纯位置启发式会把临近目录误当插件名——
     所以取 skills/ 前最多两段，与已知插件名集合比对，命中才算 plugin。
     """
-    segs = path.split('/')
+    # Windows 的 hook payload 用反斜杠，先归一为正斜杠再按段匹配。
+    segs = str(path).replace('\\', '/').split('/')
     try:
         i = segs.index('skills')
     except ValueError:
@@ -215,7 +216,7 @@ def _build_line(data):
             return line('edit-post', tool, path)
         if tool == 'Read':
             path = ti.get('file_path') or ''
-            if '/skills/' not in path:
+            if '/skills/' not in path.replace('\\', '/'):
                 return None
             name = _skill_from_path(path, _known_plugins())
             return line('skill-read', name) if name else None

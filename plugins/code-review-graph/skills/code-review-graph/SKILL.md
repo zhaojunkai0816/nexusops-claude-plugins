@@ -6,6 +6,8 @@ user-invocable: false
 
 # code-review-graph 使用手册（agent 查图谱方法论真相源）
 
+> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
+
 CRG 把代码库解析成结构图谱（节点=文件/类/函数/类型/测试，边=调用/导入/继承/包含/测试覆盖），存在各仓库 `.code-review-graph/graph.db`（SQLite）。查图谱拿结构上下文比通读源码省 token（官方基准中位 ~65x），且能回答 Grep 答不了的问题（谁调用我、改动波及谁、入口到这里的执行路径）。
 
 本手册覆盖 MCP 工具 30 个 + CLI。**细节按需读 reference，不一次全载**：

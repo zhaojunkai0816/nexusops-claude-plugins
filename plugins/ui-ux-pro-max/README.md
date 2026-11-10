@@ -17,7 +17,7 @@ UI/UX 设计智能 skill，收录自 [nextlevelbuilder/ui-ux-pro-max-skill](http
 Claude 在做 UI 设计/实现/审查任务时自动引用，也可 `/ui-ux-pro-max:ui-ux-pro-max` 手动调。脚本由全路径调用（写死在 SKILL.md 里）：
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py" "<query>" --design-system
 ```
 
 ## 与其他插件的分工

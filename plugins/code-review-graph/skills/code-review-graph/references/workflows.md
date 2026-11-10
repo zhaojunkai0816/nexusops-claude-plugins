@@ -16,6 +16,8 @@
 
 ### 五步自理
 
+> **Windows 提示**：本文件 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
+
 1. **装 CLI**（未装时）：`uv tool install code-review-graph`（无 uv 则 `pip install --user code-review-graph`），`which code-review-graph` 验证。团队既有装法是 uvx 直跑（`.mcp.json` 用 `uvx code-review-graph serve`），此时 CLI 可能不在 PATH——用 `uvx code-review-graph --version` 验证可用性即可，register/build 也用 `uvx code-review-graph ...` 前缀。
 2. **配 `.mcp.json` + `.mcp.json.example`**（python3 最小 merge，只加不删）。`.mcp.json` **不进 git**（确认项目 `.gitignore` 含 `.mcp.json`，没有就补一行）；同时写/更新 **`.mcp.json.example` 样板进 git**——团队成员照抄改名即可。command 直接用 `uvx`（Claude Code / ZCode 都按 PATH 解析），**不写绝对路径、不写 wrapper**：
 

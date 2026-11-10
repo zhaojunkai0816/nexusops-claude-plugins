@@ -6,6 +6,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 # /ainmm:initialize —— AINMM 上下文初始化脚手架
 
+> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
+
 Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需的上下文骨架 + 协作机制 rules，让 AI 从"一无所知"到"认识项目"。借鉴 AINMM 框架。
 
 ## 执行流程

@@ -6,6 +6,8 @@ argument-hint: '[迁移目录路径，默认 src/main/resources/db/migration]'
 
 # flyway-consolidate —— Flyway 迁移文件整合（上线前按业务域收敛）
 
+> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
+
 开发期按需求滚动追加迁移文件（V1__ 一路堆到 V80__），上线前收敛为按业务域组织的少数文件：迁移历史是给「从零建库」用的，试错过程的碎文件没必要永久背在仓库里。
 
 **时机铁律**：只在**生产库从未跑过这些文件**的窗口做。上线后迁移历史只前向（新文件追加），永不合并回改——生产库 `flyway_schema_history` 已锁定历史文件 checksum，删改 = validate 失败，且丢失对账基线。
@@ -133,8 +135,8 @@ python3 <skill目录>/scripts/replay_verify.py --engine mysql \
   --old-dir <整合前目录> --new-dir <整合后目录>   # --engine pg 切换；--keep 留容器排查
 ```
 
-- `--old-dir`：旧文件已 git rm，从保护点取——`git worktree add /tmp/pre-consolidate pre-flyway-consolidate` 后指向该目录。
-- 出参：过程行 + 判定行 `SCHEMA-EQUAL` / `SCHEMA-DIFF`（附 diff 前 40 行摘要）/ `DATA-EQUAL` / `DATA-DIFF`；四份 dump 落盘（`--out-dir`，缺省 /tmp 下带时间戳目录），**旧侧 data dump 即终态式种子数据搬运源**（直接喂 `V<n>__baseline_data.sql`）。
+- `--old-dir`：旧文件已 git rm，从保护点取——`git worktree add ../pre-consolidate pre-flyway-consolidate` 后指向该目录。
+- 出参：过程行 + 判定行 `SCHEMA-EQUAL` / `SCHEMA-DIFF`（附 diff 前 40 行摘要）/ `DATA-EQUAL` / `DATA-DIFF`；四份 dump 落盘（`--out-dir`，缺省系统临时目录下带时间戳目录），**旧侧 data dump 即终态式种子数据搬运源**（直接喂 `V<n>__baseline_data.sql`）。
 - 退出码：0 双零差异；1 有差异（不交付，修复重放）；2 环境失败（docker 不可用/容器起不来/回放报 SQL 错）。
 - 非 mysql/pg 引擎：脚本不覆盖的引擎按同一方法论现生成命令（临时库回放 → dump schema/data → 归一化 → diff），判定标准不变。
 

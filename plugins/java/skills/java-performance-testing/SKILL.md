@@ -51,10 +51,10 @@ public class OrderMapperBenchmark {
 
 ```bash
 # CPU 火焰图（生产慎用，采样开销低但需授权）
-asprof -d 30 -f /tmp/cpu.html <pid>
+asprof -d 30 -f cpu.html <pid>
 
 # 分配火焰图：看谁在频繁创建对象
-asprof -e alloc -d 30 -f /tmp/alloc.html <pid>
+asprof -e alloc -d 30 -f alloc.html <pid>
 ```
 
 - 火焰图看**平台**而非单个尖峰：宽而平的栈是主要成本，窄尖峰多是采样噪声。

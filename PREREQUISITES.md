@@ -14,11 +14,13 @@
 | ZCode | 支持插件市场 / hooks / `.mcp.json`（hooks 需 `~/.zcode/cli/config.json` 开 `hooks.enabled`） | 跨工具使用插件；mod 形态仅 Claude Code |
 | git | 任意现代版本 | 所有插件；CRG post-commit hook |
 | curl | 任意现代版本 | HTTP 接口、健康检查、下载 |
-| python3 + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本 |
+| python3 / python / py + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本；Windows 无 `python3` 常名，脚本按 `python3 → python → py` 择一 |
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
 
 ## 1. CLI 型插件前置检查（核心）
+
+> **Windows**：事件 hook 与脚本型插件经 Git for Windows（Git Bash）执行，安装 Git 时须含 Bash；Python 解释器按 `python3 → python → py` 择一（含 `--version` 可用性探测，自动跳过 WindowsApps 商店 stub）。
 
 skill 运行前先执行「检查」列；缺失就按「安装」列引导，再继续任务。
 
@@ -63,7 +65,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 ## 4. 代码图谱 code-review-graph
 
 - CLI：`uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`；团队既有装法是 `uvx code-review-graph` 直跑）。
-- 配置解析：系统 `python3` + `pyyaml`。
+- 配置解析：系统 `python3` / `python` / `py`（按解析链择一）+ `pyyaml`。
 - 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`（后续加仓可用 `/crg` 面板「接入并建图」一键）。
 - 可选 MCP 读取端：项目 `.mcp.json` 加 `code-review-graph serve`（command 用 `uvx`），`.mcp.json.example` 入库、`.mcp.json` 本地 gitignore。
 - 可选语义检索：`pip install "code-review-graph[embeddings]"`（或配云 provider 环境变量）。
@@ -107,7 +109,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 
 ```bash
 git --version; curl --version | head -1
-python3 --version; python3 -c "import yaml; print('pyyaml', yaml.__version__)"
+for py in python3 python py; do command -v "$py" >/dev/null 2>&1 && { "$py" --version; "$py" -c "import yaml; print('pyyaml', yaml.__version__)"; break; }; done
 node --version; npm --version; uv --version
 java -version 2>&1 | head -1; mvn -v 2>/dev/null | head -1
 docker version --format '{{.Server.Version}}' 2>/dev/null || echo "docker daemon 未运行"

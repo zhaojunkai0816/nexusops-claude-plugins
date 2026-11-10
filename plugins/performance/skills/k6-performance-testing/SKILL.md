@@ -115,7 +115,7 @@ k6 run --summary-export=baselines/<scene>-<date>.json scenarios/<scene>.js
 
 ## 八、基线对比（退化门）
 
-脚本随本 skill 分发：
+脚本随本 skill 分发（Windows 无 `python3` 常名时用 `python`/`py`）：
 
 ```bash
 python3 <本 skill 目录>/scripts/compare_baseline.py <baseline>.json <current>.json --max-regression 10

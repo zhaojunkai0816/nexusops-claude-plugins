@@ -10,7 +10,7 @@
 - 归一化噪音：AUTO_INCREMENT 尾值 / DEFINER 子句（PG 侧 dump 天然无噪音，正则空转无害）。
 
 出参: 过程行 + 判定行 SCHEMA-EQUAL / SCHEMA-DIFF（附 diff 前 40 行）/ DATA-EQUAL / DATA-DIFF（同）；
-      四份 dump 落 --out-dir（缺省 /tmp/flyway-consolidate-<时间戳>/）：
+      四份 dump 落 --out-dir（缺省系统临时目录 flyway-consolidate-<时间戳>/）：
       old_schema.sql / new_schema.sql / old_data.sql / new_data.sql
       （旧侧 data dump 即终态式种子数据搬运源，直接喂 V<n>__baseline_data.sql）
 
@@ -22,6 +22,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -160,7 +161,7 @@ def main():
     ap.add_argument("--old-dir", required=True)
     ap.add_argument("--new-dir", required=True)
     ap.add_argument("--keep", action="store_true", help="保留容器排查（缺省结束即清理）")
-    ap.add_argument("--out-dir", default=None, help="dump 落盘目录（缺省 /tmp/flyway-consolidate-<时间戳>）")
+    ap.add_argument("--out-dir", default=None, help="dump 落盘目录（缺省系统临时目录 flyway-consolidate-<时间戳>）")
     args = ap.parse_args()
 
     if not docker_ok():
@@ -192,7 +193,7 @@ def main():
                 print(f"[FAIL] {side} 侧回放报 SQL 错:\n{r.stderr[:2000]}", file=sys.stderr)
                 return 2
             print(f"[INFO] {side} 侧回放完成")
-        out_dir = Path(args.out_dir) if args.out_dir else Path("/tmp") / f"flyway-consolidate-{run}"
+        out_dir = Path(args.out_dir) if args.out_dir else Path(tempfile.gettempdir()) / f"flyway-consolidate-{run}"
         out_dir.mkdir(parents=True, exist_ok=True)
         for what, a, b in (("schema", "old_schema.sql", "new_schema.sql"), ("data", "old_data.sql", "new_data.sql")):
             da = normalize(engs["old"].dump(what).stdout)

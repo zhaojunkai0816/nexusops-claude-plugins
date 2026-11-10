@@ -5,8 +5,8 @@
 ## 0. 环境检测
 
 ```bash
-uname -s                      # Darwin=macOS, Linux
-echo "$DISPLAY$WAYLAND_DISPLAY"   # Linux 下非空=有桌面
+uname -s                      # Darwin=macOS, Linux, MINGW*/MSYS*=Windows(Git Bash)
+echo "$DISPLAY$WAYLAND_DISPLAY"   # Linux 下非空=有桌面；Windows/macOS 恒有桌面
 ```
 
 | 环境 | 无头浏览器 | 有头浏览器（手动登录） |

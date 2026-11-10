@@ -15,7 +15,7 @@
 
 - `hooks/hooks.json`（事件 → 脚本配置）+ `hooks/scripts/<name>.sh`。
 - command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径，**禁**写死绝对路径。
-- **Windows 兼容（硬约束）**：hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）；脚本内 bash/python 解释器走解析链（`command -v python3 || python || py`）**禁**硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
+- **Windows 兼容（硬约束）**：hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）；脚本内 bash/python 解释器走解析链（`command -v python3 || python || py` 后逐个 `--version` 探测——WindowsApps 的 `python3.exe` 商店 stub 会让 `command -v` 误命中）**禁**硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
 - **跨工具（ZCode 兼容，硬约束）**：hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop`（ZCode 同事件名，另有 PreToolUse / UserPromptSubmit / PermissionRequest / PostToolUseFailure）；ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。**ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎；ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`。`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
 - **lint 规则约定**：规则 ID 全局唯一 `<stack>-<规则名>`（输出/注释/测试都用，如 `pytest-raw-assert`）；实现放 `hooks/scripts/lint.py`（Python 引擎 + `RULES` 注册表；java 拆 `lint_core.py` 引擎 + `rules_java.py` 规则）；shell 只留解释器解析启动器，不承载检测逻辑。新增规则同步四处：`rule_*` 函数、`RULES` 注册表、`docs/references/lint-rules.md` 登记表、pytest 误报边界用例。**不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
 - 失败静默见第六节。
@@ -122,7 +122,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] lint 规则档位：确定性标准一律 **B 拦截**；W 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
-- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `project.local`、文档占位符；配置缺失/disabled 静默退出。
+- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放 `project.local`、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
 - [ ] lint 规则：全局 ID `<stack>-<规则名>`；函数 + `RULES` + `docs/references/lint-rules.md` + 单测四处同步；确定性规则 B，W 仅限启发式。

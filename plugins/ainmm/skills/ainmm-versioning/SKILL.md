@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # ainmm-versioning —— 版本管理方法论（提交规范 → 版本 → CHANGELOG 三层一体）
 
+> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
+
 正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。由 `/ainmm:initialize` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理/提交规范/CHANGELOG 生成方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存、发布说明产出。
 
 ## 适用范围判定

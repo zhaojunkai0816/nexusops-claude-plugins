@@ -1,10 +1,12 @@
 ---
 description: 首次接入 code-review-graph —— 读项目配置,对子仓库 register+build,装 git post-commit hook,一键建图
 argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml)
-allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *)
+allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *) Bash(python *) Bash(py *)
 ---
 
 # CRG 首次接入
+
+> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
 你正在帮用户对一个新项目做 code-review-graph 首次接入。本命令把"手动几步"固化成一道流程,避免漏步导致图谱空覆盖。
 
@@ -47,7 +49,7 @@ code-review-graph build --repo <path>
 建图后,装 git hook 让后续提交自动增量更新图谱:
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh --yes
+bash "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh" --yes
 ```
 
 安装器读 `.claude/code-review-graph.yaml`,列出将装的仓库清单(`--yes` 跳过交互确认,供 /code-review-graph:setup 非交互调用),把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行。幂等——已装的覆盖为最新版,只碰配置内仓库,不动其他项目。

@@ -21,9 +21,9 @@ user-invocable: false
 ## 二、函数耗时：cProfile / pyinstrument
 
 ```bash
-# 脚本/命令行入口
-python -m cProfile -o /tmp/profile.out -m app.main
-python -c "import pstats; pstats.Stats('/tmp/profile.out').sort_stats('cumulative').print_stats(30)"
+# 脚本/命令行入口（Windows 无 python3 常名时用 python/py）
+python3 -m cProfile -o profile.out -m app.main
+python3 -c "import pstats; pstats.Stats('profile.out').sort_stats('cumulative').print_stats(30)"
 ```
 
 - 看 **cumulative** 找调用链成本，看 **tottime** 找自身热点；两者都高才是真热点。
@@ -32,7 +32,7 @@ python -c "import pstats; pstats.Stats('/tmp/profile.out').sort_stats('cumulativ
 
 ```bash
 pyinstrument -m uvicorn app.main:app --port 8000
-pyinstrument -r html -o /tmp/profile.html script.py
+pyinstrument -r html -o profile.html script.py
 ```
 
 ## 三、在线采样：py-spy
@@ -42,7 +42,7 @@ pyinstrument -r html -o /tmp/profile.html script.py
 py-spy top --pid <pid>
 
 # 采样生成火焰图（30 秒）
-py-spy record -o /tmp/flame.svg --pid <pid> --duration 30
+py-spy record -o flame.svg --pid <pid> --duration 30
 ```
 
 - 生产/容器内使用需确认权限（`--nonblocking` 减少停顿）。

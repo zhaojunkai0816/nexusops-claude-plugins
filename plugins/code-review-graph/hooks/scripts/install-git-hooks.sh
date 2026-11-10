@@ -60,7 +60,14 @@ fi
 
 # Python 解析 YAML:输出 mode / workspace_root / repo_root,其后 repos 多行
 # 解释器解析链:python3(macOS/Linux)→ python/py(Windows;Windows 无 python3 常名)
-PY_BIN="$(command -v python3 2>/dev/null || command -v python 2>/dev/null || command -v py 2>/dev/null)"
+# 逐个 --version 探测:跳过 WindowsApps 的 python 商店 stub(退出码非 0)
+PY_BIN=""
+for cand in python3 python py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+    PY_BIN="$cand"
+    break
+  fi
+done
 if [[ -z "$PY_BIN" ]]; then
   echo -e "${RED}✗ 未找到 python(需 python3/python/py 任一在 PATH)${RESET}"
   exit 1

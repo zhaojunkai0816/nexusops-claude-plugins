@@ -9,7 +9,7 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "1.12.0"
+      "version": "1.12.1"
     },
     {
       "name": "mysql",
@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.16.0",
+      "version": "1.16.1",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,13 +65,13 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.7.1"
+      "version": "1.7.2"
     },
     {
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -92,19 +92,19 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md 地图 + docs/ 知识库 + 机制 rules 按栈实例化 + project.local 机器私有配置收口）+ update 漂移对账与强制配置迁移 + reorg 结构重组（三入口 command，手动触发）+ 协作规范/知识库/版本管理/持续学习/观测报告 skill 集",
-      "version": "1.34.0"
+      "version": "1.34.1"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 自动化方法论 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
-      "version": "1.10.1"
+      "version": "1.10.2"
     },
     {
       "name": "webapp-testing",
       "source": "./plugins/webapp-testing",
       "description": "Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "relevance": {
         "topic": "Web 端到端测试",
         "signals": {
@@ -126,7 +126,7 @@
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈通用层：通用性能方法论（项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds）+ 前端 Lighthouse CI。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "tdd",
@@ -138,7 +138,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local 老仓 KEY 收口）+ start/verify/status 编排。管存量重构专项链，新需求开发走 agile-dev",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "product-design",
@@ -189,7 +189,7 @@
       "name": "diagramming",
       "source": "./plugins/diagramming",
       "description": "通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "incident",
@@ -216,7 +216,7 @@
       "name": "python",
       "source": "./plugins/python",
       "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
-      "version": "2.4.0",
+      "version": "2.4.1",
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {

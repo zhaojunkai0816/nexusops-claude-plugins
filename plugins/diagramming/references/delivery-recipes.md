@@ -27,7 +27,7 @@ dot -Tsvg <file>.dot -o <file>.svg
 dot -Tcanon <file>.dot > /dev/null   # 语法检查
 ```
 
-未装：保留 `.dot`，说明「未安装 graphviz，未生成 SVG；macOS 可 `brew install graphviz`」。
+未装：保留 `.dot`，说明「未安装 graphviz，未生成 SVG；macOS 可 `brew install graphviz`，Windows 可 `choco install graphviz`，Linux 用发行版包管理器」。
 
 ### Mermaid
 

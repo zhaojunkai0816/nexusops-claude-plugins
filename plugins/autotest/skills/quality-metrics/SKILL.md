@@ -42,7 +42,7 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 
 - `missing` → **如实反馈缺少这个工具**：报出工具名 + 安装命令（上方 clone 块），让调用方/用户决定是否补装；不静默跳过、不编造分数、不临时 `pip install`。
 - **首跑自举**：三个 launcher 首次调用自动在各自仓库内建 `.venv` 并 `pip install -e`（首次慢、需网络）；自举失败同样反馈缺失原因，不阻塞主流程。
-- **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包；GitHub 不可达报 `DownloadError` 时，把缓存 manifest（macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`）对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑——下载仍按 sha256 校验。
+- **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包；GitHub 不可达报 `DownloadError` 时，把缓存 manifest（macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`，Windows `%LOCALAPPDATA%\tree-sitter-language-pack\<版本>\manifest.json`）对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑——下载仍按 sha256 校验。
 - **mutator 依赖**：运行时自动找 `../crapper/src`（同级布局即满足）或 pip 已装的 crapper，无需额外配置。
 - **uml-viewer（第四库）**：可视化层——读 `.metrics/` 快照把 CRAP/变异分画到动态 UML 上。需 Clojure CLI + Java 21+，且与本仓 CRG 职能重叠，**暂不进交付链**；需要看图再装（根 README 致谢保留四库）。
 - **项目侧 gitignore**：`.metrics/`（工具快照产物，禁进 git）——project:new / update 的检查步负责确认项目里有这条。

@@ -16,6 +16,11 @@
       "glob": "**/*",
       "find": "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max",
       "replace": "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max"
+    },
+    {
+      "glob": "ui-ux-pro-max/SKILL.md",
+      "find": "python \"${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py\"",
+      "replace": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py\""
     }
   ],
   "notes": "上游 skill 家族仓库全家收录（skills_root 整 skills/ 目录同步）：主 skill ui-ux-pro-max + 姊妹 banner-design/brand/design/design-system/slides/ui-styling 共 7 个，上游新增 skill 随 update 自动带上。插件内禁混装自研内容（第三方收录红线不变）。",

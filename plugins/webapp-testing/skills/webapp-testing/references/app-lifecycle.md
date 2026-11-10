@@ -12,6 +12,7 @@
 ```bash
 lsof -i :<port>          # macOS / Linux 通用
 ss -tlnp | grep <port>   # Linux 备选
+netstat -ano | findstr :<port>   # Windows（Git Bash / cmd 均可）
 ```
 
 端口已被占用 ≠ 报错走人：大概率应用**已经在跑**（上次没关、或用户自己起的）。先 `curl` 该端口确认是不是目标应用，是 → 直接复用；不是或不明确 → 报告用户冲突，让用户决定杀不杀，**不擅自杀别人的进程**。

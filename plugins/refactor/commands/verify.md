@@ -6,6 +6,8 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 # /refactor:verify —— 独立验证（证明协议执行）
 
+> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
+
 你以独立验证者身份执行验证协议。**在全新会话跑本命令最理想**：执行过程的任何报告/笔记/口述计数对你不作数，一切从原始证据重推导。方法论真相源：`refactor:refactor-method` 先加载（MANDATORY），验证纪律在其 `references/proof-protocol.md`（Read 读，MANDATORY——未加载不开始）。
 
 ## 前置
@@ -19,9 +21,9 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 1. **重跑测试**：逐单元清构建产物/缓存（`target/`、`build/`、`__pycache__/`、`.pytest_cache/`、`node_modules/.cache/` 或栈 clean 命令）→ 跑**全量**套件（Maven 加 `-Dmaven.test.failure.ignore=true` 收集全量再判）→ JUnit XML + `2>&1 | tee` 原始日志落 `evidence/<unit>/`。环境性失败（缺工具/沙箱限制）也是失败：suite 记 `skippedReason` 说明——**执行 0 条不是通过**。
 2. **重录账本**：`evidence/test-runs.json` 一次写就（schema 见 `scripts/proof_pack.py` 头注释）——每条 suite/canary 给真实结果文件路径；老侧没跑成 → `legacy.ran=false` + 原因，不装跑过；比对账（comparisons）指向各单元 cases 文件。
-3. **规则追踪**：`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/trace_rules.py <工作区根> $name` → P0 缺口如实暴露，只报告不补测。
+3. **规则追踪**：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/trace_rules.py" <工作区根> $name` → P0 缺口如实暴露，只报告不补测。
 4. **比对复核**：dev/fresh 用例集重跑新侧（老侧输出是录好的基线；基线缺失如实记 `baseline.json` 缺口）；cases 文件禁改（考卷），发现被改过如实报告。
-5. **判定**：`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/proof_pack.py <工作区根> $name` → 逐单元判定（脚本算，你不口算；`exit 1` = 未 PROVEN，是有效产出不是故障）。
+5. **判定**：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/proof_pack.py" <工作区根> $name` → 逐单元判定（脚本算，你不口算；`exit 1` = 未 PROVEN，是有效产出不是故障）。
 6. **呈现**：判定汇总（脚本原文照录）+ 逐单元原因 + P0 覆盖表 + 本证明不覆盖什么 + 待人工处置（差异接受/签收**全部留白**）。
 
 ## 不可代答（零例外）

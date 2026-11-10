@@ -12,13 +12,27 @@
 #   无 npm 仓库：.git/hooks/pre-commit 追加一行 `bash scripts/check-pom-version-sync.sh`（文件可执行；
 #     core.hooksPath 已设则加到该目录的 hook。.git/hooks 不进版本库，重克隆重跑一次接入即可）
 #
-# 依赖：python3（stdlib，无第三方包）。
+# 依赖：python（python3 / python / py 任一在 PATH；Windows 无 python3 常名）。
 set -uo pipefail
 
 # 只要有任何 pom.xml 被 staged 就触发（不依赖产品代码改动）
 git diff --cached --name-only 2>/dev/null | grep -qE '(^|/)pom\.xml$' || exit 0
 
-python3 - <<'PY'
+# 解释器解析链 python3 → python → py，逐个 --version 探测（跳过 WindowsApps 商店 stub）
+PY_BIN=""
+for cand in python3 python py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+    PY_BIN="$cand"
+    break
+  fi
+done
+if [ -z "$PY_BIN" ]; then
+  echo "❌ check-pom-version-sync: 未找到可用的 python（python3 / python / py）" >&2
+  exit 1
+fi
+
+export PYTHONIOENCODING=utf-8
+"$PY_BIN" - <<'PY'
 import os, re, subprocess, sys
 import xml.etree.ElementTree as ET
 

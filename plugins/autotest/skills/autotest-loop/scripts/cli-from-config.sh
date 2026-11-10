@@ -15,6 +15,11 @@ ROOT="${AUTOTEST_LOOP_ROOT:-.}"
 ROOT="$(cd "$ROOT" && pwd)"
 CFG="$ROOT/.autotest-loop/config.yaml"
 
+# 绝对路径判定：POSIX（/...）与 Windows 盘符（C:\... / C:/...）都算绝对
+is_abs_path() {
+  [[ "$1" == /* || "$1" =~ ^[A-Za-z]:[\\/] ]]
+}
+
 if [[ ! -f "$CFG" ]]; then
   echo "缺少 $CFG — 先跑: $SCRIPT_DIR/init-autotest-loop.sh $ROOT" >&2
   exit 1
@@ -62,8 +67,8 @@ fi
 DB="${AUTOTEST_LOOP_DB:-$(cfg_scalar db)}"
 LABEL="${AUTOTEST_LOOP_LABEL:-$(cfg_scalar label)}"
 EXEC="${AUTOTEST_LOOP_EXEC:-$(cfg_scalar exec)}"
-[[ "$DB" != /* ]] && DB="$ROOT/$DB"
-[[ "$EXEC" != /* ]] && EXEC="$ROOT/$EXEC"
+is_abs_path "$DB" || DB="$ROOT/$DB"
+is_abs_path "$EXEC" || EXEC="$ROOT/$EXEC"
 
 CMD="${1:-}"
 shift || true
@@ -82,7 +87,7 @@ case "$CMD" in
   store)
     CF_ARGS=()
     while IFS= read -r d; do
-      [[ "$d" != /* ]] && d="$ROOT/$d"
+      is_abs_path "$d" || d="$ROOT/$d"
       if [[ -d "$d" ]]; then
         CF_ARGS+=(--classfiles "$d")
       else

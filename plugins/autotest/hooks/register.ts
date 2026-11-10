@@ -208,9 +208,9 @@ export type CockpitView = {
 // 纯函数层（全部 export，零 $ 依赖，单测主战场）
 // ————————————————————————————————————————————————
 
-/** 仓库名 = 路径末段（标头用） */
+/** 仓库名 = 路径末段（标头用；Windows 反斜杠同为分隔符） */
 export function nameOf(path: string): string {
-  return path.replace(/\/+$/, '').split('/').at(-1) ?? path
+  return path.replace(/[\\/]+$/, '').split(/[\\/]/).at(-1) ?? path
 }
 
 /** 覆盖率口径与 CLI 一致：covered/(covered+missed)；分母 0 视为缺数 */
@@ -431,8 +431,8 @@ function rowDelta(r: CompareRow): number {
  */
 export function isCoverageStore(command: string): boolean {
   if (/\bstore\b/.test(command) === false) return false
-  if (/(^|[\s/])(nexusops-autotest-loop-cli|nexusops-jacoco)(\s|$)/.test(command)) return true
-  if (/(^|[\s/])cli-from-config\.sh(\s|$)/.test(command)) return true
+  if (/(^|[\s/\\])(nexusops-autotest-loop-cli|nexusops-jacoco)(\s|$)/.test(command)) return true
+  if (/(^|[\s/\\])cli-from-config\.sh(\s|$)/.test(command)) return true
   return command.includes('.autotest-loop')
 }
 

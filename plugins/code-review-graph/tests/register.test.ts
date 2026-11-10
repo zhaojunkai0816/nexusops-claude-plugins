@@ -170,6 +170,7 @@ export function wire(
   on('process.run', async (_$, e) => {
     const [program, sub] = e.argv
     if (program === 'python3') {
+      if (sub === '--version') return ok('Python 3.12.0') // 解释器解析链探测
       if (String(e.argv[2]).includes('safe_dump')) {
         // 接入的配置追加：真实改 cfg.repos（下次 refresh 的解析桩会带上）
         const name = e.argv[4] ?? ''

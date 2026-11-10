@@ -49,6 +49,30 @@ export const CONFIG_PATH = '.claude/code-review-graph.yaml'
 /** 面板窗格 id（$/crg 命令开） */
 const PANE_ID = 'crg-graph'
 
+// —— python 解释器探测（Windows 无 python3 常名，仅 python/py；解释器解析链 + 进程级缓存）——
+/** 候选统一 python3 → python → py：macOS/Linux 首个即中；Windows 上 python3 spawn 失败
+ *  （ENOENT，mod 运行时无 process 全局，不判平台）自然落到 python/py。
+ *  WindowsApps 的 python 商店 stub --version 退出码非 0，探测同样跳过，无须特判。 */
+const PY_CANDIDATES: readonly string[] = ['python3', 'python', 'py']
+
+let pyProbe: Promise<string | null> | undefined
+
+/** 探测 PATH 上可用的 python 解释器（进程级缓存含 in-flight；全缺返回 null，调用方静默跳过——失败静默红线）。
+ *  settings hook 侧无 python 依赖；本 mod 的配置解析/接入写 yaml 都经此解析，两端口径一致。 */
+export function resolvePython($: Engine): Promise<string | null> {
+  pyProbe ??= (async () => {
+    for (const cand of PY_CANDIDATES) {
+      const ok = await $.process
+        .run([cand, '--version'], { timeoutMs: 3_000 })
+        .then(r => r.exitCode === 0)
+        .catch(() => false)
+      if (ok) return cand
+    }
+    return null
+  })()
+  return pyProbe
+}
+
 /** 状态行尾的手动兜底指引（/crg 面板：仓库行 [更新]/[建图]/[重建] 一键修） */
 const MANUAL_HINT = '手动: /crg 面板'
 
@@ -252,7 +276,7 @@ export function rowTextsOf(v: RepoView): string[] {
 }
 
 function nameOf(path: string): string {
-  return path.replace(/\/+$/, '').split('/').at(-1) ?? path
+  return path.replace(/[\\/]+$/, '').split(/[\\/]/).at(-1) ?? path
 }
 
 // —— 面板交互操作（1.4.0）：$ 只传给模块顶层函数——validate 硬约束 ——
@@ -464,13 +488,17 @@ async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<
       // 无 UI 会话
     }
     const steps: { label: string; ran: { exitCode: number; stdout: string } | undefined }[] = []
+    const py = await resolvePython($)
     steps.push({
       label: 'register',
       ran: await $.process.run(['code-review-graph', 'register', v.repo], { timeoutMs: UPDATE_TIMEOUT_MS }).catch(() => undefined),
     })
     steps.push({
       label: 'config',
-      ran: await $.process.run(['python3', '-c', APPEND_REPO_PY, CONFIG_PATH, v.name], { timeoutMs: 15_000 }).catch(() => undefined),
+      ran:
+        py === null
+          ? undefined
+          : await $.process.run([py, '-c', APPEND_REPO_PY, CONFIG_PATH, v.name], { timeoutMs: 15_000 }).catch(() => undefined),
     })
     steps.push({
       label: 'build',
@@ -478,7 +506,7 @@ async function adoptRepo($: Engine, v: { name: string; repo: string }): Promise<
     })
     const bad = steps.find(s => s.ran === undefined || s.ran.exitCode !== 0)
     const stepText = steps
-      .map(s => `${s.label}: ${s.ran === undefined ? '超时/无法启动' : `exit ${s.ran.exitCode} ${(s.ran.stdout.split('\n')[0] ?? '').trim()}`}`)
+      .map(s => `${s.label}: ${s.ran === undefined ? (s.label === 'config' && py === null ? '未找到 python（python3/python/py）' : '超时/无法启动') : `exit ${s.ran.exitCode} ${(s.ran.stdout.split('\n')[0] ?? '').trim()}`}`)
       .join('\n')
     lastOutput = {
       repo: v.name,
@@ -577,10 +605,12 @@ function scheduleRefresh($: Engine, delayMs: number) {
 async function refresh($: Engine): Promise<void> {
   let line: string | undefined
   try {
-    const parsed = await $.process.run(['python3', '-c', PARSE_CONFIG, CONFIG_PATH], {
-      timeoutMs: 15_000,
-    })
-    if (parsed.exitCode === 0) {
+    const py = await resolvePython($)
+    const parsed =
+      py === null
+        ? undefined
+        : await $.process.run([py, '-c', PARSE_CONFIG, CONFIG_PATH], { timeoutMs: 15_000 })
+    if (parsed !== undefined && parsed.exitCode === 0) {
       const config = JSON.parse(parsed.stdout) as Config
       const targets = targetsOf(config)
 

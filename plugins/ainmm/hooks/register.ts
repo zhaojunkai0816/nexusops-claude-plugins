@@ -293,6 +293,31 @@ export const DASHBOARD_URL = 'http://127.0.0.1:8741'
 const INSTALL_HINT =
   '未装 nexusops-obs——pipx install git+ssh://git@codeup.aliyun.com/nexusops/ai/nexusops-plugins-ainmm-observation.git'
 
+/** 起服 + 开浏览器（跨平台：Windows 无 open/xdg-open，走 cmd start；POSIX 分别用 open/xdg-open） */
+const OPEN_DASHBOARD_SH =
+  'curl -s -o /dev/null --max-time 1 ' +
+  DASHBOARD_URL +
+  '/ 2>/dev/null || nohup nexusops-obs dashboard --no-open >/dev/null 2>&1 & sleep 1.5; ' +
+  'case "$(uname -s 2>/dev/null)" in ' +
+  'MINGW*|MSYS*|CYGWIN*|Windows_NT) cmd.exe //c start "" "' +
+  DASHBOARD_URL +
+  '" >/dev/null 2>&1 || echo OPEN_FAILED ;; ' +
+  'Darwin) open ' +
+  DASHBOARD_URL +
+  ' 2>/dev/null || echo OPEN_FAILED ;; ' +
+  '*) xdg-open ' +
+  DASHBOARD_URL +
+  ' 2>/dev/null || echo OPEN_FAILED ;; esac'
+
+/** 停服（跨平台：Windows 无 pkill，用 PowerShell 按命令行匹配后 Stop-Process） */
+const STOP_DASHBOARD_SH =
+  'case "$(uname -s 2>/dev/null)" in ' +
+  "MINGW*|MSYS*|CYGWIN*|Windows_NT) powershell.exe -NoProfile -Command '" +
+  '$p = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*nexusops-obs*dashboard*" }; ' +
+  'if ($p) { $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Write-Output STOPPED } ' +
+  "else { Write-Output NOT_RUNNING }' ;; " +
+  "*) pkill -f 'nexusops-obs dashboard' && echo STOPPED || echo NOT_RUNNING ;; esac"
+
 /** 近 30 天概览行（refreshStats 填充；undefined = 尚未取到，面板显示「统计中…」） */
 let paneLine: string | undefined
 
@@ -359,7 +384,7 @@ export async function refreshStats($: Engine): Promise<void> {
 
 /**
  * 打开本地可视化面板：端口探活，未起则 nohup 常驻起服（--no-open 由本流程开浏览器，
- * 服务不随会话结束），然后 open/xdg-open。显式点击才执行；opening 护栏防连点；
+ * 服务不随会话结束），然后按平台开浏览器（Windows cmd start / macOS open / Linux xdg-open）。显式点击才执行；opening 护栏防连点；
  * 结果落面板输出区，失败给可执行指引。
  */
 export async function launchDashboard($: Engine): Promise<void> {
@@ -367,16 +392,9 @@ export async function launchDashboard($: Engine): Promise<void> {
   opening = true
   try {
     invalidateQuiet($)
-    const r = await $.process.run(
-      [
-        'sh',
-        '-c',
-        'curl -s -o /dev/null --max-time 1 http://127.0.0.1:8741/ 2>/dev/null' +
-          ' || nohup nexusops-obs dashboard --no-open >/dev/null 2>&1 & sleep 1.5;' +
-          ' open http://127.0.0.1:8741 2>/dev/null || xdg-open http://127.0.0.1:8741 2>/dev/null || echo OPEN_FAILED',
-      ],
-      { timeoutMs: 20_000 },
-    )
+    const r = await $.process.run(['sh', '-c', OPEN_DASHBOARD_SH], {
+      timeoutMs: 20_000,
+    })
     paneOut = {
       lines: (r.stdout ?? '').includes('OPEN_FAILED')
         ? [`浏览器打开失败——手动访问 ${DASHBOARD_URL}`]
@@ -391,7 +409,7 @@ export async function launchDashboard($: Engine): Promise<void> {
 }
 
 /**
- * 停止本地可视化面板服务（pkill dashboard 进程；没在跑也如实反馈）。
+ * 停止本地可视化面板服务（Windows PowerShell Stop-Process / POSIX pkill dashboard 进程；没在跑也如实反馈）。
  * 设计纪律：凡是提示用户手动敲命令的操作一律做成按钮——手动命令只留给无法自动化场景。
  */
 export async function stopDashboard($: Engine): Promise<void> {
@@ -399,10 +417,9 @@ export async function stopDashboard($: Engine): Promise<void> {
   stopping = true
   try {
     invalidateQuiet($)
-    const r = await $.process.run(
-      ['sh', '-c', "pkill -f 'nexusops-obs dashboard' && echo STOPPED || echo NOT_RUNNING"],
-      { timeoutMs: APPEND_TIMEOUT_MS },
-    )
+    const r = await $.process.run(['sh', '-c', STOP_DASHBOARD_SH], {
+      timeoutMs: APPEND_TIMEOUT_MS,
+    })
     const out = r.stdout ?? ''
     paneOut = {
       lines: [out.includes('STOPPED') ? '面板服务已停止' : '面板服务本来就没在跑'],

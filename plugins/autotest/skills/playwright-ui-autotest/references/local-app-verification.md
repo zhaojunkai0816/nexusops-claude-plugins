@@ -7,14 +7,14 @@
 本插件自带编排脚本（`<插件根>/scripts/with_server.py`；**插件根解析**：本 reference 位于 `<插件根>/skills/playwright-ui-autotest/references/`，插件根即其**上三级目录**，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`）：起一个或多个服务 → 等端口就绪 → 跑你的命令 → 结束后统一清理。**先 `--help` 再用**（脚本当黑盒调，不读源码——防上下文污染）。
 
 ```bash
-# 单服务：前端 dev server
-python "$PLUGIN_ROOT/scripts/with_server.py" --server "npm run dev" --port 5173 -- python verify.py
+# 单服务：前端 dev server（Windows 无 python3 常名时用 python/py）
+python3 "$PLUGIN_ROOT/scripts/with_server.py" --server "npm run dev" --port 5173 -- python3 verify.py
 
 # 前后端双服务（后端 3000 + 前端 5173）
-python "$PLUGIN_ROOT/scripts/with_server.py" \
+python3 "$PLUGIN_ROOT/scripts/with_server.py" \
   --server "mvn spring-boot:run" --port 8080 \
   --server "pnpm dev" --port 5173 \
-  -- python verify.py
+  -- python3 verify.py
 ```
 
 要点：
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     page = browser.new_page()
     page.goto('http://localhost:5173')            # 服务已由 with_server.py 起好
     page.wait_for_load_state('networkidle')
-    page.screenshot(path='/tmp/inspect.png', full_page=True)   # 侦察
+    page.screenshot(path='inspect.png', full_page=True)   # 侦察（相对 cwd，避免 /tmp 在 Windows 下不可用）
     # ... 按 SKILL 选器/断言方法论执行验证
     browser.close()
 ```

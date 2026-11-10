@@ -242,7 +242,7 @@ def effective_agents(s):
 
 
 def session_label(s):
-    return s.first.strftime('%m-%d') + ' ' + s.cwd.rsplit('/', 1)[-1]
+    return s.first.strftime('%m-%d') + ' ' + s.cwd.replace('\\', '/').rsplit('/', 1)[-1]
 
 
 def skill_domain(skill_name, domains):
