@@ -356,7 +356,7 @@ def test_user_crud_lifecycle(self, user_service):
         created = user_service.create()
     with allure.step("禁用并校验状态"):
         user_service.update_status([created["id"]], 0)
-        assert user_service.get_by_id(created["id"])["status"] == 0
+        check_field_equals(user_service.get_by_id(created["id"]), "status", 0)  # 软断言走项目 check_*
 ```
 
 ### attach 报文留痕（请求级 step 收口）

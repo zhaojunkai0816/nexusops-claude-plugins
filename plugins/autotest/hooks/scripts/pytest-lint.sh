@@ -2,7 +2,7 @@
 # pytest-lint.sh —— autotest 插件静态红线检查总入口(跨项目通用,零项目依赖)。
 #
 # 架构:本入口只做「发现文件 → 过滤 → 逐规则跑 → 聚合输出」;
-# 规则本体在 rules/ 下一规则一文件(P01-*.sh … P12-*.sh,文件名 = 规则码前缀,字典序即执行序),
+# 规则本体在 rules/ 下一规则一文件(P01-*.sh … P13-*.sh,文件名 = 规则码前缀,字典序即执行序),
 # 新增规则 = 往 rules/ 丢一个遵循契约的脚本,本入口零改动。
 # 规则契约:入参 <file>,命中输出 `<行号>\t<规则码>\t<提示>\t<档位>`(第 4 列档位:B=红线/W=提醒,缺省 B;
 # 无命中无输出),恒 exit 0。
@@ -26,13 +26,19 @@ rules_dir="${script_dir}/rules"
 # 单文件:跑全部规则,行内按行号排序后格式化输出
 # 规则输出 <行号>\t<code>\t<msg>\t<档位>,pipefail 下无命中的规则退出码非零属正常,不传播
 lint_file() {
-  local file="$1" rule
+  local file="$1" match_path="$1" rule
+  # 规则按路径形态过滤(如 */tests/*):相对路径补 ./ 前缀,
+  # 否则从项目根跑 `pytest-lint.sh tests/` 扫出的 `tests/x.py` 匹配不到 */tests/*
+  case "$match_path" in
+    /*) ;;
+    *) match_path="./${match_path}" ;;
+  esac
   for rule in "${rules_dir}"/*.sh; do
     case "$rule" in
       */_*) continue ;;
     esac
     [ -f "$rule" ] || continue
-    bash "$rule" "$file" 2>/dev/null || true
+    bash "$rule" "$match_path" 2>/dev/null || true
   done | sort -n | while IFS=$'\t' read -r line code msg sev; do
     [ -n "$sev" ] || sev=B
     printf '%s\t%s:%s: [%s] %s\n' "$sev" "$file" "$line" "$code" "$msg"

@@ -18,7 +18,7 @@
 
 **多环境**：三层载体——环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`；八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验；环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip；受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。完整规则见 `pytest-api-autotest` 的 environment-config reference。
 
-**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 12 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动。依赖 python3/python/py 任一在 PATH——解释器解析链，跨平台；Windows 需 Git for Windows 供 Git Bash——全缺静默跳过）：
+**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 13 条机械规则，两档分流；`hooks/scripts/rules/` 一规则一文件可扩展，新增规则 = 丢一个脚本、总入口零改动。依赖 python3/python/py 任一在 PATH——解释器解析链，跨平台；Windows 需 Git for Windows 供 Git Bash——全缺静默跳过）：
 
 | 码 | 规则 | 档 |
 | --- | --- | --- |
@@ -34,8 +34,9 @@
 | P10 | 测试目录含连字符（须 snake_case） | W |
 | P11 | Model 层裸 pydantic BaseModel（须继承项目统一基类） | W |
 | P12 | Factory 层直接 import faker（须走项目 Fake 封装） | B |
+| P13 | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | B |
 
-档位判据：依赖项目采用前提（P01/P11）或与本次编辑无因果（P10）的用 **W** 提醒不强拦；确定性高的团队约定（P02-P08/P12）**B** 强修（exit 2 反馈给 Claude 即时修复，非阻塞）。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净或仅 W、1=有 B 红线）。
+档位判据：依赖项目采用前提（P01/P11）或与本次编辑无因果（P10）的用 **W** 提醒不强拦；确定性高的团队约定（P02-P08/P12/P13）**B** 强修（exit 2 反馈给 Claude 即时修复，非阻塞）。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净或仅 W、1=有 B 红线）。
 
 ### 2. Playwright UI 自动化（playwright-ui-autotest + with_server.py）
 
@@ -107,12 +108,12 @@ plugins/autotest/
 ├── hooks/
 │   ├── hooks.json                   # mod（modules）+ PostToolUse lint hook 合并注册
 │   ├── register.ts                  # mod：覆盖率驾驶舱 /jacoco-loop
-│   └── scripts/                     # pytest lint：总入口 + rules/ 一规则一文件（P01-P12 + _lib.sh）
+│   └── scripts/                     # pytest lint：总入口 + rules/ 一规则一文件（P01-P13 + _lib.sh）
 ├── tests/register.test.ts           # mod 测试（claude plugin test）
 ├── tsconfig.json                    # mod 类型检查基座
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
-    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 8 份：structure/assertion/allure/pitfalls/environment + workflow/case-design/review；assets/env_config.py 加载器模板）
+    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 8 份：structure/assertion/allure/pitfalls/environment + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）
     ├── pytest-bdd/                  # Gherkin 业务流程测试（references 4 份）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
     ├── playwright-ui-autotest/      # Playwright UI 方法论（+ local-app-verification ref）

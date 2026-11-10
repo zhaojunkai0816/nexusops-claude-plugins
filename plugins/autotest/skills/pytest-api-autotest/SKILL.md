@@ -41,7 +41,9 @@ paths:
 | **硬断言** | `require_*` | 失败立即抛，Fail-Fast | Service 层前置、测试前置 |
 | **软断言** | `check_*` | 失败收集到用例结束汇总 | Testcase 多检查点 |
 
-Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬断言）；入口统一走项目 `ResponseChecker`，禁散落 `assert_*`。
+Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬断言）；入口统一走项目断言层（`ResponseChecker` / `require_*` / `check_*`），禁散落 `assert_*`。
+
+**断言自封装（强制，先建后用）**：项目开始写接口用例前，先落断言层 `utils/assert_utils.py`（模板 [assets/assert_utils.py](assets/assert_utils.py)：`ResponseChecker` 硬 `require_*` + 软 `check_*`；已有断言基建包的项目建适配层 re-export，不重复实现第二套）；Service 暴露领域语义 `require_<domain>`；`tests/` 只编排场景 + 调语义断言，**禁裸 `assert`**（含 `with check: assert`——多检查点用项目 `check_*` 助手，`with check:` 只出现在断言层内部）；纯逻辑自检（如数据目录长度）保留时须在该行或紧邻上一行注释「纯逻辑自检」。验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0（`unit_tests/` 与 `conftest.py` 除外；Hook P13 红线会拦截反馈）。
 
 ### 三、Allure 分层标签（若项目用 allure）
 
@@ -75,6 +77,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 - [structure-rules.md](references/structure-rules.md) —— 架构与目录规则三合一：AO 四层边界与跨层红线 / Model 建模规范（不照搬实体、Request-Response 分离、分组校验）/ tests/ 目录组织（epic-feature 镜像 requirements）。
 - [assertion-rules.md](references/assertion-rules.md) —— 断言纪律二合一：响应两层断言（require_*/check_*、负向直调 AO、软断言不重跑）+ DB 只读断言（何时用、只读红线、ID 类型契约）。
+- [assets/assert_utils.py](assets/assert_utils.py) —— 断言层模板：`ResponseChecker` 硬 `require_*` + 软 `check_*`、点分字段/列表断言；复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
 - [allure-rules.md](references/allure-rules.md) —— Allure 报告规范：分层禁混用、Title/Severity/id 必填、请求级 step 收口 + 业务 step 拆分、attach 走工具。
 - [pytest-pitfalls.md](references/pytest-pitfalls.md) —— 跨项目通用 pytest 陷阱骨架（ainmm:initialize 以此为骨架填项目专属陷阱；文件名是跨插件契约，不改）。
 - [environment-config.md](references/environment-config.md) —— 多环境配置与切换：`settings.yaml` / `environments.yaml` / `.env.<env>` 三层载体、八段配置模型（http/web/db/data/auth/external/capabilities/limits）、`TEST_ENV` 单点解析与深合并、pydantic 校验、账号池与数据域隔离、`requires` 能力门控、受保护环境护栏、CI 按环境跑法。
@@ -104,4 +107,4 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 | TDD 流程纪律 | `tdd:tdd-method` |
 | Java 侧单测 | `java:junit` |
 
-周边：PostToolUse lint hook（P01-P12 机械规则，Edit/Write 落盘 `.py` 自动查）。
+周边：PostToolUse lint hook（P01-P13 机械规则，Edit/Write 落盘 `.py` 自动查）。

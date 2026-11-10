@@ -3,6 +3,59 @@
 > 入口统一走**项目断言工具**：响应断言（示例 `ResponseChecker`，`utils/assert_utils.py`）、DB 断言（示例 `DbChecker`，`utils/db_assert_utils.py`）——**禁止**再造散落的 `assert_*`；项目还没有断言工具时先收口建工具，用例只消费。
 > **基建类名约定**：类名/函数族为项目基建示例名，按项目实际替换，agent 运行时 Grep 项目 `utils/` 现状确认。硬约束在此；怎么做查 `autotest:pytest-api-autotest` skill。
 
+## 零、断言自封装层（写测试前先建，禁裸 assert）
+
+> 断言不是测试文件里的裸 `assert`，而是项目自封装的语义能力。接口测试先建断言层，再写用例。
+
+### 三层落位
+
+| 层 | 落点 | 职责 | 禁止 |
+| --- | --- | --- | --- |
+| **通用检查器** | 断言层 `utils/assert_utils.py`（或项目根 `assertions.py`，等价） | `ResponseChecker`：`require_*` 硬断言（HTTP / 业务码 / 文案 / 点分字段 / 列表）+ `check_*` 软断言（pytest-check 汇总）；模板 `assets/assert_utils.py` | 项目里再造第二套 `assert_*` 原语 |
+| **领域断言** | `services/*_service.py` | 领域语义方法 `require_<domain>`（如 `require_classify_list`、`require_saved`），内部复用检查器，只用硬断言 | 领域规则散落在 tests 里 |
+| **用例编排** | `tests/` | 只做场景编排 + 调通用/领域断言；多检查点用 `check_*` 软断言 | 裸 `assert`（含 `with check: assert`） |
+
+- **先建后用**：项目还没有断言层时，先复制模板落地检查器，再写第一条用例；不许「先用裸 assert，以后再说」。
+- **已有断言基建包的项目**：断言层做适配层 re-export 通用原语 + 信封断言，不重复实现第二套。
+- 成功码与信封字段按项目实际（示例 `code` / `message` / `data`，成功码示例 `0`）；`is_success` / `require_success` 判**业务码**，不用 HTTP 状态码判成功。
+
+### 红线
+
+- **`tests/` 与 `services/` 禁裸 `assert`**：响应结构、业务码、文案、字段、列表长度、返回数据一律走 `ResponseChecker` / 领域 `require_*` / `check_*`。
+- **`with check:` 只出现在断言层内部**：测试层直接写 `with check: assert` 属裸 assert，同样禁止——调 `check_*` 助手即可。
+- **纯逻辑自检例外**：`assert len(FRESH_CASES) >= 10` 这类不涉及响应契约的本地自检可保留，须在该行或紧邻上一行注释「纯逻辑自检」；`unit_tests/` 与 `conftest.py` 不在本红线内。
+- **Hook P13（B 档红线）**：`tests/` / `services/` 的裸 `assert` 被拦截反馈（exit 2 反馈给 Claude 即时修复，非阻塞），交付前必须清零或标注纯逻辑自检。
+
+### 反例 → 正例
+
+```python
+# ❌ 裸 assert 链：契约变化要改每一处，失败信息也不统一
+body = response.json()
+assert response.status_code == 200
+assert body["code"] == 0, body
+assert body["data"]["classifyList"], body
+assert len(body["data"]["classifyList"]) == 1, body
+
+# ✅ 硬断言：前置 / 单检查点走 require_*
+require_success(response)                                        # 业务码 = 项目成功码
+require_http_ok(response)                                        # HTTP 2xx（与业务码分开判）
+ResponseChecker(response).require_field_exists("data.classifyList")
+
+# ✅ 软断言：多检查点收集到用例结束汇总
+checker = ResponseChecker(response)
+checker.check_field_exists("data.classifyList").check_list_length("data.classifyList", 1)
+
+# ✅ 领域断言：Service 暴露语义方法，多个用例复用
+service.require_classify_saved(expected=classify_list)
+```
+
+### 验收
+
+```bash
+# tests/ services/ 不应再有裸 assert（unit_tests/conftest 除外）
+grep -rn '^[[:space:]]*assert ' tests/ services/ || true
+```
+
 ## 一、响应断言：两层纪律
 
 | 类别 | 函数族（示例） | 行为 | 用在哪 |
@@ -54,7 +107,7 @@
 
 ### 规则六：软断言写法约束
 
-- 每个 `check_*` 内部用**独立** `with check:` 块包单条断言，互不干扰。
+- 每个 `check_*` **内部**用独立 `with check:` 块包单条断言，互不干扰；测试层不直接写 `with check: assert`（属裸 assert，调 `check_*` 助手即可）。
 - 软断言**只读**：不发请求、不改测试上下文、无副作用。
 - 单个用例 `check_*` 建议 ≤5-7 条，多了说明用例太杂，应拆。
 
@@ -149,9 +202,11 @@ DbChecker(db, "user_table", {"id": created_id})  # ✅ int
 
 ## Checklist
 
+- [ ] 断言层已先建：断言层有 `ResponseChecker`（`require_*` + `check_*`），Service 有领域 `require_*`；已有断言基建包的项目走适配层 re-export。
+- [ ] `tests/` / `services/` 无裸 `assert`（含 `with check: assert`）；纯逻辑自检已注释「纯逻辑自检」。
 - [ ] Service 层只用硬断言族，无 `check_*`；Service 不碰 DB。
 - [ ] Testcase 单接口直调 AO；前置调 Service 不重复断言；负向直调 AO + `check_failed` + `check_msg_contains/matches`，不精确等 message。
-- [ ] 软断言只读、独立 `with check:` 块、≤5-7 条。
+- [ ] 软断言只读、`check_*` 内部独立 `with check:` 块、≤5-7 条。
 - [ ] 成功判定用项目响应包装类 `is_success`（业务码）。
 - [ ] DB 仅 SELECT；断言点选在 API 不可信/不可见场景（软删/审计/状态/关联表）。
 - [ ] Long→string 项目 id 用 `int()` 转换；DB 字段名用 snake_case，与 API camelCase 区分。
