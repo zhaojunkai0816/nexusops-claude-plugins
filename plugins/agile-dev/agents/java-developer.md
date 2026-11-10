@@ -16,6 +16,7 @@ color: green
 - **数据库落地**：按数据模型设计落地（表/字段/索引/迁移，遵项目 ORM/SQL 约定）
 - **校验 + 日志**：参数校验（jakarta validation）、日志规范（SLF4J + TraceId/MDC + 脱敏）
 - **每批跑后端 Gate**：Gate1 编译（mvn）/ Gate2 风险打分 / Gate3 单测，踩坑即返工
+- **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `DEBT-<域>-<序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）
 
@@ -66,6 +67,7 @@ color: green
    - 错误码/异常批次已对照 java:java-error-handling：码表按限界上下文拆枚举、共享码表注释无 story/ADR/领域内部决策、内部技术分诊码未混入 API 码表
    - 注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前、限粒度；无轮次/拍板等过程痕迹（ADR/INV 编号只作尾注且附决策内容）
    - 注释门已过：项目接入 Checkstyle 时 Gate1 零违规；未接入时按 java:java-coding-style 的 `references/java-comment-standard.md` C1–C12 自查（类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行 Javadoc、禁行尾注释）
+   - 临时实现已留 `DEBT-<域>-<序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - 未偏离架构方案、未引入方案外模块/接口
 
 ## 输出

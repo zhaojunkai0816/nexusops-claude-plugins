@@ -1,6 +1,6 @@
 ---
 name: ainmm-knowledge
-description: 项目知识库建设方法论。当用户要「建知识库/项目文档怎么组织/docs 目录怎么设计/业务知识怎么沉淀/知识地图/设计决策记下来/为什么这样设计要记录/反向填实/知识库保鲜/SOP 放哪/操作手册/运维手册/发版流程记下来/工作流程沉淀成 SOP/多模块工作区/monorepo 知识库放哪/旧项目已有文档怎么治理/遵循项目既有文档结构」，或问某项目该建哪些知识目录、知识放 docs 还是 wiki、知识往哪个载体分流时使用。不要用于：memory 记忆与学习事件沉淀（用 ainmm:ainmm-self-improving）、陷阱清单与 AI 协作流程纪律（用 ainmm:ainmm-norms——协作 SOP 是纪律约定不是知识文档）、成熟度评估（用 ainmm:ainmm-guide）、版本管理（用 ainmm:ainmm-versioning）、部署/排障执行本身（用 devops:deploy / incident:incident-response——本 skill 只管流程知识怎么沉淀，不管执行）、日常编码中顺带提到「文档/docs」而无知识库建设意图（不加载）。
+description: 项目知识库建设方法论。当用户要「建知识库/项目文档怎么组织/docs 目录怎么设计/业务知识怎么沉淀/知识地图/设计决策记下来/为什么这样设计要记录/反向填实/知识库保鲜/SOP 放哪/操作手册/运维手册/发版流程记下来/工作流程沉淀成 SOP/技术债台账怎么建/技术债怎么登记/临时实现怎么记/欠债怎么跟踪/多模块工作区/monorepo 知识库放哪/旧项目已有文档怎么治理/遵循项目既有文档结构」，或问某项目该建哪些知识目录、知识放 docs 还是 wiki、知识往哪个载体分流时使用。不要用于：memory 记忆与学习事件沉淀（用 ainmm:ainmm-self-improving）、陷阱清单与 AI 协作流程纪律（用 ainmm:ainmm-norms——协作 SOP 是纪律约定不是知识文档）、成熟度评估（用 ainmm:ainmm-guide）、版本管理（用 ainmm:ainmm-versioning）、技术债风险评估本身（用 architecture:risk-review——本 skill 只管债务台账怎么建与维护）、部署/排障执行本身（用 devops:deploy / incident:incident-response——本 skill 只管流程知识怎么沉淀，不管执行）、日常编码中顺带提到「文档/docs」而无知识库建设意图（不加载）。
 ---
 
 # ainmm-knowledge —— 项目知识库建设方法论
@@ -12,7 +12,7 @@ description: 项目知识库建设方法论。当用户要「建知识库/项目
 | 层 | 载体 | 管什么 |
 | --- | --- | --- |
 | **结构层**（知识库骨架） | [references/general-docs-layout.md](references/general-docs-layout.md) | 既有知识库发现与遵循、证据驱动推导（发现→推导→用户确认→创建）、先例词表（四组参考结构）、单仓/工作区落位 |
-| **内容层**（知识方法论） | [references/knowledge-methodology.md](references/knowledge-methodology.md) | 什么知识值得沉淀、往哪个载体分流、知识文档怎么写、知识地图怎么维护、反向填实、回源与保鲜 |
+| **内容层**（知识方法论） | [references/knowledge-methodology.md](references/knowledge-methodology.md) | 什么知识值得沉淀、往哪个载体分流、知识文档怎么写、知识地图怎么维护、反向填实、回源与保鲜、技术债台账（`debt/`：准入判据/编号与代码标记/偿还闭环/复审） |
 
 **需求流目录**（跑 `/agile-dev` 的落点约定——真相源在 AGENTS.md「目录结构」段补丁，不产 rules 薄索引）细节在 [references/agile-docs-layout.md](references/agile-docs-layout.md)。
 

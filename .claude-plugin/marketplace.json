@@ -92,13 +92,13 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md 地图 + docs/ 知识库 + 机制 rules 按栈实例化 + project.local 机器私有配置收口）+ update 漂移对账与强制配置迁移 + reorg 结构重组（三入口 command，手动触发）+ 协作规范/知识库/版本管理/持续学习/观测报告 skill 集",
-      "version": "1.34.1"
+      "version": "1.35.0"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 自动化方法论 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
-      "version": "1.10.2"
+      "version": "1.10.3"
     },
     {
       "name": "webapp-testing",
@@ -120,7 +120,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载",
-      "version": "1.6.0"
+      "version": "1.6.1"
     },
     {
       "name": "performance",
@@ -132,7 +132,7 @@
       "name": "tdd",
       "source": "./plugins/tdd",
       "description": "TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关",
-      "version": "1.1.2"
+      "version": "1.1.3"
     },
     {
       "name": "refactor",
@@ -150,7 +150,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.29.1"
+      "version": "1.29.2"
     },
     {
       "name": "debug",
@@ -183,7 +183,7 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "diagramming",

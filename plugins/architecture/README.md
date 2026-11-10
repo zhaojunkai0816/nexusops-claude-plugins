@@ -24,6 +24,7 @@
 
 - 现状模型、视图、架构理解 → 项目 `docs/architecture/`（同库不同文件，不做字段级镜像）。
 - 运行时链路 → 项目 `docs/flows/`。
+- 技术债台账 → 项目 `docs/debt/`（一条一行；代码级债务在代码现场配 `DEBT-<域>-<序号>` 标记；无知识库时随评审报告落工作空间）。
 - 过程产物（待确认点、调研基线、批次计划）→ `.claude/specs/architecture-<scope>/`，不进 `docs/`。
 - 落点优先读项目根 `AGENTS.md`「目录结构」段的文档落点；项目无 `docs/` 知识库时落工作空间，不擅自建目录。
 - 引用项目内文件一律相对项目根路径，禁绝对路径。
@@ -40,6 +41,7 @@
 - 结构化证据数据（调用、依赖、影响半径、执行流、社区划分）→ [`code-review-graph:code-review-graph`](../code-review-graph/skills/code-review-graph/SKILL.md) 的图谱工具；本插件消费这些数据做架构表达。
 - 代码级审查（diff 正确性/安全/性能）→ [`code-review:code-review-method`](../code-review/skills/code-review-method/SKILL.md)；系统级架构风险展开用 `risk-review`。
 - 技术 spec、API 契约、数据模型设计 → `agile-dev:architect` 与 `db` / `java` / `python` 插件；本插件补现状理解与架构视图表达。
+- 技术债台账的准入判据、编号、偿还闭环与保鲜 → `ainmm:ainmm-knowledge`；本插件只产债务条目、证据与整改建议。
 - 本插件管「架构怎么被理解、表达、评审、演进」，不直接改业务代码、不执行部署。
 
 ## 思路来源

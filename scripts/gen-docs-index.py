@@ -46,6 +46,8 @@ GROUP_ORDER = list(GROUP_DESC)
 # references 组的固定目录行（vendor 快照是资料位不是知识文档，只留目录行不递归）
 REFERENCES_DIR_LINES = [
     "  - [claude/](references/claude/) —— Claude Code 官方文档 vendor 快照（本地参考，git 跟踪）",
+    "  - [ZCode 插件规范](references/zcode-plugins/hooks.md) —— ZCode hooks/plugin/skill/subagent 规范（跨工具 hook 兼容依据）",
+    "  - [lint 规则全量登记表](references/lint-rules.md) —— 各插件机械 lint 规则唯一检索入口：全局规则 ID、档位、作用域、实现函数、规则文档",
 ]
 
 # 旧式 blockquote 文头的元数据字段名（中英文冒号都认）
