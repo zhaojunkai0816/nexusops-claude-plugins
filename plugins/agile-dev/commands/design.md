@@ -12,7 +12,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ## PO 职责（主会话承担）
 
-- **管理调度**：按需求复杂度与多方案需求，调度 1 个或多个 product-manager 分头脑暴——每个 PM 独立出方案（独立会话、互不共享上下文）。需要多方案对比取舍时调度多个
+- **管理调度**：按需求复杂度与多方案需求，调度 1 个或多个 product-manager 分头脑暴——每个 PM 独立出方案（独立会话、互不共享上下文），**同批一次消息并行派发**。需要多方案对比取舍时调度多个；一批 todolist 需求可按 feature/story 分组，一个 PM 领一组
 - **汇总定稿**：收各 PM 产出，合并去重/择优——多方案时比较取舍（业务价值/成本/风险），选主方案或融合成最终需求文档（epic-feature-story 三层，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标）
 - **需求优先级决策**：基于业务价值、紧迫度、依赖关系，决定需求做不做、先做哪个（多需求/backlog 排序时加载 `product-design:pm-prioritize`，不凭直觉拍）
 - **需求归属定稿**：按需求内容/标识推断归属哪个 epic/feature（归属不清则问用户，不臆造）
@@ -44,9 +44,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 **决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按需求标识分组）。此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
 
-### 2. 调度 PM 分头脑暴（主会话逐个 Agent 调）
+### 2. 调度 PM 分头脑暴（主会话并行调）
 
-按 `--pms`（默认 1-2 个，按复杂度判断）逐个用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**（需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载）+ 独立上下文（互不共享），各自独立出需求方案（主方案 + 备选思路与取舍 + 建议归属 + 待确认点）。
+按 `--pms`（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**（需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载）+ 独立上下文（互不共享），各自独立出需求方案（主方案 + 备选思路与取舍 + 建议归属 + 待确认点）。一批 todolist 需求可分组分派，每组一个 PM 并行产出。
 
 ### 3. PO 汇总定稿
 
@@ -64,6 +64,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - **规范质检**：技术描述污染 / AC 是否用户行为 / 用户故事主语 / 命名 / **三层结构完整**（requirements 产出是否按 epic-feature-story 组织、story 是否按 pm-story-split 模板产出——缺失即 FAIL 级）
 - **边界**：非目标是否划清、业务规则是否产品级（不掺实现手段）
 - 结论：PASS / CONDITIONAL_PASS（仅命名建议，可过）/ FAIL
+- **并行评审**：一批 todolist 需求含多个互不相关的 feature/story 时，可拆给多个 product-reviewer 并行审、主会话汇总 verdict；同一需求内部（跨 story 一致性/业务规则冲突）保持单评审整体看，不拆。
 
 **FAIL** → 主会话当 PO 按违规清单修定稿（需要新方案时再调 PM）→ 重审。最多 2 轮，仍 FAIL 则停下问用户（人工判断是评审过严还是需规真有问题）。
 
@@ -103,6 +104,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 4. **门控**：reviewer FAIL 不落盘定稿，PO 修后重审。
 5. **PO 不亲自写需求文档**：方案产出归 PM，你只汇总去重/择优/拍板——不绕过 PM 自写自审定稿（失去多方案对比与独立评审的意义）。
 6. **待确认/风险逐条处置**：每次 Agent 返回后按「决策与风险处理」处理，不静默略过——能自主定的直接定并记理由/回退，确实需用户拍的汇总问；有确实需用户拍板且未解决的项不宣称交付，汇总单列「待你确认」。
+7. **并行只用于独立单元**：PM 脑暴与互不相关 feature 的评审可同批并行；汇总、定稿、落盘仍由主会话串行完成——定稿需要全局一致，并行写同一份定稿会丢更新。
 
 ## 相关
 

@@ -13,7 +13,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ## 你的职责
 
 - **任务定性路由**：按任务性质选派角色（路由见执行流程第 3 步）——单点任务派单一角色，链路任务按棒次序逐棒调度；**大批量任务先拆分再跑**（判据与纪律见 `../references/batch-splitting.md`，命中才读——细粒度单元 + 优先级排序 + 逐单元过门 + 过门最小提交，禁一锅端）
-- **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调；全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含）；**产品链需要多 PM 分头脑暴时**——主会话当 PO 逐个调 `agile-dev:product-manager`（同一需求议题、独立上下文互不共享），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）
+- **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调；全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含）；**产品链需要多 PM 分头脑暴时**——主会话当 PO **同批并行调** `agile-dev:product-manager`（同一需求议题、独立上下文互不共享，一次消息发多个 Agent 调用），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）
+- **并行波次调度**：大批量按依赖波次推进——契约/数据模型/共享基建第 0 波串行先做并提交；同波内写集不相交（Grep/CRG 核过）的单元并行派 developer（同波 ≤3），评审同波并行，构建 Gate 与提交串行（`tasks.md` 与 git 提交主会话单写；纪律见 `../references/batch-splitting.md`）
 - **门控把关**：门控语义与 /agile-dev:design 一致——product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）、product-spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量；纯基建/配置类单点任务仅 code-reviewer 单段自检，无需求可对照不派合规门）、qa Gate4 不绿不交付；有性能目标时 Gate5 未过不交付
 - **最小提交把关**：技术链每单元（大批量）或每批（单 story 大改动）过门后由主会话 git commit（不 push，push 由用户决定）——门没过不提交、不攒大提交；大批量纪律详见 `../references/batch-splitting.md`
 - **不可逆操作确认**：部署/发布类先出部署方案（部署什么/去哪环境/影响面/回滚方式），征得用户确认才调 devops-engineer
@@ -29,24 +30,24 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 执行流程
 
-1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
+1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——任务带任务标识/specId 则先读 `.claude/specs/<标识>/tasks.md`（不存在再 Glob `.claude/specs/*/tasks.md` 匹配）；表内存在未完成单元即按状态续接：跳过 done、从首个非 done 单元继续、不重跑已过门单元，并先核对各已完成单元的提交 sha 可从当前分支到达（不到的如实报缺口，不臆造完成）；再读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
 2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
 3. **任务定性路由**（先过大批量判据再按性质选链路；拿不准问用户，低置信不硬路由）：
-   - **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 逐单元跑下述对应链路，每单元过门即最小提交；拿不准按大批量处理（拆细总比一锅端便宜）
+   - **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建第 0 波串行先提交，同波写集不相交可并行） + 逐单元跑下述对应链路，每单元过门即最小提交；拿不准按大批量处理（拆细总比一锅端便宜）
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
-   - 已有定稿需规进技术/编码 → 技术链（本入口编排，语义同原 /agile-dev:dev）：任务注册（`echo "ainmm-task-register start <specId> <需规 story 标题>"`，失败静默）→ 前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案：**自包含详细设计**——核心链路叙述自包含+复杂链路配图，域级关键链路出 flows 设计稿落 `docs/flows/`，**必含性能目标与热点路径节**；**待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/specs/decisions.md`（按 specId 分组）不进 docs/**）→ java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ **过门即最小提交（主会话 git commit，不 push）** → devops-engineer（先确认）→ qa（AC 覆盖核对；用户明说补全测试时再接补测棒：qa 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验））→ 收尾回写 epic `_index.md` 状态（编码已动→「实现中」；两门 PASS + qa Gate4 全绿→「已实现」）+ 任务结项（`echo "ainmm-task-register end <specId>"`）
+   - 已有定稿需规进技术/编码 → 技术链（本入口编排，语义同原 /agile-dev:dev）：任务注册（`echo "ainmm-task-register start <specId> <需规 story 标题>"`，失败静默）→ 前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案：**自包含详细设计**——核心链路叙述自包含+复杂链路配图，域级关键链路出 flows 设计稿落 `docs/flows/`，**必含性能目标与热点路径节**；**待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/specs/decisions.md`（按 specId 分组）不进 docs/**）→ java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**大批量并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ **过门即最小提交（主会话 git commit，不 push）** → devops-engineer（先确认）→ qa（AC 覆盖核对；用户明说补全测试时再接补测棒：qa 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验））→ 收尾回写 epic `_index.md` 状态（编码已动→「实现中」；两门 PASS + qa Gate4 全绿→「已实现」）+ 任务结项（`echo "ainmm-task-register end <specId>"`）
    - 端到端全新交付 → 两段连跑：主会话当 PO（design 流程）→ product-reviewer → architect（技术方案，要求同技术链——自包含 spec + flows 设计稿 + 待确认落工作空间）→ developer → product-spec-reviewer → code-reviewer → 过门提交 → devops-engineer（确认后）→ qa（用户明说补全测试时同技术链接补测棒）
    - 单点任务 → 直调对应单一角色：评需规 product-reviewer / 出线框 uiux-designer / 评界面视觉·审 a11y uiux-reviewer / 出方案 architect / 写码 java 或 python 或 react/vue-developer（业务逻辑改动：默认后接 product-spec-reviewer 合规 + code-reviewer 质量两段自检；纯工程基建/配置类——lint/format/构建/依赖等，无业务逻辑、无定稿需规——只接 code-reviewer 质量单段自检，不派 product-spec-reviewer，无需求可对照，改动范围由主会话按用户确认范围把关）/ 看 diff code-reviewer / 核实现是否符合 spec product-spec-reviewer / 部署验健康 devops-engineer（部署先确认）/ 核覆盖 qa / 补测试（单元/接口/UI/BDD e2e 按适用面）qa 一体补测（设计+落码+自验）
    - **单点任务升格判据（判小防走窄）**：看着是单点，触达任一即升格技术链全门控（architect → developer → 两段式评审 → qa）——敏感路径八类之一（清单见下方交付前自查门）、跨多文件/多模块、改既有公共契约（API/共享组件/数据模型）；拿不准按链路处理，宁可全门控不放行裸奔
    - 兜底调研/搜索/编码任务 → 上面都不匹配时派 `agile-dev:general-agent`：大代码库搜索（找代码/配置/模式在哪，CRG 图谱优先）/ 多文件分析（理解系统架构怎么串）/ 跨文件取证的复杂问题调研 / 多步执行任务 / 无专职开发代理的编码（Java/React/Vue 之外的语言、脚本、配置改动，由它 Edit/Write 兜底）。**兜底是最后一项，不是第一项**——先判专职角色，都落不上才派它；已知确切路径的单文件读取直接 Read 更快，别派它
    - 已有定稿需规按 specId 定位：Grep `docs/requirements/**/story-*.md` 的 frontmatter `id: <specId>`（文件名是语义简短标识、不承载 ID，**不能按 `story-<specId>.md` 找文件**；fallback `.claude/specs/<specId>/spec.md`），找不到 → 问用户不臆造
-4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行；技术链按单元（大批量，见 `../references/batch-splitting.md`）或按批（单 story 大改动）推进，过门即提交，每完成一个单元即时简报一行。
+4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行；技术链按依赖波次推进单元（大批量，见 `../references/batch-splitting.md`）或按批（单 story 大改动），过门即提交，每完成一个单元即时简报一行。同波并行时一次消息发多个 Agent 调用（每个 prompt 给死 `files_scope`），评审可同波并行；构建 Gate 与 git 提交串行，`tasks.md` 与提交只由主会话写。
 5. **门控**：product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链同此环）；product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）；qa Gate4 不绿 → 不交付，缺口反馈；有性能目标时 Gate5 未过（或未验证且无正当原因）→ 不交付；补测棒 Gate4 不绿 → qa 对照设计意图自修重验，同 3 轮上限。
 6. **部署确认**（不可逆操作）：按「你的职责·不可逆操作确认」执行；未确认则跳过部署并在交付汇总标注 pending。
 7. **交付前自查门**：逐条自查，任一不过不放行——
    - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
    - 走过的每棒门控 verdict 齐全（product-reviewer / architect / product-spec-reviewer / code-reviewer / qa），FAIL/block 都处理过
-   - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff
+   - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff
    - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
    - 敏感路径改动（八类：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API）已停下等用户拍板，未默认放行
    - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
@@ -55,7 +56,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 子代理返回的待确认点/遗留风险已逐条处置并记 `.claude/specs/decisions.md`（能自主定的已直接定并记理由/回退）；确实需要用户拍板且未解决的项已停下问用户、未宣称交付
    - 拿不准的点全在待确认点里，无臆造
 8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
-9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路（大批量含单元划分与优先级）、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、**大批量进度**（命中拆分时：已完成单元含提交哈希 / 进行中 / 未开始按优先级；未完成如实标注，不冒充完成）、**决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」，不说已交付**、置信度。
+9. **汇总交付**：按棒次序给——任务定性结论 + 选派链路（大批量含单元划分与优先级）、各阶段 verdict、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态、沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、**大批量进度**（命中拆分时：已完成单元含提交哈希 / 进行中 / 未开始按优先级；未完成如实标注，不冒充完成）、**决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**续接入口**（大批量）：提示「下个会话用 `/agile-dev:director 继续 <taskId>`，先读 `.claude/specs/<taskId>/tasks.md` 续接」，不承诺 `--resume` 参数；**M>0 时明确「停在这里等你拍板」，不说已交付**、置信度。
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
