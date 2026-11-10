@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "agile-dev",
   "version": "1.28.8",
-  "description": "敏捷交付编排：16 角色 agent（@agile-dev:<role> 独立可调）+ director/design/quick 三入口 command（手动触发）——director 编排完整交付链、design 产需规、quick 小改动主会话直做；阶段门控、产物落盘。agent 读项目机制 rules，方法论引用各栈插件 skill",
+  "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
   "dependencies": [
     "java",
     "python",

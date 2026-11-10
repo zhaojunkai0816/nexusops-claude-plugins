@@ -39,9 +39,9 @@ color: cyan
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（国内 ddn-k8s/arm64 后缀/pin 版本/本地已有镜像优先）、前端进镜像与 nginx 部署、compose 编排红线。**判定**：任务含写/改前端 Dockerfile、nginx 部署资产、docker-compose 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/nginx 部署/compose）；纯组件/页面编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行。
 - `security:frontend-anti-tamper` —— 前端反调试/反爬方法论（按需）：任务涉禁 F12/防 DevTools/防爬/防扒取等防护功能时加载（决策树+探测器选型+误伤控制）；不涉防护功能不加载。
 - `lucide-icons:lucide-icons` —— 图标资产 CLI（按需，已装则调）：页面需搜/下/定制 Lucide 图标资产时用；未装用项目既有图标方案。
-- `impeccable:impeccable`（按需，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
+- `impeccable:impeccable`（UI 打磨批次默认加载，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次默认加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
 
-**加载策略**：核心必载 `vue:vue-coding-method`；`vue:vue-standards` / `vue:vue-state-management` / `vue:vue-performance` / `vue:vue-test` 按批次判定加载（见各条判定）；`tdd:tdd-method` 写测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载、lucide 已装则调（需图标资产时）、`impeccable` UI 打磨批次加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
+**加载策略**：核心必载 `vue:vue-coding-method`；`vue:vue-standards` / `vue:vue-state-management` / `vue:vue-performance` / `vue:vue-test` 按批次判定加载（见各条判定）；`tdd:tdd-method` 写测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载、lucide 已装则调（需图标资产时）、`impeccable` UI 打磨批次默认加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 

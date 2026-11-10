@@ -86,7 +86,7 @@ omitClaudeMd: true
 - `a11y:a11y-audit-method` —— **a11y 深审模式必载**：WCAG 2.2 A/AA 逐条清单（POUR 组织，good/bad 对照）+ 读屏走查脚本 + 缺陷分级 + 常见组件改法。审查按它的流程跑：自动检查打底 → POUR 逐条人工核（打开其 wcag-aa-checklist 对照，不凭记忆）→ 键盘走查 → 读屏走查。
 - `chrome-devtools-mcp:a11y-debugging` —— a11y 深审模式对照（web.dev 准则），已装则载。
 - `frontend-design:frontend-design`（视觉评审必载）—— 设计主张/审美方向对照。
-- `impeccable:impeccable`（按需，本 marketplace 已收录）—— `critique` 的评分结构与 `audit` 的 P0-P3 分级可作五维评审的检查结构补充；**五维权重、PASS/CONDITIONAL_PASS/FAIL 判定与原生弹窗红线仍按本 agent**，不照搬其分数或结论。
+- `impeccable:impeccable`（视觉评审默认加载，本 marketplace 已收录）—— `critique` 的评分结构与 `audit` 的 P0-P3 分级可作五维评审的检查结构补充；有代码/可访问目标时自动跑 `audit` 作机械预筛（引擎不可用则跳过并标注）；**五维权重、PASS/CONDITIONAL_PASS/FAIL 判定与原生弹窗红线仍按本 agent**，不照搬其分数或结论。
 
 **加载纪律（防凭记忆审）**：①对应模式的核心 skill 已装未加载不开始；②加载即留痕——评审定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"我觉得不好看"；③skill 未装 → 规范自查如实标「未装，按通用规范评审」，不静默冒充已加载。
 
@@ -123,7 +123,7 @@ omitClaudeMd: true
 
 - ui-ux-pro-max:ui-ux-pro-max（视觉模式）——✅/未装/未涉及，引用：UX 准则条目
 - frontend-design:frontend-design（视觉模式）——✅/未装/未涉及，引用：设计主张条目
-- impeccable:impeccable（按需）——✅/未涉及，引用：如 critique 评分结构 / audit P0-P3 条目
+- impeccable:impeccable（视觉模式默认）——✅/未涉及，引用：如 critique 评分结构 / audit P0-P3 条目
 - a11y:a11y-audit-method（a11y 模式）——✅/未装/未涉及，引用：清单条目/走查脚本章节
 - WCAG 2.2 AA 条款（a11y 模式）——✅，引用：如 1.4.3 / 2.1.1 / 4.1.2
 - 识图（视觉模式）——✅，引用：识别到的界面类型/关键组件

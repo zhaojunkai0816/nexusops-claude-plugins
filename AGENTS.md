@@ -32,7 +32,7 @@ nexusops-plugins/
 
 - **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:doctor` 入口 command（手动触发） + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具/六大工作流/接入自理/CLI+FAQ，agent 查图谱的方法论真相源）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / autotest（pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合） / performance（跨栈通用：k6 负载 + 前端 Lighthouse CI + 判定与基线；栈专项取证分布在各栈插件） / code-review / tdd / product-design / jacoco（覆盖率采集专项） / architecture（证据驱动架构理解/建模/评审/演进 + C4/DOT/Mermaid 图源） / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
-- **敏捷交付入口（`agile-dev`）**：入口 command 编排（design/director/quick，均手动触发；技术链并入 director——2026-11-05 起 dev 入口退役；quick 为主会话直做小改动）调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
+- **敏捷交付入口（`agile-dev`）**：入口 command 编排（design/ui/director/quick，均手动触发；技术链并入 director——2026-11-05 起 dev 入口退役；quick 为主会话直做小改动）调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
 ## 插件形态与选型
 
@@ -44,16 +44,17 @@ nexusops-plugins/
 | skill 型 | 主动调用、模型语义加载/可被流程程序化调用 | `skills/<name>/SKILL.md` + `references/` |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/director/quick · ainmm initialize/update/reorg · CRG setup/doctor。command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map）。
+> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/reorg · CRG setup/doctor。command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map）。
 
 - **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint` / `allowed-tools`。
 - **command frontmatter**：`description` / `argument-hint` / `allowed-tools`（文件名即命令名，无 `name`；command 本身仅 `/` 手动触发，无需 `disable-model-invocation`）。
 - 方法论/规范类 skill 设 `user-invocable: false`（藏 `/` 菜单、Claude 相关时自动加载）；实操动作类留默认可 `/` 调。**禁自动加载的 skill**（非全员模块如 ainmm-knowledge / ainmm-versioning）只设 `disable-model-invocation: true`、**不设** `user-invocable: false`——用户 `/` 可显式调、Claude 不自动加载。
 - **交付链用入口 command 编排，不用 workflow 脚本**（本仓库已放弃 workflow 形态）：线性链路主会话调 Agent 工具调度 agent，比确定性 workflow 灵活——按复杂度动态调度、门控失败当场返工/问用户。
 
-## agile-dev 交付入口（design/director/quick，最复杂的一块，读多文件才懂）
+## agile-dev 交付入口（design/ui/director/quick，最复杂的一块，读多文件才懂）
 
 - `/agile-dev:design <需求> [--pms N]` 入口在 `commands/design.md`（主会话当 PO）：调度 product-manager 分头脑暴写需求方案、汇总去重/择优定稿，过 product-reviewer **独立产品评审门**（质量五维含业务规则四查 + 规范质检），产定稿需规（epic-feature-story 三层）落项目文档库。
+- `/agile-dev:ui <页面/组件/流程>` 入口在 `commands/ui.md`（主会话当设计负责人）：默认先 bootstrap 设计上下文——加载 `impeccable:impeccable`，缺 `PRODUCT.md` 跑 `init`（产品访谈）、缺 `DESIGN.md` 且已有 UI 跑 `document`（从现有代码提取视觉系统）；再调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y），重设计时用 `critique`/`audit` 取证；有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮。不写代码、不定义业务需求。
 - `/agile-dev:director <任务>` 入口在 `commands/director.md`（主会话当总监，**唯一技术链入口**——`skills/dev/` 已于 2026-11-05 退役并入，[ADR](docs/decisions/adr-20261105-dev-entry-retire-merge-into-director.md)）：判任务性质路由（产品链/技术链/单点/兜底）；技术链 = 任务注册 → 前置校验（需规未过评审先调 product-reviewer 补审）→ architect 技术 spec（每 story 必产、落 docs/spec/；全局架构篇缺失先按 ainmm:ainmm-knowledge 规约补产）→ 前后端分批编码（每批跑 Gate）→ 两段式评审门（product-spec-reviewer 合规 → code-reviewer 质量）→ **过门即最小提交** → devops-engineer 部署/健康 → qa AC 覆盖核对（质量门）。**大批量任务（≥3 可独立交付单元或预估 ≥20 文件）必须拆细粒度单元、按优先级逐单元过门、每单元最小提交**——纪律见 `references/batch-splitting.md`（命中才读）。
 - `/agile-dev:quick <任务>` 入口在 `commands/quick.md`（主会话当执行者）：小改动（约 ≤10 文件、单栈、无新接口契约/表结构）不派角色 agent，主会话按「架构 → 实现 → 测试」三节点直线执行——架构只出 3–5 行轻量方案不产 spec，实现节点按 `skills/stack-loading-map/SKILL.md` 逐批加载栈 skill 并跑 Gate1-3，收尾派一次 `agile-dev:code-reviewer` 独立审查后最小提交（不 push）。超判据/新契约/多模块 → 转 director；不跑产品链、product-spec-reviewer 合规门、qa、devops。
 - **编排模型**：入口 command 是「包工头」——主会话调 Agent 工具调度 agile-dev 角色 agent，阶段门控、产物落盘。**不用 workflow 脚本**（线性链路用入口编排更灵活：按复杂度动态调度、门控失败当场返工/问用户）。quick 例外：它是主会话亲自执行的轻量链，不调度角色 agent（只派 code-reviewer 做独立审查）。

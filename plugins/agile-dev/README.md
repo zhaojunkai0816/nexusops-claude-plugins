@@ -1,6 +1,6 @@
 # agile-dev
 
-敏捷团队角色 agent 集。16 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、小改动想在主会话直接做完用 `/agile-dev:quick`。
+敏捷团队角色 agent 集。16 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
 
 ## 这是什么
 
@@ -8,18 +8,21 @@
 
 ## 交付入口（command 编排不用 workflow）
 
-当要交付时用入口 command——三个入口均仅 `/` 手动触发，Claude 不自动调。director/design 由主会话调度角色 agent，quick 由主会话亲自执行；阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
+当要交付时用入口 command——四个入口均仅 `/` 手动触发，Claude 不自动调。director/design/ui 由主会话调度角色 agent，quick 由主会话亲自执行；阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
 
 | 入口 | 负责 | 干什么 |
 | --- | --- | --- |
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链——2026-11-05 起 dev 入口退役并入；门控同 design；大批量任务拆细粒度单元逐个过门、过门即最小提交，纪律见 [references/batch-splitting.md](references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
+| [/agile-dev:ui](commands/ui.md) | 主会话（设计负责人） | 默认先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document），再读项目设计系统与页面现状，调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）；重设计时用 impeccable critique/audit 取证，有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码 |
 | [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [stack-loading-map](skills/stack-loading-map/SKILL.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate1-3，收尾派一次 code-reviewer 独立审查后最小提交 |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
 /agile-dev:director 批量实现 epic-x 下全部 story，拆细粒度按优先级来
 /agile-dev:design 这个需求帮我出规范需规 --pms 2
+/agile-dev:ui 重设计订单列表页，先出交互面清单和设计规格
+/agile-dev:ui 把结算页推大胆 --impeccable --review
 /agile-dev:quick 把订单导出接口的分页参数加上，顺手补单测
 ```
 
