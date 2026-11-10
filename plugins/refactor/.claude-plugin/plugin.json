@@ -1,7 +1,7 @@
 {
   "name": "refactor",
-  "version": "0.1.1",
-  "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（workspace.local 老仓 KEY 收口）+ start/verify/status 编排。管存量重构专项链，新需求开发走 agile-dev",
+  "version": "0.2.0",
+  "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local 老仓 KEY 收口）+ start/verify/status 编排。管存量重构专项链，新需求开发走 agile-dev",
   "dependencies": [
     "java",
     "python",

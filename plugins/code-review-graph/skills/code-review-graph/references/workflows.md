@@ -17,17 +17,17 @@
 ### 五步自理
 
 1. **装 CLI**（未装时）：`uv tool install code-review-graph`（无 uv 则 `pip install --user code-review-graph`），`which code-review-graph` 验证。团队既有装法是 uvx 直跑（`.mcp.json` 用 `uvx code-review-graph serve`），此时 CLI 可能不在 PATH——用 `uvx code-review-graph --version` 验证可用性即可，register/build 也用 `uvx code-review-graph ...` 前缀。
-2. **配 `.mcp.json` + `.mcp.json.example`**（python3 最小 merge，只加不删）。`.mcp.json` **不进 git**（确认项目 `.gitignore` 含 `.mcp.json`，没有就补一行）；同时写/更新 **`.mcp.json.example` 样板进 git**——团队成员照抄改名即可，command 处放**绝对路径占位符**（不是裸命令名）：
+2. **配 `.mcp.json` + `.mcp.json.example`**（python3 最小 merge，只加不删）。`.mcp.json` **不进 git**（确认项目 `.gitignore` 含 `.mcp.json`，没有就补一行）；同时写/更新 **`.mcp.json.example` 样板进 git**——团队成员照抄改名即可。command 直接用 `uvx`（Claude Code / ZCode 都按 PATH 解析），**不写绝对路径、不写 wrapper**：
 
    ```json
    "code-review-graph": {
-     "command": "/Users/<你的用户名>/.local/bin/uvx",
+     "command": "uvx",
      "args": ["code-review-graph", "serve"],
      "type": "stdio"
    }
    ```
 
-   **command 必须绝对路径**（本机 `"$(which uvx)"` 的解析结果）。历史实测：GUI 应用 spawn MCP server 时 PATH 不含 `~/.local/bin`/nvm bin，裸写 `"command": "uvx"` 会**静默起不来**（GetMcpTools 返回 0 工具、无任何报错）。merge 用 python3 `json` 读改写回 + round-trip 校验；文件不存在则新建。已有条目（无论形状）不覆盖，只验证 command 是绝对路径、不是则提示用户。
+   要求 `uvx` 在 PATH。GUI 应用启动时若 PATH 不含 `~/.local/bin`，把**本机** `.mcp.json`（gitignore）的 command 临时改成绝对路径即可，不要提交。已有条目（无论形状）不覆盖，只校验 command 不是机器私有绝对路径（是则提示改本地）。merge 用 python3 `json` 读改写回 + round-trip 校验；文件不存在则新建。
 3. **register + build**（两步独立，缺一不可；register 只写注册表不建图，空库必须 build——update 建不了空图）：
 
    ```bash
@@ -105,4 +105,4 @@ MCP server 还注册了 5 个 prompt 模板（客户端支持 MCP prompts 时可
 
 - **图谱更新**：git post-commit hook（`update --skip-flows`），不用 daemon/watch、不装编辑器 PostToolUse hook——理由与时点语义见插件 README。
 - **不跑 `code-review-graph install`**：它写的东西（`.claude/settings.json` hooks + 4 个英文 skill + pre-commit 风险摘要 hook）与我们的机制重复；MCP 配置由 agent 接入自理第 2 步最小 merge。存量清理见 [cli-and-faq.md](cli-and-faq.md) FAQ Q5。
-- **多仓工作区**：`.mcp.json` cwd 是工作区根，serve 默认连根空库——一切查询显式传 `repo_root=<子仓绝对路径>`（取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 workspace.local KEY，由 /ainmm:initialize 生成）。
+- **多仓工作区**：`.mcp.json` cwd 是工作区根，serve 默认连根空库——一切查询显式传 `repo_root=<子仓绝对路径>`（取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 `env` KEY，由 /ainmm:initialize 生成）。

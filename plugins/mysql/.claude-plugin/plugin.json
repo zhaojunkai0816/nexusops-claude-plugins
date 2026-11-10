@@ -1,40 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "mysql",
-  "version": "1.1.2",
-  "description": "MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息经 /config 面板配置进安全存储，不进任何项目文件；库表设计与零停机迁移方法论归 db 插件",
-  "userConfig": {
-    "MYSQL_HOST": {
-      "type": "string",
-      "title": "MySQL Host",
-      "description": "主机，默认 localhost",
-      "default": "localhost"
-    },
-    "MYSQL_PORT": {
-      "type": "number",
-      "title": "MySQL Port",
-      "description": "端口，默认 3306",
-      "default": 3306
-    },
-    "MYSQL_USER": {
-      "type": "string",
-      "title": "MySQL 用户名",
-      "description": "唯一必填项（实际使用时；不配 server 启动报 MYSQL_USER is required）"
-    },
-    "MYSQL_PASSWORD": {
-      "type": "string",
-      "title": "MySQL 密码",
-      "description": "空串=无密码",
-      "sensitive": true,
-      "default": ""
-    },
-    "MYSQL_DATABASE": {
-      "type": "string",
-      "title": "默认数据库（可选）",
-      "description": "不配=多库模式（list 列全库，SQL 用 库名.表名 跨库查）",
-      "default": ""
-    }
-  },
+  "version": "2.0.0",
+  "description": "MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 project.local，不进仓库；库表设计与零停机迁移方法论归 db 插件",
   "author": {
     "name": "zhaojunkai"
   }

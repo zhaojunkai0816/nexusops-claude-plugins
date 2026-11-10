@@ -1,5 +1,5 @@
 ---
-description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:setup）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
+description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：强制迁移 MCP/机器私有配置到项目级标准载体、同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:setup）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
 argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
@@ -24,6 +24,17 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 **红线**：插件 reference 不复制全文当项目 rules；项目 rules 不被 update 自动改语义。
 
 ## 执行流程
+
+### 0. 强制迁移：MCP 与机器私有配置（每次 update 必跑，不询问）
+
+本仓库已统一为「项目级配置、零常驻 MCP、单配置文件」形态。每次 update 先执行本步（`--dry-run` 只报告不写盘），**不依赖历史遗留信号**：
+
+1. **移除退役 MCP 条目**：读 `.mcp.json` / `.mcp.json.example`，删除 `mcpServers` 下的 `antd` / `docker` / `mysql` / `yuque` / `chrome-devtools`（antd/docker/mysql 已改 CLI 型；chrome-devtools 默认不启用、插件层不再注册 MCP；yuque 插件已删除，条目留着只会起无效进程）。**保留** `code-review-graph` 与其他自定义 server；JSON round-trip 校验失败还原不落盘。
+2. **CRG MCP command 去绝对路径**：`mcpServers.code-review-graph.command` 改为 `uvx`；本机 `.mcp.json` 若必须用绝对路径，保持本地不提交，`.mcp.json.example` 必须写 `uvx`。
+3. **旧机器私有配置 → `project.local`**：项目根 `workspace.local` / `workspace.example` / `workspace.local.example` 存在，或旧 `.claude/settings.local.json` 的 `env` 里有**我们约定的 KEY**（`MYSQL_*`、`CRG_UVX_PATH`、`<项目前缀>_*`）→ 逐行解析 `KEY=value`（JSON 用 python3 解析 `env`，只迁上述 KEY，别动用户自己的无关 env），合并进 `project.local`（已有 KEY 不覆盖，冲突列清单）；删除 `workspace.*`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local`。
+4. **生成/刷新模板**：`project.example`（只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；`.gitignore` 排除 `project.local`、`.mcp.json`。
+5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` 机械改为 `project.local`，`workspace.example` 改为 `project.example`，`.claude/settings.local.json` 的 env 引用改为 `project.local`；绝对路径引用按「路径漂移」节改相对或 KEY。
+6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；`--dry-run` 只看不动。
 
 ### 1. 扫现状（按 `--only` 指定类，未指定则全量；收集漂移证据）
 
@@ -84,8 +95,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **yaml ↔ 工作区**：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` vs 实际 sibling git 仓清单（多出新 sibling 仓未入配置 → 提议补，用户确认；配置里的仓目录已不存在 → 提议移除，用户确认）。**形态对账**：单 git 仓（含 monorepo）应 `single`（repo_root=仓根，不按模块拆库）；根非 git 仓 + sibling 独立子仓才 `multi`——配置形态与实际布局不符 → 提议改，用户确认。
 - **图谱已建**：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节（缺 → 该仓没 build，`register` 过≠建过图）。
 - **hook 已装**：每仓 `.git/hooks/post-commit` 存在且可执行。
-- **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是绝对路径**（裸 `uvx`/`npx` 会静默 0 工具——GUI spawn 的 PATH 不含 `~/.local/bin`）；`.mcp.json.example` 样板与之一致；`.gitignore` 排除 `.mcp.json`。
-- **AGENTS.md「代码探索」段在位**：接入项目 AGENTS.md 应含该段（缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）；`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与实际仓清单一致（新仓入配置后 yaml 补行；仓外参考仓路径在 workspace.local KEY）。**存量 rule 迁移**：`.claude/rules/code-exploration.md` 存在（旧版产物）→ 提议迁移——repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），用户确认后执行。
+- **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是 `uvx`**（或本机绝对路径，强制迁移第 2 步会改前者；`.mcp.json.example` 必须写 `uvx`）；`.gitignore` 排除 `.mcp.json`。
+- **AGENTS.md「代码探索」段在位**：接入项目 AGENTS.md 应含该段（缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）；`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与实际仓清单一致（新仓入配置后 yaml 补行；仓外参考仓路径在 `project.local` 的 KEY）。**存量 rule 迁移**：`.claude/rules/code-exploration.md` 存在（旧版产物）→ 提议迁移——repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），用户确认后执行。
 
 **修正动作**：注册/建图/hook 类漂移 → 按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；已就绪仓会全量重 build）；yaml/.mcp.json/example/AGENTS.md 段的补改 → **用户确认后落盘**（沿 rules 确认红线）；AGENTS.md 代码探索段与 yaml 速查机械同步可自动修（同 docs 落点对账待遇）；存量 `.claude/rules/code-exploration.md` 迁移确认后执行。
 
@@ -140,7 +151,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 观测采集是**插件级**的（≥0.11：`plugins/ainmm/hooks/` → 全局台账 `~/.claude/observation/events.log`），项目侧本应零产物。本类查两件事——全局台账健康 + 旧版（≤0.10）项目级脚手架残留：
 
-- **全局台账健康**：`~/.claude/observation/events.log` 存在且有近期数据 → 健康；不存在或长期无新增 → 检查 ainmm 插件是否启用、`~/.claude/.env` 是否设了 `AINMM_OBS_ENABLED=false`（被关闭则如实提示）；超 ~10MB 应已自动轮转（切 `events.log.1`），`.1` 也过大 → 归档提示（不删历史）。
+- **全局台账健康**：`~/.claude/observation/events.log` 存在且有近期数据 → 健康；不存在或长期无新增 → 检查 ainmm 插件是否启用、userConfig 面板是否关了 `AINMM_OBS_ENABLED`（被关闭则如实提示）；超 ~10MB 应已自动轮转（切 `events.log.1`），`.1` 也过大 → 归档提示（不删历史）。
 - **旧版项目级脚手架残留（重要，残留会双采重复计数）**：项目 `.claude/settings.json` 的 hooks 里有 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来，**用户确认后移除**（插件级 hook 已接管采集）。
 - **settings.json 格式体检**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（2026-08-14 前初始化的项目会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
 - **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
@@ -148,7 +159,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ##### 路径漂移（跨 memory / docs / AGENTS.md）
 
-文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；署名/仓外参考仓等机器私有信息 → 提议收口 `workspace.local`（KEY=value，gitignore；模板见 workspace.example，生成约定见 `ainmm:ainmm-norms` 的 references/context-template.md「workspace 骨架」节），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command、`.claude/code-review-graph.yaml` 的 repo_root、workspace.local 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
+文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；署名/仓外参考仓等机器私有信息 → 收口 `project.local`（KEY=value，gitignore；模板 `project.example`），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、project.local 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
 
 #### B. 插件自带 reference 类（plugin-refs）
 
@@ -184,7 +195,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。
 - **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」。
 - **claude**（确认后删）：CLAUDE.md 合并退役——独有通用内容并入 AGENTS.md、Claude Code 专属移 `.claude/rules/`，然后删文件。不新建、不保留任何形态。
-- **crg**（列清单 + 指引）：漂移项按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；逐仓增量修走 `/crg` 面板）；`.mcp.json` / example / 配置 yaml 的补改，确认后落盘。
+- **crg**（列清单 + 指引）：漂移项按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；逐仓增量修走 `/crg` 面板）；`.mcp.json` / example / 配置 yaml 的补改随强制迁移第 2/4 步落盘，其余确认后落盘。
 - **observation**（确认后执行）：旧版项目级观测 hooks 条目移除（双采会重复计数；改 settings.json 前确认）；全局台账归档只提示，不删历史。
 
 **插件 reference（只体检 ainmm 自己的文档）**
@@ -197,7 +208,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 列改动清单（改了/新建了/建议人工确认了哪些）+ 提示下一步：
 
 ```
-改了：memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段、README 表格
+改了：强制迁移（删 MCP 条目 3 个 / CRG command 去绝对路径 / workspace.local 3 个 KEY 并入 project.local）、memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段、README 表格
 收敛：CLAUDE.md 已合并退役（独有内容并入 AGENTS.md/rules 后删除，如有）
 建议人工确认：.claude/rules/verification-gates.md 的 Gate3 命令可能过时（项目已换构建工具）
 体检建议：官方 /doctor prompt-audit 一把审 AGENTS.md + .claude/rules/ + memory 的冗余与冲突；/context 的 Memory files 列表可核指令加载现状（AGENTS.md 与 rules 是否都在）
@@ -207,6 +218,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 自检（update 执行后）
 
+- [ ] 强制迁移（第 0 步）：退役 MCP 条目（antd/docker/mysql/yuque/chrome-devtools）已删、CRG command 已改 `uvx`、`workspace.local` 已并入 `project.local`、`.example` 模板与 `.gitignore` 已补；保留项已列清单。
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）。
@@ -219,6 +231,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 红线
 
+- **强制迁移是机械项，直接落盘并列清单**——MCP 条目移除、CRG command 去绝对路径、workspace.local → project.local、模板/.gitignore 补齐，不适用「rules 修改需确认」红线；改动前可 `--dry-run` 只看报告。
 - **改项目 `.claude/rules/` 前必须用户确认**——可加新/移除过时/合并重复，但每项修改前与用户确认才落盘，不自动改、不臆造。rules 是项目自定真相源，update 只提议。
 - **不改插件 reference 的规范语义**——只修机械一致性（链接/表格/标注/体量提示）。语义漂移列清单让人工定。
 - **不改源码**——只维护上下文物料。

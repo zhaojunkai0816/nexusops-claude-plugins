@@ -1,38 +1,55 @@
 # 预装能力清单（PREREQUISITES）
 
-本仓库插件只提供 Claude 侧的方法论、hooks、agent 与 MCP 配置；**外部工具、仓库与服务需在机器 / 项目侧预装**。本文件按能力汇总全部外部依赖，装完重启 Claude Code 生效。
+本仓库插件只提供方法论、hooks、agent 与项目级配置；**外部 CLI / 仓库 / 服务需在机器或项目侧预装**。本文件是**唯一依赖清单**：CLI 型 skill 运行前先 `command -v <tool>` 检查，缺失时按本文给安装指引，**不静默跳过、不伪造结果**。
 
-- 插件本身的启用开关见 [README.md](README.md) 的插件列表与 `/plugin` 面板，不在本文件。
-- 凭据（token / 密码）一律走 `/plugin` 配置面板或进程环境，**不进仓库、不进项目文件**；本文只写占位符。
+- 插件启用：Claude Code 用 `/plugin` 面板 / `.claude/settings.json` 的 `enabledPlugins`；ZCode 用 设置 → 插件。两边不互相依赖。
+- 机器私有值与凭据只放项目根 `project.local`（KEY=value，gitignore）+ `project.example`（入库模板），**不进仓库、不进 tracked 文件**；本文只写占位符。
+- 不再要求 `.claude/settings.local.json`、`~/.my.cnf`、`~/.docker/config.json` 等第二个配置文件。
 
 ## 0. 通用基线
 
 | 项 | 要求 | 用途 |
 | --- | --- | --- |
 | Claude Code | CLI **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+） | mod 形态：ainmm 观测/资源仪表、code-review-graph 图谱守护、autotest 覆盖率驾驶舱；旧版忽略 `modules` 静默降级 |
+| ZCode | 支持插件市场 / hooks / `.mcp.json`（hooks 需 `~/.zcode/cli/config.json` 开 `hooks.enabled`） | 跨工具使用插件；mod 形态仅 Claude Code |
 | git | 任意现代版本 | 所有插件；CRG post-commit hook |
-| curl | 任意现代版本 | 健康检查、接口实测、下载 |
-| python3 + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / project / react 等）、ainmm mod 入册脚本 |
-| Node.js + npm/npx | ≥ 18（antd MCP 需 ≥ 20） | MCP server 启动、playwright-cli、lucide-icons |
-| uv | 最新稳定版 | Python 项目工具链、CRG CLI、MCP（mysql / docker）、autotest 统一 `uv run` |
+| curl | 任意现代版本 | HTTP 接口、健康检查、下载 |
+| python3 + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本 |
+| Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
+| uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
 
-## 1. 语言与工程栈（项目基线）
+## 1. CLI 型插件前置检查（核心）
+
+skill 运行前先执行「检查」列；缺失就按「安装」列引导，再继续任务。
+
+| 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
+| --- | --- | --- | --- |
+| **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
+| **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
+| **antd** | `command -v antd` | `npm install -g @ant-design/cli`（Node ≥ 20） | 无 |
+| **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
+| **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
+| **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
+
+> MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
+
+## 2. 语言与工程栈（项目基线）
 
 | 栈 | 预装 | 用到的插件 |
 | --- | --- | --- |
 | Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、project:new |
 | Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、project:new |
 | 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、project:new |
-| 容器 | Docker + Docker Compose | devops、devops MCP、jacoco Docker 档、k6 Docker 兜底 |
+| 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
 
 > 版本是 `project:new` 的初始化基线；存量项目按现状，不强制升级。
 
-## 2. 质量度量工具族（crapper / mutator / dryer）
+## 3. 质量度量工具族（crapper / mutator / dryer）
 
 Uncle Bob 开源 CLI 三件套，机器级安装一次、多项目复用；三库**同级**放同一目录（`mutator` 必须与 `crapper` 同级）：
 
 ```bash
-TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"   # 可在 ~/.claude/.env 设 QUALITY_TOOLS_DIR 覆盖
+TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"   # QUALITY_TOOLS_DIR 可放 project.local 或 shell env
 git clone https://gitee.com/nexusops/crapper   "$TOOLS_DIR/crapper"
 git clone https://gitee.com/nexusops/dryer     "$TOOLS_DIR/dryer"
 git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
@@ -43,15 +60,16 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **探测**：`for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
 - **缺失处理**：如实反馈缺哪个工具（报名字 + 安装命令），不静默跳过、不编造分数。
 
-## 3. 代码图谱 code-review-graph
+## 4. 代码图谱 code-review-graph
 
 - CLI：`uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`；团队既有装法是 `uvx code-review-graph` 直跑）。
 - 配置解析：系统 `python3` + `pyyaml`。
 - 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`（后续加仓可用 `/crg` 面板「接入并建图」一键）。
+- 可选 MCP 读取端：项目 `.mcp.json` 加 `code-review-graph serve`（command 用 `uvx`），`.mcp.json.example` 入库、`.mcp.json` 本地 gitignore。
 - 可选语义检索：`pip install "code-review-graph[embeddings]"`（或配云 provider 环境变量）。
 - mod 图谱守护：Claude Code 版本见第 0 节。
 
-## 4. 测试与覆盖率
+## 5. 测试与覆盖率
 
 - **Python 测试**：`uv` + `pytest`（项目内 dev 依赖，`uv sync` 安装）；接口自动化额外依赖看项目 `pyproject.toml`。
 - **Playwright**：`npm install -g @playwright/cli@latest`（Node ≥ 18）；首次 `open` 提示缺浏览器时按提示 `npx playwright install chromium`。
@@ -60,34 +78,24 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **JaCoCo**：Maven 插件（项目内 `jacoco-maven-plugin`），无需全局 CLI；agent runtime jar 与分析端同 0.8.x 系列。
 - **UI 运行时覆盖率**（可选，`live-` 轮）：独立仓 `nexusops-fe-coverage-agent`（CDP 拉取 / 页内 beacon 上报 → collector 聚合），用到时按其 README 部署。
 
-## 5. 性能验证
+## 6. 部署与数据库（CLI）
 
-- **k6**：`brew install k6`，或 Docker 镜像 `grafana/k6`。
-- **Lighthouse CI**：项目内 `npm i -D @lhci/cli`。
-- 栈专项工具：JMH / async-profiler / arthas（Java）、cProfile / py-spy / tracemalloc（Python）、浏览器 Profiler（前端）、EXPLAIN（数据库）——按任务临时装，无全局要求。
+- **Docker**：`command -v docker`；Docker Desktop / Engine，`docker version` 验证 daemon。部署与 compose 规范在 `devops` skill，不注册 MCP。
+- **MySQL**：`command -v mysql || command -v mariadb`；`brew install mysql-client` / `apt install default-mysql-client`。连接信息只放 `project.local`（`MYSQL_*`），不写 `~/.my.cnf`。
+- **Redis / PostgreSQL / RocketMQ 等中间件**：按项目 compose 起，不要求全局安装客户端；需要临时排查时按需装对应 CLI。
 
-## 6. 部署与数据库
+## 7. 浏览器工具（CLI）
 
-- **Docker MCP**：`uvx mcp-server-docker`，前提 `uv` + Docker daemon 运行中。
-- **MySQL MCP**：`uvx mysql_mcp_server`，前提 `uv` + 可连的 MySQL 服务；连接信息在 `/plugin` 配置面板填 `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE` / host / port。
-- **Redis / PostgreSQL / RocketMQ 等中间件**：按项目 compose 起，不要求全局安装客户端。
-
-## 7. MCP 与浏览器
-
-| MCP | 启动方式 | 额外前提 |
-| --- | --- | --- |
-| mysql | `uvx mysql_mcp_server` | uv、MySQL 服务、连接配置 |
-| docker | `uvx mcp-server-docker` | uv、Docker daemon |
-| yuque | `npx -y yuque-mcp` | Node；语雀 Personal Token（`/plugin` 配置） |
-| antd | `npx -y @ant-design/cli mcp` | Node ≥ 20、antd CLI ≥ 6.3.5 |
-| chrome-devtools | `npx chrome-devtools-mcp@1.9.0` | Node；本机 Chrome / Chromium |
+- **chrome-devtools**：`npm install -g chrome-devtools-mcp`，提供 `chrome-devtools` 命令；需本机 Chrome / Chromium。**插件默认不启用**；需要深度取证时在项目层启用，MCP 形态按项目 `.mcp.json` 自行配置（插件层不注册）。适合性能 trace / 内存堆快照 / Lighthouse / 网络 / cookie 深度取证。
+- **playwright-cli**：`npm install -g @playwright/cli@latest`；跨 Chromium / Firefox / WebKit，适合日常自动化与 E2E。
+- 两者都不注册常驻 MCP；chrome-devtools 默认不启用，需要 MCP 形态时按项目 `.mcp.json` 自行配置。
 
 ## 8. 前端辅助
 
 - **lucide-icons**：插件目录内装依赖（Node ≥ 18）：
   `cd "${CLAUDE_PLUGIN_ROOT}/skills/lucide-icons/scripts" && npm install`
   可选离线图标源 `npm install lucide-static`；插件更新后需重跑一次。
-- **@ant-design/cli**（可选全局）：`npm install -g @ant-design/cli`，供 antd 插件 Setup 走 CLI；MCP 本身走 npx，不依赖全局安装。
+- **@ant-design/cli**：`npm install -g @ant-design/cli`（Node ≥ 20），提供 `antd` 命令；antd 插件 skill 直接调 CLI，不注册 MCP。
 
 ## 9. 可选增强
 
@@ -103,6 +111,9 @@ python3 --version; python3 -c "import yaml; print('pyyaml', yaml.__version__)"
 node --version; npm --version; uv --version
 java -version 2>&1 | head -1; mvn -v 2>/dev/null | head -1
 docker version --format '{{.Server.Version}}' 2>/dev/null || echo "docker daemon 未运行"
+command -v mysql || command -v mariadb || echo "mysql client missing"
+command -v antd || echo "antd missing"
+command -v chrome-devtools || echo "chrome-devtools missing"
 which code-review-graph || uvx code-review-graph --version
 TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"
 for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done
@@ -112,5 +123,6 @@ command -v playwright-cli || echo "playwright-cli missing"
 ## 11. 装不上怎么办
 
 - **缺什么报什么**：把缺失工具名 + 安装命令反馈给用户，不静默跳过、不伪造结果、不阻塞其余流程。
+- **CLI 型 skill 先检查再干活**：`command -v <tool>` 为空就先给安装指引；用户确认装好后再继续。
 - **网络受限**：GitHub 用镜像前缀（`https://ghfast.top/<原地址>`）或团队 gitee 镜像；pip 配镜像源（如清华源）；npm 配团队 registry。
-- **装完重启 Claude Code**：插件与 MCP 配置变更均需重启生效。
+- **装完重启会话**：插件与 MCP 配置变更均需重启 Claude Code / ZCode 生效。

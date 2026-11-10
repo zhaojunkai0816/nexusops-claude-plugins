@@ -1,17 +1,10 @@
 {
   "name": "chrome-devtools-mcp",
-  "version": "1.9.0",
-  "description": "Reliable automation, in-depth debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer",
-  "mcpServers": {
-    "chrome-devtools": {
-      "command": "npx",
-      "args": [
-        "chrome-devtools-mcp@1.9.0"
-      ]
-    }
-  },
+  "version": "1.9.1",
+  "description": "Chrome DevTools CLI + 7 个调试 skill：浏览器自动化、网络/性能/内存/a11y 深度取证。默认不启用；需要时在项目级 .mcp.json 按需配置 MCP，或直接用 chrome-devtools CLI",
   "author": {
     "name": "Chrome DevTools Team (Google)",
     "url": "https://github.com/ChromeDevTools"
-  }
+  },
+  "defaultEnabled": false
 }

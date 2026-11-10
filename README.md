@@ -6,18 +6,17 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 
 - 找插件 → [插件列表](#插件列表)：每个插件一句话说明，点名字进插件目录看 README（组件清单 / 配置 / 规则明细都在那里）
 - 装与更新 → [安装](#安装) / [更新](#更新)；项目级一次配齐见 [启用全部插件](#启用全部插件项目级样板)
-- 预装外部依赖 → [预装能力清单](PREREQUISITES.md)：语言栈 / 外部工具仓库 / MCP / 浏览器 / 体检命令
+- 预装外部依赖 → [预装能力清单](PREREQUISITES.md)：语言栈 / CLI 工具检查与安装 / 浏览器 / 体检命令
 - 理解设计 → [架构理念](#架构理念)
 
 ## 插件列表
 
-### 基础设施（事件驱动 / MCP 接入）
+### 基础设施（事件驱动 / 图谱）
 
 | 插件 | 说明 |
 | --- | --- |
-| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（MCP 工具选型与查询方法论）。依赖项目已建图谱 |
-| [yuque](plugins/yuque/) | 语雀官方 MCP 接入：知识库/文档/小记/检索直达 AI 助手。token 经 `/config` 面板配置进安全存储（不进任何项目文件）；个人知识流水归 yuque-personal 插件（独立 marketplace） |
-| [mysql](plugins/mysql/) | MySQL MCP 接入：表结构/元数据查询与 SQL 执行（建议只读账号）。连接信息经 `/config` 面板配置进安全存储，不进任何项目文件；库表设计与零停机迁移方法论归 db 插件 |
+| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱 |
+| [mysql](plugins/mysql/) | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local`，不进仓库；库表设计与零停机迁移方法论归 db 插件 |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
@@ -31,7 +30,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [vue](plugins/vue/) | skill + lint hook | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库 |
 | [autotest](plugins/autotest/) | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 自动化方法论 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest |
 | [jacoco](plugins/jacoco/) | skill | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件 |
-| [devops](plugins/devops/) | skill + MCP | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）+ Docker MCP。由 agile-dev 开发 agent 加载 |
+| [devops](plugins/devops/) | skill | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载 |
 | [db](plugins/db/) | skill | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行 |
 | [architecture](plugins/architecture/) | skill | 架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG |
 | [diagramming](plugins/diagramming/) | skill | 通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture |
@@ -39,7 +38,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [code-review](plugins/code-review/) | skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载 |
 | [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 前端 Lighthouse CI + 性能测试执行 agent。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件 |
 | [tdd](plugins/tdd/) | skill | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关 |
-| [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（workspace.local 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
+| [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
 | [debug](plugins/debug/) | skill | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method |
 | [incident](plugins/incident/) | skill | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method |
 | [security](plugins/security/) | skill + agent | 安全插件：安全编码防御清单（按攻击面组织）+ 前端反调试反爬防护 + 授权渗透测试方法论与 pentester agent（仅限书面授权目标）。落码修复归 agile-dev:security-developer |
@@ -84,11 +83,11 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策；前端编码规范归 react |
 | [frontend-design](plugins/frontend-design/) | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方） | 前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react |
 | [impeccable](plugins/impeccable/) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0） | 前端设计迭代与检测 skill（24 命令 + 62 条 anti-slop 规则）：bolder/critique/audit/polish 等把界面改大胆、机械抓 UI 问题（引擎预热后自动检测）。管界面改造与检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/评审归 agile-dev |
-| [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI + MCP：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react |
+| [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react |
 | [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices |
 | [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」；组件组合归 vercel-composition-patterns |
 | [playwright-cli](plugins/playwright-cli/) | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方） | Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」；写测试方法论归 autotest |
-| [chrome-devtools-mcp](plugins/chrome-devtools-mcp/) | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方） | Chrome DevTools 官方 MCP：浏览器自动化/网络/性能/快照/lighthouse + 7 个配套 skill（a11y 审查/LCP 调优/内存泄漏调试等）。管浏览器实操工具；a11y 方法论归 a11y 插件 |
+| [chrome-devtools-mcp](plugins/chrome-devtools-mcp/) | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方） | Chrome DevTools CLI + 7 个调试 skill：浏览器自动化/网络/性能/快照/lighthouse + a11y 审查/LCP 调优/内存泄漏调试等。默认不启用；需要时项目级按需配 MCP，或直接用 CLI；a11y 方法论归 a11y 插件 |
 | [lucide-icons](plugins/lucide-icons/) | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步；脚本 MIT） | Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件 |
 
 ### 外置质量工具族（unclebob 四库——非收录 vendor，机器级安装）
@@ -158,7 +157,6 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
   },
   "enabledPlugins": {
     "code-review-graph@nexusops-plugins": true,
-    "yuque@nexusops-plugins": true,
     "mysql@nexusops-plugins": true,
     "java@nexusops-plugins": true,
     "python@nexusops-plugins": true,
@@ -189,7 +187,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "vercel-composition-patterns@nexusops-plugins": true,
     "vercel-react-best-practices@nexusops-plugins": true,
     "playwright-cli@nexusops-plugins": true,
-    "chrome-devtools-mcp@nexusops-plugins": true,
+    "chrome-devtools-mcp@nexusops-plugins": false,
     "lucide-icons@nexusops-plugins": true
   }
 }
@@ -202,7 +200,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 ### 上下文成本控制（消费侧瘦身）
 
-每个启用插件的 skill，其 name + description（+ `when_to_use`，合计截断 1536 字符）**每轮常驻上下文**——本 marketplace 34 插件、70+ skill，全启用不是零成本。按项目实际控制：
+每个启用插件的 skill，其 name + description（+ `when_to_use`，合计截断 1536 字符）**每轮常驻上下文**——本 marketplace 36 插件、70+ skill，全启用不是零成本。按项目实际控制：
 
 - **按需启用**（最直接）：`enabledPlugins` 只开项目真用的栈；纯前端项目不必开 java/autotest/db/mysql。
 - **`skillOverrides` 降为 `"name-only"`**：偶尔用、不想占描述预算的 skill，在 `.claude/settings.json` 里置 name-only（列表只留名字、不带 description；显式 `/调` 与 agent 语义加载不受影响）：

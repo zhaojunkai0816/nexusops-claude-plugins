@@ -7,9 +7,14 @@
 # .claude/settings.json 是 Claude Code 本地设置(用户级权限规则等),不入仓库
 .claude/settings.json
 .claude/settings.local.json
+# 机器私有配置：project.local 本体(含路径/凭据)，模板 project.example 入库
+project.local
+*.local
+# 项目级 MCP 配置(本地生成，模板 .mcp.json.example 入库)
+.mcp.json
 # 项目级插件配置(YAML,含仓库路径等,跟项目走但不进 git)
 .claude/*.yaml
-# 凭据(放 ~/.claude/.env,这里保险也排除)
+# 凭据(机器私有配置放 project.local，这里保险也排除)
 .claude/.env
 .trae
 docs/references/claude-plugins-official/

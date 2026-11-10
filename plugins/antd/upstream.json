@@ -12,5 +12,5 @@
     "LICENSE"
   ],
   "replacements": [],
-  "notes": "原样收录官方 skill 零适配（frontmatter 可见性不自动套用本仓库约定，2026-10-14 约定）。官方文档：CLI https://ant-design.antgroup.com/docs/react/cli-cn 、MCP https://ant-design.antgroup.com/docs/react/mcp-cn ；npm 包 @ant-design/cli（收录时 latest 6.6.6，MCP 命令需 ≥6.3.5，Node ≥20）。skill 知识数据随 CLI 发版更新，上游有新版走 scripts/upstream.py update antd。MCP 配置详解在本插件 docs/mcp.md（插件层文件，update 只替换 skills/antd/ 不覆盖）。"
+  "notes": "原样收录官方 skill 零适配（frontmatter 可见性不自动套用本仓库约定，2026-10-14 约定）。官方文档：CLI https://ant-design.antgroup.com/docs/react/cli-cn ；npm 包 @ant-design/cli（收录时 latest 6.6.6，Node ≥20）。skill 知识数据随 CLI 发版更新，上游有新版走 scripts/upstream.py update antd。插件层不注册 MCP，agent 经 Bash 调 CLI（update 只替换 skills/antd/ 不覆盖插件层）。"
 }

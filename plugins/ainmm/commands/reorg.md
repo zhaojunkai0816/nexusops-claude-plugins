@@ -25,7 +25,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ```
 <项目根>
 ├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界（唯一项目指令真相源，不配 CLAUDE.md）
-├── workspace.example  # workspace.local 的入库模板（机器私有信息收口：署名/仓外参考仓 KEY）
+├── project.example  # 机器私有信息入库模板（署名/仓外参考仓/工具路径 KEY）
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
@@ -92,7 +92,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
 | `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
-| `workspace.example` + `workspace.local` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「workspace 骨架」节补（KEY=value 机器私有信息收口 + `.gitignore` 补 `/workspace.local`）；已有只补缺失 KEY |
+| `project.example` + `project.local` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local`）；已有只补缺失 KEY |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
 | Gate0 版本门禁（选装） | `scripts/compute-release.py` + 按发版模式二选一：有流水线 `check-version-freeze.sh` / 存量 `check-version-bump.sh`（+ Maven 字面布局 `check-pom-version-sync.sh`）+ pre-commit 接入 | 用户确认启用版本模块才落地（脚本在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |

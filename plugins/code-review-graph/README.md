@@ -67,16 +67,11 @@ git commit <某子仓库> → post-commit hook
 ```yaml
 enabled: true
 mode: multi
-workspace_root: /Users/zhaojunkai/Code/nexusops
+workspace_root: /path/to/workspace
 repos:
-  - nexusops-base
-  - nexusops-devops-common
-  - nexusops-devops-gateway
-  - nexusops-devops-platform
-  - nexusops-devops-test
-  - nexusops-devops-react
-  - nexusops-devops-pytest
-  - nexusops-pytest
+  - repo-a
+  - repo-b
+  - repo-c
 ```
 
 git hook 装到各子仓库的 `.git/hooks/post-commit`（跑 `install-git-hooks.sh`），提交哪个仓库就对该仓库 `code-review-graph update --skip-flows`（cwd 自动检测，不需 `--repo`）。
@@ -132,6 +127,26 @@ bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 | 读取端（MCP serve） | AI 调 `detect_changes`/`query_graph` 等查图谱 | MCP 工具调用 | 项目 `.mcp.json` |
 
 > 插件本身不碰 `.mcp.json`、不启动 MCP server——那是项目侧配置。**agent 侧的接入自理**（检测未接入 → 用户确认 → 自装 CLI/最小 merge `.mcp.json`+`.mcp.json.example`/register+build/装 hook）由手册 skill 的「接入自理」工作流承载，不走本插件的 hooks/编排入口。插件只保证图谱建好并随提交更新，MCP 能否查到取决于调用时是否传对 `repo_root`（见 FAQ Q1）。
+
+### 项目级 `.mcp.json` 模板（不写绝对路径）
+
+`.mcp.json.example` 入库，`.mcp.json` 本地生成（gitignore）。command 直接用 `uvx`（Claude Code / ZCode 都按 PATH 解析）：
+
+```json
+{
+  "mcpServers": {
+    "code-review-graph": {
+      "command": "uvx",
+      "args": ["code-review-graph", "serve"],
+      "type": "stdio"
+    }
+  }
+}
+```
+
+要求 `uvx` 在 PATH。GUI 应用启动时若 PATH 不含 `~/.local/bin`，把本机 `.mcp.json`（gitignore）的 command 临时改成绝对路径，不要提交。`.claude/settings.json` 的 `permissions.allow` 加 `"mcp__code-review-graph"`，否则 subagent 调图谱会被权限拒绝。改完重开会话生效。
+
+**CLI 与 MCP 读同一个图谱 DB**：日常查询也可以直接用 CLI（`code-review-graph query` / `impact` / `search` / `flows` / `detect-changes` 等），不配置 MCP 也能完成大多数查询（见 `references/cli-and-faq.md`）。
 
 ## FAQ（常见问题）
 

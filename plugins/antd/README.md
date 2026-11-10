@@ -15,21 +15,20 @@ Ant Design 组件知识 CLI skill——vendor 收录自**官方** [ant-design/an
 
 完整指令见 [skills/antd/SKILL.md](skills/antd/SKILL.md)（官方原文）。
 
-## MCP（插件级内置，零配置）
+## 运行形态：纯 CLI，不注册 MCP
 
-插件级 [.mcp.json](.mcp.json) 已注册官方 antd MCP server（`npx -y @ant-design/cli mcp`），**启用插件即自动可用**——8 个知识查询工具 + 2 个提示词，会话级一次拉起。配置变体（全局安装 / 锁版本 / `antd setup` 写 Cursor·VS Code 等其他客户端）详见 **[docs/mcp.md](docs/mcp.md)**。
+本插件不注册常驻 MCP server——agent 直接经 Bash 调 `antd` CLI（skill 的 `allowed-tools` 已含）。好处是零常驻进程、零每会话工具定义；知识查询与 MCP 同源（同一包内置离线数据），能力不丢。
 
-`antd mcp` 需 CLI ≥ 6.3.5、Node ≥ 20；CLI 安装由 skill 的 Setup 步骤自理（`which antd || npm install -g @ant-design/cli`），MCP 本身走 npx 不依赖全局安装。
+需要 MCP 形态时按官方文档自行配置（本插件不内置）：<https://ant-design.antgroup.com/docs/react/mcp-cn>。CLI 安装由 skill 的 Setup 步骤自理（`which antd || npm install -g @ant-design/cli`）。
 
 ## 官方信息
 
 | 项 | 值 |
 | --- | --- |
 | CLI 文档 | <https://ant-design.antgroup.com/docs/react/cli-cn> |
-| MCP 文档 | <https://ant-design.antgroup.com/docs/react/mcp-cn> |
 | 仓库 | <https://github.com/ant-design/ant-design-cli> |
 | npm 包 | [@ant-design/cli](https://www.npmjs.com/package/@ant-design/cli) |
-| 收录时版本 | 6.6.6（2026-10-15，MCP 命令起始版本 6.3.5） |
+| 收录时版本 | 6.6.6（2026-10-15） |
 | 环境要求 | Node ≥ 20；antd v3–v6 知识快照 |
 
 ## 与 react 插件分工
@@ -45,4 +44,4 @@ python3 scripts/upstream.py diff antd       # 核对内容 = 上游（查未登�
 python3 scripts/upstream.py update antd     # 整目录替换 skills/antd/ + 重放 replacements
 ```
 
-收录边界见 `.claude/rules/plugin-development.md` 第三节：skill 目录内容禁改（LICENSE 随 `copy_extra` 落在 `skills/antd/`，update 时同步刷新）；插件层文件（README / `.mcp.json` / `docs/`）不参与上游替换。
+收录边界见 `.claude/rules/plugin-development.md` 第三节：skill 目录内容禁改（LICENSE 随 `copy_extra` 落在 `skills/antd/`，update 时同步刷新）；插件层文件（README / plugin.json）不参与上游替换。

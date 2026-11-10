@@ -27,7 +27,7 @@ user-invocable: false
 机器级安装（一次装、多项目复用），三库**同级**放一个目录：
 
 ```bash
-TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"   # 缺省 ~/Code/open；可在 ~/.claude/.env 设 QUALITY_TOOLS_DIR 覆盖
+TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"   # 缺省 ~/Code/open；可在 shell env 或项目 project.local 设 QUALITY_TOOLS_DIR 覆盖
 git clone https://gitee.com/nexusops/crapper   "$TOOLS_DIR/crapper"   # 团队镜像；上游 github.com/unclebob/crapper
 git clone https://gitee.com/nexusops/dryer     "$TOOLS_DIR/dryer"
 git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"   # 必须与 crapper 同级

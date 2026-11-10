@@ -42,10 +42,18 @@
 - README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code 扩展 v2.1.299+；旧版本忽略 `modules` 静默降级）。**ZCode 无进程内 mod 能力**——mod 功能仅 Claude Code 可用，README 标注该侧降级（skill/hook 部分不受影响）。
 - **范式与坑见 `docs/topics/mod-development-notes.md`（开发前必读）**。
 
+### CLI 型（工具能力，默认形态）
+
+- 插件提供的是「连某工具/服务读写」的能力（MySQL/Docker/浏览器/组件知识）→ **skill 指令直接调标准 CLI，不写包装脚本**（`mysql` / `docker` / `curl` / `antd` / `chrome-devtools` AI 本来就会用），**不注册常驻 MCP server**。
+- **前置检查（硬约束）**：skill 运行前先 `command -v <tool>`；缺失就把安装命令给用户（集中登记在根 `PREREQUISITES.md`），不静默跳过、不伪造结果。
+- **零常驻进程**：agent 经 Bash 按需调用；连接信息从项目 `project.local` 读，不进仓库。
+- **MCP 例外只有项目级 opt-in**：CRG 图谱读取端经项目 `.mcp.json` 按需配置（`.mcp.json.example` 用标准命令 `uvx`，不写绝对路径）；**禁**插件级 `.mcp.json` / `plugin.json` `mcpServers` 给每个会话强拉常驻进程。
+- 需要 MCP 形态的用户按上游文档自行在项目 `.mcp.json` 配置，插件 README 指路，不代配。
+
 ### 选型判据
 
-- 模式匹配 / bash 能做 → hook 型；**纯手动入口（用户敲 `/` 触发、无需模型自动调）→ command 型**；LLM 理解规则/语义、需被 agent/流程加载 → skill 型；**进程内事件处理 / 界面呈现 / 交互确认 / skill 展开遥测**（现有形态做不到的）→ mod 型；兼有则混合（skill 为主 + hook 兜底）。
-- **禁**npm 包式结构（package.json/rollup 那是 MCP server 型；mod 型只配纯 tsconfig.json 供编辑器检查）。
+- 模式匹配 / bash 能做 → hook 型；**纯手动入口（用户敲 `/` 触发、无需模型自动调）→ command 型**；LLM 理解规则/语义、需被 agent/流程加载 → skill 型；**工具/服务读写能力 → CLI 型**（skill + `scripts/`，不注册 MCP）；**进程内事件处理 / 界面呈现 / 交互确认 / skill 展开遥测**（现有形态做不到的）→ mod 型；兼有则混合（skill 为主 + hook 兜底）。
+- **禁**插件自带常驻 MCP server（唯一例外：项目级 opt-in 的 CRG 读取端）；**禁**npm 包式结构（package.json/rollup 那是 MCP server 型；mod 型只配纯 tsconfig.json 供编辑器检查）。
 
 ## 三、第三方开源 skill 收录
 
@@ -62,9 +70,10 @@
 
 ## 四、配置与凭据分离
 
-- 凭据（webhook key/token）走 plugin.json `userConfig`（`sensitive: true` 进安全存储），**禁**进插件仓库、**禁**落项目文件；脚本只读 `CLAUDE_PLUGIN_OPTION_<KEY>`，无配置静默退出（不再做 `.env` 文件 fallback）。
+- **全部项目级**：团队共享 `.claude/settings.json`（`enabledPlugins`/`permissions.allow`）；机器私有 `project.local`（gitignore，模板 `project.example` 入库）；MCP `.mcp.json` / `.mcp.json.example`；复杂结构 `.claude/<plugin>.yaml`（工具名）。**禁**用户级自造配置文件。
+- 凭据只放项目 `project.local`（gitignore）或 `userConfig`（仅插件自带 MCP/LSP 时，`sensitive: true` 进安全存储）；**禁**进插件仓库、**禁**落 tracked 项目文件。
 - 文档一律占位符，**禁**真实凭据值。
-- 可配置行为两载体（`.env` / `.claude/<plugin>.yaml`）的格式与解析全文见 rule `plugin-config.md`（真相源）：配置缺失 / `enabled: false` / 语法错 → 静默退出。
+- 配置载体格式与解析全文见 rule `plugin-config.md`（真相源）：hook 配置缺失 / `enabled: false` / 语法错 → 静默退出；工具脚本如实报错。
 
 ## 五、失败静默（硬约束）
 
@@ -84,6 +93,9 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 ## 红线
 
 - **禁**插件代码/文档/待续清单写真实凭据值（占位符代替）。
+- **禁**插件自带常驻 MCP server（插件级 `.mcp.json` / `plugin.json` `mcpServers`）——每个会话一个子进程会拖垮机器；工具能力一律 CLI 型（skill + `scripts/`）。唯一例外：CRG 图谱读取端，经项目 `.mcp.json` 按需 opt-in。
+- **禁**用户级自造配置文件（`~/.claude/nexusops.*` 等）；机器私有值与凭据都只放项目 `project.local`（gitignore）。
+- **禁**committed `.mcp.json` / 配置模板写绝对路径或明文凭据（用标准命令 + `project.local`）。
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**mod 阻塞事件链——observe 型 `next(e)` 直通；拦截/改写型 `.catch` fail-open。
@@ -110,7 +122,8 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] lint 规则档位：确定性标准一律 **B 拦截**；W 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
-- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `~/.claude/`、文档占位符；配置缺失/disabled 静默退出。
+- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；凭据放 `project.local`、文档占位符；配置缺失/disabled 静默退出。
+- [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
 - [ ] lint 规则：全局 ID `<stack>-<规则名>`；函数 + `RULES` + `docs/references/lint-rules.md` + 单测四处同步；确定性规则 B，W 仅限启发式。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。

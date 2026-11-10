@@ -57,6 +57,7 @@ NOT PROVEN）。**脚本算判定，不信模型口算**：测试计数从 JUnit
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -191,8 +192,14 @@ def compare_cases(cases_path: Path):
 # ---------- 老侧零改动与 git ----------
 
 def resolve_legacy(root: Path, key: str, fallback: str):
-    """与 resolve_legacy.sh 同序：workspace.local KEY → ../fallback。返回 Path 或 None。"""
-    env_file = root / "workspace.local"
+    """与 resolve_legacy.sh 同序：环境变量 → project.local KEY → ../fallback。返回 Path 或 None。"""
+    env_val = os.environ.get(key)
+    if env_val:
+        p = Path(env_val).expanduser()
+        if p.is_dir():
+            return p.resolve()
+        return None
+    env_file = root / "project.local"
     if env_file.exists():
         for line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
             line = line.strip()
@@ -200,9 +207,10 @@ def resolve_legacy(root: Path, key: str, fallback: str):
                 continue
             m = re.match(rf"{re.escape(key)}\s*=(.+)$", line)
             if m:
-                val = m.group(1).strip()
+                val = m.group(1).strip().strip("\"'")
                 if val:
-                    return Path(val).resolve() if Path(val).is_dir() else None
+                    p = Path(val).expanduser()
+                    return p.resolve() if p.is_dir() else None
                 break  # KEY 存在但值为空 → 落到回退
     cand = root.parent / fallback
     return cand.resolve() if cand.is_dir() else None

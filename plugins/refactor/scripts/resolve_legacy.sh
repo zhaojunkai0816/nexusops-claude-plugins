@@ -4,15 +4,14 @@
 # 用法:
 #   resolve_legacy.sh <KEY> <fallback仓库名> [项目根]
 #
-# 行为（与团队 workspace.local 约定逐字一致）:
-#   1. 读 <项目根>/workspace.local，找 `KEY=path` 行（跳过 # 注释行与空行），
-#      KEY 非空且路径存在 → 输出该路径（绝对路径一行），exit 0
-#   2. KEY 缺失/为空/路径不存在 → 回退 <项目根>/../<fallback仓库名>，存在 → 输出，exit 0
-#   3. 都解析不到 → stderr 一行原因，exit 1
+# 行为（与团队机器私有配置约定一致）:
+#   1. 环境变量 $KEY 非空且路径存在 → 输出该路径（绝对路径一行），exit 0
+#   2. 读 <项目根>/project.local 的 `KEY=path` 行，路径存在 → 输出，exit 0
+#   3. KEY 缺失/为空/路径不存在 → 回退 <项目根>/../<fallback仓库名>，存在 → 输出，exit 0
+#   4. 都解析不到 → stderr 一行原因，exit 1
 #
-# workspace.local 格式约定: `KEY=path` 纯行，无引号、无行尾注释；KEY 命名
-#   <前缀>_REPO_<仓库名大写>（如 PCX_REPO_PTY_PCX）；模板 workspace.local.example
-#   （或 workspace.example）进 git，本体被 .gitignore 的 *.local 规则忽略。
+# 约定: 项目根 project.local（KEY=value，gitignore）是唯一机器私有配置文件；
+#   模板 project.example 进 git。KEY 命名 <前缀>_REPO_<仓库名大写>（如 PCX_REPO_PTY_PCX）。
 #
 # 退出码:
 #   0 解析成功（stdout = 绝对路径一行）
@@ -37,34 +36,46 @@ if [[ ! -d "$ROOT" ]]; then
   exit 1
 fi
 
-ENV_FILE="${ROOT}/workspace.local"
+emit_if_dir() {
+  local val="$1" source="$2"
+  [[ -n "$val" ]] || return 1
+  if [[ -d "$val" ]]; then
+    (cd "$val" && pwd)
+    exit 0
+  fi
+  echo "resolve_legacy: ${KEY} 指向的路径不存在: ${val}（检查 ${source}）" >&2
+  exit 1
+}
 
+# 1) 环境变量（agent 在 Bash 里 source project.local 后天然可用）
+if [[ -n "${!KEY:-}" ]]; then
+  emit_if_dir "${!KEY}" "环境变量 ${KEY}"
+fi
+
+# 2) 直接解析项目根 project.local 的 KEY=path（非 source 场景/手动调用）
+ENV_FILE="${ROOT}/project.local"
 if [[ -f "$ENV_FILE" ]]; then
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%$'\r'}"
-    # 跳过注释行与空行
     [[ "$line" =~ ^[[:space:]]*# ]] && continue
     [[ -z "${line//[[:space:]]/}" ]] && continue
-    # 匹配 KEY= （KEY 为 SCREAMING_SNAKE，正则安全）
     if [[ "$line" =~ ^[[:space:]]*${KEY}[[:space:]]*=(.*)$ ]]; then
       val="${BASH_REMATCH[1]}"
-      # 去两端空白（约定不写引号；写了引号按原样处理，路径不存在会如实报错）
       val="${val#"${val%%[![:space:]]*}"}"
       val="${val%"${val##*[![:space:]]}"}"
-      if [[ -n "$val" ]]; then
-        if [[ -d "$val" ]]; then
-          (cd "$val" && pwd)
-          exit 0
-        fi
-        echo "resolve_legacy: ${KEY} 指向的路径不存在: ${val}（检查 ${ENV_FILE}）" >&2
-        exit 1
+      # 去掉成对引号
+      if [[ "$val" =~ ^\"(.*)\"$ ]] || [[ "$val" =~ ^\'(.*)\'$ ]]; then
+        val="${BASH_REMATCH[1]}"
       fi
-      # KEY 存在但值为空 → 落到回退逻辑
-      break
+      if [[ -n "$val" ]]; then
+        emit_if_dir "$val" "$ENV_FILE"
+      fi
+      break  # KEY 存在但值为空 → 落到回退
     fi
   done < "$ENV_FILE"
 fi
 
+# 3) 回退同级目录
 CAND="${ROOT}/../${FALLBACK}"
 if [[ -d "$CAND" ]]; then
   (cd "$CAND" && pwd)
