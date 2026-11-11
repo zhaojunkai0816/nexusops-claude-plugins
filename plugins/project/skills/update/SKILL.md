@@ -78,6 +78,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **禁**补齐后不冒烟就报完成——每个部件按其 Checklist 复验。
 - **禁** Java 注释门设保留偏离——所有 Java 项目必须接 Checkstyle 注释门（配置原样拷贝，规则真相源在 `java:java-coding-style`）。
 - **禁**关注释门：前端 `eslint-plugin-jsdoc` / Python ruff `D` 同 Java 一样必开，违规即 Gate1 红；精确 ignore 可以，关整族/skip 不行。
+- **注释门配置文件缺失 = 不合规项（不是建议补）**：`checkstyle-comments.xml` + `checkstyle-suppressions.xml` / `eslint-plugin-jsdoc` 依赖与规则 / ruff `D` select——团队要求**每个项目必须有**；对账时一律按「缺」强制补齐后才算完成，不设保留偏离、不做 baseline。
 
 ## Checklist（每次对账完）
 
