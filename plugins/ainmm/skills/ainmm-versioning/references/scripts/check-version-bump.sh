@@ -5,10 +5,11 @@
 #
 # 判定：
 #   1. staged 里有产品代码（源码扩展名，排除测试与文档）
-#   2. 且版本字段没有变更（package.json/manifest.json "version"、pom <revision>/<version>）
-#      新建 / 删除 / 移动清单文件不算版本字段变更（初始脚手架建 package.json、退模块删清单正常不算 bump）
-#   3. 且 CHANGELOG.md 没有变更
-#   → 拦截（exit 1）
+#   2. 版本声明有变更（满足任一）：
+#      - 已有清单文件（M/R）的 version 字段有差异；
+#      - 新增清单文件（A）——初始脚手架建立版本声明，视为首次 bump（否则建 package.json 会被误拦）。
+#   3. CHANGELOG.md 有变更
+#   → 1 命中后，2 与 3 必须**同时**满足才放行；缺一即拦截（exit 1）。
 #
 # 接入方式（同 check-version-freeze.sh）：
 #   前端（husky）：.husky/pre-commit 加 `bash scripts/check-version-bump.sh`
@@ -25,35 +26,52 @@ code=$(echo "$staged" \
   | grep -Eiv '(^|/)(test|tests|__tests__|spec)(/|$)|\.(test|spec)\.' || true)
 [ -z "$code" ] && exit 0
 
-# 版本字段变更：只认已有版本文件的内容差异（修改 M / 重命名 R）——
-# 新建 / 删除清单文件不算 bump（新文件内容全是 + 行、删除文件全是 - 行，
-# 不区分会把「建清单」误当成已 bump 而放行）。重命名须新旧路径一起传给 git diff，否则退化成整文件新增。
 is_ver_file() { printf '%s\n' "$1" | grep -qE '(^|/)(package\.json|manifest\.json|pom\.xml)$'; }
 
+# 版本声明判定：
+#   - A（新增清单）：视为首次版本声明，version_ok=1（初始脚手架不误拦）
+#   - M/R（已有清单）：只认内容里 version 字段的差异；重命名须新旧路径一起 diff
+version_ok=0
 ver_paths=()
 while IFS=$'\t' read -r status p1 p2; do
   case "$status" in
-    M) is_ver_file "$p1" && ver_paths+=("$p1") ;;
-    R*) { is_ver_file "$p1" || is_ver_file "$p2"; } && ver_paths+=("$p1" "$p2") ;;
+    A)
+      if is_ver_file "$p1"; then version_ok=1; fi
+      ;;
+    M)
+      if is_ver_file "$p1"; then ver_paths+=("$p1"); fi
+      ;;
+    R*)
+      if is_ver_file "$p1" || is_ver_file "$p2"; then ver_paths+=("$p1" "$p2"); fi
+      ;;
   esac
 done < <(git diff --cached -M --name-status --diff-filter=AMR)
 
-version_hit=""
 if [ ${#ver_paths[@]} -gt 0 ]; then
   version_hit=$(git diff --cached -M -- "${ver_paths[@]}" \
     | grep -E '^[+-][[:space:]]*"version"[[:space:]]*:|^[+-].*<(revision|version)>' || true)
+  if [ -n "$version_hit" ]; then
+    version_ok=1
+  fi
 fi
 
 # CHANGELOG 变更
 changelog_hit=$(echo "$staged" | grep -Ei '(^|/)CHANGELOG\.md$' || true)
 
-if [ -n "$version_hit" ] || [ -n "$changelog_hit" ]; then
+# 严格模式：版本声明与 CHANGELOG 必须同时满足
+if [ "$version_ok" -eq 1 ] && [ -n "$changelog_hit" ]; then
   exit 0
 fi
 
 echo ""
-echo "❌ 产品代码有改动，但版本字段与 CHANGELOG 都没变（存量模式要求改动即 bump + 写 CHANGELOG）："
+echo "❌ 产品代码有改动，但版本声明与 CHANGELOG 未同时更新（存量模式要求两者一起，缺一即拦）："
 echo "$code" | sed 's/^/   代码: /'
+if [ "$version_ok" -ne 1 ]; then
+  echo "   缺: 版本字段变更（package.json/manifest.json 顶层 \"version\"，或 pom <revision>）"
+fi
+if [ -z "$changelog_hit" ]; then
+  echo "   缺: CHANGELOG.md 更新"
+fi
 echo ""
 echo "   正确做法：跑 compute-release.py 确认 bump 位 → 改版本字段 → 按 changelog.md 写 CHANGELOG，"
 echo "   三处变更放进同一个提交。详见项目 versioning.md「存量模式」。"

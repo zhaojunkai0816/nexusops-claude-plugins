@@ -24,7 +24,7 @@ disable-model-invocation: true
 
 - [references/scripts/compute-release.py](references/scripts/compute-release.py) —— 版本推导：从 Conventional Commits 按矩阵算 next version + 输出 CHANGELOG 分组原料（只输出计划，不写文件）。
 - [references/scripts/check-version-freeze.sh](references/scripts/check-version-freeze.sh) —— 版本字段冻结：普通提交禁带版本字段变更（发版提交 `--no-verify` 过）；**有发版流水线的项目装**。
-- [references/scripts/check-version-bump.sh](references/scripts/check-version-bump.sh) —— 存量模式存在性门禁：产品代码有改动但版本字段与 CHANGELOG 都没变 → 拦；**无发版流水线的项目装**（不装 freeze）。
+- [references/scripts/check-version-bump.sh](references/scripts/check-version-bump.sh) —— 存量模式存在性门禁：产品代码有改动时，版本声明与 CHANGELOG 必须**同时**更新（缺一即拦；新增清单文件视为首次版本声明，初始脚手架不误拦）；**无发版流水线的项目装**（不装 freeze）。
 - [references/scripts/check-pom-version-sync.sh](references/scripts/check-pom-version-sync.sh) —— Maven 字面版本布局一致性（parent ref / 版本属性漏跟拦截），仅 Maven 项目；`${revision}` 锁步布局下结构性不需要。
 - [references/scripts/check-secrets.sh](references/scripts/check-secrets.sh) —— 敏感信息禁令兜底：双 hook 双面（pre-commit 扫 staged diff 新增行、commit-msg 扫提交信息），已知凭据形状 + 敏感字段赋值启发式首道网，占位符放行；检不住 ≠ 允许写。
 - 接入：前端（husky 管理）→ `.husky/pre-commit`；无 npm 仓库 → 直装 `.git/hooks/pre-commit`（追加一行转发，逻辑本体在版本化的 scripts/；`core.hooksPath` 已设则加到该目录的 hook）。不覆盖已有 hook，只追加。check-secrets.sh 另加 commit-msg 一行（`bash scripts/check-secrets.sh "$1"`）。

@@ -68,7 +68,7 @@ scripts/release（本地 / CI 同一份；本地默认 --dry-run）
 低频纯人工交付、暂无发版流水线的项目，AI 按 type 矩阵**逐改动决定 bump + 写 CHANGELOG**，不等人指令：
 
 - 每个产品代码改动提交同时完成：`compute-release.py` 确认 bump 位 → 改版本字段（多模块位置见第三节）→ 按 [changelog.md](changelog.md) 写 CHANGELOG → 三处变更放进同一个提交。
-- Gate0 装 `check-version-bump.sh`（产品代码变了但版本字段与 CHANGELOG 都没变 → 拦）；**不装** `check-version-freeze.sh`（freeze 只适用于有发版脚本、版本字段集中冻结的模式）。
+- Gate0 装 `check-version-bump.sh`（产品代码变了但版本声明与 CHANGELOG 未**同时**更新 → 拦，缺一不可；新建清单文件视为首次版本声明，正常放行）；**不装** `check-version-freeze.sh`（freeze 只适用于有发版脚本、版本字段集中冻结的模式）。
 - 一旦上了发版脚本/CI 流水线，切回「开发期冻结 + 发版期一条龙」模型。
 
 ## 三、多模块版本布局与一致性
