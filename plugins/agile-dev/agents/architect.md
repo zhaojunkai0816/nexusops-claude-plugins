@@ -49,7 +49,7 @@ color: blue
 - `architecture:system-modeling`（按需）—— 出全局架构篇、需要从代码/配置反推现状结构、确认现有系统边界/模块/所有权时加载：证据驱动的现状模型（节点/边/置信度/`sourceRefs`），业务应用按能力/实体/租户/生命周期建模；未知项显式列出。
 - `architecture:c4-modeling` + `architecture:graphviz-diagrams`（按需）—— 需要架构图时加载：C4/Structurizr DSL 用于系统上下文/容器/组件；Graphviz DOT 用于稠密依赖/流程/部署/风险图。图源落盘 `docs/architecture/`，不内联聊天。
 - `architecture:deployment-topology`（按需）—— 方案涉及部署/环境/网络/发布路径/运行时边界时加载，补运行时拓扑表达；实际部署操作仍归 devops。
-- `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其 knowledge-methodology 结构化知识组织节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供 data-model 引用承载点）；**产物形态与知识库准入**（spec 自包含详细设计 / flows 触发与形态 / 待确认落工作空间不进 docs / 知识库准入三判据）对照 agile-docs-layout 各产出规约节。
+- `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其 knowledge-methodology 结构化知识组织节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供 data-model 引用承载点）；**产物形态与知识库准入**（spec 自包含详细设计 / flows 触发与形态 / 待确认落工作空间不进 docs / 知识库准入三判据）对照 agile-docs-layout 各产出规约节；知识文档挂保鲜协议 frontmatter（`source_files` / `anchor_commit`，见 knowledge-methodology 文头元数据节；`confirmed` 日期由人工确认时补）；结构性断言带 `file:line`、结构类内容配 mermaid；项目已建 `docs/modules/`（组五）→ 新模块产出同步产对应卡片草稿（不写 confirmed）
 
 **加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 

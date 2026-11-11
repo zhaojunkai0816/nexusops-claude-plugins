@@ -1,6 +1,6 @@
 # 知识目录装配（initialize/reorg 共用）——既有优先 + 证据驱动推导
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**发现既有知识库 → 没有才推导新建 → 用户确认后创建**。推导用先例词表（四组参考结构）做启发，不预设套餐——结构跟项目走，项目自有目录名照样可用。**知识内容方法论**（沉淀判断/写法/知识地图/反向填实/保鲜）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；**需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**发现既有知识库 → 没有才推导新建 → 用户确认后创建**。推导用先例词表（五组参考结构）做启发，不预设套餐——结构跟项目走，项目自有目录名照样可用。**知识内容方法论**（沉淀判断/写法/知识地图/反向填实/保鲜）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；**需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
 
 ## 第一步：发现既有知识库（有就遵循，没有才建）
 
@@ -21,11 +21,11 @@
 从扫描证据推导本项目的知识目录集——推导依据优先级：**既有结构 > 产物形态 > 领域信号 > 用户自述**：
 
 1. **扫证据**：产物形态（应用 / 库 / CLI / 纯文档 / 双产物）；工作区布局三分支（单仓 / multi 工作区：根 + sibling 独立 git 子仓 / monorepo：单 git 仓多模块）；业务域信号（DDD 分层包、业务名词密集）；需求流信号（用户明说要跑 `/agile-dev`、已有 `docs/requirements/` 等目录）。
-2. **推导目录集**：按证据从先例词表（下文四组）挑对应结构做**初始提案**——沿用先例命名的价值：组内目录互为覆盖约束（空目录=知识缺口清单）、知识地图路径惯例统一。证据指向先例没覆盖的形态（CLI+SDK 双产物、数据平台、monorepo 前端包……）是常态不是异常——按项目自己的词汇命名，README 索引写清定位即可。
+2. **推导目录集**：按证据从先例词表（下文五组）挑对应结构做**初始提案**——沿用先例命名的价值：组内目录互为覆盖约束（空目录=知识缺口清单）、知识地图路径惯例统一。证据指向先例没覆盖的形态（CLI+SDK 双产物、数据平台、monorepo 前端包……）是常态不是异常——按项目自己的词汇命名，README 索引写清定位即可。
 3. **用户确认**：推导结果列给用户（每目录一句定位 + 依据），可增删改名。AskUserQuestion 是**可选交互形态**——选项多时用 multiSelect 勾选，用户已说明白或推导结果简单时直接列清单确认。**空提案 = 仅 README 兜底**（自然涌现，不是候选之一）。
 4. **创建**：见文末「创建动作」。
 
-## 先例词表（四组参考结构）
+## 先例词表（五组参考结构）
 
 > 常见形态的参考结构：沿用命名可获覆盖约束与路径惯例，按项目词汇改也合法；整组采用是默认建议（组内目录互为覆盖约束），裁剪/混用/自定都行。
 
@@ -93,6 +93,21 @@
 | `topics/` | 按主题组织的知识文档 | 纯 `*.md` 知识仓 |
 
 - **AGENTS.md 目录段片段**（按实际建目录列）：`guide/ 使用指南 · api/ API 参考 · examples/ 示例 · changelog/ 版本变更 · troubleshooting/ 常见问题 · topics/ 主题文档`。
+
+### 组五 · 模块卡片组
+
+每个模块一张入口卡——AI/新人找「这个模块是什么、边界在哪、该看哪」的确定性入口；机器可读模块树给 agent 低成本检索与覆盖检查（缺哪张卡一眼可见）。
+
+| 目录/文件 | 定位 | 适用信号 |
+| --- | --- | --- |
+| `modules/<slug>.md` | **模块知识卡片，一模块一文件**（不是一模块一目录），五固定小节：概述（定位与边界）/ 技术栈 / 架构与依赖方向 / 编码规范投影 / 特殊配置与命令 | 多模块系统；AI 需确定性模块入口；要按模块对账知识覆盖 |
+| `modules/_index.yaml` | 机器可读模块树：`module` / `slug` / `scope` / `children` / `related_to`（带 reason）——initialize/bootstrap 从图谱 communities + 卡片 frontmatter 聚合生成 | 同上；agent 检索入口（`docs/README.md` 仍做人读索引，二者不冲突） |
+
+- **卡是入口 + 投影，不是明细副本**：小节写厚（约 >30 行）→ 下沉独立页进既有主题轴（architecture/services/domain…），卡留一行链接——明细的唯一真相源在主题轴，卡永不复制明细。
+- **frontmatter**：`module` / `scope`（模块路径）+ 保鲜协议字段（`source_files` / `anchor_commit` / `confirmed`，见 [knowledge-methodology.md](knowledge-methodology.md) 文头元数据节）。
+- **防双真相源两条硬约束**（写法详见 [knowledge-methodology.md](knowledge-methodology.md) 模块知识卡片节）：编码规范小节不定义规则、只指向项目 `.claude/rules/`；只引用需求 ID、不定义 ID。
+- **落点弹性**：`docs/modules/` 是默认位；项目已有更合适载体（如既有模块映射文档）时由推导调整、用户确认——结构从现状长，不从词表里勾。
+- **AGENTS.md 目录段片段**（沿用本组命名时写入）：`modules/ 模块知识卡片（一模块一文件 + 机器可读索引 _index.yaml）`。
 
 ## 落位（正交维度，对所有组生效）
 

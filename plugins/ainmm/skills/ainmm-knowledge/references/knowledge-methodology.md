@@ -37,11 +37,15 @@
   description: <一句话简介>
   status: active|deprecated
   confirmed: YYYY-MM-DD
+  source_files:            # 保鲜协议：本文依赖的代码/配置（相对项目根；纯叙述性文档可省）
+    - <path>
+  anchor_commit: <sha>     # 保鲜协议：最近一次人工确认时的 HEAD（确认时刷新）
   ---
 
   > 来源: <方案/复盘/口头约定+人>
   ```
   AI 靠它判知识新鲜度与效力；集中式更新日志（log.md/history）不做——git 历史已覆盖演进轨迹。
+  **保鲜协议**：`source_files` + `anchor_commit` 声明本文依赖面与确认锚点，供漂移检测比对（工具与消费见第 8 节）；`confirmed` 兼任确认态——缺失 = AI 初稿未确认（第 6 节纪律照旧）。**确认态保护**：有 `confirmed` 的文档 AI/重生成禁直接覆盖，只能给出修订建议（propose diff）待人批；确认动作 = 改正文 + 刷新 `confirmed` 日期与 `anchor_commit`（取当时 HEAD）。挂了 `source_files` 的文档是对账对象——有依赖面而缺锚点的也会被检测提示补。
   人字段按载体分层（**只记责任，不全量署名**）：**ADR frontmatter 必填 `decision_maker: <姓名>`**——git 记的是提交/整理人，squash、搬家、他人代录都会让 blame 失真，而「谁拍板」是这条结论的可信度来源；姓名是历史事实，不随人员变动改写。**SOP frontmatter 补 `owner: <姓名>`**——现行责任，人员/职责变更时随复核刷新。**其他知识文档不记作者**（谁写的没有阅读语义，git blame 足够）；来源是具体人时在「来源」写明是谁（模板 `+人` 的落实）。
   **引用只指长期载体**：来源/关联指向 `decisions/` ADR 或 `docs/` 长期文档；不引用 `.claude/specs/`、`.claude/todo/` 等 gitignore 过程产物——读者 clone 后看不到，等于死链。过程产物的结论已由 ADR/docs 接管时，引用改指该长期文档。
 - **元语消歧表**（domain/ 核心概念文档建议配）：同一词在不同域不同义是 AI 幻觉重大来源，核心概念列「术语 | 本项目语义 | 易混淆点」；概念无歧义的项目不需要硬造这张表：
@@ -52,6 +56,8 @@
 - **场景→链路**（flows/ 先例格式）：`场景名 → 入口 API → 同步调用 → 异步消息 → 落表 → 异常分支与补偿`，配时序或列表均可。**输入输出与异常分支建议写全**——缺了异常分支的链路会让 AI 把正常路径当全部；粒度随场景轻重调整，不是每条链路都平均用力。
 - **ADR**（decisions/ 文件命名 `adr-YYYYMMDD-<slug>.md`——**日期制、不编号**：按序递增（`adr-0001`）删一篇就要全体重编号或留空洞，日期是决策时点的稳定标识，删篇不重排；标题 `# ADR：<决策标题>` 不带序号，决策人写 frontmatter `decision_maker: <姓名>`（必填）；裁定日期由文件名 `adr-YYYYMMDD` 承载、状态在 frontmatter，blockquote 不重复——只留 `> 来源: <依据/起因> · 落地: <版本或提交>`（取代关系/整理按需加）：背景（为什么现在要决策）→ 备选（考虑过什么，为什么否）→ 结论（选了什么）→ 后果（代价与兼容原因）。历史决策和「看起来奇怪但动不得」的兼容逻辑优先记——这是 AI 最容易误判为「该重构」的部分。
 - **SOP/Runbook**（sop/，步骤化操作流程）：**人要重复执行、跳步或做错有实际代价的流程都算 SOP**——不只部署运维：系统操作类（发版/回滚/扩容/数据订正/故障应急）与团队流程类（需求评审/代码合入/值班交接/权限申请/新人上手/环境搭建）同一写法。一篇一流程：**前置条件 → 步骤（含确认点——哪步必须停、人工核对什么）→ 完成判据 → 异常/回退路径**（按流程性质取舍——审批流没有回退、应急流程重在升级路径）。frontmatter 在 title/description/status 外补 `owner: <姓名>` 与 `last_verified: YYYY-MM-DD`——owner 是现行责任（人员/职责变更时随复核改写）；last_verified 记录复核时点——流程比设计文档更易过时，走过一次没变就更新一次；顺序、确认点、例外处理是人工知识代码里没有（系统操作类可反向填实命令线索，见 §6）。落位：统一 `sop/`（组三），与 `ops/` 分工——ops/ 说明系统「是什么」（部署体系/配置语义/环境拓扑），sop/ 写人「怎么做」，同一主题两边都可能落（发布机制设计在 ops/、发版操作步骤在 sop/）；项目自有目录名（runbook/ 等）与既有 wiki（只索引不复制）照样合法；AI 执行/协助前先查对应 SOP，不凭通用经验猜项目流程。
+- **模块知识卡片**（`modules/<slug>.md`，布局与落位见 [general-docs-layout.md](general-docs-layout.md) 组五）：模块的**入口 + 投影**，不是明细副本——五小节固定（概述 / 技术栈 / 架构与依赖方向 / 编码规范投影 / 特殊配置与命令），小节写厚下沉主题轴、卡留一行链接。**防双真相源两条硬约束**：编码规范小节只指向项目 `.claude/rules/` 的规则文件/条目，**不定义规则**（规则真相源唯一）；只**引用**需求 ID，**不定义** ID（真相源在 requirements/domain）。frontmatter 带 `module` / `scope` + 保鲜协议字段。
+- **断言带证据、结构配图**：结构性断言（哪个类/哪段配置/哪个端点）标注 `file:line`（相对项目根），读者与 agent 可一键回源核对；链路/时序/分层类内容配 mermaid（文本图源可再生成）；推断与未知显式标 `assumed` / `inferred` / `unknown`，不混进已确认叙述（架构产物的证据细规见 `architecture:explore` 共享门 evidence-model）。
 
 ## 4. 结构化知识组织（总览 + 每域一文件）
 
@@ -118,6 +124,7 @@ docs/<dir>/
 ## 8. 保鲜与废弃
 
 - **废弃不删除**：知识文档过期 → 文头状态改 `deprecated`（或注明被哪篇取代），**不删**——过期知识比没知识更害人，标出来让 AI 知道它已失效；删除只发生在确无历史价值时（人工决定）。
+- **漂移检测（保鲜协议工具端）**：`scripts/doc_drift.py`（ainmm 插件根相对路径）读各文档 `source_files` + `anchor_commit`，对锚点以来的代码变更做两级比对——直接命中（source_files 在 `anchor..HEAD` 有 M/D/R/A/C）+ 间接影响（`code-review-graph detect-changes` 波及集与依赖面相交，弱信号；CLI/图谱不可用则跳过并在 notes 注明，不报错），另报锚点问题与未纳管清单。`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中 → 提示人工复核，确认态保护照旧、不自动改写。调用：`python3 <ainmm插件根>/scripts/doc_drift.py --repo <项目根> [--docs-root docs] [--base <ref>] [--json]`；出参：过期（直接命中）/ 可能过期（间接）/ 锚点问题 / 未纳管清单 + 汇总，人读文本或 `--json`；退出码 0=成功（无发现也算成功）、非 0=运行错误。
 - **时效对账**（`/ainmm:update` 执行）：知识地图 ↔ 实际目录一致性；frontmatter `confirmed` 日期久远且关联代码近期大改的文档 → 提示人工复核，不自动改写；文头元数据行缺失/不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示（判定清单见 `ainmm:update` 入口 skill 本体「docs」节）。
 - **下沉与上浮**：某类知识 ≥3 次被引用/踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）；AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
 - **技术债台账**：按第 9 节对账——复审到期、偿还证据、代码标记与台账行一对一。
@@ -186,3 +193,33 @@ docs/<dir>/
 - 代码级条目有台账行无 `DEBT-` 标记，或有标记无台账行 → 提示补登或删标记。
 - 项目近期有架构评审 / 质量度量产出而台账长期未动 → 提示同步捕获。
 - 台账指向的代码位置已不存在（文件删/模块退役）→ 先核债务是否已随重构消失，消失即删行。
+
+## 10. 生成计划（`.claude/ainmm-knowledge.yaml`，项目级随 git 共享）
+
+知识生成类动作（initialize bootstrap 产卡、`/ainmm:knowledge`、update 提议补卡）开工前先读本配置**对齐生成方向**——声明式引导，不靠会话口头问。载体与解析按 `plugin-config` 规范：文件名用工具名 `.claude/ainmm-knowledge.yaml`（不加产品前缀）；`enabled: true` 才生效，缺省/false 静默跳过；Python pyyaml `try/except` 容错，语法错等同缺失；本配置默认只放生成意向（可入库团队共享），**含凭据/环境路径则 gitignore**。**改配置后需重新触发生成才生效**。
+
+| 字段 | 语义 |
+| --- | --- |
+| `template` | 预制模板：`architecture`（全面分析技术架构）/ `product_requirement`（按产品需求格式输出）；缺省按项目形态推导 |
+| `notes[]` | 注入规划阶段的引导提示（`text` + 可选 `author`），如「聚焦业务流程而非代码细节，面向新入职工程师」 |
+| `documents[]` | 页面白名单（`title` / `goal` / `parent` / `hints`）——**提供时严格按列表产**，不自由发挥 |
+| `knowledge_cards.notes` | 模块卡片规划引导（影响模块划分方向） |
+| `knowledge_cards.scope.include/exclude` | 卡片生成可见文件范围（.gitignore 语法），如 include `server/**`、exclude `**/test/**` |
+
+```yaml
+enabled: true
+template: architecture
+notes:
+  - text: "聚焦业务流程而非代码细节，面向新入职工程师"
+documents:
+  - title: "系统架构概览"
+    goal: "整体架构、核心模块与交互关系"
+    parent: ""
+    hints: "配一张 C4 容器图"
+knowledge_cards:
+  scope:
+    include: ["server/**", "web/src/**"]
+    exclude: ["**/test/**"]
+```
+
+配置缺失不是阻塞项——缺失时按用户口述与知识库现状走；白名单提供了就严格按白名单（防生成范围膨胀）。

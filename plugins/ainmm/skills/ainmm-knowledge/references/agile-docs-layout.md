@@ -106,7 +106,7 @@ docs/
 
 ## AGENTS.md 「目录结构」段敏捷形态补丁
 
-其余目录的段片段见同目录 [general-docs-layout.md](general-docs-layout.md)（先例词表四组）。**需求流**目录在该段**追加**以下内容（替换默认 docs/ 一行）：
+其余目录的段片段见同目录 [general-docs-layout.md](general-docs-layout.md)（先例词表五组）。**需求流**目录在该段**追加**以下内容（替换默认 docs/ 一行）：
 
 ```markdown
 - `docs/` —— 项目文档库（详见 docs/README.md）。

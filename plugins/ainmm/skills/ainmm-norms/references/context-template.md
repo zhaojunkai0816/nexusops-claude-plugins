@@ -65,7 +65,7 @@
 - 可端到端验证：<协议桥/网关入口，若有>
 ```
 
-> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（遵循既有知识库的项目按既有结构如实写）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表四组），需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（遵循既有知识库的项目按既有结构如实写）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表五组），需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
 
 > **仓库布局段（多模块形态——multi 工作区 / monorepo）**：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明；multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。**monorepo 另有模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，经用户确认为确有独有复杂度的模块生成——Claude 在该子树工作才按需加载，模板同「落位」节）。单仓项目不增设。
 
