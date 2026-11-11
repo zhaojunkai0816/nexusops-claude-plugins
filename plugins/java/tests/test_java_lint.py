@@ -152,8 +152,29 @@ def test_j18_loop_concat_warning(tmp_path: Path) -> None:
 
 
 def test_j19_j20_complexity_warnings(tmp_path: Path) -> None:
-    """锁：深嵌套 / else-if 链提醒（W），阈值分别为 ≥20 列缩进、≥5 分支。"""
-    deep = run(tmp_path / "deep", "src/main/java/A.java", "                        if (x) {\n")
+    """锁：深嵌套 / else-if 链提醒（W）。J19 按控制流祖先链计深（AST；fallback 缩进启发式），
+    5 层真实嵌套两路径都命中；J20 链 ≥5 分支报第 5 分支行。"""
+    deep = run(
+        tmp_path / "deep",
+        "src/main/java/A.java",
+        (
+            "class A {\n"
+            "    void f(int n) {\n"
+            "        try {\n"
+            "            for (int i = 0; i < n; i++) {\n"
+            "                while (n > 0) {\n"
+            "                    if (n > 1) {\n"
+            "                        if (x) {\n"
+            "                        }\n"
+            "                    }\n"
+            "                }\n"
+            "            }\n"
+            "        } catch (Exception e) {\n"
+            "        }\n"
+            "    }\n"
+            "}\n"
+        ),
+    )
     assert any(h.code == "J19" and h.sev == "W" for h in deep)
     chain = run(
         tmp_path / "chain",
@@ -161,6 +182,109 @@ def test_j19_j20_complexity_warnings(tmp_path: Path) -> None:
         "if (a) {\n} else if (b) {\n} else if (c) {\n} else if (d) {\n} else if (e) {\n}\n",
     )
     assert [h.line for h in chain if h.code == "J20"] == [5]
+
+
+def test_j19_ast_depth_counts_control_ancestors_only(tmp_path: Path) -> None:
+    """锁（AST 路径）：lambda 体里的 if 不抬控制层深度（缩进启发式的病根）。"""
+    if not _ast_available():
+        pytest.skip("tree-sitter 未安装，走 fallback")
+    content = (
+        "class A {\n"
+        "    void f(int n) {\n"
+        "        list.forEach(x -> {\n"
+        "            if (x) {\n"
+        "                if (y) {\n"
+        "                    if (z) {\n"
+        "                    }\n"
+        "                }\n"
+        "            }\n"
+        "        });\n"
+        "    }\n"
+        "}\n"
+    )
+    hits = [h for h in run(tmp_path, "src/main/java/A.java", content) if h.code == "J19"]
+    assert hits == []  # lambda 内 if 只在 lambda 层，控制流祖先为 0，不构成嵌套
+
+
+def test_j06_ast_multiline_and_precise_object(tmp_path: Path) -> None:
+    """锁（AST 路径）：跨行拼接命中；catalog.info 尾串不再误报（对象名精确等于 log）。"""
+    if not _ast_available():
+        pytest.skip("tree-sitter 未安装，走 fallback")
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "src/main/java/A.java",
+            'class A {\n    void f() {\n        catalog.info("a" + b);\n        log.info("multi"\n                + c);\n    }\n}\n',
+        )
+        if h.code == "J06"
+    ]
+    assert [h.line for h in hits] == [4]  # catalog 不报；跨行拼接报起始行
+
+
+def test_j06_fallback_single_line(tmp_path: Path, monkeypatch) -> None:
+    """锁（fallback 路径）：强制 parser 不可用 → 单行拼接仍由正则命中。"""
+    monkeypatch.setattr(lint.lint_core, "_TS_STATE", {"parser": None, "probed": True})
+    hits = [
+        h
+        for h in run(tmp_path, "src/main/java/A.java", 'class A {\n    void f() {\n        log.info("a" + b);\n    }\n}\n')
+        if h.code == "J06"
+    ]
+    assert len(hits) == 1
+
+
+def test_j16_ast_static_final_exempt(tmp_path: Path) -> None:
+    """锁（AST 路径）：static final 字段豁免靠 modifiers 精确判定（不再回看 3 行）。"""
+    if not _ast_available():
+        pytest.skip("tree-sitter 未安装，走 fallback")
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "src/main/java/A.java",
+            'class A {\n    static final Pattern P = Pattern.compile("x");\n    void f() {\n        Pattern q = Pattern.compile("y");\n    }\n}\n',
+        )
+        if h.code == "J16"
+    ]
+    assert [h.line for h in hits] == [4]
+
+
+def test_j11_ast_same_class_configuration_properties_exempt(tmp_path: Path) -> None:
+    """锁（AST 路径）：@Validated+@ConfigurationProperties 同类豁免（注解精确归属）。"""
+    if not _ast_available():
+        pytest.skip("tree-sitter 未安装，走 fallback")
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "src/main/java/A.java",
+            '@ConfigurationProperties(prefix = "x")\n@Validated\nclass Cfg {\n}\nclass B {\n    @Validated\n    class Inner {\n    }\n}\n',
+        )
+        if h.code == "J11"
+    ]
+    assert [h.line for h in hits] == [6]  # Cfg 同类豁免；Inner 类级 @Validated 命中（报注解行）
+
+
+def test_j18_ast_precise_loop_body(tmp_path: Path) -> None:
+    """锁（AST 路径）：循环体由 body 精确圈定——if 内拼接不报、循环内报。"""
+    if not _ast_available():
+        pytest.skip("tree-sitter 未安装，走 fallback")
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "src/main/java/A.java",
+            'class A {\n    void f(int n) {\n        if (n > 0) {\n            s += "x";\n        }\n        for (int i = 0; i < n; i++) {\n            s += "y";\n        }\n    }\n}\n',
+        )
+        if h.code == "J18"
+    ]
+    assert [h.line for h in hits] == [7]
+
+
+def _ast_available() -> bool:
+    """tree-sitter 探测（进程内缓存一次）。"""
+    lint.lint_core.java_parser()
+    return lint.lint_core._TS_STATE["parser"] is not None
 
 
 def test_hook_zcode_additional_context_exit_0(tmp_path: Path, monkeypatch, capsys) -> None:

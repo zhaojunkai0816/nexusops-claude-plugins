@@ -244,18 +244,30 @@ def rule_p01(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
 
 
 def rule_p02(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
-    """[pytest-allure-label-mixing] Allure 标签混用。
+    """[pytest-allure-label-mixing] Allure 标签混用（AST，跨行免疫）。
 
     检什么：API 测试用 Epic/Feature/Story，单测用 suite/sub_suite；同文件两套并存，或
             API 测试目录下出现 suite/sub_suite 即报。
     为什么：混用会让报告分层错乱（同一份报告既按 epic 又按 suite 分组）。
     怎么修：API 测试删 suite/sub_suite 改 Epic/Feature/Story；单测反之。
     """
-    masked = python_mask(text).splitlines()
-    suite_lines = [no for no, line in enumerate(masked, 1) if re.search(r"\ballure\.(sub_)?suite\(", line)]
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return
+    suite_lines: list[int] = []
+    has_epic_family = False
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = dotted(node.func)
+        if func in ("allure.suite", "allure.sub_suite"):
+            suite_lines.append(node.lineno)
+        elif func in ("allure.epic", "allure.feature", "allure.story"):
+            has_epic_family = True
     if not suite_lines:
         return
-    if any(re.search(r"\ballure\.(epic|feature|story)\(", line) for line in masked):
+    if has_epic_family:
         msg = "Allure 标签混用：已用 Epic/Feature/Story，又出现 suite/sub_suite；API 测试只用前者，单测只用后者"
         for no in suite_lines:
             yield Hit(no, "P02", msg)
@@ -266,15 +278,23 @@ def rule_p02(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
 
 
 def rule_p03(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
-    """[pytest-allure-hardcoded-label] Epic/Feature/Tag 禁硬编码字符串。
+    """[pytest-allure-hardcoded-label] Epic/Feature/Tag 禁硬编码字符串字面量（AST，跨行免疫）。
 
     检什么：allure.epic/feature/tag 直接传字符串字面量。
     为什么：常量集中在 constants/allure.py 才能改一处全仓生效、且避免泛名/拼写漂移。
     怎么修：改为模块级常量（allure.epic(_EPIC)）。
     """
-    for no, line in enumerate(python_mask(text).splitlines(), 1):
-        if re.search(r"\ballure\.(epic|feature|tag)\(\s*[\"']", line):
-            yield Hit(no, "P03", "Epic/Feature/Tag 须走模块级常量（如 constants/allure.py），禁硬编码字符串")
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        if dotted(node.func) not in ("allure.epic", "allure.feature", "allure.tag"):
+            continue
+        if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+            yield Hit(node.lineno, "P03", "Epic/Feature/Tag 须走模块级常量（如 constants/allure.py），禁硬编码字符串")
 
 
 def rule_p04(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
@@ -334,15 +354,21 @@ def rule_p07(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
 
 
 def rule_p08(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
-    """[pytest-handwritten-attach] 禁手写 allure.attach(json.dumps(...))。
+    """[pytest-handwritten-attach] 禁手写 allure.attach(json.dumps(...))（AST，跨行免疫）。
 
     检什么：allure.attach( 后直接接 json.dumps(。
     为什么：报文 attach 要脱敏/截断/收口成请求级 step；手写会泄露敏感头、破坏报告结构。
     怎么修：走项目 allure 工具（attach_json / attach_response）。
     """
-    for no, line in enumerate(python_mask(text).splitlines(), 1):
-        if re.search(r"allure\.attach\(\s*json\.dumps\(", line):
-            yield Hit(no, "P08", "禁手写 allure.attach(json.dumps(...))：走项目 allure 工具（attach_json / attach_response）")
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or dotted(node.func) != "allure.attach":
+            continue
+        if node.args and isinstance(node.args[0], ast.Call) and dotted(node.args[0].func) == "json.dumps":
+            yield Hit(node.lineno, "P08", "禁手写 allure.attach(json.dumps(...))：走项目 allure 工具（attach_json / attach_response）")
 
 
 def rule_p09(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
@@ -375,15 +401,21 @@ def rule_p10(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
 
 
 def rule_p11(path: Path, lines: list[str], text: str) -> Iterable[Hit]:
-    """[pytest-bare-pydantic-model] Model 层禁裸 pydantic.BaseModel。
+    """[pytest-bare-pydantic-model] Model 层禁裸 pydantic.BaseModel（AST，跨行/多基类免疫）。
 
     检什么：models/ 下 class Xx(BaseModel)。
     为什么：统一基类封装 alias/序列化契约（JavaBaseModel），裸 BaseModel 会丢 camelCase 映射。
     怎么修：继承项目统一基类（models/common.py，团队封装为 JavaBaseModel）。
     """
-    for no, line in enumerate(python_mask(text).splitlines(), 1):
-        if re.search(r"class\s+[A-Za-z0-9_]+\(\s*BaseModel(?=[,)])", line):
-            yield Hit(no, "P11", "Model 禁裸 pydantic.BaseModel：须继承项目统一基类（models/common.py，团队封装为 JavaBaseModel）")
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ClassDef):
+            continue
+        if any(dotted(base) == "BaseModel" for base in node.bases):
+            yield Hit(node.lineno, "P11", "Model 禁裸 pydantic.BaseModel：须继承项目统一基类（models/common.py，团队封装为 JavaBaseModel）")
 
 
 def rule_p12(path: Path, lines: list[str], text: str) -> Iterable[Hit]:

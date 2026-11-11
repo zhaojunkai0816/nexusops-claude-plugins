@@ -219,3 +219,62 @@ def test_stop_review_silent_when_clean(tmp_path: Path, monkeypatch, capsys) -> N
     assert capsys.readouterr().out == ""
     doc = _json.loads((tmp_path / ".claude" / "hook-status" / "autotest-stop-review.json").read_text(encoding="utf-8"))
     assert doc["outcome"] == "clean"
+
+
+# ---- AST 深化回归：跨行漏报（P02/P03/P08/P11，stdlib ast 零依赖）----
+
+
+def test_p02_multiline_suite_call(tmp_path: Path) -> None:
+    """锁：allure.suite 跨行 / epic 跨行仍判混用（AST 化前单行正则漏）。"""
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "tests/epic_a/api/test_x.py",
+            "import allure\n\n\nallure.epic(\n    _EPIC\n)\nallure.suite(\n    _SUITE\n)\n",
+        )
+        if h.code == "P02"
+    ]
+    assert len(hits) == 1
+
+
+def test_p03_multiline_hardcoded_label(tmp_path: Path) -> None:
+    """锁：allure.epic( 跨行传字符串字面量仍报；传常量名不报。"""
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "tests/epic_a/api/test_x.py",
+            'import allure\n\n\nallure.epic(\n    "订单域"\n)\nallure.feature(_FEATURE)\n',
+        )
+        if h.code == "P03"
+    ]
+    assert len(hits) == 1
+
+
+def test_p08_multiline_attach_dumps(tmp_path: Path) -> None:
+    """锁：attach 与 json.dumps 拆两行仍报（AST 化前单行正则漏）。"""
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "tests/epic_a/api/test_x.py",
+            "import json\nimport allure\n\n\nallure.attach(\n    json.dumps(payload)\n)\n",
+        )
+        if h.code == "P08"
+    ]
+    assert len(hits) == 1
+
+
+def test_p11_multiline_bases_bare_model(tmp_path: Path) -> None:
+    """锁：基类括号跨行 / 多基类含 BaseModel 仍报裸 pydantic。"""
+    hits = [
+        h
+        for h in run(
+            tmp_path,
+            "models/user.py",
+            "from pydantic import BaseModel\n\n\nclass User(\n    BaseModel,\n):\n    pass\n\n\nclass Item(JavaBaseModel, BaseModel):\n    pass\n",
+        )
+        if h.code == "P11"
+    ]
+    assert [h.line for h in hits] == [4, 10]

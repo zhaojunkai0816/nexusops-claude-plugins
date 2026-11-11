@@ -19,11 +19,12 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from typing import Callable, Iterable
+from typing import Any, Callable, Iterable
 
 HOOK_EVENT = "PostToolUse"
 FAILURE_MODE_ENV = "JAVA_LINT_FAILURE_MODE"
@@ -47,7 +48,11 @@ class Hit:
 
 @dataclass(frozen=True)
 class Rule:
-    """规则声明。`id` 全局唯一；`scope`/`exclude` 为路径片段，引擎统一过滤。"""
+    """规则声明。`id` 全局唯一；`scope`/`exclude` 为路径片段，引擎统一过滤。
+
+    `ast_check`（可选，探测后取用）：tree-sitter 可用时的精查路径，签名 `(path, tree, text)`；
+    可用则**替代** `check`（防双报），AST 路径异常自动回退 `check`。未装 tree-sitter 时仅走 `check`。
+    """
 
     id: str
     code: str
@@ -56,6 +61,33 @@ class Rule:
     check: Callable[[Path, str], Iterable[Hit]]
     scope: tuple[str, ...] = ()
     exclude: tuple[str, ...] = ()
+    ast_check: Callable[[Path, Any, str], Iterable[Hit]] | None = None
+
+
+# tree-sitter 探测后取用（可选增强，PREREQUISITES.md 登记）：进程内探测一次缓存结果；
+# 未安装 / API 形态不符 → None，全部规则走正则路径（hook 失败静默红线的降级面）。
+_TS_STATE: dict = {"parser": None, "probed": False}
+
+
+def java_parser() -> Any | None:
+    """tree-sitter-java Parser（懒探测，进程内缓存）；不可用返回 None。"""
+    if _TS_STATE["probed"]:
+        return _TS_STATE["parser"]
+    _TS_STATE["probed"] = True
+    try:
+        import tree_sitter
+        import tree_sitter_java
+
+        lang = tree_sitter.Language(tree_sitter_java.language())
+        try:
+            parser = tree_sitter.Parser(lang)  # tree-sitter >= 0.22
+        except TypeError:
+            parser = tree_sitter.Parser()
+            parser.set_language(lang)  # 旧版 API 兜底
+        _TS_STATE["parser"] = parser
+    except Exception:
+        _TS_STATE["parser"] = None
+    return _TS_STATE["parser"]
 
 
 def norm_path(path: Path | str) -> str:
@@ -89,13 +121,24 @@ def rule_id_of(rules: tuple[Rule, ...], code: str) -> str:
 
 
 def run_file(path: Path, rules: tuple[Rule, ...]) -> list[Hit]:
-    """跑一个文件的全部适用规则；单规则异常不拖垮其他规则。"""
+    """跑一个文件的全部适用规则；单规则异常不拖垮其他规则。
+
+    有规则声明 ast_check 且 tree-sitter 可用 → 整文件 parse 一次共享 Tree（AST 精查替代正则，
+    AST 路径异常回退该规则的 check）；否则全部走 check（fallback 是默认路径）。
+    """
     if norm_path(path).lower().endswith(SKIP_SUFFIXES):
         return []
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return []
+    parser = java_parser() if any(rule.ast_check for rule in rules) else None
+    tree = None
+    if parser is not None:
+        try:
+            tree = parser.parse(text.encode("utf-8"))
+        except Exception:
+            tree = None
     hits: list[Hit] = []
     for rule in rules:
         if not str(path).lower().endswith(rule.exts):
@@ -104,6 +147,12 @@ def run_file(path: Path, rules: tuple[Rule, ...]) -> list[Hit]:
             continue
         if rule.exclude and matches_any(path, rule.exclude):
             continue
+        if rule.ast_check is not None and tree is not None:
+            try:
+                hits.extend(rule.ast_check(path, tree, text))
+                continue
+            except Exception:
+                pass  # AST 路径异常 → 回退该规则的 check，不丢检查
         try:
             hits.extend(rule.check(path, text))
         except Exception:
@@ -174,16 +223,33 @@ def host_tool() -> str:
 
 
 def project_root(payload: dict | None = None) -> Path:
-    """hook 状态落点：payload cwd > CLAUDE/ZCODE_PROJECT_DIR > 当前目录。"""
+    """hook 状态落点：git 仓库根 > payload cwd > CLAUDE/ZCODE_PROJECT_DIR > 当前目录。
+
+    状态归仓库根——会话工作在子目录时状态不散落（stop-review 取未提交改动也以仓库根为准）。
+    """
+    base = None
     if isinstance(payload, dict):
-        cwd = payload.get("cwd")
-        if isinstance(cwd, str) and cwd:
-            return Path(cwd)
-    for key in ("CLAUDE_PROJECT_DIR", "ZCODE_PROJECT_DIR"):
-        value = os.environ.get(key)
-        if value:
-            return Path(value)
-    return Path.cwd()
+        cwd_value = payload.get("cwd")
+        if isinstance(cwd_value, str) and cwd_value:
+            base = Path(cwd_value)
+    if base is None:
+        for key in ("CLAUDE_PROJECT_DIR", "ZCODE_PROJECT_DIR"):
+            value = os.environ.get(key)
+            if value:
+                base = Path(value)
+                break
+    if base is None:
+        base = Path.cwd()
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(base), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            return Path(out.stdout.strip())
+    except Exception:
+        pass
+    return base
 
 
 def write_hook_status(root: Path, fields: dict) -> None:
@@ -194,7 +260,7 @@ def write_hook_status(root: Path, fields: dict) -> None:
         target = status_dir / "java-post-lint.json"
         # tmp 带 pid：并行会话同项目并发写不互相覆盖临时文件（终文件=最后完成者，语义不变）。
         tmp = target.parent / f"{target.name}.{os.getpid()}.tmp"
-        doc = {"recordedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        doc = {"recordedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         doc.update(fields)
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, target)

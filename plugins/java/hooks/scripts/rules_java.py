@@ -9,6 +9,8 @@
 - 默认在「剥注释」后的代码上匹配（mask_java）；注释里的反例/示例文字不误报。
 - 需要看字符串内容（@Pattern 正则、文本块）的规则显式用 raw/mask_strings 参数。
 - 每条规则 docstring 写清：检什么 / 为什么 / 怎么修。
+- 七条规则（J06/J11/J15/J16/J18/J19/J20）带 `ast_check` 精查版：装 tree-sitter 走语法树
+  （跨行/嵌套/注解归属精确），未装回退本正则——探测后取用，登记见 PREREQUISITES.md §9。
 """
 
 from __future__ import annotations
@@ -161,6 +163,295 @@ def is_spring_boot2(path: Path) -> bool:
 def code_lines(text: str) -> list[str]:
     """剥注释后的逐行代码（字符串默认保留，规则需要时可显式用 mask_strings）。"""
     return mask_java(text).splitlines()
+
+
+# ---------------------------------------------------------------------------
+# tree-sitter AST 工具（ast_check 专用；引擎探测后取用，Tree 不可用时不进这条路径）
+# ---------------------------------------------------------------------------
+
+
+def _walk(node):
+    """先序遍历子树。"""
+    yield node
+    for child in node.children:
+        yield from _walk(child)
+
+
+def _txt(node, src: bytes) -> str:
+    """节点源码文本（字节切片按 utf-8 解码）。"""
+    return src[node.start_byte:node.end_byte].decode("utf-8", "ignore")
+
+
+def _line(node) -> int:
+    """节点起始行（1 基）。"""
+    return node.start_point[0] + 1
+
+
+def _modifiers(node):
+    """声明节点的 modifiers 子节点（tree-sitter-java 里 modifiers 不是命名字段，按类型取）。"""
+    return next((c for c in node.children if c.type == "modifiers"), None)
+
+
+def _annotation_names(modifiers_node, src: bytes) -> set[str]:
+    """modifiers 节点上的全部注解名（剥 @；无 modifiers/注解返回空集）。"""
+    names: set[str] = set()
+    if modifiers_node is None:
+        return names
+    for child in modifiers_node.children:
+        if child.type in ("marker_annotation", "annotation"):
+            name = child.child_by_field_name("name")
+            if name is not None:
+                names.add(_txt(name, src))
+    return names
+
+
+def _contains_string_literal(node) -> bool:
+    """子树里是否有字符串字面量。"""
+    return any(x.type == "string_literal" for x in _walk(node))
+
+
+def _string_concat_lines(node, src: bytes) -> set[int]:
+    """子树里字符串 `+` 拼接（二元表达式任一侧含字符串字面量）的行号集合。"""
+    lines: set[int] = set()
+    for n in _walk(node):
+        if n.type != "binary_expression":
+            continue
+        op = n.child_by_field_name("operator")
+        if op is None or _txt(op, src) != "+":
+            continue
+        if _contains_string_literal(n):
+            lines.add(_line(n))
+    return lines
+
+
+# 控制流语句类型（J19 嵌套深度计数用；lambda/匿名类不计入控制层）
+CONTROL_FLOW_TYPES = frozenset({
+    "if_statement", "for_statement", "enhanced_for_statement",
+    "while_statement", "do_statement", "switch_statement", "try_statement",
+})
+
+
+# ---------------------------------------------------------------------------
+# 规则 AST 精查版（tree-sitter 探测后取用；Tree 可用时替代同码正则版，异常自动回退）
+# ---------------------------------------------------------------------------
+
+
+def ast_j06(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J06 AST 版：log.info/warn/error/debug/trace 参数含字符串 `+` 拼接。
+
+    对象名精确等于 log（正则版 `log\\.` 会命中 catalog.info 之类尾串）；跨行/嵌套拼接
+    由参数子树精确覆盖，不再受单行限制。
+    """
+    src = text.encode("utf-8")
+    for node in _walk(tree.root_node):
+        if node.type != "method_invocation":
+            continue
+        name = node.child_by_field_name("name")
+        obj = node.child_by_field_name("object")
+        args = node.child_by_field_name("arguments")
+        if name is None or obj is None or args is None:
+            continue
+        if _txt(name, src) not in ("info", "warn", "error", "debug", "trace"):
+            continue
+        if _txt(obj, src) != "log":
+            continue
+        for line in sorted(_string_concat_lines(args, src)):
+            yield Hit(line, "J06", "日志禁字符串拼接：用 {} 占位符，异常对象作最后参数（禁 + e / + e.getMessage()）")
+
+
+def ast_j11(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J11 AST 版：类 modifiers 上标 @Validated（同类同标 @ConfigurationProperties 豁免）。"""
+    src = text.encode("utf-8")
+    for node in _walk(tree.root_node):
+        if node.type != "class_declaration":
+            continue
+        mods = _modifiers(node)
+        names = _annotation_names(mods, src)
+        if "Validated" in names and "ConfigurationProperties" not in names:
+            yield Hit(
+                _line(mods) if mods is not None else _line(node),
+                "J11",
+                "类级 @Validated：会让所有方法参数走 ConstraintViolationException（范围误伤）；校验注解放方法参数级 @Valid",
+            )
+
+
+def ast_j15(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J15 AST 版：@RestController 类缺类级 @Tag / 接口方法缺 @Operation（注解精确归属）。
+
+    豁免同规则语义：类/方法标 @Hidden 不查；注解归属由 modifiers 精确判定，
+    不再靠上下行数窗口（嵌套类/多注解不再串档）。
+    """
+    src = text.encode("utf-8")
+    for node in _walk(tree.root_node):
+        if node.type != "class_declaration":
+            continue
+        mods = _modifiers(node)
+        names = _annotation_names(mods, src)
+        if "RestController" not in names or "Hidden" in names:
+            continue
+        if "Tag" not in names:
+            yield Hit(_line(mods) if mods is not None else _line(node), "J15", "Controller 必标 @Tag(name)（文档分组名，见 java:java-api-doc）")
+        body = node.child_by_field_name("body")
+        if body is None:
+            continue
+        for method in _walk(body):
+            if method.type != "method_declaration":
+                continue
+            m_mods = _modifiers(method)
+            m_names = _annotation_names(m_mods, src)
+            is_endpoint = any(
+                name.endswith("Mapping") and name[: -len("Mapping")] in ("Get", "Post", "Put", "Delete", "Patch")
+                for name in m_names
+            )
+            if not is_endpoint or "Operation" in m_names or "Hidden" in m_names:
+                continue
+            mapping_line = _line(method)
+            if m_mods is not None:
+                for child in m_mods.children:
+                    if child.type in ("marker_annotation", "annotation"):
+                        name = child.child_by_field_name("name")
+                        if name is not None and _txt(name, src).endswith("Mapping"):
+                            mapping_line = _line(child)
+                            break
+            yield Hit(mapping_line, "J15", "接口方法必标 @Operation(summary)（文档可读，见 java:java-api-doc）")
+
+
+def ast_j16(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J16 AST 版：Pattern.compile 不在 static final 字段声明处（W）。
+
+    沿父链找归属：field_declaration 且 modifiers 含 static final → 豁免；
+    static 初始化块视为静态上下文豁免；方法体/局部变量 → 提醒。
+    """
+    src = text.encode("utf-8")
+    for node in _walk(tree.root_node):
+        if node.type != "method_invocation":
+            continue
+        name = node.child_by_field_name("name")
+        obj = node.child_by_field_name("object")
+        if name is None or obj is None:
+            continue
+        if _txt(name, src) != "compile" or _txt(obj, src) != "Pattern":
+            continue
+        exempt = False
+        parent = node.parent
+        while parent is not None:
+            if parent.type == "field_declaration":
+                mods = _modifiers(parent)
+                mods_text = _txt(mods, src) if mods is not None else ""
+                exempt = bool(re.search(r"\bstatic\b", mods_text) and re.search(r"\bfinal\b", mods_text))
+                break
+            if parent.type == "static_initializer":
+                exempt = True  # 静态初始化块：进程内编译一次，静态上下文
+                break
+            if parent.type in ("method_declaration", "constructor_declaration"):
+                break
+            parent = parent.parent
+        if not exempt:
+            yield Hit(_line(node), "J16", "Pattern.compile 建议提为 private static final 预编译（见 java:java-performance-coding P33）", "W")
+
+
+def ast_j18(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J18 AST 版：for/while/do 循环体内字符串 `+` 拼接赋值（W）。
+
+    循环体由 body 字段精确圈定（lambda/匿名类嵌套不再是盲区）；`+=` 右侧含字符串字面量，
+    或 `=` 右侧为含自身变量与字符串字面量的 `+` 拼接。档位仍 W：存量面大，提 B 会存量误伤。
+    """
+    src = text.encode("utf-8")
+    seen: set[int] = set()
+    for node in _walk(tree.root_node):
+        if node.type not in ("for_statement", "enhanced_for_statement", "while_statement", "do_statement"):
+            continue
+        body = node.child_by_field_name("body")
+        if body is None:
+            continue
+        for n in _walk(body):
+            if n.type != "assignment_expression":
+                continue
+            op = n.child_by_field_name("operator")
+            left = n.child_by_field_name("left")
+            right = n.child_by_field_name("right")
+            if op is None or left is None or right is None:
+                continue
+            op_text = _txt(op, src)
+            hit = False
+            if op_text == "+=":
+                hit = _contains_string_literal(right)
+            elif op_text == "=":
+                left_text = _txt(left, src)
+                for n2 in _walk(right):
+                    if n2.type != "binary_expression":
+                        continue
+                    op2 = n2.child_by_field_name("operator")
+                    if op2 is None or _txt(op2, src) != "+":
+                        continue
+                    operands = [
+                        _txt(c, src)
+                        for c in _walk(n2)
+                        if c.type in ("identifier", "field_access")
+                    ]
+                    if left_text in operands and _contains_string_literal(n2):
+                        hit = True
+                        break
+            line = _line(n)
+            if hit and line not in seen:
+                seen.add(line)
+                yield Hit(line, "J18", "循环内字符串拼接建议用 StringBuilder（见 java:java-performance-coding P03）", "W")
+
+
+def ast_j19(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J19 AST 版：控制流嵌套 ≥5 层提醒（W）。
+
+    深度由祖先链精确计数（严格控制流祖先 ≥4 即第 5 层起）；lambda/匿名类体不计控制层
+    （原缩进列数启发式的「非 4 空格缩进漏判 / lambda 抬深」两病根消除）。档位仍 W：5 层
+    阈值本身是风格约定，非确定性错误。
+    """
+    for node in _walk(tree.root_node):
+        if node.type not in CONTROL_FLOW_TYPES:
+            continue
+        depth = 0
+        parent = node.parent
+        while parent is not None:
+            if parent.type in CONTROL_FLOW_TYPES:
+                depth += 1
+            parent = parent.parent
+        if depth >= 4:
+            yield Hit(_line(node), "J19", "控制流嵌套 ≥5 层：建议卫语句/提取降维/表驱动/状态机显式化（见 control-flow.md）", "W")
+
+
+def ast_j20(path: Path, tree, text: str) -> Iterable[Hit]:
+    """J20 AST 版：else-if 链 ≥5 分支提醒（W）。
+
+    链由 alternative 字段精确跟随（`} else if` 与 Allman 收尾两种书写都归一条链；
+    `else { if }` 块包裹不算链——原行拼接启发式的归属误判消除）。档位仍 W：阈值约定。
+    """
+    src = text.encode("utf-8")
+    for node in _walk(tree.root_node):
+        if node.type != "if_statement":
+            continue
+        parent = node.parent
+        in_chain = False
+        while parent is not None:
+            if parent.type == "if_statement":
+                alt = parent.child_by_field_name("alternative")
+                if alt is node:
+                    in_chain = True
+                break
+            if parent.type in ("block", "parenthesized_expression", "expression_statement"):
+                parent = parent.parent
+                continue
+            break
+        if in_chain:
+            continue  # 链中节点由链头统一计数，防重复报
+        chain = 1
+        current = node
+        while True:
+            alt = current.child_by_field_name("alternative")
+            if alt is None or alt.type != "if_statement":
+                break
+            current = alt
+            chain += 1
+            if chain >= 5:
+                yield Hit(_line(current), "J20", "else-if 链 ≥5 分支：建议表驱动/Set 查表替代（见 control-flow.md 手法三）", "W")
 
 
 # ---------------------------------------------------------------------------
@@ -569,18 +860,18 @@ RULES: tuple[Rule, ...] = (
     Rule("java-hutool-import", "J03", "B", (".java",), rule_j03),
     Rule("java-print-stack-trace", "J04", "B", (".java",), rule_j04),
     Rule("java-system-out", "J05", "B", (".java",), rule_j05),
-    Rule("java-log-string-concat", "J06", "B", (".java",), rule_j06),
+    Rule("java-log-string-concat", "J06", "B", (".java",), rule_j06, ast_check=ast_j06),
     Rule("java-save-or-update", "J08", "B", (".java",), rule_j08),
     Rule("java-single-line-javadoc", "J09", "B", (".java",), rule_j09),
     Rule("java-trailing-comment", "J10", "B", (".java",), rule_j10),
-    Rule("java-class-level-validated", "J11", "B", (".java",), rule_j11),
+    Rule("java-class-level-validated", "J11", "B", (".java",), rule_j11, ast_check=ast_j11),
     Rule("java-dto-abbreviated-name", "J12", "B", (".java",), rule_j12),
     Rule("java-collection-list-suffix", "J13", "B", (".java",), rule_j13),
     Rule("java-handwritten-validation", "J14", "B", (".java",), rule_j14),
-    Rule("java-controller-doc", "J15", "B", (".java",), rule_j15),
-    Rule("java-pattern-compile-static", "J16", "W", (".java",), rule_j16),
+    Rule("java-controller-doc", "J15", "B", (".java",), rule_j15, ast_check=ast_j15),
+    Rule("java-pattern-compile-static", "J16", "W", (".java",), rule_j16, ast_check=ast_j16),
     Rule("java-simple-date-format", "J17", "W", (".java",), rule_j17),
-    Rule("java-loop-string-concat", "J18", "W", (".java",), rule_j18),
-    Rule("java-deep-nesting", "J19", "W", (".java",), rule_j19),
-    Rule("java-else-if-chain", "J20", "W", (".java",), rule_j20),
+    Rule("java-loop-string-concat", "J18", "W", (".java",), rule_j18, ast_check=ast_j18),
+    Rule("java-deep-nesting", "J19", "W", (".java",), rule_j19, ast_check=ast_j19),
+    Rule("java-else-if-chain", "J20", "W", (".java",), rule_j20, ast_check=ast_j20),
 )
