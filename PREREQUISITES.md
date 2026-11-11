@@ -34,7 +34,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
-| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0 |
+| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0；`doctor env`（环境与配置载体体检）需 ≥ 0.13.0 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -110,6 +110,15 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **AST 精查随 CLI 打包**：`nexusops-rules` 内置 web-tree-sitter WASM（java/python 语法），J06/J11/J15/J16/J18/J19/J20 与 pytest AST 规则无需单独安装；解析失败自动回退正则（只少进不退）。
 
 ## 10. 一键体检
+
+首选 CLI 体检（确定性、毫秒级；覆盖二进制 / node 基线 / 私有载体跟踪 / .gitignore / 模板 / mcp example，需 CLI ≥ 0.13.0）：
+
+```bash
+nexusops-rules doctor env --bin curl,uv,uvx,java,mvn,docker,mysql,antd,chrome-devtools,code-review-graph,playwright-cli
+nexusops-rules metrics doctor   # 质量度量三库（crapper/mutator/dryer）
+```
+
+CLI 未装时手工核对：
 
 ```bash
 git --version; curl --version | head -1
