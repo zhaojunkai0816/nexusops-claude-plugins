@@ -20,17 +20,21 @@
   未纳管    扫描范围内缺协议字段的 md：只计数 + 列样例（推动纳管，不算过期）
 
 用法：
-  python3 doc_drift.py [--repo <项目根>] [--docs-root docs] [--base <ref>] [--json]
+  python3 doc_drift.py [--repo <项目根>] [--docs-root docs] [--base <ref>]
+                       [--exclude <glob> ...] [--report-unmanaged] [--json]
 
   --repo       项目根（默认 cwd）
   --docs-root  扫描根，相对 --repo（默认 docs，递归 **/*.md）
   --base       统一比对基线 ref（默认逐篇用各自 anchor_commit；间接影响取全部
                锚点中最早者做基线，一次 detect-changes 覆盖所有窗口）
+  --exclude    排除路径（可重复，glob 相对项目根，如 'references/claude/**'）；
+               用于跳过 vendor 快照/第三方资料目录
+  --report-unmanaged  列出未纳管清单（默认只报计数；成熟仓未纳管多时避免刷屏）
   --json       输出 JSON（机器消费；默认人读文本）
 
 出参（--json）：{"repo","base_mode","compared","scanned","stale":[{doc,file,
 git_status,suggestion,confirmed}],"indirect":[{doc,file}],"invalid_anchor":
-[{doc,anchor}],"unmanaged":{"count","samples"},"notes":[...]}
+[{doc,anchor,"reason"}],"unmanaged":{"count","reported","samples"},"notes":[...]}
 默认人读文本：过期（直接命中）/ 可能过期（间接）/ 锚点失效 / 未纳管 / 汇总。
 
 退出码：0 = 成功（有无过期发现都算成功）；1 = 自身运行错误（非 git 仓、git
@@ -39,6 +43,7 @@ git_status,suggestion,confirmed}],"indirect":[{doc,file}],"invalid_anchor":
 """
 
 import argparse
+import fnmatch
 import json
 import os
 import shutil
@@ -165,11 +170,19 @@ def _scan_docs(root):
     return sorted(found)
 
 
-def _doc_entries(repo, docs_root):
+def _excluded(rel, patterns):
+    """rel 是否命中任一排除 glob（相对项目根）。"""
+    return any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(rel + "/", pat)
+               for pat in patterns)
+
+
+def _doc_entries(repo, docs_root, excludes):
     """读全部候选文档 → {path: entry}；entry 含协议字段与解析异常标记。"""
     entries = {}
     for full in _scan_docs(os.path.join(repo, docs_root)):
         rel = _norm(os.path.relpath(full, repo))
+        if _excluded(rel, excludes):
+            continue
         try:
             with open(full, encoding="utf-8", errors="replace") as fh:
                 meta = _parse_frontmatter(fh.read())
@@ -214,6 +227,10 @@ def main():
     parser.add_argument("--repo", default=os.getcwd(), help="项目根（默认 cwd）")
     parser.add_argument("--docs-root", default="docs", help="扫描根（默认 docs）")
     parser.add_argument("--base", default=None, help="统一比对基线 ref（默认逐篇 anchor_commit）")
+    parser.add_argument("--exclude", action="append", default=[],
+                        help="排除路径 glob（可重复，相对项目根，如 'references/claude/**'）")
+    parser.add_argument("--report-unmanaged", action="store_true",
+                        help="列出未纳管清单（默认只报计数）")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     args = parser.parse_args()
 
@@ -224,7 +241,7 @@ def main():
         print(f"doc_drift: {repo} 不是 git 仓库（{err.strip()}）", file=sys.stderr)
         return 1
 
-    entries = _doc_entries(repo, docs_root)
+    entries = _doc_entries(repo, docs_root, args.exclude)
     managed = {d: e for d, e in entries.items() if e["sources"]}
     notes = []
 
@@ -292,7 +309,8 @@ def main():
         "indirect": indirect,
         "invalid_anchor": invalid,
         "unmanaged": {"count": len(unmanaged),
-                      "samples": unmanaged[:_TEXT_SAMPLE_CAP]},
+                      "reported": args.report_unmanaged,
+                      "samples": unmanaged[:_TEXT_SAMPLE_CAP] if args.report_unmanaged else []},
         "notes": notes,
     }
 
@@ -315,9 +333,13 @@ def main():
         for s in invalid:
             print(f"  {s['doc']}  anchor={s['anchor'] or '（未设）'}  {s['reason']}")
     if unmanaged:
-        print(f"\n== 未纳管（{len(unmanaged)} 篇缺 source_files，样例 ≤{_TEXT_SAMPLE_CAP}）==")
-        for doc in unmanaged[:_TEXT_SAMPLE_CAP]:
-            print(f"  {doc}")
+        if args.report_unmanaged:
+            print(f"\n== 未纳管（{len(unmanaged)} 篇缺 source_files，样例 ≤{_TEXT_SAMPLE_CAP}）==")
+            for doc in unmanaged[:_TEXT_SAMPLE_CAP]:
+                print(f"  {doc}")
+        else:
+            print(f"\n[注] 另有 {len(unmanaged)} 篇文档未纳管（未挂 source_files）；"
+                  "如需清单加 --report-unmanaged")
     if not (stale or indirect or invalid or unmanaged):
         print("\n无过期发现；扫描范围暂无纳管文档。")
     for n in notes:

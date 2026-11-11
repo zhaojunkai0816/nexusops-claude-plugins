@@ -124,7 +124,7 @@ docs/<dir>/
 ## 8. 保鲜与废弃
 
 - **废弃不删除**：知识文档过期 → 文头状态改 `deprecated`（或注明被哪篇取代），**不删**——过期知识比没知识更害人，标出来让 AI 知道它已失效；删除只发生在确无历史价值时（人工决定）。
-- **漂移检测（保鲜协议工具端）**：`scripts/doc_drift.py`（ainmm 插件根相对路径）读各文档 `source_files` + `anchor_commit`，对锚点以来的代码变更做两级比对——直接命中（source_files 在 `anchor..HEAD` 有 M/D/R/A/C）+ 间接影响（`code-review-graph detect-changes` 波及集与依赖面相交，弱信号；CLI/图谱不可用则跳过并在 notes 注明，不报错），另报锚点问题与未纳管清单。`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中 → 提示人工复核，确认态保护照旧、不自动改写。调用：`python3 <ainmm插件根>/scripts/doc_drift.py --repo <项目根> [--docs-root docs] [--base <ref>] [--json]`；出参：过期（直接命中）/ 可能过期（间接）/ 锚点问题 / 未纳管清单 + 汇总，人读文本或 `--json`；退出码 0=成功（无发现也算成功）、非 0=运行错误。
+- **漂移检测（保鲜协议工具端）**：`scripts/doc_drift.py`（ainmm 插件根相对路径）读各文档 `source_files` + `anchor_commit`，对锚点以来的代码变更做两级比对——直接命中（source_files 在 `anchor..HEAD` 有 M/D/R/A/C）+ 间接影响（`code-review-graph detect-changes` 波及集与依赖面相交，弱信号；CLI/图谱不可用则跳过并在 notes 注明，不报错），另报锚点问题与未纳管清单。`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中 → 提示人工复核，确认态保护照旧、不自动改写。调用：`python3 <ainmm插件根>/scripts/doc_drift.py --repo <项目根> [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--json]`；出参：过期（直接命中）/ 可能过期（间接）/ 锚点问题 / 未纳管计数（`--report-unmanaged` 才列清单，成熟仓避免刷屏）+ 汇总，人读文本或 `--json`；退出码 0=成功（无发现也算成功）、非 0=运行错误。vendor 快照/第三方资料目录用 `--exclude 'docs/references/claude/**'` 等跳过（glob 相对项目根）。
 - **时效对账**（`/ainmm:update` 执行）：知识地图 ↔ 实际目录一致性；frontmatter `confirmed` 日期久远且关联代码近期大改的文档 → 提示人工复核，不自动改写；文头元数据行缺失/不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示（判定清单见 `ainmm:update` 入口 skill 本体「docs」节）。
 - **下沉与上浮**：某类知识 ≥3 次被引用/踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）；AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
 - **技术债台账**：按第 9 节对账——复审到期、偿还证据、代码标记与台账行一对一。
