@@ -42,5 +42,3 @@ plugins/*/evals/results/
 # 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)
 .githooks/post-commit
 
-# hook 运行状态落盘（本机文件，lint/gate hook 写，直接查看）
-.claude/hook-status/

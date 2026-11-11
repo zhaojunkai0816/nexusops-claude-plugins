@@ -35,7 +35,7 @@
 
 ## 提交纪律门禁（hook）
 
-PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/commit-gate.py`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账行（无账 = 隐藏债，返工）；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer（Co-Authored-By Claude/AI、Generated with …、🤖）禁入提交信息；⑤`target|dist|build|node_modules|__pycache/` 段仅 additionalContext 提醒（库项目可能故意提交构建物）。命中 → `permissionDecision: deny` + 逐项规则 ID（`gate-*`）。基础设施异常按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（project.local，open 默认静默放行 / strict deny）。状态落 `.claude/hook-status/agile-dev-commit-gate.json`（文件名含插件与 hook，本机文件建议项目 gitignore，直接查看）。
+PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账行；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer 禁入提交信息（含自动注入剥离）；⑤`target|dist|build|node_modules|__pycache/` 段仅提醒。命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 
 ## 16 个角色
 

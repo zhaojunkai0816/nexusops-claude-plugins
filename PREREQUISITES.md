@@ -34,6 +34,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
+| **nexusops-rules**（lint / 提交守卫 / 项目规范，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict） |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -106,7 +107,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **架构图渲染**（diagramming 插件可选；architecture 依赖它出图）：`graphviz`（`brew install graphviz`）用于 DOT → SVG/PNG；`structurizr-cli` 用于 Structurizr DSL 校验/导出。两者未装不影响交付——图源文件照常落盘，缺失时如实说明即可。
 - **uml-viewer**（第四库）：动态 UML 可视化，需 Clojure CLI + Java 21+；不进交付链，需要看图再装。
 - **外部 skill 依赖**（agile-dev 可选增强）：见 [plugins/agile-dev/README.md](plugins/agile-dev/README.md)「可选外部 skill 依赖」。
-- **lint AST 精查**（java 插件可选增强，探测后取用）：`pip install tree-sitter tree-sitter-java`——装了则 java lint hook 的 J06/J11/J15/J16/J18/J19/J20 七条走语法树精查（跨行拼接/嵌套深度/注解归属精确判定，正则启发式误报清零）；**未装不阻塞**，自动回退现有正则路径，行为只少进不退。autotest 插件的 AST 深化用 Python stdlib `ast`，零依赖无需安装。
+- **AST 精查随 CLI 打包**：`nexusops-rules` 内置 web-tree-sitter WASM（java/python 语法），J06/J11/J15/J16/J18/J19/J20 与 pytest AST 规则无需单独安装；解析失败自动回退正则（只少进不退）。
 
 ## 10. 一键体检
 

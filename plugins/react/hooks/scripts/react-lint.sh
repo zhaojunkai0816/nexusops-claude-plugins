@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# react-lint.sh —— react lint CLI 入口。
+# react-lint.sh —— react lint 手动 CLI 入口（规则实现在 nexusops-rules CLI）。
 #
-# 只做解释器解析链 + exec Python 引擎；规则、作用域、档位、输出与退出码全在 lint.py。
-# 退出码：0=干净或仅 W 提醒；1=有 B 红线。
+# 用法：bash react-lint.sh <file|dir>...
+# 退出码：0=干净或仅 W 提醒；1=有 B 红线或 CLI 不可用。
 set -uo pipefail
-dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
-py=""
-for cand in python3 python py; do
-  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
-    py="$cand"
-    break
-  fi
-done
-[ -n "$py" ] || exit 0
-export PYTHONIOENCODING=utf-8
-exec "$py" "${dir}/lint.py" --cli "$@"
+bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+if ! command -v "$bin" >/dev/null 2>&1; then
+  echo "nexusops-rules CLI 不可用：按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN" >&2
+  exit 1
+fi
+exec "$bin" lint --stack react "$@"

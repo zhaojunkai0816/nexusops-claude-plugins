@@ -18,8 +18,7 @@
 
 **多环境**：三层载体——环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`；八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验；环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip；受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。完整规则见 `pytest-api-autotest` 的 environment-config reference。
 
-**PostToolUse lint hook**（Edit/Write 落盘 `.py` 自动查 13 条机械规则，全部 B 红线；**P01/P02/P03/P08/P11/P13 六条走 Python stdlib `ast` 语法树判定**（注解完备性/裸 assert 全量精确，跨行调用/括号跨行基类不再漏报），零外部依赖；规则是 `hooks/scripts/lint.py` 里的 `rule_*` 函数，新增规则 = 加函数 + `RULES` 一行，不再一规则一 shell 文件。依赖 python3/python/py 任一在 PATH——解释器解析链；**Claude Code 与 ZCode 共用同一 `PostToolUse`**：Claude 侧红线 exit 2 + stderr 强反馈，ZCode 侧降级 `additionalContext`（其 PostToolUse 无 exit 2 语义，检查结果不丢）。**格式化/通用 lint 归 L2 项目门禁（uv + ruff + pytest），本 hook 只做项目约定；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3 周期跑）**，分层见 [docs/references/lint-rules.md](../../docs/references/lint-rules.md)。hook 失败静默 exit 0）：
-- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/pytest-stop-review.py`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 B 红线 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 W → additionalContext。每次 hook 运行原子写状态 `.claude/hook-status/autotest-post-lint.json` / `autotest-stop-review.json`（文件名含插件与 hook，本机文件建议项目 gitignore，直接查看）。`PYTEST_LINT_FAILURE_MODE=open|strict`（project.local，默认 open=引擎基础设施异常静默放行；strict 给明确原因后按工具语义拦截；**命中规则的拦截不受此开关影响**）。生成物 `.min.js/.min.css/.map` 不审。
+**PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则；Node 适配器调 **`nexusops-rules` CLI**（栈 `pytest`，规则实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；轮次收尾复查未提交改动（B → `decision: block` 一次）。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。**格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3）**。规则总表 `nexusops-rules list --stack pytest`）：
 
 | 规则 ID | 码 | 规则 | 档 |
 | --- | --- | --- | --- |
@@ -37,9 +36,9 @@
 | pytest-faker-direct-import | P12 | Factory 层直接 import faker（须走项目 Fake 封装） | B |
 | pytest-raw-assert | P13 | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | B |
 
-规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；实现见 `hooks/scripts/lint.py` 的 `rule_p*` 函数与 `RULES` 注册表；全量登记见 [docs/references/lint-rules.md](../../docs/references/lint-rules.md)。短码 Pxx 只作插件内索引。
+规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；实现在 CLI 仓 `src/rules/pytest/rules.ts`，台账见 CLI 仓 `docs/rules/pytest/`（4 份分类台账）。短码 Pxx 只作插件内索引。
 
-档位判据：本插件全部规则为 **B 红线**（exit 2 反馈给 Claude 即时修复，非阻塞）；W 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`bash <插件目录>/hooks/scripts/pytest-lint.sh <file.py|dir>`（退出码 0=干净、1=有 B 红线）。
+档位判据：本插件全部规则为 **B 红线**（exit 2 反馈给 Claude 即时修复，非阻塞）；W 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`nexusops-rules lint --stack pytest <file.py|dir>`（退出码 0=干净、1=有 B 红线）。
 
 ### 2. Playwright UI 自动化（playwright-ui-autotest + with_server.py）
 
@@ -111,7 +110,7 @@ plugins/autotest/
 ├── hooks/
 │   ├── hooks.json                   # mod（modules）+ PostToolUse lint hook 合并注册
 │   ├── register.ts                  # mod：覆盖率驾驶舱 /jacoco-loop
-│   └── scripts/                     # pytest lint：lint.py（引擎 + 13 条规则）+ 两个薄 sh 入口（CLI / PostToolUse hook）
+│   └── scripts/                     # python 适配器：autotest-cli-hook.mjs（协议互译，规则在 nexusops-rules CLI）+ 薄 sh 入口
 ├── tests/register.test.ts           # mod 测试（claude plugin test）
 ├── tsconfig.json                    # mod 类型检查基座
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）

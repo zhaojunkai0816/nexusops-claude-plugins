@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# vue-stop-review.sh —— vue Stop 收尾复查 hook 入口（Claude Code / ZCode 共用）。
+# vue-stop-review.sh —— vue Stop 收尾复查入口（Claude Code / ZCode 共用）。
 #
-# 只做解释器解析链 + exec Python 复查器；stdin JSON、循环护栏、block 协议全在 vue-stop-review.py。
-# 复查器自身失败静默 exit 0（复查不做硬拦，绝不锁死会话）。
+# 只做解释器解析链 + exec Node 适配器；宿主协议互译与 CLI 调用全在 vue-cli-hook.mjs。
+# project.local 提供 VUE_LINT_FAILURE_MODE 等机器私有配置；Node 缺失静默 exit 0（失败静默红线）。
 set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
-py=""
-for cand in python3 python py; do
+root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
+if [ -f "$root_dir/project.local" ]; then
+  set -a
+  . "$root_dir/project.local" 2>/dev/null || true
+  set +a
+fi
+node_bin=""
+for cand in node node.exe; do
   if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
-    py="$cand"
+    node_bin="$cand"
     break
   fi
 done
-[ -n "$py" ] || exit 0
-export PYTHONIOENCODING=utf-8
-exec "$py" "${dir}/vue-stop-review.py"
+[ -n "$node_bin" ] || exit 0
+exec "$node_bin" "${dir}/vue-cli-hook.mjs" stop
