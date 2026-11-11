@@ -32,7 +32,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ### 4. 收尾
 
 - 新落盘文档同步 `docs/README.md` 索引行与知识地图（命中既有段时）；模块卡同步 `docs/modules/_index.yaml`。
-- 文档较多时跑一次 `python3 <ainmm插件根>/scripts/doc_drift.py --repo <项目根>` 给用户看保鲜现状（可选）。
+- 文档较多时跑一次 `nexusops-rules docs drift --repo <项目根>`（≥ 0.14.0）给用户看保鲜现状（可选）。
 
 ## 红线
 

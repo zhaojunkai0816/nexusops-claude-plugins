@@ -1,0 +1,21 @@
+# ainmm 知识库配置（工具中立，项目级；真相源 ainmm:ainmm-knowledge 的 knowledge-methodology.md）
+# 本文件只含团队共享的索引文案与排除规则，无机器私有值——.claude/*.yaml 默认 gitignore，此处显式跟踪（git add -f）
+# enabled: false / 文件缺失 → CLI 的 docs index / docs drift 相关项目配置静默跳过
+enabled: true
+
+# docs index 项目专属文案：组描述覆盖、组下固定行、references 白名单
+# （缺省用 CLI 内置的 ainmm 标准七组描述；本仓只在 references 组有 vendor 快照固定行）
+index:
+  references_whitelist:
+    - methodology-sources.md
+  dir_lines:
+    references:
+      - "  - [claude/](references/claude/) —— Claude Code 官方文档 vendor 快照（本地参考，git 跟踪）"
+      - "  - [ZCode 插件规范](references/zcode-plugins/hooks.md) —— ZCode hooks/plugin/skill/subagent 规范（跨工具 hook 兼容依据）"
+      - "  - [lint 规则全量登记表](references/lint-rules.md) —— 各插件机械 lint 规则唯一检索入口：全局规则 ID、档位、作用域、实现函数、规则文档"
+
+# docs drift 默认排除（vendor 快照/第三方资料目录不参与保鲜检测）
+freshness:
+  exclude:
+    - "references/claude/**"
+    - "references/zcode-plugins/**"
