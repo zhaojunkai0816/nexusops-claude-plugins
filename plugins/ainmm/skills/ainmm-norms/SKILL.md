@@ -43,7 +43,7 @@ user-invocable: false
 
 ## 版本管理（正交模块，非本 skill 核心）
 
-版本方法与 Gate0 版本门禁脚本是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 compute-release.py；Gate0 脚本 check-version-freeze.sh / check-version-bump.sh / check-pom-version-sync.sh）。本 skill 只保留与版本无关的 **AI 署名门禁**（commit-msg 剥离 AI trailer，默认装），脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh)。
+版本方法与 Gate0 版本门禁是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 `nexusops-rules version plan`；Gate0 `nexusops-rules version check`：freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh）。本 skill 只保留与版本无关的 **AI 署名门禁**（commit-msg 剥离 AI trailer，默认装）与 **提交门禁**（pre-commit 调 `nexusops-rules commit`），脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)。
 
 ## Known Bad Patterns（AI 易踩陷阱）
 

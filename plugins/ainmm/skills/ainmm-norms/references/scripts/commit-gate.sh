@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# 提交门禁薄入口（pre-commit）：规则实现在 nexusops-rules CLI（`commit` 单一命令）。
+# 缺省跑「凭据 G01–G12 + 提交纪律 G13–G16」（扫暂存区）——敏感信息禁令的 staged-diff 面由 G01–G12 兜底，
+# 注释行一并命中；提交信息面由 commit-msg 的 check-ai-signature.sh（`commit --message-file`）覆盖。
+# CLI 缺失时如实提示并放行（不因工具缺失卡住提交；按 PREREQUISITES.md 安装）。
+#
+# 接入方式：
+#   前端（husky 管理）：.husky/pre-commit 加 `bash scripts/commit-gate.sh`
+#   无 npm 仓库：.git/hooks/pre-commit 追加一行 `bash scripts/commit-gate.sh`
+#
+# 用法: commit-gate.sh（无参数；strict 拦截语义见 CLI --failure-mode）
+set -uo pipefail
+bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+if ! command -v "$bin" >/dev/null 2>&1; then
+  echo "⚠ nexusops-rules CLI 不可用，提交门禁已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+  exit 0
+fi
+exec "$bin" commit
