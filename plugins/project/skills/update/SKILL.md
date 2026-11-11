@@ -24,7 +24,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 4. **确认后补齐**：缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
 5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
-6. **质量度量 CLI 检查（条件步，机器级）**：项目要跑测试质量度量 / 补测时，对账 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 shell env 或项目 `project.local` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库齐备——缺则 `git clone https://gitee.com/nexusops/<name>` 补齐（**mutator 必须与 crapper 同级**；网络不通记报告不阻塞），并确认项目 `.gitignore` 含 `.metrics/`。布局细节查 `autotest:quality-metrics`；已装齐则跳过（幂等）。
+6. **质量度量 CLI 检查（条件步，机器级）**：项目要跑测试质量度量 / 补测时，跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 shell env 或项目 `project.local` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`；`[MISS]` 按报告给的 clone 命令补齐（网络不通记报告不阻塞）。CLI 未安装时按 `autotest:quality-metrics` 第一节手工核对；已装齐则跳过（幂等）。
 7. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
 
 ## 版本基线迁移矩阵

@@ -36,6 +36,14 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"   # 必须�
 **已装探测（审查/补测开始时跑一次）**：
 
 ```bash
+[[ -f project.local ]] && { set -a; . ./project.local; set +a; }   # 项目级 QUALITY_TOOLS_DIR 收口
+nexusops-rules metrics doctor   # 三库 + mutator/crapper 同级 + .metrics/ 忽略，一次报告（需 CLI ≥ 0.11.0）
+```
+
+- 报告 `[MISS]` → 按上方安装命令补齐；`[INFO]` 只是覆盖率/快照提示，不阻塞。
+- CLI 未安装时手工核对：
+
+```bash
 TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"
 for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t installed" || echo "$t missing"; done
 ```
