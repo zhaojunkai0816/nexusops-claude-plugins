@@ -33,6 +33,10 @@
 - **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节（agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘）+ 主会话一手观察；按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / python-developer / react-developer / vue-developer / qa）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。qa 双模式：覆盖核对保持只读产出报告（靠纪律），补测模式落码需 Write（不禁工具）。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
+## 提交纪律门禁（hook）
+
+PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/commit-gate.py`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账行（无账 = 隐藏债，返工）；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer（Co-Authored-By Claude/AI、Generated with …、🤖）禁入提交信息；⑤`target|dist|build|node_modules|__pycache/` 段仅 additionalContext 提醒（库项目可能故意提交构建物）。命中 → `permissionDecision: deny` + 逐项规则 ID（`gate-*`）。基础设施异常按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（project.local，open 默认静默放行 / strict deny）。状态落 `.claude/hook-status/agile-dev-commit-gate.json`（文件名含插件与 hook，本机文件建议项目 gitignore，直接查看）。
+
 ## 16 个角色
 
 | agent | 角色 | 调用 | 干什么 |

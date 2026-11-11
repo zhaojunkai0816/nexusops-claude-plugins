@@ -27,6 +27,8 @@ def main(argv: list[str]) -> int:
 if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv))
+    except SystemExit:
+        raise
     except Exception:
-        # hook 失败静默硬约束：任何未预期异常都不得阻塞或干扰模型。
-        sys.exit(0)
+        # open（默认）：失败静默硬约束，不阻塞模型；strict（project.local opt-in）：给明确原因后拦截。
+        sys.exit(lint_core.infra_fail_exit(PLUGIN_LABEL))

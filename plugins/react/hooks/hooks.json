@@ -9,7 +9,22 @@
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/react-lint-hook.sh\"",
             "timeout": 15,
             "shell": "bash",
-            "onFailure": "continue"
+            "onFailure": "continue",
+            "statusMessage": "react lint 正在检查改动…"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/react-stop-review.sh\"",
+            "timeout": 30,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "react lint 正在复查本轮改动…"
           }
         ]
       }

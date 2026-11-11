@@ -34,7 +34,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 1. **移除退役 MCP 条目**：读 `.mcp.json` / `.mcp.json.example`，删除 `mcpServers` 下的 `antd` / `docker` / `mysql` / `yuque` / `chrome-devtools`（antd/docker/mysql 已改 CLI 型；chrome-devtools 默认不启用、插件层不再注册 MCP；yuque 插件已删除，条目留着只会起无效进程）。**保留** `code-review-graph` 与其他自定义 server；JSON round-trip 校验失败还原不落盘。
 2. **CRG MCP command 去绝对路径**：`mcpServers.code-review-graph.command` 改为 `uvx`；本机 `.mcp.json` 若必须用绝对路径，保持本地不提交，`.mcp.json.example` 必须写 `uvx`。
 3. **旧机器私有配置 → `project.local`**：项目根 `workspace.local` / `workspace.example` / `workspace.local.example` 存在，或旧 `.claude/settings.local.json` 的 `env` 里有**我们约定的 KEY**（`MYSQL_*`、`CRG_UVX_PATH`、`<项目前缀>_*`）→ 逐行解析 `KEY=value`（JSON 用 python3 解析 `env`，只迁上述 KEY，别动用户自己的无关 env），合并进 `project.local`（已有 KEY 不覆盖，冲突列清单）；删除 `workspace.*`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local`。
-4. **生成/刷新模板**：`project.example`（只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；`.gitignore` 排除 `project.local`、`.mcp.json`。
+4. **生成/刷新模板**：`project.example`（只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；`.gitignore` 排除 `project.local`、`.mcp.json`；**`.claude/hook-status/` 忽略行对账**（机械项，自动修）——根仓与分仓库（CRG 配置 yaml `repos` / `project.local` 的 `<前缀>_*_PATH` KEY 声明的仓）逐仓检查 `.gitignore`，缺 `.claude/hook-status/` 行则补（lint/门禁插件的运行状态落盘，落在会话所在仓）。
 5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` 机械改为 `project.local`，`workspace.example` 改为 `project.example`，`.claude/settings.local.json` 的 env 引用改为 `project.local`；绝对路径引用按「路径漂移」节改相对或 KEY。
 6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；`--dry-run` 只看不动。
 
@@ -157,7 +157,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **旧版项目级脚手架残留（重要，残留会双采重复计数）**：项目 `.claude/settings.json` 的 hooks 里有 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来，**用户确认后移除**（插件级 hook 已接管采集）。
 - **settings.json 格式体检**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（2026-08-14 前初始化的项目会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
 - **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
-- **Gate0 门禁脚本漂移**：**已启用版本模块的项目**对账 `scripts/` 下的版本脚本（未启用版本模块的项目跳过——没装不是漂移）：`compute-release.py` 缺失 → 提示补拷（发版推导）；`check-version-freeze.sh` / `check-version-bump.sh` 按项目发版模式只应存在其一（装错或缺失 → 提议切换/补拷，见「发版模式对账」）；`check-pom-version-sync.sh`（Maven 字面布局）按需；已存在脚本与 ainmm 模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）；check-ai-signature.sh（默认装）始终比对；commit-msg hook（`.husky/commit-msg` 或 `.git/hooks/commit-msg`，`core.hooksPath` 已设则看该目录）是否接入 check-ai-signature.sh。
+- **Gate0 门禁脚本漂移**：**已启用版本模块的项目**对账 `scripts/` 下的版本脚本（未启用版本模块的项目跳过——没装不是漂移）：`compute-release.py` 缺失 → 提示补拷（发版推导）；`check-version-freeze.sh` / `check-version-bump.sh` 按项目发版模式只应存在其一（装错或缺失 → 提议切换/补拷，见「发版模式对账」）；`check-pom-version-sync.sh`（Maven 字面布局）按需；已存在脚本与 ainmm 模板比对——插件更新后模板变了 → 提示重拷（用户确认后覆盖）；check-ai-signature.sh（默认装）始终比对；commit-msg hook（`.husky/commit-msg` 或 `.git/hooks/commit-msg`，`core.hooksPath` 已设则看该目录）是否接入 check-ai-signature.sh。**分工边界**：这些项目脚本管「人的提交」；模型侧提交纪律（AI 署名/凭据/DEBT 台账等）由已装插件 hook 零安装兜住，缺项目脚本 ≠ 模型侧裸奔，不重复装配。
 
 ##### 路径漂移（跨 memory / docs / AGENTS.md）
 

@@ -19,6 +19,7 @@
   - `references/web-vuln-testing.md`：七面验证清单（认证会话/注入/XSS/越权/SSRF/文件上传/配置）——每面探针手法、成立判据、误报排除、取证分寸；与 secure-coding-method 的 attack-surface-checklist 攻防对照
   - `references/report-template.md`：报告结构 + 漏洞条目模板 + 定级判据（critical→low）+ 复测纪律（只测原漏洞点+关联面）
 - `agents/pentester.md`：授权渗透测试的执行 agent（`@security:pentester` 独立可调），渗透执行、上线前安全验收、修复后复验
+- `hooks/`：**Git 凭据门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——`git commit` 扫暂存区新增行、`git push` 扫待推送提交（无 upstream 放行并记状态）；确定性高危模式：私钥块 / 凭据赋值（password·secret·token·api_key 等 `[:=] "…"`）/ AWS `AKIA…` / 阿里云 `LTAI…` / JWT / Slack webhook，命中 → `permissionDecision: deny` + 规则 ID（`sec-cred-*`）与文件:行；占位符行（含 `<` / `${` / `os.environ` / `getenv` / `process.env` / `your-` / `xxx` / `CHANGE_ME` / `placeholder` / `example` / `dummy`）豁免。基础设施异常按 `SECURITY_GIT_GATE_FAILURE_MODE`（project.local，open 默认静默放行 / strict deny）。状态落 `.claude/hook-status/security-git-gate.json`（文件名含插件与 hook，本机文件建议项目 gitignore，直接查看）。静态扫描只代表已扫范围证据——无命中不等于无泄露；已入库历史需另行轮换。
 
 ## 分工边界
 

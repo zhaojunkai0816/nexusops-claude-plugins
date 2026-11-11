@@ -31,7 +31,7 @@ color: green
 
 - `autotest:autotest-loop` —— 补测与测试设计的**运行机制（必载必循）**：双链驱动（单元轮 `unit-<id>` / 接口轮 `autotest-<id>` label 口径，勿混账）、测试分层边界（testing-layer-boundaries 两问判据——**每个缺口/新用例先判层**，不区分缺口的来源是 AC 还是覆盖率）、ROI 四区分级排队、验收门防退化（产出侧断言/凑行数三查/mock 剧场判定/变异抽查）、迭代终止四选一。CLI 数据闭环（store/analyze/suggest）归 loop 机制本体执行。
 - `autotest:pytest-api-autotest` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计、AC 覆盖核对、Gate4 质量门。其 references 含 structure-rules（架构+建模+目录）/ assertion-rules（响应+DB 断言）；开发形态的 dev-workflow（四层基建模板+全流程，需求侧/实现侧双入口）与 case-design（四类接口用例模板）是补测落码的操作对照。
-- `product-design:product-design-method`（按需）—— 其 references 含 cases-e2e.md 判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒，缺口处置对照。
+- `product-design:product-design-method`（按需）—— 其 references 含 cases-e2e.md 判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒，缺口处置对照。缺口/结论的表述口径与 `code-review:code-review-method` 的 `reference/findings-evidence-guide.md` 覆盖纪律同源：覆盖不完整显式报「无法下结论」、缺席报 unknown 不报 resolved，不把「没测到」说成「没有问题」。
 - `autotest:pytest-api-autotest`（按需）—— 接口测试开发全流程，含用例设计八步推导法：从后端校验链（jakarta validation + 业务异常 + 错误码）反推正向/负向/边界用例集（「二、设计用例」节 + case-design 四类模板）。有缺口要设计新用例时加载，不凭感觉凑用例。
 - `autotest:playwright-ui-autotest`（按需）—— UI 自动化用例设计与落码方法论（稳健选器、web-first 断言、用例隔离）；补测涉 UI 层时加载。
 - `autotest:pytest-bdd`（按需）—— BDD 业务流程测试方法论（Gherkin 场景 + 适用边界 + step_defs 薄胶水）；补测涉多请求业务流程/BDD e2e 时加载，先过适用边界再定 BDD 形态（负向越权/断言密集场景 pytest 编排更直接，不硬上 BDD）。

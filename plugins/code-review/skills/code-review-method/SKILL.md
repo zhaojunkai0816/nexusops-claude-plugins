@@ -1,6 +1,6 @@
 ---
 name: code-review-method
-description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见、Python 后端审查、FastAPI 代码审查」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话（先读项目 REVIEW.md 审查指引）、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
+description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见、Python 后端审查、FastAPI 代码审查」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话（先读项目 REVIEW.md 审查指引）、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、finding 状态标签与结论纪律（审查结论怎么写、证据不足怎么报、覆盖不完整怎么下结论）、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
 user-invocable: false
 ---
 
@@ -126,9 +126,9 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 **审查报告骨架**（独立审查时按此结构出）：
 
 1. 计数行：`N findings：critical x / important y / suggestion z；pre-existing w 条单列`——零 finding 明说 **nothing to fix**，不凑数。
-2. 分级问题清单：每条证据四要素；同类问题合并报类。
+2. 分级问题清单：每条证据四要素 + 状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive，语义、判定与覆盖纪律见 [findings-evidence-guide.md](reference/findings-evidence-guide.md)）；同类问题合并报类。
 3. pre-existing 单列清单（不计返工）。
-4. 结论（approve / request_changes / block）+ 置信度 + 待验证项（拿不准但影响大的）。
+4. 结论（approve / request_changes / block）+ 置信度 + 待验证项（拿不准但影响大的；覆盖不完整时按 findings-evidence-guide 覆盖纪律显式报「无法对整体下结论」）。
 
 ## 九、重审纪律（收敛控制）
 

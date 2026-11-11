@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/git-gate.sh\"",
+            "timeout": 30,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "security 正在扫描暂存凭据…"
+          }
+        ]
+      }
+    ]
+  }
+}

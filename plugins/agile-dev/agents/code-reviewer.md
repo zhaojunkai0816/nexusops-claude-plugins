@@ -33,7 +33,7 @@ memory: project
 
 执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
 
-- `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。
+- `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。**写报告前读其 `reference/findings-evidence-guide.md`**：每条 finding 带状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive），覆盖不完整显式报「无法下结论」、缺席报 unknown 不报 resolved。
 - `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
 - `autotest:quality-metrics`（按需）—— 度量信号增强：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。先按该 skill 第一节探测三库（crapper/mutator/dryer）——装了则 `crapper --changed` 的 CRAP ≥ 30 函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性；没装则**明确反馈缺少哪个工具**（报名字 + 安装命令），不静默跳过、不凭记忆编造分数。
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备（继承链：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在）、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct）。涉 Java 后端改动时加载。

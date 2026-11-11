@@ -125,3 +125,97 @@ def test_hook_zcode_uses_additional_context_exit_0(tmp_path: Path, monkeypatch, 
     assert lint.run_hook() == 0
     out = capsys.readouterr().out
     assert "hookSpecificOutput" in out and "必须修复" in out and "[pytest-raw-assert]" in out
+
+
+# ---- 借鉴加固回归：生成物排除 / FAILURE_MODE / Stop 收尾复查 ----
+
+
+def test_skip_suffixes_contract(tmp_path: Path) -> None:
+    """锁：SKIP_SUFFIXES 常量在位；.py 源码不受影响照常命中。"""
+    assert lint.SKIP_SUFFIXES == (".min.js", ".min.css", ".map")
+    assert run(tmp_path, "tests/epic_a/api/test_x.py", "def test_x():\n    assert 1 == 1\n")
+    assert lint.run_file(tmp_path / "whatever.min.js") == []
+
+
+def test_infra_fail_open_silent(monkeypatch) -> None:
+    """锁：引擎基础设施异常 open（默认）静默放行。"""
+    monkeypatch.setenv("PYTEST_LINT_FAILURE_MODE", "open")
+    monkeypatch.delenv("ZCODE_PLUGIN_ID", raising=False)
+    monkeypatch.delenv("ZCODE_PLUGIN_ROOT", raising=False)
+    assert lint.infra_fail_exit("autotest") == 0
+
+
+def test_infra_fail_strict_blocks_claude(monkeypatch, capsys) -> None:
+    """锁：strict 模式 Claude Code 侧 exit 2 + 明确原因。"""
+    monkeypatch.setenv("PYTEST_LINT_FAILURE_MODE", "strict")
+    monkeypatch.delenv("ZCODE_PLUGIN_ID", raising=False)
+    monkeypatch.delenv("ZCODE_PLUGIN_ROOT", raising=False)
+    assert lint.infra_fail_exit("autotest") == 2
+    assert "strict" in capsys.readouterr().err
+
+
+def test_infra_fail_strict_zcode_context(monkeypatch, capsys) -> None:
+    """锁：strict 模式 ZCode 侧降级 additionalContext + exit 0。"""
+    monkeypatch.setenv("PYTEST_LINT_FAILURE_MODE", "strict")
+    monkeypatch.setenv("ZCODE_PLUGIN_ID", "zcode-test")
+    assert lint.infra_fail_exit("autotest") == 0
+    assert "additionalContext" in capsys.readouterr().out
+
+
+def _load_stop_review():
+    import importlib.util
+
+    script = Path(__file__).resolve().parents[1] / "hooks" / "scripts" / "pytest-stop-review.py"
+    spec = importlib.util.spec_from_file_location("pytest_stop_review", script)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_stop_review_loop_guard_skips(tmp_path: Path, monkeypatch, capsys) -> None:
+    """锁：stop_hook_active=true 只记状态不再拦（防循环）。"""
+    import io
+    import json as _json
+
+    sr = _load_stop_review()
+    monkeypatch.setattr("sys.stdin", io.StringIO(_json.dumps({"stop_hook_active": True, "cwd": str(tmp_path)})))
+    assert sr.main() == 0
+    assert capsys.readouterr().out == ""
+    doc = _json.loads((tmp_path / ".claude" / "hook-status" / "autotest-stop-review.json").read_text(encoding="utf-8"))
+    assert doc["outcome"] == "skipped-loop-guard"
+
+
+def test_stop_review_blocks_red_lines(tmp_path: Path, monkeypatch, capsys) -> None:
+    """锁：未提交改动有 B 红线 → decision block + 状态 blocked。"""
+    import io
+    import json as _json
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    test_file = tmp_path / "tests" / "epic_a" / "api" / "test_x.py"
+    test_file.parent.mkdir(parents=True)
+    test_file.write_text("def test_x():\n    assert 1 == 1\n", encoding="utf-8")
+    sr = _load_stop_review()
+    monkeypatch.setattr("sys.stdin", io.StringIO(_json.dumps({"stop_hook_active": False, "cwd": str(tmp_path)})))
+    assert sr.main() == 0
+    out = capsys.readouterr().out
+    assert '"decision": "block"' in out and "收尾复查" in out
+    doc = _json.loads((tmp_path / ".claude" / "hook-status" / "autotest-stop-review.json").read_text(encoding="utf-8"))
+    assert doc["outcome"] == "blocked" and doc["red"] >= 1
+
+
+def test_stop_review_silent_when_clean(tmp_path: Path, monkeypatch, capsys) -> None:
+    """锁：工作区干净 → 静默 + 状态 clean。"""
+    import io
+    import json as _json
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    sr = _load_stop_review()
+    monkeypatch.setattr("sys.stdin", io.StringIO(_json.dumps({"cwd": str(tmp_path)})))
+    assert sr.main() == 0
+    assert capsys.readouterr().out == ""
+    doc = _json.loads((tmp_path / ".claude" / "hook-status" / "autotest-stop-review.json").read_text(encoding="utf-8"))
+    assert doc["outcome"] == "clean"

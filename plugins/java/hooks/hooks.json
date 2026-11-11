@@ -9,7 +9,22 @@
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/java-lint-hook.sh\"",
             "shell": "bash",
             "onFailure": "continue",
-            "timeout": 15
+            "timeout": 15,
+            "statusMessage": "java lint 正在检查改动…"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/java-stop-review.sh\"",
+            "shell": "bash",
+            "onFailure": "continue",
+            "timeout": 30,
+            "statusMessage": "java lint 正在复查本轮改动…"
           }
         ]
       }

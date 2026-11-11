@@ -7,6 +7,7 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 - **skills/**：react-coding-method（+ react-pitfalls / react-gates reference）；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制。语义类规范（组件拆分、状态选型、性能、目录组织（pages/ + 共享层）……）靠 skill。
 - **每批性能影响评估（硬约束）**：react-coding-method 的「性能影响评估」节——重渲染放大 / 列表与数据规模 / 请求瀑布 / 包体积四问必做并留结论；判定为「有」加载 `vercel-react-best-practices:react-best-practices` 逐条对照。量化验证（Lighthouse CI / bundle / React Profiler）查 `performance:web-performance-testing`。
 - **hooks/**：PostToolUse lint——Edit/Write 落盘 `.tsx` / `.ts` / `.css` 后自动跑机械可查的死规则：B 红线把清单反馈给 Claude 即时修复（exit 2，非阻塞，编辑已落盘），W 提醒经 `additionalContext` 注入。规则在 `hooks/scripts/lint.py`（Python 引擎 + `RULES` 注册表），依赖 python3/python/py 解析链；**Claude Code 与 ZCode 共用 PostToolUse**（ZCode 侧红线降级 additionalContext，检查结果不丢）。**格式化/通用 lint 归 L2 项目门禁（eslint + prettier + eslint-plugin-jsdoc）；本 hook 只做项目约定与快速投影；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3 周期跑）**，分层见 [docs/references/lint-rules.md](../../docs/references/lint-rules.md)。
+- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/react-stop-review.py`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 B 红线 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 W → additionalContext。每次 hook 运行原子写状态 `.claude/hook-status/react-post-lint.json` / `react-stop-review.json`（文件名含插件与 hook，本机文件建议项目 gitignore，直接查看）。`REACT_LINT_FAILURE_MODE=open|strict`（project.local，默认 open=引擎基础设施异常静默放行；strict 给明确原因后按工具语义拦截；**命中规则的拦截不受此开关影响**）。生成物 `.min.js/.min.css/.map` 不审。
 
 ## lint 规则（lint.py 注册表）
 

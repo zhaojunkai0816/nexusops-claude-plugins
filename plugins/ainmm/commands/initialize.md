@@ -60,6 +60,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **KEY 前缀推导**：项目名第一段 kebab → SCREAMING_SNAKE（例 `bosssoft-devops-workspace` → `BOSSSOFT_`），写入装配方案回显（用户可改；改模板同步）。
 - **收集信号**：① 署名——检测到 comment-gate 栈（Java `@author` / 前端·Python 注释门）或项目文档有署名习惯 → `<前缀>_DOC_AUTHOR`；② 仓外参考仓——2.5 CRG/工作区信号发现 workspace 之外的协作仓 → `<前缀>_<REPO 半词大写>_PATH`；③ 数据库/服务连接信息 → `MYSQL_*` 等（按项目实际）；④ 项目已有 `project.local` → 只补缺失 KEY，不覆盖已有值。
 - **落盘**：产 `project.example`（入库模板，只放 KEY + 空值/占位符，禁真实值）+ `project.local`（按实情填实；扫不到实际值的 KEY 留空待用户填）。项目 `.gitignore` 补 `project.local` 行（缺则补，机械项）。已有则只补缺失 KEY，不覆盖。
+- **hook 状态目录忽略**：`.gitignore` 补 `.claude/hook-status/` 行（lint/门禁插件的运行状态落盘，缺则补，机械项）；**multi 工作区的分仓库**（CRG 配置 yaml 的 `repos` 或本步 `<前缀>_*_PATH` KEY 声明的仓）逐仓同样补行——状态落在「会话所在仓」的 `.claude/hook-status/`，工作区哪个仓都可能积累。
 - **单配置文件**：不再产 `workspace.local` / `workspace.example` / `.claude/settings.local.json` 的 env（旧项目由 `/ainmm:update` 强制迁移到 `project.local`）。
 - **团队共享配置**：Claude Code 的 `enabledPlugins` / `permissions.allow` 写 `.claude/settings.json`（入库，按项目实际栈勾选，不全家桶）；ZCode 在 设置→插件 里启用，不依赖该文件。MCP 仍按需 `.mcp.json`，不强制全队。
 - **CLI 前置检查**：项目用到 CLI 型插件时，按根 `PREREQUISITES.md` 的 §1 检查命令是否可执行；缺失只提示安装，不阻塞初始化。
@@ -108,6 +109,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 **已有则跳过**（同 initialize 一贯原则，不覆盖项目既有 rules）。`--force` 才重生成。
 
 ### 5.6 落地 Gate0 提交前门禁（githook，按 2.6 装配方案）
+
+**分工先知**：模型侧提交纪律（AI 署名 / 凭据 / DEBT 台账 / 过程产物 / 私有配置）已由已装插件 hook（PreToolUse 提交门禁）零安装兜住；本步装的项目 git hook 管「人的提交」——模型提交时两边都触发、同规则同判定，不冲突、不重复装配。
 
 把门禁脚本模板复制到项目并启用（**已存在则跳过**）：
 - **版本门禁（仅 2.6 用户确认启用版本模块时）**：复制 `ainmm:ainmm-versioning` 的 `references/scripts/compute-release.py` 到项目 `scripts/`（若无 scripts/ 目录则建；发版推导：从提交算 next version + CHANGELOG 分组原料）；**按项目发版模式选一个存在性门禁**——①有发版流水线/CI 交付 → 复制 `check-version-freeze.sh`（版本字段冻结——普通提交禁带版本字段变更，发版提交 `--no-verify` 过）；②无发版流水线（存量纯人工交付）→ 复制 `check-version-bump.sh`（产品代码改动必须 bump + 写 CHANGELOG）；**检测到 Maven（根有 pom.xml）**：额外复制 `check-pom-version-sync.sh`（pom 版本一致性门禁，拦「bump 漏跟」）。用户未确认启用版本模块 → 以上版本脚本都不装、pre-commit 版本行不接。
