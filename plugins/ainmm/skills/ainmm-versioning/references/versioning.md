@@ -42,7 +42,7 @@ AI 高频改码下，版本管理的第一性原理是**把「每次构建的唯
 
 ### 开发期（版本字段冻结）
 
-- **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里由脚本按推导结果写入，普通提交不带版本变更，Gate0 `check-version-freeze.sh` 拦截。
+- **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里由脚本按推导结果写入，普通提交不带版本变更，Gate0 `check-version-freeze.sh` 拦截（新建 / 删除 / 移动清单文件不算版本变更，正常放行）。
 - 产物可追溯由**构建身份**承担：镜像 tag `X.Y.Z-<sha>` / CI 构建号 / 唯一 SNAPSHOT——下游区分产物靠 sha 化标识，不靠人改版本号。这同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手填数字）两类事故。
 
 ### 发版期（AI 一条龙）

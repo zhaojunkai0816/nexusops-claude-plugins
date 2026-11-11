@@ -24,7 +24,7 @@
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
 | lint + format（前端 / Python） | staged 含 `src/*.ts/tsx`（排除 test）或 `*.py` | eslint/prettier 零错（lint-staged）或 ruff format --check + ruff check 零错 |
-| 版本字段冻结（版本模块，选装） | staged 含版本文件（pom.xml/package.json/manifest.json） | 普通提交不带版本字段变更（自身 `version` / `<revision>`）；发版提交 chore(release) 走 `--no-verify` |
+| 版本字段冻结（版本模块，选装） | staged 含版本文件的修改 / 重命名（pom.xml/package.json/manifest.json；新建 / 删除 / 移动清单文件不算） | 普通提交不带版本字段变更（自身 `version` / `<revision>`）；发版提交 chore(release) 走 `--no-verify` |
 | pom 版本一致性（版本模块，选装；Java） | staged 含任意 `pom.xml` | 子模块 `<parent><version>` == 父 pom 自身版本；`<properties><xxx.version>` == 对应模块自身版本（脚本见 `ainmm:ainmm-versioning`） |
 
 ## Gate 1 - 编译 / 类型

@@ -6,6 +6,7 @@
 # 判定：
 #   1. staged 里有产品代码（源码扩展名，排除测试与文档）
 #   2. 且版本字段没有变更（package.json/manifest.json "version"、pom <revision>/<version>）
+#      新建 / 删除 / 移动清单文件不算版本字段变更（初始脚手架建 package.json、退模块删清单正常不算 bump）
 #   3. 且 CHANGELOG.md 没有变更
 #   → 拦截（exit 1）
 #
@@ -24,13 +25,23 @@ code=$(echo "$staged" \
   | grep -Eiv '(^|/)(test|tests|__tests__|spec)(/|$)|\.(test|spec)\.' || true)
 [ -z "$code" ] && exit 0
 
-# 版本字段变更
-ver_files=$(echo "$staged" | grep -E '(^|/)(package\.json|manifest\.json|pom\.xml)$' || true)
+# 版本字段变更：只认已有版本文件的内容差异（修改 M / 重命名 R）——
+# 新建 / 删除清单文件不算 bump（新文件内容全是 + 行、删除文件全是 - 行，
+# 不区分会把「建清单」误当成已 bump 而放行）。重命名须新旧路径一起传给 git diff，否则退化成整文件新增。
+is_ver_file() { printf '%s\n' "$1" | grep -qE '(^|/)(package\.json|manifest\.json|pom\.xml)$'; }
+
+ver_paths=()
+while IFS=$'\t' read -r status p1 p2; do
+  case "$status" in
+    M) is_ver_file "$p1" && ver_paths+=("$p1") ;;
+    R*) { is_ver_file "$p1" || is_ver_file "$p2"; } && ver_paths+=("$p1" "$p2") ;;
+  esac
+done < <(git diff --cached -M --name-status --diff-filter=AMR)
+
 version_hit=""
-if [ -n "$ver_files" ]; then
-  version_hit=$(echo "$ver_files" | while IFS= read -r f; do
-    git diff --cached -- "$f"
-  done | grep -E '^[+-][[:space:]]*"version"[[:space:]]*:|^[+-].*<(revision|version)>' || true)
+if [ ${#ver_paths[@]} -gt 0 ]; then
+  version_hit=$(git diff --cached -M -- "${ver_paths[@]}" \
+    | grep -E '^[+-][[:space:]]*"version"[[:space:]]*:|^[+-].*<(revision|version)>' || true)
 fi
 
 # CHANGELOG 变更
