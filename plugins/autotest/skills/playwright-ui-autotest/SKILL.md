@@ -91,6 +91,10 @@ UI 测试的头号维护成本是 DOM 一变选器全红。两半对策：**写*
 - **页面级真 e2e**（从 UI 出发、依赖完整前后端栈）→ `tests/bdd/e2e/` runner（pytestmark = ui + e2e），默认 `-m "not e2e"` 屏蔽，发版/联调窗口显式 `-m e2e` 跑；其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池（写法见 `autotest:pytest-bdd` skill）。
 - 目录结构与 marker 五件套（+ `requires` 能力门控）的真相源在同插件 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」，本 skill 不另维护。
 
+## 需求追溯
+
+用例标题 / 注释写全 AC ID（`<STORY-ID>-AC<n>`）——UI 型 AC 必须在 UI 层有引用，`nexusops-rules docs ac` 据此核对层级覆盖。
+
 ## 规则来源（项目特化靠 agent Grep 现状）
 
 本 skill 给通用 Playwright 方法论。项目特化的 UI 约定由 agent 运行时 Grep 项目现有 UI 测试代码确认既有模式：
