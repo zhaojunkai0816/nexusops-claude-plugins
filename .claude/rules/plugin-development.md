@@ -17,7 +17,7 @@
 - command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径，**禁**写死绝对路径。
 - **Windows 兼容（硬约束）**：hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）；脚本内 bash/python 解释器走解析链（`command -v python3 || python || py` 后逐个 `--version` 探测——WindowsApps 的 `python3.exe` 商店 stub 会让 `command -v` 误命中）**禁**硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
 - **跨工具（ZCode 兼容，硬约束）**：hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop`（ZCode 同事件名，另有 PreToolUse / UserPromptSubmit / PermissionRequest / PostToolUseFailure；PreToolUse 门禁两边共用，deny 用 `permissionDecision` JSON，两边协议同形）；ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path` / `stop_hook_active` / `cwd`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。**ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎；ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`。`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/hook-reliability-and-gates.md`。
-- **lint 规则约定**：规则 ID 全局唯一 `<stack>-<规则名>`（输出/注释/测试都用，如 `pytest-raw-assert`）；实现放 `hooks/scripts/lint.py`（Python 引擎 + `RULES` 注册表；java 拆 `lint_core.py` 引擎 + `rules_java.py` 规则）；shell 只留解释器解析启动器，不承载检测逻辑。新增规则同步四处：`rule_*` 函数、`RULES` 注册表、`docs/references/lint-rules.md` 登记表、pytest 误报边界用例。**不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
+- **lint 规则约定**：规则实现与文档收编独立仓 **nexusops-rules-cli**（Node/TS，`nexusops-rules` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-rules list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。**不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
 - 失败静默见第六节。
 
 ### skill 型（LLM 语义任务）
@@ -125,7 +125,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放 `project.local`、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
-- [ ] lint 规则：全局 ID `<stack>-<规则名>`；函数 + `RULES` + `docs/references/lint-rules.md` + 单测四处同步；确定性规则 B，W 仅限启发式。
+- [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配与 `docs/references/lint-rules.md` 索引；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。
 - [ ] 插件文案无项目名关联（来源归属/项目文档锚点/项目专属库名——见 `known-bad-patterns.md` 反模式十二）；插件内容无暂缓/不确定/预研表述（讨论落 `docs/topics/`——见反模式十八）。
 - [ ] 改根 README 插件列表 / marketplace description 时保持一句话说明（≤150 字）；根 README 表格只做索引不塞明细，流程性内容用列表（见 `known-bad-patterns.md` 反模式十七）。
