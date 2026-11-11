@@ -74,7 +74,7 @@ nexusops-plugins/
 - **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。
 - **提交前一致性总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引一次跑，任一漂移 exit 1）。
-- **提交前扫凭据残留**：`grep -rn "<真实凭据>" . --exclude-dir=.git`。
+- **提交前扫凭据残留**：`nexusops-rules commit`（G01–G12 兜底，暂存区 + 提交信息双面；CLI 未装时手工 `grep -rn "<真实凭据>" . --exclude-dir=.git`）。
 - **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**。
 - **改动 push 后**：提醒用户重启 Claude Code 才生效。
 - **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。

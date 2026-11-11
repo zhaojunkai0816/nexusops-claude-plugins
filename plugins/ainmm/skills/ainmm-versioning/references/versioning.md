@@ -3,7 +3,7 @@
 > **适用范围（选装模块）**：本规范解决「版本化交付」场景——发版产物给下游、多模块版本依赖、产物缓存、发布说明产出。库/服务/基础组件适用；纯文档、无发版产物、无下游消费版本的项目不启用（`/ainmm:initialize` 形态判定），未启用项目无版本 bump/CHANGELOG 约束、不装 Gate0 版本门禁。**例外**：CHANGELOG 生成（发布说明/周报/月报）任何 git 项目可单独用（见 [changelog.md](changelog.md)）。
 > 三层一体：**提交规范（信号）→ 版本纪律（决策）→ CHANGELOG（记录）**。提交规范全文在 [commit-convention.md](commit-convention.md)；CHANGELOG 生成方法在 [changelog.md](changelog.md)；本文件管 SemVer 语义与版本纪律。
 > 项目填实版（真实版本号、模块结构、发版方式/发版脚本路径、当前策略）由 `ainmm:initialize` 生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
-> 落地：发版推导 `nexusops-rules version plan`（从 Conventional Commits 算 next version + 输出 CHANGELOG 分组原料；规则实现在独立 CLI 仓，需 ≥ 0.12.0）；Gate0 提交前门禁——`nexusops-rules version check --mode freeze`（版本字段冻结：普通提交禁带版本字段变更，有发版流水线的项目装）+ `version check --mode bump`（存量模式：产品代码改动必须 bump + 写 CHANGELOG，无发版流水线的项目装）+ `version check --pom-sync`（Maven 字面版本布局的一致性门禁），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE / POM_SYNC 接入时改写，CLI 缺失放行）+ 敏感信息禁令 `ainmm:ainmm-norms` 的 [commit-gate.sh](../ainmm-norms/references/scripts/commit-gate.sh)（pre-commit 扫 staged diff——注释行一并命中——见 commit-convention.md「敏感信息禁令」）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
+> 落地：发版推导 `nexusops-rules version plan`（从 Conventional Commits 算 next version + 输出 CHANGELOG 分组原料；规则实现在独立 CLI 仓，需 ≥ 0.12.0）；Gate0 提交前门禁——`nexusops-rules version check`（`--mode freeze` 有发版流水线的项目 / `--mode bump` 存量项目 / `--pom-sync` Maven 字面布局；判定与豁免细节 `nexusops-rules explain version-freeze|version-bump|version-pom-sync`），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE / POM_SYNC 接入时改写，CLI 缺失放行）+ 敏感信息禁令 `ainmm:ainmm-norms` 的 [commit-gate.sh](../ainmm-norms/references/scripts/commit-gate.sh)（pre-commit 扫 staged diff——注释行一并命中——见 commit-convention.md「敏感信息禁令」）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 
 ## 一、SemVer 通用规则
 
@@ -42,7 +42,7 @@ AI 高频改码下，版本管理的第一性原理是**把「每次构建的唯
 
 ### 开发期（版本字段冻结）
 
-- **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里按推导结果写入，普通提交不带版本变更，Gate0 `version check --mode freeze` 拦截（新建 / 删除 / 移动清单文件不算版本变更，正常放行）。
+- **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里按推导结果写入，普通提交不带版本变更，Gate0 `version check --mode freeze` 拦截（豁免边界 `nexusops-rules explain version-freeze`）。
 - 产物可追溯由**构建身份**承担：镜像 tag `X.Y.Z-<sha>` / CI 构建号 / 唯一 SNAPSHOT——下游区分产物靠 sha 化标识，不靠人改版本号。这同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手填数字）两类事故。
 
 ### 发版期（AI 一条龙）
@@ -68,7 +68,7 @@ scripts/release（本地 / CI 同一份；本地默认 --dry-run）
 低频纯人工交付、暂无发版流水线的项目，AI 按 type 矩阵**逐改动决定 bump + 写 CHANGELOG**，不等人指令：
 
 - 每个产品代码改动提交同时完成：`nexusops-rules version plan` 确认 bump 位 → 改版本字段（多模块位置见第三节）→ 按 [changelog.md](changelog.md) 写 CHANGELOG → 三处变更放进同一个提交。
-- Gate0 用 `version check --mode bump`（产品代码变了但版本声明与 CHANGELOG 未**同时**更新 → 拦，缺一不可；新建清单文件视为首次版本声明，正常放行）；**不用** freeze 模式（freeze 只适用于有发版脚本、版本字段集中冻结的模式）。
+- Gate0 用 `version check --mode bump`（判定细节 `nexusops-rules explain version-bump`）；**不用** freeze 模式（只适用于有发版脚本、版本字段集中冻结的模式）。
 - 一旦上了发版脚本/CI 流水线，切回「开发期冻结 + 发版期一条龙」模型。
 
 ## 三、多模块版本布局与一致性
@@ -76,7 +76,7 @@ scripts/release（本地 / CI 同一份；本地默认 --dry-run）
 ### 布局选型：`${revision}` 锁步（推荐）vs 字面版本（存量）
 
 - **`${revision}` 锁步**（Maven 3.5+ CI-friendly versions）：父 pom `<properties><revision>` 唯一声明，全部模块 `<version>${revision}</version>`，模块间依赖 `${project.version}`——一处升、全部自动跟，「parent ref 漏跟」**结构性消灭**，`version check --pom-sync` 不再需要。
-- **字面版本**（存量布局）：模块 `<version>` 写死——一致性靠 `version check --pom-sync` 提交前拦（任何 pom.xml 变更即触发：① 子模块 `<parent><version>` == 父 pom 自身版本，② 父 pom `<properties><xxx.version>` == 对应子模块自身版本）。
+- **字面版本**（存量布局）：模块 `<version>` 写死——一致性靠 `version check --pom-sync` 提交前拦（判定细节 `nexusops-rules explain version-pom-sync`）。
 
 ### 两类「版本耦合」别混（漏跟的根因，字面布局下仍成立）
 

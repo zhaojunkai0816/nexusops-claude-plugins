@@ -88,7 +88,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 
 - commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - **禁 AI 署名 trailer**，正文结束即结束。
-- 提交前 `grep -rn "<真实凭据>" . --exclude-dir=.git` 扫残留。
+- 提交前 `nexusops-rules commit` 扫凭据残留（G01–G12；CLI 未装时手工 `grep -rn "<真实凭据>" . --exclude-dir=.git`）。
 
 ## 红线
 

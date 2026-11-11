@@ -13,9 +13,9 @@
 
 提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
 
-**核心校验①（版本模块，选装）：普通提交禁带版本字段变更**——版本字段只由发版脚本改（AI 时代版本模型：开发期版本字段冻结，产物可追溯靠构建身份 `X.Y.Z-<sha>`；发版提交 chore(release) 以 `--no-verify` 过本门禁，方法见 `ainmm:ainmm-versioning` 的 versioning.md）。门禁实现在 `nexusops-rules version check --mode freeze`，项目 hook 薄入口在正交模块 `ainmm:ainmm-versioning` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
+**核心校验①（版本模块，选装）：普通提交禁带版本字段变更**——版本字段只由发版脚本改（方法见 `ainmm:ainmm-versioning` 的 versioning.md；发版提交 `--no-verify` 过）。门禁实现在 `nexusops-rules version check --mode freeze`（判定细节 `nexusops-rules explain version-freeze`），薄入口 `references/scripts/version-gate.sh`（`MODE=freeze`）。
 
-**核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性**——任何 pom.xml 变更时校验「bump 后跟全没有」：子模块 `<parent><version>` == 父 pom 自身版本、父 pom `<properties><xxx.version>` 属性 == 对应模块自身版本，漏跟（如父 pom 升版但某模块 parent ref 没跟）列出并拦截。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
+**核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性**——拦「bump 后跟全没有」（判定细节 `nexusops-rules explain version-pom-sync`）。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
 
 **核心校验③（默认装）：commit message 无 AI 署名 trailer**（Co-Authored-By <AI 身份> / Generated with / 🤖）——先剥自动注入的 AI Co-Authored-By，再拦剩余 AI 署名。挂 **commit-msg hook**（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
 
