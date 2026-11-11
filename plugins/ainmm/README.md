@@ -12,7 +12,7 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
 
 ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
-1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（本地记忆索引，gitignore）+ `project.local(.example)`（机器私有信息收口）——让 AI 认识项目。
+1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（本地记忆索引，gitignore）+ `project.local(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单：工具链/CLI/依赖服务/一键体检）——让 AI 认识项目。
 2. **协作机制 rules + 陷阱三层**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`（红线精选+索引，自动加载）/`memory-convention`——让 AI 行为可预测、产出可验证、契约清晰；完整陷阱清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻上下文）。
 
 `initialize` **探索代码库提取填实**这些（不是留空占位符），`update` 演进后增量同步漂移，`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-knowledge` / `ainmm-versioning` / `ainmm-observation` 六个 skill 给评估/提升/规范/Self-Improving 学习闭环/知识库建设/版本管理/观测方法论。
@@ -21,7 +21,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 | 类型 | 入口 | 作用 |
 | --- | --- | --- |
-| 入口 command（手动触发） | `/ainmm:initialize` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local` 机器私有信息收口）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ **可选模块按用户确认装配（非全家桶）**：版本规范 + Gate0 版本门禁仅用户确认启用版本模块装（信号只作推荐，`--no-versioning` 强制跳过）、知识库按规范结构装配（先盘既有布局与规范偏差，迁移交 reorg；组可裁剪、目录命名必须规范；外部 wiki 只留指针、仓库即知识库例外——需求流落点约定进 AGENTS.md 目录段补丁，真相源唯一不产 rules 薄索引）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建；monorepo 另按用户确认产模块级 AGENTS.md 薄版——嵌套按需加载）；AI 署名门禁与版本无关默认装 + 观测迁移清理（采集已由插件级 hook 全局接管，initialize 只清理旧版项目级脚手架） |
+| 入口 command（手动触发） | `/ainmm:initialize` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ **可选模块按用户确认装配（非全家桶）**：版本规范 + Gate0 版本门禁仅用户确认启用版本模块装（信号只作推荐，`--no-versioning` 强制跳过）、知识库按规范结构装配（先盘既有布局与规范偏差，迁移交 reorg；组可裁剪、目录命名必须规范；外部 wiki 只留指针、仓库即知识库例外——需求流落点约定进 AGENTS.md 目录段补丁，真相源唯一不产 rules 薄索引）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建；monorepo 另按用户确认产模块级 AGENTS.md 薄版——嵌套按需加载）；AI 署名门禁与版本无关默认装 + 观测迁移清理（采集已由插件级 hook 全局接管，initialize 只清理旧版项目级脚手架） |
 | 入口 command（手动触发） | `/ainmm:reorg` | **老项目结构重组**——扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案 → 用户确认后收敛到标准形态（docs/ 分层 + AGENTS.md 地图 + CLAUDE.md 合并退役 + memory 归位 + 机制补建）。只重组文档/上下文/机制，不碰源码 |
 | 入口 command（手动触发） | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md（CLAUDE.md 合并退役）、体检全局观测台账、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估 + 提升（动作类，可 `/` 调）：① 评估——五维度 0-20 打分 → ML1-ML5 等级 + 雷达图 + 短板；② 提升——当前级→下一级路径 |

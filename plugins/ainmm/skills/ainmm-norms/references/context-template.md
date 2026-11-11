@@ -51,6 +51,7 @@
 - 起：<按项目实际。例 ./deploy/deploy-compose-dev.sh>
 - 测：<按项目实际>
 - 部署预发：<按项目实际>
+- 环境预装与一键体检：见 `PREREQUISITES.md`（缺工具按文安装，不静默跳过）
 
 ## 禁止事项（🚫 红线）
 
@@ -118,5 +119,131 @@
 ```
 
 > `project.local` 本体按实情填实，不进 git（项目 `.gitignore` 补 `project.local` 或 `*.local`）。已存在则只补缺失 KEY，不覆盖；不依赖 Claude Code/ZCode 的 settings 注入。
+
+## PREREQUISITES.md 骨架（项目根，环境预装清单）
+
+项目自己的**外部依赖真相源**：CLI 型 skill / 脚本运行前先 `command -v <tool>`，缺失按本文件安装，不静默跳过、不伪造结果。团队共享、入库；**不写机器私有值**（路径/账号/凭据 → `project.local`）。
+
+````markdown
+# 预装能力清单（PREREQUISITES）
+
+> 本文件是本项目的外部依赖真相源。CLI 型 skill / 脚本运行前先 `command -v <tool>`，缺失按本文件安装，不静默跳过、不伪造结果。
+> 机器私有值（路径/账号/凭据）不在这里：统一放项目根 `project.local`（gitignore，模板 `project.example`）。
+> 节号与插件库根 `PREREQUISITES.md` 同构；未用到的节写「无」，不删节（保持结构稳定，`/ainmm:update` 好对账）。
+
+## 0. 通用基线
+
+| 项 | 要求 | 用途 | 检查 |
+| --- | --- | --- | --- |
+| Claude Code | CLI **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+） | mod 形态：ainmm 观测/资源仪表、CRG 图谱守护；旧版忽略 `modules` 静默降级 | `claude --version` |
+| ZCode | 支持插件市场 / hooks / `.mcp.json` | 跨工具使用插件（mod 形态仅 Claude Code） | —— |
+| git | 任意现代版本 | 版本管理、提交门禁、代码图谱增量 | `git --version` |
+| curl | 任意现代版本 | HTTP 接口、健康检查 | `curl --version` |
+| bash | Git Bash（Windows） | hook 与项目脚本 | `bash --version` |
+
+**`project.local` KEY 索引**（机器私有值，只列 KEY 与用途，不写实际值；缺失时按 `project.example` 填写）：
+
+| KEY | 用途 |
+| --- | --- |
+| `<PREFIX>_DOC_AUTHOR` | 文档署名 |
+| `<PREFIX>_<REPO>_PATH` | 仓外参考仓/基座仓路径 |
+
+## 1. CLI 型插件前置检查（核心）
+
+> 只列本项目启用的 CLI 型能力；未启用写「无」。安装命令以插件库根 `PREREQUISITES.md` §1 为准。
+
+| 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
+| --- | --- | --- | --- |
+| <mysql / docker / antd / chrome-devtools / playwright-cli / code-review-graph> | `command -v <tool>` | <安装命令> | <`project.local` 的 KEY 或项目 yaml> |
+
+## 2. 语言与工程栈（项目基线）
+
+> 版本从构建文件/锁文件提取（pom.xml / build.gradle / package.json / pyproject.toml / lock）；扫不到留 `<按项目实际填>`，不臆造。
+
+| 栈 | 预装 | 依据 | 检查 |
+| --- | --- | --- | --- |
+| <Java 后端> | <JDK 版本 + Maven 版本> | `pom.xml` | `java -version` / `mvn -v` |
+| <Python 后端> | <Python 版本 + uv> | `pyproject.toml` | `python3 --version` / `uv --version` |
+| <前端> | <Node 版本 + 包管理器> | `package.json` / `pnpm-lock.yaml` | `node --version` / `pnpm --version` |
+| <容器> | Docker + Docker Compose | `compose.yml` / `deploy/` | `docker version` |
+
+## 3. 质量度量工具族（crapper / mutator / dryer，可选）
+
+> 启用 `autotest:quality-metrics` 时按插件库根 `PREREQUISITES.md` §3 安装；未启用写「无」。
+
+- 工具目录：`QUALITY_TOOLS_DIR`（放 `project.local` 或 shell env）
+- 探测：`for t in crapper mutator dryer; do [ -x "$QUALITY_TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
+
+## 4. 代码图谱 code-review-graph（仅接入时）
+
+> 未接入写「无」。
+
+- CLI：`command -v code-review-graph || uvx code-review-graph --version`；安装 `uv tool install code-review-graph`。
+- 配置解析：`python3` / `python` / `py` 择一 + `pyyaml`。
+- 项目侧：`.claude/code-review-graph.yaml`（机器私有，gitignore）+ 各仓 register/build + git post-commit hook。
+- 可选 MCP：项目 `.mcp.json` 的 `code-review-graph serve`（command 用 `uvx`）。
+
+## 5. 测试与覆盖率
+
+| 项 | 预装 | 检查 | 说明 |
+| --- | --- | --- | --- |
+| <Python 测试> | uv + pytest | `uv run pytest --version` | 项目 dev 依赖，`uv sync` 安装 |
+| <Playwright> | `npm install -g @playwright/cli@latest` | `command -v playwright-cli` | 首次 `npx playwright install chromium` |
+| <JaCoCo> | Maven 插件 | `mvn -v` | 项目内 `jacoco-maven-plugin`，无全局 CLI |
+| <Allure>（可选） | `brew install allure` | `command -v allure` | 只影响本地看报告 |
+
+## 6. 部署与数据库（CLI）
+
+| 能力 | 检查 | 安装 | 配置 |
+| --- | --- | --- | --- |
+| Docker | `command -v docker` | Docker Desktop / Engine | `docker version` 验证 daemon |
+| MySQL | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client` / `apt install default-mysql-client` | `project.local` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
+| <Redis / PostgreSQL / RocketMQ 等> | 按项目 compose 起，不要求全局客户端 | —— | <连接信息 KEY> |
+
+## 7. 浏览器工具（CLI）
+
+> 未用到的写「无」。
+
+| 工具 | 检查 | 安装 | 适用 |
+| --- | --- | --- | --- |
+| playwright-cli | `command -v playwright-cli` | `npm install -g @playwright/cli@latest` | 日常自动化 / E2E（Chromium/Firefox/WebKit） |
+| chrome-devtools | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 性能 trace / 内存 / Lighthouse / 网络深度取证（需本机 Chrome） |
+
+## 8. 前端辅助
+
+> 未用到的写「无」。
+
+| 项 | 检查 | 安装 |
+| --- | --- | --- |
+| @ant-design/cli | `command -v antd` | `npm install -g @ant-design/cli`（Node ≥ 20） |
+| lucide-icons | 插件目录内依赖 | 按该插件 README 在插件目录 `scripts/` 内 `npm install` |
+
+## 9. 可选增强
+
+> 未用到的写「无」。
+
+| 项 | 检查 | 安装 | 说明 |
+| --- | --- | --- | --- |
+| graphviz | `command -v dot` | `brew install graphviz` | 架构图 DOT → SVG/PNG |
+| structurizr-cli | `command -v structurizr-cli` | 按官方文档 | Structurizr DSL 校验/导出 |
+| tree-sitter（java lint 精查） | `python3 -c "import tree_sitter"` | `pip install tree-sitter tree-sitter-java` | 未装自动回退正则路径，不阻塞 |
+
+## 10. 一键体检
+
+```bash
+# 按上面已列项逐项检查；缺失会打印安装提示
+for c in git curl bash <...>; do
+  command -v "$c" >/dev/null 2>&1 && echo "✓ $c" || echo "✗ $c 缺失"
+done
+```
+
+## 11. 装不上怎么办
+
+- 缺什么报什么：把缺失工具名 + 安装命令反馈给用户，不静默跳过、不伪造结果、不阻塞其余流程。
+- 网络受限：GitHub 用镜像前缀（如 `https://ghfast.top/<原地址>`），pip / npm 配团队镜像源。
+- 装完重启会话：插件与 MCP 配置变更需重启 Claude Code / ZCode 生效。
+````
+
+> 生成判定（哪些节留、每行填什么）在命令正文，不在本骨架重复。**纯文档仓**：第 0/10/11 节保留，第 1-9 节写「无」；无某类依赖的节写「无」不删节（保持节号稳定，update 好对账，插件 skill 引用的 `§1/§6/§9` 也才指得准）。
 
 > 本文件是纯模板（骨架），不含生成判定——AGENTS.md/docs/MEMORY 的骨架生成与装配由命令按本文件执行，判定与方法（docs 结构选型/陷阱分层/装配流程）在本 skill 其余 reference 与命令正文，不在本文件重复（避免双处维护漂移）。

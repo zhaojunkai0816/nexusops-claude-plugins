@@ -39,7 +39,7 @@ user-invocable: false
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
-`/ainmm:initialize` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引（本地记忆）+ `project.local(.example)`（机器私有信息收口）的**纯模板**（不含生成判定与装配方法论，判定在 initialize/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`）在 [references/context-template.md](references/context-template.md)。
+`/ainmm:initialize` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引（本地记忆）+ `project.local(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单）的**纯模板**（不含生成判定与装配方法论，判定在 initialize/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`）在 [references/context-template.md](references/context-template.md)。
 
 ## 版本管理（正交模块，非本 skill 核心）
 
@@ -56,4 +56,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 
 ## 何时读 reference
 
-本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放与本地化分流约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、代码探索规范与项目侧承载在 [references/code-exploration.md](references/code-exploration.md)、AGENTS.md/docs/MEMORY/机器私有信息骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。执行对应分支时按需读，不在此复制。
+本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放与本地化分流约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、代码探索规范与项目侧承载在 [references/code-exploration.md](references/code-exploration.md)、AGENTS.md/docs/MEMORY/机器私有信息/PREREQUISITES 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。执行对应分支时按需读，不在此复制。

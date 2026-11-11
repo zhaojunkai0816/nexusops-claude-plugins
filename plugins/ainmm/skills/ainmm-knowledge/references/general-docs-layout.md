@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 已有 `docs/` 结构 | 直接可见 | **对账规范结构**：符合规范的保留，自造/错位目录迁进规范目录（reorg 执行），补 README 索引/知识地图/保鲜 |
 | wiki / 内部文档站 | README / AGENTS.md 指向的链接 | 知识库在仓外——只把「入口链接 + 什么问题查哪里」写进 AGENTS.md 与 docs README，**不在仓内复制建库** |
-| 根目录散文档 / 代码目录内嵌 md | 散落的 `*.md` | **迁移来源**：归拢进规范目录（`/ainmm:reorg`），不在根目录就地长期保留 |
+| 根目录散文档 / 代码目录内嵌 md | 散落的 `*.md` | **迁移来源**：归拢进规范目录（`/ainmm:reorg`），不在根目录就地长期保留。**标准根载体例外**：`README.md` / `AGENTS.md` / `TODO.md` / `PREREQUISITES.md` / `project.example` / `project.local` 按职责就地保留，不迁进 `docs/` |
 | 独立文档仓 / git 子模块 | sibling 仓、submodule | 知识库在那个仓——同 wiki 处理，本仓只留指针 |
 | **仓库即知识库** | 产物本体是知识/文档（文档站源码、方法论仓、插件市场这类） | 知识库不在 docs/ 子目录而在仓库整体——治理对象是根结构（README 即索引、目录即章节），不套「应用 + docs/」 |
 
@@ -143,6 +143,7 @@
   ```
 
 - **执行用任务清单不进知识库**：「写个 todo / 任务清单 / 开发顺序 / 排期」这类勾选执行的清单 → 仓库根 `TODO.md`（勾选制工作文件，干完删或归 git 历史；项目已有任务载体如 issue/看板则沿用既有）；与 specId 绑定的批次任务 → 工作空间 `.claude/specs/<specId>/`（需求流项目）；会话/未完成工作 todo → `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，一个批次/会话一个文件）。**禁落 docs/ 知识目录**——architecture/、ui/、decisions/ 都不是计划的家（执行清单干完即弃，不满足知识准入）；AGENTS.md「目录结构」段给根 `TODO.md` 列一行（存在时）。
+- **环境预装清单不进知识库**：外部依赖（工具链版本/CLI/依赖服务/一键体检）落仓库根 `PREREQUISITES.md`（标准根载体，团队共享入库；由 `/ainmm:initialize` 2.8 生成、`/ainmm:update` 对账）；机器私有值仍在 `project.local`，不写进清单。
 
 ## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）
 

@@ -2,6 +2,8 @@
 
 本仓库插件只提供方法论、hooks、agent 与项目级配置；**外部 CLI / 仓库 / 服务需在机器或项目侧预装**。本文件是**唯一依赖清单**：CLI 型 skill 运行前先 `command -v <tool>` 检查，缺失时按本文给安装指引，**不静默跳过、不伪造结果**。
 
+> **作用域**：本文件是**插件库自身**的外部依赖清单（插件开发、文档、插件库 CI 用）。**消费项目**由 `/ainmm:initialize` 生成项目自己的 `PREREQUISITES.md`（同结构，按项目栈裁剪；`/ainmm:update` 对账），不直接引用本文件。
+
 - 插件启用：Claude Code 用 `/plugin` 面板 / `.claude/settings.json` 的 `enabledPlugins`；ZCode 用 设置 → 插件。两边不互相依赖。
 - 机器私有值与凭据只放项目根 `project.local`（KEY=value，gitignore）+ `project.example`（入库模板），**不进仓库、不进 tracked 文件**；本文只写占位符。
 - 不再要求 `.claude/settings.local.json`、`~/.my.cnf`、`~/.docker/config.json` 等第二个配置文件。
