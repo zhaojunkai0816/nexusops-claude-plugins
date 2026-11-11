@@ -12,7 +12,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 1. **确认对账范围**：问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
 2. **扫现状**：逐部件读项目实际配置——后端 Java 读 pom.xml（properties 版本 + 依赖 + 模块结构）、后端 Python 读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架 + `config/settings.yaml` / `config/environments.yaml`（多环境）+ `utils/env_config.py` + `.env.example`、镜像读 Dockerfile/docker-compose.yml/.env.example。
-3. **逐项对表**：拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
+3. **逐项对表**：注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）；再拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
 
    | 分类 | 判定 | 处置 |
    | --- | --- | --- |
