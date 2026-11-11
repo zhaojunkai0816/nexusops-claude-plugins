@@ -47,15 +47,32 @@ def rule_exts() -> tuple[str, ...]:
 
 
 def project_root(payload: dict) -> Path:
-    """状态落点：payload cwd > CLAUDE/ZCODE_PROJECT_DIR > 当前目录。"""
-    cwd = payload.get("cwd") if isinstance(payload, dict) else None
-    if isinstance(cwd, str) and cwd:
-        return Path(cwd)
-    for key in ("CLAUDE_PROJECT_DIR", "ZCODE_PROJECT_DIR"):
-        value = os.environ.get(key)
-        if value:
-            return Path(value)
-    return Path.cwd()
+    """hook 状态落点：git 仓库根 > payload cwd > CLAUDE/ZCODE_PROJECT_DIR > 当前目录。
+
+    状态归仓库根——会话工作在子目录时状态不散落（取未提交改动也以仓库根为准）。
+    """
+    base = None
+    cwd_value = payload.get("cwd") if isinstance(payload, dict) else None
+    if isinstance(cwd_value, str) and cwd_value:
+        base = Path(cwd_value)
+    if base is None:
+        for key in ("CLAUDE_PROJECT_DIR", "ZCODE_PROJECT_DIR"):
+            value = os.environ.get(key)
+            if value:
+                base = Path(value)
+                break
+    if base is None:
+        base = Path.cwd()
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(base), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            return Path(out.stdout.strip())
+    except Exception:
+        pass
+    return base
 
 
 def git_repo(root: Path) -> Path | None:
@@ -105,7 +122,7 @@ def write_status(root: Path, fields: dict) -> None:
         status_dir.mkdir(parents=True, exist_ok=True)
         target = status_dir / "react-stop-review.json"
         tmp = target.parent / f"{target.name}.{os.getpid()}.tmp"
-        doc = {"recordedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        doc = {"recordedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         doc.update(fields)
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, target)

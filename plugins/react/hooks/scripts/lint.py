@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import re
 import sys
 from dataclasses import dataclass
@@ -495,16 +496,33 @@ def host_tool() -> str:
 
 
 def project_root(payload: dict | None = None) -> Path:
-    """hook 状态落点：payload cwd > CLAUDE/ZCODE_PROJECT_DIR > 当前目录。"""
+    """hook 状态落点：git 仓库根 > payload cwd > CLAUDE/ZCODE_PROJECT_DIR > 当前目录。
+
+    状态归仓库根——会话工作在子目录时状态不散落（stop-review 取未提交改动也以仓库根为准）。
+    """
+    base = None
     if isinstance(payload, dict):
-        cwd = payload.get("cwd")
-        if isinstance(cwd, str) and cwd:
-            return Path(cwd)
-    for key in ("CLAUDE_PROJECT_DIR", "ZCODE_PROJECT_DIR"):
-        value = os.environ.get(key)
-        if value:
-            return Path(value)
-    return Path.cwd()
+        cwd_value = payload.get("cwd")
+        if isinstance(cwd_value, str) and cwd_value:
+            base = Path(cwd_value)
+    if base is None:
+        for key in ("CLAUDE_PROJECT_DIR", "ZCODE_PROJECT_DIR"):
+            value = os.environ.get(key)
+            if value:
+                base = Path(value)
+                break
+    if base is None:
+        base = Path.cwd()
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(base), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if out.returncode == 0 and out.stdout.strip():
+            return Path(out.stdout.strip())
+    except Exception:
+        pass
+    return base
 
 
 def write_hook_status(root: Path, fields: dict) -> None:
@@ -515,7 +533,7 @@ def write_hook_status(root: Path, fields: dict) -> None:
         target = status_dir / "react-post-lint.json"
         # tmp 带 pid：并行会话同项目并发写不互相覆盖临时文件（终文件=最后完成者，语义不变）。
         tmp = target.parent / f"{target.name}.{os.getpid()}.tmp"
-        doc = {"recordedAt": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        doc = {"recordedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         doc.update(fields)
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, target)
