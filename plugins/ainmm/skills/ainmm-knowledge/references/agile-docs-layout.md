@@ -1,6 +1,6 @@
 # 敏捷需求流文档落点约定
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + AGENTS.md 目录段补丁）；既有知识库发现、证据驱动推导与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + AGENTS.md 目录段补丁）；规范结构装配、偏差迁移与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
 > 与 agile-dev 命令的交接点：agile-dev 各角色读项目根 `AGENTS.md`「目录结构」段「文档落点」小节拿落点（本文件「AGENTS.md 目录段补丁」节产出的约定，initialize 敏捷形态产物）——**不产 `.claude/rules/docs-convention.md` 薄索引**（真相源唯一化；存量该文件由 `/ainmm:update` 提议迁移合并后删除）。
 
 ## 文档库分层（确认需要需求流目录才建）

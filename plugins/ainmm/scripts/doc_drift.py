@@ -27,10 +27,14 @@
   --docs-root  扫描根，相对 --repo（默认 docs，递归 **/*.md）
   --base       统一比对基线 ref（默认逐篇用各自 anchor_commit；间接影响取全部
                锚点中最早者做基线，一次 detect-changes 覆盖所有窗口）
-  --exclude    排除路径（可重复，glob 相对项目根，如 'references/claude/**'）；
+  --exclude    排除路径（可重复，glob 可写项目根相对或 docs-root 相对，
+               如 'docs/references/claude/**' 或 'references/claude/**'）；
                用于跳过 vendor 快照/第三方资料目录
   --report-unmanaged  列出未纳管清单（默认只报计数；成熟仓未纳管多时避免刷屏）
   --json       输出 JSON（机器消费；默认人读文本）
+
+配置：`<repo>/.claude/ainmm-knowledge.yaml` 的 `freshness.exclude`（列表）在
+`enabled: true` 时作为默认排除项，与 `--exclude` 合并；缺失/语法错/无 pyyaml 静默跳过。
 
 出参（--json）：{"repo","base_mode","compared","scanned","stale":[{doc,file,
 git_status,suggestion,confirmed}],"indirect":[{doc,file}],"invalid_anchor":
@@ -59,6 +63,32 @@ _SUGGEST = {
     "C": "依赖路径已拷贝：核对 source_files 是否需补",
 }
 _TEXT_SAMPLE_CAP = 10  # 人读文本里未纳管清单最多列几条
+CONFIG_REL = os.path.join(".claude", "ainmm-knowledge.yaml")
+
+
+def _load_config_excludes(repo):
+    """读 .claude/ainmm-knowledge.yaml 的 freshness.exclude。
+
+    仅 `enabled: true` 生效；文件缺失/语法错/无 pyyaml 一律返回 []（静默跳过）。
+    """
+    path = os.path.join(repo, CONFIG_REL)
+    if not os.path.isfile(path):
+        return []
+    try:
+        import yaml  # noqa: PLC0415 —— 配置可选，缺库静默跳过
+        with open(path, encoding="utf-8") as fh:
+            data = yaml.safe_load(fh)
+    except Exception:
+        return []
+    if not isinstance(data, dict) or data.get("enabled") is not True:
+        return []
+    fresh = data.get("freshness") or {}
+    if not isinstance(fresh, dict):
+        return []
+    excludes = fresh.get("exclude") or []
+    if isinstance(excludes, str):
+        excludes = [excludes]
+    return [str(x) for x in excludes if isinstance(x, str) and x.strip()]
 
 
 def _norm(path):
@@ -170,10 +200,14 @@ def _scan_docs(root):
     return sorted(found)
 
 
-def _excluded(rel, patterns):
-    """rel 是否命中任一排除 glob（相对项目根）。"""
-    return any(fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(rel + "/", pat)
-               for pat in patterns)
+def _excluded(rel, patterns, docs_root):
+    """rel 是否命中任一排除 glob——同时接受项目根相对与 docs-root 相对写法。"""
+    alt = rel[len(docs_root) + 1:] if rel.startswith(docs_root + "/") else rel
+    return any(
+        fnmatch.fnmatch(rel, pat) or fnmatch.fnmatch(alt, pat)
+        or fnmatch.fnmatch(rel + "/", pat) or fnmatch.fnmatch(alt + "/", pat)
+        for pat in patterns
+    )
 
 
 def _doc_entries(repo, docs_root, excludes):
@@ -181,7 +215,7 @@ def _doc_entries(repo, docs_root, excludes):
     entries = {}
     for full in _scan_docs(os.path.join(repo, docs_root)):
         rel = _norm(os.path.relpath(full, repo))
-        if _excluded(rel, excludes):
+        if _excluded(rel, excludes, docs_root):
             continue
         try:
             with open(full, encoding="utf-8", errors="replace") as fh:
@@ -241,7 +275,8 @@ def main():
         print(f"doc_drift: {repo} 不是 git 仓库（{err.strip()}）", file=sys.stderr)
         return 1
 
-    entries = _doc_entries(repo, docs_root, args.exclude)
+    excludes = _load_config_excludes(repo) + list(args.exclude)
+    entries = _doc_entries(repo, docs_root, excludes)
     managed = {d: e for d, e in entries.items() if e["sources"]}
     notes = []
 
