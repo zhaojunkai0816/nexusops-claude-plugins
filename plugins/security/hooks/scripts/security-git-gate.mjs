@@ -20,8 +20,6 @@ function readPayload() {
 }
 
 const payload = readPayload()
-const isZcode = Boolean(process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT)
-const hostTool = isZcode ? 'zcode' : 'claude'
 const failureMode = (process.env[FAILURE_ENV] || 'open').trim().toLowerCase()
 
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
@@ -32,15 +30,6 @@ function cwdOf() {
     process.env.ZCODE_PROJECT_DIR ||
     process.cwd()
   )
-}
-
-/** 状态落点：git 仓库根。 */
-function gitRoot(cwd) {
-  const result = spawnSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], {
-    encoding: 'utf8',
-    timeout: 5000,
-  })
-  return result.status === 0 && result.stdout.trim() ? result.stdout.trim() : cwd
 }
 
 /** 调 CLI：ok=false 表示基础设施异常。 */
@@ -102,7 +91,6 @@ if (!command || !/\bgit\s+(commit|push)\b/.test(command)) {
 }
 const scope = /\bgit\s+commit\b/.test(command) ? 'commit' : 'push'
 const cwd = cwdOf()
-const root = gitRoot(cwd)
 const args =
   scope === 'push'
     ? ['commit', '--push', '--format', 'json', '--only', 'sec-cred-']
@@ -125,7 +113,6 @@ if (!result.ok) {
 const findings = result.findings
 const red = findings.filter((f) => f.severity === 'B')
 const warn = findings.filter((f) => f.severity !== 'B')
-const ruleIds = [...new Set(findings.map((f) => f.ruleId))]
 if (red.length > 0) {
   const lines = red.map((f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`).join('\n')
   deny(

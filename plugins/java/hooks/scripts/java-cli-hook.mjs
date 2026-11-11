@@ -24,7 +24,6 @@ function readPayload() {
 
 const payload = readPayload()
 const isZcode = Boolean(process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT)
-const hostTool = isZcode ? 'zcode' : 'claude'
 const failureMode = (process.env[FAILURE_ENV] || 'open').trim().toLowerCase()
 
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
@@ -35,15 +34,6 @@ function cwdOf() {
     process.env.ZCODE_PROJECT_DIR ||
     process.cwd()
   )
-}
-
-/** 状态落点：git 仓库根（会话在子目录时不散落）。 */
-function gitRoot(cwd) {
-  const result = spawnSync('git', ['-C', cwd, 'rev-parse', '--show-toplevel'], {
-    encoding: 'utf8',
-    timeout: 5000,
-  })
-  return result.status === 0 && result.stdout.trim() ? result.stdout.trim() : cwd
 }
 
 /** 调 CLI：ok=false 表示基础设施异常（缺失/超时/输出损坏）。 */
@@ -104,7 +94,6 @@ if (MODE === 'post') {
     process.exit(0)
   }
   const cwd = cwdOf()
-  const root = gitRoot(cwd)
   const result = callCli(['lint', '--stack', STACK, '--format', 'json', String(file)], cwd)
   if (!result.ok) {
     process.exit(infraPost())
@@ -136,7 +125,6 @@ if (MODE === 'post') {
 
 // Stop：轮次收尾对工作区未提交改动跑同一套规则（interval 由 payload.cwd 定位）
 const cwd = cwdOf()
-const root = gitRoot(cwd)
 if (payload.stop_hook_active) {
   process.exit(0)
 }
