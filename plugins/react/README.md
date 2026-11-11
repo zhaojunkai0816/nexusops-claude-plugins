@@ -6,7 +6,7 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 
 - **skills/**：react-coding-method（+ react-pitfalls / react-gates reference）；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制。语义类规范（组件拆分、状态选型、性能、目录组织（pages/ + 共享层）……）靠 skill。
 - **每批性能影响评估（硬约束）**：react-coding-method 的「性能影响评估」节——重渲染放大 / 列表与数据规模 / 请求瀑布 / 包体积四问必做并留结论；判定为「有」加载 `vercel-react-best-practices:react-best-practices` 逐条对照。量化验证（Lighthouse CI / bundle / React Profiler）查 `performance:web-performance-testing`。
-- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/react-stop-review.py`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 B 红线 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 W → additionalContext
+- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/react-stop-review.sh`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 B 红线 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 W → additionalContext
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
