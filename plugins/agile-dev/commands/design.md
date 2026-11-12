@@ -22,8 +22,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 - ❌ 权限码 / API 路径 / 类名方法名 / 技术机制（scope/乐观锁/Redis/Flyway）
 - ❌ DB 字段表结构 / 接口字段清单当 AC
+- ❌ 实现口径（数据更新策略 / 存储形态 / 操作顺序 / 并发策略 / 单号生成机制）
 - ❌ 用户故事主语是"系统"（系统不是用户）
 - ❌ AC 主语是"拉取/返回/调用"等接口动词，或结果是字段清单
+- ❌ 一条 AC 混装多个可独立判定的结果或多个 Given 分支
 - 判定口诀："这是产品经理/用户关心的，还是程序员关心的？" 前者留，后者去。业务规则留，实现手段去。
 
 ## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
@@ -54,14 +56,15 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - **epic 层**：epic `_index.md` 草案（epic 概述 + 各 feature 描述 + 实现顺序 + 状态「待实现」）——新建 epic 出全稿，既有 epic 出增量修订段
 - **feature 层**：feature-<name>/ 划分（feature 无独立索引，描述只在 epic `_index.md` 写一次）
 - **story 层**：各 story-*.md（用户故事 + Given-When-Then AC + 业务规则 + 非目标，从产品/用户视角，禁掺代码实现）
+- **粒度与分工自查**：AC 一条一个可判定结果、一条一个 Given 分支（同一结果的自然多 UI 效果不拆）；业务规则与 AC 互补不复述、同一约束单处定义、每条 R 有 AC 承接或注明不可验收；story 不写状态字段，待确认只在 epic `_index.md` 单源
 - 三层归属（归哪个 epic/feature；归属不清标注待确认，不臆造）+ 优先级建议（价值/紧迫度/依赖）
 - **单 story 小需求同样落三层**（epic `_index.md` 可最简）——禁默认回退单文件形态；单文件出口只有无文档库 fallback（见步骤 5）
 
 ### 4. product-reviewer 独立评审门（主会话调，PO 角色不介入判定）
 
 用 Agent 工具调 `agile-dev:product-reviewer`（独立会话，**只投喂定稿需规三层全文**（epic `_index.md` + 各 story）——不投喂脑暴方案与汇总过程，评审者只看定稿内容，对抗确认偏差），审定稿需规：
-- **需求质量五维**：目标与价值 / 完整性（含业务规则四查：遗漏分支 / 矛盾规则 / 未覆盖边界 / 不合理假设）/ 一致性 / 可测性 / 范围边界（加权评分）
-- **规范质检**：技术描述污染 / AC 是否用户行为 / 用户故事主语 / 命名 / **三层结构完整**（requirements 产出是否按 epic-feature-story 组织、story 是否按 pm-story-split 模板产出——缺失即 FAIL 级）
+- **需求质量五维**：目标与价值 / 完整性（含业务规则四查：遗漏分支 / 矛盾规则 / 未覆盖边界 / 不合理假设；每条 R 有承接或注明不可验收）/ 一致性（R 与 AC 互补、同一约束单处定义）/ 可测性（AC 一条一个可判定结果、一条一个 Given 分支）/ 范围边界（加权评分）
+- **规范质检**：技术描述污染（含实现口径）/ AC 是否用户行为 / 用户故事主语 / 命名 / **三层结构完整**（requirements 产出是否按 epic-feature-story 组织、story 是否按 pm-story-split 模板产出——缺失即 FAIL 级）/ story 不写状态、待确认只在 epic 单源
 - **边界**：非目标是否划清、业务规则是否产品级（不掺实现手段）
 - 结论：PASS / CONDITIONAL_PASS（仅命名建议，可过）/ FAIL
 - **并行评审**：一批 todolist 需求含多个互不相关的 feature/story 时，可拆给多个 product-reviewer 并行审、主会话汇总 verdict；同一需求内部（跨 story 一致性/业务规则冲突）保持单评审整体看，不拆。

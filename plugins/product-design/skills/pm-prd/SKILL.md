@@ -128,7 +128,14 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 
 - 依赖 [epic-xxx](../epic-xxx/_index.md) 的 {某 feature}
 - 被依赖：{其他 epic 依赖本 epic 的什么}
+
+## 6. 待确认（按需）
+<!-- 跨 story 未决事项的单源：story 文档不重复登记，只引用本节 -->
+
+- {未决问题}｜为什么需要决策：{一句}｜建议：{含推荐}｜回退：{一句}
 ```
+
+> 待确认事项只在 epic `_index.md` 维护（单源），story 文末不重复登记；story 专属未决点才写在该 story。
 
 > epic 级业务规则（BR）按需在「epic 边界」后加 `## 业务规则（epic 级）` 节，条目编号 `<域>-BR<n>`（标识符规则见 requirements-lifecycle 第十二节）；没有跨 story 规则可省略整节。story 级 AC / R 由 `/pm-story-split` 产出并带 story ID 前缀。
 
@@ -141,7 +148,8 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 | 状态标了 | 顶部标"待实现/实现中/已实现"之一，不用旧状态词 |
 | feature 描述只写一次 | 没建 feature `_index.md`（红线：feature 无独立索引） |
 | 依赖用链接 | 依赖其他 epic 用 `[epic-xxx](../epic-xxx/_index.md)` 可跳转链接 |
-| 产品视角 | 无权限码/API/类名/技术机制/DB 字段（"产品经理关心的还是程序员关心的"判据） |
+| 产品视角 | 无权限码/API/类名/技术机制/DB 字段/实现口径（"产品经理关心的还是程序员关心的"判据） |
+| 待确认单源 | 跨 story 未决事项写在 epic「待确认」节，story 侧只引用不重写 |
 | 卡片风格 | 目标用户用卡片，不滥用表格 |
 | epic 级规则编号 | 有 BR 时编号 `<域>-BR<n>`，不带裸 `BR-1`（标识符规则见 requirements-lifecycle 第十二节） |
 
@@ -166,12 +174,13 @@ requirements/
 
 ## 红线
 
-1. **epic `_index.md` 是产品视角**：禁掺权限码/API 路径/类名/技术机制/DB 字段（"产品经理关心的还是程序员关心的"判据，业务规则留、实现手段去）。
+1. **epic `_index.md` 是产品视角**：禁掺权限码/API 路径/类名/技术机制/DB 字段/实现口径（"产品经理关心的还是程序员关心的"判据，业务规则留、实现手段去）。
 2. **feature 无独立索引**：feature 描述只在 epic `_index.md` 写一次，禁建 `feature-<name>/_index.md`。
 3. **feature 文件夹禁带序号**：`feature-<name>` 不是 `f0x-<name>`，顺序写进 `_index.md`。
 4. **依赖用可跳转 markdown 链接**：不用纯文本代码块。
 5. **状态用三态**：待实现/实现中/已实现，不用"目标模型/tobe/草稿/评审中/已确认"。
 6. **不手写 story**：story 由 `/pm-story-split` 产，本 skill 只在 epic `_index.md` 列 story 概要。
+7. **待确认事项单源**：跨 story 未决事项只在 epic `_index.md` 的「待确认」节维护，story 侧只引用不重复登记。
 
 ## 输入不足处理
 
