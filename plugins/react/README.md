@@ -20,7 +20,7 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 nexusops-rules lint --stack react <file.tsx|.ts|.css | dir>
 ```
 
-退出码 0=干净或仅提醒（W）、1=有红线（B）违规；输出 `file:line: [规则 ID] 提示`。目录递归自动跳过 `node_modules/` / `.umi/` / `.umi-production/` / `dist/` 等。
+退出码 0=干净或仅提醒（W）、1=有红线（B）违规；输出 `file:line: [规则 ID] 提示`。目录递归自动跳过 `node_modules/` / `.umi/` / `.umi-production/` / `dist/` 等。gitignored 文件默认仍在枚举面内（构建产物留在工作区时单栈跑会拉进噪声）；加 `--respect-gitignore`（CLI ≥ 1.2.0）按 `.gitignore` 过滤。
 
 ## 维护约定
 

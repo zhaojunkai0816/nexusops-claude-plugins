@@ -21,7 +21,7 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
 nexusops-rules lint --stack java <file.java | dir>
 ```
 
-退出码 0=干净或仅 W 档提醒、1=有 B 档红线违规；输出首列档位（人看剥掉），格式 `<档位>\tfile:line: [规则 ID] 提示`。目录递归自动跳过 `target/` / `generated-sources/` / `build/` / `.git/`。
+退出码 0=干净或仅 W 档提醒、1=有 B 档红线违规；输出首列档位（人看剥掉），格式 `<档位>\tfile:line: [规则 ID] 提示`。目录递归自动跳过 `target/` / `generated-sources/` / `build/` / `.git/`。gitignored 文件默认仍在枚举面内（构建产物留在工作区时单栈跑会拉进噪声）；加 `--respect-gitignore`（CLI ≥ 1.2.0）按 `.gitignore` 过滤。
 
 ## 维护约定
 
