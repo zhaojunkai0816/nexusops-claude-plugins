@@ -12,7 +12,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 1. **确认对账范围**：问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
 2. **扫现状**：逐部件读项目实际配置——后端 Java 读 pom.xml（properties 版本 + 依赖 + 模块结构）、后端 Python 读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架、前端读 package.json（依赖 + scripts + 配置文件存在性）、autotest 读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架 + `config/settings.yaml` / `config/environments.yaml`（多环境）+ `utils/env_config.py` + `.env.example`、镜像读 Dockerfile/docker-compose.yml/.env.example。
-3. **逐项对表**：注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）；再拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
+3. **逐项对表**：注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）；lint 圈范围配置可跑 `nexusops-rules doctor lint`（CLI ≥ 1.1.0）拿机器清单（解析失败 / 非法条目 / 圈定路径不存在 → missing；pytest 栈未圈范围且项目有 .py → info 提示）；再拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff，产出对账报告：
 
    | 分类 | 判定 | 处置 |
    | --- | --- | --- |
@@ -25,7 +25,8 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 4. **确认后补齐**：缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
 5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
 6. **质量度量 CLI 检查（条件步，机器级）**：项目要跑测试质量度量 / 补测时，跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 shell env 或项目 `project.local` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`；`[MISS]` 按报告给的 clone 命令补齐（网络不通记报告不阻塞）。CLI 未安装时按 `autotest:quality-metrics` 第一节手工核对；已装齐则跳过（幂等）。
-7. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
+7. **lint 圈范围对账（条件步，机器级）**：项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `.claude/nexusops-rules.yaml` 的 `lint.scan_paths` 按栈圈定生效目录——pytest 栈必圈（接口测试专项，不圈则全仓 .py 进检查面；条目相对「含 .claude 的目录」解析、前缀包含判定，findUp 最近配置优先），其余栈按工程布局按需；语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。补齐后跑 `nexusops-rules doctor lint` 复验 missing 清零（CLI ≥ 1.1.0）；项目不接 lint 或无对应栈源码可跳过（幂等）。
+8. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
 
 ## 版本基线迁移矩阵
 
@@ -87,6 +88,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 补齐是合并式落盘，未覆盖项目自有内容。
 - [ ] 冒烟复验过（各部件 Checklist 项），证据在报告里。
 - [ ] 质量度量 CLI 检查已过（跑度量场景：三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore；未跑度量场景可跳过）。
+- [ ] lint 圈范围已对账（接 lint 场景：`lint.scan_paths` 已配 + `doctor lint` missing 清零；未接可跳过）。
 - [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评时间。
 - [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根 + pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。

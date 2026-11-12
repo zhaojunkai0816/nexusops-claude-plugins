@@ -98,7 +98,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
-      "version": "1.15.0"
+      "version": "1.15.1"
     },
     {
       "name": "webapp-testing",
@@ -299,7 +299,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
-      "version": "1.14.4",
+      "version": "1.14.5",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

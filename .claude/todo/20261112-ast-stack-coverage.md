@@ -32,18 +32,20 @@
 
 ## 三、接入一处语法语言的最小改动面
 
+> **2026-11-12 完成**：已接 `typescript` + `tsx` 两语法（rules-cli 提交 40af7b1，v0.19.0）——四点清单执行 + parser 3 用例（含 tsx/typescript 区分性断言）+ rule-engine.md/AGENTS.md 同步 + ADR 体积论据状态注记；依赖零变更（tree-sitter-wasms 0.1.13 已含目标 wasm）；包体积 +4.53 MiB 已披露于 CHANGELOG。缺口 #2 vue（tree-sitter-vue 在 wasms 包内可用）、#3 python 栈规则、#4 java AST 扩面为后续独立批（含 react 规则 AST 化批），路由记 CLI 仓 decisions.md 20261112 组「延后项」。
+
 新增语言按 CLI 仓 `docs/architecture/rule-engine.md`「扩展点」同步四处：
 
-- [ ] `src/types.ts` 的 `AstLanguage` 联合类型加语言。
-- [ ] `src/ast/parser.ts` 的 `KNOWN_LANGUAGES` 加语言。
-- [ ] `scripts/copy-grammars.mjs` 拷贝列表加 wasm。
-- [ ] `package.json` 对应 grammar 依赖（tree-sitter-wasms 已有则确认版本含该语言）。
+- [x] `src/types.ts` 的 `AstLanguage` 联合类型加语言（+`typescript`/`tsx`）。
+- [x] `src/ast/parser.ts` 的 `KNOWN_LANGUAGES` 加语言。
+- [x] `scripts/copy-grammars.mjs` 拷贝列表加 wasm。
+- [x] `package.json` 对应 grammar 依赖（**确认模式**：tree-sitter-wasms 0.1.13 已含，零依赖变更）。
 
 规则侧纪律不变：
 
-- [ ] AST 规则必须保留正则 fallback 双路（只少进不退）。
-- [ ] 每条规则「命中 + 豁免/边界」成对用例，AST 规则补 fallback 路径用例。
-- [ ] 规则四处同步：实现 / 规则文档 / 测试 / 消费侧登记（`scripts/rule-docs-manifest.json` 锁 `src/rule-meta.ts`）。
+- [x] AST 规则必须保留正则 fallback 双路（只少进不退）——复核维持，本批未动规则。
+- [x] 每条规则「命中 + 豁免/边界」成对用例，AST 规则补 fallback 路径用例——复核维持。
+- [x] 规则四处同步——复核维持（本批零规则变更，manifest/台账未动）。
 
 ## 四、明确不在本 CLI 做
 
