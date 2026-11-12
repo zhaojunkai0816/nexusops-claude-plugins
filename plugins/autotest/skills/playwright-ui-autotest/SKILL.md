@@ -125,7 +125,7 @@ UI 用例覆盖不全的根因不是写不出来，是**没有先枚举场景**�
 
 ## 需求追溯
 
-用例标题 / 注释写全 AC ID（`<STORY-ID>-AC<n>`）——UI/E2E 型 AC 必须在对应层有引用，API 用例引用不能替代；视觉/交互呈现类 AC 逐条映射到具体断言行，走人工验收的显式标 manual，不虚标 covered。`nexusops-rules docs ac` 据此核对层级覆盖。
+用例标题 / 注释写全 AC ID（`<STORY-ID>-AC<n>`）——UI/E2E 型 AC 必须在对应层有引用，API 用例引用不能替代；视觉/交互呈现类 AC 逐条映射到具体断言行，走人工验收的显式标 manual，不虚标 covered。`nexusops-rules autotest ac` 据此核对层级覆盖。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 
