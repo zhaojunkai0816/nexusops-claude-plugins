@@ -143,7 +143,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 ### 按项目栈启用（项目级样板，推荐）
 
-不要照抄全家桶：带 hook 的插件在无关项目里也会触发 lint / 提交门禁 / 观测采集。按项目实际栈裁剪子集，写进**项目根** `.claude/settings.json`（随项目走，团队共享）：
+所有插件都可直接在项目级安装。下面是**全量清单**，按项目实际栈**删行裁剪**——带 hook 的插件在无关项目里也会触发 lint / 提交门禁 / 观测采集。常用组合：
 
 - Java 后端：`java` `jacoco` `autotest` `db` `code-review` `agile-dev` `ainmm` `code-review-graph`
 - React / Vue 前端：`react` 或 `vue` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
@@ -162,19 +162,48 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     }
   },
   "enabledPlugins": {
+    "code-review-graph@nexusops-plugins": true,
+    "mysql@nexusops-plugins": true,
     "java@nexusops-plugins": true,
-    "jacoco@nexusops-plugins": true,
+    "python@nexusops-plugins": true,
+    "react@nexusops-plugins": true,
+    "vue@nexusops-plugins": true,
     "autotest@nexusops-plugins": true,
+    "jacoco@nexusops-plugins": true,
+    "devops@nexusops-plugins": true,
     "db@nexusops-plugins": true,
+    "webapp-testing@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
-    "agile-dev@nexusops-plugins": true,
+    "performance@nexusops-plugins": true,
+    "tdd@nexusops-plugins": true,
+    "refactor@nexusops-plugins": true,
+    "debug@nexusops-plugins": true,
+    "incident@nexusops-plugins": true,
+    "security@nexusops-plugins": true,
+    "architecture@nexusops-plugins": true,
+    "diagramming@nexusops-plugins": true,
+    "a11y@nexusops-plugins": true,
+    "product-design@nexusops-plugins": true,
+    "project@nexusops-plugins": true,
+    "skill-design@nexusops-plugins": true,
+    "component-cli@nexusops-plugins": true,
     "ainmm@nexusops-plugins": true,
-    "code-review-graph@nexusops-plugins": true
+    "agile-dev@nexusops-plugins": true,
+    "ui-ux-pro-max@nexusops-plugins": true,
+    "frontend-design@nexusops-plugins": true,
+    "impeccable@nexusops-plugins": true,
+    "antd@nexusops-plugins": true,
+    "vercel-composition-patterns@nexusops-plugins": true,
+    "vercel-react-best-practices@nexusops-plugins": true,
+    "playwright-cli@nexusops-plugins": true,
+    "lucide-icons@nexusops-plugins": true,
+    "chrome-devtools-mcp@nexusops-plugins": false
   }
 }
 ```
 
 > 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走。
+> 全量列出、不用的删行或改 `false`；`chrome-devtools-mcp` 默认 `false`（需要时开）。
 > **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/ainmm:initialize` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `ainmm` 才能跑初始化。
 > `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
 > 私库走 SSH，需本机已配 codeup 的 SSH key。
