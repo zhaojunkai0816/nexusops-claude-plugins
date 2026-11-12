@@ -14,7 +14,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 2. **确认版本基线（必须用 AskUserQuestion，未确认禁编码/禁落盘）**：读对应 reference 的版本基线，**把各部件版本表完整呈现给用户逐项确认**——推荐选项为「按团队基线」，备选为「指定偏离（请说明要改的项）」/「暂缓该部件」。用户确认后才进入下一步；基线项也不许默认暗落。用户提出偏离时，明确记录偏离项、影响与风险，再按确认结果执行。
 3. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
 4. **冒烟验证**：后端 Java `mvn compile` + 起 health 接口；后端 Python `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
-5. **质量度量 CLI 检查（条件步，机器级一次装多项目复用）**：项目要跑测试质量度量 / 补测时，跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查 `QUALITY_TOOLS_DIR`（缺省 `~/Code/open`，可经 shell env 或项目 `project.local` 覆盖）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`；`[MISS]` 按报告给的 clone 命令补齐（网络不通记交接语不阻塞）。CLI 未安装时按 `autotest:quality-metrics` 第一节手工核对；布局与调用细节以该 skill 为准，本步只带最小动作。
+5. **质量度量 CLI 检查（必做，机器级一次装多项目复用）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续初始化。三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `autotest:quality-metrics` 为准，本步只带最小动作。
 6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
 7. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:director`。
 
@@ -51,5 +51,5 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 - [ ] Python 部件注释门已落：ruff `D` 已开（google convention + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] Python 部件工具链为 uv + ruff（有 `uv.lock`、pyproject 单一配置），无 poetry/pip/black/isort/flake8。
 - [ ] 骨架冒烟通过（后端 compile/health、Python `uv run ruff/mypy`、前端 dev、autotest skip 全绿）。
-- [ ] 质量度量 CLI 检查已过（跑度量场景：三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore；未跑度量场景可跳过）。
+- [ ] 质量度量 CLI 检查已过（三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore）；缺任一即停，不跳过。
 - [ ] 已向用户指路交接（编码栈 skill / /ainmm:initialize / /agile-dev:director）。

@@ -80,6 +80,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 #### 5.4 现场清理
 
 - 调试 / 试验废弃物（临时文件 / 开关 / 脚本）清点，列单征用户确认后清理；无废弃物显式记「无清理项」。
+- git worktree / 临时分支清点（`git worktree list`）：已合并或废弃的，确认无未提交改动后 `git worktree remove`；有未提交改动的等用户决定，不代删。
 
 #### 5.5 自检（逐条，任一不过即返工）
 

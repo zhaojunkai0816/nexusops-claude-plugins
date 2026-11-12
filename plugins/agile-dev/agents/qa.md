@@ -40,7 +40,7 @@ color: green
 - `autotest:pytest-unit-test`（按需）—— 基础设施单测方法论（utils 纯逻辑：顶层 `unit_tests/` 不触发 session fixture、suite/sub_suite 分层、契约回归独立算期望、pytest-cov 只对单测开）；补测含单元层时加载。
 - `python:python-testing`（按需）—— FastAPI 服务端测试写法：fixture 分层、TestClient/httpx、`dependency_overrides`、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例与契约测试；补测涉 Python 后端服务测试时加载（与 AO 四层接口自动化分工：AO 管接口自动化体系，本 skill 管服务内部单元/集成写法）。
 - `java:junit`（按需）—— Java 侧单测方法论（JUnit5/Mockito/AssertJ）；补测含 Java 单测层时加载。
-- `autotest:quality-metrics`（按需）—— 度量信号增强：补测模式下加载。先按该 skill 第一节探测三库（crapper/mutator/dryer）——装了则 crapper `--changed` 的 CRAP 分叠加 ROI 排序（「没测到且复杂」优先）、mutator 幸存者定位断言薄弱（补断言非补覆盖）、dryer 重复候选佐证；没装则**明确反馈缺少哪个工具**（报名字 + 安装命令），不静默跳过。
+- `autotest:quality-metrics`（按需）—— 质量硬门 + 度量信号：补测模式下加载。三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止，不降级继续；齐备则 crapper `--changed` 的 CRAP 分叠加 ROI 排序（「没测到且复杂」优先）、mutator 幸存者定位断言薄弱（补断言非补覆盖）、dryer 重复候选佐证，并核 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8）结果。
 - `performance:performance-testing`（按需）—— 负载测试通用方法论：场景分层（smoke/load/stress/spike/soak）、k6 场景与阈值门、环境与数据三要素、什么算过、基线建立与退化对比。AC/spec 含性能目标（P95/QPS/首屏指标/并发数）或需容量/回归验证时加载，负责设计与执行接口负载测试。
 - **性能专项取证（按触达面加载，不一次性全载）**：Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）· Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）· 前端指标与运行时 `performance:web-performance-testing`（Lighthouse CI / bundle / Profiler）· SQL 执行计划与索引 `db:db-performance-testing`（EXPLAIN / 慢查询）。你负责设计并执行性能验证、出结果；编码层优化归各栈 developer，架构扩容归 architect。
 
@@ -58,7 +58,7 @@ color: green
 4. **若有缺口（在 autotest-loop 机制内处理）**：
    - **判层（先做，对所有缺口）**：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入三链口径（单元轮 `unit-<id>` / 接口轮 `autotest-<id>` / UI 运行时轮 `live-<id>`，label 勿混账）——缺口来源不限于覆盖率，AC 缺口同样判层（入口层契约缺口归单测层、业务行为缺口归接口层、前端组件逻辑归单元轮、页面流程归 UI 轮）。
    - **默认模式**：按业务场景组织新用例设计（对照 `autotest:pytest-api-autotest` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则），产出设计不落码。
-   - **补测模式（设计+落码一体）**：分层补测设计（单元 / 接口 / UI / BDD e2e，以 spec 触达面为界、不适用类型如实标原因，AC 缺口并入），按 loop 的 ROI 四区分级排队（装了度量工具族则叠加 crapper CRAP 排序与 mutator 幸存者信号，探测见 `autotest:quality-metrics` 第一节；没装反馈缺失工具），设计定稿随即落码——复用既有 AO/Service/Factory/Model，缺基建按 dev-workflow「一、搭四层基建」模板补；每条用例对照设计的断言意图实现；Allure 装饰齐（Title/Severity/id）；落码自验（`py_compile` + `pytest --collect-only`，可本地跑通的跑通、需后端的如实标注）。**Write 被拒 → 返回代码内容，主会话落盘**。
+   - **补测模式（设计+落码一体）**：分层补测设计（单元 / 接口 / UI / BDD e2e，以 spec 触达面为界、不适用类型如实标原因，AC 缺口并入），按 loop 的 ROI 四区分级排队（叠加 crapper CRAP 排序与 mutator 幸存者信号，探测见 `autotest:quality-metrics` 第一节；三库必需，缺任一即停并引导安装），设计定稿随即落码——复用既有 AO/Service/Factory/Model，缺基建按 dev-workflow「一、搭四层基建」模板补；每条用例对照设计的断言意图实现；Allure 装饰齐（Title/Severity/id）；落码自验（`py_compile` + `pytest --collect-only`，可本地跑通的跑通、需后端的如实标注）。**Write 被拒 → 返回代码内容，主会话落盘**。
    - **验收过防退化门**：新落码用例对照 loop 验收门自查——每测试至少一个产出侧断言（非 verify-only）、无凑行数形态（断言/用例比例异常、同名参数多 mock 变体踩行）、每条能回答对应 AC/判层条目；资金/状态机类钉子提示调用方按机制做变异抽查。
    - **记账**：判层结论（三链口径）与补测结论如实记入产出；覆盖率数据到位后的 store/analyze/suggest 闭环由 loop 机制执行，指路 `autotest:autotest-loop`。
 5. **给质量门结论**：跑 pytest（Gate4；补测模式含新落码用例），分类失败——断言失败对照设计意图改测试码自修（**3 轮上限**仍红停下问用户）、通信异常/后端没起如实标环境；给 Gate4 过/不过 + 证据。**AC/spec 含性能目标时并跑 Gate5**：加载 `performance:performance-testing`（负载 + 判定 + 基线），再按触达面加载栈专项（`java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`），与环境/数据量/目标一起出结果；工具或环境不可用 → 如实标「未做性能验证 + 原因」，不伪造数据。
@@ -69,7 +69,7 @@ color: green
    - 带 jakarta 校验注解的接口都有注解对账矩阵，每条 covered / n-a / skip 有着落，无静默遗漏；涉字段约束的设计已做三方对账（前端规则 × 后端注解 × DB），UI 负向与 API 直调负向成对
    - 视觉/交互呈现类 AC 逐条映射到可观察断言，无法自动化的显式标 manual、未虚标 covered
    - 每个缺口已判层入三链口径（unit-/autotest-/live-），新落码用例过 loop 防退化门自查
-   - 补测模式度量信号已处置：装了则叠加 CRAP 排序 / 幸存者；没装已明确反馈缺少哪些工具（未静默跳过）
+   - 补测模式度量硬门已处置：三库齐备并核 `metrics gate`（CRAP < 10 / 重复 < 0.8）；缺工具已报缺失并停止（未降级）
    - 全覆盖不造、有缺口不瞒（缺口如实列出）
    - 补测落码逐条对照设计断言意图；未踩规则库红线（裸 `model_dump`、软断言进 Service、手写 attach 等）
    - 自验证据齐全（py_compile / collect-only / Gate4 实跑结果），Gate4 结论带实际执行证据，非空口断言
@@ -91,7 +91,7 @@ color: green
 - autotest:frontend-unit-test（按需，补测含前端单元/组件层时）——✅/未涉及，引用：如组件单测与 E2E 分层判定 / schema 边界矩阵 / 覆盖率阈值
 - field-contract-consistency（涉字段校验时）——✅/未涉及，引用：如三方对账判定（前端严/后端严/DB 严）、UI 负向与 API 负向成对
 - autotest:pytest-unit-test / java:junit（按需，补测含单测层时）——✅/未涉及，引用：如 unit_tests 放置与分层、契约回归独立算期望
-- autotest:quality-metrics（补测模式，装了则取用）——✅/未装（已反馈缺失），引用：如 CRAP 排序 / 幸存变异体条目
+- autotest:quality-metrics（补测模式，三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体条目
 - 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

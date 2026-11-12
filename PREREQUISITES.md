@@ -20,6 +20,17 @@
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
 
+## 0.1 用户级目录 `~/.nexusops`（插件下载工具与可清理日志）
+
+| 路径 | 内容 | 覆盖 |
+| --- | --- | --- |
+| `~/.nexusops/tools` | 插件下载的全局工具（crapper / dryer / mutator；uv 管理的工具可放 `tools/uv`） | `QUALITY_TOOLS_DIR` / `NEXUSOPS_HOME` |
+| `~/.nexusops/logs` | 可清理运行日志（`metrics-install.log` 等） | `NEXUSOPS_LOG_DIR` / `NEXUSOPS_HOME` |
+
+- 安装：`nexusops-rules metrics install`；清理：`nexusops-rules logs clean`（默认保留 30 天，`--dry-run` 演练）。
+- **不搬**：系统级依赖（git / node / uv / docker 等）由系统包管理器管理；插件 vendored CLI（autotest-loop-cli fat jar）随插件分发；ainmm 观测台账是数据台账不是可清理日志，仍在 `~/.claude/observation`（迁移由观测 CLI 仓单独裁定）；上游工具自有目录（如 CRG daemon `~/.code-review-graph/`）按其约定。
+- uv 管理的工具建议统一目录：`UV_TOOL_DIR=~/.nexusops/tools/uv`、`UV_TOOL_BIN_DIR=~/.nexusops/bin`（bin 需在 PATH）；第三方插件自带 CLI（如 playwright-cli）按上游安装方式，不强制搬。
+
 ## 1. CLI 型插件前置检查（核心）
 
 > **Windows**：事件 hook 与脚本型插件经 Git for Windows（Git Bash）执行，安装 Git 时须含 Bash；Python 解释器按 `python3 → python → py` 择一（含 `--version` 可用性探测，自动跳过 WindowsApps 商店 stub）。
@@ -32,9 +43,9 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
 | **antd** | `command -v antd` | `npm install -g @ant-design/cli`（Node ≥ 20） | 无 |
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
-| **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
+| **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
-| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0；`doctor env`（环境与配置载体体检）需 ≥ 0.13.0、`doctor context`（AI 上下文体检）需 ≥ 0.16.0、`doctor gate`（注释门配置体检）需 ≥ 0.17.0；`docs index` / `docs drift`（知识库索引与保鲜漂移）需 ≥ 0.14.0；`doctor lint`（lint 圈范围配置体检）需 ≥ 1.1.0；`lint.scan_paths`（`.claude/nexusops-rules.yaml` 按栈圈定生效目录）需 ≥ 1.1.0；`lint --respect-gitignore`（按 .gitignore 过滤构建产物噪声）需 ≥ 1.2.0；`autotest ac`（AC 覆盖矩阵）需 ≥ 2.0.0；`docs check`（知识库规范检查）需 ≥ 2.1.0 |
+| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0；`doctor env`（环境与配置载体体检）需 ≥ 0.13.0、`doctor context`（AI 上下文体检）需 ≥ 0.16.0、`doctor gate`（注释门配置体检）需 ≥ 0.17.0；`docs index` / `docs drift`（知识库索引与保鲜漂移）需 ≥ 0.14.0；`doctor lint`（lint 圈范围配置体检）需 ≥ 1.1.0；`lint.scan_paths`（`.claude/nexusops-rules.yaml` 按栈圈定生效目录）需 ≥ 1.1.0；`lint --respect-gitignore`（按 .gitignore 过滤构建产物噪声）需 ≥ 1.2.0；`autotest ac`（AC 覆盖矩阵）需 ≥ 2.0.0；`docs check`（知识库规范检查）需 ≥ 2.1.0；`metrics install` / `metrics gate` / `logs clean`（工具安装 / 质量硬门 / 日志清理）需 ≥ 2.2.0 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -49,12 +60,18 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 
 > 版本是 `project:new` 的初始化基线；存量项目按现状，不强制升级。
 
-## 3. 质量度量工具族（crapper / mutator / dryer）
+## 3. 质量度量工具族（crapper / mutator / dryer）——质量硬门必需
 
-Uncle Bob 开源 CLI 三件套，机器级安装一次、多项目复用；三库**同级**放同一目录（`mutator` 必须与 `crapper` 同级）：
+Uncle Bob 开源 CLI 三件套，**质量硬门必需依赖**（缺任一即停，不降级人工判读）；机器级安装一次、多项目复用，三库**同级**放同一目录（`mutator` 必须与 `crapper` 同级）。默认装到 `~/.nexusops/tools`：
 
 ```bash
-TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"   # QUALITY_TOOLS_DIR 可放 project.local 或 shell env
+nexusops-rules metrics install   # 缺啥装啥，已装跳过（CLI ≥ 2.2.0；团队 gitee 镜像）
+```
+
+CLI 不可用时手工安装：
+
+```bash
+TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"   # NEXUSOPS_HOME 可改根；QUALITY_TOOLS_DIR 可改工具目录
 git clone https://gitee.com/nexusops/crapper   "$TOOLS_DIR/crapper"
 git clone https://gitee.com/nexusops/dryer     "$TOOLS_DIR/dryer"
 git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
@@ -63,11 +80,12 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **首跑自举**：三个 launcher 首次调用自动在各自仓库建 `.venv` 并 `pip install -e`（慢、需网络）。
 - **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包；GitHub 不可达报 `DownloadError` 时，把缓存 manifest（macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`）对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑，下载仍按 sha256 校验。
 - **探测**：`for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
-- **缺失处理**：如实反馈缺哪个工具（报名字 + 安装命令），不静默跳过、不编造分数。
+- **缺失处理**：缺任一即报缺失并停止，引导安装；不降级人工判读、不伪造通过。
+- **硬门执行**：`nexusops-rules metrics gate`（需 CLI ≥ 2.2.0）——CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0。
 
 ## 4. 代码图谱 code-review-graph
 
-- CLI：`uv tool install code-review-graph`（无 uv 用 `pip install --user code-review-graph`；团队既有装法是 `uvx code-review-graph` 直跑）。
+- CLI：`uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`；团队既有装法是 `uvx code-review-graph` 直跑）。
 - 配置解析：系统 `python3` / `python` / `py`（按解析链择一）+ `pyyaml`。
 - 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`（后续加仓可用 `/crg` 面板「接入并建图」一键）。
 - 可选 MCP 读取端：项目 `.mcp.json` 加 `code-review-graph serve`（command 用 `uvx`），`.mcp.json.example` 入库、`.mcp.json` 本地 gitignore。
@@ -130,7 +148,7 @@ command -v mysql || command -v mariadb || echo "mysql client missing"
 command -v antd || echo "antd missing"
 command -v chrome-devtools || echo "chrome-devtools missing"
 which code-review-graph || uvx code-review-graph --version
-TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/Code/open}"
+TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"
 for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done
 command -v playwright-cli || echo "playwright-cli missing"
 ```

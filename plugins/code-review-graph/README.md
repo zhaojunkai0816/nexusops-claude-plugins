@@ -101,7 +101,7 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 
 ## 前置依赖
 
-- 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。
+- 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。用 uv 安装时建议统一到用户级目录：`UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin uv tool install code-review-graph`（`~/.nexusops/bin` 需在 PATH）；`uvx` 直跑仍可用。
 - 多仓库模式：各子仓库已 `code-review-graph register` + `build`。本插件用 git hook 触发更新，不依赖 daemon。
 - 单仓库模式：`repo_root` 已 register + build。
 - mod 图谱新鲜度守护：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+ 状态行可见）。旧版本忽略 mod 组件，其余功能不受影响。

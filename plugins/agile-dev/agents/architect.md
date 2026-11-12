@@ -47,6 +47,7 @@ color: blue
 - `db:db-design-migration` —— 数据模型设计与迁移方案时对照（选型/索引/多租户/零停机改表/产出物组织，出数据模型环节必载）。
 - `performance:performance-testing`（按需）—— 写性能目标与验证方式时对照：场景分层（smoke/load/stress/spike/soak）、k6 负载测试、什么算过、环境与数据要求；按验证面另载栈专项——Java 微基准/JVM 查 `java:java-performance-testing`、Python profiling 查 `python:python-performance-testing`、前端指标查 `performance:web-performance-testing`、SQL 查 `db:db-performance-testing`。spec 的性能目标与验证方式必须可执行，不写空话。涉性能目标或热点链路时加载。
 - `architecture:system-modeling`（按需）—— 出全局架构篇、需要从代码/配置反推现状结构、确认现有系统边界/模块/所有权时加载：证据驱动的现状模型（节点/边/置信度/`sourceRefs`），业务应用按能力/实体/租户/生命周期建模；未知项显式列出。
+- `architecture:evolution-planner`（按需）—— 新需求要贴旧设计、需要目标态差距/迁移切片/重设计判断时加载：先做「从零参照」（如果一开始就有这个需求会怎么建），再对比现状决定增量还是重设计，不把新需求硬叠到旧结构上。
 - `architecture:c4-modeling` + `architecture:graphviz-diagrams`（按需）—— 需要架构图时加载：C4/Structurizr DSL 用于系统上下文/容器/组件；Graphviz DOT 用于稠密依赖/流程/部署/风险图。图源落盘 `docs/architecture/`，不内联聊天。
 - `architecture:deployment-topology`（按需）—— 方案涉及部署/环境/网络/发布路径/运行时边界时加载，补运行时拓扑表达；实际部署操作仍归 devops。
 - `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其 knowledge-methodology 结构化知识组织节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供 data-model 引用承载点）；**产物形态与知识库准入**（spec 自包含详细设计 / flows 触发与形态 / 待确认落工作空间不进 docs / 知识库准入三判据）对照 agile-docs-layout 各产出规约节；知识文档挂保鲜协议 frontmatter（`source_files` / `anchor_commit`，见 knowledge-methodology 文头元数据节；`confirmed` 日期由人工确认时补）；结构性断言带 `file:line`、结构类内容配 mermaid；项目已建 `docs/modules/`（组五）→ 新模块产出同步产对应卡片草稿（不写 confirmed）
@@ -93,6 +94,7 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律**
 - python:python-coding-method（涉 Python/FastAPI 后端方案时）——✅/未涉及，引用：分层落位/边界模型条目
 - db:db-design-migration（出数据模型时）——✅/未涉及，引用：设计/产出组织条目
 - ainmm:ainmm-knowledge（出领域模型时）——✅/未涉及，引用：结构化知识组织条目；全局篇补产时引用：agile-docs-layout 全局架构篇产出规约
+- architecture:evolution-planner（新需求贴旧设计/需重设计判断时）——✅/未涉及，引用：从零参照/差距分析/候选路线条目
 - 项目 architecture/（若有）+ .claude/rules/ 机制文件——✅/缺失（已标待确认），引用：文档/条目名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

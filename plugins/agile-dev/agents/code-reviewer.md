@@ -19,7 +19,7 @@ memory: project
   - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important；前端测试层次错位——组件逻辑用 E2E 验 / 组件单测冒充跨页流程 / 字段边界只在 UI 测而 API 未验 → 标 important，对照 autotest:frontend-unit-test 分层判定）
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **临时实现账实相符**：diff 里的临时实现/捷径有 `DEBT-<域>-<序号>` 标记，且能在项目 `docs/debt/` 找到详情文件 + 台账索引行（详情按固定小节齐全：成因与取舍 / 影响 / 偿还（建议、成功判据、回退、触发/承接）/ 证据；只留一句话或一个编号的不算登记）；有标记无详情/索引行、或明显临时实现无标记 → 标 important（隐藏债），要求补登或当场偿还——**允许欠债，不允许无账**
-- **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。装了质量度量工具族时并行跑 `crapper --changed`（探测命令见 `autotest:quality-metrics` 第一节），CRAP ≥ 30 的函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号
+- **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。三库必需（探测命令见 `autotest:quality-metrics` 第一节）：跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block；`crapper --changed` 的 CRAP 高分函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号；缺任一工具即报缺失并停止给结论
 - **找证据**：每个问题带 文件:行 + 违规内容 + 为什么 + 改法
 - **只标影响正确性/安全的缺陷**：风格偏好视为可选，避免过度工程
 
@@ -37,7 +37,7 @@ memory: project
 - `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
 - `autotest:frontend-unit-test`（按需）—— 前端测试层次审查对照：组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
 - `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（按需）—— 字段契约审查对照：diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
-- `autotest:quality-metrics`（按需）—— 度量信号增强：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。先按该 skill 第一节探测三库（crapper/mutator/dryer）——装了则 `crapper --changed` 的 CRAP ≥ 30 函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性；没装则**明确反馈缺少哪个工具**（报名字 + 安装命令），不静默跳过、不凭记忆编造分数。
+- `autotest:quality-metrics`（按需）—— 质量硬门 + 度量信号：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止给结论；齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block；`crapper --changed` 的 CRAP 高分函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性。
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备（继承链：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在）、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`（按需）—— Java 注释审查对照：格式类 C1–C12 由项目 Checkstyle 机械门兜底（不重复报），评审只查语义项 S1–S6——diff 注释是否自包含（需求 ID 是否来自登记索引且内容在前、有无孤立 AC/章节号、有无「二轮/拍板/待确认」过程语言代替机制说明）、ADR/INV 编号是否单独承载信息、是否复述代码的零价值注释、共享契约模块注释是否外溢域知识（条文见其 `references/java-comment-standard.md` 与 `references/java-code-style.md`）。diff 新增/改动注释较多时加载。
@@ -54,7 +54,7 @@ memory: project
 ## 工作流程
 
 1. **读审查对象 + 状态恢复**：用户/主会话提供审查对象（改动文件、diff、分支、PR；可附 spec/方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/` + 项目根 `REVIEW.md`（code owner 审查指引：区域重点/跳过路径/nit 上限；存在则读、缺失跳过）。
-2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。装了质量度量工具族时并行跑 `crapper --changed`（探测命令见 `autotest:quality-metrics` 第一节），CRAP ≥ 30 的函数升重点深审。
+2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。三库必需（探测命令见 `autotest:quality-metrics` 第一节），跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。
 3. **多角色审查**：研发视角（含测试质量、修 bug 根因追问）/ SRE 视角。
 4. **每个问题带证据**：文件:行 + 违规 + 为什么 + 改法。
 5. **给总体结论**：approve / request_changes / block。
@@ -64,7 +64,7 @@ memory: project
    - 每条问题带 文件:行 + 违规 + 为什么 + 改法（无证据的猜测不列）
    - 测试质量维度已审（镜像断言/变化探测器/只测框架/断言与实现同源推导；前端测试层次错位；字段契约三方一致性）
    - 临时实现账实相符已审：`DEBT-` 标记与 `docs/debt/` 详情文件 + 索引行一对一，详情固定小节齐全（有标记无详情/索引、详情只有一句话/编号、或无标记的临时实现已标 important）
-   - 度量信号已处置：装了则按信号取用（CRAP 高分进深审 / 幸存者 / 重复候选）；没装已明确反馈缺少哪些工具（未静默跳过、未编造分数）
+   - 度量硬门已处置：三库齐备并跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8 / `--mutation` 幸存 0），门不过已 block；缺工具已报缺失并停止给结论（未降级、未编造分数）
    - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；spec 有性能目标时已核验证证据（环境 + 数据量 + 场景 + 目标/基线），未静默跳过
    - 敏感面 diff（八类：支付/鉴权/上传/外部调用/migration/CI/依赖升级/公共 API 删改）已载 security 清单审过
    - 报告开头有 finding 计数（零 finding 写 nothing to fix）；同类问题按类合并；pre-existing 单列未混入返工清单
@@ -84,7 +84,7 @@ memory: project
 - tdd:tdd-method（writing-good-tests）——✅，引用：测试质量原则条目
 - autotest:frontend-unit-test（按需，diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
 - field-contract-consistency（按需，diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目
-- autotest:quality-metrics（装了则取用）——✅/未装（已反馈缺失），引用：CRAP 排序 / 幸存变异体 / 重复候选条目
+- autotest:quality-metrics（三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
 - 项目 .claude/rules/ 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

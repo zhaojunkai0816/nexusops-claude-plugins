@@ -92,15 +92,15 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` SKILL.md（单文件自包含，含「命令全参数」节）。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
 
-### 6. quality-metrics 质量度量工具族（外置 CLI，已装则用）
+### 6. quality-metrics 质量度量工具族（外置 CLI，三库必需）
 
-Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust / Python / Clojure）使用方法论，给补测排队与审查供度量信号：
+Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust / Python / Clojure）使用方法论，既是质量硬门的执行依据，也给补测排队与审查供度量信号：
 
 - **crapper**：CRAP 风险分 = CC² × (1−覆盖率)³ + CC——「复杂 ∧ 欠测」函数排序，补测优先级的权重信号（autotest-loop ROI 排队叠加）
 - **mutator**：变异测试——幸存变异体定位「测试过了但断言不住」，tdd 变异检查的工具化落地
 - **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
 
-机器级安装（`QUALITY_TOOLS_DIR` 缺省 `~/Code/open`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节；`project:new` / `project:update` 的初始化/对账流程含检查步（三库齐备 + 项目 `.gitignore` 加 `.metrics/`）。第四库 uml-viewer（动态 UML 可视化，需 Clojure CLI + Java 21+）暂不进交付链，致谢见根 README「外置质量工具族」。纪律：**已装则用、未装降级人工判读不阻塞**；度量信号 P1/P2 分级、不设硬门禁。
+机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节；`project:new` / `project:update` 的初始化/对账流程含检查步（三库齐备 + 项目 `.gitignore` 加 `.metrics/`）。安装日志在 `~/.nexusops/logs/metrics-install.log`（`nexusops-rules logs clean` 清理）。第四库 uml-viewer（动态 UML 可视化，需 Clojure CLI + Java 21+）暂不进交付链，致谢见根 README「外置质量工具族」。纪律：**三库是硬门必需依赖，缺任一即停并引导安装，不降级人工判读、不伪造通过**；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0，由 `nexusops-rules metrics gate` 执行。
 
 ## 安装与启用
 
@@ -135,7 +135,7 @@ plugins/autotest/
     ├── frontend-unit-test/          # 前端组件/单元测试（Vitest + Testing Library，通用）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
-    └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，已装则用）
+    └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，三库必需）
 ```
 
 ## 与 jacoco 插件分工

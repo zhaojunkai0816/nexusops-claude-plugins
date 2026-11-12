@@ -92,16 +92,18 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 
 ### 外置质量工具族（unclebob 四库——非收录 vendor，机器级安装）
 
-以下四库是 Uncle Bob（Robert C. Martin）2026 开源的质量度量 CLI 工具族，**不按收录流程 vendor**（非 skill 形态，机器级安装一次装多项目复用），由 skill 方法论接线消费：
+以下四库是 Uncle Bob（Robert C. Martin）2026 开源的质量度量 CLI 工具族，**不按收录流程 vendor**（非 skill 形态，机器级安装一次装多项目复用），由 skill 方法论接线消费；前三库是**质量硬门必需依赖**：
 
 | 仓库 | 干什么 | 接线 |
 | --- | --- | --- |
-| [unclebob/crapper](https://github.com/unclebob/crapper)（BSD-0-Clause） | CRAP 风险分 = CC² × (1−覆盖率)³ + CC，六语言，写 `.metrics/crap.edn` | `autotest:quality-metrics`——补测排队风险权重 |
-| [unclebob/mutator](https://github.com/unclebob/mutator)（BSD-0-Clause） | 变异测试，幸存变异体 = 断言薄弱（运行时依赖兄弟 crapper） | `autotest:quality-metrics`——tdd 变异检查工具化 |
-| [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause） | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn` | `autotest:quality-metrics` + `code-review:code-review-method` 审查对照 |
+| [unclebob/crapper](https://github.com/unclebob/crapper)（BSD-0-Clause） | CRAP 风险分 = CC² × (1−覆盖率)³ + CC，六语言，写 `.metrics/crap.edn` | `autotest:quality-metrics`——硬门 CRAP < 10 + 补测排队风险权重 |
+| [unclebob/mutator](https://github.com/unclebob/mutator)（BSD-0-Clause） | 变异测试，幸存变异体 = 断言薄弱（运行时依赖兄弟 crapper） | `autotest:quality-metrics`——硬门 `--mutation` 幸存 0 + tdd 变异检查工具化 |
+| [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause） | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn` | `autotest:quality-metrics`——硬门重复 < 0.8 + 审查对照 |
 | [unclebob/uml-viewer](https://github.com/unclebob/uml-viewer) | 动态 UML 可视化（CRAP/变异分着色，需 Clojure CLI + Java 21+） | 暂不接入（与 CRG 职能重叠；仓库暂无 LICENSE 文件，仅致谢） |
 
-安装布局真相源：`autotest:quality-metrics` 第一节（`QUALITY_TOOLS_DIR` 缺省 `~/Code/open`，**mutator 与 crapper 必须同级**）；`project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。集成裁定见 [docs/decisions/adr-20261103-quality-metrics-cli-integration.md](docs/decisions/adr-20261103-quality-metrics-cli-integration.md)。
+安装布局真相源：`autotest:quality-metrics` 第一节（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）；`project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认；硬门由 `nexusops-rules metrics gate` 执行（CLI ≥ 2.2.0），安装日志在 `~/.nexusops/logs/`（`nexusops-rules logs clean` 清理）。集成裁定见 [docs/decisions/adr-20261103-quality-metrics-cli-integration.md](docs/decisions/adr-20261103-quality-metrics-cli-integration.md)，硬门与工程纪律裁定见 [docs/decisions/adr-20261112-ub-mode-discipline-and-metrics-hard-gate.md](docs/decisions/adr-20261112-ub-mode-discipline-and-metrics-hard-gate.md)。
+
+**工程纪律参考**：[unclebob/ub-mode](https://github.com/unclebob/ub-mode)（上游无 LICENSE，不收录、不 vendor）——其「前提复盘 / 先减后加 / 从零重设计 / 领域术语表 / worktree 清理」等纪律已按职责并入 `debug:debug-method`、`code-review:code-review-method`、`refactor:refactor-method`、`architecture:evolution-planner` / `system-modeling`、`agile-dev` 收尾步骤。
 
 ## 架构理念
 

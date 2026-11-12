@@ -76,7 +76,7 @@ user-invocable: false
 - `system-context.dsl|dot|mmd`：边界视图（参与者、外部系统、主要关系）。
 - `system-model.evidence.md`：节点/边/假设/置信度/未知项索引。
 - `system-model.summary.md`：范围、重要关系、证据强度、验证缺口。
-- 业务应用可加 `architecture-understanding.md` 或 `business-architecture.md`。
+- 业务应用可加 `architecture-understanding.md` 或 `business-architecture.md`；领域术语多义/易混时加 `domain-glossary.md`（术语 / 定义 / 同义词 / 代码与文档出处）。
 
 所有图源落盘，不在聊天内联全文；引用项目内文件用相对项目根路径。
 
@@ -86,5 +86,6 @@ user-invocable: false
 - [ ] 关键节点/边有证据或显式假设。
 - [ ] 结构/UI/fixture 证据没有被当作行为证据。
 - [ ] 未知项已列出并给验证动作。
+- [ ] 领域术语多义/易混时已产术语表（术语 / 定义 / 同义词 / 出处）。
 - [ ] 图与正文确定性一致。
 - [ ] 没有混入评审/整改/技术债内容（那些归 `risk-review` / `evolution-planner`）。

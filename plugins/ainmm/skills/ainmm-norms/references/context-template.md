@@ -167,12 +167,12 @@
 | <前端> | <Node 版本 + 包管理器> | `package.json` / `pnpm-lock.yaml` | `node --version` / `pnpm --version` |
 | <容器> | Docker + Docker Compose | `compose.yml` / `deploy/` | `docker version` |
 
-## 3. 质量度量工具族（crapper / mutator / dryer，可选）
+## 3. 质量度量工具族（crapper / mutator / dryer，质量硬门必需）
 
-> 启用 `autotest:quality-metrics` 时按插件库根 `PREREQUISITES.md` §3 安装；未启用写「无」。
+> 按插件库根 `PREREQUISITES.md` §3 安装，或跑 `nexusops-rules metrics install`（缺任一即停，不降级）。
 
-- 工具目录：`QUALITY_TOOLS_DIR`（放 `project.local` 或 shell env）
-- 探测：`for t in crapper mutator dryer; do [ -x "$QUALITY_TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
+- 工具目录：默认 `~/.nexusops/tools`（`QUALITY_TOOLS_DIR` / `NEXUSOPS_HOME` 覆盖）
+- 探测：`TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"; for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
 
 ## 4. 代码图谱 code-review-graph（仅接入时）
 

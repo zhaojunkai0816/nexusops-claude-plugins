@@ -23,6 +23,7 @@ user-invocable: false
 
 - `code-review-graph:code-review-graph` —— 图谱查询使用手册。找定义/调用关系/影响面时加载；CRG MCP 工具是 deferred，先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，显式传 `repo_root`。
 - `tdd:tdd-method` —— 实现节点按批次加载：核心逻辑/修 bug 必 test-first（红-绿-重构）；胶水/CRUD/样式/纯展示可 code-first（事后补测试）。
+- `autotest:quality-metrics` + `nexusops-rules metrics gate` —— 交付前质量硬门（CRAP < 10 / 重复 < 0.8；`--mutation` 要求幸存 0）：先按 skill 生成 `.metrics/` 快照，再跑 gate；不过即返工，无证据豁免不算过（命令版本 ≥ 2.2.0）。
 
 ## 三、架构节点
 
