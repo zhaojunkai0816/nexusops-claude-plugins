@@ -1,0 +1,151 @@
+---
+description: AINMM 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
+argument-hint: "[<目标模块或路径>] [--rounds <n>] [--layer unit|api|ui|all] [--env <环境>] [--dry-run]  # 缺省 layer=all、rounds=1；--dry-run 只出补测设计不落码"
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
+---
+
+# /ainmm:autotest —— 自动化测试补全
+
+> **Windows 提示**：文中 `python3` 命令按 `python3 → python → py` 择一执行；解释器先用 `command -v` + `--version` 探测，跳过 WindowsApps 商店 stub。
+
+覆盖率与缺口驱动的补测编排入口。本命令**只做编排**：方法论、场景模板、断言纪律、分层判据全部以 autotest 插件的 skill 为唯一真相源，不在此复制。项目特化的 Gate 命令、陷阱、契约从项目 `.claude/rules/` 读取（存在则读、缺失如实标待确认），不凭记忆。
+
+## 定位与边界
+
+- **做**：盘点测试缺口 → 判层排队 → 设计场景 → 落测试码 → 跑测验收 → 记录轮次。
+- **不做**：改生产代码（归各栈 developer）、定义/修改 AC（归需求侧）、写库（DB 断言只读）、默认提交或 push。
+- **不造覆盖**：全覆盖不硬造、有缺口不瞒、不可测如实标原因；禁用无断言用例、mock 剧场、只刷行数的测试。
+- **不重复方法论**：本文件只写执行顺序与落点；怎么设计、怎么写、怎么断言，加载对应 skill 后照做。
+
+## 前置检查（缺失如实报，不静默降级）
+
+1. **项目上下文**：读 `AGENTS.md`、`MEMORY.md`、`PREREQUISITES.md`、`.claude/rules/verification-gates.md` / `known-bad-patterns.md`（存在则读；缺失标「项目未初始化，建议先 `/ainmm:initialize`」，不阻塞）。
+2. **机器私有配置**：存在项目根 `project.local` 时先 `set -a; . ./project.local; set +a`（测试库/账号/服务地址从 KEY 取，不猜）。
+3. **依赖探测**（按项目栈，缺什么报什么 + 安装方向）：
+   - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。
+   - Java 覆盖率采集：`command -v mvn` / `java`。
+   - 前端单测/覆盖率：`command -v pnpm` / `node`。
+   - 覆盖率闭环：`nexusops-autotest-loop-cli`（autotest 插件 `bin/` 启用后在 PATH；缺则按 autotest 插件安装说明处理）。
+   - UI 运行时快照：`nexusops-fe-coverage-agent`（独立仓采集件；未接则 UI 轮标「无实时快照」，不伪造）。
+4. **autotest 插件是否可用**：需要加载 `autotest:autotest-loop` 等 skill；不可用 → 报 `/plugin install autotest@nexusops-plugins --scope project`，停止补测（不凭通用记忆替代）。
+
+## 执行流程
+
+### 1. 恢复上下文与摸清测试现状
+
+- 扫测试目录与现有测试资产：后端 `tests/`、`unit_tests/`、`tests/e2e/`（pytest / pytest-playwright）；前端 vitest 目录、Playwright E2E 目录；项目既有 page object / fixture / factory 结构（**复用现状，不另起一套**）。
+- 从构建配置提取**真实命令**：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目 `.claude/rules/verification-gates.md` 存在时以其 Gate3/Gate4 命令为准。
+- 记录目标范围：`<目标模块或路径>` 给了就限定范围；没给按整个仓（有 `.autotest-loop/config.yaml` 时以其 `exec`/`classfiles` 指向为准）。
+
+### 2. 准备工作区与基线
+
+- **先加载 `autotest:autotest-loop`**（机制必循，用 Skill 工具加载；不凭记忆）；按它 SKILL.md 的「脚本路径解析」节解析 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS`，后续只用解析出的变量，不猜安装缓存路径。
+- 项目根无完整 `.autotest-loop/` → 按 `autotest:autotest-loop` 的 First 节用其 `init-autotest-loop.sh` 初始化（不要只建空目录），随即按本仓实际改 `config.yaml`（exec / classfiles / label / db）。
+- 已有工作区 → 读 `config.yaml` 与 `process.md` 上一轮结论，沿用它的 label 与路径，不重置台账；CLI flag 细节以 `autotest:autotest-loop-cli` 为准。
+- 定本轮 label（三链前缀勿混账）：后端单元 `unit-<id>`、接口 `autotest-<id>`、UI 运行时 `live-<id>`。
+- **loop 数据序列（本轮必跑，不是可选）**：
+
+```bash
+"$LOOP_SCRIPTS/init-autotest-loop.sh" <项目根>          # 仅首次
+"$LOOP_SCRIPTS/cli-from-config.sh" store
+"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 9999
+"$LOOP_SCRIPTS/cli-from-config.sh" archive suggest --top 5
+```
+
+> 覆盖率暂时采不到时，`store/analyze` 可跳过并在产出标明原因，但 `suggest` 的弱信号也要结合第 4 步三路缺口一起看，不能只靠覆盖率一条腿。
+
+### 3. 采集覆盖率（按链，能采的采、采不到的如实标）
+
+| 链 | 采集方式 | 产物 |
+| --- | --- | --- |
+| 后端单元 | `mvn test` + JaCoCo agent（按 `jacoco:jacoco`）或 pytest-cov | `.exec` + 同源 classes |
+| 接口运行时 | 真栈跑现有接口用例 + 容器 JVM agent（按 `jacoco:jacoco`） | `.exec` + 同源 classes |
+| 前端单元/组件 | `vitest run --coverage`（配置参照 `autotest:frontend-unit-test`） | istanbul `coverage-final.json` |
+| UI 运行时 | 部署页人工/E2E 操作快照（`nexusops-fe-coverage-agent`） | istanbul 快照 |
+
+- **同源硬约束**：`.exec` 与 classfiles 必须同一次构建；前端 JSON 配 `--source-root` 指向仓根。
+- 项目没有覆盖率配置 → 本轮先补采集能力（按对应 skill 配），配置不了就明确报「无法采集」，改用 AC/契约/交互面缺口驱动（见第 4 步），不伪造数字。
+- 跑测失败先分类：断言失败 / 通信异常 / 服务没起；环境问题不记为测试缺口。
+
+### 4. 缺口盘点（覆盖率之外三路必做）
+
+覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
+
+1. **AC 分层与视觉 AC**：跑 `nexusops-rules docs ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md` §一 映射到具体断言；无法自动化的显式标 manual。
+2. **字段契约三方一致性**：按 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。**UI 负向用例必须与 API 直调负向成对**，前端可绕过不能当后端已验证。
+3. **交互面与场景矩阵**：按 `ui-case-design.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
+
+### 5. 判层与排队
+
+- 每个缺口按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层：后端单元 / 接口 / 前端组件单元 / UI-E2E / 视觉；**先判层再写用例**。
+- 按 loop 的 ROI 四区分级排队（豁免区 / 便宜区 / 容器区 / mock 区）；装了 `autotest:quality-metrics` 三库则叠加 crapper `--changed` 的 CRAP 分与 mutator 幸存者，没装明确反馈缺什么，不阻塞。
+- 按 `--layer` 过滤；按批次拆轮（每轮可独立交付、独立验证）。时间盒遵循 loop 的轮型上限，超时拆轮。
+- **`--dry-run`**：只产第 4~5 步的缺口清单、判层结论与补测设计（含三张对账矩阵），不落测试码。
+
+### 6. 分轮设计与落码（按层加载 skill）
+
+| 缺口层 | 加载 skill | 设计与落码要点 |
+| --- | --- | --- |
+| 后端单元 / 工具纯逻辑 | `autotest:pytest-unit-test` | 顶层 `unit_tests/`、suite/sub_suite、契约回归独立算期望、`pytest-cov` |
+| 前端组件 / hooks / schema | `autotest:frontend-unit-test` | 先穷举 schema 边界（min-1/min/max/max+1、多字节、精度）再测绑定；覆盖率阈值按层；Vue 细节再查 `vue:vue-test` |
+| 接口 / 业务行为 | `autotest:pytest-api-autotest` | 双入口（AC 映射 / 八步推导）；`case-design.md` 四类模板；字段契约三方对账；负向直调 AO |
+| UI / E2E 页面流程 | `autotest:playwright-ui-autotest` | `ui-case-design.md` 场景矩阵 + 视觉 AC 一一映射；`ui-structure-rules.md` PO 四层与数据隔离；`ui-environment-config.md` 多环境 |
+| BDD 多请求流程 | `autotest:pytest-bdd` | 先过适用边界，steps 薄胶水，e2e 默认屏蔽 |
+| 视觉呈现 | `ui-case-design.md` §一 + 截图基线 | 语义断言优先；截图回归遮罩动态区；主观/像素级显式 manual |
+
+落码纪律：
+
+- **先设计后落码**：每条缺口先给场景（AC ID / 约束 / 交互面来源 + 断言意图），再写实现；一条用例一个断言主题。
+- **用例标题写全 AC ID**（`<STORY-ID>-AC<n>`）；字段用例对照三方矩阵；视觉 AC 对照映射表。
+- **复用项目既有 AO / Factory / Page Object / fixture**，缺基建按对应 skill 模板补，不另起一套。
+- 落码自验：Python `py_compile` + `pytest --collect-only`；前端 `vitest run` / `playwright test --list`；需真栈的如实标依赖，不造假绿。
+
+### 7. 验证与验收
+
+- 跑项目真实 Gate3（单测批次）与 Gate4（接口/后端在跑）；前端跑 `vitest run` 与对应 E2E 批次。命令以项目 `.claude/rules/verification-gates.md` 为准。
+- 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 **3 轮上限**，仍红停下问用户，不放宽断言掩盖。
+- **防退化门**（按 `autotest:autotest-loop` §4.4 逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
+- 覆盖率验收：再跑一次采集 → `store` → `diff` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。
+- 每轮在 `.autotest-loop/process.md` 记一节：目标、缺口、判层、ROI 排队、落码清单、Gate 结果、覆盖率 DELTA、残余缺口与豁免理由。
+
+### 8. 迭代与终止
+
+- 第 3~7 步循环；`--rounds` 控制轮数（缺省 1）。
+- 终止四选一（同 loop）：达目标线 / 边际成本超限 / 剩余缺口逐条落入豁免台账且能回答「为什么不可达或不值得」 / suggest 与缺口队列只剩弱信号。不恋战、不刷行数。
+
+## 产出
+
+补测报告 markdown，按以下顺序：
+
+1. **范围与基线**：目标模块、栈、本轮 label、采集到的覆盖率口径与数值（采不到写原因）。
+2. **缺口清单**：覆盖率缺口 + AC 缺口 + 字段三方对账不一致项 + 交互面 gap；逐条判层与优先级。
+3. **补测设计与落码**：按层列新增/修改的测试文件（相对项目根路径）、对应 AC/约束、断言意图。
+4. **验证证据**：Gate3/Gate4 实跑命令与结果、覆盖率 DELTA（类/文件级）、防退化门自查。
+5. **残余缺口**：未补项、豁免台账（`file:line` + 理由）、manual 验收项、待裁决（front/back/DB 不一致上抛）。
+6. **规范自查**：逐条列实际加载的 skill + 引用条目；未加载/缺失如实标注。
+7. **待确认点**：逐条「问题｜为什么需要决策｜建议（含推荐）｜回退」。
+
+报告里的项目内路径一律**相对项目根**，禁绝对路径；凭据只引用 `project.local` 的 KEY，不写实际值。
+
+## 红线
+
+- **禁**改生产代码、改 AC、写数据库（DB 断言只读）。
+- **禁**伪造覆盖率、伪造 Gate 结果、把「没测到」说成「没有问题」。
+- **禁** UI 负向用例替代 API 负向验证；禁字段边界只测一侧。
+- **禁**视觉 AC 用「页面能打开」冒充 covered；manual 必须显式。
+- **禁**无断言用例、mock 剧场、同参数多 mock 变体凑行数。
+- **禁**默认 commit / push；用户明确要求时按项目提交规范做最小提交。
+- **禁**在报告/测试码写真实凭据或绝对路径。
+
+## Checklist
+
+- [ ] 项目上下文与真实 Gate 命令已读；缺失已标待确认。
+- [ ] 依赖探测完成，缺失工具已报名字与安装方向。
+- [ ] `.autotest-loop/` 已初始化/config 已钉路径；label 三链不混账。
+- [ ] 能采的覆盖率已采集；采不到的写明原因，未伪造。
+- [ ] 三路缺口盘点完成：AC 分层 + 视觉 AC 映射、字段三方对账、交互面清单。
+- [ ] 每个缺口已判层并进 ROI 队列；超出本轮范围已记残余。
+- [ ] 按层加载了对应 skill，先设计后落码，用例写全 AC ID。
+- [ ] Gate3/Gate4 实跑、失败已分类、防退化门已过。
+- [ ] 覆盖率 DELTA 已验证；process.md 已记本轮。
+- [ ] 残余缺口与 manual 项显式列出；未默认提交。

@@ -47,7 +47,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [project](plugins/project/) | skill | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件 |
 | [skill-design](plugins/skill-design/) | skill | Agent Skill 设计方法论：规范基线与扩展字段对照/三层渐进加载/description 触发词+边界两段式/TDD 式构建/评测驱动迭代/五种设计模式选型。管 skill 怎么设计与构建；自动化评测执行归官方 skill-creator |
 | [component-cli](plugins/component-cli/) | skill | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件 |
-| [ainmm](plugins/ainmm/) | skill + hook + mod | AI Native 成熟度框架：initialize 项目初始化（AGENTS.md 地图 + docs/ 知识库 + 机制 rules 按栈实例化）+ update 漂移对账 + reorg 结构重组 + 协作规范/知识库/版本管理/持续学习/观测报告 skill 集 |
+| [ainmm](plugins/ainmm/) | skill + hook + mod | AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全（四入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集 |
 
 ### 敏捷交付入口 + 角色 agent 集
 

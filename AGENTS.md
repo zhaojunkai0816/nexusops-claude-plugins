@@ -45,7 +45,7 @@ nexusops-plugins/
 | CLI 型 | 工具/服务读写能力：skill 指令直接调标准 CLI（`mysql`/`docker`/`curl`/`antd`/`chrome-devtools`），不写包装脚本、不注册常驻 MCP；skill 开头 `command -v <tool>` 前置检查，缺失按 `PREREQUISITES.md` 引导安装 | `skills/<name>/SKILL.md`（+ 可选 `references/`） |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/reorg · CRG setup/doctor。command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map）。
+> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/reorg/autotest · CRG setup/doctor。command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map）。
 
 - **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint` / `allowed-tools`。
 - **command frontmatter**：`description` / `argument-hint` / `allowed-tools`（文件名即命令名，无 `name`；command 本身仅 `/` 手动触发，无需 `disable-model-invocation`）。
