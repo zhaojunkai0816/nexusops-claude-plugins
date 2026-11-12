@@ -46,29 +46,35 @@ def cli_version(cli: str) -> tuple:
         return ()
 
 
-def cli_has_docs(cli: str) -> bool:
-    """确认 CLI 支持 docs（≥0.14.0；旧版对未知命令也回 usage，不能探命令名）。"""
-    version = cli_version(cli)
-    return version >= (0, 14, 0)
+def resolve_cli(min_version: tuple = (0, 14, 0)) -> str:
+    """解析满足最低版本要求的 nexusops-rules 可执行。
 
-
-def resolve_cli() -> str:
-    """解析支持 docs 的 nexusops-rules 可执行。
-
-    显式指定（env / project.local KEY）→ 不支持 docs 即返回空（让主流程报升级指引）；
-    否则按 PATH → 同级仓 dist 兜底的顺序取第一个支持 docs 的。
+    显式指定（env / project.local KEY）→ 不满足即返回空（让主流程报升级指引）；
+    否则按 PATH → 同级仓 dist 兜底的顺序取第一个满足最低版本的。
     """
     explicit = os.environ.get("NEXUSOPS_RULES_BIN") or load_project_local_key("NEXUSOPS_RULES_BIN")
     if explicit:
-        return explicit if cli_has_docs(explicit) else ""
+        return explicit if cli_version(explicit) >= min_version else ""
     candidates = ["nexusops-rules"]
     sibling = os.path.join(os.path.dirname(ROOT), "nexusops-rules-cli", "dist", "cli.js")
     if os.path.isfile(sibling):
         candidates.append(sibling)
     for candidate in candidates:
-        if cli_has_docs(candidate):
+        if cli_version(candidate) >= min_version:
             return candidate
     return ""
+
+
+def upgrade_hint(label: str, min_version: str) -> None:
+    """输出 CLI 缺失/过旧的升级指引。"""
+    explicit = os.environ.get("NEXUSOPS_RULES_BIN") or load_project_local_key("NEXUSOPS_RULES_BIN")
+    if explicit:
+        print(f"❌ {label}：{explicit} 版本过旧（需 nexusops-rules-cli ≥ {min_version}，请升级）")
+    else:
+        print(
+            f"❌ {label}：找不到满足 nexusops-rules-cli ≥ {min_version} 的 CLI"
+            "（按 PREREQUISITES.md 安装/升级，或设 NEXUSOPS_RULES_BIN）"
+        )
 
 
 def main() -> int:
@@ -77,23 +83,28 @@ def main() -> int:
     if manifest.returncode != 0:
         failed.append("清单一致性")
 
-    cli = resolve_cli()
+    cli = resolve_cli((0, 14, 0))
     if not cli:
-        explicit = os.environ.get("NEXUSOPS_RULES_BIN") or load_project_local_key("NEXUSOPS_RULES_BIN")
-        if explicit:
-            print(f"❌ docs 索引一致性：{explicit} 无 docs 子命令（需 nexusops-rules-cli ≥ 0.14.0，请升级）")
-        else:
-            print("❌ docs 索引一致性：找不到支持 docs 的 nexusops-rules CLI（≥ 0.14.0；按 PREREQUISITES.md 安装/升级，或设 NEXUSOPS_RULES_BIN）")
+        upgrade_hint("docs 索引一致性", "0.14.0")
         failed.append("docs 索引一致性")
     else:
         docs = subprocess.run([cli, "docs", "index", "--check"], cwd=ROOT)
         if docs.returncode != 0:
             failed.append("docs 索引一致性")
 
+    cli_check = resolve_cli((2, 1, 0))
+    if not cli_check:
+        upgrade_hint("docs 规范检查", "2.1.0")
+        failed.append("docs 规范检查")
+    else:
+        check = subprocess.run([cli_check, "docs", "check"], cwd=ROOT)
+        if check.returncode != 0:
+            failed.append("docs 规范检查")
+
     if failed:
         print(f"\n❌ 提交前检查未通过：{'、'.join(failed)}")
         return 1
-    print("\n✅ 提交前检查全绿（清单 + docs 索引）")
+    print("\n✅ 提交前检查全绿（清单 + docs 索引 + docs 规范）")
     return 0
 
 
