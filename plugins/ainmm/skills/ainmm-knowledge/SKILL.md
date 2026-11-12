@@ -12,7 +12,7 @@ description: 项目知识库建设方法论。当用户要「建知识库/项目
 | 层 | 载体 | 管什么 |
 | --- | --- | --- |
 | **结构层**（知识库骨架） | [references/general-docs-layout.md](references/general-docs-layout.md) | 规范结构目标态、既有布局偏差盘点与迁移（迁移→对账→创建）、按需选组（组可裁剪但目录命名必须规范）、先例词表（五组参考结构，含模块卡片组 `modules/` 一模块一文件 + `_index.yaml`）、单仓/工作区落位 |
-| **内容层**（知识方法论） | [references/knowledge-methodology.md](references/knowledge-methodology.md) | 什么知识值得沉淀、往哪个载体分流、知识文档怎么写、保鲜协议与漂移检测（`source_files`/`anchor_commit` + `nexusops-rules docs drift`）、模块卡片写法约束（防双真相源）、知识地图怎么维护、反向填实、回源与保鲜、技术债台账（`debt/`：准入判据/编号与代码标记/偿还闭环/复审） |
+| **内容层**（知识方法论） | [references/knowledge-methodology.md](references/knowledge-methodology.md) | 什么知识值得沉淀、往哪个载体分流、知识文档怎么写、保鲜协议与漂移检测（`source_files`/`anchor_commit` + `nexusops-rules docs drift`）、模块卡片写法约束（防双真相源）、知识地图怎么维护、反向填实、回源与保鲜、技术债台账（`debt/`：准入判据/编号与代码标记/每笔详情文件 + README 索引/固定小节/偿还闭环/复审） |
 
 **需求流目录**（跑 `/agile-dev` 的落点约定——真相源在 AGENTS.md「目录结构」段补丁，不产 rules 薄索引）细节在 [references/agile-docs-layout.md](references/agile-docs-layout.md)。
 

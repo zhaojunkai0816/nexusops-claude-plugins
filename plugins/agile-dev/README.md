@@ -36,7 +36,7 @@
 
 ## 提交纪律门禁（hook）
 
-PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账行；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer 禁入提交信息（含自动注入剥离）；⑤`target|dist|build|node_modules|__pycache/` 段仅提醒。命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
+PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer 禁入提交信息（含自动注入剥离）；⑤`target|dist|build|node_modules|__pycache/` 段仅提醒。命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 
 ## 16 个角色
 
@@ -94,7 +94,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
 - **性能四层分工**：architect 在 spec 定性能目标与热点路径（不自行拍目标）/ developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理 / qa 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`）/ code-reviewer 核性能结论与验证证据是否成立。编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
-- **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `DEBT-<域>-<序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 台账行一对一，director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
+- **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `DEBT-<域>-<序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
 - **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ qa（覆盖）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
 

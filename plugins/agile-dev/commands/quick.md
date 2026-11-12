@@ -50,7 +50,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - Gate2 风险打分 —— 优先 CRG `detect_changes`；不可用则人工审 diff
   - Gate3 单测 —— 全绿才算过
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
-- 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时同步登记一行；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
+- 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还（建议、成功判据、回退、触发/承接）/ 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
 
 ### 4. 测试节点
 
