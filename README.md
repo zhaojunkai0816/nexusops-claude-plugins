@@ -119,9 +119,10 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 ```
 /plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
-/plugin install <plugin-name>@nexusops-plugins
+/plugin install <plugin-name>@nexusops-plugins --scope project
 ```
 
+- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。
 - URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
 - `<plugin-name>` 见上方插件列表，例如 `java@nexusops-plugins`、`agile-dev@nexusops-plugins`，可多次 `/plugin install`。
 - 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。
@@ -140,9 +141,14 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 > **版本触发条件**：`marketplace.json` 每个插件带 `version` 字段，只有 `version` 变了才当作新版本下发。所以每次发版要 bump 对应插件的 `version`（`marketplace.json` 与该插件 `plugin.json` 两处同步），否则 push 了 `/plugin marketplace update` 也收不到更新。
 
-### 启用全部插件（项目级样板）
+### 按项目栈启用（项目级样板，推荐）
 
-逐条 `/plugin install` 太累，可在**项目根** `.claude/settings.json` 写一份，把 marketplace 和全部插件一次配齐。这份配置随项目走，团队协作者 clone 后信任该目录即被提示安装：
+不要照抄全家桶：带 hook 的插件在无关项目里也会触发 lint / 提交门禁 / 观测采集。按项目实际栈裁剪子集，写进**项目根** `.claude/settings.json`（随项目走，团队共享）：
+
+- Java 后端：`java` `jacoco` `autotest` `db` `code-review` `agile-dev` `ainmm` `code-review-graph`
+- React / Vue 前端：`react` 或 `vue` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
+- Python / FastAPI：`python` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
+- 纯方法论 / 文档仓：`ainmm`（按需加 `tdd` `debug` `performance`）
 
 ```json
 {
@@ -156,47 +162,23 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     }
   },
   "enabledPlugins": {
-    "code-review-graph@nexusops-plugins": true,
-    "mysql@nexusops-plugins": true,
     "java@nexusops-plugins": true,
-    "python@nexusops-plugins": true,
-    "react@nexusops-plugins": true,
-    "vue@nexusops-plugins": true,
-    "autotest@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true,
-    "devops@nexusops-plugins": true,
+    "autotest@nexusops-plugins": true,
     "db@nexusops-plugins": true,
-    "webapp-testing@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
-    "performance@nexusops-plugins": true,
-    "tdd@nexusops-plugins": true,
-    "debug@nexusops-plugins": true,
-    "incident@nexusops-plugins": true,
-    "security@nexusops-plugins": true,
-    "a11y@nexusops-plugins": true,
-    "product-design@nexusops-plugins": true,
-    "project@nexusops-plugins": true,
-    "skill-design@nexusops-plugins": true,
-    "component-cli@nexusops-plugins": true,
-    "ainmm@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
-    "ui-ux-pro-max@nexusops-plugins": true,
-    "frontend-design@nexusops-plugins": true,
-    "impeccable@nexusops-plugins": true,
-    "antd@nexusops-plugins": true,
-    "vercel-composition-patterns@nexusops-plugins": true,
-    "vercel-react-best-practices@nexusops-plugins": true,
-    "playwright-cli@nexusops-plugins": true,
-    "chrome-devtools-mcp@nexusops-plugins": false,
-    "lucide-icons@nexusops-plugins": true
+    "ainmm@nexusops-plugins": true,
+    "code-review-graph@nexusops-plugins": true
   }
 }
 ```
 
-> 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走，团队成员 clone 后即生效。
+> 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走。
+> **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/ainmm:initialize` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `ainmm` 才能跑初始化。
 > `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
 > 私库走 SSH，需本机已配 codeup 的 SSH key。
-> 不想要的插件把对应行删掉或改 `false` 即可。
+> 用户级 `~/.claude/settings.json` 里把带 hook 的插件显式置 `false`（删条目回到 `defaultEnabled`，默认仍是启用）；项目级 `true` 覆盖用户级 `false`。
 
 ### 上下文成本控制（消费侧瘦身）
 

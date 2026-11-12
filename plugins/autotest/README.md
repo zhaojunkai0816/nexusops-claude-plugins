@@ -93,9 +93,10 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 ## 安装与启用
 
 ```text
-/plugin install autotest@nexusops-plugins
+/plugin install autotest@nexusops-plugins --scope project
 ```
 
+- **项目级启用**：本插件带 PostToolUse lint hook 与覆盖率驾驶舱 mod，用户级全局开会在所有项目触发；项目 `.claude/settings.json` 的 `true` 只声明启用，每台机器仍需 `--scope project` 安装一次。
 - 更新：`/plugin marketplace update` 后重启会话。
 - CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.0.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
 - CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）；旧名 `nexusops-jacoco` 与 `JACOCO_BIN` 环境变量不再支持。

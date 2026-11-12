@@ -62,7 +62,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **收集信号**：① 署名——检测到 comment-gate 栈（Java `@author` / 前端·Python 注释门）或项目文档有署名习惯 → `<前缀>_DOC_AUTHOR`；② 仓外参考仓——2.5 CRG/工作区信号发现 workspace 之外的协作仓 → `<前缀>_<REPO 半词大写>_PATH`；③ 数据库/服务连接信息 → `MYSQL_*` 等（按项目实际）；④ 项目已有 `project.local` → 只补缺失 KEY，不覆盖已有值。
 - **落盘**：产 `project.example`（入库模板，只放 KEY + 空值/占位符，禁真实值）+ `project.local`（按实情填实；扫不到实际值的 KEY 留空待用户填）。项目 `.gitignore` 补 `project.local` 行（缺则补，机械项）。已有则只补缺失 KEY，不覆盖。
 - **单配置文件**：不再产 `workspace.local` / `workspace.example` / `.claude/settings.local.json` 的 env（旧项目由 `/ainmm:update` 强制迁移到 `project.local`）。
-- **团队共享配置**：Claude Code 的 `enabledPlugins` / `permissions.allow` 写 `.claude/settings.json`（入库，按项目实际栈勾选，不全家桶）；ZCode 在 设置→插件 里启用，不依赖该文件。MCP 仍按需 `.mcp.json`，不强制全队。
+- **插件启用（项目级，按 hook 影响裁剪）**：步骤 2 扫到的栈决定子集，**AskUserQuestion 提案**（默认不全家桶）——Java → `java`/`jacoco`/`autotest`/`db`；React → `react`；Vue → `vue`；FastAPI → `python`；交付链常用 `code-review`/`agile-dev`/`code-review-graph`；`ainmm` 恒选（观测采集）；纯方法论按需 `tdd`/`debug`/`performance`。**带 hook 的插件一律项目级启用**——用户级全局开会让 hook 在所有项目的每次编辑/Bash/Stop 触发；`ainmm` 是唯一可用户级常开的跨项目观测基础设施。用 python3 最小 merge 写项目 `.claude/settings.json`：`extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）+ `enabledPlugins` 子集（round-trip 校验失败还原不落盘，已有条目只补不改），`permissions.allow` 已有内容不动（CRG 白名单由 5.8 补）；随后读本机 `~/.claude/plugins/installed_plugins.json`，**已在本项目可用（`scope=user`，或 `scope=project/local` 且 `projectPath` 为本项目根）的插件跳过，其余由 initialize 自动** `claude plugin install <id>@nexusops-plugins --scope project` 补安装记录——**不需要用户手动装**，失败如实提示、不静默，重启 Claude Code 后生效。**committed 声明不触发新机器拉取**（Claude Code 安全设计）——队友全新机器先手动装一次 `ainmm` 才能跑本命令，其余插件由 initialize 自动补；安装命令写进 `PREREQUISITES.md` §0。ZCode 在 设置→插件 里启用，不依赖该文件。MCP 仍按需 `.mcp.json`，不强制全队。
 - **CLI 前置检查**：2.8 生成项目自己的 `PREREQUISITES.md` 后，按其中「CLI 型插件前置检查」节（§1）逐项 `command -v` 检查；缺失只提示安装并写进清单，不阻塞初始化。（插件库自身的根 `PREREQUISITES.md` 是插件侧依赖清单，**不是消费者项目文件**，不能直接引用。）
 - 后续步骤 3（AGENTS.md 本地开发/代码探索段）、5.5（机制 rules）涉署名/仓外路径一律引用 KEY。
 
@@ -175,7 +175,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ 模块级 <module>/AGENTS.md 薄版（monorepo 形态，用户确认的模块；默认不建；已存在跳过）
 ✓ project.example + project.local（机器私有信息收口：署名/连接信息/仓外参考仓 KEY；本体 gitignore；已存在只补缺失 KEY）
 ✓ PREREQUISITES.md（环境预装清单：通用基线 + 栈运行时 + 依赖服务 + 插件 CLI + project.local KEY 索引 + 一键体检；已存在只补缺失项）
-✓ .claude/settings.json（团队共享：enabledPlugins / CLI 权限白名单，按项目栈勾选；可选）
+✓ .claude/settings.json（团队共享：enabledPlugins 按项目栈勾选；本机缺的插件由 initialize 自动 `--scope project` 补装，已安装跳过；CRG 权限白名单）
 ✓ .mcp.json.example（项目级 MCP 模板，`uvx`；.mcp.json 本地生成并 gitignore）
 ✓ docs/README.md + <2.6 勾选组> 骨架（业务知识组 domain/flows/services/decisions/infrastructure/references + 知识地图段；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
 ✓ MEMORY.md（本地记忆，.gitignore 补 .claude/memory/ + MEMORY.md；生成/已存在跳过）

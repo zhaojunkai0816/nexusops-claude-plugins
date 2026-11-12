@@ -4,7 +4,7 @@
 
 > **作用域**：本文件是**插件库自身**的外部依赖清单（插件开发、文档、插件库 CI 用）。**消费项目**由 `/ainmm:initialize` 生成项目自己的 `PREREQUISITES.md`（同结构，按项目栈裁剪；`/ainmm:update` 对账），不直接引用本文件。
 
-- 插件启用：Claude Code 用 `/plugin` 面板 / `.claude/settings.json` 的 `enabledPlugins`；ZCode 用 设置 → 插件。两边不互相依赖。
+- 插件启用：默认**项目级** `claude plugin install <id>@nexusops-plugins --scope project` / `.claude/settings.json` 的 `enabledPlugins`（带 hook 插件不要用户级全局开，唯一例外 `ainmm` 观测采集）；ZCode 用 设置 → 插件。项目 settings 里的 `true` 只声明启用、不触发拉取；本机由 `/ainmm:initialize` 自动补装（已安装跳过），队友全新机器先装一次 `ainmm`。两边不互相依赖。
 - 机器私有值与凭据只放项目根 `project.local`（KEY=value，gitignore）+ `project.example`（入库模板），**不进仓库、不进 tracked 文件**；本文只写占位符。
 - 不再要求 `.claude/settings.local.json`、`~/.my.cnf`、`~/.docker/config.json` 等第二个配置文件。
 

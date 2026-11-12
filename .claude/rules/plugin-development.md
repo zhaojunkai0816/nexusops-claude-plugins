@@ -81,7 +81,9 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 
 ## 六、安装与生效
 
-- git source 安装（`~/.claude/settings.json` 的 `extraKnownMarketplaces`）。
+- **marketplace 注册（机器级）**：`~/.claude/settings.json` 的 `extraKnownMarketplaces`，或项目 `.claude/settings.json`（随项目共享，信任后注册）。
+- **插件启用（项目级）**：`.claude/settings.json` 的 `enabledPlugins`，按项目栈裁剪、不全家桶。**带 hook 的插件（hook 型/mod 型）必须项目级启用**——用户级全局启用会让 hook 在所有项目的每次编辑/Bash/Stop 触发，静默 exit 0 不等于零成本；唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。用户级想彻底关闭须显式 `false`（删条目回到 `defaultEnabled: true`），项目级 `true` 覆盖用户级 `false`。
+- **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随 `PREREQUISITES.md` 交付。
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
 
 ## 七、提交规范
@@ -98,6 +100,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**committed `.mcp.json` / 配置模板写绝对路径或明文凭据（用标准命令 + `project.local`）。
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
+- **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；唯一例外 `ainmm`（跨项目观测采集）。
 - **禁**mod 阻塞事件链——observe 型 `next(e)` 直通；拦截/改写型 `.catch` fail-open。
 - **禁**npm 包式结构。
 - **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（command）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 ainmm-norms 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
@@ -123,6 +126,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] lint 规则档位：确定性标准一律 **B 拦截**；W 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放 `project.local`、文档占位符；配置缺失/disabled 静默退出。
+- [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
 - [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配与 `docs/references/lint-rules.md` 索引；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。
