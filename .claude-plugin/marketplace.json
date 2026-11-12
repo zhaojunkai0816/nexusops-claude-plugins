@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.19.2",
+      "version": "1.19.3",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.9.2",
+      "version": "1.9.3",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,7 +65,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.9.2"
+      "version": "1.9.3"
     },
     {
       "name": "devops",
@@ -98,7 +98,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
-      "version": "1.15.2"
+      "version": "1.15.3"
     },
     {
       "name": "webapp-testing",

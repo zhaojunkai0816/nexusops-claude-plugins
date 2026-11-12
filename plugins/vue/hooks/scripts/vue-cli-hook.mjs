@@ -9,7 +9,6 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 const STACK = 'vue'
-const STATUS_PREFIX = 'vue'
 const FAILURE_ENV = 'VUE_LINT_FAILURE_MODE'
 const MODE = process.argv[2] === 'stop' ? 'stop' : 'post'
 
@@ -99,7 +98,7 @@ if (MODE === 'post') {
     process.exit(infraPost())
   }
   const findings = result.findings
-  const { red, warn, ids } = counts(findings)
+  const { red } = counts(findings)
   if (findings.length === 0) {
     process.exit(0)
   }
@@ -123,7 +122,8 @@ if (MODE === 'post') {
   process.exit(0)
 }
 
-// Stop：轮次收尾对工作区未提交改动跑同一套规则（interval 由 payload.cwd 定位）
+// Stop：轮次收尾只拦 B 红线——W 提醒在 PostToolUse 已对改动文件报过，Stop 不再对
+// 工作区未提交改动重复复读（文件长期 dirty 时 W 会每轮刷屏）。
 const cwd = cwdOf()
 if (payload.stop_hook_active) {
   process.exit(0)
@@ -133,7 +133,7 @@ if (!result.ok) {
   process.exit(0)
 }
 const findings = result.findings
-const { red, warn, ids } = counts(findings)
+const { red } = counts(findings)
 if (red > 0) {
   process.stdout.write(
     JSON.stringify({
@@ -142,15 +142,5 @@ if (red > 0) {
     }),
   )
   process.exit(0)
-}
-if (warn > 0) {
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: 'Stop',
-        additionalContext: `${STACK} 收尾复查：${warn} 条非红线提醒（可酌情处理）：\n${reportLines(findings)}`,
-      },
-    }),
-  )
 }
 process.exit(0)

@@ -8,7 +8,7 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
 
 - **skills/**：vue skill 矩阵——`vue-coding-method` 主方法论（+ `vue-pitfalls` / `vue-gates` reference；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）+ 专项四件套：`vue-standards`（编码规范：SFC 结构/命名/目录骨架/路由组织/ESLint/注释）、`vue-state-management`（Pinia setup store/storeToRefs/$patch/Vuex 存量迁移）、`vue-performance`（v-if vs v-show/computed 拆分/虚拟滚动/懒加载/shallowRef）、`vue-test`（Vitest + @vue/test-utils）。语义类规范（组合式 API 写法、组件拆分、状态选型、目录组织（views/ + 共享层）……）靠 skill。
 - **每批性能影响评估（硬约束）**：`vue-coding-method` 的「性能影响评估」节——渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载四问必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。量化验证（Lighthouse CI / bundle / Vue DevTools）查 `performance:web-performance-testing`。
-- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/vue-stop-review.sh`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 B 红线 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 W → additionalContext
+- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/vue-stop-review.sh`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 B 红线 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 W 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
