@@ -45,3 +45,4 @@ plugins/*/evals/results/
 # 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)
 .githooks/post-commit
 
+.zcode/agent-memory/
