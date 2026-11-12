@@ -62,7 +62,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 | --- | --- | --- | --- | --- |
 | **单元轮** | `unit-<id>` | 各栈单测跑测产出（`mvn test` exec / vitest istanbul JSON） | 红了之后**定位有多快**（开发内环信号） | 按缺口补单测 |
 | **接口轮** | `autotest-<id>` | 接口自动化真栈跑测 → 运行时覆盖 dump（容器 JVM agent） | 行为**是否已被上下层夹住**（质量信号） | 接口用例按 AC 扩充（→ `autotest:pytest-api-autotest`） |
-| **UI 运行时轮** | `live-<id>` | 部署页人工操作/E2E 实时快照（采集件 **nexusops-fe-coverage-agent**：CDP 拉取 / 页内 beacon 上报，istanbul 快照） | 哪些代码**没被真实操作碰到**（缺口发现/死代码/回归圈定） | 交互流程补测或确认不可达（→ `autotest:playwright-ui-autotest`） |
+| **UI 运行时轮** | `live-<id>` | 部署页人工操作/E2E 实时快照（采集件 **nexusops-fe-coverage-agent**：CDP 拉取 / 页内 beacon 上报，istanbul 快照） | 哪些代码**没被真实操作碰到**（缺口发现/死代码/回归圈定） | 缺口先归因再补：组件逻辑/hooks → `autotest:frontend-unit-test`；页面流程分支 → `autotest:playwright-ui-autotest` 的 [ui-case-design.md](../playwright-ui-autotest/references/ui-case-design.md) §五补场景；视觉呈现 → 截图/人工验收；无入口不可达 → 死代码候选入台账 |
 
 - 三种轮型共用下方 One round 骨架，仅 exec 来源与 label 不同；缺口属于哪一层由**测试分层边界**定（→ [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)）。
 - **合并口径高 ≠ 单测冗余**：接口流量合并口径说明行为被夹住，但接口红了要往下分层定位、跑一轮要起栈——单元口径的价值是内环反馈速度 + 审计出示 + 钉高价值分支。
@@ -109,6 +109,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 | `jacoco:jacoco` | 采集（跨插件）：单元 / 运行时 / jar / Docker 出 `.exec`；Maven HTML；ratchet |
 | `autotest:autotest-loop-cli` | CLI / MCP 命令细节（report / store / analyze / suggest / diff / trend；双源：.exec + istanbul JSON） |
 | `autotest:autotest-loop`（本 skill） | 循环、ROI、验收、`.autotest-loop/` 工作区 |
+| `autotest:frontend-unit-test` | 前端组件/单元测试补测落码（组件逻辑、hooks、schema、覆盖率阈值）；UI 运行时轮的组件层缺口去向 |
 | `autotest:quality-metrics` | 度量增强（可选）：crapper CRAP 风险排序 / mutator 变异幸存者 / dryer 重复检测（外置 CLI，已装则用） |
 | nexusops-fe-coverage-agent（独立仓） | UI 运行时轮采集件（CDP 拉取器 / 页内 beacon reporter / collector 聚合，`live-` 前缀 istanbul 快照）；前端插桩构建配置 |
 

@@ -97,8 +97,8 @@
     {
       "name": "autotest",
       "source": "./plugins/autotest",
-      "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 自动化方法论 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
-      "version": "1.14.1"
+      "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest",
+      "version": "1.15.0"
     },
     {
       "name": "webapp-testing",
@@ -144,13 +144,13 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.2.4"
+      "version": "1.2.5"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.32.0"
+      "version": "1.32.1"
     },
     {
       "name": "debug",

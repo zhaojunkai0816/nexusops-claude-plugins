@@ -1,10 +1,10 @@
 # autotest 插件
 
-自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化 + autotest-loop 覆盖率补测闭环 + autotest-loop-cli 本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。
+自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 前端组件/单元测试 + autotest-loop 补测闭环 + autotest-loop-cli 本地覆盖率 CLI + 质量度量工具族** 六块能力整合。给写接口/UI/组件自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。
 
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `python:python-quality-gates` 的 pyproject 模板与 legacy-black-migration 为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
 
-## 五块能力
+## 六块能力
 
 ### 1. pytest 接口测试（AO 四层 + lint hook）
 
@@ -12,7 +12,7 @@
 
 | Skill | 用途 |
 | --- | --- |
-| `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲（AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4）+ 开发全流程（搭四层基建 → AC 映射+八步推导法设计用例 → Allure 装饰与报告；需求侧 AC 先行 / 实现侧存量补测双入口）+ 架构合规审查（P0/P1/P2 可勾选清单 + 修法指向）+ 多环境配置（settings/environments/.env 三层 + 八段模型 + `requires` 能力门控）；references 8 份（规则库 5：structure-rules 架构与目录（四层+建模+tests 组织三合一）/ assertion-rules 断言纪律（响应两层+DB 只读二合一）/ allure-rules 报告规范 / pytest-pitfalls 陷阱骨架——文件名是 `ainmm:initialize` 跨插件契约不改 / environment-config 多环境配置；开发 2：dev-workflow 全流程 + case-design 用例设计一文件四节（写操作/状态切换/查询/字段校验）；审查 1：architecture-review） |
+| `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲（AO 四层边界 / 两层断言纪律 / DB 只读断言 / Allure 分层标签 / 用例设计 / AC 覆盖核对 / Gate4）+ 开发全流程（搭四层基建 → AC 映射+八步推导法设计用例 → Allure 装饰与报告；需求侧 AC 先行 / 实现侧存量补测双入口）+ 架构合规审查（P0/P1/P2 可勾选清单 + 修法指向）+ 多环境配置（settings/environments/.env 三层 + 八段模型 + `requires` 能力门控）；references 9 份（规则库 6：structure-rules 架构与目录（四层+建模+tests 组织三合一）/ assertion-rules 断言纪律（响应两层+DB 只读二合一）/ allure-rules 报告规范 / pytest-pitfalls 陷阱骨架——文件名是 `ainmm:initialize` 跨插件契约不改 / environment-config 多环境配置 / field-contract-consistency 字段三方一致性（前端规则×后端注解×DB 约束）；开发 2：dev-workflow 全流程 + case-design 用例设计一文件四节（写操作/状态切换/查询/字段校验）；审查 1：architecture-review） |
 | `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）+ `requires` 能力门控、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
@@ -40,13 +40,23 @@
 
 档位判据：本插件全部规则为 **B 红线**（exit 2 反馈给 Claude 即时修复，非阻塞）；W 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`nexusops-rules lint --stack pytest <file.py|dir>`（退出码 0=干净、1=有 B 红线）。
 
-### 2. Playwright UI 自动化（playwright-ui-autotest + with_server.py）
+### 2. Playwright UI 自动化一体（playwright-ui-autotest + with_server.py）
 
-`playwright-ui-autotest`（纯方法论，Claude 写 UI 测试场景自动加载；原 ui-test-method）：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / 稳定性与 flaky 排查 / 失败分类 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
+`playwright-ui-autotest`（Claude 写/设计 UI 测试场景自动加载；原 ui-test-method）已扩为**场景设计 → 用例落码 → 工程化**一体：
+
+- **场景设计**（`references/ui-case-design.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
+- **字段契约三方一致性**（`references/field-contract-consistency.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失，UI 负向与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
+- **工程结构**（`references/ui-structure-rules.md`）：目录镜像需求层级、Page/Flow/Factory/API 四层、fixtures 与数据隔离、network mock 边界、并行分片、trace/screenshot/video 报告留存。
+- **多环境**（`references/ui-environment-config.md`）：baseURL 注入、账号池与 storageState 按环境隔离、能力门控、受保护环境禁写。
+- **落码方法论**：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / flaky 排查 / 失败分类 / 选器失效自愈 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
 
-### 3. autotest-loop 补测闭环（原 jacoco-autotest-loop）
+### 3. 前端组件/单元测试（frontend-unit-test）
+
+`frontend-unit-test`（Vitest + Testing Library，React / Vue / vanilla 通用）：组件逻辑 / hooks / composables / 工具函数 / 请求拦截器 / 表单 schema 的测试设计与断言纪律、mock 边界（网络 mock 在 API 层）、异步与 fake timers、**组件单测与 E2E 分层判定**、覆盖率采集与阈值（v8/istanbul，`coverage-final.json` 可喂 autotest-loop 单元轮）、AC 追溯。Vue 生态写法细节仍以 `vue:vue-test` 为准。
+
+### 4. autotest-loop 补测闭环（原 jacoco-autotest-loop）
 
 覆盖率驱动的自动化补测循环：看缺口 → 按优先级写/改自动化测试 → 再跑再量。
 
@@ -67,7 +77,7 @@
 - **userConfig（/config 面板配）**：`JACOCO_LOOP_PANEL_ENABLED`（默认开）、`JACOCO_LOOP_PANEL_INTERVAL_SECONDS`（默认 180，30–3600）。
 - 版本基线：CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+（旧版本忽略 `modules` 静默降级，三 skill 照常）；测试 `claude plugin test plugins/autotest`。
 
-### 4. autotest-loop-cli（原 jacoco-cli）
+### 5. autotest-loop-cli（原 jacoco-cli）
 
 本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend + 覆盖率驾驶舱看板（`report serve`，只读 127.0.0.1:7319，项目=租户域 IA），落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。2.4.0：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
 
@@ -80,7 +90,7 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` SKILL.md（单文件自包含，含「命令全参数」节）。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
 
-### 5. quality-metrics 质量度量工具族（外置 CLI，已装则用）
+### 6. quality-metrics 质量度量工具族（外置 CLI，已装则用）
 
 Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust / Python / Clojure）使用方法论，给补测排队与审查供度量信号：
 
@@ -116,10 +126,11 @@ plugins/autotest/
 ├── tsconfig.json                    # mod 类型检查基座
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
-    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 8 份：structure/assertion/allure/pitfalls/environment + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）
+    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 9 份：structure/assertion/allure/pitfalls/environment/field-contract-consistency + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）
     ├── pytest-bdd/                  # Gherkin 业务流程测试（references 4 份）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
-    ├── playwright-ui-autotest/      # Playwright UI 方法论（+ local-app-verification ref）
+    ├── playwright-ui-autotest/      # UI 测试一体（references 5 份：ui-case-design 场景设计+视觉 AC 映射 / ui-structure-rules 工程结构 / ui-environment-config 多环境 / local-app-verification 本地联调；field-contract-consistency 在 pytest-api-autotest 下）
+    ├── frontend-unit-test/          # 前端组件/单元测试（Vitest + Testing Library，通用）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
     └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，已装则用）
@@ -131,7 +142,7 @@ plugins/autotest/
 | --- | --- |
 | 覆盖率**采集**（maven/javaagent/jar/Docker 四档出 `.exec`、Maven HTML、ratchet 门禁） | `jacoco:jacoco`（采集专项插件） |
 | 覆盖率**分析/补测**（闭环 / CLI / 驾驶舱面板） | 本插件（`autotest:autotest-loop` / `autotest:autotest-loop-cli` / `/jacoco-loop`） |
-| 接口测试 / UI 测试 / BDD / 基础设施单测 | 本插件 |
+| 接口测试 / UI 测试 / 前端组件与单元测试 / BDD / 后端基础设施单测 | 本插件 |
 
 相关插件：跑起来交互实测出报告归 `webapp-testing:webapp-testing`；浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`；TDD 流程纪律归 `tdd:tdd-method`；自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:new`。
 

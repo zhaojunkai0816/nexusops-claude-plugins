@@ -226,7 +226,7 @@ requirements 的 epic _index.md · 状态：已实现
 
 - **Story 号在域内分配**：写在 story 文档 frontmatter 的 `id:`（如 `id: ORDER-003`），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。frontmatter 是 ID 的真相源，文件改名不动 ID。
 - **Story 子项一律带 story 前缀**：AC / R / D 用 `<STORY-ID>-<类型><序号>`。`grep <STORY-ID>` 同时命中需求定义与全部代码引用——跨文档追溯就靠这个前缀。
-- **AC 测试层级与追溯**：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。**UI/E2E 型 AC 必须由对应层自动化测试引用——API 用例引用不能替代**。机器核对：`nexusops-rules docs ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。
+- **AC 测试层级与追溯**：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。**UI/E2E 型 AC 必须由对应层自动化测试引用——API 用例引用不能替代**。机器核对：`nexusops-rules docs ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。**视觉/交互呈现类 AC 在条款里写明可观察验收点**（元素可见/禁用、文案、aria、布局断点、浮层关闭路径）；像素级还原或主观动效验收显式标「人工验收」，不虚标自动化覆盖。
 - **跨 story 的规则用域前缀**：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`（**禁裸 `INV-N`**——不同域各自从 1 编号，裸号在多个域重复，grep 无法定位）；跨域约束归权威域或 `PLAT-INV<n>`。
 - **ADR 用日期制 ID**：文件名 `adr-YYYYMMDD-<slug>.md`（小写），规范 ID 为 `ADR-YYYYMMDD-<slug>`（大写）；**文档文头必须写出该 ID**（frontmatter `id:` 或 `**ID**：ADR-...`），代码引用同一串；禁短号 `ADR-0007`——短号没有对应文档，反向搜索必然落空。
 - **代码注释引用格式**：一行即可，内容在前、ID 在尾——`// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。` ID 写全（不写裸 `AC5`），不写 URL / 链接（没有可访问文档站点时链接是死链）；ID 不能代替说明，删掉 ID 后信息不能变少；限粒度（类 / 方法级非显然规则），不逐字段堆。

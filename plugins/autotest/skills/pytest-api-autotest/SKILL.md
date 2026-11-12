@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查、多环境配置与切换（settings/environments/.env 三层、八段配置模型、账号池、能力门控、受保护环境护栏）；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界、多环境跑测试、切测试环境、TEST_ENV、受保护环境、测试配置」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
+description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查、多环境配置与切换（settings/environments/.env 三层、八段配置模型、账号池、能力门控、受保护环境护栏）；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性（前端规则×后端注解×DB 约束三方对账）、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界、多环境跑测试、切测试环境、TEST_ENV、受保护环境、测试配置」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
 user-invocable: false
 paths:
   - "**/*.py"
@@ -86,6 +86,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 - [dev-workflow.md](references/dev-workflow.md) —— 接口测试开发全流程：搭四层基建 → 八步推导法 → Allure 装饰出报告。
 - [case-design.md](references/case-design.md) —— 用例设计指引一文件四节（按接口类型选读）：写操作 / 状态切换 / 查询 / 字段校验。
+- [field-contract-consistency.md](references/field-contract-consistency.md) —— 字段契约三方一致性：前端校验规则 × 后端注解 × DB 约束的对账矩阵、判定处置（前端严 / 后端严 / DB 严 / 缺失）、边界口径（空白/多字节长度/精度/时区/唯一/大小写）与用例生成规则。
 
 **审查形态**：
 

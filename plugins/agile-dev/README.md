@@ -55,7 +55,7 @@ PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-
 | [security-tester](agents/security-tester.md) | 安全测试工程师 | `@agile-dev:security-tester` | 高频例行安全核验（自家项目）：安全验收、安全 AC 核对、越权抽查（双账号法）、修复后回归、漏扫结果甄别；攻击性渗透归 security:pentester |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 性能证据核对（性能敏感 diff 必须有结论/证据）。两段式评审第二段（工程质量） |
-| [qa](agents/qa.md) | QA 工程师 | `@agile-dev:qa` | AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层），全程遵循 autotest-loop 机制（判层/双链口径/ROI/防退化门）、跑 pytest（Gate4）；有性能目标时执行 Gate5（k6/JMH/Lighthouse/EXPLAIN） |
+| [qa](agents/qa.md) | QA 工程师 | `@agile-dev:qa` | AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层，含前端组件单测），全程遵循 autotest-loop 机制（判层/三链口径/ROI/防退化门）、跑 pytest（Gate4）；有性能目标时执行 Gate5（k6/JMH/Lighthouse/EXPLAIN） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
 ## 用法

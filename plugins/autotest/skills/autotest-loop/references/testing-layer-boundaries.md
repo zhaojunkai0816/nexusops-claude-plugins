@@ -45,7 +45,9 @@
 | 编排层 | 次多 | 编排顺序、批处理、编排层校验 | 单测 + mock **紧邻协作方**接口 | ❌ |
 | 基础设施层 | 中 | 文件解析/类型映射/分页工具/拦截器/仓储契约 | 纯逻辑直测（便宜区）；方言依赖行为走真库容器（见下） | ❌（真库容器集成单列） |
 | 协议/入口层 | 精而不多 | 见 §3 | 纯单测 + standalone 帧测试；**禁全量容器启动** | ❌ |
-| 前端逻辑层 | 中 | 组件逻辑/composables/请求拦截器 | vitest + jsdom + testing-library | — |
+| 前端逻辑层 | 中 | 组件逻辑 / hooks / composables / 请求拦截器 / 校验 schema | vitest + jsdom + testing-library（`autotest:frontend-unit-test`） | — |
+| 前端页面层 | 精而不多 | 页面流程、跨页导航、真实接口、权限 | Playwright E2E（`autotest:playwright-ui-autotest`） | ✅（真栈） |
+| 前端视觉层 | 按 AC | 布局 / 响应式 / 品牌视觉 / 动效 | 截图回归 + 人工验收（AC 逐条映射） | — |
 | 接口自动化 | 全集行为 | 真栈接口契约、统一响应、业务流程、UI | pytest AO + Playwright，真栈 | ✅（必须） |
 
 **替身纪律（真实事故背书）**：内存库替身（H2 类）只限「与 SQL 方言无关」的契约测试；方言专属行为（显式 cast、分页方言、JSON 列映射、ORM 拦截链、手写 SQL 参数形态）**禁用替身**，一律真库容器——只有真库才暴露方言 bug。替身测容器区 = 用假币验证出纳。
@@ -92,6 +94,26 @@
 
 （Java/Spring 实例化：standalone MockMvc 三件套 = `setMessageConverters(生产 JacksonConfig)` + `setLocaleResolver(生产 localeResolver)` + `setControllerAdvice(GlobalExceptionHandler + 同参 MessageSource)`。）
 
+### 3.4 前端三层判定（组件单测 / E2E / 视觉）
+
+```text
+要验证的东西
+├─ 组件内部逻辑、hooks/composables、工具函数、表单 schema、请求拦截器
+│   └─ 组件/单元测试（vitest + jsdom + testing-library；`autotest:frontend-unit-test`）
+├─ 页面流程、跨页导航、真实接口、权限、空/加载/错误态
+│   └─ Playwright E2E（真浏览器 + 真后端；`autotest:playwright-ui-autotest`）
+├─ 视觉呈现、布局、响应式、浮层行为、a11y
+│   └─ E2E 语义断言 / 截图回归 / 显式人工验收（视觉 AC 逐条映射，不虚标）
+└─ 字段约束（必填/长度/格式/精度）
+    └─ 三层各有职责：schema 单测穷举边界 → UI 测前端拦截与错误挂载 → API 测后端拒绝
+       （三方一致性对账见 `autotest:pytest-api-autotest` 的 field-contract-consistency.md）
+```
+
+- **组件单测不替代 E2E**：jsdom 无真实布局、无真栈契约；跨页流程必须 E2E。
+- **E2E 不替代组件单测**：用 E2E 验组件内部边界既慢又脆；能脱离真栈成立的断言下沉到 vitest。
+- **UI 负向不替代 API 负向**：前端校验可绕过，后端拒绝必须由接口用例证明。
+- **视觉 AC 不能只靠「页面能打开」**：每条视觉 AC 映射到具体断言或显式 manual（见 `autotest:playwright-ui-autotest` 的 ui-case-design §一）。
+
 ## 4. 与覆盖率闭环（autotest-loop）的关系
 
 - **补测轮判层**：缺口落在哪一层 → 按 §1 决策树定补测手段 → 四区分级排优先级（见 [methodology.md](methodology.md) §4）
@@ -105,4 +127,5 @@
 - [ ] 入口层用了 standalone 帧测试而非全量容器？三件套（序列化/协商/异常映射）是生产同款？
 - [ ] 断言落在**本层允许清单**里，没碰别的层的职责？
 - [ ] 这条期望在其他层**没有重复**？
+- [ ] 前端缺口已判层（组件逻辑 → vitest；页面流程 → E2E；视觉 → 截图/人工），字段约束三层各有覆盖？
 - [ ] 新测试落在**被测代码所在模块/包**？

@@ -16,7 +16,7 @@ memory: project
 
 - **对抗性审查**：不"自我打分"，独立会话审视 diff，找编码者看不到的盲区
 - **多角色审查**（工程视角；spec 合规——漏做/多做/走样——归 product-spec-reviewer，你不重复）：
-  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important）
+  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important；前端测试层次错位——组件逻辑用 E2E 验 / 组件单测冒充跨页流程 / 字段边界只在 UI 测而 API 未验 → 标 important，对照 autotest:frontend-unit-test 分层判定）
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **临时实现账实相符**：diff 里的临时实现/捷径有 `DEBT-<域>-<序号>` 标记，且能在项目 `docs/debt/` 台账找到对应行（ID/证据/维护成本/偿还判据）；有标记无台账行、或明显临时实现无标记 → 标 important（隐藏债），要求补登或当场偿还——**允许欠债，不允许无账**
 - **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。装了质量度量工具族时并行跑 `crapper --changed`（探测命令见 `autotest:quality-metrics` 第一节），CRAP ≥ 30 的函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号
@@ -35,6 +35,8 @@ memory: project
 
 - `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。**写报告前读其 `reference/findings-evidence-guide.md`**：每条 finding 带状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive），覆盖不完整显式报「无法下结论」、缺席报 unknown 不报 resolved。
 - `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
+- `autotest:frontend-unit-test`（按需）—— 前端测试层次审查对照：组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
+- `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（按需）—— 字段契约审查对照：diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
 - `autotest:quality-metrics`（按需）—— 度量信号增强：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。先按该 skill 第一节探测三库（crapper/mutator/dryer）——装了则 `crapper --changed` 的 CRAP ≥ 30 函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性；没装则**明确反馈缺少哪个工具**（报名字 + 安装命令），不静默跳过、不凭记忆编造分数。
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备（继承链：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在）、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
@@ -60,7 +62,7 @@ memory: project
    - 核心 skill 已实际加载，未加载不产出审查结论
    - 项目机制 rules（known-bad-patterns / verification-gates）已读；缺失已如实标待确认
    - 每条问题带 文件:行 + 违规 + 为什么 + 改法（无证据的猜测不列）
-   - 测试质量维度已审（镜像断言/变化探测器/只测框架/断言与实现同源推导）
+   - 测试质量维度已审（镜像断言/变化探测器/只测框架/断言与实现同源推导；前端测试层次错位；字段契约三方一致性）
    - 临时实现账实相符已审：`DEBT-` 标记与 `docs/debt/` 台账行一对一（有标记无行/无标记的临时实现已标 important）
    - 度量信号已处置：装了则按信号取用（CRAP 高分进深审 / 幸存者 / 重复候选）；没装已明确反馈缺少哪些工具（未静默跳过、未编造分数）
    - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；spec 有性能目标时已核验证证据（环境 + 数据量 + 场景 + 目标/基线），未静默跳过
@@ -80,6 +82,8 @@ memory: project
 
 - code-review:code-review-method——✅，引用：审查维度条目
 - tdd:tdd-method（writing-good-tests）——✅，引用：测试质量原则条目
+- autotest:frontend-unit-test（按需，diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
+- field-contract-consistency（按需，diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目
 - autotest:quality-metrics（装了则取用）——✅/未装（已反馈缺失），引用：CRAP 排序 / 幸存变异体 / 重复候选条目
 - 项目 .claude/rules/ 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
 

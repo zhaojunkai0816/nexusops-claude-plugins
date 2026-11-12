@@ -28,7 +28,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [python](plugins/python/) | skill | Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载 |
 | [react](plugins/react/) | skill + lint hook | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状 |
 | [vue](plugins/vue/) | skill + lint hook | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库 |
-| [autotest](plugins/autotest/) | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 自动化方法论 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest |
+| [autotest](plugins/autotest/) | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest |
 | [jacoco](plugins/jacoco/) | skill | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件 |
 | [devops](plugins/devops/) | skill | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载 |
 | [db](plugins/db/) | skill | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行 |

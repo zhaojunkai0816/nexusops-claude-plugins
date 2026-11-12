@@ -316,6 +316,10 @@ def test_create_field_invalid(self, user_ao, user_factory, desc, field, value, c
 - **禁静默遗漏**：矩阵里不允许「没扫到」状态——扫了没测就写 skip/n-a 及理由；连矩阵都没有 = 字段校验没做（审查按 P1 拦，见 [architecture-review.md](architecture-review.md)「用例集对账审查」）。
 - **矛盾上抛**：对账发现注解约束与 story 业务规则冲突（如 `@Size(max=20)` vs 产品说 50）→ 上抛调用方/需求侧裁决回写 story，不私改期望值。
 
+### 三方一致性（前端规则 × 后端注解 × DB 约束）
+
+注解对账只覆盖后端一侧。同一条约束还写在前端表单规则和 DB DDL 里，三处漂移会导致「UI 拦得住但 API 可绕」「DB 报 500 透传」等契约风险。做字段用例前先跑三方对账（前端规则 / 后端注解 / DB 约束，逐字段判定一致 / 前端严 / 后端严 / DB 严 / 缺失），矩阵模板、边界口径与处置见 [field-contract-consistency.md](field-contract-consistency.md)。**UI 负向用例不能替代后端负向用例**——前端可绕过，反之亦然。
+
 ### 后端无校验的字段：skip 策略
 
 八步法扫完校验链后，**没有校验注解、业务代码也不 check 的字段**：
