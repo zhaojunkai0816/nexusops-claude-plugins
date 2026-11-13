@@ -7,10 +7,10 @@
 
 ## 流程
 
-1. **定范围**：按用户指定取提交区间——`git log <tag>..HEAD` / 日期区间 / 最近 N 条。没指定就问（默认从上一个版本 tag 到 HEAD）。版本模块项目直接跑 `nexusops-rules version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
+1. **定范围**：按用户指定取提交区间——`git log <tag>..HEAD` / 日期区间 / 最近 N 条。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界，有 tag 也可用 tag）。版本模块项目直接跑 `nexusops-rules version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
 
    ```bash
-   nexusops-rules version plan                        # 上一个 tag..HEAD，输出建议版本 + 分组提交
+   nexusops-rules version plan                        # 缺省基线：最近 v* tag 与最近发版提交取较新者
    git log --no-merges v1.2.0..HEAD --pretty=format:"%h %s"   # 无 CLI 时手工取（或按日期 --since）
    ```
 
@@ -61,7 +61,7 @@
 
 ## 验证清单
 
-- [ ] 范围明确（起止 tag/日期），无越界提交混入
+- [ ] 范围明确（起止发版提交/tag/日期），无越界提交混入
 - [ ] 破坏性变更置顶且有迁移提示
 - [ ] 每条是用户语言，无类名/模式名/内部代号
 - [ ] refactor/test/chore 已过滤（内部版除外）

@@ -32,36 +32,50 @@ AI 高频改码下，版本管理的第一性原理是**把「每次构建的唯
 
 1. **构建身份 ≠ 发布版本**——每次提交有唯一可追溯的构建身份（CI 生成、带 sha/构建号），正式版本是低频的 SemVer。
 2. **版本号是算出来的，不是写出来的**——下一个版本由 `nexusops-rules version plan` 从 Conventional Commits 推导（type → 版本位映射见 [commit-convention.md](commit-convention.md) 矩阵）；**AI 跑脚本拿结果，禁手写数字**。
-3. **AI 直接决定并发起发版**——算版本、生成 CHANGELOG、bump、tag、发版提交都由 AI 执行；人只保留两处介入点：**major 的破坏性判断**（对外契约承诺）与 **publish/deploy 执行**（不可逆对外动作）。
+3. **AI 直接决定并发起发版**——算版本、生成 CHANGELOG、bump、发版提交都由 AI 执行；人只保留两处介入点：**major 的破坏性判断**（对外契约承诺）与 **publish/deploy 执行**（不可逆对外动作）。**git tag 不是发版必备步骤**，项目既有发布习惯带 tag 才打。
 
-### 分工
+### 三层分工：工具管算与查，不决定怎么发
 
-- **AI**：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）+ **发起并执行发版**（跑 `nexusops-rules version plan` → 生成 CHANGELOG → 改版本字段 → tag → 发版提交）。AI 不手写版本数字，但可以且应当执行推导命令写入版本字段。
-- **发版脚本**：算版本 → 生成 CHANGELOG 原料 → 改版本字段 → tag → 发产物。**本地与 CI 跑同一份**（本地默认 dry-run 预览，CI 带凭据真发）。
-- **人**：只在两处介入——确认 major 是否真破坏对外契约；确认 publish/deploy 执行（tag 不可重发、已发布版本不可变）。其余不参与。
+| 层 | 谁做 | 边界 |
+| --- | --- | --- |
+| 推导 | `nexusops-rules version plan` | 只读：算 next version + CHANGELOG 分组原料；不写文件、不发版 |
+| 校验 | `nexusops-rules version check` | 确定性一致性检查（冻结 / bump 存在性 / Maven 同步）；装不装是项目选择 |
+| 执行 | 项目自己的脚本 / CI / release-please | bump、发版提交、可选 tag、publish；插件不提供统一发版脚本 |
+
+CLI 是**可选加速与校验**，不是发版控制器：不装 CLI 时按本文流程手工或项目脚本执行同样成立；装了也只做推导与检查，发布动作永远在项目自己的执行层。
+
+### 角色分工
+
+- **AI**：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）+ **发起并执行发版**（跑 `nexusops-rules version plan` → 生成 CHANGELOG → 改版本字段 → 发版提交）。AI 不手写版本数字，但可以且应当执行推导命令写入版本字段。
+- **项目发版脚本 / CI**：算版本 → 生成 CHANGELOG 原料 → 改版本字段 → 发版提交 → 发产物。**本地与 CI 跑同一份**（本地默认 dry-run 预览，CI 带凭据真发）。tag 是否顺带打由项目既有发布习惯决定，不是脚本必备步。
+- **人**：只在两处介入——确认 major 是否真破坏对外契约；确认 publish/deploy 执行（发布不可逆、已发布版本不可变）。其余不参与。
 
 ### 开发期（版本字段冻结）
 
 - **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里按推导结果写入，普通提交不带版本变更，Gate0 `version check --mode freeze` 拦截（豁免边界 `nexusops-rules explain version-freeze`）。
 - 产物可追溯由**构建身份**承担：镜像 tag `X.Y.Z-<sha>` / CI 构建号 / 唯一 SNAPSHOT——下游区分产物靠 sha 化标识，不靠人改版本号。这同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手填数字）两类事故。
 
-### 发版期（AI 一条龙）
+### 发版期（AI 发起，项目执行）
+
+以下是一条**参考流水线**，按项目形态裁剪（见下方「适用形态分档」）；不是插件强制的唯一路径，项目有自己发版脚本/CI 时以项目流程为准。
 
 ```text
-scripts/release（本地 / CI 同一份；本地默认 --dry-run）
+scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run）
   1. precheck    工作区干净、在主分支、与远端同步
   2. compute     nexusops-rules version plan [--base <ref>]    # 从提交推导 next version + 分组提交
   3. changelog   AI 按 changelog.md 把分组提交翻译成用户语言，写 CHANGELOG
   4. bump        按项目布局改版本字段（Java: versions:set-property 改 <revision>；前端: package.json）
-  5. tag         git tag vX.Y.Z + 发版提交 chore(release): vX.Y.Z（--no-verify 过 freeze 门禁）
+  5. release     发版提交 chore(release): vX.Y.Z（--no-verify 过 freeze 门禁；git tag 可选，按项目既有发布习惯）
   6. publish     本地默认 --dry-run 只打印计划；CI 带凭据才真 deploy/publish（执行前人确认）
 ```
 
 **护栏四条**：
 - 版本字段写权归发版脚本：AI 跑脚本写入，禁手工填数字；人可复核。
 - BREAKING 必须显式标记（`!` 或 footer），major 执行前人确认「是否真破坏对外契约」。
-- tag 即真相源，已发版本不可重发（同版本号构建幂等失败）。
+- 发版提交即发布记录（`chore(release): vX.Y.Z`），已发版本不可重发（同版本号构建幂等失败）。
 - 发布单一路径，只有发版脚本能 deploy/publish，执行前确认。
+
+> **git tag 可选**：不要求每次发版都打 tag——发版记录以 `chore(release): vX.Y.Z` 提交 + CHANGELOG 为准；项目既有发布习惯（下游按 tag 拉取、CI 按 tag 触发）才打。`version plan` 缺省基线自动在最近 `v*` tag 与最近 `chore(release)` 提交间取较新者，无 tag 也能工作；显式基线用 `--base` / `--current`。
 
 ### 存量模式（无发版脚本）：AI 逐改动决定
 
@@ -69,7 +83,18 @@ scripts/release（本地 / CI 同一份；本地默认 --dry-run）
 
 - 每个产品代码改动提交同时完成：`nexusops-rules version plan` 确认 bump 位 → 改版本字段（多模块位置见第三节）→ 按 [changelog.md](changelog.md) 写 CHANGELOG → 三处变更放进同一个提交。
 - Gate0 用 `version check --mode bump`（判定细节 `nexusops-rules explain version-bump`）；**不用** freeze 模式（只适用于有发版脚本、版本字段集中冻结的模式）。
-- 一旦上了发版脚本/CI 流水线，切回「开发期冻结 + 发版期一条龙」模型。
+- 一旦上了发版脚本/CI 流水线，切回「开发期冻结 + 发版期参考流程」模型。
+
+### 适用形态分档（先认形态，再选工具）
+
+| 形态 | 版本怎么管 | CLI 参与 | tag / 门禁 |
+| --- | --- | --- | --- |
+| 产品库 / 基础组件（下游消费版本） | SemVer 是兼容契约；发版提交 + CHANGELOG 是记录 | `version plan` 推导原料；`version check --mode freeze` 做冻结 | tag 按下游习惯可选；freeze 门禁建议装 |
+| 持续部署服务 / 应用 | 发布 = deploy；版本号只作记录或不维护，构建身份 `X.Y.Z-<sha>` 足够 | `version plan` 仅用于 CHANGELOG / 发布说明 | 不打 tag，不装 release 门禁 |
+| 前端 monorepo | release-please 逐包管理（见第四节） | CLI 不参与逐包版本 | release-please 产 release PR |
+| 存量手工交付 | 改动即 bump + CHANGELOG（见上节） | `version check --mode bump` 做存在性检查 | 不打 tag，不要求发版提交 |
+
+**形态是第一步**：先确认项目属于哪档，再决定用不用 CLI、装不装门禁。把某一档的默认值套到另一档，就会出现「版本和发布对不上」的别扭感。
 
 ## 三、多模块版本布局与一致性
 
@@ -97,7 +122,7 @@ scripts/release（本地 / CI 同一份；本地默认 --dry-run）
 
 ### 验证（发版 / 发版后）
 
-- 发版脚本跑通：compute → changelog → bump → tag → publish 各步成功（本地 dry-run 先预览）。
+- 发版脚本跑通：compute → changelog → bump → release → publish 各步成功（本地 dry-run 先预览）。
 - 被引用模块新版本产物可拉取（deploy BUILD SUCCESS），下游编译解析到新版本、无旧产物残留。
 - 容器重建后启动无 `FileNotFoundException` / 版本冲突。
 
@@ -113,7 +138,7 @@ scripts/release（本地 / CI 同一份；本地默认 --dry-run）
 - 布局按第三节 `${revision}` 锁步；**必配 flatten-maven-plugin**（`updatePomFile=true` + `flattenMode=resolveCiFriendliesOnly`，flatten 绑 process-resources、flatten.clean 绑 clean），否则 install/deploy 出去的 POM 带占位符，下游解析失败。
 - 日常构建：`mvn -Drevision=X.Y.Z-<sha>` 注入构建身份（或保持 `-SNAPSHOT` + 镜像 tag 带 sha），只 `install` / 打镜像、**不 deploy**——deploy 是发版动作，非 SNAPSHOT 构建号产物是不可变 release，逐提交 deploy 会污染制品库。
 - 镜像 tag 用 `X.Y.Z-<sha>`：构建产物天然可追溯到 commit。
-- 发版：第三节「版本变更位置参照」的 `versions:set-property` 路径 + 发版脚本一条龙（第二节）。
+- 发版：第三节「版本变更位置参照」的 `versions:set-property` 路径 + 发版期参考流程（第二节，项目脚本/CI 执行）。
 
 ## 六、CHANGELOG 维护（记录层）
 

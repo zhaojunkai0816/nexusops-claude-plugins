@@ -92,7 +92,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全（四入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
-      "version": "1.45.0"
+      "version": "1.45.1"
     },
     {
       "name": "autotest",

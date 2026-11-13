@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Gate0 版本门禁薄入口：规则实现在 nexusops-rules CLI（`version check`，VER01–VER03）。
 # MODE / POM_SYNC 由项目接入时改写（接入见 /ainmm:initialize 版本模块）：
-#   MODE=freeze  有发版流水线/CI 交付——普通提交禁带版本字段变更（发版提交 --no-verify 过）
+#   MODE=freeze  有发版流水线的产品库——普通提交禁带版本字段变更（发版提交 --no-verify 过）
 #   MODE=bump    无流水线（存量纯人工交付）——产品代码改动必须同时 bump + 更新 CHANGELOG
+#   持续部署服务（发布=deploy，版本只作记录）可不接本门禁
 #   POM_SYNC=1   Maven 字面版本布局（根有 pom.xml）——追加多模块一致性检查
 # CLI 缺失时如实提示并放行（不因工具缺失卡住提交；按 PREREQUISITES.md 安装）。
 #
