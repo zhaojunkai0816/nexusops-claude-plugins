@@ -41,7 +41,7 @@
 ## 代码探索（CRG 知识图谱）
 
 - 本<项目/工作区，multi 写工作区名 + 子仓清单；monorepo 写仓根>已接入 code-review-graph 知识图谱：结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG MCP 工具**（`mcp__code-review-graph__*`）再 Grep，token 中位省 ~65x。
-- **硬约束**：① 任何 CRG 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；取值速查：`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 字段 + `project.local` 里 `<前缀>_*_PATH` KEY——机器私有路径不入库）；② `get_minimal_context` 先行、`detail_level="minimal"` 默认；③ 图谱只含**已提交**改动，查图前想反映未提交改动先手动 update。
+- **硬约束**：① 任何 CRG 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；取值速查：`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 字段 + `project.local` 里 `REPO_<仓库名大写>` KEY——机器私有路径不入库）；② `get_minimal_context` 先行、`detail_level="minimal"` 默认；③ 图谱只含**已提交**改动，查图前想反映未提交改动先手动 update。
 - CRG 工具通常是 deferred——先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调；调用报错才回退 Grep/Read 并显式告知用户（不静默降级）。图谱随 git commit 自动增量更新（post-commit hook），无需手动维护；完整用法（30 工具/工作流/FAQ）见 `code-review-graph:code-review-graph` skill。
 
 > 本段为条件段：未接入 CRG 则整段删除，不留空标题。**不另产 `.claude/rules/code-exploration.md`**——方法论在 `code-review-graph:code-review-graph` skill（落 rules 属复述），repo_root 实际值是机器私有信息（yaml 与 `project.local` 都不进 git）。
@@ -103,15 +103,15 @@
 
 ## `project.local` 骨架（项目根，机器私有信息收口）
 
-`project.local` 是**每台机器不一样的私有信息**（作者署名、仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example` 跟 repo 走。生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 统一带项目前缀（项目名第一段，kebab → SCREAMING_SNAKE），避免同机多项目键名冲突。
+`project.local` 是**每台机器不一样的私有信息**（作者署名、仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example` 跟 repo 走。生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 用语义化大写名，**不加组织/品牌前缀**（`project.local` 是项目级单文件，不存在跨项目键名冲突）；按服务/组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
 
 `project.example`（入库模板）：
 
 ```bash
 # project.example —— project.local 的入库模板（复制为 project.local 后按本机实情填写）
 # 机器私有信息不进仓；文档/脚本/agent 一律引用 KEY，禁止在入库文档里写绝对路径或真实凭据。
-#<PREFIX>_DOC_AUTHOR=<署名>
-#<PREFIX>_<REPO>_PATH=/path/to/sibling-repo
+#DOC_AUTHOR=<署名>
+#REPO_<仓库名大写>=/path/to/sibling-repo
 #MYSQL_HOST=127.0.0.1
 #MYSQL_PORT=3306
 #MYSQL_USER=<账号>
@@ -145,8 +145,8 @@
 
 | KEY | 用途 |
 | --- | --- |
-| `<PREFIX>_DOC_AUTHOR` | 文档署名 |
-| `<PREFIX>_<REPO>_PATH` | 仓外参考仓/基座仓路径 |
+| `DOC_AUTHOR` | 文档署名 |
+| `REPO_<仓库名大写>` | 仓外参考仓/基座仓路径 |
 
 ## 1. CLI 型插件前置检查（核心）
 

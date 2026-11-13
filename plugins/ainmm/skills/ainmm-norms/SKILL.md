@@ -35,7 +35,7 @@ user-invocable: false
 
 ## 代码探索（CRG 优先）
 
-结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束：① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；项目侧速查真相源 = `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` + `project.local` 里 `<前缀>_*_PATH` KEY）；② `get_minimal_context` 先行；③ `detail_level="minimal"` 默认；④ 图谱只含已提交改动（未提交先手动 update）。降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段，repo_root 实际值在 yaml 与 `project.local`（机器私有，不入 git）；判定表、降级细节、项目侧承载见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
+结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束：① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；项目侧速查真相源 = `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` + `project.local` 里 `REPO_<仓库名大写>` KEY）；② `get_minimal_context` 先行；③ `detail_level="minimal"` 默认；④ 图谱只含已提交改动（未提交先手动 update）。降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段，repo_root 实际值在 yaml 与 `project.local`（机器私有，不入 git）；判定表、降级细节、项目侧承载见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 

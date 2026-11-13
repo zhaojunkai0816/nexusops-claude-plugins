@@ -11,7 +11,7 @@
 #   4. 都解析不到 → stderr 一行原因，exit 1
 #
 # 约定: 项目根 project.local（KEY=value，gitignore）是唯一机器私有配置文件；
-#   模板 project.example 进 git。KEY 命名 <前缀>_REPO_<仓库名大写>（如 PCX_REPO_PTY_PCX）。
+#   模板 project.example 进 git。KEY 命名 REPO_<仓库名大写>（如 REPO_PTY_PCX），不加组织/品牌前缀。
 #
 # 退出码:
 #   0 解析成功（stdout = 绝对路径一行）

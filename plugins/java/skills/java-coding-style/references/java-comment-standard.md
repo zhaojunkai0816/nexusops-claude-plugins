@@ -20,7 +20,7 @@
 | C11 | 块标签描述非空 | `NonEmptyAtclauseDescription` |
 | C12 | public / protected 方法的 Javadoc 必须含 `@param`（有参数时）与 `@return`（非 void 时） | `JavadocMethod` |
 
-- `@date` 取创建日期；`@author` 取本机 `workspace.local` 的 `<项目前缀>_DOC_AUTHOR`（项目根 `workspace.example` 为入库模板，含字段说明；未配置回退 `git config user.name`）——**工具只校验存在与格式，不校验真实性**，禁抄他人、禁写死模板值。
+- `@date` 取创建日期；`@author` 取本机 `project.local` 的 `DOC_AUTHOR`（项目根 `project.example` 为入库模板，含字段说明；未配置回退 `git config user.name`）——**工具只校验存在与格式，不校验真实性**，禁抄他人、禁写死模板值。
 - 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，**禁止为过门写空话**（过 C 门不免除 S4）。
 - 测试源码分级豁免（`includeTestSourceDirectory=true` + `checkstyle-suppressions.xml`）：豁免仪式项——C2 `@author`、C3 `@date`、C12 `@param`/`@return`、C4 的测试生命周期注解方法（`@Test` / `@BeforeEach` 等，方法名即规格）；保留 C1 类级 Javadoc 与 C7–C11 格式纪律，helper/fixture 仍要求一句话说明。复述测试名的 Javadoc 正是本标准禁的空话，不为过门而写。
 

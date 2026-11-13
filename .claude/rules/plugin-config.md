@@ -6,7 +6,7 @@
 
 | 场景 | 载体 | 解析方式 | 例子 |
 | --- | --- | --- | --- |
-| 机器私有值（绝对路径/署名/账号/连接信息/凭据） | `project.local`（gitignore）+ `project.example`（入库模板） | 纯 `KEY=value`；bash `source` / Python 逐行解析 | `MYSQL_HOST` · `MYSQL_PASSWORD` · `<前缀>_DOC_AUTHOR` |
+| 机器私有值（绝对路径/署名/账号/连接信息/凭据） | `project.local`（gitignore）+ `project.example`（入库模板） | 纯 `KEY=value`；bash `source` / Python 逐行解析 | `MYSQL_HOST` · `MYSQL_PASSWORD` · `DOC_AUTHOR` |
 | 团队共享的代码规范（无凭据/环境路径） | `.claude/<plugin>.yaml`（入 git）或 `.claude/settings.json` | Python pyyaml / 工具原生 | scoped css 的 `css_prefix` |
 | MCP 配置（项目级、按需启用） | `.mcp.json`（本地，gitignore）/ `.mcp.json.example`（入库模板） | Claude Code / ZCode 均原生支持 | `code-review-graph` serve（command 用 `uvx`） |
 | 仍自带 MCP/LSP 的插件凭据 | `plugin.json` `userConfig`（`sensitive: true` 进安全存储） | `${user_config.KEY}` / `CLAUDE_PLUGIN_OPTION_<KEY>` | 仅限插件确实自带 MCP/LSP server |
@@ -29,12 +29,12 @@ MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
 MYSQL_USER=<账号>
 MYSQL_PASSWORD=<密码>
-<PREFIX>_DOC_AUTHOR=<署名>
-<PREFIX>_REPO_<仓库名大写>=/path/to/sibling-repo
+DOC_AUTHOR=<署名>
+REPO_<仓库名大写>=/path/to/sibling-repo
 ```
 
 - 本体 `project.local` 由 `.gitignore` 排除（`*.local` 或显式行）；模板 `project.example` 入库，只放 KEY + 空值/占位符。
-- 值含空格时用单/双引号；`#` 开头为注释。KEY 统一带项目前缀（项目名第一段 kebab → SCREAMING_SNAKE）。
+- 值含空格时用单/双引号；`#` 开头为注释。KEY 用语义化大写名，**不加组织/品牌前缀**（`DOC_AUTHOR` / `DATABASE_URL` / `REPO_<仓库名大写>`）：`project.local` 是项目级单文件，不存在跨项目键名冲突。按服务/组件归属用限定词（`MYSQL_HOST`、`MYSQL_PASSWORD`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
 
 ### 脚本读取（工具中立）
 

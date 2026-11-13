@@ -31,7 +31,7 @@ NOT PROVEN）。**脚本算判定，不信模型口算**：测试计数从 JUnit
      "approvedInputs": {"F23": "批准理由"}}
 
   evidence/baseline.json —— 老仓锚（S5 记，S7 复核）:
-    {"repos": [{"key": "PCX_REPO_PTY_PCX", "fallback": "pty-pcx", "head": "<sha>"}]}
+    {"repos": [{"key": "REPO_PTY_PCX", "fallback": "pty-pcx", "head": "<sha>"}]}
 
   UNITS.md —— 进度台账（表行: | Unit | 文件集 | 状态 | 判定 | 提交 | 轮次 |；
     文件集逗号分隔，相对新树根 refactor-output/<name>/）

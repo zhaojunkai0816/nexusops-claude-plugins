@@ -45,7 +45,7 @@ S0 意图 → S1 前置 → S2 盘点 → S3 规则【门①人工确认 P0】�
 | --- | --- | --- |
 | `.claude/rules/refactoring.md` | ✅ | 行为保真红线/老仓只读/基线协议/提交纪律（值引 yaml，rule 只放语义） |
 | `.claude/refactor.yaml` | ❌ | `enabled` / `scope.include` / `scope.protected` / `commands.build\|test\|coverage` / `baseline.strategy` / `p0_domains` |
-| `project.local`（+模板 `project.example`） | 模板✅本体❌ | 老仓路径 KEY：`<前缀>_REPO_<仓库名大写>`，未配置回退 `../<仓库名>`，全链路经解析器取值 |
+| `project.local`（+模板 `project.example`） | 模板✅本体❌ | 老仓路径 KEY：`REPO_<仓库名大写>`（如 `REPO_PTY_PCX`），未配置回退 `../<仓库名>`，全链路经解析器取值 |
 
 老代码路径是机器私有信息（每人电脑目录不同），按 `project.local` 的 KEY 收口——提交产物（INTENT/PLAN/UNITS 等）老仓一律写「仓库名 + KEY 引用 + 回退」，零绝对路径。
 
