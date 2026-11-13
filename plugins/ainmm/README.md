@@ -21,7 +21,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 | 类型 | 入口 | 作用 |
 | --- | --- | --- |
-| 入口 command（手动触发） | `/ainmm:initialize` | Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ **可选模块按用户确认装配（非全家桶）**：版本规范 + Gate0 版本门禁仅用户确认启用版本模块装（信号只作推荐，`--no-versioning` 强制跳过）、知识库按规范结构装配（先盘既有布局与规范偏差，迁移交 reorg；组可裁剪、目录命名必须规范；外部 wiki 只留指针、仓库即知识库例外——需求流落点约定进 AGENTS.md 目录段补丁，真相源唯一不产 rules 薄索引）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建；monorepo 另按用户确认产模块级 AGENTS.md 薄版——嵌套按需加载）；AI 署名门禁与版本无关默认装 + 观测迁移清理（采集已由插件级 hook 全局接管，initialize 只清理旧版项目级脚手架） |
+| 入口 command（手动触发） | `/ainmm:initialize` | Context Day 工程化落地——**新项目传 `--project` 先按 `project:new` 搭骨架（栈/版本基线确认 + 冒烟）再建上下文，顺序内置**；扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单）+ **探索代码库提取填实机制 rules**（verification-gates/versioning/collaboration-contract/known-bad-patterns/memory-convention，结合项目真实技术栈/命令/陷阱，已有不覆盖，`--force` 强制重生成）+ **可选模块按用户确认装配（非全家桶）**：版本规范 + Gate0 版本门禁仅用户确认启用版本模块装（信号只作推荐，`--no-versioning` 强制跳过）、知识库按规范结构装配（先盘既有布局与规范偏差，迁移交 reorg；组可裁剪、目录命名必须规范；外部 wiki 只留指针、仓库即知识库例外——需求流落点约定进 AGENTS.md 目录段补丁，真相源唯一不产 rules 薄索引）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建；monorepo 另按用户确认产模块级 AGENTS.md 薄版——嵌套按需加载）；AI 署名门禁与版本无关默认装 + 观测迁移清理（采集已由插件级 hook 全局接管，initialize 只清理旧版项目级脚手架） |
 | 入口 command（手动触发） | `/ainmm:reorg` | **老项目结构重组**——扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案 → 用户确认后收敛到标准形态（docs/ 分层 + AGENTS.md 地图 + CLAUDE.md 合并退役 + memory 归位 + 机制补建）。只重组文档/上下文/机制，不碰源码 |
 | 入口 command（手动触发） | `/ainmm:update` | 演进后增量同步漂移：同步 memory（位置/frontmatter/索引对账）、检测 rules 过时、整理 docs、更新 AGENTS.md（CLAUDE.md 合并退役）、体检全局观测台账、体检 ainmm 插件自己的 reference。`--only` 聚焦某一类，`--dry-run` 只报告 |
 | 入口 command（手动触发） | `/ainmm:autotest` | **自动化测试补全**（覆盖率与缺口驱动）：读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则×后端注解×DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。`--dry-run` 只出设计；不写生产代码、不造 AC、不掩盖缺口；方法论真相源在 autotest 插件 skill，本入口只编排 |
@@ -147,7 +147,8 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 要跑需求流的项目（initialize 2.5 收集到需求流信号、2.6 确认需要需求流目录）先 `/ainmm:initialize`（空项目）或 `/ainmm:reorg`（老项目有散乱内容）初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环；未确认需求流的项目不建需求骨架：
 
 ```
-/ainmm:initialize          → 空项目：生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
+/ainmm:initialize --project → 新项目：先 project:new 搭骨架（栈/版本基线确认 + 冒烟 + 质量度量）→ 再建上下文（一步到位）
+/ainmm:initialize          → 已有代码项目：仅生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
 /ainmm:reorg         → 老项目：扫全貌 → 方案确认 → 收敛散乱结构到标准形态（docs 分层 + 上下文收敛 + memory 归位 + 机制补建）
         ↓
 /ainmm:ainmm-guide(评估)  → 扫这些文档给 D1 分 + ML 等级 + 短板

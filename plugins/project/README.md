@@ -2,11 +2,13 @@
 
 新项目/新仓库初始化时的**标准清单**插件：后端 Java 技术栈与版本基线、前端初始化配置、pytest 自动化测试必配清单、镜像与运行时基线。管「初始化时用什么、配什么」（What）；编码方法论（How）归各栈插件。
 
+初始化只交付**骨架、必配基础组件（统一响应/异常/日志/自动化测试工具类等）与健康检查**，不实现任何业务代码——业务实体/表/接口/服务/页面/用例留给需求开发。
+
 ## skill
 
 标准七份在**插件级 [references/](references/)**（java / python / react / vue / vanilla / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
 
-- **new**（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架 → 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
+- **new**（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
 
 references（插件级共享标准）：
@@ -21,5 +23,5 @@ references（插件级共享标准）：
 ## 与其他插件的分工
 
 - **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-api-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
-- **与 ainmm 分工**：本插件管**工程骨架**（代码/依赖/配置目录）；`/ainmm:initialize` 管**AI 上下文**（AGENTS.md/rules/memory/CRG）。初始化一个新项目两步走：先 `/project:new` 落工程骨架，再 `/ainmm:initialize` 落上下文。
+- **与 ainmm 分工**：本插件管**工程骨架**（代码/依赖/配置目录）；`/ainmm:initialize` 管**AI 上下文**（AGENTS.md/rules/memory/CRG）。初始化一个新项目用 `/ainmm:initialize --project` 一步串起（先按 `project:new` 落工程骨架，再落 AI 上下文），也可分两步跑。
 - 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

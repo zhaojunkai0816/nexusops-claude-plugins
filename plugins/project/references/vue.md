@@ -179,6 +179,7 @@ export default [
 - 页面 → `src/views/<domain>/<Page>.vue`；域内专属的组件/API/类型/composable 就近放 `src/views/<domain>/`。
 - 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/composables/`、`src/stores/`、`src/utils/`、`src/types/`。
 - **禁**建 `src/features/`（不是本项目标准）；Vue 文件路由框架（Nuxt）沿用其 `pages/`，不另建 `views/`。
+- **初始化边界**：只落应用壳/欢迎页与空页面目录，不建业务页面/业务组件/业务接口；业务页面由需求开发按上述落位规则新增。
 
 ## 五、测试基建
 

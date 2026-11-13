@@ -1,7 +1,7 @@
 ---
-description: AINMM 上下文初始化脚手架（手动触发）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径/署名一律引用 `project.local` 的 KEY 不写实际值；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点」时使用。
-argument-hint: "[--force] [--no-versioning]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成；--no-versioning 明确跳过版本模块"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+description: AINMM 项目/上下文初始化脚手架（手动触发；传 `--project` 先按 project:new 搭项目骨架再建上下文，新项目一步到位，已有代码项目不传）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径/署名一律引用 `project.local` 的 KEY 不写实际值；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
+argument-hint: "[--force] [--no-versioning] [--project]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成；--no-versioning 明确跳过版本模块；--project 先按 project:new 搭项目骨架（栈/版本基线确认）再建上下文，仅新项目用"
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 ---
 
 # /ainmm:initialize —— AINMM 上下文初始化脚手架
@@ -11,6 +11,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需的上下文骨架 + 协作机制 rules，让 AI 从"一无所知"到"认识项目"。借鉴 AINMM 框架。
 
 ## 执行流程
+
+### 0. 项目骨架前置（仅传 `--project`；已有代码项目不适用）
+
+新项目要「骨架 + 上下文」一步到位时传 `--project`：**先**按 `project:new` 落骨架，**再**继续本命令上下文流程——顺序内置，不靠人记（步骤 2 扫技术栈/构建命令依赖骨架已存在，先跑上下文只能产出占位符，回头还得 `/ainmm:update` 补一遍）。不传则跳过本步（仅建上下文）；**只要骨架**直接用 `/project:new`，不必跑本命令。
+
+- **已有代码判定**：项目根已有构建文件（`pom.xml` / `build.gradle` / `package.json` / `pyproject.toml` / `go.mod` 等）或非空源码目录 → 不是新项目。`--project` 只搭骨架不做对账——AskUserQuestion 问「检测到已有项目，是否仍按 project:new 重建骨架」（默认否）；否 → 跳过骨架、提示存量对账走 `project:update`，继续步骤 1。
+- **加载 skill**：用 Skill 工具加载 `project:new`，按其「初始化流程」**完整执行**——部件与技术栈 AskUserQuestion 确认 → 版本基线逐项确认 → 逐部件落骨架 → 冒烟验证 → 质量度量 CLI 检查 → 全局架构篇条件步。不裁剪其确认步骤（禁瞎猜栈、禁默认暗落版本）。**骨架只含基础设施、必配基础组件（统一响应/异常/日志/测试工具类等）与健康检查，禁任何业务代码**——边界以 `project:new` 的「初始化边界」节为准，本命令不扩范围。
+- **插件不可用**：`project:new` 加载失败（project 插件未启用/未安装）→ **停下如实提示**，不静默跳过骨架接着建上下文（否则 AGENTS.md/rules/PREREQUISITES 全是占位符）：本机 `claude plugin install project@nexusops-plugins --scope project` + 项目 `.claude/settings.json` 的 `enabledPlugins` 加 `"project": true`，重启 Claude Code 后重跑 `/ainmm:initialize --project`；或去掉 `--project` 本次仅建上下文。
+- **继续**：骨架落盘后进步骤 1；步骤 2 的扫描直接读到刚生成的构建文件，供 5.5 机制 rules 按真实栈填实；2.7 插件启用提案把 `project` 列为启用项。
 
 ### 1. 读模板（先加载，不凭记忆）
 
@@ -171,6 +180,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 
 列生成的文件清单 + **2.6 装配方案回显（装了什么/跳过什么 + 依据）** + 一句话提示下一步：
 ```
+✓ 项目骨架（仅 --project：project:new 全流程——栈/版本基线确认 + 冒烟 + 质量度量检查；已有代码项目按确认跳过）
 ✓ AGENTS.md（生成/已存在跳过）
 ✓ 模块级 <module>/AGENTS.md 薄版（monorepo 形态，用户确认的模块；默认不建；已存在跳过）
 ✓ project.example + project.local（机器私有信息收口：署名/连接信息/仓外参考仓 KEY；本体 gitignore；已存在只补缺失 KEY）
@@ -198,6 +208,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 
 ## 红线
 
+- **`--project` 只给新项目、只搭骨架**：已有构建文件/源码的项目不硬跑 project:new（确认后跳过并指路 `project:update`）；project 插件不可用如实停下，不静默跳过骨架继续建上下文（会产出占位符上下文）。骨架只含基础设施、必配基础组件与健康检查，**禁业务代码**（边界见 `project:new`「初始化边界」节）。
 - **知识结构用户确认后才落地**：不自动判定、不预设结构——先判既有知识载体（有则遵循治理），没有才按证据推导目录提案，2.6 用户确认后才建；需求管理目录（requirements/spec/backlog）只在用户确认需要需求流目录时才建，不因扫描到 DDD/需求信号自动建；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
 - **强问确认才装可选模块**：版本模块、docs 结构与 CRG 代码图谱都经 2.6 AskUserQuestion 用户确认后才落地（适用信号只作候选推荐，不自动装），用户未确认不装，不默认全家桶。
 - **CRG 接入只补缺不覆盖**：`.claude/code-review-graph.yaml`/`.mcp.json`/`.mcp.json.example` 已有内容只补缺失条目不覆盖既有；register 纯增量不动其他项目仓库；CLI 未装经用户确认后 agent 自装。

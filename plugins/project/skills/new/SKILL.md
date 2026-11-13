@@ -8,11 +8,20 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 > 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style` / `python:python-coding-method`、AO 四层归 `autotest:pytest-api-autotest`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。初始化时先按本 skill 定骨架，编码时再按需加载对应栈 skill，本 skill 不复制它们的内容。
 > 版本随升级窗口演进——升级时改本插件 reference 发版，不在单个项目里现场漂移。
 
+## 初始化边界（只搭骨架与基础设施，禁业务代码）
+
+初始化只交付「能让项目跑起来并接住后续开发」的地基；业务功能一律留给需求开发（`/agile-dev:director`）。
+
+- **允许落**：构建/依赖/配置（pom/package.json/pyproject、lock、tsconfig、lint 与注释门配置、Dockerfile/compose）、分层与模块目录（空目录用 `.gitkeep`）、框架装配（启动入口、路由汇总、中间件、统一响应/异常、日志、配置加载、DB 连接与会话、迁移基线）、**必配基础组件**（自动化测试 AO 基类·fixtures·数据工厂·断言/allure 工具·env_config、前端按选定 UI 库的基础组件与请求封装、健康检查）、应用壳/欢迎页。
+- **禁止落**：任何业务代码——业务实体/领域模型/业务表与业务种子、业务 API/Service/Repository 实现、业务页面/组件、业务用例与 BDD feature，以及 `users`/`todo`/`order` 之类示例业务模块。示例只用于理解分层，**不落盘**。
+- **唯一允许的接口 = 健康检查**（Java `actuator/health`、FastAPI `/health`）；冒烟只验证编译/启动/健康检查/测试空跑，不验证业务功能。
+- 初始化结束时业务目录为空是**正确状态**，不是未完成。
+
 ## 初始化流程
 
 1. **确认部件与技术栈（必须用 AskUserQuestion，禁纯文本问/禁瞎猜）**：用 AskUserQuestion 问清——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（后端 Java 还是 Python/FastAPI、前端 React / Vue / 纯前端无框架、DB 用什么、UI 组件库用什么）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工。
 2. **确认版本基线（必须用 AskUserQuestion，未确认禁编码/禁落盘）**：读对应 reference 的版本基线，**把各部件版本表完整呈现给用户逐项确认**——推荐选项为「按团队基线」，备选为「指定偏离（请说明要改的项）」/「暂缓该部件」。用户确认后才进入下一步；基线项也不许默认暗落。用户提出偏离时，明确记录偏离项、影响与风险，再按确认结果执行。
-3. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄。
+3. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄；按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
 4. **冒烟验证**：后端 Java `mvn compile` + 起 health 接口；后端 Python `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
 5. **质量度量 CLI 检查（必做，机器级一次装多项目复用）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续初始化。三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `autotest:quality-metrics` 为准，本步只带最小动作。
 6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
@@ -32,6 +41,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 ## 红线
 
+- **禁**初始化阶段实现业务代码——只落骨架、必配基础组件与健康检查；业务实体/表/接口/服务/页面/用例一律留给需求开发（边界见「初始化边界」节）。
 - **禁**技术栈/部件未经用户确认就动工——前端 React/Vue/纯前端、UI 组件库、DB 选型等分叉项必须先问，瞎猜选错全盘返工。
 - **禁**跳过 AskUserQuestion 确认版本基线——**整个版本基线必须用 AskUserQuestion 呈现给用户逐项确认后才可编码/落盘**；基线项也不许默认暗落。
 - **禁**搭骨架时把必配项降为「按需补」——各 reference 的「必配」清单是硬要求，标注「按需」的才可省。
@@ -43,6 +53,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 ## Checklist（初始化完一个部件时）
 
+- [ ] 只落骨架与必配基础组件 + 健康检查，无业务代码（业务目录为空是正确状态）。
 - [ ] 部件、技术栈、UI 组件库经 AskUserQuestion 确认。
 - [ ] **版本基线经 AskUserQuestion 逐项确认**（含所有默认基线项），无「默认暗落」。
 - [ ] 必配清单全绿（依赖 + 配置文件 + 目录骨架），无「按需补」注释残留。

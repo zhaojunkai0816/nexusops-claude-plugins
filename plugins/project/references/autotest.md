@@ -86,6 +86,7 @@ autotest/
 
 - epic/feature/story 目录名与需求文档（requirements）同名对齐；Allure 的 Epic/Feature/Story 标签取自同名中文（纪律查 `autotest:pytest-api-autotest` 的 allure-rules reference）。
 - BDD 落位**就近原则**：feature 内流程放 `feature_*/scenario/features/*.feature` + `scenario/step_defs/*.py`，不集中放顶层 `tests/bdd/`（查 `autotest:pytest-bdd` 目录与命名约定）。
+- **初始化边界**：只落目录骨架、工具类（api_client / assert_utils / allure / env_config）、conftest 装配与 `tests/test_health.py`；`ao/`、`services/`、`data/factories/`、`models/` 保持空目录（`.gitkeep`），`constants/endpoints` 只登记 health，`tests/epic_<name>/` 随需求开发期用例才建——不落任何业务 AO/Service/用例。
 
 ## 四、conftest 装配要点
 

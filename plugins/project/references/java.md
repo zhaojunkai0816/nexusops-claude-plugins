@@ -5,7 +5,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 3.5 + MyBatis-Pl
 
 # 后端 Java 初始化标准
 
-> project:new 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单/最小示例查 `java:ddd-code-style`（搭模块按其 minimal-example 逐包对齐），编码规范查 `java:java-coding-style`。
+> project:new 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-code-style`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码——初始化禁业务代码），编码规范查 `java:java-coding-style`。
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
@@ -85,7 +85,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 3.5 + MyBatis-Pl
 
 ## 六、数据库迁移
 
-- **PostgreSQL**；Flyway 脚本在 `<app>-infra/src/main/resources/db/migration/`，起步 `V1__init_schema.sql`（建表）+ `V2__seed_data.sql`（种子）。
+- **PostgreSQL**；Flyway 脚本在 `<app>-infra/src/main/resources/db/migration/`，初始化只落基础设施基线 `V1__init_schema.sql`（扩展/公共 schema，**不建业务表**）；业务表由需求开发期新增 `V<n+1>`，不预置业务种子。
 - 迁移只增不改：已合入的 `V<n>` 禁修改，变更新增 `V<n+1>`。
 
 ## Checklist
@@ -96,5 +96,5 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 3.5 + MyBatis-Pl
 - [ ] 注释门齐：根 `checkstyle-comments.xml` + `checkstyle-suppressions.xml` 原样拷贝 + pom 绑 `validate`（`failOnViolation=true`、`includeTestSourceDirectory=true`），`mvn validate` 零违规。
 - [ ] web 模块 starter-web/validation/json/aop/actuator + prometheus 指标 + health 探活。
 - [ ] 按需依赖不预铺：表内项用到才引、才进 properties。
-- [ ] db/migration 起步 V1 建表 + V2 种子。
+- [ ] db/migration 起步 V1 基础设施基线（无业务表、无业务种子）。
 - [ ] `mvn compile` 过 + 启动 health 200。

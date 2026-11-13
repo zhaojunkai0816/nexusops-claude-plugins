@@ -69,13 +69,12 @@ project/
 │   │   ├── deps.py
 │   │   └── v1/
 │   │       ├── __init__.py  # 汇总 router
-│   │       └── users.py
+│   │       └── health.py    # 健康检查（初始化唯一接口，无业务）
 │   ├── service/
 │   ├── repository/
 │   ├── models/
 │   │   ├── base.py          # Base + mixin
-│   │   ├── user.py
-│   │   └── schemas.py       # pydantic 边界模型
+│   │   └── schemas.py       # pydantic 边界基类（业务模型由需求开发加）
 │   ├── core/
 │   │   ├── errors.py
 │   │   └── logging.py
@@ -88,6 +87,8 @@ project/
     ├── unit/
     └── integration/
 ```
+
+初始化只落上述骨架、基础组件与 `health.py`；`service/`、`repository/`、业务模型与业务用例保持空目录（`.gitkeep`），不落 `users`/`todo` 之类示例业务代码。
 
 ### 4. 配置与凭据
 
