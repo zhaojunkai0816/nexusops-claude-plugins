@@ -84,7 +84,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
 - 走 `--review` 且有两图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认
 - 没有写代码、没有臆造业务规则
-- 引用项目内路径用相对项目根路径，禁绝对路径
+- 引用项目内文件用 markdown 相对链接（目标相对当前文档，文本保留项目根相对路径），禁绝对路径
 
 ## 与其他入口分工
 

@@ -254,7 +254,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 
 分级粒度随观测数据微调（`ainmm:ainmm-observation` 报告反馈：过严降使用率、过松漏拦截）。
 
-## 十、生成文档引用项目内文件用绝对路径
+## 十、生成文档引用项目内文件用绝对路径或不可跳转的行内代码
 
 ### 反例
 
@@ -264,15 +264,30 @@ agent 写 spec / 审查报告 / memory / 知识文档时，把工具输出里的
 详见 /Users/zhangsan/Code/nexusops/src/main/java/com/x/OrderService.java:42
 ```
 
+路径写对了（相对项目根），但包成行内代码——文档里只有一段等宽文本，点不动：
+
+```markdown
+关联：`docs/spec/feature-order.md`、`docs/domain/order.md`
+```
+
 ### 为什么错
 
-agent 的 Read/Grep 工具输出、`pwd` 全是绝对路径，产文档不显式约束就照抄——文档进了 git，换一台机器 / 换一个克隆位置，所有路径死链。文档是跨机器、跨成员读的 git 资产，路径必须跟 repo 走。而且这条 agent 不会自己想到，必须在产文档的 agent/command 里显式写明。
+绝对路径：文档进了 git，换一台机器 / 换一个克隆位置，所有路径死链。而且这条 agent 不会自己想到，必须在产文档的 agent/command 里显式写明。
+
+行内代码包路径：相对路径本身没错，但引用不能跳转——读者要手动复制、拼目录、再找文件。文档里的文件引用是路标，路标不可点击等于没写。agent 默认把路径当「标识符」包反引号，不显式要求链接就会产出这种形态。
 
 ### 正例
 
-引用项目内文件一律**相对项目根**（与 git 内路径一致）：`src/main/java/com/x/OrderService.java:42`。在产文档的 agent/command 里显式写明这条约束。
+引用项目内已存在文件一律 **markdown 相对链接**，链接目标相对当前文档（markdown 语义），链接文本保留项目根相对路径方便阅读：
 
-**仓库外/环境专属路径不受限**：`.mcp.json` 的 command（MCP spawn PATH 坑）、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——那些本来就是机器本地实情，绝对才是对的。
+```markdown
+- 关联：[`docs/spec/feature-order.md`](../spec/feature-order.md)、[`docs/domain/order.md`](../domain/order.md)
+- 证据：[`src/main/java/com/x/OrderService.java:42`](../../src/main/java/com/x/OrderService.java#L42)
+```
+
+在产文档的 agent/command 里显式写明这条约束（`nexusops-rules docs check` D16 拦截路径形态的行内代码）。
+
+**行内代码仍用于**：代码标识符、接口名、命令、目录（`docs/spec/`）、不存在的示例占位（`story-<标识>.md`）。**仓库外/环境专属路径不受限**：`.mcp.json` 的 command（MCP spawn PATH 坑）、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——那些本来就是机器本地实情，绝对才是对的。
 
 ---
 

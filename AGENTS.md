@@ -74,7 +74,7 @@ nexusops-plugins/
 - **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。**全量/里程碑升版只覆盖自研插件**——收录插件（README 收录表全体，含 CodeBuddy 复制件）版本跟上游走（上游 update 才 bump），禁随我方里程碑连动（2026-10-19 全量 1.0.0 曾误连带 8 个收录插件已回退）。
 - **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。
-- **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`（D01–D15：目录/文件名、requirements 三层、ADR/story ID、文头与状态、flow 校准、SOP/模块字段、站内链接；B 命中 exit 1；需 CLI ≥ 2.1.0，`scripts/precommit-check.py` 自动解析）。
+- **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`（D01–D16：目录/文件名、requirements 三层、ADR/story ID、文头与状态、flow 校准、SOP/模块字段、站内链接与文件引用；B 命中 exit 1；D01–D15 需 CLI ≥ 2.1.0、D16 需 ≥ 2.3.0，`scripts/precommit-check.py` 自动解析）。
 - **提交前一致性总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引 + docs 规范一次跑，任一失败 exit 1）。
 - **提交前扫凭据残留**：`nexusops-rules commit`（G01–G12 兜底，暂存区 + 提交信息双面；CLI 未装时手工 `grep -rn "<真实凭据>" . --exclude-dir=.git`）。
 - **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**。

@@ -76,7 +76,7 @@ memory: project
 
 **报告开头先给计数**：「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
 
-总体结论（approve / request_changes / block）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选，每条带 文件:行（项目内路径相对项目根，禁绝对路径——报告跨机器可读）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。
+总体结论（approve / request_changes / block）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选，每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
@@ -89,7 +89,7 @@ memory: project
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 
-> 总体结论（approve/request_changes/block）+ 按严重度分级的问题清单（critical/important/suggestion，每条带 文件:行（项目内路径相对项目根，禁绝对路径——报告跨机器可读）+ 证据 + 改法）+ 多角色分节报告，按上面顺序给 markdown。
+> 总体结论（approve/request_changes/block）+ 按严重度分级的问题清单（critical/important/suggestion，每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法）+ 多角色分节报告，按上面顺序给 markdown。
 
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
