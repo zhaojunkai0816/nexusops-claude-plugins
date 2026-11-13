@@ -162,7 +162,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单（按攻击面组织）+ 前端反调试反爬防护 + 授权渗透测试方法论与 pentester agent（仅限书面授权目标）。落码修复归 agile-dev:security-developer",
-      "version": "1.4.1"
+      "version": "1.4.2"
     },
     {
       "name": "db",

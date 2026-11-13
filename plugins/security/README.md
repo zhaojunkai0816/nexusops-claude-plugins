@@ -19,7 +19,7 @@
   - `references/web-vuln-testing.md`：七面验证清单（认证会话/注入/XSS/越权/SSRF/文件上传/配置）——每面探针手法、成立判据、误报排除、取证分寸；与 secure-coding-method 的 attack-surface-checklist 攻防对照
   - `references/report-template.md`：报告结构 + 漏洞条目模板 + 定级判据（critical→low）+ 复测纪律（只测原漏洞点+关联面）
 - `agents/pentester.md`：授权渗透测试的执行 agent（`@security:pentester` 独立可调），渗透执行、上线前安全验收、修复后复验
-- `hooks/`：**Git 凭据门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——Node 适配器调 **`nexusops-rules` CLI**（`commit --only sec-cred-*`，单命令提交守卫按前缀取凭据域）：`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交（无 upstream 放行）；G01–G12 确定性高危模式 + 占位符豁免，命中 → `permissionDecision: deny` + 规则 ID 与文件:行。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。静态扫描只代表已扫范围证据——无命中不等于无泄露，已入库历史需另行轮换。
+- `hooks/`：**Git 凭据门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——Node 适配器调 **`nexusops-rules` CLI**（`commit --only sec-cred-*`，单命令提交守卫按前缀取凭据域）：`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交（无 upstream 放行）；G01–G12 确定性高危模式 + 占位符豁免 + 项目级 `commit.credentials.allow_paths` 文件豁免（模板/示例里的本地开发默认值；按文件精确匹配、可选规则收窄，豁免命中在 stderr 输出审计行）；命中 → `permissionDecision: deny` + 规则 ID 与文件:行。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。静态扫描只代表已扫范围证据——无命中不等于无泄露，已入库历史需另行轮换。
 
 ## 分工边界
 
