@@ -10,10 +10,12 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
-19 条规则（J01–J20，无 J07）全部在独立 CLI 仓：`nexusops-rules list --stack java` 看总表，
+27 条规则（J01–J28，无 J07）全部在独立 CLI 仓：`nexusops-rules list --stack java` 看总表，
 `nexusops-rules explain <规则ID>` 定位实现文件与文档；规则台账见 CLI 仓
 [`docs/rules/java/`](https://codeup.aliyun.com/nexusops/ai/nexusops-rules-cli/tree/dev/docs/rules/java)
-（按主题 4 份分类台账）。手动全量：`nexusops-rules lint --stack java <路径>`。
+（按主题 7 份分类台账）。手动全量：`nexusops-rules lint --stack java <路径>`。
+
+其中 **J27/J28（CLI ≥ 2.9.0）把 DDD 数据访问依赖收口成 B 红线**：J27 禁 `RepositoryImpl` 直注 Mapper（须经 `repo/service` 的 IService），J28 禁 biz / domain 层依赖 `repo.mapper`、`com.baomidou.mybatisplus.*`、`org.apache.ibatis.*` 或 `BaseMapper`——写出来当场命中，不用等编译或人工评审。
 
 ## 手动全量扫描
 
