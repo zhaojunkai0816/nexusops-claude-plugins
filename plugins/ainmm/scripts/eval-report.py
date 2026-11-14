@@ -94,9 +94,18 @@ def report_suite(path, min_runs):
         flags = []
         with_runs = c.get("arms", {}).get("with") or []
         without_runs = c.get("arms", {}).get("without") or []
+        with_errs = sum(1 for r in with_runs if r.get("error"))
+        without_errs = sum(1 for r in without_runs if r.get("error"))
+        arm_all_err = None
+        if with_runs and with_errs == len(with_runs):
+            arm_all_err = "with"
+        elif without_runs and without_errs == len(without_runs):
+            arm_all_err = "without"
         if len(with_runs) < min_runs or (delta is not None and len(without_runs) < min_runs):
             flags.append(f"样本不足（任一臂 runs<{min_runs}，不下结论）")
-        if delta is not None and delta <= 0:
+        if arm_all_err:
+            flags.append(f"Δ 无效：{arm_all_err} 臂全部 run 异常（测量失败——查 timeout/max_turns，非 skill 判决）")
+        elif delta is not None and delta <= 0:
             flags.append("Δ≤0：下线/合并候选（连续两次重测确认，需用户确认）")
         if with_runs:
             has_ind = any(not g.get("scored") for r in with_runs for g in (r.get("graders") or []))

@@ -1,5 +1,6 @@
 ---
 max_turns: 10
+timeout_seconds: 900
 allowed_tools: [Skill, Read, Glob, Grep]
 ---
 
