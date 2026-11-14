@@ -1,0 +1,100 @@
+---
+description: AINMM 项目 harness 效果评估入口（手动触发，update 的姊妹——update 管过时没、eval 管有没有用）。盘点项目 AGENTS.md / .claude/rules/ / 项目 skills / 挂载插件的成本与证据，分层取证：skills 与带 evals 的插件跑 plugin eval 两臂真 Δ（with 挂载 vs without 裸跑），rules 用代理信号（成本×使用×陈旧×违反复发，高嫌疑提议临时下线对照）+ skill 静态质量门，出分级处置建议（保留/修 description/精简/合并下线候选），提议-确认不自动改。当用户要「评估 harness、rules 有没有用、skill 有没有用、该不该下线、harness 体检、上下文成本优化、跑 eval、看 Δ、对比裸跑基线」时使用。不要用于：漂移/过时对账（用 /ainmm:update）、skill 使用频率观测（用 ainmm:ainmm-observation）、需求开发。
+argument-hint: "[--all] [--skills-only|--rules-only] [--report <结果JSON...>] [--model <模型ID>] [--max-cost-usd <n>]  # 缺省全量体检；--report 只汇总既有 eval 结果不跑批"
+allowed-tools: Read, Glob, Grep, Bash
+---
+
+# /ainmm:eval —— 项目 harness 效果评估（有没有用）
+
+> **Windows 提示**：文中 `python3` 命令按 `python3 → python → py` 择一执行；解释器先用 `command -v` + `--version` 探测，跳过 WindowsApps 商店 stub。
+
+项目 harness 的**效果体检**入口。与 `/ainmm:update` 的分工：update 管保鲜（内容过时没、引用漂移没），eval 管效果（每件 harness 资产**挂上去有没有用、值不值它的上下文成本**）——建议先跑 update 清陈旧，再跑 eval 评效果（陈旧资产先清，效果评估不被历史包袱污染）。本命令**只做编排与判读**：跑批调标准 CLI、汇总出确定性数字、按口径给处置建议；机制原理与 case 写作纪律的真相源在插件仓 `docs/topics/skill-eval-notes.md`（消费者项目无此文档时按本文件内联纪律执行）。
+
+## 定位与边界
+
+- **做**：盘点 harness 资产（AGENTS.md / `.claude/rules/` / 项目 `.claude/skills/` / 挂载插件）→ 分层取证 → 分级处置建议 → 用户确认后落地改动。
+- **不做**：不重复 update 的保鲜对账（陈旧只标记引用 update）；不自动删改任何文件（处置全走提议-确认）；不评生产代码。
+- **证据分层（如实标注，不硬凑）**：skills 类可得**真 Δ**（两臂对照）；rules 类**没有真 A/B**（plugin eval 沙箱刻意排除项目配置），只用代理信号——这是机制边界不是偷懒，报告里如实写。
+
+## 前置检查（缺失如实报，不静默降级）
+
+1. 项目有 harness 资产（AGENTS.md / `.claude/rules/*.md` / `.claude/skills/*/SKILL.md` 任一存在；全无 → 如实报「无 harness 可评」）。
+2. 跑两臂需 claude ≥ 2.1.269、git ≥ 2.31（`claude --version` 探测；低了该维度标「跑不了」，其余维度照做）。
+3. 观测台账 `~/.claude/observation/events.log` 存在性探测（使用证据来源；没有 → 使用维度标「无数据」）。
+4. 成本预期告知：约 `cases × runs × 2` 次子进程 run；单 case 两臂 3 runs 实测约 14 分钟 / $1（sonnet-5 被测 + haiku-4.5 judge）。
+
+## 执行流程
+
+### 1. 盘点清单与成本（确定性，先做）
+
+- 枚举 harness 资产：AGENTS.md（总字节 + 分段占比）、`.claude/rules/*.md`（逐文件字节/行数）、项目 skills（SKILL.md 行数 + description 长度 + references 体量）、挂载插件清单（`claude plugin list` 或 installed_plugins.json）。
+- 出**成本榜**：哪些资产每会话常驻上下文最大（rules/AGENTS.md 是无条件加载，skills 只在触发时进上下文——成本模型不同，分开列）。
+
+### 2. 保鲜衔接（不重复 update）
+
+- 引用失活检查只做**标记**：rules/AGENTS.md 引用的文件/命令/路径已不存在的，列进「先跑 `/ainmm:update`」清单；不在此修。
+
+### 3. 使用证据（观测台账）
+
+- 项目 skills：grep 台账 `skill-prompt`/`skill`/`skill-read` 行（`ainmm:ainmm-self-improving` §7 固化效果对账同款口径）——用过几次、哪些零触发。
+- 项目 rules：**无使用信号**（自动加载没有触发事件）——如实标「只有成本证据，效果靠代理信号」。
+- 台账缺该维度数据 → 标「无数据」，不推断。
+
+### 4. 效果证据（能跑两臂的跑两臂）
+
+- **项目 skills（真 Δ）**：skills 目录可作 skills-dir 插件跑 `claude plugin eval`；**前提是有 eval 用例**——没有就先按「case 写作纪律」（下节）给存量 skill 起草用例（1 正例 + 1 反例起步），用户确认用例后再跑批。缺用例又不想先写 → 该 skill 标「暂无 Δ 数据」。
+- **挂载插件（真 Δ）**：插件自带 `evals/` 的按名跑；没带的标「无 Δ 数据，维护归插件仓」（消费者项目不代写插件用例）。
+- 跑批口径（pin 模型是可比性前提；建议后台跑不阻塞对话；多插件逐个跑）：
+
+```bash
+claude plugin eval <插件名或路径> --trust-plugin \
+  --json /tmp/<name>-eval-result.json \
+  --model claude-sonnet-5 --judge-model claude-haiku-4-5 \
+  --no-publish --max-cost-usd 5
+```
+
+- **退出码 1 ≠ 失败**：默认 `--threshold 1.0` 偏严（要求逐 run 全过）——判处置看 Δ 不看退出码；退出码 2（partial）如实报原因。
+- 汇总（数字只出自脚本，不手算）：
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" /tmp/<name>-eval-result.json
+```
+
+`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/eval-report.py`。
+
+- **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：四根信号交叉——成本超线（每会话常驻字节居成本榜头部）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
+
+### 5. skill 静态质量门（项目 skills，语义检查）
+
+逐 skill 过四条：① description 两段式（「当用户要…」触发词 + 「不要用于…」边界段）；② SKILL.md <500 行、条件性细节在 references；③ 与挂载插件既有 skill 查重（描述同能力 → 建议改用插件版并下线项目版）；④ 正文对 Claude 写指令（祈使句），不写给人看的教程腔。
+
+### 6. 汇总与处置建议（交叉判读，全走提议-确认）
+
+判读顺序：先看触发（skill-fired 指示器全灭 → 修 description 触发词，再谈内容价值），再看 Δ，最后与使用证据交叉：
+
+| | Δ 高 | Δ ≈ 0 |
+| --- | --- | --- |
+| 使用零触发 | 修 description（内容有价值没被触发） | **下线/合并候选**（裸跑就会） |
+| 使用高频 | 健康 | 精简或下线（模型已学会） |
+
+分级输出：**保留**（健康）/ **修 description** / **精简**（高频 Δ≈0：删模型已会的段落）/ **合并下线候选**（Δ ≤ 0 连续两次重测，或死资产）。rules 按代理信号给同款分级（成本高+零证据 → 下线候选；违反复发 → 改措辞或删）。每条建议标注依据（哪个资产、哪个信号/case/指标行）；**llm judge 有噪声，结论级对比（下线/合并）runs ≥5 再定**。
+
+### 7. 落地与回填
+
+- 用户确认的建议由主会话执行（改 description/删段/下线文件），逐条报告改动。
+- 结论回填：项目侧落 `.claude/memory/`（outdated/refuted 口径，交 `/ainmm:update` 收编）；插件库侧（本仓）回填 `docs/topics/skill-eval-notes.md` 状态段。
+
+## case 写作纪律（给项目 skills 起草用例时）
+
+1. 场景 prompt **不点名 skill**（自然任务让 skill 竞争触发，一次评测同时测内容与触发率）。
+2. grader 双标配：质量 grader（两臂计分产 Δ）+ `tool_used: Skill` 触发 grader（自动降为指示器不污染 Δ）。
+3. 含**反向 case**（不该触发的场景：`min: 0, max: 0` + `arm: both`）。
+4. 判分优先确定性 grader（regex / tool_used / file_exists 零成本），llm judge 保守用。
+5. **case 不与 SKILL.md 同一轮写作产出**（防过拟合）；用例起草后先给用户过目再跑批。
+
+## 红线
+
+- **不手算指标**：Δ 与汇总数字只出自 eval CLI JSON 与 eval-report.py；模型只解释。
+- **处置提议-确认**：不自动改任何 harness 文件——每条建议标依据 + 需用户确认。
+- **不伪造**：跑批失败 / partial / 无用例 / 无数据维度如实标注；样本不足不下结论。
+- **rules 无真 A/B 是机制边界**：如实标代理信号，不拿代理信号冒充 Δ。

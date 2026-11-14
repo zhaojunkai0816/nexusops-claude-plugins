@@ -71,6 +71,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **降权（存疑）**：条目曾被命中但用户再次纠正/不适用 → 标注存疑并修订 description 边界（**不直接删**——失败本身是知识）。
 - **两型升维建议**：同类沉淀出现 ≥3 次仍未升维 → 列升维候选——**知识型**提炼进 rules 自动加载层（known-bad-patterns 红线 / verification-gates 检查项）；**操作型**（重复多步流程）按选型固化项目 skill（`.claude/skills/`，语义流程）或 hook（`.claude/settings.json`，确定性检查），判定跨项目通用的提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 迁移草稿）。
 - **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 两段式边界或降级回 memory。
+- **效果体检指路**：对账中发现高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议用户跑 `/ainmm:eval` 做受控效果评估（两臂 Δ / 代理信号）；本命令不做效果实验，只管保鲜对账。
 
 **修正动作**：三态处置 + 升维建议全部**列清单用户确认后落盘**（沿 rules 确认红线）；索引对账随 memory 类走。
 
