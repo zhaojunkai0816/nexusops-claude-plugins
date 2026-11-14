@@ -43,8 +43,8 @@ PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
 | [general-agent](agents/general-agent.md) | 通用代理（兜底执行者） | `@agile-dev:general-agent` | 兜底：大代码库搜索（代码/配置/模式，CRG 图谱优先）/ 多文件分析（理解系统架构）/ 跨文件取证的复杂问题调研 / 多步任务执行 / 无专职开发代理的编码兜底（各栈 developer 与 qa 落码之外的语言、脚本、配置改动）。任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时用它；**只调研执行不做判定**，落到专职角色则指路 |
-| [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则+非目标），多个 PM 分头出方案供对比 |
-| [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
+| [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则与字段约束表+非目标），多个 PM 分头出方案供对比 |
+| [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查与字段约束表/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI/交互设计师 | `@agile-dev:uiux-designer` | 视觉母题、交互面清单、交互设计、浮层/确认规格、线框/布局（低保真→细化）、设计系统（令牌+组件规格）、响应式断点规格、状态机/边界态、UX 文案、设计交接 |
 | [uiux-reviewer](agents/uiux-reviewer.md) | UI/UX 评审员（双模式） | `@agile-dev:uiux-reviewer` | ①视觉评审：五维加权评分（识图）+ 设计还原度双图对比 + 交互面覆盖审计（浮层/原生弹窗）+ 可执行建议（px/色值/对比度）；②a11y 深审：WCAG 2.2 A/AA POUR 逐条 + 键盘/读屏走查 + 组件级改法（按 `a11y:a11y-audit-method` 清单执行） |
 | [architect](agents/architect.md) | 架构师 | `@agile-dev:architect` | 纯做架构：技术方案、API 契约、数据模型、技术决策、架构一致性 + **性能目标与热点路径** + **技术债与临时实现登记** + 前后端分工建议（前置：需规已过 product-reviewer 评审） |

@@ -54,7 +54,7 @@ color: green
 
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；补测模式由调用方明示，可附技术方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产）；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
-3. **逐条 AC 核对覆盖 + 校验约束对账（多路必做）**：AC 逐条标 ✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口，标注冗余；**视觉/交互呈现类 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/截图），无法自动化的显式标 manual，不虚标 covered。**接口层另一路不依赖 AC**：凡 Request DTO 带校验约束的接口（Java jakarta 注解 / Python pydantic 字段约束），产「约束 → 用例」对账矩阵（covered / n-a / skip 三态，模板与规则见 `autotest:pytest-api-autotest` 的 case-design「四」对账矩阵节）。**字段契约第三路**：前端表单规则 × 后端注解 × DB 约束三方对账（`field-contract-consistency.md`，判定前端严/后端严/DB 严/缺失），UI 负向用例必须与 API 直调负向成对；缺口不只来自 AC，约束对出来的同样算缺口、同入判层；约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
+3. **逐条 AC 核对覆盖 + 校验约束对账（多路必做）**：AC 逐条标 ✅ 有对应用例 / ⚠ 断言不完整 / ❌ 缺口，标注冗余；**视觉/交互呈现类 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/截图），无法自动化的显式标 manual，不虚标 covered。**接口层另一路不依赖 AC**：凡 Request DTO 带校验约束的接口（Java jakarta 注解 / Python pydantic 字段约束），产「约束 → 用例」对账矩阵（covered / n-a / skip 三态，模板与规则见 `autotest:pytest-api-autotest` 的 case-design「四」对账矩阵节）。**字段契约第三路**：前端表单规则 × 后端注解 × DB 约束三方对账（`field-contract-consistency.md`，判定前端严/后端严/DB 严/缺失），并核每行的**业务依据**（story 字段约束表的 `R<n>`）——三处一致但 story 无对应约束行 = 无业务依据、同样上抛（对账只能发现三处不一致，发现不了三处一致地错）；UI 负向用例必须与 API 直调负向成对；缺口不只来自 AC，约束对出来的同样算缺口、同入判层；约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
 4. **若有缺口（在 autotest-loop 机制内处理）**：
    - **判层（先做，对所有缺口）**：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入三链口径（单元轮 `unit-<id>` / 接口轮 `autotest-<id>` / UI 运行时轮 `live-<id>`，label 勿混账）——缺口来源不限于覆盖率，AC 缺口同样判层（入口层契约缺口归单测层、业务行为缺口归接口层、前端组件逻辑归单元轮、页面流程归 UI 轮）。
    - **默认模式**：按业务场景组织新用例设计（对照 `autotest:pytest-api-autotest` 八步推导；@allure.id + severity + 业务 story，若项目有 allure 规则），产出设计不落码。
@@ -66,7 +66,7 @@ color: green
    - 核心 skill 已实际加载（autotest:autotest-loop 机制 + pytest-api-autotest），未加载不产出报告
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
    - 每条 AC 都标了覆盖状态（✅/⚠/❌），无遗漏
-   - 带 jakarta 校验注解的接口都有注解对账矩阵，每条 covered / n-a / skip 有着落，无静默遗漏；涉字段约束的设计已做三方对账（前端规则 × 后端注解 × DB），UI 负向与 API 直调负向成对
+   - 带 jakarta 校验注解的接口都有注解对账矩阵，每条 covered / n-a / skip 有着落，无静默遗漏；涉字段约束的设计已做三方对账（前端规则 × 后端注解 × DB），UI 负向与 API 直调负向成对，每行业务依据（`R<n>`）已核、无依据项已上抛
    - 视觉/交互呈现类 AC 逐条映射到可观察断言，无法自动化的显式标 manual、未虚标 covered
    - 每个缺口已判层入三链口径（unit-/autotest-/live-），新落码用例过 loop 防退化门自查
    - 补测模式度量硬门已处置：三库齐备并核 `metrics gate`（CRAP < 10 / 重复 < 0.8）；缺工具已报缺失并停止（未降级）

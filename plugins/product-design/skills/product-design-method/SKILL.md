@@ -24,7 +24,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 ### 必含结构
 - **用户故事**：作为<真实用户角色>，我希望<做某事>，以便<业务目的>——主语必须是真实用户，禁"系统/平台/后端"
 - **验收标准（AC）**：Given-When-Then 业务行为——主语是用户行为，禁接口动词（拉取/返回/调用），禁字段清单当 AC
-- **业务规则**：产品级行为约束（如"留一个管理员"），不是实现手段（如"ensureWorkspaceRole 校验"）
+- **业务规则**：分两节——「不变量 / 跨 AC 约束」写产品级行为约束（如"留一个管理员"）；「字段约束」表写业务定值（必填 / 长度 / 唯一 / 格式 / 默认值，编号共用 `R<n>`）。不是实现手段（如"ensureWorkspaceRole 校验"）
 - **非目标**：明确不做什么，划边界
 
 ### 产品视角红线
@@ -35,24 +35,24 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 ## 三、独立会话质检
 
 产品分析师写完 spec 后，业务分析师**独立会话**质检（不共享上下文）：
-- **业务规则**：遗漏分支？矛盾规则？未覆盖边界？
+- **业务规则**：遗漏分支？矛盾规则？未覆盖边界？含输入的 story 有字段约束表吗（值 / 理由 / 越界 AC 三列齐）？
 - **产品视角**：AC 是用户行为还是接口契约？
-- **业务完整性**：依赖说清？非目标划了？
+- **业务完整性**：依赖说清？非目标划了？字段约束取值单源在 story、`spec/` 只引用 `R<n>`？
 - 输出违规清单（位置+证据+改法）+ 漏洞 + 判定（PASS/CONDITIONAL_PASS/FAIL）
 
 ## 四、需求文档体系分流（按 requirements-lifecycle）
 
 - **backlog/**：未开发的需求（讨论中/待实现）
 - **requirements/**：已开发/已确认要做，强制 epic-feature-story 三层
-- **spec/**：feature 级"怎么呈现"（交互/字段/状态机/文案/边界）
+- **spec/**：feature 级"怎么呈现"（交互 / 字段呈现 / 状态机 / 文案 / 边界细节；约束取值在 story）
 - **architecture/**：系统架构与 HLD（跨多个 epic/feature）
 
 口诀：还没动手 → backlog；确认要做/已开发 → requirements(+spec)；系统架构 → architecture。
 
 ## 五、story vs spec 边界
 
-- **story 讲"做什么"**：用户故事、AC（业务行为 Given-When-Then）、业务规则
-- **spec 讲"怎么呈现"**：字段规格、交互结构、状态机、文案清单、边界细节
+- **story 讲"做什么"**：用户故事、AC（业务行为 Given-When-Then）、业务规则（不变量 + 字段约束表）
+- **spec 讲"怎么呈现"**：字段呈现（顺序 / 分组 / 空态 / 文案，引用 `R<n>`）、交互结构、状态机、边界细节
 - story 写不下的实现级细节进 spec，**不塞回 story**
 
 ## 六、产出工作流（pm- 系列 skill）
@@ -61,7 +61,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 
 - `/pm-brainstorm` —— 产创意清单（上游脑暴，**入 backlog/，不入 requirements/**）。
 - `/pm-prd` —— 写 **epic `_index.md`**（epic 概述 + 各 feature 描述 + 实现顺序 + 状态）。每个 feature 模块对应一个 `feature-<name>/` 子文件夹（不建 feature 索引）。
-- `/pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能**，字段/交互细节另入 `spec/`。
+- `/pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`；字段约束取值留 story 字段约束表。
 - `/pm-prioritize` —— 对 backlog 排优先级、规划 Sprint（排序结果入 backlog，不入 requirements story）。
 
 > 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`，feature 进入设计时补 `spec/feature-<name>.md`；还在 `backlog` 孵化的需求不必提前结构化。

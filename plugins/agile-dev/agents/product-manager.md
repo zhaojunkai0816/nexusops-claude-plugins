@@ -50,7 +50,7 @@ color: cyan
 1. **读需求议题 + 状态恢复**：用户/主会话（PO 角色）提供（口述、backlog 需求项、需求议题）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
 2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method` + `pm-prd` + `pm-story-split`（产需求文档必载）；议题模糊需结构化发散再加 `pm-brainstorm`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
 3. **脑暴设计**：从需求议题发散多角度方案（至少给出主方案 + 1-2 个备选思路 + 取舍），标注假设与不确定处。
-4. **写需求文档（三层模板）**：按 pm-prd 模板出 epic `_index.md`（epic 概述 + feature 划分 + 实现顺序 + 状态），按 pm-story-split 流程拆各 story-*.md（纵向切片 + INVEST 校验 + 模板，禁裸手写）——story 内用户故事主语真实用户，AC 用 Given-When-Then 业务行为，业务规则产品级，非目标划边界，技术细节标"归详细设计"移出；涉及 UI 只写产品行为层，视觉/交互/令牌细节标"归 UI 设计"移出。
+4. **写需求文档（三层模板）**：按 pm-prd 模板出 epic `_index.md`（epic 概述 + feature 划分 + 实现顺序 + 状态），按 pm-story-split 流程拆各 story-*.md（纵向切片 + INVEST 校验 + 模板，禁裸手写）——story 内用户故事主语真实用户，AC 用 Given-When-Then 业务行为，业务规则产品级，**字段约束取值进 story 的字段约束表**（必填/长度/唯一/默认值等业务定值，编号用 R 空间），非目标划边界，技术细节标"归详细设计"移出；涉及 UI 只写产品行为层，视觉/交互/令牌细节标"归 UI 设计"移出。
 5. **推断需求归属**：按需求内容/标识推断 epic/feature 归属（作为建议，归属不清列为待确认点）。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（product-design:product-design-method + pm-prd + pm-story-split），未加载不产出

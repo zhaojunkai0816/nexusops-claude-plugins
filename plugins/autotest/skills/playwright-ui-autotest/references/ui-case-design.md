@@ -102,12 +102,13 @@
 - **用例名即行为描述**：`test_普通用户不可见删除按钮` 优于 `test_order_3`；标题/注释写全 AC ID。
 - **一条用例一个断言主题**：不要把「列表加载 + 搜索 + 分页 + 删除」塞一条，失败归因不了。
 
-## 四、字段校验场景（前端 / 后端 / DB 三方一致）
+## 四、字段校验场景（前端 / 后端 / DB 三方一致 × story 约束依据）
 
-前端表单规则、后端校验注解、DB 约束是**同一条业务约束的三个载体**，漂移是常态。写 UI 字段用例前先做三方对账，方法与处置见 [field-contract-consistency.md](../../pytest-api-autotest/references/field-contract-consistency.md)。
+前端表单规则、后端校验注解、DB 约束是**同一条业务约束的三个载体**，定义处是 story 字段约束表（`R<n>` 行）。写 UI 字段用例前先做三方对账，方法与处置见 [field-contract-consistency.md](../../pytest-api-autotest/references/field-contract-consistency.md)。
 
 UI 侧场景规则：
 
+- **业务依据先核**：每个字段约束先在 story 字段约束表找到对应 `R<n>`；找不到（三处一致但需求没定义）→ 上抛产品侧补约束行，不按现状写死期望。
 - **每个字段每个约束**至少一组负向 + 边界内侧 + 边界外侧（min-1 / min / max / max+1）。
 - 必填测四种输入：缺字段、`null`、空字符串、纯空格——前端 trim 与否、后端 `@NotBlank` 与 `@NotNull` 语义不同，期望值按三方对账结论定。
 - 长度用**中文 + emoji + 组合字符**各测一次：JS `.length`、Java `@Size`、DB `varchar(n)` 对多字节字符的计数口径可能不同。
