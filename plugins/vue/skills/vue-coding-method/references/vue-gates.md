@@ -15,7 +15,7 @@
 
 ## Gate 2 — 架构 / 约束
 
-views/ 页面目录与顶层共享分层合规、样式/API 放置合规、不违反踩坑清单（[vue-pitfalls.md](vue-pitfalls.md)）。
+views/ 页面目录与顶层共享分层合规、样式/API 放置合规、可交互元素 `data-testid` 锚点合规（缺失即补，强制标准）、不违反踩坑清单（[vue-pitfalls.md](vue-pitfalls.md)）。
 
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |

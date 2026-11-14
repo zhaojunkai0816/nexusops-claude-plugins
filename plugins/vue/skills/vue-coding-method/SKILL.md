@@ -38,7 +38,7 @@ src/
 - **派生用 computed，副作用用 watch**：能从响应式状态算出来的值用 `computed`，不 watch 后赋值再存 ref（派生状态复制进 ref 会脱同步）。
 - **组件通信**：props down / emits up；深层共享用 provide/inject 或状态库，**禁逐层透传（props drilling）**。
 - **复杂交互组件**（表单/表格/弹窗）的取舍同通用方法论：校验时机、提交防重复、打开/关闭状态、数据回填、未保存离开二次确认；组件库表单 API 按项目既有用法。**二次确认/破坏性操作/离开拦截一律用组件库 Dialog/MessageBox**（Element Plus `ElMessageBox.confirm` 等），**禁 `window.confirm/alert/prompt`**——原生弹窗不可主题化、与设计系统割裂。
-- **可测试性锚点（data-testid）**：业务组件的关键交互元素（表单控件、表格行、弹窗按钮、自定义交互控件）按需加 `data-testid`，命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位；语义定位（role / aria-label）可用时优先语义，二者皆缺时测试只能退化用脆弱选择器。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
+- **可测试性锚点（data-testid，强制标准）**：业务组件的**可交互元素一律加 `data-testid`**（按钮、表单控件、表格行、弹窗及其操作按钮、链接、自定义交互控件），命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位，缺锚点测试只能退化用脆弱选择器。**存量缺失即债**：改到哪个组件就补全哪个（改到即迁），新增代码不留缺失。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
 - **SFC 区块/script 内组织顺序、命名约定**（组件 PascalCase 多词 / composable `use` 前缀 / 目录参考骨架 / 路由组织 / ESLint 基线 / 注释三层粒度）查 [`vue:vue-standards`](../vue-standards/SKILL.md)。
 
 ## 三、状态管理

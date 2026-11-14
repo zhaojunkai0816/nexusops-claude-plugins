@@ -38,7 +38,7 @@ src/
 - **表单**：受控/非受控选择、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）。组件库的表单 API（如 antd Form / react-hook-form）按项目既有用法。
 - **表格**：列宽/固定列/横滚的取舍按项目表格组件（若有）既有模式——Grep 项目现有列表页怎么写列宽、固定列，照办。不假设项目用某表格库。
 - **弹窗/抽屉**：打开/关闭状态、数据回填、未保存离开二次确认。**二次确认/破坏性操作/离开拦截一律用组件库 Dialog/AlertDialog**（shadcn `AlertDialog`；antd `Modal.confirm` 经 `<App>` bridge）；**禁 `window.confirm/alert/prompt`**——原生弹窗不可主题化、与设计系统割裂，且按钮文案不可定制。
-- **可测试性锚点（data-testid）**：业务组件的关键交互元素（表单控件、表格行、弹窗按钮、自定义交互控件）按需加 `data-testid`，命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位；语义定位（role / aria-label）可用时优先语义，二者皆缺时测试只能退化用脆弱选择器。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
+- **可测试性锚点（data-testid，强制标准）**：业务组件的**可交互元素一律加 `data-testid`**（按钮、表单控件、表格行、弹窗及其操作按钮、链接、自定义交互控件），命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位，缺锚点测试只能退化用脆弱选择器。**存量缺失即债**：改到哪个组件就补全哪个（改到即迁），新增代码不留缺失。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
 - **状态流转**：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
 ## 三、状态管理
