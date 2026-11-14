@@ -82,6 +82,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | --- | --- | --- |
 | [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策；前端编码规范归 react |
 | [frontend-design](plugins/frontend-design/) | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方） | 前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react |
+| [ui-style-presets](plugins/ui-style-presets/) | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT，数据收录） | 产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 agile-dev |
 | [impeccable](plugins/impeccable/) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0） | 前端设计迭代与检测 skill（24 命令 + 62 条 anti-slop 规则）：bolder/critique/audit/polish 等把界面改大胆、机械抓 UI 问题（引擎预热后自动检测）。管界面改造与检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/评审归 agile-dev |
 | [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react |
 | [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices |
@@ -193,6 +194,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "agile-dev@nexusops-plugins": true,
     "ui-ux-pro-max@nexusops-plugins": true,
     "frontend-design@nexusops-plugins": true,
+    "ui-style-presets@nexusops-plugins": true,
     "impeccable@nexusops-plugins": true,
     "antd@nexusops-plugins": true,
     "vercel-composition-patterns@nexusops-plugins": true,

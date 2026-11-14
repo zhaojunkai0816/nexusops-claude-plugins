@@ -14,6 +14,7 @@
       "vendored_date": "2026-10-14",
       "mirror": "https://gh-proxy.com",
       "copy_extra": ["LICENSE"],
+      "exclude": ["*/README.md"],
       "replacements": [
         {"glob": "**/*.md", "find": "${A}/x", "replace": "${B}/y"}
       ],
@@ -21,14 +22,21 @@
     }
 
 约定：每个第三方 skill 单独一个插件；更新 = 整目录替换（不做手工patch），
-本地适配只允许 replacements 这种机械改写，保证随时可无损重放。
+本地适配只允许 replacements 这种机械改写，保证随时可无损重放。exclude 声明
+"收录时剔除的文件"（glob，相对收录目录），update 删除后落盘、diff 对上游副本
+同样应用——同属声明的机械操作，非手改。flatten_files 声明"拍平的文件名"：
+收录目录的直接子目录里同名单文件上提为 <子目录名>.<扩展名>（如 1win/DESIGN.md
+→ 1win.md）并移除空目录，update/diff 两侧对称应用。
 
-两种收录形态（由 upstream.json 表达）：
+三种收录形态（由 upstream.json 表达）：
   默认         一个插件收录一个 skill：upstream_path 指向上游某 skill 子目录
                （如 .claude/skills/xxx），替换到本插件 skills/<子目录名>/。
   skills_root  上游是 skill 家族仓库且全家收录：upstream_path 指向含全部 skill
                的目录（如 .claude/skills）并声明 "skills_root": true，替换到本插件
                skills/ 整目录——上游新增 skill 随 update 自动带上，插件内仍禁混装自研内容。
+  target       数据收录：上游是非 skill 的数据/资产库（如风格卡库），upstream_path
+               指向数据目录并声明 "target": "<插件内目录>"（如 presets），update 只整目录
+               替换该处——插件层 skills/（自研接线 skill）、README 不受影响，同样禁手改数据目录。
 
 子命令：
     list                  本地清单（不联网）
@@ -213,9 +221,50 @@ def replay_replacements(target: Path, replacements):
     return sorted(hit_files)
 
 
+def prune_excluded(target: Path, meta):
+    """按声明的 exclude 规则删除匹配文件（机械、可重放；清空目录一并移除）。
+    update 删除后落盘，diff 对上游副本同样应用——保证两侧对称、剔除不算差异。"""
+    patterns = meta.get("exclude") or []
+    removed = []
+    for f in target.rglob("*"):
+        if not f.is_file():
+            continue
+        rel = f.relative_to(target).as_posix()
+        if any(glob_match(rel, p) for p in patterns):
+            f.unlink()
+            removed.append(rel)
+    for d in sorted((p for p in target.rglob("*") if p.is_dir()), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+    return sorted(removed)
+
+
+def flatten_files(target: Path, meta):
+    """按声明的 flatten_files 把直接子目录里的同名单文件上提为 <子目录名>.<扩展名>
+    （如 1win/DESIGN.md → 1win.md），并移除因此空掉的目录。update/diff 两侧对称应用。"""
+    names = meta.get("flatten_files") or []
+    moved = []
+    for subdir in sorted(p for p in target.iterdir() if p.is_dir()):
+        for fname in names:
+            src_file = subdir / fname
+            if src_file.is_file():
+                dest = target / f"{subdir.name}{src_file.suffix}"
+                if dest.exists():
+                    sys.exit(f"错误：flatten 冲突——{dest.relative_to(target)} 已存在")
+                src_file.rename(dest)
+                moved.append(dest.name)
+        if subdir.is_dir() and not any(subdir.iterdir()):
+            subdir.rmdir()
+    return sorted(moved)
+
+
 def local_target(plugin_dir, meta):
     """upstream_path 在本插件内的落点：默认 skills/<子目录名>（一插件一 skill）；
-    skills_root: true 时为 skills/ 整目录（家族仓库全家收录，update 整体替换）。"""
+    skills_root: true 时为 skills/ 整目录（家族仓库全家收录）；
+    target 声明时为插件自设目录（数据收录，如 presets/——update 只整目录替换该处，
+    插件层 skills/、README 等自研内容不受影响）。"""
+    if meta.get("target"):
+        return plugin_dir / meta["target"]
     if meta.get("skills_root"):
         return plugin_dir / "skills"
     return plugin_dir / "skills" / Path(meta["upstream_path"]).name
@@ -242,6 +291,8 @@ def cmd_update(names, no_mirror):
             extra_src = src_root / extra
             if extra_src.is_file():
                 shutil.copy2(extra_src, target / extra_src.name)
+        pruned = prune_excluded(target, meta)
+        flattened = flatten_files(target, meta)
 
         changed = replay_replacements(target, meta.get("replacements"))
 
@@ -254,9 +305,18 @@ def cmd_update(names, no_mirror):
         shutil.rmtree(src_root, ignore_errors=True)
 
         files = sum(1 for _ in target.rglob("*") if _.is_file())
-        where = "skills/" if meta.get("skills_root") else f"skills/{skill_dir}/"
+        if meta.get("target"):
+            where = f"{meta['target']}/"
+        elif meta.get("skills_root"):
+            where = "skills/"
+        else:
+            where = f"skills/{skill_dir}/"
         print(f"    ✓ 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
         print(f"    ✓ 路径改写命中：{', '.join(changed) if changed else '（无）'}")
+        if pruned:
+            print(f"    ✓ exclude 剔除：{len(pruned)} 个文件（{pruned[0]} 等）")
+        if flattened:
+            print(f"    ✓ flatten 上提：{len(flattened)} 个文件（{flattened[0]} 等）")
 
     validate_manifests()
 
@@ -294,6 +354,8 @@ def cmd_diff(names, no_mirror):
             p = src_root / extra
             if p.is_file():
                 shutil.copy2(p, src / p.name)
+        prune_excluded(src, meta)  # exclude 对上游副本同样应用，剔除不算差异
+        flatten_files(src, meta)  # flatten 同样对称应用，上提不算差异
         replay_replacements(src, meta.get("replacements"))
         result = subprocess.run(
             ["diff", "-rq", "-x", "__pycache__", "-x", ".DS_Store", str(src), str(target)],

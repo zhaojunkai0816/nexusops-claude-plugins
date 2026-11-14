@@ -42,6 +42,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - 加载 `impeccable:impeccable`（Skill 工具），按它的 Setup 跑一次 `context`，拿到 `PRODUCT.md` / `DESIGN.md` 路径。
 - **缺 PRODUCT.md**：跑 `init`——用 AskUserQuestion 问 1-3 个关键产品问题（用户/目标/约束），写 PRODUCT.md；不臆造产品事实。
 - **缺 DESIGN.md 且项目已有 UI/设计令牌**：跑 `document`——从现有代码提取视觉系统写 DESIGN.md（token frontmatter + 色彩/字体/布局/组件）；**全新项目无既有 UI → document 不适用**，跳过，等设计产出后再沉淀。
+- **风格锚定（必须分析，不静默跳过）**：每次设计先过风格现状分析——DESIGN.md 已含 `preset:` 锚定 → 沿用（用户点名换风格才重选）；**缺锚一律补全，不留给实现层自由发挥**：用户点名的产品风格（Linear/Vercel/Stripe 等）直接命中预设卡；未点名按产品气质推荐 2-3 张交用户选；无合适卡按 `frontend-design:frontend-design` 方向法定向补全 UI 审美。历史项目缺锚：先跑 `document` 提取既有令牌，再选卡 merge（项目真实品牌资产优先）；全新项目直接选卡。结果把令牌（色/字/间距/圆角/组件规格）灌进 DESIGN.md 加 `preset:` 标记（无卡命中时锚定自产方向），主会话执行落盘。**插件未装 → 直接要求装**（`claude plugin install ui-style-presets@nexusops-plugins --scope project`），不静默降级。
 - **重设计既有界面**：额外跑 `critique` / `audit` 取现状问题（P0-P3），作为设计输入。
 - `--no-impeccable`、引擎未预热或技能不可用 → 跳过 bootstrap，回退 Grep 项目既有令牌，并在交付里如实标注「未生成 PRODUCT.md/DESIGN.md」。
 
@@ -79,6 +80,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 ## 自查门（任一不过即返工）
 
 - 设计上下文已 bootstrap：PRODUCT.md / DESIGN.md 已生成，或已如实标注跳过（`--no-impeccable` / 引擎不可用）
+- 风格锚定已分析：DESIGN.md 含 `preset:` 锚定标记（无卡命中已如实标注按方向法定向），令牌来自预设卡而非凭空造；项目真实品牌资产已保留；插件未装已向用户要求安装
 - 项目既有设计令牌/组件库已 Grep 对照，未另起炉灶
 - `uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格

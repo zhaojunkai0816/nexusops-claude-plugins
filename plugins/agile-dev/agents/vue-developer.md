@@ -42,6 +42,7 @@ color: cyan
 - `security:frontend-anti-tamper` —— 前端反调试/反爬方法论（按需）：任务涉禁 F12/防 DevTools/防爬/防扒取等防护功能时加载（决策树+探测器选型+误伤控制）；不涉防护功能不加载。
 - `lucide-icons:lucide-icons` —— 图标资产 CLI（按需，已装则调）：页面需搜/下/定制 Lucide 图标资产时用；未装用项目既有图标方案。
 - `impeccable:impeccable`（UI 打磨批次默认加载，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次默认加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
+- `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡。**判定**：UI 视觉还原批次先读项目根 `DESIGN.md`（含 `preset:` 锚定标记时令牌照它落地，不凭感觉调样式；组件状态细节可回读原卡）；DESIGN.md 缺失且用户点名产品风格时载本 skill 选卡，灌注落盘后照常执行。
 
 **加载策略**：核心必载 `vue:vue-coding-method`；`vue:vue-standards` / `vue:vue-state-management` / `vue:vue-performance` / `vue:vue-test` 按批次判定加载（见各条判定）；`tdd:tdd-method` 写测试批次加载、`autotest:frontend-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载、lucide 已装则调（需图标资产时）、`impeccable` UI 打磨批次默认加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
 
@@ -63,6 +64,7 @@ color: cyan
    - known-bad-patterns 前端条已逐条对照扫过
    - 临时实现已留 `DEBT-<域>-<序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
+   - UI 视觉批次已对照项目根 `DESIGN.md` 令牌自检（无 DESIGN.md 如实标注）；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言
    - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 vue:vue-performance 对照，待测点已给验证方式
    - 样式/状态/构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套

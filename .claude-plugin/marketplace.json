@@ -150,7 +150,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.34.0"
+      "version": "1.35.0"
     },
     {
       "name": "debug",
@@ -239,6 +239,12 @@
       "name": "frontend-design",
       "source": "./plugins/frontend-design",
       "description": "前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react",
+      "version": "0.1.0"
+    },
+    {
+      "name": "ui-style-presets",
+      "source": "./plugins/ui-style-presets",
+      "description": "产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 agile-dev",
       "version": "0.1.0"
     },
     {

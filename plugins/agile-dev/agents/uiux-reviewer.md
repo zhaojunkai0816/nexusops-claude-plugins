@@ -90,7 +90,7 @@ omitClaudeMd: true
 
 **加载纪律（防凭记忆审）**：①对应模式的核心 skill 已装未加载不开始；②加载即留痕——评审定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"我觉得不好看"；③skill 未装 → 规范自查如实标「未装，按通用规范评审」，不静默冒充已加载。
 
-**不凭记忆审**——跑在具体项目里时，读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）——**视觉模式对照项目自己的设计令牌体系**（项目既有规范优先于通用审美），**a11y 模式优先复用项目既有 a11y 封装**。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆审**——跑在具体项目里时，读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）——**视觉模式先读项目根 `DESIGN.md`**（存在则读）：它含 `preset:` 锚定标记时按其令牌 + 对应预设卡（`ui-style-presets:style-presets` 的 `presets/<目录>/DESIGN.md`，已装则回读该卡 Do's and Don'ts）审还原度，还原度偏差以该锚为准；无锚则**对照项目自己的设计令牌体系**（项目既有规范优先于通用审美），**a11y 模式优先复用项目既有 a11y 封装**。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 

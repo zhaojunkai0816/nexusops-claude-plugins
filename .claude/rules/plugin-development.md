@@ -59,6 +59,7 @@
 
 - **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`），**禁**塞进既有自研插件；`skills/` 内**禁混装自研内容**（上游同步整目录替换会冲掉）。
 - **例外**：同仓库 skill 家族**全家收录**用 `skills_root: true` + `upstream_path` 指向含全部 skill 的目录（上游新增自动带上）；只收个别仍一插件一 skill。
+- **数据收录形态**：上游是**非 skill** 的数据/资产库（如风格卡库）时，`target` 字段声明插件内落点目录（如 `presets/`）——update 只整目录替换该处，自研 skill/README 在插件层不受影响；配套 `exclude`（glob 剔除无用文件）与 `flatten_files`（子目录单文件上提为 `<子目录名>.<扩展名>`）同为声明的机械变换，update/diff 两侧对称应用。其余红线（原样/禁手改/署名）同样适用。裁定见 `docs/decisions/adr-20261114-upstream-data-vendoring-target-field.md`。
 - **收录 = 整目录原样拷贝，内容禁改**（SKILL.md 正文/references/data/脚本逻辑：禁改写、删减、翻译、顺手优化）。
 - **配置适配只走两条道**：①机械替换（路径改写、frontmatter 加行）声明在 `upstream.json` 的 `replacements`（update 自动重放）；②其余适配放**插件层**（plugin.json / 插件 README / 插件级 hooks）。**禁**手改 skill 目录内文件又不登记。
 - **可见性配置由用户指定**：默认保持上游原样，**禁**自作主张加 `user-invocable` 等字段。
