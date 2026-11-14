@@ -54,6 +54,19 @@
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
 
+**PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则；Node 适配器（`autotest-cli-hook.mjs`，栈经参数区分）调 **`nexusops-rules` CLI**（栈 `playwright`，实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；Stop 复查只拦 B。生效需 CLI ≥ **2.7.0**；CLI 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。规则总表 `nexusops-rules list --stack playwright`）：
+
+| 规则 ID | 码 | 规则 | 档 |
+| --- | --- | --- | --- |
+| playwright-locator-dom-position | PW01 | 选择器内 `:nth-child` / `:nth-of-type`；`.nth()` 位置取元素（定位器链 / 定位器变量单实参） | B |
+| playwright-locator-xpath | PW02 | xpath 定位（`//` / `(//` / `xpath=` 前缀） | B |
+| playwright-locator-legacy-handle | PW03 | ElementHandle 旧 API（`page.$` / `$$` / `$eval` / `$$eval` / `$x`，绕过自动等待） | B |
+| playwright-testid-bare-selector | PW04 | `locator('[data-testid=…]')` 裸属性选择器（改 `getByTestId`） | B |
+| playwright-locator-dynamic-selector | PW05 | 选择器串内模板插值 `${}` / 字符串 `+` 相加（动态 class/id 信号） | B |
+| playwright-locator-css-fallback | PW06 | CSS 类选择器兜底（优先 role/testid；可用性机器不可判定故 W 提醒不拦） | W |
+
+模式全部锚定 Playwright API 面（`locator(` / `getBy*(` 实参、`page.$` 系成员、`.nth(` 接收链），不限文件名作用域；消费侧圈范围：建议项目根配 `.claude/nexusops-rules.yaml` 的 `lint.scan_paths.playwright` 圈定 e2e 目录收窄检查面。手动全量：`bash hooks/scripts/playwright-lint.sh <file|dir>` 或 `nexusops-rules lint --stack playwright <路径>`（台账见 CLI 仓 `docs/rules/playwright/locator-discipline.md`）。
+
 ### 3. 前端组件/单元测试（frontend-unit-test）
 
 `frontend-unit-test`（Vitest + Testing Library，React / Vue / vanilla 通用）：组件逻辑 / hooks / composables / 工具函数 / 请求拦截器 / 表单 schema 的测试设计与断言纪律、mock 边界（网络 mock 在 API 层）、异步与 fake timers、**组件单测与 E2E 分层判定**、覆盖率采集与阈值（v8/istanbul，`coverage-final.json` 可喂 autotest-loop 单元轮）、AC 追溯。Vue 生态写法细节仍以 `vue:vue-test` 为准。

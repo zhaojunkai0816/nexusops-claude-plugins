@@ -27,9 +27,13 @@ UI 自动化的**场景设计 → 用例落码 → 工程化 → 运行与自愈
 3. **test-id**（`getByTestId`）—— 显式测试锚点，稳但需业务代码配合加 `data-testid`。
 4. **css**（`locator('.cls')`）—— 兜底，仅在前三者不可用时用，选稳定 class。
 
-**禁用**：第 N 个子元素定位（`:nth-child`）、动态生成的 class、xpath 轴定位（`/parent::`）、基于 DOM 位置的选器——DOM 一变即失效。
+**test-id 细则**：确实需要测试锚点时，业务组件按需补 `data-testid`（命名 `<domain>-<element>`，如 `order-list-row`，项目已有约定则跟随，详见 [ui-structure-rules.md](references/ui-structure-rules.md) §六）；用例里用 `getByTestId('order-list-row')`，**禁写 `locator('[data-testid="…"]')` 裸属性选择器**——属性选择器绕过 `testIdAttribute` 配置与转义处理，且测试改属性名时要全仓搜。
+
+**禁用**：第 N 个子元素定位（`:nth-child` / `:nth-of-type`）、`.nth(N)` 位置取元素、动态生成的 class、选择器串内 `${}` 插值（动态 class/id 信号）、xpath 定位（`//` 开头 / `xpath=` / 轴）、ElementHandle 旧 API（`page.$` / `page.$$` / `$eval` / `$$eval` / `$x`，绕过自动等待）——DOM 一变即失效。
 
 > **组件库 test-id 透传坑**：部分组件库（如 antd pro-components 的 ProForm）在组件顶层写的 `data-testid` **不会透传到底层 input**（被吞未知 props）。若 testid 定位失效，改用字段稳定 `id`（组件常把字段 id 拼成 `{formName}_{fieldName}`）或 `name` 属性定位；要让 testid 透传需放进 `fieldProps` 而非组件顶层。遇 testid 失效先 Grep 项目组件库是否吞 testid。
+
+> **lint 拦截**：上述禁用的脆弱定位器由 `nexusops-rules` CLI playwright 栈 lint 拦截（PW01–PW06，`nexusops-rules list --stack playwright`）；css 兜底定位（PW06）为 W 提醒。
 
 ## 二、web-first assertions（禁 fixed sleep）
 

@@ -85,7 +85,7 @@ export default defineConfig({
 
 ## 六、选择器与可测试性约定
 
-- 优先 role / label；确实需要测试锚点时用 `data-testid`，命名 `<domain>-<element>`（如 `order-list-row`），项目已有约定则跟随。
+- 优先 role / label；确实需要测试锚点时用 `data-testid`，命名 `<domain>-<element>`（如 `order-list-row`），项目已有约定则跟随；page object / 用例里用 `getByTestId()` 取用，禁 `locator('[data-testid="…"]')` 裸属性选择器。
 - 组件库吞 `data-testid` 时用稳定 `id` / `name`（SKILL.md §一注释）。
 - **为可测试性改生产代码**（加 aria-label / testid）只在必要时做，且符合语义化；不为了测试塞无用 class。
 

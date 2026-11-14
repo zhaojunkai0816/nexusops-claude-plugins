@@ -2,14 +2,17 @@
 // autotest-cli-hook.mjs —— autotest lint 的 CLI 适配器（Claude Code / ZCode 共用）。
 //
 // 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现全部在 nexusops-rules CLI
-// （`lint --stack pytest --format json`）；本文件只做 stdin 解析、CLI 调用、
-// 与输出协议映射。CLI 缺失/异常按 PYTEST_LINT_FAILURE_MODE（open 默认静默 / strict 拦截）。
-// 用法：node autotest-cli-hook.mjs post|stop（由 hooks 启动器调用）。
+// （`lint --stack <栈> --format json`）；本文件只做 stdin 解析、CLI 调用、
+// 与输出协议映射。CLI 缺失/异常按 <栈大写>_LINT_FAILURE_MODE（open 默认静默 / strict 拦截，
+// 如 PYTEST_LINT_FAILURE_MODE / PLAYWRIGHT_LINT_FAILURE_MODE，与根 PREREQUISITES.md 命名约定一致）。
+// 用法：node autotest-cli-hook.mjs post|stop [stack]（由 hooks 启动器调用；栈缺省 pytest）。
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
-const STACK = 'pytest'
-const FAILURE_ENV = 'PYTEST_LINT_FAILURE_MODE'
+/** 适配器支持的栈名单（与 hooks.json 装配一一对应）。 */
+const SUPPORTED_STACKS = new Set(['pytest', 'playwright'])
+const STACK = SUPPORTED_STACKS.has(process.argv[3]) ? process.argv[3] : 'pytest'
+const FAILURE_ENV = `${STACK.toUpperCase()}_LINT_FAILURE_MODE`
 const MODE = process.argv[2] === 'stop' ? 'stop' : 'post'
 
 /** 读 stdin 全文 JSON（解析失败按空对象，静默放行）。 */
