@@ -1,6 +1,6 @@
 ---
 name: java-api-design
-description: REST API 设计原则与契约产出物组织（Java 后端）——资源建模、方法语义与幂等、分页/错误响应/状态码/版本/序列化约定。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制实现（查 java:java-error-handling）、接口文档注解（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层（查 react:react-coding-method）。
+description: REST API 设计原则与契约产出物组织（Java 后端）——资源建模、方法语义与幂等、分页/错误响应/状态码/版本/序列化约定。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、自定义请求头怎么命名、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制实现（查 java:java-error-handling）、接口文档注解（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层（查 react:react-coding-method）。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -75,6 +75,7 @@ POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无�
 ## 六、写操作幂等与并发
 
 - **POST 天然不幂等**——支付/下单等重试敏感接口加幂等键：客户端生成 `Idempotency-Key` 头（或业务单号），服务端查重返回原结果。
+- **自定义请求头不加 `X-` 前缀**（RFC 6648）：新自定义头直接用描述性名——`Idempotency-Key`、`Request-Id`、`Trace-Id`，不造 `X-Idempotency-Key`；对接既有事实标准头（网关 `X-Forwarded-For` 等）照旧跟对方走，不改名。
 - **乐观锁并发控制**：更新带版本号（`If-Match: v3` 或 body 里的 `version` 字段），冲突返 409——防 ABA 覆盖。
 - 重复创建判重：唯一约束 + 冲突返 409 带已有资源 id，不是报 500。
 
@@ -108,6 +109,7 @@ POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无�
 - [ ] 错误结构统一，字段级校验明细，状态码语义对
 - [ ] Long→String / 时间 / 金额分 / 枚举字符串 的序列化约定全过
 - [ ] 重试敏感的 POST 有幂等键，并发更新有乐观锁
+- [ ] 新自定义请求头直接描述性命名，无 `X-` 前缀（对接既有 X- 事实标准头除外）
 - [ ] 不兼容变更才升版本；本次变更是兼容还是不兼容已判定
 - [ ] DTO 与领域模型分离，响应结构未泄漏内部表结构
 - [ ] 契约文档按业务域拆分（跨域或端点 >12 → README 总览 + 每域一文件），字段表带来源溯源
