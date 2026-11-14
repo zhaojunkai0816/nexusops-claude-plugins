@@ -10,6 +10,11 @@ paths:
 
 本 skill 只给**方法论与流程**，规则细节（命名/注释/枚举/映射/工具类/踩坑）在同插件其他 skill + 本 skill 的 references，自包含、不读项目本地文件、不凭记忆。
 
+> **默认强制标准（写任何新 Java 代码即适用，先于下面的流程）**：
+> ① **注释门**——public 类型/方法/字段带 Javadoc（类含 `@author`/`@date`、方法含 `@param`/`@return`），这是写代码的**默认行为**；项目 Checkstyle/Gate1 只是机检兜底，不是「项目没接门就可以不写」的开关（C1–C12 全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）。
+> ② **接口文档铁律**——web 层 Request/Vo 类与字段必标 `@Schema(description=...)`（null 语义/取值边界写进描述）、Controller 方法标 `@Operation` 摘要；**未标 = 缺陷，不是风格选择**（写法见 `java:java-api-doc`）。
+> 两条在项目内分批编码、裸写示例/答疑给代码等**任何上下文**都适用，不随项目配置开关。
+
 ## 一、DDD 四层落地
 
 后端按 web / biz / domain / infra 四层组织。**调用方向** web → biz → domain ⇢ infra（⇢ = 经 Repository 接口多态，依赖倒置）；**编译依赖方向** web → biz → domain，**infra → domain**（infra 实现 domain 接口必须依赖它；禁 domain→infra——多模块下成环编译不过）。
@@ -29,7 +34,7 @@ paths:
 
 每批改完跑 Gate，绿了再下一批，不攒着：
 
-1. **Gate1 编译**：`mvn compile`（或项目对应命令）通过；项目接入注释门时，`validate` 阶段的 Checkstyle 违规即 Gate1 红（门禁配置见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）
+1. **Gate1 编译**：`mvn compile`（或项目对应命令）通过；项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即 Gate1 红（注释标准本身无条件适用，见顶部「默认强制标准」；门禁配置见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）
 2. **Gate2 风险打分**：若项目有 code-review-graph MCP，`detect_changes` 给改动风险打分；否则人工审 diff 自评
 3. **Gate3 单测**：相关单测通过
 4. **性能影响评估（每批必做，不可跳过）**：逐批过下面三问并留结论，见本节末。
