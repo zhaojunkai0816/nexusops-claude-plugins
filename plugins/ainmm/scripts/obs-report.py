@@ -8,7 +8,8 @@
   python3 obs-report.py [--ledger DIR_OR_PATH] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
                         [--min-sample N] [--project CWD前缀] [--out FILE]
 
-默认台账 ~/.claude/observation/（自动并读 events.log + events.log.1）；默认窗口最近 30 天；
+默认台账 ~/.claude/observation/（自动并读 events.log* 含月分片 events-<YYYYMM>.log 与
+轮转残留 .rotating）；默认窗口最近 30 天；
 --min-sample 低于该会话数的率值标「样本不足」（默认 20）；--project 只看 cwd 以该前缀开头的
 会话（项目过滤，全报告生效——CLI 未跟进该参数前显式指定时不转发，走本脚本读文本台账）。
 输出 markdown 到 stdout，--out 落盘。
@@ -29,6 +30,15 @@
   漏触发候选=会话 prompt 命中某领域意图（dom 分桶）但该领域 skill 全窗零触发零直读。
   过度触发候选=skill 触发的那类会话里，既无该领域意图命中也无该领域扩展名编辑。
   率值一律带分母；分母 < min-sample 标样本不足，不下结论。
+  全工具采集（1.48.0+）：PostToolUse 不设 matcher——Bash 落 bash-post（err + 命令截断）、
+  其余非编辑工具落 tool-post、edit-post 附 err=；err 从 tool_response 尽力判定（判不出记
+  -，不进失败分母）；明细库 detail-<YYYYMM>.jsonl 全记录 prompt 明文与完整工具输入
+  （AINMM_OBS_FULL 可退回纯聚合）——报告仍只出聚合指标。
+  产出归因（§5D，1.48.0+）：session-start/stop 各记 head=（git 短 sha，非仓记 -）；会话
+  产出 = start..stop 区间 commit（现场 git 查询，仓库失联记缺失；区间含同期其他会话的
+  commit）；任务级 commit 列同口径（task 行 head=）。
+  模式候选（§5E）：obs-distill（Stop 触发，节流 1h）三类统计候选——命令反复失败 ≥3 /
+  重复操作固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次；候选不自动落盘。
 
 历史格式兼容：旧台账行（session-start 无 host=/plugins=、prompt 无 dom=、turn 无 task=）自动容错，
 受影响会话计入 §0「数据覆盖」的 legacy 缺口，不混入新指标分母；1.6.0 前的行没有
@@ -42,6 +52,7 @@ import glob
 import json
 import os
 import shutil
+import subprocess
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +75,20 @@ def parse_args():
 def ledger_paths(ledger):
     if os.path.isfile(ledger):
         return [ledger]
-    return sorted(glob.glob(os.path.join(ledger, 'events.log*')))
+    out = []
+    for pat in ('events.log*', 'events-*.log'):
+        for p in sorted(glob.glob(os.path.join(ledger, pat))):
+            if p not in out:
+                out.append(p)
+    return out
+
+
+def _err_of(parts):
+    """载荷列里的 err= 字段（0|1|-，缺省 -）。"""
+    for p in parts:
+        if p.startswith('err='):
+            return p[4:]
+    return '-'
 
 
 def load_events(paths):
@@ -103,7 +127,9 @@ def ext_of(path):
 class Session:
     __slots__ = ('first', 'cwd', 'prompts', 'doms', 'skills', 'reads', 'agents',
                  'edits', 'has_dom_data', 'snapshot', 'skill_prompts', 'agent_spawns',
-                 'agent_offers', 'turns', 'has_mod', 'harness', 'has_harness')
+                 'agent_offers', 'turns', 'has_mod', 'harness', 'has_harness',
+                 'head_start', 'head_end', 'bash_total', 'bash_fail',
+                 'tool_total', 'tool_err')
 
     def __init__(self):
         self.first = None
@@ -125,6 +151,13 @@ class Session:
         # —— harness 快照（v1.47.0+；session-start harness= 键）——
         self.harness = None      # ['r:文件:字节'|'s:skills/名:字节', ...] 或 None（旧会话无此键；'-' 空资产记 []）
         self.has_harness = False
+        # —— 全工具采集 + 产出归因（v1.48.0+）——
+        self.head_start = None   # session-start head=（首个）
+        self.head_end = None     # stop head=（末个）
+        self.bash_total = collections.Counter()  # 归一化命令 -> 次数
+        self.bash_fail = collections.Counter()   # 归一化命令 -> err=1 次数
+        self.tool_total = collections.Counter()  # 工具名（含 edit(...)/Bash）-> 次数
+        self.tool_err = collections.Counter()    # 工具名 -> err=1 次数
 
 
 def build_sessions(events, since, until):
@@ -158,6 +191,28 @@ def build_sessions(events, since, until):
                 e = ext_of(payload[1])
                 if e:
                     s.edits[e] += 1
+            tool = 'edit(%s)' % payload[0] if payload else 'edit'
+            s.tool_total[tool] += 1
+            if _err_of(payload[2:] if len(payload) > 2 else []) == '1':
+                s.tool_err[tool] += 1
+        elif ev == 'bash-post':
+            cmd = ' '.join((payload[1] if len(payload) > 1 else '').split())[:120]
+            err = _err_of(payload[:1])
+            s.bash_total[cmd] += 1
+            if err == '1':
+                s.bash_fail[cmd] += 1
+            s.tool_total['Bash'] += 1
+            if err == '1':
+                s.tool_err['Bash'] += 1
+        elif ev == 'tool-post':
+            if payload:
+                s.tool_total[payload[0]] += 1
+                if _err_of(payload[1:]) == '1':
+                    s.tool_err[payload[0]] += 1
+        elif ev == 'stop':
+            for part in payload:
+                if part.startswith('head='):
+                    s.head_end = part[5:]
         elif ev == 'session-start':
             for part in payload:
                 if part.startswith('plugins='):
@@ -167,6 +222,8 @@ def build_sessions(events, since, until):
                     hv = part[8:]
                     s.harness = [] if hv in ('-', '?') else hv.split(',')
                     s.has_harness = True
+                elif part.startswith('head=') and s.head_start is None:
+                    s.head_start = part[5:]
         elif ev == 'skill-prompt':
             if payload:
                 src = next((p[4:] for p in payload[1:] if p.startswith('src=')), '-')
@@ -197,13 +254,13 @@ def build_sessions(events, since, until):
                 s.turns.append(d)
                 s.has_mod = True
         elif ev == 'task-start':
-            d = _kv_payload(payload, ('task', 'desc', 'src', 'sid_full'))
+            d = _kv_payload(payload, ('task', 'desc', 'src', 'sid_full', 'head'))
             if 'task' in d:
                 d.update(ts=ts, sid=sid, cwd=cwd)
                 tasks['starts'].append(d)
                 s.has_mod = True
         elif ev == 'task-end':
-            d = _kv_payload(payload, ('task', 'src'))
+            d = _kv_payload(payload, ('task', 'src', 'head'))
             if 'task' in d:
                 d.update(ts=ts, sid=sid, cwd=cwd)
                 tasks['ends'].append(d)
@@ -250,6 +307,24 @@ def effective_agents(s):
 
 def session_label(s):
     return s.first.strftime('%m-%d') + ' ' + s.cwd.replace('\\', '/').rsplit('/', 1)[-1]
+
+
+def _git_log_lines(cwd, a, b, oneline=True):
+    """现场查 a..b 区间 commit（产出归因）；参数缺失/仓库失联/失败返回 None。"""
+    if not a or not b or a in ('-', '') or b in ('-', '') or a == b:
+        return None
+    try:
+        args = (['git', '-C', cwd, 'log', '--oneline'] if oneline
+                else ['git', '-C', cwd, 'rev-list', '--count']) + ['%s..%s' % (a, b)]
+        out = subprocess.run(args, capture_output=True, text=True, timeout=3)
+        if out.returncode != 0:
+            return None
+        if oneline:
+            return [l for l in (out.stdout or '').splitlines() if l.strip()]
+        v = (out.stdout or '').strip()
+        return int(v) if v.isdigit() else None
+    except Exception:
+        return None
 
 
 def skill_domain(skill_name, domains):
@@ -330,7 +405,8 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         '且 Claude Code v2.1.287+，重启后新会话起算）。无 mod 的会话 skill/agent 计数回退快照口径，无 token 数据（§5）。'
         % (coverage['mod_sessions'], n_sessions))
     add('- 已知局限：子代理内部 Skill/Read 是否入账未验证（agent 调度在主会话可见）；'
-        'prompt 只落领域标签与摘要，意图判定是关键词近似——是候选信号不是结论。')
+        '意图判定是关键词近似——是候选信号不是结论；1.48.0 起 prompt 明文与完整工具输入'
+        '另落明细库 detail-<YYYYMM>.jsonl（本报告仍只出聚合指标）。')
     add('')
 
     # ---------- §1 消费总览 ----------
@@ -659,6 +735,19 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             b = tok_by_task.get(task)
             return '{:,}'.format(b[0] + b[1]) if b else '-'  # 无关联 turn 如实标 -，不编 0
 
+        def commits_words(st):
+            """任务产出：start head..end head 区间 commit 数（1.48.0+；无 head 配对记 -）。"""
+            h0 = st.get('head')
+            h1 = None
+            if h0:
+                for e in ends:
+                    if (e['sid'] == st['sid'] and e['task'] == st['task']
+                            and e['ts'] >= st['ts'] and e.get('head')):
+                        h1 = e['head']
+                        break
+            n = _git_log_lines(st['cwd'], h0, h1, oneline=False) if h0 and h1 else None
+            return str(n) if n is not None else '-'
+
         # 按项目分组汇总（cwd → 任务/状态计数 + 关联与未关联 token）
         add('项目汇总（cwd 前缀 %s）：' % ('过滤：%s' % args.project if args.project else '全量'))
         add('')
@@ -680,16 +769,16 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         add('任务清单（状态推导：closed=有 end；superseded=同会话后续另有 start；'
             'auto-closed=无 end 且首行距今 >24h；其余 active）：')
         add('')
-        add('| 任务 | 描述 | 来源 | 状态 | 开始 | 时长 | token（入+出） | 会话线索 |')
-        add('| --- | --- | --- | --- | --- | --- | --- | --- |')
+        add('| 任务 | 描述 | 来源 | 状态 | 开始 | 时长 | token（入+出） | commit | 会话线索 |')
+        add('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
         for st in sorted(starts, key=lambda x: x['ts'], reverse=True):
             status, until = dur_words(st)
             dur = ((until or now) - st['ts']).total_seconds()
             clue = st.get('sid_full') or '%s（仅短前缀）' % st['sid']
-            add('| `%s` | %s | %s | %s | %s | %s | %s | `%s` |' % (
+            add('| `%s` | %s | %s | %s | %s | %s | %s | %s | `%s` |' % (
                 st['task'], st.get('desc', '-') or '-', st.get('src', '-') or '-',
                 status, st['ts'].strftime('%m-%d %H:%M'), fmt_dur(dur),
-                token_words(st['task']), clue))
+                token_words(st['task']), commits_words(st), clue))
         add('')
         add('> 报告是台账的派生视图：auto-closed/superseded 只是标注，不回头改台账（台账只追加）；'
             'token 列按窗口内 turn 行 `task=` 键 join，无关联 turn 如实标 -；'
@@ -775,6 +864,84 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             len(hs_sessions), len(sessions)))
     add('')
 
+    # ---------- §5D 会话产出归因（head 快照，1.48.0+）----------
+    add('## §5D 会话产出归因（session-start/stop 的 head= 配对）')
+    add('')
+    head_sessions = [s for s in sessions.values() if s.head_start and s.head_end]
+    if not head_sessions:
+        add('（窗口内无 head 快照对——ainmm ≥1.48.0 且重启后的会话才采集）')
+        add('')
+    else:
+        moved, uncommitted = [], 0
+        for s in sorted(head_sessions, key=lambda x: x.first, reverse=True):
+            if s.head_start == s.head_end:
+                if sum(s.edits.values()):
+                    uncommitted += 1
+                continue
+            commits = _git_log_lines(s.cwd, s.head_start, s.head_end)
+            if commits:
+                moved.append((s, commits))
+        if moved:
+            add('| 会话 | 产出 commits | 区间首条 |')
+            add('| --- | --- | --- |')
+            for s, commits in moved[:15]:
+                add('| %s | %d | `%s` |' % (session_label(s), len(commits), commits[0][:60]))
+            add('')
+        else:
+            add('（窗口内 head 有变化的会话 0 个——产出为空或区间查询不可达）')
+            add('')
+        if uncommitted:
+            add('> %d 个会话有编辑但 head 无变化——未提交/仅探索线索，非定论。' % uncommitted)
+        add('> 口径：head 区间 `git log start..end` 现场查询（仓库仍在本地才可算，失联记缺失）；'
+            '区间含同期其他会话的 commit，非纯本会话产出；任务级精确归因看 §5A commit 列。')
+        add('')
+
+    # ---------- §5E 工具失败与模式候选（err 标记 + obs-distill，1.48.0+）----------
+    add('## §5E 工具失败与模式候选（bash-post/tool-post err + distill 候选）')
+    add('')
+    tool_rows = collections.defaultdict(lambda: [0, 0])
+    bash_fail_rows = collections.defaultdict(lambda: [0, set()])
+    for _sid, s in sessions.items():
+        for t, n in s.tool_total.items():
+            tool_rows[t][0] += n
+            tool_rows[t][1] += s.tool_err.get(t, 0)
+        for cmd, n in s.bash_fail.items():
+            row = bash_fail_rows[(s.cwd, cmd)]
+            row[0] += n
+            row[1].add(_sid)
+    if tool_rows:
+        add('| 工具 | 调用数 | err=1 | 占比 |')
+        add('| --- | --- | --- | --- |')
+        for t, (tot, err) in sorted(tool_rows.items(), key=lambda kv: -kv[1][0])[:15]:
+            add('| `%s` | %d | %d | %.0f%% |' % (t, tot, err, (100.0 * err / tot) if tot else 0.0))
+        add('')
+        add('> err=-（响应形状未知）不进失败分母；err 判定口径见 §6。')
+        add('')
+    if bash_fail_rows:
+        add('反复失败命令 top（同 (项目, 命令) 的 err=1 计数）：')
+        add('')
+        for (cwd, cmd), (n, sids) in sorted(bash_fail_rows.items(), key=lambda kv: -kv[1][0])[:10]:
+            add('- %s · `%s` ×%d / %d 会话' % (
+                cwd.replace('\\', '/').rsplit('/', 1)[-1] or cwd, cmd or '(空命令)', n, len(sids)))
+        add('')
+    add('模式候选（obs-distill Stop 统计提炼器，节流 1h/次；只产候选不自动落盘，确认走既有升维判据）：')
+    add('')
+    distill_files = sorted(glob.glob(os.path.join(
+        os.path.expanduser('~'), '.claude', 'observation', 'distill-*.md')))
+    if distill_files:
+        try:
+            with open(distill_files[-1], errors='replace') as f:
+                cands = [l.rstrip() for l in f if l.lstrip().startswith('- ')]
+            add('> 源：%s（%d 条候选）' % (os.path.basename(distill_files[-1]), len(cands)))
+            add('')
+            for l in cands[:15]:
+                add(l)
+        except OSError:
+            add('（最新 distill 文件读取失败）')
+    else:
+        add('（暂无——提炼器 1.48.0 起、Stop 节流产出，需新数据积累）')
+    add('')
+
     # ---------- §6 口径备忘 ----------
     add('## §6 口径备忘')
     add('')
@@ -785,6 +952,9 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     add('- 率值只是信号：处置永远回到 description 两段式边界（该触发/不该触发）与人工确认，不自动改。')
     add('- 上下文水位（§5）：水位 = turn 行 ctx= 字段（末次响应瞬时上下文，1.17.0 起采集）——turn 的 in/cache 字段是逐响应求和（多请求 turn 放大 N 倍），不能当瞬时上下文用；会话水位 = max(ctx)；45%~55% 经验警戒线只对窗口已知模型（claude 系：含 [1m] 记 1M、否则 200K）判占比，窗口未知模型只列绝对值不判 %；ctx 理论 ≤ 窗口，超窗 = usage 翻译口径存疑。')
     add('- harness 快照（§5C，1.47.0+）：session-start `harness=` 键（r:=常驻 AGENTS.md/CLAUDE.md/`.claude/rules/*.md`；s:=项目 skills 潜在体积）；字节数取窗口内最大值（保守）；累计暴露=字节×出现会话数（常驻资产每会话进上下文的近似口径）；跨工具文件（`.cursor` 等）不进 Claude 会话成本账，不在本节。')
+    add('- 全工具采集（1.48.0+）：PostToolUse 不设 matcher——Bash 落 bash-post（err + 命令截断 160 字）、其余非编辑工具落 tool-post、edit-post 附 err=；err 从 tool_response 尽力判定（判不出记 -，不进失败分母）；明细库 detail-<YYYYMM>.jsonl 全记录 prompt 明文与完整工具输入（AINMM_OBS_FULL=false 退回纯聚合），报告只出聚合指标。')
+    add('- 产出归因（§5D/§5A commit 列，1.48.0+）：head= 是采集时点的 git 短 sha（非仓/失败记 -）；会话/任务产出 = start..end 区间 commit（现场 git 查询，仓库失联记 -；区间含同期其他会话的 commit，非纯本会话产出）。')
+    add('- 模式候选（§5E）：obs-distill（Stop 触发、节流 1h、AINMM_OBS_ENABLED 关则停）三类统计候选——命令反复失败 ≥3 / 固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次；语义分析默认关（AINMM_OBS_SEMANTIC=1 开，haiku 单提示）；候选不自动落盘。')
     add('')
     add('## §7 反馈建议')
     add('')

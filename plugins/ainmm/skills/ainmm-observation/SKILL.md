@@ -15,8 +15,10 @@ user-invocable: true
 观测对象是**插件库的 skill 体系**（nexusops-plugins），不是某个项目。三件套：
 
 - **采集（两层，同写一台账）**：
-  - **settings hook 快照**（`hooks/hooks.json` → `scripts/obs-capture.py`，stdin 模式）：skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具）+ 编辑文件 + prompt 领域意图分桶（本地关键词匹配 obs-domains.json，只落 domain 名不落明文）+ 会话插件快照（死 skill 真分母）。
+  - **settings hook 快照**（`hooks/hooks.json` → `scripts/obs-capture.py`，stdin 模式）：skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具）+ **全工具 PostToolUse**（1.48.0 起不设 matcher——Bash 落 bash-post、其余非编辑工具落 tool-post，均附 err 尽力判定）+ prompt 领域意图分桶（聚合行只落摘要与 domain）+ 会话插件快照（死 skill 真分母）+ **head= git 快照**（session-start/stop/task 边界——产出归因原料）。
+  - **全记录明细库**（1.48.0 起，同进程写）：`detail-<YYYYMM>.jsonl` 按月分文件——prompt 明文 + 完整工具输入（Bash 命令与 description、Edit/Write 的 old/new 等）+ err 标记 + 响应截断摘录（≤2000 字）。行为序列模式挖掘、失败归因、意图回查用明细库；**报告仍只出聚合指标**。`AINMM_OBS_FULL=false` 退回纯聚合。
   - **mod 进程内补采**（`hooks/register.ts`，Claude Code v2.1.287+，旧版静默忽略）：skill **真实展开**（skill.prompt，含 src/plugin 来源）、agent **真实启动**（agent.spawn，deny 不记）与 offer（死 agent 分母）、**每 turn token 用量**（turn.complete，in/out/cache 读写 + 模型 + 时长，子代理经 agentId 归型）与**瞬时上下文水位**（turn.step 逐请求在内存记末次响应 ctx，turn.complete 落行附 ctx= 字段——turn 的 in/cache 字段是逐响应求和，算不出瞬时水位）。经 `obs-capture.py --append` 写同一台账（单写入口：轮转/权限/开关复用）。
+  - **模式提炼器**（1.48.0 起，Stop 触发）：`scripts/obs-distill.py` 节流 1h 扫近 24h 台账，确定性统计三类候选（命令反复失败 ≥3 / 固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次）落 `distill-<YYYY-MM-DD>.md`，报告 §5E 呈现——只产候选不落记忆/规则。
   - 双记去重：**mod 事件优先、快照兜底**——同会话有 mod 行时快照行不计为另一次消费（obs-report.py 钉死口径）。
 - **计算**：`scripts/obs-report.py` 把指标口径钉死（join/去重/分桶/样本底线），两次运行同窗口同台账数字必然一致。
 - **解释**：本 skill 读脚本输出，补写 §6 反馈建议——模型不即兴算数。
@@ -41,7 +43,7 @@ user-invocable: true
 
 ## 红线
 
-- **数据隐私**：只出聚合指标 + 文件路径；prompt 只有领域分桶与摘要，**不输出任何 prompt 明文/代码内容**；台账/报告都在 `~/.claude/` 下不进任何 git。
+- **报告口径**：只出聚合指标 + 文件路径，报告**不输出 prompt 明文/代码内容**（明细库 1.48.0 起全记录，仅本地按需查询、不进任何 git，报告不引用其明文）；台账/报告都在 `~/.claude/` 下不进任何 git。
 - **不归因个人**：只讲机制/指标；漏触发/过度触发是候选信号不是定罪，处置前与用户确认，不自动改。
 - **不手算指标**：数字只出自 obs-report.py（可复现），模型只做解释。
 
@@ -124,6 +126,8 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 | **Token 成本（§5）** | 每 turn token（in/out/cache 读写）按归属（主循环/agent 类型）、模型、会话聚合 | mod turn 行 | 成本大头定位（哪个 agent/模型贵）、编排开销评估；只有 mod 会话，快照会话不在分母 |
 | **上下文水位（§5）** | 会话峰值 = max(turn 行 `ctx=`)——末次响应瞬时上下文（1.17.0 起采集），窗口已知模型（claude 系）对近似窗口（含 [1m] 记 1M，否则 200K）判占比 | mod turn 行 ctx= 字段 | 45%~55% 经验警戒线：超线会话是「该开会话/该压缩」候选信号，非硬阈值；窗口未知模型只列绝对值不判 %；无 ctx 的旧行（1.17.0 前/零响应）不进水位；只有 mod 会话在分母 |
 | **Harness 常驻成本（§5C）** | r:=常驻资产（AGENTS.md/CLAUDE.md/`.claude/rules/*.md`）累计暴露 = 窗口内最大字节 × 出现会话数；s:=项目 skills 潜在体积（触发才进上下文） | session-start harness= 键（1.47.0 起） | 高累计暴露 + §2/§3 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选（rules 无真 A/B 走代理信号，处置需用户确认）；旧会话无此键不出分母 |
+| **产出归因（§5D，1.48.0+）** | 会话产出 = head 快照对的 `git log start..end` 区间 commit（现场查询）；任务级看 §5A commit 列 | session-start/stop/task 行 head= | 回答「token 烧出了哪些 commit」；区间含同期其他会话 commit 非纯本会话产出；有编辑无 head 变化 = 未提交/仅探索线索 |
+| **工具失败与模式候选（§5E，1.48.0+）** | 工具 err= 聚合（bash-post/tool-post/edit-post）+ obs-distill 三类统计候选（命令反复失败 ≥3 / 固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次） | err= 字段 + distill-<日期>.md | 错误重复基线（调优前后可对比）；err=- 不进失败分母；候选不自动落盘，确认走既有升维判据 |
 
 - 意图分桶表 `scripts/obs-domains.json`：domain → {skill 前缀, 关键词, 相关扩展名}。ASCII 关键词做词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。**扩充插件库时同步维护**；宁可漏报不可误报。
 - 上下文水位阈值 45%~55% 是外部经验口径（不是定理）——近似窗口、未计系统提示差异，随自观测数据校准。首版「turn 求和 ÷ 窗口」口径的翻车与修正见 §0.3。
@@ -135,15 +139,17 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 
 settings hook 注册在 `plugins/ainmm/hooks/hooks.json` 的 `hooks` 键（plugin 级，装了 ainmm 的项目自动生效，项目侧零配置）；mod 注册在同文件 `modules` 键（`hooks/register.ts`，Claude Code v2.1.287+，旧版静默忽略——`modules` 与 `hooks` 可共存）：
 
-| 事件（hook） | 台账 event | 载荷（脱敏） |
+| 事件（hook） | 台账 event | 载荷（聚合行） |
 | --- | --- | --- |
-| `SessionStart` | `session-start` | source ｜ host=主机名 ｜ **plugins=活跃插件快照 name@ver**（user 级 + projectPath 匹配 cwd 的 project 级，读 installed_plugins.json）｜ **harness=项目 harness 清单快照**（r:常驻资产 AGENTS.md/CLAUDE.md/`.claude/rules/*.md` 字节、s:项目 skills 潜在字节；1.47.0 起，只记文件名与字节不记内容；跨工具文件 `.cursor` 等不进 Claude 会话成本账不记——发现式盘点归 `/ainmm:eval`） |
-| `UserPromptSubmit` | `prompt` | sha256 摘要 + 长度 ｜ **dom=领域分桶**（本地按 obs-domains.json 匹配，≤4 个，只落 domain 名） |
+| `SessionStart` | `session-start` | source ｜ host=主机名 ｜ **plugins=活跃插件快照 name@ver**（user 级 + projectPath 匹配 cwd 的 project 级，读 installed_plugins.json）｜ **harness=项目 harness 清单快照**（r:常驻资产 AGENTS.md/CLAUDE.md/`.claude/rules/*.md` 字节、s:项目 skills 潜在字节；1.47.0 起，只记文件名与字节不记内容；跨工具文件 `.cursor` 等不进 Claude 会话成本账不记——发现式盘点归 `/ainmm:eval`）｜ **head=git 短 sha**（1.48.0 起，非仓记 -） |
+| `UserPromptSubmit` | `prompt` | sha256 摘要 + 长度 ｜ **dom=领域分桶**（本地按 obs-domains.json 匹配，≤4 个，只落 domain 名；**明文进明细库**，聚合行不落） |
 | `PreToolUse`（`Skill`） | `skill` | skill 全名，不记参数（快照口径，被 mod 行遮蔽时兜底） |
 | `PreToolUse`（`Agent\|Task`） | `agent` | subagent_type（调度快照，被 mod 行遮蔽时兜底） |
-| `PostToolUse`（`Edit\|Write\|NotebookEdit\|MultiEdit`） | `edit-post` | 工具名 + 目标文件路径（编辑成功） |
-| `PostToolUse`（`Read`） | `skill-read` | `plugin:skill`（仅当路径命中 skills/ 目录；与已装插件名比对定位 plugin，定位不到落裸 skill 名） |
-| `Stop` / `PreCompact` | `stop` / `compact` | 回合结束 / 压缩 trigger |
+| `PostToolUse`（`Edit\|Write\|NotebookEdit\|MultiEdit`） | `edit-post` | 工具名 + 目标文件路径 ｜ err=0/1/-（1.48.0 起） |
+| `PostToolUse`（`Bash`） | `bash-post` | err= ｜ 命令截断 160 字（1.48.0 起；命令与 description 全文在明细库） |
+| `PostToolUse`（其余全部工具，1.48.0 起不设 matcher） | `tool-post` | 工具名 ｜ err=0/1/-（尽力判定，判不出记 -） |
+| `PostToolUse`（`Read`） | `skill-read` | `plugin:skill`（仅当路径命中 skills/ 目录；与已装插件名比对定位 plugin，定位不到落裸 skill 名；非 skill 目录的 Read 落 tool-post） |
+| `Stop` / `PreCompact` | `stop` / `compact` | head=git 短 sha（1.48.0 起）/ 压缩 trigger |
 
 mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一台账——mod 经 `$.process.run` 调 `obs-capture.py --append`，**台账单写入口**：轮转/权限/开关检查都在 python 侧，`$.fs.write` 是整文件替换不可用）：
 
@@ -156,17 +162,19 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷...`。**台账比会话转录活得久**（转录默认 30 天清理、项目转录目录会消失）——所以快照/意图在采集时落全，历史追溯只依赖台账自身。
 
-**运维**：目录 700 / 文件 600；超 10MB 轮转切 `events.log.1`（保留一代）；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件）obs-report.py 自动容错，不进新指标分母。
+**运维**：目录 700 / 文件 600；超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档（1.48.0 起废弃 `.1` 单代覆盖，历史不丢）；明细库 detail-<YYYYMM>.jsonl 天然按月分文件；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_FULL=false` 只关全记录明细库（退回纯聚合）、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件 / 1.48 前无 bash-post·tool-post·err·head）obs-report.py 自动容错，不进新指标分母。
 
-**已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比。
+**已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比；err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
 
 > 历史注记：v0.10 曾用 per-project 脚手架（无法跨项目聚合，0.11 废弃）；v0.10 bash heredoc 吞 stdin 致日志恒空（0.12 起纯 Python 单文件，stdin 直读）；v0.11.1 撤 PreToolUse(Edit)（同步阻塞，每次编辑 ~160ms python 冷启动）。
 
-### 数据隐私红线（采集即责任）
+### 记录边界（1.48.0 全记录裁定，采集即责任）
 
-- **只记聚合字段**（skill 名/工具名/文件路径/prompt 摘要/**领域分桶**/cwd），**不记 prompt 明文/代码内容/敏感字段**。领域分桶是本地关键词匹配后的一次性标签，不可还原原文。
-- 台账与报告都在 `~/.claude/` 下（目录 700/文件 600），**不进任何 git**。
-- 报告只出聚合指标 + 文件路径；处置建议需用户确认，不自动改。
+- **两层记录**：聚合台账 events.log（口径兼容历史报告）+ 全记录明细库 detail-<YYYYMM>.jsonl（prompt 明文 + 完整工具输入 + err 标记；工具响应只落 ≤2000 字截断摘录，不整份复制文件内容）。
+- **本地边界不变**：台账/明细库/报告都在 `~/.claude/` 下（目录 700/文件 600），**不进任何 git、不上传**。
+- **报告只出聚合指标 + 文件路径**——明细库仅按需人工查询（失败归因/意图回查），报告与建议不引用明文。
+- `AINMM_OBS_FULL=false` 退回纯聚合口径（1.47 及之前的行为）。
+- 处置建议需用户确认，不自动改。
 
 ## 4. 观测报告（obs-report.py 生成 §0-§6，模型补建议段）
 
@@ -174,7 +182,7 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--out FILE]
 ```
 
-分段语义：§0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）→ §1 消费总览（含 agent offer/启动分母表）→ §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）→ §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）→ §6 口径备忘（含 mod 优先快照兜底去重）→ §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
+分段语义：§0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）→ §1 消费总览（含 agent offer/启动分母表）→ §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）→ §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）→ §5D 会话产出归因（head 区间 commit，1.48.0 起）→ §5E 工具失败与模式候选（err 聚合 + distill 候选，1.48.0 起）→ §6 口径备忘（含 mod 优先快照兜底去重）→ §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
 
 **原则：敢于摊开数据。** 漏触发多、死 skill 多、过度触发——这些「不健康」指标比「用了多少次」更有价值，因为它们暴露问题。月度复盘的 90% 价值在问题里。
 
@@ -184,6 +192,7 @@ python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 2
 
 - 调 skill **description**（按 §6 两段式边界写法）——漏触发补触发词（§3），过度触发收紧边界段（§4）。
 - **合并/下线死 skill**（§2，先排除近期才装/场景少见）。
+- **确认 §5E 模式候选**：反复失败命令 → 修环境/前置检查进 PREREQUISITES；固化线索 → 按升维判据（≥3 次）固化 hook/skill；工具异常率 → 核对使用姿势或环境。候选不自动落盘，确认走既有判据。
 - 调**反模式分级**（P0/P1/P2 上下挪）——过严降使用率，过松漏拦截。
 - 调优后 `plugin.json` + `marketplace.json` 版本同步、push、重启 Claude Code 生效。**下个观测窗验证**：§3 该领域的零触发会话数应下降——这就是差分信号闭环。
 
@@ -216,7 +225,7 @@ skill description 是「70% 的工作」——难的不是内容，是让 agent 
 - [ ] 一切数字出自 obs-report.py（未手算）；窗口与样本底线如实标注。
 - [ ] §0 声明了数据覆盖（快照/意图/**mod** 覆盖率）与局限（子代理未验证、意图是关键词近似、token 只有 mod 会话）。
 - [ ] 标「样本不足」的行没有下结论；死 skill 先排除了「近期才装/场景少见」。
-- [ ] 未输出任何 prompt 明文/代码内容；只出聚合指标 + 文件路径。
+- [ ] 报告未输出 prompt 明文/代码内容（明细库仅本地按需查询，报告不引用）；只出聚合指标 + 文件路径。
 - [ ] 不归因个人（只讲机制/指标）；漏触发/过度触发表述为候选信号。
 - [ ] 建议可执行（具体到调哪个 description/哪个 skill 怎么处置），每条标依据指标行 + 「需用户确认」。
 - [ ] 报告落 `~/.claude/observation/reports/`，未进任何 git。

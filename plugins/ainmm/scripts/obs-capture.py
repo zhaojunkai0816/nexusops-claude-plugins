@@ -1,30 +1,42 @@
 #!/usr/bin/env python3
-"""ainmm 观测采集 hook v2（插件级 → 全局台账），纯 Python 单文件。
+"""ainmm 观测采集 hook v3（插件级 → 全局台账 + 全记录明细库），纯 Python 单文件。
 
 架构：观测对象是「插件库的 skill 体系」（nexusops-plugins），不是某个项目——插件装到哪，
 本 hook 就在哪个项目生效，数据统一追加到全局台账 ~/.claude/observation/events.log，
 跨项目聚合后供 ainmm:ainmm-observation 出插件库维护视角的报告（obs-report.py 确定性算指标）。
 
+两层记录（v3，1.48.0）：
+  1) 聚合台账 events.log——单行聚合口径（历史兼容，报告主数据源）；
+  2) 全记录明细库 detail-<YYYYMM>.jsonl——prompt 明文 + 完整工具输入（Bash 命令与
+     description、Edit/Write 的 old/new 等）+ err 标记 + 响应截断摘录（≤2000 字），按月分
+     文件；行为序列模式挖掘、失败归因、意图回查用明细库，聚合指标仍走 events.log。
+     AINMM_OBS_FULL=false 退回纯聚合（明细库停写）。
+
 台账行格式：`时间戳 | event | sid(8位) | cwd | 载荷...`（载荷以 ' | ' 分列）。
 台账比会话转录活得久（转录默认 30 天清理）——所以快照/意图分桶等上下文**在采集时落全**，
 历史追溯只依赖台账自身，不依赖转录存在。
 
-事件与载荷（v2，0.14.0；v1.6.0 起 mod 事件并入同一台账）：
-  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...> | harness=<r:文件:字节,s:...>
+事件与载荷（聚合台账；v1.6.0 起 mod 事件并入同一台账）：
+  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...> | harness=<r:文件:字节,s:...> | head=<git 短 sha 或 ->
       —— plugins 从 ~/.claude/plugins/installed_plugins.json 读 user 级 + projectPath
          匹配当前 cwd 的 project 级（死 skill 指标的真分母）；读不到记 ?
       —— harness 是 Claude 会话真实加载的项目上下文资产清单（1.47.0 起，供 /ainmm:eval
          与 §5C 常驻成本榜）：r:=常驻（AGENTS.md/CLAUDE.md/.claude/rules/*.md，每会话
          无条件进上下文）、s:=按需（项目 .claude/skills/*/SKILL.md）；只记文件名与字节
          不记内容；跨工具文件（.cursor 等）不进 Claude 会话成本账，不在此记
+      —— head 是会话起点 git 短 sha（非 git 仓/查询失败记 -），与 stop 的 head 配对即
+         会话产出区间（报告 §5D 产出归因，1.48.0 起）
   prompt | sha256:<16位摘要> | len=N | dom=<domain,...>
-      —— dom 是 prompt 在本地按 obs-domains.json 关键词匹配出的**领域分桶**（≤4 个），
-         只落 domain 名不落明文（隐私红线不变，但补回「意图」信号——漏触发指标的依据）
+      —— dom 是 prompt 在本地按 obs-domains.json 关键词匹配出的**领域分桶**（≤4 个）；
+         明文进明细库（1.48.0 起），聚合行仍只落摘要与分桶（兼容历史口径）
   skill | <skill 全名，插件:skill>          （Skill 工具触发）
   agent | <subagent_type>                   （Agent/Task 工具调度——agile-dev 编排路径的消费形态）
   skill-read | <plugin:skill 或 skill>      （Read 直读了某 skill 目录下文件——references 消费/绕过 Skill 工具的信号）
-  edit-post | <tool> | <文件路径>           （Edit/Write/NotebookEdit/MultiEdit 编辑成功）
-  stop | （回合结束）     compact | trigger
+  edit-post | <tool> | <文件路径> | err=<0|1|->    （Edit/Write/NotebookEdit/MultiEdit；err 从 tool_response 尽力判定，判不出记 -）
+  bash-post | err=<0|1|-> | <命令截断160字符>       （Bash 调用——命令与 description 全文进明细库）
+  tool-post | <工具名> | err=<0|1|->               （其余工具通用采集行——工具分布/失败率口径，1.48.0 起全工具）
+  stop | head=<git 短 sha 或 ->              （回合结束；head 与 session-start 配对算会话产出）
+  compact | trigger
   mod 进程内事件（v1.6.0，hooks/register.ts 经 process.run 以 --append 模式调起本脚本）：
   skill-prompt | <skill 全名> | src=<source> | plugin=<pluginName>
       —— skill 真实展开（settings hook 只能看 Skill 工具调用快照；展开含自动加载等路径）；
@@ -35,30 +47,44 @@
       —— 每 turn token 用量（turn.complete 的 e.usage：逐响应求和 + 最后模型）；agent=-
          主循环，其余为 subagent 类型（agentId 经 agent-spawn 映射归型）；无 usage 不落行；
          会话有活跃任务（v1.11.0 起任务台账）时行尾追加 task=<活跃任务id>，无则不加
-  task-start | task=<id> | desc=<一句话> | src=delivery|auto | sid_full=<完整会话id>
-      —— 任务开始（v1.11.0 起项目任务台账）：src=delivery 交付链 marker 显式注册 /
-         src=auto mod 兜底（agent.spawn 时无活跃任务）；sid_full 供报告侧精确回查原会话
-  task-end | task=<id> | src=delivery
-      —— 任务结项（v1.11.0 起，交付链 marker 显式；无 end 的任务由报告侧推导状态）
-  （历史格式兼容：旧 session-start 无 host=/plugins=、旧 prompt 无 dom=、旧 turn 无 task=，
-  obs-report.py 自动容错）
+  task-start | task=<id> | desc=<一句话> | src=delivery|auto | sid_full=<完整会话id> | head=<git 短 sha 或 ->
+  task-end | task=<id> | src=delivery | head=<git 短 sha 或 ->
+      —— 任务台账（v1.11.0）：src=delivery 交付链 marker 显式注册 / src=auto mod 兜底；
+         sid_full 供报告侧精确回查原会话；head 由本脚本按 argv cwd 现查 git 补记
+         （mod 侧零改动）——任务级产出区间（报告 §5A commit 列，1.48.0 起）
+  （历史格式兼容：旧 session-start 无 host=/plugins=/head=、旧 prompt 无 dom=、旧 turn 无
+  task=、旧 edit-post 无 err=、1.48.0 前无 bash-post/tool-post 行，obs-report.py 自动容错）
+
+PostToolUse 采集面（1.48.0 起全工具）：hooks.json 不设 matcher——所有工具的 PostToolUse
+都进本脚本；已知形态落专属行（edit-post / bash-post / skill-read），其余落通用 tool-post
+行。PreToolUse 仍只挂 Skill|Agent|Task（消费形态快照），失败/结果信号统一在 post 侧取。
 
 两种入口：
-  stdin 模式（settings hook）：hook payload JSON 从 stdin 读，_build_line 提取。
+  stdin 模式（settings hook）：hook payload JSON 从 stdin 读，_build_line 提取聚合行、
+      _write_detail 落明细库。
   --append 模式（mod）：argv = [etype, sid, cwd, 载荷...]，仅限 mod 事件白名单，
       与 stdin 模式共用 _prepare_log（轮转/权限）与开关检查——**台账单写入口**。
 
 关闭开关（userConfig 面板——settings hook 进程环境注入 CLAUDE_PLUGIN_OPTION_*；
 mod 侧由 register.ts 读 options 自行把关，--append 模式同读注入的 CLAUDE_PLUGIN_OPTION_*）：
   AINMM_OBS_ENABLED=false      全局关闭（默认开）
+  AINMM_OBS_FULL=false         关闭全记录明细库（默认开）——退回纯聚合口径
   AINMM_OBS_TRACK_READS=false  关闭 Read 采集（默认开）——PostToolUse(Read) 每次 Read 都拉起
       本进程做路径过滤，虽异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标。
 
-红线：全程静默退出码 0，不阻塞 Claude、不弹 stderr；只记聚合字段（skill 名/工具名/文件路径/
-prompt sha256 摘要 + 领域分桶 + cwd），不记 prompt 明文、不记代码内容——采集即责任。
+记录边界（1.48.0 全记录裁定）：聚合台账与明细库都在 ~/.claude/observation/ 本地（目录
+700/文件 600，月分文件归档不删），**不进任何 git、不上传**；明细库含 prompt 明文与完整
+工具输入（采集即责任）；工具响应只落截断摘录（≤2000 字），不整份复制文件内容。全程静默
+退出码 0，不阻塞 Claude、不弹 stderr。
 
-已知局限（写进报告局限声明）：子代理（subagent）内部的 Skill 调用与 Read 是否触发 plugin hook
-未经验证——agile-dev 编排靠主会话的 agent 事件兜底可见；skill-read 只覆盖主会话 Read。
+轮转（1.48.0 起月分片归档）：events.log 超 10MB 时原子改名 .rotating、内容并入当月
+events-<YYYYMM>.log（已存在则追加）、主文件清空续写——历史不再被下一代覆盖（旧 .1 单代
+覆盖轮转废弃，历史 .1 文件照常可读；崩溃残留的 .rotating 文件报告侧 glob 同样并读）。
+明细库天然按月分文件，无轮转。
+
+已知局限（写进报告局限声明）：子代理（subagent）内部的 Skill 调用与 Read 是否触发 plugin
+hook 未经验证——agile-dev 编排靠主会话的 agent 事件兜底可见；skill-read 只覆盖主会话
+Read；err 判定是 tool_response 形状的尽力解析（判不出记 -，不猜）。
 
 历史注记（v0.10.0 教训）：旧 bash 实现里 `python3 - <<'PY'` 的 heredoc 会占住 python 的 stdin，
 hook 事件 JSON 丢失 → 日志恒空。纯 Python 单文件后 hook payload 直接从 sys.stdin 读，该陷阱
@@ -69,12 +95,14 @@ import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 import time
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DOMAINS_FILE = os.path.join(SCRIPT_DIR, 'obs-domains.json')
 MOD_EVENTS = ('skill-prompt', 'agent-spawn', 'agent-offer', 'turn', 'task-start', 'task-end')
+RESP_TRUNC = 2000  # 明细库工具响应摘录上限（不整份复制文件内容）
 _WORD_CHARS = set('abcdefghijklmnopqrstuvwxyz0123456789_')
 
 
@@ -92,17 +120,94 @@ def _env_flag(name, default):
 
 
 def _prepare_log():
-    """建目录（700）+ 轮转（>10MB 切 .1）。返回台账路径，失败返回 None。"""
+    """建目录（700）+ 轮转（>10MB 原子改名后并入当月 events-<YYYYMM>.log 归档，主文件清空
+    续写）。月分片保留全部历史（1.48.0 起废弃 .1 单代覆盖）；崩溃残留的 .rotating 文件
+    报告侧 glob 照常并读，不丢数据。返回台账路径，失败返回 None。"""
     obs_dir = os.path.join(os.path.expanduser('~'), '.claude', 'observation')
     log = os.path.join(obs_dir, 'events.log')
     os.makedirs(obs_dir, exist_ok=True)
     os.chmod(obs_dir, 0o700)
     try:
         if os.path.getsize(log) > 10 * 1024 * 1024:
-            os.replace(log, log + '.1')
+            tmp = log + '.rotating'
+            os.replace(log, tmp)  # 原子腾空主文件，并发写不丢
+            monthly = os.path.join(obs_dir, 'events-%s.log' % time.strftime('%Y%m'))
+            fd = os.open(monthly, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            try:
+                with open(tmp, 'rb') as f:
+                    while True:
+                        chunk = f.read(1 << 20)
+                        if not chunk:
+                            break
+                        os.write(fd, chunk)
+            finally:
+                os.close(fd)
+            os.remove(tmp)
     except OSError:
-        pass  # 台账还不存在等，正常
+        pass  # 台账还不存在/竞态等，正常
     return log
+
+
+def _git_head(cwd):
+    """cwd 的 git 短 sha（产出归因用，1.48.0）；非 git 仓/失败记 -，绝不抛错。"""
+    if not cwd or not os.path.isdir(cwd):
+        return '-'
+    try:
+        out = subprocess.run(['git', '-C', cwd, 'rev-parse', '--short', 'HEAD'],
+                             capture_output=True, text=True, timeout=2)
+        if out.returncode == 0:
+            return out.stdout.strip()[:12] or '-'
+    except Exception:
+        pass
+    return '-'
+
+
+def _tool_err(data):
+    """PostToolUse 失败标记（尽力判定）：tool_response 里 is_error/isError/error/interrupted
+    等键取真值；键存在但为假值记 0；形状未知/缺失记 '-'，不猜（不进失败分母）。"""
+    tr = data.get('tool_response')
+    if not isinstance(tr, dict):
+        return '-'
+    for key in ('is_error', 'isError', 'error', 'interrupted'):
+        v = tr.get(key)
+        if v:
+            return '1'
+    if any(k in tr for k in ('is_error', 'isError', 'error', 'interrupted')):
+        return '0'
+    return '-'
+
+
+def _trunc(text, n):
+    text = str(text)
+    return text if len(text) <= n else text[:n] + '…(+%d字符)' % (len(text) - n)
+
+
+def _write_detail(data):
+    """全记录明细库（1.48.0）：prompt 明文 / 完整工具输入 / err / 响应截断摘录 →
+    detail-<YYYYMM>.jsonl（按月分文件，0600）。调用方已过 AINMM_OBS_FULL 开关。"""
+    ev = data.get('hook_event_name', '')
+    rec = {'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
+           'sid': (data.get('session_id') or '')[:8],
+           'cwd': data.get('cwd') or '',
+           'event': {'UserPromptSubmit': 'prompt', 'PostToolUse': 'tool-post'}.get(ev, ev)}
+    if ev == 'UserPromptSubmit':
+        rec['prompt'] = data.get('prompt') or ''
+    elif ev == 'PostToolUse':
+        rec['tool'] = data.get('tool_name', '')
+        rec['input'] = data.get('tool_input') or {}
+        rec['err'] = _tool_err(data)
+        tr = data.get('tool_response')
+        if isinstance(tr, dict):
+            tr = {k: tr[k] for k in ('stdout', 'stderr', 'error', 'type', 'content') if k in tr}
+        rec['resp'] = _trunc(json.dumps(tr, ensure_ascii=False), RESP_TRUNC) if tr is not None else ''
+    else:
+        return
+    obs_dir = os.path.join(os.path.expanduser('~'), '.claude', 'observation')
+    os.makedirs(obs_dir, exist_ok=True)
+    path = os.path.join(obs_dir, 'detail-%s.jsonl' % time.strftime('%Y%m'))
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, 'a') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + '\n')
 
 
 def _kw_hit(text, kw):
@@ -244,16 +349,20 @@ def _build_line(data):
             return None
         # PostToolUse
         if tool in ('Edit', 'Write', 'NotebookEdit', 'MultiEdit'):
-            # 只记目标文件路径，不记内容（PostToolUse 即编辑成功）
+            # 记目标文件路径与结果标记（old/new 全文在明细库）
             path = ti.get('file_path') or ti.get('notebook_path') or ''
-            return line('edit-post', tool, path)
+            return line('edit-post', tool, path, 'err=' + _tool_err(data))
+        if tool == 'Bash':
+            # 命令截断进聚合行（description/全文在明细库）
+            cmd = _sanitize(_trunc(ti.get('command') or '', 160))
+            return line('bash-post', 'err=' + _tool_err(data), cmd)
         if tool == 'Read':
             path = ti.get('file_path') or ''
             if '/skills/' not in path.replace('\\', '/'):
-                return None
+                return line('tool-post', tool, 'err=' + _tool_err(data))
             name = _skill_from_path(path, _known_plugins())
-            return line('skill-read', name) if name else None
-        return None
+            return line('skill-read', name) if name else line('tool-post', tool, 'err=' + _tool_err(data))
+        return line('tool-post', tool, 'err=' + _tool_err(data))
     if ev == 'UserPromptSubmit':
         prompt = data.get('prompt', '')
         # 隐私：只记 sha256 摘要 + 长度 + 领域分桶，不记明文
@@ -267,9 +376,9 @@ def _build_line(data):
             host = '?'
         return line('session-start', data.get('source', ''),
                     'host=' + host, 'plugins=' + _active_plugins(cwd),
-                    'harness=' + _harness_snapshot(cwd))
+                    'harness=' + _harness_snapshot(cwd), 'head=' + _git_head(cwd))
     if ev == 'Stop':
-        return line('stop')
+        return line('stop', 'head=' + _git_head(cwd))
     if ev == 'PreCompact':
         return line('compact', data.get('trigger', ''))
     return None
@@ -286,6 +395,9 @@ def append_mod_line(argv):
     sid = _sanitize(argv[1])[:8]
     cwd = _sanitize(argv[2])
     parts = [_sanitize(p) for p in argv[3:]]
+    if etype in ('task-start', 'task-end'):
+        # 任务级产出区间锚点（mod 侧零改动，此处按 cwd 现查 git 补记）
+        parts.append('head=' + _git_head(cwd))
     ts = time.strftime('%Y-%m-%d %H:%M:%S')
     line = '%s | %s | %s | %s' % (ts, etype, sid, cwd)
     if parts:
@@ -325,6 +437,8 @@ def main():
         return
     if not track_reads and data.get('tool_name') == 'Read':
         return
+    if _env_flag('AINMM_OBS_FULL', True) and data.get('hook_event_name') in ('UserPromptSubmit', 'PostToolUse'):
+        _write_detail(data)
     out = _build_line(data)
     if not out:
         return
