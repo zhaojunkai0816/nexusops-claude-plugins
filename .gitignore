@@ -37,6 +37,8 @@ plugins/lucide-icons/skills/lucide-icons/cache/
 .plugins-cache.json
 # plugin eval 运行产物(官方约定不进 git)
 plugins/*/evals/results/
+# plugin eval 历史跑批归档(按插件分目录,本地数据不进 git)
+.claude/eval/
 
 # 旧版 Python hook 的状态文件残留(状态文件方案已废弃,hook 只走 stdout/退出码)
 .claude/hook-status/
