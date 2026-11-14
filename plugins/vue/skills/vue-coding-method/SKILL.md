@@ -1,6 +1,6 @@
 ---
 name: vue-coding-method
-description: Vue 前端编码通用方法论：组合式 API 组件写法、目录组织（views/ 页面 + 顶层共享）、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables 时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: Vue 前端编码通用方法论：组合式 API 组件写法、目录组织（views/ 页面 + 顶层共享）、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables、组件可测试性（data-testid）时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
 paths:
   - "**/*.vue"
@@ -38,6 +38,7 @@ src/
 - **派生用 computed，副作用用 watch**：能从响应式状态算出来的值用 `computed`，不 watch 后赋值再存 ref（派生状态复制进 ref 会脱同步）。
 - **组件通信**：props down / emits up；深层共享用 provide/inject 或状态库，**禁逐层透传（props drilling）**。
 - **复杂交互组件**（表单/表格/弹窗）的取舍同通用方法论：校验时机、提交防重复、打开/关闭状态、数据回填、未保存离开二次确认；组件库表单 API 按项目既有用法。**二次确认/破坏性操作/离开拦截一律用组件库 Dialog/MessageBox**（Element Plus `ElMessageBox.confirm` 等），**禁 `window.confirm/alert/prompt`**——原生弹窗不可主题化、与设计系统割裂。
+- **可测试性锚点（data-testid）**：业务组件的关键交互元素（表单控件、表格行、弹窗按钮、自定义交互控件）按需加 `data-testid`，命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位；语义定位（role / aria-label）可用时优先语义，二者皆缺时测试只能退化用脆弱选择器。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
 - **SFC 区块/script 内组织顺序、命名约定**（组件 PascalCase 多词 / composable `use` 前缀 / 目录参考骨架 / 路由组织 / ESLint 基线 / 注释三层粒度）查 [`vue:vue-standards`](../vue-standards/SKILL.md)。
 
 ## 三、状态管理

@@ -1,6 +1,6 @@
 ---
 name: react-coding-method
-description: React 前端编码通用方法论：目录组织（pages/ 页面 + 顶层共享）、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、pages 目录、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则 时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。 不要用于：组件组合模式（查 vercel-composition-patterns:composition-patterns）、性能优化（查 vercel-react-best-practices:react-best-practices）、UI/UX 设计与设计知识（查 ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: React 前端编码通用方法论：目录组织（pages/ 页面 + 顶层共享）、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、pages 目录、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则、组件可测试性（data-testid）时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。 不要用于：组件组合模式（查 vercel-composition-patterns:composition-patterns）、性能优化（查 vercel-react-best-practices:react-best-practices）、UI/UX 设计与设计知识（查 ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
 user-invocable: false
 paths:
   - "**/*.tsx"
@@ -38,6 +38,7 @@ src/
 - **表单**：受控/非受控选择、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）。组件库的表单 API（如 antd Form / react-hook-form）按项目既有用法。
 - **表格**：列宽/固定列/横滚的取舍按项目表格组件（若有）既有模式——Grep 项目现有列表页怎么写列宽、固定列，照办。不假设项目用某表格库。
 - **弹窗/抽屉**：打开/关闭状态、数据回填、未保存离开二次确认。**二次确认/破坏性操作/离开拦截一律用组件库 Dialog/AlertDialog**（shadcn `AlertDialog`；antd `Modal.confirm` 经 `<App>` bridge）；**禁 `window.confirm/alert/prompt`**——原生弹窗不可主题化、与设计系统割裂，且按钮文案不可定制。
+- **可测试性锚点（data-testid）**：业务组件的关键交互元素（表单控件、表格行、弹窗按钮、自定义交互控件）按需加 `data-testid`，命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位；语义定位（role / aria-label）可用时优先语义，二者皆缺时测试只能退化用脆弱选择器。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
 - **状态流转**：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
 ## 三、状态管理
