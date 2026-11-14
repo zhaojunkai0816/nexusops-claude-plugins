@@ -123,6 +123,7 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 | **过度触发候选（§4）** | skill 触发的那类会话里，既无该领域意图命中也无该领域扩展名编辑（「双无」） | skill 行 × dom= × edit-post 扩展名 | 双无=边界太宽信号，指向 description 边界段缺失。不在领域表内的 skill 如实标「无法判定」 |
 | **Token 成本（§5）** | 每 turn token（in/out/cache 读写）按归属（主循环/agent 类型）、模型、会话聚合 | mod turn 行 | 成本大头定位（哪个 agent/模型贵）、编排开销评估；只有 mod 会话，快照会话不在分母 |
 | **上下文水位（§5）** | 会话峰值 = max(turn 行 `ctx=`)——末次响应瞬时上下文（1.17.0 起采集），窗口已知模型（claude 系）对近似窗口（含 [1m] 记 1M，否则 200K）判占比 | mod turn 行 ctx= 字段 | 45%~55% 经验警戒线：超线会话是「该开会话/该压缩」候选信号，非硬阈值；窗口未知模型只列绝对值不判 %；无 ctx 的旧行（1.17.0 前/零响应）不进水位；只有 mod 会话在分母 |
+| **Harness 常驻成本（§5C）** | r:=常驻资产（AGENTS.md/CLAUDE.md/`.claude/rules/*.md`）累计暴露 = 窗口内最大字节 × 出现会话数；s:=项目 skills 潜在体积（触发才进上下文） | session-start harness= 键（1.47.0 起） | 高累计暴露 + §2/§3 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选（rules 无真 A/B 走代理信号，处置需用户确认）；旧会话无此键不出分母 |
 
 - 意图分桶表 `scripts/obs-domains.json`：domain → {skill 前缀, 关键词, 相关扩展名}。ASCII 关键词做词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。**扩充插件库时同步维护**；宁可漏报不可误报。
 - 上下文水位阈值 45%~55% 是外部经验口径（不是定理）——近似窗口、未计系统提示差异，随自观测数据校准。首版「turn 求和 ÷ 窗口」口径的翻车与修正见 §0.3。
@@ -136,7 +137,7 @@ settings hook 注册在 `plugins/ainmm/hooks/hooks.json` 的 `hooks` 键（plugi
 
 | 事件（hook） | 台账 event | 载荷（脱敏） |
 | --- | --- | --- |
-| `SessionStart` | `session-start` | source ｜ host=主机名 ｜ **plugins=活跃插件快照 name@ver**（user 级 + projectPath 匹配 cwd 的 project 级，读 installed_plugins.json） |
+| `SessionStart` | `session-start` | source ｜ host=主机名 ｜ **plugins=活跃插件快照 name@ver**（user 级 + projectPath 匹配 cwd 的 project 级，读 installed_plugins.json）｜ **harness=项目 harness 清单快照**（r:常驻资产 AGENTS.md/CLAUDE.md/`.claude/rules/*.md` 字节、s:项目 skills 潜在字节；1.47.0 起，只记文件名与字节不记内容；跨工具文件 `.cursor` 等不进 Claude 会话成本账不记——发现式盘点归 `/ainmm:eval`） |
 | `UserPromptSubmit` | `prompt` | sha256 摘要 + 长度 ｜ **dom=领域分桶**（本地按 obs-domains.json 匹配，≤4 个，只落 domain 名） |
 | `PreToolUse`（`Skill`） | `skill` | skill 全名，不记参数（快照口径，被 mod 行遮蔽时兜底） |
 | `PreToolUse`（`Agent\|Task`） | `agent` | subagent_type（调度快照，被 mod 行遮蔽时兜底） |
@@ -173,7 +174,7 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--out FILE]
 ```
 
-七段语义：§0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）→ §1 消费总览（含 agent offer/启动分母表）→ §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）→ §6 口径备忘（含 mod 优先快照兜底去重）→ §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位，每条标依据行 + 「需用户确认」）。
+分段语义：§0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）→ §1 消费总览（含 agent offer/启动分母表）→ §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）→ §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）→ §6 口径备忘（含 mod 优先快照兜底去重）→ §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
 
 **原则：敢于摊开数据。** 漏触发多、死 skill 多、过度触发——这些「不健康」指标比「用了多少次」更有价值，因为它们暴露问题。月度复盘的 90% 价值在问题里。
 

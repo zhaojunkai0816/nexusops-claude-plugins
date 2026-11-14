@@ -10,9 +10,13 @@
 历史追溯只依赖台账自身，不依赖转录存在。
 
 事件与载荷（v2，0.14.0；v1.6.0 起 mod 事件并入同一台账）：
-  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...>
+  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...> | harness=<r:文件:字节,s:...>
       —— plugins 从 ~/.claude/plugins/installed_plugins.json 读 user 级 + projectPath
          匹配当前 cwd 的 project 级（死 skill 指标的真分母）；读不到记 ?
+      —— harness 是 Claude 会话真实加载的项目上下文资产清单（1.47.0 起，供 /ainmm:eval
+         与 §5C 常驻成本榜）：r:=常驻（AGENTS.md/CLAUDE.md/.claude/rules/*.md，每会话
+         无条件进上下文）、s:=按需（项目 .claude/skills/*/SKILL.md）；只记文件名与字节
+         不记内容；跨工具文件（.cursor 等）不进 Claude 会话成本账，不在此记
   prompt | sha256:<16位摘要> | len=N | dom=<domain,...>
       —— dom 是 prompt 在本地按 obs-domains.json 关键词匹配出的**领域分桶**（≤4 个），
          只落 domain 名不落明文（隐私红线不变，但补回「意图」信号——漏触发指标的依据）
@@ -155,6 +159,35 @@ def _active_plugins(cwd):
     return ','.join(sorted(out)) if out else '-'
 
 
+def _harness_snapshot(cwd):
+    """Claude 会话真实加载的项目 harness 清单（文件名:字节，无内容）——报告侧算每会话
+    常驻上下文成本（/ainmm:eval rules 代理信号之一）。只记本会话真进上下文的面：
+    r:=常驻（顶层 AGENTS.md/CLAUDE.md + .claude/rules/*.md，无条件加载）、s:=按需
+    （项目 .claude/skills/*/SKILL.md，触发才进上下文）。跨工具文件（.cursor 等）不进
+    Claude 会话成本账，不在此记（发现式盘点归 /ainmm:eval 命令层）。"""
+    out = []
+    try:
+        for name in ('AGENTS.md', 'CLAUDE.md'):
+            p = os.path.join(cwd, name)
+            if os.path.isfile(p):
+                out.append('r:%s:%d' % (name, os.path.getsize(p)))
+        rules_dir = os.path.join(cwd, '.claude', 'rules')
+        if os.path.isdir(rules_dir):
+            for fn in sorted(os.listdir(rules_dir)):
+                p = os.path.join(rules_dir, fn)
+                if fn.endswith('.md') and os.path.isfile(p):
+                    out.append('r:rules/%s:%d' % (fn, os.path.getsize(p)))
+        skills_dir = os.path.join(cwd, '.claude', 'skills')
+        if os.path.isdir(skills_dir):
+            for d in sorted(os.listdir(skills_dir)):
+                p = os.path.join(skills_dir, d, 'SKILL.md')
+                if os.path.isfile(p):
+                    out.append('s:skills/%s:%d' % (d, os.path.getsize(p)))
+    except Exception:
+        return '-'
+    return ','.join(out) if out else '-'
+
+
 def _known_plugins():
     """已装插件名集合（installed_plugins.json），skill-read 路径归plugin 用的比对基准。"""
     try:
@@ -233,7 +266,8 @@ def _build_line(data):
         except Exception:
             host = '?'
         return line('session-start', data.get('source', ''),
-                    'host=' + host, 'plugins=' + _active_plugins(cwd))
+                    'host=' + host, 'plugins=' + _active_plugins(cwd),
+                    'harness=' + _harness_snapshot(cwd))
     if ev == 'Stop':
         return line('stop')
     if ev == 'PreCompact':

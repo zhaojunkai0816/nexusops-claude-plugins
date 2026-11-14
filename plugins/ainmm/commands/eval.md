@@ -18,17 +18,21 @@ allowed-tools: Read, Glob, Grep, Bash
 
 ## 前置检查（缺失如实报，不静默降级）
 
-1. 项目有 harness 资产（AGENTS.md / `.claude/rules/*.md` / `.claude/skills/*/SKILL.md` 任一存在；全无 → 如实报「无 harness 可评」）。
+1. 项目有 harness 资产（**发现式，以项目现状为准**，不假设 initialize 布局——没跑过 initialize、用别家约定的项目照样评）：AGENTS.md / CLAUDE.md / `.claude/rules/*.md` / `.claude/skills/*/SKILL.md` / 跨工具文件（`.cursor/rules/`、`.github/copilot-instructions.md` 等）任一存在；全无 → 如实报「无 harness 可评」。
 2. 跑两臂需 claude ≥ 2.1.269、git ≥ 2.31（`claude --version` 探测；低了该维度标「跑不了」，其余维度照做）。
 3. 观测台账 `~/.claude/observation/events.log` 存在性探测（使用证据来源；没有 → 使用维度标「无数据」）。
 4. 成本预期告知：约 `cases × runs × 2` 次子进程 run；单 case 两臂 3 runs 实测约 14 分钟 / $1（sonnet-5 被测 + haiku-4.5 judge）。
 
 ## 执行流程
 
-### 1. 盘点清单与成本（确定性，先做）
+### 1. 发现式盘点与成本（确定性，先做；以项目实际存在的文件为准，不假设任何布局）
 
-- 枚举 harness 资产：AGENTS.md（总字节 + 分段占比）、`.claude/rules/*.md`（逐文件字节/行数）、项目 skills（SKILL.md 行数 + description 长度 + references 体量）、挂载插件清单（`claude plugin list` 或 installed_plugins.json）。
-- 出**成本榜**：哪些资产每会话常驻上下文最大（rules/AGENTS.md 是无条件加载，skills 只在触发时进上下文——成本模型不同，分开列）。
+- 扫项目实际存在的上下文承载文件，分三面：
+  - **Claude 常驻面**（每会话无条件进上下文）：AGENTS.md 与 CLAUDE.md（**并存即标「双真相源重复」**——同内容两份是纯成本）、`.claude/rules/*.md`（逐文件字节/行数）。
+  - **Claude 按需面**（触发才进上下文）：`.claude/skills/*/SKILL.md`（行数 + description 长度 + references 体量）。
+  - **跨工具面**（存在才列；不进 Claude 会话成本账，但占维护成本）：`.cursor/rules/`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`.zcode/` 等——与 Claude 面内容重复的标「多工具重复维护」。
+- 挂载插件清单（`claude plugin list` 或 installed_plugins.json）。
+- 出**成本榜**：常驻面按「字节 × 暴露会话数」（观测台账有 harness 快照用实测会话数，无则按字节排）；按需面按潜在体积排（成本模型不同，分开列）。
 
 ### 2. 保鲜衔接（不重复 update）
 

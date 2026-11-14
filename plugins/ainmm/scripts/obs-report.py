@@ -103,7 +103,7 @@ def ext_of(path):
 class Session:
     __slots__ = ('first', 'cwd', 'prompts', 'doms', 'skills', 'reads', 'agents',
                  'edits', 'has_dom_data', 'snapshot', 'skill_prompts', 'agent_spawns',
-                 'agent_offers', 'turns', 'has_mod')
+                 'agent_offers', 'turns', 'has_mod', 'harness', 'has_harness')
 
     def __init__(self):
         self.first = None
@@ -122,6 +122,9 @@ class Session:
         self.agent_offers = set()  # 类型集合（mod 侧已会话内去重）
         self.turns = []          # [{dur,in,out,cache_r,cache_w,model,agent}]
         self.has_mod = False
+        # —— harness 快照（v1.47.0+；session-start harness= 键）——
+        self.harness = None      # ['r:文件:字节'|'s:skills/名:字节', ...] 或 None（旧会话无此键；'-' 空资产记 []）
+        self.has_harness = False
 
 
 def build_sessions(events, since, until):
@@ -160,6 +163,10 @@ def build_sessions(events, since, until):
                 if part.startswith('plugins='):
                     snap = part[8:]
                     s.snapshot = [] if snap in ('-', '?') else snap.split(',')
+                elif part.startswith('harness='):
+                    hv = part[8:]
+                    s.harness = [] if hv in ('-', '?') else hv.split(',')
+                    s.has_harness = True
         elif ev == 'skill-prompt':
             if payload:
                 src = next((p[4:] for p in payload[1:] if p.startswith('src=')), '-')
@@ -718,6 +725,56 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         add('> 「未关联」= turn 发生时会话无活跃任务（宁缺毋滥不猜归属）；无 task= 键的旧行同样归此桶。')
         add('')
 
+    # ---------- §5C 项目 harness 常驻成本榜（session-start harness=，1.47.0+）----------
+    add('## §5C 项目 harness 常驻成本榜（session-start harness 快照）')
+    add('')
+    hs_sessions = [s for s in sessions.values() if s.has_harness]
+    if not hs_sessions:
+        add('（窗口内无 harness 快照数据——ainmm ≥1.47.0 且重启后的会话才采集；'
+            '成本盘点可先用 /ainmm:eval 的发现式盘点，无需等台账）')
+        add('')
+    else:
+        res = {}       # (cwd, 资产名) -> [字节数(窗口内最大), 暴露会话数]——r:=常驻
+        ondemand = {}  # (cwd, skill 名) -> 潜在字节——s:=按需
+        for s in hs_sessions:
+            for item in (s.harness or []):
+                try:
+                    kind, name, size = item.rsplit(':', 2)
+                    size = int(size)
+                except ValueError:
+                    continue
+                if kind == 'r':
+                    row = res.setdefault((s.cwd, name), [size, 0])
+                    row[0] = max(row[0], size)
+                    row[1] += 1
+                elif kind == 's':
+                    ondemand[(s.cwd, name)] = max(ondemand.get((s.cwd, name), 0), size)
+        add('> 口径：r:=常驻资产（AGENTS.md/CLAUDE.md/`.claude/rules/*.md`，每会话无条件进上下文，'
+            '累计暴露=字节×出现会话数）；s:=项目 skills（触发才进上下文，只列潜在体积）。'
+            '字节数取窗口内最大值（保守）。只记 Claude 会话真实加载面——跨工具文件'
+            '（`.cursor` 等）不进本账（发现式盘点归 `/ainmm:eval`）。')
+        add('')
+        if res:
+            add('| 项目（cwd） | 常驻资产 | 字节 | 暴露会话数 | 累计暴露（字节×会话） |')
+            add('| --- | --- | --- | --- | --- |')
+            for (cwd, name), (size, n) in sorted(res.items(), key=lambda kv: (-kv[1][0] * kv[1][1], kv[0]))[:20]:
+                add('| %s | `%s` | %s | %d | %s |' % (cwd, name, '{:,}'.format(size), n, '{:,}'.format(size * n)))
+            add('')
+            add('> 高累计暴露 + §2/§3 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选'
+                '（rules 无真 A/B，走代理信号；处置需用户确认）。')
+        else:
+            add('（窗口内会话均无常驻 harness 资产——AGENTS.md/CLAUDE.md/`.claude/rules` 均不存在）')
+        if ondemand:
+            add('')
+            add('| 项目（cwd） | 项目 skill（按需） | 潜在字节 |')
+            add('| --- | --- | --- |')
+            for (cwd, name), size in sorted(ondemand.items(), key=lambda kv: (-kv[1], kv[0]))[:20]:
+                add('| %s | `%s` | %s |' % (cwd, name, '{:,}'.format(size)))
+        add('')
+        add('（harness 快照覆盖率：%d/%d 会话——1.47.0 前的旧会话无此字段，不在本节分母）' % (
+            len(hs_sessions), len(sessions)))
+    add('')
+
     # ---------- §6 口径备忘 ----------
     add('## §6 口径备忘')
     add('')
@@ -727,6 +784,7 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     add('- 任务台账（§5A/§5B，1.11.0+）：状态=有 end 记 closed / 同会话后续另有 start 记 superseded（隐式取代）/ 无 end 且首行距今 >24h 记 auto-closed（报告侧标注不改台账）/ 其余 active；时长= start→end（closed）、start→被取代时点（superseded）、start→now（active 与 auto-closed）；token 按 turn 行 `task=` 键 join（窗口内跨会话同任务合并）；turn 无 task= 键（无活跃任务或 1.11.0 前旧行）归「未关联」，不猜归属。')
     add('- 率值只是信号：处置永远回到 description 两段式边界（该触发/不该触发）与人工确认，不自动改。')
     add('- 上下文水位（§5）：水位 = turn 行 ctx= 字段（末次响应瞬时上下文，1.17.0 起采集）——turn 的 in/cache 字段是逐响应求和（多请求 turn 放大 N 倍），不能当瞬时上下文用；会话水位 = max(ctx)；45%~55% 经验警戒线只对窗口已知模型（claude 系：含 [1m] 记 1M、否则 200K）判占比，窗口未知模型只列绝对值不判 %；ctx 理论 ≤ 窗口，超窗 = usage 翻译口径存疑。')
+    add('- harness 快照（§5C，1.47.0+）：session-start `harness=` 键（r:=常驻 AGENTS.md/CLAUDE.md/`.claude/rules/*.md`；s:=项目 skills 潜在体积）；字节数取窗口内最大值（保守）；累计暴露=字节×出现会话数（常驻资产每会话进上下文的近似口径）；跨工具文件（`.cursor` 等）不进 Claude 会话成本账，不在本节。')
     add('')
     add('## §7 反馈建议')
     add('')
