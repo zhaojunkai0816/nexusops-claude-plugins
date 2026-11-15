@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""提交前一致性总检——清单 + docs 索引，任一漂移 exit 1。
+"""提交前一致性总检——清单 + docs 索引 + docs 规范 + 仓库自检，任一漂移 exit 1。
 
-跑两件事（都幂等、只读）：
+跑四件事（都幂等、只读）：
   1. scripts/manifest-check.py        plugin.json ↔ marketplace.json 逐字一致、无僵尸/漏注册
   2. nexusops-rules docs index --check  docs/README.md 目录索引自动段与文档 frontmatter 一致
      （机制已收编独立 CLI nexusops-rules ≥ 0.14.0；原 scripts/gen-docs-index.py 退役）
+  3. nexusops-rules docs check        docs 规范 D01–D18（目录/文头/链接/生命周期等）
+  4. scripts/repo-lint.py             仓库自检 R1–R10（README 同步 / SKILL.md 与 rules 行数 /
+     引用规范 / hooks.json 装配 / upstream.json 字段 / 禁词；B 红线 exit 1、W 仅提示）
 
 CLI 解析顺序：NEXUSOPS_RULES_BIN（env / project.local）→ PATH 的 nexusops-rules →
 同级仓 ../nexusops-rules-cli/dist/cli.js（本机开发兜底）。都不可用 → 如实报错 exit 1
@@ -101,10 +104,14 @@ def main() -> int:
         if check.returncode != 0:
             failed.append("docs 规范检查")
 
+    repo_lint = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "repo-lint.py")], cwd=ROOT)
+    if repo_lint.returncode != 0:
+        failed.append("仓库自检")
+
     if failed:
         print(f"\n❌ 提交前检查未通过：{'、'.join(failed)}")
         return 1
-    print("\n✅ 提交前检查全绿（清单 + docs 索引 + docs 规范）")
+    print("\n✅ 提交前检查全绿（清单 + docs 索引 + docs 规范 + 仓库自检）")
     return 0
 
 

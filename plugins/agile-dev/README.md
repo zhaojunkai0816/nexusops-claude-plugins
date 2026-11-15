@@ -37,6 +37,7 @@
 ## 提交纪律门禁（hook）
 
 PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer 禁入提交信息（含自动注入剥离）；⑤`target|dist|build|node_modules|__pycache/` 段仅提醒。命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
+- **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
 ## 16 个角色
 

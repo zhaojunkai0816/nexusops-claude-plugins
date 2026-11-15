@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# java-lint-doctor.sh —— java lint 门禁引擎健康探测（SessionStart，Claude Code / ZCode 共用）。
+#
+# 兜底自身的兜底：lint 适配器在 nexusops-rules CLI / Node 缺失时按 failureMode（open 默认）
+# 静默放行——本探测在会话起点一次性告知「门禁空转」，避免用户误以为有检查。
+# 已就绪静默 exit 0；缺依赖经 additionalContext 提示一次；永不阻塞、不写 stderr（失败静默红线）。
+set -uo pipefail
+root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
+if [ -f "$root_dir/project.local" ]; then
+  set -a
+  . "$root_dir/project.local" 2>/dev/null || true
+  set +a
+fi
+bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+node_ok=0
+for cand in node node.exe; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+    node_ok=1
+    break
+  fi
+done
+cli_ok=0
+if command -v "$bin" >/dev/null 2>&1 || command -v "${bin}.cmd" >/dev/null 2>&1; then
+  cli_ok=1
+fi
+if [ "$cli_ok" = 1 ] && [ "$node_ok" = 1 ]; then
+  exit 0
+fi
+missing=""
+if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
+if [ "$node_ok" = 0 ]; then
+  if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
+fi
+msg="java lint 门禁引擎未就绪（缺 ${missing}）：本会话 java 编码规范检查将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor lint；详见 PREREQUISITES.md。"
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg"
+exit 0

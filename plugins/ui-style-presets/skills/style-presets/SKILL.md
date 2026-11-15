@@ -1,6 +1,6 @@
 ---
 name: style-presets
-description: 产品级风格预设卡选卡与灌注方法论：从 84 张品牌 DESIGN.md 预设卡（Linear/Vercel/Stripe/Notion/Supabase/Claude/Raycast 等）按点名或产品气质选卡，把卡的令牌（语义色 hex/字体层级/间距/圆角/组件规格）灌进项目根 DESIGN.md 作为唯一视觉真相源。当用户要「来一份 Linear 风/Vercel 风/Stripe 风/Notion 风/Supabase 风的界面」、点名某产品风格或审美、要选风格预设、要把风格卡灌进 DESIGN.md、UI 设计需要确定视觉锚或风格锚定时使用。不要用于：审美方向方法论与大胆构图（归 frontend-design:frontend-design）、设计系统知识/配色字体库查询（归 ui-ux-pro-max:ui-ux-pro-max）、界面改造与机械检测（归 impeccable:impeccable）、shadcn/ui 官方样式（归 ui-ux-pro-max:ui-styling）、UI 设计规格产出（归 agile-dev:uiux-designer）。
+description: 产品级风格预设卡选卡与灌注方法论：从 84 张品牌 DESIGN.md 预设卡（Linear/Vercel/Stripe/Notion/Supabase/Claude/Raycast 等）按点名或产品气质选卡，把卡的令牌（语义色 hex/字体层级/间距/圆角/组件规格）灌进项目根 DESIGN.md 作为唯一视觉真相源。当用户要「来一份 Linear 风/Vercel 风/Stripe 风/Notion 风/Supabase 风的界面」、点名某产品风格或审美、要选风格预设、要把风格卡灌进 DESIGN.md、UI 设计需要确定视觉锚或风格锚定时使用。不要用于：审美方向方法论与大胆构图（归 frontend-design:frontend-design）、设计系统知识/配色字体库查询（归 ui-ux-pro-max:ui-ux-pro-max）、界面改造与机械检测（归 impeccable:impeccable）、shadcn/ui 官方样式（归 ui-ux-pro-max:ui-styling）、UI 设计规格产出（归 agile-dev 插件 UI 链）。
 argument-hint: "[点名风格名，如 linear / vercel；或不传按产品气质推荐]"
 allowed-tools: Read, Glob, Grep, Write
 user-invocable: false
@@ -62,9 +62,9 @@ paths:
 
 卡只在灌注时读一次。之后：
 
-- **设计**（agile-dev:uiux-designer）：令牌/组件规格从 DESIGN.md 来，不凭空造；视觉母题在卡的约束内做主张。
-- **编码**（react/vue-developer UI 批次）：对照 DESIGN.md 令牌落地样式；DESIGN.md 里的 `preset:` 标记满足回溯需求时，可回读原卡取组件状态细节。
-- **评审**（agile-dev:uiux-reviewer 视觉模式）：还原度按 DESIGN.md 令牌 + 原卡的 Do's and Don'ts 审。
+- **设计**（agile-dev 的 UI 设计链）：令牌/组件规格从 DESIGN.md 来，不凭空造；视觉母题在卡的约束内做主张。
+- **编码**（UI 批次开发者）：对照 DESIGN.md 令牌落地样式；DESIGN.md 里的 `preset:` 标记满足回溯需求时，可回读原卡取组件状态细节。
+- **评审**（agile-dev 的 UI 视觉评审）：还原度按 DESIGN.md 令牌 + 原卡的 Do's and Don'ts 审。
 
 quick 路径/未装本插件的项目：DESIGN.md 已带全量令牌，照常生效，不依赖 presets/。
 

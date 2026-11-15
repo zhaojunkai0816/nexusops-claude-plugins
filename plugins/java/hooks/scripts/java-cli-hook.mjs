@@ -6,7 +6,9 @@
 // 与输出协议映射。CLI 缺失/异常按 JAVA_LINT_FAILURE_MODE（open 默认静默 / strict 拦截）。
 // 用法：node java-cli-hook.mjs post|stop（由 hooks 启动器调用）。
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 const STACK = 'java'
 const FAILURE_ENV = 'JAVA_LINT_FAILURE_MODE'
@@ -33,6 +35,57 @@ function cwdOf() {
     process.env.ZCODE_PROJECT_DIR ||
     process.cwd()
   )
+}
+
+// ── 测试伴随提醒（W，会话内一次，不阻塞）────────────────────────────────
+// 实现文件落盘而本会话始终未动测试文件 → 提醒补对应测试（TDD 红绿证据纪律的 L1 投影）。
+// 标记文件按 session_id 键控（12h TTL），避免会话内每次 Edit 刷屏；无 session_id 时跳过。
+const TEST_FILE_RE = /(^|\/)src\/test\/|Test\.java$|Tests\.java$/
+const IMPL_FILE_RE = /\.java$/
+
+/** 返回本次 PostToolUse 要追加的伴随提醒文本（无提醒返回空串）；只写临时标记，不改工作区。 */
+function companionHint(file) {
+  const f = String(file).replaceAll('\\', '/')
+  const sid = String(payload.session_id || payload.sessionId || '').replace(/[^A-Za-z0-9-]/g, '')
+  if (!sid) {
+    return ''
+  }
+  const base = join(tmpdir(), `nexusops-test-companion-${STACK}-${sid}`)
+  const testsFlag = `${base}.tests`
+  const remindFlag = `${base}.reminded`
+  const fresh = (p) => {
+    try {
+      return Date.now() - statSync(p).mtimeMs < 12 * 60 * 60 * 1000
+    } catch {
+      return false
+    }
+  }
+  for (const p of [testsFlag, remindFlag]) {
+    if (existsSync(p) && !fresh(p)) {
+      try {
+        unlinkSync(p)
+      } catch {
+        /* 静默 */
+      }
+    }
+  }
+  if (TEST_FILE_RE.test(f)) {
+    try {
+      writeFileSync(testsFlag, '')
+    } catch {
+      /* 静默 */
+    }
+    return ''
+  }
+  if (!IMPL_FILE_RE.test(f) || fresh(testsFlag) || fresh(remindFlag)) {
+    return ''
+  }
+  try {
+    writeFileSync(remindFlag, '')
+  } catch {
+    /* 静默 */
+  }
+  return '测试伴随提醒（W，非阻塞）：本会话已改实现文件但尚未动过测试文件——按 TDD 纪律补与改动对应的测试（先看到失败再让它通过）；纯配置/文档性改动可忽略。'
 }
 
 /** 调 CLI：ok=false 表示基础设施异常（缺失/超时/输出损坏）。 */
@@ -99,16 +152,23 @@ if (MODE === 'post') {
   }
   const findings = result.findings
   const { red } = counts(findings)
+  const hint = companionHint(file)
   if (findings.length === 0) {
+    if (hint) {
+      process.stdout.write(
+        JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: hint } }),
+      )
+    }
     process.exit(0)
   }
   const report = reportLines(findings)
   const header = red
     ? `${STACK} lint 红线（必须修复）：${red} 条\n`
     : `${STACK} lint 提醒（非红线，可酌情处理）\n`
+  const body = hint && red === 0 ? `${header}${report}\n${hint}` : header + report
   if (isZcode) {
     process.stdout.write(
-      JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: header + report } }),
+      JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: body } }),
     )
     process.exit(0)
   }
@@ -117,7 +177,7 @@ if (MODE === 'post') {
     process.exit(2)
   }
   process.stdout.write(
-    JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: header + report } }),
+    JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: body } }),
   )
   process.exit(0)
 }

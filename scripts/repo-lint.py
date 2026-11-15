@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""本仓库自检——.claude/rules/ 可确定性判定红线的机器投影（供 precommit-check.py 总检调用）。
+
+B 红线（确定性，机器可判，命中 exit 1）：
+  R1  README 插件列表 ↔ 磁盘插件目录双向同步（三处同步的第三处）
+  R2  自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
+  R3  .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
+  R4  skills 内「归 <插件>:<agent>」边界指路——应指 skill/插件名，不指具体 agent（反模式一/八）
+  R5  hooks.json 装配硬约束：内层 hook 必带 shell=bash、onFailure=continue、
+      双引号 "${CLAUDE_PLUGIN_ROOT}"（Windows 兼容 + 失败静默 红线）
+  R6  upstream.json 必备字段完备（收录同步依赖；LICENSE 随上游有无决定 copy_extra，
+      以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
+  R7  插件文案禁「提炼自」来源归属句（反模式十二）
+
+W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
+  R8  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述（反模式十八；领域术语/流程选项文案误报见 ALLOW）
+  R9  「归/见/查/用/参考/加载 + `裸skill名`」跨插件引用——应写完整 `插件:skill`（反模式一；
+      后接「插件」二字的插件名指代与工具名提及见 ALLOW）
+  R10 skills 内其他 `<插件>:<agent>` 引用（疑似反向引用消费方 agent；跨插件协作契约见 ALLOW）
+
+范围约定：收录插件（有 upstream.json）的同步内容禁改——无 target 字段时 skills/ 全部视为
+上游内容跳过文案类检查；有 target 字段（数据收录形态）时仅 target 目录为上游内容，
+插件层自研 skill 照常检查。hooks.json / upstream.json / 目录结构等装配检查对所有插件生效。
+
+用法：python3 scripts/repo-lint.py
+退出码：0 全绿（W 仅提示）；1 任一 B 红线命中。
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLUGINS = os.path.join(ROOT, "plugins")
+
+# 误报收口：相对仓库根的路径 → 允许的命中子串（命中行含任一子串即跳过）。
+ALLOW = {
+    # 领域术语：字段判定列「语义待定 / 风险待定」是业务词汇，非不确定表述
+    "plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md": [
+        "语义待定",
+        "风险待定",
+    ],
+    # 用户流程选项文案：AskUserQuestion「暂缓该部件」是执行事实，非讨论
+    "plugins/project/skills/new/SKILL.md": ["暂缓该部件"],
+    # 工具名提及（非 skill 引用）：CRG CLI 可用性探测
+    "plugins/ainmm/commands/initialize.md": ["见 `code-review-graph`"],
+    # 跨插件协作契约（漏洞交接修复 + 复验闭环例外）
+    "plugins/security/skills/pentest-method/SKILL.md": ["agile-dev:security-developer"],
+    "plugins/security/skills/pentest-method/references/web-vuln-testing.md": ["agile-dev:security-developer"],
+}
+
+UNCERTAIN_WORDS = re.compile(r"暂缓|待定|待实测|预研")
+BARE_SKILL_REF = re.compile(r"(归|见|查|用|参考|加载)\s*`([a-z][a-z0-9-]{2,})`(?!\s*插件)")
+NAMESPACED_AGENT = re.compile(r"([a-z0-9-]+):([a-z][a-z0-9-]+)")
+BOUNDARY_TO_AGENT = re.compile(r"归\s*`?([a-z0-9-]+):([a-z][a-z0-9-]+)`?")
+
+problems = []  # (rule, message) B 红线
+warnings = []  # (rule, message) W 提醒
+
+
+def read_text(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def line_count(path):
+    return len(read_text(path).splitlines())
+
+
+def plugin_dirs():
+    return sorted(
+        d for d in os.listdir(PLUGINS) if os.path.isfile(os.path.join(PLUGINS, d, ".claude-plugin", "plugin.json"))
+    )
+
+
+def upstream_meta(plugin):
+    path = os.path.join(PLUGINS, plugin, "upstream.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        return json.loads(read_text(path))
+    except json.JSONDecodeError:
+        problems.append(("R6", f"[{plugin}] upstream.json 不是合法 JSON"))
+        return {}
+
+
+def self_authored_plugin(plugin):
+    """无 target 的数据收录/整插件收录形态下 skills/ 为上游内容；target 形态仅 target 目录为上游。"""
+    meta = upstream_meta(plugin)
+    return meta is None or bool(meta.get("target"))
+
+
+def is_vendored_file(rel_path, plugin):
+    """判断文件是否属于收录内容（禁改，跳过文案类检查）。"""
+    meta = upstream_meta(plugin)
+    if meta is None:
+        return False
+    if rel_path.startswith(f"plugins/{plugin}/{meta.get('target', '')}/") and meta.get("target"):
+        return True
+    if not meta.get("target") and rel_path.startswith(f"plugins/{plugin}/skills/"):
+        return True
+    return False
+
+
+def md_files(plugin):
+    root = os.path.join(PLUGINS, plugin)
+    for dirpath, _dirnames, filenames in os.walk(root):
+        for name in filenames:
+            if name.endswith(".md"):
+                full = os.path.join(dirpath, name)
+                yield os.path.relpath(full, ROOT).replace(os.sep, "/"), full
+
+
+def skill_md_files(plugin):
+    """插件内全部 SKILL.md（500 行红线只查本体；references/ 是细节下沉位，不限行数）。"""
+    root = os.path.join(PLUGINS, plugin, "skills")
+    for dirpath, _dirnames, filenames in os.walk(root):
+        if "SKILL.md" in filenames:
+            full = os.path.join(dirpath, "SKILL.md")
+            yield os.path.relpath(full, ROOT).replace(os.sep, "/"), full
+
+
+def allowed(rel_path, line):
+    return any(token in line for token in ALLOW.get(rel_path, []))
+
+
+def check_r1_readme_sync(plugins):
+    readme = read_text(os.path.join(ROOT, "README.md"))
+    referenced = set(re.findall(r"plugins/([a-z0-9-]+)/", readme))
+    on_disk = set(plugins)
+    for name in sorted(on_disk - referenced):
+        problems.append(("R1", f"插件 plugins/{name}/ 未出现在 README 插件列表"))
+    for name in sorted(referenced - on_disk):
+        problems.append(("R1", f"README 引用 plugins/{name}/ 但磁盘无此插件"))
+
+
+def check_r2_skill_lines(plugins):
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for rel_path, full in skill_md_files(plugin):
+            if is_vendored_file(rel_path, plugin):
+                continue
+            lines = line_count(full)
+            if lines > 500:
+                problems.append(("R2", f"{rel_path} {lines} 行，超 SKILL.md 500 行红线（拆条件性细节进 references/）"))
+
+
+def check_r3_rules_lines():
+    rules_dir = os.path.join(ROOT, ".claude", "rules")
+    if not os.path.isdir(rules_dir):
+        return
+    for name in sorted(os.listdir(rules_dir)):
+        if not name.endswith(".md"):
+            continue
+        lines = line_count(os.path.join(rules_dir, name))
+        if lines > 150:
+            problems.append(
+                ("R3", f".claude/rules/{name} {lines} 行，超 150 行红线（会话全量自动加载；完整判例下沉 .claude/pitfalls/）")
+            )
+
+
+def agent_registry():
+    names = set()
+    for plugin in plugin_dirs():
+        agents_dir = os.path.join(PLUGINS, plugin, "agents")
+        if os.path.isdir(agents_dir):
+            names.update(f[: -len(".md")] for f in os.listdir(agents_dir) if f.endswith(".md"))
+    return names
+
+
+def skill_registry(plugins):
+    """skill 名 → 所属插件（跨插件引用校验用）。"""
+    registry = {}
+    for plugin in plugins:
+        skills_dir = os.path.join(PLUGINS, plugin, "skills")
+        if os.path.isdir(skills_dir):
+            for name in os.listdir(skills_dir):
+                if os.path.isdir(os.path.join(skills_dir, name)):
+                    registry.setdefault(name, plugin)
+    return registry
+
+
+def check_r4_r9_r10_references(plugins):
+    agents = agent_registry()
+    skills = skill_registry(plugins)
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        search_dirs = [
+            os.path.join(PLUGINS, plugin, "skills"),
+            os.path.join(PLUGINS, plugin, "agents"),
+            os.path.join(PLUGINS, plugin, "commands"),
+        ]
+        for base in search_dirs:
+            if not os.path.isdir(base):
+                continue
+            for dirpath, _dirnames, filenames in os.walk(base):
+                for name in filenames:
+                    if not name.endswith(".md"):
+                        continue
+                    full = os.path.join(dirpath, name)
+                    rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                    if is_vendored_file(rel_path, plugin):
+                        continue
+                    in_skills = "/skills/" in rel_path
+                    for lineno, line in enumerate(read_text(full).splitlines(), 1):
+                        if allowed(rel_path, line):
+                            continue
+                        # R4：边界指路指 agent（B，明确违反「不要用于指向 skill/插件名」）
+                        boundary = BOUNDARY_TO_AGENT.search(line)
+                        if boundary and in_skills and boundary.group(2) in agents:
+                            problems.append(
+                                (
+                                    "R4",
+                                    f"{rel_path}:{lineno} 边界指路指向 agent「{boundary.group(0)}」——"
+                                    "应指 skill/插件名（反模式一/八）",
+                                )
+                            )
+                            continue
+                        # R9：跨插件裸 skill 名引用（W，应写完整 `插件:skill`）
+                        for match in BARE_SKILL_REF.finditer(line):
+                            token = match.group(2)
+                            owner = skills.get(token)
+                            if owner and owner != plugin:
+                                warnings.append(
+                                    (
+                                        "R9",
+                                        f"{rel_path}:{lineno} 「{match.group(0)}」裸引用 {owner}:{token} 的 skill——"
+                                        f"应写完整 `{owner}:{token}`",
+                                    )
+                                )
+                        # R10：skills 内其他 <插件>:<agent> 引用（W，疑似反向引用）
+                        if in_skills:
+                            for match in NAMESPACED_AGENT.finditer(line):
+                                if match.group(2) in agents:
+                                    warnings.append(
+                                        (
+                                            "R10",
+                                            f"{rel_path}:{lineno} skills 引用 agent「{match.group(0)}」——"
+                                            "疑似反向引用（协作契约例外请登记 ALLOW）",
+                                        )
+                                    )
+
+
+def check_r5_hooks(plugins):
+    for plugin in plugins:
+        path = os.path.join(PLUGINS, plugin, "hooks", "hooks.json")
+        if not os.path.isfile(path):
+            continue
+        try:
+            data = json.loads(read_text(path))
+        except json.JSONDecodeError as exc:
+            problems.append(("R5", f"[{plugin}] hooks.json 不是合法 JSON：{exc}"))
+            continue
+        for event, entries in (data.get("hooks") or {}).items():
+            if not isinstance(entries, list):
+                continue
+            for entry in entries:
+                for hook in (entry or {}).get("hooks") or []:
+                    if hook.get("type") != "command":
+                        continue
+                    cmd = hook.get("command", "")
+                    if hook.get("shell") != "bash":
+                        problems.append(("R5", f"[{plugin}] {event} hook 缺 shell=bash（Windows 兼容红线）"))
+                    if hook.get("onFailure") != "continue":
+                        problems.append(("R5", f"[{plugin}] {event} hook 缺 onFailure=continue（失败静默红线）"))
+                    if '"${CLAUDE_PLUGIN_ROOT}' not in cmd:
+                        problems.append(
+                            ("R5", f"[{plugin}] {event} hook 命令未用双引号包裹 ${{CLAUDE_PLUGIN_ROOT}}（禁写死绝对路径）")
+                        )
+
+
+def check_r6_upstream(plugins):
+    required = ["upstream_repo", "upstream_ref", "upstream_path", "vendored_sha", "vendored_date", "mirror", "license"]
+    for plugin in plugins:
+        meta = upstream_meta(plugin)
+        if meta is None:
+            continue
+        missing = [key for key in required if not meta.get(key)]
+        if missing:
+            problems.append(("R6", f"[{plugin}] upstream.json 缺必备字段：{', '.join(missing)}"))
+
+
+def check_r7_r8_words(plugins):
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for rel_path, full in md_files(plugin):
+            if is_vendored_file(rel_path, plugin):
+                continue
+            for lineno, line in enumerate(read_text(full).splitlines(), 1):
+                if "提炼自" in line:
+                    problems.append(("R7", f"{rel_path}:{lineno} 来源归属句「提炼自」——整句删（反模式十二）"))
+                if UNCERTAIN_WORDS.search(line) and not allowed(rel_path, line):
+                    warnings.append(
+                        ("R8", f"{rel_path}:{lineno} 不确定表述——插件只放执行事实，讨论落 docs/topics/（反模式十八）")
+                    )
+
+
+def main():
+    plugins = plugin_dirs()
+    check_r1_readme_sync(plugins)
+    check_r2_skill_lines(plugins)
+    check_r3_rules_lines()
+    check_r4_r9_r10_references(plugins)
+    check_r5_hooks(plugins)
+    check_r6_upstream(plugins)
+    check_r7_r8_words(plugins)
+
+    for rule, message in warnings:
+        print(f"⚠️  [{rule}] {message}")
+    for rule, message in problems:
+        print(f"❌ [{rule}] {message}")
+
+    if problems:
+        print(f"\n❌ repo-lint 未通过：{len(problems)} 条 B 红线（另有 {len(warnings)} 条提醒）")
+        return 1
+    print(f"✅ repo-lint 全绿（{len(plugins)} 个插件；{len(warnings)} 条提醒）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
