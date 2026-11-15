@@ -83,6 +83,11 @@
   - builder / 流式链里的对齐行尾注释（如 `DateTimeFormatterBuilder` 每个 `appendValue` 后跟字段说明）——仍属违规需改，但改法是「整块字段说明整合到链上方一两行注释」，而非逐调用挪上去（避免膨胀）。
   - 已是多行的 javadoc（`/**` 单独行、`*/` 单独行）与空 `/** */` 不在单行 javadoc 统计内。
 
+### 注释复述代码 / 签名（零增量）
+- ❌ `catch` 里的 `// 继续尝试下一个格式`（`catch (DateTimeParseException ignored)` 变量名已自明）/ `@param name 名称`、`@param code 编码` / javadoc 首句只是方法名的中文直译（`/** 获取用户列表。 */` 挂在 `getUserList()` 上）
+- ✅ 注释写代码看不出来的信息：空 catch 靠 `ignored` 变量名自明（不写注释），确要写就写兜底契约（「全部格式失败后统一抛格式异常」）；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义
+- **为什么**：复述型注释维护时先烂——代码改了注释忘改，比没有更误导。门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7，条文见 [java-comment-standard.md](java-comment-standard.md) §二）。
+
 ### Snowflake ID 序列化 String
 - ❌ Vo 用 `Long id` 直接 Jackson 序列化（输出 JSON number，前端丢精度）
 - ✅ 全局 Long → String 序列化（`@JsonSerialize` 或 Jackson 全局模块）；前端 id 类型用 `string`，URL 参数 / 比较 / key 直接用 string

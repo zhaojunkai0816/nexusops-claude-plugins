@@ -87,7 +87,7 @@ paths:
 执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
 
 - **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释语义（「注释的追踪号」纪律：需求 ID 必须可解析、内容在前、限粒度、禁过程语言）、web 层 DTO 注释密度。
-- **注释门禁**（通用）：本 skill 的 [`references/java-comment-standard.md`](references/java-comment-standard.md) + [`references/checkstyle-comments.xml`](references/checkstyle-comments.xml)——C1–C12 机检项（类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行 / 行尾、摘要句号）、S1–S6 评审项、全量采纳与 Maven 接入。
+- **注释门禁**（通用）：本 skill 的 [`references/java-comment-standard.md`](references/java-comment-standard.md) + [`references/checkstyle-comments.xml`](references/checkstyle-comments.xml)——C1–C12 机检项（类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行 / 行尾、摘要句号）、S1–S7 评审项、全量采纳与 Maven 接入。
 - **控制流结构与分支密度**（通用）：本 skill 的 `references/control-flow.md`——三轴复杂度预算（嵌套深度/圈复杂度/重复模式）、五手法（卫语句/提取降维/表驱动/流式谓词/状态机显式化）、规则表化与超深豁免条款。
 - **DDD 四层分层**（通用）：同插件 `java:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
 - **枚举设计**（通用）：本 skill 的 `references/enum-convention.md`——业务枚举数字 code 边界转换（DB/API 看 code、内部传引用）。

@@ -49,7 +49,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 3.5 + MyBatis-Pl
 
 ## 三、注释门（必配，构建期强制）
 
-- 根目录落 `checkstyle-comments.xml` + `checkstyle-suppressions.xml`：从 `java:java-coding-style` 的 `references/` **原样拷贝**（同目录两件），禁现场改规则；C1–C12 条文、测试分级豁免与 S1–S6 语义项见同 skill 的 `references/java-comment-standard.md`。
+- 根目录落 `checkstyle-comments.xml` + `checkstyle-suppressions.xml`：从 `java:java-coding-style` 的 `references/` **原样拷贝**（同目录两件），禁现场改规则；C1–C12 条文、测试分级豁免与 S1–S7 语义项见同 skill 的 `references/java-comment-standard.md`。
 - 根 pom 绑 `maven-checkstyle-plugin` 3.6.0 到 `validate` 阶段：`configLocation` 指根配置、`includeTestSourceDirectory=true`、`failOnViolation=true`、`violationSeverity=warning`；完整 pom 片段照 `java:java-coding-style` 的 `references/java-comment-standard.md` 四、接入。
 - 通过标准：`mvn validate` / `mvn compile` 注释门零违规（测试源码分级豁免——豁免仪式项，保留类级说明与格式纪律）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。
 

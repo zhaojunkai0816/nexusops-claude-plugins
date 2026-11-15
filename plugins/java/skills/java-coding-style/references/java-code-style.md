@@ -11,7 +11,7 @@
 
 ---
 
-> 机器可查的注释门（C1–C12：类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S6）。
+> 机器可查的注释门（C1–C12：类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S7）。
 
 请不要使用行尾注释:方法内部单行注释，在被注释语句上方另起一行，使用//注释。方法内部多行注释使用/* */注释。注意与代码对齐。
 
@@ -70,11 +70,29 @@ public class CodeNoteDemo {
 
 ---
 
-## web 层 DTO 注释密度（不与 @Schema 重复）
+## @param / @return 描述纪律（不与签名互译）
+
+`@param` / `@return` 是机器门 C12 的强制项，但**描述不得只复述参数名 / 类型**——那是为了过门写的空话（S4）。描述写签名看不出来的信息：格式、值域、单位、可空性及空值语义、老侧语义。
+
+- ❌ `@param name 名称` / `@param code 编码` / `@param msg 描述`——删掉描述读者一点不亏，纯属过门
+- ✅ 参数有约束就写进描述：
+  ```java
+  /**
+   * ……
+   * @param fiscal 年度，四位数字；null 时按当前年度
+   * @param msg   展示给用户的错误描述，空串时用默认文案
+   * @return 解析结果；格式不支持时返回 null，由调用方兜底
+   */
+  ```
+- 判据：**描述删掉后，读签名的人是否丢信息**；只复述名称 = 丢不了 = 不合格。
+
+---
+
+## web 层注释密度（不与 @Schema / @Operation 重复）
 
 > **前置铁律**：Request/Vo 类与字段**必标 `@Schema(description=...)`**（写法与 description 边界见 `java:java-api-doc`）——本节只解决「@Schema 与 javadoc 并存时的去重」，**未标 @Schema 不构成豁免**。只写字段 javadoc 不标 @Schema = swagger 文档无字段说明，是缺陷不是风格选择（文档层消费的是 @Schema，不是 javadoc）。
 
-web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(description=...)` 表达字段语义，**字段级 javadoc 不再重复 `@Schema` 的描述**——重复即噪音。
+web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(description=...)` 表达字段语义，**字段级 javadoc 不再重复 `@Schema` 的描述**——重复即噪音。Controller 方法同理：`@Operation(summary=...)` 已承担文档摘要，**方法 javadoc 首句不与 summary 同文**。
 
 - ❌ 字段 javadoc 只是把 `@Schema` 的描述抄一遍：
   ```java
@@ -83,7 +101,8 @@ web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(descripti
   @Schema(description = "空间名称")
   private String name;
   ```
-- ✅ 字段 javadoc 写 `@Schema` 没有的**实现约束 / 为什么这么标**（校验注解的防御意图、null 放行语义、上限取舍依据等），才保留：
+- ❌ 方法 javadoc 首句只是 `@Operation` summary 的原文（`/** 修改计划。 */` + `@Operation(summary = "修改计划")`）——文档层读 summary，代码层读 javadoc，同文即双份维护、必先腐烂
+- ✅ 字段 / 方法 javadoc 写文档注解没有的**实现约束 / 为什么这么标**（校验注解的防御意图、null 放行语义、上限取舍依据、幂等约束、失败路径），才保留：
   ```java
   /**
    * 空间编码。组织内唯一，常作 URL 标识；
@@ -94,7 +113,8 @@ web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(descripti
   @Schema(description = "空间编码")
   private String code;
   ```
+- Controller ✅ 形态：javadoc 首句写 summary 放不下的语义（如「修改计划。仅未审批单可改，主表字段不动只更新明细」），summary 保持调用方视角短语；`@param` / `@return` 照常保留（javadoc 有标签时 C12 仍查）。
 - **类级 javadoc 保留**：说明这个 DTO 的职责 / 设计意图（如「状态变更走 /status 接口，本接口不 set status 以免绕过状态机」），不是单字段语义，不与 `@Schema` 重复。
-- 判定口诀：**字段 javadoc 如果删掉，信息一点不少（都在 @Schema 里）→ 删；删掉会丢「为什么 / 约束取舍」→ 留。**
+- 判定口诀：**字段 / 方法 javadoc 如果删掉，信息一点不少（都在文档注解里）→ 删；删掉会丢「为什么 / 约束取舍」→ 留。**
 
-> 适用范围仅 web 层 DTO；domain/biz/infra 的实体、Service、枚举仍按原注释规范（枚举字段必注释、3 层 javadoc），不在此列。
+> 适用范围：web 层 DTO 字段与 Controller 方法摘要；domain/biz/infra 的实体、Service、枚举仍按原注释规范（枚举字段必注释、3 层 javadoc），不在此列。

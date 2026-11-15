@@ -7,7 +7,8 @@
   references/java-comment-standard.md。
 
   C1-C3  类型声明：必须有 Javadoc，且含 @author / @date
-  C4     方法 / 构造器：全部要求 Javadoc，@Override 豁免
+  C4     方法 / 构造器：全部要求 Javadoc；@Override、测试生命周期注解、
+         trivial accessor（get·is 前缀且无参、set 前缀且单参）豁免
   C5-C6  public 字段与枚举常量
   C7     禁单行 Javadoc（含纯文字单行）
   C8     禁行尾注释
@@ -50,6 +51,14 @@
         <module name="MissingJavadocMethod">
             <property name="scope" value="private"/>
             <property name="allowedAnnotations" value="Override,Test,Before,After,BeforeClass,AfterClass,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,RepeatedTest"/>
+        </module>
+
+        <!-- C4 豁免：trivial accessor——get/is 前缀且 0 参 = 读字段、set 前缀且 1 参 = 写字段。
+             方法名即语义，强制注释只会产出复述签名的零增量文本；带真实逻辑的 accessor
+             门禁不拦，评审按 S4 对照（条文见 java-comment-standard.md 第一节）。 -->
+        <module name="SuppressionXpathSingleFilter">
+            <property name="checks" value="MissingJavadocMethod"/>
+            <property name="query" value="(//METHOD_DEF[(starts-with(./IDENT/@text, 'get') or starts-with(./IDENT/@text, 'is')) and count(./PARAMETERS//PARAMETER_DEF) = 0]) | (//METHOD_DEF[starts-with(./IDENT/@text, 'set') and count(./PARAMETERS//PARAMETER_DEF) = 1])"/>
         </module>
 
         <!-- C12 public / protected 方法的 Javadoc 必须含 @param / @return -->
