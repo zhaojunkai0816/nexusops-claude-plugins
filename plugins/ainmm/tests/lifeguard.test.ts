@@ -1027,7 +1027,7 @@ describe('F2/F3/S8 纯函数（草稿池 · 随行注入 · 收束快照）', ()
   })
 })
 
-describe('临终托管触发（story-deathbed-draft）', () => {
+describe('临终托管触发（story-deathbed-custody）', () => {
   test('85% 跨越触发：草稿生成 + 提示 toast + 自动摆面板；同激活周期不重复（AC1/AC2/AC5）', async ($, on) => {
     const { model, modelCalls, toasts, paneOpens, askAnswers, usageRef } = wire(on)
     model.reply = DRAFT_REPLY
@@ -1128,7 +1128,7 @@ describe('临终托管触发（story-deathbed-draft）', () => {
   })
 })
 
-describe('草稿确认入册（story-draft-confirmation）', () => {
+describe('草稿确认入册（story-memory-candidate-intake）', () => {
   test('[入册] 勾选 2 条：memory-candidate.py 调用（argv 含 JSON）+ 面板反馈 + toast；草稿清空（AC2）', async ($, on) => {
     const { model, toasts, memRuns, usageRef } = wire(on)
     model.reply = DRAFT_REPLY

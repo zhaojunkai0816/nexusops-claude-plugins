@@ -51,7 +51,7 @@ import { register as registerObservation, resolvePython, resultNotRun } from './
 //     缺失「暂无数据」降级；面板数据仅活当前会话进程（与 /ainmm-report 同源不双采，
 //     那边跨会话历史聚合、这边当前会话实时，本件数据不落全局台账）。
 //
-// F2 临终记忆托管（story-deathbed-draft / draft-confirmation）叠加在同水位档位上：
+// F2 临终记忆托管（story-deathbed-custody / draft-confirmation）叠加在同水位档位上：
 //   · 触发：85% 跨越点（与将满预警同一激活周期额度）——若有可托条目，用 $.model.complete
 //     （同 F0 语义打标的 haiku 单提示）把要点条目（决定/结论/里程碑为主）压缩成候选草稿
 //     存 S.draft；无事可托不提示只预警（AC4）；生成失败/解析不出静默放弃、条目保留（AC6）。
@@ -830,7 +830,7 @@ function resetSessionState(): void {
   S.cwdKey = undefined
   S.panePicking = false
   S.paneOut = undefined
-  // F2/F3 会话级状态一并复位（草稿未入册至会话结束消亡——story-draft-confirmation AC3）
+  // F2/F3 会话级状态一并复位（草稿未入册至会话结束消亡——story-memory-candidate-intake AC3）
   S.draft = undefined
   S.draftMsg = undefined
   S.draftDismissed = false
