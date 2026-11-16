@@ -47,7 +47,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 7. **交付前自查门**：逐条自查，任一不过不放行——
    - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
    - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
-  - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/story-<标识>.md`）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
+  - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
    - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（三表齐全、无静默遗漏），纯后端不触发的已记理由；设计上抛项已处置并记 `.claude/specs/decisions.md`；验收模式已对照设计核验而非重新枚举
    - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff
   - 测试作用域已循——Gate3/Gate4 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」

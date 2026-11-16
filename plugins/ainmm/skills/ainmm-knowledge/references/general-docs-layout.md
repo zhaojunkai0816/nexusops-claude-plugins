@@ -57,7 +57,7 @@
 | 目录 | 定位 | 适用信号 |
 | --- | --- | --- |
 | `requirements/` | 需规（用户故事+AC+业务规则与字段约束表+非目标），epic/feature/story 三层 | 跑 `/agile-dev:design` |
-| `spec/` | 技术 spec 两层：story 交付设计（每 story 必产，实现切片 + 验收锚点）+ feature 共享基线（按需：≥2 story 共享非平凡呈现/交互/契约设计）；字段约束取值在 story | 同上 |
+| `spec/` | 技术 spec 两层，目录镜像 requirements（`epic-<kebab>/feature-<kebab>/`，禁平铺）：story 交付设计（每 story 必产，实现切片 + 验收锚点）+ 同目录 `_baseline.md` 共享基线（按需：≥2 story 共享非平凡呈现/交互/契约设计）；字段约束取值在 story | 同上 |
 | `backlog/` | 需求池（未确认要做） | 同上 |
 
 - **机制产物**：本组建时落 AGENTS.md「目录结构」段需求流补丁（落点约定真相源，agile-dev 各角色读它拿落点），**不另产 rules 薄索引**——**只有本组建时落**。

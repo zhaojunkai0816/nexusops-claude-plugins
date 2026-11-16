@@ -44,7 +44,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 
 - **backlog/**：未开发的需求（讨论中/待实现）
 - **requirements/**：已开发/已确认要做，强制 epic-feature-story 三层
-- **spec/**：两层——story 交付设计（每 story 必产：范围边界 / 核心链路 / 分层落位 / 决策 / 债务 / 验收锚点）+ feature 共享基线（按需：跨 story 稳定的交互 / 字段呈现 / 状态机 / 文案）；约束取值在 story
+- **spec/**：两层，目录镜像 requirements（`docs/spec/epic-<kebab>/feature-<kebab>/`，禁平铺）——story 交付设计（每 story 必产：范围边界 / 核心链路 / 分层落位 / 决策 / 债务 / 验收锚点）+ `_baseline.md` feature 共享基线（按需：跨 story 稳定的交互 / 字段呈现 / 状态机 / 文案）；约束取值在 story
 - **architecture/**：系统架构与 HLD（跨多个 epic/feature）
 
 口诀：还没动手 → backlog；确认要做/已开发 → requirements(+spec)；系统架构 → architecture。
@@ -65,7 +65,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 - `/pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`；字段约束取值留 story 字段约束表。
 - `/pm-prioritize` —— 对 backlog 排优先级、规划 Sprint（排序结果入 backlog，不入 requirements story）。
 
-> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`；story 进入技术设计时补 `spec/story-<简短标识>.md`（每 story 必产），同 feature 多 story 共享非平凡呈现/交互/契约设计时另建 `spec/feature-<名称>.md` 共享基线；还在 `backlog` 孵化的需求不必提前结构化。
+> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`；story 进入技术设计时补 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`（每 story 必产），同 feature 多 story 共享非平凡呈现/交互/契约设计时另建同目录 `_baseline.md` 共享基线；还在 `backlog` 孵化的需求不必提前结构化。
 
 ## 规则来源（同插件 reference，非项目本地文件）
 

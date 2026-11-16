@@ -19,7 +19,7 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 - **epic 层**（`/pm-prd` 产）：`requirements/epic-<name>/_index.md` —— epic 概述 + 各 feature 描述 + 实现顺序。
 - **story 层**（本 skill 产）：`requirements/epic-<name>/feature-<name>/story-*.md` —— 用户故事 + AC + 业务规则 + 依赖。
-- **详设层**（story 进入技术设计时）：`docs/spec/story-<简短标识>.md` 每 story 必产（交付设计：范围边界 / 核心链路 / 分层落位 / 技术决策 / 技术债 / 验收锚点）；`docs/spec/feature-<名称>.md` 仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建（共享基线，story spec 引用不重抄）。
+- **详设层**（story 进入技术设计时）：`docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 每 story 必产（交付设计：范围边界 / 核心链路 / 分层落位 / 技术决策 / 技术债 / 验收锚点）；同目录 `_baseline.md` 仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建（共享基线，story spec 引用不重抄）——spec 目录镜像 requirements，禁止平铺。
 
 > 判据：本 skill 产 **story 级**（讲"做什么"），不是 epic 级、不是 spec 级。story 只写功能与约束值，字段呈现/交互细节移 `spec/`，不塞回 story（红线）。
 
@@ -192,7 +192,7 @@ requirements/
 - story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；**简短标识取内容语义，禁直接用稳定 ID 编号**（`story-todo-001`、`story-ORDER-003` 这类文件名检索不出内容）。
 - feature 文件夹若只有 `.gitkeep` 占位，落首个 story 时一并删除该 `.gitkeep`（目录已非空，占位无意义）。
 - story 文头 frontmatter 必写 `id`/`title`/`type`/`epic`/`feature`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二、十三节）。
-- **story 只写功能与约束值**：字段呈现 / 交互 / 状态机 / 文案细节移 `docs/spec/story-<简短标识>.md`（每 story 产交付设计）；跨 story 共用的呈现/交互/契约结构进 `docs/spec/feature-<名称>.md` 共享基线。字段约束取值留本文档的字段约束表（`spec/` 引用 `R<n>` 不重抄）。
+- **story 只写功能与约束值**：字段呈现 / 交互 / 状态机 / 文案细节移 `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`（每 story 产交付设计）；跨 story 共用的呈现/交互/契约结构进同目录 `_baseline.md` 共享基线。字段约束取值留本文档的字段约束表（`spec/` 引用 `R<n>` 不重抄）。
 - **story 文头不写状态字段**（状态只在 epic `_index.md` 顶部）；**待确认事项只在 epic `_index.md` 维护**，story 仅列本 story 专属未决点，与 epic 重复的引用 epic、不重写。
 - **拆分说明**：拆完后给一行拆分轴 + 独立交付块清单（写进 epic `_index.md` 的 feature 段或评审材料，不进 story 文件），供评审对照粒度，不靠体感。
 - **拆分 / 重编号影响面**：AC/R/D ID 是跨文档与代码的追溯锚点；拆分 story 或重编 AC/R/D 后，同批列出并更新引用方（spec、测试、映射表、epic 索引），避免 ID 悬空；**D 随决策内容走，拆分 / 合并不重编**（story 级 D 上收基线保持原号，不改成域前缀）。
