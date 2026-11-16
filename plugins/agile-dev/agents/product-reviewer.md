@@ -30,7 +30,7 @@ omitClaudeMd: true
 - **用户故事主语**：是否真实用户（禁"系统/平台/后端"）
 - **命名**：epic/feature/story 命名是否符合需求文档体系规约——**story 文件名承载 ID（`story-<域>-<NNN>`，如 `story-todo-001`）是硬约束违反，按 FAIL 处理**（语义标识才是检索入口；改名连锁索引与代码引用，事后修成本高）
 - **文档体系符合**：是否符合 requirements-lifecycle 规约（文档放哪、命名、状态、视角）；**story 文件不写状态字段**（状态只在 epic `_index.md`），**待确认事项只在 epic 维护**（story 重复登记即双源违规）
-- **三层结构完整**（评审对象为 requirements 需规时）：是否按 epic-feature-story 三层组织（epic `_index.md` + feature 文件夹规划 + story 文件）、story 是否按 pm-story-split 模板产出（Epic/Feature 标注 + INVEST，非裸写）——缺失即 FAIL 级（依据 requirements-lifecycle §四 + 红线「story 只能由 /pm-story-split 产出」）
+- **三层结构完整**（评审对象为 requirements 需规时）：是否按 epic-feature-story 三层组织（epic `_index.md` + feature 文件夹规划 + story 文件）、story 是否按 pm-story-split 模板产出（frontmatter 文头 `id/title/type/epic/feature` + INVEST，非裸写）——缺失即 FAIL 级（依据 requirements-lifecycle §四/§十三 + 红线「story 只能由 /pm-story-split 产出」）
 - **story / feature 粒度**：story 是否只承载一个用户目标、是否覆盖 ≥2 个可独立交付的交互域；与同 feature 兄弟 story 体量是否显著失衡；feature 归属是否符合业务对象与隔离维度（判据见 cases-e2e 判例六）。判定必须带证据：独立交付块清单 + 兄弟 story 对照，禁止只凭体感说「太大」。
 
 ## 加权评分与判定

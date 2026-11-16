@@ -82,11 +82,12 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 ```markdown
 ---
 id: {DOMAIN}-{NNN}          # story 稳定 ID：域前缀 + 域内序号，分配后不重排不复用（规则见 requirements-lifecycle 第十二节）
+title: story-{简短标识}：{中文名}
+type: story
+epic: epic-{name}
+feature: feature-{name}
 ---
 # story-{简短标识}：{中文名}
-
-**Epic**：epic-{name}
-**Feature**：feature-{name}
 
 ## 用户故事
 
@@ -134,6 +135,8 @@ id: {DOMAIN}-{NNN}          # story 稳定 ID：域前缀 + 域内序号，分�
 > - **单源**：取值只在这里定义；`spec/` 的字段卡片写呈现（顺序 / 分组 / 空态 / 文案）并引用 `R<n>`，不重抄取值。
 
 > **ID 规则**：story frontmatter 的 `id:` 是稳定 ID 的真相源，文件名不承载 ID；AC / R 标签一律带 story 前缀（`<ID>-AC<n>` / `<ID>-R<n>`），便于 `grep <ID>` 同时命中需求定义与代码引用。epic 级规则用 `<域>-BR<n>`，域内不变量 `<域>-INV<n>`，跨域不变量 `INV-<n>`——缩写含义与完整编号规则见 `product-design:product-design-method` 的 requirements-lifecycle 第十二节。
+
+> **文头 schema**：需求文档统一 YAML frontmatter，`title` == H1、`type` 固定；story 字段 `id/title/type/epic/feature`，**不写 `status`**（状态只在 epic `_index.md`）。完整 schema 见 requirements-lifecycle 第十三节。
 
 **AC 质量评估**：每条 AC 必须满足：
 - **具体**：Given 有明确业务前提（如"用户已登录且余额≥100"），而非"用户已登录"
@@ -188,7 +191,7 @@ requirements/
 
 - story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；**简短标识取内容语义，禁直接用稳定 ID 编号**（`story-todo-001`、`story-ORDER-003` 这类文件名检索不出内容）。
 - feature 文件夹若只有 `.gitkeep` 占位，落首个 story 时一并删除该 `.gitkeep`（目录已非空，占位无意义）。
-- story 文头 frontmatter 必写稳定 ID `id: <域>-<NNN>`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二节）。
+- story 文头 frontmatter 必写 `id`/`title`/`type`/`epic`/`feature`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二、十三节）。
 - **story 只写功能与约束值**：字段呈现 / 交互 / 状态机 / 文案细节移 `docs/spec/feature-<name>.md` 或 `docs/spec/story-<name>.md`；字段约束取值留本文档的字段约束表（`spec/` 引用 `R<n>` 不重抄）。
 - **story 文头不写状态字段**（状态只在 epic `_index.md` 顶部）；**待确认事项只在 epic `_index.md` 维护**，story 仅列本 story 专属未决点，与 epic 重复的引用 epic、不重写。
 - **拆分说明**：拆完后给一行拆分轴 + 独立交付块清单（写进 epic `_index.md` 的 feature 段或评审材料，不进 story 文件），供评审对照粒度，不靠体感。
@@ -203,7 +206,7 @@ requirements/
 4. **纵向切片**：每个 story 端到端可交付，禁横切"前端 story / 后端 story"。
 5. **依赖用可跳转 markdown 链接**：story 间/feature 间依赖用 `[xxx](xxx.md)` 链接，不用纯文本。**story 不反向挂 spec 链接**（spec→story 单向）。
 6. **不手写 epic**：epic 由 `/pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
-7. **ID 必填且带前缀**：story frontmatter 无 `id:`、AC / R 标签仍是裸 `AC1` / `R1` → 返工；ID 是跨文档与代码追溯的锚点。
+7. **文头必填且带前缀**：story frontmatter 缺 `id`/`title`/`type`/`epic`/`feature` 任一，或 AC / R 标签仍是裸 `AC1` / `R1` → 返工；ID 是跨文档与代码追溯的锚点。
 8. **AC 一条一个可判定结果**：多个独立结果 / 多个 Given 分支混装 → 返工拆条（同一业务结果的多个自然 UI 效果除外）。
 9. **业务规则与 AC 互补**：R 复述 AC、同一约束多头定义、无 AC 承接又不注明不可验收 → 返工。
 10. **含输入的 story 缺字段约束表 → 返工**：表单 / 筛选 / 数据写入 / 状态流转类 story 无字段约束表，或约束行缺「值 / 理由 / 越界 AC」任一列 → 返工；取值写进 `spec/` 不写 story → 返工（单源在 story）。

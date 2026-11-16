@@ -67,12 +67,15 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 按以下模板输出（卡片风格，占位符旁标填充逻辑）：
 
 ```markdown
+---
+title: Epic：{epic 中文名}
+type: epic
+version: V0.0.1
+author: {用户未提供则写"[待填写]"}
+date: {当前日期}
+status: 待实现  # 按 requirements-lifecycle §七：待实现/实现中/已实现
+---
 # Epic：{epic 中文名}
-
-**版本**：V0.0.1
-**作者**：{用户未提供则写"[待填写]"}
-**日期**：{当前日期}
-**状态**：待实现  <!-- 按 requirements-lifecycle §七：待实现/实现中/已实现，不再用"目标模型/tobe/草稿/评审中/已确认" -->
 
 ## 1. 背景与目标
 
@@ -139,6 +142,8 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 
 > 待确认事项只在 epic `_index.md` 维护（单源），story 文末不重复登记；story 专属未决点才写在该 story。
 
+> **文头 schema**：需求文档统一 YAML frontmatter，`title` == H1、`type` 固定；epic 字段 `title/type/version/author/date/status`。完整 schema 见 `product-design:product-design-method` 的 requirements-lifecycle 第十三节。
+
 > epic 级业务规则（BR）按需在「epic 边界」后加 `## 业务规则（epic 级）` 节，条目编号 `<域>-BR<n>`（标识符规则见 requirements-lifecycle 第十二节）；没有跨 story 规则可省略整节。story 级 AC / R 由 `/pm-story-split` 产出并带 story ID 前缀。
 
 ### 第四步：epic `_index.md` 自检
@@ -148,6 +153,7 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 | feature 文件夹无序号 | `feature-<name>` 不是 `f0x-<name>`/`f01-<name>` |
 | 实现顺序写了 | ordered 列表在"实现顺序"小节，不进文件夹名 |
 | 状态标了 | 顶部标"待实现/实现中/已实现"之一，不用旧状态词 |
+| 文头 schema | YAML frontmatter 含 `title/type/version/author/date/status`，`title` == H1 |
 | feature 描述只写一次 | 没建 feature `_index.md`（红线：feature 无独立索引） |
 | 依赖用链接 | 依赖其他 epic 用 `[epic-xxx](../epic-xxx/_index.md)` 可跳转链接 |
 | 产品视角 | 无权限码/API/类名/技术机制/DB 字段/实现口径（"产品经理关心的还是程序员关心的"判据） |

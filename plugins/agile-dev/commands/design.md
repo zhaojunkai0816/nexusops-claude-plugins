@@ -42,7 +42,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ### 1. 读文档库落点约定
 
-读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态），决定需规落 `docs/requirements/<epic>/<feature>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；稳定 ID 只进 frontmatter `id:`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
+读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态），决定需规落 `docs/requirements/<epic>/<feature>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；文头 frontmatter 按 schema：`id/title/type/epic/feature`，story 不写 `status`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
 **决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按需求标识分组）。此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
 

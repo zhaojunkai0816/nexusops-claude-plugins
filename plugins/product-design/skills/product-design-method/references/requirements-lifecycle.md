@@ -106,7 +106,7 @@ requirements/
 - **epic 文件夹** -- `epic-<english-kebab>`，小写英文 + 连字符，`epic-` 前缀。一个业务大块一个。
 - **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
 - **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
-- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 frontmatter 的 `id:`（`<域>-<NNN>`），文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
+- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 frontmatter 的 `id:`（`<域>-<NNN>`），文头统一 schema 见第十三节（`id`/`title`/`type`/`epic`/`feature`）；文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
 - **feature 无独立索引** -- feature 的描述只在所属 epic 的 `_index.md` 写一次，不建碎片化的 feature 索引文件。
 
 **实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
@@ -269,8 +269,25 @@ requirements 的 epic _index.md · 状态：已实现
 
 > 代码注释侧的完整纪律（内容在前、可解析、限粒度、禁过程语言、共享契约从严）见各栈编码 skill（如 `java:java-coding-style` 的 `java-code-style`「注释的追踪号」）；本节只管需求文档侧的标识符定义与编号。
 
+## 十三、需求文档文头 schema（统一 YAML frontmatter）
+
+所有需求文档（epic `_index.md`、feature `_feature.md`、`story-*.md`、`spec/*.md`）统一用 YAML frontmatter 承载文头元数据；`title` 必须与 H1 逐字一致，`type` 固定。正文不再重复 scalar 元数据（`status` / `version` / `trace` / `migration` 等）。
+
+| 类型 | 必需字段 | 说明 |
+| --- | --- | --- |
+| epic | `title`、`type: epic`、`version`、`author`、`date`、`status` | `status` 枚举：待实现 / 实现中 / 已实现 |
+| feature | `title`、`type: feature`、`epic`、`id_prefix`、`status` | 无独立 feature 索引的项目可省略该文档 |
+| story | `id`、`title`、`type: story`、`epic`、`feature` | **禁 `status`**，状态只在 epic `_index.md` |
+| spec | `title`、`type: spec`、`status`、`sources`、`trace`（按需） | `sources` / `trace` 用仓库根相对路径 |
+
+- `status` 带补充说明时用 `status_note`（如 `status: 实现中` + `status_note: S7b 待验证`），不把括号塞进 `status`。
+- spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。
+- `migration` / `legacy_input` / `related` / `domain` / `rules` 为可选字段，按需使用。
+- 机器检查：`nexusops-rules docs check` 的 D20（需求文档文头）；规则未发版前由 product-reviewer 人工核对。
+
 ## 自检（写 / 迁文档时）
 
+- [ ] 需求文档文头是 YAML frontmatter？`title` == H1、字段按第十三节？story 没有 `status`？
 - [ ] 这个需求**已确认要做**了吗？未确认 / 方案飘忽 / 可能不做 -> `backlog/`；已确认要做（含准备实现但未动手）-> `requirements/` 标「待实现」。
 - [ ] requirements 文档是**产品视角**吗？有没有掺权限码 / API / 类名 / scope / DB 字段 / 技术机制？（有则删--业务规则留、实现手段移 `architecture/`）
 - [ ] story 里有没有塞**字段呈现细节**（顺序 / 分组 / 空态 / 文案）？（有则移 `spec/`）
