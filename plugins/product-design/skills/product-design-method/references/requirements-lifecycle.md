@@ -22,10 +22,13 @@
 - **视角**：产品视角（用户故事 + 验收标准 + 业务规则 + 字段约束取值），**不掺代码实现**（见第三节）。
 - **红线**：还没确认要做的需求**绝不放** `requirements/`（放 `backlog/`）。
 
-### `spec/` -- 详细设计（feature 级实现细化）
+### `spec/` -- 详细设计（story 交付设计 + feature 共享基线）
 
-- **放什么**：feature 级的「怎么呈现」：交互结构、字段呈现（展示哪些字段 / 顺序 / 分组 / 空态 / 文案）、状态机、边界细节。**约束取值不在这里**（必填 / 长度 / 唯一 / 默认值属业务定值，真相源在 story 的字段约束表，见第二节）。
-- **视角**：实现视角，映射 feature / story（`feature-<name>.md` / `story-<name>.md`）。
+- **分两层，按需建第二层**：
+  - **story 交付设计（每 story 必产）**：`story-<简短标识>.md`。本 story 的范围边界（做什么 / 明确不做什么）、核心链路（失败分支、并发/竞态）、复杂链路图或状态表、分层落位、技术决策、技术债与临时实现、性能目标、验收锚点。
+  - **feature 共享基线（按需）**：`feature-<名称>.md`。仅当同 feature 有 ≥2 个 story 共享非平凡设计时建，装跨 story 稳定的呈现/交互结构、共享状态机、共享契约与模型指针、跨 story 技术决策。
+- **单源**：共享内容只在 feature 基线写一次；story 交付设计引用基线节锚点，只写增量与偏离。**约束取值不在这里**（必填 / 长度 / 唯一 / 默认值属业务定值，真相源在 story 的字段约束表，见第二节）。
+- **视角**：实现视角，映射 story（`story-<简短标识>.md`）与 feature（`feature-<名称>.md`）。
 - **核心边界**：见第二节。
 
 ### `architecture/` -- 架构与高阶设计（HLD）
@@ -35,7 +38,7 @@
 
 > 判定口诀：**未确认要做 / 方案飘忽 -> `backlog/`；已确认要做（含准备实现）-> `requirements/`（标「待实现」起，+ `spec/` 写详细设计）；系统架构 -> `architecture/`。**
 >
-> 一句话总览：**`backlog/` 方案未定/待讨论 · `requirements/` 做什么（待实现/实现中/已实现）· `spec/` 怎么呈现 · `architecture/` 系统怎么构建。**
+> 一句话总览：**`backlog/` 方案未定/待讨论 · `requirements/` 做什么（待实现/实现中/已实现）· `spec/` 怎么实现与呈现 · `architecture/` 系统怎么构建。**
 
 ## 二、story vs spec：最重要的边界
 
@@ -52,13 +55,15 @@
 - **规则与 AC 分工**：R 与 AC 互补不复述——AC 验用户可观察行为，R 写 AC 表达不了的产品级约束（含字段约束取值）；同一约束只在一处定义
 - **非功能要求（性能/容量/并发）**：有可量化指标时写进 AC（如「列表页 P95 ≤ 300ms @100 并发」），成为开发与 Gate5 的验收依据；没有指标不臆造，交技术侧评估后回填，不把「要快」当性能目标
 
-**spec（`spec/`）-- 讲「怎么呈现」**
+**spec（`spec/`）-- 讲「怎么做 + 怎么呈现」**
 
-- 字段呈现（展示哪些字段 / 顺序 / 分组 / 空态 / 文案；**约束取值引用 story 的 `R<n>`，不重抄**）
-- 交互结构（页面布局 / 点击流 / 弹窗抽屉）
-- 状态机、文案清单、边界细节（极限 / 并发 / 性能）
+- **story 交付设计（每 story 一份）**：本 story 的实现切片——范围边界、核心链路、分层落位、技术决策、技术债、性能目标与验收锚点。
+- **feature 共享基线（按需）**：跨 story 稳定的呈现/交互结构（页面布局 / 字段顺序与分组 / 空态 / 文案）、共享状态机、共享契约与模型指针、跨 story 技术决策。
+- 字段约束的取值**不重抄**——统一引用 story 的 `R<n>`。
 
-> 一句话：**story 定值与行为，spec 定呈现。** 字段约束的取值（必填 / 长度 / 唯一 / 默认值）是业务决策，真相源是 story 的字段约束表；spec 只决定它怎么呈现、怎么组织，引用 R 编号而不复制取值。
+> 一句话：**story 定值与行为，spec 定交付实现与呈现。** 字段约束的取值（必填 / 长度 / 唯一 / 默认值）是业务决策，真相源是 story 的字段约束表；spec 只决定它怎么实现、怎么呈现、怎么组织，引用 R 编号而不复制取值。
+>
+> 单源：同 feature 多 story 共用的呈现/交互/契约只在 feature 基线写一次；story 交付设计引用基线节锚点、只写增量与偏离。偏离写成 story 级技术决策（结论 + 理由 + 回退）并标「基线待同步」，退役仪式统一校准。
 >
 > 反例（错）：story 里堆「创建用户表单含 userCode、username、email…」这种字段清单当 AC——字段清单是信息架构，归 `spec/`。
 > 正例（对）：story 的字段约束表只收业务定值（userCode 必填、全局唯一、≤20 位，对应 R2~R4），spec 的字段卡片写「用户编码：第一行，失焦即校验」，引用 R2~R4。
@@ -113,19 +118,25 @@ requirements/
 
 ## 五、spec/ 命名与内容
 
-- **命名**（平铺，文件名映射 feature / story；按命名可互查，**不要求反向链接**）：
-  - feature 级：`feature-<name>.md`（一个 feature 共享一套设计，多 story 共用页面 / 字段 / 状态）。
-  - story 级：`story-<name>.md`（仅复杂 story 按需，如并发状态机）。
-- **何时建**：feature 进入设计 / 开发时建 feature 级；复杂 story 按需建 story 级；简单 story 不建（story 的 AC 够用）。
-- **内容**：交互结构、字段呈现（卡片，引用 story 的 `R<n>`，不重抄必填/长度等取值）、状态机、文案清单、设计稿链接、边界细节。
-- **与 story 协同（单向 spec → story）**：spec 在文头挂所设计 story 的链接做正向追溯；**story 不反向挂 spec 链接**（需求文档不感知其详细设计归属）。需求变改 `requirements/`、呈现细节变改 `spec/`，互不影响。
+- **命名**（平铺，按语义标识互查，**不要求反向链接**）：
+  - story 级：`story-<简短标识>.md`（与 story 文件名同语义标识、不跟 `<域>-<NNN>` ID）。
+  - feature 级：`feature-<名称>.md`（与 feature 文件夹同语义标识）。
+- **何时建**：
+  - story 交付设计**每 story 必产**——story 进入技术设计 / 开发时随 spec 落盘，是 spec 合规门的唯一基准。
+  - feature 共享基线**按需**——仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建；共享内容一两行能说完则不建，直接留在 story 交付设计或全局架构篇，不塞空壳。
+- **内容**：
+  - story 交付设计：范围边界（做什么 / 明确不做什么）、核心链路（失败分支、并发/竞态）、复杂链路图或状态表、分层落位、技术决策、技术债与临时实现、性能目标与热点路径、验收锚点、对 feature 基线的引用与偏离。
+  - feature 共享基线：跨 story 稳定的呈现/交互结构、共享状态机、共享契约与模型指针、跨 story 技术决策；不装 story 级落位与单 story 决策。
+  - 字段呈现卡片引用 story 的 `R<n>`，不重抄必填/长度等取值；跨 story 稳定的呈现规格进基线，探索稿 / 单次设计稿留 `.claude/specs/<specId>/` 过程产物。
+- **自包含与单源**：story 交付设计的核心链路自包含（读者不必追 3 个以上链接）；共享呈现/契约允许**一跳**引用 feature 基线，基线必须给节锚点。共享内容只在基线写一次，story spec 重抄 = 双源违规。
+- **与 story 协同（单向 spec → story）**：spec 在文头挂所设计 story 的链接做正向追溯；引用 feature 基线时在文头 `related` 或正文节锚点列出；**story 不反向挂 spec 链接**（需求文档不感知其详细设计归属）。需求变改 `requirements/`、呈现细节变改 `spec/`（共享部分只改基线）、技术方案变改 story 交付设计，互不影响。
 
 ## 六、architecture/ 定位
 
 - **放什么**：系统架构与高阶设计（HLD）--架构 / 模块 / 接口 / 技术栈 / 数据流 / 非功能。
 - **命名**（平铺）：按子系统 / 域命名（如 `系统架构设计.md`、`权限架构设计.md`），跨 epic / feature，不映射单个 feature / story。
 - **何时建**：子系统 / 大域进入技术设计时建（架构决策、模块划分、接口定约）。
-- **与 requirements / spec 协同**：requirements 定需求 -> architecture 定系统架构 -> spec 定呈现细节。需求变改 requirements、架构变改 architecture、呈现变改 spec，互不污染。
+- **与 requirements / spec 协同**：requirements 定需求 -> architecture 定系统架构 -> spec 定交付实现与呈现细节。需求变改 requirements、架构变改 architecture、呈现变改 spec（共享部分只改 feature 基线），互不污染。
 
 ## 七、生命周期与状态流转
 
@@ -133,7 +144,7 @@ requirements/
 backlog（需求池 · 未确认要做：方案未定 / 待讨论 / 可能不做）
    │  确认要做（迁入 requirements，标「待实现」）
    ▼
-requirements（需求规格 · 做什么）+ spec（详细设计 · 怎么呈现）
+requirements（需求规格 · 做什么）+ spec（详细设计 · 怎么实现与呈现）
    │  状态：待实现 → 代码动手开发 → 实现中
    │                    代码落地 + 测试通过（pytest / 单测绿）
    │                    已实现
@@ -185,10 +196,10 @@ requirements 的 epic _index.md · 状态：已实现
 
 - `/pm-brainstorm` -- 产出创意清单（上游脑暴，记录不入 `requirements/`，暂存 `backlog/`）。
 - `/pm-prd` -- 写 epic `_index.md`（epic 概述 + 各 feature 描述 + 实现顺序）。每个 feature 模块对应一个 `feature-<name>/` 子文件夹。
-- `/pm-story-split` -- 对每个 feature，在 `feature-<name>/` 下拆出 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`；字段约束取值留 story 字段约束表。
+- `/pm-story-split` -- 对每个 feature，在 `feature-<name>/` 下拆出 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`（每 story 产 story 交付设计；跨 story 共享部分进 feature 基线）；字段约束取值留 story 字段约束表。
 - `/pm-prioritize` -- 对 backlog 排优先级、规划 Sprint。
 
-> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`，feature 进入设计时补 `spec/feature-<name>.md`；还在 `backlog` 孵化的需求不必提前结构化。
+> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`；story 进入技术设计时补 `spec/story-<简短标识>.md`（每 story 必产），同 feature 多 story 共享非平凡呈现/交互/契约设计时另建 `spec/feature-<名称>.md` 共享基线；还在 `backlog` 孵化的需求不必提前结构化。
 
 ## 十、现状迁移（接触时拉齐）
 
@@ -201,7 +212,7 @@ requirements 的 epic _index.md · 状态：已实现
 - **`f0x-<name>/` -> `feature-<name>/`** -- 接触到带序号的 feature 文件夹时去掉前缀；原实现顺序整理进 epic `_index.md` 的「实现顺序」小节，同步改相对链接。
 - **旧状态字段** -- `_index.md` 顶部「草稿 / 评审中 / 已确认 / 目标模型 / tobe」一律按代码实际改标「待实现 / 实现中 / 已实现」之一（代码已全实现+测试绿=已实现；已动手但未全完=实现中；已确认要做但未动手=待实现）。
 - **as-built 代码细节 -> 剥离** -- 接触到「基于代码反向梳理」的 requirements 文档（含权限码 / API / 类名 / scope / DB 字段等），把代码实现细节剥离，回归产品视角（业务规则保留、实现手段移 `architecture/`）。
-- **字段呈现 -> 移 spec** -- 接触到 story 里塞了字段呈现细节（展示哪些字段 / 顺序 / 分组 / 空态 / 文案）的，移到 `spec/feature-<name>.md`，story 只留功能与约束取值。
+- **字段呈现 -> 移 spec** -- 接触到 story 里塞了字段呈现细节（展示哪些字段 / 顺序 / 分组 / 空态 / 文案）的，移到 story 交付设计 `spec/story-<简短标识>.md`（跨 story 共用的呈现结构进 `spec/feature-<名称>.md` 共享基线），story 只留功能与约束取值。
 - **字段约束值 -> 补 story 约束表** -- 接触到 story 缺字段约束表、而约束只散落在 spec 字段卡片或代码注解里的，补一张字段约束表（编号续编 `R<n>`，已有 R 引用的编号保持不变）。**取值必须产品侧确认，不从代码反向抄**（as-built 会把现状错误固化成需求）；确认不了的行标 `[约束待确认]` 并列进 epic `_index.md` 待确认事项，不阻塞。补完后 spec 字段卡片只留呈现并引用 R 编号，取值不再重抄（单源）。
 - **表格 -> 卡片** -- 接触到的需求 / 详细设计文档，把可卡片化的表格转成卡片。
 
@@ -212,6 +223,8 @@ requirements 的 epic _index.md · 状态：已实现
 - **story 禁塞字段呈现细节**（展示哪些字段 / 顺序 / 分组 / 空态 / 文案）-- 归 `spec/`；字段的**约束取值**（必填 / 长度 / 唯一 / 默认值）留 story 字段约束表。
 - **含输入的 story 必产字段约束表** -- 表单 / 筛选 / 数据写入 / 状态流转类 story 无字段约束表 = 需求不全（纯查询、纯展示可省）；每行须有约束值 + 业务理由 + 越界 AC 承接（或注明内部不变式、不可直接验收）。
 - **字段约束取值单源在 story** -- `spec/` 字段卡片、契约字段表、DB 字段字典只引用 `R<n>`，不重抄取值；同一约束多处写值即漂移源。
+- **共享设计单源在 feature 基线** -- 同 feature 多 story 共用的呈现/交互/契约只在 `spec/feature-<名称>.md` 写一次；story 交付设计引用基线节锚点，重抄即双源违规；偏离基线未写 story 决策 / 未标「基线待同步」= 返工。
+- **story 交付设计每 story 必产** -- story 进入技术设计即落 `spec/story-<简短标识>.md`，是 spec 合规门唯一基准；「简单 story 不建 spec」不再是合法形态（字段约束仍在 story，spec 写实现切片与验收锚点）。
 - **feature 文件夹禁带序号**（`f01-` / `f0x-` 是旧结构，待迁移）。顺序写进 `_index.md`，不进目录名。
 - **「已实现」状态禁虚标** -- 必须代码落地 + 测试通过；缺测试只能标「实现中」；还没动手只能标「待实现」（仍未确认要做的应退回 backlog）。
 - **需求 / 详细设计文档禁滥用表格** -- 用卡片；仅权限矩阵、story 字段约束表等真正二维对照场景例外。
@@ -278,10 +291,10 @@ requirements 的 epic _index.md · 状态：已实现
 | epic | `title`、`type: epic`、`version`、`author`、`date`、`status` | `status` 枚举：待实现 / 实现中 / 已实现 |
 | feature | `title`、`type: feature`、`epic`、`id_prefix`、`status` | 无独立 feature 索引的项目可省略该文档 |
 | story | `id`、`title`、`type: story`、`epic`、`feature` | **禁 `status`**，状态只在 epic `_index.md` |
-| spec | `title`、`type: spec`、`status`、`sources`、`trace`（按需） | `sources` / `trace` 用仓库根相对路径 |
+| spec | `title`、`type: spec`、`status`、`sources`、`trace`（按需） | `sources` / `trace` 用仓库根相对路径；story 交付设计的 `sources` 至少含对应 story 路径，引用 feature 基线时用 `related`（按需）列基线路径 |
 
 - `status` 带补充说明时用 `status_note`（如 `status: 实现中` + `status_note: S7b 待验证`），不把括号塞进 `status`。
-- spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。
+- spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 交付设计不写「呈现详设附录节」——跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
 - `migration` / `legacy_input` / `related` / `domain` / `rules` 为可选字段，按需使用。
 - 机器检查：`nexusops-rules docs check` 的 D20（需求文档文头）；规则未发版前由 product-reviewer 人工核对。
 
@@ -300,4 +313,7 @@ requirements 的 epic _index.md · 状态：已实现
 - [ ] story 由 `/pm-story-split` 产出，纵向切片、INVEST 通过？AC 具体、可测试（Given-When-Then，覆盖正常 + 异常）？
 - [ ] 每条 AC 只有一个可判定结果、一个 Given 分支？每条 R 只有一个可独立失败的谓词（多约束混写已拆）？业务规则与 AC 互补不复述、无实现口径、有承接或注明不可验收？
 - [ ] story 没写状态字段？待确认事项只在 epic `_index.md`（story 重复项已改为引用）？
+- [ ] story 交付设计每 story 必产（`spec/story-<简短标识>.md`）？feature 基线只在 ≥2 story 共享非平凡设计时建、无空壳？
+- [ ] 共享呈现/交互/契约只在 feature 基线写一次？story spec 无重抄、偏离有 story 决策并标「基线待同步」？
+- [ ] 呈现规格归属清楚——跨 story 稳定部分在基线 / `DESIGN.md`，探索稿在工作空间，spec 无「呈现详设附录节」？
 - [ ] 详细设计（交互 / 字段 / 状态 / 文案）放 `spec/`，不混进 requirements story？

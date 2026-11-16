@@ -19,7 +19,7 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 
 - **epic 层**（本 skill 产）：`requirements/epic-<name>/_index.md` —— epic 概述 + 各 feature 描述 + 实现顺序 + 状态。**feature 无独立索引**，feature 的描述只在 epic `_index.md` 写一次。
 - **story 层**（`/pm-story-split` 产）：`requirements/epic-<name>/feature-<name>/story-*.md` —— 用户故事 + AC + 业务规则。
-- **详设层**（feature 进入设计时补）：`docs/spec/feature-<name>.md` —— 字段/交互/状态机/文案（呈现视角）。
+- **详设层**（story 进入技术设计时）：`docs/spec/story-<简短标识>.md` 每 story 必产（交付设计：范围边界 / 核心链路 / 分层落位 / 技术决策 / 技术债 / 验收锚点）；`docs/spec/feature-<名称>.md` 仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建（共享基线，story spec 引用不重抄）。
 
 > 判据：本 skill 产 **epic 级**（一个业务大块的规划），不是 feature 级、不是 story 级。单份大 PRD 是老式写法，不用于三层体系——功能级详细设计归 story + spec，不塞回 epic。
 

@@ -44,7 +44,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 
 - **backlog/**：未开发的需求（讨论中/待实现）
 - **requirements/**：已开发/已确认要做，强制 epic-feature-story 三层
-- **spec/**：feature 级"怎么呈现"（交互 / 字段呈现 / 状态机 / 文案 / 边界细节；约束取值在 story）
+- **spec/**：两层——story 交付设计（每 story 必产：范围边界 / 核心链路 / 分层落位 / 决策 / 债务 / 验收锚点）+ feature 共享基线（按需：跨 story 稳定的交互 / 字段呈现 / 状态机 / 文案）；约束取值在 story
 - **architecture/**：系统架构与 HLD（跨多个 epic/feature）
 
 口诀：还没动手 → backlog；确认要做/已开发 → requirements(+spec)；系统架构 → architecture。
@@ -52,8 +52,8 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 ## 五、story vs spec 边界
 
 - **story 讲"做什么"**：用户故事、AC（业务行为 Given-When-Then）、业务规则（不变量 + 字段约束表）
-- **spec 讲"怎么呈现"**：字段呈现（顺序 / 分组 / 空态 / 文案，引用 `R<n>`）、交互结构、状态机、边界细节
-- story 写不下的实现级细节进 spec，**不塞回 story**
+- **spec 分两层**：story 交付设计（每 story 必产：范围边界 / 核心链路 / 分层落位 / 技术决策 / 债务 / 验收锚点）+ feature 共享基线（按需：跨 story 稳定的字段呈现与交互结构 / 状态机；字段约束引用 `R<n>`）
+- 实现级细节进 story 交付设计，跨 story 共享部分进 feature 基线——**不塞回 story，也不在 story spec 重抄共享内容**
 
 ## 六、产出工作流（pm- 系列 skill）
 
@@ -64,7 +64,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 - `/pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`；字段约束取值留 story 字段约束表。
 - `/pm-prioritize` —— 对 backlog 排优先级、规划 Sprint（排序结果入 backlog，不入 requirements story）。
 
-> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`，feature 进入设计时补 `spec/feature-<name>.md`；还在 `backlog` 孵化的需求不必提前结构化。
+> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`；story 进入技术设计时补 `spec/story-<简短标识>.md`（每 story 必产），同 feature 多 story 共享非平凡呈现/交互/契约设计时另建 `spec/feature-<名称>.md` 共享基线；还在 `backlog` 孵化的需求不必提前结构化。
 
 ## 规则来源（同插件 reference，非项目本地文件）
 

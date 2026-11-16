@@ -79,7 +79,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - 落点根目录按步骤 1 的文档落点约定（AGENTS.md）；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
 - 落盘内容里引用项目内文件一律 **markdown 相对链接**（目标相对当前文档，文本保留项目根相对路径；agent 稿里带 `/Users/...` 类绝对路径或行内代码包真实路径的，落盘前改写）——文档进 git、跨机器可读可跳
 
-> 呈现详设（spec design）不在本命令 产——它归技术链的 architect（`/agile-dev:director` 技术链编排，或 `@agile-dev:architect` 独立调）。本命令 只到产品侧需规定稿。
+> 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（或项目 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
 
 ### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 
