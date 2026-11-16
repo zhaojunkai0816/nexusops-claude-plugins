@@ -2,7 +2,7 @@
 
 > 2026-11-16 记录，未动代码。起点：`nexusops-rules docs check` 对 ADR 只查文件名（D03）与文头（D11），固定章节不查；固定结构是确定性规则，可进 B 拦截。
 > 2026-11-16 追加：ADR 只是同源问题的一个实例——**需求文档（epic / story / spec）文头格式也不统一**，见第零节。
-> 2026-11-16 进展：文头 schema 已拍板为 **YAML frontmatter**；插件模板 `pm-prd` / `pm-story-split` 与项目本地 `requirements-writing` 已更新；项目侧 48 篇需求文档已迁移（33 story + 3 epic + 3 feature + 9 spec）。剩余：CLI D20 实现/发版、reviewer 规则接线、存量 ADR 补段。
+> 2026-11-16 进展：文头 schema 已拍板为 **YAML frontmatter**；插件模板 `pm-prd` / `pm-story-split` 已更新。项目侧迁移未执行（按用户要求撤回）。剩余：CLI D20 实现/发版、reviewer 规则接线、存量 ADR 补段。
 
 ## 零、同源问题：文头与结构漂移不是 ADR 独有
 
