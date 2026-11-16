@@ -26,13 +26,13 @@
 /agile-dev:quick 把订单导出接口的分页参数加上，顺手补单测
 ```
 
-- **测试与运维不单开入口**：qa 覆盖核对、devops 部署/健康是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。测试补全（qa 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；不补则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
+- **测试与运维不单开入口**：qa 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。**测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa 设计模式产 `test-design.md`（三表：AC 层矩阵含视觉 AC 断言映射 / 交互面清单 / 字段三方对账；命中状态机加转移矩阵），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。测试补全（qa 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
 - **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端——拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控、每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账；门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
-- **落盘两路**：需规落项目文档库 `docs/requirements/`、技术 spec 与呈现详设落 `docs/spec/`，架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
+- **落盘两路**：需规落项目文档库 `docs/requirements/`、技术 spec 与呈现详设落 `docs/spec/`，架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取），工程产物（plan/tasks/review/test-design/test）落 `.claude/specs/<specId>/`。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）——待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」返回（agent 定义已强制，缺决策要素退回重报）；能自主决定的直接定并记「结论+理由+回退」，需用户拍板的汇总问清（敏感/不可逆项必须问），全部一行一条记 `.claude/specs/decisions.md`（按 specId 分组）。交付汇总列「自主 N / 待你确认 M / 遗留 K」——**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
 - **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节（agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘）+ 主会话一手观察；按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
-- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / python-developer / react-developer / vue-developer / qa）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。qa 双模式：覆盖核对保持只读产出报告（靠纪律），补测模式落码需 Write（不禁工具）。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / python-developer / react-developer / vue-developer / qa）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承。qa 三模式：设计模式返回 `test-design.md` 全文交主会话落盘（不落码），覆盖核对/验收保持只读产出报告（靠纪律），补测模式落码需 Write（不禁工具）。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
 
@@ -57,7 +57,7 @@ PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-
 | [security-tester](agents/security-tester.md) | 安全测试工程师 | `@agile-dev:security-tester` | 高频例行安全核验（自家项目）：安全验收、安全 AC 核对、越权抽查（双账号法）、修复后回归、漏扫结果甄别；攻击性渗透归 security:pentester |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 性能证据核对（性能敏感 diff 必须有结论/证据）。两段式评审第二段（工程质量） |
-| [qa](agents/qa.md) | QA 工程师 | `@agile-dev:qa` | AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层，含前端组件单测），全程遵循 autotest-loop 机制（判层/三链口径/ROI/防退化门）、跑 pytest（Gate4）；有性能目标时执行 Gate5（k6/JMH/Lighthouse/EXPLAIN） |
+| [qa](agents/qa.md) | QA 工程师 | `@agile-dev:qa` | 测试设计（链上前置，产 test-design.md：AC 层矩阵/视觉 AC 断言映射/交互面清单/字段三方对账/状态转移矩阵，不落码）；链尾验收对照设计核验 + AC 覆盖核对；补测模式设计+落码一体（单元/接口/UI/BDD e2e 分层，含前端组件单测），全程遵循 autotest-loop 机制（判层/三链口径/ROI/防退化门）、跑 pytest（Gate4）；有性能目标时执行 Gate5（k6/JMH/Lighthouse/EXPLAIN） |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
 ## 用法
@@ -97,7 +97,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **性能四层分工**：architect 在 spec 定性能目标与热点路径（不自行拍目标）/ developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理 / qa 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`）/ code-reviewer 核性能结论与验证证据是否成立。编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
 - **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `DEBT-<域>-<序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
-- **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ qa（覆盖）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
+- **交付链闭环**：/agile-dev:director 定性路由后——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ 测试设计（qa 设计模式，触达 UI/E2E/BDD 面时产 test-design.md）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ qa（验收：对照设计 + Gate4）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
 
 ## 可选外部 skill 依赖（增强非必需）
 
