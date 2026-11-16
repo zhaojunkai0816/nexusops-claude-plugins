@@ -27,7 +27,7 @@
 ```
 
 - **测试与运维不单开入口**：qa 覆盖核对、devops 部署/健康是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。测试补全（qa 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；不补则止于 AC 覆盖核对，行/分支覆盖率债走 `autotest:autotest-loop`。
-- **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端——拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控、每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账。
+- **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端——拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控、每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账；门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、技术 spec 与呈现详设落 `docs/spec/`，架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取），工程产物（plan/tasks/review/test）落 `.claude/specs/<specId>/`。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）——待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」返回（agent 定义已强制，缺决策要素退回重报）；能自主决定的直接定并记「结论+理由+回退」，需用户拍板的汇总问清（敏感/不可逆项必须问），全部一行一条记 `.claude/specs/decisions.md`（按 specId 分组）。交付汇总列「自主 N / 待你确认 M / 遗留 K」——**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。

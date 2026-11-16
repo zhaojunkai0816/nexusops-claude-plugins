@@ -47,8 +47,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 主会话直接用 Edit/Write 改码。
 - 每批跑 Gate：
   - Gate1 编译/lint —— 命令取项目 `verification-gates.md`；缺失时用栈 skill 给的默认命令
-  - Gate2 风险打分 —— 优先 CRG `detect_changes`；不可用则人工审 diff
+  - Gate2 风险打分 —— 优先 CRG `detect_changes`；不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`
   - Gate3 单测 —— 全绿才算过
+- **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 已做等价检查、可继续但不算 PASS；`SKIP(未验: 原因)` 无替代、不提交，停下问用户；`SKIP(不适用: 原因)` 仅用于该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。所有 SKIP 汇总显式列出。
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
 - 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还（建议、成功判据、回退、触发/承接）/ 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
 
@@ -85,7 +86,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 #### 5.5 自检（逐条，任一不过即返工）
 
 - 核心 skill 已实际加载，规范自查能指出出处（skill 名 + 条目）
-- 每批 Gate 证据齐全，跳过单测的批次已注明原因
+- 每批 Gate 证据齐全，跳过单测的批次记 `SKIP(不适用: 无单测意义)` 并注明理由，没有把 SKIP 当 PASS
 - known-bad-patterns 对应栈条目已对照
 - 注释自包含，无轮次/拍板等过程痕迹
 - 未偏离架构节点定的方案、未夹带方案外改动
@@ -99,8 +100,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 #### 5.7 提交与汇总
 
-- PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名）。
-- **汇总交付**：改动清单（文件 + 摘要）｜各节点 Gate 证据｜文档同步结果（更新文件 / 「无文档同步项」）｜决策与风险（自主 N / 待你确认 M / 遗留 K）｜沉淀结果（落点 / 「本轮无沉淀项」）｜现场清理（清单 / 「无清理项」）｜审查结论｜待确认点。**M>0 时明确「停在这里等你拍板」**，不说已交付。
+- PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
+- **汇总前先重验事实**：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致；确认不了的删掉该项，不写「应该/大概」。
+- **汇总交付**：改动清单（文件 + 摘要）｜各节点 Gate 证据｜**不可用/跳过**（每条 `SKIP` 写替代补验/未验/不适用 + 原因；无则「无」）｜文档同步结果（更新文件 / 「无文档同步项」）｜决策与风险（自主 N / 待你确认 M / 遗留 K）｜沉淀结果（落点 / 「本轮无沉淀项」）｜现场清理（清单 / 「无清理项」）｜审查结论｜待确认点。**M>0 或存在 `SKIP(未验)` 降级时明确「停在这里等你拍板」**，不说已交付。
 
 ## 边界
 
