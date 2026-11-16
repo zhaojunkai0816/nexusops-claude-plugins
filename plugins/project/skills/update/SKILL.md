@@ -47,7 +47,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **JDK 17/21 → 25**：根 pom `<java.version>25</java.version>`、maven-compiler `release` 25、CI 镜像、运行时 `eclipse-temurin:25-jre(-alpine)` 同步。
 - **Boot 3.x / 4.0 → 4.1.2**（starter-parent）。Boot 4 是跨代升级，按下列顺序逐项迁移，每项单独验证：
   - **starter 换名**：`spring-boot-starter-web` → `-webmvc`、`-json` → `-jackson`、`-aop` → `-aspectj`（旧名 deprecated 别名，迁移期先换名再清理）。
-  - **接口文档 Knife4j → springdoc 3.2.0**：删 `knife4j-*` 依赖，引 `springdoc-openapi-starter-webmvc-ui`；`/doc.html` → `/swagger-ui/index.html`；配置从 `knife4j.*` 迁到 `springdoc.*`，生产关文档改 `springdoc.swagger-ui.enabled: false`（细节查 `java:java-api-doc`）。
+  - **接口文档切 springdoc 3.2.0**：删旧接口文档组件依赖，引 `springdoc-openapi-starter-webmvc-ui`；UI 地址切 `/swagger-ui/index.html`；配置迁到 `springdoc.*`，生产关文档改 `springdoc.swagger-ui.enabled: false`（细节查 `java:java-api-doc`）。
   - **MyBatis-Plus**：`mybatis-plus-spring-boot3-starter` → `mybatis-plus-spring-boot4-starter`（3.5.18）；3.5.17+ 的 `IService`/`ServiceImpl` 包路径变为 `com.baomidou.mybatisplus.spring.service(.impl)`，全项目改 import（旧路径无兼容类）。
   - **Jackson 2 → 3**：Boot 4 默认 `tools.jackson`；自定义序列化器/反序列化器、`ObjectMapper` 自定义 Bean、Redis 多态序列化逐个验；注解仍 `com.fasterxml.jackson.annotation`。
   - **Flyway 11 → 12**（BOM 管）：PG 继续连引 `flyway-database-postgresql`，迁移脚本与命名不变。

@@ -1,6 +1,6 @@
 ---
 name: java-api-doc
-description: Java 后端接口文档规范（springdoc / OpenAPI3，Boot 4；兼容存量 Knife4j）。当用户要「加 swagger、springdoc、knife4j、接口文档、接口在文档里不显示、@Tag、@Operation、@Schema、doc.html、swagger-ui、OpenAPI 注解、生产要不要开 swagger、文档怎么配、联调调接口带 token」，或 review 接口文档注解时使用。不要用于：REST 契约设计（查 java:java-api-design）、SwaggerConfig 与 starter 装配守卫（查 java:java-autoconfigure）、敏感字段脱敏加密（查 java:java-sensitive-data）、全局异常与错误响应（查 java:java-error-handling）。
+description: Java 后端接口文档规范（springdoc / OpenAPI3，Spring Boot 4.1）。当用户要「加 swagger、springdoc、接口文档、接口在文档里不显示、@Tag、@Operation、@Schema、swagger-ui、OpenAPI 注解、生产要不要开 swagger、文档怎么配、联调调接口带 token」，或 review 接口文档注解时使用。不要用于：REST 契约设计（查 java:java-api-design）、SwaggerConfig 与 starter 装配守卫（查 java:java-autoconfigure）、敏感字段脱敏加密（查 java:java-sensitive-data）、全局异常与错误响应（查 java:java-error-handling）。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -9,14 +9,13 @@ paths:
 # java-api-doc —— 接口文档规范（springdoc / OpenAPI3）
 
 > 本 skill 讲**接口文档怎么出**：注解怎么标、配置怎么收口、生产怎么关、文档怎么不漂移。REST 契约怎么设计（URL/方法语义/分页/错误码）不在此，见 `java:java-api-design`。
-> **栈约定**：新项目（Spring Boot 4.1）统一 **springdoc-openapi 3.x** + `springdoc-openapi-starter-webmvc-ui`，注解用 `io.swagger.v3` 的 `@Tag`/`@Operation`/`@Schema`；存量 Boot 3 项目沿用 Knife4j 4.x（`knife4j-openapi3-jakarta-spring-boot-starter`），**不在老项目现场换栈**。agent 运行时 Grep pom 确认实际栈（springfox 2.x 老项目见一的红线）；没配文档基建时按 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 模板自建。
+> **栈约定**：统一 **springdoc-openapi 3.x** + `springdoc-openapi-starter-webmvc-ui`，注解用 `io.swagger.v3` 的 `@Tag`/`@Operation`/`@Schema`；存量 Boot 3 项目迁移时一并切 springdoc，**不新增、不延续其他接口文档 starter**。agent 运行时 Grep pom 确认实际栈（springfox 2.x 老项目见一的红线；老项目里的旧文档组件随迁移删除）；没配文档基建时按 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 模板自建。
 > 关联：默认 OpenAPI Bean 的装配守卫写法见 `java:java-autoconfigure`；@Schema 描述不泄敏感样例的体系背景见 `java:java-sensitive-data`；统一响应包装与错误码见 `java:java-error-handling`。
 
 ## 一、栈与版本红线
 
-- **Boot 4 / springdoc 3.x 线（新基线）**：引 `springdoc-openapi-starter-webmvc-ui`（**3.2.0**，父 pom 统一管）；文档注解来自 `io.swagger.core.v3:swagger-annotations-jakarta`，由 springdoc 传递引入，**子模块不写注解版本号**。UI 地址 `/swagger-ui/index.html`，JSON 契约 `/v3/api-docs`。
-- **Boot 3 / Knife4j 4.x 线（存量）**：`knife4j-openapi3-jakarta-spring-boot-starter` 4.5.0 + `swagger-annotations` 2.2.19，UI `/doc.html`。版本跟 knife4j 兼容矩阵走，别单独追新。
-- **禁 springdoc 2.x 上 Boot 4**：2.x 是 Boot 3 线，Boot 4 下会出现 `NoSuchMethodError` / `NoClassDefFoundError`；同理 Knife4j 4.x 无 Boot 4 版本，Boot 4 项目不要再引。
+- **Boot 4 / springdoc 3.x 线（唯一基线）**：引 `springdoc-openapi-starter-webmvc-ui`（**3.2.0**，父 pom 统一管）；文档注解来自 `io.swagger.core.v3:swagger-annotations-jakarta`，由 springdoc 传递引入，**子模块不写注解版本号**。UI 地址 `/swagger-ui/index.html`，JSON 契约 `/v3/api-docs`。
+- **禁 springdoc 2.x 与旧接口文档 starter 上 Boot 4**：springdoc 2.x 是 Boot 3 线，Boot 4 下会出现 `NoSuchMethodError` / `NoClassDefFoundError`；旧接口文档组件无 Boot 4 版本，Boot 4 项目不要再引，存量项目迁移时一并删除。
 - **禁混 springfox 2.x 系**：`@Api`/`@ApiOperation`/`@ApiModel`/`@ApiParam`/`@EnableSwagger2`/`springfox-swagger2` 是 Boot 2 时代 springfox 的注解，Boot 3/4 下 springfox 停止维护、起不来（同 javax→jakarta 的断层）。新代码一律 `@Tag`/`@Operation`/`@Schema`；接手 Boot 2 老项目认得出老栈、按老栈延续，**不在老项目里新混 OpenAPI3 注解**（两套并存文档扫描器只认一套，另一套是死代码）。
 
 ## 二、注解纪律：文档是给调用方看的
@@ -34,7 +33,6 @@ paths:
 - **`springdoc.packages-to-scan` 扫业务包**——不配会把第三方 starter 的端点一并扫进文档。
 - **需要登录态调试的接口配 Bearer SecurityScheme**（OpenAPI Bean 里 `components().addSecuritySchemes`）——`/swagger-ui/index.html` 的 Authorize 页签粘一次 token 全局生效，不用每个接口手贴 Authorization 头（姿势见 references 模板二）。
 - **生产屏蔽双开关，缺一不可**：`springdoc.api-docs.enabled: false`（关 `/v3/api-docs` JSON）+ `springdoc.swagger-ui.enabled: false`（关 UI）。只关 UI 会留下可被直接读取的 JSON 契约；只在 dev/local profile 开文档——**生产暴露文档 = 递接口清单给攻击者**（信息泄漏面控制，与敏感数据同源的道理）。
-- **存量 Knife4j 项目**：保持 `knife4j.production: true` + `springdoc.swagger-ui.enabled: false` 双开关；迁 Boot 4 时随依赖替换一起改（见 `project:update` 的迁移矩阵）。
 
 ## 四、防漂移与信息泄漏
 
@@ -54,7 +52,7 @@ paths:
 
 写/改接口、review Controller 前逐条勾：
 
-- [ ] 栈没混：新项目 springdoc 3.x（无 knife4j 依赖），存量 Boot 3 项目 Knife4j 4.x；无 springfox 残留（@Api/@ApiOperation/@ApiModel/@EnableSwagger2）
+- [ ] 栈没混：统一 springdoc 3.x，无其他接口文档 starter 依赖；无 springfox 残留（@Api/@ApiOperation/@ApiModel/@EnableSwagger2）
 - [ ] Controller 类标了 @Tag（中文业务域）；每个接口方法标了 @Operation（summary=业务语义，非方法名）
 - [ ] Request/Vo 类与字段标了 @Schema；null 语义/取值边界写进了 description
 - [ ] 内部端点标了 @Hidden；没逐方法堆 @ApiResponse

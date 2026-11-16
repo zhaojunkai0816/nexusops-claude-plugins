@@ -45,12 +45,12 @@
 
 ### springfox 注解混入 Boot 3/4（起不来/文档空白）
 - ❌ Controller/模型标 `@Api`/`@ApiOperation`/`@ApiModel`，或引 `springfox-swagger2`/`springfox-boot-starter`
-- ✅ 统一 OpenAPI3 注解 `@Tag`/`@Operation`/`@Schema` + `springdoc-openapi-starter-webmvc-ui`（Boot 4）/ `knife4j-openapi3-jakarta-spring-boot-starter`（存量 Boot 3）
+- ✅ 统一 OpenAPI3 注解 `@Tag`/`@Operation`/`@Schema` + `springdoc-openapi-starter-webmvc-ui`（Boot 4）
 - **为什么**：springfox 是 Boot 2 时代的 swagger 实现，Boot 3/4（jakarta）下停止维护起不来（同 javax→jakarta 断层）；两套注解并存时扫描器只认一套，另一套是死注解。文档注解纪律见 `java:java-api-doc`。
 
 ### 生产忘关文档页（接口清单泄漏）
-- ❌ prod profile 没关文档，swagger-ui / `/v3/api-docs` / doc.html 生产可匿名访问
-- ✅ prod 双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`；存量 Knife4j 项目用 `knife4j.production: true` + `springdoc.swagger-ui.enabled: false`。文档只在 dev/local 开
+- ❌ prod profile 没关文档，swagger-ui / `/v3/api-docs` 生产可匿名访问
+- ✅ prod 双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`。文档只在 dev/local 开
 - **为什么**：文档页等价于把全部接口路径/参数结构递给攻击者侦察；只关 UI 会留下可直读的 JSON 契约。配置口径见 `java:java-api-doc`。
 
 ## 持久化（MyBatis-Plus）

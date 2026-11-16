@@ -1,7 +1,7 @@
 # 接口文档自建模板（依赖 / OpenAPI Bean / SecurityScheme / yml / 注解样例）
 
-> 项目还没配文档基建（Grep pom 无 `springdoc`/`knife4j` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
-> 新项目走 springdoc 3.x（Boot 4）；存量 Boot 3 项目保持 Knife4j 4.x，只对齐注解与配置。
+> 项目还没配文档基建（Grep pom 无 `springdoc` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
+> 统一 springdoc 3.x（Boot 4）；存量项目迁移时一并切 springdoc。
 
 ## 〇、依赖与版本（父 pom 统一管）
 
@@ -34,8 +34,6 @@ web 模块引 starter（版本号交给父 pom，不重复写）：
 
 - 文档注解 `io.swagger.core.v3:swagger-annotations-jakarta` 由 springdoc 传递引入，不单独声明。
 - 只需 JSON 契约（不要 UI）时改 `springdoc-openapi-starter-webmvc-api`。
-
-**存量项目（Boot 3，Knife4j 4.x）**：`knife4j-openapi3-jakarta-spring-boot-starter` 4.5.0 + `swagger-annotations` 2.2.19，父 pom 统一管；UI 地址 `/doc.html`。不新增该依赖，随项目迁移 Boot 4 时一并替换。
 
 > **禁**引 springfox（`springfox-swagger2`/`springfox-boot-starter`）——Boot 3/4 起不来，注解体系也不同（SKILL.md 一）。
 
@@ -73,7 +71,7 @@ public class SwaggerConfig {
 要点：
 
 - **两个条件守卫缺一不可**：`@ConditionalOnProperty` 管环境开关（生产关文档即不装配），`@ConditionalOnMissingBean` 管下游覆盖点（多重守卫见 java-autoconfigure）。
-- 可加 `@PostConstruct` 打印访问地址（springdoc：`/swagger-ui/index.html`；存量 Knife4j：`/doc.html`），`log.debug` 级别。
+- 可加 `@PostConstruct` 打印访问地址（`/swagger-ui/index.html`），`log.debug` 级别。
 
 ## 二、下游定制：Bearer SecurityScheme（联调免手贴 token）
 
@@ -125,7 +123,6 @@ springdoc:
 ```
 
 - 只关 UI 会留下可被直接读取的 `/v3/api-docs` JSON；**生产暴露文档 = 递接口清单给攻击者**。
-- 存量 Knife4j 项目：保留 `knife4j.production: true` + `springdoc.swagger-ui.enabled: false`，迁 Boot 4 时改为上面的 springdoc 双开关。
 
 ## 四、注解样例（Controller / Request）
 
@@ -179,7 +176,7 @@ public class OrderCreateRequest {
 ## 五、红线清单
 
 - **禁混 springfox 系**注解（`@Api`/`@ApiOperation`/`@ApiModel`/`@EnableSwagger2`）与依赖——Boot 3/4 起不来，两套并存另一套是死注解。
-- **Boot 4 不引 Knife4j 4.x、不引 springdoc 2.x**；新项目 springdoc 3.x，存量 Boot 3 项目保持 Knife4j。
+- **禁 springdoc 2.x 与其他接口文档 starter**；统一 springdoc 3.x。
 - 版本父 pom 统一管；注解版本由 springdoc 传递，子模块不写版本号。
 - Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint J15 B 档拦截）。
 - `packages-to-scan` 必配业务包，不扫第三方端点。

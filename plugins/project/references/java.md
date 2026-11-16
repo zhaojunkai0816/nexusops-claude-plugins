@@ -18,7 +18,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 | MapStruct | **1.6.3**（钉版） | Boot BOM 不管理；`mapstruct` + `mapstruct-processor` 连引 |
 | Flyway | BOM 管（12.4.0） | 12 按 DB 拆模块，PG 必连引 `flyway-database-postgresql` |
 | PostgreSQL 驱动 | BOM 管 | `org.postgresql:postgresql` |
-| springdoc | **3.2.0**（钉版） | `springdoc-openapi-starter-webmvc-ui`；Boot 4 线唯一选择（Knife4j 无 Boot 4 版本） |
+| springdoc | **3.2.0**（钉版） | `springdoc-openapi-starter-webmvc-ui`；Boot 4 线唯一选择 |
 | Swagger Annotations | springdoc 传递 | `io.swagger.core.v3:swagger-annotations-jakarta`；不单独钉版 |
 | JaCoCo | **0.8.16** | 覆盖率采集（Java 25 class 文件），用法查 `jacoco:jacoco` |
 | Checkstyle | **14.4.0**（钉版） | 注释门引擎；配套 `maven-checkstyle-plugin` **3.6.0** |

@@ -560,10 +560,10 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 
 ```markdown
 # plugins/project/references/java.md
-## 五、Boot 4 迁移预研（暂缓，生态就绪再动）
-> 结论：当前基线留在 Boot 3.5.16……但 Knife4j 与部分按需依赖未跟上，迁移需专项排期。
+## 五、大版本迁移预研（暂缓，生态就绪再动）
+> 结论：当前基线留在旧版本……但部分按需依赖未跟上，迁移需专项排期。
 - 待生态就绪再动
-- RocketMQ 可能可用，需实测
+- 某依赖可能可用，需实测
 ```
 
 ```toml
