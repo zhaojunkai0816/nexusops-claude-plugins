@@ -52,7 +52,7 @@
 判据：**能被单独拿走使用的 → 收录库；必须整套一起渲染才有意义的 → 项目模板库。**
 
 ```
-nexusops-templates（收录库，长尾、条目独立、逐条目冒烟）
+nexusops-template-library（收录库，长尾、条目独立、逐条目冒烟）
 ├── docker/    files/ + template.yaml   # Dockerfile.prod / .dev.arm64 / .dockerignore
 ├── deploy/    files/ + template.yaml   # deploy-common.sh / build-<svc>.sh / 入口
 ├── autotest/  files/ + template.yaml   # conftest / AO 基类 / fixtures / factories / env_config / assert_utils
@@ -65,6 +65,8 @@ nexusops-project-scaffold（项目模板库，固定几套、整栈冒烟）
 ├── react/ vue/ vanilla/
 └── template.yaml
 ```
+
+> 命名已定：收录库 `nexusops-template-library`、项目模板库 `nexusops-project-scaffold`。阶段二独立 CLI 若叫 `nexusops-scaffold`，与仓库名区分靠 `-cli` 后缀或保持仓库名不变。
 
 **两仓互不依赖**——项目模板库不内嵌收录库条目、不 pin 对方版本；由 skill 层分别 pin，初始化时先渲染骨架、再拉选中部件：
 
@@ -121,7 +123,102 @@ class_prefix  = Pascal(project_name)
 
 **交互**：确认栈与版本基线后，用 AskUserQuestion 填 3 个根变量 → `scaffold.py --dry-run` 打印文件树 + 替换表 → 确认后落盘 → 冒烟验证。
 
-## 四、CLI 化评估（仅新项目）
+## 四、组合与更新模型
+
+### 4.1 部件组合（不做组合模板）
+
+项目 = 若干部件的组合，**每个部件独立模板 + 声明落点**；禁止按组合建模板（`java-react` 这类会排列爆炸）。
+
+```yaml
+project:
+  layout: monorepo        # monorepo | multi（先只做 monorepo）
+parts:
+  - backend:  java    → ./<app>-backend/
+  - frontend: react   → ./<app>-frontend/
+  - autotest: pytest  → ./autotest/
+  - deploy:   docker  → ./deploy/
+```
+
+三条硬规则：
+
+- **根级共享文件只由 `common/` 条目写一次**（`.gitignore` / `README.md` / `.editorconfig` / CI）；部件模板**只准写自己的 target 子树**，否则变成"最后渲染谁赢"。
+- **写同一路径即报错**，不静默覆盖。
+- **变量按部件作用域**：根变量（`project_name` / `group_id`）共享，各部件声明自己的派生变量（后端 `java_package`、前端 npm scope、autotest Python 模块名），渲染时统一校验。
+
+`--layout multi` 后续再加——它不改渲染逻辑，只多一步子目录 `git init`。
+
+### 4.2 新建项目的仓数与部件厚度
+
+**新建项目默认 1 个仓（monorepo）**：`<app>-backend/` + `<app>-frontend/` + `autotest/` + `deploy/` 同仓。以下情况才拆：
+
+| 情况 | 仓数 |
+| --- | --- |
+| 一个团队、前后端一起发版 | 1（默认） |
+| 前端独立团队、独立发布节奏 | 2（backend + frontend） |
+| autotest 是跨项目测试平台 | 单独 1 个 |
+| 权限隔离 | 按权限拆 |
+
+autotest 一般跟后端同仓（要跑后端接口、读后端配置），不单独拆。
+
+**部件厚度与优先级**（决定先模板化什么）：
+
+| 部件 | 预估体量 | 模板化收益 |
+| --- | --- | --- |
+| autotest | ~20 文件 / 上千行 | **最高**（全同质、每次重生成） |
+| docker / deploy | ~10 文件 / 近千行 | 高 |
+| java / python 后端 | 中（骨架 + 少量基础类） | 中高 |
+| react / vue | ~10 文件 / 几百行（全是配置） | 中 |
+| vanilla | 最小 | 低 |
+
+- **前端薄是正常的**：骨架由 create-vite 一类工具已给足，模板价值在"骨架之外的约束配置"——eslint flat config + jsdoc 注释门、tsconfig strict、tailwind 接线、vitest、alias、八项 scripts。定位是"配置清单"不是"代码库"。
+- **实现选择：整包渲染，不叠在 `create-vite` 之后**——字节可控、可 CI 冒烟、不依赖上游脚手架行为；Vite 大版本升级属于版本基线该管的事。
+- **autotest 是收益最高的一块**：AO 基类 / fixtures / 数据工厂 / 断言 / allure / conftest / pytest.ini 现在全部内联靠模型重敲。
+
+### 4.2 更新模型（三层，不做模板重渲染）
+
+模板渲染后的项目业务代码已面目全非，"重渲染再 diff" 全是噪音，因此分层：
+
+| 层 | 范围 | 更新方式 |
+| --- | --- | --- |
+| 项目骨架 | pom / 模块目录 / 包结构 / 启动类 | **一次性**，生成后归项目所有，不自动更新 |
+| 收录条目 | Dockerfile / compose / deploy / lint / CI | 可更新，靠 `.scaffold.json` manifest + hash |
+| 存量项目 | 已有代码项目 | 走现有 [project:update](../../plugins/project/skills/update/SKILL.md) 对账 |
+
+**`.scaffold.json`**（初始化时写，进 git，只含模板 ref 与变量、无凭据）：
+
+```json
+{
+  "sources": {
+    "scaffold":  { "ref": "v2.1.0", "sha256": "..." },
+    "templates": { "ref": "v1.4.0", "sha256": "..." }
+  },
+  "vars": { "project_name": "order-service", "group_id": "com.nexusops" },
+  "files": {
+    "Dockerfile":                      { "item": "docker/java", "sha256": "..." },
+    "deploy/scripts/deploy-common.sh": { "item": "deploy/default", "sha256": "..." }
+  }
+}
+```
+
+更新命令与判定：
+
+```
+scaffold diff <item>      # 渲染新版本到临时目录，逐文件 diff
+scaffold update <item>    # 只覆盖 hash 未变的文件
+```
+
+| 文件状态 | 处置 |
+| --- | --- |
+| 当前 hash == 记录 hash（未动过） | 可安全更新 |
+| 当前 hash ≠ 记录 hash（项目改过） | **跳过并列出，由用户决定**，绝不自动合并 |
+
+**可更新范围白名单化**：只有收录库标注 `managed: true` 的条目可更新；项目骨架永远不可更新。真正值得跟踪的只有约束型文件（Dockerfile / compose / deploy / lint / CI）。
+
+**存量项目**：无 `.scaffold.json` 的老项目不能走模板 diff，直接 `project:update` 对账；模板化后该 skill 改为读 `baseline.yaml`，不再读 markdown 版本表。
+
+两条原则：**不自动合并**（先 diff 再确认）、**不静默覆盖**。
+
+## 五、CLI 化评估（仅新项目）
 
 结论：**新项目场景可接近 100% CLI 化**——"不做存量 merge"砍掉了唯一无法确定化的环节。
 
@@ -162,7 +259,7 @@ nexusops-scaffold verify --stack java --dir .
 2. 阶段二（出现 Claude Code 之外的使用者时）：拆独立 `nexusops-scaffold` 包，调用方不改。
 3. **不并入 `nexusops-rules`**——职责不符（离线 lint/度量工具不应承担网络拉取与模板渲染），且模板迭代会连带 CLI 发版。
 
-## 五、决策记录
+## 六、决策记录
 
 ### 已定
 
@@ -174,6 +271,9 @@ nexusops-scaffold verify --stack java --dir .
 - [x] **不并入 `nexusops-rules`**：职责不符（离线 lint/度量工具不承担网络拉取与模板渲染），且模板迭代会连带 CLI 发版。
 - [x] **占位符语法**：Cookiecutter 式 `{{snake_case}}`，内容与路径共用；渲染后扫残留 `{{` 失败。
 - [x] **静态服务现阶段不做**：托管平台归档 URL 已满足（Gitee 实测 `…/repository/archive/<ref>.tar.gz` 返回 200 且不含 `.git`）；确有需求再上 OSS + CDN，checksum pin 在插件里、解包开 `filter="data"`。
+- [x] **组合按部件，不做组合模板**：每个部件独立模板 + 声明 `target`；根级共享文件只由 `common/` 写一次；同路径冲突即失败；先只支持 monorepo。
+- [x] **更新分三层**：项目骨架一次性不可更新；收录条目靠 `.scaffold.json`（ref + 逐文件 hash）做 diff/update，只覆盖未改动文件；存量项目走 `project:update` 对账。
+- [x] **可更新范围白名单化**：仅收录库 `managed: true` 条目可更新；不自动合并、不静默覆盖。
 
 ### 待定
 
@@ -181,7 +281,9 @@ nexusops-scaffold verify --stack java --dir .
 - [ ] **阶段二拆 CLI 的触发条件**：出现 Claude Code 之外的使用者（CI 初始化、Cursor/Codex 直跑）时拆独立 `nexusops-scaffold` 包。
 - [ ] **模板仓最终托管位置**：Codeup（同环境优先，需确认归档 URL 形态）/ Gitee（已实测支持）作为备选。
 
-## 六、任务拆分
+## 七、任务拆分
+
+> 顺序：A 先跑通最小闭环（体量小、验证快）；**A 跑通后优先做 autotest（4.2 表里收益最高）**，再做 B/C/E/F。
 
 ### A. Dockerfile 模板化（先做，最小闭环；属收录库）
 
@@ -214,17 +316,38 @@ nexusops-scaffold verify --stack java --dir .
 - [ ] 给 `.claude/rules/` 条目加 `applies_when`（栈/文件信号），`/ainmm:initialize` 只实例化命中的。
 - [ ] 预防性规则保持常驻（规则价值峰值在债产生之前）；按需只针对补救性规则（迁移/拆解类）。
 
-## 七、验收标准
+### E. 部件组合
+
+- [ ] `template.yaml` 增加 `target`（落点子树）与部件级变量声明；`common/` 条目负责根级共享文件。
+- [ ] `scaffold.py render` 支持多 `--part`：按 common → 各部件顺序渲染；同一路径冲突即失败。
+- [ ] 变量校验覆盖全部选中部件；根变量统一推导后分发到部件作用域。
+- [ ] `--layout monorepo` 先实现；`--layout multi` 后续（子目录 `git init`，不改渲染逻辑）。
+
+### F. 更新（`.scaffold.json` + diff/update）
+
+- [ ] 初始化落盘时写 `.scaffold.json`（sources ref/sha256、vars、逐文件 item + sha256）；文件进 git、不含凭据。
+- [ ] `scaffold diff <item>`：新版本渲染到临时目录，逐文件 diff。
+- [ ] `scaffold update <item>`：仅覆盖 hash 未变的文件；改动过的列出并跳过，不自动合并。
+- [ ] 收录库条目加 `managed: true` 白名单；项目骨架条目不可更新。
+- [ ] [project:update](../../plugins/project/skills/update/SKILL.md) 改为读 `baseline.yaml` 与模板元数据，不再依赖 markdown 版本表。
+- [ ] 无 `.scaffold.json` 的项目走 `project:update` 对账，不做模板 diff。
+
+## 八、验收标准
 
 - [ ] 新项目初始化落下的 Dockerfile/compose/deploy 与模板文件逐字节一致（除声明变量外）。
 - [ ] 渲染产物通过对应冒烟：`docker compose config`、`bash -n`、栈构建命令。
 - [ ] reference 文档不再内联超过 ~40 行的可执行产物（索引 + 说明为主）。
 - [ ] 未替换占位符 / 缺必填变量 → 脚本非零退出并指明缺哪个。
 - [ ] 存量项目误用模板 → skill 有明确拦截话术。
+- [ ] 多部件组合渲染无路径冲突；根级文件只由 `common/` 产生。
+- [ ] `scaffold update` 不覆盖项目已修改的文件，且更新后 `.scaffold.json` 同步刷新 hash。
+- [ ] 无 manifest 的项目执行 `scaffold update` → 拒绝并指路 `project:update`。
 
-## 八、明确不做
+## 九、明确不做
 
 - 不为模板新建静态服务（现阶段托管平台归档 URL 够用）。
 - 不把判断流程（选栈、确认版本、冒烟、metrics doctor）搬进 CLI——那是 agent 的活。
 - 不把模板塞进 `nexusops-rules-cli`（那是 lint/度量规则，职责不同）。
 - 不做存量项目的自动 merge。
+- **不做组合模板**（`java-react` 这类），一律按部件组合。
+- **不对项目骨架做重渲染/自动更新**，骨架归项目所有。
