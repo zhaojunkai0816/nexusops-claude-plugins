@@ -34,9 +34,9 @@ paths:
 
 每批改完跑 Gate，绿了再下一批，不攒着：
 
-1. **Gate1 编译**：`mvn compile`（或项目对应命令）通过；项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即 Gate1 红（注释标准本身无条件适用，见顶部「默认强制标准」；门禁配置见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）
+1. **Gate1 编译**：`mvn -pl <改动模块> -am compile`（或项目对应命令）通过——**内环只做增量编译**，不 `clean`、不 `package`/`verify`；项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即 Gate1 红（注释标准本身无条件适用，见顶部「默认强制标准」；门禁配置见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）
 2. **Gate2 风险打分**：若项目有 code-review-graph MCP，`detect_changes` 给改动风险打分；否则人工审 diff 自评
-3. **Gate3 单测**：相关单测通过
+3. **Gate3 单测**：**受影响单测通过**（`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`），不是全量 `mvn test`/`mvn verify`；全量只在交付基线/公共契约/影响面不可判/CI 时跑并写触发条件。返工只重跑失败 + 受影响用例（命令形态见 [`references/java-gates.md`](references/java-gates.md)）
 4. **性能影响评估（每批必做，不可跳过）**：逐批过下面三问并留结论，见本节末。
 
 任一 Gate 红即返工当前批，不进下一批——攒着改到最后一起验证，定位成本指数级上升。

@@ -15,7 +15,7 @@ color: green
 - **API 契约落地**：按 architect 的 API 契约实现接口（签名/字段/错误码/校验），前后端按契约对齐
 - **数据库落地**：按数据模型设计落地（表/字段/索引/迁移，遵项目 ORM/SQL 约定）
 - **校验 + 日志**：参数校验（jakarta validation）、日志规范（SLF4J + TraceId/MDC + 脱敏）
-- **每批跑后端 Gate**：Gate1 编译（mvn）/ Gate2 风险打分 / Gate3 单测，踩坑即返工
+- **每批跑后端 Gate**：Gate1 增量编译（mvn）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑全量 `verify`/`clean`/`package`
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `DEBT-<域>-<序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）
@@ -52,14 +52,14 @@ color: green
 
 1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；找现有实现/调用关系先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 确认项目 DDD 分层约定/ORM/基类。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（领域逻辑/业务规则）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（mvn 编译；项目接入注释门时 `validate` 阶段 Checkstyle 违规即 Gate1 红）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（单测全绿）。纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（领域逻辑/业务规则）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（mvn 编译；项目接入注释门时 `validate` 阶段 Checkstyle 违规即 Gate1 红）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（**受影响单测全绿**：`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`，不是全量 `mvn test`/`mvn verify`；受影响集与全量触发条件见 `../references/affected-test-scope.md`）。纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。**内环不跑 `mvn verify`/`clean`/`package`、不重建 worktree、不重装依赖**；返工只重跑失败 + 受影响用例。
 4. **踩坑即时返工**：对照 known-bad-patterns 后端条发现踩坑即返工。
 5. **base 改动先 install 再编译下游**（项目若有 base 依赖）。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（java:java-coding-style），未加载不写码
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
    - 分层 TDD 证据在：核心逻辑批次有红-绿证据（先失败单测再实现，非事后补测）、code-first 批次有事后测试证据
-   - 每批 Gate1-3 证据齐全，跳过单测的批次已注明"该批无单测意义"
+   - 每批 Gate1-3 证据齐全且写明测试作用域（受影响测试类/模块 + 命中原因；全量须写触发条件），跳过单测的批次已注明"该批无单测意义"；未在每批跑 `mvn verify`/`clean`/全量测试
 - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 java:java-performance-coding 对照，待测点已给验证方式
    - known-bad-patterns 后端条已逐条对照扫过
    - 聚合结构对照过 ddd-code-style：repo 四件套继承链齐（Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件在）、包路径无层名段、biz 签名分型对口径（实体写 Entity/散参直传）、跨层映射走 converter（Po↔Entity 默认 MapStruct）

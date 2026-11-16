@@ -138,4 +138,4 @@ export default defineConfig({
 - [ ] 网络 mock 在 API 层，不 mock 被测逻辑；fake timers 用完还原。
 - [ ] 覆盖率只对组件/单元测试开，阈值按层定，JSON 可喂 autotest-loop。
 - [ ] AC ID 写全，UNIT 型 AC 有引用；视觉 AC 不在单测虚标。
-- [ ] `pnpm test` / `vitest run` 全绿，无只有快照没有行为的用例。
+- [ ] 受影响用例全绿（`vitest related --run <改动文件>` 或指定测试文件；交付基线/CI 再跑全量 `pnpm test` / `vitest run`），无只有快照没有行为的用例。

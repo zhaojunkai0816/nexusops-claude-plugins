@@ -59,10 +59,11 @@ src/
 
 每批改完跑 Gate，绿了再下一批，不攒着：
 
-1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check` + `pnpm lint`）
+1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check` + `pnpm lint`，只查改动面）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
-3. **Gate3 注释门**：导出函数/hook/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义）；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号用「内容 + 完整 ID」尾注（禁裸 `AC5` / `§4.1` / 过程语言）
-4. **性能影响评估（每批必做，不可跳过）**：见本节末。
+3. **Gate3 单测**：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过；全量只在交付基线/公共契约/影响面不可判时跑。命令形态见 [`references/react-gates.md`](references/react-gates.md)，内环不跑 `pnpm build`
+4. **注释门（交付前自查）**：导出函数/hook/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义）；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号用「内容 + 完整 ID」尾注（禁裸 `AC5` / `§4.1` / 过程语言）
+5. **性能影响评估（每批必做，不可跳过）**：见本节末。
 
 任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
 
@@ -99,7 +100,7 @@ src/
 
 ## 七、提交规范
 
-遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`；提交前确认本批已过 Gate3 注释门。
+遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`；提交前确认本批已过 Gate3 受影响单测 + 注释门。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 
@@ -108,7 +109,7 @@ src/
 - **样式体系**（Tailwind / CSS Modules / styled-components / 原生 CSS）、**UI 组件库**（antd / MUI / shadcn / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、`ConfigProvider`/主题配置、token 定义。
 - **表格组件**及列宽/固定列模式：Grep 项目现有列表页。
 - **构建框架**目录约定（Umi / Next.js / Vite）：Grep 项目 `src/` 目录结构 + 路由配置。
-- **注释规范**：Gate3 注释门三项是硬基线，不随项目漂移；JSDoc 风格样例（有无分节注释等）Grep 项目现有用法；**测试文件同适用**：用例名 / 注释带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）。
+- **注释规范**：注释门三项是硬基线，不随项目漂移；JSDoc 风格样例（有无分节注释等）Grep 项目现有用法；**测试文件同适用**：用例名 / 注释带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）。
 - **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
 
 公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。

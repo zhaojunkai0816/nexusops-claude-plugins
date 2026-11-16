@@ -27,6 +27,7 @@
 ```
 
 - **测试与运维不单开入口**：qa 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa` / `@agile-dev:devops-engineer` 独立调。**测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa 设计模式产 `test-design.md`（三表：AC 层矩阵含视觉 AC 断言映射 / 交互面清单 / 字段三方对账；命中状态机加转移矩阵），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。测试补全（qa 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
+- **测试按受影响集跑**：Gate3/Gate4 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [references/affected-test-scope.md](references/affected-test-scope.md)。
 - **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端——拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控、每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账；门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：需规落项目文档库 `docs/requirements/`、技术 spec 与呈现详设落 `docs/spec/`，架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取），工程产物（plan/tasks/review/test-design/test）落 `.claude/specs/<specId>/`。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。

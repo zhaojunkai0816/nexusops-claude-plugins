@@ -58,6 +58,8 @@ Playwright 的 action 方法（`click` / `fill` / `check` 等）内置自动等�
 - **flaky 排查根因**：时序（改 web-first 断言）/ 隔离（独立 context）/ 选器（换稳健选器），不靠 `retries` 掩盖。
 - **重跑**：仅对环境类 flaky 允许重试，断言 / 选择器失败不重试。
 - **录制回放**：`playwright codegen` 录初稿，再人工稳定化选器与断言，不直接用录制产物。
+- **跑测作用域**：改动/返工只跑受影响 spec——`playwright test <spec>` / `--grep "<场景>"` / `--last-failed`；定位调试用单 spec + `--headed` / trace viewer，不用整轮 E2E 全量重跑来「再试一次」。全量 E2E 只在交付基线/发版/跨页面公共改动时跑。
+- **虚拟滚动 / 懒加载列表**：用组件库的滚动容器 + `scrollIntoViewIfNeeded()` + `expect.poll(...)` 等目标行出现；不用页面整体滚动、`:nth-child` 或 `.nth()` 位置取元素——位置取元素是此类场景反复调 UI 不稳的主因。定位稳定后再跑该 spec 的完整场景。
 
 ## 六、strict mode 多元素匹配
 

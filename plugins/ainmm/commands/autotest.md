@@ -98,11 +98,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 - **先设计后落码**：每条缺口先给场景（AC ID / 约束 / 交互面来源 + 断言意图），再写实现；一条用例一个断言主题。
 - **用例标题写全 AC ID**（`<STORY-ID>-AC<n>`）；字段用例对照三方矩阵；视觉 AC 对照映射表。
 - **复用项目既有 AO / Factory / Page Object / fixture**，缺基建按对应 skill 模板补，不另起一套。
-- 落码自验：Python `py_compile` + `pytest --collect-only`；前端 `vitest run` / `playwright test --list`；需真栈的如实标依赖，不造假绿。
+- 落码自验：Python `py_compile` + `pytest --collect-only`；前端 `vitest run <新落码用例文件>` / `playwright test --list`；需真栈的如实标依赖，不造假绿。自验只跑新落码/受影响用例，不全量跑。
 
 ### 7. 验证与验收
 
-- 跑项目真实 Gate3（单测批次）与 Gate4（接口/后端在跑）；前端跑 `vitest run` 与对应 E2E 批次。命令以项目 `.claude/rules/verification-gates.md` 为准。
+- 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`，全量只在交付基线/公共契约/影响面不可判时）与 Gate4（接口/后端在跑，按受影响用例/marker）；前端跑受影响 vitest 用例与对应 E2E spec。命令以项目 `.claude/rules/verification-gates.md` 为准。
 - 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 **3 轮上限**，仍红停下问用户，不放宽断言掩盖。
 - **防退化门**（按 `autotest:autotest-loop` §4.4 逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
 - 覆盖率验收：再跑一次采集 → `store` → `diff` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。

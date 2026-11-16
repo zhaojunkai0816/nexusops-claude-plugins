@@ -117,7 +117,7 @@ repos:
       - id: detect-private-key
 ```
 
-CI 跑**全量**（不能只查改动）：`uv sync --frozen` → `ruff format --check .` → `ruff check .` → `mypy src` → `pytest`。CI 命令与本地 Gate 命令逐字一致，写进项目 `.claude/rules/verification-gates.md`。
+CI 跑**全量**（不能只查改动）：`uv sync --frozen` → `ruff format --check .` → `ruff check .` → `mypy src` → `pytest`。CI 是全量基线；本地内环 Gate3 只跑受影响集（见第九节），交付前再按全量触发条件跑一次——不必逐字复刻 CI 全量。
 
 ## 六、coverage ratchet
 
@@ -163,11 +163,13 @@ layers = ["app.api", "app.service", "app.repository", "app.models"]
 | --- | --- | --- |
 | **Gate1 静态** | `uv run ruff format --check . && uv run ruff check . && uv run mypy src` | 零 diff / 零 error |
 | **Gate2 风险** | CRG `detect_changes`（主会话投喂优先）或人工审 diff | 高风险改动已识别并重点审 |
-| **Gate3 单测** | `uv run pytest -q` | 全绿；核心逻辑有红-绿证据 |
-| **Gate4 集成** | 项目 `.claude/rules/verification-gates.md` 的真实命令（起服务 + 接口/联调） | 全绿 |
+| **Gate3 单测** | 受影响集（默认）：`uv run pytest <受影响测试路径> -q`；返工收敛 `--lf`；全量（例外）：`uv run pytest -q` | 受影响测试全绿；核心逻辑有红-绿证据；全量须写触发条件 |
+| **Gate4 集成** | 项目 `.claude/rules/verification-gates.md` 的真实命令（起服务 + 受影响用例/marker） | 全绿；全量回归须写触发条件 |
 | 条件·迁移 | `uv run alembic check` / `alembic upgrade head` | 模型与迁移零漂移 |
 | 条件·依赖 | `uv lock --check && uv run pip-audit && uv run deptry .` | 全绿 |
 | 条件·分层 | `uv run lint-imports` | 契约零违反 |
+
+> **测试作用域**：Gate3/Gate4 默认按受影响集跑（改动对应测试 + 被改符号的调用方测试）；全量只在交付基线/公共契约/影响面不可判/CI 时跑，证据写触发条件。返工只重跑失败 + 受影响用例。`uv run pytest` 全量不在每批内环跑。
 
 修复顺序：先 `ruff format . && ruff check --fix .` 自动修，剩下的按 error code 手动修；**不要手改 ruff format 管的格式**。mypy 报错优先补类型/收窄 `Any`，最后才考虑带原因的 ignore。
 

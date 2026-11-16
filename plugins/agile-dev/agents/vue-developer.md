@@ -16,7 +16,7 @@ color: cyan
 - **接口对接**：就近 API 调用层（按 architect 的 API 契约对接后端，错误处理/加载/空态）
 - **可访问性 + 响应式**：语义化 HTML、键盘可达、对比度、断点适配
 - **样式落地**：把 UI 设计的视觉/令牌方向落成样式（按项目既有样式方案——Tailwind/scoped CSS/CSS Modules 等，Grep 现状定，不假设某套）
-- **每批跑前端 Gate**：Gate1 前端编译（vue-tsc + lint）/ Gate2 风险打分 / Gate3 前端单测，踩坑即返工
+- **每批跑前端 Gate**：Gate1 前端类型检查/ lint（vue-tsc + eslint，只查改动面）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑 `npm run build`/全量测试
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `DEBT-<域>-<序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）
@@ -54,13 +54,13 @@ color: cyan
 
 1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 确认项目 UI 库/样式方案/状态库/构建框架/Vue 版本（props 解构响应性等写法按版本定），按既有模式落地。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（vue-tsc + lint）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（前端单测）。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（vue-tsc + lint，只查改动面）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（**受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`）。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条（完整清单 `.claude/pitfalls/vue-pitfalls.md`，存在则读）发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（vue:vue-coding-method），未加载不写码
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
-   - 分层 TDD 证据在：核心逻辑批次有红-绿证据（先失败单测再实现，非事后补测）、code-first 批次有事后测试证据；Gate1-3 证据齐全（跳过单测的批次已注明理由）
+   - 分层 TDD 证据在：核心逻辑批次有红-绿证据（先失败单测再实现，非事后补测）、code-first 批次有事后测试证据；Gate1-3 证据齐全且写明测试作用域（受影响测试文件 + 命中原因；全量须写触发条件），跳过单测的批次已注明理由；未在每批跑 `npm run build`/全量测试
    - known-bad-patterns 前端条已逐条对照扫过
    - 临时实现已留 `DEBT-<域>-<序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - a11y 自查已做（语义化/键盘可达/对比度/断点）

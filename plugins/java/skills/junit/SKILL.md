@@ -167,8 +167,10 @@ Mockito 的 inline mock maker（byte-buddy）**在高版本 JDK 上 mock 普通�
 
 ```bash
 export JAVA_HOME=<JDK21 路径>   # mvn -v 确认与项目 <java.version> 同款
-mvn test
+mvn -q -Dtest=<TestClass> test
 ```
+
+> 跑测作用域：内环只跑受影响测试类（`-Dtest=<Class1,Class2>`，多模块加 `-pl <模块> -am`）；全量 `mvn test` 只在交付基线/公共契约/影响面不可判/CI 时跑。`mvn verify`/`mvn clean` 不是内环 Gate3。
 
 或用项目的 task / maven toolchain / `.mvn/jvm.config` 固定测试 JDK，不依赖 shell `JAVA_HOME`。
 

@@ -105,6 +105,7 @@ user-invocable: false
 
 ## 五、测试节点
 
+- **测试作用域（先于命令）**：Gate3/Gate4 默认只跑**受影响集**（改动文件对应测试 + 被改符号的调用方测试）；全量只在交付基线/发版/CI、跨模块公共契约、影响面不可判、用户明确要求时跑并写触发条件。作用域判定、各栈受影响集命令与红线见 [`../../references/affected-test-scope.md`](../../references/affected-test-scope.md)——不跑无触发条件的全量，不在每批/返工跑 `mvn verify` + `npm build` + 三栈全量。
 - **单测写法**：`java:junit`（Java）/ `python:python-testing`（Python）/ `autotest:frontend-unit-test`（React/Vue/vanilla 通用：组件逻辑、hooks、schema、覆盖率、分层判定）/ `vue:vue-test`（Vue 组件写法细节）；React 测试栈按项目现状 Grep 确认后用对应写法。
 - **TDD 纪律**：`tdd:tdd-method`（实现节点已载，测试节点沿用）。
 - **接口/UI 自动化**：`autotest:pytest-api-autotest`（接口）/ `autotest:playwright-ui-autotest`（UI 场景设计 + 工程结构 + 落码）/ `autotest:autotest-loop`（覆盖率驱动补测闭环）。

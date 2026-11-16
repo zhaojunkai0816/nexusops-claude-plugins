@@ -14,7 +14,8 @@
 | 后端全量 | `mvn -f <后端根 pom 路径> clean compile -DskipTests` | BUILD SUCCESS |
 | 改了 base 先重装 | 项目 base 模块（若有）`mvn -q -pl <base-某模块> -am install -DskipTests` | BUILD SUCCESS（其他服务才能拿到新 base jar） |
 
-> **`clean` 是常见坑**：不 clean 的增量编译可能跳过 ecj 病桩脏 class（见 [java-pitfalls.md](java-pitfalls.md) "ecj 病桩"条）。走构建脚本（脚本内已 clean）或显式 `clean compile`。
+> **内环只做增量编译**：每批 Gate1 用「后端单模块（+依赖）」行，不全量编译、不 `clean`、不 `package`；全量与 `clean` 留给交付基线、依赖变更或产物疑似脏时。
+> **`clean` 是常见坑**：不 clean 的增量编译可能跳过 ecj 病桩脏 class（见 [java-pitfalls.md](java-pitfalls.md) "ecj 病桩"条）。走构建脚本（脚本内已 clean）或显式 `clean compile`——但 `clean` 属全量重编，按上一条只在必要时用。
 
 ## Gate 2 — 架构 / 约束
 
@@ -31,16 +32,21 @@ DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](
 
 ## Gate 3 — 单元测试
 
+**作用域默认只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全量须有触发条件（交付基线/公共契约/影响面不可判/CI）；无触发条件的全量不算 Gate3 证据。
+
 | 目标 | 命令（按项目实际替换） | 通过标准 |
 | --- | --- | --- |
-| 后端单测 | `mvn -f <后端根 pom 路径> test` | 测试全绿 |
-| 后端测试编译 | `mvn -f <后端根 pom 路径> test-compile` | BUILD SUCCESS（先确保测试代码本身能编译） |
-| 后端覆盖率 | 跑完 `mvn ... test` 看 `*/target/site/jacoco/index.html` | 新增/修改的服务类覆盖率不下降（JaCoCo 已接入 base pom；基线按项目实际） |
+| 后端单类/少数类（每批默认） | `mvn -q -pl <改动模块> -am -Dtest=<Class1,Class2> -Dsurefire.failIfNoSpecifiedTests=false test` | 受影响测试全绿 |
+| 后端受影响模块 | `mvn -q -pl <改动模块>,<依赖模块> -am test` | 模块内测试全绿（不跨模块） |
+| 后端测试编译 | `mvn -q -pl <改动模块> -am test-compile` | BUILD SUCCESS（先确保测试代码本身能编译） |
+| 后端全量（例外） | `mvn -f <后端根 pom 路径> test` | 全绿；证据须写全量触发条件 |
+| 后端覆盖率 | 跑完受影响测试后看 `*/target/site/jacoco/index.html`；交付基线再核全量 | 新增/修改的服务类覆盖率不下降（JaCoCo 已接入 base pom；基线按项目实际） |
 
+> `mvn verify` / `mvn clean` / `mvn package` **不是 Gate3 内环命令**：它们含打包/集成验证，留给交付基线、部署前或 CI，一次交付跑一次，不在每批/每次返工重跑。`clean` 仅在依赖变更、JDK 切换或增量产物疑似脏（ecj 病桩）时用。
 > **覆盖率策略是 ratchet「不下降」**，不硬挂 `jacoco:check` 阈值（见 pom 注释）。新增/修改的代码应补测到项目既有基线水平。单测写法见 `java:junit`。
 
 ## 后端默认最小验证集
 
-- 纯后端改动：Gate1（`mvn compile`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（相关单测）
+- 纯后端改动：Gate1（`mvn compile`，改动模块 + `-am`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（受影响单测；全量只在交付基线/公共契约/影响面不可判时）
 - 改了 base：先 `mvn install` base，再验依赖它的服务编译
 - 任一 Gate 红即返工当前批，不进下一批（分批编码纪律见 SKILL 正文）

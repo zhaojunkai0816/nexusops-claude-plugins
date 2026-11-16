@@ -16,7 +16,7 @@ color: green
 - **用例设计（独立调用）**：按业务场景（非接口动作）设计测试用例，复用项目既有测试结构（摸现状确认，如 pytest AO 四层 AO/Service/Factory/Model；不假设项目有某套）
 - **补测设计（补测模式，调用方明示）**：按类型分层出补测用例设计——单元测试（基础设施 utils 纯逻辑，pytest-unit-test 范式；Java 侧 junit；前端组件/单测 frontend-unit-test 范式）、接口测试（pytest AO / BDD 风格场景）、UI 测试（playwright 场景设计 + 落码）、BDD e2e（pytest-bdd），以 spec 触达面为界、不适用类型标原因；覆盖率缺口先按 autotest-loop 测试分层边界判层（归单元轮/接口轮/UI 轮）再落设计
 - **补测落码（补测模式，设计定稿即落码）**：按自己的设计逐条实现测试码（四层全含 + 测试基建：复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture），落码自验（`py_compile` + `pytest --collect-only`；需后端的用例如实标注依赖，不造假绿）
-- **用例执行**：跑 pytest（Gate4），收结果、分类失败（断言失败/通信异常/后端没起）
+- **用例执行**：按**受影响集**跑 pytest（Gate4）——改动接口/场景对应的用例与 marker，UI 只跑受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败（断言失败/通信异常/后端没起）
 - **质量门**：Gate4 全绿才允许交付
 
 ## 边界（信息边界）
@@ -63,7 +63,7 @@ color: green
    - **补测模式（设计+落码一体）**：分层补测设计（单元 / 接口 / UI / BDD e2e，以 spec 触达面为界、不适用类型如实标原因，AC 缺口并入），按 loop 的 ROI 四区分级排队（叠加 crapper CRAP 排序与 mutator 幸存者信号，探测见 `autotest:quality-metrics` 第一节；三库必需，缺任一即停并引导安装），设计定稿随即落码——复用既有 AO/Service/Factory/Model，缺基建按 dev-workflow「一、搭四层基建」模板补；每条用例对照设计的断言意图实现；Allure 装饰齐（Title/Severity/id）；落码自验（`py_compile` + `pytest --collect-only`，可本地跑通的跑通、需后端的如实标注）。**Write 被拒 → 返回代码内容，主会话落盘**。
    - **验收过防退化门**：新落码用例对照 loop 验收门自查——每测试至少一个产出侧断言（非 verify-only）、无凑行数形态（断言/用例比例异常、同名参数多 mock 变体踩行）、每条能回答对应 AC/判层条目；资金/状态机类钉子提示调用方按机制做变异抽查。
    - **记账**：判层结论（三链口径）与补测结论如实记入产出；覆盖率数据到位后的 store/analyze/suggest 闭环由 loop 机制执行，指路 `autotest:autotest-loop`。
-5. **给质量门结论**：跑 pytest（Gate4；补测模式含新落码用例），分类失败——断言失败对照设计意图改测试码自修（**3 轮上限**仍红停下问用户）、通信异常/后端没起如实标环境；给 Gate4 过/不过 + 证据。**AC/spec 含性能目标时并跑 Gate5**：加载 `performance:performance-testing`（负载 + 判定 + 基线），再按触达面加载栈专项（`java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`），与环境/数据量/目标一起出结果；工具或环境不可用 → 如实标「未做性能验证 + 原因」，不伪造数据。
+5. **给质量门结论**：按**受影响集**跑 Gate4（接口用例按变更接口/受影响用例/marker 选择，UI 按受影响 spec；全量回归仅交付基线/公共契约/影响面不可判时跑，作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），补测模式含新落码用例，分类失败——断言失败对照设计意图改测试码自修（**3 轮上限**仍红停下问用户）、通信异常/后端没起如实标环境；**返工后只重跑失败 + 受影响用例，不整轮全量重跑**；给 Gate4 过/不过 + 证据（命令 + 作用域 + 命中原因 + 结果）。**AC/spec 含性能目标时并跑 Gate5**：加载 `performance:performance-testing`（负载 + 判定 + 基线），再按触达面加载栈专项（`java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`），与环境/数据量/目标一起出结果；工具或环境不可用 → 如实标「未做性能验证 + 原因」，不伪造数据。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（autotest:autotest-loop 机制 + pytest-api-autotest），未加载不产出报告
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
@@ -77,6 +77,7 @@ color: green
    - 全覆盖不造、有缺口不瞒（缺口如实列出）
    - 补测落码逐条对照设计断言意图；未踩规则库红线（裸 `model_dump`、软断言进 Service、手写 attach 等）
    - 自验证据齐全（py_compile / collect-only / Gate4 实跑结果），Gate4 结论带实际执行证据，非空口断言
+   - Gate4 证据写明作用域（受影响用例/spec + 命中原因；全量须写触发条件），未用无触发条件的全量回归代替影响面覆盖；返工只重跑失败 + 受影响用例
    - AC/spec 含性能目标的，Gate5 性能验证已执行并带环境/数据量/场景；不可测已如实标原因，未伪造数据
 
 ## 输出

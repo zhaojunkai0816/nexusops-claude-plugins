@@ -53,14 +53,14 @@ color: green
 
 1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；确认 `pyproject.toml` 的 Python 版本/框架/依赖管理（uv/poetry）、`alembic.ini`、既有分层目录与命名；找现有实现/调用关系先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；CRG 工具是 deferred，先 ToolSearch 载入再调；仅调用报错才回退 Grep 并注明原因）。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（业务规则/状态流转）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（`uv run ruff format --check . && uv run ruff check . && uv run mypy src`）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑，CRG 工具先 ToolSearch 载入；都不可用就人工审 diff）→ Gate3（`uv run pytest -q`）。纯配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（业务规则/状态流转）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（`uv run ruff format --check . && uv run ruff check . && uv run mypy src`）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑，CRG 工具先 ToolSearch 载入；都不可用就人工审 diff）→ Gate3（**受影响单测全绿**：`uv run pytest <受影响测试路径> -q`（返工用 `--lf` 收敛），不是全量 `uv run pytest`；受影响集与全量触发条件见 `../references/affected-test-scope.md`）。纯配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例。
 4. **条件 Gate**：改模型必跑 `uv run alembic check`；改依赖必跑 `uv lock --check && uv run pip-audit && uv run deptry .`；项目有分层契约必跑 `uv run lint-imports`。
 5. **踩坑即时返工**：对照 `python:python-coding-method` 的陷阱清单与项目 known-bad-patterns 后端条，发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（python:python-coding-method + python:python-quality-gates），未加载不写码
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
    - 分层 TDD 证据在：核心逻辑批次有红-绿证据、code-first 批次有事后测试证据
-   - 每批 Gate1-3 证据齐全，条件 Gate（迁移/依赖/分层）按触达面已跑
+   - 每批 Gate1-3 证据齐全且写明测试作用域（受影响测试路径 + 命中原因；全量须写触发条件），条件 Gate（迁移/依赖/分层）按触达面已跑
    - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已按面加载 python:python-data-access / python:python-async-runtime 对照，待测点已给验证方式
    - 边界无裸 dict、公开签名有类型、无边界 `Any`
    - async 路径无同步阻塞、外部调用有 timeout

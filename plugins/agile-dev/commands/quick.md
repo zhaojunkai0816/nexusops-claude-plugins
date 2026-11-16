@@ -46,9 +46,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 分批编码：核心逻辑/修 bug 按 `tdd:tdd-method` test-first（红-绿-重构）；样式/胶水/CRUD 可 code-first 事后补测试。
 - 主会话直接用 Edit/Write 改码。
 - 每批跑 Gate：
-  - Gate1 编译/lint —— 命令取项目 `verification-gates.md`；缺失时用栈 skill 给的默认命令
+  - Gate1 编译/lint —— 命令取项目 `verification-gates.md`；缺失时用栈 skill 给的默认命令。**只做增量编译/类型检查**，不在每批跑 `mvn verify` / `npm run build` / 全栈启动
   - Gate2 风险打分 —— 优先 CRG `detect_changes`；不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`
-  - Gate3 单测 —— 全绿才算过
+  - Gate3 单测 —— **只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全绿才算过；作用域判定与全量触发条件见 [../references/affected-test-scope.md](../references/affected-test-scope.md)。没触发条件不许跑全量
 - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 已做等价检查、可继续但不算 PASS；`SKIP(未验: 原因)` 无替代、不提交，停下问用户；`SKIP(不适用: 原因)` 仅用于该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。所有 SKIP 汇总显式列出。
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
 - 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还（建议、成功判据、回退、触发/承接）/ 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
@@ -57,8 +57,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动，先按 `autotest:playwright-ui-autotest` 的 `ui-case-design.md` §二 枚举交互面再落码（清单在会话内给，不产设计文档）；纯展示/文案/样式微调免。
-- 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`；跑项目现有回归。
-- Gate3 全绿才算过；有性能目标时按加载表接性能验证，未过不交付。
+- 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`；跑**受影响用例**，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`），全量只在交付基线/公共契约/影响面不可判时跑（见 [../references/affected-test-scope.md](../references/affected-test-scope.md)）。
+- Gate3 受影响集全绿才算过；有性能目标时按加载表接性能验证，未过不交付。
 - 不改测试熟练度之外的东西：测试只覆盖本次改动，不顺手重构无关代码。
 
 ### 5. 收尾（固定步骤，逐条做完才算交付）
@@ -87,7 +87,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 #### 5.5 自检（逐条，任一不过即返工）
 
 - 核心 skill 已实际加载，规范自查能指出出处（skill 名 + 条目）
-- 每批 Gate 证据齐全，跳过单测的批次记 `SKIP(不适用: 无单测意义)` 并注明理由，没有把 SKIP 当 PASS
+- 每批 Gate 证据齐全且写明作用域（受影响集与命中原因；全量须写触发条件），跳过单测的批次记 `SKIP(不适用: 无单测意义)` 并注明理由，没有把 SKIP 当 PASS
+- 未用无触发条件的全量构建/全量测试代替受影响集；返工只重跑失败 + 受影响用例
 - known-bad-patterns 对应栈条目已对照
 - 注释自包含，无轮次/拍板等过程痕迹
 - 未偏离架构节点定的方案、未夹带方案外改动
@@ -103,7 +104,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
 - **汇总前先重验事实**：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致；确认不了的删掉该项，不写「应该/大概」。
-- **汇总交付**：改动清单（文件 + 摘要）｜各节点 Gate 证据｜**不可用/跳过**（每条 `SKIP` 写替代补验/未验/不适用 + 原因；无则「无」）｜文档同步结果（更新文件 / 「无文档同步项」）｜决策与风险（自主 N / 待你确认 M / 遗留 K）｜沉淀结果（落点 / 「本轮无沉淀项」）｜现场清理（清单 / 「无清理项」）｜审查结论｜待确认点。**M>0 或存在 `SKIP(未验)` 降级时明确「停在这里等你拍板」**，不说已交付。
+- **汇总交付**：改动清单（文件 + 摘要）｜各节点 Gate 证据（含测试作用域与全量触发条件）｜**不可用/跳过**（每条 `SKIP` 写替代补验/未验/不适用 + 原因；无则「无」）｜文档同步结果（更新文件 / 「无文档同步项」）｜决策与风险（自主 N / 待你确认 M / 遗留 K）｜沉淀结果（落点 / 「本轮无沉淀项」）｜现场清理（清单 / 「无清理项」）｜审查结论｜待确认点。**M>0 或存在 `SKIP(未验)` 降级时明确「停在这里等你拍板」**，不说已交付。
 
 ## 边界
 
