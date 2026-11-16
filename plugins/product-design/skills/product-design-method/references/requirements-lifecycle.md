@@ -314,7 +314,7 @@ requirements 的 epic _index.md · 状态：已实现
 - spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 交付设计不写「呈现详设附录节」——跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
 - **决策定义格式固定**：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story spec 与基线同形），供 `grep` / 脚本提取；**不把决策 ID 再列进 frontmatter**（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`nexusops-rules docs check` 的 D19（spec 文头：`layer` / `sources` / `domain`）与 D20（spec 决策 ID：全 ID / 定义唯一 / 前缀一致 / 引用可解析，CLI ≥ 2.11.0）；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`nexusops-rules docs check` 的 D19（spec 文头：`layer` / `sources` / `domain`，`layer: feature` 固定 `_baseline.md`）、D20（spec 决策 ID：全 ID / 定义唯一 / 前缀一致 / 引用可解析）与 D21（spec 目录镜像 requirements：`docs/spec/epic-<kebab>/feature-<kebab>/`，story 同名、基线 `_baseline.md`，禁平铺；CLI ≥ 2.12.0）；规则未发版前由 product-reviewer 人工核对。
 
 ## 自检（写 / 迁文档时）
 
