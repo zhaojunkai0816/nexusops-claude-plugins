@@ -52,7 +52,7 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 ### 第二步：选择拆分模式
 
-**5 种 story 拆分模式（按 feature 特点选择）**：
+**6 种 story 拆分模式（按 feature 特点选择）**：
 
 | 拆分模式 | 适用场景 | 示例 |
 |---------|---------|------|
@@ -61,12 +61,18 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 | **按数据操作（CRUD）** | feature 围绕一个数据对象 | 地址管理 → 新增/编辑/删除/设为默认 |
 | **按角色视角** | 多角色使用同一功能 | 订单管理 → 用户看订单/商家处理订单/运营查数据 |
 | **按复杂度递进** | 功能有简单版和完整版 | 搜索 → 关键词搜索/筛选过滤/搜索建议/搜索历史 |
+| **按交互域** | feature 是整页 / 整模块迁移，一个页面承载多种操作 | 地区设置页 → 查看分类 / 维护分类 / 归类城市 / 保存 |
 
 > **选择原则**：先看 feature 像哪种模式，混合型组合使用。目标是每个 story 端到端可交付、可在 1 个迭代内完成。
+
+> **既有 feature 增量**：往已有 feature 加 story 前，先列现有 story 的拆分轴与体量，新 story 必须与同一拆分轴一致；业务对象或隔离维度不同 → 先回 `/pm-prd` 拆 feature，不硬塞进现有 feature。
 
 **拆分粒度校准**：
 - 拆出 story 数 < 2 个 → 可能拆得太粗，检查是否有隐藏子功能
 - 拆出 story 数 > 8 个 → 可能拆得太细或 feature 本身该是多个 feature，建议回看 epic `_index.md` 的 feature 划分
+- **一个用户目标**：一个 story 只承载一个用户目标；用户故事里出现第二个「我希望」→ 检查是否该拆
+- **一个交互域**：一个 story 不得覆盖 ≥2 个可独立交付的交互域（如查看 / 维护 / 搬运 / 保存）；整页、整模块迁移默认按交互域拆
+- **兄弟对照**：单 story 的 AC 数 ≥ 同 feature 兄弟 story 中位数的 2 倍，或绝对值 > 20 → 强制拆分复核；不拆须在拆分说明中给理由
 - **纵向切片**：每个 story 端到端（含前端交互 + 后端逻辑 + AC），禁横切"前端 story / 后端 story"（横切 story 无法独立交付）
 
 ### 第三步：写 story-*.md
@@ -185,6 +191,8 @@ requirements/
 - story 文头 frontmatter 必写稳定 ID `id: <域>-<NNN>`（分配后不重排不复用），AC / R 标签带该前缀；文件名不承载 ID（规则见 requirements-lifecycle 第十二节）。
 - **story 只写功能与约束值**：字段呈现 / 交互 / 状态机 / 文案细节移 `docs/spec/feature-<name>.md` 或 `docs/spec/story-<name>.md`；字段约束取值留本文档的字段约束表（`spec/` 引用 `R<n>` 不重抄）。
 - **story 文头不写状态字段**（状态只在 epic `_index.md` 顶部）；**待确认事项只在 epic `_index.md` 维护**，story 仅列本 story 专属未决点，与 epic 重复的引用 epic、不重写。
+- **拆分说明**：拆完后给一行拆分轴 + 独立交付块清单（写进 epic `_index.md` 的 feature 段或评审材料，不进 story 文件），供评审对照粒度，不靠体感。
+- **拆分 / 重编号影响面**：AC/R ID 是跨文档与代码的追溯锚点；拆分 story 或重编 AC/R 后，同批列出并更新引用方（spec、测试、映射表、epic 索引），避免 ID 悬空。
 - 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
 ## 红线
@@ -208,6 +216,8 @@ requirements/
 - **缺业务规则 / 缺字段约束**：标注"[业务规则待确认]"，字段取值未知标 `[约束待确认]` 并列进 epic `_index.md`，给可能的假设供用户确认，不臆造值
 
 ## 相关技能
+
+> 粒度判据与反例见 [references/story-granularity.md](references/story-granularity.md)（story 范围、兄弟对照、feature 边界）。
 
 - `/pm-prd`：先写 epic `_index.md` 明确 epic 边界与 feature 划分，再用本 skill 拆 story
 - `/pm-brainstorm`：feature 还在脑暴阶段（未确认要做）→ 先脑暴入 backlog，确认要做再走本 skill

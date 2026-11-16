@@ -48,7 +48,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 
 ### 2. 调度 PM 分头脑暴（主会话并行调）
 
-按 `--pms`（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**（需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载）+ 独立上下文（互不共享），各自独立出需求方案（主方案 + 备选思路与取舍 + 建议归属 + 待确认点）。一批 todolist 需求可分组分派，每组一个 PM 并行产出。
+按 `--pms`（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**（需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载；**既有 feature 增量时先读兄弟 story 与拆分轴**）+ 独立上下文（互不共享），各自独立出需求方案（主方案 + 备选思路与取舍 + 建议归属 + 待确认点）。一批 todolist 需求可分组分派，每组一个 PM 并行产出。
 
 ### 3. PO 汇总定稿
 
@@ -56,15 +56,15 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 - **epic 层**：epic `_index.md` 草案（epic 概述 + 各 feature 描述 + 实现顺序 + 状态「待实现」）——新建 epic 出全稿，既有 epic 出增量修订段
 - **feature 层**：feature-<name>/ 划分（feature 无独立索引，描述只在 epic `_index.md` 写一次）
 - **story 层**：各 story-*.md（用户故事 + Given-When-Then AC + 业务规则与字段约束表 + 非目标，从产品/用户视角，禁掺代码实现）
-- **粒度与分工自查**：AC 一条一个可判定结果、一条一个 Given 分支（同一结果的自然多 UI 效果不拆）；**每条 R 一个可独立失败的谓词**（多约束混写已拆；同一谓词的多组边界值不算多条）；业务规则与 AC 互补不复述、同一约束单处定义、每条 R 有 AC 承接或注明不可验收；**涉及输入/数据写入/状态流转的 story 有字段约束表**（一行一个约束维度，值 + 业务理由 + 越界 AC），约束取值单源在 story、`spec/` 只引用 R 编号；含输入的 story 至少一条边界 AC；story 不写状态字段，待确认只在 epic `_index.md` 单源
+- **粒度与分工自查**：AC 一条一个可判定结果、一条一个 Given 分支（同一结果的自然多 UI 效果不拆）；**每条 R 一个可独立失败的谓词**（多约束混写已拆；同一谓词的多组边界值不算多条）；业务规则与 AC 互补不复述、同一约束单处定义、每条 R 有 AC 承接或注明不可验收；**涉及输入/数据写入/状态流转的 story 有字段约束表**（一行一个约束维度，值 + 业务理由 + 越界 AC），约束取值单源在 story、`spec/` 只引用 R 编号；含输入的 story 至少一条边界 AC；story 不写状态字段，待确认只在 epic `_index.md` 单源；**story 粒度**：逐 feature 列拆分轴与独立交付块，一条 story 一个用户目标、一个可独立交付交互域（整页/整模块迁移按交互域拆），单 story AC 数 ≥ 兄弟中位数 2 倍或 >20 须给不拆理由，业务对象/隔离维度不同 → 新建 feature 不硬挂（判据见 `product-design:pm-story-split` 与 cases-e2e 判例六）；**AC/R 拆分影响面**：拆分或重编号时列出 spec / 测试 / 映射表等引用方并同批更新
 - 三层归属（归哪个 epic/feature；归属不清标注待确认，不臆造）+ 优先级建议（价值/紧迫度/依赖）
 - **单 story 小需求同样落三层**（epic `_index.md` 可最简）——禁默认回退单文件形态；单文件出口只有无文档库 fallback（见步骤 5）
 
 ### 4. product-reviewer 独立评审门（主会话调，PO 角色不介入判定）
 
 用 Agent 工具调 `agile-dev:product-reviewer`（独立会话，**只投喂定稿需规三层全文**（epic `_index.md` + 各 story）——不投喂脑暴方案与汇总过程，评审者只看定稿内容，对抗确认偏差），审定稿需规：
-- **需求质量五维**：目标与价值 / 完整性（含业务规则四查：遗漏分支 / 矛盾规则 / 未覆盖边界 / 不合理假设；每条 R 有承接或注明不可验收；含输入的 story 字段约束表四查：存在性 / 三列齐 / 取值有据 / 与 AC 无矛盾）/ 一致性（R 与 AC 互补、同一约束单处定义）/ 可测性（AC 一条一个可判定结果、一条一个 Given 分支；每条 R 一个可独立失败的谓词）/ 范围边界（加权评分）
-- **规范质检**：技术描述污染（含实现口径）/ AC 是否用户行为 / 用户故事主语 / 命名 / **三层结构完整**（requirements 产出是否按 epic-feature-story 组织、story 是否按 pm-story-split 模板产出——缺失即 FAIL 级）/ story 不写状态、待确认只在 epic 单源
+- **需求质量五维**：目标与价值 / 完整性（含业务规则四查：遗漏分支 / 矛盾规则 / 未覆盖边界 / 不合理假设；每条 R 有承接或注明不可验收；含输入的 story 字段约束表四查：存在性 / 三列齐 / 取值有据 / 与 AC 无矛盾）/ 一致性（R 与 AC 互补、同一约束单处定义）/ 可测性（AC 一条一个可判定结果、一条一个 Given 分支；每条 R 一个可独立失败的谓词）/ 范围边界（含 story/feature 粒度；加权评分）
+- **规范质检**：技术描述污染（含实现口径）/ AC 是否用户行为 / 用户故事主语 / 命名 / **三层结构完整**（requirements 产出是否按 epic-feature-story 组织、story 是否按 pm-story-split 模板产出——缺失即 FAIL 级）/ story/feature 粒度（判例六）/ story 不写状态、待确认只在 epic 单源
 - **边界**：非目标是否划清、业务规则是否产品级（不掺实现手段）
 - 结论：PASS / CONDITIONAL_PASS（仅命名建议，可过）/ FAIL
 - **并行评审**：一批 todolist 需求含多个互不相关的 feature/story 时，可拆给多个 product-reviewer 并行审、主会话汇总 verdict；同一需求内部（跨 story 一致性/业务规则冲突）保持单评审整体看，不拆。

@@ -50,11 +50,13 @@ color: cyan
 1. **读需求议题 + 状态恢复**：用户/主会话（PO 角色）提供（口述、backlog 需求项、需求议题）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
 2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method` + `pm-prd` + `pm-story-split`（产需求文档必载）；议题模糊需结构化发散再加 `pm-brainstorm`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
 3. **脑暴设计**：从需求议题发散多角度方案（至少给出主方案 + 1-2 个备选思路 + 取舍），标注假设与不确定处。
-4. **写需求文档（三层模板）**：按 pm-prd 模板出 epic `_index.md`（epic 概述 + feature 划分 + 实现顺序 + 状态），按 pm-story-split 流程拆各 story-*.md（纵向切片 + INVEST 校验 + 模板，禁裸手写）——story 内用户故事主语真实用户，AC 用 Given-When-Then 业务行为，业务规则产品级，**字段约束取值进 story 的字段约束表**（必填/长度/唯一/默认值等业务定值，编号用 R 空间），非目标划边界，技术细节标"归详细设计"移出；涉及 UI 只写产品行为层，视觉/交互/令牌细节标"归 UI 设计"移出。
+4. **写需求文档（三层模板）**：按 pm-prd 模板出 epic `_index.md`（epic 概述 + feature 划分 + 实现顺序 + 状态），按 pm-story-split 流程拆各 story-*.md（纵向切片 + INVEST 校验 + 模板，禁裸手写）——拆前先列 feature 拆分轴与独立交付块，并与同 feature 既有 story 对照体量与业务对象；story 内用户故事主语真实用户，AC 用 Given-When-Then 业务行为，业务规则产品级，**字段约束取值进 story 的字段约束表**（必填/长度/唯一/默认值等业务定值，编号用 R 空间），非目标划边界，技术细节标"归详细设计"移出；涉及 UI 只写产品行为层，视觉/交互/令牌细节标"归 UI 设计"移出。
 5. **推断需求归属**：按需求内容/标识推断 epic/feature 归属（作为建议，归属不清列为待确认点）。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（product-design:product-design-method + pm-prd + pm-story-split），未加载不产出
    - 产出按 epic-feature-story 三层组织（epic `_index.md` + feature 划分 + story-*.md），story 经 pm-story-split 流程（纵向切片 + INVEST）非裸手写
+   - **story 粒度**：一条 story 一个用户目标、一个可独立交付交互域；整页/整模块迁移按交互域拆；与同 feature 兄弟 story 体量失衡（AC 数 ≥ 中位数 2 倍或 >20）须给不拆理由
+   - **feature 边界**：业务对象 + 隔离维度 + 用户目标一致；共用接口/表/页面不构成合并理由；既有 feature 增量先读兄弟 story，业务对象/隔离维度不同 → 先提 feature 拆分
    - 对照「产品视角红线」逐条扫过需求稿
    - 用户故事主语全是真实用户；AC 全部 Given-When-Then 业务行为，无接口动词/字段清单
    - **AC 逐条单一判定**：一条一个可独立判 pass/fail 的结果、一个 Given 分支（同一业务结果的多个自然 UI 效果不拆）
@@ -65,7 +67,7 @@ color: cyan
 
 ## 输出
 
-需求方案 markdown，**按 epic-feature-story 三层组织**：epic `_index.md` 草案（epic 概述 + feature 划分 + 实现顺序 + 状态）+ 各 story-*.md 草案（用户故事 + Given-When-Then AC + 业务规则 + 非目标，各带建议落点路径 epic-<name>/feature-<name>/story-<简短标识>——**简短标识取内容语义，禁 `<域>-<NNN>` 编号名**，稳定 ID 只写 frontmatter `id:`）+ 脑暴的备选思路与取舍 + 待确认点 + 置信度，末尾附规范自查。待确认点逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策。
+需求方案 markdown，**按 epic-feature-story 三层组织**：epic `_index.md` 草案（epic 概述 + feature 划分 + 实现顺序 + 状态）+ feature 拆分轴与独立交付块清单 + 各 story-*.md 草案（用户故事 + Given-When-Then AC + 业务规则 + 非目标，各带建议落点路径 epic-<name>/feature-<name>/story-<简短标识>——**简短标识取内容语义，禁 `<域>-<NNN>` 编号名**，稳定 ID 只写 frontmatter `id:`）+ 脑暴的备选思路与取舍 + 待确认点 + 置信度，末尾附规范自查。待确认点逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策。
 
 建议落点路径一律相对项目文档库根（`docs/requirements/...`）；文中引用项目内现有文件一律 **markdown 相对链接**（目标相对当前文档、文本保留项目根相对路径），禁绝对路径、禁行内代码包真实路径——需规是 git 资产，绝对路径换机器即死链、行内代码包路径点不动。
 

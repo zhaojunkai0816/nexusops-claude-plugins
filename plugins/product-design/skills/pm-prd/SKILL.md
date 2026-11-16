@@ -57,6 +57,8 @@ argument-hint: "输入 epic 级需求描述，如：做认证管理 epic，覆�
 - 一个 feature = 一组高内聚的业务功能（如"认证管理" epic → `feature-authentication` / `feature-current-user` / `feature-personal-profile` / `feature-personal-preferences`）
 - feature 名 english-kebab、`feature-` 前缀、**不带序号**（实现顺序写进 `_index.md`，不进文件夹名）
 - feature 粒度：一个 feature 下通常 2-8 个 story
+- **边界按业务对象划**：feature = 一个业务对象（或其一组高内聚操作）+ 一致的隔离维度 + 一个用户目标；共用接口 / 共用表 / 同一个页面是技术事实，不是合并 feature 的理由，归 spec。
+- **体量均衡**：feature 内 story 体量应大致同量级；单 story 显著大于其余 story 之和 → 回看 feature 划分或回 `/pm-story-split` 拆分。
 
 > 接触到带序号的旧 feature 文件夹（`f0x-<name>/`）→ 去前缀迁移为 `feature-<name>/`，原顺序整理进"实现顺序"小节。
 
