@@ -25,7 +25,7 @@ user-invocable: false
 - 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`——**两者 gitignore，本地个人工作记忆**（不跟 repo 走、不团队共享、跨机器不同步；个人工作态才进 memory）。
 - **团队级知识不进 memory**：先过知识库准入三判据（长期有效/代码表达不了/唯一真相源），命中即落归属载体（known-bad-patterns/pitfalls、docs ADR/domain/services…），memory 至多留 type: reference 指针——分流判据详见 [references/memory-convention.md](references/memory-convention.md)。
 - **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认，收在项目目录内，同样只在本机）。
-- 机器私有信息（作者署名、仓外参考仓绝对路径、工具绝对路径）不进任何记忆/入库文档——收口 `project.local`（KEY + 入库模板 `project.example`），生成物一律引用 KEY。
+- 机器私有信息（仓外参考仓绝对路径、工具绝对路径、连接信息/凭据）不进任何记忆/入库文档——收口 `project.local`（KEY + 入库模板 `project.example`），生成物一律引用 KEY。
 
 详细查 [references/memory-convention.md](references/memory-convention.md)。
 

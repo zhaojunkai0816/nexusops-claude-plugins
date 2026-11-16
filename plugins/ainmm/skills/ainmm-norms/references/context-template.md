@@ -103,14 +103,13 @@
 
 ## `project.local` 骨架（项目根，机器私有信息收口）
 
-`project.local` 是**每台机器不一样的私有信息**（作者署名、仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example` 跟 repo 走。生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 用语义化大写名，**不加组织/品牌前缀**（`project.local` 是项目级单文件，不存在跨项目键名冲突）；按服务/组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
+`project.local` 是**每台机器不一样的私有信息**（仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example` 跟 repo 走。生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 用语义化大写名，**不加组织/品牌前缀**（`project.local` 是项目级单文件，不存在跨项目键名冲突）；按服务/组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
 
 `project.example`（入库模板）：
 
 ```bash
 # project.example —— project.local 的入库模板（复制为 project.local 后按本机实情填写）
 # 机器私有信息不进仓；文档/脚本/agent 一律引用 KEY，禁止在入库文档里写绝对路径或真实凭据。
-#DOC_AUTHOR=<署名>
 #REPO_<仓库名大写>=/path/to/sibling-repo
 #MYSQL_HOST=127.0.0.1
 #MYSQL_PORT=3306
@@ -145,7 +144,6 @@
 
 | KEY | 用途 |
 | --- | --- |
-| `DOC_AUTHOR` | 文档署名 |
 | `REPO_<仓库名大写>` | 仓外参考仓/基座仓路径 |
 
 ## 1. CLI 型插件前置检查（核心）

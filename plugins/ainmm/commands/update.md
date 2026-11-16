@@ -33,7 +33,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 1. **移除退役 MCP 条目**：读 `.mcp.json` / `.mcp.json.example`，删除 `mcpServers` 下的 `antd` / `docker` / `mysql` / `yuque` / `chrome-devtools`（antd/docker/mysql 已改 CLI 型；chrome-devtools 默认不启用、插件层不再注册 MCP；yuque 插件已删除，条目留着只会起无效进程）。**保留** `code-review-graph` 与其他自定义 server；JSON round-trip 校验失败还原不落盘。
 2. **CRG MCP command 去绝对路径**：`mcpServers.code-review-graph.command` 改为 `uvx`；本机 `.mcp.json` 若必须用绝对路径，保持本地不提交，`.mcp.json.example` 必须写 `uvx`。
-3. **旧机器私有配置 → `project.local`**：项目根 `workspace.local` / `workspace.example` / `workspace.local.example` 存在，或旧 `.claude/settings.local.json` 的 `env` 里有**我们约定的 KEY**（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）→ 逐行解析 `KEY=value`（JSON 用 python3 解析 `env`，只迁上述 KEY，别动用户自己的无关 env），合并进 `project.local`（已有 KEY 不覆盖，冲突列清单）；**旧版带组织前缀的生成 KEY 去前缀改名**（`<旧前缀>_DOC_AUTHOR` → `DOC_AUTHOR`、`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，并同步改生成物里的引用）；工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留；删除 `workspace.*`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local`。
+3. **旧机器私有配置 → `project.local`**：项目根 `workspace.local` / `workspace.example` / `workspace.local.example` 存在，或旧 `.claude/settings.local.json` 的 `env` 里有**我们约定的 KEY**（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）→ 逐行解析 `KEY=value`（JSON 用 python3 解析 `env`，只迁上述 KEY，别动用户自己的无关 env），合并进 `project.local`（已有 KEY 不覆盖，冲突列清单）；**旧版带组织前缀的生成 KEY 去前缀改名**（`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，并同步改生成物里的引用）；**`DOC_AUTHOR`（含带前缀变体）已废弃 → 从 `project.local` / `project.example` 删除并清理生成物引用**；工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留；删除 `workspace.*`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local`。
 4. **生成/刷新模板**：`project.example`（只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；`.gitignore` 排除 `project.local`、`.mcp.json`。
 5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` 机械改为 `project.local`，`workspace.example` 改为 `project.example`，`.claude/settings.local.json` 的 env 引用改为 `project.local`；绝对路径引用按「路径漂移」节改相对或 KEY。
 6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；`--dry-run` 只看不动。
@@ -181,7 +181,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ##### 路径漂移（跨 memory / docs / AGENTS.md）
 
-文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；署名/仓外参考仓等机器私有信息 → 收口 `project.local`（KEY=value，gitignore；模板 `project.example`），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、project.local 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
+文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓外参考仓等机器私有信息 → 收口 `project.local`（KEY=value，gitignore；模板 `project.example`），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、project.local 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
 
 #### B. 插件自带 reference 类（plugin-refs）
 

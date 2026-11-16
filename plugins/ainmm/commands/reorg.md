@@ -26,7 +26,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 <项目根>
 ├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界（唯一项目指令真相源，不配 CLAUDE.md）
 ├── PREREQUISITES.md   # 环境预装清单：通用基线/栈运行时/依赖服务/插件 CLI/project.local KEY 索引/一键体检（团队共享入库）
-├── project.example  # 机器私有信息入库模板（署名/仓外参考仓/工具路径 KEY）
+├── project.example  # 机器私有信息入库模板（仓外参考仓/工具路径 KEY）
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
