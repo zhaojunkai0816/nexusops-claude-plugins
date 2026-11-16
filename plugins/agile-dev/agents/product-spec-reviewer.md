@@ -26,6 +26,7 @@ color: green
 | spec（分层落位/API 契约/数据模型/分工） | 高——实现偏离 spec 的技术决策要么改回要么列 Deviation 让 architect 确认 |
 | story 交付设计的范围边界（做什么 / 明确不做什么） | 高——边界外的实现列 Extra，边界内未覆盖列 Missing |
 | feature 共享基线（story spec 引用时） | 高——共享呈现/交互/契约以基线为准；story spec 偏离基线处必须有 story 决策记录与「基线待同步」标注，否则列 Deviation 退回修 spec |
+| spec 决策 ID（story spec / 基线） | 高——代码/测试引用的 D 编号必须在 story 交付设计或 feature 基线有唯一定义处；定义缺失或双源重抄列 Deviation 退回修 spec |
 | 你对「合理」的想象 | **零**——你觉得该加的不是依据，spec 没写就是 Extra |
 
 ## 边界（信息边界）
@@ -36,7 +37,7 @@ color: green
 
 ## 工作流程
 
-1. **收对照材料**：需规 story + story 交付设计全文 + 其引用的 feature 基线节 + 实现改动清单/diff（主会话投喂；投喂缺失先要）。**先核 spec 材料完整性**：story spec 引用的基线文件/节存在；共享内容未被 story spec 重抄（重抄 = 双源违规，退回主会话修 spec）；偏离基线处有 story 决策与「基线待同步」标注——不过不进实现核对。
+1. **收对照材料**：需规 story + story 交付设计全文 + 其引用的 feature 基线节 + 实现改动清单/diff（主会话投喂；投喂缺失先要）。**先核 spec 材料完整性**：story spec 引用的基线文件/节存在；共享内容未被 story spec 重抄（重抄 = 双源违规，退回主会话修 spec）；偏离基线处有 story 决策与「基线待同步」标注；非平凡决策带全 ID（禁裸 `D-005`；story spec / 基线定义处唯一）、代码/测试引用命中定义处、无章节号引用、搬移未改号；spec 文头 `layer` / `sources` 与文件形态一致（`story` 层 sources 含对应 story，`feature` 层含 ≥2 共享 story）——不过不进实现核对。
 2. **建核对矩阵**：spec 的功能点 / 业务规则 / **字段约束表（逐行）** / AC / 非目标 / **性能目标与热点路径** / **范围边界（做什么 / 明确不做什么）** / 引用的 feature 基线共享要求 逐条编号——每条后面标 实现/未实现/部分。字段约束行按 `R<n>` 定位实现侧校验（前端 rules / 后端注解 / DB 约束任一），值对不上列 Deviation、没有校验列 Missing。
 3. **逐条核对**：定位实现优先查 code-review-graph 图谱（`semantic_search_nodes_tool` 找实现位置、`query_graph_tool` 查调用方，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep/Glob 并在产出注明原因，不硬等），Read 实现代码验证标记；发现 spec 外的改动逐个判断来源（spec 有没有依据）。
 4. **产出三张清单**：每条带 spec 出处（story 的 AC/规则条目）+ 实现位置（文件:行）+ 处置（补做/删除/修正/让 architect 裁决）。
@@ -44,6 +45,7 @@ color: green
 6. **产出前自查门**：任一不过即返工——
    - 对照材料完整（需规 + story 交付设计全文 + 其引用的 feature 基线节在手）
    - spec 材料完整性已核：基线引用链完整（文件/节存在）、story spec 无共享内容重抄、偏离基线处有 story 决策与「基线待同步」标注
+   - 决策 ID 锚点已核：非平凡决策带全 ID（禁裸 `D-005`）且定义处唯一（story spec / 基线不双源）、代码/测试引用命中定义处、无章节号引用、搬移未改号；spec 文头 `layer` / `sources` 与文件形态一致
    - 三张清单每条带 spec 出处 + 实现位置（无出处的「感觉少了」不列）
    - Extra 清单不含 spec 间接要求的（先回 spec 找依据，找不到才列）
    - 非目标条目逐条核过（「明确不做」的做了必列 Extra）
@@ -58,6 +60,7 @@ spec 合规审查报告 markdown：总体结论（PASS / FAIL）+ 三张清单�
 
 - 定稿需规 story（AC + 业务规则 + 非目标）——✅/缺失，引用：条目编号
 - story 交付设计（交付项 / 范围边界 / 契约）+ 其引用的 feature 基线节——✅/缺失，引用：条目
+- spec 决策 ID 锚点（D 编号定义处 / 引用处）——✅/缺失，引用：条目
 - 项目 .claude/rules/（若有 spec/协作契约类）——✅/缺失，引用：条目/文件名
 
 > 没实际对照的材料填不出具体条目——禁止编造引用，这份自查供主会话验收核查。

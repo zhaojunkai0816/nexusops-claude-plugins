@@ -120,6 +120,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
   - epic `_index.md` 顶部状态卡片缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按「待实现 / 实现中 / 已实现」归一（按代码实际判，判据见 `product-design:product-design-method` 的 requirements-lifecycle 第七节）。
 - **标识符对账**（真相源是 `product-design:product-design-method` 的 requirements-lifecycle 第十二节，不在此复制规则）：story 文头缺 `id:` 或非 `<域>-<NNN>` 形态；正文出现裸序号（`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号）；ADR 文头缺同串 ID（`id: ADR-YYYYMMDD-<slug>` 或 `**ID**：…`）→ **列清单提议渐进迁移**，不自动改（语义层；存量迁移不强制一次改完，迁移前保持原样）。代码注释 / 测试用例 / OpenAPI 侧的 ID 引用不归 update（编码与审查门负责），update 只在文档侧定义缺失时列清单。
 - **字段约束表对账**（真相源 requirements-lifecycle §二 / §十，不在此复制规则）：`待实现` / `实现中` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或 `spec/` 字段卡片重抄了必填 / 长度 / 唯一 / 默认值 → **列清单提议补表或改为引用 `R<n>`**（语义层，用户确认）。补表取值必须产品侧确认，**不从代码反向抄**；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。`已实现` 的 epic 默认不动。
+- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `ainmm:ainmm-knowledge` 的 agile-docs-layout「技术 spec 产出规约」，不在此复制规则；CLI ≥ 2.11.0 可先跑 `nexusops-rules docs check --rule D19 --rule D20` 做确定性初筛）：`待实现` / `实现中` epic 的 story 交付设计与 feature 基线——一次拍板一条 D（逐条实现规则也编号即泛滥）、非平凡技术决策缺 `D` 编号、同一决策在 story spec 与基线双源定义、引用编号在 docs 侧无定义处、域内 D 编号撞号（各 feature 从 1 重编，同域出现多个 `<DOMAIN>-D1`）、或两层间搬移后被改了号 → **列清单提议补编号 / 改成引用 / 全量重映射**（语义层，用户确认）；**spec 文头对账**：`layer` 缺失或与文件形态不一致、`sources` 不含对应 story（story 层）/ 不足 2 个共享 story（feature 层）、`domain` 缺失导致域级 D 无法对账、决策未用固定四列表行（脚本无法提取）→ 提示补；代码 / 测试侧引用章节号（`§n.n`）或裸短号（`D-005`，未带 story/域前缀）或指向 `.claude/` 本地过程文件 → 只列清单提示（处置归编码与审查门，update 不改代码）。`已实现` 的 epic 默认不动。
 - **文件名标签**：文件名带日期标签（`2026-11-04-*.md`）→ 与里程碑/版本标签同处理（按内容语义改名；`decisions/` 的 `adr-YYYYMMDD-<slug>.md` 与 `debt/` 的 `debt-YYYYMMDD-<域>-<序号>-<slug>.md` 是规则例外）。
 - **过程产物载体对账**（`.claude/` 下，机械项用户确认后执行）：
   - `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前；`todo-*.md`、`*-YYYY-MM-DD.md`、带里程碑标签都算漂移）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
@@ -245,7 +246,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）；**verification-gates 测试作用域对账**：Gate3/Gate4 缺受影响集命令或全量触发条件时，列「建议人工确认」补（不自动改语义）。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`DEBT-` 代码标记对账已提示（有 `debt/` 时）；**跑了 `--semantic` 时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
-- [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec 反向链接、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单；**字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）；文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
+- [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec 反向链接、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单；**字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）；**spec 决策 ID 对账已列清单**（缺 D 编号 / story spec 与基线双源定义 / 域内撞号 / 章节号或裸短号引用 / 引用悬空 / 搬移改号；spec 文头 layer/sources/domain 与决策表格式）；文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
 - [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）。

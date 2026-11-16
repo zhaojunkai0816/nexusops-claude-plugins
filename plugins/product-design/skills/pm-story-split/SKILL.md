@@ -195,7 +195,7 @@ requirements/
 - **story 只写功能与约束值**：字段呈现 / 交互 / 状态机 / 文案细节移 `docs/spec/story-<简短标识>.md`（每 story 产交付设计）；跨 story 共用的呈现/交互/契约结构进 `docs/spec/feature-<名称>.md` 共享基线。字段约束取值留本文档的字段约束表（`spec/` 引用 `R<n>` 不重抄）。
 - **story 文头不写状态字段**（状态只在 epic `_index.md` 顶部）；**待确认事项只在 epic `_index.md` 维护**，story 仅列本 story 专属未决点，与 epic 重复的引用 epic、不重写。
 - **拆分说明**：拆完后给一行拆分轴 + 独立交付块清单（写进 epic `_index.md` 的 feature 段或评审材料，不进 story 文件），供评审对照粒度，不靠体感。
-- **拆分 / 重编号影响面**：AC/R ID 是跨文档与代码的追溯锚点；拆分 story 或重编 AC/R 后，同批列出并更新引用方（spec、测试、映射表、epic 索引），避免 ID 悬空。
+- **拆分 / 重编号影响面**：AC/R/D ID 是跨文档与代码的追溯锚点；拆分 story 或重编 AC/R/D 后，同批列出并更新引用方（spec、测试、映射表、epic 索引），避免 ID 悬空；**D 随决策内容走，拆分 / 合并不重编**（story 级 D 上收基线保持原号，不改成域前缀）。
 - 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
 
 ## 红线

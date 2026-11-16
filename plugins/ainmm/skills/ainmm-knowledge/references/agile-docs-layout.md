@@ -83,6 +83,9 @@ docs/
 
 spec 分两层：**story 交付设计每 story 必产**（`docs/spec/story-<简短标识>.md`，与 story 同语义标识、不跟 `<域>-<NNN>` ID，文头反向链接 story）；**feature 共享基线按需**（`docs/spec/feature-<名称>.md`，仅同 feature ≥2 story 共享非平凡呈现/交互/契约设计时建，不塞空壳）。**内容分账：设计本体自包含叙述，字段级引用知识库；共享内容只在基线写一次**——读者不必追 3 个以上链接就能看懂本 story 核心链路怎么做、为什么跑得通，共享呈现/契约允许一跳引用基线节锚点。
 
+- **文头元数据（frontmatter，机器可校验）**：`title` / `type: spec` / `layer`（`story` / `feature`）/ `status` / `sources`（`story` 层至少含对应 story 路径；`feature` 层含 feature 文档 + 共享该基线的 ≥2 个 story 路径）/ `domain`（定义域级 D 时必需，写域前缀如 `PDE`）/ `related`（story 层引用基线时列基线路径）/ `trace`（按需）。story 文件名与文头以 story 同语义标识，文头反向链接 story。
+- **决策定义格式固定**：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（两层同形），供 `grep` / 脚本提取；决策 ID 不抄进 frontmatter（正文表是唯一定义处）。
+
 ### story 交付设计（每 story 必产）
 
 - **背景与链接**：一行目标 + story/契约/数据模型/域知识/feature 基线路径（引用不重抄 AC）。
@@ -90,7 +93,7 @@ spec 分两层：**story 交付设计每 story 必产**（`docs/spec/story-<简�
 - **核心链路设计**（主体，自包含）：关键编排的时序/步骤叙述，含失败分支语义与状态转换——「先什么后什么、失败会怎样、并发/竞态怎么兜」在此讲完整。**复杂链路必配图**（mermaid 时序图或状态表，设计期标「设计稿」），命中任一：跨层调用 ≥3 跳 / 异步链路 / 状态机转换 / 跨域交互。仅本 story 消费的编排图内嵌 spec；域级多 story 共享的链路落 `docs/flows/`（见下节）并在 spec 引用。
 - **分层落位**：本 story 触达的类/方法/文件清单（不复述全局架构篇、不复述其他 story 的落位）。
 - **契约与模型引用**：字段级（字段表/DDL）→ services/、data-model/ 路径引用不重抄；行为级语义（幂等性/失败码含义/生效时序）在本节展开。
-- **技术决策**（一行一项自包含）：结论 + 一句理由 + 被否备选一句，不引外部决策文件、不留裸结论。**值得长期记的取舍按去向分账**（不新设决策分组）：域级语义取舍→`docs/services/` 契约语义卡片；数据形态取舍→`docs/data-model/` 域文件决策节；横切/架构级→全局架构篇或 `docs/decisions/` ADR；域规则→`docs/domain/` 不变式。spec 只留一句话，蒸馏在退役仪式做。
+- **技术决策**（一行一项自包含）：结论 + 一句理由 + 被否备选一句，不引外部决策文件、不留裸结论。**一次拍板一条 D**（不逐条实现规则编号，常规细节不编号；story 级 `<STORY-ID>-D<n>`，定义即本行）——代码/测试引用编号、不引章节号。**值得长期记的取舍按去向分账**（不新设决策分组）：域级语义取舍→`docs/services/` 契约语义卡片；数据形态取舍→`docs/data-model/` 域文件决策节；横切/架构级→全局架构篇或 `docs/decisions/` ADR；域规则→`docs/domain/` 不变式。spec 只留一句话，蒸馏在退役仪式做。
 - **技术债与临时实现**：按项目 debt 台账规则逐条登记（ID、成因与取舍、影响、偿还与证据），无则显式写「无」。
 - **分工与验收锚点**：前端/后端/自动化测试各自边界；性能目标与热点路径（有指标照抄来源、无指标且命中热点列待确认、确认无敏感链路明写）；**不适用节省略，不写 N/A 占位**。
 
@@ -101,11 +104,11 @@ spec 分两层：**story 交付设计每 story 必产**（`docs/spec/story-<简�
 - 跨 story 稳定的呈现/交互结构（页面布局、字段顺序/分组/空态/文案；字段约束引用 `R<n>` 不重抄取值）。
 - 共享状态机与共享边界态。
 - 共享契约与模型指针（不重抄字段表）。
-- 跨 story 生效的技术决策与非功能基线。
+- 跨 story 生效的技术决策与非功能基线（**一开始就跨 story 共享的**决策用 `<DOMAIN>-D<n>`，全域连续编号、新增前 grep 该域取 max+1，定义只在基线一处；story 级决策上收基线保持原 ID；story spec 引用 D 编号 + 节锚点，不重抄）。
 
 **不装**：story 级落位、单 story 决策、批次计划、AC/R 取值。**偏离规则**：story 需要偏离基线时，写成 story 级技术决策（结论 + 理由 + 回退）并标「基线待同步」，退役仪式统一校准；不允许只改 story 不改基线。**呈现归属**：跨 story 稳定呈现规格进基线（组件/令牌级上收项目 `DESIGN.md`），探索稿/单次设计稿留 `.claude/specs/<specId>/`，story spec 不写「呈现详设附录节」。
 
-**反面清单（出现即返工）**：通篇电报体引用串（`D5 时序`/`INV-xx` 连缀）而无自包含链路叙述；复杂异步/状态机链路无图无状态表；取舍只有裸结论无理由；字段表镜像；空节 N/A 占位；共享呈现/交互/契约在每个 story spec 重抄；feature 基线塞进 story 级落位或批次计划。
+**反面清单（出现即返工）**：通篇电报体引用串（`D5 时序`/`INV-xx` 连缀）而无自包含链路叙述；复杂异步/状态机链路无图无状态表；取舍只有裸结论无理由；非平凡决策无 D 编号 / 代码引章节号；字段表镜像；空节 N/A 占位；共享呈现/交互/契约在每个 story spec 重抄；feature 基线塞进 story 级落位或批次计划。
 
 ## flows 关键链路产出规约（docs/flows/<链路名>.md + README 索引）
 
@@ -128,8 +131,8 @@ spec 分两层：**story 交付设计每 story 必产**（`docs/spec/story-<简�
 - `docs/` —— 项目文档库（详见 docs/README.md）。
   - **敏捷需求流形态**（跑 `/agile-dev:design` 与 `/agile-dev:director` 技术链的项目）——落点约定（写文档的 agent 按此落盘）：
     - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则与字段约束表+非目标）；文头 frontmatter 带稳定 ID `id: <域>-<NNN>`（AC/R 标签带该前缀，标识符规则见 `product-design:product-design-method` 的 requirements-lifecycle 第十二节）
-    - `docs/spec/story-<简短标识>.md` —— story 交付设计（架构师产，每 story 必产：范围边界/核心链路自包含叙述+复杂链路配图/分层落位/契约与模型引用/技术决策一句话+去向分账/技术债/分工与验收锚点），文头反向链接 story
-    - `docs/spec/feature-<名称>.md` —— feature 共享基线（按需：同 feature ≥2 story 共享非平凡呈现/交互/契约设计时建；只装跨 story 稳定内容，story spec 引用不重抄，偏离写 story 决策并标「基线待同步」）
+    - `docs/spec/story-<简短标识>.md` —— story 交付设计（架构师产，每 story 必产：范围边界/核心链路自包含叙述+复杂链路配图/分层落位/契约与模型引用/技术决策一句话+编号（`<STORY-ID>-D<n>`）+去向分账/技术债/分工与验收锚点），文头反向链接 story
+    - `docs/spec/feature-<名称>.md` —— feature 共享基线（按需：同 feature ≥2 story 共享非平凡呈现/交互/契约设计时建；只装跨 story 稳定内容，一开始就跨 story 共享的决策用 `<DOMAIN>-D<n>`（全域连续，story 级上收保持原号），story spec 引用不重抄，偏离写 story 决策并标「基线待同步」）
     - `docs/flows/<链路名>.md` —— 域级关键链路时序图（设计稿→实现后校准，README 一行一链路索引）
     - `docs/architecture/<子系统>/<主题>.md` —— 全局架构篇（首篇，料齐即产）+ 子系统蓝图
     - `docs/backlog/` —— 需求池（未确认要做）
