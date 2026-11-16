@@ -14,7 +14,7 @@
     │   ├── config/XxxDefaultEnvironmentPostProcessor.java  # 默认值注入（需要「零配置开箱」时）
     │   └── spi/XxxExtension.java + NoopXxxExtension.java   # 扩展点 + Noop 兜底（有扩展点时）
     └── resources/META-INF/spring/
-        └── org.springframework.boot.autoconfigure.AutoConfiguration.imports   # Boot 3 注册
+        └── org.springframework.boot.autoconfigure.AutoConfiguration.imports   # Boot 3/4 注册
 ```
 
 ## 一、装配类骨架（四守卫 + MissingBean 全家）
@@ -27,7 +27,7 @@
  * 不装配（@ConditionalOnClass 守卫），不触发 NoClassDefFoundError。
  */
 @Slf4j
-@AutoConfiguration                                                          // ① Boot 3 装配注解，不是 @Configuration
+@AutoConfiguration                                                          // ① Boot 3/4 装配注解，不是 @Configuration
 @ConditionalOnClass({RedissonClient.class, ProceedingJoinPoint.class})      // ② 硬依赖类全列上
 @ConditionalOnProperty(prefix = "nexusops.lock", name = "enabled",
         havingValue = "true", matchIfMissing = true)                        // ③ 默认装配档 + 总开关
@@ -80,7 +80,7 @@ public class RedissonAutoConfiguration {
 }
 ```
 
-## 二、注册文件（Boot 3，不是 spring.factories）
+## 二、注册文件（Boot 3/4，不是 spring.factories）
 
 `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`：
 

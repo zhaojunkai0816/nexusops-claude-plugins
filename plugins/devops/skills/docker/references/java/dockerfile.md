@@ -1,14 +1,14 @@
 # Java Dockerfile 编写规范
 
 > 触发条件：写/改 Java 服务的 Dockerfile，或 review 已有 Dockerfile（镜像太大、容器收不到 stop 信号、优雅停机失效、时区不对、容器内写文件权限拒绝、JVM 参数怎么配同查此文件）。
-> 生产/dev 可抄全文模板见 [`dockerfile-templates.md`](dockerfile-templates.md)（项目没有等价 Dockerfile 时按模板自建）；镜像与版本 tag 见 [`../docker-images.md`](../docker-images.md)，容器编排与资源配额见 [`../compose/compose.md`](../compose/compose.md)，构建部署脚本见 `devops:deploy`。
+> 生产/dev 模板位置、渲染变量与不变口径见 [`dockerfile-templates.md`](dockerfile-templates.md)（项目没有等价 Dockerfile 时按模板渲染）；镜像与版本 tag 见 [`../docker-images.md`](../docker-images.md)，容器编排与资源配额见 [`../compose/compose.md`](../compose/compose.md)，构建部署脚本见 `devops:deploy`。
 > 同族同构约定：基础镜像架构差异两形态二选一——**单文件 `ARG RUNTIME_IMAGE=<国内源全称>` + compose `build.args`/构建脚本按目标架构注入**（跨架构出包/换机共用唯一 Dockerfile 的推荐形态）或多文件变体（`Dockerfile` 生产 amd64 / `Dockerfile.dev.arm64` / `Dockerfile.dev.amd64` 本机固定机型）；文件头注释放「生产 vs dev」差异对照表。禁写死单一架构 FROM 全称作唯一 Dockerfile。
 
 ## 一、构建产物模式：宿主构建 + 镜像只 COPY
 
 Java 镜像固定走宿主构建模式：宿主 `mvn package` 产出 app.jar，Dockerfile 只 `COPY` 产物、不在镜像内编译——构建快、上下文小、镜像层薄；代价是依赖宿主工具链版本一致（CI 里由流水线统一构建）。（前端的多阶段镜像内构建模式见 [`../nginx/deploy.md`](../nginx/deploy.md) 一。）
 
-配套红线：**`.dockerignore` 与模式配套**——排除源码与构建中间物加速上下文传输，但**必须保留 `target/app.jar`**（漏保留产物 → build 直接失败）；完整排除清单见 [`dockerfile-templates.md`](dockerfile-templates.md) 二。
+配套红线：**`.dockerignore` 与模式配套**——排除源码与构建中间物加速上下文传输，但**必须保留 `target/app.jar`**（漏保留产物 → build 直接失败）；排除清单随模板库 `dockerignore` 条目交付。
 
 ## 二、Java 镜像规范
 

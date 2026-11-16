@@ -23,6 +23,8 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
    **Python 工具链不设「保留偏离」**：poetry / pip / black / isort / flake8 → **必须迁移到 uv + ruff**（按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 执行，配置见 `references/pyproject-template.md`）。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
 
 4. **确认后补齐**：缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
+   - **模板化项目（有 `.scaffold.json`）**：收录条目（Dockerfile / compose / deploy / autotest）先跑 `scaffold.py diff <item> --dir <项目根>` 看上游差异，确认后 `scaffold.py update <item> --dir <项目根>`——只覆盖 hash 未变的文件，项目改过的一律跳过并列出，不自动合并；项目骨架（`managed: false`）永远不重渲染。
+   - 无 `.scaffold.json` 的存量项目走上面的逐项对账，不做模板 diff。
 5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
 6. **质量度量 CLI 检查（必做，机器级）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续对账。三库是质量硬门必需依赖，不降级、不跳过。已装齐则跳过（幂等）。
 7. **lint 圈范围对账（条件步，机器级）**：项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `.claude/nexusops-rules.yaml` 的 `lint.scan_paths` 按栈圈定生效目录——pytest 栈必圈（接口测试专项，不圈则全仓 .py 进检查面；条目相对「含 .claude 的目录」解析、前缀包含判定，findUp 最近配置优先），其余栈按工程布局按需；语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。补齐后跑 `nexusops-rules doctor lint` 复验 missing 清零（CLI ≥ 1.1.0）；项目不接 lint 或无对应栈源码可跳过（幂等）。
@@ -43,8 +45,14 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 ### Java（references/java.md）
 
 - **JDK 17/21 → 25**：根 pom `<java.version>25</java.version>`、maven-compiler `release` 25、CI 镜像、运行时 `eclipse-temurin:25-jre(-alpine)` 同步。
-- **Boot 3.x → 3.5.16**（starter-parent）。**当前基线是 Boot 3，不迁 Boot 4**。
-- **依赖**：MyBatis-Plus `3.5.18`（boot3 starter）、Flyway `11.20.3`（PG 连引 `flyway-database-postgresql`）、JaCoCo `0.8.13`、java-jwt `4.5.0`、easyexcel `4.0.3`、redisson `3.52.0`、resilience4j `2.3.0`、bcprov `1.80`、rocketmq starter `2.3.6`、Spring Cloud `2025.0.3`；Knife4j `4.5.0` + swagger-annotations `2.2.19`。
+- **Boot 3.x / 4.0 → 4.1.2**（starter-parent）。Boot 4 是跨代升级，按下列顺序逐项迁移，每项单独验证：
+  - **starter 换名**：`spring-boot-starter-web` → `-webmvc`、`-json` → `-jackson`、`-aop` → `-aspectj`（旧名 deprecated 别名，迁移期先换名再清理）。
+  - **接口文档 Knife4j → springdoc 3.2.0**：删 `knife4j-*` 依赖，引 `springdoc-openapi-starter-webmvc-ui`；`/doc.html` → `/swagger-ui/index.html`；配置从 `knife4j.*` 迁到 `springdoc.*`，生产关文档改 `springdoc.swagger-ui.enabled: false`（细节查 `java:java-api-doc`）。
+  - **MyBatis-Plus**：`mybatis-plus-spring-boot3-starter` → `mybatis-plus-spring-boot4-starter`（3.5.18）；3.5.17+ 的 `IService`/`ServiceImpl` 包路径变为 `com.baomidou.mybatisplus.spring.service(.impl)`，全项目改 import（旧路径无兼容类）。
+  - **Jackson 2 → 3**：Boot 4 默认 `tools.jackson`；自定义序列化器/反序列化器、`ObjectMapper` 自定义 Bean、Redis 多态序列化逐个验；注解仍 `com.fasterxml.jackson.annotation`。
+  - **Flyway 11 → 12**（BOM 管）：PG 继续连引 `flyway-database-postgresql`，迁移脚本与命名不变。
+- **依赖目标版本**：MyBatis-Plus `3.5.18`（boot4 starter）、JaCoCo `0.8.16`、java-jwt `4.5.0`、easyexcel `4.0.3`、redisson starter `4.8.0`、resilience4j `2.3.0`、bcprov `1.80`、Spring Cloud `2025.1.4`、Spring Cloud Alibaba `2025.1.0.0`、springdoc `3.2.0`。
+- **RocketMQ / 文件存储**：`rocketmq-spring-boot-starter` 2.3.6（Boot 2.7 基线）在 Boot 4 不保留——改 SCA `spring-cloud-starter-stream-rocketmq`（编程模型要改）或 `rocketmq-client-java` 自行封装；`x-file-storage` 无 Boot 4 starter，改 `spring-cloud-aws-starter-s3` 或官方 SDK 在 infra 层包 `FileStorageService`。**这是换栈级迁移，只识别并指路 architect / `/agile-dev:director`，本 skill 不直接实施**。
 - **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` / `checkstyle-suppressions.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/` 原样拷贝两份配置（同目录）+ 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）；**配置存在但与插件基线不一致**（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖（配置是拷贝件，禁手改 XML）；补齐后 `mvn validate` 零违规。
 - **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
 
@@ -90,6 +98,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 质量度量 CLI 检查已过（三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore）；缺任一即停，不跳过。
 - [ ] lint 圈范围已对账（接 lint 场景：`lint.scan_paths` 已配 + `doctor lint` missing 清零；未接可跳过）。
 - [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评时间。
+- [ ] 模板化项目：收录条目 `diff` 已看、`update` 只覆盖未改文件；项目骨架未重渲染。
 - [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖）+ pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
 - [ ] Python 部件注释门已补齐：ruff `D` 已开 + `uv run ruff check .` 零错。

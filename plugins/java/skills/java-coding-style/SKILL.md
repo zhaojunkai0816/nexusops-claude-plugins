@@ -1,6 +1,6 @@
 ---
 name: java-coding-style
-description: Java 后端编码方法论（DDD 四层 + 分批编码 Gate 验证）。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、控制流嵌套过深、if-else 太多、嵌套层数、分支密度、Javadoc 注释规范、注释门、Checkstyle 注释检查、Spring Boot 3 后端编码」时使用。 不要用于：Java 各专项规范（日志查 java:java-logging、校验查 java:java-validation、异常查 java:java-error-handling、接口文档查 java:java-api-doc 等专项 skill）、非 Java 语言编码。
+description: Java 后端编码方法论（DDD 四层 + 分批编码 Gate 验证）。当后端 Java 编码需要方法论指引时使用——涉及「DDD 分层、四层职责边界、分批编码、Gate1-3 验证门禁、base 依赖改动、jakarta 迁移、踩坑返工、控制流嵌套过深、if-else 太多、嵌套层数、分支密度、Javadoc 注释规范、注释门、Checkstyle 注释检查、Spring Boot 4 后端编码」时使用。 不要用于：Java 各专项规范（日志查 java:java-logging、校验查 java:java-validation、异常查 java:java-error-handling、接口文档查 java:java-api-doc 等专项 skill）、非 Java 语言编码。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -101,7 +101,7 @@ paths:
 - **日志**（通用）：同插件 `java:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。
 - **通用踩坑**（通用）：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段、Snowflake 序列化、模块依赖单向、optional 装配 等 AI 易踩陷阱（❌ 错误 → ✅ 正确 → 为什么）。
 - **错误响应与异常体系**（通用）：同插件 `java:java-error-handling`——HTTP 状态码与响应体 code 两层机制、异常三分层、错误码分段、全局异常处理器、过滤器/异步链路的坑。项目特化的包装类/处理器由该 skill 指引 agent Grep 项目现状（`@RestControllerAdvice`/`ApiResult`）确认。
-- **自动装配/公共库（starter）**（通用）：同插件 `java:java-autoconfigure`——装配姿势三档（默认/惰性/@Enable）、条件守卫铁律、Boot 3 imports 注册、@ConditionalOnMissingBean 覆盖点、SPI+Noop 兜底、第三方封装、库纯净性。
+- **自动装配/公共库（starter）**（通用）：同插件 `java:java-autoconfigure`——装配姿势三档（默认/惰性/@Enable）、条件守卫铁律、Boot 3/4 imports 注册、@ConditionalOnMissingBean 覆盖点、SPI+Noop 兜底、第三方封装、库纯净性。
 - **防并发/防重**（通用）：同插件 `java:java-concurrency-guard`——分布式锁 vs 幂等辨析（短持有续期 vs 长持有 TTL）、限流/熔断、SpEL key 业务维度、AOP 自调用失效、三层防线（应用锁→幂等→DB 乐观锁）。
 - **敏感数据三态**（通用）：同插件 `java:java-sensitive-data`——DB 密文/内存明文/输出掩码三态隔离、脱敏只发生在序列化层、SM4-GCM 透明加解密、盲索引、XML 动态 SQL typeHandler 红线。
 - **Redis 缓存**（通用）：同插件 `java:redis-cache`——key 命名空间、TTL 纪律与正负缓存、read-through/cache-aside、穿透击穿雪崩三防、序列化多态白名单防 RCE、Lettuce/Redisson 并存。

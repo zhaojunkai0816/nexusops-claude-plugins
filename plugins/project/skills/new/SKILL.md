@@ -21,8 +21,24 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 1. **确认部件与技术栈（必须用 AskUserQuestion，禁纯文本问/禁瞎猜）**：用 AskUserQuestion 问清——①这次初始化哪些部件（后端 / 前端 / autotest / 镜像部署）；②技术栈是什么（后端 Java 还是 Python/FastAPI、前端 React / Vue / 纯前端无框架、DB 用什么、UI 组件库用什么）。用户没明确就**先问再做**，禁止默认或猜——技术栈选错全盘返工。
 2. **确认版本基线（必须用 AskUserQuestion，未确认禁编码/禁落盘）**：读对应 reference 的版本基线，**把各部件版本表完整呈现给用户逐项确认**——推荐选项为「按团队基线」，备选为「指定偏离（请说明要改的项）」/「暂缓该部件」。用户确认后才进入下一步；基线项也不许默认暗落。用户提出偏离时，明确记录偏离项、影响与风险，再按确认结果执行。
-3. **逐部件对表落骨架**：读对应 reference，逐项对齐——版本钉死、必配清单不漏、目录骨架照抄；按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
-4. **冒烟验证**：后端 Java `mvn compile` + 起 health 接口；后端 Python `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
+3. **落骨架（Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对表）**：
+   - **Java 后端**：先 `--dry-run` 看文件树与变量替换表，确认后落盘：
+     ```bash
+     python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
+       --stack java --parts backend \
+       --project-name <name> --group-id <group> --out <项目根> --dry-run
+     ```
+     去掉 `--dry-run` 执行（版本基线偏离用 `--set KEY=VALUE` 传入）。
+   - **部署 / autotest 部件**（用户选中时才拉）：第二次调用按选中条目追加到同一项目根，CLI 自动续渲；同路径冲突即失败：
+     ```bash
+     python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
+       --item dockerignore --item docker-java --item nginx-web --item compose --item deploy --item autotest \
+       --project-name <name> --out <项目根>
+     ```
+   - **模板源解析顺序**：`--source` > 环境变量 `NEXUSOPS_SCAFFOLD_SOURCE` / `NEXUSOPS_TEMPLATES_SOURCE` > 项目 `project.local` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY` > 插件 `references/scaffold-sources.yaml`（`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`）。**拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
+   - **Python / React / Vue / vanilla**：模板库尚未收录，按对应 reference 逐项对表落骨架（同样只落骨架与必配基础组件）。
+   - 按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
+4. **冒烟验证**：Java 后端 `mvn validate`（注释门）+ `mvn compile` + 起 health 接口；Python 后端 `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留；再按渲染的 stack/条目分别加 `--stack` / `--item` 跑冒烟。
 5. **质量度量 CLI 检查（必做，机器级一次装多项目复用）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续初始化。三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `autotest:quality-metrics` 为准，本步只带最小动作。
 6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」顺产 `docs/architecture/` 全局篇**（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**没有 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
 7. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:director`。
@@ -31,7 +47,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 | 部件 | reference | 一句话标准 |
 | --- | --- | --- |
-| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL 18/Flyway 11 + Knife4j，DDD 五模块 + Checkstyle 注释门（C1–C10） |
+| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 4.1 + MyBatis-Plus 3.5(boot4) + MapStruct + PostgreSQL 18/Flyway 12 + springdoc 3，DDD 五模块 + Checkstyle 注释门（C1–C10） |
 | 后端 Python | [references/python.md](../../references/python.md) | Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict，api/service/repository/models/clients 分层 + ruff `D` docstring 门 |
 | 前端 React | [references/react.md](../../references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端 Vue | [references/vue.md](../../references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门 |

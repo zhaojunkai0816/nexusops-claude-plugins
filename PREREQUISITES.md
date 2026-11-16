@@ -19,6 +19,7 @@
 | python3 / python / py + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本；Windows 无 `python3` 常名，脚本按 `python3 → python → py` 择一 |
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
+| 模板仓 | `nexusops-project-scaffold` 与 `nexusops-template-library`（本地 clone 或可达归档 URL） | `project:new` 渲染 Java 后端与部署/autotest 部件；机器路径配 `project.local` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，或由插件 `project/references/scaffold-sources.yaml` 配归档 URL |
 
 ## 0.1 用户级目录 `~/.nexusops`（插件下载工具与可清理日志）
 

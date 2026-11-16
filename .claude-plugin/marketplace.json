@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.25.0",
+      "version": "1.26.0",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -71,7 +71,7 @@
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -98,7 +98,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门（crapper/mutator/dryer 必需，CRAP<10 / 重复<0.8 / 变异幸存 0）。工具链强制 uv + ruff + pytest",
-      "version": "1.21.0"
+      "version": "1.22.0"
     },
     {
       "name": "webapp-testing",
@@ -306,8 +306,8 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
-      "version": "1.15.1",
+      "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件",
+      "version": "1.16.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

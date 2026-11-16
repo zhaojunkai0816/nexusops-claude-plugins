@@ -12,13 +12,23 @@
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
 
 references（插件级共享标准）：
-  - `java.md` —— Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 11 + Knife4j 4.5 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C10）、DDD 五模块骨架、迁移结构
+  - `java.md` —— Java 25 + Boot 4.1 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 12 + springdoc 3.2 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C10）、DDD 五模块骨架、迁移结构
   - `python.md` —— Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、ruff `D` docstring 注释门、api/service/repository/models/clients 目录骨架、pre-commit/CI 同构、Dockerfile 多阶段非 root、冒烟六项
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / eslint-plugin-jsdoc 注释门 / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入 / eslint-plugin-jsdoc 注释门）；UI 组件库未确定默认 element-plus，禁手搓
   - `vanilla.md` —— 纯前端无框架：Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest + eslint-plugin-jsdoc 注释门，多页面 MPA，不引入 React/Vue
   - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移），pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/pydantic/pyyaml/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + requires 能力门控 + --alluredir）+ AO 四层目录骨架 + conftest 装配 + 多环境骨架（settings.yaml / environments.yaml / .env.example / utils/env_config.py + TEST_ENV）+ pre-commit ruff 门禁（行宽单处配置 + ruff `D` docstring 注释门）
   - `images.md` —— temurin 25-jre / PG 18 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
+
+## 模板渲染（Java 后端 / 部署 / autotest）
+
+标准里的「字节确定」骨架由 [scripts/scaffold.py](scripts/scaffold.py) 渲染，不再靠模型重敲：
+
+- 项目模板库 `nexusops-project-scaffold`：Java 后端 DDD 五模块（Boot 4.1 + springdoc + Checkstyle 注释门）。
+- 收录库 `nexusops-template-library`：Dockerfile / compose / 部署脚本 / nginx / autotest 条目，可单独渲染。
+- 模板源解析：`--source` > 环境变量 > 项目 `project.local` 的 `REPO_*` > [references/scaffold-sources.yaml](references/scaffold-sources.yaml)。
+- 渲染 = 变量校验 + 路径/内容替换 + 残留占位符扫描 + 目标冲突检查 + 原子落盘；失败非零退出，不降级为凭记忆生成。
+- 收录条目靠 `.scaffold.json`（ref + 逐文件 hash）做 `diff` / `update`，只覆盖未改动文件。
 
 ## 与其他插件的分工
 

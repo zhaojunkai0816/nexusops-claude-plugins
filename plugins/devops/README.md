@@ -4,12 +4,12 @@
 
 ## skills
 
-- **docker**：镜像选型 / Dockerfile / compose 编排三合一。SKILL.md 是路由表 + 红线速览 + 验证清单；references 按场景分子目录，规范与全文模板分文件，按任务加载：
+- **docker**：镜像选型 / Dockerfile / compose 编排三合一。SKILL.md 是路由表 + 红线速览 + 验证清单；references 按场景分子目录，规范与模板索引分文件，按任务加载：
   - `docker-images.md`——基础/中间件镜像清单、镜像源（`REGISTRY` 前缀变量、禁 Docker Hub 裸名、单架构源 tag 后缀制）、双架构纪律（架构敏感镜像变量 `${VAR:?}` 守卫 + 部署脚本注入、`.env` 禁配 `*_IMAGE`、QEMU 静默降级识别与 `docker image inspect` 验证、应用镜像 buildx 交叉构建多平台 `--push`）、版本纪律（pin 版本禁 latest、禁 digest 锁定、本地业务镜像 latest+pull_policy never 合法）。清单型，无模板。
-  - `java/`——`dockerfile.md`（宿主构建只 COPY 模式、基础镜像 ARG 注入（双架构关键）、禁 `# syntax=` 指令、非 root UID 1001（alpine/ubuntu 语法坑）、挂载点预建 chown、TZ/HEALTHCHECK、ENTRYPOINT exec 收 SIGTERM、JVM 生产硬编码 dev 走 JAVA_OPTS、OCI LABEL）+ `dockerfile-templates.md`（Java 生产/dev Dockerfile 与 .dockerignore 全文 + ARG 注入跨架构形态）。
-  - `nginx/`——`deploy.md`（React 两种进镜像模式（多阶段/宿主构建，基础镜像 ARG 注入为共同前提）、子路径部署、nginx.conf 六条惯例：SPA try_files、剥前缀反代两种方式、resolver 127.0.0.11、underscores_in_headers、client_max_body_size、host-gateway、alpine+pnpm musl 原生绑定补装）+ `deploy-templates.md`（React Dockerfile ×2（ARG 注入 + musl 补装段）、nginx.conf、.dockerignore 全文）。
-  - `compose/`——`compose.md`（分层拆文件、固定 project name=网络名、跨 compose external network + 脚本门控、aliases 服务发现、资源配额红线（memswap=memlimit）、healthcheck 全覆盖（各中间件写法真相源，rocketmq bash /dev/tcp）、变量纪律（架构敏感镜像 `${VAR:?}` 守卫优先/兜底禁裸 tag vs 敏感项 `:?` 强制）、卷与 init SQL、rocketmq user root 坑）+ `compose-templates.md`（infra/app 双文件全文，架构敏感镜像行守卫形态）。
-- **deploy**：部署脚本。公共库+薄壳结构、脚本骨架硬约定（set -euo pipefail/颜色库/数组存命令/架构解析注入镜像（uname -m 归一化→后缀→幂等拼装→export，`.env` 禁配架构敏感 `*_IMAGE` 行）/`.env` 兜底）、应用镜像交叉构建（buildx `--platform`/多平台必须 `--push`/版本-身份 tag）、健康门控与失败自动回滚、清理与网络坑（裸网络 label 毒、network rm 三步）、docker 命令惯例；`references/deploy-script-templates.md` 是 deploy-common.sh 全文 + 薄壳样例 + build-image.sh 模板。
+  - `java/`——`dockerfile.md`（宿主构建只 COPY 模式、基础镜像 ARG 注入（双架构关键）、禁 `# syntax=` 指令、非 root UID 1001（alpine/ubuntu 语法坑）、挂载点预建 chown、TZ/HEALTHCHECK、ENTRYPOINT exec 收 SIGTERM、JVM 生产硬编码 dev 走 JAVA_OPTS、OCI LABEL）+ `dockerfile-templates.md`（Java 生产/dev Dockerfile 模板位置、渲染变量与不变口径；全文在模板库 `docker-java` / `dockerignore` 条目）。
+  - `nginx/`——`deploy.md`（React 两种进镜像模式（多阶段/宿主构建，基础镜像 ARG 注入为共同前提）、子路径部署、nginx.conf 六条惯例：SPA try_files、剥前缀反代两种方式、resolver 127.0.0.11、underscores_in_headers、client_max_body_size、host-gateway、alpine+pnpm musl 原生绑定补装）+ `deploy-templates.md`（前端 Dockerfile / nginx.conf 模板位置、渲染变量与不变口径；全文在模板库 `nginx-web` 条目）。
+  - `compose/`——`compose.md`（分层拆文件、固定 project name=网络名、跨 compose external network + 脚本门控、aliases 服务发现、资源配额红线（memswap=memlimit）、healthcheck 全覆盖（各中间件写法真相源，rocketmq bash /dev/tcp）、变量纪律（架构敏感镜像 `${VAR:?}` 守卫优先/兜底禁裸 tag vs 敏感项 `:?` 强制）、卷与 init SQL、rocketmq user root 坑）+ `compose-templates.md`（infra/app 双文件模板位置、变量与守卫形态；全文在模板库 `compose` 条目）。
+- **deploy**：部署脚本。公共库+薄壳结构、脚本骨架硬约定（set -euo pipefail/颜色库/数组存命令/架构解析注入镜像（uname -m 归一化→后缀→幂等拼装→export，`.env` 禁配架构敏感 `*_IMAGE` 行）/`.env` 兜底）、应用镜像交叉构建（buildx `--platform`/多平台必须 `--push`/版本-身份 tag）、健康门控与失败自动回滚、清理与网络坑（裸网络 label 毒、network rm 三步）、docker 命令惯例；`references/deploy-script-templates.md` 是脚本结构索引与硬约定；全文在模板库 `deploy` 条目。
 
 ## 维护约定
 

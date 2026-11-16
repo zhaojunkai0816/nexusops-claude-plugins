@@ -5,12 +5,28 @@
 > 关联：枚举设计见 [enum-convention.md](enum-convention.md)；工具类选用见 [util-selection.md](util-selection.md)；对象映射见 `java:mapstruct` skill；命名 / 注释见 [java-code-style.md](java-code-style.md)；校验（含自定义注解、@Validated 用法）见 `java:java-validation`；日志（含 MQ 消费者禁抛）见 `java:java-logging`；单测写法见 `java:junit`。
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
-## Spring Boot 3 / jakarta
+## Spring Boot 3/4 / jakarta
 
 ### javax → jakarta
 - ❌ `import javax.validation.constraints.NotNull;` / `javax.servlet.*`
 - ✅ `import jakarta.validation.constraints.NotNull;`
-- **为什么**：Spring Boot 3 切到 jakarta 命名空间，`javax.*` 包不存在，编译直接报错。
+- **为什么**：Spring Boot 3 起切到 jakarta 命名空间，`javax.*` 包不存在，编译直接报错（Boot 4 延续）。
+
+### Boot 4：starter 换名
+- ❌ 新项目继续写 `spring-boot-starter-web` / `spring-boot-starter-json` / `spring-boot-starter-aop`
+- ✅ `spring-boot-starter-webmvc` / `spring-boot-starter-jackson` / `spring-boot-starter-aspectj`
+- **为什么**：Boot 4 模块化时统一改名，旧名只是 deprecated 别名；新代码用旧名会把迁移债留给下一次升级。
+
+### Boot 4：Jackson 3 包名与 API 断层
+- ❌ 沿用 `com.fasterxml.jackson.databind.ObjectMapper` 及按 Jackson 2 API 写的序列化器
+- ✅ Boot 4 默认 Jackson 3：核心包在 `tools.jackson.databind.*`（具体类路径以 Jackson 3 javadoc 为准）；注解仍在 `com.fasterxml.jackson.annotation`
+- **为什么**：Jackson 3 是跨大版本迁移，`ObjectMapper` 自定义 Bean、多态序列化器、`RedisSerializer` 都要逐个验；混引 Jackson 2 兼容模块会代际错位。
+- 关联：序列化约定见 `java:java-api-design`，文档注解纪律见 `java:java-api-doc`。
+
+### Boot 4：MyBatis-Plus 包路径迁移
+- ❌ `import com.baomidou.mybatisplus.extension.service.IService;` / `ServiceImpl`
+- ✅ 3.5.17+：`com.baomidou.mybatisplus.spring.service.IService` / `...service.impl.ServiceImpl`
+- **为什么**：boot4 starter 随包路径重构，旧路径无兼容类，编译直接失败；依赖也要换 `mybatis-plus-spring-boot4-starter`（boot3 starter 在 Boot 4 不装配）。
 
 ### 禁类级 @Validated（参数校验用方法参数级 @Valid）
 - ❌ Controller 类上标 `@Validated`（想触发 page 的 `@Min` 等方法级校验）
@@ -27,15 +43,15 @@
 - ✅ web 层入参用项目自定义校验注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java:java-validation`
 - **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；项目自定义注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。枚举入参一律标 `@EnumValue`，与 Jackson `@JsonCreator` 两道闸（防御深度）。注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
 
-### springfox 注解混入 Boot 3（起不来/文档空白）
+### springfox 注解混入 Boot 3/4（起不来/文档空白）
 - ❌ Controller/模型标 `@Api`/`@ApiOperation`/`@ApiModel`，或引 `springfox-swagger2`/`springfox-boot-starter`
-- ✅ 统一 OpenAPI3 注解 `@Tag`/`@Operation`/`@Schema` + `knife4j-openapi3-jakarta-spring-boot-starter`
-- **为什么**：springfox 是 Boot 2 时代的 swagger 实现，Boot 3（jakarta）下停止维护起不来（同 javax→jakarta 断层）；两套注解并存时扫描器只认一套，另一套是死注解。文档注解纪律见 `java:java-api-doc`。
+- ✅ 统一 OpenAPI3 注解 `@Tag`/`@Operation`/`@Schema` + `springdoc-openapi-starter-webmvc-ui`（Boot 4）/ `knife4j-openapi3-jakarta-spring-boot-starter`（存量 Boot 3）
+- **为什么**：springfox 是 Boot 2 时代的 swagger 实现，Boot 3/4（jakarta）下停止维护起不来（同 javax→jakarta 断层）；两套注解并存时扫描器只认一套，另一套是死注解。文档注解纪律见 `java:java-api-doc`。
 
 ### 生产忘关文档页（接口清单泄漏）
-- ❌ prod profile 没关文档，doc.html / swagger-ui 生产可匿名访问
-- ✅ prod 双开关：`knife4j.production: true`（屏蔽 doc.html）+ `springdoc.swagger-ui.enabled: false`（关 UI 且默认 SwaggerConfig 不装配）；文档只在 dev/local 开
-- **为什么**：文档页等价于把全部接口路径/参数结构递给攻击者侦察。配置口径见 `java:java-api-doc`。
+- ❌ prod profile 没关文档，swagger-ui / `/v3/api-docs` / doc.html 生产可匿名访问
+- ✅ prod 双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`；存量 Knife4j 项目用 `knife4j.production: true` + `springdoc.swagger-ui.enabled: false`。文档只在 dev/local 开
+- **为什么**：文档页等价于把全部接口路径/参数结构递给攻击者侦察；只关 UI 会留下可直读的 JSON 契约。配置口径见 `java:java-api-doc`。
 
 ## 持久化（MyBatis-Plus）
 
@@ -175,7 +191,7 @@
 
 ## Checklist（编码中即时对照）
 
-- [ ] `import` 全 `jakarta.*` 非 `javax.*`（Spring Boot 3）。
+- [ ] `import` 全 `jakarta.*` 非 `javax.*`（Spring Boot 3/4）。
 - [ ] 校验在**方法参数级**标 `@Valid`，未在类上标 `@Validated`；枚举入参标了项目自定义注解（如 `@EnumValue`），未手写。
 - [ ] 单测引 `org.junit.jupiter`（JUnit 5），未引 junit4 的 `org.junit.Test`。
 - [ ] 未用 `saveOrUpdate`，create / update 拆开；清空字段用 `lambdaUpdate().set(字段, null)`，未靠 `updateById` + setField(null)；XML 加密列显式带 typeHandler。

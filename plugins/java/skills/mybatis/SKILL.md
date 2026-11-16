@@ -75,7 +75,7 @@ MybatisPlusConfig 装配两个 Bean：
 1. `MetaObjectHandler`（审计自动填充）
 2. `MybatisPlusInterceptor`（乐观锁 + 分页：乐观锁在前、分页最后，分页插件显式 `DbType.POSTGRE_SQL`）
 
-依赖：`mybatis-plus-spring-boot3-starter` + `mybatis-plus-jsqlparser`（新版 MP 将 JSqlParser 拆包，分页插件依赖它）。模板见 [references/config.md](references/config.md)。
+依赖：`mybatis-plus-spring-boot4-starter`（Boot 4；Boot 3 存量项目用 `-spring-boot3-starter`）+ `mybatis-plus-jsqlparser`（新版 MP 将 JSqlParser 拆包，分页插件依赖它）。模板见 [references/config.md](references/config.md)。
 
 ## 六、DAO 单测
 

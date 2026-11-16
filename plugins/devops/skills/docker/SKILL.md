@@ -6,12 +6,12 @@ user-invocable: false
 
 # docker —— 镜像选型 / Dockerfile / compose 编排
 
-> 范围：本地 Docker 资产的规范与模板。references 按场景分子目录，规范与全文模板分文件；部署脚本见 `devops:deploy`。
+> 范围：本地 Docker 资产的规范与模板。references 按场景分子目录，规范与模板索引分文件；部署脚本见 `devops:deploy`。
 > **前置检查**：运行任何 docker 命令前先 `command -v docker`；缺失就按根 `PREREQUISITES.md` §1/§6 给安装指引（Docker Desktop / Engine），不静默跳过、不伪造结果。
 > 新项目从零容器化先判栈：`pom.xml`/`build.gradle*` → Java 走 java/；`package.json`/`pnpm-lock.yaml` → 前端走 nginx/；`go.mod`/`pyproject.toml`/`requirements.txt` → Go/Python 暂无 reference，按官方最佳实践自建并遵守下方红线速览。
 > 按任务加载对应 reference，不必全读：
 
-| 任务 | 规范 | 全文模板 |
+| 任务 | 规范 | 模板索引 / 位置 |
 | --- | --- | --- |
 | 选基础/中间件镜像、镜像源、arm64、版本纪律 | [`references/docker-images.md`](references/docker-images.md)（清单型，无模板） | — |
 | Java Dockerfile | [`references/java/dockerfile.md`](references/java/dockerfile.md) | [`java/dockerfile-templates.md`](references/java/dockerfile-templates.md) |

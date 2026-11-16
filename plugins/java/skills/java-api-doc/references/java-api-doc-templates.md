@@ -1,29 +1,23 @@
-# 接口文档自建模板（依赖 / SwaggerConfig / SecurityScheme / yml / 注解样例）
+# 接口文档自建模板（依赖 / OpenAPI Bean / SecurityScheme / yml / 注解样例）
 
-> 项目还没配文档基建（Grep pom 无 `knife4j`/`springdoc` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
+> 项目还没配文档基建（Grep pom 无 `springdoc`/`knife4j` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
+> 新项目走 springdoc 3.x（Boot 4）；存量 Boot 3 项目保持 Knife4j 4.x，只对齐注解与配置。
 
 ## 〇、依赖与版本（父 pom 统一管）
 
-父 pom properties + dependencyManagement：
+**新项目（Boot 4，springdoc 3.x）**——父 pom properties + dependencyManagement：
 
 ```xml
 <properties>
-    <!-- knife4j 4.x = springdoc/OpenAPI3 系（Boot 3 线）；swagger-annotations 版本须与 knife4j 兼容矩阵对齐，勿单独追新 -->
-    <knife4j.version>4.5.0</knife4j.version>
-    <swagger-annotations.version>2.2.19</swagger-annotations.version>
+    <springdoc.version>3.2.0</springdoc.version>
 </properties>
 
 <dependencyManagement>
     <dependencies>
         <dependency>
-            <groupId>com.github.xiaoymin</groupId>
-            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
-            <version>${knife4j.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.swagger.core.v3</groupId>
-            <artifactId>swagger-annotations</artifactId>
-            <version>${swagger-annotations.version}</version>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
     </dependencies>
 </dependencyManagement>
@@ -33,14 +27,19 @@ web 模块引 starter（版本号交给父 pom，不重复写）：
 
 ```xml
 <dependency>
-    <groupId>com.github.xiaoymin</groupId>
-    <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 </dependency>
 ```
 
-> **禁**引 springfox（`springfox-swagger2`/`springfox-boot-starter`）——Boot 3 起不来，注解体系也不同（SKILL.md 一）。
+- 文档注解 `io.swagger.core.v3:swagger-annotations-jakarta` 由 springdoc 传递引入，不单独声明。
+- 只需 JSON 契约（不要 UI）时改 `springdoc-openapi-starter-webmvc-api`。
 
-## 一、SwaggerConfig（base 类 starter 默认 Bean 口径）
+**存量项目（Boot 3，Knife4j 4.x）**：`knife4j-openapi3-jakarta-spring-boot-starter` 4.5.0 + `swagger-annotations` 2.2.19，父 pom 统一管；UI 地址 `/doc.html`。不新增该依赖，随项目迁移 Boot 4 时一并替换。
+
+> **禁**引 springfox（`springfox-swagger2`/`springfox-boot-starter`）——Boot 3/4 起不来，注解体系也不同（SKILL.md 一）。
+
+## 一、OpenAPI Bean（base 类 starter 默认 Bean 口径）
 
 公共库/starter 收口时照此口径（装配规范与条件守卫铁律见 `java:java-autoconfigure`）：
 
@@ -74,11 +73,11 @@ public class SwaggerConfig {
 要点：
 
 - **两个条件守卫缺一不可**：`@ConditionalOnProperty` 管环境开关（生产关文档即不装配），`@ConditionalOnMissingBean` 管下游覆盖点（多重守卫见 java-autoconfigure）。
-- 可加 `@PostConstruct` 打印访问地址（swagger-ui：`/swagger-ui/index.html`；knife4j：`/doc.html`），`log.debug` 级别。
+- 可加 `@PostConstruct` 打印访问地址（springdoc：`/swagger-ui/index.html`；存量 Knife4j：`/doc.html`），`log.debug` 级别。
 
 ## 二、下游定制：Bearer SecurityScheme（联调免手贴 token）
 
-需要登录态调试的项目，自声明 OpenAPI Bean（盖掉默认）加 SecurityScheme——doc.html 的 Authorize 页签粘一次 token 全局生效，不用每接口手贴 Authorization 头：
+需要登录态调试的项目，自声明 OpenAPI Bean（盖掉默认）加 SecurityScheme——Swagger UI 的 Authorize 页签粘一次 token 全局生效，不用每接口手贴 Authorization 头：
 
 ```java
 @Bean
@@ -113,25 +112,20 @@ springdoc:
     url: /v3/api-docs
   # 只扫业务包——不配会把第三方 starter 的端点一并扫进文档
   packages-to-scan: <项目根包>
-
-knife4j:
-  enable: true
-  production: false
-  setting:
-    language: ZH_CN
-    enable-swagger-models: true
 ```
 
 prod profile（**双开关缺一不可**）：
 
 ```yaml
 springdoc:
+  api-docs:
+    enabled: false      # 关 /v3/api-docs JSON 契约
   swagger-ui:
-    enabled: false   # 关 swagger-ui，连带默认 SwaggerConfig 不装配（@ConditionalOnProperty）
-
-knife4j:
-  production: true   # 屏蔽 doc.html——生产暴露文档页 = 递接口清单给攻击者
+    enabled: false      # 关 UI，连带默认 SwaggerConfig 不装配（@ConditionalOnProperty）
 ```
+
+- 只关 UI 会留下可被直接读取的 `/v3/api-docs` JSON；**生产暴露文档 = 递接口清单给攻击者**。
+- 存量 Knife4j 项目：保留 `knife4j.production: true` + `springdoc.swagger-ui.enabled: false`，迁 Boot 4 时改为上面的 springdoc 双开关。
 
 ## 四、注解样例（Controller / Request）
 
@@ -184,10 +178,11 @@ public class OrderCreateRequest {
 
 ## 五、红线清单
 
-- **禁混 springfox 系**注解（`@Api`/`@ApiOperation`/`@ApiModel`/`@EnableSwagger2`）与依赖——Boot 3 起不来，两套并存另一套是死注解。
-- 版本父 pom 统一管；swagger-annotations 跟 knife4j 兼容矩阵走；子模块不写版本号。
+- **禁混 springfox 系**注解（`@Api`/`@ApiOperation`/`@ApiModel`/`@EnableSwagger2`）与依赖——Boot 3/4 起不来，两套并存另一套是死注解。
+- **Boot 4 不引 Knife4j 4.x、不引 springdoc 2.x**；新项目 springdoc 3.x，存量 Boot 3 项目保持 Knife4j。
+- 版本父 pom 统一管；注解版本由 springdoc 传递，子模块不写版本号。
 - Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint J15 B 档拦截）。
 - `packages-to-scan` 必配业务包，不扫第三方端点。
-- 生产双开关：`knife4j.production: true` + `springdoc.swagger-ui.enabled: false`，缺一即泄漏。
+- 生产双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`，缺一即泄漏。
 - `@Schema`/`@Operation` 不写真实敏感样例值；改字段同步改文档注解。
 - 统一响应包装不逐方法 `@ApiResponse`；内部端点 `@Hidden`。

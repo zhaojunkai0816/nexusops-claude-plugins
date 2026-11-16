@@ -1,7 +1,7 @@
 # docker compose 编排规范
 
 > 触发条件：写/改 compose 文件，或 review（服务起不来、depends_on 不生效、容器互访不通、Exit 255、healthcheck 怎么写同查此文件）。
-> infra/app 双文件可抄全文见 [`compose-templates.md`](compose-templates.md)（项目没有等价 compose 时按模板自建）；镜像版本与源见 [`../docker-images.md`](../docker-images.md)，Java Dockerfile 见 [`../java/dockerfile.md`](../java/dockerfile.md)，前端见 [`../nginx/deploy.md`](../nginx/deploy.md)，驱动脚本见 `devops:deploy`。
+> infra/app 双文件模板位置、变量与守卫形态见 [`compose-templates.md`](compose-templates.md)（项目没有等价 compose 时按模板渲染）；镜像版本与源见 [`../docker-images.md`](../docker-images.md)，Java Dockerfile 见 [`../java/dockerfile.md`](../java/dockerfile.md)，前端见 [`../nginx/deploy.md`](../nginx/deploy.md)，驱动脚本见 `devops:deploy`。
 > 同族同构约定：中间件一份（低频）、业务一份（高频）两个文件、同一个 project name；本地构建镜像 `pull_policy: never`；所有 service 带 healthcheck + mem_limit/memswap_limit 成对相等。
 
 ## 一、文件组织与网络

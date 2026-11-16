@@ -1,6 +1,7 @@
 # 架构与目录规则（AO 四层 · Model 建模 · 测试目录组织）
 
 > 接口自动化工程的结构性硬约束三合一：**一** AO 四层边界与跨层红线、**二** Model 建模规范、**三** tests/ 目录组织。本规则是「必须 / 禁止」；做法查 `autotest:pytest-api-autotest` skill 的 dev-workflow，审查清单查同 skill 的 architecture-review。
+> **工程骨架**：可直接渲染模板库 `autotest` 条目（AO 基类 / conftest / 多环境配置 / 冒烟首例），本文件保留结构与建模规则。
 > **基建类名约定**：下文 `BaseAO` / `BaseFactory` / `JavaBaseModel` / `TestContext` / `to_payload()` / `ApiResult` 等均为**项目基建示例名**——各项目按等价基建替换，agent 运行时 Grep 项目现有工程确认实际类名与路径，不假设项目有某个类。
 
 ## 一、AO 四层边界（硬约束）

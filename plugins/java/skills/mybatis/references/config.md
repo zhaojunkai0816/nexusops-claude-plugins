@@ -7,7 +7,7 @@
 ```xml
 <dependency>
     <groupId>com.baomidou</groupId>
-    <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+    <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
 </dependency>
 <dependency>
     <groupId>com.baomidou</groupId>
@@ -15,7 +15,8 @@
 </dependency>
 ```
 
-- Spring Boot 3 用 `-spring-boot3-starter`。
+- Spring Boot 4 用 `-spring-boot4-starter`；Boot 3 项目用 `-spring-boot3-starter`（两者不通用——boot3 starter 在 Boot 4 下不装配）。
+- 3.5.17+ 的 `IService`/`ServiceImpl` 在 `com.baomidou.mybatisplus.spring.service(.impl)`，旧 `extension.service` import 无兼容类。
 - **新版 MP 将 JSqlParser 拆包**——分页插件依赖 JSqlParser 做 SQL 改写，需单独引入 `mybatis-plus-jsqlparser`，否则分页/插件报找不到类。
 
 ## 二、MybatisPlusConfig
@@ -64,6 +65,6 @@ public class MybatisPlusConfig {
 
 ## Checklist
 
-- [ ] `mybatis-plus-spring-boot3-starter` + `mybatis-plus-jsqlparser` 依赖齐全。
+- [ ] `mybatis-plus-spring-boot4-starter`（Boot 4）/ `-boot3-starter`（Boot 3）+ `mybatis-plus-jsqlparser` 依赖齐全。
 - [ ] MetaObjectHandler 注册为 Bean。
 - [ ] 插件链乐观锁在前、分页最后；分页插件显式传 DbType（PostgreSQL）。

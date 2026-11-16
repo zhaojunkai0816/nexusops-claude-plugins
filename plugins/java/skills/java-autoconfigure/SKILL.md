@@ -67,9 +67,9 @@ public class LockAutoConfiguration { ... }
 - **装配级硬依赖**（本模块 `@Bean` 方法签名/字段直接引用的类型，如 WebMvcConfig 注入拦截器）→ **不标 optional**。
 - 仅「用几个类、缺了不崩」的（文档注解、可选指标）→ optional，且配 `@ConditionalOnClass`/`ObjectProvider` 兜底。
 
-## 四、注册与配置绑定（Boot 3）
+## 四、注册与配置绑定（Boot 3/4 同机制）
 
-- **注册文件**：`src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`，一行一个全限定类名，按装配顺序排列（被依赖的在前，如 RedissonAutoConfiguration 在 LockAutoConfiguration 前）。**Boot 3 不再用 spring.factories 注册 auto-config**——那个文件只剩 `EnvironmentPostProcessor` 这类非装配入口在用。
+- **注册文件**：`src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`，一行一个全限定类名，按装配顺序排列（被依赖的在前，如 RedissonAutoConfiguration 在 LockAutoConfiguration 前）。**Boot 3/4 不再用 spring.factories 注册 auto-config**——那个文件只剩 `EnvironmentPostProcessor` 这类非装配入口在用。
 - **注解**：装配类用 `@AutoConfiguration`（不是 `@Configuration`）；纯 `@Import` 触发的入口配置可用 `@Configuration(proxyBeanMethods = false)`（省 CGLIB 代理）。
 - **配置绑定**：`@EnableConfigurationProperties(XxxProperties.class)` + `@ConfigurationProperties(prefix = "nexusops.<module>")`；总开关 `enabled` 与业务参数都进 Properties 类，不散落 `@Value`。
 - **前缀命名**：`<组织/项目>.<模块>.*`，模块名与 artifactId 对齐，别跨模块抢前缀。
@@ -100,7 +100,7 @@ public RedissonClient redissonClient(LockProperties properties) { ... }
 ## 七、第三方库封装
 
 - **包 auto-config 成「加依赖即用」**：自己的 `@AutoConfiguration` 上 `@Import({ThirdPartyAutoConfiguration.class, ThirdPartyProperties.class})`，把第三方要求的 `@EnableXxx` 吞进库里，消费方不必再标（file-storage 包 x-file-storage 的做法）。
-- **裸库 vs starter 取舍**：第三方的 spring-boot-starter 若**锁 Spring Boot 版本**（parent 钉死）或**拽进与项目冲突的传递依赖**（如同时有 Lettuce），改引裸库自己装配（Redisson 裸库避开 starter 的 Boot 3.5.0 版本耦合 + `spring-boot-starter-data-redis` 冲突）。
+- **裸库 vs starter 取舍**：第三方的 spring-boot-starter 若**锁 Spring Boot 版本**（parent 钉死）或**拽进与项目冲突的传递依赖**（如同时有 Lettuce），改引裸库自己装配（Redisson 裸库避开 starter 的 Boot 版本耦合 + `spring-boot-starter-data-redis` 冲突）。
 - **pom 收窄**：只引能力必需的 artifact；可选后端 SDK（云存储各家 SDK）标 optional/provided 不拽入，消费方用哪个显式引哪个。
 - 传递进来的第三方内部依赖（如 x-file-storage 带 hutool-core）**不构成「项目可用 hutool」**——本库代码仍禁 import（见 java-coding-style 的 references/util-selection）。
 
@@ -118,7 +118,7 @@ public RedissonClient redissonClient(LockProperties properties) { ... }
 - [ ] 模块级 @ConditionalOnClass 守门，硬依赖类全列上
 - [ ] 装配引用「别处可能不装配的 Bean」处叠了 @ConditionalOnBean；多重守卫覆盖 类在+Bean 在+开关开
 - [ ] 装配级硬依赖没标 optional；可选依赖走 ObjectProvider/@ConditionalOnClass 兜底
-- [ ] Boot 3 用 AutoConfiguration.imports 注册，顺序被依赖在前
+- [ ] Boot 3/4 用 AutoConfiguration.imports 注册，顺序被依赖在前
 - [ ] 每个提供的 Bean 标 @ConditionalOnMissingBean；资源型 Bean 有 destroyMethod
 - [ ] 配置全进 @ConfigurationProperties，前缀 `项目.模块`，总开关 enabled
 - [ ] 扩展点走 SPI 接口 + Noop 兜底；复用兄弟模块轮子前确认依赖不成环

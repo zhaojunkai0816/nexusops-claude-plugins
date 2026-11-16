@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "project",
-  "version": "1.15.1",
-  "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update。只定标准 What，编码 How 归各栈插件",
+  "version": "1.16.0",
+  "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件",
   "author": {
     "name": "zhaojunkai"
   }
