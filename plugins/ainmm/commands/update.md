@@ -1,6 +1,6 @@
 ---
 description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：强制迁移 MCP/机器私有配置到项目级标准载体、同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:setup）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
-argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--dry-run]"
+argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--semantic] [--dry-run]"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
@@ -127,6 +127,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
   - `.claude/specs/decisions.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
   - 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
 - **decisions/ 边界**：`docs/decisions/` 出现任务清单/开发计划（→ 根 `TODO.md`）、状态跟踪（→ 删或折进结论）、业务规则（→ `docs/domain/`）→ 列清单提议迁移；只收写得出背景 + 被否备选的已拍板裁定。
+- **语义评审（`--semantic`，按需，不默认跑）**：结构检查（`docs check` D01–D18）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾 / 与裁定相反」——三层各管一段，不互相替代。**只对变更文档做，只列清单不自动改**：
+  - 取变更集：`git diff --name-only HEAD -- docs/` 合并未跟踪新文档（`git ls-files --others --exclude-standard -- docs/`）；用户点名路径时以点名为准。
+  - 对每篇变更文档读正文 + frontmatter，再 Grep 引用它的文档（文件名 / 标题 / `refs` / `supersedes`）与被它引用的 ADR / rules——**只读一跳，不递归**。
+  - 只报四类，每条给 `file:line` + 证据 + 建议动作：**矛盾**（结论与引用的 ADR / rules 相反）、**过期**（`source_files` 已变但正文未同步 / `confirmed` 早于 `anchor_commit`）、**双真相源**（同一事实在两处定义且未一处引用另一处）、**越界**（docs 定义编码规则或需求 ID，真相源应在 rules / requirements）。
+  - 只列清单，用户确认后按归口载体落盘（规则进 rules、裁定进 ADR、需求进 requirements）；判不准的标 `unknown`，不硬凑。
+  - 不评代码正确性、不替代 `docs check` / `docs drift`；不做多跳引用遍历（知识层只认声明式一跳）。
 
 ##### agents
 
@@ -238,7 +244,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）。
-- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`DEBT-` 代码标记对账已提示（有 `debt/` 时）。
+- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`DEBT-` 代码标记对账已提示（有 `debt/` 时）；**跑了 `--semantic` 时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec 反向链接、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单；**字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）；文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
@@ -251,5 +257,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **改项目 `.claude/rules/` 前必须用户确认**——可加新/移除过时/合并重复，但每项修改前与用户确认才落盘，不自动改、不臆造。rules 是项目自定真相源，update 只提议。
 - **不改插件 reference 的规范语义**——只修机械一致性（链接/表格/标注/体量提示）。语义漂移列清单让人工定。
 - **不改源码**——只维护上下文物料。
+- **语义评审只提议不自动改**：`--semantic` 的 findings 全列清单交用户确认；业务意图回源已确认知识（`confirmed`），不从代码反推；不做多跳引用遍历（知识层只认声明式一跳，结构查询归 CRG）。
 - **不删第三方 docs/ 目录**（.gitignore 排除的）。
 - **失败不阻塞**：扫不到就跳过、留建议，不报错中断。

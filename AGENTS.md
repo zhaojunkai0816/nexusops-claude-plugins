@@ -76,7 +76,7 @@ nexusops-plugins/
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。
 - **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`（D01–D18：目录/文件名、requirements 三层、ADR/story ID、文头与状态、flow 校准、SOP/模块字段、站内链接与文件引用、story 生命周期状态、字段约束表提醒；B 命中 exit 1；D01–D15 需 CLI ≥ 2.1.0、D16 需 ≥ 2.3.0、D17–D18 需 ≥ 2.8.0，`scripts/precommit-check.py` 自动解析）。
 - **提交前一致性总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引 + docs 规范 + 仓库自检一次跑，任一失败 exit 1）。
-- **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——R1–R10 机器判定本仓红线：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」；W 档（不确定表述、裸 skill 引用、反向引用）仅提示。收录插件内容禁改，文案类检查跳过。
+- **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——R1–R12 机器判定本仓红线：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」/「反模式 N」引用编号一致（R11）；W 档（不确定表述、裸 skill 引用、反向引用、隐藏 skill 孤岛 R12）仅提示。收录插件内容禁改，文案类检查跳过。
 - **提交前扫凭据残留**：`nexusops-rules commit`（G01–G12 兜底，暂存区 + 提交信息双面；CLI 未装时手工 `grep -rn "<真实凭据>" . --exclude-dir=.git`）。
 - **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**。
 - **改动 push 后**：提醒用户重启 Claude Code 才生效。

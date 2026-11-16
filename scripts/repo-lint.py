@@ -11,12 +11,15 @@ B 红线（确定性，机器可判，命中 exit 1）：
   R6  upstream.json 必备字段完备（收录同步依赖；LICENSE 随上游有无决定 copy_extra，
       以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
   R7  插件文案禁「提炼自」来源归属句（反模式十二）
+  R11 「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
 
 W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
   R8  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述（反模式十八；领域术语/流程选项文案误报见 ALLOW）
   R9  「归/见/查/用/参考/加载 + `裸skill名`」跨插件引用——应写完整 `插件:skill`（反模式一；
       后接「插件」二字的插件名指代与工具名提及见 ALLOW）
   R10 skills 内其他 `<插件>:<agent>` 引用（疑似反向引用消费方 agent；跨插件协作契约见 ALLOW）
+  R12 隐藏 skill（user-invocable: false）未被任何 agent/command/skill 装配清单引用——
+      疑似孤岛（反模式十一接线；工具型/直驱型见 SKILL_WIRING_EXEMPT）
 
 范围约定：收录插件（有 upstream.json）的同步内容禁改——无 target 字段时 skills/ 全部视为
 上游内容跳过文案类检查；有 target 字段（数据收录形态）时仅 target 目录为上游内容，
@@ -53,6 +56,40 @@ UNCERTAIN_WORDS = re.compile(r"暂缓|待定|待实测|预研")
 BARE_SKILL_REF = re.compile(r"(归|见|查|用|参考|加载)\s*`([a-z][a-z0-9-]{2,})`(?!\s*插件)")
 NAMESPACED_AGENT = re.compile(r"([a-z0-9-]+):([a-z][a-z0-9-]+)")
 BOUNDARY_TO_AGENT = re.compile(r"归\s*`?([a-z0-9-]+):([a-z][a-z0-9-]+)`?")
+ANTI_PATTERN_REF = re.compile(r"反模式\s*([一二三四五六七八九十]+|\d+)(?!\s*[~～\-—至到])")
+ANTI_PATTERN_HEADING = re.compile(r"^##\s*([一二三四五六七八九十]+)、", re.M)
+
+# R12 豁免：直驱型/工具型方法论 skill——按 description 自动触发，无交付链装配消费方
+# （反模式十一「工具型/直驱型不接」）。新增豁免须写清理由，不默认放行。
+SKILL_WIRING_EXEMPT = {
+    ("component-cli", "component-cli-method"),
+    ("skill-design", "skill-design-method"),
+}
+
+# R11 跳过第三方参考文献快照（其「反模式 N」不指本仓编号）
+VENDOR_DOC_PREFIXES = (
+    "docs/references/claude/",
+    "docs/references/claude-plugins-official/",
+    "docs/superpowers/",
+    "docs/ui-ux-pro-max/",
+    "docs/ui-ux-pro-max-skill/",
+    "docs/vercel-",
+)
+
+CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def cn_number(token):
+    if token.isdigit():
+        return int(token)
+    if token == "十":
+        return 10
+    if "十" in token:
+        left, _, right = token.partition("十")
+        tens = CN_DIGITS.get(left, 0) if left else 1
+        ones = CN_DIGITS.get(right, 0) if right else 0
+        return tens * 10 + ones
+    return CN_DIGITS.get(token, 0)
 
 problems = []  # (rule, message) B 红线
 warnings = []  # (rule, message) W 提醒
@@ -298,6 +335,119 @@ def check_r7_r8_words(plugins):
                     )
 
 
+def check_r11_anti_pattern_refs(plugins):
+    """「反模式 N」引用 ↔ known-bad-patterns.md 编号一致（确定性，跨文件同步）。"""
+    rules_path = os.path.join(ROOT, ".claude", "rules", "known-bad-patterns.md")
+    if not os.path.isfile(rules_path):
+        return
+    headings = ANTI_PATTERN_HEADING.findall(read_text(rules_path))
+    valid = {cn_number(token) for token in headings}
+    if not valid:
+        return
+
+    targets = []
+    for base in (".claude/rules", ".claude/pitfalls", "plugins", "docs"):
+        full_base = os.path.join(ROOT, base)
+        if not os.path.isdir(full_base):
+            continue
+        for dirpath, _dirnames, filenames in os.walk(full_base):
+            for name in filenames:
+                if not name.endswith(".md"):
+                    continue
+                full = os.path.join(dirpath, name)
+                rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                if rel_path.startswith(VENDOR_DOC_PREFIXES):
+                    continue
+                parts = rel_path.split("/")
+                if parts[0] == "plugins" and len(parts) > 1:
+                    plugin = parts[1]
+                    if plugin in plugins and is_vendored_file(rel_path, plugin):
+                        continue
+                targets.append((rel_path, full))
+    for name in ("AGENTS.md", "README.md"):
+        full = os.path.join(ROOT, name)
+        if os.path.isfile(full):
+            targets.append((name, full))
+
+    for rel_path, full in targets:
+        for lineno, line in enumerate(read_text(full).splitlines(), 1):
+            for match in ANTI_PATTERN_REF.finditer(line):
+                number = cn_number(match.group(1))
+                if number and number not in valid:
+                    problems.append(
+                        (
+                            "R11",
+                            f"{rel_path}:{lineno} 引用「{match.group(0)}」不存在——"
+                            f"known-bad-patterns.md 实际编号 1–{max(valid)}（跨文件同步）",
+                        )
+                    )
+
+
+def hidden_skills(plugins):
+    """自研插件内 user-invocable: false 的 skill：(plugin, name)。"""
+    result = []
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        skills_dir = os.path.join(PLUGINS, plugin, "skills")
+        if not os.path.isdir(skills_dir):
+            continue
+        for name in sorted(os.listdir(skills_dir)):
+            path = os.path.join(skills_dir, name, "SKILL.md")
+            if not os.path.isfile(path):
+                continue
+            if "user-invocable: false" in read_text(path)[:800]:
+                result.append((plugin, name))
+    return result
+
+
+def check_r12_skill_wiring(plugins):
+    """隐藏 skill 的装配孤岛检测（W，启发式；反模式十一接线）。"""
+    corpus = []
+    for plugin in plugins:
+        for sub in ("agents", "commands", "skills"):
+            base = os.path.join(PLUGINS, plugin, sub)
+            if not os.path.isdir(base):
+                continue
+            for dirpath, _dirnames, filenames in os.walk(base):
+                for name in filenames:
+                    if not name.endswith(".md"):
+                        continue
+                    full = os.path.join(dirpath, name)
+                    rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                    if is_vendored_file(rel_path, plugin):
+                        continue
+                    corpus.append((rel_path, read_text(full)))
+    for extra in ("AGENTS.md",):
+        full = os.path.join(ROOT, extra)
+        if os.path.isfile(full):
+            corpus.append((extra, read_text(full)))
+    rules_dir = os.path.join(ROOT, ".claude", "rules")
+    if os.path.isdir(rules_dir):
+        for name in sorted(os.listdir(rules_dir)):
+            if name.endswith(".md"):
+                corpus.append((f".claude/rules/{name}", read_text(os.path.join(rules_dir, name))))
+
+    for plugin, name in hidden_skills(plugins):
+        if (plugin, name) in SKILL_WIRING_EXEMPT:
+            continue
+        pattern = re.compile(
+            rf"\b{re.escape(plugin)}:{re.escape(name)}\b"
+            rf"|skills/{re.escape(name)}(?:/|`|\b)"
+            rf"|(?<![\w-]){re.escape(name)}(?![\w-])"
+        )
+        own_dir = f"plugins/{plugin}/skills/{name}/"
+        if any(not rel_path.startswith(own_dir) and pattern.search(text) for rel_path, text in corpus):
+            continue
+        warnings.append(
+            (
+                "R12",
+                f"[{plugin}:{name}] user-invocable:false 但未被任何 agent/command/skill 引用——"
+                "确认是否直驱型；方法论类需进消费方装配清单（反模式十一）",
+            )
+        )
+
+
 def main():
     plugins = plugin_dirs()
     check_r1_readme_sync(plugins)
@@ -307,6 +457,8 @@ def main():
     check_r5_hooks(plugins)
     check_r6_upstream(plugins)
     check_r7_r8_words(plugins)
+    check_r11_anti_pattern_refs(plugins)
+    check_r12_skill_wiring(plugins)
 
     for rule, message in warnings:
         print(f"⚠️  [{rule}] {message}")
