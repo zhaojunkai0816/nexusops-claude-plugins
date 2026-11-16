@@ -6,54 +6,43 @@
   Java 注释门。规则条文、语义纪律与 Maven 接入见
   references/java-comment-standard.md。
 
-  C1-C3  类型声明：必须有 Javadoc，且含 @author / @date
-  C4     方法 / 构造器：全部要求 Javadoc；@Override、测试生命周期注解、
+  C1     类型声明：必须有 Javadoc（不要求 @author / @date）
+  C2     方法 / 构造器：全部要求 Javadoc；@Override、测试生命周期注解、
          trivial accessor（get·is 前缀且无参、set 前缀且单参）豁免
-  C5-C6  public 字段与枚举常量
-  C7     禁单行 Javadoc（含纯文字单行）
-  C8     禁行尾注释
-  C9-C11 Javadoc 内容：摘句成句、块标签前空行、标签描述非空
-  C12    public / protected 方法的 Javadoc 必须含 @param / @return
+  C3-C4  public 字段与枚举常量
+  C5     禁单行 Javadoc（含纯文字单行）
+  C6     禁行尾注释
+  C7-C9  Javadoc 内容：摘句成句、块标签前空行、标签描述非空
+  C10    public / protected 方法的 Javadoc 必须含 @param / @return
 
-  测试源码分级豁免：C2/C3/C12 由 checkstyle-suppressions.xml 按 src/test/java
-  路径豁免；C4 测试生命周期注解方法（@Test 等，方法名即规格）由下方
+  测试源码分级豁免：C10 由 checkstyle-suppressions.xml 按 src/test/java
+  路径豁免；C2 测试生命周期注解方法（@Test 等，方法名即规格）由下方
   allowedAnnotations 豁免，helper/fixture 仍要求一句话说明；C1 类级 Javadoc
-  与 C7-C11 格式纪律测试仍查。条文与理由见 java-comment-standard.md。
+  与 C5-C9 格式纪律测试仍查。条文与理由见 java-comment-standard.md。
 -->
 <module name="Checker">
     <property name="charset" value="UTF-8"/>
     <property name="fileExtensions" value="java"/>
 
-    <!-- 测试源码分级豁免（C2 @author / C3 @date / C12 @param、@return）；文件缺失时按未豁免全量执行 -->
+    <!-- 测试源码分级豁免（C10 @param、@return）；文件缺失时按未豁免全量执行 -->
     <module name="SuppressionFilter">
         <property name="file" value="${config_loc}/checkstyle-suppressions.xml"/>
         <property name="optional" value="true"/>
     </module>
 
     <module name="TreeWalker">
-        <!-- C1-C3 -->
+        <!-- C1 -->
         <module name="MissingJavadocType">
             <property name="scope" value="package"/>
         </module>
-        <module name="JavadocType">
-            <property name="scope" value="package"/>
-            <property name="authorFormat" value="\S"/>
-            <property name="allowMissingParamTags" value="true"/>
-            <property name="allowUnknownTags" value="true"/>
-        </module>
-        <module name="WriteTag">
-            <property name="tag" value="@date"/>
-            <property name="tagFormat" value="\d{4}/\d{2}/\d{2}"/>
-            <property name="tokens" value="CLASS_DEF,INTERFACE_DEF,ENUM_DEF,RECORD_DEF"/>
-        </module>
 
-        <!-- C4（测试生命周期注解方法豁免——方法名即规格，helper/fixture 仍要一句话说明） -->
+        <!-- C2（测试生命周期注解方法豁免——方法名即规格，helper/fixture 仍要一句话说明） -->
         <module name="MissingJavadocMethod">
             <property name="scope" value="private"/>
             <property name="allowedAnnotations" value="Override,Test,Before,After,BeforeClass,AfterClass,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,RepeatedTest"/>
         </module>
 
-        <!-- C4 豁免：trivial accessor——get/is 前缀且 0 参 = 读字段、set 前缀且 1 参 = 写字段。
+        <!-- C2 豁免：trivial accessor——get/is 前缀且 0 参 = 读字段、set 前缀且 1 参 = 写字段。
              方法名即语义，强制注释只会产出复述签名的零增量文本；带真实逻辑的 accessor
              门禁不拦，评审按 S4 对照（条文见 java-comment-standard.md 第一节）。 -->
         <module name="SuppressionXpathSingleFilter">
@@ -61,19 +50,19 @@
             <property name="query" value="(//METHOD_DEF[(starts-with(./IDENT/@text, 'get') or starts-with(./IDENT/@text, 'is')) and count(./PARAMETERS//PARAMETER_DEF) = 0]) | (//METHOD_DEF[starts-with(./IDENT/@text, 'set') and count(./PARAMETERS//PARAMETER_DEF) = 1])"/>
         </module>
 
-        <!-- C12 public / protected 方法的 Javadoc 必须含 @param / @return -->
+        <!-- C10 public / protected 方法的 Javadoc 必须含 @param / @return -->
         <module name="JavadocMethod">
             <property name="accessModifiers" value="public,protected"/>
             <property name="allowMissingParamTags" value="false"/>
             <property name="allowMissingReturnTag" value="false"/>
         </module>
 
-        <!-- C5-C6 -->
+        <!-- C3-C4 -->
         <module name="JavadocVariable">
             <property name="accessModifiers" value="public"/>
         </module>
 
-        <!-- C7 -->
+        <!-- C5 -->
         <module name="SingleLineJavadoc"/>
         <module name="RegexpSinglelineJava">
             <property name="format" value="^\s*/\*\*.*\*/\s*$"/>
@@ -81,10 +70,10 @@
             <property name="ignoreComments" value="false"/>
         </module>
 
-        <!-- C8 -->
+        <!-- C6 -->
         <module name="TrailingComment"/>
 
-        <!-- C9-C11 -->
+        <!-- C7-C9 -->
         <module name="SummaryJavadoc">
             <property name="period" value="。"/>
         </module>

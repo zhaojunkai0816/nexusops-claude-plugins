@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '@author'
+pattern: '@param|@return'
 target: last_message
 ---

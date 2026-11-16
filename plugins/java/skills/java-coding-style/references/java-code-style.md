@@ -11,7 +11,7 @@
 
 ---
 
-> 机器可查的注释门（C1–C12：类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S7）。
+> 机器可查的注释门（C1–C10：类型 / 方法 / 字段 Javadoc、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S7）。
 
 请不要使用行尾注释:方法内部单行注释，在被注释语句上方另起一行，使用//注释。方法内部多行注释使用/* */注释。注意与代码对齐。
 
@@ -55,24 +55,13 @@
 ```
 </Bad>
 
-所有的类都必须添加创建者信息。
-
-说明：在设置模板时，注意IDEA的@author为${USER}，而eclipse的@author为${user}，大小写有区别，而日期的设置统一为yyyy/MM/dd的格式。
-
-/**  
- * Demo类  
- *   
- * @author zhaojunkai0816  
- * @date 2016/10/31  
- */  
-public class CodeNoteDemo {  
-}
+所有的类都必须有类级 Javadoc 说明职责。
 
 ---
 
 ## @param / @return 描述纪律（不与签名互译）
 
-`@param` / `@return` 是机器门 C12 的强制项，但**描述不得只复述参数名 / 类型**——那是为了过门写的空话（S4）。描述写签名看不出来的信息：格式、值域、单位、可空性及空值语义、老侧语义。
+`@param` / `@return` 是机器门 C10 的强制项，但**描述不得只复述参数名 / 类型**——那是为了过门写的空话（S4）。描述写签名看不出来的信息：格式、值域、单位、可空性及空值语义、老侧语义。
 
 - ❌ `@param name 名称` / `@param code 编码` / `@param msg 描述`——删掉描述读者一点不亏，纯属过门
 - ✅ 参数有约束就写进描述：
@@ -113,7 +102,7 @@ web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(descripti
   @Schema(description = "空间编码")
   private String code;
   ```
-- Controller ✅ 形态：javadoc 首句写 summary 放不下的语义（如「修改计划。仅未审批单可改，主表字段不动只更新明细」），summary 保持调用方视角短语；`@param` / `@return` 照常保留（javadoc 有标签时 C12 仍查）。
+- Controller ✅ 形态：javadoc 首句写 summary 放不下的语义（如「修改计划。仅未审批单可改，主表字段不动只更新明细」），summary 保持调用方视角短语；`@param` / `@return` 照常保留（javadoc 有标签时 C10 仍查）。
 - **类级 javadoc 保留**：说明这个 DTO 的职责 / 设计意图（如「状态变更走 /status 接口，本接口不 set status 以免绕过状态机」），不是单字段语义，不与 `@Schema` 重复。
 - 判定口诀：**字段 / 方法 javadoc 如果删掉，信息一点不少（都在文档注解里）→ 删；删掉会丢「为什么 / 约束取舍」→ 留。**
 

@@ -45,7 +45,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **JDK 17/21 → 25**：根 pom `<java.version>25</java.version>`、maven-compiler `release` 25、CI 镜像、运行时 `eclipse-temurin:25-jre(-alpine)` 同步。
 - **Boot 3.x → 3.5.16**（starter-parent）。**当前基线是 Boot 3，不迁 Boot 4**。
 - **依赖**：MyBatis-Plus `3.5.18`（boot3 starter）、Flyway `11.20.3`（PG 连引 `flyway-database-postgresql`）、JaCoCo `0.8.13`、java-jwt `4.5.0`、easyexcel `4.0.3`、redisson `3.52.0`、resilience4j `2.3.0`、bcprov `1.80`、rocketmq starter `2.3.6`、Spring Cloud `2025.0.3`；Knife4j `4.5.0` + swagger-annotations `2.2.19`。
-- **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` / `checkstyle-suppressions.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/` 原样拷贝两份配置（同目录）+ 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）；补齐后 `mvn validate` 零违规。
+- **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` / `checkstyle-suppressions.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/` 原样拷贝两份配置（同目录）+ 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）；**配置存在但与插件基线不一致**（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖（配置是拷贝件，禁手改 XML）；补齐后 `mvn validate` 零违规。
 - **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
 
 ### 前端（references/react.md / vue.md / vanilla.md）
@@ -90,7 +90,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 质量度量 CLI 检查已过（三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore）；缺任一即停，不跳过。
 - [ ] lint 圈范围已对账（接 lint 场景：`lint.scan_paths` 已配 + `doctor lint` missing 清零；未接可跳过）。
 - [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评时间。
-- [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根 + pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
+- [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖）+ pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
 - [ ] Python 部件注释门已补齐：ruff `D` 已开 + `uv run ruff check .` 零错。
 - [ ] 迁移未与业务改动混提交；同一版本的多处落点已同步。

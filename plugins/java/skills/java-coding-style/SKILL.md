@@ -11,7 +11,7 @@ paths:
 本 skill 只给**方法论与流程**，规则细节（命名/注释/枚举/映射/工具类/踩坑）在同插件其他 skill + 本 skill 的 references，自包含、不读项目本地文件、不凭记忆。
 
 > **默认强制标准（写任何新 Java 代码即适用，先于下面的流程）**：
-> ① **注释门**——public 类型/方法/字段带 Javadoc（类含 `@author`/`@date`、方法含 `@param`/`@return`），这是写代码的**默认行为**；项目 Checkstyle/Gate1 只是机检兜底，不是「项目没接门就可以不写」的开关（C1–C12 全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）。
+> ① **注释门**——public 类型/方法/字段带 Javadoc（方法含 `@param`/`@return`；类型不写 `@author`/`@date`，归属与日期交给 git），这是写代码的**默认行为**；项目 Checkstyle/Gate1 只是机检兜底，不是「项目没接门就可以不写」的开关（C1–C10 全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）。
 > ② **接口文档铁律**——web 层 Request/Vo 类与字段必标 `@Schema(description=...)`（null 语义/取值边界写进描述）、Controller 方法标 `@Operation` 摘要；**未标 = 缺陷，不是风格选择**（写法见 `java:java-api-doc`）。
 > 两条在项目内分批编码、裸写示例/答疑给代码等**任何上下文**都适用，不随项目配置开关。
 
@@ -87,7 +87,7 @@ paths:
 执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
 
 - **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释语义（「注释的追踪号」纪律：需求 ID 必须可解析、内容在前、限粒度、禁过程语言）、web 层 DTO 注释密度。
-- **注释门禁**（通用）：本 skill 的 [`references/java-comment-standard.md`](references/java-comment-standard.md) + [`references/checkstyle-comments.xml`](references/checkstyle-comments.xml)——C1–C12 机检项（类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行 / 行尾、摘要句号）、S1–S7 评审项、全量采纳与 Maven 接入。
+- **注释门禁**（通用）：本 skill 的 [`references/java-comment-standard.md`](references/java-comment-standard.md) + [`references/checkstyle-comments.xml`](references/checkstyle-comments.xml)——C1–C10 机检项（类型 / 方法 / 字段 Javadoc、`@param` / `@return`、禁单行 / 行尾、摘要句号；不要求 `@author` / `@date`）、S1–S7 评审项、全量采纳与 Maven 接入。
 - **控制流结构与分支密度**（通用）：本 skill 的 `references/control-flow.md`——三轴复杂度预算（嵌套深度/圈复杂度/重复模式）、五手法（卫语句/提取降维/表驱动/流式谓词/状态机显式化）、规则表化与超深豁免条款。
 - **DDD 四层分层**（通用）：同插件 `java:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
 - **枚举设计**（通用）：本 skill 的 `references/enum-convention.md`——业务枚举数字 code 边界转换（DB/API 看 code、内部传引用）。

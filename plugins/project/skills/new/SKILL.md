@@ -31,7 +31,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 
 | 部件 | reference | 一句话标准 |
 | --- | --- | --- |
-| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL 18/Flyway 11 + Knife4j，DDD 五模块 + Checkstyle 注释门（C1–C12） |
+| 后端 Java | [references/java.md](../../references/java.md) | Java 25 + Boot 3.5 + MyBatis-Plus 3.5 + MapStruct + PostgreSQL 18/Flyway 11 + Knife4j，DDD 五模块 + Checkstyle 注释门（C1–C10） |
 | 后端 Python | [references/python.md](../../references/python.md) | Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict，api/service/repository/models/clients 分层 + ruff `D` docstring 门 |
 | 前端 React | [references/react.md](../../references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端 Vue | [references/vue.md](../../references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门 |

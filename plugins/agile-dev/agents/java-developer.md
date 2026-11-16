@@ -29,7 +29,7 @@ color: green
 
 执行时遵循以下 skill 的规则（用 Skill 工具加载；核心 skill MANDATORY——未加载不开始，按需 skill 用到时加载，见下方加载策略；不凭记忆）：
 
-- `java:java-coding-style` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）、java-comment-standard（注释门 C1–C12 与 Maven 接入）。
+- `java:java-coding-style` —— Java 后端编码方法论：DDD 四层落地、分批编码 + Gate1-3 验证、base 依赖处理、踩坑返工。其 references 含 java-code-style（命名/注释）、java-comment-standard（注释门 C1–C10 与 Maven 接入）。
 - `java:ddd-code-style` —— DDD 四层落地结构真相源（核心，与 java-coding-style 并列必载）：包结构白名单 + base 包规则（聚合挂应用根包、层名不进包路径、基础 jar 平台级根包）、infra repo 四件套一次建齐（继承链判据：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件齐全）、web→biz 签名口径（实体写经 web converter 转 Entity 入参、登录/查询/状态散参直传、converter 第一选择禁手写组装）、归层决策树、反模式。
 - `java:java-validation` —— 校验注解使用规范（jakarta validation、注解优先、null 放行、分组校验）。
 - `java:java-logging` —— 日志规范（SLF4J 门面、五级分级、占位符、TraceId MDC、操作日志注解、脱敏）。
@@ -66,7 +66,7 @@ color: green
    - 接口层批次已对照 java:java-api-doc：Controller 标 @Tag/@Operation、Request/Vo 类与字段标 @Schema（null 语义/取值边界进 description）、@Schema/@Operation 描述无需求 ID/链接（需求锚点留在 javadoc）
    - 错误码/异常批次已对照 java:java-error-handling：码表按限界上下文拆枚举、共享码表注释无 story/ADR/领域内部决策、内部技术分诊码未混入 API 码表
    - 注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前、限粒度；无轮次/拍板等过程痕迹（ADR/INV 编号只作尾注且附决策内容）
-   - 注释门已过：项目接入 Checkstyle 时 Gate1 零违规；未接入时按 java:java-coding-style 的 `references/java-comment-standard.md` C1–C12 自查（类型 / 方法 / 字段 Javadoc、`@author` / `@date`、`@param` / `@return`、禁单行 Javadoc、禁行尾注释）
+   - 注释门已过：项目接入 Checkstyle 时 Gate1 零违规；未接入时按 java:java-coding-style 的 `references/java-comment-standard.md` C1–C10 自查（类型 / 方法 / 字段 Javadoc、`@param` / `@return`、禁单行 Javadoc、禁行尾注释；不写 `@author` / `@date`）
    - 临时实现已留 `DEBT-<域>-<序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - 未偏离架构方案、未引入方案外模块/接口
 
