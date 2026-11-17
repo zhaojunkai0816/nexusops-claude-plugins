@@ -1,7 +1,7 @@
 ---
 name: autotest-loop
 description: >
-  覆盖率驱动的自动化补测闭环方法论（原 jacoco-autotest-loop）：本地 nexusops-autotest-loop-cli CLI 的 store/analyze/suggest/diff
+  覆盖率驱动的自动化补测闭环方法论：本地 nexusops-autotest-loop-cli CLI 的 store/analyze/suggest/diff
   循环、ROI 四区分级排队、.autotest-loop/ 工作区（config/rounds/台账）；三链驱动——单元轮（单测口径）/ 接口轮（真栈运行时合并口径）/
   UI 运行时轮（live 快照，采集件 nexusops-fe-coverage-agent）。
   当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元测试/接口测试补全、单测与接口测试边界、双口径、UI 运行时覆盖率

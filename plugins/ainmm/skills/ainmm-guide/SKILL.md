@@ -18,7 +18,7 @@ user-invocable: true
 
 ---
 
-## 评估分支（原 assess）
+## 评估分支
 
 对当前项目做 AINMM 成熟度评估。
 
@@ -74,7 +74,7 @@ user-invocable: true
 
 ---
 
-## 提升分支（原 evolve）
+## 提升分支
 
 基于评估结果，给当前等级到下一级的具体提升路径。
 

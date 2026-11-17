@@ -65,6 +65,7 @@ metadata:
 - 删除/重命名 memory 时**同步改根 `MEMORY.md` 索引**。
 - memory 是 point-in-time 观察；引用 `file:line` / 运行时行为前先核对当前代码。
 - 索引可按主题分组（架构/后端约定/前端/测试/部署/Harness），便于扫读。
+- **memory 也不留墓碑**：完成的待办删条目（不留「XX 已完成」挂置）；迁移的知识迁到归属载体后删源条目只留 `type: reference` 指针——memory 只写现状事实，不写变更史。
 - `/ainmm:update` 的 memory 类对账含两项本地化专属检查：`.gitignore` 两行在位；团队知识误入 memory 的迁移清单。
 
 ## 自检（写 memory 时）

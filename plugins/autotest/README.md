@@ -72,7 +72,7 @@
 
 `frontend-unit-test`（Vitest + Testing Library，React / Vue / vanilla 通用）：组件逻辑 / hooks / composables / 工具函数 / 请求拦截器 / 表单 schema 的测试设计与断言纪律、mock 边界（网络 mock 在 API 层）、异步与 fake timers、**组件单测与 E2E 分层判定**、覆盖率采集与阈值（v8/istanbul，`coverage-final.json` 可喂 autotest-loop 单元轮）、AC 追溯。Vue 生态写法细节仍以 `vue:vue-test` 为准。
 
-### 4. autotest-loop 补测闭环（原 jacoco-autotest-loop）
+### 4. autotest-loop 补测闭环
 
 覆盖率驱动的自动化补测循环：看缺口 → 按优先级写/改自动化测试 → 再跑再量。
 
@@ -93,7 +93,7 @@
 - **userConfig（/config 面板配）**：`JACOCO_LOOP_PANEL_ENABLED`（默认开）、`JACOCO_LOOP_PANEL_INTERVAL_SECONDS`（默认 180，30–3600）。
 - 版本基线：CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+（旧版本忽略 `modules` 静默降级，三 skill 照常）；测试 `claude plugin test plugins/autotest`。
 
-### 5. autotest-loop-cli（原 jacoco-cli）
+### 5. autotest-loop-cli
 
 本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend + 覆盖率驾驶舱看板（`report serve`，只读 127.0.0.1:7319，项目=租户域 IA），落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。2.4.0：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
 
@@ -162,9 +162,9 @@ plugins/autotest/
 
 相关插件：跑起来交互实测出报告归 `webapp-testing:webapp-testing`；浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`；TDD 流程纪律归 `tdd:tdd-method`；自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:new`。
 
-## 迁移说明
+## 整合来源
 
-本插件由三个插件整合而来（2026-10，原插件已删除）：
+本插件由三个插件整合而来（2026-10）：
 
 | 原插件 / skill | 版本 | 现命名空间 |
 | --- | --- | --- |

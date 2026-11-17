@@ -12,6 +12,8 @@ B 红线（确定性，机器可判，命中 exit 1）：
       以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
   R7  插件文案禁「提炼自」来源归属句（反模式十二）
   R11 「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
+  R13 living 文档墓碑句：标题/正文「（原 X）」原名注记与「原插件已删除」演进史宣告
+      （B，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 W 自查——外部世界弃用知识豁免）
 
 W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
   R8  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述（反模式十八；领域术语/流程选项文案误报见 ALLOW）
@@ -50,6 +52,8 @@ ALLOW = {
     # 跨插件协作契约（漏洞交接修复 + 复验闭环例外）
     "plugins/security/skills/pentest-method/SKILL.md": ["agile-dev:security-developer"],
     "plugins/security/skills/pentest-method/references/web-vuln-testing.md": ["agile-dev:security-developer"],
+    # 保鲜规范定义文件：判据本身要写墓碑句字面量（规则文本，非演进史）
+    ".claude/rules/memory-and-decisions-hygiene.md": ["（原", "原插件已删除"],
 }
 
 UNCERTAIN_WORDS = re.compile(r"暂缓|待定|待实测|预研")
@@ -59,11 +63,23 @@ BOUNDARY_TO_AGENT = re.compile(r"归\s*`?([a-z0-9-]+):([a-z][a-z0-9-]+)`?")
 ANTI_PATTERN_REF = re.compile(r"反模式\s*([一二三四五六七八九十]+|\d+)(?!\s*[~～\-—至到])")
 ANTI_PATTERN_HEADING = re.compile(r"^##\s*([一二三四五六七八九十]+)、", re.M)
 
+# R13 墓碑句：B 只收确定性形态（标题「（原 X）」原名注记 + 显式删除宣告）；
+# 宽词（已退役/已迁移/已废弃 等）进 W——外部世界弃用知识（框架/语言弃用事实）与
+# 迁移操作指令合法提及，关键词分不出，人工自查。
+TOMBSTONE_HEADING_ORIG = re.compile(r"（原(?:名)? [^）]{1,60}）|\(原(?:名)? [^)]{1,60}\)")
+TOMBSTONE_B_WORDS = re.compile(r"原插件已删除|原插件已退役")
+TOMBSTONE_W_WORDS = re.compile(r"已退役|已迁移|已并入|已废弃|已弃用|不再使用|deprecated|入口退役", re.I)
+TOMBSTONE_EXEMPT_HEADING = re.compile(
+    r"^#{1,6}\s+(?:来源|来源与致谢|整合来源|整合|迁移说明|状态与后续|状态|演进史|变更记录)(?:[（(：:·—\-]|$)"
+)
+# R13 跳过：迁移工具型命令——清理旧配置是本职，合法提及退役对象
+TOMBSTONE_SKIP_COMMANDS = {"ainmm"}
+
 # R12 豁免：直驱型/工具型方法论 skill——按 description 自动触发，无交付链装配消费方
 # （反模式十一「工具型/直驱型不接」）。新增豁免须写清理由，不默认放行。
 SKILL_WIRING_EXEMPT = {
     ("component-cli", "component-cli-method"),
-    ("skill-design", "skill-design-method"),
+    ("skills", "skill-design"),
 }
 
 # R11 跳过第三方参考文献快照（其「反模式 N」不指本仓编号）
@@ -448,6 +464,82 @@ def check_r12_skill_wiring(plugins):
         )
 
 
+def check_r13_tombstones(plugins):
+    """living 文档墓碑句检测（B：确定性形态；W：宽词提醒自查——保鲜规范红线）。"""
+    targets = []
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        readme = os.path.join(PLUGINS, plugin, "README.md")
+        if os.path.isfile(readme):
+            targets.append((f"plugins/{plugin}/README.md", readme, plugin, "root"))
+        for sub in ("skills", "commands", "agents"):
+            directory = os.path.join(PLUGINS, plugin, sub)
+            if not os.path.isdir(directory):
+                continue
+            for dirpath, _dirnames, filenames in os.walk(directory):
+                for name in filenames:
+                    if not name.endswith(".md"):
+                        continue
+                    full = os.path.join(dirpath, name)
+                    rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                    targets.append((rel_path, full, plugin, sub))
+        manifest = os.path.join(PLUGINS, plugin, ".claude-plugin", "plugin.json")
+        if os.path.isfile(manifest):
+            targets.append((f"plugins/{plugin}/.claude-plugin/plugin.json", manifest, plugin, "manifest"))
+    for name in ("AGENTS.md", "README.md", "MEMORY.md"):
+        full = os.path.join(ROOT, name)
+        if os.path.isfile(full):
+            targets.append((name, full, None, "root"))
+    rules_dir = os.path.join(ROOT, ".claude", "rules")
+    if os.path.isdir(rules_dir):
+        for name in sorted(os.listdir(rules_dir)):
+            if name.endswith(".md"):
+                targets.append((f".claude/rules/{name}", os.path.join(rules_dir, name), None, "rules"))
+
+    for rel_path, full, plugin, kind in targets:
+        if plugin and is_vendored_file(rel_path, plugin):
+            continue
+        if kind == "manifest":
+            try:
+                data = json.load(open(full, encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            description = data.get("description", "")
+            if TOMBSTONE_B_WORDS.search(description):
+                problems.append(("R13", f"{rel_path} description 含「原插件已删除」式演进史宣告——description 只写现状"))
+            elif TOMBSTONE_W_WORDS.search(description):
+                warnings.append(("R13", f"{rel_path} description 疑似墓碑宽词——自查演进史（删）还是世界知识（留）"))
+            continue
+        if kind == "commands" and plugin in TOMBSTONE_SKIP_COMMANDS:
+            continue
+        in_exempt_section = False
+        in_fence = False
+        for lineno, line in enumerate(read_text(full).splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            if stripped.startswith("#"):
+                in_exempt_section = bool(TOMBSTONE_EXEMPT_HEADING.match(stripped))
+                if TOMBSTONE_HEADING_ORIG.search(line):
+                    problems.append(("R13", f"{rel_path}:{lineno} 标题含「（原 X）」原名注记——标题只写现名（保鲜规范墓碑句）"))
+                continue
+            if in_exempt_section:
+                continue
+            if allowed(rel_path, line):
+                continue
+            if TOMBSTONE_B_WORDS.search(line) or TOMBSTONE_HEADING_ORIG.search(line):
+                problems.append(("R13", f"{rel_path}:{lineno} 含本仓演进史宣告（原插件已删除/（原 X））——删句改现状，历史进 git/ADR/状态段"))
+                continue
+            if stripped.startswith("|"):
+                continue  # 表格行常为领域/世界知识，宽词不查
+            if TOMBSTONE_W_WORDS.search(line):
+                warnings.append(("R13", f"{rel_path}:{lineno} 疑似墓碑宽词——自查：本仓演进史（删句）还是外部世界知识（保留）"))
+
+
 def main():
     plugins = plugin_dirs()
     check_r1_readme_sync(plugins)
@@ -459,6 +551,7 @@ def main():
     check_r7_r8_words(plugins)
     check_r11_anti_pattern_refs(plugins)
     check_r12_skill_wiring(plugins)
+    check_r13_tombstones(plugins)
 
     for rule, message in warnings:
         print(f"⚠️  [{rule}] {message}")

@@ -1,10 +1,10 @@
 ---
 name: playwright-ui-autotest
-description: Playwright UI 自动化测试一体方法论（场景设计 + 用例落码 + 工程结构 + 多环境 + 本地联调）：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、选器失效自愈；UI 测试场景设计（AC 分层追溯 + 视觉层 AC 一一映射 + 交互面清单 + 正/负/边界/状态矩阵）、前端校验与后端注解、DB 约束三方一致性对账、Playwright 工程结构（fixtures / page object 四层 / 项目与分片 / 测试数据 / network mock / 报告与 trace）、多环境 baseURL 注入与登录态隔离、本地应用验证（with_server.py 前后端多服务器编排、侦察-行动、networkidle 陷阱）。当用户要「设计 UI 测试场景、UI 用例设计、UI 自动化、写 Playwright 测试、E2E 场景、必填/长度/格式边界测 UI、前后端字段校验不一致、前后端数据库约束对账、视觉 AC 怎么测、交互面覆盖、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：前端组件/纯逻辑单测（查 autotest:frontend-unit-test，Vue 细节查 vue:vue-test）、跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 autotest:pytest-api-autotest）。（原 ui-test-method）
+description: Playwright UI 自动化测试一体方法论（场景设计 + 用例落码 + 工程结构 + 多环境 + 本地联调）：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、选器失效自愈；UI 测试场景设计（AC 分层追溯 + 视觉层 AC 一一映射 + 交互面清单 + 正/负/边界/状态矩阵）、前端校验与后端注解、DB 约束三方一致性对账、Playwright 工程结构（fixtures / page object 四层 / 项目与分片 / 测试数据 / network mock / 报告与 trace）、多环境 baseURL 注入与登录态隔离、本地应用验证（with_server.py 前后端多服务器编排、侦察-行动、networkidle 陷阱）。当用户要「设计 UI 测试场景、UI 用例设计、UI 自动化、写 Playwright 测试、E2E 场景、必填/长度/格式边界测 UI、前后端字段校验不一致、前后端数据库约束对账、视觉 AC 怎么测、交互面覆盖、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：前端组件/纯逻辑单测（查 autotest:frontend-unit-test，Vue 细节查 vue:vue-test）、跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 autotest:pytest-api-autotest）。
 user-invocable: false
 ---
 
-# playwright-ui-autotest —— Playwright UI 自动化一体（原 ui-test-method）
+# playwright-ui-autotest —— Playwright UI 自动化一体
 
 UI 自动化的**场景设计 → 用例落码 → 工程化 → 运行与自愈**闭环。通用方法论，不读项目本地 rules、不凭记忆；项目特化的 UI 约定（组件库选器偏好、test-id 命名、业务页面结构）由 agent 运行时 Grep 项目现有 UI 测试代码确认既有模式。
 

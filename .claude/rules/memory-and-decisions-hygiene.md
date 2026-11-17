@@ -17,6 +17,13 @@
 - 描述的机制/插件/目录已不存在，且无历史参考价值。
 - 与 `.claude/rules/` 现行约束矛盾且 rules 是对的（知识过时，走删）。
 
+**墓碑句（一切 living 文档：AGENTS.md / 根 README / 插件 README 与 skill·command 正文 / plugin.json description / rules）**，命中即删句：
+
+- 描述本仓**自身的演进史**而非现状——「已退役 / 已删除 / 已迁移 / 已并入 /（原 X）」式注记。
+- 判据一句话：**删掉这句后，文档仍完整描述现状 → 它是墓碑，直接删**。记得旧状态的人有 git，不记得的人只被墓碑困惑——墓碑没有任何受众。
+- 合法历史只有三个 append-only 的家：git 提交、`docs/decisions/` ADR、`docs/topics/` 文末状态段；living 文档只写现状。
+- 边界（功能性内容，不是墓碑）：对外部世界的弃用知识（`datetime.utcnow()` 3.12 弃用、Vue 2 `/deep/` 废弃、WCAG 4.1.1 移除）、面向消费项目的迁移操作指令（update 清理旧 MCP 条目）、领域语义（软删除数据的「已删除」）。
+
 **索引同步（硬约束）**：删除/重命名记忆条目必须同步改根 `MEMORY.md` 索引；删除 ADR 必须同步改 `docs/README.md` 目录索引——索引指向不存在的文件比没有索引更糟。
 
 ## 检查时机
@@ -28,6 +35,7 @@
 ## 红线
 
 - **禁**保留「已知过时」的记忆/决策挂置（本仓库选直接删，不选标废留置；deprecated 标记只用于「已确认过时但仍有历史参考价值」的人工保留场景，默认不用）。
+- **禁**living 文档写墓碑句——删/迁对象时同步删光全部引用句，不写「已退役/已迁移/（原 X）」式变更史注记（演进史只进 git / ADR / 状态段）。
 - **禁**删后不改对应索引（MEMORY.md / docs/README.md）。
 - **禁**把裁定档案只写记忆不落 ADR——记忆是会话经验层，团队级「为什么」进 `docs/decisions/`（分流见 `docs/domain/content-carriers.md`）。
 - **禁** tracked 文档（ADR / docs / README）的来源与关联指向 `.claude/todo/`、`.claude/specs/`、`.claude/plans/` 等 gitignore 过程产物——读者 clone 后看不到；改指 ADR / `docs/` 长期文档。
@@ -39,3 +47,4 @@
 - [ ] 新裁定落 ADR 时检查是否取代旧 ADR，取代则删旧。
 - [ ] 存量索引行 ↔ 实际文件一一对应。
 - [ ] tracked 文档的来源/关联只指长期载体（ADR / docs/），无 gitignore 过程产物路径。
+- [ ] 删/迁对象时引用句全删，改动过的文档无墓碑句（判据：删句后仍完整描述现状）。
