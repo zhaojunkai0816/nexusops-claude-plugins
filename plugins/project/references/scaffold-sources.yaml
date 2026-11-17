@@ -2,6 +2,7 @@
 # CLI 解析顺序：--source > 环境变量 > 项目 project.local 的 REPO_* > 本文件。
 # url 为空表示尚未配置托管归档；开发/离线场景用 project.local 的仓库路径覆盖。
 # 配了 sha256 即校验；ref 用于缓存目录与 .scaffold.json 记录。
+# 模板版本真相源是模板仓 template.yaml 的 version（渲染写入 .scaffold.json）；归档源建议把 ref 指向发布 tag（如 v0.1.0）固定版本。
 # 私有归档鉴权：环境变量 NEXUSOPS_SCAFFOLD_TOKEN（Bearer）注入，token 不写本文件。
 sources:
   project:

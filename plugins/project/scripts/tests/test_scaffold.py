@@ -6,10 +6,12 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scaffold.py"
@@ -28,6 +30,7 @@ def make_project_template(root: Path) -> Path:
     _write(
         root / "template.yaml",
         """schema: 1
+version: 0.1.0
 kind: project
 vars:
   project_name:
@@ -74,6 +77,7 @@ def make_collection_template(root: Path) -> Path:
     _write(
         root / "template.yaml",
         """schema: 1
+version: 0.1.0
 kind: collection
 vars:
   project_name:
@@ -176,6 +180,34 @@ class ScaffoldRenderTest(unittest.TestCase):
     def test_residual_placeholder_rejected(self) -> None:
         _write(self.template / "files" / "bad.txt", "{{undeclared_var}}\n")
         self.assertEqual(2, self.render())
+
+    def test_manifest_records_template_version(self) -> None:
+        self.assertEqual(0, self.render())
+        manifest = json.loads((self.out / ".scaffold.json").read_text())
+        self.assertEqual("0.1.0", manifest["sources"]["project"]["version"])
+
+    def test_missing_template_version_rejected(self) -> None:
+        meta_path = self.template / "template.yaml"
+        meta = scaffold._load_yaml(meta_path)
+        meta.pop("version")
+        meta_path.write_text(scaffold.yaml.safe_dump(meta), encoding="utf-8")
+        self.assertEqual(3, self.render())
+
+    def test_invalid_template_version_rejected(self) -> None:
+        meta_path = self.template / "template.yaml"
+        meta = scaffold._load_yaml(meta_path)
+        meta["version"] = "v1"
+        meta_path.write_text(scaffold.yaml.safe_dump(meta), encoding="utf-8")
+        self.assertEqual(3, self.render())
+
+    def test_junk_files_not_rendered(self) -> None:
+        _write(self.template / "files" / "__pycache__" / "x.pyc", "junk")
+        _write(self.template / "files" / ".DS_Store", "junk")
+        _write(self.template / "files" / ".venv" / "lib.py", "junk")
+        self.assertEqual(0, self.render())
+        manifest = json.loads((self.out / ".scaffold.json").read_text())
+        junk = [rel for rel in manifest["files"] if "__pycache__" in rel or ".DS_Store" in rel or ".venv" in rel]
+        self.assertEqual([], junk)
 
     def test_dry_run_prints_without_residuals(self) -> None:
         _write(self.template / "files" / "ok.txt", "plain\n")
@@ -317,8 +349,58 @@ class ScaffoldCollectionTest(unittest.TestCase):
         # 项目改过的文件不覆盖，manifest 保留旧 hash
         self.assertNotEqual(scaffold._sha256_file(env), manifest["files"]["deploy/deploy/app.env"]["sha256"])
 
+    def test_diff_reports_template_version(self) -> None:
+        self.assertEqual(0, self.render())
+        meta_path = self.template / "template.yaml"
+        meta = scaffold._load_yaml(meta_path)
+        meta["version"] = "0.2.0"
+        meta_path.write_text(scaffold.yaml.safe_dump(meta), encoding="utf-8")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = scaffold.main(
+                [
+                    "diff",
+                    "--item",
+                    "docker-java",
+                    "--dir",
+                    str(self.out),
+                    "--source",
+                    str(self.template),
+                    "--json",
+                ]
+            )
+        self.assertEqual(0, code)
+        payload = json.loads(buf.getvalue())
+        self.assertEqual("0.1.0", payload["recorded_version"])
+        self.assertEqual("0.2.0", payload["source_version"])
+
+    def test_update_records_template_version(self) -> None:
+        self.assertEqual(0, self.render())
+        meta_path = self.template / "template.yaml"
+        meta = scaffold._load_yaml(meta_path)
+        meta["version"] = "0.2.0"
+        meta_path.write_text(scaffold.yaml.safe_dump(meta), encoding="utf-8")
+        self.assertEqual(
+            0,
+            scaffold.main(
+                [
+                    "update",
+                    "--item",
+                    "docker-java",
+                    "--dir",
+                    str(self.out),
+                    "--source",
+                    str(self.template),
+                ]
+            ),
+        )
+        manifest = json.loads((self.out / ".scaffold.json").read_text())
+        self.assertEqual("0.2.0", manifest["sources"]["templates"]["version"])
+
     def test_conflict_same_path(self) -> None:
         meta = {
+            "schema": 1,
+            "version": "0.1.0",
             "kind": "collection",
             "items": {
                 "a": {"path": "a", "target": "same"},

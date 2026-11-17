@@ -16,6 +16,8 @@
   update  --item NAME --dir DIR [--source SRC] [--prune] [--json]
 
 依赖：Python 3.11+ + PyYAML（根 PREREQUISITES.md 已登记）。
+模板仓 template.yaml 必须声明 version（semver）：渲染写入 .scaffold.json，diff/update 报告版本漂移。
+模板目录里的 .git / __pycache__ / .venv / node_modules 等本机缓存默认不渲染。
 渲染失败一律非零退出——不降级为凭记忆生成。
 """
 
@@ -41,10 +43,29 @@ except ImportError:  # pragma: no cover - 环境缺失时给明确指引
     sys.exit(3)
 
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
+SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 MANIFEST = ".scaffold.json"
 DEFAULT_SOURCES = Path(__file__).resolve().parent.parent / "references" / "scaffold-sources.yaml"
 PROJECT_REPO_KEYS = ("REPO_NEXUSOPS_PROJECT_SCAFFOLD", "NEXUSOPS_SCAFFOLD_SOURCE")
 TEMPLATE_REPO_KEYS = ("REPO_NEXUSOPS_TEMPLATE_LIBRARY", "NEXUSOPS_TEMPLATES_SOURCE")
+
+# 模板目录里的本机缓存/工具目录不参与渲染（模板仓本地跑过测试会留下 __pycache__ 等）。
+TEMPLATE_JUNK_PARTS = {
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".idea",
+    ".vscode",
+    "node_modules",
+    "allure-results",
+    "allure-report",
+}
+TEMPLATE_JUNK_NAMES = {".DS_Store"}
+TEMPLATE_JUNK_SUFFIXES = {".pyc", ".pyo"}
 
 IDENT_RULES = {
     "project_name": (re.compile(r"^[a-z][a-z0-9-]*$"), "小写字母开头，只含小写字母/数字/-"),
@@ -308,6 +329,19 @@ def _source_kind(root: Path, data: dict) -> str:
     return "project" if "stacks" in data else "collection"
 
 
+def _template_version(meta: dict, source_root: Path) -> str:
+    """读取并校验模板仓 template.yaml 的 version（每仓一个 semver 真相源）。"""
+    version = str(meta.get("version") or "").strip()
+    if not version:
+        raise ScaffoldError(
+            f"模板源缺少 version（semver）：{source_root / 'template.yaml'}——模板仓需声明根键 version",
+            3,
+        )
+    if not SEMVER.match(version):
+        raise ScaffoldError(f"模板源 version 非法（需 semver）：{version}", 3)
+    return version
+
+
 # --------------------------------------------------------------------------- #
 # 变量解析
 # --------------------------------------------------------------------------- #
@@ -479,8 +513,14 @@ def _check_unused(meta: dict, scope: dict | None, template_root: Path, used: set
 
 def _iter_template_files(root: Path):
     for path in sorted(root.rglob("*")):
-        if path.is_file():
-            yield path
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root)
+        if set(rel.parts) & TEMPLATE_JUNK_PARTS:
+            continue
+        if rel.name in TEMPLATE_JUNK_NAMES or rel.suffix in TEMPLATE_JUNK_SUFFIXES:
+            continue
+        yield path
 
 
 def _render_tree(src: Path, dest_root: Path, values: dict, item: str) -> dict[str, str]:
@@ -626,6 +666,8 @@ def cmd_render(args) -> int:
     kind_hint = "project" if args.stack else ("collection" if args.item else "any")
     source_root, source_meta = _resolve_source(args.source, args.ref, args.sha256, kind=kind_hint, cwd=cwd)
     meta = _load_yaml(source_root / "template.yaml")
+    template_version = _template_version(meta, source_root)
+    source_meta["version"] = template_version
     kind, stack_meta, selected = _select_parts(meta, args.stack, _split_parts(args.parts), args.item)
     merged_meta = dict(meta)
     merged_meta["vars"] = {**(meta.get("vars") or {}), **_item_vars(meta, selected)}
@@ -674,7 +716,7 @@ def cmd_render(args) -> int:
 
         _check_no_conflicts(out, rendered_files)
         if args.dry_run:
-            _say(f"模板源: {source_root}")
+            _say(f"模板源: {source_root}（{kind}@{template_version}）")
             _say(f"输出目录: {out}（dry-run 不落盘）")
             _say("")
             _say("变量：")
@@ -690,7 +732,7 @@ def cmd_render(args) -> int:
         temp = None  # 已移走
         if not args.no_manifest:
             _write_manifest(out, kind, source_meta, values, file_owner)
-        _say(f"已渲染 {len(rendered_files)} 个文件 → {out}")
+        _say(f"已渲染 {len(rendered_files)} 个文件 → {out}（模板 {kind}@{template_version}）")
         return 0
     finally:
         if temp is not None and temp.exists():
@@ -742,6 +784,7 @@ def _write_manifest(out: Path, kind: str, source_meta: dict, values: dict, file_
     data["sources"][key] = {
         "path": source_meta.get("path", ""),
         "ref": source_meta.get("ref", ""),
+        "version": source_meta.get("version", ""),
         "sha256": source_meta.get("sha256", ""),
         "url": source_meta.get("url", ""),
     }
@@ -823,6 +866,9 @@ def _diff_or_update(args, apply: bool) -> int:
         cwd=directory,
     )
     meta = _load_yaml(source_root / "template.yaml")
+    template_version = _template_version(meta, source_root)
+    source_meta["version"] = template_version
+    recorded_version = str(recorded.get("version") or "")
     definition, stack_meta = _find_item(meta, args.item)
     if apply and not definition.get("managed", False):
         raise ScaffoldError(f"条目 {args.item} 未标记 managed: true，禁止 update（项目骨架归项目所有）")
@@ -851,10 +897,17 @@ def _diff_or_update(args, apply: bool) -> int:
                 statuses[rel] = "removed-upstream"
 
         if not apply or args.json:
-            payload = {"item": args.item, "source": source_meta, "files": statuses}
+            payload = {
+                "item": args.item,
+                "source": source_meta,
+                "recorded_version": recorded_version,
+                "source_version": template_version,
+                "files": statuses,
+            }
             if args.json:
                 _json_out(payload)
             else:
+                _say(f"模板版本: {recorded_version or '未记录'} → {template_version}")
                 for rel, status in sorted(statuses.items()):
                     _say(f"{status:20s} {rel}")
             return 0
@@ -883,6 +936,7 @@ def _diff_or_update(args, apply: bool) -> int:
         manifest.setdefault("sources", {})[source_key] = {
             "path": source_meta.get("path", ""),
             "ref": source_meta.get("ref", ""),
+            "version": source_meta.get("version", ""),
             "sha256": source_meta.get("sha256", ""),
             "url": source_meta.get("url", ""),
         }
@@ -890,6 +944,7 @@ def _diff_or_update(args, apply: bool) -> int:
             json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
+        _say(f"模板版本: {recorded_version or '未记录'} → {template_version}")
         _say(f"更新 {written} 个文件；跳过 {len(skipped)} 个（项目已改，不自动合并）")
         for rel in skipped:
             _say(f"  skipped: {rel}")
@@ -918,11 +973,13 @@ def cmd_list(args) -> int:
     source_root, _ = _resolve_source(args.source, None, None, kind="any", cwd=Path.cwd())
     meta = _load_yaml(source_root / "template.yaml")
     kind = _source_kind(source_root, meta)
+    version = _template_version(meta, source_root)
     if args.json:
         if kind == "project":
             _json_out(
                 {
                     "kind": kind,
+                    "version": version,
                     "stacks": {
                         name: sorted((spec.get("parts") or {}).keys())
                         for name, spec in (meta.get("stacks") or {}).items()
@@ -930,9 +987,9 @@ def cmd_list(args) -> int:
                 }
             )
         else:
-            _json_out({"kind": kind, "items": sorted((meta.get("items") or {}).keys())})
+            _json_out({"kind": kind, "version": version, "items": sorted((meta.get("items") or {}).keys())})
         return 0
-    _say(f"模板源: {source_root}（{kind}）")
+    _say(f"模板源: {source_root}（{kind}@{version}）")
     if kind == "project":
         for stack, spec in sorted((meta.get("stacks") or {}).items()):
             _say(f"{stack}: {', '.join(sorted((spec.get('parts') or {}).keys()))}")
@@ -947,6 +1004,7 @@ def cmd_info(args) -> int:
     source_root, _ = _resolve_source(args.source, None, None, kind="any", cwd=Path.cwd())
     meta = _load_yaml(source_root / "template.yaml")
     kind = _source_kind(source_root, meta)
+    version = _template_version(meta, source_root)
     if kind == "project":
         stack = args.target
         spec = (meta.get("stacks") or {}).get(stack)
@@ -954,6 +1012,7 @@ def cmd_info(args) -> int:
             raise ScaffoldError(f"未知 stack：{stack}")
         payload = {
             "kind": kind,
+            "version": version,
             "stack": stack,
             "parts": spec.get("parts") or {},
             "vars": meta.get("vars") or {},
@@ -963,7 +1022,13 @@ def cmd_info(args) -> int:
         item = (meta.get("items") or {}).get(args.target)
         if item is None:
             raise ScaffoldError(f"未知条目：{args.target}")
-        payload = {"kind": kind, "item": args.target, "definition": item, "vars": meta.get("vars") or {}}
+        payload = {
+            "kind": kind,
+            "version": version,
+            "item": args.target,
+            "definition": item,
+            "vars": meta.get("vars") or {},
+        }
     if args.json:
         _json_out(payload)
     else:
@@ -982,9 +1047,11 @@ def cmd_verify(args) -> int:
     if residuals:
         ok = False
         results.append({"check": "residual-placeholders", "ok": False, "hits": residuals})
+    source_version = ""
     if args.stack or args.item:
         source_root, _ = _resolve_source(args.source, None, None, kind="any", cwd=directory)
         meta = _load_yaml(source_root / "template.yaml")
+        source_version = _template_version(meta, source_root)
         parts = args.item if args.stack else None
         items = args.item if not args.stack else None
         _, stack_meta, selected = _select_parts(meta, args.stack, parts, items)
@@ -1017,8 +1084,10 @@ def cmd_verify(args) -> int:
                     }
                 )
     if args.json:
-        _json_out({"ok": ok, "results": results})
+        _json_out({"ok": ok, "source_version": source_version, "results": results})
     else:
+        if source_version:
+            _say(f"模板源版本: {source_version}")
         for result in results:
             if result["check"] == "residual-placeholders":
                 _say("残留占位符：" + ", ".join(result["hits"]))

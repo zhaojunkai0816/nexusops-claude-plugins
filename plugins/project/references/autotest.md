@@ -61,19 +61,20 @@ markers =
 ```
 autotest/
 ├── pyproject.toml
-├── uv.lock                  # uv 管理（poetry 存量项目迁移前为 poetry.lock）
+├── uv.lock                  # uv 管理（poetry 存量项目迁移前为 poetry.lock；模板项目首启 uv sync 生成）
 ├── pytest.ini
 ├── .env.example              # 凭据占位模板（进 git）；真实 .env* 进 .gitignore
+├── .editorconfig             # root 兜底：UTF-8 / LF / 末行换行 / 去行尾空白 / py 4 空格
 ├── config/
 │   ├── settings.yaml         # 环境无关：endpoints 路径树 / 默认请求头 / 业务常量（可选）
 │   ├── environments.yaml     # 多环境差异：主机 / 账号引用 / 数据域 / DB / 能力开关（单环境可省）
 │   └── environments.<env>.local.yaml  # 本机覆盖（gitignore）
 ├── conftest.py               根装配：env_config / base_url + 能力门控 + 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
-├── ao/                       一个 Controller 一个 AO（纯 HTTP）
-├── services/                 业务编排：Factory 构造 → AO 发请求 → 硬断言
-├── data/factories/           纯数据构建，注入 faker
-├── models/                   Request/Response 类型契约（pydantic）
-├── utils/                    api_client / assert_utils / allure 工具 / env_config.py（多环境加载）
+├── ao/                       一个 Controller 一个 AO（纯 HTTP）；初始化只放 BaseAO，业务 AO 随需求添加
+├── services/                 业务编排：Factory 构造 → AO 发请求 → 硬断言（初始为空）
+├── data/factories/           纯数据构建，注入 faker（初始为空）
+├── models/                   Request/Response 类型契约（pydantic）；初始化只放通用基类与统一信封
+├── utils/                    api_client / assert_utils / allure 工具 / env_config.py（多环境加载）/ fake.py（Faker 封装）
 ├── constants/                endpoints 端点常量
 └── tests/
     ├── conftest.py           业务级 fixtures（登录态/跨用例共享）
@@ -86,7 +87,7 @@ autotest/
 
 - epic/feature/story 目录名与需求文档（requirements）同名对齐；Allure 的 Epic/Feature/Story 标签取自同名中文（纪律查 `autotest:pytest-api-autotest` 的 allure-rules reference）。
 - BDD 落位**就近原则**：feature 内流程放 `feature_*/scenario/features/*.feature` + `scenario/step_defs/*.py`，不集中放顶层 `tests/bdd/`（查 `autotest:pytest-bdd` 目录与命名约定）。
-- **初始化边界**：只落目录骨架、工具类（api_client / assert_utils / allure / env_config）、conftest 装配与 `tests/test_health.py`；`ao/`、`services/`、`data/factories/`、`models/` 保持空目录（`.gitkeep`），`constants/endpoints` 只登记 health，`tests/epic_<name>/` 随需求开发期用例才建——不落任何业务 AO/Service/用例。
+- **初始化边界**：只落目录骨架、工具类（api_client / assert_utils / allure / env_config / fake）、conftest 装配与 `tests/test_health.py`；`services/`、`data/factories/` 保持空目录（`.gitkeep`），`ao/`、`models/` 只放非业务基类（`base_ao.py` / `common.py`），业务 AO / Service / Model 不落，`constants/endpoints` 只登记 health，`tests/epic_<name>/` 随需求开发期用例才建——不落任何业务 AO/Service/用例。
 
 ## 四、conftest 装配要点
 
@@ -190,7 +191,7 @@ indent_size = 4
 
 ## Checklist
 
-- [ ] uv 管理：pyproject.toml + uv.lock 进 git（poetry/pip 存量项目已列迁移项，未固化旧形态）。
+- [ ] uv 管理：pyproject.toml + uv.lock 进 git（模板项目在渲染后首次 `uv sync` 生成 lock 并提交；poetry/pip 存量项目已列迁移项，未固化旧形态）。
 - [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / pydantic / pyyaml / faker / psycopg——无「按需补」注释残留。
 - [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/**scenario**/e2e）+ `requires` 门控标记 / --alluredir。
 - [ ] 目录骨架照抄：ao/services/data/factories/models/utils/constants/tests 全建。
