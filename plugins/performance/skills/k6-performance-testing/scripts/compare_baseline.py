@@ -29,6 +29,7 @@ DEFAULT_METRICS = [
 
 
 def load_metrics(path):
+    """读取 k6 summary JSON 的 metrics 对象；文件/结构异常抛 ValueError。"""
     try:
         with open(path, encoding="utf-8") as handle:
             data = json.load(handle)
@@ -42,6 +43,7 @@ def load_metrics(path):
 
 
 def read_value(metrics, name, stat):
+    """取某指标某统计量的数值；缺失或非数值返回 None。"""
     metric = metrics.get(name)
     if not isinstance(metric, dict):
         return None
@@ -64,6 +66,7 @@ def regression_pct(baseline, current, direction):
 
 
 def main(argv=None):
+    """比对 baseline / current 两份 k6 summary；超阈回归返回 1，否则 0。"""
     parser = argparse.ArgumentParser(description="Compare k6 summary exports for regressions.")
     parser.add_argument("baseline", help="baseline summary JSON")
     parser.add_argument("current", help="current summary JSON")

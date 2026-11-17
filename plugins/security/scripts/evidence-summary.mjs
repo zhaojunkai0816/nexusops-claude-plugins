@@ -21,13 +21,24 @@ const HELP = `用法: node scripts/evidence-summary.mjs <workspace> [--strict] [
 --strict：存在未升级的 claimed / 缺失原始引用 / 非法枚举时 exit 2。`
 
 const LEVELS = new Set(['observed', 'derived', 'inferred', 'claimed'])
-const SOURCES = new Set(['tool-output', 'request-replay', 'screenshot', 'db-record', 'operator-input', 'subagent-report'])
+const SOURCES = new Set([
+  'tool-output',
+  'request-replay',
+  'screenshot',
+  'db-record',
+  'operator-input',
+  'subagent-report',
+])
 const PATH_LIKE = /[\\/]|\.[a-z0-9]{2,6}$/i
 
 function splitRow(line) {
   const trimmed = line.trim()
   if (!trimmed.startsWith('|')) return null
-  const cells = trimmed.replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim())
+  const cells = trimmed
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim())
   if (cells.length < 8) return null
   return cells
 }
@@ -62,16 +73,34 @@ export function summarize(workspace) {
     if (!cells || isSeparator(cells)) continue
     if (!/^E\d{3,}$/i.test(cells[0])) continue
     const [evId, phase, operation, result, level, source, limitations, rawRef, support] = cells
-    const row = { ev_id: evId, phase, operation, result, level, source, limitations, raw_ref: rawRef, support }
+    const row = {
+      ev_id: evId,
+      phase,
+      operation,
+      result,
+      level,
+      source,
+      limitations,
+      raw_ref: rawRef,
+      support,
+    }
     rows.push(row)
     counts.total += 1
 
     if (!LEVELS.has(level)) {
-      issues.push({ ev_id: evId, kind: 'invalid_level', message: `非法等级 "${level}"（允许 observed/derived/inferred/claimed）` })
+      issues.push({
+        ev_id: evId,
+        kind: 'invalid_level',
+        message: `非法等级 "${level}"（允许 observed/derived/inferred/claimed）`,
+      })
     } else {
       counts[level] += 1
       if (level === 'claimed') {
-        issues.push({ ev_id: evId, kind: 'unverified_claim', message: 'claimed 未升级为 observed；报告前必须核实或明确标未核实' })
+        issues.push({
+          ev_id: evId,
+          kind: 'unverified_claim',
+          message: 'claimed 未升级为 observed；报告前必须核实或明确标未核实',
+        })
       }
     }
     if (!SOURCES.has(source)) {
@@ -83,16 +112,28 @@ export function summarize(workspace) {
       const target = isAbsolute(rawRef) ? rawRef : join(workspace, rawRef)
       try {
         if (!existsSync(target) || !statSync(target).isFile()) {
-          issues.push({ ev_id: evId, kind: 'raw_ref_not_found', message: `原始引用不存在: ${rawRef}` })
+          issues.push({
+            ev_id: evId,
+            kind: 'raw_ref_not_found',
+            message: `原始引用不存在: ${rawRef}`,
+          })
         }
       } catch {
-        issues.push({ ev_id: evId, kind: 'raw_ref_not_found', message: `原始引用不可读: ${rawRef}` })
+        issues.push({
+          ev_id: evId,
+          kind: 'raw_ref_not_found',
+          message: `原始引用不可读: ${rawRef}`,
+        })
       }
     }
   }
 
   if (counts.total === 0) {
-    issues.push({ ev_id: '-', kind: 'empty_ledger', message: '证据台账没有 E 开头的行；确认表格格式与 ev_id' })
+    issues.push({
+      ev_id: '-',
+      kind: 'empty_ledger',
+      message: '证据台账没有 E 开头的行；确认表格格式与 ev_id',
+    })
   }
 
   return {
@@ -128,7 +169,10 @@ export function renderHuman(summary) {
     for (const issue of summary.issues) {
       lines.push(`  - [${issue.ev_id}] ${issue.kind}: ${issue.message}`)
     }
-    lines.push('', '处理：claimed 必须亲自复现后另记 observed 证据并注明支撑 ID；缺失引用补落 runs/ 文件；inferred 在报告中标注。')
+    lines.push(
+      '',
+      '处理：claimed 必须亲自复现后另记 observed 证据并注明支撑 ID；缺失引用补落 runs/ 文件；inferred 在报告中标注。',
+    )
   }
   return lines.join('\n')
 }

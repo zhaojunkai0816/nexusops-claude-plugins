@@ -10,6 +10,7 @@
 
 退出码: 0 正常；2 目录不存在。
 """
+
 import re
 import sys
 from pathlib import Path
@@ -23,6 +24,7 @@ STOPWORDS = {"current_timestamp", "set", "select", "from", "where", "now", "each
 
 
 def main() -> int:
+    """扫描迁移文件提取表/列触点映射；返回进程退出码（目录缺失 2）。"""
     d = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/db/migration")
     if not d.is_dir():
         print(f"目录不存在: {d}", file=sys.stderr)

@@ -16,6 +16,7 @@ CLI 解析顺序：NEXUSOPS_RULES_BIN（env / project.local）→ PATH 的 nexus
 用法：python3 scripts/precommit-check.py
 退出码：0 全绿；1 任一检查失败（输出各自诊断）。
 """
+
 import os
 import subprocess
 import sys
@@ -81,6 +82,7 @@ def upgrade_hint(label: str, min_version: str) -> None:
 
 
 def main() -> int:
+    """依次跑清单 / docs 索引 / docs 规范 / 仓库自检；返回进程退出码（0 全绿 / 1 任一失败）。"""
     failed = []
     manifest = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "manifest-check.py")], cwd=ROOT)
     if manifest.returncode != 0:

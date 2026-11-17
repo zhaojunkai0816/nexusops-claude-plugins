@@ -160,14 +160,14 @@
 ### 组件样式默认 scoped，穿透用 :deep()
 - ❌ 改子组件/组件库样式就把 style 的 scoped 摘掉写全局，或用 `/deep/`、`>>>`（Vue 2 废弃语法）
 - ✅ `<style scoped>` + `:deep(.el-table__row)`；主题级定制走组件库 css 变量不硬覆盖
-- **为什么**：全局样式互相污染且难溯源；Vue 3 统一 `:deep()`，旧语法新版本不保证支持。硬编码色值陷阱另见 SKILL 正文第六节（lint 本 `V02`）。
+- **为什么**：全局样式互相污染且难溯源；Vue 3 统一 `:deep()`，旧语法新版本不保证支持。硬编码色值陷阱另见 SKILL 正文第六节（lint 本 `T02`，ts 栈跨框架规则 `ts-hardcoded-color-css`，`--stack vue` 自动并入）。
 
 ## 数据精度
 
 ### Snowflake ID 禁 `Number()`
 - ❌ `Number(id)` / `parseInt(id)`（19 位丢精度）
 - ✅ id 类型 `string | number`，直接当字符串用
-- **为什么**：超 `2^53`，`Number()` 截断成错误值。后端 Long 已 String 序列化，前端直接当字符串。lint 规则本：`hooks/scripts/lint.py::rule_v01`（`vue-snowflake-number`，B 红线档）。
+- **为什么**：超 `2^53`，`Number()` 截断成错误值。后端 Long 已 String 序列化，前端直接当字符串。lint 规则本：`ts-snowflake-number`（`T01`，ts 栈跨框架规则，B 红线档，`--stack vue` 自动并入）。
 
 ## 测试
 

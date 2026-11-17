@@ -22,7 +22,6 @@
 from __future__ import annotations
 
 import argparse
-import datetime as _dt
 import hashlib
 import json
 import os
@@ -80,6 +79,7 @@ class ScaffoldError(Exception):
 # --------------------------------------------------------------------------- #
 # 基础工具
 # --------------------------------------------------------------------------- #
+
 
 def _say(msg: str = "") -> None:
     print(msg)
@@ -150,11 +150,7 @@ def _read_project_local(start: Path) -> dict[str, str]:
             env = (data.get("nexusops") or {}).get("env") if isinstance(data, dict) else None
             if not isinstance(env, dict):
                 return {}
-            return {
-                str(key): str(value)
-                for key, value in env.items()
-                if isinstance(value, (str, int, float, bool))
-            }
+            return {str(key): str(value) for key, value in env.items() if isinstance(value, (str, int, float, bool))}
         legacy = base / "project.local"
         if legacy.is_file():
             values: dict[str, str] = {}
@@ -211,6 +207,7 @@ def _safe_extract(archive: Path, dest: Path) -> Path:
 # 模板源
 # --------------------------------------------------------------------------- #
 
+
 def _load_sources_config() -> dict:
     if not DEFAULT_SOURCES.is_file():
         return {}
@@ -218,8 +215,9 @@ def _load_sources_config() -> dict:
     return data.get("sources") or {}
 
 
-def _resolve_source(explicit: str | None, ref: str | None, sha256: str | None,
-                    kind: str = "any", cwd: Path | None = None) -> tuple[Path, dict]:
+def _resolve_source(
+    explicit: str | None, ref: str | None, sha256: str | None, kind: str = "any", cwd: Path | None = None
+) -> tuple[Path, dict]:
     """解析模板源，返回 (模板根目录, source_meta)。
 
     优先级：--source > 环境变量 > project.local.yaml 的 REPO_* > 插件 sources 配置。
@@ -314,6 +312,7 @@ def _source_kind(root: Path, data: dict) -> str:
 # 变量解析
 # --------------------------------------------------------------------------- #
 
+
 def _declared_vars(meta: dict, scope: dict | None = None) -> dict:
     declared: dict = {}
     for source in (meta.get("vars") or {}, (scope or {}).get("vars") or {}):
@@ -355,8 +354,7 @@ def _item_vars(meta: dict, selected: list[tuple[str, dict]]) -> dict:
     return merged
 
 
-def _resolve_variables(meta: dict, scope: dict | None, provided: dict,
-                       baseline: dict) -> dict:
+def _resolve_variables(meta: dict, scope: dict | None, provided: dict, baseline: dict) -> dict:
     declared = _declared_vars(meta, scope)
     allowed = set(declared) | set((meta.get("derived") or {})) | set(baseline)
 
@@ -387,14 +385,12 @@ def _resolve_variables(meta: dict, scope: dict | None, provided: dict,
     # 3) 派生变量（支持派生依赖，做定点迭代）
     derived = dict(DEFAULT_DERIVED)
     for key, rule in (meta.get("derived") or {}).items():
-        derived[key] = (rule if isinstance(rule, tuple) else _parse_derived_rule(rule))
+        derived[key] = rule if isinstance(rule, tuple) else _parse_derived_rule(rule)
     for key, spec in declared.items():
         if key not in values and spec.get("derive"):
             derived[key] = _parse_derived_rule(str(spec["derive"]))
 
-    explicit = set(meta.get("derived") or {}) | {
-        key for key, spec in declared.items() if spec.get("derive")
-    }
+    explicit = set(meta.get("derived") or {}) | {key for key, spec in declared.items() if spec.get("derive")}
     pending = dict(derived)
     for _ in range(len(pending) + 2):
         progressed = False
@@ -437,8 +433,7 @@ def _resolve_variables(meta: dict, scope: dict | None, provided: dict,
                     changed = True
         if not changed:
             break
-    unresolved = [key for key, value in values.items()
-                  if isinstance(value, str) and "{{" in value]
+    unresolved = [key for key, value in values.items() if isinstance(value, str) and "{{" in value]
     if unresolved:
         raise ScaffoldError("变量值仍含未解析占位符：" + ", ".join(sorted(unresolved)))
 
@@ -480,6 +475,7 @@ def _check_unused(meta: dict, scope: dict | None, template_root: Path, used: set
 # --------------------------------------------------------------------------- #
 # 渲染
 # --------------------------------------------------------------------------- #
+
 
 def _iter_template_files(root: Path):
     for path in sorted(root.rglob("*")):
@@ -590,8 +586,9 @@ def _load_baseline(meta: dict, stack_meta: dict | None, source_root: Path) -> di
     return baseline
 
 
-def _select_parts(meta: dict, stack: str | None, parts: list[str] | None,
-                  items: list[str] | None) -> tuple[dict, dict, dict]:
+def _select_parts(
+    meta: dict, stack: str | None, parts: list[str] | None, items: list[str] | None
+) -> tuple[dict, dict, dict]:
     """返回 (kind, stack_meta, [(item_id, definition)])。"""
     kind = _source_kind(Path("."), meta)
     if kind == "project":
@@ -624,13 +621,12 @@ def _select_parts(meta: dict, stack: str | None, parts: list[str] | None,
 
 
 def cmd_render(args) -> int:
+    """渲染模板部件到目标目录（支持 dry-run / manifest 开关）；返回进程退出码。"""
     cwd = Path.cwd()
     kind_hint = "project" if args.stack else ("collection" if args.item else "any")
-    source_root, source_meta = _resolve_source(args.source, args.ref, args.sha256,
-                                                kind=kind_hint, cwd=cwd)
+    source_root, source_meta = _resolve_source(args.source, args.ref, args.sha256, kind=kind_hint, cwd=cwd)
     meta = _load_yaml(source_root / "template.yaml")
-    kind, stack_meta, selected = _select_parts(
-        meta, args.stack, _split_parts(args.parts), args.item)
+    kind, stack_meta, selected = _select_parts(meta, args.stack, _split_parts(args.parts), args.item)
     merged_meta = dict(meta)
     merged_meta["vars"] = {**(meta.get("vars") or {}), **_item_vars(meta, selected)}
 
@@ -654,7 +650,6 @@ def cmd_render(args) -> int:
     temp = Path(tempfile.mkdtemp(prefix="nexusops-scaffold-"))
     rendered_files: dict[str, str] = {}
     file_owner: dict[str, str] = {}
-    replacements: dict[str, str] = {}
     try:
         for item_id, definition in selected:
             src = (source_root / str(definition.get("path") or "")).resolve()
@@ -724,8 +719,11 @@ def _resolve_scope(meta: dict, definition: dict, values: dict) -> dict:
         elif spec.get("required"):
             raise ScaffoldError(f"条目缺少必填变量：{key}")
     return {
-        key: (_substitute(resolved[key], resolved)
-              if isinstance(resolved[key], str) and "{{" in resolved[key] else resolved[key])
+        key: (
+            _substitute(resolved[key], resolved)
+            if isinstance(resolved[key], str) and "{{" in resolved[key]
+            else resolved[key]
+        )
         for key in extras
     }
 
@@ -734,8 +732,8 @@ def _resolve_scope(meta: dict, definition: dict, values: dict) -> dict:
 # manifest / diff / update
 # --------------------------------------------------------------------------- #
 
-def _write_manifest(out: Path, kind: str, source_meta: dict, values: dict,
-                    file_owner: dict) -> None:
+
+def _write_manifest(out: Path, kind: str, source_meta: dict, values: dict, file_owner: dict) -> None:
     path = out / MANIFEST
     data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     data.setdefault("schema", 1)
@@ -755,8 +753,7 @@ def _write_manifest(out: Path, kind: str, source_meta: dict, values: dict,
             "item": owner,
             "sha256": _sha256_file(out / rel),
         }
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def _load_manifest(directory: Path) -> dict:
@@ -776,8 +773,9 @@ def _load_manifest(directory: Path) -> dict:
     return data
 
 
-def _render_item_to_temp(source_root: Path, item_id: str, item_definition: dict,
-                         values: dict, baseline: dict, meta: dict) -> tuple[Path, dict]:
+def _render_item_to_temp(
+    source_root: Path, item_id: str, item_definition: dict, values: dict, baseline: dict, meta: dict
+) -> tuple[Path, dict]:
     temp = Path(tempfile.mkdtemp(prefix="nexusops-scaffold-diff-"))
     src = (source_root / str(item_definition.get("path") or "")).resolve()
     if not src.is_dir():
@@ -818,8 +816,11 @@ def _diff_or_update(args, apply: bool) -> int:
     recorded = (manifest.get("sources") or {}).get(source_key) or {}
     explicit = args.source or recorded.get("path") or recorded.get("url") or None
     source_root, source_meta = _resolve_source(
-        explicit, recorded.get("ref") or None, recorded.get("sha256") or None,
-        kind="any", cwd=directory,
+        explicit,
+        recorded.get("ref") or None,
+        recorded.get("sha256") or None,
+        kind="any",
+        cwd=directory,
     )
     meta = _load_yaml(source_root / "template.yaml")
     definition, stack_meta = _find_item(meta, args.item)
@@ -828,8 +829,7 @@ def _diff_or_update(args, apply: bool) -> int:
 
     baseline = _load_baseline(meta, stack_meta, source_root)
     values = {key: str(value) for key, value in (manifest.get("vars") or {}).items()}
-    temp, new_files = _render_item_to_temp(source_root, args.item, definition, values,
-                                           baseline, meta)
+    temp, new_files = _render_item_to_temp(source_root, args.item, definition, values, baseline, meta)
     try:
         residuals = _scan_residuals(temp)
         if residuals:
@@ -847,7 +847,7 @@ def _diff_or_update(args, apply: bool) -> int:
             else:
                 statuses[rel] = "unchanged"
         for rel in sorted(set((manifest.get("files") or {})) - set(new_files)):
-            if (manifest["files"][rel].get("item") == args.item):
+            if manifest["files"][rel].get("item") == args.item:
                 statuses[rel] = "removed-upstream"
 
         if not apply or args.json:
@@ -899,10 +899,12 @@ def _diff_or_update(args, apply: bool) -> int:
 
 
 def cmd_diff(args) -> int:
+    """对比条目新版本与项目现状（只报告差异，不落盘）。"""
     return _diff_or_update(args, apply=False)
 
 
 def cmd_update(args) -> int:
+    """只覆盖项目未改动的文件（--prune 时删除上游已移除且项目未改的文件）。"""
     return _diff_or_update(args, apply=True)
 
 
@@ -910,16 +912,23 @@ def cmd_update(args) -> int:
 # list / info / verify
 # --------------------------------------------------------------------------- #
 
+
 def cmd_list(args) -> int:
+    """列出模板源可用的 stack / 条目（--json 输出结构化清单）。"""
     source_root, _ = _resolve_source(args.source, None, None, kind="any", cwd=Path.cwd())
     meta = _load_yaml(source_root / "template.yaml")
     kind = _source_kind(source_root, meta)
     if args.json:
         if kind == "project":
-            _json_out({"kind": kind, "stacks": {
-                name: sorted((spec.get("parts") or {}).keys())
-                for name, spec in (meta.get("stacks") or {}).items()
-            }})
+            _json_out(
+                {
+                    "kind": kind,
+                    "stacks": {
+                        name: sorted((spec.get("parts") or {}).keys())
+                        for name, spec in (meta.get("stacks") or {}).items()
+                    },
+                }
+            )
         else:
             _json_out({"kind": kind, "items": sorted((meta.get("items") or {}).keys())})
         return 0
@@ -934,6 +943,7 @@ def cmd_list(args) -> int:
 
 
 def cmd_info(args) -> int:
+    """查看指定 stack / 条目的完整定义（--json 输出结构化详情）。"""
     source_root, _ = _resolve_source(args.source, None, None, kind="any", cwd=Path.cwd())
     meta = _load_yaml(source_root / "template.yaml")
     kind = _source_kind(source_root, meta)
@@ -942,14 +952,18 @@ def cmd_info(args) -> int:
         spec = (meta.get("stacks") or {}).get(stack)
         if spec is None:
             raise ScaffoldError(f"未知 stack：{stack}")
-        payload = {"kind": kind, "stack": stack, "parts": spec.get("parts") or {},
-                   "vars": meta.get("vars") or {}, "baseline": spec.get("baseline", "")}
+        payload = {
+            "kind": kind,
+            "stack": stack,
+            "parts": spec.get("parts") or {},
+            "vars": meta.get("vars") or {},
+            "baseline": spec.get("baseline", ""),
+        }
     else:
         item = (meta.get("items") or {}).get(args.target)
         if item is None:
             raise ScaffoldError(f"未知条目：{args.target}")
-        payload = {"kind": kind, "item": args.target, "definition": item,
-                   "vars": meta.get("vars") or {}}
+        payload = {"kind": kind, "item": args.target, "definition": item, "vars": meta.get("vars") or {}}
     if args.json:
         _json_out(payload)
     else:
@@ -958,6 +972,7 @@ def cmd_info(args) -> int:
 
 
 def cmd_verify(args) -> int:
+    """校验目标目录：残留占位符扫描 + 可选冒烟检查；全绿 0，失败 5。"""
     directory = Path(_normalize_path(args.dir)).expanduser()
     if not directory.is_dir():
         raise ScaffoldError(f"目录不存在：{directory}")
@@ -968,8 +983,7 @@ def cmd_verify(args) -> int:
         ok = False
         results.append({"check": "residual-placeholders", "ok": False, "hits": residuals})
     if args.stack or args.item:
-        source_root, _ = _resolve_source(args.source, None, None, kind="any",
-                                          cwd=directory)
+        source_root, _ = _resolve_source(args.source, None, None, kind="any", cwd=directory)
         meta = _load_yaml(source_root / "template.yaml")
         parts = args.item if args.stack else None
         items = args.item if not args.stack else None
@@ -985,17 +999,23 @@ def cmd_verify(args) -> int:
             for command in definition.get("smoke") or []:
                 rendered = []
                 for part in command:
-                    text = (str(part).replace("{out}", str(directory))
-                            .replace("{source}", str(source_root)))
+                    text = str(part).replace("{out}", str(directory)).replace("{source}", str(source_root))
                     if "{{" in text and manifest_vars:
                         text = _substitute(text, manifest_vars)
                     rendered.append(text)
                 proc = subprocess.run(rendered, cwd=directory, capture_output=True, text=True)
                 passed = proc.returncode == 0
                 ok = ok and passed
-                results.append({"check": "smoke", "item": item_id, "ok": passed,
-                                "command": rendered, "returncode": proc.returncode,
-                                "stderr": proc.stderr[-2000:]})
+                results.append(
+                    {
+                        "check": "smoke",
+                        "item": item_id,
+                        "ok": passed,
+                        "command": rendered,
+                        "returncode": proc.returncode,
+                        "stderr": proc.stderr[-2000:],
+                    }
+                )
     if args.json:
         _json_out({"ok": ok, "results": results})
     else:
@@ -1015,7 +1035,9 @@ def cmd_verify(args) -> int:
 # CLI
 # --------------------------------------------------------------------------- #
 
+
 def build_parser() -> argparse.ArgumentParser:
+    """构建 argparse 解析器（list / info / render / verify / diff / update 子命令）。"""
     parser = argparse.ArgumentParser(prog="scaffold.py", description="NexusOps 模板渲染 CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1057,8 +1079,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_verify.add_argument("--json", action="store_true")
     p_verify.set_defaults(func=cmd_verify)
 
-    for name, func, text in (("diff", cmd_diff, "对比条目新版本与项目现状"),
-                             ("update", cmd_update, "只覆盖未改动文件")):
+    for name, func, text in (
+        ("diff", cmd_diff, "对比条目新版本与项目现状"),
+        ("update", cmd_update, "只覆盖未改动文件"),
+    ):
         p = sub.add_parser(name, help=text)
         add_source(p)
         p.add_argument("--item", required=True)
@@ -1072,6 +1096,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """命令行入口：解析参数并分派子命令；ScaffoldError 转 stderr 与错误码。"""
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

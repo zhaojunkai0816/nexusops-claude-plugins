@@ -57,7 +57,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 
 - `vite.config.ts`：react 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
-- **语义 token 层（必配）**：`src/styles/tokens.css` 用 Tailwind 4 `@theme` 定义语义色/间距（`--color-primary-*` / `--color-fg` / `--color-bg` / `--color-border` / `--spacing-*`）；组件只用 `bg-primary` / `text-fg` / `border-line` 等语义类，禁原生色阶 / 任意值色 / 硬编码 hex（lint R01/R02/R03 B 档）。
+- **语义 token 层（必配）**：`src/styles/tokens.css` 用 Tailwind 4 `@theme` 定义语义色/间距（`--color-primary-*` / `--color-fg` / `--color-bg` / `--color-border` / `--spacing-*`）；组件只用 `bg-primary` / `text-fg` / `border-line` 等语义类，禁原生色阶 / 任意值色 / 硬编码 hex（lint R01 + T02/T03 B 档，T02/T03 为 ts 栈跨框架规则 `--stack react` 自动并入）。
 - **`project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库；读取用 `nexusops-rules config rules.css_prefix`）**：`css_prefix: <命名空间>`——scoped css 类前缀，lint R07 B 档校验，缺失即拦（旧 `.claude/react.yaml` 迁移期回退）。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
 - **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。

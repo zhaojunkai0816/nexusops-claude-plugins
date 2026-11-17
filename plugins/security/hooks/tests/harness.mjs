@@ -14,10 +14,15 @@ export function freshLogDir() {
   return mkdtempSync(join(tmpdir(), 'hook-log-test-'))
 }
 
-/** 以 stdin JSON 喂子进程跑 hook 脚本，返回 {code, stdout, stderr}。
- * 未显式给 GUARDIAN_LOG_DIR/GUARDIAN_LOG 时自动注入独立临时日志目录——任何用例都不写真仓库。 */
+/**
+ * 以 stdin JSON 喂子进程跑 hook 脚本，返回 {code, stdout, stderr}。
+ * 未显式给 GUARDIAN_LOG_DIR/GUARDIAN_LOG 时自动注入独立临时日志目录——任何用例都不写真仓库。
+ */
 export function runHook(script, args, payload, env = {}) {
-  const base = env.GUARDIAN_LOG_DIR || env.GUARDIAN_LOG ? {} : { GUARDIAN_LOG_DIR: mkdtempSync(join(tmpdir(), 'hook-run-')) }
+  const base =
+    env.GUARDIAN_LOG_DIR || env.GUARDIAN_LOG
+      ? {}
+      : { GUARDIAN_LOG_DIR: mkdtempSync(join(tmpdir(), 'hook-run-')) }
   const r = spawnSync(process.execPath, [script, ...args], {
     input: typeof payload === 'string' ? payload : JSON.stringify(payload),
     encoding: 'utf8',
@@ -44,6 +49,10 @@ export function watch(dir) {
 }
 export function assertNoEngineErrors() {
   for (const dir of watched) {
-    strictEqual(errLines(dir), 0, `errors.jsonl 在 ${dir} 有新增——fail-open 吞掉的异常留痕，应修实现而非放松该检查`)
+    strictEqual(
+      errLines(dir),
+      0,
+      `errors.jsonl 在 ${dir} 有新增——fail-open 吞掉的异常留痕，应修实现而非放松该检查`,
+    )
   }
 }

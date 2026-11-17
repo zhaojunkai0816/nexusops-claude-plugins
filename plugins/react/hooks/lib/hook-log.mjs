@@ -4,7 +4,14 @@
 // mask 归一化（落盘前脱敏）、size 轮转（>5MB 原子改名 .1 保留 1 代）、开关与目录重定向。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
 // GUARDIAN_LOG=off 全关。日志目录 gitignore，落盘文本一律先 mask（防凭据/路径泄漏）。
-import { appendFileSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 
 const ROTATE_BYTES = 5 * 1024 * 1024
@@ -37,10 +44,7 @@ export function mask(text, cap = 500) {
  */
 export function rootDirOf(payload) {
   return (
-    payload?.cwd ||
-    process.env.CLAUDE_PROJECT_DIR ||
-    process.env.ZCODE_PROJECT_DIR ||
-    process.cwd()
+    payload?.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
   )
 }
 
@@ -55,7 +59,11 @@ export function resolveLogDir(rootDir) {
 }
 
 function logEnabled() {
-  return String(process.env.GUARDIAN_LOG || 'on').trim().toLowerCase() !== 'off'
+  return (
+    String(process.env.GUARDIAN_LOG || 'on')
+      .trim()
+      .toLowerCase() !== 'off'
+  )
 }
 
 /** 本地可读时间 YYYY-MM-DD HH:mm:ss（本地时区；同格式字典序仍可排序）。 */

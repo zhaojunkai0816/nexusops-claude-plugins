@@ -25,7 +25,9 @@ def _write(path: Path, content: str) -> None:
 
 
 def make_project_template(root: Path) -> Path:
-    _write(root / "template.yaml", """schema: 1
+    _write(
+        root / "template.yaml",
+        """schema: 1
 kind: project
 vars:
   project_name:
@@ -51,19 +53,27 @@ stacks:
         managed: false
         smoke:
           - ["python3", "-c", "print('ok')"]
-""")
+""",
+    )
     _write(root / "baseline.yaml", "spring_boot_version: 4.1.2\njava_major: 25\n")
-    _write(root / "files" / "pom.xml",
-           "<artifactId>{{artifact_id}}</artifactId>\n<version>{{spring_boot_version}}</version>\n")
-    _write(root / "files" / "{{module_prefix}}-common" / "pom.xml",
-           "<artifactId>{{module_prefix}}-common</artifactId>\n")
-    _write(root / "files" / "src" / "main" / "java" / "{{package_path}}" / "App.java",
-           "package {{java_package}};\npublic class {{class_prefix}}Application {}\n")
+    _write(
+        root / "files" / "pom.xml",
+        "<artifactId>{{artifact_id}}</artifactId>\n<version>{{spring_boot_version}}</version>\n",
+    )
+    _write(
+        root / "files" / "{{module_prefix}}-common" / "pom.xml", "<artifactId>{{module_prefix}}-common</artifactId>\n"
+    )
+    _write(
+        root / "files" / "src" / "main" / "java" / "{{package_path}}" / "App.java",
+        "package {{java_package}};\npublic class {{class_prefix}}Application {}\n",
+    )
     return root
 
 
 def make_collection_template(root: Path) -> Path:
-    _write(root / "template.yaml", """schema: 1
+    _write(
+        root / "template.yaml",
+        """schema: 1
 kind: collection
 vars:
   project_name:
@@ -81,13 +91,16 @@ items:
     managed: true
     smoke:
       - ["python3", "-c", "print('ok')"]
-""")
+""",
+    )
     _write(root / "docker" / "files" / "Dockerfile", "FROM eclipse-temurin:{{java_major}}-jre\n")
     _write(root / "docker" / "files" / "deploy" / "app.env", "APP={{app_name}}\n")
     return root
 
 
 class ScaffoldRenderTest(unittest.TestCase):
+    """项目模板渲染：部件选择 / 变量替换 / manifest 与 dry-run 行为。"""
+
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="scaffold-test-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -95,11 +108,22 @@ class ScaffoldRenderTest(unittest.TestCase):
         self.out = self.tmp / "out"
 
     def render(self, *extra: str) -> int:
-        return scaffold.main([
-            "render", "--source", str(self.template), "--stack", "java",
-            "--parts", "backend", "--project-name", "order-service",
-            "--out", str(self.out), *extra,
-        ])
+        return scaffold.main(
+            [
+                "render",
+                "--source",
+                str(self.template),
+                "--stack",
+                "java",
+                "--parts",
+                "backend",
+                "--project-name",
+                "order-service",
+                "--out",
+                str(self.out),
+                *extra,
+            ]
+        )
 
     def test_render_project(self) -> None:
         self.assertEqual(0, self.render())
@@ -121,10 +145,19 @@ class ScaffoldRenderTest(unittest.TestCase):
         self.assertFalse(self.out.exists())
 
     def test_missing_required_var(self) -> None:
-        code = scaffold.main([
-            "render", "--source", str(self.template), "--stack", "java",
-            "--parts", "backend", "--out", str(self.out),
-        ])
+        code = scaffold.main(
+            [
+                "render",
+                "--source",
+                str(self.template),
+                "--stack",
+                "java",
+                "--parts",
+                "backend",
+                "--out",
+                str(self.out),
+            ]
+        )
         self.assertEqual(2, code)
 
     def test_unknown_var_rejected(self) -> None:
@@ -151,11 +184,24 @@ class ScaffoldRenderTest(unittest.TestCase):
     def test_add_collection_item_to_existing_project(self) -> None:
         self.assertEqual(0, self.render())
         lib = make_collection_template(self.tmp / "lib")
-        self.assertEqual(0, scaffold.main([
-            "render", "--source", str(lib), "--item", "docker-java",
-            "--project-name", "order-service", "--set", "java_major=25",
-            "--out", str(self.out),
-        ]))
+        self.assertEqual(
+            0,
+            scaffold.main(
+                [
+                    "render",
+                    "--source",
+                    str(lib),
+                    "--item",
+                    "docker-java",
+                    "--project-name",
+                    "order-service",
+                    "--set",
+                    "java_major=25",
+                    "--out",
+                    str(self.out),
+                ]
+            ),
+        )
         manifest = json.loads((self.out / ".scaffold.json").read_text())
         self.assertEqual({"project", "templates"}, set(manifest["sources"]))
         self.assertTrue((self.out / "deploy" / "Dockerfile").is_file())
@@ -163,20 +209,42 @@ class ScaffoldRenderTest(unittest.TestCase):
 
     def test_update_rejects_unmanaged(self) -> None:
         self.assertEqual(0, self.render())
-        self.assertEqual(2, scaffold.main([
-            "update", "--item", "java:backend", "--dir", str(self.out),
-            "--source", str(self.template),
-        ]))
+        self.assertEqual(
+            2,
+            scaffold.main(
+                [
+                    "update",
+                    "--item",
+                    "java:backend",
+                    "--dir",
+                    str(self.out),
+                    "--source",
+                    str(self.template),
+                ]
+            ),
+        )
 
     def test_update_requires_manifest(self) -> None:
         self.out.mkdir(parents=True)
-        self.assertEqual(2, scaffold.main([
-            "update", "--item", "java:backend", "--dir", str(self.out),
-            "--source", str(self.template),
-        ]))
+        self.assertEqual(
+            2,
+            scaffold.main(
+                [
+                    "update",
+                    "--item",
+                    "java:backend",
+                    "--dir",
+                    str(self.out),
+                    "--source",
+                    str(self.template),
+                ]
+            ),
+        )
 
 
 class ScaffoldCollectionTest(unittest.TestCase):
+    """收录库条目渲染与 diff/update 行为。"""
+
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="scaffold-collection-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -184,11 +252,21 @@ class ScaffoldCollectionTest(unittest.TestCase):
         self.out = self.tmp / "project"
 
     def render(self) -> int:
-        return scaffold.main([
-            "render", "--source", str(self.template), "--item", "docker-java",
-            "--project-name", "order-service", "--set", "java_major=25",
-            "--out", str(self.out),
-        ])
+        return scaffold.main(
+            [
+                "render",
+                "--source",
+                str(self.template),
+                "--item",
+                "docker-java",
+                "--project-name",
+                "order-service",
+                "--set",
+                "java_major=25",
+                "--out",
+                str(self.out),
+            ]
+        )
 
     def test_render_item(self) -> None:
         self.assertEqual(0, self.render())
@@ -201,25 +279,43 @@ class ScaffoldCollectionTest(unittest.TestCase):
         self.assertEqual(0, self.render())
         dockerfile = self.out / "deploy" / "Dockerfile"
         env = self.out / "deploy" / "deploy" / "app.env"
-        _write(self.template / "docker" / "files" / "Dockerfile",
-               "FROM eclipse-temurin:{{java_major}}-jre\n# v2\n")
+        _write(self.template / "docker" / "files" / "Dockerfile", "FROM eclipse-temurin:{{java_major}}-jre\n# v2\n")
         env.write_text("APP=local-change\n", encoding="utf-8")
-        self.assertEqual(0, scaffold.main([
-            "diff", "--item", "docker-java", "--dir", str(self.out),
-            "--source", str(self.template), "--json",
-        ]))
-        self.assertEqual(0, scaffold.main([
-            "update", "--item", "docker-java", "--dir", str(self.out),
-            "--source", str(self.template),
-        ]))
+        self.assertEqual(
+            0,
+            scaffold.main(
+                [
+                    "diff",
+                    "--item",
+                    "docker-java",
+                    "--dir",
+                    str(self.out),
+                    "--source",
+                    str(self.template),
+                    "--json",
+                ]
+            ),
+        )
+        self.assertEqual(
+            0,
+            scaffold.main(
+                [
+                    "update",
+                    "--item",
+                    "docker-java",
+                    "--dir",
+                    str(self.out),
+                    "--source",
+                    str(self.template),
+                ]
+            ),
+        )
         self.assertIn("# v2", dockerfile.read_text())
         self.assertEqual("APP=local-change\n", env.read_text())
         manifest = json.loads((self.out / ".scaffold.json").read_text())
-        self.assertEqual(scaffold._sha256_file(dockerfile),
-                         manifest["files"]["deploy/Dockerfile"]["sha256"])
+        self.assertEqual(scaffold._sha256_file(dockerfile), manifest["files"]["deploy/Dockerfile"]["sha256"])
         # 项目改过的文件不覆盖，manifest 保留旧 hash
-        self.assertNotEqual(scaffold._sha256_file(env),
-                            manifest["files"]["deploy/deploy/app.env"]["sha256"])
+        self.assertNotEqual(scaffold._sha256_file(env), manifest["files"]["deploy/deploy/app.env"]["sha256"])
 
     def test_conflict_same_path(self) -> None:
         meta = {
@@ -232,11 +328,19 @@ class ScaffoldCollectionTest(unittest.TestCase):
         _write(self.tmp / "conflict" / "template.yaml", scaffold.yaml.safe_dump(meta))
         _write(self.tmp / "conflict" / "a" / "x.txt", "a\n")
         _write(self.tmp / "conflict" / "b" / "x.txt", "b\n")
-        code = scaffold.main([
-            "render", "--source", str(self.tmp / "conflict"),
-            "--item", "a", "--item", "b",
-            "--out", str(self.tmp / "conflict-out"),
-        ])
+        code = scaffold.main(
+            [
+                "render",
+                "--source",
+                str(self.tmp / "conflict"),
+                "--item",
+                "a",
+                "--item",
+                "b",
+                "--out",
+                str(self.tmp / "conflict-out"),
+            ]
+        )
         self.assertEqual(2, code)
 
 

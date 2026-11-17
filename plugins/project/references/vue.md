@@ -58,7 +58,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 - `vite.config.ts`：vue 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **element-plus 按需自动导入**：`unplugin-auto-import` + `unplugin-vue-components`（`ElementPlusResolver`）——模板组件/ElMessage 等 API 免手动 import；样式随组件按需注入。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 element-plus 共存注意样式优先级（冲突时 `@layer` 归位，不全局覆盖组件库类）。
-- **语义 token 层（必配）**：`src/styles/tokens.css` 用 Tailwind 4 `@theme` 定义语义色/间距；组件只用语义类，禁原生色阶 / 任意值色 / 硬编码 hex（lint V02 B 档）。
+- **语义 token 层（必配）**：`src/styles/tokens.css` 用 Tailwind 4 `@theme` 定义语义色/间距；组件只用语义类，禁原生色阶 / 任意值色 / 硬编码 hex（lint T02 B 档，ts 栈跨框架规则 `--stack vue` 自动并入）。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
 - **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。

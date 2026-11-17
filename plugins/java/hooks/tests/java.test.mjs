@@ -27,14 +27,23 @@ const payload = (file, extra = {}) => ({
 })
 
 test('post 红线：Claude 侧 exit 2 + stderr 带规则 ID', () => {
-  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'J01' })
+  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    STUB_RULE_ID: 'J01',
+  })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('J01'), r.stderr)
   ok(r.stderr.includes('红线'), r.stderr)
   strictEqual(r.stdout, '')
 })
 test('post 红线：ZCode 侧 exit 0 + additionalContext', () => {
-  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'J01', ZCODE_PLUGIN_ID: 'test' })
+  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    STUB_RULE_ID: 'J01',
+    ZCODE_PLUGIN_ID: 'test',
+  })
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
   strictEqual(out.hookSpecificOutput.hookEventName, 'PostToolUse')
@@ -54,12 +63,20 @@ test('测试伴随提醒：实现文件首编提示、TTL 内不重复', () => {
   const env = { ...BIN, STUB_RULES: 'empty' }
   const sid = `sid-${Date.now()}-companion`
   const first = runHook(ADAPTER, ['post'], payload('src/Demo.java', { session_id: sid }), env)
-  ok(JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'), first.stdout)
+  ok(
+    JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'),
+    first.stdout,
+  )
   const second = runHook(ADAPTER, ['post'], payload('src/Demo2.java', { session_id: sid }), env)
   strictEqual(second.stdout, '', '同会话 TTL 内不应重复提醒')
 })
 test('无 file_path 静默放行', () => {
-  const r = runHook(ADAPTER, ['post'], { hook_event_name: 'PostToolUse', cwd: process.cwd(), tool_input: {} }, BIN)
+  const r = runHook(
+    ADAPTER,
+    ['post'],
+    { hook_event_name: 'PostToolUse', cwd: process.cwd(), tool_input: {} },
+    BIN,
+  )
   strictEqual(r.code, 0)
   strictEqual(r.stdout, '')
 })
@@ -70,7 +87,11 @@ test('基础设施异常 open 档：静默 exit 0', () => {
   strictEqual(r.stdout, '')
 })
 test('基础设施异常 strict 档：exit 2 + 明确原因', () => {
-  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'crash', JAVA_LINT_FAILURE_MODE: 'strict' })
+  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), {
+    ...BIN,
+    STUB_RULES: 'crash',
+    JAVA_LINT_FAILURE_MODE: 'strict',
+  })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('strict'), r.stderr)
 })
@@ -80,28 +101,52 @@ test('CLI 输出损坏按基础设施异常处理（open 静默）', () => {
   strictEqual(r.stdout, '')
 })
 test('stop 红线：decision block JSON', () => {
-  const r = runHook(ADAPTER, ['stop'], { hook_event_name: 'Stop', cwd: process.cwd() }, { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'J02' })
+  const r = runHook(
+    ADAPTER,
+    ['stop'],
+    { hook_event_name: 'Stop', cwd: process.cwd() },
+    { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'J02' },
+  )
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
   strictEqual(out.decision, 'block')
   ok(out.reason.includes('J02'), out.reason)
 })
 test('stop 干净与 stop_hook_active：均静默', () => {
-  const clean = runHook(ADAPTER, ['stop'], { hook_event_name: 'Stop', cwd: process.cwd() }, { ...BIN, STUB_RULES: 'empty' })
+  const clean = runHook(
+    ADAPTER,
+    ['stop'],
+    { hook_event_name: 'Stop', cwd: process.cwd() },
+    { ...BIN, STUB_RULES: 'empty' },
+  )
   strictEqual(clean.stdout, '')
-  const active = runHook(ADAPTER, ['stop'], { hook_event_name: 'Stop', stop_hook_active: true, cwd: process.cwd() }, { ...BIN, STUB_RULES: 'crash' })
+  const active = runHook(
+    ADAPTER,
+    ['stop'],
+    { hook_event_name: 'Stop', stop_hook_active: true, cwd: process.cwd() },
+    { ...BIN, STUB_RULES: 'crash' },
+  )
   strictEqual(active.code, 0)
   strictEqual(active.stdout, '')
 })
 test('观测留痕：决策点写 hooks.jsonl（GUARDIAN_LOG=off 可关）', () => {
   const dir = setup()
-  runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'red', GUARDIAN_LOG_DIR: dir })
+  runHook(ADAPTER, ['post'], payload('src/A.java'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    GUARDIAN_LOG_DIR: dir,
+  })
   const line = JSON.parse(readFileSync(join(dir, 'hooks.jsonl'), 'utf8').trim().split('\n').pop())
   strictEqual(line.plugin, 'java')
   strictEqual(line.hook, 'lint-post')
   strictEqual(line.action, 'red')
   ok(line.rules.includes('X01'), JSON.stringify(line))
   const offDir = setup()
-  runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'red', GUARDIAN_LOG_DIR: offDir, GUARDIAN_LOG: 'off' })
+  runHook(ADAPTER, ['post'], payload('src/A.java'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    GUARDIAN_LOG_DIR: offDir,
+    GUARDIAN_LOG: 'off',
+  })
   ok(!existsSync(join(offDir, 'hooks.jsonl')), 'off 模式不应写流水')
 })

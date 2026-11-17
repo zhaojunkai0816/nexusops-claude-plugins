@@ -20,6 +20,7 @@ MIN_RUNS_DEFAULT = 3  # 低于此 per-arm run 数标「样本不足」，不下�
 
 
 def fmt_score(v):
+    """分数格式化（None 显示 `-`，否则三位小数）。"""
     return "-" if v is None else f"{v:.3f}"
 
 
@@ -39,6 +40,7 @@ def summarize_run(run):
 
 
 def report_suite(path, min_runs):
+    """汇总单个 aggregate-result.json 并打印确定性报告；返回进程退出码。"""
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
@@ -57,19 +59,25 @@ def report_suite(path, min_runs):
     else:
         suite_line = str(suite)
     print(f"===== {path} =====")
-    print(f"套件: {suite_line} · claude {d.get('claudeVersion', '-')} · "
-          f"成本 ${d.get('costUsd', 0):.2f} · 时长 {d.get('durationSeconds', 0)}s · "
-          f"partial={d.get('partial')}" + (f"（{d.get('partialReason')}）" if d.get('partial') else ""))
-    print(f"聚合: overallScore={fmt_score(agg.get('overallScore'))} · "
-          f"casesPassed={agg.get('casesPassed')}/{agg.get('casesTotal')} · "
-          f"meanDelta={fmt_score(agg.get('meanDelta'))}")
+    print(
+        f"套件: {suite_line} · claude {d.get('claudeVersion', '-')} · "
+        f"成本 ${d.get('costUsd', 0):.2f} · 时长 {d.get('durationSeconds', 0)}s · "
+        f"partial={d.get('partial')}" + (f"（{d.get('partialReason')}）" if d.get("partial") else "")
+    )
+    print(
+        f"聚合: overallScore={fmt_score(agg.get('overallScore'))} · "
+        f"casesPassed={agg.get('casesPassed')}/{agg.get('casesTotal')} · "
+        f"meanDelta={fmt_score(agg.get('meanDelta'))}"
+    )
 
     for c in d.get("cases") or []:
         cagg = c.get("aggregates") or {}
         delta = cagg.get("delta")
         print(f"\n-- case: {c.get('name')} · runs/case={c.get('runsPerCase', '-')}")
-        print(f"   WITH={fmt_score(cagg.get('score'))} · W/OUT={fmt_score(_arm_mean(c, 'without'))} · "
-              f"Δ={'单臂无Δ' if delta is None else fmt_score(delta)}")
+        print(
+            f"   WITH={fmt_score(cagg.get('score'))} · W/OUT={fmt_score(_arm_mean(c, 'without'))} · "
+            f"Δ={'单臂无Δ' if delta is None else fmt_score(delta)}"
+        )
 
         for arm in ("with", "without"):
             runs = [summarize_run(r) for r in (c.get("arms", {}).get(arm) or [])]
@@ -78,8 +86,10 @@ def report_suite(path, min_runs):
                 continue
             scores = [r["score"] for r in runs]
             errs = [r["error"] for r in runs if r.get("error")]
-            print(f"   [{arm} 臂] {len(runs)} runs · 均分={fmt_score(sum(s or 0 for s in scores) / len(scores))}"
-                  + (f" · 异常 {len(errs)} run" if errs else ""))
+            print(
+                f"   [{arm} 臂] {len(runs)} runs · 均分={fmt_score(sum(s or 0 for s in scores) / len(scores))}"
+                + (f" · 异常 {len(errs)} run" if errs else "")
+            )
             for i, r in enumerate(runs, 1):
                 line = f"      run{i}: score={fmt_score(r['score'])}"
                 if r["scored_pass"]:
@@ -124,10 +134,12 @@ def _arm_mean(case, arm):
 
 
 def main():
+    """命令行入口：逐个汇总 aggregate-result.json；返回进程退出码。"""
     ap = argparse.ArgumentParser(description="plugin eval 结果确定性汇总")
     ap.add_argument("results", nargs="+", help="aggregate-result.json 路径（可多个）")
-    ap.add_argument("--min-runs", type=int, default=MIN_RUNS_DEFAULT,
-                    help=f"样本底线（默认 {MIN_RUNS_DEFAULT}，低于标注样本不足）")
+    ap.add_argument(
+        "--min-runs", type=int, default=MIN_RUNS_DEFAULT, help=f"样本底线（默认 {MIN_RUNS_DEFAULT}，低于标注样本不足）"
+    )
     args = ap.parse_args()
     rc = 0
     for p in args.results:

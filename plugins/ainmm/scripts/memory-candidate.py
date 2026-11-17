@@ -33,12 +33,12 @@ def slugify(text):
 
 
 def yaml_quote(s):
-    """description 进 frontmatter 的安全引号形（去换行、转义引号反斜杠）"""
+    """Description 进 frontmatter 的安全引号形（去换行、转义引号反斜杠）"""
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
 
 
 def read_payload():
-    """stdin 优先（harness 写完即闭），空/不可读回退 argv --payload"""
+    """Stdin 优先（harness 写完即闭），空/不可读回退 argv --payload"""
     raw = ""
     try:
         if not sys.stdin.isatty():
@@ -70,6 +70,7 @@ def append_index(cwd, name, desc):
 
 
 def main():
+    """读 hook stdin 的 entries，按记忆类型落候选文件与索引（异常静默，不阻塞 Claude）。"""
     try:
         data = json.loads(read_payload() or "{}")
         cwd = data.get("cwd")

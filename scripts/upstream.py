@@ -84,6 +84,7 @@ def discover(names=None):
 
 
 def api_json(url):
+    """GET GitHub API 并返回解析后的 JSON；限流/不可达直接退出并给原因。"""
     headers = {"User-Agent": "nexusops-upstream-sync"}
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
@@ -102,9 +103,13 @@ def api_json(url):
 
 def upstream_latest_for_path(meta):
     """上游仓库里 upstream_path 子目录的最新 commit（check/update 都以它为准——
-    上游其他文件变动不算"有更新"）。"""
-    url = (f"https://api.github.com/repos/{meta['upstream_repo']}/commits"
-           f"?path={meta['upstream_path']}&sha={meta['upstream_ref']}&per_page=1")
+
+    上游其他文件变动不算"有更新"）。
+    """
+    url = (
+        f"https://api.github.com/repos/{meta['upstream_repo']}/commits"
+        f"?path={meta['upstream_path']}&sha={meta['upstream_ref']}&per_page=1"
+    )
     commits = api_json(url)
     if not commits:
         sys.exit(f"错误：上游 {meta['upstream_path']} 查不到提交，检查 upstream_path/ref 是否写对")
@@ -113,19 +118,31 @@ def upstream_latest_for_path(meta):
 
 
 def upstream_head(meta):
+    """取上游仓库 ref 的当前 HEAD commit sha。"""
     url = f"https://api.github.com/repos/{meta['upstream_repo']}/commits/{meta['upstream_ref']}"
     return api_json(url)["sha"]
 
 
 def cmd_list():
+    """列出全部收录插件（插件名 / 版本 / 上游仓库 / 子目录 / 收录日期与 SHA，不联网）。"""
     rows = []
     for plugin_dir, meta in discover():
         plugin_json = plugin_dir / ".claude-plugin" / "plugin.json"
-        version = json.load(open(plugin_json, encoding="utf-8")).get("version", "?") \
-            if plugin_json.exists() else "缺plugin.json"
-        rows.append((meta["name"], version, meta["upstream_repo"],
-                     meta.get("upstream_path", ""), meta.get("vendored_date", "?"),
-                     meta.get("vendored_sha", "?")[:8]))
+        version = (
+            json.load(open(plugin_json, encoding="utf-8")).get("version", "?")
+            if plugin_json.exists()
+            else "缺plugin.json"
+        )
+        rows.append(
+            (
+                meta["name"],
+                version,
+                meta["upstream_repo"],
+                meta.get("upstream_path", ""),
+                meta.get("vendored_date", "?"),
+                meta.get("vendored_sha", "?")[:8],
+            )
+        )
     if not rows:
         print("（plugins/ 下还没有带 upstream.json 的收录插件）")
         return
@@ -135,6 +152,7 @@ def cmd_list():
 
 
 def cmd_check(names):
+    """联网核对收录插件是否落后上游；有更新退出码 1，全部最新 0。"""
     outdated = 0
     for plugin_dir, meta in discover(names):
         local_sha = meta.get("vendored_sha", "")
@@ -151,6 +169,7 @@ def cmd_check(names):
 
 
 def clone_upstream(meta, no_mirror):
+    """浅克隆上游仓库到临时目录并校验 HEAD 与 GitHub API 一致；返回临时根路径。"""
     mirror = meta.get("mirror")
     clone_url = upstream_url = meta["upstream_url"]
     if mirror and not no_mirror:
@@ -159,16 +178,21 @@ def clone_upstream(meta, no_mirror):
     clone_url = clone_url + ".git" if not clone_url.endswith(".git") else clone_url
     print(f"    克隆 {clone_url}")
     try:
-        subprocess.run(["git", "clone", "--depth", "1", clone_url, str(tmp)],
-                       check=True, capture_output=True, timeout=CLONE_TIMEOUT)
+        subprocess.run(
+            ["git", "clone", "--depth", "1", clone_url, str(tmp)],
+            check=True,
+            capture_output=True,
+            timeout=CLONE_TIMEOUT,
+        )
     except subprocess.CalledProcessError as e:
         hint = "（镜像失败可试 --no-mirror 直连）" if mirror and not no_mirror else ""
         sys.exit(f"错误：克隆失败{hint}\n{e.stderr.decode(errors='replace').strip()}")
     except subprocess.TimeoutExpired:
         sys.exit("错误：克隆超时")
     # 权威校验：克隆到的 HEAD 必须与 GitHub API 一致（防镜像篡改/缓存滞后）
-    head = subprocess.run(["git", "-C", str(tmp), "rev-parse", "HEAD"],
-                          check=True, capture_output=True, text=True).stdout.strip()
+    head = subprocess.run(
+        ["git", "-C", str(tmp), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
     try:
         expect = upstream_head(meta)
     except BaseException:
@@ -185,22 +209,22 @@ def glob_match(rel_posix, pattern):
     regex, i, n = [], 0, len(pattern)
     while i < n:
         c = pattern[i]
-        if c == '*':
-            if pattern[i:i + 2] == '**':
-                regex.append('.*')
+        if c == "*":
+            if pattern[i : i + 2] == "**":
+                regex.append(".*")
                 i += 2
-                if i < n and pattern[i] == '/':
+                if i < n and pattern[i] == "/":
                     i += 1  # '**/' 吞掉斜杠，使 '**/*.md' 也能匹配顶层文件
             else:
-                regex.append('[^/]*')
+                regex.append("[^/]*")
                 i += 1
-        elif c == '?':
-            regex.append('[^/]')
+        elif c == "?":
+            regex.append("[^/]")
             i += 1
         else:
             regex.append(re.escape(c))
             i += 1
-    return re.fullmatch(''.join(regex), rel_posix) is not None
+    return re.fullmatch("".join(regex), rel_posix) is not None
 
 
 def replay_replacements(target: Path, replacements):
@@ -223,7 +247,9 @@ def replay_replacements(target: Path, replacements):
 
 def prune_excluded(target: Path, meta):
     """按声明的 exclude 规则删除匹配文件（机械、可重放；清空目录一并移除）。
-    update 删除后落盘，diff 对上游副本同样应用——保证两侧对称、剔除不算差异。"""
+
+    update 删除后落盘，diff 对上游副本同样应用——保证两侧对称、剔除不算差异。
+    """
     patterns = meta.get("exclude") or []
     removed = []
     for f in target.rglob("*"):
@@ -241,7 +267,9 @@ def prune_excluded(target: Path, meta):
 
 def flatten_files(target: Path, meta):
     """按声明的 flatten_files 把直接子目录里的同名单文件上提为 <子目录名>.<扩展名>
-    （如 1win/DESIGN.md → 1win.md），并移除因此空掉的目录。update/diff 两侧对称应用。"""
+
+    （如 1win/DESIGN.md → 1win.md），并移除因此空掉的目录。update/diff 两侧对称应用。
+    """
     names = meta.get("flatten_files") or []
     moved = []
     for subdir in sorted(p for p in target.iterdir() if p.is_dir()):
@@ -260,9 +288,11 @@ def flatten_files(target: Path, meta):
 
 def local_target(plugin_dir, meta):
     """upstream_path 在本插件内的落点：默认 skills/<子目录名>（一插件一 skill）；
+
     skills_root: true 时为 skills/ 整目录（家族仓库全家收录）；
     target 声明时为插件自设目录（数据收录，如 presets/——update 只整目录替换该处，
-    插件层 skills/、README 等自研内容不受影响）。"""
+    插件层 skills/、README 等自研内容不受影响）。
+    """
     if meta.get("target"):
         return plugin_dir / meta["target"]
     if meta.get("skills_root"):
@@ -271,6 +301,7 @@ def local_target(plugin_dir, meta):
 
 
 def cmd_update(names, no_mirror):
+    """拉上游整目录替换插件内落点并回写 upstream.json（vendored_sha / 日期等）。"""
     targets = discover([] if names == ["--all"] else names)
     if not targets:
         sys.exit("错误：没有指定要更新的插件（用 update <name>... 或 update --all）")
@@ -331,15 +362,16 @@ def validate_manifests():
         name = plugin["name"]
         if name not in registry:
             print(f"    ⚠ {name} 未注册进 marketplace.json")
-        elif plugin["version"] != registry[name]["version"] \
-                or plugin["description"] != registry[name]["description"]:
+        elif plugin["version"] != registry[name]["version"] or plugin["description"] != registry[name]["description"]:
             print(f"    ⚠ {name} 的 version/description 与 marketplace.json 不一致，须逐字同步")
     print("✓ 清单自检完成")
 
 
 def cmd_diff(names, no_mirror):
     """核对插件内容是否 = 上游原版 + 已声明改写（replacements 重放到上游副本再比对）。
-    报差异即存在未登记的手改（下次 update 会冲掉）或上游已更新（该跑 update）。"""
+
+    报差异即存在未登记的手改（下次 update 会冲掉）或上游已更新（该跑 update）。
+    """
     bad = 0
     for plugin_dir, meta in discover(set(names) if names else None):
         target = local_target(plugin_dir, meta)
@@ -359,7 +391,9 @@ def cmd_diff(names, no_mirror):
         replay_replacements(src, meta.get("replacements"))
         result = subprocess.run(
             ["diff", "-rq", "-x", "__pycache__", "-x", ".DS_Store", str(src), str(target)],
-            capture_output=True, text=True)
+            capture_output=True,
+            text=True,
+        )
         if result.returncode == 0:
             print("    ✓ 零差异")
         else:
@@ -372,6 +406,7 @@ def cmd_diff(names, no_mirror):
 
 
 def main():
+    """命令行入口：解析 list / check / update / diff 子命令并分派。"""
     parser = argparse.ArgumentParser(description="第三方收录插件的上游同步工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="列出所有收录插件（不联网）")

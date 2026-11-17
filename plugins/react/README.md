@@ -15,7 +15,8 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
-8 条规则（R01–R08）全部在独立 CLI 仓：`nexusops-rules list --stack react` / `explain <规则ID>`；
+4 条规则（R01 / R04 / R06 / R07）在独立 CLI 仓：`nexusops-rules list --stack react` / `explain <规则ID>`；
+跨框架通用规则（雪花 ID / CSS 硬编码色值 / 内联 style / 硬编码 px，T01–T04）在 ts 栈，`--stack react` 时自动并入；
 台账见 CLI 仓 [`docs/rules/react/`](https://codeup.aliyun.com/nexusops/ai/nexusops-rules-cli/tree/dev/docs/rules/react)
 （样式与 token / 组件库与 API 两份）。手动全量：`nexusops-rules lint --stack react <路径>`。
 

@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.15.3",
+      "version": "1.15.4",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,7 +65,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.15.2"
+      "version": "1.15.3"
     },
     {
       "name": "web",
@@ -311,7 +311,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件",
-      "version": "1.16.3",
+      "version": "1.16.4",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
@@ -336,7 +336,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵（同签名连败 W 提醒）+ 文件预算守卫（项目内 distinct 文件超限 deny/提醒）+ hook 观测日志（.claude/logs/hook，含全部插件 hook 运行流水与异常留痕）+ /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.0.3"
+      "version": "1.0.4"
     }
   ]
 }

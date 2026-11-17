@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Start one or more servers (from Apache-2.0 google webapp-testing skill, adapted)., wait for them to be ready, run a command, then clean up.
+"""Start one or more servers (from Apache-2.0 google webapp-testing skill, adapted).
+
+Waits for them to be ready, runs a command, then cleans up.
 
 Usage:
     # Single server
@@ -20,12 +21,13 @@ import time
 import sys
 import argparse
 
+
 def is_server_ready(port, timeout=30):
     """Wait for server to be ready by polling the port."""
     start_time = time.time()
     while time.time() - start_time < timeout:
         try:
-            with socket.create_connection(('localhost', port), timeout=1):
+            with socket.create_connection(("localhost", port), timeout=1):
                 return True
         except (socket.error, ConnectionRefusedError):
             time.sleep(0.5)
@@ -33,16 +35,26 @@ def is_server_ready(port, timeout=30):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run command with one or more servers')
-    parser.add_argument('--server', action='append', dest='servers', required=True, help='Server command (can be repeated)')
-    parser.add_argument('--port', action='append', dest='ports', type=int, required=True, help='Port for each server (must match --server count)')
-    parser.add_argument('--timeout', type=int, default=30, help='Timeout in seconds per server (default: 30)')
-    parser.add_argument('command', nargs=argparse.REMAINDER, help='Command to run after server(s) ready')
+    """启动各 server 并等待端口就绪，跑目标命令，退出时清理子进程；返回进程退出码。"""
+    parser = argparse.ArgumentParser(description="Run command with one or more servers")
+    parser.add_argument(
+        "--server", action="append", dest="servers", required=True, help="Server command (can be repeated)"
+    )
+    parser.add_argument(
+        "--port",
+        action="append",
+        dest="ports",
+        type=int,
+        required=True,
+        help="Port for each server (must match --server count)",
+    )
+    parser.add_argument("--timeout", type=int, default=30, help="Timeout in seconds per server (default: 30)")
+    parser.add_argument("command", nargs=argparse.REMAINDER, help="Command to run after server(s) ready")
 
     args = parser.parse_args()
 
     # Remove the '--' separator if present
-    if args.command and args.command[0] == '--':
+    if args.command and args.command[0] == "--":
         args.command = args.command[1:]
 
     if not args.command:
@@ -56,27 +68,22 @@ def main():
 
     servers = []
     for cmd, port in zip(args.servers, args.ports):
-        servers.append({'cmd': cmd, 'port': port})
+        servers.append({"cmd": cmd, "port": port})
 
     server_processes = []
 
     try:
         # Start all servers
         for i, server in enumerate(servers):
-            print(f"Starting server {i+1}/{len(servers)}: {server['cmd']}")
+            print(f"Starting server {i + 1}/{len(servers)}: {server['cmd']}")
 
             # Use shell=True to support commands with cd and &&
-            process = subprocess.Popen(
-                server['cmd'],
-                shell=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE
-            )
+            process = subprocess.Popen(server["cmd"], shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             server_processes.append(process)
 
             # Wait for this server to be ready
             print(f"Waiting for server on port {server['port']}...")
-            if not is_server_ready(server['port'], timeout=args.timeout):
+            if not is_server_ready(server["port"], timeout=args.timeout):
                 raise RuntimeError(f"Server failed to start on port {server['port']} within {args.timeout}s")
 
             print(f"Server ready on port {server['port']}")
@@ -98,9 +105,9 @@ def main():
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
-            print(f"Server {i+1} stopped")
+            print(f"Server {i + 1} stopped")
         print("All servers stopped")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

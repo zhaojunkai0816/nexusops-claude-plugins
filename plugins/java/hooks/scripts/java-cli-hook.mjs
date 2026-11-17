@@ -36,10 +36,7 @@ function log(action, extra = {}) {
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
 function cwdOf() {
   return (
-    payload.cwd ||
-    process.env.CLAUDE_PROJECT_DIR ||
-    process.env.ZCODE_PROJECT_DIR ||
-    process.cwd()
+    payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
   )
 }
 
@@ -111,8 +108,6 @@ function callCli(args, cwd) {
   }
 }
 
-
-
 /** 统计红线/提醒与命中规则。 */
 function counts(findings) {
   const red = findings.filter((f) => f.severity === 'B').length
@@ -160,11 +155,18 @@ if (MODE === 'post') {
   const findings = result.findings
   const { red, warn, ids } = counts(findings)
   const hint = companionHint(file)
-  log(findings.length === 0 ? 'pass' : red > 0 ? 'red' : 'warn', { file: mask(file, 120), red, warn, rules: ids })
+  log(findings.length === 0 ? 'pass' : red > 0 ? 'red' : 'warn', {
+    file: mask(file, 120),
+    red,
+    warn,
+    rules: ids,
+  })
   if (findings.length === 0) {
     if (hint) {
       process.stdout.write(
-        JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: hint } }),
+        JSON.stringify({
+          hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: hint },
+        }),
       )
     }
     process.exit(0)
@@ -176,7 +178,9 @@ if (MODE === 'post') {
   const body = hint && red === 0 ? `${header}${report}\n${hint}` : header + report
   if (isZcode) {
     process.stdout.write(
-      JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: body } }),
+      JSON.stringify({
+        hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: body },
+      }),
     )
     process.exit(0)
   }
@@ -185,7 +189,9 @@ if (MODE === 'post') {
     process.exit(2)
   }
   process.stdout.write(
-    JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: body } }),
+    JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: body },
+    }),
   )
   process.exit(0)
 }

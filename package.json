@@ -1,0 +1,24 @@
+{
+  "name": "nexusops-plugins-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "description": "本仓开发工具链（eslint / prettier / ruff 的 devDeps 与脚本入口）；不是发布包",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint": "bash scripts/self-lint.sh",
+    "lint:js": "eslint \"plugins/**/*.mjs\"",
+    "format": "prettier --write \"plugins/**/*.mjs\"",
+    "format:check": "prettier --check \"plugins/**/*.mjs\"",
+    "test": "node --test \"plugins/*/hooks/tests/*.test.mjs\" \"plugins/*/tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "eslint-plugin-jsdoc": "^65.4.4",
+    "globals": "^17.14.0",
+    "prettier": "^3.9.10"
+  }
+}

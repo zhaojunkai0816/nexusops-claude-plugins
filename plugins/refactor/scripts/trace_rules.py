@@ -48,8 +48,7 @@ def parse_rules(rules_md: Path):
         if m:
             if current:
                 rules.append(current)
-            current = {"id": f"RULE-{m.group(1)}", "num": m.group(1),
-                       "name": m.group(2), "priority": None}
+            current = {"id": f"RULE-{m.group(1)}", "num": m.group(1), "name": m.group(2), "priority": None}
         elif current:
             pm = PRIORITY_LINE.search(line)
             if pm and current["priority"] is None:
@@ -89,8 +88,8 @@ def scan_tests(junit_paths):
             parse_errors.append(f"XML 解析失败 {p}: {e}")
             continue
         for tc in root.iter("testcase"):
-            name = (tc.get("name") or "")
-            cls = (tc.get("classname") or "")
+            name = tc.get("name") or ""
+            cls = tc.get("classname") or ""
             for label in {name, f"{cls}.{name}"}:
                 if not label:
                     continue
@@ -126,12 +125,20 @@ def trace(rules, tests):
             named = hits["skipped"] + hits["failed"]
         else:
             status, named = "claimed", []
-        out.append({"id": r["id"], "name": r["name"], "priority": r["priority"],
-                    "status": status, "tests": sorted(set(named))[:10]})
+        out.append(
+            {
+                "id": r["id"],
+                "name": r["name"],
+                "priority": r["priority"],
+                "status": status,
+                "tests": sorted(set(named))[:10],
+            }
+        )
     return out
 
 
 def main():
+    """命令行入口：解析追踪输入 → 汇总规则覆盖状态 → 输出报告；参数不足返回 2。"""
     args = sys.argv[1:]
     if not args:
         print(__doc__)
@@ -165,8 +172,9 @@ def main():
 
     dest = out_path or (ws_root / ".claude" / "refactor" / name / "evidence" / "rule-trace.json")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(json.dumps({"rules": result, "parseErrors": parse_errors},
-                               ensure_ascii=False, indent=2), encoding="utf-8")
+    dest.write_text(
+        json.dumps({"rules": result, "parseErrors": parse_errors}, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
     tested = sum(1 for r in result if r["status"] == "tested")
     nnr = sum(1 for r in result if r["status"] == "named-not-run")
@@ -175,8 +183,7 @@ def main():
     p0_bad = [r["id"] for r in p0 if r["status"] != "tested"]
     print(f"规则 {len(result)} 条：tested {tested} / named-not-run {nnr} / claimed {claimed}")
     if p0:
-        print(f"P0 {len(p0)} 条，未测试背书 {len(p0_bad)} 条"
-              + (f"：{', '.join(p0_bad)}" if p0_bad else ""))
+        print(f"P0 {len(p0)} 条，未测试背书 {len(p0_bad)} 条" + (f"：{', '.join(p0_bad)}" if p0_bad else ""))
     for e in parse_errors:
         print(f"警告: {e}")
     return 0

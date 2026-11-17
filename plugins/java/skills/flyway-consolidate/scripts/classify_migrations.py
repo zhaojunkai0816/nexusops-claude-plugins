@@ -13,6 +13,7 @@
 
 退出码: 0 正常；2 目录不存在或存在版本冲突（冲突需人工裁决后再整合）。
 """
+
 import re
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ VER = re.compile(r"^(?:V)?(\d+(?:\.\d+)*)__(.+)\.sql$")
 
 
 def main() -> int:
+    """按版本化 / Repeatable / callback / 散落分类迁移文件并输出；返回进程退出码（目录缺失 2）。"""
     d = Path(sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/db/migration")
     if not d.is_dir():
         print(f"目录不存在: {d}", file=sys.stderr)

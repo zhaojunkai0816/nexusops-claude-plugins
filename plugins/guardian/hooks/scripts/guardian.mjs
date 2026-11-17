@@ -16,7 +16,14 @@
 import { existsSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
-import { logError, logEvent, mask, readJsonAtomic, rootDirOf, writeJsonAtomic } from '../lib/hook-log.mjs'
+import {
+  logError,
+  logEvent,
+  mask,
+  readJsonAtomic,
+  rootDirOf,
+  writeJsonAtomic,
+} from '../lib/hook-log.mjs'
 
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const PRUNE_STATE_MS = 24 * 60 * 60 * 1000
@@ -43,7 +50,12 @@ function intEnv(name, fallback) {
 }
 const LOOP_THRESHOLD = intEnv('GUARDIAN_LOOP_THRESHOLD', 3)
 const MAX_FILES = intEnv('GUARDIAN_MAX_FILES', 20)
-const BUDGET_MODE = String(process.env.GUARDIAN_BUDGET_MODE || 'deny').trim().toLowerCase() === 'remind' ? 'remind' : 'deny'
+const BUDGET_MODE =
+  String(process.env.GUARDIAN_BUDGET_MODE || 'deny')
+    .trim()
+    .toLowerCase() === 'remind'
+    ? 'remind'
+    : 'deny'
 
 /** 会话状态文件路径；无 sid 返回 null（无键不守卫，静默放行）。 */
 function stateFile() {
@@ -90,7 +102,9 @@ function failureEntry(st, cmdSig, errSig) {
 
 /** 输出 additionalContext（PostToolUseFailure / SessionStart(compact) 两边协议同形，exit 0 交付）。 */
 function ctx(event, text) {
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }))
+  process.stdout.write(
+    JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }),
+  )
   process.exit(0)
 }
 
@@ -108,9 +122,17 @@ try {
     const errSig = mask(errText, 300)
     const entry = failureEntry(st, cmdSig, errSig)
     // 提醒节流：阈值命中一次、2× 阈值再提一次，单签名最多 2 次（先落盘再输出，ctx 内部会 exit）
-    const shouldWarn = (entry.count === LOOP_THRESHOLD || entry.count === LOOP_THRESHOLD * 2) && entry.warned < 2
+    const shouldWarn =
+      (entry.count === LOOP_THRESHOLD || entry.count === LOOP_THRESHOLD * 2) && entry.warned < 2
     if (shouldWarn) entry.warned += 1
-    logEvent(root, { plugin: 'guardian', hook: 'loop-sentinel', event: 'PostToolUseFailure', sig: mask(`${cmdSig} → ${errSig}`, 120), count: entry.count, action: shouldWarn ? 'warn' : 'count' })
+    logEvent(root, {
+      plugin: 'guardian',
+      hook: 'loop-sentinel',
+      event: 'PostToolUseFailure',
+      sig: mask(`${cmdSig} → ${errSig}`, 120),
+      count: entry.count,
+      action: shouldWarn ? 'warn' : 'count',
+    })
     saveState(st)
     if (shouldWarn) {
       const sigShow = mask(`${cmdSig} → ${errSig}`, 160)
@@ -139,7 +161,13 @@ try {
       }
     }
     if (cleared > 0) {
-      logEvent(root, { plugin: 'guardian', hook: 'loop-sentinel', event: 'PostToolUse', cleared, action: 'clear' })
+      logEvent(root, {
+        plugin: 'guardian',
+        hook: 'loop-sentinel',
+        event: 'PostToolUse',
+        cleared,
+        action: 'clear',
+      })
       saveState(st)
     }
     process.exit(0)
@@ -147,18 +175,26 @@ try {
 
   if (mode === 'budget') {
     if (!sid) process.exit(0)
-    const file = String(payload.tool_input?.file_path || payload.tool_input?.path || payload.tool_input?.file || '')
+    const file = String(
+      payload.tool_input?.file_path || payload.tool_input?.path || payload.tool_input?.file || '',
+    )
     if (!file) process.exit(0)
     // scratch 豁免：临时文件是工作材料，不是改动范围（stop-line 线上 Bug 2 的修复语义）
     const SCRATCH_PREFIXES = [
-      '/tmp/', '/private/tmp/', '/var/tmp/', '/var/folders/', '/private/var/folders/',
+      '/tmp/',
+      '/private/tmp/',
+      '/var/tmp/',
+      '/var/folders/',
+      '/private/var/folders/',
       `${(process.env.TMPDIR || tmpdir()).replace(/\/+$/, '')}/`,
       join(root, '.claude', 'logs') + sep,
     ]
     const abs = resolve(file)
     const rootAbs = resolve(root)
     const norm = (p) => p.replaceAll('\\', '/')
-    const scratch = SCRATCH_PREFIXES.some((p) => norm(abs).startsWith(norm(p)) || norm(file).startsWith(norm(p)))
+    const scratch = SCRATCH_PREFIXES.some(
+      (p) => norm(abs).startsWith(norm(p)) || norm(file).startsWith(norm(p)),
+    )
     const underRoot = norm(abs).startsWith(norm(rootAbs) + sep) // 根外文件不计数（多仓工作不受扰）
     const handoff = /^handoff[\w.-]*\.md$/i.test(basename(abs))
     if (scratch || handoff || !underRoot) process.exit(0)
@@ -168,22 +204,46 @@ try {
     if (!st.files.includes(rel)) st.files.push(rel)
     const count = st.files.length
     if (count <= MAX_FILES) {
-      logEvent(root, { plugin: 'guardian', hook: 'file-budget', event: 'PreToolUse', file: mask(rel, 120), count, action: 'count' })
+      logEvent(root, {
+        plugin: 'guardian',
+        hook: 'file-budget',
+        event: 'PreToolUse',
+        file: mask(rel, 120),
+        count,
+        action: 'count',
+      })
       saveState(st)
       process.exit(0)
     }
-    const list = st.files.slice(-15).map((f) => `- ${f}`).join('\n')
+    const list = st.files
+      .slice(-15)
+      .map((f) => `- ${f}`)
+      .join('\n')
     const head = `guardian 文件预算（${count}/${MAX_FILES}）：本次改动将超出单会话项目内文件范围。\n最近改动：\n${list}\n`
     const ways =
       `出路（任选其一）：① 回一条用户消息即视为对范围的重新授权，预算自动清零；` +
       `② project.local.yaml 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。\n` +
       `若确属同一任务的连续交付，先分批提交已改文件再继续。`
     if (BUDGET_MODE === 'remind') {
-      logEvent(root, { plugin: 'guardian', hook: 'file-budget', event: 'PreToolUse', file: mask(rel, 120), count, action: 'remind' })
+      logEvent(root, {
+        plugin: 'guardian',
+        hook: 'file-budget',
+        event: 'PreToolUse',
+        file: mask(rel, 120),
+        count,
+        action: 'remind',
+      })
       saveState(st)
       ctx('PreToolUse', `${head}${ways}`)
     }
-    logEvent(root, { plugin: 'guardian', hook: 'file-budget', event: 'PreToolUse', file: mask(rel, 120), count, action: 'deny' })
+    logEvent(root, {
+      plugin: 'guardian',
+      hook: 'file-budget',
+      event: 'PreToolUse',
+      file: mask(rel, 120),
+      count,
+      action: 'deny',
+    })
     saveState(st)
     process.stdout.write(
       JSON.stringify({
@@ -202,7 +262,14 @@ try {
     if (!st) process.exit(0)
     const dirty = Object.keys(st.sigs).length > 0 || st.files.length > 0
     if (dirty) {
-      logEvent(root, { plugin: 'guardian', hook: 'guardian', event: 'UserPromptSubmit', sigs: Object.keys(st.sigs).length, files: st.files.length, action: 'reset' })
+      logEvent(root, {
+        plugin: 'guardian',
+        hook: 'guardian',
+        event: 'UserPromptSubmit',
+        sigs: Object.keys(st.sigs).length,
+        files: st.files.length,
+        action: 'reset',
+      })
       st.sigs = {}
       st.files = []
       saveState(st)
@@ -236,7 +303,8 @@ try {
       const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
       if (st.files.length > 0 || worst) {
         const parts = []
-        if (worst) parts.push(`失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`)
+        if (worst)
+          parts.push(`失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`)
         if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
         ctx('SessionStart', `guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
       }

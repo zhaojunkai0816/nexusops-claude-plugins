@@ -4,7 +4,7 @@
 
 ## 这是什么仓库
 
-NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交付 2.0 体系）。**不是应用代码库**——没有 build/lint/test 工具链，产物是 Claude Code 插件（hook / skill / agent / command）。
+NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交付 2.0 体系）。**不是应用代码库**——没有应用 build/部署流水线，产物是 Claude Code 插件（hook / skill / agent / command）；本仓自身的 lint / 格式化走 L2 工具链（eslint + prettier + ruff，见「本仓库开发任务」）。
 
 - **改插件 → push → 重启 Claude Code 才生效**（marketplace 缓存不自动刷新）。
 - 默认分支 `master`；开发在 `dev` 分支，开发完合 `master`，**两个分支都要 push**（消费方默认跟 `dev`，`master` 是稳定版）。
@@ -27,7 +27,7 @@ nexusops-plugins/
 
 - `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/` 同为 gitignore 本地参考。
 - `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办（gitignore 过程产物，禁入库——G14/R15；todo 文件名 `YYYYMMDD-<kebab-slug>.md`）。
-- git hooks 装机（clone 后一次）：`git config core.hooksPath .githooks`——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
+- git hooks 装机（clone 后一次）：`git config core.hooksPath .githooks` + 仓库根 `npm install`（devDeps：eslint / prettier 等）——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
 
 ## 架构：三层设计（对应端到端交付 2.0）
 
@@ -67,12 +67,13 @@ nexusops-plugins/
   - 过程产物（tasks/review/test-design/test）→ **工作空间** `.claude/specs/<specId>/`（技术 spec 不在工作空间——升文档库）
   - 文档库落点由 agent 读根 **`AGENTS.md`「目录结构」段「文档落点」约定**推断——这是 ainmm 插件与 agile-dev 编排入口的协作交接点（`/ainmm:initialize` 敏捷需求流形态产物，真相源唯一不产 rules 薄索引；存量 `.claude/rules/docs-convention.md` 兼容读取；未勾需求流组的项目不跑需求流）。
 
-## 本仓库开发任务（无 build/test）
+## 本仓库开发任务（无应用 build；lint 走 L2 工具链）
 
+- **本仓 lint / 格式化（L2 工具链）**：仓库根 `npm install` 后跑 `bash scripts/self-lint.sh`（或 `npm run lint`）——eslint（`plugins/**/*.mjs`，recommended + jsdoc 导出函数注释门）→ prettier --check → `uvx ruff@0.17.5 check` + `ruff format --check`（E/F + pydocstyle D，口径同 `python:python-quality-gates` 的消费项目基线）。格式差异跑 `npm run format` 与 `uvx ruff@0.17.5 format .`；第三方收录插件整目录不检（内容禁改）。pre-commit 已挂该硬门。
 - **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
 - **质量工具与日志**：crapper / dryer / mutator 默认装 `~/.nexusops/tools`（`nexusops-rules metrics install` 自动装，已装跳过）；安装/运行日志在 `~/.nexusops/logs`（`nexusops-rules logs clean` 清理，默认保留 30 天）。
 - **插件校验（官方 CLI）**：`claude plugin validate plugins/<name>`——manifest schema、组件路径存在/逃逸、严格对象未知键、保留名、hooks 变量引号全查，与自研 `manifest-check.py`（逐字一致/僵尸注册）互补；mod 型另跑 `claude plugin test plugins/<name>`；CI/严格场景加 `--strict`。
-- **hook / 脚本测试（stdin 模拟）**：`node --test "plugins/*/hooks/tests/*.test.mjs" "plugins/*/tests/*.test.mjs"`——7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例；CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI；套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
+- **hook / 脚本测试（stdin 模拟）**：`npm test`（即 `node --test "plugins/*/hooks/tests/*.test.mjs" "plugins/*/tests/*.test.mjs"`）——7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例；CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI；套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
 - **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。**全量/里程碑升版只覆盖自研插件**——收录插件（README 收录表全体，含 CodeBuddy 复制件）版本跟上游走（上游 update 才 bump），禁随我方里程碑连动（2026-10-19 全量 1.0.0 曾误连带 8 个收录插件已回退）。
 - **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。

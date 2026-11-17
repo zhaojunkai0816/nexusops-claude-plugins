@@ -16,8 +16,10 @@
 台账比会话转录活得久（转录默认 30 天清理）——所以快照/意图分桶等上下文**在采集时落全**，
 历史追溯只依赖台账自身，不依赖转录存在。
 
-事件与载荷（聚合台账；v1.6.0 起 mod 事件并入同一台账）：
-  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...> | harness=<r:文件:字节,s:...> | head=<git 短 sha 或 ->
+事件与载荷（聚合台账；v1.6.0 起
+mod 事件并入同一台账）：
+  session-start | source | host=<主机名> | plugins=<活跃插件快照 name@ver,...> |
+      harness=<r:文件:字节,s:...> | head=<git 短 sha 或 ->
       —— plugins 从 ~/.claude/plugins/installed_plugins.json 读 user 级 + projectPath
          匹配当前 cwd 的 project 级（死 skill 指标的真分母）；读不到记 ?
       —— harness 是 Claude 会话真实加载的项目上下文资产清单（1.47.0 起，供 /ainmm:eval
@@ -32,7 +34,8 @@
   skill | <skill 全名，插件:skill>          （Skill 工具触发）
   agent | <subagent_type>                   （Agent/Task 工具调度——agile-dev 编排路径的消费形态）
   skill-read | <plugin:skill 或 skill>      （Read 直读了某 skill 目录下文件——references 消费/绕过 Skill 工具的信号）
-  edit-post | <tool> | <文件路径> | err=<0|1|->    （Edit/Write/NotebookEdit/MultiEdit；err 从 tool_response 尽力判定，判不出记 -）
+  edit-post | <tool> | <文件路径> | err=<0|1|->    （Edit/Write/NotebookEdit/MultiEdit；
+      err 从 tool_response 尽力判定，判不出记 -）
   bash-post | err=<0|1|-> | <命令截断160字符>       （Bash 调用——命令与 description 全文进明细库）
   tool-post | <工具名> | err=<0|1|->               （其余工具通用采集行——工具分布/失败率口径，1.48.0 起全工具）
   stop | head=<git 短 sha 或 ->              （回合结束；head 与 session-start 配对算会话产出）
@@ -90,6 +93,7 @@ Read；err 判定是 tool_response 形状的尽力解析（判不出记 -，不�
 hook 事件 JSON 丢失 → 日志恒空。纯 Python 单文件后 hook payload 直接从 sys.stdin 读，该陷阱
 从结构上消失。
 """
+
 import hashlib
 import json
 import os
@@ -100,41 +104,43 @@ import sys
 import time
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DOMAINS_FILE = os.path.join(SCRIPT_DIR, 'obs-domains.json')
-MOD_EVENTS = ('skill-prompt', 'agent-spawn', 'agent-offer', 'turn', 'task-start', 'task-end')
+DOMAINS_FILE = os.path.join(SCRIPT_DIR, "obs-domains.json")
+MOD_EVENTS = ("skill-prompt", "agent-spawn", "agent-offer", "turn", "task-start", "task-end")
 RESP_TRUNC = 2000  # 明细库工具响应摘录上限（不整份复制文件内容）
-_WORD_CHARS = set('abcdefghijklmnopqrstuvwxyz0123456789_')
+_WORD_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 
 def _sanitize(text):
     """台账分列符安全：换行/竖线会破坏行结构，替换掉。"""
-    return str(text).replace('\r', ' ').replace('\n', ' ').replace('|', '/')
+    return str(text).replace("\r", " ").replace("\n", " ").replace("|", "/")
 
 
 def _env_flag(name, default):
     """读配置开关：只认 userConfig 官方注入（CLAUDE_PLUGIN_OPTION_<KEY>）；未配置返回 default。"""
-    opt = os.environ.get('CLAUDE_PLUGIN_OPTION_' + name)
-    if opt is not None and opt != '':
-        return opt.lower() != 'false'
+    opt = os.environ.get("CLAUDE_PLUGIN_OPTION_" + name)
+    if opt is not None and opt != "":
+        return opt.lower() != "false"
     return default
 
 
 def _prepare_log():
     """建目录（700）+ 轮转（>10MB 原子改名后并入当月 events-<YYYYMM>.log 归档，主文件清空
+
     续写）。月分片保留全部历史（1.48.0 起废弃 .1 单代覆盖）；崩溃残留的 .rotating 文件
-    报告侧 glob 照常并读，不丢数据。返回台账路径，失败返回 None。"""
-    obs_dir = os.path.join(os.path.expanduser('~'), '.claude', 'observation')
-    log = os.path.join(obs_dir, 'events.log')
+    报告侧 glob 照常并读，不丢数据。返回台账路径，失败返回 None。
+    """
+    obs_dir = os.path.join(os.path.expanduser("~"), ".claude", "observation")
+    log = os.path.join(obs_dir, "events.log")
     os.makedirs(obs_dir, exist_ok=True)
     os.chmod(obs_dir, 0o700)
     try:
         if os.path.getsize(log) > 10 * 1024 * 1024:
-            tmp = log + '.rotating'
+            tmp = log + ".rotating"
             os.replace(log, tmp)  # 原子腾空主文件，并发写不丢
-            monthly = os.path.join(obs_dir, 'events-%s.log' % time.strftime('%Y%m'))
+            monthly = os.path.join(obs_dir, "events-%s.log" % time.strftime("%Y%m"))
             fd = os.open(monthly, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
             try:
-                with open(tmp, 'rb') as f:
+                with open(tmp, "rb") as f:
                     while True:
                         chunk = f.read(1 << 20)
                         if not chunk:
@@ -149,65 +155,72 @@ def _prepare_log():
 
 
 def _git_head(cwd):
-    """cwd 的 git 短 sha（产出归因用，1.48.0）；非 git 仓/失败记 -，绝不抛错。"""
+    """Cwd 的 git 短 sha（产出归因用，1.48.0）；非 git 仓/失败记 -，绝不抛错。"""
     if not cwd or not os.path.isdir(cwd):
-        return '-'
+        return "-"
     try:
-        out = subprocess.run(['git', '-C', cwd, 'rev-parse', '--short', 'HEAD'],
-                             capture_output=True, text=True, timeout=2)
+        out = subprocess.run(
+            ["git", "-C", cwd, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=2
+        )
         if out.returncode == 0:
-            return out.stdout.strip()[:12] or '-'
+            return out.stdout.strip()[:12] or "-"
     except Exception:
         pass
-    return '-'
+    return "-"
 
 
 def _tool_err(data):
     """PostToolUse 失败标记（尽力判定）：tool_response 里 is_error/isError/error/interrupted
-    等键取真值；键存在但为假值记 0；形状未知/缺失记 '-'，不猜（不进失败分母）。"""
-    tr = data.get('tool_response')
+
+    等键取真值；键存在但为假值记 0；形状未知/缺失记 '-'，不猜（不进失败分母）。
+    """
+    tr = data.get("tool_response")
     if not isinstance(tr, dict):
-        return '-'
-    for key in ('is_error', 'isError', 'error', 'interrupted'):
+        return "-"
+    for key in ("is_error", "isError", "error", "interrupted"):
         v = tr.get(key)
         if v:
-            return '1'
-    if any(k in tr for k in ('is_error', 'isError', 'error', 'interrupted')):
-        return '0'
-    return '-'
+            return "1"
+    if any(k in tr for k in ("is_error", "isError", "error", "interrupted")):
+        return "0"
+    return "-"
 
 
 def _trunc(text, n):
     text = str(text)
-    return text if len(text) <= n else text[:n] + '…(+%d字符)' % (len(text) - n)
+    return text if len(text) <= n else text[:n] + "…(+%d字符)" % (len(text) - n)
 
 
 def _write_detail(data):
     """全记录明细库（1.48.0）：prompt 明文 / 完整工具输入 / err / 响应截断摘录 →
-    detail-<YYYYMM>.jsonl（按月分文件，0600）。调用方已过 AINMM_OBS_FULL 开关。"""
-    ev = data.get('hook_event_name', '')
-    rec = {'ts': time.strftime('%Y-%m-%d %H:%M:%S'),
-           'sid': (data.get('session_id') or '')[:8],
-           'cwd': data.get('cwd') or '',
-           'event': {'UserPromptSubmit': 'prompt', 'PostToolUse': 'tool-post'}.get(ev, ev)}
-    if ev == 'UserPromptSubmit':
-        rec['prompt'] = data.get('prompt') or ''
-    elif ev == 'PostToolUse':
-        rec['tool'] = data.get('tool_name', '')
-        rec['input'] = data.get('tool_input') or {}
-        rec['err'] = _tool_err(data)
-        tr = data.get('tool_response')
+
+    detail-<YYYYMM>.jsonl（按月分文件，0600）。调用方已过 AINMM_OBS_FULL 开关。
+    """
+    ev = data.get("hook_event_name", "")
+    rec = {
+        "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "sid": (data.get("session_id") or "")[:8],
+        "cwd": data.get("cwd") or "",
+        "event": {"UserPromptSubmit": "prompt", "PostToolUse": "tool-post"}.get(ev, ev),
+    }
+    if ev == "UserPromptSubmit":
+        rec["prompt"] = data.get("prompt") or ""
+    elif ev == "PostToolUse":
+        rec["tool"] = data.get("tool_name", "")
+        rec["input"] = data.get("tool_input") or {}
+        rec["err"] = _tool_err(data)
+        tr = data.get("tool_response")
         if isinstance(tr, dict):
-            tr = {k: tr[k] for k in ('stdout', 'stderr', 'error', 'type', 'content') if k in tr}
-        rec['resp'] = _trunc(json.dumps(tr, ensure_ascii=False), RESP_TRUNC) if tr is not None else ''
+            tr = {k: tr[k] for k in ("stdout", "stderr", "error", "type", "content") if k in tr}
+        rec["resp"] = _trunc(json.dumps(tr, ensure_ascii=False), RESP_TRUNC) if tr is not None else ""
     else:
         return
-    obs_dir = os.path.join(os.path.expanduser('~'), '.claude', 'observation')
+    obs_dir = os.path.join(os.path.expanduser("~"), ".claude", "observation")
     os.makedirs(obs_dir, exist_ok=True)
-    path = os.path.join(obs_dir, 'detail-%s.jsonl' % time.strftime('%Y%m'))
+    path = os.path.join(obs_dir, "detail-%s.jsonl" % time.strftime("%Y%m"))
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    with os.fdopen(fd, 'a') as f:
-        f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+    with os.fdopen(fd, "a") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
 def _kw_hit(text, kw):
@@ -220,25 +233,25 @@ def _kw_hit(text, kw):
         i = text.find(k, start)
         if i < 0:
             return False
-        before = text[i - 1] if i > 0 else ''
+        before = text[i - 1] if i > 0 else ""
         j = i + len(k)
-        after = text[j] if j < len(text) else ''
+        after = text[j] if j < len(text) else ""
         if before not in _WORD_CHARS and after not in _WORD_CHARS:
             return True
         start = i + 1
 
 
 def _match_domains(prompt):
-    """prompt 本地匹配意图分桶（只返回 domain 名列表，不落明文）。"""
+    """Prompt 本地匹配意图分桶（只返回 domain 名列表，不落明文）。"""
     try:
         with open(DOMAINS_FILE) as f:
-            domains = json.load(f).get('domains', {})
+            domains = json.load(f).get("domains", {})
     except Exception:
         return []
     low = prompt.lower()
     hits = []
     for dom, cfg in domains.items():
-        for kw in (cfg or {}).get('kws', []):
+        for kw in (cfg or {}).get("kws", []):
             if _kw_hit(low, kw):
                 hits.append(dom)
                 break
@@ -248,58 +261,60 @@ def _match_domains(prompt):
 def _active_plugins(cwd):
     """当前 cwd 活跃的插件快照（user 级 + projectPath 前缀匹配的 project 级），name@ver 逗号串。"""
     try:
-        path = os.path.join(os.path.expanduser('~'), '.claude', 'plugins', 'installed_plugins.json')
+        path = os.path.join(os.path.expanduser("~"), ".claude", "plugins", "installed_plugins.json")
         with open(path) as f:
             data = json.load(f)
     except Exception:
-        return '?'
+        return "?"
     out = []
-    for key, installs in (data.get('plugins') or {}).items():
-        name = key.split('@', 1)[0]
+    for key, installs in (data.get("plugins") or {}).items():
+        name = key.split("@", 1)[0]
         for inst in installs or []:
-            scope = inst.get('scope')
-            if scope == 'user' or (scope == 'project' and cwd.startswith(str(inst.get('projectPath') or '\x00'))):
-                out.append('%s@%s' % (name, inst.get('version', '?')))
+            scope = inst.get("scope")
+            if scope == "user" or (scope == "project" and cwd.startswith(str(inst.get("projectPath") or "\x00"))):
+                out.append("%s@%s" % (name, inst.get("version", "?")))
                 break
-    return ','.join(sorted(out)) if out else '-'
+    return ",".join(sorted(out)) if out else "-"
 
 
 def _harness_snapshot(cwd):
     """Claude 会话真实加载的项目 harness 清单（文件名:字节，无内容）——报告侧算每会话
+
     常驻上下文成本（/ainmm:eval rules 代理信号之一）。只记本会话真进上下文的面：
     r:=常驻（顶层 AGENTS.md/CLAUDE.md + .claude/rules/*.md，无条件加载）、s:=按需
     （项目 .claude/skills/*/SKILL.md，触发才进上下文）。跨工具文件（.cursor 等）不进
-    Claude 会话成本账，不在此记（发现式盘点归 /ainmm:eval 命令层）。"""
+    Claude 会话成本账，不在此记（发现式盘点归 /ainmm:eval 命令层）。
+    """
     out = []
     try:
-        for name in ('AGENTS.md', 'CLAUDE.md'):
+        for name in ("AGENTS.md", "CLAUDE.md"):
             p = os.path.join(cwd, name)
             if os.path.isfile(p):
-                out.append('r:%s:%d' % (name, os.path.getsize(p)))
-        rules_dir = os.path.join(cwd, '.claude', 'rules')
+                out.append("r:%s:%d" % (name, os.path.getsize(p)))
+        rules_dir = os.path.join(cwd, ".claude", "rules")
         if os.path.isdir(rules_dir):
             for fn in sorted(os.listdir(rules_dir)):
                 p = os.path.join(rules_dir, fn)
-                if fn.endswith('.md') and os.path.isfile(p):
-                    out.append('r:rules/%s:%d' % (fn, os.path.getsize(p)))
-        skills_dir = os.path.join(cwd, '.claude', 'skills')
+                if fn.endswith(".md") and os.path.isfile(p):
+                    out.append("r:rules/%s:%d" % (fn, os.path.getsize(p)))
+        skills_dir = os.path.join(cwd, ".claude", "skills")
         if os.path.isdir(skills_dir):
             for d in sorted(os.listdir(skills_dir)):
-                p = os.path.join(skills_dir, d, 'SKILL.md')
+                p = os.path.join(skills_dir, d, "SKILL.md")
                 if os.path.isfile(p):
-                    out.append('s:skills/%s:%d' % (d, os.path.getsize(p)))
+                    out.append("s:skills/%s:%d" % (d, os.path.getsize(p)))
     except Exception:
-        return '-'
-    return ','.join(out) if out else '-'
+        return "-"
+    return ",".join(out) if out else "-"
 
 
 def _known_plugins():
     """已装插件名集合（installed_plugins.json），skill-read 路径归plugin 用的比对基准。"""
     try:
-        path = os.path.join(os.path.expanduser('~'), '.claude', 'plugins', 'installed_plugins.json')
+        path = os.path.join(os.path.expanduser("~"), ".claude", "plugins", "installed_plugins.json")
         with open(path) as f:
             data = json.load(f)
-        return {key.split('@', 1)[0] for key in (data.get('plugins') or {})}
+        return {key.split("@", 1)[0] for key in (data.get("plugins") or {})}
     except Exception:
         return set()
 
@@ -312,80 +327,85 @@ def _skill_from_path(path, known):
     所以取 skills/ 前最多两段，与已知插件名集合比对，命中才算 plugin。
     """
     # Windows 的 hook payload 用反斜杠，先归一为正斜杠再按段匹配。
-    segs = str(path).replace('\\', '/').split('/')
+    segs = str(path).replace("\\", "/").split("/")
     try:
-        i = segs.index('skills')
+        i = segs.index("skills")
     except ValueError:
         return None
     if i + 1 >= len(segs) or not segs[i + 1]:
         return None
     skill = segs[i + 1]
-    for cand in reversed(segs[max(0, i - 2):i]):  # 近者优先
+    for cand in reversed(segs[max(0, i - 2) : i]):  # 近者优先
         if cand and cand in known:
-            return '%s:%s' % (cand, skill)
+            return "%s:%s" % (cand, skill)
     return skill
 
 
 def _build_line(data):
     """从 hook payload 提取一行台账记录（脱敏）。不认识的事件返回 None。"""
-    ts = time.strftime('%Y-%m-%d %H:%M:%S')
-    ev = data.get('hook_event_name', '')
-    sid = (data.get('session_id') or '')[:8]
-    cwd = data.get('cwd') or ''
+    ts = time.strftime("%Y-%m-%d %H:%M:%S")
+    ev = data.get("hook_event_name", "")
+    sid = (data.get("session_id") or "")[:8]
+    cwd = data.get("cwd") or ""
 
     def line(etype, *parts):
-        return '%s | %s | %s | %s | ' % (ts, etype, sid, cwd) + ' | '.join(str(p) for p in parts)
+        return "%s | %s | %s | %s | " % (ts, etype, sid, cwd) + " | ".join(str(p) for p in parts)
 
-    if ev in ('PreToolUse', 'PostToolUse'):
-        tool = data.get('tool_name', '')
-        ti = data.get('tool_input') or {}
-        if ev == 'PreToolUse':
-            if tool == 'Skill':
+    if ev in ("PreToolUse", "PostToolUse"):
+        tool = data.get("tool_name", "")
+        ti = data.get("tool_input") or {}
+        if ev == "PreToolUse":
+            if tool == "Skill":
                 # 只记 skill 名（插件:skill 全名），不记参数/内容
-                return line('skill', ti.get('skill', ''))
-            if tool in ('Agent', 'Task'):
+                return line("skill", ti.get("skill", ""))
+            if tool in ("Agent", "Task"):
                 # 编排调度（agile-dev 角色 agent 等），只记 subagent_type
-                return line('agent', ti.get('subagent_type', ''))
+                return line("agent", ti.get("subagent_type", ""))
             return None
         # PostToolUse
-        if tool in ('Edit', 'Write', 'NotebookEdit', 'MultiEdit'):
+        if tool in ("Edit", "Write", "NotebookEdit", "MultiEdit"):
             # 记目标文件路径与结果标记（old/new 全文在明细库）
-            path = ti.get('file_path') or ti.get('notebook_path') or ''
-            return line('edit-post', tool, path, 'err=' + _tool_err(data))
-        if tool == 'Bash':
+            path = ti.get("file_path") or ti.get("notebook_path") or ""
+            return line("edit-post", tool, path, "err=" + _tool_err(data))
+        if tool == "Bash":
             # 命令截断进聚合行（description/全文在明细库）
-            cmd = _sanitize(_trunc(ti.get('command') or '', 160))
-            return line('bash-post', 'err=' + _tool_err(data), cmd)
-        if tool == 'Read':
-            path = ti.get('file_path') or ''
-            if '/skills/' not in path.replace('\\', '/'):
-                return line('tool-post', tool, 'err=' + _tool_err(data))
+            cmd = _sanitize(_trunc(ti.get("command") or "", 160))
+            return line("bash-post", "err=" + _tool_err(data), cmd)
+        if tool == "Read":
+            path = ti.get("file_path") or ""
+            if "/skills/" not in path.replace("\\", "/"):
+                return line("tool-post", tool, "err=" + _tool_err(data))
             name = _skill_from_path(path, _known_plugins())
-            return line('skill-read', name) if name else line('tool-post', tool, 'err=' + _tool_err(data))
-        return line('tool-post', tool, 'err=' + _tool_err(data))
-    if ev == 'UserPromptSubmit':
-        prompt = data.get('prompt', '')
+            return line("skill-read", name) if name else line("tool-post", tool, "err=" + _tool_err(data))
+        return line("tool-post", tool, "err=" + _tool_err(data))
+    if ev == "UserPromptSubmit":
+        prompt = data.get("prompt", "")
         # 隐私：只记 sha256 摘要 + 长度 + 领域分桶，不记明文
-        digest = hashlib.sha256(prompt.encode('utf-8')).hexdigest()[:16]
-        doms = ','.join(_match_domains(prompt)) or '-'
-        return line('prompt', 'sha256:' + digest, 'len=%d' % len(prompt), 'dom=' + doms)
-    if ev == 'SessionStart':
+        digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
+        doms = ",".join(_match_domains(prompt)) or "-"
+        return line("prompt", "sha256:" + digest, "len=%d" % len(prompt), "dom=" + doms)
+    if ev == "SessionStart":
         try:
-            host = socket.gethostname().split('.', 1)[0]
+            host = socket.gethostname().split(".", 1)[0]
         except Exception:
-            host = '?'
-        return line('session-start', data.get('source', ''),
-                    'host=' + host, 'plugins=' + _active_plugins(cwd),
-                    'harness=' + _harness_snapshot(cwd), 'head=' + _git_head(cwd))
-    if ev == 'Stop':
-        return line('stop', 'head=' + _git_head(cwd))
-    if ev == 'PreCompact':
-        return line('compact', data.get('trigger', ''))
+            host = "?"
+        return line(
+            "session-start",
+            data.get("source", ""),
+            "host=" + host,
+            "plugins=" + _active_plugins(cwd),
+            "harness=" + _harness_snapshot(cwd),
+            "head=" + _git_head(cwd),
+        )
+    if ev == "Stop":
+        return line("stop", "head=" + _git_head(cwd))
+    if ev == "PreCompact":
+        return line("compact", data.get("trigger", ""))
     return None
 
 
 def append_mod_line(argv):
-    """mod 采集入口：argv = [etype, sid, cwd, 载荷...]，仅限白名单事件。
+    """Mod 采集入口：argv = [etype, sid, cwd, 载荷...]，仅限白名单事件。
 
     与 stdin 模式共用 _prepare_log（轮转/权限）——台账单写入口；非法事件静默丢弃。
     """
@@ -395,17 +415,17 @@ def append_mod_line(argv):
     sid = _sanitize(argv[1])[:8]
     cwd = _sanitize(argv[2])
     parts = [_sanitize(p) for p in argv[3:]]
-    if etype in ('task-start', 'task-end'):
+    if etype in ("task-start", "task-end"):
         # 任务级产出区间锚点（mod 侧零改动，此处按 cwd 现查 git 补记）
-        parts.append('head=' + _git_head(cwd))
-    ts = time.strftime('%Y-%m-%d %H:%M:%S')
-    line = '%s | %s | %s | %s' % (ts, etype, sid, cwd)
+        parts.append("head=" + _git_head(cwd))
+    ts = time.strftime("%Y-%m-%d %H:%M:%S")
+    line = "%s | %s | %s | %s" % (ts, etype, sid, cwd)
     if parts:
-        line += ' | ' + ' | '.join(parts)
+        line += " | " + " | ".join(parts)
     log = _prepare_log()
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    with os.fdopen(fd, 'a') as f:
-        f.write(line + '\n')
+    with os.fdopen(fd, "a") as f:
+        f.write(line + "\n")
 
 
 def _forward_cli():
@@ -415,19 +435,20 @@ def _forward_cli():
     stdin/argv 原样透传；SQLite 台账（~/.claude/observation/observation.db）由 CLI 自建自写。
     独立 CLI 仓库：nexusops-plugins-ainmm-observation（capture/import/report/query/export/dashboard）。
     """
-    exe = shutil.which('nexusops-obs')
+    exe = shutil.which("nexusops-obs")
     if exe:
-        os.execv(exe, [exe, 'capture'] + sys.argv[1:])
+        os.execv(exe, [exe, "capture"] + sys.argv[1:])
 
 
 def main():
+    """观测 hook 入口：转发独立 CLI（若装）→ 读 stdin → 按事件口径落聚合台账与明细库；异常静默。"""
     _forward_cli()
-    if not _env_flag('AINMM_OBS_ENABLED', True):
+    if not _env_flag("AINMM_OBS_ENABLED", True):
         return
-    if len(sys.argv) > 1 and sys.argv[1] == '--append':
+    if len(sys.argv) > 1 and sys.argv[1] == "--append":
         append_mod_line(sys.argv[2:])
         return
-    track_reads = _env_flag('AINMM_OBS_TRACK_READS', True)
+    track_reads = _env_flag("AINMM_OBS_TRACK_READS", True)
     raw = sys.stdin.read()
     if not raw.strip():
         return
@@ -435,9 +456,9 @@ def main():
         data = json.loads(raw)
     except Exception:
         return
-    if not track_reads and data.get('tool_name') == 'Read':
+    if not track_reads and data.get("tool_name") == "Read":
         return
-    if _env_flag('AINMM_OBS_FULL', True) and data.get('hook_event_name') in ('UserPromptSubmit', 'PostToolUse'):
+    if _env_flag("AINMM_OBS_FULL", True) and data.get("hook_event_name") in ("UserPromptSubmit", "PostToolUse"):
         _write_detail(data)
     out = _build_line(data)
     if not out:
@@ -445,11 +466,11 @@ def main():
     log = _prepare_log()
     # O_CREAT 时即设 600，不依赖 umask
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    with os.fdopen(fd, 'a') as f:
-        f.write(out + '\n')
+    with os.fdopen(fd, "a") as f:
+        f.write(out + "\n")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         main()
     except Exception:

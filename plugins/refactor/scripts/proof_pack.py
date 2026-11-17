@@ -74,7 +74,9 @@ SEVERITY = {"PROVEN": 0, "PARTLY PROVEN": 1, "NOT PROVEN": 2}
 
 # ---------- 输入解析 ----------
 
+
 def read_json(path: Path):
+    """读 JSON 文件；文件缺失返回 None，结构损坏抛 ValueError。"""
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -99,8 +101,15 @@ def parse_units_md(path: Path):
         if set(cells[0]) <= {":", "-", " "}:
             continue
         files = [f.strip() for f in re.split(r"[,，;；]", cells[1]) if f.strip()]
-        rows.append({"unit": cells[0], "files": files, "status": cells[2].lower(),
-                     "verdict": cells[3].upper(), "commit": cells[4]})
+        rows.append(
+            {
+                "unit": cells[0],
+                "files": files,
+                "status": cells[2].lower(),
+                "verdict": cells[3].upper(),
+                "commit": cells[4],
+            }
+        )
     return rows or None
 
 
@@ -108,19 +117,23 @@ def parse_track(intent_md: Path) -> str:
     """INTENT.md 的「轨：transform」行 → uplift|transform|reimagine|unknown。"""
     if not intent_md.exists():
         return "unknown"
-    m = re.search(r"轨[:：]\s*(uplift|transform|reimagine)", intent_md.read_text(
-        encoding="utf-8", errors="replace"), re.IGNORECASE)
+    m = re.search(
+        r"轨[:：]\s*(uplift|transform|reimagine)",
+        intent_md.read_text(encoding="utf-8", errors="replace"),
+        re.IGNORECASE,
+    )
     return m.group(1).lower() if m else "unknown"
 
 
 # ---------- JUnit 与比对 ----------
 
+
 def junit_dir_stats(path: Path):
     """文件或目录（*.xml）→ {files:[...], total, failures, errors, skipped}。"""
     xmls = sorted(path.glob("*.xml")) if path.is_dir() else ([path] if path.exists() else [])
-    stats = {"files": [str(x) for x in xmls], "total": 0,
-             "failures": 0, "errors": 0, "skipped": 0}
+    stats = {"files": [str(x) for x in xmls], "total": 0, "failures": 0, "errors": 0, "skipped": 0}
     import xml.etree.ElementTree as ET
+
     for x in xmls:
         try:
             root = ET.parse(x).getroot()
@@ -141,6 +154,7 @@ def junit_dir_stats(path: Path):
 
 
 def mask_text(text: str, masks):
+    """按给定正则遮罩文本中的噪声片段（非法正则跳过，不中断）。"""
     for m in masks or []:
         try:
             text = re.sub(m, MASK_TOKEN, text)
@@ -164,7 +178,7 @@ def compare_cases(cases_path: Path):
         def read(p):
             if p is None or not p.exists():
                 return None
-            return (p.read_bytes().decode("utf-8", errors="replace"))
+            return p.read_bytes().decode("utf-8", errors="replace")
 
         old, new = read(lp), read(np_)
         case_approved = bool(c.get("approvedDifference")) or c.get("id") in approved_inputs
@@ -190,6 +204,7 @@ def compare_cases(cases_path: Path):
 
 
 # ---------- 老侧零改动与 git ----------
+
 
 def resolve_legacy(root: Path, key: str, fallback: str):
     """与 resolve_legacy.sh 同序：环境变量 → 机器私有配置 KEY → ../fallback。返回 Path 或 None。
@@ -238,9 +253,9 @@ def _read_private_key(root: Path, key: str):
 
 
 def git(args, cwd):
+    """跑 git 子命令并返回 (returncode, stdout, stderr)；超时/缺失按失败元组返回。"""
     try:
-        r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True,
-                           text=True, timeout=60)
+        r = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True, timeout=60)
         return (r.returncode, r.stdout.strip(), r.stderr.strip())
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError) as e:
         return (1, "", str(e))
@@ -248,19 +263,25 @@ def git(args, cwd):
 
 # ---------- 判定组装 ----------
 
+
 class Unit:
+    """证明单元：收集封顶原因并按最严档位得出 PROVEN / PARTLY PROVEN / NOT PROVEN。"""
+
     def __init__(self, name):
         self.name = name
-        self.reasons = []   # [(severity_label, 原因)]
+        self.reasons = []  # [(severity_label, 原因)]
 
     def add(self, label, reason):
+        """追加一条封顶原因。"""
         self.reasons.append((label, reason))
 
     def cap(self, label, reason):
+        """封顶入口（当前与 add 同语义，保留独立命名便于调用方表达意图）。"""
         self.add(label, reason)
 
     @property
     def verdict(self):
+        """按最严封顶原因得出判定标签。"""
         v = "PROVEN"
         for label, _ in self.reasons:
             if SEVERITY[label] > SEVERITY[v]:
@@ -269,6 +290,7 @@ class Unit:
 
 
 def main():
+    """命令行入口：读输入 → 组装证明单元 → 输出 proof pack；参数不足返回 2。"""
     if len(sys.argv) < 3:
         print(__doc__)
         return 2
@@ -280,7 +302,7 @@ def main():
         return 2
     runs = read_json(ev / "test-runs.json")
     if runs is None:
-        print(f"proof_pack: 缺 {ev/'test-runs.json'}（验证执行序先跑测试并写账本）")
+        print(f"proof_pack: 缺 {ev / 'test-runs.json'}（验证执行序先跑测试并写账本）")
         return 2
     baseline = read_json(ev / "baseline.json")
     track = parse_track(ndir / "INTENT.md")
@@ -297,7 +319,7 @@ def main():
     legacy_why = runs.get("legacy", {}).get("why", "")
 
     # ---- 工作区级: 老侧零改动 ----
-    ws_reasons = []   # (severity_label, reason) 施加到全部单元
+    ws_reasons = []  # (severity_label, reason) 施加到全部单元
     if baseline is None or not baseline.get("repos"):
         ws_reasons.append(("PARTLY PROVEN", "老侧零改动未锚定（缺 evidence/baseline.json）"))
     else:
@@ -313,8 +335,7 @@ def main():
             elif head:
                 rc2, out2, _ = git(["rev-parse", "HEAD"], p)
                 if rc2 != 0 or out2 != head:
-                    ws_reasons.append(("NOT PROVEN",
-                                       f"老仓 {key} HEAD 变化: 基线 {head[:10]} → 现在 {out2[:10]}"))
+                    ws_reasons.append(("NOT PROVEN", f"老仓 {key} HEAD 变化: 基线 {head[:10]} → 现在 {out2[:10]}"))
 
     # ---- 工作区级: 台账对账（漂移 + 越界）----
     proven_units = []
@@ -332,16 +353,16 @@ def main():
                 for f in r["files"]:
                     rc, out, _ = git(["diff", "--name-only", f"{r['commit']}..HEAD", "--", f], newtree)
                     if rc == 0 and out:
-                        unit(r["unit"]).add("NOT PROVEN",
-                                            f"状态漂移: proven 提交 {r['commit'][:10]} 后 {f} 又有改动")
+                        unit(r["unit"]).add("NOT PROVEN", f"状态漂移: proven 提交 {r['commit'][:10]} 后 {f} 又有改动")
             rc, out, _ = git(["ls-files"], newtree)
             if rc == 0 and planned_files:
                 tracked = {t for t in out.splitlines() if t}
                 extra = sorted(tracked - planned_files)
                 if extra:
-                    unit("_workspace").add("NOT PROVEN",
-                                           f"越界文件（不在任何单元文件集）: {', '.join(extra[:8])}"
-                                           + ("…" if len(extra) > 8 else ""))
+                    unit("_workspace").add(
+                        "NOT PROVEN",
+                        f"越界文件（不在任何单元文件集）: {', '.join(extra[:8])}" + ("…" if len(extra) > 8 else ""),
+                    )
         else:
             units_parse_note = "新树不存在或未 git init——漂移/越界查未执行"
 
@@ -371,9 +392,12 @@ def main():
         elif agg["failures"] + agg["errors"] > 0:
             u.add("NOT PROVEN", f"{label}: {agg['failures'] + agg['errors']} 失败 / {agg['total']} 执行")
         else:
-            u.add("PROVEN", f"{label}: {agg['total']} 执行全绿"
-                  + f"（skipped {agg['skipped']}）" if agg["skipped"] else
-                  f"{label}: {agg['total']} 执行全绿")
+            u.add(
+                "PROVEN",
+                f"{label}: {agg['total']} 执行全绿" + f"（skipped {agg['skipped']}）"
+                if agg["skipped"]
+                else f"{label}: {agg['total']} 执行全绿",
+            )
 
     # ---- 逐单元: canaries ----
     canary_units = {c.get("unit") for c in runs.get("canaries", [])}
@@ -393,8 +417,7 @@ def main():
             u.add("PROVEN", f"金丝雀变红（{c.get('change', '?')} → {fails} 失败），测试能失败")
     for s in runs.get("suites", []):
         if s.get("unit") not in canary_units and not s.get("skippedReason"):
-            unit(s.get("unit", "_unassigned")).add(
-                "PARTLY PROVEN", "缺金丝雀自证——测试能否失败未证明")
+            unit(s.get("unit", "_unassigned")).add("PARTLY PROVEN", "缺金丝雀自证——测试能否失败未证明")
 
     # ---- 逐单元: comparisons ----
     comp_units = set()
@@ -416,7 +439,8 @@ def main():
         for s in runs.get("suites", []):
             if not s.get("skippedReason"):
                 unit(s.get("unit", "_unassigned")).add(
-                    "PARTLY PROVEN", "transform/reimagine 轨未登记新旧比对（comparisons）")
+                    "PARTLY PROVEN", "transform/reimagine 轨未登记新旧比对（comparisons）"
+                )
 
     # ---- 工作区级: P0 规则背书 ----
     rule_lines = []
@@ -429,25 +453,21 @@ def main():
             traced = rt["rules"]
         else:
             rules = trace_rules.parse_rules(rules_md)
-            tests, errs = trace_rules.scan_tests(
-                trace_rules.load_junit_paths(root, name, []))
+            tests, errs = trace_rules.scan_tests(trace_rules.load_junit_paths(root, name, []))
             traced = trace_rules.trace(rules, tests)
             rt_json.parent.mkdir(parents=True, exist_ok=True)
-            rt_json.write_text(json.dumps({"rules": traced, "parseErrors": errs},
-                                          ensure_ascii=False, indent=2), encoding="utf-8")
+            rt_json.write_text(
+                json.dumps({"rules": traced, "parseErrors": errs}, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
         p0_bad = [r for r in traced if r.get("priority") == "P0" and r["status"] != "tested"]
-        p1p2_gap = [r for r in traced
-                    if r.get("priority") in ("P1", "P2") and r["status"] != "tested"]
+        p1p2_gap = [r for r in traced if r.get("priority") in ("P1", "P2") and r["status"] != "tested"]
         for r in p0_bad:
-            ws_reasons.append(("NOT PROVEN",
-                               f"P0 规则无执行测试背书: {r['id']} {r['name']}（{r['status']}）"))
+            ws_reasons.append(("NOT PROVEN", f"P0 规则无执行测试背书: {r['id']} {r['name']}（{r['status']}）"))
         rule_lines = traced
-        rule_extra = len(p1p2_gap)
 
     # legacy 不能跑 → 全体 trace 型封顶
     if not legacy_ran:
-        ws_reasons.append(("PARTLY PROVEN",
-                           f"老侧未运行（{legacy_why or '原因未记'}）——无行为比对，trace 型证明"))
+        ws_reasons.append(("PARTLY PROVEN", f"老侧未运行（{legacy_why or '原因未记'}）——无行为比对，trace 型证明"))
 
     # ---- 施加工作区原因到全部单元 ----
     unit_names = [u for u in all_units if u != "_workspace"] or ["_none"]
@@ -464,8 +484,7 @@ def main():
     # ---- 输出 ----
     ws_unit = all_units.get("_workspace")
     verdicts = {un: unit(un).verdict for un in unit_names}
-    overall_ok = all(v == "PROVEN" for v in verdicts.values()) and (
-        ws_unit is None or ws_unit.verdict == "PROVEN")
+    overall_ok = all(v == "PROVEN" for v in verdicts.values()) and (ws_unit is None or ws_unit.verdict == "PROVEN")
 
     n_proven = sum(1 for v in verdicts.values() if v == "PROVEN")
     n_partly = sum(1 for v in verdicts.values() if v == "PARTLY PROVEN")
@@ -495,17 +514,16 @@ def main():
             lines.append(f"- **{lab}** {r}")
 
     if rule_lines:
-        lines += ["", "## P0 规则覆盖", "",
-                  "| 规则 | 优先级 | 状态 | 背书测试 |", "| --- | --- | --- | --- |"]
+        lines += ["", "## P0 规则覆盖", "", "| 规则 | 优先级 | 状态 | 背书测试 |", "| --- | --- | --- | --- |"]
         for r in rule_lines:
             if r.get("priority") == "P0":
-                lines.append(f"| {r['id']} {r['name']} | P0 | {r['status']} "
-                             f"| {', '.join(r['tests'][:3]) or '—'} |")
-        p1p2_gap = [r for r in rule_lines
-                    if r.get("priority") in ("P1", "P2") and r["status"] != "tested"]
+                lines.append(f"| {r['id']} {r['name']} | P0 | {r['status']} | {', '.join(r['tests'][:3]) or '—'} |")
+        p1p2_gap = [r for r in rule_lines if r.get("priority") in ("P1", "P2") and r["status"] != "tested"]
         if p1p2_gap:
-            lines += ["", f"P1/P2 未背书 {len(p1p2_gap)} 条（不降档，如实列出）："
-                      + ", ".join(r["id"] for r in p1p2_gap)]
+            lines += [
+                "",
+                f"P1/P2 未背书 {len(p1p2_gap)} 条（不降档，如实列出）：" + ", ".join(r["id"] for r in p1p2_gap),
+            ]
 
     lines += [
         "",
@@ -517,8 +535,7 @@ def main():
         if cp.exists():
             r = compare_cases(cp)
             if r["leftOut"]:
-                lines.append(f"- 排除未试的输入（{comp.get('unit')}）："
-                             + "；".join(r["leftOut"]))
+                lines.append(f"- 排除未试的输入（{comp.get('unit')}）：" + "；".join(r["leftOut"]))
     if not legacy_ran:
         lines.append("- 老侧行为未比对（trace 型证明）")
     lines.append("- 掩码字段按 cases 文件 mask 正则屏蔽后比对；掩码清单见各用例文件")
@@ -545,21 +562,32 @@ def main():
     ]
 
     (ndir / "VERIFICATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (ndir / "VERIFICATION.json").write_text(json.dumps({
-        "date": date.today().isoformat(), "track": track,
-        "units": {un: {"verdict": unit(un).verdict,
-                       "reasons": [{"severity": lab, "reason": r}
-                                   for lab, r in unit(un).reasons]}
-                  for un in unit_names},
-        "workspace": {"reasons": [{"severity": lab, "reason": r} for lab, r in (ws_reasons)]
-                      + ([{"severity": lab, "reason": r} for lab, r in ws_unit.reasons]
-                         if ws_unit else [])},
-        "rules": rule_lines,
-        "summary": {"proven": n_proven, "partly": n_partly, "not": n_not},
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    (ndir / "VERIFICATION.json").write_text(
+        json.dumps(
+            {
+                "date": date.today().isoformat(),
+                "track": track,
+                "units": {
+                    un: {
+                        "verdict": unit(un).verdict,
+                        "reasons": [{"severity": lab, "reason": r} for lab, r in unit(un).reasons],
+                    }
+                    for un in unit_names
+                },
+                "workspace": {
+                    "reasons": [{"severity": lab, "reason": r} for lab, r in (ws_reasons)]
+                    + ([{"severity": lab, "reason": r} for lab, r in ws_unit.reasons] if ws_unit else [])
+                },
+                "rules": rule_lines,
+                "summary": {"proven": n_proven, "partly": n_partly, "not": n_not},
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
-    print(f"PROVEN {n_proven} / PARTLY {n_partly} / NOT PROVEN {n_not}"
-          f" → {ndir/'VERIFICATION.md'}")
+    print(f"PROVEN {n_proven} / PARTLY {n_partly} / NOT PROVEN {n_not} → {ndir / 'VERIFICATION.md'}")
     for un in unit_names:
         print(f"  {un}: {unit(un).verdict}")
     return 0 if overall_ok else 1

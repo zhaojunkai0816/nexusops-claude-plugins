@@ -31,19 +31,25 @@ function readJsonl(name) {
 }
 
 function fmt(ts) {
-  return String(ts || '').replace('T', ' ').slice(0, 19)
+  return String(ts || '')
+    .replace('T', ' ')
+    .slice(0, 19)
 }
 
 try {
   if (!existsSync(dir)) {
-    console.log(`guardian：暂无观测日志（${dir} 不存在）。\nGUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}（未显式关闭）`)
+    console.log(
+      `guardian：暂无观测日志（${dir} 不存在）。\nGUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}（未显式关闭）`,
+    )
     process.exit(0)
   }
   const events = readJsonl('hooks.jsonl')
   const errors = readJsonl('errors.jsonl')
   const out = []
   out.push(`guardian 看板 —— ${dir}`)
-  out.push(`GUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}  流水 ${events.length} 行  异常留痕 ${errors.length} 行`)
+  out.push(
+    `GUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}  流水 ${events.length} 行  异常留痕 ${errors.length} 行`,
+  )
 
   // 失败签名 top（按最近连败计数）
   const sigs = events
@@ -60,7 +66,9 @@ try {
   const budgets = events.filter((e) => e.hook === 'file-budget')
   const lastBudget = budgets[budgets.length - 1]
   if (lastBudget) {
-    out.push(`\n文件预算：最近 ${lastBudget.count}/${MAX_FILES} 个项目内文件（最后动作 ${lastBudget.action}，${fmt(lastBudget.ts)}）`)
+    out.push(
+      `\n文件预算：最近 ${lastBudget.count}/${MAX_FILES} 个项目内文件（最后动作 ${lastBudget.action}，${fmt(lastBudget.ts)}）`,
+    )
   } else {
     out.push(`\n文件预算：本目录暂无记录（上限 ${MAX_FILES}）`)
   }
@@ -86,7 +94,8 @@ try {
       .sort((a, b) => b.mtime - a.mtime)
     if (states.length > 0) {
       out.push(`\n活跃会话状态 ${states.length} 个（最近 3 个）：`)
-      for (const s of states.slice(0, 3)) out.push(`  ${s.f}  连败签名 ${s.sigs2} 组 / 预算文件 ${s.files}`)
+      for (const s of states.slice(0, 3))
+        out.push(`  ${s.f}  连败签名 ${s.sigs2} 组 / 预算文件 ${s.files}`)
     }
   }
 

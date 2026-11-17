@@ -27,7 +27,7 @@
 ### 布局尺寸少硬编码 px,优先走 token(W 提醒档,不强制)
 - ❌ `padding: 12px 16px` / `width: calc(100% - 12px)` / `font-size: 14px`(布局间距/尺寸/字号裸 px)
 - ✅ 走 spacing/尺寸 token(Tailwind spacing scale / 项目尺寸变量);token 定义行(`--x-h: 320px`)本身就是 px,合法
-- **为什么**:px 合法场景多(1px 边框、box-shadow 偏移、媒体查询),且 token 体系未必有对应值——机械层无法区分合法 px 与硬编码。所以布局 px 是 **W 提醒档**(hook 走 `additionalContext` 注入,Claude 知悉可酌情处理),硬编码色值才是 B 红线档(exit 2 强制修)。规则本:`hooks/scripts/lint.py::rule_r08`(`react-hardcoded-px-css`;白名单属性法,豁免 1px/0px、`--` 定义行、`styles/`)。
+- **为什么**:px 合法场景多(1px 边框、box-shadow 偏移、媒体查询),且 token 体系未必有对应值——机械层无法区分合法 px 与硬编码。所以布局 px 是 **W 提醒档**(hook 走 `additionalContext` 注入,Claude 知悉可酌情处理),硬编码色值才是 B 红线档(exit 2 强制修)。规则本:`ts-hardcoded-px-css`(`T04`,ts 栈跨框架规则,`--stack react` 自动并入;白名单属性法,豁免 1px/0px、`--` 定义行、`styles/`)。
 
 ### `@reference` 不能用 `@/` 别名
 - ❌ `@reference "@/styles/tailwind.css";`

@@ -33,7 +33,11 @@ test('非 git commit 命令（含 push）静默放行——纪律类只在 commi
   }
 })
 test('git commit 命中纪律红线：deny + 规则 ID', () => {
-  const r = runHook(ADAPTER, [], payload('git commit -m "feat: x"'), { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'C13' })
+  const r = runHook(ADAPTER, [], payload('git commit -m "feat: x"'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    STUB_RULE_ID: 'C13',
+  })
   const out = JSON.parse(r.stdout)
   strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
   ok(out.hookSpecificOutput.permissionDecisionReason.includes('C13'))
@@ -56,17 +60,30 @@ test('基础设施异常：open 静默 / strict deny', () => {
   const open = runHook(ADAPTER, [], payload('git commit -m x'), { ...BIN, STUB_RULES: 'crash' })
   strictEqual(open.code, 0)
   strictEqual(open.stdout, '')
-  const strict = runHook(ADAPTER, [], payload('git commit -m x'), { ...BIN, STUB_RULES: 'crash', AGILE_DEV_DEBT_GATE_FAILURE_MODE: 'strict' })
+  const strict = runHook(ADAPTER, [], payload('git commit -m x'), {
+    ...BIN,
+    STUB_RULES: 'crash',
+    AGILE_DEV_DEBT_GATE_FAILURE_MODE: 'strict',
+  })
   strictEqual(JSON.parse(strict.stdout).hookSpecificOutput.permissionDecision, 'deny')
 })
 test('留痕：plugin=agile-dev、干净提交记 pass；GUARDIAN_LOG=off 不落盘', () => {
   const dir = setup()
-  runHook(ADAPTER, [], payload('git commit -m "feat: ok"'), { ...BIN, STUB_RULES: 'empty', GUARDIAN_LOG_DIR: dir })
+  runHook(ADAPTER, [], payload('git commit -m "feat: ok"'), {
+    ...BIN,
+    STUB_RULES: 'empty',
+    GUARDIAN_LOG_DIR: dir,
+  })
   const line = JSON.parse(readFileSync(join(dir, 'hooks.jsonl'), 'utf8').trim().split('\n').pop())
   strictEqual(line.plugin, 'agile-dev')
   strictEqual(line.hook, 'commit-gate')
   strictEqual(line.action, 'pass')
   const off = setup()
-  runHook(ADAPTER, [], payload('git commit -m x'), { ...BIN, STUB_RULES: 'red', GUARDIAN_LOG_DIR: off, GUARDIAN_LOG: 'off' })
+  runHook(ADAPTER, [], payload('git commit -m x'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    GUARDIAN_LOG_DIR: off,
+    GUARDIAN_LOG: 'off',
+  })
   ok(!existsSync(join(off, 'hooks.jsonl')))
 })

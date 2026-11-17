@@ -26,12 +26,20 @@ const payload = (file, extra = {}) => ({
 })
 
 test('post 红线：Claude 侧 exit 2 + stderr 带规则 ID', () => {
-  const r = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'V01' })
+  const r = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    STUB_RULE_ID: 'T01',
+  })
   strictEqual(r.code, 2)
-  ok(r.stderr.includes('V01'))
+  ok(r.stderr.includes('T01'))
 })
 test('post 红线：ZCode 侧 exit 0 + additionalContext', () => {
-  const r = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), { ...BIN, STUB_RULES: 'red', ZCODE_PLUGIN_ID: 't' })
+  const r = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    ZCODE_PLUGIN_ID: 't',
+  })
   strictEqual(r.code, 0)
   ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('红线'))
 })
@@ -44,20 +52,35 @@ test('测试伴随提醒：实现文件首编提示、TTL 内不重复', () => {
   const sid = `sid-${Date.now()}-companion`
   const env = { ...BIN, STUB_RULES: 'empty' }
   const hint = runHook(ADAPTER, ['post'], payload('src/views/Foo.vue', { session_id: sid }), env)
-  ok(JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'), hint.stdout)
+  ok(
+    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'),
+    hint.stdout,
+  )
   const second = runHook(ADAPTER, ['post'], payload('src/views/Bar.vue', { session_id: sid }), env)
   strictEqual(second.stdout, '', '同会话 TTL 内不应重复提醒')
 })
 test('基础设施异常：open 静默 / strict exit 2', () => {
-  const open = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), { ...BIN, STUB_RULES: 'crash' })
+  const open = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), {
+    ...BIN,
+    STUB_RULES: 'crash',
+  })
   strictEqual(open.code, 0)
   strictEqual(open.stderr, '')
-  const strict = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), { ...BIN, STUB_RULES: 'crash', VUE_LINT_FAILURE_MODE: 'strict' })
+  const strict = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), {
+    ...BIN,
+    STUB_RULES: 'crash',
+    VUE_LINT_FAILURE_MODE: 'strict',
+  })
   strictEqual(strict.code, 2)
 })
 test('stop 红线：decision block JSON；观测留痕 plugin=vue', () => {
   const dir = setup()
-  const r = runHook(ADAPTER, ['stop'], { hook_event_name: 'Stop', cwd: process.cwd() }, { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'V02', GUARDIAN_LOG_DIR: dir })
+  const r = runHook(
+    ADAPTER,
+    ['stop'],
+    { hook_event_name: 'Stop', cwd: process.cwd() },
+    { ...BIN, STUB_RULES: 'red', STUB_RULE_ID: 'T02', GUARDIAN_LOG_DIR: dir },
+  )
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
   strictEqual(out.decision, 'block')
@@ -67,6 +90,11 @@ test('stop 红线：decision block JSON；观测留痕 plugin=vue', () => {
 })
 test('GUARDIAN_LOG=off 不落盘', () => {
   const dir = setup()
-  runHook(ADAPTER, ['post'], payload('src/views/a.vue'), { ...BIN, STUB_RULES: 'red', GUARDIAN_LOG_DIR: dir, GUARDIAN_LOG: 'off' })
+  runHook(ADAPTER, ['post'], payload('src/views/a.vue'), {
+    ...BIN,
+    STUB_RULES: 'red',
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_LOG: 'off',
+  })
   ok(!existsSync(join(dir, 'hooks.jsonl')))
 })

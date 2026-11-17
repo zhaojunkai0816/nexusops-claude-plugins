@@ -32,10 +32,7 @@ function log(action, extra = {}) {
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
 function cwdOf() {
   return (
-    payload.cwd ||
-    process.env.CLAUDE_PROJECT_DIR ||
-    process.env.ZCODE_PROJECT_DIR ||
-    process.cwd()
+    payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
   )
 }
 
@@ -56,8 +53,6 @@ function callCli(args, cwd) {
   }
 }
 
-
-
 /** PreToolUse deny（两宿主协议同形）。 */
 function deny(reason) {
   process.stdout.write(
@@ -75,7 +70,9 @@ function deny(reason) {
 /** 放行 + 非阻断提醒。 */
 function allowWith(context) {
   process.stdout.write(
-    JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: context } }),
+    JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: context },
+    }),
   )
   process.exit(0)
 }
@@ -137,11 +134,16 @@ for (const cliArgs of calls) {
 }
 
 // commit+push 复合命令可能对同一凭据重复上报，按规则 + 位置 + 文案去重
-const findings = [...new Map(allFindings.map((f) => [`${f.ruleId}|${f.file}|${f.line}|${f.message}`, f])).values()]
+const findings = [
+  ...new Map(allFindings.map((f) => [`${f.ruleId}|${f.file}|${f.line}|${f.message}`, f])).values(),
+]
 const red = findings.filter((f) => f.severity === 'B')
 const warn = findings.filter((f) => f.severity !== 'B')
 log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
-  cmd: mask(command, 160), red: red.length, warn: warn.length, rules: [...red, ...warn].map((f) => f.ruleId),
+  cmd: mask(command, 160),
+  red: red.length,
+  warn: warn.length,
+  rules: [...red, ...warn].map((f) => f.ruleId),
 })
 if (red.length > 0) {
   const lines = red.map((f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`).join('\n')
@@ -152,7 +154,8 @@ if (red.length > 0) {
   if (credentialHits.length > 0) summary.push(`命中 ${credentialHits.length} 处确定性高危凭据`)
   const fixes = []
   if (pushHits.length > 0) fixes.push('受保护分支改走合并请求')
-  if (credentialHits.length > 0) fixes.push('移除真实凭据改从 project.local.yaml / 环境变量注入，已入库历史另行轮换')
+  if (credentialHits.length > 0)
+    fixes.push('移除真实凭据改从 project.local.yaml / 环境变量注入，已入库历史另行轮换')
   deny(
     `security Git 门禁：${scope} 被拦截——${summary.join('；')}：\n${lines}\n` +
       `修复：${fixes.join('；')}。规则详情 nexusops-rules explain <规则ID>。`,

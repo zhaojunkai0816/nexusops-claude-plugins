@@ -17,8 +17,8 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
-2 条规则（V01/V02）在独立 CLI 仓：`nexusops-rules list --stack vue` / `explain <规则ID>`；
-台账见 CLI 仓 [`docs/rules/vue/`](https://codeup.aliyun.com/nexusops/ai/nexusops-rules-cli/tree/dev/docs/rules/vue)。
+vue 栈当前无专属规则；跨框架通用规则（雪花 ID / CSS 硬编码色值 / 内联 style / 硬编码 px，T01–T04）在独立 CLI 仓的 `ts` 栈，`--stack vue` 时自动并入：`nexusops-rules list --stack vue` / `explain <规则ID>`；
+台账见 CLI 仓 [`docs/rules/ts/`](https://codeup.aliyun.com/nexusops/ai/nexusops-rules-cli/tree/dev/docs/rules/ts)。
 手动全量：`nexusops-rules lint --stack vue <路径>`。
 
 ## 手动全量扫描

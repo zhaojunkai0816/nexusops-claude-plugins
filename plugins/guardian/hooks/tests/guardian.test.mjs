@@ -4,7 +4,6 @@ import { strictEqual, ok, doesNotThrow } from 'node:assert'
 import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
 import { mask } from '../lib/hook-log.mjs'
 
@@ -46,7 +45,10 @@ test('mask：sed 换皮重试折叠为同签名', () => {
   strictEqual(a, b, '不同替换文本的 sed 应折叠为同签名')
 })
 test('mask：主机端口漂移折叠为同签名', () => {
-  strictEqual(mask('E: connection refused 127.0.0.1:5432'), mask('E: connection refused 10.0.0.12:5433'))
+  strictEqual(
+    mask('E: connection refused 127.0.0.1:5432'),
+    mask('E: connection refused 10.0.0.12:5433'),
+  )
 })
 
 // ── 失败循环哨兵 ─────────────────────────────────────────────────────────────
@@ -54,7 +56,8 @@ test('连败低于阈值不提醒', () => {
   const dir = setup()
   for (let i = 1; i <= 2; i++) {
     const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\n3 tests failed'), {
-      GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3',
+      GUARDIAN_LOG_DIR: dir,
+      GUARDIAN_LOOP_THRESHOLD: '3',
     })
     strictEqual(r.code, 0)
     strictEqual(r.stdout, '', `第 ${i} 次失败不应提醒`)
@@ -65,7 +68,9 @@ test('连败达阈值触发 W 提醒（additionalContext）', () => {
   const dir = setup()
   let warned
   for (let i = 1; i <= 3; i++) {
-    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\n3 tests failed'), { GUARDIAN_LOG_DIR: dir })
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\n3 tests failed'), {
+      GUARDIAN_LOG_DIR: dir,
+    })
     if (i === 3) {
       strictEqual(r.code, 0)
       const out = JSON.parse(r.stdout)
@@ -82,7 +87,9 @@ test('提醒节流：单签名最多 2 次（阈值与 2× 阈值）', () => {
   const dir = setup()
   const warns = []
   for (let i = 1; i <= 8; i++) {
-    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nsame'), { GUARDIAN_LOG_DIR: dir })
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nsame'), {
+      GUARDIAN_LOG_DIR: dir,
+    })
     if (r.stdout) warns.push(JSON.parse(r.stdout))
   }
   strictEqual(warns.length, 2, `应只在第 3、6 次提醒，实际 ${warns.length}`)
@@ -100,14 +107,28 @@ test('不同失败签名换轨：各计数独立，各自达阈值各自提醒',
 })
 test('is_interrupt 不计入失败', () => {
   const dir = setup()
-  runHook(GUARD, ['failure'], failPayload('npm test', 'boom', { is_interrupt: true }), { GUARDIAN_LOG_DIR: dir })
+  runHook(GUARD, ['failure'], failPayload('npm test', 'boom', { is_interrupt: true }), {
+    GUARDIAN_LOG_DIR: dir,
+  })
   ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '中断不应建状态')
 })
 test('同命令成功清零失败计数（postok）', () => {
   const dir = setup()
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }
-  for (let i = 0; i < 2; i++) runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
-  runHook(GUARD, ['postok'], { hook_event_name: 'PostToolUse', session_id: sid('x'), cwd: process.cwd(), tool_name: 'Bash', tool_input: { command: 'npm test' } }, env)
+  for (let i = 0; i < 2; i++)
+    runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  runHook(
+    GUARD,
+    ['postok'],
+    {
+      hook_event_name: 'PostToolUse',
+      session_id: sid('x'),
+      cwd: process.cwd(),
+      tool_name: 'Bash',
+      tool_input: { command: 'npm test' },
+    },
+    env,
+  )
   for (let i = 0; i < 2; i++) {
     const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
     strictEqual(r.stdout, '', '成功清零后重新计数，2 次不应提醒')
@@ -116,12 +137,36 @@ test('同命令成功清零失败计数（postok）', () => {
 test('压缩重注入：compact 注状态摘要，startup 静默', () => {
   const dir = setup()
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }
-  for (let i = 0; i < 3; i++) runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
-  const compact = runHook(GUARD, ['session'], { hook_event_name: 'SessionStart', session_id: sid('x'), cwd: process.cwd(), source: 'compact' }, env)
+  for (let i = 0; i < 3; i++)
+    runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  const compact = runHook(
+    GUARD,
+    ['session'],
+    {
+      hook_event_name: 'SessionStart',
+      session_id: sid('x'),
+      cwd: process.cwd(),
+      source: 'compact',
+    },
+    env,
+  )
   const out = JSON.parse(compact.stdout)
-  ok(out.hookSpecificOutput.additionalContext.includes('状态保留'), out.hookSpecificOutput.additionalContext)
+  ok(
+    out.hookSpecificOutput.additionalContext.includes('状态保留'),
+    out.hookSpecificOutput.additionalContext,
+  )
   ok(out.hookSpecificOutput.additionalContext.includes('连败'), '应含连败摘要')
-  const startup = runHook(GUARD, ['session'], { hook_event_name: 'SessionStart', session_id: sid('x'), cwd: process.cwd(), source: 'startup' }, env)
+  const startup = runHook(
+    GUARD,
+    ['session'],
+    {
+      hook_event_name: 'SessionStart',
+      session_id: sid('x'),
+      cwd: process.cwd(),
+      source: 'startup',
+    },
+    env,
+  )
   strictEqual(startup.stdout, '')
 })
 
@@ -142,7 +187,8 @@ function budgetRun(dir, n, extraEnv = {}) {
   for (let i = 1; i <= n; i++) {
     results.push(
       runHook(GUARD, ['budget'], budgetPayload(root, join(root, `src/file${i}.ts`)), {
-        GUARDIAN_LOG_DIR: dir, ...extraEnv,
+        GUARDIAN_LOG_DIR: dir,
+        ...extraEnv,
       }),
     )
   }
@@ -164,11 +210,17 @@ test('预算内放行，超限 deny（默认 deny 档）', () => {
 })
 test('remind 档：超限走 additionalContext 不 deny', () => {
   const dir = setup()
-  const { root, results } = budgetRun(dir, 3, { GUARDIAN_MAX_FILES: '2', GUARDIAN_BUDGET_MODE: 'remind' })
+  const { root, results } = budgetRun(dir, 3, {
+    GUARDIAN_MAX_FILES: '2',
+    GUARDIAN_BUDGET_MODE: 'remind',
+  })
   cleanupRoot(root)
   strictEqual(results[2].code, 0)
   const out = JSON.parse(results[2].stdout)
-  ok(out.hookSpecificOutput.additionalContext.includes('超出'), out.hookSpecificOutput.additionalContext)
+  ok(
+    out.hookSpecificOutput.additionalContext.includes('超出'),
+    out.hookSpecificOutput.additionalContext,
+  )
   ok(!out.hookSpecificOutput.permissionDecision, 'remind 档不应 deny')
 })
 test('scratch 豁免：/tmp 与 HANDOFF*.md 不占预算', () => {
@@ -179,7 +231,11 @@ test('scratch 豁免：/tmp 与 HANDOFF*.md 不占预算', () => {
     const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
     strictEqual(r.stdout, '')
   }
-  for (const f of ['/tmp/scratch/x.js', join(root, 'HANDOFF-loop.md'), join(root, '.claude/logs/hook/hooks.jsonl')]) {
+  for (const f of [
+    '/tmp/scratch/x.js',
+    join(root, 'HANDOFF-loop.md'),
+    join(root, '.claude/logs/hook/hooks.jsonl'),
+  ]) {
     const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
     strictEqual(r.code, 0)
     strictEqual(r.stdout, '', `scratch 文件应豁免：${f}`)
@@ -205,7 +261,11 @@ test('重编辑同一文件不增长预算', () => {
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '1' }
   const f = join(root, 'only.ts')
   strictEqual(runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout, '')
-  strictEqual(runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout, '', '同文件重编辑应放行')
+  strictEqual(
+    runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout,
+    '',
+    '同文件重编辑应放行',
+  )
   cleanupRoot(root)
 })
 
@@ -214,9 +274,20 @@ test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
   const dir = setup()
   const root = freshRoot()
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3', GUARDIAN_MAX_FILES: '2' }
-  for (let i = 0; i < 2; i++) runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  for (let i = 0; i < 2; i++)
+    runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
   runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'f1.ts')), env)
-  runHook(GUARD, ['prompt'], { hook_event_name: 'UserPromptSubmit', session_id: sid('x'), cwd: process.cwd(), prompt: '继续' }, env)
+  runHook(
+    GUARD,
+    ['prompt'],
+    {
+      hook_event_name: 'UserPromptSubmit',
+      session_id: sid('x'),
+      cwd: process.cwd(),
+      prompt: '继续',
+    },
+    env,
+  )
   const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
   strictEqual(Object.keys(st.sigs).length, 0)
   strictEqual(st.files.length, 0)
@@ -231,7 +302,17 @@ test('垃圾 stdin 静默放行（失败静默红线）', () => {
 })
 test('无 session_id 放行', () => {
   const dir = setup()
-  const r = runHook(GUARD, ['failure'], { hook_event_name: 'PostToolUseFailure', cwd: process.cwd(), tool_input: { command: 'x' }, error: 'boom' }, { GUARDIAN_LOG_DIR: dir })
+  const r = runHook(
+    GUARD,
+    ['failure'],
+    {
+      hook_event_name: 'PostToolUseFailure',
+      cwd: process.cwd(),
+      tool_input: { command: 'x' },
+      error: 'boom',
+    },
+    { GUARDIAN_LOG_DIR: dir },
+  )
   strictEqual(r.code, 0)
   strictEqual(r.stdout, '')
 })
@@ -239,7 +320,8 @@ test('GUARDIAN_LOG=off 不落盘，哨兵照常工作', () => {
   const dir = setup()
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOG: 'off', GUARDIAN_LOOP_THRESHOLD: '3' }
   let out = ''
-  for (let i = 0; i < 3; i++) out = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), env).stdout
+  for (let i = 0; i < 3; i++)
+    out = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), env).stdout
   ok(out.includes('连续 3 次'), '关日志不关哨兵')
   ok(!existsSync(join(dir, 'hooks.jsonl')), 'off 模式不应写流水')
   ok(!existsSync(join(dir, 'errors.jsonl')), 'off 模式不应写异常留痕')
@@ -259,7 +341,12 @@ test('session 清理：超 TTL 状态删除、近期保留、旧轮转日志删�
   writeFileSync(oldRot, '{}')
   const fortnight = new Date(Date.now() - 15 * 24 * 3600 * 1000)
   utimesSync(oldRot, fortnight, fortnight)
-  const r = runHook(GUARD, ['session'], { hook_event_name: 'SessionStart', session_id: 'prune', cwd: process.cwd(), source: 'startup' }, { GUARDIAN_LOG_DIR: dir })
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: 'prune', cwd: process.cwd(), source: 'startup' },
+    { GUARDIAN_LOG_DIR: dir },
+  )
   strictEqual(r.code, 0)
   ok(!existsSync(oldFile), '超 24h 状态应删除')
   ok(existsSync(newFile), '近期状态保留')

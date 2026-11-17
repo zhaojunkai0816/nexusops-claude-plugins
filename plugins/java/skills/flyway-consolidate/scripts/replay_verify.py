@@ -16,6 +16,7 @@
 
 退出码: 0 双零差异；1 有差异（不交付，修复后重放）；2 环境失败（docker 不可用/容器起不来/回放报 SQL 错）
 """
+
 import argparse
 import difflib
 import re
@@ -33,6 +34,7 @@ PW = "replay"  # throwaway：仅本机回环临时容器，随起随删
 
 
 def sh(*args, stdin=None):
+    """跑子进程并捕获文本输出（docker / mysql / psql 调用统一入口）。"""
     return subprocess.run(args, input=stdin, capture_output=True, text=True)
 
 
@@ -49,6 +51,7 @@ def sorted_versioned(d: Path):
 
 
 def replay_files(files):
+    """把版本化文件全文按顺序拼成一条回放 SQL。"""
     parts = []
     for f in files:
         parts.append(f.read_text(encoding="utf-8"))
@@ -56,12 +59,14 @@ def replay_files(files):
 
 
 def normalize(text):
+    """剥 dump 噪音（AUTO_INCREMENT 尾值 / DEFINER 子句）后比对。"""
     for n in NOISE:
         text = n.sub("", text)
     return text
 
 
 def free_port():
+    """取一个本机空闲端口（绑定后立即释放，交给 docker 映射）。"""
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
     p = s.getsockname()[1]
@@ -70,10 +75,12 @@ def free_port():
 
 
 def docker_ok():
+    """检查 docker daemon 是否可用。"""
     return sh("docker", "info").returncode == 0
 
 
 def wait_container(side, probe, deadline=60):
+    """轮询容器探针直到就绪或超时；超时打印侧别并返回 False。"""
     t0 = time.time()
     while time.time() - t0 < deadline:
         if probe().returncode == 0:
@@ -84,69 +91,136 @@ def wait_container(side, probe, deadline=60):
 
 
 class Engine:
+    """引擎抽象：子类实现探针 / 建库 / 回放 / dump 四动作。"""
+
     def __init__(self, name, container, port, image_init_args):
         self.name = name
         self.container = container
         self.port = port
         self.init_args = image_init_args
 
-    def probe(self): ...
-    def create_db(self): ...
-    def replay(self, sql): ...
-    def dump(self, what): ...
+    def probe(self):
+        """容器就绪探针（返回带 returncode 的子进程结果）。"""
+        ...
+
+    def create_db(self):
+        """建空库 replay_db（失败直接退出 2）。"""
+        ...
+
+    def replay(self, sql):
+        """执行整段回放 SQL（返回带 returncode 的子进程结果）。"""
+        ...
+
+    def dump(self, what):
+        """导出 schema 或 data（返回带 stdout 的子进程结果）。"""
+        ...
 
 
 class Mysql(Engine):
+    """MySQL 8.4 一次性容器引擎。"""
+
     def probe(self):
-        return sh("docker", "exec", self.container, "mysqladmin", "ping", f"-uroot", f"-p{PW}", "--silent")
+        """用 mysqladmin ping 探针检查就绪。"""
+        return sh("docker", "exec", self.container, "mysqladmin", "ping", "-uroot", f"-p{PW}", "--silent")
 
     def create_db(self):
-        r = sh("docker", "exec", "-i", self.container, "mysql", "-uroot", f"-p{PW}",
-               "-e", "CREATE DATABASE IF NOT EXISTS replay_db CHARACTER SET utf8mb4")
+        """建 utf8mb4 空库。"""
+        r = sh(
+            "docker",
+            "exec",
+            "-i",
+            self.container,
+            "mysql",
+            "-uroot",
+            f"-p{PW}",
+            "-e",
+            "CREATE DATABASE IF NOT EXISTS replay_db CHARACTER SET utf8mb4",
+        )
         if r.returncode:
             print(f"[FAIL] 建库失败: {r.stderr.strip()}", file=sys.stderr)
             sys.exit(2)
 
     def replay(self, sql):
+        """把回放 SQL 喂给 mysql 客户端。"""
         return sh("docker", "exec", "-i", self.container, "mysql", "-uroot", f"-p{PW}", "replay_db", stdin=sql)
 
     def dump(self, what):
+        """用 mysqldump 导 schema（--no-data）或 data（--no-create-info）。"""
         flag = "--no-data" if what == "schema" else "--no-create-info"
         return sh("docker", "exec", self.container, "mysqldump", flag, "--compact", "--skip-comments", "replay_db")
 
 
 class Pg(Engine):
+    """PostgreSQL 18 一次性容器引擎。"""
+
     def probe(self):
+        """pg_isready 探针。"""
         return sh("docker", "exec", self.container, "pg_isready", "-U", "postgres")
 
     def create_db(self):
+        """建空库 replay_db。"""
         r = sh("docker", "exec", self.container, "psql", "-U", "postgres", "-c", "CREATE DATABASE replay_db")
         if r.returncode:
             print(f"[FAIL] 建库失败: {r.stderr.strip()}", file=sys.stderr)
             sys.exit(2)
 
     def replay(self, sql):
-        return sh("docker", "exec", "-i", self.container, "psql", "-U", "postgres",
-                  "-v", "ON_ERROR_STOP=1", "replay_db", stdin=sql)
+        """把回放 SQL 喂给 psql（遇错即停）。"""
+        return sh(
+            "docker",
+            "exec",
+            "-i",
+            self.container,
+            "psql",
+            "-U",
+            "postgres",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "replay_db",
+            stdin=sql,
+        )
 
     def dump(self, what):
+        """pg_dump 导 schema（--schema-only）或 data（--data-only --column-inserts）。"""
         flag = "--schema-only" if what == "schema" else "--data-only --column-inserts"
-        return sh("docker", "exec", self.container, "pg_dump", *flag.split(),
-                  "--no-owner", "--no-privileges", "replay_db")
+        return sh(
+            "docker", "exec", self.container, "pg_dump", *flag.split(), "--no-owner", "--no-privileges", "replay_db"
+        )
 
 
 def start(engine_kind, run, side):
+    """起一次性容器并返回对应引擎对象；启动失败退出 2。"""
     port = free_port()
     container = f"mig-replay-{run}-{side}"
     if engine_kind == "mysql":
         image = "mysql:8.4"
-        args = ["docker", "run", "-d", "--name", container, "-e", f"MYSQL_ROOT_PASSWORD={PW}",
-                "-p", f"127.0.0.1:{port}:3306", image]
+        args = [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            container,
+            "-e",
+            f"MYSQL_ROOT_PASSWORD={PW}",
+            "-p",
+            f"127.0.0.1:{port}:3306",
+            image,
+        ]
         eng = Mysql(engine_kind, container, port, None)
     else:
         image = "postgres:18"
-        args = ["docker", "run", "-d", "--name", container, "-e", "POSTGRES_PASSWORD=" + PW,
-                "-p", f"127.0.0.1:{port}:5432", image]
+        args = [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            container,
+            "-e",
+            "POSTGRES_PASSWORD=" + PW,
+            "-p",
+            f"127.0.0.1:{port}:5432",
+            image,
+        ]
         eng = Pg(engine_kind, container, port, None)
     r = sh(*args)
     if r.returncode:
@@ -156,6 +230,7 @@ def start(engine_kind, run, side):
 
 
 def main():
+    """回放 old-dir / new-dir 双库并比对 schema/data dump；返回 0 全等 / 1 有差异 / 2 环境失败。"""
     ap = argparse.ArgumentParser()
     ap.add_argument("--engine", choices=("mysql", "pg"), required=True)
     ap.add_argument("--old-dir", required=True)

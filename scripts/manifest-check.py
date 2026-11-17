@@ -13,6 +13,7 @@
 背景：2026-10 曾因发版时盲替换版本字符串（pytest 0.6.0→0.7.0 连带改掉同为 0.6.0 的
 react 条目）造成 react 版本漂移两版，此脚本就是发版后提交前的机械复验。
 """
+
 import json
 import os
 import sys
@@ -23,6 +24,7 @@ PLUGINS_DIR = os.path.join(ROOT, "plugins")
 
 
 def main() -> int:
+    """校验 plugin.json ↔ marketplace.json 一致性并输出明细；返回进程退出码（0 一致 / 1 有问题）。"""
     problems = []
 
     try:
@@ -63,9 +65,7 @@ def main() -> int:
         # 描述过期：已用 userConfig 的插件不得再声称凭据放 ~/.claude/.env
         desc = pj.get("description") or ""
         if pj.get("userConfig") and ".claude/.env" in desc:
-            problems.append(
-                f"[{name}] 描述仍写 ~/.claude/.env，但插件已用 userConfig——改为 /config 面板/安全存储"
-            )
+            problems.append(f"[{name}] 描述仍写 ~/.claude/.env，但插件已用 userConfig——改为 /config 面板/安全存储")
 
     # 僵尸条目：marketplace 注册但磁盘没有
     for name in mk:
