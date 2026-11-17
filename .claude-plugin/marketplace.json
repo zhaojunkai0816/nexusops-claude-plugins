@@ -149,8 +149,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.46.0"
+      "description": "敏捷交付编排：17 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
+      "version": "1.47.0"
     },
     {
       "name": "debug",
@@ -299,7 +299,7 @@
       "name": "skills",
       "source": "./plugins/skills",
       "description": "Agent Skill 设计与评测双 skill：设计方法论（两层规范/三层渐进加载/description 触发词+边界/TDD 式构建/评测驱动/五设计模式）+ 静态质量评审（触发元数据硬门+8 维加权锚点评分，deep 多视角与 compare 对比可选）。管 skill 怎么设计与评；运行时效果归 plugin eval 两臂消融，跑批执行归官方 skill-creator",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "name": "project",

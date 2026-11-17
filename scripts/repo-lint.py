@@ -22,6 +22,9 @@ W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
   R10 skills 内其他 `<插件>:<agent>` 引用（疑似反向引用消费方 agent；跨插件协作契约见 ALLOW）
   R12 隐藏 skill（user-invocable: false）未被任何 agent/command/skill 装配清单引用——
       疑似孤岛（反模式十一接线；工具型/直驱型见 SKILL_WIRING_EXEMPT）
+  R14 agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
+      未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
+      全量工具是各插件 README 在案设计，不含只读表述即不命中）
 
 范围约定：收录插件（有 upstream.json）的同步内容禁改——无 target 字段时 skills/ 全部视为
 上游内容跳过文案类检查；有 target 字段（数据收录形态）时仅 target 目录为上游内容，
@@ -540,6 +543,45 @@ def check_r13_tombstones(plugins):
                 warnings.append(("R13", f"{rel_path}:{lineno} 疑似墓碑宽词——自查：本仓演进史（删句）还是外部世界知识（保留）"))
 
 
+READONLY_CLAIM = re.compile(r"不落码|只返回内容|交调用方落盘|不落任何码")
+
+
+def check_r14_agent_tool_decl(plugins):
+    """agent 只读约束的工具层落地检测（W，启发式）：正文自称只读但 frontmatter 未声明工具面。"""
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        agents_dir = os.path.join(PLUGINS, plugin, "agents")
+        if not os.path.isdir(agents_dir):
+            continue
+        for name in sorted(os.listdir(agents_dir)):
+            if not name.endswith(".md"):
+                continue
+            full = os.path.join(agents_dir, name)
+            text = read_text(full)
+            if not text.startswith("---"):
+                continue
+            split = text.split("---", 2)
+            if len(split) < 3:
+                continue
+            frontmatter, body = split[1], split[2]
+            if re.search(r"^\s*(tools|disallowedTools)\s*:", frontmatter, re.MULTILINE):
+                continue
+            # 边界指路行（「归 `<角色>`」）描述的是其他角色的行为，不是本 agent 的只读声明——跳过
+            claim_lines = [
+                line for line in body.splitlines()
+                if READONLY_CLAIM.search(line) and not re.search(r"归\s*`", line)
+            ]
+            if claim_lines:
+                warnings.append(
+                    (
+                        "R14",
+                        f"plugins/{plugin}/agents/{name} 正文自称只读/不落码但 frontmatter "
+                        "未声明 tools/disallowedTools——只读约束疑似未落工具层（提示词约束高负荷会漂移）",
+                    )
+                )
+
+
 def main():
     plugins = plugin_dirs()
     check_r1_readme_sync(plugins)
@@ -552,6 +594,7 @@ def main():
     check_r11_anti_pattern_refs(plugins)
     check_r12_skill_wiring(plugins)
     check_r13_tombstones(plugins)
+    check_r14_agent_tool_decl(plugins)
 
     for rule, message in warnings:
         print(f"⚠️  [{rule}] {message}")

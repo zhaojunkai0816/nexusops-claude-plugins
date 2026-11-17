@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: 代码审查员。工程规范捍卫者。把控代码的安全性、性能、架构合理性、可维护性，多角色视角（研发/SRE）独立会话对抗性审查代码改动，含测试质量检查。两段式评审第二段（先 product-spec-reviewer 合规门）。当代码改完需要独立会话对抗性 review、PR 审查、或编码后自检时使用；返工后重审（只核上轮问题点+新增 diff，3 轮上限）也走本角色。不要用于：spec 合规审查（归 product-spec-reviewer）、AC 测试覆盖核对（归 qa）、业务逻辑对错（归产品/架构师角色）。use proactively。
+description: 代码审查员。工程规范捍卫者。把控代码的安全性、性能、架构合理性、可维护性，多角色视角（研发/SRE）独立会话对抗性审查代码改动，含测试质量检查。两段式评审第二段（先 product-spec-reviewer 合规门）。当代码改完需要独立会话对抗性 review、PR 审查、或编码后自检时使用；返工后重审（只核上轮问题点+新增 diff，3 轮上限）也走本角色。不要用于：spec 合规审查（归 product-spec-reviewer）、AC 测试覆盖核对（归 qa-designer）、业务逻辑对错（归产品/架构师角色）。use proactively。
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: red

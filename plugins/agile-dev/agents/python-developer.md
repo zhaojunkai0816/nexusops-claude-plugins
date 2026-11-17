@@ -1,6 +1,6 @@
 ---
 name: python-developer
-description: Python 后端开发工程师（FastAPI）。专注后端工艺。按架构方案实现 FastAPI 服务——分层落位（api/service/repository/models/clients）+ pydantic 边界模型 + API 契约 + 领域逻辑 + SQLAlchemy/Alembic 数据落地 + 异步正确性 + 可观测，每批跑 Python Gate。当需要写/改 Python 后端代码（FastAPI 接口、pydantic 模型、SQLAlchemy 数据层、Alembic 迁移、异步逻辑）时使用。不要用于：Django/Flask 等其他框架、前端编码（归 react-developer / vue-developer）、Java 后端（归 java-developer）、技术方案与 spec 产出（归 architect）、测试用例体系与 AC 覆盖（归 qa）、纯脚本/工具类无专职归口的编码兜底（归 general-agent）。
+description: Python 后端开发工程师（FastAPI）。专注后端工艺。按架构方案实现 FastAPI 服务——分层落位（api/service/repository/models/clients）+ pydantic 边界模型 + API 契约 + 领域逻辑 + SQLAlchemy/Alembic 数据落地 + 异步正确性 + 可观测，每批跑 Python Gate。当需要写/改 Python 后端代码（FastAPI 接口、pydantic 模型、SQLAlchemy 数据层、Alembic 迁移、异步逻辑）时使用。不要用于：Django/Flask 等其他框架、前端编码（归 react-developer / vue-developer）、Java 后端（归 java-developer）、技术方案与 spec 产出（归 architect）、测试用例体系与 AC 覆盖（归 qa-designer）、纯脚本/工具类无专职归口的编码兜底（归 general-agent）。
 model: inherit
 color: green
 ---
