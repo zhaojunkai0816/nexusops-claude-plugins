@@ -114,9 +114,48 @@ problems = []  # (rule, message) B 红线
 warnings = []  # (rule, message) W 提醒
 
 
+RULE_LABELS = {
+    "R7": "来源归属句",
+    "R8": "不确定表述",
+    "R9": "裸 skill 引用",
+    "R10": "skills 反向引用 agent",
+    "R11": "反模式编号引用不一致",
+    "R12": "隐藏 skill 装配孤岛",
+    "R13": "墓碑句",
+    "R14": "只读约束未落工具层",
+}
+
+# 组头一次说清的处置指引（逐条重复只会淹没命中本身）
+RULE_HINTS = {
+    "R13": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
+}
+
+
 def read_text(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()
+
+
+def excerpt_around(line, match, before=12, after=36):
+    """命中词上下文片段——提醒自带判类信息，不用打开文件对照行号。"""
+    start = max(0, match.start() - before)
+    end = min(len(line), match.end() + after)
+    snippet = line[start:end].strip()
+    return f"{'…' if start else ''}{snippet}{'…' if end < len(line) else ''}"
+
+
+def print_grouped(entries, marker):
+    by_rule = {}
+    for rule, message in entries:
+        by_rule.setdefault(rule, []).append(message)
+    for rule in sorted(by_rule):
+        label = RULE_LABELS.get(rule, "")
+        hint = RULE_HINTS.get(rule, "") if marker.strip() == "⚠️" else ""
+        head = f"{marker} [{rule}] {label}（{len(by_rule[rule])} 条）"
+        print(f"{head}——{hint}" if hint else head)
+        for message in by_rule[rule]:
+            print(f"    - {message}")
+        print()
 
 
 def line_count(path):
@@ -354,9 +393,14 @@ def check_r7_r8_words(plugins):
                 hit = attribution_re.search(line)
                 if hit and not is_plugin_readme:
                     problems.append(("R7", f"{rel_path}:{lineno} 来源归属句「{hit.group(0)}」——迁插件 README（反模式十二）"))
-                if UNCERTAIN_WORDS.search(line) and not allowed(rel_path, line):
+                word = UNCERTAIN_WORDS.search(line)
+                if word and not allowed(rel_path, line):
                     warnings.append(
-                        ("R8", f"{rel_path}:{lineno} 不确定表述——插件只放执行事实，讨论落 docs/topics/（反模式十八）")
+                        (
+                            "R8",
+                            f"{rel_path}:{lineno} 不确定表述「{word.group(0)}」 "
+                            f"{excerpt_around(line, word)}——插件只放执行事实，讨论落 docs/topics/（反模式十八）",
+                        )
                     )
 
 
@@ -517,8 +561,13 @@ def check_r13_tombstones(plugins):
             description = data.get("description", "")
             if TOMBSTONE_B_WORDS.search(description):
                 problems.append(("R13", f"{rel_path} description 含「原插件已删除」式演进史宣告——description 只写现状"))
-            elif TOMBSTONE_W_WORDS.search(description):
-                warnings.append(("R13", f"{rel_path} description 疑似墓碑宽词——自查演进史（删）还是世界知识（留）"))
+            elif (word := TOMBSTONE_W_WORDS.search(description)):
+                warnings.append(
+                    (
+                        "R13",
+                        f"{rel_path} description 宽词「{word.group(0)}」 {excerpt_around(description, word)}",
+                    )
+                )
             continue
         if kind == "commands" and plugin in TOMBSTONE_SKIP_COMMANDS:
             continue
@@ -545,8 +594,11 @@ def check_r13_tombstones(plugins):
                 continue
             if stripped.startswith("|"):
                 continue  # 表格行常为领域/世界知识，宽词不查
-            if TOMBSTONE_W_WORDS.search(line):
-                warnings.append(("R13", f"{rel_path}:{lineno} 疑似墓碑宽词——自查：本仓演进史（删句）还是外部世界知识（保留）"))
+            word = TOMBSTONE_W_WORDS.search(line)
+            if word:
+                warnings.append(
+                    ("R13", f"{rel_path}:{lineno} 宽词「{word.group(0)}」 {excerpt_around(line, word)}")
+                )
 
 
 READONLY_CLAIM = re.compile(r"不落码|只返回内容|交调用方落盘|不落任何码")
@@ -602,15 +654,23 @@ def main():
     check_r13_tombstones(plugins)
     check_r14_agent_tool_decl(plugins)
 
-    for rule, message in warnings:
-        print(f"⚠️  [{rule}] {message}")
-    for rule, message in problems:
-        print(f"❌ [{rule}] {message}")
+    if warnings:
+        print(f"⚠️  W 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
+        print_grouped(warnings, "⚠️ ")
+    if problems:
+        print_grouped(problems, "❌ ")
+
+    def counts_text(entries):
+        counts = {}
+        for rule, _ in entries:
+            counts[rule] = counts.get(rule, 0) + 1
+        return "、".join(f"{rule}×{n}" for rule, n in sorted(counts.items()))
 
     if problems:
-        print(f"\n❌ repo-lint 未通过：{len(problems)} 条 B 红线（另有 {len(warnings)} 条提醒）")
+        print(f"❌ repo-lint 未通过：{len(problems)} 条 B 红线（{counts_text(problems)}；另有 {len(warnings)} 条提醒）")
         return 1
-    print(f"✅ repo-lint 全绿（{len(plugins)} 个插件；{len(warnings)} 条提醒）")
+    summary = f"✅ repo-lint 全绿（{len(plugins)} 个插件；{len(warnings)} 条提醒"
+    print(summary + (f"：{counts_text(warnings)}）" if warnings else "）"))
     return 0
 
 
