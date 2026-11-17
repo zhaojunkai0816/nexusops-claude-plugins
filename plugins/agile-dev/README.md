@@ -89,7 +89,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 ## 角色分工边界
 
 - **general-agent 是兜底不是抢活**：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定——调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/Python/React/Vue 业务代码/要落测试码），如实指路，不硬扛；专职开发代理（java/python/react/vue-developer、auto-tester 补测落码）之外没有匹配的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
-- **总监是总入口、design 是需求设计直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链已并入——门控语义与 design 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
+- **总监是总入口、design 是需求设计直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链——门控语义与 design 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
 - **设计工艺归 uiux-designer**：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。**浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面**，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
