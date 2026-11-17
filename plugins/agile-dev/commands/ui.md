@@ -10,6 +10,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：开跑先预告人工决策点——风格卡选择、设计规格确认、`--review` 时评审返工一轮；收尾必给「下一步精确命令」（设计定稿后交 `/agile-dev:director` 落码，可直接粘贴 + 一行理由）。
+
 ## 适用判据
 
 走本链：

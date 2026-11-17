@@ -12,6 +12,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 **进度跟踪**：开工先用 TodoWrite 按八阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，大批量按单元逐项跟踪，让用户全程看得到进度（断点续跑时先按状态文件重建清单）。
 
+**交互约定**：开跑先预告三道人工门位置（S3 P0 规则确认 / S4 计划批准 / S7 差异接受与签收——批准前一行代码不动）与量级（规则提取 fan-out 超 10 个 agent 先报预估数问用户）；收尾必给「下一步精确命令」（全 PROVEN 给交付说明，未完给 `/refactor:verify <name>` 或续跑命令，可直接粘贴 + 一行理由）。
+
 ## 你的职责
 
 - **判轨**：uplift（同栈升版）/ transform（保真重构与跨栈重写）/ reimagine（新架构重建），判据见方法论；拿不准问用户，低置信不硬路由

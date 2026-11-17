@@ -12,6 +12,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：开跑先预告人工决策点——2.6 三个可选模块（版本规范 / 知识库结构 / CRG 接入）AskUserQuestion 逐一确认、已有 AGENTS.md/rules 重生成需 `--force`；收尾必给「下一步精确命令」（默认 `/ainmm:update`，接入 CRG 加 `/code-review-graph:setup`，可直接粘贴 + 一行理由）。
+
 ## 执行流程
 
 ### 0. 项目骨架前置（仅传 `--project`；已有代码项目不适用）

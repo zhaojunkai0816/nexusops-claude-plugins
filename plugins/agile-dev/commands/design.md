@@ -12,6 +12,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：开跑先预告人工决策点——需求归属不清要问、评审门 FAIL 返工最多 2 轮仍败停下问；收尾必给「下一步精确命令」（定稿后把需规标识交 `/agile-dev:director` 进技术链，可直接粘贴 + 一行理由）。
+
 ## PO 职责（主会话承担）
 
 - **管理调度**：按需求复杂度与多方案需求，调度 1 个或多个 product-manager 分头脑暴——每个 PM 独立出方案（独立会话、互不共享上下文），**同批一次消息并行派发**。需要多方案对比取舍时调度多个；一批 todolist 需求可按 feature/story 分组，一个 PM 领一组

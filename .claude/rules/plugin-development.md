@@ -32,6 +32,8 @@
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发，调用最简单；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。
 - **手动入口一律 command 形态**：agile-dev design/director/quick · ainmm initialize/update/reorg/autotest · CRG setup/doctor。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
+- **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/command-ux-notes.md`。
+- **AskUserQuestion 纪律**：选择题用弹窗、不用聊天文本（单次 ≤4 题，超了分批）；headless / 交互不可用时取默认值并记 open items，不卡死；用户说「你看着办」仍给具体推荐方案要一次显式确认，模糊授权不跳门。
 - 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）

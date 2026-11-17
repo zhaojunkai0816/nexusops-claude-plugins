@@ -12,6 +12,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：开跑先预告人工决策点——rules/pitfalls 语义修改前必经用户确认、第 0 步机械迁移直接落盘不逐项问；收尾必给「下一步精确命令」（默认 `/ainmm:eval` 评效果——update 只管保鲜，可直接粘贴 + 一行理由）。
+
 ## 何时用这个 vs /ainmm:initialize
 
 - `/ainmm:initialize` —— **首次**初始化，假设啥都没有，全量建上下文骨架 + 机制 rules。

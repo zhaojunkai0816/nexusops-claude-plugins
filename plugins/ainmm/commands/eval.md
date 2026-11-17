@@ -12,6 +12,8 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：处置建议全走提议-确认（本命令不自动删改）；收尾必给「下一步精确命令」（按用户确认的处置项给对应动作，无处置给下月复评建议，可直接粘贴 + 一行理由）。
+
 ## 定位与边界
 
 - **做**：盘点 harness 资产（AGENTS.md / `.claude/rules/` / 项目 `.claude/skills/` / 挂载插件）→ 分层取证 → 分级处置建议 → 用户确认后落地改动。

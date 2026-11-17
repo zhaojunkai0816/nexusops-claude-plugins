@@ -10,6 +10,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：重组方案先确认后落盘（动作表需用户批准，`--dry-run` 只报告）；收尾必给「下一步精确命令」（默认 `/ainmm:update`——收敛后的日常增量同步入口，可直接粘贴 + 一行理由）。
+
 ## 何时用这个 vs /ainmm:initialize vs /ainmm:update
 
 | 入口 | 场景 | 动作 |

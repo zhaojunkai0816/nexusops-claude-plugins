@@ -10,6 +10,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：四项可选决策（老仓清单 / 基线策略 / 保护路径 / P0 行为域）AskUserQuestion 强问不自动判定；收尾必给「下一步精确命令」（三件套就绪后给 `/refactor:start`，可直接粘贴 + 一行理由）。
+
 ## 执行流程
 
 ### 1. 扫项目现状（收集证据）

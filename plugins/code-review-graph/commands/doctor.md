@@ -10,6 +10,8 @@ allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按五项检查建任务清单——进入某项置 in_progress、查完即置 completed,让用户全程看得到进度。
 
+**交互约定**：收尾按最优先 ❌ 汇一句「下一步精确命令」（修复命令可直接粘贴）,全绿则说明无需动作。
+
 > 本插件已停 daemon、改用 git post-commit hook 触发图谱更新。诊断项相应调整:不再查 daemon/watcher,改查 git hook 是否装到各仓库;另加第⑤项查 MCP 读取端(高频踩坑)。
 
 ## FAQ 速查(先看常见坑,再跑下面五项)

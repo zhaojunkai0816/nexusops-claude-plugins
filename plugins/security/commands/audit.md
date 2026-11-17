@@ -10,6 +10,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各步建任务清单——进入某步置 in_progress、完成即置 completed，让用户全程看得到进度。
 
+**交互约定**：范围与排除项不确定先问清再跑；收尾必给「下一步精确命令」（按发现分级指路——修复归 `agile-dev:security-developer`、运行时证明归 `security:verifier`，可直接粘贴 + 一行理由）。
+
 ## 定位与边界
 
 - **做**：对项目做静态安全审查——攻击面盘点、认证授权、输入/输出、上传、SSRF/CSRF、密钥与配置、依赖供应链、加密与日志、安全头/Cookie、CI/CD 与基础设施配置。
