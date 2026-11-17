@@ -32,7 +32,7 @@ command -v mysql || command -v mariadb || echo "缺少 MySQL client"
 
 ## 安全建议
 
-给 agent 用**只读账号**（仅 SELECT 权限）。写操作走受控流程（`db:db-method` 的迁移方法论），不要让 agent 裸写库。
+给 agent 用**只读账号**（仅 SELECT 权限）。写操作走受控流程（`db:db-design-migration` 的迁移方法论），不要让 agent 裸写库。
 
 ## 官方信息
 

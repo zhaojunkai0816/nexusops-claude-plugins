@@ -20,6 +20,9 @@ B 红线（确定性，机器可判，命中 exit 1）：
                           已设则必须指向含二者的目录（死挂即红——门禁静默失效形态）；未设挂载进 W 提示装机
   repo-hook-log-sync      hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（七份装机复制件防漂移；
                           .mjs 注释/格式机检归 L2 工具链 eslint+prettier，本脚本不做正则投影）
+  repo-component-reference-target  插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）；只校验
+                          含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
+                          Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
 
 W 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -76,6 +79,7 @@ DEFAULT_ALLOW = {
 UNCERTAIN_WORDS = re.compile(r"暂缓|待定|待实测|预研")
 BARE_SKILL_REF = re.compile(r"(归|见|查|用|参考|加载)\s*`([a-z][a-z0-9-]{2,})`(?!\s*插件)")
 NAMESPACED_AGENT = re.compile(r"([a-z0-9-]+):([a-z][a-z0-9-]+)")
+LOCAL_COMPONENT_REF = re.compile(r"`([a-z0-9-]+):([a-z][a-z0-9-]*)`")
 BOUNDARY_TO_AGENT = re.compile(r"归\s*`?([a-z0-9-]+):([a-z][a-z0-9-]+)`?")
 ANTI_PATTERN_REF = re.compile(r"反模式\s*([一二三四五六七八九十]+|\d+)(?!\s*[~～\-—至到])")
 ANTI_PATTERN_HEADING = re.compile(r"^##\s*([一二三四五六七八九十]+)、", re.M)
@@ -124,6 +128,7 @@ LEGACY_RULE_IDS = {
     "R15": "repo-process-artifact",
     "R16": "repo-git-hooks-active",
     "R17": "repo-hook-log-sync",
+    "R18": "repo-component-reference-target",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -389,6 +394,7 @@ RULE_LABELS = {
     "repo-process-artifact": "过程产物文件名/入库",
     "repo-git-hooks-active": "git hooks 死挂",
     "repo-hook-log-sync": "hook-log 复制件漂移",
+    "repo-component-reference-target": "组件引用目标不存在",
 }
 
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
@@ -562,6 +568,23 @@ def skill_registry(plugins):
     return registry
 
 
+def component_registry(plugins):
+    """插件 → 组件名集合（skills 目录 + agents/commands 的 .md 文件名）。"""
+    registry = {}
+    for plugin in plugins:
+        names = set()
+        skills_dir = os.path.join(PLUGINS, plugin, "skills")
+        if os.path.isdir(skills_dir):
+            names.update(name for name in os.listdir(skills_dir) if os.path.isdir(os.path.join(skills_dir, name)))
+        for sub in ("agents", "commands"):
+            base = os.path.join(PLUGINS, plugin, sub)
+            if not os.path.isdir(base):
+                continue
+            names.update(name[:-3] for name in os.listdir(base) if name.endswith(".md"))
+        registry[plugin] = names
+    return registry
+
+
 def check_r4_r9_r10_references(plugins):
     """边界指路 / 裸 skill 引用 / 反向引用 agent（repo-skill-* 三条，B/W 档）。"""
     agents = agent_registry()
@@ -623,6 +646,43 @@ def check_r4_r9_r10_references(plugins):
                                             "疑似反向引用（协作契约例外请登记 ALLOW）",
                                         )
                                     )
+
+
+def check_r18_component_reference_target(plugins):
+    """repo-component-reference-target：插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）。
+
+    只校验含连字符的组件名——单段 token（Maven goal / Taskfile task）不是组件引用，跳过以避免误报；
+    收录插件内容禁改，跳过。
+    """
+    registry = component_registry(plugins)
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for dirpath, _dirnames, filenames in os.walk(os.path.join(PLUGINS, plugin)):
+            for name in filenames:
+                if not name.endswith(".md"):
+                    continue
+                full = os.path.join(dirpath, name)
+                rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
+                if is_vendored_file(rel_path, plugin):
+                    continue
+                for lineno, line in enumerate(read_text(full).splitlines(), 1):
+                    if allowed(rel_path, line):
+                        continue
+                    for match in LOCAL_COMPONENT_REF.finditer(line):
+                        target_plugin, component = match.group(1), match.group(2)
+                        if target_plugin not in registry or "-" not in component:
+                            continue
+                        if component in registry[target_plugin]:
+                            continue
+                        problems.append(
+                            (
+                                "repo-component-reference-target",
+                                f"{rel_path}:{lineno} 引用 `{target_plugin}:{component}` "
+                                f"但 {target_plugin} 无此组件——改引用目标或补组件"
+                                f"（组件清单见 plugins/{target_plugin}/ 的 skills|agents|commands）",
+                            )
+                        )
 
 
 def check_r5_hooks(plugins):
@@ -1080,6 +1140,7 @@ def main():
     check_r15_process_dirs()
     check_r16_git_hooks()
     check_r17_hook_log_sync(plugins)
+    check_r18_component_reference_target(plugins)
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)
