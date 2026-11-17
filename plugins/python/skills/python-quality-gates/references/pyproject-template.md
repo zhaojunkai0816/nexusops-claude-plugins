@@ -66,6 +66,7 @@ select = [
     "N",                 # 命名
     "RUF",               # ruff 自身规则
     "PLW",               # pylint 警告子集
+    "PLR0913",           # 参数上限：>4 即报，收拢成参数对象（补丁式加参是膨胀主因）
     "PT",                # pytest 风格
     "D",                 # docstring（注释门）
 ]
@@ -79,13 +80,16 @@ ignore = [
     "D105", "D107", # 魔术方法与 __init__ 的说明写在类 docstring 里，不单独要求
 ]
 
+[tool.ruff.lint.pylint]
+max-args = 4   # 与 PLR0913 配套；FastAPI 依赖注入函数按项目对 deps 文件精确豁免
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
-# 测试目录宽条目（含 conftest.py 与 helper 模块）：S 码豁免
-"tests/**" = ["S101", "S105", "S106"]
-"unit_tests/**" = ["S101", "S105", "S106"]
+# 测试目录宽条目（含 conftest.py 与 helper 模块）：S 码豁免 + PLR0913（fixture 组合参数多是 pytest 常态）
+"tests/**" = ["S101", "S105", "S106", "PLR0913"]
+"unit_tests/**" = ["S101", "S105", "S106", "PLR0913"]
 # 测试模块窄条目（ruff 对多个匹配 glob 取并集）：再豁免 D102/D103——测试函数/方法名即规格，
 # 不逼 docstring（同 Java 注释门 C4 测试分级豁免口径）。D100/D101 保留（模块/类一行说明这套测什么域）；
 # conftest.py 与 helper 模块不在窄 glob 内，fixture/builder 仍要 docstring。

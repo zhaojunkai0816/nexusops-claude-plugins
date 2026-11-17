@@ -155,7 +155,7 @@ if (red.length > 0) {
   if (credentialHits.length > 0) fixes.push('移除真实凭据改从 project.local.yaml / 环境变量注入，已入库历史另行轮换')
   deny(
     `security Git 门禁：${scope} 被拦截——${summary.join('；')}：\n${lines}\n` +
-      `修复：${fixes.join('；')}。`,
+      `修复：${fixes.join('；')}。规则详情 nexusops-rules explain <规则ID>。`,
   )
 }
 if (warn.length > 0) {

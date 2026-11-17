@@ -12,15 +12,18 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
 ## 来源
 
 - `java-performance-coding`（含 perf-cpu / perf-memory / perf-structure 三个 reference）内容重构自京东技术《打造高性能、低CPU消耗系统—36种编码实战技巧》上 / 下篇（京东科技 黄增荣，2026-09）：[上篇](https://mp.weixin.qq.com/s/B-IPbwcQr3yp8_BJMKvdbA) · [下篇](https://mp.weixin.qq.com/s/9xTFLXnCZIzU6mdYy1VFng)。
+- J30 参数上限红线（确定性门禁化）的实践参考：阿里技术《[AI 写代码越来越快，谁来守住章法？](https://mp.weixin.qq.com/s/jwPPuBWg6J9mu89rBXAXrQ)》（2026-11-17，源自 Uncle Bob 直播及其开源工具族）。
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
-27 条规则（J01–J28，无 J07）全部在独立 CLI 仓：`nexusops-rules list --stack java` 看总表，
+29 条规则（J01–J30，无 J07）全部在独立 CLI 仓：`nexusops-rules list --stack java` 看总表，
 `nexusops-rules explain <规则ID>` 定位实现文件与文档；规则台账见 CLI 仓
 [`docs/rules/java/`](https://codeup.aliyun.com/nexusops/ai/nexusops-rules-cli/tree/dev/docs/rules/java)
-（按主题 7 份分类台账）。手动全量：`nexusops-rules lint --stack java <路径>`。
+（按主题 8 份分类台账）。手动全量：`nexusops-rules lint --stack java <路径>`。
 
 其中 **J27/J28（CLI ≥ 2.9.0）把 DDD 数据访问依赖收口成 B 红线**：J27 禁 `RepositoryImpl` 直注 Mapper（须经 `repo/service` 的 IService），J28 禁 biz / domain 层依赖 `repo.mapper`、`com.baomidou.mybatisplus.*`、`org.apache.ibatis.*` 或 `BaseMapper`——写出来当场命中，不用等编译或人工评审。
+
+**J30（CLI ≥ 2.19.0）方法形参 > 4 即 B 红线**：收拢成参数对象 / DTO——补丁式逐个加参是参数膨胀主因（AI 高发模式），AST 精确计数每次落盘即拦；record 组件豁免。
 
 ## 手动全量扫描
 

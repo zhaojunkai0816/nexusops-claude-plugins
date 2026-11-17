@@ -122,7 +122,10 @@ log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
 })
 const line = (f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`
 if (red.length > 0) {
-  deny(`agile-dev 提交纪律门禁：${red.length} 项不满足，禁止提交：\n${red.map(line).join('\n')}`)
+  deny(
+    `agile-dev 提交纪律门禁：${red.length} 项不满足，禁止提交：\n${red.map(line).join('\n')}\n` +
+      `逐条修复后重试提交；规则详情 nexusops-rules explain <规则ID>`,
+  )
 }
 if (warn.length > 0) {
   allowWith(`提交纪律门禁提醒（不拦截）：\n${warn.map(line).join('\n')}`)

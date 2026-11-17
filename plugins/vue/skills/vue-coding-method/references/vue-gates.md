@@ -20,6 +20,7 @@ views/ 页面目录与顶层共享分层合规、样式/API 放置合规、可�
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响组件/流 | 组件边界是否越权、状态管理是否合理 |
+| 分层边界机器门（`eslint-plugin-boundaries` + `import/no-cycle`，落了基线的项目） | 随 Gate1 `pnpm lint` 一并跑（配置见 `vue:vue-standards` 的 lint-baseline 边界基线节），无新增命令 | `views/` 域间互引、共享层反向引 `views/`、参数 >4、循环依赖零命中 |
 | 组织自检 | 对照 SKILL 正文（views/ 页面目录 / 就近 API / 状态管理） | 目录组织、API 放置、状态提升位置 |
 | 踩坑对照 | 逐条核对 [vue-pitfalls.md](vue-pitfalls.md) | 响应性丢失、v-for key、watch 深浅、Snowflake 禁 `Number()`、EP 定制走 css vars |
 

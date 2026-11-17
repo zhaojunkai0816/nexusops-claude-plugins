@@ -30,6 +30,7 @@ src/
 ```
 
 - 判定口诀：**只有本业务域用 → 留 `pages/<domain>/` 内；≥2 个业务域共用 → 提顶层共享目录。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
+- **依赖方向单向（机器门）**：页面域只引「本域 + 顶层共享」，顶层共享禁引 `pages/`，页面域之间不互相 import，需要共享就提升到顶层——`eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 机械强制（基线配置见 [`references/react-lint-baseline.md`](references/react-lint-baseline.md)）。
 - 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）；Umi `src/pages/`、Next `app/`、Nuxt `pages/` 等文件路由框架沿用其路由目录，域名目录就地组织，不另建并行体系。
 
 ## 二、复杂交互组件

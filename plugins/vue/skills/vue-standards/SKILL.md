@@ -76,7 +76,7 @@ src/
 
 - **页面统一在 `views/`**：路由指向 `views/<domain>/<Page>.vue`，不散落到 `components/`，也不另建 `features/` 目录。
 - **共享判定**：只本域用留 `views/<domain>/`、≥2 个业务域共用才提顶层的判定口诀以 `vue:vue-coding-method` 第一节为准（复用是事后确认的，不预判），此处不重复展开。
-- **依赖方向单向**：`views/` → 顶层共享；顶层共享不 import `views/`；`views/` 各域之间不互相 import，需要共享就提升到顶层。
+- **依赖方向单向（机器门）**：`views/` → 顶层共享；顶层共享不 import `views/`；`views/` 各域之间不互相 import，需要共享就提升到顶层——`eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 机械强制（配置见 [`references/lint-baseline.md`](references/lint-baseline.md) 边界基线节）。
 - **公共组件用文件夹管理**：`components/Foo/` 下 `Foo.vue` + `index.ts` 暴露（`export { default as Foo } from './Foo.vue'`），后续加子组件/样式/测试有处放，import 路径稳定（`@/components/Foo` 不因内部重构变）。
 - **文件路由框架沿用框架目录**：Nuxt 的 `pages/`、Umi 的 `src/pages/`、Next 的 `app/` 是框架路由边界，域名目录就地组织页面专属代码，**不另建 `views/` 或 `features/` 与之并行**；顶层共享目录规则不变。
 
@@ -89,7 +89,7 @@ src/
 
 ## 六、ESLint + Prettier 关键规则
 
-Vue 项目 lint 基线的关键规则集（多词组件名 / props 只读 / emits 显式声明 / `no-v-html` / `no-console` 收紧）与 `prettier.config.mjs` 全文配置见 [`references/lint-baseline.md`](references/lint-baseline.md)——**新项目初始化、配 lint 时必读**；项目已有 lint 配置以项目为准，缺配置的按该基线起步。
+Vue 项目 lint 基线的关键规则集（多词组件名 / props 只读 / emits 显式声明 / `no-v-html` / `no-console` 收紧）、分层边界基线（`eslint-plugin-boundaries` + `import/no-cycle` + `max-params`）与 `prettier.config.mjs` 全文配置见 [`references/lint-baseline.md`](references/lint-baseline.md)——**新项目初始化、配 lint 时必读**；项目已有 lint 配置以项目为准，缺配置的按该基线起步。
 
 - **样式穿透写法**（改子组件/组件库样式时）：Vue 3 统一 `:deep(.el-table__row)`；`/deep/`、`>>>` 是 Vue 2 时代语法已废弃，存量项目遇到顺手迁移。穿透只用于「定向覆盖组件库内部结构」，主题级定制走组件库 css 变量（EP 项目详见 `vue:vue-coding-method` 的 vue-pitfalls「Element Plus」节）。
 

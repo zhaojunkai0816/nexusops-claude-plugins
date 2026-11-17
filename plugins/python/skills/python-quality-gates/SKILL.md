@@ -57,6 +57,7 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 | `N` | 命名 | 与 PEP 8 一致 |
 | `RUF` | ruff 自身规则 | 未用 noqa、隐式字符串拼接等 |
 | `PLW` | pylint 警告子集 | 只开警告类，避免风格噪音 |
+| `PLR0913`（配 `pylint.max-args = 4`） | 参数上限 | 函数/方法形参 >4 即报，收拢成参数对象——补丁式加参是参数膨胀主因；测试 fixture 组合参数多，per-file-ignores 豁免（见模板） |
 | `PT` | pytest 风格 | 测试文件内的 pytest 误用 |
 | `D` | docstring | 模块 / 类 / 公开函数与方法缺 docstring、首行不成句 |
 
