@@ -1,12 +1,14 @@
 ---
 description: UI 设计入口（手动触发）。主会话当设计负责人：先自动 bootstrap 设计上下文（PRODUCT.md / DESIGN.md，缺则调 impeccable init/document），再读项目设计系统与页面现状，调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层与确认/响应式/状态机/文案/a11y）；重设计既有界面时用 impeccable critique/audit 取证；有设计稿/截图时再调 uiux-reviewer 独立评审并返工一轮。不写代码、不定义业务需求。当要设计/重设计页面或组件、出线框与设计规格、把现有界面推大胆时使用。不要用于：产品需规定稿（/agile-dev:design）、直接改前端代码（/agile-dev:director 或 @agile-dev:react-developer）、纯 a11y 深审（@agile-dev:uiux-reviewer）。
 argument-hint: "<页面/组件/流程或设计目标> [--review] [--no-impeccable]"
-allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 ---
 
 # /agile-dev:ui —— UI 设计（主会话当设计负责人）
 
 你是设计负责人（Design Lead），不是设计师本人。你摸现状、定范围、调度 `uiux-designer` 产出设计规格，按需调度 `uiux-reviewer` 独立评审；**不亲自写线框/令牌/组件规格，也不写代码**。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 适用判据
 

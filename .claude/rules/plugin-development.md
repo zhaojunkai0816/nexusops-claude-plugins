@@ -31,6 +31,7 @@
 
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发，调用最简单；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。
 - **手动入口一律 command 形态**：agile-dev design/director/quick · ainmm initialize/update/reorg/autotest · CRG setup/doctor。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map 等）。
+- **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
 - 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）

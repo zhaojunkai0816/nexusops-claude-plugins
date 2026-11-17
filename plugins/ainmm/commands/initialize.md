@@ -1,7 +1,7 @@
 ---
 description: AINMM 项目/上下文初始化脚手架（手动触发；传 `--project` 先按 project:new 搭项目骨架再建上下文，新项目一步到位，已有代码项目不传）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local.yaml` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径一律引用 `project.local.yaml` 的 KEY 不写实际值；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
 argument-hint: "[--force] [--no-versioning] [--project]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成；--no-versioning 明确跳过版本模块；--project 先按 project:new 搭项目骨架（栈/版本基线确认）再建上下文，仅新项目用"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 ---
 
 # /ainmm:initialize —— AINMM 上下文初始化脚手架
@@ -9,6 +9,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
 Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需的上下文骨架 + 协作机制 rules，让 AI 从"一无所知"到"认识项目"。借鉴 AINMM 框架。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 执行流程
 

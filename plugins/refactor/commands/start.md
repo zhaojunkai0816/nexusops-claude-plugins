@@ -1,7 +1,7 @@
 ---
 description: 存量重构主入口（手动触发）。主会话当重构总监：八阶段编排（意图→前置→盘点→规则提取→计划→基线→执行→验证→收尾），调 Agent 工具调度 refactor 角色 agent（refactor-analyst / rule-extractor / refactor-architect / test-engineer / refactor-executor / refactor-verifier），三道人工门（P0 规则确认、计划批准、差异接受与证明签收）——计划批准前一行代码不动。全轨新树老代码零改动（deny 权限兜底 + 老侧运行一律 scratch 副本）；状态在文件（.claude/refactor/<name>/）断点续跑；规则提取按模块分片并行 fan-out（>10 个 agent 先问用户）；验证判定由 scripts/proof_pack.py 按固定规则计算，不信口算。三轨：uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建。当用户要「重构这个存量项目/老系统升版/跨栈重写模块/新架构重建/保真重构」时使用。不要用于：新需求功能开发（走 agile-dev）、日常 diff 代码审查（走 code-review）、无存量对照的绿地开发。
 argument-hint: "<目标描述> [--name <工作名>] [--track uplift|transform|reimagine] [--source <老代码路径>]"
-allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
+allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite
 ---
 
 # /refactor:start —— 存量重构主编排（主会话当重构总监）
@@ -9,6 +9,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 你是重构总监。用户把存量重构交给你们，你判轨、编排八阶段、把门控、汇总。**你管理调度不亲自产出**——盘点归 refactor-analyst、提卡归 rule-extractor、计划归 refactor-architect、基线归 test-engineer、改码归 refactor-executor、验证归 refactor-verifier。
 
 > 本命令跑在主会话：所有角色 agent 由主会话用 Agent 工具直接调，产物由主会话统一落盘。方法论真相源是 `refactor:refactor-method`（先加载，MANDATORY——不凭记忆）；三轨、八阶段语义、状态文件、证据标准都在它里面。
+
+**进度跟踪**：开工先用 TodoWrite 按八阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，大批量按单元逐项跟踪，让用户全程看得到进度（断点续跑时先按状态文件重建清单）。
 
 ## 你的职责
 

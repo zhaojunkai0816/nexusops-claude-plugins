@@ -45,6 +45,16 @@ function logEnabled() {
   return String(process.env.GUARDIAN_LOG || 'on').trim().toLowerCase() !== 'off'
 }
 
+/** 本地可读时间 YYYY-MM-DD HH:mm:ss（本地时区；同格式字典序仍可排序）。 */
+function formatTs() {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return (
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
+    ` ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+  )
+}
+
 function appendJsonl(dir, name, obj) {
   try {
     mkdirSync(dir, { recursive: true })
@@ -54,7 +64,7 @@ function appendJsonl(dir, name, obj) {
     } catch {
       /* 首写不存在 → 直接追加 */
     }
-    appendFileSync(file, `${JSON.stringify({ ts: new Date().toISOString(), ...obj })}\n`)
+    appendFileSync(file, `${JSON.stringify({ ts: formatTs(), ...obj })}\n`)
   } catch {
     /* 日志失败不影响 hook（fail-open 红线） */
   }

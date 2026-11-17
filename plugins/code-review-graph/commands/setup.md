@@ -1,7 +1,7 @@
 ---
 description: 首次接入 code-review-graph —— 读项目配置,对子仓库 register+build,装 git post-commit hook,一键建图
 argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml)
-allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *) Bash(python *) Bash(py *)
+allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *) Bash(python *) Bash(py *) TodoWrite
 ---
 
 # CRG 首次接入
@@ -9,6 +9,8 @@ allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) B
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
 你正在帮用户对一个新项目做 code-review-graph 首次接入。本命令把"手动几步"固化成一道流程,避免漏步导致图谱空覆盖。
+
+**进度跟踪**：开工先用 TodoWrite 按执行流程各步建任务清单——进入某步置 in_progress、完成即置 completed（multi 模式逐仓库各一条）,让用户全程看得到进度。
 
 ## 前置事实(已踩坑,务必遵守)
 

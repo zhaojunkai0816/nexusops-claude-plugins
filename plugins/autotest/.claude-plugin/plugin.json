@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "autotest",
-  "version": "1.25.2",
+  "version": "1.25.3",
   "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门（crapper/mutator/dryer 必需，CRAP<10 / 重复<0.8 / 变异幸存 0）。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件",
   "userConfig": {
     "JACOCO_LOOP_PANEL_ENABLED": {

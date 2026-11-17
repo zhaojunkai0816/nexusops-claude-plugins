@@ -1,12 +1,14 @@
 ---
 description: CRG 一键诊断 —— 查 配置/注册/图谱/git hook/MCP 读取端 五项健康,指出缺哪步怎么修
 argument-hint: (无需参数,自动读当前项目配置)
-allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *)
+allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
 ---
 
 # CRG 诊断
 
 你正在帮用户诊断 code-review-graph 在当前项目的健康状态。本命令把"图谱为什么是空的/没更新"这种排查固化成五项检查,逐项给 ✅/❌ + 修复建议。
+
+**进度跟踪**：开工先用 TodoWrite 按五项检查建任务清单——进入某项置 in_progress、查完即置 completed,让用户全程看得到进度。
 
 > 本插件已停 daemon、改用 git post-commit hook 触发图谱更新。诊断项相应调整:不再查 daemon/watcher,改查 git hook 是否装到各仓库;另加第⑤项查 MCP 读取端(高频踩坑)。
 

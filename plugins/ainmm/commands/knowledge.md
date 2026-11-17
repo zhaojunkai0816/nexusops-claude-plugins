@@ -1,12 +1,14 @@
 ---
 description: AINMM 知识干预入口（手动触发）。对项目知识库做四类干预：generate 产新知识页/模块卡片草稿、modify 局部修订、append 追加内容、rewrite 整页重写。全程按 ainmm-knowledge 方法论起草，**确认态保护**——有 `confirmed` 的文档只给修订建议（propose diff）不直接改；产出一律 AI 初稿待人工确认，保鲜协议字段（source_files/anchor_commit/confirmed）随确认动作落上。当用户要「生成知识文档/补一张模块卡片/改这篇 docs 文档/追加一节/重写这篇/文档和代码对不上要更新/按设计稿写知识文档」时使用。
 argument-hint: "[generate|modify|append|rewrite] <目标文档路径或模块名> [--ref <参考文件>]  # 目标示例：docs/modules/server-pcx-domain.md、docs/flows/下单链路.md"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 ---
 
 # /ainmm:knowledge —— 知识干预（generate / modify / append / rewrite）
 
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 执行流程
 

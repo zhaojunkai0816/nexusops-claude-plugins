@@ -1,12 +1,14 @@
 ---
 description: AINMM 老项目结构重组（手动触发）——一次性把散乱的老项目收敛到标准 AI Native 形态。扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案（目标结构 + 动作表）→ 用户确认后落盘：docs/ 分层（按规范结构收敛、既有布局迁移；多模块形态集中根 docs/）+ AGENTS.md 地图（旧形态 CLAUDE.md 合并退役）+ .claude/memory/ 归位 + 机制补建（rules/pitfalls，版本模块经确认选装）。当用户要「重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新组织 docs/重新规划项目结构」时使用。
 argument-hint: "[--dry-run] [--only docs|context|memory|mechanism]  # 默认先出方案需确认；--dry-run 只报告不落盘"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 ---
 
 # /ainmm:reorg —— AINMM 老项目结构重组
 
 老项目（没 initialize 过、有一堆散乱现有内容）的一次性结构化重组。扫全貌识别组织问题，出重组方案，用户确认后把散乱结构收敛到标准 AI Native 形态。**只重组文档/上下文/机制，不碰源码。** 核心原则：**移动不删除、确认后落盘、不碰源码**——老文档是资产，只收敛不销毁。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 何时用这个 vs /ainmm:initialize vs /ainmm:update
 

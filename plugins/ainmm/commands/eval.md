@@ -1,7 +1,7 @@
 ---
 description: AINMM 项目 harness 效果评估入口（手动触发，update 的姊妹——update 管过时没、eval 管有没有用）。盘点项目 AGENTS.md / .claude/rules/ / 项目 skills / 挂载插件的成本与证据，分层取证：skills 与带 evals 的插件跑 plugin eval 两臂真 Δ（with 挂载 vs without 裸跑），rules 用代理信号（成本×使用×陈旧×违反复发，高嫌疑提议临时下线对照）+ skill 静态质量门，出分级处置建议（保留/修 description/精简/合并下线候选），提议-确认不自动改。当用户要「评估 harness、rules 有没有用、skill 有没有用、该不该下线、harness 体检、上下文成本优化、跑 eval、看 Δ、对比裸跑基线」时使用。不要用于：漂移/过时对账（用 /ainmm:update）、skill 使用频率观测（用 ainmm:ainmm-observation）、需求开发。
 argument-hint: "[--all] [--skills-only|--rules-only] [--report <结果JSON...>] [--model <模型ID>] [--max-cost-usd <n>]  # 缺省全量体检；--report 只汇总既有 eval 结果不跑批"
-allowed-tools: Read, Glob, Grep, Bash
+allowed-tools: Read, Glob, Grep, Bash, TodoWrite
 ---
 
 # /ainmm:eval —— 项目 harness 效果评估（有没有用）
@@ -9,6 +9,8 @@ allowed-tools: Read, Glob, Grep, Bash
 > **Windows 提示**：文中 `python3` 命令按 `python3 → python → py` 择一执行；解释器先用 `command -v` + `--version` 探测，跳过 WindowsApps 商店 stub。
 
 项目 harness 的**效果体检**入口。与 `/ainmm:update` 的分工：update 管保鲜（内容过时没、引用漂移没），eval 管效果（每件 harness 资产**挂上去有没有用、值不值它的上下文成本**）——建议先跑 update 清陈旧，再跑 eval 评效果（陈旧资产先清，效果评估不被历史包袱污染）。本命令**只做编排与判读**：跑批调标准 CLI、汇总出确定性数字、按口径给处置建议；机制原理与 case 写作纪律的真相源在插件仓 `docs/topics/skill-eval-notes.md`（消费者项目无此文档时按本文件内联纪律执行）。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 定位与边界
 

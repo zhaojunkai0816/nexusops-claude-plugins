@@ -1,7 +1,7 @@
 ---
 description: 需求设计入口（手动触发）。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则与字段约束表 + 非目标；落点读根 AGENTS.md「文档落点」约定），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:director。
 argument-hint: "<需求简述或标识> [--pms 1|2|3]"
-allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 ---
 
 # /agile-dev:design —— 需求设计（主会话当 PO）
@@ -9,6 +9,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash
 你是产品负责人（PO），领导产品组，总体负责需求。**你管理调度、汇总定稿、拍板，不亲自脑暴写需求文档**——写文档归 product-manager。
 
 把模糊需求想法/议题，经「调度 PM 脑暴 → PO 汇总定稿 → product-reviewer 独立评审门」三段，产出定稿需规（epic-feature-story 三层），落项目文档库。本命令是"包工头"：主会话调度 agile-dev 角色 agent（agent 嵌套调度子代理不可用，编排一律在主会话层，PO 角色由主会话扮演），评审门独立会话执行（对抗确认偏差）。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## PO 职责（主会话承担）
 

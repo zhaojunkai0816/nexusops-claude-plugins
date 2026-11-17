@@ -1,7 +1,7 @@
 ---
 description: AINMM 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
 argument-hint: "[<目标模块或路径>] [--rounds <n>] [--layer unit|api|ui|all] [--env <环境>] [--dry-run]  # 缺省 layer=all、rounds=1；--dry-run 只出补测设计不落码"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 ---
 
 # /ainmm:autotest —— 自动化测试补全
@@ -9,6 +9,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 > **Windows 提示**：文中 `python3` 命令按 `python3 → python → py` 择一执行；解释器先用 `command -v` + `--version` 探测，跳过 WindowsApps 商店 stub。
 
 覆盖率与缺口驱动的补测编排入口。本命令**只做编排**：方法论、场景模板、断言纪律、分层判据全部以 autotest 插件的 skill 为唯一真相源，不在此复制。项目特化的 Gate 命令、陷阱、契约从项目 `.claude/rules/` 读取（存在则读、缺失如实标待确认），不凭记忆。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 定位与边界
 

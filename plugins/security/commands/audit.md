@@ -1,12 +1,14 @@
 ---
 description: 项目安全审查入口（手动触发）。主会话当审查负责人：确定范围与重点 → 读项目上下文与安全约定 → 盘点攻击面（框架/入口/认证/数据/外部调用/上传/配置/依赖/CI）→ 按 secure-coding-method 攻击面清单逐面取证 → 可选跑 gitleaks/semgrep/trivy/npm audit/pip-audit（缺失记 SKIP）→ 汇总分级发现（file:line + 证据 + 修复建议）与覆盖声明 → 落报告。不跑攻击性渗透、不改代码。当用户要「审查项目安全、安全审计、上线前安全检查、依赖漏洞、配置基线、密钥泄漏、权限模型检查」时使用。不要用于：攻击性渗透/红队（用 /security:pentest）、写修复代码（归 agile-dev:security-developer）、例行安全核验（归 security:verifier）、合规审计。
 argument-hint: "[<路径/模块>] [--focus auth,deps,secrets,config,upload,ci] [--out <报告路径>]"
-allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash
+allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 ---
 
 # /security:audit —— 项目安全审查
 
 > 本命令跑在主会话：你当**审查负责人**，静态审查由只读的 `security:auditor` 在独立会话执行；你负责定范围、给上下文、收发现、去重定级、写报告。**只审查，不攻击、不改码**。
+
+**进度跟踪**：开工先用 TodoWrite 按下方各步建任务清单——进入某步置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 ## 定位与边界
 
