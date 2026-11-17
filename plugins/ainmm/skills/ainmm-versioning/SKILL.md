@@ -16,7 +16,7 @@ disable-model-invocation: true
 
 ## 三层模型（信号 → 决策 → 记录）
 
-1. **提交规范（信号层）**：Conventional Commits——type 是版本位的计算输入 + CHANGELOG 分类依据。全文 [references/commit-convention.md](references/commit-convention.md)：格式、type→版本位→CHANGELOG 归类统一矩阵、release 提交、AI 纪律（**AI 跑脚本改版本字段、禁手写数字、直接发起发版**，人只确认 major/publish、禁 AI 署名）、敏感信息禁令（**凡进 git 历史的文本——提交信息与代码注释同罪——禁密码/token/密钥**，`nexusops-rules commit` 凭据规则 G01–G12 双面兜底）。
+1. **提交规范（信号层）**：Conventional Commits——type 是版本位的计算输入 + CHANGELOG 分类依据。全文 [references/commit-convention.md](references/commit-convention.md)：格式、type→版本位→CHANGELOG 归类统一矩阵、release 提交、AI 纪律（**AI 跑脚本改版本字段、禁手写数字、直接发起发版**，人只确认 major/publish、禁 AI 署名）、敏感信息禁令（**凡进 git 历史的文本——提交信息与代码注释同罪——禁密码/token/密钥**，`nexusops-rules commit` 凭据规则 security-credential-* 双面兜底）。
 2. **版本纪律（决策层）**：AI 时代模型——**构建身份 ≠ 发布版本**。开发期版本字段冻结（产物可追溯靠 `X.Y.Z-<sha>` 构建身份）；发版期 **AI 发起、项目执行**：`nexusops-rules version plan` 只读算版本与 CHANGELOG 原料，bump / 发版提交 / publish 归项目脚本或 CI（tag 非必备），CLI 是可选加速与校验、不决定发版形态。人只确认 major 与 publish/deploy；存量无流水线项目 AI 逐改动决定 bump + CHANGELOG（`version check --mode bump` 兜底）。按项目形态分档：产品库 / 持续部署服务 / 前端 monorepo（release-please）/ 存量手工；Java 多模块 `${revision}` + flatten。全文 [references/versioning.md](references/versioning.md)。
 3. **CHANGELOG（记录层）**：提交即变更日志，发版时从提交历史生成，禁手写编造。AI 跑 `nexusops-rules version plan` 取分组原料，再按 [references/changelog.md](references/changelog.md) 的流程翻译（定范围 → 分类 → 翻译成用户语言 → 噪音过滤 → 格式/变体）。
 

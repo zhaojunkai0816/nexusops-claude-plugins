@@ -5,8 +5,8 @@
   1. scripts/manifest-check.py        plugin.json ↔ marketplace.json 逐字一致、无僵尸/漏注册
   2. nexusops-rules docs index --check  docs/README.md 目录索引自动段与文档 frontmatter 一致
      （机制已收编独立 CLI nexusops-rules ≥ 0.14.0；原 scripts/gen-docs-index.py 退役）
-  3. nexusops-rules docs check        docs 规范 D01–D18（目录/文头/链接/生命周期等）
-  4. scripts/repo-lint.py             仓库自检 R1–R10（README 同步 / SKILL.md 与 rules 行数 /
+  3. nexusops-rules docs check        docs-* 规则组（目录/文头/链接/生命周期等）
+  4. scripts/repo-lint.py             repo-* 规则组（README 同步 / SKILL.md 与 rules 行数 /
      引用规范 / hooks.json 装配 / upstream.json 字段 / 禁词；B 红线 exit 1、W 仅提示）
 
 CLI 解析顺序：NEXUSOPS_RULES_BIN（env / project.local）→ PATH 的 nexusops-rules →

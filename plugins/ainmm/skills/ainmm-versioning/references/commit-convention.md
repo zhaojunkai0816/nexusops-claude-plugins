@@ -37,7 +37,7 @@
 - **为什么硬**：git 历史默认只增不删，push 即随克隆/fork/平台缓存扩散——删除提交 ≠ 删除泄露，凭据一旦进历史视同已泄露。
 - **正确做法**：凭据走环境变量/密钥管理（配置文件进 `.gitignore`）；文档与注释一律占位符（`your-api-key` / `<token>` / `${DB_PASSWORD}`）。
 - **已泄露处置**：**先轮换凭据，再谈改历史**（`git filter-repo` 也抹不掉已被克隆的副本）——轮换优先级高于抹历史。
-- **兜底门禁**：`nexusops-rules commit`（G01–G12 凭据规则，双面：pre-commit 的 `commit-gate.sh` 扫 staged diff——注释行一并命中——+ commit-msg 的 `check-ai-signature.sh` 扫提交信息）；**检不住 ≠ 允许写**，误报占位符化改写法，不绕门禁。
+- **兜底门禁**：`nexusops-rules commit`（security-credential-* 凭据规则，双面：pre-commit 的 `commit-gate.sh` 扫 staged diff——注释行一并命中——+ commit-msg 的 `check-ai-signature.sh` 扫提交信息）；**检不住 ≠ 允许写**，误报占位符化改写法，不绕门禁。
 
 ## AI 纪律（硬约束）
 

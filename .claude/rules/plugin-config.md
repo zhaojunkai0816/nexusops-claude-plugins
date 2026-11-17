@@ -19,8 +19,8 @@
 ## 二、`project.yaml`（团队共享，入库）
 
 - 纯 YAML、无 `---` 包裹；键名 snake_case（与既有 CLI 配置键一致）；数组深合并时**整体替换、不拼接**。
-- 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：`rules`（lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac）、`exemptions`（docs / repo_lint 两组，各自 tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）、`ainmm`（enabled / index / freshness.exclude）、`env`（机器私有 KEY→value）。
-- 规则豁免唯一载体：CLI `docs check` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。
+- 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：`rules`（lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac）、`exemptions`（`ignore` 统一豁免：规则 ID + 路径 glob；`docs` / `repo_lint` 两组结构化豁免：tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）、`ainmm`（enabled / index / freshness.exclude）、`env`（机器私有 KEY→value）。
+- 规则豁免唯一载体：CLI `docs check`、`lint` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。统一入口优先用 `exemptions.ignore`（`rule` + `paths` + `reason`），各消费方只消费本域规则（CLI 消费 `docs-*` / `java-*` 等，repo-lint 消费 `repo-*`），异域条目静默跳过。
 
 ## 三、`project.local.yaml`（机器私有）+ `project.example.yaml`（模板）
 
@@ -59,7 +59,7 @@
 - [ ] 自己的配置进 `project.yaml`（共享）/ `project.local.yaml`（机器私有），顶层 `nexusops:` 分节。
 - [ ] 模板 `project.example.yaml` 入库只放占位符；`.gitignore` 排除 `project.local.yaml`。
 - [ ] 解析交 `nexusops-rules` CLI；hook 不 `source` / 不 sed 解析 YAML；shell 取值用 `nexusops-rules env`。
-- [ ] 规则豁免进 `nexusops.exemptions`，CLI 与 repo-lint 共读同一份，无硬编码。
+- [ ] 规则豁免进 `nexusops.exemptions`（优先 `ignore`：规则 ID + 路径 glob + reason），CLI 与 repo-lint 共读同一份，无硬编码。
 - [ ] MCP / CRG / 数据库等工具原生载体不纳入统一，保持各自文件。
 - [ ] 分节含 `enabled`，缺省 / `false` 静默跳过；缺失不阻塞。
 - [ ] README 写清载体格式 + 字段语义 + 依赖（nexusops-rules CLI）。

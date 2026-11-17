@@ -33,6 +33,6 @@ if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
 if [ "$node_ok" = 0 ]; then
   if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
 fi
-msg="agile-dev 提交纪律门禁未就绪（缺 ${missing}）：commit 纪律检查（G13-G19 / AI 署名）将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor commit；详见 PREREQUISITES.md。"
+msg="agile-dev 提交纪律门禁未就绪（缺 ${missing}）：commit / signature 规则组检查（提交纪律 + AI 署名）将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor commit；详见 PREREQUISITES.md。"
 printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg"
 exit 0

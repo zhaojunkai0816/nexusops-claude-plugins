@@ -20,7 +20,13 @@ nexusops:
 
   # ② 规则豁免：nexusops-rules docs check 与 scripts/repo-lint.py 共读同一份
   exemptions:
-    docs:                         # docs check（D22/D23 墓碑句）
+    # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check / repo-lint 各自消费本域规则）。
+    # 例：
+    #   - rule: repo-hook-log-sync
+    #     paths: [plugins/agile-dev/**]
+    #     reason: 上游同步期间临时放行
+    ignore: []
+    docs:                         # docs check（docs-tombstone / docs-deprecated-word）
       tombstone:
         exempt_headings: []       # 豁免节标题，如 [来源, 来源与致谢, 迁移说明, 演进史]
         skip_decisions_link: true # 是否豁免 decisions/ 索引链接行

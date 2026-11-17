@@ -329,7 +329,7 @@ metadata:
 - spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 交付设计不写「呈现详设附录节」——跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
 - **决策定义格式固定**：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story spec 与基线同形），供 `grep` / 脚本提取；**不把决策 ID 再列进 frontmatter**（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`nexusops-rules docs check` 的 D17（epic 状态汇总）、D19（spec 文头）、D20（spec 决策 ID）、D21（spec 目录镜像）、D24（三键信封）、D25（固定英文状态）、D26（version）、D27（originSessionId）；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`nexusops-rules docs check` 的 docs-story-status-field（epic 状态汇总）、docs-spec-metadata（spec 文头）、docs-spec-decision-id（spec 决策 ID）、docs-spec-mirror-layout（spec 目录镜像）、docs-header-schema（三键信封）、docs-header-status（固定英文状态）、docs-header-version（version）、docs-header-session（originSessionId）；规则未发版前由 product-reviewer 人工核对。
 
 ## 自检（写 / 迁文档时）
 

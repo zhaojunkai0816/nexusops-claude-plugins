@@ -4,8 +4,18 @@
 
 nexusops:
   exemptions:
+    # 统一豁免（规则 + 路径 glob；CLI lint / docs check 与 repo-lint 共读）
+    ignore:
+      - rule: docs-deprecated-word
+        paths: ["docs/references/**"]
+        reason: 官方文档 vendor 快照含弃用知识
+      - rule: docs-deprecated-word
+        paths:
+          - docs/topics/qoder-repo-wiki-benchmark.md
+          - docs/topics/java-boot4-migration-readiness.md
+        reason: 外部技术知识中的弃用表述
     repo_lint:
-      # R8/R9/R10 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
+      # repo-uncertain-wording / repo-skill-bare-reference / repo-skill-reverse-reference 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
       allow:
         plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
           - 语义待定
@@ -21,7 +31,45 @@ nexusops:
         .claude/rules/memory-and-decisions-hygiene.md:
           - （原
           - 原插件已删除
-      # R13 墓碑句豁免节标题 + 跳过命令目录
+          - deprecated
+        # 规则文件正文引用 docs-deprecated-word 规则 ID，非演进史表述
+        .claude/rules/plugin-development.md:
+          - docs-deprecated-word
+        # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
+        plugins/a11y/skills/a11y-audit-method/references/wcag-aa-checklist.md:
+          - WCAG 2.2 已废弃
+        plugins/ainmm/skills/ainmm-knowledge/references/knowledge-methodology.md:
+          - deprecated
+        plugins/ainmm/skills/ainmm-knowledge/references/agile-docs-layout.md:
+          - 已退役
+        plugins/ainmm/skills/ainmm-norms/references/general.md:
+          - 已弃用
+        plugins/autotest/skills/autotest-loop/references/project-dir.md:
+          - 已废弃
+        plugins/component-cli/skills/component-cli-method/SKILL.md:
+          - deprecated
+        plugins/component-cli/skills/component-cli-method/references/source-adapters.md:
+          - deprecated
+        plugins/component-cli/skills/component-cli-method/references/data-contract.md:
+          - deprecated
+        plugins/component-cli/skills/component-cli-method/references/command-surface.md:
+          - deprecated
+          - 已废弃
+        plugins/component-cli/skills/component-cli-method/references/extraction-pipeline.md:
+          - deprecated
+        plugins/java/skills/java-coding-style/references/java-pitfalls.md:
+          - deprecated
+        plugins/java/skills/java-api-design/SKILL.md:
+          - Deprecated
+        plugins/mysql/skills/mysql-query/SKILL.md:
+          - 不再使用
+        plugins/project/skills/update/SKILL.md:
+          - deprecated
+        plugins/vue/skills/vue-standards/SKILL.md:
+          - 已废弃
+        AGENTS.md:
+          - deprecated
+      # repo-tombstone 墓碑句豁免节标题 + 跳过命令目录
       tombstone:
         exempt_headings:
           - 来源
@@ -35,7 +83,7 @@ nexusops:
           - 变更记录
         skip_commands:
           - ainmm
-      # R12 直驱型/工具型方法论 skill 装配豁免
+      # repo-skill-wiring-orphan 直驱型/工具型方法论 skill 装配豁免
       skill_wiring_exempt:
         - [component-cli, component-cli-method]
         - [skills, skill-design]

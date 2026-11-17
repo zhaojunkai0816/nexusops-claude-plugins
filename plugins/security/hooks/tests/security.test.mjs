@@ -36,13 +36,13 @@ test('git commit 命中凭据红线：deny + reason', () => {
   const r = runHook(ADAPTER, [], payload(`git commit -m "feat: add login ${SECRET}"`), {
     ...BIN,
     STUB_RULES: 'red',
-    STUB_RULE_ID: 'G01',
+    STUB_RULE_ID: 'security-credential-private-key',
   })
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
   strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
   ok(
-    out.hookSpecificOutput.permissionDecisionReason.includes('G01'),
+    out.hookSpecificOutput.permissionDecisionReason.includes('security-credential-private-key'),
     out.hookSpecificOutput.permissionDecisionReason,
   )
 })
@@ -60,13 +60,17 @@ test('git push 分流到凭据域复查：红线照样 deny', () => {
   const r = runHook(ADAPTER, [], payload('git push origin dev'), {
     ...BIN,
     STUB_RULES: 'red',
-    STUB_RULE_ID: 'G02',
+    STUB_RULE_ID: 'security-credential-credential-assign',
   })
   const out = JSON.parse(r.stdout)
   strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
-  ok(out.hookSpecificOutput.permissionDecisionReason.includes('G02'))
+  ok(
+    out.hookSpecificOutput.permissionDecisionReason.includes(
+      'security-credential-credential-assign',
+    ),
+  )
 })
-test('git push 受保护分支：策略域 deny（G20）', () => {
+test('git push 受保护分支：策略域 deny（push-protected-branch）', () => {
   const r = runHook(ADAPTER, [], payload('git push origin main'), { ...BIN, STUB_RULES: 'pushred' })
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
@@ -88,7 +92,11 @@ test('push 策略域异常：open 模式仍用凭据域命中拦截', () => {
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
   strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
-  ok(out.hookSpecificOutput.permissionDecisionReason.includes('G02'))
+  ok(
+    out.hookSpecificOutput.permissionDecisionReason.includes(
+      'security-credential-credential-assign',
+    ),
+  )
 })
 test('git commit 不触发推送策略域', () => {
   const r = runHook(ADAPTER, [], payload('git commit -m "feat: x"'), {
@@ -114,7 +122,7 @@ test('留痕：deny 记录规则与掩码命令，提交信息内容不泄漏', 
   runHook(ADAPTER, [], payload(`git commit -m "feat: add login ${SECRET}"`), {
     ...BIN,
     STUB_RULES: 'red',
-    STUB_RULE_ID: 'G01',
+    STUB_RULE_ID: 'security-credential-private-key',
     GUARDIAN_LOG_DIR: dir,
   })
   const line = JSON.parse(readFileSync(join(dir, 'hooks.jsonl'), 'utf8').trim().split('\n').pop())

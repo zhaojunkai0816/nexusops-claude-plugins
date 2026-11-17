@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# commit-msg —— 拦 commit message 的 AI 署名 trailer（G17）。
+# commit-msg —— 拦 commit message 的 AI 署名 trailer（signature-ai-trailer / signature-identity / signature-generated）。
 # 规则实现（身份关键词清单唯一维护点）在 nexusops-rules CLI：
 #   commit --message-file <file> --fix —— 先剥自动注入的 Co-Authored-By，再拦残留署名。
 # 红线：本仓门禁是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。

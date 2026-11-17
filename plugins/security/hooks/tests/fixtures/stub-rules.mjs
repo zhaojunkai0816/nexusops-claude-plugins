@@ -3,8 +3,8 @@
 //
 // 测试经 NEXUSOPS_RULES_BIN 指向本文件，模拟 CLI 的各形态输出：
 //   red/warn/two/empty → 合法 JSON findings（STUB_RULE_ID 定制规则 ID，默认 X01）
-//   pushred → 仅 `push` 子命令返回 G20 受保护分支红线，其余子命令空（验证策略域独立调用）
-//   pushcrash → 仅 `push` 子命令崩溃，凭据域返回 G02 红线（验证单域失败不吞另一域命中）
+//   pushred → 仅 `push` 子命令返回 push-protected-branch 受保护分支红线，其余子命令空（验证策略域独立调用）
+//   pushcrash → 仅 `push` 子命令崩溃，凭据域返回 security-credential-credential-assign 红线（验证单域失败不吞另一域命中）
 //   crash → 非零退出 + stderr（基础设施异常）
 //   garbage → stdout 非 JSON（输出损坏）
 const mode = process.env.STUB_RULES || 'empty'
@@ -15,7 +15,13 @@ if (mode === 'pushcrash') {
   }
   process.stdout.write(
     JSON.stringify([
-      { file: 'src/Demo.ext', line: 1, ruleId: 'G02', message: 'stub 凭据红线', severity: 'B' },
+      {
+        file: 'src/Demo.ext',
+        line: 1,
+        ruleId: 'security-credential-credential-assign',
+        message: 'stub 凭据红线',
+        severity: 'B',
+      },
     ]),
   )
   process.exit(0)

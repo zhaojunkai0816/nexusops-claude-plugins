@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ainmm",
-  "version": "1.58.1",
+  "version": "1.58.2",
   "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local.yaml + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（update 姊妹：rules/skill 挂载有没有用，两臂 Δ + 代理信号，五入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
   "userConfig": {
     "AINMM_OBS_ENABLED": {

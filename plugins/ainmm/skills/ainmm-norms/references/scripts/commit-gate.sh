@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 提交门禁薄入口（pre-commit）：规则实现在 nexusops-rules CLI（`commit` 单一命令）。
-# 缺省跑「凭据 G01–G12 + 提交纪律 G13–G16」（扫暂存区）——敏感信息禁令的 staged-diff 面由 G01–G12 兜底，
+# 缺省跑「凭据 security-credential-* + 提交纪律 commit-*」（扫暂存区）——敏感信息禁令的 staged-diff 面由 security-credential-* 兜底，
 # 注释行一并命中；提交信息面由 commit-msg 的 check-ai-signature.sh（`commit --message-file`）覆盖。
 # CLI 缺失时如实提示并放行（不因工具缺失卡住提交；按 PREREQUISITES.md 安装）。
 #

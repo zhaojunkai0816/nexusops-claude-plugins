@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # pre-commit —— 本仓提交门禁（经 core.hooksPath=.githooks 挂载）。
 #
-# 三道检查：① nexusops-rules commit（凭据 G01–G12 + 提交纪律 G13–G16，扫暂存区）
-# ② repo-lint.py（R1–R17 仓库自检红线，含过程产物 R15 / hooks 死挂 R16 / hook-log 漂移 R17）
+# 三道检查：① nexusops-rules commit（security-credential 凭据组 + commit 提交纪律组，扫暂存区）
+# ② repo-lint.py（repo-* 仓库自检红线，含 repo-process-artifact / repo-git-hooks-active / repo-hook-log-sync）
 # ③ self-lint.sh（L2 工具链：eslint + prettier --check + ruff check/format --check）
 # 红线：本仓门禁是硬门——工具缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
 # 装机：git config core.hooksPath .githooks + 仓库根 npm install（见 PREREQUISITES.md）。

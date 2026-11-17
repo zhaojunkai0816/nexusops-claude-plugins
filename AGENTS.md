@@ -22,11 +22,11 @@ nexusops-plugins/
 │   └── hooks/ 或 skills/              # 插件组件
 ├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
 ├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，过时即删——见 rules 保鲜规范）
-└── .githooks/                         # 本仓提交硬门：pre-commit（G01–G16 + repo-lint）+ commit-msg（G17 AI 署名）
+└── .githooks/                         # 本仓提交硬门：pre-commit（commit / signature / security-credential 规则组 + repo-lint）+ commit-msg（signature-ai-trailer 等 AI 署名规则）
 ```
 
 - `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/` 同为 gitignore 本地参考。
-- `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办（gitignore 过程产物，禁入库——G14/R15；todo 文件名 `YYYYMMDD-<kebab-slug>.md`）。
+- `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办（gitignore 过程产物，禁入库——`commit-artifact-process` / `repo-process-artifact`；todo 文件名 `YYYYMMDD-<kebab-slug>.md`）。
 - git hooks 装机（clone 后一次）：`git config core.hooksPath .githooks` + 仓库根 `npm install`（devDeps：eslint / prettier 等）——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
 
 ## 架构：三层设计（对应端到端交付 2.0）
@@ -77,11 +77,11 @@ nexusops-plugins/
 - **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。**全量/里程碑升版只覆盖自研插件**——收录插件（README 收录表全体，含 CodeBuddy 复制件）版本跟上游走（上游 update 才 bump），禁随我方里程碑连动（2026-10-19 全量 1.0.0 曾误连带 8 个收录插件已回退）。
 - **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。
-- **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`（D01–D27：目录/文件名、requirements 三层、ADR/story ID、三键文头与固定英文状态、flow 校准、SOP/模块字段、站内链接与文件引用、story 生命周期与 epic 汇总、字段约束表提醒、spec 文头 layer/sources/domain、spec 决策 ID 追溯、spec 目录镜像 requirements、version、originSessionId、墓碑句（演进史注记删句）；B 命中 exit 1；D01–D15 需 CLI ≥ 2.1.0、D16 需 ≥ 2.3.0、D17–D18 需 ≥ 2.8.0、D19–D20 需 ≥ 2.11.0、D21 需 ≥ 2.12.0、D22–D23 需 ≥ 2.14.0、D24–D27 需 ≥ 2.16.0、`session-id` 需 ≥ 3.1.0，`scripts/precommit-check.py` 自动解析）。
+- **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`（`docs-*` 规则组：目录/文件名、requirements 三层、ADR/story ID、三键文头与固定英文状态、flow 校准、SOP/模块字段、站内链接与文件引用、story 生命周期与 epic 汇总、字段约束表提醒、spec 文头 layer/sources/domain、spec 决策 ID 追溯、spec 目录镜像 requirements、version、originSessionId、墓碑句（演进史注记删句）；B 命中 exit 1；具体规则与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)，`scripts/precommit-check.py` 自动解析）。
 - **提交前一致性总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引 + docs 规范 + 仓库自检一次跑，任一失败 exit 1）。
-- **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——R1–R17 机器判定本仓红线：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」/「反模式 N」引用编号一致（R11）/ 过程产物文件名与入库（R15）/ git hooks 死挂（R16）/ hook-log 七份复制件 ↔ guardian canonical 逐字一致（R17）；W 档（不确定表述、裸 skill 引用、反向引用、隐藏 skill 孤岛 R12、hooksPath 未挂载）仅提示。收录插件内容禁改，文案类检查跳过。
-- **提交前扫凭据残留**：`nexusops-rules commit`（G01–G12 兜底，暂存区 + 提交信息双面）——已由 `.githooks/pre-commit` 自动执行（工具缺失硬拦并给装机指引）。
-- **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**（G17 由 `.githooks/commit-msg` 自动拦截）。
+- **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——`repo-*` 规则组机器判定本仓红线：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」/「反模式 N」引用编号一致（`repo-antipattern-reference`）/ 过程产物文件名与入库（`repo-process-artifact`）/ git hooks 死挂（`repo-git-hooks-active`）/ hook-log 七份复制件 ↔ guardian canonical 逐字一致（`repo-hook-log-sync`）；W 档（`repo-uncertain-wording`、`repo-skill-bare-reference`、`repo-skill-reverse-reference`、`repo-skill-wiring-orphan`、hooksPath 未挂载）仅提示。收录插件内容禁改，文案类检查跳过。
+- **提交前扫凭据残留**：`nexusops-rules commit`（`security-credential-*` 凭据规则组兜底，暂存区 + 提交信息双面）——已由 `.githooks/pre-commit` 自动执行（工具缺失硬拦并给装机指引）。
+- **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**（`signature-ai-trailer` / `signature-identity` / `signature-generated` 由 `.githooks/commit-msg` 自动拦截）。
 - **改动 push 后**：提醒用户重启 Claude Code 才生效。
 - **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。
 

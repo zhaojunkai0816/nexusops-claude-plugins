@@ -2,35 +2,40 @@
 """本仓库自检——.claude/rules/ 可确定性判定红线的机器投影（供 precommit-check.py 总检调用）。
 
 B 红线（确定性，机器可判，命中 exit 1）：
-  R1  README 插件列表 ↔ 磁盘插件目录双向同步（三处同步的第三处）
-  R2  自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
-  R3  .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
-  R4  skills 内「归 <插件>:<agent>」边界指路——应指 skill/插件名，不指具体 agent（反模式一/八）
-  R5  hooks.json 装配硬约束：内层 hook 必带 shell=bash、onFailure=continue、
-      双引号 "${CLAUDE_PLUGIN_ROOT}"（Windows 兼容 + 失败静默 红线）
-  R6  upstream.json 必备字段完备（收录同步依赖；LICENSE 随上游有无决定 copy_extra，
-      以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
-  R7  插件文案禁「提炼自」来源归属句（反模式十二）
-  R11 「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
-  R13 living 文档墓碑句：标题/正文「（原 X）」原名注记与「原插件已删除」演进史宣告
-      （B，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 W 自查——外部世界弃用知识豁免）
-  R15 过程产物：.claude/todo|.claude/plans 文件名须 YYYYMMDD-<kebab-slug>.md；且禁止入库
-      （git ls-files 非空即红——G14 只扫暂存区，本条补存量 tracked 盲区）
-  R16 git hooks 活性：.githooks/pre-commit|commit-msg 必须在库（随 clone 分发）；core.hooksPath
-      已设则必须指向含二者的目录（死挂即红——门禁静默失效形态）；未设挂载进 W 提示装机
-  R17 hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（七份装机复制件防漂移；
-      .mjs 注释/格式机检归 L2 工具链 eslint+prettier，本脚本不做正则投影）
+  repo-readme-sync        README 插件列表 ↔ 磁盘插件目录双向同步（三处同步的第三处）
+  repo-skill-size         自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
+  repo-rules-size         .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
+  repo-skill-agent-pointer  skills 内「归 <插件>:<agent>」边界指路——应指 skill/插件名，不指具体 agent（反模式一/八）
+  repo-hooks-assembly     hooks.json 装配硬约束：内层 hook 必带 shell=bash、onFailure=continue、
+                          双引号 "${CLAUDE_PLUGIN_ROOT}"（Windows 兼容 + 失败静默 红线）
+  repo-upstream-manifest  upstream.json 必备字段完备（收录同步依赖；LICENSE 随上游有无决定 copy_extra，
+                          以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
+  repo-source-attribution  插件文案禁「提炼自」来源归属句（反模式十二）
+  repo-antipattern-reference  「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
+  repo-tombstone          living 文档墓碑句：标题/正文「（原 X）」原名注记与「原插件已删除」演进史宣告
+                          （B，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 W 自查——外部世界弃用知识豁免）
+  repo-process-artifact   过程产物：.claude/todo|.claude/plans 文件名须 YYYYMMDD-<kebab-slug>.md；且禁止入库
+                          （git ls-files 非空即红——commit-artifact-process 只扫暂存区，本条补存量 tracked 盲区）
+  repo-git-hooks-active   git hooks 活性：.githooks/pre-commit|commit-msg 必须在库（随 clone 分发）；core.hooksPath
+                          已设则必须指向含二者的目录（死挂即红——门禁静默失效形态）；未设挂载进 W 提示装机
+  repo-hook-log-sync      hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（七份装机复制件防漂移；
+                          .mjs 注释/格式机检归 L2 工具链 eslint+prettier，本脚本不做正则投影）
 
-W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
-  R8  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述（反模式十八；领域术语/流程选项文案误报见 ALLOW）
-  R9  「归/见/查/用/参考/加载 + `裸skill名`」跨插件引用——应写完整 `插件:skill`（反模式一；
-      后接「插件」二字的插件名指代与工具名提及见 ALLOW）
-  R10 skills 内其他 `<插件>:<agent>` 引用（疑似反向引用消费方 agent；跨插件协作契约见 ALLOW）
-  R12 隐藏 skill（user-invocable: false）未被任何 agent/command/skill 装配清单引用——
-      疑似孤岛（反模式十一接线；工具型/直驱型见 SKILL_WIRING_EXEMPT）
-  R14 agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
-      未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
-      全量工具是各插件 README 在案设计，不含只读表述即不命中）
+W 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
+  repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
+                          （反模式十八；领域术语/流程选项文案误报见 allow）
+  repo-skill-bare-reference  「归/见/查/用/参考/加载 + `裸skill名`」跨插件引用——应写完整 `插件:skill`（反模式一；
+                          后接「插件」二字的插件名指代与工具名提及见 allow）
+  repo-skill-reverse-reference  skills 内其他 `<插件>:<agent>` 引用（疑似反向引用消费方 agent；跨插件协作契约见 allow）
+  repo-skill-wiring-orphan  隐藏 skill（user-invocable: false）未被任何 agent/command/skill 装配清单引用——
+                          疑似孤岛（反模式十一接线；工具型/直驱型见 skill_wiring_exempt）
+  repo-agent-readonly-tools  agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
+                          未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
+                          全量工具是各插件 README 在案设计，不含只读表述即不命中）
+
+规则豁免：`project.yaml` 的 `nexusops.exemptions.repo_lint`（allow / tombstone / skill_wiring_exempt）
+与 `nexusops.exemptions.ignore`（按规则 + 路径 glob，与 CLI lint / docs check 共读）统一由本脚本读取；
+ignore 命中在收尾汇总「已豁免 N 条」，未知规则 / 非法条目进配置告警。
 
 范围约定：收录插件（有 upstream.json）的同步内容禁改——无 target 字段时 skills/ 全部视为
 上游内容跳过文案类检查；有 target 字段（数据收录形态）时仅 target 目录为上游内容，
@@ -75,14 +80,14 @@ BOUNDARY_TO_AGENT = re.compile(r"归\s*`?([a-z0-9-]+):([a-z][a-z0-9-]+)`?")
 ANTI_PATTERN_REF = re.compile(r"反模式\s*([一二三四五六七八九十]+|\d+)(?!\s*[~～\-—至到])")
 ANTI_PATTERN_HEADING = re.compile(r"^##\s*([一二三四五六七八九十]+)、", re.M)
 
-# R13 墓碑句：B 只收确定性形态（标题「（原 X）」原名注记 + 显式删除宣告）；
+# repo-tombstone 墓碑句：B 只收确定性形态（标题「（原 X）」原名注记 + 显式删除宣告）；
 # 宽词（已退役/已迁移/已废弃 等）进 W——外部世界弃用知识（框架/语言弃用事实）与
 # 迁移操作指令合法提及，关键词分不出，人工自查。
 TOMBSTONE_HEADING_ORIG = re.compile(r"（原(?:名)? [^）]{1,60}）|\(原(?:名)? [^)]{1,60}\)")
 TOMBSTONE_B_WORDS = re.compile(r"原插件已删除|原插件已退役")
 TOMBSTONE_W_WORDS = re.compile(r"已退役|已迁移|已并入|已废弃|已弃用|不再使用|deprecated|入口退役", re.I)
 
-# R13 豁免内置默认（标题正则 / 跳过命令 / R12 装配豁免）；config 缺失或缺键时用。
+# repo-tombstone 豁免内置默认（标题正则 / 跳过命令 / repo-skill-wiring-orphan 装配豁免）；config 缺失或缺键时用。
 DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
     "来源",
     "来源与致谢",
@@ -97,12 +102,40 @@ DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
 DEFAULT_TOMBSTONE_SKIP_COMMANDS = ["ainmm"]
 DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli-method"], ["skills", "skill-design"]]
 
-# 配置载体：仓库根 project.yaml 的 nexusops.exemptions.repo_lint。
+# 配置载体：仓库根 project.yaml 的 nexusops.exemptions（repo_lint 结构化豁免 + ignore 统一豁免）。
 CONFIG_FILE = os.path.join(ROOT, "project.yaml")
 
+# 规则 ID 兼容：旧短码 → 现行全拼 ID（ignore 条目与输出归一；旧配置继续可用）。
+LEGACY_RULE_IDS = {
+    "R1": "repo-readme-sync",
+    "R2": "repo-skill-size",
+    "R3": "repo-rules-size",
+    "R4": "repo-skill-agent-pointer",
+    "R5": "repo-hooks-assembly",
+    "R6": "repo-upstream-manifest",
+    "R7": "repo-source-attribution",
+    "R8": "repo-uncertain-wording",
+    "R9": "repo-skill-bare-reference",
+    "R10": "repo-skill-reverse-reference",
+    "R11": "repo-antipattern-reference",
+    "R12": "repo-skill-wiring-orphan",
+    "R13": "repo-tombstone",
+    "R14": "repo-agent-readonly-tools",
+    "R15": "repo-process-artifact",
+    "R16": "repo-git-hooks-active",
+    "R17": "repo-hook-log-sync",
+}
 
-def _load_repo_lint_exemptions():
-    """读 project.yaml 的 nexusops.exemptions.repo_lint；缺失 / 语法错 / 缺 pyyaml 回退空。"""
+REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
+
+
+def canonical_rule_id(rule):
+    """旧短码归一为现行全拼 ID（非旧短码原样返回）。"""
+    return LEGACY_RULE_IDS.get(rule, rule)
+
+
+def _load_project_nexusops():
+    """读 project.yaml 顶层 nexusops 节点；缺失 / 语法错 / 缺 pyyaml 回退空。"""
     try:
         import yaml  # 延迟导入：pyyaml 缺失时静默回退内置默认，不阻塞
     except Exception:
@@ -112,8 +145,14 @@ def _load_repo_lint_exemptions():
             data = yaml.safe_load(handle)
     except Exception:
         return {}
-    node = data
-    for key in ("nexusops", "exemptions", "repo_lint"):
+    node = data.get("nexusops") if isinstance(data, dict) else None
+    return node if isinstance(node, dict) else {}
+
+
+def _config_section(*keys):
+    """按点分路径取 project.yaml 配置分节（缺失返回空字典）。"""
+    node = _NEXUSOPS
+    for key in keys:
         node = node.get(key) if isinstance(node, dict) else None
     return node if isinstance(node, dict) else {}
 
@@ -125,24 +164,175 @@ def _string_list(value):
     return [item for item in value if isinstance(item, str) and item.strip()]
 
 
-_EXEMPTIONS = _load_repo_lint_exemptions()
-_TOMBSTONE = _EXEMPTIONS.get("tombstone") if isinstance(_EXEMPTIONS.get("tombstone"), dict) else {}
+_NEXUSOPS = _load_project_nexusops()
+_EXEMPTIONS = _config_section("exemptions")
+_REPO_LINT = _config_section("exemptions", "repo_lint")
+_TOMBSTONE = _REPO_LINT.get("tombstone") if isinstance(_REPO_LINT.get("tombstone"), dict) else {}
 
-ALLOW = _EXEMPTIONS.get("allow") if isinstance(_EXEMPTIONS.get("allow"), dict) else DEFAULT_ALLOW
+ALLOW = _REPO_LINT.get("allow") if isinstance(_REPO_LINT.get("allow"), dict) else DEFAULT_ALLOW
 _HEADINGS = _string_list(_TOMBSTONE.get("exempt_headings")) or DEFAULT_TOMBSTONE_EXEMPT_HEADINGS
 TOMBSTONE_EXEMPT_HEADING = re.compile(
     r"^#{1,6}\s+(?:" + "|".join(re.escape(heading) for heading in _HEADINGS) + r")(?:[（(：:·—\-]|$)"
 )
 _SKIP_COMMANDS = _string_list(_TOMBSTONE.get("skip_commands"))
 TOMBSTONE_SKIP_COMMANDS = set(_SKIP_COMMANDS) if _SKIP_COMMANDS else set(DEFAULT_TOMBSTONE_SKIP_COMMANDS)
-_WIRING = _EXEMPTIONS.get("skill_wiring_exempt")
+_WIRING = _REPO_LINT.get("skill_wiring_exempt")
 SKILL_WIRING_EXEMPT = (
     {tuple(item) for item in _WIRING if isinstance(item, list) and len(item) == 2}
     if isinstance(_WIRING, list)
     else {tuple(item) for item in DEFAULT_SKILL_WIRING_EXEMPT}
 )
 
-# R11 跳过第三方参考文献快照（其「反模式 N」不指本仓编号）
+# 统一 ignore 豁免：nexusops.exemptions.ignore（与 CLI lint / docs check 共读）。
+# 条目：- rule: <repo 全拼 ID>（接受旧 R 编码）/ paths: [glob]（可选）/ reason（可选）。
+IGNORE_KEYS = {"rule", "paths", "reason"}
+MESSAGE_PATH = re.compile(r"(?<![\w./-])((?:plugins|docs|scripts|\.claude|\.githooks)/[A-Za-z0-9_./\-]+|README\.md)")
+
+
+def _validate_glob(pattern):
+    """校验相对项目根的 glob：禁绝对路径 / .. 越界 / 空串。"""
+    normalized = pattern.replace("\\", "/").strip().removeprefix("./").rstrip("/")
+    if normalized == "":
+        return None, "空路径"
+    if normalized.startswith("/") or re.match(r"^[A-Za-z]:/", normalized):
+        return None, "禁绝对路径"
+    if ".." in normalized.split("/"):
+        return None, "禁 .. 越界"
+    return normalized, None
+
+
+def _glob_regex(pattern):
+    """Globstar 语义转正则：** 跨目录、* 不跨 /、? 单字符。"""
+    out = ["^"]
+    index = 0
+    while index < len(pattern):
+        char = pattern[index]
+        if char == "*":
+            if index + 1 < len(pattern) and pattern[index + 1] == "*":
+                if index + 2 < len(pattern) and pattern[index + 2] == "/":
+                    out.append("(?:.*/)?")
+                    index += 3
+                    continue
+                out.append(".*")
+                index += 2
+                continue
+            out.append("[^/]*")
+        elif char == "?":
+            out.append("[^/]")
+        else:
+            out.append(re.escape(char))
+        index += 1
+    out.append("$")
+    return re.compile("".join(out))
+
+
+def _glob_match(path, pattern):
+    """路径命中 glob；`dir/**` 同时匹配目录本身（目录级命中落在 `docs/design`）。"""
+    if _glob_regex(pattern).match(path):
+        return True
+    return pattern.endswith("/**") and _glob_regex(pattern[:-3]).match(path)
+
+
+def _load_ignore_entries():
+    """读 nexusops.exemptions.ignore；非法条目跳过并告警，异域规则（CLI）静默跳过。"""
+    raw = _EXEMPTIONS.get("ignore")
+    entries = []
+    warnings = []
+    if raw is None:
+        return entries, warnings
+    if not isinstance(raw, list):
+        warnings.append("ignore 须为条目列表（- rule: … / paths: […] / reason: …）")
+        return entries, warnings
+    for index, item in enumerate(raw):
+        label = f"ignore[{index}]"
+        if not isinstance(item, dict):
+            warnings.append(f"{label} 须为对象（rule / paths / reason）")
+            continue
+        unknown = set(item) - IGNORE_KEYS
+        if unknown:
+            warnings.append(f"{label} 含未知键「{sorted(unknown)[0]}」（可用 rule / paths / reason）")
+            continue
+        rule_raw = item.get("rule")
+        if not isinstance(rule_raw, str) or not rule_raw.strip():
+            warnings.append(f"{label} 缺 rule（repo 规则 ID，必填）")
+            continue
+        rule = canonical_rule_id(rule_raw.strip())
+        if rule not in REPO_RULE_IDS:
+            if rule.startswith("repo-") or re.fullmatch(r"R\d+", rule):
+                warnings.append(f"{label} 未知 repo 规则「{rule_raw.strip()}」")
+            # 其他消费方（CLI lint / docs check）的规则：静默跳过，由该消费方校验
+            continue
+        raw_paths = item.get("paths")
+        paths = None
+        if raw_paths is not None:
+            if not isinstance(raw_paths, list):
+                warnings.append(f"{label} 的 paths 须为 glob 字符串列表")
+                continue
+            patterns = []
+            invalid = False
+            for pattern in raw_paths:
+                if not isinstance(pattern, str) or not pattern.strip():
+                    warnings.append(f"{label} 的 paths 条目须为非空字符串")
+                    invalid = True
+                    break
+                normalized, reason = _validate_glob(pattern)
+                if normalized is None:
+                    warnings.append(f"{label} 的路径{reason}：{pattern}")
+                    invalid = True
+                    break
+                patterns.append(normalized)
+            if invalid:
+                continue
+            paths = patterns or None
+        reason = item.get("reason")
+        if reason is not None and not isinstance(reason, str):
+            warnings.append(f"{label} 的 reason 须为字符串")
+            continue
+        entries.append({"rule": rule, "paths": paths, "reason": reason.strip() if isinstance(reason, str) else None})
+    return entries, warnings
+
+
+IGNORE_ENTRIES, IGNORE_WARNINGS = _load_ignore_entries()
+
+
+def _message_path(message):
+    """从命中文案提取仓库相对路径（无路径返回 None）。"""
+    match = MESSAGE_PATH.search(message)
+    if match is None:
+        return None
+    return match.group(1).rstrip(".,:;）)]/").removeprefix("./")
+
+
+def _split_ignored(entries):
+    """按 ignore 条目拆分「保留 / 已豁免」两组（rule + 路径）。"""
+    if not IGNORE_ENTRIES:
+        return entries, []
+    kept = []
+    exempted = []
+    for rule, message in entries:
+        rule = canonical_rule_id(rule)
+        path = _message_path(message)
+        hit = any(
+            entry["rule"] == rule
+            and (
+                entry["paths"] is None
+                or (path is not None and any(_glob_match(path, pattern) for pattern in entry["paths"]))
+            )
+            for entry in IGNORE_ENTRIES
+        )
+        (exempted if hit else kept).append((rule, message))
+    return kept, exempted
+
+
+def _counts_text(entries):
+    """规则 ID → 条数的可读汇总（如 repo-tombstone×2）。"""
+    counts = {}
+    for rule, _ in entries:
+        counts[rule] = counts.get(rule, 0) + 1
+    return "、".join(f"{rule}×{count}" for rule, count in sorted(counts.items()))
+
+
+# repo-antipattern-reference 跳过第三方参考文献快照（其「反模式 N」不指本仓编号）
 VENDOR_DOC_PREFIXES = (
     "docs/references/claude/",
     "docs/references/claude-plugins-official/",
@@ -154,10 +344,11 @@ VENDOR_DOC_PREFIXES = (
 
 CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
-# R15 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令（G14 只扫暂存区，此处补存量）
+# repo-process-artifact 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令
+# （commit-artifact-process 只扫暂存区，此处补存量）
 PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 
-# R17 hook-log 装机复制件：canonical 在 guardian（文件头声明），其余插件逐字一致
+# repo-hook-log-sync hook-log 装机复制件：canonical 在 guardian（文件头声明），其余插件逐字一致
 HOOK_LOG_REL = os.path.join("hooks", "lib", "hook-log.mjs")
 HOOK_LOG_CANONICAL = "guardian"
 
@@ -181,22 +372,28 @@ warnings = []  # (rule, message) W 提醒
 
 
 RULE_LABELS = {
-    "R7": "来源归属句",
-    "R8": "不确定表述",
-    "R9": "裸 skill 引用",
-    "R10": "skills 反向引用 agent",
-    "R11": "反模式编号引用不一致",
-    "R12": "隐藏 skill 装配孤岛",
-    "R13": "墓碑句",
-    "R14": "只读约束未落工具层",
-    "R15": "过程产物文件名/入库",
-    "R16": "git hooks 死挂",
-    "R17": "hook-log 复制件漂移",
+    "repo-readme-sync": "README 插件列表同步",
+    "repo-skill-size": "SKILL.md 行数",
+    "repo-rules-size": "rules 行数",
+    "repo-skill-agent-pointer": "边界指路指 agent",
+    "repo-hooks-assembly": "hooks.json 装配",
+    "repo-upstream-manifest": "upstream.json 字段",
+    "repo-source-attribution": "来源归属句",
+    "repo-uncertain-wording": "不确定表述",
+    "repo-skill-bare-reference": "裸 skill 引用",
+    "repo-skill-reverse-reference": "skills 反向引用 agent",
+    "repo-antipattern-reference": "反模式编号引用不一致",
+    "repo-skill-wiring-orphan": "隐藏 skill 装配孤岛",
+    "repo-tombstone": "墓碑句",
+    "repo-agent-readonly-tools": "只读约束未落工具层",
+    "repo-process-artifact": "过程产物文件名/入库",
+    "repo-git-hooks-active": "git hooks 死挂",
+    "repo-hook-log-sync": "hook-log 复制件漂移",
 }
 
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
 RULE_HINTS = {
-    "R13": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
+    "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
 }
 
 
@@ -242,14 +439,14 @@ def plugin_dirs():
 
 
 def upstream_meta(plugin):
-    """读插件 upstream.json；缺失返回 None，JSON 损坏记 R6 并返回空字典。"""
+    """读插件 upstream.json；缺失返回 None，JSON 损坏记 repo-upstream-manifest 并返回空字典。"""
     path = os.path.join(PLUGINS, plugin, "upstream.json")
     if not os.path.isfile(path):
         return None
     try:
         return json.loads(read_text(path))
     except json.JSONDecodeError:
-        problems.append(("R6", f"[{plugin}] upstream.json 不是合法 JSON"))
+        problems.append(("repo-upstream-manifest", f"[{plugin}] upstream.json 不是合法 JSON"))
         return {}
 
 
@@ -296,18 +493,18 @@ def allowed(rel_path, line):
 
 
 def check_r1_readme_sync(plugins):
-    """R1：README 插件列表 ↔ 磁盘插件目录双向同步。"""
+    """repo-readme-sync：README 插件列表 ↔ 磁盘插件目录双向同步。"""
     readme = read_text(os.path.join(ROOT, "README.md"))
     referenced = set(re.findall(r"plugins/([a-z0-9-]+)/", readme))
     on_disk = set(plugins)
     for name in sorted(on_disk - referenced):
-        problems.append(("R1", f"插件 plugins/{name}/ 未出现在 README 插件列表"))
+        problems.append(("repo-readme-sync", f"插件 plugins/{name}/ 未出现在 README 插件列表"))
     for name in sorted(referenced - on_disk):
-        problems.append(("R1", f"README 引用 plugins/{name}/ 但磁盘无此插件"))
+        problems.append(("repo-readme-sync", f"README 引用 plugins/{name}/ 但磁盘无此插件"))
 
 
 def check_r2_skill_lines(plugins):
-    """R2：自研插件 SKILL.md 本体 ≤500 行（references/ 为细节下沉位，不限）。"""
+    """repo-skill-size：自研插件 SKILL.md 本体 ≤500 行（references/ 为细节下沉位，不限）。"""
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
@@ -316,11 +513,16 @@ def check_r2_skill_lines(plugins):
                 continue
             lines = line_count(full)
             if lines > 500:
-                problems.append(("R2", f"{rel_path} {lines} 行，超 SKILL.md 500 行红线（拆条件性细节进 references/）"))
+                problems.append(
+                    (
+                        "repo-skill-size",
+                        f"{rel_path} {lines} 行，超 SKILL.md 500 行红线（拆条件性细节进 references/）",
+                    )
+                )
 
 
 def check_r3_rules_lines():
-    """R3：.claude/rules/ 单文件 ≤150 行（会话全量自动加载）。"""
+    """repo-rules-size：.claude/rules/ 单文件 ≤150 行（会话全量自动加载）。"""
     rules_dir = os.path.join(ROOT, ".claude", "rules")
     if not os.path.isdir(rules_dir):
         return
@@ -331,7 +533,7 @@ def check_r3_rules_lines():
         if lines > 150:
             problems.append(
                 (
-                    "R3",
+                    "repo-rules-size",
                     f".claude/rules/{name} {lines} 行，超 150 行红线"
                     "（会话全量自动加载；完整判例下沉 .claude/pitfalls/）",
                 )
@@ -361,7 +563,7 @@ def skill_registry(plugins):
 
 
 def check_r4_r9_r10_references(plugins):
-    """R4/R9/R10：边界指路指向 agent（B）、跨插件裸 skill 引用（W）、skills 反向引用 agent（W）。"""
+    """边界指路 / 裸 skill 引用 / 反向引用 agent（repo-skill-* 三条，B/W 档）。"""
     agents = agent_registry()
     skills = skill_registry(plugins)
     for plugin in plugins:
@@ -387,36 +589,36 @@ def check_r4_r9_r10_references(plugins):
                     for lineno, line in enumerate(read_text(full).splitlines(), 1):
                         if allowed(rel_path, line):
                             continue
-                        # R4：边界指路指 agent（B，明确违反「不要用于指向 skill/插件名」）
+                        # repo-skill-agent-pointer：边界指路指 agent（B，明确违反「不要用于指向 skill/插件名」）
                         boundary = BOUNDARY_TO_AGENT.search(line)
                         if boundary and in_skills and boundary.group(2) in agents:
                             problems.append(
                                 (
-                                    "R4",
+                                    "repo-skill-agent-pointer",
                                     f"{rel_path}:{lineno} 边界指路指向 agent「{boundary.group(0)}」——"
                                     "应指 skill/插件名（反模式一/八）",
                                 )
                             )
                             continue
-                        # R9：跨插件裸 skill 名引用（W，应写完整 `插件:skill`）
+                        # repo-skill-bare-reference：跨插件裸 skill 名引用（W，应写完整 `插件:skill`）
                         for match in BARE_SKILL_REF.finditer(line):
                             token = match.group(2)
                             owner = skills.get(token)
                             if owner and owner != plugin:
                                 warnings.append(
                                     (
-                                        "R9",
+                                        "repo-skill-bare-reference",
                                         f"{rel_path}:{lineno} 「{match.group(0)}」裸引用 {owner}:{token} 的 skill——"
                                         f"应写完整 `{owner}:{token}`",
                                     )
                                 )
-                        # R10：skills 内其他 <插件>:<agent> 引用（W，疑似反向引用）
+                        # repo-skill-reverse-reference：skills 内其他 <插件>:<agent> 引用（W，疑似反向引用）
                         if in_skills:
                             for match in NAMESPACED_AGENT.finditer(line):
                                 if match.group(2) in agents:
                                     warnings.append(
                                         (
-                                            "R10",
+                                            "repo-skill-reverse-reference",
                                             f"{rel_path}:{lineno} skills 引用 agent「{match.group(0)}」——"
                                             "疑似反向引用（协作契约例外请登记 ALLOW）",
                                         )
@@ -424,7 +626,7 @@ def check_r4_r9_r10_references(plugins):
 
 
 def check_r5_hooks(plugins):
-    """R5：hooks.json 装配（shell=bash / onFailure=continue / ${CLAUDE_PLUGIN_ROOT} 双引号）。"""
+    """repo-hooks-assembly：hooks.json 装配（shell=bash / onFailure=continue / ${CLAUDE_PLUGIN_ROOT} 双引号）。"""
     for plugin in plugins:
         path = os.path.join(PLUGINS, plugin, "hooks", "hooks.json")
         if not os.path.isfile(path):
@@ -432,7 +634,7 @@ def check_r5_hooks(plugins):
         try:
             data = json.loads(read_text(path))
         except json.JSONDecodeError as exc:
-            problems.append(("R5", f"[{plugin}] hooks.json 不是合法 JSON：{exc}"))
+            problems.append(("repo-hooks-assembly", f"[{plugin}] hooks.json 不是合法 JSON：{exc}"))
             continue
         for event, entries in (data.get("hooks") or {}).items():
             if not isinstance(entries, list):
@@ -443,13 +645,23 @@ def check_r5_hooks(plugins):
                         continue
                     cmd = hook.get("command", "")
                     if hook.get("shell") != "bash":
-                        problems.append(("R5", f"[{plugin}] {event} hook 缺 shell=bash（Windows 兼容红线）"))
+                        problems.append(
+                            (
+                                "repo-hooks-assembly",
+                                f"[{plugin}] {event} hook 缺 shell=bash（Windows 兼容红线）",
+                            )
+                        )
                     if hook.get("onFailure") != "continue":
-                        problems.append(("R5", f"[{plugin}] {event} hook 缺 onFailure=continue（失败静默红线）"))
+                        problems.append(
+                            (
+                                "repo-hooks-assembly",
+                                f"[{plugin}] {event} hook 缺 onFailure=continue（失败静默红线）",
+                            )
+                        )
                     if '"${CLAUDE_PLUGIN_ROOT}' not in cmd:
                         problems.append(
                             (
-                                "R5",
+                                "repo-hooks-assembly",
                                 f"[{plugin}] {event} hook 命令未用双引号包裹 "
                                 "${{CLAUDE_PLUGIN_ROOT}}（禁写死绝对路径）",
                             )
@@ -457,7 +669,7 @@ def check_r5_hooks(plugins):
 
 
 def check_r6_upstream(plugins):
-    """R6：收录插件 upstream.json 必备字段齐全。"""
+    """repo-upstream-manifest：收录插件 upstream.json 必备字段齐全。"""
     required = ["upstream_repo", "upstream_ref", "upstream_path", "vendored_sha", "vendored_date", "mirror", "license"]
     for plugin in plugins:
         meta = upstream_meta(plugin)
@@ -465,11 +677,11 @@ def check_r6_upstream(plugins):
             continue
         missing = [key for key in required if not meta.get(key)]
         if missing:
-            problems.append(("R6", f"[{plugin}] upstream.json 缺必备字段：{', '.join(missing)}"))
+            problems.append(("repo-upstream-manifest", f"[{plugin}] upstream.json 缺必备字段：{', '.join(missing)}"))
 
 
 def check_r7_r8_words(plugins):
-    """R7/R8：来源归属句（B）与不确定表述（W）。"""
+    """repo-source-attribution / repo-uncertain-wording：来源归属句（B）与不确定表述（W）。"""
     # 「X自」归属句家族；负向预查排除「自然/自动」等跨词边界子串误报（如「随重构自然淘汰」）
     attribution_re = re.compile(r"(提炼|衍生|重构|改写|改编|摘编|借鉴)自(?![然动])")
     for plugin in plugins:
@@ -486,7 +698,7 @@ def check_r7_r8_words(plugins):
                 if hit and not is_plugin_readme:
                     problems.append(
                         (
-                            "R7",
+                            "repo-source-attribution",
                             f"{rel_path}:{lineno} 来源归属句「{hit.group(0)}」——迁插件 README（反模式十二）",
                         )
                     )
@@ -494,7 +706,7 @@ def check_r7_r8_words(plugins):
                 if word and not allowed(rel_path, line):
                     warnings.append(
                         (
-                            "R8",
+                            "repo-uncertain-wording",
                             f"{rel_path}:{lineno} 不确定表述「{word.group(0)}」 "
                             f"{excerpt_around(line, word)}——插件只放执行事实，讨论落 docs/topics/（反模式十八）",
                         )
@@ -542,7 +754,7 @@ def check_r11_anti_pattern_refs(plugins):
                 if number and number not in valid:
                     problems.append(
                         (
-                            "R11",
+                            "repo-antipattern-reference",
                             f"{rel_path}:{lineno} 引用「{match.group(0)}」不存在——"
                             f"known-bad-patterns.md 实际编号 1–{max(valid)}（跨文件同步）",
                         )
@@ -607,7 +819,7 @@ def check_r12_skill_wiring(plugins):
             continue
         warnings.append(
             (
-                "R12",
+                "repo-skill-wiring-orphan",
                 f"[{plugin}:{name}] user-invocable:false 但未被任何 agent/command/skill 引用——"
                 "确认是否直驱型；方法论类需进消费方装配清单（反模式十一）",
             )
@@ -657,11 +869,16 @@ def check_r13_tombstones(plugins):
                 continue
             description = data.get("description", "")
             if TOMBSTONE_B_WORDS.search(description):
-                problems.append(("R13", f"{rel_path} description 含「原插件已删除」式演进史宣告——description 只写现状"))
+                problems.append(
+                    (
+                        "repo-tombstone",
+                        f"{rel_path} description 含「原插件已删除」式演进史宣告——description 只写现状",
+                    )
+                )
             elif word := TOMBSTONE_W_WORDS.search(description):
                 warnings.append(
                     (
-                        "R13",
+                        "repo-tombstone",
                         f"{rel_path} description 宽词「{word.group(0)}」 {excerpt_around(description, word)}",
                     )
                 )
@@ -682,7 +899,7 @@ def check_r13_tombstones(plugins):
                 if TOMBSTONE_HEADING_ORIG.search(line):
                     problems.append(
                         (
-                            "R13",
+                            "repo-tombstone",
                             f"{rel_path}:{lineno} 标题含「（原 X）」原名注记——标题只写现名（保鲜规范墓碑句）",
                         )
                     )
@@ -694,7 +911,7 @@ def check_r13_tombstones(plugins):
             if TOMBSTONE_B_WORDS.search(line) or TOMBSTONE_HEADING_ORIG.search(line):
                 problems.append(
                     (
-                        "R13",
+                        "repo-tombstone",
                         f"{rel_path}:{lineno} 含本仓演进史宣告（原插件已删除/（原 X））"
                         "——删句改现状，历史进 git/ADR/状态段",
                     )
@@ -704,7 +921,12 @@ def check_r13_tombstones(plugins):
                 continue  # 表格行常为领域/世界知识，宽词不查
             word = TOMBSTONE_W_WORDS.search(line)
             if word:
-                warnings.append(("R13", f"{rel_path}:{lineno} 宽词「{word.group(0)}」 {excerpt_around(line, word)}"))
+                warnings.append(
+                    (
+                        "repo-tombstone",
+                        f"{rel_path}:{lineno} 宽词「{word.group(0)}」 {excerpt_around(line, word)}",
+                    )
+                )
 
 
 READONLY_CLAIM = re.compile(r"不落码|只返回内容|交调用方落盘|不落任何码")
@@ -738,7 +960,7 @@ def check_r14_agent_tool_decl(plugins):
             if claim_lines:
                 warnings.append(
                     (
-                        "R14",
+                        "repo-agent-readonly-tools",
                         f"plugins/{plugin}/agents/{name} 正文自称只读/不落码但 frontmatter "
                         "未声明 tools/disallowedTools——只读约束疑似未落工具层（提示词约束高负荷会漂移）",
                     )
@@ -746,7 +968,7 @@ def check_r14_agent_tool_decl(plugins):
 
 
 def check_r15_process_dirs():
-    """过程产物：.claude/todo|.claude/plans 文件名约定 + 入库禁令（tracked 即红，G14 补存量盲区）。"""
+    """过程产物：.claude/todo|.claude/plans 文件名约定 + 入库禁令（tracked 即红）。"""
     for rel_dir in (".claude/todo", ".claude/plans"):
         full_dir = os.path.join(ROOT, rel_dir)
         if not os.path.isdir(full_dir):
@@ -754,7 +976,10 @@ def check_r15_process_dirs():
         for name in sorted(os.listdir(full_dir)):
             if name.endswith(".md") and not PROCESS_FILE_NAME.match(name):
                 problems.append(
-                    ("R15", f"{rel_dir}/{name} 文件名不合约定（须 YYYYMMDD-<kebab-slug>.md）——git mv 补日期前缀")
+                    (
+                        "repo-process-artifact",
+                        f"{rel_dir}/{name} 文件名不合约定（须 YYYYMMDD-<kebab-slug>.md）——git mv 补日期前缀",
+                    )
                 )
     try:
         tracked = subprocess.run(
@@ -766,16 +991,27 @@ def check_r15_process_dirs():
         )
         if tracked.returncode == 0 and tracked.stdout.strip():
             for line in tracked.stdout.strip().splitlines():
-                problems.append(("R15", f"{line} 过程产物被 git 跟踪（G14 禁入库）——git rm --cached + .gitignore 排除"))
+                problems.append(
+                    (
+                        "repo-process-artifact",
+                        f"{line} 过程产物被 git 跟踪（commit-artifact-process 禁入库）"
+                        "——git rm --cached + .gitignore 排除",
+                    )
+                )
     except (OSError, subprocess.TimeoutExpired):
-        warnings.append(("R15", "git ls-files 执行失败，过程产物入库检查本轮跳过"))
+        warnings.append(("repo-process-artifact", "git ls-files 执行失败，过程产物入库检查本轮跳过"))
 
 
 def check_r16_git_hooks():
     """Git hooks 活性：门禁脚本必须在库；hooksPath 已设必须指向含门禁的目录（死挂即红）。"""
     for name in ("pre-commit", "commit-msg"):
         if not os.path.isfile(os.path.join(ROOT, ".githooks", name)):
-            problems.append(("R16", f".githooks/{name} 缺失——本仓提交硬门（G01–G17 + repo-lint）依赖它，须随仓库分发"))
+            problems.append(
+                (
+                    "repo-git-hooks-active",
+                    f".githooks/{name} 缺失——本仓提交硬门（commit / signature 规则组 + repo-lint）依赖它，须随仓库分发",
+                )
+            )
     try:
         cfg = subprocess.run(["git", "config", "core.hooksPath"], cwd=ROOT, capture_output=True, text=True, timeout=10)
         hooks_path = cfg.stdout.strip() if cfg.returncode == 0 else ""
@@ -787,7 +1023,7 @@ def check_r16_git_hooks():
             if not os.path.isfile(os.path.join(resolved, name)):
                 problems.append(
                     (
-                        "R16",
+                        "repo-git-hooks-active",
                         f"core.hooksPath={hooks_path} 指向目录缺 {name}——"
                         "hooks 死挂（门禁静默失效形态），修 hooksPath 或补脚本",
                     )
@@ -795,7 +1031,7 @@ def check_r16_git_hooks():
     else:
         warnings.append(
             (
-                "R16",
+                "repo-git-hooks-active",
                 "core.hooksPath 未设——本仓提交门禁未挂载；"
                 "装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）",
             )
@@ -806,7 +1042,7 @@ def check_r17_hook_log_sync(plugins):
     """hook-log.mjs 装机复制件 ↔ guardian canonical 逐字一致（防改一处漂六处）。"""
     canonical = os.path.join(PLUGINS, HOOK_LOG_CANONICAL, HOOK_LOG_REL)
     if not os.path.isfile(canonical):
-        problems.append(("R17", f"[{HOOK_LOG_CANONICAL}] canonical {HOOK_LOG_REL} 缺失"))
+        problems.append(("repo-hook-log-sync", f"[{HOOK_LOG_CANONICAL}] canonical {HOOK_LOG_REL} 缺失"))
         return
     with open(canonical, "rb") as fh:
         canonical_bytes = fh.read()
@@ -820,14 +1056,15 @@ def check_r17_hook_log_sync(plugins):
             if fh.read() != canonical_bytes:
                 problems.append(
                     (
-                        "R17",
+                        "repo-hook-log-sync",
                         f"[{plugin}] {HOOK_LOG_REL} 与 guardian canonical 不一致——cp 同步（canonical 见文件头声明）",
                     )
                 )
 
 
 def main():
-    """跑全部 R1–R17 检查并输出分组结果；B 命中退出码 1，否则 0。"""
+    """跑全部 repo 规则组检查并输出分组结果；B 命中退出码 1，否则 0。"""
+    global problems, warnings
     plugins = plugin_dirs()
     check_r1_readme_sync(plugins)
     check_r2_skill_lines(plugins)
@@ -844,23 +1081,36 @@ def main():
     check_r16_git_hooks()
     check_r17_hook_log_sync(plugins)
 
+    problems, ignored_problems = _split_ignored(problems)
+    warnings, ignored_warnings = _split_ignored(warnings)
+    exempted = ignored_problems + ignored_warnings
+
+    if IGNORE_WARNINGS:
+        for warning in IGNORE_WARNINGS:
+            print(f"⚠️  ignore 配置：{warning}")
+        print()
+    if exempted:
+        print(f"ℹ️  已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
     if warnings:
         print(f"⚠️  W 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
         print_grouped(warnings, "⚠️ ")
     if problems:
         print_grouped(problems, "❌ ")
 
-    def counts_text(entries):
-        counts = {}
-        for rule, _ in entries:
-            counts[rule] = counts.get(rule, 0) + 1
-        return "、".join(f"{rule}×{n}" for rule, n in sorted(counts.items()))
+    counts_text = _counts_text
 
     if problems:
-        print(f"❌ repo-lint 未通过：{len(problems)} 条 B 红线（{counts_text(problems)}；另有 {len(warnings)} 条提醒）")
+        tail = f"；已豁免 {len(exempted)} 条" if exempted else ""
+        print(
+            f"❌ repo-lint 未通过：{len(problems)} 条 B 红线"
+            f"（{counts_text(problems)}；另有 {len(warnings)} 条提醒{tail}）"
+        )
         return 1
     summary = f"✅ repo-lint 全绿（{len(plugins)} 个插件；{len(warnings)} 条提醒"
-    print(summary + (f"：{counts_text(warnings)}）" if warnings else "）"))
+    detail = counts_text(warnings) if warnings else ""
+    if exempted:
+        detail = (detail + "；" if detail else "") + f"已豁免 {len(exempted)} 条"
+    print(summary + (f"：{detail}）" if detail else "）"))
     return 0
 
 

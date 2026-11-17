@@ -94,9 +94,9 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 
 - commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - **禁 AI 署名 trailer**，正文结束即结束。
-- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（G01–G16）+ `repo-lint.py` + `scripts/self-lint.sh`（eslint / prettier / ruff），commit-msg 拦 AI 署名（G17）；**工具缺失直接拦提交并给装机指引，不放行**。
-- 提交前 `nexusops-rules commit` 扫凭据残留（G01–G12；hooks 已自动跑，此处为手动兜底）。
-- 自研脚本纪律：`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint R17 机检）。
+- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff），commit-msg 拦 AI 署名（signature-* 规则组）；**工具缺失直接拦提交并给装机指引，不放行**。
+- 提交前 `nexusops-rules commit` 扫凭据残留（security-credential-* 规则组；hooks 已自动跑，此处为手动兜底）。
+- 自研脚本纪律：`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
 
 ## 红线
 
@@ -126,8 +126,8 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
-- [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py`（R15–R17）+ `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook-log 复制件改动与 guardian canonical 逐字同步后提交。
-- [ ] 动过 `docs/` 知识文档的提交前跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（B 零命中；D01–D15 需 CLI ≥ 2.1.0、D16 文件引用须为链接需 ≥ 2.3.0、D17–D18 需 ≥ 2.8.0、D19–D20 需 ≥ 2.11.0、D21 spec 目录镜像需 ≥ 2.12.0、D22–D23 墓碑句需 ≥ 2.14.0、D24–D27 三键文头/固定英文状态/version/originSessionId 需 ≥ 2.16.0），或直接跑 `python3 scripts/precommit-check.py` 总检（清单 + docs + 仓库自检 R1–R13）。
+- [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py`（repo-process-artifact / repo-git-hooks-active / repo-hook-log-sync 等 repo-* 规则组）+ `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook-log 复制件改动与 guardian canonical 逐字同步后提交。
+- [ ] 动过 `docs/` 知识文档的提交前跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（B 零命中；`docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0），或直接跑 `python3 scripts/precommit-check.py` 总检（清单 + docs + 仓库自检 repo-* 规则组）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。

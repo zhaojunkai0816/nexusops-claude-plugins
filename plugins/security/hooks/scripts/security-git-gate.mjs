@@ -2,8 +2,8 @@
 // security-git-gate.mjs —— security Git 门禁的 CLI 适配器（Claude Code / ZCode 共用）。
 //
 // 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-rules CLI：
-// - 凭据：`commit [--push] --format json --only sec-cred-`（单一提交守卫命令按前缀取凭据域）；
-// - 推送策略：`push --command "<git push …>" --format json`（受保护分支 G20）。
+// - 凭据：`commit [--push] --format json --only security-credential-`（单一提交守卫命令按前缀取凭据域）；
+// - 推送策略：`push --command "<git push …>" --format json`（受保护分支 push-protected-branch）。
 // 本文件只做 stdin 解析、git 命令识别、CLI 调用与 deny 协议映射。
 // CLI 缺失/异常按 SECURITY_GIT_GATE_FAILURE_MODE（open 默认静默 / strict deny）。
 import { spawnSync } from 'node:child_process'
@@ -105,7 +105,7 @@ const cwd = cwdOf()
 /** 本次要跑的 CLI 调用（push 追加受保护分支策略；两类检查独立成域）。 */
 const calls = []
 if (hasCommit) {
-  const commitArgs = ['commit', '--format', 'json', '--only', 'sec-cred-']
+  const commitArgs = ['commit', '--format', 'json', '--only', 'security-credential-']
   const message = extractMessage(command)
   if (message !== '') {
     commitArgs.push('--text', message)
@@ -113,7 +113,7 @@ if (hasCommit) {
   calls.push(commitArgs)
 }
 if (hasPush) {
-  calls.push(['commit', '--push', '--format', 'json', '--only', 'sec-cred-'])
+  calls.push(['commit', '--push', '--format', 'json', '--only', 'security-credential-'])
   calls.push(['push', '--command', command, '--format', 'json'])
 }
 
