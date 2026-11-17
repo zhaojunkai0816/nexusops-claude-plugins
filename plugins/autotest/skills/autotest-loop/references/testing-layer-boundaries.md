@@ -45,7 +45,7 @@
 | 编排层 | 次多 | 编排顺序、批处理、编排层校验 | 单测 + mock **紧邻协作方**接口 | ❌ |
 | 基础设施层 | 中 | 文件解析/类型映射/分页工具/拦截器/仓储契约 | 纯逻辑直测（便宜区）；方言依赖行为走真库容器（见下） | ❌（真库容器集成单列） |
 | 协议/入口层 | 精而不多 | 见 §3 | 纯单测 + standalone 帧测试；**禁全量容器启动** | ❌ |
-| 前端逻辑层 | 中 | 组件逻辑 / hooks / composables / 请求拦截器 / 校验 schema | vitest + jsdom + testing-library（`autotest:frontend-unit-test`） | — |
+| 前端逻辑层 | 中 | 组件逻辑 / hooks / composables / 请求拦截器 / 校验 schema | vitest + jsdom + testing-library（`web:web-unit-test`） | — |
 | 前端页面层 | 精而不多 | 页面流程、跨页导航、真实接口、权限 | Playwright E2E（`autotest:playwright-ui-autotest`） | ✅（真栈） |
 | 前端视觉层 | 按 AC | 布局 / 响应式 / 品牌视觉 / 动效 | 截图回归 + 人工验收（AC 逐条映射） | — |
 | 接口自动化 | 全集行为 | 真栈接口契约、统一响应、业务流程、UI | pytest AO + Playwright，真栈 | ✅（必须） |
@@ -99,7 +99,7 @@
 ```text
 要验证的东西
 ├─ 组件内部逻辑、hooks/composables、工具函数、表单 schema、请求拦截器
-│   └─ 组件/单元测试（vitest + jsdom + testing-library；`autotest:frontend-unit-test`）
+│   └─ 组件/单元测试（vitest + jsdom + testing-library；`web:web-unit-test`）
 ├─ 页面流程、跨页导航、真实接口、权限、空/加载/错误态
 │   └─ Playwright E2E（真浏览器 + 真后端；`autotest:playwright-ui-autotest`）
 ├─ 视觉呈现、布局、响应式、浮层行为、a11y

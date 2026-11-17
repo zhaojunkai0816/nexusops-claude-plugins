@@ -35,7 +35,7 @@ color: cyan
 - `vue:vue-state-management` —— 状态管理规范（按需）：Pinia setup store 组织、storeToRefs 解构、$patch 批量、readonly 导出、异步统一进 store、Vuex 存量兼容。**判定**：新建 store、改跨组件共享状态、涉状态提升判定的批次加载。
 - `vue:vue-performance` —— 性能优化（**性能影响评估判定为「有」的批次必载**）：v-if vs v-show、computed 拆分、虚拟滚动、路由懒加载/异步组件、shallowRef、防抖节流。判定为「无」也必须在批次输出留评估结论（四问见 `vue:vue-coding-method` 的「性能影响评估」节）。
 - `vue:vue-test` —— Vue 组件测试（按需）：Vitest + @vue/test-utils 写法、stubs/emitted 断言纪律、jsdom 坑。**判定**：写 Vue 组件测试的批次加载（与 `tdd:tdd-method` 配合：tdd 管纪律，本 skill 管 Vue 生态写法）。
-- `autotest:frontend-unit-test` —— 前端组件/单元测试通用纪律（Vitest + Testing Library）：分层判定、断言纪律、mock 边界、覆盖率阈值、AC 追溯。**判定**：写组件/单元测试批次与 `vue:vue-test` 一起加载——Vue 写法细节以 `vue:vue-test` 为准，本 skill 补覆盖率/分层/AC 口径。
+- `web:web-unit-test` —— 前端组件/单元测试通用纪律（Vitest + Testing Library）：分层判定、断言纪律、mock 边界、覆盖率阈值、AC 追溯。**判定**：写组件/单元测试批次与 `vue:vue-test` 一起加载——Vue 写法细节以 `vue:vue-test` 为准，本 skill 补覆盖率/分层/AC 口径。
 - `autotest:playwright-ui-autotest` —— Playwright UI 自动化一体方法论：场景设计（AC 分层/视觉 AC 映射/交互面清单/字段三方对账）+ 工程结构 + 落码。若项目用 Playwright 跑 UI 测试则按此。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（国内 ddn-k8s/arm64 后缀/pin 版本/本地已有镜像优先）、前端进镜像与 nginx 部署、compose 编排红线。**判定**：任务含写/改前端 Dockerfile、nginx 部署资产、docker-compose 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/nginx 部署/compose）；纯组件/页面编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行。
@@ -44,7 +44,7 @@ color: cyan
 - `impeccable:impeccable`（UI 打磨批次默认加载，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次默认加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
 - `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡。**判定**：UI 视觉还原批次先读项目根 `DESIGN.md`（含 `preset:` 锚定标记时令牌照它落地，不凭感觉调样式；组件状态细节可回读原卡）；DESIGN.md 缺失且用户点名产品风格时载本 skill 选卡，灌注落盘后照常执行。
 
-**加载策略**：核心必载 `vue:vue-coding-method`；`vue:vue-standards` / `vue:vue-state-management` / `vue:vue-performance` / `vue:vue-test` 按批次判定加载（见各条判定）；`tdd:tdd-method` 写测试批次加载、`autotest:frontend-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载、lucide 已装则调（需图标资产时）、`impeccable` UI 打磨批次默认加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
+**加载策略**：核心必载 `vue:vue-coding-method`；`vue:vue-standards` / `vue:vue-state-management` / `vue:vue-performance` / `vue:vue-test` 按批次判定加载（见各条判定）；`tdd:tdd-method` 写测试批次加载、`web:web-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载、lucide 已装则调（需图标资产时）、`impeccable` UI 打磨批次默认加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 

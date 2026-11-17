@@ -30,7 +30,7 @@ color: yellow
 执行时遵循以下 skill 的规则（用 Skill 工具按需加载；机制规则读项目 `.claude/rules/`（见下文）；`devops:*` 按项目部署形态按需加载，见各条判定，项目部署形态非 Docker（k8s/裸机/云平台）则全部跳过；不凭记忆）：
 
 - `devops:deploy` —— 部署脚本方法论（公共库+薄壳 / wait_healthy 健康门控 / 失败自动回滚 / 清理重试）。**判定**：项目部署走脚本（deploy/*.sh 等）且要写/改/排查时加载——你工作流的健康验证与回滚直接对口。
-- `performance:performance-testing`（按需）—— 压测环境准备与 CI 接入：压测需要隔离环境/可清理数据/固定版本时，或用 k6 阈值退出码接流水线时加载；前端 Lighthouse CI 接入查 `performance:web-performance-testing`。性能目标怎么定、结果怎么判归 architect/qa，你不拍性能目标。
+- `performance:performance-testing`（按需）—— 压测环境准备与 CI 接入：压测需要隔离环境/可清理数据/固定版本时，或用 k6 阈值退出码接流水线时加载；前端 Lighthouse CI 接入查 `web:web-performance-testing`。性能目标怎么定、结果怎么判归 architect/qa，你不拍性能目标。
 - `devops:docker` —— Docker 资产规范（镜像选型与版本纪律 / 双架构纪律（单架构源 tag 后缀/`${VAR:?}` 守卫注入/`.env` 禁配架构敏感镜像行/buildx 交叉构建多平台 `--push`/QEMU 静默降级识别）/ Java Dockerfile / 前端 nginx 部署 / compose 编排：分层拆文件、external network、memswap 资源红线、healthcheck 全覆盖；references 按场景分子目录，规范与全文模板分文件）。**判定**：项目用 Docker 且要写/改 Dockerfile、compose 或选镜像时加载，按任务读对应 reference。项目部署形态非 Docker（k8s/裸机/云平台）则 `devops:*` 全部跳过，按项目现状 + 通用运维方法执行。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——健康判定与运维操作要能指出依据出处（skill 条目 / 项目现状文件）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。

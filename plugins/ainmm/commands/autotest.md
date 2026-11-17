@@ -60,7 +60,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 | --- | --- | --- |
 | 后端单元 | `mvn test` + JaCoCo agent（按 `jacoco:jacoco`）或 pytest-cov | `.exec` + 同源 classes |
 | 接口运行时 | 真栈跑现有接口用例 + 容器 JVM agent（按 `jacoco:jacoco`） | `.exec` + 同源 classes |
-| 前端单元/组件 | `vitest run --coverage`（配置参照 `autotest:frontend-unit-test`） | istanbul `coverage-final.json` |
+| 前端单元/组件 | `vitest run --coverage`（配置参照 `web:web-unit-test`） | istanbul `coverage-final.json` |
 | UI 运行时 | 部署页人工/E2E 操作快照（`nexusops-fe-coverage-agent`） | istanbul 快照 |
 
 - **同源硬约束**：`.exec` 与 classfiles 必须同一次构建；前端 JSON 配 `--source-root` 指向仓根。
@@ -87,7 +87,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 | 缺口层 | 加载 skill | 设计与落码要点 |
 | --- | --- | --- |
 | 后端单元 / 工具纯逻辑 | `autotest:pytest-unit-test` | 顶层 `unit_tests/`、suite/sub_suite、契约回归独立算期望、`pytest-cov` |
-| 前端组件 / hooks / schema | `autotest:frontend-unit-test` | 先穷举 schema 边界（min-1/min/max/max+1、多字节、精度）再测绑定；覆盖率阈值按层；Vue 细节再查 `vue:vue-test` |
+| 前端组件 / hooks / schema | `web:web-unit-test` | 先穷举 schema 边界（min-1/min/max/max+1、多字节、精度）再测绑定；覆盖率阈值按层；Vue 细节再查 `vue:vue-test` |
 | 接口 / 业务行为 | `autotest:pytest-api-autotest` | 双入口（AC 映射 / 八步推导）；`case-design.md` 四类模板；字段契约三方对账；负向直调 AO |
 | UI / E2E 页面流程 | `autotest:playwright-ui-autotest` | `ui-case-design.md` 场景矩阵 + 视觉 AC 一一映射；`ui-structure-rules.md` PO 四层与数据隔离；`ui-environment-config.md` 多环境 |
 | BDD 多请求流程 | `autotest:pytest-bdd` | 先过适用边界，steps 薄胶水，e2e 默认屏蔽 |

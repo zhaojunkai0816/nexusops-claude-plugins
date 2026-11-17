@@ -35,7 +35,7 @@ color: green
 - `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md`（设计模式核心对照）——§一 视觉 AC 断言映射 / §二 交互面清单 / §四 字段三方对账；三表逐行标 planned/gap/manual/n-a + 断言意图 + AC ID 的模板真相源（视觉 AC 不得用「页面能打开」冒充 covered、manual 显式登记）。
 - `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（涉字段校验时）——字段契约三方一致性（前端校验 × 后端注解 × DB 约束）：逐字段对账矩阵、判定处置（前端严/后端严/DB 严/缺失）、多字节长度与精度口径；凡涉字段校验的设计必须做三方对账。
 - `product-design:product-design-method`（按需）—— 其 references 含 cases-e2e.md 判例四：客观报 AC 缺口边界——全覆盖不造、有缺口不瞒。缺口/结论表述口径与 `code-review:code-review-method` 的 `reference/findings-evidence-guide.md` 覆盖纪律同源：覆盖不完整显式报「无法下结论」、缺席报 unknown 不报 resolved，不把「没测到」说成「没有问题」。
-- **性能链（AC/spec 含性能目标时）**：负载与判定 `performance:performance-testing`（场景分层 smoke/load/stress/spike/soak、k6 场景与阈值门、基线建立与退化对比），栈专项按触达面加载——Java `java:java-performance-testing`（JMH / async-profiler / arthas）· Python `python:python-performance-testing`（cProfile / py-spy / tracemalloc）· 前端 `performance:web-performance-testing`（Lighthouse CI / bundle / Profiler）· SQL `db:db-performance-testing`（EXPLAIN / 慢查询）。你负责设计与执行性能验证、出结果；编码层优化归各栈 developer，架构扩容归 architect。
+- **性能链（AC/spec 含性能目标时）**：负载与判定 `performance:performance-testing`（场景分层 smoke/load/stress/spike/soak、k6 场景与阈值门、基线建立与退化对比），栈专项按触达面加载——Java `java:java-performance-testing`（JMH / async-profiler / arthas）· Python `python:python-performance-testing`（cProfile / py-spy / tracemalloc）· 前端 `web:web-performance-testing`（Lighthouse CI / bundle / Profiler）· SQL `db:db-performance-testing`（EXPLAIN / 慢查询）。你负责设计与执行性能验证、出结果；编码层优化归各栈 developer，架构扩容归 architect。
 
 **加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest`；设计模式加 `ui-case-design.md` 三表对照，涉字段校验加 field-contract-consistency，性能目标加性能链（通用 + 按触达面的栈专项），不一次性全载。
 

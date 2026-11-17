@@ -11,10 +11,11 @@
 | 接口/服务负载测试 | 本插件 `performance-testing` | 场景分层、环境与数据三要素、判定口径、基线对比、报告 |
 | k6 实现与场景模式 | 本插件 `k6-performance-testing` | executor 选型、通用场景模式库、thresholds/自定义指标、生命周期、运行与 CI、常见陷阱 |
 | 性能测试执行 | 本插件 `performance-tester` agent | 写场景、跑 smoke/load/stress/soak、建基线、出三要素报告 |
-| 前端性能验证 | 本插件 `web-performance-testing` | Lighthouse CI、bundle 体积、Web Vitals、React Profiler / Vue DevTools |
 | Java 微基准 / JVM 取证 | `java:java-performance-testing` | JMH、async-profiler、arthas、GC/线程 |
 | Python profiling / 内存 | `python:python-performance-testing` | cProfile、py-spy、tracemalloc、查询次数 |
 | SQL 执行计划 / 索引 | `db:db-performance-testing` | EXPLAIN、慢查询、索引命中 |
+
+前端加载/运行时指标（Lighthouse CI、bundle 体积、Web Vitals、React Profiler / Vue DevTools）归 `web:web-performance-testing`（跨框架前端公共层），不在本插件。
 
 ## 组成
 
@@ -24,14 +25,12 @@
 - **skills/k6-performance-testing/references/scenario-patterns.md**：通用场景模式代码骨架与要点。
 - **skills/k6-performance-testing/references/k6-api-and-pitfalls.md**：executor 参数、options 优先级、HTTP 参数、指标与阈值语法、调试、陷阱与修法。
 - **agents/performance-tester**：性能测试执行者（交付链外独立可调 `@performance:performance-tester`）——在压测仓写场景、跑压测、建基线、做退化对比、出报告。
-- **skills/web-performance-testing**（hidden）：前端指标门——Lighthouse CI、bundle 体积、Core Web Vitals 实验室/真实用户分工、React/Vue 运行时取证。
 
 ## 工具选型
 
 | 层 | 工具 | 说明 |
 | --- | --- | --- |
 | 接口/服务负载 | **k6** | 脚本即代码进 git、thresholds 超阈值退出码 99、单二进制/一行 Docker 可跑 |
-| 前端 | **Lighthouse CI** + bundle 体积 | LCP/CLS/TBT 与包体积进 CI |
 | Java 微基准 | **JMH** | 预热、死码消除、黑盒消费 |
 | Python profiling | **cProfile / py-spy / tracemalloc** | 函数耗时、在线采样、内存增长 |
 | 数据库 | **EXPLAIN / 慢查询日志** | 执行计划与索引命中 |
@@ -62,7 +61,8 @@
 
 ## 分工
 
-- 本插件管**接口负载**与**前端指标**的量化验证；k6 场景实现细节归 `k6-performance-testing`，通用判定与报告归 `performance-testing`。
+- 本插件管**接口负载**的量化验证；k6 场景实现细节归 `k6-performance-testing`，通用判定与报告归 `performance-testing`。
+- 前端指标（Lighthouse CI / bundle / Web Vitals / Profiler）归 `web:web-performance-testing`，判定口径与产物落点仍以 `performance:performance-testing` 为真相源。
 - 栈内取证（JMH/JVM、Python profiling、SQL 执行计划）在对应栈插件，按触达面加载。
 - 编码层怎么写才快归各栈性能 coding skill：`java:java-performance-coding` / `vue:vue-performance` / `vercel-react-best-practices:react-best-practices` / `python:python-data-access`（N+1/分页）等。
 - 浏览器底层调试归 `chrome-devtools-mcp`；JVM 调优/GC 参数与架构级扩容不归本插件。
@@ -70,6 +70,5 @@
 ## 依赖
 
 - k6（`brew install k6` 或 Docker 镜像 `grafana/k6`）。
-- Lighthouse CI：`npm i -D @lhci/cli`。
 - 对比脚本：Python 3 标准库，无第三方依赖。
-- 栈专项工具见对应插件 README。
+- 栈专项工具见对应插件 README；前端 Lighthouse CI / bundle 工具见 `web` 插件 README。

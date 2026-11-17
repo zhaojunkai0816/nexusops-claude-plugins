@@ -29,7 +29,8 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [python](plugins/python/) | skill | Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载 |
 | [react](plugins/react/) | skill + lint hook | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状 |
 | [vue](plugins/vue/) | skill + lint hook | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库 |
-| [autotest](plugins/autotest/) | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest |
+| [web](plugins/web/) | skill | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library，React/Vue/vanilla 通用）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals/Profiler）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance |
+| [autotest](plugins/autotest/) | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件 |
 | [jacoco](plugins/jacoco/) | skill | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件 |
 | [devops](plugins/devops/) | skill | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载 |
 | [db](plugins/db/) | skill | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行 |
@@ -37,7 +38,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [diagramming](plugins/diagramming/) | skill | 通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture |
 | [webapp-testing](plugins/webapp-testing/) | skill | Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli |
 | [code-review](plugins/code-review/) | skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载 |
-| [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 前端 Lighthouse CI + 性能测试执行 agent。管「性能怎么量化验证、什么算过」；栈专项取证归 java/python/db 插件 |
+| [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件 |
 | [tdd](plugins/tdd/) | skill | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关 |
 | [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
 | [debug](plugins/debug/) | skill | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method |
@@ -150,7 +151,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 所有插件都可直接在项目级安装。下面是**全量清单**，按项目实际栈**删行裁剪**——带 hook 的插件在无关项目里也会触发 lint / 提交门禁 / 观测采集。常用组合：
 
 - Java 后端：`java` `jacoco` `autotest` `db` `code-review` `agile-dev` `ainmm` `code-review-graph`
-- React / Vue 前端：`react` 或 `vue` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
+- React / Vue 前端：`react` 或 `vue` `web` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
 - Python / FastAPI：`python` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
 - 纯方法论 / 文档仓：`ainmm`（按需加 `tdd` `debug` `performance`）
 
@@ -172,6 +173,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "python@nexusops-plugins": true,
     "react@nexusops-plugins": true,
     "vue@nexusops-plugins": true,
+    "web@nexusops-plugins": true,
     "autotest@nexusops-plugins": true,
     "jacoco@nexusops-plugins": true,
     "devops@nexusops-plugins": true,

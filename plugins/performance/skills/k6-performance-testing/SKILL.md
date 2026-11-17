@@ -1,6 +1,6 @@
 ---
 name: k6-performance-testing
-description: k6 性能测试专项方法论：executor 选型（开环 constant-arrival-rate / 闭环 ramping-vus）、通用场景模式库（只读列表/详情/登录鉴权/写操作数据准备与清理/混合链路/数据驱动/上传下载/尖峰限流/长稳）、thresholds 门禁与自定义指标、tags/groups 聚合、setup/teardown/handleSummary 生命周期、SharedArray 与 open() 数据、Docker 与 CI 运行、常见陷阱。当用户要「写 k6 压测脚本、k6 场景怎么写、k6 executor、k6 thresholds、k6 参数化/数据文件、k6 接 CI、k6 脚本调优、k6 常见坑」时使用。不要用于：性能测试理论/项目结构/判定口径/报告（查 performance:performance-testing）、前端 Lighthouse/bundle（查 performance:web-performance-testing）、Java/Python/SQL 栈内取证（查对应栈插件）、把性能测试结果当编码优化方案。
+description: k6 性能测试专项方法论：executor 选型（开环 constant-arrival-rate / 闭环 ramping-vus）、通用场景模式库（只读列表/详情/登录鉴权/写操作数据准备与清理/混合链路/数据驱动/上传下载/尖峰限流/长稳）、thresholds 门禁与自定义指标、tags/groups 聚合、setup/teardown/handleSummary 生命周期、SharedArray 与 open() 数据、Docker 与 CI 运行、常见陷阱。当用户要「写 k6 压测脚本、k6 场景怎么写、k6 executor、k6 thresholds、k6 参数化/数据文件、k6 接 CI、k6 脚本调优、k6 常见坑」时使用。不要用于：性能测试理论/项目结构/判定口径/报告（查 performance:performance-testing）、前端 Lighthouse/bundle（查 web:web-performance-testing）、Java/Python/SQL 栈内取证（查对应栈插件）、把性能测试结果当编码优化方案。
 user-invocable: false
 ---
 
@@ -8,7 +8,7 @@ user-invocable: false
 
 本 skill 是 **k6 实现专项**：executor 选型、场景模式、断言与门禁、数据与生命周期、运行与 CI、常见陷阱。
 
-「测什么场景、什么算过、报告怎么写」归 `performance:performance-testing`（场景分层、三要素纪律、判定口径、报告模板）；前端指标归 `performance:web-performance-testing`。两者配合：先按通用方法论定问题与目标，再用本 skill 落 k6 脚本。
+「测什么场景、什么算过、报告怎么写」归 `performance:performance-testing`（场景分层、三要素纪律、判定口径、报告模板）；前端指标归 `web:web-performance-testing`。两者配合：先按通用方法论定问题与目标，再用本 skill 落 k6 脚本。
 
 **一条硬前提**：k6 脚本进 git、可重复执行；阈值来自性能目标或基线，不拍脑袋。
 

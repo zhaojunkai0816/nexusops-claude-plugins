@@ -79,7 +79,7 @@ src/
 结论三态写进本批输出：`性能影响：无（理由） / 有（已按 X 处理） / 待确认（原因 + 待测点）`。
 
 - 判定为「有」→ 加载 `vercel-react-best-practices:react-best-practices` 按影响分级逐条对照；若未装，按通用性能方法处理并如实标注。
-- 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / React Profiler 见 `performance:web-performance-testing`），不得默认无影响。
+- 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / React Profiler 见 `web:web-performance-testing`），不得默认无影响。
 - **评估必做 ≠ 微优化必做**：判定不是热点的，不撒 `useMemo`/`memo`（无度量支撑的微优化徒增复杂度）；但「不做」是评估后的结论，不是跳过评估的理由。
 
 > 完整命令形态、可视化验证（页面查看工具分工）见 [`references/react-gates.md`](references/react-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 react-gates.md 的通用命令形态执行，不凭记忆臆造。**不要加载**：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时——那场景用不到它。

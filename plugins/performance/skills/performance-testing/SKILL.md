@@ -1,6 +1,6 @@
 ---
 name: performance-testing
-description: 接口/服务性能测试通用方法论：性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/开环闭环负载模型/Little's Law/容量拐点）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、判定口径、基线与退化门、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、性能测试项目结构、性能测试理论、负载模型」时使用。不要用于：k6 脚本怎么写/executor 选型/场景模式/参数化（查 performance:k6-performance-testing）、Java 微基准/JVM 取证（查 java:java-performance-testing）、Python profiling（查 python:python-performance-testing）、前端 Lighthouse/bundle（查 performance:web-performance-testing）、SQL 执行计划与索引取证（查 db:db-performance-testing）、编码层怎么写才快（查各栈性能 coding skill）、JVM 调优/架构扩容。
+description: 接口/服务性能测试通用方法论：性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/开环闭环负载模型/Little's Law/容量拐点）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、判定口径、基线与退化门、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、性能测试项目结构、性能测试理论、负载模型」时使用。不要用于：k6 脚本怎么写/executor 选型/场景模式/参数化（查 performance:k6-performance-testing）、Java 微基准/JVM 取证（查 java:java-performance-testing）、Python profiling（查 python:python-performance-testing）、前端 Lighthouse/bundle（查 web:web-performance-testing）、SQL 执行计划与索引取证（查 db:db-performance-testing）、编码层怎么写才快（查各栈性能 coding skill）、JVM 调优/架构扩容。
 user-invocable: false
 ---
 
@@ -14,7 +14,7 @@ user-invocable: false
 | k6 脚本怎么写（executor、场景模式、thresholds、参数化） | `performance:k6-performance-testing` | k6 |
 | Java 热点方法微基准、JVM 运行时取证 | `java:java-performance-testing` | JMH / async-profiler / arthas |
 | Python 函数/协程 profiling、内存 | `python:python-performance-testing` | cProfile / py-spy / tracemalloc |
-| 前端加载与运行时指标 | `performance:web-performance-testing` | Lighthouse CI / bundle / Profiler |
+| 前端加载与运行时指标 | `web:web-performance-testing` | Lighthouse CI / bundle / Profiler |
 | SQL 执行计划、索引命中、慢查询 | `db:db-performance-testing` | EXPLAIN / 慢查询日志 |
 
 **一条硬前提**：任何性能结论必须带**环境 + 数据量 + 场景**三要素。缺一项的数字不可比，不能写进结论、也不能当基线。
@@ -119,7 +119,7 @@ user-invocable: false
 - 无法覆盖的场景与原因
 ```
 
-落点（**本节是三个 performance skill 的产物落点真相源**，`performance:k6-performance-testing` 与 `performance:web-performance-testing` 的落点以本节为准）：
+落点（**本节是三个 performance skill 的产物落点真相源**，`performance:k6-performance-testing` 与 `web:web-performance-testing` 的落点以本节为准）：
 
 - 运行结果与报告（过程产物）→ `.claude/specs/<specId>/performance/`（工作空间，不进 docs），或压测仓 `results/`（不进 git）。
 - 长期基线 `summary.json` → 压测仓 `baselines/`（工程资产，随仓库走；in-repo 形态即服务仓 `performance/baselines/`）。

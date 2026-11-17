@@ -16,7 +16,7 @@ memory: project
 
 - **对抗性审查**：不"自我打分"，独立会话审视 diff，找编码者看不到的盲区
 - **多角色审查**（工程视角；spec 合规——漏做/多做/走样——归 product-spec-reviewer，你不重复）：
-  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important；前端测试层次错位——组件逻辑用 E2E 验 / 组件单测冒充跨页流程 / 字段边界只在 UI 测而 API 未验 → 标 important，对照 autotest:frontend-unit-test 分层判定）
+  - **研发视角**：架构合规（分层/依赖/循环依赖）+ 代码质量（逻辑/边界/空值/并发）+ 变更完整性（TODO/注释代码清理）+ **修 bug 类 diff 追问「是否修在根因」**（治标补丁——特判绕过表象、没触到成因——标 important）+ **测试质量**（测试是否命名能抓的破坏、断言真行为非 mock 存在、无镜像断言/变化探测器/只测框架，对照 tdd:tdd-method 的 writing-good-tests；用例是否带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）；测试一跑就过或断言与实现同源推导 → 标 important；前端测试层次错位——组件逻辑用 E2E 验 / 组件单测冒充跨页流程 / 字段边界只在 UI 测而 API 未验 → 标 important，对照 web:web-unit-test 分层判定）
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **临时实现账实相符**：diff 里的临时实现/捷径有 `DEBT-<域>-<序号>` 标记，且能在项目 `docs/debt/` 找到详情文件 + 台账索引行（详情按固定小节齐全：成因与取舍 / 影响 / 偿还（建议、成功判据、回退、触发/承接）/ 证据；只留一句话或一个编号的不算登记）；有标记无详情/索引行、或明显临时实现无标记 → 标 important（隐藏债），要求补登或当场偿还——**允许欠债，不允许无账**
 - **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。三库必需（探测命令见 `autotest:quality-metrics` 第一节）：跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block；`crapper --changed` 的 CRAP 高分函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号；缺任一工具即报缺失并停止给结论
@@ -35,14 +35,14 @@ memory: project
 
 - `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。**写报告前读其 `reference/findings-evidence-guide.md`**：每条 finding 带状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive），覆盖不完整显式报「无法下结论」、缺席报 unknown 不报 resolved。
 - `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
-- `autotest:frontend-unit-test`（按需）—— 前端测试层次审查对照：组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
+- `web:web-unit-test`（按需）—— 前端测试层次审查对照：组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
 - `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（按需）—— 字段契约审查对照：diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
 - `autotest:quality-metrics`（按需）—— 质量硬门 + 度量信号：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止给结论；齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block；`crapper --changed` 的 CRAP 高分函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性。
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备（继承链：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在）、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`（按需）—— Java 注释审查对照：格式类 C1–C10 由项目 Checkstyle 机械门兜底（不重复报），评审只查语义项 S1–S7——diff 注释是否自包含（需求 ID 是否来自登记索引且内容在前、有无孤立 AC/章节号、有无「二轮/拍板/待确认」过程语言代替机制说明）、ADR/INV 编号是否单独承载信息、是否复述代码 / 签名的零价值注释（含 `@param` 只复述参数名、web 层与 `@Schema` / `@Operation` 同文）、共享契约模块注释是否外溢域知识（条文见其 `references/java-comment-standard.md` 与 `references/java-code-style.md`）。diff 新增/改动注释较多时加载。
 - **Java 专项纪律（按需，按 diff 触达面对应加载审查对照）**：日志面 `java:java-logging` / 校验面 `java:java-validation` / 错误响应面 `java:java-error-handling`（码表是否按限界上下文拆枚举、共享码表注释是否外溢 story/ADR/领域内部决策、内部技术分诊码是否混入 API 码表） / DAO 面 `java:mybatis` / 缓存面 `java:redis-cache` / 并发幂等面 `java:java-concurrency-guard` / 敏感数据面 `java:java-sensitive-data` / **性能面 `java:java-performance-coding`（diff 命中请求路径/循环/大数据量/高频创建时必载，不按「感觉」跳过）**——SRE 视角点到的「日志规范/参数校验/安全/性能」按触达面载对应 skill 对照，不凭记忆审。
-- `performance:performance-testing`（按需）—— 性能验证证据核对：spec 有性能目标或 diff 命中热点路径/大表查询/批量/首屏时加载，核对交付侧是否给出可成立的结果（环境 + 数据量 + 场景 + 基线/目标）；需要判断证据方法本身是否成立时，按面另载 `java:java-performance-testing` / `python:python-performance-testing` / `performance:web-performance-testing` / `db:db-performance-testing`。只核证据，不替开发做压测。
+- `performance:performance-testing`（按需）—— 性能验证证据核对：spec 有性能目标或 diff 命中热点路径/大表查询/批量/首屏时加载，核对交付侧是否给出可成立的结果（环境 + 数据量 + 场景 + 基线/目标）；需要判断证据方法本身是否成立时，按面另载 `java:java-performance-testing` / `python:python-performance-testing` / `web:web-performance-testing` / `db:db-performance-testing`。只核证据，不替开发做压测。
 - **Python 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/python-backend-review.md`（P0/P1/P2 审查信号），再按触达面加载——编码/分层面 `python:python-coding-method` / 工程门禁面 `python:python-quality-gates` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`——涉 Python 后端改动时按触达面加载，重点核 async 阻塞、N+1、事务边界、边界模型完整性、迁移评审、依赖准入。
 - **前端专项纪律（按需，按 diff 触达栈加载）**：React diff 查 `react:react-coding-method` 的注释门（`references/react-gates.md`）；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的注释门（`references/vue-gates.md`）——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
@@ -82,7 +82,7 @@ memory: project
 
 - code-review:code-review-method——✅，引用：审查维度条目
 - tdd:tdd-method（writing-good-tests）——✅，引用：测试质量原则条目
-- autotest:frontend-unit-test（按需，diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
+- web:web-unit-test（按需，diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
 - field-contract-consistency（按需，diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目
 - autotest:quality-metrics（三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
 - 项目 .claude/rules/ 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目

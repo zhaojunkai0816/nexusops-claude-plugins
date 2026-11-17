@@ -52,7 +52,7 @@
 - 同一场景、同一环境、同一数据量可复现；结论必须带**环境 + 数据量 + 场景**三要素。
 - 有目标：P95 ≤ 目标、错误率 < 1%、吞吐 ≥ 目标。
 - 无目标：有基线且不比基线退化 > 10%；无基线先建基线，本次标「基线建立」，不宣告通过。
-- 手段：接口/服务负载默认 **k6**（场景脚本进仓库、thresholds 超阈值退出码 99，CI 可直接判红）；按验证面加载栈专项——Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）、Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）、前端指标 `performance:web-performance-testing`（Lighthouse CI / bundle / Profiler）、SQL 执行计划 `db:db-performance-testing`（EXPLAIN / 慢查询，在生产量级数据上测）。通用场景、判定与基线见 `performance:performance-testing`。
+- 手段：接口/服务负载默认 **k6**（场景脚本进仓库、thresholds 超阈值退出码 99，CI 可直接判红）；按验证面加载栈专项——Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）、Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）、前端指标 `web:web-performance-testing`（Lighthouse CI / bundle / Profiler）、SQL 执行计划 `db:db-performance-testing`（EXPLAIN / 慢查询，在生产量级数据上测）。通用场景、判定与基线见 `performance:performance-testing`。
 - 不触发或项目无压测条件 → 交付证据中如实标「未做性能验证 + 原因」，不阻塞、不伪造数据。
 
 ## 默认改动后的最小验证集

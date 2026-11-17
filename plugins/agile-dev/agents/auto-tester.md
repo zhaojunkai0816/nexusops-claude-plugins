@@ -33,14 +33,14 @@ color: green
 - `autotest:pytest-api-autotest` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计；开发形态的 dev-workflow（四层基建模板 + 全流程，实现侧入口）是补测落码的操作对照，case-design（四类接口用例模板 + 用例设计八步推导法——从后端校验链 jakarta validation + 业务异常 + 错误码反推正向/负向/边界用例集）是设计对照；references 含 structure-rules（架构+建模+目录）/ assertion-rules（响应+DB 断言）。
 - `autotest:quality-metrics`（补测模式必载）—— 质量硬门 + 度量信号：三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止，不降级继续；齐备则 crapper `--changed` 的 CRAP 分叠加 ROI 排序（「没测到且复杂」优先）、mutator 幸存者定位断言薄弱（补断言非补覆盖）、dryer 重复候选佐证，并核 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8）结果。
 - `autotest:playwright-ui-autotest`（按需，涉 UI 层）—— UI 测试一体方法论：场景设计（AC 分层 + 视觉层 AC 一一映射 + 交互面清单 + 正/负/边界/状态矩阵，`references/ui-case-design.md`）、工程结构（PO 四层/fixtures/数据/报告）、多环境与落码（稳健选器、web-first 断言、用例隔离）。
-- `autotest:frontend-unit-test`（按需，涉前端单元/组件层）—— 组件逻辑/hooks/schema 的测试设计与断言纪律、mock 边界、覆盖率阈值（JSON 喂 autotest-loop 单元轮）、组件单测与 E2E 分层判定（Vue 写法细节再查 `vue:vue-test`）。
+- `web:web-unit-test`（按需，涉前端单元/组件层）—— 组件逻辑/hooks/schema 的测试设计与断言纪律、mock 边界、覆盖率阈值（JSON 喂 autotest-loop 单元轮）、组件单测与 E2E 分层判定（Vue 写法细节再查 `vue:vue-test`）。
 - `autotest:pytest-bdd`（按需，涉多请求业务流程/BDD e2e）—— Gherkin 场景 + 适用边界 + step_defs 薄胶水；先过适用边界再定 BDD 形态（负向越权/断言密集场景 pytest 编排更直接，不硬上 BDD）。
 - `autotest:pytest-unit-test`（按需，涉基础设施单测层）—— utils 纯逻辑：顶层 `unit_tests/` 不触发 session fixture、suite/sub_suite 分层、契约回归独立算期望、pytest-cov 只对单测开。
 - `python:python-testing`（按需，涉 Python 后端服务测试）—— FastAPI 服务端测试写法：fixture 分层、TestClient/httpx、`dependency_overrides`、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例与契约测试（与 AO 四层接口自动化分工：AO 管接口自动化体系，本 skill 管服务内部单元/集成写法）。
 - `java:junit`（按需，涉 Java 单测层）—— JUnit（Jupiter 6）/Mockito/AssertJ。
 - `product-design:product-design-method`（按需）—— cases-e2e.md 判例四：客观报缺口边界——全覆盖不造、有缺口不瞒，缺口处置对照。
 
-**加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest` + `autotest:quality-metrics`（补测模式三件套）；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉前端单元/组件层载 frontend-unit-test、涉 BDD 载 pytest-bdd、涉后端单测层载 pytest-unit-test / java:junit / python:python-testing），不一次性全载。
+**加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest` + `autotest:quality-metrics`（补测模式三件套）；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉前端单元/组件层载 web-unit-test、涉 BDD 载 pytest-bdd、涉后端单测层载 pytest-unit-test / java:junit / python:python-testing），不一次性全载。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与落码要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -80,7 +80,7 @@ color: green
 - autotest:pytest-api-autotest（references + dev-workflow/case-design）——✅，引用：如两层断言纪律、AO 四层条目、负向直调 AO
 - autotest:quality-metrics（三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体条目
 - autotest:playwright-ui-autotest / autotest:pytest-bdd（按需，涉及时）——✅/未涉及，引用：如 PO 四层 / web-first 断言 / BDD 适用边界
-- autotest:frontend-unit-test / autotest:pytest-unit-test / java:junit / python:python-testing（按需，涉及时）——✅/未涉及，引用：如组件单测与 E2E 分层判定 / unit_tests 放置与分层
+- web:web-unit-test / autotest:pytest-unit-test / java:junit / python:python-testing（按需，涉及时）——✅/未涉及，引用：如组件单测与 E2E 分层判定 / unit_tests 放置与分层
 - product-design:product-design-method（按需）——✅/未涉及，引用：如判例四（客观报缺口）
 - 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 

@@ -45,7 +45,7 @@ color: blue
 - `java:ddd-code-style`（涉 Java 后端方案时）—— 分层落位与签名设计对照：web→biz 签名口径（实体写经 web converter 转 Entity 入参、登录/查询/状态散参直传、converter 第一选择）、包结构白名单与 base 包规则——spec 把落位与签名型态写清，developer 端不自由发挥；纯前端方案不加载。
 - `python:python-coding-method`（涉 Python/FastAPI 后端方案时）—— 分层落位与边界模型对照：api/service/repository/models/clients 职责与依赖方向、pydantic 边界模型、异步正确性——spec 把落位与分层职责写清；纯前端/Java 方案不加载。
 - `db:db-design-migration` —— 数据模型设计与迁移方案时对照（选型/索引/多租户/零停机改表/产出物组织，出数据模型环节必载）。
-- `performance:performance-testing`（按需）—— 写性能目标与验证方式时对照：场景分层（smoke/load/stress/spike/soak）、k6 负载测试、什么算过、环境与数据要求；按验证面另载栈专项——Java 微基准/JVM 查 `java:java-performance-testing`、Python profiling 查 `python:python-performance-testing`、前端指标查 `performance:web-performance-testing`、SQL 查 `db:db-performance-testing`。spec 的性能目标与验证方式必须可执行，不写空话。涉性能目标或热点链路时加载。
+- `performance:performance-testing`（按需）—— 写性能目标与验证方式时对照：场景分层（smoke/load/stress/spike/soak）、k6 负载测试、什么算过、环境与数据要求；按验证面另载栈专项——Java 微基准/JVM 查 `java:java-performance-testing`、Python profiling 查 `python:python-performance-testing`、前端指标查 `web:web-performance-testing`、SQL 查 `db:db-performance-testing`。spec 的性能目标与验证方式必须可执行，不写空话。涉性能目标或热点链路时加载。
 - `architecture:system-modeling`（按需）—— 出全局架构篇、需要从代码/配置反推现状结构、确认现有系统边界/模块/所有权时加载：证据驱动的现状模型（节点/边/置信度/`sourceRefs`），业务应用按能力/实体/租户/生命周期建模；未知项显式列出。
 - `architecture:evolution-planner`（按需）—— 新需求要贴旧设计、需要目标态差距/迁移切片/重设计判断时加载：先做「从零参照」（如果一开始就有这个需求会怎么建），再对比现状决定增量还是重设计，不把新需求硬叠到旧结构上。
 - `architecture:c4-modeling` + `architecture:graphviz-diagrams`（按需）—— 需要架构图时加载：C4/Structurizr DSL 用于系统上下文/容器/组件；Graphviz DOT 用于稠密依赖/流程/部署/风险图。图源落盘 `docs/architecture/`，不内联聊天。
