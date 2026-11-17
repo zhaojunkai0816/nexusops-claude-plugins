@@ -38,7 +38,7 @@
   metadata:
     type: <domain|architecture|service|infrastructure|data-model|ui|topic|...>
     status: <固定英文枚举，按类型>
-    originSessionId: <创建文头的会话 ID>
+    originSessionId: <nexusops-rules session-id 输出>
     confirmed: YYYY-MM-DD
     source_files:          # 保鲜协议：本文依赖的代码/配置（相对项目根；纯叙述性文档可省）
       - <path>
@@ -47,7 +47,7 @@
 
   > 来源: <方案/复盘/口头约定+人>
   ```
-  AI 靠它判知识新鲜度与效力；集中式更新日志（log.md/history）不做——git 历史已覆盖演进轨迹。
+  **会话 ID 取值**：`originSessionId` 一律运行 `nexusops-rules session-id`（CLI ≥ 3.1.0）取宿主注入的真实会话 ID，禁照抄存量文头；取不到时向用户要。AI 靠它判知识新鲜度与效力；集中式更新日志（log.md/history）不做——git 历史已覆盖演进轨迹。
   **保鲜协议**：`source_files` + `anchor_commit` 声明本文依赖面与确认锚点，供漂移检测比对（工具与消费见第 8 节）；`confirmed` 兼任确认态——缺失 = AI 初稿未确认（第 6 节纪律照旧）。**确认态保护**：有 `confirmed` 的文档 AI/重生成禁直接覆盖，只能给出修订建议（propose diff）待人批；确认动作 = 改正文 + 刷新 `confirmed` 日期与 `anchor_commit`（取当时 HEAD）。挂了 `source_files` 的文档是对账对象——有依赖面而缺锚点的也会被检测提示补。
   人字段按载体分层（**只记责任，不全量署名**）：**作者、时间、决策人不写**——git blame 记提交/整理人，`git log` 记时间，ADR 的拍板人由提交记录回答；**SOP 在 `metadata.owner` 记现行责任人**（人员/职责变更时随复核刷新）；来源是具体人时在「来源」写明是谁（模板 `+人` 的落实）。
   **引用只指长期载体**：来源/关联指向 `decisions/` ADR 或 `docs/` 长期文档；不引用 `.claude/specs/`、`.claude/todo/` 等 gitignore 过程产物——读者 clone 后看不到，等于死链。过程产物的结论已由 ADR/docs 接管时，引用改指该长期文档。
