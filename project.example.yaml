@@ -1,0 +1,43 @@
+# project.example.yaml —— 配置载体模板（入库，只放占位符 / 空值，禁真实凭据）
+#
+# 复制为 project.yaml 填团队共享配置（入库）；机器私有值另建 project.local.yaml
+# （同结构，gitignore，读取时深合并覆盖 project.yaml）。
+# 顶层键固定 nexusops，按消费方分节：rules / exemptions / ainmm / env。
+# 解析统一由 nexusops-rules CLI 负责（bash hook 不解析 YAML）。规范见 .claude/rules/plugin-config.md。
+
+nexusops:
+  # ① nexusops-rules CLI 运行配置
+  rules:
+    lint:
+      scan_paths: []              # 按栈圈定 lint 生效目录，如 {pytest: [autotest], java: [server]}
+    commit:
+      credentials:
+        allow_paths: []           # 凭据豁免路径，如 [docs/references/**]
+    push:
+      protected_branches: []      # 受保护分支，如 [main, master]
+    ac: {}                        # autotest ac 覆盖（requirements / id_pattern / require_layer / layers）
+
+  # ② 规则豁免：nexusops-rules docs check 与 scripts/repo-lint.py 共读同一份
+  exemptions:
+    docs:                         # docs check（D22/D23 墓碑句）
+      tombstone:
+        exempt_headings: []       # 豁免节标题，如 [来源, 来源与致谢, 迁移说明, 演进史]
+        skip_decisions_link: true # 是否豁免 decisions/ 索引链接行
+    repo_lint:                    # scripts/repo-lint.py
+      allow: {}                   # 相对仓库根路径 → 允许的命中子串列表
+      tombstone:
+        exempt_headings: []
+        skip_commands: []         # 跳过检查的命令目录，如 [ainmm]
+      skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[skills, skill-design]]
+
+  # ③ 知识库 index / freshness
+  ainmm:
+    enabled: true
+    index: {}                     # 组描述覆盖 / 固定行 / references 白名单，结构见 ainmm:ainmm-knowledge
+    freshness:
+      exclude: []                 # 保鲜检测排除（glob），如 [references/claude/**]
+
+  # ④ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-rules env)"` 读取）
+  env: {}
+    # JAVA_LINT_FAILURE_MODE: open
+    # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-rules

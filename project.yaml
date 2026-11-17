@@ -1,0 +1,61 @@
+# project.yaml —— 团队共享配置（入库）；机器私有值另建 project.local.yaml（gitignore，深合并覆盖）。
+# 顶层键 nexusops 分节；载体规范见 .claude/rules/plugin-config.md，schema 见 project.example.yaml。
+# 规则豁免由 scripts/repo-lint.py 与 nexusops-rules CLI docs check 共读同一份。
+
+nexusops:
+  exemptions:
+    repo_lint:
+      # R8/R9/R10 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
+      allow:
+        plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
+          - 语义待定
+          - 风险待定
+        plugins/project/skills/new/SKILL.md:
+          - 暂缓该部件
+        plugins/ainmm/commands/initialize.md:
+          - "见 `code-review-graph`"
+        plugins/security/skills/pentest-method/SKILL.md:
+          - "agile-dev:security-developer"
+        plugins/security/skills/pentest-method/references/web-vuln-testing.md:
+          - "agile-dev:security-developer"
+        .claude/rules/memory-and-decisions-hygiene.md:
+          - （原
+          - 原插件已删除
+      # R13 墓碑句豁免节标题 + 跳过命令目录
+      tombstone:
+        exempt_headings:
+          - 来源
+          - 来源与致谢
+          - 整合来源
+          - 整合
+          - 迁移说明
+          - 状态与后续
+          - 状态
+          - 演进史
+          - 变更记录
+        skip_commands:
+          - ainmm
+      # R12 直驱型/工具型方法论 skill 装配豁免
+      skill_wiring_exempt:
+        - [component-cli, component-cli-method]
+        - [skills, skill-design]
+
+  # ② 知识库 index / freshness（原 .claude/ainmm-knowledge.yaml，nexusops-rules ≥ 2.18.0 读取）
+  ainmm:
+    enabled: true
+    index:
+      references_whitelist:
+        - methodology-sources.md
+      dir_lines:
+        references:
+          - "  - [claude/](references/claude/) —— Claude Code 官方文档 vendor 快照（本地参考，git 跟踪）"
+          - "  - [ZCode 插件规范](references/zcode-plugins/hooks.md) —— ZCode hooks/plugin/skill/subagent 规范（跨工具 hook 兼容依据）"
+          - "  - [lint 规则全量登记表](references/lint-rules.md) —— 各插件机械 lint 规则唯一检索入口：全局规则 ID、档位、作用域、实现函数、规则文档"
+    freshness:
+      exclude:
+        - "references/claude/**"
+        - "references/zcode-plugins/**"
+
+  # ③ 机器私有 KEY→value 建议放 project.local.yaml；团队共享默认（failure mode 等）可在此声明：
+  # env:
+  #   JAVA_LINT_FAILURE_MODE: open

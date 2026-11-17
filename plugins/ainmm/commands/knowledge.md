@@ -12,7 +12,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ### 1. 定方向（生成计划优先）
 
-- 读项目 `.claude/ainmm-knowledge.yaml`：存在且 `enabled: true` → 按 `template` / `notes` / `documents` 白名单 / `knowledge_cards.scope` 对齐方向（格式与解析规约见 `ainmm:ainmm-knowledge` 的 knowledge-methodology「生成计划」节）；缺失/语法错 → 按用户口述与知识库现状走，**白名单提供了就严格按白名单**（防生成范围膨胀）。
+- 读项目 `project.yaml` 的 `nexusops.ainmm`：存在且 `enabled: true` → 按 `template` / `notes` / `documents` 白名单 / `knowledge_cards.scope` 对齐方向（格式与解析规约见 `ainmm:ainmm-knowledge` 的 knowledge-methodology「生成计划」节）；缺失/语法错 → 按用户口述与知识库现状走，**白名单提供了就严格按白名单**（防生成范围膨胀）。
 - 判断动词（缺省按用户描述推断：「补一张卡」= generate，「这段过时了」= modify）：generate 产新页/新卡 · modify 局部修订 · append 追加节 · rewrite 整页重写。
 
 ### 2. 定目标与取证

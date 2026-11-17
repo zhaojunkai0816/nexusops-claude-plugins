@@ -5,7 +5,7 @@
 > **作用域**：本文件是**插件库自身**的外部依赖清单（插件开发、文档、插件库 CI 用）。**消费项目**由 `/ainmm:initialize` 生成项目自己的 `PREREQUISITES.md`（同结构，按项目栈裁剪；`/ainmm:update` 对账），不直接引用本文件。
 
 - 插件启用：默认**项目级** `claude plugin install <id>@nexusops-plugins --scope project` / `.claude/settings.json` 的 `enabledPlugins`（带 hook 插件不要用户级全局开，唯一例外 `ainmm` 观测采集）；ZCode 用 设置 → 插件。项目 settings 里的 `true` 只声明启用、不触发拉取；本机由 `/ainmm:initialize` 自动补装（已安装跳过），队友全新机器先装一次 `ainmm`。两边不互相依赖。
-- 机器私有值与凭据只放项目根 `project.local`（KEY=value，gitignore）+ `project.example`（入库模板），**不进仓库、不进 tracked 文件**；本文只写占位符。
+- 机器私有值与凭据只放项目根 `project.local.yaml`（YAML `nexusops.env` 分节，gitignore）+ `project.example.yaml`（入库模板），**不进仓库、不进 tracked 文件**；本文只写占位符。
 - 不再要求 `.claude/settings.local.json`、`~/.my.cnf`、`~/.docker/config.json` 等第二个配置文件。
 
 ## 0. 通用基线
@@ -19,7 +19,7 @@
 | python3 / python / py + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本；Windows 无 `python3` 常名，脚本按 `python3 → python → py` 择一 |
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
-| 模板仓 | `nexusops-project-scaffold` 与 `nexusops-template-library`（本地 clone 或可达归档 URL） | `project:new` 渲染 Java 后端与部署/autotest 部件；机器路径配 `project.local` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，或由插件 `project/references/scaffold-sources.yaml` 配归档 URL |
+| 模板仓 | `nexusops-project-scaffold` 与 `nexusops-template-library`（本地 clone 或可达归档 URL） | `project:new` 渲染 Java 后端与部署/autotest 部件；机器路径配 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，或由插件 `project/references/scaffold-sources.yaml` 配归档 URL |
 
 ## 0.1 用户级目录 `~/.nexusops`（插件下载工具与可清理日志）
 
@@ -40,13 +40,13 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 
 | 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
 | --- | --- | --- | --- |
-| **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
+| **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local.yaml` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
 | **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
 | **antd** | `command -v antd` | `npm install -g @ant-design/cli`（Node ≥ 20） | 无 |
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
-| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0；`doctor env`（环境与配置载体体检）需 ≥ 0.13.0、`doctor context`（AI 上下文体检）需 ≥ 0.16.0、`doctor gate`（注释门配置体检）需 ≥ 0.17.0；`docs index` / `docs drift`（知识库索引与保鲜漂移）需 ≥ 0.14.0；`doctor lint`（lint 圈范围配置体检）需 ≥ 1.1.0；`lint.scan_paths`（`.claude/nexusops-rules.yaml` 按栈圈定生效目录）需 ≥ 1.1.0；`lint --respect-gitignore`（按 .gitignore 过滤构建产物噪声）需 ≥ 1.2.0；`autotest ac`（AC 覆盖矩阵）需 ≥ 2.0.0；`docs check`（知识库规范检查）需 ≥ 2.1.0（D16 文件引用须为链接需 ≥ 2.3.0、D17/D18 story 状态与字段约束表需 ≥ 2.8.0）；`version plan --module`（多模块发版推导）与 `commit --verbose`（通过摘要）需 ≥ 2.8.0；`metrics install` / `metrics gate` / `logs clean`（工具安装 / 质量硬门 / 日志清理）需 ≥ 2.2.0；`commit.credentials.allow_paths`（凭据豁免，`.claude/nexusops-rules.yaml`）与 `doctor commit`（豁免配置体检）需 ≥ 2.5.0；J27/J28（DDD 数据访问依赖收口：RepositoryImpl 禁注入 Mapper / biz·domain 禁依赖 Mapper·MyBatis）需 ≥ 2.9.0；`push`（受保护分支推送策略 G20）与 `push.protected_branches` 配置需 ≥ 2.15.0 |
+| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0；`doctor env`（环境与配置载体体检）需 ≥ 0.13.0、`doctor context`（AI 上下文体检）需 ≥ 0.16.0、`doctor gate`（注释门配置体检）需 ≥ 0.17.0；`docs index` / `docs drift`（知识库索引与保鲜漂移）需 ≥ 0.14.0；`doctor lint`（lint 圈范围配置体检）需 ≥ 1.1.0；`lint.scan_paths`（`project.yaml` 的 `nexusops.rules.lint` 按栈圈定生效目录）需 ≥ 1.1.0；`lint --respect-gitignore`（按 .gitignore 过滤构建产物噪声）需 ≥ 1.2.0；`autotest ac`（AC 覆盖矩阵）需 ≥ 2.0.0；`docs check`（知识库规范检查）需 ≥ 2.1.0（D16 文件引用须为链接需 ≥ 2.3.0、D17/D18 story 状态与字段约束表需 ≥ 2.8.0）；`version plan --module`（多模块发版推导）与 `commit --verbose`（通过摘要）需 ≥ 2.8.0；`metrics install` / `metrics gate` / `logs clean`（工具安装 / 质量硬门 / 日志清理）需 ≥ 2.2.0；`commit.credentials.allow_paths`（凭据豁免，`project.yaml` 的 `nexusops.rules.commit`）与 `doctor commit`（豁免配置体检）需 ≥ 2.5.0；J27/J28（DDD 数据访问依赖收口：RepositoryImpl 禁注入 Mapper / biz·domain 禁依赖 Mapper·MyBatis）需 ≥ 2.9.0；`push`（受保护分支推送策略 G20）与 `push.protected_branches` 配置需 ≥ 2.15.0；配置载体统一 `project.yaml`（顶层 `nexusops` 分节）+ `project.local.yaml` 深合并 + `env` 子命令（展平 `nexusops.env` 供 hook `eval`）需 ≥ 2.18.0 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -105,7 +105,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 ## 6. 部署与数据库（CLI）
 
 - **Docker**：`command -v docker`；Docker Desktop / Engine，`docker version` 验证 daemon。部署与 compose 规范在 `devops` skill，不注册 MCP。
-- **MySQL**：`command -v mysql || command -v mariadb`；`brew install mysql-client` / `apt install default-mysql-client`。连接信息只放 `project.local`（`MYSQL_*`），不写 `~/.my.cnf`。
+- **MySQL**：`command -v mysql || command -v mariadb`；`brew install mysql-client` / `apt install default-mysql-client`。连接信息只放 `project.local.yaml`（`MYSQL_*`），不写 `~/.my.cnf`。
 - **Redis / PostgreSQL / RocketMQ 等中间件**：按项目 compose 起，不要求全局安装客户端；需要临时排查时按需装对应 CLI。
 
 ## 7. 浏览器工具（CLI）
@@ -125,7 +125,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 
 - `/security:pentest` **核心工具必装**（缺失时命令 fail-closed，`pentest-preflight.mjs` exit 2）；阶段工具在进入对应阶段前必装，缺失记 `skipped(工具缺失)`。
 - `/security:audit` 的扫描器为**可选增强**，缺失记 `SKIP(未验: 工具缺失)`，不阻塞静态审查。
-- 插件**不代装、不内置二进制**；工具仅用于**已获书面授权**的目标。机器私有值（`SECLISTS_DIR` / `FOFA_KEY`）只放项目 `project.local`，不进 git。
+- 插件**不代装、不内置二进制**；工具仅用于**已获书面授权**的目标。机器私有值（`SECLISTS_DIR` / `FOFA_KEY`）只放项目 `project.local.yaml`，不进 git。
 
 核心工具：
 
@@ -139,7 +139,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 | subfinder | `subfinder -version` | `brew install subfinder` / `go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest` | 子域枚举 |
 | httpx | `httpx -version` / `httpx -h` | `brew install httpx` / `go install github.com/projectdiscovery/httpx/cmd/httpx@latest` | HTTP 存活与指纹；**必须是 ProjectDiscovery 版**（`/usr/bin/httpx` 可能是 Python 库 CLI） |
 | jq | `jq --version` | `brew install jq` / `apt install jq` | JSON 处理 |
-| SecLists | `[ -f "$SECLISTS_DIR/Discovery/Web-Content/common.txt" ]` | `brew install seclists` 或 `git clone https://github.com/danielmiessler/SecLists`；`project.local` 配 `SECLISTS_DIR` | 目录爆破字典 |
+| SecLists | `[ -f "$SECLISTS_DIR/Discovery/Web-Content/common.txt" ]` | `brew install seclists` 或 `git clone https://github.com/danielmiessler/SecLists`；`project.local.yaml` 配 `SECLISTS_DIR` | 目录爆破字典 |
 
 阶段工具（按需）：
 

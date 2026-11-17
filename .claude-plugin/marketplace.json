@@ -9,13 +9,13 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "1.12.2"
+      "version": "1.12.3"
     },
     {
       "name": "mysql",
       "source": "./plugins/mysql",
-      "description": "MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 project.local，不进仓库；库表设计与零停机迁移方法论归 db 插件",
-      "version": "2.1.0",
+      "description": "MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 project.local.yaml，不进仓库；库表设计与零停机迁移方法论归 db 插件",
+      "version": "2.1.1",
       "relevance": {
         "topic": "MySQL",
         "signals": {
@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.29.0",
+      "version": "1.29.1",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.14.1",
+      "version": "1.14.2",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,7 +65,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.14.1"
+      "version": "1.14.2"
     },
     {
       "name": "web",
@@ -97,14 +97,14 @@
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（update 姊妹：rules/skill 挂载有没有用，两臂 Δ + 代理信号，五入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
-      "version": "1.57.0"
+      "description": "AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local.yaml + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（update 姊妹：rules/skill 挂载有没有用，两臂 Δ + 代理信号，五入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
+      "version": "1.57.1"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门（crapper/mutator/dryer 必需，CRAP<10 / 重复<0.8 / 变异幸存 0）。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件",
-      "version": "1.25.0"
+      "version": "1.25.1"
     },
     {
       "name": "webapp-testing",
@@ -143,8 +143,8 @@
     {
       "name": "refactor",
       "source": "./plugins/refactor",
-      "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local 老仓 KEY 收口）+ start/verify/status 编排。管存量重构专项链，新需求开发走 agile-dev",
-      "version": "0.4.0"
+      "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排。管存量重构专项链，新需求开发走 agile-dev",
+      "version": "0.4.1"
     },
     {
       "name": "product-design",
@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.49.0"
+      "version": "1.49.1"
     },
     {
       "name": "debug",
@@ -168,7 +168,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer",
-      "version": "1.9.0"
+      "version": "1.9.1"
     },
     {
       "name": "db",
@@ -311,7 +311,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件",
-      "version": "1.16.1",
+      "version": "1.16.2",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
@@ -336,7 +336,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵（同签名连败 W 提醒）+ 文件预算守卫（项目内 distinct 文件超限 deny/提醒）+ hook 观测日志（.claude/logs/hook，含全部插件 hook 运行流水与异常留痕）+ /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   ]
 }

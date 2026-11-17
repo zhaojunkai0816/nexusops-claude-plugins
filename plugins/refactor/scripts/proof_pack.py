@@ -192,28 +192,49 @@ def compare_cases(cases_path: Path):
 # ---------- 老侧零改动与 git ----------
 
 def resolve_legacy(root: Path, key: str, fallback: str):
-    """与 resolve_legacy.sh 同序：环境变量 → project.local KEY → ../fallback。返回 Path 或 None。"""
+    """与 resolve_legacy.sh 同序：环境变量 → 机器私有配置 KEY → ../fallback。返回 Path 或 None。
+
+    机器私有配置优先 project.local.yaml 的 nexusops.env，回退旧 project.local（KEY=value）。
+    """
     env_val = os.environ.get(key)
     if env_val:
         p = Path(env_val).expanduser()
         if p.is_dir():
             return p.resolve()
         return None
-    env_file = root / "project.local"
-    if env_file.exists():
-        for line in env_file.read_text(encoding="utf-8", errors="replace").splitlines():
+    value = _read_private_key(root, key)
+    if value:
+        p = Path(value).expanduser()
+        return p.resolve() if p.is_dir() else None
+    cand = root.parent / fallback
+    return cand.resolve() if cand.is_dir() else None
+
+
+def _read_private_key(root: Path, key: str):
+    """读机器私有配置的单个 KEY：优先 project.local.yaml 的 nexusops.env，回退旧 project.local。"""
+    yaml_file = root / "project.local.yaml"
+    if yaml_file.exists():
+        try:
+            import yaml
+
+            data = yaml.safe_load(yaml_file.read_text(encoding="utf-8"))
+            env = (data.get("nexusops") or {}).get("env") if isinstance(data, dict) else None
+            if isinstance(env, dict) and key in env:
+                return str(env[key])
+        except Exception:
+            pass
+        return None
+    legacy = root / "project.local"
+    if legacy.exists():
+        for line in legacy.read_text(encoding="utf-8", errors="replace").splitlines():
             line = line.strip()
             if line.startswith("#") or not line:
                 continue
             m = re.match(rf"{re.escape(key)}\s*=(.+)$", line)
             if m:
                 val = m.group(1).strip().strip("\"'")
-                if val:
-                    p = Path(val).expanduser()
-                    return p.resolve() if p.is_dir() else None
-                break  # KEY 存在但值为空 → 落到回退
-    cand = root.parent / fallback
-    return cand.resolve() if cand.is_dir() else None
+                return val or None
+    return None
 
 
 def git(args, cwd):

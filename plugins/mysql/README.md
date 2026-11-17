@@ -26,9 +26,9 @@ command -v mysql || command -v mariadb || echo "缺少 MySQL client"
 
 ## 配置（机器私有，只用一个文件）
 
-项目根 `project.local`（KEY=value，gitignore）是唯一配置文件：`MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE`；执行前 `source project.local`。
+项目根 `project.local.yaml`（KEY=value，gitignore）是唯一配置文件：`MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE`；执行前 `source project.local.yaml`。
 
-密码经 `MYSQL_PWD` 传给客户端，**不进命令行、不进项目文件、不进插件仓库**。不需要 `~/.my.cnf`；高级项（SSL/超时/字符集）也写进 `project.local` 或 mysql 命令参数。
+密码经 `MYSQL_PWD` 传给客户端，**不进命令行、不进项目文件、不进插件仓库**。不需要 `~/.my.cnf`；高级项（SSL/超时/字符集）也写进 `project.local.yaml` 或 mysql 命令参数。
 
 ## 安全建议
 
@@ -40,7 +40,7 @@ command -v mysql || command -v mariadb || echo "缺少 MySQL client"
 | --- | --- |
 | 客户端 | MySQL client / MariaDB client（`mysql` 或 `mariadb`） |
 | 生态参考 | <https://dev.mysql.com/doc/refman/8.0/en/mysql.html> |
-| 配置 | 项目根 `project.local`（唯一配置文件，gitignore） |
+| 配置 | 项目根 `project.local.yaml`（唯一配置文件，gitignore） |
 
 ## 分工
 

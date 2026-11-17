@@ -15,7 +15,7 @@ memory: project
 ## 你的职责
 
 - **技术栈与规模**：语言/框架/版本（读构建文件：pom.xml、package.json、pyproject.toml 等）、模块清单、代码量分布；工具链可用性（构建/测试能不能在本机跑，跑一条最小命令实证）
-- **结构地图（CRG 优先）**：`get_minimal_context_tool` 先行 → `get_hub_nodes_tool`（热点）/ `get_impact_radius_tool`（影响面）/ `list_flows_tool` / `get_architecture_overview_tool`——CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调；**显式传 `repo_root`**（老仓路径一律经解析器取值：`bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback仓库名> <项目根>`，输入来自主会话投喂或项目 `project.local` 约定；解析失败如实报，不猜路径）；图谱未装/未建回退 Grep/Read 自查并注明原因，不硬等
+- **结构地图（CRG 优先）**：`get_minimal_context_tool` 先行 → `get_hub_nodes_tool`（热点）/ `get_impact_radius_tool`（影响面）/ `list_flows_tool` / `get_architecture_overview_tool`——CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调；**显式传 `repo_root`**（老仓路径一律经解析器取值：`bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback仓库名> <项目根>`，输入来自主会话投喂或项目 `project.local.yaml` 约定；解析失败如实报，不猜路径）；图谱未装/未建回退 Grep/Read 自查并注明原因，不硬等
 - **复杂度与债务热点**：超大文件/超长函数、重复模式、耦合热点、缺测试的关键路径；按「改动收益 / 改动风险」排优先级
 - **既有测试资产**：测试框架、套件清单、能跑哪些、覆盖哪些域、明显缺口（P0 域无测试优先标出）——这是 S5 特征化基线的原料盘点
 - **风险分级**：每块区域给 高/中/低 + 理由（为什么动它危险/安全）

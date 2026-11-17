@@ -41,8 +41,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = os.path.join(ROOT, "plugins")
 
-# 误报收口：相对仓库根的路径 → 允许的命中子串（命中行含任一子串即跳过）。
-ALLOW = {
+# 误报收口**内置默认**：相对仓库根的路径 → 允许的命中子串（命中行含任一子串即跳过）。
+# 真相源：仓库根 project.yaml 的 nexusops.exemptions.repo_lint.allow（载体规范见 .claude/rules/plugin-config.md）。
+DEFAULT_ALLOW = {
     # 领域术语：字段判定列「语义待定 / 风险待定」是业务词汇，非不确定表述
     "plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md": [
         "语义待定",
@@ -72,18 +73,66 @@ ANTI_PATTERN_HEADING = re.compile(r"^##\s*([一二三四五六七八九十]+)、
 TOMBSTONE_HEADING_ORIG = re.compile(r"（原(?:名)? [^）]{1,60}）|\(原(?:名)? [^)]{1,60}\)")
 TOMBSTONE_B_WORDS = re.compile(r"原插件已删除|原插件已退役")
 TOMBSTONE_W_WORDS = re.compile(r"已退役|已迁移|已并入|已废弃|已弃用|不再使用|deprecated|入口退役", re.I)
-TOMBSTONE_EXEMPT_HEADING = re.compile(
-    r"^#{1,6}\s+(?:来源|来源与致谢|整合来源|整合|迁移说明|状态与后续|状态|演进史|变更记录)(?:[（(：:·—\-]|$)"
-)
-# R13 跳过：迁移工具型命令——清理旧配置是本职，合法提及退役对象
-TOMBSTONE_SKIP_COMMANDS = {"ainmm"}
 
-# R12 豁免：直驱型/工具型方法论 skill——按 description 自动触发，无交付链装配消费方
-# （反模式十一「工具型/直驱型不接」）。新增豁免须写清理由，不默认放行。
-SKILL_WIRING_EXEMPT = {
-    ("component-cli", "component-cli-method"),
-    ("skills", "skill-design"),
-}
+# R13 豁免内置默认（标题正则 / 跳过命令 / R12 装配豁免）；config 缺失或缺键时用。
+DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
+    "来源",
+    "来源与致谢",
+    "整合来源",
+    "整合",
+    "迁移说明",
+    "状态与后续",
+    "状态",
+    "演进史",
+    "变更记录",
+]
+DEFAULT_TOMBSTONE_SKIP_COMMANDS = ["ainmm"]
+DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli-method"], ["skills", "skill-design"]]
+
+# 配置载体：仓库根 project.yaml 的 nexusops.exemptions.repo_lint。
+CONFIG_FILE = os.path.join(ROOT, "project.yaml")
+
+
+def _load_repo_lint_exemptions():
+    """读 project.yaml 的 nexusops.exemptions.repo_lint；缺失 / 语法错 / 缺 pyyaml 回退空。"""
+    try:
+        import yaml  # 延迟导入：pyyaml 缺失时静默回退内置默认，不阻塞
+    except Exception:
+        return {}
+    try:
+        with open(CONFIG_FILE, encoding="utf-8") as handle:
+            data = yaml.safe_load(handle)
+    except Exception:
+        return {}
+    node = data
+    for key in ("nexusops", "exemptions", "repo_lint"):
+        node = node.get(key) if isinstance(node, dict) else None
+    return node if isinstance(node, dict) else {}
+
+
+def _string_list(value):
+    """取非空字符串列表（非列表返回空）。"""
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, str) and item.strip()]
+
+
+_EXEMPTIONS = _load_repo_lint_exemptions()
+_TOMBSTONE = _EXEMPTIONS.get("tombstone") if isinstance(_EXEMPTIONS.get("tombstone"), dict) else {}
+
+ALLOW = _EXEMPTIONS.get("allow") if isinstance(_EXEMPTIONS.get("allow"), dict) else DEFAULT_ALLOW
+_HEADINGS = _string_list(_TOMBSTONE.get("exempt_headings")) or DEFAULT_TOMBSTONE_EXEMPT_HEADINGS
+TOMBSTONE_EXEMPT_HEADING = re.compile(
+    r"^#{1,6}\s+(?:" + "|".join(re.escape(heading) for heading in _HEADINGS) + r")(?:[（(：:·—\-]|$)"
+)
+_SKIP_COMMANDS = _string_list(_TOMBSTONE.get("skip_commands"))
+TOMBSTONE_SKIP_COMMANDS = set(_SKIP_COMMANDS) if _SKIP_COMMANDS else set(DEFAULT_TOMBSTONE_SKIP_COMMANDS)
+_WIRING = _EXEMPTIONS.get("skill_wiring_exempt")
+SKILL_WIRING_EXEMPT = (
+    {tuple(item) for item in _WIRING if isinstance(item, list) and len(item) == 2}
+    if isinstance(_WIRING, list)
+    else {tuple(item) for item in DEFAULT_SKILL_WIRING_EXEMPT}
+)
 
 # R11 跳过第三方参考文献快照（其「反模式 N」不指本仓编号）
 VENDOR_DOC_PREFIXES = (

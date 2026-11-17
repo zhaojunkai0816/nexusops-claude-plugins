@@ -16,7 +16,7 @@
 
 **失败循环哨兵（W 档）**：失败签名 = `mask(命令) + mask(错误文本)` 双掩码键——hex/主机端口/引号串/路径/数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
 
-**文件预算守卫（B 档，默认 deny）**：只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`HANDOFF*.md`（临时文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
+**文件预算守卫（B 档，默认 deny）**：只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`HANDOFF*.md`（临时文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
@@ -26,7 +26,7 @@
 - 轮转：>5MB 原子改名 `.1`；SessionStart 清 >14d 的 `.1` 与 >24h 状态。
 - 落盘文本一律先 mask + 截断；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
-## 配置（project.local，缺失全走默认）
+## 配置（project.local.yaml，缺失全走默认）
 
 | 键 | 默认 | 语义 |
 | --- | --- | --- |

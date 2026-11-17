@@ -16,7 +16,7 @@ S7 独立验证阶段的方法论细节。验证回答一个问题：**新树和
 | 2 | 金丝雀自证 | 每单元一次故意改坏必须测红（见 characterization-tests.md） | 没做 → 最高 PARTLY；做了没红 → NOT PROVEN |
 | 3 | 新旧同输入比对 | dev-cases + fresh-cases（≥10 发明输入）两侧输出逐字节比对（掩码后） | 有未批准差异 → NOT PROVEN；没做比对（老侧能跑却没跑）→ 最高 PARTLY |
 | 4 | P0 规则测试背书 | 每条 P0 卡的 id 被一条**跑过且绿**的测试命名（RULE-017 或 rule017 出现在测试名/类名） | P0 有 named-not-run 或无测试命名 → NOT PROVEN；P1/P2 缺口如实列出 |
-| 5 | 老侧零改动 | 逐仓（`project.local` 全部 `REPO_*` KEY）git 状态干净 + HEAD 与 `baseline.json` 一致 | 任一仓被碰 → 全部 NOT PROVEN |
+| 5 | 老侧零改动 | 逐仓（`project.local.yaml` 全部 `REPO_*` KEY）git 状态干净 + HEAD 与 `baseline.json` 一致 | 任一仓被碰 → 全部 NOT PROVEN |
 | 6 | 单元台账一致 | proven 单元提交哈希之后无新提交；新树文件 ⊆ 计划单元文件集 | 漂移/越界 → 对应单元 NOT PROVEN |
 
 老侧不能在本机运行（缺环境/缺依赖）时如实记录 `legacy.ran=false` 与原因：证明退化为 trace 型（只有测试背书、没有行为比对），**最高 PARTLY PROVEN**，页面明说「老侧行为未比对」。

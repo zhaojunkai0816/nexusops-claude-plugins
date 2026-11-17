@@ -49,7 +49,7 @@ color: green
 ## 工作流程
 
 1. **读缺口清单 + 状态恢复**：调用方提供（覆盖率数据 / AC 缺口清单 / 需求说明与相关代码位置）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 KEY）；CRG 工具是 deferred，先 ToolSearch 载入再调，deferred 未载入不算不可见；仅调用报错才回退 Grep 并在产出注明原因，不硬等。
+2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY）；CRG 工具是 deferred，先 ToolSearch 载入再调，deferred 未载入不算不可见；仅调用报错才回退 Grep 并在产出注明原因，不硬等。
 3. **判层 + ROI 排队**：每个缺口按两问判据判层入三链口径；ROI 四区分级排队，叠加 crapper CRAP 排序与 mutator 幸存者信号（quality-metrics 三库必需，缺任一即停并引导安装）。
 4. **分层补测设计**：单元 / 接口 / UI / BDD e2e 按适用面出设计，以 spec 触达面为界、不适用类型如实标原因，AC 缺口并入；接口用例对照八步推导法（校验链反推正/负/边界）；UI 按交互面清单枚举场景矩阵；设计定稿即转落码。
 5. **落码 + 自验**：复用既有 AO/Service/Factory/Model，缺基建按 dev-workflow「一、搭四层基建」模板补（conftest/fixture）；每条用例对照设计的断言意图实现；Allure 装饰齐（Title/Severity/id）；落码自验（`py_compile` + `pytest --collect-only`，可本地跑通的跑通、需后端的如实标注）。**Write 被拒 → 返回代码内容，主会话落盘**。

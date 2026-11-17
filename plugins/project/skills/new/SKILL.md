@@ -35,7 +35,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
        --item dockerignore --item docker-java --item nginx-web --item compose --item deploy --item autotest \
        --project-name <name> --out <项目根>
      ```
-   - **模板源解析顺序**：`--source` > 环境变量 `NEXUSOPS_SCAFFOLD_SOURCE` / `NEXUSOPS_TEMPLATES_SOURCE` > 项目 `project.local` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY` > 插件 `references/scaffold-sources.yaml`（`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`）。**拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
+   - **模板源解析顺序**：`--source` > 环境变量 `NEXUSOPS_SCAFFOLD_SOURCE` / `NEXUSOPS_TEMPLATES_SOURCE` > 项目 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY` > 插件 `references/scaffold-sources.yaml`（`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`）。**拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
    - **Python / React / Vue / vanilla**：模板库尚未收录，按对应 reference 逐项对表落骨架（同样只落骨架与必配基础组件）。
    - 按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
 4. **冒烟验证**：Java 后端 `mvn validate`（注释门）+ `mvn compile` + 起 health 接口；Python 后端 `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest 后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留；再按渲染的 stack/条目分别加 `--stack` / `--item` 跑冒烟。

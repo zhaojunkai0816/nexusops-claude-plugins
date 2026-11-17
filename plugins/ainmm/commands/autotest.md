@@ -20,7 +20,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 ## 前置检查（缺失如实报，不静默降级）
 
 1. **项目上下文**：读 `AGENTS.md`、`MEMORY.md`、`PREREQUISITES.md`、`.claude/rules/verification-gates.md` / `known-bad-patterns.md`（存在则读；缺失标「项目未初始化，建议先 `/ainmm:initialize`」，不阻塞）。
-2. **机器私有配置**：存在项目根 `project.local` 时先 `set -a; . ./project.local; set +a`（测试库/账号/服务地址从 KEY 取，不猜）。
+2. **机器私有配置**：存在项目根 `project.local.yaml` 时先 `set -a; . ./project.local.yaml; set +a`（测试库/账号/服务地址从 KEY 取，不猜）。
 3. **依赖探测**（按项目栈，缺什么报什么 + 安装方向）：
    - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。
    - Java 覆盖率采集：`command -v mvn` / `java`。
@@ -125,7 +125,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill
 6. **规范自查**：逐条列实际加载的 skill + 引用条目；未加载/缺失如实标注。
 7. **待确认点**：逐条「问题｜为什么需要决策｜建议（含推荐）｜回退」。
 
-报告里的项目内路径一律**相对项目根**，禁绝对路径；凭据只引用 `project.local` 的 KEY，不写实际值。
+报告里的项目内路径一律**相对项目根**，禁绝对路径；凭据只引用 `project.local.yaml` 的 KEY，不写实际值。
 
 ## 红线
 

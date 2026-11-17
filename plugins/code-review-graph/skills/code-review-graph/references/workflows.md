@@ -107,4 +107,4 @@ MCP server 还注册了 5 个 prompt 模板（客户端支持 MCP prompts 时可
 
 - **图谱更新**：git post-commit hook（`update --skip-flows`），不用 daemon/watch、不装编辑器 PostToolUse hook——理由与时点语义见插件 README。
 - **不跑 `code-review-graph install`**：它写的东西（`.claude/settings.json` hooks + 4 个英文 skill + pre-commit 风险摘要 hook）与我们的机制重复；MCP 配置由 agent 接入自理第 2 步最小 merge。存量清理见 [cli-and-faq.md](cli-and-faq.md) FAQ Q5。
-- **多仓工作区**：`.mcp.json` cwd 是工作区根，serve 默认连根空库——一切查询显式传 `repo_root=<子仓绝对路径>`（取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local` 的 `env` KEY，由 /ainmm:initialize 生成）。
+- **多仓工作区**：`.mcp.json` cwd 是工作区根，serve 默认连根空库——一切查询显式传 `repo_root=<子仓绝对路径>`（取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 `env` KEY，由 /ainmm:initialize 生成）。

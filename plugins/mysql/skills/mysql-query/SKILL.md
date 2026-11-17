@@ -18,7 +18,7 @@ command -v mysql || command -v mariadb || echo "缺少 MySQL client，按 PREREQ
 
 ## 配置（机器私有，只用一个文件）
 
-项目根 `project.local`（KEY=value，gitignore）是唯一的机器私有配置文件：
+项目根 `project.local.yaml`（KEY=value，gitignore）是唯一的机器私有配置文件：
 
 ```bash
 MYSQL_HOST=127.0.0.1
@@ -28,7 +28,7 @@ MYSQL_PASSWORD=<密码>
 MYSQL_DATABASE=<默认库，可选>
 ```
 
-执行前 `source project.local`（或 `set -a; . ./project.local; set +a`）。密码经 `MYSQL_PWD` 环境变量传给客户端，**不进命令行参数、不进项目文件、不进插件仓库**。不再使用 `~/.my.cnf` 等第二个配置文件。
+执行前 `source project.local.yaml`（或 `set -a; . ./project.local.yaml; set +a`）。密码经 `MYSQL_PWD` 环境变量传给客户端，**不进命令行参数、不进项目文件、不进插件仓库**。不再使用 `~/.my.cnf` 等第二个配置文件。
 
 远程库把 `MYSQL_HOST` 指向远端；需要 SSH 隧道时先建隧道再指向本地转发端口。
 
@@ -40,7 +40,7 @@ MYSQL_DATABASE=<默认库，可选>
 mysql --default-character-set=utf8mb4 -e "SHOW CREATE TABLE db.table"
 ```
 
-远程库补 `-h "$MYSQL_HOST" -P "${MYSQL_PORT:-3306}" -u "$MYSQL_USER"`（值来自 `project.local`，密码走 `MYSQL_PWD`，见上节）。
+远程库补 `-h "$MYSQL_HOST" -P "${MYSQL_PORT:-3306}" -u "$MYSQL_USER"`（值来自 `project.local.yaml`，密码走 `MYSQL_PWD`，见上节）。
 
 ## 使用纪律
 

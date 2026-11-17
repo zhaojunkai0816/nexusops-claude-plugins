@@ -5,10 +5,12 @@
 # 本脚本只做 CLI 定位与静默容错——CLI 缺失/失败一律静默 exit 0（失败静默硬约束）。
 set -uo pipefail
 root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
-if [ -f "$root_dir/project.local" ]; then
-  set -a
-  . "$root_dir/project.local" 2>/dev/null || true
-  set +a
+# 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
+rules_bin="${NEXUSOPS_RULES_BIN:-}"
+[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
+if [ -n "$rules_bin" ]; then
+  eval "$("$rules_bin" env 2>/dev/null)" || true
+  export NEXUSOPS_RULES_BIN="${NEXUSOPS_RULES_BIN:-$rules_bin}"
 fi
 bin="${NEXUSOPS_RULES_BIN:-}"
 if [ -z "$bin" ]; then

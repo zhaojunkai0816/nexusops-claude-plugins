@@ -19,7 +19,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/status.mjs"
 
 1. 直接引用脚本输出，失败签名与异常留痕原文照抄（已脱敏）。
 2. 若失败循环提醒频繁命中，提示：同签名失败集中说明根因未除，建议按「已验证/已排除/下一步」小结后再继续。
-3. 若文件预算接近上限，提示：回一条消息即重授权清零，或在 `project.local` 调 `GUARDIAN_MAX_FILES`。
+3. 若文件预算接近上限，提示：回一条消息即重授权清零，或在 `project.local.yaml` 调 `GUARDIAN_MAX_FILES`。
 4. 若异常留痕非零，指出 `where` 字段定位是哪个 hook，建议查看该插件适配器。
 
 日志目录：`<项目根>/.claude/logs/hook/`（hooks.jsonl 运行流水 / errors.jsonl 异常留痕 / state/ 会话状态，均 gitignore）。

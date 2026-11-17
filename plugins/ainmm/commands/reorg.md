@@ -25,8 +25,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 ```
 <项目根>
 ├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界（唯一项目指令真相源，不配 CLAUDE.md）
-├── PREREQUISITES.md   # 环境预装清单：通用基线/栈运行时/依赖服务/插件 CLI/project.local KEY 索引/一键体检（团队共享入库）
-├── project.example  # 机器私有信息入库模板（仓外参考仓/工具路径 KEY）
+├── PREREQUISITES.md   # 环境预装清单：通用基线/栈运行时/依赖服务/插件 CLI/project.local.yaml KEY 索引/一键体检（团队共享入库）
+├── project.example.yaml  # 机器私有信息入库模板（仓外参考仓/工具路径 KEY）
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
@@ -63,7 +63,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | **孤儿文档** | 无任何引用、语义孤立 | 原地 | 标记孤儿，建议人工看后删/归档 |
 | **重复文档** | 与其他文档语义重叠 | —— | 合并（保留信息全的一份，另一份加指向） |
 
-> 判定用语义：读文档内容判断是「知识」还是「过程产物」，不只看文件名/位置。**标准根载体不是散文档**：`README.md` / `AGENTS.md` / `TODO.md` / `PREREQUISITES.md` / `project.example` / `project.local` 按各自职责就地保留，不迁进 `docs/`（`PREREQUISITES.md` 是环境预装清单，不是知识库内容）。
+> 判定用语义：读文档内容判断是「知识」还是「过程产物」，不只看文件名/位置。**标准根载体不是散文档**：`README.md` / `AGENTS.md` / `TODO.md` / `PREREQUISITES.md` / `project.example.yaml` / `project.local.yaml` 按各自职责就地保留，不迁进 `docs/`（`PREREQUISITES.md` 是环境预装清单，不是知识库内容）。
 
 #### B. 上下文收敛判定（README / CLAUDE.md / AGENTS.md 职责）
 
@@ -93,7 +93,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 | `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
 | `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
-| `project.example` + `project.local` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local`）；已有只补缺失 KEY |
+| `project.example.yaml` + `project.local.yaml` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local.yaml` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local.yaml`）；已有只补缺失 KEY |
 | `PREREQUISITES.md`（环境预装清单） | 存在性 | 项目有源码/外部依赖而缺失 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「PREREQUISITES.md 骨架」节补（版本从构建/锁文件提取，插件 CLI 按实际启用列，不套全家桶）；纯文档仓可无；已有只补缺失节/行 |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
 | Gate0 版本门禁（选装） | `scripts/version-gate.sh` 薄入口（按发版模式改 `MODE=freeze\|bump`，Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`，CLI ≥ 0.12.0）+ pre-commit 接入 | 用户确认启用版本模块才落地（薄入口在 `ainmm:ainmm-versioning`） |

@@ -36,7 +36,7 @@ const payload = readPayload()
 const sid = String(payload.session_id || payload.sessionId || '').replace(/[^A-Za-z0-9-]/g, '')
 const root = rootDirOf(payload)
 
-/** project.local 机器私有配置（启动器已 source 注入 env；此处只读默认值兜底）。 */
+/** project.local.yaml 机器私有配置（启动器已通过 nexusops-rules env 注入；此处只读默认值兜底）。 */
 function intEnv(name, fallback) {
   const n = Number.parseInt(String(process.env[name] || ''), 10)
   return Number.isFinite(n) && n > 0 ? n : fallback
@@ -176,7 +176,7 @@ try {
     const head = `guardian 文件预算（${count}/${MAX_FILES}）：本次改动将超出单会话项目内文件范围。\n最近改动：\n${list}\n`
     const ways =
       `出路（任选其一）：① 回一条用户消息即视为对范围的重新授权，预算自动清零；` +
-      `② project.local 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。\n` +
+      `② project.local.yaml 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。\n` +
       `若确属同一任务的连续交付，先分批提交已改文件再继续。`
     if (BUDGET_MODE === 'remind') {
       logEvent(root, { plugin: 'guardian', hook: 'file-budget', event: 'PreToolUse', file: mask(rel, 120), count, action: 'remind' })

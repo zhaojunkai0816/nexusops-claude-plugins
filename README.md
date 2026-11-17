@@ -17,7 +17,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | --- | --- |
 | [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱 |
 | [guardian](plugins/guardian/) | 过程守卫 hook：失败循环哨兵（同签名连败提醒）+ 文件预算守卫（超范围 deny/提醒）+ hook 观测日志（各插件 hook 运行流水与异常留痕落 .claude/logs/hook）+ /guardian:status 看板 |
-| [mysql](plugins/mysql/) | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local`，不进仓库；库表设计与零停机迁移方法论归 db 插件 |
+| [mysql](plugins/mysql/) | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local.yaml`，不进仓库；库表设计与零停机迁移方法论归 db 插件 |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
@@ -40,7 +40,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [code-review](plugins/code-review/) | skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载 |
 | [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件 |
 | [tdd](plugins/tdd/) | skill | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关 |
-| [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
+| [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
 | [debug](plugins/debug/) | skill | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method |
 | [incident](plugins/incident/) | skill | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method |
 | [security](plugins/security/) | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer |
@@ -49,7 +49,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [project](plugins/project/) | skill | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件 |
 | [skills](plugins/skills/) | skill | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator |
 | [component-cli](plugins/component-cli/) | skill | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件 |
-| [ainmm](plugins/ainmm/) | skill + hook + mod | AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（update 姊妹：rules/skill 挂载有没有用，两臂 Δ + 代理信号，五入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集 |
+| [ainmm](plugins/ainmm/) | skill + hook + mod | AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local.yaml + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（update 姊妹：rules/skill 挂载有没有用，两臂 Δ + 代理信号，五入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集 |
 
 ### 敏捷交付入口 + 角色 agent 集
 

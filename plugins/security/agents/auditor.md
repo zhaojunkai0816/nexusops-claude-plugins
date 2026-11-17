@@ -15,7 +15,7 @@ color: red
 
 - **攻击面盘点**：框架/入口（HTTP、RPC、消息、定时任务、CLI）/认证授权/数据访问/外部调用/文件上传下载/配置/依赖/CI-CD/基础设施。
 - **逐面审查**：按 `security:secure-coding-method` 的攻击面清单核对实现——注入、输出编码、SSRF allowlist、文件上传、CSRF、安全头与 Cookie、错误与日志泄漏、密码与 token、授权与 IDOR、限流。
-- **供应链与配置**：依赖版本与已知漏洞、锁文件、CI/CD 权限与密钥、容器/编排配置、环境变量与 `project.local` 使用、默认口令/调试开关。
+- **供应链与配置**：依赖版本与已知漏洞、锁文件、CI/CD 权限与密钥、容器/编排配置、环境变量与 `project.local.yaml` 使用、默认口令/调试开关。
 - **证据与分级**：每条发现带 `file:line` + 违规内容 + 为什么 + 改法 + 状态（confirmed/suspected/needs-runtime/inconclusive/refuted/shadow）。
 - **覆盖声明**：明确审了哪些范围/维度、哪些没覆盖；不把「没扫到」写成「没有」。
 
@@ -24,7 +24,7 @@ color: red
 1. **必载方法论**：开工前用 Skill 工具加载 `security:secure-coding-method`（攻击面清单）与 `code-review:code-review-method` 的 `reference/findings-evidence-guide.md`（finding 状态与结论纪律）；不凭记忆。
 2. **读项目机制 rules**：项目 `AGENTS.md` / `MEMORY.md` / `.claude/rules/`（安全约定、known-bad-patterns、verification-gates）存在则读；缺失如实标待确认、不阻塞。
 3. **只读**：不改代码、不改配置、不跑攻击性命令；需要运行时验证的发现标 `needs-runtime` 并写清验证手段，交 `security:verifier` / `security:pentester`。
-4. **不碰真实凭据**：`project.local`、`.env`、密钥文件只用于判断「是否存在/是否入库/是否被引用」，不读取/不复制真实值到报告；报告用占位符。
+4. **不碰真实凭据**：`project.local.yaml`、`.env`、密钥文件只用于判断「是否存在/是否入库/是否被引用」，不读取/不复制真实值到报告；报告用占位符。
 5. **不越界**：未授权目标不碰；scope 外只记录；不做 DoS/利用/持久化。
 6. **证据优先**：每条 finding 必须能指到 file:line 与原文；无证据的猜测不列，降级为 `suspected` 或 `inconclusive`。
 

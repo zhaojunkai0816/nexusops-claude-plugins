@@ -77,7 +77,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | autotest | autotest-loop | 过 | 8.3 | B | D8/D4/D5 | OK |
 | autotest | autotest-loop-cli | 过 | 8.2 | B | D3/D5/D8 | P2a |
-| autotest | frontend-unit-test | 过 | 8.0 | B | D1/D5/D8 | P2a |
+| web | web-unit-test | 过 | 8.0 | B | D1/D5/D8 | P2a |
 | autotest | playwright-ui-autotest | 过（2 组触发撞车） | 8.8 | B | D8/D7/D1 | P0（边界加限定） |
 | autotest | pytest-api-autotest | 过（description 墓碑句） | 8.5 | B | D8/D5/D7 | P0（删墓碑句+边界） |
 | autotest | pytest-bdd | 过 | 8.6 | B | D7/D8/D5 | P0（补 user-invocable: false） |
@@ -104,7 +104,7 @@
 | devops | docker | 过 | 8.6 | B | D2/D4/D6 | OK（补路径前缀） |
 | performance | k6-performance-testing | 过 | 7.8 | C | D5(孤儿) | P2c |
 | performance | performance-testing | 过 | 8.15 | B | 多维8 | OK |
-| performance | web-performance-testing | 过 | 7.3 | C | D1/D2/D4 | P2a |
+| web | web-performance-testing | 过 | 7.3 | C | D1/D2/D4 | P2a |
 
 ### 批次 4 台账（23）
 
@@ -156,7 +156,7 @@
 - **P0 触发面（7 项）**：lucide-icons 重写 description；ainmm-norms 去 CRG 撞车+补 self-improving 边界；playwright-ui-autotest↔webapp-testing、pytest-api-autotest↔playwright-ui-autotest 两组撞车加限定；pytest-api-autotest 删 description 墓碑句；pytest-bdd 补 user-invocable: false；python-quality-gates description 裸名改全名。
 - **repo 红线（随 P0 批修）**：refactor-method L10 反向引用消费 command；java-coding-style L60 读项目 rules+与自包含声明矛盾；ainmm-observation L78 引 docs/topics + L236 过时 dev 指针 + L52-62/L169 演进史段迁 ADR；归属句 java-performance-coding ×4 / code-review-method L82 / ainmm-guide L9(+scoring-rubric.md) 迁 README；java 7 处 nexusops 品牌名泛称；quality-metrics L65 暂缓段。
 - **悬空/幻影引用**：vue-test→「react 栈 skill」不存在；diagram-format-selection→PlantUML skill 不存在（>10 参与方时序图走死路）；pm-prioritize→未收录的 /用户反馈分析 /竞品分析；pentest-method L29「详见 ——」空指针；docker L17/L19 缺 references/ 前缀。
-- **五大共性病**：①渐进披露双病——architecture 家族 9 个系统性孤儿 refs + k6/java-autoconfigure/component-cli 孤儿或半孤儿，且全员缺「不要加载」防过载句（标杆：a11y/docker/tdd/code-review）；②模型已会段稀释（pm-brainstorm ~110 行教程、pm-prioritize 框架表、mermaid 语法全例、secure-coding CSRF、java-api-design、mysql-query、vue-performance、frontend-unit-test、junit/lombok）；③正文重复段（java-coding-style 双索引、component-cli 速览五节、observation 三重叠、skill-judge 附节、python-testing TOML、system-modeling contract 重抄、CRG 调用协议四处重复应互指 code-review-graph:code-review-graph）；④description 巨长堆叠+触发词同义堆叠（截断风险）；⑤Checklist 复述膨胀（pytest-bdd 13 条三重复述）。
+- **五大共性病**：①渐进披露双病——architecture 家族 9 个系统性孤儿 refs + k6/java-autoconfigure/component-cli 孤儿或半孤儿，且全员缺「不要加载」防过载句（标杆：a11y/docker/tdd/code-review）；②模型已会段稀释（pm-brainstorm ~110 行教程、pm-prioritize 框架表、mermaid 语法全例、secure-coding CSRF、java-api-design、mysql-query、vue-performance、web-unit-test、junit/lombok）；③正文重复段（java-coding-style 双索引、component-cli 速览五节、observation 三重叠、skill-judge 附节、python-testing TOML、system-modeling contract 重抄、CRG 调用协议四处重复应互指 code-review-graph:code-review-graph）；④description 巨长堆叠+触发词同义堆叠（截断风险）；⑤Checklist 复述膨胀（pytest-bdd 13 条三重复述）。
 - **观测交叉**（窗口 2026-08-22 起，近期密集改名致失真，当前**无合格 P1 死刑候选**）：高频核心 9 个（refactor-method 48 / product-design-method 43 / ainmm-norms 40 / code-review-method 23 / ainmm-knowledge 21 / tdd-method 19 / java-coding-style 19 / ainmm-versioning 19 / ddd-code-style 16）——其中 3 个（refactor-method、ainmm-norms、java-coding-style）高使用量+带红线/P0，**修 复最优先**；零触发 2 个均 ≤1 周龄（skill-design 11-17 生、system-modeling 11-10 生）不判死；pm-brainstorm/pm-prioritize 低分×低频（各 2 次）→ 先压缩再评估，暂不下线。建议 1-2 个月后重跑观测交叉。
 - **待统一边界判例**：读项目 `.claude/rules/verification-gates.md`——批次1b 判 react/vue/python 同类写法合规（对照数据≠方法论外包 + 缺失有通用兜底），批次1a 判 java-coding-style 违规（与自身「自包含」声明矛盾）。裁定建议：合规口径=缺失可退化执行且不与自身声明矛盾，落 pitfalls 判例；java-coding-style 按此整改。
 

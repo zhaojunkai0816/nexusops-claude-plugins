@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `web.baseURL` | 被测前端地址 | 用例相对路径的根 |
 | `web.apiBaseURL` | 数据准备的接口地址 | 可能同域或独立网关 |
-| `web.accounts.<role>` | 各角色账号 | 管理员 / 普通用户 / 只读用户；从 `project.local` 或 `.env.<env>` 取 |
+| `web.accounts.<role>` | 各角色账号 | 管理员 / 普通用户 / 只读用户；从 `project.local.yaml` 或 `.env.<env>` 取 |
 | `web.storageState.<role>` | 登录态文件路径 | 按环境分目录，不跨环境复用 |
 | `web.capabilities` | `e2e` / `write_ops` / `visual` | 能力缺失自动 skip，不硬跑 |
 | `web.limits` | `actionTimeout` / `navigationTimeout` | 按环境调，不写死在用例 |
@@ -22,7 +22,7 @@
 ## 二、账号池与登录态
 
 - **账号按角色分**：用例只声明需要什么角色，账号从环境配置取；不在用例里写账号密码。
-- **凭据只放项目私有载体**：项目根 `project.local`（gitignore）或 `.env.<env>`（gitignore）；文档与仓库一律占位符。
+- **凭据只放项目私有载体**：项目根 `project.local.yaml`（gitignore）或 `.env.<env>`（gitignore）；文档与仓库一律占位符。
 - **storageState 按环境 + 角色分文件**：`tests/e2e/.auth/<env>/<role>.json`，gitignore；切换环境重新 setup，不跨环境复用（token 域不同，复用会 401 或串数据）。
 - **登录 setup 幂等**：`auth.setup.ts` 每次运行重建登录态；失效检测失败时给出明确错误，不静默降级成匿名。
 - 登录页用例显式 `storageState: undefined` 用 fresh context（SKILL.md §四）。
@@ -65,7 +65,7 @@ TEST_ENV=staging uv run pytest tests/ -m ui --base-url "$(web.base_url)"
 ## Checklist
 
 - [ ] baseURL / apiBaseURL 来自环境配置，用例无写死域名。
-- [ ] 账号按角色池化，凭据在 `project.local` / `.env.<env>`，仓库无明文。
+- [ ] 账号按角色池化，凭据在 `project.local.yaml` / `.env.<env>`，仓库无明文。
 - [ ] storageState 按环境 + 角色分文件，不跨环境复用，setup 幂等。
 - [ ] 能力门控 `e2e` / `write_ops` / `visual` 生效，缺失自动 skip。
 - [ ] 受保护环境只读/禁写，报告产物按环境隔离且不含敏感数据。

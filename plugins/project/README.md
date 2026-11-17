@@ -26,7 +26,7 @@ references（插件级共享标准）：
 
 - 项目模板库 `nexusops-project-scaffold`：Java 后端 DDD 五模块（Boot 4.1 + springdoc + Checkstyle 注释门）。
 - 收录库 `nexusops-template-library`：Dockerfile / compose / 部署脚本 / nginx / autotest 条目，可单独渲染。
-- 模板源解析：`--source` > 环境变量 > 项目 `project.local` 的 `REPO_*` > [references/scaffold-sources.yaml](references/scaffold-sources.yaml)。
+- 模板源解析：`--source` > 环境变量 > 项目 `project.local.yaml` 的 `REPO_*` > [references/scaffold-sources.yaml](references/scaffold-sources.yaml)。
 - 渲染 = 变量校验 + 路径/内容替换 + 残留占位符扫描 + 目标冲突检查 + 原子落盘；失败非零退出，不降级为凭记忆生成。
 - 收录条目靠 `.scaffold.json`（ref + 逐文件 hash）做 `diff` / `update`，只覆盖未改动文件。
 

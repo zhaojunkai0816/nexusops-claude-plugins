@@ -33,9 +33,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 1. **移除退役 MCP 条目**：读 `.mcp.json` / `.mcp.json.example`，删除 `mcpServers` 下的 `antd` / `docker` / `mysql` / `yuque` / `chrome-devtools`（antd/docker/mysql 已改 CLI 型；chrome-devtools 默认不启用、插件层不再注册 MCP；yuque 插件已删除，条目留着只会起无效进程）。**保留** `code-review-graph` 与其他自定义 server；JSON round-trip 校验失败还原不落盘。
 2. **CRG MCP command 去绝对路径**：`mcpServers.code-review-graph.command` 改为 `uvx`；本机 `.mcp.json` 若必须用绝对路径，保持本地不提交，`.mcp.json.example` 必须写 `uvx`。
-3. **旧机器私有配置 → `project.local`**：项目根 `workspace.local` / `workspace.example` / `workspace.local.example` 存在，或旧 `.claude/settings.local.json` 的 `env` 里有**我们约定的 KEY**（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）→ 逐行解析 `KEY=value`（JSON 用 python3 解析 `env`，只迁上述 KEY，别动用户自己的无关 env），合并进 `project.local`（已有 KEY 不覆盖，冲突列清单）；**旧版带组织前缀的生成 KEY 去前缀改名**（`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，并同步改生成物里的引用）；**`DOC_AUTHOR`（含带前缀变体）已废弃 → 从 `project.local` / `project.example` 删除并清理生成物引用**；工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留；删除 `workspace.*`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local`。
-4. **生成/刷新模板**：`project.example`（只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；`.gitignore` 排除 `project.local`、`.mcp.json`。
-5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` 机械改为 `project.local`，`workspace.example` 改为 `project.example`，`.claude/settings.local.json` 的 env 引用改为 `project.local`；绝对路径引用按「路径漂移」节改相对或 KEY。
+3. **旧机器私有配置 → `project.local.yaml`**：项目根旧 `workspace.local` / `workspace.example` / `workspace.local.example` / 旧 `project.local.yaml`（KEY=value），或旧 `.claude/settings.local.json` 的 `env` 里有**我们约定的 KEY**（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）→ 解析后合并进 `project.local.yaml` 的 `nexusops.env`（已有 KEY 不覆盖，冲突列清单）；**旧版带组织前缀的生成 KEY 去前缀改名**（`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，并同步改生成物里的引用）；**`DOC_AUTHOR`（含带前缀变体）已废弃 → 从 `project.local.yaml` / `project.example.yaml` 删除并清理生成物引用**；工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留；删除 `workspace.*` 与旧 `project.local.yaml`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local.yaml`。
+4. **生成/刷新模板与配置**：`project.example.yaml`（`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；项目若有旧 `.claude/nexusops-rules.yaml` / `.claude/ainmm-knowledge.yaml` → 分别迁移到 `project.yaml` 的 `nexusops.rules` / `nexusops.ainmm` 后删旧文件；`.gitignore` 排除 `project.local.yaml`、`.mcp.json`。
+5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local.yaml` 机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`，`.claude/settings.local.json` 的 env 引用改为 `project.local.yaml`；绝对路径引用按「路径漂移」节改相对或 KEY。
 6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；`--dry-run` 只看不动。
 
 ### 1. 扫现状（按 `--only` 指定类，未指定则全量；收集漂移证据）
@@ -99,7 +99,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **图谱已建**：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节（缺 → 该仓没 build，`register` 过≠建过图）。
 - **hook 已装**：每仓 `.git/hooks/post-commit` 存在且可执行。
 - **MCP 条目**：`.mcp.json` 有 `mcpServers.code-review-graph` 且 **command 是 `uvx`**（或本机绝对路径，强制迁移第 2 步会改前者；`.mcp.json.example` 必须写 `uvx`）；`.gitignore` 排除 `.mcp.json`。
-- **AGENTS.md「代码探索」段在位**：接入项目 AGENTS.md 应含该段（缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）；`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与实际仓清单一致（新仓入配置后 yaml 补行；仓外参考仓路径在 `project.local` 的 KEY）。**存量 rule 迁移**：`.claude/rules/code-exploration.md` 存在（旧版产物）→ 提议迁移——repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），用户确认后执行。
+- **AGENTS.md「代码探索」段在位**：接入项目 AGENTS.md 应含该段（缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）；`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与实际仓清单一致（新仓入配置后 yaml 补行；仓外参考仓路径在 `project.local.yaml` 的 KEY）。**存量 rule 迁移**：`.claude/rules/code-exploration.md` 存在（旧版产物）→ 提议迁移——repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），用户确认后执行。
 
 **修正动作**：注册/建图/hook 类漂移 → 按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；已就绪仓会全量重 build）；yaml/.mcp.json/example/AGENTS.md 段的补改 → **用户确认后落盘**（沿 rules 确认红线）；AGENTS.md 代码探索段与 yaml 速查机械同步可自动修（同 docs 落点对账待遇）；存量 `.claude/rules/code-exploration.md` 迁移确认后执行。
 
@@ -153,7 +153,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 - **栈运行时对账**：pom.xml / package.json / pyproject.toml / lock 文件的版本 ↔ 清单 §2（语言与工程栈）——新增栈、版本升级/降级 → 提议改对应行（用户确认后落盘）。
 - **依赖服务对账**：compose / deploy 文件新增或移除服务 ↔ 清单 §6（部署与数据库）→ 提议增删行；远端服务保持「远端」标注。
 - **插件 CLI 对账**：项目启用的 CLI 型插件/能力（mysql / docker / playwright-cli / antd / chrome-devtools / CRG）↔ 清单 §1；CRG 接入状态变化（新增/移除）→ 同步 §4（`uv`/`uvx` + `code-review-graph` + pyyaml）。安装命令与插件库根 `PREREQUISITES.md` 对应节对账，插件升级后命令变了 → 提议刷新。
-- **project.local KEY 对账**：`project.example` 的 KEY ↔ 清单 §0 的 KEY 索引 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进清单）。
+- **project.local.yaml KEY 对账**：`project.example.yaml` 的 KEY ↔ 清单 §0 的 KEY 索引 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进清单）。
 - **AGENTS.md 指针对账**：AGENTS.md「本地开发」段应有一行「环境预装与一键体检：见 `PREREQUISITES.md`」（缺 → 机械补）。
 - **旧项目补建**：项目有源码/外部依赖但无 `PREREQUISITES.md` → 按 `ainmm:ainmm-norms` 的 `references/context-template.md`「PREREQUISITES.md 骨架」节生成（同 initialize 2.8，按项目实际裁剪，用户确认后落盘）。
 - **修正**：只补缺失/改过时行，不整文件覆盖；清单不写机器私有值、不臆造版本。
@@ -185,7 +185,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ##### 路径漂移（跨 memory / docs / AGENTS.md）
 
-文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓外参考仓等机器私有信息 → 收口 `project.local`（KEY=value，gitignore；模板 `project.example`），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、project.local 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
+文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓外参考仓等机器私有信息 → 收口 `project.local.yaml`（KEY=value，gitignore；模板 `project.example.yaml`），正文改引 KEY。仓库外/环境专属路径不受限（`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、project.local.yaml 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
 
 #### B. 插件自带 reference 类（plugin-refs）
 
@@ -234,7 +234,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 列改动清单（改了/新建了/建议人工确认了哪些）+ 提示下一步：
 
 ```
-改了：强制迁移（删 MCP 条目 3 个 / CRG command 去绝对路径 / workspace.local 3 个 KEY 并入 project.local）、memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段、README 表格
+改了：强制迁移（删 MCP 条目 3 个 / CRG command 去绝对路径 / workspace.local 3 个 KEY 并入 project.local.yaml）、memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段、README 表格
 收敛：CLAUDE.md 已合并退役（独有内容并入 AGENTS.md/rules 后删除，如有）
 建议人工确认：.claude/rules/verification-gates.md 的 Gate3 命令可能过时（项目已换构建工具）/ 缺测试作用域（受影响集命令 + 全量触发条件）
 体检建议：官方 /doctor prompt-audit 一把审 AGENTS.md + .claude/rules/ + memory 的冗余与冲突；/context 的 Memory files 列表可核指令加载现状（AGENTS.md 与 rules 是否都在）
@@ -244,7 +244,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 自检（update 执行后）
 
-- [ ] 强制迁移（第 0 步）：退役 MCP 条目（antd/docker/mysql/yuque/chrome-devtools）已删、CRG command 已改 `uvx`、`workspace.local` 已并入 `project.local`、`.example` 模板与 `.gitignore` 已补；保留项已列清单。
+- [ ] 强制迁移（第 0 步）：退役 MCP 条目（antd/docker/mysql/yuque/chrome-devtools）已删、CRG command 已改 `uvx`、`workspace.local` 已并入 `project.local.yaml`、`.example` 模板与 `.gitignore` 已补；保留项已列清单。
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）；**verification-gates 测试作用域对账**：Gate3/Gate4 缺受影响集命令或全量触发条件时，列「建议人工确认」补（不自动改语义）。
@@ -257,7 +257,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 红线
 
-- **强制迁移是机械项，直接落盘并列清单**——MCP 条目移除、CRG command 去绝对路径、workspace.local → project.local、模板/.gitignore 补齐，不适用「rules 修改需确认」红线；改动前可 `--dry-run` 只看报告。
+- **强制迁移是机械项，直接落盘并列清单**——MCP 条目移除、CRG command 去绝对路径、workspace.local → project.local.yaml、模板/.gitignore 补齐，不适用「rules 修改需确认」红线；改动前可 `--dry-run` 只看报告。
 - **改项目 `.claude/rules/` 前必须用户确认**——可加新/移除过时/合并重复，但每项修改前与用户确认才落盘，不自动改、不臆造。rules 是项目自定真相源，update 只提议。
 - **不改插件 reference 的规范语义**——只修机械一致性（链接/表格/标注/体量提示）。语义漂移列清单让人工定。
 - **不改源码**——只维护上下文物料。

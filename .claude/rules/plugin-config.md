@@ -1,146 +1,65 @@
 # 插件配置规范
 
-> 插件可配置行为**全部项目级**，且**工具中立**：机器私有值统一放项目根 `project.local`（KEY=value，gitignore）+ `project.example`（入库模板）；MCP 放项目 `.mcp.json` / `.mcp.json.example`；复杂结构放工具名 YAML。**不建用户级自造配置文件**（`~/.claude/nexusops.*` 等），**不依赖某一家工具的 settings 注入**（`.claude/settings.local.json` / `.zcode` 只留给该工具自己的权限等设置）。都不用 frontmatter、不用 bash sed/awk 解析 YAML。
+> 插件可配置行为**全部项目级**、**工具中立**，统一收口到仓库根三文件：`project.yaml`（团队共享，入库）· `project.local.yaml`（机器私有，gitignore）· `project.example.yaml`（入库模板），顶层键统一 `nexusops:` 按消费方分节。**工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、CRG 的 `.claude/code-review-graph.yaml`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-unified-project-config-carrier.md`](../../docs/decisions/adr-20261117-unified-project-config-carrier.md)。
 
-## 一、载体选型（全部项目级、跨工具）
+## 一、载体选型（项目级、跨工具）
 
-| 场景 | 载体 | 解析方式 | 例子 |
-| --- | --- | --- | --- |
-| 机器私有值（绝对路径/账号/连接信息/凭据） | `project.local`（gitignore）+ `project.example`（入库模板） | 纯 `KEY=value`；bash `source` / Python 逐行解析 | `MYSQL_HOST` · `MYSQL_PASSWORD` · `REPO_<仓库名大写>` |
-| 团队共享的代码规范（无凭据/环境路径） | `.claude/<plugin>.yaml`（入 git）或 `.claude/settings.json` | Python pyyaml / 工具原生 | scoped css 的 `css_prefix` |
-| MCP 配置（项目级、按需启用） | `.mcp.json`（本地，gitignore）/ `.mcp.json.example`（入库模板） | Claude Code / ZCode 均原生支持 | `code-review-graph` serve（command 用 `uvx`） |
-| 仍自带 MCP/LSP 的插件凭据 | `plugin.json` `userConfig`（`sensitive: true` 进安全存储） | `${user_config.KEY}` / `CLAUDE_PLUGIN_OPTION_<KEY>` | 仅限插件确实自带 MCP/LSP server |
+| 场景 | 载体 | 解析方式 |
+| --- | --- | --- |
+| 团队共享配置（CLI 运行配置 / 规则豁免 / 插件开关 / 知识库索引） | `project.yaml`（入库） | 统一由 `nexusops-rules` CLI（Node + YAML 库）读 |
+| 机器私有值（CLI 绝对路径 / 仓库路径 / 本机开关覆盖） | `project.local.yaml`（gitignore） | 同上；深合并覆盖 `project.yaml` |
+| 模板 | `project.example.yaml`（入库） | 只放占位符 / 空值 |
+| MCP 配置（工具原生） | `.mcp.json` / `.mcp.json.example` | Claude Code / ZCode 原生，**不纳入统一** |
+| 工具自管配置 | 各工具自己的文件（CRG `.claude/code-review-graph.yaml`、数据库连接等） | 工具自己读，**不纳入统一** |
 
-- **全部项目级**：不写 `~/.claude/nexusops.*` 之类用户级自造配置；用户级只保留 Claude Code 官方 `~/.claude/settings.json`（它自己的设置），插件不依赖它读机器私有值。
-- **机器私有值唯一载体 = `project.local`**：纯 KEY=value，Claude Code / ZCode / Codex / 脚本都能直接读，**不依赖** `.claude/settings.local.json` 或 `.zcode` 的 env 注入。文件本体 gitignore，模板 `project.example` 入库。
-- **Claude Code 的 `.claude/settings.local.json` 只放 Claude 自己的权限/MCP 批准**，插件不得把它当作机器私有值载体；ZCode 用自己的 `.zcode` 设置页，同理。
-- **`.mcp.json` 不写绝对路径**：command 用标准命令（`uvx code-review-graph serve`），不写 wrapper、不写本机路径；GUI 应用 PATH 不包含 `~/.local/bin` 时，只改本机 `.mcp.json`（gitignore）为绝对路径，不提交。
-- **凭据只放 `project.local`**（gitignore）；仅插件自带 MCP/LSP 时用 `userConfig`（安全存储）。**禁**自造第二个配置文件、**禁**凭据进 git。
-- **复杂结构用 YAML**：项目根 `.claude/<plugin>.yaml`，文件名用工具名（`code-review-graph.yaml` / `react.yaml`），**不加 `nexusops-` 之类产品前缀**。
-- **禁用 frontmatter**（`.local.md` + `---`）。
+- **统一单文件**：我们自己的配置不再散在 `.claude/<plugin>.yaml` / `project.local`（KEY=value）/ 插件私有环境变量里——全部进 `project.yaml`（共享）与 `project.local.yaml`（机器私有）。
+- **顶层键 `nexusops` 固定**，分节键固定：`rules`（CLI 运行）/ `exemptions`（CLI docs check 与 repo-lint 共读）/ `ainmm`（知识库索引与保鲜）/ `env`（机器私有 KEY→value 展平，供 hook `eval`）。新增消费方按此模式扩展。
+- **不建用户级自造配置文件**：`~/.claude/nexusops.*` 等一律不建；用户级只留 Claude Code 官方 `~/.claude/settings.json`。
 
-## 二、`project.local`（机器私有，不进 git）
+## 二、`project.yaml`（团队共享，入库）
 
-### 文件格式
+- 纯 YAML、无 `---` 包裹；键名 snake_case（与既有 CLI 配置键一致）；数组深合并时**整体替换、不拼接**。
+- 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：`rules`（lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac）、`exemptions`（docs / repo_lint 两组，各自 tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）、`ainmm`（enabled / index / freshness.exclude）、`env`（机器私有 KEY→value）。
+- 规则豁免唯一载体：CLI `docs check` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。
 
-```bash
-# project.local —— 机器私有，gitignore；同目录 project.example 是入库模板
-MYSQL_HOST=127.0.0.1
-MYSQL_PORT=3306
-MYSQL_USER=<账号>
-MYSQL_PASSWORD=<密码>
-REPO_<仓库名大写>=/path/to/sibling-repo
-```
+## 三、`project.local.yaml`（机器私有）+ `project.example.yaml`（模板）
 
-- 本体 `project.local` 由 `.gitignore` 排除（`*.local` 或显式行）；模板 `project.example` 入库，只放 KEY + 空值/占位符。
-- 值含空格时用单/双引号；`#` 开头为注释。KEY 用语义化大写名，**不加组织/品牌前缀**（`DATABASE_URL` / `REPO_<仓库名大写>`）：`project.local` 是项目级单文件，不存在跨项目键名冲突。按服务/组件归属用限定词（`MYSQL_HOST`、`MYSQL_PASSWORD`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
+- `project.local.yaml` 与 `project.yaml` **同结构**，读取时**深合并覆盖**（local 优先）；缺文件 = 无覆盖，不报错。
+- `project.example.yaml` 入库、只放占位符 / 空值，**禁**真实凭据；`.gitignore` 排除 `project.local.yaml`，`project.yaml` / `project.example.yaml` 入库。
 
-### 脚本读取（工具中立）
+## 四、解析责任（硬约束）
 
-```bash
-ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"   # ZCode 也注入 CLAUDE_PROJECT_DIR
-ENV_FILE="$ROOT/project.local"
-if [[ -f "$ENV_FILE" ]]; then
-  set -a
-  . "$ENV_FILE" 2>/dev/null || true
-  set +a
-fi
-mysql_host="${MYSQL_HOST:-localhost}"
-[[ -z "${MYSQL_USER:-}" ]] && exit 0  # 缺失/空 → hook 静默退出
-```
-
-- 不假设任何工具把 `project.local` 注入 env——脚本自己 source；agent 也可在 Bash 里先 `source project.local` 再执行命令。
-- 缺失/空 → hook 静默 `exit 0`；工具脚本（agent 主动调）如实报错退出，不适用 hook 静默红线。
-
-## 三、`.mcp.json`（项目级，按需）
-
-### 文件格式
-
-```json
-{
-  "mcpServers": {
-    "code-review-graph": {
-      "command": "uvx",
-      "args": ["code-review-graph", "serve"],
-      "type": "stdio"
-    }
-  }
-}
-```
-
-- command 用标准命令（`uvx`），不写绝对路径、不写 wrapper；Claude Code 与 ZCode 都按 PATH 解析。
-- GUI 应用 PATH 不含 `~/.local/bin` 时，只改本机 `.mcp.json`（gitignore）为绝对路径，不提交。
-- `.mcp.json.example` 入库；`.mcp.json` 本地生成并 gitignore；新增 server 必须同步 example。
-
-## 四、YAML（复杂结构配置）
-
-### 文件格式（`.claude/<plugin>.yaml`，项目根，按需入库）
-
-```yaml
-enabled: true
-mode: multi
-workspace_root: /path/to/workspace
-repos:
-  - repo-a
-  - repo-b
-repo_root: /path/to/repo
-```
-
-- 纯 YAML，无 `---` 包裹；列表用多行格式。
-- 含凭据/环境路径 → gitignore；**代码规范类配置（如 `css_prefix`）随项目提交共享**。
-
-### 脚本读取（Python pyyaml）
-
-```bash
-CONFIG_FILE=".claude/<plugin>.yaml"
-[[ -f "$CONFIG_FILE" ]] || exit 0
-PARSED=$(python3 -c "
-import yaml, sys
-try:
-    c = yaml.safe_load(open('$CONFIG_FILE'))
-except Exception:
-    sys.exit(1)
-if not c or c.get('enabled') is not True:
-    sys.exit(1)
-print(c.get('enabled', False)); print(c.get('mode', ''))
-print(c.get('workspace_root', '') or ''); print(c.get('repo_root', '') or '')
-for r in (c.get('repos') or []): print(r)
-" 2>/dev/null) || exit 0
-```
-
-- **容错**：Python `try/except` 吞语法错 + `sys.exit(1)` → bash `|| exit 0` 静默退出。
+- **统一由 CLI 解析**：`nexusops-rules`（Node）读 `project.yaml` 并深合并 `project.local.yaml`。bash hook **不解析 YAML**（`source` 读不了、sed/awk 解析 YAML 是红线）——hook 退化为哑启动器调 CLI 拿决策；少数需在 shell 取值的场景用 `nexusops-rules env` 输出 `KEY=value` 供 `eval`。
+- **发现顺序**：从当前目录向上找 `project.yaml`（到 git 根 / 文件系统根为止）取首个命中；`project.local.yaml` 与 `project.yaml` 同目录。
+- **缺失语义**：`project.yaml` 缺失 → CLI 内置默认，不阻塞；分节 `enabled: false` / 缺失 → 该节静默跳过；YAML 语法错 → 工具脚本如实报，hook 调 CLI 失败静默 `exit 0`。
 
 ## 五、必备字段与失败处理（硬约束）
 
-- YAML 配置含 `enabled`：`true` 启用，缺省/`false` 脚本静默退出。
-- `project.local` / `.mcp.json` 由用户按需创建，缺失不阻塞；hook 读不到配置静默 `exit 0`。
-- YAML 语法错 → Python 异常被吞，静默 `exit 0`。
-- 凭据缺失 → hook 静默 `exit 0`；工具脚本如实报错并给排查方向。
-- **不报错、不弹 stderr、不阻塞 Claude**（hook）；工具脚本失败如实报。
+- 分节含 `enabled`：`true` 启用，缺省 / `false` 静默跳过。
+- `project.yaml` / `project.local.yaml` 由用户按需创建，缺失不阻塞；hook 读不到 → 静默 `exit 0`；工具脚本失败如实报并给排查方向。
+- 凭据只放 `project.local.yaml`（gitignore）或插件自带 MCP/LSP 的 `userConfig`（`sensitive: true` 进安全存储）；**禁**进 git、文档用占位符。
 
 ## 六、前置依赖
 
-- `project.local`：bash 内置 `source`，无外部依赖。
-- YAML：`python3` + `pyyaml`（`pip install pyyaml`），README 注明。
+- 解析：`nexusops-rules` CLI（Node ≥ 24），无额外依赖。
+- 迁移期兼容：尚未迁移的插件在改造前仍读旧载体（`.claude/<tool>.yaml` / `project.local`），新插件一律按本规范；迁移路径见 ADR。
 
 ## 红线
 
 - **禁**用户级自造配置文件（`~/.claude/nexusops.*` 等）；用户级只用官方 settings。
-- **禁**插件依赖某一家工具的 settings 注入（`.claude/settings.local.json` / `.zcode`）读机器私有值——统一走 `project.local`。
-- **禁**凭据进插件 git 仓库或项目 tracked 文件（放 `project.local`，gitignore；占位符写文档）。
-- **禁**复杂配置用 bash sed/awk 解析 YAML（用 Python pyyaml）。
+- **禁**插件依赖某一家工具的 settings 注入（`.claude/settings.local.json` / `.zcode`）读配置——统一走 `project.yaml` / `project.local.yaml`。
+- **禁**凭据进插件 git 仓库或项目 tracked 文件（放 `project.local.yaml`，gitignore；占位符写文档）。
+- **禁**bash hook 解析 YAML（`source` / sed / awk）——统一交 CLI，shell 取值走 `nexusops-rules env`。
 - **禁**配置用 frontmatter（`.local.md` + `---`）。
-- **禁**含凭据/环境路径的配置进 git；**代码规范类配置**随项目提交共享。
-- **禁**committed `.mcp.json` 写绝对路径/明文 token（用标准命令 `uvx` + `project.local`）。
-- **禁**脚本因配置缺失/格式错报错或阻塞 Claude（hook 静默 `exit 0`；标准缺失在 lint 层 fail-closed 提示）。
+- **禁**committed `.mcp.json` / 配置模板写绝对路径/明文 token（用标准命令 `uvx` + `project.local.yaml`）。
+- **禁**脚本因配置缺失/格式错报错或阻塞 Claude（hook 静默 `exit 0`；工具脚本如实报）。
 
 ## Checklist（写可配置插件时）
 
-- [ ] 全部项目级且工具中立：机器私有 `project.local`、MCP `.mcp.json(.example)`、复杂结构工具名 YAML。
-- [ ] 机器私有值只放 `project.local`；模板 `project.example` 入库，本体 gitignore。
-- [ ] 脚本自己 `source project.local`，不假设 Claude/ZCode 注入 env；`.mcp.json` 用标准命令，不写绝对路径。
-- [ ] Claude `.claude/settings.local.json` 只放 Claude 自己的权限/MCP 批准，不作插件依赖。
-- [ ] 凭据只放 `project.local`（或自带 MCP/LSP 的 `userConfig`），不进 git、文档占位符。
-- [ ] `.gitignore` 排除 `project.local`、`.mcp.json`、含凭据的 YAML；代码规范类配置提交共享。
-- [ ] YAML 含 `enabled`，缺省/`false` 静默退出；Python 解析 `try/except` 容错。
-- [ ] README 写清载体格式 + 字段语义 + 依赖（pyyaml）。
+- [ ] 自己的配置进 `project.yaml`（共享）/ `project.local.yaml`（机器私有），顶层 `nexusops:` 分节。
+- [ ] 模板 `project.example.yaml` 入库只放占位符；`.gitignore` 排除 `project.local.yaml`。
+- [ ] 解析交 `nexusops-rules` CLI；hook 不 `source` / 不 sed 解析 YAML；shell 取值用 `nexusops-rules env`。
+- [ ] 规则豁免进 `nexusops.exemptions`，CLI 与 repo-lint 共读同一份，无硬编码。
+- [ ] MCP / CRG / 数据库等工具原生载体不纳入统一，保持各自文件。
+- [ ] 分节含 `enabled`，缺省 / `false` 静默跳过；缺失不阻塞。
+- [ ] README 写清载体格式 + 字段语义 + 依赖（nexusops-rules CLI）。

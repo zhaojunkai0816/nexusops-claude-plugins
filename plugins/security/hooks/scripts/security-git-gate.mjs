@@ -152,7 +152,7 @@ if (red.length > 0) {
   if (credentialHits.length > 0) summary.push(`命中 ${credentialHits.length} 处确定性高危凭据`)
   const fixes = []
   if (pushHits.length > 0) fixes.push('受保护分支改走合并请求')
-  if (credentialHits.length > 0) fixes.push('移除真实凭据改从 project.local / 环境变量注入，已入库历史另行轮换')
+  if (credentialHits.length > 0) fixes.push('移除真实凭据改从 project.local.yaml / 环境变量注入，已入库历史另行轮换')
   deny(
     `security Git 门禁：${scope} 被拦截——${summary.join('；')}：\n${lines}\n` +
       `修复：${fixes.join('；')}。`,

@@ -46,7 +46,7 @@
 
 - 插件提供的是「连某工具/服务读写」的能力（MySQL/Docker/浏览器/组件知识）→ **skill 指令直接调标准 CLI，不写包装脚本**（`mysql` / `docker` / `curl` / `antd` / `chrome-devtools` AI 本来就会用），**不注册常驻 MCP server**。
 - **前置检查（硬约束）**：skill 运行前先 `command -v <tool>`；缺失就把安装命令给用户（集中登记在根 `PREREQUISITES.md`），不静默跳过、不伪造结果。
-- **零常驻进程**：agent 经 Bash 按需调用；连接信息从项目 `project.local` 读，不进仓库。
+- **零常驻进程**：agent 经 Bash 按需调用；连接信息从项目 `project.local.yaml` 读，不进仓库。
 - **MCP 例外只有项目级 opt-in**：CRG 图谱读取端经项目 `.mcp.json` 按需配置（`.mcp.json.example` 用标准命令 `uvx`，不写绝对路径）；**禁**插件级 `.mcp.json` / `plugin.json` `mcpServers` 给每个会话强拉常驻进程。
 - 需要 MCP 形态的用户按上游文档自行在项目 `.mcp.json` 配置，插件 README 指路，不代配。
 
@@ -71,8 +71,8 @@
 
 ## 四、配置与凭据分离
 
-- **全部项目级**：团队共享 `.claude/settings.json`（`enabledPlugins`/`permissions.allow`）；机器私有 `project.local`（gitignore，模板 `project.example` 入库）；MCP `.mcp.json` / `.mcp.json.example`；复杂结构 `.claude/<plugin>.yaml`（工具名）。**禁**用户级自造配置文件。
-- 凭据只放项目 `project.local`（gitignore）或 `userConfig`（仅插件自带 MCP/LSP 时，`sensitive: true` 进安全存储）；**禁**进插件仓库、**禁**落 tracked 项目文件。
+- **全部项目级**：团队共享 `.claude/settings.json`（`enabledPlugins`/`permissions.allow`，工具自己的权限）；我们自己的配置统一进仓库根 `project.yaml`（共享，入库）/ `project.local.yaml`（机器私有，gitignore）/ `project.example.yaml`（模板），顶层键 `nexusops` 分节。MCP `.mcp.json` / `.mcp.json.example` 与 CRG 等工具原生载体不纳入统一。**禁**用户级自造配置文件。
+- 凭据只放项目 `project.local.yaml`（gitignore）或 `userConfig`（仅插件自带 MCP/LSP 时，`sensitive: true` 进安全存储）；**禁**进插件仓库、**禁**落 tracked 项目文件。
 - 文档一律占位符，**禁**真实凭据值。
 - 配置载体格式与解析全文见 rule `plugin-config.md`（真相源）：hook 配置缺失 / `enabled: false` / 语法错 → 静默退出；工具脚本如实报错。
 
@@ -97,8 +97,8 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 
 - **禁**插件代码/文档/待续清单写真实凭据值（占位符代替）。
 - **禁**插件自带常驻 MCP server（插件级 `.mcp.json` / `plugin.json` `mcpServers`）——每个会话一个子进程会拖垮机器；工具能力一律 CLI 型（skill + `scripts/`）。唯一例外：CRG 图谱读取端，经项目 `.mcp.json` 按需 opt-in。
-- **禁**用户级自造配置文件（`~/.claude/nexusops.*` 等）；机器私有值与凭据都只放项目 `project.local`（gitignore）。
-- **禁**committed `.mcp.json` / 配置模板写绝对路径或明文凭据（用标准命令 + `project.local`）。
+- **禁**用户级自造配置文件（`~/.claude/nexusops.*` 等）；机器私有值与凭据都只放项目 `project.local.yaml`（gitignore）。
+- **禁**committed `.mcp.json` / 配置模板写绝对路径或明文凭据（用标准命令 + `project.local.yaml`）。
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；唯一例外 `ainmm`（跨项目观测采集）。
@@ -127,7 +127,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] lint 规则档位：确定性标准一律 **B 拦截**；W 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
-- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放 `project.local`、文档占位符；配置缺失/disabled 静默退出。
+- [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默 exit 0；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放 `project.local.yaml`、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。

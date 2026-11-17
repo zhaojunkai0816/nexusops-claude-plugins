@@ -139,26 +139,39 @@ def _parse_key_value(raw: str, flag: str) -> tuple[str, str]:
 
 
 def _read_project_local(start: Path) -> dict[str, str]:
-    """从当前目录向上找 project.local，按 KEY=value 读取（不执行 shell）。"""
-    values: dict[str, str] = {}
+    """从当前目录向上找机器私有配置：优先 project.local.yaml 的 nexusops.env，回退旧 project.local（KEY=value）。"""
     for base in [start, *start.parents]:
-        candidate = base / "project.local"
-        if not candidate.is_file():
-            continue
-        try:
-            for line in candidate.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                key, value = line.split("=", 1)
-                value = value.strip()
-                if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                    value = value[1:-1]
-                values[key.strip()] = value
-        except OSError:
-            pass
-        break
-    return values
+        yaml_candidate = base / "project.local.yaml"
+        if yaml_candidate.is_file():
+            try:
+                data = yaml.safe_load(yaml_candidate.read_text(encoding="utf-8"))
+            except (OSError, yaml.YAMLError):
+                return {}
+            env = (data.get("nexusops") or {}).get("env") if isinstance(data, dict) else None
+            if not isinstance(env, dict):
+                return {}
+            return {
+                str(key): str(value)
+                for key, value in env.items()
+                if isinstance(value, (str, int, float, bool))
+            }
+        legacy = base / "project.local"
+        if legacy.is_file():
+            values: dict[str, str] = {}
+            try:
+                for line in legacy.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#") or "=" not in line:
+                        continue
+                    key, value = line.split("=", 1)
+                    value = value.strip()
+                    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                        value = value[1:-1]
+                    values[key.strip()] = value
+            except OSError:
+                pass
+            return values
+    return {}
 
 
 def _load_yaml(path: Path) -> dict:
@@ -209,7 +222,7 @@ def _resolve_source(explicit: str | None, ref: str | None, sha256: str | None,
                     kind: str = "any", cwd: Path | None = None) -> tuple[Path, dict]:
     """解析模板源，返回 (模板根目录, source_meta)。
 
-    优先级：--source > 环境变量 > project.local 的 REPO_* > 插件 sources 配置。
+    优先级：--source > 环境变量 > project.local.yaml 的 REPO_* > 插件 sources 配置。
     """
     cwd = cwd or Path.cwd()
     meta: dict = {"path": "", "ref": ref or "", "sha256": sha256 or "", "url": ""}
@@ -240,7 +253,7 @@ def _resolve_source(explicit: str | None, ref: str | None, sha256: str | None,
             meta["sha256"] = meta["sha256"] or str(entry.get("sha256") or "")
     if not raw:
         raise ScaffoldError(
-            "未找到模板源。用 --source 指定模板仓路径，或在项目 project.local 配 "
+            "未找到模板源。用 --source 指定模板仓路径，或在项目 project.local.yaml 配 "
             "REPO_NEXUSOPS_PROJECT_SCAFFOLD / REPO_NEXUSOPS_TEMPLATE_LIBRARY；"
             "插件 sources 配置见 plugins/project/references/scaffold-sources.yaml",
             3,

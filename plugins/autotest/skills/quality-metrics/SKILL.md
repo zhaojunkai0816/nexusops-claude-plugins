@@ -44,7 +44,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"   # 必须�
 **已装探测（审查/补测开始时跑一次）**：
 
 ```bash
-[[ -f project.local ]] && { set -a; . ./project.local; set +a; }   # 项目级 QUALITY_TOOLS_DIR 收口
+[[ -f project.local.yaml ]] && { set -a; . ./project.local.yaml; set +a; }   # 项目级 QUALITY_TOOLS_DIR 收口
 nexusops-rules metrics doctor   # 三库 + mutator/crapper 同级 + .metrics/ 忽略，一次报告（需 CLI ≥ 0.11.0）
 nexusops-rules metrics gate     # 质量硬门：读 .metrics/ 快照按阈值判定（需 CLI ≥ 2.2.0）
 ```

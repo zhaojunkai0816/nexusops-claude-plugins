@@ -128,7 +128,7 @@ docs/<dir>/
 ## 8. 保鲜与废弃
 
 - **废弃不删除**：知识文档过期 → 文头状态改 `deprecated`（或注明被哪篇取代），**不删**——过期知识比没知识更害人，标出来让 AI 知道它已失效；删除只发生在确无历史价值时（人工决定）。
-- **漂移检测（保鲜协议工具端）**：`nexusops-rules docs drift`（独立 CLI ≥ 0.14.0）读各文档 `source_files` + `anchor_commit` 做两级比对（直接命中 + 图谱波及弱信号；比对机制、出参与退出码以 `nexusops-rules explain` 与 CLI 仓协议文档为准）。`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中 → 提示人工复核，确认态保护照旧、不自动改写。调用（项目根执行）：`nexusops-rules docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]`；vendor 快照/第三方资料目录用 `--exclude` 跳过，项目级默认排除配 `.claude/ainmm-knowledge.yaml` 的 `freshness.exclude`（`enabled: true` 时生效）。
+- **漂移检测（保鲜协议工具端）**：`nexusops-rules docs drift`（独立 CLI ≥ 0.14.0）读各文档 `source_files` + `anchor_commit` 做两级比对（直接命中 + 图谱波及弱信号；比对机制、出参与退出码以 `nexusops-rules explain` 与 CLI 仓协议文档为准）。`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中 → 提示人工复核，确认态保护照旧、不自动改写。调用（项目根执行）：`nexusops-rules docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]`；vendor 快照/第三方资料目录用 `--exclude` 跳过，项目级默认排除配 `project.yaml` 的 `nexusops.ainmm.freshness.exclude`（`enabled: true` 时生效）。
 - **时效对账**（`/ainmm:update` 执行）：知识地图 ↔ 实际目录一致性；frontmatter `confirmed` 日期久远且关联代码近期大改的文档 → 提示人工复核，不自动改写；文头元数据行缺失/不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示（判定清单见 `ainmm:update` 入口 skill 本体「docs」节）。
 - **下沉与上浮**：某类知识 ≥3 次被引用/踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）；AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
 - **技术债台账**：按第 9 节对账——复审到期、偿还证据、代码标记 ↔ 索引行 ↔ 详情文件一对一。
@@ -198,9 +198,9 @@ docs/<dir>/
 - 项目近期有架构评审 / 质量度量产出而台账长期未动 → 提示同步捕获。
 - 台账指向的代码位置已不存在（文件删/模块退役）→ 先核债务是否已随重构消失，消失即删详情文件与索引行。
 
-## 10. 生成计划（`.claude/ainmm-knowledge.yaml`，项目级随 git 共享）
+## 10. 生成计划（`project.yaml` 的 `nexusops.ainmm`，项目级随 git 共享）
 
-知识生成类动作（initialize bootstrap 产卡、`/ainmm:knowledge`、update 提议补卡）开工前先读本配置**对齐生成方向**——声明式引导，不靠会话口头问。载体与解析按 `plugin-config` 规范：文件名用工具名 `.claude/ainmm-knowledge.yaml`（不加产品前缀）；`enabled: true` 才生效，缺省/false 静默跳过；Python pyyaml `try/except` 容错，语法错等同缺失；本配置默认只放生成意向（可入库团队共享），**含凭据/环境路径则 gitignore**。**改配置后需重新触发生成才生效**。
+知识生成类动作（initialize bootstrap 产卡、`/ainmm:knowledge`、update 提议补卡）开工前先读本配置**对齐生成方向**——声明式引导，不靠会话口头问。载体与解析按 `plugin-config` 规范：配置收口项目根 `project.yaml` 的 `nexusops.ainmm` 分节（顶层键 `nexusops`，不加产品前缀）；`enabled: true` 才生效，缺省/false 静默跳过；Python pyyaml `try/except` 容错，语法错等同缺失；本配置默认只放生成意向（可入库团队共享），**含凭据/环境路径则 gitignore**。**改配置后需重新触发生成才生效**。
 
 | 字段 | 语义 |
 | --- | --- |
