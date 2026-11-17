@@ -9,7 +9,7 @@ paths:
 # java-error-handling —— 错误响应与异常体系
 
 > 本 skill 讲**错误怎么从业务代码流到前端**：两层机制、统一响应体、异常三分层、错误码分段、全局异常处理器，以及异常部署位置错了一层就没人接的坑。
-> **基建类名约定**：下文 `ApiResult`/`ResultCode`/`CommonResultCode`/`BizException`/`SystemException`/`ParameterException`/`GlobalExceptionHandler` 等为 nexusops base 库的类名，其他项目按等价基建替换——agent 运行时 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认；项目没有等价基建时按 [`references/error-infrastructure.md`](references/error-infrastructure.md) 模板自建后全项目统一复用。
+> **基建类名约定**：下文 `ApiResult`/`ResultCode`/`CommonResultCode`/`BizException`/`SystemException`/`ParameterException`/`GlobalExceptionHandler` 等为团队 base 库的类名，其他项目按等价基建替换——agent 运行时 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认；项目没有等价基建时按 [`references/error-infrastructure.md`](references/error-infrastructure.md) 模板自建后全项目统一复用。
 > 关联：REST 契约层（资源建模/方法语义/分页）见 `java:java-api-design`；校验注解怎么标见 `java:java-validation`（校验失败→400 的转换在本 skill）；异常怎么打日志见 `java:java-logging`；防护拦截类错误码（幂等/限流/熔断，皆业务级 200）见 `java:java-concurrency-guard`；通用踩坑见 java-coding-style 的 references/java-pitfalls。
 
 ## 一、两层机制：HTTP 状态码 vs 响应体 code（核心设计决策）
@@ -176,7 +176,7 @@ while (t != null) {
 - [ ] 该失败是业务级（200+code）还是通信/系统级（4xx/5xx）已判定，不混用
 - [ ] 错误码落在对应域的枚举与分段/子段，文案与码绑定在枚举里定义一次；多域应用按域拆枚举，未用单枚举收编全应用（拆多枚举时全量唯一性测试在）
 - [ ] 共享码表注释只有契约信息（无 story/ADR/领域内部决策）；内部技术分诊码未混入 API 码表；未预占未落地功能码值
-- [ ] 业务代码抛项目异常体系，不裸抛 RuntimeException、不手写 return fail、不 catch 转_FAIL
+- [ ] 业务代码抛项目异常体系，不裸抛 RuntimeException、不手写 return fail、不 catch 转 fail
 - [ ] 需要前端分支的错误有专用码，没拿兜底码长期糊弄
 - [ ] 新通信/系统级异常已加 @ExceptionHandler，落点 HTTP 码语义对
 - [ ] 过滤器/异步任务里的可失败逻辑已就地处理（抛了没人接的都处理了）

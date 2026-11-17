@@ -35,7 +35,7 @@ user-invocable: false
 ## 工作流
 
 1. **定义流动对象与范围**：什么在流动（请求/事件/数据/状态）？起点、终点、成功判据？一条链路一个范围。
-2. **收集证据**：入口 handler、路由、client、消息生产/消费、job、DB 读写、外部集成、trace、测试。项目已建 CRG 图谱时先用 `code-review-graph:code-review-graph` 的 `get_flow_tool` / `list_flows_tool` / `query_graph_tool`（显式 `repo_root`、`detail_level="minimal"`）。
+2. **收集证据**：入口 handler、路由、client、消息生产/消费、job、DB 读写、外部集成、trace、测试。项目已建 CRG 图谱时先用图谱，探索协议按 `code-review-graph:code-review-graph` 执行。
 3. **画已确认路径**：节点/边带稳定 ID；边标 `sync/async`、协议、关系类型。
 4. **补失败与边界**：超时、重试、补偿、幂等、死信、回滚、权限拒绝——有证据才画，没证据标 unknown。
 5. **标所有权与敏感度**：谁拥有每一步的数据？跨信任/租户/网络边界在哪？敏感数据在哪出现、是否落盘/外发？
@@ -54,12 +54,17 @@ user-invocable: false
 | 状态迁移 | 状态、事件、守卫条件、副作用、非法转换 |
 | 用户旅程 | 用户步骤 → 前端路由 → API → 后端行为；UI 证据与后端证据分开 |
 
+按流动种类加载对应配方，做哪类读哪份，不必全读：
+
+- 业务动作 / 用户旅程 → [references/business-flow-recipes.md](references/business-flow-recipes.md)
+- 服务调用 / 事件消息 → [references/service-call-recipes.md](references/service-call-recipes.md)
+- 数据流 / 血缘 → [references/data-flow-recipes.md](references/data-flow-recipes.md)
+
 ## 规则
 
 - **同步/异步不明写 unknown**，不猜。
 - **边只写载荷与关系**，不写长句。
-- **UI 步骤单独画**：表单/页面证据不能直接连到「持久化」「发送」「扣款」；缺后端证据时把 UI 提交步骤与未知持久化/投递分开。
-- **fixture/测试步骤不等于生产链路**：测试步骤用 `Test step:` 标注，不画成生产动作。
+- **UI / fixture / 测试证据不冒充生产行为**：判定与标注细则见共享门 architecture-contract.md「图表确定性」节（已随加载门装载）；缺后端证据的步骤画 unknown，不接业务完成态标签。
 - **失败路径有证据才画**；正文说未知的失败分支，图里标 unknown，不补 happy path。
 - **敏感数据**：标出 PII/凭据/支付数据经过的节点与边；不确定时列为验证任务。
 - **一张图一条链路**；跨链路对照另出索引或汇总图。

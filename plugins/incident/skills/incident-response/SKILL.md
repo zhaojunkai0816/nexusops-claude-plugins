@@ -24,6 +24,8 @@ user-invocable: false
 | **SEV3** | 轻微影响，有绕过方案 | 2 小时 | 正常排期处理 |
 | **SEV4** | 几乎无影响（外观/边缘 case） | 下个工作日 | 记录待办 |
 
+此表是行业惯例基线；项目已有自己的事故分级体系时以项目为准，本表只作缺省档位与时限参照。
+
 **postmortem 触发**：SEV1/SEV2、客 visible 中断 >15 分钟、数据丢失/安全事件、险些酿成大祸的 near-miss、新失败模式。
 
 ## 二、响应流程（SEV1/SEV2）
@@ -43,7 +45,7 @@ user-invocable: false
 
 ## 三、runbook（服务应急手册）
 
-为每个核心服务写 9 段式 runbook，模板与判例见 [runbook-template.md](references/runbook-template.md)：
+为每个核心服务写 9 段式 runbook——新建或更新 runbook 时必读 [runbook-template.md](references/runbook-template.md)（模板与判例），事故进行中只做响应、不写手册时不加载：
 
 ```
 1. 概览与影响面（owner/值班群/告警入口）
@@ -61,7 +63,7 @@ user-invocable: false
 
 ## 四、postmortem（复盘）
 
-Blameless 原则 + 完整模板 + 快速版（SEV3 用）见 [postmortem-template.md](references/postmortem-template.md)。骨架：
+进入 postmortem 撰写时按档位必读 [postmortem-template.md](references/postmortem-template.md)（blameless 原则 + 完整模板 + SEV3 快速版）；事故未平息、仍在响应阶段不加载。骨架：
 
 - **摘要**：影响面（用户数/时长/资损）+ 根因一句话 + 解决方式一句话
 - **时间线**：从触发事件到恢复，每条带时间戳（UTC）——含检测时长/响应时长/恢复时长三指标
@@ -71,7 +73,7 @@ Blameless 原则 + 完整模板 + 快速版（SEV3 用）见 [postmortem-templat
 
 ## 五、行动项沉淀（闭环，衔接 ainmm）
 
-复盘的终点不是文档，是规则更新（落点文件**存在则先读再追加防重复；不存在则跳过沉淀，并在报告里提示用户先跑 `/ainmm:initialize`——不擅自新建项目结构**）：
+复盘的终点不是文档，是规则更新。**逐条路由核对载体前提**：目标文件存在则先读再追加防重复，不存在则跳过该条沉淀，并在报告里提示用户先跑 `/ainmm:initialize`——不擅自新建项目结构：
 
 - 模式类教训（「全量刷缓存会打挂下游」）→ 沉淀进项目 `.claude/rules/known-bad-patterns.md`（`/ainmm:initialize` 体系），下次 AI 写代码自动避坑
 - 长期记忆类（「备份窗口 02:00-03:00 有锁竞争」）→ 项目 `MEMORY.md`
@@ -80,7 +82,7 @@ Blameless 原则 + 完整模板 + 快速版（SEV3 用）见 [postmortem-templat
 
 ## 六、on-call 交接
 
-交接模板见 [oncall-handoff.md](references/oncall-handoff.md)：在途事故 / 进行中调查（含下一步）/ 本班次解决项 / 近期变更 / 已知 workaround——**进行中的调查不交接 = 从头查一遍**。
+值班交接时必读 [oncall-handoff.md](references/oncall-handoff.md)（交接模板）；本班次无交接动作不加载。要点：在途事故 / 进行中调查（含下一步）/ 本班次解决项 / 近期变更 / 已知 workaround——**进行中的调查不交接 = 从头查一遍**。
 
 ## 七、验证清单
 

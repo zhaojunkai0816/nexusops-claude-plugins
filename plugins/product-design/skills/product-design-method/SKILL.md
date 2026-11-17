@@ -1,6 +1,6 @@
 ---
 name: product-design-method
-description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当用户要「需求拆解、产品设计、写 spec、用户故事、验收标准 AC、优先级排序、story 拆分、需求文档放哪、产品视角 vs 技术视角」，或提到产品设计方法论、需求生命周期、epic-feature-story 时使用。 不要用于：单个 PM 动作实操（脑暴查 product-design:pm-brainstorm、写 epic 查 pm-prd、拆 story 查 pm-story-split、排序查 pm-prioritize）、技术方案设计。
+description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当用户要「需求拆解、产品设计、写 spec、用户故事、验收标准 AC、优先级排序、story 拆分、需求文档放哪、产品视角 vs 技术视角」，或提到产品设计方法论、需求生命周期、epic-feature-story 时使用。 不要用于：单个 PM 动作实操（脑暴查 product-design:pm-brainstorm、写 epic 查 product-design:pm-prd、拆 story 查 product-design:pm-story-split、排序查 product-design:pm-prioritize）、技术方案设计。
 user-invocable: false
 ---
 
@@ -8,14 +8,16 @@ user-invocable: false
 
 本 skill 只给**方法论与流程**，规则细节（文档体系/判例）在同插件的 references，自包含、不读项目本地文件、不凭记忆。
 
-## 一、需求优先级决策
+## 一、决策入口（什么需求进哪条链）
 
-基于三维度拍板：
-- **业务价值**：影响面、收益、战略对齐
-- **紧迫度**：依赖 blocking、时间窗口
-- **依赖关系**：前置需求、并行冲突
+按需求成熟度路由（与 §四 分流口诀、§六 工作流衔接），决策输出一律带理由（做/不做/先做/后做）：
 
-决策输出：做/不做/先做/后做 + 理由。
+- **还在脑暴、方案飘忽未确认** → `product-design:pm-brainstorm` 产创意清单入 `backlog/`，不提前结构化
+- **已有需求池要排序取舍 / 规划 Sprint** → `product-design:pm-prioritize`（排序入 `backlog/`，不入 requirements story）
+- **讨论清楚、可写成产品规格** → `requirements/`：`product-design:pm-prd` 建 epic `_index.md` → `product-design:pm-story-split` 拆 story；story 进入技术设计时补 `spec/`（边界见 §五）
+- **跨多个 epic/feature 的系统架构与 HLD** → `architecture/`
+
+单个 PM 动作实操直接调对应 pm-* skill；本 skill 管方法论、边界判据与独立质检。
 
 ## 二、产品视角 spec 产出（核心）
 
@@ -58,14 +60,14 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 
 ## 六、产出工作流（pm- 系列 skill）
 
-四件事各对应一个 skill，按需求成熟度顺序走（详见 references/requirements-lifecycle.md §九，模板在各 skill 内）：
+四件事各对应一个 skill，按需求成熟度顺序走（详见 references/requirements-lifecycle.md §九，模板在各 skill 内）。本节是 pm-* 家族编排与分工明细的唯一持有处，各 pm-* skill 只一句互指、不重复编排明细：
 
-- `/pm-brainstorm` —— 产创意清单（上游脑暴，**入 backlog/，不入 requirements/**）。
-- `/pm-prd` —— 写 **epic `_index.md`**（epic 概述 + 各 feature 描述 + 实现顺序 + 状态）。每个 feature 模块对应一个 `feature-<name>/` 子文件夹（不建 feature 索引）。
-- `/pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`；字段约束取值留 story 字段约束表。
-- `/pm-prioritize` —— 对 backlog 排优先级、规划 Sprint（排序结果入 backlog，不入 requirements story）。
+- `/product-design:pm-brainstorm` —— 产创意清单（上游脑暴，**入 backlog/，不入 requirements/**）。
+- `/product-design:pm-prd` —— 写 **epic `_index.md`**（epic 概述 + 各 feature 描述 + 实现顺序 + 状态）。每个 feature 模块对应一个 `feature-<name>/` 子文件夹（不建 feature 索引）。
+- `/product-design:pm-story-split` —— 对每个 feature，在 `feature-<name>/` 下拆 `story-*.md`（纵向切片 + INVEST）。**story 只写功能与约束值**，字段呈现 / 交互细节另入 `spec/`；字段约束取值留 story 字段约束表。
+- `/product-design:pm-prioritize` —— 对 backlog 排优先级、规划 Sprint（排序结果入 backlog，不入 requirements story）。
 
-> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/pm-prd` + `/pm-story-split`；story 进入技术设计时补 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`（每 story 必产），同 feature 多 story 共享非平凡呈现/交互/契约设计时另建同目录 `_baseline.md` 共享基线；还在 `backlog` 孵化的需求不必提前结构化。
+> 需求**讨论清楚、可写成产品规格**时，进入 `requirements/` 走 `/product-design:pm-prd` + `/product-design:pm-story-split`；story 进入技术设计时补 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`（每 story 必产），同 feature 多 story 共享非平凡呈现/交互/契约设计时另建同目录 `_baseline.md` 共享基线；还在 `backlog` 孵化的需求不必提前结构化。
 
 ## 规则来源（同插件 reference，非项目本地文件）
 

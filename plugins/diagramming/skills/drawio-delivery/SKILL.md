@@ -22,11 +22,15 @@ Draw.io 是**交付格式**，不是建模方法。只有用户明确要可编�
 
 ## 工作流
 
+输入→输出——**输入**：用户明确的可编辑交付要求 + 已有图模型（节点/边/关系/置信度）；**输出**：`<view>.drawio` 落盘文件 + `<view>.summary.md` 摘要（可选导出方式见 [../../references/delivery-recipes.md](../../references/delivery-recipes.md)）。
+
 1. **确定范围**：哪些节点/边进入 Draw.io，受众是谁，是否需要泳道/分区。
 2. **从模型映射**：节点 ID、标签、关系类型、置信度保持一致；推断关系用虚线并在图例说明。
 3. **选择交付方式**：
    - 有本地 Draw.io MCP：按其工具创建/更新 `.drawio` 文件。
    - 没有 MCP：交付 `.drawio` 源文件（或改用 DOT/Mermaid 导出），说明可手动打开编辑。
+   - Draw.io 路径走不通且用户接受替代：按规模回退 `diagramming:mermaid-diagrams`（小图）/ `diagramming:graphviz-diagrams`（稠密图），摘要写明未产 `.drawio` 及原因。
+   - 用户其实没明确要可编辑格式：不硬造 `.drawio`，回 `diagramming:diagram-format-selection` 重选。
 4. **落盘**：`.drawio` 文件写入项目文档目录或调用方指定位置，回复引用路径，不内联 XML。
 5. **同步说明**：旁边放一份 Markdown 摘要（范围、图例、证据强度、未知项、与源模型的对应关系）。
 

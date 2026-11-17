@@ -36,14 +36,14 @@ src/
 
 - **组件库先选型**：项目已定 antd / MUI / shadcn/ui 等按既有；**未确定 → shadcn/ui**。**禁止手搓基础控件**（按钮/输入框/下拉/弹窗/表格/Toast/日期选择），库缺组件先用 Radix primitives 组合，仍缺再自研并在注释记录理由；组件库只选一套，不混用。
 - **表单**：受控/非受控选择、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）。组件库的表单 API（如 antd Form / react-hook-form）按项目既有用法。
-- **表格**：列宽/固定列/横滚的取舍按项目表格组件（若有）既有模式——Grep 项目现有列表页怎么写列宽、固定列，照办。不假设项目用某表格库。
+- **表格**：列宽/固定列/横滚的取舍照项目现有列表页的既有写法办，不假设项目用某表格库。
 - **弹窗/抽屉**：打开/关闭状态、数据回填、未保存离开二次确认。**二次确认/破坏性操作/离开拦截一律用组件库 Dialog/AlertDialog**（shadcn `AlertDialog`；antd `Modal.confirm` 经 `<App>` bridge）；**禁 `window.confirm/alert/prompt`**——原生弹窗不可主题化、与设计系统割裂，且按钮文案不可定制。
 - **可测试性锚点（data-testid，强制标准）**：业务组件的**可交互元素一律加 `data-testid`**（按钮、表单控件、表格行、弹窗及其操作按钮、链接、自定义交互控件），命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位，缺锚点测试只能退化用脆弱选择器。**存量缺失即债**：改到哪个组件就补全哪个（改到即迁），新增代码不留缺失。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
 - **状态流转**：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
 ## 三、状态管理
 
-按项目实际选方案（Grep 项目既有用法）：跨页状态提升到全局（store/context/model），页面内状态就近。不硬塞某套状态管理库。
+按项目既有用法选方案：跨页状态提升到全局（store/context/model），页面内状态就近。不硬塞某套状态管理库。
 
 - 判定口诀：**这个状态谁用？只本页 → 就近；跨页 → 提升。** 状态就近优先，提升是例外。
 
@@ -62,7 +62,7 @@ src/
 1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check` + `pnpm lint`，只查改动面）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
 3. **Gate3 单测**：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过；全量只在交付基线/公共契约/影响面不可判时跑。命令形态见 [`references/react-gates.md`](references/react-gates.md)，内环不跑 `pnpm build`
-4. **注释门（交付前自查）**：导出函数/hook/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义）；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号用「内容 + 完整 ID」尾注（禁裸 `AC5` / `§4.1` / 过程语言）
+4. **注释门（交付前自查）**：导出函数/hook/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义）；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号用「内容 + 完整 ID」尾注（禁裸 `AC5` / `§4.1` / 过程语言；测试文件用例名/注释同适用）
 5. **性能影响评估（每批必做，不可跳过）**：见本节末。
 
 任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
@@ -82,7 +82,7 @@ src/
 - 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / React Profiler 见 `performance:web-performance-testing`），不得默认无影响。
 - **评估必做 ≠ 微优化必做**：判定不是热点的，不撒 `useMemo`/`memo`（无度量支撑的微优化徒增复杂度）；但「不做」是评估后的结论，不是跳过评估的理由。
 
-> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/react-gates.md`](references/react-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 react-gates.md 的通用命令形态执行，不凭记忆臆造。
+> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/react-gates.md`](references/react-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 react-gates.md 的通用命令形态执行，不凭记忆臆造。**不要加载**：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时——那场景用不到它。
 
 ## 六、踩坑返工（通用 React 陷阱）
 
@@ -94,22 +94,10 @@ src/
 - **派生状态别复制进 state**：能从 props/state 算出来的值不另存 state（`useState` 存派生值会脱同步）——直接算或在 useMemo 算。
 - **条件渲染别返回 undefined**：`{cond && <Comp/>}` 的 `cond` 是 `0`/`''` 会渲染 falsy 值，用 `cond ? <Comp/> : null` 或 `!!cond &&`。
 - **事件处理函数稳定**：传给子组件的回调用 useCallback 或模块级定义，禁每次渲染新建（致子组件无谓重渲染 / useEffect 依赖抖动）。
-- **样式不硬编码（硬标准）**：颜色/间距一律走语义 token（`src/styles/tokens.css` 等）或组件库变量，禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（项目主题/暗色切换失效）。**语义 token 层是项目标准**：新项目先建 token 层再写组件（`project:new` 前端形态含此项），存量项目改到即迁；具体 token 文件位置按项目现状（Grep 确认）。
+- **样式不硬编码（硬标准）**：颜色/间距一律走语义 token（`src/styles/tokens.css` 等）或组件库变量，禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（项目主题/暗色切换失效）。**语义 token 层是项目标准**：新项目先建 token 层再写组件（`project:new` 前端形态含此项），存量项目改到即迁；具体 token 文件位置按项目现状。
 
-> 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时 Grep 项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。更细的栈级陷阱（Tailwind/antd/reset.css/数据精度/Vitest+jsdom 等）见 [`references/react-pitfalls.md`](references/react-pitfalls.md)。
+> 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时按项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。更细的栈级陷阱（Tailwind/antd/reset.css/数据精度/Vitest+jsdom 等）见 [`references/react-pitfalls.md`](references/react-pitfalls.md)；**不要加载**：通用陷阱已覆盖当前问题、未触达上述栈级场景时——那场景用不到它。
 
 ## 七、提交规范
 
 遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`；提交前确认本批已过 Gate3 受影响单测 + 注释门。
-
-## 规则来源（项目特化靠 agent Grep 现状）
-
-本 skill 给框架级通用方法论。项目特化的规范由 agent 运行时 Grep 项目现有代码确认既有模式，按现状写：
-
-- **样式体系**（Tailwind / CSS Modules / styled-components / 原生 CSS）、**UI 组件库**（antd / MUI / shadcn / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、`ConfigProvider`/主题配置、token 定义。
-- **表格组件**及列宽/固定列模式：Grep 项目现有列表页。
-- **构建框架**目录约定（Umi / Next.js / Vite）：Grep 项目 `src/` 目录结构 + 路由配置。
-- **注释规范**：注释门三项是硬基线，不随项目漂移；JSDoc 风格样例（有无分节注释等）Grep 项目现有用法；**测试文件同适用**：用例名 / 注释带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）。
-- **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
-
-公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。

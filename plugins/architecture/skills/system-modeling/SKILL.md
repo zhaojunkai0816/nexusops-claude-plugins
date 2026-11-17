@@ -18,6 +18,8 @@ user-invocable: false
 - [../../references/evidence-model.md](../../references/evidence-model.md)
 - 图格式与交付：`diagramming:diagram-format-selection`
 
+场景 references 按工作流步骤条件触发加载，不必全读。
+
 输出 C4 时用 `architecture:c4-modeling`；稠密模块/关系图用 `diagramming:graphviz-diagrams`。目标若是业务应用，读 [../../references/business-application-fitness.md](../../references/business-application-fitness.md)。
 
 ## 场景边界
@@ -36,10 +38,10 @@ user-invocable: false
 ## 工作流
 
 1. **定范围**：产品/系统/仓库/平台；只做现状，除非用户明确要目标态。
-2. **收集证据**：项目已建 CRG 图谱时先查 `code-review-graph:code-review-graph`——`get_minimal_context_tool` 起步（显式 `repo_root`、`detail_level="minimal"`、deferred 先 ToolSearch），再 `get_architecture_overview_tool` / `list_communities_tool` / `query_graph_tool`；图谱不可用才回退 Grep/Read，并在产物注明原因。再读 README、包/构建文件、服务边界、路由、API、数据库、IaC、ADR、代码入口。
+2. **收集证据**：项目已建 CRG 图谱时先查图谱，探索协议按 `code-review-graph:code-review-graph` 执行，图谱不可用才回退 Grep/Read，并在产物注明原因；再读 README、包/构建文件、服务边界、路由、API、数据库、IaC、ADR、代码入口。从代码反推的入口清单、反推顺序与置信度判定必读 [references/code-to-architecture-recipes.md](references/code-to-architecture-recipes.md)。
 3. **业务应用加深**：若目标是业务应用，按 `business-application-fitness.md` 检查领域实体、schema/迁移、路由/controller、权限、租户/组织边界、生命周期状态、测试/fixture/seed、指令文件。
 4. **建证据模型**：稳定节点/边 ID、`state`、`confidence`、`owner`、`sourceRefs`。
-5. **选最小视图**：通常业务能力/系统上下文先出；容器/组件只在证据支持时下钻。
+5. **选最小视图**：通常业务能力/系统上下文先出；容器/组件只在证据支持时下钻；画全景/上下文前必读 [references/system-landscape-recipes.md](references/system-landscape-recipes.md)（视图步骤与 DOT 模板）。
 6. **对齐确定性**：推断的参与者、租户边界、权限、集成，在正文和图里标 `assumed` / `inferred` / `unknown`。
 7. **分离确认与推断**：未知列成验证任务，不埋进已确认路径。
 8. **路由下一步**：更具体的问题交给 `flow-mapping` / `dependency-impact` / `deployment-topology` / `risk-review`。
@@ -57,7 +59,7 @@ user-invocable: false
 
 ## 模型完整性规则（P0）
 
-> 这些是建模时的**内部准确性约束**，不是要输出的章节，也不是评审清单。不要产出「质量门发现」段。
+> 这些是建模时的**内部准确性约束**，不是要输出的章节，也不是评审清单。不要产出「质量门发现」段。证据类型边界（结构 ≠ 行为、UI ≠ 后端、fixture ≠ 生产）与图表确定性细则全文见共享门 architecture-contract.md「图表确定性」节，已随加载门装载，此处不重抄。
 
 - 现状节点/边必须引用代码、配置、文档或运行时来源；结构化模型用 `sourceRefs`，叙述型报告在正文引文件名并标假设/未知。
 - 不把目录结构当运行时架构，除非调用/配置确认。
@@ -65,10 +67,6 @@ user-invocable: false
 - 低置信度区域如实记录，不抹平成图。
 - 业务应用输出不能只有框架/包/构建命令摘要。
 - 业务实体、工作流、权限、生命周期断言必须有证据引用或显式低置信度验证任务。
-- **结构 ≠ 行为**：字段、表、枚举、计数器、关联只证明形状，不证明创建、递增、分配、执行、发送、移动、完成、删除、扣款、持久化等动作，除非动作路径有证据。
-- **UI ≠ 后端**：表单、视图、模板、客户端路由、page object 只证明交互与载荷，不证明持久化、集成投递、权限执行、状态转换。
-- **fixture ≠ 生产**：factory/fixture/seed/演示数据只证明样本形状；正文写「Factory 样本默认…」，不写「生产默认…」。
-- 上下文/能力图不能比正文更确定：正文说未知的参与者/实体/边界/集成，图里必须标 unknown/inferred 或不进已确认路径。
 
 ## 产物
 

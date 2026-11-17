@@ -34,25 +34,13 @@ MYSQL_DATABASE=<默认库，可选>
 
 ## 常用命令
 
+标准 `mysql -e` 用法（`SHOW DATABASES` / `SHOW TABLES` / `SELECT ... LIMIT`）直接写即可，唯一要点是显式带 utf8mb4 字符集防中文乱码：
+
 ```bash
-# 连通性
-mysql --default-character-set=utf8mb4 -e "SELECT 1"
-
-# 库 / 表
-mysql --default-character-set=utf8mb4 -e "SHOW DATABASES"
-mysql --default-character-set=utf8mb4 -e "SHOW TABLES"
-
-# 表结构
 mysql --default-character-set=utf8mb4 -e "SHOW CREATE TABLE db.table"
-
-# 只读查询（先 LIMIT）
-mysql --default-character-set=utf8mb4 -e "SELECT id, name FROM user LIMIT 20"
-mysql --default-character-set=utf8mb4 -e "SELECT COUNT(*) FROM orders WHERE status = 'PAID'"
-
-# 远程
-mysql -h "$MYSQL_HOST" -P "${MYSQL_PORT:-3306}" -u "$MYSQL_USER" \
-  --default-character-set=utf8mb4 -e "SELECT ..."
 ```
+
+远程库补 `-h "$MYSQL_HOST" -P "${MYSQL_PORT:-3306}" -u "$MYSQL_USER"`（值来自 `project.local`，密码走 `MYSQL_PWD`，见上节）。
 
 ## 使用纪律
 

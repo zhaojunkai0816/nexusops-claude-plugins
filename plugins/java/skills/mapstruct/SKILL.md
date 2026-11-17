@@ -24,19 +24,7 @@ paths:
 
 ## 二、基础映射（同名字段自动）
 
-```java
-@Mapper(componentModel = "spring")
-public interface XxxVoEntityConverter {
-
-    XxxDetailVo toDetailVo(XxxEntity entity);   // 同名字段自动映射
-
-    List<XxxListVo> toListVo(List<XxxEntity> entityList);  // List 自动映射（元素逐一调单条）
-}
-```
-
-- 同名同类型字段自动映射，无需 `@Mapping`。
-- `List<X> → List<Y>` 自动——MapStruct 生成逐元素调单条映射方法的代码，**别手写循环**。
-- 一个 Converter 可含多个转换方法（toListVo / toDetailVo），按需加。
+`@Mapper(componentModel = "spring")` 接口里声明方法签名即可，无需配置：同名同类型字段自动映射，无需 `@Mapping`；`List<X> → List<Y>` 也自动——MapStruct 生成逐元素调单条映射方法的代码，**别手写循环**；一个 Converter 按需含多个转换方法。
 
 ## 三、enum ↔ Integer：ordinal 陷阱（最高频踩坑）
 

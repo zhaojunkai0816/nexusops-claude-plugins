@@ -6,7 +6,7 @@ description: >
   against SQLite coverage.db. Use when the user wants local coverage analysis, storing coverage into
   the台账 (label), AI unit-test feedback, mismatch/cross-source guard, frontend coverage-final.json /
   live 覆盖率入账, 覆盖率驾驶舱看板 (report serve) / 项目维度, or mentions nexusops-autotest-loop-cli /
-  coverage.db / suggest tests. Do not use
+  coverage.db / suggest tests（口语触发：跑覆盖率 CLI、看覆盖率缺口、覆盖率报告、覆盖率入台账）. Do not use
   for: producing coverage data (Java 采集 jacoco:jacoco, 前端运行时采集 nexusops-fe-coverage-agent),
   coverage-driven test loop (autotest:autotest-loop), 前端插桩构建配置（nexusops-fe-coverage-agent）.
 user-invocable: false
@@ -55,7 +55,7 @@ nexusops-autotest-loop-cli report <exec> --classfiles <dir> --format json
 ## 本地反馈五步
 
 1. `report` / `analyze --top 10`  
-2. `suggest`（**不生成代码**）  
+2. `suggest`（**不生成代码**——只是结构化推断，fully uncovered 方法给弱建议，务必翻 missed lines 源码定性）  
 3. 据 `linesMissed` + 源码写测  
 4. 再跑 → 新 `.exec`（采集见 **jacoco:jacoco**）  
 5. `store` + `diff` 看类级 DELTA  
@@ -85,7 +85,6 @@ nexusops-autotest-loop-cli store  coverage/coverage-final.json --source-root <�
 
 ```bash
 # 覆盖率驾驶舱看板（只读，127.0.0.1，默认端口 7319）：项目=租户域 IA、首页跨项目总览、单轮明细包路径过滤、趋势
-# 台账路径四级解析链（≥2.5.0，下同）：--db > $AUTOTEST_LOOP_DB > cwd 既有 ./.autotest-loop/coverage.db > ~/.autotest-loop/coverage.db
 nexusops-autotest-loop-cli report serve [--db <path>] [--port 7319]
 
 # 项目归属：**先归属后使用**——首轮 store 即注册（--project <名>；缺省从当前 git 仓名推导）
@@ -119,8 +118,6 @@ nexusops-autotest-loop-cli suggest --by-exec <exec> --classfiles <dir> --top 10 
 nexusops-autotest-loop-cli diff <baseline> <new> [--db] --format json
 nexusops-autotest-loop-cli trend [--db] [--prefix] [--pattern] [--last N] --format json
 ```
-
-`suggest` is structured inference only. Fully uncovered methods → weak suggestions; always open source at missed lines.
 
 ## MCP（可选）
 

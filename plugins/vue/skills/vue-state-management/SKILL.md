@@ -10,20 +10,26 @@ user-invocable: false
 
 ## 一、Pinia setup store 组织
 
-Setup 语法（与组合式组件同构）为基线：
+Setup 语法（与组合式组件同构）为基线，四条组织纪律：
+
+- **异步操作统一进 store**：loading/error/try-catch 三态在 store 里管一遍，组件只调方法 + 消费 loading/error——禁在组件里再包一层重复的 try/catch + 本地 loading（两处状态漂移）。
+- **状态导出 `readonly()`**：组件侧只读；需要改走 store 方法。防止组件绕过方法直接改状态导致流转不可追踪。
+- **单一数据源**：store 里有的状态组件不再复制一份本地 ref——组件需要响应式解构用 `storeToRefs`（见第二节），需要本地可编辑副本用「拷贝再改」（如表单回填 `ref({ ...store.user })`），提交时回写 store。
+- **按业务域拆 store 文件**：`stores/user.ts`、`stores/order.ts` 一域一文件（大项目 `stores/modules/` 收拢）；跨域组合在 composable 里调多个 store，不在 store 里互相深度引用成环。
+
+骨架（方法按「获取（同步派生/查找）→ 异步操作 → 修改 → 重置」分组；异步三态写法照 fetchUsers）：
 
 ```ts
 export const useUserStore = defineStore('user', () => {
   // 1. 状态：ref / reactive
   const users = ref<User[]>([])
-  const currentUser = ref<User | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   // 2. 计算属性：computed（从状态派生，不存副本）
   const activeUsers = computed(() => users.value.filter(u => u.isActive))
 
-  // 3. 方法按功能分组：获取（同步派生/查找）→ 异步操作 → 修改 → 重置
+  // 3. 方法按功能分组
   const getUserById = (id: string) => users.value.find(u => u.id === id)
 
   const fetchUsers = async () => {
@@ -39,28 +45,13 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  const updateUser = async (user: User) => { /* 修改操作 */ }
-
-  const resetStore = () => { users.value = []; currentUser.value = null; error.value = null }
-
+  // 4. 导出：状态包 readonly——组件只读，修改必须走 store 方法（单向数据流）
   return {
-    // 状态导出包 readonly——组件只读，修改必须走 store 方法（单向数据流）
-    users: readonly(users),
-    currentUser: readonly(currentUser),
-    loading: readonly(loading),
-    error: readonly(error),
-    activeUsers,
-    getUserById, fetchUsers, updateUser, resetStore
+    users: readonly(users), loading: readonly(loading), error: readonly(error),
+    activeUsers, getUserById, fetchUsers,
   }
 })
 ```
-
-组织纪律：
-
-- **异步操作统一进 store**：loading/error/try-catch 三态在 store 里管一遍，组件只调方法 + 消费 loading/error——禁在组件里再包一层重复的 try/catch + 本地 loading（两处状态漂移）。
-- **状态导出 `readonly()`**：组件侧只读；需要改走 store 方法。防止组件绕过方法直接改状态导致流转不可追踪。
-- **单一数据源**：store 里有的状态组件不再复制一份本地 ref——组件需要响应式解构用 `storeToRefs`（见下），需要本地可编辑副本用「拷贝再改」（如表单回填 `ref({ ...store.user })`），提交时回写 store。
-- **按业务域拆 store 文件**：`stores/user.ts`、`stores/order.ts` 一域一文件（大项目 `stores/modules/` 收拢）；跨域组合在 composable 里调多个 store，不在 store 里互相深度引用成环。
 
 ## 二、组件消费 store
 

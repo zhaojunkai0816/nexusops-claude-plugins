@@ -6,7 +6,7 @@ user-invocable: false
 
 # mermaid-diagrams —— Mermaid 图基础
 
-Mermaid 适合**小到中等规模、Markdown 原生、需要随文档走**的图。节点一多、分支一复杂，就换 DOT。
+Mermaid 适合**小到中等规模、Markdown 原生、需要随文档走**的图。节点一多、分支一复杂，就换 `diagramming:graphviz-diagrams`。
 
 ## 何时使用
 
@@ -23,13 +23,13 @@ Mermaid 适合**小到中等规模、Markdown 原生、需要随文档走**的�
 - [../../references/format-selection.md](../../references/format-selection.md)
 - [../../references/readability-and-layout.md](../../references/readability-and-layout.md)
 - [../../references/delivery-recipes.md](../../references/delivery-recipes.md)
-- [references/mermaid-scenarios.md](references/mermaid-scenarios.md)（模板与陷阱）
+- [references/mermaid-scenarios.md](references/mermaid-scenarios.md)（模板与陷阱——需要某类完整语法例时必读，简单图跳过）
 
 ## 通用规则
 
 1. **先声明节点 ID 与标签，再连边**：避免悬空端点、ID 不一致。
 2. **稳定 ID**：ID 用英文短名，标签写业务语言；ID 改动会让 diff 变噪声。
-3. **一张图一个问题**：超过规模阈值就拆图或换 DOT。
+3. **一张图一个问题**：超过规模阈值就拆图或换 `diagramming:graphviz-diagrams`。
 4. **特殊字符加引号**：标签含括号、冒号、`#`、`<` 等时用双引号包裹。
 5. **少用 HTML**：渲染器支持不一，尽量纯文本标签。
 6. **图源落盘**：`.mmd` 或 Markdown 代码块；回复不内联超长全文。
@@ -37,82 +37,64 @@ Mermaid 适合**小到中等规模、Markdown 原生、需要随文档走**的�
 
 ## 图类型速查
 
+需要某类图的完整语法例与场景模板 → 必读 [references/mermaid-scenarios.md](references/mermaid-scenarios.md)；下方每类只留最小示例与选型判定，简单图到此够用，不要再加载该文件。
+
 ### 流程图
+
+业务怎么走、有哪些分支与失败路径时用。
 
 ```mermaid
 flowchart TB
     A[提交订单] --> B{库存足够?}
     B -- 是 --> C[预占库存]
     B -- 否 --> D[返回缺货]
-    C --> E[发起支付]
-    E --> F{支付成功?}
-    F -- 是 --> G[订单完成]
-    F -- 否 --> H[释放库存]
 ```
 
-规则：节点先定义；判断用 `{}`；边标签写条件；多分支优先 `TB`。
-
 ### 时序图
+
+谁在什么时候调用谁时用；参与方 ≤10，超出拆场景或拆图。
 
 ```mermaid
 sequenceDiagram
     participant C as 客户端
     participant A as 订单 API
-    participant P as 支付服务
     C->>A: 创建订单
-    A->>P: 发起支付
     alt 成功
-        P-->>A: 已支付
         A-->>C: 订单已创建
     else 失败/超时
-        P-->>A: 失败
         A-->>C: 支付失败
     end
 ```
 
-规则：参与方 ≤10；`alt/else` 标失败分支；异步用 `-->>` 或说明。
-
 ### 状态图
+
+单个实体的生命周期与状态迁移时用。
 
 ```mermaid
 stateDiagram-v2
     [*] --> 待支付
     待支付 --> 已支付: 支付成功
-    待支付 --> 已取消: 超时/取消
-    已支付 --> 已发货: 履约
-    已发货 --> [*]
+    已支付 --> [*]
 ```
 
 ### ER 图
 
+数据模型/表关系时用；域内 ≤8 实体，字段细节归数据字典。
+
 ```mermaid
 erDiagram
     CUSTOMER ||--o{ ORDER : places
-    ORDER ||--|{ ORDER_ITEM : contains
-    ORDER }o--|| PAYMENT : paid_by
 ```
 
-规则：域内 ≤8 实体；字段细节归数据字典，图只画关系与主键/外键。
-
 ### 时间线 / 甘特 / 旅程 / 思维导图
+
+阶段叙述用 timeline；带排期与依赖用 gantt；体验触点与情绪用 journey；概念发散/组织用 mindmap。
 
 ```mermaid
 timeline
     title 迁移阶段
     第一阶段 : 盘点 : 冻结旧写入
     第二阶段 : 双写 : 比对
-    第三阶段 : 切读 : 下线旧路径
-```
-
-```mermaid
-journey
-    title 下单体验
-    section 浏览
-      搜索商品: 4: 客户
-      查看详情: 4: 客户
-    section 下单
-      提交订单: 3: 客户
-      支付: 2: 客户
 ```
 
 ## 陷阱
@@ -121,7 +103,7 @@ journey
 | --- | --- | --- |
 | 边用了未声明节点 | 渲染出多余节点/悬空 | 先声明再连边 |
 | 标签含特殊字符未加引号 | 解析失败 | 双引号包裹 |
-| 节点太多 | 图不可读 | 拆图或换 DOT |
+| 节点太多 | 图不可读 | 拆图或换 `diagramming:graphviz-diagrams` |
 | 子图命名冲突 | 渲染异常 | 唯一 ID |
 | 混用不同图的语法 | 解析失败 | 一张图一种类型 |
 | 只给 Mermaid 源码不落盘 | 无法复用 | `.mmd` 或 Markdown 文件 |

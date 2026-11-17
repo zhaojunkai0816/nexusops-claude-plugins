@@ -16,6 +16,8 @@ user-invocable: false
 - [../../references/evidence-model.md](../../references/evidence-model.md)
 - 图格式与交付：`diagramming:diagram-format-selection`
 
+场景 references 按工作流步骤条件触发加载，不必全读。
+
 图用 `diagramming:graphviz-diagrams`；C4 容器关系用 `architecture:c4-modeling`。
 
 ## 场景边界
@@ -32,12 +34,7 @@ user-invocable: false
 
 ## 证据优先级（P0）
 
-1. **CRG 图谱**：项目已建图谱时，`code-review-graph:code-review-graph` 是首选确定性证据源：
-   - `get_minimal_context_tool` 起步（显式 `repo_root`、`detail_level="minimal"`、deferred 先 ToolSearch）。
-   - 依赖/调用：`query_graph_tool` 的 `callers_of` / `callees_of` / `importers_of` / `imports_of` / `references_to`。
-   - 影响面：`get_impact_radius_tool`（波及半径）、`detect_changes_tool`（风险分+受影响函数/流+测试缺口）、`get_affected_flows_tool`（受影响执行流）。
-   - 架构热点：`get_hub_nodes_tool`（扇出中心）、`get_bridge_nodes_tool`（桥）、`get_surprising_connections_tool`（意外耦合）。
-   - 图谱不可用（未建/权限拒绝）才回退 Grep/Read，并在产物注明原因与降级范围。
+1. **CRG 图谱**：项目已建图谱时的首选确定性证据源——探索协议按 `code-review-graph:code-review-graph` 执行，依赖/影响取证顺序必读 [references/change-impact-recipes.md](references/change-impact-recipes.md)；图谱不可用（未建/权限拒绝）才回退 Grep/Read，并在产物注明原因与降级范围。
 2. **构建与配置**：包清单、模块边界、服务注册、路由、IaC、CI 配置。
 3. **代码与测试**：import、调用、共享库、集成测试。
 4. **文档**：ADR、设计文档、所有权说明。
@@ -45,9 +42,9 @@ user-invocable: false
 ## 工作流
 
 1. **定义分析对象**：一个改动、一个模块、一个服务、一次重构，还是一次架构评审？范围决定深度。
-2. **建依赖图**：节点 = 模块/服务/包/数据存储；边 = depends-on / calls / imports / reads / writes / deploys-to；标方向、同步异步、协议。
+2. **建依赖图**：节点 = 模块/服务/包/数据存储；边 = depends-on / calls / imports / reads / writes / deploys-to；标方向、同步异步、协议。画图前必读 [references/dependency-map-recipes.md](references/dependency-map-recipes.md)（DOT 模板、结构问题识别表、画图规则），结构问题信号判据以该表为准。
 3. **查结构问题**：环、分层越界、跨域直连、双向依赖、所有权错位、扇出异常。
-4. **算影响面**：从改动点出发做正向/反向遍历；区分直接受影响、间接受影响、测试缺口、数据/部署影响。
+4. **算影响面**：从改动点出发做正向/反向遍历；区分直接受影响、间接受影响、测试缺口、数据/部署影响。影响登记与排序细则必读 [references/change-impact-recipes.md](references/change-impact-recipes.md)。
 5. **排优先级**：按「正确性风险 / 数据风险 / 部署风险 / 测试缺口」排序，不按文件数量排序。
 6. **给动作**：每个高影响项给验证/回归/协调建议；不确定的影响标 unknown + 验证任务。
 7. **交付**：依赖图/影响图落盘 + 影响清单 + 证据强度。

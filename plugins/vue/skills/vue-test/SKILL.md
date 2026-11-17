@@ -1,12 +1,12 @@
 ---
 name: vue-test
-description: Vue 组件测试方法论（Vitest + @vue/test-utils）：mount 测试模式（setActivePinia/stubs/props 注入）、交互断言（trigger + nextTick、emitted 事件断言）、走暴露 API 不摸内部状态、store/组合式函数测试、jsdom 环境坑。当用户要「写 Vue 组件测试、Vue 单测、Vitest、@vue/test-utils、组件测试怎么写、emitted 断言、wrapper、Vue 测试环境报错」，或提到 Vue 测试、组件单测、test-utils 时使用。不要用于：TDD 纪律（红-绿-重构流程查 tdd:tdd-method）、接口/UI 自动化测试（查 autotest:pytest-api-autotest / autotest:playwright-ui-autotest）、React 组件测试（查 react 栈 skill）。
+description: Vue 组件测试方法论（Vitest + @vue/test-utils）：mount 测试模式（setActivePinia/stubs/props 注入）、交互断言（trigger + nextTick、emitted 事件断言）、走暴露 API 不摸内部状态、store/组合式函数测试、jsdom 环境坑。当用户要「写 Vue 组件测试、Vue 单测、Vitest、@vue/test-utils、组件测试怎么写、emitted 断言、wrapper、Vue 测试环境报错」，或提到 Vue 测试、组件单测、test-utils 时使用。不要用于：TDD 纪律（红-绿-重构流程查 tdd:tdd-method）、接口/UI 自动化测试（查 autotest:pytest-api-autotest / autotest:playwright-ui-autotest）、React 组件测试不在本 skill 范围（react 栈暂无测试 skill）。
 user-invocable: false
 ---
 
 # vue-test —— Vue 组件测试方法论
 
-本 skill 管 **Vue 生态的测试写法**（Vitest + @vue/test-utils 基线）；**测试纪律**（先写失败测试/命名抓 bug/测真东西）查 `tdd:tdd-method`——两者配合用：tdd 管流程与铁律，本 skill 管 Vue 侧落地。测试栈按项目现状（Vitest 为主流基线，存量 Jest 项目同构迁移概念即可），UI 库组件的测试写法 Grep 项目既有 spec 现状。
+本 skill 管 **Vue 生态的测试写法**（Vitest + @vue/test-utils 基线）；**测试纪律**（先写失败测试/命名抓 bug/测真东西）查 `tdd:tdd-method`——两者配合用：tdd 管流程与铁律，本 skill 管 Vue 侧落地。测试栈按项目现状（Vitest 为主流基线），UI 库组件的测试写法 Grep 项目既有 spec 现状。**存量 Jest 项目**：按同构迁移概念直接写 Vitest——describe/it/expect 断言语义同构，`jest.*`（`jest.mock`/`jest.fn`/`jest.useFakeTimers`）对应替换为 `vi.*`；改到哪个测试文件就在该文件内落 Vitest 写法（改到即迁），不专项停线迁移。
 
 ## 一、组件测试基本形
 

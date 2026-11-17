@@ -8,15 +8,15 @@ user-invocable: false
 
 > 范围：本地 Docker 资产的规范与模板。references 按场景分子目录，规范与模板索引分文件；部署脚本见 `devops:deploy`。
 > **前置检查**：运行任何 docker 命令前先 `command -v docker`；缺失就按根 `PREREQUISITES.md` §1/§6 给安装指引（Docker Desktop / Engine），不静默跳过、不伪造结果。
-> 新项目从零容器化先判栈：`pom.xml`/`build.gradle*` → Java 走 java/；`package.json`/`pnpm-lock.yaml` → 前端走 nginx/；`go.mod`/`pyproject.toml`/`requirements.txt` → Go/Python 暂无 reference，按官方最佳实践自建并遵守下方红线速览。
+> 新项目从零容器化先判栈：`pom.xml`/`build.gradle*` → Java 走 java/；`package.json`/`pnpm-lock.yaml` → 前端走 nginx/；`go.mod`/`pyproject.toml`/`requirements.txt` → Go/Python 暂无 reference，按官方最佳实践自建并遵守下方红线速览（护拦边界：速览中的通用项——pin 版本/镜像源/SIGTERM/非 root/挂载点/compose 纪律/healthcheck/敏感项守卫——同样适用；Java JVM 参数与 nginx 托管反代细则为栈专属，不套用）。
 > 按任务加载对应 reference，不必全读：
 
 | 任务 | 规范 | 模板索引 / 位置 |
 | --- | --- | --- |
 | 选基础/中间件镜像、镜像源、arm64、版本纪律 | [`references/docker-images.md`](references/docker-images.md)（清单型，无模板） | — |
-| Java Dockerfile | [`references/java/dockerfile.md`](references/java/dockerfile.md) | [`java/dockerfile-templates.md`](references/java/dockerfile-templates.md) |
+| Java Dockerfile | [`references/java/dockerfile.md`](references/java/dockerfile.md) | [`references/java/dockerfile-templates.md`](references/java/dockerfile-templates.md) |
 | 前端部署（React 进镜像 + nginx 托管/反代） | [`references/nginx/deploy.md`](references/nginx/deploy.md) | [`references/nginx/deploy-templates.md`](references/nginx/deploy-templates.md) |
-| compose 编排 | [`references/compose/compose.md`](references/compose/compose.md) | [`compose/compose-templates.md`](references/compose/compose-templates.md) |
+| compose 编排 | [`references/compose/compose.md`](references/compose/compose.md) | [`references/compose/compose-templates.md`](references/compose/compose-templates.md) |
 
 ## 红线速览（细则与合法豁免见各规范文件）
 
@@ -30,7 +30,7 @@ user-invocable: false
 - `.dockerignore` 排除源码但必须保留构建产物（`target/app.jar` / `dist/`），排掉产物构建直接失败。
 - nginx 剥前缀两种方式（proxy_pass 尾 `/` 与变量 upstream + rewrite）二选一不混用，混用即 404；Linux 反代宿主须 `--add-host=host.docker.internal:host-gateway`（nginx/deploy.md）。
 - compose 漏配 `name:` 即红线（project name 漂移 → 网络/卷前缀漂移断联）；跨 compose 禁 depends_on（external network + 脚本门控）；容器互访禁 localhost（compose/compose.md）。
-- `memswap_limit` 必须等于 `mem_limit`（吃 swap → 莫名 Exit 255）；同一 JVM 禁挂两个 agent。
+- `memswap_limit` 必须等于 `mem_limit`（吃 swap → 莫名 Exit 255）；同一 JVM 禁挂两个 agent（ENTRYPOINT 是替换不是叠加——挂 JaCoCo agent 时改写该 ENTRYPOINT 行，不追加第二个 `-javaagent`）。
 - healthcheck 全覆盖，写法跟镜像能力走（rocketmq 镜像无 nc/curl，必须 bash /dev/tcp，compose/compose.md 三）。
 - 敏感项 `${VAR:?msg}` 强制显式，禁 `${VAR:-弱默认}` 静默兜底。
 

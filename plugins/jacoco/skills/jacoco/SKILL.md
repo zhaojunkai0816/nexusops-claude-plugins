@@ -33,7 +33,7 @@ user-invocable: false
 3. 长驻进程的 agent **不会**因父 pom 写了 `prepare-agent` 自动出现——必须显式 `-javaagent`（jar / Docker ENTRYPOINT）。  
 4. 控制口（`output=tcpserver` 的 port）**仅内网/本机**；禁止对公网裸奔。
 
-Agent 官方参数见 JaCoCo 文档；常用键：`destfile`、`output`（`file` | `tcpserver` | `none`）、`address`、`port`、`includes` / `excludes`（ ant 风格包名）。
+Agent 官方参数见 JaCoCo 文档；常用键 `destfile` / `output`（`file`｜`tcpserver`｜`none`）/ `address` / `port` / `includes`｜`excludes`（ant 风格包名）。
 
 **外部依赖获取**（档 2/3/4 需要；插件内置的只有分析端 CLI，不含 agent runtime jar 与 dump 工具）：
 
@@ -58,8 +58,6 @@ cat <module>/target/site/jacoco/jacoco.csv
 
 **多模块**：需要统一 `.exec` 时，用插件 `merge`（或项目已有的 merge 模块）合成一份；`classfiles` 指向各业务模块 `target/classes`（勿用 test-classes 冒充生产类）。
 
-**报告读法**：行 / 分支；红未覆盖、绿已覆盖、黄部分分支。
-
 ---
 
 ## 档 2 — 运行时测试（打正在跑的 JVM）
@@ -73,6 +71,7 @@ cat <module>/target/site/jacoco/jacoco.csv
 ```
 
 - Agent 建议 `output=tcpserver`，测完用官方 `jacococli dump`（或等价工具）拉到文件。  
+- dump 拒连排障：先核 agent 是否真挂上（硬约束 3：长驻进程须显式 `-javaagent`，父 pom `prepare-agent` 不会让长驻进程自动出现），再核控制口 `port` 与容器口映射——控制口仅内网/本机可达，禁公网。  
 - 也可用 `output=file` + `destfile=…`，在**进程正常退出**时落盘（kill -9 可能丢数据）。  
 - `includes` 收窄到业务包，减小噪声与体积。  
 - dump 时刻：一轮运行时套件结束后；中途 dump 只反映到当前为止的探针。

@@ -1,6 +1,6 @@
 # 提升路径（ML1 → ML5 逐级）
 
-> ainmm-guide skill 的提升分支按当前等级只读本文件对应的那一段，不一次全加载。借鉴 AINMM 框架
+> ainmm-guide skill 的提升分支按当前等级只读本文件对应的那一段，不一次全加载。
 > 每段结构：核心行动 / 步骤 / 预期耗时 / 常见障碍 / 关键里程碑。等级定义与阈值见 [ml-definitions.md](ml-definitions.md)。
 
 ---

@@ -27,6 +27,7 @@ SELECT * FROM orders WHERE tenant_id = 42 AND status = 'PAID' ORDER BY created_a
 
 - **Seq Scan vs Index Scan / Index Only Scan**：大表上出现 Seq Scan 且 `rows` 很大，通常是索引缺失或条件不匹配。
 - **`rows` 估算 vs 实际行数**：偏差几个数量级 → 统计信息过期（`ANALYZE`）或条件写法让优化器估不准。
+- **统计信息保鲜**：大批量导入/更新后主动 `ANALYZE`，不等查询变慢；「偏差多大该跑」无万能阈值，结合表规模与更新频率实测校准。
 - **Buffers**：`shared read` 高 = 大量读盘/缓存未命中；`shared hit` 高是缓存命中。
 - **Sort / Hash**：`Sort Method: external merge Disk` = 排序落盘，考虑索引排序或减少排序量。
 - **Nested Loop 内层执行次数**：内层扫描次数远大于外层行数，常是缺索引或连接条件问题。
@@ -49,14 +50,15 @@ SELECT * FROM orders WHERE tenant_id = 42 AND status = 'PAID' ORDER BY created_a
 
 ## 三、索引失效的常见写法
 
+高发三例（先查这三个）：
+
 | 写法 | 问题 | 改法 |
 | --- | --- | --- |
-| `WHERE YEAR(created_at) = 2024` | 函数包列，索引失效 | 范围条件 `created_at >= '2024-01-01' AND < '2025-01-01'` |
+| 函数/运算包列：`WHERE YEAR(created_at) = 2024`、`price * 2 > 100` | 列被加工，索引无法走序 | 函数/运算移到常量侧（范围条件 `created_at >= '2024-01-01' AND < '2025-01-01'`、`price > 50`） |
 | `WHERE name LIKE '%abc'` | 前导通配无法走 B-tree | 前缀匹配 / 全文检索 / 搜索引擎 |
-| `WHERE status = 1`（低区分度单列） | 优化器多半不用 | 联合索引把高区分度列放前，或部分索引 |
-| 联合索引 `(a,b)` 只查 `b` | 违反最左前缀 | 按查询重建索引顺序 |
 | 隐式类型转换 `WHERE user_id = '123'`（列是整数） | 可能失效 | 参数类型与列一致 |
-| 对列做运算 `WHERE price * 2 > 100` | 索引失效 | 运算移到常量侧 |
+
+其余写法（低区分度单列、联合索引违反最左前缀等）同理——本质都是让优化器算不出索引的选择性或走不了索引序；联合索引顺序设计归 `db:db-design-migration`。
 
 ## 四、慢查询日志
 
@@ -75,7 +77,7 @@ SELECT * FROM orders WHERE tenant_id = 42 AND status = 'PAID' ORDER BY created_a
 
 - 单条查询目标（按业务定）：核心链路 < 50ms，普通查询 < 200ms；超过要能解释原因（数据量、排序、聚合）。
 - 结论四要素：SQL、执行计划关键行（type/key/rows/Extra 或 Scan/Buffers）、数据量、实测耗时；缺一不成立。
-- 结论落 `.claude/specs/<specId>/performance/`；索引设计结论进项目数据模型文档。
+- 结论落点真相源见 `performance:performance-testing` §七：过程产物落 `.claude/specs/<specId>/performance/`；索引设计结论进项目数据模型文档。
 - 并发与吞吐结论交给 k6（`performance:performance-testing`），不从单条 SQL 推断。
 
 ## 红线

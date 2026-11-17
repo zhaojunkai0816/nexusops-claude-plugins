@@ -41,7 +41,7 @@ user-invocable: true
 ## 工作流
 
 1. **明确问题与范围**：产品/系统/仓库/平台/某条链路？现状还是目标态？受众是谁？要支持什么决策？范围不清先问一句，不猜。
-2. **收集证据**：项目已建 CRG 图谱时先查 `code-review-graph:code-review-graph`（`get_architecture_overview_tool` / `get_minimal_context_tool` 先行、显式 `repo_root`、`detail_level="minimal"`、deferred 先 ToolSearch）；再读 README、构建文件、路由、API、schema、IaC、ADR、测试。图谱不可用才回退 Grep/Read 并注明原因。
+2. **收集证据**：项目已建 CRG 图谱时先查图谱，探索协议按 `code-review-graph:code-review-graph` 执行；再读 README、构建文件、路由、API、schema、IaC、ADR、测试。图谱不可用才回退 Grep/Read 并注明原因。
 3. **选最小场景组合**：一个主场景 + 必要的基础 skill。不要为了显得全面把所有场景都跑一遍。
 4. **出证据模型**：节点/边带稳定 ID、状态、置信度、`sourceRefs`；未知显式列出。
 5. **选图**：按 `diagramming:diagram-format-selection` 选择；C4 语义用 `architecture:c4-modeling`，稠密关系用 `diagramming:graphviz-diagrams`。

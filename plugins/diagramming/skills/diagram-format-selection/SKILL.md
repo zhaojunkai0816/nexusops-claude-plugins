@@ -21,10 +21,10 @@ user-invocable: true
 | 图要回答 | 图类型 | 走哪个 skill |
 | --- | --- | --- |
 | 业务怎么走、有哪些分支/失败路径 | 流程图 | `diagramming:mermaid-diagrams`（小图）/ `diagramming:graphviz-diagrams`（多分支稠密） |
-| 谁在什么时候调用谁 | 时序图 | `diagramming:mermaid-diagrams`（≤10 参与方）/ PlantUML（复杂 UML） |
+| 谁在什么时候调用谁 | 时序图 | `diagramming:mermaid-diagrams`（≤10 参与方）；>10 参与方拆分多图或 `diagramming:drawio-delivery` 手绘（无 PlantUML 收录 skill） |
 | 状态怎么迁移 | 状态图 | `diagramming:mermaid-diagrams`（小图）/ `diagramming:graphviz-diagrams` |
 | 数据模型/表关系 | ER 图 | `diagramming:mermaid-diagrams`（≤8 实体）/ `diagramming:graphviz-diagrams`（跨域总览） |
-| 类/组件结构 | 类图/组件图 | PlantUML（UML 语义）/ `diagramming:graphviz-diagrams` |
+| 类/组件结构 | 类图/组件图 | `diagramming:mermaid-diagrams`（简单类图）/ `diagramming:graphviz-diagrams`（组件/结构总览）；严格 UML 语义无 PlantUML 收录 skill，如实告知 |
 | 部署在哪、怎么连 | 部署/拓扑图 | `diagramming:graphviz-diagrams` |
 | 谁依赖谁、改动影响 | 依赖/影响图 | `diagramming:graphviz-diagrams` |
 | 数据从哪来到哪去 | 血缘图 | `diagramming:graphviz-diagrams` |
@@ -35,6 +35,8 @@ user-invocable: true
 | C4 上下文/容器/组件 | Structurizr DSL | `architecture:c4-modeling`（语义建模不归本插件） |
 
 ## 工作流
+
+判定入口——**输入**：图的目的（支持什么决策）、受众、投屏处（README 内嵌 / 独立文档 / 静态导出）；**输出**：格式选型结论（图类型 + 格式 + 理由）+ 落盘路径。
 
 1. **明确问题与受众**：图要支持什么决策？谁看？范围多大？
 2. **选图类型**：按上表；一个问题一张图。

@@ -14,22 +14,25 @@ user-invocable: false
 
 ## 一、场景组织
 
-- **一场景一文件**（`scenarios/<业务场景>.js`）：只放 `options` 与业务流程；公共能力抽 `lib/`（env 校验、登录、断言、数据加载）。
-- **场景名用业务名**，`tags.name` 用「业务动作」（如 `order-list`），不用带 ID 的 URL——否则指标被拆碎。
-- **同一文件可多 scenario**：需要同时施加不同负载形态（如 80% 读 + 20% 写）时用 `scenarios` 多键，不为每个比例复制文件。
-- **参数化**：VU/到达率/时长/数据量走 `__ENV` 或 `options`，不硬编码；敏感信息只从环境注入。
+场景组织纪律（一场景一文件、场景名用业务名、独立压测仓结构、参数化不硬编码）归 `performance:performance-testing` §二，本 skill 不重复；k6 侧只补三点：
+
+- `tags.name` 用「业务动作」（如 `order-list`），不用带 ID 的 URL——否则指标被拆碎。
+- 同一文件需要同时施加不同负载形态（如 80% 读 + 20% 写）时用 `scenarios` 多键，不为每个比例复制文件。
+- k6 侧参数化载体是 `__ENV` 或 `options`，不硬编码。
 
 ## 二、executor 选型（先决定开环还是闭环）
 
-| executor | 模型 | 适用 | 关键参数 |
-| --- | --- | --- | --- |
-| `per-vu-iterations` | 闭环 | smoke、功能校验（固定迭代次数） | `vus` `iterations` `maxDuration` |
-| `shared-iterations` | 闭环 | 固定总迭代数分摊到 VU | `vus` `iterations` |
-| `constant-vus` | 闭环 | 恒定并发、稳态验证 | `vus` `duration` |
-| `ramping-vus` | 闭环 | 爬坡/回落、load 场景 | `stages` `gracefulRampDown` |
-| `constant-arrival-rate` | 开环 | 对外服务的固定 RPS 验证 | `rate` `timeUnit` `preAllocatedVUs` `maxVUs` |
-| `ramping-arrival-rate` | 开环 | 按到达率爬坡、stress/拐点 | `stages`（target 为 rate） |
-| `externally-controlled` | 开环 | 运行中通过 API 动态调速 | `maxVUs` `duration` |
+**写 executor 配置、调 thresholds 语法前必读** [references/k6-api-and-pitfalls.md](references/k6-api-and-pitfalls.md)（各 executor 必填参数、`preAllocatedVUs`/`gracefulStop` 等参数细节与阈值表达式全在 ref，本节只留选型结论）；只套用场景模式、不改 executor/阈值配置时**不要**加载它。
+
+| executor | 模型 | 适用 |
+| --- | --- | --- |
+| `per-vu-iterations` | 闭环 | smoke、功能校验（固定迭代次数） |
+| `shared-iterations` | 闭环 | 固定总迭代数分摊到 VU |
+| `constant-vus` | 闭环 | 恒定并发、稳态验证 |
+| `ramping-vus` | 闭环 | 爬坡/回落、load 场景 |
+| `constant-arrival-rate` | 开环 | 对外服务的固定 RPS 验证 |
+| `ramping-arrival-rate` | 开环 | 按到达率爬坡、stress/拐点 |
+| `externally-controlled` | 开环 | 运行中通过 API 动态调速 |
 
 选型规则：
 
@@ -118,8 +121,10 @@ k6 run --summary-export=baselines/<scene>-<date>.json scenarios/<scene>.js
 脚本随本 skill 分发（Windows 无 `python3` 常名时用 `python`/`py`）：
 
 ```bash
-python3 <本 skill 目录>/scripts/compare_baseline.py <baseline>.json <current>.json --max-regression 10
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/k6-performance-testing/scripts/compare_baseline.py" <baseline>.json <current>.json --max-regression 10
 ```
+
+`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/k6-performance-testing/scripts/compare_baseline.py`。
 
 - 默认比较：`http_req_duration` 的 p(95)/p(99)（越低越好）、`http_req_failed` 的 rate（越低越好）、`http_reqs` 的 rate（越高越好）。
 - 出参：逐指标 `baseline / current / change / verdict` 表。

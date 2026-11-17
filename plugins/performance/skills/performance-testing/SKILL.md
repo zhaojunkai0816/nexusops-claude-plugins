@@ -56,7 +56,7 @@ user-invocable: false
 
 ## 三、性能测试理论（指标与负载模型）
 
-> 公式推导、容量推算与常见误判案例见 [references/performance-theory.md](references/performance-theory.md)——设计负载模型、做容量评估、解释异常指标时读。
+> 公式推导、容量推算与常见误判案例见 [references/performance-theory.md](references/performance-theory.md)——设计负载模型、做容量评估、解释异常指标时读；按既有场景分层跑 smoke/load、套判定口径出结论时不必读。
 
 - **四个基本量**：并发（同时处理请求数）、吞吐（RPS/QPS）、延迟（响应时间）、错误率。四者互相约束，单个数字没有意义。
 - **看分位数不看平均**：P95/P99 反映尾延迟；平均值会被少数极慢请求淹没。报告必须写清分位口径。
@@ -86,6 +86,7 @@ user-invocable: false
 | 有性能目标 | P95 ≤ 目标 且 错误率 < 1% 且 吞吐 ≥ 目标 |
 | 无目标、有基线 | P95 / 错误率 / 吞吐不比基线退化 > 10% |
 | 无目标、无基线 | 本次为「基线建立」，不宣告通过 |
+| 环境不可比（负载机/数据量/场景参数与目标或基线不一致） | 不可横比——先对齐环境与数据量，或如实声明差异并重建基线，不出「达标/退化」结论 |
 | 环境/工具不可用 | 如实标「未做性能验证 + 原因 + 建议」，不伪造数据 |
 
 接口可按重要性分档：核心链路（支付/登录/下单）、普通接口、后台任务，各自目标不同，不搞一刀切。
@@ -118,7 +119,7 @@ user-invocable: false
 - 无法覆盖的场景与原因
 ```
 
-落点：
+落点（**本节是三个 performance skill 的产物落点真相源**，`performance:k6-performance-testing` 与 `performance:web-performance-testing` 的落点以本节为准）：
 
 - 运行结果与报告（过程产物）→ `.claude/specs/<specId>/performance/`（工作空间，不进 docs），或压测仓 `results/`（不进 git）。
 - 长期基线 `summary.json` → 压测仓 `baselines/`（工程资产，随仓库走；in-repo 形态即服务仓 `performance/baselines/`）。

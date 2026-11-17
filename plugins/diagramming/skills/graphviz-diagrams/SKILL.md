@@ -14,16 +14,18 @@ user-invocable: false
 - 依赖图、影响图、调用图、部署/运行时图、数据血缘、风险地图、多分支流程图。
 - 调用方插件（如 architecture、db）需要 DOT 出图时。
 
-不用于：小规模 Markdown 内嵌图（Mermaid 更省事）；C4 语义模型；数据图表；UI 设计。
+不用于：小规模 Markdown 内嵌图（用 `diagramming:mermaid-diagrams` 更省事）；C4 语义模型；数据图表；UI 设计。
 
 ## 共享门
 
-若尚未加载，先读：
+按当前阶段命中才读，不无脑全量加载：
 
-- [../../references/format-selection.md](../../references/format-selection.md)
-- [../../references/readability-and-layout.md](../../references/readability-and-layout.md)
-- [../../references/delivery-recipes.md](../../references/delivery-recipes.md)
-- [references/graphviz-scenarios.md](references/graphviz-scenarios.md)（场景模板与陷阱）
+- [../../references/format-selection.md](../../references/format-selection.md) —— 格式未定或拿不准 DOT 是否合适时必读；调用方已明确用 DOT 则跳过。
+- [../../references/readability-and-layout.md](../../references/readability-and-layout.md) —— 节点超过约 25、需要布局/分簇调优时必读；一屏可读的小图跳过。
+- [../../references/delivery-recipes.md](../../references/delivery-recipes.md) —— 需要导出 SVG/PNG 或落盘方式拿不准时必读；只交 `.dot` 源文件则跳过。
+- [references/graphviz-scenarios.md](references/graphviz-scenarios.md) —— 首次出某类场景图（依赖/影响/部署/血缘/风险）或踩到语法坑时必读（场景模板与陷阱）。
+
+一屏内、无分簇、格式已定的简单小图：四个都不必读，直接按下方核心规则出图。
 
 ## 核心规则
 

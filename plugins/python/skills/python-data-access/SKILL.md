@@ -20,7 +20,7 @@ FastAPI 服务端统一 **SQLAlchemy 2.0 typed + Alembic**。本 skill 管 ORM �
 - 枚举用 `StrEnum` + `Enum(..., native_enum=False)` 或字符串列 + 约束，避免数据库枚举迁移困难。
 - 关联关系显式声明 `lazy` 策略，不依赖默认惰性加载（async 下惰性加载直接报错）。
 
-模板见 [`references/sqlalchemy-templates.md`](references/sqlalchemy-templates.md)。
+模板见 [`references/sqlalchemy-templates.md`](references/sqlalchemy-templates.md)——新建模型 / 声明关联时必读，仅改查询逻辑不加载。
 
 ## 二、Session 与事务边界
 
@@ -56,7 +56,7 @@ FastAPI 服务端统一 **SQLAlchemy 2.0 typed + Alembic**。本 skill 管 ORM �
 ## 五、审计、软删除、乐观锁
 
 - 审计字段：`created_at` / `updated_at` / `created_by` / `updated_by`，由 mixin 或事件统一维护，不在每个方法手写。
-- 软删除：统一 `deleted_at`（或 `is_deleted`），查询默认过滤；**必须提供显式「含已删除」入口**，否则数据不可恢复。
+- 软删除：统一 `deleted_at`（或 `is_deleted`），查询默认过滤；**必须提供显式「含已删除」入口**（命名同步显式，如 `list_including_deleted` / `get_with_deleted`，不用中性名掩盖绕过了默认过滤），否则数据不可恢复。
 - 乐观锁：`version` 字段 + `UPDATE ... WHERE version = :old`，受影响行数为 0 抛冲突异常；高并发更新必须用。
 - 唯一约束在数据库层建，不只靠应用层查重（并发下应用层查重必漏）。
 
@@ -69,7 +69,7 @@ FastAPI 服务端统一 **SQLAlchemy 2.0 typed + Alembic**。本 skill 管 ORM �
 - 大表加索引用 `CREATE INDEX CONCURRENTLY`（PG），不要在事务里锁表。
 - 零停机/Expand-Contract 方案查 `db:db-design-migration`，不在本 skill 重复。
 
-详细流程与命令见 [`references/alembic-workflow.md`](references/alembic-workflow.md)。
+详细流程与命令见 [`references/alembic-workflow.md`](references/alembic-workflow.md)——生成 / 评审迁移文件时必读，仅写模型不加载。
 
 ## 七、自查
 

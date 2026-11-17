@@ -1,7 +1,6 @@
 # 五大过程域（Process Area, PA）
 
 > AINMM 将 AI Native 研发能力分解为五大过程域，每个对应 Harness 一层。本文件是 PA 定义真相源，[ml-definitions.md](ml-definitions.md) 各等级的关键过程域要求引用此处的 SG/SP 编号。
-> 借鉴 AINMM 框架
 
 ## 速查
 

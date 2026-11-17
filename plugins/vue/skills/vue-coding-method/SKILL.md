@@ -84,7 +84,7 @@ src/
 - 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / Vue DevTools 见 `performance:web-performance-testing`），不得默认无影响。
 - **评估必做 ≠ 微优化必做**：判定不是热点的，不做无度量支撑的微优化（可读性优先）；但「不做」是评估后的结论，不是跳过评估的理由。
 
-> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。
+> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。**不要加载**：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时——那场景用不到它。
 
 ## 六、踩坑返工（通用 Vue 陷阱）
 
@@ -93,26 +93,13 @@ src/
 - **Snowflake ID 禁 `Number()`**：后端 Long 雪花 id 超 JS `Number.MAX_SAFE_INTEGER`（2^53），前端 `Number()`/`parseInt()` 截断后 id 不匹配——用 string 接收/比较。
 - **v-for 必带稳定 `:key`**：禁用数组 index（顺序变/增删时复用错乱）；`:key` 用业务 id。
 - **`v-if` 与 `v-for` 禁同元素**：v-for 优先级高于 v-if，筛选用 computed 预过滤。
-- **`reactive` 解构丢响应性**：解构后是普通值，更新不触发视图——`toRefs()` 或改 `ref`。
 - **watch 侦听对象是浅层**：`watch(obj)` 只侦听引用替换，属性变更要 `watch(() => obj.x)` 或 `{ deep: true }`。
 - **异步副作用必清理**：定时器/事件监听器/订阅在 `onUnmounted` 清理，防泄漏与卸载后回调。
 - **样式不硬编码**：颜色/间距走项目设计 token / 组件库变量，禁裸 `style="color:'#xxx'"` 硬编码（项目主题/暗色切换失效）——具体样式体系按项目既有（Grep 现状）。
 
-> 项目特化的样式反模式与更细的栈级陷阱（响应性系统/watch 深浅/TypeScript/Element Plus（项目用 EP 时适用）/Vitest 测试等）见 [`references/vue-pitfalls.md`](references/vue-pitfalls.md)。
+> 项目特化的样式反模式与更细的栈级陷阱（响应性系统/watch 深浅/TypeScript/Element Plus（项目用 EP 时适用）/Vitest 测试等）见 [`references/vue-pitfalls.md`](references/vue-pitfalls.md)；**不要加载**：通用陷阱已覆盖当前问题、未触达上述栈级场景时——那场景用不到它。
 > 性能与加载优化（v-if vs v-show 判定、computed 拆分、虚拟滚动、路由懒加载、异步组件、shallowRef、防抖节流）展开查 [`vue:vue-performance`](../vue-performance/SKILL.md)；组件测试写法（Vitest + @vue/test-utils、断言纪律）查 [`vue:vue-test`](../vue-test/SKILL.md)。
 
 ## 七、提交规范
 
 遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、禁 AI 署名 trailer、子仓库操作 `git -C <repo>`；提交前确认本批已过 Gate3 受影响单测 + 注释门。
-
-## 规则来源（项目特化靠 agent Grep 现状）
-
-本 skill 给框架级通用方法论。项目特化的规范由 agent 运行时 Grep 项目现有代码确认既有模式，按现状写：
-
-- **样式体系**（Tailwind / CSS Modules / 原生 CSS / scoped CSS）、**UI 组件库**（Element Plus / Ant Design Vue / Native UI / 自研）、**主题/暗色**、**设计 token**：Grep 项目 `src/` 现有样式写法、主题配置、token 定义。
-- **构建框架**目录约定（Vite / Nuxt）：Grep 项目 `src/` 目录结构 + 路由配置。
-- **状态库**（Pinia / 项目既有 store）：Grep 现有 store 组织。
-- **注释规范**：硬基线（三层粒度 + 必覆盖对象，即注释门对照）查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节，不随项目漂移；风格样例（有无分节注释等）Grep 项目现有注释用法；**测试文件同适用**：用例名 / 注释带完整需求 ID（禁裸 `AC5` / `§4.1` / 过程语言）。
-- **API 放置/类型组织**：Grep 项目现有 `api.ts`/`services/` 组织。
-
-公共插件不假设项目用某套技术选型；项目特化是项目自己的事，agent 运行时看代码现状落地，不是 skill 的事。

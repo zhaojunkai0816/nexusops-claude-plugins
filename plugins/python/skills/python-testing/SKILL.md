@@ -148,7 +148,7 @@ async def test_fetch_profile_handles_timeout(client):
 
 ## 十、测试的工具链
 
-工具链基线是 **uv + ruff + pytest**，完整配置以 `python:python-quality-gates` 的 [`references/pyproject-template.md`](../python-quality-gates/references/pyproject-template.md) 为唯一真相源，本节只写测试场景的接线，不重复配置全文。
+工具链基线是 **uv + ruff + pytest**，完整配置以 `python:python-quality-gates` 的 [`references/pyproject-template.md`](../python-quality-gates/references/pyproject-template.md) 为唯一真相源；ruff 规则族、per-file-ignores 片段与 uv 迁移全景见 `python:python-quality-gates` 第三节，本节只写测试场景的接线，不重复配置全文。
 
 ### 1. 执行命令
 
@@ -159,29 +159,21 @@ uv run pytest -m integration      # 集成层
 uv run pytest --cov=src --cov-report=term-missing
 ```
 
+### 2. dev 依赖与 uv 迁移
+
 - 测试依赖放 `[dependency-groups] dev`：`pytest` / `pytest-asyncio` / `pytest-cov` / `respx` / `polyfactory` / `time-machine` / `asgi-lifespan` / `ruff` / `mypy`。
-- **强制 uv 作为团队基线**。存量 poetry / pip 项目必须迁移：按 `python:python-quality-gates` 的迁移说明切到 uv（`uv init` → `uv add --dev ...` → `uv lock`）；迁移完成前可临时用 `poetry run pytest` / `pytest` 执行，但列为阻塞项，不得作为终态。
+- **强制 uv 作为团队基线**：存量 poetry / pip 项目按 `python:python-quality-gates` 的迁移说明切到 uv；迁移完成前可临时用 `poetry run pytest` / `pytest` 执行，但列为阻塞项，不得作为终态。
 - CI 与本地跑同一条命令（`uv sync --frozen && uv run pytest`），避免「本地绿 CI 红」。
 
-### 2. ruff 测试规则
+### 3. 测试目录的 ruff 接线
 
-- `PT`（pytest 风格）规则在测试目录**必须开**，抓 `assert` 误用、fixture 写法、参数化写法等。
-- 测试目录**必须**配 per-file-ignores（完整片段见 quality-gates 模板）：
-
-```toml
-[tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S105", "S106", "PLR2004"]
-"unit_tests/**" = ["S101", "S105", "S106", "PLR2004"]
-```
+- `PT`（pytest 风格）规则在测试目录**必须开**；测试目录**必须**配 per-file-ignores，配置片段见 `python:python-quality-gates` 第三节，此处不重复。其中非显然的一条：
 
 | 忽略 | 理由 |
 | --- | --- |
-| `S101` | `assert` 是 pytest 的断言本体，不是「生产代码用 assert」 |
 | `S105` / `S106` | 测试里的假密码/假 token 是固定装置，不是真实凭据 |
-| `PLR2004` | 断言里的魔法值可读性更好（仅 `PLR` 规则族启用时生效） |
 
 - **禁**为测试全局 ignore `PT` / `S101`——per-file 精确到测试目录；生产代码的 `assert` 仍要被拦。
-- 测试代码同样过 `mypy`（`uv run mypy src tests`）；fixture 动态类型确难标注时局部 ignore 并写原因。
 
 ## 十一、自查
 
@@ -194,10 +186,10 @@ uv run pytest --cov=src --cov-report=term-missing
 - [ ] 测试库与开发/生产库物理隔离。
 - [ ] 测试用 `uv run pytest` 执行（存量 poetry/pip 项目已列迁移项，未长期固化旧方式）。
 - [ ] 用例 docstring 带完整需求 ID（无裸 `AC5` / `§4.1` / 过程语言）。
+- [ ] 测试目录 per-file-ignores 已配置（`S101/S105/S106/PLR2004`），未全局 ignore `PT`/`S101`。
 
 ## 十二、用例与需求追踪（ID 纪律）
 
 - 测试模块 / 用例 docstring 首行写清对应的完整需求 ID（如 `"""ORDER-003-AC5 未读不可删"""`）；一条用例覆盖多条 AC 时全部列出。
 - ID 写全（域前缀），禁裸 `AC5` / `§4.1` / 过程语言（二轮 / 拍板 / 待确认），不写 URL / 链接。
 - 需求 → 用例的追溯矩阵由 docstring 的 ID 汇总生成，不手维护第二份。
-- [ ] 测试目录 per-file-ignores 已配置（`S101/S105/S106/PLR2004`），未全局 ignore `PT`/`S101`。

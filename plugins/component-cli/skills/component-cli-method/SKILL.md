@@ -35,6 +35,8 @@ user-invocable: false
 
 ## 二、六阶段路线（每阶段有验收门）
 
+从零搭实现骨架时**必读** [scaffold-templates.md](references/scaffold-templates.md)（types/loader/command/extractor/MCP/setup 最小骨架）；只补某一环细节时不要加载。
+
 ### Phase 0：数据契约
 
 先定 `types.ts`，它是抽取器和 CLI 之间唯一的契约。最小契约：
@@ -131,79 +133,7 @@ skill 写法、MCP 工具定义、setup 客户端矩阵与幂等细节见 [agent
 
 **验收门**：CI 能从零跑通抽取→校验→测试；发布产物不含明文凭据；坏数据能让流水线红，而不是带病发布。
 
-## 三、数据契约速览
-
-| 字段 | 必备 | 说明 |
-| --- | --- | --- |
-| `version` / `majorVersion` | ✅ | 快照对应的完整版本与 major 键 |
-| `components[].name` | ✅ | 对外组件名，大小写不敏感查找 |
-| `components[].category` | ✅ | 分组，用于 `list` 与导航 |
-| `components[].description` | ✅ | 一句话用途；双语成对 |
-| `components[].props[]` | ✅（有 API 的组件） | name/type/default 必填；description/since/deprecated 按需 |
-| `components[].subComponentProps` | 有子组件时 | 键为 `Parent.Child`，不能混进主 props |
-| `components[].demos[]` | 建议 | 可运行代码 + 标题/说明；代码原样 |
-| `components[].tokens[]` | 有主题系统时 | 组件级 token；全局 token 放 `globalTokens` |
-| `components[].semanticStructure[]` | 有语义槽时 | key + 描述；抽不到就省略 |
-| `components[].doc/docZh` | 建议 | 完整 markdown 文档，供 `doc` 命令 |
-| `changelog[]` | 建议 | version/date/changes[{component,type,description}] |
-
-**JSON 输出原则**：默认精简（name/type/default），`--detail` 才展开 description/since/deprecated/faq；不要让 agent 为一次查询吞下整篇文档。
-
-## 四、抽取管线速览
-
-| 数据 | 常见来源 | 方法 | 失败处理 |
-| --- | --- | --- | --- |
-| 组件目录/分组/描述 | 目录 + 文档 frontmatter / 包导出 | 目录扫描 + frontmatter 解析 | 跳过 `_`、overview、非组件目录 |
-| props | 文档 `## API` 表 / TS 类型 | Markdown 表解析或 TypeScript Compiler API | 有 API 无 props → 抽取失败 |
-| 示例 | 示例目录 / Storybook stories | 读源码 + 文档引用过滤 | 未引用/debug 示例跳过 |
-| token | token-meta / 主题文件 / Style Dictionary | JSON/TS 读取 | 目标版本要求 token 时缺失 → 失败，不产空数据 |
-| semantic | 语义槽定义 / 组件类型 | 解析 key + 描述 | 抽不到就省略，不猜 |
-| changelog | CHANGELOG / Changesets / Conventional Commits | 标题+分组+类型映射 | 无法归类进 `other`/`General` |
-| FAQ / When To Use | 文档章节 | Markdown section 抽取 | 缺失省略 |
-
-**五条硬规则**：
-
-1. 数据只从源派生，CLI 内不硬编码。
-2. 一个抽取器只管一类数据，边界清晰、可单测。
-3. 抽取失败要显式失败，不静默产出空字段。
-4. 历史快照的 props 只来自该快照，不跨版本回填。
-5. `versions.json` 是快照索引的唯一真相源；索引指向的文件必须存在。
-
-## 五、命令面与输出契约
-
-**知识查询**：`list`（清单+分组）、`info`（props，支持 `--detail`）、`doc`（完整文档）、`demo`（示例列表/单例代码）、`token`（全局/组件级）、`semantic`（语义槽）、`changelog`（单版本/区间/组件过滤/跨版本 diff）。
-
-**项目分析**：
-
-- `usage [dir]`：AST 扫描 import 与 JSX 子组件，输出组件/非组件导出、导入次数、文件数；支持 `--filter`。
-- `lint [file/dir]`：按 `deprecated/a11y/usage/performance` 分类；支持 `--only`、`--alias`（包装包）、`--diff [base]`、`--staged`；输出 `issues` + `skippedFiles` + `partial` + `summary`。
-- `doctor`：按顺序跑项目级检查（安装/版本兼容/重复安装/peer 依赖/主题配置/构建插件等），每项 `pass|warn|fail`，汇总计数。
-- `env`：采集 OS/Node/包管理器/依赖/构建工具快照，供排障与 issue。
-- `migrate <from> <to>`：从 changelog/diff 生成迁移清单；`--component` 过滤；`--apply` 只产出 agent 迁移提示，**不改文件**。
-
-**生命周期**：`upgrade`（检测包管理器自升级，失败给手动命令）、`bug`/`bug-cli`（先预览、用户确认后再 `--submit`，支持 opt-out 环境变量）。
-
-输出格式：text 表格要 CJK 宽度对齐；markdown 表格要转义竖线；JSON 不装饰、不混入提示。所有命令遵守同一套错误码/退出码。详见 [command-surface.md](references/command-surface.md)。
-
-## 六、Agent 接入要点
-
-- **Skill 只教「何时用、用哪条、别猜」**，不要把 CLI 全量文档抄进 SKILL.md；用户会用自然语言问「这个组件有哪些 props」，skill 要能把它映射到 `info <Component> --format json`。
-- **MCP 工具与命令 1:1**，不要另造一套语义；工具描述写清「什么时候用」，参数保持最小。
-- **setup 必须幂等**：合并已有配置、托管块可重复写、`--check` 能检测漂移、`--dry-run` 先看后写。
-- **通知不污染 stdout**：更新提示、警告一律 stderr；CI 环境跳过网络检查。
-- **安装路径要可移植**：skill 里不要写死本机绝对路径；用包管理器/`npx`。
-
-## 七、质量门
-
-| 门 | 检查 | 失败动作 |
-| --- | --- | --- |
-| 抽取门 | 有 API 文档但 props 为空；转义/HTML 实体残留；索引悬空 | 退出 1，修抽取器 |
-| 数据门 | `versions.json` 每条指向存在的快照；JSON 可解析 | 退出 1，不许发布 |
-| 命令门 | 每个命令 JSON 可解析；错误有 code/suggestion；退出码正确 | 补测试 |
-| 接入门 | setup 幂等；`--check` 能报漂移；MCP 工具可列出 | 修接入 |
-| 发布门 | CHANGELOG/测试/发布/tag/release 齐全；无明文凭据 | 阻断发布 |
-
-## 八、陷阱分级
+## 三、陷阱分级
 
 | 级别 | 陷阱 | 正确做法 |
 | --- | --- | --- |
@@ -225,7 +155,7 @@ skill 写法、MCP 工具定义、setup 客户端矩阵与幂等细节见 [agent
 | **P2** | 双语只覆盖一半 | 先保证英文完整，中文按需补齐 |
 | **P2** | 默认输出全量详情 | 精简默认 + `--detail` |
 
-## 九、验收清单
+## 四、验收清单
 
 - [ ] 数据契约已定，双语成对字段 + `localize` helper；跨版本 schema 稳定。
 - [ ] 抽取器按数据类型拆分，纯函数、可单测；数据全部从源派生。
@@ -238,7 +168,7 @@ skill 写法、MCP 工具定义、setup 客户端矩阵与幂等细节见 [agent
 - [ ] 测试分层齐全；e2e 跑构建后 dist；测试无真实副作用。
 - [ ] CI 能跑通抽取→校验→测试；发布清单齐全；spec 与实现同步。
 
-## 十、Reference 索引（按需读）
+## 五、Reference 索引（按需读）
 
 | 文件 | 何时读 |
 | --- | --- |

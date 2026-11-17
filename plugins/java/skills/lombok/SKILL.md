@@ -32,88 +32,16 @@ paths:
 
 ## 二、按场景选注解
 
-### 1. 可变 DTO/VO/Entity（最常见）→ `@Data`
+| 场景 | 选型 | 要点（坑见三） |
+| --- | --- | --- |
+| 可变 DTO/VO/领域 Entity（纯 Java、无 ORM 懒加载） | `@Data` | 不想全暴露 setter → `@Getter` + 字段级 `@Setter`；Hibernate `@Entity` 禁 `@Data`（坑二） |
+| 不可变值对象 / 查询结果快照 | `@Value` | `@Data` 的不可变版（全 final 只读）；或 `@Builder` + 全 final |
+| Spring 构造注入（**首选注入方式**） | `@RequiredArgsConstructor` | 只 final/`@NonNull` 字段进构造；单构造器 Spring 自动注入**不用写 `@Autowired`**，多构造器才在主构造器标；**注入禁用 `@AllArgsConstructor`**（坑四） |
+| 字段多 / 可选字段多 / 构造意图清晰 | `@Builder` | 必配 `@NoArgsConstructor`+`@AllArgsConstructor`（坑一）；`@Builder.Default` 不生效于无参构造路径（坑六） |
+| 日志 | `@Slf4j` | 直接 `log.info(...)`，别手写 `LoggerFactory.getLogger`（规范见 `java:java-logging`） |
+| 纯静态工具类 | `@UtilityClass` | 自动字段/方法 static + 私有构造禁实例化 |
 
-```java
-@Data
-public class TagVo {
-    private Long id;
-    private String name;
-}
-// 等价于手写 getXxx/setXxx/equals/hashCode/toString/canEqual/RequiredArgsConstructor
-```
-
-- DTO/VO/领域 Entity（纯 Java、无 ORM 懒加载）首选 `@Data`。
-- 不想全暴露 setter → 只标需要的字段，或用 `@Getter` + 字段级 `@Setter`。
-
-### 2. 不可变值对象 → `@Value` 或 `@Builder` + 全 final
-
-```java
-@Value
-public class Money {
-    long amount;
-    String currency;
-}
-// 全字段 final + 只读 getter + equals/hashCode/toString + AllArgsConstructor
-```
-
-- 值对象、查询结果快照用 `@Value`（天然不可变）。
-
-### 3. 构造注入（Spring 依赖）→ `@RequiredArgsConstructor`
-
-```java
-@Service
-@RequiredArgsConstructor
-public class TagBizServiceImpl implements TagBizService {
-    private final TagDomainService tagDomainService;   // final 字段自动进构造
-    private final TagRepository tagRepository;
-}
-```
-
-- **final 字段 / `@NonNull` 字段**进构造。Spring 单构造器自动注入，**不用写 `@Autowired`**。
-- 这是 Spring 后端**首选注入方式**——比字段注入可测、比手写构造器省样板。AI 易错成手写 `public TagBizServiceImpl(TagDomainService ...){...}`，换成 `@RequiredArgsConstructor`。
-- 多个构造器时才需在主构造器标 `@Autowired`，单构造器别加。
-
-### 4. Builder → `@Builder`（配好构造器，见避坑一）
-
-```java
-@Builder
-@RequiredArgsConstructor
-public class TagEntity {
-    private final Long id;
-    private final String name;
-}
-// 用：TagEntity.builder().id(1L).name("x").build();
-```
-
-- 字段多、可选字段多、想清晰表达"构造意图"时用 `@Builder`。
-- **必看避坑一**：`@Builder` 单独用会生成包级私有全参构造，序列化/反射 newInstance 会炸——配 `@AllArgsConstructor` + `@NoArgsConstructor`。
-
-### 5. 日志 → `@Slf4j`
-
-```java
-@Slf4j
-@Service
-public class XxxService {
-    public void doSomething() {
-        log.info("处理 xxx, id={}", id);   // 直接用 log，别手写 LoggerFactory
-    }
-}
-```
-
-- 详见 `java:java-logging`。**别**手写 `private static final Logger log = LoggerFactory.getLogger(Xxx.class);`，一个 `@Slf4j` 搞定。
-
-### 6. 工具类 → `@UtilityClass`
-
-```java
-@UtilityClass
-public class StringMaskUtil {
-    public String mask(String s) { ... }   // 自动变 static
-}
-// 自动：字段/方法变 static + 私有构造（禁实例化）
-```
-
-- 纯静态工具类用 `@UtilityClass`，别手写 `private XxxUtil(){}` + 给每个方法加 `static`。
+复杂泛型 / 链式调用慎用 `val`——类型不显式难审查，返回类型不直观时显式写类型（坑五）。
 
 ## 三、避坑（每条都让代码炸过）
 
@@ -187,18 +115,7 @@ Lombok `val` 推断局部变量类型。简单场景省事，但**复杂泛型/�
 
 **正解**：有 `@Builder.Default` 的字段，若也可能走无参构造 + setter，直接在字段声明处初始化（`private int retry = 3;`），别只靠 `@Builder.Default`。
 
-## 四、反模式
-
-- ❌ 手写 ≥3 个 getter/setter → ✅ `@Getter` `@Setter` 或 `@Data`。
-- ❌ 手写全参构造列全字段做注入 → ✅ `@RequiredArgsConstructor`（只 final 进构造）。
-- ❌ 手写 `XxxBuilder` 内部类 → ✅ `@Builder`（并配 `@NoArgsConstructor`+`@AllArgsConstructor`）。
-- ❌ 手写 `LoggerFactory.getLogger(...)` → ✅ `@Slf4j`。
-- ❌ 工具类手写 `private 构造` + 每方法加 `static` → ✅ `@UtilityClass`。
-- ❌ `@Data` 上 Hibernate `@Entity`（懒加载炸/栈溢出）→ ✅ `@Getter` + 按 id 手写 equals/hashCode。
-- ❌ `@Builder` 单用丢了无参构造（反序列化/JPA newInstance 炸）→ ✅ 配 `@NoArgsConstructor`+`@AllArgsConstructor`。
-- ❌ `@SneakyThrows` 吞受检异常 → ✅ 正常 `throws` 或包业务异常。
-
-## 五、和 MapStruct 的边界
+## 四、和 MapStruct 的边界
 
 - **对象映射用 MapStruct**（见 `java:mapstruct`），**不用** Lombok 做跨对象拷贝。
 - Lombok 只负责**单个类**的样板消除（getter/setter/构造/builder/log）；跨类转换是 MapStruct 的活，别混淆。

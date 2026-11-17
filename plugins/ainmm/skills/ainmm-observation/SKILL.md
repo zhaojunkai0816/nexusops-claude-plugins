@@ -47,47 +47,11 @@ user-invocable: true
 - **不归因个人**：只讲机制/指标；漏触发/过度触发是候选信号不是定罪，处置前与用户确认，不自动改。
 - **不手算指标**：数字只出自 obs-report.py（可复现），模型只做解释。
 
-## 0. 架构决策：插件级 + 全局台账 + 确定性报告
+## 0. 口径铁律
 
-观测对象是**插件库的 skill 体系**，不是某个项目——这决定了采集架构：
-
-| | 外部原方案 | ainmm 实现（≥0.14） |
-| --- | --- | --- |
-| 语境 | 团队共用一套 skill，对单一 framework 仓 | 公共插件市场，skill 装到任意项目 |
-| 采集单元 | 项目（`.agent/hooks/` per-repo） | **插件**（plugin 级 hook，装到哪采到哪） |
-| 存储 | 项目本地日志 | **全局台账** `~/.claude/observation/events.log`，跨项目聚合 |
-| 绕过判定基准 | 范式定义的目录锚定路径 | **意图分桶 + 文件类型**双信号（见 §2 漏触发） |
-| 报告生成 | —— | **确定性脚本** `obs-report.py`（口径钉死可复现，模型只解释） |
-
-维护者一个人在 N 个项目的会话，聚合起来就是对插件库的观测语料；将来推给团队，数据密度只会更高。
-
-### 0.1 v0.13→v0.14 的教训（为什么重做采集与指标）
-
-0.13 版五指标在真实台账（2 个月 / 77 会话 / 46 次 skill 触发）上验尸的结论：
-
-- **绕过率不可解释**：编辑了 `.tsx` 没触发 react skill 的会话占 90%——但「改两行不需要方法论」是**设计目标**（宁可漏触发不过度触发），三个成因（琐碎编辑/description 没触发/故意绕开）共用一个数字，无法判读。
-- **死 skill 无分母**：台账不记「该会话装了哪些插件」，未装≠没用，marketplace 清单当分母会误杀。
-- **意图触发缺口自认不可算**：prompt 只有 sha256，隐私红线（正确）恰好删掉了调 description 需要的失败案例信号——反馈回路断在信息层。
-- **指标靠模型即兴算**：join/去重口径每次不同，数字不可复现、不可月度对比。
-- **单一消费形态**：只看 Skill 工具，agent 编排（agile-dev 全链）与 references 直读不可见。
-
-v0.14 对症下药：意图分桶（§3）/ 插件快照（§3）/ 确定性报告脚本 / 三类消费形态。**教训本身是资产**——任何观测指标上线前，先拿真实数据验一遍「这个数字能回答什么问题、分母是什么」。
-
-### 0.2 v1.5→v1.6 的 mod 采集升级（2026-10-21，为什么加进程内事件）
-
-settings hook 快照的三类结构性盲区（mod 形态才看得到，见 docs/topics/mod-opportunities.md §2②）：
-
-- **skill 只有工具调用快照**：PreToolUse(Skill) 看不到自动加载/命令展开等真实展开路径，也拿不到来源（哪个插件/项目级/内置）——`skill.prompt` 事件两者都有（src/plugin 字段需 Claude Code v2.1.299+）。
-- **agent 只有调度快照**：PreToolUse(Agent) 在权限检查前触发，被拒的调度也入账；`agent.spawn` 的 next 解析才是真实启动（deny 不记），`agent.offer` 给出「被提供」分母（offer 多启动少 = 死 agent 候选，类比死 skill）。
-- **token 完全没有**：`turn.complete` 的 e.usage 带每 turn 四项 token 计数 + 最后模型 + 子代理 agentId（取 turn.complete 而非 turn.step：usage 已逐响应求和，一行/turn，不占流式热路径）。
-
-mod 与 settings hook **并存**（hooks.json 同时声明 `modules` 与 `hooks`），同一事件可能双记——口径钉死为**mod 事件优先、快照兜底**：同会话有 skill-prompt/agent-spawn 行时，该会话的 skill/agent 快照行不计为另一次消费；无 mod 行的会话（旧版 ainmm / Claude Code <v2.1.287）回退快照口径。token 维度只有 mod 会话，跨口径不环比。
-
-### 0.3 v1.17.0 的水位口径修正（2026-10-29，turn 求和算不出瞬时水位）
-
-水位指标首版直接拿 turn 行 `in+cache_r+cache_w` 除以模型窗口，真实台账上算出 30M / 15466% 的荒谬值。验尸结论：**turn.complete 的 usage 是逐响应求和**——agent 一轮跑 N 次工具调用就有 N 个请求，每个请求的 cache 都计入，求和 ≈ N × 上下文，**任何模型**都不能当瞬时水位用（判例再次验证 §0.1 教训：指标上线前先拿真实数据验「这个数字能回答什么问题、分母是什么」）。
-
-修正：采集侧加 `turn.step` 观察者，逐请求只在内存记「末次响应 ctx」（上下文单调增长，末次请求即本 turn 峰值；Anthropic 协议形状各模型/路由翻译后同口径），turn.complete 落行附 `ctx=` 字段；报告侧窗口已知模型（claude 系）判 45%/55% 占比，窗口未知模型（glm 等）只列绝对值不判 %。
+- 观测单元是**插件**而非项目——hook 装到哪采到哪，跨项目聚合进全局台账，报告由 `obs-report.py` 确定性生成（口径钉死可复现，模型只解释）。
+- 双记去重（**mod 事件优先、快照兜底**）与各指标定义以「架构」节与 §2 表为唯一真相源，本节不另立口径。
+- **指标设计铁律**：任何观测指标上线前，先拿真实台账验「这个数字能回答什么问题、分母是什么」——分母不清的指标不可判读，宁可不上线。
 
 ## 1. 观测闭环（飞轮）
 
@@ -115,7 +79,7 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 ## 2. 指标（v2，插件库维护视角，obs-report.py 钉死口径）
 
 - **样本底线**：任何率值分母 < 20 会话标「样本不足」，不下结论。单人维护者数据密度低，宁可少说不可说错。
-- **三类消费形态**：skill（展开优先——mod skill-prompt 真实展开，快照 Skill 工具调用兜底）；skill-read（Read 直读 skill 目录文件——references 消费 + 绕过 Skill 工具的信号）；agent（真实启动优先——mod agent-spawn，快照 Agent/Task 调度兜底）。同一秒同 skill 重试去重；**mod 事件优先、快照兜底**的双记去重见 §0.2。
+- **三类消费形态**：skill（展开优先——mod skill-prompt 真实展开，快照 Skill 工具调用兜底）；skill-read（Read 直读 skill 目录文件——references 消费 + 绕过 Skill 工具的信号）；agent（真实启动优先——mod agent-spawn，快照 Agent/Task 调度兜底）。同一秒同 skill 重试去重（双记去重口径见「架构」节）。
 
 | 指标 | 定义 | 数据来源 | 判读口径 |
 | --- | --- | --- | --- |
@@ -130,7 +94,7 @@ agent 执行（skill 触发 / references 直读 / agent 调度 三类消费形�
 | **工具失败与模式候选（§5E，1.48.0+）** | 工具 err= 聚合（bash-post/tool-post/edit-post）+ obs-distill 三类统计候选（命令反复失败 ≥3 / 固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次） | err= 字段 + distill-<日期>.md | 错误重复基线（调优前后可对比）；err=- 不进失败分母；候选不自动落盘，确认走既有升维判据 |
 
 - 意图分桶表 `scripts/obs-domains.json`：domain → {skill 前缀, 关键词, 相关扩展名}。ASCII 关键词做词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。**扩充插件库时同步维护**；宁可漏报不可误报。
-- 上下文水位阈值 45%~55% 是外部经验口径（不是定理）——近似窗口、未计系统提示差异，随自观测数据校准。首版「turn 求和 ÷ 窗口」口径的翻车与修正见 §0.3。
+- 上下文水位阈值 45%~55% 是外部经验口径（不是定理）——近似窗口、未计系统提示差异，随自观测数据校准；窗口已知模型判占比，未知模型只列绝对值。
 - 次级指标（需要时才算，成本高）：**落地率**（skill 启动后 6h 内对应 cwd 仓是否产生 commit）、**GAP**（模型输出 vs 实际 commit 文件）——逐仓 git 查询，暂未脚本化。
 
 ## 3. Hook 基建（插件级采集 v2 + mod 补采层 v1.6）
@@ -162,11 +126,9 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷...`。**台账比会话转录活得久**（转录默认 30 天清理、项目转录目录会消失）——所以快照/意图在采集时落全，历史追溯只依赖台账自身。
 
-**运维**：目录 700 / 文件 600；超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档（1.48.0 起废弃 `.1` 单代覆盖，历史不丢）；明细库 detail-<YYYYMM>.jsonl 天然按月分文件；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_FULL=false` 只关全记录明细库（退回纯聚合）、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件 / 1.48 前无 bash-post·tool-post·err·head）obs-report.py 自动容错，不进新指标分母。
+**运维**：目录 700 / 文件 600；超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档，历史不丢；明细库 detail-<YYYYMM>.jsonl 天然按月分文件；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_FULL=false` 只关全记录明细库（退回纯聚合）、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件 / 1.48 前无 bash-post·tool-post·err·head）obs-report.py 自动容错，不进新指标分母。
 
 **已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比；err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
-
-> 历史注记：v0.10 曾用 per-project 脚手架（无法跨项目聚合，0.11 废弃）；v0.10 bash heredoc 吞 stdin 致日志恒空（0.12 起纯 Python 单文件，stdin 直读）；v0.11.1 撤 PreToolUse(Edit)（同步阻塞，每次编辑 ~160ms python 冷启动）。
 
 ### 记录边界（1.48.0 全记录裁定，采集即责任）
 
@@ -233,4 +195,4 @@ skill description 是「70% 的工作」——难的不是内容，是让 agent 
 ## 与 ainmm 其他能力的衔接
 
 - 观测闭环（hook 采集 + 全局台账 + 确定性报告 + 反馈调优）是 **D5 自进化 12-16 分 / ML4 量化级** 的证据——有没有台账、有没有报告，评估分支据此打分。
-- 评审质量旁路指标（评审轮次 rounds-to-pass / 误报率 / 判例分级）出自各项目 `.claude/specs/<specId>/check_reports/` 的「判例记录」（agile-dev dev 命令返工闭环落盘），**不进全局台账、obs-report.py 不统计**——要分析按判例记录单独汇总，别在台账/报告里找。
+- 评审质量旁路指标（评审轮次 rounds-to-pass / 误报率 / 判例分级）出自各项目 `.claude/specs/<specId>/check_reports/` 的「判例记录」（/agile-dev:director 返工闭环落盘），**不进全局台账、obs-report.py 不统计**——要分析按判例记录单独汇总，别在台账/报告里找。

@@ -1,8 +1,6 @@
 # 性能编码纪律 · 计算与执行路径（perf-cpu）
 
 > java-performance-coding skill 的 reference：热点路径上「每条指令更省」的 14 条，每条 ❌ → ✅ → 为什么。
-> 内容重构自京东技术《打造高性能、低CPU消耗系统—36种编码实战技巧》上 / 下篇（京东科技 黄增荣，2026-09）：
-> 上篇 https://mp.weixin.qq.com/s/B-IPbwcQr3yp8_BJMKvdbA · 下篇 https://mp.weixin.qq.com/s/9xTFLXnCZIzU6mdYy1VFng
 > 关联：对象 / 内存维度见 [perf-memory.md](perf-memory.md)；数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)；异常体系规范见 `java:java-error-handling`；日志规范见 `java:java-logging`。
 
 ### P01 减少数据类型转换

@@ -1,6 +1,6 @@
 ---
 name: frontend-unit-test
-description: 前端组件与单元测试方法论（Vitest + Testing Library，React / Vue / vanilla 通用）：组件逻辑、hooks / composables、工具函数、请求拦截器的测试设计与断言纪律（role/label 查询、userEvent、行为不实现）、mock 边界（网络 mock 在 API 层）、异步与 fake timers、覆盖率采集与阈值（v8 / istanbul，JSON 喂 autotest-loop）、组件单测与 E2E 的分层判定、AC 追溯、表单 schema 纯逻辑测试。当用户要「写前端单测、组件测试、Vitest、Testing Library、React 组件测试怎么写、hook 测试、composable 测试、前端覆盖率、vitest coverage、单测和 E2E 怎么分工、表单校验规则单测、schema 测试」时使用。Vue 生态写法细节（@vue/test-utils mount/stubs/emitted）查 vue:vue-test；页面级流程与 E2E 查 autotest:playwright-ui-autotest。 不要用于：Playwright E2E / UI 自动化（查 autotest:playwright-ui-autotest）、TDD 流程纪律（查 tdd:tdd-method）、后端 pytest 单测（查 autotest:pytest-unit-test）、Java 单测（查 java:junit）。
+description: 前端组件与单元测试方法论（Vitest + Testing Library，React / Vue / vanilla 通用）：组件逻辑、hooks / composables、工具函数、请求拦截器的测试设计与断言纪律（role/label 查询、userEvent、行为不实现）、mock 边界（网络 mock 在 API 层）、异步与 fake timers、覆盖率采集与阈值（v8 / istanbul，JSON 喂 autotest-loop）、组件单测与 E2E 的分层判定、AC 追溯、表单 schema 纯逻辑测试。当用户要「写前端单测、组件测试、Vitest、Testing Library、hook 测试、composable 测试、前端覆盖率、单测和 E2E 怎么分工、表单 schema 单测」时使用。Vue 生态写法细节（@vue/test-utils mount/stubs/emitted）查 vue:vue-test；页面级流程与 E2E 查 autotest:playwright-ui-autotest。 不要用于：Playwright E2E / UI 自动化（查 autotest:playwright-ui-autotest）、TDD 流程纪律（查 tdd:tdd-method）、后端 pytest 单测（查 autotest:pytest-unit-test）、Java 单测（查 java:junit）。
 user-invocable: false
 ---
 
@@ -26,18 +26,14 @@ user-invocable: false
 ### 范式一：纯函数 / schema（最便宜，覆盖边界最彻底）
 
 ```ts
-import { describe, it, expect } from 'vitest'
-import { orderFormSchema } from '../order.schema'
-
-describe('orderFormSchema', () => {
-  it.each([
-    ['缺少用户名', { amount: 1 }, 'username'],
-    ['金额超精度', { username: 'u', amount: 0.001 }, 'amount'],
-  ])('%s 应校验失败', (_desc, input, field) => {
-    const result = orderFormSchema.safeParse(input)
-    expect(result.success).toBe(false)
-    expect(result.error?.issues.some(i => i.path.includes(field))).toBe(true)
-  })
+// it.each 边界矩阵（imports 略）
+it.each([
+  ['缺少用户名', { amount: 1 }, 'username'],
+  ['金额超精度', { username: 'u', amount: 0.001 }, 'amount'],
+])('%s 应校验失败', (_desc, input, field) => {
+  const result = orderFormSchema.safeParse(input)
+  expect(result.success).toBe(false)
+  expect(result.error?.issues.some(i => i.path.includes(field))).toBe(true)
 })
 ```
 
@@ -47,13 +43,10 @@ describe('orderFormSchema', () => {
 ### 范式二：hook / composable
 
 ```ts
-import { renderHook, act } from '@testing-library/react'
-
-it('超过上限后不再增加', () => {
-  const { result } = renderHook(() => useCounter({ max: 2 }))
-  act(() => { result.current.inc(); result.current.inc(); result.current.inc() })
-  expect(result.current.count).toBe(2)
-})
+// renderHook + act（imports 略）；用例名「超过上限后不再增加」
+const { result } = renderHook(() => useCounter({ max: 2 }))
+act(() => { result.current.inc(); result.current.inc(); result.current.inc() })
+expect(result.current.count).toBe(2)
 ```
 
 - 依赖响应式/组件上下文的（Vue composable）用 `withSetup` 辅助或 `vue:vue-test` 的写法；纯函数逻辑直接调用。
@@ -62,16 +55,12 @@ it('超过上限后不再增加', () => {
 ### 范式三：组件交互
 
 ```tsx
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-
-it('必填为空时显示错误且不提交', async () => {
-  const onSubmit = vi.fn()
-  render(<OrderForm onSubmit={onSubmit} />)
-  await userEvent.click(screen.getByRole('button', { name: '提交' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('用户名不能为空')
-  expect(onSubmit).not.toHaveBeenCalled()
-})
+// userEvent 交互 + findBy 异步断言（imports 略）；用例名「必填为空时显示错误且不提交」
+const onSubmit = vi.fn()
+render(<OrderForm onSubmit={onSubmit} />)
+await userEvent.click(screen.getByRole('button', { name: '提交' }))
+expect(await screen.findByRole('alert')).toHaveTextContent('用户名不能为空')
+expect(onSubmit).not.toHaveBeenCalled()
 ```
 
 - Vue 侧用 `@vue/test-utils` 的 `mount` / `trigger` / `emitted`，写法见 `vue:vue-test`；本 skill 只给通用纪律。
@@ -125,6 +114,7 @@ export default defineConfig({
 ## 七、环境与工程坑
 
 - **jsdom 不是浏览器**：无真实布局，`getBoundingClientRect` 全 0，`scrollIntoView` 不存在——布局相关断言放 E2E。
+- **环境故障排障**：用例报 `document is not defined` / 环境 API 缺失类错误 → 先核 vitest `environment: 'jsdom'` 配置与 setup 文件的补桩（上方「环境 API」条），不是改断言迁就环境。
 - **测试文件类型检查**：`tsc` / `vue-tsc` 把 `*.spec.ts` 圈进去，别 exclude 掉测试代码。
 - **模块 mock 提升**：`vi.mock` 会 hoist 到文件顶部，引用外部变量要用 `vi.hoisted`。
 - **清理**：`afterEach(cleanup)`（Testing Library 新版自动）与 fake timers 还原，防用例间串状态。

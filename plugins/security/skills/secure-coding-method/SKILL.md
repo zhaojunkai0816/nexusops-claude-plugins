@@ -6,15 +6,9 @@ user-invocable: false
 
 # secure-coding-method —— 安全编码方法论
 
-本 skill 给后端安全编码的通用方法论：**按攻击面组织防御**——每个攻击面一份「必须做什么 / 禁止什么」的清单，写敏感代码前后对照。与语言无关（示例 Java/TS 混用），具体框架写法靠 agent Grep 项目现状。
+本 skill 给后端安全编码的通用方法论：**按攻击面组织防御**——每个攻击面一份「必须做什么 / 禁止什么」的清单，写敏感代码前后对照（细则全在第一节清单与 `references/`）。与语言无关（示例 Java/TS 混用），具体框架写法靠 agent Grep 项目现状。
 
-核心纪律（写任何敏感能力前自查）：
-
-1. **输入：不信任任何外来数据**——请求参数、头、body、cookie、文件、第三方接口返回，全部按敌意数据处理。
-2. **默认拒绝**——allowlist 优先于 blocklist；校验失败按失败处理（fail securely），不「宽容放行」。
-3. **最小权限**——DB 账号、文件路径、内网访问、token scope，都只给必需的最小集。
-4. **不泄漏**——错误信息给用户看的不含内部细节，日志不落敏感值，栈不给前端。
-5. **纵深防御**——单层防护会被绕过，校验 + 参数化 + 最小权限 + 日志多层叠加。
+核心纪律（写任何敏感能力前自查）：**不信任任何外来数据**（参数/头/body/cookie/文件/第三方返回全按敌意处理）· **默认拒绝**（allowlist 优先，校验失败按失败处理，不宽容放行）· **最小权限**（DB 账号/文件路径/内网访问/token scope 只给必需最小集）· **不泄漏**（错误信息不含内部细节、日志不落敏感值、栈不给前端）· **纵深防御**（校验 + 参数化 + 最小权限 + 日志多层叠加）。
 
 ## 一、攻击面清单（写敏感代码必对照）
 
@@ -29,15 +23,12 @@ user-invocable: false
 | 敏感数据与日志 | 分类分级、脱敏、日志防注入 | 同上 七 |
 | 认证授权 | 密码哈希/JWT/OAuth PKCE/会话管理 | [auth-patterns.md](references/auth-patterns.md) |
 
-## 二、CSRF 五路防御（组合用，不是五选一）
+## 二、CSRF 防御（组合用，不是单选）
 
-1. **CSRF token**：服务端生成、随表单/请求头提交、服务端校验（cookie 会话制的必配）。
-2. **double-submit cookie**：token 放 cookie + 请求头各一份，服务端比对（无状态方案）。
-3. **Origin/Referer 校验**：非 GET 请求校验 Origin（缺失/不匹配即拒）。
-4. **SameSite Cookie**：`SameSite=Strict`/`Lax` 让浏览器不带 cookie 发跨站请求——现代浏览器的基础防线。
-5. **敏感操作再认证**：改密/支付等关键动作要求重新验证（密码/二次确认），token 被盗也挡得住。
+cookie 会话制的写操作必须多层组合——token / double-submit cookie / Origin 校验 / SameSite / 敏感操作再认证五路的逐路要点与落地细节见 [attack-surface-checklist.md](references/attack-surface-checklist.md) 六：
 
-**实践**：SameSite（浏览器层）+ token 或 double-submit（应用层）+ Origin 校验（纵深）三路并用；纯 Bearer token（不进 cookie）的 API 无 CSRF 风险。
+- 基线组合：SameSite（浏览器层）+ token 或 double-submit（应用层）+ Origin 校验（纵深）三路并用。
+- 纯 Bearer token（不进 cookie）的 API 无 CSRF 风险；改密/支付等敏感操作另加再认证。
 
 ## 三、写敏感代码的流程
 
@@ -63,6 +54,49 @@ return jdbc.query("SELECT * FROM orders WHERE user_id = ? ORDER BY " + orderBy,
 // 拼接即注入
 return jdbc.query("SELECT * FROM orders WHERE user_id = " + userId
         + " ORDER BY " + req.getSort(), mapper);   // sort 参数直通 SQL
+```
+</Bad>
+
+**SSRF（外部请求）**——用户可控 URL 直通外发 = 把内网服务与云元数据端点（如 169.254.169.254）暴露给攻击者：
+
+<Good>
+```java
+// 目标先过 allowlist（协议+域名+端口），内网地址段直接拒，再限超时
+URI target = URI.create(req.getUrl());
+if (!isAllowedRemoteTarget(target)) {   // allowlist 校验协议+域名+端口，内网段/元数据地址拒绝
+    throw new BadRequest("target not allowed");
+}
+return httpClient.send(buildRequest(target), Duration.ofSeconds(3));
+```
+</Good>
+
+<Bad>
+```java
+// url 参数直通外发：攻击者把 url 指向云元数据地址/内网管理台/内网服务
+return httpClient.send(buildRequest(URI.create(req.getUrl())));
+```
+</Bad>
+
+**文件上传**——客户端报的文件名与 Content-Type 都可伪造，只信服务端实测：
+
+<Good>
+```java
+// 类型白名单（探真实内容，不信客户端 Content-Type）+ 随机存储名（不用用户文件名，防路径穿越）
+if (!ALLOWED_UPLOAD_TYPES.contains(sniffRealType(file.getBytes()))) {
+    throw new BadRequest("type not allowed");
+}
+Path dest = UPLOAD_DIR.resolve(UUID.randomUUID() + ".bin");
+file.transferTo(dest);
+```
+</Good>
+
+<Bad>
+```java
+// 用户文件名直拼存储路径：../.. 覆盖任意文件；Content-Type 是客户端报的，可随意伪造
+Path dest = Paths.get("/uploads/" + file.getOriginalFilename());
+if ("image/png".equals(file.getContentType())) {
+    file.transferTo(dest);
+}
 ```
 </Bad>
 

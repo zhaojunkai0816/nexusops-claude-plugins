@@ -24,7 +24,7 @@ paths:
 记忆口诀：**web 协议、biz 编排、domain 规则、infra 实现。**
 依赖口诀：**调用向下走接口，实现向上做依赖**——编译依赖 web→biz→domain、infra→domain（infra 是 domain 接口的实现方，依赖 domain 合法且必须；domain 只依赖 common / spring-context，不依赖兄弟业务模块）。
 
-类名后缀基准（家族约定，nexusops 47 个实体全部 `XxxEntity`）：上表「典型类」的 `Xxx` 前缀即命名——**领域实体必带 `Entity` 后缀**（`User`→`UserEntity`、`Task`→`TaskEntity`），禁裸实体名（丢层信息，且易与 dto/读模型/Po 撞名）；其余对齐表列 `XxxController`/`XxxRequest`/`XxxVo`/`XxxBizService(Impl)`/`XxxDomainService(Impl)`/`XxxRepository(Impl)`/`XxxPo`/`XxxMapper`/`XxxService(Impl)`/`XxxClient`。**转换器三类，命名双端点名**：`XxxPoEntityConverter`（infra，Po↔Entity——**Entity 端禁省**，禁 `XxxPoConverter`/裸 `XxxConverter`，实体统一 `XxxEntity` 后 Po↔Entity 就是 Po↔XxxEntity）、`XxxRequestConverter`/`XxxVoConverter`（web）。domain 内辅助类按语义命名不受此限（`XxxResolver`/`XxxAdapter`/`XxxContext`）。
+类名后缀基准（家族约定，团队 base 库存量项目全部 `XxxEntity`）：上表「典型类」的 `Xxx` 前缀即命名——**领域实体必带 `Entity` 后缀**（`User`→`UserEntity`、`Task`→`TaskEntity`），禁裸实体名（丢层信息，且易与 dto/读模型/Po 撞名）；其余对齐表列 `XxxController`/`XxxRequest`/`XxxVo`/`XxxBizService(Impl)`/`XxxDomainService(Impl)`/`XxxRepository(Impl)`/`XxxPo`/`XxxMapper`/`XxxService(Impl)`/`XxxClient`。**转换器三类，命名双端点名**：`XxxPoEntityConverter`（infra，Po↔Entity——**Entity 端禁省**，禁 `XxxPoConverter`/裸 `XxxConverter`，实体统一 `XxxEntity` 后 Po↔Entity 就是 Po↔XxxEntity）、`XxxRequestConverter`/`XxxVoConverter`（web）。domain 内辅助类按语义命名不受此限（`XxxResolver`/`XxxAdapter`/`XxxContext`）。
 
 ## 二、包结构：按聚合分包（目录怎么长）
 

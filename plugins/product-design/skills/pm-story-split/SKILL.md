@@ -17,7 +17,7 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 ## 定位（在三层体系中）
 
-- **epic 层**（`/pm-prd` 产）：`requirements/epic-<name>/_index.md` —— epic 概述 + 各 feature 描述 + 实现顺序。
+- **epic 层**（`/product-design:pm-prd` 产）：`requirements/epic-<name>/_index.md` —— epic 概述 + 各 feature 描述 + 实现顺序。
 - **story 层**（本 skill 产）：`requirements/epic-<name>/feature-<name>/story-*.md` —— 用户故事 + AC + 业务规则 + 依赖。
 - **详设层**（story 进入技术设计时）：`docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 每 story 必产（交付设计：范围边界 / 核心链路 / 分层落位 / 技术决策 / 技术债 / 验收锚点）；同目录 `_baseline.md` 仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建（共享基线，story spec 引用不重抄）——spec 目录镜像 requirements，禁止平铺。
 
@@ -65,7 +65,7 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 
 > **选择原则**：先看 feature 像哪种模式，混合型组合使用。目标是每个 story 端到端可交付、可在 1 个迭代内完成。
 
-> **既有 feature 增量**：往已有 feature 加 story 前，先列现有 story 的拆分轴与体量，新 story 必须与同一拆分轴一致；业务对象或隔离维度不同 → 先回 `/pm-prd` 拆 feature，不硬塞进现有 feature。
+> **既有 feature 增量**：往已有 feature 加 story 前，先列现有 story 的拆分轴与体量，新 story 必须与同一拆分轴一致；业务对象或隔离维度不同 → 先回 `/product-design:pm-prd` 拆 feature，不硬塞进现有 feature。
 
 **拆分粒度校准**：
 - 拆出 story 数 < 2 个 → 可能拆得太粗，检查是否有隐藏子功能
@@ -74,6 +74,8 @@ argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如
 - **一个交互域**：一个 story 不得覆盖 ≥2 个可独立交付的交互域（如查看 / 维护 / 搬运 / 保存）；整页、整模块迁移默认按交互域拆
 - **兄弟对照**：单 story 的 AC 数 ≥ 同 feature 兄弟 story 中位数的 2 倍，或绝对值 > 20 → 强制拆分复核；不拆须在拆分说明中给理由
 - **纵向切片**：每个 story 端到端（含前端交互 + 后端逻辑 + AC），禁横切"前端 story / 后端 story"（横切 story 无法独立交付）
+
+> **拆分粒度拿不准** → 必读 [references/story-granularity.md](references/story-granularity.md)（story 范围 / 兄弟对照 / feature 边界的判据与反例）；粒度已清晰、按上述模式与校准规则可直接拆时，不要加载该 reference。
 
 ### 第三步：写 story-*.md
 
@@ -205,7 +207,7 @@ requirements/
 3. **AC 是业务行为**：Given-When-Then 主语是用户行为，禁接口动词（拉取/返回/调用），禁字段清单当 AC。
 4. **纵向切片**：每个 story 端到端可交付，禁横切"前端 story / 后端 story"。
 5. **依赖用可跳转 markdown 链接**：story 间/feature 间依赖用 `[xxx](xxx.md)` 链接，不用纯文本。**story 不反向挂 spec 链接**（spec→story 单向）。
-6. **不手写 epic**：epic 由 `/pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
+6. **不手写 epic**：epic 由 `/product-design:pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
 7. **文头必填且带前缀**：story frontmatter 缺 `id`/`title`/`type`/`epic`/`feature` 任一，或 AC / R 标签仍是裸 `AC1` / `R1` → 返工；ID 是跨文档与代码追溯的锚点。
 8. **AC 一条一个可判定结果**：多个独立结果 / 多个 Given 分支混装 → 返工拆条（同一业务结果的多个自然 UI 效果除外）。
 9. **业务规则与 AC 互补**：R 复述 AC、同一约束多头定义、无 AC 承接又不注明不可验收 → 返工。
@@ -220,8 +222,6 @@ requirements/
 
 ## 相关技能
 
-> 粒度判据与反例见 [references/story-granularity.md](references/story-granularity.md)（story 范围、兄弟对照、feature 边界）。
-
-- `/pm-prd`：先写 epic `_index.md` 明确 epic 边界与 feature 划分，再用本 skill 拆 story
-- `/pm-brainstorm`：feature 还在脑暴阶段（未确认要做）→ 先脑暴入 backlog，确认要做再走本 skill
-- `/pm-prioritize`：多个 story 并行时排优先级、规划 Sprint（排序结果落 backlog，不进 requirements story）
+- `/product-design:pm-prd`：先写 epic `_index.md` 明确 epic 边界与 feature 划分，再用本 skill 拆 story
+- `/product-design:pm-brainstorm`：feature 还在脑暴阶段（未确认要做）→ 先脑暴入 backlog，确认要做再走本 skill
+- `/product-design:pm-prioritize`：多个 story 并行时排优先级、规划 Sprint（排序结果落 backlog，不进 requirements story）

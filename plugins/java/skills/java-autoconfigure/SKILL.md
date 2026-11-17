@@ -9,7 +9,7 @@ paths:
 # java-autoconfigure —— Spring Boot 自动装配与公共库（starter）规范
 
 > 本 skill 讲**把「能力」抽成加依赖即用的公共库模块**怎么写：装配姿势选型、条件守卫、注册与配置、SPI 兜底、第三方封装、纯净性。
-> **基建类名约定**：下文 `LockAutoConfiguration`/`RedissonAutoConfiguration`/`SpelKeyParser`/`IdempotentUserResolver` 等为 nexusops base 库的类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有 starter/装配类确认，不假设项目有某个类。
+> **基建类名约定**：下文 `LockAutoConfiguration`/`RedissonAutoConfiguration`/`SpelKeyParser`/`IdempotentUserResolver` 等为团队 base 库的类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有 starter/装配类确认；没有等价基建时按 [`references/autoconfigure-templates.md`](references/autoconfigure-templates.md) 模板自建，不假设项目有某个类。
 > 关联：optional 依赖单条坑见 java-coding-style 的 references/java-pitfalls（本 skill 成体系）；处理器内可选协作者注入（ObjectProvider）见 `java:java-error-handling`；日志规范见 `java:java-logging`。
 
 ## 一、什么时候抽公共库模块

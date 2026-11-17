@@ -9,7 +9,7 @@ paths:
 # Java 日志规范（SLF4J 门面 + 五级分级）
 
 > 本规则是「必须 / 禁止」硬约束：日志门面、分级、占位符、异常打印、链路透传、脱敏、各层职责。
-> **基建类名约定**：下文 `@OperateLog`/`@AuditLog`/`OperateLogAspect`/`TraceIdFilter`/`AuditLogDispatcher`/`MdcTaskDecorator`/`LogDesensitizer` 等为 nexusops 日志基建的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有日志基建确认，不假设项目有某个类。
+> **基建类名约定**：下文 `@OperateLog`/`@AuditLog`/`OperateLogAspect`/`TraceIdFilter`/`AuditLogDispatcher`/`MdcTaskDecorator`/`LogDesensitizer` 等为团队 base 库日志基建的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有日志基建确认，不假设项目有某个类。
 > 关联规则：命名/注释见 `java:java-coding-style` 的 references/java-code-style；异常怎么抛/错误响应两层机制见 `java:java-error-handling`（全局异常处理器现状 Grep `@RestControllerAdvice`）；响应侧数据脱敏与字段加密（与本 skill 日志脱敏互补）见 `java:java-sensitive-data`；通用 Java 踩坑见 java-coding-style 的 references/java-pitfalls。
 
 ## 一、门面与依赖：只用 SLF4J，不碰实现
@@ -21,7 +21,7 @@ paths:
 ## 二、日志分级（核心：五级各司其职）
 
 > 一句话总纲：**ERROR 看故障、WARN 看降级、INFO 看业务轨迹、DEBUG 看调试细节、TRACE 看逐条循环。**
-> 生产环境 root 默认 **INFO**；DEBUG/TRACE 仅本地/排障临时开启，用完即收。
+> 生产环境 root 默认 **INFO**；DEBUG/TRACE 仅本地/排障临时开启，用完即收。生产级别 / pattern / 异步滚动配置详见 [`references/logging-advanced.md`](references/logging-advanced.md)。
 
 ### ERROR —— 系统级故障，需人工介入
 
@@ -34,7 +34,7 @@ paths:
 
 - **语义**：系统仍可用，但出现了需要关注、已自动降级或兜底处理的异常情况。
 - **可选堆栈**：首次出现或原因不明时带 `e`；已知且高频的降级（如缓存未命中回源）只记消息，避免堆栈刷屏。
-- **何时用**：缓存击穿回源、重试成功、审计队列满丢弃记录、过滤器链异常、兜底默认值生效、限流触发。
+- **何时用**：缓存击穿回源、重试成功、审计队列满丢弃记录、过滤器链异常、兜底默认值生效、限流触发、**MQ 消费者解析/校验失败跳过该条**（禁抛业务异常触发重试+死信，细节见 [`references/logging-advanced.md`](references/logging-advanced.md)）。
 - **禁止**：把可恢复降级记成 ERROR（制造告警噪音）；把不可恢复故障记成 WARN（漏告警）。
 
 ### INFO —— 关键业务节点与生命周期，生产主级别
@@ -92,9 +92,7 @@ paths:
 
 ### 禁 printStackTrace / 禁 System.out
 
-- ❌ `e.printStackTrace();` / `System.out.println(...)` / `System.err.println(...)`
-- ✅ `log.error("xxx 失败", e);`
-- **为什么**：`printStackTrace` 输出到 stderr 不走日志框架、无 traceId、无级别、不落文件、无法聚合。
+- ❌ `e.printStackTrace()` / `System.out` / `System.err`——stderr 不走日志框架、无 traceId、无级别、不落文件、无法聚合 → ✅ `log.error("xxx 失败", e)`。
 
 ### 禁用级别守卫（高频路径）
 
@@ -156,8 +154,6 @@ paths:
 - **infra 层外部调用失败记 ERROR 带堆栈**，500 类响应不向客户端泄露堆栈（详情仅写日志）。
 - **domain 层少记日志**：领域逻辑应纯净，日志主要在 biz/infra 边界。
 
-> MQ 消费者 / 定时任务 / 循环 / 第三方调用 的日志细节，以及生产级别 / pattern / 异步滚动配置，见 [`references/logging-advanced.md`](references/logging-advanced.md)。
-
 ## 红线
 
 - **禁止**直接耦合日志实现类（`ch.qos.logback.*` / `org.apache.logging.log4j.*`）——只用 SLF4J 门面。
@@ -174,16 +170,11 @@ paths:
 
 ## Checklist（新增/改动日志时）
 
-- [ ] 用 `@Slf4j` 注入 `log` 或 SLF4J `LoggerFactory`，未直接 import Logback/Log4j2 实现类。
-- [ ] 级别选对：故障 ERROR（带堆栈）、降级 WARN、业务轨迹 INFO、调试 DEBUG、逐条 TRACE。
-- [ ] 业务校验失败/可预期分支未记成 ERROR。
-- [ ] 用 `{}` 占位符，无字符串拼接；异常 `e` 作为最后参数，未拼进消息、未只取 `getMessage()`。
-- [ ] 无 `e.printStackTrace()` / `System.out` / `System.err`。
-- [ ] 循环/高频路径 DEBUG 用 `isDebugEnabled()` 守卫。
+红线节逐条已对照过的基础上，补勾以下操作项：
+
 - [ ] traceId 走 MDC（pattern 含 `[%X{traceId}]`），未在消息手拼；自定义 MDC 写入有 `finally` 清理。
-- [ ] 异步任务用 MDC 透传装饰器，子线程不丢 traceId。
 - [ ] 入参/出参/耗时优先 `@OperateLog`（敏感用 `ignoreArgs`/`ignoreResult`），未手写重复日志。
 - [ ] 关键写操作叠 `@AuditLog` 留痕。
-- [ ] 敏感信息脱敏或不记，未 `toString()` 整个 Request/Response。
-- [ ] logback pattern 含 `[%X{traceId}]`；生产 root INFO，第三方噪音压低。
+- [ ] 未把整个 Request/Response `toString()` 进日志（易夹带敏感字段）。
+- [ ] logback pattern 含 `[%X{traceId}]`，生产第三方噪音库级别压低。
 - [ ] MQ 消费者非法数据 try-catch + WARN 跳过，未抛业务异常（详见 [`references/logging-advanced.md`](references/logging-advanced.md)）。

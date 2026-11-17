@@ -1,7 +1,7 @@
 # 全局异常处理器与特殊链路模板
 
 > `@RestControllerAdvice` 完整可抄模板 + 三条「异常部署位置特殊」的链路（过滤器、JWT 校验、异常链查找）。配合 [`error-infrastructure.md`](error-infrastructure.md) 的异常族使用。
-> nexusops 示例类名，其他项目替换为等价基建。
+> 示例类名为团队 base 库风格，其他项目替换为等价基建。
 
 ## 一、GlobalExceptionHandler 完整模板
 

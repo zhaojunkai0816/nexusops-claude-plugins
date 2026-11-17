@@ -9,7 +9,6 @@ paths:
 # java-performance-coding —— 高并发 / 低 CPU 编码纪律（36 条）
 
 > 定位：写 / 审**热点路径**（高并发接口、核心链路、大数据量循环）Java 代码时的微观性能纪律，每条 ❌ → ✅ → 为什么见 references。
-> 内容重构自京东技术《打造高性能、低CPU消耗系统—36种编码实战技巧》上 / 下篇（京东科技 黄增荣，2026-09），原文链接见各 reference 头部。
 > 边界：只管**编码层微观性能**。异常体系归 `java:java-error-handling`、接口与序列化契约归 `java:java-api-design`、并发防护归 `java:java-concurrency-guard`、日志规范归 `java:java-logging`——本 skill 引用它们不重复展开。
 
 ## 一、三条总纲
@@ -67,15 +66,15 @@ paths:
 | --- | --- |
 | P02 | 越简单越好，小数据量不上注册表 / 策略工厂 |
 | P04 | 相同数据的重复调用一次取出存局部变量 |
-| P11 | 重复逻辑提取公共方法（跨处复制版 P04） |
+| P11 | 重复逻辑提取公共方法（跨处复制版 P04；提取重构详见 `java:java-coding-style` 的 references/control-flow） |
 | P12 | 链式 equals 判断换 `Set.contains` |
 | P13 | 多层 if-else 查找换 Map / EnumMap 注册 |
 | P15 | 枚举 key 用 EnumMap，原始类型密集避免装箱集合 |
 | P17 | 只取 key 用 keySet，key+value 用 entrySet（禁 keySet+get 反查） |
 | P18 | JSON 字符串别层层透传，边界反序列化一次传强类型对象 |
 | P19 | 「无结果」返回空对象 / emptyList，别 null 出参逼调用方判空 |
-| P20 | 多重否定展开为正判断，复杂条件提命名布尔变量 |
-| P21 | 嵌套 ≤3 层，卫语句提前返回 |
+| P20 | 多重否定展开为正判断，复杂条件提命名布尔变量（条件重构详见 `java:java-coding-style` 的 references/control-flow） |
+| P21 | 嵌套 ≤3 层，卫语句提前返回（嵌套预算与卫语句详见 `java:java-coding-style` 的 references/control-flow） |
 | P31 | try 只包真正可能抛的最小语句段 |
 | P36 | 循环内逐条 DB / 远程调用改批量 |
 

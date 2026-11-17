@@ -57,7 +57,7 @@ paths:
 
 随 Gate2 一并对照（文档注解自检）：本批新增/改动的 web 层 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界写进描述）、Controller 方法 `@Operation` 摘要同步——**只写 javadoc 不标 `@Schema` = 接口文档无字段说明**（前置铁律见 `references/java-code-style.md`，写法见 `java:java-api-doc`）。同时注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前；无轮次/拍板等过程痕迹（纪律见 `references/java-code-style.md` 的「注释的追踪号」）。
 
-> 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 java-gates.md 的通用命令形态执行，不凭记忆臆造。
+> 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。Gate 命令以项目实际为准：Grep 项目构建脚本/AGENTS.md 拿真实 Gate 命令；拿不到就用 java-gates.md 的通用命令形态执行，不凭记忆臆造。
 
 ## 三、base 依赖处理（项目若有团队 base 库）
 
@@ -75,35 +75,3 @@ paths:
 - **工具类选用**：本 skill 的 [`references/util-selection.md`](references/util-selection.md)——JDK→Spring→Commons 优先级、禁 hutool 走 commons-lang3/Spring、跨服务别抄通用工具。
 - **MQ 消费者禁抛业务异常**：见 java-logging skill（解析/校验失败 try-catch 跳过 + 记 WARN，禁抛触发 16 次重试 + 死信）。
 
-## 五、提交规范
-
-遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：
-- commit message 中文 + conventional-commits
-- 禁 AI 署名 trailer
-- 子仓库操作 `git -C <repo>`
-
-## 规则来源（我们自己的 skill，非项目本地文件）
-
-执行时遵循以下 skill 的规则（调用 Skill 工具加载或参照其内容），不读项目本地 `.claude/rules/`、不凭记忆：
-
-- **命名/注释**（通用）：本 skill 的 `references/java-code-style.md`——命名约定、注释语义（「注释的追踪号」纪律：需求 ID 必须可解析、内容在前、限粒度、禁过程语言）、web 层 DTO 注释密度。
-- **注释门禁**（通用）：本 skill 的 [`references/java-comment-standard.md`](references/java-comment-standard.md) + [`references/checkstyle-comments.xml`](references/checkstyle-comments.xml)——C1–C10 机检项（类型 / 方法 / 字段 Javadoc、`@param` / `@return`、禁单行 / 行尾、摘要句号；不要求 `@author` / `@date`）、S1–S7 评审项、全量采纳与 Maven 接入。
-- **控制流结构与分支密度**（通用）：本 skill 的 `references/control-flow.md`——三轴复杂度预算（嵌套深度/圈复杂度/重复模式）、五手法（卫语句/提取降维/表驱动/流式谓词/状态机显式化）、规则表化与超深豁免条款。
-- **DDD 四层分层**（通用）：同插件 `java:ddd-code-style`——web/biz/domain/infra 职责边界、每层代码模式、归层决策树、反模式。
-- **枚举设计**（通用）：本 skill 的 `references/enum-convention.md`——业务枚举数字 code 边界转换（DB/API 看 code、内部传引用）。
-- **对象映射**（通用）：同插件 `java:mapstruct`——MapStruct `enum↔Integer` ordinal 陷阱、ecj 病桩排查、web/infra 两场景 Converter。
-- **工具类选用**（通用）：本 skill 的 `references/util-selection.md`——工具类选用优先级（JDK→Spring→Commons）、禁 hutool、跨服务别抄通用工具。
-- **校验**（通用）：同插件 `java:java-validation`——jakarta validation 用法、注解优先、null 放行、`@EnumValue` 防御、分组校验、禁手写防御性校验。
-- **接口文档注解**（通用）：同插件 `java:java-api-doc`——@Tag/@Operation/@Schema 标注纪律、null 语义与取值边界进 description、改字段同步改注解、生产屏蔽双开关。
-- **DAO 层（MyBatis-Plus）**（通用）：同插件 `java:mybatis`——分页 PageResult/PageUtil、审计字段/乐观锁/软删除、JSON 列 TypeHandler、批量与 exists 幂等、跨表联查落位。
-- **Lombok**（通用）：同插件 `java:lombok`——注解消重复样板（getter/setter/构造/equals/hashCode/builder/log），出现重复样板先想 Lombok 别手写。
-- **性能编码**（通用）：同插件 `java:java-performance-coding`——热点路径/高并发编码纪律（编码层微观性能；JVM 调优/SQL 索引/架构扩容另查专项）。
-- **日志**（通用）：同插件 `java:java-logging`——SLF4J 门面、五级分级、占位符、TraceId 走 MDC、操作日志注解、脱敏。
-- **通用踩坑**（通用）：本 skill 的 [`references/java-pitfalls.md`](references/java-pitfalls.md)——`javax`→`jakarta`、禁 `saveOrUpdate`、MyBatis-Plus 清空字段、Snowflake 序列化、模块依赖单向、optional 装配 等 AI 易踩陷阱（❌ 错误 → ✅ 正确 → 为什么）。
-- **错误响应与异常体系**（通用）：同插件 `java:java-error-handling`——HTTP 状态码与响应体 code 两层机制、异常三分层、错误码分段、全局异常处理器、过滤器/异步链路的坑。项目特化的包装类/处理器由该 skill 指引 agent Grep 项目现状（`@RestControllerAdvice`/`ApiResult`）确认。
-- **自动装配/公共库（starter）**（通用）：同插件 `java:java-autoconfigure`——装配姿势三档（默认/惰性/@Enable）、条件守卫铁律、Boot 3/4 imports 注册、@ConditionalOnMissingBean 覆盖点、SPI+Noop 兜底、第三方封装、库纯净性。
-- **防并发/防重**（通用）：同插件 `java:java-concurrency-guard`——分布式锁 vs 幂等辨析（短持有续期 vs 长持有 TTL）、限流/熔断、SpEL key 业务维度、AOP 自调用失效、三层防线（应用锁→幂等→DB 乐观锁）。
-- **敏感数据三态**（通用）：同插件 `java:java-sensitive-data`——DB 密文/内存明文/输出掩码三态隔离、脱敏只发生在序列化层、SM4-GCM 透明加解密、盲索引、XML 动态 SQL typeHandler 红线。
-- **Redis 缓存**（通用）：同插件 `java:redis-cache`——key 命名空间、TTL 纪律与正负缓存、read-through/cache-aside、穿透击穿雪崩三防、序列化多态白名单防 RCE、Lettuce/Redisson 并存。
-
-公共插件不该假设项目有特定 rules 文件；项目特化靠 agent 运行时 Grep 看代码现状，不是 skill 的事。

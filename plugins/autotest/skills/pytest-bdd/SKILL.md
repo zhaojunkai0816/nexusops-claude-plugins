@@ -4,6 +4,7 @@ description: 用 pytest-bdd（Gherkin）写业务流程测试（tests/bdd/ 唯�
 paths:
   - "**/*.py"
   - "**/*.feature"
+user-invocable: false
 ---
 
 # pytest-bdd —— 业务流程测试（Gherkin）
@@ -26,14 +27,7 @@ paths:
 
 **判定口诀**：问自己「这条场景讲得出一个业务故事吗（作为谁、为某目的、做某事、得到某业务结果）」——讲得出且 PM 会想读 → BDD（进 `tests/bdd/`）；讲不出、本质是「N 种输入 × 断言」 → pytest 编排（归 `feature_*/api/`，流程场景另手挂 `pytest.mark.scenario`）。
 
-## 与单接口测试的区别
-
-| 维度 | 单接口（`feature_*/api/`） | 业务流程（BDD） |
-| --- | --- | --- |
-| 范式 | pytest 函数/类 | pytest-bdd Gherkin（.feature + steps + runner） |
-| 状态 | 单请求 | 跨步骤共享（scenario_context） |
-| 断言 | 单响应字段 | 业务终态（多步后查状态） |
-| 分层 | Epic/Feature/Story | Epic/Feature/Story（同） |
+与单接口测试（`feature_*/api/`）的分界：单接口是 pytest 函数、单请求、断言单响应字段；BDD 是 Gherkin 剧本 + runner、跨步骤靠 `scenario_context` 共享状态、断言多步后的业务终态（Allure 分层两者同为 Epic/Feature/Story）。
 
 ## 目录与命名（bdd/ 唯一大本营）
 
@@ -235,18 +229,13 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 
 ## Checklist
 
-- [ ] **先过「适用边界」**：这条场景有业务叙事、PM 会想读吗？是 → BDD（`tests/bdd/`）；越权/断言密集/数据驱动 → pytest 编排（`feature_*/api/` 手挂 scenario 标）。
-- [ ] 放对位置：BDD 全进 `tests/bdd/`（features 唯一池，feature 内无 scenario/ 子目录；历史项目遵循现有布局）。
-- [ ] `features/<流程>.feature` ↔ runner `test_<流程>.py` 同名 1:1；steps 按「层级 × 业务域」放 `steps/{common,api,ui}/`。
-- [ ] 新建/改动 steps 模块后在 `bdd/conftest.py` 补 star-import；markers 五件套 + `requires` 全注册 + addopts `-m "not e2e"`（样板见 structure-rules「三」）。
-- [ ] runner pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）+ allure 标签；`__init__.py` 齐全。
-- [ ] feature 顶部 `@scenario`，核心场景 `@smoke`；Feature 3 段式；步骤中文业务语言；形态标签不进剧本。
-- [ ] step 薄胶水：只 scenario_context→service/ao（或 pages/ PO）→写回；无业务逻辑 / 无裸 HTTP / 无手搓 Request。
-- [ ] 跨步骤状态走 `scenario_context` + 模块级常量键，不靠返回值。
-- [ ] 终态断言查业务状态；前置走 service 隐式信任。
-- [ ] 场景带规范需求 ID 注释（`# ORDER-003-AC5`）；需要按需求过滤时加下划线 tag（`@ORDER_003_AC5`），不做裸 `AC5` / 过程语言。
-- [ ] Epic/Feature/Tag 走项目 allure 常量（非硬编码、非 Controller 名）；severity 由 conftest 按 `@smoke` marker 映射或手标。
-- [ ] 场景依赖环境能力（短信 / 审批流 / 写操作）时挂 `requires` 标记；账号走 `account("role")`，不写死地址 / 账号 / 租户。
+- [ ] **先过「适用边界」**：有业务叙事、PM 会想读才 BDD；越权/断言密集/数据驱动走 pytest 编排（`feature_*/api/` 手挂 scenario 标）。
+- [ ] 放对位置：BDD 全进 `tests/bdd/`（features 唯一池），feature ↔ runner 同名 1:1，steps 按「层级 × 业务域」放 `steps/{common,api,ui}/`。
+- [ ] 新建/改动 steps 模块后在 `bdd/conftest.py` 补 star-import；目录 `__init__.py` 齐全。
+- [ ] runner pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）+ allure 标签走项目常量；markers 五件套 + `requires` 全注册、addopts `-m "not e2e"`。
+- [ ] feature 顶部 `@scenario`、核心场景 `@smoke`；步骤中文业务语言；形态标签不进剧本。
+- [ ] step 薄胶水：scenario_context（模块级常量键）→ service/ao（或 pages/ PO）→ 写回；无业务逻辑、无裸 HTTP；终态断言查业务状态。
+- [ ] 需求追溯与环境：规范需求 ID 注释/下划线 tag；依赖环境能力挂 `requires`，账号走 `account("role")`，不写死地址/账号/租户。
 - [ ] `pytest --collect-only -q` 能收集到场景；`-m smoke` / `-m e2e` 过滤符合预期。
 
 ## 与其它 skill 的分工

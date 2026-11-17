@@ -36,7 +36,7 @@ Python 服务端的契约质量，取决于**边界模型是否完整**：请求
 
 **禁**在模型校验里查库（模型应可独立单测）；**禁**在 service 里重复做格式校验（模型已挡住）。
 
-模板见 [`references/templates.md`](references/templates.md)。
+写边界模型（请求 / 响应 / 查询三件套）时必读 [`references/templates.md`](references/templates.md)，仅对照纪律不加载。
 
 ## 三、统一错误结构
 
@@ -59,7 +59,20 @@ Python 服务端的契约质量，取决于**边界模型是否完整**：请求
 - **message 面向用户**，内部细节（SQL、堆栈、内部 ID）只进日志。
 - 不要用 `{"success": false, "msg": ...}` 与 `{"code": ...}` 两套并存。
 
-模板见 [`references/templates.md`](references/templates.md)。
+pydantic 校验失败由全局异常处理器映射为 `422` + 字段明细（处理器模板见下文 [`references/templates.md`](references/templates.md)）：
+
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "参数校验失败",
+  "trace_id": "...",
+  "details": [
+    {"field": "email", "message": "value is not a valid email address"}
+  ]
+}
+```
+
+定义错误结构 / 异常基类 / 全局异常处理器时必读 [`references/templates.md`](references/templates.md)，仅对照纪律不加载。
 
 ## 四、分页 / 过滤 / 排序
 
@@ -77,7 +90,7 @@ Python 服务端的契约质量，取决于**边界模型是否完整**：请求
 ## 六、版本与兼容
 
 - URL 版本（`/api/v1/...`）或项目既有版本策略，选一种，不混用。
-- **加字段是兼容的，删字段/改类型/改必填是不兼容的**；不兼容变更走新版本或先双写过渡。
+- **加字段是兼容的，删字段/改类型/改必填是不兼容的**；不兼容变更走新版本或先双写过渡。走法判定：调用方能随发版同步升级（同仓 / 内部团队）→ 直接开 `/v2`，旧版随后下线；调用方分散无法同步升级（对外契约）→ 先双写过渡，旧版保留至调用方迁移完成再下线。
 - 响应模型字段默认值变化也算契约变更，评审时要标出来。
 - OpenAPI 文档进 CI 对照（如 `openapi.json` diff），契约漂移在评审可见。
 

@@ -18,14 +18,12 @@ user-invocable: false
 
 ## 脚本路径解析（执行脚本前必做）
 
-**脚本不在 PATH（插件 `bin/` 才上 PATH），执行前先解析**（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录）；**CLI 本体（`nexusops-autotest-loop-cli`）裸命令即可**——插件启用即挂 PATH，`cli-from-config.sh` 内部也已做 bin 优先解析：
+插件 `bin/` 挂 PATH——CLI 本体（`nexusops-autotest-loop-cli`）裸命令即可（`cli-from-config.sh` 内部也已做 bin 优先解析）；**skill 脚本不在 PATH**，执行前先解析（代入本 SKILL.md 的真实绝对路径，不猜安装缓存目录），下文 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS` 均指解析结果：
 
 ```bash
 AUTOTEST_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"
 LOOP_SCRIPTS="$AUTOTEST_PLUGIN/skills/autotest-loop/scripts"
 ```
-
-下文 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS` 均指上述解析结果。
 
 ## First（初始化）
 
@@ -95,11 +93,13 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 - 迭代终止四选一：达目标线 / 边际成本超限 / 豁免清单确认 / suggest 弱信号枯竭——不恋战  
 - label 用 canonical 四形态（`<链前缀>-<序号>` / `<主题>-<序号>` / `r<序号>` / 一次性主题对照），序号同项目内自增——详见 `autotest:autotest-loop-cli` SKILL.md「看板 / 项目维度 / 默认排除 / label 规范」节  
 - 项目归属先定：首轮 store 即注册（`--project`，缺省 git 仓名推导）；unassigned 是独立分组，与项目轮互不可 diff  
-- 默认排除 mismatch；失配靠同源重测  
+- 默认排除 mismatch；失配靠同源重测
+- store / diff 失败回退：store 报 mismatch 或校验不过 → 同一次构建重出 exec/classes 后同源重测再 store（不落脏账）；diff 拒绝（跨项目/跨源）→ 先核 label 归属与两轮同源性，不绕过防护强行对比  
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  
 - 归档用全量 `--top`（如 `--top 9999`）——历史轮点可还原（覆盖率看板趋势/对比依赖）；ROI 优先级看 suggest `--top 5`  
-- 风险排序增强：三库为必需依赖（探测命令见 `autotest:quality-metrics` 第一节）；ROI 排队叠加 crapper `--changed` CRAP 分（覆盖率说「没测到」，CRAP 说「没测到**且复杂**」，按分降序）与 mutator 幸存者（断言薄弱→补断言非补覆盖）；缺任一工具即停并引导安装，不降级继续。
+- 风险排序增强：三库为必需依赖（探测命令见 `autotest:quality-metrics` 第一节），缺任一工具即停并引导安装，不降级继续。
+- ROI 排队叠加 crapper `--changed` CRAP 分（覆盖率说「没测到」，CRAP 说「没测到**且复杂**」，按分降序）与 mutator 幸存者（断言薄弱→补断言非补覆盖）。
 - 本 skill **不**挂接任何具体仓、业务模块或样例路径  
 - **覆盖率轮次的全量跑测是采集口径**，不替代开发内环 Gate3——日常编码/返工仍只跑受影响集（全量触发条件见交付链的测试作用域纪律）。
 

@@ -1,6 +1,6 @@
 ---
 name: python-quality-gates
-description: Python 工程质量门禁方法论：pyproject 单一真相源、ruff 规则族（格式+lint+import 排序+docstring 门一把梭）、mypy strict、pre-commit 与 CI 同构、coverage ratchet、import-linter 分层契约、pip-audit/deptry 依赖门禁、Gate1-4 命令与排障、存量 black 四件套迁移。当用户要「Python 工程质量、配置 ruff、docstring 门、ruff D 规则、docstring 规范、配置 mypy、配置 pre-commit、配置 CI、类型检查、coverage 门禁、依赖审计、import-linter、black 迁移 ruff、Python Gate 怎么跑」，或提到 Python 代码质量、Python 工程规范时使用。不要用于：具体业务编码方法论（查 python:python-coding-method）、pytest 用例设计（查 autotest 插件或 python:python-testing）、Java/前端等非 Python 工程、依赖选型决策本身（查 project 插件与团队 Python 基线）。
+description: Python 工程质量门禁方法论：pyproject 单一真相源、ruff 规则族（格式+lint+import 排序+docstring 门一把梭）、mypy strict、pre-commit 与 CI 同构、coverage ratchet、import-linter 分层契约、pip-audit/deptry 依赖门禁、Gate1-4 命令与排障、存量 black 四件套迁移。当用户要「Python 工程质量、配置 ruff、docstring 门、ruff D 规则、docstring 规范、配置 mypy、配置 pre-commit、配置 CI、类型检查、coverage 门禁、依赖审计、import-linter、black 迁移 ruff、Python Gate 怎么跑」，或提到 Python 代码质量、Python 工程规范时使用。不要用于：具体业务编码方法论（查 python:python-coding-method）、pytest 用例设计（查 autotest:pytest-api-autotest 或 python:python-testing）、Java/前端等非 Python 工程、依赖选型决策本身（查 project:update 与团队 Python 基线）。
 user-invocable: false
 paths:
   - "**/pyproject.toml"
@@ -26,7 +26,7 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 
 ## 二、pyproject 单一真相源
 
-所有工具配置只放 `pyproject.toml`，**禁止**再散落 `setup.cfg` / `.flake8` / `.isort.cfg` / `mypy.ini`（存量项目迁移时一次性收口）。完整可复制模板见 [`references/pyproject-template.md`](references/pyproject-template.md)。
+所有工具配置只放 `pyproject.toml`，**禁止**再散落 `setup.cfg` / `.flake8` / `.isort.cfg` / `mypy.ini`（存量项目迁移时一次性收口）。完整可复制模板见 [`references/pyproject-template.md`](references/pyproject-template.md)——初始化项目 / 配置上述任一工具时必读，仅跑 Gate 或查纪律不加载。
 
 关键纪律：
 
@@ -153,7 +153,7 @@ layers = ["app.api", "app.service", "app.repository", "app.models"]
 | 冻结安装 | `uv sync --frozen` | CI / 镜像构建（禁止现场解析版本） |
 | 漏洞 | `uv run pip-audit` | CI + 新增/升级依赖时 |
 | 幽灵/缺失依赖 | `uv run deptry .` | CI（抓「import 了但没声明」「声明了但没用」） |
-| 依赖准入 | 对照 [`references/dependency-baseline.md`](references/dependency-baseline.md) 的准入清单 | 新增任何第三方包时，评审逐条过 |
+| 依赖准入 | 对照 [`references/dependency-baseline.md`](references/dependency-baseline.md) 的准入清单 | 新增任何第三方包时必读（其余场景不加载），评审逐条过 |
 
 **禁**：`pip install` 后直接开工不落 pyproject；禁 `>=` 无上限的宽版本（库项目除外）；禁为一个小工具引入大依赖（标准库能替代就替代）。
 
@@ -162,7 +162,7 @@ layers = ["app.api", "app.service", "app.repository", "app.models"]
 | Gate | 命令 | 通过标准 |
 | --- | --- | --- |
 | **Gate1 静态** | `uv run ruff format --check . && uv run ruff check . && uv run mypy src` | 零 diff / 零 error |
-| **Gate2 风险** | CRG `detect_changes`（主会话投喂优先）或人工审 diff | 高风险改动已识别并重点审 |
+| **Gate2 风险** | CRG `detect_changes`（由调用方投喂 diff）或人工审 diff | 高风险改动已识别并重点审 |
 | **Gate3 单测** | 受影响集（默认）：`uv run pytest <受影响测试路径> -q`；返工收敛 `--lf`；全量（例外）：`uv run pytest -q` | 受影响测试全绿；核心逻辑有红-绿证据；全量须写触发条件 |
 | **Gate4 集成** | 项目 `.claude/rules/verification-gates.md` 的真实命令（起服务 + 受影响用例/marker） | 全绿；全量回归须写触发条件 |
 | 条件·迁移 | `uv run alembic check` / `alembic upgrade head` | 模型与迁移零漂移 |
@@ -186,4 +186,4 @@ layers = ["app.api", "app.service", "app.repository", "app.models"]
 
 ## 十一、存量项目迁移
 
-存量 black + isort + flake8 项目**必须迁移到 ruff**，但可分提交、分阶段：先让 ruff 以兼容模式接管格式（`ruff format` 与 black 输出基本一致），lint 规则分批开，确认零 diff 后删旧配置。**迁移是强制终态，不得长期停在旧三件套**；完整迁移步骤与回退见 [`references/legacy-black-migration.md`](references/legacy-black-migration.md)。
+存量 black + isort + flake8 项目**必须迁移到 ruff**，但可分提交、分阶段：先让 ruff 以兼容模式接管格式（`ruff format` 与 black 输出基本一致），lint 规则分批开，确认零 diff 后删旧配置。**迁移是强制终态，不得长期停在旧三件套**；完整迁移步骤与回退见 [`references/legacy-black-migration.md`](references/legacy-black-migration.md)——仅执行存量迁移时必读，日常不加载。

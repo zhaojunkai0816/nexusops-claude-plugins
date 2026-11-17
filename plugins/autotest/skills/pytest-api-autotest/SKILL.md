@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一，原 api-test-method / pytest-api-dev / pytest-ao-architecture-reviewer）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查、多环境配置与切换（settings/environments/.env 三层、八段配置模型、账号池、能力门控、受保护环境护栏）；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、AC 映射用例、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性（前端规则×后端注解×DB 约束三方对账）、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、加接口、给接口写测试、覆盖所有校验场景、逆向后端校验链、测一个新 Controller、端到端接入新接口、加 allure 装饰器、参数化标题、拆 step、attach 报文、生成查看报告、审查测试代码架构、检查 service/ao/factory 写得对不对、看分层边界、多环境跑测试、切测试环境、TEST_ENV、受保护环境、测试配置」时使用。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
+description: pytest 接口测试一体 skill（方法论总纲 + 开发全流程 + 架构审查三合一）：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计（AC 映射 + 正/负/批量/边界双入口）、搭四层基建、八步推导法、AC 覆盖核对、Gate4 质量门、架构合规审查、多环境配置与切换（settings/environments/.env 三层、八段配置模型、账号池、能力门控、受保护环境护栏）；工具链强制 uv + ruff（`uv run pytest`）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、用例设计、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性（前端规则×后端注解×DB 约束三方对账）、AC 覆盖、Gate4、搭分层骨架、写 AO/Service/Factory/Model、新建测试模块、给接口写测试、加 allure 装饰器、生成查看报告、审查测试代码架构、多环境跑测试、切测试环境、TEST_ENV、受保护环境」时使用。字段约束对账的产制（注解→用例矩阵）归本 skill，UI 场景的应用归 autotest:playwright-ui-autotest。 不要用于：单元测试（查 autotest:pytest-unit-test）、BDD 场景测试（查 autotest:pytest-bdd）、Java 侧单测（查 java:junit）、UI 测试（查 autotest:playwright-ui-autotest）、覆盖率补测闭环（查 autotest:autotest-loop）。分层边界判定（行为该进接口层还是留在单测/入口层）查 autotest:autotest-loop 的 references/testing-layer-boundaries。
 user-invocable: false
 paths:
   - "**/*.py"
@@ -16,7 +16,7 @@ paths:
 | --- | --- | --- |
 | **写/改接口测试**（搭四层基建 → AC 映射+八步法设计用例 → Allure 装饰出报告） | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（双入口全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读对应节） |
 | **审查测试代码架构合规**（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状，P0/P1/P2 可勾选清单 + 一页纸总清单） |
-| **查规则红线**（层边界/断言/建模/Allure/DB/目录组织/陷阱） | 规则库 | 下方 References 规则库 5 篇 |
+| **查规则红线**（层边界/断言/建模/Allure/DB/目录组织/陷阱） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) / [pytest-pitfalls.md](references/pytest-pitfalls.md)（陷阱骨架，文件名是跨插件契约不改） |
 | **配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境** | 规则库 | [environment-config.md](references/environment-config.md) |
 
 ## 决策骨架（六节速览——细节以上表 references 为准）
@@ -72,26 +72,14 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - AC 逐条核对：covered / gaps / redundant；全覆盖不强行造、有缺口不瞒。
 - 校验注解对账复核：带 jakarta 注解的接口都有对账矩阵，每条 covered / n-a / skip 有着落，矩阵与实际用例对得上，无静默遗漏。
 
-## References
+## References（按触发读，不全文预读）
 
-**规则库（硬约束唯一真相源）**：
+开发 / 审查 / 红线 / 多环境四类入口，顶部「按形态路由」表已指路——进入对应形态时读对应篇即可（dev-workflow.md 开发全流程、case-design.md 按接口类型选读、architecture-review.md 审查清单、规则库四篇红线、environment-config.md 环境配置），此处不重复罗列。路由表未覆盖、按动作触发的两篇：
 
-- [structure-rules.md](references/structure-rules.md) —— 架构与目录规则三合一：AO 四层边界与跨层红线 / Model 建模规范（不照搬实体、Request-Response 分离、分组校验）/ tests/ 目录组织（epic-feature 镜像 requirements）。
-- [assertion-rules.md](references/assertion-rules.md) —— 断言纪律二合一：响应两层断言（require_*/check_*、负向直调 AO、软断言不重跑）+ DB 只读断言（何时用、只读红线、ID 类型契约）。
-- [assets/assert_utils.py](assets/assert_utils.py) —— 断言层模板：`ResponseChecker` 硬 `require_*` + 软 `check_*`、点分字段/列表断言；复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
-- [allure-rules.md](references/allure-rules.md) —— Allure 报告规范：分层禁混用、Title/Severity/id 必填、请求级 step 收口 + 业务 step 拆分、attach 走工具。
-- [pytest-pitfalls.md](references/pytest-pitfalls.md) —— 跨项目通用 pytest 陷阱骨架（ainmm:initialize 以此为骨架填项目专属陷阱；文件名是跨插件契约，不改）。
-- [environment-config.md](references/environment-config.md) —— 多环境配置与切换：`settings.yaml` / `environments.yaml` / `.env.<env>` 三层载体、八段配置模型（http/web/db/data/auth/external/capabilities/limits）、`TEST_ENV` 单点解析与深合并、pydantic 校验、账号池与数据域隔离、`requires` 能力门控、受保护环境护栏、CI 按环境跑法。
+- **建断言层时**读 [assets/assert_utils.py](assets/assert_utils.py) —— `ResponseChecker` 硬 `require_*` + 软 `check_*`、点分字段/列表断言；复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
+- **产「注解 → 用例」字段对账矩阵时**读 [field-contract-consistency.md](references/field-contract-consistency.md) —— 前端校验规则 × 后端注解 × DB 约束的对账矩阵、判定处置（前端严 / 后端严 / DB 严 / 缺失）、边界口径（空白/多字节长度/精度/时区/唯一/大小写）与用例生成规则。
 
-**开发形态**：
-
-- [dev-workflow.md](references/dev-workflow.md) —— 接口测试开发全流程：搭四层基建 → 八步推导法 → Allure 装饰出报告。
-- [case-design.md](references/case-design.md) —— 用例设计指引一文件四节（按接口类型选读）：写操作 / 状态切换 / 查询 / 字段校验。
-- [field-contract-consistency.md](references/field-contract-consistency.md) —— 字段契约三方一致性：前端校验规则 × 后端注解 × DB 约束的对账矩阵、判定处置（前端严 / 后端严 / DB 严 / 缺失）、边界口径（空白/多字节长度/精度/时区/唯一/大小写）与用例生成规则。
-
-**审查形态**：
-
-- [architecture-review.md](references/architecture-review.md) —— AO 四层架构合规审查清单（Model/AO/Factory/Service/Fixture/Allure 六表 + 发现问题后修法指向）。
+只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。
 
 ## 边界与周边（全插件路由中心）
 

@@ -76,18 +76,18 @@ test -f alembic.ini && echo "alembic"
 
 ## 六、常见陷阱（Top 10，完整清单见 reference）
 
-1. **可变默认参数**：`def f(items: list = [])` → 用 `None` + 函数内初始化。
-2. **裸 `except` / `except Exception` 吞掉**：至少收窄类型，保留 `exc_info`。
-3. **naive datetime**：`datetime.now()` 无时区 → 统一 `datetime.now(UTC)`，存储用 UTC。
-4. **循环内 IO / N+1 查询**：批量查询、`selectinload`、`gather` 并发。
-5. **async 函数里同步阻塞**：`requests`、同步 DB、`time.sleep`、大文件读写 → 见 `python:python-async-runtime`。
+1. **可变默认参数**：`def f(items: list = [])` → 用 `None` + 函数内初始化——默认值只在定义时求值一次，跨调用共享同一个 list。
+2. **裸 `except` / `except Exception` 吞掉**：至少收窄类型，保留 `exc_info`——吞异常后故障不可见。
+3. **naive datetime**：`datetime.now()` 无时区 → 统一 `datetime.now(UTC)`，存储用 UTC——跨时区比较/存储出错。
+4. **循环内 IO / N+1 查询**：批量查询、`selectinload`、`gather` 并发——查询/往返次数随行数线性放大。
+5. **async 函数里同步阻塞**：`requests`、同步 DB、`time.sleep`、大文件读写 → 见 `python:python-async-runtime`——一个阻塞调用卡住整个事件循环。
 6. **可变对象共享**：模块级可变 list/dict 当缓存，多请求串数据。
 7. **f-string 当日志模板**：日志级别关闭时仍会拼接 → 用 `logger.info("x=%s", x)` 或 structlog 惰性参数。
 8. **`assert` 做业务校验**：`python -O` 下 assert 被移除 → 业务校验用显式 `if ... raise`。
 9. **`is` 比较值**：小整数/字符串驻留造成「本地对线上错」→ 值比较用 `==`。
 10. **宽泛的 `**kwargs` 透传**：参数拼错到运行时才发现 → 显式签名。
 
-完整 30+ 条（含 `datetime`、`pathlib`、`contextmanager`、序列化、并发、异常链）见 [`references/python-pitfalls.md`](references/python-pitfalls.md)——编码/自审时按需读。
+完整 30+ 条（含 `datetime`、`pathlib`、`contextmanager`、序列化、并发、异常链）见 [`references/python-pitfalls.md`](references/python-pitfalls.md)——写完一批自审时按对应分组对照必读，编码过程中不预载。
 
 ## 七、与项目约定的关系
 

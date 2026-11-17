@@ -8,6 +8,16 @@ user-invocable: false
 
 本 skill 给「设计、编写、改进 Agent Skill」的通用方法论：规范速览、description 写法、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁纪律。**与具体插件工程结构无关**（plugin.json/marketplace 注册是各仓库自己的约定，本 skill 不涉及）。
 
+## 场景路由（按需跳读）
+
+| 场景 | 读哪节 |
+| --- | --- |
+| 新写一个 skill | 一~五 顺序读；要重流程评测再读六 |
+| 触发不好（不触发/误触发/触发率低） | 二 |
+| skill 膨胀要精简 | 四 |
+| 选设计模式/组合 | 七 |
+| 要测试/验证 skill | 八（构建期压测手法在五） |
+
 ## 一、三条核心认知
 
 动手前先校准心智模型：
@@ -16,7 +26,7 @@ user-invocable: false
 2. **渐进式加载是核心机制**。Skill 靠三层加载解决上下文膨胀：L1 只装 name+description（会话启动，每 skill 约 50-100 tokens）→ L2 装正文（激活时，建议 <5000 tokens）→ L3 资源文件（指令引用时按需）。装 20 个 skill 初始也只花 1000-2000 tokens。**description 是 L1 的全部信息 → 写好 description 比写好正文更重要**。
 3. **触发是模型驱动，无关键词硬匹配**。Agent 启动时只看到所有 skill 的 name+description，由模型自主判断当前任务是否匹配。description 写得含糊，skill 就形同虚设；写得过宽，就过度触发。
 
-注意规范是**两层**的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。**写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为**——跨工具分发时扩展字段不生效。字段约束、两层对照表与 L1/L2/L3 设计推论查 [spec-and-loading.md](references/spec-and-loading.md)；Claude Code 侧完整规则查官方文档快照 [claude-code-skills-official.md](references/claude-code-skills-official.md)。
+注意规范是**两层**的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。**写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为**——跨工具分发时扩展字段不生效。要写 frontmatter 扩展字段（`when_to_use` / 调用控制等）或定加载策略 → **必读** [spec-and-loading.md](references/spec-and-loading.md)（字段约束、两层对照表、L1/L2/L3 设计推论）；仅写基线字段（name/description）则**不要加载**。Claude Code 侧完整规则（frontmatter 全表/调用控制/排障）查官方文档快照 [claude-code-skills-official.md](references/claude-code-skills-official.md)。
 
 ## 二、description 写法（最高杠杆）
 
@@ -27,7 +37,7 @@ description 决定 skill 能否被想到、被正确加载。要点：
   - ✅ `description: Use when executing implementation plans with independent tasks in the current session`（只有触发条件 → agent 会读正文）
 - **祈使语气 + 聚焦用户意图**，不写 skill 内部机制。「当用户要…/或提到…」把用户会自然说的关键词放进去。
 - **两段式边界**：写「什么场景该触发」+「不要用于：…」。只堆"该触发"关键词会让边界外场景误触发；宁可漏触发，不过度触发。
-- **触发上下文拆 `when_to_use`（Claude Code 扩展字段）**：description 保短保触发（放最关键用例），「不要用于」边界与长触发短语/示例请求迁 `when_to_use`——skill 列表里两者合并展示、合计 1,536 字符截断。注意：`when_to_use` 是 Claude Code 扩展（agentskills.io 基线无此字段），不承载核心行为，跨工具分发时 description 仍须独立成立。72 个存量 skill 的迁移是长尾活——新写/大改 skill 时顺手迁，不专项翻修。
+- **触发上下文拆 `when_to_use`（Claude Code 扩展字段）**：description 保短保触发（放最关键用例），「不要用于」边界与长触发短语/示例请求迁 `when_to_use`——skill 列表里两者合并展示、合计 1,536 字符截断。注意：`when_to_use` 是 Claude Code 扩展（agentskills.io 基线无此字段），不承载核心行为，跨工具分发时 description 仍须独立成立。存量 skill 的迁移是长尾活——新写/大改时顺手迁，不专项翻修。
 - **关键用例前置**：skill 列表里 description 会被截断（Claude Code：与 when_to_use 合计 1,536 字符；列表超预算时从最少使用的 skill 开始裁描述）——最重要的触发词放前面，别放尾巴。
 - **操作型 skill 别硬优化触发**。跑部署脚本、生成日报这类操作型任务，agent 本来就能直接做、不会主动查 skill，触发率与 description 质量无关——这类 skill 的价值在内容，不在触发优化，改用显式调用（命令/点名）承载。
 
@@ -82,7 +92,7 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 | Inversion | agent 先采访用户再动手 | 分阶段、每次只问一个，问完才建 |
 | Pipeline | 带检查点的多步工作流 | 确认前不得继续是硬约束 |
 
-选型：特定技术栈专家知识 → Tool Wrapper；一致的结构化输出 → Generator；自动化审查 → Reviewer；需求不明确先收集 → Inversion；复杂多步任务 → Pipeline；**不确定 → 从 Tool Wrapper 开始**。常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。设计目标是**多 agent 协作交付链**（一个协调者 + 多个专职 agent）时 Pipeline 不够——再过一遍 [orchestration-design.md](references/orchestration-design.md) 的八项清单（角色表/拆分判据/粒度三边界/交接协议/门禁表/失败处理/权限边界/迁移步骤，两类上下文成本先分清）。
+选型：特定技术栈专家知识 → Tool Wrapper；一致的结构化输出 → Generator；自动化审查 → Reviewer；需求不明确先收集 → Inversion；复杂多步任务 → Pipeline；**不确定 → 从 Tool Wrapper 开始**。常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。设计目标是**多 agent 协作交付链**（一个协调者 + 多个专职 agent）时 Pipeline 不够 → **必读** [orchestration-design.md](references/orchestration-design.md) 过八项清单（角色表/拆分判据/粒度三边界/交接协议/门禁表/失败处理/权限边界/迁移步骤，两类上下文成本先分清）；单 skill 场景**不要加载**。
 
 ## 八、四类型测试策略速览
 

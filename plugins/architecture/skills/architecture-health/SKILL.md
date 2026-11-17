@@ -16,6 +16,8 @@ user-invocable: false
 - [../../references/evidence-model.md](../../references/evidence-model.md)
 - 图格式与交付：`diagramming:diagram-format-selection`
 
+场景 references 按工作流步骤条件触发加载，不必全读。
+
 ## 场景边界
 
 用于：
@@ -46,10 +48,10 @@ user-invocable: false
 
 1. **定检查范围**：哪些产物（模型/图/报告/ADR）？对应哪些代码/配置范围？
 2. **建对照表**：产物断言 ↔ 证据路径 ↔ 当前状态（一致/过期/缺失/无法验证）。
-3. **跑机械检查**：文件存在性、sourceRefs 可解析、图源语法、引用链接、命名稳定性。
+3. **跑机械检查**：文件存在性、sourceRefs 可解析、图源语法、引用链接、命名稳定性；做本步前必读 [references/consistency-validation-recipes.md](references/consistency-validation-recipes.md)（逐条校验规则与报告格式）。
 4. **做语义检查**：技术栈、模块边界、所有权、外部依赖、部署拓扑是否仍成立。
 5. **出过期清单**：按「断言 → 期望 → 实际 → 证据 → 建议动作」列。
-6. **给维护建议**：更新/删除/合并/拆分/再生；能自动再生的给命令，不能的给人工步骤。
+6. **给维护建议**：更新/删除/合并/拆分/再生；能自动再生的给命令，不能的给人工步骤；必读 [references/living-architecture-recipes.md](references/living-architecture-recipes.md)（更新触发器、所有权、再生与 diff、过期归档）。
 7. **交付**：健康报告 + 过期清单 + 可重复检查命令。
 
 ## 机械检查建议（按项目实际可用工具）

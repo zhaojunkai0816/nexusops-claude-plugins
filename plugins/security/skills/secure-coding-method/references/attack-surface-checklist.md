@@ -94,7 +94,15 @@ Set-Cookie: session=xxx; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
 
 ## 六、CSRF
 
-五路防御详见 SKILL.md 二。落地要点：
+五路防御（组合用，不是五选一）：
+
+1. **CSRF token**：服务端生成、随表单/请求头提交、服务端校验（cookie 会话制的必配）。
+2. **double-submit cookie**：token 放 cookie + 请求头各一份，服务端比对（无状态方案）。
+3. **Origin/Referer 校验**：非 GET 请求校验 Origin（缺失/不匹配即拒）。
+4. **SameSite Cookie**：`SameSite=Strict`/`Lax` 让浏览器不带 cookie 发跨站请求——现代浏览器的基础防线。
+5. **敏感操作再认证**：改密/支付等关键动作要求重新验证（密码/二次确认），token 被盗也挡得住。
+
+基线组合：SameSite（浏览器层）+ token 或 double-submit（应用层）+ Origin 校验（纵深）三路并用；纯 Bearer token（不进 cookie）的 API 无 CSRF 风险。落地要点：
 
 - token 校验用「恒定时间比较」，失败 403 不提示细节。
 - 每会话 token 可轮换；登出/改密后**作废旧 session 与全部 token**。

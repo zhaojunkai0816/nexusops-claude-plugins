@@ -1,6 +1,6 @@
 ---
 name: playwright-ui-autotest
-description: Playwright UI 自动化测试一体方法论（场景设计 + 用例落码 + 工程结构 + 多环境 + 本地联调）：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、选器失效自愈；UI 测试场景设计（AC 分层追溯 + 视觉层 AC 一一映射 + 交互面清单 + 正/负/边界/状态矩阵）、前端校验与后端注解、DB 约束三方一致性对账、Playwright 工程结构（fixtures / page object 四层 / 项目与分片 / 测试数据 / network mock / 报告与 trace）、多环境 baseURL 注入与登录态隔离、本地应用验证（with_server.py 前后端多服务器编排、侦察-行动、networkidle 陷阱）。当用户要「设计 UI 测试场景、UI 用例设计、UI 自动化、写 Playwright 测试、E2E 场景、必填/长度/格式边界测 UI、前后端字段校验不一致、前后端数据库约束对账、视觉 AC 怎么测、交互面覆盖、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：前端组件/纯逻辑单测（查 autotest:frontend-unit-test，Vue 细节查 vue:vue-test）、跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 autotest:pytest-api-autotest）。
+description: Playwright UI 自动化测试一体方法论（场景设计 + 用例落码 + 工程结构 + 多环境 + 本地联调）：稳健选器（role>label>test-id>css）、web-first 断言（禁 fixed sleep）、自动等待、用例隔离、稳定性与 flaky 排查、失败分类、选器失效自愈；UI 测试场景设计（AC 分层追溯 + 视觉层 AC 一一映射 + 交互面清单 + 正/负/边界/状态矩阵）、前端校验与后端注解、DB 约束三方一致性对账、Playwright 工程结构（fixtures / page object 四层 / 项目与分片 / 测试数据 / network mock / 报告与 trace）、多环境 baseURL 注入与登录态隔离、本地应用验证（with_server.py 前后端多服务器编排、侦察-行动、networkidle 陷阱）。当用户要「设计 UI 测试场景、写 Playwright 测试、E2E 场景、必填/长度/格式边界测 UI、前后端字段校验不一致、前后端数据库约束对账、视觉 AC 怎么测、交互面覆盖、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。字段约束对账的产制（注解→用例矩阵）归 autotest:pytest-api-autotest（API 侧），本 skill 只管 UI 场景的应用；「本地起前后端服务验证页面」限为写/调 Playwright 用例联调，一次性人工实测→webapp-testing:webapp-testing。通用 Playwright 方法论；项目特化（组件库选器偏好、test-id 命名、业务 UI 约定）由 agent 运行时 Grep 项目现状。 不要用于：前端组件/纯逻辑单测（查 autotest:frontend-unit-test，Vue 细节查 vue:vue-test）、跑起来交互实测出报告（查 webapp-testing:webapp-testing）、浏览器 CLI 直接操作（查 playwright-cli:playwright-cli）、pytest 接口测试（查 autotest:pytest-api-autotest）。
 user-invocable: false
 ---
 
@@ -120,14 +120,22 @@ UI 用例覆盖不全的根因不是写不出来，是**没有先枚举场景**�
 
 ## 十一、运行口径与落点
 
-- **多环境**：`baseURL` 从项目环境配置注入（Python `pytest-playwright` 的 `--base-url`；JS `use.baseURL`），`page.goto("/path")` 用相对路径、禁写死域名；登录凭据走账号池、`storageState` 按环境分文件，不跨环境复用；页面 E2E 由能力门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag），受保护环境禁跑写真实业务数据的 E2E。完整规则见 [ui-environment-config.md](references/ui-environment-config.md)。
+- **多环境**：
+  - `baseURL` 从项目环境配置注入（Python `pytest-playwright` 的 `--base-url`；JS `use.baseURL`），`page.goto("/path")` 用相对路径、禁写死域名。
+  - 登录凭据走账号池、`storageState` 按环境分文件，不跨环境复用。
+  - 页面 E2E 由能力门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag），受保护环境禁跑写真实业务数据的 E2E。
+  - 完整规则见 [ui-environment-config.md](references/ui-environment-config.md)。
 - **story 级 UI 用例**（PO 模式页面动作）→ `tests/epic_*/feature_*/ui/test_*.py`——目录自动打 `ui` 标（路径打标样板见 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」marker 节）；JS 侧对应 `tests/e2e/<epic>/<feature>/*.spec.ts`。
 - **页面级真 e2e**（从 UI 出发、依赖完整前后端栈）→ `tests/bdd/e2e/` runner（pytestmark = ui + e2e），默认 `-m "not e2e"` 屏蔽，发版/联调窗口显式 `-m e2e` 跑；其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池（写法见 `autotest:pytest-bdd` skill）。
 - 目录结构与 marker 五件套（+ `requires` 能力门控）的真相源在同插件 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」，本 skill 不另维护；JS 侧结构见 [ui-structure-rules.md](references/ui-structure-rules.md)。
 
 ## 十二、本地应用验证
 
-要起本地前后端服务做联调/可视化验证时——多服务器编排（本插件 `scripts/with_server.py`，插件根 = 本 SKILL.md 上两级目录：`PLUGIN_ROOT="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`）、侦察-行动模式、**networkidle 前勿查 DOM** 陷阱——见 [local-app-verification.md](references/local-app-verification.md)。脚本当黑盒用：先 `--help`，不读源码防上下文污染。
+要起本地前后端服务做联调/可视化验证时，见 [local-app-verification.md](references/local-app-verification.md)：
+
+- 多服务器编排：本插件 `scripts/with_server.py`（插件根 = 本 SKILL.md 上两级目录：`PLUGIN_ROOT="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`）。
+- 侦察-行动模式；**networkidle 前勿查 DOM** 陷阱。
+- 脚本当黑盒用：先 `--help`，不读源码防上下文污染。
 
 ## 需求追溯
 

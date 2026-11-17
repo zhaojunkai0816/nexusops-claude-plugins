@@ -1,8 +1,6 @@
 # 性能编码纪律 · 对象与内存（perf-memory）
 
 > java-performance-coding skill 的 reference：「少创建、少占用、少装箱」的 9 条，每条 ❌ → ✅ → 为什么。
-> 内容重构自京东技术《打造高性能、低CPU消耗系统—36种编码实战技巧》上 / 下篇（京东科技 黄增荣，2026-09）：
-> 上篇 https://mp.weixin.qq.com/s/B-IPbwcQr3yp8_BJMKvdbA · 下篇 https://mp.weixin.qq.com/s/9xTFLXnCZIzU6mdYy1VFng
 > 关联：计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)；数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)；Redis 缓存治理见 `java:redis-cache`（本文件只管 JVM 内集合）。
 
 ### P14 避免不必要的对象创建

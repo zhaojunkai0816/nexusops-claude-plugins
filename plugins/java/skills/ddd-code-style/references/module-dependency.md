@@ -5,7 +5,7 @@ description: DDD 四层 Maven 多模块依赖方向正误对照：调用方向 �
 
 # DDD 四层 Maven 多模块依赖方向（infra → domain）
 
-> ddd-code-style skill 的多模块依赖 reference：单模块包分层时「domain 不 import infra」就够了；**Maven 多模块（每层一个 module）时 pom 依赖方向必须单独想清楚**——「调用方向」和「编译依赖方向」在 domain↔infra 之间是**相反的**。实践来源：nexusops-devops-platform 五模块（biz/domain/infrastructure/web/feign）。
+> ddd-code-style skill 的多模块依赖 reference：单模块包分层时「domain 不 import infra」就够了；**Maven 多模块（每层一个 module）时 pom 依赖方向必须单独想清楚**——「调用方向」和「编译依赖方向」在 domain↔infra 之间是**相反的**。实践来源：团队 base 库存量项目五模块形态（biz/domain/infrastructure/web/feign）。
 
 ## 一、两个方向，别混成一个箭头
 

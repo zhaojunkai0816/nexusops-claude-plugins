@@ -20,70 +20,28 @@ paths:
 
 ## 二、配置收口
 
-```python
-import logging.config
-
-LOGGING_CONFIG = {
-    "version": 1,
-    "disable_existing_loggers": False,
-    "formatters": {
-        "default": {
-            "format": "%(asctime)s %(levelname)s %(name)s trace_id=%(trace_id)s %(message)s",
-        },
-    },
-    "filters": {"trace": {"()": "app.core.logging.TraceIdFilter"}},
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-            "formatter": "default",
-            "filters": ["trace"],
-        },
-    },
-    "root": {"level": "INFO", "handlers": ["console"]},
-}
-```
+logging 配置完整模板见 [`references/observability-templates.md`](references/observability-templates.md)——初始化日志配置时必读，仅写业务日志不加载。
 
 - 配置在应用启动时执行一次；**禁止**在 import 时 `basicConfig()`（测试/多 worker 行为不可控）。
 - 生产输出 JSON（structlog 或自定义 formatter），本地可读文本；同一份配置按环境切换。
 - 第三方库日志级别单独压（`httpx` / `sqlalchemy.engine` 默认别开 DEBUG）。
-- 日志级别：`DEBUG` 本地排查、`INFO` 关键业务事件、`WARNING` 可恢复异常、`ERROR` 需人工介入、`CRITICAL` 服务不可用。**不要什么都用 INFO**。
+- 级别语义一行表：
+
+| DEBUG | INFO | WARNING | ERROR | CRITICAL |
+| --- | --- | --- | --- | --- |
+| 本地排查 | 关键业务事件 | 可恢复异常 | 需人工介入 | 服务不可用 |
+
+**不要什么都用 INFO**。
 
 ## 三、trace_id 贯穿
 
-```python
-import contextvars
-import logging
-import uuid
-
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-
-trace_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("trace_id", default="-")
-
-
-class TraceIdFilter(logging.Filter):
-    def filter(self, record: logging.LogRecord) -> bool:
-        record.trace_id = trace_id_var.get()
-        return True
-
-
-class TraceIdMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request: Request, call_next):
-        trace_id = request.headers.get("X-Trace-Id") or uuid.uuid4().hex
-        token = trace_id_var.set(trace_id)
-        request.state.trace_id = trace_id
-        try:
-            response = await call_next(request)
-            response.headers["X-Trace-Id"] = trace_id
-            return response
-        finally:
-            trace_id_var.reset(token)
-```
+TraceIdFilter / TraceIdMiddleware 完整实现见 [`references/observability-templates.md`](references/observability-templates.md)——接入 trace 时必读，仅排查问题不加载。
 
 - 优先级：上游传入的 `X-Trace-Id` → 新建；响应头回传，方便前后端对账。
 - 用 `contextvars` 而不是把 trace_id 一路当参数传；异步任务/线程池里要显式复制 context（`contextvars.copy_context().run(...)`）。
 - 日志 filter 从 contextvar 取值注入每条日志；错误响应里也带 trace_id（见 `python:python-api-design`）。
 - 后台任务/队列消费要继承或新建 trace_id，并在日志里标明。
+- 模板用 `BaseHTTPMiddleware` 图直观可读；它对每个请求多一层流式包装，高频热点路径可改纯 ASGI 中间件实现（trace_id 语义不变）。
 
 ## 四、访问日志
 

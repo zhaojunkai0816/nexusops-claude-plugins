@@ -63,6 +63,7 @@ async with asyncio.TaskGroup() as tg:
 纪律：
 
 - `gather` 默认一个失败不会取消其余任务；需要「一个失败就整体失败」用 `TaskGroup`，需要「部分成功」用 `return_exceptions=True` 并逐条处理。
+- Python < 3.11 没有 `TaskGroup`：`gather` 收集 task 引用，异常时手动 `cancel()` 其余任务，对齐「一个失败整体取消」语义；`requires-python` 升到 3.11+ 后换回 `TaskGroup`。
 - 并发数要有界：大量任务用 `asyncio.Semaphore` 限流，不要无界 `create_task`。
 - 不要在协程间共享可变状态；需要共享时用 `asyncio.Lock` 或改为消息传递。
 - 避免「fire-and-forget」任务无人持有引用（可能被 GC 取消）——用 `TaskGroup` 或在应用级 `BackgroundTasks`/队列里管理。
@@ -87,7 +88,7 @@ async with asyncio.TaskGroup() as tg:
 
 ## 六、同步/异步桥接
 
-- 同步库没有 async 版：`await anyio.to_thread.run_sync(fn, *args)`，并注意线程池大小。
+- 同步库没有 async 版：`await anyio.to_thread.run_sync(fn, *args)`，并注意线程池大小。无替代且桥接后仍顶不住（调用慢且高频）按降级链走：`run_sync` 桥接 → 设线程池上限 → 转任务队列削峰（见第五节），不在请求路径硬扛。
 - 反之，在同步代码里调 async：用 `asyncio.run()`（仅限脚本/CLI 入口），**不要**在已运行的事件循环里调用（会报 `RuntimeError`）。
 - 不要用 `nest_asyncio` 打补丁——它掩盖架构问题。
 

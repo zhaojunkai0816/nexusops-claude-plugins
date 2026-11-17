@@ -15,6 +15,8 @@ paths:
 
 DAO 层依赖一组通用类：分页结果 `PageResult`、分页工具 `PageUtil`、审计填充器 `MetaObjectHandler`、JSON 扩展列 `TypeHandler`。**这些类是项目自带的 DAO 层基础设施，由项目自己实现，不依赖任何外部 base 包**——新项目照本 skill 的 references 模板落地。判定口诀：写 DAO 前先确认项目已具备这些类，缺哪个按对应 reference 补齐再统一复用；**禁**退回手写分页 / 手填审计字段 / 手拼 JSON。
 
+> **项目形态限定**（与 `java:ddd-code-style` 的公共基础模块口径统一）：ddd 多模块分层项目——`PageResult` 这类 domain 签名要用的类放公共基础模块（团队 base 库既有 common/core jar 优先，无则自建 `<app>-common`），不能沉在 infra 本地；简单 CRUD 单体项目——项目内自建即可。「不依赖外部 base 包」指的是不引第三方/外部团队封装的 DAO 基建包，类本体始终是项目侧实现。
+
 ## 一、标准栈：PO / Mapper / IService / RepositoryImpl
 
 infra 层每个聚合一个 repo 四件套（详细组织见 `java:ddd-code-style` 的 references/mybatis-plus）：

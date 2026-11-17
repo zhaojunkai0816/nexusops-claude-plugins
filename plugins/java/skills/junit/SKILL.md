@@ -72,33 +72,11 @@ class TagDomainServiceImplTest {
     @InjectMocks
     private TagDomainServiceImpl tagDomainService;
 
-    private TagEntity testTag;
-
-    @BeforeEach
-    void setUp() {
-        testTag = TagEntity.builder()
-                .id(1L).scope(SecurityScope.SYSTEM).businessType("functional_test")
-                .name("测试标签").color("#FF5733").sortOrder(1)
-                .build();
-    }
+    private TagEntity testTag;   // @BeforeEach 里经 builder 造真实对象，不 mock 值对象
 
     @Nested
     @DisplayName("保存标签")
     class Save {
-
-        @Test
-        @DisplayName("名称不存在时正常保存")
-        void save_whenNameNotExists_succeeds() {
-            when(tagRepository.existsByName("functional_test", SecurityScope.SYSTEM, null, "测试标签"))
-                    .thenReturn(false);
-            when(tagRepository.save(any(TagEntity.class))).thenReturn(testTag);
-
-            TagEntity result = tagDomainService.save(testTag);
-
-            assertThat(result).isNotNull();
-            assertThat(result.getName()).isEqualTo("测试标签");
-            verify(tagRepository).save(testTag);
-        }
 
         @Test
         @DisplayName("名称已存在时抛出异常且不落库")
@@ -109,7 +87,7 @@ class TagDomainServiceImplTest {
                     .isInstanceOf(BizException.class)
                     .hasMessageContaining("标签名称已存在");
 
-            verify(tagRepository, never()).save(any());
+            verify(tagRepository, never()).save(any());   // 异常路径验证不落库
         }
     }
 }
@@ -117,23 +95,7 @@ class TagDomainServiceImplTest {
 
 ## 范式二：纯工具测试（base-core，JUnit5 断言 + 边界铺满）
 
-```java
-@DisplayName("StringUtils 单元测试")
-class StringUtilsTest {
-
-    @Test
-    @DisplayName("isBlank 对 null/空/空白返回 true")
-    void testIsBlank() {
-        assertTrue(StringUtils.isBlank(null));
-        assertTrue(StringUtils.isBlank(""));
-        assertTrue(StringUtils.isBlank(" "));
-        assertTrue(StringUtils.isBlank("\t\n\r "));
-        assertFalse(StringUtils.isBlank("abc"));
-    }
-}
-```
-
-> 工具类测试要点：**边界铺满**（null / 空串 / 空白 / 正常 / 含空白），一个方法一个 `@Test`，不必 `@Nested`。无 mock、无 Spring。
+不 mock、不 Spring，JUnit5 原生 `assertTrue`/`assertFalse` 直写；一个方法一个 `@Test`，不必 `@Nested`。要点是**边界铺满**——null / 空串 / 空白 / 正常 / 含空白各一态（例：`isBlank` 测 `null`、`""`、`" "`、`"\t\n\r "`、`"abc"` 五态）。
 
 ## 范式三：契约回归（独立算期望值）
 
@@ -145,6 +107,14 @@ class StringUtilsTest {
 
 - **未使用的 stub 会报 `UnnecessaryStubbingException`**。只 stub 当前用例用到的；`setUp` 里的通用 stub 若某用例不用，改用 `lenient().when(...)` 或下沉到具体用例。
 - **参数未匹配会报错**。`when(...)` 用精确参数值；要宽匹配用 `any()` / `anyString()` / `anyLong()` 等。
+
+## 禁（写测试前先对照）
+
+- **禁** `org.junit.Test`（JUnit 4）——一律 `org.junit.jupiter.api.Test`。
+- **禁** `@SpringBootTest`——起容器是集成测试；服务测试只用 `@ExtendWith(MockitoExtension.class)`。
+- **禁** mock 值对象——Entity/DTO 经 builder 造真实对象。
+- **禁** 复用被测模块私有实现算期望值——独立计算，否则代码验证自己永远 pass（见范式三）。
+- **禁** 未使用的 stub——严格模式报 `UnnecessaryStubbingException`，只 stub 当前用例用到的。
 
 ## Mockito JDK 兼容（mock 普通类失败的坑）
 

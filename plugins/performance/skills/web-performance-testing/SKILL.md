@@ -10,15 +10,14 @@ user-invocable: false
 
 ## 一、指标与阈值
 
-| 指标 | 好 | 需改进 | 差 | 说明 |
-| --- | --- | --- | --- | --- |
-| LCP | ≤ 2.5s | 2.5–4s | > 4s | 最大内容绘制，首屏核心 |
-| INP | ≤ 200ms | 200–500ms | > 500ms | 交互响应 |
-| CLS | ≤ 0.1 | 0.1–0.25 | > 0.25 | 布局偏移 |
-| TBT | ≤ 200ms | 200–600ms | > 600ms | 主线程阻塞，实验室替代 INP |
-| JS Bundle（gzip） | < 200KB | 200–500KB | > 500KB | 主包体积 |
+指标口径（LCP/INP/CLS/TBT/bundle 体积）与公开分级阈值（好/需改进/差）是公开常识，不在此罗列；这里的判据是**门禁阈值何时自定义**：
 
-阈值优先来自 spec/需求；没有时用上表基线，不自行放宽。
+- **spec/需求有明确性能目标 → 按 spec 建门**：阈值写进断言配置并在报告注明来源。
+- **spec 没有目标 → 直接用公开 CWV 分级与 Lighthouse 性能分默认线**，不自行放宽。
+- **按页面重要性分档才自定义**：核心链路页面（支付/登录/下单类）与普通内容页各定各的阈值，不搞一刀切——分档口径与 `performance:performance-testing` 判定框架一致。
+- **档位对齐真实用户**：目标用户以移动端低网为主时，按对应设备/网络档位定阈值与模拟档位——档位变了数字不可比。
+
+何时不必自定义：常规页面且 spec 无要求——直接用公开阈值，不为「数字好看」调阈值。
 
 ## 二、Lighthouse CI 指标门
 
@@ -46,7 +45,15 @@ user-invocable: false
 ## 三、bundle 体积门
 
 - 构建后看产物体积：Vite `build --report`、webpack-bundle-analyzer、或 `size-limit` 配阈值。
-- 门加在 CI 构建步骤，体积超阈值直接失败；不做「先合再优化」。
+- `size-limit` 阈值门（`package.json`，阈值数值按 §一判据定）：
+
+```json
+"size-limit": [
+  { "path": "dist/assets/**/*.js", "limit": "200 KB", "gzip": true }
+]
+```
+
+  跑 `npx size-limit`，超限退出码非 0；门加在 CI 构建步骤，体积超阈值直接失败；不做「先合再优化」。
 - 看增量而非总量：本次 diff 引入的依赖是否值这个体积，整包引入改按需引入。
 
 ## 四、运行时取证
@@ -71,10 +78,11 @@ user-invocable: false
 
 ## 五、判过与产物
 
-- 有目标：上表指标与 bundle 阈值全部达标。
-- 无目标：先跑一次建立基线，后续不比基线退化 > 10%。
-- 结果必须带：构建版本、设备/网络模拟、页面 URL、运行次数；缺一项不可比。
-- 报告落 `.claude/specs/<specId>/performance/`（过程产物）；长期基线（Lighthouse JSON / bundle 体积记录）进项目 `performance/baselines/`。
+判定框架（有目标达标 / 无目标先建基线、基线退化门 / 环境不可比不横比 / 无基线不宣告通过）统一按 `performance:performance-testing` §六判定口径执行，本节只补前端侧特殊性：
+
+- 单次结果无效：Lighthouse 至少 3 次取中位数（红线见下）。
+- 结果必须带：构建版本、设备/网络模拟档位、页面 URL、运行次数——前端版「三要素」，缺一项不可比。
+- 产物落点真相源见 `performance:performance-testing` §七：报告落 `.claude/specs/<specId>/performance/`（过程产物），长期基线（Lighthouse JSON / bundle 体积记录）进压测仓 `baselines/`（in-repo 形态 `performance/baselines/`）。
 - 工具不可用或页面起不来 → 如实标「未做前端性能验证 + 原因」，不拿本地单次截图冒充门禁结果。
 
 ## 红线

@@ -1,6 +1,6 @@
 ---
 name: stack-loading-map
-description: 节点×栈的 skill 加载清单：架构/实现/测试节点在 Java、Python、React、Vue 各栈分别加载哪些方法论 skill、哪些核心必载、哪些按批次条件按需加载，含栈判定与加载纪律。当进入编码或测试节点、需要确认该加载哪些栈 skill 时使用。不要用于：skill 内容本身的方法论（按清单加载对应 skill）、需求设计与产品流程。
+description: 节点×栈的 skill 加载清单：进入架构/实现/编码/测试节点时，Java、Python、React、Vue 各栈分别加载哪些方法论 skill、哪些核心必载、哪些按批次条件按需加载，含栈判定与加载纪律。当进入编码或测试节点、需要确认该加载哪些栈 skill 时使用。不要用于：skill 内容本身的方法论（按清单加载对应 skill）、需求设计与产品流程。
 user-invocable: false
 ---
 

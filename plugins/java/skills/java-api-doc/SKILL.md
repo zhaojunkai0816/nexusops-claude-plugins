@@ -31,7 +31,7 @@ paths:
 
 - **默认 OpenAPI Bean 由 base 类 starter 提供**（标题聚合 spring.application.name + profile），`@ConditionalOnMissingBean(OpenAPI.class)` 留下游覆盖点——项目要自定义 Info/SecurityScheme 时自己声明 OpenAPI Bean 即盖掉默认（装配守卫写法见 `java:java-autoconfigure`）。**禁**每个业务项目各写一份全量 SwaggerConfig。
 - **`springdoc.packages-to-scan` 扫业务包**——不配会把第三方 starter 的端点一并扫进文档。
-- **需要登录态调试的接口配 Bearer SecurityScheme**（OpenAPI Bean 里 `components().addSecuritySchemes`）——`/swagger-ui/index.html` 的 Authorize 页签粘一次 token 全局生效，不用每个接口手贴 Authorization 头（姿势见 references 模板二）。
+- **需要登录态调试的接口配 Bearer SecurityScheme**（OpenAPI Bean 里 `components().addSecuritySchemes`）——`/swagger-ui/index.html` 的 Authorize 页签粘一次 token 全局生效，不用每个接口手贴 Authorization 头（姿势见 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 的「二、下游定制：Bearer SecurityScheme」）。
 - **生产屏蔽双开关，缺一不可**：`springdoc.api-docs.enabled: false`（关 `/v3/api-docs` JSON）+ `springdoc.swagger-ui.enabled: false`（关 UI）。只关 UI 会留下可被直接读取的 JSON 契约；只在 dev/local profile 开文档——**生产暴露文档 = 递接口清单给攻击者**（信息泄漏面控制，与敏感数据同源的道理）。
 
 ## 四、防漂移与信息泄漏

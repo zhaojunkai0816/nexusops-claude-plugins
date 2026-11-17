@@ -16,6 +16,8 @@ user-invocable: false
 - [../../references/evidence-model.md](../../references/evidence-model.md)
 - 图格式与交付：`diagramming:diagram-format-selection`
 
+场景 references 按工作流步骤条件触发加载，不必全读。
+
 图用 `diagramming:graphviz-diagrams`；目标态 C4 用 `architecture:c4-modeling`；风险输入用 `architecture:risk-review`；低证据遗留系统先走 `architecture:legacy-discovery`。
 
 ## 场景边界
@@ -35,10 +37,10 @@ user-invocable: false
 
 1. **确认现状基线**：引用已有的现状模型/CRG 证据；没有就先走 `system-modeling`，不凭印象定基线。
 2. **定义目标态**：业务目标、质量属性、约束（预算/时间/合规/团队）；目标态节点标 `target` / `proposed`。
-3. **做差距分析**：按能力/容器/数据/部署/组织五面列差距；每项给证据与影响。
+3. **做差距分析**：按能力/容器/数据/部署/组织五面列差距；每项给证据与影响。做第 3–5 步前必读 [references/target-state-gap-recipes.md](references/target-state-gap-recipes.md)（差距表模板、目标态定义、候选路线对比）。
 4. **生成候选路线**：至少两条（渐进/重构/替换），每条给范围、成本、风险、回滚。
 5. **切片与排序**：按「价值 / 风险 / 依赖 / 可逆性」排序；每片可独立交付、可验证、可回滚。
-6. **记录决策**：每个关键取舍一行——结论 + 理由 + 被否备选 + 后果；长期决策建议落项目 ADR。
+6. **记录决策**：每个关键取舍一行——结论 + 理由 + 被否备选 + 后果；长期决策建议落项目 ADR。记录前必读 [references/architecture-decision-recipes.md](references/architecture-decision-recipes.md)（决策最小结构、类型与去向、ADR 模板、反模式）。
 7. **出路线图**：阶段 → 切片 → 里程碑 → 验证点；不写死日期，写顺序与依赖。
 8. **交付**：差距表 + 路线图 + 决策记录 + 风险与未知项。
 
@@ -62,6 +64,7 @@ user-invocable: false
 - 每片**可逆**：优先可回滚的小步，而不是一次性大爆炸。
 - 切片按依赖排序；共享契约/数据迁移优先解决。
 - 不把「重写整个系统」当作一个切片。
+- 避免「先做最简单的十件事」——可能不触达真正瓶颈。
 
 ## 决策记录
 

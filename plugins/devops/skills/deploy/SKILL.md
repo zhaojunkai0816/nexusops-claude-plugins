@@ -7,7 +7,7 @@ user-invocable: false
 # deploy —— 本地 Docker 部署脚本规范
 
 > 范围：驱动 compose/镜像构建的本地部署 bash 脚本。compose 与 Dockerfile 见 `devops:docker`。
-> 脚本结构索引、变量与硬约定见 [`references/deploy-script-templates.md`](references/deploy-script-templates.md)；可渲染全文在模板库 `deploy` 条目。
+> **写新部署脚本、改架构解析/回滚/清理流程前必读** [`references/deploy-script-templates.md`](references/deploy-script-templates.md)（脚本结构索引、变量与硬约定全文）；只调参跑既有脚本时不必读。可渲染全文在模板库 `deploy` 条目。
 
 ## 一、结构：公共库 + 薄壳
 
@@ -19,9 +19,14 @@ user-invocable: false
 
 - **开头四件套**：`set -euo pipefail` + 颜色库（`[[ -t 1 ]]` TTY 检测，非 TTY 降级为空串防日志文件进转义符）+ `log_info/log_warn/log_error/log_step/die` + 路径自定位（`BASH_SOURCE` 定位，脚本任意 cwd 可跑）。
 - **compose 命令探测 + bash 数组**：`docker compose` 优先、降级 `docker-compose`、都没有 `die`；命令存**数组**（`COMPOSE=(docker compose -f "$YML")`，调用 `"${COMPOSE[@]}" up -d`）——字符串拼命令遇空格就拆错。
-- **架构解析（双架构防线，细节与全文见 [`references/deploy-script-templates.md`](references/deploy-script-templates.md) 一）**：`uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）→ 按源的架构规则拼 tag 后缀（单架构源 arm64 → `-linuxarm64`，amd64 → 原 tag）→ `with_arch` 幂等拼装 → export 注入 compose；compose 侧架构敏感镜像行配 `${VAR:?}` 守卫（报错文案指路本入口脚本），**`.env` 禁配架构敏感 `*_IMAGE` 行**。镜像源前缀收敛为 `REGISTRY` 变量（脚本兜底国内源，换源只改 .env）。给异构架构出包的应用镜像走 `buildx --platform`（多平台必须 `--push`），见 deploy-script-templates 一 / 三。构建前 `export DOCKER_BUILDKIT=1`。
+- **架构解析（双架构防线，细节与全文见 [`references/deploy-script-templates.md`](references/deploy-script-templates.md) 一）**：`uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）→ 按源的架构规则拼 tag 后缀（单架构源 arm64 → `-linuxarm64`，amd64 → 原 tag）→ `with_arch` 幂等拼装 → export 注入 compose。
+- **架构敏感镜像行守卫**：compose 侧架构敏感镜像行配 `${VAR:?}` 守卫（报错文案指路本入口脚本），**`.env` 禁配架构敏感 `*_IMAGE` 行**。
+- **镜像源前缀收敛**：收敛为 `REGISTRY` 变量（脚本兜底国内源，换源只改 .env）。
+- **交叉构建**：给异构架构出包的应用镜像走 `buildx --platform`（多平台必须 `--push`），见 deploy-script-templates 一 / 三；构建前 `export DOCKER_BUILDKIT=1`。
 - **.env 惯例**：不存在则从 `.env.example` 自动复制；`set -a; source .env; set +a` 导出。**可选变量必须兜底非空**：compose 里 `JAVA_OPTS: ${JAVA_OPTS}` 这类直传，空串会把镜像内 `ENV JAVA_OPTS` 默认值**整个冲掉**（容器缺 JVM 参数起不来），脚本层 `[ -z "${JAVA_OPTS:-}" ] && export JAVA_OPTS="<默认>"`。
-- **构建产物校验门禁**：Java 构建前暂停 IDE Java 语言服务（`pgrep -f redhat.java` → `kill -STOP`，trap EXIT 保证 `kill -CONT` 恢复；kill 会 VSCode 自动重启，STOP 不会）——IDE 增量编译的坏桩 class 会污染 target；打完 jar 用 `jar tf` 抽查产物无 `Unresolved compilation` 病桩才允许部署。`mvn clean` 失败重试 + 兜底强删 target——clean 失败继续 package 会复用旧坏桩。（Windows 无 `pgrep`/`kill -STOP`：跳过该步，或手动在 IDE 里停用 Java 语言服务。）
+- **构建产物校验门禁——构建前暂停 IDE Java 语言服务**：`pgrep -f redhat.java` → `kill -STOP`，trap EXIT 保证 `kill -CONT` 恢复；kill 会 VSCode 自动重启，STOP 不会。IDE 增量编译的坏桩 class 会污染 target。判据：本机在跑 IDE Java 语言服务才执行该步——无 IDE 或 CI 环境跳过；Windows 无 `pgrep`/`kill -STOP` 同样跳过，或手动在 IDE 里停用 Java 语言服务。
+- **产物抽查**：打完 jar 用 `jar tf` 抽查产物无 `Unresolved compilation` 病桩才允许部署。
+- **clean 失败处理**：`mvn clean` 失败重试 + 兜底强删 target——clean 失败继续 package 会复用旧坏桩。
 
 ## 三、健康门控与自动回滚（部署可靠性的核心）
 

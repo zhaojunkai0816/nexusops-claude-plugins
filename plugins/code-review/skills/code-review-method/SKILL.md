@@ -50,7 +50,13 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 **影响半径修正档位**：行数是初筛，影响面是修正——若项目有 code-review-graph MCP，先跑 `detect_changes` / `get_impact_radius`：改动小但落在公共工具 / 核心模块（影响半径大）的**升一档深审**；行数大但全是外围文案 / 样式的降一档。
 
-**度量硬门与工具增强（三库必需）**：审查开始时按 `autotest:quality-metrics` 第一节探测三库，缺任一即报缺失并停止给结论（三库是硬门必需依赖，不降级人工判读）。齐备则——跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0），门不过直接 block；`crapper --changed` 的 CRAP 高分函数升为重点深审对象（复杂 ∧ 欠测 = 缺陷密度高地）；`dryer` 重复候选佐证「可维护性」维度（同模式 ≥3 处的判定）；`mutator` 幸存变异体佐证「测试」维度的镜像断言/软断言疑点（测试过了但断言不住）。工具布局与分数解读查 `autotest:quality-metrics`。
+**度量硬门与工具增强（三库必需）**：
+
+- 审查开始时按 `autotest:quality-metrics` 第一节探测三库，缺任一即报缺失并停止给结论（硬门必需依赖，不降级人工判读）。
+- 齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0），门不过直接 block。
+- `crapper --changed` 的 CRAP 高分函数升为重点深审对象（复杂 ∧ 欠测 = 缺陷密度高地）。
+- `dryer` 重复候选佐证「可维护性」维度（同模式 ≥3 处的判定）；`mutator` 幸存变异体佐证「测试」维度的镜像断言/软断言疑点（测试过了但断言不住）。
+- 工具布局与分数解读查 `autotest:quality-metrics`。
 
 ## 三、对抗性独立会话（审查者视角）
 
@@ -69,17 +75,25 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 | **性能** | N+1、循环内 IO/远程调用、大对象全量加载、缺分页/索引、前端整列表重渲染 | `reference/performance-review-guide.md`（Web Vitals / 内存 / 算法） |
 | **正确性** | 边界/空值/并发、**错误路径上的资源清理**、事务边界、幂等（重试会重复扣吗） | `reference/common-bugs-checklist.md`（含 TS/React/Vue/Python/Go/Java 高危模式） |
 | **架构/兼容** | 分层越界、循环依赖、**公共 API·契约变更调用方没全改**、默认值·序列化·DB schema 变更不向后兼容、依赖 major 跳级 | `reference/architecture-review-guide.md`（SOLID 识别信号 / 耦合内聚）；系统级架构风险（耦合/技术债/质量属性）需展开时查 `architecture:risk-review`，本 skill 只审 diff 层 |
-| **可维护性** | 命名表意、重复（同模式 ≥3 处即一类）、复杂度、魔法数、**新增前未先减（能删/复用的旧结构没处理就叠新抽象）**、**同一决定存在多处**、行为变了注释/文档没跟着、注释复述代码/零价值、过程语言代替机制说明、**临时实现/捷径无 `DEBT-<域>-<序号>` 标记或 `docs/debt/` 台账行（隐藏债）** | `reference/code-quality-universal.md`（复用/参数膨胀/TOCTOU/抽象泄漏） |
+| **可维护性** | 高频信号细项见下表 | `reference/code-quality-universal.md`（复用/参数膨胀/TOCTOU/抽象泄漏） |
 | **测试** | 新行为有新测试跟着、测试测真行为非镜像断言、bug 修复带回归测试 | 对照 `tdd:tdd-method` 的 writing-good-tests 原则 |
 | **规范** | 对照项目既有规范（Grep 项目 known-bad-patterns / 编码规范现状，按项目实际对照） | 项目本地清单（第十节写回维护） |
 | **Python 后端** | async 里同步阻塞、外部调用无 timeout、N+1、裸 dict 跨层、事务边界、SQL 拼接、迁移未评审 | `reference/python-backend-review.md`（FastAPI/SQLAlchemy 专项信号，P0/P1/P2） |
+
+**可维护性高频信号**（细项）：
+
+- 命名表意、复杂度、魔法数
+- 重复（同模式 ≥3 处即一类）
+- **新增前未先减**（能删/复用的旧结构没处理就叠新抽象）
+- **同一决定存在多处**
+- 行为变了注释/文档没跟着；注释复述代码/零价值；过程语言代替机制说明
+- **临时实现/捷径无 `DEBT-<域>-<序号>` 标记或 `docs/debt/` 台账行（隐藏债）**
 
 **加载纪律**：
 
 - **开局不读 reference**：先按信号扫 diff，扫出可疑维度才读对应清单，一次至多 1-2 份——开局全读 = 2000+ 行清单灌进上下文，稀释的是对 diff 的注意力。
 - **混合 diff 分批配**：前后端都动时按模块分批审，各批只配该栈相关的清单节（React 批读 common-bugs 的 React 节，Python 后端批读 `python-backend-review.md`，不连 Go/Java 节一起读）。
 - **没扫到安全疑点不读 security**：只有扫到越权/注入/泄露信号才读 `security-review-guide.md` 对应小节，不预防性通读。
-- `reference/` 衍生自 [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill)（MIT 出处声明保留），已重构为中文审查信号库：删语言教学清单（与 java / autotest / react 插件冗余）、团队流程内容、优化教程与工具推荐，保留并重排判别信号与反例。这里只装语言无关通用模式；**项目特有**陷阱走第十节写回沉淀进项目清单，不写进本 skill。清单里发现的模式按第七节证据四要素报告。
 
 ## 五、深挖确认：有罪推定 → 调用链 → 自我辩论
 
@@ -163,9 +177,8 @@ agent 作者 + agent 审者可以互相无限空转，重审必须有收敛机�
 收到审查反馈时——**验证再实施，技术正确优先于社交舒适**。
 
 ### 禁止表演性赞同
-- ❌ "You're absolutely right!" / "Great point!" / "Thanks for catching that!" / 任何感谢 / 奉承表达
-- ✅ 直接改 + 简述改了什么（"Fixed. [改了什么]"）；或技术性确认（"Good catch - [具体问题]. Fixed in [位置]."）
-- **为什么**：行动说明你听到了反馈，代码本身就是回应。表演性赞同是噪音，且暗示"我没验证就认同"。
+- ❌ "You're absolutely right!" / "Great point!" 等感谢、奉承；✅ 直接改 + 简述改了什么（"Fixed. [改了什么]"），或技术性确认（"Good catch - [具体问题]. Fixed in [位置]."）。
+- **为什么**：行动说明你听到了反馈，代码本身就是回应；表演性赞同是噪音，且暗示"我没验证就认同"。
 
 ### Response 模式
 ```

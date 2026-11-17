@@ -45,7 +45,7 @@ py-spy top --pid <pid>
 py-spy record -o flame.svg --pid <pid> --duration 30
 ```
 
-- 生产/容器内使用需确认权限（`--nonblocking` 减少停顿）。
+- 生产/容器内使用需确认权限（`--nonblocking` 减少停顿）；容器无 ptrace 权限装不上 py-spy 时，降级用 cProfile / pyinstrument 对同一场景离线复现取证（见第二节），结论注明取证环境与线上的差异。
 - 火焰图看平台宽度，不看单个尖峰。
 - `py-spy dump --pid <pid>` 连续抓几次，看线程是否卡在同一点。
 

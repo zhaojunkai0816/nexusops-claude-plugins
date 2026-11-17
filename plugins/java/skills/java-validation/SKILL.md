@@ -8,9 +8,8 @@ paths:
 
 # Java 校验注解使用规范（jakarta validation + 项目校验注解包）
 
-> 本规则是「优先 / 禁止」软引导：web 层入参校验**优先用**项目校验注解包（若有）的自定义注解 + jakarta 内置注解，**禁手写**防御性正则 / 枚举校验。
+> 本规则是「优先 / 禁止」软引导，**两态一次说清**（正文不再重复判定）：项目有校验注解包（手机号/身份证/枚举/密码等语义注解，agent 运行时 Grep 项目现状确认）→ web 层入参校验优先用包注解；无包 → 直接用 jakarta 内置注解（`@Pattern`/`@Size`/`@Email` 等）+ 枚举 `fromCode` 兜底。两态共同红线：**禁手写**防御性正则 / 枚举校验。
 > 关联规则：命名/注释见 `java:java-coding-style` 的 references/java-code-style；校验失败如何返回 400（`MethodArgumentNotValidException`/`BindException` 双路转换）见 `java:java-error-handling`；手写校验反模式见本 skill 第六节。
-> 校验注解实现：项目校验注解包（若有，按项目实际基建）；无此包的项目直接用 jakarta 内置注解（`@Pattern`/`@Size`/`@Email` 等）。
 
 ## 一、适用范围：仅 web 层入参
 
@@ -20,12 +19,12 @@ paths:
 | **domain / biz** | ❌ 不用 | 领域校验走业务代码（抛业务异常），不经 jakarta validation |
 | **infra** | ❌ 不用 | 仓储层不校验入参 |
 
-> 项目校验注解包（若有）一般经项目 web 基建（若有）引入，web 层自动可用，无需各自改 pom。
+> 项目校验注解包一般经项目 web 基建引入，web 层自动可用，无需各自改 pom。
 > **只在 web 层用**——domain/infra 不经 jakarta 触发，标了也不生效。
 
 ## 二、注解速查：先用本包，再找内置
 
-> 以下为项目校验注解包（若有）的常见注解示例；无此包的项目用 jakarta 内置注解（`@Pattern`/`@Size` 等）替代。
+> 以下为项目校验注解包的常见注解示例（两态见开头）。
 
 ### 本包自定义注解（内置没有 / 不如内置的，按项目实际注解包）
 
@@ -44,21 +43,13 @@ paths:
 
 ### 内置注解（直接用，不重复造）
 
-| 注解 | 用途 | 不要造的等价本包注解 |
-| --- | --- | --- |
-| `@NotNull` / `@NotBlank` / `@NotEmpty` | 非空三件套 | — |
-| `@Email` | 邮箱格式 | **邮箱用内置 `@Email`，本包不造** |
-| `@Size` | 长度/集合大小 | — |
-| `@Pattern` | 通用正则（本包注解覆盖不到时用） | — |
-| `@Positive` / `@PositiveOrZero` | 正数/非负 | — |
-| `@Min` / `@Max` | 数值下/上界（`@LongRange` 是二者合一的便捷版） | — |
-| `@Valid` + `List<@Valid T>` | 集合元素级联校验（jakarta 原生支持） | — |
+非空三件套（`@NotNull`/`@NotBlank`/`@NotEmpty`）、`@Size`、`@Pattern`、`@Email`、`@Positive*`、`@Min`/`@Max` 等内置注解按语义直接用，**不造等价注解**。一个易漏点单独记：集合元素级联校验须 `@Valid` + `List<@Valid T>`（jakarta 原生支持）——只在外层标 `@Valid` 不够。
 
 > 判定口诀：**先查本项目校验注解包有无语义注解（手机号/身份证/枚举/密码…），没有再用内置 `@Pattern`/`@Size` 等；邮箱直接 `@Email`。**
 
 ## 三、`@EnumValue` 一律标（防御深度）
 
-不管枚举是否实现了 `@JsonCreator`（反序列化拒非法值），**web 层枚举入参一律标 `@EnumValue`**（示例，项目若有对应注解则用；无则用 jakarta `@Pattern` + 枚举 `fromCode` 兜底）：
+不管枚举是否实现了 `@JsonCreator`（反序列化拒非法值），**web 层枚举入参一律标 `@EnumValue`**：
 
 - 两道闸：Jackson 反序列化拒绝 + 校验注解拒绝，单点失效不致非法值穿透。
 - `@EnumValue` 的失败消息会列出合法值集合，比 Jackson 的反序列化报错更友好（统一 400+10001 + 字段错误）。
@@ -95,7 +86,7 @@ private String phone;   // null 由 @NotBlank 拦，非空时 @Phone 校验格�
 private Long id;
 ```
 
-> `ValidationGroups`（示例，项目若有对应分组类则用；无则在项目 web 基建内自定义 `Create`/`Update`/`Delete` 分组接口）通常位于项目校验包（若有），本包注解的 `groups` 属性同样支持。
+> `ValidationGroups` 无包项目在项目 web 基建内自定义 `Create`/`Update`/`Delete` 分组接口；本包注解与内置注解的 `groups` 属性同样支持。
 
 ## 六、禁手写防御性校验（反模式）
 
@@ -103,8 +94,9 @@ private Long id;
 - ❌ Controller/Service 里手写 `if (!Arrays.asList(...).contains(status))` 校验枚举 → ✅ `@EnumValue`
 - ❌ 造 `@Email` 等价注解 → ✅ 内置 `@Email`
 - ❌ 手写密码强度正则散落各处 → ✅ `@Password`
+- ❌ 嵌套对象靠 `@Valid` 级联就以为分组也跟着传 → Bean Validation 的 **groups 不随 `@Valid` 级联传递**（嵌套对象按 Default 组校验），跨组级联须 `@ConvertGroup(from = Default.class, to = ValidationGroups.Update.class)`——漏了它，`Update` 场景嵌套对象的分组注解全部静默不生效。
 
-> 手写校验的坑：正则易漏边界（身份证漏校验码、手机号漏第二位）、枚举新增要改多处、散落难维护。项目校验注解包（若有）已覆盖这些边界；无此包的项目用 jakarta 内置注解 + 枚举 `fromCode` 兜底，同样避免散落手写。
+> 手写校验的坑：正则易漏边界（身份证漏校验码、手机号漏第二位）、枚举新增要改多处、散落难维护——两态方案（包注解或内置注解 + `fromCode` 兜底）都已覆盖这些边界。
 
 ## 七、新增字段的落地流程
 

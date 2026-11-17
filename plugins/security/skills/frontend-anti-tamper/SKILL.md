@@ -18,9 +18,12 @@ user-invocable: false
 
 按「护什么 → 防谁 → 误伤代价」三问定方案：
 
+0. **先问该不该做（不做出口）**
+   - 要护的其实是安全判定本身（鉴权/价格/额度）→ 前端反调试帮不上（铁律 1），直接去后端落地，别上前端加固。
+   - 目标用户开发者占比高、又没有明确的扒取损失 → 不上惩罚性反调试（顶多只记录信号）——误伤代价高于收益（铁律 2）。
 1. **先问护什么**
    - 交互体验/防好奇（看源码、控制台乱敲）→ 入口拦截（禁 F12/右键）+ 轻量探测器即可
-   - 接口数据防扒（批量爬取）→ 前端反调试只是辅助，主力在后端（签名/限流/验证码/动态 token，见 [defense-architecture.md](references/defense-architecture.md)）
+   - 接口数据防扒（批量爬取）→ 前端反调试只是辅助，主力在后端（签名/限流/验证码/动态 token）——设计后端反爬分层时必读 [defense-architecture.md](references/defense-architecture.md)，只上入口拦截轻量方案时不读
    - 前端算法/逻辑防逆向 → 代码混淆为主，反调试抬分析成本
 2. **再问防谁**
    - 90% 好奇用户 → 入口拦截就够，别上重惩罚
@@ -34,14 +37,16 @@ user-invocable: false
 
 | 探测器 | 原理一句话 | 误报面 | 定位 |
 | --- | --- | --- | --- |
-| RegToString/DateToString/FuncToString | console 序列化时触发被劫持的 toString | 极低 | 桌面站主力 |
+| RegToString | RegExp 序列化时触发被劫持的 toString | 极低 | 桌面站主力 |
+| DateToString | Date 序列化时触发被劫持的 toString | 极低 | 桌面站主力（三变体同原理，覆盖不同对象类型提高跨浏览器率） |
+| FuncToString | Function 序列化时触发被劫持的 toString | 极低 | 桌面站主力 |
 | DefineId | Elements 面板读 DOM 属性触发 getter | 极低 | 桌面站互补 |
 | 窗口尺寸 | outer−inner 差值超阈值 | **最高**（缩放/分屏/侧栏） | 辅助，不能单独用 |
 | 无限 debugger | 断点暂停致计时超阈 | 低-中 | 强威慑，开发者站慎用 |
 | Performance | 大数据 console.log 渲染耗时 | 低 | 补充维度 |
 | DebugLib | eruda/vConsole 全局与特征 DOM | 无 | 移动站必配 |
 
-选型基线与代码见 [detectors.md](references/detectors.md)。优先用现成库（disable-devtool 类），自研只在前置条件：有特殊惩罚/上报联动需求。
+做探测器选型/定误报阈值前必读 [detectors.md](references/detectors.md)（选型基线与代码）；直接采用现成库默认配置、不做选型取舍时不读。优先用现成库（disable-devtool 类），自研只在前置条件：有特殊惩罚/上报联动需求。
 
 ## 三、分级清单
 
@@ -68,7 +73,7 @@ user-invocable: false
 ## 四、落地流程
 
 1. **威胁建模**：防谁（好奇用户/竞品脚本/逆向工程师）？护什么（交互体验/接口数据/前端算法）？——按第一节决策树定档位
-2. **定分层**：按 [defense-architecture.md](references/defense-architecture.md) 定六层里上哪几层，后端层先行
+2. **定分层**：按 [defense-architecture.md](references/defense-architecture.md) 定六层里上哪几层，后端层先行（本步开始前必读；决策树已落轻量档、不涉及分层架构时不读）
 3. **选探测器**：按 [detectors.md](references/detectors.md) 选组合、核误报面、定阈值
-4. **设计惩罚**：按 [punishment-design.md](references/punishment-design.md) 定升级阶梯 + 误伤恢复路径
+4. **设计惩罚**：按 [punishment-design.md](references/punishment-design.md) 定升级阶梯 + 误伤恢复路径（上任何阻断级惩罚前必读；决策树落「只记录不惩罚」出口时不读）
 5. **后端联动**：检测信号上报 → 风控计数 → 下发挑战/限流；验证前端被剥离时后端独立成立

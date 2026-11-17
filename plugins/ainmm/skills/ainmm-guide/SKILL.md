@@ -6,7 +6,7 @@ user-invocable: true
 
 # ainmm-guide —— AINMM 成熟度评估与提升
 
-本 skill 是 AINMM 的**评估 + 提升**方法论（协作规范已拆到 `ainmm:ainmm-norms`，自进化观测在 `ainmm:ainmm-observation`）。Claude 按用户意图自选分支执行——用户要评估就走评估分支，要提升路径就走提升分支。借鉴 AINMM 框架。
+本 skill 是 AINMM 的**评估 + 提升**方法论（协作规范已拆到 `ainmm:ainmm-norms`，自进化观测在 `ainmm:ainmm-observation`）。Claude 按用户意图自选分支执行——用户要评估就走评估分支，要提升路径就走提升分支。
 
 ## 意图识别（先判走哪个分支）
 
@@ -98,4 +98,4 @@ user-invocable: true
 
 ## 何时读 reference
 
-本 skill 给评估/提升的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）全在 `references/`，执行对应分支时按需读，不在此复制。转型细节跨引用：协作契约/验证门禁/memory/通用陷阱全文在 `ainmm:ainmm-norms`（collaboration-contract / verification-gates / memory-convention / general）；版本管理在 `ainmm:ainmm-versioning`（**禁自动加载**，直接读其 references）；知识库建设在 `ainmm:ainmm-knowledge`（知识库/需求驱动转型需要时读其 references）。各技术栈的编码陷阱清单与门禁命令形态在各栈插件（`java:java-coding-style` / `react:react-coding-method` / `autotest:pytest-api-autotest` 的 pitfalls / gates references）。
+本 skill 给评估/提升的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）全在 `references/`，执行对应分支时按需读，不在此复制。转型要拉的具体规范细节（Gate/版本/契约/踩坑/memory）按提升分支流程第 5 步的触发条件拉取，此处不重复清单；知识库建设查 `ainmm:ainmm-knowledge`（知识库/需求驱动转型需要时读其 references）。

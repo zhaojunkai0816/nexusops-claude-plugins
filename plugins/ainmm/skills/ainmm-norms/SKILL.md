@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: AINMM 协作规范方法论：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放（本地记忆 + 团队知识分流判据）/ 机器私有信息收口（`project.local`）/ 验证门禁 Gate0-4 / known-bad-patterns 陷阱清单三层结构 / 代码探索规范（CRG 图谱优先）/ AGENTS.md·docs·MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/SOP/memory 怎么存/记忆进不进 git/绝对路径等个人信息怎么处理/project.local/Gate 验证门/陷阱清单/known-bad-patterns/探索代码/找调用链/影响面分析/CRG 图谱怎么用/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估（用 ainmm:ainmm-guide）、观测报告（用 ainmm:ainmm-observation）、初始化（/ainmm:initialize）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、CRG 30 工具参数/工作流细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
+description: AINMM 协作规范方法论：协作契约（Design by Contract + 置信度路由 + 8 阶段 SOP + 偏航检测）/ memory 存放（本地记忆 + 团队知识分流判据）/ 机器私有信息收口（`project.local`）/ 验证门禁 Gate0-4 / known-bad-patterns 陷阱清单三层结构 / 代码探索方式选型与图谱硬约束（怎么查用 code-review-graph:code-review-graph）/ AGENTS.md·docs·MEMORY 上下文骨架模板。当用户要「协作流程/协作契约/置信度路由/SOP/memory 怎么存/记忆进不进 git/绝对路径等个人信息怎么处理/project.local/Gate 验证门/陷阱清单/known-bad-patterns/代码探索方式怎么选/图谱使用硬约束/AGENTS.md 怎么写/上下文骨架模板」，或问项目协作约定、验证门禁、代码探索方式选型时使用。不要用于：成熟度评估（用 ainmm:ainmm-guide）、观测报告（用 ainmm:ainmm-observation）、初始化（/ainmm:initialize）、知识库建设（用 ainmm:ainmm-knowledge）、版本管理（用 ainmm:ainmm-versioning）、记下来/沉淀经验/学习事件（用 ainmm:ainmm-self-improving）、探索代码/找调用链/影响面分析/CRG 30 工具参数/工作流细节（用 code-review-graph:code-review-graph，本 skill 只定何时用与硬约束）。
 user-invocable: false
 ---
 
