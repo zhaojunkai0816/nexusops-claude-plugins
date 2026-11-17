@@ -62,6 +62,8 @@ docs/
 
 全局架构要求与每 story 的 spec 是两层：**全局篇跨需规长期演进（改一处全局生效），spec 跟 story 走（一 story 一份）**——不混写，spec 只引用全局篇不复制。
 
+**方法论接线（MANDATORY，先加载再动笔）**：本规约只定义落点、准入与内容最低集合，**不替代架构方法论**。产出前加载 `architecture:explore`——按其强制共享门（`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`）与场景路由产出：有代码现状用 `architecture:system-modeling`，无代码目标态用 `architecture:c4-modeling`，需要干系人视图用 `architecture:stakeholder-views`。图格式按 `diagramming:diagram-format-selection` 选型，图源文件落盘、正文引用路径。architecture / diagramming 未启用或加载失败 → **不硬写纯文字清单**，交接语标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。
+
 **内容清单**（技术标准引用不重写，业务上下文撑起的决策才是正文）：
 
 - 领域划分与模块边界（业务域 → 模块/聚合落位）
@@ -69,15 +71,18 @@ docs/
 - 横切决策（鉴权体系/多租户/审计/幂等基线）
 - 非功能基线（性能/安全/可观测要求）
 - 技术栈与分层：**引用项目初始化标准**（`project:new` 的 references / 项目 AGENTS.md），只记项目特有偏离
+- **视图与证据索引**：L0/L1/L2 视图的图源路径 + 证据/未知项摘要（节点/边字段语义以 `architecture:explore` 共享门为准，不在本文件复制）
 
 **全局篇不是架构产出的默认垃圾桶**——story 级决策、字段级 schema、批次映射、**任务清单/开发顺序（→仓库根 `TODO.md`）**、待确认点不进全局篇（分流判据见「知识库准入判据」产出按载体分流节）。
+
+**不合格判定（出现即返工）**：只有文字清单没有 L1 系统上下文 + L2 容器/模块视图；图只在聊天回复里、无图源文件；节点/边缺 `state` / `confidence` / `sourceRefs`；现状与目标态混画不标注；把 story 级决策、字段级 schema、批次计划、待确认点塞进全局篇。
 
 **出生时机（料齐即产，不赌固定时点）**：判定规则一条——**技术骨架已定 + 业务全景可得（PRD/backlog/原型/需求文档在项目里）→ 产；缺一样 → 跳过留给下一个有时机的入口**：
 
 | 入口 | 行为 |
 | --- | --- |
-| `/project:new` 初始化收尾 | 扫项目业务文档：有 → 顺产全局篇（目录未建则首篇落盘即建）；没有 → 跳过，交接语标注「全局篇待首个需规 architect 补产」 |
-| architect（每需规） | 有 → 读并对齐出 spec（偏离叫停/提修订）；缺失 → 按**业务全景（PRD/backlog/原型 + 本需规）+ 技术标准**补产，再出本需规 spec |
+| `/project:new` 初始化收尾 | 扫项目业务文档：有 → 加载 `architecture:explore`（目标态蓝图，节点 `state=proposed/target`）产出并落盘（目录未建则首篇落盘即建）；没有 → 跳过，交接语标注「全局篇待首个需规 architect 补产」 |
+| architect（每需规） | 有 → 读并对齐出 spec（偏离叫停/提修订）；缺失 → 加载 `architecture:explore`（现状证据模型 + 目标态视图），按**业务全景（PRD/backlog/原型 + 本需规）+ 技术标准**补产，再出本需规 spec |
 
 **演进**：后续架构变更走 `docs/decisions/` ADR + 更新全局篇，不另起炉灶。
 
