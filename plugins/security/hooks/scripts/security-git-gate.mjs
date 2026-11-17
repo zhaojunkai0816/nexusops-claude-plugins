@@ -7,6 +7,7 @@
 // CLI 缺失/异常按 SECURITY_GIT_GATE_FAILURE_MODE（open 默认静默 / strict deny）。
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { logEvent, mask, rootDirOf } from '../lib/hook-log.mjs'
 
 const FAILURE_ENV = 'SECURITY_GIT_GATE_FAILURE_MODE'
 
@@ -21,6 +22,11 @@ function readPayload() {
 
 const payload = readPayload()
 const failureMode = (process.env[FAILURE_ENV] || 'open').trim().toLowerCase()
+
+/** 观测留痕：决策点写项目 .claude/logs/hook/hooks.jsonl（GUARDIAN_LOG=off / 写失败静默）。 */
+function log(action, extra = {}) {
+  logEvent(rootDirOf(payload), { plugin: 'security', hook: 'git-gate', action, ...extra })
+}
 
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
 function cwdOf() {
@@ -102,6 +108,7 @@ if (message !== '') {
 
 const result = callCli(args, cwd)
 if (!result.ok) {
+  log('infra', { cmd: mask(command, 160), reason: mask(result.reason, 300) })
   if (failureMode === 'strict') {
     deny(
       `security 凭据门禁引擎（nexusops-rules CLI）不可用或异常，本次检查未完成；已按 strict 拦截（设 ${FAILURE_ENV}=open 恢复静默放行）`,
@@ -113,6 +120,9 @@ if (!result.ok) {
 const findings = result.findings
 const red = findings.filter((f) => f.severity === 'B')
 const warn = findings.filter((f) => f.severity !== 'B')
+log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
+  cmd: mask(command, 160), red: red.length, warn: warn.length, rules: [...red, ...warn].map((f) => f.ruleId),
+})
 if (red.length > 0) {
   const lines = red.map((f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`).join('\n')
   deny(

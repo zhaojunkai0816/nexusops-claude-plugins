@@ -63,6 +63,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### 5. 收尾（固定步骤，逐条做完才算交付）
 
+> 中断例外：任务反复失败无进展、会话要断、或 guardian 失败循环提醒后决定收手——不硬凑交付，先按 [../references/handoff-template.md](../references/handoff-template.md) 六节模板写 HANDOFF（「已排除的假设」节必填）再结束。
+
 #### 5.1 文档同步（硬约束）
 
 - 改动使项目文档所述内容失效（接口契约 / 命令用法 / 配置项 / 架构约定 / README 使用说明）→ **同批更新对应文档**，文件引用用 markdown 相对链接（目标相对当前文档）；落点读项目根 `AGENTS.md`「目录结构」段「文档落点」约定，缺失时更新现有文档、不擅自新建目录。

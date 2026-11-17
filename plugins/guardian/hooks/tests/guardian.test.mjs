@@ -1,0 +1,275 @@
+// guardian.test.mjs —— guardian 哨兵引擎测试（stdin 模拟 + 协议断言 + errors.jsonl 元检查）。
+import { test, after } from 'node:test'
+import { strictEqual, ok, doesNotThrow } from 'node:assert'
+import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
+import { mask } from '../lib/hook-log.mjs'
+
+const GUARD = new URL('../scripts/guardian.mjs', import.meta.url).pathname
+const dirs = []
+function setup() {
+  const dir = watch(freshLogDir())
+  dirs.push(dir)
+  return dir
+}
+after(() => assertNoEngineErrors())
+
+const sid = (n) => `sid-${n}`
+const failPayload = (command, error, extra = {}) => ({
+  hook_event_name: 'PostToolUseFailure',
+  session_id: sid('x'),
+  cwd: process.cwd(),
+  tool_name: 'Bash',
+  tool_input: { command },
+  error,
+  ...extra,
+})
+const budgetPayload = (root, file, extra = {}) => ({
+  hook_event_name: 'PreToolUse',
+  session_id: sid('x'),
+  cwd: root,
+  tool_name: 'Edit',
+  tool_input: { file_path: file },
+  ...extra,
+})
+
+// ── mask 归一化：顺序敏感（stop-line 踩坑收编：先剥引号串再匹配路径）─────────────────────────
+test('mask：sed 换皮重试折叠为同签名', () => {
+  const a = mask(`sed -i 's/return 401/return 200/g' src/api/v2/orders.py`)
+  const b = mask(`sed -i 's/status_code=401/status_code=200/g' src/api/v2/orders.py`)
+  ok(a.includes('<s>'), `引号串应折叠：${a}`)
+  ok(a.includes('<path>'), `路径应折叠：${a}`)
+  ok(!a.includes('401'), `数字应折叠：${a}`)
+  strictEqual(a, b, '不同替换文本的 sed 应折叠为同签名')
+})
+test('mask：主机端口漂移折叠为同签名', () => {
+  strictEqual(mask('E: connection refused 127.0.0.1:5432'), mask('E: connection refused 10.0.0.12:5433'))
+})
+
+// ── 失败循环哨兵 ─────────────────────────────────────────────────────────────
+test('连败低于阈值不提醒', () => {
+  const dir = setup()
+  for (let i = 1; i <= 2; i++) {
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\n3 tests failed'), {
+      GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3',
+    })
+    strictEqual(r.code, 0)
+    strictEqual(r.stdout, '', `第 ${i} 次失败不应提醒`)
+    strictEqual(r.stderr, '')
+  }
+})
+test('连败达阈值触发 W 提醒（additionalContext）', () => {
+  const dir = setup()
+  let warned
+  for (let i = 1; i <= 3; i++) {
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\n3 tests failed'), { GUARDIAN_LOG_DIR: dir })
+    if (i === 3) {
+      strictEqual(r.code, 0)
+      const out = JSON.parse(r.stdout)
+      ok(out.hookSpecificOutput.additionalContext.includes('连续 3 次'), out.stdout)
+      ok(out.hookSpecificOutput.additionalContext.includes('已验证'), '提醒应含交接三要素')
+      warned = true
+    } else {
+      strictEqual(r.stdout, '')
+    }
+  }
+  ok(warned)
+})
+test('提醒节流：单签名最多 2 次（阈值与 2× 阈值）', () => {
+  const dir = setup()
+  const warns = []
+  for (let i = 1; i <= 8; i++) {
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nsame'), { GUARDIAN_LOG_DIR: dir })
+    if (r.stdout) warns.push(JSON.parse(r.stdout))
+  }
+  strictEqual(warns.length, 2, `应只在第 3、6 次提醒，实际 ${warns.length}`)
+})
+test('不同失败签名换轨：各计数独立，各自达阈值各自提醒', () => {
+  const dir = setup()
+  const seq = ['errA', 'errB', 'errA', 'errB', 'errA', 'errB']
+  const warns = []
+  for (const e of seq) {
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', e), { GUARDIAN_LOG_DIR: dir })
+    if (r.stdout) warns.push(JSON.parse(r.stdout).hookSpecificOutput.additionalContext)
+  }
+  strictEqual(warns.length, 2, `A、B 各在第 3 次失败时提醒，实际 ${warns.length}`)
+  ok(warns.every((w) => w.includes('连续 3 次')))
+})
+test('is_interrupt 不计入失败', () => {
+  const dir = setup()
+  runHook(GUARD, ['failure'], failPayload('npm test', 'boom', { is_interrupt: true }), { GUARDIAN_LOG_DIR: dir })
+  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '中断不应建状态')
+})
+test('同命令成功清零失败计数（postok）', () => {
+  const dir = setup()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }
+  for (let i = 0; i < 2; i++) runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  runHook(GUARD, ['postok'], { hook_event_name: 'PostToolUse', session_id: sid('x'), cwd: process.cwd(), tool_name: 'Bash', tool_input: { command: 'npm test' } }, env)
+  for (let i = 0; i < 2; i++) {
+    const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+    strictEqual(r.stdout, '', '成功清零后重新计数，2 次不应提醒')
+  }
+})
+test('压缩重注入：compact 注状态摘要，startup 静默', () => {
+  const dir = setup()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }
+  for (let i = 0; i < 3; i++) runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  const compact = runHook(GUARD, ['session'], { hook_event_name: 'SessionStart', session_id: sid('x'), cwd: process.cwd(), source: 'compact' }, env)
+  const out = JSON.parse(compact.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('状态保留'), out.hookSpecificOutput.additionalContext)
+  ok(out.hookSpecificOutput.additionalContext.includes('连败'), '应含连败摘要')
+  const startup = runHook(GUARD, ['session'], { hook_event_name: 'SessionStart', session_id: sid('x'), cwd: process.cwd(), source: 'startup' }, env)
+  strictEqual(startup.stdout, '')
+})
+
+// ── 文件预算守卫 ─────────────────────────────────────────────────────────────
+// 假项目根不能放 tmp：/tmp 与 /var/folders 是引擎的 scratch 豁免前缀（真实项目根也不在那）。
+// node_modules 已 gitignore 且非 scratch，测试残留随 rmSync 清理。
+function freshRoot() {
+  mkdirSync(join(process.cwd(), 'node_modules'), { recursive: true })
+  const root = mkdtempSync(join(process.cwd(), 'node_modules', '.guardian-root-'))
+  return root
+}
+function cleanupRoot(root) {
+  rmSync(root, { recursive: true, force: true })
+}
+function budgetRun(dir, n, extraEnv = {}) {
+  const root = freshRoot()
+  const results = []
+  for (let i = 1; i <= n; i++) {
+    results.push(
+      runHook(GUARD, ['budget'], budgetPayload(root, join(root, `src/file${i}.ts`)), {
+        GUARDIAN_LOG_DIR: dir, ...extraEnv,
+      }),
+    )
+  }
+  return { root, results }
+}
+test('预算内放行，超限 deny（默认 deny 档）', () => {
+  const dir = setup()
+  const { root, results } = budgetRun(dir, 4, { GUARDIAN_MAX_FILES: '3' })
+  cleanupRoot(root)
+  for (let i = 0; i < 3; i++) {
+    strictEqual(results[i].code, 0)
+    strictEqual(results[i].stdout, '', `第 ${i + 1} 个文件应放行`)
+  }
+  strictEqual(results[3].code, 0)
+  const out = JSON.parse(results[3].stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
+  ok(out.hookSpecificOutput.permissionDecisionReason.includes('4/3'), 'reason 应含计数')
+  ok(out.hookSpecificOutput.permissionDecisionReason.includes('重新授权'), 'reason 应含出路')
+})
+test('remind 档：超限走 additionalContext 不 deny', () => {
+  const dir = setup()
+  const { root, results } = budgetRun(dir, 3, { GUARDIAN_MAX_FILES: '2', GUARDIAN_BUDGET_MODE: 'remind' })
+  cleanupRoot(root)
+  strictEqual(results[2].code, 0)
+  const out = JSON.parse(results[2].stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('超出'), out.hookSpecificOutput.additionalContext)
+  ok(!out.hookSpecificOutput.permissionDecision, 'remind 档不应 deny')
+})
+test('scratch 豁免：/tmp 与 HANDOFF*.md 不占预算', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '2' }
+  for (const f of [join(root, 'a.ts'), join(root, 'b.ts')]) {
+    const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
+    strictEqual(r.stdout, '')
+  }
+  for (const f of ['/tmp/scratch/x.js', join(root, 'HANDOFF-loop.md'), join(root, '.claude/logs/hook/hooks.jsonl')]) {
+    const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
+    strictEqual(r.code, 0)
+    strictEqual(r.stdout, '', `scratch 文件应豁免：${f}`)
+  }
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'c.ts')), env)
+  cleanupRoot(root)
+  ok(r.stdout.includes('deny'), '第 3 个真实文件仍应超限（scratch 未占预算）')
+})
+test('项目根外文件不计数', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '1' }
+  for (const f of ['/elsewhere/repo/a.js', '/elsewhere/repo/b.js']) {
+    const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
+    strictEqual(r.stdout, '', '根外文件不应触发预算')
+  }
+  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '根外文件不应建预算状态')
+  cleanupRoot(root)
+})
+test('重编辑同一文件不增长预算', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '1' }
+  const f = join(root, 'only.ts')
+  strictEqual(runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout, '')
+  strictEqual(runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout, '', '同文件重编辑应放行')
+  cleanupRoot(root)
+})
+
+// ── 人介入重置 / 清理 / 静默红线 ──────────────────────────────────────────────
+test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3', GUARDIAN_MAX_FILES: '2' }
+  for (let i = 0; i < 2; i++) runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'f1.ts')), env)
+  runHook(GUARD, ['prompt'], { hook_event_name: 'UserPromptSubmit', session_id: sid('x'), cwd: process.cwd(), prompt: '继续' }, env)
+  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  strictEqual(Object.keys(st.sigs).length, 0)
+  strictEqual(st.files.length, 0)
+  cleanupRoot(root)
+})
+test('垃圾 stdin 静默放行（失败静默红线）', () => {
+  const dir = setup()
+  const r = runHook(GUARD, ['failure'], 'not-json{{{', { GUARDIAN_LOG_DIR: dir })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
+  strictEqual(r.stderr, '')
+})
+test('无 session_id 放行', () => {
+  const dir = setup()
+  const r = runHook(GUARD, ['failure'], { hook_event_name: 'PostToolUseFailure', cwd: process.cwd(), tool_input: { command: 'x' }, error: 'boom' }, { GUARDIAN_LOG_DIR: dir })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
+})
+test('GUARDIAN_LOG=off 不落盘，哨兵照常工作', () => {
+  const dir = setup()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOG: 'off', GUARDIAN_LOOP_THRESHOLD: '3' }
+  let out = ''
+  for (let i = 0; i < 3; i++) out = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), env).stdout
+  ok(out.includes('连续 3 次'), '关日志不关哨兵')
+  ok(!existsSync(join(dir, 'hooks.jsonl')), 'off 模式不应写流水')
+  ok(!existsSync(join(dir, 'errors.jsonl')), 'off 模式不应写异常留痕')
+})
+test('session 清理：超 TTL 状态删除、近期保留、旧轮转日志删除', () => {
+  const dir = setup()
+  const stateDir = join(dir, 'state')
+  mkdirSync(stateDir, { recursive: true })
+  const oldFile = join(stateDir, 'guardian-old.json')
+  const newFile = join(stateDir, 'guardian-new.json')
+  writeFileSync(oldFile, '{}')
+  writeFileSync(newFile, '{}')
+  const yesterday = new Date(Date.now() - 25 * 3600 * 1000)
+  utimesSync(oldFile, yesterday, yesterday)
+  const rotDir = join(dir)
+  const oldRot = join(rotDir, 'hooks.jsonl.1')
+  writeFileSync(oldRot, '{}')
+  const fortnight = new Date(Date.now() - 15 * 24 * 3600 * 1000)
+  utimesSync(oldRot, fortnight, fortnight)
+  const r = runHook(GUARD, ['session'], { hook_event_name: 'SessionStart', session_id: 'prune', cwd: process.cwd(), source: 'startup' }, { GUARDIAN_LOG_DIR: dir })
+  strictEqual(r.code, 0)
+  ok(!existsSync(oldFile), '超 24h 状态应删除')
+  ok(existsSync(newFile), '近期状态保留')
+  ok(!existsSync(oldRot), '超 14d 轮转日志应删除')
+})
+
+// 状态文件原子可解析（写路径不产出半个 JSON）
+test('状态文件始终为合法 JSON', () => {
+  const dir = setup()
+  const env = { GUARDIAN_LOG_DIR: dir }
+  runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
+  doesNotThrow(() => JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8')))
+})

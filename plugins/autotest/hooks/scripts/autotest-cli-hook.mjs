@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { logError, logEvent, mask, rootDirOf } from '../lib/hook-log.mjs'
 
 /** 适配器支持的栈名单（与 hooks.json 装配一一对应）。 */
 const SUPPORTED_STACKS = new Set(['pytest', 'playwright'])
@@ -29,6 +30,11 @@ function readPayload() {
 const payload = readPayload()
 const isZcode = Boolean(process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT)
 const failureMode = (process.env[FAILURE_ENV] || 'open').trim().toLowerCase()
+
+/** 观测留痕：决策点写项目 .claude/logs/hook/hooks.jsonl（GUARDIAN_LOG=off / 写失败静默）。 */
+function log(action, extra = {}) {
+  logEvent(rootDirOf(payload), { plugin: 'autotest', hook: `lint-${MODE}`, stack: STACK, action, ...extra })
+}
 
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
 function cwdOf() {
@@ -73,16 +79,16 @@ function companionHint(file) {
     if (existsSync(p) && !fresh(p)) {
       try {
         unlinkSync(p)
-      } catch {
-        /* 静默 */
+      } catch (err) {
+        logError(rootDirOf(payload), 'pytest companionHint', err)
       }
     }
   }
   if (TEST_FILE_RE.test(f)) {
     try {
       writeFileSync(testsFlag, '')
-    } catch {
-      /* 静默 */
+    } catch (err) {
+      logError(rootDirOf(payload), 'pytest companionHint', err)
     }
     return ''
   }
@@ -91,8 +97,8 @@ function companionHint(file) {
   }
   try {
     writeFileSync(remindFlag, '')
-  } catch {
-    /* 静默 */
+  } catch (err) {
+    logError(rootDirOf(payload), 'pytest companionHint', err)
   }
   return '测试伴随提醒（W，非阻塞）：本会话已改实现代码但尚未动过测试文件——按 TDD 纪律补与改动对应的测试（先看到失败再让它通过）；纯配置/文档性改动可忽略。'
 }
@@ -157,11 +163,13 @@ if (MODE === 'post') {
   const cwd = cwdOf()
   const result = callCli(['lint', '--stack', STACK, '--format', 'json', String(file)], cwd)
   if (!result.ok) {
+    log('infra', { file: mask(file, 120), reason: mask(result.reason, 300) })
     process.exit(infraPost())
   }
   const findings = result.findings
-  const { red } = counts(findings)
+  const { red, warn, ids } = counts(findings)
   const hint = companionHint(file)
+  log(findings.length === 0 ? 'pass' : red > 0 ? 'red' : 'warn', { file: mask(file, 120), red, warn, rules: ids })
   if (findings.length === 0) {
     if (hint) {
       process.stdout.write(
@@ -199,10 +207,12 @@ if (payload.stop_hook_active) {
 }
 const result = callCli(['lint', '--stack', STACK, '--changed', '--format', 'json'], cwd)
 if (!result.ok) {
+  log('infra', { reason: mask(result.reason, 300) })
   process.exit(0)
 }
 const findings = result.findings
-const { red } = counts(findings)
+const { red, warn, ids } = counts(findings)
+log(red > 0 ? 'block' : 'pass', { red, warn, rules: ids })
 if (red > 0) {
   process.stdout.write(
     JSON.stringify({

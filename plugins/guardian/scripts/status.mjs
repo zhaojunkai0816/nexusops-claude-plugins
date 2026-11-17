@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// status.mjs —— /guardian:status 看板数据源（人工执行，不进 hook 链）。
+//
+// 读 .claude/logs/hook/ 出汇总：最近失败签名 top、文件预算占用、hook 运行流水规模、异常留痕、开关状态。
+// 只读不写；日志缺失如实输出「暂无记录」；任何异常打错误信息并 exit 1（工具脚本如实报错，非 hook）。
+// 用法：node status.mjs（无参数；GUARDIAN_LOG_DIR 重定向与 hook 侧同链）。
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+
+const root = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
+const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
+const dir = override || join(root, '.claude', 'logs', 'hook')
+const MAX_FILES = Number.parseInt(String(process.env.GUARDIAN_MAX_FILES || ''), 10) || 20
+
+function readJsonl(name) {
+  const lines = []
+  for (const f of [`${name}.1`, name]) {
+    const p = join(dir, f)
+    if (!existsSync(p)) continue
+    for (const line of readFileSync(p, 'utf8').split('\n')) {
+      const s = line.trim()
+      if (!s) continue
+      try {
+        lines.push(JSON.parse(s))
+      } catch {
+        /* 跳过损坏行 */
+      }
+    }
+  }
+  return lines
+}
+
+function fmt(ts) {
+  return String(ts || '').replace('T', ' ').slice(0, 19)
+}
+
+try {
+  if (!existsSync(dir)) {
+    console.log(`guardian：暂无观测日志（${dir} 不存在）。\nGUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}（未显式关闭）`)
+    process.exit(0)
+  }
+  const events = readJsonl('hooks.jsonl')
+  const errors = readJsonl('errors.jsonl')
+  const out = []
+  out.push(`guardian 看板 —— ${dir}`)
+  out.push(`GUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}  流水 ${events.length} 行  异常留痕 ${errors.length} 行`)
+
+  // 失败签名 top（按最近连败计数）
+  const sigs = events
+    .filter((e) => e.hook === 'loop-sentinel' && e.action === 'warn' && e.sig)
+    .slice(-10)
+  if (sigs.length > 0) {
+    out.push('\n最近失败循环提醒（新→旧）：')
+    for (const e of sigs.reverse()) out.push(`  [${fmt(e.ts)}] 连败 ${e.count} 次  ${e.sig}`)
+  } else {
+    out.push('\n失败循环：暂无提醒记录')
+  }
+
+  // 文件预算（取最近一条 budget 事件 + 活跃会话状态）
+  const budgets = events.filter((e) => e.hook === 'file-budget')
+  const lastBudget = budgets[budgets.length - 1]
+  if (lastBudget) {
+    out.push(`\n文件预算：最近 ${lastBudget.count}/${MAX_FILES} 个项目内文件（最后动作 ${lastBudget.action}，${fmt(lastBudget.ts)}）`)
+  } else {
+    out.push(`\n文件预算：本目录暂无记录（上限 ${MAX_FILES}）`)
+  }
+
+  // 活跃会话状态
+  const stateDir = override ? join(override, 'state') : join(dir, 'state')
+  if (existsSync(stateDir)) {
+    const states = readdirSync(stateDir)
+      .filter((f) => f.startsWith('guardian-') && f.endsWith('.json'))
+      .map((f) => {
+        const p = join(stateDir, f)
+        let files = 0
+        let sigs2 = 0
+        try {
+          const st = JSON.parse(readFileSync(p, 'utf8'))
+          files = (st.files || []).length
+          sigs2 = Object.keys(st.sigs || {}).length
+        } catch {
+          /* 跳过损坏状态 */
+        }
+        return { f, files, sigs2, mtime: statSync(p).mtimeMs }
+      })
+      .sort((a, b) => b.mtime - a.mtime)
+    if (states.length > 0) {
+      out.push(`\n活跃会话状态 ${states.length} 个（最近 3 个）：`)
+      for (const s of states.slice(0, 3)) out.push(`  ${s.f}  连败签名 ${s.sigs2} 组 / 预算文件 ${s.files}`)
+    }
+  }
+
+  // 异常留痕明细（最近 5 条）
+  if (errors.length > 0) {
+    out.push('\n异常留痕（fail-open 吞掉的引擎异常，最近 5 条）：')
+    for (const e of errors.slice(-5)) out.push(`  [${fmt(e.ts)}] ${e.where}: ${e.error}`)
+    out.push('  ↑ 有留痕请排查对应 hook；测试套件以 errors.jsonl 增量为元检查目标')
+  }
+
+  console.log(out.join('\n'))
+  process.exit(0)
+} catch (err) {
+  console.error(`guardian status 失败：${err?.message || err}`)
+  process.exit(1)
+}

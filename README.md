@@ -16,6 +16,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | 插件 | 说明 |
 | --- | --- |
 | [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱 |
+| [guardian](plugins/guardian/) | 过程守卫 hook：失败循环哨兵（同签名连败提醒）+ 文件预算守卫（超范围 deny/提醒）+ hook 观测日志（各插件 hook 运行流水与异常留痕落 .claude/logs/hook）+ /guardian:status 看板 |
 | [mysql](plugins/mysql/) | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local`，不进仓库；库表设计与零停机迁移方法论归 db 插件 |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
@@ -125,7 +126,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 /plugin install <plugin-name>@nexusops-plugins --scope project
 ```
 
-- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。
+- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。
 - URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
 - `<plugin-name>` 见上方插件列表，例如 `java@nexusops-plugins`、`agile-dev@nexusops-plugins`，可多次 `/plugin install`。
 - 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。

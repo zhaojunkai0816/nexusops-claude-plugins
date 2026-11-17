@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.26.1",
+      "version": "1.27.0",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.12.0",
+      "version": "1.13.0",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,7 +65,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.12.0"
+      "version": "1.13.0"
     },
     {
       "name": "devops",
@@ -98,7 +98,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 前端组件单测 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门（crapper/mutator/dryer 必需，CRAP<10 / 重复<0.8 / 变异幸存 0）。工具链强制 uv + ruff + pytest",
-      "version": "1.22.0"
+      "version": "1.23.0"
     },
     {
       "name": "webapp-testing",
@@ -145,14 +145,12 @@
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
       "version": "1.7.1"
-
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.45.0"
-
+      "version": "1.46.0"
     },
     {
       "name": "debug",
@@ -164,7 +162,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单（按攻击面组织）+ 前端反调试反爬防护 + 授权渗透测试方法论与 pentester agent（仅限书面授权目标）。落码修复归 agile-dev:security-developer",
-      "version": "1.5.0"
+      "version": "1.6.0"
     },
     {
       "name": "db",
@@ -327,6 +325,12 @@
       "source": "./plugins/component-cli",
       "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
       "version": "0.1.1"
+    },
+    {
+      "name": "guardian",
+      "source": "./plugins/guardian",
+      "description": "过程守卫 hook：失败循环哨兵（同签名连败 W 提醒）+ 文件预算守卫（项目内 distinct 文件超限 deny/提醒）+ hook 观测日志（.claude/logs/hook，含全部插件 hook 运行流水与异常留痕）+ /guardian:status 看板。Claude Code / ZCode 共用",
+      "version": "1.0.0"
     }
   ]
 }

@@ -30,7 +30,7 @@ nexusops-plugins/
 
 ## 架构：三层设计（对应端到端交付 2.0）
 
-- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:doctor` 入口 command（手动触发） + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具 / CLI 查询/六大工作流/接入自理/FAQ，agent 查图谱的方法论真相源）。
+- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（git post-commit hook 提交即增量更新图谱 + **mod 图谱新鲜度守护**（周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态） + `:setup`/`:doctor` 入口 command（手动触发） + **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具 / CLI 查询/六大工作流/接入自理/FAQ，agent 查图谱的方法论真相源）。`guardian`（过程守卫：失败循环哨兵 PostToolUseFailure 同签名连败提醒 + 文件预算守卫 PreToolUse 超范围 deny/提醒 + hook 观测日志 `.claude/logs/hook`（各适配器决策流水与异常留痕，6 个存量适配器已接入） + `/guardian:status` 看板；压缩后 SessionStart 重注入守卫状态；裁定见 ADR-20261117）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。java / react / autotest（pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合） / performance（跨栈通用：k6 负载 + 前端 Lighthouse CI + 判定与基线；栈专项取证分布在各栈插件） / code-review / tdd / product-design / jacoco（覆盖率采集专项） / architecture（证据驱动架构理解/建模/评审/演进 + C4 语义） / diagramming（通用图格式选型/布局/落盘交付，architecture 依赖它出图） / ainmm。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
 - **敏捷交付入口（`agile-dev`）**：入口 command 编排（design/ui/director/quick，均手动触发；技术链并入 director——2026-11-05 起 dev 入口退役；quick 为主会话直做小改动）调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
 
@@ -71,6 +71,7 @@ nexusops-plugins/
 - **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
 - **质量工具与日志**：crapper / dryer / mutator 默认装 `~/.nexusops/tools`（`nexusops-rules metrics install` 自动装，已装跳过）；安装/运行日志在 `~/.nexusops/logs`（`nexusops-rules logs clean` 清理，默认保留 30 天）。
 - **插件校验（官方 CLI）**：`claude plugin validate plugins/<name>`——manifest schema、组件路径存在/逃逸、严格对象未知键、保留名、hooks 变量引号全查，与自研 `manifest-check.py`（逐字一致/僵尸注册）互补；mod 型另跑 `claude plugin test plugins/<name>`；CI/严格场景加 `--strict`。
+- **hook 测试（stdin 模拟）**：`node --test "plugins/*/hooks/tests/*.test.mjs"`——7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例；CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI；套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
 - **发版**：改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）；`marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。**全量/里程碑升版只覆盖自研插件**——收录插件（README 收录表全体，含 CodeBuddy 复制件）版本跟上游走（上游 update 才 bump），禁随我方里程碑连动（2026-10-19 全量 1.0.0 曾误连带 8 个收录插件已回退）。
 - **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。

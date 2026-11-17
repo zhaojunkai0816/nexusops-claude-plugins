@@ -42,6 +42,9 @@ plugins/*/evals/results/
 
 # 旧版 Python hook 的状态文件残留(状态文件方案已废弃,hook 只走 stdout/退出码)
 .claude/hook-status/
+# hook 观测日志与守卫会话状态(guardian 等 hook 落盘,本地数据不进 git;
+# 裁定见 docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md)
+.claude/logs/
 
 # CRG post-commit 机器本地符号链接(指 .git/hooks/,机器相关不入库;
 # 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)

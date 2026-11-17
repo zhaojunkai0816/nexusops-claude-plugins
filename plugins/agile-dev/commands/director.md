@@ -78,3 +78,4 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 角色：全部 `@agile-dev:<role>`（16 个，见插件 README 角色表）——含兜底执行者 `general-agent`（调研/搜索/多步执行，专职角色都不匹配时才派）
 - 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:initialize` 产，仅 init 过的项目有）
 - 大批量拆分纪律：`../references/batch-splitting.md`（判据命中才读）
+- 中断交接模板：`../references/handoff-template.md`（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做时，按六节模板写 HANDOFF 再收手，「已排除的假设」节必填）
