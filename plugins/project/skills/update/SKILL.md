@@ -27,7 +27,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
    - 无 `.scaffold.json` 的存量项目走上面的逐项对账，不做模板 diff。
 5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
 6. **质量度量 CLI 检查（必做，机器级）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续对账。三库是质量硬门必需依赖，不降级、不跳过。已装齐则跳过（幂等）。
-7. **lint 圈范围对账（条件步，机器级）**：项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `.claude/nexusops-rules.yaml` 的 `lint.scan_paths` 按栈圈定生效目录——pytest 栈必圈（接口测试专项，不圈则全仓 .py 进检查面；条目相对「含 .claude 的目录」解析、前缀包含判定，findUp 最近配置优先），其余栈按工程布局按需；语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。补齐后跑 `nexusops-rules doctor lint` 复验 missing 清零（CLI ≥ 1.1.0）；项目不接 lint 或无对应栈源码可跳过（幂等）。
+7. **lint 圈范围对账（条件步，机器级）**：项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 按栈圈定生效目录（旧 `.claude/nexusops-rules.yaml` 迁移期兼容）——pytest 栈必圈（接口测试专项，不圈则全仓 .py 进检查面；条目相对 `project.yaml` 所在目录（项目根）解析、前缀包含判定，findUp 最近配置优先），其余栈按工程布局按需；语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。补齐后跑 `nexusops-rules doctor lint` 复验 missing 清零（CLI ≥ 1.1.0）；项目不接 lint 或无对应栈源码可跳过（幂等）。
 8. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
 
 ## 版本基线迁移矩阵

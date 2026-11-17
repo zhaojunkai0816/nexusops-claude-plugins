@@ -1,5 +1,5 @@
 ---
-description: 项目级重构规范初始化（手动触发，每项目一次）。扫项目现状生成三件套：.claude/rules/refactoring.md（重构机制 rule：行为保真红线/老仓只读/基线协议/提交纪律）、.claude/refactor.yaml（机器可读真实值：scope/commands/baseline 策略，不进 git）、project.local.yaml 老仓路径 KEY 收口（REPO_<仓库名大写> 命名、不加组织/品牌前缀、只补缺不覆盖、未配置回退 ../<仓库名>）；可选决策 AskUserQuestion 强问（基线策略/保护路径/P0 行为域/老仓清单）不自动判定；遵守产物载体三问判据——不建根级事实文件，长期事实并项目既有载体，存量散落文件只出合并建议不代做；已有产物跳过 --force 才重生成；不碰代码不臆造扫不到留占位。当用户要「初始化重构规范/配 refactor 项目配置/收口老仓路径/配重构基线」时使用。不要用于：执行重构（走 /refactor:start）、AGENTS.md 等全量上下文骨架（走 /ainmm:initialize）。
+description: 项目级重构规范初始化（手动触发，每项目一次）。扫项目现状生成三件套：.claude/rules/refactoring.md（重构机制 rule：行为保真红线/老仓只读/基线协议/提交纪律）、project.local.yaml 的 `nexusops.refactor` 分节（机器可读真实值：scope/commands/baseline 策略，不进 git）、project.local.yaml 老仓路径 KEY 收口（REPO_<仓库名大写> 命名、不加组织/品牌前缀、只补缺不覆盖、未配置回退 ../<仓库名>）；可选决策 AskUserQuestion 强问（基线策略/保护路径/P0 行为域/老仓清单）不自动判定；遵守产物载体三问判据——不建根级事实文件，长期事实并项目既有载体，存量散落文件只出合并建议不代做；已有产物跳过 --force 才重生成；不碰代码不臆造扫不到留占位。当用户要「初始化重构规范/配 refactor 项目配置/收口老仓路径/配重构基线」时使用。不要用于：执行重构（走 /refactor:start）、AGENTS.md 等全量上下文骨架（走 /ainmm:initialize）。
 argument-hint: "[--force]  # 已有产物默认跳过，--force 强制重生成"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
 ---
@@ -33,7 +33,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
 ### 3. 产出三件套（已有跳过；--force 才重生成）
 
 - **`.claude/rules/refactoring.md`**（~80 行，进 git）：行为保真红线（老仓零改动含运行隔离 scratch 副本）、基线协议约定（策略 + 证据账本指针）、逐单元提交纪律、deny 权限约定——**值从 yaml 引用，rule 只放语义**；扫不到的项留占位符
-- **`.claude/refactor.yaml`**（不进 git）：
+- **`project.local.yaml` 的 `nexusops.refactor` 分节**（不进 git；团队共享部分可提 `project.yaml` 同名分节，深合并覆盖）：
 
   ```yaml
   enabled: true
@@ -49,7 +49,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion
   p0_domains: []     # P0 行为域
   ```
 
-  老仓**不写路径**（运行时经解析器取值）；`.gitignore` 补 `.claude/refactor.yaml`（缺则补）
+  老仓**不写路径**（运行时经解析器取值）；`.gitignore` 补 `project.local.yaml`（缺则补）
 - **project.local.yaml KEY 收口**（只补缺不覆盖）：模板 `project.example.yaml` 进 git，本体 `project.local.yaml` 被 `.gitignore` 忽略（缺规则补 `project.local.yaml` / `*.local`）；新 KEY 扫同级目录（`../<仓库名>`）扫得到实际路径就填进本体，扫不到留注释占位待用户填；既有 KEY/值/注释一字不动
 - **`.claude/refactor/` 工作空间说明**（骨架 README 一页）：`<name>/` 目录约定 + evidence/ 建议 ignore、状态文件建议提交的 .gitignore 建议（征用户确认后写）
 

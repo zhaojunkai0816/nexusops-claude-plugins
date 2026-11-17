@@ -31,7 +31,7 @@ nexusops-rules lint --stack react <file.tsx|.ts|.css | dir>
 
 - hook 失败静默（exit 0），绝不阻塞 Claude——红线（B 档）反馈经 PostToolUse exit 2 送 stderr、提醒（W 档）经 `hookSpecificOutput.additionalContext` 注入，均非阻断。
 - lint 只收**模式匹配可查、无需语义理解**的规则；语义类规则进 skill，不塞 lint。
-- R07 的前缀走 `.claude/react.yaml` 的 `css_prefix`（未配置不查）；css 自定义变量前缀（`--<前缀>-*`）噪声大不进 lint，靠 skill + agent Grep。
+- R07 的前缀走 `project.yaml` 的 `nexusops.rules.css_prefix`（未配置不查，读取用 `nexusops-rules config rules.css_prefix`）；css 自定义变量前缀（`--<前缀>-*`）噪声大不进 lint，靠 skill + agent Grep。
 - 色值规则精度取舍：ts 裸 hex 不查（固定分类色板常量文件是合法场景），只查 className 类名、css、内联 style 三处。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。
 

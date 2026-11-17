@@ -16,6 +16,7 @@ nexusops:
     push:
       protected_branches: []      # 受保护分支，如 [main, master]
     ac: {}                        # autotest ac 覆盖（requirements / id_pattern / require_layer / layers）
+    css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
   # ② 规则豁免：nexusops-rules docs check 与 scripts/repo-lint.py 共读同一份
   exemptions:
@@ -37,7 +38,10 @@ nexusops:
     freshness:
       exclude: []                 # 保鲜检测排除（glob），如 [references/claude/**]
 
-  # ④ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-rules env)"` 读取）
+  # ④ refactor 插件项目级配置（scope / commands / baseline 策略；机器私有值本节放 project.local.yaml）
+  refactor: {}
+
+  # ⑤ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-rules env)"` 读取）
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-rules

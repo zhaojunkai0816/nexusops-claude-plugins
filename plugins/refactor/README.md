@@ -6,7 +6,7 @@
 
 | 类型 | 组件 | 干什么 |
 | --- | --- | --- |
-| command | [/refactor:init](commands/init.md) | 项目级规范初始化：`.claude/rules/refactoring.md` + `.claude/refactor.yaml` + `project.local.yaml` 老仓 KEY 收口（每项目一次） |
+| command | [/refactor:init](commands/init.md) | 项目级规范初始化：`.claude/rules/refactoring.md` + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY 收口（每项目一次） |
 | command | [/refactor:start](commands/start.md) | 主编排：主会话当重构总监，八阶段（意图→前置→盘点→规则→计划→基线→执行→验证→收尾），三道人工门 |
 | command | [/refactor:verify](commands/verify.md) | 独立验证：建议新会话跑——执行者不给自己开证明，重推导证据 + 脚本算判定 |
 | command | [/refactor:status](commands/status.md) | 进度查询：纯读状态文件报阶段/单元/判定/下一步命令（断点续跑入口） |
@@ -44,7 +44,7 @@ S0 意图 → S1 前置 → S2 盘点 → S3 规则【门①人工确认 P0】�
 | 文件 | 进 git | 内容 |
 | --- | --- | --- |
 | `.claude/rules/refactoring.md` | ✅ | 行为保真红线/老仓只读/基线协议/提交纪律（值引 yaml，rule 只放语义） |
-| `.claude/refactor.yaml` | ❌ | `enabled` / `scope.include` / `scope.protected` / `commands.build\|test\|coverage` / `baseline.strategy` / `p0_domains` |
+| `project.local.yaml` 的 `nexusops.refactor` | ❌ | `enabled` / `scope.include` / `scope.protected` / `commands.build\|test\|coverage` / `baseline.strategy` / `p0_domains` |
 | `project.local.yaml`（+模板 `project.example.yaml`） | 模板✅本体❌ | 老仓路径 KEY：`REPO_<仓库名大写>`（如 `REPO_PTY_PCX`），未配置回退 `../<仓库名>`，全链路经解析器取值 |
 
 老代码路径是机器私有信息（每人电脑目录不同），按 `project.local.yaml` 的 KEY 收口——提交产物（INTENT/PLAN/UNITS 等）老仓一律写「仓库名 + KEY 引用 + 回退」，零绝对路径。
@@ -72,7 +72,7 @@ proof_pack.py <工作区根> <name>
 
 ## 产物载体原则
 
-插件产物只有两类：项目级规范载体（rules/refactoring.md + refactor.yaml + `project.local.yaml` 老仓 KEY，全是既有机制载体）与过程产物（`.claude/refactor/<name>/`）。**不建根级事实文件**——基线提交等团队长期事实并入项目既有载体（README 原始仓段 / docs/ 主题文档），插件引用不重建；存量散落文件只出合并建议不代做；随提交即过时的活数据快照（图谱规模等）不落盘，现场查 CRG。
+插件产物只有两类：项目级规范载体（rules/refactoring.md + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY，全是既有机制载体）与过程产物（`.claude/refactor/<name>/`）。**不建根级事实文件**——基线提交等团队长期事实并入项目既有载体（README 原始仓段 / docs/ 主题文档），插件引用不重建；存量散落文件只出合并建议不代做；随提交即过时的活数据快照（图谱规模等）不落盘，现场查 CRG。
 
 ## 分工边界
 

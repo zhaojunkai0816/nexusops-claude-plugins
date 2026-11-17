@@ -13,7 +13,7 @@
 | 工具自管配置 | 各工具自己的文件（CRG `.claude/code-review-graph.yaml`、数据库连接等） | 工具自己读，**不纳入统一** |
 
 - **统一单文件**：我们自己的配置不再散在 `.claude/<plugin>.yaml` / `project.local`（KEY=value）/ 插件私有环境变量里——全部进 `project.yaml`（共享）与 `project.local.yaml`（机器私有）。
-- **顶层键 `nexusops` 固定**，分节键固定：`rules`（CLI 运行）/ `exemptions`（CLI docs check 与 repo-lint 共读）/ `ainmm`（知识库索引与保鲜）/ `env`（机器私有 KEY→value 展平，供 hook `eval`）。新增消费方按此模式扩展。
+- **顶层键 `nexusops` 固定**，分节键固定：`rules`（CLI 运行，含 `css_prefix`）/ `exemptions`（CLI docs check 与 repo-lint 共读）/ `ainmm`（知识库索引与保鲜）/ `refactor`（refactor 插件 scope·commands·baseline）/ `env`（机器私有 KEY→value 展平，供 hook `eval`）。新增消费方按此模式扩展。
 - **不建用户级自造配置文件**：`~/.claude/nexusops.*` 等一律不建；用户级只留 Claude Code 官方 `~/.claude/settings.json`。
 
 ## 二、`project.yaml`（团队共享，入库）
@@ -29,7 +29,7 @@
 
 ## 四、解析责任（硬约束）
 
-- **统一由 CLI 解析**：`nexusops-rules`（Node）读 `project.yaml` 并深合并 `project.local.yaml`。bash hook **不解析 YAML**（`source` 读不了、sed/awk 解析 YAML 是红线）——hook 退化为哑启动器调 CLI 拿决策；少数需在 shell 取值的场景用 `nexusops-rules env` 输出 `KEY=value` 供 `eval`。
+- **统一由 CLI 解析**：`nexusops-rules`（Node）读 `project.yaml` 并深合并 `project.local.yaml`。bash hook **不解析 YAML**（`source` 读不了、sed/awk 解析 YAML 是红线）——hook 退化为哑启动器调 CLI 拿决策；shell 取值两条统一入口：`nexusops-rules env`（展平 `nexusops.env` 为 `KEY=value` 供 `eval`）、`nexusops-rules config <点分路径>`（任意配置项按路径取值，插件/agent 的统一读取入口，不再各自描述怎么翻 YAML）。
 - **发现顺序**：从当前目录向上找 `project.yaml`（到 git 根 / 文件系统根为止）取首个命中；`project.local.yaml` 与 `project.yaml` 同目录。
 - **缺失语义**：`project.yaml` 缺失 → CLI 内置默认，不阻塞；分节 `enabled: false` / 缺失 → 该节静默跳过；YAML 语法错 → 工具脚本如实报，hook 调 CLI 失败静默 `exit 0`。
 
