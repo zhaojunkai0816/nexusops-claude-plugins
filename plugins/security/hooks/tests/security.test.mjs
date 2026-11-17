@@ -1,4 +1,4 @@
-// security.test.mjs —— security 凭据门禁适配器测试（deny 协议 / push 分流 / 留痕掩码）。
+// security.test.mjs —— security Git 门禁适配器测试（deny 协议 / commit·push 分流 / 策略域 / 留痕掩码）。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
 import { existsSync, readFileSync } from 'node:fs'
@@ -51,6 +51,32 @@ test('git push 分流到凭据域复查：红线照样 deny', () => {
   const out = JSON.parse(r.stdout)
   strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
   ok(out.hookSpecificOutput.permissionDecisionReason.includes('G02'))
+})
+test('git push 受保护分支：策略域 deny（G20）', () => {
+  const r = runHook(ADAPTER, [], payload('git push origin main'), { ...BIN, STUB_RULES: 'pushred' })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
+  const reason = out.hookSpecificOutput.permissionDecisionReason
+  ok(reason.includes('push-protected-branch'), reason)
+  ok(reason.includes('目标分支受保护'), reason)
+})
+test('git push 非受保护分支：策略域空命中静默放行', () => {
+  const r = runHook(ADAPTER, [], payload('git push origin dev'), { ...BIN, STUB_RULES: 'pushred' })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
+})
+test('push 策略域异常：open 模式仍用凭据域命中拦截', () => {
+  const r = runHook(ADAPTER, [], payload('git push origin dev'), { ...BIN, STUB_RULES: 'pushcrash' })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
+  ok(out.hookSpecificOutput.permissionDecisionReason.includes('G02'))
+})
+test('git commit 不触发推送策略域', () => {
+  const r = runHook(ADAPTER, [], payload('git commit -m "feat: x"'), { ...BIN, STUB_RULES: 'pushred' })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
 })
 test('基础设施异常：open 静默 / strict deny', () => {
   const open = runHook(ADAPTER, [], payload('git commit -m x'), { ...BIN, STUB_RULES: 'crash' })

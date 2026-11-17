@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# security-gate-doctor.sh —— 提交凭据门禁引擎健康探测（SessionStart，Claude Code / ZCode 共用）。
+# security-gate-doctor.sh —— Git 门禁引擎健康探测（SessionStart，Claude Code / ZCode 共用）。
 #
 # 兜底自身的兜底：git-gate 适配器在 nexusops-rules CLI / Node 缺失时按 failureMode（open 默认）
-# 静默放行——本探测在会话起点一次性告知「凭据门禁空转」，避免用户误以为提交有扫描。
+# 静默放行——本探测在会话起点一次性告知「Git 门禁空转」，避免用户误以为提交/推送有检查。
 # 已就绪静默 exit 0；缺依赖经 additionalContext 提示一次；永不阻塞、不写 stderr（失败静默红线）。
 set -uo pipefail
 root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
@@ -31,6 +31,6 @@ if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
 if [ "$node_ok" = 0 ]; then
   if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
 fi
-msg="security 提交凭据门禁未就绪（缺 ${missing}）：git commit/push 凭据扫描（G01-G12）将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor commit；详见 PREREQUISITES.md。"
+msg="security Git 门禁未就绪（缺 ${missing}）：git commit/push 凭据扫描（G01–G12）与受保护分支推送策略（G20）将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor commit；详见 PREREQUISITES.md。"
 printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg"
 exit 0

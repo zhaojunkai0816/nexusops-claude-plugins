@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// security-git-gate.mjs —— security 凭据门禁的 CLI 适配器（Claude Code / ZCode 共用）。
+// security-git-gate.mjs —— security Git 门禁的 CLI 适配器（Claude Code / ZCode 共用）。
 //
-// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-rules CLI
-// （`commit --format json --only sec-cred-`，单一提交守卫命令按前缀只取凭据域）；
+// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-rules CLI：
+// - 凭据：`commit [--push] --format json --only sec-cred-`（单一提交守卫命令按前缀取凭据域）；
+// - 推送策略：`push --command "<git push …>" --format json`（受保护分支 G20）。
 // 本文件只做 stdin 解析、git 命令识别、CLI 调用与 deny 协议映射。
 // CLI 缺失/异常按 SECURITY_GIT_GATE_FAILURE_MODE（open 默认静默 / strict deny）。
 import { spawnSync } from 'node:child_process'
@@ -92,32 +93,51 @@ function extractMessage(command) {
 
 const input = payload.tool_input || {}
 const command = typeof input.command === 'string' ? input.command : ''
-if (!command || !/\bgit\s+(commit|push)\b/.test(command)) {
+if (!command) {
   process.exit(0)
 }
-const scope = /\bgit\s+commit\b/.test(command) ? 'commit' : 'push'
+// 命令段内识别 commit / push（不跨 ; && || 匹配，避免把提交信息里的字样当命令）
+const hasCommit = /\bgit\b[^\n;&|]*\bcommit\b/.test(command)
+const hasPush = /\bgit\b[^\n;&|]*\bpush\b/.test(command)
+if (!hasCommit && !hasPush) {
+  process.exit(0)
+}
+const scope = hasCommit && hasPush ? 'commit+push' : hasPush ? 'push' : 'commit'
 const cwd = cwdOf()
-const args =
-  scope === 'push'
-    ? ['commit', '--push', '--format', 'json', '--only', 'sec-cred-']
-    : ['commit', '--format', 'json', '--only', 'sec-cred-']
-const message = scope === 'commit' ? extractMessage(command) : ''
-if (message !== '') {
-  args.push('--text', message)
+
+/** 本次要跑的 CLI 调用（push 追加受保护分支策略；两类检查独立成域）。 */
+const calls = []
+if (hasCommit) {
+  const commitArgs = ['commit', '--format', 'json', '--only', 'sec-cred-']
+  const message = extractMessage(command)
+  if (message !== '') {
+    commitArgs.push('--text', message)
+  }
+  calls.push(commitArgs)
+}
+if (hasPush) {
+  calls.push(['commit', '--push', '--format', 'json', '--only', 'sec-cred-'])
+  calls.push(['push', '--command', command, '--format', 'json'])
 }
 
-const result = callCli(args, cwd)
-if (!result.ok) {
+const allFindings = []
+for (const cliArgs of calls) {
+  const result = callCli(cliArgs, cwd)
+  if (result.ok) {
+    allFindings.push(...result.findings)
+    continue
+  }
   log('infra', { cmd: mask(command, 160), reason: mask(result.reason, 300) })
   if (failureMode === 'strict') {
     deny(
-      `security 凭据门禁引擎（nexusops-rules CLI）不可用或异常，本次检查未完成；已按 strict 拦截（设 ${FAILURE_ENV}=open 恢复静默放行）`,
+      `security Git 门禁引擎（nexusops-rules CLI）不可用或异常，本次检查未完成；已按 strict 拦截（设 ${FAILURE_ENV}=open 恢复静默放行）`,
     )
   }
-  process.exit(0)
+  // open：该域未完成检查，继续用其余成功域的命中兜底（如旧版 CLI 无 push 子命令时凭据扫描仍生效）
 }
 
-const findings = result.findings
+// commit+push 复合命令可能对同一凭据重复上报，按规则 + 位置 + 文案去重
+const findings = [...new Map(allFindings.map((f) => [`${f.ruleId}|${f.file}|${f.line}|${f.message}`, f])).values()]
 const red = findings.filter((f) => f.severity === 'B')
 const warn = findings.filter((f) => f.severity !== 'B')
 log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
@@ -125,9 +145,17 @@ log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
 })
 if (red.length > 0) {
   const lines = red.map((f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`).join('\n')
+  const pushHits = red.filter((f) => f.ruleId === 'push-protected-branch')
+  const credentialHits = red.filter((f) => f.ruleId !== 'push-protected-branch')
+  const summary = []
+  if (pushHits.length > 0) summary.push('目标分支受保护')
+  if (credentialHits.length > 0) summary.push(`命中 ${credentialHits.length} 处确定性高危凭据`)
+  const fixes = []
+  if (pushHits.length > 0) fixes.push('受保护分支改走合并请求')
+  if (credentialHits.length > 0) fixes.push('移除真实凭据改从 project.local / 环境变量注入，已入库历史另行轮换')
   deny(
-    `security 凭据门禁：${scope} 内容命中 ${red.length} 处确定性高危凭据，禁止提交：\n${lines}\n` +
-      '修复：移除真实凭据，改从 project.local / 环境变量注入；已入库历史另行轮换泄露的密钥。',
+    `security Git 门禁：${scope} 被拦截——${summary.join('；')}：\n${lines}\n` +
+      `修复：${fixes.join('；')}。`,
   )
 }
 if (warn.length > 0) {
