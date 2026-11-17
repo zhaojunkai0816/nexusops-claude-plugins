@@ -73,7 +73,7 @@ type: epic
 version: V0.0.1
 author: {用户未提供则写"[待填写]"}
 date: {当前日期}
-status: 待实现  # 按 requirements-lifecycle §七：待实现/实现中/已实现
+status: planned  # 按 requirements-lifecycle §七：planned / in_progress / implemented
 ---
 # Epic：{epic 中文名}
 
@@ -116,7 +116,7 @@ status: 待实现  # 按 requirements-lifecycle §七：待实现/实现中/已�
 
 - 做什么：{一句话}
 - 包含 story 概要：{列出预期拆出的 story，story 详写由 /product-design:pm-story-split 在 feature 文件夹下拆}
-- 状态：待实现
+- 状态：planned
 
 ### feature-{name2}：{中文名}
 ...
@@ -142,7 +142,7 @@ status: 待实现  # 按 requirements-lifecycle §七：待实现/实现中/已�
 
 > 待确认事项只在 epic `_index.md` 维护（单源），story 文末不重复登记；story 专属未决点才写在该 story。
 
-> **文头 schema**：需求文档统一 YAML frontmatter，`title` == H1、`type` 固定；epic 字段 `title/type/version/author/date/status`。完整 schema 见 `product-design:product-design-method` 的 requirements-lifecycle 第十三节。
+> **文头 schema**：需求文档统一三键信封 `name` / `description` / `metadata`；epic 在 `metadata` 写 `type: epic`、`status`（`planned / in_progress / implemented`）、`originSessionId`，可选 `version` / `owner`。完整 schema 见 `product-design:product-design-method` 的 requirements-lifecycle 第十三节。
 
 > epic 级业务规则（BR）按需在「epic 边界」后加 `## 业务规则（epic 级）` 节，条目编号 `<域>-BR<n>`（标识符规则见 requirements-lifecycle 第十二节）；没有跨 story 规则可省略整节。story 级 AC / R 由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
 
@@ -173,7 +173,7 @@ requirements/
 2. **feature 无独立索引**：feature 描述只在 epic `_index.md` 写一次，禁建 `feature-<name>/_index.md`。
 3. **feature 文件夹禁带序号**：`feature-<name>` 不是 `f0x-<name>`，顺序写进 `_index.md`。
 4. **依赖用可跳转 markdown 链接**：不用纯文本代码块。
-5. **状态用三态**：待实现/实现中/已实现，不用"目标模型/tobe/草稿/评审中/已确认"。
+5. **状态用三态**：`planned` / `in_progress` / `implemented`，不用"目标模型/tobe/草稿/评审中/已确认"。
 6. **不手写 story**：story 由 `/product-design:pm-story-split` 产，本 skill 只在 epic `_index.md` 列 story 概要。
 7. **待确认事项单源**：跨 story 未决事项只在 epic `_index.md` 的「待确认」节维护，story 侧只引用不重复登记。
 

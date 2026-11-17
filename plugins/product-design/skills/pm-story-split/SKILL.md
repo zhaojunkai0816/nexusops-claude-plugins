@@ -138,7 +138,7 @@ feature: feature-{name}
 
 > **ID 规则**：story frontmatter 的 `id:` 是稳定 ID 的真相源，文件名不承载 ID；AC / R 标签一律带 story 前缀（`<ID>-AC<n>` / `<ID>-R<n>`），便于 `grep <ID>` 同时命中需求定义与代码引用。epic 级规则用 `<域>-BR<n>`，域内不变量 `<域>-INV<n>`，跨域不变量 `INV-<n>`——缩写含义与完整编号规则见 `product-design:product-design-method` 的 requirements-lifecycle 第十二节。
 
-> **文头 schema**：需求文档统一 YAML frontmatter，`title` == H1、`type` 固定；story 字段 `id/title/type/epic/feature`，**不写 `status`**（状态只在 epic `_index.md`）。完整 schema 见 requirements-lifecycle 第十三节。
+> **文头 schema**：需求文档统一三键信封 `name` / `description` / `metadata`；story 在 `metadata` 写 `type: story`、`id`（全小写，如 `order-003`）、`status`（`planned / in_progress / blocked / implemented`）、`originSessionId`；AC/R 标签随 ID 小写。完整 schema 见 requirements-lifecycle 第十三节。
 
 **AC 质量评估**：每条 AC 必须满足：
 - **具体**：Given 有明确业务前提（如"用户已登录且余额≥100"），而非"用户已登录"

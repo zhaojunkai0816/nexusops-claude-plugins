@@ -112,7 +112,7 @@ requirements/
 - **epic 文件夹** -- `epic-<english-kebab>`，小写英文 + 连字符，`epic-` 前缀。一个业务大块一个。
 - **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
 - **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
-- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 frontmatter 的 `id:`（`<域>-<NNN>`），文头统一 schema 见第十三节（`id`/`title`/`type`/`epic`/`feature`）；文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
+- **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 `metadata.id`（`<域>-<NNN>`，全小写，如 `order-003`），文头统一 schema 见第十三节；文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
 - **feature 无独立索引** -- feature 的描述只在所属 epic 的 `_index.md` 写一次，不建碎片化的 feature 索引文件。
 
 **实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
@@ -265,19 +265,19 @@ requirements 的 epic _index.md · 状态：已实现
 | BR | Business Rule 业务规则 | 跨 story 的 epic 级规则 | epic | `<DOMAIN>-BR<n>` |
 | INV | Invariant 不变量 | 任何操作都必须保持成立的约束 | 域 | `<DOMAIN>-INV<n>`（**所有不变量带域前缀**；跨域约束归权威域或 `PLAT-INV<n>`，禁裸 `INV-N`） |
 | D | Decision 决策点 | 技术方案里拍板的设计选择 | story / 域 | `<STORY-ID>-D<n>`；域级 `<DOMAIN>-D<n>` |
-| ADR | Architecture Decision Record 架构决策记录 | 跨域 / 架构级「为什么这么定」的决策档案 | 项目 | `ADR-YYYYMMDD-<slug>`（文件名小写 `adr-...`，ID 大写；文档文头写出同串 ID，禁短号 `ADR-0007`） |
+| ADR | Architecture Decision Record 架构决策记录 | 跨域 / 架构级「为什么这么定」的决策档案 | 项目 | `adr-YYYYMMDD-<slug>`（文件名与规范 ID 同串、全小写；`name` 就是 ID，不另写 `id`；禁短号 `adr-0007`） |
 | PO | Product Owner 产品负责人 | 需求最终拍板人（角色，不是标识符） | — | — |
 
 **规则**：
 
-- **Story 号在域内分配**：写在 story 文档 frontmatter 的 `id:`（如 `id: ORDER-003`），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。frontmatter 是 ID 的真相源，文件改名不动 ID。
+- **Story 号在域内分配**：写在 story 文档 `metadata.id`（如 `id: order-003`，全小写），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。`metadata.id` 是 ID 的真相源，文件改名不动 ID；AC/R 标签随 ID 小写（`order-003-ac1`）。
 - **Story 子项一律带 story 前缀**：AC / R 用 `<STORY-ID>-<类型><序号>`；story 级技术决策 D 也用同一前缀（`<STORY-ID>-D<n>`，定义在 spec 而非 story 正文）。`grep <STORY-ID>` 同时命中需求定义与全部代码引用——跨文档追溯就靠这个前缀。
 - **层 ↔ ID 对应（格式不混用）**：需求层只用 AC / R（story 子项）与 BR / INV（epic / 域级）；技术 spec 层只用 D（story 级 `<STORY-ID>-D<n>` / 域级 `<DOMAIN>-D<n>`）；架构裁定用 ADR。**D 不出现在 requirements 文档**，需求 ID 也不拿来当 spec 的技术锚点（spec 引用产品行为时写 AC/R）。story ID 是 `<DOMAIN>-<NNN>`（纯数字段），与 `<DOMAIN>-D<n>` 不会撞形；域前缀不得取保留词 `AC` / `R` / `BR` / `INV` / `D` / `ADR` / `PLAT`。**禁裸 `D-<n>` 短号**（必须带 story 或域前缀，否则 grep 无法定位、且与本地过程文件的 `D-005` 混淆）。
 - **spec 决策 ID 归属两层 spec**：story 级 `<STORY-ID>-D<n>` 定义在 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`；一开始就跨 story 共享的决策用 `<DOMAIN>-D<n>` 定义在同目录 `_baseline.md`，**全域连续编号**（新增前 `grep -rn "<DOMAIN>-D[0-9]*" docs` 取最大值 +1，禁各 feature 从 1 重编——同域出现多个 `PDE-D1` 即撞号）。同一决策只在定义处出现一次，story spec 引用基线写「D 编号 + 节锚点」。**上收 / 下沉只换定义位置、ID 不变**（story 级上收仍保留 `<STORY-ID>-D<n>`，不改域前缀）；换前缀须同批全量重映射，旧号不复用。D 是一条有备选的拍板，不是逐条实现规则，常规细节不编号。
 - **字段约束用同一 R 空间**：story 字段约束表的「编号」列就是 `R<n>`，与不变量共用连续序号，**不新增 `C` 之类前缀**（多一套前缀就多一次「该用哪个」的判断）。契约字段表、DB 字段字典、测试对账矩阵的业务依据列直接写 `R<n>`。
 - **AC 测试层级与追溯**：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。**UI/E2E 型 AC 必须由对应层自动化测试引用——API 用例引用不能替代**。机器核对：`nexusops-rules autotest ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。**视觉/交互呈现类 AC 在条款里写明可观察验收点**（元素可见/禁用、文案、aria、布局断点、浮层关闭路径）；像素级还原或主观动效验收显式标「人工验收」，不虚标自动化覆盖。
 - **跨 story 的规则用域前缀**：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`（**禁裸 `INV-N`**——不同域各自从 1 编号，裸号在多个域重复，grep 无法定位）；跨域约束归权威域或 `PLAT-INV<n>`。
-- **ADR 用日期制 ID**：文件名 `adr-YYYYMMDD-<slug>.md`（小写），规范 ID 为 `ADR-YYYYMMDD-<slug>`（大写）；**文档文头必须写出该 ID**（frontmatter `id:` 或 `**ID**：ADR-...`），代码引用同一串；禁短号 `ADR-0007`——短号没有对应文档，反向搜索必然落空。
+- **ADR 用日期制 ID**：文件名 `adr-YYYYMMDD-<slug>.md`，规范 ID 就是 `name`（同串、全小写）；不另写 `id`；代码引用同一串；禁短号 `adr-0007`——短号没有对应文档，反向搜索必然落空。
 - **代码注释引用格式**：一行即可，内容在前、ID 在尾——`// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。` ID 写全（不写裸 `AC5`），不写 URL / 链接（没有可访问文档站点时链接是死链）；ID 不能代替说明，删掉 ID 后信息不能变少；限粒度（类 / 方法级非显然规则），不逐字段堆。
 - **ID 生命周期**：文档改名 / 移动只改索引路径，ID 不变；story 拆分 / 合并时旧 ID 标 `superseded` 废弃、新 story 取新号，代码引用由校验脚本报出并重映射；已删 ID 永不复用。
 - **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号 / 裸 `INV-N` / `ADR-0007` 短号，按「所属 story / 域 / 日期式 ADR + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。**缺字段约束表的存量 story** 按第十节「字段约束值 -> 补 story 约束表」在接触时补，同样只补 `待实现` / `实现中`。
@@ -286,39 +286,53 @@ requirements 的 epic _index.md · 状态：已实现
 
 | 类型 | 定义处 | 写法示例 |
 | --- | --- | --- |
-| Story | story 文档 frontmatter | `id: ORDER-003` |
+| Story | story 文档 `metadata` | `id: order-003` |
 | AC / R | story 正文标签 | `**ORDER-003-AC5** ...` |
 | D | spec 决策行（story 交付设计 `<STORY-ID>-D<n>` / feature 基线 `<DOMAIN>-D<n>`） | `ORDER-003-D2` / `ORDER-D4` |
 | 字段约束 | story「业务规则-字段约束」表编号列 | `ORDER-003-R2` |
 | BR | epic `_index.md` 规则小节 | `**ORDER-BR3** ...` |
 | INV | `docs/domain/<域>.md` 不变量小节 | `**ORDER-INV6** ...` |
-| ADR | `docs/decisions/adr-...md` 文头 | `id: ADR-YYYYMMDD-<slug>` 或 `**ID**：ADR-...` |
+| ADR | `docs/decisions/adr-...md` 文头 | `name: adr-YYYYMMDD-<slug>`（就是 ID） |
 
 - 大小写、分隔符、域前缀必须与代码引用**逐字一致**；禁短号、裸序号、`§章节号`（如 `ADR-0007`、裸 `INV-06`、`AC5`、`§4.1`）。
 - 验收：`grep -rn "<ID>" docs <code-root>` 必须同时命中定义处与引用处；只命中代码 = 文档没定义，只命中文档 = 代码没关联。
 
 > 代码注释侧的完整纪律（内容在前、可解析、限粒度、禁过程语言、共享契约从严）见各栈编码 skill（如 `java:java-coding-style` 的 `java-code-style`「注释的追踪号」）；本节只管需求文档侧的标识符定义与编号。
 
-## 十三、需求文档文头 schema（统一 YAML frontmatter）
+## 十三、需求文档文头 schema（统一三键信封）
 
-所有需求文档（epic `_index.md`、feature `_feature.md`、`story-*.md`、`spec/epic-<kebab>/feature-<kebab>/*.md`）统一用 YAML frontmatter 承载文头元数据；`title` 必须与 H1 逐字一致，`type` 固定。正文不再重复 scalar 元数据（`status` / `version` / `trace` / `migration` 等）。
+所有需求文档（epic `_index.md`、feature `_feature.md`、`story-*.md`、`spec/epic-<kebab>/feature-<kebab>/*.md`）统一用 YAML frontmatter 承载文头元数据，固定三个一级键：`name` / `description` / `metadata`。正文不再重复 scalar 元数据（`status` / `version` / `epic` / `feature` 等）。
+
+```yaml
+---
+name: <文件名去 .md>
+description: <一句话简介>
+metadata:
+  type: <epic|feature|story|spec-baseline|spec-story>
+  originSessionId: <创建文头的会话 ID>
+  # 按类型补：
+  # status / version / id / id_prefix / layer / sources / domain
+---
+```
 
 | 类型 | 必需字段 | 说明 |
 | --- | --- | --- |
-| epic | `title`、`type: epic`、`version`、`author`、`date`、`status` | `status` 枚举：待实现 / 实现中 / 已实现 |
-| feature | `title`、`type: feature`、`epic`、`id_prefix`、`status` | 无独立 feature 索引的项目可省略该文档 |
-| story | `id`、`title`、`type: story`、`epic`、`feature` | **禁 `status`**，状态只在 epic `_index.md` |
-| spec | `title`、`type: spec`、`layer`（`story` / `feature`）、`status`、`sources`、`domain`（定义域级 D 时必需）、`trace`（按需） | `layer` 区分两层：`story` = story 交付设计，`feature` = feature 共享基线。spec 文件路径镜像 requirements（`docs/spec/epic-<kebab>/feature-<kebab>/story-x.md` / `_baseline.md`）；`sources` 用仓库根相对路径：`story` 层至少含对应 story 路径；`feature` 层含 feature 文档 + 共享该基线的 ≥2 个 story 路径。引用基线时用 `related` 列基线路径；`domain` 写 D 编号域前缀（如 `PDE`），用于域内撞号检查 |
+| epic | `type: epic`、`status`、`originSessionId` | `status` 枚举：`planned / in_progress / implemented`；可选 `version`、`owner` |
+| feature | `type: feature`、`id_prefix`、`originSessionId` | **禁 `status`**；`id_prefix` 全小写（如 `order`） |
+| story | `type: story`、`id`、`status`、`originSessionId` | `id` 全小写（如 `order-003`）；`status` 枚举：`planned / in_progress / blocked / implemented`；AC/R 标签随 ID 小写 |
+| spec | `type: spec-baseline|spec-story`、`layer: feature|story`、`status`、`sources`、`originSessionId` | `status` 枚举：`draft / in_progress / implemented`；`sources` 用仓库根相对路径：`story` 层至少含对应 story 路径；`feature` 层含共享该基线的 ≥2 个 story 路径；域级 D 时 `domain` 必填（全小写，如 `pde`） |
 
-- `status` 带补充说明时用 `status_note`（如 `status: 实现中` + `status_note: S7b 待验证`），不把括号塞进 `status`。
+- **状态落点**：story 是叶子，必须写 `metadata.status`；feature 不写；epic 的 `status` 是 story 汇总值——全部 `implemented` → `implemented`；全部 `planned`（或无 story）→ `planned`；其余 → `in_progress`（`blocked` 计入 in_progress）。
+- **ID 全小写**：story `id`、`id_prefix`、`domain`、决策 ID（如 `pde-005-d2`）一律小写；ADR 的规范 ID 就是 `name`（`adr-YYYYMMDD-<slug>`），不另写 `id`。
+- **不写作者/日期/决策人**：git 回答提交人、时间与拍板人；只保留 `metadata.owner`（运维责任）。
 - spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 交付设计不写「呈现详设附录节」——跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
 - **决策定义格式固定**：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story spec 与基线同形），供 `grep` / 脚本提取；**不把决策 ID 再列进 frontmatter**（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`nexusops-rules docs check` 的 D19（spec 文头：`layer` / `sources` / `domain`，`layer: feature` 固定 `_baseline.md`）、D20（spec 决策 ID：全 ID / 定义唯一 / 前缀一致 / 引用可解析）与 D21（spec 目录镜像 requirements：`docs/spec/epic-<kebab>/feature-<kebab>/`，story 同名、基线 `_baseline.md`，禁平铺；CLI ≥ 2.12.0）；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`nexusops-rules docs check` 的 D17（epic 状态汇总）、D19（spec 文头）、D20（spec 决策 ID）、D21（spec 目录镜像）、D24（三键信封）、D25（固定英文状态）、D26（version）、D27（originSessionId）；规则未发版前由 product-reviewer 人工核对。
 
 ## 自检（写 / 迁文档时）
 
-- [ ] 需求文档文头是 YAML frontmatter？`title` == H1、字段按第十三节？story 没有 `status`？
+- [ ] 需求文档文头是三键信封（`name` / `description` / `metadata`）？字段按第十三节？story 有 `status`、feature 没有 `status`？
 - [ ] 这个需求**已确认要做**了吗？未确认 / 方案飘忽 / 可能不做 -> `backlog/`；已确认要做（含准备实现但未动手）-> `requirements/` 标「待实现」。
 - [ ] requirements 文档是**产品视角**吗？有没有掺权限码 / API / 类名 / scope / DB 字段 / 技术机制？（有则删--业务规则留、实现手段移 `architecture/`）
 - [ ] story 里有没有塞**字段呈现细节**（顺序 / 分组 / 空态 / 文案）？（有则移 `spec/`）

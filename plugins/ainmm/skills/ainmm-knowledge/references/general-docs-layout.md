@@ -104,7 +104,7 @@
 | `modules/_index.yaml` | 机器可读模块树：`module` / `slug` / `scope` / `children` / `related_to`（带 reason）——initialize/bootstrap 从图谱 communities + 卡片 frontmatter 聚合生成 | 同上；agent 检索入口（`docs/README.md` 仍做人读索引，二者不冲突） |
 
 - **卡是入口 + 投影，不是明细副本**：小节写厚（约 >30 行）→ 下沉独立页进既有主题轴（architecture/services/domain…），卡留一行链接——明细的唯一真相源在主题轴，卡永不复制明细。
-- **frontmatter**：`module` / `scope`（模块路径）+ 保鲜协议字段（`source_files` / `anchor_commit` / `confirmed`，见 [knowledge-methodology.md](knowledge-methodology.md) 文头元数据节）。
+- **文头 `metadata`**：`module` / `scope`（模块路径）+ 保鲜协议字段（`source_files` / `anchor_commit` / `confirmed`，见 [knowledge-methodology.md](knowledge-methodology.md) 文头元数据节）。
 - **防双真相源两条硬约束**（写法详见 [knowledge-methodology.md](knowledge-methodology.md) 模块知识卡片节）：编码规范小节不定义规则、只指向项目 `.claude/rules/`；只引用需求 ID、不定义 ID。
 - **落点固定**：`docs/modules/` 是规范落点；项目已有模块映射文档时迁移/合并进 `docs/modules/`（`_index.yaml` 承载机器索引），不另立平行位置。
 - **AGENTS.md 目录段片段**（沿用本组命名时写入）：`modules/ 模块知识卡片（一模块一文件 + 机器可读索引 _index.yaml）`。
