@@ -1,10 +1,10 @@
 ---
-name: skill-design-method
-description: Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发词与边界写法、TDD 式构建（基线→最小 skill→堵合理化借口）、评测驱动迭代与防过拟合、五种设计模式（Tool Wrapper/Generator/Reviewer/Inversion/Pipeline）选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 skill 的 frontmatter、skill 的 description 怎么写、skill 不触发、误触发、触发率低、精简 skill、skill 膨胀、测试一个 skill、评测 skill、skill 选哪种设计模式」，或提到 skill 设计模式、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、渐进式加载、agent skill 规范、skill-creator、writing-skills 时使用。不要用于：具体业务功能编码、插件工程结构与 marketplace 注册（仓库层约定，非通用方法论）、自动化评测工具的执行操作（官方 skill-creator / skill-upper 工具本身）。
+name: skill-design
+description: Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发词与边界写法、TDD 式构建（基线→最小 skill→堵合理化借口）、评测驱动迭代与防过拟合、五种设计模式（Tool Wrapper/Generator/Reviewer/Inversion/Pipeline）选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 skill 的 frontmatter、skill 的 description 怎么写、skill 不触发、误触发、触发率低、精简 skill、skill 膨胀、skill 怎么测试怎么验证、skill 选哪种设计模式」，或提到 skill 设计模式、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、渐进式加载、agent skill 规范、skill-creator、writing-skills 时使用。不要用于：skill 质量评审与打分（用 skills:skill-judge）、具体业务功能编码、插件工程结构与 marketplace 注册（仓库层约定，非通用方法论）、自动化评测工具的执行操作（官方 skill-creator / skill-upper 工具本身）。
 user-invocable: false
 ---
 
-# skill-design-method —— Agent Skill 设计方法论
+# skill-design —— Agent Skill 设计方法论
 
 本 skill 给「设计、编写、改进 Agent Skill」的通用方法论：规范速览、description 写法、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁纪律。**与具体插件工程结构无关**（plugin.json/marketplace 注册是各仓库自己的约定，本 skill 不涉及）。
 

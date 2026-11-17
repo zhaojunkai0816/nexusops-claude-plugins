@@ -1,9 +1,0 @@
-{
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "skill-design",
-  "version": "1.1.1",
-  "description": "Agent Skill 设计方法论：规范基线与扩展字段对照/三层渐进加载/description 触发词+边界两段式/TDD 式构建/评测驱动迭代/五种设计模式选型。管 skill 怎么设计与构建；自动化评测执行归官方 skill-creator",
-  "author": {
-    "name": "zhaojunkai"
-  }
-}

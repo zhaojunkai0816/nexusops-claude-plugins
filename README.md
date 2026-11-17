@@ -46,7 +46,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [a11y](plugins/a11y/) | skill | 可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer |
 | [product-design](plugins/product-design/) | skill | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载 |
 | [project](plugins/project/) | skill | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件 |
-| [skill-design](plugins/skill-design/) | skill | Agent Skill 设计方法论：规范基线与扩展字段对照/三层渐进加载/description 触发词+边界两段式/TDD 式构建/评测驱动迭代/五种设计模式选型。管 skill 怎么设计与构建；自动化评测执行归官方 skill-creator |
+| [skills](plugins/skills/) | skill | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator |
 | [component-cli](plugins/component-cli/) | skill | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件 |
 | [ainmm](plugins/ainmm/) | skill + hook + mod | AI Native 成熟度框架：initialize 项目初始化（AGENTS.md + docs/ + 机制 rules + project.local + PREREQUISITES）+ update 漂移对账 + reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（update 姊妹：rules/skill 挂载有没有用，两臂 Δ + 代理信号，五入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集 |
 
@@ -189,7 +189,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "a11y@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "project@nexusops-plugins": true,
-    "skill-design@nexusops-plugins": true,
+    "skills@nexusops-plugins": true,
     "component-cli@nexusops-plugins": true,
     "ainmm@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
