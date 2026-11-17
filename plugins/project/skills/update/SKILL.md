@@ -23,7 +23,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
    **Python 工具链不设「保留偏离」**：poetry / pip / black / isort / flake8 → **必须迁移到 uv + ruff**（按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 执行，配置见 `references/pyproject-template.md`）。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
 
 4. **确认后补齐**：缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
-   - **模板化项目（有 `.scaffold.json`）**：收录条目（Dockerfile / compose / deploy / autotest）先跑 `scaffold.py diff <item> --dir <项目根>` 看上游差异，确认后 `scaffold.py update <item> --dir <项目根>`——只覆盖 hash 未变的文件，项目改过的一律跳过并列出，不自动合并；项目骨架（`managed: false`）永远不重渲染。`diff` 输出含模板版本（`recorded_version` → `source_version`），版本漂移写入对账报告；`removed-upstream`（如 autotest 已移除的集中式 `tests/bdd/`）只在不带 `--prune` 时保留，清理须确认文件未被项目改动。
+   - **模板化项目（有 `.scaffold.json`）**：收录条目（Dockerfile / compose / deploy / autotest）先跑 `scaffold.py diff <item> --dir <项目根>` 看上游差异，确认后 `scaffold.py update <item> --dir <项目根>`——只覆盖 hash 未变的文件，项目改过的一律跳过并列出，不自动合并；项目骨架（`managed: false`）永远不重渲染。`diff` 输出含模板版本（`recorded_version` → `source_version`），版本漂移写入对账报告；`removed-upstream`（上游已删除的条目文件）只在不带 `--prune` 时保留，清理须确认文件未被项目改动。
    - 无 `.scaffold.json` 的存量项目走上面的逐项对账，不做模板 diff。
 5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
 6. **质量度量 CLI 检查（必做，机器级）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续对账。三库是质量硬门必需依赖，不降级、不跳过。已装齐则跳过（幂等）。
@@ -67,7 +67,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 ### autotest（references/autotest.md）
 
-- pytest `9.2`、pytest-bdd `8.1`、pytest-check `2.10`、allure-pytest `2.16`、faker `40`、requests `2.34`、ruff `0.17.4`、pre-commit `4.x`；Python 版本与工具链同上（3.13）。
+- pytest `9.2`、pytest-bdd `9.0`、pytest-check `2.10`、allure-pytest `2.16`、faker `40`、requests `2.34`、ruff `0.17.4`、pre-commit `4.x`；Python 版本与工具链同上（3.13）。
 - **冒烟**：`uv sync --frozen` → `ruff check .` → `pytest --collect-only` → 后端未起时 SKIPPED 全绿。
 
 ### 镜像与部署（references/images.md + `devops:docker`）

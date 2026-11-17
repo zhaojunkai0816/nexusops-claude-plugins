@@ -53,7 +53,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 | 前端 React | [references/react.md](../../references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端 Vue | [references/vue.md](../../references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端纯静态（无框架） | [references/vanilla.md](../../references/vanilla.md) | Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest，不用 React/Vue + eslint-plugin-jsdoc 注释门 |
-| 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动，AO 骨架（基类/工具，业务不落）+ BDD 就近落位 + pre-commit ruff 门禁（行宽单处配置） |
+| 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动，AO 骨架（BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake / BaseFactory / BasePage / Model 基类，业务不落）+ BDD 集中装配 + pre-commit ruff 门禁（行宽单处配置） |
 | 镜像/部署 | [references/images.md](../../references/images.md) | temurin 25-jre 非 root + 宿主构建只 COPY + compose + PG 18 |
 
 ## 红线

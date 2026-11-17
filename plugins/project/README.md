@@ -17,7 +17,7 @@ references（插件级共享标准）：
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / eslint-plugin-jsdoc 注释门 / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入 / eslint-plugin-jsdoc 注释门）；UI 组件库未确定默认 element-plus，禁手搓
   - `vanilla.md` —— 纯前端无框架：Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest + eslint-plugin-jsdoc 注释门，多页面 MPA，不引入 React/Vue
-  - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移），pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/pydantic/pyyaml/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + requires 能力门控 + --alluredir）+ AO 骨架（AO/Model 基类与工具类；业务 AO 不落）+ conftest 装配 + 多环境骨架（settings.yaml / environments.yaml / .env.example / utils/env_config.py + TEST_ENV）+ pre-commit ruff 门禁（行宽单处配置 + ruff `D` docstring 注释门）+ BDD 就近落位
+  - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移），pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/pydantic/pyyaml/faker/psycopg，禁「按需补」）+ pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + requires 能力门控 + --alluredir）+ AO 骨架（BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake / BaseFactory / BasePage / Model 基类；业务 AO 不落）+ conftest 装配 + 多环境骨架（settings.yaml / environments.yaml / .env.example / utils/env_config.py + TEST_ENV）+ BDD 集中装配（features + scenario/e2e 双驱动 + steps 分层 + loader）+ pre-commit ruff 门禁（行宽单处配置 + ruff `D` docstring 注释门）
   - `images.md` —— temurin 25-jre / PG 18 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
 
 ## 模板渲染（Java 后端 / 部署 / autotest）
@@ -30,7 +30,7 @@ references（插件级共享标准）：
 - **模板版本**：模板仓 `template.yaml` 必须声明 `version`（semver）；渲染写入项目 `.scaffold.json` 的 `sources.<project|templates>.version`，`diff` / `update` 报告版本漂移，缺版本直接报错。
 - 渲染 = 变量校验 + 路径/内容替换 + 残留占位符扫描 + 目标冲突检查 + 原子落盘；失败非零退出，不降级为凭记忆生成。
 - 渲染默认过滤 `.git` / `__pycache__` / `.venv` / `node_modules` / `.DS_Store` 等本机缓存，模板仓本地跑过测试也不会把垃圾带进新项目。
-- autotest 条目走 uv + ruff + pytest：`uv.lock` 在渲染后的项目首次 `uv sync` 生成并提交；BDD 的 `features/` / `step_defs/` 按 feature 就近放，不建集中式 `tests/bdd/`。
+- autotest 条目走 uv + ruff + pytest：`uv.lock` 在渲染后的项目首次 `uv sync` 生成并提交；BDD 集中在 `tests/bdd/`（features 池 + scenario/e2e 双驱动 + steps 分层 + loader），不再散落 feature 目录。
 - 收录条目靠 `.scaffold.json`（ref + 模板版本 + 逐文件 hash）做 `diff` / `update`，只覆盖未改动文件。
 
 ## 与其他插件的分工

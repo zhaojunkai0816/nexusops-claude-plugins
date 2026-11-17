@@ -1,6 +1,6 @@
 ---
 name: autotest
-description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 9 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 四层目录骨架、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 python:python-quality-gates 的迁移指引切到 uv + ruff。
+description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 9 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 骨架与通用工具类（ApiReply / 断言族 / DB 只读断言 / 轮询 / Fake / BaseAO / BaseFactory / BasePage / BDD loader）、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 python:python-quality-gates 的迁移指引切到 uv + ruff。
 ---
 
 # 自动化测试（autotest）初始化标准
@@ -21,7 +21,7 @@ requires-python = ">=3.13"
 dependencies = [
     "pytest>=9.2,<10",
     "allure-pytest>=2.16,<3",     # Allure 报告——从第一天生效，用例要打全分层标签
-    "pytest-bdd>=8.1,<9",         # Gherkin 业务流程测试
+    "pytest-bdd>=9.0,<10",        # Gherkin 业务流程测试（9 线适配 pytest 9 私有 API）
     "pytest-check>=2.10,<3",      # 软断言（用例内多检查点）
     "requests>=2.34,<3",          # HTTP 客户端（需 HTTP/2 才换 httpx）
     "pydantic>=2.10,<3",          # Model 类型契约 + 多环境配置校验
@@ -72,25 +72,33 @@ autotest/
 ├── conftest.py               根装配：env_config / base_url + 能力门控 + 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
 ├── ao/                       一个 Controller 一个 AO（纯 HTTP）；初始化只放 BaseAO，业务 AO 随需求添加
 ├── services/                 业务编排：Factory 构造 → AO 发请求 → 硬断言（初始为空）
-├── data/factories/           纯数据构建，注入 faker（初始为空）
-├── models/                   Request/Response 类型契约（pydantic）；初始化只放通用基类与统一信封
-├── utils/                    api_client / assert_utils / allure 工具 / env_config.py（多环境加载）/ fake.py（Faker 封装）
-├── constants/                endpoints 端点常量
+├── data/factories/           纯数据构建：BaseFactory + Fake（初始只有基类）
+├── models/                   Request/Response 类型契约（pydantic）；初始化只放通用基类、NullsKeptRequest 与统一信封
+├── pages/                    UI PO 层：BasePage（子类按页面添加，UI 轮按需安装 playwright）
+├── utils/                    api_client / api_reply / assert_utils / db_assert_utils / poll / allure_utils / env_config / fake
+├── constants/                endpoints 端点常量（只登记 health）+ allure 分层标签
 └── tests/
-    ├── conftest.py           业务级 fixtures（登录态/跨用例共享）
-    ├── test_health.py        冒烟第一例（连通 + 统一响应契约）
-    └── epic_<name>/
-        └── feature_<name>/
-            ├── api/              单接口用例（正/负/批量/边界）
-            └── scenario/         业务流程用例（pytest 编排）；BDD 场景 features/ 与 step_defs/ 就近放这里
+    ├── conftest.py           业务级 fixtures（cleanup / anon_client / new_client）
+    ├── test_health.py        冒烟第一例（连通 + 健康检查）
+    ├── epic_<name>/
+    │   └── feature_<name>/
+    │       ├── api/              单接口用例（正/负/批量/边界）
+    │       ├── scenario/         业务流程用例（pytest 编排）
+    │       └── ui/               UI 轮用例（PO 模式）
+    └── bdd/
+        ├── features/         唯一 Gherkin 池（业务语言、形态无关）
+        ├── scenario/         接口驱动 runner（api + scenario 标）
+        ├── e2e/              页面驱动 runner（ui + e2e 标，默认不跑）
+        └── steps/            步骤实现：common / api / ui + loader（注入 runner 命名空间）
 ```
 
-- epic/feature/story 目录名与需求文档（requirements）同名对齐；Allure 的 Epic/Feature/Story 标签取自同名中文（纪律查 `autotest:pytest-api-autotest` 的 allure-rules reference）。
-- BDD 落位**就近原则**：feature 内流程放 `feature_*/scenario/features/*.feature` + `scenario/step_defs/*.py`，不集中放顶层 `tests/bdd/`（查 `autotest:pytest-bdd` 目录与命名约定）。
-- **初始化边界**：只落目录骨架、工具类（api_client / assert_utils / allure / env_config / fake）、conftest 装配与 `tests/test_health.py`；`services/`、`data/factories/` 保持空目录（`.gitkeep`），`ao/`、`models/` 只放非业务基类（`base_ao.py` / `common.py`），业务 AO / Service / Model 不落，`constants/endpoints` 只登记 health，`tests/epic_<name>/` 随需求开发期用例才建——不落任何业务 AO/Service/用例。
+- epic/feature/story 目录名与需求文档（requirements）同名对齐；Allure 的 Epic/Feature/Story 标签取自同名常量（纪律查 `autotest:pytest-api-autotest` 的 allure-rules reference）。
+- **BDD 集中一家**：`tests/bdd/features/` 是唯一 Gherkin 池；`scenario/` 与 `e2e/` 是两种 runner，同一 feature 可双驱动；步骤实现按 `steps/{common,api,ui}/` 分层，新增步骤模块在 runner 顶部经 `load_steps()` 注入（必须在 `@scenario` 之前）。
+- **初始化边界**：只落目录骨架、工具类（api_client / api_reply / assert_utils / db_assert_utils / poll / allure / env_config / fake）、conftest 装配、BaseAO/HealthAO、BaseFactory、BasePage、Model 基类、BDD loader 与健康冒烟；`services/` 保持空目录（`.gitkeep`），业务 AO / Service / Model / 页面 / 用例不落，`constants/endpoints` 只登记 health，`tests/epic_<name>/` 随需求开发期用例才建。
 
 ## 四、conftest 装配要点
 
+- **根装配**：`env_config` / `base_url` / `api_client` / `health_ao` / `fake` / `db_client` / `web_base_url` / `require_frontend` + 能力门控 + 路径自动打标（api/ui/e2e）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）；`tests/conftest.py` 提供 `cleanup`（逆序清理登记）/ `auth_token`（CI 注入免登录）/ `anon_client` / `new_client`。
 - **环境配置**：多环境项目由 `utils/env_config.py` 从 `config/environments.yaml` 解析（`TEST_ENV` 缺省 YAML `default`，再缺省 `local`；`--env` 可覆盖），`env_config` fixture 懒加载、`base_url` 从 `env_config.http.base_url` 派生；单环境项目无 `environments.yaml` 时回退 `APP_API_BASE_URL`（缺省 `http://localhost:8080`，对齐后端 SERVER_PORT）。完整纪律查 `autotest:pytest-api-autotest` 的 environment-config reference。
 - **能力门控**：`requires(name)` 标记 + autouse fixture，环境缺能力自动 skip（`write_ops` / `db_assertions` / `e2e` 等）；禁写 `if env == ...`。
 - **受保护环境**（如 prod）：缺 `ALLOW_PROTECTED_ENV=1` 启动即 exit 2；未知环境 / 缺密钥 / 缺 `base_url` 同样 fail fast，不静默回退。
@@ -194,7 +202,7 @@ indent_size = 4
 - [ ] uv 管理：pyproject.toml + uv.lock 进 git（模板项目在渲染后首次 `uv sync` 生成 lock 并提交；poetry/pip 存量项目已列迁移项，未固化旧形态）。
 - [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / pydantic / pyyaml / faker / psycopg——无「按需补」注释残留。
 - [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/**scenario**/e2e）+ `requires` 门控标记 / --alluredir。
-- [ ] 目录骨架照抄：ao/services/data/factories/models/utils/constants/tests 全建。
+- [ ] 目录骨架照抄：ao/services/data/factories/models/pages/utils/constants/tests(+bdd) 全建；工具类与基类齐（api_reply / assert_utils / db_assert_utils / poll / allure / env_config / fake / BaseAO / BaseFactory / BasePage / Model 基类）。
 - [ ] conftest：`env_config` / `base_url` 从 `utils/env_config.py` 派生（单环境走环境变量）+ 能力门控 + 后端探测 skip + session fixtures。
 - [ ] 多环境项目：三层载体（settings.yaml / environments.yaml / .env.<env>）+ `TEST_ENV` 选择 + `utils/env_config.py` 校验 + `.env.example` 进 git；受保护环境只读、需授权、默认只跑只读。
 - [ ] 写操作 / DB 断言 / E2E 用例挂 `requires` 标记，无 `if env == ...` 环境分支。
