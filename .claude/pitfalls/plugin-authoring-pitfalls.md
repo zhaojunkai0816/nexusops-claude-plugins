@@ -70,6 +70,11 @@ agent/command 引用 skill 时：
 
 **对照数据 ≠ 方法论外包**（2026-10-20 补，判 code-review:code-review-method 读 REVIEW.md 时立的边界）：通用 skill 把项目既有文件当**输入数据**消费不属本反模式——如审查时读项目根 `REVIEW.md`、Grep known-bad-patterns 现状（存在则读、缺失按通用方法论跑、审查后写回）。判据：**拿掉项目文件后 skill 还能不能独立给出完整方法论**——能（方法论与清单自包含，项目文件只是审查对象/对照物，同 AGENTS.md「存在则读」模式）就是对照数据；不能（skill 只给流程、规范内容依赖项目文件）就是方法论外包，打击的是后者。
 
+**读项目 verification-gates 的合规判例**（2026-11-17 skill 全量评审立的边界，2026-11-17 评审中两批代理判定冲突后统一）：通用方法论 skill 读项目 `.claude/rules/verification-gates.md` 拿真实 Gate 命令，**同时满足以下两条才合规，任一不满足即本反模式**：
+
+1. **缺失可退化**：项目无该文件时按 skill 自带的通用命令形态执行（如 react-gates.md / vue-gates.md 兜底），不空转不臆造——拿掉项目文件后方法论仍完整；
+2. **自述自洽**：skill 自身声明了「自包含 / 不读项目本地文件」的，正文不得再写读项目 rules 的路径——声明与行为矛盾本身即违规。实例：java-coding-style 一处声明自包含、另一处写读 verification-gates.md → 判违规整改；react / vue / python 同类写法因有通用兜底且无自相矛盾的声明 → 判合规。
+
 ### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
 
 agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:initialize` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：

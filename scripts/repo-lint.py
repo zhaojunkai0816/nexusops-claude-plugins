@@ -339,15 +339,21 @@ def check_r6_upstream(plugins):
 
 
 def check_r7_r8_words(plugins):
+    # 「X自」归属句家族；负向预查排除「自然/自动」等跨词边界子串误报（如「随重构自然淘汰」）
+    attribution_re = re.compile(r"(提炼|衍生|重构|改写|改编|摘编|借鉴)自(?![然动])")
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
         for rel_path, full in md_files(plugin):
             if is_vendored_file(rel_path, plugin):
                 continue
+            # 反模式十二：来源归属句只允许放插件 README（外部开源借鉴只在 README 署名），
+            # skill 面（SKILL.md/references/agents/commands）一律拦截；README 豁免。
+            is_plugin_readme = rel_path == f"plugins/{plugin}/README.md"
             for lineno, line in enumerate(read_text(full).splitlines(), 1):
-                if "提炼自" in line:
-                    problems.append(("R7", f"{rel_path}:{lineno} 来源归属句「提炼自」——整句删（反模式十二）"))
+                hit = attribution_re.search(line)
+                if hit and not is_plugin_readme:
+                    problems.append(("R7", f"{rel_path}:{lineno} 来源归属句「{hit.group(0)}」——迁插件 README（反模式十二）"))
                 if UNCERTAIN_WORDS.search(line) and not allowed(rel_path, line):
                     warnings.append(
                         ("R8", f"{rel_path}:{lineno} 不确定表述——插件只放执行事实，讨论落 docs/topics/（反模式十八）")
