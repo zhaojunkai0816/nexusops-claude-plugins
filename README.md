@@ -43,7 +43,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 | [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
 | [debug](plugins/debug/) | skill | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method |
 | [incident](plugins/incident/) | skill | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method |
-| [security](plugins/security/) | skill + agent | 安全插件：安全编码防御清单（按攻击面组织）+ 前端反调试反爬防护 + 授权渗透测试方法论与 pentester agent（仅限书面授权目标）。落码修复归 agile-dev:security-developer |
+| [security](plugins/security/) | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer |
 | [a11y](plugins/a11y/) | skill | 可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer |
 | [product-design](plugins/product-design/) | skill | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载 |
 | [project](plugins/project/) | skill | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件 |
@@ -62,7 +62,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 - `/agile-dev:ui <页面/组件/流程>` — 主会话当设计负责人：先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document）→ 读项目设计系统与页面现状 → uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）→ 重设计时用 impeccable critique/audit 取证 → 有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码。
 - `/agile-dev:quick <任务>` — 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行（架构只出轻量方案不产 spec，逐批 Gate1-3，收尾一次 code-reviewer 独立审查后最小提交）；改动约 ≤10 文件/单栈/无新契约时用，超界转 director。
 
-17 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / react-developer / vue-developer / security-developer / security-tester / code-reviewer / qa-designer / auto-tester / devops-engineer。单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。
+16 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / react-developer / vue-developer / security-developer / code-reviewer / qa-designer / auto-tester / devops-engineer。单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。安全侧 verifier/auditor/pentester 在 security 插件（`@security:verifier` / `@security:auditor` / `@security:pentester`）。
 
 产物落盘：需规 `docs/requirements/`、技术 spec `docs/spec/`（落点读 ainmm initialize 产的 `.claude/rules/docs-convention.md`），工程过程产物 `.claude/specs/`。测试（qa-designer 验收 / auto-tester 补测）与部署（devops-engineer）是 director 技术链内调度环节，不单开入口。
 

@@ -1,6 +1,6 @@
 # agile-dev
 
-敏捷团队角色 agent 集。17 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
+敏捷团队角色 agent 集。16 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
 
 ## 这是什么
 
@@ -40,7 +40,7 @@
 PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer 禁入提交信息（含自动注入剥离）；⑤`target|dist|build|node_modules|__pycache/` 段仅提醒。命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 - **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
-## 17 个角色
+## 16 个角色
 
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
@@ -55,7 +55,6 @@ PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [vue-developer](agents/vue-developer.md) | 前端开发工程师（Vue） | `@agile-dev:vue-developer` | Vue 3 组合式 API 组件/页面/交互 + 状态管理（Pinia）+ 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
-| [security-tester](agents/security-tester.md) | 安全测试工程师 | `@agile-dev:security-tester` | 高频例行安全核验（自家项目）：安全验收、安全 AC 核对、越权抽查（双账号法）、修复后回归、漏扫结果甄别；攻击性渗透归 security:pentester |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 性能证据核对（性能敏感 diff 必须有结论/证据）。两段式评审第二段（工程质量） |
 | [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计（链上前置，产 test-design.md：AC 层矩阵/视觉 AC 断言映射/交互面清单/字段三方对账/状态转移矩阵，不落码）；链尾验收对照设计核验 + AC 覆盖核对 + Gate4；验收定稿聚合业务链路覆盖矩阵（业务链 × 层 × 机检结论，`非用户可见` 记账，不抄测试路径）落 feature 基线；有性能目标时执行 Gate5（k6/JMH/Lighthouse/EXPLAIN）。`disallowedTools` 禁 Edit/Write（只读硬约束） |
@@ -75,7 +74,7 @@ PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-
 @agile-dev:java-developer 按 plan 实现 user-login 接口（DDD 四层）
 @agile-dev:python-developer 按 plan 实现 user-login 接口（FastAPI 分层）
 @agile-dev:security-developer 给登录接口补安全防御（防注入/CSRF/安全头）
-@agile-dev:security-tester 本次上线内容做安全验收 + 越权抽查
+@security:verifier 本次上线内容做安全验收 + 越权抽查
 @agile-dev:react-developer 实现登录页组件，对照 uiux-designer 的线框
 @agile-dev:code-reviewer 看下当前分支的 diff 有没有问题
 @agile-dev:uiux-reviewer 审下登录页的可访问性，键盘和读屏能不能用
@@ -94,7 +93,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
 - **设计工艺归 uiux-designer**：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。**浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面**，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
 - **uiux-designer 产、uiux-reviewer 审**：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审——视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `a11y:a11y-audit-method` 清单执行）。
-- **安全三角色分工**：写安全代码/修漏洞归 security-developer（必载 `security:secure-coding-method` 防御清单）；例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security-tester；攻击性渗透/完整复验归 security:pentester（security 插件，交付链外专项、授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security-tester、完整复验归 security:pentester。code-reviewer 审查取 security 防御清单作对照、不落码。
+- **安全分工（写码在敏捷，核验/渗透在 security）**：写安全代码/修漏洞归 agile-dev:security-developer（必载 `security:secure-coding-method` 防御清单）；例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security:verifier；攻击性渗透/红队/完整复验归 security:pentester（security 插件，授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security:verifier、完整复验归 security:pentester。code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
 - **性能四层分工**：architect 在 spec 定性能目标与热点路径（不自行拍目标）/ developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理 / qa-designer 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `web:web-performance-testing` / `db:db-performance-testing`）/ code-reviewer 核性能结论与验证证据是否成立。编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。

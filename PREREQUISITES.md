@@ -121,6 +121,39 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
   可选离线图标源 `npm install lucide-static`；插件更新后需重跑一次。
 - **@ant-design/cli**：`npm install -g @ant-design/cli`（Node ≥ 20），提供 `antd` 命令；antd 插件 skill 直接调 CLI，不注册 MCP。
 
+## 8.1 安全测试与审查（security 插件）
+
+- `/security:pentest` **核心工具必装**（缺失时命令 fail-closed，`pentest-preflight.mjs` exit 2）；阶段工具在进入对应阶段前必装，缺失记 `skipped(工具缺失)`。
+- `/security:audit` 的扫描器为**可选增强**，缺失记 `SKIP(未验: 工具缺失)`，不阻塞静态审查。
+- 插件**不代装、不内置二进制**；工具仅用于**已获书面授权**的目标。机器私有值（`SECLISTS_DIR` / `FOFA_KEY`）只放项目 `project.local`，不进 git。
+
+核心工具：
+
+| 工具 | 检查 | 安装（macOS / Debian·Go） | 用途 / 身份核对 |
+| --- | --- | --- | --- |
+| curl | `curl --version` | 系统自带 / `apt install curl` | HTTP 请求与复现 |
+| nmap | `nmap --version` | `brew install nmap` / `apt install nmap` | 端口与服务识别 |
+| nuclei | `nuclei -version` | `brew install nuclei` / `go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest`；模板 `nuclei -update-templates` | 模板化漏洞扫描 |
+| ffuf | `ffuf -V` | `brew install ffuf` / `go install github.com/ffuf/ffuf/v2@latest` | 目录/参数爆破 |
+| sqlmap | `sqlmap --version` | `brew install sqlmap` / `apt install sqlmap` | SQL 注入验证（`--risk=1 --level=1` 起步） |
+| subfinder | `subfinder -version` | `brew install subfinder` / `go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest` | 子域枚举 |
+| httpx | `httpx -version` / `httpx -h` | `brew install httpx` / `go install github.com/projectdiscovery/httpx/cmd/httpx@latest` | HTTP 存活与指纹；**必须是 ProjectDiscovery 版**（`/usr/bin/httpx` 可能是 Python 库 CLI） |
+| jq | `jq --version` | `brew install jq` / `apt install jq` | JSON 处理 |
+| SecLists | `[ -f "$SECLISTS_DIR/Discovery/Web-Content/common.txt" ]` | `brew install seclists` 或 `git clone https://github.com/danielmiessler/SecLists`；`project.local` 配 `SECLISTS_DIR` | 目录爆破字典 |
+
+阶段工具（按需）：
+
+| 阶段 | 工具 |
+| --- | --- |
+| 外网侦察 | dnsx / naabu / katana / FOFA（`FOFA_KEY` 可选） |
+| Web 验证 | dalfox / commix / nikto / gobuster / feroxbuster / whatweb |
+| 受控利用 | msfconsole / nc·ncat / socat / openssl |
+| 隧道访问 | chisel / frp（frpc+frps）/ suo5 / ligolo-ng（至少一个） |
+| 内网渗透 | fscan / gogo（至少一个）/ netexec·nxc / hydra |
+| WebShell | 冰蝎 / 哥斯拉 / 蚁剑（用户自备，插件不下载） |
+| 浏览器 | playwright-cli（见 §7） |
+| 安全审查（可选） | gitleaks（密钥）、semgrep（SAST）、trivy（依赖/容器）、`npm audit` / `pip-audit` / `mvn dependency-check:check` |
+
 ## 9. 可选增强
 
 - **架构图渲染**（diagramming 插件可选；architecture 依赖它出图）：`graphviz`（`brew install graphviz`）用于 DOT → SVG/PNG；`structurizr-cli` 用于 Structurizr DSL 校验/导出。两者未装不影响交付——图源文件照常落盘，缺失时如实说明即可。

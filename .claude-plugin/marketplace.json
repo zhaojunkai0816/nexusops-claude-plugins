@@ -155,8 +155,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：17 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.48.2"
+      "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
+      "version": "1.49.0"
     },
     {
       "name": "debug",
@@ -167,8 +167,8 @@
     {
       "name": "security",
       "source": "./plugins/security",
-      "description": "安全插件：安全编码防御清单（按攻击面组织）+ 前端反调试反爬防护 + 授权渗透测试方法论与 pentester agent（仅限书面授权目标）。落码修复归 agile-dev:security-developer",
-      "version": "1.8.0"
+      "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer",
+      "version": "1.9.0"
     },
     {
       "name": "db",
