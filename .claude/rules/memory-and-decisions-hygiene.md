@@ -1,6 +1,6 @@
 # 记忆与决策保鲜规范（过时即删）
 
-> 本仓库的记忆与决策档案**不养尸**：过时/无用的直接删除，不留 deprecated 挂着误导。git 历史兜底一切演进轨迹——删了也查得到，挂着的过期知识比没有更害人。存放形态：记忆索引在仓库根 `MEMORY.md`、正文一条一文件在 `.claude/memory/`；设计裁定档案在 `docs/decisions/`（ADR，文件命名 `adr-YYYYMMDD-<slug>.md` 日期制不编号——删篇不重排/不留空洞，裁定见 [adr-20261103-date-filename-convention](../../docs/decisions/adr-20261103-date-filename-convention.md)）。存放格式全文见 `plugins/ainmm/skills/ainmm-norms/references/memory-convention.md`（注：该约定面向 ainmm 消费者项目——memory 为本地个人记忆不入 git；**本仓例外**：团队工具仓，记忆档案与 ADR 跟 repo 走，见开篇）。
+> 本仓库的记忆与决策档案**不养尸**：过时/无用的直接删除，不留 deprecated 挂着误导。git 历史兜底一切演进轨迹——删了也查得到，挂着的过期知识比没有更害人。存放形态：记忆索引在仓库根 `MEMORY.md`、正文一条一文件在 `.claude/memory/`；设计裁定档案在 `docs/decisions/`（ADR，文件命名 `adr-YYYYMMDD-<slug>.md` 日期制不编号——删篇不重排/不留空洞；族谱与准入判据见 [知识库与文档载体规范 D2/D10](../../docs/decisions/adr-20261117-knowledge-carriers.md)）。存放格式全文见 `plugins/ainmm/skills/ainmm-norms/references/memory-convention.md`（注：该约定面向 ainmm 消费者项目——memory 为本地个人记忆不入 git；**本仓例外**：团队工具仓，记忆档案与 ADR 跟 repo 走，见开篇）。
 
 ## 检查判定（过时/无用即删）
 
@@ -14,8 +14,16 @@
 **决策档案（docs/decisions/ ADR）**，满足任一条即删：
 
 - 裁定被后续 ADR 取代（新裁定落盘时检查并删掉被取代的旧 ADR，双向同步）。
+- 已被合并进族谱 ADR（保留 `D<n>` 编号与原文件名）或降级为 rules/README 的纯约定，且存活指针与索引已更新。
 - 描述的机制/插件/目录已不存在，且无历史参考价值。
 - 与 `.claude/rules/` 现行约束矛盾且 rules 是对的（知识过时，走删）。
+
+**ADR 分级与准入**（族谱判据见 [知识库与文档载体规范 D10](../../docs/decisions/adr-20261117-knowledge-carriers.md)）：
+
+- **全文 ADR**：有备选、跨模块或跨时间约束现状、以后会被反复问「为什么」的决策。一篇一个文件，永久保留（仅按上条删）。
+- **族谱 ADR**：同一主题的一簇决策合并进一篇族谱文件，每个决策保留 `D<n>`、原始日期、原文件名与完整正文；新决策往既有族谱加 D，不新开文件。
+- **纯约定**：结论已进 `.claude/rules/` 或 README 的单点约定不单独建 ADR，在族谱索引或对应规则里留一行即可。
+- **准入门槛**：没有备选、不约束未来、只记录一次执行过程的，不进 `decisions/`——执行记录进 todo/交付台账，研究过程进 topics。
 
 **墓碑句（一切 living 文档：AGENTS.md / 根 README / 插件 README 与 skill·command 正文 / plugin.json description / rules）**，命中即删句：
 
@@ -44,7 +52,8 @@
 
 - [ ] 判定走上面的「过时/无用」标准，活跃 pending 不误删。
 - [ ] 删除后根 `MEMORY.md` / `docs/README.md` 索引同步。
-- [ ] 新裁定落 ADR 时检查是否取代旧 ADR，取代则删旧。
+- [ ] 新裁定落 ADR 时先过准入门槛：够格写全文；同族加 `D<n>`；纯约定进 rules/README 不新建文件。
+- [ ] 合并/降级删除旧 ADR 前，族谱或 rules/README 已有存活指针，旧文件名进族谱索引，git 保留全文。
 - [ ] 存量索引行 ↔ 实际文件一一对应。
 - [ ] tracked 文档的来源/关联只指长期载体（ADR / docs/），无 gitignore 过程产物路径。
 - [ ] 删/迁对象时引用句全删，改动过的文档无墓碑句（判据：删句后仍完整描述现状）。

@@ -12,13 +12,13 @@
   - **方案可变**：有雏形但方案随时可能推翻重做。
   - **可能不做**：暂存备查、未必落地。
 - **结构**：自由（一句话 idea / 半成品草稿 / 待讨论草稿均可），不强求 epic-feature-story。
-- **去向**：**确认要做**时，迁入 `requirements/`（标「待实现」），用 pm 技能写规格。
-- **与 requirements 的分界**：分界线是「**是否已确认要做**」，不是「是否已动手开发」--确认要做（哪怕还没动手）就进 `requirements/` 标「待实现」；未确认 / 方案飘忽 / 可能不做就留 `backlog/`。
+- **去向**：**确认要做**时，迁入 `requirements/`（标 `planned`），用 pm 技能写规格。
+- **与 requirements 的分界**：分界线是「**是否已确认要做**」，不是「是否已动手开发」--确认要做（哪怕还没动手）就进 `requirements/` 标 `planned`；未确认 / 方案飘忽 / 可能不做就留 `backlog/`。
 
 ### `requirements/` -- 需求规格（已确认要做 / 已开发）
 
 - **放什么**：**已确认要做**的需求（含「准备实现但还没动手」的）。强制 epic-feature-story 三层（见第四节）。
-- **三态**（epic `_index.md` 顶部标其一，见第七节）：`待实现` / `实现中` / `已实现`。
+- **三态**（epic `_index.md` 顶部标其一，见第七节）：`planned` / `in_progress` / `implemented`。
 - **视角**：产品视角（用户故事 + 验收标准 + 业务规则 + 字段约束取值），**不掺代码实现**（见第三节）。
 - **红线**：还没确认要做的需求**绝不放** `requirements/`（放 `backlog/`）。
 
@@ -37,9 +37,9 @@
 - **放什么**：系统整体长什么样。总体架构、技术栈、子系统 / 域设计、权限 / IDOR 等跨切面架构规范。
 - **视角**：技术蓝图，跨多个 epic / feature，不映射单个 story。
 
-> 判定口诀：**未确认要做 / 方案飘忽 -> `backlog/`；已确认要做（含准备实现）-> `requirements/`（标「待实现」起，+ `spec/` 写详细设计）；系统架构 -> `architecture/`。**
+> 判定口诀：**未确认要做 / 方案飘忽 -> `backlog/`；已确认要做（含准备实现）-> `requirements/`（标 `planned` 起，+ `spec/` 写详细设计）；系统架构 -> `architecture/`。**
 >
-> 一句话总览：**`backlog/` 方案未定/待讨论 · `requirements/` 做什么（待实现/实现中/已实现）· `spec/` 怎么实现与呈现 · `architecture/` 系统怎么构建。**
+> 一句话总览：**`backlog/` 方案未定/待讨论 · `requirements/` 做什么（`planned` / `in_progress` / `implemented`）· `spec/` 怎么实现与呈现 · `architecture/` 系统怎么构建。**
 
 ## 二、story vs spec：最重要的边界
 
@@ -154,24 +154,24 @@ requirements/
 
 ```text
 backlog（需求池 · 未确认要做：方案未定 / 待讨论 / 可能不做）
-   │  确认要做（迁入 requirements，标「待实现」）
+   │  确认要做（迁入 requirements，标 `planned`）
    ▼
 requirements（需求规格 · 做什么）+ spec（详细设计 · 怎么实现与呈现）
-   │  状态：待实现 → 代码动手开发 → 实现中
+   │  status: planned → 代码动手开发 → in_progress
    │                    代码落地 + 测试通过（pytest / 单测绿）
-   │                    已实现
+   │                    implemented
    ▼
-requirements 的 epic _index.md · 状态：已实现
+requirements 的 epic _index.md · status: implemented
 ```
 
 状态卡片（requirements 的 epic `_index.md` 顶部必标其一）：
 
-- **`待实现`** -- 已确认要做、准备实现，但**还没动手开发**。需求规格（epic-feature-story）已写、已评审定稿，等排期 / 等开工。一旦动手写代码即升「实现中」。
-- **`实现中`** -- 已动手开发，代码部分落地但未全部完成（含缺测试、缺前端、缺 scope 端点等 story 级缺口）。
-- **`已实现`** -- 对应功能已在代码中实现，且有测试覆盖（pytest 或 JUnit 单测）且通过。缺测试不算已实现，只能停在「实现中」。
+- **`planned`** -- 已确认要做、准备实现，但**还没动手开发**。需求规格（epic-feature-story）已写、已评审定稿，等排期 / 等开工。一旦动手写代码即升 `in_progress`。
+- **`in_progress`** -- 已动手开发，代码部分落地但未全部完成（含缺测试、缺前端、缺 scope 端点等 story 级缺口）。
+- **`implemented`** -- 对应功能已在代码中实现，且有测试覆盖（pytest 或 JUnit 单测）且通过。缺测试不算 `implemented`，只能停在 `in_progress`。
 - **backlog 文档** -- 自由标注（讨论中 / 方案可变 / 可能不做），不强求状态字段。
 
-> **不再用**「目标模型 / tobe / 草稿 / 评审中 / 已确认」等状态词。「目标模型（tobe）」一律按代码实际改标 `待实现` / `实现中` / `已实现` 之一（见第十节迁移）。
+> **不再用** `target-model` / `tobe` / `draft` / `in-review` / `confirmed` 等状态词。`target-model`（`tobe`）一律按代码实际改标 `planned` / `in_progress` / `implemented` 之一（见第十节迁移）。
 >
 > 状态是 epic 级（写在 `_index.md` 顶部）——**story 文件不写状态字段**；story 的进展看代码与测试，文档状态收敛到 epic。待确认事项也统一在 epic `_index.md` 维护，story 不重复登记。
 
@@ -217,21 +217,21 @@ requirements 的 epic _index.md · 状态：已实现
 
 > 目录级大迁移（旧 `software-requirements-specification/` -> `requirements/`、`high-level-design/`+`low-level-design/` -> `architecture/`+`spec/`）已完成。下列为接触单个文档时的渐进拉齐。
 >
-> **迁移范围**：只补 `待实现` / `实现中` 的 epic；`已实现` 的 epic 默认不动（除非该 feature 本次要改），不为补格式去翻老需求——历史需求以当时的验收为准，补格式的收益抵不过产品确认成本。
+> **迁移范围**：只补 `planned` / `in_progress` 的 epic；`implemented` 的 epic 默认不动（除非该 feature 本次要改），不为补格式去翻老需求——历史需求以当时的验收为准，补格式的收益抵不过产品确认成本。
 
 迁移卡片：
 
 - **`f0x-<name>/` -> `feature-<name>/`** -- 接触到带序号的 feature 文件夹时去掉前缀；原实现顺序整理进 epic `_index.md` 的「实现顺序」小节，同步改相对链接。
-- **旧状态字段** -- `_index.md` 顶部「草稿 / 评审中 / 已确认 / 目标模型 / tobe」一律按代码实际改标「待实现 / 实现中 / 已实现」之一（代码已全实现+测试绿=已实现；已动手但未全完=实现中；已确认要做但未动手=待实现）。
+- **旧状态字段** -- `_index.md` 顶部 `draft` / `in-review` / `confirmed` / `target-model` / `tobe` 一律按代码实际改标 `planned` / `in_progress` / `implemented` 之一（代码已全实现 + 测试绿 = `implemented`；已动手但未全完 = `in_progress`；已确认要做但未动手 = `planned`）。
 - **as-built 代码细节 -> 剥离** -- 接触到「基于代码反向梳理」的 requirements 文档（含权限码 / API / 类名 / scope / DB 字段等），把代码实现细节剥离，回归产品视角（业务规则保留、实现手段移 `architecture/`）。
 - **字段呈现 -> 移 spec** -- 接触到 story 里塞了字段呈现细节（展示哪些字段 / 顺序 / 分组 / 空态 / 文案）的，移到 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`（跨 story 共用的呈现结构进同目录 `_baseline.md` 共享基线），story 只留功能与约束取值。
-- **spec 平铺 -> 镜像目录** -- 接触到 `docs/spec/` 根下平铺的 `story-*.md` / `feature-*.md` 时，按对应需规的 `epic-<kebab>/feature-<kebab>/` 迁入镜像目录（story 同名，feature spec 改 `_baseline.md`），文内相对链接同批修正。**纯路径迁移不受「只补待实现/实现中」限制**——一次性全量迁，不改内容。
+- **spec 平铺 -> 镜像目录** -- 接触到 `docs/spec/` 根下平铺的 `story-*.md` / `feature-*.md` 时，按对应需规的 `epic-<kebab>/feature-<kebab>/` 迁入镜像目录（story 同名，feature spec 改 `_baseline.md`），文内相对链接同批修正。**纯路径迁移不受「只补 `planned` / `in_progress`」限制**——一次性全量迁，不改内容。
 - **字段约束值 -> 补 story 约束表** -- 接触到 story 缺字段约束表、而约束只散落在 spec 字段卡片或代码注解里的，补一张字段约束表（编号续编 `R<n>`，已有 R 引用的编号保持不变）。**取值必须产品侧确认，不从代码反向抄**（as-built 会把现状错误固化成需求）；确认不了的行标 `[约束待确认]` 并列进 epic `_index.md` 待确认事项，不阻塞。补完后 spec 字段卡片只留呈现并引用 R 编号，取值不再重抄（单源）。
 - **表格 -> 卡片** -- 接触到的需求 / 详细设计文档，把可卡片化的表格转成卡片。
 
 ## 十一、红线
 
-- **`requirements/` 禁放未确认要做的需求**（放 `backlog/`）。分界线是「是否已确认要做」，不是「是否已动手开发」--确认要做但还没动手的，进 `requirements/` 标「待实现」；未确认 / 方案飘忽 / 可能不做的，留 `backlog/`。
+- **`requirements/` 禁放未确认要做的需求**（放 `backlog/`）。分界线是「是否已确认要做」，不是「是否已动手开发」--确认要做但还没动手的，进 `requirements/` 标 `planned`；未确认 / 方案飘忽 / 可能不做的，留 `backlog/`。
 - **requirements 文档禁掺代码实现细节**（权限码 / API 路径 / 类名 / scope / DB 字段 / 技术机制）-- 产品视角；业务规则可留、实现手段不留；用 pm 技能产出，不从代码反向梳理。
 - **story 禁塞字段呈现细节**（展示哪些字段 / 顺序 / 分组 / 空态 / 文案）-- 归 `spec/`；字段的**约束取值**（必填 / 长度 / 唯一 / 默认值）留 story 字段约束表。
 - **含输入的 story 必产字段约束表** -- 表单 / 筛选 / 数据写入 / 状态流转类 story 无字段约束表 = 需求不全（纯查询、纯展示可省）；每行须有约束值 + 业务理由 + 越界 AC 承接（或注明内部不变式、不可直接验收）。
@@ -240,7 +240,7 @@ requirements 的 epic _index.md · 状态：已实现
 - **story 交付设计每 story 必产** -- story 进入技术设计即落 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`，是 spec 合规门唯一基准；「简单 story 不建 spec」不再是合法形态（字段约束仍在 story，spec 写实现切片与验收锚点）。
 - **spec 禁平铺** -- 一律落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`，目录名与 requirements 逐字一致；`docs/spec/` 根下禁放 `story-*.md` / `feature-*.md`（查找靠路径映射，不靠搜索）。
 - **feature 文件夹禁带序号**（`f01-` / `f0x-` 是旧结构，待迁移）。顺序写进 `_index.md`，不进目录名。
-- **「已实现」状态禁虚标** -- 必须代码落地 + 测试通过；缺测试只能标「实现中」；还没动手只能标「待实现」（仍未确认要做的应退回 backlog）。
+- **`implemented` 状态禁虚标** -- 必须代码落地 + 测试通过；缺测试只能标 `in_progress`；还没动手只能标 `planned`（仍未确认要做的应退回 backlog）。
 - **需求 / 详细设计文档禁滥用表格** -- 用卡片；仅权限矩阵、story 字段约束表等真正二维对照场景例外。
 - **story 只能由 `/pm-story-split` 产出** -- 不手写，保证 INVEST + 纵向切片。
 - **AC 一条一个可判定结果** -- 多个独立结果 / 多个 Given 分支混装要拆条；同一业务结果的多个自然 UI 效果算一条。
@@ -280,7 +280,7 @@ requirements 的 epic _index.md · 状态：已实现
 - **ADR 用日期制 ID**：文件名 `adr-YYYYMMDD-<slug>.md`，规范 ID 就是 `name`（同串、全小写）；不另写 `id`；代码引用同一串；禁短号 `adr-0007`——短号没有对应文档，反向搜索必然落空。
 - **代码注释引用格式**：一行即可，内容在前、ID 在尾——`// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。` ID 写全（不写裸 `AC5`），不写 URL / 链接（没有可访问文档站点时链接是死链）；ID 不能代替说明，删掉 ID 后信息不能变少；限粒度（类 / 方法级非显然规则），不逐字段堆。
 - **ID 生命周期**：文档改名 / 移动只改索引路径，ID 不变；story 拆分 / 合并时旧 ID 标 `superseded` 废弃、新 story 取新号，代码引用由校验脚本报出并重映射；已删 ID 永不复用。
-- **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号 / 裸 `INV-N` / `ADR-0007` 短号，按「所属 story / 域 / 日期式 ADR + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。**缺字段约束表的存量 story** 按第十节「字段约束值 -> 补 story 约束表」在接触时补，同样只补 `待实现` / `实现中`。
+- **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号 / 裸 `INV-N` / `ADR-0007` 短号，按「所属 story / 域 / 日期式 ADR + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。**缺字段约束表的存量 story** 按第十节「字段约束值 -> 补 story 约束表」在接触时补，同样只补 `planned` / `in_progress`。
 
 **ID 定义处（反向搜索的锚）**——文档里的定义处必须写出与代码引用**完全相同的字符串**：
 
@@ -334,15 +334,15 @@ metadata:
 ## 自检（写 / 迁文档时）
 
 - [ ] 需求文档文头是三键信封（`name` / `description` / `metadata`）？字段按第十三节？story 有 `status`、feature 没有 `status`？
-- [ ] 这个需求**已确认要做**了吗？未确认 / 方案飘忽 / 可能不做 -> `backlog/`；已确认要做（含准备实现但未动手）-> `requirements/` 标「待实现」。
+- [ ] 这个需求**已确认要做**了吗？未确认 / 方案飘忽 / 可能不做 -> `backlog/`；已确认要做（含准备实现但未动手）-> `requirements/` 标 `planned`。
 - [ ] requirements 文档是**产品视角**吗？有没有掺权限码 / API / 类名 / scope / DB 字段 / 技术机制？（有则删--业务规则留、实现手段移 `architecture/`）
 - [ ] story 里有没有塞**字段呈现细节**（顺序 / 分组 / 空态 / 文案）？（有则移 `spec/`）
 - [ ] 含输入 / 数据写入 / 状态流转的 story 有**字段约束表**吗？每行有约束值、业务理由、越界 AC 承接？含输入的 story 有至少一条**边界 AC**？
 - [ ] 字段约束取值只在 story 一处定义？`spec/` 字段卡片、契约字段表、DB 字典只引用 `R<n>` 没重抄取值？
-- [ ] `requirements/` 下的 epic `_index.md` 顶部标了「待实现 / 实现中 / 已实现」之一？（按代码实际，不再用「目标模型 / tobe / 草稿 / 评审中 / 已确认」）
+- [ ] `requirements/` 下的 epic `_index.md` 顶部标了 `planned` / `in_progress` / `implemented` 之一？（按代码实际，不再用 `target-model` / `tobe` / `draft` / `in-review` / `confirmed`）
 - [ ] feature 文件夹是 `feature-<name>`（无序号）？实现顺序写进 `_index.md` 了？
 - [ ] 文档用卡片而非表格（除非真二维对照）？
-- [ ] 「已实现」状态有代码 + 测试绿背书，不是虚标？
+- [ ] `implemented` 状态有代码 + 测试绿背书，不是虚标？
 - [ ] story 由 `/pm-story-split` 产出，纵向切片、INVEST 通过？AC 具体、可测试（Given-When-Then，覆盖正常 + 异常）？
 - [ ] 每条 AC 只有一个可判定结果、一个 Given 分支？每条 R 只有一个可独立失败的谓词（多约束混写已拆）？业务规则与 AC 互补不复述、无实现口径、有承接或注明不可验收？
 - [ ] story 没写状态字段？待确认事项只在 epic `_index.md`（story 重复项已改为引用）？

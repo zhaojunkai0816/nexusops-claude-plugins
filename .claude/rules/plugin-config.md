@@ -1,6 +1,6 @@
 # 插件配置规范
 
-> 插件可配置行为**全部项目级**、**工具中立**，统一收口到仓库根三文件：`project.yaml`（团队共享，入库）· `project.local.yaml`（机器私有，gitignore）· `project.example.yaml`（入库模板），顶层键统一 `nexusops:` 按消费方分节。**工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、CRG 的 `.claude/code-review-graph.yaml`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-unified-project-config-carrier.md`](../../docs/decisions/adr-20261117-unified-project-config-carrier.md)。
+> 插件可配置行为**全部项目级**、**工具中立**，统一收口到仓库根三文件：`project.yaml`（团队共享，入库）· `project.local.yaml`（机器私有，gitignore）· `project.example.yaml`（入库模板），顶层键统一 `nexusops:` 按消费方分节。**工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、CRG 的 `.claude/code-review-graph.yaml`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-plugin-form-and-config.md`](../../docs/decisions/adr-20261117-plugin-form-and-config.md)。
 
 ## 一、载体选型（项目级、跨工具）
 

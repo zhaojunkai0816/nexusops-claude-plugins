@@ -55,4 +55,4 @@ node --test plugins/guardian/hooks/tests/*.test.mjs   # 20 用例
 
 ## 设计裁定
 
-日志载体、「无状态裁定」修订边界、事件白名单扩展（`PostToolUseFailure` / `UserPromptSubmit` 两边同形）见 [ADR](../../docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md) 与 [hook 可靠性与门禁分层设计裁定](../../docs/topics/hook-reliability-and-gates.md)。设计借鉴：腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。
+日志载体、「无状态裁定」修订边界、事件白名单扩展（`PostToolUseFailure` / `UserPromptSubmit` 两边同形）见 [ADR](../../docs/decisions/adr-20261117-observation-and-guard.md) 与 [hook 可靠性与门禁分层设计裁定](../../docs/topics/hook-reliability-and-gates.md)。设计借鉴：腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。

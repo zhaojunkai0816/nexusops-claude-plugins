@@ -44,7 +44,7 @@ spec 是**产品设计规格**，从产品/用户视角写，禁掺代码实现�
 
 ## 四、需求文档体系分流（按 requirements-lifecycle）
 
-- **backlog/**：未开发的需求（讨论中/待实现）
+- **backlog/**：未开发的需求（未确认 / `planned`）
 - **requirements/**：已开发/已确认要做，强制 epic-feature-story 三层
 - **spec/**：两层，目录镜像 requirements（`docs/spec/epic-<kebab>/feature-<kebab>/`，禁平铺）——story 交付设计（每 story 必产：范围边界 / 核心链路 / 分层落位 / 决策 / 债务 / 验收锚点）+ `_baseline.md` feature 共享基线（按需：跨 story 稳定的交互 / 字段呈现 / 状态机 / 文案）；约束取值在 story
 - **architecture/**：系统架构与 HLD（跨多个 epic/feature）
