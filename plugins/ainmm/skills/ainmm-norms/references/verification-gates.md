@@ -1,6 +1,6 @@
 # Verification Gates（验证门禁方法论）
 
-> 把项目已有的验证手段显式映射到 AINMM 的 Gate0-4，让人与 AI 都清楚**「改完跑什么、什么算过」**。
+> 把项目已有的验证手段显式映射到 AINMM 的 Gate0-6，让人与 AI 都清楚**「改完跑什么、什么算过」**。
 > **本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
 > - Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)
 > - Python/FastAPI 后端 → `python:python-quality-gates` 的 Gate 命令节 + [`references/pyproject-template.md`](../../../../python/skills/python-quality-gates/references/pyproject-template.md)
@@ -55,6 +55,19 @@
 - 手段：接口/服务负载默认 **k6**（场景脚本进仓库、thresholds 超阈值退出码 99，CI 可直接判红）；按验证面加载栈专项——Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）、Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）、前端指标 `web:web-performance-testing`（Lighthouse CI / bundle / Profiler）、SQL 执行计划 `db:db-performance-testing`（EXPLAIN / 慢查询，在生产量级数据上测）。通用场景、判定与基线见 `performance:performance-testing`。
 - 不触发或项目无压测条件 → 交付证据中如实标「未做性能验证 + 原因」，不阻塞、不伪造数据。
 
+## Gate 6 — AC 样例变异（条件门）
+
+**触发条件**（满足任一即做，不是每次改代码都跑）：story 有非空业务规则表 / 字段约束表（`R<n>`）或状态机；涉及金额/计费/权限/审批流转；样例能表达为「输入 + 期望」的机器可核对对。纯 UI 布局/视觉走查、文档/配置/基建、无业务规则的 CRUD 透传不触发。
+
+最低门槛：
+
+- 测试按 `AC_EXAMPLES_FILE` 表驱动；样例与 runner 作为版本化测试资产（`tests/ac_examples/`），不散落魔法值；变异作业独立于默认测试套件，可进 CI（PR 受影响 + 夜间全量，manifest 走 cache）。
+- 变异只改样例单元格（布尔/整数/浮点/日期/时长/列表/字符串抖动），一次一格；runner 退出码 0 = 通过、1 = 失败、其他 = 基础设施错误。
+- `PASS`：全部执行变异 killed 且无 error；`survived` 说明断言弱或测试没消费样例，返工补断言；`error` 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS。
+- 差分复用：examples 内容哈希 + 测试实现哈希；默认 hard 级，单 story ≤50 个变异，只跑受影响用例。
+- 执行器：`nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `agile-dev` 的 `references/ac-example-mutation.md`。
+- 不替代 Gate4/Gate5，也不替代源码质量度量（CRAP/变异/DRY 归 `autotest:quality-metrics`）。
+
 ## 默认改动后的最小验证集
 
 - 纯后端：Gate0（pre-commit 自动）→ Gate1（Java `mvn compile` / Python `ruff + mypy`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（受影响单测：Java `mvn -pl ... -Dtest=... test` / Python `pytest <受影响路径>`；全量只在触发条件命中时）
@@ -62,4 +75,5 @@
 - 跨端 / 接口变更：补 Gate4（pytest 受影响 marker/用例）
 - 全量构建与全量测试属交付基线/发版/CI，不在每批内环与每次返工跑
 - 命中性能触发条件：补 Gate5（按验证面：k6 负载 / Java JMH / Python profiling / 前端 Lighthouse CI / DB EXPLAIN，目标或基线 + 三要素证据）
+- 命中 AC 样例变异触发条件：补 Gate6（`ac-examples.json` 表驱动 + runner，`nexusops-rules autotest ac-mutation` 全 killed 且无 error 才算过；survived 返工补断言）
 - 改项目 base（若有）：先 `install` base，再验依赖它的服务

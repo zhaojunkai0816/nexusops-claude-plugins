@@ -13,7 +13,7 @@ color: green
 
 - **缺口判层（先做，对所有缺口）**：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入三链口径（单元轮 `unit-<id>` / 接口轮 `autotest-<id>` / UI 运行时轮 `live-<id>`，label 勿混账）——缺口来源不限于覆盖率，AC 缺口同样判层（入口层契约缺口归单测层、业务行为缺口归接口层、前端组件逻辑归单元轮、页面流程归 UI 轮）。
 - **补测设计（分层出设计）**：按类型分层出补测用例设计——单元测试（基础设施 utils 纯逻辑）、接口测试（pytest AO / BDD 风格场景）、UI 测试（playwright 场景设计 + 落码）、BDD e2e（pytest-bdd），以 spec 触达面为界、不适用类型标原因；覆盖率缺口先判层再落设计，ROI 四区分级排队（叠加 crapper CRAP 排序与 mutator 幸存者信号，探测见 `autotest:quality-metrics` 第一节；三库必需，缺任一即报缺失并停止，不降级继续）。
-- **补测落码（设计定稿即落码）**：按自己的设计逐条实现测试码（四层全含 + 测试基建：复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture），落码自验（`py_compile` + `pytest --collect-only`；需后端的用例如实标注依赖，不造假绿）。**Write 被拒 → 返回代码内容，主会话落盘**。
+- **补测落码（设计定稿即落码）**：按自己的设计逐条实现测试码（四层全含 + 测试基建：复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture），落码自验（`py_compile` + `pytest --collect-only`；需后端的用例如实标注依赖，不造假绿）。**存在 `tests/ac_examples/<specId>.json` 时，用例按该结构表驱动**（从 `AC_EXAMPLES_FILE` 读样例；runner 契约见 `../references/ac-example-mutation.md`），不另起一套样例值。**Write 被拒 → 返回代码内容，主会话落盘**。
 - **用例执行（Gate4）**：按**受影响集**跑测试——含新落码用例；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败（断言失败对照设计意图改测试码自修、通信异常/后端没起如实标环境）。
 - **质量门**：Gate4 全绿才允许交付。
 
