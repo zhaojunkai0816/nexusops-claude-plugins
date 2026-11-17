@@ -1,12 +1,12 @@
 ---
 name: junit
-description: 给后端 Java 写 JUnit5 单元测试。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。不要用于：覆盖率统计（查 jacoco:jacoco）、覆盖率补测闭环与测试分层边界（查 autotest:autotest-loop）、TDD 流程纪律（查 tdd:tdd-method）、接口/E2E 测试（查 autotest:pytest-api-autotest / autotest:playwright-ui-autotest）；web 控制器单测的边界与 infra 仓储集成测试归属，查 autotest:autotest-loop 的 testing-layer-boundaries，不在本 skill。
+description: 给后端 Java 写 JUnit（Jupiter）单元测试（Boot 4.1 默认 JUnit 6）。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit6/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。不要用于：覆盖率统计（查 jacoco:jacoco）、覆盖率补测闭环与测试分层边界（查 autotest:autotest-loop）、TDD 流程纪律（查 tdd:tdd-method）、接口/E2E 测试（查 autotest:pytest-api-autotest / autotest:playwright-ui-autotest）；web 控制器单测的边界与 infra 仓储集成测试归属，查 autotest:autotest-loop 的 testing-layer-boundaries，不在本 skill。
 user-invocable: false
 paths:
   - "**/*.java"
 ---
 
-# junit -- JUnit5 单元测试写法
+# junit -- JUnit（Jupiter）单元测试写法
 
 ## 这个 skill 解决什么
 
@@ -16,12 +16,18 @@ paths:
 
 | 组件 | 用什么 | 备注 |
 | --- | --- | --- |
-| 测试框架 | **JUnit 5 (Jupiter)** | `org.junit.jupiter.api.Test` 等，经 `spring-boot-starter-test` 引入 |
-| Mock | **Mockito 5** + `MockitoExtension` | `@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` |
-| 断言 | **AssertJ**（服务测试）+ JUnit5 assertions（工具测试） | `assertThat(...)` 链式，可读性优于 `assertEquals` |
-| 测试 JVM | **与编译目标同款（基线 21）** | 见下「Mockito JDK 兼容」——测试 JVM 高于 Mockito 适配版本时 mock 普通类会失败 |
+| 测试框架 | **JUnit Jupiter 6**（Boot 4.1 BOM 管 6.0.3） | `org.junit.jupiter.api.Test` 等，经 `spring-boot-starter-test` 引入；包名与 5.x 相同，5.x 测试源码直接可用；JUnit 6 基线 Java 17 |
+| Mock | **Mockito 5.23** + `MockitoExtension` | Boot 4.1 BOM 管版本；`@ExtendWith(MockitoExtension.class)` + `@Mock` / `@InjectMocks` |
+| 断言 | **AssertJ 3.27**（服务测试）+ Jupiter assertions（工具测试） | `assertThat(...)` 链式，可读性优于 `assertEquals` |
+| 测试 JVM | **与编译目标同款（基线 25）** | 见下「Mockito JDK 兼容」——测试 JVM 高于 Mockito 适配版本时 mock 普通类会失败 |
 
-> ⚠️ 若项目父 pom 残留 `junit.version` 4.x 死配置（历史模板，无依赖引用），**永远引 JUnit 5**，不要 `import org.junit.Test`（那是 4）。
+> ⚠️ 若项目父 pom 残留 `junit.version` 4.x 死配置（历史模板，无依赖引用），**永远引 JUnit Jupiter**，不要 `import org.junit.Test`（那是 4）。JUnit / Mockito / AssertJ 版本交给 Boot BOM（`junit-jupiter.version`），子模块不钉版。
+
+## JUnit 6 要点（从 5.x 升上来无写法变化）
+
+- `org.junit.jupiter.api.*` 包名与 `@Test` / `@Nested` / `@DisplayName` / `@ExtendWith` 均与 5.x 一致——本 skill 的写法在 6.x 直接可用。
+- JUnit 6 要求 Java 17+（项目基线 Java 25）；Boot 4.1 的 `spring-boot-starter-test` 带 Jupiter 6，Boot 3 存量项目带 5.x，两者源码级兼容。
+- 新代码只用 Jupiter；Vintage 引擎只用于执行存量 JUnit 4 用例，不是新测试的选项。
 
 ## 范围：测什么 / 不测什么
 
@@ -93,9 +99,9 @@ class TagDomainServiceImplTest {
 }
 ```
 
-## 范式二：纯工具测试（base-core，JUnit5 断言 + 边界铺满）
+## 范式二：纯工具测试（base-core，JUnit Jupiter 断言 + 边界铺满）
 
-不 mock、不 Spring，JUnit5 原生 `assertTrue`/`assertFalse` 直写；一个方法一个 `@Test`，不必 `@Nested`。要点是**边界铺满**——null / 空串 / 空白 / 正常 / 含空白各一态（例：`isBlank` 测 `null`、`""`、`" "`、`"\t\n\r "`、`"abc"` 五态）。
+不 mock、不 Spring，JUnit Jupiter 原生 `assertTrue`/`assertFalse` 直写；一个方法一个 `@Test`，不必 `@Nested`。要点是**边界铺满**——null / 空串 / 空白 / 正常 / 含空白各一态（例：`isBlank` 测 `null`、`""`、`" "`、`"\t\n\r "`、`"abc"` 五态）。
 
 ## 范式三：契约回归（独立算期望值）
 
@@ -133,10 +139,10 @@ Mockito 的 inline mock maker（byte-buddy）**在高版本 JDK 上 mock 普通�
 
 ### 兜底解法：切到与编译目标一致的 JDK 跑测试（治标）
 
-若被 mock 的依赖暂时是具体类无法改接口，跑测试前显式切到与编译目标一致的 JDK（基线 21）：
+若被 mock 的依赖暂时是具体类无法改接口，跑测试前显式切到与编译目标一致的 JDK（基线 25）：
 
 ```bash
-export JAVA_HOME=<JDK21 路径>   # mvn -v 确认与项目 <java.version> 同款
+export JAVA_HOME=<JDK25 路径>   # mvn -v 确认与项目 <java.version> 同款
 mvn -q -Dtest=<TestClass> test
 ```
 
@@ -157,7 +163,7 @@ mvn -q -Dtest=<TestClass> test
 - [ ] AssertJ 断言；异常用 `assertThatThrownBy` + `isInstanceOf(项目业务异常类.class)`。
 - [ ] 异常路径 `verify(repo, never())` 验证不落库。
 - [ ] 只 stub 用到的（严格模式）；值对象用 builder 造真实对象，不 mock。
-- [ ] 引的是 `org.junit.jupiter.api.Test`（JUnit 5），**不是** `org.junit.Test`（4）。
+- [ ] 引的是 `org.junit.jupiter.api.Test`（JUnit Jupiter 6），**不是** `org.junit.Test`（4）。
 - [ ] 被 mock 的依赖是接口（DDD port），非具体类——规避 mock 工具与测试 JVM 版本耦合；若暂为具体类，跑测试前切到与编译目标一致的 JDK。
 
 ## 相关

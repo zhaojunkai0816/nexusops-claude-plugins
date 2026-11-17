@@ -1,12 +1,12 @@
 ---
 name: tdd-method
-description: 测试驱动开发方法论：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（没有失败测试就不写生产代码）+ 写好测试两原则（命名能抓的 bug、测真东西）+ 反合理化清单 + 修 bug 必先复现。当用户要「TDD、测试驱动、先写测试、red green refactor、红绿重构、给新功能加测试、修 bug 写测试、遗留代码补测试、重构前补测试、单元测试怎么驱动开发」，或提到 TDD、test-first、先测后码、watch it fail、最小实现、看测试失败、后补测试、Test-First vs Code-First 时使用。按脆弱度分层：核心逻辑/算法必 test-first，胶水/CRUD/接口/UI 可 code-first（后补测试要过变异检查）。纯方法论、与语言无关；具体测试写法（JUnit5/pytest/Playwright）查对应插件。不要用于：具体测试写法（查对应插件 java:junit / autotest:pytest-unit-test / autotest:playwright-ui-autotest）、纯覆盖率统计、代码审查、非测试相关任务。
+description: 测试驱动开发方法论：红-绿-重构循环（先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构）+ 铁律（没有失败测试就不写生产代码）+ 写好测试两原则（命名能抓的 bug、测真东西）+ 反合理化清单 + 修 bug 必先复现。当用户要「TDD、测试驱动、先写测试、red green refactor、红绿重构、给新功能加测试、修 bug 写测试、遗留代码补测试、重构前补测试、单元测试怎么驱动开发」，或提到 TDD、test-first、先测后码、watch it fail、最小实现、看测试失败、后补测试、Test-First vs Code-First 时使用。按脆弱度分层：核心逻辑/算法必 test-first，胶水/CRUD/接口/UI 可 code-first（后补测试要过变异检查）。纯方法论、与语言无关；具体测试写法（JUnit Jupiter/pytest/Playwright）查对应插件。不要用于：具体测试写法（查对应插件 java:junit / autotest:pytest-unit-test / autotest:playwright-ui-autotest）、纯覆盖率统计、代码审查、非测试相关任务。
 user-invocable: false
 ---
 
 # tdd-method —— 测试驱动开发方法论
 
-本 skill 给 TDD 的通用方法论：红-绿-重构循环 + 铁律 + 写好测试的原则 + 反合理化纪律。**与语言/框架无关**——具体测试怎么写（JUnit5 用 `@Nested`、pytest 用 `assert`/`raises`、Playwright 用 web-first 断言）由对应插件给，本 skill 不重复。项目特化（测什么/不测什么、分层）也由对应插件与 agent 运行时 Grep 项目现状决定，本 skill 只管"怎么驱动"。
+本 skill 给 TDD 的通用方法论：红-绿-重构循环 + 铁律 + 写好测试的原则 + 反合理化纪律。**与语言/框架无关**——具体测试怎么写（JUnit（Jupiter）用 `@Nested`、pytest 用 `assert`/`raises`、Playwright 用 web-first 断言）由对应插件给，本 skill 不重复。项目特化（测什么/不测什么、分层）也由对应插件与 agent 运行时 Grep 项目现状决定，本 skill 只管"怎么驱动"。
 
 核心原则：**先写测试，看它失败，再写最小实现让它通过。** 没看过测试失败，就不知道它测的是不是对的东西。
 

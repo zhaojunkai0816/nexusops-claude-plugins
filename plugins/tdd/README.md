@@ -20,7 +20,7 @@ TDD（测试驱动开发）方法论原子 skill。借鉴 Superpowers 的 test-d
 
 本 skill 只管"怎么用测试驱动开发"。具体测试写法由对应插件给：
 
-- Java JUnit5 单测 → `java:junit`
+- Java JUnit（Jupiter）单测 → `java:junit`
 - pytest 基础设施单测 → `autotest:pytest-unit-test`
 - Playwright UI 测试 → `autotest:playwright-ui-autotest`
 - 覆盖率 → `jacoco` / `pytest-cov`

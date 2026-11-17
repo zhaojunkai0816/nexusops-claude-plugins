@@ -37,7 +37,7 @@ color: green
 - `autotest:pytest-bdd`（按需，涉多请求业务流程/BDD e2e）—— Gherkin 场景 + 适用边界 + step_defs 薄胶水；先过适用边界再定 BDD 形态（负向越权/断言密集场景 pytest 编排更直接，不硬上 BDD）。
 - `autotest:pytest-unit-test`（按需，涉基础设施单测层）—— utils 纯逻辑：顶层 `unit_tests/` 不触发 session fixture、suite/sub_suite 分层、契约回归独立算期望、pytest-cov 只对单测开。
 - `python:python-testing`（按需，涉 Python 后端服务测试）—— FastAPI 服务端测试写法：fixture 分层、TestClient/httpx、`dependency_overrides`、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例与契约测试（与 AO 四层接口自动化分工：AO 管接口自动化体系，本 skill 管服务内部单元/集成写法）。
-- `java:junit`（按需，涉 Java 单测层）—— JUnit5/Mockito/AssertJ。
+- `java:junit`（按需，涉 Java 单测层）—— JUnit（Jupiter 6）/Mockito/AssertJ。
 - `product-design:product-design-method`（按需）—— cases-e2e.md 判例四：客观报缺口边界——全覆盖不造、有缺口不瞒，缺口处置对照。
 
 **加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest` + `autotest:quality-metrics`（补测模式三件套）；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉前端单元/组件层载 frontend-unit-test、涉 BDD 载 pytest-bdd、涉后端单测层载 pytest-unit-test / java:junit / python:python-testing），不一次性全载。

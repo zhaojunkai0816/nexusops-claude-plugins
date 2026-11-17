@@ -33,10 +33,10 @@
 - ✅ GET 对象绑定：方法参数标 `@Valid`（`page(@Valid XxxQueryRequest req)`），触发 `BindException` → 400 + 10001；POST `@RequestBody`：方法参数标 `@Valid`/`@Validated`，触发 `MethodArgumentNotValidException`
 - **为什么**：类级 `@Validated` 会让该类所有方法的 `@RequestParam`/`@PathVariable` 都走 `ConstraintViolationException`，范围误伤、语义错位（GET 对象绑定的字段级校验应走 `BindException` 带字段错误 map）。项目惯例：校验一律在**方法参数级**标 `@Valid`（`@RequestBody` 可叠 `@Validated`），项目的全局异常处理器（按项目实际类名，如 `GlobalExceptionHandler`）已处理 `BindException`（GET 绑定）与 `MethodArgumentNotValidException`（POST body），统一返业务错误码 + 字段错误（错误码按项目实际）。
 
-### junit4 死配置，实际用 JUnit 5
+### junit4 死配置，实际用 JUnit Jupiter
 - ❌ `import org.junit.Test;` / `import org.junit.runner.RunWith;`（JUnit 4，受父 pom 里 junit4 版本属性死配置误导，按项目实际）
-- ✅ `import org.junit.jupiter.api.Test;` / `@ExtendWith(MockitoExtension.class)`（JUnit 5 Jupiter，经 `spring-boot-starter-test` 引入）
-- **为什么**：Spring Boot 3 的 `spring-boot-starter-test` 默认带 JUnit 5；pom 那个 junit4 版本属性是模板残留、无依赖引用。引 junit4 的 `@Test` 默认不被 surefire 执行（需加 vintage-engine 才识别）。单测写法见 `java:junit`（JUnit5 写法原子 skill）。
+- ✅ `import org.junit.jupiter.api.Test;` / `@ExtendWith(MockitoExtension.class)`（JUnit Jupiter，经 `spring-boot-starter-test` 引入）
+- **为什么**：Boot 4.1 的 `spring-boot-starter-test` 默认带 JUnit Jupiter 6（BOM 管 `junit-jupiter.version` 6.0.3）；Boot 3 存量项目带 5.x，两者包名与写法一致。pom 那个 junit4 版本属性是模板残留、无依赖引用。引 junit4 的 `@Test` 默认不被 surefire 执行（需加 vintage-engine 才识别）。单测写法见 `java:junit`（JUnit Jupiter 写法原子 skill）。
 
 ### 禁手写防御性校验，用项目自定义校验注解（若有）
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证；Controller/Service 里手写 `if (!Arrays.asList(0,1,2).contains(gender))` 校验枚举；散落各处手写密码强度正则
@@ -193,7 +193,7 @@
 
 - [ ] `import` 全 `jakarta.*` 非 `javax.*`（Spring Boot 3/4）。
 - [ ] 校验在**方法参数级**标 `@Valid`，未在类上标 `@Validated`；枚举入参标了项目自定义注解（如 `@EnumValue`），未手写。
-- [ ] 单测引 `org.junit.jupiter`（JUnit 5），未引 junit4 的 `org.junit.Test`。
+- [ ] 单测引 `org.junit.jupiter`（JUnit Jupiter 6），未引 junit4 的 `org.junit.Test`。
 - [ ] 未用 `saveOrUpdate`，create / update 拆开；清空字段用 `lambdaUpdate().set(字段, null)`，未靠 `updateById` + setField(null)；XML 加密列显式带 typeHandler。
 - [ ] 枚举带 code + label，未存 `name()`。
 - [ ] javadoc 多行（`/**` `*/` 各占一行），无单行 `/** */`、无行尾 `//`。
