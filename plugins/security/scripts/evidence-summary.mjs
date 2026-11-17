@@ -36,6 +36,11 @@ function isSeparator(cells) {
   return cells.every((cell) => /^:?-{3,}:?$/.test(cell))
 }
 
+/**
+ * 解析 <workspace>/EVIDENCE.md 证据台账：统计四级证据数量并逐条校验等级/来源/原始引用。
+ * @param {string} workspace - 证据台账所在工作区目录（内含 EVIDENCE.md）。
+ * @returns {object} 汇总结果：ok/counts/rows/issues/blocking_issue_count/exit_code。
+ */
 export function summarize(workspace) {
   const file = join(workspace, 'EVIDENCE.md')
   if (!existsSync(file)) {
@@ -102,6 +107,11 @@ export function summarize(workspace) {
   }
 }
 
+/**
+ * 汇总结果渲染为人读文本（含分级统计与问题处理指引）。
+ * @param {object} summary - summarize() 返回的汇总对象。
+ * @returns {string} 终端可读报告文本。
+ */
 export function renderHuman(summary) {
   if (!summary.ok) return summary.error
   const lines = [
@@ -123,6 +133,11 @@ export function renderHuman(summary) {
   return lines.join('\n')
 }
 
+/**
+ * 解析命令行参数（首个非选项参数为 workspace）。
+ * @param {string[]} [argv] - 参数列表（缺省取 process.argv.slice(2) 由调用方传入）。
+ * @returns {object} 选项对象：workspace/strict/json/help。
+ */
 export function parseArgs(argv = []) {
   const options = { workspace: '', strict: false, json: false, help: false }
   for (const arg of argv) {

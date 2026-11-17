@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# commit-msg —— 拦 commit message 的 AI 署名 trailer（G17）。
+# 规则实现（身份关键词清单唯一维护点）在 nexusops-rules CLI：
+#   commit --message-file <file> --fix —— 先剥自动注入的 Co-Authored-By，再拦残留署名。
+# 红线：本仓门禁是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
+# 装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）。
+set -uo pipefail
+
+die() {
+  echo "✖ $*" >&2
+  exit 1
+}
+
+msg_file="${1:?用法: commit-msg <commit-msg 文件>}"
+bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+command -v "$bin" >/dev/null 2>&1 ||
+  die "nexusops-rules CLI 未安装，AI 署名检查无法执行——必须先装：npm install -g nexusops-rules-cli（或设 NEXUSOPS_RULES_BIN），见 PREREQUISITES.md"
+exec "$bin" commit --message-file "$msg_file" --fix

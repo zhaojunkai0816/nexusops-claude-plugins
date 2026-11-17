@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# pre-commit —— 本仓提交门禁（经 core.hooksPath=.githooks 挂载）。
+#
+# 两道检查：① nexusops-rules commit（凭据 G01–G12 + 提交纪律 G13–G16，扫暂存区）
+# ② repo-lint.py（R1–R17 仓库自检红线，含过程产物 R15 / hooks 死挂 R16 / hook-log 漂移 R17；
+#   .mjs 注释/格式机检归 L2 工具链 eslint+prettier，装配登记 .claude/todo）。
+# 红线：本仓门禁是硬门——工具缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
+# 装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）。
+set -uo pipefail
+
+die() {
+  echo "✖ $*" >&2
+  exit 1
+}
+
+bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+command -v "$bin" >/dev/null 2>&1 ||
+  die "nexusops-rules CLI 未安装，提交门禁无法执行——必须先装：npm install -g nexusops-rules-cli（或设 NEXUSOPS_RULES_BIN 指向可执行文件），见 PREREQUISITES.md"
+"$bin" commit || exit 1
+
+root="$(git rev-parse --show-toplevel)"
+py=""
+for cand in python3 python py; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+    py="$cand"
+    break
+  fi
+done
+[ -n "$py" ] ||
+  die "python 未安装，repo-lint 无法执行——必须先装 Python 3.11+（python3 / python / py 任一可用），见 PREREQUISITES.md"
+"$py" "$root/scripts/repo-lint.py" || exit 1

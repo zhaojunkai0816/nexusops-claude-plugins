@@ -16,7 +16,12 @@ const MASK_STR = /'[^']*'|"[^"]*"/g
 const MASK_PATH = /(?<![\w])[.~]?[\w.-]*(?:\/[\w.-]+)+\/?|(?:[\w-]+\.[A-Za-z0-9]{1,5})\b/g
 const MASK_NUM = /\b\d+(?:\.\d+)?\b/g
 
-/** 归一化文本（hex/host/引号串/路径/数字折叠为占位符 + 空白压缩），cap 截断防日志膨胀。 */
+/**
+ * 归一化文本（hex/host/引号串/路径/数字折叠为占位符 + 空白压缩），cap 截断防日志膨胀。
+ * @param {string|undefined} text - 待归一化原文（nullish 按空串处理）。
+ * @param {number} [cap=500] - 截断上限（字符数）。
+ * @returns {string} 归一化后文本，超 cap 截断尾加省略号。
+ */
 export function mask(text, cap = 500) {
   let t = String(text ?? '')
   t = t.replace(MASK_HEX, '<id>').replace(MASK_HOST, '<host>').replace(MASK_STR, '<s>')
@@ -25,7 +30,11 @@ export function mask(text, cap = 500) {
   return t.length > cap ? `${t.slice(0, cap)}…` : t
 }
 
-/** hook 执行根目录：payload cwd > 两宿主注入变量 > 当前目录（与各适配器 cwdOf() 同链）。 */
+/**
+ * hook 执行根目录：payload cwd > 两宿主注入变量 > 当前目录（与各适配器 cwdOf() 同链）。
+ * @param {object} payload - hook stdin JSON（Claude Code / ZCode 同形）。
+ * @returns {string} 项目根绝对路径。
+ */
 export function rootDirOf(payload) {
   return (
     payload?.cwd ||
@@ -35,7 +44,11 @@ export function rootDirOf(payload) {
   )
 }
 
-/** 日志根：GUARDIAN_LOG_DIR 覆盖（测试 hermetic / 用户重定向）> 项目根 .claude/logs/hook。 */
+/**
+ * 日志根：GUARDIAN_LOG_DIR 覆盖（测试 hermetic / 用户重定向）> 项目根 .claude/logs/hook。
+ * @param {string} rootDir - hook 执行根目录（rootDirOf() 结果）。
+ * @returns {string} 日志目录绝对路径。
+ */
 export function resolveLogDir(rootDir) {
   const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
   return override || join(rootDir, '.claude', 'logs', 'hook')
@@ -70,13 +83,24 @@ function appendJsonl(dir, name, obj) {
   }
 }
 
-/** 运行流水一行（调用方给 plugin/hook/event/... 摘要字段；禁止塞全文输出）。 */
+/**
+ * 运行流水一行（调用方给 plugin/hook/event/... 摘要字段；禁止塞全文输出）。
+ * @param {string} rootDir - hook 执行根目录。
+ * @param {object} entry - 摘要字段对象（逐字段原样落 JSONL）。
+ * @returns {void}
+ */
 export function logEvent(rootDir, entry) {
   if (!logEnabled()) return
   appendJsonl(resolveLogDir(rootDir), 'hooks.jsonl', entry)
 }
 
-/** 异常留痕一行（fail-open 吞掉的异常在此留痕；测试以 errors.jsonl 增量为元检查目标）。 */
+/**
+ * 异常留痕一行（fail-open 吞掉的异常在此留痕；测试以 errors.jsonl 增量为元检查目标）。
+ * @param {string} rootDir - hook 执行根目录。
+ * @param {string} where - 异常发生位置标识（适配器/函数名）。
+ * @param {Error|string} err - 异常对象或文本（落盘前过 mask）。
+ * @returns {void}
+ */
 export function logError(rootDir, where, err) {
   if (!logEnabled()) return
   appendJsonl(resolveLogDir(rootDir), 'errors.jsonl', {
@@ -85,7 +109,11 @@ export function logError(rootDir, where, err) {
   })
 }
 
-/** 原子读 JSON（不存在/损坏返回 null，调用方自兜底）。 */
+/**
+ * 原子读 JSON（不存在/损坏返回 null，调用方自兜底）。
+ * @param {string} file - JSON 文件路径。
+ * @returns {object|null} 解析结果；文件缺失或损坏返回 null。
+ */
 export function readJsonAtomic(file) {
   try {
     return JSON.parse(readFileSync(file, 'utf8'))
@@ -94,7 +122,12 @@ export function readJsonAtomic(file) {
   }
 }
 
-/** 原子写 JSON（tmp + rename，防并行 hook 写出半个文件）。失败静默。 */
+/**
+ * 原子写 JSON（tmp + rename，防并行 hook 写出半个文件）。失败静默。
+ * @param {string} file - 目标文件路径。
+ * @param {object} obj - 可 JSON 序列化对象。
+ * @returns {boolean} 写成功 true；任何失败 false。
+ */
 export function writeJsonAtomic(file, obj) {
   try {
     mkdirSync(join(file, '..'), { recursive: true })

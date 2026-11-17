@@ -48,6 +48,11 @@ plugins/*/evals/results/
 # 裁定见 docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md)
 .claude/logs/
 
+# AI 会话过程产物(任务清单/计划;G14 禁入库;文件名 YYYYMMDD-<slug>.md,repo-lint R15;
+# 裁定见 docs/decisions/adr-20261117-repo-process-artifacts-untrack-and-self-gates.md)
+.claude/todo/
+.claude/plans/
+
 # CRG post-commit 机器本地符号链接(指 .git/hooks/,机器相关不入库;
 # 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)
 .githooks/post-commit

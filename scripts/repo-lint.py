@@ -14,6 +14,12 @@ B 红线（确定性，机器可判，命中 exit 1）：
   R11 「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
   R13 living 文档墓碑句：标题/正文「（原 X）」原名注记与「原插件已删除」演进史宣告
       （B，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 W 自查——外部世界弃用知识豁免）
+  R15 过程产物：.claude/todo|.claude/plans 文件名须 YYYYMMDD-<kebab-slug>.md；且禁止入库
+      （git ls-files 非空即红——G14 只扫暂存区，本条补存量 tracked 盲区）
+  R16 git hooks 活性：.githooks/pre-commit|commit-msg 必须在库（随 clone 分发）；core.hooksPath
+      已设则必须指向含二者的目录（死挂即红——门禁静默失效形态）；未设挂载进 W 提示装机
+  R17 hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（七份装机复制件防漂移；
+      .mjs 注释/格式机检归 L2 工具链 eslint+prettier，本脚本不做正则投影）
 
 W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
   R8  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述（反模式十八；领域术语/流程选项文案误报见 ALLOW）
@@ -36,6 +42,7 @@ W 提醒（启发式，误报用 ALLOW 收口，只提示 exit 0）：
 import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -146,6 +153,13 @@ VENDOR_DOC_PREFIXES = (
 
 CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
+# R15 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令（G14 只扫暂存区，此处补存量）
+PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
+
+# R17 hook-log 装机复制件：canonical 在 guardian（文件头声明），其余插件逐字一致
+HOOK_LOG_REL = os.path.join("hooks", "lib", "hook-log.mjs")
+HOOK_LOG_CANONICAL = "guardian"
+
 
 def cn_number(token):
     if token.isdigit():
@@ -172,6 +186,9 @@ RULE_LABELS = {
     "R12": "隐藏 skill 装配孤岛",
     "R13": "墓碑句",
     "R14": "只读约束未落工具层",
+    "R15": "过程产物文件名/入库",
+    "R16": "git hooks 死挂",
+    "R17": "hook-log 复制件漂移",
 }
 
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
@@ -689,6 +706,72 @@ def check_r14_agent_tool_decl(plugins):
                 )
 
 
+def check_r15_process_dirs():
+    """过程产物：.claude/todo|.claude/plans 文件名约定 + 入库禁令（tracked 即红，G14 补存量盲区）。"""
+    for rel_dir in (".claude/todo", ".claude/plans"):
+        full_dir = os.path.join(ROOT, rel_dir)
+        if not os.path.isdir(full_dir):
+            continue
+        for name in sorted(os.listdir(full_dir)):
+            if name.endswith(".md") and not PROCESS_FILE_NAME.match(name):
+                problems.append(
+                    ("R15", f"{rel_dir}/{name} 文件名不合约定（须 YYYYMMDD-<kebab-slug>.md）——git mv 补日期前缀")
+                )
+    try:
+        tracked = subprocess.run(
+            ["git", "ls-files", ".claude/todo", ".claude/plans"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if tracked.returncode == 0 and tracked.stdout.strip():
+            for line in tracked.stdout.strip().splitlines():
+                problems.append(("R15", f"{line} 过程产物被 git 跟踪（G14 禁入库）——git rm --cached + .gitignore 排除"))
+    except (OSError, subprocess.TimeoutExpired):
+        warnings.append(("R15", "git ls-files 执行失败，过程产物入库检查本轮跳过"))
+
+
+def check_r16_git_hooks():
+    """git hooks 活性：门禁脚本必须在库；hooksPath 已设必须指向含门禁的目录（死挂即红）。"""
+    for name in ("pre-commit", "commit-msg"):
+        if not os.path.isfile(os.path.join(ROOT, ".githooks", name)):
+            problems.append(("R16", f".githooks/{name} 缺失——本仓提交硬门（G01–G17 + repo-lint）依赖它，须随仓库分发"))
+    try:
+        cfg = subprocess.run(["git", "config", "core.hooksPath"], cwd=ROOT, capture_output=True, text=True, timeout=10)
+        hooks_path = cfg.stdout.strip() if cfg.returncode == 0 else ""
+    except (OSError, subprocess.TimeoutExpired):
+        hooks_path = ""
+    if hooks_path:
+        resolved = hooks_path if os.path.isabs(hooks_path) else os.path.join(ROOT, hooks_path)
+        for name in ("pre-commit", "commit-msg"):
+            if not os.path.isfile(os.path.join(resolved, name)):
+                problems.append(
+                    ("R16", f"core.hooksPath={hooks_path} 指向目录缺 {name}——hooks 死挂（门禁静默失效形态），修 hooksPath 或补脚本")
+                )
+    else:
+        warnings.append(("R16", "core.hooksPath 未设——本仓提交门禁未挂载；装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）"))
+
+
+def check_r17_hook_log_sync(plugins):
+    """hook-log.mjs 装机复制件 ↔ guardian canonical 逐字一致（防改一处漂六处）。"""
+    canonical = os.path.join(PLUGINS, HOOK_LOG_CANONICAL, HOOK_LOG_REL)
+    if not os.path.isfile(canonical):
+        problems.append(("R17", f"[{HOOK_LOG_CANONICAL}] canonical {HOOK_LOG_REL} 缺失"))
+        return
+    with open(canonical, "rb") as fh:
+        canonical_bytes = fh.read()
+    for plugin in plugins:
+        if plugin == HOOK_LOG_CANONICAL:
+            continue
+        path = os.path.join(PLUGINS, plugin, HOOK_LOG_REL)
+        if not os.path.isfile(path):
+            continue  # 未采用本库的插件不适用
+        with open(path, "rb") as fh:
+            if fh.read() != canonical_bytes:
+                problems.append(("R17", f"[{plugin}] {HOOK_LOG_REL} 与 guardian canonical 不一致——cp 同步（canonical 见文件头声明）"))
+
+
 def main():
     plugins = plugin_dirs()
     check_r1_readme_sync(plugins)
@@ -702,6 +785,9 @@ def main():
     check_r12_skill_wiring(plugins)
     check_r13_tombstones(plugins)
     check_r14_agent_tool_decl(plugins)
+    check_r15_process_dirs()
+    check_r16_git_hooks()
+    check_r17_hook_log_sync(plugins)
 
     if warnings:
         print(f"⚠️  W 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
