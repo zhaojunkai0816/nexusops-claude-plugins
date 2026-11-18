@@ -148,6 +148,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——`repo-*` 规则组机器判定本仓红线。
   - 结构类：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」。
   - 引用与产物类：「反模式 N」引用编号一致（`repo-antipattern-reference`）/ 过程产物文件名与入库（`repo-process-artifact`）/ git hooks 死挂（`repo-git-hooks-active`）/ hook-log 七份复制件 ↔ guardian canonical 逐字一致（`repo-hook-log-sync`）/ 本地 `插件:组件名` 引用目标存在（`repo-component-reference-target`，含连字符组件名）。
+  - 文档正文类：块 ≤300 字、标题不跳级不超 50 字、禁嵌套全角括号（`repo-prose-structure`，ERROR）/ command 正文禁跨入口矩阵（`repo-command-boundary-matrix`，ERROR）/ 小节体量、段落内联枚举、伪标题、列表深度（`repo-prose-layout`，WARN）。
   - WARN 档（`repo-uncertain-wording`、`repo-skill-bare-reference`、`repo-skill-reverse-reference`、`repo-skill-wiring-orphan`、hooksPath 未挂载）仅提示。
   - 收录插件内容禁改，文案类检查跳过。
 - **提交前扫凭据残留**：`nexusops-rules commit`（`security-credential-*` 凭据规则组兜底，暂存区 + 提交信息双面）——已由 `.githooks/pre-commit` 自动执行（工具缺失硬拦并给装机指引）。

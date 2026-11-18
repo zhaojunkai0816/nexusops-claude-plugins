@@ -94,7 +94,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - **列举 ≥2 项用列表**（步骤/优先级用有序列表）；条件分叉用缩进子项，禁嵌套全角括号；列表层级 ≤3。
 - **小节体量**：单个小节直属块 >20 拆子节；叶子小节 >150 行拆文件。子标题下的块不计入父节——容器节有子节不算超标。
 - 表格只做二维对照、单格 ≤1 句（同十七）；代码块标语言；站内文件用相对链接；加粗不充当标题。
-- 机检：`repo-prose-structure`（ERROR）/ `docs-prose-structure`（消费项目，设计见 ADR）；完整判例见 pitfalls 二十。
+- 机检：`repo-prose-structure` / `repo-command-boundary-matrix`（ERROR）、`repo-prose-layout`（WARN）；消费项目 `docs-prose-structure`（设计见 ADR）；完整判例见 pitfalls 二十。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
