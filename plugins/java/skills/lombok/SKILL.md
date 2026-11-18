@@ -20,7 +20,7 @@ paths:
 | 一堆 `getXxx()`/`setXxx()` | `@Getter` `@Setter`（或 `@Data`） | 类级生成全字段 |
 | 无参构造 `Xxx(){}` | `@NoArgsConstructor` | |
 | 全参构造 `Xxx(所有字段){}` | `@AllArgsConstructor` | |
-| final 字段 / `@NonNull` 字段构造 | `@RequiredArgsConstructor` | **构造注入首选** |
+| final 字段 / `@NonNull` 字段构造 | `@RequiredArgsConstructor` | **依赖注入规定写法**（构造器注入） |
 | `equals`/`hashCode`/`toString` | `@Data`（或 `@EqualsAndHashCode` + `@ToString`） | |
 | 链式 `new Xxx().setA(1).setB(2)` | `@Accessors(chain=true)` 或 `@Builder` | |
 | builder 模式手写 `XxxBuilder` | `@Builder` | |
@@ -36,7 +36,7 @@ paths:
 | --- | --- | --- |
 | 可变 DTO/VO/领域 Entity（纯 Java、无 ORM 懒加载） | `@Data` | 不想全暴露 setter → `@Getter` + 字段级 `@Setter`；Hibernate `@Entity` 禁 `@Data`（坑二） |
 | 不可变值对象 / 查询结果快照 | `@Value` | `@Data` 的不可变版（全 final 只读）；或 `@Builder` + 全 final |
-| Spring 构造注入（**首选注入方式**） | `@RequiredArgsConstructor` | 只 final/`@NonNull` 字段进构造；单构造器 Spring 自动注入**不用写 `@Autowired`**，多构造器才在主构造器标；**注入禁用 `@AllArgsConstructor`**（坑四） |
+| Spring 依赖注入（**一律构造器注入**） | `@RequiredArgsConstructor` | 只 final/`@NonNull` 字段进构造；单构造器 Spring 自动注入**不用写 `@Autowired`**，多构造器才在主构造器标；**注入禁用 `@AllArgsConstructor`**（坑四）；框架不支持构造注入的组件（Servlet Filter/Listener、Quartz Job、`@Configurable`）例外，字段注入须就地注释原因 |
 | 字段多 / 可选字段多 / 构造意图清晰 | `@Builder` | 必配 `@NoArgsConstructor`+`@AllArgsConstructor`（坑一）；`@Builder.Default` 不生效于无参构造路径（坑六） |
 | 日志 | `@Slf4j` | 直接 `log.info(...)`，别手写 `LoggerFactory.getLogger`（规范见 `java:java-logging`） |
 | 纯静态工具类 | `@UtilityClass` | 自动字段/方法 static + 私有构造禁实例化 |
@@ -101,7 +101,7 @@ public class AccountPo {
 
 `@AllArgsConstructor` 生成**所有字段**（含非依赖字段）的构造，做依赖注入时把无关字段也塞进构造，参数列表长、顺序脆弱、可空字段难处理。
 
-**正解**：依赖注入用 `@RequiredArgsConstructor`（只 final/`@NonNull` 进构造），**不用** `@AllArgsConstructor` 做注入。`@AllArgsConstructor` 留给值对象/`@Builder` 配套。
+**正解**：依赖注入一律构造器注入，用 `@RequiredArgsConstructor`（只 final/`@NonNull` 进构造），**不用** `@AllArgsConstructor` 做注入。`@AllArgsConstructor` 留给值对象/`@Builder` 配套。
 
 ### 坑五：`val`/`var` 滥用丢可读性
 
@@ -123,7 +123,7 @@ Lombok `val` 推断局部变量类型。简单场景省事，但**复杂泛型/�
 ## Checklist
 
 - [ ] 出现重复样板（getter/setter/构造/equals/toString/log）先想 Lombok，未手写。
-- [ ] 构造注入用 `@RequiredArgsConstructor`，未手写构造、未用 `@AllArgsConstructor` 注入。
+- [ ] 依赖注入一律构造器（`@RequiredArgsConstructor`），未手写构造、未用 `@AllArgsConstructor` 做注入、未字段注入（框架约束组件除外）。
 - [ ] `@Builder` 配了 `@NoArgsConstructor`+`@AllArgsConstructor`，反序列化/JPA newInstance 不会缺构造。
 - [ ] Hibernate `@Entity` 未用 `@Data`，equals/hashCode 按业务主键/id 手写。
 - [ ] 未用 `@SneakyThrows` 吞受检异常（除非确有理由并在调用处说明）。

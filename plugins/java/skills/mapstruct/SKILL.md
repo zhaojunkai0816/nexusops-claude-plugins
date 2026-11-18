@@ -20,7 +20,7 @@ paths:
 
 - Converter 是**跨层边界**的转换器，放边界所在层（web Converter 放 web，Po Converter 放 infra）。
 - domain 内部（Entity↔Entity）直接传引用，**不经 MapStruct**——只有跨层才转换。
-- `@Mapper(componentModel = "spring")` 注入 Spring 容器，用构造注入。
+- `@Mapper(componentModel = "spring")` 注入 Spring 容器，用构造器注入。
 
 ## 二、基础映射（同名字段自动）
 

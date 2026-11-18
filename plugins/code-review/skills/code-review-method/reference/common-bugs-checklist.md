@@ -131,7 +131,7 @@
 
 - [ ] POJO/DTO 手写样板（该用 `record`）
 - [ ] 传统 switch 漏 `break`（该用 switch 表达式）
-- [ ] 字段注入而非构造器注入
+- [ ] 依赖字段注入（`@Autowired` / `@Resource` / `@Inject`）而非构造器注入
 - [ ] JPA N+1（缺 `fetch join` 或 `@EntityGraph`）
 - [ ] JPA 实体的 `equals`/`hashCode` 用 ID 而非业务键
 - [ ] `Optional.get()` 不先 `isPresent()`
