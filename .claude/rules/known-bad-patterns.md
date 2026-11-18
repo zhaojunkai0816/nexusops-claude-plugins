@@ -2,7 +2,7 @@
 
 > **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行。它与 `plugin-development.md` 互补——后者讲结构硬约束，本文件讲内容反模式。
 > **完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）——写/改 skill·agent·插件文档，或要判断某条边界时，先 Read 对应章节。
-> **条目编号一~十八稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
+> **条目编号一~十九稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
 
 ## 一、通用方法论 skill 自包含（P0）
 
@@ -81,6 +81,10 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 ## 十八、插件内容只放执行事实，不放讨论（P0）
 
 无「暂缓 / 待定 / 待实测 / 预研 / EOL 讨论」等不确定表述；暂不升级只写当前 pin、不加注释；讨论与迁移路线落 `docs/topics/`，插件与 docs 不互相引用。
+
+## 十九、skill description 短、第三人称、正向触发在前（P0）
+
+官方口径：description 每轮都在上下文，`description` + `when_to_use` 合计 >1,536 字符会被截断。写法：第三人称（「本 skill 用于…当用户要…」），**关键用例/正向触发在前**，一两句概括能力；**不写工作流总结**（agent 会照 description 走捷径、跳过正文），**不堆几十个触发词 + 一长串「不要用于」**——详细边界放 SKILL.md 正文或 `when_to_use`。目标 ≤400 字符；存量超标按新写/大改顺手收。完整判例见 pitfalls 十九。
 
 ---
 

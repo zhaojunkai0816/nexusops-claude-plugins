@@ -2,7 +2,7 @@
 
 > 本文件是 `.claude/rules/known-bad-patterns.md` 红线层的**完整版**：每条给反例 → 为什么错 → 正例 → 边界，正反成对。
 > **不自动加载**（放 `.claude/pitfalls/` 而非 `.claude/rules/`，不占每会话常驻上下文）：写/改 skill·agent·插件文档，或要判断某条边界时，按需 Read 对应章节。
-> 条目编号一~十八与红线层一一对应；仓库内跨文件引用「反模式 N」即指这里。
+> 条目编号一~十九与红线层一一对应；仓库内跨文件引用「反模式 N」即指这里。
 
 ## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
 
@@ -594,6 +594,42 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 ### 判据
 
 一句话：**这段话是执行者照着做的，还是团队讨论用的？** 执行 → 插件；讨论/不确定/待定 → `docs/`。插件里出现「暂缓 / 待确认 / 待实测 / 可能 / 预研」就该挪走。
+
+---
+
+## 十九、skill description 写成一大段（长触发词表 + 长「不要用于」）
+
+### 反例
+
+```yaml
+description: 某方法论：A、B、C、D、E、F、G……当用户要「触发1、触发2、触发3、触发4、触发5、触发6、触发7、触发8、触发9、触发10」，或提到……时使用。不要用于：X（用 skill-a）、Y（用 skill-b）、Z（用 skill-c）、W（用 skill-d）、V（用 skill-e）。
+```
+
+### 为什么错
+
+- **description 每轮都在上下文**（skill 列表），不是加载后才付费；长触发词表 + 长负向清单持续占 token，还稀释真正的关键触发词。
+- Claude Code 对 `description` + `when_to_use` 合计有 **1,536 字符截断**；把关键用例放后面 = 被截掉 = 永远不会触发。
+- 官方写法：plugin description 35–405 字符，多数一句话；skill description 多数 400–900 字符，第三人称「This skill should be used when the user asks to …」，正向触发短语在前，最后一句概括能力；**不堆几十个触发词 + 一长串「不要用于」**。
+- 把工作流写进 description 还有额外风险：agent 可能照 description 走捷径、跳过正文（见 `skills:skill-design` §二）。
+
+### 正例
+
+```yaml
+description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<关键用例2>、<关键用例3>，或提到<关键触发词>时使用。不用于<相邻能力1>、<相邻能力2>（各归对应 skill）。
+```
+
+- 关键用例/正向触发放最前；负向边界压成一句，详细边界/工作流放 SKILL.md 正文或 `when_to_use`。
+- 目标 ≤400 字符；复杂编排 skill 可略长，但 `description` + `when_to_use` 合计不得逼近 1,536。
+- `when_to_use` 是 Claude Code 扩展字段，跨工具分发时 description 仍须独立成立。
+
+### 边界
+
+- 操作型 skill（跑脚本/发通知/部署）触发率与 description 质量无关，价值在内容，用显式命令/点名承载（见 `skills:skill-design` §二）。
+- 官方 400–900 是观察值不是硬上限；判据是「关键用例在前、无工作流总结、无长负向清单」，不是逐字卡数字。
+
+### 判据
+
+一句话：**删掉一半触发词和负向清单，关键场景还能被正确触发吗？** 能 → 删；不能 → 把关键用例前移，详细边界移正文。
 
 ---
 

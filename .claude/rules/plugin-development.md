@@ -22,7 +22,7 @@
 
 ### skill 型（LLM 语义任务）
 
-- `skills/<skill-name>/SKILL.md`（frontmatter：`name`/`description`（三人称 + 强触发短语）/`argument-hint`/`allowed-tools`）。
+- `skills/<skill-name>/SKILL.md`（frontmatter：`name`/`description`（三人称 + 强触发短语 + 关键用例前置；目标 ≤400 字符，`description` + `when_to_use` 合计 ≤1,536；不写工作流总结、不堆长负向清单，详细边界放正文/`when_to_use`）/`argument-hint`/`allowed-tools`）。
 - **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏。
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`。
 - 正文对 Claude 写指令（祈使句），不写给用户。
