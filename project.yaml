@@ -9,6 +9,31 @@ nexusops:
       - rule: docs-deprecated-word
         paths: ["docs/references/**"]
         reason: 官方文档 vendor 快照含弃用知识
+      # 正文可读性：第三方官方文档快照原样保留，不按本仓写作标准改写
+      - rule: docs-prose-structure
+        paths:
+          - docs/references/claude/**
+          - docs/references/claude-mods/**
+          - docs/references/claude-plugins-official/**
+          - docs/references/zcode-plugins/**
+          - docs/superpowers/**
+          - docs/ui-ux-pro-max/**
+          - docs/ui-ux-pro-max-skill/**
+          - docs/vercel-composition-patterns/**
+          - docs/vercel-react-best-practices/**
+        reason: 官方/第三方文档快照
+      - rule: docs-prose-layout
+        paths:
+          - docs/references/claude/**
+          - docs/references/claude-mods/**
+          - docs/references/claude-plugins-official/**
+          - docs/references/zcode-plugins/**
+          - docs/superpowers/**
+          - docs/ui-ux-pro-max/**
+          - docs/ui-ux-pro-max-skill/**
+          - docs/vercel-composition-patterns/**
+          - docs/vercel-react-best-practices/**
+        reason: 官方/第三方文档快照
       - rule: docs-deprecated-word
         paths:
           - docs/topics/qoder-repo-wiki-benchmark.md

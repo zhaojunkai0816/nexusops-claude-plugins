@@ -67,7 +67,7 @@
 - **多模块形态**：知识库集中根 `docs/`，模块目录按需薄建。
 ```
 
-**机检**：`/ainmm:knowledge` 审计的 `long_blocks` / `nested_parens` / `heading_jumps` 指标；CLI 侧 `docs-prose-structure`（设计见 [ADR](../../../../../docs/decisions/adr-20261118-prose-readability.md)）。
+**机检**：`/ainmm:knowledge` 审计的 `long_blocks` / `nested_parens` / `heading_jumps` 指标；CLI 侧 `docs-prose-structure` / `docs-prose-layout`（≥ 7.1.0）。
 
 ## 3.2 写法细则
 

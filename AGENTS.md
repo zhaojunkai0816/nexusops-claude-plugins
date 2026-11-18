@@ -143,7 +143,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。
 - **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`。
   - `docs-*` 规则组：目录/文件名、requirements 三层、ADR/story ID、三键文头与固定英文状态、flow 校准、SOP/模块字段、站内链接与文件引用、story 生命周期与 epic 汇总、字段约束表提醒、spec 文头 layer/sources/domain、spec 决策 ID 追溯、spec 目录镜像 requirements、version、originSessionId、墓碑句与演进史注记删句。
-  - ERROR 命中 exit 1；具体规则与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)，`scripts/precommit-check.py` 自动解析。
+  - ERROR 命中 exit 1；具体规则与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)，`scripts/precommit-check.py` 自动解析。正文可读性规则 `docs-prose-structure` / `docs-prose-layout` 需 CLI ≥ 7.1.0。
 - **提交前一致性总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引 + docs 规范 + 仓库自检一次跑，任一失败 exit 1）。
 - **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——`repo-*` 规则组机器判定本仓红线。
   - 结构类：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」。

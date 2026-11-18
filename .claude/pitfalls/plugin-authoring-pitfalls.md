@@ -664,7 +664,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 - 拆分顺序：**拆小节（`###`）→ 拆子列表 → 拆段落**。
 - 标题写名词短语（≤20 字），不写句子、不带句号。
 - 列举 ≥2 项用列表；条件分叉用缩进子项；嵌套全角括号清零。
-- 机检：`repo-prose-structure`（ERROR，本仓）/ `docs-prose-structure`（消费项目，设计见 ADR-20261118-prose-readability）。
+- 机检：`repo-prose-structure`（ERROR，本仓）/ `docs-prose-structure` / `docs-prose-layout`（消费项目，CLI ≥ 7.1.0）。
 
 ### 边界
 
