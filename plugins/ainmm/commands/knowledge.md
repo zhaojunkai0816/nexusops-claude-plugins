@@ -1,45 +1,214 @@
 ---
-description: AINMM 知识干预入口（手动触发）。对项目知识库做四类干预：generate 产新知识页/模块卡片草稿、modify 局部修订、append 追加内容、rewrite 整页重写。全程按 ainmm-knowledge 方法论起草，**确认态保护**——有 `confirmed` 的文档只给修订建议（propose diff）不直接改；产出一律 AI 初稿待人工确认，保鲜协议字段（source_files/anchor_commit/confirmed）随确认动作落上。当用户要「生成知识文档/补一张模块卡片/改这篇 docs 文档/追加一节/重写这篇/文档和代码对不上要更新/按设计稿写知识文档」时使用。
-argument-hint: "[generate|modify|append|rewrite] <目标文档路径或模块名> [--ref <参考文件>]  # 目标示例：docs/modules/server-pcx-domain.md、docs/flows/下单链路.md"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
+description: AINMM 知识库整理入口（手动触发）——一条命令把 docs/ 整理到规范态：全库审计六维（结构/覆盖/深度/格式/保鲜/过程泄漏）→ 一次确认 → 格式规范化 + 分组归位 + 按域派子代理补全重写 → 自动复核迭代 → 验收记分卡；确认态保护（有 confirmed 的文档只给 diff）；保留 generate/modify/append/rewrite 单文档干预。当用户要「知识库整理/知识库体检/文档太浅/格式乱/docs 重构/补全架构文档/知识库优化/文章分组/文档和代码对不上要更新」时使用。不要用于：生命周期去留（用 /ainmm:clean）、纯增量漂移（用 /ainmm:update）、老项目整体结构重组（用 /ainmm:reorg）。
+argument-hint: "[audit|refactor|generate|modify|append|rewrite] [目标] [--dir <路径>] [--semantic] [--yes] [--from <报告>] [--write-config] [--ref <参考文件>]"
+allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---
 
-# /ainmm:knowledge —— 知识干预（generate / modify / append / rewrite）
+# /ainmm:knowledge —— 知识库整理（一条命令到规范态）
 
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
 
-**进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
+**进度跟踪**：开工先用 TodoWrite 按阶段建任务清单——preflight → audit → confirm → normalize → regroup → deepen → verify → iterate → report，进入置 in_progress、完成置 completed，用户全程看得到进度。
 
-## 执行流程
+## 何时用 / 边界
 
-### 1. 定方向（生成计划优先）
+| 入口 | 管什么 | 不管什么 |
+| --- | --- | --- |
+| `/ainmm:knowledge`（本命令） | 知识库**内容质量**：结构/覆盖/深度/格式/保鲜/过程泄漏的审计与重构；补全/重写/合并/拆分/移动/格式规范化 | 生命周期去留（→ clean）、纯机械增量漂移（→ update）、项目整体形态重组（→ reorg） |
+| `/ainmm:update` | 增量漂移、索引、链接、规则过时；机械项自动修、语义项列清单 | 内容深度重写 |
+| `/ainmm:reorg` | 老项目一次性结构收敛（docs + AGENTS.md + memory + 机制） | 单篇内容深度 |
+| `/ainmm:clean` | 该不该留、该归谁（GC） | 新增/改写内容 |
 
-- 读项目 `project.yaml` 的 `nexusops.ainmm`：存在且 `enabled: true` → 按 `template` / `notes` / `documents` 白名单 / `knowledge_cards.scope` 对齐方向（格式与解析规约见 `ainmm:ainmm-knowledge` 的 knowledge-methodology「生成计划」节）；缺失/语法错 → 按用户口述与知识库现状走，**白名单提供了就严格按白名单**（防生成范围膨胀）。
-- 判断动词（缺省按用户描述推断：「补一张卡」= generate，「这段过时了」= modify）：generate 产新页/新卡 · modify 局部修订 · append 追加节 · rewrite 整页重写。
+## 模式
 
-### 2. 定目标与取证
+- **无参数（默认）**：全流程——audit → 一次确认 → refactor（全量）→ verify → 不达标迭代（最多 `refactor.max_rounds` 轮，默认 2）→ 验收记分卡。
+- **`audit`**：只读诊断 + 动作表，不改 docs。
+- **`refactor`**：从动作表执行；`--from <报告目录>` 读既有 `actions.json`；`--yes` 非交互按全部执行。
+- **`generate|modify|append|rewrite <target>`**：单文档干预（语义见本文末「单文档模式」）。
+- **`--write-config`**：只把 `nexusops.ainmm` 配置片段写入项目 `project.yaml`（经确认），不跑整理。
 
-- Read 目标文档（generate 先定落点：主题页按知识库既有轴、模块卡按 `docs/modules/<slug>.md`——布局见 `ainmm:ainmm-knowledge` 组五）。
-- **架构内容分流**：目标落 `docs/architecture/` 或内容为全局架构篇/子系统蓝图 → 先加载 `architecture:explore`，按其强制共享门（`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`）与场景路由产出；本命令只负责文头/保鲜/索引，不用通用知识写法替代架构方法论。architecture / diagramming 未启用或加载失败 → 不硬写，告知用户需启用插件或交 architect 补产。
-- **确认态检查**：目标 frontmatter 有 `confirmed` → 本命令降级为**修订建议模式**（只产 diff/建议文本随返回，不直接写盘）；无 `confirmed`（AI 初稿）→ 可直接写。
-- 涉及「代码上是什么」的断言先取证：结构性问题查 CRG 图谱（已建时；`get_minimal_context_tool` 先行、显式 `repo_root`），再 Read 代码现场——**不凭旧文档臆断现状**（回源原则见 knowledge-methodology 第 7 节）。
+## 阶段 0 · 预检
 
-### 3. 起草与落盘
+- 读配置：`nexusops-rules config ainmm --format json`。缺失 = 内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑（手动入口不因自动消费开关被静默跳过）。
+- `git status` 检查工作区；不干净时建议先提交/开分支（重构要可回滚）。
+- **方法论可用性**：按路由表确认目标 skill 可加载；不可用 → 该域降级为 `ainmm:ainmm-knowledge` + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
+- **CRG 可用性**：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
+- 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
 
-- 写法对照 `ainmm:ainmm-knowledge` 的 knowledge-methodology：文头元数据（frontmatter + 保鲜协议字段）、断言带 `file:line`、结构配 mermaid、未知显式标注。
-- **落盘规则**：
-  - **generate**：直接落盘，frontmatter **不写 `confirmed`**（AI 初稿态），正文首行标 `> AI 初稿，待人工确认`；告知用户确认动作 = 核对后补 `confirmed` 日期与 `anchor_commit`（取当前 HEAD）。
-  - **modify / append / rewrite**：目标未确认 → 直接改写；已确认 → 只产修订建议（原文/建议文对照 + 理由），用户批后落盘并刷新 `confirmed` 与 `anchor_commit`。
+## 阶段 1 · 审计（只读）
+
+确定性检查复用，不重造：
+
+```bash
+nexusops-rules docs check -f json          # 结构/文头/链接/墓碑/索引完整性
+nexusops-rules docs index --check          # 索引漂移
+nexusops-rules docs drift -f json          # 保鲜
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --format json
+```
+
+`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/knowledge-audit.py`。脚本的 `--exclude` 由命令从 `nexusops.ainmm.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
+
+**覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/modules/`、`docs/services/`、`docs/flows/`；CRG 不可用则扫 Controller/Facade、migration/entity、路由/页面、deploy/compose、MQ/定时任务等代码信号。
+
+**语义评审**（`--semantic`，默认关；跑前报预估量）：逐篇读正文 + 一跳引用，只报四类——矛盾、过期、双真相源、越界；`confirmed` 文档只给 diff。
+
+**产出** `.claude/reports/ainmm/knowledge/audit-<YYYYMMDD>/`：
+
+- `audit.md`：六维摘要 + 逐项证据（`file:line`）+ 评分
+- `actions.json`：动作表（schema 见下）
+- 配置缺失时附可粘贴的 `nexusops.ainmm` 片段
+
+### 审计六维
+
+| 维度 | 判定 | 证据 |
+| --- | --- | --- |
+| 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + `ainmm:ainmm-knowledge` 的 general-docs-layout |
+| 覆盖 | 模块/服务/表/域/链路/UI/基础设施/运维/SOP 是否有对应文档；covered / thin / missing | CRG + 代码扫描 + `documents[]` 目标计划 |
+| 深度 | 按文档类型深度契约逐项核（权威表见 `ainmm:ainmm-knowledge` 的「知识文档深度契约」节） | 脚本指标 + 语义复核 |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段 | `docs check` + 脚本 |
+| 保鲜 | `source_files`/`anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `docs drift` |
+| 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | 脚本 + `docs check` |
+
+### 动作表 schema（`actions.json`）
+
+```json
+{
+  "version": 1,
+  "generated_at": "<ISO>",
+  "repo_root": "<abs>",
+  "summary": {"total": 0, "by_severity": {}, "by_action": {}},
+  "actions": [
+    {
+      "id": "K-001",
+      "action": "normalize-header|replace-process-ref|move|merge|split|generate|rewrite|expand|index|delete-candidate",
+      "target": "docs/domain/README.md",
+      "doc_type": "domain",
+      "severity": "P0|P1|P2",
+      "reason": "一句话",
+      "evidence": ["file:line 或命令输出摘要"],
+      "route": "architecture:explore",
+      "confirmed": false,
+      "depends_on": [],
+      "verification": "docs check 零命中 / 深度契约逐项核"
+    }
+  ]
+}
+```
+
+## 阶段 2 · 一次确认
+
+汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` **一次**问范围：**全部整理（推荐）** / 仅 P0 / 选目录 / 先看报告。`--yes` 跳过确认按全部执行。不逐条骚扰。
+
+## 阶段 3 · 格式规范化（全量，不只修命中的）
+
+对 `docs/` 全部文档统一：
+
+- frontmatter 标准键：`name` / `description` / `metadata.type` / `metadata.status` / `originSessionId`（`nexusops-rules session-id` 取真实值，禁照抄存量）/ `confirmed` / `source_files` / `anchor_commit`（按文档类型取舍）。
+- blockquote 只放 frontmatter 装不下的叙述性溯源；同一字段不两处重复。
+- 站内文件引用一律 markdown 相对链接；`file:line` 文本 + 目标指文件。
+- 目录 README 固定两段式：§1 目录手册（定位/放什么/不放什么/命名/文头/新增清理）+ §2 `## 索引` 生成段。
+- 根 `docs/README.md`：知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定。
+- 索引统一跑 `nexusops-rules docs index` 重生成。
+
+`confirmed` 文档：格式改动同样只给 unified diff，逐篇批准后落盘并刷新 `confirmed` + `anchor_commit`。
+
+## 阶段 4 · 分组归位
+
+按 `ainmm:ainmm-knowledge` 的 general-docs-layout 五组对账目标结构：
+
+- 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
+- 重复/语义重叠文档合并（保留信息全的一份，另一份加指向）。
+- 单文件 >500 行或单目录 >10 文件 → 按「总览 + 每域一文件」拆分。
+- 缺失目录/主题文档/模块卡片 → `generate`；`docs/modules/_index.yaml` 按 CRG 模块树生成。
+- 自造顶层目录 → 归拢进规范目录，不保留平行结构。
+- 移动用 `git mv` 保历史；移动后同批修正文内相对链接与索引。
+
+## 阶段 5 · 深度补全（子代理直派）
+
+按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `general-purpose` 子代理并行。**不使用 `agile-dev:*` 角色 agent**——architect 的前置是过审需规，反向补知识文档会越界拒绝；方法论由子代理按路由表加载。
+
+子代理 prompt 模板：
+
+```
+你是知识文档作者（不是评审者）。目标：<path>；文档类型：<type>。
+MANDATORY：先 Skill 加载 <route skill>，按其方法论与证据模型执行；再按
+`ainmm:ainmm-knowledge` 的「知识文档深度契约」逐项核。
+证据：<代码路径 / CRG 查询 / ADR / 需求>。
+现有文档：<path>（<confirmed? 已确认 → 只输出 unified diff；否则可整体重写>）。
+审计发现：<findings>。
+约束：不引用 .claude/specs|todo|plans|reports；站内引用用相对链接；未知标
+unknown/assumed；业务 why 不凭代码臆断；输出完整 markdown（frontmatter + 正文）
+或 unified diff；不写盘。
+```
+
+主会话统一落盘（避免后台 agent Write 权限被拒）；每批落盘后跑 `docs check` + `docs index --check` + `docs drift`，回归即修。业务 why 代码里没有 → 标 `unknown` 并在报告列「待人工补充」，不编造。
+
+### 子代理路由表
+
+| 文档域 | 子代理加载的方法论 | 证据来源 |
+| --- | --- | --- |
+| `architecture/**`、`flows/**` | `architecture:explore`（flows 加 `architecture:flow-mapping`；图加 `diagramming:diagram-format-selection`） | 代码、CRG、ADR、需求 |
+| `services/**` | `java:java-api-design`（按栈替换对应 api 方法论） | Controller/Facade、OpenAPI、代码 |
+| `data-model/**` | `db:db-design-migration` | migration、entity、DDL |
+| `domain/**` | `architecture:explore` 证据模型 + `ainmm:ainmm-knowledge` 写法节 | 枚举/状态机、需求、ADR |
+| `infrastructure/**`、`ops/**`、`sop/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI |
+| `ui/**` | `impeccable:impeccable`（document 模式）；设计系统深查可加 `ui-ux-pro-max:design-system` | 路由/页面/组件、截图 |
+| `modules/**` | 无（CRG + 代码） | CRG communities、模块树 |
+| `debt/**` | `architecture:risk-review` | 代码、度量、评审发现 |
+| `requirements/**`、`spec/**`、`backlog/**` | 不改写内容，只审计格式/过程泄漏；内容归产品链 | — |
+| `decisions/**` | `ainmm:ainmm-knowledge` ADR 节 + `architecture:explore` | git 历史、代码、既有 ADR |
+
+## 阶段 6 · 复核与迭代
+
+跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5；仍不达标 → 如实列残留项与原因，不硬凑。同步 AGENTS.md「目录结构」段（移动改变了顶层结构时机械对账）、`docs/README.md` 知识地图、`docs/modules/_index.yaml`。
+
+### 验收记分卡（Definition of Done）
+
+| 维度 | 通过标准 |
+| --- | --- |
+| 格式 | `docs check` 的 docs-* ERROR 零命中；全部文档 frontmatter/保鲜字段符合标准；目录 README 两段式齐全；索引段由生成器产出 |
+| 分组 | 无规范外顶层目录；无错位文档；重复文档已合并；超大文档已拆分；应有目录/主题文档/模块卡不缺 |
+| 深度 | 每篇应存在的文档满足深度契约（必含小节齐全、结构性断言带证据、链路/架构有图）；`depth_score` ≥ `audit.depth_threshold`（默认 0.7） |
+| 保鲜 | 纳管文档有 `source_files` + `anchor_commit`；`docs drift` 无未处理命中（例外在报告注明） |
+| 过程泄漏 | 零 `.claude/specs|todo|plans|reports` 引用；零本机绝对路径；零墓碑句 |
+| 索引 | `docs index --check` 通过；根索引 + 知识地图与实际目录一致 |
+| 规范 | `nexusops-rules docs check` 零 ERROR；WARN 逐条复核并在报告说明保留理由 |
+
+## 阶段 7 · 收尾
+
+- 报告落 `.claude/reports/ainmm/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令。
+- 删除/归档动作不在本命令执行：标 `delete-candidate` 并指路 `/ainmm:clean`（归位优先、删除需存活副本/证据）。
+- 改动不自动提交；提示在分支上 review 后提交。
+
+## 配置（`project.yaml` 的 `nexusops.ainmm`）
+
+| 字段 | 语义 |
+| --- | --- |
+| `enabled` | 总开关；手动命令 `false` 只提示不阻塞 |
+| `notes[]` | 项目写作引导，原样注入子代理 prompt |
+| `documents[]` | **目标文档计划/优先级**（`title` / `goal` / `parent` / `hints` / `priority`）——审计当覆盖基线、`generate` 优先产；**不是硬白名单**，不限制全库整理范围 |
+| `knowledge_cards.notes` / `scope` | 模块卡规划引导与证据扫描范围（`.gitignore` 语法） |
+| `index` | 索引生成配置（`root_mode: directories` 等） |
+| `freshness.exclude[]` | `docs drift` 排除；审计默认并入 |
+| `audit.exclude[]` | 审计排除路径（第三方/vendor 目录） |
+| `audit.depth_threshold` | 深度验收阈值，默认 0.7 |
+| `refactor.max_rounds` | 审计→执行→复核迭代上限，默认 2 |
+| `refactor.batch_size` | 并行子代理数，默认 3 |
+
+无配置 → 内置默认，不阻塞；全流程确认时可选写入 `enabled: true` + `index.root_mode: directories` + 上表默认值。**改配置后需重新触发整理才生效。**
+
+## 单文档模式（generate / modify / append / rewrite）
+
+- `generate`：产新知识页/模块卡片草稿；落点按既有轴（主题页按知识库目录，模块卡 `docs/modules/<slug>.md`）。
+- `modify` 局部修订 · `append` 追加节 · `rewrite` 整页重写。
+- 目标 frontmatter 有 `confirmed` → 降级为**修订建议模式**（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
+- 写法对照 `ainmm:ainmm-knowledge` 的 knowledge-methodology：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
 - `--ref <参考文件>`：设计稿/API 文档等外部参考作输入，引用其结论时标来源，不整篇搬运。
-
-### 4. 收尾
-
-- 新落盘文档同步 `docs/README.md` 索引行与知识地图（命中既有段时）；模块卡同步 `docs/modules/_index.yaml`。
-- 文档较多时跑一次 `nexusops-rules docs drift --repo <项目根>`（≥ 0.14.0）给用户看保鲜现状（可选）。
 
 ## 红线
 
 - 有 `confirmed` 的文档禁直接覆盖——propose diff 是唯一通路（确认态保护）。
 - 产出一律标 AI 初稿待确认；业务规则语义（为什么）不凭代码臆断，留白人工补。
 - 架构内容禁绕过 `architecture:explore` 裸写——无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
-- 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对项目根，禁绝对路径。
+- 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对链接，禁绝对路径。
+- 删除/归档不执行（交 `/ainmm:clean`）；移动用 `git mv`；不自动提交。

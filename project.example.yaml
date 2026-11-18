@@ -37,12 +37,21 @@ nexusops:
         skip_commands: []         # 跳过检查的命令目录，如 [ainmm]
       skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[skills, skill-design]]
 
-  # ③ 知识库 index / freshness
+  # ③ 知识库：索引 / 保鲜 / 审计与整理（/ainmm:knowledge）
   ainmm:
     enabled: true
     index: {}                     # 组描述覆盖 / 固定行 / references 白名单 / root_mode（directories = 根索引只列目录），结构见 ainmm:ainmm-knowledge
+    notes: []                     # 项目写作引导（text/author），注入生成与整理子代理
+    documents: []                 # 目标文档计划/优先级（title/goal/parent/hints/priority）——覆盖基线，非硬白名单
+    knowledge_cards: {}           # notes / scope.include/exclude（模块卡规划与证据范围）
     freshness:
       exclude: []                 # 保鲜检测排除（glob），如 [references/claude/**]
+    audit:
+      exclude: []                 # 审计排除（第三方/vendor 目录），默认并入 freshness.exclude
+      depth_threshold: 0.7        # 深度验收阈值
+    refactor:
+      max_rounds: 2               # 审计→执行→复核迭代上限
+      batch_size: 3               # 并行子代理数
 
   # ④ refactor 插件项目级配置（scope / commands / baseline 策略；机器私有值本节放 project.local.yaml）
   refactor: {}

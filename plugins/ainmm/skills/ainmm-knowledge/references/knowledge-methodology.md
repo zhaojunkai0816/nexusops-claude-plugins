@@ -198,22 +198,26 @@ docs/<dir>/
 - 项目近期有架构评审 / 质量度量产出而台账长期未动 → 提示同步捕获。
 - 台账指向的代码位置已不存在（文件删/模块退役）→ 先核债务是否已随重构消失，消失即删详情文件与索引行。
 
-## 10. 生成计划（`project.yaml` 的 `nexusops.ainmm`，项目级随 git 共享）
+## 10. 生成与整理计划（`project.yaml` 的 `nexusops.ainmm`，项目级随 git 共享）
 
-知识生成类动作（initialize bootstrap 产卡、`/ainmm:knowledge`、update 提议补卡）开工前先读本配置**对齐生成方向**——声明式引导，不靠会话口头问。载体与解析按 `plugin-config` 规范：配置收口项目根 `project.yaml` 的 `nexusops.ainmm` 分节（顶层键 `nexusops`，不加产品前缀）；`enabled: true` 才生效，缺省/false 静默跳过；Python pyyaml `try/except` 容错，语法错等同缺失；本配置默认只放生成意向（可入库团队共享），**含凭据/环境路径则 gitignore**。**改配置后需重新触发生成才生效**。
+知识生成/整理类动作（initialize bootstrap 产卡、`/ainmm:knowledge` 全库整理、update 提议补卡）开工前先读本配置**对齐方向**——声明式引导，不靠会话口头问。载体与解析按 `plugin-config` 规范：配置收口项目根 `project.yaml` 的 `nexusops.ainmm` 分节（顶层键 `nexusops`，不加产品前缀）；`enabled: true` 才生效，缺省/false 静默跳过（手动命令只提示不阻塞）；Python pyyaml `try/except` 容错，语法错等同缺失；本配置默认只放生成意向（可入库团队共享），**含凭据/环境路径则 gitignore**。**改配置后需重新触发整理才生效**。
 
 | 字段 | 语义 |
 | --- | --- |
-| `template` | 预制模板：`architecture`（全面分析技术架构）/ `product_requirement`（按产品需求格式输出）；缺省按项目形态推导 |
-| `notes[]` | 注入规划阶段的引导提示（`text` + 可选 `author`），如「聚焦业务流程而非代码细节，面向新入职工程师」 |
-| `documents[]` | 页面白名单（`title` / `goal` / `parent` / `hints`）——**提供时严格按列表产**，不自由发挥 |
+| `enabled` | 总开关 |
+| `notes[]` | 项目写作引导（`text` + 可选 `author`），原样注入子代理 prompt |
+| `documents[]` | **目标文档计划/优先级**（`title` / `goal` / `parent` / `hints` / `priority`）——审计当覆盖基线（缺项 P1）、`generate` 优先产；**不是硬白名单**，不限制全库整理范围 |
 | `knowledge_cards.notes` | 模块卡片规划引导（影响模块划分方向） |
 | `knowledge_cards.scope.include/exclude` | 卡片生成可见文件范围（.gitignore 语法），如 include `server/**`、exclude `**/test/**` |
+| `index` | 索引生成配置（`root_mode: directories` 等，见 `nexusops-rules docs index`） |
 | `freshness.exclude[]` | 漂移检测默认排除路径（glob 可写项目根或 docs-root 相对），如 `docs/references/claude/**`；与 `docs drift --exclude` 合并 |
+| `audit.exclude[]` | `/ainmm:knowledge` 审计排除路径（第三方/vendor 目录），默认并入 `freshness.exclude` |
+| `audit.depth_threshold` | 深度验收阈值，默认 0.7 |
+| `refactor.max_rounds` | 审计→执行→复核迭代上限，默认 2 |
+| `refactor.batch_size` | 并行子代理数，默认 3 |
 
 ```yaml
 enabled: true
-template: architecture
 notes:
   - text: "聚焦业务流程而非代码细节，面向新入职工程师"
 documents:
@@ -221,15 +225,24 @@ documents:
     goal: "整体架构、核心模块与交互关系"
     parent: ""
     hints: "配一张 C4 容器图"
+    priority: P1
 knowledge_cards:
   scope:
     include: ["server/**", "web/src/**"]
     exclude: ["**/test/**"]
+index:
+  root_mode: directories
 freshness:
   exclude: ["docs/references/claude/**"]
+audit:
+  exclude: ["docs/references/**"]
+  depth_threshold: 0.7
+refactor:
+  max_rounds: 2
+  batch_size: 3
 ```
 
-配置缺失不是阻塞项——缺失时按用户口述与知识库现状走；白名单提供了就严格按白名单（防生成范围膨胀）。
+配置缺失不是阻塞项——缺失时按用户口述与知识库现状走；`documents[]` 提供时作为覆盖基线与生成优先级，不限制其余文档的整理。
 
 ## 11. 知识检索协议（消费侧：怎么查知识）
 
@@ -276,3 +289,55 @@ freshness:
 - 输出必须带**引用路径**（文档链接）与**未知标注**（`assumed` / `inferred` / `unknown`）；只读索引行就下结论视为不合格。
 
 > 边界：代码结构问题（谁调用谁、改动影响面）不进入本协议——用 `code-review-graph:code-review-graph` 查图谱；本协议只服务领域知识检索。
+
+## 12. 知识文档深度契约与审计
+
+`/ainmm:knowledge` 的验收基准。审计分两层：**确定性信号**（`nexusops-rules docs check` / `docs drift` / [knowledge-audit.py](../../../scripts/knowledge-audit.py)）管「有没有、规不规范」，**语义复核**（子代理读正文 + 一跳引用）管「够不够深、说法对不对」。两层各管一段，不互相替代。
+
+### 12.1 深度契约（按文档类型）
+
+「够深」不是行数，是该类型必须回答的问题都回答了，且结构性断言带证据。低于契约 = thin，进入重写/补全。
+
+| 文档类型 | 必含内容 | 不合格信号 |
+| --- | --- | --- |
+| `architecture/` | 上下文与边界、L1/L2 视图、关键决策与取舍、失败模式、部署/拓扑、证据模型（`state` / `confidence` / `sourceRefs`） | 只有分层图 + 口号；无证据；无失败路径 |
+| `flows/` | 触发/前置条件、步骤时序（带 `file:line`）、状态流转、异常/补偿、可观测点 | 只画正常路径；无异常分支 |
+| `services/` | 职责边界、API 契约（端点/参数/错误码）、依赖关系、限流/SLA、所有权 | 只列端点表；无错误语义 |
+| `domain/` | 术语消歧表、业务不变式（编号）、状态机、规则与 why、反例 | 只有名词解释；why 凭代码臆断 |
+| `data-model/` | ER、字段字典、约束/索引推导、迁移规则、保留/归档 | 只抄 DDL；无约束推导 |
+| `infrastructure/` | 中间件清单、使用设计、容量/降级、依赖版本 | 只列组件名 |
+| `ops/` | 环境/拓扑、配置项语义、发布/回滚机制、监控告警、容量 | 只写启动命令 |
+| `sop/` | 前置条件、步骤（命令 + 确认点）、完成判据、异常/回退、`owner` / `last_verified` | 只有步骤列表 |
+| `ui/` | 页面/路由、交互流程、状态（loading/empty/error）、组件与视觉令牌、a11y | 只有截图/线框 |
+| `modules/` | 五固定小节 + 指向主题轴，不复制明细 | 写厚成明细副本；定义规则/需求 ID |
+| 目录 `README.md` | §1 目录手册（定位/放什么/不放什么/命名/文头/新增清理）+ §2 `## 索引` 生成段 | 一句话占位；无索引段；§1 写文件清单 |
+| 根 `docs/README.md` | 知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定 | 逐文件枚举；状态跟踪；单目录规范 |
+| `decisions/` | 背景、备选与否决理由、结论、后果/兼容原因 | 只有结论；记录任务/计划 |
+| `debt/` | 成因与取舍、影响、偿还（建议/判据/回退/触发/承接）、证据 | 一句话/编号；无偿还方案 |
+
+**业务 why 代码里没有** → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
+
+### 12.2 审计六维
+
+| 维度 | 判定 | 确定性证据 |
+| --- | --- | --- |
+| 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [general-docs-layout.md](general-docs-layout.md) |
+| 覆盖 | 模块/服务/表/域/链路/UI/基础设施/运维/SOP 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
+| 深度 | 12.1 契约逐项核 | [knowledge-audit.py](../../../scripts/knowledge-audit.py) 的 `required_sections` / `depth_score` + 语义复核 |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段 | `docs check` + [knowledge-audit.py](../../../scripts/knowledge-audit.py) |
+| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-rules docs drift` |
+| 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | [knowledge-audit.py](../../../scripts/knowledge-audit.py) + `docs check` |
+
+### 12.3 整理动作
+
+| 动作 | 用途 | 执行约束 |
+| --- | --- | --- |
+| `normalize-header` | frontmatter/保鲜字段/链接/README 两段式规范化 | 全量执行；`confirmed` 文档只给 diff |
+| `replace-process-ref` | 过程产物引用改为长期载体（ADR/docs）或就地蒸馏结论 | 过程产物结论已由长期载体接管时删引用；否则先蒸馏 |
+| `move` | 错位文档归位 | `git mv` 保历史；同批修相对链接 |
+| `merge` / `split` | 重复合并 / 超大拆分 | 保留信息全的一份；拆分后 README 总览 + 每域一文件 |
+| `generate` | 覆盖缺口补文档/模块卡 | 按 12.1 契约；业务 why 留白待人工 |
+| `rewrite` / `expand` | thin/占位文档重写或补节 | 子代理按域加载方法论；证据回源 |
+| `delete-candidate` | 过期/重复/无主文档 | **本命令不删**——交 `/ainmm:clean`（存活副本/证据） |
+
+整理完成后跑 12.2 六维复核；不达标只对剩余缺口再迭代（默认最多 2 轮），仍不达标如实列残留，不硬凑。
