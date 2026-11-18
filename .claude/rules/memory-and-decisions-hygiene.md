@@ -32,7 +32,7 @@
 - 合法历史只有三个 append-only 的家：git 提交、`docs/decisions/` ADR、`docs/topics/` 文末状态段；living 文档只写现状。
 - 边界（功能性内容，不是墓碑）：对外部世界的弃用知识（`datetime.utcnow()` 3.12 弃用、Vue 2 `/deep/` 废弃、WCAG 4.1.1 移除）、面向消费项目的迁移操作指令（update 清理旧 MCP 条目）、领域语义（软删除数据的「已删除」）。
 
-**索引同步（硬约束）**：删除/重命名记忆条目必须同步改根 `MEMORY.md` 索引；删除 ADR 必须同步改 `docs/README.md` 目录索引——索引指向不存在的文件比没有索引更糟。
+**索引同步（硬约束）**：删除/重命名记忆条目必须同步改根 `MEMORY.md` 索引；删除 ADR 后跑 `nexusops-rules docs index` 同步 `docs/README.md` 生成索引（禁手改标记段）——索引指向不存在的文件比没有索引更糟。
 
 ## 检查时机
 
@@ -44,14 +44,14 @@
 
 - **禁**保留「已知过时」的记忆/决策挂置（本仓库选直接删，不选标废留置；deprecated 标记只用于「已确认过时但仍有历史参考价值」的人工保留场景，默认不用）。
 - **禁**living 文档写墓碑句——删/迁对象时同步删光全部引用句，不写「已退役/已迁移/（原 X）」式变更史注记（演进史只进 git / ADR / 状态段）。
-- **禁**删后不改对应索引（MEMORY.md / docs/README.md）。
+- **禁**删后不改对应索引（MEMORY.md；docs/README.md 生成段跑 `docs index` 重生成）。
 - **禁**把裁定档案只写记忆不落 ADR——记忆是会话经验层，团队级「为什么」进 `docs/decisions/`（分流见 `docs/domain/content-carriers.md`）。
 - **禁** tracked 文档（ADR / docs / README）的来源与关联指向 `.claude/todo/`、`.claude/specs/`、`.claude/plans/` 等 gitignore 过程产物——读者 clone 后看不到；改指 ADR / `docs/` 长期文档。
 
 ## Checklist（维护记忆/决策时）
 
 - [ ] 判定走上面的「过时/无用」标准，活跃 pending 不误删。
-- [ ] 删除后根 `MEMORY.md` / `docs/README.md` 索引同步。
+- [ ] 删除后根 `MEMORY.md` 索引同步；`docs/README.md` 生成段跑 `nexusops-rules docs index`。
 - [ ] 新裁定落 ADR 时先过准入门槛：够格写全文；同族加 `D<n>`；纯约定进 rules/README 不新建文件。
 - [ ] 合并/降级删除旧 ADR 前，族谱或 rules/README 已有存活指针，旧文件名进族谱索引，git 保留全文。
 - [ ] 存量索引行 ↔ 实际文件一一对应。

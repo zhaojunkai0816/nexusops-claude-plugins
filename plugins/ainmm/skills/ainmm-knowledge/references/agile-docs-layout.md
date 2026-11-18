@@ -7,7 +7,7 @@
 
 ```
 docs/
-├── README.md          # 文档库索引（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）
+├── README.md          # 文档库索引（目录级路由，非逐文件枚举；枚举交给 `nexusops-rules docs index` 标记段或子目录 README，骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）
 ├── requirements/      # 需规（产品视角，跑需求流才建）
 │   └── epic-<kebab>/
 │       ├── _index.md           # epic 概览（可选，多个 feature 时建）
@@ -124,7 +124,11 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 - **触发**（architect 出 spec 时判定）：域级链路 + 复杂度命中任一（跨层 ≥3 跳 / 异步 / 状态机 / 跨域交互）即画；CRUD 单表直通不画（注解与代码图谱已表达）。
 - **形态**：mermaid 时序图（关键失败分支用 alt 标注语义，如防探测分支）+ 文头元信息（场景一行 + 溯源链接：story/契约/域知识 + **校准状态：`设计稿`｜`已校准（<日期>）`**）。
 - **生命周期**：设计期随 spec 出草图（状态=设计稿）；实现合入后 dev 收尾**退役仪式**按码校准（类名/配置/分支核对）翻「已校准」——校准不欠账，欠账链路在退役仪式清单显式列出。
-- **索引**：`docs/flows/README.md` 一行一链路（链路名 → 文件 → 校准状态）。
+- **索引**：`docs/flows/README.md` 一行一链路（链路名 → 文件 → 校准状态）。索引完整性由 `nexusops-rules docs check` 的 `docs-flow`（B）机检——新增链路文件必须在 README 登记，缺行即拦。
+
+**story / ADR 索引不手抄**（索引是路由，不是枚举）：
+- spec 目录的 story 清单不写进 `docs/spec/README.md` 手抄——层级以 requirements `epic-*/_index.md`（需求真相源）与 `docs/README.md` 的 `nexusops-rules docs index` 生成段为准；确实需要 spec 目录自己的索引时，给 `docs/spec/README.md` 放 `index:auto` 标记对，由生成器重写（`--check` 拦漂移）。
+- `decisions/README.md` 按需建：**只放生成标记段**（`nexusops-rules docs index` 接管，链接相对目录生成），不手抄 ADR 清单；不建也能靠 `docs/README.md` 自动段检索。任何目录 README 手维护漏条目，`docs check` 的 `docs-index-completeness`（W）会提醒；debt 台账漏登记是 B（`docs-debt-index`）。
 
 ## 落点约定真相源（AGENTS.md 目录段，不产 rules 薄索引）
 

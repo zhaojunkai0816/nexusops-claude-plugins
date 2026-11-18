@@ -77,7 +77,7 @@
 
 > **仓库布局段（多模块形态——multi 工作区 / monorepo）**：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明；multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。**monorepo 另有模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，经用户确认为确有独有复杂度的模块生成——Claude 在该子树工作才按需加载，模板同「落位」节）。单仓项目不增设。
 
-## docs/README.md 骨架（索引，非手册）
+## docs/README.md 骨架（索引，非手册；路由，非枚举）
 
 ```markdown
 # docs/ —— 设计与架构文档
@@ -87,6 +87,8 @@
 ## 目录索引
 
 - <列实际所建子目录 + 一句话用途，按 2.6 勾选的目录组拼；目录总览见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md、需求流组细节见 references/agile-docs-layout.md>
+
+<!-- 本文件只做目录级路由（每条 = 一个目录或一篇入口），不手抄逐文件清单。逐文件枚举交给 `nexusops-rules docs index` 的自动段（docs/README.md 或带 index:auto 标记对的 docs/<组>/README.md 都接管，--check 拦漂移），或由子目录 README 自管；根索引自动段之外的手抄清单会触发 docs-index-completeness 提醒。层级各管各的索引：父 README 不复述子目录清单。 -->
 
 <!-- 勾业务知识组时，目录索引后增设「知识地图（按需查阅路径）」段：懂名词→domain/ · 动链路→flows/ · 动接口→services/ · 问为什么→decisions/ · 查依赖→infrastructure/ · 找原始资料→references/（写法见 `ainmm:ainmm-knowledge` 的 references/knowledge-methodology.md「知识地图」节） -->
 

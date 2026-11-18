@@ -79,7 +79,7 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 
 **全局 30 天概览**：`/ainmm-report`（侧栏面板，跨项目聚合，既有能力，不受上述缝隙影响）。
 
-**索引派生化（本仓库维护者）**：`nexusops-rules docs index` 生成 docs 目录索引（机制在独立 CLI，≥ 0.14.0；项目专属文案配 `project.yaml` 的 `nexusops.ainmm`）、`--check` 提交前查漂移。
+**索引派生化（本仓库维护者）**：`nexusops-rules docs index` 生成 docs 目录索引（机制在独立 CLI，≥ 0.14.0；≥ 5.2.0 起同机制接管带标记对的 `docs/<组>/README.md`，如 `decisions/README.md`）、`--check` 提交前查漂移；手维护索引的漏登记由 `docs check` 的 `docs-debt-index`（B）/ `docs-index-completeness`（W）兜底（≥ 5.2.0）。项目专属文案配 `project.yaml` 的 `nexusops.ainmm`。
 
 ## AINMM 模型速览
 
