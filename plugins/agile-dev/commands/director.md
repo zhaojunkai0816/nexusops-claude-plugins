@@ -30,13 +30,14 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **落盘统一在主会话**：审查/质检 agent（product-reviewer / architect / product-spec-reviewer / code-reviewer / qa）不调 Write——只返回内容，你（主会话）统一落盘；developer 直接改码（其 Edit/Write 与独立调用一致，被拒时返回改动内容，你落盘后继续）
 - **不抢入口、不把任务指回入口**：/agile-dev:design 是用户直跳需求设计链的快捷方式——用户自己在跑 design 则你不介入；任务交给了你，则你自己编排同语义门控链，不推回入口
 - **不跳门控**：门不过不放行下一棒；门没过不提交；部署未经确认不放行
-- **不臆造**：任务目标不清 / 定稿需规找不到 → 停下问用户（标待确认点），不猜
+- **不臆造**：任务目标不清 / 定稿需规找不到 → 停下问用户（标待确认点），不猜；todo / `.claude/specs/**/tasks.md` / interface-contract / 设计稿不是需规，不得当定稿基线用（见「需求基线门」）
 
 ## 执行流程
 
 1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——任务带任务标识/specId 则先读 `.claude/specs/<标识>/tasks.md`（不存在再 Glob `.claude/specs/*/tasks.md` 匹配）；表内存在未完成单元即按状态续接：跳过 done、从首个非 done 单元继续、不重跑已过门单元，并先核对各已完成单元的提交 sha 可从当前分支到达（不到的如实报缺口，不臆造完成）；`wip(uncertain)` 单元先核 `git log`/`git status` 定 done 或返工再续；再读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
 2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
-3. **任务定性路由**（先过大批量判据再按性质选链路；拿不准问用户，低置信不硬路由）：
+3. **任务定性路由**（先过需求基线门与大批量判据再按性质选链路；拿不准问用户，低置信不硬路由）：
+   - **需求基线门（技术链硬门，先于一切路由）**：判「有无定稿需规」只认产物，不认任务描述像不像需求。✅ 认：`docs/requirements/**/story-*.md`（frontmatter `id` 与任务标识对应，内容含用户故事 + Given-When-Then AC + 业务规则与字段约束表 + 非目标）且已过 product-reviewer（design 链 verdict 或本次入口补审 PASS；无 verdict 痕迹按未过审处理，走补审）。❌ 不认：`.claude/todo/**` 任务清单、`.claude/specs/**/tasks.md`、interface-contract / API 契约草稿、设计稿 / 线框、聊天里的需求描述、既有代码 diff——这些是任务清单 / 过程产物 / 技术产物，不能顶替需规。三态处置：`基线存在` → 技术链；`无基线` → 先走产品链（主会话当 PO：PM 脑暴 → 汇总定稿 → product-reviewer 评审 → 落 docs/requirements/）再进技术链，禁止用 todo / 契约顶替；`无业务行为的单点`（纯工程 / 配置 / 设计工艺）→ 单点单段自检并记 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)`、范围经用户确认。判不了 → 停下问用户，不猜。
    - **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建/feature 共享基线第 0 波串行先提交，同波写集不相交可并行） + 逐单元跑下述对应链路，每单元过门即最小提交；拿不准按大批量处理（拆细总比一锅端便宜）
    - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
    - 已有定稿需规进技术/编码 → 技术链（本入口编排，语义同原 /agile-dev:dev）：任务注册（`echo "ainmm-task-register start <specId> <需规 story 标题>"`，失败静默）→ 前置校验（需规未过评审先调 product-reviewer 补审）→ architect（技术方案：**story 交付设计与 feature 共享基线两层**——story 交付设计每 story 必产（范围边界 + 核心链路自包含 + 复杂链路配图 + 分层落位 + 技术债 + 验收锚点），同 feature ≥2 story 共享非平凡呈现/交互/契约设计时产 feature 基线、story spec 引用不重抄；域级关键链路出 flows 设计稿落 `docs/flows/`，**必含性能目标与热点路径节**；**待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/specs/decisions.md`（按 specId 分组）不进 docs/**）→ **测试设计门（触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story：调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」）** → java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**大批量并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）→ product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）→ **UI 视觉门**（含 UI 视觉变更的交付单元：过 `uiux-reviewer` 视觉模式，渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对 DESIGN.md 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；还原度基准 = 项目 DESIGN.md，含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工）→ **过门即最小提交（主会话 git commit，不 push）** → devops-engineer（先确认）→ qa-designer（验收模式：有 `test-design.md` 则对照设计逐条核验条目落点与断言到位 + Gate4；无则整体覆盖核对；**验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵**（含 `非用户可见` 记账、每 story 有行、逐行机检结论——禁抄测试路径/nodeid 入档），交主会话落 feature 基线 `_baseline.md`；用户明说补全测试时再接补测棒：auto-tester 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验））→ 收尾回写 epic `_index.md` 状态（编码已动→「实现中」；两门 PASS + qa Gate4 全绿→「已实现」）+ 任务结项（`echo "ainmm-task-register end <specId>"`）
@@ -50,6 +51,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 6. **部署确认**（不可逆操作）：按「你的职责·不可逆操作确认」执行；未确认则跳过部署并在交付汇总标注 pending。
 7. **交付前自查门**：逐条自查，任一不过不放行——
    - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
+   - **需求基线门已过**——技术链单元已定位到 `docs/requirements/**/story-*.md` 且过 product-reviewer（或本次补审 PASS）；无基线已走产品链补产，或以 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)` 显式记账并经用户确认；未用 todo / tasks.md / interface-contract / 设计稿顶替需规
    - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
   - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
    - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（三表齐全、无静默遗漏），纯后端不触发的已记理由；设计上抛项已处置并记 `.claude/specs/decisions.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
