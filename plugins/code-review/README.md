@@ -10,7 +10,7 @@
 
 - **方法论类 skill**：`user-invocable: false`（藏 `/` 菜单），Claude 审查相关场景自动加载；由 agile-dev 的 code-reviewer agent 引用加载。
 - **自包含**：通用信号与清单进 skill 自己的 `reference/`，不硬编码项目名；项目特有陷阱靠 agent 运行时对照项目现状（known-bad-patterns / REVIEW.md 等，存在则读），审查后写回沉淀。
-- **分工边界**：本插件管「怎么审」；spec 合规（漏做/多做/走样）归 agile-dev:product-spec-reviewer，测试怎么写归 tdd 插件，安全代码怎么写归 security 插件；系统级架构风险/技术债/质量属性展开归 architecture:risk-review（本插件只审 diff 层，含临时实现与 `DEBT-` 标记/台账行是否账实相符）。
+- **分工边界**：本插件管「怎么审」；spec 合规（漏做/多做/走样）归 agile-dev:product-spec-reviewer，测试怎么写归 tdd 插件，安全代码怎么写归 security 插件；系统级架构风险/技术债/质量属性展开归 architecture:risk-review（本插件只审 diff 层，含临时实现与 `debt-` 标记/台账行是否账实相符）。
 
 ## 来源
 

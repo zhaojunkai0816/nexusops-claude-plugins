@@ -75,7 +75,7 @@
 
 > **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。
 
-> initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（既有布局先迁移到规范结构；外部 wiki 写入口指针）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表五组）。
+> initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（既有布局先迁移到规范结构；外部 wiki 写入口指针）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表四组）。
 
 > 需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
 
@@ -102,12 +102,12 @@
 
 ## 知识地图（按需查阅路径）
 
-- 懂名词 → domain/ · 动链路 → flows/ · 动接口 → services/ · 问为什么 → decisions/ · 查依赖 → infrastructure/ · 找原始资料 → references/
+- 懂名词 → domain/ · 动链路 → flows/ · 动接口 → 代码/OpenAPI 看明细、services/ 看语义 · 问为什么 → decisions/ · 查依赖 → infrastructure/ · 找原始资料 → references/
 
 ## 全局约定（跨目录）
 
 - **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。
-- **载体分流**：决策→decisions/、业务规则→domain/、契约→services/、字段级 schema→代码/OpenAPI、过程态→工作空间或 TODO。
+- **载体分流**：决策→decisions/、业务规则→domain/、契约语义→services/、字段级 schema/端点清单→直接读代码/OpenAPI（不写、不生成）、过程态→工作空间或 TODO。
 - **命名与文头**：文件名=内容语义（日期前缀例外见各目录规范）；文头按文档类型补元数据。
 - **保鲜与索引**：过时即删；文档增删后跑 `nexusops-rules docs index` 同步 `## 索引` 段，`--check` 拦漂移。
 - "AI 不知道就会写错"的进 AGENTS.md，"只是写不够好"的进本目录；living 文档禁墓碑句。

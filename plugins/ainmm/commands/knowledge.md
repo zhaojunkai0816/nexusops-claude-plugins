@@ -48,7 +48,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/knowledge-audit.py`。脚本的 `--exclude` 由命令从 `nexusops.ainmm.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
 
-**覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/modules/`、`docs/services/`、`docs/flows/`；CRG 不可用则扫 Controller/Facade、migration/entity、路由/页面、deploy/compose、MQ/定时任务等代码信号。
+**覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
 
 **语义评审**（`--semantic`，默认关；跑前报预估量）：逐篇读正文 + 一跳引用，只报四类——矛盾、过期、双真相源、越界；`confirmed` 文档只给 diff。
 
@@ -115,12 +115,12 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 ## 阶段 4 · 分组归位
 
-按 Read `general-docs-layout.md` 的五组对账目标结构：
+按 Read `general-docs-layout.md` 的四组对账目标结构：
 
 - 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
 - 重复/语义重叠文档合并（保留信息全的一份，另一份加指向）。
 - 单文件 >500 行或单目录 >10 文件 → 按「总览 + 每域一文件」拆分。
-- 缺失目录/主题文档/模块卡片 → `generate`；`docs/modules/_index.yaml` 按 CRG 模块树生成。
+- 缺失目录/主题文档 → `generate`；派生清单（端点/字段/列/依赖）不生成文档，直接读代码/DDL/OpenAPI/CRG。
 - 自造顶层目录 → 归拢进规范目录，不保留平行结构。
 - 移动用 `git mv` 保历史；移动后同批修正文内相对链接与索引。
 
@@ -153,26 +153,25 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | 文档域 | 子代理加载的方法论 | 证据来源 |
 | --- | --- | --- |
 | `architecture/**`、`flows/**` | `architecture:explore`（flows 加 `architecture:flow-mapping`；图加 `diagramming:diagram-format-selection`） | 代码、CRG、ADR、需求 |
-| `services/**` | `java:java-api-design`（按栈替换对应 api 方法论） | Controller/Facade、OpenAPI、代码 |
-| `data-model/**` | `db:db-design-migration` | migration、entity、DDL |
+| `services/**` | `java:java-api-design`（按栈替换对应 api 方法论） | Controller/Facade、OpenAPI、代码（只产契约语义，不抄端点/字段清单） |
+| `data-model/**` | `db:db-design-migration` | migration、DDL（只产数据形态决策/推导理由，不抄列字典） |
 | `domain/**` | `ainmm:ainmm-knowledge` 写法节 + `architecture:explore`（若可用）证据模型 | 枚举/状态机、需求、ADR |
 | `infrastructure/**`、`ops/**`、`sop/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI |
 | `ui/**` | `impeccable:impeccable`（document 模式）；设计系统深查可加 `ui-ux-pro-max:design-system` | 路由/页面/组件、截图 |
-| `modules/**` | 无（CRG + 代码） | CRG communities、模块树 |
 | `debt/**` | `architecture:risk-review` | 代码、度量、评审发现 |
 | `requirements/**`、`spec/**`、`backlog/**` | 不改写内容，只审计格式/过程泄漏；内容归产品链 | — |
 | `decisions/**` | `ainmm:ainmm-knowledge` ADR 节 + `architecture:explore`（若可用） | git 历史、代码、既有 ADR |
 
 ## 阶段 6 · 复核与迭代
 
-跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5；仍不达标 → 如实列残留项与原因，不硬凑。同步 AGENTS.md「目录结构」段（移动改变了顶层结构时机械对账）、`docs/README.md` 知识地图、`docs/modules/_index.yaml`。
+跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5；仍不达标 → 如实列残留项与原因，不硬凑。同步 AGENTS.md「目录结构」段（移动改变了顶层结构时机械对账）、`docs/README.md` 知识地图。
 
 ### 验收记分卡（Definition of Done）
 
 | 维度 | 通过标准 |
 | --- | --- |
 | 格式 | `docs check` 的 docs-* ERROR 零命中；全部文档 frontmatter/保鲜字段符合标准；目录 README 两段式齐全；索引段由生成器产出；正文块 ≤300 字、标题不跳级 |
-| 分组 | 无规范外顶层目录；无错位文档；重复文档已合并；超大文档已拆分；应有目录/主题文档/模块卡不缺 |
+| 分组 | 无规范外顶层目录；无错位文档；重复文档已合并；超大文档已拆分；应有目录/主题文档不缺 |
 | 深度 | 每篇应存在的文档满足深度契约（必含小节齐全、结构性断言带证据、链路/架构有图）；`depth_score` ≥ `audit.depth_threshold`（默认 0.7） |
 | 保鲜 | 纳管文档有 `source_files` + `anchor_commit`；`docs drift` 无未处理命中（例外在报告注明） |
 | 过程泄漏 | 零 `.claude/specs|todo|plans|reports` 引用；零本机绝对路径；零墓碑句 |
@@ -192,7 +191,6 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | `enabled` | 总开关；手动命令 `false` 只提示不阻塞 |
 | `notes[]` | 项目写作引导，原样注入子代理 prompt |
 | `documents[]` | **目标文档计划/优先级**（`title` / `goal` / `parent` / `hints` / `priority`）——审计当覆盖基线、`generate` 优先产；**不是硬白名单**，不限制全库整理范围 |
-| `knowledge_cards.notes` / `scope` | 模块卡规划引导与证据扫描范围（`.gitignore` 语法） |
 | `index` | 索引生成配置（`root_mode: directories` 等） |
 | `freshness.exclude[]` | `docs drift` 排除；审计默认并入 |
 | `audit.exclude[]` | 审计排除路径（第三方/vendor 目录） |
@@ -204,7 +202,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 ## 单文档模式（generate / modify / append / rewrite）
 
-- `generate`：产新知识页/模块卡片草稿；落点按既有轴（主题页按知识库目录，模块卡 `docs/modules/<slug>.md`）。
+- `generate`：产新知识页草稿（只写不可推导的语义/决策/规则；派生清单不生成）；落点按既有轴。
 - `modify` 局部修订 · `append` 追加节 · `rewrite` 整页重写。
 - 目标 frontmatter 有 `confirmed` → 降级为**修订建议模式**（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
 - 写法对照 `ainmm:ainmm-knowledge` 的 knowledge-methodology：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
@@ -214,7 +212,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 - 有 `confirmed` 的文档禁直接覆盖——propose diff 是唯一通路（确认态保护）。
 - 方法论加载失败要显式降级并标注「低置信 / 未加载方法论」，不静默假装；跨插件 skill 不可用时用代码证据兜底。
-- 反向填实的知识文档初稿标 AI 初稿待确认（spec/需规用 `metadata.status`，不标此句）；业务规则语义（为什么）不凭代码臆断，留白人工补。
+- AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（spec/需规用 `metadata.status`，不标此句）；业务规则语义（为什么）不凭代码臆断，留白人工补。
 - 架构内容禁绕过 `architecture:explore` 裸写——无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
 - 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对链接，禁绝对路径。
 - 删除/归档不执行（交 `/ainmm:clean`）；移动用 `git mv`；不自动提交。

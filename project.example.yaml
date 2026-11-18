@@ -43,7 +43,6 @@ nexusops:
     index: {}                     # 组描述覆盖 / 固定行 / references 白名单 / root_mode（directories = 根索引只列目录），结构见 ainmm:ainmm-knowledge
     notes: []                     # 项目写作引导（text/author），注入生成与整理子代理
     documents: []                 # 目标文档计划/优先级（title/goal/parent/hints/priority）——覆盖基线，非硬白名单
-    knowledge_cards: {}           # notes / scope.include/exclude（模块卡规划与证据范围）
     freshness:
       exclude: []                 # 保鲜检测排除（glob），如 [references/claude/**]
     audit:

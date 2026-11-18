@@ -22,7 +22,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 > docs/ 分层用 `ainmm:ainmm-knowledge` 装配，按以下约定处理：
 
-- **既有载体**：先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表五组作参考命名，用户确认后建；空确认仅 README 兜底。
+- **既有载体**：先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表四组作参考命名，用户确认后建；空确认仅 README 兜底。
 - **多模块形态**：multi 工作区/monorepo 的知识库集中根 docs/，模块按需薄建。
 - **版本模块**：经用户确认选装，信号只作推荐，方法论见 `ainmm:ainmm-versioning`。
 - **AI 署名门禁**：默认装。
