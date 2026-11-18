@@ -21,6 +21,7 @@
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
 | 本仓格式化 / 通用 lint（本仓开发专属） | 仓库根 `npm install`（Node ≥ 24；devDeps 见 `package.json`）+ uv | `.mjs`：eslint（recommended + jsdoc 注释门）+ prettier；`.py`：`uvx ruff@0.17.5`（E/F + pydocstyle D）。入口 `scripts/self-lint.sh`，pre-commit 硬门 |
+| jq（本仓开发专属） | ≥ 1.6（`brew install jq`） | `scripts/update-plugins.sh` 解析 `claude plugin list / update` 的 JSON 输出 |
 | 模板仓 | `nexusops-project-scaffold` 与 `nexusops-template-library`（本地 clone 或可达归档 URL） | `project:new` 渲染 Java 后端与部署/autotest 部件；机器路径配 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，或由插件 `project/references/scaffold-sources.yaml` 配归档 URL |
 
 ## 0.1 用户级目录 `~/.nexusops`（插件下载工具与可清理日志）

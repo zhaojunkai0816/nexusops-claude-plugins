@@ -130,6 +130,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
 - **质量工具与日志**：crapper / dryer / mutator 默认装 `~/.nexusops/tools`（`nexusops-rules metrics install` 自动装，已装跳过）；安装/运行日志在 `~/.nexusops/logs`（`nexusops-rules logs clean` 清理，默认保留 30 天）。
 - **插件校验（官方 CLI）**：`claude plugin validate plugins/<name>`——manifest schema、组件路径存在/逃逸、严格对象未知键、保留名、hooks 变量引号全查，与自研 `manifest-check.py`（逐字一致/僵尸注册）互补；mod 型另跑 `claude plugin test plugins/<name>`；CI/严格场景加 `--strict`。
+- **本机插件刷新**：`bash scripts/update-plugins.sh`（或 `npm run update-plugins`）——按 `claude plugin list --json` 枚举本机全部已安装 scope 逐条 `claude plugin update`，跨项目的 project/local 安装一并刷新并给汇总；`--current` 只刷当前项目 + user scope，`--dry-run` 看计划；更新后仍需重启 Claude Code 生效。
 - **hook / 脚本测试（stdin 模拟）**：`npm test`（即 `node --test "plugins/*/hooks/tests/*.test.mjs" "plugins/*/tests/*.test.mjs"`）。
   - 覆盖 7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例。
   - CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI。

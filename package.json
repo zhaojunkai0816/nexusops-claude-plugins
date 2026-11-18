@@ -12,7 +12,8 @@
     "lint:js": "eslint \"plugins/**/*.mjs\"",
     "format": "prettier --write \"plugins/**/*.mjs\"",
     "format:check": "prettier --check \"plugins/**/*.mjs\"",
-    "test": "node --test \"plugins/*/hooks/tests/*.test.mjs\" \"plugins/*/tests/*.test.mjs\""
+    "test": "node --test \"plugins/*/hooks/tests/*.test.mjs\" \"plugins/*/tests/*.test.mjs\"",
+    "update-plugins": "bash scripts/update-plugins.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
