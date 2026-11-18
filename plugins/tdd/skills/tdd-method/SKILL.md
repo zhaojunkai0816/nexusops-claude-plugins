@@ -6,7 +6,7 @@ user-invocable: false
 
 # tdd-method —— 测试驱动开发方法论
 
-本 skill 给 TDD 的通用方法论：红-绿-重构循环 + 铁律 + 写好测试的原则 + 反合理化纪律。**与语言/框架无关**——具体测试怎么写（JUnit（Jupiter）用 `@Nested`、pytest 用 `assert`/`raises`、Playwright 用 web-first 断言）由对应插件给，本 skill 不重复。项目特化（测什么/不测什么、分层）也由对应插件与 agent 运行时 Grep 项目现状决定，本 skill 只管"怎么驱动"。
+本 skill 给 TDD 的通用方法论：红-绿-重构循环 + 铁律 + 写好测试的原则 + 反合理化纪律。**与语言/框架无关**——具体测试怎么写（JUnit Jupiter 用 `@Nested`、pytest 用 `assert`/`raises`、Playwright 用 web-first 断言）由对应插件给，本 skill 不重复。项目特化（测什么/不测什么、分层）也由对应插件与 agent 运行时 Grep 项目现状决定，本 skill 只管"怎么驱动"。
 
 核心原则：**先写测试，看它失败，再写最小实现让它通过。** 没看过测试失败，就不知道它测的是不是对的东西。
 

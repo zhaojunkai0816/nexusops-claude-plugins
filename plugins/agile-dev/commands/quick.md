@@ -55,7 +55,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - Gate3 单测 —— **只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全绿才算过；作用域判定与全量触发条件见 [../references/affected-test-scope.md](../references/affected-test-scope.md)。没触发条件不许跑全量
 - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 已做等价检查、可继续但不算 PASS；`SKIP(未验: 原因)` 无替代、不提交，停下问用户；`SKIP(不适用: 原因)` 仅用于该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。所有 SKIP 汇总显式列出。
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
-- 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还（建议、成功判据、回退、触发/承接）/ 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
+- 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还方案即建议/成功判据/回退/触发/承接 / 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
 
 ### 4. 测试节点
 
@@ -84,7 +84,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 #### 5.3 知识沉淀判断（固定步骤）
 
-- 用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件 + 重复操作识别判定：有则落项目既有载体（项目 memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前）），无则记「本轮无沉淀项」；skill 未装 / 加载被拒如实标待确认，不冒充已加载。
+- 用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件 + 重复操作识别判定：有则落项目既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`），无则记「本轮无沉淀项」；skill 未装 / 加载被拒如实标待确认，不冒充已加载。
 - 项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有特化约定则从之（存在则读、缺失如实标「项目未 init，建议 /ainmm:initialize」、不阻塞）。
 
 #### 5.4 现场清理

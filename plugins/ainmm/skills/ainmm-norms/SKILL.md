@@ -35,19 +35,37 @@ user-invocable: false
 
 ## 代码探索（CRG 优先）
 
-结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束：① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；项目侧速查真相源 = `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` + `project.local.yaml` 里 `REPO_<仓库名大写>` KEY）；② `get_minimal_context` 先行；③ `detail_level="minimal"` 默认；④ 图谱只含已提交改动（未提交先手动 update）。降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段，repo_root 实际值在 yaml 与 `project.local.yaml`（机器私有，不入 git）；判定表、降级细节、项目侧承载见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
+结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。
+
+硬约束：
+- ① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；项目侧速查真相源 = `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` + `project.local.yaml` 里 `REPO_<仓库名大写>` KEY）。
+- ② `get_minimal_context` 先行。
+- ③ `detail_level="minimal"` 默认。
+- ④ 图谱只含已提交改动（未提交先手动 update）。
+
+降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。
+
+**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段，repo_root 实际值在 yaml 与 `project.local.yaml`（机器私有，不入 git）；判定表、降级细节、项目侧承载见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
-`/ainmm:initialize` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引（本地记忆）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单）的**纯模板**（不含生成判定与装配方法论，判定在 initialize/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`）在 [references/context-template.md](references/context-template.md)。
+`/ainmm:initialize` / `/ainmm:reorg` 生成上下文骨架时用——AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引（本地记忆）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单）的**纯模板**。
+
+模板不含生成判定与装配方法论（判定在 initialize/reorg 命令正文，知识目录装配在 `ainmm:ainmm-knowledge`），在 [references/context-template.md](references/context-template.md)。
 
 ## 版本管理（正交模块，非本 skill 核心）
 
-版本方法与 Gate0 版本门禁是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 `nexusops-rules version plan`；Gate0 `nexusops-rules version check`：freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh）。本 skill 只保留与版本无关的 **AI 署名门禁**（commit-msg 剥离 AI trailer，默认装）与 **提交门禁**（pre-commit 调 `nexusops-rules commit`），脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)。
+版本方法与 Gate0 版本门禁是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 `nexusops-rules version plan`；Gate0 `nexusops-rules version check`：freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh）。
+
+本 skill 只保留与版本无关的 **AI 署名门禁**（commit-msg 剥离 AI trailer，默认装）与 **提交门禁**（pre-commit 调 `nexusops-rules commit`），脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)。
 
 ## Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（initialize 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。**三层结构约定**（为什么 rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。**通用陷阱骨架在各栈插件**（`java:java-coding-style` / `react:react-coding-method` / `vue:vue-coding-method` / `autotest:pytest-api-autotest` 的 pitfalls reference）；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目侧走三层**（initialize 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。
+
+**三层结构约定**（为什么 rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。
+
+**通用陷阱骨架在各栈插件**（`java:java-coding-style` / `react:react-coding-method` / `vue:vue-coding-method` / `autotest:pytest-api-autotest` 的 pitfalls reference）；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
 
 ## 规范红线
 
@@ -56,4 +74,14 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 
 ## 何时读 reference
 
-本 skill 给规范骨架。协作契约全文在 [references/collaboration-contract.md](references/collaboration-contract.md)、memory 存放与本地化分流约定在 [references/memory-convention.md](references/memory-convention.md)、Gate 方法论在 [references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）、陷阱三层结构在 [references/pitfalls-layout.md](references/pitfalls-layout.md)、通用陷阱在 [references/general.md](references/general.md)、代码探索规范与项目侧承载在 [references/code-exploration.md](references/code-exploration.md)、AGENTS.md/docs/MEMORY/机器私有信息/PREREQUISITES 骨架模板在 [references/context-template.md](references/context-template.md)。版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。执行对应分支时按需读，不在此复制。
+本 skill 给规范骨架，执行对应分支时按需读以下 reference，不在此复制：
+
+- 协作契约全文：[references/collaboration-contract.md](references/collaboration-contract.md)。
+- memory 存放与本地化分流约定：[references/memory-convention.md](references/memory-convention.md)。
+- Gate 方法论：[references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）。
+- 陷阱三层结构：[references/pitfalls-layout.md](references/pitfalls-layout.md)。
+- 通用陷阱：[references/general.md](references/general.md)。
+- 代码探索规范与项目侧承载：[references/code-exploration.md](references/code-exploration.md)。
+- AGENTS.md/docs/MEMORY/机器私有信息/PREREQUISITES 骨架模板：[references/context-template.md](references/context-template.md)。
+
+版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。

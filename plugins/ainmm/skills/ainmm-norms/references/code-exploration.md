@@ -32,7 +32,15 @@
 
 ## 降级链（图谱不可用时不硬等）
 
-CRG 工具通常是 **deferred**（不在直接可调列表）——**先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见**。调用报错才算不可用：权限被拒（缺权限白名单）/ `.mcp.json` 未配 / CLI 不在 PATH / 图谱未建（0 节点）→ 正常 **Grep/Read 干活**，同时 **AskUserQuestion 问用户是否要接入**；用户确认后 **agent 自理接入**（自装 CLI、最小 merge `.mcp.json`+`.mcp.json.example`（command 用 `uvx`，command 用 `uvx`——要求它在 PATH，GUI spawn 的 PATH 不含 `~/.local/bin` 时改本机 `.mcp.json` 为绝对路径）、`.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 免弹窗）、register+build、装 git post-commit hook），全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」。用户不确认 → Grep/Read 继续干，不纠缠。
+CRG 工具通常是 **deferred**（不在直接可调列表）——**先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见**。调用报错才算不可用：权限被拒（缺权限白名单）/ `.mcp.json` 未配 / CLI 不在 PATH / 图谱未建（0 节点）→ 正常 **Grep/Read 干活**，同时 **AskUserQuestion 问用户是否要接入**；用户不确认 → Grep/Read 继续干，不纠缠。
+
+用户确认后 **agent 自理接入**：
+- 自装 CLI。
+- 最小 merge `.mcp.json`+`.mcp.json.example`：command 用 `uvx`（要求它在 PATH，GUI spawn 的 PATH 不含 `~/.local/bin` 时改本机 `.mcp.json` 为绝对路径）。
+- `.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 免弹窗）。
+- register+build、装 git post-commit hook。
+
+全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」。
 
 ## `/ainmm:initialize` 的项目侧承载（不产 rule 文件）
 

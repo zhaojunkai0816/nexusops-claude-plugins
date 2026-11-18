@@ -113,7 +113,13 @@ user-invocable: false
 
 1. **Skill 文件**：教 agent *何时*用哪条命令、*不要*凭记忆写 API。只写触发条件与工作流，不复制 CLI 的完整文档；建议 `allowed-tools` 只放本 CLI 命令。首次使用检查安装，缺失则引导安装。
 2. **MCP server**：`<cli> mcp` 启动 stdio server，工具与知识命令 1:1 映射（list/info/doc/demo/token/semantic/changelog），每个工具给 `readOnlyHint: true`、`destructiveHint: false`、`idempotentHint: true`、`openWorldHint: false`；`--version`/`--lang` 在启动时解析一次；错误结果标 `isError`。可加 1–2 个 prompt（专家工作流 / 页面生成器）。
-3. **`setup` 命令**：幂等写入各客户端配置：Claude（`.mcp.json` + `.claude/skills/` + `CLAUDE.md` 托管块）、Cursor（`.cursor/mcp.json` + `.agents/skills/` + `AGENTS.md`）、VS Code（`.vscode/mcp.json`，server key 是 `servers`）、Codex（skill + `AGENTS.md`）、GitHub Actions（工作流）。合并时保留已有 server；支持 `--dry-run`、`--check`、`--mode mcp|skill|both|ci`；托管块用起止标记，重复执行不重复追加。
+3. **`setup` 命令**：幂等写入各客户端配置。
+    - Claude：`.mcp.json` + `.claude/skills/` + `CLAUDE.md` 托管块。
+    - Cursor：`.cursor/mcp.json` + `.agents/skills/` + `AGENTS.md`。
+    - VS Code：`.vscode/mcp.json`，server key 是 `servers`。
+    - Codex：skill + `AGENTS.md`。
+    - GitHub Actions：工作流。
+    - 合并时保留已有 server；支持 `--dry-run`、`--check`、`--mode mcp|skill|both|ci`；托管块用起止标记，重复执行不重复追加。
 
 skill 写法、MCP 工具定义、setup 客户端矩阵与幂等细节见 [agent-integration.md](references/agent-integration.md)。
 

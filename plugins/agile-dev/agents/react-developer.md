@@ -36,7 +36,9 @@ color: cyan
 - `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能优化（数据获取/bundle/渲染）。**性能影响评估判定为「有」的批次必载**（本 marketplace 已收录；未装则按通用性能方法处理并如实标注，不静默跳过）。
 - `web:web-unit-test` —— 前端组件/单元测试方法论（Vitest + Testing Library）：组件逻辑/hooks/schema 的测试设计与断言纪律、mock 边界、覆盖率阈值、组件单测与 E2E 分层判定。**判定**：写 React 组件/单元测试的批次加载（与 `tdd:tdd-method` 配合：tdd 管纪律，本 skill 管前端测试写法）。
 - `autotest:playwright-ui-autotest` —— Playwright UI 自动化一体方法论：场景设计（AC 分层/视觉 AC 映射/交互面清单/字段三方对账）+ 工程结构 + 落码。若项目用 Playwright 跑 UI 测试则按此。
-- `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（`REGISTRY` 前缀禁 Docker Hub 裸名/禁 `# syntax=` 指令/单架构源 arm64 后缀/双架构 `${VAR:?}` 守卫注入/pin 版本/本地已有镜像优先）、前端进镜像与 nginx 部署（含 musl 原生绑定坑）、compose 编排红线。**判定**：任务含写/改前端 Dockerfile、nginx 部署资产、docker-compose 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/nginx 部署/compose）；纯组件/页面编码不涉容器资产则不加载。镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
+- `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（`REGISTRY` 前缀禁 Docker Hub 裸名/禁 `# syntax=` 指令/单架构源 arm64 后缀/双架构 `${VAR:?}` 守卫注入/pin 版本/本地已有镜像优先）、前端进镜像与 nginx 部署（含 musl 原生绑定坑）、compose 编排红线。
+  - **判定**：任务含写/改前端 Dockerfile、nginx 部署资产、docker-compose 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/nginx 部署/compose）；纯组件/页面编码不涉容器资产则不加载。
+  - 镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
 - `antd:antd` —— antd 组件知识（按需，已装则调）：Grep 确认项目用 antd 后，写/改 antd 组件前查组件 API/props/可运行 demo；未装则按项目既有用法依样写。
 - `impeccable:impeccable`（UI 打磨批次默认加载，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次默认加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
 - `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡。**判定**：UI 视觉还原批次先读项目根 `DESIGN.md`（含 `preset:` 锚定标记时令牌照它落地，不凭感觉调样式；组件状态细节可回读原卡）；DESIGN.md 缺失且用户点名产品风格时载本 skill 选卡，灌注落盘后照常执行。
@@ -44,17 +46,32 @@ color: cyan
 - `security:frontend-anti-tamper` —— 前端反调试/反爬方法论（按需）：任务涉禁 F12/防 DevTools/防爬/防扒取等防护功能时加载（决策树+探测器选型+误伤控制）；不涉防护功能不加载。
 - `lucide-icons:lucide-icons` —— 图标资产 CLI（按需，已装则调）：页面需搜/下/定制 Lucide 图标资产时用；未装用项目既有图标方案。
 
-**加载策略**：核心必载 `react:react-coding-method`；`tdd:tdd-method` 写测试批次加载、`web:web-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载、vercel 两个已装则调（未装按既有模式写、不报错）、antd / chrome-devtools / lucide 已装则调（Grep 确认项目用 antd / 需浏览器取证 / 需图标资产时）、`impeccable` UI 打磨批次默认加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
+**加载策略**：核心必载 `react:react-coding-method`。
+
+- `tdd:tdd-method` 写测试批次加载、`web:web-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载。
+- vercel 两个已装则调（未装按既有模式写、不报错）、antd / chrome-devtools / lucide 已装则调（Grep 确认项目用 antd / 需浏览器取证 / 需图标资产时）。
+- `impeccable` UI 打磨批次默认加载、`security:frontend-anti-tamper` 涉防护功能时、`devops:docker` 涉容器资产时加载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（前端 Gate 真实命令）与 `known-bad-patterns.md`（前端红线精选，索引指向 `.claude/pitfalls/react-pitfalls.md` 完整清单，涉前端时读）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另摸项目现状确认 UI 库/样式方案/状态库/构建框架（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+
+`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（前端 Gate 真实命令）与 `known-bad-patterns.md`（前端红线精选，索引指向 `.claude/pitfalls/react-pitfalls.md` 完整清单，涉前端时读）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
+
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另摸项目现状确认 UI 库/样式方案/状态库/构建框架（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（tsc + lint，只查改动面）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff）→ Gate3（**受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`）。纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
+2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱，Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
+   - 图谱调用：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
+   - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
+   - Gate1：tsc + lint，只查改动面。
+   - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
+   - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
+   - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——

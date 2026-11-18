@@ -16,9 +16,21 @@
 | `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）+ `requires` 能力门控、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
-**多环境**：三层载体——环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`；八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验；环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip；受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。完整规则见 `pytest-api-autotest` 的 environment-config reference。
+**多环境**：
 
-**PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则；Node 适配器调 **`nexusops-rules` CLI**（栈 `pytest`，规则实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；轮次收尾复查未提交改动（B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复）。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。**格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3）**。规则总表 `nexusops-rules list --stack pytest`）：
+- 三层载体：环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`。
+- 八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验。
+- 环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip。
+- 受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。
+- 完整规则见 `pytest-api-autotest` 的 environment-config reference。
+
+**PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则）：
+
+- Node 适配器调 **`nexusops-rules` CLI**（栈 `pytest`，规则实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
+- 轮次收尾复查未提交改动：B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复。
+- 安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
+- **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3）**。
+- 规则总表 `nexusops-rules list --stack pytest`。
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-rules CLI / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（W、会话内一次、非阻塞；playwright 栈不启用）。
 
 | 规则 ID | 规则 | 档 |
@@ -43,9 +55,9 @@
 
 消费侧圈范围：pytest 栈定位是接口测试专项，建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.pytest` 圈定测试工程目录（CLI ≥ 1.1.0；全仓扫时杂散 .py 会进检查面，规则自带 tests/services 目录段 scope 兜底）；手动全量加 `--respect-gitignore`（CLI ≥ 1.2.0，按 .gitignore 过滤构建产物噪声），圈范围配置失效跑 `doctor lint` 体检（missing 即退出 1）。
 
-### 2. Playwright UI 自动化一体（playwright-ui-autotest + with_server.py）
+### 2. Playwright UI 自动化一体
 
-`playwright-ui-autotest`（Claude 写/设计 UI 测试场景自动加载；原 ui-test-method）已扩为**场景设计 → 用例落码 → 工程化**一体：
+`playwright-ui-autotest` + `with_server.py`：`playwright-ui-autotest`（Claude 写/设计 UI 测试场景自动加载；原 ui-test-method）已扩为**场景设计 → 用例落码 → 工程化**一体：
 
 - **场景设计**（`references/ui-case-design.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
 - **字段契约三方一致性**（`references/field-contract-consistency.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失，UI 负向与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
@@ -55,7 +67,13 @@
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
 
-**PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则；Node 适配器（`autotest-cli-hook.mjs`，栈经参数区分）调 **`nexusops-rules` CLI**（栈 `playwright`，实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；Stop 复查只拦 ERROR。生效需 CLI ≥ **2.7.0**；CLI 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。规则总表 `nexusops-rules list --stack playwright`）：
+**PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则）：
+
+- Node 适配器 `autotest-cli-hook.mjs`（栈经参数区分）调 **`nexusops-rules` CLI**（栈 `playwright`，实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
+- Stop 复查只拦 ERROR。
+- 生效需 CLI ≥ **2.7.0**；CLI 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。
+- 规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。
+- 规则总表 `nexusops-rules list --stack playwright`。
 
 | 规则 ID | 规则 | 档 |
 | --- | --- | --- |
@@ -66,7 +84,9 @@
 | playwright-locator-dynamic-selector | 选择器串内模板插值 `${}` / 字符串 `+` 相加（动态 class/id 信号） | ERROR |
 | playwright-locator-css-fallback | CSS 类选择器兜底（优先 role/testid；可用性机器不可判定故 WARN 提醒不拦） | WARN |
 
-模式全部锚定 Playwright API 面（`locator(` / `getBy*(` 实参、`page.$` 系成员、`.nth(` 接收链），不限文件名作用域；消费侧圈范围：建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.playwright` 圈定 e2e 目录收窄检查面。手动全量：`bash hooks/scripts/playwright-lint.sh <file|dir>` 或 `nexusops-rules lint --stack playwright <路径>`（台账见 CLI 仓 `docs/rules/playwright/locator-discipline.md`）。
+- 模式全部锚定 Playwright API 面（`locator(` / `getBy*(` 实参、`page.$` 系成员、`.nth(` 接收链），不限文件名作用域。
+- 消费侧圈范围：建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.playwright` 圈定 e2e 目录收窄检查面。
+- 手动全量：`bash hooks/scripts/playwright-lint.sh <file|dir>` 或 `nexusops-rules lint --stack playwright <路径>`（台账见 CLI 仓 `docs/rules/playwright/locator-discipline.md`）。
 
 ### 3. autotest-loop 补测闭环
 
@@ -91,7 +111,11 @@
 
 ### 4. autotest-loop-cli
 
-本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend + 覆盖率驾驶舱看板（`report serve`，只读 127.0.0.1:7319，项目=租户域 IA），落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。插件启用即把 `bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。2.4.0：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
+本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。
+
+- **驾驶舱看板**：`report serve`，只读 127.0.0.1:7319，项目=租户域 IA。
+- **插件启用即挂 PATH**：`bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。
+- **2.4.0**：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
 
 ```bash
 nexusops-autotest-loop-cli --version
@@ -110,7 +134,11 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 - **mutator**：变异测试——幸存变异体定位「测试过了但断言不住」，tdd 变异检查的工具化落地
 - **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
 
-机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节；`project:new` / `project:update` 的初始化/对账流程含检查步（三库齐备 + 项目 `.gitignore` 加 `.metrics/`）。安装日志在 `~/.nexusops/logs/metrics-install.log`（`nexusops-rules logs clean` 清理）。第四库 uml-viewer（动态 UML 可视化，需 Clojure CLI + Java 21+）暂不进交付链，致谢见根 README「外置质量工具族」。纪律：**三库是硬门必需依赖，缺任一即停并引导安装，不降级人工判读、不伪造通过**；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0，由 `nexusops-rules metrics gate` 执行。
+- **安装与真相源**：机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节。
+- **初始化/对账检查步**：`project:new` / `project:update` 的流程含三库齐备检查 + 项目 `.gitignore` 加 `.metrics/`。
+- **安装日志**：在 `~/.nexusops/logs/metrics-install.log`（`nexusops-rules logs clean` 清理）。
+- **第四库 uml-viewer**：动态 UML 可视化，需 Clojure CLI + Java 21+，暂不进交付链，致谢见根 README「外置质量工具族」。
+- **纪律**：**三库是硬门必需依赖，缺任一即停并引导安装，不降级人工判读、不伪造通过**；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0，由 `nexusops-rules metrics gate` 执行。
 
 ## 安装与启用
 

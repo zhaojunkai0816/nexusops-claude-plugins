@@ -6,6 +6,7 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
 # new —— 团队项目初始化标准
 
 > 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style` / `python:python-coding-method`、AO 四层归 `autotest:pytest-api-autotest`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。初始化时先按本 skill 定骨架，编码时再按需加载对应栈 skill，本 skill 不复制它们的内容。
+
 > 版本随升级窗口演进——升级时改本插件 reference 发版，不在单个项目里现场漂移。
 
 ## 初始化边界（只搭骨架与基础设施，禁业务代码）
@@ -36,12 +37,26 @@ description: 团队项目初始化标准——后端 Java/Python(FastAPI) 技术
        --project-name <name> --out <项目根>
      ```
    - **模板版本**：渲染输出与 `.scaffold.json` 记录 `sources.<project|templates>.version`；收尾把所用模板版本写进交接报告（`project@X.Y.Z` / `templates@X.Y.Z`），后续 `diff/update` 才能对照。
-   - **模板源解析顺序**：`--source` > 环境变量 `NEXUSOPS_SCAFFOLD_SOURCE` / `NEXUSOPS_TEMPLATES_SOURCE` > 项目 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY` > 插件 `references/scaffold-sources.yaml`（`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`）。**拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
+   - **模板源解析顺序**：`--source` > 环境变量 `NEXUSOPS_SCAFFOLD_SOURCE` / `NEXUSOPS_TEMPLATES_SOURCE` > 项目 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY` > 插件 `references/scaffold-sources.yaml`。
+     - `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`。
+     - **拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
    - **Python / React / Vue / vanilla**：模板库尚未收录，按对应 reference 逐项对表落骨架（同样只落骨架与必配基础组件）。
    - 按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
-4. **冒烟验证**：Java 后端 `mvn validate`（注释门）+ `mvn compile` + 起 health 接口；Python 后端 `uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`；前端 `pnpm dev` 打开页面；autotest `uv sync`（首次生成并提交 `uv.lock`）+ `uv run ruff check .` + `uv run pytest --collect-only`，后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留；再按渲染的 stack/条目分别加 `--stack` / `--item` 跑冒烟。
-5. **质量度量 CLI 检查（必做，机器级一次装多项目复用）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`；`[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续初始化。三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `autotest:quality-metrics` 为准，本步只带最小动作。
-6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）——**有 → 先加载 `architecture:explore`**（强制共享门：`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`），初始化阶段无业务代码按目标态蓝图建模（节点 `state=proposed/target`），出 L1 系统上下文 + L2 容器/模块视图，图源按 `diagramming:diagram-format-selection` 选型落盘，再按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」的落点/内容最低集落 `docs/architecture/`（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）；**architecture / diagramming 未装或加载失败 → 不硬写纯文字清单**，交接语标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」；**没有业务文档 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
+4. **冒烟验证**：
+   - Java 后端：`mvn validate`（注释门）+ `mvn compile` + 起 health 接口。
+   - Python 后端：`uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`。
+   - 前端：`pnpm dev` 打开页面。
+   - autotest：`uv sync`（首次生成并提交 `uv.lock`）+ `uv run ruff check .` + `uv run pytest --collect-only`，后端没起时 conftest 探测 skip 全绿（exit 0）+ `uv run pre-commit run --all-files` 全绿。
+   - 渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留；再按渲染的 stack/条目分别加 `--stack` / `--item` 跑冒烟。
+5. **质量度量 CLI 检查（必做，机器级一次装多项目复用）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`。
+   - `[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续初始化。
+   - 三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `autotest:quality-metrics` 为准，本步只带最小动作。
+6. **全局架构篇（条件步，料齐即产）**：扫项目已有业务文档（PRD/backlog/原型/需求文档）。
+   - **有业务文档 → 先加载 `architecture:explore`**（强制共享门：`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`），初始化阶段无业务代码按目标态蓝图建模（节点 `state=proposed/target`）。
+   - 出 L1 系统上下文 + L2 容器/模块视图，图源按 `diagramming:diagram-format-selection` 选型落盘。
+   - 再按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」的落点/内容最低集落 `docs/architecture/`（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）。
+   - **architecture / diagramming 未装或加载失败 → 不硬写纯文字清单**，交接语标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。
+   - **没有业务文档 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
 7. **交接**：骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:director`。
 
 ## 部件速查

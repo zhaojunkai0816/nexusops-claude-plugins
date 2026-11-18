@@ -41,7 +41,9 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `eslint-plugin-jsdoc`（**65.4.4**，注释门）+ `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
+- devDependencies 关键件：
+  - `@eslint/js` + `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `eslint-plugin-jsdoc`（**65.4.4**，注释门）+ `globals` + `eslint-config-prettier`。
+  - `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
 
 ## 三、工程配置清单
 

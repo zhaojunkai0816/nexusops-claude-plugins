@@ -197,7 +197,9 @@ docs/<dir>/
 | deploy / Makefile / CI 里的发布命令 | `sop/` 命令线索初稿（只列命令与入口；顺序 / 确认点 / 回退留白人工补） |
 | 既有方案 / 复盘文档（docs 外散落的） | `decisions/` 线索清单（只列路径与一句话，不搬运） |
 
-**纪律**：初稿文头一律标 `> AI 初稿，待人工确认`——未确认不当作领域事实。业务规则语义（为什么这么定）代码里没有，初稿只写「代码上是什么」，「为什么」留白给人工补。**该标记只用于本节的业务知识初稿**（`domain/` / `services/` / `data-model/` / `infrastructure/` / `sop/` / `modules/` 卡片）；`docs/spec/`、`docs/requirements/`、ADR 不标——spec 用 `metadata.status`（`draft` / `in_progress` / `implemented`）表达进度，已实现即 `implemented`，不重复写「初稿 / 待确认」。
+**纪律**：初稿文头一律标 `> AI 初稿，待人工确认`——未确认不当作领域事实。业务规则语义（为什么这么定）代码里没有，初稿只写「代码上是什么」，「为什么」留白给人工补。
+
+**该标记只用于本节的业务知识初稿**（`domain/` / `services/` / `data-model/` / `infrastructure/` / `sop/` / `modules/` 卡片）；`docs/spec/`、`docs/requirements/`、ADR 不标——spec 用 `metadata.status`（`draft` / `in_progress` / `implemented`）表达进度，已实现即 `implemented`，不重复写「初稿 / 待确认」。
 
 ## 7. 回源原则（三类事实回三类源）
 

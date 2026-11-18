@@ -1,7 +1,9 @@
 # docker compose 编排规范
 
 > 触发条件：写/改 compose 文件，或 review（服务起不来、depends_on 不生效、容器互访不通、Exit 255、healthcheck 怎么写同查此文件）。
+
 > infra/app 双文件模板位置、变量与守卫形态见 [`compose-templates.md`](compose-templates.md)（项目没有等价 compose 时按模板渲染）；镜像版本与源见 [`../docker-images.md`](../docker-images.md)，Java Dockerfile 见 [`../java/dockerfile.md`](../java/dockerfile.md)，前端见 [`../nginx/deploy.md`](../nginx/deploy.md)，驱动脚本见 `devops:deploy`。
+
 > 同族同构约定：中间件一份（低频）、业务一份（高频）两个文件、同一个 project name；本地构建镜像 `pull_policy: never`；所有 service 带 healthcheck + mem_limit/memswap_limit 成对相等。
 
 ## 一、文件组织与网络
@@ -30,7 +32,10 @@
 
 ## 四、变量与配置注入
 
-- **架构敏感镜像变量：守卫优先，兜底禁裸 tag**（架构语义与事故背景见 [`../docker-images.md`](../docker-images.md) 三）：有部署入口脚本（默认形态）→ 架构敏感镜像行 `${MYSQL_IMAGE:?架构敏感变量未由部署脚本注入——直接 compose up 禁止，走 ./deploy/scripts/deploy.sh up}` 强制守卫，报错文案指路入口脚本，镜像值由脚本 `uname -m` 解析后 export 注入，`.env` 禁配 `*_IMAGE` 行；项目暂无入口脚本的过渡态 → `${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:18-alpine-linuxarm64}` 兜底可用，但兜底值必须带完整架构后缀全称并注释标明。敏感项 `${JWT_SECRET:?必须显式提供}`——**缺失直接失败，禁静默用弱默认**（本地脚本可兜底随机生成 + WARN）。
+- **架构敏感镜像变量：守卫优先，兜底禁裸 tag**（架构语义与事故背景见 [`../docker-images.md`](../docker-images.md) 三）：
+  - 有部署入口脚本（默认形态）→ 架构敏感镜像行 `${MYSQL_IMAGE:?架构敏感变量未由部署脚本注入——直接 compose up 禁止，走 ./deploy/scripts/deploy.sh up}` 强制守卫，报错文案指路入口脚本，镜像值由脚本 `uname -m` 解析后 export 注入，`.env` 禁配 `*_IMAGE` 行。
+  - 项目暂无入口脚本的过渡态 → `${POSTGRES_IMAGE:-swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/postgres:18-alpine-linuxarm64}` 兜底可用，但兜底值必须带完整架构后缀全称并注释标明。
+  - 敏感项 `${JWT_SECRET:?必须显式提供}`——**缺失直接失败，禁静默用弱默认**（本地脚本可兜底随机生成 + WARN）。
 - **env_file 与 environment 的关系**：`env_file` 批量灌（引用各子仓自己的 `.env`，凭据跟仓走不进 compose），`environment:` 显式覆盖本地指向（postgres/redis 容器名等）——environment 优先级高，`.env` 里的远程 DB 值被有意压掉。
 - **`pwd` 语义**：compose 的相对路径基于 compose 文件所在目录（不是执行目录），跨目录引用子仓 `.env` 用 `../../<svc>/.env`。
 - **数据双模式**：默认保数据（命名卷不删）；重置 = 专门脚本删指定卷 + 重建（明确列出删哪些卷，MQ 卷/上传卷按需保留，**禁一把梭 `down -v` 删全部**）。

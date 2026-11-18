@@ -9,6 +9,7 @@ paths:
 # mybatis —— MyBatis-Plus DAO 层编码指引
 
 > 项目用 MyBatis-Plus 做持久化。本 skill 给 DAO 层（infra 持久化）标准写法：分层栈、分页、审计字段、乐观锁/软删除、JSON 扩展列、全局装配、自定义批量方法、单测。自包含、不读项目本地文件。
+
 > 关联：DDD infra 层 repo 四件套组织见同插件 `java:ddd-code-style` 的 references/mybatis-plus；Po↔Entity 转换与 MapStruct 陷阱见 `java:mapstruct`；枚举 code 边界见 java-coding-style 的 references/enum-convention；应用层防护（分布式锁/幂等，与 DB 乐观锁构成三层防线）见 `java:java-concurrency-guard`；敏感字段加密 TypeHandler 与盲索引见 `java:java-sensitive-data`。
 
 ## 〇、DAO 基础设施自建原则（硬约束）
@@ -30,7 +31,9 @@ infra 层每个聚合一个 repo 四件套（详细组织见 `java:ddd-code-styl
 └── repository/XxxRepositoryImpl.java  @Repository，注入 XxxService 查库
 ```
 
-> **依赖版本差异（3.5.17 起）**：`IService` / `ServiceImpl` 的包路径变更——3.5.16 及更早 `com.baomidou.mybatisplus.extension.service.IService` / `...extension.service.impl.ServiceImpl`；3.5.17 起（含 3.5.18）`com.baomidou.mybatisplus.spring.service.IService` / `...spring.service.impl.ServiceImpl`（类移入 `mybatis-plus-spring` 模块，旧包无兼容类）。升级 MP 后 import 必须同步改，否则编译失败；依赖无需新增，starter 经 `mybatis-plus` 传递依赖 `mybatis-plus-spring`。
+> **依赖版本差异（3.5.17 起）**：`IService` / `ServiceImpl` 的包路径变更——3.5.16 及更早 `com.baomidou.mybatisplus.extension.service.IService` / `...extension.service.impl.ServiceImpl`；3.5.17 起（含 3.5.18）`com.baomidou.mybatisplus.spring.service.IService` / `...spring.service.impl.ServiceImpl`（类移入 `mybatis-plus-spring` 模块，旧包无兼容类）。
+
+> 升级 MP 后 import 必须同步改，否则编译失败；依赖无需新增，starter 经 `mybatis-plus` 传递依赖 `mybatis-plus-spring`。
 
 核心原则（判定口诀）：
 - **RepositoryImpl 注入 IService，不直接注入 Mapper**。Mapper 只被 ServiceImpl 持有（`ServiceImpl<XxxMapper, XxxPo>`），对 RepositoryImpl 不可见。

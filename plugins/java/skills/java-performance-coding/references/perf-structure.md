@@ -3,6 +3,8 @@
 > java-performance-coding skill 的 reference：「选对结构、少走弯路」的 13 条，每条 ❌ → ✅ → 为什么。
 > 关联：计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)；对象 / 内存见 [perf-memory.md](perf-memory.md)；接口批量与序列化契约见 `java:java-api-design`。
 
+## 条目
+
 ### P02 越简单越好
 - ❌ 为 3 个固定选项上「注册表 + 策略接口 + 反射工厂」；为一层包装再包一层
 - ✅ 分支数 / 数据量在个位数~十几时，switch / 简单查表 / 直接调用够用

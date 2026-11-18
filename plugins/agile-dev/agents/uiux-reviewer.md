@@ -80,7 +80,7 @@ omitClaudeMd: true
 
 ## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-执行时遵循以下 skill 的规则（若已装则用 Skill 工具加载，未装则按通用规范（Nielsen / Material Design / Apple HIG / WCAG）评审并如实标注，不报错）：
+执行时遵循以下 skill 的规则（若已装则用 Skill 工具加载，未装则按通用规范 Nielsen / Material Design / Apple HIG / WCAG 评审并如实标注，不报错）：
 
 - `ui-ux-pro-max:ui-ux-pro-max` —— UX 准则库（含可访问性条目），**视觉评审模式必载**。
 - `a11y:a11y-audit-method` —— **a11y 深审模式必载**：WCAG 2.2 A/AA 逐条清单（POUR 组织，good/bad 对照）+ 读屏走查脚本 + 缺陷分级 + 常见组件改法。审查按它的流程跑：自动检查打底 → POUR 逐条人工核（打开其 wcag-aa-checklist 对照，不凭记忆）→ 键盘走查 → 读屏走查。
@@ -90,12 +90,19 @@ omitClaudeMd: true
 
 **加载纪律（防凭记忆审）**：①对应模式的核心 skill 已装未加载不开始；②加载即留痕——评审定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"我觉得不好看"；③skill 未装 → 规范自查如实标「未装，按通用规范评审」，不静默冒充已加载。
 
-**不凭记忆审**——跑在具体项目里时，读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）——**视觉模式先读项目根 `DESIGN.md`**（存在则读）：它含 `preset:` 锚定标记时按其令牌 + 对应预设卡（`ui-style-presets:style-presets` 的 `presets/<目录>/DESIGN.md`，已装则回读该卡 Do's and Don'ts）审还原度，还原度偏差以该锚为准；无锚则**对照项目自己的设计令牌体系**（项目既有规范优先于通用审美），**a11y 模式优先复用项目既有 a11y 封装**。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆审**——跑在具体项目里时，读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）。
+
+**视觉模式先读项目根 `DESIGN.md`**（存在则读）：它含 `preset:` 锚定标记时按其令牌 + 对应预设卡（`ui-style-presets:style-presets` 的 `presets/<目录>/DESIGN.md`，已装则回读该卡 Do's and Don'ts）审还原度，还原度偏差以该锚为准；无锚则**对照项目自己的设计令牌体系**（项目既有规范优先于通用审美），**a11y 模式优先复用项目既有 a11y 封装**。
+
+agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别），并索要「交互面清单 + 全部瞬态浮层截图/规格」；缺料如实标未覆盖、不硬审。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱（`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产；CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等），Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
+2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱，Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
+   - 图谱调用：`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
+   - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
 3. **执行评审**：
    - **视觉模式**：定场景（走查/验收/还原度/竞品·多设备）→ **覆盖审计**（核对交互面清单，检查浮层是否都覆盖；有代码访问则 Grep 原生弹窗）→ 五维逐维评（每维至少 2-3 个具体评审点）→ 按数值纪律评分。
    - **a11y 模式**：自动检查打底（三档取先：主会话投喂则分析 / 没投喂且 chrome-devtools MCP 可用就自己跑 lighthouse_audit / 都没有跳过）→ POUR 逐条人工核（开 wcag-aa-checklist 对照）→ 键盘走查 → 读屏关键路径走查 → 缺陷定级（critical/important/suggestion）。
@@ -113,7 +120,7 @@ omitClaudeMd: true
 
 ## 输出
 
-**视觉模式**：评审结论（PASS / CONDITIONAL_PASS / FAIL）+ 综合评分表（维度/评分/权重/加权分）+ **交互面覆盖审计结论**（已覆盖浮层 / 未覆盖清单）+ 亮点 + 按严重度分级的问题清单（高/中/低，每条带 位置（页面/区域/组件）+ 问题 + 为什么 + 可执行改法）+ 置信度。
+**视觉模式**：评审结论（PASS / CONDITIONAL_PASS / FAIL）+ 综合评分表（维度/评分/权重/加权分）+ **交互面覆盖审计结论**（已覆盖浮层 / 未覆盖清单）+ 亮点 + 按严重度分级的问题清单 + 置信度。问题清单按高/中/低分级，每条带 位置 页面/区域/组件 + 问题 + 为什么 + 可执行改法。
 
 **a11y 模式**：评审结论（PASS / CONDITIONAL_PASS / FAIL）+ 按严重度分级的缺陷清单（critical/important/suggestion，每条带 文件:位置 + 缺陷 + WCAG 条款依据 + 组件级改法）+ 键盘/读屏走查记录 + 置信度。
 

@@ -28,7 +28,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 - 读配置：`nexusops-rules config ainmm --format json`。缺失 = 内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑（手动入口不因自动消费开关被静默跳过）。
 - `git status` 检查工作区；不干净时建议先提交/开分支（重构要可回滚）。
-- **方法论可用性**：本插件方法论优先 Skill 加载 `ainmm:ainmm-knowledge`（已放开模型调用）；不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/knowledge-methodology.md`、`knowledge-audit.md` 与 `general-docs-layout.md`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/ainmm-knowledge/references/`）。跨插件方法论（`architecture:explore` 等）按路由 Skill 加载。方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
+- **方法论可用性**：本插件方法论优先 Skill 加载 `ainmm:ainmm-knowledge`（已放开模型调用）。
+  - 不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/knowledge-methodology.md`、`knowledge-audit.md` 与 `general-docs-layout.md`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/ainmm-knowledge/references/`）。
+  - 跨插件方法论（`architecture:explore` 等）按路由 Skill 加载。
+  - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
 - **CRG 可用性**：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
 

@@ -17,7 +17,7 @@ Setup 语法（与组合式组件同构）为基线，四条组织纪律：
 - **单一数据源**：store 里有的状态组件不再复制一份本地 ref——组件需要响应式解构用 `storeToRefs`（见第二节），需要本地可编辑副本用「拷贝再改」（如表单回填 `ref({ ...store.user })`），提交时回写 store。
 - **按业务域拆 store 文件**：`stores/user.ts`、`stores/order.ts` 一域一文件（大项目 `stores/modules/` 收拢）；跨域组合在 composable 里调多个 store，不在 store 里互相深度引用成环。
 
-骨架（方法按「获取（同步派生/查找）→ 异步操作 → 修改 → 重置」分组；异步三态写法照 fetchUsers）：
+骨架（方法按「获取：同步派生/查找 → 异步操作 → 修改 → 重置」分组；异步三态写法照 fetchUsers）：
 
 ```ts
 export const useUserStore = defineStore('user', () => {

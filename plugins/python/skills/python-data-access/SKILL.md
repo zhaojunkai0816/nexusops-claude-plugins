@@ -6,7 +6,7 @@ paths:
   - "**/*.py"
 ---
 
-# python-data-access —— Python 数据访问（SQLAlchemy 2.0 + Alembic）
+# python-data-access —— Python 数据访问
 
 FastAPI 服务端统一 **SQLAlchemy 2.0 typed + Alembic**。本 skill 管 ORM 写法、事务边界、查询性能与迁移纪律；数据库设计（选型/索引/零停机）归 [`db:db-design-migration`](../../../db/skills/db-design-migration/SKILL.md)。
 

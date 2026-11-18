@@ -41,7 +41,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 2. **S0 意图**：与用户确认轨/范围/必须保真的行为（含畸形记录口径）/约束/老仓清单 → 写 `INTENT.md`——老仓一律「仓库名 + KEY 引用 + 回退」格式，零绝对路径；out-of-scope 显式列出。已确认不重复问。
 3. **S1 前置**：老仓经 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback> <项目根>` 逐个解析（失败列出待用户修）；构建/测试最小实证；deny 规则在位检查；项目未跑 `/refactor:init` → 提示先跑（不阻塞，缺什么如实标）；`project.local.yaml` 的 `nexusops.refactor` 存在则读（`enabled` 非 true → 提示后停；读取用 `nexusops-rules config refactor`）。
 4. **S2 盘点**：调 `@refactor:refactor-analyst`（投喂 INTENT 摘要 + 老仓 KEY 清单）→ `ASSESSMENT.md` 落盘。
-5. **S3 规则**：按 ASSESSMENT 模块清单分片，逐片调 `@refactor:rule-extractor`（并行；>10 个先问用户）→ 合并落 `BUSINESS_RULES.md` → 再派一次**独立上下文**的 rule-extractor（标「复核」，只喂卡片+引证码）→ 分歧清单 → **人工门①**：P0 逐条裁决（AskUserQuestion 或列清单问）→ 状态写回 → **升格落库**：「已确认/已修正」的卡片是重构后新系统的行为契约（不是过程态）——落点为项目文档库的域规则载体（标准落点 `docs/domain/`；按项目 AGENTS.md「目录结构」段「文档落点」约定推断，无约定 AskUserQuestion 提案确认后落），文件名与内容语义禁里程碑标签；`.claude/refactor/<name>/BUSINESS_RULES.md` 留工作副本并在头部注明「真相源已升格至 <落点路径>」。
+5. **S3 规则**：按 ASSESSMENT 模块清单分片，逐片调 `@refactor:rule-extractor`（并行；>10 个先问用户）→ 合并落 `BUSINESS_RULES.md` → 再派一次**独立上下文**的 rule-extractor（标「复核」，只喂卡片+引证码）→ 分歧清单 → **人工门①**：P0 逐条裁决（AskUserQuestion 或列清单问）→ 状态写回。
+   - **升格落库**：「已确认/已修正」的卡片是重构后新系统的行为契约（不是过程态）——落点为项目文档库的域规则载体（标准落点 `docs/domain/`；按项目 AGENTS.md「目录结构」段「文档落点」约定推断，无约定 AskUserQuestion 提案确认后落），文件名与内容语义禁里程碑标签。
+   - `.claude/refactor/<name>/BUSINESS_RULES.md` 留工作副本并在头部注明「真相源已升格至 <落点路径>」。
 6. **S4 计划**：调 `@refactor:refactor-architect`（投喂 INTENT/ASSESSMENT/BUSINESS_RULES 含门①结果/轨）→ `PLAN.md`（transform/reimagine 含映射表）落盘 → 完整性自查 → **人工门②**：用户批准。未批准停在 S4。
 7. **S5 基线**：调 `@refactor:test-engineer`（投喂 PLAN 单元 + INTENT 口径 + 解析后的老仓路径）→ 逐仓基线锚 + 特征化测试 + 金丝雀 + 用例集 + `test-runs.json`/`baseline.json` → 老仓 git status 自查零写入。
 8. **S6 执行**：按 PLAN 依赖序逐单元调 `@refactor:refactor-executor`（投喂单元五要素 + 规则卡升格落点 + 上轮返工清单）——executor 按单元**触达面**加载栈 skill（后端栈/前端栈/测试栈，同一单元前后端测试一起写）；触达多栈或栈差异大的大批量可拆前端/后端子批（契约与映射以 PLAN 为准），子批可并行 → 每单元过门后更新 `UNITS.md` + 最小提交（新树 git，不 push）→ 即时一行简报。
@@ -61,7 +63,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
-子代理只报待确认点/遗留风险（按「问题｜为什么需要决策｜建议（含推荐）｜回退」，缺要素退回重报）；决策你做：能自主定的直接定并记 `decisions.md`（`- 决定：<结论>（理由；回退）`）；敏感/不可逆（删数据、动老仓、改 CI、部署）必须问；遗留风险记一行（风险/影响/回退）。交付汇总列「自主 N / 待你确认 M / 遗留 K」。
+子代理只报待确认点/遗留风险（按「问题｜为什么需要决策｜建议·含推荐｜回退」，缺要素退回重报）；决策你做：能自主定的直接定并记 `decisions.md`（`- 决定：<结论>（理由；回退）`）；敏感/不可逆（删数据、动老仓、改 CI、部署）必须问；遗留风险记一行（风险/影响/回退）。交付汇总列「自主 N / 待你确认 M / 遗留 K」。
 
 ## 相关
 

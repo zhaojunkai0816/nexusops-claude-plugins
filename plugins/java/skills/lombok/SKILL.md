@@ -64,7 +64,7 @@ public class TagCreateRequest {
 
 > PO/持久化类（JPA/MyBatis）需要无参构造时尤其要配 `@NoArgsConstructor`，别让 `@Builder` 把无参构造吃掉。
 
-### 坑二：`@Data` 上 Hibernate `@Entity` → 懒加载栈溢出 / equals 死循环
+### 坑二：`@Data` 上 Hibernate `@Entity`
 
 `@Data` 生成的 `equals`/`hashCode` 会**触达所有字段**，对 Hibernate 实体：
 - 懒加载关联字段被 `equals` 触发 → `LazyInitializationException`，或双向关联 `equals` 互相调用 → **栈溢出**。
@@ -109,7 +109,7 @@ Lombok `val` 推断局部变量类型。简单场景省事，但**复杂泛型/�
 
 **正解**：局部变量类型明显时可用 `val`；泛型复杂、返回类型不直观时**显式写类型**，别 `val` 一把梭。
 
-### 坑六：`@Builder.Default` 初始化被 `@NoArgsConstructor` 路径绕过
+### 坑六：`@Builder.Default` 默认值被绕过
 
 `@Builder.Default` 只在 **builder 路径**生效；走 `@NoArgsConstructor` + setter 构造时，默认值**不生效**（字段是原始默认如 null/0）。
 

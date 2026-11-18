@@ -17,7 +17,9 @@
 ## 收集前提（runner 默认收集，steps 经 conftest 收编）
 
 - 新结构 runner 即测试模块（`tests/bdd/scenario/`、`tests/bdd/e2e/` 下 `test_*.py`），pytest 默认收集，**无需** `python_files` 扩展。
-- `steps/` 模块无 test 函数、**不收集**——step fixture 注册在定义模块 globals（`@given` 等装饰器把 fixture 以 `pytestbdd_stepdef_*` 名注入定义模块，源码 `steps.py` `step()`：`caller_locals[fixture_step_name] = pytest.fixture(...)`），必须经 `tests/bdd/conftest.py` **star-import**（`from steps.api.auth_steps import *`）进 conftest globals 才对 `bdd/` 子树全场景可见。**新建 steps 模块必须同步在 conftest 加 import**，漏了场景报 `StepDefinitionNotFoundError`。
+- `steps/` 模块无 test 函数、**不收集**——step fixture 注册在定义模块 globals，必须经 `tests/bdd/conftest.py` **star-import** 进 conftest globals 才对 `bdd/` 子树全场景可见。
+  - 机制：`@given` 等装饰器把 fixture 以 `pytestbdd_stepdef_*` 名注入定义模块，源码 `steps.py` `step()`：`caller_locals[fixture_step_name] = pytest.fixture(...)`。
+  - **新建 steps 模块必须同步在 conftest 加 import**（`from steps.api.auth_steps import *`），漏了场景报 `StepDefinitionNotFoundError`。
 - star-import 能收编的前提：注入名非下划线开头且 steps 模块**不定义 `__all__`**（定义了会截断 star-import，注入名导不出去）。
 - 历史 step_defs 免前缀模式（step_defs 含绑定 + 定义一体，pytest 不默认收集）配 `python_files = ["test_*.py", "*/step_defs/*.py"]`——pattern 含分隔符按全路径匹配（pytest `fnmatch_ex` 语义）；维护存量项目时保留，新工程不用。
 - 各目录放 `__init__.py`（包化，同 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」）：防同层级目录同名模块冲突 + steps 作为包被 import。

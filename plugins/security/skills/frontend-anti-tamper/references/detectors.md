@@ -2,9 +2,9 @@
 
 > frontend-anti-tamper SKILL.md 的探测器展开。每种：原理 + 实现 + 误报面 + 适用。全部为 disable-devtool 类通用方案的公开技术，定时轮询并行运行、任一触发即判定。
 
-## 一、console 序列化劫持（RegToString / DateToString / FuncToString 三变体）
+## 一、console 序列化劫持
 
-**原理**：`console.log()` 在 DevTools 关闭时是空操作——浏览器不序列化参数，因为没有面板需要渲染。DevTools 打开时，控制台面板要显示输出，会调用参数的 `toString()`。重写 `toString()` 设标记，被调用即 DevTools 在运行。RegExp/Date/Function 三种对象同原理、多维度，提高跨浏览器覆盖率。
+**变体**：RegToString / DateToString / FuncToString。**原理**：`console.log()` 在 DevTools 关闭时是空操作——浏览器不序列化参数，因为没有面板需要渲染。DevTools 打开时，控制台面板要显示输出，会调用参数的 `toString()`。重写 `toString()` 设标记，被调用即 DevTools 在运行。RegExp/Date/Function 三种对象同原理、多维度，提高跨浏览器覆盖率。
 
 ```js
 const reg = /./;

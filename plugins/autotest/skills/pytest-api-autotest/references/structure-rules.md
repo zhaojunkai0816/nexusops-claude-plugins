@@ -1,7 +1,9 @@
 # 架构与目录规则（AO 四层 · Model 建模 · 测试目录组织）
 
 > 接口自动化工程的结构性硬约束三合一：**一** AO 四层边界与跨层红线、**二** Model 建模规范、**三** tests/ 目录组织。本规则是「必须 / 禁止」；做法查 `autotest:pytest-api-autotest` skill 的 dev-workflow，审查清单查同 skill 的 architecture-review。
+
 > **工程骨架**：可直接渲染模板库 `autotest` 条目（AO 基类 / conftest / 多环境配置 / 冒烟首例），本文件保留结构与建模规则。
+
 > **基建类名约定**：下文 `BaseAO` / `BaseFactory` / `JavaBaseModel` / `TestContext` / `to_payload()` / `ApiResult` 等均为**项目基建示例名**——各项目按等价基建替换，agent 运行时 Grep 项目现有工程确认实际类名与路径，不假设项目有某个类。
 
 ## 一、AO 四层边界（硬约束）
@@ -258,7 +260,9 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 - session 级共享（登录令牌、客户端）放根 conftest；**禁止**在 epic/feature conftest 重复定义 session 级登录（污染共享令牌）。
 - 多环境解析（`TEST_ENV` → `config/environments.yaml`）**唯一收口在 `utils/env_config.py`**，根 conftest 只装配 `env_config` / `base_url` fixture 与能力门控；epic/feature conftest 不重复解析环境，规则见 [environment-config.md](environment-config.md)。
 - 多后端客户端由根 conftest 统一注入各 AO。
-- **steps 收编**：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 `autotest:pytest-bdd` skill），runner 测试要看见就得进可见域——`tests/bdd/conftest.py` 里 star-import 全部 steps 模块（`from steps.api.auth_steps import *`），注入名非下划线开头随 star-import 进 conftest globals，对 `bdd/` 子树全场景可见；**新建 steps 模块必须同步加 import**，漏了即 `StepDefinitionNotFoundError`；steps 模块**禁**定义 `__all__`（截断 star-import）。
+- **steps 收编**：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 `autotest:pytest-bdd` skill），runner 测试要看见就得进可见域。
+  - `tests/bdd/conftest.py` 里 star-import 全部 steps 模块（`from steps.api.auth_steps import *`），注入名非下划线开头随 star-import 进 conftest globals，对 `bdd/` 子树全场景可见。
+  - **新建 steps 模块必须同步加 import**，漏了即 `StepDefinitionNotFoundError`；steps 模块**禁**定义 `__all__`（截断 star-import）。
 - **scenario_context 唯一收口**在 `tests/bdd/conftest.py`（项目 pytest 包已提供同名 plugin fixture 的以包为准，agent Grep 确认）——禁多处重复定义。
 
 ### 红线

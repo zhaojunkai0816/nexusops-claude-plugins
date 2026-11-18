@@ -47,9 +47,12 @@ LOOP_SCRIPTS="$AUTOTEST_PLUGIN/skills/autotest-loop/scripts"
 
 然后**立刻**改 `config.yaml`，钉死本仓相对路径（由当前仓自行填写，本 skill 不提供样例路径）。
 
-细读 [references/methodology.md](references/methodology.md) + [references/project-dir.md](references/project-dir.md)。  
-单元/接口测试分层判定 → [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)。  
-如何挂 agent / 单元·运行时·jar·Docker 出 `.exec` → **`jacoco:jacoco`**。  
+细读 [references/methodology.md](references/methodology.md) + [references/project-dir.md](references/project-dir.md)。
+
+单元/接口测试分层判定 → [references/testing-layer-boundaries.md](references/testing-layer-boundaries.md)。
+
+如何挂 agent / 单元·运行时·jar·Docker 出 `.exec` → **`jacoco:jacoco`**。
+
 CLI flags → **`autotest:autotest-loop-cli`**。
 
 ## 三链驱动：单元轮 / 接口轮 / UI 运行时轮

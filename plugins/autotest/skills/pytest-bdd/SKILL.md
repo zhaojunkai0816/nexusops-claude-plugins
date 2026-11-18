@@ -60,7 +60,9 @@ scenarios("../features/<流程>.feature")        ← runner 模块顶部绑定�
 写用例只需知道三条：
 
 - **step 定义就是 pytest fixture**（`@given/@when/@then` 注册为 fixture，注入**定义模块 globals**）：新结构里 steps 模块（`tests/bdd/steps/`）经 `tests/bdd/conftest.py` star-import 收编进 `bdd/` 子树可见域——**新建 steps 模块必须同步在 conftest 加 import**，漏了场景找不到 step；parser 选型 / target_fixture / 共享 step → [step-definitions.md](references/step-definitions.md)。
-- **Gherkin tag 自动变 pytest mark**：feature 顶部 `@scenario` → 全场景自动挂 `pytest.mark.scenario`，`@smoke` → smoke 标，`-m scenario` / `-m smoke` 直接过滤——**steps 与 runner 都不必再手挂这两个 mark**；runner 的形态标（api/ui/e2e）走 pytestmark（样板见 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」marker 节）。语法与 tag 规则 → [gherkin-syntax.md](references/gherkin-syntax.md)。
+- **Gherkin tag 自动变 pytest mark**：feature 顶部 `@scenario` → 全场景自动挂 `pytest.mark.scenario`，`@smoke` → smoke 标，`-m scenario` / `-m smoke` 直接过滤——**steps 与 runner 都不必再手挂这两个 mark**。
+  - runner 的形态标（api/ui/e2e）走 pytestmark（样板见 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」marker 节）。
+  - 语法与 tag 规则 → [gherkin-syntax.md](references/gherkin-syntax.md)。
 - **`@smoke` → Allure severity 映射**走 conftest 的 `pytest_collection_modifyitems` + `get_closest_marker("smoke")`（比 nodeid 字符串匹配稳）——样板与 hooks 全表 → [hooks-and-reporting.md](references/hooks-and-reporting.md)。
 
 场景没被收集 / 绑定不上等排障 → [scenario-binding.md](references/scenario-binding.md)「排障」节。

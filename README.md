@@ -62,7 +62,9 @@ NexusOps 团队的 Claude Code 插件 marketplace（37 个插件）。参考阿�
 - `/agile-dev:ui <页面/组件/流程>` — 主会话当设计负责人：先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document）→ 读项目设计系统与页面现状 → uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）→ 重设计时用 impeccable critique/audit 取证 → 有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码。
 - `/agile-dev:quick <任务>` — 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行（架构只出轻量方案不产 spec，逐批 Gate1-3，收尾一次 code-reviewer 独立审查后最小提交）；改动约 ≤10 文件/单栈/无新契约时用，超界转 director。
 
-16 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / react-developer / vue-developer / security-developer / code-reviewer / qa-designer / auto-tester / devops-engineer。单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。安全侧 verifier/auditor/pentester 在 security 插件（`@security:verifier` / `@security:auditor` / `@security:pentester`）。
+16 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / react-developer / vue-developer / security-developer / code-reviewer / qa-designer / auto-tester / devops-engineer。
+
+单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。安全侧 verifier/auditor/pentester 在 security 插件（`@security:verifier` / `@security:auditor` / `@security:pentester`）。
 
 产物落盘：需规 `docs/requirements/`、技术 spec `docs/spec/`（落点读 ainmm initialize 产的 `.claude/rules/docs-convention.md`），工程过程产物 `.claude/specs/`。测试（qa-designer 验收 / auto-tester 补测）与部署（devops-engineer）是 director 技术链内调度环节，不单开入口。
 
@@ -104,7 +106,12 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause） | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn` | `autotest:quality-metrics`——硬门重复 < 0.8 + 审查对照 |
 | [unclebob/uml-viewer](https://github.com/unclebob/uml-viewer) | 动态 UML 可视化（CRAP/变异分着色，需 Clojure CLI + Java 21+） | 暂不接入（与 CRG 职能重叠；仓库暂无 LICENSE 文件，仅致谢） |
 
-安装布局真相源：`autotest:quality-metrics` 第一节（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）；`project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认；硬门由 `nexusops-rules metrics gate` 执行（CLI ≥ 2.2.0），安装日志在 `~/.nexusops/logs/`（`nexusops-rules logs clean` 清理）。集成裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)，硬门与工程纪律裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)。
+安装布局真相源：`autotest:quality-metrics` 第一节。
+
+- `nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
+- `project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。
+- 硬门由 `nexusops-rules metrics gate` 执行（CLI ≥ 2.2.0），安装日志在 `~/.nexusops/logs/`（`nexusops-rules logs clean` 清理）。
+- 集成裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)，硬门与工程纪律裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)。
 
 **工程纪律参考**：[unclebob/ub-mode](https://github.com/unclebob/ub-mode)（上游无 LICENSE，不收录、不 vendor）——其「前提复盘 / 先减后加 / 从零重设计 / 领域术语表 / worktree 清理」等纪律已按职责并入 `debug:debug-method`、`code-review:code-review-method`、`refactor:refactor-method`、`architecture:evolution-planner` / `system-modeling`、`agile-dev` 收尾步骤。
 
@@ -211,8 +218,10 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 > 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走。
 > 全量列出、不用的删行或改 `false`；`chrome-devtools-mcp` 默认 `false`（需要时开）。
+
 > **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/ainmm:initialize` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `ainmm` 才能跑初始化。
 > `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
+
 > 私库走 SSH，需本机已配 codeup 的 SSH key。
 > 用户级 `~/.claude/settings.json` 里把带 hook 的插件显式置 `false`（删条目回到 `defaultEnabled`，默认仍是启用）；项目级 `true` 覆盖用户级 `false`。
 

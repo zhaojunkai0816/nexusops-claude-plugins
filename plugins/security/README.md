@@ -1,6 +1,8 @@
 # security
 
-安全插件：安全方法论 skill + 授权渗透/红队演练执行入口与 agent。secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:security-developer）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-method 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
+安全插件：安全方法论 skill + 授权渗透/红队演练执行入口与 agent。
+
+secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:security-developer）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-method 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
 
 ## 组件
 
@@ -32,7 +34,11 @@
 - `agents/pentester.md`：授权渗透/红队演练执行 agent（`@security:pentester` 独立可调）——按阶段执行侦察、漏洞验证、受控利用、隧道/访问、内网渗透，产出 evidence 与报告
 - `agents/verifier.md`：高频例行安全核验 agent（`@security:verifier` 独立可调）——安全验收、安全 AC 核对、越权抽查、修复后回归、漏扫甄别；只做验证性动作，不做攻击性渗透
 - `agents/auditor.md`：项目安全审查 agent（`@security:auditor` 独立可调，只读）——静态攻击面盘点、逐面取证、依赖/配置/CI 审查，产出带 file:line 的分级发现与覆盖声明；不攻击、不改码
-- `hooks/`：**Git 门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——Node 适配器调 **`nexusops-rules` CLI**，按域分两次调用：①凭据 `commit [--push] --only security-credential-`（`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交；`security-credential-*` 确定性高危模式 + 占位符豁免 + 项目级 `commit.credentials.allow_paths` 文件豁免，豁免命中在 stderr 输出审计行）；②推送策略 `push --command "<git push …>"`（`push-protected-branch` 禁止直接推送受保护分支，默认 `master`/`main`，项目级 `push.protected_branches` 覆盖）。命中 → `permissionDecision: deny` + 规则 ID 与文件:行。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。静态扫描只代表已扫范围证据——无命中不等于无泄露，已入库历史需另行轮换；受保护分支权威门仍是远端分支保护与合并请求。
+- `hooks/`：**Git 门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——Node 适配器调 **`nexusops-rules` CLI**，按域分两次调用：
+  - ①凭据 `commit [--push] --only security-credential-`（`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交；`security-credential-*` 确定性高危模式 + 占位符豁免 + 项目级 `commit.credentials.allow_paths` 文件豁免，豁免命中在 stderr 输出审计行）。
+  - ②推送策略 `push --command "<git push …>"`（`push-protected-branch` 禁止直接推送受保护分支，默认 `master`/`main`，项目级 `push.protected_branches` 覆盖）。
+  - 命中 → `permissionDecision: deny` + 规则 ID 与文件:行。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。
+  - 静态扫描只代表已扫范围证据——无命中不等于无泄露，已入库历史需另行轮换；受保护分支权威门仍是远端分支保护与合并请求。
 - **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「Git 门禁空转」（additionalContext，非阻塞），避免误以为提交/推送有检查。
 
 ## 分工边界

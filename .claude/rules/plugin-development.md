@@ -1,34 +1,46 @@
 # 插件开发规范
-
 > 本仓库（nexusops-plugins）新增/改动插件时遵守的硬约束。结构标准见 `plugin-dev:plugin-structure`；为什么这么定 / 机制细节 / 裁定史见 `docs/topics/plugin-development-notes.md`；载体分工见 `docs/domain/content-carriers.md`。
 
 ## 一、清单同步（marketplace + 插件目录）
-
 - **新增插件**：`plugins/<name>/` 子目录 + `marketplace.json` 的 `plugins[]` 加项（`name`/`source`/`description`/`version`）+ 根 README 插件列表，三处同步。
 - **删插件**：删目录必须同步删 marketplace 注册项 + README 条目（僵尸条目指向不存在的 source，加载报错）。
 - `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处）。
 - **插件名 kebab-case**，唯一、小写连字符。
 
 ## 二、插件形态：hook 型 + skill 型 + mod 型
-
 ### hook 型（子进程脚本，事件驱动）
-
 - `hooks/hooks.json`（事件 → 脚本配置）+ `hooks/scripts/<name>.sh`。
 - command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径，**禁**写死绝对路径。
-- **Windows 兼容（硬约束）**：hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）；脚本内 bash/python 解释器走解析链（`command -v python3 || python || py` 后逐个 `--version` 探测——WindowsApps 的 `python3.exe` 商店 stub 会让 `command -v` 误命中）**禁**硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
-- **跨工具（ZCode 兼容，硬约束）**：hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop` / `PreToolUse`（门禁） / `PostToolUseFailure` / `UserPromptSubmit`（后两个 ADR-20261117 起纳入，vendored 双文档证实同名同形；ZCode 另有 PermissionRequest；deny 用 `permissionDecision` JSON，两边协议同形）；ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path` / `stop_hook_active` / `cwd`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。**ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎；ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`。`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/hook-reliability-and-gates.md`。
-- **lint 规则约定**：规则实现与文档收编独立仓 **nexusops-rules-cli**（Node/TS，`nexusops-rules` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-rules list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。**不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
+- **Windows 兼容（硬约束）**：
+  - hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）。
+  - 脚本内 bash/python 解释器走解析链（`command -v python3 || python || py` 后逐个 `--version` 探测——WindowsApps 的 `python3.exe` 商店 stub 会让 `command -v` 误命中），**禁**硬编码单名。
+  - stdin JSON 的路径反斜杠归一正斜杠再用。
+  - mod（TS）侧解释器同链探测、不判平台（无 process 全局）。
+  - why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
+- **跨工具（ZCode 兼容，硬约束）**：
+  - hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop` / `PreToolUse`（门禁） / `PostToolUseFailure` / `UserPromptSubmit`（后两个 ADR-20261117 起纳入，vendored 双文档证实同名同形；ZCode 另有 PermissionRequest；deny 用 `permissionDecision` JSON，两边协议同形）。
+  - ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path` / `stop_hook_active` / `cwd`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。
+  - **ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎。
+  - ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`。
+  - `mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
+  - Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/hook-reliability-and-gates.md`。
+- **lint 规则约定**：
+  - 规则实现与文档收编独立仓 **nexusops-rules-cli**（Node/TS，`nexusops-rules` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。
+  - 新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-rules list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。
+  - **不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
 - 失败静默见第六节。
 
 ### skill 型（LLM 语义任务）
-
-- `skills/<skill-name>/SKILL.md`（frontmatter：`name`/`description`（三人称 + 强触发短语 + 关键用例前置；目标 ≤400 字符，`description` + `when_to_use` 合计 ≤1,536；不写工作流总结、不堆长负向清单，详细边界放正文/`when_to_use`）/`argument-hint`/`allowed-tools`）。
+- `skills/<skill-name>/SKILL.md` 的 frontmatter：
+  - `name`
+  - `description`（三人称 + 强触发短语 + 关键用例前置；目标 ≤400 字符，`description` + `when_to_use` 合计 ≤1,536；不写工作流总结、不堆长负向清单，详细边界放正文/`when_to_use`）
+  - `argument-hint`
+  - `allowed-tools`
 - **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏。
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`。
 - 正文对 Claude 写指令（祈使句），不写给用户。
 
 ### command 型（手动入口，首选）
-
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发，调用最简单；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。
 - **手动入口一律 command 形态**：agile-dev design/director/quick · ainmm initialize/update/reorg/autotest · CRG setup/doctor。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
@@ -38,7 +50,6 @@
 - 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）
-
 - 结构：`hooks/hooks.json`（`"modules": ["./register.ts"]`，可与 settings hooks 的 `hooks` 键共存）+ `hooks/register.ts`（`export function register(on)`，纯函数导出供测试）+ `tests/*.test.ts`。
 - **observe 型 hook 必须 `next(e)` 直通 + `.catch` fail-open**；全程 try/catch、UI 状态静默清理，禁阻塞事件链。
 - 遥测 hook 必须 `{ to: 'collector' }` matcher（不加 validate 不过）。
@@ -47,7 +58,6 @@
 - **范式与坑见 `docs/topics/mod-development-notes.md`（开发前必读）**。
 
 ### CLI 型（工具能力，默认形态）
-
 - 插件提供的是「连某工具/服务读写」的能力（MySQL/Docker/浏览器/组件知识）→ **skill 指令直接调标准 CLI，不写包装脚本**（`mysql` / `docker` / `curl` / `antd` / `chrome-devtools` AI 本来就会用），**不注册常驻 MCP server**。
 - **前置检查（硬约束）**：skill 运行前先 `command -v <tool>`；缺失就把安装命令给用户（集中登记在根 `PREREQUISITES.md`），不静默跳过、不伪造结果。
 - **零常驻进程**：agent 经 Bash 按需调用；连接信息从项目 `project.local.yaml` 读，不进仓库。
@@ -55,12 +65,10 @@
 - 需要 MCP 形态的用户按上游文档自行在项目 `.mcp.json` 配置，插件 README 指路，不代配。
 
 ### 选型判据
-
 - 模式匹配 / bash 能做 → hook 型；**纯手动入口（用户敲 `/` 触发、无需模型自动调）→ command 型**；LLM 理解规则/语义、需被 agent/流程加载 → skill 型；**工具/服务读写能力 → CLI 型**（skill + `scripts/`，不注册 MCP）；**进程内事件处理 / 界面呈现 / 交互确认 / skill 展开遥测**（现有形态做不到的）→ mod 型；兼有则混合（skill 为主 + hook 兜底）。
 - **禁**插件自带常驻 MCP server（唯一例外：项目级 opt-in 的 CRG 读取端）；**禁**npm 包式结构（package.json/rollup 那是 MCP server 型；mod 型只配纯 tsconfig.json 供编辑器检查）。
 
 ## 三、第三方开源 skill 收录
-
 - **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`），**禁**塞进既有自研插件；`skills/` 内**禁混装自研内容**（上游同步整目录替换会冲掉）。
 - **例外**：同仓库 skill 家族**全家收录**用 `skills_root: true` + `upstream_path` 指向含全部 skill 的目录（上游新增自动带上）；只收个别仍一插件一 skill。
 - **数据收录形态**：上游是**非 skill** 的数据/资产库（如风格卡库）时，`target` 字段声明插件内落点目录（如 `presets/`）——update 只整目录替换该处，自研 skill/README 在插件层不受影响；配套 `exclude`（glob 剔除无用文件）与 `flatten_files`（子目录单文件上提为 `<子目录名>.<扩展名>`）同为声明的机械变换，update/diff 两侧对称应用。其余红线（原样/禁手改/署名）同样适用。裁定见 `docs/decisions/adr-20261117-vendor-governance.md`。
@@ -74,33 +82,26 @@
 - **分工写清楚**：插件 README + plugin.json description 写明管什么、与哪些自研插件分工。
 
 ## 四、配置与凭据分离
-
 - **全部项目级**：团队共享 `.claude/settings.json`（`enabledPlugins`/`permissions.allow`，工具自己的权限）；我们自己的配置统一进仓库根 `project.yaml`（共享，入库）/ `project.local.yaml`（机器私有，gitignore）/ `project.example.yaml`（模板），顶层键 `nexusops` 分节。MCP `.mcp.json` / `.mcp.json.example` 与 CRG 等工具原生载体不纳入统一。**禁**用户级自造配置文件。
 - 凭据只放项目 `project.local.yaml`（gitignore）或 `userConfig`（仅插件自带 MCP/LSP 时，`sensitive: true` 进安全存储）；**禁**进插件仓库、**禁**落 tracked 项目文件。
 - 文档一律占位符，**禁**真实凭据值。
 - 配置载体格式与解析全文见 rule `plugin-config.md`（真相源）：hook 配置缺失 / `enabled: false` / 语法错 → 静默退出；工具脚本如实报错。
 
 ## 五、失败静默（硬约束）
-
 hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + stderr 重定向 `/dev/null`；配置/凭据缺失、命令失败、超时一律静默 exit 0；curl 加 `--max-time`。
 
 ## 六、安装与生效
-
 - **marketplace 注册（机器级）**：`~/.claude/settings.json` 的 `extraKnownMarketplaces`，或项目 `.claude/settings.json`（随项目共享，信任后注册）。
 - **插件启用（项目级）**：`.claude/settings.json` 的 `enabledPlugins`，按项目栈裁剪、不全家桶。**带 hook 的插件（hook 型/mod 型）必须项目级启用**——用户级全局启用会让 hook 在所有项目的每次编辑/Bash/Stop 触发，静默 exit 0 不等于零成本；唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。用户级想彻底关闭须显式 `false`（删条目回到 `defaultEnabled: true`），项目级 `true` 覆盖用户级 `false`。
 - **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随 `PREREQUISITES.md` 交付。
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
-
 ## 七、提交规范
-
 - commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - **禁 AI 署名 trailer**，正文结束即结束。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff），commit-msg 拦 AI 署名（signature-* 规则组）；**工具缺失直接拦提交并给装机指引，不放行**。
 - 提交前 `nexusops-rules commit` 扫凭据残留（security-credential-* 规则组；hooks 已自动跑，此处为手动兜底）。
 - 自研脚本纪律：`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
-
 ## 红线
-
 - **禁**插件代码/文档/待续清单写真实凭据值（占位符代替）。
 - **禁**插件自带常驻 MCP server（插件级 `.mcp.json` / `plugin.json` `mcpServers`）——每个会话一个子进程会拖垮机器；工具能力一律 CLI 型（skill + `scripts/`）。唯一例外：CRG 图谱读取端，经项目 `.mcp.json` 按需 opt-in。
 - **禁**用户级自造配置文件（`~/.claude/nexusops.*` 等）；机器私有值与凭据都只放项目 `project.local.yaml`（gitignore）。
@@ -121,14 +122,14 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**`.claude/rules/` 单文件无节制膨胀——rules 会话**全量自动加载**，单文件目标 ≤150 行；完整反例/判例/清单下沉 `.claude/pitfalls/`（按需读），rules 只留红线精选 + 索引与触发句（已知实例：`known-bad-patterns.md` 红线层 + `pitfalls/plugin-authoring-pitfalls.md` 完整判例）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
 - **禁**commit 加 AI 署名 trailer。
-
 ## Checklist（新增/改动插件时）
-
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py`（repo-process-artifact / repo-git-hooks-active / repo-hook-log-sync / repo-component-reference-target 等 repo-* 规则组）+ `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook-log 复制件改动与 guardian canonical 逐字同步后提交。
-- [ ] 动过 `docs/` 知识文档的提交前跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中；`docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0），或直接跑 `python3 scripts/precommit-check.py` 总检（清单 + docs + 仓库自检 repo-* 规则组）。
+- [ ] 动过 `docs/` 知识文档的提交前跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中）。
+  - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
+  - 或直接跑 `python3 scripts/precommit-check.py` 总检（清单 + docs + 仓库自检 repo-* 规则组）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
 - [ ] 正文过可读性机检：`python3 scripts/repo-lint.py` 的 repo-prose-structure / repo-command-boundary-matrix 零 ERROR（块 ≤300 字、标题不跳级、command 无边界矩阵——反模式二十/二十一）。

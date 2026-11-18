@@ -9,8 +9,14 @@ paths:
 # DDD 四层分层落地（web / biz / domain / infra）
 
 > 本 skill 讲项目实际用的**四层分层落地**（职责边界 + 包结构 + 每层代码模式 + 归层决策树 + 反模式），不塞聚合根 / 值对象 / 领域事件等战术 DDD 理论——那些 Claude 已知、项目未用，不在此重复。
-> **两个方向别混**：**调用方向** web → biz → domain ⇢ infra（⇢ = domain 经 Repository 接口多态调到 infra 实现，依赖倒置）；**编译依赖方向**（import / Maven 模块依赖）web → biz → domain，**infra → domain**（infra 实现 domain 接口，必须依赖 domain）。**禁**：domain 依赖 infra（多模块下与「RepositoryImpl implements domain 接口」成环，编译不过）、infra 依赖 biz、任何跨层反向。多模块 pom 正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
-> 关联：编码方法论（分批编码/Gate/base）见 java:java-coding-style；命名/注释见同 skill 的 references/java-code-style；枚举见同 skill 的 references/enum-convention；工具类见同 skill 的 references/util-selection；对象映射见 java:mapstruct；错误怎么抛见 java:java-error-handling；通用踩坑见 java:java-coding-style 的 references/java-pitfalls；infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)；**目录树 + 一个聚合走通四层的最小代码示例见 [`references/minimal-example.md`](references/minimal-example.md)**。
+
+> **两个方向别混**：**调用方向** web → biz → domain ⇢ infra（⇢ = domain 经 Repository 接口多态调到 infra 实现，依赖倒置）；**编译依赖方向**（import / Maven 模块依赖）web → biz → domain，**infra → domain**（infra 实现 domain 接口，必须依赖 domain）。
+
+> **禁**：domain 依赖 infra（多模块下与「RepositoryImpl implements domain 接口」成环，编译不过）、infra 依赖 biz、任何跨层反向。多模块 pom 正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
+
+> 关联：编码方法论（分批编码/Gate/base）见 java:java-coding-style；命名/注释见同 skill 的 references/java-code-style；枚举见同 skill 的 references/enum-convention；工具类见同 skill 的 references/util-selection；对象映射见 java:mapstruct；错误怎么抛见 java:java-error-handling；通用踩坑见 java:java-coding-style 的 references/java-pitfalls。
+
+> infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)；**目录树 + 一个聚合走通四层的最小代码示例见 [`references/minimal-example.md`](references/minimal-example.md)**。
 
 ## 一、四层职责
 
@@ -24,7 +30,12 @@ paths:
 记忆口诀：**web 协议、biz 编排、domain 规则、infra 实现。**
 依赖口诀：**调用向下走接口，实现向上做依赖**——编译依赖 web→biz→domain、infra→domain（infra 是 domain 接口的实现方，依赖 domain 合法且必须；domain 只依赖 common / spring-context，不依赖兄弟业务模块）。
 
-类名后缀基准（家族约定，团队 base 库存量项目全部 `XxxEntity`）：上表「典型类」的 `Xxx` 前缀即命名——**领域实体必带 `Entity` 后缀**（`User`→`UserEntity`、`Task`→`TaskEntity`），禁裸实体名（丢层信息，且易与 dto/读模型/Po 撞名）；其余对齐表列 `XxxController`/`XxxRequest`/`XxxVo`/`XxxBizService(Impl)`/`XxxDomainService(Impl)`/`XxxRepository(Impl)`/`XxxPo`/`XxxMapper`/`XxxService(Impl)`/`XxxClient`。**转换器三类，命名双端点名**：`XxxPoEntityConverter`（infra，Po↔Entity——**Entity 端禁省**，禁 `XxxPoConverter`/裸 `XxxConverter`，实体统一 `XxxEntity` 后 Po↔Entity 就是 Po↔XxxEntity）、`XxxRequestConverter`/`XxxVoConverter`（web）。domain 内辅助类按语义命名不受此限（`XxxResolver`/`XxxAdapter`/`XxxContext`）。
+类名后缀基准（家族约定，团队 base 库存量项目全部 `XxxEntity`）：
+
+- 上表「典型类」的 `Xxx` 前缀即命名——**领域实体必带 `Entity` 后缀**（`User`→`UserEntity`、`Task`→`TaskEntity`），禁裸实体名（丢层信息，且易与 dto/读模型/Po 撞名）。
+- 其余对齐表列 `XxxController`/`XxxRequest`/`XxxVo`/`XxxBizService(Impl)`/`XxxDomainService(Impl)`/`XxxRepository(Impl)`/`XxxPo`/`XxxMapper`/`XxxService(Impl)`/`XxxClient`。
+- **转换器三类，命名双端点名**：`XxxPoEntityConverter`（infra，Po↔Entity——**Entity 端禁省**，禁 `XxxPoConverter`/裸 `XxxConverter`，实体统一 `XxxEntity` 后 Po↔Entity 就是 Po↔XxxEntity）、`XxxRequestConverter`/`XxxVoConverter`（web）。
+- domain 内辅助类按语义命名不受此限（`XxxResolver`/`XxxAdapter`/`XxxContext`）。
 
 ## 二、包结构：按聚合分包（目录怎么长）
 
@@ -42,9 +53,16 @@ paths:
 - **接口签名禁 web 协议对象**：biz/domain 签名收 domain 类型（Entity / dto）或 biz 自己的读模型（平铺聚合根），不收 `XxxRequest`/`XxxVo`（web 的 `request/`/`vo/`）；domain 读写模型（`XxxCommand`/`XxxQueryDto`/`XxxResult`/`XxxResponseDto` 等）放 domain 的 `dto/`——**biz 不建 `model/` 包**，domain 的 `service/` 包不放 Command/Result。
 - 外部调用 `XxxClient` 归 **infra**；domain 需要外部数据时同 Repository 模式：domain 定义接口、infra 实现。
 - 文件解析/导出等技术实现归 **infra**（聚合下按技术域建包）。
-- 模块级横切分两类：**纯 web 消费**（统一响应体 ApiResult/全局异常处理器/TraceId 过滤器）→ web 模块级包；**多层消费**（BizException/ErrorCode/PageResult——domain 要抛/签名要用）→ 公共基础模块（公司既有 common/core jar；**没有就自建 `<app>-common`**，业务模块都依赖它）——**禁放 web**（domain 抛 BizException 会反向依赖）、**禁塞 domain/common**（横切不是领域内容）。码表**目录形态**（多域按限界上下文拆枚举、共享码表注释只写契约、内部技术码不入表）按 `java:java-error-handling` §四——本 skill 只管「放哪个模块」，不管「码表怎么长」。
-- **base 包规则（两条）**：① 应用四层模块共享**应用根包**（`com.<org>.<app>`），聚合直接挂其下、**层名不进包路径**——分层已由 Maven 模块名表达（`<app>-domain`），包路径禁再插 `web./biz./domain./infrastructure.` 段（`com.x.app.domain.iam.entity.User` 一个意思说两遍）。正例 `com.example.app.task.entity`；反例 `com.example.app.server.domain.iam.entity.User`。② 公共基础 / 技术基建 jar（BizException/PageResult/security/mybatis/redis 等）另用**平台级根包**（`com.<org>.base.*`），与应用根包**有意分离**——基础构件跨应用复用、不绑应用名，包内按技术域分子包（`common/`、`security/`、`mybatis/`），不按聚合。
-- **split package 取舍（共享根包的已知结果）**：共享根包 + web/infra 各带 `converter/`，使 `<应用根包>.<聚合>.converter` 同时出现在 `<app>-web.jar` 与 `<app>-infrastructure.jar`——这是**全仓唯一**跨 jar 同名的层内子包（其余子包白名单无交集：domain/infra 的 `service/`、`repository/` 被 infra 收进 `repo/` 后不同名）。classpath 运行、Spring / MapStruct / MyBatis 扫描均无影响，类名不同不冲突；仅引入 JPMS 或 ArchUnit split-package 规则时才构成违规。要归零就把 infra 的 Po↔Entity converter 收进 `repo/converter/`（与四件套收拢一致），属约定变更，存量项目按改到即迁处理。
+- 模块级横切分两类：
+  - **纯 web 消费**（统一响应体 ApiResult/全局异常处理器/TraceId 过滤器）→ web 模块级包。
+  - **多层消费**（BizException/ErrorCode/PageResult——domain 要抛/签名要用）→ 公共基础模块（公司既有 common/core jar；**没有就自建 `<app>-common`**，业务模块都依赖它）。
+  - **禁放 web**（domain 抛 BizException 会反向依赖）、**禁塞 domain/common**（横切不是领域内容）。
+- 码表**目录形态**（多域按限界上下文拆枚举、共享码表注释只写契约、内部技术码不入表）按 `java:java-error-handling` §四——本 skill 只管「放哪个模块」，不管「码表怎么长」。
+- **base 包规则（两条）**：
+  - ① 应用四层模块共享**应用根包**（`com.<org>.<app>`），聚合直接挂其下、**层名不进包路径**——分层已由 Maven 模块名表达（`<app>-domain`），包路径禁再插 `web./biz./domain./infrastructure.` 段（`com.x.app.domain.iam.entity.User` 一个意思说两遍）。正例 `com.example.app.task.entity`；反例 `com.example.app.server.domain.iam.entity.User`。
+  - ② 公共基础 / 技术基建 jar（BizException/PageResult/security/mybatis/redis 等）另用**平台级根包**（`com.<org>.base.*`），与应用根包**有意分离**——基础构件跨应用复用、不绑应用名，包内按技术域分子包（`common/`、`security/`、`mybatis/`），不按聚合。
+- **split package 取舍（共享根包的已知结果）**：共享根包 + web/infra 各带 `converter/`，使 `<应用根包>.<聚合>.converter` 同时出现在 `<app>-web.jar` 与 `<app>-infrastructure.jar`——这是**全仓唯一**跨 jar 同名的层内子包（其余子包白名单无交集：domain/infra 的 `service/`、`repository/` 被 infra 收进 `repo/` 后不同名）。
+- classpath 运行、Spring / MapStruct / MyBatis 扫描均无影响，类名不同不冲突；仅引入 JPMS 或 ArchUnit split-package 规则时才构成违规。要归零就把 infra 的 Po↔Entity converter 收进 `repo/converter/`（与四件套收拢一致），属约定变更，存量项目按改到即迁处理。
 - **DTO 归位总表**（后缀定语义、**落位是唯一硬约束**——「用不用 DTO」不是问题，「落在哪」才是；后缀大小写跟仓内现状走：`XxxDto` 主流、feign 契约见 `XxxDTO`，禁的是落位错不是叫法）：
 
 | 后缀 / 形态 | 语义 | 落位 | 边界 |
@@ -88,14 +106,18 @@ paths:
 - **XxxMapper**：MyBatis-Plus BaseMapper，纯数据访问（只被 ServiceImpl 持有，对 RepositoryImpl 不可见）。
 - **XxxClient**：外部调用（Feign / 第三方），隔离技术细节。
 
-> infra 层 MyBatis-Plus 的 repo 四件套结构（po/mapper/service(IService+Impl)/repository）+ RepositoryImpl 用 IService 查库范例 + LambdaQueryWrapper 要点，详见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。**四件套一次建齐**（po / mapper / service+impl / repository）——**判据是继承链与注入面**（`Mapper extends BaseMapper`、`Service extends IService`、`ServiceImpl extends ServiceImpl<Mapper, Po>`、RepositoryImpl 注入 IService），不是四个文件在不在；文件齐但继承链缺 = 空心四件套，同样返工。
+> infra 层 MyBatis-Plus 的 repo 四件套结构（po/mapper/service(IService+Impl)/repository）+ RepositoryImpl 用 IService 查库范例 + LambdaQueryWrapper 要点，详见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
+
+> **四件套一次建齐**（po / mapper / service+impl / repository）——**判据是继承链与注入面**（`Mapper extends BaseMapper`、`Service extends IService`、`ServiceImpl extends ServiceImpl<Mapper, Po>`、RepositoryImpl 注入 IService），不是四个文件在不在；文件齐但继承链缺 = 空心四件套，同样返工。
 
 ### web→biz 签名口径（先分型，再定签名）
 
 biz 接口每个方法先分型再定签名——**实体形态的写操作传 Entity，登录/查询/状态类操作散参直传**：
 
 - **实体形态的写操作**（创建/更新，负载是聚合的成组字段）→ **Entity 入参**：Controller 收 `XxxCreateRequest`/`XxxUpdateRequest` → **web 层 converter 转 Entity** → biz 收 Entity（+ 定位/关联标量散参）。**Request 止步 web 层**，biz/domain 签名不见 Request。
-- **登录/查询/状态类操作**（动作语义 / 读侧 / 状态迁移，负载就是几个标量）→ **默认散参直传**：web `XxxPageRequest` 只做收参与校验，controller 拆散参传 biz（`pagePlans(Long projectId, String status, String keyword, long page, long pageSize)`）——大多数查询到这就完了，**不造查询对象**。**特例才收 `XxxQueryDto`**（满足其一）：①同一组条件散参 >4 且 biz/domain 多处复用（≥3 处，如 `LoginLogQueryDto` 被 page/platformPage/listForExport + Repository 共用）；②复杂动态条件查询，Repository 接口收查询模型比收一串标量可读。收编形态：**web 层 converter 把 Request 转 QueryDto**（放 domain `dto/`），biz/domain 签名收 QueryDto 透传到 RepositoryImpl——Request 仍止步 web。禁为登录/状态迁移造 `LoginCommand` 型参数对象。
+- **登录/查询/状态类操作**（动作语义 / 读侧 / 状态迁移，负载就是几个标量）→ **默认散参直传**：web `XxxPageRequest` 只做收参与校验，controller 拆散参传 biz（`pagePlans(Long projectId, String status, String keyword, long page, long pageSize)`）——大多数查询到这就完了，**不造查询对象**。
+  - **特例才收 `XxxQueryDto`**（满足其一）：①同一组条件散参 >4 且 biz/domain 多处复用（≥3 处，如 `LoginLogQueryDto` 被 page/platformPage/listForExport + Repository 共用）；②复杂动态条件查询，Repository 接口收查询模型比收一串标量可读。
+  - 收编形态：**web 层 converter 把 Request 转 QueryDto**（放 domain `dto/`），biz/domain 签名收 QueryDto 透传到 RepositoryImpl——Request 仍止步 web。禁为登录/状态迁移造 `LoginCommand` 型参数对象。
 - **返回侧**：读模型用 biz/domain 侧类型——biz 平铺读模型（`XxxListItem` / `XxxDetail` / `XxxItemDto`）或 domain `dto/`（`XxxResponseDto`），配 `PageResult<T>`；web 层经 converter 转 Vo——禁返回 web Vo。
 
 ```java
@@ -106,7 +128,9 @@ PageResult<TestPlanListItem> pagePlans(Long projectId, String status, String key
 void completePlan(Long projectId, Long planId);                                              // 状态迁移散参
 ```
 
-**converter 第一选择（硬规则）**：所有跨层对象映射——Request↔Entity（web）、Entity↔Vo（web）、Po↔Entity（infra）——一律走 converter（MapStruct，见 java:mapstruct）。**controller 手写 `XxxEntity.builder()...` / setter 组装是反例**（存量项目有此写法的，改到即迁；映射含加工逻辑写 converter 的 default 方法，不加在 controller）。**infra 的 Po↔Entity 同样默认 MapStruct `@Mapper`**——不因「字段少 / 有 JSON 解析 / 特殊加工」退回 `@Component` + 手写 setter；手写 Converter 仅在 MapStruct 无法表达时例外，且类 Javadoc 必须写明原因。converter 都放各层 `converter/` 子包，命名对第一节后缀基准（`XxxPoEntityConverter` 双端点名，Entity 端禁省）。
+**converter 第一选择（硬规则）**：所有跨层对象映射——Request↔Entity（web）、Entity↔Vo（web）、Po↔Entity（infra）——一律走 converter（MapStruct，见 java:mapstruct）。**controller 手写 `XxxEntity.builder()...` / setter 组装是反例**（存量项目有此写法的，改到即迁；映射含加工逻辑写 converter 的 default 方法，不加在 controller）。
+
+**infra 的 Po↔Entity 同样默认 MapStruct `@Mapper`**——不因「字段少 / 有 JSON 解析 / 特殊加工」退回 `@Component` + 手写 setter；手写 Converter 仅在 MapStruct 无法表达时例外，且类 Javadoc 必须写明原因。converter 都放各层 `converter/` 子包，命名对第一节后缀基准（`XxxPoEntityConverter` 双端点名，Entity 端禁省）。
 
 反例：`login(LoginCommand)`、`pagePlans(UserPageRequest)`（Request 进 biz）；`create(String title, String desc, Integer priority, ...)`（实体写拆散参——字段一多签名失控，应收 Entity）；controller 里手撸 builder 组装 Entity。
 
@@ -133,9 +157,11 @@ void completePlan(Long projectId, Long planId);                                 
 - ❌ **为纯 domain 服务在 web 写 `@Configuration` 装配类**（`XxxDomainConfig` + `@Bean`）：domain 实现标 `@Service` 即可被扫描，装配类纯样板 → ✅ 删配置类，domain 实现直接 `@Service` + 构造器注入；只有数据源 / 线程池 / Jackson 等技术装配才进 web 模块级 `config/`。
 - ❌ **infra 写业务规则**：RepositoryImpl 里堆业务判断 → ✅ 规则归 domain，infra 纯技术。
 - ❌ **依赖逆向**：infra 依赖 biz、domain 依赖 web、biz 依赖 web → ✅ 编译依赖单向 web→biz→domain、infra→domain。
-- ❌ **pom 照抄调用链把 domain→infra 写进依赖**（P0，多模块必炸）：把「web → biz → domain → infra」当 Maven 模块依赖抄成 pom（domain 模块依赖 infra 模块、infra 零依赖）→ infra 的 RepositoryImpl implements domain 接口时看不见接口，补 infra→domain 又成环，`mvn compile` 失败 → ✅ pom 里 **infra 依赖 domain**、domain 零兄弟依赖、web（启动模块）依赖 biz+domain+infra 组装。调用方向 ≠ 编译依赖方向，正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
+- ❌ **pom 照抄调用链把 domain→infra 写进依赖**（P0，多模块必炸）：把「web → biz → domain → infra」当 Maven 模块依赖抄成 pom（domain 模块依赖 infra 模块、infra 零依赖）→ infra 的 RepositoryImpl implements domain 接口时看不见接口，补 infra→domain 又成环，`mvn compile` 失败。
+  - ✅ pom 里 **infra 依赖 domain**、domain 零兄弟依赖、web（启动模块）依赖 biz+domain+infra 组装。调用方向 ≠ 编译依赖方向，正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
 - ❌ **贫血 Entity + 厚 Service**：所有逻辑堆 BizService、Entity 只剩 getter/setter → ✅ 领域不变量校验尽量放 Entity / DomainService（项目可偏贫血，但核心不变量别散在 biz）。
-- ❌ **自造白名单外子包**（P0 结构级，LLM 生成高发）：`biz/<聚合>/model/`（Request/Vo 混进编排层）、`biz/<聚合>/XxxBizConfig`、`domain/<聚合>/{model,query,file,client}/`、domain `service/` 包混 Command/Result、`web/<聚合>/model/`、infra 四件套平铺不在 `repo/` 下、模块级 `domain/common/` → ✅ 按第二节白名单落位，类型放哪查 [`references/minimal-example.md`](references/minimal-example.md) 第六节错位对照表。
+- ❌ **自造白名单外子包**（P0 结构级，LLM 生成高发）：`biz/<聚合>/model/`（Request/Vo 混进编排层）、`biz/<聚合>/XxxBizConfig`、`domain/<聚合>/{model,query,file,client}/`、domain `service/` 包混 Command/Result、`web/<聚合>/model/`、infra 四件套平铺不在 `repo/` 下、模块级 `domain/common/`。
+  - ✅ 按第二节白名单落位，类型放哪查 [`references/minimal-example.md`](references/minimal-example.md) 第六节错位对照表。
 - ❌ **Request 跨层进 biz/domain / 给登录查询造参数对象**（P1 签名口径）：`UserBizService.page(UserPageRequest)`、`login(LoginCommand)` → ✅ 实体写经 web converter 转 Entity 入参，登录/查询/状态散参直传，读模型返回 domain dto（口径见第三节）。
 - ❌ **controller 手写 builder/setter 组装 Entity**（P1，converter 第一选择）：`XxxEntity.builder().title(...).build()` 散在 controller → ✅ web 层 `XxxRequestConverter`（MapStruct）转 Entity，加工逻辑写 converter default 方法。
 - ❌ **repo 四件套建一半**（P0 漏件，生成高发）：只建 RepositoryImpl+Po+Mapper 不建 IService 壳（"省一层"），或只建 service 接口没建 impl/mapper → ✅ po / mapper / service(IService)+impl / repository 一次建齐（细目见 references/mybatis-plus.md）。

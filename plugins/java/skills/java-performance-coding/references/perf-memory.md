@@ -3,6 +3,8 @@
 > java-performance-coding skill 的 reference：「少创建、少占用、少装箱」的 9 条，每条 ❌ → ✅ → 为什么。
 > 关联：计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)；数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)；Redis 缓存治理见 `java:redis-cache`（本文件只管 JVM 内集合）。
 
+## 条目
+
 ### P14 避免不必要的对象创建
 - ❌ 每次调用 new 一个只读不变对象；热点方法内反复拼相同前缀 / 后缀字符串
 - ✅ 不变对象提 `static final` 常量；无状态逻辑静态化；热点上对象池先测量再上（池化本身有锁 / 管理成本）

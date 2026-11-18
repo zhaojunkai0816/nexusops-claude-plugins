@@ -20,7 +20,7 @@
 
 ## 三层结构
 
-### 第 1 层 · `.claude/rules/known-bad-patterns.md`（红线精选 + 索引，~100 行，自动加载）
+### 第 1 层 · `.claude/rules/known-bad-patterns.md`
 
 **会话自动加载**，所以严格控制体量（目标 ~100 行，硬上限 150）。只放：
 
@@ -57,7 +57,7 @@
 - [`.claude/pitfalls/general-pitfalls.md`](../pitfalls/general-pitfalls.md) —— commit/协作/workflow 完整陷阱
 ```
 
-### 第 2 层 · `.claude/pitfalls/<stack>-pitfalls.md`（完整清单，按需读，不自动加载）
+### 第 2 层 · `.claude/pitfalls/<stack>-pitfalls.md`
 
 **关键：放 `.claude/` 根下，不放 `rules/`**（放 rules/ 就会被自动加载，失去瘦身意义）。按栈分文件，每栈一个：
 
@@ -71,7 +71,7 @@
 
 体量不限（按需读，不占常驻）——一个栈文件 200-400 行正常。
 
-### 第 3 层 · 栈规范 `.claude/rules/<stack>-*.md`（高频硬约束，自动加载）
+### 第 3 层 · 栈规范 `.claude/rules/<stack>-*.md`
 
 命名/分层/注释等「每次编码都要无意识遵守」的硬约束留 rules/（如 `java-code-style.md`、`react-code-organization.md`）。这些和陷阱清单的边界：
 

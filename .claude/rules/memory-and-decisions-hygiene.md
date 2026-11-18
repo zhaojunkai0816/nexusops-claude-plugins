@@ -1,6 +1,10 @@
 # 记忆与决策保鲜规范（过时即删）
 
-> 本仓库的记忆与决策档案**不养尸**：过时/无用的直接删除，不留 deprecated 挂着误导。git 历史兜底一切演进轨迹——删了也查得到，挂着的过期知识比没有更害人。存放形态：记忆索引在仓库根 `MEMORY.md`、正文一条一文件在 `.claude/memory/`；设计裁定档案在 `docs/decisions/`（ADR，文件命名 `adr-YYYYMMDD-<slug>.md` 日期制不编号——删篇不重排/不留空洞；族谱与准入判据见 [知识库与文档载体规范 D2/D10](../../docs/decisions/adr-20261117-knowledge-carriers.md)）。存放格式全文见 `plugins/ainmm/skills/ainmm-norms/references/memory-convention.md`（注：该约定面向 ainmm 消费者项目——memory 为本地个人记忆不入 git；**本仓例外**：团队工具仓，记忆档案与 ADR 跟 repo 走，见开篇）。
+> 本仓库的记忆与决策档案**不养尸**：过时/无用的直接删除，不留 deprecated 挂着误导。git 历史兜底一切演进轨迹——删了也查得到，挂着的过期知识比没有更害人。
+
+> 存放形态：记忆索引在仓库根 `MEMORY.md`、正文一条一文件在 `.claude/memory/`；设计裁定档案在 `docs/decisions/`（ADR，文件命名 `adr-YYYYMMDD-<slug>.md` 日期制不编号——删篇不重排/不留空洞；族谱与准入判据见 [知识库与文档载体规范 D2/D10](../../docs/decisions/adr-20261117-knowledge-carriers.md)）。
+
+> 存放格式全文见 `plugins/ainmm/skills/ainmm-norms/references/memory-convention.md`（注：该约定面向 ainmm 消费者项目——memory 为本地个人记忆不入 git；**本仓例外**：团队工具仓，记忆档案与 ADR 跟 repo 走，见开篇）。
 
 ## 检查判定（过时/无用即删）
 

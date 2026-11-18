@@ -1,13 +1,17 @@
 # Verification Gates（验证门禁方法论）
 
-> 把项目已有的验证手段显式映射到 AINMM 的 Gate0-6，让人与 AI 都清楚**「改完跑什么、什么算过」**。
-> **本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
-> - Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)
-> - Python/FastAPI 后端 → `python:python-quality-gates` 的 Gate 命令节 + [`references/pyproject-template.md`](../../../../python/skills/python-quality-gates/references/pyproject-template.md)
-> - React 前端 → `react:react-coding-method` 的 [`references/react-gates.md`](../../../../react/skills/react-coding-method/references/react-gates.md)
-> - Vue 前端 → `vue:vue-coding-method` 的 [`references/vue-gates.md`](../../../../vue/skills/vue-coding-method/references/vue-gates.md)
-> **项目填实版**（真实模块名/命令/覆盖率基线）由 `ainmm:initialize` 按检测到的栈 + 项目现状生成到 `.claude/rules/verification-gates.md`，编码时以项目版为准。
-> 配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
+把项目已有的验证手段显式映射到 AINMM 的 Gate0-6，让人与 AI 都清楚**「改完跑什么、什么算过」**。
+
+**本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
+
+- Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)
+- Python/FastAPI 后端 → `python:python-quality-gates` 的 Gate 命令节 + [`references/pyproject-template.md`](../../../../python/skills/python-quality-gates/references/pyproject-template.md)
+- React 前端 → `react:react-coding-method` 的 [`references/react-gates.md`](../../../../react/skills/react-coding-method/references/react-gates.md)
+- Vue 前端 → `vue:vue-coding-method` 的 [`references/vue-gates.md`](../../../../vue/skills/vue-coding-method/references/vue-gates.md)
+
+**项目填实版**（真实模块名/命令/覆盖率基线）由 `ainmm:initialize` 按检测到的栈 + 项目现状生成到 `.claude/rules/verification-gates.md`，编码时以项目版为准。
+
+配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 
 ## Gate 0 - 提交前门禁（pre-commit hook）
 
@@ -19,7 +23,9 @@
 
 **核心校验③（默认装）：commit message 无 AI 署名 trailer**（Co-Authored-By <AI 身份> / Generated with / 🤖）——先剥自动注入的 AI Co-Authored-By，再拦剩余 AI 署名。挂 **commit-msg hook**（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
 
-脚本模板项目侧复制到 `scripts/` 并接入（前端 husky 挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`——追加一行转发、逻辑本体在版本化 scripts/，重克隆重接一次；check-ai-signature.sh 挂 commit-msg）。**①②由命令按版本化交付信号判定选装**（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`；**③ AI 署名门禁与版本无关，默认装**（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
+脚本模板项目侧复制到 `scripts/` 并接入（前端 husky 挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`——追加一行转发、逻辑本体在版本化 scripts/，重克隆重接一次；check-ai-signature.sh 挂 commit-msg）。
+
+**①②由命令按版本化交付信号判定选装**（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`；**③ AI 署名门禁与版本无关，默认装**（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
@@ -37,7 +43,11 @@
 
 ## Gate 3 — 单元测试
 
-相关单测全绿。**作用域默认只跑受影响集**：改动文件对应的测试 + 被改符号的调用方测试（Java `-pl <模块> -Dtest=...`、Python 指定测试路径 / `--lf`、前端 `vitest related` / 指定测试文件），**不是全量套件**。全量只在以下触发条件跑，并在证据里写明：交付基线/发版/CI、跨模块公共契约变更、影响面无法判定、用户明确要求。命令形态见各栈 Gate reference；项目 `.claude/rules/verification-gates.md` 填实受影响集命令与全量触发条件；**项目只给了全量命令时，命令形态照项目、作用域按本节自行限定**（Maven `-pl`/`-Dtest`、pytest 路径/`--lf`、`vitest related`、Playwright 单 spec），不因项目命令是全量就每次跑全量。**Java**：受影响 `mvn -pl ... -Dtest=... test`（`mvn verify` 属交付基线，不是内环 Gate3）+ 覆盖率 JaCoCo ratchet「不下降」；**Python**：受影响 `uv run pytest <路径>` + coverage ratchet（`--cov=src`，不下降）+ `alembic check`（改模型时）；**前端**：受影响组件/逻辑单测。返工只重跑失败 + 受影响用例，不整轮全量重跑。
+相关单测全绿。**作用域默认只跑受影响集**：改动文件对应的测试 + 被改符号的调用方测试（Java `-pl <模块> -Dtest=...`、Python 指定测试路径 / `--lf`、前端 `vitest related` / 指定测试文件），**不是全量套件**。
+
+全量只在以下触发条件跑，并在证据里写明：交付基线/发版/CI、跨模块公共契约变更、影响面无法判定、用户明确要求。命令形态见各栈 Gate reference；项目 `.claude/rules/verification-gates.md` 填实受影响集命令与全量触发条件；**项目只给了全量命令时，命令形态照项目、作用域按本节自行限定**（Maven `-pl`/`-Dtest`、pytest 路径/`--lf`、`vitest related`、Playwright 单 spec），不因项目命令是全量就每次跑全量。
+
+**Java**：受影响 `mvn -pl ... -Dtest=... test`（`mvn verify` 属交付基线，不是内环 Gate3）+ 覆盖率 JaCoCo ratchet「不下降」；**Python**：受影响 `uv run pytest <路径>` + coverage ratchet（`--cov=src`，不下降）+ `alembic check`（改模型时）；**前端**：受影响组件/逻辑单测。返工只重跑失败 + 受影响用例，不整轮全量重跑。
 
 ## Gate 4 — 集成 / 端到端
 
@@ -52,7 +62,11 @@
 - 同一场景、同一环境、同一数据量可复现；结论必须带**环境 + 数据量 + 场景**三要素。
 - 有目标：P95 ≤ 目标、错误率 < 1%、吞吐 ≥ 目标。
 - 无目标：有基线且不比基线退化 > 10%；无基线先建基线，本次标「基线建立」，不宣告通过。
-- 手段：接口/服务负载默认 **k6**（场景脚本进仓库、thresholds 超阈值退出码 99，CI 可直接判红）；按验证面加载栈专项——Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）、Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）、前端指标 `web:web-performance-testing`（Lighthouse CI / bundle / Profiler）、SQL 执行计划 `db:db-performance-testing`（EXPLAIN / 慢查询，在生产量级数据上测）。通用场景、判定与基线见 `performance:performance-testing`。
+- 手段：接口/服务负载默认 **k6**（场景脚本进仓库、thresholds 超阈值退出码 99，CI 可直接判红）；通用场景、判定与基线见 `performance:performance-testing`。
+  - 按验证面加载栈专项——Java 热点方法/JVM 取证 `java:java-performance-testing`（JMH / async-profiler / arthas）。
+  - Python profiling/内存 `python:python-performance-testing`（cProfile / py-spy / tracemalloc）。
+  - 前端指标 `web:web-performance-testing`（Lighthouse CI / bundle / Profiler）。
+  - SQL 执行计划 `db:db-performance-testing`（EXPLAIN / 慢查询，在生产量级数据上测）。
 - 不触发或项目无压测条件 → 交付证据中如实标「未做性能验证 + 原因」，不阻塞、不伪造数据。
 
 ## Gate 6 — AC 样例变异（条件门）

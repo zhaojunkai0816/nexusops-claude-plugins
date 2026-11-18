@@ -6,8 +6,11 @@ description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管�
 # 自动化测试（autotest）初始化标准
 
 > project:new 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `autotest:pytest-api-autotest`（方法论总纲）与 `autotest:pytest-api-autotest`（实操流程）。
+
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
+
 > **必配清单是硬要求，只有标注「按需」的可省。**
+
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
 
 ## 一、包管理：uv（强制）；poetry/pip 存量必须迁移
@@ -99,7 +102,9 @@ autotest/
 ## 四、conftest 装配要点
 
 - **根装配**：`env_config` / `base_url` / `api_client` / `health_ao` / `fake` / `db_client` / `web_base_url` / `require_frontend` + 能力门控 + 路径自动打标（api/ui/e2e）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）；`tests/conftest.py` 提供 `cleanup`（逆序清理登记）/ `auth_token`（CI 注入免登录）/ `anon_client` / `new_client`。
-- **环境配置**：多环境项目由 `utils/env_config.py` 从 `config/environments.yaml` 解析（`TEST_ENV` 缺省 YAML `default`，再缺省 `local`；`--env` 可覆盖），`env_config` fixture 懒加载、`base_url` 从 `env_config.http.base_url` 派生；单环境项目无 `environments.yaml` 时回退 `APP_API_BASE_URL`（缺省 `http://localhost:8080`，对齐后端 SERVER_PORT）。完整纪律查 `autotest:pytest-api-autotest` 的 environment-config reference。
+- **环境配置**：多环境项目由 `utils/env_config.py` 从 `config/environments.yaml` 解析（`TEST_ENV` 缺省 YAML `default`，再缺省 `local`；`--env` 可覆盖），`env_config` fixture 懒加载、`base_url` 从 `env_config.http.base_url` 派生。
+  - 单环境项目无 `environments.yaml` 时回退 `APP_API_BASE_URL`（缺省 `http://localhost:8080`，对齐后端 SERVER_PORT）。
+  - 完整纪律查 `autotest:pytest-api-autotest` 的 environment-config reference。
 - **能力门控**：`requires(name)` 标记 + autouse fixture，环境缺能力自动 skip（`write_ops` / `db_assertions` / `e2e` 等）；禁写 `if env == ...`。
 - **受保护环境**（如 prod）：缺 `ALLOW_PROTECTED_ENV=1` 启动即 exit 2；未知环境 / 缺密钥 / 缺 `base_url` 同样 fail fast，不静默回退。
 - `.env.example` 进 git（占位值）、`.env*` 与 `config/environments.*.local.yaml` 进 `.gitignore`；缺必需密钥启动即报错，不用空值续跑。

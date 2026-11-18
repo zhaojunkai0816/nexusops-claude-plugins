@@ -12,7 +12,7 @@ description: >
 user-invocable: false
 ---
 
-# quality-metrics —— 质量度量 CLI 工具族（crapper / mutator / dryer）
+# quality-metrics —— 质量度量 CLI 工具族
 
 > 定位：**质量硬门 + 度量信号**——给 `autotest:autotest-loop` 的补测排队叠风险权重、给 `tdd:tdd-method` 的变异检查提供工具落地、给 `code-review:code-review-method` 的审查分诊供数据信号。三个工具都是 Uncle Bob（Robert C. Martin）开源 CLI（BSD-0-Clause），一套六语言：Java / TypeScript(含 JS) / Go / Rust / Python / Clojure。**三库是硬门必需依赖**——未装即停并报缺失，不降级人工判读、不伪造通过。
 
@@ -60,7 +60,9 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 
 - `missing` → **跑 `nexusops-rules metrics install` 自动安装**；CLI 不可用才手工 clone（上方命令），不临时 `pip install`——不降级不伪造纪律见开头定位段。
 - **首跑自举**：三个 launcher 首次调用自动在各自仓库内建 `.venv` 并 `pip install -e`（首次慢、需网络）；自举失败即报缺失并停止，不继续跑门。
-- **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包；GitHub 不可达报 `DownloadError` 时，把缓存 manifest（macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`，Windows `%LOCALAPPDATA%\tree-sitter-language-pack\<版本>\manifest.json`）对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑——下载仍按 sha256 校验。
+- **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包。
+  - GitHub 不可达报 `DownloadError` 时，把缓存 manifest 对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑——下载仍按 sha256 校验。
+  - manifest 位置：macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`，Windows `%LOCALAPPDATA%\tree-sitter-language-pack\<版本>\manifest.json`。
 - **mutator 依赖**：运行时自动找 `../crapper/src`（同级布局即满足）或 pip 已装的 crapper，无需额外配置。
 - **项目侧 gitignore**：`.metrics/`（工具快照产物，禁进 git）——工程骨架检查负责确认项目里有这条。
 

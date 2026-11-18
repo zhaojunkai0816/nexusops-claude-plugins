@@ -1,6 +1,10 @@
 # 知识目录装配（initialize/reorg 共用）——规范结构目标态 + 偏差迁移
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**盘点既有布局偏差 → 按需选组 → 迁移进规范结构 → 用户确认后落盘**。先例词表（五组参考结构）是**规范目标**（不是参考命名）：组可裁剪，但选定组的目录名与组织必须规范，不保留项目自造结构；既有布局只作迁移来源。**知识内容方法论**（沉淀判断/写法/知识组织/知识地图/反向填实/回源）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；保鲜与审计见 [knowledge-audit.md](knowledge-audit.md)；技术债见 [knowledge-debt.md](knowledge-debt.md)；**需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**盘点既有布局偏差 → 按需选组 → 迁移进规范结构 → 用户确认后落盘**。
+
+> 先例词表（五组参考结构）是**规范目标**（不是参考命名）：组可裁剪，但选定组的目录名与组织必须规范，不保留项目自造结构；既有布局只作迁移来源。
+
+> 相关：**知识内容方法论**（沉淀判断/写法/知识组织/知识地图/反向填实/回源）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；保鲜与审计见 [knowledge-audit.md](knowledge-audit.md)；技术债见 [knowledge-debt.md](knowledge-debt.md)；**需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
 
 ## 第一步：盘点既有布局与规范偏差（迁移来源，不是遵循对象）
 
@@ -114,7 +118,9 @@
 - **单仓**：`docs/` 在仓根。
 - **多模块形态两变体**（判定口径 = 模块是否独立 git 仓，`git -C <模块> rev-parse` 成功即独立仓；multi 检测逻辑同 CRG multi，两处共用）：
   - **multi 工作区**（根 git + sibling 独立 git 子仓）：**知识库集中 workspace 根 `docs/`**——跨模块知识（产品域/端到端链路/模块契约/跨模块决策/共享基建）都在这；模块仓**默认不建**，某模块确有独有复杂度**经用户确认后按需薄建**（只建需要的目录，不搬全套）。两级分流：模块知识留模块、跨模块知识留工作区、接口处互相链接不复制。
-  - **monorepo**（单 git 仓多模块。信号：`pnpm-workspace.yaml`、根 package.json `workspaces`、lerna·turbo.json、根 pom.xml 多 `<modules>`、`go.work`、apps·packages·services 目录各含构建文件）：**知识库集中仓根 `docs/`**（同工作区分流原则）；模块目录默认不建 docs/；模块特有上下文走**模块级 `<module>/AGENTS.md` 薄版**（~30-60 行）——Claude Code 在该子树工作（Read 该目录文件）时**按需加载**（嵌套指令机制：根 AGENTS.md 常驻、模块版按需，上下文不互相污染），无独有复杂度的模块不建（根「仓库布局」表一句话够）；模块专属红线可在根 `.claude/rules/` 用 `paths: <module>/**` frontmatter 限定加载（集中管理优于嵌套 `.claude/rules/` 目录）。
+  - **monorepo**（单 git 仓多模块。信号：`pnpm-workspace.yaml`、根 package.json `workspaces`、lerna·turbo.json、根 pom.xml 多 `<modules>`、`go.work`、apps·packages·services 目录各含构建文件）：**知识库集中仓根 `docs/`**（同工作区分流原则）；模块目录默认不建 docs/。
+    - 模块特有上下文走**模块级 `<module>/AGENTS.md` 薄版**（~30-60 行）——Claude Code 在该子树工作（Read 该目录文件）时**按需加载**（嵌套指令机制：根 AGENTS.md 常驻、模块版按需，上下文不互相污染），无独有复杂度的模块不建（根「仓库布局」表一句话够）。
+    - 模块专属红线可在根 `.claude/rules/` 用 `paths: <module>/**` frontmatter 限定加载（集中管理优于嵌套 `.claude/rules/` 目录）。
 - **多模块形态 AGENTS.md 增补「仓库布局」表**（工作区地图职责；multi 行对象 = 子仓、monorepo 行对象 = 模块目录）：
   ```
   ## 仓库布局
@@ -142,7 +148,10 @@
   ## 禁止事项（模块特有红线；通用红线在根 AGENTS.md / .claude/rules/）
   ```
 
-- **执行用任务清单不进知识库**：「写个 todo / 任务清单 / 开发顺序 / 排期」这类勾选执行的清单 → 仓库根 `TODO.md`（勾选制工作文件，干完删或归 git 历史；项目已有任务载体如 issue/看板则沿用既有）；与 specId 绑定的批次任务 → 工作空间 `.claude/specs/<specId>/`（需求流项目）；会话/未完成工作 todo → `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，一个批次/会话一个文件）。**条目写清背景 / 现状 / 为什么需要处理 / 选项与建议 / 回退 / 证据或文件落点，编号只是锚点**——用多级标题组织，表格只用于真正的矩阵或对照，不作为条目容器；只留一句话或一个编号的条目不收。**todo 只放未完成事项**：做完的立即删除，已实现落代码/测试、已决策落 `decisions/` ADR、已沉淀落 `debt/`/`backlog/`，文件保持能一眼扫完。**禁落 docs/ 知识目录**——architecture/、ui/、decisions/ 都不是计划的家（执行清单干完即弃，不满足知识准入）；AGENTS.md「目录结构」段给根 `TODO.md` 列一行（存在时）。
+- **执行用任务清单不进知识库**：「写个 todo / 任务清单 / 开发顺序 / 排期」这类勾选执行的清单 → 仓库根 `TODO.md`（勾选制工作文件，干完删或归 git 历史；项目已有任务载体如 issue/看板则沿用既有）；与 specId 绑定的批次任务 → 工作空间 `.claude/specs/<specId>/`（需求流项目）；会话/未完成工作 todo → `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，一个批次/会话一个文件）。
+  - **条目写清背景 / 现状 / 为什么需要处理 / 选项与建议 / 回退 / 证据或文件落点，编号只是锚点**——用多级标题组织，表格只用于真正的矩阵或对照，不作为条目容器；只留一句话或一个编号的条目不收。
+  - **todo 只放未完成事项**：做完的立即删除，已实现落代码/测试、已决策落 `decisions/` ADR、已沉淀落 `debt/`/`backlog/`，文件保持能一眼扫完。
+  - **禁落 docs/ 知识目录**——architecture/、ui/、decisions/ 都不是计划的家（执行清单干完即弃，不满足知识准入）；AGENTS.md「目录结构」段给根 `TODO.md` 列一行（存在时）。
 - **环境预装清单不进知识库**：外部依赖（工具链版本/CLI/依赖服务/一键体检）落仓库根 `PREREQUISITES.md`（标准根载体，团队共享入库；由 `/ainmm:initialize` 2.8 生成、`/ainmm:update` 对账）；机器私有值仍在 `project.local.yaml`，不写进清单。
 
 ## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）

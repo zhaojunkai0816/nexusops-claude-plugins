@@ -6,10 +6,12 @@ paths:
   - "**/*.java"
 ---
 
-# java-autoconfigure —— Spring Boot 自动装配与公共库（starter）规范
+# java-autoconfigure —— Spring Boot 自动装配与公共库规范
 
 > 本 skill 讲**把「能力」抽成加依赖即用的公共库模块**怎么写：装配姿势选型、条件守卫、注册与配置、SPI 兜底、第三方封装、纯净性。
+
 > **基建类名约定**：下文 `LockAutoConfiguration`/`RedissonAutoConfiguration`/`SpelKeyParser`/`IdempotentUserResolver` 等为团队 base 库的类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有 starter/装配类确认；没有等价基建时按 [`references/autoconfigure-templates.md`](references/autoconfigure-templates.md) 模板自建，不假设项目有某个类。
+
 > 关联：optional 依赖单条坑见 java-coding-style 的 references/java-pitfalls（本 skill 成体系）；处理器内可选协作者注入（ObjectProvider）见 `java:java-error-handling`；日志规范见 `java:java-logging`。
 
 ## 一、什么时候抽公共库模块
@@ -46,7 +48,7 @@ public class LockAutoConfiguration { ... }
 
 类路径没有该类时整模块跳过，**不触发 `NoClassDefFoundError`**。守卫的类 = 本模块硬依赖的第三方类型。
 
-### 2. @ConditionalOnClass 只判「类在」，判不了「Bean 在」——装配引用的 Bean 须叠 @ConditionalOnBean
+### 2. 类在 ≠ Bean 在：引用 Bean 须叠 @ConditionalOnBean
 
 **base-mq 踩坑**：`@ConditionalOnClass(RocketMQTemplate.class)` 只说明 jar 在类路径；rocketmq-spring 是**配了 producer.group 才有** `RocketMQTemplate` Bean。纯消费者服务有 jar 无 Bean → 本模块装配引用它的 Bean 时失败。**结论**：装配的 Bean 依赖「别的 auto-config 可能不装配的类型」时，条件不只看类在不在：
 

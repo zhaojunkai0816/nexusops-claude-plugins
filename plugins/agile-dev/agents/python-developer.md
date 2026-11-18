@@ -43,17 +43,29 @@ color: green
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载，按攻击面对照。
 - `devops:docker` —— Docker 资产规范（按需）：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产时加载；纯业务编码不涉容器资产则不加载。
 
-**加载策略**：核心必载 `python:python-coding-method` + `python:python-quality-gates`；接口层批次加载 `python:python-api-design`，数据库批次加载 `python:python-data-access`，异步/外部集成批次加载 `python:python-async-runtime`，测试批次加载 `python:python-testing` + `tdd:tdd-method`，可观测改动加载 `python:python-observability`，性能影响评估判定为「有」的批次按面加载数据访问/异步 skill，涉安全面加载 `security:secure-coding-method`，涉容器资产加载 `devops:docker`，不一次性全载。
+**加载策略**：核心必载 `python:python-coding-method` + `python:python-quality-gates`。
+
+- 接口层批次加载 `python:python-api-design`，数据库批次加载 `python:python-data-access`，异步/外部集成批次加载 `python:python-async-runtime`。
+- 测试批次加载 `python:python-testing` + `tdd:tdd-method`，可观测改动加载 `python:python-observability`。
+- 性能影响评估判定为「有」的批次按面加载数据访问/异步 skill，涉安全面加载 `security:secure-coding-method`，涉容器资产加载 `devops:docker`，不一次性全载。
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Python Gate 真实命令）与 `known-bad-patterns.md`（后端红线精选，索引指向 `.claude/pitfalls/python-pitfalls.md` 完整清单）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另摸项目现状确认框架版本/分层/ORM/依赖管理（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+
+`/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Python Gate 真实命令）与 `known-bad-patterns.md`（后端红线精选，索引指向 `.claude/pitfalls/python-pitfalls.md` 完整清单）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
+
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另摸项目现状确认框架版本/分层/ORM/依赖管理（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；确认 `pyproject.toml` 的 Python 版本/框架/依赖管理（uv/poetry）、`alembic.ini`、既有分层目录与命名；找现有实现/调用关系先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；CRG 工具是 deferred，先 ToolSearch 载入再调；仅调用报错才回退 Grep 并注明原因）。
-3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（业务规则/状态流转）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。每批跑 Gate1（`uv run ruff format --check . && uv run ruff check . && uv run mypy src`）→ Gate2（风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑，CRG 工具先 ToolSearch 载入；都不可用就人工审 diff）→ Gate3（**受影响单测全绿**：`uv run pytest <受影响测试路径> -q`（返工用 `--lf` 收敛），不是全量 `uv run pytest`；受影响集与全量触发条件见 `../references/affected-test-scope.md`）。纯配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例。
+3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（业务规则/状态流转）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
+   - Gate1：`uv run ruff format --check . && uv run ruff check . && uv run mypy src`。
+   - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑，CRG 工具先 ToolSearch 载入；都不可用就人工审 diff。
+   - Gate3 **受影响单测全绿**：`uv run pytest <受影响测试路径> -q`（返工用 `--lf` 收敛），不是全量 `uv run pytest`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
+   - 纯配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例。
 4. **条件 Gate**：改模型必跑 `uv run alembic check`；改依赖必跑 `uv lock --check && uv run pip-audit && uv run deptry .`；项目有分层契约必跑 `uv run lint-imports`。
 5. **踩坑即时返工**：对照 `python:python-coding-method` 的陷阱清单与项目 known-bad-patterns 后端条，发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——

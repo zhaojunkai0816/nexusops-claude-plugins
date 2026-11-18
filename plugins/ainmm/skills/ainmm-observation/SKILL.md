@@ -15,9 +15,15 @@ user-invocable: true
 观测对象是**插件库的 skill 体系**（nexusops-plugins），不是某个项目。三件套：
 
 - **采集（两层，同写一台账）**：
-  - **settings hook 快照**（`hooks/hooks.json` → `scripts/obs-capture.py`，stdin 模式）：skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具）+ **全工具 PostToolUse**（1.48.0 起不设 matcher——Bash 落 bash-post、其余非编辑工具落 tool-post，均附 err 尽力判定）+ prompt 领域意图分桶（聚合行只落摘要与 domain）+ 会话插件快照（死 skill 真分母）+ **head= git 快照**（session-start/stop/task 边界——产出归因原料）。
+  - **settings hook 快照**（`hooks/hooks.json` → `scripts/obs-capture.py`，stdin 模式）：
+    - skill 触发（Skill 工具）/ references 直读（Read 读到 skill 目录）/ agent 调度（Agent/Task 工具）。
+    - **全工具 PostToolUse**（1.48.0 起不设 matcher——Bash 落 bash-post、其余非编辑工具落 tool-post，均附 err 尽力判定）。
+    - prompt 领域意图分桶（聚合行只落摘要与 domain）+ 会话插件快照（死 skill 真分母）+ **head= git 快照**（session-start/stop/task 边界——产出归因原料）。
   - **全记录明细库**（1.48.0 起，同进程写）：`detail-<YYYYMM>.jsonl` 按月分文件——prompt 明文 + 完整工具输入（Bash 命令与 description、Edit/Write 的 old/new 等）+ err 标记 + 响应截断摘录（≤2000 字）。行为序列模式挖掘、失败归因、意图回查用明细库；**报告仍只出聚合指标**。`AINMM_OBS_FULL=false` 退回纯聚合。
-  - **mod 进程内补采**（`hooks/register.ts`，Claude Code v2.1.287+，旧版静默忽略）：skill **真实展开**（skill.prompt，含 src/plugin 来源）、agent **真实启动**（agent.spawn，deny 不记）与 offer（死 agent 分母）、**每 turn token 用量**（turn.complete，in/out/cache 读写 + 模型 + 时长，子代理经 agentId 归型）与**瞬时上下文水位**（turn.step 逐请求在内存记末次响应 ctx，turn.complete 落行附 ctx= 字段——turn 的 in/cache 字段是逐响应求和，算不出瞬时水位）。经 `obs-capture.py --append` 写同一台账（单写入口：轮转/权限/开关复用）。
+  - **mod 进程内补采**（`hooks/register.ts`，Claude Code v2.1.287+，旧版静默忽略）：
+    - skill **真实展开**（skill.prompt，含 src/plugin 来源）、agent **真实启动**（agent.spawn，deny 不记）与 offer（死 agent 分母）。
+    - **每 turn token 用量**（turn.complete，in/out/cache 读写 + 模型 + 时长，子代理经 agentId 归型）与**瞬时上下文水位**（turn.step 逐请求在内存记末次响应 ctx，turn.complete 落行附 ctx= 字段——turn 的 in/cache 字段是逐响应求和，算不出瞬时水位）。
+    - 经 `obs-capture.py --append` 写同一台账（单写入口：轮转/权限/开关复用）。
   - **模式提炼器**（1.48.0 起，Stop 触发）：`scripts/obs-distill.py` 节流 1h 扫近 24h 台账，确定性统计三类候选（命令反复失败 ≥3 / 固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次）落 `distill-<YYYY-MM-DD>.md`，报告 §5E 呈现——只产候选不落记忆/规则。
   - 双记去重：**mod 事件优先、快照兜底**——同会话有 mod 行时快照行不计为另一次消费（obs-report.py 钉死口径）。
 - **计算**：`scripts/obs-report.py` 把指标口径钉死（join/去重/分桶/样本底线），两次运行同窗口同台账数字必然一致。
@@ -33,7 +39,11 @@ user-invocable: true
    python3 "${CLAUDE_PLUGIN_ROOT}/scripts/obs-report.py" --since <YYYY-MM-DD>
    ```
 
-   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`/config` 面板是否关闭了 `AINMM_OBS_ENABLED`，如实报告无法观测的原因。§5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。装了独立观测 CLI `nexusops-obs`（PATH 可见且 `~/.claude/observation/observation.db` 已建）时，本脚本自动转发出 SQLite 台账报告（可视化面板 `nexusops-obs dashboard`；一次性迁移 `nexusops-obs import`，数字同口径），未装自动回退文本台账，本步骤用法不变。
+   月度复盘传上月首末日；看最近 30 天省略 `--since`；落盘加 `--out ~/.claude/observation/reports/skill-usage-<YYYY-MM>.md`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/obs-report.py`。台账不存在/恒空 → 检查：ainmm 是否启用、版本 ≥0.14、`/config` 面板是否关闭了 `AINMM_OBS_ENABLED`，如实报告无法观测的原因。
+
+   §5 无数据但 skill 行有 → mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注不影响 §1-§4。
+
+   装了独立观测 CLI `nexusops-obs`（PATH 可见且 `~/.claude/observation/observation.db` 已建）时，本脚本自动转发出 SQLite 台账报告（可视化面板 `nexusops-obs dashboard`；一次性迁移 `nexusops-obs import`，数字同口径），未装自动回退文本台账，本步骤用法不变。
 
 2. **核对 §0 数据覆盖**：插件快照/意图分桶覆盖率低（0.14 前旧格式会话占比高）时，如实声明「本窗 §2-§4 可信度受限」，不硬凑结论；mod 采集覆盖率低（升级后新会话少）时同理声明「§5 token 维度样本薄、跨口径不可环比」；覆盖率随新数据积累自然回升。
 
@@ -126,7 +136,13 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷...`。**台账比会话转录活得久**（转录默认 30 天清理、项目转录目录会消失）——所以快照/意图在采集时落全，历史追溯只依赖台账自身。
 
-**运维**：目录 700 / 文件 600；超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档，历史不丢；明细库 detail-<YYYYMM>.jsonl 天然按月分文件；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：`AINMM_OBS_ENABLED=false` 全局关、`AINMM_OBS_FULL=false` 只关全记录明细库（退回纯聚合）、`AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件 / 1.48 前无 bash-post·tool-post·err·head）obs-report.py 自动容错，不进新指标分母。
+**运维**：目录 700 / 文件 600；超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档，历史不丢；明细库 detail-<YYYYMM>.jsonl 天然按月分文件；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：
+
+- `AINMM_OBS_ENABLED=false` 全局关。
+- `AINMM_OBS_FULL=false` 只关全记录明细库（退回纯聚合）。
+- `AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。
+
+依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件 / 1.48 前无 bash-post·tool-post·err·head）obs-report.py 自动容错，不进新指标分母。
 
 **已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比；err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
 
@@ -144,7 +160,18 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--out FILE]
 ```
 
-分段语义：§0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）→ §1 消费总览（含 agent offer/启动分母表）→ §2 死 skill（真分母）→ §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）→ §4 过度触发候选（双无判据，无法判定者如实列出）→ §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）→ §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）→ §5D 会话产出归因（head 区间 commit，1.48.0 起）→ §5E 工具失败与模式候选（err 聚合 + distill 候选，1.48.0 起）→ §6 口径备忘（含 mod 优先快照兜底去重）→ §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
+分段语义：
+- §0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）。
+- §1 消费总览（含 agent offer/启动分母表）。
+- §2 死 skill（真分母）。
+- §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）。
+- §4 过度触发候选（双无判据，无法判定者如实列出）。
+- §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）。
+- §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）。
+- §5D 会话产出归因（head 区间 commit，1.48.0 起）。
+- §5E 工具失败与模式候选（err 聚合 + distill 候选，1.48.0 起）。
+- §6 口径备忘（含 mod 优先快照兜底去重）。
+- §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
 
 **原则：敢于摊开数据。** 漏触发多、死 skill 多、过度触发——这些「不健康」指标比「用了多少次」更有价值，因为它们暴露问题。月度复盘的 90% 价值在问题里。
 

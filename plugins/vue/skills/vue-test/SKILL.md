@@ -6,7 +6,9 @@ user-invocable: false
 
 # vue-test —— Vue 组件测试方法论
 
-本 skill 管 **Vue 生态的测试写法**（Vitest + @vue/test-utils 基线）；**测试纪律**（先写失败测试/命名抓 bug/测真东西）查 `tdd:tdd-method`——两者配合用：tdd 管流程与铁律，本 skill 管 Vue 侧落地。测试栈按项目现状（Vitest 为主流基线），UI 库组件的测试写法 Grep 项目既有 spec 现状。**存量 Jest 项目**：按同构迁移概念直接写 Vitest——describe/it/expect 断言语义同构，`jest.*`（`jest.mock`/`jest.fn`/`jest.useFakeTimers`）对应替换为 `vi.*`；改到哪个测试文件就在该文件内落 Vitest 写法（改到即迁），不专项停线迁移。
+本 skill 管 **Vue 生态的测试写法**（Vitest + @vue/test-utils 基线）；**测试纪律**（先写失败测试/命名抓 bug/测真东西）查 `tdd:tdd-method`——两者配合用：tdd 管流程与铁律，本 skill 管 Vue 侧落地。
+
+测试栈按项目现状（Vitest 为主流基线），UI 库组件的测试写法 Grep 项目既有 spec 现状。**存量 Jest 项目**：按同构迁移概念直接写 Vitest——describe/it/expect 断言语义同构，`jest.*`（`jest.mock`/`jest.fn`/`jest.useFakeTimers`）对应替换为 `vi.*`；改到哪个测试文件就在该文件内落 Vitest 写法（改到即迁），不专项停线迁移。
 
 ## 一、组件测试基本形
 

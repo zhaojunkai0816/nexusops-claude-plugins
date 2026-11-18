@@ -1,8 +1,9 @@
 # Python + FastAPI 工程标准
 
 > 仅覆盖 **FastAPI** 后端栈。管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 `python:python-quality-gates` 的 `references/pyproject-template.md`。
->
+
 > **工具链强制**：Python 项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
+
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
@@ -44,7 +45,10 @@
 ### 2. 工具配置（全部在 pyproject）
 
 - `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 `python:python-quality-gates` 第三节（**含 `D` docstring 注释门**）。
-- **注释门（必配）**：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制——模块 / 类 / 公开函数与方法必须有 docstring；中文兼容 ignore `["E501", "RUF001", "RUF002", "RUF003", "D400", "D415", "D105", "D107"]`，`__init__.py` 豁免 `D104`；测试模块 `test_*.py` 豁免 `D102`/`D103`（测试函数名即规格），`conftest.py` 与 helper 模块不豁免。规则真相源见 `python:python-quality-gates` 第三节。
+- **注释门（必配）**：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制——模块 / 类 / 公开函数与方法必须有 docstring。
+  - 中文兼容 ignore `["E501", "RUF001", "RUF002", "RUF003", "D400", "D415", "D105", "D107"]`，`__init__.py` 豁免 `D104`。
+  - 测试模块 `test_*.py` 豁免 `D102`/`D103`（测试函数名即规格），`conftest.py` 与 helper 模块不豁免。
+  - 规则真相源见 `python:python-quality-gates` 第三节。
 - `[tool.mypy]`：`strict = true`、`plugins = ["pydantic.mypy"]`。
 - `[tool.pytest.ini_options]`：`asyncio_mode = "auto"`、markers（unit/integration/contract）、coverage 参数。
 - `[tool.importlinter]`：分层契约 `app.api → app.service → app.repository → app.models`。

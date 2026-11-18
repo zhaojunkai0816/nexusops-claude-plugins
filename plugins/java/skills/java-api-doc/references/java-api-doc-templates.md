@@ -1,5 +1,6 @@
-# 接口文档自建模板（依赖 / OpenAPI Bean / SecurityScheme / yml / 注解样例）
+# 接口文档自建模板
 
+> 覆盖依赖 / OpenAPI Bean / SecurityScheme / yml / 注解样例。
 > 项目还没配文档基建（Grep pom 无 `springdoc` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
 > 统一 springdoc 3.x（Boot 4）；存量项目迁移时一并切 springdoc。
 

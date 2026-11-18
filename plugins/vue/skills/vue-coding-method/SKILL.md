@@ -61,7 +61,7 @@ src/
 
 每批改完跑 Gate，绿了再下一批，不攒着：
 
-1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check`（vue-tsc）+ `pnpm lint`，只查改动面）
+1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check` 走 vue-tsc、`pnpm lint`，只查改动面）
 2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
 3. **Gate3 单测**：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过；全量只在交付基线/公共契约/影响面不可判时跑。命令形态见 [`references/vue-gates.md`](references/vue-gates.md)，内环不跑 `pnpm build`
 4. **注释门（交付前自查）**：导出函数/composable/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义）；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号内容 + 完整 ID（禁裸 `AC5` / `§4.1` / 过程语言）——必覆盖对象全表查 [`vue:vue-standards`](../vue-standards/SKILL.md) 第七节
@@ -97,7 +97,8 @@ src/
 - **异步副作用必清理**：定时器/事件监听器/订阅在 `onUnmounted` 清理，防泄漏与卸载后回调。
 - **样式不硬编码**：颜色/间距走项目设计 token / 组件库变量，禁裸 `style="color:'#xxx'"` 硬编码（项目主题/暗色切换失效）——具体样式体系按项目既有（Grep 现状）。
 
-> 项目特化的样式反模式与更细的栈级陷阱（响应性系统/watch 深浅/TypeScript/Element Plus（项目用 EP 时适用）/Vitest 测试等）见 [`references/vue-pitfalls.md`](references/vue-pitfalls.md)；**不要加载**：通用陷阱已覆盖当前问题、未触达上述栈级场景时——那场景用不到它。
+> 项目特化的样式反模式与更细的栈级陷阱（响应性系统/watch 深浅/TypeScript/Element Plus/Vitest 测试等，Element Plus 仅项目用 EP 时适用）见 [`references/vue-pitfalls.md`](references/vue-pitfalls.md)；**不要加载**：通用陷阱已覆盖当前问题、未触达上述栈级场景时——那场景用不到它。
+
 > 性能与加载优化（v-if vs v-show 判定、computed 拆分、虚拟滚动、路由懒加载、异步组件、shallowRef、防抖节流）展开查 [`vue:vue-performance`](../vue-performance/SKILL.md)；组件测试写法（Vitest + @vue/test-utils、断言纪律）查 [`vue:vue-test`](../vue-test/SKILL.md)。
 
 ## 七、提交规范

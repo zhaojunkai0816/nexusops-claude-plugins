@@ -31,7 +31,9 @@
 
 - **禁** FROM `:latest` / `@sha256:` digest 锁定（豁免边界见 [`../docker-images.md`](../docker-images.md) 四）；**禁** Docker Hub 官方裸名 FROM 与 `# syntax=` 解析器指令（前者直连 Hub 国内拉不动，后者去 Hub 拉 BuildKit frontend 国内超时，详见 [`../java/dockerfile.md`](../java/dockerfile.md) 三红线）。
 - **禁** builder/nginx 基础镜像写死单一架构裸 tag（单架构源无 manifest list，arm64 机拉到 amd64 走 QEMU 静默降级）——必须 `ARG <镜像变量>` 注入（见一）。
-- **禁** alpine + pnpm ≥10 构建不验证原生绑定：libc 门控的 optional 依赖（rolldown/oxc-parser 等 `*-musl` binding）在 alpine 容器会「已下载但不物化」，构建报 `Cannot find module` 才暴露。通用解：`ARG TARGETPLATFORM` 映射 musl 架构名（`linux/arm64→arm64-musl`、`linux/amd64→x64-musl`），从 lockfile 提取全部 `*<架构名>*` 包逐个 `npm pack` 解压进 `node_modules`，末尾 `node -e "import('<绑定包>')"` 验证——本仓模板提供宿主构建变体；镜像内构建变体按本节规则自建。
+- **禁** alpine + pnpm ≥10 构建不验证原生绑定：libc 门控的 optional 依赖（rolldown/oxc-parser 等 `*-musl` binding）在 alpine 容器会「已下载但不物化」，构建报 `Cannot find module` 才暴露。
+  - 通用解：`ARG TARGETPLATFORM` 映射 musl 架构名（`linux/arm64→arm64-musl`、`linux/amd64→x64-musl`），从 lockfile 提取全部 `*<架构名>*` 包逐个 `npm pack` 解压进 `node_modules`，末尾 `node -e "import('<绑定包>')"` 验证。
+  - 本仓模板提供宿主构建变体；镜像内构建变体按本节规则自建。
 - **禁** nginx「变量 upstream」与「proxy_pass 尾 `/`」两种剥前缀方式混用——前缀剥两次或不剥，404。
 - **禁** Linux 部署反代宿主服务不加 `--add-host=host.docker.internal:host-gateway`。
 - **禁** .dockerignore 排掉构建产物（宿主构建变体的 `dist/`）——构建直接失败。

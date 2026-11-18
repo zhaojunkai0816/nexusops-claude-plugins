@@ -69,7 +69,9 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 - 迁移目录（`migrations/`）：`E501`、`N999`、`S608` 等生成代码规则。
 - 包标记 `__init__.py`：`D104`（仅作目录标记，不要求包级 docstring）。
 
-**`D`（docstring）必开（注释门，全员必配，不设保留偏离）**：模块 / 类 / 公开函数与方法必须有 docstring；团队要求**每个项目必须有该配置**——存量项目缺失按 `project:update` 强制补齐，未补齐即不合规；中文项目配 `[tool.ruff.lint.pydocstyle] convention = "google"`，并 ignore `D400` / `D415`（二者只认 ASCII 句点，中文「。」结尾一律误报）+ `D105` / `D107`（魔术方法与 `__init__` 说明并入类 docstring）+ `RUF001/002/003`（全角标点属预期），`__init__.py` 豁免 `D104`；测试模块（`test_*.py`）豁免 `D102` / `D103`（测试函数名即规格）。**`ANN`（全量注解）不默认开**：mypy strict 已覆盖类型，ANN 噪音大。
+**`D`（docstring）必开（注释门，全员必配，不设保留偏离）**：模块 / 类 / 公开函数与方法必须有 docstring；团队要求**每个项目必须有该配置**——存量项目缺失按 `project:update` 强制补齐，未补齐即不合规。
+
+中文项目配 `[tool.ruff.lint.pydocstyle] convention = "google"`，并 ignore `D400` / `D415`（二者只认 ASCII 句点，中文「。」结尾一律误报）+ `D105` / `D107`（魔术方法与 `__init__` 说明并入类 docstring）+ `RUF001/002/003`（全角标点属预期），`__init__.py` 豁免 `D104`；测试模块（`test_*.py`）豁免 `D102` / `D103`（测试函数名即规格）。**`ANN`（全量注解）不默认开**：mypy strict 已覆盖类型，ANN 噪音大。
 
 ## 四、mypy strict
 

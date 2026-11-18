@@ -31,7 +31,11 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 - **MyBatis-Plus 包路径**：3.5.17 起 `IService`/`ServiceImpl` 在 `com.baomidou.mybatisplus.spring.service(.impl)`，旧 `extension.service` 无兼容类。
 - **模块化**：starter 拆细，部分自动装配（如 H2 console）需显式引入对应 starter 才生效。
 
-**Java 25 特性口径**：语言特性全开——record / sealed / text block（17 起）+ 21 的 switch 模式匹配 / record patterns / `SequencedCollection` + 25 正式定稿的 compact source files & instance main、flexible constructor bodies、scoped values、module import declarations；虚拟线程按需开（Boot 配 `spring.threads.virtual.enabled=true`，IO 密集服务收益大，注意 synchronized 长持锁块会 pin 平台载体的老坑——字节数组缓冲/文件 IO 段优先挪出 synchronized）。**preview 特性禁进生产**（如 string templates——21 时是预览、后续版本已回撤，未定稿的 API 会随 JDK 升级破坏编译）。
+**Java 25 特性口径**：语言特性全开——record / sealed / text block（17 起）+ 21 的 switch 模式匹配 / record patterns / `SequencedCollection` + 25 正式定稿的 compact source files & instance main、flexible constructor bodies、scoped values、module import declarations。
+
+虚拟线程按需开（Boot 配 `spring.threads.virtual.enabled=true`，IO 密集服务收益大，注意 synchronized 长持锁块会 pin 平台载体的老坑——字节数组缓冲/文件 IO 段优先挪出 synchronized）。
+
+**preview 特性禁进生产**（如 string templates——21 时是预览、后续版本已回撤，未定稿的 API 会随 JDK 升级破坏编译）。
 
 ## 二、必配依赖
 
@@ -45,7 +49,9 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 ```
 
 - **根 pom**：`lombok`（provided）+ `spring-boot-starter-test`（test）+ `spring-boot-configuration-processor`（optional，写 `@ConfigurationProperties` 的模块用）。
-- **web 模块**：`spring-boot-starter-webmvc` + `spring-boot-starter-validation` + `spring-boot-starter-aspectj`（切面底座）+ `spring-boot-starter-actuator`（health 探活）+ `micrometer-registry-prometheus`（指标暴露，BOM 管版本）+ `springdoc-openapi-starter-webmvc-ui`（接口文档；webmvc 已传递 `spring-boot-starter-jackson`，不重复引）。Vo 打 `@Schema`，注解纪律查 `java:java-api-doc`。
+- **web 模块**：`spring-boot-starter-webmvc` + `spring-boot-starter-validation` + `spring-boot-starter-aspectj`（切面底座）+ `spring-boot-starter-actuator`（health 探活）。
+  - `micrometer-registry-prometheus`（指标暴露，BOM 管版本）+ `springdoc-openapi-starter-webmvc-ui`（接口文档；webmvc 已传递 `spring-boot-starter-jackson`，不重复引）。
+  - Vo 打 `@Schema`，注解纪律查 `java:java-api-doc`。
 - **common 模块**：`commons-lang3`（BOM 管版本）。
 - **infra 模块**：MyBatis-Plus 两件套 + PG 驱动 + Flyway 两件套（迁移脚本在 infra classpath）。
 - **domain 模块**：零框架依赖（纯接口/实体/枚举/dto）。

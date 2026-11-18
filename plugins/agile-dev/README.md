@@ -4,7 +4,9 @@
 
 ## 这是什么
 
-一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PM 脑暴个需求、让 product-reviewer 评审下需求文档、让 uiux-designer 出个线框、让 java-developer / python-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。每个 agent 跑在独立会话里，产出自然 markdown。不知道该调哪个角色、或想把任务一站式从需求做到交付时，`/agile-dev:director` 让主会话当总监判任务性质选派角色、编排完整链路（agent 嵌套调度子代理当前不可用，编排一律在主会话层）。
+一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PM 脑暴个需求、让 product-reviewer 评审下需求文档、让 uiux-designer 出个线框、让 java-developer / python-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。
+
+每个 agent 跑在独立会话里，产出自然 markdown。不知道该调哪个角色、或想把任务一站式从需求做到交付时，`/agile-dev:director` 让主会话当总监判任务性质选派角色、编排完整链路（agent 嵌套调度子代理当前不可用，编排一律在主会话层）。
 
 ## 交付入口（command 编排不用 workflow）
 
@@ -26,20 +28,47 @@
 /agile-dev:quick 把订单导出接口的分页参数加上，顺手补单测
 ```
 
-- **测试与运维不单开入口**：qa-designer 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa-designer` / `@agile-dev:devops-engineer` 独立调。**测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `test-design.md`（三表：AC 层矩阵含视觉 AC 断言映射 / 交互面清单 / 字段三方对账；命中状态机加转移矩阵），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。**验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。测试补全（auto-tester 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
+- **测试与运维不单开入口**：qa-designer 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa-designer` / `@agile-dev:devops-engineer` 独立调。
+  - **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `test-design.md`（三表：AC 层矩阵含视觉 AC 断言映射 / 交互面清单 / 字段三方对账；命中状态机加转移矩阵），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。
+  - **验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。
+  - 测试补全（auto-tester 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
 - **测试按受影响集跑**：Gate3/Gate4/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [references/affected-test-scope.md](references/affected-test-scope.md)。
-- **AC 样例变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机或涉及金额/计费/权限/审批流转时，qa-designer 在测试设计阶段设计 `ac-examples.json` 与 runner 命令（样例与 runner 作为版本化测试资产落 `tests/ac_examples/`，测试按 `AC_EXAMPLES_FILE` 表驱动）；验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）变异样例值，要求测试变红——全 killed 才 PASS，survived 返工补断言，error 修环境或记 `SKIP(未验)`。差分默认 `--mutation-level hard`（examples 哈希 + 实现哈希），单 story ≤50 个变异；可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。触发/契约/判定见 [references/ac-example-mutation.md](references/ac-example-mutation.md)。
+- **AC 样例变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机或涉及金额/计费/权限/审批流转时，qa-designer 在测试设计阶段设计 `ac-examples.json` 与 runner 命令（样例与 runner 作为版本化测试资产落 `tests/ac_examples/`，测试按 `AC_EXAMPLES_FILE` 表驱动）。
+  - 验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）变异样例值，要求测试变红——全 killed 才 PASS，survived 返工补断言，error 修环境或记 `SKIP(未验)`。
+  - 差分默认 `--mutation-level hard`（examples 哈希 + 实现哈希），单 story ≤50 个变异；可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
+  - 触发/契约/判定见 [references/ac-example-mutation.md](references/ac-example-mutation.md)。
 - **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`tasks.md` 记 `self-audit: confirmed|changed`；规则见 [references/self-audit-gate.md](references/self-audit-gate.md)。
-- **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端——拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控、每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账；门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
-- **落盘两路**：需规落项目文档库 `docs/requirements/`、story 交付设计（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留 `.claude/specs/`），架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取），工程产物（plan/tasks/review/test-design/test）落 `.claude/specs/<specId>/`。
+- **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端。
+  - 拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控。
+  - 每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账。
+  - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
+- **落盘两路**：
+  - 需规落项目文档库 `docs/requirements/`；story 交付设计（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留 `.claude/specs/`）。
+  - 架构知识产物（领域模型/契约/数据模型）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取）。
+  - 工程产物（plan/tasks/review/test-design/test）落 `.claude/specs/<specId>/`。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）——待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」返回（agent 定义已强制，缺决策要素退回重报）；能自主决定的直接定并记「结论+理由+回退」，需用户拍板的汇总问清（敏感/不可逆项必须问），全部一行一条记 `.claude/specs/decisions.md`（按 specId 分组）。交付汇总列「自主 N / 待你确认 M / 遗留 K」——**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
-- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节（agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘）+ 主会话一手观察；按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定，有则主会话落项目既有载体（memory / known-bad-patterns / `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前），零新载体），无则显式记「本轮无沉淀项」；项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
-- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa-designer / auto-tester / uiux-reviewer）放开 MCP 访问——执行型（general-agent / java-developer / python-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
+- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节 + 主会话一手观察。
+  - agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘。
+  - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
+  - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
+  - 项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa-designer / auto-tester / uiux-reviewer）放开 MCP 访问。
+  - 执行型（general-agent / java-developer / python-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
+  - 审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
+  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
 
-PreToolUse: Bash（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律——①`DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行；②`.claude/specs|plans|todo/` 过程产物不入库；③`project.local.yaml` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库；④AI 署名 trailer 禁入提交信息（含自动注入剥离）；⑤`target|dist|build|node_modules|__pycache/` 段仅提醒。命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
+PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律。
+
+1. `DEBT-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行。
+2. `.claude/specs|plans|todo/` 过程产物不入库。
+3. `project.local.yaml` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库。
+4. AI 署名 trailer 禁入提交信息（含自动注入剥离）。
+5. `target|dist|build|node_modules|__pycache/` 段仅提醒。
+
+命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 - **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
 ## 16 个角色
@@ -95,18 +124,41 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
 - **设计工艺归 uiux-designer**：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。**浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面**，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
 - **uiux-designer 产、uiux-reviewer 审**：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审——视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `a11y:a11y-audit-method` 清单执行）。
-- **安全分工（写码在敏捷，核验/渗透在 security）**：写安全代码/修漏洞归 agile-dev:security-developer（必载 `security:secure-coding-method` 防御清单）；例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security:verifier；攻击性渗透/红队/完整复验归 security:pentester（security 插件，授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security:verifier、完整复验归 security:pentester。code-reviewer 审查取 security 防御清单作对照、不落码。
+- **安全分工（写码在敏捷，核验/渗透在 security）**：
+  - 写安全代码/修漏洞归 agile-dev:security-developer（必载 `security:secure-coding-method` 防御清单）。
+  - 例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security:verifier。
+  - 攻击性渗透/红队/完整复验归 security:pentester（security 插件，授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security:verifier、完整复验归 security:pentester。
+  - code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
-- **性能四层分工**：architect 在 spec 定性能目标与热点路径（不自行拍目标）/ developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理 / qa-designer 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `web:web-performance-testing` / `db:db-performance-testing`）/ code-reviewer 核性能结论与验证证据是否成立。编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
+- **性能四层分工**：
+  - architect 在 spec 定性能目标与热点路径（不自行拍目标）。
+  - developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理。
+  - qa-designer 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `web:web-performance-testing` / `db:db-performance-testing`）。
+  - code-reviewer 核性能结论与验证证据是否成立。
+  - 编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
 - **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `DEBT-<域>-<序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
-- **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / tasks.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由——主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）→ 测试设计（qa-designer，触达 UI/E2E/BDD 面时产 test-design.md；命中 Gate6 触发条件时同批产 ac-examples.json）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）→ devops-engineer（部署/健康）→ qa-designer（验收：对照设计 + Gate4；触发时跑 Gate6 样例变异；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试接 auto-tester 补测棒）→ 收尾知识沉淀判断（Self-Improving 学习事件）。敏感路径八类单元在各门 PASS 后追加二次确认自审。
+- **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / tasks.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。
+  - 主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案）。
+  - 测试设计（qa-designer，触达 UI/E2E/BDD 面时产 test-design.md；命中 Gate6 触发条件时同批产 ac-examples.json）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）。
+  - devops-engineer（部署/健康）→ qa-designer（验收：对照设计 + Gate4；触发时跑 Gate6 样例变异；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试接 auto-tester 补测棒）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
+  - 敏感路径八类单元在各门 PASS 后追加二次确认自审。
 
 ## 可选外部 skill 依赖（增强非必需）
 
-uiux-designer / uiux-reviewer / react-developer / vue-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`impeccable`（设计迭代/检测：bolder/critique/audit/polish 等，按需加载）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**——装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（Chrome DevTools CLI + 调试 skill；插件默认不启用，需要 MCP 形态时项目级 `.mcp.json` 自配）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `python:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
+uiux-designer / uiux-reviewer / react-developer / vue-developer 引用的 `ui-ux-pro-max`（设计参考库）、`frontend-design`（视觉审美主张）、`impeccable`（设计迭代/检测：bolder/critique/audit/polish 等，按需加载）、`vercel-composition-patterns` / `vercel-react-best-practices`（React 深度）是**可选增强插件（本 marketplace 均已收录）**。
+
+装了设计决策更丰富，没装则按通用方法做、不报错（agent 已条件式加载）。
+
+uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（Chrome DevTools CLI + 调试 skill；插件默认不启用，需要 MCP 形态时项目级 `.mcp.json` 自配）也都是本 marketplace 内已收录插件（`/plugin install a11y@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。
+
+核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `python:` / `autotest:` / `code-review:` / `tdd:` / `a11y:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
 
 ## agent 读项目 rules
 
-本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:initialize` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情），agent 不再加载 ainmm-norms skill 骨架（骨架版命令是占位符，双份加载 = 双份真相源）。机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时读项目 `.claude/rules/`（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。
+
+**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:initialize` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情），agent 不再加载 ainmm-norms skill 骨架（骨架版命令是占位符，双份加载 = 双份真相源）。
+
+机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

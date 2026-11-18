@@ -9,7 +9,9 @@ paths:
 # Java 日志规范（SLF4J 门面 + 五级分级）
 
 > 本规则是「必须 / 禁止」硬约束：日志门面、分级、占位符、异常打印、链路透传、脱敏、各层职责。
+
 > **基建类名约定**：下文 `@OperateLog`/`@AuditLog`/`OperateLogAspect`/`TraceIdFilter`/`AuditLogDispatcher`/`MdcTaskDecorator`/`LogDesensitizer` 等为团队 base 库日志基建的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有日志基建确认，不假设项目有某个类。
+
 > 关联规则：命名/注释见 `java:java-coding-style` 的 references/java-code-style；异常怎么抛/错误响应两层机制见 `java:java-error-handling`（全局异常处理器现状 Grep `@RestControllerAdvice`）；响应侧数据脱敏与字段加密（与本 skill 日志脱敏互补）见 `java:java-sensitive-data`；通用 Java 踩坑见 java-coding-style 的 references/java-pitfalls。
 
 ## 一、门面与依赖：只用 SLF4J，不碰实现

@@ -26,7 +26,9 @@ user-invocable: false
 2. **渐进式加载是核心机制**。Skill 靠三层加载解决上下文膨胀：L1 只装 name+description（会话启动，每 skill 约 50-100 tokens）→ L2 装正文（激活时，建议 <5000 tokens）→ L3 资源文件（指令引用时按需）。装 20 个 skill 初始也只花 1000-2000 tokens。**description 是 L1 的全部信息 → 写好 description 比写好正文更重要**。
 3. **触发是模型驱动，无关键词硬匹配**。Agent 启动时只看到所有 skill 的 name+description，由模型自主判断当前任务是否匹配。description 写得含糊，skill 就形同虚设；写得过宽，就过度触发。
 
-注意规范是**两层**的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。**写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为**——跨工具分发时扩展字段不生效。要写 frontmatter 扩展字段（`when_to_use` / 调用控制等）或定加载策略 → **必读** [spec-and-loading.md](references/spec-and-loading.md)（字段约束、两层对照表、L1/L2/L3 设计推论）；仅写基线字段（name/description）则**不要加载**。Claude Code 侧完整规则（frontmatter 全表/调用控制/排障）查官方文档快照 [claude-code-skills-official.md](references/claude-code-skills-official.md)。
+注意规范是**两层**的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。**写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为**——跨工具分发时扩展字段不生效。
+
+要写 frontmatter 扩展字段（`when_to_use` / 调用控制等）或定加载策略 → **必读** [spec-and-loading.md](references/spec-and-loading.md)（字段约束、两层对照表、L1/L2/L3 设计推论）；仅写基线字段（name/description）则**不要加载**。Claude Code 侧完整规则（frontmatter 全表/调用控制/排障）查官方文档快照 [claude-code-skills-official.md](references/claude-code-skills-official.md)。
 
 ## 二、description 写法（最高杠杆）
 
@@ -94,7 +96,9 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 | Inversion | agent 先采访用户再动手 | 分阶段、每次只问一个，问完才建 |
 | Pipeline | 带检查点的多步工作流 | 确认前不得继续是硬约束 |
 
-选型：特定技术栈专家知识 → Tool Wrapper；一致的结构化输出 → Generator；自动化审查 → Reviewer；需求不明确先收集 → Inversion；复杂多步任务 → Pipeline；**不确定 → 从 Tool Wrapper 开始**。常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。设计目标是**多 agent 协作交付链**（一个协调者 + 多个专职 agent）时 Pipeline 不够 → **必读** [orchestration-design.md](references/orchestration-design.md) 过八项清单（角色表/拆分判据/粒度三边界/交接协议/门禁表/失败处理/权限边界/迁移步骤，两类上下文成本先分清）；单 skill 场景**不要加载**。
+选型：特定技术栈专家知识 → Tool Wrapper；一致的结构化输出 → Generator；自动化审查 → Reviewer；需求不明确先收集 → Inversion；复杂多步任务 → Pipeline；**不确定 → 从 Tool Wrapper 开始**。常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。
+
+设计目标是**多 agent 协作交付链**（一个协调者 + 多个专职 agent）时 Pipeline 不够 → **必读** [orchestration-design.md](references/orchestration-design.md) 过八项清单（角色表/拆分判据/粒度三边界/交接协议/门禁表/失败处理/权限边界/迁移步骤，两类上下文成本先分清）；单 skill 场景**不要加载**。
 
 ## 八、四类型测试策略速览
 

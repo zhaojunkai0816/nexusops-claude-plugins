@@ -57,7 +57,9 @@ pattern: callers_of|references_to|callees_of|imports_of|importers_of|children_of
 target: 节点名/全限定名/文件路径 | repo_root | detail_level | max_results=100（2.3.8+）
 resolution: all|direct|unresolved（2.3.8+）
 ```
-关系查询主力。`callers_of`/`callees_of`/`references_to` **一行一个 call site**（同一调用者多次调用出多行），行带 `call_site`（line，跨文件时带 file）；纯名字匹配出的行带 `target_resolution: "unresolved"`（同名歧义警告，换全限定名消歧）；响应带 `distinct_nodes` + `resolution_split`。dotted 全限定名（`Details.QueryHandler.Handle`，2.3.9+ 走符号索引）最准。**陷阱**：target 只写短名可能命中多个同名符号——先 `semantic_search` 拿准名字再查。
+关系查询主力。`callers_of`/`callees_of`/`references_to` **一行一个 call site**（同一调用者多次调用出多行），行带 `call_site`（line，跨文件时带 file）；纯名字匹配出的行带 `target_resolution: "unresolved"`（同名歧义警告，换全限定名消歧）；响应带 `distinct_nodes` + `resolution_split`。
+
+dotted 全限定名（`Details.QueryHandler.Handle`，2.3.9+ 走符号索引）最准。**陷阱**：target 只写短名可能命中多个同名符号——先 `semantic_search` 拿准名字再查。
 
 ### `traverse_graph_tool`
 ```

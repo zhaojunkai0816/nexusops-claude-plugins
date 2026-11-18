@@ -1,8 +1,11 @@
 # Vue / 前端陷阱清单
 
 > vue-coding-method skill 的踩坑 reference：AI 写前端易踩的陷阱（Vue 3 组合式 API / Element Plus）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
+
 > 通用（去项目特化）：项目专属（特定主题/组件/前缀/约定）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
+
 > 关联：前端编码方法论（views/ 页面目录 / 组合式 API / 状态管理 / 就近 API / 分批编码 + Gate）见 `vue:vue-coding-method` SKILL 正文。
+
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## 组件库
@@ -171,7 +174,7 @@
 
 ## 测试
 
-### Vitest + jsdom：TextEncoder instanceof Uint8Array 崩溃
+### Vitest + jsdom：TextEncoder 崩溃
 - ❌ Vitest + jsdom 29 环境 import 经 esbuild 转换的模块报 `Invariant violation: "new TextEncoder().encode("") instanceof Uint8Array" is incorrectly false`
 - ✅ `tests/setup.ts` 用 Node 原生 `TextEncoder`/`TextDecoder` 覆盖 jsdom 注入版（`import { TextDecoder, TextEncoder } from 'node:util'`）
 - **为什么**：jsdom 29 注入的 TextEncoder 返回的 Uint8Array 与全局构造器不一致，esbuild 依赖该 invariant 崩溃。通用坑，详见 `react:react-coding-method` 的 react-pitfalls（同源）。

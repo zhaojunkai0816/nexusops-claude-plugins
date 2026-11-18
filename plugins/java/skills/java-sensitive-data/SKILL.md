@@ -9,7 +9,9 @@ paths:
 # java-sensitive-data —— 敏感数据三态隔离（脱敏 + 字段加密）
 
 > 本 skill 讲**敏感数据在系统里的三种形态各归其层**：DB 存密文、内存跑明文、响应/日志出掩码。两个变换层（脱敏 / 加密）**平级互不依赖**——脱敏只发生在序列化输出层不碰存储，加解密只发生在持久化层不碰展示。
+
 > **基建类名约定**：下文 `@Desensitize`/`DesensitizeType`/`DesensitizeContext`/`@Encrypt`/`EncryptTypeHandler`/`BlindIndexTypeHandler`/`KeyProvider` 等为团队 base 库的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有脱敏/加密基建确认；没有等价基建时按 [`references/sensitive-data-templates.md`](references/sensitive-data-templates.md) 模板自建。
+
 > 关联：日志脱敏（@OperateLog/LogDesensitizer）见 `java:java-logging`；TypeHandler 通用用法与 JSON 扩展列见 `java:mybatis`；ThreadLocal API 封闭坑见 java-coding-style 的 references/java-pitfalls；XML 动态 SQL typeHandler 红线同在 pitfalls。
 
 ## 一、三态模型（核心设计决策）

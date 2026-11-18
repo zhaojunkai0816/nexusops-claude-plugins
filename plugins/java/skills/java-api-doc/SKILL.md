@@ -9,7 +9,11 @@ paths:
 # java-api-doc —— 接口文档规范（springdoc / OpenAPI3）
 
 > 本 skill 讲**接口文档怎么出**：注解怎么标、配置怎么收口、生产怎么关、文档怎么不漂移。REST 契约怎么设计（URL/方法语义/分页/错误码）不在此，见 `java:java-api-design`。
-> **栈约定**：统一 **springdoc-openapi 3.x** + `springdoc-openapi-starter-webmvc-ui`，注解用 `io.swagger.v3` 的 `@Tag`/`@Operation`/`@Schema`；存量 Boot 3 项目迁移时一并切 springdoc，**不新增、不延续其他接口文档 starter**。agent 运行时 Grep pom 确认实际栈（springfox 2.x 老项目见一的红线；老项目里的旧文档组件随迁移删除）；没配文档基建时按 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 模板自建。
+
+> **栈约定**：统一 **springdoc-openapi 3.x** + `springdoc-openapi-starter-webmvc-ui`，注解用 `io.swagger.v3` 的 `@Tag`/`@Operation`/`@Schema`；存量 Boot 3 项目迁移时一并切 springdoc，**不新增、不延续其他接口文档 starter**。
+
+> agent 运行时 Grep pom 确认实际栈（springfox 2.x 老项目见一的红线；老项目里的旧文档组件随迁移删除）；没配文档基建时按 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 模板自建。
+
 > 关联：默认 OpenAPI Bean 的装配守卫写法见 `java:java-autoconfigure`；@Schema 描述不泄敏感样例的体系背景见 `java:java-sensitive-data`；统一响应包装与错误码见 `java:java-error-handling`。
 
 ## 一、栈与版本红线
@@ -21,8 +25,8 @@ paths:
 ## 二、注解纪律：文档是给调用方看的
 
 - **Controller 类必标 `@Tag(name = "中文业务域")`**——name 是文档页的分组名，写业务语义（如「组织上下文切换」），不是类名英文直译。
-- **接口方法必标 `@Operation(summary = "...")`**——summary 面向调用方写「做什么 + 什么语义」（如「切换组织上下文（重签 token）」），**不抄方法名**。javadoc 与 @Operation 并存不冲突：javadoc 给读代码的人，@Operation 给看文档的人。
-- **Request/Vo 类与字段必标 `@Schema(description = "...")`**——description 写语义 + 边界，**null 语义写进描述**（如「父组织 ID（建集团传 null，建下属组织传父组织 ID）」），枚举字段写清取值含义（「1 App / 2 小程序」）。
+- **接口方法必标 `@Operation(summary = "...")`**——summary 面向调用方写「做什么 + 什么语义」（如「切换组织上下文」，注明重签 token），**不抄方法名**。javadoc 与 @Operation 并存不冲突：javadoc 给读代码的人，@Operation 给看文档的人。
+- **Request/Vo 类与字段必标 `@Schema(description = "...")`**——description 写语义 + 边界，**null 语义写进描述**（如「父组织 ID：建集团传 null，建下属组织传父组织 ID」），枚举字段写清取值含义（「1 App / 2 小程序」）。
 - 简单参数（@RequestParam/@PathVariable）：summary 已表意清楚可不标 `@Parameter`，有歧义（单位/格式/边界）才标——不为标而标。
 - **内部端点标 `@Hidden`**：actuator 转发、内部回调、管理端点不上文档。
 - **统一响应包装不逐方法 `@ApiResponse` 重复声明**——错误响应由全局异常处理器统一出（两层机制见 `java:java-error-handling`），包装结构已体现在返回类型里，每方法罗列业务错误码是噪声。

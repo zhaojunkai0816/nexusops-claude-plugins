@@ -1,6 +1,6 @@
-# 文档体系规范（architecture / backlog / requirements / spec）
+# 文档体系规范
 
-> 文档放哪、怎么命名、怎么流转、什么风格、**什么视角**。本规则是「必须 / 禁止」。
+> 文档放哪、怎么命名、怎么流转、什么风格、**什么视角**（architecture / backlog / requirements / spec）。本规则是「必须 / 禁止」。
 > 体系总览见项目文档目录的 README（若有）；产出模板不在这里重复——epic `_index.md` 走 `pm-prd` skill、story 走 `pm-story-split` skill，本规则只管**约定**。
 
 ## 一、四个目录（按「实现状态 + 文档视角」分）
@@ -65,7 +65,7 @@
 > 一句话：**story 定值与行为，spec 定交付实现与呈现。** 字段约束的取值（必填 / 长度 / 唯一 / 默认值）是业务决策，真相源是 story 的字段约束表；spec 只决定它怎么实现、怎么呈现、怎么组织，引用 R 编号而不复制取值。
 >
 > 单源：同 feature 多 story 共用的呈现/交互/契约只在 feature 基线写一次；story 交付设计引用基线节锚点、只写增量与偏离。偏离写成 story 级技术决策（结论 + 理由 + 回退）并标「基线待同步」，退役仪式统一校准。
->
+
 > 反例（错）：story 里堆「创建用户表单含 userCode、username、email…」这种字段清单当 AC——字段清单是信息架构，归 `spec/`。
 > 正例（对）：story 的字段约束表只收业务定值（userCode 必填、全局唯一、≤20 位，对应 R2~R4），spec 的字段卡片写「用户编码：第一行，失焦即校验」，引用 R2~R4。
 
@@ -93,7 +93,7 @@
 - ❌ 字段呈现细节（顺序 / 分组 / 空态 / 文案措辞 / 控件选型 / trim 与校验时机）-- 归 `spec/`，不归 story
 
 > 区分准则：一句话问自己--**「这是产品经理 / 用户关心的，还是程序员关心的？」**前者留，后者去。业务规则（如「留一个管理员」）是产品级，要留；实现该规则的手段（如「ensureWorkspaceRole 校验」）是技术级，要去。
->
+
 > **怎么保证产品视角**：requirements 文档一律用 [`/pm-prd`](../skills/pm-prd/SKILL.md) + [`/pm-story-split`](../skills/pm-story-split/SKILL.md) 等 pm 技能产出，**不手写、不从代码反向梳理**。「基于代码反向梳理」产出的 as-built 文档不属于 requirements（那是代码注释 / 技术文档的范畴）。
 
 ## 四、requirements/ 三层结构与命名（feature 文件夹不带序号）
@@ -139,7 +139,11 @@ requirements/
   - story 交付设计：范围边界（做什么 / 明确不做什么）、核心链路（失败分支、并发/竞态）、复杂链路图或状态表、分层落位、技术决策、技术债与临时实现、性能目标与热点路径、验收锚点、对 feature 基线的引用与偏离。
   - feature 共享基线：跨 story 稳定的呈现/交互结构、共享状态机、共享契约与模型指针、跨 story 技术决策；不装 story 级落位与单 story 决策。
   - 字段呈现卡片引用 story 的 `R<n>`，不重抄必填/长度等取值；跨 story 稳定的呈现规格进基线，探索稿 / 单次设计稿留 `.claude/specs/<specId>/` 过程产物。
-  - **技术决策带编号（代码追溯锚）**：**粒度是一次「有备选、被拍板」的技术选择，不是每条实现规则**——同一决策下的多条行为 / 参数归一条，一个 feature 通常 5–15 条（如「保存按行标识三态 upsert」「写语义 null 跳过 / 空串照写」各一条）；只有「代码不查 spec 就会做错」的才编号，常规实现细节不编号。story 级决策用 `<STORY-ID>-D<n>`（定义在本 story 交付设计）；一开始就是跨 story 共享的决策用 `<DOMAIN>-D<n>`（定义在 feature 基线，全域连续编号，禁各 feature 从 1 重编）。**story 级决策上收基线时保持原 ID、只换定义位置，不改域前缀**；必须换前缀时同批原子重映射（旧号标废弃不复用）。代码 / 测试引用决策用 D 编号、引用产品行为用 AC/R，**禁引章节号**（`§2.3`）。跨域 / 架构级取舍仍走 ADR。决策行固定为 `| 编号 | 结论 | 理由与被否备选 | 关联 |`，供脚本提取；ID 不再抄进 frontmatter。
+  - **技术决策带编号（代码追溯锚）**：
+    - **粒度**：一次「有备选、被拍板」的技术选择，不是每条实现规则——同一决策下的多条行为 / 参数归一条，一个 feature 通常 5–15 条（如「保存按行标识三态 upsert」「写语义 null 跳过 / 空串照写」各一条）；只有「代码不查 spec 就会做错」的才编号，常规实现细节不编号。
+    - **编号规则**：story 级决策用 `<STORY-ID>-D<n>`（定义在本 story 交付设计）；一开始就是跨 story 共享的决策用 `<DOMAIN>-D<n>`（定义在 feature 基线，全域连续编号，禁各 feature 从 1 重编）。
+    - **上收基线**：story 级决策上收时保持原 ID、只换定义位置，不改域前缀；必须换前缀时同批原子重映射（旧号标废弃不复用）。
+    - **引用方式**：代码 / 测试引用决策用 D 编号、引用产品行为用 AC/R，**禁引章节号**（`§2.3`）。跨域 / 架构级取舍仍走 ADR。决策行固定为 `| 编号 | 结论 | 理由与被否备选 | 关联 |`，供脚本提取；ID 不再抄进 frontmatter。
 - **自包含与单源**：story 交付设计的核心链路自包含（读者不必追 3 个以上链接）；共享呈现/契约允许**一跳**引用 feature 基线，基线必须给节锚点。共享内容只在基线写一次，story spec 重抄 = 双源违规。
 - **与 story 协同（单向 spec → story）**：story 交付设计文头 `**对应需规**` 相对链接 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`，引用基线写同目录 `[_baseline.md](_baseline.md)`；基线的 `**对应需规**` 挂需规 feature 与所覆盖 story。**story 不反向挂 spec 链接**（需求文档不感知其详细设计归属）。需求变改 `requirements/`、呈现细节变改 `spec/`（共享部分只改基线）、技术方案变改 story 交付设计，互不影响。
 
@@ -274,10 +278,20 @@ requirements 的 epic _index.md · status: implemented
 
 - **Story 号在域内分配**：写在 story 文档 `metadata.id`（如 `id: order-003`，全小写），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。`metadata.id` 是 ID 的真相源，文件改名不动 ID；AC/R 标签随 ID 小写（`order-003-ac1`）。
 - **Story 子项一律带 story 前缀**：AC / R 用 `<STORY-ID>-<类型><序号>`；story 级技术决策 D 也用同一前缀（`<STORY-ID>-D<n>`，定义在 spec 而非 story 正文）。`grep <STORY-ID>` 同时命中需求定义与全部代码引用——跨文档追溯就靠这个前缀。
-- **层 ↔ ID 对应（格式不混用）**：需求层只用 AC / R（story 子项）与 BR / INV（epic / 域级）；技术 spec 层只用 D（story 级 `<STORY-ID>-D<n>` / 域级 `<DOMAIN>-D<n>`）；架构裁定用 ADR。**D 不出现在 requirements 文档**，需求 ID 也不拿来当 spec 的技术锚点（spec 引用产品行为时写 AC/R）。story ID 是 `<DOMAIN>-<NNN>`（纯数字段），与 `<DOMAIN>-D<n>` 不会撞形；域前缀不得取保留词 `AC` / `R` / `BR` / `INV` / `D` / `ADR` / `PLAT`。**禁裸 `D-<n>` 短号**（必须带 story 或域前缀，否则 grep 无法定位、且与本地过程文件的 `D-005` 混淆）。
-- **spec 决策 ID 归属两层 spec**：story 级 `<STORY-ID>-D<n>` 定义在 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`；一开始就跨 story 共享的决策用 `<DOMAIN>-D<n>` 定义在同目录 `_baseline.md`，**全域连续编号**（新增前 `grep -rn "<DOMAIN>-D[0-9]*" docs` 取最大值 +1，禁各 feature 从 1 重编——同域出现多个 `PDE-D1` 即撞号）。同一决策只在定义处出现一次，story spec 引用基线写「D 编号 + 节锚点」。**上收 / 下沉只换定义位置、ID 不变**（story 级上收仍保留 `<STORY-ID>-D<n>`，不改域前缀）；换前缀须同批全量重映射，旧号不复用。D 是一条有备选的拍板，不是逐条实现规则，常规细节不编号。
+- **层 ↔ ID 对应（格式不混用）**：
+  - 需求层只用 AC / R（story 子项）与 BR / INV（epic / 域级）；技术 spec 层只用 D（story 级 `<STORY-ID>-D<n>` / 域级 `<DOMAIN>-D<n>`）；架构裁定用 ADR。
+  - **D 不出现在 requirements 文档**，需求 ID 也不拿来当 spec 的技术锚点（spec 引用产品行为时写 AC/R）。
+  - story ID 是 `<DOMAIN>-<NNN>`（纯数字段），与 `<DOMAIN>-D<n>` 不会撞形；域前缀不得取保留词 `AC` / `R` / `BR` / `INV` / `D` / `ADR` / `PLAT`。
+  - **禁裸 `D-<n>` 短号**（必须带 story 或域前缀，否则 grep 无法定位、且与本地过程文件的 `D-005` 混淆）。
+- **spec 决策 ID 归属两层 spec**：
+  - story 级 `<STORY-ID>-D<n>` 定义在 `spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`；一开始就跨 story 共享的决策用 `<DOMAIN>-D<n>` 定义在同目录 `_baseline.md`。
+  - **全域连续编号**：新增前 `grep -rn "<DOMAIN>-D[0-9]*" docs` 取最大值 +1，禁各 feature 从 1 重编——同域出现多个 `PDE-D1` 即撞号。
+  - 同一决策只在定义处出现一次，story spec 引用基线写「D 编号 + 节锚点」。**上收 / 下沉只换定义位置、ID 不变**（story 级上收仍保留 `<STORY-ID>-D<n>`，不改域前缀）；换前缀须同批全量重映射，旧号不复用。
+  - D 是一条有备选的拍板，不是逐条实现规则，常规细节不编号。
 - **字段约束用同一 R 空间**：story 字段约束表的「编号」列就是 `R<n>`，与不变量共用连续序号，**不新增 `C` 之类前缀**（多一套前缀就多一次「该用哪个」的判断）。契约字段表、DB 字段字典、测试对账矩阵的业务依据列直接写 `R<n>`。
-- **AC 测试层级与追溯**：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。**UI/E2E 型 AC 必须由对应层自动化测试引用——API 用例引用不能替代**。机器核对：`nexusops-rules autotest ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。**视觉/交互呈现类 AC 在条款里写明可观察验收点**（元素可见/禁用、文案、aria、布局断点、浮层关闭路径）；像素级还原或主观动效验收显式标「人工验收」，不虚标自动化覆盖。
+- **AC 测试层级与追溯**：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。
+  - **UI/E2E 型 AC 必须由对应层自动化测试引用——API 用例引用不能替代**。机器核对：`nexusops-rules autotest ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。
+  - **视觉/交互呈现类 AC 在条款里写明可观察验收点**（元素可见/禁用、文案、aria、布局断点、浮层关闭路径）；像素级还原或主观动效验收显式标「人工验收」，不虚标自动化覆盖。
 - **跨 story 的规则用域前缀**：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`（**禁裸 `INV-N`**——不同域各自从 1 编号，裸号在多个域重复，grep 无法定位）；跨域约束归权威域或 `PLAT-INV<n>`。
 - **ADR 用日期制 ID**：文件名 `adr-YYYYMMDD-<slug>.md`，规范 ID 就是 `name`（同串、全小写）；不另写 `id`；代码引用同一串；禁短号 `adr-0007`——短号没有对应文档，反向搜索必然落空。
 - **代码注释引用格式**：一行即可，内容在前、ID 在尾——`// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。` ID 写全（不写裸 `AC5`），不写 URL / 链接（没有可访问文档站点时链接是死链）；ID 不能代替说明，删掉 ID 后信息不能变少；限粒度（类 / 方法级非显然规则），不逐字段堆。
@@ -331,7 +345,10 @@ metadata:
 - spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 交付设计不写「呈现详设附录节」——跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
 - **决策定义格式固定**：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story spec 与基线同形），供 `grep` / 脚本提取；**不把决策 ID 再列进 frontmatter**（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`nexusops-rules docs check` 的 docs-story-status-field（epic 状态汇总）、docs-spec-metadata（spec 文头）、docs-spec-decision-id（spec 决策 ID）、docs-spec-mirror-layout（spec 目录镜像）、docs-header-schema（三键信封）、docs-header-status（固定英文状态）、docs-header-version（version）、docs-header-session（originSessionId）；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`nexusops-rules docs check` 的下列规则；规则未发版前由 product-reviewer 人工核对。
+  - docs-story-status-field（epic 状态汇总）、docs-spec-metadata（spec 文头）、docs-spec-decision-id（spec 决策 ID）。
+  - docs-spec-mirror-layout（spec 目录镜像）、docs-header-schema（三键信封）、docs-header-status（固定英文状态）。
+  - docs-header-version（version）、docs-header-session（originSessionId）。
 
 ## 自检（写 / 迁文档时）
 

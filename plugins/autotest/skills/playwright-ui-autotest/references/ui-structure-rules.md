@@ -1,4 +1,6 @@
-# Playwright 工程结构规则（目录 / PO 四层 / fixtures / 数据 / mock / 报告）
+# Playwright 工程结构规则
+
+本文件覆盖目录 / PO 四层 / fixtures / 数据 / mock / 报告。
 
 > UI 测试的维护成本一半来自结构：用例里散落裸 locator、测试数据靠手工、登录态复制粘贴、报告没留证。本文件给 Playwright 工程的落点与分层纪律；场景设计见 [ui-case-design.md](ui-case-design.md)，选器/断言/等待纪律见 SKILL.md。
 

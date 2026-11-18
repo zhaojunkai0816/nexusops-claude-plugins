@@ -30,7 +30,9 @@ paths:
 
 MapStruct 对 `enum → Integer` 字段映射**默认调 `ordinal()`**（枚举声明顺序，从 0 起），不是自定义的 `getCode()`。若 code 取值不按声明顺序（或后续重排），映射结果错——**编译期不报错，运行时数据才错**（Vo 返回 ordinal、DB 存 code，前端展示错乱难排查）。
 
-### enum → Integer（domain→Vo/Entity→Po 出参）：必须显式 expression
+### enum → Integer：必须显式 expression
+
+适用于 domain→Vo、Entity→Po 等出参方向的 enum → Integer 映射。
 
 ```java
 @Mapping(target = "status",

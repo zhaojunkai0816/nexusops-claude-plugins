@@ -1,8 +1,11 @@
 # Java 后端通用踩坑（反模式清单）
 
 > java-coding-style skill 的踩坑 reference：AI 写 Java 后端易踩的陷阱，每条 **❌ 错误 → ✅ 正确 → 为什么**。
+
 > 通用（去项目特化）：项目专属类（如某 base 包的异常构造、特定权限注解、特定缓存类、特定 TypeHandler）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
+
 > 关联：枚举设计见 [enum-convention.md](enum-convention.md)；工具类选用见 [util-selection.md](util-selection.md)；对象映射见 `java:mapstruct` skill；命名 / 注释见 [java-code-style.md](java-code-style.md)；校验（含自定义注解、@Validated 用法）见 `java:java-validation`；日志（含 MQ 消费者禁抛）见 `java:java-logging`；单测写法见 `java:junit`。
+
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## Spring Boot 3/4 / jakarta
@@ -31,7 +34,8 @@
 ### 禁类级 @Validated（参数校验用方法参数级 @Valid）
 - ❌ Controller 类上标 `@Validated`（想触发 page 的 `@Min` 等方法级校验）
 - ✅ GET 对象绑定：方法参数标 `@Valid`（`page(@Valid XxxQueryRequest req)`），触发 `BindException` → 400 + 10001；POST `@RequestBody`：方法参数标 `@Valid`/`@Validated`，触发 `MethodArgumentNotValidException`
-- **为什么**：类级 `@Validated` 会让该类所有方法的 `@RequestParam`/`@PathVariable` 都走 `ConstraintViolationException`，范围误伤、语义错位（GET 对象绑定的字段级校验应走 `BindException` 带字段错误 map）。项目惯例：校验一律在**方法参数级**标 `@Valid`（`@RequestBody` 可叠 `@Validated`），项目的全局异常处理器（按项目实际类名，如 `GlobalExceptionHandler`）已处理 `BindException`（GET 绑定）与 `MethodArgumentNotValidException`（POST body），统一返业务错误码 + 字段错误（错误码按项目实际）。
+- **为什么**：类级 `@Validated` 会让该类所有方法的 `@RequestParam`/`@PathVariable` 都走 `ConstraintViolationException`，范围误伤、语义错位（GET 对象绑定的字段级校验应走 `BindException` 带字段错误 map）。
+  - 项目惯例：校验一律在**方法参数级**标 `@Valid`（`@RequestBody` 可叠 `@Validated`），项目的全局异常处理器（按项目实际类名，如 `GlobalExceptionHandler`）已处理 `BindException`（GET 绑定）与 `MethodArgumentNotValidException`（POST body），统一返业务错误码 + 字段错误（错误码按项目实际）。
 
 ### junit4 死配置，实际用 JUnit Jupiter
 - ❌ `import org.junit.Test;` / `import org.junit.runner.RunWith;`（JUnit 4，受父 pom 里 junit4 版本属性死配置误导，按项目实际）
@@ -41,7 +45,9 @@
 ### 禁手写防御性校验，用项目自定义校验注解（若有）
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证；Controller/Service 里手写 `if (!Arrays.asList(0,1,2).contains(gender))` 校验枚举；散落各处手写密码强度正则
 - ✅ web 层入参用项目自定义校验注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java:java-validation`
-- **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；项目自定义注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。枚举入参一律标 `@EnumValue`，与 Jackson `@JsonCreator` 两道闸（防御深度）。注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
+- **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；项目自定义注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。
+  - 枚举入参一律标 `@EnumValue`，与 Jackson `@JsonCreator` 两道闸（防御深度）。
+  - 注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
 
 ### springfox 注解混入 Boot 3/4（起不来/文档空白）
 - ❌ Controller/模型标 `@Api`/`@ApiOperation`/`@ApiModel`，或引 `springfox-swagger2`/`springfox-boot-starter`
@@ -65,7 +71,9 @@
 - ✅ `lambdaUpdate().eq(归属字段).isNull(回收站).set(Po::getField, null).update();` 显式 `.set(字段, null)` 绕过 NOT_NULL 策略；DDL `NOT NULL` 列须同步放开 NULL 或置语义值（如 `0`/`ORIGINAL`），否则约束报错
 - **为什么**：MyBatis-Plus 默认 `FieldStrategy.NOT_NULL`，`updateById` 跳过 null 字段 → 字段未被清空；即便不跳过，`NOT NULL` 列写 null 也触发约束。"断开引用清空字段"场景（如软删后清 originId）必踩。参考项目内已有清空字段的 repo impl（按项目实际类名与字段）。
 
-### 加密 TypeHandler + XML 动态 SQL：必须显式 typeHandler（体系见 java:java-sensitive-data）
+### 加密 TypeHandler + XML 动态 SQL：必须显式 typeHandler
+
+> 体系见 `java:java-sensitive-data`。
 - ❌ MyBatis XML `<if>` 里 `#{phone}` 不带 typeHandler → 写明文、绕过 `@TableField(typeHandler=EncryptTypeHandler.class)`
 - ✅ XML 动态 SQL 显式 `#{phone, typeHandler=EncryptTypeHandler}`；推荐用 MyBatis-Plus LambdaQueryWrapper / MP API（TypeHandler 自动生效）。MP `MetaObjectHandler` 自动填充不冲突（填审计字段，不碰加密列）
 - **为什么**：`@TableField(typeHandler=...)` 只对 MP 自动生成的 SQL 生效，手写 XML 不带 typeHandler 走默认 StringHandler 写明文。具体 TypeHandler 类名按项目实际。
@@ -135,7 +143,7 @@
 
 ## 工具选择
 
-### 禁用 hutool，字符串走 commons-lang3、集合判空走 Spring CollectionUtils
+### 禁用 hutool：commons-lang3 / Spring CollectionUtils
 - ❌ `import cn.hutool.core.util.StrUtil;` / `cn.hutool.core.collection.CollectionUtil;`，或 pom 引 `hutool-all`
 - ✅ 字符串判空/trim 用 `org.apache.commons.lang3.StringUtils`（`isBlank`/`isNotBlank`/`trim` 与 hutool 语义一致、null-safe）；集合判空用 `org.springframework.util.CollectionUtils.isEmpty`
 - **为什么**：commons-lang3 已覆盖字符串场景；其只有数组的 `ArrayUtils`、无集合版 `CollectionUtils`，故集合判空走 Spring 自带（零新增依赖）。hutool 是大而全工具包，引入即拉入 JWT/加密/HTTP 等无关能力，违背工具最小化。工具类选用详见 [util-selection.md](util-selection.md)。
@@ -154,25 +162,33 @@
 - ✅ 强转类型：`destination(topic, (MessageSendOptions) null)`；或用类型化变量传入
 - **为什么**：null 字面量同时匹配多个引用类型重载，编译器报「引用不明确」。生产代码参数多为类型化变量（不歧义），测试或直接传 null 字面量时易踩。
 
-### Jackson BeanSerializerModifier：assignSerializer 返回 void + 泛型要 raw 转换（体系见 java:java-sensitive-data）
+### Jackson BeanSerializerModifier：assignSerializer
+
+> 体系见 `java:java-sensitive-data`。
 - ❌ `writer.assignSerializer(new DesensitizeSerializer(strategy))` 当 `DesensitizeSerializer extends JsonSerializer<String>` → 编译报"无法转换为 JsonSerializer<Object>"
 - ✅ 两点：① `assignSerializer` **返回 void**、原地改写 writer（不是 builder 风格），先 `assignSerializer` 再 `set` 回列表；② 形参是 `JsonSerializer<Object>`，自定义 `JsonSerializer<String>` 要 `@SuppressWarnings("rawtypes") (JsonSerializer) cast` raw 转换（Jackson 惯例，运行期只 writeString 不依赖协变）
 - **为什么**：`BeanPropertyWriter.assignSerializer` 签名 `void` 且要 `JsonSerializer<Object>`；不 raw 转换泛型编译不过。具体序列化器类名按项目实际。
 
-### 脱敏 ThreadLocal 必须 API 封闭 try-finally（体系见 java:java-sensitive-data）
+### 脱敏 ThreadLocal：必须 API 封闭 try-finally
+
+> 体系见 `java:java-sensitive-data`。
 - ❌ `DesensitizeContext` 暴露 `set/remove` 给外部，业务忘了 finally 清理 → Tomcat 线程池复用、后续请求误判"跳过脱敏"致数据泄漏
 - ✅ 只暴露 `runWithoutDesensitize(Runnable)` / `(Supplier<T>)`，内部 `try { set(TRUE); task.run(); } finally { remove(); }` 强制清零；**不**暴露 set/remove
 - **为什么**：ThreadLocal 泄漏是开关类最危险的坑，API 封闭从源头杜绝。具体类名按项目实际。
 
 ## Spring Boot 装配
 
-### optional 依赖不传递 + @ConditionalOnClass 不够，看 Bean 用 @ConditionalOnBean（体系见 java:java-autoconfigure）
+### optional 依赖不传递 + 须叠 @ConditionalOnBean
+
+> 体系见 `java:java-autoconfigure`。
 - ❌ 模块 A 依赖模块 B 标 `<optional>true</optional>`，而 A 的配置类构造注入了 B 的 Bean → 下游经传递拿不到 B 的 jar → 启动 `ClassNotFoundException`
 - ❌ 只标 `@ConditionalOnClass(X.class)` 就装配依赖 X 的 Bean → 类路径有 X 的 jar 但未满足装配条件（如 X 的 Bean 惰性装配、缺配置项不创建）→ 注入不存在的 Bean 失败启动
 - ✅ ① 装配级硬依赖（配置类注入 Bean）的模块依赖**不标 optional**（必依赖传递）；仅"用几个类、缺了不崩"的才 optional。② 装配 Bean 时条件不只看类在不在，要看 Bean 在不在：`@ConditionalOnClass(X.class)` + `@ConditionalOnBean(X.class)` 叠加，类在且 Bean 在才装配
 - **为什么**：`optional` 依赖不传递给下游；`@ConditionalOnClass` 只判断类在类路径（jar 在），不判断容器里有没有 Bean——惰性装配的 Bean 有 jar 无 Bean 时会踩坑。两种坑都导致"类在/Bean 不在"的装配失败。具体类名/模块名按项目实际。写公共库/starter 的完整装配规范（姿势三档/守卫铁律/注册/SPI）见 `java:java-autoconfigure`。
 
-### 幂等防连点用 RBucket.trySet，不用 RLock；mock RBucket 泛型用 doReturn（体系见 java:java-concurrency-guard）
+### 幂等防连点：RBucket.trySet、mock 用 doReturn
+
+> 体系见 `java:java-concurrency-guard`。
 - ❌ 防用户连点重复提交用 `@DistributedLock`（方法结束 `finally` 释锁 + watchdog 续期）——第一次返回后锁立刻释放，连点的第二次能立即拿锁再次落库，防不住
 - ✅ 幂等用 Redisson `RBucket.trySet(value, ttl, unit)`（= Redis `SET NX EX`，**无 watchdog、TTL 内不主动释放、到期自然失效**），写固定 TTL token、方法结束不释。防超卖用 lock、防连点用 idempotent（两包互补，需同时防可两注解叠加）
 - ❌ 测试 mock `RBucket<String> bucket` 时 `when(redissonClient.getBucket(k)).thenReturn(bucket)` 编译报「RBucket<String> 无法转换为 RBucket<Object>」——`getBucket` 返回 `RBucket<Object>`，泛型不协变
@@ -183,11 +199,16 @@
 
 ### ecj 病桩 class 污染 target/classes（"bean 找不到但源码明明有"）
 - ❌ 报 `required a bean of type 'XxxConverter' that could not be found`，源码 / MapStruct 生成的 `.java` / `target/classes` 里的 `.class` 都看着正常，就直接怀疑 ComponentScan / MapperScan 配置、去改注解包路径
-- ✅ 先用 `javap -v target/classes/.../XxxImpl.class | grep -iE 'Unresolved|MissingTypes|InconsistentHierarchy|cannot be resolved'` 查 **ecj 病桩标记**：三标记任一命中 = 这个 class 是 Eclipse 编译器(ecj)编译失败时产出的占位 class（方法体是 `ldc "Unresolved compilation problem..."` 抛 Error、带 `@Component` 但类型层级断裂），`mvn package` 增量编译跳过它、把脏 class 打进 jar，Spring 注册时类型不匹配 → bean 找不到
+- ✅ 先用 `javap -v target/classes/.../XxxImpl.class | grep -iE 'Unresolved|MissingTypes|InconsistentHierarchy|cannot be resolved'` 查 **ecj 病桩标记**：三标记任一命中 = 这个 class 是 Eclipse 编译器(ecj)编译失败时产出的占位 class（方法体是 `ldc "Unresolved compilation problem..."` 抛 Error、带 `@Component` 但类型层级断裂）。
+  - 这种 case 下 `mvn package` 增量编译跳过它、把脏 class 打进 jar，Spring 注册时类型不匹配 → bean 找不到。
 - ✅ 修复：`mvn clean compile -pl <模块> -am`（强制 javac + mapstruct-processor 重新生成正常 impl）→ `javap -v` 验证无三标记 → 重新部署。**`clean` 是关键**，不 clean 增量编译跳过脏 class
 - ✅ 防复发：项目部署脚本在 package 前必调 clean（重试+rm -rf 兜底+失败 die，按项目实际脚本），走脚本的构建 = clean 已自动做；真正风险是绕过脚本用 IDE 直接 Build Image（用 IDE ecj 增量编译的脏 target/classes 打包），故构建镜像一律走项目部署脚本，无需改脚本
 - **为什么**：IDE 的 ecj 增量编译在类型未解析时仍生成带 `@Component` 的占位 class 写进 `target/classes`，绕过脚本的 clean 直接 `docker build` 会把脏 class 打进 jar。难诊断因为源码正常、`.java` 正常、`.class` 文件存在且带注解——只有反编译看常量池才发现是病桩。典型场景：某 Controller 注入 MapStruct converter 失败、容器 crash-loop，根因是镜像构建绕过了脚本（脚本已防）；走部署脚本重新部署即修。
-- **补充新根因（非 IDE，Maven build 本身随机）**：即使走部署脚本（clean 已做），`mvn package` 仍偶发产出坏桩——根因有二：① **worktree 含完整子模块 pom 副本污染 Maven reactor**（Maven 扫到导致类解析歧义）→ 删 worktree 缓解；② **maven-compiler-plugin 3.11.0 + MapStruct 编译竞态**（generated-sources 与主源码编译顺序不保证，主源码未编译完时 MapStruct 已生成坏桩）→ 随机复现，**重试 build 可解**（`for i in 1..5; do mvn package; javap 查 stub; 好则 break; done`）。根治建议：父 pom maven-compiler-plugin 加 `<proc>full</proc>` 强制注解处理与编译顺序。诊断：`javap -v target/classes/.../*Impl.class | grep -cE 'Error|Unresolved'`，>0 即坏桩。
+- **补充新根因（非 IDE，Maven build 本身随机）**：即使走部署脚本（clean 已做），`mvn package` 仍偶发产出坏桩——根因有二：
+  - ① **worktree 含完整子模块 pom 副本污染 Maven reactor**（Maven 扫到导致类解析歧义）→ 删 worktree 缓解。
+  - ② **maven-compiler-plugin 3.11.0 + MapStruct 编译竞态**（generated-sources 与主源码编译顺序不保证，主源码未编译完时 MapStruct 已生成坏桩）→ 随机复现，**重试 build 可解**（`for i in 1..5; do mvn package; javap 查 stub; 好则 break; done`）。
+  - 根治建议：父 pom maven-compiler-plugin 加 `<proc>full</proc>` 强制注解处理与编译顺序。
+  - 诊断：`javap -v target/classes/.../*Impl.class | grep -cE 'Error|Unresolved'`，>0 即坏桩。
 
 ## Checklist（编码中即时对照）
 

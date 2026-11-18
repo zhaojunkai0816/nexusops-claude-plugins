@@ -68,46 +68,53 @@ code-review-graph serve [--http] [--tools ...]   # MCP server 本体；项目侧
 
 ## FAQ
 
-### Q1: MCP 返回源码片段但 0 changed/impacted nodes？
+### Q1: 源码片段但 0 nodes 的成因
 
 **没传 `repo_root`。** serve 绑 `.mcp.json` 的 cwd（多仓工作区=工作区根），默认连根空库；源码片段来自 git diff（不依赖图谱）所以有，节点查询落空所以 0。修法：任何工具显式传 `repo_root=<仓库绝对路径>`。例外：`cross_repo_search_tool`/`list_repos_tool` 不需要。
 
-### Q2: 传了 repo_root 仍 0 节点？
+### Q2: 传了 repo_root 仍 0 节点的排查
 
 按序排查：① 该仓没 build——`register` 只写注册表不建图，跑 `build --repo <path>`；② MCP server 缓存旧连接——重开会话/重载 MCP；③ 路径写错——确认 `<path>/.code-review-graph/graph.db` 存在且 >0 字节。一键诊断跑 `/code-review-graph:doctor`。
 
-### Q3: build vs update？图谱数据在哪？删了怎样？
+### Q3: build 与 update 及图谱数据
 
 `build` 全量（首建/图坏了重建），`update` 增量（日常刷新；基线缺失自动回落全量）。图谱在各仓 `<repo>/.code-review-graph/graph.db`（SQLite）；`~/.code-review-graph/` 只放注册表/守护配置，**不存图谱**。删 graph.db = 该仓图谱丢，重新 build 即可，不影响源码与他仓。
 
-### Q4: 图谱没算上我刚写的（未提交）代码？
+### Q4: 未提交代码未进图谱
 
 图谱只含**已提交**改动（团队体系靠 git post-commit hook 更新）。查图前想反映未提交改动：`update --repo <path>` 或 MCP `build_or_update_graph_tool`。注意 `update`/`detect-changes` 需要 git 仓库。
 
-### Q5: 项目跑过上游 `code-review-graph install`，怎么清理？
+### Q5: 上游 `code-review-graph install` 的清理
 
-`install` 写了 4 样：`.mcp.json` 条目（保留，检查 command 是绝对路径）；`.claude/settings.json` 的 PostToolUse/SessionStart hooks（**建议移除**——与 git post-commit 双机制重复 update，SessionStart 每次开会对全仓跑 status）；`.claude/skills/` 4 个英文 skill（explore-codebase/review-changes/debug-issue/refactor-safely，**可删**——本插件手册 skill 是超集）；git pre-commit hook 带 `# >>> code-review-graph pre-commit hook >>>` 标记块（可删）。一键：`code-review-graph uninstall --platform claude-code`（2.3.8+，只解绑该平台配置、保留图谱数据与其他平台），再补跑我们的 hook 安装（`hooks/scripts/install-git-hooks.sh`，见插件 README「安装」节）。
+`install` 写了 4 样：
 
-### Q6: daemon status 显示不对 / 想确认 daemon 状态？
+- `.mcp.json` 条目（保留，检查 command 是绝对路径）。
+- `.claude/settings.json` 的 PostToolUse/SessionStart hooks（**建议移除**——与 git post-commit 双机制重复 update，SessionStart 每次开会对全仓跑 status）。
+- `.claude/skills/` 4 个英文 skill（explore-codebase/review-changes/debug-issue/refactor-safely，**可删**——本插件手册 skill 是超集）。
+- git pre-commit hook 带 `# >>> code-review-graph pre-commit hook >>>` 标记块（可删）。
+
+一键：`code-review-graph uninstall --platform claude-code`（2.3.8+，只解绑该平台配置、保留图谱数据与其他平台），再补跑我们的 hook 安装（`hooks/scripts/install-git-hooks.sh`，见插件 README「安装」节）。
+
+### Q6: daemon status 的确认
 
 团队不用 daemon。若临时检查：**`daemon status` 退出码恒 0**，且 `not running` 含 `running` 子串——判定必须 `grep -qE "^Daemon:\s+running"`，不能只 grep `running` 或看退出码（历史踩坑）。
 
-### Q7: `Warning: N file(s) failed to parse`？
+### Q7: `Warning: N file(s) failed to parse` 的含义
 
 部分文件解析失败，**旧图行保留**（不是数据丢了），summary 点名文件。偶发语法边缘或生成代码；持续出现查 TROUBLESHOOTING（`get_docs_section_tool(section_name="troubleshooting")`）。
 
-### Q8: 图谱怎么变旧了 / 想重置？
+### Q8: 图谱过期与重置
 
 怀疑过期：`update --brief` 先增量看面板；图彻底不对（大重构/历史改写）：`build --repo <path>` 全量重建。**2.3.9 起关键词搜索重建**——从 ≤2.3.8 升级后 FTS 召回异常时全量 build 一次（迁移 v10）。
 
-### Q9: 语义搜索不生效？
+### Q9: 语义搜索不生效的处理
 
 `semantic_search_nodes_tool` 无匹配嵌入时自动回落关键词模式（不报错）。要语义：先 `embed --provider local`（需 `pip install "code-review-graph[embeddings]"`）或云厂商（openai/google/minimax/voyage，走环境变量，默认有外发警告，`CRG_ACCEPT_CLOUD_EMBEDDINGS=1` 确认）。换 provider/model 不迁移旧向量，需重嵌。
 
-### Q10: 哪些语言能解析？怎么排除文件？
+### Q10: 支持语言与文件排除
 
 30+ 语言：Python/JS/TS(TSX)/Java/Go/Rust/C(C++)/C#/Kotlin/Swift/Ruby/PHP/Scala/Dart/Vue/Svelte/Astro/Jupyter 等（无扩展名脚本按 shebang 识别）。git 仓按 `git ls-files` 取文件（gitignore 自动跳过）；排除已跟踪文件建 `.code-review-graphignore`（gitignore 语法）。默认已忽略 node_modules/dist/build/target/.next 等。
 
-### Q11: 版本差异注意？
+### Q11: 版本差异注意点
 
 本手册按 **2.3.9** 写。分页参数（`max_results`/`max_flows`/`max_steps`/`max_files` 等）、`resolution`、`cross_repo_search` 的 `repos`、build/postprocess 的 embedding 刷新参数为 **2.3.8+**；旧版传未知参数可能报错——先 `code-review-graph --version` 对齐，或工具报参数错就降级去掉可选参数重试。

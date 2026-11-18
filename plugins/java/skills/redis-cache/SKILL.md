@@ -9,7 +9,9 @@ paths:
 # redis-cache —— Redis 缓存使用规范
 
 > 本 skill 讲**把 Redis 当缓存用**的纪律：key 怎么起、TTL 怎么给、回源怎么写、一致性怎么保、序列化怎么配不踩 RCE。防护类用法（锁/幂等/限流）不在此，见 `java:java-concurrency-guard`。
+
 > **基建类名约定**：下文 `RedisClient`/`RedisCacheOperations`/`RedisUtils` 为团队 base 库缓存基建的类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有 Redis 封装（`RedisTemplate`/`RedisClient`/`StringRedisTemplate`）确认；没有等价基建时按 [`references/redis-cache-templates.md`](references/redis-cache-templates.md) 模板自建（装配侧见 `java:java-autoconfigure`）。
+
 > 关联：击穿防护的分布式锁见 `java:java-concurrency-guard`；回源查库与 DB 层规范见 `java:mybatis`；缓存数据的脱敏（缓存明文敏感字段=延长敏感数据暴露面）见 `java:java-sensitive-data`。
 
 ## 一、key 设计：命名空间 + 业务维度

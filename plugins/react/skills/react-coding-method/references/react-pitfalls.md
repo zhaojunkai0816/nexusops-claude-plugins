@@ -1,8 +1,11 @@
 # React / 前端陷阱清单
 
 > react-coding-method skill 的踩坑 reference：AI 写前端易踩的陷阱（React 19 / antd v6 / Tailwind v4）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
+
 > 通用（去项目特化）：项目专属（特定主题/组件/前缀/约定）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
+
 > 关联：前端编码方法论（pages/ 页面目录 / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-method` SKILL 正文。
+
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## 组件库
@@ -59,7 +62,7 @@
 
 ## 测试
 
-### Vitest + jsdom：hook 测试崩溃「TextEncoder instanceof Uint8Array」
+### Vitest + jsdom：hook 测试崩溃
 - ❌ `pnpm test:run` 跑 hook 测试（import `@umijs/max` 等经 esbuild 转换的模块）报 `Invariant violation: "new TextEncoder().encode("") instanceof Uint8Array" is incorrectly false`，套件整体挂掉、零用例跑
 - ✅ `tests/setup.ts` 用 Node 原生 `TextEncoder`/`TextDecoder` 覆盖 jsdom 注入版：
   ```ts

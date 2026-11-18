@@ -35,11 +35,20 @@
 
 每个单元独立跑完整链路（单元大可分多批）：
 
-1. **派工**：单元范围 + 上游产出（总体方案对应节 + 需规对应 story + 本单元 `test-design.md`（触达 UI/E2E/BDD 面时必带）——均传**落盘路径与对应节定位**，developer 自行 Read，不整段内联进 prompt，主会话上下文不自担全文）随任务下发，自包含指「任务 + 路径 + 定位」自包含；**同波并行时一次消息发多个 Agent 调用**，每个 prompt 显式给 `files_scope` 清单与「只改这些文件」边界，并禁止仓库级格式化/代码生成/依赖安装（会越界改他人文件）。并行 developer 的 Write 被拒时按原规则返回改动内容，主会话在串行提交阶段落盘；
+1. **派工**：单元范围 + 上游产出随任务下发，自包含指「任务 + 路径 + 定位」自包含。
+   - 上游产出 = 总体方案对应节 + 需规对应 story + 本单元 `test-design.md`（触达 UI/E2E/BDD 面时必带）——均传**落盘路径与对应节定位**，developer 自行 Read，不整段内联进 prompt，主会话上下文不自担全文。
+   - **同波并行时一次消息发多个 Agent 调用**，每个 prompt 显式给 `files_scope` 清单与「只改这些文件」边界，并禁止仓库级格式化/代码生成/依赖安装（会越界改他人文件）。
+   - 并行 developer 的 Write 被拒时按原规则返回改动内容，主会话在串行提交阶段落盘；
 2. **编码**：按 `tdd:tdd-method` 分层走（同主链）。并行阶段只做编码 + 只读检查，**构建型 Gate 不在并行阶段跑**——同栈 build/test 会抢 `target/`、`node_modules`、coverage 目录与端口；
-3. **两段式评审**：各单元返回后并行派 reviewer（每单元 product-spec-reviewer → code-reviewer，只审本单元 diff——主会话把 `git diff -- <本单元 files_scope>` **重定向落盘** `.claude/specs/<任务标识>/u<NN>-review.patch` 后投喂 patch 路径（reviewer 自行 Read，主会话上下文零 diff 回流），不让 reviewer 扫工作树全量，避免同波其他单元的未过门改动串味；不同单元的评审会话互不影响，可同批发出），主会话汇总 verdict（先过自洽校验：verdict 与报告明细矛盾即退回重报）。FAIL/block 喂回**同一单元**的 developer 返工重审，3 轮上限；**返工只重跑失败 + 受影响用例**（作用域见 [affected-test-scope.md](affected-test-scope.md)），不重跑全量、不重建 worktree；
+3. **两段式评审**：各单元返回后并行派 reviewer，每单元 product-spec-reviewer → code-reviewer，只审本单元 diff。
+   - 主会话把 `git diff -- <本单元 files_scope>` **重定向落盘** `.claude/specs/<任务标识>/u<NN>-review.patch` 后投喂 patch 路径（reviewer 自行 Read，主会话上下文零 diff 回流），不让 reviewer 扫工作树全量，避免同波其他单元的未过门改动串味。
+   - 不同单元的评审会话互不影响，可同批发出；主会话汇总 verdict（先过自洽校验：verdict 与报告明细矛盾即退回重报）。
+   - FAIL/block 喂回**同一单元**的 developer 返工重审，3 轮上限；**返工只重跑失败 + 受影响用例**（作用域见 [affected-test-scope.md](affected-test-scope.md)），不重跑全量、不重建 worktree；
 4. **Gate 串行 + 波级一致性**：主会话按单元顺序串行跑构建/测试 Gate（不同栈且输出目录隔离的可并行）；**每单元 Gate 只跑受影响集**（改动对应测试 + 被改符号的调用方测试，判定与全量触发条件见 [affected-test-scope.md](affected-test-scope.md)），Gate1 只做增量编译、不在每单元跑 `mvn verify` / `npm run build`；Gate 绿是提交前置；同波单元全部过门后，对**整波 diff** 跑一次一致性检查（重复实现/契约漂移/共享抽象走样/命名风格），跨单元问题按归属派单单元返工后再进下一波；
-5. **过门即最小提交**：测试设计 + 两门 + Gate 均为 PASS 或 `SKIP(替代补验/不适用)` 后由**主会话**串行 commit——显式 `git add <本单元 files_scope>`（禁 `git add -A`，防把同波其他单元的未过门改动卷进来），一个单元至少一个提交，按拓扑序；message conventional-commits 中文（`feat(<范围>): <单元一句话>`），**不 push**（push 由用户决定）；**确认提交真实落地**（`git log -1` 能看到该提交）才回写 `tasks.md` 该行（状态 / 提交 sha / 门控 verdict / 证据路径 / 返工轮次）——提交结果不确定（命令超时、hook 失败、sha 无法确认）时该单元记 `wip(uncertain)`，不写 sha、不推进后续波次，下一轮先 `git log`/`git status` 核实再定 done 或返工，不把「可能已提交」记成已提交。`tasks.md` 与 git 提交只由主会话写，agent 一律不写；
+5. **过门即最小提交**：测试设计 + 两门 + Gate 均为 PASS 或 `SKIP(替代补验/不适用)` 后由**主会话**串行 commit——显式 `git add <本单元 files_scope>`（禁 `git add -A`，防把同波其他单元的未过门改动卷进来）。
+   - 一个单元至少一个提交，按拓扑序；message conventional-commits 中文（`feat(<范围>): <单元一句话>`），**不 push**（push 由用户决定）。
+   - **确认提交真实落地**（`git log -1` 能看到该提交）才回写 `tasks.md` 该行（状态 / 提交 sha / 门控 verdict / 证据路径 / 返工轮次）。
+   - 提交结果不确定（命令超时、hook 失败、sha 无法确认）时该单元记 `wip(uncertain)`，不写 sha、不推进后续波次，下一轮先 `git log`/`git status` 核实再定 done 或返工，不把「可能已提交」记成已提交。`tasks.md` 与 git 提交只由主会话写，agent 一律不写；
 6. **测试设计前置 + 测试随批闭合**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的单元，随单元先产 `test-design.md`（只读、可同波并行，不落码），developer 按设计随批落测试码，本单元 Gate4 全绿才提交进下一单元；纯后端 API/UNIT 单元沿用覆盖率反推、不前置设计并记「不触发」理由——禁止把测试欠账攒到最后一个大补测棒；测试执行受端口/DB 影响默认串行（或按单元隔离资源）；
 7. **越界即停**：单元返回后 `git status` 比对声明 scope，出现 scope 外改动即判拆分缺陷——停并行、隔离该单元越界文件，下一波重拆范围；不把越界改动混进提交；
 8. **单元完成点 = 可交付/可回退点**：用户可随时叫停、调整后续单元优先级、砍掉未开始单元；已完成单元不受影响。中断时 `tasks.md` 如实记在跑单元为 `wip`、结果不确定的为 `wip(uncertain)`，未返回的并行单元不改状态，不冒充完成。

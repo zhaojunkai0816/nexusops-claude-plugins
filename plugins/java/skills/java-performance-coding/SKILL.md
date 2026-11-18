@@ -27,7 +27,9 @@ paths:
 
 ## 三、36 条索引（P01–P36，按三个 reference 分组）
 
-### 计算与执行路径 → [perf-cpu.md](references/perf-cpu.md)
+### 计算与执行路径
+
+参考 [perf-cpu.md](references/perf-cpu.md)。
 
 | 码 | 纪律 |
 | --- | --- |
@@ -46,7 +48,9 @@ paths:
 | P33 | Pattern 预编译 `static final`，禁每次 `Pattern.compile` / `matches()` |
 | P35 | equals 常量前置（`"X".equals(var)`，null 安全 + 分支稳定） |
 
-### 对象与内存 → [perf-memory.md](references/perf-memory.md)
+### 对象与内存
+
+参考 [perf-memory.md](references/perf-memory.md)。
 
 | 码 | 纪律 |
 | --- | --- |
@@ -60,7 +64,9 @@ paths:
 | P28 | 包装类比较用 equals（-128~127 缓存陷阱）；高频计数用基本类型 |
 | P34 | 字段按宽度降序声明（long→int→short→byte→引用），减对齐填充 |
 
-### 数据结构与接口形态 → [perf-structure.md](references/perf-structure.md)
+### 数据结构与接口形态
+
+参考 [perf-structure.md](references/perf-structure.md)。
 
 | 码 | 纪律 |
 | --- | --- |

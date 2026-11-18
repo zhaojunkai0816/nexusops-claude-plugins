@@ -6,9 +6,9 @@ paths:
   - "**/*.py"
 ---
 
-# pytest-api-autotest —— pytest 接口测试一体（方法论 + 开发 + 审查）
+# pytest-api-autotest —— pytest 接口测试一体
 
-本 skill 是 autotest 插件的接口测试**一体化 skill**：按使用形态路由——决策骨架在下方六节，细节全部在 references（单一真相源）。自包含、不读项目本地文件、不凭记忆。
+本 skill 是 autotest 插件的接口测试**一体化 skill**（方法论 + 开发 + 审查）：按使用形态路由——决策骨架在下方六节，细节全部在 references（单一真相源）。自包含、不读项目本地文件、不凭记忆。
 
 ## 按形态路由
 
@@ -43,7 +43,12 @@ paths:
 
 Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬断言）；入口统一走项目断言层（`ResponseChecker` / `require_*` / `check_*`），禁散落 `assert_*`。
 
-**断言自封装（强制，先建后用）**：项目开始写接口用例前，先落断言层 `utils/assert_utils.py`（模板 [assets/assert_utils.py](assets/assert_utils.py)：`ResponseChecker` 硬 `require_*` + 软 `check_*`；已有断言基建包的项目建适配层 re-export，不重复实现第二套）；Service 暴露领域语义 `require_<domain>`；`tests/` 只编排场景 + 调语义断言，**禁裸 `assert`**（含 `with check: assert`——多检查点用项目 `check_*` 助手，`with check:` 只出现在断言层内部）；纯逻辑自检（如数据目录长度）保留时须在该行或紧邻上一行注释「纯逻辑自检」。验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0（`unit_tests/` 与 `conftest.py` 除外；Hook P13 红线会拦截反馈）。
+**断言自封装（强制，先建后用）**：
+
+- 项目开始写接口用例前，先落断言层 `utils/assert_utils.py`（模板 [assets/assert_utils.py](assets/assert_utils.py)：`ResponseChecker` 硬 `require_*` + 软 `check_*`；已有断言基建包的项目建适配层 re-export，不重复实现第二套）。
+- Service 暴露领域语义 `require_<domain>`；`tests/` 只编排场景 + 调语义断言，**禁裸 `assert`**（含 `with check: assert`——多检查点用项目 `check_*` 助手，`with check:` 只出现在断言层内部）。
+- 纯逻辑自检（如数据目录长度）保留时须在该行或紧邻上一行注释「纯逻辑自检」。
+- 验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0（`unit_tests/` 与 `conftest.py` 除外；Hook P13 红线会拦截反馈）。
 
 ### 三、Allure 分层标签（团队强制）
 

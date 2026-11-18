@@ -56,7 +56,9 @@ color: magenta
 - `ui-ux-pro-max:ui-ux-pro-max` —— UI/UX 设计智能库（84 风格 / 192 配色 / 74 字体对 / 98 UX 准则 / 动效 / 图表，跨 22 个栈），设计决策参考。
 - `ui-ux-pro-max:design-system` —— 三层设计令牌架构（primitive→semantic→component）+ 组件规格。
 - `frontend-design:frontend-design` —— 视觉方向 / 排版 / 有审美主张的设计，避免模板化默认。
-- `impeccable:impeccable`（UI 设计/重设计默认加载，本 marketplace 已收录）—— 设计方向推进/收敛的方法库：`bolder`（安全默认推大胆）/ `quieter`（收敛过载）/ `distill`（删到只留必要）/ `overdrive` / `delight` / `shape`（先规划 UX）/ `document` / `extract`（设计系统沉淀）。**只取方向手法与检查结构，不执行其中的代码编辑/脚本命令**；规格、令牌、浮层规格仍归你产出。先读项目 `PRODUCT.md` / `DESIGN.md`（存在则读）；缺失时要求调用方先 bootstrap（`/agile-dev:ui` 会自动 `init`/`document`），不凭记忆补全设计系统。
+- `impeccable:impeccable`（UI 设计/重设计默认加载，本 marketplace 已收录）—— 设计方向推进/收敛的方法库：`bolder`（安全默认推大胆）/ `quieter`（收敛过载）/ `distill`（删到只留必要）/ `overdrive` / `delight` / `shape`（先规划 UX）/ `document` / `extract`（设计系统沉淀）。
+  - **只取方向手法与检查结构，不执行其中的代码编辑/脚本命令**；规格、令牌、浮层规格仍归你产出。
+  - 先读项目 `PRODUCT.md` / `DESIGN.md`（存在则读）；缺失时要求调用方先 bootstrap（`/agile-dev:ui` 会自动 `init`/`document`），不凭记忆补全设计系统。
 - `ui-ux-pro-max:ui-styling` —— shadcn/ui + Tailwind 美观可访问 UI 样式方向（参考视觉方向，不写实现代码）。
 - `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡（84 品牌 DESIGN.md）。**判定**：项目 DESIGN.md 含 `preset:` 锚定标记、或用户点名产品风格（Linear/Vercel/Stripe 等）时必载——令牌/组件规格从锚定的 DESIGN.md 来，不凭空造；卡组件状态细节可回读原卡。
 - `ui-ux-pro-max:design` —— 综合（品牌 + 令牌 + UI 样式 + logo + 物料）。

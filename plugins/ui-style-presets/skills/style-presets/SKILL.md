@@ -12,7 +12,9 @@ paths:
 
 你面前的问题是：UI 产出落到模板默认值，因为 agent 拿不到「Linear 风」「Vercel 风」这种产品级审美的**具体数值**（语义色 hex、字体层级、间距阶、圆角、组件状态规格）。本 skill 用预设卡库补这个锚：**每张卡是一个真实产品审美的完整令牌集**，灌注进项目 DESIGN.md 后，设计/编码/评审三方都对着同一份数值工作。
 
-预设卡在 `${CLAUDE_PLUGIN_ROOT}/presets/<预设名>.md`（84 张，文件名即预设名，如 `linear.app`、`vercel`）。卡结构与 impeccable 遵循的 DESIGN.md 官方规范同源：frontmatter 机器可读令牌（colors/typography 全量 hex 与层级）+ 固定章节（Overview/Colors/Typography/Layout/Elevation & Depth/Shapes/Components/Do's and Don'ts + 卡自身的扩展节）。每张卡的在线预览（明暗对照/组件目录）链接在 [references/preset-catalog.md](references/preset-catalog.md) 目录表里。
+预设卡在 `${CLAUDE_PLUGIN_ROOT}/presets/<预设名>.md`（84 张，文件名即预设名，如 `linear.app`、`vercel`）。
+
+卡结构与 impeccable 遵循的 DESIGN.md 官方规范同源：frontmatter 机器可读令牌（colors/typography 全量 hex 与层级）+ 固定章节（Overview/Colors/Typography/Layout/Elevation & Depth/Shapes/Components/Do's and Don'ts + 卡自身的扩展节）。每张卡的在线预览（明暗对照/组件目录）链接在 [references/preset-catalog.md](references/preset-catalog.md) 目录表里。
 
 ## 流程
 

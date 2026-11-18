@@ -1,6 +1,7 @@
 # 插件反模式红线（known-bad-patterns）
 
 > **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行。它与 `plugin-development.md` 互补——后者讲结构硬约束，本文件讲内容反模式。
+
 > **完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）——写/改 skill·agent·插件文档，或要判断某条边界时，先 Read 对应章节。
 > **条目编号一~二十三稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
 

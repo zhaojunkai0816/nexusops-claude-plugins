@@ -19,7 +19,10 @@
 
 ## 协作流程
 
-### 协作流程偏航（触发即停，见 [collaboration-contract.md](collaboration-contract.md)）
+### 协作流程偏航（触发即停）
+
+详见 [collaboration-contract.md](collaboration-contract.md)。
+
 - ❌ 绕过「成功标准」直接谈总目标 → ✅ 每步给可验证标准（编译过 / 测试绿 / `code==0`）
 - ❌ 不读 rule / memory / 代码就改（如没看 known-bad-patterns 就写 `javax`）→ ✅ 先读相关约束
 - ❌「应该」「大概」「通常」替代证据 → ✅ 客观证据（Gate 跑过）

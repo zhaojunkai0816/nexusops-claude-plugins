@@ -1,6 +1,8 @@
 # 插件配置规范
 
-> 插件可配置行为**全部项目级**、**工具中立**，统一收口到仓库根三文件：`project.yaml`（团队共享，入库）· `project.local.yaml`（机器私有，gitignore）· `project.example.yaml`（入库模板），顶层键统一 `nexusops:` 按消费方分节。**工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、CRG 的 `.claude/code-review-graph.yaml`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-plugin-form-and-config.md`](../../docs/decisions/adr-20261117-plugin-form-and-config.md)。
+> 插件可配置行为**全部项目级**、**工具中立**，统一收口到仓库根三文件：`project.yaml`（团队共享，入库）· `project.local.yaml`（机器私有，gitignore）· `project.example.yaml`（入库模板），顶层键统一 `nexusops:` 按消费方分节。
+
+> **工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、CRG 的 `.claude/code-review-graph.yaml`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-plugin-form-and-config.md`](../../docs/decisions/adr-20261117-plugin-form-and-config.md)。
 
 ## 一、载体选型（项目级、跨工具）
 
@@ -19,10 +21,16 @@
 ## 二、`project.yaml`（团队共享，入库）
 
 - 纯 YAML、无 `---` 包裹；键名 snake_case（与既有 CLI 配置键一致）；数组深合并时**整体替换、不拼接**。
-- 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：`rules`（lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac）、`exemptions`（`ignore` 统一豁免：规则 ID + 路径 glob；`docs` / `repo_lint` 两组结构化豁免：tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）、`ainmm`（enabled / index / freshness.exclude）、`env`（机器私有 KEY→value）。
+- 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：
+  - `rules`：lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac
+  - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
+  - `ainmm`：enabled / index / freshness.exclude
+  - `env`：机器私有 KEY→value
 - 规则豁免唯一载体：CLI `docs check`、`lint` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。统一入口优先用 `exemptions.ignore`（`rule` + `paths` + `reason`），各消费方只消费本域规则（CLI 消费 `docs-*` / `java-*` 等，repo-lint 消费 `repo-*`），异域条目静默跳过。
 
-## 三、`project.local.yaml`（机器私有）+ `project.example.yaml`（模板）
+## 三、机器私有与模板文件
+
+机器私有值进 `project.local.yaml`（gitignore），模板为入库的 `project.example.yaml`。
 
 - `project.local.yaml` 与 `project.yaml` **同结构**，读取时**深合并覆盖**（local 优先）；缺文件 = 无覆盖，不报错。
 - `project.example.yaml` 入库、只放占位符 / 空值，**禁**真实凭据；`.gitignore` 排除 `project.local.yaml`，`project.yaml` / `project.example.yaml` 入库。

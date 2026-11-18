@@ -1,7 +1,9 @@
 # 基础/中间件镜像选型与版本纪律
 
 > 触发条件：选基础/中间件镜像、镜像拉不动、arm64/Apple Silicon、版本 pin 纪律。清单型 reference，无模板。
+
 > 镜像源一节是 nexusops 团队网络环境的惯例（国内直连 Docker Hub 不稳）；其他网络环境直接用官方源，**规则不变、只换前缀**——按项目现状（Grep 现有 Dockerfile/compose 的 FROM/image 行）沿用既有源，不强行换源。
+
 > 配套：Java Dockerfile 见 [`java/dockerfile.md`](java/dockerfile.md)，前端部署见 [`nginx/deploy.md`](nginx/deploy.md)，compose 编排见 [`compose/compose.md`](compose/compose.md)，部署脚本见 `devops:deploy`。
 
 ## 一、基础镜像清单
@@ -39,9 +41,9 @@
 - **验证**：`docker image inspect <image> --format '{{.Architecture}}'`——任何「镜像架构对不对」的判断都跑这条，不猜。
 - **QEMU 静默降级（最毒的坑）**：架构不符时 Docker 只打一行 `platform does not match` **警告**，然后默默用 QEMU 模拟跑——表现是「容器能起但巨慢/偶发崩溃/内存行为怪异」，极难排查。看到这行警告必须停，不是能跑就算对。
 
-### 3. 架构敏感镜像变量纪律（`${VAR:?}` 守卫 + 脚本注入，2026-11-04 事故防线）
+### 3. 架构敏感镜像变量纪律
 
-架构敏感镜像变量（RUNTIME/BUILDER/NGINX/MYSQL/REDIS/MINIO 等一切带架构后缀语义的 `*_IMAGE`）**不经人手**，由部署入口脚本按 `uname -m` 解析后 export 注入 compose（环境变量优先级高于 `.env`，不用改文件）。配套三件套缺一不可：
+2026-11-04 事故防线，落地形态为 `${VAR:?}` 守卫 + 脚本注入。架构敏感镜像变量（RUNTIME/BUILDER/NGINX/MYSQL/REDIS/MINIO 等一切带架构后缀语义的 `*_IMAGE`）**不经人手**，由部署入口脚本按 `uname -m` 解析后 export 注入 compose（环境变量优先级高于 `.env`，不用改文件）。配套三件套缺一不可：
 
 - **compose 侧 `${VAR:?}` 守卫**：架构敏感镜像行写 `image: ${MYSQL_IMAGE:?架构敏感镜像变量未由部署脚本注入——直接 docker compose up 禁止，请走 ./deploy/scripts/deploy.sh up}`。守卫报错文案**必须指路修复方式**（走哪个入口脚本）。直连 compose 拿不到注入值 → 显式拒启，把「拉错架构走 QEMU」的静默事故变成显式启动失败。
 - **`.env`/`.env.example` 禁配架构敏感 `*_IMAGE` 行**：手填无后缀 plain tag 是事故根源（绕过脚本直连时必拉错架构）。`.env` 只放端口/口令/`REGISTRY` 前缀/非架构变量。
@@ -55,7 +57,11 @@
 
 ### 5. 应用镜像交叉构建（buildx）
 
-`docker build` 默认只产出**宿主架构**——Apple Silicon 上打的 arm64 镜像无法在 amd64 服务器跑，反之亦然。给另一架构出包必须 `docker buildx build --platform linux/amd64`（或 `linux/arm64,linux/amd64` 双架构）；**多平台 manifest 无法 `--load` 进本地 Image Store，必须 `--push` 推远端仓库**再由服务器 pull。交叉构建脚本模板（含 `--platform` 参数化与身份 tag）见 `devops:deploy` 的 deploy-script-templates 三；Dockerfile 侧配合「基础镜像 ARG 注入」（见一、选型判据与 java/nginx 模板）。中间件官方多架构镜像 `docker pull` 自动选型，不需本条处理——本条只管**本地构建的应用镜像**。
+`docker build` 默认只产出**宿主架构**——Apple Silicon 上打的 arm64 镜像无法在 amd64 服务器跑，反之亦然。给另一架构出包必须 `docker buildx build --platform linux/amd64`（或 `linux/arm64,linux/amd64` 双架构）；**多平台 manifest 无法 `--load` 进本地 Image Store，必须 `--push` 推远端仓库**再由服务器 pull。
+
+交叉构建脚本模板（含 `--platform` 参数化与身份 tag）见 `devops:deploy` 的 deploy-script-templates 三；Dockerfile 侧配合「基础镜像 ARG 注入」（见一、选型判据与 java/nginx 模板）。
+
+中间件官方多架构镜像 `docker pull` 自动选型，不需本条处理——本条只管**本地构建的应用镜像**。
 
 ## 四、版本纪律
 

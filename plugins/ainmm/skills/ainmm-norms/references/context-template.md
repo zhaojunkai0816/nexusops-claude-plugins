@@ -73,9 +73,15 @@
 - 可端到端验证：<协议桥/网关入口，若有>
 ```
 
-> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（既有布局先迁移到规范结构；外部 wiki 写入口指针）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表五组），需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+> **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。
 
-> **仓库布局段（多模块形态——multi 工作区 / monorepo）**：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明；multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。**monorepo 另有模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，经用户确认为确有独有复杂度的模块生成——Claude 在该子树工作才按需加载，模板同「落位」节）。单仓项目不增设。
+> initialize 2.6 用户确认知识目录后，按**确认目录的片段拼接**替换该行（既有布局先迁移到规范结构；外部 wiki 写入口指针）——片段见 `ainmm:ainmm-knowledge` 的 [references/general-docs-layout.md](../../ainmm-knowledge/references/general-docs-layout.md)（先例词表五组）。
+
+> 需求流见 `ainmm:ainmm-knowledge` 的 [references/agile-docs-layout.md](../../ainmm-knowledge/references/agile-docs-layout.md)「AGENTS.md 目录段补丁」。
+
+> **仓库布局段（多模块形态——multi 工作区 / monorepo）**：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明；multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。
+
+> **monorepo 另有模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，经用户确认为确有独有复杂度的模块生成——Claude 在该子树工作才按需加载，模板同「落位」节）。单仓项目不增设。
 
 ## docs/README.md 骨架（根入口：定位 + 目录索引 + 全局约定）
 
@@ -155,7 +161,9 @@
 
 ## `project.local.yaml` 骨架（项目根，机器私有信息收口）
 
-`project.local.yaml` 是**每台机器不一样的私有信息**（仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example.yaml` 跟 repo 走。生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 用语义化大写名，**不加组织/品牌前缀**（`project.local.yaml` 是项目级单文件，不存在跨项目键名冲突）；按服务/组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
+`project.local.yaml` 是**每台机器不一样的私有信息**（仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example.yaml` 跟 repo 走。
+
+生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 用语义化大写名，**不加组织/品牌前缀**（`project.local.yaml` 是项目级单文件，不存在跨项目键名冲突）；按服务/组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
 
 `project.example.yaml`（入库模板）：
 

@@ -41,7 +41,8 @@
 
 ## 四、接入（Maven）
 
-1. 把 [`checkstyle-comments.xml`](checkstyle-comments.xml) 与 [`checkstyle-suppressions.xml`](checkstyle-suppressions.xml) 拷到项目构建根**同一目录**（`configLocation` 指向前者；filter 经 `${config_loc}` 取后者，文件缺失时按未豁免全量执行）。**必须配 `propertyExpansion`**（下方 `config_loc=${maven.multiModuleProjectDirectory}`）——maven-checkstyle-plugin 3.6.0 在 `configLocation` 用文件路径时不自动注入 `config_loc`，不配会报 `Property ${config_loc} has not been set`。
+1. 把 [`checkstyle-comments.xml`](checkstyle-comments.xml) 与 [`checkstyle-suppressions.xml`](checkstyle-suppressions.xml) 拷到项目构建根**同一目录**（`configLocation` 指向前者；filter 经 `${config_loc}` 取后者，文件缺失时按未豁免全量执行）。
+   - **必须配 `propertyExpansion`**（下方 `config_loc=${maven.multiModuleProjectDirectory}`）——maven-checkstyle-plugin 3.6.0 在 `configLocation` 用文件路径时不自动注入 `config_loc`，不配会报 `Property ${config_loc} has not been set`。
 2. 父 pom 加插件，绑 `validate` 阶段，`failOnViolation=true`：
 
 ```xml

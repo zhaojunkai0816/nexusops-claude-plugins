@@ -10,9 +10,11 @@ paths:
 
 本 skill 只给**方法论与流程**，规则细节（命名/注释/枚举/映射/工具类/踩坑）在同插件其他 skill + 本 skill 的 references，自包含、不读项目本地文件、不凭记忆。
 
-> **默认强制标准（写任何新 Java 代码即适用，先于下面的流程）**：
-> ① **注释门**——public 类型/方法/字段带 Javadoc（方法含 `@param`/`@return`；类型不写 `@author`/`@date`，归属与日期交给 git），这是写代码的**默认行为**；项目 Checkstyle/Gate1 只是机检兜底，不是「项目没接门就可以不写」的开关（C1–C10 全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）。
-> ② **接口文档铁律**——web 层 Request/Vo 类与字段必标 `@Schema(description=...)`（null 语义/取值边界写进描述）、Controller 方法标 `@Operation` 摘要；**未标 = 缺陷，不是风格选择**（写法见 `java:java-api-doc`）。
+**默认强制标准（写任何新 Java 代码即适用，先于下面的流程）**：
+
+1. **注释门**——public 类型/方法/字段带 Javadoc（方法含 `@param`/`@return`；类型不写 `@author`/`@date`，归属与日期交给 git），这是写代码的**默认行为**；项目 Checkstyle/Gate1 只是机检兜底，不是「项目没接门就可以不写」的开关（C1–C10 全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)）。
+2. **接口文档铁律**——web 层 Request/Vo 类与字段必标 `@Schema(description=...)`（null 语义/取值边界写进描述）、Controller 方法标 `@Operation` 摘要；**未标 = 缺陷，不是风格选择**（写法见 `java:java-api-doc`）。
+
 > 两条在项目内分批编码、裸写示例/答疑给代码等**任何上下文**都适用，不随项目配置开关。
 
 ## 一、DDD 四层落地
@@ -55,7 +57,9 @@ paths:
 - 批内无法定论 → 列入待确认点，交付时给出验证方式（接口负载压测见 `performance:performance-testing`，Java 微基准 / JVM 取证见 `java:java-performance-testing`），不得默认无影响。
 - **评估必做 ≠ 微优化必做**：判定不是热点的，微优化不做（可读性优先）；但「不做」是评估后的结论，不是跳过评估的理由。
 
-随 Gate2 一并对照（文档注解自检）：本批新增/改动的 web 层 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界写进描述）、Controller 方法 `@Operation` 摘要同步——**只写 javadoc 不标 `@Schema` = 接口文档无字段说明**（前置铁律见 `references/java-code-style.md`，写法见 `java:java-api-doc`）。同时注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前；无轮次/拍板等过程痕迹（纪律见 `references/java-code-style.md` 的「注释的追踪号」）。
+随 Gate2 一并对照（文档注解自检）：本批新增/改动的 web 层 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界写进描述）、Controller 方法 `@Operation` 摘要同步——**只写 javadoc 不标 `@Schema` = 接口文档无字段说明**（前置铁律见 `references/java-code-style.md`，写法见 `java:java-api-doc`）。
+
+同时注释自包含：需求追踪号只用登记索引里的可解析 ID 作尾注、内容在前；无轮次/拍板等过程痕迹（纪律见 `references/java-code-style.md` 的「注释的追踪号」）。
 
 > 完整命令形态、通过标准、覆盖率策略、base install 见 [`references/java-gates.md`](references/java-gates.md)。Gate 命令以项目实际为准：Grep 项目构建脚本/AGENTS.md 拿真实 Gate 命令；拿不到就用 java-gates.md 的通用命令形态执行，不凭记忆臆造。
 

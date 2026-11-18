@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "a11y",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer",
   "author": {
     "name": "zhaojunkai"

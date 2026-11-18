@@ -1,6 +1,7 @@
 # 敏捷需求流文档落点约定
 
 > 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + AGENTS.md 目录段补丁）；规范结构装配、偏差迁移与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
+
 > 与 agile-dev 命令的交接点：agile-dev 各角色读项目根 `AGENTS.md`「目录结构」段「文档落点」小节拿落点（本文件「AGENTS.md 目录段补丁」节产出的约定，initialize 敏捷形态产物）——**不产 `.claude/rules/docs-convention.md` 薄索引**（真相源唯一化；存量该文件由 `/ainmm:update` 提议迁移合并后删除）。
 
 ## 文档库分层（确认需要需求流目录才建）
@@ -36,15 +37,30 @@ docs/
 
 **产出按载体分流（防单体大杂烩）+ 文件名内容语义**：
 
-- **一份文档一个载体职责**——各载体该装什么看项目 docs 地图（AGENTS.md 目录段）与本文件各产出规约，架构产出禁整块塞单一文件兜底：技术决策→`decisions/` ADR（横切/架构级）或 spec 决策行（story 级，退役仪式蒸馏）、业务规则/不变式→`domain/`、机制/算法详设→`architecture/<子系统>/<主题>.md` 子系统蓝图（`design/` 目录已退役，存量经 update 迁移）、契约知识→`services/` 或地图等价载体、字段级 schema 与接口→代码表达（types/schema/OpenAPI——判据 2 挡字段镜像进 docs）、任务清单/开发顺序（执行用）→仓库根 `TODO.md`（勾选制，不进 docs/）、批次映射/目录树规划→工作空间。**「本文件已承担 XX 职责、后续补产」式兜底收纳不成立**——产出发生时就装进归属载体，地图声明了的知识目录不空转排期。
-- **文件名 = 内容语义**（域/主题/链路/story 标识），**禁里程碑/版本/日期标签**（`mvp-v1.md`、`xxx-v2.md`、`blueprint-final.md` 这类——文件名是检索入口，里程碑名三个月后没人知道里面是什么，也没法原地演进）；版本/批次/状态进文头元信息行，文档原地改，历史归 git。**ADR 例外**：`decisions/` 用 `adr-YYYYMMDD-<slug>.md`（日期是决策时点的稳定标识不是里程碑标签，且不编号——删篇不重排/不留空洞）。**债务详情例外**：`debt/` 的详情文件用 `debt-YYYYMMDD-<域>-<序号>-<slug>.md`（登记日期是稳定标识；台账 `README.md` 只做索引，每笔债务有详情记录——默认一笔一文件，同模块可合并）。
+- **一份文档一个载体职责**——各载体该装什么看项目 docs 地图（AGENTS.md 目录段）与本文件各产出规约，架构产出禁整块塞单一文件兜底：
+  - 技术决策 → `decisions/` ADR（横切/架构级）或 spec 决策行（story 级，退役仪式蒸馏）。
+  - 业务规则/不变式 → `domain/`。
+  - 机制/算法详设 → `architecture/<子系统>/<主题>.md` 子系统蓝图（`design/` 目录已退役，存量经 update 迁移）。
+  - 契约知识 → `services/` 或地图等价载体。
+  - 字段级 schema 与接口 → 代码表达（types/schema/OpenAPI——判据 2 挡字段镜像进 docs）。
+  - 任务清单/开发顺序（执行用）→ 仓库根 `TODO.md`（勾选制，不进 docs/）。
+  - 批次映射/目录树规划 → 工作空间。
+  - **「本文件已承担 XX 职责、后续补产」式兜底收纳不成立**——产出发生时就装进归属载体，地图声明了的知识目录不空转排期。
+- **文件名 = 内容语义**（域/主题/链路/story 标识），**禁里程碑/版本/日期标签**（`mvp-v1.md`、`xxx-v2.md`、`blueprint-final.md` 这类——文件名是检索入口，里程碑名三个月后没人知道里面是什么，也没法原地演进）；版本/批次/状态进文头元信息行，文档原地改，历史归 git。
+  - **ADR 例外**：`decisions/` 用 `adr-YYYYMMDD-<slug>.md`（日期是决策时点的稳定标识不是里程碑标签，且不编号——删篇不重排/不留空洞）。
+  - **债务详情例外**：`debt/` 的详情文件用 `debt-YYYYMMDD-<域>-<序号>-<slug>.md`（登记日期是稳定标识；台账 `README.md` 只做索引，每笔债务有详情记录——默认一笔一文件，同模块可合并）。
 
 **过程态与未决态零残留**：
 
 - **待确认点/遗留风险**：不写进任何 docs/ 文档——随产出返回调用方，由主会话处置并记工作空间 `.claude/specs/decisions.md`（按 specId 分组，一条一行）；能自主定的主会话直接定并记理由，需用户拍板的问清；拍板后结论折进归属载体（取舍理由去向分账见「技术 spec 产出规约」技术决策节）；epic 收尾仍未决的，产品级开放题转 `docs/backlog/`，实现细节级直接删。编码前每条待确认/风险必须已处置（能自主定的已定并记理由/回退，确实需用户拍的已问清），不留无人管的条目。
 - **批次计划**：交付编排过程态，落工作空间，不进 docs/。
 - **调研基线**：只服务当次拍板，留工作空间。
-- **退役仪式**：epic/批次交付完成的收尾固定步骤——①过程态从 docs/ 清出（git 历史留底），知识文档零「待确认」字样；②flows 设计稿按码校准翻「已校准」；③契约文档按「实现后字段级以代码/OpenAPI 为准」瘦身蒸馏（组织细则见 `java:java-api-design` 契约产出物组织节）；④取舍理由蒸馏——域级语义取舍进 services/ 语义卡片、数据形态取舍进 data-model/ 决策节、横切/架构级进全局篇或 ADR（去向分账见「技术 spec 产出规约」）；⑤**正向沉淀对账**——本轮产出该沉的知识（决策/规则/机制详设/契约/概念）逐项核已落归属载体（分流判据见上「产出按载体分流」），锁在 spec/单体里的搬移归位、排期沉淀承诺不认。
+- **退役仪式**：epic/批次交付完成的收尾固定步骤：
+  - ①过程态从 docs/ 清出（git 历史留底），知识文档零「待确认」字样。
+  - ②flows 设计稿按码校准翻「已校准」。
+  - ③契约文档按「实现后字段级以代码/OpenAPI 为准」瘦身蒸馏（组织细则见 `java:java-api-design` 契约产出物组织节）。
+  - ④取舍理由蒸馏——域级语义取舍进 services/ 语义卡片、数据形态取舍进 data-model/ 决策节、横切/架构级进全局篇或 ADR（去向分账见「技术 spec 产出规约」）。
+  - ⑤**正向沉淀对账**——本轮产出该沉的知识（决策/规则/机制详设/契约/概念）逐项核已落归属载体（分流判据见上「产出按载体分流」），锁在 spec/单体里的搬移归位、排期沉淀承诺不认。
 
 ## 各层职责一句话
 
@@ -56,13 +72,15 @@ docs/
 | `docs/architecture/` | 架构 | architect（经主会话落盘） | 全局架构篇料齐即产（见下节）；子系统蓝图随时 |
 | `docs/backlog/` | 待办 | 产品 | 未确认要做的需求暂存 |
 
-> 命名规则：epic/feature 用 kebab-case；story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；**文件名不承载 ID（禁 `story-<域>-<NNN>`，如 `story-todo-001`），稳定 ID 只进 `metadata.id`（全小写）**；spec 目录镜像 requirements（`docs/spec/epic-<kebab>/feature-<kebab>/`），story 交付设计与需规 story **同名**、文头反向链接 story；feature 共享基线固定 `_baseline.md`。
+> 命名规则：epic/feature 用 kebab-case；story 文件名 `story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同 feature 文件夹内不重复）；**文件名不承载 ID（禁 `story-<域>-<NNN>`，如 `story-todo-001`），稳定 ID 只进 `metadata.id`（全小写）**；spec 目录镜像 requirements（`docs/spec/epic-<kebab>/feature-<kebab>/`），story 交付设计与需规 story **同名**——镜像路径即对应关系，正文不另写来源指针；feature 共享基线固定 `_baseline.md`。
 
 ## 全局架构篇产出规约（`docs/architecture/` 的首篇）
 
 全局架构要求与每 story 的 spec 是两层：**全局篇跨需规长期演进（改一处全局生效），spec 跟 story 走（一 story 一份）**——不混写，spec 只引用全局篇不复制。
 
-**方法论接线（MANDATORY，先加载再动笔）**：本规约只定义落点、准入与内容最低集合，**不替代架构方法论**。产出前加载 `architecture:explore`——按其强制共享门（`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`）与场景路由产出：有代码现状用 `architecture:system-modeling`，无代码目标态用 `architecture:c4-modeling`，需要干系人视图用 `architecture:stakeholder-views`。图格式按 `diagramming:diagram-format-selection` 选型，图源文件落盘、正文引用路径。architecture / diagramming 未启用或加载失败 → **不硬写纯文字清单**，交接语标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。
+**方法论接线（MANDATORY，先加载再动笔）**：本规约只定义落点、准入与内容最低集合，**不替代架构方法论**。产出前加载 `architecture:explore`——按其强制共享门（`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`）与场景路由产出：有代码现状用 `architecture:system-modeling`，无代码目标态用 `architecture:c4-modeling`，需要干系人视图用 `architecture:stakeholder-views`。
+
+图格式按 `diagramming:diagram-format-selection` 选型，图源文件落盘、正文引用路径。architecture / diagramming 未启用或加载失败 → **不硬写纯文字清单**，交接语标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。
 
 **内容清单**（技术标准引用不重写，业务上下文撑起的决策才是正文）：
 
@@ -88,14 +106,20 @@ docs/
 
 ## 技术 spec 产出规约（自包含交付设计 + 按需共享基线）
 
-spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目录名与 requirements 逐字一致，**禁平铺**）：**story 交付设计每 story 必产**（`story-<简短标识>.md`，与需规 story 同名、不跟 `<域>-<NNN>` ID，文头反向链接 story）；**feature 共享基线按需**（同目录 `_baseline.md`，仅同 feature ≥2 story 共享非平凡呈现/交互/契约设计时建，不塞空壳）。**内容分账：设计本体自包含叙述，字段级引用知识库；共享内容只在基线写一次**——读者不必追 3 个以上链接就能看懂本 story 核心链路怎么做、为什么跑得通，共享呈现/契约允许一跳引用同目录基线节锚点。
+spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目录名与 requirements 逐字一致，**禁平铺**）：**story 交付设计每 story 必产**（`story-<简短标识>.md`，与需规 story 同名、不跟 `<域>-<NNN>` ID）；**feature 共享基线按需**（同目录 `_baseline.md`，仅同 feature ≥2 story 共享非平凡呈现/交互/契约设计时建，不塞空壳）。
 
-- **文头元数据（三键信封，机器可校验）**：`name` / `description` / `metadata`；`metadata.type` 为 `spec-baseline` 或 `spec-story`，`layer`（`feature` / `story`）/ `status`（`draft` / `in_progress` / `implemented`）/ `sources`（`story` 层至少含 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`；`feature` 层含共享该基线的 ≥2 个 story 路径）/ `domain`（定义域级 D 时必需，写小写域前缀如 `pde`）/ `originSessionId`（必填）。story 文件名与文头以 story 同语义标识，文头反向链接 story；同目录引用基线用 `[_baseline.md](_baseline.md)`。
+**内容分账：设计本体自包含叙述，字段级引用知识库；共享内容只在基线写一次**——读者不必追 3 个以上链接就能看懂本 story 核心链路怎么做、为什么跑得通，共享呈现/契约允许一跳引用同目录基线节锚点。
+
+- **文头元数据（三键信封，机器可校验）**：`name` / `description` / `metadata`；`metadata.type` 为 `spec-baseline` 或 `spec-story`，`layer`（`feature` / `story`）/ `status`（`draft` / `in_progress` / `implemented`）/ `originSessionId`（必填）。
+  - `sources`：`story` 层至少含 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`；`feature` 层含共享该基线的 ≥2 个 story 路径。
+  - `domain`：定义域级 D 时必需，写小写域前缀如 `pde`。
+  - story 文件名与文头以 story 同语义标识；与需规的对应由镜像路径和 `sources` 承载，正文不重复声明；同目录引用基线用 `[_baseline.md](_baseline.md)`。
+- **不写来源/要点抬头**：正文禁写「设计真相源 / 来源：xxx / 设计要点见… / 本文件只记…」式抬头行——spec↔需规对应由镜像路径与 `sources` 表达，相关文档按同一路径规则自动可达；正文直接从「范围边界」开始，确有内容需引时只在用到它的那一节一跳引用（基线节锚点 / 契约 / 知识库具体节），引用后再抄正文 = 返工。
 - **决策定义格式固定**：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（两层同形），供 `grep` / 脚本提取；决策 ID 不抄进 frontmatter（正文表是唯一定义处）。
 
 ### story 交付设计（每 story 必产）
 
-- **背景与链接**：一行目标 + story/契约/数据模型/域知识/feature 基线路径（引用不重抄 AC）。
+- **背景与链接**：一行目标（不重抄 AC、不列来源路径；与需规的对应由镜像路径和 `sources` 承载，确有内容需引时在用到它的那一节一跳引用）。
 - **范围边界**：本 story 做什么、明确不做什么、与兄弟 story 的边界（防 Extra 与漏做）。
 - **核心链路设计**（主体，自包含）：关键编排的时序/步骤叙述，含失败分支语义与状态转换——「先什么后什么、失败会怎样、并发/竞态怎么兜」在此讲完整。**复杂链路必配图**（mermaid 时序图或状态表，设计期标「设计稿」），命中任一：跨层调用 ≥3 跳 / 异步链路 / 状态机转换 / 跨域交互。仅本 story 消费的编排图内嵌 spec；域级多 story 共享的链路落 `docs/flows/`（见下节）并在 spec 引用。
 - **分层落位**：本 story 触达的类/方法/文件清单（不复述全局架构篇、不复述其他 story 的落位）。
@@ -133,7 +157,9 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 
 ## 落点约定真相源（AGENTS.md 目录段，不产 rules 薄索引）
 
-落点约定的**唯一真相源是根 `AGENTS.md`「目录结构」段的敏捷形态补丁**（见下节）——上文的分层/准入判据/各层职责都已在补丁行里齐备，initialize 落地时**不另产** `.claude/rules/docs-convention.md` 之类的 rules 薄索引（复述真相源、占常驻上下文，还可能漂移）。**存量迁移**：旧版产物 `docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 由 `/ainmm:update` 的 docs 类提议迁移（核对 AGENTS.md 补丁在位、缺行按本文件补，然后删除旧文件），用户确认后执行。
+落点约定的**唯一真相源是根 `AGENTS.md`「目录结构」段的敏捷形态补丁**（见下节）——上文的分层/准入判据/各层职责都已在补丁行里齐备，initialize 落地时**不另产** `.claude/rules/docs-convention.md` 之类的 rules 薄索引（复述真相源、占常驻上下文，还可能漂移）。
+
+**存量迁移**：旧版产物 `docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 由 `/ainmm:update` 的 docs 类提议迁移（核对 AGENTS.md 补丁在位、缺行按本文件补，然后删除旧文件），用户确认后执行。
 
 ## AGENTS.md 「目录结构」段敏捷形态补丁
 
@@ -143,7 +169,7 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 - `docs/` —— 项目文档库（详见 docs/README.md）。
   - **敏捷需求流形态**（跑 `/agile-dev:design` 与 `/agile-dev:director` 技术链的项目）——落点约定（写文档的 agent 按此落盘）：
     - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规（产品视角：用户故事+AC+业务规则与字段约束表+非目标）；文头 `metadata.id` 带稳定 ID（如 `order-003`，全小写；AC/R 标签随 ID 小写，标识符规则见 `product-design:product-design-method` 的 requirements-lifecycle 第十二节）
-    - `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— story 交付设计（架构师产，每 story 必产：范围边界/核心链路自包含叙述+复杂链路配图/分层落位/契约与模型引用/技术决策一句话+编号（`<STORY-ID>-D<n>`）+去向分账/技术债/分工与验收锚点），与需规 story 同名同目录层级，文头反向链接 story
+    - `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— story 交付设计（架构师产，每 story 必产：范围边界/核心链路自包含叙述+复杂链路配图/分层落位/契约与模型引用/技术决策一句话+编号（`<STORY-ID>-D<n>`）+去向分账/技术债/分工与验收锚点），与需规 story 同名同目录层级（`sources` 指回需规，正文不另写来源指针）
     - `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md` —— feature 共享基线（按需：同 feature ≥2 story 共享非平凡呈现/交互/契约设计时建；只装跨 story 稳定内容，一开始就跨 story 共享的决策用 `<DOMAIN>-D<n>`（全域连续，story 级上收保持原号），story spec 同目录引用不重抄，偏离写 story 决策并标「基线待同步」）
     - **spec 禁平铺**：`docs/spec/` 根下不放 `story-*.md` / `feature-*.md`；给定需规路径即可机械映射（`requirements/` → `spec/`），查找不靠搜索
     - `docs/flows/<链路名>.md` —— 域级关键链路时序图（设计稿→实现后校准，README 一行一链路索引）

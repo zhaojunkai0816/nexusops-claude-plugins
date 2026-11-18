@@ -1,9 +1,16 @@
 # 版本管理规范（提交规范 → SemVer 版本 → CHANGELOG）
 
-> **适用范围（选装模块）**：本规范解决「版本化交付」场景——发版产物给下游、多模块版本依赖、产物缓存、发布说明产出。库/服务/基础组件适用；纯文档、无发版产物、无下游消费版本的项目不启用（`/ainmm:initialize` 形态判定），未启用项目无版本 bump/CHANGELOG 约束、不装 Gate0 版本门禁。**例外**：CHANGELOG 生成（发布说明/周报/月报）任何 git 项目可单独用（见 [changelog.md](changelog.md)）。
-> 三层一体：**提交规范（信号）→ 版本纪律（决策）→ CHANGELOG（记录）**。提交规范全文在 [commit-convention.md](commit-convention.md)；CHANGELOG 生成方法在 [changelog.md](changelog.md)；本文件管 SemVer 语义与版本纪律。
-> 项目填实版（真实版本号、模块结构、发版方式/发版脚本路径、当前策略）由 `ainmm:initialize` 生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
-> 落地：发版推导 `nexusops-rules version plan`（从 Conventional Commits 算 next version + 输出 CHANGELOG 分组原料；规则实现在独立 CLI 仓，需 ≥ 0.12.0）；Gate0 提交前门禁——`nexusops-rules version check`（`--mode freeze` 有发版流水线的项目 / `--mode bump` 存量项目 / `--pom-sync` Maven 字面布局；判定与豁免细节 `nexusops-rules explain version-freeze|version-bump|version-pom-sync`），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE / POM_SYNC 接入时改写，CLI 缺失放行）+ 敏感信息禁令 `ainmm:ainmm-norms` 的 [commit-gate.sh](../ainmm-norms/references/scripts/commit-gate.sh)（pre-commit 扫 staged diff——注释行一并命中——见 commit-convention.md「敏感信息禁令」）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
+**适用范围（选装模块）**：本规范解决「版本化交付」场景——发版产物给下游、多模块版本依赖、产物缓存、发布说明产出。库/服务/基础组件适用；纯文档、无发版产物、无下游消费版本的项目不启用（`/ainmm:initialize` 形态判定），未启用项目无版本 bump/CHANGELOG 约束、不装 Gate0 版本门禁。**例外**：CHANGELOG 生成（发布说明/周报/月报）任何 git 项目可单独用（见 [changelog.md](changelog.md)）。
+
+三层一体：**提交规范（信号）→ 版本纪律（决策）→ CHANGELOG（记录）**。提交规范全文在 [commit-convention.md](commit-convention.md)；CHANGELOG 生成方法在 [changelog.md](changelog.md)；本文件管 SemVer 语义与版本纪律。
+
+项目填实版（真实版本号、模块结构、发版方式/发版脚本路径、当前策略）由 `ainmm:initialize` 生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
+
+落地：发版推导 `nexusops-rules version plan`（从 Conventional Commits 算 next version + 输出 CHANGELOG 分组原料；规则实现在独立 CLI 仓，需 ≥ 0.12.0）。
+
+Gate0 提交前门禁——`nexusops-rules version check`（`--mode freeze` 有发版流水线的项目 / `--mode bump` 存量项目 / `--pom-sync` Maven 字面布局；判定与豁免细节 `nexusops-rules explain version-freeze|version-bump|version-pom-sync`），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE / POM_SYNC 接入时改写，CLI 缺失放行）。
+
+敏感信息禁令：`ainmm:ainmm-norms` 的 [commit-gate.sh](../ainmm-norms/references/scripts/commit-gate.sh)（pre-commit 扫 staged diff——注释行一并命中——见 commit-convention.md「敏感信息禁令」）。**AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer），默认装，见 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 
 ## 一、SemVer 通用规则
 

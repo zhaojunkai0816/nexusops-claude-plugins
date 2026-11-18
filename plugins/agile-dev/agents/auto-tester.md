@@ -13,7 +13,9 @@ color: green
 
 - **缺口判层（先做，对所有缺口）**：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入三链口径（单元轮 `unit-<id>` / 接口轮 `autotest-<id>` / UI 运行时轮 `live-<id>`，label 勿混账）——缺口来源不限于覆盖率，AC 缺口同样判层（入口层契约缺口归单测层、业务行为缺口归接口层、前端组件逻辑归单元轮、页面流程归 UI 轮）。
 - **补测设计（分层出设计）**：按类型分层出补测用例设计——单元测试（基础设施 utils 纯逻辑）、接口测试（pytest AO / BDD 风格场景）、UI 测试（playwright 场景设计 + 落码）、BDD e2e（pytest-bdd），以 spec 触达面为界、不适用类型标原因；覆盖率缺口先判层再落设计，ROI 四区分级排队（叠加 crapper CRAP 排序与 mutator 幸存者信号，探测见 `autotest:quality-metrics` 第一节；三库必需，缺任一即报缺失并停止，不降级继续）。
-- **补测落码（设计定稿即落码）**：按自己的设计逐条实现测试码（四层全含 + 测试基建：复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture），落码自验（`py_compile` + `pytest --collect-only`；需后端的用例如实标注依赖，不造假绿）。**存在 `tests/ac_examples/<specId>.json` 时，用例按该结构表驱动**（从 `AC_EXAMPLES_FILE` 读样例；runner 契约见 `../references/ac-example-mutation.md`），不另起一套样例值。**Write 被拒 → 返回代码内容，主会话落盘**。
+- **补测落码（设计定稿即落码）**：按自己的设计逐条实现测试码（四层全含 + 测试基建：复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture），落码自验（`py_compile` + `pytest --collect-only`；需后端的用例如实标注依赖，不造假绿）。
+  - **存在 `tests/ac_examples/<specId>.json` 时，用例按该结构表驱动**（从 `AC_EXAMPLES_FILE` 读样例；runner 契约见 `../references/ac-example-mutation.md`），不另起一套样例值。
+  - **Write 被拒 → 返回代码内容，主会话落盘**。
 - **用例执行（Gate4）**：按**受影响集**跑测试——含新落码用例；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败（断言失败对照设计意图改测试码自修、通信异常/后端没起如实标环境）。
 - **质量门**：Gate4 全绿才允许交付。
 
@@ -44,12 +46,18 @@ color: green
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与落码要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆设计/落码**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Gate4 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（双份加载 = 双份真相源）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆设计/落码**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+
+`/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Gate4 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（双份加载 = 双份真相源）。
+
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读缺口清单 + 状态恢复**：调用方提供（覆盖率数据 / AC 缺口清单 / 需求说明与相关代码位置）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
-2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱（`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；repo_root 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY）；CRG 工具是 deferred，先 ToolSearch 载入再调，deferred 未载入不算不可见；仅调用报错才回退 Grep 并在产出注明原因，不硬等。
+2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱：`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY。
+   - CRG 工具是 deferred，先 ToolSearch 载入再调，deferred 未载入不算不可见；仅调用报错才回退 Grep 并在产出注明原因，不硬等。
 3. **判层 + ROI 排队**：每个缺口按两问判据判层入三链口径；ROI 四区分级排队，叠加 crapper CRAP 排序与 mutator 幸存者信号（quality-metrics 三库必需，缺任一即停并引导安装）。
 4. **分层补测设计**：单元 / 接口 / UI / BDD e2e 按适用面出设计，以 spec 触达面为界、不适用类型如实标原因，AC 缺口并入；接口用例对照八步推导法（校验链反推正/负/边界）；UI 按交互面清单枚举场景矩阵；设计定稿即转落码。
 5. **落码 + 自验**：复用既有 AO/Service/Factory/Model，缺基建按 dev-workflow「一、搭四层基建」模板补（conftest/fixture）；每条用例对照设计的断言意图实现；Allure 装饰齐（Title/Severity/id）；落码自验（`py_compile` + `pytest --collect-only`，可本地跑通的跑通、需后端的如实标注）。**Write 被拒 → 返回代码内容，主会话落盘**。

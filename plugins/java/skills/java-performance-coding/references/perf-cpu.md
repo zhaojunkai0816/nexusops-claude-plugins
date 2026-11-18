@@ -3,6 +3,8 @@
 > java-performance-coding skill 的 reference：热点路径上「每条指令更省」的 14 条，每条 ❌ → ✅ → 为什么。
 > 关联：对象 / 内存维度见 [perf-memory.md](perf-memory.md)；数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)；异常体系规范见 `java:java-error-handling`；日志规范见 `java:java-logging`。
 
+## 条目
+
 ### P01 减少数据类型转换
 - ❌ 方法参数 `String orderId`，体内 `Long.parseLong` 用了两次、出口又 `String.valueOf` 转回去；`Integer` 参数与 `Long` 字段来回赋值
 - ✅ 参数 / 局部变量 / 返回值类型与数据源头一致（DB 是 bigint → 全链路 `Long`/`long`），确需边界转换只转一次

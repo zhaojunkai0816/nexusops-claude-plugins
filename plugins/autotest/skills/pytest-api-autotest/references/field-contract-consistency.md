@@ -1,6 +1,8 @@
 # 字段契约三方一致性（前端校验 × 后端注解 × DB 约束 × story 约束依据）
 
-> 同一条业务约束通常在三处各写一遍：前端表单规则、后端 DTO 校验注解、DB 列约束；**定义处是 story 的字段约束表**（`R<n>` 行）。三处实现漂移是常态，**只测一侧等于没测契约**；三处一致但 story 没有对应约束行，则是「一致地错/漏」——对账发现不了，必须单独判。本文件给三源提取、对账矩阵、判定处置与用例生成规则；UI 场景设计见 `autotest:playwright-ui-autotest` 的 [ui-case-design.md](../../playwright-ui-autotest/references/ui-case-design.md) §四，后端注解 → 用例映射见 [case-design.md](case-design.md)「四」。
+> 同一条业务约束通常在三处各写一遍：前端表单规则、后端 DTO 校验注解、DB 列约束；**定义处是 story 的字段约束表**（`R<n>` 行）。三处实现漂移是常态，**只测一侧等于没测契约**；三处一致但 story 没有对应约束行，则是「一致地错/漏」——对账发现不了，必须单独判。
+
+> 本文件给三源提取、对账矩阵、判定处置与用例生成规则；UI 场景设计见 `autotest:playwright-ui-autotest` 的 [ui-case-design.md](../../playwright-ui-autotest/references/ui-case-design.md) §四，后端注解 → 用例映射见 [case-design.md](case-design.md)「四」。
 
 ## 一、为什么必须三方对账
 
