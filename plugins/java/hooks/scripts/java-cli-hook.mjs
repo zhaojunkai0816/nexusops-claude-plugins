@@ -110,7 +110,7 @@ function callCli(args, cwd) {
 
 /** 统计红线/提醒与命中规则。 */
 function counts(findings) {
-  const red = findings.filter((f) => f.severity === 'B').length
+  const red = findings.filter((f) => f.severity === 'ERROR').length
   return { red, warn: findings.length - red, ids: [...new Set(findings.map((f) => f.ruleId))] }
 }
 

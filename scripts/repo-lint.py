@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """本仓库自检——.claude/rules/ 可确定性判定红线的机器投影（供 precommit-check.py 总检调用）。
 
-B 红线（确定性，机器可判，命中 exit 1）：
+ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-readme-sync        README 插件列表 ↔ 磁盘插件目录双向同步（三处同步的第三处）
   repo-skill-size         自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
   repo-rules-size         .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
@@ -13,7 +13,7 @@ B 红线（确定性，机器可判，命中 exit 1）：
   repo-source-attribution  插件文案禁「提炼自」来源归属句（反模式十二）
   repo-antipattern-reference  「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
   repo-tombstone          living 文档墓碑句：标题/正文「（原 X）」原名注记与「原插件已删除」演进史宣告
-                          （B，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 W 自查——外部世界弃用知识豁免）
+                          （ERROR，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 WARN 自查——外部世界弃用知识豁免）
   repo-process-artifact   过程产物：.claude/todo|.claude/plans 文件名须 YYYYMMDD-<kebab-slug>.md；且禁止入库
                           （git ls-files 非空即红——commit-artifact-process 只扫暂存区，本条补存量 tracked 盲区）
   repo-git-hooks-active   git hooks 活性：.githooks/pre-commit|commit-msg 必须在库（随 clone 分发）；core.hooksPath
@@ -24,7 +24,7 @@ B 红线（确定性，机器可判，命中 exit 1）：
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
 
-W 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
+WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
                           （反模式十八；领域术语/流程选项文案误报见 allow）
   repo-skill-bare-reference  「归/见/查/用/参考/加载 + `裸skill名`」跨插件引用——应写完整 `插件:skill`（反模式一；
@@ -45,7 +45,7 @@ ignore 命中在收尾汇总「已豁免 N 条」，未知规则 / 非法条目�
 插件层自研 skill 照常检查。hooks.json / upstream.json / 目录结构等装配检查对所有插件生效。
 
 用法：python3 scripts/repo-lint.py
-退出码：0 全绿（W 仅提示）；1 任一 B 红线命中。
+退出码：0 全绿（W 仅提示）；1 任一 ERROR 拦截命中。
 """
 
 import json
@@ -372,8 +372,8 @@ def cn_number(token):
     return CN_DIGITS.get(token, 0)
 
 
-problems = []  # (rule, message) B 红线
-warnings = []  # (rule, message) W 提醒
+problems = []  # (rule, message) ERROR 拦截
+warnings = []  # (rule, message) WARN 提醒
 
 
 RULE_LABELS = {
@@ -418,7 +418,7 @@ def excerpt_around(line, match, before=12, after=36):
 
 
 def print_grouped(entries, marker):
-    """按规则分组输出条目（组头带标签、条数与 W 档处置指引）。"""
+    """按规则分组输出条目（组头带标签、条数与 WARN 档处置指引）。"""
     by_rule = {}
     for rule, message in entries:
         by_rule.setdefault(rule, []).append(message)
@@ -586,7 +586,7 @@ def component_registry(plugins):
 
 
 def check_r4_r9_r10_references(plugins):
-    """边界指路 / 裸 skill 引用 / 反向引用 agent（repo-skill-* 三条，B/W 档）。"""
+    """边界指路 / 裸 skill 引用 / 反向引用 agent（repo-skill-* 三条，ERROR/WARNARN 档）。"""
     agents = agent_registry()
     skills = skill_registry(plugins)
     for plugin in plugins:
@@ -612,7 +612,7 @@ def check_r4_r9_r10_references(plugins):
                     for lineno, line in enumerate(read_text(full).splitlines(), 1):
                         if allowed(rel_path, line):
                             continue
-                        # repo-skill-agent-pointer：边界指路指 agent（B，明确违反「不要用于指向 skill/插件名」）
+                        # repo-skill-agent-pointer：边界指路指 agent（ERROR，明确违反「不要用于指向 skill/插件名」）
                         boundary = BOUNDARY_TO_AGENT.search(line)
                         if boundary and in_skills and boundary.group(2) in agents:
                             problems.append(
@@ -623,7 +623,7 @@ def check_r4_r9_r10_references(plugins):
                                 )
                             )
                             continue
-                        # repo-skill-bare-reference：跨插件裸 skill 名引用（W，应写完整 `插件:skill`）
+                        # repo-skill-bare-reference：跨插件裸 skill 名引用（WARN，应写完整 `插件:skill`）
                         for match in BARE_SKILL_REF.finditer(line):
                             token = match.group(2)
                             owner = skills.get(token)
@@ -635,7 +635,7 @@ def check_r4_r9_r10_references(plugins):
                                         f"应写完整 `{owner}:{token}`",
                                     )
                                 )
-                        # repo-skill-reverse-reference：skills 内其他 <插件>:<agent> 引用（W，疑似反向引用）
+                        # repo-skill-reverse-reference：skills 内其他 <插件>:<agent> 引用（WARN，疑似反向引用）
                         if in_skills:
                             for match in NAMESPACED_AGENT.finditer(line):
                                 if match.group(2) in agents:
@@ -741,7 +741,7 @@ def check_r6_upstream(plugins):
 
 
 def check_r7_r8_words(plugins):
-    """repo-source-attribution / repo-uncertain-wording：来源归属句（B）与不确定表述（W）。"""
+    """repo-source-attribution / repo-uncertain-wording：来源归属句（ERROR）与不确定表述（WARN）。"""
     # 「X自」归属句家族；负向预查排除「自然/自动」等跨词边界子串误报（如「随重构自然淘汰」）
     attribution_re = re.compile(r"(提炼|衍生|重构|改写|改编|摘编|借鉴)自(?![然动])")
     for plugin in plugins:
@@ -840,7 +840,7 @@ def hidden_skills(plugins):
 
 
 def check_r12_skill_wiring(plugins):
-    """隐藏 skill 的装配孤岛检测（W，启发式；反模式十一接线）。"""
+    """隐藏 skill 的装配孤岛检测（WARN，启发式；反模式十一接线）。"""
     corpus = []
     for plugin in plugins:
         for sub in ("agents", "commands", "skills"):
@@ -993,7 +993,7 @@ READONLY_CLAIM = re.compile(r"不落码|只返回内容|交调用方落盘|不�
 
 
 def check_r14_agent_tool_decl(plugins):
-    """Agent 只读约束的工具层落地检测（W，启发式）：正文自称只读但 frontmatter 未声明工具面。"""
+    """Agent 只读约束的工具层落地检测（WARN，启发式）：正文自称只读但 frontmatter 未声明工具面。"""
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
@@ -1123,7 +1123,7 @@ def check_r17_hook_log_sync(plugins):
 
 
 def main():
-    """跑全部 repo 规则组检查并输出分组结果；B 命中退出码 1，否则 0。"""
+    """跑全部 repo 规则组检查并输出分组结果；ERROR 命中退出码 1，否则 0。"""
     global problems, warnings
     plugins = plugin_dirs()
     check_r1_readme_sync(plugins)
@@ -1153,7 +1153,7 @@ def main():
     if exempted:
         print(f"ℹ️  已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
     if warnings:
-        print(f"⚠️  W 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
+        print(f"⚠️  WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
         print_grouped(warnings, "⚠️ ")
     if problems:
         print_grouped(problems, "❌ ")
@@ -1163,7 +1163,7 @@ def main():
     if problems:
         tail = f"；已豁免 {len(exempted)} 条" if exempted else ""
         print(
-            f"❌ repo-lint 未通过：{len(problems)} 条 B 红线"
+            f"❌ repo-lint 未通过：{len(problems)} 条 ERROR 拦截"
             f"（{counts_text(problems)}；另有 {len(warnings)} 条提醒{tail}）"
         )
         return 1

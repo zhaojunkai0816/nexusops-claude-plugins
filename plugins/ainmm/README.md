@@ -79,7 +79,7 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 
 **全局 30 天概览**：`/ainmm-report`（侧栏面板，跨项目聚合，既有能力，不受上述缝隙影响）。
 
-**索引派生化（本仓库维护者）**：`nexusops-rules docs index` 生成 docs 目录索引（机制在独立 CLI，≥ 0.14.0；≥ 5.2.0 起同机制接管带标记对的 `docs/<组>/README.md`，如 `decisions/README.md`；≥ 5.3.0 起 `index.root_mode: directories` 让根索引只列目录、文件清单归各目录 README）、`--check` 提交前查漂移；手维护索引的漏登记由 `docs check` 的 `docs-debt-index`（B）/ `docs-index-completeness`（W）兜底（≥ 5.2.0）。项目专属文案配 `project.yaml` 的 `nexusops.ainmm`。
+**索引派生化（本仓库维护者）**：`nexusops-rules docs index` 生成 docs 目录索引（机制在独立 CLI，≥ 0.14.0；≥ 5.2.0 起同机制接管带标记对的 `docs/<组>/README.md`，如 `decisions/README.md`；≥ 5.3.0 起 `index.root_mode: directories` 让根索引只列目录、文件清单归各目录 README）、`--check` 提交前查漂移；手维护索引的漏登记由 `docs check` 的 `docs-debt-index`（ERROR）/ `docs-index-completeness`（WARN）兜底（≥ 5.2.0）。项目专属文案配 `project.yaml` 的 `nexusops.ainmm`。
 
 ## AINMM 模型速览
 
@@ -132,7 +132,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 - [versioning.md](skills/ainmm-versioning/references/versioning.md) —— SemVer + AI 时代版本纪律（构建身份≠发布版本 / 版本字段冻结 / CLI 只读推导版本与 CHANGELOG 原料、发版执行归项目脚本/CI / 按形态分档：产品库·持续部署服务·monorepo·存量手工）+ 多模块 ${revision} 布局 + 前端 release-please 单选 + Gate0 门禁（`version check --mode freeze|bump --pom-sync`，装不装是项目选择）
 - [commit-convention.md](skills/ainmm-versioning/references/commit-convention.md) —— 提交规范（格式 / type→版本位→CHANGELOG 归类统一矩阵 / release 提交 / AI 纪律）
 - [changelog.md](skills/ainmm-versioning/references/changelog.md) —— CHANGELOG 生成（分类 → 翻译成用户语言 → 噪音过滤 → 格式/变体，原 changelog 插件能力并入）
-- [scripts/version-gate.sh](skills/ainmm-versioning/references/scripts/version-gate.sh) —— 版本门禁薄入口（复制到项目 scripts/，按发版模式改 `MODE=freeze|bump`、Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check` VER01–VER03，CLI 缺失放行；仅用户确认启用版本模块的项目装）
+- [scripts/version-gate.sh](skills/ainmm-versioning/references/scripts/version-gate.sh) —— 版本门禁薄入口（复制到项目 scripts/，按发版模式改 `MODE=freeze|bump`、Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`（`version-freeze` / `version-bump` / `version-pom-sync`），CLI 缺失放行；仅用户确认启用版本模块的项目装）
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）+ 确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
 

@@ -8,15 +8,15 @@
 | --- | --- | --- | --- |
 | `PreToolUse` | `Edit\|Write` | budget | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档） |
 | `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数（修好了就清零） |
-| `PostToolUseFailure` | `Bash` | failure | 失败签名归一化 → 连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → W 提醒（additionalContext，不拦截） |
+| `PostToolUseFailure` | `Bash` | failure | 失败签名归一化 → 连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
 | `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权） |
 | `SessionStart` | — | session | `source=compact` 注入一行状态摘要（压缩前状态保留）；顺手清理过期状态与轮转日志 |
 
 ## 两个哨兵
 
-**失败循环哨兵（W 档）**：失败签名 = `mask(命令) + mask(错误文本)` 双掩码键——hex/主机端口/引号串/路径/数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
+**失败循环哨兵（WARN 档）**：失败签名 = `mask(命令) + mask(错误文本)` 双掩码键——hex/主机端口/引号串/路径/数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
 
-**文件预算守卫（B 档，默认 deny）**：只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`HANDOFF*.md`（临时文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
+**文件预算守卫（ERROR 档，默认 deny）**：只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`HANDOFF*.md`（临时文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 

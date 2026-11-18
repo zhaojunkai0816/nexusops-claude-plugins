@@ -2,7 +2,7 @@
 
 > AI 生成代码最常见的结构病灶：if 嵌套深层叠、for 套 if、else-if 长链、扁平 if 瀑布（深度 1 但十几个 if 顺序堆叠）。
 > 本 reference 给**可判定的预算阈值**（不是「要优雅」的空话）与**五个降维手法**（正反例成对）。
-> 机械可查项已下沉 lint hook（J19 嵌套深度 / J20 else-if 链，W 档提醒）；圈复杂度与重复模式靠本页 + review 对照。
+> 机械可查项已下沉 lint hook（`java-deep-nesting` 嵌套深度 / `java-else-if-chain` else-if 链，ERROR 拦截）；圈复杂度与重复模式靠本页 + review 对照。
 
 ## 一、原则：嵌套不是罪，没有名字的嵌套才是
 
@@ -209,7 +209,7 @@ public String validate(PaymentFormSnapshot s) {
 
 ## 五、机械自查与 review 对照
 
-- **hook 自动拦（W 档提醒，命中即按本页手法重构，不是可忽略的风格意见）**：J19 控制关键字缩进 ≥20 列（≥5 层）、J20 同链 `} else if` 累计 ≥4 个（≥5 分支）
+- **hook 自动拦（ERROR 拦截，命中即按本页手法重构）**：`java-deep-nesting` 控制关键字缩进 ≥20 列（≥5 层）、`java-else-if-chain` 同链 `} else if` 累计 ≥4 个（≥5 分支）
 - **review 对照（hook 查不了的）**：圈复杂度、重复三元组、布尔链长度、隐式状态机——按第二节预算逐轴核对
 - **豁免标注**：状态机显式化后转移逻辑仍深的，方法注释注明豁免，review 不再报
 
@@ -221,4 +221,4 @@ public String validate(PaymentFormSnapshot s) {
 - [ ] 遍历+判断+累积先想流式谓词；多值累积用提取不用硬 Stream（手法四）
 - [ ] 校验/分流规则 ≥10 条或出现 3+ 条件布尔链 → 规则表化（第四节）；≤5 条不抽象
 - [ ] 超深豁免必须已状态机显式化 + 注释标注，不留隐式布尔标志（手法五）
-- [ ] lint J19/J20 命中 → 按对应手法重构，不静默绕过
+- [ ] lint `java-deep-nesting` / `java-else-if-chain` 命中 → 按对应手法重构，不静默绕过

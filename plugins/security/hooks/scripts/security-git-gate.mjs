@@ -137,8 +137,8 @@ for (const cliArgs of calls) {
 const findings = [
   ...new Map(allFindings.map((f) => [`${f.ruleId}|${f.file}|${f.line}|${f.message}`, f])).values(),
 ]
-const red = findings.filter((f) => f.severity === 'B')
-const warn = findings.filter((f) => f.severity !== 'B')
+const red = findings.filter((f) => f.severity === 'ERROR')
+const warn = findings.filter((f) => f.severity !== 'ERROR')
 log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
   cmd: mask(command, 160),
   red: red.length,

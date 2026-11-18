@@ -21,25 +21,25 @@
 **PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则；Node 适配器调 **`nexusops-rules` CLI**（栈 `pytest`，规则实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；轮次收尾复查未提交改动（B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复）。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。**格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3）**。规则总表 `nexusops-rules list --stack pytest`）：
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-rules CLI / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（W、会话内一次、非阻塞；playwright 栈不启用）。
 
-| 规则 ID | 码 | 规则 | 档 |
-| --- | --- | --- | --- |
-| pytest-allure-annotations | P01 | Allure 注解完备性（AST）+ 文件内 id 重复（API 测试要求 title/severity/id；单测要求 title） | B |
-| pytest-allure-label-mixing | P02 | API 测试与单测标签混用 | B |
-| pytest-allure-hardcoded-label | P03 | Epic/Feature/Tag 硬编码字符串 | B |
-| pytest-ao-layer | P04 | AO 层红线（model_dump / check_* 软断言 / TestContext / 依赖 Service） | B |
-| pytest-service-soft-assert | P05 | Service 层禁 `check_*` 软断言（须 require_* 硬断言） | B |
-| pytest-service-raw-request | P06 | Service 层禁手搓 Request（须走 Factory build_*） | B |
-| pytest-service-api-client | P07 | Service 层禁直接用 api_client（必须经 AO） | B |
-| pytest-handwritten-attach | P08 | 手写 allure.attach（走项目 attach 工具） | B |
-| pytest-http-code-success | P09 | 接口/服务层 `status_code == 200` 判成功（业务码非 HTTP 码；单测假 Response 按路径排除） | B |
-| pytest-hyphen-test-dir | P10 | 测试目录含连字符（须 snake_case，改到即迁） | B |
-| pytest-bare-pydantic-model | P11 | Model 层裸 pydantic BaseModel（须继承项目统一基类） | B |
-| pytest-faker-direct-import | P12 | Factory 层直接 import faker（须走项目 Fake 封装） | B |
-| pytest-raw-assert | P13 | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | B |
+| 规则 ID | 规则 | 档 |
+| --- | --- | --- |
+| pytest-allure-annotations | Allure 注解完备性（AST）+ 文件内 id 重复（API 测试要求 title/severity/id；单测要求 title） | ERROR |
+| pytest-allure-label-mixing | API 测试与单测标签混用 | ERROR |
+| pytest-allure-hardcoded-label | Epic/Feature/Tag 硬编码字符串 | ERROR |
+| pytest-ao-layer | AO 层红线（model_dump / check_* 软断言 / TestContext / 依赖 Service） | ERROR |
+| pytest-service-soft-assert | Service 层禁 `check_*` 软断言（须 require_* 硬断言） | ERROR |
+| pytest-service-raw-request | Service 层禁手搓 Request（须走 Factory build_*） | ERROR |
+| pytest-service-api-client | Service 层禁直接用 api_client（必须经 AO） | ERROR |
+| pytest-handwritten-attach | 手写 allure.attach（走项目 attach 工具） | ERROR |
+| pytest-http-code-success | 接口/服务层 `status_code == 200` 判成功（业务码非 HTTP 码；单测假 Response 按路径排除） | ERROR |
+| pytest-hyphen-test-dir | 测试目录含连字符（须 snake_case，改到即迁） | ERROR |
+| pytest-bare-pydantic-model | Model 层裸 pydantic BaseModel（须继承项目统一基类） | ERROR |
+| pytest-faker-direct-import | Factory 层直接 import faker（须走项目 Fake 封装） | ERROR |
+| pytest-raw-assert | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | ERROR |
 
-规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；实现在 CLI 仓 `src/rules/pytest/rules.ts`，台账见 CLI 仓 `docs/rules/pytest/`（4 份分类台账）。短码 Pxx 只作插件内索引。
+规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；实现在 CLI 仓 `src/rules/pytest/rules.ts`，台账见 CLI 仓 `docs/rules/pytest/`（4 份分类台账）。规则以全拼 ID 引用。
 
-档位判据：本插件全部规则为 **B 红线**（exit 2 反馈给 Claude 即时修复，非阻塞）；W 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`nexusops-rules lint --stack pytest <file.py|dir>`（退出码 0=干净、1=有 B 红线）。
+档位判据：本插件全部规则为 **ERROR 拦截**（exit 2 反馈给 Claude 即时修复，非阻塞）；WARN 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`nexusops-rules lint --stack pytest <file.py|dir>`（退出码 0=干净、1=有 ERROR 拦截）。
 
 消费侧圈范围：pytest 栈定位是接口测试专项，建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.pytest` 圈定测试工程目录（CLI ≥ 1.1.0；全仓扫时杂散 .py 会进检查面，规则自带 tests/services 目录段 scope 兜底）；手动全量加 `--respect-gitignore`（CLI ≥ 1.2.0，按 .gitignore 过滤构建产物噪声），圈范围配置失效跑 `doctor lint` 体检（missing 即退出 1）。
 
@@ -55,16 +55,16 @@
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
 
-**PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则；Node 适配器（`autotest-cli-hook.mjs`，栈经参数区分）调 **`nexusops-rules` CLI**（栈 `playwright`，实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；Stop 复查只拦 B。生效需 CLI ≥ **2.7.0**；CLI 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。规则总表 `nexusops-rules list --stack playwright`）：
+**PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则；Node 适配器（`autotest-cli-hook.mjs`，栈经参数区分）调 **`nexusops-rules` CLI**（栈 `playwright`，实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext；Stop 复查只拦 ERROR。生效需 CLI ≥ **2.7.0**；CLI 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。规则总表 `nexusops-rules list --stack playwright`）：
 
-| 规则 ID | 码 | 规则 | 档 |
-| --- | --- | --- | --- |
-| playwright-locator-dom-position | PW01 | 选择器内 `:nth-child` / `:nth-of-type`；`.nth()` 位置取元素（定位器链 / 定位器变量单实参） | B |
-| playwright-locator-xpath | PW02 | xpath 定位（`//` / `(//` / `xpath=` 前缀） | B |
-| playwright-locator-legacy-handle | PW03 | ElementHandle 旧 API（`page.$` / `$$` / `$eval` / `$$eval` / `$x`，绕过自动等待） | B |
-| playwright-testid-bare-selector | PW04 | `locator('[data-testid=…]')` 裸属性选择器（改 `getByTestId`） | B |
-| playwright-locator-dynamic-selector | PW05 | 选择器串内模板插值 `${}` / 字符串 `+` 相加（动态 class/id 信号） | B |
-| playwright-locator-css-fallback | PW06 | CSS 类选择器兜底（优先 role/testid；可用性机器不可判定故 W 提醒不拦） | W |
+| 规则 ID | 规则 | 档 |
+| --- | --- | --- |
+| playwright-locator-dom-position | 选择器内 `:nth-child` / `:nth-of-type`；`.nth()` 位置取元素（定位器链 / 定位器变量单实参） | ERROR |
+| playwright-locator-xpath | xpath 定位（`//` / `(//` / `xpath=` 前缀） | ERROR |
+| playwright-locator-legacy-handle | ElementHandle 旧 API（`page.$` / `$$` / `$eval` / `$$eval` / `$x`，绕过自动等待） | ERROR |
+| playwright-testid-bare-selector | `locator('[data-testid=…]')` 裸属性选择器（改 `getByTestId`） | ERROR |
+| playwright-locator-dynamic-selector | 选择器串内模板插值 `${}` / 字符串 `+` 相加（动态 class/id 信号） | ERROR |
+| playwright-locator-css-fallback | CSS 类选择器兜底（优先 role/testid；可用性机器不可判定故 WARN 提醒不拦） | WARN |
 
 模式全部锚定 Playwright API 面（`locator(` / `getBy*(` 实参、`page.$` 系成员、`.nth(` 接收链），不限文件名作用域；消费侧圈范围：建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.playwright` 圈定 e2e 目录收窄检查面。手动全量：`bash hooks/scripts/playwright-lint.sh <file|dir>` 或 `nexusops-rules lint --stack playwright <路径>`（台账见 CLI 仓 `docs/rules/playwright/locator-discipline.md`）。
 

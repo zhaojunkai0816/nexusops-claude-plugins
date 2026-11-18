@@ -48,7 +48,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 ### 三、Allure 分层标签（团队强制）
 
 - API 测试：`Epic` + `Feature` + `Story`（取自 requirements 同名）；单测：`suite` + `sub_suite`，**禁混用**。
-- Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。lint P01（B 档）按层校验：API 测试 title/severity/id 全查，单测只查 title。
+- Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。lint P01（ERROR 档）按层校验：API 测试 title/severity/id 全查，单测只查 title。
 
 ### 四、DB 只读断言（若项目接了 DB）
 

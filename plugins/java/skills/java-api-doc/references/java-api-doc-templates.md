@@ -178,7 +178,7 @@ public class OrderCreateRequest {
 - **禁混 springfox 系**注解（`@Api`/`@ApiOperation`/`@ApiModel`/`@EnableSwagger2`）与依赖——Boot 3/4 起不来，两套并存另一套是死注解。
 - **禁 springdoc 2.x 与其他接口文档 starter**；统一 springdoc 3.x。
 - 版本父 pom 统一管；注解版本由 springdoc 传递，子模块不写版本号。
-- Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint J15 B 档拦截）。
+- Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint `java-controller-doc` 拦截）。
 - `packages-to-scan` 必配业务包，不扫第三方端点。
 - 生产双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`，缺一即泄漏。
 - `@Schema`/`@Operation` 不写真实敏感样例值；改字段同步改文档注解。

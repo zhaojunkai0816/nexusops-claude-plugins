@@ -16,11 +16,17 @@ if (mode === 'garbage') {
 }
 const ruleId = process.env.STUB_RULE_ID || 'X01'
 const map = {
-  red: [{ file: 'src/Demo.ext', line: 1, ruleId, message: 'stub 红线', severity: 'B' }],
-  warn: [{ file: 'src/Demo.ext', line: 2, ruleId, message: 'stub 提醒', severity: 'W' }],
+  red: [{ file: 'src/Demo.ext', line: 1, ruleId, message: 'stub 红线', severity: 'ERROR' }],
+  warn: [{ file: 'src/Demo.ext', line: 2, ruleId, message: 'stub 提醒', severity: 'WARN' }],
   two: [
-    { file: 'src/Demo.ext', line: 1, ruleId: `${ruleId}A`, message: 'stub 红线', severity: 'B' },
-    { file: 'src/Demo.ext', line: 2, ruleId: `${ruleId}B`, message: 'stub 提醒', severity: 'W' },
+    {
+      file: 'src/Demo.ext',
+      line: 1,
+      ruleId: `${ruleId}A`,
+      message: 'stub 红线',
+      severity: 'ERROR',
+    },
+    { file: 'src/Demo.ext', line: 2, ruleId: `${ruleId}B`, message: 'stub 提醒', severity: 'WARN' },
   ],
   empty: [],
 }

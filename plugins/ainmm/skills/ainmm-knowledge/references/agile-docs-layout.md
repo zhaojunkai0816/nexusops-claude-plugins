@@ -124,7 +124,7 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 - **触发**（architect 出 spec 时判定）：域级链路 + 复杂度命中任一（跨层 ≥3 跳 / 异步 / 状态机 / 跨域交互）即画；CRUD 单表直通不画（注解与代码图谱已表达）。
 - **形态**：mermaid 时序图（关键失败分支用 alt 标注语义，如防探测分支）+ 文头元信息（场景一行 + 溯源链接：story/契约/域知识 + **校准状态：`设计稿`｜`已校准（<日期>）`**）。
 - **生命周期**：设计期随 spec 出草图（状态=设计稿）；实现合入后 dev 收尾**退役仪式**按码校准（类名/配置/分支核对）翻「已校准」——校准不欠账，欠账链路在退役仪式清单显式列出。
-- **索引**：`docs/flows/README.md` 一行一链路（链路名 → 文件 → 校准状态）。索引完整性由 `nexusops-rules docs check` 的 `docs-flow`（B）机检——新增链路文件必须在 README 登记，缺行即拦。
+- **索引**：`docs/flows/README.md` 一行一链路（链路名 → 文件 → 校准状态）。索引完整性由 `nexusops-rules docs check` 的 `docs-flow`（ERROR）机检——新增链路文件必须在 README 登记，缺行即拦。
 
 **目录 README 固定两段式**（索引是路由，不是枚举）：
 - 每个有文件的目录放一份 `README.md`：§1 介绍/规范（人写、稳定）+ §2 索引（`## 索引` 段，`nexusops-rules docs index` 生成的目录内文件清单，`--check` 拦漂移）。spec / decisions / debt 同规则，目录 README 自己维护自己的清单。

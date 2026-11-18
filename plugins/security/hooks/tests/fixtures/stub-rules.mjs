@@ -20,7 +20,7 @@ if (mode === 'pushcrash') {
         line: 1,
         ruleId: 'security-credential-credential-assign',
         message: 'stub 凭据红线',
-        severity: 'B',
+        severity: 'ERROR',
       },
     ]),
   )
@@ -46,7 +46,7 @@ if (mode === 'pushred') {
             line: 1,
             ruleId: 'push-protected-branch',
             message: '目标分支 main 受保护，禁止直接推送；请走合并请求',
-            severity: 'B',
+            severity: 'ERROR',
           },
         ]
       : []
@@ -55,11 +55,17 @@ if (mode === 'pushred') {
 }
 const ruleId = process.env.STUB_RULE_ID || 'X01'
 const map = {
-  red: [{ file: 'src/Demo.ext', line: 1, ruleId, message: 'stub 红线', severity: 'B' }],
-  warn: [{ file: 'src/Demo.ext', line: 2, ruleId, message: 'stub 提醒', severity: 'W' }],
+  red: [{ file: 'src/Demo.ext', line: 1, ruleId, message: 'stub 红线', severity: 'ERROR' }],
+  warn: [{ file: 'src/Demo.ext', line: 2, ruleId, message: 'stub 提醒', severity: 'WARN' }],
   two: [
-    { file: 'src/Demo.ext', line: 1, ruleId: `${ruleId}A`, message: 'stub 红线', severity: 'B' },
-    { file: 'src/Demo.ext', line: 2, ruleId: `${ruleId}B`, message: 'stub 提醒', severity: 'W' },
+    {
+      file: 'src/Demo.ext',
+      line: 1,
+      ruleId: `${ruleId}A`,
+      message: 'stub 红线',
+      severity: 'ERROR',
+    },
+    { file: 'src/Demo.ext', line: 2, ruleId: `${ruleId}B`, message: 'stub 提醒', severity: 'WARN' },
   ],
   empty: [],
 }

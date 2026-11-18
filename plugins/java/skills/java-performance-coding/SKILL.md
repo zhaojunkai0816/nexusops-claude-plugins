@@ -85,18 +85,18 @@ paths:
 | 异常体系 / 全局处理器 / 错误码 | `java:java-error-handling`（本 skill 只管异常的性能面 P10/P29/P30/P31） |
 | 接口批量形态 / 序列化契约 | `java:java-api-design`（八、批量与异步；五、序列化约定） |
 | Redis 缓存治理（TTL / 上限 / 三防） | `java:redis-cache`（P25 只管本地 Map / 静态集合） |
-| 日志规范与占位符 | `java:java-logging`（J06 红线近亲） |
+| 日志规范与占位符 | `java:java-logging`（`java-log-string-concat` 近亲） |
 | 并发防护（锁 / 幂等 / 限流） | `java:java-concurrency-guard`（性能 ≠ 防护，两个维度） |
 
-## 五、lint 联动（W 档提醒，落盘 .java 自动触发）
+## 五、lint 联动（ERROR 拦截，落盘 .java 自动触发）
 
-| 码 | 检出 | 对应条目 |
+| 规则 ID | 检出 | 对应条目 |
 | --- | --- | --- |
-| J16 | `Pattern.compile` 出现在非 `static final` 声明行 | P33 |
-| J17 | `new SimpleDateFormat`（创建贵 + 线程不安全） | P09 |
-| J18 | for/while 循环体内字符串拼接（`+= "…"` / `= x + "…"`） | P03 |
+| `java-pattern-compile-static` | 循环体内 `Pattern.compile`（每轮重编译） | P33 |
+| `java-simple-date-format` | 字段声明处的 `new SimpleDateFormat`（并发复用线程不安全） | P09 |
+| `java-loop-string-concat` | for/while 循环体内字符串拼接（`+= "…"` / `= x + "…"`） | P03 |
 
-W 档走 additionalContext 知悉不强拦（这三条是检测启发式/局部合法形态无法机械区分，修复口径见对应条目）。
+ERROR 档命中即拦；合法形态由检测作用域豁免（预编译只查循环内、日期格式器只查字段级），修复口径见对应条目。
 
 ## 验证清单
 

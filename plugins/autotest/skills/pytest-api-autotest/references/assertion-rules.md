@@ -24,7 +24,7 @@
 - **`tests/` 与 `services/` 禁裸 `assert`**：响应结构、业务码、文案、字段、列表长度、返回数据一律走 `ResponseChecker` / 领域 `require_*` / `check_*`。
 - **`with check:` 只出现在断言层内部**：测试层直接写 `with check: assert` 属裸 assert，同样禁止——调 `check_*` 助手即可。
 - **纯逻辑自检例外**：`assert len(FRESH_CASES) >= 10` 这类不涉及响应契约的本地自检可保留，须在该行或紧邻上一行注释「纯逻辑自检」；`unit_tests/` 与 `conftest.py` 不在本红线内。
-- **Hook P13（B 档红线）**：`tests/` / `services/` 的裸 `assert` 被拦截反馈（exit 2 反馈给 Claude 即时修复，非阻塞），交付前必须清零或标注纯逻辑自检。
+- **Hook `pytest-raw-assert`（ERROR 拦截）**：`tests/` / `services/` 的裸 `assert` 被拦截反馈（exit 2 反馈给 Claude 即时修复，非阻塞），交付前必须清零或标注纯逻辑自检。
 
 ### 反例 → 正例
 

@@ -33,7 +33,7 @@ UI 自动化的**场景设计 → 用例落码 → 工程化 → 运行与自愈
 
 > **组件库 test-id 透传坑**：部分组件库（如 antd pro-components 的 ProForm）在组件顶层写的 `data-testid` **不会透传到底层 input**（被吞未知 props）。若 testid 定位失效，改用字段稳定 `id`（组件常把字段 id 拼成 `{formName}_{fieldName}`）或 `name` 属性定位；要让 testid 透传需放进 `fieldProps` 而非组件顶层。遇 testid 失效先 Grep 项目组件库是否吞 testid。
 
-> **lint 拦截**：上述禁用的脆弱定位器由 `nexusops-rules` CLI playwright 栈 lint 拦截（PW01–PW06，`nexusops-rules list --stack playwright`）；css 兜底定位（PW06）为 W 提醒。
+> **lint 拦截**：上述禁用的脆弱定位器由 `nexusops-rules` CLI playwright 栈 lint 拦截（6 条，`nexusops-rules list --stack playwright`）；css 兜底定位（`playwright-locator-css-fallback`）为 WARN 提醒。
 
 ## 二、web-first assertions（禁 fixed sleep）
 
