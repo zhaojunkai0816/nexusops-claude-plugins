@@ -112,11 +112,11 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ### 4. 生成 docs/ 骨架（按 2.6 确认结果；既有布局迁移交 reorg）
 
-- 建 `docs/` 目录（若已有则跳过）+ `docs/README.md` 索引骨架（按模板，索引目录按 2.6 确认结果填）。不强行往 docs/ 塞内容——它是给项目自己往里放设计文档的容器。
+- 建 `docs/` 目录（若已有则跳过）+ `docs/README.md` 索引骨架（按模板；建议 `project.yaml` 配 `nexusops.ainmm.index.root_mode: directories`，根索引只列目录、链到各目录 README）。**每个确认的目录建一份 `<目录>/README.md`（固定两段式）**：§1 介绍/规范（定位、放什么/不放什么、命名、文头、新增/清理——从扫描证据填实，**不许只写一句话**，骨架见 `ainmm:ainmm-norms` 的 references/context-template.md「目录 README 骨架」）+ §2 `## 索引` 段（到下一个二级标题之间，`nexusops-rules docs index` 维护）。不强行往 docs/ 塞内容——它是给项目自己往里放设计文档的容器。
 - **按 2.6 确认结果落盘**（创建动作见 `ainmm:ainmm-knowledge` 的 `references/general-docs-layout.md`「创建动作」段，已有规范目录跳过不覆盖；**既有布局偏差项列迁移清单交 `/ainmm:reorg`，initialize 只建规范结构**）：
   - **按确认的目录集建目录**（各一个 `.gitkeep` 作空目录占位；目录内落首篇文档后即删——ainmm 插件 hook 在 SessionStart/Stop 自动清理）；**多模块形态**建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块（子仓/模块目录）不建（用户确认薄建个别模块除外）。
   - **需求流目录**：落点约定即 AGENTS.md「目录结构」段敏捷形态补丁（步骤 3 已落，真相源唯一）——**不另产 `.claude/rules/docs-convention.md` 薄索引**（存量该文件由 `/ainmm:update` 提议迁移合并后删除）；未确认需求流不落补丁。
-  - **业务知识目录**：README 增设「知识地图（按需查阅路径）」段；存量系统经用户确认反向填实（初稿标「AI 初稿待人工确认」）。
+  - **业务知识目录**：根 README 增设「知识地图（按需查阅路径）」段；每个目录 README 的 §1 写实目录规范（见上）；存量系统经用户确认反向填实（初稿标「AI 初稿待人工确认」）。
   - **模块卡片骨架（2.6 bootstrap 已确认时）**：按 bootstrap 推导结果落 `docs/modules/` 卡草稿与 `_index.yaml`（AI 初稿不写 confirmed；卡内「代码上是什么」取证自 CRG 图谱 + Read 现场，「为什么」留白人工补；AGENTS.md 目录段含组五片段）；小节写厚下沉主题轴的规则照组五。
   - **空确认**：不建任何子目录，仅 `docs/README.md` 索引占位；AGENTS.md 目录段写"子目录按主题出现时再建"。
 
@@ -192,7 +192,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ PREREQUISITES.md（环境预装清单：通用基线 + 栈运行时 + 依赖服务 + 插件 CLI + project.local.yaml KEY 索引 + 一键体检；已存在只补缺失项）
 ✓ .claude/settings.json（团队共享：enabledPlugins 按项目栈勾选；本机缺的插件由 initialize 自动 `--scope project` 补装，已安装跳过；CRG 权限白名单）
 ✓ .mcp.json.example（项目级 MCP 模板，`uvx`；.mcp.json 本地生成并 gitignore）
-✓ docs/README.md + <2.6 勾选组> 骨架（业务知识组 domain/flows/services/decisions/infrastructure/references + 知识地图段；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
+✓ docs/README.md（目录级索引 + 知识地图）+ <2.6 勾选组> 各目录 README（固定两段式：§1 目录规范 + §2 生成索引；业务知识组 domain/flows/services/decisions/infrastructure/references；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
 ✓ MEMORY.md（本地记忆，.gitignore 补 .claude/memory/ + MEMORY.md；生成/已存在跳过）
 ✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
 ✓ .claude/rules/versioning.md（版本规范，结合项目现状填实；**用户确认未启用则跳过并注明依据**/已存在跳过）

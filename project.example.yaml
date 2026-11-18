@@ -40,7 +40,7 @@ nexusops:
   # ③ 知识库 index / freshness
   ainmm:
     enabled: true
-    index: {}                     # 组描述覆盖 / 固定行 / references 白名单，结构见 ainmm:ainmm-knowledge
+    index: {}                     # 组描述覆盖 / 固定行 / references 白名单 / root_mode（directories = 根索引只列目录），结构见 ainmm:ainmm-knowledge
     freshness:
       exclude: []                 # 保鲜检测排除（glob），如 [references/claude/**]
 

@@ -77,27 +77,69 @@
 
 > **仓库布局段（多模块形态——multi 工作区 / monorepo）**：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明；multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md「落位」节。**monorepo 另有模块级 `<module>/AGENTS.md` 薄版**（~30-60 行，经用户确认为确有独有复杂度的模块生成——Claude 在该子树工作才按需加载，模板同「落位」节）。单仓项目不增设。
 
-## docs/README.md 骨架（索引，非手册；路由，非枚举）
+## docs/README.md 骨架（根入口：定位 + 目录索引 + 全局约定）
+
+根 README 只回答三件事：**①知识库怎么用**（根 → 目录 README → 文件）；**②有哪些目录**（生成索引，只列目录）；**③所有目录都适用的全局约定**。**不写**：逐文件清单、单个目录的写作规范（归目录 README §1）、状态跟踪、内容正文。生成器接管 `## 索引` 标题到下一个二级标题之间的内容（README 里不需要 HTML 注释）；根索引的目录级模式需 `project.yaml` 的 `nexusops.ainmm.enabled: true` + `index.root_mode: directories`（CLI ≥ 5.3.0）。
 
 ```markdown
 # docs/ —— 设计与架构文档
 
-> AGENTS.md 做地图指路，本目录做手册存细节。
+> AGENTS.md 做地图指路；本目录按主题存知识。根 README 只做路由与全局约定，每个子目录自己维护「§1 介绍/规范 + §2 索引」。
 
-## 目录索引
+## 索引
 
-- <列实际所建子目录 + 一句话用途，按 2.6 勾选的目录组拼；目录总览见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md、需求流组细节见 references/agile-docs-layout.md>
+## 知识地图（按需查阅路径）
 
-<!-- 本文件只做目录级路由（每条 = 一个目录或一篇入口），不手抄逐文件清单。逐文件枚举交给 `nexusops-rules docs index` 的自动段（docs/README.md 或带 index:auto 标记对的 docs/<组>/README.md 都接管，--check 拦漂移），或由子目录 README 自管；根索引自动段之外的手抄清单会触发 docs-index-completeness 提醒。层级各管各的索引：父 README 不复述子目录清单。 -->
+- 懂名词 → domain/ · 动链路 → flows/ · 动接口 → services/ · 问为什么 → decisions/ · 查依赖 → infrastructure/ · 找原始资料 → references/
 
-<!-- 勾业务知识组时，目录索引后增设「知识地图（按需查阅路径）」段：懂名词→domain/ · 动链路→flows/ · 动接口→services/ · 问为什么→decisions/ · 查依赖→infrastructure/ · 找原始资料→references/（写法见 `ainmm:ainmm-knowledge` 的 references/knowledge-methodology.md「知识地图」节） -->
+## 全局约定（跨目录）
+
+- **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。
+- **载体分流**：决策→decisions/、业务规则→domain/、契约→services/、字段级 schema→代码/OpenAPI、过程态→工作空间或 TODO。
+- **命名与文头**：文件名=内容语义（日期前缀例外见各目录规范）；文头按文档类型补元数据。
+- **保鲜与索引**：过时即删；文档增删后跑 `nexusops-rules docs index` 同步 `## 索引` 段，`--check` 拦漂移。
+- "AI 不知道就会写错"的进 AGENTS.md，"只是写不够好"的进本目录；living 文档禁墓碑句。
+```
+
+## 目录 README 骨架（每个有文件的目录一份；固定两段式）
+
+§1 是人写的手册（稳定、可读）：写清目录定位与文件规范，**不要只写一句话**；§2 交给生成器。§1 建议覆盖：
+
+- **定位**：这个目录放什么、什么时候该读它——首行 blockquote 会被根索引取作路由描述，一句话说清。
+- **放什么 / 不放什么**：边界与归属，不放的内容指向哪个载体。
+- **文件规范**：命名（内容语义，禁日期/里程碑；ADR/debt 日期前缀例外）、文头元数据、一篇一主题、禁过程态。
+- **新增与清理**：落盘补文头；过期/无用直接删；删除后跑索引生成。
+- **索引**：§2 `## 索引` 段（到下一个二级标题之间）由生成器维护，禁手改。
+
+```markdown
+# <目录>/ —— <一句话职责>
+
+> 定位：这个目录放什么、何时读（根索引取本行作路由描述）。
 
 ## 约定
 
-- "AI 不知道就会写错"的进 AGENTS.md，"只是写不够好"的进本目录。
-- 文档跟 repo 走、git 跟踪、团队共享。
-- living 文档禁墓碑句：「已退役 / 已迁移 /（原 X）」式演进史注记一律删句改现状，历史进 git / `decisions/` / 文末状态段。
+- 放什么：...
+- 不放什么：...（→ 归属载体）
+- 命名：...（内容语义；日期前缀仅 ADR/debt）
+- 文头：...（frontmatter 必填字段）
+- 新增/清理：落盘补文头；过期即删；删后跑 `nexusops-rules docs index`
+
+## 索引
+
+
 ```
+
+- 两段之外不写逐文件清单；`## 索引` 段由 `nexusops-rules docs index` 从文头/标题生成，`--check` 拦漂移。
+- 父级 README 只路由到子目录 README，不复述子级清单；目录不写索引也能被根索引链到目录本身。
+
+**`index.root_mode` 是什么**（`project.yaml` 的 `nexusops.ainmm.index.root_mode`，CLI ≥ 5.3.0）：
+
+| 取值 | 根索引内容 | 适用 |
+| --- | --- | --- |
+| `files`（缺省） | 逐文件列举（组头 + 组内每个 md） | 小知识库 / 单层目录，不需要目录 README |
+| `directories` | 只列目录，链到各目录 README，描述取该 README §1 首行 | 两段式目录 README 实践；文件清单归各目录 README，根索引不膨胀、不重复子级 |
+
+目录 README 的 §2 索引（标记段）两种模式都生效：`docs index` 会接管所有带标记对的 `docs/<目录>/README.md`。
 
 ## MEMORY.md 骨架（根，空索引，本地记忆）
 

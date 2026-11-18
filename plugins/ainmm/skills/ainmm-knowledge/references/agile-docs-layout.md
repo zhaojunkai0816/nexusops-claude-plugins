@@ -126,9 +126,10 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 - **生命周期**：设计期随 spec 出草图（状态=设计稿）；实现合入后 dev 收尾**退役仪式**按码校准（类名/配置/分支核对）翻「已校准」——校准不欠账，欠账链路在退役仪式清单显式列出。
 - **索引**：`docs/flows/README.md` 一行一链路（链路名 → 文件 → 校准状态）。索引完整性由 `nexusops-rules docs check` 的 `docs-flow`（B）机检——新增链路文件必须在 README 登记，缺行即拦。
 
-**story / ADR 索引不手抄**（索引是路由，不是枚举）：
-- spec 目录的 story 清单不写进 `docs/spec/README.md` 手抄——层级以 requirements `epic-*/_index.md`（需求真相源）与 `docs/README.md` 的 `nexusops-rules docs index` 生成段为准；确实需要 spec 目录自己的索引时，给 `docs/spec/README.md` 放 `index:auto` 标记对，由生成器重写（`--check` 拦漂移）。
-- `decisions/README.md` 按需建：**只放生成标记段**（`nexusops-rules docs index` 接管，链接相对目录生成），不手抄 ADR 清单；不建也能靠 `docs/README.md` 自动段检索。任何目录 README 手维护漏条目，`docs check` 的 `docs-index-completeness`（W）会提醒；debt 台账漏登记是 B（`docs-debt-index`）。
+**目录 README 固定两段式**（索引是路由，不是枚举）：
+- 每个有文件的目录放一份 `README.md`：§1 介绍/规范（人写、稳定）+ §2 索引（`## 索引` 段，`nexusops-rules docs index` 生成的目录内文件清单，`--check` 拦漂移）。spec / decisions / debt 同规则，目录 README 自己维护自己的清单。
+- 根 `docs/README.md` 用 `index.root_mode: directories`（≥ 5.3.0）只列目录并链到各目录 README（介绍取 §1 首句），不再逐文件枚举；requirements 的层级与状态索引仍是各 epic 的 `_index.md`（需求真相源），不再另做逐文件清单。
+- 手维护的目录索引（无生成段）由 `docs check` 兜底：`docs-debt-index`（B，台账漏详情文件）/ `docs-index-completeness`（W，README 像索引时漏登记、根 README 手抄枚举提醒）。
 
 ## 落点约定真相源（AGENTS.md 目录段，不产 rules 薄索引）
 

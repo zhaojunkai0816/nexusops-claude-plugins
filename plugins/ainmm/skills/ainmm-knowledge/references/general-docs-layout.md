@@ -148,7 +148,8 @@
 ## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）
 
 - **按确认的目录集建目录**（各一个 `.gitkeep` 作空目录占位，目录内落首篇文档后即删——ainmm 插件 hook 在 SessionStart/Stop 自动清理；已有目录跳过，同 initialize 一贯原则不覆盖）。**多模块形态**：目录建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块（子仓/模块目录）不建（用户确认薄建个别模块除外）。
-- `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
+- `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md；建议 `index.root_mode: directories`，根索引只列目录）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
+- **每个确认的目录建一份 `<目录>/README.md`（固定两段式）**：§1 目录手册（定位、放什么/不放什么、命名、文头、新增与清理——从扫描证据填实，禁一句话占位）+ §2 `## 索引` 段（到下一个二级标题之间，生成器维护）。
 - AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**多模块形态增补「仓库布局」表**（见「落位」节；monorepo 另按需生成模块级 `<module>/AGENTS.md` 薄版，模板同节）。
 - **确认结果含需求流组** → AGENTS.md 目录段追加需求流补丁（见 agile-docs-layout.md，不产 rules 薄索引）；其余组不落。
 - **含组一 + 存量系统**（已有代码）→ 可选**反向填实**（经用户确认，方法见 [knowledge-methodology.md](knowledge-methodology.md)「反向填实」节）；空项目跳过。

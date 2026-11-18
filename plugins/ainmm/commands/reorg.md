@@ -34,7 +34,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
-│   ├── README.md      # 文档库索引
+│   ├── README.md      # 文档库：根索引只列目录；各目录 README 固定两段式（§1 规范 + §2 生成索引）
 │   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md>
 ├── .claude/
 │   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning 按形态选装）

@@ -96,7 +96,7 @@ docs/<dir>/
 - 找原始资料 → references/
 ```
 
-**维护规则（索引是路由，不是枚举）**：索引只回答「该读哪一份」，不回答「这里有哪些份」——目录级路由（每个目录一行 + 知识地图）值得手写；**逐文件清单不手抄**，两条路二选一：①交给生成器——`nexusops-rules docs index` 重写 `index:auto:begin/end` 标记段（`docs/README.md` 与带标记对的 `docs/<组>/README.md` 都接管，链接按各 README 相对路径生成），`--check` 进提交前门禁拦漂移；②交给机器校验——手维护的目录索引由 `docs check` 对账（`docs-debt-index` B：debt 台账必须登记全部详情；`docs-index-completeness` W：目录 README 像索引时漏登记即提醒，根 README 自动段之外 ≥10 条逐文件链接视为手抄枚举）。**索引行不抄状态**（偿还进度、校准状态概览之外的细节留在详情文件），抄进索引的活数据必腐。地图行过时会误导（指向不存在/过时的文档比没有更糟），`/ainmm:update` 对账知识地图与实际目录一致性。**层级各管各的索引**：父 README 只路由到子目录，不复述子目录 README 的清单。
+**维护规则（索引是路由，不是枚举）**：索引只回答「该读哪一份」，不回答「这里有哪些份」。**目录 README 固定两段式**：§1 介绍/规范（人写、稳定——**是目录手册，不是一句话占位**：定位、放什么/不放什么、命名、文头、新增与清理）+ §2 索引（`## 索引` 段，到下一个二级标题之间，生成器维护；README 里不需要 HTML 注释）。`/ainmm:initialize` 建目录时即按两段式生成并从扫描证据填实 §1；`/ainmm:update` 对账 §1 是否写实、§2 是否漂移。根 README 只写三件事：知识库怎么用、目录索引（生成）、跨目录全局约定——**不写逐文件清单、单目录规范（归目录 README §1）、状态跟踪**。根 README 用 `nexusops-rules docs index` 的 `index.root_mode: directories`（`project.yaml` 的 `nexusops.ainmm.index`，≥ 5.3.0）只列目录并链到各目录 README（介绍取子 README §1 首句），文件清单归各目录 README——**父级不复制子级清单**。逐文件枚举两条路：①生成器重写 `## 索引` 段（`docs index`，`--check` 进提交前门禁拦漂移）；②机器校验手维护索引（`docs check`：`docs-debt-index` B：debt 台账必须登记全部详情；`docs-index-completeness` W：目录 README 像索引时漏登记即提醒，根 README 自动段之外 ≥10 条逐文件链接视为手抄枚举）。**索引行不抄状态**（偿还进度、校准状态概览之外的细节留在详情文件），抄进索引的活数据必腐。地图行过时会误导（指向不存在/过时的文档比没有更糟），`/ainmm:update` 对账知识地图与实际目录一致性。
 
 ## 6. 反向填实（存量系统骨架初稿）
 
