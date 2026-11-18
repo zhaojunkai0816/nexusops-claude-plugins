@@ -55,7 +55,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ### 2.6 可选模块用户确认（AskUserQuestion，用户确认后才调用相应 skill 落地）
 
-`ainmm:ainmm-knowledge`（知识库结构与方法论）与 `ainmm:ainmm-versioning`（版本模块）是**非全员正交模块——只有本步用户确认需要后，才读相应 skill 的 references 落地**；其中 `ainmm-versioning` 设 `disable-model-invocation: true` 禁自动加载（Claude 不能经 Skill 工具调它，一律直接 Read 其 references），`ainmm-knowledge` 可自动加载但 initialize 编排时直接 Read 其 references；用户未确认的分支不加载、不引用：
+`ainmm:ainmm-knowledge`（知识库结构与方法论）与 `ainmm:ainmm-versioning`（版本模块）是**非全员正交模块——只有本步用户确认需要后，才读相应 skill 的 references 落地**；两者均设 `disable-model-invocation: true` 禁自动加载（Claude 不能经 Skill 工具调它们，一律直接 Read 其 references）；用户未确认的分支不加载、不引用：
 
 - **Q1 知识库（规范结构 + 偏差迁移 + 按需选组）**：读 `ainmm:ainmm-knowledge` 的 `references/general-docs-layout.md`——2.5 盘点既有载体（wiki 指针/散文档/独立文档仓/已有 docs/ 结构/仓库即知识库）与规范结构的偏差 → **既有布局迁移清单**（自造目录/错位文件/命名不合规，交 `/ainmm:reorg` 执行；外部 wiki 只留指针；仓库即知识库例外）；按证据**选组提案**（先例词表五组，组可裁剪），**AskUserQuestion 列提案让用户确认**（可增删组；组内规范目录名不改；multiSelect 勾组或直接列清单均可；空提案 = 仅 README 兜底）。
   - 多模块形态（multi 工作区/monorepo）→ 加一问「知识库落根 docs/（multi=workspace 根、monorepo=仓根），模块是否按需薄建」（默认不建；monorepo 的薄建对象是模块级 AGENTS.md 而非模块 docs/）。
