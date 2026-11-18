@@ -190,7 +190,9 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 5.5 其余机制文件
 
-- **`collaboration-contract.md`**：纯方法论（契约四件套/置信度路由/8 阶段 SOP——② 含学习沉淀注入、⑧ 含 Self-Improving 学习事件提取钩子，指向 `ainmm:ainmm-self-improving` skill；偏航检测 + 委派型任务待确认点决策收账，子代理只报、主会话逐条定并记 `.claude/specs/decisions.md`），不绑技术栈，以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底生成（可原样）。
+- **`collaboration-contract.md`**：纯方法论，不绑技术栈，以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底生成（可原样）。
+  - 内容：契约四件套 / 置信度路由 / 8 阶段 SOP——② 含学习沉淀注入、⑧ 含 Self-Improving 学习事件提取钩子，指向 `ainmm:ainmm-self-improving` skill。
+  - 偏航检测 + 委派型任务待确认点决策收账：子代理只报，主会话逐条定并记台账——有交付卡记 `delivery/<id>/DECISIONS.md`，无卡记 `.claude/specs/DECISIONS.md`。
 - **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引 + **gitignore 本地记忆 + 团队知识分流判据** + 任务收尾学习事件提取时机），直接生成。
 - **`.claude/rules/code-exploration.md` 不再生成**：repo_root 速查表实际值是机器私有绝对路径（真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git），原则/硬约束浓缩进 AGENTS.md「代码探索」段（步骤 3）——方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。存量该文件由 `/ainmm:update` 提议迁移。
 

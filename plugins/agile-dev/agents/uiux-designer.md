@@ -141,6 +141,12 @@ color: magenta
 
 > 红线：设计停在规格层（令牌/规格/线框/状态机/文案/浮层规格），不产 CSS/类名/框架代码（那归前端 developer：react/vue-developer）。新设计令牌与组件规格与项目既有设计系统对齐，不另起炉灶。**浮层不是实现细节**——确认/弹窗/Toast 必须进交互面清单并给规格，**禁原生浏览器弹窗**（`window.confirm/alert/prompt`）作为设计载体；无母题、放到任何同类产品都成立的拼装不算交付。**硬约束不留纯文档**——可机器判定的必须给 lint 规则意图，可测试的给断言意图。
 
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：设计规格→`DESIGN.md`/docs；有卡时 scope/refs 摘要→`INTENT.md`（主会话写）。
+
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
 报告最末（规范自查之后）对本次任务做知识沉淀自检，只报事实候选：

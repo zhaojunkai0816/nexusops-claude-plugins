@@ -50,7 +50,17 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 决定需规落 `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；文头 frontmatter 按 schema：`id/title/type/epic/feature`，story 不写 `status`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
 
-**决策台账（起跑固定步骤）**：建立/恢复 `.claude/specs/decisions.md`（按需求标识分组）。此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
+### 1.5 建交付工作空间（起跑固定步骤）
+
+读 `../references/delivery-workspace.md`，按 `specId`/需求标识定位已有 `delivery/*/INTENT.md`；已有则复用，不重复建，并向用户报一句当前状态（`status` + 已有文件）。没有则：
+
+1. `mkdir -p delivery/<YYYYMMDDHHmmss>-<slug>/`（时间用 `date +%Y%m%d%H%M%S` 取真实值，slug 取需求短名）。
+2. 按 `../references/delivery-workspace.md` 的 `INTENT.md` 文头模板写，`status=active`；`refs` 先留空，定稿后补。
+3. 此阶段只写 `INTENT.md`；`DECISIONS.md` 在有决策时创建；`PLAN/DESIGN/TODO` 在出现对应内容时再写。进入实现前由 director/quick 补 `PLAN.md`；仅需求设计不进入实现时，`PLAN.md` 写一句「仅需求设计，不进入实现」。
+4. 确保项目 `.gitignore` 有 `delivery/**/attachments/`（附件本地证据，不入 git）。
+5. 建立/恢复 `DECISIONS.md`（有决策时创建）：决策与风险一条一行记入；此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
+
+过程文件永久保留，不删除、不 gc；`docs/` 只收非派生知识，不复制交付内容。
 
 ### 2. 调度 PM 分头脑暴（主会话并行调）
 
@@ -98,6 +108,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 - 落点根目录按步骤 1 的文档落点约定（AGENTS.md）；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
 - 落盘内容里引用项目内文件一律 **markdown 相对链接**（目标相对当前文档，文本保留项目根相对路径；agent 稿里带 `/Users/...` 类绝对路径或行内代码包真实路径的，落盘前改写）——文档进 git、跨机器可读可跳
 - 落盘需规过正文可读性标准：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；落盘后跑 `nexusops-rules docs check`（ERROR 零命中）
+- 回写本次交付的 `delivery/<id>/INTENT.md`：补 `refs.story` / `refs.spec`（定稿需规路径）；交付目录只引用，不复制需规正文
+- 产品评审 verdict/阻断项回主会话；进入交付时 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`；不单独落审查报告文件
 
 > 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
 
@@ -114,13 +126,13 @@ skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点�
 
 ### 7. 输出
 
-落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/specs/decisions.md`；**M>0 时明确「停在这里等你拍板」** + 下一步提示（`/agile-dev:director <specId>` 进入技术方案/编码）。
+落盘路径（epic _index.md + story 文件）+ 需规摘要 + verdict（reviewer 结论）+ 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `delivery/<id>/DECISIONS.md`；**M>0 时明确「停在这里等你拍板」** + 下一步提示（`/agile-dev:director <specId>` 进入技术方案/编码）。
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
 子代理只负责报待确认点/遗留风险（按「问题｜为什么需要决策｜建议含推荐｜回退」给，缺决策要素退回重报），**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
 
-- **能自主决定的** → 直接定，记一行到 `.claude/specs/decisions.md`（按需求标识分组）：`- 决定：<结论>（理由：<一句>；回退：<一句>）`
+- **能自主决定的** → 直接定，记一行到 `delivery/<id>/DECISIONS.md`：`- 决定：<结论>（理由：<一句>；回退：<一句>）`
 - **需要用户拍板的** → 一次汇总问清（不逐条打断）；产品语义/AC/范围变化、需求归属不清、与用户已表达意图冲突，必须问，不臆造。
 - **遗留风险** → 记一行：`- 风险：<一句>（影响：<面>；回退：<一句>）`，交付汇总里告知。
 - **有确实需要用户拍板且未解决的项** → 不宣称交付；汇总单列「待你确认」并说明为什么必须你定。其余能自主定的主会话直接定、不阻塞。用户明确说「按你的建议走」→ 按建议执行，记一行「用户授权」。

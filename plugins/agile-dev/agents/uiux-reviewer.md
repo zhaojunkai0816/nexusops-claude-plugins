@@ -154,6 +154,12 @@ agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 ski
 
 > 评审结论、评分表/缺陷清单、走查记录、置信度——按上面顺序给 markdown，落盘由你/主会话决定。FAIL 时只给结论 + 问题清单，不重写设计。
 
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`。
+
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
 报告最末（规范自查之后）对本次评审做知识沉淀自检，只报事实候选：

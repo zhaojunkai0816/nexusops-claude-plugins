@@ -105,6 +105,12 @@ color: cyan
 
 > 实际执行的前端代码改动清单（文件 + 摘要）+ 每批前端 Gate 证据 + 任务分解 + a11y/响应式自查 + 待确认点 + 置信度，按上面顺序给 markdown。
 
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：代码/测试改动→仓库；产出/测试结果→`attachments/`；提交→`SUMMARY.md`。
+
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
 报告最末（规范自查之后）对本次任务做知识沉淀自检，只报事实候选：

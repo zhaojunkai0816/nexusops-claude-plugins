@@ -74,6 +74,12 @@ spec 合规审查报告 markdown：总体结论（PASS / FAIL）+ 三张清单�
 
 > 没实际对照的材料填不出具体条目——禁止编造引用，这份自查供主会话验收核查。
 
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：合规 verdict/不符合项→`SUMMARY.md`；需整改项→`DECISIONS.md`。
+
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
 报告最末（规范自查之后）对本次审查做知识沉淀自检，只报事实候选：

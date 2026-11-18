@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认 dry-run）+ reorg 结构重组 + knowledge 知识库审计与整理（一条命令到规范态）+ autotest 覆盖率驱动测试补全 + eval harness 效果评估（两臂 Δ + 代理信号，七入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
-      "version": "1.65.2"
+      "version": "1.65.3"
     },
     {
       "name": "autotest",
@@ -144,7 +144,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排。管存量重构专项链，新需求开发走 agile-dev",
-      "version": "0.5.1"
+      "version": "0.5.2"
     },
     {
       "name": "product-design",
@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格与可执行约束清单（令牌/设计红线机检）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.55.0"
+      "version": "1.56.0"
     },
     {
       "name": "debug",

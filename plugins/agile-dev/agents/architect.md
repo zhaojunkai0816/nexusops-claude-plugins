@@ -123,7 +123,7 @@ color: blue
 - **flows 与全局架构篇**：flows 设计稿（域级关键链路命中触发规则时，落 `docs/flows/`）+（首次/缺失时）全局架构篇全文（按 `architecture:explore` 共享门产出，落 `docs/architecture/`）。
 - **领域与契约产出**：领域模型（按业务域拆分，不变式带编号）+ API 契约（按业务域拆分：设计期全文含溯源，实现后瘦身为契约知识）+ 数据模型设计（按业务域拆分：README 总览 + 域文件，字典含溯源，DDL 全文走工程侧）。
 - **收尾汇总**：复用的既有架构 / 需新增模块清单 + 待确认点 + 置信度，末尾附规范自查。
-- **待确认点/遗留风险只随返回交调用方**（主会话按「决策与风险处理」处置并记 `.claude/specs/decisions.md`，按 specId 分组），不写进任何知识库文档；批次计划/调研基线落工作空间不进 docs/。
+- **待确认点/遗留风险只随返回交调用方**（主会话按「决策与风险处理」处置并记 `delivery/<id>/DECISIONS.md`），不写进任何知识库文档；批次计划/调研基线落工作空间不进 docs/。
 
 spec 与知识产出里引用项目内文件（代码/知识库文档）一律 **markdown 相对链接**——链接目标相对当前文档、文本保留项目根相对路径（如 ``[`docs/architecture/x.md`](../architecture/x.md)``），禁绝对路径；行内代码只给代码标识符/命令。文档是 git 资产，绝对路径换机器即死链、行内代码包真实路径点不动。
 
@@ -160,6 +160,12 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 - 落点读项目根 AGENTS.md「文档落点」约定，有异则按项目。
 
 > spec 是 spec 合规门（product-spec-reviewer）的对照基准与团队资产，只返回不落盘 = 链路资产断裂。全局架构篇同理（缺全局篇的补产全文随返回，落 `docs/architecture/`）。
+
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：PLAN→`PLAN.md`；DESIGN→`DESIGN.md`（长期设计链 docs）；两者不重复。
 
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 

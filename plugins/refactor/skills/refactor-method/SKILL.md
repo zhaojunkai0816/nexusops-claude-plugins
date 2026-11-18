@@ -58,7 +58,7 @@ allowed-tools: Read, Grep, Glob
 | `<name>/BASELINE.md` | 主会话落盘 | S5 | 逐仓基线锚（HEAD + 脏检查）+ 证据指针 |
 | `evidence/` | test-engineer / verifier | S5/S7 | 测试结果文件、比对输出、金丝雀日志、test-runs.json |
 | `VERIFICATION.md` | **脚本** proof_pack.py | S7 | 判定与原因（模型只呈现，不软不改） |
-| `decisions.md` | 主会话 | 全程追加 | 决策与风险台账（一条一行） |
+| `DECISIONS.md` | 主会话 | 全程追加 | 决策与风险台账（一条一行） |
 
 ## 八阶段链与人工门
 

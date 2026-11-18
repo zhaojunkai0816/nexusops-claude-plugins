@@ -168,8 +168,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - **文件名标签**：文件名带日期标签（`2026-11-04-*.md`）→ 与里程碑/版本标签同处理（按内容语义改名；`decisions/` 的 `adr-YYYYMMDD-<slug>.md` 与 `debt/` 的 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md` 是规则例外）。
 - **过程产物载体对账**（`.claude/` 下，机械项用户确认后执行）：
   - `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前；`todo-*.md`、`*-YYYY-MM-DD.md`、带里程碑标签都算漂移）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
-  - `.claude/specs/<specId>/pending.md` 旧形态残留 → 读入并入 `.claude/specs/decisions.md`（按 specId 分组，一条一行）后删除。
-  - `.claude/specs/decisions.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
+  - `.claude/specs/<specId>/pending.md` 旧形态残留 → 读入并入 `.claude/specs/DECISIONS.md`（按 specId 分组，一条一行）后删除；有交付卡的并入 `delivery/<id>/DECISIONS.md`。
+  - `.claude/specs/decisions.md`（旧小写文件名）→ 改名 `.claude/specs/DECISIONS.md`；条目可按 specId 归入对应交付卡的 `DECISIONS.md`（同一任务只留一处），同步正文引用。
+  - `.claude/specs/DECISIONS.md` 与 `delivery/*/DECISIONS.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
   - 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
 - **decisions/ 边界**：`docs/decisions/` 出现任务清单/开发计划（→ 根 `TODO.md`）、状态跟踪（→ 删或折进结论）、业务规则（→ `docs/domain/`）→ 列清单提议迁移；只收写得出背景 + 被否备选的已拍板裁定。
 - **语义评审（`--semantic`，按需，不默认跑）**：结构检查（`docs check` 的 docs-* 规则组）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾 / 与裁定相反」——三层各管一段，不互相替代。**只对变更文档做，只列清单不自动改**：
@@ -269,7 +270,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
   - **自动修**：补根/目录 README 索引（两段式）、标记孤儿（不删第三方参考目录）；AGENTS.md 目录段按实际结构对账；文档正文里的绝对路径改写为相对项目根（先列清单，环境专属路径不动）；根 `TODO.md` 存在时 AGENTS.md 目录段补一行；**过期 `.gitkeep` 清理**（判据见上「`.gitkeep` 占位对账」——空目录/ignore-only 一律保留，机械项，ainmm hook 日常已自动兜底）。
   - **确认后落盘**：文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁（不产 rules 薄索引）；落点约定缺 flows 行 / 知识库准入判据行 → 按 agile-docs-layout 最新补丁补行；存量 `docs/ainmm-docs-contents.md` / `.claude/rules/docs-convention.md` 迁移合并（真相源唯一化 AGENTS.md）。
     - story ID / 裸编号 / ADR 短号 → 按第十二节列渐进迁移清单（**文件名承载 ID**——`story-<域>-<NNN>` 如 `story-todo-001`：改名为语义简短标识，frontmatter `id:` 不变，同步索引与正文链接，代码注释里的文档路径引用改指稳定 ID）。
-    - `.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入 `decisions.md`；`decisions/` 误放 → 载体分流迁移。
+    - `.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入对应交付卡 `DECISIONS.md` 或 `.claude/specs/DECISIONS.md`；`.claude/specs/decisions.md` 改名 `.claude/specs/DECISIONS.md`；`decisions/` 误放 → 载体分流迁移。
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。
 - **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」。
 - **claude**（确认后删）：CLAUDE.md 合并退役——独有通用内容并入 AGENTS.md、Claude Code 专属移 `.claude/rules/`，然后删文件。不新建、不保留任何形态。

@@ -22,6 +22,7 @@ memory: project
     - 前端测试层次错位——组件逻辑用 E2E 验 / 组件单测冒充跨页流程 / 字段边界只在 UI 测而 API 未验 → 标 important，对照 web:web-unit-test 分层判定。
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **临时实现账实相符**：diff 里的临时实现/捷径有 `debt-<域>-<3位序号>` 标记，且能在项目 `docs/debt/` 找到详情文件 + 台账索引行（详情按固定小节齐全：成因与取舍 / 影响 / 偿还方案即建议/成功判据/回退/触发/承接 / 证据；只留一句话或一个编号的不算登记）；有标记无详情/索引行、或明显临时实现无标记 → 标 important（隐藏债），要求补登或当场偿还——**允许欠债，不允许无账**
+- **交付 SUMMARY 对账（投喂 SUMMARY 时）**：核 SUMMARY 的每条结论/数字与证据——commits 用 `git cat-file -e` 可达、测试计数来自结果文件而非手敲、门禁 verdict 与报告一致、`git diff --stat` 与 PLAN 文件范围一致；无证据 / 范围外改动未列 / 把 `SKIP(未验)` 当 PASS → 标 important（偷渡），要求补证或改 SUMMARY，交付卡不得标 `done`
 - **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。
   - 三库必需（探测命令见 `autotest:quality-metrics` 第一节）：跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。
   - `crapper --changed` 的 CRAP 高分函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号；缺任一工具即报缺失并停止给结论
@@ -81,6 +82,7 @@ memory: project
    - 每条问题带 文件:行 + 违规 + 为什么 + 改法（无证据的猜测不列）
    - 测试质量维度已审（镜像断言/变化探测器/只测框架/断言与实现同源推导；前端测试层次错位；字段契约三方一致性）
    - 临时实现账实相符已审：`debt-` 标记与 `docs/debt/` 详情文件 + 索引行一对一，详情固定小节齐全（有标记无详情/索引、详情只有一句话/编号、或无标记的临时实现已标 important）
+   - 交付 SUMMARY 已对账（投喂时）：每条结论带证据、测试计数来自结果文件、门禁 verdict 与报告一致、diff 与 PLAN 文件范围一致；无证据/范围外未列已标 important
    - 度量硬门已处置：三库齐备并跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8 / `--mutation` 幸存 0），门不过已 block；缺工具已报缺失并停止给结论（未降级、未编造分数）
    - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；spec 有性能目标时已核验证证据（环境 + 数据量 + 场景 + 目标/基线），未静默跳过
    - 敏感面 diff（八类：支付/鉴权/上传/外部调用/migration/CI/依赖升级/公共 API 删改）已载 security 清单审过
@@ -107,6 +109,12 @@ memory: project
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 
 > 总体结论（approve/request_changes/block）+ 按严重度分级的问题清单（critical/important/suggestion）+ 多角色分节报告，按上面顺序给 markdown。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法。
+
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：审查 verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`；SUMMARY 对账按 `../references/delivery-workspace.md`「SUMMARY 不偷渡」。
 
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 

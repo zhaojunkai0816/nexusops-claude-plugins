@@ -121,6 +121,12 @@ color: green
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：测试设计→工作空间；verdict/计数→`SUMMARY.md`；产出/原始结果→`attachments/`。
+
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
 报告最末（规范自查之后）对本次任务做知识沉淀自检，只报事实候选：

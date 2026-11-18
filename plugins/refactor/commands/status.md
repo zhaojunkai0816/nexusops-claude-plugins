@@ -17,7 +17,7 @@ allowed-tools: Read, Glob, Grep
    - **BUSINESS_RULES.md** → 门①状态：待人工确认 N 条 / 已确认 / 已修正 / 已否决各几条
    - **UNITS.md** → 单元台账表照录（单元/状态/判定/提交/轮次）
    - **VERIFICATION.md** → 判定汇总行照录（PROVEN x / PARTLY y / NOT z）+ 生成日期
-   - **decisions.md** → 待用户确认 M 条（列出来）/ 自主 / 遗留
+   - **DECISIONS.md** → 待用户确认 M 条（列出来）/ 自主 / 遗留
 3. **下一步精确命令**：按阶段推进语义给一条可直接粘贴的命令——
    - 无 INTENT → `/refactor:start <目标>`
    - 有 INTENT 无 BUSINESS_RULES → `/refactor:start 继续从盘点开始`（start 自动续跑到规则提取）

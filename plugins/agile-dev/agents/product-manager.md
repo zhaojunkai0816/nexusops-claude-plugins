@@ -93,6 +93,12 @@ color: cyan
 
 > 需求方案（epic _index 草案 + story 草案）、备选与取舍、待确认点、置信度——按上面顺序给 markdown，落盘由你/主会话决定（你无 Write，只返回内容）。多个 PM 被 `/agile-dev:design` 调度时，各自独立出方案，不互相影响。
 
+## 交付状态（有状态交付）
+
+- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 你的产出映射：需求正文→`docs/requirements/`；scope/refs 摘要→`INTENT.md`（主会话写）。
+
 ## 收尾学习事件候选（固定末节，缺此节不算交付）
 
 报告最末（规范自查之后）对本次任务做知识沉淀自检，只报事实候选：

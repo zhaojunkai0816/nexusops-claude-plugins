@@ -24,7 +24,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - 门③差异接受与签收：验证报出的未批准差异逐条让用户裁决（理由写进 cases 文件 `approvedDifference`），证明签收由用户亲手勾
 - **老侧零改动把关**：S1 确认 deny 规则在位（`deny: ["Edit(legacy/**)"]` 进工作区 `.claude/settings.json`，缺则征用户确认后写入）；老侧要跑的一律指示 scratch 副本
 - **落盘统一在主会话**：审查型 agent（analyst / rule-extractor / architect / verifier）不调 Write——返回内容你落盘；test-engineer 落测试与 evidence（被拒则代落）；executor 直接改码（被拒则代落）
-- **台账维护**：每单元过门后更新 `UNITS.md`（单元/文件集/状态/判定/提交哈希/轮次）；决策与风险记 `decisions.md`（一条一行）
+- **台账维护**：每单元过门后更新 `UNITS.md`（单元/文件集/状态/判定/提交哈希/轮次）；决策与风险记 `DECISIONS.md`（一条一行）
 - **落盘分两路**：过程产物（INTENT/PLAN/UNITS/VERIFICATION/evidence/decisions）→ `.claude/refactor/<name>/`；需规与架构资产（已确认规则卡 = 重构后的需规、reimagine 目标架构 spec 定稿）→ **项目文档库**（落点按项目 AGENTS.md「文档落点」约定推断，无约定问用户）——升格发生在门①后（规则卡）与 reimagine 架构评审门后（spec），工作空间只留工作副本并注明真相源位置
 - **不可逆操作确认**：新树 `git init`、写 settings.json、删除任何东西——先征用户确认
 
@@ -37,7 +37,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 执行流程
 
-1. **读任务 + 加载方法论**：读 `$ARGUMENTS`；用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：读项目 `AGENTS.md`/`MEMORY.md` 与 `.claude/refactor/` 下已有 `<name>/`（续跑见文末）。
+1. **读任务 + 加载方法论**：读 `$ARGUMENTS`；用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：读项目 `AGENTS.md`/`MEMORY.md` 与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）。
 2. **S0 意图**：与用户确认轨/范围/必须保真的行为（含畸形记录口径）/约束/老仓清单 → 写 `INTENT.md`——老仓一律「仓库名 + KEY 引用 + 回退」格式，零绝对路径；out-of-scope 显式列出。已确认不重复问。
 3. **S1 前置**：老仓经 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback> <项目根>` 逐个解析（失败列出待用户修）；构建/测试最小实证；deny 规则在位检查；项目未跑 `/refactor:init` → 提示先跑（不阻塞，缺什么如实标）；`project.local.yaml` 的 `nexusops.refactor` 存在则读（`enabled` 非 true → 提示后停；读取用 `nexusops-rules config refactor`）。
 4. **S2 盘点**：调 `@refactor:refactor-analyst`（投喂 INTENT 摘要 + 老仓 KEY 清单）→ `ASSESSMENT.md` 落盘。
@@ -48,7 +48,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 7. **S5 基线**：调 `@refactor:test-engineer`（投喂 PLAN 单元 + INTENT 口径 + 解析后的老仓路径）→ 逐仓基线锚 + 特征化测试 + 金丝雀 + 用例集 + `test-runs.json`/`baseline.json` → 老仓 git status 自查零写入。
 8. **S6 执行**：按 PLAN 依赖序逐单元调 `@refactor:refactor-executor`（投喂单元五要素 + 规则卡升格落点 + 上轮返工清单）——executor 按单元**触达面**加载栈 skill（后端栈/前端栈/测试栈，同一单元前后端测试一起写）；触达多栈或栈差异大的大批量可拆前端/后端子批（契约与映射以 PLAN 为准），子批可并行 → 每单元过门后更新 `UNITS.md` + 最小提交（新树 git，不 push）→ 即时一行简报。
 9. **S7 验证**：调 `@refactor:refactor-verifier`（投喂单元清单 + 轨）→ 脚本判定呈现 → FAIL 逐原因回炉（executor 修 / test-engineer 补录），同单元 **3 轮上限**仍不过停下问用户 → **人工门③**：差异接受 + 签收（全留白给用户）。
-10. **S8 收尾**：读 `decisions.md` 汇总；用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定（素材 = 各 agent 报告的「学习事件候选」固定末节 + 你的调度观察；有则落项目既有载体，无则显式记「本轮无沉淀项」）；汇总交付（见下）。
+10. **S8 收尾**：读 `DECISIONS.md` 汇总；用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定（素材 = 各 agent 报告的「学习事件候选」固定末节 + 你的调度观察；有则落项目既有载体，无则显式记「本轮无沉淀项」）；汇总交付（见下）。
 11. **交付汇总**：轨与阶段进度 + 逐单元判定 + 各阶段产物路径（相对项目根）+ 人工门状态（哪道已过/哪道留白）+ **决策与风险（自主 N / 待你确认 M / 遗留 K）**——M>0 明确「停在这里等你拍板」，不说已交付 + 置信度。
 
 ## 门控与返工
@@ -65,7 +65,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 子代理只报待确认点/遗留风险（按「问题｜为什么需要决策｜建议·含推荐｜回退」，缺要素退回重报）。决策你做：
 
-- 能自主定的直接定并记 `decisions.md`（`- 决定：<结论>（理由；回退）`）
+- 能自主定的直接定并记 `DECISIONS.md`（`- 决定：<结论>（理由；回退）`）
 - 敏感/不可逆（删数据、动老仓、改 CI、部署）必须问
 - 遗留风险记一行（风险/影响/回退）
 
