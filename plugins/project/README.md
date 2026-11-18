@@ -17,6 +17,7 @@ references（插件级共享标准）：
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / eslint-plugin-jsdoc 注释门 / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入 / eslint-plugin-jsdoc 注释门）；UI 组件库未确定默认 element-plus，禁手搓
   - `vanilla.md` —— 纯前端无框架：Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest + eslint-plugin-jsdoc 注释门，多页面 MPA，不引入 React/Vue
+  - `design-tokens.md` / `design-lint.md` —— 前端设计系统：根 `design-tokens.json` 单一真相 + `scripts/design-tokens.mjs` 生成 / 漂移门 + 项目设计红线 eslint（令牌外色值 / 组件库 / 原生弹窗 / 整页跳转）
   - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移）。
     - pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/pydantic/pyyaml/faker/psycopg，禁「按需补」）；pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + requires 能力门控 + --alluredir）。
     - AO 骨架（BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake / BaseFactory / BasePage / Model 基类；业务 AO 不落）+ conftest 装配。
@@ -36,6 +37,12 @@ references（插件级共享标准）：
 - 渲染默认过滤 `.git` / `__pycache__` / `.venv` / `node_modules` / `.DS_Store` 等本机缓存，模板仓本地跑过测试也不会把垃圾带进新项目。
 - autotest 条目走 uv + ruff + pytest：`uv.lock` 在渲染后的项目首次 `uv sync` 生成并提交；BDD 集中在 `tests/bdd/`（features 池 + scenario/e2e 双驱动 + steps 分层 + loader），不再散落 feature 目录。
 - 收录条目靠 `.scaffold.json`（ref + 模板版本 + 逐文件 hash）做 `diff` / `update`，只覆盖未改动文件。
+
+## 设计令牌生成（前端）
+
+- `scripts/design-tokens.mjs`：读根 `design-tokens.json` 校验并生成 `tokens.generated.css` + `tokens.generated.ts`；`check` 只比对不写盘，生成物漂移即 exit 1。
+- 初始化时原样拷到项目 `scripts/`（项目自包含，CI 不依赖插件安装），标准见 [references/design-tokens.md](references/design-tokens.md)；设计红线 eslint 见 [references/design-lint.md](references/design-lint.md)。
+- 生成物入 Gate1：`pnpm tokens:check` 零漂移才算过。
 
 ## 与其他插件的分工
 

@@ -18,7 +18,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
    - 后端 Java：读 pom.xml（properties 版本 + 依赖 + 模块结构）。
    - 后端 Python：读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架。
-   - 前端：读 package.json（依赖 + scripts + 配置文件存在性）。
+   - 前端：读 package.json（依赖 + scripts + 配置文件存在性）、`design-tokens.json` / `scripts/design-tokens.mjs` / `src/styles/generated/`、`eslint.design-rules.mjs`、prettier 配置是否唯一。
    - autotest：读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架 + `config/settings.yaml` / `config/environments.yaml`（多环境）+ `utils/env_config.py` + `.env.example`。
    - 镜像：读 Dockerfile/docker-compose.yml/.env.example。
 
@@ -98,6 +98,12 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 ## 迁移：前端（references/react.md / vue.md / vanilla.md）
 
+- **设计令牌（必补）**：
+  - 无根 `design-tokens.json` 而 DESIGN.md 有令牌 frontmatter → 按 [design-tokens](../../references/design-tokens.md) 搬迁：令牌值进 JSON，DESIGN.md 只留叙述 / `preset:` 锚。
+  - 拷 `"${CLAUDE_PLUGIN_ROOT}/scripts/design-tokens.mjs"` 到项目 `scripts/`（已存在则与插件现行版本逐字比对，不同默认覆盖——纯机械件）；生成 `src/styles/generated/`，全局 CSS 手写令牌块换 import。
+  - package.json 加 `tokens:generate` / `tokens:check`，Gate1 跑 `check`；存量迁移逐页回归，不一次全量替换。
+- **设计红线（必补）**：项目无 `eslint.design-rules.mjs` → 按 [design-lint](../../references/design-lint.md) 落规则并接入 `eslint.config.js`；存量违规按「改到即迁」处理，不为存量一次性开 eslint-disable。规则命中即 Gate1 红。
+- **配置唯一性**：同目录同时存在 `.prettierrc` 与 `prettier.config.mjs` → `.prettierrc` 优先、Tailwind 插件静默失效；确认后删 `.prettierrc`，Gate1 加 `pnpm format:check`。
 - **Node 20 → 24**：`engines.node >= 24`、CI/builder `node:24-alpine`、pnpm `12`。
 - **构建/语言**：Vite `8`（React 用 `@vitejs/plugin-react` 6，Vue 用 `@vitejs/plugin-vue` 6）、TypeScript `6`、ESLint `10` + `@eslint/js` 10 + typescript-eslint `8.72`。
 - **React**：React `19.3` + react-router `8`；**Vue**：Vue `3.5` + vue-router `5` + pinia `4` + element-plus `2.14`。
@@ -127,6 +133,8 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **禁**补齐后不冒烟就报完成——每个部件按其 Checklist 复验。
 - **禁** Java 注释门设保留偏离——所有 Java 项目必须接 Checkstyle 注释门（配置原样拷贝，规则真相源在 `java:java-coding-style`）。
 - **禁**关注释门：前端 `eslint-plugin-jsdoc` / Python ruff `D` 同 Java 一样必开，违规即 Gate1 红；精确 ignore 可以，关整族/skip 不行。
+- **禁**设计令牌继续留在 DESIGN.md 当唯一副本——存量项目对账时必须迁到根 `design-tokens.json`；生成物禁手改。
+- **禁**设计红线只写文档——可机器判定的约束必须落 `eslint.design-rules.mjs` 并在 Gate1 强制。
 - **注释门配置文件缺失 = 不合规项（不是建议补）**：`checkstyle-comments.xml` + `checkstyle-suppressions.xml` / `eslint-plugin-jsdoc` 依赖与规则 / ruff `D` select——团队要求**每个项目必须有**；对账时一律按「缺」强制补齐后才算完成，不设保留偏离、不做 baseline。
 
 ## Checklist（每次对账完）
@@ -141,6 +149,9 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] 模板化项目：收录条目 `diff` 已看、`update` 只覆盖未改文件；项目骨架未重渲染。
 - [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖）+ pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
+- [ ] 前端设计令牌已对账：根 `design-tokens.json` 存在、生成物 `pnpm tokens:check` 零漂移、DESIGN.md 无令牌值副本。
+- [ ] 前端设计红线已对账：`eslint.design-rules.mjs` 已落并接入，规则零命中或存量按「改到即迁」登记。
+- [ ] prettier 配置唯一（无 `.prettierrc`），`pnpm format:check` 零差异。
 - [ ] Python 部件注释门已补齐：ruff `D` 已开 + `uv run ruff check .` 零错。
 - [ ] 迁移未与业务改动混提交；同一版本的多处落点已同步。
 - [ ] 保留的偏离已记入项目 README/AGENTS.md，且带 owner + 复评期限（无期限不得保留）。

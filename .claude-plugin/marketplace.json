@@ -155,8 +155,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口 command——director 全链编排、design 产需规、ui 产设计规格（自动 bootstrap PRODUCT/DESIGN.md）、quick 小改动直做；阶段门控、产物落盘",
-      "version": "1.54.2"
+      "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格与可执行约束清单（令牌/设计红线机检）、quick 小改动直做；阶段门控、产物落盘",
+      "version": "1.55.0"
     },
     {
       "name": "debug",
@@ -310,8 +310,8 @@
     {
       "name": "project",
       "source": "./plugins/project",
-      "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖清单、注释门、分层骨架、镜像基线；先 AskUserQuestion 确认栈与基线再落盘，初始化只搭骨架/基础组件/健康检查、禁业务代码，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件",
-      "version": "1.18.2",
+      "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、注释门、分层骨架、镜像基线、设计令牌生成与设计红线 lint；AskUserQuestion 确认栈与基线后只搭骨架/基础组件/健康检查，存量对账走 update；Java/部署/autotest 由模板库渲染。只定 What，编码 How 归各栈插件",
+      "version": "1.19.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

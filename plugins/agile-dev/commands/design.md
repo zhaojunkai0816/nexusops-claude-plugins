@@ -99,7 +99,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 - 落盘内容里引用项目内文件一律 **markdown 相对链接**（目标相对当前文档，文本保留项目根相对路径；agent 稿里带 `/Users/...` 类绝对路径或行内代码包真实路径的，落盘前改写）——文档进 git、跨机器可读可跳
 - 落盘需规过正文可读性标准：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；落盘后跑 `nexusops-rules docs check`（ERROR 零命中）
 
-> 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（或项目 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
+> 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
 
 ### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 

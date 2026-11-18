@@ -43,29 +43,32 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 - 加载 `impeccable:impeccable`（Skill 工具），按它的 Setup 跑一次 `context`，拿到 `PRODUCT.md` / `DESIGN.md` 路径。
 - **缺 PRODUCT.md**：跑 `init`——用 AskUserQuestion 问 1-3 个关键产品问题（用户/目标/约束），写 PRODUCT.md；不臆造产品事实。
-- **缺 DESIGN.md 且项目已有 UI/设计令牌**：跑 `document`——从现有代码提取视觉系统写 DESIGN.md（token frontmatter + 色彩/字体/布局/组件）；**全新项目无既有 UI → document 不适用**，跳过，等设计产出后再沉淀。
+- **缺 DESIGN.md 且项目已有 UI/设计令牌**：跑 `document`——从现有代码提取视觉系统写 DESIGN.md（提取稿含 token frontmatter）；主会话再把 token 部分转写进根 `design-tokens.json`，DESIGN.md 删除令牌值，只留母题/方向/preset 锚。**全新项目无既有 UI → document 不适用**，跳过，等设计产出后再沉淀。
 - **风格锚定（必须分析，不静默跳过）**：每次设计先过风格现状分析——DESIGN.md 已含 `preset:` 锚定 → 沿用（用户点名换风格才重选）；**缺锚一律补全，不留给实现层自由发挥**。
   - 用户点名的产品风格（Linear/Vercel/Stripe 等）直接命中预设卡；未点名按产品气质推荐 2-3 张交用户选；无合适卡按 `frontend-design:frontend-design` 方向法定向补全 UI 审美。
   - 历史项目缺锚：先跑 `document` 提取既有令牌，再选卡 merge（项目真实品牌资产优先）；全新项目直接选卡。
-  - 结果把令牌（色/字/间距/圆角/组件规格）灌进 DESIGN.md 加 `preset:` 标记（无卡命中时锚定自产方向），主会话执行落盘。**插件未装 → 直接要求装**（`claude plugin install ui-style-presets@nexusops-plugins --scope project`），不静默降级。
+  - 结果把令牌（色/字/间距/圆角/组件规格）写进根 `design-tokens.json`，`DESIGN.md` 只加 `preset:` 锚与叙述（无卡命中时锚定自产方向），主会话执行落盘。**插件未装 → 直接要求装**（`claude plugin install ui-style-presets@nexusops-plugins --scope project`），不静默降级。
 - **重设计既有界面**：额外跑 `critique` / `audit` 取现状问题（P0-P3），作为设计输入。
-- `--no-impeccable`、引擎未预热或技能不可用 → 跳过 bootstrap，回退 Grep 项目既有令牌，并在交付里如实标注「未生成 PRODUCT.md/DESIGN.md」。
+- `--no-impeccable`、引擎未预热或技能不可用 → 跳过 bootstrap，回退 Grep 项目既有令牌，并在交付里如实标注「未生成 PRODUCT.md/DESIGN.md/design-tokens.json」。
 
 > bootstrap 是 `ui` 入口的默认动作，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（uiux-designer 无 Bash/Write，不越权）。
+
+- **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `project:new` / `project:update` 的 design-tokens 参考）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
 
 ## 3. 定范围与落盘
 
 - 明确：新建设计 / 重设计 / 单点改造；影响的页面/组件/流程；是否有既有设计稿/截图。
 - 交付边界：只出规格不写代码。落盘路径按项目 `AGENTS.md`「文档落点」约定；无约定默认会话内交付，用户要求落盘时写 `.claude/specs/<slug>/ui-design.md`。
+- **设计系统产物 = 两件可执行资产**：根 `design-tokens.json`（令牌单一真相）+ 可执行约束清单（硬约束逐条标 `lintable / testable / review-only`）。只产 prose 不算完成。
 
 ## 4. 调度 uiux-designer
 
 用 Agent 工具调 `agile-dev:uiux-designer`，传：
 
 - 设计对象与目标 + 范围（新建/重设计/单点）
-- 项目上下文：PRODUCT.md / DESIGN.md（bootstrap 产物）+ 设计令牌/组件库/品牌约束/既有页面现状
+- 项目上下文：PRODUCT.md / DESIGN.md（bootstrap 产物）+ 根 `design-tokens.json` + 组件库/品牌约束/既有页面现状
 - 重设计时：impeccable critique/audit 的 P0-P3 findings
-- 期望产出：视觉母题与理由、交互面清单（含所有浮层/确认/Toast）、交互设计、线框/布局（页面态 + 浮层态）、令牌与组件规格、响应式、状态机/边界态、UX 文案、a11y 自查、设计交接说明、待确认点
+- 期望产出：视觉母题与理由、交互面清单（含所有浮层/确认/Toast）、交互设计、线框/布局（页面态 + 浮层态）、令牌与组件规格、**可执行约束清单**（每条硬约束标 `lintable / testable / review-only`，lintable 给规则意图）、响应式、状态机/边界态、UX 文案、a11y 自查、设计交接说明、待确认点
 - 明确：设计停在规格层，不写代码；浮层/确认必须给规格，**禁原生浏览器弹窗**。
 
 ## 5. 可选：uiux-reviewer 独立评审
@@ -80,14 +83,16 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 - 设计规格（按上面顺序）+ 评审结论（若走）+ 待确认点/置信度。
 - 待确认点逐条「问题｜为什么需要决策｜建议（含推荐）｜回退」，交用户决策，不自行搁置。
-- 下一步：要落码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`；要补需求 → `/agile-dev:design`。
+- 下一步：要落码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`；要补需求 → `/agile-dev:design`。项目还没接设计令牌/设计红线 → 先跑 `project:update` 补 `design-tokens.json` 与 `eslint.design-rules.mjs`。
 
 ## 自查门（任一不过即返工）
 
 - 设计上下文已 bootstrap：PRODUCT.md / DESIGN.md 已生成，或已如实标注跳过（`--no-impeccable` / 引擎不可用）
-- 风格锚定已分析：DESIGN.md 含 `preset:` 锚定标记（无卡命中已如实标注按方向法定向），令牌来自预设卡而非凭空造；项目真实品牌资产已保留；插件未装已向用户要求安装
+- 风格锚定已分析：DESIGN.md 含 `preset:` 锚定标记（无卡命中已如实标注按方向法定向），令牌来自 `design-tokens.json`（预设卡数值已转写）而非凭空造；项目真实品牌资产已保留；插件未装已向用户要求安装
 - 项目既有设计令牌/组件库已 Grep 对照，未另起炉灶
 - `uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
+- 可执行约束清单已给：每条硬约束有执行方式（lintable / testable / review-only），lintable 已给规则意图；不存在「只有文档没有门」的硬约束
+- 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `project:update` 下一步），DESIGN.md 无令牌值副本
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
 - 走 `--review` 且有两图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认
 - 没有写代码、没有臆造业务规则

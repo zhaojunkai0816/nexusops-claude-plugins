@@ -102,7 +102,11 @@ omitClaudeMd: true
 
 **不凭记忆审**——跑在具体项目里时，读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）。
 
-**视觉模式先读项目根 `DESIGN.md`**（存在则读）：它含 `preset:` 锚定标记时按其令牌 + 对应预设卡（`ui-style-presets:style-presets` 的 `presets/<目录>/DESIGN.md`，已装则回读该卡 Do's and Don'ts）审还原度，还原度偏差以该锚为准；无锚则**对照项目自己的设计令牌体系**（项目既有规范优先于通用审美），**a11y 模式优先复用项目既有 a11y 封装**。
+**视觉模式先读项目根 `design-tokens.json` + `DESIGN.md`**（存在则读）：
+
+- `design-tokens.json` 是令牌真相（含 `preset` 锚）；`DESIGN.md` 是母题/方向叙述。
+- 对应预设卡（`ui-style-presets:style-presets` 的 `presets/<目录>/DESIGN.md`，已装则回读该卡 Do's and Don'ts）用于审还原度；数值基准以 JSON 为准，母题以 DESIGN.md 为准。
+- 无令牌文件则对照项目自己的设计令牌体系（项目既有规范优先于通用审美）；a11y 模式优先复用项目既有 a11y 封装。
 
 agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 

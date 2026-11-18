@@ -53,6 +53,9 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
      - `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`。
      - **拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
    - **Python / React / Vue / vanilla**：模板库尚未收录，按对应 reference 逐项对表落骨架（同样只落骨架与必配基础组件）。
+   - **前端设计系统（前端部件必做）**：
+     - 按 [design-tokens](../../references/design-tokens.md) 落根 `design-tokens.json`（值来自 DESIGN.md / 预设卡；DESIGN.md 不复制值），原样拷贝 `"${CLAUDE_PLUGIN_ROOT}/scripts/design-tokens.mjs"` 到项目 `scripts/`，生成 `src/styles/generated/`。
+     - 按 [design-lint](../../references/design-lint.md) 落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。
    - 按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
 
 ## 步骤 4：冒烟验证
@@ -93,6 +96,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 | 前端 React | [references/react.md](../../references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端 Vue | [references/vue.md](../../references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端纯静态（无框架） | [references/vanilla.md](../../references/vanilla.md) | Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest，不用 React/Vue + eslint-plugin-jsdoc 注释门 |
+| 前端设计系统 | [references/design-tokens.md](../../references/design-tokens.md) + [references/design-lint.md](../../references/design-lint.md) | 根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint；前端部件必做 |
 | 自动化测试 | [references/autotest.md](../../references/autotest.md) | py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动，AO 骨架（BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake / BaseFactory / BasePage / Model 基类，业务不落）+ BDD 集中装配 + pre-commit ruff 门禁（行宽单处配置） |
 | 镜像/部署 | [references/images.md](../../references/images.md) | temurin 25-jre 非 root + 宿主构建只 COPY + compose + PG 18 |
 
@@ -107,6 +111,8 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - **禁**把各栈编码方法论复制进本 skill——真相源在各栈 skill，本 skill 单向引用。
 - **禁**现场改注释门规则——`checkstyle-comments.xml` 只从 `java:java-coding-style` 原样拷贝；规则要变先改插件发版。
 - **禁**关注释门：Java Checkstyle / 前端 `eslint-plugin-jsdoc` / Python ruff `D` 一律开，违规即 Gate1 红；确需放宽按规则精确 ignore，不关整族、不加 skip。
+- **禁**前端设计令牌只写在 DESIGN.md 或手写进 CSS——值只在根 `design-tokens.json` 与生成物里，生成物禁手改。
+- **禁**设计红线只写文档不落 eslint——可机器判定的设计约束必须进项目 `eslint.design-rules.mjs`，Gate1 强制。
 
 ## Checklist（初始化完一个部件时）
 
@@ -116,6 +122,9 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - [ ] 必配清单全绿（依赖 + 配置文件 + 目录骨架），无「按需补」注释残留。
 - [ ] Java 部件注释门已落：`checkstyle-comments.xml` 原样拷贝 + pom 绑 `validate`，`mvn validate` 零违规。
 - [ ] 前端部件注释门已落：`eslint-plugin-jsdoc` 已配，导出函数 / hook / 组件 / 类 JSDoc 完整，`pnpm lint` 零错。
+- [ ] 前端设计令牌已落：根 `design-tokens.json` + `scripts/design-tokens.mjs` + `src/styles/generated/`，`pnpm tokens:check` 零漂移，DESIGN.md 无令牌值副本。
+- [ ] 前端设计红线已落：`eslint.design-rules.mjs` 接入 `eslint.config.js`，禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
+- [ ] prettier 只有一份配置（`prettier.config.mjs`，无 `.prettierrc`），`pnpm format:check` 零差异。
 - [ ] Python 部件注释门已落：ruff `D` 已开（google convention + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] Python 部件工具链为 uv + ruff（有 `uv.lock`、pyproject 单一配置），无 poetry/pip/black/isort/flake8。
 - [ ] autotest 部件首次 `uv sync` 生成 `uv.lock` 并提交；`uv run ruff check .` 与 `uv run pytest --collect-only` 通过。

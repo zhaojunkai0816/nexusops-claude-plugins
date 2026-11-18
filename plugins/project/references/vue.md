@@ -58,9 +58,11 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 - `vite.config.ts`：vue 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **element-plus 按需自动导入**：`unplugin-auto-import` + `unplugin-vue-components`（`ElementPlusResolver`）——模板组件/ElMessage 等 API 免手动 import；样式随组件按需注入。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 element-plus 共存注意样式优先级（冲突时 `@layer` 归位，不全局覆盖组件库类）。
-- **语义 token 层（必配）**：`src/styles/tokens.css` 用 Tailwind 4 `@theme` 定义语义色/间距；组件只用语义类，禁原生色阶 / 任意值色 / 硬编码 hex（lint T02 B 档，ts 栈跨框架规则 `--stack vue` 自动并入）。
+- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 [design-tokens.md](design-tokens.md) 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类，值不从 Markdown 手抄。
+- **设计红线（必配）**：按 [design-lint.md](design-lint.md) 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入；Vue 模板选择器按 `eslint-plugin-vue` AST 适配——禁 element-plus 之外的组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层。
+- 通用技术红线（Snowflake ID 等）由 `nexusops-rules lint --stack vue` 兜底，与项目 eslint 并行。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
-- **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
+- **prettier**：只留 `prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
 - **注释门（必配）**：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空——导出函数 / composable / 组件 / 类必须有 JSDoc；**TS 类型走签名，JSDoc 不写 `{type}`**；块标签前空一行；`pnpm lint`（Gate1）强制，违规即红。
 - `index.html` + `public/` + `src/` 起步（main.ts / App.vue / router 入口 / stores / 全局 CSS 入口）。
@@ -189,11 +191,12 @@ export default [
 
 - [ ] Node ≥24 + pnpm + Vite 8 + Vue 3.5 + vue-router 5 + pinia 4 + TS 6 + element-plus + Tailwind 4，版本对表无漂移。
 - [ ] UI 组件库已确认：未确定用 element-plus，已定其他按用户；无手搓基础组件；只选一套。
-- [ ] 八个 scripts 齐（type-check 用 vue-tsc / lint / format / test 在列）。
-- [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs）+ tsconfig strict + alias 前后端一致。
+- [ ] scripts 齐（type-check 用 vue-tsc / lint / format / format:check / tokens:generate / tokens:check / test 在列）。
+- [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs，无 `.prettierrc`）+ tsconfig strict + alias 前后端一致；`pnpm format:check` 零差异。
 - [ ] 注释门落：`eslint-plugin-jsdoc` 已配，导出函数 / composable / 组件 / 类 JSDoc 完整，`pnpm lint` 零错。
 - [ ] element-plus 经 unplugin 按需自动导入配置好。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
-- [ ] 语义 token 层已建（`src/styles/tokens.css`），组件无原生色阶/任意值色/硬编码 hex。
+- [ ] 设计令牌：根 `design-tokens.json` 存在，`scripts/design-tokens.mjs` 已拷，`src/styles/generated/` 已生成且 `pnpm tokens:check` 零漂移；DESIGN.md 无令牌值副本。
+- [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入；禁非选定组件库 / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
 - [ ] vitest + @vue/test-utils + jsdom 配好，`pnpm test` 空跑绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。

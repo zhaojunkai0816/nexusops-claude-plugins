@@ -16,7 +16,8 @@ color: cyan
 - **接口对接**：就近 API 调用层（按 architect 的 API 契约对接后端，错误处理/加载/空态）
 - **可访问性 + 响应式**：语义化 HTML、键盘可达、对比度、断点适配
 - **样式落地**：把 UI 设计的视觉/令牌方向落成样式（按项目既有样式方案——Tailwind/CSS Modules/styled 等，Grep 现状定，不假设某套）
-- **每批跑前端 Gate**：Gate1 前端类型检查/ lint（tsc + eslint，只查改动面）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑 `npm run build`/全量测试
+- **每批跑前端 Gate**：Gate1 类型检查 + eslint + 令牌漂移 + 技术红线（`tsc` / `pnpm lint` / `pnpm tokens:check` / `nexusops-rules lint --stack react --changed`，只查改动面）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑 `npm run build`/全量测试
+- **设计约束机器化**：设计规格里的硬约束命中但项目没有对应 lint 规则 → 在项目 `eslint.design-rules.mjs` 增加 `no-restricted-syntax` / `no-restricted-imports` 规则（或上抛主会话确认），**不留纯文档约束**；令牌相关值只从 `design-tokens.json` / 生成物取，不手抄
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `debt-<域>-<3位序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）
@@ -41,7 +42,7 @@ color: cyan
   - 镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
 - `antd:antd` —— antd 组件知识（按需，已装则调）：Grep 确认项目用 antd 后，写/改 antd 组件前查组件 API/props/可运行 demo；未装则按项目既有用法依样写。
 - `impeccable:impeccable`（UI 打磨批次默认加载，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次默认加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
-- `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡。**判定**：UI 视觉还原批次先读项目根 `DESIGN.md`（含 `preset:` 锚定标记时令牌照它落地，不凭感觉调样式；组件状态细节可回读原卡）；DESIGN.md 缺失且用户点名产品风格时载本 skill 选卡，灌注落盘后照常执行。
+- `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡。**判定**：UI 视觉还原批次先读根 `design-tokens.json`（令牌真相，`preset` 字段锚定风格）与 `DESIGN.md`（母题/方向）；令牌值照 JSON / 生成物落地，不凭感觉调样式；组件状态细节可回读原卡。
 - `chrome-devtools-mcp:chrome-devtools` —— 浏览器调试与性能分析（按需，已装则调）：前端运行时 bug/性能问题（LCP/内存泄漏/交互异常）需真实浏览器取证时用；未装按常规排查。
 - `security:frontend-anti-tamper` —— 前端反调试/反爬方法论（按需）：任务涉禁 F12/防 DevTools/防爬/防扒取等防护功能时加载（决策树+探测器选型+误伤控制）；不涉防护功能不加载。
 - `lucide-icons:lucide-icons` —— 图标资产 CLI（按需，已装则调）：页面需搜/下/定制 Lucide 图标资产时用；未装用项目既有图标方案。
@@ -64,13 +65,13 @@ color: cyan
 
 ## 工作流程
 
-1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有，含可执行约束清单）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）；读根 `design-tokens.json` 与 `src/styles/generated/`（存在则读；缺失如实标待确认，建议先跑 `project:update`）。
 2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱，Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
    - 图谱调用：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
 3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
-   - Gate1：tsc + lint，只查改动面。
+   - Gate1：`tsc` + `pnpm lint` + `pnpm tokens:check` + `nexusops-rules lint --stack react --changed`，只查改动面；令牌或设计红线红先返工。
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
    - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
@@ -85,7 +86,7 @@ color: cyan
    - known-bad-patterns 前端条已逐条对照扫过
    - 临时实现已留 `debt-<域>-<3位序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
-   - UI 视觉批次已对照项目根 `DESIGN.md` 令牌自检（无 DESIGN.md 如实标注）；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
+   - UI 视觉批次已对照根 `design-tokens.json` / 生成物取值（无令牌文件如实标注并给 `project:update` 下一步）；设计硬约束已由 lint / token 机检兜底，机检判不了的才走视觉自查；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言
    - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 vercel-react-best-practices:react-best-practices 对照，待测点已给验证方式
    - 样式/状态/构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套

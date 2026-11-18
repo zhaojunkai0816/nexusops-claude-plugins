@@ -53,9 +53,10 @@ description: 纯前端（无框架）项目初始化标准：Node 24 + pnpm + Vi
 ## 四、工程配置清单
 
 - `vite.config.ts`：`@tailwindcss/vite` 插件 + `@` alias（`src/`）+ dev 代理（`/api` → 后端）+ **MPA 多入口**（`build.rollupOptions.input` 列出各 `.html`）。
-- **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；设计 token 用 CSS 变量（`:root` 定义、Tailwind 主题引用），不散落魔法色值。
+- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 [design-tokens.md](design-tokens.md) 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；样式只用生成变量，不散落魔法色值。
+- **设计红线（必配）**：按 [design-lint.md](design-lint.md) 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入——禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；纯前端按 Literal 规则适配。
 - `tsconfig.json`：strict、`lib` 含 `DOM`/`DOM.Iterable`/`ES2022`、paths alias 与 vite 一致、`noUncheckedIndexedAccess`。
-- **prettier**：`prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记），`.prettierignore` 排 dist。
+- **prettier**：只留 `prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：`@eslint/js` + `typescript-eslint` + `globals.browser` + `eslint-plugin-jsdoc`（注释门），末位挂 `eslint-config-prettier`。
 - **注释门（必配）**：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空——导出函数 / 类 / Web Component 必须有 JSDoc；**TS 类型走签名，JSDoc 不写 `{type}`**；块标签前空一行；`pnpm lint`（Gate1）强制，违规即红。
 - `.gitignore`：node_modules / dist / *.local。
@@ -167,10 +168,12 @@ src/
 ## Checklist
 
 - [ ] Node ≥24 + pnpm + Vite 8 + TS 6 + Tailwind 4，版本对表无漂移。
-- [ ] 八个 scripts 齐（type-check / lint / format / test 在列）。
-- [ ] eslint flat + **prettier（prettier.config.mjs）** + tsconfig strict + alias。
+- [ ] scripts 齐（type-check / lint / format / format:check / tokens:generate / tokens:check / test 在列）。
+- [ ] eslint flat + **prettier（prettier.config.mjs，无 `.prettierrc`）** + tsconfig strict + alias；`pnpm format:check` 零差异。
 - [ ] 注释门落：`eslint-plugin-jsdoc` 已配，导出函数 / 类 / Web Component JSDoc 完整，`pnpm lint` 零错。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
+- [ ] 设计令牌：根 `design-tokens.json` 存在，`scripts/design-tokens.mjs` 已拷，`src/styles/generated/` 已生成且 `pnpm tokens:check` 零漂移；DESIGN.md 无令牌值副本。
+- [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入；令牌外色值 / 原生弹窗 / 整页跳转零命中。
 - [ ] 多页面入口在 `vite.config.ts` 的 MPA input 中列全。
 - [ ] 无框架依赖（无 React/Vue/jQuery）；基础控件未手搓。
 - [ ] vitest + @testing-library/dom + jsdom 配好，`pnpm test` 空跑绿。

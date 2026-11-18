@@ -71,7 +71,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
 5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**大批量并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
-7. **UI 视觉门**：含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式，渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对 DESIGN.md 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；还原度基准 = 项目 DESIGN.md，含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工。
+7. **UI 视觉门**：
+   - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
+   - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`。
+   - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工。
 8. **过门即最小提交（主会话 git commit，不 push）**。
 9. devops-engineer（先确认）。
 10. qa-designer（验收模式：有 `test-design.md` 则对照设计逐条核验条目落点与断言到位 + Gate4；无则整体覆盖核对）。**验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵**（含 `非用户可见` 记账、每 story 有行、逐行机检结论——禁抄测试路径/nodeid 入档），交主会话落 feature 基线 `_baseline.md`。用户明说补全测试时再接补测棒：auto-tester 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验）。
@@ -99,7 +102,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **测试设计上抛项（不可验 AC / 未定义交互态）未处置 → 不进 developer**，回需求侧（design 链修或用户拍板）。
    - 验收模式发现设计外新缺口 → 交用户决定回设计补条目还是直接补测，不静默略过；设计条目未落码 / 断言不到位 → 喂回对应 developer 返工。
    - product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）。
-   - UI 视觉门高/中级问题 → 喂回 developer 返工重审（同 3 轮上限；未装截图工具按是否人工核对 DESIGN.md 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`，不计入 PASS）。
+   - UI 视觉门高/中级问题 → 喂回 developer 返工重审（同 3 轮上限；未装截图工具按是否人工核对设计母题 / `design-tokens.json` 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`，不计入 PASS）。
    - qa Gate4 不绿 → 不交付，缺口反馈；**所有返工后的 Gate 只重跑失败 + 受影响用例**（作用域见 `../references/affected-test-scope.md`），不整轮全量重跑；有性能目标时 Gate5 未过（或未验证且无正当原因）→ 不交付。
    - **触发 Gate6 时**：主会话跑下列命令（CLI ≥ 5.1.0），结果 `PASS` 才放行。
 
