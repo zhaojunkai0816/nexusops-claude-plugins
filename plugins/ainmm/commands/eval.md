@@ -55,19 +55,19 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite
 - 跑批口径（pin 模型是可比性前提；建议后台跑不阻塞对话；多插件逐个跑）：
 
 ```bash
-mkdir -p .claude/eval/<name> && claude plugin eval <插件名或路径> --trust-plugin \
-  --json .claude/eval/<name>/$(date +%Y-%m-%dT%H-%M-%S).json \
+mkdir -p .claude/reports/ainmm/eval/<name> && claude plugin eval <插件名或路径> --trust-plugin \
+  --json .claude/reports/ainmm/eval/<name>/$(date +%Y-%m-%dT%H-%M-%S).json \
   --model claude-sonnet-5 --judge-model claude-haiku-4-5 \
   --no-publish --max-cost-usd 5
 ```
 
-- **结果归档约定**：JSON 落 `.claude/eval/<插件名>/<时间戳>.json`（中央归档按插件分目录，gitignore）；`plugins/<name>/evals/results/<时间戳>/report.html` 跑完一并归档同目录；`evals/results/` 只当临时产物目录。
+- **结果归档约定**：JSON 落 `.claude/reports/ainmm/eval/<插件名>/<时间戳>.json`（中央归档按插件分目录，gitignore）；`plugins/<name>/evals/results/<时间戳>/report.html` 跑完一并归档同目录；`evals/results/` 只当临时产物目录。
 - **退出码 1 ≠ 失败**：默认 `--threshold 1.0` 偏严（要求逐 run 全过）——判处置看 Δ 不看退出码；退出码 2（partial）如实报原因。
 - **判别力预检**：两臂都满分（天花板效应）= case 测不出差异——加难 case 或收紧判据后重测，Δ=0 不可归因为「skill 无用」。
 - 汇总（数字只出自脚本，不手算）：
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/eval/<name>/<时间戳>.json
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eval/<name>/<时间戳>.json
 ```
 
 `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/eval-report.py`。

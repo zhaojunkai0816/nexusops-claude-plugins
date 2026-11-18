@@ -21,10 +21,10 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 
 ## 第 0 步：范围与上下文
 
-1. 解析 `$ARGUMENTS`：路径/模块、`--focus`（默认全量攻击面）、`--out`（默认 `.claude/report/audit-<YYYYMMDD>/REPORT.md`）。
+1. 解析 `$ARGUMENTS`：路径/模块、`--focus`（默认全量攻击面）、`--out`（默认 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`）。
 2. 读项目上下文：`AGENTS.md` / `MEMORY.md` / `.claude/rules/`（存在则读、缺失不阻塞）、`REVIEW.md`（code owner 审查指引，存在则读）、依赖清单与 CI 配置。
 3. 明确排除项：生成代码、vendor/node_modules、构建产物、测试夹具里的假凭据；不确定就问用户。
-4. 建工作区 `.claude/report/audit-<YYYYMMDD>/` + `.claude/report/.gitignore`（`*` + `!.gitignore`），报告含敏感发现，默认不入库。
+4. 建工作区 `.claude/reports/security/audit-<YYYYMMDD>/` + `.claude/reports/.gitignore`（`*` + `!.gitignore`），报告含敏感发现，默认不入库。
 
 ## 第 1 步：加载方法论（MANDATORY）
 
@@ -74,7 +74,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 2. 每条发现：标题 + 位置（file:line）+ 证据 + 影响 + 状态 + 改法（短平快 + 根治）+ 参考（CWE/OWASP）。
 3. 单列 `needs-runtime`（需要 verifier/pentester 验证）与覆盖缺口。
 4. 报告结构：范围与覆盖 → 发现总览（数量/状态计数）→ 分级发现 → needs-runtime → 覆盖缺口 → 结论（approve/request_changes/block）+ 置信度。
-5. 落盘 `--out` 指定路径或 `.claude/report/audit-<YYYYMMDD>/REPORT.md`；汇总给用户：报告路径、severity 计数、最严重 3 条、覆盖缺口、是否建议 /security:pentest 做运行时验证。
+5. 落盘 `--out` 指定路径或 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`；汇总给用户：报告路径、severity 计数、最严重 3 条、覆盖缺口、是否建议 /security:pentest 做运行时验证。
 
 ## 红线
 

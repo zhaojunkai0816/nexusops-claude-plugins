@@ -1,0 +1,37 @@
+# 产出物落点规范（报告 / 日志 / 工作空间）
+
+> 插件运行产生的文件按用途收口，防止每个插件各建一个目录。**报告全部进 `.claude/reports/<插件>/`，项目级日志全部进 `.claude/logs/`**；工作空间与工具原生目录保持原位。裁定背景与备选见 [`docs/decisions/adr-20261118-artifact-output-locations.md`](../../docs/decisions/adr-20261118-artifact-output-locations.md)。
+
+## 一、报告根 `.claude/reports/`
+
+- 一切**给人看的结论性产物**（安全审计/渗透报告、成熟度评估、eval 跑批归档、评审结论落盘）→ `.claude/reports/<插件>/<产物>/`。
+  - security：`security/pentest-<YYYYMMDD>-<slug>/`、`security/audit-<YYYYMMDD>/`
+  - ainmm：`ainmm/assess/ainmm-report.md`、`ainmm/assess/evolve-plan-<a>-to-<b>.md`、`ainmm/eval/<插件名>/<时间戳>.json`
+- **整根 gitignore**：第一个写报告的插件落 `.claude/reports/.gitignore`（`*` + `!.gitignore`）；消费项目根 `.gitignore` 同步排除 `.claude/reports/`。
+- 报告默认**不入库**；团队要共享时手动拷进 `docs/`，不靠 reports 目录入库。
+- 子目录名 = 插件名（kebab-case），插件内再按产物类型/日期分。
+
+## 二、项目日志 `.claude/logs/`
+
+- 项目级运行日志/观测流水 → `.claude/logs/<来源>/`（现有 `hook/`：`hooks.jsonl` / `errors.jsonl` / `state/`）。
+- 新增写日志的 hook 复用 `hooks/lib/hook-log.mjs`（七份复制件与 guardian canonical 逐字一致，`repo-hook-log-sync` 机检）；日志根可经 `GUARDIAN_LOG_DIR` 重定向。
+- 日志整根 gitignore（`.claude/logs/`）。
+
+## 三、不纳入统一的目录
+
+- **工作空间/续跑状态**：`.claude/specs/<specId>/`、`.claude/refactor/<name>/`、`.autotest-loop/`——流程状态不是报告，搬动会撕开状态目录。
+- **工具原生载体**：`.code-review-graph/`、`.metrics/`、`.playwright-cli/`、`.impeccable/`，以及机器级 `~/.nexusops/logs`、`~/.code-review-graph/logs`、`~/.autotest-loop/`——各工具自管，插件不代改路径。
+- **全局跨项目报告**：`~/.claude/observation/reports/`——跨项目聚合，不属于任何单个项目。
+
+## 四、新插件接线
+
+- 写报告：路径用 `.claude/reports/<插件>/…`，command / skill / README 写同一条；**禁**新造 `.claude/<插件>/` 报告目录。
+- 写项目日志：路径用 `.claude/logs/<来源>/`，复用 `hook-log.mjs`。
+- 工具原生数据：保持工具默认路径，不搬进 `.claude/`。
+
+## Checklist（新增/改动产出物时）
+
+- [ ] 报告路径 `.claude/reports/<插件>/…`，无自造报告根。
+- [ ] 首次写报告时落 `.claude/reports/.gitignore`（`*` + `!.gitignore`）。
+- [ ] 项目日志 `.claude/logs/<来源>/`，复用 `hook-log.mjs`。
+- [ ] 工作空间与工具原生目录保持原路径；确需例外时在 ADR 记理由。
