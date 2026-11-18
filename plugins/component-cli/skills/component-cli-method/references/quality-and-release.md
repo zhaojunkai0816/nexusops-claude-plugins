@@ -99,9 +99,8 @@
 1. 更新 CHANGELOG：写清新增/修复/破坏性变更。
 2. 跑测试 + typecheck + 数据门。
 3. 发布 npm（私有 registry 用对应 scope）。
-4. 打 tag 并 push。
-5. 创建 release，notes 与 CHANGELOG **逐字一致**。
-6. 验证安装：`npx <package> --cli-version`、`<cli> list --format json`。
+4. 发布说明与 CHANGELOG **逐字一致**（不建版本 tag）。
+5. 验证安装：`npx <package> --cli-version`、`<cli> list --format json`。
 
 **禁止**：
 

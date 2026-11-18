@@ -87,9 +87,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
 - **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
 - **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
-- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / git tag 含版本号 / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
+- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `ainmm:ainmm-versioning` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-rules version plan`（发版推导）。
-- **发版模式对账（历史机制）**：已装版本模块的项目看 `scripts/version-gate.sh` 的 `MODE`——有发版流水线/CI 交付 → `MODE=freeze`；无流水线（存量纯人工交付）→ `MODE=bump`。装错（无流水线却 freeze，等于 AI 无法按新模型逐改动 bump）→ 提议改 `MODE=bump`；有流水线却是 bump → 改 `MODE=freeze`；Maven 字面布局补 `POM_SYNC=1`。两向都要用户确认。
+- **发版模式对账（历史机制）**：已装版本模块的项目看 `scripts/version-gate.sh` 的 `MODE`——可集中发版（有流水线，或无脚本但采用 Unreleased 累积 + 发布点统一发版）→ `MODE=freeze`；仅纯手工逐笔交付（每笔改动必须立即独立发版）→ `MODE=bump`。装错（可集中发版却 bump，版本号会变成提交计数器）→ 提议改 `MODE=freeze`；纯手工逐笔却 freeze → 改 `MODE=bump`；Maven 字面布局补 `POM_SYNC=1`。两向都要用户确认。
 - **协作契约形态对账**：项目 `.claude/rules/collaboration-contract.md` ↔ `ainmm:ainmm-norms` 的 references/collaboration-contract.md 最新模板——缺新增条目（如「委派型任务：待确认点决策收账」§3.1）→ 提议补行（用户确认后落盘；只补缺失条目，不改项目特化内容——项目版是运行时真相源，模板只作补丁比对，不整体替换）。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 

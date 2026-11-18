@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "component-cli",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
   "author": {
     "name": "zhaojunkai"

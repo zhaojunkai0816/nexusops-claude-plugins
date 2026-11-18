@@ -7,11 +7,11 @@
 
 ## 流程
 
-1. **定范围**：按用户指定取提交区间——`git log <tag>..HEAD` / 日期区间 / 最近 N 条。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界，有 tag 也可用 tag）。版本模块项目直接跑 `nexusops-rules version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
+1. **定范围**：按用户指定取提交区间——日期区间 / 最近 N 条 / `<ref>..HEAD`。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界）。版本模块项目直接跑 `nexusops-rules version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
 
    ```bash
-   nexusops-rules version plan                        # 缺省基线：最近 v* tag 与最近发版提交取较新者
-   git log --no-merges v1.2.0..HEAD --pretty=format:"%h %s"   # 无 CLI 时手工取（或按日期 --since）
+   nexusops-rules version plan                        # 缺省基线：最近 chore(release) 发版提交
+   git log --no-merges <上次发版提交>..HEAD --pretty=format:"%h %s"   # 无 CLI 时手工取（或按日期 --since）
    ```
 
 2. **分类**：按 [commit-convention.md](commit-convention.md) 矩阵的「CHANGELOG 归类」列分组（✨ 新功能 / 🐛 修复 / ⚡ 优化 / 💥 破坏性变更置顶）。非规范提交按语义归类（看 diff 概要，猜不了归「其他改进」或不列）。
@@ -42,10 +42,11 @@
    - 修复了…（描述症状，不是描述代码）
    ```
 
-6. **产出处置**：写入项目 `CHANGELOG.md`（新版本插在最上）或单独输出给用户拷走；**AI 自查验证清单**（范围/破坏性置顶/可回溯 hash）后即可随发版提交；对外 publish 前给人过目一次（发布不可逆）。
+6. **产出处置**：发版时把 `## [Unreleased]` 归位为 `## [X.Y.Z] - 日期`（新版本插在最上）；非版本化场景单独输出给用户拷走；**AI 自查验证清单**（范围/破坏性置顶/可回溯 hash）后即可随发版提交；对外 publish 前给人过目一次（发布不可逆）。
 
 ## 纪律
 
+- **开发期登记 `## [Unreleased]`**：变更发生时就记入 Unreleased（不写版本号），发版时整体归位为版本节；条目仍以提交历史为上游，不凭记忆编造。
 - **AI 生成，禁手写**：AI 跑 `nexusops-rules version plan` 取分组提交，再按下列规则翻译成用户语言；禁编造、禁事后补条目。
 - **不编造**：每条说明必须能对应到具体 commit（hash 可查）；找不到用户可感收益的改动宁可不列。
 - **不泄密**：内部代号、未发布功能、安全细节（如漏洞原理）、内部系统名不进 changelog。
@@ -61,7 +62,7 @@
 
 ## 验证清单
 
-- [ ] 范围明确（起止发版提交/tag/日期），无越界提交混入
+- [ ] 范围明确（起止发版提交/日期），无越界提交混入
 - [ ] 破坏性变更置顶且有迁移提示
 - [ ] 每条是用户语言，无类名/模式名/内部代号
 - [ ] refactor/test/chore 已过滤（内部版除外）

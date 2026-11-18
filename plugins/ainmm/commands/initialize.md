@@ -43,7 +43,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 三个可选模块按本步收集的证据在 2.6 **AskUserQuestion 强问用户确认**——**版本模块**、**docs 结构**与 **CRG 代码图谱接入**都不自动判定。确认结果形成「装配方案」（装什么/跳过什么 + 依据）随输出列出，后续步骤按方案走：
 
 - **版本模块**（`.claude/rules/versioning.md` + Gate0 版本门禁 `nexusops-rules version check`（freeze / bump / pom-sync）+ pre-commit 版本行接入）：本步只**收集适用信号作 2.6 候选推荐**，**不强装**——
-  - **适用信号**（版本化交付项目）：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、git tag 含版本号）。
+  - **适用信号**（版本化交付项目）：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、已有发版提交 `chore(release): vX.Y.Z`）。
   - **不适用**（无信号，2.6 推荐「不启用」）：纯文档仓库、无发版产物的脚本/配置集合、无下游消费版本的个人工具。**`check-ai-signature.sh`（AI 署名门禁）与版本无关，仍默认装**。
   - `--no-versioning` 强制跳过（2.6 不问直接标「不启用」）。
 - **知识库（用户确认后创建/治理，不自动判定）**：本步先**盘点既有知识载体与规范结构的偏差**——README/AGENTS.md 指向的 wiki 或文档站、根目录散落文档、代码目录内嵌文档、独立文档子仓、已有 `docs/` 结构、产物本体即知识的仓（仓库即知识库）。**既有布局不是遵循对象**：自造目录/散落文件列**迁移清单**（2.6 确认后交 `/ainmm:reorg` 归拢进规范目录、命名对齐规范）；外部 wiki/文档站只留入口指针不复制；「仓库即知识库」按产物形态例外。无既有载体 → 按证据选组，2.6 用户确认后步骤 4 创建——**需求管理目录（requirements/spec/backlog）只在用户确认需要需求流目录时出现**，不因扫描到 DDD/需求信号自动建。
@@ -145,7 +145,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 **分工先知**：模型侧提交纪律（AI 署名 / 凭据 / DEBT 台账 / 过程产物 / 私有配置）已由已装插件 hook（PreToolUse 提交门禁）零安装兜住；本步装的项目 git hook 管「人的提交」——模型提交时两边都触发、同规则同判定，不冲突、不重复装配。
 
 把门禁脚本模板复制到项目并启用（**已存在则跳过**）：
-- **版本门禁（仅 2.6 用户确认启用版本模块时）**：复制 `ainmm:ainmm-versioning` 的 `references/scripts/version-gate.sh` 到项目 `scripts/`（若无 scripts/ 目录则建；**薄入口**，规则实现在 `nexusops-rules` CLI ≥ 0.12.0）；**按项目发版形态改写入参**——①产品库/有发版流水线 → `MODE=freeze`；②存量纯人工交付 → `MODE=bump`；③持续部署服务（发布=deploy，版本只作记录）→ **可不装 release 门禁**，`version plan` 仅用于 CHANGELOG/发布说明；**检测到 Maven（根有 pom.xml）** → `POM_SYNC=1`（判定与豁免统一 `nexusops-rules explain version-*`）。发版推导不需要安装——AI 跑 `nexusops-rules version plan` 即得（只读，不写文件不发版）。用户未确认启用版本模块 → 版本门禁不装、pre-commit 版本行不接。
+- **版本门禁（仅 2.6 用户确认启用版本模块时）**：复制 `ainmm:ainmm-versioning` 的 `references/scripts/version-gate.sh` 到项目 `scripts/`（若无 scripts/ 目录则建；**薄入口**，规则实现在 `nexusops-rules` CLI ≥ 0.12.0）；**按项目发版形态改写入参**——①可集中发版（有发版流水线，或无脚本但采用 Unreleased 累积 + 发布点统一发版）→ `MODE=freeze`（默认）；②仅纯手工逐笔交付（每笔改动必须立即独立发版）→ `MODE=bump`；③持续部署服务（发布=deploy，版本只作记录）→ **可不装 release 门禁**，`version plan` 仅用于 CHANGELOG/发布说明；**检测到 Maven（根有 pom.xml）** → `POM_SYNC=1`（判定与豁免统一 `nexusops-rules explain version-*`）。发版推导不需要安装——AI 跑 `nexusops-rules version plan` 即得（只读，不写文件不发版）。用户未确认启用版本模块 → 版本门禁不装、pre-commit 版本行不接。
 - **提交门禁（默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/commit-gate.sh` 到项目 `scripts/`（**pre-commit 薄入口**：调 `nexusops-rules commit`——暂存区凭据 security-credential-* + 提交纪律 commit-*；CLI 缺失时如实提示并放行）。
 - **AI 署名门禁（与版本无关，默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh` 到项目 `scripts/`（**commit-msg 门禁薄入口**：调 `nexusops-rules commit --message-file "$1" --fix`——署名剥离 + 消息凭据 + 署名拦截，规则细节 `nexusops-rules explain signature-*`；CLI 缺失时如实提示并放行）。
 - 接入 pre-commit hook（版本门禁 + 提交门禁）：前端项目（husky 管理）→ `.husky/pre-commit` 加两行（`bash scripts/commit-gate.sh` + 启用版本模块时 `bash scripts/version-gate.sh`）；无 npm 的仓库（Java 等）→ **直装 `.git/hooks/pre-commit`**——不存在则建（`#!/bin/sh` + 转发行），已存在则末尾追加转发行（grep 去重，不覆盖已有内容）+ `chmod +x`；`git config core.hooksPath` 已设（如 husky）→ 加到该目录的对应 hook。`.git/hooks` 不进版本库，重克隆重跑一次接入——门禁逻辑本体在版本化的 `scripts/`，不受影响。

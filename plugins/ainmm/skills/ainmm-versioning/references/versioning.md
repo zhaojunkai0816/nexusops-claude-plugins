@@ -32,7 +32,21 @@ AI 高频改码下，版本管理的第一性原理是**把「每次构建的唯
 
 1. **构建身份 ≠ 发布版本**——每次提交有唯一可追溯的构建身份（CI 生成、带 sha/构建号），正式版本是低频的 SemVer。
 2. **版本号是算出来的，不是写出来的**——下一个版本由 `nexusops-rules version plan` 从 Conventional Commits 推导（type → 版本位映射见 [commit-convention.md](commit-convention.md) 矩阵）；**AI 跑脚本拿结果，禁手写数字**。
-3. **AI 直接决定并发起发版**——算版本、生成 CHANGELOG、bump、发版提交都由 AI 执行；人只保留两处介入点：**major 的破坏性判断**（对外契约承诺）与 **publish/deploy 执行**（不可逆对外动作）。**git tag 不是发版必备步骤**，项目既有发布习惯带 tag 才打。
+3. **AI 直接决定并发起发版**——算版本、生成 CHANGELOG、bump、发版提交都由 AI 执行；人只保留两处介入点：**major 的破坏性判断**（对外契约承诺）与 **publish/deploy 执行**（不可逆对外动作）。发版记录以 `chore(release): vX.Y.Z` 提交 + CHANGELOG 为版本锚点。
+
+### 契约边界（什么才算 major）
+
+major 只给**下游能观察到的契约破坏**，不是「代码改动大」：
+
+| 契约面 | 示例 |
+| --- | --- |
+| 规则 ID / 公开 API / 导出符号 | 删除、重命名 |
+| 档位与退出码 | 严重级别取值、命中即非零退出 |
+| JSON / 输出 schema | 字段名、取值、结构 |
+| hook / 插件协议 | 命令、入参、stdout 形状 |
+| CLI 命令 / 选项 | 删除、重命名、新拒绝过去接受的输入 |
+
+**不算 major**（即使改动很大）：help 文案与分片、人读 text 行格式、着色、did-you-mean、内部重构、测试、脚本、文档、纯误报收口（patch）。判据一句话：**下游不跟这个版本，会不会出错或解析失败**——不会就不是 major。把 UX 与内部整理升成 major，会让下游无法判断哪个版本真要跟（版本通胀）。
 
 ### 三层分工：工具管算与查，不决定怎么发
 
@@ -40,19 +54,20 @@ AI 高频改码下，版本管理的第一性原理是**把「每次构建的唯
 | --- | --- | --- |
 | 推导 | `nexusops-rules version plan` | 只读：算 next version + CHANGELOG 分组原料；不写文件、不发版 |
 | 校验 | `nexusops-rules version check` | 确定性一致性检查（冻结 / bump 存在性 / Maven 同步）；装不装是项目选择 |
-| 执行 | 项目自己的脚本 / CI / release-please | bump、发版提交、可选 tag、publish；插件不提供统一发版脚本 |
+| 执行 | 项目自己的脚本 / CI / release-please | bump、发版提交、publish；插件不提供统一发版脚本 |
 
 CLI 是**可选加速与校验**，不是发版控制器：不装 CLI 时按本文流程手工或项目脚本执行同样成立；装了也只做推导与检查，发布动作永远在项目自己的执行层。
 
 ### 角色分工
 
 - **AI**：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）+ **发起并执行发版**（跑 `nexusops-rules version plan` → 生成 CHANGELOG → 改版本字段 → 发版提交）。AI 不手写版本数字，但可以且应当执行推导命令写入版本字段。
-- **项目发版脚本 / CI**：算版本 → 生成 CHANGELOG 原料 → 改版本字段 → 发版提交 → 发产物。**本地与 CI 跑同一份**（本地默认 dry-run 预览，CI 带凭据真发）。tag 是否顺带打由项目既有发布习惯决定，不是脚本必备步。
+- **项目发版脚本 / CI**：算版本 → 生成 CHANGELOG 原料 → 改版本字段 → 发版提交 → 发产物。**本地与 CI 跑同一份**（本地默认 dry-run 预览，CI 带凭据真发）。发版提交即版本锚点。
 - **人**：只在两处介入——确认 major 是否真破坏对外契约；确认 publish/deploy 执行（发布不可逆、已发布版本不可变）。其余不参与。
 
 ### 开发期（版本字段冻结）
 
 - **AI 不手写版本字段**（package.json `version` / pom `<revision>` / manifest.json `version`）——版本字段只在发版提交里按推导结果写入，普通提交不带版本变更，Gate0 `version check --mode freeze` 拦截（豁免边界 `nexusops-rules explain version-freeze`）。
+- **变更登记在 CHANGELOG 的 `## [Unreleased]`**：开发期每笔产品代码改动在 Unreleased 下记一条（不写版本号）；发版时一次性归位到 `## [X.Y.Z] - <日期>`。这样版本号只在发布点出现，不会变成「提交计数器」。
 - 产物可追溯由**构建身份**承担：镜像 tag `X.Y.Z-<sha>` / CI 构建号 / 唯一 SNAPSHOT——下游区分产物靠 sha 化标识，不靠人改版本号。这同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手填数字）两类事故。
 
 ### 发版期（AI 发起，项目执行）
@@ -63,9 +78,9 @@ CLI 是**可选加速与校验**，不是发版控制器：不装 CLI 时按本�
 scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run）
   1. precheck    工作区干净、在主分支、与远端同步
   2. compute     nexusops-rules version plan [--base <ref>]    # 从提交推导 next version + 分组提交
-  3. changelog   AI 按 changelog.md 把分组提交翻译成用户语言，写 CHANGELOG
+  3. changelog   AI 按 changelog.md 把分组提交翻译成用户语言；把 ## [Unreleased] 归位为 ## [X.Y.Z] - <日期>
   4. bump        按项目布局改版本字段（Java: versions:set-property 改 <revision>；前端: package.json）
-  5. release     发版提交 chore(release): vX.Y.Z（--no-verify 过 freeze 门禁；git tag 可选，按项目既有发布习惯）
+  5. release     发版提交 chore(release): vX.Y.Z（--no-verify 过 freeze 门禁）
   6. publish     本地默认 --dry-run 只打印计划；CI 带凭据才真 deploy/publish（执行前人确认）
 ```
 
@@ -75,24 +90,25 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 - 发版提交即发布记录（`chore(release): vX.Y.Z`），已发版本不可重发（同版本号构建幂等失败）。
 - 发布单一路径，只有发版脚本能 deploy/publish，执行前确认。
 
-> **git tag 可选**：不要求每次发版都打 tag——发版记录以 `chore(release): vX.Y.Z` 提交 + CHANGELOG 为准；项目既有发布习惯（下游按 tag 拉取、CI 按 tag 触发）才打。`version plan` 缺省基线自动在最近 `v*` tag 与最近 `chore(release)` 提交间取较新者，无 tag 也能工作；显式基线用 `--base` / `--current`。
+> **版本锚点**：发版记录以 `chore(release): vX.Y.Z` 提交 + CHANGELOG 为准；`version plan` 缺省基线取最近发版提交，显式基线用 `--base` / `--current`。**禁 bump 未发布**——版本号、CHANGELOG、制品库版本必须对齐。
 
-### 存量模式（无发版脚本）：AI 逐改动决定
+### 存量模式（无发版脚本）：优先 Unreleased，纯手工才逐改动
 
-低频纯人工交付、暂无发版流水线的项目，AI 按 type 矩阵**逐改动决定 bump + 写 CHANGELOG**，不等人指令：
+暂无发版脚本 / CI 的项目，**仍优先「Unreleased 累积 + 发布点统一发版」**（AI 手工执行发版步骤，不必先有脚本）：
 
-- 每个产品代码改动提交同时完成：`nexusops-rules version plan` 确认 bump 位 → 改版本字段（多模块位置见第三节）→ 按 [changelog.md](changelog.md) 写 CHANGELOG → 三处变更放进同一个提交。
-- Gate0 用 `version check --mode bump`（判定细节 `nexusops-rules explain version-bump`）；**不用** freeze 模式（只适用于有发版脚本、版本字段集中冻结的模式）。
+- 开发期：产品代码改动 + CHANGELOG `## [Unreleased]` 同提交，版本字段不动。
+- 发布点：`nexusops-rules version plan` 确认 bump 位 → 改版本字段 → Unreleased 归位为 `## [X.Y.Z] - <日期>` → 发版提交 → 发布产物。
+- 只有**无法集中发版的纯手工逐笔交付**（每笔改动必须立即独立交付）才逐改动 bump + CHANGELOG 同提交；Gate0 用 `version check --mode bump`（判定细节 `nexusops-rules explain version-bump`），**不用** freeze 模式。
 - 一旦上了发版脚本/CI 流水线，切回「开发期冻结 + 发版期参考流程」模型。
 
 ### 适用形态分档（先认形态，再选工具）
 
-| 形态 | 版本怎么管 | CLI 参与 | tag / 门禁 |
+| 形态 | 版本怎么管 | CLI 参与 | 版本锚点 / 门禁 |
 | --- | --- | --- | --- |
-| 产品库 / 基础组件（下游消费版本） | SemVer 是兼容契约；发版提交 + CHANGELOG 是记录 | `version plan` 推导原料；`version check --mode freeze` 做冻结 | tag 按下游习惯可选；freeze 门禁建议装 |
-| 持续部署服务 / 应用 | 发布 = deploy；版本号只作记录或不维护，构建身份 `X.Y.Z-<sha>` 足够 | `version plan` 仅用于 CHANGELOG / 发布说明 | 不打 tag，不装 release 门禁 |
+| 产品库 / 基础组件（下游消费版本） | SemVer 是兼容契约；发版提交 + CHANGELOG 是记录 | `version plan` 推导原料；`version check --mode freeze` 做冻结 | 发版提交 `chore(release): vX.Y.Z` + CHANGELOG；freeze 门禁建议装 |
+| 持续部署服务 / 应用 | 发布 = deploy；版本号只作记录或不维护，构建身份 `X.Y.Z-<sha>` 足够 | `version plan` 仅用于 CHANGELOG / 发布说明 | 构建身份记录；不装 release 门禁 |
 | 前端 monorepo | release-please 逐包管理（见第四节） | CLI 不参与逐包版本 | release-please 产 release PR |
-| 存量手工交付 | 改动即 bump + CHANGELOG（见上节） | `version check --mode bump` 做存在性检查 | 不打 tag，不要求发版提交 |
+| 存量手工交付 | 优先 Unreleased 累积 + 发布点统一发版（见上节） | 无法集中交付才逐改动 bump，`version check --mode bump` 兜底 | 发版提交锚点；无发版提交的纯手工才逐改动 bump |
 
 **形态是第一步**：先确认项目属于哪档，再决定用不用 CLI、装不装门禁。把某一档的默认值套到另一档，就会出现「版本和发布对不上」的别扭感。
 
@@ -143,4 +159,5 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 ## 六、CHANGELOG 维护（记录层）
 
 - **提交即变更日志**：CHANGELOG 条目从提交历史生成——release-please 自动（第四节）/ AI 跑 `nexusops-rules version plan` 取分组原料后按 [changelog.md](changelog.md) 翻译——禁手写编造、禁事后补；提交规范（[commit-convention.md](commit-convention.md)）是唯一上游。
+- **开发期登记 `## [Unreleased]`**：每笔变更记入 Unreleased（不写版本号），发版时一次性归位为版本节；条目仍以提交历史为上游，不凭记忆编造。
 - CHANGELOG 语气/格式可由项目根 `CHANGELOG_STYLE.md` 定制（生成方法与变体见 changelog.md）。

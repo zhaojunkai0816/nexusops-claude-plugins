@@ -85,7 +85,7 @@ python3 <skill目录>/scripts/touch_map.py src/main/resources/db/migration
 
 ## 三、生成合并文件
 
-0. 先落保护点：确认 git 工作区干净，打 tag（如 `pre-flyway-consolidate`）或确认 HEAD 已 push——旧文件靠 git 兜底。
+0. 先落保护点：确认 git 工作区干净，并确认 HEAD 已 push——旧文件靠 git 兜底。
 
 ### 终态式
 
@@ -165,7 +165,7 @@ python3 <skill目录>/scripts/replay_verify.py --engine mysql \
   - 没跑过旧迁移（新 clone / CI）：直接启动，自动 migrate 基线族
   - 本地开发库：DROP DATABASE 后重建启动（开发数据丢弃；要留的表先 mysqldump 单表导出）
   - 共享 dev / staging：<备份→drop→migrate→回灌>
-- 回滚兜底：整合前文件在 git tag pre-flyway-consolidate，随时可整体回退
+- 回滚兜底：整合前文件已随提交 push，可按对应提交整体回退
 - 结构核对：新旧结构一致性已由双库回放 dump 比对验证（schema + data 零差异）
 ```
 
