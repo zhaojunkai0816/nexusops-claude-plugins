@@ -19,7 +19,7 @@
 
 > 多后端项目按后端分 `ao/<backend>/` 子目录，backend 名按项目实际（Grep 项目 `ao/` 目录现状确认）；每层文件同名便于 grep（如 `user_ao.py` / `user_service.py` / `user_factory.py` / `user.py`）。
 
-### AO 层（纯通信）
+## AO 层（纯通信）
 
 - 继承项目 AO 基类（若有，如 `BaseAO`），一个 Controller 一个 AO。
 - 只用基类 HTTP 方法（`_post` / `_get` / `_put` / `_delete`）发请求；序列化一律走项目 Model 序列化方法（若有，如 `to_payload()`）。
@@ -29,7 +29,7 @@
 - **禁止** 依赖 Service（依赖单向：Service → AO）。
 - 端点经项目端点常量/基类方法取（若有，如 `self._get_endpoint(Endpoints.X)`），**禁**魔法字符串；端点全路径/统一前缀的约定**按项目实际**——有的项目端点配置已是全路径、有的基类统一加前缀，Grep 项目现状确认，勿凭经验假设。
 
-### Service 层（业务编排）
+## Service 层（业务编排）
 
 - 构造注入 `AO` + `Factory`；**禁止**直接注入底层 HTTP 客户端（绕过 AO）。
 - 业务参数从项目测试上下文取（示例 `test_context.get_or_raise(CtxKeys.X)`）。
@@ -39,20 +39,20 @@
 - **禁止**手搓 `XxxRequest(...)`——必须用 Factory 的 `build_*`。
 - 跨步骤编排涉及多 Service 时，靠 fixture 装配，**禁止** Service 之间循环依赖。
 
-### Factory 层（纯数据构建器）
+## Factory 层（纯数据构建器）
 
 - 继承项目 Factory 基类（若有，如 `BaseFactory`），构造注入项目 Fake 封装（若有，如 `utils/fake.py` 的 `Fake`）。
 - **禁止** `from faker import Faker` 直接用——统一走项目 Fake 封装（唯一性 / 业务码生成）；项目还没有封装时先建封装，Factory 只消费。
 - 纯函数：**无网络、无副作用、不接 `context` 参数**。
 - 方法名 `build_*`，必填参数显式列出，可选参数走 `**overrides`。
 
-### Model 层（类型契约，细则见「二」）
+## Model 层（类型契约，细则见「二」）
 
 - 继承项目 Model 基类（若有，如 `JavaBaseModel`，统一 alias 转换 + `extra="ignore"`）。
 - **禁止**裸 `pydantic.BaseModel`；项目未建基类时先补基类再写 Model。
 - Request / Response 分离（`XxxRequest` / `XxxResponse` 后缀）；标量 `data` 直接用项目响应包装类泛型（若有，如 `ApiResult[T]`），**禁止**为标量造空 `XxxResponse`。
 
-### 依赖方向（单向无循环）
+## 依赖方向（单向无循环）
 
 ```
 Service → AO + Factory
@@ -63,7 +63,7 @@ Factory → Fake + Model
 - **禁止**反向依赖（AO 依赖 Service、Factory 依赖 AO 等）。
 - **禁止**循环依赖。跨 Service 需求 → 抽第三方 Service 或在 fixture 层装配。
 
-### 跨层红线
+## 跨层红线
 
 | 红线 | 说明 |
 | --- | --- |
@@ -79,7 +79,7 @@ Factory → Fake + Model
 | 端点魔法字符串 | 用项目端点常量 |
 | 用 `status_code == 200` 判成功 | 用项目响应包装类 `is_success`（业务码非 HTTP 码） |
 
-### Checklist（提交前）
+## Checklist（提交前）
 
 - [ ] AO 只发请求，无业务逻辑、无 context、无裸 `model_dump`。
 - [ ] Service 经 AO + Factory，不碰底层客户端、不持 Fake、不手搓 Request。
@@ -90,47 +90,47 @@ Factory → Fake + Model
 
 ## 二、Model 层建模规范
 
-### 核心原则：不顺着后端烂设计
+## 核心原则：不顺着后端烂设计
 
 - Model 是**接口契约**，不是后端实体表的镜像。只建模「后端校验链路真正会读取的字段」。
 - 判断字段是否要建：grep 后端 Controller → Service → 校验链里的 `getXxx()` 读操作；`setXxx(null)` / 自动填充的字段**不建**。
 - 宁可少建（靠基类 `extra="ignore"` 兜底多余响应字段），不要把整个实体搬进来。
 
-### 文件组织约定
+## 文件组织约定
 
 - `models/<name>.py`（业务模型）+ `models/common.py`（基类与响应包装类所在，示例布局，按项目实际）。
 - 同一实体的 Request + Response 放**同一文件**，便于对照。
 - 命名后缀：`XxxRequest` / `XxxResponse`；**禁止**用一个类既当请求又当响应。
 
-### 规则一：干净的请求模型
+## 规则一：干净的请求模型
 
 - 只含后端**真正校验 / 读取**的入参字段。
 - 必填 `Field(..., description=...)`，可选 `Field(None, ...)`。
 - 字段名 `snake_case`，靠项目基类的 `alias_generator=to_camel` 自动转 camelCase——**禁止**手写 camelCase 字段名。
 
-### 规则二：响应模型 extra=ignore 兜底
+## 规则二：响应模型 extra=ignore 兜底
 
 - 响应模型**依赖**项目基类的 `extra="ignore"` 兜底后端新增字段，不要过度裁剪。
 - 唯一硬约束：**禁止**把 request 的入参字段混进 response 模型。
 
-### 规则三：Request / Response 分离命名
+## 规则三：Request / Response 分离命名
 
 - 即便后端 Java 用一个类复用（如某个 `QO` / `VO`），测试侧也要拆成 `XxxRequest` / `XxxResponse`。
 - 标量 `data`（bool / int / str）→ 直接用项目响应包装类泛型（示例 `ApiResult[T]`），**禁止**为它造空 `XxxResponse`。
 
-### 规则四：序列化只发干净字段
+## 规则四：序列化只发干净字段
 
 - AO 发请求一律走项目 Model 序列化方法（示例 `to_payload()` = `model_dump(by_alias=True, exclude_none=True)` + 枚举转值）。
 - **禁止** AO 里用裸 `model_dump()`（不带 alias、不排除 None，后端收到脏字段）。
 - **禁止**故意塞 `None` 字段再靠 `exclude_none` 过滤——不传就别建。
 
-### 规则五：必填 / 可选 Field
+## 规则五：必填 / 可选 Field
 
 - 必填：`Field(..., description="xxx")`（缺失即校验失败）。
 - 可选：`Field(None, description="xxx")`。
 - **禁止**裸 `x: str`（无默认值 = 必填但无 description，IDE / 报告不友好）。
 
-### 规则六：校验分组（后端 jakarta.validation groups）
+## 规则六：校验分组（后端 jakarta.validation groups）
 
 后端用 `@Valid` + groups 时，测试侧按组拆：
 
@@ -138,7 +138,7 @@ Factory → Fake + Model
 - 每个要测的分组建子类 `XxxRequestFor<Group>`：把该组必填字段重声明为 `Field(...)`。
 - 只为**会测到的组**建子类，不要全建。
 
-### 规则七：命名与注释
+## 规则七：命名与注释
 
 - 类 docstring 必须写明：「参照后端 `XxxController.yyy` 链路」，以及**有意省略了哪些字段、为什么**。
 - 枚举字段用 `code + label` 双字段（项目已有枚举建模约定的，以项目现状为准），DB/JSON 用 code。
@@ -147,7 +147,7 @@ Factory → Fake + Model
 
 > 目录组织 + 文件命名 + marker 体系的「必须 / 禁止」。**本节是目录结构与 marker 的唯一真相源**，BDD skill（`autotest:pytest-bdd`）只留 BDD 写法细节不另维护结构矩阵。关联：Allure 标签同名纪律见 [allure-rules.md](allure-rules.md) 规则一。
 
-### 目录结构：story 级两轮（api/ui）+ BDD 唯一大本营（bdd/）
+## 目录结构：story 级两轮（api/ui）+ BDD 唯一大本营（bdd/）
 
 测试目录**镜像 requirements 的 epic-feature 结构**，不按后端（如 platform / test）分；story 级用例按轮次分 `api/` `ui/`，BDD 全部集中 `tests/bdd/` 单一大本营：
 
@@ -177,7 +177,7 @@ tests/
 - **story 级用例**（单接口正负边界、页面动作）进 epic/feature 的 `api/` `ui/`；**业务流程场景**（跨接口编排、有业务叙事）一律 Gherkin 化进 `bdd/features/` 由 runner 绑定执行——BDD 不散落 feature 内。存量 feature 内 `scenario/` 子目录迁移：讲得出业务故事的迁 `bdd/features/` Gherkin 化，讲不了的降 `api/` pytest 编排（历史项目整体布局遵循现状，新工程一律 bdd/ 大本营）。
 - **同一流程两种形态的分工**：接口驱动流程 → `bdd/scenario/` runner；页面级真 e2e（从 UI 出发、依赖完整前后端栈）→ `bdd/e2e/` runner。两者共用同一 features 池与同一套 steps——形态只体现在 runner 与 steps（api 步走 AO/Service、ui 步走 pages/ PO），剧本是业务语言不分形态。
 
-### 命名卡片
+## 命名卡片
 
 - **目录一律 snake_case，不用连字符**——Python 合法包名，可放 `__init__.py`、可建模块级 `conftest.py`。
 - **epic 文件夹** `epic_<english_snake>`：对应 requirements 的 epic（如 requirements `epic-workspace-management` → tests `epic_workspace_management`）。一个 epic 一个顶层文件夹。
@@ -189,7 +189,7 @@ tests/
 - **bdd/steps/**：按「层级 × 业务域」两维组织——`common/`（数据 / DB 等形态无关）、`api/`（走 AO/Service）、`ui/`（走 pages/ PO）；域文件如 `auth_steps.py` / `user_steps.py`。
 - **bdd/scenario/ 与 bdd/e2e/**：runner 目录，`test_<流程>.py` 与所绑定的 `features/<流程>.feature` 同名 1:1。
 
-### marker 五件套（注册 + 打标）
+## marker 五件套（注册 + 打标）
 
 | marker | 语义 | 打标方式 |
 | --- | --- | --- |
@@ -236,7 +236,7 @@ addopts = "-m 'not e2e'"   # e2e 默认屏蔽；显式 -m e2e 才跑页面级真
 
 - 跑法口径：本地/CI 第一时间 `-m smoke` 冒烟 → 默认全量（api + ui + scenario）→ 发版/联调窗口显式 `-m e2e`。
 
-### AO 四层是跨 epic 共享基建，不搬进 epic
+## AO 四层是跨 epic 共享基建，不搬进 epic
 
 AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 共享的测试基建**，留在测试仓根，**不**搬进 epic/feature；只有 `tests/` 按业务结构重组。
 
@@ -249,7 +249,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 └── tests/epic_*/feature_*/      ← 按业务结构
 ```
 
-### conftest 分层
+## conftest 分层
 
 | conftest 位置 | scope | 放什么 |
 | --- | --- | --- |
@@ -265,7 +265,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
   - **新建 steps 模块必须同步加 import**，漏了即 `StepDefinitionNotFoundError`；steps 模块**禁**定义 `__all__`（截断 star-import）。
 - **scenario_context 唯一收口**在 `tests/bdd/conftest.py`（项目 pytest 包已提供同名 plugin fixture 的以包为准，agent Grep 确认）——禁多处重复定义。
 
-### 红线
+## 红线
 
 - **禁止** 测试目录按后端分（`tests/platform/`、`tests/test/`）——按 requirements epic/feature 分。
 - **禁止** 目录用连字符（Python 不合法包名）——一律 snake_case。
@@ -277,7 +277,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是**跨 epic 
 - **禁止** e2e 默认参与常规跑——addopts 必须带 `-m 'not e2e'`，显式 `-m e2e` 才跑。
 - **禁止** 同一步骤文本多处定义——steps 模块经 conftest star-import 收编后，跨模块同文本按 import 顺序静默覆盖；写同文本新语义前先查 `bdd/steps/` 既有定义。
 
-### Checklist（搭目录 / 提交前）
+## Checklist（搭目录 / 提交前）
 
 - [ ] epic/feature 两层镜像 requirements（kebab→snake），story 级只分 api/ui 两轮。
 - [ ] BDD 全在 tests/bdd/：features 唯一池 + steps 层级×域 + 双 runner；feature 内无 scenario/ 子目录。

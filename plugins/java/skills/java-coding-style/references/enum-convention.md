@@ -4,7 +4,11 @@
 
 > 通用（去项目特化）：具体枚举 code 取值不在本文件，按项目实际。
 
-> 关联：命名/注释见 [java-code-style.md](java-code-style.md)；`@EnumValue` 校验用法见 `java:java-validation` skill；枚举经 MapStruct 映射的 ordinal 陷阱见 `java:mapstruct` skill；其他通用 Java 踩坑见 [java-pitfalls.md](java-pitfalls.md)。
+> 关联：
+> - 命名/注释见 [java-code-style.md](java-code-style.md)
+> - `@EnumValue` 校验用法见 `java:java-validation` skill
+> - 枚举经 MapStruct 映射的 ordinal 陷阱见 `java:mapstruct` skill
+> - 其他通用 Java 踩坑见 [java-pitfalls.md](java-pitfalls.md)
 
 ## 业务枚举：数字 code 设计 + 边界转换
 

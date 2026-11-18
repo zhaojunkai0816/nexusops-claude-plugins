@@ -1,7 +1,14 @@
 # 多环境配置与切换（硬约束）
 
 > 条件性规则：项目只有一套本地环境时可只保留 `APP_API_BASE_URL` 回退；出现两套以上被测环境时按本篇落地。
-> 三层载体：**环境无关**进 `config/settings.yaml`（进 git）；**环境差异**进 `config/environments.yaml`（进 git，pyyaml 解析）；**敏感值**只进 `.env.<env>` / CI 密钥（不进 git，`.env.example` 占位模板进 git）。不用 frontmatter，不用 bash sed/awk 解析 YAML。
+
+三层载体：
+
+- **环境无关**进 `config/settings.yaml`（进 git）；
+- **环境差异**进 `config/environments.yaml`（进 git，pyyaml 解析）；
+- **敏感值**只进 `.env.<env>` / CI 密钥（不进 git，`.env.example` 占位模板进 git）。
+
+不用 frontmatter，不用 bash sed/awk 解析 YAML。
 
 > 关联：目录与 conftest 分层见 [structure-rules.md](structure-rules.md)「三」；报告标识见 [allure-rules.md](allure-rules.md)「规则七」。
 

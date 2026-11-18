@@ -34,9 +34,7 @@ user-invocable: false
 - **React**：`react:react-coding-method`（目录组织与组件边界）。
 - **Vue**：`vue:vue-coding-method`（目录与组件边界）；涉状态设计加载 `vue:vue-state-management`。
 
-## 四、实现节点
-
-### Java
+## 四、实现节点（Java）
 
 核心必载：
 - `java:java-coding-style`
@@ -55,7 +53,9 @@ user-invocable: false
 - `security:secure-coding-method` —— 认证/授权/输入处理/文件上传/外部调用
 - `devops:docker` —— 写/改 Dockerfile、docker-compose、`.dockerignore`
 
-### Python（仅 FastAPI 栈；Django/Flask 如实标注不覆盖，按项目既有约定实现）
+## 四、实现节点（Python）
+
+仅 FastAPI 栈；Django/Flask 如实标注不覆盖，按项目既有约定实现。
 
 核心必载：
 - `python:python-coding-method`
@@ -70,7 +70,7 @@ user-invocable: false
 - `security:secure-coding-method` —— 涉安全面
 - `devops:docker` —— 涉容器资产
 
-### React
+## 四、实现节点（React）
 
 核心必载：
 - `react:react-coding-method`
@@ -87,7 +87,7 @@ user-invocable: false
 - `devops:docker` —— 涉容器资产
 - `frontend-design:frontend-design` 或 `ui-ux-pro-max:ui-ux-pro-max` —— 需新界面/视觉风格决策时（可选）
 
-### Vue
+## 四、实现节点（Vue）
 
 核心必载：
 - `vue:vue-coding-method`

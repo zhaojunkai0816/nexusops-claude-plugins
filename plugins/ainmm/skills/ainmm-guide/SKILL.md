@@ -46,7 +46,7 @@ user-invocable: true
 
 6. **落盘**：评估结果写到 `.claude/reports/ainmm/assess/ainmm-report.md`（项目内报告根，gitignore，不入库）。用户未要求落盘则只输出。
 
-### 输出格式
+## 评估输出格式
 
 ```markdown
 # AINMM 成熟度评估报告
@@ -69,7 +69,7 @@ user-invocable: true
 
 `--detail` 参数：每个维度的证据展开列具体文件/行。
 
-### 评估红线
+## 评估红线
 
 - 不凭记忆打分——先读 reference 原文再评，分档必须有仓库证据。
 - 不硬匹配文件名——上下文文档非 AGENTS.md 命名但等效的照样计分。

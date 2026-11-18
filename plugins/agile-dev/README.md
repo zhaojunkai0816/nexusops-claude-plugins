@@ -32,12 +32,16 @@
   - **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `test-design.md`（三表：AC 层矩阵含视觉 AC 断言映射 / 交互面清单 / 字段三方对账；命中状态机加转移矩阵），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。
   - **验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。
   - 测试补全（auto-tester 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
+## 测试与评审门纪律
+
 - **测试按受影响集跑**：Gate3/Gate4/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [references/affected-test-scope.md](references/affected-test-scope.md)。
 - **AC 样例变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机或涉及金额/计费/权限/审批流转时，qa-designer 在测试设计阶段设计 `ac-examples.json` 与 runner 命令（样例与 runner 作为版本化测试资产落 `tests/ac_examples/`，测试按 `AC_EXAMPLES_FILE` 表驱动）。
   - 验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）变异样例值，要求测试变红——全 killed 才 PASS，survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 差分默认 `--mutation-level hard`（examples 哈希 + 实现哈希），单 story ≤50 个变异；可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发/契约/判定见 [references/ac-example-mutation.md](references/ac-example-mutation.md)。
 - **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`tasks.md` 记 `self-audit: confirmed|changed`；规则见 [references/self-audit-gate.md](references/self-audit-gate.md)。
+## 大批量与落盘纪律
+
 - **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端。
   - 拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控。
   - 每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账。
@@ -48,6 +52,8 @@
   - 工程产物（plan/tasks/review/test-design/test）落 `.claude/specs/<specId>/`。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）——待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」返回（agent 定义已强制，缺决策要素退回重报）；能自主决定的直接定并记「结论+理由+回退」，需用户拍板的汇总问清（敏感/不可逆项必须问），全部一行一条记 `.claude/specs/decisions.md`（按 specId 分组）。交付汇总列「自主 N / 待你确认 M / 遗留 K」——**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
+## 收尾沉淀与工具访问
+
 - **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节 + 主会话一手观察。
   - agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
@@ -131,6 +137,8 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
   - code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
+## 角色分工边界（性能与交付链）
+
 - **性能四层分工**：
   - architect 在 spec 定性能目标与热点路径（不自行拍目标）。
   - developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理。

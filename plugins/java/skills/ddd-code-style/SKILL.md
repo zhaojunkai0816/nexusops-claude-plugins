@@ -14,7 +14,14 @@ paths:
 
 > **禁**：domain 依赖 infra（多模块下与「RepositoryImpl implements domain 接口」成环，编译不过）、infra 依赖 biz、任何跨层反向。多模块 pom 正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
 
-> 关联：编码方法论（分批编码/Gate/base）见 java:java-coding-style；命名/注释见同 skill 的 references/java-code-style；枚举见同 skill 的 references/enum-convention；工具类见同 skill 的 references/util-selection；对象映射见 java:mapstruct；错误怎么抛见 java:java-error-handling；通用踩坑见 java:java-coding-style 的 references/java-pitfalls。
+> 关联：
+> - 编码方法论（分批编码/Gate/base）见 java:java-coding-style
+> - 命名/注释见同 skill 的 references/java-code-style
+> - 枚举见同 skill 的 references/enum-convention
+> - 工具类见同 skill 的 references/util-selection
+> - 对象映射见 java:mapstruct
+> - 错误怎么抛见 java:java-error-handling
+> - 通用踩坑见 java:java-coding-style 的 references/java-pitfalls
 
 > infra 层 MyBatis-Plus 落地见 [`references/mybatis-plus.md`](references/mybatis-plus.md)；**目录树 + 一个聚合走通四层的最小代码示例见 [`references/minimal-example.md`](references/minimal-example.md)**。
 
@@ -110,7 +117,7 @@ paths:
 
 > **四件套一次建齐**（po / mapper / service+impl / repository）——**判据是继承链与注入面**（`Mapper extends BaseMapper`、`Service extends IService`、`ServiceImpl extends ServiceImpl<Mapper, Po>`、RepositoryImpl 注入 IService），不是四个文件在不在；文件齐但继承链缺 = 空心四件套，同样返工。
 
-### web→biz 签名口径（先分型，再定签名）
+## 四、web→biz 签名口径（先分型，再定签名）
 
 biz 接口每个方法先分型再定签名——**实体形态的写操作传 Entity，登录/查询/状态类操作散参直传**：
 
@@ -134,7 +141,7 @@ void completePlan(Long projectId, Long planId);                                 
 
 反例：`login(LoginCommand)`、`pagePlans(UserPageRequest)`（Request 进 biz）；`create(String title, String desc, Integer priority, ...)`（实体写拆散参——字段一多签名失控，应收 Entity）；controller 里手撸 builder 组装 Entity。
 
-## 四、归层决策树（这段代码放哪层）
+## 五、归层决策树（这段代码放哪层）
 
 先问：**这段逻辑换掉 HTTP 协议还在不在？**
 
@@ -149,7 +156,7 @@ void completePlan(Long projectId, Long planId);                                 
 - BizService 里直接 `xxxMapper.selectList()` → 该经 domain Repository 接口。
 - DomainService 里注入 `RestTemplate` → 违规，外部调用归 infra。
 
-## 五、反模式（禁）
+## 六、反模式（禁）
 
 - ❌ **web 写业务逻辑**：Controller 里堆 if/业务计算 → ✅ 下沉 biz/domain，Controller 薄。
 - ❌ **biz 直碰 infra**：BizService 注入 Mapper / Client → ✅ 经 domain Repository 接口（依赖倒置）。
@@ -162,7 +169,7 @@ void completePlan(Long projectId, Long planId);                                 
 - ❌ **贫血 Entity + 厚 Service**：所有逻辑堆 BizService、Entity 只剩 getter/setter → ✅ 领域不变量校验尽量放 Entity / DomainService（项目可偏贫血，但核心不变量别散在 biz）。
 - ❌ **自造白名单外子包**（P0 结构级，LLM 生成高发）：`biz/<聚合>/model/`（Request/Vo 混进编排层）、`biz/<聚合>/XxxBizConfig`、`domain/<聚合>/{model,query,file,client}/`、domain `service/` 包混 Command/Result、`web/<聚合>/model/`、infra 四件套平铺不在 `repo/` 下、模块级 `domain/common/`。
   - ✅ 按第二节白名单落位，类型放哪查 [`references/minimal-example.md`](references/minimal-example.md) 第六节错位对照表。
-- ❌ **Request 跨层进 biz/domain / 给登录查询造参数对象**（P1 签名口径）：`UserBizService.page(UserPageRequest)`、`login(LoginCommand)` → ✅ 实体写经 web converter 转 Entity 入参，登录/查询/状态散参直传，读模型返回 domain dto（口径见第三节）。
+- ❌ **Request 跨层进 biz/domain / 给登录查询造参数对象**（P1 签名口径）：`UserBizService.page(UserPageRequest)`、`login(LoginCommand)` → ✅ 实体写经 web converter 转 Entity 入参，登录/查询/状态散参直传，读模型返回 domain dto（口径见第四节）。
 - ❌ **controller 手写 builder/setter 组装 Entity**（P1，converter 第一选择）：`XxxEntity.builder().title(...).build()` 散在 controller → ✅ web 层 `XxxRequestConverter`（MapStruct）转 Entity，加工逻辑写 converter default 方法。
 - ❌ **repo 四件套建一半**（P0 漏件，生成高发）：只建 RepositoryImpl+Po+Mapper 不建 IService 壳（"省一层"），或只建 service 接口没建 impl/mapper → ✅ po / mapper / service(IService)+impl / repository 一次建齐（细目见 references/mybatis-plus.md）。
 - ❌ **空心四件套**（P0，比漏件更隐蔽）：四个文件都在，但 Mapper 不继承 `BaseMapper`、Service 不继承 `IService`、ServiceImpl 不继承 `ServiceImpl`，Service 退化成 Mapper 的薄转发 → 目录形状骗过 review，MP 高阶能力全无 → ✅ 继承链齐 + RepositoryImpl 注入 IService（判定见 references/mybatis-plus.md 第一节）。
@@ -172,7 +179,7 @@ void completePlan(Long projectId, Long planId);                                 
 
 **为什么**：分层是为了**替换与测试**——web 可换协议、infra 可换实现、domain 可独立测。跨层依赖（biz 直碰 infra、domain 依赖 infra 实现）会让替换 / 测试时牵一发动全身，分层名存实亡。
 
-## 六、与编码方法论的关系
+## 七、与编码方法论的关系
 
 本 skill 讲**怎么分层**。分批编码 / Gate / base 依赖 / 踩坑返工见 java:java-coding-style；分层后的命名 / 注释 / 枚举 / 校验 / 日志见各自 skill。分层是骨架，其他 skill 是骨架上的肌肉。
 

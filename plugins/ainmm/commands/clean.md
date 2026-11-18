@@ -6,11 +6,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 # /ainmm:clean —— 文档生命周期清理（GC）
 
-> **Windows 提示**：文中 `python3` 在 Windows 上按 `python3 → python → py` 择一执行。
->
-> **进度跟踪**：开工先用 TodoWrite 建任务清单（preflight → scan → classify → confirm → apply → verify），进入置 in_progress、完成置 completed。
->
-> **交互约定**：默认 dry-run；真相层（ADR / 需求 / 规则）逐项确认，缓存层（topics / backlog / memory / todo）可分批但每项带证据；过程产物先蒸馏后删除；收尾给「下一步精确命令」。
+- **Windows 提示**：文中 `python3` 在 Windows 上按 `python3 → python → py` 择一执行。
+- **进度跟踪**：开工先用 TodoWrite 建任务清单（preflight → scan → classify → confirm → apply → verify），进入置 in_progress、完成置 completed。
+- **交互约定**：默认 dry-run；真相层（ADR / 需求 / 规则）逐项确认，缓存层（topics / backlog / memory / todo）可分批但每项带证据；过程产物先蒸馏后删除；收尾给「下一步精确命令」。
 
 ## 不做（转交）
 
@@ -55,9 +53,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 **孤儿 ≠ 过期**：troubleshooting 或 topic 可能零引用但正是需要时查的那一篇。
 
-## 执行流程
-
-### 0. 预检（不阻塞）
+## 0. 预检（不阻塞）
 
 ```bash
 nexusops-rules docs index --check
@@ -70,7 +66,7 @@ git status --short
 - CLI 缺失或命令失败：如实记录，继续用扫描脚本，不阻塞。
 - `git status` / `git ls-files` 判断目标是 tracked 还是 gitignored——决定“删除有 git 兜底”还是“必须先蒸馏”。
 
-### 1. 确定性扫描
+## 1. 确定性扫描
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carriers> --older-than <days>
@@ -80,20 +76,20 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carr
 - 脚本只读，输出每个条目的 `action`（keep / review / merge / distill / delete / blocked）、`reason`、证据（status / inbound_refs / age_days / checkboxes / tracked / stale_refs）。
 - **事实以脚本为准**：不手算引用数、年龄、勾选数；脚本缺失/失败如实报，不回退到猜测。
 
-### 2. 分类与取证
+## 2. 分类与取证
 
 - 强信号条目：核对存活指针后进入待确认。
 - `review` 条目：Read 正文 + 四问决策树；`--semantic` 时只对 topics/backlog/requirements 做一跳引用对照（被引方 / 引用方 / ADR / rules），不递归、不评代码正确性。
 - 每条给：`path` + 证据 + 建议动作 + `survivor`（事实去哪儿了；删除项必填）。
 
-### 3. 确认
+## 3. 确认
 
 - `AskUserQuestion` 分批，单次 ≤4 题；真相层逐项，缓存层可批量但每项仍列出。
 - 默认 dry-run；`--apply` 才动文件，且按载体分批。
 - 过程产物：先给蒸馏计划（决策→ADR、未决→TODO/backlog、经验→memory/rules），用户确认后才删。
 - 用户说“你看着办”仍给具体方案并显式确认一次，不跳过门。
 
-### 4. 落盘
+## 4. 落盘
 
 - `delete`：tracked 文档删除后同步索引与相对链接；gitignored 过程产物先蒸馏再删。
 - `relocate`：移到归属载体；跨模块真相进根 docs，单模块内部进模块 README；不新建第二份真相。
@@ -104,7 +100,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carr
 - 索引同步：`nexusops-rules docs index`（docs 自动索引）、`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
 - **不自动 commit**：输出建议提交信息，由用户决定提交时机。
 
-### 5. 复验与收尾
+## 5. 复验与收尾
 
 - 重跑 `docs index --check` 与 `docs check`；B 命中 >0 立即停下报告，不带着坏链收尾。
 - 重跑 `clean-scan.py --only <已处理>`，列出剩余 `review` / `blocked`。

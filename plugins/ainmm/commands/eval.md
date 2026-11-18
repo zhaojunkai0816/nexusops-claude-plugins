@@ -27,9 +27,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite
 3. 观测台账 `~/.claude/observation/events.log` 存在性探测（使用证据来源；没有 → 使用维度标「无数据」）。
 4. 成本预期告知：约 `cases × runs × 2` 次子进程 run；单 case 两臂 3 runs 实测约 14 分钟 / $1（sonnet-5 被测 + haiku-4.5 judge）。
 
-## 执行流程
-
-### 1. 发现式盘点与成本（确定性，先做；以项目实际存在的文件为准，不假设任何布局）
+## 1. 发现式盘点与成本（确定性，先做；以项目实际存在的文件为准，不假设任何布局）
 
 - 扫项目实际存在的上下文承载文件，分三面：
   - **Claude 常驻面**（每会话无条件进上下文）：AGENTS.md 与 CLAUDE.md（**并存即标「双真相源重复」**——同内容两份是纯成本）、`.claude/rules/*.md`（逐文件字节/行数）。
@@ -38,17 +36,17 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite
 - 挂载插件清单（`claude plugin list` 或 installed_plugins.json）。
 - 出**成本榜**：常驻面按「字节 × 暴露会话数」（观测台账有 harness 快照用实测会话数，无则按字节排）；按需面按潜在体积排（成本模型不同，分开列）。
 
-### 2. 保鲜衔接（不重复 update）
+## 2. 保鲜衔接（不重复 update）
 
 - 引用失活检查只做**标记**：rules/AGENTS.md 引用的文件/命令/路径已不存在的，列进「先跑 `/ainmm:update`」清单；不在此修。
 
-### 3. 使用证据（观测台账）
+## 3. 使用证据（观测台账）
 
 - 项目 skills：grep 台账 `skill-prompt`/`skill`/`skill-read` 行（`ainmm:ainmm-self-improving` §7 固化效果对账同款口径）——用过几次、哪些零触发。
 - 项目 rules：**无使用信号**（自动加载没有触发事件）——如实标「只有成本证据，效果靠代理信号」。
 - 台账缺该维度数据 → 标「无数据」，不推断。
 
-### 4. 效果证据（能跑两臂的跑两臂）
+## 4. 效果证据（能跑两臂的跑两臂）
 
 - **项目 skills（真 Δ）**：skills 目录可作 skills-dir 插件跑 `claude plugin eval`；**前提是有 eval 用例**——没有就先按「case 写作纪律」（下节）给存量 skill 起草用例（1 正例 + 1 反例起步），用户确认用例后再跑批。缺用例又不想先写 → 该 skill 标「暂无 Δ 数据」。
 - **挂载插件（真 Δ）**：插件自带 `evals/` 的按名跑；没带的标「无 Δ 数据，维护归插件仓」（消费者项目不代写插件用例）。
@@ -74,11 +72,11 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eva
 
 - **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：四根信号交叉——成本超线（每会话常驻字节居成本榜头部）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
 
-### 5. skill 静态质量门（项目 skills，语义检查）
+## 5. skill 静态质量门（项目 skills，语义检查）
 
 逐 skill 过四条：① description 两段式（「当用户要…」触发词 + 「不要用于…」边界段）；② SKILL.md <500 行、条件性细节在 references；③ 与挂载插件既有 skill 查重（描述同能力 → 建议改用插件版并下线项目版）；④ 正文对 Claude 写指令（祈使句），不写给人看的教程腔。
 
-### 6. 汇总与处置建议（交叉判读，全走提议-确认）
+## 6. 汇总与处置建议（交叉判读，全走提议-确认）
 
 判读顺序：先看触发（skill-fired 指示器全灭 → 修 description 触发词，再谈内容价值），再看 Δ，最后与使用证据交叉：
 
@@ -89,7 +87,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eva
 
 分级输出：**保留**（健康）/ **修 description** / **精简**（高频 Δ≈0：删模型已会的段落）/ **合并下线候选**（Δ ≤ 0 连续两次重测，或死资产）。rules 按代理信号给同款分级（成本高+零证据 → 下线候选；违反复发 → 改措辞或删）。每条建议标注依据（哪个资产、哪个信号/case/指标行）；**llm judge 有噪声，结论级对比（下线/合并）runs ≥5 再定**。
 
-### 7. 落地与回填
+## 7. 落地与回填
 
 - 用户确认的建议由主会话执行（改 description/删段/下线文件），逐条报告改动。
 - 结论回填：项目侧落 `.claude/memory/`（outdated/refuted 口径，交 `/ainmm:update` 收编）；插件库侧（本仓）回填 `docs/topics/skill-eval-notes.md` 状态段。

@@ -150,7 +150,7 @@ bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 
 ## FAQ（常见问题）
 
-### Q1: MCP 返回源码片段但 0 nodes
+## Q1: MCP 返回源码片段但 0 nodes
 
 **不是。** 这是最常见问题，根因是调 MCP 工具**没传 `repo_root`**。
 
@@ -169,7 +169,7 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 
 > 全部 30 个工具的参数/选型/陷阱与六大工作流见 **`code-review-graph:code-review-graph` 使用手册 skill**（上方「使用手册 skill」一节），本 FAQ 只留插件机制侧问题。
 
-### Q2: 传了 `repo_root` 仍返回 0 节点的排查
+## Q2: 传了 `repo_root` 仍返回 0 节点的排查
 
 按序排查：
 
@@ -179,7 +179,7 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 
 跑 `/code-review-graph:doctor` 可一键诊断（含第⑤项 MCP 读取端验证）。
 
-### Q3: `build` 与 `update` 的区别
+## Q3: `build` 与 `update` 的区别
 
 | 命令 | 语义 | 何时用 |
 | --- | --- | --- |
@@ -188,23 +188,29 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 
 `update` 只处理"变化"，空库没有基线，所以建不了图——首次必须 `build`。`/code-review-graph:setup` 已封装 `register + build`；日常 commit 由 git hook 自动 `update --skip-flows`。
 
-### Q4: daemon 的必要性
+## Q4: daemon 的必要性
 
 **写入端不需要**（git hook 已覆盖）。**读取端**：CRG 2.3.6 的 `serve` 是 MCP server 进程本身，不依赖 daemon；daemon（`code-review-graph daemon start`）是另一套（后台轮询更新），与本插件 git hook 机制**并存但不必需**。本插件设计上**不用 daemon**——git hook 提交即更新，时点更明确（见"设计要点"）。
 
 > 若项目 Taskfile 封了 `code-review-graph:up` 起 daemon，那是该项目的额外配置，非本插件要求。daemon 停了不影响 MCP 查询（查询读的是静态 DB 文件，daemon 只管写入）。
 
-### Q5: 图谱数据的存放与删除
+## Q5: 图谱数据的存放与删除
 
 每个子仓库的图谱在 `<子仓库>/.code-review-graph/graph.db`（SQLite）。工作区根也可能有一个 `.code-review-graph/graph.db`（MCP serve 在根启动时连它，多仓模式下通常是空库）。daemon 配置在 `~/.code-review-graph/`（registry.json/watch.toml/daemon-state.json/logs），**不存图谱数据**。
 
 删 `<子仓库>/.code-review-graph/graph.db` → 该仓图谱丢失，需重新 `build`。不影响其他仓、不影响源码。
 
-### Q6: 新仓库的接入步骤
+## Q6: 新仓库的接入步骤
 
-三步走（缺一不可）：① `code-review-graph register <path> --alias <name>`（写注册表）→ ② `cd <path> && code-review-graph build`（建图）→ ③ 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook。或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build）；已接入工作区加仓用 `/crg` 面板「接入并建图」一键（register + build + 写进配置）。
+三步走（缺一不可）：
 
-### Q7: 上游 `install` 的重复产物清理
+1. `code-review-graph register <path> --alias <name>`（写注册表）
+2. `cd <path> && code-review-graph build`（建图）
+3. 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook
+
+或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build）；已接入工作区加仓用 `/crg` 面板「接入并建图」一键（register + build + 写进配置）。
+
+## Q7: 上游 `install` 的重复产物清理
 
 上游 `install` 会写：`.claude/settings.json` 的 PostToolUse/SessionStart hooks（与本插件 git post-commit 机制**重复更新**，建议移除）、`.claude/skills/` 4 个英文 skill（与本插件手册 skill 重复，可删）、git pre-commit 风险摘要 hook（可删）、`.mcp.json` 条目（保留，但 command 须绝对路径）。
 

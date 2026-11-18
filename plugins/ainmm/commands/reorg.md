@@ -20,7 +20,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 目标结构（标准 AI Native 形态）
 
-> docs/ 分层用 `ainmm:ainmm-knowledge` 装配（先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表五组作参考命名，用户确认后建；空确认仅 README 兜底；多模块形态——multi 工作区/monorepo——知识库集中根 docs/，模块按需薄建）；版本模块经用户确认选装（信号只作推荐，方法论见 `ainmm:ainmm-versioning`）；AI 署名门禁默认装。观测为插件级全局采集，项目侧无 observation/ 产物。
+> docs/ 分层用 `ainmm:ainmm-knowledge` 装配，按以下约定处理：
+
+- **既有载体**：先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表五组作参考命名，用户确认后建；空确认仅 README 兜底。
+- **多模块形态**：multi 工作区/monorepo 的知识库集中根 docs/，模块按需薄建。
+- **版本模块**：经用户确认选装，信号只作推荐，方法论见 `ainmm:ainmm-versioning`。
+- **AI 署名门禁**：默认装。
+- **观测**：插件级全局采集，项目侧无 observation/ 产物。
 
 ```
 <项目根>
@@ -39,9 +45,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 └── scripts/           # Gate0 门禁脚本（版本门禁按形态选装；check-ai-signature.sh 默认装）
 ```
 
-## 执行流程
-
-### 1. 结构体检（扫全貌，收集证据，不臆造）
+## 1. 结构体检（扫全貌，收集证据，不臆造）
 
 用 Glob/Grep/Read/Bash 扫：
 - **目录树**：项目根关键目录 + 一句话用途；`docs/` 现状（有无、分层、有无 README 索引）。
@@ -51,9 +55,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - **机制**：`.claude/rules/`（机制文件存在性：verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning 按形态）、`.claude/pitfalls/`（观测为插件级全局采集，项目侧无产物，不查）。
 - **git 状态**：是否干净（重组动作能否被 git 跟踪、好回滚）。
 
-### 2. 识别重组点（问题清单，按 A-E 逐类判定）
+## 2. 识别重组点（问题清单，按 A-E 逐类判定）
 
-#### A. 文档归位判定
+### A. 文档归位判定
 
 | 文档类型 | 特征 | 归位 | 动作 |
 | --- | --- | --- | --- |
@@ -65,7 +69,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 > 判定用语义：读文档内容判断是「知识」还是「过程产物」，不只看文件名/位置。**标准根载体不是散文档**：`README.md` / `AGENTS.md` / `TODO.md` / `PREREQUISITES.md` / `project.example.yaml` / `project.local.yaml` 按各自职责就地保留，不迁进 `docs/`（`PREREQUISITES.md` 是环境预装清单，不是知识库内容）。
 
-#### B. 上下文收敛判定（README / CLAUDE.md / AGENTS.md 职责）
+### B. 上下文收敛判定（README / CLAUDE.md / AGENTS.md 职责）
 
 | 当前状态 | 问题 | 目标动作 |
 | --- | --- | --- |
@@ -75,7 +79,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 | `CLAUDE.md` 与 AGENTS.md 重复 | 双真相源漂移 | **合并退役**：独有内容并入（通用→AGENTS.md 对应段；Claude Code 专属→`.claude/rules/`）后**删除**——不保留任何形态（@导入版、指向版都不建） |
 | `CLAUDE.md` 缺 | —— | **正常态，不建**（Claude Code ≥v2.1.277 无 CLAUDE.md 时直读 AGENTS.md；`.claude/rules/` 不受影响照常加载） |
 
-#### C. memory 归位判定
+### C. memory 归位判定
 
 - 存放约定（真相源）：`ainmm:ainmm-norms` 的 references/memory-convention.md，不在此复制——**memory 是本地个人工作记忆（gitignore），团队级知识按分流判据落 rules/pitfalls/docs 归属载体**。
 - **索引位置**：根 `MEMORY.md`（不在根而在 `.claude/memory/` 下 → 识别为位置漂移，归根）。
@@ -86,7 +90,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - **索引↔正文对账**：孤儿正文（有正文无索引行）/ 悬空索引（有索引无正文）→ 对账修正。
 - **过时 memory**：引用 file:line/运行时行为前先核对当前代码，过时则修正或删除，同步索引。
 
-#### D. 机制缺失判定
+### D. 机制缺失判定
 
 | 机制 | 存在性检查 | 缺失动作 |
 | --- | --- | --- |
@@ -101,7 +105,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 > 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），`--force` 才重生成。
 
-#### E. 动作风险分级（确认策略）
+### E. 动作风险分级（确认策略）
 
 | 风险 | 含义 | 确认策略 |
 | --- | --- | --- |
@@ -109,7 +113,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 | **中（建议）** | 移动文档（git mv 可回滚）、收敛 README/CLAUDE.md、memory 归位 | 逐项确认 |
 | **高（需特别确认）** | 合并重复文档（涉及删内容方）、修改已有文档内容 | 逐项确认 + 保留原文备查 |
 
-### 3. 出重组方案（目标结构 + 动作表）
+## 3. 出重组方案（目标结构 + 动作表）
 
 输出目标结构图 + 动作表（风险分级按上方 E 表），每项：**当前路径 → 目标路径 / 动作类型（移动|合并|新建|标记）/ 风险等级（低=推荐、中=建议、高=需特别确认）**。`--dry-run` 到此为止，只给方案不落盘。
 
@@ -130,13 +134,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```
 
-### 4. 用户确认 → 执行（默认落盘）
+## 4. 用户确认 → 执行（默认落盘）
 
 - 逐项确认后执行（可批量确认：低风险项一起，中高风险逐项——策略按 E 表）。
 - **移动不删除**：老文档是资产，只移动/合并/标记，不删；目标路径已存在则不覆盖（合并前给方案）。
 - 机制补建：按步骤 2 D 表判定，缺失项按 `/ainmm:initialize` 2.5（信号收集）/2.6（可选模块用户确认）/2.8（PREREQUISITES）/5.5-5.7 逻辑补建（已有则跳过，同 initialize 原则）。
 
-### 5. 验证 + 自检（重组是否有效）
+## 5. 验证 + 自检（重组是否有效）
 
 跑 `ainmm:ainmm-guide`（评估分支）对比重组前后 ML 等级/五维分数——docs 结构化、上下文收敛、机制补建应带来 D1（上下文工程）显著提升，证明重组有效。输出重组后结构地图 + 评估对比。
 

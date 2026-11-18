@@ -24,7 +24,7 @@ allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) B
 
 ## 执行流程
 
-### ① 读配置
+## ① 读配置
 
 读当前项目 `.claude/code-review-graph.yaml`。若不存在 → 告诉用户先建配置(给 multi 模式模板),终止。
 
@@ -34,7 +34,7 @@ allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) B
 - `single` 模式:`repo_root`
 - `multi` 模式:`workspace_root` + `repos` 列表(子目录名)
 
-### ② 注册 + 建图
+## ② 注册 + 建图
 
 对 `multi` 模式的每个子仓库(或 `single` 的唯一仓库),路径拼成 `<workspace_root>/<repo_name>`:
 
@@ -48,7 +48,7 @@ code-review-graph build --repo <path>
 
 逐仓库执行,每步看输出。`register` 成功输出 `Registered: <path>`;`build` 成功输出 `Full build: N files, M nodes, K edges`。
 
-### ③ 装 git post-commit hook
+## ③ 装 git post-commit hook
 
 建图后,装 git hook 让后续提交自动增量更新图谱:
 
@@ -60,7 +60,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh" --yes
 
 > 手动跑安装器(不通过 /code-review-graph:setup)时去掉 `--yes`,会列清单等 y/n 确认后再装。
 
-### ④ 权限白名单(subagent 免弹窗——缺这步 CRG 优先名存实亡)
+## ④ 权限白名单(subagent 免弹窗——缺这步 CRG 优先名存实亡)
 
 写入端/读取端齐了还差最后一环:`mcp__code-review-graph__*` 默认走权限弹窗,主会话能人工点允许,**subagent(后台/并行)的权限提示无法交互确认会被拒**——agent 试一次被拒就回退 Grep/Read,图谱白建(历史实测:dev 链 developer 全走 Read 的根因之一)。用 python3 最小 merge 往项目 `.claude/settings.json` 的 `permissions.allow` 追加 `"mcp__code-review-graph"`(server 级一条放行全部图谱工具):
 
@@ -81,7 +81,7 @@ EOF
 
 幂等(已在 allow 里则跳过);settings.json 不存在则新建;`json.loads` 解析失败立即停、不覆盖原文件。项目若约定 settings.json 不进 git,同结构写 `settings.local.json`。
 
-### ⑤ 验证(必须全过才算接入成功)
+## ⑤ 验证(必须全过才算接入成功)
 
 并行验证五项:
 
@@ -95,7 +95,7 @@ EOF
    - 传了 `repo_root` 仍 0 节点 → 该仓没 build(回第 2 项修);MCP server 缓存旧连接则重开会话。
 5. **权限白名单**:项目 `.claude/settings.json` 的 `permissions.allow` 含 `"mcp__code-review-graph"`(缺了 subagent 调 CRG 必被拒,回第 ④ 步补)。
 
-### ⑥ 交付小结
+## ⑥ 交付小结
 
 给用户一个表:每个子仓库一行(路径 / 文件数 / 节点数 / 边数 / 语言),git hook 状态一行,权限白名单状态一行,总接入仓库数。说明自此提交代码会自动增量更新该仓库图谱。
 

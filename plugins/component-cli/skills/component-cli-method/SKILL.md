@@ -37,7 +37,7 @@ user-invocable: false
 
 从零搭实现骨架时**必读** [scaffold-templates.md](references/scaffold-templates.md)（types/loader/command/extractor/MCP/setup 最小骨架）；只补某一环细节时不要加载。
 
-### Phase 0：数据契约
+## Phase 0：数据契约
 
 先定 `types.ts`，它是抽取器和 CLI 之间唯一的契约。最小契约：
 
@@ -51,7 +51,7 @@ user-invocable: false
 
 **验收门**：契约能表达你计划提供的每个知识面；抽出 3 个真实组件的手工样本，字段填满、双语不缺、子组件能区分。
 
-### Phase 1：抽取管线
+## Phase 1：抽取管线
 
 一个数据类型一个抽取器，纯函数式：`extractXxx(sourceDir, component) => data`。主流程只做编排、校验、写文件。
 
@@ -69,7 +69,7 @@ user-invocable: false
 
 **验收门**：全量抽取零校验错误；抽 5 个组件与源码/文档人工比对一致；数据文件能通过 `validate-data` 类脚本。
 
-### Phase 2：运行时数据层
+## Phase 2：运行时数据层
 
 三个模块，职责分明：
 
@@ -81,7 +81,7 @@ user-invocable: false
 
 **验收门**：给定项目依赖版本能命中正确快照；拼错组件名有建议；损坏 JSON 不崩溃；缓存不会无限增长。
 
-### Phase 3：命令面
+## Phase 3：命令面
 
 按四族组织，不要平铺：
 
@@ -107,7 +107,7 @@ user-invocable: false
 
 **验收门**：每个知识命令有 JSON/ text 两种输出且 JSON 可 `jq` 解析；错误路径有 code+suggestion；分析命令能报告跳过文件；`--diff`/`--staged` 只查改动范围。
 
-### Phase 4：Agent 接入
+## Phase 4：Agent 接入
 
 三层接入，逐层加值：
 
@@ -125,7 +125,7 @@ skill 写法、MCP 工具定义、setup 客户端矩阵与幂等细节见 [agent
 
 **验收门**：新项目 `setup --dry-run` 输出可读、实际写入幂等、`--check` 能指出漂移；MCP 启动后工具可列出且返回 JSON；skill 能在「写组件前」被触发。
 
-### Phase 5：质量门与发布
+## Phase 5：质量门与发布
 
 - **抽取校验**在 CI 每次同步时跑；有 API 无 props、格式污染、索引悬空 → 失败退出。
 - **同步自动化**：按发布标签 checkout → 抽取 → 校验 → 更新 `versions.json` → 提交；任何一步失败都 fail-closed，不允许半套数据发布。

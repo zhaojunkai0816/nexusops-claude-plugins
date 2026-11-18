@@ -1,7 +1,9 @@
 # CHANGELOG 生成（提交历史 → 用户看得懂的发布说明）
 
-> 记录层方法论。自动化位次：有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md) 四节）；其余项目 **AI 跑 `nexusops-rules version plan` 取分组原料后翻译**（半自动，禁手写编造）；本文件的方法同样用于周报月报汇总、应用商店文案等变体场景。
-> 信号来源与分类矩阵（type → CHANGELOG 归列）在 [commit-convention.md](commit-convention.md)；版本号决策在 [versioning.md](versioning.md)。本文件只管「怎么把提交翻译成用户语言」。
+> 记录层方法论。本文件只管「怎么把提交翻译成用户语言」。
+
+- **自动化位次**：有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md) 四节）；其余项目 **AI 跑 `nexusops-rules version plan` 取分组原料后翻译**（半自动，禁手写编造）；本文件的方法同样用于周报月报汇总、应用商店文案等变体场景。
+- **信号来源**：分类矩阵（type → CHANGELOG 归列）在 [commit-convention.md](commit-convention.md)；版本号决策在 [versioning.md](versioning.md)。
 
 把 git 提交历史变成用户看得懂的发布说明。核心价值不在罗列提交，在**翻译**：`feat(order): 引入乐观锁重试` 对用户是「下单更稳了，偶尔的失败会自动重试」。
 

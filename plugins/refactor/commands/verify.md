@@ -34,4 +34,9 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 ## 输出
 
-验证报告 markdown（VERIFICATION.md 已由脚本落盘，你负责呈现）：判定汇总 → 逐单元原因原文 → P0 覆盖 → 不覆盖清单（含 leftOut）→ **下一步命令清单**：每条 NOT PROVEN 原因对应一条可执行动作（缺测试 → 返回 `/refactor:start` S5，test-engineer 补钉；测试失败/差异 → 单元回炉 S6，executor 只核上轮问题点；基线型手填 → 基线重测重录；老侧被碰 → 立即停报用户，这是红线不是返工项）+ 置信度。
+验证报告 markdown（VERIFICATION.md 已由脚本落盘，你负责呈现）：判定汇总 → 逐单元原因原文 → P0 覆盖 → 不覆盖清单（含 leftOut）→ **下一步命令清单** + 置信度，每条 NOT PROVEN 原因对应一条可执行动作：
+
+- 缺测试 → 返回 `/refactor:start` S5，test-engineer 补钉
+- 测试失败/差异 → 单元回炉 S6，executor 只核上轮问题点
+- 基线型手填 → 基线重测重录
+- 老侧被碰 → 立即停报用户，这是红线不是返工项

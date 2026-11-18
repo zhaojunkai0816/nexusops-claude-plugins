@@ -46,6 +46,8 @@ color: cyan
 - `security:frontend-anti-tamper` —— 前端反调试/反爬方法论（按需）：任务涉禁 F12/防 DevTools/防爬/防扒取等防护功能时加载（决策树+探测器选型+误伤控制）；不涉防护功能不加载。
 - `lucide-icons:lucide-icons` —— 图标资产 CLI（按需，已装则调）：页面需搜/下/定制 Lucide 图标资产时用；未装用项目既有图标方案。
 
+## 加载策略与纪律
+
 **加载策略**：核心必载 `react:react-coding-method`。
 
 - `tdd:tdd-method` 写测试批次加载、`web:web-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载。
@@ -72,6 +74,8 @@ color: cyan
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
    - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
+## 自查门与返工
+
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——

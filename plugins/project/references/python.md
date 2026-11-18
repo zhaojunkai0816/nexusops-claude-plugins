@@ -35,14 +35,16 @@
 
 ## 二、必配清单（硬要求）
 
-### 1. 包管理与项目元数据
+以下七项为硬要求，逐项对表落盘：
+
+## 二.1 包管理与项目元数据
 
 - `pyproject.toml`：`[project]` 声明 `requires-python = ">=3.13"` 与依赖；`[dependency-groups] dev` 放开发依赖。
 - `uv.lock` **进 git**；CI 与镜像用 `uv sync --frozen`。
 - `.python-version` 写 `3.13`（uv/pyenv 识别）。
 - **禁** `requirements.txt` 与 `pyproject.toml` 双份依赖；**禁** poetry/pip 作为新项目包管理。存量 poetry/pip 项目必须迁移到 uv（迁移完成前列为阻塞项，不得作为终态）。
 
-### 2. 工具配置（全部在 pyproject）
+## 二.2 工具配置（全部在 pyproject）
 
 - `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 `python:python-quality-gates` 第三节（**含 `D` docstring 注释门**）。
 - **注释门（必配）**：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制——模块 / 类 / 公开函数与方法必须有 docstring。
@@ -55,7 +57,7 @@
 - `[tool.coverage.*]`：source=src，排除 migrations。
 - **禁** `setup.cfg` / `.flake8` / `mypy.ini` 散落配置；**禁** black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 python:python-quality-gates）。
 
-### 3. 目录骨架
+## 二.3 目录骨架
 
 ```text
 project/
@@ -94,20 +96,20 @@ project/
 
 初始化只落上述骨架、基础组件与 `health.py`；`service/`、`repository/`、业务模型与业务用例保持空目录（`.gitkeep`），不落 `users`/`todo` 之类示例业务代码。
 
-### 4. 配置与凭据
+## 二.4 配置与凭据
 
 - `.env.example` 进 git（占位符），`.env` 进 `.gitignore`。
 - 配置统一 `pydantic-settings` 的 `Settings`，字段带类型；密钥用 `SecretStr`。
 - 生产配置从环境变量/密钥管理读，不读 `.env`。
 - **禁**真实凭据进 git。
 
-### 5. pre-commit 与 CI
+## 二.5 pre-commit 与 CI
 
 - `.pre-commit-config.yaml`：ruff + 基础卫生钩子（见 python:python-quality-gates 第五节）。
 - CI 命令与本地 Gate 逐字一致：
   `uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run mypy src tests && uv run lint-imports && uv run pytest && uv run deptry . && uv run pip-audit`
 
-### 6. Dockerfile 基线
+## 二.6 Dockerfile 基线
 
 ```dockerfile
 FROM python:3.13-slim AS builder
@@ -133,7 +135,7 @@ CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", "-w", "4
 - 只 COPY 构建产物，多阶段；非 root；`uv sync --frozen` 保证可复现。
 - 镜像源按团队环境配置（已在 `devops:docker` 统一规范），本文件不重复镜像清单。
 
-### 7. 测试基线
+## 二.7 测试基线
 
 - `tests/conftest.py`：app / client / db_session fixture（见 `python:python-testing` 第二节）。
 - 测试库与开发/生产物理隔离，URL 走测试专用环境变量。

@@ -33,15 +33,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
    - UI 运行时快照：`nexusops-fe-coverage-agent`（独立仓采集件；未接则 UI 轮标「无实时快照」，不伪造）。
 4. **autotest 插件是否可用**：需要加载 `autotest:autotest-loop` 等 skill；不可用 → 报 `/plugin install autotest@nexusops-plugins --scope project`，停止补测（不凭通用记忆替代）。
 
-## 执行流程
-
-### 1. 恢复上下文与摸清测试现状
+## 1. 恢复上下文与摸清测试现状
 
 - 扫测试目录与现有测试资产：后端 `tests/`、`unit_tests/`、`tests/e2e/`（pytest / pytest-playwright）；前端 vitest 目录、Playwright E2E 目录；项目既有 page object / fixture / factory 结构（**复用现状，不另起一套**）。
 - 从构建配置提取**真实命令**：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目 `.claude/rules/verification-gates.md` 存在时以其 Gate3/Gate4 命令为准。
 - 记录目标范围：`<目标模块或路径>` 给了就限定范围；没给按整个仓（有 `.autotest-loop/config.yaml` 时以其 `exec`/`classfiles` 指向为准）。
 
-### 2. 准备工作区与基线
+## 2. 准备工作区与基线
 
 - **先加载 `autotest:autotest-loop`**（机制必循，用 Skill 工具加载；不凭记忆）；按它 SKILL.md 的「脚本路径解析」节解析 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS`，后续只用解析出的变量，不猜安装缓存路径。
 - 项目根无完整 `.autotest-loop/` → 按 `autotest:autotest-loop` 的 First 节用其 `init-autotest-loop.sh` 初始化（不要只建空目录），随即按本仓实际改 `config.yaml`（exec / classfiles / label / db）。
@@ -58,7 +56,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 
 > 覆盖率暂时采不到时，`store/analyze` 可跳过并在产出标明原因，但 `suggest` 的弱信号也要结合第 4 步三路缺口一起看，不能只靠覆盖率一条腿。
 
-### 3. 采集覆盖率（按链，能采的采、采不到的如实标）
+## 3. 采集覆盖率（按链，能采的采、采不到的如实标）
 
 | 链 | 采集方式 | 产物 |
 | --- | --- | --- |
@@ -71,7 +69,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 - 项目没有覆盖率配置 → 本轮先补采集能力（按对应 skill 配），配置不了就明确报「无法采集」，改用 AC/契约/交互面缺口驱动（见第 4 步），不伪造数字。
 - 跑测失败先分类：断言失败 / 通信异常 / 服务没起；环境问题不记为测试缺口。
 
-### 4. 缺口盘点（覆盖率之外三路必做）
+## 4. 缺口盘点（覆盖率之外三路必做）
 
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
@@ -79,14 +77,14 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 2. **字段契约三方一致性**：按 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。**UI 负向用例必须与 API 直调负向成对**，前端可绕过不能当后端已验证。
 3. **交互面与场景矩阵**：按 `ui-case-design.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
 
-### 5. 判层与排队
+## 5. 判层与排队
 
 - 每个缺口按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层：后端单元 / 接口 / 前端组件单元 / UI-E2E / 视觉；**先判层再写用例**。
 - 按 loop 的 ROI 四区分级排队（豁免区 / 便宜区 / 容器区 / mock 区）；装了 `autotest:quality-metrics` 三库则叠加 crapper `--changed` 的 CRAP 分与 mutator 幸存者，没装明确反馈缺什么，不阻塞。
 - 按 `--layer` 过滤；按批次拆轮（每轮可独立交付、独立验证）。时间盒遵循 loop 的轮型上限，超时拆轮。
 - **`--dry-run`**：只产第 4~5 步的缺口清单、判层结论与补测设计（含三张对账矩阵），不落测试码。
 
-### 6. 分轮设计与落码（按层加载 skill）
+## 6. 分轮设计与落码（按层加载 skill）
 
 | 缺口层 | 加载 skill | 设计与落码要点 |
 | --- | --- | --- |
@@ -104,7 +102,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 - **复用项目既有 AO / Factory / Page Object / fixture**，缺基建按对应 skill 模板补，不另起一套。
 - 落码自验：Python `py_compile` + `pytest --collect-only`；前端 `vitest run <新落码用例文件>` / `playwright test --list`；需真栈的如实标依赖，不造假绿。自验只跑新落码/受影响用例，不全量跑。
 
-### 7. 验证与验收
+## 7. 验证与验收
 
 - 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`，全量只在交付基线/公共契约/影响面不可判时）与 Gate4（接口/后端在跑，按受影响用例/marker）；前端跑受影响 vitest 用例与对应 E2E spec。命令以项目 `.claude/rules/verification-gates.md` 为准。
 - 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 **3 轮上限**，仍红停下问用户，不放宽断言掩盖。
@@ -112,7 +110,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 - 覆盖率验收：再跑一次采集 → `store` → `diff` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。
 - 每轮在 `.autotest-loop/process.md` 记一节：目标、缺口、判层、ROI 排队、落码清单、Gate 结果、覆盖率 DELTA、残余缺口与豁免理由。
 
-### 8. 迭代与终止
+## 8. 迭代与终止
 
 - 第 3~7 步循环；`--rounds` 控制轮数（缺省 1）。
 - 终止四选一（同 loop）：达目标线 / 边际成本超限 / 剩余缺口逐条落入豁免台账且能回答「为什么不可达或不值得」 / suggest 与缺口队列只剩弱信号。不恋战、不刷行数。

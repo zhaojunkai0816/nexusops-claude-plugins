@@ -96,7 +96,16 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 | Inversion | agent 先采访用户再动手 | 分阶段、每次只问一个，问完才建 |
 | Pipeline | 带检查点的多步工作流 | 确认前不得继续是硬约束 |
 
-选型：特定技术栈专家知识 → Tool Wrapper；一致的结构化输出 → Generator；自动化审查 → Reviewer；需求不明确先收集 → Inversion；复杂多步任务 → Pipeline；**不确定 → 从 Tool Wrapper 开始**。常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。
+选型：
+
+- 特定技术栈专家知识 → Tool Wrapper
+- 一致的结构化输出 → Generator
+- 自动化审查 → Reviewer
+- 需求不明确先收集 → Inversion
+- 复杂多步任务 → Pipeline
+- **不确定 → 从 Tool Wrapper 开始**
+
+常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [design-patterns.md](references/design-patterns.md)。
 
 设计目标是**多 agent 协作交付链**（一个协调者 + 多个专职 agent）时 Pipeline 不够 → **必读** [orchestration-design.md](references/orchestration-design.md) 过八项清单（角色表/拆分判据/粒度三边界/交接协议/门禁表/失败处理/权限边界/迁移步骤，两类上下文成本先分清）；单 skill 场景**不要加载**。
 

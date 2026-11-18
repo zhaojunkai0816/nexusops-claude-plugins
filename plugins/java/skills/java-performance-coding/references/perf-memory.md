@@ -1,9 +1,12 @@
 # 性能编码纪律 · 对象与内存（perf-memory）
 
 > java-performance-coding skill 的 reference：「少创建、少占用、少装箱」的 9 条，每条 ❌ → ✅ → 为什么。
-> 关联：计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)；数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)；Redis 缓存治理见 `java:redis-cache`（本文件只管 JVM 内集合）。
+> 关联：
+> - 计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)
+> - 数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)
+> - Redis 缓存治理见 `java:redis-cache`（本文件只管 JVM 内集合）
 
-## 条目
+## 对象创建与字段声明
 
 ### P14 避免不必要的对象创建
 - ❌ 每次调用 new 一个只读不变对象；热点方法内反复拼相同前缀 / 后缀字符串
@@ -20,6 +23,8 @@
 - ✅ 不访问实例状态的方法 `static`；常量 `static final`；不打算被继承的类 / 方法按需 `final`
 - **为什么**：static 调用无虚分派、无 this 传递，JIT 内联更积极；`static final` 常量编译期嵌入调用点。**注意**：语义上属于实例状态的方法别硬扭成静态——这是顺手法，不是重构理由。
 
+## 基本类型与集合容量
+
 ### P23 字符优先 char、字节优先 byte
 - ❌ 单字符标记位用 `String`（`flag.equals("Y")`）；协议 / 二进制处理转成 String 再逐字符操作
 - ✅ 单字符标记 `char c = 'Y'; c == 'Y'` 判断；二进制流用 `byte[]` / `ByteBuffer` 原生处理
@@ -34,6 +39,8 @@
 - ❌ `static Map` 本地缓存只进不出；处理完的大 list 仍被长生命周期对象持有
 - ✅ 本地缓存设上限 + 淘汰（LRU / `LinkedHashMap.removeEldestEntry`）；大对象用完收窄作用域让 GC 可回收，确需显式置 null 的只限长生命周期持有者
 - **为什么**：静态集合生命周期 = JVM 生命周期，无限增长是内存泄漏 + Full GC 常客。跨进程 / 可丢失的大缓存交给 Redis（治理规范见 `java:redis-cache`），本地 Map 只做小而短的缓存。
+
+## 不可变、包装与内存布局
 
 ### P26 只读集合用不可变形态
 - ❌ 把内部可变 `List` 直接返回给调用方

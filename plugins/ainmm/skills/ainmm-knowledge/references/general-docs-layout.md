@@ -4,7 +4,12 @@
 
 > 先例词表（五组参考结构）是**规范目标**（不是参考命名）：组可裁剪，但选定组的目录名与组织必须规范，不保留项目自造结构；既有布局只作迁移来源。
 
-> 相关：**知识内容方法论**（沉淀判断/写法/知识组织/知识地图/反向填实/回源）见同目录 [knowledge-methodology.md](knowledge-methodology.md)；保鲜与审计见 [knowledge-audit.md](knowledge-audit.md)；技术债见 [knowledge-debt.md](knowledge-debt.md)；**需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
+相关分册：
+
+- **知识内容方法论**（沉淀判断/写法/知识组织/知识地图/反向填实/回源）见同目录 [knowledge-methodology.md](knowledge-methodology.md)。
+- 保鲜与审计见 [knowledge-audit.md](knowledge-audit.md)。
+- 技术债见 [knowledge-debt.md](knowledge-debt.md)。
+- **需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
 
 ## 第一步：盘点既有布局与规范偏差（迁移来源，不是遵循对象）
 

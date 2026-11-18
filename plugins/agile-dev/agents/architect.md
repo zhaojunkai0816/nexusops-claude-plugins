@@ -64,6 +64,8 @@ color: blue
   - 知识文档挂保鲜协议 frontmatter（`source_files` / `anchor_commit`，见 knowledge-methodology 文头元数据节；`confirmed` 日期由人工确认时补）；结构性断言带 `file:line`、结构类内容配 mermaid。
   - 项目已建 `docs/modules/`（组五）→ 新模块产出同步产对应卡片草稿（不写 confirmed）。
 
+## 加载纪律与项目机制
+
 **加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
 **不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源。
@@ -88,6 +90,8 @@ color: blue
    - **契约产出组织**按 `java:java-api-design` 契约产出物组织节（contract-deliverables）执行——设计期完整契约（含字段表与 story/AC/R 溯源）落知识库 services/（拆分档位按 skill 阶梯信号触发、默认最粗够用档）、全局约定只在总览一处；实现后字段级以代码/OpenAPI 为准，文档瘦身为契约知识不再逐字段镜像。
    - **数据模型产出组织**按 `db:db-design-migration` 产出物组织节（schema-deliverables）执行——**知识/工程分层**（知识文档放设计：按域 ER/字段字典含来源溯源/约束承载/索引推导/决策；可执行 DDL 全文走工程侧 SQL 或工作区，知识文档只引用路径）、**按业务域拆分**（档位信号触发：多域或表 >6 才拆，默认最粗够用档）、**字段级信息只写字典一处**、**空库不预铺版本化迁移体系**、重大取舍落项目 decisions/（有此惯例时）。
 5. **技术决策 + 分工建议**：取舍点拍板——一行一项自包含写进 spec（结论+理由+被否备选），值得长期记的按去向分账（语义→契约卡片/数据形态→data-model/横切→全局篇或 ADR），不新设决策分组；复用既有架构不另起炉灶；前后端分工建议写进 plan。
+## 自查门与产出
+
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载，未加载不产出
    - 项目机制 rules（verification-gates / known-bad-patterns / collaboration-contract）已读；缺失已如实标待确认
@@ -132,7 +136,7 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 - **ADR 例外**：`decisions/` 用 `adr-YYYYMMDD-<slug>.md`——日期制不编号，删篇不重排；标题 `# ADR：<决策标题>` 不带序号。
 - **债务详情例外**：`debt/` 用 `debt-YYYYMMDD-<域>-<序号>-<slug>.md`（登记日期为稳定标识；台账 `README.md` 只做索引一行一条，每笔债务有详情记录——默认一笔一文件、同模块可合并；固定小节展开）。
 
-### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
+## 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（references）——✅，引用：如 requirements-lifecycle spec 规约
 - java:java-api-design（Java 项目出契约时）——✅/未涉及，引用：契约/产出组织条目
@@ -148,7 +152,12 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 
-> **spec 必须落盘，不存在「由你/主会话决定」**——你是无 Write 工具的 agent，返回**可整体落盘的 spec 全文 + 明确落点**（`docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`，与需规 story 同名、不跟 ID；目录镜像 requirements，禁平铺；判定要建 feature 基线时同批返回同目录 `_baseline.md` 全文与落点；落点读项目根 AGENTS.md「文档落点」约定，有异则按项目），dev 命令主会话统一落盘；独立调用时明确告知调用方落盘。
+> **spec 必须落盘，不存在「由你/主会话决定」**——你是无 Write 工具的 agent，返回**可整体落盘的 spec 全文 + 明确落点**（路径 `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`），dev 命令主会话统一落盘；独立调用时明确告知调用方落盘。
+
+- 与需规 story 同名、不跟 ID。
+- 目录镜像 requirements，禁平铺。
+- 判定要建 feature 基线时同批返回同目录 `_baseline.md` 全文与落点。
+- 落点读项目根 AGENTS.md「文档落点」约定，有异则按项目。
 
 > spec 是 spec 合规门（product-spec-reviewer）的对照基准与团队资产，只返回不落盘 = 链路资产断裂。全局架构篇同理（缺全局篇的补产全文随返回，落 `docs/architecture/`）。
 

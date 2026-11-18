@@ -34,8 +34,7 @@
 
 ### `architecture/` -- 架构与高阶设计（HLD）
 
-- **放什么**：系统整体长什么样。总体架构、技术栈、子系统 / 域设计、权限 / IDOR 等跨切面架构规范。
-- **视角**：技术蓝图，跨多个 epic / feature，不映射单个 story。
+- **放什么 / 视角**：系统整体长什么样——总体架构、技术栈、子系统 / 域设计、权限 / IDOR 等跨切面架构规范；技术蓝图，跨多个 epic / feature，不映射单个 story。
 
 > 判定口诀：**未确认要做 / 方案飘忽 -> `backlog/`；已确认要做（含准备实现）-> `requirements/`（标 `planned` 起，+ `spec/` 写详细设计）；系统架构 -> `architecture/`。**
 >
@@ -274,6 +273,8 @@ requirements 的 epic _index.md · status: implemented
 | ADR | Architecture Decision Record 架构决策记录 | 跨域 / 架构级「为什么这么定」的决策档案 | 项目 | `adr-YYYYMMDD-<slug>`（文件名与规范 ID 同串、全小写；`name` 就是 ID，不另写 `id`；禁短号 `adr-0007`） |
 | PO | Product Owner 产品负责人 | 需求最终拍板人（角色，不是标识符） | — | — |
 
+## 十二.1 标识符编号规则
+
 **规则**：
 
 - **Story 号在域内分配**：写在 story 文档 `metadata.id`（如 `id: order-003`，全小写），分配后**不重排、不复用**；域前缀取 epic 短名并在需求索引登记。`metadata.id` 是 ID 的真相源，文件改名不动 ID；AC/R 标签随 ID 小写（`order-003-ac1`）。
@@ -288,6 +289,9 @@ requirements 的 epic _index.md · status: implemented
   - **全域连续编号**：新增前 `grep -rn "<DOMAIN>-D[0-9]*" docs` 取最大值 +1，禁各 feature 从 1 重编——同域出现多个 `PDE-D1` 即撞号。
   - 同一决策只在定义处出现一次，story spec 引用基线写「D 编号 + 节锚点」。**上收 / 下沉只换定义位置、ID 不变**（story 级上收仍保留 `<STORY-ID>-D<n>`，不改域前缀）；换前缀须同批全量重映射，旧号不复用。
   - D 是一条有备选的拍板，不是逐条实现规则，常规细节不编号。
+
+## 十二.2 引用与治理规则
+
 - **字段约束用同一 R 空间**：story 字段约束表的「编号」列就是 `R<n>`，与不变量共用连续序号，**不新增 `C` 之类前缀**（多一套前缀就多一次「该用哪个」的判断）。契约字段表、DB 字段字典、测试对账矩阵的业务依据列直接写 `R<n>`。
 - **AC 测试层级与追溯**：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。
   - **UI/E2E 型 AC 必须由对应层自动化测试引用——API 用例引用不能替代**。机器核对：`nexusops-rules autotest ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。
@@ -298,7 +302,11 @@ requirements 的 epic _index.md · status: implemented
 - **ID 生命周期**：文档改名 / 移动只改索引路径，ID 不变；story 拆分 / 合并时旧 ID 标 `superseded` 废弃、新 story 取新号，代码引用由校验脚本报出并重映射；已删 ID 永不复用。
 - **存量迁移**：已有文档里的 `AC1` / `R1` / `BR-1` / 域内决策短号 / 裸 `INV-N` / `ADR-0007` 短号，按「所属 story / 域 / 日期式 ADR + 原序号」渐进迁移；迁移前保持原样，不强制一次改完。**缺字段约束表的存量 story** 按第十节「字段约束值 -> 补 story 约束表」在接触时补，同样只补 `planned` / `in_progress`。
 
-**ID 定义处（反向搜索的锚）**——文档里的定义处必须写出与代码引用**完全相同的字符串**：
+## 十二.3 ID 定义处与校验
+
+### ID 定义处（反向搜索的锚）
+
+文档里的定义处必须写出与代码引用**完全相同的字符串**：
 
 | 类型 | 定义处 | 写法示例 |
 | --- | --- | --- |

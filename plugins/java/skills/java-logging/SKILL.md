@@ -12,7 +12,11 @@ paths:
 
 > **基建类名约定**：下文 `@OperateLog`/`@AuditLog`/`OperateLogAspect`/`TraceIdFilter`/`AuditLogDispatcher`/`MdcTaskDecorator`/`LogDesensitizer` 等为团队 base 库日志基建的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有日志基建确认，不假设项目有某个类。
 
-> 关联规则：命名/注释见 `java:java-coding-style` 的 references/java-code-style；异常怎么抛/错误响应两层机制见 `java:java-error-handling`（全局异常处理器现状 Grep `@RestControllerAdvice`）；响应侧数据脱敏与字段加密（与本 skill 日志脱敏互补）见 `java:java-sensitive-data`；通用 Java 踩坑见 java-coding-style 的 references/java-pitfalls。
+> 关联规则：
+> - 命名/注释见 `java:java-coding-style` 的 references/java-code-style
+> - 异常怎么抛/错误响应两层机制见 `java:java-error-handling`（全局异常处理器现状 Grep `@RestControllerAdvice`）
+> - 响应侧数据脱敏与字段加密（与本 skill 日志脱敏互补）见 `java:java-sensitive-data`
+> - 通用 Java 踩坑见 java-coding-style 的 references/java-pitfalls
 
 ## 一、门面与依赖：只用 SLF4J，不碰实现
 
@@ -20,7 +24,7 @@ paths:
 - **为什么**：面向门面编程，日志实现可替换；直接耦合 Logback 类会在切换实现时全军覆没。
 - **日志库不另引**：`spring-boot-starter-logging` 已传递 slf4j-api + logback；日志基建经 `starter-aop` 引入。**禁止**在业务模块 pom 显式加 `logback-classic`/`log4j-slf4j-impl`/`slf4j-simple` 等冲突依赖。
 
-## 二、日志分级（核心：五级各司其职）
+## 二、日志分级：ERROR / WARN / INFO
 
 > 一句话总纲：**ERROR 看故障、WARN 看降级、INFO 看业务轨迹、DEBUG 看调试细节、TRACE 看逐条循环。**
 > 生产环境 root 默认 **INFO**；DEBUG/TRACE 仅本地/排障临时开启，用完即收。生产级别 / pattern / 异步滚动配置详见 [`references/logging-advanced.md`](references/logging-advanced.md)。
@@ -46,12 +50,14 @@ paths:
 - **何时用**：核心接口入口/出口摘要、状态机流转（启用/禁用/发布）、定时任务启动与完成摘要、`@OperateLog` 成功分支（含耗时）、生命周期事件（服务启动/就绪/关闭）、关键异步任务结果。
 - **禁止**：INFO 记逐条循环细节、方法内每一步中间状态（归 DEBUG）；INFO 消息堆参数全文（大对象用 `@OperateLog` 的 `ignoreResult` 或脱敏）。
 
+## 三、日志分级：DEBUG / TRACE
+
 ### DEBUG —— 调试细节与中间状态
 
 - **语义**：排查问题时才需要的信息——中间计算结果、分支命中、SQL/参数、第三方交互明细。
 - **生产关闭**；本地排障或临时定位线上问题经 `logging.level.<包>=DEBUG` 开启。
 - **何时用**：请求处理流程、缓存命中/未命中细节、条件分支走向、关键变量取值。
-- **性能**：循环内或高频路径的 DEBUG **必须**用 `log.isDebugEnabled()` 守卫，避免禁用级别时仍做字符串拼接/序列化（见第四节）。
+- **性能**：循环内或高频路径的 DEBUG **必须**用 `log.isDebugEnabled()` 守卫，避免禁用级别时仍做字符串拼接/序列化（见第五节）。
 
 ### TRACE —— 最细粒度，逐条循环
 
@@ -60,7 +66,7 @@ paths:
 - **何时用**：框架内部动作（如 TraceId 写入/清理 MDC 这类）。
 - **禁止**：用 TRACE 记业务信息（业务信息至少 INFO/DEBUG）。
 
-## 三、分级速查表（场景 → 级别）
+## 四、分级速查表（场景 → 级别）
 
 | 场景 | 级别 | 要点 |
 | --- | --- | --- |
@@ -77,7 +83,7 @@ paths:
 | MDC 读写、单循环逐条 | TRACE | 仅排障 |
 | 入参/出参/耗时打印 | INFO（经 `@OperateLog`） | 自动脱敏，不手写 |
 
-## 四、占位符与异常打印（硬约束）
+## 五、占位符与异常打印（硬约束）
 
 ### 占位符，禁字符串拼接
 
@@ -106,14 +112,14 @@ paths:
   ```
 - 低频路径（如接口入口）无需守卫——SLF4J 占位符已避免拼接开销，守卫是防「参数本身昂贵」（如深序列化、大集合 toString）。
 
-## 五、TraceId 链路：用 MDC，不手拼
+## 六、TraceId 链路：用 MDC，不手拼
 
 - **TraceId 自动注入**：项目在请求入口把 traceId 写入 MDC（如 `TraceIdFilter` 这类 Servlet Filter），logback pattern 用 `[%X{traceId}]` 自动带出——**不要**在日志消息里手拼 `traceId`，它已在行首。
 - **跨服务透传**：Feign 调用经拦截器透传 `X-Trace-Id`；异步线程经 `MdcTaskDecorator` 透传 MDC。**手起线程池/异步任务时，用 MDC 透传装饰器装饰，否则子线程日志丢 traceId。**
 - **MDC 用完即清**：任何自定义写入 MDC 的代码都要在 `finally` 清理，防 Tomcat 线程池复用污染（ThreadLocal 泄漏同理——线程池复用致上一次请求上下文残留）。
 - **禁止**业务代码手写 `MDC.put("traceId", xxx)` 生成/覆盖 traceId——生成与回收归 Filter/TraceUtil 收口。
 
-## 六、AOP 日志优先用注解，少手写
+## 七、AOP 日志优先用注解，少手写
 
 > 入参/出参/耗时的打印是高频需求，**优先用注解让切面自动打**，不要在每个方法手写 `log.info("开始...")` + `log.info("结束，耗时 {}ms")`。
 
@@ -135,15 +141,15 @@ paths:
 ### 何时仍需手写日志
 
 - 注解覆盖不到的：方法内分支逻辑、循环体、降级兜底、第三方调用中间态——这些手写，按分级用。
-- 手写时遵循第二至第四节规则。
+- 手写时遵循第二至第五节规则。
 
-## 七、脱敏：敏感信息不进日志
+## 八、脱敏：敏感信息不进日志
 
 - **日志脱敏**由项目脱敏基建（如 `LogDesensitizer`）经字段名匹配 + 正则匹配完成，`@OperateLog`/`@AuditLog` 自动调用。
 - **手写日志的敏感信息**：**禁止**直接打印明文密码、token、身份证号、手机号、银行卡号。要么不记、要么走脱敏基建、要么只记掩码（`phone=138****1234`）。
 - **禁止**把整个 Request/Response 实体 `toString()` 进日志（易夹带敏感字段）——用 `@OperateLog` 它已脱敏，或只记关键字段。
 
-## 八、各层日志职责（DDD 分层）
+## 九、各层日志职责（DDD 分层）
 
 | 层 | 记什么 | 级别偏好 |
 | --- | --- | --- |

@@ -75,6 +75,8 @@ color: green
    - 层取 `UI` / `e2e` / `API` / `UNIT` / **`非用户可见`**——纯后端行为（无用户可见触点）用 `非用户可见` 行显式记账、不得静默缺失。
    - **矩阵只记设计判断与机检结论，禁写测试文件路径/nodeid**——AC→测试的锚点映射真相源在测试代码（用例名/Allure 标题里的 AC ID），验收时跑 `nexusops-rules autotest scenario`（CLI ≥ 2.13.0）逐行机检：非 gap 行每个需求标识必须在标层有测试引用、对应 story 无静默缺失、矩阵无测试路径；`机检结论` 列记 covered/gap + 命令与日期；gap 行如实留缺口、不硬造。对应 feature 下**每个 story 都有行**（AC 前缀或 story ID 均可）。
    - 矩阵随 feature 基线落 `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md`（主会话落盘，你只交全文）；`test-design.md` 三表仍留工作空间不搬 docs，manual/n-a 归 story AC、残余缺口入 debt。
+## 产出前自查门
+
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（autotest:autotest-loop 机制 + pytest-api-autotest），未加载不产出报告
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认

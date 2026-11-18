@@ -30,16 +30,14 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 - `--review`：设计产出后，有设计稿/截图时走 `uiux-reviewer` 独立评审。
 - `--no-impeccable`：关闭默认 bootstrap 与 impeccable 取证，只用项目现有设计令牌/规范（引擎不可用或用户明确不用时）。
 
-## 执行流程
-
-### 1. 读上下文 + 摸现状
+## 1. 读上下文 + 摸现状
 
 - 读项目 `AGENTS.md` / `MEMORY.md`（存在则读、缺失跳过）。
 - 读项目 `.claude/rules/`（设计规范/品牌约束/known-bad-patterns，存在则读、缺失跳过、不凭记忆）。
 - Grep 项目既有设计令牌/组件库/样式约定（tailwind/theme/design-tokens/组件目录）与目标页面现状；新设计与既有系统对齐，不另起炉灶。
 - 缺产品需求/业务规则 → 不臆造：问用户，或建议先 `/agile-dev:design`。
 
-### 2. Bootstrap 设计上下文（默认自动）
+## 2. Bootstrap 设计上下文（默认自动）
 
 先让设计建立在项目真实上下文上，不凭记忆：
 
@@ -55,12 +53,12 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 > bootstrap 是 `ui` 入口的默认动作，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（uiux-designer 无 Bash/Write，不越权）。
 
-### 3. 定范围与落盘
+## 3. 定范围与落盘
 
 - 明确：新建设计 / 重设计 / 单点改造；影响的页面/组件/流程；是否有既有设计稿/截图。
 - 交付边界：只出规格不写代码。落盘路径按项目 `AGENTS.md`「文档落点」约定；无约定默认会话内交付，用户要求落盘时写 `.claude/specs/<slug>/ui-design.md`。
 
-### 4. 调度 uiux-designer
+## 4. 调度 uiux-designer
 
 用 Agent 工具调 `agile-dev:uiux-designer`，传：
 
@@ -70,7 +68,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 - 期望产出：视觉母题与理由、交互面清单（含所有浮层/确认/Toast）、交互设计、线框/布局（页面态 + 浮层态）、令牌与组件规格、响应式、状态机/边界态、UX 文案、a11y 自查、设计交接说明、待确认点
 - 明确：设计停在规格层，不写代码；浮层/确认必须给规格，**禁原生浏览器弹窗**。
 
-### 5. 可选：uiux-reviewer 独立评审
+## 5. 可选：uiux-reviewer 独立评审
 
 命中 `--review` 且拿到设计稿/截图：
 
@@ -78,7 +76,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 - FAIL / CONDITIONAL_PASS 的问题喂回 `uiux-designer` 修一轮再交付；第二轮仍不过 → 列问题交用户拍板。
 - 没有设计稿/截图 → 不硬审，说明「视觉评审需要图，已跳过」。
 
-### 6. 汇总交付
+## 6. 汇总交付
 
 - 设计规格（按上面顺序）+ 评审结论（若走）+ 待确认点/置信度。
 - 待确认点逐条「问题｜为什么需要决策｜建议（含推荐）｜回退」，交用户决策，不自行搁置。

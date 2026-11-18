@@ -28,7 +28,7 @@ allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
 
 ## 检查项(逐项跑,输出 ✅/❌ + 详情)
 
-### ① 项目配置是否就绪
+## ① 项目配置是否就绪
 
 读当前项目 `.claude/code-review-graph.yaml`(纯 YAML)。逐项判:
 
@@ -40,14 +40,14 @@ allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
 
 输出配置摘要(mode / workspace_root / repos 数量)。
 
-### ② 配置的子仓库是否都注册
+## ② 配置的子仓库是否都注册
 
 `code-review-graph repos` 列出全局注册表。比对配置里的每个子仓库路径是否在注册表中。
 
 - 在 → ✅
 - 不在 → ❌ 这是"图谱空覆盖"最常见根因。建议:跑 `/code-review-graph:setup`,或对单个缺的 `code-review-graph register <path>`。
 
-### ③ 每个已注册子仓库的图谱是否非空
+## ③ 每个已注册子仓库的图谱是否非空
 
 对配置里每个子仓库:
 
@@ -61,7 +61,7 @@ code-review-graph status --repo <path>
 - ❌ 空或 1 个无关文件 → 建议 `code-review-graph build --repo <path>`(首次建图,增量 update 建不了空图)
 - ⚠️ `Last updated` 偏旧 → 提示用户:git hook 触发的是 commit 时点,若近期没 commit 不会更新;可手动 `code-review-graph update --repo <path>` 刷新
 
-### ④ git post-commit hook 是否装到各仓库
+## ④ git post-commit hook 是否装到各仓库
 
 对配置里每个子仓库:
 
@@ -75,7 +75,7 @@ test -x <repo>/.git/hooks/post-commit && echo OK || echo MISSING
 - ❌ 有缺 → 建议:跑安装器 `bash "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh"` 一键补齐
 - ⚠️ 存在但非本插件版本(内容不含 `code-review-graph update --skip-flows`)→ 提示可能被其他工具覆盖,重跑安装器覆盖为本插件版本
 
-### ⑤ MCP 读取端验证(高频踩坑,必检)
+## ⑤ MCP 读取端验证(高频踩坑,必检)
 
 前三项查"写入端"(图谱建好没、hook 装没),本项查"读取端"——MCP server 能否真查到已建的图谱。这是"CRG 返回源码片段但 0 changed/impacted nodes"的核心诊断点。
 

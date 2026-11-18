@@ -9,7 +9,11 @@ paths:
 # lombok —— Lombok 注解规范
 
 > AI 最易犯的错：**手写一堆 getter/setter/构造/toString，旁边项目早用 Lombok 一注解搞定**。本 skill 的核心纪律：**出现重复样板，先想 Lombok 注解，别手写。**
-> 关联：日志注入 `@Slf4j` 见同插件 `java:java-logging`；对象映射用 MapStruct 见 `java:mapstruct`（别用 Lombok 做转换）；DDD 四层见 `java:ddd-code-style`；web DTO 注释密度见 `java-coding-style` 的 references/java-code-style。
+> 关联：
+> - 日志注入 `@Slf4j` 见同插件 `java:java-logging`
+> - 对象映射用 MapStruct 见 `java:mapstruct`（别用 Lombok 做转换）
+> - DDD 四层见 `java:ddd-code-style`
+> - web DTO 注释密度见 `java-coding-style` 的 references/java-code-style
 
 ## 一、核心纪律：样板 → 注解对照
 

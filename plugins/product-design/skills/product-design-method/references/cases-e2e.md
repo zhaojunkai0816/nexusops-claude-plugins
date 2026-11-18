@@ -6,7 +6,9 @@
 
 ## 判例一：产品需求文档写成技术设计（spec/story 视角）
 
-**对应规则**：[requirements-lifecycle.md](requirements-lifecycle.md) §三（需求三层与产品视角红线）
+### 对应规则
+
+[requirements-lifecycle.md](requirements-lifecycle.md) §三（需求三层与产品视角红线）
 
 ### 反例（❌ 原技术 story）
 
@@ -39,7 +41,9 @@
 
 ## 判例二：开发处理"plan 说无代码改动"
 
-**对应规则**：开发通用纪律「按 plan 主导、不偏离设计、不为显得干活而产出」
+### 对应规则
+
+开发通用纪律「按 plan 主导、不偏离设计、不为显得干活而产出」
 
 ### 反例（❌ 强行造改动）
 
@@ -71,7 +75,9 @@
 
 ## 判例三：审查/质检 agent（独立会话）不落盘——内容返回主会话统一 Write
 
-**对应规则**：多 agent 编排的落盘纪律「审查/质检 agent 不调 Write——后台独立会话的 Write 权限提示无交互终端可确认，会被拒；agent 返回内容，主会话统一落盘」
+### 对应规则
+
+多 agent 编排的落盘纪律「审查/质检 agent 不调 Write——后台独立会话的 Write 权限提示无交互终端可确认，会被拒；agent 返回内容，主会话统一落盘」
 
 ### 反例（❌ 审查 agent 直接 Write）
 
@@ -98,7 +104,9 @@
 
 ## 判例四：测试客观报 AC 缺口（不强行造测试）
 
-**对应规则**：测试纪律「AC 全覆盖则不强行造新测试；有缺口不瞒」
+### 对应规则
+
+测试纪律「AC 全覆盖则不强行造新测试；有缺口不瞒」
 
 ### 反例（❌ 强行造测试 / 强行报全过）
 
@@ -126,7 +134,9 @@
 
 ## 判例五：AC 与业务规则的粒度与分工
 
-**对应规则**：[requirements-lifecycle.md](requirements-lifecycle.md) §二（story vs spec）、§三（产品视角红线）
+### 对应规则
+
+[requirements-lifecycle.md](requirements-lifecycle.md) §二（story vs spec）、§三（产品视角红线）
 
 ### 反例（❌ 粒度混装）
 
@@ -156,7 +166,9 @@
 
 ## 判例六：story 与 feature 的粒度与边界
 
-**对应规则**：`pm-story-split` 拆分粒度校准与 [story-granularity.md](../../pm-story-split/references/story-granularity.md)、`pm-prd` feature 划分原则。
+### 对应规则
+
+`pm-story-split` 拆分粒度校准与 [story-granularity.md](../../pm-story-split/references/story-granularity.md)、`pm-prd` feature 划分原则。
 
 ### 反例（❌ 粒度与边界错位）
 

@@ -1,9 +1,12 @@
 # 性能编码纪律 · 数据结构与接口形态（perf-structure）
 
 > java-performance-coding skill 的 reference：「选对结构、少走弯路」的 13 条，每条 ❌ → ✅ → 为什么。
-> 关联：计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)；对象 / 内存见 [perf-memory.md](perf-memory.md)；接口批量与序列化契约见 `java:java-api-design`。
+> 关联：
+> - 计算 / 执行路径见 [perf-cpu.md](perf-cpu.md)
+> - 对象 / 内存见 [perf-memory.md](perf-memory.md)
+> - 接口批量与序列化契约见 `java:java-api-design`
 
-## 条目
+## 简单性与复用
 
 ### P02 越简单越好
 - ❌ 为 3 个固定选项上「注册表 + 策略接口 + 反射工厂」；为一层包装再包一层
@@ -19,6 +22,8 @@
 - ❌ 同一段转换 / 校验 / 组装逻辑 copy 在多个方法里各自演化
 - ✅ 提公共方法 / 工具类，调用方收敛到一处
 - **为什么**：重复代码重复干同样的活（CPU 白烧），且修 bug 要修 N 处、漏一处留隐患。与 P04 的区分：P04 是**同一次执行内**的重复调用，P11 是**跨处复制**的重复逻辑。
+
+## 分支与集合选型
 
 ### P12 链式 equals 换 Set.contains
 - ❌ `if ("NEW".equals(s) || "PAID".equals(s) || "DONE".equals(s) || ...)` 一串七八个
@@ -40,6 +45,8 @@
 - ✅ 只要 key → `keySet()`；要 key+value → `entrySet()` 一次拿 `entry.getKey() + entry.getValue()`
 - **为什么**：keySet+get 每轮多一次 hash 查找；entrySet 多取不用的 value 是白构建。遍历中删元素用 `iterator.remove()` 或 `removeIf`，别 for 内直接改（ConcurrentModificationException）。
 
+## 序列化与空值语义
+
 ### P18 JSON 字符串别层层透传
 - ❌ `void process(String jsonBody)` 从 Controller 一路透传到 biz/domain，每层 `JSON.parseObject` 再各自取字段
 - ✅ 边界处（web 入口）反序列化一次成强类型 DTO，内部层层传对象；确需再序列化只发生在出参边界
@@ -49,6 +56,8 @@
 - ❌ 查询无结果 `return null`；`void` 方法 + 出参对象塞结果（调用方强制判空、忘判就 NPE）
 - ✅ 集合返回 `Collections.emptyList()`；对象返回空实例（NullObject，字段带默认值）或按团队惯例 `Optional`（仅返回值，别当字段 / 参数）
 - **为什么**：「无结果」是正常业务态不是异常，null 出参把判空义务转嫁给每个调用方（P16 同族）；空对象让调用方逻辑平铺。接口层面的「空」语义（HTTP 200 + 空 data vs 404）见 `java:java-api-design`。
+
+## 条件与异常范围
 
 ### P20 避免多重否定
 - ❌ `if (!(!a.isValid() && !b.isReady()) || !(c.isEnabled()))`
@@ -64,6 +73,8 @@
 - ❌ 整个方法体一个大 `try { ...全包... } catch (Exception e)`
 - ✅ try 只包真正可能抛的最小语句段，catch 精确到异常类型；兜底转换（→ 统一错误响应）交给全局异常处理器
 - **为什么**：大 try 让异常定位失真（不知道哪段抛的），还掩盖本应快速失败的逻辑；全局处理器已按体系转换错误码（见 `java:java-error-handling`），局部 try 只留给「需要就地恢复 / 降级」的点。
+
+## 批量处理
 
 ### P36 批量处理替代循环单条
 - ❌ `for (Order o : orders) { orderMapper.insert(o); }` 逐条 insert；循环内逐个调远程接口

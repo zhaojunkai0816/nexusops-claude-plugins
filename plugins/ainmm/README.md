@@ -113,6 +113,8 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 
 **两种表示法**：阶段式（整体 ML 等级，取最低满足级）+ 雷达图式（五维度独立 0-20 分，总分 0-100）。等级由雷达图评分推导——五维度都达某级阈值 + 该级过程域全达成，才算该级。
 
+## 成熟度评估与协作规范参考
+
 详细定义见 [skills/ainmm-guide/references/](skills/ainmm-guide/references/)（评估 + 提升）：
 - [process-areas.md](skills/ainmm-guide/references/process-areas.md) —— PA1-PA5 五大过程域
 - [ml-definitions.md](skills/ainmm-guide/references/ml-definitions.md) —— ML1-ML5 等级定义
@@ -133,6 +135,8 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
   - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
   - `autotest:pytest-api-autotest` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
+
+## 知识库、版本与观测参考
 
 知识库建设全文见 [skills/ainmm-knowledge/references/](skills/ainmm-knowledge/references/)（`ainmm:ainmm-knowledge` skill——**可自动加载：description 两段式收窄触发面，也可 `/` 显式调**，`/ainmm:initialize` 2.6 / `/ainmm:reorg` 用户确认需要知识库结构后 / `/ainmm:knowledge` 全库整理入口 command 可 Skill 加载或直接 Read 其 references）：
 - [general-docs-layout.md](skills/ainmm-knowledge/references/general-docs-layout.md) —— 既有布局偏差盘点与迁移（wiki/散文档/独立文档仓/仓库即知识库）+ 规范结构装配 + 先例词表五组（含组五模块卡片组 docs/modules/ 一模块一文件 + _index.yaml）+ 单仓/工作区落位 + 创建动作

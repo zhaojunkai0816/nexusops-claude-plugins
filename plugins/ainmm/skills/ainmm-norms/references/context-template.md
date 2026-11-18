@@ -85,7 +85,13 @@
 
 ## docs/README.md 骨架（根入口：定位 + 目录索引 + 全局约定）
 
-根 README 只回答三件事：**①知识库怎么用**（根 → 目录 README → 文件）；**②有哪些目录**（生成索引，只列目录）；**③所有目录都适用的全局约定**。**不写**：逐文件清单、单个目录的写作规范（归目录 README §1）、状态跟踪、内容正文。生成器接管 `## 索引` 标题到下一个二级标题之间的内容（README 里不需要 HTML 注释）；根索引的目录级模式需 `project.yaml` 的 `nexusops.ainmm.enabled: true` + `index.root_mode: directories`（CLI ≥ 5.3.0）。
+根 README 只回答三件事：
+
+- **① 知识库怎么用**（根 → 目录 README → 文件）。
+- **② 有哪些目录**（生成索引，只列目录）。
+- **③ 所有目录都适用的全局约定**。
+
+**不写**：逐文件清单、单个目录的写作规范（归目录 README §1）、状态跟踪、内容正文。生成器接管 `## 索引` 标题到下一个二级标题之间的内容（README 里不需要 HTML 注释）；根索引的目录级模式需 `project.yaml` 的 `nexusops.ainmm.enabled: true` + `index.root_mode: directories`（CLI ≥ 5.3.0）。
 
 ```markdown
 # docs/ —— 设计与架构文档

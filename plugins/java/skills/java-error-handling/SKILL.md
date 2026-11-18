@@ -14,7 +14,12 @@ paths:
 
 > agent 运行时 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认；项目没有等价基建时按 [`references/error-infrastructure.md`](references/error-infrastructure.md) 模板自建后全项目统一复用。
 
-> 关联：REST 契约层（资源建模/方法语义/分页）见 `java:java-api-design`；校验注解怎么标见 `java:java-validation`（校验失败→400 的转换在本 skill）；异常怎么打日志见 `java:java-logging`；防护拦截类错误码（幂等/限流/熔断，皆业务级 200）见 `java:java-concurrency-guard`；通用踩坑见 java-coding-style 的 references/java-pitfalls。
+> 关联：
+> - REST 契约层（资源建模/方法语义/分页）见 `java:java-api-design`
+> - 校验注解怎么标见 `java:java-validation`（校验失败→400 的转换在本 skill）
+> - 异常怎么打日志见 `java:java-logging`
+> - 防护拦截类错误码（幂等/限流/熔断，皆业务级 200）见 `java:java-concurrency-guard`
+> - 通用踩坑见 java-coding-style 的 references/java-pitfalls
 
 ## 一、两层机制：HTTP 状态码 vs 响应体 code（核心设计决策）
 

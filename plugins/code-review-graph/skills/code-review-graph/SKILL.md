@@ -59,7 +59,11 @@ CRG 把代码库解析成结构图谱（节点=文件/类/函数/类型/测试�
 
 ## CLI 互补（agent 少用，人/脚本用）
 
-MCP 是 agent 的读取端；CLI 另有三类用途：①建图维护（`build`/`update`/`postprocess`/`forget`/`register`/`repos`/`status`）；②人看面板（`detect-changes --brief` 风险面板、`visualize --seed-symbol <sym>` 邻域图、`wiki`）；③只读查询的脚本化（`query`/`impact`/`search`/`flows`/`dead-code`）。
+MCP 是 agent 的读取端；CLI 另有三类用途：
+
+- **建图维护**：`build`/`update`/`postprocess`/`forget`/`register`/`repos`/`status`；
+- **人看面板**：`detect-changes --brief` 风险面板、`visualize --seed-symbol <sym>` 邻域图、`wiki`；
+- **只读查询的脚本化**：`query`/`impact`/`search`/`flows`/`dead-code`。
 
 **本团队体系约定**：图谱更新靠 git post-commit hook（`update --skip-flows`），**不跑** `code-review-graph install`（会写 PostToolUse/SessionStart hooks + 4 个英文 skill + pre-commit hook，与我们的机制重复——存量清理见 cli-and-faq.md FAQ）、不用 daemon/watch。完整 CLI 参考见 [references/cli-and-faq.md](references/cli-and-faq.md)。
 

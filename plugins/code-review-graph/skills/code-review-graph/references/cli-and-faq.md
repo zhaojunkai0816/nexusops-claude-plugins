@@ -74,7 +74,13 @@ code-review-graph serve [--http] [--tools ...]   # MCP server 本体；项目侧
 
 ### Q2: 传了 repo_root 仍 0 节点的排查
 
-按序排查：① 该仓没 build——`register` 只写注册表不建图，跑 `build --repo <path>`；② MCP server 缓存旧连接——重开会话/重载 MCP；③ 路径写错——确认 `<path>/.code-review-graph/graph.db` 存在且 >0 字节。一键诊断跑 `/code-review-graph:doctor`。
+按序排查：
+
+1. 该仓没 build——`register` 只写注册表不建图，跑 `build --repo <path>`；
+2. MCP server 缓存旧连接——重开会话/重载 MCP；
+3. 路径写错——确认 `<path>/.code-review-graph/graph.db` 存在且 >0 字节。
+
+一键诊断跑 `/code-review-graph:doctor`。
 
 ### Q3: build 与 update 及图谱数据
 

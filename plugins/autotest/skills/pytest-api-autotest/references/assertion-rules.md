@@ -7,7 +7,7 @@
 
 > 断言不是测试文件里的裸 `assert`，而是项目自封装的语义能力。接口测试先建断言层，再写用例。
 
-### 三层落位
+## 三层落位
 
 | 层 | 落点 | 职责 | 禁止 |
 | --- | --- | --- | --- |
@@ -19,14 +19,14 @@
 - **已有断言基建包的项目**：断言层做适配层 re-export 通用原语 + 信封断言，不重复实现第二套。
 - 成功码与信封字段按项目实际（示例 `code` / `message` / `data`，成功码示例 `0`）；`is_success` / `require_success` 判**业务码**，不用 HTTP 状态码判成功。
 
-### 红线
+## 红线
 
 - **`tests/` 与 `services/` 禁裸 `assert`**：响应结构、业务码、文案、字段、列表长度、返回数据一律走 `ResponseChecker` / 领域 `require_*` / `check_*`。
 - **`with check:` 只出现在断言层内部**：测试层直接写 `with check: assert` 属裸 assert，同样禁止——调 `check_*` 助手即可。
 - **纯逻辑自检例外**：`assert len(FRESH_CASES) >= 10` 这类不涉及响应契约的本地自检可保留，须在该行或紧邻上一行注释「纯逻辑自检」；`unit_tests/` 与 `conftest.py` 不在本红线内。
 - **Hook `pytest-raw-assert`（ERROR 拦截）**：`tests/` / `services/` 的裸 `assert` 被拦截反馈（exit 2 反馈给 Claude 即时修复，非阻塞），交付前必须清零或标注纯逻辑自检。
 
-### 反例 → 正例
+## 反例 → 正例
 
 ```python
 # ❌ 裸 assert 链：契约变化要改每一处，失败信息也不统一
@@ -49,7 +49,7 @@ checker.check_field_exists("data.classifyList").check_list_length("data.classify
 service.require_classify_saved(expected=classify_list)
 ```
 
-### 验收
+## 验收
 
 ```bash
 # tests/ services/ 不应再有裸 assert（unit_tests/conftest 除外）
@@ -66,18 +66,18 @@ grep -rn '^[[:space:]]*assert ' tests/ services/ || true
 - 成功判定走项目响应包装类 `is_success`（业务码，示例默认 `0` / `SUCCESS_CODE`），非 HTTP 状态码。
 - 软断言失败由 pytest-check 在用例末尾汇总抛出，**不是**通信异常类——故被 `--only-rerun=<通信异常类>` 排除，**业务断言失败不会触发重跑**（重跑只救通信/系统级异常）。
 
-### 规则一：Service 层只用硬断言
+## 规则一：Service 层只用硬断言
 
 - Service 成功后用项目硬断言（示例 `assert_api_result_success` / `require_success`，Fail-Fast）。
 - **【红线】禁止 `check_*` 软断言进 Service**：前置条件若软断言失败仍继续流，脏数据会污染下游，且 Service 不知道自己在一个「可汇总」的用例上下文里。
 
-### 规则二：Testcase 两种调用策略
+## 规则二：Testcase 两种调用策略
 
 1. **单接口测试** → 直接调 AO（完全掌控输入，正负向都直调 AO）。
 2. **需要前置数据** → 调 Service（Service 已硬断言成功，**隐式信任**，不重复断言）。
    - 测试文件里的 `_create_*` / `_build_*` 前置辅助方法用 `require_*`（硬）。
 
-### 规则三：require_* vs check_* 方法族（示例清单）
+## 规则三：require_* vs check_* 方法族（示例清单）
 
 项目断言工具链式（每个方法返回 self），硬软两族对称：
 
@@ -94,18 +94,18 @@ grep -rn '^[[:space:]]*assert ' tests/ services/ || true
 - 模块级便捷封装：`require_success(resp)` / `check_failed(resp, code)` / `check_msg_contains(resp, sub)` 等，返回 resp 便于传参。
 - 项目工具族不必与本表逐一同名——**硬/软两族对称、命名前缀区分**是约定本体，具体方法名 Grep 项目断言工具现状。
 
-### 规则四：负向用例
+## 规则四：负向用例
 
 - 负向用例**直调 AO**（绕过 Service——Service 内部硬断言成功，负向会被它挡掉）。
 - 用 `check_failed(expected_code=None)` + `check_msg_contains` / `check_msg_matches`。
 - **禁止精确等 `message`**：后端消息常带动态片段（ID、时间），用 `contains` / 正则。
 
-### 规则五：软断言不重跑
+## 规则五：软断言不重跑
 
 - pytest-check 汇总异常非通信异常类 → 被 `--only-rerun=<通信异常类>` 排除。
 - 即：业务断言失败只跑一次，不会被 `--reruns` 反复重试（重试只针对超时/连接/5xx 这类通信异常）。
 
-### 规则六：软断言写法约束
+## 规则六：软断言写法约束
 
 - 每个 `check_*` **内部**用独立 `with check:` 块包单条断言，互不干扰；测试层不直接写 `with check: assert`（属裸 assert，调 `check_*` 助手即可）。
 - 软断言**只读**：不发请求、不改测试上下文、无副作用。
@@ -115,12 +115,12 @@ grep -rn '^[[:space:]]*assert ' tests/ services/ || true
 
 > pytest 接入 PostgreSQL（示例库型，按项目实际）**只读**访问，验证接口落库真实状态。DB client 位于 **utils 层**，与 HTTP 客户端同级，**不属于 AO/Service/Factory/Model 四层**。用例直接调用，Service 不碰 DB。
 
-### 核心原则：只读验证，不替代 API
+## 核心原则：只读验证，不替代 API
 
 - DB 断言是**只读验证手段**，验证「接口响应背后真实落库状态」，**不用于数据准备或清理**。
 - 数据准备/清理仍走 API/Service（项目既有 fixture 已践行）。DB **不写**。
 
-### 规则一：何时用 DB 断言（只在 API 不可信/不可见时）
+## 规则一：何时用 DB 断言（只在 API 不可信/不可见时）
 
 | 场景 | 为什么 DB 断言 |
 | --- | --- |
@@ -132,14 +132,14 @@ grep -rn '^[[:space:]]*assert ' tests/ services/ || true
 
 **禁止**对 API 已可靠返回的字段做冗余 DB 断言（拖慢用例、无增量信息）。
 
-### 规则二：只读红线
+## 规则二：只读红线
 
 - DB 客户端**仅 SELECT**：查询族方法（示例 `fetch_one`/`fetch_all`/`fetch_scalar`/`count`/`exists`）全是只读。
 - 裸 SQL 逃生口 `query()` 强校验 `SELECT`/`WITH` 开头，否则抛异常。
 - 标识符（表名/列名）经驱动安全引用（示例 `psycopg.sql.Identifier`）；值参数化（`%s`），防注入。
 - **禁止**用 DB 写能力准备前置数据或清理（绕过 API = 掩盖后端校验问题）。
 
-### 规则三：两层纪律（同响应断言）
+## 规则三：两层纪律（同响应断言）
 
 - 与「一」的两层纪律同构：前置条件用 `require_db_*`（硬，Fail-Fast，如「删除前 DB 行必须存在」），多检查点用 `check_db_*`（软，pytest-check 汇总）；软断言不重跑同「一」规则五。
 - **Service 层不碰 DB**（DB 断言是用例层验证手段，不是业务编排）。
@@ -163,7 +163,7 @@ check_db_field_equals(db, "user_table", {"id": user_id}, "status", 0)
 check_db_row_count(db, "user_table", {"status": 0, "deleted": 0}, expected=1)
 ```
 
-### 规则四：ID 类型契约（Long 序列化为 string 的项目）
+## 规则四：ID 类型契约（Long 序列化为 string 的项目）
 
 后端 Long 防前端 JS 精度丢失而序列化为 **string** 的项目（Grep 后端序列化配置确认）：
 
@@ -176,13 +176,13 @@ DbChecker(db, "user_table", {"id": created_id})  # ✅ int
 # ❌ {"id": created["id"]}  string 与 BIGINT 不匹配
 ```
 
-### 规则五：连接与 skip 机制
+## 规则五：连接与 skip 机制
 
 - 连接配置由项目统一管理（env/配置文件，按项目实际），不进 git；fixture 注入已连接的 client（示例 session 级 `platform_db`/`test_db`，命名按项目）。
 - **连不上 DB 时 `pytest.skip`**（跳过 DB 断言用例，不影响纯接口测试）；不设 autouse，按需注入。
 - 后端栈未起时，依赖登录 fixture 的用例会 error——DB 断言的价值在后端在跑时体现，这是预期。
 
-### 规则六：表结构与字段约定（通用形态）
+## 规则六：表结构与字段约定（通用形态）
 
 - 列名一律小写 snake_case（`user_code`/`created_at`/`deleted`）；DB 断言字段名用 snake_case。
 - API 返回 camelCase（`userCode`）的项目，断言时注意转换：`created["userCode"]` 对比 DB `user_code`。
@@ -191,7 +191,7 @@ DbChecker(db, "user_table", {"id": created_id})  # ✅ int
 - 审计字段 `created_by`/`updated_by` 通常是业务编码（如 user_code）而非数字 id——按项目 DDL 确认再断。
 - 具体表名/库名是**项目事实**，不进本规范——Grep 项目 migration/DDL 现状获取。
 
-### 反模式
+## 反模式
 
 - ❌ 用 DB 写准备前置数据 / 清理（绕过 API）。
 - ❌ Service 层注入 DB 客户端（DB 是用例层验证，非业务编排）。

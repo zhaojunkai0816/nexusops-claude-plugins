@@ -12,7 +12,14 @@
 
 ### 检测与确认
 
-检测四信号：① MCP 工具列表里没有 `mcp__code-review-graph__*`；② `which code-review-graph` 空；③ `.mcp.json` 无 `code-review-graph` 条目；④ `list_graph_stats_tool` 无图/0 节点。任一命中 → **AskUserQuestion 问用户「要我接入 CRG 代码图谱吗」**（附收益一句话：结构化查询找调用链/影响面，token 省 ~65x）。确认后走下面五步，一步不甩给用户；不确认 → Grep/Read 干活。
+检测四信号：
+
+- MCP 工具列表里没有 `mcp__code-review-graph__*`
+- `which code-review-graph` 空
+- `.mcp.json` 无 `code-review-graph` 条目
+- `list_graph_stats_tool` 无图/0 节点
+
+任一命中 → **AskUserQuestion 问用户「要我接入 CRG 代码图谱吗」**（附收益一句话：结构化查询找调用链/影响面，token 省 ~65x）。确认后走下面五步，一步不甩给用户；不确认 → Grep/Read 干活。
 
 ### 五步自理
 
@@ -30,14 +37,12 @@
    ```
 
    要求 `uvx` 在 PATH。GUI 应用启动时若 PATH 不含 `~/.local/bin`，把**本机** `.mcp.json`（gitignore）的 command 临时改成绝对路径即可，不要提交。已有条目（无论形状）不覆盖，只校验 command 不是机器私有绝对路径（是则提示改本地）。merge 用 python3 `json` 读改写回 + round-trip 校验；文件不存在则新建。
-3. **register + build**（两步独立，缺一不可；register 只写注册表不建图，空库必须 build——update 建不了空图）：
+3. **register + build**（两步独立，缺一不可；register 只写注册表不建图，空库必须 build——update 建不了空图）：多仓工作区（sibling 多 git 仓）**每仓都做**；图谱各自在 `<子仓>/.code-review-graph/graph.db`。
 
    ```bash
    code-review-graph register <仓库绝对路径>            # 或 uvx code-review-graph register ...
    code-review-graph build --repo <仓库绝对路径>         # Java 多模块 1-3 分钟，React/Python 秒级
    ```
-
-   多仓工作区（sibling 多 git 仓）**每仓都做**；图谱各自在 `<子仓>/.code-review-graph/graph.db`。
 4. **装 git post-commit hook**（此后提交即自动增量更新，团队不用 daemon/PostToolUse）：
    - 跑插件安装器：与本 skill 同插件，本 skill 目录**上两级**即插件根，`bash <插件根>/hooks/scripts/install-git-hooks.sh --yes`（幂等，读项目 `.claude/code-review-graph.yaml` 逐仓装；用户手动入口 `/code-review-graph:setup`）。
    - 拿不到安装器 → 直接拷 hook 脚本：`<插件根>/hooks/scripts/crg-git-post-commit.sh` 拷到各仓 `.git/hooks/post-commit` 并 `chmod +x`。

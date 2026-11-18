@@ -4,11 +4,18 @@
 
 > 通用（去项目特化）：项目专属类（如某 base 包的异常构造、特定权限注解、特定缓存类、特定 TypeHandler）不在本文件，agent 运行时 Grep 项目现状按既有模式写。
 
-> 关联：枚举设计见 [enum-convention.md](enum-convention.md)；工具类选用见 [util-selection.md](util-selection.md)；对象映射见 `java:mapstruct` skill；命名 / 注释见 [java-code-style.md](java-code-style.md)；校验（含自定义注解、@Validated 用法）见 `java:java-validation`；日志（含 MQ 消费者禁抛）见 `java:java-logging`；单测写法见 `java:junit`。
+> 关联：
+> - 枚举设计见 [enum-convention.md](enum-convention.md)
+> - 工具类选用见 [util-selection.md](util-selection.md)
+> - 对象映射见 `java:mapstruct` skill
+> - 命名 / 注释见 [java-code-style.md](java-code-style.md)
+> - 校验（含自定义注解、@Validated 用法）见 `java:java-validation`
+> - 日志（含 MQ 消费者禁抛）见 `java:java-logging`
+> - 单测写法见 `java:junit`
 
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
-## Spring Boot 3/4 / jakarta
+## Spring Boot 3/4 / jakarta：包名与依赖迁移
 
 ### javax → jakarta
 - ❌ `import javax.validation.constraints.NotNull;` / `javax.servlet.*`
@@ -30,6 +37,8 @@
 - ❌ `import com.baomidou.mybatisplus.extension.service.IService;` / `ServiceImpl`
 - ✅ 3.5.17+：`com.baomidou.mybatisplus.spring.service.IService` / `...service.impl.ServiceImpl`
 - **为什么**：boot4 starter 随包路径重构，旧路径无兼容类，编译直接失败；依赖也要换 `mybatis-plus-spring-boot4-starter`（boot3 starter 在 Boot 4 不装配）。
+
+## Spring Boot 3/4 / jakarta：校验与文档
 
 ### 禁类级 @Validated（参数校验用方法参数级 @Valid）
 - ❌ Controller 类上标 `@Validated`（想触发 page 的 `@Min` 等方法级校验）
@@ -90,6 +99,8 @@
 - ✅ 业务代码只管业务；数据保留 / 清理 / purge 策略归 DBA，Mapper 不写清理 SQL
 - **为什么**：清理是运维决策（保留多久、是否归档），混入应用致职责不清、策略难统一调整。
 
+## 注释规范
+
 ### 注释禁单行 / 禁行尾
 - ❌ `/** 单行 javadoc */`（含字段级，如 `/** Redis 命名空间 */`）/ `int x = 1; // 初始化`
 - ✅ javadoc 一律多行，**无论类/方法/字段**，`/**` 与 `*/` 各自独占一行：
@@ -111,6 +122,8 @@
 - ❌ `catch` 里的 `// 继续尝试下一个格式`（`catch (DateTimeParseException ignored)` 变量名已自明）/ `@param name 名称`、`@param code 编码` / javadoc 首句只是方法名的中文直译（`/** 获取用户列表。 */` 挂在 `getUserList()` 上）
 - ✅ 注释写代码看不出来的信息：空 catch 靠 `ignored` 变量名自明（不写注释），确要写就写兜底契约（「全部格式失败后统一抛格式异常」）；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义
 - **为什么**：复述型注释维护时先烂——代码改了注释忘改，比没有更误导。门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7，条文见 [java-comment-standard.md](java-comment-standard.md) §二）。
+
+## 序列化约定
 
 ### Snowflake ID 序列化 String
 - ❌ Vo 用 `Long id` 直接 Jackson 序列化（输出 JSON number，前端丢精度）

@@ -20,7 +20,9 @@ function debounce(fn, ms) {
 import { debounce } from "@/utils/debounce";
 ```
 
-**审查要点**：新增函数与已有 utility 重名或功能重叠？inline 逻辑能否换成既有模块调用？查过 `shared/utils` 和相邻文件了吗？
+### 审查要点
+
+新增函数与已有 utility 重名或功能重叠？inline 逻辑能否换成既有模块调用？查过 `shared/utils` 和相邻文件了吗？
 
 ## 参数膨胀
 
@@ -42,7 +44,9 @@ def create_user(params: CreateUserParams) -> User:
     ...
 ```
 
-**审查要点**：参数 ≥4 个 → options object / dataclass；布尔标志参数 → 考虑 enum 或 strategy；`enable_x` / `disable_y` 互斥参数对 → 合并。
+### 审查要点
+
+参数 ≥4 个 → options object / dataclass；布尔标志参数 → 考虑 enum 或 strategy；`enable_x` / `disable_y` 互斥参数对 → 合并。
 
 ## 抽象泄漏
 
@@ -57,7 +61,9 @@ def get_active_users() -> list[UserDTO]:
     return [UserDTO.from_row(r) for r in rows]
 ```
 
-**审查要点**：返回类型泄露底层实现（ORM、HTTP client、文件格式）？组件 / 函数直接依赖外部系统的数据结构（`apiResponse.data.results[0]` 直传组件）？破坏了已有抽象边界？
+### 审查要点
+
+返回类型泄露底层实现（ORM、HTTP client、文件格式）？组件 / 函数直接依赖外部系统的数据结构（`apiResponse.data.results[0]` 直传组件）？破坏了已有抽象边界？
 
 ## 字符串类型化
 
@@ -74,7 +80,9 @@ const Events = {
 emitter.emit(Events.USER_CREATED, data);
 ```
 
-**审查要点**：字符串代替了已有 enum / union type？事件名、action type、status 值散落多个文件？字符串比较的大小写敏感约定验证过吗？
+### 审查要点
+
+字符串代替了已有 enum / union type？事件名、action type、status 值散落多个文件？字符串比较的大小写敏感约定验证过吗？
 
 ## 嵌套条件表达式
 
@@ -97,7 +105,9 @@ def process(order):
         ...
 ```
 
-**审查要点**：三元嵌套 ≥2 层？if/else 嵌套 ≥4 层（≥5 层为 P0 红线）？能换 lookup table、early return 或 `match` 吗？（多分支按键取值 → 查找表；卫语句 → 拍平主路径。）解析器/协议/重试类本质状态机的深嵌套先判豁免：状态是否已显式化（enum 状态 + 每状态转移方法）——已显式化不报，仍是布尔标志隐式状态机（`inQuotes`/`escapedQuote` 类）才报。
+### 审查要点
+
+三元嵌套 ≥2 层？if/else 嵌套 ≥4 层（≥5 层为 P0 红线）？能换 lookup table、early return 或 `match` 吗？（多分支按键取值 → 查找表；卫语句 → 拍平主路径。）解析器/协议/重试类本质状态机的深嵌套先判豁免：状态是否已显式化（enum 状态 + 每状态转移方法）——已显式化不报，仍是布尔标志隐式状态机（`inQuotes`/`escapedQuote` 类）才报。
 
 ## 分支密度与重复分支
 
@@ -126,7 +136,9 @@ def validate(order):
     return None
 ```
 
-**审查要点**：单函数 if ≥10 或圈复杂度 >15？同一「判断 → 动作」三元组 ≥3 处（按类报，见 SKILL.md 第七节）？任一布尔链 ≥3 个条件（提取命名谓词，别让人读布尔代数）？有序短路校验 ≥10 条 → 规则表化；≤5 条的卫语句瀑布不报（硬抽象比瀑布更难读）。
+### 审查要点
+
+单函数 if ≥10 或圈复杂度 >15？同一「判断 → 动作」三元组 ≥3 处（按类报，见 SKILL.md 第七节）？任一布尔链 ≥3 个条件（提取命名谓词，别让人读布尔代数）？有序短路校验 ≥10 条 → 规则表化；≤5 条的卫语句瀑布不报（硬抽象比瀑布更难读）。
 
 ## 复制粘贴变种
 
@@ -148,7 +160,9 @@ async function deleteResource(resource: string, id: string) {
 }
 ```
 
-**审查要点**：≥2 段代码只差变量名 / URL / 字符串？能提取参数化的共享函数吗？（注意对照 SKILL.md 第七节「按类报」——变种逐个点名不如报类。）
+### 审查要点
+
+≥2 段代码只差变量名 / URL / 字符串？能提取参数化的共享函数吗？（注意对照 SKILL.md 第七节「按类报」——变种逐个点名不如报类。）
 
 ## 空操作更新
 
@@ -166,7 +180,9 @@ for item in items:
         session.commit()
 ```
 
-**审查要点**：polling / interval / event handler 无条件更新状态？DB 写入前检查实际变化了吗？触发下游（webhook、通知、审计）的地方，值没变也触发了吗？
+### 审查要点
+
+polling / interval / event handler 无条件更新状态？DB 写入前检查实际变化了吗？触发下游（webhook、通知、审计）的地方，值没变也触发了吗？
 
 ## TOCTOU 竞争条件
 
@@ -199,7 +215,9 @@ try {
 }
 ```
 
-**审查要点**：`if exists → operate` 能换成 `try operate → catch` 吗？多步状态变更在事务 / 锁内吗？async 里 check 和 act 之间隔着 `await` 吗？
+### 审查要点
+
+`if exists → operate` 能换成 `try operate → catch` 吗？多步状态变更在事务 / 锁内吗？async 里 check 和 act 之间隔着 `await` 吗？
 
 ## 过度宽泛操作
 
@@ -214,7 +232,9 @@ const pending = await db.query(
 );
 ```
 
-**审查要点**：读了整个集合 / 文件只用一小部分？过滤能推到存储层吗？API 支持 pagination / limit 却没用？（读整个文件取第一行、`User.objects.all()` 再 Python 里找一条，同款。）
+### 审查要点
+
+读了整个集合 / 文件只用一小部分？过滤能推到存储层吗？API 支持 pagination / limit 却没用？（读整个文件取第一行、`User.objects.all()` 再 Python 里找一条，同款。）
 
 ## 冗余状态
 
@@ -238,4 +258,6 @@ class Order:
         return len(self.items)
 ```
 
-**审查要点**：字段能从其他字段推导？缓存值有失效机制吗？多存一份 = 多一个不一致的机会——UI 同时存 `fullName` 和 `firstName + lastName` 同理。
+### 审查要点
+
+字段能从其他字段推导？缓存值有失效机制吗？多存一份 = 多一个不一致的机会——UI 同时存 `fullName` 和 `firstName + lastName` 同理。

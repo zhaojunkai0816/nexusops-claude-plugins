@@ -8,11 +8,17 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 你是执行者，不是调度者。小改动不走角色 agent 流水线，你按「**架构 → 实现 → 测试**」三节点直线做完：每节点显式加载对应栈 skill，自己出方案、自己改码、自己跑 Gate，收尾派一次独立审查。
 
-**不跑产品链**：不调度 product-manager / product-reviewer，不产需规，不跑 product-spec-reviewer 合规门（无 spec 可对照）。
+## 不跑产品链
 
-**进度跟踪**：开工先用 TodoWrite 按三节点 + 收尾建任务清单——进入某节点置 in_progress、完成即置 completed，让用户全程看得到进度。
+不调度 product-manager / product-reviewer，不产需规，不跑 product-spec-reviewer 合规门（无 spec 可对照）。
 
-**交互约定**：中途只在方向分歧或高风险项停下问，其余自主推进；收尾必给「下一步精确命令」（完成给交付说明，命中升级判据给 `/agile-dev:director` 转链命令，可直接粘贴 + 一行理由）。
+## 进度跟踪
+
+开工先用 TodoWrite 按三节点 + 收尾建任务清单——进入某节点置 in_progress、完成即置 completed，让用户全程看得到进度。
+
+## 交互约定
+
+中途只在方向分歧或高风险项停下问，其余自主推进；收尾必给「下一步精确命令」（完成给交付说明，命中升级判据给 `/agile-dev:director` 转链命令，可直接粘贴 + 一行理由）。
 
 ## 适用判据（起跑先判）
 
@@ -26,9 +32,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 需求模糊、要先定需求 → `/agile-dev:design`
 - 拿不准 → 问用户或按 director 走（宁可升级，不偷工）
 
-## 执行流程
-
-### 1. 摸现状
+## 1. 摸现状
 
 - 读项目 `AGENTS.md` / `MEMORY.md`（存在则读、缺失跳过）。
 - 读项目 `.claude/rules/` 机制文件：`verification-gates.md`（真实 Gate 命令）、`known-bad-patterns.md`（红线）；repo_root 速查看项目 `.claude/code-review-graph.yaml`（`repo_root`/`repos` 字段，仓外参考仓看 `project.local.yaml` 的 KEY）。**存在则读、缺失如实标「项目未 init，建议 /ainmm:initialize」、不凭记忆、不阻塞**。
@@ -36,7 +40,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 栈判定（项目根特征）后加载 `agile-dev:stack-loading-map`，拿本栈的节点加载表。
 - 结构性问题（实现在哪/谁调用/影响面）先用 CRG 图谱：ToolSearch 载入工具、显式传 `repo_root`；仅调用报错才回退 Grep 并注明原因。
 
-### 2. 架构节点（轻量，不产 spec）
+## 2. 架构节点（轻量，不产 spec）
 
 - 已有定稿 spec / 需求文档 → Read 按它；没有 → 用 CRG 影响面 + 项目现有代码约定推方案。
 - 按加载表加载本栈架构节点 skill（如 `java:ddd-code-style`、`react:react-coding-method`）。
@@ -44,7 +48,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 只有涉接口契约或 DB 变更才落 `.claude/specs/<slug>/plan.md`；其余不落盘。
 - 方案阶段发现命中「新增契约 / 迁移 / 多模块」→ 停，建议 `/agile-dev:director`。
 
-### 3. 实现节点
+## 3. 实现节点
 
 - 按加载表加载本栈**核心必载** skill；未加载不开始写码。按需 skill 命中触发才加载，不一次性全载。
 - 分批编码：核心逻辑/修 bug 按 `tdd:tdd-method` test-first（红-绿-重构）；样式/胶水/CRUD 可 code-first 事后补测试。
@@ -57,7 +61,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
 - 临时实现/兼容绕行允许，但**不允许无账**：现场留 `DEBT-<域>-<序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还方案即建议/成功判据/回退/触发/承接 / 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
 
-### 4. 测试节点
+## 4. 测试节点
 
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动，先按 `autotest:playwright-ui-autotest` 的 `ui-case-design.md` §二 枚举交互面再落码（清单在会话内给，不产设计文档）；纯展示/文案/样式微调免。
@@ -66,33 +70,35 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - **UI 验证大结果落盘引用，不整段读入会话**：页面截图/DOM 快照/长日志存文件、会话只记结论与路径；同页多轮核对复用已有截图做对比，不反复重抓（反复抓取撑大上下文会挤占主任务进度，读不完还容易丢刚拿到的失败信息）。
 - 不改测试熟练度之外的东西：测试只覆盖本次改动，不顺手重构无关代码。
 
-### 5. 收尾（固定步骤，逐条做完才算交付）
+## 5. 收尾（固定步骤，逐条做完才算交付）
 
 > 中断例外：任务反复失败无进展、会话要断、或 guardian 失败循环提醒后决定收手——不硬凑交付，先按 [../references/handoff-template.md](../references/handoff-template.md) 六节模板写 HANDOFF（「已排除的假设」节必填）再结束。
 
-#### 5.1 文档同步（硬约束）
+### 5.1 文档同步（硬约束）
 
 - 改动使项目文档所述内容失效（接口契约 / 命令用法 / 配置项 / 架构约定 / README 使用说明）→ **同批更新对应文档**，文件引用用 markdown 相对链接（目标相对当前文档）；落点读项目根 `AGENTS.md`「目录结构」段「文档落点」约定，缺失时更新现有文档、不擅自新建目录。
 - 更新/新建的文档过正文可读性标准：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时跑 `nexusops-rules docs check`。
 - 需规 / story 与实现漂移属于需求变化，不在 quick 擅自改：如实列出并建议 `/agile-dev:director`；**不许只列漂移就交付**。
 - 无文档触达 → 显式记「无文档同步项」，不静默跳过。
 
-#### 5.2 决策与风险
+### 5.2 决策与风险
 
 - 自主决定逐条记（结论 + 一句理由 + 回退）；需用户拍板的（敏感 / 不可逆 / 方向性）汇总单列「待你确认」，**M>0 不宣称交付**。
 - 遗留风险逐条记（风险 + 影响 + 回退）；确认的技术债按第 3 节登记。
 
-#### 5.3 知识沉淀判断（固定步骤）
+### 5.3 知识沉淀判断（固定步骤）
 
 - 用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件 + 重复操作识别判定：有则落项目既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`），无则记「本轮无沉淀项」；skill 未装 / 加载被拒如实标待确认，不冒充已加载。
 - 项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有特化约定则从之（存在则读、缺失如实标「项目未 init，建议 /ainmm:initialize」、不阻塞）。
 
-#### 5.4 现场清理
+### 5.4 现场清理
 
 - 调试 / 试验废弃物（临时文件 / 开关 / 脚本）清点，列单征用户确认后清理；无废弃物显式记「无清理项」。
 - git worktree / 临时分支清点（`git worktree list`）：已合并或废弃的，确认无未提交改动后 `git worktree remove`；有未提交改动的等用户决定，不代删。
 
-#### 5.5 自检（逐条，任一不过即返工）
+## 5. 收尾（自检·审查·提交）
+
+### 5.5 自检（逐条，任一不过即返工）
 
 - 核心 skill 已实际加载，规范自查能指出出处（skill 名 + 条目）
 - 每批 Gate 证据齐全且写明作用域（受影响集与命中原因；全量须写触发条件），跳过单测的批次记 `SKIP(不适用: 无单测意义)` 并注明理由，没有把 SKIP 当 PASS
@@ -103,12 +109,12 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 文档同步已核对：改动触达的文档已更新，或已显式记「无文档同步项」
 - 决策与风险、知识沉淀、现场清理已做，未做不算交付
 
-#### 5.6 独立审查
+### 5.6 独立审查
 
 - 用 Agent 工具调 `agile-dev:code-reviewer`，传任务描述 + `git diff` + 改动清单 + 期望「分级结论（block / 建议 / nit）」。除非用户明说「1–3 个文件的琐碎改动不用审」，否则默认派——这是本链唯一保留的独立会话门，用来对抗自查的确认偏差。
 - code-reviewer 判 block → 返工，改完重跑 Gate 再送审；不提交。
 
-#### 5.7 提交与汇总
+### 5.7 提交与汇总
 
 - PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
 - **汇总前先重验事实**：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致；确认不了的删掉该项，不写「应该/大概」。

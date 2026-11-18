@@ -282,6 +282,12 @@ def prose_metrics(text: str) -> dict[str, object]:
     long_sections: list[tuple[int, int, int]] = []
     total_lines = len(text.splitlines())
     boundaries = [(line, level) for line, level, _title in headings] + [(total_lines + 1, 0)]
+    owners: list[int] = []
+    cursor = -1
+    for block_line, _size in blocks:
+        while cursor + 1 < len(headings) and headings[cursor + 1][0] < block_line:
+            cursor += 1
+        owners.append(cursor)
     for index, (line_no, level, _title) in enumerate(headings):
         if level not in (2, 3):
             continue
@@ -289,9 +295,10 @@ def prose_metrics(text: str) -> dict[str, object]:
             (line for line, lv in boundaries[index + 1 :] if lv and lv <= level),
             boundaries[-1][0],
         )
-        blocks_in_section = sum(1 for start, _size in blocks if line_no < start < end_line)
-        if blocks_in_section > PROSE_SECTION_BLOCKS or end_line - line_no > PROSE_SECTION_LINES:
-            long_sections.append((line_no, blocks_in_section, end_line - line_no))
+        has_children = any(lv > level for line, lv in boundaries[index + 1 :] if line_no < line < end_line)
+        direct_blocks = sum(1 for owner in owners if owner == index)
+        if direct_blocks > PROSE_SECTION_BLOCKS or (not has_children and end_line - line_no > PROSE_SECTION_LINES):
+            long_sections.append((line_no, direct_blocks, end_line - line_no))
     return {
         "long_blocks": [{"line": line, "chars": size} for line, size in long_blocks],
         "max_block_chars": max((size for _line, size in blocks), default=0),

@@ -31,14 +31,14 @@
 
 ## 三、输出与错误契约
 
-### 成功输出
+## 成功输出
 
 - 正常数据只写 **stdout**。
 - `json`：`JSON.stringify(data, null, 2)`，无 banner、无颜色、无提示。
 - `text`：人类可读表格/列表；CJK 宽度用 `string-width` 对齐。
 - `markdown`：markdown 表格；单元格转义 `\` 和 `|`。
 
-### 错误输出
+## 错误输出
 
 - 只写 **stderr**。
 - JSON 格式：
@@ -50,7 +50,7 @@
 - text 格式：`Error: <message>` + 可选 `Suggestion: <suggestion>`。
 - 不打印 Node 堆栈、内部 sentinel、第三方库原始错误（除非 `--debug` 显式开启）。
 
-### 退出码
+## 退出码
 
 | 码 | 含义 | 例子 |
 | --- | --- | --- |
@@ -58,7 +58,7 @@
 | `1` | 用户错误 | 组件不存在、非法参数、版本不支持 |
 | `2` | 系统错误 | 数据文件损坏、文件读取失败 |
 
-### 错误码
+## 错误码
 
 集中常量管理，至少覆盖：
 
@@ -66,7 +66,7 @@
 
 错误信息三要素：**发生了什么、为什么、下一步做什么**。没有建议的错误等于把问题丢回给 agent。
 
-### 模糊匹配
+## 模糊匹配
 
 组件名找不到时：
 
@@ -79,38 +79,38 @@
 
 ## 四、知识查询命令
 
-### `list`
+## `list`
 
 输出所有组件 + 分类 + 一句话描述 + `since`。支持 `--version`。JSON 数组，按分类/名称稳定排序。
 
-### `info <Component>`
+## `info <Component>`
 
 - 默认精简：`name`、`description`、`props[{name,type,default}]`、`subComponentProps`。
 - `--detail` 追加：`whenToUse`、`props[].description/since/deprecated/required`、`methods`、`related`、`faq`。
 - 输出 `htmlElement`（组件底层 DOM 元素）如果可推导——agent 据此知道能传哪些原生属性。
 - 公共 props（`className`/`style` 等）单独成组，不要混进组件专属 props。
 
-### `doc <Component>`
+## `doc <Component>`
 
 返回完整 markdown；JSON 形态 `{ name, doc }`。`--lang zh` 返回中文文档。文档不存在时 `DOC_NOT_AVAILABLE`，建议先用 `info`。
 
-### `demo <Component> [name]`
+## `demo <Component> [name]`
 
 - 不带 name：列出示例（name/title/description），不含代码。
 - 带 name：返回该示例代码。
 - 示例不存在：`DEMO_NOT_FOUND`，建议先不带 name 列出。
 
-### `token [component]`
+## `token [component]`
 
 - 不带 component：全局 token。
 - 带 component：组件级 token。
 - 版本不支持 token：`UNSUPPORTED_VERSION_FEATURE`，说明从哪个版本开始支持。
 
-### `semantic <Component>`
+## `semantic <Component>`
 
 返回语义槽 key + 描述。组件没有语义槽：返回空数组 + 说明，不报错。
 
-### `changelog [version] [component]`
+## `changelog [version] [component]`
 
 - 单版本：该版本变更。
 - 区间：`5.21.0..5.24.0`，两端包含。
@@ -119,7 +119,7 @@
 
 ## 五、项目分析命令
 
-### `usage [dir]`
+## `usage [dir]`
 
 AST 扫描（不要正则）：
 
@@ -145,7 +145,7 @@ AST 扫描（不要正则）：
 
 跳过 `node_modules`、`dist`、`build`、`.git`、`.next`、构建临时目录。
 
-### `lint [file/dir]`
+## `lint [file/dir]`
 
 规则分类：
 
@@ -176,7 +176,7 @@ AST 扫描（不要正则）：
 
 解析失败的文件不能静默丢；`partial: true` 提醒 agent 结果不完整。
 
-### `doctor`
+## `doctor`
 
 按固定顺序跑项目级检查，每项 `{ name, status: pass|warn|fail, severity?, message, suggestion? }`，最后给 `{ pass, warn, fail }` 汇总。
 
@@ -193,11 +193,11 @@ AST 扫描（不要正则）：
 
 检查要 fail-open：无法识别的版本范围不要误报；没有安装的生态包跳过。
 
-### `env`
+## `env`
 
 采集环境快照：OS、Node、包管理器、registry、浏览器、核心依赖、生态包、构建工具。JSON 给 agent；text 给人贴 issue。
 
-### `migrate <from> <to>`
+## `migrate <from> <to>`
 
 - 从 changelog + 快照 diff 生成迁移清单。
 - `--component <Name>` 只迁移一个组件。
@@ -206,13 +206,13 @@ AST 扫描（不要正则）：
 
 ## 六、生命周期命令
 
-### `upgrade`
+## `upgrade`
 
 - 从当前可执行文件路径推断包管理器（npm/pnpm/yarn/bun 等）。
 - 执行对应全局升级命令；失败给手动命令，不静默。
 - `PM_NOT_FOUND` / `UPGRADE_FAILED` / `VERSION_UNCHANGED` 分别处理。
 
-### `bug` / `bug-cli`
+## `bug` / `bug-cli`
 
 - 先预览（可复制/可读），用户确认后再 `--submit`。
 - `gh` 不存在时给出安装链接或预填 URL。

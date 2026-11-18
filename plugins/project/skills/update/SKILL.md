@@ -8,16 +8,24 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 > 基准与 project:new 同源：插件级 [references/](../../references/) 七份标准（java / python / react / vue / vanilla / autotest / images）——**new 正向对表落盘，本 skill 反向对账补齐**，单一真相源。幂等：已是绿的项跳过，跑多次结果一致。
 > 场景：项目初始化时没按标准配齐（缺 allure/DB 驱动/faker 这类）、版本落后于基线、回头补某个部件。
 
-## 对账流程
+## 步骤 1：确认对账范围
 
-1. **确认对账范围**：问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
-2. **扫现状**：逐部件读项目实际配置。
+问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
+
+## 步骤 2：扫现状
+
+逐部件读项目实际配置。
+
    - 后端 Java：读 pom.xml（properties 版本 + 依赖 + 模块结构）。
    - 后端 Python：读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架。
    - 前端：读 package.json（依赖 + scripts + 配置文件存在性）。
    - autotest：读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架 + `config/settings.yaml` / `config/environments.yaml`（多环境）+ `utils/env_config.py` + `.env.example`。
    - 镜像：读 Dockerfile/docker-compose.yml/.env.example。
-3. **逐项对表**：注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
+
+## 步骤 3：逐项对表
+
+注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
+
    - lint 圈范围配置可跑 `nexusops-rules doctor lint`（CLI ≥ 1.1.0）拿机器清单（解析失败 / 非法条目 / 圈定路径不存在 → missing；pytest 栈未圈范围且项目有 .py → info 提示）。
    - 再拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff。
    - 逐项 diff 后产出对账报告：
@@ -30,26 +38,40 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
    **Python 工具链不设「保留偏离」**：poetry / pip / black / isort / flake8 → **必须迁移到 uv + ruff**（按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 执行，配置见 `references/pyproject-template.md`）。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
 
-4. **确认后补齐**：缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
+## 步骤 4：确认后补齐
+
+缺项按 reference 落（依赖 + 配置 + 骨架目录），逐项标注「补了什么、怎么验证」；补齐动存量文件前先读原文件，不盲覆盖项目已有内容（已有配置合并着加，不整体替换）。
    - **模板化项目（有 `.scaffold.json`）**：收录条目（Dockerfile / compose / deploy / autotest）先跑 `scaffold.py diff <item> --dir <项目根>` 看上游差异，确认后 `scaffold.py update <item> --dir <项目根>`——只覆盖 hash 未变的文件，项目改过的一律跳过并列出，不自动合并；项目骨架（`managed: false`）永远不重渲染。
      - `diff` 输出含模板版本（`recorded_version` → `source_version`），版本漂移写入对账报告。
      - `removed-upstream`（上游已删除的条目文件）只在不带 `--prune` 时保留，清理须确认文件未被项目改动。
    - 无 `.scaffold.json` 的存量项目走上面的逐项对账，不做模板 diff。
-5. **冒烟复验**：对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
-6. **质量度量 CLI 检查（必做，机器级）**：跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`。
+
+## 步骤 5：冒烟复验
+
+对齐 reference 各自的 Checklist 冒烟项——后端 Java `mvn compile`、后端 Python `uv sync` + `ruff check` + `mypy src` + `/health`、前端 `pnpm dev` / `pnpm test` 空跑、autotest 后端没起时 SKIPPED 全绿、镜像 compose 起 health 200。补齐后必须复验，不只改文件。
+
+## 步骤 6：质量度量 CLI 检查
+
+必做，机器级。跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`。
+
    - `[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续对账。
    - 三库是质量硬门必需依赖，不降级、不跳过。已装齐则跳过（幂等）。
-7. **lint 圈范围对账（条件步，机器级）**：项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 按栈圈定生效目录（旧 `.claude/nexusops-rules.yaml` 迁移期兼容）。
+## 步骤 7：lint 圈范围对账（条件步，机器级）
+
+项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 按栈圈定生效目录（旧 `.claude/nexusops-rules.yaml` 迁移期兼容）。
    - pytest 栈必圈：接口测试专项，不圈则全仓 .py 进检查面；条目相对 `project.yaml` 所在目录即项目根解析、前缀包含判定，findUp 最近配置优先。
    - 其余栈按工程布局按需；语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。
    - 补齐后跑 `nexusops-rules doctor lint` 复验 missing 清零（CLI ≥ 1.1.0）；项目不接 lint 或无对应栈源码可跳过（幂等）。
-8. **报告**：对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
+
+## 步骤 8：报告
+
+对账结果（绿/缺/漂/按需四类计数）+ 补齐清单（文件:行 + 内容）+ 保留偏离清单（用户确认的，含理由 + **owner + 复评期限**，无期限不得保留）+ 冒烟证据 + 每项补齐**附一行「如何回退」**。
 
 ## 版本基线迁移矩阵
 
 基线真相源是同目录 [references/](../../references/)（new 与 update 共用）。版本漂移按下列目标迁移，**每项迁移单独提交，不与业务改动混在一起**：
 
-### Python（references/python.md）
+## 迁移：Python（references/python.md）
 
 - **Python 3.12 → 3.13**：`requires-python = ">=3.13"` + `ruff target-version = "py313"` + `mypy python_version = "3.13"` 三处同改；`.python-version` 写 `3.13`；Dockerfile 两阶段 `python:3.13-slim`；`uv lock` 重算。
 - **工具链**：ruff `0.17.4`（pre-commit rev 同步）、pre-commit-hooks `v6.0.0`、mypy `2.4.1`、uv `0.13.7`。
@@ -57,7 +79,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **注释门（必补）**：ruff `D` 未开 → 按 `python:python-quality-gates` 第三节补 `select = ["D"]` + `convention = "google"` + 中文 ignore（`D400` / `D415` / `D105` / `D107` / `RUF001-003`）+ `__init__.py` 豁免 `D104`；补齐后 `uv run ruff check .` 零错。
 - **冒烟**：`uv sync --frozen` → `ruff format --check .` → `ruff check .` → `mypy src` → `pytest`。
 
-### Java（references/java.md）
+## 迁移：Java（references/java.md）
 
 - **JDK 17/21 → 25**：根 pom `<java.version>25</java.version>`、maven-compiler `release` 25、CI 镜像、运行时 `eclipse-temurin:25-jre(-alpine)` 同步。
 - **Boot 3.x / 4.0 → 4.1.2**（starter-parent）。Boot 4 是跨代升级，按下列顺序逐项迁移，每项单独验证：
@@ -74,7 +96,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
   - **配置存在但与插件基线不一致**（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖（配置是拷贝件，禁手改 XML）；补齐后 `mvn validate` 零违规。
 - **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
 
-### 前端（references/react.md / vue.md / vanilla.md）
+## 迁移：前端（references/react.md / vue.md / vanilla.md）
 
 - **Node 20 → 24**：`engines.node >= 24`、CI/builder `node:24-alpine`、pnpm `12`。
 - **构建/语言**：Vite `8`（React 用 `@vitejs/plugin-react` 6，Vue 用 `@vitejs/plugin-vue` 6）、TypeScript `6`、ESLint `10` + `@eslint/js` 10 + typescript-eslint `8.72`。
@@ -83,12 +105,12 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **注释门（必补）**：缺 `eslint-plugin-jsdoc` → 按 `references/react.md` / `vue.md` / `vanilla.md` 补依赖 **65.4.4** + flat `flat/recommended-typescript` + `require-jsdoc` / `require-param` / `require-returns` 规则；补齐后 `pnpm lint` 零错。
 - **冒烟**：`pnpm install` → `pnpm type-check` → `pnpm lint` → `pnpm test` 空跑 → `pnpm build`。
 
-### autotest（references/autotest.md）
+## 迁移：autotest（references/autotest.md）
 
 - pytest `9.2`、pytest-bdd `9.0`、pytest-check `2.10`、allure-pytest `2.16`、faker `40`、requests `2.34`、ruff `0.17.4`、pre-commit `4.x`；Python 版本与工具链同上（3.13）。
 - **冒烟**：`uv sync --frozen` → `ruff check .` → `pytest --collect-only` → 后端未起时 SKIPPED 全绿。
 
-### 镜像与部署（references/images.md + `devops:docker`）
+## 迁移：镜像与部署（references/images.md + `devops:docker`）
 
 - **运行镜像**：`eclipse-temurin:25-jre(-alpine)`、`node:24-alpine`、`postgres:18-alpine`、`mysql:8.4`、`redis:8-alpine`。
 - **一处不能漏**：Dockerfile 的 `FROM` / `ARG *_IMAGE` 默认值、compose 的 `image:`、`.env.example`、部署脚本的镜像默认值——四处一起改，只改一处会拉出混搭版本。

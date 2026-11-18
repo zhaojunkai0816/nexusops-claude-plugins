@@ -49,7 +49,7 @@ function extractProps(sourceDir: string, componentDir: string, componentName: st
 
 ## 三、props 抽取
 
-### 来源选择
+## 来源选择
 
 | 来源 | 何时用 | 优点 | 风险 |
 | --- | --- | --- | --- |
@@ -59,7 +59,7 @@ function extractProps(sourceDir: string, componentDir: string, componentName: st
 
 TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown 表为主。
 
-### markdown 表解析
+## markdown 表解析
 
 1. 定位 `## API`，一直到终止章节（`Design Token` / `FAQ` / `Note` / `Examples` / `When To Use` / `Best Practices` / `Semantic DOM`）之前。
 2. 按 `##` 切块，再按 `###` 切小节；无 `###` 的内容归属当前 `##`。
@@ -74,7 +74,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 6. 名称列处理 `~~name~~` → `deprecated: true`（括号里若有版本号可记为废弃版本）。
 7. 版本列非空 → `since`；默认值空 → `"-"`。
 
-### 主组件 vs 子组件
+## 主组件 vs 子组件
 
 `###` 小节标签可能是：
 
@@ -83,7 +83,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 判定顺序：精确匹配 → 去后缀（props/api/options/config/ref/methods/types）后匹配 → 前缀匹配（≥4 字符）→ 单复数 → 斜杠首段 → `common API`。不匹配的归入 `subComponentProps`，键为 `Parent.Label`（标签已含点则原样）。
 
-### 常见坑
+## 常见坑
 
 - 转义竖线：`` `primary` \| `dashed` `` 是联合类型，不是列分隔。
 - HTML 实体：老文档里的 `&lt;T&gt;`、`&amp;`。
@@ -94,12 +94,12 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 ## 四、示例抽取
 
-### 来源
+## 来源
 
 - 示例目录：`demo/*.tsx` + 同名 `.md`（`## zh-CN` / `## en-US` 分段）。
 - Storybook：CSF stories（`export const Basic = {...}`）和 `argTypes`。
 
-### 规则
+## 规则
 
 1. 只收被组件文档引用的示例（如 `<code src="./demo/basic.tsx">Basic</code>`）；未被引用的内部示例跳过。
 2. 跳过 debug 示例（文档标记 `debug` 属性）。

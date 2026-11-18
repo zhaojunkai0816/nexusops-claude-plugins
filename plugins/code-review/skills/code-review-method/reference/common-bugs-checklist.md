@@ -4,7 +4,8 @@
 
 ## 通用
 
-**逻辑**：
+### 逻辑
+
 - [ ] 循环边界差一（off-by-one）：`<=` vs `<`、首末元素特殊处理漏了
 - [ ] 布尔逻辑写反（De Morgan）：`!a && !b` 与 `!(a || b)` 手推一遍再报
 - [ ] 比较符误用：赋值当判断（`=` vs `==`）、JS 宽松比较（`==` vs `===`）
@@ -12,13 +13,17 @@
 - [ ] 浮点直接比较相等（用容差，或换整数最小单位）
 - [ ] check-then-act 非原子（详见 [code-quality-universal.md](code-quality-universal.md) TOCTOU 节）
 
-**错误处理**：
+### 错误处理
+
 - [ ] 空 catch 吞异常（连日志都没有）
 - [ ] 泛 `catch (Exception)` 掩盖具体错误类型
 - [ ] 错误不向上传播——吞掉继续跑，脏状态向下游扩散
 - [ ] 有资源分配无 finally / RAII / `with` 清理
 
-**资源生命周期**（代码示例见 performance 内存节）：
+### 资源生命周期
+
+代码示例见 performance 内存节。
+
 - [ ] 文件句柄 / DB 连接 / HTTP 连接未关闭
 - [ ] 事件监听器、定时器、订阅在生命周期结束时未移除
 
@@ -53,7 +58,8 @@
 - [ ] Suspense 缺 Error Boundary 包裹
 - [ ] `use()` 每次渲染接收新 Promise
 
-**TanStack Query v5**：
+## TanStack Query v5
+
 - [ ] `queryKey` 缺影响数据的参数
 - [ ] 默认 `staleTime: 0` 导致过量重取
 - [ ] `useSuspenseQuery` 配 `enabled`（不支持）
@@ -88,30 +94,35 @@
 
 ## Rust
 
-**所有权与借用**：
+### 所有权与借用
+
 - [ ] 为绕借用检查的冗余 `clone()`
 - [ ] 单一所有者够用却上 `Arc<Mutex<T>>`
 - [ ] 结构体存借用而拥有数据更简单
 - [ ] 冗余 `RefCell`（该编译期检查的用运行时检查）
 
-**unsafe**：
+### unsafe
+
 - [ ] `unsafe` 块没有 `SAFETY:` 注释说明不变量
 - [ ] `unsafe fn` 缺 `# Safety` 文档
 - [ ] unsafe 不变量被拆到多个模块
 
-**async 与并发**：
+### async 与并发
+
 - [ ] async 上下文里阻塞调用（`std::fs`、`std::thread::sleep`）
 - [ ] `std::sync::Mutex` 跨 `.await` 持有
 - [ ] spawn 的 task 缺 `'static` 约束
 - [ ] Future 被 drop 未 await（工作静默丢失）
 
-**错误处理**：
+### 错误处理
+
 - [ ] 生产代码 `unwrap()` / `expect()`
 - [ ] 库用 `anyhow` 而非 `thiserror`（调用方无法按类型匹配）
 - [ ] `map_err(|_| ...)` 吞掉错误上下文
 - [ ] 忽略 `must_use` 返回值
 
-**性能**：
+### 性能
+
 - [ ] 冗余 `.collect()`（该用惰性迭代器）
 - [ ] 循环拼接字符串没 `with_capacity`
 - [ ] `Box<dyn Trait>` 而 `impl Trait` 就够
@@ -164,7 +175,8 @@
 
 ## C / C++
 
-**C**：
+### C
+
 - [ ] 指针 / 缓冲区越界
 - [ ] 未定义行为（use-after-free、double-free、空指针解引用）
 - [ ] 分配后未检查 `malloc` 返回 `NULL`
@@ -172,7 +184,8 @@
 - [ ] 资源泄漏（缺 `free` / `fclose`）
 - [ ] 文件内私有函数 / 变量缺 `static`
 
-**C++**：
+### C++
+
 - [ ] 资源无 RAII 包装
 - [ ] 违反 Rule of 0/3/5（析构、拷贝、移动）
 - [ ] 缺 `noexcept` 导致异常安全问题

@@ -4,7 +4,7 @@
 
 secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:security-developer）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-method 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
 
-## 组件
+## skills：防御与反调试
 
 - `skills/secure-coding-method/`（`user-invocable: false`，写敏感代码时 Claude 自动加载）
   - **SKILL.md**：核心纪律（不信任输入/默认拒绝/最小权限/不泄漏/纵深防御）+ 攻击面索引 + CSRF 五路防御 + 验证清单
@@ -15,6 +15,9 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
   - `references/detectors.md`：8 种 DevTools 探测器（console 序列化劫持三变体/DefineId/窗口尺寸/无限 debugger/Performance/DebugLib）原理 + 实现 + 误报面 + 组合选型基线
   - `references/punishment-design.md`：惩罚渐进阶梯（L1 静默→L4 会话标记）+ 误伤控制（灰度/冷却/白名单/恢复路径）+ 后端联动
   - `references/defense-architecture.md`：六层反爬架构（前端只是第一层，动态 token/混淆/指纹/验证码/通信编码在后端）+ 攻击面认知 + 落地顺序
+
+## skills：渗透与红队
+
 - `skills/pentest-method/`（`user-invocable: false`，渗透任务时 Claude 自动加载；**仅限已获书面授权的目标**）
   - **SKILL.md**：纯方法论——授权三要素门槛（授权/scope/ROE，P0 缺一停工）+ 技术面索引（参考模型，非执行门控）+ 最小影响纪律 + 证据纪律（observed/derived/inferred/claimed）+ 报告前验证清单；不定义演练流程
   - `references/recon-and-enumeration.md`：被动侦察（证书透明度/注册主体反查/dorking/泄漏扫描/指纹）与主动枚举（端口/子域/目录/JS 挖接口/OpenAPI）手法与工具基线
@@ -27,13 +30,25 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
   - **SKILL.md**：全链路红队化渗透演练的**固定流程**——授权闸门 → 预检 → 工作区/目标达成表 → 外网侦察 → 漏洞发现 → 受控利用 → 隧道/访问 → 内网渗透 → 证据核对 → 报告/清理；阶段门控与 skipped 语义
   - `references/engagement-workspace.md`：工作区目录 + `SCOPE.md` / `EVIDENCE.md` / `UNKNOWNS.md` / `ACCESS.md` / `STATUS.md` 模板与证据升级规则
   - `references/objectives.md`：轻量「演练目标/达成判据/权重（可选）/状态/证据」表；self-only / self-created 不算战果
+
+## commands
+
 - `commands/pentest.md`：`/security:pentest` 手动入口——主会话当演练指挥，按 red-pentest 固定流程派 `security:pentester` 分阶段执行，核对证据台账后出报告
 - `commands/audit.md`：`/security:audit` 手动入口——主会话当审查负责人，派只读 `security:auditor` 做项目静态安全审查（攻击面/认证/输入输出/上传/配置/依赖/CI），可选跑 gitleaks/semgrep/trivy，产出分级发现与覆盖声明
+
+## scripts
+
 - `scripts/pentest-preflight.mjs`：核心工具链与阶段能力预检（核心缺失 exit 2；不代装、不联网）
 - `scripts/evidence-summary.mjs`：证据台账核对（统计 observed/derived/inferred/claimed、校验原始引用；`--strict` 拦截未核实 claimed）
+
+## agents
+
 - `agents/pentester.md`：授权渗透/红队演练执行 agent（`@security:pentester` 独立可调）——按阶段执行侦察、漏洞验证、受控利用、隧道/访问、内网渗透，产出 evidence 与报告
 - `agents/verifier.md`：高频例行安全核验 agent（`@security:verifier` 独立可调）——安全验收、安全 AC 核对、越权抽查、修复后回归、漏扫甄别；只做验证性动作，不做攻击性渗透
 - `agents/auditor.md`：项目安全审查 agent（`@security:auditor` 独立可调，只读）——静态攻击面盘点、逐面取证、依赖/配置/CI 审查，产出带 file:line 的分级发现与覆盖声明；不攻击、不改码
+
+## hooks
+
 - `hooks/`：**Git 门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——Node 适配器调 **`nexusops-rules` CLI**，按域分两次调用：
   - ①凭据 `commit [--push] --only security-credential-`（`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交；`security-credential-*` 确定性高危模式 + 占位符豁免 + 项目级 `commit.credentials.allow_paths` 文件豁免，豁免命中在 stderr 输出审计行）。
   - ②推送策略 `push --command "<git push …>"`（`push-protected-branch` 禁止直接推送受保护分支，默认 `master`/`main`，项目级 `push.protected_branches` 覆盖）。

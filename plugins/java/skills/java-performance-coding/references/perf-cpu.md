@@ -1,9 +1,13 @@
 # 性能编码纪律 · 计算与执行路径（perf-cpu）
 
 > java-performance-coding skill 的 reference：热点路径上「每条指令更省」的 14 条，每条 ❌ → ✅ → 为什么。
-> 关联：对象 / 内存维度见 [perf-memory.md](perf-memory.md)；数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)；异常体系规范见 `java:java-error-handling`；日志规范见 `java:java-logging`。
+> 关联：
+> - 对象 / 内存维度见 [perf-memory.md](perf-memory.md)
+> - 数据结构 / 接口形态见 [perf-structure.md](perf-structure.md)
+> - 异常体系规范见 `java:java-error-handling`
+> - 日志规范见 `java:java-logging`
 
-## 条目
+## 类型与字符串处理
 
 ### P01 减少数据类型转换
 - ❌ 方法参数 `String orderId`，体内 `Long.parseLong` 用了两次、出口又 `String.valueOf` 转回去；`Integer` 参数与 `Long` 字段来回赋值
@@ -14,6 +18,8 @@
 - ❌ `for (...) { result += item.getName(); }` / `result = result + item;`
 - ✅ 循环外 `StringBuilder sb = new StringBuilder(预估容量);` 循环内 `sb.append(...)`
 - **为什么**：`+=` 每轮 new 一个新 StringBuilder + 全量数组拷贝，n 轮是 O(n²) 字符拷贝；编译期常量拼接（`"a" + "b"`）编译器会合并，**变量**循环拼接才是坑。日志拼接同族，是 lint J06 红线 / J18 提醒。
+
+## 条件与遍历结构
 
 ### P05 多条件拆分快速失败
 - ❌ 一个 `if` 塞 8 个 `&&` 条件，全算完才返回错误
@@ -30,6 +36,8 @@
 - ✅ 热点循环用普通 `for`；Stream 留给低频路径 / 复杂管道；parallelStream 只在大数据量 + CPU 密集 + 无序容忍时用
 - **为什么**：Stream 每级管道是 lambda 实例 + 间接调用；parallelStream 的 ForkJoinPool 任务切分调度在小数据量上远贵于计算本身。可读性收益在非热点兑现，热点让路给 for。
 
+## 解析与格式化
+
 ### P08 减少字符串分割解析
 - ❌ 每次请求 `config.split(",")` / `route.split("\\|")` 现场解析
 - ✅ 配置 / 路由表启动（或首次）解析一次存 `List` / `Map` / `Set` 结构，运行时查结构
@@ -39,6 +47,8 @@
 - ❌ 方法内 `new SimpleDateFormat("yyyy-MM-dd").parse(s)`（还线程不安全）；每次 `DateTimeFormatter.ofPattern(...)`
 - ✅ `private static final DateTimeFormatter F = DateTimeFormatter.ofPattern("yyyy-MM-dd");`（线程安全可静态）；能传 `LocalDateTime` / 时间戳就别传字符串
 - **为什么**：格式器构建贵；`SimpleDateFormat` 复用为字段还藏并发解析错值 bug；字符串日期本身就是 P01 的转换税。lint J17 提醒。
+
+## 异常与循环热点
 
 ### P10 异常只用于异常
 - ❌ 校验失败靠 `try { parse } catch (NumberFormatException)` 控制流程；循环里高频抛 / 接业务异常
@@ -54,6 +64,8 @@
 - ❌ QPS 峰值路径每次 `throw new BizException("参数错误")`（每次 fillInStackTrace）
 - ✅ 消息固定的拦截类异常提 `static final` 实例复用（无状态）；带上下文的根因异常不在此列
 - **为什么**：同 P10 构造贵；业务拦截异常堆栈无诊断价值，复用无损。边界：需要定位根因的异常仍要现抛现抓，复用只给「必然被全局处理器转成固定文案」的拦截类——异常体系见 `java:java-error-handling`。
+
+## 日志与底层运算
 
 ### P30 预期内失败不打全堆栈
 - ❌ 高频 catch 里 `log.error("参数校验未过", e)` 每条带全堆栈

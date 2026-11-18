@@ -68,6 +68,8 @@ color: green
    - 纯配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例。
 4. **条件 Gate**：改模型必跑 `uv run alembic check`；改依赖必跑 `uv lock --check && uv run pip-audit && uv run deptry .`；项目有分层契约必跑 `uv run lint-imports`。
 5. **踩坑即时返工**：对照 `python:python-coding-method` 的陷阱清单与项目 known-bad-patterns 后端条，发现踩坑即返工。
+## 产出前自查门
+
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（python:python-coding-method + python:python-quality-gates），未加载不写码
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认

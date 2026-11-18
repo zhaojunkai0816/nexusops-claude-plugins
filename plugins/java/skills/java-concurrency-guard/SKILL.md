@@ -12,7 +12,12 @@ paths:
 
 > **基建类名约定**：下文 `@DistributedLock`/`@Idempotent`/`@RateLimit`/`@CircuitBreaker`/`LockOperator`/`IdempotentTokenStore` 等为团队 base 库的注解/类名，其他项目按等价基建替换——agent 运行时 Grep 项目现有防护注解确认；没有等价基建时按 [`references/guard-templates.md`](references/guard-templates.md) 模板自建（装配侧见 `java:java-autoconfigure`）。
 
-> 关联：拦截后的错误响应见 `java:java-error-handling`（200+业务码）；DB 层乐观锁 `@Version` 见 `java:mybatis`（最后兜底防线）；RBucket mock 泛型坑见 java-coding-style 的 references/java-pitfalls；装配写法见 `java:java-autoconfigure`；Redis 当缓存用（与锁的 Redisson 并存各自连接）的规范见 `java:redis-cache`。
+> 关联：
+> - 拦截后的错误响应见 `java:java-error-handling`（200+业务码）
+> - DB 层乐观锁 `@Version` 见 `java:mybatis`（最后兜底防线）
+> - RBucket mock 泛型坑见 java-coding-style 的 references/java-pitfalls
+> - 装配写法见 `java:java-autoconfigure`
+> - Redis 当缓存用（与锁的 Redisson 并存各自连接）的规范见 `java:redis-cache`
 
 ## 一、选型决策（核心：四件套各防什么，不可互替）
 

@@ -44,9 +44,13 @@ Agent 官方参数见 JaCoCo 文档；常用键 `destfile` / `output`（`file`�
 
 ## 档 1 — 单元测试（Maven Surefire）
 
-**目标**：`mvn test` 过程中插桩，得到模块 `target/jacoco.exec`（或约定路径）与 `target/site/jacoco/`。
+### 目标
 
-**接入**：父 POM（或共享 BOM 父工程）配置 `jacoco-maven-plugin`：`prepare-agent`（绑定 test）+ `report`。子模块继承即可。
+`mvn test` 过程中插桩，得到模块 `target/jacoco.exec`（或约定路径）与 `target/site/jacoco/`。
+
+### 接入
+
+父 POM（或共享 BOM 父工程）配置 `jacoco-maven-plugin`：`prepare-agent`（绑定 test）+ `report`。子模块继承即可。
 
 ```bash
 mvn -f <root-or-module>/pom.xml test
@@ -56,13 +60,17 @@ open <module>/target/site/jacoco/index.html
 cat <module>/target/site/jacoco/jacoco.csv
 ```
 
-**多模块**：需要统一 `.exec` 时，用插件 `merge`（或项目已有的 merge 模块）合成一份；`classfiles` 指向各业务模块 `target/classes`（勿用 test-classes 冒充生产类）。
+### 多模块
+
+需要统一 `.exec` 时，用插件 `merge`（或项目已有的 merge 模块）合成一份；`classfiles` 指向各业务模块 `target/classes`（勿用 test-classes 冒充生产类）。
 
 ---
 
 ## 档 2 — 运行时测试（打正在跑的 JVM）
 
-**目标**：被测服务已启动并挂 agent；用接口/UI/脚本打流量后 **dump** 得到 `.exec`。
+### 目标
+
+被测服务已启动并挂 agent；用接口/UI/脚本打流量后 **dump** 得到 `.exec`。
 
 顺序：
 
@@ -82,7 +90,9 @@ cat <module>/target/site/jacoco/jacoco.csv
 
 ## 档 3 — jar 直接运行
 
-**目标**：`java -jar` 长驻进程可采集。
+### 目标
+
+`java -jar` 长驻进程可采集。
 
 ```bash
 java \
@@ -103,7 +113,9 @@ java \
 
 ## 档 4 — Docker 运行
 
-**目标**：容器内 JVM 挂 agent，宿主机或同网络侧 dump。
+### 目标
+
+容器内 JVM 挂 agent，宿主机或同网络侧 dump。
 
 做法（概念）：
 

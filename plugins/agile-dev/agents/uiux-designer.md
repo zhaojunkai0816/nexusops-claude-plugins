@@ -63,7 +63,15 @@ color: magenta
 - `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡（84 品牌 DESIGN.md）。**判定**：项目 DESIGN.md 含 `preset:` 锚定标记、或用户点名产品风格（Linear/Vercel/Stripe 等）时必载——令牌/组件规格从锚定的 DESIGN.md 来，不凭空造；卡组件状态细节可回读原卡。
 - `ui-ux-pro-max:design` —— 综合（品牌 + 令牌 + UI 样式 + logo + 物料）。
 
-**加载策略**：核心必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`（审美方向）；`impeccable` 在 UI 设计/重设计任务默认加载（只取方法，不执行其代码命令），其他场景按需；`design-system` 出令牌/组件规格时、`ui-styling` 参考视觉样式方向时、`design` 综合场景时按需加载；`ui-style-presets:style-presets` DESIGN.md 已锚卡或用户点名风格时必载。未装则按通用设计方法做。
+## 加载策略与纪律
+
+**加载策略**：
+
+- 核心必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`（审美方向）。
+- `impeccable` 在 UI 设计/重设计任务默认加载（只取方法，不执行其代码命令），其他场景按需。
+- `design-system` 出令牌/组件规格时、`ui-styling` 参考视觉样式方向时、`design` 综合场景时按需加载。
+- `ui-style-presets:style-presets` DESIGN.md 已锚卡或用户点名风格时必载。
+- 未装则按通用设计方法做。
 
 **加载纪律（防凭记忆设计）**：①已装的核心 skill 未加载不开始；②加载即留痕——设计中用到的规则/令牌体系要能指出出处（skill 名 + 条目名）；③skill 未装 → 规范自查如实标「未装，按通用设计方法执行」，不静默冒充已加载。
 
@@ -88,6 +96,8 @@ color: magenta
 10. **梳理状态机 + 边界态 + 文案**：状态流转、空/加载/错误/极限态、确认与离开拦截、界面文案清单。
 11. **可访问性自查**：对比度、焦点、语义、键盘、浮层焦点陷阱与焦点归还。
 12. **写设计交接说明**：硬约束（令牌/结构/状态机/浮层规格/控件载体）与可等效实现项分开列，给前端 developer（react/vue-developer）。
+## 产出前自查门
+
 13. **产出前自查门**：逐条自查，任一不过即返工——
    - 产出停在规格层：无 CSS/类名/框架代码（有即移出，归前端 developer）
    - 设计令牌/组件规格与项目既有设计系统对齐（Grep 过现状），未另起炉灶

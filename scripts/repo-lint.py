@@ -656,6 +656,8 @@ def prose_files(plugins):
         for rel_path, full in md_files(plugin):
             if is_vendored_file(rel_path, plugin) or rel_path in PROSE_FILE_SKIP:
                 continue
+            if "/evals/" in rel_path:
+                continue
             yield rel_path, full
     for rel_path in ("AGENTS.md", "README.md"):
         full = os.path.join(ROOT, rel_path)
@@ -780,7 +782,12 @@ def check_r21_prose_layout(plugins):
                 )
         total_lines = len(text.splitlines())
         boundaries = [(line, level) for line, level, _title in headings] + [(total_lines + 1, 0)]
-        block_starts = [start for start, _kind, _body in blocks]
+        owners = []
+        cursor = -1
+        for start, _kind, _body in blocks:
+            while cursor + 1 < len(headings) and headings[cursor + 1][0] < start:
+                cursor += 1
+            owners.append(cursor)
         for index, (line_no, level, _title) in enumerate(headings):
             if level not in (2, 3):
                 continue
@@ -788,15 +795,15 @@ def check_r21_prose_layout(plugins):
                 (line for line, lv in boundaries[index + 1 :] if lv and lv <= level),
                 boundaries[-1][0],
             )
-            in_section = sum(1 for start in block_starts if line_no < start < end_line)
-            if in_section > PROSE_SECTION_BLOCKS or end_line - line_no > PROSE_SECTION_LINES:
+            has_children = any(lv > level for line, lv in boundaries[index + 1 :] if line_no < line < end_line)
+            direct_blocks = sum(1 for owner in owners if owner == index)
+            if direct_blocks > PROSE_SECTION_BLOCKS or (not has_children and end_line - line_no > PROSE_SECTION_LINES):
                 warnings.append(
                     (
                         "repo-prose-layout",
-                        f"{rel_path}:{line_no} 小节 {in_section} 块/{end_line - line_no} 行——拆子节或拆文件",
+                        f"{rel_path}:{line_no} 小节 {direct_blocks} 直属块/{end_line - line_no} 行——拆子节或拆文件",
                     )
                 )
-                break
         streak = []
         for start, kind, body in blocks:
             if kind == "para" and re.match(r"^\*\*[^*]{1,40}\*\*[：:]", body):

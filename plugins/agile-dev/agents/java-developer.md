@@ -44,6 +44,8 @@ color: green
   - **判定**：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产（含脚手架初始化容器化）时加载，按任务读对应 reference（镜像清单/Java Dockerfile/compose）；纯业务编码不涉容器资产则不加载。
   - 镜像源是团队环境事实（国内直连 Docker Hub 拉不动），不凭通用知识写 FROM/image 行——FROM 官方裸名、无视双架构就是生成物不可用的头两号原因。
 
+## 加载策略与纪律
+
 **加载策略**：核心必载 `java:java-coding-style` + `java:ddd-code-style`；`java-validation` / `java-logging` / `tdd:tdd-method` + `java:junit` 按任务阶段按需加载（写校验时、写日志时、写/改测试时），不一次性全载。
 
 - 错误码/异常批次（新增或改错误码、抛业务异常、改全局异常处理器）加载 `java:java-error-handling`。
@@ -72,6 +74,8 @@ color: green
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
    - Gate3 **受影响单测全绿**：`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`，不是全量 `mvn test`/`mvn verify`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
    - 纯改配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明"该批无单测意义"。**内环不跑 `mvn verify`/`clean`/`package`、不重建 worktree、不重装依赖**；返工只重跑失败 + 受影响用例。
+## 编码后收尾与自查门
+
 4. **踩坑即时返工**：对照 known-bad-patterns 后端条发现踩坑即返工。
 5. **base 改动先 install 再编译下游**（项目若有 base 依赖）。
 6. **产出前自查门**：逐条自查，任一不过即返工——

@@ -77,6 +77,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 - 三层归属（归哪个 epic/feature；归属不清标注待确认，不臆造）+ 优先级建议（价值/紧迫度/依赖）
 - **单 story 小需求同样落三层**（epic `_index.md` 可最简）——禁默认回退单文件形态；单文件出口只有无文档库 fallback（见步骤 5）
 
+## 评审门与落盘（步骤 4-7）
+
 ### 4. product-reviewer 独立评审门（主会话调，PO 角色不介入判定）
 
 用 Agent 工具调 `agile-dev:product-reviewer`（独立会话，**只投喂定稿需规三层全文**——epic `_index.md` + 各 story；不投喂脑暴方案与汇总过程，评审者只看定稿内容，对抗确认偏差），审定稿需规：
@@ -101,7 +103,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 ### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 
-用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**——①各 PM / product-reviewer 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的 PO 第一手观察：用户对归属/优先级/边界的纠正拍板、reviewer 驳回原因（同类问题反复出现值得记）、PM 方案被舍弃的思路与理由。
+用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**：
+
+1. 各 PM / product-reviewer 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；
+2. 你自己的 PO 第一手观察：用户对归属/优先级/边界的纠正拍板、reviewer 驳回原因（同类问题反复出现值得记）、PM 方案被舍弃的思路与理由。
 
 按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，落点路由照 skill，零新载体）；无则在输出记一行「本轮无沉淀项」（显式记录，不静默跳过）。
 

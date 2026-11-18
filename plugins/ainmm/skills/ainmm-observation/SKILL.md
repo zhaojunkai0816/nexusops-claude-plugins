@@ -136,17 +136,26 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 
 台账：`~/.claude/observation/events.log`，单文件多事件，行格式 `时间戳 | event | sid(8位) | cwd | 载荷...`。**台账比会话转录活得久**（转录默认 30 天清理、项目转录目录会消失）——所以快照/意图在采集时落全，历史追溯只依赖台账自身。
 
-**运维**：目录 700 / 文件 600；超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档，历史不丢；明细库 detail-<YYYYMM>.jsonl 天然按月分文件；开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）：
+**运维**：
 
+- 目录 700 / 文件 600。
+- 超 10MB 原子并入当月 `events-<YYYYMM>.log` 永久归档，历史不丢。
+- 明细库 detail-<YYYYMM>.jsonl 天然按月分文件。
+- 开关走 userConfig 面板（`AINMM_OBS_ENABLED`，mod 侧读 register options、settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`）。
 - `AINMM_OBS_ENABLED=false` 全局关。
 - `AINMM_OBS_FULL=false` 只关全记录明细库（退回纯聚合）。
 - `AINMM_OBS_TRACK_READS=false` 只关 Read 采集（PostToolUse(Read) 每次 Read 拉起 python 做路径过滤，异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标）。
 
 依赖 python3/python/py（解释器解析链，Windows 三者任一即可）。历史行（0.14 前旧格式 / 1.6 前无 mod 事件 / 1.48 前无 bash-post·tool-post·err·head）obs-report.py 自动容错，不进新指标分母。
 
-**已知局限（写进报告 §0）**：子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见；意图分桶是关键词近似，是候选信号不是结论；mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比；err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
+**已知局限（写进报告 §0）**：
 
-### 记录边界（1.48.0 全记录裁定，采集即责任）
+- 子代理内部 Skill/Read 是否触发 plugin hook 未经验证——agile-dev 编排靠主会话 agent 事件兜底可见。
+- 意图分桶是关键词近似，是候选信号不是结论。
+- mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比。
+- err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
+
+## 记录边界（1.48.0 全记录裁定，采集即责任）
 
 - **两层记录**：聚合台账 events.log（口径兼容历史报告）+ 全记录明细库 detail-<YYYYMM>.jsonl（prompt 明文 + 完整工具输入 + err 标记；工具响应只落 ≤2000 字截断摘录，不整份复制文件内容）。
 - **本地边界不变**：台账/明细库/报告都在 `~/.claude/` 下（目录 700/文件 600），**不进任何 git、不上传**。

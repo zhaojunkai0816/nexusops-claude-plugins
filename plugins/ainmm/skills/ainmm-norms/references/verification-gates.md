@@ -25,7 +25,8 @@
 
 脚本模板项目侧复制到 `scripts/` 并接入（前端 husky 挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`——追加一行转发、逻辑本体在版本化 scripts/，重克隆重接一次；check-ai-signature.sh 挂 commit-msg）。
 
-**①②由命令按版本化交付信号判定选装**（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`；**③ AI 署名门禁与版本无关，默认装**（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
+- **①② 选装判定**：由命令按版本化交付信号判定选装（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`。
+- **③ 默认装**：AI 署名门禁与版本无关（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
@@ -35,7 +36,11 @@
 
 ## Gate 1 - 编译 / 类型
 
-最低门槛：代码能编译通过、类型正确。**Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`；项目接入 Checkstyle 时 `validate` 阶段含注释门 C1–C10，违规即红）；**Python**：`ruff format --check .` + `ruff check .` + `mypy src`（strict）；**前端**：`tsc` 类型检查 + `eslint`。命令形态与通过标准见栈 Gate reference。
+最低门槛：代码能编译通过、类型正确。命令形态与通过标准见栈 Gate reference。
+
+- **Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`；项目接入 Checkstyle 时 `validate` 阶段含注释门 C1–C10，违规即红）。
+- **Python**：`ruff format --check .` + `ruff check .` + `mypy src`（strict）。
+- **前端**：`tsc` 类型检查 + `eslint`。
 
 ## Gate 2 — 架构 / 约束
 

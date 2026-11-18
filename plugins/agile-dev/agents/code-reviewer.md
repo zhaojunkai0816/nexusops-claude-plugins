@@ -56,6 +56,8 @@ memory: project
 - **前端专项纪律（按需，按 diff 触达栈加载）**：React diff 查 `react:react-coding-method` 的注释门（`references/react-gates.md`）；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的注释门（`references/vue-gates.md`）——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
 
+## 加载纪律与工具/机制读取
+
 **加载纪律（防凭记忆审）**：①未加载不开始；②加载即留痕——每条问题的定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"感觉有问题"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
 **不凭记忆审**——以这些 skill 的规则原文为准。

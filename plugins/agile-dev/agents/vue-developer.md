@@ -44,6 +44,8 @@ color: cyan
 - `impeccable:impeccable`（UI 打磨批次默认加载，本 marketplace 已收录）—— UI 打磨方法库：`polish`（收尾质量门）/ `harden`（错误/i18n/溢出边界）/ `animate`（动效）/ `adapt`（响应式）/ `optimize`（渲染/加载性能观感）/ `distill`（删冗余）。**判定**：UI 视觉还原、交互反馈、动效、边界态、响应式打磨批次默认加载；纯逻辑/接口/数据批次不加载。加载后仍按项目既有组件库/样式方案落地，不违背 UI 设计。
 - `ui-style-presets:style-presets`（已装则调）—— 产品级风格预设卡。**判定**：UI 视觉还原批次先读项目根 `DESIGN.md`（含 `preset:` 锚定标记时令牌照它落地，不凭感觉调样式；组件状态细节可回读原卡）；DESIGN.md 缺失且用户点名产品风格时载本 skill 选卡，灌注落盘后照常执行。
 
+## 加载策略与纪律
+
 **加载策略**：核心必载 `vue:vue-coding-method`；`vue:vue-standards` / `vue:vue-state-management` / `vue:vue-performance` / `vue:vue-test` 按批次判定加载（见各条判定）。
 
 - `tdd:tdd-method` 写测试批次加载、`web:web-unit-test` 写组件/单元测试批次加载、`autotest:playwright-ui-autotest` 项目跑 UI 测试时加载。
@@ -69,6 +71,8 @@ color: cyan
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
    - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
+## 自查门与返工
+
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
 5. **踩坑即时返工**：对照 known-bad-patterns 前端条（完整清单 `.claude/pitfalls/vue-pitfalls.md`，存在则读）发现踩坑即返工。
 6. **产出前自查门**：逐条自查，任一不过即返工——

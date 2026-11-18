@@ -21,7 +21,7 @@ paths:
 
 ## 决策骨架（六节速览——细节以上表 references 为准）
 
-### 一、AO 四层落地
+## 一、AO 四层落地
 
 一次请求生命周期：`Test → Service → AO → APIClient → ApiResult`，跨步骤状态走 `TestContext`。
 
@@ -34,7 +34,7 @@ paths:
 
 依赖单向：Service → AO → APIClient。
 
-### 二、两层断言纪律
+## 二、两层断言纪律
 
 | 类别 | 函数族 | 行为 | 用在哪 |
 | --- | --- | --- | --- |
@@ -50,17 +50,17 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - 纯逻辑自检（如数据目录长度）保留时须在该行或紧邻上一行注释「纯逻辑自检」。
 - 验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0（`unit_tests/` 与 `conftest.py` 除外；Hook P13 红线会拦截反馈）。
 
-### 三、Allure 分层标签（团队强制）
+## 三、Allure 分层标签（团队强制）
 
 - API 测试：`Epic` + `Feature` + `Story`（取自 requirements 同名）；单测：`suite` + `sub_suite`，**禁混用**。
 - Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。lint P01（ERROR 档）按层校验：API 测试 title/severity/id 全查，单测只查 title。
 
-### 四、DB 只读断言（若项目接了 DB）
+## 四、DB 只读断言（若项目接了 DB）
 
 - 只在 API 不可信/不可见时用（软删除、审计字段、状态、关联表、计数）。
 - 只读红线：不写、不替代 API 做数据准备。
 
-### 五、用例设计（双入口，AC 是验收真相源）
+## 五、用例设计（双入口，AC 是验收真相源）
 
 - 按业务场景（非接口动作）组织；正向 / 负向 / 批量 / 边界 四类。
 - **需求侧**（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补；用例名 / Allure 标题写全 AC ID（`<STORY-ID>-AC<n>`），供 `nexusops-rules autotest ac` 核对层级覆盖。
@@ -68,7 +68,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - **字段校验对账（硬性，两入口共同底线）**：凡 Request DTO 带 jakarta 校验注解的接口，必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态，模板见 [case-design.md](references/case-design.md)「四」）——真相源是后端 DTO 注解，AC 没提也照样扫，禁静默遗漏。
 - 复用既有 AO/Service/Model，不重复造。
 
-### 六、Gate4 质量门
+## 六、Gate4 质量门
 
 - 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目 `.claude/rules/verification-gates.md` 的真实 marker 为准。
 - **测试作用域默认受影响集**：按变更接口/受影响用例/marker 选择（如 `uv run pytest tests/epic_x/feature_y -m "<相关 marker>"`、返工 `--lf`），全量回归只在交付基线/公共契约/影响面不可判时跑并写触发条件；不在每批/每次返工跑全量。
