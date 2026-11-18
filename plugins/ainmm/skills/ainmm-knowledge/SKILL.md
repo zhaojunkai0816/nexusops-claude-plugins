@@ -1,7 +1,6 @@
 ---
 name: ainmm-knowledge
-description: 项目知识库建设与检索方法论。当用户要「建知识库/项目文档怎么组织/docs 目录怎么设计/业务知识怎么沉淀/知识地图/设计决策记下来/为什么这样设计要记录/反向填实/知识库保鲜/文档漂移检测/哪些文档过期了/文档和代码对不上/查知识库/某条规范在哪/历史裁定在哪/知识怎么查/模块知识卡片/模块卡片放哪/SOP 放哪/操作手册/运维手册/发版流程记下来/工作流程沉淀成 SOP/技术债台账怎么建/技术债怎么登记/临时实现怎么记/欠债怎么跟踪/多模块工作区/monorepo 知识库放哪/旧项目文档怎么迁移到规范结构/不按既有结构」，或问某项目该建哪些知识目录、知识放 docs 还是 wiki、知识往哪个载体分流时使用。不要用于：memory 记忆与学习事件沉淀（用 ainmm:ainmm-self-improving）、陷阱清单与 AI 协作流程纪律（用 ainmm:ainmm-norms——协作 SOP 是纪律约定不是知识文档）、成熟度评估（用 ainmm:ainmm-guide）、版本管理（用 ainmm:ainmm-versioning）、技术债风险评估本身（用 architecture:risk-review——本 skill 只管债务台账怎么建与维护）、部署/排障执行本身（用 devops:deploy / incident:incident-response——本 skill 只管流程知识怎么沉淀，不管执行）、代码结构查询（用 code-review-graph:code-review-graph，知识检索协议不查代码图谱）、日常编码中顺带提到「文档/docs」而无知识库建设意图（不加载）。
-disable-model-invocation: true
+description: 本 skill 用于项目知识库建设、审计与重构。当用户要建/整理/审计知识库、设计 docs 目录、维护知识地图/模块卡/SOP/技术债台账、检查知识保鲜与漂移，或问知识放 docs 还是 wiki 时使用。不用于 memory/学习事件、协作纪律、成熟度评估、版本管理、技术债风险评估、部署排障执行、代码结构查询；日常顺口提 docs 无建设意图不加载。
 ---
 
 # ainmm-knowledge —— 项目知识库建设方法论
