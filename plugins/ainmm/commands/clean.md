@@ -12,17 +12,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 >
 > **交互约定**：默认 dry-run；真相层（ADR / 需求 / 规则）逐项确认，缓存层（topics / backlog / memory / todo）可分批但每项带证据；过程产物先蒸馏后删除；收尾给「下一步精确命令」。
 
-## 何时用这个
+## 不做（转交）
 
-| 入口 | 管什么 | 不管什么 |
-| --- | --- | --- |
-| `/ainmm:clean` | **该不该留、该归谁**：去存量、合并、降级、删除 | 内容与现状是否一致（交 update） |
-| `/ainmm:update` | **对不上现状**：漂移、索引、链接、规则过时 | 生命周期判定（交 clean） |
-| `/ainmm:reorg` | 老项目一次性结构收敛 | 单篇去留 |
-| `/ainmm:eval` | 挂了有没有用（效果） | 文档该不该留 |
-| `/ainmm:knowledge` | 新增/改写知识 | 存量清理 |
-
-发现漂移时不要顺手改语义——把条目交给 `/ainmm:update`，本命令只做生命周期动作。
+- 发现漂移时不要顺手改语义——条目交 `/ainmm:update`，本命令只做生命周期动作。
+- 老项目整体结构收敛 → `/ainmm:reorg`
+- harness 效果评估 → `/ainmm:eval`
+- 新增或改写知识内容 → `/ainmm:knowledge`
 
 ## 清理策略：按载体半衰期分级
 

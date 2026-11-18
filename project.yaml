@@ -6,6 +6,15 @@ nexusops:
   exemptions:
     # 统一豁免（规则 + 路径 glob；CLI lint / docs check 与 repo-lint 共读）
     ignore:
+      # 迁移期豁免：repo-prose-structure 存量分批清零，清空后删除本条目（ADR-20261118-prose-readability）
+      - rule: repo-prose-structure
+        paths:
+          - plugins/**
+          - docs/**
+          - AGENTS.md
+          - README.md
+          - .claude/rules/**
+        reason: 正文治理迁移期，分批清零后删除本条目
       - rule: docs-deprecated-word
         paths: ["docs/references/**"]
         reason: 官方文档 vendor 快照含弃用知识
@@ -39,6 +48,12 @@ nexusops:
         plugins/a11y/skills/a11y-audit-method/references/wcag-aa-checklist.md:
           - WCAG 2.2 已废弃
         plugins/ainmm/skills/ainmm-knowledge/references/knowledge-methodology.md:
+          - deprecated
+        plugins/ainmm/skills/ainmm-knowledge/references/knowledge-audit.md:
+          - deprecated
+        plugins/ainmm/skills/ainmm-knowledge/references/knowledge-debt.md:
+          - deprecated
+        plugins/ainmm/skills/ainmm-knowledge/references/knowledge-retrieval.md:
           - deprecated
         plugins/ainmm/skills/ainmm-knowledge/references/agile-docs-layout.md:
           - 已退役

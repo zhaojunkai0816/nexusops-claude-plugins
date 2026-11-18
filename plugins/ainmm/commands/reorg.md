@@ -12,15 +12,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 **交互约定**：重组方案先确认后落盘（动作表需用户批准，`--dry-run` 只报告）；收尾必给「下一步精确命令」（默认 `/ainmm:update`——收敛后的日常增量同步入口，可直接粘贴 + 一行理由）。
 
-## 何时用这个 vs /ainmm:initialize vs /ainmm:update
+## 不做（转交）
 
-| 入口 | 场景 | 动作 |
-| --- | --- | --- |
-| `/ainmm:initialize` | 空/新项目 | 冷启动全量建骨架 |
-| `/ainmm:reorg` | **老项目**（有散乱内容、没标准结构） | 一次性结构重组：识别组织问题 → 方案确认 → 收敛到标准形态 |
-| `/ainmm:update` | 已 initialize 项目 | 演进后增量同步漂移 |
-
-> 判据：**结构标准、内容漂移** → update；**结构散乱、从没 initialize 过** → reorg；**啥都没有** → initialize。
+- 已 initialize 项目的增量漂移 → `/ainmm:update`
+- 从零建骨架（空/新项目）→ `/ainmm:initialize`
+- 判据：结构标准、内容漂移 → update；结构散乱、从没 initialize 过 → 本命令；啥都没有 → initialize。
 
 ## 目标结构（标准 AI Native 形态）
 

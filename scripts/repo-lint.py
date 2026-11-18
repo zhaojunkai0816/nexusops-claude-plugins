@@ -23,6 +23,8 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-component-reference-target  插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）；只校验
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
+  repo-prose-structure    正文块 ≤300 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式十九；拆小节→子列表→段落）
+  repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -35,6 +37,7 @@ WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）�
   repo-agent-readonly-tools  agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
                           未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
                           全量工具是各插件 README 在案设计，不含只读表述即不命中）
+  repo-prose-layout       正文排版启发式：段落内联枚举、小节体量、列表深度、伪标题（检测确定、是否该拆需判断）
 
 规则豁免：`project.yaml` 的 `nexusops.exemptions.repo_lint`（allow / tombstone / skill_wiring_exempt）
 与 `nexusops.exemptions.ignore`（按规则 + 路径 glob，与 CLI lint / docs check 共读）统一由本脚本读取；
@@ -129,6 +132,9 @@ LEGACY_RULE_IDS = {
     "R16": "repo-git-hooks-active",
     "R17": "repo-hook-log-sync",
     "R18": "repo-component-reference-target",
+    "R19": "repo-prose-structure",
+    "R20": "repo-command-boundary-matrix",
+    "R21": "repo-prose-layout",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -191,7 +197,9 @@ SKILL_WIRING_EXEMPT = (
 # 统一 ignore 豁免：nexusops.exemptions.ignore（与 CLI lint / docs check 共读）。
 # 条目：- rule: <repo 全拼 ID>（接受旧 R 编码）/ paths: [glob]（可选）/ reason（可选）。
 IGNORE_KEYS = {"rule", "paths", "reason"}
-MESSAGE_PATH = re.compile(r"(?<![\w./-])((?:plugins|docs|scripts|\.claude|\.githooks)/[A-Za-z0-9_./\-]+|README\.md)")
+MESSAGE_PATH = re.compile(
+    r"(?<![\w./-])((?:plugins|docs|scripts|\.claude|\.githooks)/[A-Za-z0-9_./\-]+|README\.md|AGENTS\.md)"
+)
 
 
 def _validate_glob(pattern):
@@ -395,11 +403,16 @@ RULE_LABELS = {
     "repo-git-hooks-active": "git hooks 死挂",
     "repo-hook-log-sync": "hook-log 复制件漂移",
     "repo-component-reference-target": "组件引用目标不存在",
+    "repo-prose-structure": "正文块/标题结构",
+    "repo-command-boundary-matrix": "command 正文边界矩阵",
+    "repo-prose-layout": "正文排版启发式",
 }
 
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
 RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
+    "repo-prose-structure": "拆分顺序：拆小节 → 拆子列表 → 拆段落；边界分工写 description",
+    "repo-prose-layout": "启发式：列举改列表、小节拆细、深层列表改子节、伪标题改 ###",
 }
 
 
@@ -496,6 +509,307 @@ def skill_md_files(plugin):
 def allowed(rel_path, line):
     """判断命中行是否含项目豁免子串（nexusops.exemptions.repo_lint.allow）。"""
     return any(token in line for token in ALLOW.get(rel_path, []))
+
+
+# repo-prose-* 正文可读性（标准：.claude/rules/known-bad-patterns.md 反模式十九/二十）
+PROSE_BLOCK_MAX = 300
+PROSE_HEADING_MAX = 50
+PROSE_SECTION_BLOCKS = 20
+PROSE_SECTION_LINES = 150
+PROSE_LIST_DEPTH = 3
+PROSE_DOCS_SKIP = (
+    "docs/references/claude",
+    "docs/references/claude-mods",
+    "docs/references/zcode-plugins",
+)
+PROSE_FILE_SKIP = {"plugins/skills/skills/skill-design/references/claude-code-skills-official.md"}
+LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+CIRCLED_RE = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩]")
+
+
+def _block_length(text):
+    """块正文字数（忽略空白；粗体/行内代码标记计入，阈值按同口径校准）。"""
+    return len(re.sub(r"\s+", "", text))
+
+
+def _nested_parens(raw, line_no):
+    """单行嵌套全角括号命中（行内代码内不计）。"""
+    clean = INLINE_CODE_RE.sub("", raw)
+    depth = 0
+    hits = []
+    for char in clean:
+        if char == "（":
+            depth += 1
+            if depth >= 2:
+                hits.append((line_no, depth))
+        elif char == "）":
+            depth = max(0, depth - 1)
+    return hits
+
+
+def prose_scan(text):
+    """解析 markdown 正文，返回 (blocks, headings, nested, max_list_depth)。
+
+    blocks 为 (起始行, kind, 正文)，kind ∈ item/para/quote；跳过 frontmatter、
+    围栏代码块、表格行与 HTML 注释。
+    """
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() in ("---", "..."):
+                start = idx + 1
+                break
+    blocks = []
+    headings = []
+    nested = []
+    max_depth = 0
+    block = None
+    in_fence = False
+    fence_mark = ""
+    in_comment = False
+
+    def close():
+        nonlocal block
+        if block is not None:
+            blocks.append((block["start"], block["kind"], " ".join(block["parts"])))
+            block = None
+
+    for idx in range(start, len(lines)):
+        raw = lines[idx]
+        line_no = idx + 1
+        stripped = raw.strip()
+        if in_comment:
+            if "-->" in stripped:
+                in_comment = False
+            continue
+        if stripped.startswith("<!--"):
+            close()
+            if "-->" not in stripped:
+                in_comment = True
+            continue
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            mark = stripped[:3]
+            if in_fence and mark == fence_mark:
+                in_fence = False
+            elif not in_fence:
+                in_fence = True
+                fence_mark = mark
+            close()
+            continue
+        if in_fence:
+            continue
+        if not stripped:
+            close()
+            continue
+        if stripped.startswith("#"):
+            close()
+            level = len(stripped) - len(stripped.lstrip("#"))
+            if 1 <= level <= 6 and stripped[level : level + 1] in (" ", "\t"):
+                headings.append((line_no, level, stripped[level:].strip()))
+            continue
+        if stripped.startswith("|"):
+            close()
+            continue
+        if stripped.startswith(">"):
+            if block is None or block["kind"] != "quote":
+                close()
+                block = {"start": line_no, "kind": "quote", "parts": []}
+            block["parts"].append(stripped.lstrip(">").strip())
+            nested.extend(_nested_parens(stripped, line_no))
+            continue
+        match = LIST_ITEM_RE.match(raw)
+        if match:
+            close()
+            depth = len(match.group(1).expandtabs(2)) // 2 + 1
+            max_depth = max(max_depth, depth)
+            block = {"start": line_no, "kind": "item", "parts": [stripped]}
+            nested.extend(_nested_parens(raw, line_no))
+            continue
+        if block is None:
+            block = {"start": line_no, "kind": "para", "parts": []}
+        block["parts"].append(stripped)
+        nested.extend(_nested_parens(raw, line_no))
+    close()
+    return blocks, headings, nested, max_depth
+
+
+def _rel_under(rel_dir, prefixes):
+    """目录是否落在给定前缀之下（同时兼容 `dir/` 与 `docs/vercel-` 形态）。"""
+    for prefix in prefixes:
+        clean = prefix.rstrip("/")
+        if (
+            rel_dir == clean
+            or rel_dir.startswith(clean + "/")
+            or (not prefix.endswith("/") and rel_dir.startswith(prefix))
+        ):
+            return True
+    return False
+
+
+def prose_files(plugins):
+    """正文可读性扫描范围：自研插件内容 + rules + AGENTS/README + 非 vendor docs。"""
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for rel_path, full in md_files(plugin):
+            if is_vendored_file(rel_path, plugin) or rel_path in PROSE_FILE_SKIP:
+                continue
+            yield rel_path, full
+    for rel_path in ("AGENTS.md", "README.md"):
+        full = os.path.join(ROOT, rel_path)
+        if os.path.isfile(full):
+            yield rel_path, full
+    rules_dir = os.path.join(ROOT, ".claude", "rules")
+    if os.path.isdir(rules_dir):
+        for name in sorted(os.listdir(rules_dir)):
+            if name.endswith(".md"):
+                yield f".claude/rules/{name}", os.path.join(rules_dir, name)
+    docs_root = os.path.join(ROOT, "docs")
+    for dirpath, dirnames, filenames in os.walk(docs_root):
+        rel_dir = os.path.relpath(dirpath, ROOT).replace(os.sep, "/")
+        if _rel_under(rel_dir, PROSE_DOCS_SKIP) or _rel_under(rel_dir, VENDOR_DOC_PREFIXES):
+            dirnames[:] = []
+            continue
+        for name in filenames:
+            if name.endswith(".md"):
+                yield f"{rel_dir}/{name}", os.path.join(dirpath, name)
+
+
+def check_r19_prose_structure(plugins):
+    """repo-prose-structure：正文块 ≤300 字、禁嵌套全角括号、标题不跳级/不承载正文。"""
+    for rel_path, full in prose_files(plugins):
+        try:
+            text = read_text(full)
+        except OSError:
+            continue
+        blocks, headings, nested, _depth = prose_scan(text)
+        for start, _kind, body in blocks:
+            length = _block_length(body)
+            if length > PROSE_BLOCK_MAX:
+                problems.append(
+                    (
+                        "repo-prose-structure",
+                        f"{rel_path}:{start} 正文块 {length} 字 > {PROSE_BLOCK_MAX}"
+                        "（先拆小节，再拆子列表，最后拆段落）",
+                    )
+                )
+        reported = set()
+        for line_no, depth in nested:
+            if line_no in reported:
+                continue
+            reported.add(line_no)
+            problems.append(
+                (
+                    "repo-prose-structure",
+                    f"{rel_path}:{line_no} 嵌套全角括号（深度 {depth}）——条件分叉改子列表",
+                )
+            )
+        prev_level = None
+        for line_no, level, title in headings:
+            if prev_level is not None and level > prev_level + 1:
+                problems.append(("repo-prose-structure", f"{rel_path}:{line_no} 标题跳级 H{prev_level}→H{level}"))
+            if len(title) > PROSE_HEADING_MAX or title.endswith(("。", "！", "？")):
+                problems.append(
+                    (
+                        "repo-prose-structure",
+                        f"{rel_path}:{line_no} 标题承载正文（{len(title)} 字）——标题短句化，内容下移正文",
+                    )
+                )
+            prev_level = level
+
+
+def check_r20_command_boundary_matrix(plugins):
+    """repo-command-boundary-matrix：command 正文不写跨入口职责矩阵（分工进 description + README）。"""
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        cmd_dir = os.path.join(PLUGINS, plugin, "commands")
+        if not os.path.isdir(cmd_dir):
+            continue
+        for name in sorted(os.listdir(cmd_dir)):
+            if not name.endswith(".md"):
+                continue
+            rel_path = f"plugins/{plugin}/commands/{name}"
+            if is_vendored_file(rel_path, plugin):
+                continue
+            for idx, line in enumerate(read_text(os.path.join(cmd_dir, name)).splitlines(), 1):
+                stripped = line.strip()
+                if re.match(r"^\|\s*入口\s*\|", stripped):
+                    problems.append(
+                        (
+                            "repo-command-boundary-matrix",
+                            f"{rel_path}:{idx} command 正文出现「入口 × 管什么」矩阵"
+                            "——分工写 description 与插件 README，正文只留「不做（转交）」",
+                        )
+                    )
+                elif re.match(r"^#{2,3}\s*何时用.*vs", stripped):
+                    problems.append(
+                        (
+                            "repo-command-boundary-matrix",
+                            f"{rel_path}:{idx} command 正文出现跨入口「何时用 vs」段——分工写 description 与插件 README",
+                        )
+                    )
+
+
+def check_r21_prose_layout(plugins):
+    """repo-prose-layout：段落内联枚举、小节体量、列表深度、伪标题（WARN 启发式）。"""
+    for rel_path, full in prose_files(plugins):
+        try:
+            text = read_text(full)
+        except OSError:
+            continue
+        blocks, headings, _nested, max_depth = prose_scan(text)
+        if max_depth > PROSE_LIST_DEPTH:
+            warnings.append(
+                (
+                    "repo-prose-layout",
+                    f"{rel_path} 列表嵌套 {max_depth} 级 > {PROSE_LIST_DEPTH}——改用子节",
+                )
+            )
+        for start, kind, body in blocks:
+            if kind == "item" or _block_length(body) < 150:
+                continue
+            if body.count("；") >= 3 or len(CIRCLED_RE.findall(body)) >= 2:
+                warnings.append(
+                    (
+                        "repo-prose-layout",
+                        f"{rel_path}:{start} 段落内联枚举——改无序/有序列表",
+                    )
+                )
+        total_lines = len(text.splitlines())
+        boundaries = [(line, level) for line, level, _title in headings] + [(total_lines + 1, 0)]
+        block_starts = [start for start, _kind, _body in blocks]
+        for index, (line_no, level, _title) in enumerate(headings):
+            if level not in (2, 3):
+                continue
+            end_line = next(
+                (line for line, lv in boundaries[index + 1 :] if lv and lv <= level),
+                boundaries[-1][0],
+            )
+            in_section = sum(1 for start in block_starts if line_no < start < end_line)
+            if in_section > PROSE_SECTION_BLOCKS or end_line - line_no > PROSE_SECTION_LINES:
+                warnings.append(
+                    (
+                        "repo-prose-layout",
+                        f"{rel_path}:{line_no} 小节 {in_section} 块/{end_line - line_no} 行——拆子节或拆文件",
+                    )
+                )
+                break
+        streak = []
+        for start, kind, body in blocks:
+            if kind == "para" and re.match(r"^\*\*[^*]{1,40}\*\*[：:]", body):
+                streak.append(start)
+            else:
+                streak = []
+            if len(streak) == 3:
+                warnings.append(
+                    (
+                        "repo-prose-layout",
+                        f"{rel_path}:{streak[0]} 连续伪标题段落——改用 ### 小节标题",
+                    )
+                )
 
 
 def check_r1_readme_sync(plugins):
@@ -1141,6 +1455,9 @@ def main():
     check_r16_git_hooks()
     check_r17_hook_log_sync(plugins)
     check_r18_component_reference_target(plugins)
+    check_r19_prose_structure(plugins)
+    check_r20_command_boundary_matrix(plugins)
+    check_r21_prose_layout(plugins)
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)

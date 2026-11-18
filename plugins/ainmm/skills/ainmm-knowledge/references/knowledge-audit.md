@@ -1,0 +1,73 @@
+# 知识保鲜与深度审计
+
+> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（保鲜 + 深度契约 + 审计六维）。
+> 写作主干见 [knowledge-methodology.md](knowledge-methodology.md)；技术债台账见 [knowledge-debt.md](knowledge-debt.md)；检索协议见 [knowledge-retrieval.md](knowledge-retrieval.md)。
+
+## 1. 保鲜与废弃
+
+- **废弃不删除**：知识文档过期 → 文头状态改 `deprecated`（或注明被哪篇取代），不删——过期知识比没知识更害人，标出来让 AI 知道它已失效。删除只发生在确无历史价值时（人工决定）。
+- **漂移检测（保鲜协议工具端）**：
+  - **工具**：`nexusops-rules docs drift`（独立 CLI ≥ 0.14.0）读 `source_files` + `anchor_commit` 做两级比对：直接命中 + 图谱波及弱信号。
+  - **口径**：比对机制、出参与退出码以 `nexusops-rules explain` 与 CLI 仓协议文档为准。
+  - **消费**：`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中提示人工复核，确认态保护照旧、不自动改写。
+  - **调用**（项目根执行）：`nexusops-rules docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]`。
+  - **排除**：vendor 快照 / 第三方资料目录用 `--exclude` 跳过；项目级默认排除配 `project.yaml` 的 `nexusops.ainmm.freshness.exclude`（`enabled: true` 时生效）。
+- **时效对账**（`/ainmm:update` 执行）：
+  - 知识地图 ↔ 实际目录一致性。
+  - frontmatter `confirmed` 日期久远且关联代码近期大改 → 提示人工复核，不自动改写。
+  - 文头元数据行缺失 / 不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示。
+- **下沉与上浮**：某类知识 ≥3 次被引用 / 踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）；AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
+- **技术债台账**：按 [knowledge-debt.md](knowledge-debt.md) 对账——复审到期、偿还证据、代码标记 ↔ 索引行 ↔ 详情文件一对一。
+
+## 2. 知识文档深度契约
+
+「够深」不是行数，是该类型必须回答的问题都回答了，且结构性断言带证据。低于契约 = thin，进入重写 / 补全。
+
+| 文档类型 | 必含内容 | 不合格信号 |
+| --- | --- | --- |
+| `architecture/` | 上下文与边界、L1/L2 视图、关键决策与取舍、失败模式、部署 / 拓扑、证据模型（`state` / `confidence` / `sourceRefs`） | 只有分层图 + 口号；无证据；无失败路径 |
+| `flows/` | 触发 / 前置条件、步骤时序（带 `file:line`）、状态流转、异常 / 补偿、可观测点 | 只画正常路径；无异常分支 |
+| `services/` | 职责边界、API 契约（端点 / 参数 / 错误码）、依赖关系、限流 / SLA、所有权 | 只列端点表；无错误语义 |
+| `domain/` | 术语消歧表、业务不变式（编号）、状态机、规则与 why、反例 | 只有名词解释；why 凭代码臆断 |
+| `data-model/` | ER、字段字典、约束 / 索引推导、迁移规则、保留 / 归档 | 只抄 DDL；无约束推导 |
+| `infrastructure/` | 中间件清单、使用设计、容量 / 降级、依赖版本 | 只列组件名 |
+| `ops/` | 环境 / 拓扑、配置项语义、发布 / 回滚机制、监控告警、容量 | 只写启动命令 |
+| `sop/` | 前置条件、步骤（命令 + 确认点）、完成判据、异常 / 回退、`owner` / `last_verified` | 只有步骤列表 |
+| `ui/` | 页面 / 路由、交互流程、状态（loading/empty/error）、组件与视觉令牌、a11y | 只有截图 / 线框 |
+| `modules/` | 五固定小节 + 指向主题轴，不复制明细 | 写厚成明细副本；定义规则 / 需求 ID |
+| 目录 `README.md` | §1 目录手册 + §2 `## 索引` 生成段 | 一句话占位；无索引段；§1 写文件清单 |
+| 根 `docs/README.md` | 知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定 | 逐文件枚举；状态跟踪；单目录规范 |
+| `decisions/` | 背景、备选与否决理由、结论、后果 / 兼容原因 | 只有结论；记录任务 / 计划 |
+| `debt/` | 成因与取舍、影响、偿还（建议 / 判据 / 回退 / 触发 / 承接）、证据 | 一句话 / 编号；无偿还方案 |
+
+**业务 why 代码里没有** → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
+
+## 3. 审计六维
+
+`/ainmm:knowledge` 的验收基准。审计分两层：确定性信号管「有没有、规不规范」，语义复核管「够不够深、说法对不对」。两层各管一段，不互相替代。
+
+- **确定性信号**：`nexusops-rules docs check` / `docs drift` / [knowledge-audit.py](../../../scripts/knowledge-audit.py)。
+- **语义复核**：子代理读正文 + 一跳引用。
+
+| 维度 | 判定 | 确定性证据 |
+| --- | --- | --- |
+| 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [general-docs-layout.md](general-docs-layout.md) |
+| 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 基础设施 / 运维 / SOP 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
+| 深度 | 第 2 节契约逐项核 | `knowledge-audit.py` 的 `required_sections` / `depth_score` + 语义复核 |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `knowledge-audit.py` 的 `prose` 指标 |
+| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-rules docs drift` |
+| 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `knowledge-audit.py` + `docs check` |
+
+## 4. 整理动作
+
+| 动作 | 用途 | 执行约束 |
+| --- | --- | --- |
+| `normalize-header` | frontmatter / 保鲜字段 / 链接 / README 两段式规范化 | 全量执行；`confirmed` 文档只给 diff |
+| `replace-process-ref` | 过程产物引用改为长期载体（ADR/docs）或就地蒸馏结论 | 过程产物结论已由长期载体接管时删引用；否则先蒸馏 |
+| `move` | 错位文档归位 | `git mv` 保历史；同批修相对链接 |
+| `merge` / `split` | 重复合并 / 超大拆分 | 保留信息全的一份；拆分后 README 总览 + 每域一文件 |
+| `generate` | 覆盖缺口补文档 / 模块卡 | 按第 2 节契约；业务 why 留白待人工 |
+| `rewrite` / `expand` | thin / 占位文档重写或补节 | 子代理按域加载方法论；证据回源 |
+| `delete-candidate` | 过期 / 重复 / 无主文档 | 本命令不删——交 `/ainmm:clean`（存活副本 / 证据） |
+
+整理完成后跑第 3 节六维复核；不达标只对剩余缺口再迭代（默认最多 2 轮），仍不达标如实列残留，不硬凑。

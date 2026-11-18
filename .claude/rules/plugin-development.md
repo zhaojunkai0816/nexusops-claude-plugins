@@ -34,6 +34,7 @@
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
 - **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/command-ux-notes.md`。
 - **AskUserQuestion 纪律**：选择题用弹窗、不用聊天文本（单次 ≤4 题，超了分批）；headless / 交互不可用时取默认值并记 open items，不卡死；用户说「你看着办」仍给具体推荐方案要一次显式确认，模糊授权不跳门。
+- **command 正文只写本命令**：分工/边界写 description 一句 + 插件 README 一处；正文只留「不做（转交）」重定向句，禁跨入口职责矩阵（反模式二十一）。
 - 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）
@@ -130,6 +131,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 动过 `docs/` 知识文档的提交前跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中；`docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0），或直接跑 `python3 scripts/precommit-check.py` 总检（清单 + docs + 仓库自检 repo-* 规则组）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
+- [ ] 正文过可读性机检：`python3 scripts/repo-lint.py` 的 repo-prose-structure / repo-command-boundary-matrix 零 ERROR（块 ≤300 字、标题不跳级、command 无边界矩阵——反模式二十/二十一）。
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] lint 规则档位：确定性标准一律 **ERROR 拦截**；WARN 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。

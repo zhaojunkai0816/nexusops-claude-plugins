@@ -126,7 +126,10 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 知识库建设全文见 [skills/ainmm-knowledge/references/](skills/ainmm-knowledge/references/)（`ainmm:ainmm-knowledge` skill——**可自动加载（description 两段式收窄触发面；也可 `/` 显式调）**，`/ainmm:initialize` 2.6 / `/ainmm:reorg` 用户确认需要知识库结构后 / `/ainmm:knowledge` 全库整理入口 command 可 Skill 加载或直接 Read 其 references）：
 - [general-docs-layout.md](skills/ainmm-knowledge/references/general-docs-layout.md) —— 既有布局偏差盘点与迁移（wiki/散文档/独立文档仓/仓库即知识库）+ 规范结构装配 + 先例词表五组（含组五模块卡片组 docs/modules/ 一模块一文件 + _index.yaml）+ 单仓/工作区落位 + 创建动作
 - [agile-docs-layout.md](skills/ainmm-knowledge/references/agile-docs-layout.md) —— 需求流组落点约定 + AGENTS.md 目录段补丁
-- [knowledge-methodology.md](skills/ainmm-knowledge/references/knowledge-methodology.md) —— 知识内容方法论（分流矩阵/沉淀三问/文档写法/知识地图/深度契约与审计六维/反向填实/回源/保鲜/技术债台账 `debt/`），借鉴京东海博与高德业务知识库实践
+- [knowledge-methodology.md](skills/ainmm-knowledge/references/knowledge-methodology.md) —— 写作主干：分流矩阵 / 沉淀三问 / 正文结构与写法 / 知识组织 / 知识地图 / 反向填实 / 回源 / 配置对方法论的影响
+- [knowledge-debt.md](skills/ainmm-knowledge/references/knowledge-debt.md) —— 技术债台账 `debt/`：准入判据 / 编号与代码标记 / 详情文件 + 索引 / 偿还闭环 / 复审
+- [knowledge-audit.md](skills/ainmm-knowledge/references/knowledge-audit.md) —— 保鲜协议与漂移检测 / 深度契约 / 审计六维 / 整理动作
+- [knowledge-retrieval.md](skills/ainmm-knowledge/references/knowledge-retrieval.md) —— 知识检索协议：意图分流 → 索引树收敛 → 声明式一跳 → 逐篇精排
 - [debt-template.md](skills/ainmm-knowledge/references/debt-template.md) —— 技术债详情文件模板（`debt-YYYYMMDD-<域>-<序号>-<slug>.md` 命名 + 文头 + 固定小节正文 + 台账索引行 + 偿还/删除流程）
 
 版本管理全文见 [skills/ainmm-versioning/references/](skills/ainmm-versioning/references/)（`ainmm:ainmm-versioning` skill——**非全员，禁自动加载（可 `/` 显式调）**，`/ainmm:initialize` 2.6 / `/ainmm:reorg` 用户确认启用版本模块后入口 command 读其 references）：

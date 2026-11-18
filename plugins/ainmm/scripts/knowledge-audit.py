@@ -186,6 +186,122 @@ def count_headings(text: str) -> int:
     return sum(1 for line in text.splitlines() if re.match(r"^#{1,6}\s", line))
 
 
+PROSE_BLOCK_MAX = 300
+PROSE_SECTION_BLOCKS = 20
+PROSE_SECTION_LINES = 150
+PROSE_LIST_DEPTH = 3
+LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+
+
+def _prose_scan(text: str) -> tuple[list[tuple[int, int]], list[tuple[int, int, str]], list[int], int]:
+    """解析正文块与标题，返回 (blocks[(起始行, 字数)], headings[(行, 级别, 标题)], 嵌套括号行, 最大列表深度)。"""
+    lines = text.splitlines()
+    start = 0
+    if lines and lines[0].strip() == "---":
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() in ("---", "..."):
+                start = idx + 1
+                break
+    blocks: list[tuple[int, int]] = []
+    headings: list[tuple[int, int, str]] = []
+    nested: list[int] = []
+    max_depth = 0
+    buffer: list[str] = []
+    block_line = 0
+    in_fence = False
+    in_comment = False
+
+    def flush() -> None:
+        nonlocal buffer, block_line
+        if buffer:
+            blocks.append((block_line, len(re.sub(r"\s+", "", " ".join(buffer)))))
+            buffer = []
+
+    for idx in range(start, len(lines)):
+        raw = lines[idx]
+        line_no = idx + 1
+        stripped = raw.strip()
+        if in_comment:
+            if "-->" in stripped:
+                in_comment = False
+            continue
+        if stripped.startswith("<!--"):
+            flush()
+            if "-->" not in stripped:
+                in_comment = True
+            continue
+        if stripped.startswith("```") or stripped.startswith("~~~"):
+            in_fence = not in_fence
+            flush()
+            continue
+        if in_fence:
+            continue
+        if not stripped:
+            flush()
+            continue
+        if stripped.startswith("#"):
+            flush()
+            level = len(stripped) - len(stripped.lstrip("#"))
+            if 1 <= level <= 6 and stripped[level : level + 1] in (" ", "\t"):
+                headings.append((line_no, level, stripped[level:].strip()))
+            continue
+        if stripped.startswith("|"):
+            flush()
+            continue
+        clean = INLINE_CODE_RE.sub("", raw)
+        depth = 0
+        for char in clean:
+            if char == "（":
+                depth += 1
+                if depth >= 2 and line_no not in nested:
+                    nested.append(line_no)
+            elif char == "）":
+                depth = max(0, depth - 1)
+        match = LIST_ITEM_RE.match(raw)
+        if match:
+            flush()
+            block_line = line_no
+            max_depth = max(max_depth, len(match.group(1).expandtabs(2)) // 2 + 1)
+        elif not buffer:
+            block_line = line_no
+        if stripped.startswith(">"):
+            stripped = stripped.lstrip(">").strip()
+        buffer.append(stripped)
+    flush()
+    return blocks, headings, nested, max_depth
+
+
+def prose_metrics(text: str) -> dict[str, object]:
+    """正文可读性指标（块 >300 字、嵌套括号、标题跳级、超长小节、列表深度）。"""
+    blocks, headings, nested, max_depth = _prose_scan(text)
+    long_blocks = [(line, size) for line, size in blocks if size > PROSE_BLOCK_MAX]
+    jumps = [
+        (line, prev[1], level) for prev, (line, level, _title) in zip(headings, headings[1:]) if level > prev[1] + 1
+    ]
+    long_sections: list[tuple[int, int, int]] = []
+    total_lines = len(text.splitlines())
+    boundaries = [(line, level) for line, level, _title in headings] + [(total_lines + 1, 0)]
+    for index, (line_no, level, _title) in enumerate(headings):
+        if level not in (2, 3):
+            continue
+        end_line = next(
+            (line for line, lv in boundaries[index + 1 :] if lv and lv <= level),
+            boundaries[-1][0],
+        )
+        blocks_in_section = sum(1 for start, _size in blocks if line_no < start < end_line)
+        if blocks_in_section > PROSE_SECTION_BLOCKS or end_line - line_no > PROSE_SECTION_LINES:
+            long_sections.append((line_no, blocks_in_section, end_line - line_no))
+    return {
+        "long_blocks": [{"line": line, "chars": size} for line, size in long_blocks],
+        "max_block_chars": max((size for _line, size in blocks), default=0),
+        "nested_paren_lines": nested,
+        "heading_jumps": [{"line": line, "from": src, "to": dst} for line, src, dst in jumps],
+        "long_sections": [{"line": line, "blocks": count, "lines": size} for line, count, size in long_sections],
+        "max_list_depth": max_depth,
+    }
+
+
 def missing_sections(text: str, kind: str) -> list[str]:
     """返回深度契约中未出现的关键词。"""
     lowered = text.lower()
@@ -248,6 +364,7 @@ def audit_file(root: Path, docs_root: Path, path: Path, texts: dict[str, str], t
         "missing_sections": missing_sections(text, kind),
         "depth_score": score,
         "thin": score < threshold,
+        "prose": prose_metrics(text),
         "rewrite_allowed": kind not in REWRITE_EXEMPT_TYPES,
         "misplaced_hint": kind not in REWRITE_EXEMPT_TYPES | {"root-readme", "dir-readme", "decisions", "topics"}
         and (bool(MISPLACED_NAME_RE.search(path.stem)) or bool(MISPLACED_TEXT_RE.search(text))),
@@ -316,6 +433,11 @@ def build_report(
                 and not item["has_source_files"]
             ),
             "legacy_freshness_blockquote": sum(1 for item in files if item["legacy_freshness_blockquote"]),
+            "long_block_files": sum(1 for item in files if item["prose"]["long_blocks"]),
+            "long_blocks_total": sum(len(item["prose"]["long_blocks"]) for item in files),
+            "nested_paren_files": sum(1 for item in files if item["prose"]["nested_paren_lines"]),
+            "heading_jump_files": sum(1 for item in files if item["prose"]["heading_jumps"]),
+            "long_section_files": sum(1 for item in files if item["prose"]["long_sections"]),
             "dirs_without_readme": sum(1 for item in directories if item["readme_expected"] and not item["readme"]),
             "dirs_without_index": sum(
                 1
@@ -346,6 +468,14 @@ def print_text(report: dict[str, object]) -> None:
         f"legacy_freshness_blockquote={summary['legacy_freshness_blockquote']}"
     )
     print(f"directories: without_readme={summary['dirs_without_readme']} without_index={summary['dirs_without_index']}")
+    print(
+        "prose: "
+        f"long_block_files={summary['long_block_files']} "
+        f"long_blocks={summary['long_blocks_total']} "
+        f"nested_paren_files={summary['nested_paren_files']} "
+        f"heading_jump_files={summary['heading_jump_files']} "
+        f"long_section_files={summary['long_section_files']}"
+    )
     for item in report["files"]:
         if (
             item["thin"]
@@ -353,11 +483,13 @@ def print_text(report: dict[str, object]) -> None:
             or item["absolute_paths"]
             or item["tombstone_hits"]
             or item["misplaced_hint"]
+            or item["prose"]["long_blocks"]
         ):
             print(
                 f"- {item['path']} type={item['type']} score={item['depth_score']} "
                 f"rewrite={item['rewrite_allowed']} misplaced={item['misplaced_hint']} "
-                f"missing={item['missing_sections']} refs={item['process_refs']}"
+                f"missing={item['missing_sections']} refs={item['process_refs']} "
+                f"long_blocks={len(item['prose']['long_blocks'])}"
             )
 
 

@@ -64,6 +64,26 @@ class KnowledgeAuditTests(unittest.TestCase):
         self.assertTrue(AUDIT.matches_scope("docs/domain/x.md", "domain/x.md", ["docs/domain"]))
         self.assertFalse(AUDIT.matches_scope("docs/ui/x.md", "ui/x.md", ["domain"]))
 
+    def test_prose_metrics_long_block_and_nesting(self):
+        """超长块与嵌套全角括号应被识别。"""
+        text = "# 标题\n\n- " + "长" * 301 + "\n- 条件（外层（内层））\n"
+        metrics = AUDIT.prose_metrics(text)
+        self.assertEqual(len(metrics["long_blocks"]), 1)
+        self.assertEqual(metrics["long_blocks"][0]["chars"], 302)
+        self.assertTrue(metrics["nested_paren_lines"])
+
+    def test_prose_metrics_ignores_code_and_tables(self):
+        """代码块、表格与行内代码不计入长块和嵌套括号。"""
+        text = "# 标题\n\n```text\n" + "长" * 400 + "\n```\n\n| a | b |\n| --- | --- |\n| `（x（y））` | z |\n"
+        metrics = AUDIT.prose_metrics(text)
+        self.assertEqual(metrics["long_blocks"], [])
+        self.assertEqual(metrics["nested_paren_lines"], [])
+
+    def test_prose_metrics_heading_jump(self):
+        """标题跳级应被识别。"""
+        metrics = AUDIT.prose_metrics("# A\n\n## B\n\n#### D\n")
+        self.assertEqual(metrics["heading_jumps"], [{"line": 5, "from": 2, "to": 4}])
+
     def test_build_report_smoke(self):
         """临时 docs 目录应产出文件与目录指标。"""
         with tempfile.TemporaryDirectory() as tmp:
