@@ -12,6 +12,7 @@
 | `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留） |
 | `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；顺手清理过期状态与轮转日志 |
 | `Stop` | — | context | 写跨会话接续摘要；上下文水位：读 transcript 末条 usage，到阈值每代注入一次（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`） |
+| `SessionEnd` | — | end | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算） |
 
 ## 哨兵与水位
 
@@ -32,6 +33,14 @@
 `state.changedFiles` 记录本会话改过的项目内文件：`Edit` / `Write` / `NotebookEdit` 在预算检查时写入，Bash 的成功改动经 `bashEditDiff.changedFiles` 并入。记录去重、上限 200 条，`UserPromptSubmit` 只清预算表不清改动记录。
 
 改动记录供后续 catch-up、写冲突检测与会话收尾复用；`bashEditDiff` 是尽力而为（v2.1.269+，可能截断或遗漏），不作为审计依据。
+
+### 跨会话文件改动流（写冲突提示）
+
+`.claude/logs/hook/state/file-changes.jsonl` 每行一条 `{ts, sessionId, path, tool}`，由 `Edit` / `Write` / `NotebookEdit` 与 Bash 成功改动追加。`PreToolUse` 编辑前查 10 分钟窗口内其他会话对同一文件的记录，命中则在 `additionalContext` 提示「先用 git diff 确认再覆盖」，默认不拦截。
+
+- 只记路径与时间，不记内容；gitignore。
+- 追加写，超过 256KB 时 SessionStart 保留最近 1000 行。
+- 只覆盖 Claude 会话之间；IDE/终端手改不可见。
 
 ### 跨会话接续摘要（catchup）
 

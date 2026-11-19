@@ -40,6 +40,8 @@ mod 事件并入同一台账）：
   tool-post | <工具名> | err=<0|1|->               （其余工具通用采集行——工具分布/失败率口径，1.48.0 起全工具）
   stop | head=<git 短 sha 或 ->              （回合结束；head 与 session-start 配对算会话产出）
   compact | trigger
+  instructions-loaded | <file> | reason=<...> | globs=<...> | trigger=<...>   (InstructionsLoaded)
+  session-end | reason=<...> | head=<git 短 sha 或 ->                 (SessionEnd)
   mod 进程内事件（v1.6.0，hooks/register.ts 经 process.run 以 --append 模式调起本脚本）：
   skill-prompt | <skill 全名> | src=<source> | plugin=<pluginName>
       —— skill 真实展开（settings hook 只能看 Skill 工具调用快照；展开含自动加载等路径）；
@@ -384,6 +386,17 @@ def _build_line(data):
         digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
         doms = ",".join(_match_domains(prompt)) or "-"
         return line("prompt", "sha256:" + digest, "len=%d" % len(prompt), "dom=" + doms)
+    if ev == "InstructionsLoaded":
+        globs = data.get("globs") or []
+        if isinstance(globs, list):
+            globs = ",".join(str(g) for g in globs)
+        return line(
+            "instructions-loaded",
+            _sanitize(data.get("file_path", "")),
+            "reason=" + _sanitize(data.get("load_reason", "")),
+            "globs=" + (_sanitize(globs) if globs else "-"),
+            "trigger=" + _sanitize(data.get("trigger_file_path", "") or "-"),
+        )
     if ev == "SessionStart":
         try:
             host = socket.gethostname().split(".", 1)[0]
@@ -401,6 +414,12 @@ def _build_line(data):
         return line("stop", "head=" + _git_head(cwd))
     if ev == "PreCompact":
         return line("compact", data.get("trigger", ""))
+    if ev == "SessionEnd":
+        return line(
+            "session-end",
+            "reason=" + _sanitize(data.get("reason", "")),
+            "head=" + _git_head(cwd),
+        )
     return None
 
 

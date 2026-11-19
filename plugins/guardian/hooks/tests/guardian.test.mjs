@@ -373,6 +373,53 @@ test('UserPromptSubmit 清预算但不丢会话文件改动记录', () => {
   cleanupRoot(root)
 })
 
+test('budget 追加跨会话文件改动流', () => {
+  const dir = setup()
+  const root = freshRoot()
+  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  const lines = readFileSync(join(dir, 'state', 'file-changes.jsonl'), 'utf8')
+    .trim()
+    .split('\n')
+  const entry = JSON.parse(lines.at(-1))
+  strictEqual(entry.sessionId, sid('x'))
+  strictEqual(entry.path, 'src/a.ts')
+  ok(entry.ts)
+  cleanupRoot(root)
+})
+test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
+  const dir = setup()
+  const root = freshRoot()
+  mkdirSync(join(dir, 'state'), { recursive: true })
+  writeFileSync(
+    join(dir, 'state', 'file-changes.jsonl'),
+    `${JSON.stringify({ ts: new Date().toISOString(), sessionId: 'other-session', path: 'src/a.ts', tool: 'Edit' })}\n`,
+  )
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('写冲突'), text)
+  ok(text.includes('other-se'), text)
+  cleanupRoot(root)
+})
+test('写冲突：同会话或超过 10 分钟不提示', () => {
+  const dir = setup()
+  const root = freshRoot()
+  mkdirSync(join(dir, 'state'), { recursive: true })
+  const old = new Date(Date.now() - 20 * 60 * 1000).toISOString()
+  writeFileSync(
+    join(dir, 'state', 'file-changes.jsonl'),
+    `${JSON.stringify({ ts: new Date().toISOString(), sessionId: sid('x'), path: 'src/a.ts', tool: 'Edit' })}\n` +
+      `${JSON.stringify({ ts: old, sessionId: 'other-session', path: 'src/a.ts', tool: 'Edit' })}\n`,
+  )
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  strictEqual(r.stdout, '')
+  cleanupRoot(root)
+})
 test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
   const dir = setup()
   const root = freshRoot()

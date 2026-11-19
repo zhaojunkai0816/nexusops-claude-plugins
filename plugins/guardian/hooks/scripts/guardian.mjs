@@ -15,19 +15,23 @@
 //
 // 状态与日志落 <项目根>/.claude/logs/hook/（gitignore；GUARDIAN_LOG_DIR 可重定向；GUARDIAN_LOG=off 全关）。
 // 红线：引擎自身任何异常静默 exit 0（失败静默）；命中规则的提醒/拦截是 hook 在正常工作。
-// 用法：node guardian.mjs budget|postok|failure|prompt|session|context（由 hooks 启动器调用）。
+// 用法：node guardian.mjs budget|postok|failure|prompt|session|context|end（由 hooks 启动器调用）。
 import { execFileSync } from 'node:child_process'
 import {
+  appendFileSync,
   closeSync,
   existsSync,
   fstatSync,
+  mkdirSync,
   openSync,
   readFileSync,
   readdirSync,
   readSync,
+  renameSync,
   rmSync,
   statSync,
   unlinkSync,
+  writeFileSync,
 } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -97,6 +101,11 @@ function stateFile() {
 /** 跨会话接续文件：Stop 写最近一次会话摘要，SessionStart 读。 */
 function catchupFile() {
   return join(stateDir(), 'catchup.json')
+}
+
+/** 跨会话文件改动流：每次改动追加一行，写冲突检测读 10 分钟窗口。 */
+function fileChangesFile() {
+  return join(stateDir(), 'file-changes.jsonl')
 }
 
 function loadState() {
@@ -171,6 +180,78 @@ function addChangedFile(st, rel) {
   if (st.changedFiles.length > CHANGED_FILES_MAX)
     st.changedFiles.splice(0, st.changedFiles.length - CHANGED_FILES_MAX)
   return true
+}
+
+const CONFLICT_WINDOW_MS = 10 * 60 * 1000
+const FILE_CHANGES_MAX_BYTES = 256 * 1024
+const FILE_CHANGES_KEEP = 1000
+
+/**
+ * 追加一条跨会话文件改动记录（best-effort；写失败静默）。
+ * @param {string} rel - 项目内相对路径。
+ * @param {string} tool - 触发工具名。
+ */
+function appendFileChange(rel, tool) {
+  try {
+    mkdirSync(stateDir(), { recursive: true })
+    const entry = { ts: new Date().toISOString(), sessionId: sid, path: rel, tool }
+    appendFileSync(fileChangesFile(), `${JSON.stringify(entry)}\n`)
+  } catch {
+    /* 共享改动流写失败不影响主流程 */
+  }
+}
+
+/**
+ * 查 10 分钟内其他会话对同一文件的改动。
+ * @param {string} rel - 项目内相对路径。
+ * @returns {{sessionId: string, path: string, ts: string, minutes: number}|null} 最近冲突；无冲突返回 null。
+ */
+function recentConflict(rel) {
+  const file = fileChangesFile()
+  if (!existsSync(file)) return null
+  const now = Date.now()
+  let latest = null
+  try {
+    for (const raw of readFileSync(file, 'utf8').split('\n')) {
+      if (!raw.trim()) continue
+      let entry
+      try {
+        entry = JSON.parse(raw)
+      } catch {
+        continue
+      }
+      if (!entry || entry.sessionId === sid || entry.path !== rel) continue
+      const ts = Date.parse(entry.ts)
+      if (!Number.isFinite(ts) || now - ts > CONFLICT_WINDOW_MS) continue
+      if (!latest || ts > Date.parse(latest.ts)) latest = entry
+    }
+  } catch {
+    return null
+  }
+  if (!latest) return null
+  return {
+    sessionId: latest.sessionId,
+    path: latest.path,
+    ts: latest.ts,
+    minutes: Math.max(0, Math.round((now - Date.parse(latest.ts)) / 60000)),
+  }
+}
+
+/** 共享改动流超过阈值时保留最近 N 行（SessionStart 调用，best-effort）。 */
+function pruneFileChanges() {
+  const file = fileChangesFile()
+  try {
+    if (!existsSync(file) || statSync(file).size <= FILE_CHANGES_MAX_BYTES) return
+    const lines = readFileSync(file, 'utf8')
+      .split('\n')
+      .filter((line) => line.trim())
+    const kept = lines.slice(-FILE_CHANGES_KEEP).join('\n')
+    const tmp = `${file}.tmp`
+    writeFileSync(tmp, kept ? `${kept}\n` : '')
+    renameSync(tmp, file)
+  } catch {
+    /* 裁剪失败静默；下次 SessionStart 再试 */
+  }
 }
 
 /**
@@ -454,6 +535,7 @@ try {
         if (typeof f !== 'string' || !f) continue
         const c = classifyPath(f)
         if (c.scratch || c.handoff || !c.underRoot) continue
+        appendFileChange(c.rel, 'Bash')
         if (addChangedFile(st, c.rel)) added += 1
       }
     }
@@ -512,10 +594,15 @@ try {
     if (scratch || handoff || !underRoot) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
+    const conflict = recentConflict(rel)
+    const conflictText = conflict
+      ? `guardian 写冲突提示：会话 ${String(conflict.sessionId).slice(0, 8)} 在 ${conflict.minutes} 分钟前改过 ${rel}；先用 git diff 确认再覆盖。`
+      : ''
     addChangedFile(st, rel)
     if (!st.files.includes(rel)) st.files.push(rel)
     const count = st.files.length
     if (count <= MAX_FILES) {
+      appendFileChange(rel, payload.tool_name || 'Edit')
       logEvent(
         root,
         {
@@ -529,6 +616,7 @@ try {
         payload,
       )
       saveState(st)
+      if (conflictText) ctx('PreToolUse', conflictText)
       process.exit(0)
     }
     const list = st.files
@@ -541,6 +629,7 @@ try {
       `② project.local.yaml 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。\n` +
       `若确属同一任务的连续交付，先分批提交已改文件再继续。`
     if (BUDGET_MODE === 'remind') {
+      appendFileChange(rel, payload.tool_name || 'Edit')
       logEvent(
         root,
         {
@@ -554,7 +643,7 @@ try {
         payload,
       )
       saveState(st)
-      ctx('PreToolUse', `${head}${ways}`)
+      ctx('PreToolUse', `${head}${ways}${conflictText ? `\n${conflictText}` : ''}`)
     }
     logEvent(
       root,
@@ -574,7 +663,7 @@ try {
         hookSpecificOutput: {
           hookEventName: 'PreToolUse',
           permissionDecision: 'deny',
-          permissionDecisionReason: `${head}${ways}`,
+          permissionDecisionReason: `${head}${ways}${conflictText ? `\n${conflictText}` : ''}`,
         },
       }),
     )
@@ -649,6 +738,7 @@ try {
       /* 清理失败静默 */
     }
     // 压缩重注入：上下文压缩后把守卫状态重新交给模型（hook 是压缩丢不掉的确定性记忆）
+    pruneFileChanges()
     const source = String(payload.source || '')
     const sessionParts = []
     if (source === 'compact') {
@@ -671,6 +761,13 @@ try {
       if (prev) sessionParts.push(formatCatchup(prev))
     }
     if (sessionParts.length > 0) ctx('SessionStart', sessionParts.join('\n\n'))
+    process.exit(0)
+  }
+
+  if (mode === 'end') {
+    // SessionEnd：只做轻量收尾（1.5 秒共享预算），把最终接续摘要落盘。
+    const st = loadState()
+    if (st) writeCatchup(st)
     process.exit(0)
   }
 
