@@ -20,6 +20,43 @@
         "hooks": [
           {
             "type": "command",
+            "if": "Edit(**/*.vue)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/vue-lint-hook.sh\"",
+            "timeout": 15,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "vue lint 正在检查改动…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/*.ts*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/vue-lint-hook.sh\"",
+            "timeout": 15,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "vue lint 正在检查改动…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/*.js*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/vue-lint-hook.sh\"",
+            "timeout": 15,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "vue lint 正在检查改动…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/*.mjs)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/vue-lint-hook.sh\"",
+            "timeout": 15,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "vue lint 正在检查改动…"
+          },
+          {
+            "type": "command",
+            "if": "Edit(**/*.cjs)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/vue-lint-hook.sh\"",
             "timeout": 15,
             "shell": "bash",

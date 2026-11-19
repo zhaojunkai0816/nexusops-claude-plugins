@@ -20,6 +20,7 @@
         "hooks": [
           {
             "type": "command",
+            "if": "Bash(git *)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/git-gate.sh\"",
             "timeout": 30,
             "shell": "bash",

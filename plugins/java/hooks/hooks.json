@@ -20,6 +20,7 @@
         "hooks": [
           {
             "type": "command",
+            "if": "Edit(**/*.java)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/java-lint-hook.sh\"",
             "shell": "bash",
             "onFailure": "continue",
