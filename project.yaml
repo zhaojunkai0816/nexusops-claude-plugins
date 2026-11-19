@@ -9,6 +9,10 @@ nexusops:
       - rule: docs-deprecated-word
         paths: ["docs/references/**"]
         reason: 官方文档 vendor 快照含弃用知识
+      # hooks 文档按 hook 独立成组；项目级豁免顶层目录规则
+      - rule: docs-dir-standard
+        paths: ["docs/hooks", "docs/hooks/**"]
+        reason: hooks 文档独立成组（一个 hook 一个文档）
       # 正文可读性：第三方官方文档快照原样保留，不按本仓写作标准改写
       - rule: docs-prose-structure
         paths:
