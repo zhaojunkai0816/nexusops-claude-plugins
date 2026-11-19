@@ -2,8 +2,8 @@
 # guardian.sh —— guardian 过程守卫入口（Claude Code / ZCode 共用）。
 #
 # 只做解释器解析链 + nexusops-rules env 注入 + exec Node 引擎；哨兵逻辑全在 guardian.mjs。
-# nexusops-rules env 提供（project.yaml/project.local.yaml 的 nexusops.env） GUARDIAN_LOOP_THRESHOLD / GUARDIAN_MAX_FILES / GUARDIAN_BUDGET_MODE 等机器私有配置；
-# Node 缺失静默 exit 0（失败静默红线）。用法：guardian.sh budget|postok|failure|prompt|session
+# nexusops-rules env 提供（project.yaml/project.local.yaml 的 nexusops.env） GUARDIAN_LOOP_THRESHOLD / GUARDIAN_MAX_FILES / GUARDIAN_BUDGET_MODE / GUARDIAN_CONTEXT_MODE 等机器私有配置；
+# Node 缺失静默 exit 0（失败静默红线）。用法：guardian.sh budget|postok|failure|prompt|session|context
 set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。

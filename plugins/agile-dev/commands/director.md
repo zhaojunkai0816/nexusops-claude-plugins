@@ -20,7 +20,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调。
   - 全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含——大块内容 spec 节 / diff / 报告全文**先落盘再传路径与节定位**、agent 自行 Read，自包含指「任务 + 路径 + 定位」自包含，不指全文搬运进 prompt）。
   - **产品链需要多 PM 分头脑暴时**——主会话当 PO **同批并行调** `agile-dev:product-manager`（同一需求议题、独立上下文互不共享，一次消息发多个 Agent 调用），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）。
-- **并行波次调度**：大批量按依赖波次推进——契约/数据模型/共享基建/feature 共享基线第 0 波串行先做并提交；同波内写集不相交（Grep/CRG 核过）的单元并行派 developer（同波 ≤3），评审与测试设计（只读）同波并行，构建 Gate 与提交串行（`tasks.md` 与 git 提交主会话单写；纪律见 `../references/batch-splitting.md`）
+- **并行波次调度**：大批量按依赖波次推进——契约/数据模型/共享基建/feature 共享基线第 0 波串行先做并提交为基线 `B0`；同波内写集不相交（Grep/CRG 核过）的单元用 `isolation: "worktree"` 并行派 developer（同波 ≤3，从 `B0` 起、只在自家分支提交），评审与测试设计（只读）同波并行；构建 Gate 在各工作树串行跑、主会话按依赖序串行 merge（`tasks.md` 与主分支提交主会话单写；纪律见 `../references/batch-splitting.md`）
 - **门控把关**：门控语义与 /agile-dev:design 一致。
   - product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）。
   - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；三表无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
@@ -178,4 +178,4 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 大批量拆分纪律：`../references/batch-splitting.md`（判据命中才读）
 - AC 样例变异门：`../references/ac-example-mutation.md`（Gate6 触发/契约/runner/差分，命中才读）
 - 敏感单元自审确认：`../references/self-audit-gate.md`（敏感路径八类命中才读）
-- 中断交接模板：`../references/handoff-template.md`（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做时，按六节模板写 HANDOFF 再收手，「已排除的假设」节必填）
+- 中断与自交接：`../references/handoff-template.md`（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做，或 guardian 上下文水位到交接阈值时，按 frontmatter + 六节写 `handoff-<slug>.md`，「已排除的假设」「Do not」必填；`HANDOFF_AUTOSPAWN=1` 时用 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <文件>` 拉起后继会话，否则把交接路径告诉用户）

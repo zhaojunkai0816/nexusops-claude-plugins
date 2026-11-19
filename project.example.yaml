@@ -59,3 +59,13 @@ nexusops:
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-rules
+    # guardian 上下文水位（键语义见 guardian README；窗口默认按模型：带 [1m] 1M、其余 200k）
+    # GUARDIAN_CONTEXT_MODE: warn
+    # GUARDIAN_CONTEXT_WINDOW: 200000
+    # GUARDIAN_CONTEXT_WARN: 70
+    # GUARDIAN_CONTEXT_HANDOFF: 85
+    # agile-dev 自交接（键语义见 agile-dev README）
+    # HANDOFF_AUTOSPAWN: 0
+    # HANDOFF_MAX_GENERATIONS: 5
+    # HANDOFF_MAX_BUDGET_USD: ""
+    # HANDOFF_PERMISSION_MODE: acceptEdits

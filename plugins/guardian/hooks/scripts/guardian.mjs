@@ -9,11 +9,25 @@
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）
 //   session (SessionStart)            source=compact 注入状态摘要（压缩前计数/预算保留）；顺手清理过期产物
+//   context (Stop)                    上下文水位：读 transcript 末条 usage 算占用，到阈值每代注入一次
+//                                     （GUARDIAN_CONTEXT_MODE=off|warn|handoff；窗口取 GUARDIAN_CONTEXT_WINDOW
+//                                     或 CLAUDE_CODE_MAX_CONTEXT_TOKENS，未配置按模型默认：带 [1m] 1M、其余 200k）
 //
 // 状态与日志落 <项目根>/.claude/logs/hook/（gitignore；GUARDIAN_LOG_DIR 可重定向；GUARDIAN_LOG=off 全关）。
 // 红线：引擎自身任何异常静默 exit 0（失败静默）；命中规则的提醒/拦截是 hook 在正常工作。
-// 用法：node guardian.mjs budget|postok|failure|prompt|session（由 hooks 启动器调用）。
-import { existsSync, readFileSync, readdirSync, rmSync, statSync, unlinkSync } from 'node:fs'
+// 用法：node guardian.mjs budget|postok|failure|prompt|session|context（由 hooks 启动器调用）。
+import {
+  closeSync,
+  existsSync,
+  fstatSync,
+  openSync,
+  readFileSync,
+  readdirSync,
+  readSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+} from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
@@ -56,6 +70,16 @@ const BUDGET_MODE =
     .toLowerCase() === 'remind'
     ? 'remind'
     : 'deny'
+const CONTEXT_MODE = (() => {
+  const m = String(process.env.GUARDIAN_CONTEXT_MODE || 'warn')
+    .trim()
+    .toLowerCase()
+  return m === 'off' || m === 'handoff' ? m : 'warn'
+})()
+const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 70)
+const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 85)
+const CONTEXT_WINDOW_CFG =
+  intEnv('GUARDIAN_CONTEXT_WINDOW', 0) || intEnv('CLAUDE_CODE_MAX_CONTEXT_TOKENS', 0)
 
 /** 会话状态文件路径；无 sid 返回 null（无键不守卫，静默放行）。 */
 function stateFile() {
@@ -70,14 +94,19 @@ function loadState() {
   if (!file) return null
   const st = readJsonAtomic(file) || {}
   if (!st.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) {
-    return { file, sigs: {}, files: [] } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
+    return { file, sigs: {}, files: [], ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
   }
-  return { file, sigs: st.sigs || {}, files: st.files || [] }
+  return { file, sigs: st.sigs || {}, files: st.files || [], ctx: st.ctx || null }
 }
 
 function saveState(st) {
   if (!st?.file) return
-  writeJsonAtomic(st.file, { updatedAt: new Date().toISOString(), sigs: st.sigs, files: st.files })
+  writeJsonAtomic(st.file, {
+    updatedAt: new Date().toISOString(),
+    sigs: st.sigs,
+    files: st.files,
+    ctx: st.ctx || null,
+  })
 }
 
 // ── 失败签名条目：cmd + err 双掩码键（cmd 相同的换皮重试折叠为同一条；err 变化视为新指纹）──────
@@ -106,6 +135,74 @@ function ctx(event, text) {
     JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }),
   )
   process.exit(0)
+}
+
+const TRANSCRIPT_TAIL_BYTES = 512 * 1024
+
+/**
+ * 从 transcript 尾部找最后一条 assistant usage，返回输入侧总 tokens 与该条模型标识。
+ * @param {string|undefined} path - hook 输入 transcript_path（可能带 ~）。
+ * @returns {{tokens: number, model: string}|null} 文件不可读/无 usage 返回 null。
+ */
+function lastAssistantUsage(path) {
+  try {
+    const file = String(path || '').replace(/^~(?=\/)/, process.env.HOME || '')
+    if (!file) return null
+    const fd = openSync(file, 'r')
+    try {
+      const size = fstatSync(fd).size
+      if (size <= 0) return null
+      const start = Math.max(0, size - TRANSCRIPT_TAIL_BYTES)
+      const buf = Buffer.alloc(size - start)
+      readSync(fd, buf, 0, buf.length, start)
+      const lines = buf.toString('utf8').split('\n')
+      if (start > 0) lines.shift() // 截断窗口的首行可能不完整
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i].trim()
+        if (!line) continue
+        let entry
+        try {
+          entry = JSON.parse(line)
+        } catch {
+          continue
+        }
+        const u = entry?.message?.usage
+        if (!u) continue
+        const tokens =
+          Number(u.input_tokens || 0) +
+          Number(u.cache_read_input_tokens || 0) +
+          Number(u.cache_creation_input_tokens || 0)
+        if (tokens > 0) return { tokens, model: String(entry.message.model || '') }
+      }
+      return null
+    } finally {
+      closeSync(fd)
+    }
+  } catch {
+    return null
+  }
+}
+
+/** 未配置窗口时的默认值：带 [1m] 后缀的模型 1M，其余按 200k（宁可晚触发，不误触发）。 */
+function defaultContextWindow(model) {
+  return /\[1m\]|[-_/]1m\b/i.test(String(model || '')) ? 1_000_000 : 200_000
+}
+
+/** ZCode Stop 用顶层 decision:block 继续；Claude Code 用 hookSpecificOutput.additionalContext。 */
+function stopFeedback(text) {
+  if (process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT) {
+    process.stdout.write(JSON.stringify({ decision: 'block', reason: text }))
+    process.exit(0)
+  }
+  ctx('Stop', text)
+}
+
+/** agile-dev 兄弟目录里的文件路径（同 marketplace）；取不到返回空串。 */
+function agileDevPath(rel) {
+  const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
+  if (!pluginRoot) return ''
+  const p = join(pluginRoot, '..', 'agile-dev', rel)
+  return existsSync(p) ? p : ''
 }
 
 // ── mode 分发 ────────────────────────────────────────────────────────────────
@@ -309,6 +406,71 @@ try {
         ctx('SessionStart', `guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
       }
     }
+    process.exit(0)
+  }
+
+  if (mode === 'context') {
+    if (CONTEXT_MODE === 'off' || !sid) process.exit(0)
+    if (payload.stop_hook_active) process.exit(0) // 已因 stop hook 续跑，不重复注入
+    const usage = lastAssistantUsage(payload.transcript_path)
+    if (!usage) {
+      logEvent(root, {
+        plugin: 'guardian',
+        hook: 'context-meter',
+        event: 'Stop',
+        action: 'no-usage', // transcript 未落 usage（异步写滞后/格式不符）：静默跳过但留痕
+      })
+      process.exit(0)
+    }
+    const tokens = usage.tokens
+    const windowTokens = CONTEXT_WINDOW_CFG || defaultContextWindow(usage.model)
+    const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
+    const st = loadState()
+    if (!st) process.exit(0)
+    const prev =
+      st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, handoff: false }
+    // 本代提醒额度：水位回落 >10 点重置（与可配置压缩线解耦，防跨档抖动重复提醒）
+    if (pct < prev.pct - 10) {
+      prev.warned = false
+      prev.handoff = false
+    }
+    let action = 'observe'
+    let text = ''
+    if (CONTEXT_MODE === 'handoff' && pct >= CONTEXT_HANDOFF && !prev.handoff) {
+      prev.handoff = true
+      prev.warned = true
+      action = 'handoff'
+      const script = agileDevPath(join('scripts', 'handoff.sh'))
+      const template = agileDevPath(join('references', 'handoff-template.md'))
+      text =
+        `guardian 交接阈值已到：约 ${pct}%（${tokens} / ${windowTokens} tokens）。\n` +
+        `现在做交接（本代只提示一次）：\n` +
+        `1) 在当前任务工作空间根（.claude/specs/<specId>/ 或 .claude/delivery/<id>/）写 handoff-<slug>.md；\n` +
+        `2) 正文按 ${template || 'agile-dev 的 handoff-template'} 六节全写（What is ruled out 与 Do not 必填）；\n` +
+        (script
+          ? `3) HANDOFF_AUTOSPAWN=1 时执行 bash "${script}" spawn <交接文件> 拉起后继会话；为 0 时把交接文件路径告诉用户。\n`
+          : `3) agile-dev 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
+        `交接写完再结束本轮。`
+    } else if (pct >= CONTEXT_WARN && !prev.warned) {
+      prev.warned = true
+      action = 'warn'
+      text =
+        `guardian 上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
+        `到 ${CONTEXT_HANDOFF}% 会要求写交接，先把关键结论落盘。`
+    }
+    prev.pct = pct
+    st.ctx = prev
+    logEvent(root, {
+      plugin: 'guardian',
+      hook: 'context-meter',
+      event: 'Stop',
+      tokens,
+      window: windowTokens,
+      pct,
+      action,
+    })
+    saveState(st)
+    if (text) stopFeedback(text)
     process.exit(0)
   }
 

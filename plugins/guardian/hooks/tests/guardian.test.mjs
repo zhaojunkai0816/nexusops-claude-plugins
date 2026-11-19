@@ -234,6 +234,7 @@ test('scratch 豁免：/tmp 与 HANDOFF*.md 不占预算', () => {
   for (const f of [
     '/tmp/scratch/x.js',
     join(root, 'HANDOFF-loop.md'),
+    join(root, 'handoff-loop.md'),
     join(root, '.claude/logs/hook/hooks.jsonl'),
   ]) {
     const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
@@ -359,4 +360,114 @@ test('状态文件始终为合法 JSON', () => {
   const env = { GUARDIAN_LOG_DIR: dir }
   runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
   doesNotThrow(() => JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8')))
+})
+
+// ── 上下文水位（Stop）──────────────────────────────────────────────────────────
+function transcriptWith(tokens, dir, model = 'claude-test') {
+  const file = join(dir, `transcript-${tokens}-${model.replace(/\W/g, '_')}.jsonl`)
+  writeFileSync(
+    file,
+    [
+      JSON.stringify({ type: 'user', message: { role: 'user', content: 'hi' } }),
+      JSON.stringify({
+        type: 'assistant',
+        message: {
+          role: 'assistant',
+          model,
+          usage: {
+            input_tokens: 10,
+            cache_creation_input_tokens: 0,
+            cache_read_input_tokens: Math.max(0, tokens - 10),
+          },
+        },
+      }),
+    ].join('\n') + '\n',
+  )
+  return file
+}
+function ctxPayload(dir, tokens, extra = {}) {
+  const { model = 'claude-test', ...rest } = extra
+  return {
+    hook_event_name: 'Stop',
+    session_id: sid('c'),
+    cwd: process.cwd(),
+    transcript_path: transcriptWith(tokens, dir, model),
+    stop_hook_active: false,
+    ...rest,
+  }
+}
+const ctxEnv = (dir, extra = {}) => ({
+  GUARDIAN_LOG_DIR: dir,
+  GUARDIAN_CONTEXT_WINDOW: '1000',
+  GUARDIAN_CONTEXT_MODE: 'warn',
+  CLAUDE_CODE_MAX_CONTEXT_TOKENS: '',
+  ...extra,
+})
+
+test('上下文水位：达 warn 阈值注入一次，回落 >10 点后可再注入', () => {
+  const dir = setup()
+  const env = ctxEnv(dir)
+  const first = runHook(GUARD, ['context'], ctxPayload(dir, 750), env)
+  ok(first.stdout.includes('75%'), first.stdout)
+  ok(first.stdout.includes('水位'), first.stdout)
+  strictEqual(runHook(GUARD, ['context'], ctxPayload(dir, 750), env).stdout, '', '同代不重复')
+  runHook(GUARD, ['context'], ctxPayload(dir, 500), env) // 回落到 50%，重置本代额度
+  const again = runHook(GUARD, ['context'], ctxPayload(dir, 800), env)
+  ok(again.stdout.includes('80%'), `回落重置后应再注入：${again.stdout}`)
+})
+test('上下文交接：mode=handoff 达阈值注入交接指令，Claude 走 additionalContext', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900), env)
+  const out = JSON.parse(r.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('交接阈值'), r.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('handoff-'), '应给出交接文件命名')
+  ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求六节模板')
+  strictEqual(runHook(GUARD, ['context'], ctxPayload(dir, 900), env).stdout, '', '同代不重复')
+})
+test('上下文交接：ZCode 走 decision:block', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff', ZCODE_PLUGIN_ID: 't' })
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900), env)
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.decision, 'block')
+  ok(out.reason.includes('交接阈值'), r.stdout)
+})
+test('上下文水位：stop_hook_active 不注入', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 950, { stop_hook_active: true }), env)
+  strictEqual(r.stdout, '')
+})
+test('上下文水位：无配置时按模型默认窗口（[1m] → 1M，其余 200k）', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_WINDOW: '', GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const small = runHook(GUARD, ['context'], ctxPayload(dir, 190000, { model: 'claude-x' }), env)
+  ok(small.stdout.includes('95%'), `200k 默认应触发：${small.stdout}`)
+  const large = runHook(
+    GUARD,
+    ['context'],
+    ctxPayload(dir, 190000, { model: 'claude-opus-5[1m]', session_id: sid('l') }),
+    env,
+  )
+  strictEqual(large.stdout, '', '1M 模型同 token 量不应触发')
+})
+test('上下文水位：无 usage 的 transcript 静默', () => {
+  const dir = setup()
+  const tx = join(dir, 'empty.jsonl')
+  writeFileSync(tx, '{"type":"user","message":{"role":"user","content":"hi"}}\n')
+  const r = runHook(
+    GUARD,
+    ['context'],
+    {
+      hook_event_name: 'Stop',
+      session_id: sid('c'),
+      cwd: process.cwd(),
+      transcript_path: tx,
+      stop_hook_active: false,
+    },
+    ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' }),
+  )
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
 })

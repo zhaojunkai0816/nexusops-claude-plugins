@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "guardian",
-  "version": "1.0.4",
-  "description": "过程守卫 hook：失败循环哨兵（同签名连败 W 提醒）+ 文件预算守卫（项目内 distinct 文件超限 deny/提醒）+ hook 观测日志（.claude/logs/hook，含全部插件 hook 运行流水与异常留痕）+ /guardian:status 看板。Claude Code / ZCode 共用",
+  "version": "1.1.0",
+  "description": "过程守卫 hook：失败循环哨兵 + 文件预算守卫（超范围 deny/提醒）+ 上下文水位（Stop 读 transcript，阈值注入水位/交接指令）+ hook 观测日志（.claude/logs/hook）+ /guardian:status 看板。Claude Code / ZCode 共用",
   "author": {
     "name": "zhaojunkai"
   }
