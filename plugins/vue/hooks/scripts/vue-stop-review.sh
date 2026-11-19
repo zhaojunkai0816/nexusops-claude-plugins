@@ -4,6 +4,12 @@
 # 只做解释器解析链 + exec Node 适配器；宿主协议互译与 CLI 调用全在 vue-cli-hook.mjs。
 # nexusops-rules env 提供（project.yaml/project.local.yaml 的 nexusops.env） VUE_LINT_FAILURE_MODE 等机器私有配置；Node 缺失静默 exit 0（失败静默红线）。
 set -uo pipefail
+
+# Stop 早退：本轮没有本栈相关扩展名的改动时，不启动 env/node/CLI。
+# git 不可用或非 git 仓库时继续走原链路（保持原行为）。
+if changed="$(git -C "$PWD" status --porcelain 2>/dev/null)"; then
+  printf '%s\n' "$changed" | grep -Eq '\.(vue|ts|tsx|js|jsx|mjs|cjs)($|")' || exit 0
+fi
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"

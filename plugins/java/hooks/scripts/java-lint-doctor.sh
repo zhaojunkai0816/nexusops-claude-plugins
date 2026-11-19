@@ -5,6 +5,17 @@
 # 静默放行——本探测在会话起点一次性告知「门禁空转」，避免用户误以为有检查。
 # 已就绪静默 exit 0；缺依赖经 additionalContext 提示一次；永不阻塞、不写 stderr（失败静默红线）。
 set -uo pipefail
+# 24h 就绪缓存：CLI/node 可用性同机复用，避免每个栈 doctor 重复跑 env/node 探测。
+doctor_cache="${HOME:-}/.nexusops/state/doctor-ready"
+if [ -n "${HOME:-}" ] && [ -f "$doctor_cache" ] &&
+  [ -n "$(find "$doctor_cache" -mmin -1440 -print -quit 2>/dev/null)" ]; then
+  cached_bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+  if { command -v "$cached_bin" >/dev/null 2>&1 || command -v "${cached_bin}.cmd" >/dev/null 2>&1; } &&
+    { command -v node >/dev/null 2>&1 || command -v node.exe >/dev/null 2>&1; }; then
+    exit 0
+  fi
+fi
+
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
 [ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
@@ -25,6 +36,10 @@ if command -v "$bin" >/dev/null 2>&1 || command -v "${bin}.cmd" >/dev/null 2>&1;
   cli_ok=1
 fi
 if [ "$cli_ok" = 1 ] && [ "$node_ok" = 1 ]; then
+  if [ -n "${HOME:-}" ]; then
+    mkdir -p "${HOME}/.nexusops/state" 2>/dev/null || true
+    : > "${HOME}/.nexusops/state/doctor-ready" 2>/dev/null || true
+  fi
   exit 0
 fi
 missing=""
