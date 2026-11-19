@@ -20,6 +20,7 @@ project.local
 .claude/.env
 .trae
 docs/references/claude-plugins-official/
+docs/references/cursor-plugins-official/
 # 第三方 skill/插件源码参考(本地查阅，不进 git)
 docs/superpowers/
 docs/ui-ux-pro-max/
