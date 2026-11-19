@@ -189,7 +189,7 @@ json/java/react/vue/autotest 的 stop-review 全部无条件启动，各自跑 `
 **正例**
 
 - 启动器先按 `git status` 的扩展名早退；无关栈直接 `exit 0`。
-- 有共享改动账本后，读账本代替各自跑 git。
+- 有共享文件改动流后，读改动流代替各自跑 git。
 
 **边界**
 
@@ -325,7 +325,7 @@ const file = payload.tool_input.changedFiles
 
 - `NotebookEdit` 用 `notebook_path`，不是 `file_path`。
 - Bash 改动文件在 `tool_response.bashEditDiff.changedFiles`，不在 `tool_input`。
-- 取错字段通常静默为空，账本永远不增长。
+- 取错字段通常静默为空，文件改动记录永远不增长。
 
 **正例**
 
@@ -459,7 +459,7 @@ Stop hook 把检测到的模式直接写进 `MEMORY.md` 或项目 rules。
 
 **边界**
 
-确定性状态（计数、账本、缓存）可以自动写；知识类内容不行。
+确定性状态（计数、改动记录、缓存）可以自动写；知识类内容不行。
 
 ## 五、跨工具与边界
 

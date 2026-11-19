@@ -104,13 +104,13 @@ function loadState() {
   if (!file) return null
   const st = readJsonAtomic(file) || {}
   if (!st.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) {
-    return { file, sigs: {}, files: [], ledger: [], lastPrompt: '', ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
+    return { file, sigs: {}, files: [], changedFiles: [], lastPrompt: '', ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
   }
   return {
     file,
     sigs: st.sigs || {},
     files: st.files || [],
-    ledger: st.ledger || [],
+    changedFiles: st.changedFiles || [],
     lastPrompt: st.lastPrompt || '',
     ctx: st.ctx || null,
   }
@@ -122,14 +122,14 @@ function saveState(st) {
     updatedAt: new Date().toISOString(),
     sigs: st.sigs,
     files: st.files,
-    ledger: st.ledger || [],
+    changedFiles: st.changedFiles || [],
     lastPrompt: st.lastPrompt || '',
     ctx: st.ctx || null,
   })
 }
 
-// ── 会话改动账本：Edit/Write/NotebookEdit 与 Bash 改动的项目内相对路径 ─────────────
-const LEDGER_MAX = 200
+// ── 会话文件改动记录：Edit/Write/NotebookEdit 与 Bash 改动的项目内相对路径 ─────────────
+const CHANGED_FILES_MAX = 200
 // scratch 豁免：临时文件是工作材料，不是改动范围（stop-line 线上 Bug 2 的修复语义）
 const SCRATCH_PREFIXES = [
   '/tmp/',
@@ -142,7 +142,7 @@ const SCRATCH_PREFIXES = [
 ]
 
 /**
- * 判定路径是否属于账本范围，并给出项目内相对路径。
+ * 判定路径是否属于改动记录范围，并给出项目内相对路径。
  * @param {string} file - 绝对路径或相对路径。
  * @returns {{abs: string, rel: string, scratch: boolean, underRoot: boolean, handoff: boolean}} 路径分类结果与项目内相对路径。
  */
@@ -160,21 +160,22 @@ function classifyPath(file) {
 }
 
 /**
- * 把项目内相对路径加入账本（去重、环形上限）。
- * @param {{ledger: string[]}} st - 会话状态。
+ * 把项目内相对路径加入改动记录（去重、环形上限）。
+ * @param {{changedFiles: string[]}} st - 会话状态。
  * @param {string} rel - 项目内相对路径。
  * @returns {boolean} 是否新增。
  */
-function addLedger(st, rel) {
-  if (!rel || st.ledger.includes(rel)) return false
-  st.ledger.push(rel)
-  if (st.ledger.length > LEDGER_MAX) st.ledger.splice(0, st.ledger.length - LEDGER_MAX)
+function addChangedFile(st, rel) {
+  if (!rel || st.changedFiles.includes(rel)) return false
+  st.changedFiles.push(rel)
+  if (st.changedFiles.length > CHANGED_FILES_MAX)
+    st.changedFiles.splice(0, st.changedFiles.length - CHANGED_FILES_MAX)
   return true
 }
 
 /**
- * Stop 时写跨会话接续摘要（最近指令 + 改动账本）。
- * @param {{ledger?: string[], files?: string[], lastPrompt?: string}} st - 会话状态。
+ * Stop 时写跨会话接续摘要（最近指令 + 改动记录）。
+ * @param {{changedFiles?: string[], files?: string[], lastPrompt?: string}} st - 会话状态。
  */
 function writeCatchup(st) {
   if (!st || !sid) return
@@ -182,19 +183,22 @@ function writeCatchup(st) {
     updatedAt: new Date().toISOString(),
     sessionId: sid,
     lastPrompt: st.lastPrompt || '',
-    changed: (st.ledger || []).slice(-50),
+    changedFiles: (st.changedFiles || []).slice(-50),
     budgetFiles: (st.files || []).length,
   })
 }
 
 /**
  * 读跨会话接续摘要；24h 外视为过期。
- * @returns {{updatedAt: string, sessionId: string, lastPrompt: string, changed: string[]}|null} 接续摘要；缺失/过期返回 null。
+ * @returns {{updatedAt: string, sessionId: string, lastPrompt: string, changedFiles: string[]}|null} 接续摘要；缺失/过期返回 null。
  */
 function readCatchup() {
   const st = readJsonAtomic(catchupFile())
   if (!st?.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) return null
-  return { ...st, changed: Array.isArray(st.changed) ? st.changed : [] }
+  return {
+    ...st,
+    changedFiles: Array.isArray(st.changedFiles || st.changed) ? st.changedFiles || st.changed : [],
+  }
 }
 
 /** 当前工作树未提交条目数；非 git 仓库/读取失败返回 null。 */
@@ -212,18 +216,18 @@ function gitDirtyCount() {
 
 /**
  * 把接续摘要格式化为 SessionStart 注入文本（≤6 行）。
- * @param {{updatedAt: string, sessionId: string, lastPrompt: string, changed: string[]}} st - 接续摘要。
+ * @param {{updatedAt: string, sessionId: string, lastPrompt: string, changedFiles: string[]}} st - 接续摘要。
  * @returns {string} 注入文本。
  */
 function formatCatchup(st) {
-  const files = st.changed.slice(-5)
-  const more = st.changed.length - files.length
+  const files = st.changedFiles.slice(-5)
+  const more = st.changedFiles.length - files.length
   const when = String(st.updatedAt).replace('T', ' ').slice(0, 16)
   const sid8 = String(st.sessionId || '').slice(0, 8)
   const lines = [
     `guardian 上次会话（${when}${sid8 ? `，${sid8}` : ''}）：`,
     `- 最后指令：${st.lastPrompt || '（未记录）'}`,
-    `- 改动 ${st.changed.length} 文件：${files.length ? files.join(', ') : '（无）'}${more > 0 ? ` 等 ${more} 个` : ''}`,
+    `- 改动 ${st.changedFiles.length} 文件：${files.length ? files.join(', ') : '（无）'}${more > 0 ? ` 等 ${more} 个` : ''}`,
   ]
   const dirty = gitDirtyCount()
   if (dirty !== null) lines.push(`- 当前未提交：${dirty} 项（继续前先看 git status）`)
@@ -442,15 +446,15 @@ try {
     if (!sid) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
-    // Bash 改动的文件并入会话账本（bashEditDiff 尽力而为，缺失/不完整时静默跳过）
+    // Bash 改动的文件并入会话改动记录（bashEditDiff 尽力而为，缺失/不完整时静默跳过）
     let added = 0
-    const changed = payload.tool_response?.bashEditDiff?.changedFiles
-    if (Array.isArray(changed)) {
-      for (const f of changed) {
+    const changedByBash = payload.tool_response?.bashEditDiff?.changedFiles
+    if (Array.isArray(changedByBash)) {
+      for (const f of changedByBash) {
         if (typeof f !== 'string' || !f) continue
         const c = classifyPath(f)
         if (c.scratch || c.handoff || !c.underRoot) continue
-        if (addLedger(st, c.rel)) added += 1
+        if (addChangedFile(st, c.rel)) added += 1
       }
     }
     const cmdSig = mask(payload.tool_input?.command || '', 300)
@@ -481,10 +485,10 @@ try {
         root,
         {
           plugin: 'guardian',
-          hook: 'session-ledger',
+          hook: 'file-changes',
           event: 'PostToolUse',
           added,
-          total: st.ledger.length,
+          total: st.changedFiles.length,
           action: 'add',
         },
         payload,
@@ -508,7 +512,7 @@ try {
     if (scratch || handoff || !underRoot) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
-    addLedger(st, rel)
+    addChangedFile(st, rel)
     if (!st.files.includes(rel)) st.files.push(rel)
     const count = st.files.length
     if (count <= MAX_FILES) {
@@ -651,14 +655,14 @@ try {
       const st = loadState()
       if (st) {
         const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
-        if (st.files.length > 0 || st.ledger.length > 0 || worst) {
+        if (st.files.length > 0 || st.changedFiles.length > 0 || worst) {
           const parts = []
           if (worst)
             parts.push(
               `失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`,
             )
           if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
-          if (st.ledger.length > 0) parts.push(`会话改动 ${st.ledger.length} 文件`)
+          if (st.changedFiles.length > 0) parts.push(`会话改动 ${st.changedFiles.length} 文件`)
           sessionParts.push(`guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
         }
       }
