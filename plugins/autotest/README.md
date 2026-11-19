@@ -32,6 +32,7 @@
 - **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3）**。
 - 规则总表 `nexusops-rules list --stack pytest`。
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-rules CLI / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（W、会话内一次、非阻塞；playwright 栈不启用）。
+- **测试结果摘要**：`PostToolUse(Bash)` 解析 pytest / npm·pnpm·yarn test / vitest 输出，注入一行通过/失败摘要；命令不匹配或解析不到计数时静默跳过。
 
 | 规则 ID | 规则 | 档 |
 | --- | --- | --- |

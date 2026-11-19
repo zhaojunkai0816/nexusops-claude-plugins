@@ -23,7 +23,6 @@
         "hooks": [
           {
             "type": "command",
-            "if": "Edit(**/*.py)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/pytest-lint-hook.sh\"",
             "timeout": 15,
             "shell": "bash",
@@ -32,39 +31,24 @@
           },
           {
             "type": "command",
-            "if": "Edit(**/*.ts*)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/playwright-lint-hook.sh\"",
             "timeout": 15,
             "shell": "bash",
             "onFailure": "continue",
             "statusMessage": "playwright lint 正在检查改动…"
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
           {
             "type": "command",
-            "if": "Edit(**/*.js*)",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/playwright-lint-hook.sh\"",
-            "timeout": 15,
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/test-signal.sh\"",
+            "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "playwright lint 正在检查改动…"
-          },
-          {
-            "type": "command",
-            "if": "Edit(**/*.mjs)",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/playwright-lint-hook.sh\"",
-            "timeout": 15,
-            "shell": "bash",
-            "onFailure": "continue",
-            "statusMessage": "playwright lint 正在检查改动…"
-          },
-          {
-            "type": "command",
-            "if": "Edit(**/*.cjs)",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/playwright-lint-hook.sh\"",
-            "timeout": 15,
-            "shell": "bash",
-            "onFailure": "continue",
-            "statusMessage": "playwright lint 正在检查改动…"
+            "statusMessage": "解析测试结果…"
           }
         ]
       }

@@ -4,6 +4,10 @@
 # 只做解释器解析链 + exec Node 适配器；宿主协议互译与 CLI 调用全在 autotest-cli-hook.mjs。
 # nexusops-rules env 提供（project.yaml/project.local.yaml 的 nexusops.env） PYTEST_LINT_FAILURE_MODE 等机器私有配置；Node 缺失静默 exit 0（失败静默红线）。
 set -uo pipefail
+
+# 廉价预检：非本栈文件直接退出，避免启动 env/node/CLI（ZCode 忽略 if 时仍生效）。
+payload="$(cat)"
+printf '%s' "$payload" | grep -Eq '"(file_path|notebook_path)"[[:space:]]*:[[:space:]]*"[^"]*\.py"' || exit 0
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
@@ -23,4 +27,4 @@ for cand in node node.exe; do
   fi
 done
 [ -n "$node_bin" ] || exit 0
-exec "$node_bin" "${dir}/autotest-cli-hook.mjs" post
+printf '%s' "$payload" | "$node_bin" "${dir}/autotest-cli-hook.mjs" post
