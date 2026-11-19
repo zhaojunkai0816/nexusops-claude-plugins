@@ -112,6 +112,33 @@ test('is_interrupt 不计入失败', () => {
   })
   ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '中断不应建状态')
 })
+test('首因提示：首次失败命中常见模式', () => {
+  const dir = setup()
+  const r = runHook(GUARD, ['failure'], failPayload('foo', 'zsh: command not found: foo'), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  strictEqual(r.code, 0)
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('首因提示'), text)
+  ok(text.includes('命令未找到'), text)
+})
+test('首因提示只在首次出现，重复交给连败哨兵', () => {
+  const dir = setup()
+  const env = { GUARDIAN_LOG_DIR: dir }
+  const payload = failPayload('foo', 'zsh: command not found: foo')
+  const first = runHook(GUARD, ['failure'], payload, env)
+  ok(first.stdout.includes('首因提示'))
+  const second = runHook(GUARD, ['failure'], payload, env)
+  strictEqual(second.stdout, '', '第二次同签名不应重复首因提示')
+})
+test('未命中常见模式的首因静默', () => {
+  const dir = setup()
+  const r = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
+})
 test('同命令成功清零失败计数（postok）', () => {
   const dir = setup()
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }

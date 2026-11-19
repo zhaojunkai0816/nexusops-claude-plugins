@@ -230,6 +230,56 @@ function formatCatchup(st) {
   return lines.join('\n')
 }
 
+// ── 首因提示：常见失败模式 → 一行原因与下一步（只提示首次出现，重复交给连败哨兵）──
+const ERROR_HINTS = [
+  {
+    re: /command not found|: not found\b/i,
+    cause: '命令未找到',
+    next: '检查 PATH 或安装对应工具',
+  },
+  {
+    re: /permission denied|EACCES/i,
+    cause: '权限不足',
+    next: '检查文件权限或是否需要提升权限',
+  },
+  {
+    re: /no such file or directory|ENOENT/i,
+    cause: '路径不存在',
+    next: '检查路径与当前工作目录',
+  },
+  {
+    re: /cannot find module|module not found|modulenotfounderror|importerror/i,
+    cause: '依赖缺失',
+    next: '安装对应依赖后重试',
+  },
+  {
+    re: /connection refused|ECONNREFUSED/i,
+    cause: '连接被拒绝',
+    next: '确认目标服务已启动、端口正确',
+  },
+  {
+    re: /address already in use|EADDRINUSE/i,
+    cause: '端口被占用',
+    next: '换端口或停止占用该端口的进程',
+  },
+  { re: /timed out|timeout|ETIMEDOUT/i, cause: '执行超时', next: '检查网络/服务状态或调大超时' },
+  { re: /no space left|ENOSPC/i, cause: '磁盘空间不足', next: '清理磁盘后重试' },
+  { re: /out of memory|ENOMEM/i, cause: '内存不足', next: '降低并发或释放内存' },
+  { re: /syntaxerror|parseerror/i, cause: '语法/解析错误', next: '检查最近改动的文件' },
+]
+
+/**
+ * 按常见失败文本给出首因与下一步。
+ * @param {string} text - 失败错误文本。
+ * @returns {{cause: string, next: string}|null} 未命中模式返回 null。
+ */
+function classifyError(text) {
+  for (const hint of ERROR_HINTS) {
+    if (hint.re.test(text)) return { cause: hint.cause, next: hint.next }
+  }
+  return null
+}
+
 // ── 失败签名条目：cmd + err 双掩码键（cmd 相同的换皮重试折叠为同一条；err 变化视为新指纹）──────
 function failureEntry(st, cmdSig, errSig) {
   const key = `${cmdSig}|${errSig}`
@@ -339,6 +389,8 @@ try {
     const cmdSig = mask(payload.tool_input?.command || '', 300)
     const errSig = mask(errText, 300)
     const entry = failureEntry(st, cmdSig, errSig)
+    // 首因提示只在签名首次出现时给一次；重复交给连败哨兵
+    const triage = entry.count === 1 ? classifyError(errText) : null
     // 提醒节流：阈值命中一次、2× 阈值再提一次，单签名最多 2 次（先落盘再输出，ctx 内部会 exit）
     const shouldWarn =
       (entry.count === LOOP_THRESHOLD || entry.count === LOOP_THRESHOLD * 2) && entry.warned < 2
@@ -355,6 +407,20 @@ try {
       },
       payload,
     )
+    if (triage) {
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'error-triage',
+          event: 'PostToolUseFailure',
+          cause: triage.cause,
+          count: entry.count,
+          action: 'triage',
+        },
+        payload,
+      )
+    }
     saveState(st)
     if (shouldWarn) {
       const sigShow = mask(`${cmdSig} → ${errSig}`, 160)
@@ -365,6 +431,9 @@ try {
           `建议停止同向重试：先用一两句写下「已验证什么 / 已排除什么」，再给出与上次不同的下一步具体动作；` +
           `若判断继续无收益，把发现汇总交回用户。光停不交接等于把问题原样丢给下一个人。`,
       )
+    }
+    if (triage) {
+      ctx('PostToolUseFailure', `guardian 首因提示：${triage.cause}。下一步：${triage.next}。`)
     }
     process.exit(0)
   }

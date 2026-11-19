@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `PreToolUse` | `Edit\|Write\|NotebookEdit` | budget | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入会话账本 |
 | `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入会话账本 |
-| `PostToolUseFailure` | `Bash` | failure | 失败签名归一化 → 连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
+| `PostToolUseFailure` | `Bash` | failure | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
 | `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；会话账本保留） |
 | `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；顺手清理过期状态与轮转日志 |
 | `Stop` | — | context | 写跨会话接续摘要；上下文水位：读 transcript 末条 usage，到阈值每代注入一次（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`） |
@@ -18,6 +18,10 @@
 ### 失败循环哨兵（WARN 档）
 
 失败签名 = `mask(命令) + mask(错误文本)` 双掩码键——hex/主机端口/引号串/路径/数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
+
+### 首因提示（首次，WARN）
+
+同一失败签名首次出现时，按常见模式给一行「原因 + 下一步」：命令未找到、权限不足、路径不存在、依赖缺失、连接拒绝、端口占用、超时、磁盘/内存不足、语法错误。命中才提示，第二次起交给连败哨兵，避免重复刷屏。
 
 ### 文件预算守卫（ERROR 档，默认 deny）
 
