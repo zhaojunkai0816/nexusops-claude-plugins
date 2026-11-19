@@ -5,12 +5,14 @@
 # nexusops-rules env 提供（project.yaml/project.local.yaml 的 nexusops.env） PYTEST_LINT_FAILURE_MODE 等机器私有配置；Node 缺失静默 exit 0（失败静默红线）。
 set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
-root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
 [ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
 if [ -n "$rules_bin" ]; then
+  # set -a：env 输出是 KEY='value' 赋值（无 export），不自动导出的话 Node 引擎读不到配置
+  set -a
   eval "$("$rules_bin" env 2>/dev/null)" || true
+  set +a
   export NEXUSOPS_RULES_BIN="${NEXUSOPS_RULES_BIN:-$rules_bin}"
 fi
 node_bin=""

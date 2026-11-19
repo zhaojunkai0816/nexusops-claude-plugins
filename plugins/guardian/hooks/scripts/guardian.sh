@@ -6,7 +6,6 @@
 # Node 缺失静默 exit 0（失败静默红线）。用法：guardian.sh budget|postok|failure|prompt|session
 set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
-root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
 [ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"

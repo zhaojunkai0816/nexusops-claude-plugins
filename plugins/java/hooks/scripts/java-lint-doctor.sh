@@ -5,7 +5,6 @@
 # 静默放行——本探测在会话起点一次性告知「门禁空转」，避免用户误以为有检查。
 # 已就绪静默 exit 0；缺依赖经 additionalContext 提示一次；永不阻塞、不写 stderr（失败静默红线）。
 set -uo pipefail
-root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
 # 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
 [ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
