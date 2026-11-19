@@ -6,10 +6,10 @@
 
 | 事件 | matcher | mode | 行为 |
 | --- | --- | --- | --- |
-| `PreToolUse` | `Edit\|Write` | budget | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档） |
-| `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数（修好了就清零） |
+| `PreToolUse` | `Edit\|Write\|NotebookEdit` | budget | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入会话账本 |
+| `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入会话账本 |
 | `PostToolUseFailure` | `Bash` | failure | 失败签名归一化 → 连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
-| `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权） |
+| `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；会话账本保留） |
 | `SessionStart` | — | session | `source=compact` 注入一行状态摘要（压缩前状态保留）；顺手清理过期状态与轮转日志 |
 | `Stop` | — | context | 上下文水位：读 transcript 末条 usage，到阈值每代注入一次（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`） |
 
@@ -22,6 +22,12 @@
 ### 文件预算守卫（ERROR 档，默认 deny）
 
 只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`handoff*.md`（大小写不敏感；临时文件与交接文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
+
+### 会话改动账本
+
+`state.ledger` 记录本会话改过的项目内文件：`Edit` / `Write` / `NotebookEdit` 在预算检查时写入，Bash 的成功改动经 `bashEditDiff.changedFiles` 并入。账本去重、上限 200 条，`UserPromptSubmit` 只清预算表不清账本。
+
+账本供后续 catch-up、写冲突检测与会话收尾复用；`bashEditDiff` 是尽力而为（v2.1.269+，可能截断或遗漏），不作为审计依据。
 
 ### 上下文水位（Stop）
 

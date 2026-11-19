@@ -94,9 +94,15 @@ function loadState() {
   if (!file) return null
   const st = readJsonAtomic(file) || {}
   if (!st.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) {
-    return { file, sigs: {}, files: [], ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
+    return { file, sigs: {}, files: [], ledger: [], ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
   }
-  return { file, sigs: st.sigs || {}, files: st.files || [], ctx: st.ctx || null }
+  return {
+    file,
+    sigs: st.sigs || {},
+    files: st.files || [],
+    ledger: st.ledger || [],
+    ctx: st.ctx || null,
+  }
 }
 
 function saveState(st) {
@@ -105,8 +111,53 @@ function saveState(st) {
     updatedAt: new Date().toISOString(),
     sigs: st.sigs,
     files: st.files,
+    ledger: st.ledger || [],
     ctx: st.ctx || null,
   })
+}
+
+// ── 会话改动账本：Edit/Write/NotebookEdit 与 Bash 改动的项目内相对路径 ─────────────
+const LEDGER_MAX = 200
+// scratch 豁免：临时文件是工作材料，不是改动范围（stop-line 线上 Bug 2 的修复语义）
+const SCRATCH_PREFIXES = [
+  '/tmp/',
+  '/private/tmp/',
+  '/var/tmp/',
+  '/var/folders/',
+  '/private/var/folders/',
+  `${(process.env.TMPDIR || tmpdir()).replace(/\/+$/, '')}/`,
+  join(root, '.claude', 'logs') + sep,
+]
+
+/**
+ * 判定路径是否属于账本范围，并给出项目内相对路径。
+ * @param {string} file - 绝对路径或相对路径。
+ * @returns {{abs: string, rel: string, scratch: boolean, underRoot: boolean, handoff: boolean}} 路径分类结果与项目内相对路径。
+ */
+function classifyPath(file) {
+  const abs = resolve(file)
+  const rootAbs = resolve(root)
+  const norm = (p) => p.replaceAll('\\', '/')
+  const scratch = SCRATCH_PREFIXES.some(
+    (p) => norm(abs).startsWith(norm(p)) || norm(file).startsWith(norm(p)),
+  )
+  const underRoot = norm(abs).startsWith(norm(rootAbs) + sep) // 根外文件不计数（多仓工作不受扰）
+  const handoff = /^handoff[\w.-]*\.md$/i.test(basename(abs))
+  const rel = underRoot ? norm(abs).slice(norm(rootAbs).length + 1) : ''
+  return { abs, rel, scratch, underRoot, handoff }
+}
+
+/**
+ * 把项目内相对路径加入账本（去重、环形上限）。
+ * @param {{ledger: string[]}} st - 会话状态。
+ * @param {string} rel - 项目内相对路径。
+ * @returns {boolean} 是否新增。
+ */
+function addLedger(st, rel) {
+  if (!rel || st.ledger.includes(rel)) return false
+  st.ledger.push(rel)
+  if (st.ledger.length > LEDGER_MAX) st.ledger.splice(0, st.ledger.length - LEDGER_MAX)
+  return true
 }
 
 // ── 失败签名条目：cmd + err 双掩码键（cmd 相同的换皮重试折叠为同一条；err 变化视为新指纹）──────
@@ -252,13 +303,25 @@ try {
     if (!sid) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
+    // Bash 改动的文件并入会话账本（bashEditDiff 尽力而为，缺失/不完整时静默跳过）
+    let added = 0
+    const changed = payload.tool_response?.bashEditDiff?.changedFiles
+    if (Array.isArray(changed)) {
+      for (const f of changed) {
+        if (typeof f !== 'string' || !f) continue
+        const c = classifyPath(f)
+        if (c.scratch || c.handoff || !c.underRoot) continue
+        if (addLedger(st, c.rel)) added += 1
+      }
+    }
     const cmdSig = mask(payload.tool_input?.command || '', 300)
-    if (!cmdSig) process.exit(0)
     let cleared = 0
-    for (const [key, entry] of Object.entries(st.sigs)) {
-      if (entry.cmd === cmdSig) {
-        delete st.sigs[key]
-        cleared += 1
+    if (cmdSig) {
+      for (const [key, entry] of Object.entries(st.sigs)) {
+        if (entry.cmd === cmdSig) {
+          delete st.sigs[key]
+          cleared += 1
+        }
       }
     }
     if (cleared > 0) {
@@ -273,39 +336,40 @@ try {
         },
         payload,
       )
-      saveState(st)
     }
+    if (added > 0) {
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'session-ledger',
+          event: 'PostToolUse',
+          added,
+          total: st.ledger.length,
+          action: 'add',
+        },
+        payload,
+      )
+    }
+    if (cleared > 0 || added > 0) saveState(st)
     process.exit(0)
   }
 
   if (mode === 'budget') {
     if (!sid) process.exit(0)
     const file = String(
-      payload.tool_input?.file_path || payload.tool_input?.path || payload.tool_input?.file || '',
+      payload.tool_input?.file_path ||
+        payload.tool_input?.notebook_path ||
+        payload.tool_input?.path ||
+        payload.tool_input?.file ||
+        '',
     )
     if (!file) process.exit(0)
-    // scratch 豁免：临时文件是工作材料，不是改动范围（stop-line 线上 Bug 2 的修复语义）
-    const SCRATCH_PREFIXES = [
-      '/tmp/',
-      '/private/tmp/',
-      '/var/tmp/',
-      '/var/folders/',
-      '/private/var/folders/',
-      `${(process.env.TMPDIR || tmpdir()).replace(/\/+$/, '')}/`,
-      join(root, '.claude', 'logs') + sep,
-    ]
-    const abs = resolve(file)
-    const rootAbs = resolve(root)
-    const norm = (p) => p.replaceAll('\\', '/')
-    const scratch = SCRATCH_PREFIXES.some(
-      (p) => norm(abs).startsWith(norm(p)) || norm(file).startsWith(norm(p)),
-    )
-    const underRoot = norm(abs).startsWith(norm(rootAbs) + sep) // 根外文件不计数（多仓工作不受扰）
-    const handoff = /^handoff[\w.-]*\.md$/i.test(basename(abs))
+    const { rel, scratch, handoff, underRoot } = classifyPath(file)
     if (scratch || handoff || !underRoot) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
-    const rel = norm(abs).slice(norm(rootAbs).length + 1)
+    addLedger(st, rel)
     if (!st.files.includes(rel)) st.files.push(rel)
     const count = st.files.length
     if (count <= MAX_FILES) {
@@ -441,11 +505,12 @@ try {
       const st = loadState()
       if (!st) process.exit(0)
       const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
-      if (st.files.length > 0 || worst) {
+      if (st.files.length > 0 || st.ledger.length > 0 || worst) {
         const parts = []
         if (worst)
           parts.push(`失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`)
         if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
+        if (st.ledger.length > 0) parts.push(`会话改动 ${st.ledger.length} 文件`)
         ctx('SessionStart', `guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
       }
     }

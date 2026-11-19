@@ -270,6 +270,78 @@ test('重编辑同一文件不增长预算', () => {
   cleanupRoot(root)
 })
 
+// ── 会话改动账本 ─────────────────────────────────────────────────────────────
+test('budget 记录的编辑文件进入会话账本', () => {
+  const dir = setup()
+  const root = freshRoot()
+  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  ok(st.ledger.includes('src/a.ts'), JSON.stringify(st.ledger))
+  cleanupRoot(root)
+})
+test('NotebookEdit 的 notebook_path 进入会话账本', () => {
+  const dir = setup()
+  const root = freshRoot()
+  runHook(
+    GUARD,
+    ['budget'],
+    {
+      hook_event_name: 'PreToolUse',
+      session_id: sid('x'),
+      cwd: root,
+      tool_name: 'NotebookEdit',
+      tool_input: { notebook_path: join(root, 'nb.ipynb') },
+    },
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  ok(st.ledger.includes('nb.ipynb'), JSON.stringify(st.ledger))
+  cleanupRoot(root)
+})
+test('postok 把 Bash 改动并入会话账本（去重、跳过 scratch）', () => {
+  const dir = setup()
+  const root = freshRoot()
+  runHook(
+    GUARD,
+    ['postok'],
+    {
+      hook_event_name: 'PostToolUse',
+      session_id: sid('x'),
+      cwd: root,
+      tool_name: 'Bash',
+      tool_input: { command: 'npm run build' },
+      tool_response: {
+        bashEditDiff: {
+          changedFiles: [join(root, 'src/a.ts'), join(root, 'src/a.ts'), '/tmp/scratch.ts'],
+        },
+      },
+    },
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  strictEqual(st.ledger.filter((f) => f === 'src/a.ts').length, 1, JSON.stringify(st.ledger))
+  ok(!st.ledger.some((f) => f.includes('/tmp/')), 'scratch 不应进账本')
+  cleanupRoot(root)
+})
+test('UserPromptSubmit 清预算但不丢会话账本', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '2' }
+  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'keep.ts')), env)
+  runHook(
+    GUARD,
+    ['prompt'],
+    { hook_event_name: 'UserPromptSubmit', session_id: sid('x'), cwd: root, prompt: '继续' },
+    env,
+  )
+  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  strictEqual(st.files.length, 0, '预算表应清零')
+  ok(st.ledger.includes('keep.ts'), '账本应保留')
+  cleanupRoot(root)
+})
+
 // ── 人介入重置 / 清理 / 静默红线 ──────────────────────────────────────────────
 test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
   const dir = setup()
