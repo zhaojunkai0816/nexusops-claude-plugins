@@ -222,14 +222,18 @@ try {
     const shouldWarn =
       (entry.count === LOOP_THRESHOLD || entry.count === LOOP_THRESHOLD * 2) && entry.warned < 2
     if (shouldWarn) entry.warned += 1
-    logEvent(root, {
-      plugin: 'guardian',
-      hook: 'loop-sentinel',
-      event: 'PostToolUseFailure',
-      sig: mask(`${cmdSig} → ${errSig}`, 120),
-      count: entry.count,
-      action: shouldWarn ? 'warn' : 'count',
-    })
+    logEvent(
+      root,
+      {
+        plugin: 'guardian',
+        hook: 'loop-sentinel',
+        event: 'PostToolUseFailure',
+        sig: mask(`${cmdSig} → ${errSig}`, 120),
+        count: entry.count,
+        action: shouldWarn ? 'warn' : 'count',
+      },
+      payload,
+    )
     saveState(st)
     if (shouldWarn) {
       const sigShow = mask(`${cmdSig} → ${errSig}`, 160)
@@ -258,13 +262,17 @@ try {
       }
     }
     if (cleared > 0) {
-      logEvent(root, {
-        plugin: 'guardian',
-        hook: 'loop-sentinel',
-        event: 'PostToolUse',
-        cleared,
-        action: 'clear',
-      })
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'loop-sentinel',
+          event: 'PostToolUse',
+          cleared,
+          action: 'clear',
+        },
+        payload,
+      )
       saveState(st)
     }
     process.exit(0)
@@ -301,14 +309,18 @@ try {
     if (!st.files.includes(rel)) st.files.push(rel)
     const count = st.files.length
     if (count <= MAX_FILES) {
-      logEvent(root, {
-        plugin: 'guardian',
-        hook: 'file-budget',
-        event: 'PreToolUse',
-        file: mask(rel, 120),
-        count,
-        action: 'count',
-      })
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'file-budget',
+          event: 'PreToolUse',
+          file: mask(rel, 120),
+          count,
+          action: 'count',
+        },
+        payload,
+      )
       saveState(st)
       process.exit(0)
     }
@@ -322,25 +334,33 @@ try {
       `② project.local.yaml 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。\n` +
       `若确属同一任务的连续交付，先分批提交已改文件再继续。`
     if (BUDGET_MODE === 'remind') {
-      logEvent(root, {
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'file-budget',
+          event: 'PreToolUse',
+          file: mask(rel, 120),
+          count,
+          action: 'remind',
+        },
+        payload,
+      )
+      saveState(st)
+      ctx('PreToolUse', `${head}${ways}`)
+    }
+    logEvent(
+      root,
+      {
         plugin: 'guardian',
         hook: 'file-budget',
         event: 'PreToolUse',
         file: mask(rel, 120),
         count,
-        action: 'remind',
-      })
-      saveState(st)
-      ctx('PreToolUse', `${head}${ways}`)
-    }
-    logEvent(root, {
-      plugin: 'guardian',
-      hook: 'file-budget',
-      event: 'PreToolUse',
-      file: mask(rel, 120),
-      count,
-      action: 'deny',
-    })
+        action: 'deny',
+      },
+      payload,
+    )
     saveState(st)
     process.stdout.write(
       JSON.stringify({
@@ -359,14 +379,18 @@ try {
     if (!st) process.exit(0)
     const dirty = Object.keys(st.sigs).length > 0 || st.files.length > 0
     if (dirty) {
-      logEvent(root, {
-        plugin: 'guardian',
-        hook: 'guardian',
-        event: 'UserPromptSubmit',
-        sigs: Object.keys(st.sigs).length,
-        files: st.files.length,
-        action: 'reset',
-      })
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'guardian',
+          event: 'UserPromptSubmit',
+          sigs: Object.keys(st.sigs).length,
+          files: st.files.length,
+          action: 'reset',
+        },
+        payload,
+      )
       st.sigs = {}
       st.files = []
       saveState(st)
@@ -386,9 +410,28 @@ try {
           if (Date.now() - statSync(p).mtimeMs > PRUNE_STATE_MS) rmSync(p, { force: true })
         }
       }
-      for (const name of ['hooks.jsonl.1', 'errors.jsonl.1']) {
+      for (const name of ['errors.jsonl.1']) {
         const p = join(dir, name)
         if (existsSync(p) && Date.now() - statSync(p).mtimeMs > PRUNE_LOG_MS) unlinkSync(p)
+      }
+      // 会话×hook 流水：删超保留期文件，清空后的会话目录一并移除
+      const sessionsDir = join(dir, 'sessions')
+      if (existsSync(sessionsDir)) {
+        for (const sidDir of readdirSync(sessionsDir)) {
+          const sd = join(sessionsDir, sidDir)
+          try {
+            if (!statSync(sd).isDirectory()) continue
+            let keep = 0
+            for (const f of readdirSync(sd)) {
+              const fp = join(sd, f)
+              if (Date.now() - statSync(fp).mtimeMs > PRUNE_LOG_MS) unlinkSync(fp)
+              else keep += 1
+            }
+            if (keep === 0) rmSync(sd, { recursive: true, force: true })
+          } catch {
+            /* 单个会话目录失败不影响其余 */
+          }
+        }
       }
     } catch {
       /* 清理失败静默 */
@@ -414,12 +457,16 @@ try {
     if (payload.stop_hook_active) process.exit(0) // 已因 stop hook 续跑，不重复注入
     const usage = lastAssistantUsage(payload.transcript_path)
     if (!usage) {
-      logEvent(root, {
-        plugin: 'guardian',
-        hook: 'context-meter',
-        event: 'Stop',
-        action: 'no-usage', // transcript 未落 usage（异步写滞后/格式不符）：静默跳过但留痕
-      })
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'context-meter',
+          event: 'Stop',
+          action: 'no-usage', // transcript 未落 usage（异步写滞后/格式不符）：静默跳过但留痕
+        },
+        payload,
+      )
       process.exit(0)
     }
     const tokens = usage.tokens
@@ -460,15 +507,19 @@ try {
     }
     prev.pct = pct
     st.ctx = prev
-    logEvent(root, {
-      plugin: 'guardian',
-      hook: 'context-meter',
-      event: 'Stop',
-      tokens,
-      window: windowTokens,
-      pct,
-      action,
-    })
+    logEvent(
+      root,
+      {
+        plugin: 'guardian',
+        hook: 'context-meter',
+        event: 'Stop',
+        tokens,
+        window: windowTokens,
+        pct,
+        action,
+      },
+      payload,
+    )
     saveState(st)
     if (text) stopFeedback(text)
     process.exit(0)
@@ -476,6 +527,6 @@ try {
 
   process.exit(0) // 未知 mode 静默放行
 } catch (err) {
-  logError(root, `guardian.mjs ${mode}`, err)
+  logError(root, `guardian.mjs ${mode}`, err, payload)
   process.exit(0) // 引擎异常一律静默放行（失败静默红线）
 }

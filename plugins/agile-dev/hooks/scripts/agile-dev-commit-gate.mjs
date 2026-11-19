@@ -25,7 +25,11 @@ const failureMode = (process.env[FAILURE_ENV] || 'open').trim().toLowerCase()
 
 /** 观测留痕：决策点写项目 .claude/logs/hook/hooks.jsonl（GUARDIAN_LOG=off / 写失败静默）。 */
 function log(action, extra = {}) {
-  logEvent(rootDirOf(payload), { plugin: 'agile-dev', hook: 'commit-gate', action, ...extra })
+  logEvent(
+    rootDirOf(payload),
+    { plugin: 'agile-dev', hook: 'commit-gate', action, ...extra },
+    payload,
+  )
 }
 
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */

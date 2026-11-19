@@ -2,9 +2,24 @@
 // CLI 经 NEXUSOPS_RULES_BIN 指向 stub-rules.mjs，不依赖真实 nexusops-rules。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
+
+/** 读本目录全部会话流水（sessions/<sid>/<plugin>-<hook>.jsonl）。 */
+function logLines(dir) {
+  const sessions = join(dir, 'sessions')
+  if (!existsSync(sessions)) return []
+  const out = []
+  for (const sidDir of readdirSync(sessions)) {
+    const sd = join(sessions, sidDir)
+    for (const f of readdirSync(sd)) {
+      if (f.endsWith('.jsonl'))
+        out.push(...readFileSync(join(sd, f), 'utf8').trim().split('\n').filter(Boolean))
+    }
+  }
+  return out
+}
 
 const ADAPTER = new URL('../scripts/java-cli-hook.mjs', import.meta.url).pathname
 const STUB = new URL('./fixtures/stub-rules.mjs', import.meta.url).pathname
@@ -129,14 +144,14 @@ test('stop 干净与 stop_hook_active：均静默', () => {
   strictEqual(active.code, 0)
   strictEqual(active.stdout, '')
 })
-test('观测留痕：决策点写 hooks.jsonl（GUARDIAN_LOG=off 可关）', () => {
+test('观测留痕：决策点写会话流水（GUARDIAN_LOG=off 可关）', () => {
   const dir = setup()
   runHook(ADAPTER, ['post'], payload('src/A.java'), {
     ...BIN,
     STUB_RULES: 'red',
     GUARDIAN_LOG_DIR: dir,
   })
-  const line = JSON.parse(readFileSync(join(dir, 'hooks.jsonl'), 'utf8').trim().split('\n').pop())
+  const line = JSON.parse(logLines(dir).pop())
   strictEqual(line.plugin, 'java')
   strictEqual(line.hook, 'lint-post')
   strictEqual(line.action, 'red')
@@ -148,5 +163,5 @@ test('观测留痕：决策点写 hooks.jsonl（GUARDIAN_LOG=off 可关）', () 
     GUARDIAN_LOG_DIR: offDir,
     GUARDIAN_LOG: 'off',
   })
-  ok(!existsSync(join(offDir, 'hooks.jsonl')), 'off 模式不应写流水')
+  ok(!existsSync(join(offDir, 'sessions')), 'off 模式不应写流水')
 })

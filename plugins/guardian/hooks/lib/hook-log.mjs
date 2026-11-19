@@ -1,6 +1,7 @@
 // hook-log.mjs —— hook 观测日志库（guardian 为 canonical，其余插件复制件；复制时保持零依赖）。
 //
-// 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——hooks.jsonl 运行流水 + errors.jsonl 异常留痕；
+// 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——会话流水 + errors.jsonl 异常留痕；
+// 流水按「会话 × hook」分文件（sessions/<session_id>/<plugin>-<hook>.jsonl），每行带 sid 便于跨文件关联；
 // mask 归一化（落盘前脱敏）、size 轮转（>5MB 原子改名 .1 保留 1 代）、开关与目录重定向。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
 // GUARDIAN_LOG=off 全关。日志目录 gitignore，落盘文本一律先 mask（防凭据/路径泄漏）。
@@ -12,7 +13,7 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 const ROTATE_BYTES = 5 * 1024 * 1024
 
@@ -78,10 +79,10 @@ function formatTs() {
 
 function appendJsonl(dir, name, obj) {
   try {
-    mkdirSync(dir, { recursive: true })
     const file = join(dir, name)
+    mkdirSync(dirname(file), { recursive: true })
     try {
-      if (statSync(file).size > ROTATE_BYTES) renameSync(file, join(dir, `${name}.1`))
+      if (statSync(file).size > ROTATE_BYTES) renameSync(file, `${file}.1`)
     } catch {
       /* 首写不存在 → 直接追加 */
     }
@@ -92,14 +93,39 @@ function appendJsonl(dir, name, obj) {
 }
 
 /**
- * 运行流水一行（调用方给 plugin/hook/event/... 摘要字段；禁止塞全文输出）。
+ * 会话标识（按会话分文件的文件名键）：payload 的 session_id 优先，缺失记 unknown。
+ * @param {object} [payload] - hook stdin JSON（Claude Code / ZCode 同形）。
+ * @param {object} [entry] - 日志条目（可自带 sid 兜底）。
+ * @returns {string} 只含 [A-Za-z0-9-] 的会话标识，最长 64。
+ */
+function sidOf(payload, entry) {
+  const raw = String(payload?.session_id || payload?.sessionId || entry?.sid || '')
+    .replace(/[^A-Za-z0-9-]/g, '')
+    .slice(0, 64)
+  return raw || 'unknown'
+}
+
+/** 文件名段归一化（plugin / hook 名只留安全字符）。 */
+function filePart(value) {
+  const raw = String(value || '')
+    .replace(/[^A-Za-z0-9._-]/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48)
+  return raw || 'unknown'
+}
+
+/**
+ * 会话流水一行（写 sessions/<session_id>/<plugin>-<hook>.jsonl；调用方给摘要字段，禁止塞全文输出）。
  * @param {string} rootDir - hook 执行根目录。
  * @param {object} entry - 摘要字段对象（逐字段原样落 JSONL）。
+ * @param {object} [payload] - hook stdin JSON（用于取 session_id；缺失记 unknown）。
  * @returns {void}
  */
-export function logEvent(rootDir, entry) {
+export function logEvent(rootDir, entry, payload) {
   if (!logEnabled()) return
-  appendJsonl(resolveLogDir(rootDir), 'hooks.jsonl', entry)
+  const sid = sidOf(payload, entry)
+  const name = `${filePart(entry.plugin)}-${filePart(entry.hook)}.jsonl`
+  appendJsonl(resolveLogDir(rootDir), join('sessions', sid, name), { sid, ...entry })
 }
 
 /**
@@ -107,11 +133,13 @@ export function logEvent(rootDir, entry) {
  * @param {string} rootDir - hook 执行根目录。
  * @param {string} where - 异常发生位置标识（适配器/函数名）。
  * @param {Error|string} err - 异常对象或文本（落盘前过 mask）。
+ * @param {object} [payload] - hook stdin JSON（用于取 session_id）。
  * @returns {void}
  */
-export function logError(rootDir, where, err) {
+export function logError(rootDir, where, err, payload) {
   if (!logEnabled()) return
   appendJsonl(resolveLogDir(rootDir), 'errors.jsonl', {
+    sid: sidOf(payload),
     where,
     error: mask(String(err?.stack || err?.message || err), 500),
   })

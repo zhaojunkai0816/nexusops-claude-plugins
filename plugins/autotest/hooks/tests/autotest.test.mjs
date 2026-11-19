@@ -1,9 +1,24 @@
 // autotest.test.mjs —— autotest lint 适配器测试（pytest/playwright 双栈装配与留痕）。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
+
+/** 读本目录全部会话流水（sessions/<sid>/<plugin>-<hook>.jsonl）。 */
+function logLines(dir) {
+  const sessions = join(dir, 'sessions')
+  if (!existsSync(sessions)) return []
+  const out = []
+  for (const sidDir of readdirSync(sessions)) {
+    const sd = join(sessions, sidDir)
+    for (const f of readdirSync(sd)) {
+      if (f.endsWith('.jsonl'))
+        out.push(...readFileSync(join(sd, f), 'utf8').trim().split('\n').filter(Boolean))
+    }
+  }
+  return out
+}
 
 const ADAPTER = new URL('../scripts/autotest-cli-hook.mjs', import.meta.url).pathname
 const STUB = new URL('./fixtures/stub-rules.mjs', import.meta.url).pathname
@@ -81,7 +96,7 @@ test('观测留痕带 stack 字段；GUARDIAN_LOG=off 不落盘', () => {
     STUB_RULES: 'red',
     GUARDIAN_LOG_DIR: dir,
   })
-  const line = JSON.parse(readFileSync(join(dir, 'hooks.jsonl'), 'utf8').trim().split('\n').pop())
+  const line = JSON.parse(logLines(dir).pop())
   strictEqual(line.plugin, 'autotest')
   strictEqual(line.stack, 'playwright')
   strictEqual(line.action, 'red')
@@ -92,7 +107,7 @@ test('观测留痕带 stack 字段；GUARDIAN_LOG=off 不落盘', () => {
     GUARDIAN_LOG_DIR: off,
     GUARDIAN_LOG: 'off',
   })
-  ok(!existsSync(join(off, 'hooks.jsonl')))
+  ok(!existsSync(join(off, 'sessions')))
 })
 test('stop 红线：decision block JSON', () => {
   const r = runHook(

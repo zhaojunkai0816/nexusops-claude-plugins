@@ -1,9 +1,24 @@
 // react.test.mjs —— react lint 适配器测试（与 java 同构，覆盖协议映射与留痕关键字段）。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
+
+/** 读本目录全部会话流水（sessions/<sid>/<plugin>-<hook>.jsonl）。 */
+function logLines(dir) {
+  const sessions = join(dir, 'sessions')
+  if (!existsSync(sessions)) return []
+  const out = []
+  for (const sidDir of readdirSync(sessions)) {
+    const sd = join(sessions, sidDir)
+    for (const f of readdirSync(sd)) {
+      if (f.endsWith('.jsonl'))
+        out.push(...readFileSync(join(sd, f), 'utf8').trim().split('\n').filter(Boolean))
+    }
+  }
+  return out
+}
 
 const ADAPTER = new URL('../scripts/react-cli-hook.mjs', import.meta.url).pathname
 const STUB = new URL('./fixtures/stub-rules.mjs', import.meta.url).pathname
@@ -81,7 +96,7 @@ test('stop 红线：decision block JSON；观测留痕 plugin=react', () => {
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout)
   strictEqual(out.decision, 'block')
-  const line = JSON.parse(readFileSync(join(dir, 'hooks.jsonl'), 'utf8').trim().split('\n').pop())
+  const line = JSON.parse(logLines(dir).pop())
   strictEqual(line.plugin, 'react')
   strictEqual(line.hook, 'lint-stop')
   strictEqual(line.action, 'block')
@@ -94,5 +109,5 @@ test('GUARDIAN_LOG=off 不落盘', () => {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_LOG: 'off',
   })
-  ok(!existsSync(join(dir, 'hooks.jsonl')))
+  ok(!existsSync(join(dir, 'sessions')))
 })

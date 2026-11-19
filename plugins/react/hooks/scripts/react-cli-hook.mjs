@@ -28,9 +28,9 @@ const payload = readPayload()
 const isZcode = Boolean(process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT)
 const failureMode = (process.env[FAILURE_ENV] || 'open').trim().toLowerCase()
 
-/** 观测留痕：决策点写项目 .claude/logs/hook/hooks.jsonl（GUARDIAN_LOG=off / 写失败静默）。 */
+/** 观测留痕：决策点写项目 .claude/logs/hook/sessions/<session_id>.jsonl（GUARDIAN_LOG=off / 写失败静默）。 */
 function log(action, extra = {}) {
-  logEvent(rootDirOf(payload), { plugin: 'react', hook: `lint-${MODE}`, action, ...extra })
+  logEvent(rootDirOf(payload), { plugin: 'react', hook: `lint-${MODE}`, action, ...extra }, payload)
 }
 
 /** hook 执行目录：payload cwd > 两宿主注入变量 > 当前目录。 */
@@ -69,7 +69,7 @@ function companionHint(file) {
       try {
         unlinkSync(p)
       } catch (err) {
-        logError(rootDirOf(payload), 'react companionHint', err)
+        logError(rootDirOf(payload), 'react companionHint', err, payload)
       }
     }
   }
@@ -77,7 +77,7 @@ function companionHint(file) {
     try {
       writeFileSync(testsFlag, '')
     } catch (err) {
-      logError(rootDirOf(payload), 'react companionHint', err)
+      logError(rootDirOf(payload), 'react companionHint', err, payload)
     }
     return ''
   }
@@ -87,7 +87,7 @@ function companionHint(file) {
   try {
     writeFileSync(remindFlag, '')
   } catch (err) {
-    logError(rootDirOf(payload), 'react companionHint', err)
+    logError(rootDirOf(payload), 'react companionHint', err, payload)
   }
   return '测试伴随提醒（W，非阻塞）：本会话已改实现文件但尚未动过测试文件——按 TDD 纪律补与改动对应的测试（先看到失败再让它通过）；纯配置/文档性改动可忽略。'
 }

@@ -324,10 +324,10 @@ test('GUARDIAN_LOG=off 不落盘，哨兵照常工作', () => {
   for (let i = 0; i < 3; i++)
     out = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), env).stdout
   ok(out.includes('连续 3 次'), '关日志不关哨兵')
-  ok(!existsSync(join(dir, 'hooks.jsonl')), 'off 模式不应写流水')
+  ok(!existsSync(join(dir, 'sessions')), 'off 模式不应写流水')
   ok(!existsSync(join(dir, 'errors.jsonl')), 'off 模式不应写异常留痕')
 })
-test('session 清理：超 TTL 状态删除、近期保留、旧轮转日志删除', () => {
+test('session 清理：超 TTL 状态删除、近期保留、旧会话流水删除', () => {
   const dir = setup()
   const stateDir = join(dir, 'state')
   mkdirSync(stateDir, { recursive: true })
@@ -337,11 +337,16 @@ test('session 清理：超 TTL 状态删除、近期保留、旧轮转日志删�
   writeFileSync(newFile, '{}')
   const yesterday = new Date(Date.now() - 25 * 3600 * 1000)
   utimesSync(oldFile, yesterday, yesterday)
-  const rotDir = join(dir)
-  const oldRot = join(rotDir, 'hooks.jsonl.1')
-  writeFileSync(oldRot, '{}')
+  const oldSessionDir = join(dir, 'sessions', 'old-sid')
+  const newSessionDir = join(dir, 'sessions', 'new-sid')
+  mkdirSync(oldSessionDir, { recursive: true })
+  mkdirSync(newSessionDir, { recursive: true })
+  const oldSessionLog = join(oldSessionDir, 'guardian-file-budget.jsonl')
+  const newSessionLog = join(newSessionDir, 'guardian-file-budget.jsonl')
+  writeFileSync(oldSessionLog, '{}')
+  writeFileSync(newSessionLog, '{}')
   const fortnight = new Date(Date.now() - 15 * 24 * 3600 * 1000)
-  utimesSync(oldRot, fortnight, fortnight)
+  utimesSync(oldSessionLog, fortnight, fortnight)
   const r = runHook(
     GUARD,
     ['session'],
@@ -351,7 +356,22 @@ test('session 清理：超 TTL 状态删除、近期保留、旧轮转日志删�
   strictEqual(r.code, 0)
   ok(!existsSync(oldFile), '超 24h 状态应删除')
   ok(existsSync(newFile), '近期状态保留')
-  ok(!existsSync(oldRot), '超 14d 轮转日志应删除')
+  ok(!existsSync(oldSessionLog), '超 14d 会话流水应删除')
+  ok(!existsSync(oldSessionDir), '清空后的会话目录应移除')
+  ok(existsSync(newSessionLog), '近期会话流水保留')
+})
+
+test('流水按会话×hook 分文件且带 sid', () => {
+  const dir = setup()
+  runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_LOOP_THRESHOLD: '9',
+  })
+  const p = join(dir, 'sessions', 'sid-x', 'guardian-loop-sentinel.jsonl')
+  ok(existsSync(p), `应写 ${p}`)
+  const line = JSON.parse(readFileSync(p, 'utf8').trim().split('\n').pop())
+  strictEqual(line.sid, 'sid-x')
+  strictEqual(line.plugin, 'guardian')
 })
 
 // 状态文件原子可解析（写路径不产出半个 JSON）

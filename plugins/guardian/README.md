@@ -33,11 +33,11 @@
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
-- `hooks.jsonl`：全部接入 hook-log 库的插件 hook 运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）。
+- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容、不再写。
   - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/no-usage`。
-- `errors.jsonl`：fail-open 吞掉的引擎异常留痕（hook 对 Claude 静默，这里可查）。
+- `errors.jsonl`：fail-open 吞掉的引擎异常留痕（带 sid；hook 对 Claude 静默，这里可查）。
 - `state/guardian-<session_id>.json`：会话状态（失败签名表 + 预算文件表 + 上下文水位 `ctx`，原子写，24h TTL）。
-- 轮转：>5MB 原子改名 `.1`；SessionStart 清 >14d 的 `.1` 与 >24h 状态。
+- 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 落盘文本一律先 mask + 截断；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
 ## 配置（project.local.yaml，缺失全走默认）
@@ -66,7 +66,7 @@
 ## 测试
 
 ```bash
-node --test plugins/guardian/hooks/tests/*.test.mjs   # 26 用例
+node --test plugins/guardian/hooks/tests/*.test.mjs   # 27 用例
 ```
 
 回归纪律：新增用例先在旧实现上确认 FAIL，再在新实现上确认 PASS；套件收尾统一元检查 `errors.jsonl` 增量（fail-open 吞异常会让「期望放行」用例假通过，留痕即失败）。

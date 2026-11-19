@@ -12,22 +12,49 @@ const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
 const dir = override || join(root, '.claude', 'logs', 'hook')
 const MAX_FILES = Number.parseInt(String(process.env.GUARDIAN_MAX_FILES || ''), 10) || 20
 
-function readJsonl(name) {
+function readFileJsonl(p) {
   const lines = []
-  for (const f of [`${name}.1`, name]) {
-    const p = join(dir, f)
-    if (!existsSync(p)) continue
-    for (const line of readFileSync(p, 'utf8').split('\n')) {
-      const s = line.trim()
-      if (!s) continue
-      try {
-        lines.push(JSON.parse(s))
-      } catch {
-        /* 跳过损坏行 */
-      }
+  if (!existsSync(p)) return lines
+  for (const line of readFileSync(p, 'utf8').split('\n')) {
+    const s = line.trim()
+    if (!s) continue
+    try {
+      lines.push(JSON.parse(s))
+    } catch {
+      /* 跳过损坏行 */
     }
   }
   return lines
+}
+
+function readJsonl(name) {
+  return [...readFileJsonl(join(dir, `${name}.1`)), ...readFileJsonl(join(dir, name))]
+}
+
+/** 读 sessions/<sid>/<plugin>-<hook>.jsonl（含 .1 轮转），返回事件与文件/会话计数。 */
+function readSessionEvents() {
+  const sessionsDir = join(dir, 'sessions')
+  if (!existsSync(sessionsDir)) return { lines: [], files: 0, sessions: 0 }
+  const lines = []
+  let files = 0
+  let sessions = 0
+  for (const sidDir of readdirSync(sessionsDir)) {
+    const sd = join(sessionsDir, sidDir)
+    let names
+    try {
+      names = readdirSync(sd)
+    } catch {
+      continue
+    }
+    sessions += 1
+    for (const f of names) {
+      if (!f.endsWith('.jsonl') && !f.endsWith('.jsonl.1')) continue
+      files += 1
+      lines.push(...readFileJsonl(join(sd, f)))
+    }
+  }
+  lines.sort((a, b) => String(a.ts).localeCompare(String(b.ts)))
+  return { lines, files, sessions }
 }
 
 function fmt(ts) {
@@ -43,12 +70,13 @@ try {
     )
     process.exit(0)
   }
-  const events = readJsonl('hooks.jsonl')
+  const sessionLog = readSessionEvents()
+  const events = [...readJsonl('hooks.jsonl'), ...sessionLog.lines] // hooks.jsonl 为旧版单文件兼容读取
   const errors = readJsonl('errors.jsonl')
   const out = []
   out.push(`guardian 看板 —— ${dir}`)
   out.push(
-    `GUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}  流水 ${events.length} 行  异常留痕 ${errors.length} 行`,
+    `GUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}  流水 ${events.length} 行（${sessionLog.sessions} 会话 × ${sessionLog.files} 文件）  异常留痕 ${errors.length} 行`,
   )
 
   // 失败签名 top（按最近连败计数）
