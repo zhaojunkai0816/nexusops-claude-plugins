@@ -15,6 +15,7 @@ nexusops:
           - docs/references/claude/**
           - docs/references/claude-mods/**
           - docs/references/claude-plugins-official/**
+          - docs/references/cursor-plugins-official/**
           - docs/references/zcode-plugins/**
           - docs/superpowers/**
           - docs/ui-ux-pro-max/**
@@ -27,6 +28,7 @@ nexusops:
           - docs/references/claude/**
           - docs/references/claude-mods/**
           - docs/references/claude-plugins-official/**
+          - docs/references/cursor-plugins-official/**
           - docs/references/zcode-plugins/**
           - docs/superpowers/**
           - docs/ui-ux-pro-max/**
@@ -39,6 +41,15 @@ nexusops:
           - docs/topics/qoder-repo-wiki-benchmark.md
           - docs/topics/java-boot4-migration-readiness.md
         reason: 外部技术知识中的弃用表述
+      # 仓库自检同规则域（repo-*）对同一批第三方快照的豁免
+      - rule: repo-prose-structure
+        paths:
+          - docs/references/cursor-plugins-official/**
+        reason: 官方/第三方文档快照
+      - rule: repo-prose-layout
+        paths:
+          - docs/references/cursor-plugins-official/**
+        reason: 官方/第三方文档快照
     repo_lint:
       # repo-uncertain-wording / repo-skill-bare-reference / repo-skill-reverse-reference 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
       allow:
