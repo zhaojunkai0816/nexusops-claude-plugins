@@ -7,15 +7,16 @@
 //   postok  (PostToolUse Bash 成功)   同命令签名成功 → 清该签名失败计数（修好了就清零）
 //   failure (PostToolUseFailure Bash) 失败签名归一化 → 连败计数 ≥ GUARDIAN_LOOP_THRESHOLD → W 提醒
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
-//   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）
-//   session (SessionStart)            source=compact 注入状态摘要（压缩前计数/预算保留）；顺手清理过期产物
-//   context (Stop)                    上下文水位：读 transcript 末条 usage 算占用，到阈值每代注入一次
+//   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）；记录最后指令
+//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物
+//   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，到阈值每代注入一次
 //                                     （GUARDIAN_CONTEXT_MODE=off|warn|handoff；窗口取 GUARDIAN_CONTEXT_WINDOW
 //                                     或 CLAUDE_CODE_MAX_CONTEXT_TOKENS，未配置按模型默认：带 [1m] 1M、其余 200k）
 //
 // 状态与日志落 <项目根>/.claude/logs/hook/（gitignore；GUARDIAN_LOG_DIR 可重定向；GUARDIAN_LOG=off 全关）。
 // 红线：引擎自身任何异常静默 exit 0（失败静默）；命中规则的提醒/拦截是 hook 在正常工作。
 // 用法：node guardian.mjs budget|postok|failure|prompt|session|context（由 hooks 启动器调用）。
+import { execFileSync } from 'node:child_process'
 import {
   closeSync,
   existsSync,
@@ -81,12 +82,21 @@ const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 85)
 const CONTEXT_WINDOW_CFG =
   intEnv('GUARDIAN_CONTEXT_WINDOW', 0) || intEnv('CLAUDE_CODE_MAX_CONTEXT_TOKENS', 0)
 
+/** 状态目录（GUARDIAN_LOG_DIR 可重定向，测试与诊断用）。 */
+function stateDir() {
+  const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
+  return override ? join(override, 'state') : join(root, '.claude', 'logs', 'hook', 'state')
+}
+
 /** 会话状态文件路径；无 sid 返回 null（无键不守卫，静默放行）。 */
 function stateFile() {
   if (!sid) return null
-  const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
-  const dir = override ? join(override, 'state') : join(root, '.claude', 'logs', 'hook', 'state')
-  return join(dir, `guardian-${sid}.json`)
+  return join(stateDir(), `guardian-${sid}.json`)
+}
+
+/** 跨会话接续文件：Stop 写最近一次会话摘要，SessionStart 读。 */
+function catchupFile() {
+  return join(stateDir(), 'catchup.json')
 }
 
 function loadState() {
@@ -94,13 +104,14 @@ function loadState() {
   if (!file) return null
   const st = readJsonAtomic(file) || {}
   if (!st.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) {
-    return { file, sigs: {}, files: [], ledger: [], ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
+    return { file, sigs: {}, files: [], ledger: [], lastPrompt: '', ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
   }
   return {
     file,
     sigs: st.sigs || {},
     files: st.files || [],
     ledger: st.ledger || [],
+    lastPrompt: st.lastPrompt || '',
     ctx: st.ctx || null,
   }
 }
@@ -112,6 +123,7 @@ function saveState(st) {
     sigs: st.sigs,
     files: st.files,
     ledger: st.ledger || [],
+    lastPrompt: st.lastPrompt || '',
     ctx: st.ctx || null,
   })
 }
@@ -158,6 +170,64 @@ function addLedger(st, rel) {
   st.ledger.push(rel)
   if (st.ledger.length > LEDGER_MAX) st.ledger.splice(0, st.ledger.length - LEDGER_MAX)
   return true
+}
+
+/**
+ * Stop 时写跨会话接续摘要（最近指令 + 改动账本）。
+ * @param {{ledger?: string[], files?: string[], lastPrompt?: string}} st - 会话状态。
+ */
+function writeCatchup(st) {
+  if (!st || !sid) return
+  writeJsonAtomic(catchupFile(), {
+    updatedAt: new Date().toISOString(),
+    sessionId: sid,
+    lastPrompt: st.lastPrompt || '',
+    changed: (st.ledger || []).slice(-50),
+    budgetFiles: (st.files || []).length,
+  })
+}
+
+/**
+ * 读跨会话接续摘要；24h 外视为过期。
+ * @returns {{updatedAt: string, sessionId: string, lastPrompt: string, changed: string[]}|null} 接续摘要；缺失/过期返回 null。
+ */
+function readCatchup() {
+  const st = readJsonAtomic(catchupFile())
+  if (!st?.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) return null
+  return { ...st, changed: Array.isArray(st.changed) ? st.changed : [] }
+}
+
+/** 当前工作树未提交条目数；非 git 仓库/读取失败返回 null。 */
+function gitDirtyCount() {
+  try {
+    const out = execFileSync('git', ['-C', root, 'status', '--porcelain'], {
+      encoding: 'utf8',
+      timeout: 2000,
+    })
+    return out.split('\n').filter((line) => line.trim()).length
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 把接续摘要格式化为 SessionStart 注入文本（≤6 行）。
+ * @param {{updatedAt: string, sessionId: string, lastPrompt: string, changed: string[]}} st - 接续摘要。
+ * @returns {string} 注入文本。
+ */
+function formatCatchup(st) {
+  const files = st.changed.slice(-5)
+  const more = st.changed.length - files.length
+  const when = String(st.updatedAt).replace('T', ' ').slice(0, 16)
+  const sid8 = String(st.sessionId || '').slice(0, 8)
+  const lines = [
+    `guardian 上次会话（${when}${sid8 ? `，${sid8}` : ''}）：`,
+    `- 最后指令：${st.lastPrompt || '（未记录）'}`,
+    `- 改动 ${st.changed.length} 文件：${files.length ? files.join(', ') : '（无）'}${more > 0 ? ` 等 ${more} 个` : ''}`,
+  ]
+  const dirty = gitDirtyCount()
+  if (dirty !== null) lines.push(`- 当前未提交：${dirty} 项（继续前先看 git status）`)
+  return lines.join('\n')
 }
 
 // ── 失败签名条目：cmd + err 双掩码键（cmd 相同的换皮重试折叠为同一条；err 变化视为新指纹）──────
@@ -441,6 +511,11 @@ try {
   if (mode === 'prompt') {
     const st = loadState()
     if (!st) process.exit(0)
+    const prompt = String(payload.prompt || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 200)
+    if (prompt) st.lastPrompt = prompt
     const dirty = Object.keys(st.sigs).length > 0 || st.files.length > 0
     if (dirty) {
       logEvent(
@@ -457,8 +532,8 @@ try {
       )
       st.sigs = {}
       st.files = []
-      saveState(st)
     }
+    if (dirty || prompt) saveState(st)
     process.exit(0)
   }
 
@@ -501,24 +576,37 @@ try {
       /* 清理失败静默 */
     }
     // 压缩重注入：上下文压缩后把守卫状态重新交给模型（hook 是压缩丢不掉的确定性记忆）
-    if (String(payload.source || '') === 'compact') {
+    const source = String(payload.source || '')
+    const sessionParts = []
+    if (source === 'compact') {
       const st = loadState()
-      if (!st) process.exit(0)
-      const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
-      if (st.files.length > 0 || st.ledger.length > 0 || worst) {
-        const parts = []
-        if (worst)
-          parts.push(`失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`)
-        if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
-        if (st.ledger.length > 0) parts.push(`会话改动 ${st.ledger.length} 文件`)
-        ctx('SessionStart', `guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
+      if (st) {
+        const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
+        if (st.files.length > 0 || st.ledger.length > 0 || worst) {
+          const parts = []
+          if (worst)
+            parts.push(
+              `失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`,
+            )
+          if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
+          if (st.ledger.length > 0) parts.push(`会话改动 ${st.ledger.length} 文件`)
+          sessionParts.push(`guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
+        }
       }
+    } else if (source !== 'clear') {
+      const prev = readCatchup()
+      if (prev) sessionParts.push(formatCatchup(prev))
     }
+    if (sessionParts.length > 0) ctx('SessionStart', sessionParts.join('\n\n'))
     process.exit(0)
   }
 
   if (mode === 'context') {
-    if (CONTEXT_MODE === 'off' || !sid) process.exit(0)
+    if (!sid) process.exit(0)
+    const st = loadState()
+    if (!st) process.exit(0)
+    writeCatchup(st) // Stop 即写接续摘要，不受 CONTEXT_MODE 影响
+    if (CONTEXT_MODE === 'off') process.exit(0)
     if (payload.stop_hook_active) process.exit(0) // 已因 stop hook 续跑，不重复注入
     const usage = lastAssistantUsage(payload.transcript_path)
     if (!usage) {
@@ -537,8 +625,6 @@ try {
     const tokens = usage.tokens
     const windowTokens = CONTEXT_WINDOW_CFG || defaultContextWindow(usage.model)
     const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
-    const st = loadState()
-    if (!st) process.exit(0)
     const prev =
       st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, handoff: false }
     // 本代提醒额度：水位回落 >10 点重置（与可配置压缩线解耦，防跨档抖动重复提醒）

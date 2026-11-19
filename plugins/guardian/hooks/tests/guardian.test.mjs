@@ -342,6 +342,42 @@ test('UserPromptSubmit 清预算但不丢会话账本', () => {
   cleanupRoot(root)
 })
 
+test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_CONTEXT_MODE: 'off' }
+  runHook(
+    GUARD,
+    ['prompt'],
+    {
+      hook_event_name: 'UserPromptSubmit',
+      session_id: sid('x'),
+      cwd: root,
+      prompt: '实现登录',
+    },
+    env,
+  )
+  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  runHook(
+    GUARD,
+    ['context'],
+    { hook_event_name: 'Stop', session_id: sid('x'), cwd: root, stop_hook_active: false },
+    env,
+  )
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('y'), cwd: root, source: 'startup' },
+    env,
+  )
+  strictEqual(r.code, 0)
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('上次会话'), text)
+  ok(text.includes('实现登录'), text)
+  ok(text.includes('src/a.ts'), text)
+  cleanupRoot(root)
+})
+
 // ── 人介入重置 / 清理 / 静默红线 ──────────────────────────────────────────────
 test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
   const dir = setup()

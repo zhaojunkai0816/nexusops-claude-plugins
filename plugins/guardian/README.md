@@ -10,8 +10,8 @@
 | `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入会话账本 |
 | `PostToolUseFailure` | `Bash` | failure | 失败签名归一化 → 连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
 | `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；会话账本保留） |
-| `SessionStart` | — | session | `source=compact` 注入一行状态摘要（压缩前状态保留）；顺手清理过期状态与轮转日志 |
-| `Stop` | — | context | 上下文水位：读 transcript 末条 usage，到阈值每代注入一次（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`） |
+| `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；顺手清理过期状态与轮转日志 |
+| `Stop` | — | context | 写跨会话接续摘要；上下文水位：读 transcript 末条 usage，到阈值每代注入一次（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`） |
 
 ## 哨兵与水位
 
@@ -28,6 +28,12 @@
 `state.ledger` 记录本会话改过的项目内文件：`Edit` / `Write` / `NotebookEdit` 在预算检查时写入，Bash 的成功改动经 `bashEditDiff.changedFiles` 并入。账本去重、上限 200 条，`UserPromptSubmit` 只清预算表不清账本。
 
 账本供后续 catch-up、写冲突检测与会话收尾复用；`bashEditDiff` 是尽力而为（v2.1.269+，可能截断或遗漏），不作为审计依据。
+
+### 跨会话接续摘要（catchup）
+
+`Stop` 把最近一次用户指令、改动账本（≤50 条）写入 `state/catchup.json`；下一次 `SessionStart`（非 `clear`）注入 ≤6 行摘要：最后指令、改动文件、当前未提交条目数。24h 过期，`compact` 与 `clear` 不注入。
+
+摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](../agile-dev/references/handoff-template.md)。
 
 ### 上下文水位（Stop）
 
