@@ -16,7 +16,7 @@
 | `MEMORY.md` + `.claude/memory/` | 会话经验：用户纠正 / 验证过的判断 / 取证线索 / 工作偏好 | 时点性观察，个人/会话产出 | 团队真相（该进 docs 的别塞 memory） |
 | `.claude/pitfalls/` | 踩坑模式（❌ 错 → ✅ 对 → 为什么） | 编码/审查时按需读 | 业务事实（不是坑，是知识） |
 | `.claude/specs/` | 过程产物（tasks / review / test-design / test） | 会话工作空间 | 一切长期知识（不进 docs/） |
-| `delivery/` | 交付过程状态（INTENT/PLAN/SUMMARY，按需 DESIGN/DECISIONS/TODO；`attachments/` gitignore） | 时间戳目录、tracked、跨会话可续接 | 长期知识（→ docs/）、附件全文（→ attachments/） |
+| `.claude/delivery/` | 交付过程状态（INTENT/PLAN/SUMMARY，按需 DESIGN/DECISIONS/TODO；`attachments/` gitignore） | 时间戳目录、tracked、跨会话可续接 | 长期知识（→ docs/）、附件全文（→ attachments/） |
 
 **经验记忆 vs 团队知识的分界**：
 

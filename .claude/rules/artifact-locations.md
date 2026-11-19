@@ -20,7 +20,7 @@
 ## 三、不纳入统一的目录
 
 - **工作空间/续跑状态**：`.claude/specs/<specId>/`、`.claude/refactor/<name>/`、`.autotest-loop/`——流程状态不是报告，搬动会撕开状态目录。
-- **交付工作空间**：消费项目内 `delivery/<交付 id>/`（agile-dev 入口创建，tracked；`delivery/**/attachments/` gitignore）——交付过程状态不是报告，保持原路径；载体规约见 [`plugins/agile-dev/references/delivery-workspace.md`](../../plugins/agile-dev/references/delivery-workspace.md)。
+- **交付工作空间**：消费项目内 `.claude/delivery/<交付 id>/`（agile-dev 入口创建，tracked；`.claude/delivery/**/attachments/` gitignore）——交付过程状态不是报告，不落项目根；载体规约见 [`plugins/agile-dev/references/delivery-workspace.md`](../../plugins/agile-dev/references/delivery-workspace.md)。
 - **工具原生载体**：`.code-review-graph/`、`.metrics/`、`.playwright-cli/`、`.impeccable/`，以及机器级 `~/.nexusops/logs`、`~/.code-review-graph/logs`、`~/.autotest-loop/`——各工具自管，插件不代改路径。
 - **全局跨项目报告**：`~/.claude/observation/reports/`——跨项目聚合，不属于任何单个项目。
 

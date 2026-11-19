@@ -127,8 +127,8 @@ omitClaudeMd: true
 
 ## 交付状态（有状态交付）
 
-- 开工先读主会话投喂的 `delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
-- `delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
+- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
 - 你的产出映射：评审 verdict/阻断项→`SUMMARY.md`；需整改项→`DECISIONS.md`；不写状态文件。
 
 ## 收尾学习事件候选（固定末节，缺此节不算交付）

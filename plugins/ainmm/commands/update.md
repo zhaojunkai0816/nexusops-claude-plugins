@@ -168,9 +168,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - **文件名标签**：文件名带日期标签（`2026-11-04-*.md`）→ 与里程碑/版本标签同处理（按内容语义改名；`decisions/` 的 `adr-YYYYMMDD-<slug>.md` 与 `debt/` 的 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md` 是规则例外）。
 - **过程产物载体对账**（`.claude/` 下，机械项用户确认后执行）：
   - `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前；`todo-*.md`、`*-YYYY-MM-DD.md`、带里程碑标签都算漂移）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
-  - `.claude/specs/<specId>/pending.md` 旧形态残留 → 读入并入 `.claude/specs/DECISIONS.md`（按 specId 分组，一条一行）后删除；有交付卡的并入 `delivery/<id>/DECISIONS.md`。
+  - `.claude/specs/<specId>/pending.md` 旧形态残留 → 读入并入 `.claude/specs/DECISIONS.md`（按 specId 分组，一条一行）后删除；有交付卡的并入 `.claude/delivery/<id>/DECISIONS.md`。
   - `.claude/specs/decisions.md`（旧小写文件名）→ 改名 `.claude/specs/DECISIONS.md`；条目可按 specId 归入对应交付卡的 `DECISIONS.md`（同一任务只留一处），同步正文引用。
-  - `.claude/specs/DECISIONS.md` 与 `delivery/*/DECISIONS.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
+  - `.claude/specs/DECISIONS.md` 与 `.claude/delivery/*/DECISIONS.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
   - 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
 - **decisions/ 边界**：`docs/decisions/` 出现任务清单/开发计划（→ 根 `TODO.md`）、状态跟踪（→ 删或折进结论）、业务规则（→ `docs/domain/`）→ 列清单提议迁移；只收写得出背景 + 被否备选的已拍板裁定。
 - **语义评审（`--semantic`，按需，不默认跑）**：结构检查（`docs check` 的 docs-* 规则组）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾 / 与裁定相反」——三层各管一段，不互相替代。**只对变更文档做，只列清单不自动改**：

@@ -4,9 +4,9 @@
 
 ## 一、模型
 
-- **一交付一文件夹**：`delivery/<YYYYMMDDHHmmss>-<slug>/`。时间戳连续无分隔，字典序 = 时间序；文件夹直接位于 `delivery/` 下。
+- **一交付一文件夹**：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间戳连续无分隔，字典序 = 时间序；文件夹直接位于 `.claude/delivery/` 下。
 - **状态文件**：有交付卡时 `INTENT.md` 必备；`PLAN.md` / `SUMMARY.md` 在代码交付路径必备（仅需求设计：PLAN 写一行、SUMMARY 不写）；`DESIGN.md` / `DECISIONS.md` / `TODO.md` 按需。
-- **决策台账**：有交付卡 → `delivery/<id>/DECISIONS.md`；无交付卡 → `.claude/specs/DECISIONS.md`；同一任务只写一处。无卡任务的决策需要跨会话/跨人可见或长期留档 → 先建交付卡（或把长期结论蒸进 `docs/` / ADR），再记。
+- **决策台账**：有交付卡 → `.claude/delivery/<id>/DECISIONS.md`；无交付卡 → `.claude/specs/DECISIONS.md`；同一任务只写一处。无卡任务的决策需要跨会话/跨人可见或长期留档 → 先建交付卡（或把长期结论蒸进 `docs/` / ADR），再记。
 - **审查结论**：verdict 与需整改项进 `DECISIONS.md`（需拍板/整改）或 `SUMMARY.md`（最终 verdict）；不单独为每份审查建报告文件。
 - **附件/证据**：所有 agent 产出统一落 `attachments/`——测试结果、覆盖率、日志、截图、需要留档的审查全文；`attachments/` **gitignore、禁止入 git**，共享证据走 CI artifacts；SUMMARY 只写计数/来源，不链接本地附件。
 - **长期知识**：架构/领域/UI 等长期设计落 `docs/`；`DESIGN.md` 只链接，不复制。
@@ -60,8 +60,8 @@ refs:
 | 附件/证据 | `attachments/` | 测试结果（JUnit/coverage/runner 输出）、日志、截图、需要留档的审查全文；SUMMARY 从这里引用/重算 |
 
 - **审查全文默认回主会话，不单独落盘**；只有需要长期留档的全文才进 `.claude/specs/<id>/` 工作空间或 CI artifacts。
-- **审查型 agent 不写 `delivery/`**；主会话把 verdict 落 SUMMARY、把需整改项落 DECISIONS、把附件/证据落 `attachments/`。
-- **`attachments/` 是本地证据目录**：`.gitignore` 排除 `delivery/**/attachments/`；SUMMARY 不写附件路径，只写计数与 runner/命令来源；跨机器共享走 CI artifacts。
+- **审查型 agent 不写 `.claude/delivery/`**；主会话把 verdict 落 SUMMARY、把需整改项落 DECISIONS、把附件/证据落 `attachments/`。
+- **`attachments/` 是本地证据目录**：`.gitignore` 排除 `.claude/delivery/**/attachments/`；SUMMARY 不写附件路径，只写计数与 runner/命令来源；跨机器共享走 CI artifacts。
 - **测试计数从本地 `attachments/` 结果文件重算**，不手敲；无法确认 → `unverified` / `SKIP(未验)`。
 
 ### SUMMARY 不偷渡（证据对账）
@@ -79,7 +79,7 @@ refs:
 - **INTENT vs PLAN**：INTENT 管“为什么做、不做什么”；PLAN 管“怎么拆、先做哪块”。
 - **PLAN vs `tasks.md`**：PLAN 管单元拆分/顺序/文件范围/验收标准（tracked）；`.claude/specs/<id>/tasks.md` 管执行进度、提交回写与续接（gitignored，唯一进度状态源）。
 - **DESIGN vs DECISIONS**：DESIGN 管“设计成什么样”；DECISIONS 管“为什么这样、否了什么、审查要求改什么”。
-- **决策台账单一**：同一任务只写一个台账——有卡 `delivery/<id>/DECISIONS.md`，无卡 `.claude/specs/DECISIONS.md`。
+- **决策台账单一**：同一任务只写一个台账——有卡 `.claude/delivery/<id>/DECISIONS.md`，无卡 `.claude/specs/DECISIONS.md`。
 - **SUMMARY 只写结果**：引用 DECISIONS 与本地证据的结论，不重抄正文，也不写附件路径。
 - **TODO 只写动作**：待确认/取舍留在 DECISIONS；TODO 只放“还没做什么”。
 
@@ -88,22 +88,22 @@ refs:
 - **过程设计**（API 契约、表结构、迁移、核心链路）→ `DESIGN.md`；实现后以代码 / DDL / OpenAPI 为准。
 - **长期设计**（架构蓝图、领域模型、UI 规格、契约语义）→ `docs/` 对应载体；`DESIGN.md` 只写过程设计并链接 docs，不复制。
 - `DESIGN.md` 默认单文件；特别大时在文件内分节，或另建 `design/` 子目录。
-- 设计由 architect / uiux-designer 产出，主会话落盘；角色 agent 不直接写 `delivery/`。
+- 设计由 architect / uiux-designer 产出，主会话落盘；角色 agent 不直接写 `.claude/delivery/`。
 
 ## 六、发现与反查
 
 ```bash
-ls delivery/                                                 # 时间序
-git ls-files 'delivery/**/INTENT.md'                         # 全部交付
+ls .claude/delivery/                                                 # 时间序
+git ls-files '.claude/delivery/**/INTENT.md'                         # 全部交付
 find delivery -type f -path '*/attachments/*' | head         # 全部交付附件/证据（attachments gitignore，不进 git）
-git log --all --oneline -- delivery/                         # 交付历史
+git log --all --oneline -- .claude/delivery/                         # 交付历史
 git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 ```
 
 - 交付提交必须带 `Task: <deliveryId>` trailer（director / quick 提交步骤已内置）；否则代码与交付目录断链。
 - 交付目录单向引用 docs；docs 不反向引用 delivery。
 - 交付目录不链接 `.claude/specs/`；需要共享证据走 CI artifacts。
-- 项目 `.gitignore` 必须有 `delivery/**/attachments/`；首次建交付目录时由入口补行。
+- 项目 `.gitignore` 必须有 `.claude/delivery/**/attachments/`；首次建交付目录时由入口补行。
 
 ## 七、入口编排
 
@@ -116,6 +116,6 @@ git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 
 - **状态恢复由入口自己做**：`director` 起跑读 `INTENT/PLAN/DESIGN/SUMMARY` 判断进度与缺口；`design` 起跑复用已有 INTENT。状态在文件，入口直接读。
 - **落盘统一在主会话**：角色 agent 产出内容/报告/证据，主会话落对应状态文件与 `attachments/`。
-- **权限边界**：审查/设计/需求类 agent 无 Write/Edit（内容回主会话落盘）；开发/补测类 agent 有 Write/Edit，只改代码/测试；`delivery/` 由主会话写。
-- **决策台账**：有卡记 `delivery/<id>/DECISIONS.md`；无卡记 `.claude/specs/DECISIONS.md`；同一任务只写一处。
+- **权限边界**：审查/设计/需求类 agent 无 Write/Edit（内容回主会话落盘）；开发/补测类 agent 有 Write/Edit，只改代码/测试；`.claude/delivery/` 由主会话写。
+- **决策台账**：有卡记 `.claude/delivery/<id>/DECISIONS.md`；无卡记 `.claude/specs/DECISIONS.md`；同一任务只写一处。
 - 过程文件永久保留，不删除。

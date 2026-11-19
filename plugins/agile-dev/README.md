@@ -50,13 +50,13 @@
   - 需规落项目文档库 `docs/requirements/`；story 交付设计（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留 `.claude/specs/`）。
   - 架构知识产物（领域模型/契约语义/数据形态决策）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取）；字段级契约/列字典直接读代码/OpenAPI/迁移脚本，不写入知识库。
   - 工程进度产物（tasks/review/test-design/test）落 `.claude/specs/<specId>/`；`tasks.md` 是执行进度唯一状态源，单元计划落交付卡 `PLAN.md`。
-  - 交付过程产物落 `delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）；`DESIGN/DECISIONS/TODO` 按需。规约见 [references/delivery-workspace.md](references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
+  - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）；`DESIGN/DECISIONS/TODO` 按需。规约见 [references/delivery-workspace.md](references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
   - **交付反查**：代码提交带 `Task: <deliveryId>` trailer，`git log --all --grep` 可从代码反查交付目录。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）。
   - 返回协议：待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」给，缺决策要素退回重报。
   - 处置：能自主决定的直接定并记「结论+理由+回退」；需用户拍板的汇总问清。
-  - 落点：一行一条记交付卡 `delivery/<id>/DECISIONS.md`；无交付卡记 `.claude/specs/DECISIONS.md`。
+  - 落点：一行一条记交付卡 `.claude/delivery/<id>/DECISIONS.md`；无交付卡记 `.claude/specs/DECISIONS.md`。
   - 汇总：列「自主 N / 待你确认 M / 遗留 K」；**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
 ## 收尾沉淀与工具访问
 

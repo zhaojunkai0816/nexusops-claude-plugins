@@ -117,9 +117,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### 5.7 提交与汇总
 
 - PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名；建卡时提交信息带 `Task: <deliveryId>` trailer）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
-- **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md` + `PLAN.md`（3–5 行）。
+- **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md` + `PLAN.md`（3–5 行）。
   - 收尾写 `SUMMARY.md`；代码审查 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`、agent 产出/测试结果→`attachments/`。
-  - 确保 `.gitignore` 有 `delivery/**/attachments/`（附件不入 git）；过程文件永久保留，不删除。
+  - 确保 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）；过程文件永久保留，不删除。
   - 未满足门槛时只写 ainmm 任务台账、不建目录；决策与风险记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。
 - **汇总前先重验事实**：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致；确认不了的删掉该项，不写「应该/大概」。
 - **汇总交付**：改动清单（文件 + 摘要）｜各节点 Gate 证据（含测试作用域与全量触发条件）｜**不可用/跳过**（每条 `SKIP` 写替代补验/未验/不适用 + 原因；无则「无」）｜文档同步结果（更新文件 / 「无文档同步项」）｜决策与风险（自主 N / 待你确认 M / 遗留 K）｜沉淀结果（落点 / 「本轮无沉淀项」）｜现场清理（清单 / 「无清理项」）｜审查结论｜待确认点。**M>0 或存在 `SKIP(未验)` 降级时明确「停在这里等你拍板」**，不说已交付。

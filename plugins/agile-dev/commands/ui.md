@@ -83,7 +83,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 - 设计规格（按上面顺序）+ 评审结论（若走）+ 待确认点/置信度。
 - 待确认点逐条「问题｜为什么需要决策｜建议（含推荐）｜回退」，交用户决策，不自行搁置。
-- 若已有交付工作空间（`delivery/*/INTENT.md`），把 UI 设计稿/评审结论的路径补进 `INTENT.md` 或 `DESIGN.md`；UX/a11y verdict 落 `SUMMARY.md`、需整改项落 `DECISIONS.md`；无卡时不新建目录，verdict 与整改项记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。
+- 若已有交付工作空间（`.claude/delivery/*/INTENT.md`），把 UI 设计稿/评审结论的路径补进 `INTENT.md` 或 `DESIGN.md`；UX/a11y verdict 落 `SUMMARY.md`、需整改项落 `DECISIONS.md`；无卡时不新建目录，verdict 与整改项记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。
 - 下一步：要落码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`；要补需求 → `/agile-dev:design`。项目还没接设计令牌/设计红线 → 先跑 `project:update` 补 `design-tokens.json` 与 `eslint.design-rules.mjs`。
 
 ## 自查门（任一不过即返工）
