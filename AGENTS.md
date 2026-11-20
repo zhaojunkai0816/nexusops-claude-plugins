@@ -136,25 +136,12 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
   - CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI。
   - 套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
 ### 发版与提交
-- **发版**：
-  - 改插件 `plugin.json` 的 `version` **必须同步** `marketplace.json` 对应项（name/version/description 逐字一致，防漂移；改 marketplace 版本号禁盲替换字符串，按 name 定位条目改）。
-  - `marketplace.json` 每个插件带 `version`，**只有 version 变了**消费方 `/plugin marketplace update` 才收得到更新。
-  - **全量/里程碑升版只覆盖自研插件**——收录插件（README 收录表全体，含 CodeBuddy 复制件）版本跟上游走（上游 update 才 bump），禁随我方里程碑连动（2026-10-19 全量 1.0.0 曾误连带 8 个收录插件已回退）。
-- **提交前清单一致性复验**：动过 `plugin.json`/`marketplace.json` 就跑 `python3 scripts/manifest-check.py`（全仓逐字一致 + 僵尸/漏注册检测，漂移即 exit 1）。
-- **提交前索引一致性复验**：动过 `docs/` 知识文档就跑 `nexusops-rules docs index --check`（frontmatter → docs/README 目录索引自动段，漂移即 exit 1；机制已收编独立 CLI ≥ 0.14.0，`scripts/precommit-check.py` 自动解析）。
-- **提交前 docs 规范复验**：动过 `docs/` 知识文档另跑 `nexusops-rules docs check`。
-  - `docs-*` 规则组：目录/文件名、requirements 三层、ADR/story ID、三键文头与固定英文状态、flow 校准、SOP/模块字段、站内链接与文件引用、story 生命周期与 epic 汇总、字段约束表提醒、spec 文头 layer/sources/domain、spec 决策 ID 追溯、spec 目录镜像 requirements、version、originSessionId、墓碑句与演进史注记删句。
-  - ERROR 命中 exit 1；具体规则与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)，`scripts/precommit-check.py` 自动解析。正文可读性规则 `docs-prose-structure` / `docs-prose-layout` 需 CLI ≥ 7.1.0。
-- **提交前一致性总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引 + docs 规范 + 仓库自检一次跑，任一失败 exit 1）。
-- **仓库自检（repo-lint）**：`python3 scripts/repo-lint.py`——`repo-*` 规则组机器判定本仓红线。
-  - 结构类：README 插件列表同步 / SKILL.md ≤ 500 行 / `.claude/rules/` ≤ 150 行 / skills 边界指路不指 agent / hooks.json 装配（shell+onFailure+`${CLAUDE_PLUGIN_ROOT}`）/ upstream.json 必备字段 / 禁「提炼自」。
-  - 引用与产物类：「反模式 N」引用编号一致（`repo-antipattern-reference`）/ 过程产物文件名与入库（`repo-process-artifact`）/ git hooks 死挂（`repo-git-hooks-active`）/ hook-log 七份复制件 ↔ guardian canonical 逐字一致（`repo-hook-log-sync`）/ 本地 `插件:组件名` 引用目标存在（`repo-component-reference-target`，含连字符组件名）。
-  - 文档正文类：块 ≤300 字、标题不跳级不超 50 字、禁嵌套全角括号（`repo-prose-structure`，ERROR）/ command 正文禁跨入口矩阵（`repo-command-boundary-matrix`，ERROR）/ 小节体量、段落内联枚举、伪标题、列表深度（`repo-prose-layout`，WARN）。
-  - WARN 档（`repo-uncertain-wording`、`repo-skill-bare-reference`、`repo-skill-reverse-reference`、`repo-skill-wiring-orphan`、hooksPath 未挂载）仅提示。
-  - 收录插件内容禁改，文案类检查跳过。
-- **提交前扫凭据残留**：`nexusops-rules commit`（`security-credential-*` 凭据规则组兜底，暂存区 + 提交信息双面）——已由 `.githooks/pre-commit` 自动执行（工具缺失硬拦并给装机指引）。
-- **commit message**：中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`），**禁 AI 署名 trailer**（`signature-ai-trailer` / `signature-identity` / `signature-generated` 由 `.githooks/commit-msg` 自动拦截）。
-- **改动 push 后**：提醒用户重启 Claude Code 才生效。
+
+> 发版同步、提交前检查、凭据扫描、署名与重启纪律在 `.claude/rules/plugin-development.md` §七 与 Checklist；本段只记本仓库特有的事实与入口。
+
+- **marketplace version 生效**：`marketplace.json` 每个插件带 `version`，只有 version 变了消费方 `/plugin marketplace update` 才收得到更新。
+- **全量/里程碑升版只覆盖自研插件**——收录插件版本跟上游走（上游 update 才 bump），禁随我方里程碑连动。
+- **提交前总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引/规范 + `scripts/repo-lint.py` 仓库自检一次跑）；规则项与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)。
 - **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。
 
 ## 必须遵守的规则（索引）
