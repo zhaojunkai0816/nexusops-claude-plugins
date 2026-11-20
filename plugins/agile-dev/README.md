@@ -22,9 +22,9 @@
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
 /agile-dev:director 批量实现 epic-x 下全部 story，拆细粒度按优先级来
-/agile-dev:design 这个需求帮我出规范需规 --pms 2
+/agile-dev:design 这个需求帮我出规范需规，想要两套方案对比
 /agile-dev:ui 重设计订单列表页，先出交互面清单和设计规格
-/agile-dev:ui 把结算页推大胆 --impeccable --review
+/agile-dev:ui 把结算页推大胆，先跑 impeccable 再评审设计稿
 /agile-dev:quick 把订单导出接口的分页参数加上，顺手补单测
 ```
 

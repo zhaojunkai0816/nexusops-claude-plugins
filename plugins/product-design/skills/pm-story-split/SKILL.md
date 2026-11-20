@@ -6,7 +6,7 @@ description: >
   当用户说"用户故事"、"需求拆解"、"AC"、"Story拆分"、"拆需求"、"拆feature"、"写user story"、
   "验收标准"、"拆story"、"写story文件"、"story切片"时触发。
   不要用于：epic 级文档（查 product-design:pm-prd）、优先级排序（查 product-design:pm-prioritize）。
-argument-hint: "输入 feature 描述或 epic _index.md 的某 feature 段，如：拆 feature-authentication 的登录相关 story"
+argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 feature-authentication 的登录相关 story"
 ---
 
 # pm-story-split —— 拆 story-*.md
@@ -229,6 +229,7 @@ requirements/
 
 ## 输入不足处理
 
+- **没给 feature**：用 AskUserQuestion 问要拆哪个 feature（候选从 epic `_index.md` 的 feature 划分列），不猜。
 - **仅一句话 feature**：先输出 feature 功能全貌脑图，确认范围后再拆 story
 - **feature 太大（超过 8 个 story）**：建议回看 epic `_index.md` 的 feature 划分，可能该拆成两个 feature
 - **缺业务规则 / 缺字段约束**：标注"[业务规则待确认]"，字段取值未知标 `[约束待确认]` 并列进 epic `_index.md`，给可能的假设供用户确认，不臆造值

@@ -7,7 +7,7 @@ description: >
   当用户说"脑暴"、"头脑风暴"、"brainstorm"、"产品创意"、"功能点子"、
   "需求发散"、"想方案"、"有什么办法"、"怎么解决"、"创意发散"时触发。
   不要用于：写 epic/PRD 文档（查 product-design:pm-prd）、优先级决策（查 product-design:pm-prioritize）。
-argument-hint: "输入需要脑暴的问题或方向，如：如何提升新用户次日留存"
+argument-hint: "需要脑暴的问题或方向，如：如何提升新用户次日留存"
 ---
 
 # 产品脑暴

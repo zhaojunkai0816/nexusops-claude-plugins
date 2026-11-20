@@ -1,7 +1,7 @@
 ---
 description: 独立验证（手动触发，建议新会话跑）。执行者不给自己开证明——本命令在独立上下文重推导证据：每单元删构建产物后全量重跑测试（留 JUnit XML，模型手填计数不作数）、重录 test-runs.json 账本、跑 trace_rules.py 暴露 P0 规则背书缺口、复核新旧比对用例、跑 proof_pack.py 按固定规则算逐单元判定（PROVEN / PARTLY / NOT PROVEN）；不软化措辞不改判定不代答人工项（差异接受与签收留白给人）；NOT PROVEN 每条原因转一条可执行下一步。当用户要「验证重构保真/出证明/核这个重构能不能交付/复验」时使用。不要用于：基线录制与补测（归 @refactor:test-engineer）、返工修复（归 @refactor:refactor-executor）、日常 diff 审查（走 code-review）。
-argument-hint: "<name> [单元名]  # 工作名同 .claude/refactor/<name>/；可只验一个单元"
-allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-review-graph, TodoWrite
+argument-hint: "<工作名> [单元名]，如：order-refactor payment；只验一个单元可只写单元名"
+allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
 
 # /refactor:verify —— 独立验证（证明协议执行）
@@ -14,8 +14,8 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 ## 前置
 
-1. 定位工作区：`<工作区根>/.claude/refactor/$name/`；缺 `INTENT.md` 或什么都没建 → 不验证，如实说并指向 `/refactor:start` 的对应阶段
-2. 读 INTENT（轨/保真口径）+ PLAN（单元/映射）+ UNITS（台账）；给了 `[单元名]` 只验该单元，判定仍从当前证据全量重算
+1. 定位工作区：`<工作区根>/.claude/refactor/<name>/`——工作名从用户话里取，没说且只有一个工作区就用它，多个并存 → AskUserQuestion 问；缺 `INTENT.md` 或什么都没建 → 不验证，如实说并指向 `/refactor:start` 的对应阶段
+2. 读 INTENT（轨/保真口径）+ PLAN（单元/映射）+ UNITS（台账）；用户点名某单元就只验该单元，判定仍从当前证据全量重算
 3. 项目真实测试命令优先（未定义如实标待确认，不阻塞、不凭记忆）
 4. 安全检查：跑老代码前读其配置——连的不是本机/一次性实例就停下问；老代码一律 **scratch 副本**运行，绝不写老仓；起过的进程收尾前停掉并说明
 

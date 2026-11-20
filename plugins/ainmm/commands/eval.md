@@ -1,7 +1,7 @@
 ---
 description: AINMM 项目 harness 效果评估入口（手动触发，update 的姊妹——update 管过时没、eval 管有没有用）。盘点项目 AGENTS.md / .claude/rules/ / 项目 skills / 挂载插件的成本与证据，分层取证：skills 与带 evals 的插件跑 plugin eval 两臂真 Δ（with 挂载 vs without 裸跑），rules 用代理信号（成本×使用×陈旧×违反复发，高嫌疑提议临时下线对照）+ skill 静态质量门，出分级处置建议（保留/修 description/精简/合并下线候选），提议-确认不自动改。当用户要「评估 harness、rules 有没有用、skill 有没有用、该不该下线、harness 体检、上下文成本优化、跑 eval、看 Δ、对比裸跑基线」时使用。不要用于：漂移/过时对账（用 /ainmm:update）、skill 使用频率观测（用 ainmm:ainmm-observation）、需求开发。
-argument-hint: "[--all] [--skills-only|--rules-only] [--report <结果JSON...>] [--model <模型ID>] [--max-cost-usd <n>]  # 缺省全量体检；--report 只汇总既有 eval 结果不跑批"
-allowed-tools: Read, Glob, Grep, Bash, TodoWrite
+argument-hint: "<评估范围，如：只评 skills；可省略，默认全量>"
+allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 ---
 
 # /ainmm:eval —— 项目 harness 效果评估（有没有用）
@@ -13,6 +13,15 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 **交互约定**：处置建议全走提议-确认（本命令不自动删改）；收尾必给「下一步精确命令」（按用户确认的处置项给对应动作，无处置给下月复评建议，可直接粘贴 + 一行理由）。
+
+## 输入解析（不设参数语法）
+
+把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+
+- **范围**：用户说「只评 skills / 只看 rules」就只评该面；没说按全量体检。
+- **汇总既有结果**：用户说「看上次跑批结果」时只汇总不重跑。
+- **模型 / 成本上限**：默认按下方命令示例（sonnet-5 被测、haiku 4.5 判官、单次上限 5 美元）；用户指定按其指定。
+- 范围说不清 → AskUserQuestion 问一次（单次最多 4 题，超了分多次问）。
 
 ## 定位与边界
 

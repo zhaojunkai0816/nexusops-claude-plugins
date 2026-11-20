@@ -1,6 +1,6 @@
 ---
-description: AINMM 文档生命周期清理入口（手动触发，文档 GC）——按载体半衰期清理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认 dry-run，--apply 分批确认。当用户要「清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。不要用于：漂移对账（用 /ainmm:update）、老项目结构重组（用 /ainmm:reorg）、harness 效果评估（用 /ainmm:eval）、新增或改写知识（用 /ainmm:knowledge）。
-argument-hint: "[--only decisions|memory|todo|topics|backlog|requirements|debt|all] [--dry-run] [--apply] [--older-than 90d] [--semantic]"
+description: AINMM 文档生命周期清理入口（手动触发，文档 GC）——按载体半衰期清理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。不要用于：漂移对账（用 /ainmm:update）、老项目结构重组（用 /ainmm:reorg）、harness 效果评估（用 /ainmm:eval）、新增或改写知识（用 /ainmm:knowledge）。
+argument-hint: "<清理范围，如：只清 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ---
 
@@ -16,6 +16,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 - 老项目整体结构收敛 → `/ainmm:reorg`
 - harness 效果评估 → `/ainmm:eval`
 - 新增或改写知识内容 → `/ainmm:knowledge`
+
+## 输入解析（不设参数语法）
+
+把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+
+- **范围**：用户点名载体（如「只清 memory」「先看 ADR」）就只扫这些；没说按全量。
+- **只看方案**：默认只出方案不动文件；用户说「直接删/执行」也先经确认门，批准后才动。
+- **年龄阈值 / 语义评审**：用户点名才用阈值或语义核对；没说就按脚本默认年龄、不做语义评审。
+- 范围说不清（全量还是某几类）→ AskUserQuestion 问一次。
 
 ## 清理策略：按载体半衰期分级
 
@@ -79,13 +88,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carr
 ## 2. 分类与取证
 
 - 强信号条目：核对存活指针后进入待确认。
-- `review` 条目：Read 正文 + 四问决策树；`--semantic` 时只对 topics/backlog/requirements 做一跳引用对照（被引方 / 引用方 / ADR / rules），不递归、不评代码正确性。
+- `review` 条目：Read 正文 + 四问决策树；用户要求语义核对时只对 topics/backlog/requirements 做一跳引用对照（被引方 / 引用方 / ADR / rules），不递归、不评代码正确性。
 - 每条给：`path` + 证据 + 建议动作 + `survivor`（事实去哪儿了；删除项必填）。
 
 ## 3. 确认
 
 - `AskUserQuestion` 分批，单次 ≤4 题；真相层逐项，缓存层可批量但每项仍列出。
-- 默认 dry-run；`--apply` 才动文件，且按载体分批。
+- 默认只出方案不动文件；用户在确认环节批准后才动文件，且按载体分批。单次提问最多 4 题，超了分多次连续问，不挤牙膏。
 - 过程产物：先给蒸馏计划（决策→ADR、未决→TODO/backlog、经验→memory/rules），用户确认后才删。
 - 用户说“你看着办”仍给具体方案并显式确认一次，不跳过门。
 

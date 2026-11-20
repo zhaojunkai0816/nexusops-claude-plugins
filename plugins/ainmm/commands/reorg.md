@@ -1,7 +1,7 @@
 ---
 description: AINMM 老项目结构重组（手动触发）——一次性把散乱的老项目收敛到标准 AI Native 形态。扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案（目标结构 + 动作表）→ 用户确认后落盘：docs/ 分层（按规范结构收敛、既有布局迁移；多模块形态集中根 docs/）+ AGENTS.md 地图（旧形态 CLAUDE.md 合并退役）+ .claude/memory/ 归位 + 机制补建（rules/pitfalls，版本模块经确认选装）。当用户要「重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新组织 docs/重新规划项目结构」时使用。
-argument-hint: "[--dry-run] [--only docs|context|memory|mechanism]  # 默认先出方案需确认；--dry-run 只报告不落盘"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
+argument-hint: "<重组范围，如：整理 docs 和 memory；可省略，默认全量扫描>"
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ---
 
 # /ainmm:reorg —— AINMM 老项目结构重组
@@ -10,7 +10,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
-**交互约定**：重组方案先确认后落盘（动作表需用户批准，`--dry-run` 只报告）；收尾必给「下一步精确命令」（默认 `/ainmm:update`——收敛后的日常增量同步入口，可直接粘贴 + 一行理由）。
+**交互约定**：重组方案先确认后落盘（动作表需用户批准，未批准不写盘）；收尾必给「下一步精确命令」（默认 `/ainmm:update`——收敛后的日常增量同步入口，可直接粘贴 + 一行理由）。
+
+## 输入解析（不设参数语法）
+
+把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+
+- **只看方案**：默认先出方案不落盘；用户说直接执行也先过动作表确认。
+- **范围**：用户点名只重组某几块（如「只看 docs」「先理 memory」）就限定这些；没说按全量扫描。
+- 范围或是否覆盖已有机制说不清 → AskUserQuestion 问一次（单次最多 4 题，超了分多次问）。
 
 ## 不做（转交）
 
@@ -103,7 +111,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 | Gate0 版本门禁（选装） | `scripts/version-gate.sh` 薄入口（按发版模式改 `MODE=freeze\|bump`，Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`，CLI ≥ 0.12.0）+ pre-commit 接入 | 用户确认启用版本模块才落地（薄入口在 `ainmm:ainmm-versioning`） |
 | Gate0 AI 署名门禁 | `scripts/check-ai-signature.sh` + commit-msg 接入 | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
-> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），`--force` 才重生成。
+> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），用户明确要求重生成并确认后才覆盖。
 
 ### E. 动作风险分级（确认策略）
 
@@ -115,7 +123,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 3. 出重组方案（目标结构 + 动作表）
 
-输出目标结构图 + 动作表（风险分级按上方 E 表），每项：**当前路径 → 目标路径 / 动作类型（移动|合并|新建|标记）/ 风险等级（低=推荐、中=建议、高=需特别确认）**。`--dry-run` 到此为止，只给方案不落盘。
+输出目标结构图 + 动作表（风险分级按上方 E 表），每项：**当前路径 → 目标路径 / 动作类型（移动|合并|新建|标记）/ 风险等级（低=推荐、中=建议、高=需特别确认）**。方案输出后先停：默认不落盘，等用户批准动作表。
 
 ```
 结构体检：
@@ -123,7 +131,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - 无 AGENTS.md，README.md 承担了 60% 地图职责
 - memory 无索引，记忆散落
 
-重组方案（--dry-run 止步于此）：
+重组方案（先到此为止，等批准）：
 | 动作 | 当前 | 目标 | 风险 |
 | 新建 | —— | AGENTS.md（从 README+扫到的技术栈提炼，~100-200 行地图） | 低 |
 | 移动 | xxx.md / yyy.md | docs/requirements/ 或 docs/architecture/ | 低 |
@@ -148,7 +156,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 自检逐条过：
 
-- [ ] 所有动作都经用户确认落盘；`--dry-run` 模式未写盘。
+- [ ] 所有动作都经用户确认落盘；未批准前未写盘。
 - [ ] 未删除任何文档（孤儿只标记）；移动均用 git mv 保历史。
 - [ ] 未移动任何源码文件。
 - [ ] docs/ 有 README 索引、分层正确；AGENTS.md 是唯一项目指令地图（CLAUDE.md 已合并退役删除/本就不存在）。
@@ -160,6 +168,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 - **移动不删除**：老文档不丢（孤儿只标记不删），一切移动/合并前用户确认。
 - **不动源码**：只重组文档/上下文/机制（AI Native 结构），不移动任何代码文件。
-- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 initialize 原则），`--force` 才重生成。
+- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 initialize 原则），用户明确要求重生成并确认后才覆盖。
 - **不臆造**：扫不到就留建议/占位符，不编文档归属和技术栈。
 - **失败不阻塞**：单项扫不到/拿不准就标记待人工确认，不报错中断。

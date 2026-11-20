@@ -6,7 +6,7 @@ description: >
   当用户说"需求排序"、"优先级"、"RICE"、"ICE"、"需求排期"、"MoSCoW"、"排backlog"、
   "sprint规划"、"需求取舍"、"迭代规划"、"backlog排序"、"需求评估"时触发。
   不要用于：需求内容生产（查 product-design:pm-brainstorm、product-design:pm-prd）。
-argument-hint: "输入需求列表，如：1.用户评价功能 2.商品推荐 3.订单导出 4.会员等级"
+argument-hint: "需求列表，如：1.用户评价功能 2.商品推荐 3.订单导出"
 ---
 
 # 需求优先级排序

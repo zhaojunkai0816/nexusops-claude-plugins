@@ -1,7 +1,7 @@
 ---
 description: 项目安全审查入口（手动触发）。主会话当审查负责人：确定范围与重点 → 读项目上下文与安全约定 → 盘点攻击面（框架/入口/认证/数据/外部调用/上传/配置/依赖/CI）→ 按 secure-coding-method 攻击面清单逐面取证 → 可选跑 gitleaks/semgrep/trivy/npm audit/pip-audit（缺失记 SKIP）→ 汇总分级发现（file:line + 证据 + 修复建议）与覆盖声明 → 落报告。不跑攻击性渗透、不改代码。当用户要「审查项目安全、安全审计、上线前安全检查、依赖漏洞、配置基线、密钥泄漏、权限模型检查」时使用。不要用于：攻击性渗透/红队（用 /security:pentest）、写修复代码（归 agile-dev:security-developer）、例行安全核验（归 security:verifier）、合规审计。
-argument-hint: "[<路径/模块>] [--focus auth,deps,secrets,config,upload,ci] [--out <报告路径>]"
-allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
+argument-hint: "<审查范围，如：src/api；可省略，默认全仓>"
+allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 ---
 
 # /security:audit —— 项目安全审查
@@ -21,7 +21,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 
 ## 第 0 步：范围与上下文
 
-1. 解析 `$ARGUMENTS`：路径/模块、`--focus`（默认全量攻击面）、`--out`（默认 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`）。
+1. 解析 `$ARGUMENTS`（自由文本，不解析开关）：审查路径/模块、重点面、报告位置。范围说不清或存在多种合理范围 → AskUserQuestion 问一次；重点面默认全量攻击面，用户点名就聚焦；报告默认落 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`，用户指定了别的位置再改。
 2. 读项目上下文：`AGENTS.md` / `MEMORY.md`、`REVIEW.md`（code owner 审查指引，存在则读）、依赖清单与 CI 配置。
 3. 明确排除项：生成代码、vendor/node_modules、构建产物、测试夹具里的假凭据；不确定就问用户。
 4. 建工作区 `.claude/reports/security/audit-<YYYYMMDD>/` + `.claude/reports/.gitignore`（`*` + `!.gitignore`），报告含敏感发现，默认不入库。
@@ -76,7 +76,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 2. 每条发现：标题 + 位置（file:line）+ 证据 + 影响 + 状态 + 改法（短平快 + 根治）+ 参考（CWE/OWASP）。
 3. 单列「需要运行时验证」与覆盖缺口。
 4. 报告结构：**先写 3–5 行人话摘要（结论 + 最高风险 3 条 + 建议下一步）**，再写范围与覆盖 → 发现总览（数量/状态计数）→ 分级发现 → 需要运行时验证的项 → 覆盖缺口 → 结论（approve/request_changes/block）+ 置信度。
-5. 落盘 `--out` 指定路径或 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`；汇总给用户：报告路径、按严重度计数、最严重 3 条（人话描述）、覆盖缺口、是否建议 `/security:pentest` 做运行时验证。
+5. 落盘：默认 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`，用户指定了其他位置则用指定路径；汇总给用户：报告路径、按严重度计数、最严重 3 条（人话描述）、覆盖缺口、是否建议 `/security:pentest` 做运行时验证。
 
 ## 红线
 

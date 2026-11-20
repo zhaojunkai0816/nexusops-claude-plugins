@@ -1,7 +1,7 @@
 ---
 description: AINMM 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
-argument-hint: "[<目标模块或路径>] [--rounds <n>] [--layer unit|api|ui|all] [--env <环境>] [--dry-run]  # 缺省 layer=all、rounds=1；--dry-run 只出补测设计不落码"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
+argument-hint: "<补测范围，如：订单模块；可省略，默认全仓>"
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
 
 # /ainmm:autotest —— 自动化测试补全
@@ -37,7 +37,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 
 - 扫测试目录与现有测试资产：后端 `tests/`、`unit_tests/`、`tests/e2e/`（pytest / pytest-playwright）；前端 vitest 目录、Playwright E2E 目录；项目既有 page object / fixture / factory 结构（**复用现状，不另起一套**）。
 - 从构建配置提取**真实命令**：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目真实 Gate3/Gate4 命令优先。
-- 记录目标范围：`<目标模块或路径>` 给了就限定范围；没给按整个仓（有 `.autotest-loop/config.yaml` 时以其 `exec`/`classfiles` 指向为准）。
+- 记录目标范围：从用户话里取目标模块或路径；没说就按整个仓（有 `.autotest-loop/config.yaml` 时以其 `exec`/`classfiles` 指向为准）。范围有歧义（多个模块候选）→ AskUserQuestion 问。
 
 ## 2. 准备工作区与基线
 
@@ -81,8 +81,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 
 - 每个缺口按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层：后端单元 / 接口 / 前端组件单元 / UI-E2E / 视觉；**先判层再写用例**。
 - 按 loop 的 ROI 四区分级排队（豁免区 / 便宜区 / 容器区 / mock 区）；装了 `autotest:quality-metrics` 三库则叠加 crapper `--changed` 的 CRAP 分与 mutator 幸存者，没装明确反馈缺什么，不阻塞。
-- 按 `--layer` 过滤；按批次拆轮（每轮可独立交付、独立验证）。时间盒遵循 loop 的轮型上限，超时拆轮。
-- **`--dry-run`**：只产第 4~5 步的缺口清单、判层结论与补测设计（含三张对账矩阵），不落测试码。
+- 测试层：用户点名就按点名层过滤；没点名按缺口分析确定要覆盖的层（默认全层）。按批次拆轮（每轮可独立交付、独立验证）；时间盒遵循 loop 的轮型上限，超时拆轮。
+- **只看设计不落码**（用户说「先看方案/别写测试」）：只产第 4~5 步的缺口清单、判层结论与补测设计（含三张对账矩阵），不落测试码。
 
 ## 6. 分轮设计与落码（按层加载 skill）
 
@@ -112,7 +112,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 
 ## 8. 迭代与终止
 
-- 第 3~7 步循环；`--rounds` 控制轮数（缺省 1）。
+- 第 3~7 步循环；轮数默认 1，用户点名多轮就按其指定的来。
 - 终止四选一（同 loop）：达目标线 / 边际成本超限 / 剩余缺口逐条落入豁免台账且能回答「为什么不可达或不值得」 / suggest 与缺口队列只剩弱信号。不恋战、不刷行数。
 
 ## 产出

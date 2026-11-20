@@ -1,6 +1,6 @@
 ---
 description: AINMM 知识库整理入口（手动触发）——一条命令把 docs/ 整理到规范态：全库审计六维（结构/覆盖/深度/格式/保鲜/过程泄漏）→ 一次确认 → 格式规范化 + 分组归位 + 按域派子代理补全重写 → 自动复核迭代 → 验收记分卡；确认态保护（有 confirmed 的文档只给 diff）；保留 generate/modify/append/rewrite 单文档干预。当用户要「知识库整理/知识库体检/文档太浅/格式乱/docs 重构/补全架构文档/知识库优化/文章分组/文档和代码对不上要更新」时使用。不要用于：生命周期去留（用 /ainmm:clean）、纯增量漂移（用 /ainmm:update）、老项目整体结构重组（用 /ainmm:reorg）。
-argument-hint: "[audit|refactor|generate|modify|append|rewrite] [目标] [--dir <路径>] [--semantic] [--yes] [--from <报告>] [--write-config] [--ref <参考文件>]"
+argument-hint: "<整理范围或单文档动作，如：全库整理 / 改写 docs/domain/order.md>"
 allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---
 
@@ -16,13 +16,14 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 - 纯机械增量漂移（索引/链接/规则过时）→ `/ainmm:update`
 - 老项目整体结构重组 → `/ainmm:reorg`
 
-## 模式
+## 模式（按用户意图路由，不解析开关）
 
-- **无参数（默认）**：全流程——audit → 一次确认 → refactor（全量）→ verify → 不达标迭代（最多 `refactor.max_rounds` 轮，默认 2）→ 验收记分卡。
-- **`audit`**：只读诊断 + 动作表，不改 docs。
-- **`refactor`**：从动作表执行；`--from <报告目录>` 读既有 `actions.json`；`--yes` 非交互按全部执行。
-- **`generate|modify|append|rewrite <target>`**：单文档干预（语义见本文末「单文档模式」）。
-- **`--write-config`**：只把 `nexusops.ainmm` 配置片段写入项目 `project.yaml`（经确认），不跑整理。
+- **默认（没特别说）**：全流程——audit → 一次确认 → refactor（全量）→ verify → 不达标迭代（最多 `refactor.max_rounds` 轮，默认 2）→ 验收记分卡。
+- **只看诊断**（「先看报告/只审计」）：只读诊断 + 动作表，不改 docs。
+- **按既有动作表执行**（「按上次报告执行」/ 指定报告目录）：读该报告的 `actions.json` 执行。
+- **单文档干预**（「改写某篇」/ 说 `generate|modify|append|rewrite` + 目标）：走本文末「单文档模式」。
+- **只写配置**（「只写配置/先初始化配置」）：只把 `nexusops.ainmm` 配置片段写入项目 `project.yaml`（经确认），不跑整理。
+- **不用再问、全做**（用户明确说）：跳过确认按全部执行。
 
 ## 阶段 0 · 预检
 
@@ -50,7 +51,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 **覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
 
-**语义评审**（`--semantic`，默认关；跑前报预估量）：逐篇读正文 + 一跳引用，只报四类——矛盾、过期、双真相源、越界；`confirmed` 文档只给 diff。
+**语义评审**（默认关；用户要求或变更面大时提议做，跑前报预估量）：逐篇读正文 + 一跳引用，只报四类——矛盾、过期、双真相源、越界；`confirmed` 文档只给 diff。
 
 **产出** `.claude/reports/ainmm/knowledge/audit-<YYYYMMDD>/`：
 
@@ -97,7 +98,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 ## 阶段 2 · 一次确认
 
-汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` **一次**问范围：**全部整理（推荐）** / 仅 P0 / 选目录 / 先看报告。`--yes` 跳过确认按全部执行。不逐条骚扰。
+汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` **一次**问范围：**全部整理（推荐）** / 仅 P0 / 选目录 / 先看报告。用户明确说「不用问了，全做」时跳过确认按全部执行。不逐条骚扰。
 
 ## 阶段 3 · 格式规范化（全量，不只修命中的）
 
@@ -208,7 +209,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 - `modify` 局部修订 · `append` 追加节 · `rewrite` 整页重写。
 - 目标 frontmatter 有 `confirmed` → 降级为**修订建议模式**（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
 - 写法对照 `ainmm:ainmm-knowledge` 的 knowledge-methodology：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
-- `--ref <参考文件>`：设计稿/API 文档等外部参考作输入，引用其结论时标来源，不整篇搬运。
+- **外部参考文件**（设计稿/API 文档等，用户提供时）：作输入，引用其结论时标来源，不整篇搬运。
 
 ## 红线
 

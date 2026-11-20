@@ -1,7 +1,7 @@
 ---
 name: flyway-consolidate
 description: Flyway 迁移文件整合（上线前按业务域收敛）。当用户要「整理/合并/收敛/重构 Flyway 迁移脚本、db/migration 下 SQL 迁移文件太多不好维护、上线前精简迁移历史、把几十个 V*.sql 合并、按业务域划分迁移脚本、该建几个 SQL 文件、迁移文件去重整合」，或提到 Flyway 迁移目录堆积、开发期迁移脚本清理时使用（Liquibase 同构目录同理适用）。执行：扫描分类（版本化/Repeatable/callback/散落 + 表归属摸底）→ 业务域划分设计（域/粒度/文件清单/执行顺序，用户拍板）→ 生成合并文件（终态式默认推荐，拼接式保守可选）→ 空库回放验证（schema + data dump 比对零差异才交付）→ 存量库重置指引。不要用于：已上线的生产库（上线后迁移只前向、永不合并回改历史）、单次数据订正/修复脚本、schema 设计与零停机改表方法论（查 db:db-design-migration）、线上迁移操作执行。
-argument-hint: '[迁移目录路径，默认 src/main/resources/db/migration]'
+argument-hint: "[迁移目录路径，如：src/main/resources/db/migration]"
 ---
 
 # flyway-consolidate —— Flyway 迁移文件整合（上线前按业务域收敛）

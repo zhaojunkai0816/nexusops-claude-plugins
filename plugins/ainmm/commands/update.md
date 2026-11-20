@@ -1,7 +1,7 @@
 ---
 description: AINMM 上下文增量同步（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：强制迁移 MCP/机器私有配置到项目级标准载体、同步 memory、检测 rules 过时、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:setup）、体检 ainmm 插件自己的 reference。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文』时使用。
-argument-hint: "[--only memory|rules|self-improving|docs|agents|claude|crg|observation|plugin-refs] [--semantic] [--dry-run]"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
+argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ---
 
 # /ainmm:update —— AINMM 上下文增量同步
@@ -13,6 +13,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
 **交互约定**：开跑先预告人工决策点——rules/pitfalls 语义修改前必经用户确认、第 0 步机械迁移直接落盘不逐项问；收尾必给「下一步精确命令」（默认 `/ainmm:eval` 评效果——update 只管保鲜，可直接粘贴 + 一行理由）。
+
+## 输入解析（不设参数语法）
+
+把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+
+- **范围**：用户点名类别（如「只同步 memory」「先看 docs」）就只扫这些；没说按全量。
+- **只看报告**：用户说「先看报告/别改」时只出清单不写盘；否则按各步纪律落盘。
+- **语义评审**：用户要求或变更面大时提议做；没说默认不做。
+- 类别或是否写盘说不清 → AskUserQuestion 问一次（单次最多 4 题，超了分多次问）。
 
 ## 不做（转交）
 
@@ -30,7 +39,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 0. 强制迁移：MCP 与机器私有配置（每次 update 必跑，不询问）
 
-本仓库已统一为「项目级配置、零常驻 MCP、单配置文件」形态。每次 update 先执行本步（`--dry-run` 只报告不写盘），**不依赖历史遗留信号**：
+本仓库已统一为「项目级配置、零常驻 MCP、单配置文件」形态。每次 update 先执行本步（用户说「只看不动」时只报告不写盘），**不依赖历史遗留信号**：
 
 1. **移除退役 MCP 条目**：读 `.mcp.json` / `.mcp.json.example`，删除 `mcpServers` 下的 `antd` / `docker` / `mysql` / `yuque` / `chrome-devtools`（antd/docker/mysql 已改 CLI 型；chrome-devtools 默认不启用、插件层不再注册 MCP；yuque 插件已删除，条目留着只会起无效进程）。**保留** `code-review-graph` 与其他自定义 server；JSON round-trip 校验失败还原不落盘。
 2. **CRG MCP command 去绝对路径**：`mcpServers.code-review-graph.command` 改为 `uvx`；本机 `.mcp.json` 若必须用绝对路径，保持本地不提交，`.mcp.json.example` 必须写 `uvx`。
@@ -41,9 +50,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
    - 删除 `workspace.*` 与旧 `project.local.yaml`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local.yaml`。
 4. **生成/刷新模板与配置**：`project.example.yaml`（`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；项目若有旧 `.claude/nexusops-rules.yaml` / `.claude/ainmm-knowledge.yaml` → 分别迁移到 `project.yaml` 的 `nexusops.rules` / `nexusops.ainmm` 后删旧文件；`.gitignore` 排除 `project.local.yaml`、`.mcp.json`。
 5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local.yaml` 机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`，`.claude/settings.local.json` 的 env 引用改为 `project.local.yaml`；绝对路径引用按「路径漂移」节改相对或 KEY。
-6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；`--dry-run` 只看不动。
+6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；用户说只看不动时同样只看不动。
 
-## 1. 扫现状（按 `--only` 指定类，未指定则全量；收集漂移证据）
+## 1. 扫现状（按用户点名的类别，未点名则全量；收集漂移证据）
 
 按类别收集漂移证据：
 
@@ -173,7 +182,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
   - `.claude/specs/DECISIONS.md` 与 `.claude/delivery/*/DECISIONS.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
   - 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
 - **decisions/ 边界**：`docs/decisions/` 出现任务清单/开发计划（→ 根 `TODO.md`）、状态跟踪（→ 删或折进结论）、业务规则（→ `docs/domain/`）→ 列清单提议迁移；只收写得出背景 + 被否备选的已拍板裁定。
-- **语义评审（`--semantic`，按需，不默认跑）**：结构检查（`docs check` 的 docs-* 规则组）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾 / 与裁定相反」——三层各管一段，不互相替代。**只对变更文档做，只列清单不自动改**：
+- **语义评审（按需，不默认跑）**：结构检查（`docs check` 的 docs-* 规则组）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾 / 与裁定相反」——三层各管一段，不互相替代。**只对变更文档做，只列清单不自动改**：
   - 取变更集：`git diff --name-only HEAD -- docs/` 合并未跟踪新文档（`git ls-files --others --exclude-standard -- docs/`）；用户点名路径时以点名为准。
   - 对每篇变更文档读正文 + frontmatter，再 Grep 引用它的文档（文件名 / 标题 / `refs` / `supersedes`）与被它引用的 ADR / rules——**只读一跳，不递归**。
   - 只报四类，每条给 `file:line` + 证据 + 建议动作：**矛盾**（结论与引用的 ADR / rules 相反）、**过期**（`source_files` 已变但正文未同步 / `confirmed` 早于 `anchor_commit`）、**双真相源**（同一事实在两处定义且未一处引用另一处）、**越界**（docs 定义编码规则或需求 ID，真相源应在 rules / requirements）。
@@ -257,7 +266,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 2. 列漂移清单
 
-先输出「发现什么过时/错位/孤儿/失效链接」，`--dry-run` 则到此为止只给报告不写盘。
+先输出「发现什么过时/错位/孤儿/失效链接」，用户说只看报告则到此为止不写盘。
 
 ## 3. 修正（默认写盘）
 
@@ -305,7 +314,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）；**verification-gates 测试作用域对账**：Gate3/Gate4 缺受影响集命令或全量触发条件时，列「建议人工确认」补（不自动改语义）。
-- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`debt-` 代码标记对账已提示（有 `debt/` 时）；**跑了 `--semantic` 时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
+- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`debt-` 代码标记对账已提示（有 `debt/` 时）；**做了语义评审时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec `sources` 与镜像路径对应、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单。
   - **字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）。
   - **spec 决策 ID 对账已列清单**（缺 D 编号 / story spec 与基线双源定义 / 域内撞号 / 章节号或裸短号引用 / 引用悬空 / 搬移改号；spec 文头 layer/sources/domain 与决策表格式）。
@@ -317,10 +326,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 红线
 
-- **强制迁移是机械项，直接落盘并列清单**——MCP 条目移除、CRG command 去绝对路径、workspace.local → project.local.yaml、模板/.gitignore 补齐，不适用「rules 修改需确认」红线；改动前可 `--dry-run` 只看报告。
+- **强制迁移是机械项，直接落盘并列清单**——MCP 条目移除、CRG command 去绝对路径、workspace.local → project.local.yaml、模板/.gitignore 补齐，不适用「rules 修改需确认」红线；改动前用户要只看报告时先给报告。
 - **改项目 `.claude/rules/` 前必须用户确认**——可加新/移除过时/合并重复，但每项修改前与用户确认才落盘，不自动改、不臆造。rules 是项目自定真相源，update 只提议。
 - **不改插件 reference 的规范语义**——只修机械一致性（链接/表格/标注/体量提示）。语义漂移列清单让人工定。
 - **不改源码**——只维护上下文物料。
-- **语义评审只提议不自动改**：`--semantic` 的 findings 全列清单交用户确认；业务意图回源已确认知识（`confirmed`），不从代码反推；不做多跳引用遍历（知识层只认声明式一跳，结构查询归 CRG）。
+- **语义评审只提议不自动改**：语义评审的 findings 全列清单交用户确认；业务意图回源已确认知识（`confirmed`），不从代码反推；不做多跳引用遍历（知识层只认声明式一跳，结构查询归 CRG）。
 - **不删第三方 docs/ 目录**（.gitignore 排除的）。
 - **失败不阻塞**：扫不到就跳过、留建议，不报错中断。

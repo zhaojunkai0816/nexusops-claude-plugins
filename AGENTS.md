@@ -70,8 +70,9 @@ nexusops-plugins/
 
 > command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map / pentest-method / red-pentest）。
 
-- **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint` / `allowed-tools`。
+- **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint`（可选，只写人话示例）/ `allowed-tools`。
 - **command frontmatter**：`description` / `argument-hint` / `allowed-tools`（文件名即命令名，无 `name`；command 本身仅 `/` 手动触发，无需 `disable-model-invocation`）。
+- **调用形态 = 命令 + 一段描述**：`argument-hint` 只写「后边跟一段什么描述」的人话示例，不写开关语法；`$ARGUMENTS` 按自由文本理解，缺项由模型分析取默认，用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
 - 方法论/规范类 skill 设 `user-invocable: false`（藏 `/` 菜单、Claude 相关时自动加载）；实操动作类留默认可 `/` 调。**禁自动加载的 skill**（非全员模块如 ainmm-knowledge / ainmm-versioning）只设 `disable-model-invocation: true`、**不设** `user-invocable: false`——用户 `/` 可显式调、Claude 不自动加载。
 - **交付链用入口 command 编排，不用 workflow 脚本**（本仓库已放弃 workflow 形态）：线性链路主会话调 Agent 工具调度 agent，比确定性 workflow 灵活——按复杂度动态调度、门控失败当场返工/问用户。
 

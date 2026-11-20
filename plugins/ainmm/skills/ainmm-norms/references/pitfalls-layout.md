@@ -88,4 +88,4 @@ rules/known-bad-patterns.md 自动加载时，Claude 看到头部「完整清单
 
 - `.claude/rules/known-bad-patterns.md` 不存在 → 生成红线精选 + 索引版（~100 行）。
 - `.claude/pitfalls/` 不存在 → 建目录 + 按检测到的栈生成各栈完整清单文件。
-- 两者都已存在 → 跳过（不覆盖项目既有产物）。`--force` 才重生成。
+- 两者都已存在 → 跳过（不覆盖项目既有产物）。用户明确要求覆盖并确认后才重生成。

@@ -1,6 +1,6 @@
 ---
 description: 首次接入 code-review-graph —— 读项目配置,对子仓库 register+build,装 git post-commit hook,一键建图
-argument-hint: (无需参数,自动读 .claude/code-review-graph.yaml)
+argument-hint: "无参数，自动读 .claude/code-review-graph.yaml"
 allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *) Bash(python *) Bash(py *) TodoWrite
 ---
 

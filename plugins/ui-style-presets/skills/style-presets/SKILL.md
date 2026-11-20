@@ -1,7 +1,7 @@
 ---
 name: style-presets
 description: 产品级风格预设卡选卡与灌注方法论：从 84 张品牌 DESIGN.md 预设卡（Linear/Vercel/Stripe/Notion/Supabase/Claude/Raycast 等）按点名或产品气质选卡，把卡的令牌（语义色 hex/字体层级/间距/圆角/组件规格）灌进项目根 DESIGN.md 作为唯一视觉真相源。当用户要「来一份 Linear 风/Vercel 风/Stripe 风/Notion 风/Supabase 风的界面」、点名某产品风格或审美、要选风格预设、要把风格卡灌进 DESIGN.md、UI 设计需要确定视觉锚或风格锚定时使用。不要用于：审美方向方法论与大胆构图（归 frontend-design:frontend-design）、设计系统知识/配色字体库查询（归 ui-ux-pro-max:ui-ux-pro-max）、界面改造与机械检测（归 impeccable:impeccable）、shadcn/ui 官方样式（归 ui-ux-pro-max:ui-styling）、UI 设计规格产出（归 agile-dev 插件 UI 链）。
-argument-hint: "[点名风格名，如 linear / vercel；或不传按产品气质推荐]"
+argument-hint: "[风格名，如 linear / vercel；不传按产品气质推荐]"
 allowed-tools: Read, Glob, Grep, Write
 user-invocable: false
 paths:

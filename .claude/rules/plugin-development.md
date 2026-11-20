@@ -33,14 +33,14 @@
 - `skills/<skill-name>/SKILL.md` 的 frontmatter：
   - `name`
   - `description`（三人称 + 强触发短语 + 关键用例前置；`description` 1–1024 字符，与 `when_to_use` 合计 ≤1,536；不写工作流总结——agent 会照描述跳过正文；不堆长负向清单，详细边界放正文/`when_to_use`；不设固定字符 KPI）
-  - `argument-hint`
+  - `argument-hint`（可选；只写「命令后跟一段什么描述」的人话示例，如 `<需求描述，如：做认证管理>`；**禁**写开关语法/选项清单——调用是「命令 + 一段描述」，选项由模型分析后经 AskUserQuestion 问）
   - `allowed-tools`
 - **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏。
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`。
 - 正文对 Claude 写指令（祈使句），不写给用户。
 
 ### command 型（手动入口，首选）
-- `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发，调用最简单；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。
+- `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。**调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
 - **手动入口一律 command 形态**：agile-dev design/director/quick · ainmm initialize/update/reorg/autotest · CRG setup/doctor。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
 - **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/command-ux-notes.md`。

@@ -1,6 +1,6 @@
 ---
 description: guardian 守卫看板——失败循环提醒记录、文件预算占用、hook 观测日志规模与异常留痕汇总
-argument-hint: 无参数（可带 --reset 提示如何清状态）
+argument-hint: "无参数（说「重置」可清状态）"
 allowed-tools: Bash, Read
 ---
 

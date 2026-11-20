@@ -1,7 +1,7 @@
 ---
 description: 存量重构主入口（手动触发）。主会话当重构总监：八阶段编排（意图→前置→盘点→规则提取→计划→基线→执行→验证→收尾），调 Agent 工具调度 refactor 角色 agent（refactor-analyst / rule-extractor / refactor-architect / test-engineer / refactor-executor / refactor-verifier），三道人工门（P0 规则确认、计划批准、差异接受与证明签收）——计划批准前一行代码不动。全轨新树老代码零改动（deny 权限兜底 + 老侧运行一律 scratch 副本）；状态在文件（.claude/refactor/<name>/）断点续跑；规则提取按模块分片并行 fan-out（>10 个 agent 先问用户）；验证判定由 scripts/proof_pack.py 按固定规则计算，不信口算。三轨：uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建。当用户要「重构这个存量项目/老系统升版/跨栈重写模块/新架构重建/保真重构」时使用。不要用于：新需求功能开发（走 agile-dev）、日常 diff 代码审查（走 code-review）、无存量对照的绿地开发。
-argument-hint: "<目标描述> [--name <工作名>] [--track uplift|transform|reimagine] [--source <老代码路径>]"
-allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite
+argument-hint: "<重构目标，如：把老订单系统保真重构成 Spring Boot 3>"
+allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
 
 # /refactor:start —— 存量重构主编排（主会话当重构总监）
@@ -37,7 +37,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 执行流程
 
-1. **读任务 + 加载方法论**：读 `$ARGUMENTS`；用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：加载项目上下文与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）。
+1. **读任务 + 加载方法论**：把 `$ARGUMENTS` 当自由文本任务描述理解（目标、约束、老仓线索，不解析开关）；工作名从目标推导 kebab 短名，多系统并存或用户指定时用用户给的名，说不清 → AskUserQuestion 问。用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：加载项目上下文与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）。
 2. **S0 意图**：与用户确认轨/范围/必须保真的行为（含畸形记录口径）/约束/老仓清单 → 写 `INTENT.md`——老仓一律「仓库名 + KEY 引用 + 回退」格式，零绝对路径；out-of-scope 显式列出。已确认不重复问。
 3. **S1 前置**：老仓经 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback> <项目根>` 逐个解析（失败列出待用户修）；构建/测试最小实证；deny 规则在位检查；项目未跑 `/refactor:init` → 提示先跑（不阻塞，缺什么如实标）；`project.local.yaml` 的 `nexusops.refactor` 存在则读（`enabled` 非 true → 提示后停；读取用 `nexusops-rules config refactor`）。
 4. **S2 盘点**：调 `@refactor:refactor-analyst`（投喂 INTENT 摘要 + 老仓 KEY 清单）→ `ASSESSMENT.md` 落盘。

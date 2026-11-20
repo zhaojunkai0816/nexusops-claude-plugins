@@ -1,7 +1,7 @@
 ---
 description: 需求设计入口（手动触发）。主会话当产品负责人（PO）：调度 product-manager 分头脑暴写需求方案，汇总去重/择优定稿，过 product-reviewer 独立产品评审门（质量五维含业务规则四查），产出定稿需规按 epic-feature-story 三层落项目文档库 docs/requirements/（epic _index.md + feature 文件夹 + story 文件，story 内用户故事 + Given-When-Then AC + 业务规则与字段约束表 + 非目标；落点读根 AGENTS.md「文档落点」约定），收尾知识沉淀判断（ainmm Self-Improving 五类学习事件 + 重复操作识别）。当要从需求想法/议题产出规范需规、需求拆解定稿时使用；需规已定稿要进入技术方案/编码用 /agile-dev:director。
-argument-hint: "<需求简述或标识> [--pms 1|2|3]"
-allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
+argument-hint: "<需求描述或标识，如：做认证管理，覆盖登录/个人资料>"
+allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQuestion
 ---
 
 # /agile-dev:design —— 需求设计（主会话当 PO）
@@ -36,11 +36,14 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 汇总定稿前用 Skill 工具加载 `product-design:product-design-method`（产品视角需求文档产出 + 需求文档体系规约，MANDATORY——不凭记忆）；排优先级按需加载 `product-design:pm-prioritize`。
 
-## 参数
+## 输入解析（不设参数语法）
 
-解析 `$ARGUMENTS`：
-- **需求**：第一个非 `--` 参数。需求简述或标识（如 epic/feature 名、一句话需求）。无则问用户。
-- **--pms**：调度几个 product-manager 分头脑暴。默认 1-2 个（按复杂度判断）；需求要多方案对比取舍时用 2+（如 `--pms 2`）。
+把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+
+- **需求**：用户说的需求简述或标识（epic/feature 名、一句话需求）。没有或说不清 → AskUserQuestion 问。
+- **脑暴路数**：默认按复杂度自主定 1-2 个 PM。需求存在多条可行方向、需要多方案对比取舍时，先 AskUserQuestion 问用户要不要多方案、几路，再并行派发。
+
+其余细节（归属 epic/feature、落盘形态）能按现状推断就自主定并在开工时报一句，属于用户拍板的才问。
 
 ## 执行流程
 
@@ -64,7 +67,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 ### 2. 调度 PM 分头脑暴（主会话并行调）
 
-按 `--pms`（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**。
+按输入解析确定的 PM 数量（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**。
 
 三层产出要求 = 需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载；**既有 feature 增量时先读兄弟 story 与拆分轴**。
 
