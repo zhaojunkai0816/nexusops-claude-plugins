@@ -597,7 +597,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 
 ---
 
-## 十九、skill description 写成一大段（长触发词表 + 长「不要用于」）
+## 十九、skill description 写成一大段或工作流总结（长触发词表 + 长「不要用于」+ 步骤摘要）
 
 ### 反例
 
@@ -609,6 +609,8 @@ description: 某方法论：A、B、C、D、E、F、G……当用户要「触发
 
 - **description 每轮都在上下文**（skill 列表），不是加载后才付费；长触发词表 + 长负向清单持续占 token，还稀释真正的关键触发词。
 - Claude Code 对 `description` + `when_to_use` 合计有 **1,536 字符截断**；把关键用例放后面 = 被截掉 = 永远不会触发。
+- skill 列表还有**总预算**（默认上下文窗口的 1%）；全量加载超出时，从调用最少的 skill 开始删描述——关键用例不前置，会先被裁掉。
+- **写工作流 = 送走正文**：description 里写步骤/编排，agent 可能直接按 description 执行、不再读 SKILL.md，正文的约束、反例、验证步骤全部失效。判例：`Use when executing plans - dispatches subagent per task with code review between tasks`（流程型 → 走捷径）vs `Use when executing implementation plans with independent tasks in the current session`（只写触发 → 会读正文）。
 - 官方写法：plugin description 35–405 字符，多数一句话；skill description 多数 400–900 字符，第三人称「This skill should be used when the user asks to …」，正向触发短语在前，最后一句概括能力；**不堆几十个触发词 + 一长串「不要用于」**。
 - 把工作流写进 description 还有额外风险：agent 可能照 description 走捷径、跳过正文（见 `skills:skill-design` §二）。
 
@@ -619,7 +621,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 ```
 
 - 关键用例/正向触发放最前；负向边界压成一句，详细边界/工作流放 SKILL.md 正文或 `when_to_use`。
-- 目标 ≤400 字符；复杂编排 skill 可略长，但 `description` + `when_to_use` 合计不得逼近 1,536。
+- 官方硬限：`description` 单独 1–1024 字符；Claude Code 中与 `when_to_use` 合计 1,536 字符截断。不设固定字符 KPI——复杂编排 skill 可以更长，判据仍是关键用例前置、无工作流总结、无长负向清单。
 - `when_to_use` 是 Claude Code 扩展字段，跨工具分发时 description 仍须独立成立。
 
 ### 边界
@@ -810,6 +812,8 @@ references/knowledge-methodology.md  # 又一份完整表 + yaml 示例
 ---
 
 ## 二十四、用户可见文本堆内部代号（读者看不懂）
+
+> 规范正文（写法、术语替换、分面要求、验收清单）：[`docs/topics/user-facing-text.md`](../../docs/topics/user-facing-text.md)。
 
 用户看得见的文本分两类：**直接显示**（deny reason、stderr、状态行、toast、面板、command/agent 的汇报、报告）与**注入给模型**（`additionalContext`，模型可能转述）。两类都要先说人话；直接显示类零内部代号。
 

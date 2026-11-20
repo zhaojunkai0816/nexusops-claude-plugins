@@ -88,7 +88,15 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 十九、skill description 短、第三人称、正向触发在前（P0）
 
-官方口径：description 每轮都在上下文，`description` + `when_to_use` 合计 >1,536 字符会被截断。写法：第三人称（「本 skill 用于…当用户要…」），**关键用例/正向触发在前**，一两句概括能力；**不写工作流总结**（agent 会照 description 走捷径、跳过正文），**不堆几十个触发词 + 一长串「不要用于」**——详细边界放 SKILL.md 正文或 `when_to_use`。目标 ≤400 字符；存量超标按新写/大改顺手收。完整判例见 pitfalls 十九。
+官方三层约束：
+
+- 单条：`description` 1–1024 字符（agentskills.io 硬限）。
+- 显示：Claude Code 中 `description` + `when_to_use` 合计 1,536 字符截断。
+- 总量：列表默认只用上下文窗口的 1%，超出时从最少调用的 skill 开始删描述。
+
+写法：第三人称（「本 skill 用于…当用户要…」），关键用例/正向触发在前，一两句概括能力。**只写触发，不写工作流总结**——agent 会照 description 直接执行、跳过正文，skill 等于没装。不堆几十个触发词与长「不要用于」清单，详细边界放 `when_to_use` 或正文。
+
+**不设固定字符 KPI**，按「关键用例前置、无工作流总结、无长负向清单」判断；存量按新写/大改顺手收。完整判例见 pitfalls 十九。
 
 ## 二十、正文可读性与结构化（P0）
 
@@ -124,7 +132,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - 用户可见文本禁裸内部代号：档位（W/B）、`非阻塞`、Gate 编号、规则 ID、脚本名、环境变量、内部枚举（PROVEN / SKIP / verdict）、团队缩写（两臂 / Δ / ML1 / CRG / AINMM）。需要指代时换成结果语言，机器细节只留产物文件。
 - 配置项/命令只在「用户可执行的修复」处出现，写成动作句（「在 project.local.yaml 把上限调大」）；`additionalContext` 可保留模型执行所需的命令与变量，但要先给人话结论、去掉装饰性档位。
 - 报告先写 3–5 行人话摘要（结论 + 最高风险 + 下一步），表格、规则 ID、证据路径放后半段；翻译只换语言层，不改判定、不隐藏失败。
-- 机检：`repo-user-facing-copy`（WARN，启发式：字符串字面量提取）；完整判例见 pitfalls 二十四。
+- 规范正文：[`docs/topics/user-facing-text.md`](../../docs/topics/user-facing-text.md)；机检：`repo-user-facing-copy`（WARN，启发式：字符串字面量提取）；完整判例见 pitfalls 二十四。
 
 ---
 
