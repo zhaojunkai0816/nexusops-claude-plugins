@@ -1,5 +1,5 @@
 ---
-description: AINMM 项目/上下文初始化脚手架（手动触发；传 `--project` 先按 project:new 搭项目骨架再建上下文，新项目一步到位，已有代码项目不传）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local.yaml` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径一律引用 `project.local.yaml` 的 KEY 不写实际值；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
+description: AINMM 项目/上下文初始化脚手架（手动触发；传 `--project` 先按 project:new 搭项目骨架再建上下文，新项目一步到位，已有代码项目不传）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local.yaml` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径一律引用 `project.local.yaml` 的 KEY 不写实际值；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
 argument-hint: "[--force] [--no-versioning] [--project]  # 已有 AGENTS.md/rules 默认不覆盖，--force 强制重生成；--no-versioning 明确跳过版本模块；--project 先按 project:new 搭项目骨架（栈/版本基线确认）再建上下文，仅新项目用"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 ---
@@ -134,7 +134,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **机器私有信息**：AGENTS.md 任何段（本地开发命令、仓外参考仓引用等）涉本机绝对路径 → 引用 `project.local.yaml` 的 KEY（2.7 已生成），禁写实际值。
 - **占位符原则**：扫到的填实，扫不到的保留 `<按项目实际填>` 占位符，**不臆造**。
 - **信息分级**：「AI 不知道就会写错」的放 AGENTS.md；「只是写不够好」的放 docs/ 链接。
-- **禁止事项（只写项目特有红线）**：通用红线归 `.claude/rules/`（自动加载；commit / workflow 在 `known-bad-patterns.md`，协作偏航在 `collaboration-contract.md`），AGENTS.md 只写一行指针 + 项目特有红线（如禁某库/某写法），**不把 rules 里的红线条目复述进 AGENTS.md**（两处都自动加载 = 同一条过两次上下文）。已有这些 rules 文件时只确认指针在位，不抄条目。
+- **禁止事项（只写项目特有红线）**：通用红线由项目规则自动加载（commit / workflow 与协作偏航分属各自规则文件），AGENTS.md 只写一行指针 + 项目特有红线（如禁某库/某写法），**不把 rules 里的红线条目复述进 AGENTS.md**（两处都自动加载 = 同一条过两次上下文）。已有这些 rules 文件时只确认指针在位，不抄条目。
 
 **--force 判定**：若用户传 `--force` → 覆盖已有 AGENTS.md；否则已有 AGENTS.md 则跳过、只补缺失项（docs/ 骨架/MEMORY.md/机制 rules）。
 
@@ -151,7 +151,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 5. 生成 MEMORY.md（根，空索引，本地记忆）
 
-- 项目根无 `MEMORY.md` 则建空索引骨架（按模板，全是注释占位）**并同步补项目 `.gitignore` 两行：`.claude/memory/` 与 `MEMORY.md`**——memory 是**本地个人工作记忆**（gitignore 不进 git、不团队共享、跨机器不同步）；团队级知识按分流判据落 rules/pitfalls/docs 归属载体，约定见 `ainmm:ainmm-norms` 的 references/memory-convention.md。
+- 项目根无 `MEMORY.md` 则建空索引骨架（按模板，全是注释占位）**并同步补项目 `.gitignore` 两行：`.claude/memory/` 与 `MEMORY.md`**——memory 是**本地个人工作记忆**（gitignore 不进 git、不团队共享、跨机器不同步）；团队级知识按分流判据落 rules/pitfalls/docs 归属载体，约定见 AGENTS.md「记忆」段（步骤 3 已落）。
 - 已有 MEMORY.md 则不覆盖，但 `.gitignore` 缺两行仍补（机械项）。
 - 记忆正文存 `.claude/memory/<name>.md`，索引在根 `MEMORY.md`。
 
@@ -190,7 +190,6 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 5.5 其余机制文件
 
 - **`collaboration-contract.md`**：以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底原样生成（纯方法论，不绑技术栈）。它是偏航检测与委派收账的**唯一载体**——`known-bad-patterns.md` 的通用红线段不重复这些条目（两个 rules 文件都自动加载）。
-- **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引 + **gitignore 本地记忆 + 团队知识分流判据** + 任务收尾学习事件提取时机），直接生成。
 - **`.claude/rules/code-exploration.md` 不再生成**：repo_root 速查表实际值是机器私有绝对路径（真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git），原则/硬约束浓缩进 AGENTS.md「代码探索」段（步骤 3）——方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。存量该文件由 `/ainmm:update` 提议迁移。
 
 **已有则跳过**（同 initialize 一贯原则，不覆盖项目既有 rules）。`--force` 才重生成。
@@ -227,7 +226,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 - 项目存在旧版 `.claude/observation/` 目录（scripts/logs/README，历史采集数据）→ **不删不动**，提示用户：历史日志是本地数据（含会话痕迹），可自行归档或删除，插件不再使用它。
 - 全新项目（无旧脚手架）→ 本步零动作，输出里说明「观测已由插件 hook 全局采集」。
 
-> ⚠️ settings.json 的 hooks 条目格式必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构。旧版扁平格式（条目带 `"hook"` 单数键，2026-08-14 前版本）会让 Claude Code 报 `Settings file failed to parse` 且**整个 settings.json 的 permissions 等全部失效**——检测到扁平格式先修复为嵌套再做条目移除（用户确认后改）。
+> ⚠️ settings.json 的 hooks 条目格式必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构。旧版扁平格式（条目带 `"hook"` 单数键）会让 Claude Code 报 `Settings file failed to parse` 且**整个 settings.json 的 permissions 等全部失效**——检测到扁平格式先修复为嵌套再做条目移除（用户确认后改）。
 
 > 观测数据积累后跑 `ainmm:ainmm-observation` 出插件库维护视角的 skill 使用报告（死 skill/绕过率/过度触发/频率）。
 
@@ -269,7 +268,6 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ .claude/rules/versioning.md（版本规范，结合项目现状填实；**用户确认未启用则跳过并注明依据**/已存在跳过）
 ✓ .claude/rules/collaboration-contract.md（生成/已存在跳过）
 ✓ .claude/rules/known-bad-patterns.md（红线精选 + 索引，~100 行/已存在跳过）
-✓ .claude/rules/memory-convention.md（本地记忆约定 + 分流判据，生成/已存在跳过）
 ✓ .claude/pitfalls/<stack>-pitfalls.md（完整陷阱清单，按需读，按检测到的栈生成/已存在跳过）
 ✓ scripts/version-gate.sh（MODE/POM_SYNC 按项目发版模式改写）+ scripts/commit-gate.sh + pre-commit 接入（版本门禁**仅用户确认启用版本模块**；提交门禁默认装/已存在跳过）
 ✓ scripts/check-ai-signature.sh + commit-msg 接入（AI 署名门禁，默认装/已存在跳过）
@@ -304,7 +302,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 - **知识目录总览 / 组装 / 创建动作 / 知识内容方法论**（2.6 用户勾选知识目录时必读）在 `ainmm:ainmm-knowledge`（references/general-docs-layout.md + agile-docs-layout.md + knowledge-methodology.md + knowledge-audit.md + knowledge-debt.md）。
 - 陷阱三层结构（rules 红线索引 + .claude/pitfalls/ 全集）约定在 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md。
 - **代码探索规范（CRG 优先）方法论与 AGENTS.md 代码探索段浓缩骨架**（2.6 Q3 / 步骤 3 / 5.8 用）在 `ainmm:ainmm-norms` 的 references/code-exploration.md（CRG 工具细节/接入自理五步在 `code-review-graph:code-review-graph` skill）。
-- **memory 本地化与团队知识分流判据**在 `ainmm:ainmm-norms` 的 references/memory-convention.md。
-- 机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates / collaboration-contract / known-bad-patterns / memory-convention）。
+- **记忆约定**在 AGENTS.md「记忆」段（模板见 `ainmm:ainmm-norms` 的 references/context-template.md）。
+- 机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates / collaboration-contract / known-bad-patterns）。
 - **版本模块**（versioning.md + Gate0 版本脚本）方法论在 `ainmm:ainmm-versioning`（2.6 用户确认启用版本模块后才引用）。
 - 观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集，initialize 不装项目产物），方法论与台账格式见 `ainmm:ainmm-observation` skill 的 SKILL.md（单文件自包含）；initialize 只做旧版项目级脚手架清理（5.7）。

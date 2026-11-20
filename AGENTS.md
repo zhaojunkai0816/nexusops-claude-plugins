@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本文件是本仓库**唯一项目指令真相源**（AGENTS.md 开放标准：Codex CLI / Cursor 等跨工具直读；Claude Code ≥v2.1.277 无 CLAUDE.md 时自动直读——不再维护 CLAUDE.md，裁定 2026-10-21 见 `docs/decisions/adr-20261117-project-instructions-and-modules.md`）。**注意：本仓库产物是 Claude Code 插件**——目录结构、清单路径、生效机制均以 Claude Code 为准，本文所有路径为真实路径。
+本文件是本仓库**唯一项目指令真相源**（AGENTS.md 开放标准：Codex CLI / Cursor 等跨工具直读；Claude Code ≥v2.1.277 无 CLAUDE.md 时自动直读——不再维护 CLAUDE.md，裁定见 `docs/decisions/adr-20261117-project-instructions-and-modules.md`）。**注意：本仓库产物是 Claude Code 插件**——目录结构、清单路径、生效机制均以 Claude Code 为准，本文所有路径为真实路径。
 
 ## 这是什么仓库
 
@@ -21,13 +21,18 @@ nexusops-plugins/
 │   ├── .claude-plugin/plugin.json     # 插件清单
 │   └── hooks/ 或 skills/              # 插件组件
 ├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
-├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，过时即删——见 rules 保鲜规范）
+├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，本地不入库；约定见「本地记忆」段）
 └── .githooks/                         # 本仓提交硬门：pre-commit（commit / signature / security-credential 规则组 + repo-lint）+ commit-msg（signature-ai-trailer 等 AI 署名规则）
 ```
 
 - `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/`、`docs/references/cursor-plugins-official/` 同为 gitignore 本地参考。
 - `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办（gitignore 过程产物，禁入库——`commit-artifact-process` / `repo-process-artifact`；todo 文件名 `YYYYMMDD-<kebab-slug>.md`）。
 - git hooks 装机（clone 后一次）：`git config core.hooksPath .githooks` + 仓库根 `npm install`（devDeps：eslint / prettier 等）——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
+
+## 本地记忆
+
+- 索引 `MEMORY.md` + 正文 `.claude/memory/`，均 gitignore——本地个人工作记忆，不入库、不团队共享；一条一事实，过时即删。
+- 团队级知识不进记忆：落 `docs/` 或 `.claude/rules/` / `.claude/pitfalls/`。
 
 ## 架构：三层设计（对应端到端交付 2.0）
 
@@ -154,7 +159,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 | `.claude/rules/plugin-config.md` | 配置载体与解析责任（`project.yaml` / `project.local.yaml` / 示例模板） |
 | `.claude/rules/artifact-locations.md` | 报告、日志、工作空间与工具原生目录的落点 |
 | `.claude/rules/known-bad-patterns.md` | 插件编写反模式红线层；完整判例在 `.claude/pitfalls/plugin-authoring-pitfalls.md`（按需读） |
-| `.claude/rules/memory-and-decisions-hygiene.md` | 记忆与决策档案的保鲜与删除纪律 |
+| `.claude/rules/decision-hygiene.md` | 决策档案（ADR）的保鲜、准入与删除纪律 |
 
 Hook 专属反模式（H01–H25）在 `.claude/pitfalls/hooks-pitfalls.md`（按需读）。
 

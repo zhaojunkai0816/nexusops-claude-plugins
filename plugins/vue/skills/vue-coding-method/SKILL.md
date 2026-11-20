@@ -84,7 +84,7 @@ src/
 - 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / Vue DevTools 见 `web:web-performance-testing`），不得默认无影响。
 - **评估必做 ≠ 微优化必做**：判定不是热点的，不做无度量支撑的微优化（可读性优先）；但「不做」是评估后的结论，不是跳过评估的理由。
 
-> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。若项目存在 `.claude/rules/verification-gates.md`（ainmm:initialize 填实）则以其中真实命令为准；**缺失则跳过**，按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。**不要加载**：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时——那场景用不到它。
+> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。项目真实 Gate 命令优先（项目规则自动加载，`ainmm:initialize` 可填实）；**项目未定义则跳过**，按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。**不要加载**：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时——那场景用不到它。
 
 ## 六、踩坑返工（通用 Vue 陷阱）
 

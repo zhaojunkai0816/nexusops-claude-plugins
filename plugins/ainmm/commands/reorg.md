@@ -39,7 +39,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 │   ├── README.md      # 文档库：根索引只列目录；各目录 README 固定两段式（§1 规范 + §2 生成索引）
 │   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `ainmm:ainmm-knowledge` 的 references/general-docs-layout.md>
 ├── .claude/
-│   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning 按形态选装）
+│   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
 │   └── memory/        # 记忆正文（一条一文件，gitignore 本地）
 └── scripts/           # Gate0 门禁脚本（版本门禁按形态选装；check-ai-signature.sh 默认装）
@@ -52,7 +52,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - **文档分布**：根目录/模块目录散落的 `.md` 文件（哪些是知识文档该进 docs/、哪些是临时/过程产物该留原处）。
 - **上下文**：根有无 `AGENTS.md`、`CLAUDE.md`、`README.md`；三者各自承载什么（职责是否混淆——README 是否塞满了 AGENTS.md 该有的地图知识、CLAUDE.md 是否与 AGENTS.md 重复）。
 - **memory**：根 `MEMORY.md`、`.claude/memory/`、散落在别处的记忆文件。
-- **机制**：`.claude/rules/`（机制文件存在性：verification-gates/collaboration-contract/known-bad-patterns/memory-convention + versioning 按形态）、`.claude/pitfalls/`（观测为插件级全局采集，项目侧无产物，不查）。
+- **机制**：`.claude/rules/`（机制文件存在性：verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态）、`.claude/pitfalls/`（观测为插件级全局采集，项目侧无产物，不查）。
 - **git 状态**：是否干净（重组动作能否被 git 跟踪、好回滚）。
 
 ## 2. 识别重组点（问题清单，按 A-E 逐类判定）
@@ -81,7 +81,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ### C. memory 归位判定
 
-- 存放约定（真相源）：`ainmm:ainmm-norms` 的 references/memory-convention.md，不在此复制——**memory 是本地个人工作记忆（gitignore），团队级知识按分流判据落 rules/pitfalls/docs 归属载体**。
+- 存放约定（真相源）：项目 `AGENTS.md`「记忆」段，不在此复制——memory 是本地个人工作记忆（gitignore），团队级知识落 rules/pitfalls/docs。
 - **索引位置**：根 `MEMORY.md`（不在根而在 `.claude/memory/` 下 → 识别为位置漂移，归根）。
 - **正文位置**：`.claude/memory/<name>.md`（散落在根/全局/其他目录 → 归位）。
 - **gitignore**：`.gitignore` 缺 `.claude/memory/` 与 `MEMORY.md` 两行 → 补（机械项）；误被 git 跟踪 → `git rm --cached` 提议（用户确认）。
@@ -94,7 +94,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 | 机制 | 存在性检查 | 缺失动作 |
 | --- | --- | --- |
-| `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns / memory-convention | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
+| `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
 | `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge` 的 references/agile-docs-layout.md；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
 | `project.example.yaml` + `project.local.yaml` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local.yaml` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local.yaml`）；已有只补缺失 KEY |

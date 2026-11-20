@@ -17,7 +17,7 @@ color: green
 - **数据落地**：SQLAlchemy 2.0 typed 模型 + session/事务边界 + Alembic 迁移
 - **异步正确性**：async 路径无同步阻塞、外部调用带 timeout、并发编排与取消处理
 - **可观测**：日志门面 + trace_id + 脱敏，不 print、不泄漏敏感数据
-- **每批跑 Python Gate**：Gate1 ruff + mypy / Gate2 风险打分 / Gate3 pytest，条件 Gate（迁移/依赖/分层）。**命令以项目 `.claude/rules/verification-gates.md` 真实命令为准**，基线固定 `uv run ...`。**工具链强制 uv + ruff**：遇 poetry/pip/black/isort/flake8 项目，按迁移要求切到 uv + ruff（迁移期可临时 `poetry run ...`，但列为阻塞项，不得作为终态）。
+- **每批跑 Python Gate**：Gate1 ruff + mypy / Gate2 风险打分 / Gate3 pytest，条件 Gate（迁移/依赖/分层）。**命令以项目真实 Gate 命令为准**（项目规则自动加载），基线固定 `uv run ...`。**工具链强制 uv + ruff**：遇 poetry/pip/black/isort/flake8 项目，按迁移要求切到 uv + ruff（迁移期可临时 `poetry run ...`，但列为阻塞项，不得作为终态）。
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `debt-<域>-<3位序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）

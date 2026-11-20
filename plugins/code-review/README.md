@@ -14,9 +14,9 @@
 
 ## 来源
 
-`reference/` 衍生自 [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill)（MIT 出处声明保留，LICENSE 全文未随目录）。2026-10 收录时上游 1.7 万行 / 20+ 语言，瘦身为语言无关横切清单。
+`reference/` 衍生自 [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill)（MIT 出处声明保留，LICENSE 全文未随目录）。收录时上游 1.7 万行 / 20+ 语言，瘦身为语言无关横切清单。
 
-2026-10-20 并入 code-review-method 单 skill 并重构为中文审查信号库——删语言教学清单（与 java / autotest / react 插件冗余，教学向建议与「风格偏好不当缺陷」纪律冲突）、团队流程内容、优化教程、工具推荐；保留判别信号与 ❌/✅ 反例。
+重构为中文审查信号库——删语言教学清单（与 java / autotest / react 插件冗余，教学向建议与「风格偏好不当缺陷」纪律冲突）、团队流程内容、优化教程、工具推荐；保留判别信号与 ❌/✅ 反例。
 
 无 upstream.json、与上游断链，不走 `scripts/upstream.py` 同步；原随附 `scripts/pr-analyzer.py`（大 diff 统计）已删——`git diff --stat/--name-only` 原生可做。
 

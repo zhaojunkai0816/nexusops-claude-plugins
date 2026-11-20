@@ -85,4 +85,4 @@ plugins/multica/
 
 ## 来源
 
-平台契约依据 Multica 官方仓库与 CLI 行为整理，基线 `multica 0.0.0-ge67caba6c`（2026-11-16）。上游行为变化时以 `multica <command> --help` 和真实返回为准。
+平台契约依据 Multica 官方仓库与 CLI 行为整理，基线 `multica 0.0.0-ge67caba6c`。上游行为变化时以 `multica <command> --help` 和真实返回为准。

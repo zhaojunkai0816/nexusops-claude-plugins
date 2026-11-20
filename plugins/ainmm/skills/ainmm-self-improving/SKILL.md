@@ -1,6 +1,6 @@
 ---
 name: ainmm-self-improving
-description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（用 ainmm:ainmm-norms 的 memory-convention）、上下文初始化（/ainmm:initialize）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
+description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（见项目 AGENTS.md「记忆」段）、上下文初始化（/ainmm:initialize）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
 user-invocable: false
 ---
 
@@ -8,13 +8,13 @@ user-invocable: false
 
 学习不是任务结束后的复盘模块，而是贯穿发现/分析/执行/修复全过程的机制：任务收尾按**五类学习事件**提取沉淀 + 识别**重复多步操作**，落项目既有知识载体、稳定模式两型升维（知识进 rules / 操作固化 skill·hook），`/ainmm:update` 效果回写，下次任务注入——「结论沉淀 → 知识增强 · 能力固化 → 结构更新 → 下次推理更准、流程少手写」的认知闭环（更早发现 · 更少试错 · 更准归因 · 更稳修复）。
 
-项目侧机制由 `/ainmm:initialize` 生成的 collaboration-contract / memory-convention 骨架携带（SOP ② 注入 / ⑧ 提取钩子）；沉淀载体约束见下「架构」节。
+项目侧机制由 `/ainmm:initialize` 生成的 collaboration-contract 骨架与 AGENTS.md「记忆」段携带（SOP ② 注入 / ⑧ 提取钩子）；沉淀载体约束见下「架构」节。
 
 ## 架构（零新知识载体 + 操作固化能力载体）
 
 知识沉淀的形态就是既有载体的条目——不建案例库、不加新知识文档类型、不在项目新建 rules 文件；操作固化走平台既有能力载体：
 
-- **知识载体**：`.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）+ `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/ainmm:initialize` 产的三层体系）。落 memory 前先过 memory-convention 的分流判据，团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
+- **知识载体**：`.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）+ `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/ainmm:initialize` 产的三层体系）。落 memory 前先过团队知识分流判据（见项目 AGENTS.md「记忆」段），团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
 - **能力载体**：项目 `.claude/skills/<name>/SKILL.md` 与 `.claude/settings.json` hooks——重复操作 ≥3 次跨会话、用户确认后固化（command/agent 是用户主动建的编排层，不在升维路由内）。
 - **提取入口**：协作契约 SOP ⑧ 回写（`ainmm:ainmm-norms` 的 collaboration-contract.md——initialize 生成项目 rules 的骨架——携带钩子）。
 - **注入入口**：SOP ② 状态恢复（同上，含项目 `.claude/skills/` 既有固化能力优先复用）。
@@ -23,7 +23,7 @@ user-invocable: false
 ## 何时用 / 何时不用
 
 - **用**：任务收尾（SOP ⑧）提取学习事件 + 识别重复操作；用户说「沉淀一下/这次的教训记一下/用户纠正了什么/这个流程每次都手写」；`/ainmm:update` 做沉淀效果回写对账与固化提议。
-- **不用**：skill 使用观测报告（`ainmm:ainmm-observation`——插件库维护视角的姊妹环）；memory 存放格式细节（`ainmm:ainmm-norms` 的 memory-convention）；成熟度评估（`ainmm:ainmm-guide`）；command/agent 编排设计。
+- **不用**：skill 使用观测报告（`ainmm:ainmm-observation`——插件库维护视角的姊妹环）；memory 存放格式细节（项目 AGENTS.md「记忆」段）；成熟度评估（`ainmm:ainmm-guide`）；command/agent 编排设计。
 
 ## 0. 闭环全景与两环分工
 
@@ -102,11 +102,11 @@ user-invocable: false
 
 ## 4. 元数据纪律（有来源、有边界、有版本）
 
-每条沉淀三件套（与 memory-convention 既有 frontmatter 兼容，不新增字段）：
+每条沉淀三件套（与项目记忆约定既有 frontmatter 兼容，不新增字段）：
 
 - **有来源**：证据是什么（测试结果/日志/trace/用户原话/Git commit），写进正文——无证据的结论不沉淀。
 - **有边界**：`description` 写清适用场景与不适用场景——**不匹配则不使用**（§6 注入时按边界匹配，边界不清宁可不用也不用错）。
-- **有版本**：相对日期转绝对（memory-convention 既有约定）；条目修订时**更新而非叠加**（一条一事实，发现重复即合并）。
+- **有版本**：相对日期转绝对（项目记忆约定）；条目修订时**更新而非叠加**（一条一事实，发现重复即合并）。
 
 ## 5. 落点路由
 
@@ -122,7 +122,7 @@ user-invocable: false
 | outdated | 不落盘——提示跑 `/ainmm:update` | 对账走 update 提议-确认 |
 | 操作型（重复多步流程） | memory（type: project，记步骤清单 + 出现计数） | 步骤 + 计数，≥3 次升维固化（下） |
 
-> **落点纪律**：correction/refuted 中含**团队级判例/约定**的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢；分流判据见 `ainmm:ainmm-norms` 的 references/memory-convention.md，不在本 skill 重复。
+> **落点纪律**：correction/refuted 中含**团队级判例/约定**的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢；分流判据见项目 AGENTS.md「记忆」段，不在本 skill 重复。
 
 **两型升维（固化纪律）**——同类沉淀第 **3** 次出现才固化，**一次不固化，稳定才固化**（从大量轨迹提取出稳定模式，才沉淀为经验实体）：
 
@@ -143,10 +143,10 @@ user-invocable: false
 - **固化产物质量底线**：description 两段式边界（「当用户要…」触发词 + 「不要用于…」边界段）；SKILL.md <500 行、细节移 references。
 - **固化后处置**：原 memory 条目改指向（description 改「流程已固化为 skill x」，正文保留步骤与计数），不删历史。
 
-**与 memory-convention「不保留已知错误的历史 memory」的兼容性**——两者不冲突：
+**与项目记忆约定「不保留已知错误的旧 memory」的兼容性**——两者不冲突：
 
 - 负样本（refuted）沉淀的是**「为什么错」的结构化知识**（时间点上的失败原因 + 反例形态），不是过时的事实陈述。
-- 过时事实（outdated：曾经对、现在错）不保留——走 update 以现状为准修正或删除（memory-convention 既有）。
+- 过时事实（outdated：曾经对、现在错）不保留——走 update 以现状为准修正或删除（项目记忆约定）。
 - 判别一句话：内容是「这个做法为什么错」→ 保留（反例）；「这个信息已经变了」→ 删（过时）。
 
 ## 6. 注入（下次任务消费）
@@ -161,7 +161,7 @@ user-invocable: false
 
 - **更新（有效）**：引用的 file:line/命令/路径仍成立、边界仍准 → 保留。
 - **降权（存疑）**：命中后发现不适用/被再次纠正 → 标注存疑并修订边界——**不是直接删**，失败本身是知识。
-- **停用（过时）**：引用的代码/命令/路径已变 → 以现状为准修正或删除（memory-convention 既有）。
+- **停用（过时）**：引用的代码/命令/路径已变 → 以现状为准修正或删除（项目记忆约定）。
 
 另两项对账：同类沉淀 ≥3 次未升维 → 两型升维建议（知识型进 rules / 操作型固化 skill·hook，用户确认后落盘，见 §5）；索引↔正文对账（既有）。
 
@@ -176,7 +176,7 @@ user-invocable: false
 
 **反模式二：把「保留负样本」做成「保留过时事实」**
 - 反例：发现 memory 里写的端口已变，于是在旁边追加「注意：新端口是 X」——新旧两段并存。
-- 为什么错：两条半对半错的信息比一条错的更误导；违反 memory-convention「以现状为准」。
+- 为什么错：两条半对半错的信息比一条错的更误导；违反项目记忆约定「以现状为准」。
 - 正例：过时事实走 update 修正/删除；负样本只沉淀「为什么错」的结构化反例（known-bad-patterns 反例条目）。
 
 **反模式三：收尾不提取（终点式回写的老毛病）**
@@ -203,7 +203,7 @@ user-invocable: false
 
 ## 与 ainmm 其他能力的衔接
 
-- **协作契约 SOP ②⑧ 钩子**：`ainmm:ainmm-norms` 的 collaboration-contract.md（initialize 生成项目 rules 的骨架）携带注入与提取入口；memory-convention 的写入时机含学习事件提取。
+- **协作契约 SOP ②⑧ 钩子**：`ainmm:ainmm-norms` 的 collaboration-contract.md（initialize 生成项目 rules 的骨架）携带注入与提取入口；AGENTS.md「记忆」段的写入时机含学习事件提取。
 - **/ainmm:update**：效果回写三态（更新/降权/停用）+ 两型升维（知识 ≥3 次进 rules 自动加载层 / 操作 ≥3 次固化项目 skill·hook，用户确认后落盘）+ 固化效果对账（grep 观测台账 `~/.claude/observation/events.log` 拿 skill 用没用证据）。
 - **跨项目通用操作 → 插件库**：升维时判定通用的操作提议进 nexusops-plugins（只提议 + 迁移草稿），observation 环台账验证使用——两环接成完整自循环。
 - **ainmm-guide 评估**：学习闭环活跃度（memory/known-bad-patterns 学习事件 + 已固化 skill/hooks 更新痕迹）是 D5 自进化的证据。

@@ -43,7 +43,7 @@
 
 ### 3. 架构敏感镜像变量纪律
 
-2026-11-04 事故防线，落地形态为 `${VAR:?}` 守卫 + 脚本注入。架构敏感镜像变量（RUNTIME/BUILDER/NGINX/MYSQL/REDIS/MINIO 等一切带架构后缀语义的 `*_IMAGE`）**不经人手**，由部署入口脚本按 `uname -m` 解析后 export 注入 compose（环境变量优先级高于 `.env`，不用改文件）。配套三件套缺一不可：
+事故防线：落地形态为 `${VAR:?}` 守卫 + 脚本注入。架构敏感镜像变量（RUNTIME/BUILDER/NGINX/MYSQL/REDIS/MINIO 等一切带架构后缀语义的 `*_IMAGE`）**不经人手**，由部署入口脚本按 `uname -m` 解析后 export 注入 compose（环境变量优先级高于 `.env`，不用改文件）。配套三件套缺一不可：
 
 - **compose 侧 `${VAR:?}` 守卫**：架构敏感镜像行写 `image: ${MYSQL_IMAGE:?架构敏感镜像变量未由部署脚本注入——直接 docker compose up 禁止，请走 ./deploy/scripts/deploy.sh up}`。守卫报错文案**必须指路修复方式**（走哪个入口脚本）。直连 compose 拿不到注入值 → 显式拒启，把「拉错架构走 QEMU」的静默事故变成显式启动失败。
 - **`.env`/`.env.example` 禁配架构敏感 `*_IMAGE` 行**：手填无后缀 plain tag 是事故根源（绕过脚本直连时必拉错架构）。`.env` 只放端口/口令/`REGISTRY` 前缀/非架构变量。

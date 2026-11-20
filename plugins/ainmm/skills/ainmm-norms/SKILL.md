@@ -20,12 +20,10 @@ user-invocable: false
 
 详细查 [references/collaboration-contract.md](references/collaboration-contract.md)。
 
-## Memory 存放（本地个人工作记忆）
+## 记忆（本地）
 
-- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`——两者 gitignore，本地个人工作记忆（不跟 repo 走、不团队共享、跨机器不同步）。
-- 团队级知识不进 memory，按知识库准入三判据落归属载体（rules/pitfalls/docs）；机器私有信息不进任何记忆/入库文档，收口 `project.local.yaml`。
-
-详细查 [references/memory-convention.md](references/memory-convention.md)。
+- 记忆约定写在项目 `AGENTS.md`「记忆」段（模板见 [references/context-template.md](references/context-template.md)），**不另产 rules 文件**。
+- 要点：索引 `MEMORY.md` + 正文 `.claude/memory/` 均 gitignore；团队级知识落 rules/pitfalls/docs；机器私有信息收口 `project.local.yaml`。
 
 ## 验证门禁（Gate）
 
@@ -48,6 +46,8 @@ user-invocable: false
 | 完整陷阱与判例 | `.claude/pitfalls/*.md` | rules 只留红线精选 + 索引 |
 | memory 条目（事实与索引） | `MEMORY.md` + `.claude/memory/` | rules 只写存放约定，不写条目 |
 | 详细知识 / 方法论 | `docs/` 或插件 skill | AGENTS.md / rules 只给入口 |
+
+表中的路径只说明载体落点，不作为读取指令——`.claude/rules/` 自动加载，`.claude/pitfalls/` 按需读。
 
 - 两个自动加载载体（AGENTS.md 与 `.claude/rules/*.md`）之间的重复危害最大：同一条每会话过两次上下文。
 - 生成与对账都按此表判：`initialize` 不把 rules 红线条目抄进 AGENTS.md；`update` 发现双写提议删副本改指针，不做「两边对得上」式同步。
@@ -82,7 +82,6 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 本 skill 给规范骨架，执行对应分支时按需读以下 reference，不在此复制：
 
 - 协作契约全文：[references/collaboration-contract.md](references/collaboration-contract.md)。
-- memory 存放与本地化分流约定：[references/memory-convention.md](references/memory-convention.md)。
 - Gate 方法论：[references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）。
 - 陷阱三层结构：[references/pitfalls-layout.md](references/pitfalls-layout.md)。
 - 通用陷阱：[references/general.md](references/general.md)。

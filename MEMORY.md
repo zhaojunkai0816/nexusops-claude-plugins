@@ -1,6 +1,6 @@
 # MEMORY
 
-> 记忆索引（一行一条）。正文在 `.claude/memory/<name>.md`；**过时/无用的记忆直接删除并同步改本索引**——保鲜规范见 `.claude/rules/memory-and-decisions-hygiene.md`。
+> 记忆索引（一行一条）。正文在 `.claude/memory/<name>.md`；**过时/无用的记忆直接删除并同步改本索引**——约定见 `AGENTS.md`「本地记忆」段。
 
 - [仓库未决事项](.claude/memory/nexusops-plugins-open-items.md) — devops-engineer 教训挖掘待续 · 用户侧副本清理待执行 · db 插件不拆建议待确认
 - [java 静态分析升级方向](.claude/memory/java-static-analysis-upgrade.md) — 2026-10-19 三层漏斗（J01-J18 迁 Semgrep+降级链路 / Gate 跑 ArchUnit+SpotBugs / LLM 只审 C 类），nexusops-devops-platform 803 文件实测 96%+ 一致 + 集成踩坑五条，hook 机制保留只换引擎，待用户拍板落地

@@ -56,7 +56,7 @@
 
 ## 禁止事项（🚫 红线）
 
-> 只写本项目特有的红线；通用红线（commit / 协作 / workflow）在 `.claude/rules/`（自动加载），不在此重复。
+> 只写本项目特有的红线；通用红线（commit / 协作 / workflow）由项目规则自动加载，不在此重复。
 
 - <例：禁 hutool，字符串走 commons-lang3>
 - <例：禁手写防御性校验，用 base-validation 注解>
@@ -67,6 +67,12 @@
 - **禁墓碑句**：删/迁对象时引用句一并删光，不写「已退役 / 已删除 / 已迁移 /（原 X）」式变更史注记——记得旧状态的人有 git，不记得的人只被墓碑困惑。判据：删掉该句后本文档仍完整描述现状 → 它是墓碑，直接删。
 - 演进史只进三个 append-only 的家：git 提交、`docs/decisions/` ADR、docs 文末状态段。
 - 外部世界的弃用知识（框架/语言/标准的弃用事实，如「Jackson 2.x 已废弃某 API」）是专家内容，照常保留——墓碑句禁令只管本仓自身的演进史。
+
+## 记忆（本地）
+
+- 索引 `MEMORY.md` + 正文 `.claude/memory/<name>.md`（一条一事实，frontmatter: `name` / `description` / `metadata.type`），两者 gitignore，不跟 repo 走、不团队共享、跨机器不同步。
+- 团队级知识不进 memory：按知识库准入三判据落 `docs/` 或项目规则（rules/pitfalls）；memory 只记个人工作态、时序细节与待续事项。
+- 过时即删，不保留「已知错误」的旧记忆；引用 `file:line` 前先核对当前代码。
 
 ## AI 能力边界（让 AI 知道它能干什么）
 
@@ -159,7 +165,7 @@
 ```markdown
 # Memory Index
 
-<!-- 本地个人工作记忆（本文件与 .claude/memory/ 均 gitignore）：一条一行，格式 - [标题](.claude/memory/<name>.md) — 钩子；存放与团队知识分流约定见 .claude/rules/memory-convention.md -->
+<!-- 本地个人工作记忆（本文件与 .claude/memory/ 均 gitignore）：一条一行，格式 - [标题](.claude/memory/<name>.md) — 钩子；约定见 AGENTS.md「记忆」段 -->
 ```
 
 ## `project.local.yaml` 骨架（项目根，机器私有信息收口）

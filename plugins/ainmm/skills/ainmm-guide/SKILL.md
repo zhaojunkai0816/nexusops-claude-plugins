@@ -93,7 +93,7 @@ user-invocable: true
    - 涉及版本管理 → 读 `ainmm:ainmm-versioning` 给提交规范 + 版本纪律 + CHANGELOG 生成（**该 skill 禁自动加载**，直接读其 references 或用户要求时用）。
    - 涉及契约（→ML3）→ 读 `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC + 置信度路由 + SOP 写法。
    - 涉及踩坑沉淀 → 读对应栈插件（`java:java-coding-style` / `react:react-coding-method` / `autotest:pytest-api-autotest`）的 pitfalls reference 给清单范例；通用协作陷阱读 `ainmm:ainmm-norms` 的 general。
-   - 涉及 memory 机制 → 读 `ainmm:ainmm-norms` 的 memory-convention 给存放约定。
+   - 涉及 memory 机制 → 看项目 `AGENTS.md`「记忆」段给存放约定。
 6. **输出 + 落盘**：核心行动 + 步骤（短板维度优先加粗）+ 预期耗时 + 常见障碍 + 关键里程碑。默认落盘 `.claude/reports/ainmm/assess/evolve-plan-<当前级>-to-<下一级>.md`，用户未要求则只输出。
 
 ### 提升红线

@@ -23,8 +23,8 @@ description: "重试次数硬编码不可配置，每次调整需改代码并回
 status: open
 debt_id: debt-pay-003
 debt_type: 代码
-confirmed: 2026-11-10
-review_by: 2026-12-10
+confirmed: <YYYY-MM-DD>
+review_by: <YYYY-MM-DD>
 owner: <责任人，可选>
 ---
 
@@ -73,7 +73,7 @@ README 只做索引，一行一条链到详情，不承载成因/回退等长文
 ```markdown
 | ID | 债务 | 类型 | 证据 | 维护成本 | 偿还策略 | 状态 | 复审 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| debt-pay-003 | 支付重试固定 3 次 | 代码 | [详情](debt-20261110-pay-003-retry-fixed-3.md) · `Retryer.java:42` | 每次调整重试策略需改码发版 | 短期：配置化，测试覆盖 1/3/5 次 | open | 2026-12-10 |
+| debt-pay-003 | 支付重试固定 3 次 | 代码 | [详情](debt-<YYYYMMDD>-pay-003-retry-fixed-3.md) · `Retryer.java:42` | 每次调整重试策略需改码发版 | 短期：配置化，测试覆盖 1/3/5 次 | open | <YYYY-MM-DD> |
 ```
 
 ## 偿还与删除

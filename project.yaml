@@ -68,7 +68,7 @@ nexusops:
           - "agile-dev:security-developer"
         plugins/security/skills/pentest-method/references/web-vuln-testing.md:
           - "agile-dev:security-developer"
-        .claude/rules/memory-and-decisions-hygiene.md:
+        .claude/rules/decision-hygiene.md:
           - （原
           - 原插件已删除
           - deprecated

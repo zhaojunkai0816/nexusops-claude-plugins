@@ -9,7 +9,7 @@ multica project list --output json
 multica project get <project-id> --output json
 multica project resource list <project-id> --output json
 multica project create --title "<title>" --repo <github-url> --output json
-multica project create --title "<title>" --start-date 2026-03-01 --due-date 2026-03-31
+multica project create --title "<title>" --start-date <YYYY-MM-DD> --due-date <YYYY-MM-DD>
 multica project update <project-id> --title "<title>"
 multica project status <project-id> in_progress
 ```

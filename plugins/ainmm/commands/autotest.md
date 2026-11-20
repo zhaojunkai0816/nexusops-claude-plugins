@@ -36,7 +36,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 ## 1. 恢复上下文与摸清测试现状
 
 - 扫测试目录与现有测试资产：后端 `tests/`、`unit_tests/`、`tests/e2e/`（pytest / pytest-playwright）；前端 vitest 目录、Playwright E2E 目录；项目既有 page object / fixture / factory 结构（**复用现状，不另起一套**）。
-- 从构建配置提取**真实命令**：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目 `.claude/rules/verification-gates.md` 存在时以其 Gate3/Gate4 命令为准。
+- 从构建配置提取**真实命令**：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目真实 Gate3/Gate4 命令优先（项目规则自动加载）。
 - 记录目标范围：`<目标模块或路径>` 给了就限定范围；没给按整个仓（有 `.autotest-loop/config.yaml` 时以其 `exec`/`classfiles` 指向为准）。
 
 ## 2. 准备工作区与基线
@@ -104,7 +104,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite
 
 ## 7. 验证与验收
 
-- 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`，全量只在交付基线/公共契约/影响面不可判时）与 Gate4（接口/后端在跑，按受影响用例/marker）；前端跑受影响 vitest 用例与对应 E2E spec。命令以项目 `.claude/rules/verification-gates.md` 为准。
+- 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`，全量只在交付基线/公共契约/影响面不可判时）与 Gate4（接口/后端在跑，按受影响用例/marker）；前端跑受影响 vitest 用例与对应 E2E spec。命令以项目真实 Gate 命令为准（项目规则自动加载）。
 - 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 **3 轮上限**，仍红停下问用户，不放宽断言掩盖。
 - **防退化门**（按 `autotest:autotest-loop` §4.4 逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
 - 覆盖率验收：再跑一次采集 → `store` → `diff` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。

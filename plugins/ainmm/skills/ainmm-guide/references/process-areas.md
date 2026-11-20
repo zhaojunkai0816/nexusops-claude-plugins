@@ -33,7 +33,7 @@
 - 建立 MEMORY.md，记录踩坑经验（问题→根因→解法）。
 - 上下文覆盖核心业务领域，AI 能理解业务语境。
 
-> **落地参考**：`ainmm:ainmm-norms` 的 [memory-convention.md](../../ainmm-norms/references/memory-convention.md)（memory 存放约定）即 PA1 的工程实现。
+> **落地参考**：项目 `AGENTS.md`「记忆」段（`/ainmm:initialize` 生成）即 PA1 的工程实现。
 
 ---
 
