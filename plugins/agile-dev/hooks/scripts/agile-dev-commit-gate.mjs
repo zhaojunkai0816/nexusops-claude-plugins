@@ -109,7 +109,7 @@ if (!result.ok) {
   log('infra', { cmd: mask(command, 160), reason: mask(result.reason, 300) })
   if (failureMode === 'strict') {
     deny(
-      `提交纪律门禁引擎（nexusops-rules CLI）不可用或异常，本次检查未完成；已按 strict 拦截（设 ${FAILURE_ENV}=open 恢复静默放行）`,
+      `提交规范检查没有跑完：检查工具不可用或出错。已按严格模式拦截；要恢复放行，把 ${FAILURE_ENV} 设为 open。`,
     )
   }
   process.exit(0)
@@ -127,11 +127,11 @@ log(red.length > 0 ? 'deny' : warn.length > 0 ? 'remind' : 'pass', {
 const line = (f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`
 if (red.length > 0) {
   deny(
-    `agile-dev 提交纪律门禁：${red.length} 项不满足，禁止提交：\n${red.map(line).join('\n')}\n` +
-      `逐条修复后重试提交；规则详情 nexusops-rules explain <规则ID>`,
+    `这次提交被拦下：有 ${red.length} 项不符合团队提交规范。\n${red.map(line).join('\n')}\n` +
+      `逐条改完再提交；想看某条规则的说明：nexusops-rules explain <规则ID>`,
   )
 }
 if (warn.length > 0) {
-  allowWith(`提交纪律门禁提醒（不拦截）：\n${warn.map(line).join('\n')}`)
+  allowWith(`提交规范提醒（不影响提交）：\n${warn.map(line).join('\n')}`)
 }
 process.exit(0)

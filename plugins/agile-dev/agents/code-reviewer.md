@@ -93,6 +93,8 @@ memory: project
 
 ## 输出
 
+**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+
 **报告开头先给计数**：「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
 
 总体结论（approve / request_changes / block）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名。

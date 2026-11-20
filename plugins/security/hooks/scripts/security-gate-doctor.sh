@@ -47,6 +47,6 @@ if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
 if [ "$node_ok" = 0 ]; then
   if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
 fi
-msg="security Git 门禁未就绪（缺 ${missing}）：git commit/push 凭据扫描（security-credential-* 规则组）与受保护分支推送策略（push-protected-branch）将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor commit；详见 PREREQUISITES.md。"
+msg="安全检查未启用：本机缺少 ${missing}，本次会话会跳过提交/推送的凭据扫描与受保护分支检查。安装：npm install -g nexusops-rules-cli（需 Node 24+），装完自动恢复；详见 PREREQUISITES.md。"
 printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg"
 exit 0

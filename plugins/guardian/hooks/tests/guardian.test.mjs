@@ -74,7 +74,7 @@ test('连败达阈值触发 W 提醒（additionalContext）', () => {
     if (i === 3) {
       strictEqual(r.code, 0)
       const out = JSON.parse(r.stdout)
-      ok(out.hookSpecificOutput.additionalContext.includes('连续 3 次'), out.stdout)
+      ok(out.hookSpecificOutput.additionalContext.includes('连续失败 3 次'), out.stdout)
       ok(out.hookSpecificOutput.additionalContext.includes('已验证'), '提醒应含交接三要素')
       warned = true
     } else {
@@ -103,7 +103,7 @@ test('不同失败签名换轨：各计数独立，各自达阈值各自提醒',
     if (r.stdout) warns.push(JSON.parse(r.stdout).hookSpecificOutput.additionalContext)
   }
   strictEqual(warns.length, 2, `A、B 各在第 3 次失败时提醒，实际 ${warns.length}`)
-  ok(warns.every((w) => w.includes('连续 3 次')))
+  ok(warns.every((w) => w.includes('连续失败 3 次')))
 })
 test('is_interrupt 不计入失败', () => {
   const dir = setup()
@@ -119,7 +119,7 @@ test('首因提示：首次失败命中常见模式', () => {
   })
   strictEqual(r.code, 0)
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('首因提示'), text)
+  ok(text.includes('失败原因提示'), text)
   ok(text.includes('命令未找到'), text)
 })
 test('首因提示只在首次出现，重复交给连败哨兵', () => {
@@ -127,7 +127,7 @@ test('首因提示只在首次出现，重复交给连败哨兵', () => {
   const env = { GUARDIAN_LOG_DIR: dir }
   const payload = failPayload('foo', 'zsh: command not found: foo')
   const first = runHook(GUARD, ['failure'], payload, env)
-  ok(first.stdout.includes('首因提示'))
+  ok(first.stdout.includes('失败原因提示'))
   const second = runHook(GUARD, ['failure'], payload, env)
   strictEqual(second.stdout, '', '第二次同签名不应重复首因提示')
 })
@@ -179,10 +179,10 @@ test('压缩重注入：compact 注状态摘要，startup 静默', () => {
   )
   const out = JSON.parse(compact.stdout)
   ok(
-    out.hookSpecificOutput.additionalContext.includes('状态保留'),
+    out.hookSpecificOutput.additionalContext.includes('上下文压缩前保留的状态'),
     out.hookSpecificOutput.additionalContext,
   )
-  ok(out.hookSpecificOutput.additionalContext.includes('连败'), '应含连败摘要')
+  ok(out.hookSpecificOutput.additionalContext.includes('同一操作最多失败'), '应含失败摘要')
   const startup = runHook(
     GUARD,
     ['session'],
@@ -245,7 +245,7 @@ test('remind 档：超限走 additionalContext 不 deny', () => {
   strictEqual(results[2].code, 0)
   const out = JSON.parse(results[2].stdout)
   ok(
-    out.hookSpecificOutput.additionalContext.includes('超出'),
+    out.hookSpecificOutput.additionalContext.includes('超过上限'),
     out.hookSpecificOutput.additionalContext,
   )
   ok(!out.hookSpecificOutput.permissionDecision, 'remind 档不应 deny')
@@ -400,8 +400,7 @@ test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
     GUARDIAN_LOG_DIR: dir,
   })
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('写冲突'), text)
-  ok(text.includes('other-se'), text)
+  ok(text.includes('被另一个会话改过'), text)
   cleanupRoot(root)
 })
 test('写冲突：同会话或超过 10 分钟不提示', () => {
@@ -509,7 +508,7 @@ test('GUARDIAN_LOG=off 不落盘，哨兵照常工作', () => {
   let out = ''
   for (let i = 0; i < 3; i++)
     out = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), env).stdout
-  ok(out.includes('连续 3 次'), '关日志不关哨兵')
+  ok(out.includes('连续失败 3 次'), '关日志不关哨兵')
   ok(!existsSync(join(dir, 'sessions')), 'off 模式不应写流水')
   ok(!existsSync(join(dir, 'errors.jsonl')), 'off 模式不应写异常留痕')
 })
@@ -626,7 +625,7 @@ test('上下文交接：mode=handoff 达阈值注入交接指令，Claude 走 ad
   const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
   const r = runHook(GUARD, ['context'], ctxPayload(dir, 900), env)
   const out = JSON.parse(r.stdout)
-  ok(out.hookSpecificOutput.additionalContext.includes('交接阈值'), r.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('上下文快满了'), r.stdout)
   ok(out.hookSpecificOutput.additionalContext.includes('handoff-'), '应给出交接文件命名')
   ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求六节模板')
   strictEqual(runHook(GUARD, ['context'], ctxPayload(dir, 900), env).stdout, '', '同代不重复')
@@ -637,7 +636,7 @@ test('上下文交接：ZCode 走 decision:block', () => {
   const r = runHook(GUARD, ['context'], ctxPayload(dir, 900), env)
   const out = JSON.parse(r.stdout)
   strictEqual(out.decision, 'block')
-  ok(out.reason.includes('交接阈值'), r.stdout)
+  ok(out.reason.includes('上下文快满了'), r.stdout)
 })
 test('上下文水位：stop_hook_active 不注入', () => {
   const dir = setup()

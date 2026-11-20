@@ -61,7 +61,7 @@ function main() {
   if (passed !== null) parts.push(`${passed} passed`)
   if (failed !== null) parts.push(`${failed} failed`)
   const detail = names.length > 0 ? `（失败：${names.join(', ')}）` : ''
-  const line = `${runner}: ${parts.join(' · ')}${detail}`
+  const line = `测试结果：${runner}: ${parts.join(' · ')}${detail}`
   logEvent(
     rootDirOf(payload),
     {

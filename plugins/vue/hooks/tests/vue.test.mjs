@@ -56,7 +56,7 @@ test('post 红线：ZCode 侧 exit 0 + additionalContext', () => {
     ZCODE_PLUGIN_ID: 't',
   })
   strictEqual(r.code, 0)
-  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('红线'))
+  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('必须修复'))
 })
 test('post 提醒档：exit 0 + additionalContext', () => {
   const r = runHook(ADAPTER, ['post'], payload('src/views/a.vue'), { ...BIN, STUB_RULES: 'warn' })
@@ -68,7 +68,7 @@ test('测试伴随提醒：实现文件首编提示、TTL 内不重复', () => {
   const env = { ...BIN, STUB_RULES: 'empty' }
   const hint = runHook(ADAPTER, ['post'], payload('src/views/Foo.vue', { session_id: sid }), env)
   ok(
-    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'),
+    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('还没有对应的测试'),
     hint.stdout,
   )
   const second = runHook(ADAPTER, ['post'], payload('src/views/Bar.vue', { session_id: sid }), env)

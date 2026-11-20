@@ -70,11 +70,13 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite
 
 ## 第 5 步：汇总与报告
 
+**对用户怎么说**：先说结论（有没有必须马上处理的风险、整体能不能上线），再给最严重的几条与证据位置，再说覆盖不到的地方，最后给下一步；用户可见文本不出现内部代号（规则 ID、脚本名、内部枚举），报告文件里可以保留。
+
 1. 去重、按严重度排序：critical（RCE/认证绕过/批量数据泄漏）/ important（越权/注入可达/敏感 key）/ suggestion（安全头/配置/低危信息泄漏）。
 2. 每条发现：标题 + 位置（file:line）+ 证据 + 影响 + 状态 + 改法（短平快 + 根治）+ 参考（CWE/OWASP）。
-3. 单列 `needs-runtime`（需要 verifier/pentester 验证）与覆盖缺口。
-4. 报告结构：范围与覆盖 → 发现总览（数量/状态计数）→ 分级发现 → needs-runtime → 覆盖缺口 → 结论（approve/request_changes/block）+ 置信度。
-5. 落盘 `--out` 指定路径或 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`；汇总给用户：报告路径、severity 计数、最严重 3 条、覆盖缺口、是否建议 /security:pentest 做运行时验证。
+3. 单列「需要运行时验证」与覆盖缺口。
+4. 报告结构：**先写 3–5 行人话摘要（结论 + 最高风险 3 条 + 建议下一步）**，再写范围与覆盖 → 发现总览（数量/状态计数）→ 分级发现 → 需要运行时验证的项 → 覆盖缺口 → 结论（approve/request_changes/block）+ 置信度。
+5. 落盘 `--out` 指定路径或 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`；汇总给用户：报告路径、按严重度计数、最严重 3 条（人话描述）、覆盖缺口、是否建议 `/security:pentest` 做运行时验证。
 
 ## 红线
 

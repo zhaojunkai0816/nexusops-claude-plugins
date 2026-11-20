@@ -47,6 +47,6 @@ if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
 if [ "$node_ok" = 0 ]; then
   if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
 fi
-msg="react lint 门禁引擎未就绪（缺 ${missing}）：本会话 react 编码规范检查将静默跳过，修复后自动恢复。安装 npm install -g nexusops-rules-cli（Node ≥ 24），体检 nexusops-rules doctor lint；详见 PREREQUISITES.md。"
+msg="React 代码检查未启用：本机缺少 ${missing}，本次会话会跳过 React 规范检查。安装：npm install -g nexusops-rules-cli（需 Node 24+），装完自动恢复；详见 PREREQUISITES.md。"
 printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg"
 exit 0

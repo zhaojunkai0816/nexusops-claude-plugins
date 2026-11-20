@@ -61,7 +61,7 @@ test('git commit 提醒档：additionalContext 不 deny', () => {
   const r = runHook(ADAPTER, [], payload('git commit -m "feat: x"'), { ...BIN, STUB_RULES: 'warn' })
   const out = JSON.parse(r.stdout)
   ok(!out.hookSpecificOutput.permissionDecision)
-  ok(out.hookSpecificOutput.additionalContext.includes('不拦截'))
+  ok(out.hookSpecificOutput.additionalContext.includes('不影响提交'))
 })
 test('-m/--message 提取：等号与紧随形态都送 CLI --text', () => {
   // 经 stub 无法断言 args；此处只验证两种形态走完整流程且干净时静默放行

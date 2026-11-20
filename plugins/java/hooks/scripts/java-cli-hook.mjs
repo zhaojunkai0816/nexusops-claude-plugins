@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { logError, logEvent, mask, rootDirOf } from '../lib/hook-log.mjs'
 
 const STACK = 'java'
+const STACK_LABEL = 'Java'
 const FAILURE_ENV = 'JAVA_LINT_FAILURE_MODE'
 const MODE = process.argv[2] === 'stop' ? 'stop' : 'post'
 
@@ -88,7 +89,7 @@ function companionHint(file) {
   } catch (err) {
     logError(rootDirOf(payload), 'java companionHint', err, payload)
   }
-  return '测试伴随提醒（W，非阻塞）：本会话已改实现文件但尚未动过测试文件——按 TDD 纪律补与改动对应的测试（先看到失败再让它通过）；纯配置/文档性改动可忽略。'
+  return '提醒：这次改了实现代码，还没有对应的测试。建议先补测试再继续（先看到失败，再让它通过）；纯配置/文档改动可忽略。'
 }
 
 /** 调 CLI：ok=false 表示基础设施异常（缺失/超时/输出损坏）。 */
@@ -124,19 +125,19 @@ function infraPost() {
   if (failureMode !== 'strict') {
     return 0
   }
-  const msg = `${STACK} lint 引擎（nexusops-rules CLI）不可用或异常，本次检查未完成`
+  const msg = `${STACK_LABEL} 代码检查没有跑完：检查工具不可用或出错`
   if (isZcode) {
     process.stdout.write(
       JSON.stringify({
         hookSpecificOutput: {
           hookEventName: 'PostToolUse',
-          additionalContext: `${msg}（${FAILURE_ENV}=strict 提示，非阻塞）`,
+          additionalContext: `${msg}。要恢复静默放行，把 ${FAILURE_ENV} 设为 open。`,
         },
       }),
     )
     return 0
   }
-  process.stderr.write(`${msg}；已按 strict 拦截（设 ${FAILURE_ENV}=open 恢复静默放行）\n`)
+  process.stderr.write(`${msg}；已按严格模式拦截。要恢复放行，把 ${FAILURE_ENV} 设为 open。\n`)
   return 2
 }
 
@@ -173,8 +174,8 @@ if (MODE === 'post') {
   }
   const report = reportLines(findings)
   const header = red
-    ? `${STACK} lint 红线（必须修复）：${red} 条\n`
-    : `${STACK} lint 提醒（非红线，可酌情处理）\n`
+    ? `${STACK_LABEL} 检查发现 ${red} 个必须修复的问题：\n`
+    : `${STACK_LABEL} 检查发现 ${warn} 条建议修复的提示：\n`
   const body = hint && red === 0 ? `${header}${report}\n${hint}` : header + report
   if (isZcode) {
     process.stdout.write(
@@ -214,7 +215,7 @@ if (red > 0) {
   process.stdout.write(
     JSON.stringify({
       decision: 'block',
-      reason: `${STACK} 收尾复查：工作区未提交改动里有 ${red} 条 lint 红线未修，先修复再结束（修复后复查自动通过）：\n${reportLines(findings)}`,
+      reason: `${STACK_LABEL} 收尾检查：还有 ${red} 个必须修复的问题没改，改完再结束本轮（改完会自动复查）：\n${reportLines(findings)}`,
     }),
   )
   process.exit(0)

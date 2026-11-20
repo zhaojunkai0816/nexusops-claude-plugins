@@ -297,6 +297,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 自检（update 执行后）
 
+**对用户怎么说**：先说结论（哪些物料已同步、哪些需要你确认），再按类别给变更清单，最后列未处理项与下一步；用户可见文本不出现内部代号（规则 ID、脚本名、环境变量），需要指代时换成结果语言。
+
 - [ ] 强制迁移（第 0 步）：退役 MCP 条目（antd/docker/mysql/yuque/chrome-devtools）已删、CRG command 已改 `uvx`、`workspace.local` 已并入 `project.local.yaml`、`.example` 模板与 `.gitignore` 已补；保留项已列清单。
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。

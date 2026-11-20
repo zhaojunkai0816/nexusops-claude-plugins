@@ -42,12 +42,12 @@ if (missing.length === 0) {
 
 const detail = missing
   .slice(0, 5)
-  .map((check) => `${check.id}: ${check.message}`)
+  .map((check) => check.message)
   .join('；')
 const suffix = missing.length > 5 ? `…共 ${missing.length} 项` : ''
 const context =
-  `【doctor env】环境缺失 ${missing.length} 项：${detail}${suffix}。` +
-  '跑 `nexusops-rules doctor env` 看详情与修复指引（安装清单见 PREREQUISITES.md）。'
+  `本机缺少 ${missing.length} 个插件依赖：${detail}${suffix}。` +
+  '运行 nexusops-rules doctor env 查看安装方法（安装清单见 PREREQUISITES.md）。'
 
 process.stdout.write(
   `${JSON.stringify({ hookSpecificOutput: { hookEvent: 'SessionStart', additionalContext: context } })}\n`,

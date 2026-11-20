@@ -493,7 +493,7 @@ function budgetSuffix(state: 'under' | 'near' | 'over'): string {
 export function fullWarningText(percent: number, turnsLeft: number | undefined): string {
   const pct = Math.round(percent)
   const left = turnsLeft !== undefined ? `预计还剩约 ${turnsLeft} 轮。` : ''
-  return `上下文将满（${pct}%）——${left}建议让 Claude 先总结关键约束与结论。`
+  return `上下文快满了（${pct}%）——${left}建议先让 Claude 总结关键约束与结论。`
 }
 
 /**
@@ -1064,7 +1064,7 @@ function announceDeathbed($: Engine): void {
   const n = S.draft?.length ?? 0
   if (n === 0) return
   try {
-    $.ui.toast(`上下文将满 · 本会话有 ${n} 条未沉淀结论`)
+    $.ui.toast(`上下文快满了 · 本会话还有 ${n} 条结论没存档（点面板处理）`)
   } catch {
     // 静默红线
   }
@@ -1267,7 +1267,7 @@ function announceBudget($: Engine): void {
   if (budgetStateOf(b.used, b.budget) === 'over') {
     S.budgetToasted = true
     try {
-      $.ui.toast(`已达任务预算线：${fmtTokens(b.used)} / ${fmtTokens(b.budget)} tokens`)
+      $.ui.toast(`本会话已达任务预算线：${fmtTokens(b.used)} / ${fmtTokens(b.budget)} tokens`)
     } catch {
       // 静默红线
     }
@@ -1648,7 +1648,7 @@ export function register(on: On, options: PluginOptions | undefined) {
       children: [
         Box({ flexDirection: 'row', columnGap: 2, children: [
           Text({ children: ['会话仪表'], bold: true }),
-          Text({ children: ['当前会话实时 · 历史 Aggregate 见 /ainmm-report'], dimColor: true }),
+          Text({ children: ['当前会话实时 · 历史记录见 /ainmm-report'], dimColor: true }),
         ]}),
         Text({ children: [' '] }),
         Text({ children: [waterText] }),
@@ -1659,7 +1659,7 @@ export function register(on: On, options: PluginOptions | undefined) {
                 Text({ children: [' '] }),
                 Box({ flexDirection: 'row', columnGap: 1, children: [
                   Text({
-                    children: [`临终草稿已忽略（${draft.length} 条未入册——保留至会话结束，绝不自动写入）`],
+                    children: [`临终草稿已忽略（${draft.length} 条未存档——保留至会话结束，不会自动写入）`],
                     dimColor: true,
                   }),
                   Button({
@@ -1676,7 +1676,7 @@ export function register(on: On, options: PluginOptions | undefined) {
             : [
                 Text({ children: [' '] }),
                 Text({
-                  children: [`临终托管 · ${draft.length} 条未沉淀结论（候选——勾选后 [入册] 才写入项目记忆）`],
+                  children: [`临终托管 · ${draft.length} 条结论尚未存档（勾选后点 [入册] 才写入项目记忆）`],
                   bold: true,
                 }),
                 ...draft.map((d, i) =>

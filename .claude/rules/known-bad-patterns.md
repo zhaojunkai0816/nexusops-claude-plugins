@@ -118,6 +118,14 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - 同一字段表出现两处以上 = 漂移源；第二处起只写一行指针。
 - 方法论只写「配置如何影响方法论」，不写运行参数清单。完整判例见 pitfalls 二十三。
 
+## 二十四、用户可见文本说人话（P0）
+
+- 插件运行时产出的用户可见文本（hook 弹窗 / deny reason / stderr / 状态行 / toast / command 与 agent 的汇报 / 报告摘要）第一句说结论或发生了什么，第二句说下一步；不以内部组件名开头。
+- 用户可见文本禁裸内部代号：档位（W/B）、`非阻塞`、Gate 编号、规则 ID、脚本名、环境变量、内部枚举（PROVEN / SKIP / verdict）、团队缩写（两臂 / Δ / ML1 / CRG / AINMM）。需要指代时换成结果语言，机器细节只留产物文件。
+- 配置项/命令只在「用户可执行的修复」处出现，写成动作句（「在 project.local.yaml 把上限调大」）；`additionalContext` 可保留模型执行所需的命令与变量，但要先给人话结论、去掉装饰性档位。
+- 报告先写 3–5 行人话摘要（结论 + 最高风险 + 下一步），表格、规则 ID、证据路径放后半段；翻译只换语言层，不改判定、不隐藏失败。
+- 机检：`repo-user-facing-copy`（WARN，启发式：字符串字面量提取）；完整判例见 pitfalls 二十四。
+
 ---
 
 **完整判例**：[`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md) —— 每条的反例 / 为什么错 / 正例 / 边界成对给出；改具体条目前必读。

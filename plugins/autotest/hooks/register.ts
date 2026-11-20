@@ -1207,7 +1207,7 @@ export function register(on: On, options: PluginOptions | undefined) {
         children: [
           ...header,
           Text({ children: [' '] }),
-          Text({ children: ['本仓尚未初始化补测闭环（缺 .autotest-loop/config.yaml）。'] }),
+          Text({ children: ['本仓还没有初始化覆盖率补测（缺 .autotest-loop/config.yaml）。'] }),
           Text({ children: ['初始化：按 jacoco-autotest-loop skill 的 scripts/init-autotest-loop.sh 用法在仓根执行（面板只读，不代跑）。'] }),
           Text({ children: ['入库示例：bash skills/jacoco-autotest-loop/scripts/cli-from-config.sh store'], dimColor: true }),
           Text({ children: ['入库后此处呈现覆盖态势、趋势、缺口明细与轮次对比。'], dimColor: true }),
@@ -1235,7 +1235,7 @@ export function register(on: On, options: PluginOptions | undefined) {
         children: [
           ...header,
           Text({ children: [' '] }),
-          Text({ children: ['CLI 不可用 · 检查 autotest 插件安装（nexusops-autotest-loop-cli）'], color: 'red' }),
+          Text({ children: ['覆盖率工具不可用 · 检查 autotest 插件安装（nexusops-autotest-loop-cli）'], color: 'red' }),
         ],
       })
     }

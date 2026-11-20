@@ -108,14 +108,16 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carr
 
 ## 输出格式
 
-```text
-[decisions] 14 项  keep=11, review=3
-  keep     docs/decisions/adr-...  family ADR (D=9)
-  review   docs/decisions/adr-...  single ADR; consider family merge
-[memory] 4 项  keep=3, review=1
-  review   .claude/memory/...  stale path refs: ../old-repo
+**对用户怎么说**：先说结论（哪些保留、哪些待复核、哪些建议删），再给每类的证据与存活副本，最后列需要你确认的项；用户可见文本不出现内部代号（枚举值、脚本名、环境变量），输出文件里可以保留原值。
 
-summary: keep=..., review=..., merge=..., distill=..., delete=..., blocked=...
+```text
+[decisions] 14 项  保留 11 / 待复核 3
+  保留    docs/decisions/adr-...  族谱 ADR（含 D9）
+  待复核  docs/decisions/adr-...  单篇 ADR，可考虑合并进族谱
+[memory] 4 项  保留 3 / 待复核 1
+  待复核  .claude/memory/...  路径引用已过时：../old-repo
+
+小计：保留=...，待复核=...，合并=...，提炼=...，删除=...，阻塞=...
 ```
 
 删除项必须带 `survivor`：例如 `survivor: adr-20261117-<族>.md#D3`、`survivor: .claude/rules/<规则>.md`、`survivor: docs/requirements/<story>.md`。没有存活指针的删除一律阻塞。

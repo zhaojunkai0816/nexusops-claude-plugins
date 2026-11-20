@@ -66,7 +66,7 @@ function fmt(ts) {
 try {
   if (!existsSync(dir)) {
     console.log(
-      `guardian：暂无观测日志（${dir} 不存在）。\nGUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}（未显式关闭）`,
+      `guardian：暂无运行记录（${dir} 不存在）。\n日志采集：${String(process.env.GUARDIAN_LOG || 'on') === 'off' ? '已关闭' : '开启'}。`,
     )
     process.exit(0)
   }
@@ -74,9 +74,9 @@ try {
   const events = [...readJsonl('hooks.jsonl'), ...sessionLog.lines] // hooks.jsonl 为旧版单文件兼容读取
   const errors = readJsonl('errors.jsonl')
   const out = []
-  out.push(`guardian 看板 —— ${dir}`)
+  out.push(`guardian 状态 —— ${dir}`)
   out.push(
-    `GUARDIAN_LOG=${String(process.env.GUARDIAN_LOG || 'on') || 'on'}  流水 ${events.length} 行（${sessionLog.sessions} 会话 × ${sessionLog.files} 文件）  异常留痕 ${errors.length} 行`,
+    `日志采集：${String(process.env.GUARDIAN_LOG || 'on') === 'off' ? '已关闭' : '开启'}  运行记录 ${events.length} 行（${sessionLog.sessions} 会话 × ${sessionLog.files} 文件）  异常记录 ${errors.length} 行`,
   )
 
   // 失败签名 top（按最近连败计数）
@@ -84,21 +84,23 @@ try {
     .filter((e) => e.hook === 'loop-sentinel' && e.action === 'warn' && e.sig)
     .slice(-10)
   if (sigs.length > 0) {
-    out.push('\n最近失败循环提醒（新→旧）：')
-    for (const e of sigs.reverse()) out.push(`  [${fmt(e.ts)}] 连败 ${e.count} 次  ${e.sig}`)
+    out.push('\n最近反复失败提醒（新→旧）：')
+    for (const e of sigs.reverse()) out.push(`  [${fmt(e.ts)}] 连续失败 ${e.count} 次  ${e.sig}`)
   } else {
-    out.push('\n失败循环：暂无提醒记录')
+    out.push('\n反复失败：暂无提醒记录')
   }
 
   // 文件预算（取最近一条 budget 事件 + 活跃会话状态）
   const budgets = events.filter((e) => e.hook === 'file-budget')
   const lastBudget = budgets[budgets.length - 1]
   if (lastBudget) {
+    const actionLabel =
+      { warn: '提醒', deny: '拦截', block: '拦截' }[lastBudget.action] ?? lastBudget.action
     out.push(
-      `\n文件预算：最近 ${lastBudget.count}/${MAX_FILES} 个项目内文件（最后动作 ${lastBudget.action}，${fmt(lastBudget.ts)}）`,
+      `\n本次会话改动：最近 ${lastBudget.count}/${MAX_FILES} 个项目内文件（最后动作 ${actionLabel}，${fmt(lastBudget.ts)}）`,
     )
   } else {
-    out.push(`\n文件预算：本目录暂无记录（上限 ${MAX_FILES}）`)
+    out.push(`\n本次会话改动：本目录暂无记录（上限 ${MAX_FILES} 个文件）`)
   }
 
   // 活跃会话状态
@@ -121,17 +123,17 @@ try {
       })
       .sort((a, b) => b.mtime - a.mtime)
     if (states.length > 0) {
-      out.push(`\n活跃会话状态 ${states.length} 个（最近 3 个）：`)
+      out.push(`\n活跃会话 ${states.length} 个（最近 3 个）：`)
       for (const s of states.slice(0, 3))
-        out.push(`  ${s.f}  连败签名 ${s.sigs2} 组 / 预算文件 ${s.files}`)
+        out.push(`  ${s.f}  反复失败签名 ${s.sigs2} 组 / 已改文件 ${s.files}`)
     }
   }
 
   // 异常留痕明细（最近 5 条）
   if (errors.length > 0) {
-    out.push('\n异常留痕（fail-open 吞掉的引擎异常，最近 5 条）：')
+    out.push('\n异常记录（被静默吞掉的引擎异常，最近 5 条）：')
     for (const e of errors.slice(-5)) out.push(`  [${fmt(e.ts)}] ${e.where}: ${e.error}`)
-    out.push('  ↑ 有留痕请排查对应 hook；测试套件以 errors.jsonl 增量为元检查目标')
+    out.push('  ↑ 有记录请排查对应 hook；测试套件会把新增异常记录视为失败')
   }
 
   console.log(out.join('\n'))

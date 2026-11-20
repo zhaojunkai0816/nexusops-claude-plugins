@@ -49,7 +49,7 @@ test('post 红线：Claude 侧 exit 2 + stderr 带规则 ID', () => {
   })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('J01'), r.stderr)
-  ok(r.stderr.includes('红线'), r.stderr)
+  ok(r.stderr.includes('必须修复'), r.stderr)
   strictEqual(r.stdout, '')
 })
 test('post 红线：ZCode 侧 exit 0 + additionalContext', () => {
@@ -79,7 +79,7 @@ test('测试伴随提醒：实现文件首编提示、TTL 内不重复', () => {
   const sid = `sid-${Date.now()}-companion`
   const first = runHook(ADAPTER, ['post'], payload('src/Demo.java', { session_id: sid }), env)
   ok(
-    JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'),
+    JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('还没有对应的测试'),
     first.stdout,
   )
   const second = runHook(ADAPTER, ['post'], payload('src/Demo2.java', { session_id: sid }), env)
@@ -108,7 +108,7 @@ test('基础设施异常 strict 档：exit 2 + 明确原因', () => {
     JAVA_LINT_FAILURE_MODE: 'strict',
   })
   strictEqual(r.code, 2)
-  ok(r.stderr.includes('strict'), r.stderr)
+  ok(r.stderr.includes('严格模式'), r.stderr)
 })
 test('CLI 输出损坏按基础设施异常处理（open 静默）', () => {
   const r = runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'garbage' })

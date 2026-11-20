@@ -49,7 +49,7 @@ nexusops-rules metrics doctor   # 三库 + mutator/crapper 同级 + .metrics/ �
 nexusops-rules metrics gate     # 质量硬门：读 .metrics/ 快照按阈值判定（需 CLI ≥ 2.2.0）
 ```
 
-- 三库是硬门必需依赖：`metrics doctor` 任一 `[MISS]` → 跑 `nexusops-rules metrics install` 补齐后重跑，**不用人工判读代替**。
+- 三库是硬门必需依赖：`metrics doctor` 任一 `[缺失]` → 跑 `nexusops-rules metrics install` 补齐后重跑，**不用人工判读代替**。
 - 报告 `[INFO]` 只是覆盖率/快照提示，不阻塞。
 - CLI 未安装时手工核对：
 

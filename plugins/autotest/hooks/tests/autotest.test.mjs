@@ -56,7 +56,7 @@ test('playwright 栈红线：ZCode 侧 exit 0 + additionalContext', () => {
     ZCODE_PLUGIN_ID: 't',
   })
   strictEqual(r.code, 0)
-  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('红线'))
+  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('必须修复'))
 })
 test('栈参数缺省回 pytest；未知栈名忽略', () => {
   const d1 = runHook(ADAPTER, ['post'], payload('tests/x_test.py'), { ...BIN, STUB_RULES: 'red' })
@@ -85,7 +85,7 @@ test('pytest 伴随提醒照常工作', () => {
     env,
   )
   ok(
-    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'),
+    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('还没有对应的测试'),
     hint.stdout,
   )
 })

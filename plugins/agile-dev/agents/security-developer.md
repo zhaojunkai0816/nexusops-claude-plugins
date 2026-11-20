@@ -40,6 +40,10 @@ color: red
 - **应用层 vs 基础设施**：网络分段、容器加固、WAF、密钥管理服务部署归 devops-engineer；你只用不部署。
 - **安全 vs 功能**：防御影响可用性（限流误伤/校验过严）时，先保守实现再在报告里提示用户权衡，不擅自放松。
 
+## 返回时怎么说
+
+结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+
 ## 交付状态（有状态交付）
 
 - 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。

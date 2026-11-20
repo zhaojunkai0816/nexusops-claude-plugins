@@ -277,11 +277,11 @@ describe('register', () => {
   test('statusLineOf：落后三模式；健康常亮；多仓计数；未建图给接入指引；未配置清行', () => {
     expect(statusLineOf([], undefined, false)).toBe(undefined)
     const stale = [view({ behind: 3 })]
-    expect(statusLineOf(stale, 'manual', true)).toMatch('图谱落后 3 commits · 更新: /crg 面板')
-    expect(statusLineOf(stale, 'updating', true)).toBe('图谱落后 3 commits · 自动更新中')
-    expect(statusLineOf(stale, 'fallback', true)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /crg 面板')
+    expect(statusLineOf(stale, 'manual', true)).toMatch('图谱落后 3 次提交 · 更新：/crg 面板')
+    expect(statusLineOf(stale, 'updating', true)).toBe('图谱落后 3 次提交 · 正在更新图谱')
+    expect(statusLineOf(stale, 'fallback', true)).toBe('图谱落后 3 次提交 · 自动更新未追平，手动更新：/crg 面板')
     expect(statusLineOf([view({ behind: 'diverged' })], 'fallback', true)).toBe(
-      '图谱在旧提交（已变基） · 自动更新未追平，手动: /crg 面板',
+      '提交历史已变，图谱需重建 · 自动更新未追平，手动更新：/crg 面板',
     )
     expect(statusLineOf([view({ behind: 0 })], undefined, true)).toBe('图谱新鲜')
     expect(
@@ -292,7 +292,7 @@ describe('register', () => {
       ),
     ).toBe('图谱新鲜 2/3')
     expect(statusLineOf([view({ behind: 'unbuilt' })], undefined, true)).toBe(
-      '图谱未建 · 接入: /code-review-graph:setup',
+      '图谱未建 · 接入方式：/code-review-graph:setup',
     )
   })
 
@@ -305,12 +305,12 @@ describe('register', () => {
       '  dev @ 575803b27',
     ])
     expect(rowTextsOf(view({ behind: 'diverged' }))).toEqual([
-      '✕ app  已变基',
-      `  在旧提交 · 手动: /crg 面板`,
+      '✕ app  需重建',
+      `  图谱基于旧提交 · 手动更新：/crg 面板`,
     ])
     expect(rowTextsOf(view({ behind: 'unbuilt' }))).toEqual([
       '○ app  未建图',
-      '  接入: /code-review-graph:setup',
+      '  接入方式：/code-review-graph:setup',
     ])
   })
 
@@ -361,7 +361,7 @@ describe('register', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     expect(updates).toEqual([{ repo: '/work/app', base: '575803b27589' }])
-    expect(statuses, '过程中出现过「自动更新中」').toContain('图谱落后 3 commits · 自动更新中')
+    expect(statuses, '过程中出现过「正在更新图谱」').toContain('图谱落后 3 次提交 · 正在更新图谱')
     expect(statuses.at(-1)).toBe('图谱新鲜 · dev@aaaa11111') // 追平 → 常亮（单仓带分支@commit）
   })
 
@@ -372,7 +372,7 @@ describe('register', () => {
 
     await $.session.start(START)
     await clock.advance(FIRST_DELAY_MS)
-    expect(statuses.at(-1)).toBe('图谱落后 3 commits · 自动更新未追平，手动: /crg 面板')
+    expect(statuses.at(-1)).toBe('图谱落后 3 次提交 · 自动更新未追平，手动更新：/crg 面板')
     expect(updates).toHaveLength(1)
 
     await clock.advance(CHECK_INTERVAL_MS) // 同一 head：不再重试
@@ -396,7 +396,7 @@ describe('register', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     expect(updates).toEqual([])
-    expect(statuses.at(-1)).toBe('图谱落后 3 commits · 更新: /crg 面板')
+    expect(statuses.at(-1)).toBe('图谱落后 3 次提交 · 更新：/crg 面板')
   })
 
   test('git 提交后去抖即时刷新（不等周期）', async ($, on) => {
@@ -437,7 +437,7 @@ describe('register', () => {
 
     pythonOk = true
     await clock.advance(CHECK_INTERVAL_MS)
-    expect(statuses.at(-1)).toBe('图谱未建 · 接入: /code-review-graph:setup')
+    expect(statuses.at(-1)).toBe('图谱未建 · 接入方式：/code-review-graph:setup')
     expect(updates).toEqual([])
   })
 
@@ -456,8 +456,8 @@ describe('register', () => {
     await clock.advance(FIRST_DELAY_MS)
 
     expect(updates.map(u => u.repo)).toEqual(['/work/repo-a', '/work/repo-b'])
-    expect(statuses).toContain('图谱落后： repo-a 在旧提交、repo-b 落后 7 commits · 自动更新中')
-    expect(statuses.at(-1)).toBe('图谱在旧提交（已变基） · 自动更新未追平，手动: /crg 面板')
+    expect(statuses).toContain('图谱落后： repo-a 的图谱基于旧提交、repo-b 落后 7 次提交 · 正在更新图谱')
+    expect(statuses.at(-1)).toBe('提交历史已变，图谱需重建 · 自动更新未追平，手动更新：/crg 面板')
   })
 
   test('/crg 开面板（焦点+记住偏好）', async ($, on) => {
@@ -711,7 +711,7 @@ describe('带状区状态行（1.5.0）', () => {
     await clock.advance(FIRST_DELAY_MS) // 自动没追平（保持落后）
 
     const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
-    expect(await ui.find({ type: 'Text', text: /图谱落后 3 commits/ })).toBeDefined() // 状态行本体
+    expect(await ui.find({ type: 'Text', text: /图谱落后 3 次提交/ })).toBeDefined() // 状态行本体
     expect(await ui.find({ key: 'crg-band-open' })).toBeDefined()
     await ui.press({ key: 'crg-band-open' })
     await ui.unmount()
@@ -769,7 +769,7 @@ describe('带状区自适应工具栏 + 查询结果附着标注（1.6.0）', ()
   test('staleNoteOf：目标仓落后出标注；新鲜/非守护仓不出；无映射回退最差', () => {
     const targets = new Map([['tu-1', '/work/app'], ['tu-2', '/work/fresh'], ['tu-3', '/other/repo']])
     const v = [view({ name: 'app', repo: '/work/app', behind: 5 }), view({ name: 'fresh', repo: '/work/fresh', behind: 0 })]
-    expect(staleNoteOf(targets, v, 'tu-1')?.text).toContain('落后 5 commits（app）')
+    expect(staleNoteOf(targets, v, 'tu-1')?.text).toContain('落后 5 次提交（app）')
     expect(staleNoteOf(targets, v, 'tu-2')).toBe(undefined) // 目标仓新鲜
     expect(staleNoteOf(targets, v, 'tu-3')).toBe(undefined) // 非守护仓（别的 repo_root）
     expect(staleNoteOf(targets, v, 'tu-unknown')?.text).toContain('app') // 无映射回退最差
@@ -823,7 +823,7 @@ describe('带状区自适应工具栏 + 查询结果附着标注（1.6.0）', ()
     const tree = await $.ui.render(TOOLRESULT('tu-obs-1'))
     const text = textOf(tree)
     expect(text).toContain('engine result') // 原渲染保留
-    expect(text).toContain('⚠ 图谱落后 3 commits（app）· 此查询结果可能过期') // 现场警示
+    expect(text).toContain('⚠ 图谱落后 3 次提交（app）· 此查询结果可能过期') // 现场警示
     expect(text).toContain('立即更新') // 现场一键更新按钮（onPress 走 healRepo，路径同面板测试）
   })
 

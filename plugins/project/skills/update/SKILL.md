@@ -54,7 +54,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 必做，机器级。跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0）——检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`。
 
-   - `[MISS]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续对账。
+   - `[缺失]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone——网络不通即报阻塞，不继续对账。
    - 三库是质量硬门必需依赖，不降级、不跳过。已装齐则跳过（幂等）。
 ## 步骤 7：lint 圈范围对账（条件步，机器级）
 

@@ -46,8 +46,7 @@ function main() {
     /* 状态写失败仍提醒 */
   }
   const textOut =
-    `知识沉淀：今天有 ${count} 条候选（obs-distill）。` +
-    `运行 /ainmm:ainmm-self-improving 查看并确认是否入册。`
+    `今天有 ${count} 条经验值得记下来。` + `运行 /ainmm:ainmm-self-improving 查看并确认是否入册。`
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {

@@ -74,7 +74,7 @@ export function resolvePython($: Engine): Promise<string | null> {
 }
 
 /** 状态行尾的手动兜底指引（/crg 面板：仓库行 [更新]/[建图]/[重建] 一键修） */
-const MANUAL_HINT = '手动: /crg 面板'
+const MANUAL_HINT = '手动更新：/crg 面板'
 
 // python3 + pyyaml 解析配置（仓库规范：复杂配置不做手写 YAML 解析）。
 // 配置路径经 argv 传入，python 子进程继承会话 cwd（process.run 默认），
@@ -169,23 +169,23 @@ export function statusLineOf(
   const stale = v.filter(s => s.behind !== 'unbuilt' && s.behind !== 0)
   if (stale.length > 0) {
     const part = (s: RepoView) =>
-      s.behind === 'diverged' ? `${s.name} 在旧提交` : `${s.name} 落后 ${s.behind} commits`
+      s.behind === 'diverged' ? `${s.name} 的图谱基于旧提交` : `${s.name} 落后 ${s.behind} 次提交`
     const [first] = stale
     const body =
       stale.length === 1 && first !== undefined
         ? first.behind === 'diverged'
-          ? '图谱在旧提交（已变基）'
-          : `图谱落后 ${first.behind} commits`
+          ? '提交历史已变，图谱需重建'
+          : `图谱落后 ${first.behind} 次提交`
         : `图谱落后： ${stale.map(part).join('、')}`
     const tail =
       mode === 'updating'
-        ? '自动更新中'
+        ? '正在更新图谱'
         : mode === 'fallback'
           ? `自动更新未追平，${MANUAL_HINT}`
-          : MANUAL_HINT.replace('手动: ', '更新: ')
+          : MANUAL_HINT.replace('手动更新：', '更新：')
     return `${body} · ${tail}`
   }
-  if (v.every(s => s.behind === 'unbuilt')) return `图谱未建 · 接入: /code-review-graph:setup`
+  if (v.every(s => s.behind === 'unbuilt')) return `图谱未建 · 接入方式：/code-review-graph:setup`
   const fresh = v.filter(s => s.behind === 0).length
   if (v.length === 1) {
     const only = v[0]
@@ -265,12 +265,12 @@ export function rowTextsOf(v: RepoView): string[] {
   const at = v.commit !== undefined ? `${v.branch ?? '—'} @ ${v.commit.slice(0, 9)}` : undefined
   const rel = relativeOf(v.updated)
   if (v.behind === 0) return [`${mark} ${v.name}  ${at ?? ''}${rel !== undefined ? ` · ${rel}` : ''}`.trimEnd()]
-  const badge = v.behind === 'unbuilt' ? '未建图' : v.behind === 'diverged' ? '已变基' : `落后 ${v.behind}`
+  const badge = v.behind === 'unbuilt' ? '未建图' : v.behind === 'diverged' ? '需重建' : `落后 ${v.behind}`
   const detail =
     v.behind === 'unbuilt'
-      ? '接入: /code-review-graph:setup'
+      ? '接入方式：/code-review-graph:setup'
       : v.behind === 'diverged'
-        ? `在旧提交 · ${MANUAL_HINT}`
+        ? `图谱基于旧提交 · ${MANUAL_HINT}`
         : `${at ?? ''}${rel !== undefined ? ` · ${rel}` : ''}`.replace(/^ · /, '').trim()
   return [`${mark} ${v.name}  ${badge}`, detail === '' ? ' ' : `  ${detail}`]
 }
@@ -320,9 +320,9 @@ export function staleNoteOf(
   toolUseId: string,
 ): StaleNote | undefined {
   const noteOf = (r: RepoView): StaleNote | undefined => {
-    if (r.behind === 'diverged') return { repo: r, text: `⚠ 图谱在旧提交（${r.name} 已变基）· 此查询结果可能过期` }
+    if (r.behind === 'diverged') return { repo: r, text: `⚠ 图谱基于旧提交（${r.name} 的提交历史已变）· 此查询结果可能过期` }
     if (r.behind === 'unbuilt') return { repo: r, text: `⚠ ${r.name} 图谱未建 · 此查询可能空结果` }
-    if (typeof r.behind === 'number' && r.behind > 0) return { repo: r, text: `⚠ 图谱落后 ${r.behind} commits（${r.name}）· 此查询结果可能过期` }
+    if (typeof r.behind === 'number' && r.behind > 0) return { repo: r, text: `⚠ 图谱落后 ${r.behind} 次提交（${r.name}）· 此查询结果可能过期` }
     return undefined
   }
   const repo = targets.get(toolUseId)
@@ -830,7 +830,7 @@ export function register(on: On) {
         Box({ flexDirection: 'row', columnGap: 2, children: [
           Text({ children: ['● 新鲜'], color: 'green' }),
           Text({ children: ['▲ 落后'], color: 'yellow' }),
-          Text({ children: ['✕ 变基'], color: 'red' }),
+          Text({ children: ['✕ 需重建'], color: 'red' }),
           Text({ children: ['○ 未建'], dimColor: true }),
         ]}),
         // 操作输出区（最近一次按钮命令的结果，跨刷新留存；✓ 绿 / exit 红，可清空）

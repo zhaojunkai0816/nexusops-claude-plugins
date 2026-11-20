@@ -92,6 +92,8 @@ color: green
 
 ## 输出
 
+**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+
 设计模式：`test-design.md` 全文（AC 层矩阵含断言类型 + 交互面清单 + 字段三方矩阵 + 命中状态机时的状态转移矩阵；每行 planned/gap/manual/n-a + 断言意图 + AC ID）+ 待确认点 + 置信度，交调用方落盘 `.claude/specs/<specId>/test-design.md`。
 
 - **命中 Gate6 时**：另附 `ac-examples.json` 全文与 runner 命令（样例交 developer 落 `tests/ac_examples/<specId>.json`，版本化进 CI）。

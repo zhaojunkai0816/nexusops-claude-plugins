@@ -34,7 +34,9 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 ## 输出
 
-验证报告 markdown（VERIFICATION.md 已由脚本落盘，你负责呈现）：判定汇总 → 逐单元原因原文 → P0 覆盖 → 不覆盖清单（含 leftOut）→ **下一步命令清单** + 置信度，每条 NOT PROVEN 原因对应一条可执行动作：
+**对用户怎么说**：先说结论（每个单元是「行为保持不变」还是「还不能证明」，为什么），再说可复核的证据（测试结果文件 / 命令），最后给下一步；用户可见文本不出现内部代号（PROVEN / NOT PROVEN / P0 / leftOut 等内部枚举），产物文件里保留。
+
+验证报告 markdown（VERIFICATION.md 已由脚本落盘，你负责呈现）：先给一张表，逐单元写人话判定（通过 / 未通过 + 原因 + 下一步）→ 再附脚本原文与证据路径（判定汇总、逐单元原因、P0 覆盖、不覆盖清单）→ 最后是下一步命令清单 + 置信度；每条未通过的原因对应一条可执行动作：
 
 - 缺测试 → 返回 `/refactor:start` S5，test-engineer 补钉
 - 测试失败/差异 → 单元回炉 S6，executor 只核上轮问题点

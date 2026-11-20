@@ -306,7 +306,7 @@ function formatCatchup(st) {
   const when = String(st.updatedAt).replace('T', ' ').slice(0, 16)
   const sid8 = String(st.sessionId || '').slice(0, 8)
   const lines = [
-    `guardian 上次会话（${when}${sid8 ? `，${sid8}` : ''}）：`,
+    `上次会话留下的状态（${when}${sid8 ? `，会话 ${sid8}` : ''}）：`,
     `- 最后指令：${st.lastPrompt || '（未记录）'}`,
     `- 改动 ${st.changedFiles.length} 文件：${files.length ? files.join(', ') : '（无）'}${more > 0 ? ` 等 ${more} 个` : ''}`,
   ]
@@ -511,14 +511,14 @@ try {
       const sigShow = mask(`${cmdSig} → ${errSig}`, 160)
       ctx(
         'PostToolUseFailure',
-        `guardian 失败循环提醒（W，非阻塞）：同一失败已连续 ${entry.count} 次。\n` +
-          `签名：${sigShow}\n` +
-          `建议停止同向重试：先用一两句写下「已验证什么 / 已排除什么」，再给出与上次不同的下一步具体动作；` +
-          `若判断继续无收益，把发现汇总交回用户。光停不交接等于把问题原样丢给下一个人。`,
+        `同一个操作已经连续失败 ${entry.count} 次。\n` +
+          `失败的调用：${sigShow}\n` +
+          `先停下同向重试：用一两句写下「已验证什么 / 已排除什么」，再给出与上次不同的下一步具体动作；` +
+          `若继续没有收益，把发现汇总交回用户。只停下不交接，等于把问题原样丢给下一个人。`,
       )
     }
     if (triage) {
-      ctx('PostToolUseFailure', `guardian 首因提示：${triage.cause}。下一步：${triage.next}。`)
+      ctx('PostToolUseFailure', `失败原因提示：多半是「${triage.cause}」。下一步：${triage.next}。`)
     }
     process.exit(0)
   }
@@ -596,7 +596,7 @@ try {
     if (!st) process.exit(0)
     const conflict = recentConflict(rel)
     const conflictText = conflict
-      ? `guardian 写冲突提示：会话 ${String(conflict.sessionId).slice(0, 8)} 在 ${conflict.minutes} 分钟前改过 ${rel}；先用 git diff 确认再覆盖。`
+      ? `注意：${rel} 在 ${conflict.minutes} 分钟前被另一个会话改过；覆盖前先用 git diff 确认。`
       : ''
     addChangedFile(st, rel)
     if (!st.files.includes(rel)) st.files.push(rel)
@@ -623,11 +623,11 @@ try {
       .slice(-15)
       .map((f) => `- ${f}`)
       .join('\n')
-    const head = `guardian 文件预算（${count}/${MAX_FILES}）：本次改动将超出单会话项目内文件范围。\n最近改动：\n${list}\n`
+    const head = `这次改动会让本会话改过的文件超过上限（${count}/${MAX_FILES}）。\n最近改动：\n${list}\n`
     const ways =
-      `出路（任选其一）：① 回一条用户消息即视为对范围的重新授权，预算自动清零；` +
-      `② project.local.yaml 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。\n` +
-      `若确属同一任务的连续交付，先分批提交已改文件再继续。`
+      `可选做法：① 回一条用户消息，即视为重新授权，预算自动清零；` +
+      `② 在 project.local.yaml 把上限调大（GUARDIAN_MAX_FILES）；③ 设 GUARDIAN_BUDGET_MODE=remind 改为只提醒。\n` +
+      `若确实属于同一个任务的连续交付，先分批提交已改文件再继续。`
     if (BUDGET_MODE === 'remind') {
       appendFileChange(rel, payload.tool_name || 'Edit')
       logEvent(
@@ -749,11 +749,11 @@ try {
           const parts = []
           if (worst)
             parts.push(
-              `失败连败最高 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`,
+              `同一操作最多失败 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`,
             )
           if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
           if (st.changedFiles.length > 0) parts.push(`会话改动 ${st.changedFiles.length} 文件`)
-          sessionParts.push(`guardian 状态保留（上下文压缩前）：${parts.join('；')}。`)
+          sessionParts.push(`上下文压缩前保留的状态：${parts.join('；')}。`)
         }
       }
     } else if (source !== 'clear') {
@@ -811,19 +811,19 @@ try {
       const script = agileDevPath(join('scripts', 'handoff.sh'))
       const template = agileDevPath(join('references', 'handoff-template.md'))
       text =
-        `guardian 交接阈值已到：约 ${pct}%（${tokens} / ${windowTokens} tokens）。\n` +
-        `现在做交接（本代只提示一次）：\n` +
+        `上下文快满了：约 ${pct}%（${tokens} / ${windowTokens} tokens）。\n` +
+        `现在做交接（本轮只提示一次）：\n` +
         `1) 在当前任务工作空间根（.claude/specs/<specId>/ 或 .claude/delivery/<id>/）写 handoff-<slug>.md；\n` +
         `2) 正文按 ${template || 'agile-dev 的 handoff-template'} 六节全写（What is ruled out 与 Do not 必填）；\n` +
         (script
-          ? `3) HANDOFF_AUTOSPAWN=1 时执行 bash "${script}" spawn <交接文件> 拉起后继会话；为 0 时把交接文件路径告诉用户。\n`
-          : `3) agile-dev 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
+          ? `3) 若 HANDOFF_AUTOSPAWN=1，执行 bash "${script}" spawn <交接文件> 拉起后继会话；否则把交接文件路径告诉用户。\n`
+          : `3) 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
         `交接写完再结束本轮。`
     } else if (pct >= CONTEXT_WARN && !prev.warned) {
       prev.warned = true
       action = 'warn'
       text =
-        `guardian 上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
+        `上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
         `到 ${CONTEXT_HANDOFF}% 会要求写交接，先把关键结论落盘。`
     }
     prev.pct = pct

@@ -14,6 +14,8 @@ allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) B
 
 **交互约定**：收尾必给「下一步精确命令」——`/code-review-graph:doctor`（验证五项健康），multi 模式提示首 commit 触发增量更新,可直接粘贴 + 一行理由。
 
+**对用户怎么说**：先说结论（接入成功/失败、哪些仓库已建图、哪些跳过），再说可复核的证据（命令与输出片段），最后给下一步；用户可见文本不出现内部代号（脚本内部字段、环境变量），需要指代时换成结果语言。
+
 ## 前置事实(已踩坑,务必遵守)
 
 1. `code-review-graph` CLI 在 PATH(`which code-review-graph` 可查),二进制通常在 `~/.local/bin/code-review-graph`。

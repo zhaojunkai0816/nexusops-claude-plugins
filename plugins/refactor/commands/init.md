@@ -63,6 +63,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 ### 5. 验证与输出
 
+**对用户怎么说**：先说结论（生成了什么、哪些跳过、哪些需要你确认），再给产物路径与可复核命令；用户可见文本不出现内部代号（配置键名可保留为动作指引，但要说清改哪个文件）。
+
 自检：三件套就位（或跳过有据）、KEY 解析逐个实测一遍（`resolve_legacy.sh <KEY> <fallback> .`）、yaml 字段与 rule 引用一致。输出生成清单 + 装配方案回显 + 下一步指引（`/refactor:start <目标>`）。
 
 ## 红线

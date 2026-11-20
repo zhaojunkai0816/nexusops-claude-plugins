@@ -112,6 +112,8 @@ color: blue
 
 ## 输出
 
+**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+
 技术 spec markdown，产出含以下各部分：
 
 - **story 交付设计（每 story 必产）**：必须落盘 `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`——目录镜像 requirements（与需规 `epic-<kebab>/feature-<kebab>/` 逐字一致、**禁平铺**），文件名与需规 story 同名、**不跟 `<域>-<NNN>` ID**。

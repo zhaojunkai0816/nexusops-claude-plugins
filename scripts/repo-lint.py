@@ -38,6 +38,8 @@ WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）�
                           未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
                           全量工具是各插件 README 在案设计，不含只读表述即不命中）
   repo-prose-layout       正文排版启发式：段落内联枚举、小节体量、列表深度、伪标题（检测确定、是否该拆需判断）
+  repo-user-facing-copy   hooks 字符串字面量里的用户可见文本含内部代号（档位 / 脚本名 / 团队缩写；
+                          反模式二十四。字符串字面量提取是启发式——多行模板拼接可能漏检，误报用 allow 收口）
 
 规则豁免：`project.yaml` 的 `nexusops.exemptions.repo_lint`（allow / tombstone / skill_wiring_exempt）
 与 `nexusops.exemptions.ignore`（按规则 + 路径 glob，与 CLI lint / docs check 共读）统一由本脚本读取；
@@ -135,6 +137,7 @@ LEGACY_RULE_IDS = {
     "R19": "repo-prose-structure",
     "R20": "repo-command-boundary-matrix",
     "R21": "repo-prose-layout",
+    "R22": "repo-user-facing-copy",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -819,6 +822,45 @@ def check_r21_prose_layout(plugins):
                 )
 
 
+def check_r22_user_facing_copy(plugins):
+    """repo-user-facing-copy：hooks 字符串字面量里的用户可见文本禁裸内部代号（WARN 启发式）。"""
+    banned = ("（W，", "（B，", "非阻塞", "obs-distill", "两段式", "覆盖率反推", "两臂", "ML1", "PROVEN", "commits")
+    literal_re = re.compile(r"`(?:[^`\\]|\\.)*`|'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"", re.S)
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        hooks_dir = os.path.join(PLUGINS, plugin, "hooks")
+        if not os.path.isdir(hooks_dir):
+            continue
+        for dirpath, _dirnames, filenames in os.walk(hooks_dir):
+            if os.sep + "tests" in dirpath:
+                continue
+            for name in filenames:
+                if not name.endswith((".mjs", ".ts", ".sh")):
+                    continue
+                full = os.path.join(dirpath, name)
+                rel = os.path.relpath(full, ROOT)
+                try:
+                    text = read_text(full)
+                except OSError:
+                    continue
+                for match in literal_re.finditer(text):
+                    literal = match.group(0)
+                    # 只查中文文案：纯路径 / 变量 / 英文日志字段不是用户可见说明（启发式）
+                    if re.search(r"[一-鿿]", literal) is None:
+                        continue
+                    token = next((item for item in banned if item in literal), None)
+                    if token is None:
+                        continue
+                    line_no = text.count("\n", 0, match.start()) + 1
+                    warnings.append(
+                        (
+                            "repo-user-facing-copy",
+                            f"{rel}:{line_no} 用户可见文本含内部代号「{token}」——换成结果语言（反模式二十四）",
+                        )
+                    )
+
+
 def check_r1_readme_sync(plugins):
     """repo-readme-sync：README 插件列表 ↔ 磁盘插件目录双向同步。"""
     readme = read_text(os.path.join(ROOT, "README.md"))
@@ -1465,6 +1507,7 @@ def main():
     check_r19_prose_structure(plugins)
     check_r20_command_boundary_matrix(plugins)
     check_r21_prose_layout(plugins)
+    check_r22_user_facing_copy(plugins)
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)

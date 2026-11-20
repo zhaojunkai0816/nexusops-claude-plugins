@@ -56,7 +56,7 @@ test('post 红线：ZCode 侧 exit 0 + additionalContext', () => {
     ZCODE_PLUGIN_ID: 't',
   })
   strictEqual(r.code, 0)
-  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('红线'))
+  ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('必须修复'))
 })
 test('post 提醒档：exit 0 + additionalContext', () => {
   const r = runHook(ADAPTER, ['post'], payload('src/a.tsx'), { ...BIN, STUB_RULES: 'warn' })
@@ -68,7 +68,7 @@ test('测试伴随提醒：实现文件首编提示（tests/ 目录即测试文�
   const env = { ...BIN, STUB_RULES: 'empty' }
   const hint = runHook(ADAPTER, ['post'], payload('src/foo.tsx', { session_id: sid }), env)
   ok(
-    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('测试伴随提醒'),
+    JSON.parse(hint.stdout).hookSpecificOutput.additionalContext.includes('还没有对应的测试'),
     hint.stdout,
   )
   const mark = runHook(ADAPTER, ['post'], payload('tests/foo.test.tsx', { session_id: sid }), env)

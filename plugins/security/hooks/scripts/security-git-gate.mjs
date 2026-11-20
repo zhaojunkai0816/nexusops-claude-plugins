@@ -127,7 +127,7 @@ for (const cliArgs of calls) {
   log('infra', { cmd: mask(command, 160), reason: mask(result.reason, 300) })
   if (failureMode === 'strict') {
     deny(
-      `security Git 门禁引擎（nexusops-rules CLI）不可用或异常，本次检查未完成；已按 strict 拦截（设 ${FAILURE_ENV}=open 恢复静默放行）`,
+      `安全检查没有跑完：检查工具不可用或出错。已按严格模式拦截；要恢复放行，把 ${FAILURE_ENV} 设为 open。`,
     )
   }
   // open：该域未完成检查，继续用其余成功域的命中兜底（如旧版 CLI 无 push 子命令时凭据扫描仍生效）
@@ -151,17 +151,20 @@ if (red.length > 0) {
   const credentialHits = red.filter((f) => f.ruleId !== 'push-protected-branch')
   const summary = []
   if (pushHits.length > 0) summary.push('目标分支受保护')
-  if (credentialHits.length > 0) summary.push(`命中 ${credentialHits.length} 处确定性高危凭据`)
+  if (credentialHits.length > 0) summary.push(`检测到 ${credentialHits.length} 处疑似真实凭据`)
   const fixes = []
   if (pushHits.length > 0) fixes.push('受保护分支改走合并请求')
   if (credentialHits.length > 0)
     fixes.push('移除真实凭据改从 project.local.yaml / 环境变量注入，已入库历史另行轮换')
+  const action = scope === 'push' ? '推送' : scope === 'commit+push' ? '提交和推送' : '提交'
   deny(
-    `security Git 门禁：${scope} 被拦截——${summary.join('；')}：\n${lines}\n` +
-      `修复：${fixes.join('；')}。规则详情 nexusops-rules explain <规则ID>。`,
+    `这次${action}被拦下：${summary.join('；')}。\n${lines}\n` +
+      `修复：${fixes.join('；')}。想看某条规则的说明：nexusops-rules explain <规则ID>。`,
   )
 }
 if (warn.length > 0) {
-  allowWith(warn.map((f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`).join('\n'))
+  allowWith(
+    `提交规范提醒（不影响提交）：\n${warn.map((f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`).join('\n')}`,
+  )
 }
 process.exit(0)
