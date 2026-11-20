@@ -37,7 +37,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（40 个插件）。参考阿�
 | [architecture](plugins/architecture/) | skill | 架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG |
 | [diagramming](plugins/diagramming/) | skill | 通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture |
 | [webapp-testing](plugins/webapp-testing/) | skill | Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli |
-| [code-review](plugins/code-review/) | skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库。由 agile-dev 开发 agent 加载 |
+| [code-review](plugins/code-review/) | command + agent + skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）。由 agile-dev 开发 agent 加载 |
 | [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件 |
 | [tdd](plugins/tdd/) | skill | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关 |
 | [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
