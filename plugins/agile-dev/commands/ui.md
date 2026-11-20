@@ -32,7 +32,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 ## 1. 读上下文 + 摸现状
 
-- 读项目 `AGENTS.md` / `MEMORY.md`（存在则读、缺失跳过）。
+- 加载项目上下文（存在则读、缺失跳过）。
 - Grep 项目既有设计令牌/组件库/样式约定（tailwind/theme/design-tokens/组件目录）与目标页面现状；新设计与既有系统对齐，不另起炉灶。
 - 缺产品需求/业务规则 → 不臆造：问用户，或建议先 `/agile-dev:design`。
 

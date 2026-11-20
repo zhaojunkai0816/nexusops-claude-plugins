@@ -34,7 +34,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 1. 摸现状
 
-- 读项目 `AGENTS.md` / `MEMORY.md`（存在则读、缺失跳过）。
+- 加载项目上下文（存在则读、缺失跳过）。
 - repo_root 速查看项目 `.claude/code-review-graph.yaml`（`repo_root`/`repos` 字段，仓外参考仓看 `project.local.yaml` 的 KEY）。缺项如实标「项目未 init，建议 /ainmm:initialize」、不凭记忆、不阻塞。
 - Bash 跑 `git status` + `git diff --stat` + `git log --oneline -5`，确认工作区现状，避免覆盖未提交改动。
 - 栈判定（项目根特征）后加载 `agile-dev:stack-loading-map`，拿本栈的节点加载表。

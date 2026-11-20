@@ -37,7 +37,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 执行流程
 
-1. **读任务 + 加载方法论**：读 `$ARGUMENTS`；用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：读项目 `AGENTS.md`/`MEMORY.md` 与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）。
+1. **读任务 + 加载方法论**：读 `$ARGUMENTS`；用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：加载项目上下文与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）。
 2. **S0 意图**：与用户确认轨/范围/必须保真的行为（含畸形记录口径）/约束/老仓清单 → 写 `INTENT.md`——老仓一律「仓库名 + KEY 引用 + 回退」格式，零绝对路径；out-of-scope 显式列出。已确认不重复问。
 3. **S1 前置**：老仓经 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback> <项目根>` 逐个解析（失败列出待用户修）；构建/测试最小实证；deny 规则在位检查；项目未跑 `/refactor:init` → 提示先跑（不阻塞，缺什么如实标）；`project.local.yaml` 的 `nexusops.refactor` 存在则读（`enabled` 非 true → 提示后停；读取用 `nexusops-rules config refactor`）。
 4. **S2 盘点**：调 `@refactor:refactor-analyst`（投喂 INTENT 摘要 + 老仓 KEY 清单）→ `ASSESSMENT.md` 落盘。
