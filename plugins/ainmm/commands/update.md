@@ -249,6 +249,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
   - **`ainmm-versioning` 为 `disable-model-invocation: true`（非全员、禁自动加载——用户 `/` 可显式调，编排入口一律直接 Read 其 references）；`ainmm-knowledge` 可自动加载（initialize/reorg 编排时仍直接 Read 其 references）**。
   - 被 initialize 入口（2.6 用户确认后读其 references）/ reorg 入口 / update 知识目录漂移 / README 引用是否一致（改了 frontmatter 或加载模型后 initialize 与 README 要同步）。
 - **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 单文件自包含）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 initialize 入口 / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 initialize 的 5.7 与 README 表要同步）。
+- **`references/observability.md` 对账**：插件根 reference（hooks/mod 采集细节、开关、降级行为）存在且与 hooks 实际行为一致；README 组件表只留一句话 + 指针，不复述实现细节。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/入口表与实际一致（新增/改入口或 skill 后要同步，如 reorg、ainmm-observation）。
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》+ AgentLoop《AI Coding 的观测与科学降本》三个来源），skill/reference 不重复写 URL（避免多处漂移）。

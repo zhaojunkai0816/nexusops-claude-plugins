@@ -36,11 +36,7 @@
 
 ## Gate 1 - 编译 / 类型
 
-最低门槛：代码能编译通过、类型正确。命令形态与通过标准见栈 Gate reference。
-
-- **Java**：`mvn compile`（多模块 `-pl ... -am`、改 base 先 `install`；项目接入 Checkstyle 时 `validate` 阶段含注释门 C1–C10，违规即红）。
-- **Python**：`ruff format --check .` + `ruff check .` + `mypy src`（strict）。
-- **前端**：`tsc` 类型检查 + `eslint`。
+最低门槛：代码能编译通过、类型正确。各栈命令形态与通过标准见对应栈 Gate reference（Java → `java:java-coding-style` 的 `references/java-gates.md`；Python → `python:python-quality-gates`；前端 → 对应栈的 gates reference），项目填实版在 `.claude/rules/verification-gates.md`。
 
 ## Gate 2 — 架构 / 约束
 
@@ -48,15 +44,15 @@
 
 ## Gate 3 — 单元测试
 
-相关单测全绿。**作用域默认只跑受影响集**：改动文件对应的测试 + 被改符号的调用方测试（Java `-pl <模块> -Dtest=...`、Python 指定测试路径 / `--lf`、前端 `vitest related` / 指定测试文件），**不是全量套件**。
+相关单测全绿。**作用域默认只跑受影响集**：改动文件对应的测试 + 被改符号的调用方测试，**不是全量套件**。受影响集命令按栈见各栈 Gate reference，项目填实版在 `.claude/rules/verification-gates.md`。
 
-全量只在以下触发条件跑，并在证据里写明：交付基线/发版/CI、跨模块公共契约变更、影响面无法判定、用户明确要求。命令形态见各栈 Gate reference；项目 `.claude/rules/verification-gates.md` 填实受影响集命令与全量触发条件；**项目只给了全量命令时，命令形态照项目、作用域按本节自行限定**（Maven `-pl`/`-Dtest`、pytest 路径/`--lf`、`vitest related`、Playwright 单 spec），不因项目命令是全量就每次跑全量。
+全量只在以下触发条件跑，并在证据里写明：交付基线/发版/CI、跨模块公共契约变更、影响面无法判定、用户明确要求。**项目只给了全量命令时，命令形态照项目、作用域按本节自行限定**（按栈选受影响集参数），不因项目命令是全量就每次跑全量。
 
-**Java**：受影响 `mvn -pl ... -Dtest=... test`（`mvn verify` 属交付基线，不是内环 Gate3）+ 覆盖率 JaCoCo ratchet「不下降」；**Python**：受影响 `uv run pytest <路径>` + coverage ratchet（`--cov=src`，不下降）+ `alembic check`（改模型时）；**前端**：受影响组件/逻辑单测。返工只重跑失败 + 受影响用例，不整轮全量重跑。
+覆盖率要求（ratchet 不下降、改模型时迁移检查）随栈 Gate reference；返工只重跑失败 + 受影响用例，不整轮全量重跑。
 
 ## Gate 4 — 集成 / 端到端
 
-需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。**若项目有网关，网关是唯一入口**：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）见 `autotest:pytest-api-autotest`。**作用域同样受影响优先**：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）；全量回归只在交付基线/公共契约/影响面不可判时跑，证据写触发条件。
+需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。**若项目有网关，网关是唯一入口**：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。命令形态见 `autotest:pytest-api-autotest`；**作用域同样受影响优先**：接口按受影响用例/marker，UI 按受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑，证据写触发条件。
 
 ## Gate 5 — 性能（条件门）
 
@@ -89,10 +85,10 @@
 
 ## 默认改动后的最小验证集
 
-- 纯后端：Gate0（pre-commit 自动）→ Gate1（Java `mvn compile` / Python `ruff + mypy`）→ Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（受影响单测：Java `mvn -pl ... -Dtest=... test` / Python `pytest <受影响路径>`；全量只在触发条件命中时）
-- 纯前端：Gate0（pre-commit 自动）→ Gate1（`type-check` + `lint`）→ Gate2（图谱 + 组织自检）→ 涉及逻辑则 Gate3（受影响单测：`vitest related` / 指定测试文件）→ 涉及交互则可视化验证
-- 跨端 / 接口变更：补 Gate4（pytest 受影响 marker/用例）
+- 纯后端：Gate0（pre-commit 自动）→ Gate1 → Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（受影响集，不全量）
+- 纯前端：Gate0 → Gate1 → Gate2（图谱 + 组织自检）→ 涉及逻辑则 Gate3 → 涉及交互则可视化验证
+- 跨端 / 接口变更：补 Gate4（受影响用例/marker/spec）
 - 全量构建与全量测试属交付基线/发版/CI，不在每批内环与每次返工跑
-- 命中性能触发条件：补 Gate5（按验证面：k6 负载 / Java JMH / Python profiling / 前端 Lighthouse CI / DB EXPLAIN，目标或基线 + 三要素证据）
-- 命中 AC 样例变异触发条件：补 Gate6（`ac-examples.json` 表驱动 + runner，`nexusops-rules autotest ac-mutation` 全 killed 且无 error 才算过；survived 返工补断言）
+- 命中性能触发条件：补 Gate5（按验证面取证，目标或基线 + 三要素证据）
+- 命中 AC 样例变异触发条件：补 Gate6（表驱动 + runner，全 killed 且无 error 才算过；survived 返工补断言）
 - 改项目 base（若有）：先 `install` base，再验依赖它的服务

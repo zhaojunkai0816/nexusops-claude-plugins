@@ -14,7 +14,7 @@ user-invocable: false
 
 知识沉淀的形态就是既有载体的条目——不建案例库、不加新知识文档类型、不在项目新建 rules 文件；操作固化走平台既有能力载体：
 
-- **知识载体**：`.claude/memory/<name>.md`（+ 根 `MEMORY.md` 索引——**本地个人工作记忆，gitignore 不进 git、不团队共享**）+ `.claude/rules/known-bad-patterns.md` 反例条目（**团队真相源**，`/ainmm:initialize` 产的三层体系）。落 memory 前先过 memory-convention 的分流判据——团队级判例/约定优先落 rules/pitfalls/docs 归属载体，memory 收个人工作态与时序细节。
+- **知识载体**：`.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）+ `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/ainmm:initialize` 产的三层体系）。落 memory 前先过 memory-convention 的分流判据，团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
 - **能力载体**：项目 `.claude/skills/<name>/SKILL.md` 与 `.claude/settings.json` hooks——重复操作 ≥3 次跨会话、用户确认后固化（command/agent 是用户主动建的编排层，不在升维路由内）。
 - **提取入口**：协作契约 SOP ⑧ 回写（`ainmm:ainmm-norms` 的 collaboration-contract.md——initialize 生成项目 rules 的骨架——携带钩子）。
 - **注入入口**：SOP ② 状态恢复（同上，含项目 `.claude/skills/` 既有固化能力优先复用）。
@@ -71,7 +71,7 @@ user-invocable: false
 - **过程中不要求边做边写**——执行流不打断；假设表（`debug:debug-method` 假设评分制）、审查 block 记录、用户驳回对话本身就是可回放的原始记录。
 - **收尾在 SOP ⑧ 一次性结构化提取**：按 §1 五类清单过会话，产出新记忆条目 / 反例条目 / todo；**同时过一遍重复操作清单**——本次哪些操作是固定 ≥3 步、每次同序、上次会话也做过的（操作型沉淀入口，判据与固化见 §3/§5）。
 - **中途打断/上下文压缩前**：学习事件清单随未完成工作落 `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，slug 内容语义；待续清单本就含踩坑记录），下次会话可续提——学习事件不随会话蒸发。
-- **todo 记录格式**：条目写清背景 / 现状 / 为什么需要处理 / 选项与建议 / 回退 / 证据或文件落点，多级标题组织、表格只做矩阵；只留一句话或一个编号的条目不收，做完的立即删除（完整要求见 `ainmm:ainmm-norms` 协作契约 §3.2）。
+- **todo 记录格式**：按 `ainmm:ainmm-norms` 协作契约 §3.2 执行，不在此重复。
 
 ## 3. 沉淀判据（agent 自判，宁缺毋滥）
 
@@ -122,7 +122,7 @@ user-invocable: false
 | outdated | 不落盘——提示跑 `/ainmm:update` | 对账走 update 提议-确认 |
 | 操作型（重复多步流程） | memory（type: project，记步骤清单 + 出现计数） | 步骤 + 计数，≥3 次升维固化（下） |
 
-> **本地化注记**：memory 落点条目是**本地个人工作记忆**（`.gitignore` 排除 `.claude/memory/` 与 `MEMORY.md`，不进 git、不团队共享）；correction/refuted 中含**团队级判例/约定**的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs——分流判据见 `ainmm:ainmm-norms` 的 references/memory-convention.md），否则换机器即丢。
+> **落点纪律**：correction/refuted 中含**团队级判例/约定**的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢；分流判据见 `ainmm:ainmm-norms` 的 references/memory-convention.md，不在本 skill 重复。
 
 **两型升维（固化纪律）**——同类沉淀第 **3** 次出现才固化，**一次不固化，稳定才固化**（从大量轨迹提取出稳定模式，才沉淀为经验实体）：
 
