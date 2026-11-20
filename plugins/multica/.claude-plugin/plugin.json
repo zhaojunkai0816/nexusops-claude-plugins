@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "multica",
+  "version": "0.1.0",
+  "description": "Multica 平台双 skill：平台操作契约 + 按用户需求采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位与续跑、集成踩坑）",
+  "dependencies": [
+    "guardian"
+  ],
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

@@ -44,6 +44,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
 | --- | --- | --- | --- |
 | **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local.yaml` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
+| **multica** | `command -v multica`；水位阈值读取另需 `command -v nexusops-rules` | `brew install multica-ai/tap/multica`；或 `curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh \| bash` | `multica setup` 连接 Cloud；`multica setup self-host` 连接自托管。凭据由 CLI 管理，不进仓库；`nexusops-rules` 缺失时 guardian 水位回落默认 `warn` |
 | **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
 | **antd** | `command -v antd` | `npm install -g @ant-design/cli`（Node ≥ 20） | 无 |
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
