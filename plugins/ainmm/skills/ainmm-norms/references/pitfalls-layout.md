@@ -26,7 +26,7 @@
 
 1. **头部一句话**：说明完整陷阱清单在 `.claude/pitfalls/<stack>-pitfalls.md`，编码/审查涉该栈时**主动读**对应文件。
 2. **每栈 3-5 条最致命红线**：从该栈完整清单挑「不知道就会写错 + 最常踩」的几条（不是全集）。`❌ 错误 → ✅ 正确 → 为什么` 三行结构。
-3. **commit/协作/workflow 通用红线**：同样挑高频几条。
+3. **commit/workflow 通用红线**：同样挑高频几条；**协作流程偏航归 `collaboration-contract.md`，不在此重复**（两个 rules 文件都自动加载）。
 4. **索引段**：列出 `.claude/pitfalls/` 下各文件 + 一句话内容。
 
 模板：
@@ -47,14 +47,14 @@
 ## 前端红线（React/antd/Tailwind）
 （…同上…）
 
-## 通用红线（commit/协作/workflow）
-（…同上…）
+## 通用红线（commit/workflow）
+（…同上…；协作流程偏航不重复，见 collaboration-contract.md）
 
 ## 完整清单索引（按需读）
 - [`.claude/pitfalls/java-pitfalls.md`](../pitfalls/java-pitfalls.md) —— Java/Spring Boot/MyBatis-Plus 完整陷阱
 - [`.claude/pitfalls/react-pitfalls.md`](../pitfalls/react-pitfalls.md) —— React/antd/Tailwind 完整陷阱
 - [`.claude/pitfalls/pytest-pitfalls.md`](../pitfalls/pytest-pitfalls.md) —— pytest 完整陷阱
-- [`.claude/pitfalls/general-pitfalls.md`](../pitfalls/general-pitfalls.md) —— commit/协作/workflow 完整陷阱
+- [`.claude/pitfalls/general-pitfalls.md`](../pitfalls/general-pitfalls.md) —— commit/workflow 完整陷阱（协作偏航见 collaboration-contract.md）
 ```
 
 ### 第 2 层 · `.claude/pitfalls/<stack>-pitfalls.md`

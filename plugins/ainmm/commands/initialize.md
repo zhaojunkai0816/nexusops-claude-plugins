@@ -134,7 +134,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **机器私有信息**：AGENTS.md 任何段（本地开发命令、仓外参考仓引用等）涉本机绝对路径 → 引用 `project.local.yaml` 的 KEY（2.7 已生成），禁写实际值。
 - **占位符原则**：扫到的填实，扫不到的保留 `<按项目实际填>` 占位符，**不臆造**。
 - **信息分级**：「AI 不知道就会写错」的放 AGENTS.md；「只是写不够好」的放 docs/ 链接。
-- **禁止事项**：若项目已有 `.claude/rules/known-bad-patterns.md`（红线精选）或 `.claude/pitfalls/`（完整清单），**仅扫其存在性 + Read 提炼 rules 版前几条高频红线句**进 AGENTS.md「禁止事项」（只放提炼后的红线句，不复制全文、不改原文件、不读其规则内容作为通用知识——通用知识在 `ainmm:ainmm-norms` skill 里）。
+- **禁止事项（只写项目特有红线）**：通用红线归 `.claude/rules/`（自动加载；commit / workflow 在 `known-bad-patterns.md`，协作偏航在 `collaboration-contract.md`），AGENTS.md 只写一行指针 + 项目特有红线（如禁某库/某写法），**不把 rules 里的红线条目复述进 AGENTS.md**（两处都自动加载 = 同一条过两次上下文）。已有这些 rules 文件时只确认指针在位，不抄条目。
 
 **--force 判定**：若用户传 `--force` → 覆盖已有 AGENTS.md；否则已有 AGENTS.md 则跳过、只补缺失项（docs/ 骨架/MEMORY.md/机制 rules）。
 
@@ -177,22 +177,19 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 5.5 红线精选与完整陷阱清单
 
-- **`.claude/rules/known-bad-patterns.md`（红线精选 + 索引，控制在 ~100 行内）**：本文件**会话自动加载**，只放「每栈 3-5 条最致命红线 + 指向完整清单的索引」，不放陷阱全集（全集占常驻上下文不划算）。结构：
-  - ① 一句话说明「完整陷阱清单在 `.claude/pitfalls/<stack>-pitfalls.md`，编码/审查涉该栈时主动读」。
-  - ② 按检测到的栈，每栈挑 3-5 条「不知道就会写错、且最常踩」的红线（从对应栈插件 pitfalls reference + 项目代码库提取，`❌ 错误 → ✅ 正确 → 为什么`）。
-  - ③ commit/协作/workflow 通用陷阱同样挑高频几条（来源 `ainmm:ainmm-norms` 的 `references/general.md`）。
-  - 项目专属红线前与用户确认（不臆造）。**三层结构约定详见 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md。**
-- **`.claude/pitfalls/<stack>-pitfalls.md`（完整陷阱清单，按需读，不自动加载）**：放`.claude/` 根下（**不放 `rules/`**——rules/ 全量自动加载，放那就失去瘦身意义）。
-  - 按检测到的技术栈，每栈一个文件（`java-pitfalls.md` / `python-pitfalls.md` / `react-pitfalls.md` / `vue-pitfalls.md` / `pytest-pitfalls.md` / `general-pitfalls.md`），内容是该栈**完整**陷阱清单。
-  - 骨架：以对应栈插件 pitfalls reference（`java:java-coding-style` / `python:python-coding-method` 的 `references/python-pitfalls.md` / `react:react-coding-method` / `vue:vue-coding-method` / `autotest:pytest-api-autotest` 的 `references/*-pitfalls.md`）+ `ainmm:ainmm-norms` 的 `references/general.md` 为通用骨架。
-  - 再**探索项目代码库发现项目专属陷阱**（Grep 项目真实的类/包/约定/踩坑，如项目特有分层依赖约束、专属工具类、已知债）填实。`❌ 错误 → ✅ 正确 → 为什么` 结构。
-  - **新增项目专属陷阱前与用户确认**。检测不到的栈不生成对应文件（不硬凑）。rules/known-bad-patterns.md 的索引指向这些文件。
+结构约定（三层落点、体量上限、P0/P1/P2 分级、骨架来源）在 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md，**不在此重复**；本步只执行：
+
+- **`.claude/rules/known-bad-patterns.md`（红线精选 + 索引，~100 行内）**：
+  - 按检测到的栈，每栈挑 3-5 条「不知道就会写错、且最常踩」的红线（`❌ 错误 → ✅ 正确 → 为什么`），骨架取对应栈插件 pitfalls reference + 项目代码库。
+  - 通用红线只取 commit / workflow（来源 `ainmm:ainmm-norms` 的 `references/general.md`）；**协作流程偏航归 `collaboration-contract.md`，不在此重复**。
+  - 项目专属红线前与用户确认（不臆造）；**不复述 AGENTS.md 的禁止事项**（AGENTS.md 只留项目特有红线 + 本文件指针）。
+- **`.claude/pitfalls/<stack>-pitfalls.md`（完整陷阱清单，按需读）**：
+  - 按检测到的技术栈每栈一个文件；骨架 = 对应栈插件 pitfalls reference + `general.md`。
+  - 再**探索项目代码库发现项目专属陷阱**（Grep 项目真实的类/包/约定/踩坑）填实，新增前与用户确认；检测不到的栈不生成（不硬凑）。
 
 ## 5.5 其余机制文件
 
-- **`collaboration-contract.md`**：纯方法论，不绑技术栈，以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底生成（可原样）。
-  - 内容：契约四件套 / 置信度路由 / 8 阶段 SOP——② 含学习沉淀注入、⑧ 含 Self-Improving 学习事件提取钩子，指向 `ainmm:ainmm-self-improving` skill。
-  - 偏航检测 + 委派型任务待确认点决策收账：子代理只报，主会话逐条定并记台账——有交付卡记 `.claude/delivery/<id>/DECISIONS.md`，无卡记 `.claude/specs/DECISIONS.md`。
+- **`collaboration-contract.md`**：以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底原样生成（纯方法论，不绑技术栈）。它是偏航检测与委派收账的**唯一载体**——`known-bad-patterns.md` 的通用红线段不重复这些条目（两个 rules 文件都自动加载）。
 - **`memory-convention.md`**：纯约定（项目内 `.claude/memory/` + 根 `MEMORY.md` 索引 + **gitignore 本地记忆 + 团队知识分流判据** + 任务收尾学习事件提取时机），直接生成。
 - **`.claude/rules/code-exploration.md` 不再生成**：repo_root 速查表实际值是机器私有绝对路径（真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git），原则/硬约束浓缩进 AGENTS.md「代码探索」段（步骤 3）——方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。存量该文件由 `/ainmm:update` 提议迁移。
 

@@ -2,6 +2,7 @@
 
 > initialize skill 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
 > 借鉴 AINMM 框架（ML1 已感知级）
+> **载体分工**：AGENTS.md 只写「AI 不知道就会写错」的事实与地图；机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，细节在 `docs/`——同一事实只留一处，其他载体写指针、不复述值（详见 `ainmm:ainmm-norms` SKILL.md「载体分工」）。
 
 ## AGENTS.md 骨架（~100-200 行，地图而非手册）
 
@@ -55,10 +56,10 @@
 
 ## 禁止事项（🚫 红线）
 
+> 只写本项目特有的红线；通用红线（commit / 协作 / workflow）在 `.claude/rules/`（自动加载），不在此重复。
+
 - <例：禁 hutool，字符串走 commons-lang3>
 - <例：禁手写防御性校验，用 base-validation 注解>
-- <例：commit 禁 AI 署名 trailer>
-- <例：提交最小化——只含本任务必需改动，禁夹带无关变更（顺手格式化/重命名/重构/无关文件）>
 
 ## 上下文保鲜（本文件与 docs/ 的维护纪律）
 
@@ -158,32 +159,30 @@
 ```markdown
 # Memory Index
 
-<!-- 本地个人工作记忆：本文件与 .claude/memory/ 均已 gitignore（不进 git、不团队共享、跨机器不同步） -->
-<!-- 团队级知识按 memory-convention 分流判据落归属载体（known-bad-patterns/pitfalls/docs），memory 只收个人工作态 -->
-<!-- 一条记忆一行，格式：- [标题](.claude/memory/<name>.md) — 钩子 -->
-<!-- 记忆正文存 .claude/memory/<name>.md（frontmatter: name/description/metadata.type） -->
-<!-- 存放与分流约定详见 .claude/rules/memory-convention.md（/ainmm:initialize 产） -->
+<!-- 本地个人工作记忆（本文件与 .claude/memory/ 均 gitignore）：一条一行，格式 - [标题](.claude/memory/<name>.md) — 钩子；存放与团队知识分流约定见 .claude/rules/memory-convention.md -->
 ```
 
 ## `project.local.yaml` 骨架（项目根，机器私有信息收口）
 
-`project.local.yaml` 是**每台机器不一样的私有信息**（仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 `KEY=value`，工具中立（Claude Code / ZCode / 脚本都能 `source`）；**本体 gitignore 不进仓**，入库模板 `project.example.yaml` 跟 repo 走。
+`project.local.yaml` 是**每台机器不一样的私有信息**（仓外参考仓/基座仓绝对路径、连接信息/凭据）的**唯一配置文件**：纯 YAML，顶层 `nexusops.env` 分节（`KEY: value`），由 `nexusops-rules` CLI 读取并深合并覆盖 `project.yaml`；shell 取值用 `nexusops-rules env` 输出 `KEY=value` 供 `eval`（bash hook 不解析 YAML）。**本体 gitignore 不进仓**，入库模板 `project.example.yaml` 跟 repo 走。
 
 生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时**一律引用 KEY，禁写实际值**——KEY 用语义化大写名，**不加组织/品牌前缀**（`project.local.yaml` 是项目级单文件，不存在跨项目键名冲突）；按服务/组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。
 
 `project.example.yaml`（入库模板）：
 
-```bash
+```yaml
 # project.example.yaml —— project.local.yaml 的入库模板（复制为 project.local.yaml 后按本机实情填写）
 # 机器私有信息不进仓；文档/脚本/agent 一律引用 KEY，禁止在入库文档里写绝对路径或真实凭据。
-#REPO_<仓库名大写>=/path/to/sibling-repo
-#MYSQL_HOST=127.0.0.1
-#MYSQL_PORT=3306
-#MYSQL_USER=<账号>
-#MYSQL_PASSWORD=<密码>
+nexusops:
+  env:
+    REPO_<仓库名大写>: ""
+    MYSQL_HOST: ""
+    MYSQL_PORT: "3306"
+    MYSQL_USER: ""
+    MYSQL_PASSWORD: ""
 ```
 
-> `project.local.yaml` 本体按实情填实，不进 git（项目 `.gitignore` 补 `project.local.yaml` 或 `*.local`）。已存在则只补缺失 KEY，不覆盖；不依赖 Claude Code/ZCode 的 settings 注入。
+> `project.local.yaml` 本体按实情填实，不进 git（项目 `.gitignore` 补 `project.local.yaml`）。已存在则只补缺失 KEY，不覆盖；不依赖 Claude Code/ZCode 的 settings 注入。
 
 ## PREREQUISITES.md 骨架（项目根，环境预装清单）
 

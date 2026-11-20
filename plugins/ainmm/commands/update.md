@@ -87,7 +87,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - 扫 `.claude/rules/*.md`（无该目录则跳过该类）。
 - **过时检测**：判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。疑似过时项标出让用户确认移除。
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
-- **重复检测**：发现 rules 内有条目重复/语义重叠，标出让用户确认合并。
+- **重复检测**：发现 rules 内条目重复/语义重叠，或 rules 与 AGENTS.md/docs 的同一条规范事实双写 → 按载体分工（`ainmm:ainmm-norms` SKILL.md「载体分工」）标出并提议去重：只留唯一载体，其余改指针。
 - **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `ainmm:ainmm-versioning` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-rules version plan`（发版推导）。
@@ -186,7 +186,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 - 技术栈/版本（pom.xml/package.json 等）是否与 AGENTS.md 写的一致 → 不一致即漂移。
 - 目录结构是否与当前代码现状一致（Grep/Read 核对）。
 - **monorepo 模块清单对账**：「仓库布局」表行 ↔ 实际模块目录——新模块目录未入表 → 补行（机械同步可自动修）；表列模块已删 → 提议清行（用户确认）；新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 initialize；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量）。
-- 「禁止事项」段是否仍对得上 `.claude/rules/known-bad-patterns.md`（红线精选）与 `.claude/pitfalls/`（完整清单）（若有）。
+- **禁止事项载体去重**：AGENTS.md「禁止事项」只应留项目特有红线 + 一行指向 `.claude/rules/` 的指针（commit / workflow 在 `known-bad-patterns.md`，协作偏航在 `collaboration-contract.md`）；发现这些通用红线在 AGENTS.md 重复 → 提议删副本，只留一处。不做「两边对得上」式同步——两处都自动加载，双写就是双份上下文。
+- **载体重复对账**：同一规范事实（版本号/命令/约束）同时出现在 AGENTS.md 与 rules/docs → 按载体分工去重（AGENTS.md 管事实与地图，rules 管机制约束，docs 管细节；只留一处，其他改指针）。判据：删掉其中一处后仍能通过指针到达 → 那处就是重复。
 - **修正**：用扫到的当前现状修正 AGENTS.md 过时段落，保持"地图而非手册"体量（~100-200 行）。
 - **AGENTS.md 墓碑句**：描述已删/已迁机制的段落与注记（「已退役 / 已迁移 / 原 X」式）→ 删句改写为现状（判据与豁免同 docs 节「墓碑句清理」；模板条款见 `ainmm:ainmm-norms` 的 references/context-template.md「上下文保鲜」段）。
 
@@ -230,7 +231,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
 
 ## 1.13 路径漂移（跨 memory / docs / AGENTS.md）
 
-文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓外参考仓等机器私有信息 → 收口 `project.local.yaml`（KEY=value，gitignore；模板 `project.example.yaml`），正文改引 KEY。
+文档正文里引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径——换机器即死链）→ Grep 扫描并列清单，机械改写为**相对项目根**（可自动修，改前列清单）；仓外参考仓等机器私有信息 → 收口 `project.local.yaml`（`nexusops.env` 分节，gitignore；模板 `project.example.yaml`），正文改引 KEY。
 
 仓库外/环境专属路径不受限（`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、project.local.yaml 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——不入库文件或传参实情，本来就该绝对）。
 
@@ -272,7 +273,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
     - story ID / 裸编号 / ADR 短号 → 按第十二节列渐进迁移清单（**文件名承载 ID**——`story-<域>-<NNN>` 如 `story-todo-001`：改名为语义简短标识，frontmatter `id:` 不变，同步索引与正文链接，代码注释里的文档路径引用改指稳定 ID）。
     - `.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入对应交付卡 `DECISIONS.md` 或 `.claude/specs/DECISIONS.md`；`.claude/specs/decisions.md` 改名 `.claude/specs/DECISIONS.md`；`decisions/` 误放 → 载体分流迁移。
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。
-- **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」。
+- **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」；与 rules/docs 重复的规范事实改为指针，只留一处。
 - **claude**（确认后删）：CLAUDE.md 合并退役——独有通用内容并入 AGENTS.md、Claude Code 专属移 `.claude/rules/`，然后删文件。不新建、不保留任何形态。
 - **crg**（列清单 + 指引）：漂移项按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；逐仓增量修走 `/crg` 面板）；`.mcp.json` / example / 配置 yaml 的补改随强制迁移第 2/4 步落盘，其余确认后落盘。
 - **observation**（确认后执行）：旧版项目级观测 hooks 条目移除（双采会重复计数；改 settings.json 前确认）；全局台账归档只提示，不删历史。
@@ -308,7 +309,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite
   - **字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）。
   - **spec 决策 ID 对账已列清单**（缺 D 编号 / story spec 与基线双源定义 / 域内撞号 / 章节号或裸短号引用 / 引用悬空 / 搬移改号；spec 文头 layer/sources/domain 与决策表格式）。
   - 文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
-- [ ] agents：AGENTS.md 过时段已修正、与当前代码一致。
+- [ ] agents：AGENTS.md 过时段已修正、与当前代码一致；禁止事项只留项目特有红线 + rules 指针，跨载体重复杂条目已列为去重项。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
 - [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

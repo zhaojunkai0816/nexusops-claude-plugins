@@ -13,7 +13,7 @@ user-invocable: false
 执行任务四步契约：
 1. **前置断言**：复述目标 + 成功标准（可验证），不模糊。
 2. **置信度路由**：高 >90% 自动 / 中 60-90% 标记 / 低 30-60% 暂停问 / 极低 <30% 拒绝；越红线一律拒绝。
-3. **8 阶段 SOP**：目标→状态→上下文→分块→链路→校准→验证→回写。委派型任务另做待确认点决策收账（§3.1：子代理只报，主会话逐条定并记台账——有交付卡记 `.claude/delivery/<id>/DECISIONS.md`，无卡记 `.claude/specs/DECISIONS.md`）；未完成工作与技术债条目按 §3.2 记录（背景/现状/为什么/选项与建议/回退/证据齐全，多级标题不用表格，todo 只放未完成事项）。
+3. **8 阶段 SOP**：目标→状态→上下文→分块→链路→校准→验证→回写。委派型任务待确认点收账（§3.1）与待办/技术债记录格式（§3.2）见 [references/collaboration-contract.md](references/collaboration-contract.md)，不在此复制。
 4. **后置断言用证据**：用 Gate 证据，不用"我觉得对了"。
 
 **偏航信号**（触发即停，回归契约）：绕过标准 / 跳过产物 / 主观代客观 / 混淆阶段全局。
@@ -22,10 +22,8 @@ user-invocable: false
 
 ## Memory 存放（本地个人工作记忆）
 
-- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`——**两者 gitignore，本地个人工作记忆**（不跟 repo 走、不团队共享、跨机器不同步；个人工作态才进 memory）。
-- **团队级知识不进 memory**：先过知识库准入三判据（长期有效/代码表达不了/唯一真相源），命中即落归属载体（known-bad-patterns/pitfalls、docs ADR/domain/services…），memory 至多留 type: reference 指针——分流判据详见 [references/memory-convention.md](references/memory-convention.md)。
-- **唯一源——不写全局** `~/.claude/projects/...`（覆盖 harness 默认，收在项目目录内，同样只在本机）。
-- 机器私有信息（仓外参考仓绝对路径、工具绝对路径、连接信息/凭据）不进任何记忆/入库文档——收口 `project.local.yaml`（KEY + 入库模板 `project.example.yaml`），生成物一律引用 KEY。
+- 项目经验沉淀在**项目内** `.claude/memory/`，索引是根 `MEMORY.md`——两者 gitignore，本地个人工作记忆（不跟 repo 走、不团队共享、跨机器不同步）。
+- 团队级知识不进 memory，按知识库准入三判据落归属载体（rules/pitfalls/docs）；机器私有信息不进任何记忆/入库文档，收口 `project.local.yaml`。
 
 详细查 [references/memory-convention.md](references/memory-convention.md)。
 
@@ -35,17 +33,24 @@ user-invocable: false
 
 ## 代码探索（CRG 优先）
 
-结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。
+结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG 图谱再 Grep**（token 中位省 ~65x）；非代码文本仍 Grep。硬约束、判定表与降级链见 [references/code-exploration.md](references/code-exploration.md)，不在此复制。
 
-硬约束：
-- ① 任何 CRG MCP 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；项目侧速查真相源 = `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` + `project.local.yaml` 里 `REPO_<仓库名大写>` KEY）。
-- ② `get_minimal_context` 先行。
-- ③ `detail_level="minimal"` 默认。
-- ④ 图谱只含已提交改动（未提交先手动 update）。
+**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段；repo_root 实际值在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`（机器私有，不入 git）。**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，亦不在此复制。
 
-降级链：图谱不可用 → Grep/Read 干活 + 问用户是否接入，确认后 **agent 自理接入**（自装 CLI、配 `.mcp.json`+`.mcp.json.example`、register+build、装 hook）。
+## 载体分工（单一真相源，不重复）
 
-**项目侧不产 `.claude/rules/code-exploration.md`**——原则/硬约束浓缩进 AGENTS.md「代码探索」段，repo_root 实际值在 yaml 与 `project.local.yaml`（机器私有，不入 git）；判定表、降级细节、项目侧承载见 [references/code-exploration.md](references/code-exploration.md)；**CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill**，不在此复制。
+同一条事实只留一个载体；其他载体只写一行指针，不复述值。判据：删掉其中一处后仍能通过指针到达 → 那处就是重复，删。
+
+| 信息类型 | 唯一载体 | 其他载体只能写 |
+| --- | --- | --- |
+| 技术栈 / 版本 / 依赖 / 目录 / 起测命令 | `AGENTS.md` | 「见 AGENTS.md 某节」，不写值 |
+| 每任务都要守的机制约束（Gate / 契约 / memory / 红线） | `.claude/rules/*.md` | AGENTS.md 一行指针 |
+| 完整陷阱与判例 | `.claude/pitfalls/*.md` | rules 只留红线精选 + 索引 |
+| memory 条目（事实与索引） | `MEMORY.md` + `.claude/memory/` | rules 只写存放约定，不写条目 |
+| 详细知识 / 方法论 | `docs/` 或插件 skill | AGENTS.md / rules 只给入口 |
+
+- 两个自动加载载体（AGENTS.md 与 `.claude/rules/*.md`）之间的重复危害最大：同一条每会话过两次上下文。
+- 生成与对账都按此表判：`initialize` 不把 rules 红线条目抄进 AGENTS.md；`update` 发现双写提议删副本改指针，不做「两边对得上」式同步。
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
@@ -65,7 +70,7 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 
 **三层结构约定**（为什么 rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。
 
-**通用陷阱骨架在各栈插件**（`java:java-coding-style` / `react:react-coding-method` / `vue:vue-coding-method` / `autotest:pytest-api-autotest` 的 pitfalls reference）；通用协作陷阱（commit/协作/workflow）在 [references/general.md](references/general.md)。项目专属类/包名按实际栈替换。
+**通用陷阱骨架在各栈插件**（`java:java-coding-style` / `react:react-coding-method` / `vue:vue-coding-method` / `autotest:pytest-api-autotest` 的 pitfalls reference）；通用陷阱（commit / workflow）在 [references/general.md](references/general.md)，协作偏航指向 collaboration-contract。项目专属类/包名按实际栈替换。
 
 ## 规范红线
 

@@ -1,6 +1,6 @@
 # 通用 / 协作陷阱清单
 
-> 跨技术栈的公共陷阱（commit / 协作流程 / Claude Code workflow）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
+> 跨技术栈的公共陷阱（commit / Claude Code workflow；协作偏航指向 collaboration-contract）。每条 `❌ 错误 → ✅ 正确 → 为什么`。
 > 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
 
 ## commit
@@ -19,15 +19,7 @@
 
 ## 协作流程
 
-### 协作流程偏航（触发即停）
-
-详见 [collaboration-contract.md](collaboration-contract.md)。
-
-- ❌ 绕过「成功标准」直接谈总目标 → ✅ 每步给可验证标准（编译过 / 测试绿 / `code==0`）
-- ❌ 不读 rule / memory / 代码就改（如没看 known-bad-patterns 就写 `javax`）→ ✅ 先读相关约束
-- ❌「应该」「大概」「通常」替代证据 → ✅ 客观证据（Gate 跑过）
-- ❌「这块改完了」当「整个需求完成了」→ ✅ 所有单元 + 所有 Gate 都过
-- **为什么**：偏航 = 脱离契约，AI 产出不可预测。详见 D4 协作契约 rule。
+偏航检测与协作契约条目归 [collaboration-contract.md](collaboration-contract.md)（项目侧 `.claude/rules/collaboration-contract.md`，自动加载），本文件不重复——两处同时加载时同一条会过两次上下文。
 
 ## Claude Code workflow
 
