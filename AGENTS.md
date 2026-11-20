@@ -157,17 +157,19 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - **改动 push 后**：提醒用户重启 Claude Code 才生效。
 - **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。
 
-## 必须遵守的规则（详细版在 `.claude/rules/`，会话自动加载）
+## 必须遵守的规则（索引）
 
-- `.claude/rules/plugin-development.md`：仓库布局、插件形态、第三方开源 skill 收录（单独插件 + upstream.json + scripts/upstream.py 同步）、配置与凭据分离、hook 失败静默 exit 0、提交规范、红线。
-- `.claude/rules/plugin-config.md`：配置全部项目级、工具中立——我们自己的配置统一进仓库根 `project.yaml`（共享，入库）/ `project.local.yaml`（机器私有，gitignore）/ `project.example.yaml`（模板），顶层键 `nexusops` 分节，统一由 `nexusops-rules` CLI 解析（bash hook 不解析 YAML）。
-  - MCP `.mcp.json(.example)`（标准命令 `uvx`，不写绝对路径）与 CRG 等工具原生载体不纳入统一。
-  - 不建用户级自造配置、不依赖 `.claude/settings.local.json` / `.zcode` 注入；禁 frontmatter、禁凭据进 git。
-- `.claude/rules/artifact-locations.md`：产出物落点——报告统一 `.claude/reports/<插件>/`（整根 gitignore，不入库），项目日志统一 `.claude/logs/<来源>/`（复用 `hook-log.mjs`）；工作空间（`.claude/specs/`、`.claude/refactor/`、`.autotest-loop/`）与工具原生目录不搬。
-- `.claude/rules/known-bad-patterns.md`：写 skill/agent 的反模式**红线层**（一~十九，P0/P1 分级，常驻自动加载）。
-  - 要点：通用方法论 skill 自包含不读项目本地 rules、不硬编码具体项目业务名、description 带触发词且短/第三人称/正向触发在前、SKILL.md <500 行、hook 静默、同名 agent 靠命名空间区分不删、交付链用入口编排不用 workflow 脚本、目录组织跟随生态/框架约定（Vue views/ · React pages/）不硬推 features/。
-  - 完整反例 → 为什么错 → 正例判例在 `.claude/pitfalls/plugin-authoring-pitfalls.md`（按需读，编号一一对应）。
-- `.claude/rules/memory-and-decisions-hygiene.md`：记忆与决策保鲜——过时/无用直接删除不留 deprecated 挂置、删后同步根 MEMORY.md、docs/README.md 生成段跑 `docs index`、新裁定落 ADR（docs/decisions/）不只写记忆。
+> 硬约束在 `.claude/rules/`——Claude Code 会话自动加载全量，其他工具按本索引按需读。本段只做索引、不复述规则内容（复述会与 rules 漂移）。
+
+| 规则文件 | 管什么 |
+| --- | --- |
+| `.claude/rules/plugin-development.md` | 插件结构、形态选型、第三方收录、发布与提交硬约束 |
+| `.claude/rules/plugin-config.md` | 配置载体与解析责任（`project.yaml` / `project.local.yaml` / 示例模板） |
+| `.claude/rules/artifact-locations.md` | 报告、日志、工作空间与工具原生目录的落点 |
+| `.claude/rules/known-bad-patterns.md` | 插件编写反模式红线层；完整判例在 `.claude/pitfalls/plugin-authoring-pitfalls.md`（按需读） |
+| `.claude/rules/memory-and-decisions-hygiene.md` | 记忆与决策档案的保鲜与删除纪律 |
+
+Hook 专属反模式（H01–H25）在 `.claude/pitfalls/hooks-pitfalls.md`（按需读）。
 
 ## 代码访问
 
