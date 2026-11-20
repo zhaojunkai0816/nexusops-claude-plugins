@@ -62,13 +62,13 @@ color: blue
 - `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其 knowledge-methodology 结构化知识组织节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供 data-model 引用承载点）。
   - **产物形态与知识库准入**（spec 两层形态：story 交付设计 + feature 共享基线 / flows 触发与形态 / 待确认落工作空间不进 docs / 知识库准入三判据）对照 agile-docs-layout 各产出规约节。
   - 知识文档挂保鲜协议 frontmatter（`source_files` / `anchor_commit`，见 knowledge-methodology 文头元数据节；`confirmed` 日期由人工确认时补）；结构性断言带 `file:line`、结构类内容配 mermaid。
-  - 模块级非显然约束（禁令/兼容性/装配陷阱）归项目 `.claude/rules/` 或 ADR，不建模块文档目录。
+  - 模块级非显然约束（禁令/兼容性/装配陷阱）归项目 rules 或 ADR，不建模块文档目录。
 
 ## 加载纪律与项目机制
 
 **加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源。
+**不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 rules 为唯一运行时真相源。
 
 `/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
 
@@ -76,7 +76,7 @@ color: blue
 
 ## 工作流程
 
-1. **读 spec + 核对前置条件 + 状态恢复**：用户/主会话提供 spec（口述、文档路径或既有 spec 内容）；按「前置条件」核对，未过审如实标注。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。加载上述 skill 规则。
+1. **读 spec + 核对前置条件 + 状态恢复**：用户/主会话提供 spec（口述、文档路径或既有 spec 内容）；按「前置条件」核对，未过审如实标注。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。加载上述 skill 规则。
 2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱，再 Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动。
    - 图谱调用：`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
@@ -150,7 +150,7 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 - architecture:explore（出全局架构篇/架构视图时）——✅/未涉及，引用：共享门/全局架构篇路径
 - diagramming:diagram-format-selection（出图时）——✅/未涉及，引用：图格式选型/落盘条目
 - architecture:evolution-planner（新需求贴旧设计/需重设计判断时）——✅/未涉及，引用：从零参照/差距分析/候选路线条目
-- 项目 architecture/（若有）+ .claude/rules/ 机制文件——✅/缺失（已标待确认），引用：文档/条目名
+- 项目 architecture/（若有）+ 项目 rules 机制文件——✅/缺失（已标待确认），引用：文档/条目名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

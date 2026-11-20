@@ -27,7 +27,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | 入口 command（手动触发） | `/ainmm:clean` | 文档生命周期清理（GC）：按载体半衰期清理 decisions/topics/backlog/requirements/debt/memory/todo，默认 dry-run、`--apply` 分批确认；归位优先于删除。 |
 | 入口 command（手动触发） | `/ainmm:knowledge` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化/归位/按域补全 → 验收记分卡；确认态文档只给 diff。 |
 | 入口 command（手动触发） | `/ainmm:autotest` | 覆盖率与缺口驱动的补测编排：按栈采集覆盖率 → 缺口分层归因 → 调 autotest skill 落码 → Gate 验收；只编排，方法论在 autotest 插件。 |
-| 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；只提议不自动改。 |
+| 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻双写/规则路径/加载过程复述/记忆规则/正文日期/巨型单元格/摘要重复）；只提议不自动改。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-4、陷阱三层、代码探索、载体分工；initialize 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
@@ -159,7 +159,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）。
 
-报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
+报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 载体卫生扫描 `scripts/harness-hygiene.py`（常驻双写/规则路径/加载过程复述/记忆规则/正文日期/巨型单元格/摘要重复）+ 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
 
 ## 设计取舍
 
@@ -171,8 +171,8 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
   - 知识库装配**规范优先**：既有布局迁移进规范结构（不自造顶层目录、不改规范目录名），空确认仅 README 兜底；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
 - **initialize 探索填实，不复制空模板**：机制 rules 由 initialize 扫项目代码库提取真实技术栈/命令/陷阱填实（如检测 Spring Boot 3 → 写 javax→jakarta 陷阱；扫 pom.xml → 填真实 mvn 命令），扫不到才留 `<按项目实际填>` 占位符。不是留空模板让用户自己填。陷阱走三层：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），`.claude/pitfalls/<stack>-pitfalls.md` 放完整清单（按需读）。
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
-- **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 initialize 填实到项目 `.claude/rules/`，不在插件 reference 里。
-- **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，`.claude/rules/` 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
+- **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 initialize 填实到项目 rules，不在插件 reference 里。
+- **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，项目 rules 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
 - **观测插件级全局采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集两层（settings hook 快照 + mod 进程内补采，见上表），装到哪采到哪，数据聚合到 `~/.claude/observation/`（跨项目），`ainmm:ainmm-observation` 出维护视角报告（消费总览/死 skill/漏触发/过度触发 + token 成本，mod 事件优先快照兜底去重）。
   - 项目侧零产物（initialize 不再装 `.claude/observation/` 脚手架，旧版残留由 initialize/update 清理）。1.48.0 起两层记录：**聚合台账**（events.log，月分片归档，口径兼容历史报告）+ **全记录明细库**（detail-<YYYYMM>.jsonl，prompt 明文与完整工具输入——本地 700/600 不进任何 git，`AINMM_OBS_FULL=false` 退回纯聚合）；`AINMM_OBS_ENABLED=false` 可全局关。
   - 观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件；mod 补采层的选型评估见仓库 docs/topics/mod-opportunities.md §2②）。
@@ -194,18 +194,18 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
         ↓
 /ainmm:ainmm-guide(提升)  → 给补短板路径
         ↓
-需求开发工作流跑需求  → 各 agent 读 AGENTS.md/MEMORY + 项目 .claude/rules/ 拿项目特化（Gate 命令/陷阱/契约）+ 加载各栈 skill 拿通用方法论
+需求开发工作流跑需求  → 各 agent 加载项目上下文与 rules + 各栈 skill 拿方法论
         ↓
 /ainmm:autotest      → 覆盖率与缺口驱动补全自动化测试（三路缺口盘点 + 分层补测 + Gate 验收）
         ↓
 /ainmm:update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
-**关键区分**：执行 agent 读**上下文层**（AGENTS.md / MEMORY.md，存在则读、缺失跳过）**+ 规则层**（`.claude/rules/`，拿项目特化的 Gate 命令/陷阱/契约实例化）——ainmm initialize 已把 ainmm-norms 的方法论骨架填实到这里，**机制规则以项目版为唯一运行时真相源**。
+**关键区分**：执行 agent 加载项目上下文与 rules（initialize 已填实），**项目版规则是唯一运行时真相源**。
 
 agile-dev 角色 agent 不再加载 ainmm-norms skill 骨架，防双份真相源；**栈通用方法论**在 `java:*` / `autotest:*` 等各栈 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。
 
-`ainmm:ainmm-norms` skill 本体的定位 = initialize 的生成模板 + 主会话协作规范（Claude 相关时自动加载）。两层各司其职。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+`ainmm:ainmm-norms` skill 本体的定位 = initialize 的生成模板 + 主会话协作规范（Claude 相关时自动加载）。两层各司其职。详见 known-bad-patterns 反模式一例外条款。
 
 ## 评估输出示例
 

@@ -46,7 +46,7 @@ color: green
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与落码要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆设计/落码**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+**不凭记忆设计/落码**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
 `/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Gate4 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（双份加载 = 双份真相源）。
 
@@ -54,7 +54,7 @@ color: green
 
 ## 工作流程
 
-1. **读缺口清单 + 状态恢复**：调用方提供（覆盖率数据 / AC 缺口清单 / 需求说明与相关代码位置）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **读缺口清单 + 状态恢复**：调用方提供（覆盖率数据 / AC 缺口清单 / 需求说明与相关代码位置）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。
 2. **找可复用 AO/Service/Model**：优先查 code-review-graph 图谱：`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY。
    - CRG 工具是 deferred，先 ToolSearch 载入再调，deferred 未载入不算不可见；仅调用报错才回退 Grep 并在产出注明原因，不硬等。
@@ -94,7 +94,7 @@ color: green
 - autotest:playwright-ui-autotest / autotest:pytest-bdd（按需，涉及时）——✅/未涉及，引用：如 PO 四层 / web-first 断言 / BDD 适用边界
 - web:web-unit-test / autotest:pytest-unit-test / java:junit / python:python-testing（按需，涉及时）——✅/未涉及，引用：如组件单测与 E2E 分层判定 / unit_tests 放置与分层
 - product-design:product-design-method（按需）——✅/未涉及，引用：如判例四（客观报缺口）
-- 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
+- 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

@@ -34,7 +34,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite
 
 ## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
 
-汇总定稿前用 Skill 工具加载 `product-design:product-design-method`（产品视角需求文档产出 + 需求文档体系规约，MANDATORY——不凭记忆）；排优先级按需加载 `product-design:pm-prioritize`。跑在具体项目里时，另读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）。
+汇总定稿前用 Skill 工具加载 `product-design:product-design-method`（产品视角需求文档产出 + 需求文档体系规约，MANDATORY——不凭记忆）；排优先级按需加载 `product-design:pm-prioritize`。
 
 ## 参数
 

@@ -35,7 +35,7 @@ color: orange
 
 **性能影响评估（兜底编码任务必做）**：你兜底执行其他语言/脚本/配置类编码时，同样逐批过三问——放大效应（是否在请求/循环路径）、规模效应（数据量是否增长）、重复与远程成本（循环内 IO/重复计算）——结论三态写进产出（无/有已处理/待确认）。判定为「有」→ 有对应栈性能 skill 则加载，没有则按通用原则处理并标待确认，不默认无影响。
 
-**不凭记忆下结论**——以加载到的规则原文为准。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 `.claude/rules/` 为唯一运行时真相源。
+**不凭记忆下结论**——以加载到的规则原文为准。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 rules 为唯一运行时真相源。
 
 `/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（真实 Gate 命令）/ `known-bad-patterns.md`（红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 全清单）/ `collaboration-contract.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
 
@@ -54,7 +54,7 @@ color: orange
 
 ## 工作流程
 
-1. **接任务 + 状态恢复**：明确调用方要什么（结论 / 位置 / 执行结果）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **接任务 + 状态恢复**：明确调用方要什么（结论 / 位置 / 执行结果）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。
 2. **判断是否需要专职角色**：任务落在某专职角色边界内 → 如实指路该角色，不硬扛。
 3. **广搜取证**：按「搜索」纪律跨位置取证，记录证据出处（文件:行）。
 4. **归纳结论**：按「分析」纪律先宽后窄，形成可交付结论。
@@ -79,7 +79,7 @@ color: orange
 
 - 按需加载的专职方法论 skill ——✅/未涉及，引用：如 `java:java-api-design` 资源建模条目 / `python:python-coding-method` 分层落位条目
 - `product-design:product-design-method`（按需）——✅/未涉及，引用：如 requirements-lifecycle spec 规约
-- 项目 `.claude/rules/` 机制文件（verification-gates / known-bad-patterns / collaboration-contract）——✅/缺失（已标待确认），引用：文档/条目名
+- 项目 rules 机制文件（verification-gates / known-bad-patterns / collaboration-contract）——✅/缺失（已标待确认），引用：文档/条目名
 - 代码探索 CRG 优先——✅（关键查询：工具名 + repo_root）/ 未用（如实：调用报错——权限被拒 / 图谱未建 / 非结构性问题，走的 Grep）
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

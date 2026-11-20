@@ -56,7 +56,7 @@
 
 ## 禁止事项（🚫 红线）
 
-> 只写本项目特有的红线；通用红线（commit / 协作 / workflow）由项目规则自动加载，不在此重复。
+> 只写本项目特有的红线；通用红线（commit / 协作 / workflow）不在此重复。
 
 - <例：禁 hutool，字符串走 commons-lang3>
 - <例：禁手写防御性校验，用 base-validation 注解>

@@ -71,7 +71,7 @@ describe('UserProfile', () => {
 
 ## 六、与 Gate3 的衔接
 
-前端 Gate3（单测批次）跑**受影响用例**：`vitest related --run <改动文件>` 或指定测试文件（全量 `vitest run` 只在交付基线/CI）；红-绿证据与批次纪律按 `tdd:tdd-method`；命令形态与项目特化以项目真实 Gate 命令为准（项目规则自动加载，未定义按通用形态执行）。
+前端 Gate3（单测批次）跑**受影响用例**：`vitest related --run <改动文件>` 或指定测试文件（全量 `vitest run` 只在交付基线/CI）；红-绿证据与批次纪律按 `tdd:tdd-method`；命令形态与项目特化以项目真实 Gate 命令为准（未定义按通用形态执行）。
 
 ## 七、用例与需求追踪
 

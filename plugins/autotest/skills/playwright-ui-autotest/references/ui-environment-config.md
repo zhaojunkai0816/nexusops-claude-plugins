@@ -48,7 +48,7 @@ E2E_ENV=staging pnpm exec playwright test
 TEST_ENV=staging uv run pytest tests/ -m ui --base-url "$(web.base_url)"
 ```
 
-- 命令形态与项目特化以项目真实 Gate 记录为准（项目规则自动加载，未定义按通用形态执行）。
+- 命令形态与项目特化以项目真实 Gate 记录为准（未定义按通用形态执行）。
 - 多环境切换只换环境变量/配置文件，不改用例代码。
 
 ## 六、反例 / 正例

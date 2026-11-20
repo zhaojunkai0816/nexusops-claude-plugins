@@ -6,7 +6,7 @@
 
 > **Hook 专属反模式**（触发/性能/协议/注入/跨工具，H01–H25）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)（不自动加载）——写/改 hook 前按需 Read。
 
-> **条目编号一~二十三稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
+> **条目编号稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
 
 ## 一、通用方法论 skill 自包含（P0）
 
@@ -133,6 +133,17 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - 配置项/命令只在「用户可执行的修复」处出现，写成动作句（「在 project.local.yaml 把上限调大」）；`additionalContext` 可保留模型执行所需的命令与变量，但要先给人话结论、去掉装饰性档位。
 - 报告先写 3–5 行人话摘要（结论 + 最高风险 + 下一步），表格、规则 ID、证据路径放后半段；翻译只换语言层，不改判定、不隐藏失败。
 - 规范正文：[`docs/topics/user-facing-text.md`](../../docs/topics/user-facing-text.md)；机检：`repo-user-facing-copy`（WARN，启发式：字符串字面量提取）；完整判例见 pitfalls 二十四。
+
+## 二十五、上下文载体卫生（P0/P1）
+
+同一规范事实只留一个载体：AGENTS.md（事实/地图）↔ rules（机制约束）↔ pitfalls（完整判例）↔ docs（细节）；SKILL.md ↔ references；README ↔ command/skill description——重复即双份常驻成本。
+
+- **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
+- **规则路径噪音（P1）**：rules 自动加载，不再写「以 `.claude/rules/xxx.md` 为准 / 存在则读」；项目规则优先一句话即可。
+- **不描述加载过程（P1）**：文档/skill 只写「加载项目 rules / 上下文」一句带过，不展开读哪些文件、存在则读、怎么读——加载是 harness 的事。
+- **记忆不单独建 rule（P1）**：memory 本地不入库，AGENTS.md 三行说清放哪与团队知识分流即可；不生成 memory-convention rule。
+- **正文不写变更史日期（P1）**：日期归 git；ADR/debt 文件名 ID、外部出处、格式示例除外。
+- **表格只做索引（P1）**：单元格超过一句 / README 明细堆表格 → 下沉小节或 reference；机检：`/ainmm:eval` 的 `scripts/harness-hygiene.py`（常驻双写/规则路径/记忆规则/正文日期/巨型单元格/摘要重复）。
 
 ---
 

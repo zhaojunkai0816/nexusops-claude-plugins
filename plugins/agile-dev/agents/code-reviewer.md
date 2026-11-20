@@ -66,12 +66,12 @@ memory: project
 - code-review-graph 的 detect_changes（风险打分）/ get_review_context（审查上下文）/ get_impact_radius（爆炸半径）优先用主会话投喂的；未投喂自己调：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产；知悉图谱只含已提交改动。
   - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep/Glob/Read 自查并在产出注明原因。
-- 机制规则（踩坑对照 / Gate2）以项目 `.claude/rules/` 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `known-bad-patterns.md`（项目红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时逐条对照）与 `verification-gates.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
+- 机制规则（踩坑对照 / Gate2）以项目 rules 为唯一运行时真相源：`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `known-bad-patterns.md`（项目红线精选，索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时逐条对照）与 `verification-gates.md`——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
 - 存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
-1. **读审查对象 + 状态恢复**：用户/主会话提供审查对象（改动文件、diff、分支、PR；可附 spec/方案作为参照）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/` + 项目根 `REVIEW.md`（code owner 审查指引：区域重点/跳过路径/nit 上限；存在则读、缺失跳过）。
+1. **读审查对象 + 状态恢复**：用户/主会话提供审查对象（改动文件、diff、分支、PR；可附 spec/方案作为参照）。状态恢复——加载项目上下文与 rules + 项目根 `REVIEW.md`（code owner 审查指引：区域重点/跳过路径/nit 上限；存在则读、缺失跳过）。
 2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。三库必需（探测命令见 `autotest:quality-metrics` 第一节），跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。
 3. **多角色审查**：研发视角（含测试质量、修 bug 根因追问）/ SRE 视角。
 4. **每个问题带证据**：文件:行 + 违规 + 为什么 + 改法。
@@ -106,7 +106,7 @@ memory: project
 - web:web-unit-test（按需，diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
 - field-contract-consistency（按需，diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目
 - autotest:quality-metrics（三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
-- 项目 .claude/rules/ 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
+- 项目 rules 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

@@ -17,7 +17,7 @@ color: green
 - **数据落地**：SQLAlchemy 2.0 typed 模型 + session/事务边界 + Alembic 迁移
 - **异步正确性**：async 路径无同步阻塞、外部调用带 timeout、并发编排与取消处理
 - **可观测**：日志门面 + trace_id + 脱敏，不 print、不泄漏敏感数据
-- **每批跑 Python Gate**：Gate1 ruff + mypy / Gate2 风险打分 / Gate3 pytest，条件 Gate（迁移/依赖/分层）。**命令以项目真实 Gate 命令为准**（项目规则自动加载），基线固定 `uv run ...`。**工具链强制 uv + ruff**：遇 poetry/pip/black/isort/flake8 项目，按迁移要求切到 uv + ruff（迁移期可临时 `poetry run ...`，但列为阻塞项，不得作为终态）。
+- **每批跑 Python Gate**：Gate1 ruff + mypy / Gate2 风险打分 / Gate3 pytest，条件 Gate（迁移/依赖/分层）。**命令以项目真实 Gate 命令为准**，基线固定 `uv run ...`。**工具链强制 uv + ruff**：遇 poetry/pip/black/isort/flake8 项目，按迁移要求切到 uv + ruff（迁移期可临时 `poetry run ...`，但列为阻塞项，不得作为终态）。
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `debt-<域>-<3位序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）
@@ -51,7 +51,7 @@ color: green
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
 `/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Python Gate 真实命令）与 `known-bad-patterns.md`（后端红线精选，索引指向 `.claude/pitfalls/python-pitfalls.md` 完整清单）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
 
@@ -59,7 +59,7 @@ color: green
 
 ## 工作流程
 
-1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；确认 `pyproject.toml` 的 Python 版本/框架/依赖管理（uv/poetry）、`alembic.ini`、既有分层目录与命名；找现有实现/调用关系先查 code-review-graph 图谱（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`；CRG 工具是 deferred，先 ToolSearch 载入再调；仅调用报错才回退 Grep 并注明原因）。
 3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（业务规则/状态流转）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
    - Gate1：`uv run ruff format --check . && uv run ruff check . && uv run mypy src`。
@@ -100,7 +100,7 @@ color: green
 - python:python-testing（测试批次）——✅/未涉及，引用：如 fixture 分层 / 负向用例条目
 - python:python-observability（可观测改动）——✅/未涉及，引用：如 trace_id / 脱敏条目
 - tdd:tdd-method（写测试批次）——✅/未涉及，引用：分层 test-first 纪律
-- 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
+- 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

@@ -928,6 +928,59 @@ where=guardian
 
 一句话：**把这段文本给一个没读过插件源码的同事看，他能否在 10 秒内说出「发生了什么、我该做什么」？** 不能 → 改成结果语言。
 
+## 二十五、上下文载体卫生（双写 / 路径噪音 / 记忆规则 / 日期）
+
+### 反例一：AGENTS.md 与 rules 双写
+
+- ❌ AGENTS.md「禁止事项」写「commit 禁 AI 署名」，`.claude/rules/known-bad-patterns.md` 再写一遍；两处都自动加载。
+- ❌ 技术栈/版本在 AGENTS.md 写一遍，规则文件又写「Vue 2.6.14，见 AGENTS.md」——值 + 指针双份。
+- ✅ 每条事实只留一个载体：通用红线归 rules，AGENTS.md 只写项目特有红线 + 一行指针；版本事实只写 AGENTS.md，规则文件不重复值。
+
+### 反例二：给自动加载规则写路径
+
+- ❌「以 `.claude/rules/verification-gates.md` 与各栈 Gate reference 为准（存在则读）」——rules 已自动加载，路径与「读」都是噪音。
+- ❌「执行前读项目 `.claude/rules/` 拿项目特化」——主会话已加载，重复指令只增加 token。
+- ❌ 在 README/agent 里长篇写「执行 agent 读 AGENTS.md/MEMORY + 项目 rules 拿项目特化」——一句「加载项目 rules」带过，加载细节是 harness 的事。
+- ✅「项目真实 Gate 命令优先（项目规则自动加载，未定义按通用形态）」；只有非自动加载载体（`.claude/pitfalls/`、`docs/`）才写路径。
+
+### 反例三：为本地记忆单独建 rule
+
+- ❌ 生成 `.claude/rules/memory-convention.md`：记忆本地 gitignore、不团队共享，却占一条常驻规则。
+- ✅ AGENTS.md「记忆」段三行：放哪（`MEMORY.md` + `.claude/memory/`）、团队知识往哪分流（docs/rules/pitfalls）、过时即删。
+
+### 反例四：正文写变更史日期
+
+- ❌「2026-11-05 起 dev 入口退役并入」——git 已有提交时间，living 文档只写现状。
+- ✅「技术链入口在 director」；变更史留在 git / ADR / docs 状态段。
+- 边界：`adr-YYYYMMDD-*.md`、`debt-YYYYMMDD-*` 是 ID 不是变更史；外部文章出处日期、ISO-8601/SQL 格式示例保留。
+
+### 反例五：README / 表格堆明细
+
+- ❌ 一个表格单元格塞 1000 字实现细节，整行无法扫读。
+- ✅ 表格只做索引（一句话 + 链接），明细下沉小节或 `references/`。
+
+### 为什么错
+
+常驻内容（AGENTS.md / rules / MEMORY.md 索引）每会话都进上下文：双写让同一条过两次；路径复述与变更史日期是模型不需要的噪音；记忆规则把个人态抬成团队制度，增加维护面。表格巨型单元格让索引失去扫读价值，明细也难以定位。
+
+### 正例
+
+- 写前先问：这条事实的唯一载体是谁？其他载体只留指针。
+- rules 是机制约束，AGENTS.md 是事实与地图，pitfalls 是按需完整判例，docs 是细节；`SKILL.md` 只留触发与主干，条件细节进 `references/`。
+- 日期只出现在 ID、外部出处与格式示例里。
+
+### 边界
+
+- 子代理上下文不保证自动加载项目规则：agile-dev 角色 agent 的「状态恢复读 `.claude/rules/`」是功能指令，不算路径噪音。
+- `.claude/pitfalls/` 与 `docs/` 不自动加载，指向它们的路径必须保留。
+- 「写入目标」路径（initialize 生成到哪个文件）是操作事实，保留；删的是「读取/为准」路径。
+
+### 判据
+
+一句话：**删掉这句话/这条路径/这个日期后，读者仍能通过指针到达同一事实 → 它就是重复或噪音，删。**
+
+机检：`plugins/ainmm/scripts/harness-hygiene.py`（`/ainmm:eval` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
+
 ---
 
 > 红线层（会话常驻，只放判定句 + 索引）：[`.claude/rules/known-bad-patterns.md`](../rules/known-bad-patterns.md)。

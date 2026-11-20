@@ -100,7 +100,7 @@ omitClaudeMd: true
 
 **加载纪律（防凭记忆审）**：①对应模式的核心 skill 已装未加载不开始；②加载即留痕——评审定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"我觉得不好看"；③skill 未装 → 规范自查如实标「未装，按通用规范评审」，不静默冒充已加载。
 
-**不凭记忆审**——跑在具体项目里时，读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）。
+**不凭记忆审**——跑在具体项目里时，加载项目上下文与 rules（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）。
 
 **视觉模式先读项目根 `design-tokens.json` + `DESIGN.md`**（存在则读）：
 
@@ -112,7 +112,7 @@ agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 ski
 
 ## 工作流程
 
-1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别），并索要「交互面清单 + 全部瞬态浮层截图/规格」；缺料如实标未覆盖、不硬审。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
+1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别），并索要「交互面清单 + 全部瞬态浮层截图/规格」；缺料如实标未覆盖、不硬审。状态恢复——加载项目上下文（存在则读、缺失跳过）。
 2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱，Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
    - 图谱调用：`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。

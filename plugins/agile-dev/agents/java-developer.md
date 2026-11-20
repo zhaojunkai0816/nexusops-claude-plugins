@@ -56,7 +56,7 @@ color: green
 
 **加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+**不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
 `/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实到项目 `verification-gates.md`（Gate1-3 真实命令）与 `known-bad-patterns.md`（后端红线精选，索引指向 `.claude/pitfalls/java-pitfalls.md` 完整清单，涉后端时读）——**不再加载 ainmm-norms skill 骨架**（防双份真相源）。
 
@@ -64,7 +64,7 @@ color: green
 
 ## 工作流程
 
-1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **读方案 + 状态恢复**：用户/主会话提供架构方案（哪些模块/接口改）+ API 契约 + 数据模型。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。
 2. **摸现状**：Bash 跑 `git log --oneline -10` + `git diff --stat` 看当前分支已改了什么（避免冲突）；找现有实现/调用关系先查 code-review-graph 图谱，Grep 确认项目 DDD 分层约定/ORM/基类。
    - 图谱调用：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
@@ -107,7 +107,7 @@ color: green
 - java:java-error-handling（错误码/异常批次）——✅/未涉及，引用：如码表按限界上下文拆枚举 / 共享码表注释边界 / 内部技术分诊码不入表 条目
 - tdd:tdd-method（写测试批次）——✅/未涉及，引用：分层 test-first 纪律
 - devops:docker（涉容器资产批次）——✅/未涉及，引用：如镜像源与版本纪律条目
-- 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
+- 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

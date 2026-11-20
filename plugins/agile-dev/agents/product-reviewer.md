@@ -89,12 +89,12 @@ omitClaudeMd: true
 
 **加载纪律（防凭记忆审）**：①未加载不开始；②加载即留痕——每条违规判定要能指出依据出处（skill 名 + 判例/条目名），不允许无出处的"我觉得不合规范"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆审**——以这些 skill 的规则原文为准。跑在具体项目里时，另读项目 `.claude/rules/`（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化；项目本地若存在同领域方法论 skill（如 `.claude/skills/requirements-writing/`），读取并与本插件 skill 对照，**取两者更严者**，差异在规范自查列明、缺失项不降档。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆审**——以这些 skill 的规则原文为准。跑在具体项目里时，另加载项目 rules（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化；项目本地若存在同领域方法论 skill（如 `.claude/skills/requirements-writing/`），读取并与本插件 skill 对照，**取两者更严者**，差异在规范自查列明、缺失项不降档。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
-1. **读需求文档 + 状态恢复**：用户/主会话提供需求文档（内容、路径或草稿）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method`。读项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **读需求文档 + 状态恢复**：用户/主会话提供需求文档（内容、路径或草稿）。状态恢复——加载项目上下文（存在则读、缺失跳过）。
+2. **加载 skill 规则**：调 Skill 工具加载 `product-design:product-design-method`。加载项目 rules（存在则读、缺失跳过）。
 3. **按评审对象定深度**：完整新需求全量深评 / 增量聚焦改动面 / 返工重审只核问题点 + 抽查。
 4. **两层评审**：质量五维逐条核 + 规范质检（含三层结构）对照 cases-e2e 判例逐条核（产品视角看判例一、AC/R 粒度与分工看判例五、story/feature 粒度与边界看判例六）；含输入 / 数据写入 / 状态流转的 story 逐行核字段约束表（单维度 / 值 / 理由 / 越界承接 / 与 AC 无矛盾）；每条 R 试构造「A 失败而 B 成立」的输入验原子性。
 5. **评分 + 判定**：按数值纪律算综合评分；按判定规则（非分数）定 PASS / CONDITIONAL_PASS / FAIL。
@@ -120,7 +120,7 @@ omitClaudeMd: true
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - product-design:product-design-method（cases-e2e）——✅，引用：判例编号
-- 项目 .claude/rules/（若有）——✅/缺失，引用：条目名
+- 项目 rules（若有）——✅/缺失，引用：条目名
 - 项目本地同领域方法论 skill（若有）——✅/缺失/无此 skill，引用：文件名 + 取严差异（如字段约束表 / 粒度判据）
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。

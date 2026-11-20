@@ -50,7 +50,7 @@ color: green
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——测试设计与 Gate4/Gate5/Gate6 判定要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
-**不凭记忆设计**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源。
+**不凭记忆设计**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
 `/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Gate4/Gate5/Gate6 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（双份加载 = 双份真相源）。
 
@@ -58,7 +58,7 @@ color: green
 
 ## 工作流程
 
-1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；**模式由调用方明示**——设计模式 / 验收模式 / 覆盖核对）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）；验收模式先读 `.claude/specs/<specId>/test-design.md` 作为核验基准。
+1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；**模式由调用方明示**——设计模式 / 验收模式 / 覆盖核对）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）；验收模式先读 `.claude/specs/<specId>/test-design.md` 作为核验基准。
 2. **找既有测试与结构**：优先查 code-review-graph 图谱：`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
@@ -119,7 +119,7 @@ color: green
 - ui-case-design.md（设计模式）——✅/未涉及，引用：如视觉 AC 映射 / 交互面清单 / 字段三方对账条目
 - field-contract-consistency（涉字段校验时）——✅/未涉及，引用：如三方对账判定、UI 负向与 API 负向成对
 - performance:performance-testing + 栈专项（含性能目标时）——✅/未涉及，引用：如场景分层 / 阈值门条目
-- 项目 .claude/rules/ 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
+- 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

@@ -70,7 +70,26 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eva
 
 `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/eval-report.py`。
 
-- **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：四根信号交叉——成本超线（每会话常驻字节居成本榜头部）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
+- **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：五根信号交叉——成本超线（每会话常驻字节居成本榜头部）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄、**载体卫生**（4.5 扫描）。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
+
+## 4.5 载体卫生扫描（确定性，必跑）
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> [--format json]
+```
+
+命中类型与读法：
+
+- `always-loaded-duplicate`：同一行在 AGENTS.md 与 rules（或两个 rules）重复——纯常驻成本，按载体分工删一处改指针。
+- `rule-path-noise`：对自动加载规则写「以 `.claude/rules/...` 为准 / 存在则读」——删路径，保留「项目规则优先」一句。
+- `auto-load-restatement`：对「规则自动加载」本身的复述（「项目规则已自动加载」等）——整句删掉，规则已在上下文里。
+- `load-process-narration`：长篇描述「读 AGENTS.md/MEMORY + rules」的加载过程——一句「加载项目 rules」带过，加载是 harness 的事。
+- `memory-rule`：`.claude/rules` 有记忆专用文件——本地记忆压到 AGENTS.md 三行后提议删文件。
+- `prose-date`：正文变更史日期——删日期（ADR/debt ID、外部出处、格式示例除外）。
+- `monster-table-cell`：表格单元格 >300 字——明细下沉小节或 reference。
+- `summary-duplication`：SKILL.md 与自家 references 重复长行——只留一处。
+
+命中不替代效果证据：作为 rules/AGENTS.md 的第五条代理信号并入判读；`memory-rule` 与高重复数直接列「精简/下线候选」，不需要真 A/B。
 
 ## 5. skill 静态质量门（项目 skills，语义检查）
 
@@ -87,7 +106,16 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eva
 | 使用零触发 | 修 description（内容有价值没被触发） | **下线/合并候选**（裸跑就会） |
 | 使用高频 | 健康 | 精简或下线（模型已学会） |
 
-分级输出：**保留**（健康）/ **修 description** / **精简**（高频 Δ≈0：删模型已会的段落）/ **合并下线候选**（Δ ≤ 0 连续两次重测，或死资产）。rules 按代理信号给同款分级（成本高+零证据 → 下线候选；违反复发 → 改措辞或删）。每条建议标注依据（哪个资产、哪个信号/case/指标行）；**llm judge 有噪声，结论级对比（下线/合并）runs ≥5 再定**。
+分级输出：**保留**（健康）/ **修 description** / **精简**（高频 Δ≈0：删模型已会的段落）/ **合并下线候选**（Δ ≤ 0 连续两次重测，或死资产）。
+
+rules 按代理信号给同款分级：
+
+- 成本高 + 零证据 → 下线候选
+- 违反复发 → 改措辞或删
+- 载体卫生命中 → 精简或改指针
+- `memory-rule` → 直接列下线候选
+
+每条建议标注依据（哪个资产、哪个信号/case/指标行）；**llm judge 有噪声，结论级对比（下线/合并）runs ≥5 再定**。
 
 ## 7. 落地与回填
 
@@ -107,4 +135,5 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eva
 - **不手算指标**：Δ 与汇总数字只出自 eval CLI JSON 与 eval-report.py；模型只解释。
 - **处置提议-确认**：不自动改任何 harness 文件——每条建议标依据 + 需用户确认。
 - **不伪造**：跑批失败 / partial / 无用例 / 无数据维度如实标注；样本不足不下结论。
+- **载体卫生扫描必跑**：`harness-hygiene.py` 的命中逐条进报告，不手判、不漏跑；命中只作代理信号，不替代 Δ。
 - **rules 无真 A/B 是机制边界**：如实标代理信号，不拿代理信号冒充 Δ。

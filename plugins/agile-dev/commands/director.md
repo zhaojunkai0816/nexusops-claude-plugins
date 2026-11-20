@@ -47,7 +47,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——任务带任务标识/specId 则先读 `.claude/specs/<标识>/tasks.md`（不存在再 Glob `.claude/specs/*/tasks.md` 匹配）。
    - 表内存在未完成单元即按状态续接：跳过 done、从首个非 done 单元继续、不重跑已过门单元，并先核对各已完成单元的提交 sha 可从当前分支到达（不到的如实报缺口，不臆造完成）；`wip(uncertain)` 单元先核 `git log`/`git status` 定 done 或返工再续。
    - 再读项目 `AGENTS.md`/`MEMORY.md`（存在则读、缺失跳过）。
-2. **读机制 rules**：读 `.claude/rules/` 机制文件（verification-gates 门控语义 + 项目真实 Gate 命令 / collaboration-contract 协作契约与置信度路由 / known-bad-patterns 项目红线精选）。存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
+2. **读机制 rules**：加载项目 rules（Gate 门控/协作契约/红线）；缺项如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
 
 ## 执行流程：需求基线与批量判定（步骤 3）
 

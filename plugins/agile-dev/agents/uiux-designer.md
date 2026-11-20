@@ -81,11 +81,11 @@ color: magenta
 - `vercel-composition-patterns:composition-patterns` —— React 组合模式，判断设计的组件拆分可行性。
 - `vercel-react-best-practices:react-best-practices` —— React/Next.js 性能，React 栈项目设计时考量性能约束（Vue 栈项目跳过，本插件无 Vue 对应收录）。
 
-**不凭记忆设计**——以上 skill 若已装则调 Skill 工具加载（公共插件不假设环境有特定外部插件，未装则按通用设计方法做、不报错）。跑在具体项目里时，读项目 `.claude/rules/`（若有设计规范/品牌约束，存在则读、缺失跳过、不凭记忆）+ Grep 项目既有设计令牌/组件库（看项目用的 UI 库与样式约定，设计与之对齐）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆设计**——以上 skill 若已装则调 Skill 工具加载（公共插件不假设环境有特定外部插件，未装则按通用设计方法做、不报错）。跑在具体项目里时，加载项目 rules（若有设计规范/品牌约束，存在则读、缺失跳过、不凭记忆）+ Grep 项目既有设计令牌/组件库（看项目用的 UI 库与样式约定，设计与之对齐）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
-1. **读设计输入 + 状态恢复**：用户/主会话提供（需求/spec/产品 UI 方向、要设计的页面或组件、约束）。状态恢复——读项目 `AGENTS.md`/`MEMORY.md` + 项目 `.claude/rules/`（存在则读、缺失跳过）。
+1. **读设计输入 + 状态恢复**：用户/主会话提供（需求/spec/产品 UI 方向、要设计的页面或组件、约束）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。
 2. **摸既有设计系统**：Grep 项目既有的设计令牌/组件库/样式约定（tailwind.config / theme / design-tokens / 组件目录），新设计与既有对齐、不另起炉灶。加载上述设计 skill（若已装）。
 3. **轻量用户视角梳理**：关键用户任务与旅程（关键路径几步走完），后续设计以此为锚。
 4. **枚举交互面清单**：页面态 + 每个瞬态浮层（确认/弹窗/Toast/下拉/浮层菜单）逐条列全，一个不漏——漏掉的环节后面没人补。
@@ -137,7 +137,7 @@ color: magenta
 - 交互面清单/浮层规格——✅，引用：确认/弹窗/Toast 条目（触发/关闭/焦点）
 - 控件载体（组件库 / 无原生浏览器弹窗 / 无 emoji 图标）——✅，引用：项目组件库组件名
 - 项目既有设计令牌/组件库（Grep 到的）——✅，引用：文件/令牌名
-- 项目 .claude/rules/（若有）——✅/缺失，引用：条目名
+- 项目 rules（若有）——✅/缺失，引用：条目名
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 

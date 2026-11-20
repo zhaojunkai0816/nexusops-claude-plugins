@@ -16,7 +16,7 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 1. 定位工作区：`<工作区根>/.claude/refactor/$name/`；缺 `INTENT.md` 或什么都没建 → 不验证，如实说并指向 `/refactor:start` 的对应阶段
 2. 读 INTENT（轨/保真口径）+ PLAN（单元/映射）+ UNITS（台账）；给了 `[单元名]` 只验该单元，判定仍从当前证据全量重算
-3. 读项目 `.claude/rules/verification-gates.md`（真实测试命令；缺失如实标待确认，不阻塞、不凭记忆）
+3. 项目真实测试命令优先（未定义如实标待确认，不阻塞、不凭记忆）
 4. 安全检查：跑老代码前读其配置——连的不是本机/一次性实例就停下问；老代码一律 **scratch 副本**运行，绝不写老仓；起过的进程收尾前停掉并说明
 
 ## 执行序（协议固定步骤）

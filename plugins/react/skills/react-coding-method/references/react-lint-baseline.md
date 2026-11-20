@@ -65,5 +65,5 @@ import boundaries from 'eslint-plugin-boundaries'
 
 - 配置落好后无新增命令——Gate1 `pnpm lint` 一并跑，零错才算过；Gate2「组织自检」的依赖方向
   项由本基线机器兜底（见 [`react-gates.md`](react-gates.md) Gate2 表）；
-- 项目真实 Gate 命令优先（项目规则自动加载，`ainmm:initialize` 可填实），项目未定义则
+- 项目真实 Gate 命令优先（`ainmm:initialize` 可填实），项目未定义则
   按本文件通用配置执行，不凭记忆臆造。

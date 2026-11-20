@@ -70,7 +70,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 ## 六、Gate4 质量门
 
-- 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目真实 marker 为准（项目规则自动加载）。
+- 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目真实 marker 为准。
 - **测试作用域默认受影响集**：按变更接口/受影响用例/marker 选择（如 `uv run pytest tests/epic_x/feature_y -m "<相关 marker>"`、返工 `--lf`），全量回归只在交付基线/公共契约/影响面不可判时跑并写触发条件；不在每批/每次返工跑全量。
 - **测试工具链（强制 uv + ruff）**：团队统一 **uv + ruff + pytest**，测试命令一律 `uv run pytest ...`。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（`uv init` → `uv add --dev ...` → `uv lock`，配置见 `python:python-quality-gates` 的 `references/pyproject-template.md`）；迁移完成前可临时 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。
 - 跑 pytest 收结果，分类失败：断言失败 / 通信异常 / 后端没起。
