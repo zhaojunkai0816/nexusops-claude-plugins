@@ -65,7 +65,9 @@
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 落盘文本一律先 mask + 截断；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
-## 配置（project.local.yaml，缺失全走默认）
+## 配置
+
+配置来自 `project.yaml` / `project.local.yaml` 的 `nexusops.env`，由 `nexusops-rules env` 注入；缺失时全走默认。
 
 | 键 | 默认 | 语义 |
 | --- | --- | --- |
@@ -78,6 +80,7 @@
 | `GUARDIAN_CONTEXT_WARN` | 70 | 水位提醒阈值（%） |
 | `GUARDIAN_CONTEXT_HANDOFF` | 85 | 交接阈值（%） |
 | `GUARDIAN_CONTEXT_WINDOW` | 按模型（`[1m]` → 1M，其余 200k） | 上下文窗口 tokens；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`，再按模型默认 |
+| `HANDOFF_AUTOSPAWN` | 未设置 | 交接时是否提示执行 `handoff.sh spawn` 拉起本地后继会话；值为 `1` 才提示 |
 
 ## /guardian:status
 
@@ -85,7 +88,8 @@
 
 ## 前置与启用
 
-- 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；无 nexusops-rules CLI 依赖。
+- 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-rules` CLI 的 `env` 子命令。
+- `nexusops-rules` 缺失时 hook 静默走默认值（水位默认 `warn`，不会自动交接）。
 - 带 hook 插件按项目级启用：`claude plugin install guardian@nexusops-plugins --scope project`，并登记项目 `.claude/settings.json` 的 `enabledPlugins`（见根 PREREQUISITES.md）。
 
 ## 测试
