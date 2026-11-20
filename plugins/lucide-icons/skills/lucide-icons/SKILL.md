@@ -1,6 +1,6 @@
 ---
 name: lucide-icons
-description: Search, download, and customize Lucide icons (1000+ SVG icons). Generates SVG files and typed React components with color/size/stroke-width customization. Use when the user needs icons in UI code — searching icon names, downloading SVG/React icon components, customizing icon color/size/stroke-width. Not for: projects whose icon system already exists (antd Icon / element-icons / project iconfont) — follow the existing source; one-off inline SVG tweaks; emoji used deliberately as text content.
+description: "Search, download, and customize Lucide icons (1000+ SVG icons). Generates SVG files and typed React components with color/size/stroke-width customization. Use when the user needs icons in UI code — searching icon names, downloading SVG/React icon components, customizing icon color/size/stroke-width. Not for: projects whose icon system already exists (antd Icon / element-icons / project iconfont) — follow the existing source; one-off inline SVG tweaks; emoji used deliberately as text content."
 allowed-tools: Bash(node *)
 ---
 

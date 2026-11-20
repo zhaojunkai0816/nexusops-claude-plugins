@@ -1,14 +1,6 @@
 ---
 name: autotest-loop
-description: >
-  覆盖率驱动的自动化补测闭环方法论：本地 nexusops-autotest-loop-cli CLI 的 store/analyze/suggest/diff
-  循环、ROI 四区分级排队、.autotest-loop/ 工作区（config/rounds/台账）；三链驱动——单元轮（单测口径）/ 接口轮（真栈运行时合并口径）/
-  UI 运行时轮（live 快照，采集件 nexusops-fe-coverage-agent）。
-  当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元测试/接口测试补全、单测与接口测试边界、双口径、UI 运行时覆盖率
-  实时拉取（live 轮）」，或提到 coverage.db、.autotest-loop、补测轮次时使用。产出 .exec（单元/运行时/jar/Docker 采集）→ jacoco:jacoco；
-  前端运行时快照 → nexusops-fe-coverage-agent；CLI 命令细节 → autotest:autotest-loop-cli。首次进仓先初始化完整 .autotest-loop/。
-  不要用于：agent/Maven 采集接入与 ratchet 门禁（jacoco:jacoco 管）、一次性查看覆盖率报告（autotest:autotest-loop-cli report 即可）、
-  接口用例设计本身（autotest:pytest-api-autotest 管）、前端插桩构建配置（nexusops-fe-coverage-agent 仓管）。
+description: "覆盖率驱动的自动化补测闭环方法论：store/analyze/suggest/diff 循环、ROI 分级排队、.autotest-loop/ 工作区、单元/接口/UI 运行时三链驱动。当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元/接口测试补全、双口径、UI 运行时覆盖率 live 拉取」或提到 coverage.db、.autotest-loop、补测轮次时使用。产出采集件归 jacoco:jacoco / nexusops-fe-coverage-agent；CLI 细节归 autotest:autotest-loop-cli。不用于：一次性看覆盖率报告（autotest:autotest-loop-cli report）、接口用例设计（autotest:pytest-api-autotest）。"
 user-invocable: false
 ---
 

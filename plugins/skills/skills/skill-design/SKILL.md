@@ -1,6 +1,6 @@
 ---
 name: skill-design
-description: Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发词与边界写法、TDD 式构建（基线→最小 skill→堵合理化借口）、评测驱动迭代与防过拟合、五种设计模式（Tool Wrapper/Generator/Reviewer/Inversion/Pipeline）选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 skill 的 frontmatter、skill 的 description 怎么写、skill 不触发、误触发、触发率低、精简 skill、skill 膨胀、skill 怎么测试怎么验证、skill 选哪种设计模式」，或提到 skill 设计模式、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、渐进式加载、agent skill 规范、skill-creator、writing-skills 时使用。不要用于：skill 质量评审与打分（用 skills:skill-judge）、具体业务功能编码、插件工程结构与 marketplace 注册（仓库层约定，非通用方法论）、自动化评测工具的执行操作（官方 skill-creator / skill-upper 工具本身）。
+description: "Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发写法与边界、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、description 怎么写、skill 不触发/误触发、精简 skill、skill 怎么测试验证、选哪种设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、skill-creator 时使用。不用于：skill 静态质量评审与打分（skills:skill-judge）、具体业务编码、插件工程结构与 marketplace 注册、官方评测工具的执行操作。"
 user-invocable: false
 ---
 
@@ -23,7 +23,7 @@ user-invocable: false
 动手前先校准心智模型：
 
 1. **Skill 不是 Prompt**。Skill 是围绕任务、工具、流程和输出边界的**结构化行为设计**——不是一段更长的话术。写好 Skill 的关键在理解规范、掌握构建方法、选对设计模式，不在堆措辞。
-2. **渐进式加载是核心机制**。Skill 靠三层加载解决上下文膨胀：L1 只装 name+description（会话启动，每 skill 约 50-100 tokens）→ L2 装正文（激活时，建议 <5000 tokens）→ L3 资源文件（指令引用时按需）。装 20 个 skill 初始也只花 1000-2000 tokens。**description 是 L1 的全部信息 → 写好 description 比写好正文更重要**。
+2. **渐进式加载是核心机制**。Skill 靠三层加载解决上下文膨胀：L1 只装 name+description（会话启动，每 skill 约 50–150 tokens，随描述长度）→ L2 装正文（激活时，建议 <5000 tokens）→ L3 资源文件（指令引用时按需）。装 20 个 skill 初始约 1000–3000 tokens。**description 是 L1 的全部信息 → 写好 description 比写好正文更重要**。
 3. **触发是模型驱动，无关键词硬匹配**。Agent 启动时只看到所有 skill 的 name+description，由模型自主判断当前任务是否匹配。description 写得含糊，skill 就形同虚设；写得过宽，就过度触发。
 
 注意规范是**两层**的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。**写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为**——跨工具分发时扩展字段不生效。
@@ -34,7 +34,7 @@ user-invocable: false
 
 description 决定 skill 能否被想到、被正确加载。要点：
 
-- **只写触发条件，绝不总结工作流程**。测试发现：description 总结了内部工作流时，agent 可能直接按 description 执行、跳过阅读正文——skill 等于没装。
+- **只写触发条件，绝不总结工作流程**。这不是文风问题，是行为失效：description 写了步骤/编排，agent 可能直接按 description 执行、不再读正文——正文里的约束、反例、验证步骤全部失效，skill 等于没装。
   - ❌ `description: Use when executing plans - dispatches subagent per task with code review between tasks`（总结了流程 → agent 走捷径）
   - ✅ `description: Use when executing implementation plans with independent tasks in the current session`（只有触发条件 → agent 会读正文）
 - **祈使语气 + 聚焦用户意图**，不写 skill 内部机制。「当用户要…/或提到…」把用户会自然说的关键词放进去。
@@ -42,6 +42,20 @@ description 决定 skill 能否被想到、被正确加载。要点：
 - **触发上下文拆 `when_to_use`（Claude Code 扩展字段）**：description 保短保触发（放最关键用例），「不要用于」边界与长触发短语/示例请求迁 `when_to_use`——skill 列表里两者合并展示、合计 1,536 字符截断。注意：`when_to_use` 是 Claude Code 扩展（agentskills.io 基线无此字段），不承载核心行为，跨工具分发时 description 仍须独立成立。存量 skill 的迁移是长尾活——新写/大改时顺手迁，不专项翻修。
 - **关键用例前置**：skill 列表里 description 会被截断（Claude Code：与 when_to_use 合计 1,536 字符；列表超预算时从最少使用的 skill 开始裁描述）——最重要的触发词放前面，别放尾巴。
 - **操作型 skill 别硬优化触发**。跑部署脚本、生成日报这类操作型任务，agent 本来就能直接做、不会主动查 skill，触发率与 description 质量无关——这类 skill 的价值在内容，不在触发优化，改用显式调用（命令/点名）承载。
+
+### 列表预算与启用面
+
+description 的成本是**全量常驻**的：每轮会话所有 skill 的 name + description 都在上下文里。三层约束按顺序生效：
+
+- 单条：`description` 单独 1–1024 字符（agentskills.io 硬限）。
+- 显示：Claude Code 中 `description` + `when_to_use` 合计 1,536 字符截断。
+- 总量：默认只给上下文窗口的 1%，超出时保留名字、从调用最少的 skill 开始删描述。
+
+实测 100+ skill 的列表原始成本可超过 1M 窗口的 2%，默认 1% 预算下必然裁剪。设计侧的对策不是把每条压到某个数字，而是：
+
+1. **description 只写触发**，关键用例前置；不写工作流总结（省下的不只是 token，还有正文被跳过的风险）。
+2. **控制启用面**：项目按栈启用插件，而不是全家桶；低频 skill 用 `skillOverrides: "name-only"` 只留名字。
+3. **用数据验证**：`/context` 看 Skills 占用，`/doctor` 看预算告警与最大贡献者；`skillListingBudgetFraction` 按需调整，不默认调高。
 
 ## 三、构建三原则
 

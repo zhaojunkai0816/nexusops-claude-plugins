@@ -1,14 +1,6 @@
 ---
 name: quality-metrics
-description: >
-  测试有效性与代码质量度量 CLI 工具族（Uncle Bob 开源：crapper / mutator / dryer）使用方法论：CRAP 风险分排序
-  （复杂 ∧ 欠测的函数优先补测）、变异测试幸存者定位（测试过了但断言不住）、结构重复检测（Jaccard 指纹，与命名无关）。
-  六语言（Java / TypeScript·JS / Go / Rust / Python / Clojure），机器级安装多项目复用；三库是质量硬门的**必需依赖**，未装即停并引导安装（不降级不伪造纪律以正文定位段为准）。
-  当用户要「CRAP 分、风险排序、哪些函数复杂又没测到、变异测试、mutation、测试有没有真断言、断言薄弱、幸存变异体、
-  重复代码检测、dryer、质量度量」，或补测排队要叠加风险权重、审查要数据信号时使用。
-  不要用于：覆盖率采集与补测闭环本体（查 jacoco:jacoco / autotest:autotest-loop / autotest:autotest-loop-cli）、
-  变异检查纪律本身（查 tdd:tdd-method——本 skill 是它的工具化落地）、审查全流程（查 code-review:code-review-method——本 skill 是它的信号增强）、
-  项目工程骨架对表（本 skill 只供安装布局真相源——第一节，骨架检查流程本身不在本 skill）。
+description: "测试有效性与代码质量度量 CLI 工具族（crapper / mutator / dryer）使用方法论：CRAP 风险排序、变异测试幸存者定位、结构重复检测。当用户要「CRAP 分、风险排序、哪些函数复杂又没测到、变异测试、mutation、测试有没有真断言、断言薄弱、幸存变异体、重复代码检测、dryer、质量度量」时使用。三库是质量硬门必需依赖，未装即停并引导安装。不用于：覆盖率采集与补测闭环（jacoco:jacoco / autotest:autotest-loop / autotest:autotest-loop-cli）、变异检查纪律本身（tdd:tdd-method）、审查全流程（code-review:code-review-method）。"
 user-invocable: false
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: vue-coding-method
-description: Vue 前端编码通用方法论：组合式 API 组件写法、目录组织（views/ 页面 + 顶层共享）、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、前端分批编码、前端 Gate、Vue 踩坑」，或提到 Vue 编码、Vue3、Nuxt、组合式函数、composables、组件可测试性（data-testid）时使用。本 skill 只给框架级方法论；样式体系、UI 组件库（Element Plus/Ant Design Vue/Native UI）、构建框架（Vite/Nuxt）、状态库选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。专项细节：编码规范/命名/SFC 结构查 vue:vue-standards、store 组织查 vue:vue-state-management、性能优化查 vue:vue-performance、组件测试查 vue:vue-test。不要用于：React 相关（查 react:react-coding-method）、UI/UX 设计与设计知识（查 ui-ux-pro-max:ui-ux-pro-max）、样式/组件库/构建框架选型（agent Grep 项目现状，不假设）。
+description: "Vue 前端编码通用方法论：组合式 API 组件写法、目录组织、状态管理、就近 API、分批编码与 Gate 验证。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、Vue 踩坑」或提到 Vue 编码、Nuxt、composables、组件可测试性时使用。细节查 vue:vue-standards / vue:vue-state-management / vue:vue-performance / vue:vue-test。不用于：React（react:react-coding-method）、UI/UX 设计（ui-ux-pro-max:ui-ux-pro-max）、样式与构建选型（agent Grep 项目现状）。"
 user-invocable: false
 paths:
   - "**/*.vue"

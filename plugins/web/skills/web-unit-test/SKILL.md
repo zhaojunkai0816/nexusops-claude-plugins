@@ -1,6 +1,6 @@
 ---
 name: web-unit-test
-description: 前端组件与单元测试方法论（Vitest + Testing Library，React / Vue / vanilla 通用）：组件逻辑、hooks / composables、工具函数、请求拦截器的测试设计与断言纪律（role/label 查询、userEvent、行为不实现）、mock 边界（网络 mock 在 API 层）、异步与 fake timers、覆盖率采集与阈值（v8 / istanbul，JSON 喂 autotest-loop）、组件单测与 E2E 的分层判定、AC 追溯、表单 schema 纯逻辑测试。当用户要「写前端单测、组件测试、Vitest、Testing Library、hook 测试、composable 测试、前端覆盖率、单测和 E2E 怎么分工、表单 schema 单测」时使用。Vue 生态写法细节（@vue/test-utils mount/stubs/emitted）查 vue:vue-test；页面级流程与 E2E 查 autotest:playwright-ui-autotest。 不要用于：Playwright E2E / UI 自动化（查 autotest:playwright-ui-autotest）、TDD 流程纪律（查 tdd:tdd-method）、后端 pytest 单测（查 autotest:pytest-unit-test）、Java 单测（查 java:junit）。
+description: "前端组件与单元测试方法论（Vitest + Testing Library，React / Vue / vanilla）：组件逻辑、hooks/composables、工具函数、请求拦截器的测试设计与断言纪律、mock 边界、异步与 fake timers、覆盖率采集、组件单测与 E2E 分层判定。当用户要「写前端单测、组件测试、Vitest、Testing Library、hook 测试、composable 测试、前端覆盖率、单测和 E2E 怎么分工、表单 schema 单测」时使用。Vue 细节查 vue:vue-test；页面级 E2E 查 autotest:playwright-ui-autotest。不用于：Playwright E2E（autotest:playwright-ui-autotest）、TDD 流程（tdd:tdd-method）、后端 pytest 单测（autotest:pytest-unit-test）、Java 单测（java:junit）。"
 user-invocable: false
 ---
 

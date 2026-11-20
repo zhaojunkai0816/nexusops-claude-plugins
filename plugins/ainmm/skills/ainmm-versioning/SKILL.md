@@ -1,6 +1,6 @@
 ---
 name: ainmm-versioning
-description: 版本管理方法论（非全员模块，版本化交付项目才用）——提交规范（Conventional Commits：格式/type→版本位矩阵/BREAKING 显式/AI 跑脚本改版本字段、禁手写数字/敏感信息禁令——提交信息与代码注释禁密码 token 密钥）、AI 时代版本模型（构建身份≠发布版本、版本号由 nexusops-rules version plan 从提交推导、开发期版本字段冻结、AI 直接决定并发起发版，人只确认 major 与 publish）、SemVer 语义、多模块版本布局（${revision} 锁步/parent ref 漏跟）、CHANGELOG 生成（发布说明/release notes/周报月报/应用商店更新文案）、Gate0 版本门禁（freeze / bump 存在性 / pom 同步，nexusops-rules version check）。当用户要「版本 bump/版本号怎么升/SemVer/版本治理/多模块版本同步/pom 版本一致性/发版前版本检查/提交规范/commit message 怎么写/提交信息或注释里出现密码 token 密钥/敏感信息进了 git 历史/生成 changelog/写发布说明/版本更新日志/应用商店更新文案」，或问发版流程、release-please、提交与版本映射时使用。不要用于：非版本化交付项目（纯文档/个人脚本——但 CHANGELOG 生成/周报汇总任何 git 项目可用）、AI 署名门禁（默认装，属 ainmm:ainmm-norms）、docs 结构与 memory 设计（查 ainmm:ainmm-knowledge）、非 git 来源的内容汇总。
+description: "版本管理方法论（非全员模块，版本化交付项目才用）：提交规范、版本模型与 SemVer、多模块版本同步、CHANGELOG、Gate0 版本门禁。当用户要「版本 bump、SemVer、多模块版本同步、pom 版本一致性、发版前版本检查、提交规范、commit message 怎么写、生成 changelog、写发布说明」时使用。不用于：非版本化交付项目、AI 署名门禁（ainmm:ainmm-norms）、docs 结构与 memory 设计（ainmm:ainmm-knowledge）。"
 disable-model-invocation: true
 ---
 
