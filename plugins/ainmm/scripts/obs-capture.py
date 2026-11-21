@@ -57,6 +57,12 @@ mod 事件并入同一台账）：
       —— 任务台账（v1.11.0）：src=delivery 交付链 marker 显式注册 / src=auto mod 兜底；
          sid_full 供报告侧精确回查原会话；head 由本脚本按 argv cwd 现查 git 补记
          （mod 侧零改动）——任务级产出区间（报告 §5A commit 列，1.48.0 起）
+  outcome | result=<success|failure> | skills=<逗号清单> | memo=<一句话>   （1.70.0+，直调子命令）
+      —— 任务收尾自报（self-improving SOP ⑧ 接线）：对本会话实际用过的知识/skill 报成败——
+         收尾是唯一能诚实判断成败的时点；采集免闸门（遥测非落盘知识），漏报可容忍、
+         任务中途不报；sid 取 CLAUDE_CODE_SESSION_ID；结果只认双值（多档分级是伪精度）。
+         消费全 observe：报告 §4B 聚合 + disputed 存疑候选（failure ≥2 且 success=0
+         且跨 ≥2 会话）+ failure 明细（负例反哺原料），处置走 update 提议-确认。
   （历史格式兼容：旧 session-start 无 host=/plugins=/head=、旧 prompt 无 dom=、旧 turn 无
   task=、旧 edit-post 无 err=、1.48.0 前无 bash-post/tool-post 行，obs-report.py 自动容错）
 
@@ -96,6 +102,7 @@ hook 事件 JSON 丢失 → 日志恒空。纯 Python 单文件后 hook payload 
 从结构上消失。
 """
 
+import argparse
 import hashlib
 import json
 import os
@@ -459,8 +466,40 @@ def _forward_cli():
         os.execv(exe, [exe, "capture"] + sys.argv[1:])
 
 
+def capture_outcome(argv):
+    """Agent 收尾自报 outcome（1.70.0+；独立 CLI 未跟进该子命令，本地直写文本台账）。
+
+    argv: <success|failure> [--skills 逗号清单] [--memo 一句话原因]
+    sid 取 CLAUDE_CODE_SESSION_ID（无则 -）；AINMM_OBS_ENABLED=false 静默跳过；
+    结果只认双值，非法用法 argparse 如实报 usage 退 2（agent 直调场景，非 hook 静默语境）。
+    """
+    if not _env_flag("AINMM_OBS_ENABLED", True):
+        return
+    ap = argparse.ArgumentParser(prog="obs-capture.py outcome", description="任务收尾 outcome 自报（遥测）")
+    ap.add_argument("result", choices=("success", "failure"), help="任务结果双值（不做多档分级——伪精度）")
+    ap.add_argument("--skills", default="", help="本会话实际用过的知识/skill（逗号分隔全名，只报真用过的）")
+    ap.add_argument("--memo", default="", help="一句话原因——failure 的原因最有价值（负例反哺原料）")
+    ns = ap.parse_args(argv)
+    sid = _sanitize(os.environ.get("CLAUDE_CODE_SESSION_ID", "-"))[:8] or "-"
+    cwd = os.getcwd()
+    skills = _sanitize(ns.skills)[:300]
+    memo = _sanitize(ns.memo)[:200]
+    ts = time.strftime("%Y-%m-%d %H:%M:%S")
+    line = "%s | outcome | %s | %s | result=%s | skills=%s | memo=%s" % (ts, sid, cwd, ns.result, skills, memo)
+    log = _prepare_log()
+    if not log:
+        return
+    fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    with os.fdopen(fd, "a") as f:
+        f.write(line + "\n")
+    sys.stderr.write("outcome 已记录：%s（%d 个知识）\n" % (ns.result, len([x for x in skills.split(",") if x])))
+
+
 def main():
-    """观测 hook 入口：转发独立 CLI（若装）→ 读 stdin → 按事件口径落聚合台账与明细库；异常静默。"""
+    """观测 hook 入口：outcome 直调 → 转发独立 CLI（若装）→ 读 stdin → 按事件口径落聚合台账与明细库；异常静默。"""
+    if len(sys.argv) > 1 and sys.argv[1] == "outcome":
+        capture_outcome(sys.argv[2:])  # 本插件特有子命令，不转发独立 CLI
+        return
     _forward_cli()
     if not _env_flag("AINMM_OBS_ENABLED", True):
         return

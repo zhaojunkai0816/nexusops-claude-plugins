@@ -84,6 +84,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **停用（过时）**：条目引用的 `file:line`/命令/路径已变（Grep 当前代码核对）→ 以现状为准修正或删除，同步索引。
 - **降权（存疑）**：条目曾被命中但用户再次纠正/不适用 → 标注存疑并修订 description 边界（**不直接删**——失败本身是知识）。
 - **两型升维建议**：同类沉淀出现 ≥3 次仍未升维 → 列升维候选——**知识型**提炼进 rules 自动加载层（known-bad-patterns 红线 / verification-gates 检查项）；**操作型**（重复多步流程）按选型固化项目 skill（`.claude/skills/`，语义流程）或 hook（`.claude/settings.json`，确定性检查），判定跨项目通用的提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 迁移草稿）。
+- **outcome 存疑候选**：观测台账 outcome 事件（self-improving 收尾自报，1.70.0+）按 disputed 判据（failure ≥2 且 success=0 且跨 ≥2 会话）命中的知识/skill → 并入三态对账清单（降权/停用候选，用户确认后落盘；observe 只列清单，报告侧见 `ainmm:ainmm-observation` §4B）。
 - **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 两段式边界或降级回 memory。
 - **效果体检指路**：对账中发现高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议用户跑 `/ainmm:eval` 做受控效果评估（两臂 Δ / 代理信号）；本命令不做效果实验，只管保鲜对账。
 

@@ -32,6 +32,7 @@
 - **记忆保鲜**（SessionStart，24h 节流）：`memory-fresh.sh` 检查 `MEMORY.md` 断链、`.claude/memory/` 孤儿、frontmatter 缺失与 `docs index --check` 漂移；有漂移提示运行 `/ainmm:update`，干净项目静默。
 - **指令加载遥测**（InstructionsLoaded）：`obs-capture.sh` 记录 `file_path` / `load_reason` / `globs` / `trigger_file_path`，用于 rules/docs 使用率与死规则清理。
 - **会话结束遥测**（SessionEnd）：`obs-capture.sh` 记录 `reason` 与 `head` 快照。
+- **outcome 自报遥测**（1.70.0+，直调子命令非 hook）：`obs-capture.py outcome <success|failure> --skills <逗号清单> --memo <一句话>`——self-improving 收尾对实际用过的知识报成败（收尾是唯一能诚实判断成败的时点）；采集免闸门，漏报可容忍；报告 §4B 聚合 + disputed 存疑候选（failure ≥2 且 success=0 且跨 ≥2 会话），处置走 update 提议-确认。
 - **知识沉淀提醒**（Stop）：`knowledge-reminder.sh` 读当日 `distill-<YYYY-MM-DD>.md` 候选，内容变化时提示运行 `/ainmm:ainmm-self-improving`；同内容只提醒一次，无候选静默。
 
 ## 观测采集·进程内补采层（mod）

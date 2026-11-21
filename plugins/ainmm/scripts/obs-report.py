@@ -42,6 +42,9 @@
   注入预算（1.68.0+）：每段清单行数上限 --budget（默认 30，0 = 全量）——超限条目压一行
   保留线索（名称逗号连排或条数提示），防报告长清单撑爆消费方上下文；独立 CLI
   （nexusops-obs）跟进该参数前，显式指定时回退本脚本（--project 同款守卫）。
+  outcome 信号（§4B，1.70.0+）：任务收尾自报 success/failure（obs-capture.py outcome
+  子命令）——per-skill 成败聚合 + disputed 存疑候选（failure ≥2 且 success=0 且跨 ≥2
+  会话）+ failure 明细（负例反哺原料）；采集免闸门，消费全 observe。
 
 历史格式兼容：旧台账行（session-start 无 host=/plugins=、prompt 无 dom=、turn 无 task=）自动容错，
 受影响会话计入 §0「数据覆盖」的 legacy 缺口，不混入新指标分母；1.6.0 前的行没有
@@ -165,6 +168,7 @@ class Session:
         "bash_fail",
         "tool_total",
         "tool_err",
+        "outcomes",
     )
 
     def __init__(self):
@@ -194,6 +198,8 @@ class Session:
         self.bash_fail = collections.Counter()  # 归一化命令 -> err=1 次数
         self.tool_total = collections.Counter()  # 工具名（含 edit(...)/Bash）-> 次数
         self.tool_err = collections.Counter()  # 工具名 -> err=1 次数
+        # —— outcome 信号（v1.70.0+；收尾自报）——
+        self.outcomes = []  # [{result,skills,memo,ts,sid,cwd}]
 
 
 def build_sessions(events, since, until):
@@ -302,6 +308,11 @@ def build_sessions(events, since, until):
                 d.update(ts=ts, sid=sid, cwd=cwd)
                 tasks["ends"].append(d)
                 s.has_mod = True
+        elif ev == "outcome":
+            d = _kv_payload(payload, ("result", "skills", "memo"))
+            if d.get("result") in ("success", "failure"):
+                d.update(ts=ts, sid=sid, cwd=cwd)
+                s.outcomes.append(d)
     return sessions, tasks
 
 
@@ -410,6 +421,11 @@ def rest_hint(rest, render=None, tail=""):
         return None
     names = ("：" + "、".join(render(x) for x in rest)) if render else ""
     return "（其余 %d 项压行%s——`--budget 0` 看全量%s）" % (len(rest), names, tail)
+
+
+def is_disputed(success, failure, n_sessions):
+    """Disputed 存疑候选判据：failure ≥2 且 success=0 且跨 ≥2 会话——只列清单不自动处置。"""
+    return failure >= 2 and success == 0 and n_sessions >= 2
 
 
 def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
@@ -662,6 +678,71 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             % "、".join("`%s`" % u for u in sorted(unknown))
         )
     add("")
+
+    # ---------- §4B outcome 信号（任务成败反馈，收尾自报，1.70.0+）----------
+    add("## §4B outcome 信号（任务成败反馈——收尾自报，漏报可容忍）")
+    add("")
+    all_outcomes = [o for s in sessions.values() for o in s.outcomes]
+    if not all_outcomes:
+        add("（窗口内无 outcome 事件——self-improving 收尾自报（1.70.0+）才有本节数据，冷启动期属预期）")
+        add("")
+    else:
+        n_ok = sum(1 for o in all_outcomes if o["result"] == "success")
+        n_bad = len(all_outcomes) - n_ok
+        out_sess = {o["sid"] for o in all_outcomes}
+        add(
+            "窗口 outcome：%d success / %d failure（%d 个会话收尾自报；只报实际用过的知识，漏报不惩罚）"
+            % (n_ok, n_bad, len(out_sess))
+        )
+        add("")
+        skill_out = collections.defaultdict(lambda: [0, 0, set()])  # skill -> [success, failure, sids]
+        memo_fail = []
+        for o in all_outcomes:
+            ok = o["result"] == "success"
+            for name in [x for x in (o.get("skills") or "").split(",") if x]:
+                row = skill_out[name]
+                row[0 if ok else 1] += 1
+                row[2].add(o["sid"])
+            if not ok:
+                memo_fail.append(o)
+        if skill_out:
+            add("| 知识/skill | success | failure | 覆盖会话 | 判读 |")
+            add("| --- | --- | --- | --- | --- |")
+            ranked = sorted(skill_out.items(), key=lambda kv: (-kv[1][1], -kv[1][0], kv[0]))
+            out_kept, out_rest = budget_split(ranked, args.budget)
+            for name, (sc, fc, sids) in out_kept:
+                if is_disputed(sc, fc, len(sids)):
+                    verdict = "**存疑候选**"
+                elif sc + fc < args.min_sample:
+                    verdict = "样本不足"
+                else:
+                    verdict = "-"
+                add("| `%s` | %d | %d | %d | %s |" % (name, sc, fc, len(sids), verdict))
+            if out_rest:
+                add(rest_hint(out_rest, lambda kv: "`%s`" % kv[0]))
+            add("")
+            add(
+                "> 判读「存疑候选」= failure ≥2 且 success=0 且跨 ≥2 会话（disputed 判据）；"
+                "只列清单，处置走 `/ainmm:update` 降权/停用对账（observe，用户确认）。"
+            )
+            add("")
+        if memo_fail:
+            add("failure 明细（负例反哺原料——沉淀/蒸馏时先看这里规避）：")
+            add("")
+            fail_kept, fail_rest = budget_split(sorted(memo_fail, key=lambda o: o["ts"], reverse=True), args.budget)
+            for o in fail_kept:
+                memo = (o.get("memo") or "-").split("\n")[0][:120]
+                add(
+                    "- %s `%s` · %s"
+                    % (
+                        o["ts"].strftime("%m-%d %H:%M"),
+                        (o.get("skills") or "-").replace(",", "`、`"),
+                        memo,
+                    )
+                )
+            if fail_rest:
+                add(rest_hint(fail_rest))
+            add("")
 
     # ---------- §5 Token 成本（mod turn 事件）----------
     add("## §5 Token 成本（每 turn，mod 采集）")
@@ -1191,6 +1272,11 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         "- 注入预算（1.68.0+）：每段清单行数上限 `--budget`（默认 30，0 = 全量），"
         "超限条目压一行保留线索（名称逗号连排或条数提示）——防报告长清单撑爆消费方上下文；"
         "独立 CLI（nexusops-obs）跟进该参数前，显式指定时回退本脚本。"
+    )
+    add(
+        "- outcome 信号（§4B，1.70.0+）：任务收尾自报 success/failure（obs-capture.py outcome 子命令，"
+        "sid 取 CLAUDE_CODE_SESSION_ID）；采集免闸门（遥测非落盘知识），漏报可容忍、任务中途不报；"
+        "存疑候选判据 failure ≥2 且 success=0 且跨 ≥2 会话，消费全 observe——处置走 update 提议-确认。"
     )
     add("")
     add("## §7 反馈建议")

@@ -179,6 +179,7 @@ python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 2
 - §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）。
 - §5D 会话产出归因（head 区间 commit，1.48.0 起）。
 - §5E 工具失败与模式候选（err 聚合 + distill 候选，1.48.0 起）。
+- §4B outcome 信号（收尾自报 success/failure：per-skill 聚合 + disputed 存疑候选 + failure 明细负例反哺，1.70.0 起）。
 - §6 口径备忘（含 mod 优先快照兜底去重）。
 - §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
 
@@ -193,6 +194,7 @@ python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 2
 - 调 skill **description**（按 §6 两段式边界写法）——漏触发补触发词（§3），过度触发收紧边界段（§4）。
 - **合并/下线死 skill**（§2，先排除近期才装/场景少见）。
 - **确认 §5E 模式候选**：反复失败命令 → 修环境/前置检查进 PREREQUISITES；固化线索 → 按升维判据（≥3 次）固化 hook/skill；工具异常率 → 核对使用姿势或环境。候选不自动落盘，确认走既有判据。
+- **确认 §4B 存疑候选**：outcome disputed 判据（failure ≥2 且 success=0 且跨 ≥2 会话）命中的知识/skill → 走 `/ainmm:update` 降权/停用对账（observe 只列清单，不自动改）；failure 明细做沉淀/蒸馏的负例规避提示。
 - 调**反模式分级**（P0/P1/P2 上下挪）——过严降使用率，过松漏拦截。
 - 调优后 `plugin.json` + `marketplace.json` 版本同步、push、重启 Claude Code 生效。**下个观测窗验证**：§3 该领域的零触发会话数应下降——这就是差分信号闭环。
 

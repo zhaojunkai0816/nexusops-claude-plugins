@@ -70,6 +70,9 @@ user-invocable: false
 
 - **过程中不要求边做边写**——执行流不打断；假设表（`debug:debug-method` 假设评分制）、审查 block 记录、用户驳回对话本身就是可回放的原始记录。
 - **收尾在 SOP ⑧ 一次性结构化提取**：按 §1 五类清单过会话，产出新记忆条目 / 反例条目 / todo；**同时过一遍重复操作清单**——本次哪些操作是固定 ≥3 步、每次同序、上次会话也做过的（操作型沉淀入口，判据与固化见 §3/§5）。
+- **收尾报 outcome（与提取并行，漏报可容忍）**：本会话实际用过且能判断效果的知识（skill / memory 条目 / rules 引用），跑一次观测采集自报成败。
+  - 命令：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/obs-capture.py" outcome <success|failure> --skills "<逗号分隔全名>" --memo "<一句话原因>"`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/scripts/obs-capture.py`）。
+  - 纪律：结果只认双值、只在收尾报（任务中途判不了成败）、只报真用过的、失败的一句话原因最有价值（负例反哺原料）；采集免闸门（遥测非落盘知识），观测被关闭时静默跳过不报错。
 - **中途打断/上下文压缩前**：学习事件清单随未完成工作落 `.claude/todo/<YYYYMMDD>-<slug>.md`（**日期在前**，slug 内容语义；待续清单本就含踩坑记录），下次会话可续提——学习事件不随会话蒸发。
 - **todo 记录格式**：按 `ainmm:ainmm-norms` 协作契约 §3.2 执行，不在此重复。
 
