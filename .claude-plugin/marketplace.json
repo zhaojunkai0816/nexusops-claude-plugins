@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认只出方案）+ reorg 结构重组 + knowledge 知识库审计与整理（一条命令到规范态）+ autotest 覆盖率驱动测试补全 + eval harness 效果评估（两臂 Δ + 代理信号，七入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
-      "version": "1.67.0"
+      "version": "1.68.0"
     },
     {
       "name": "autotest",

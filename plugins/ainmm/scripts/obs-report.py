@@ -39,6 +39,9 @@
   commit）；任务级 commit 列同口径（task 行 head=）。
   模式候选（§5E）：obs-distill（Stop 触发，节流 1h）三类统计候选——命令反复失败 ≥3 /
   重复操作固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次；候选不自动落盘。
+  注入预算（1.68.0+）：每段清单行数上限 --budget（默认 30，0 = 全量）——超限条目压一行
+  保留线索（名称逗号连排或条数提示），防报告长清单撑爆消费方上下文；独立 CLI
+  （nexusops-obs）跟进该参数前，显式指定时回退本脚本（--project 同款守卫）。
 
 历史格式兼容：旧台账行（session-start 无 host=/plugins=、prompt 无 dom=、turn 无 task=）自动容错，
 受影响会话计入 §0「数据覆盖」的 legacy 缺口，不混入新指标分母；1.6.0 前的行没有
@@ -59,10 +62,11 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DOMAINS_FILE = os.path.join(SCRIPT_DIR, "obs-domains.json")
 DEFAULT_MIN_SAMPLE = 20
+BUDGET_DEFAULT = 30  # 注入预算：每段清单行数上限（--budget，0 = 全量），超限压行（§6 口径）
 
 
 def parse_args():
-    """解析报告参数（台账路径 / 时间窗 / 样本底线 / 项目过滤 / 输出路径）。"""
+    """解析报告参数（台账路径 / 时间窗 / 样本底线 / 注入预算 / 项目过滤 / 输出路径）。"""
     ap = argparse.ArgumentParser(description="ainmm 观测报告生成器（确定性指标计算）")
     ap.add_argument(
         "--ledger",
@@ -72,6 +76,7 @@ def parse_args():
     ap.add_argument("--since", default=None, help="窗口起始 YYYY-MM-DD（默认最近 30 天）")
     ap.add_argument("--until", default=None, help="窗口结束 YYYY-MM-DD（默认今天）")
     ap.add_argument("--min-sample", type=int, default=DEFAULT_MIN_SAMPLE, help="率值的样本底线（默认 20）")
+    ap.add_argument("--budget", type=int, default=BUDGET_DEFAULT, help="每段清单行数上限（默认 30；0 = 全量不压行）")
     ap.add_argument("--project", default=None, help="只看 cwd 以该前缀开头的会话（项目过滤，全报告生效）")
     ap.add_argument("--out", default=None, help="报告落盘路径（默认只打印 stdout）")
     return ap.parse_args()
@@ -392,6 +397,21 @@ def enumerate_installed_skills(plugins_json_path, plugin_names):
     return out
 
 
+def budget_split(items, budget):
+    """注入预算降级：返回（预算内条目, 超限条目）；budget<=0 视为全量不降级。"""
+    if not budget or budget <= 0:
+        return items, []
+    return items[:budget], items[budget:]
+
+
+def rest_hint(rest, render=None, tail=""):
+    """超限条目压行提示：render 给出时名称逗号连排保留线索，否则只报条数。"""
+    if not rest:
+        return None
+    names = ("：" + "、".join(render(x) for x in rest)) if render else ""
+    return "（其余 %d 项压行%s——`--budget 0` 看全量%s）" % (len(rest), names, tail)
+
+
 def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     """生成完整 markdown 报告（聚合 / 死 skill / 漏触发 / 任务台账 / 成本 / 模式候选 / 口径备忘）。"""
     lines = []
@@ -468,12 +488,18 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
 
         add("| 消费形态 | 对象 | 次数 | 参与会话数 |")
         add("| --- | --- | --- | --- |")
-        for name, c in skill_counts.most_common():
+        skill_rows, skill_rest = budget_split(list(skill_counts.most_common()), args.budget)
+        for name, c in skill_rows:
             add("| %s | `%s` | %d | %d |" % (skill_form(name), name, c, len(skill_sess[name])))
-        for name, c in read_counts.most_common():
+        read_rows, read_rest = budget_split(list(read_counts.most_common()), args.budget)
+        for name, c in read_rows:
             add("| references 直读 | `%s` | %d | - |" % (name, c))
-        for name, c in agent_counts.most_common():
+        agent_rows, agent_rest = budget_split(list(agent_counts.most_common()), args.budget)
+        for name, c in agent_rows:
             add("| %s | `%s` | %d | - |" % (agent_form(name), name, c))
+        for rest in (skill_rest, read_rest, agent_rest):
+            if rest:
+                add(rest_hint(rest, lambda kv: "`%s`" % kv[0]))
         add("")
         # agent 分母小表（mod agent-offer：被提供 vs 真实启动——死 agent 信号）
         offer_sess = collections.Counter()
@@ -483,8 +509,13 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         if offer_sess:
             add("| agent 类型 | 被提供会话数（offer） | 启动次数 |")
             add("| --- | --- | --- |")
-            for t, n in sorted(offer_sess.items(), key=lambda kv: (-kv[1], kv[0])):
+            offer_rows, offer_rest = budget_split(
+                sorted(offer_sess.items(), key=lambda kv: (-kv[1], kv[0])), args.budget
+            )
+            for t, n in offer_rows:
                 add("| `%s` | %d | %d |" % (t, n, agent_counts.get(t, 0)))
+            if offer_rest:
+                add(rest_hint(offer_rest, lambda kv: "`%s`" % kv[0]))
             add("")
             add("> offer 多、启动少 = 「被提供但没被调度」的候选（类比死 skill）；先排除「场景少见/近期才装」。")
             add("")
@@ -513,8 +544,12 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             if dead:
                 add("快照并集 %d 插件中，装了且零触发零直读的 skill：" % len(snap_plugins))
                 add("")
-                for d in dead:
+                dead_kept, dead_rest = budget_split(dead, args.budget)
+                for d in dead_kept:
                     add("- `%s`" % d)
+                if dead_rest:
+                    add("")
+                    add(rest_hint(dead_rest, lambda d: "`%s`" % d))
                 add("")
                 add("> 零触发 ≠ 该下线：先核对是否「近期才装/场景少见」，合并下线需用户确认。")
             else:
@@ -541,15 +576,18 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     if dom_intent_sess:
         add("| 领域 | 意图会话数 | 零触发会话数 | 占比 | 判读 |")
         add("| --- | --- | --- | --- | --- |")
-        for dom in sorted(dom_intent_sess, key=lambda d: -len(dom_intent_sess[d])):
+        dom_rows, dom_rest = budget_split(sorted(dom_intent_sess, key=lambda d: -len(dom_intent_sess[d])), args.budget)
+        for dom in dom_rows:
             n_int, misses = len(dom_intent_sess[dom]), dom_miss[dom]
             pct = "%.0f%%" % (100.0 * len(misses) / n_int)
             verdict = "样本不足" if n_int < args.min_sample else ("需关注" if len(misses) * 2 >= n_int else "健康区间")
             add("| %s | %d | %d | %s | %s |" % (dom, n_int, len(misses), pct, verdict))
+        if dom_rest:
+            add(rest_hint(dom_rest, lambda d: d))
         add("")
-        # 明细（最多 15 行，重复会话合并）
+        # 明细（预算内全列、超限压行；重复会话合并）
+        detail = []
         shown = set()
-        n_shown = 0
         for dom in sorted(dom_miss, key=lambda d: -len(dom_miss[d])):
             for s in dom_miss[dom]:
                 key = (s.first, dom)
@@ -558,7 +596,7 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
                 shown.add(key)
                 exts = (domains.get(dom) or {}).get("exts", [])
                 had_edit = any(s.edits.get(e) for e in exts)
-                add(
+                detail.append(
                     "- %s `%s`：%s 意图，未触发%s"
                     % (
                         session_label(s),
@@ -569,11 +607,11 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
                         else "，无相关编辑（可能小问小改不需要 skill）",
                     )
                 )
-                n_shown += 1
-                if n_shown >= 15:
-                    break
-            if n_shown >= 15:
-                break
+        detail_kept, detail_rest = budget_split(detail, args.budget)
+        for line in detail_kept:
+            add(line)
+        if detail_rest:
+            add(rest_hint(detail_rest))
         add("")
         add(
             "> 判据：**意图命中 + 相关编辑 + 零触发** 才是重嫌疑；只意图命中可能只是随口一问。"
@@ -606,12 +644,15 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     if over:
         add("| skill | 触发会话数 | 双无会话数 | 占比 | 判读 |")
         add("| --- | --- | --- | --- | --- |")
-        for name, (cand, tot) in sorted(over.items(), key=lambda kv: -kv[1][0]):
+        over_rows, over_rest = budget_split(sorted(over.items(), key=lambda kv: -kv[1][0]), args.budget)
+        for name, (cand, tot) in over_rows:
             pct = "%.0f%%" % (100.0 * cand / tot)
             verdict = (
                 "样本不足" if tot < args.min_sample else ("需关注（边界太宽信号）" if cand * 2 >= tot else "正常区间")
             )
             add("| `%s` | %d | %d | %s | %s |" % (name, tot, cand, pct, verdict))
+        if over_rest:
+            add(rest_hint(over_rest, lambda kv: "`%s`" % kv[0]))
         add("")
     else:
         add("（窗口内暂无可判定的过度触发数据）")
@@ -664,13 +705,16 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         add("| --- | --- | --- | --- | --- |")
         ordered = sorted(  # 主循环置顶，其余按 input 降序（同值按名稳定）
             ((k, v) for k, v in by_agent.items() if k != "-"), key=lambda kv: (-kv[1][1], kv[0])
-        )[:10]
+        )
         if "-" in by_agent:
             ordered.insert(0, ("-", by_agent["-"]))
-        for a, (n, i, o) in ordered:
+        agent_kept, agent_rest = budget_split(ordered, args.budget)
+        for a, (n, i, o) in agent_kept:
             label = "主循环" if a == "-" else ("未知 agentId" if a == "?" else "`%s`" % a)
             pct = "%.0f%%" % (100.0 * i / tot_in) if tot_in else "-"
             add("| %s | %d | %s | %s | %s |" % (label, n, fmt_n(i), fmt_n(o), pct))
+        if agent_rest:
+            add(rest_hint(agent_rest))
         add("")
         # 模型分布
         by_model = collections.defaultdict(lambda: [0, 0, 0])
@@ -681,18 +725,24 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         if by_model:
             add("| 模型 | turns | input | output |")
             add("| --- | --- | --- | --- |")
-            for m, (n, i, o) in sorted(by_model.items(), key=lambda kv: -kv[1][1])[:10]:
+            model_rows, model_rest = budget_split(sorted(by_model.items(), key=lambda kv: -kv[1][1]), args.budget)
+            for m, (n, i, o) in model_rows:
                 add("| `%s` | %d | %s | %s |" % (m, n, fmt_n(i), fmt_n(o)))
+            if model_rest:
+                add(rest_hint(model_rest, lambda kv: "`%s`" % kv[0]))
             add("")
-        # 成本 top 会话（input+output 降序，最多 10 行）
+        # 成本 top 会话（input+output 降序）
         add("成本 top 会话（按 input+output）：")
         add("")
         add("| 会话 | turns | input | output |")
         add("| --- | --- | --- | --- |")
-        ranked = sorted(turn_sessions, key=lambda s: -sum(t["in"] + t["out"] for t in s.turns))[:10]
-        for s in ranked:
+        ranked = sorted(turn_sessions, key=lambda s: -sum(t["in"] + t["out"] for t in s.turns))
+        ranked_kept, ranked_rest = budget_split(ranked, args.budget)
+        for s in ranked_kept:
             i, o = sum(t["in"] for t in s.turns), sum(t["out"] for t in s.turns)
             add("| %s | %d | %s | %s |" % (session_label(s), len(s.turns), fmt_n(i), fmt_n(o)))
+        if ranked_rest:
+            add(rest_hint(ranked_rest, session_label))
         add("")
         # 上下文水位（会话级峰值）：ctx = 末次响应瞬时上下文（1.17.0 采集，模型无关）。
         # in/cache 字段是逐响应求和（多请求 turn 放大 N 倍），不能当瞬时水位用——教训见
@@ -724,7 +774,8 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             )
             add("")
             rows = sorted(levels_known, key=lambda x: (-x[0], -x[2])) + sorted(levels_unknown, key=lambda x: -x[2])
-            shown = [x for x in rows if x[4] is None or x[0] > 0.45][:15]  # 窗口已知只列超警戒线；窗口未知列绝对值
+            shown_all = [x for x in rows if x[4] is None or x[0] > 0.45]  # 窗口已知只列超警戒线；窗口未知列绝对值
+            shown, shown_rest = budget_split(shown_all, args.budget)
             add("| 会话 | 水位峰值（ctx） | 模型 | 近似窗口 | 占窗口 |")
             add("| --- | --- | --- | --- | --- |")
             for ratio, s, peak, model, win in shown:
@@ -733,6 +784,8 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
                     "| %s | %s | `%s` | %s | %s |"
                     % (session_label(s), fmt_n(peak), model, fmt_n(win) if win else "-", pct)
                 )
+            if shown_rest:
+                add(rest_hint(shown_rest, lambda x: session_label(x[1])))
             add("")
             notes = []
             if no_ctx_sessions:
@@ -858,7 +911,8 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         add("")
         add("| 任务 | 描述 | 来源 | 状态 | 开始 | 时长 | token（入+出） | commit | 会话线索 |")
         add("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
-        for st in sorted(starts, key=lambda x: x["ts"], reverse=True):
+        task_rows, task_rest = budget_split(sorted(starts, key=lambda x: x["ts"], reverse=True), args.budget)
+        for st in task_rows:
             status, until = dur_words(st)
             dur = ((until or now) - st["ts"]).total_seconds()
             clue = st.get("sid_full") or "%s（仅短前缀）" % st["sid"]
@@ -876,6 +930,8 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
                     clue,
                 )
             )
+        if task_rest:
+            add(rest_hint(task_rest, lambda st: "`%s`" % st["task"]))
         add("")
         add(
             "> 报告是台账的派生视图：auto-closed/superseded 只是标注，不回头改台账（台账只追加）；"
@@ -900,8 +956,9 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     else:
         add("| 项目（cwd） | 任务 | 代理 | turns | input | output |")
         add("| --- | --- | --- | --- | --- | --- |")
-        rows = sorted(d3.items(), key=lambda kv: (-kv[1][1], kv[0]))[:30]
-        for (cwd, task, agent), (n, i, o) in rows:
+        all_rows = sorted(d3.items(), key=lambda kv: (-kv[1][1], kv[0]))
+        d3_rows, d3_rest = budget_split(all_rows, args.budget)
+        for (cwd, task, agent), (n, i, o) in d3_rows:
             add(
                 "| %s | %s | %s | %d | %s | %s |"
                 % (
@@ -913,9 +970,9 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
                     "{:,}".format(o),
                 )
             )
-        if len(d3) > 30:
+        if d3_rest:
             add("")
-            add("（共 %d 组，按 input 降序只列前 30——过滤某项目用 --project 前缀）" % len(d3))
+            add(rest_hint(d3_rest, tail="——过滤某项目用 --project 前缀"))
         add("")
         add("> 「未关联」= turn 发生时会话无活跃任务（宁缺毋滥不猜归属）；无 task= 键的旧行同样归此桶。")
         add("")
@@ -956,8 +1013,13 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         if res:
             add("| 项目（cwd） | 常驻资产 | 字节 | 暴露会话数 | 累计暴露（字节×会话） |")
             add("| --- | --- | --- | --- | --- |")
-            for (cwd, name), (size, n) in sorted(res.items(), key=lambda kv: (-kv[1][0] * kv[1][1], kv[0]))[:20]:
+            res_rows, res_rest = budget_split(
+                sorted(res.items(), key=lambda kv: (-kv[1][0] * kv[1][1], kv[0])), args.budget
+            )
+            for (cwd, name), (size, n) in res_rows:
                 add("| %s | `%s` | %s | %d | %s |" % (cwd, name, "{:,}".format(size), n, "{:,}".format(size * n)))
+            if res_rest:
+                add(rest_hint(res_rest, lambda kv: "`%s`" % kv[0][1]))
             add("")
             add(
                 "> 高累计暴露 + §2/§3 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选"
@@ -969,8 +1031,11 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
             add("")
             add("| 项目（cwd） | 项目 skill（按需） | 潜在字节 |")
             add("| --- | --- | --- |")
-            for (cwd, name), size in sorted(ondemand.items(), key=lambda kv: (-kv[1], kv[0]))[:20]:
+            od_rows, od_rest = budget_split(sorted(ondemand.items(), key=lambda kv: (-kv[1], kv[0])), args.budget)
+            for (cwd, name), size in od_rows:
                 add("| %s | `%s` | %s |" % (cwd, name, "{:,}".format(size)))
+            if od_rest:
+                add(rest_hint(od_rest, lambda kv: "`%s`" % kv[0][1]))
         add("")
         add(
             "（harness 快照覆盖率：%d/%d 会话——1.47.0 前的旧会话无此字段，不在本节分母）"
@@ -998,8 +1063,11 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         if moved:
             add("| 会话 | 产出 commits | 区间首条 |")
             add("| --- | --- | --- |")
-            for s, commits in moved[:15]:
+            moved_kept, moved_rest = budget_split(moved, args.budget)
+            for s, commits in moved_kept:
                 add("| %s | %d | `%s` |" % (session_label(s), len(commits), commits[0][:60]))
+            if moved_rest:
+                add(rest_hint(moved_rest, lambda sc: session_label(sc[0])))
             add("")
         else:
             add("（窗口内 head 有变化的会话 0 个——产出为空或区间查询不可达）")
@@ -1028,19 +1096,25 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     if tool_rows:
         add("| 工具 | 调用数 | err=1 | 占比 |")
         add("| --- | --- | --- | --- |")
-        for t, (tot, err) in sorted(tool_rows.items(), key=lambda kv: -kv[1][0])[:15]:
+        tool_kept, tool_rest = budget_split(sorted(tool_rows.items(), key=lambda kv: -kv[1][0]), args.budget)
+        for t, (tot, err) in tool_kept:
             add("| `%s` | %d | %d | %.0f%% |" % (t, tot, err, (100.0 * err / tot) if tot else 0.0))
+        if tool_rest:
+            add(rest_hint(tool_rest, lambda kv: "`%s`" % kv[0]))
         add("")
         add("> err=-（响应形状未知）不进失败分母；err 判定口径见 §6。")
         add("")
     if bash_fail_rows:
         add("反复失败命令 top（同 (项目, 命令) 的 err=1 计数）：")
         add("")
-        for (cwd, cmd), (n, sids) in sorted(bash_fail_rows.items(), key=lambda kv: -kv[1][0])[:10]:
+        bash_kept, bash_rest = budget_split(sorted(bash_fail_rows.items(), key=lambda kv: -kv[1][0]), args.budget)
+        for (cwd, cmd), (n, sids) in bash_kept:
             add(
                 "- %s · `%s` ×%d / %d 会话"
                 % (cwd.replace("\\", "/").rsplit("/", 1)[-1] or cwd, cmd or "(空命令)", n, len(sids))
             )
+        if bash_rest:
+            add(rest_hint(bash_rest))
         add("")
     add("模式候选（obs-distill Stop 统计提炼器，节流 1h/次；只产候选不自动落盘，确认走既有升维判据）：")
     add("")
@@ -1051,8 +1125,11 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
                 cands = [line.rstrip() for line in f if line.lstrip().startswith("- ")]
             add("> 源：%s（%d 条候选）" % (os.path.basename(distill_files[-1]), len(cands)))
             add("")
-            for line in cands[:15]:
+            cand_kept, cand_rest = budget_split(cands, args.budget)
+            for line in cand_kept:
                 add(line)
+            if cand_rest:
+                add(rest_hint(cand_rest))
         except OSError:
             add("（最新 distill 文件读取失败）")
     else:
@@ -1110,6 +1187,11 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         "三类统计候选——命令反复失败 ≥3 / 固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次；"
         "语义分析默认关（AINMM_OBS_SEMANTIC=1 开，haiku 单提示）；候选不自动落盘。"
     )
+    add(
+        "- 注入预算（1.68.0+）：每段清单行数上限 `--budget`（默认 30，0 = 全量），"
+        "超限条目压一行保留线索（名称逗号连排或条数提示）——防报告长清单撑爆消费方上下文；"
+        "独立 CLI（nexusops-obs）跟进该参数前，显式指定时回退本脚本。"
+    )
     add("")
     add("## §7 反馈建议")
     add("")
@@ -1127,11 +1209,11 @@ def _forward_cli():
 
     转发目标 `nexusops-obs report` + 同名参数（--since/--until/--min-sample/--out），
     输出契约一致（markdown 到 stdout / --out 落盘）；--ledger 是本插件特有参数（CLI 无），
-    显式指定时走本脚本读文本台账；--project CLI 侧未跟进（epic V0 非目标，排期跟进），
-    显式指定时同样回退本脚本。SQLite 台账未建（未跑 nexusops-obs import）也回退。
+    显式指定时走本脚本读文本台账；--project（epic V0 非目标）与 --budget（注入预算，
+    CLI 侧未跟进）显式指定时同样回退本脚本。SQLite 台账未建（未跑 nexusops-obs import）也回退。
     """
     exe = shutil.which("nexusops-obs")
-    if not exe or "--ledger" in sys.argv or "--project" in sys.argv:
+    if not exe or "--ledger" in sys.argv or "--project" in sys.argv or "--budget" in sys.argv:
         return
     if not os.path.exists(os.path.join(os.path.expanduser("~"), ".claude", "observation", "observation.db")):
         return

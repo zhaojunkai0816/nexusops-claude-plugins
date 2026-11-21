@@ -166,14 +166,14 @@ mod 进程内事件（v1.6.0，补 settings hook 看不到的信号；写同一�
 ## 4. 观测报告（obs-report.py 生成 §0-§6，模型补建议段）
 
 ```bash
-python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--out FILE]
+python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--budget 30] [--out FILE]
 ```
 
 分段语义：
 - §0 数据来源与覆盖（快照/意图/**mod** 覆盖率、多主机、局限声明）。
 - §1 消费总览（含 agent offer/启动分母表）。
 - §2 死 skill（真分母）。
-- §3 漏触发候选（明细最多 15 行，按「意图+编辑+零触发」分重嫌疑）。
+- §3 漏触发候选（明细超预算压行，按「意图+编辑+零触发」分重嫌疑）。
 - §4 过度触发候选（双无判据，无法判定者如实列出）。
 - §5 Token 成本（归属/模型/top 会话/上下文水位，仅 mod 会话）。
 - §5C harness 常驻成本榜（r:常驻/s:按需分账，1.47.0 起）。
@@ -181,6 +181,8 @@ python3 scripts/obs-report.py [--since YYYY-MM-DD] [--until ...] [--min-sample 2
 - §5E 工具失败与模式候选（err 聚合 + distill 候选，1.48.0 起）。
 - §6 口径备忘（含 mod 优先快照兜底去重）。
 - §7 反馈建议（模型解释：调哪个 description / 合并下线 / 分级调整 / 成本大头与水位超线定位 / harness 高暴露低证据资产指路 `/ainmm:eval`，每条标依据行 + 「需用户确认」）。
+
+**注入预算（压行降级）**：每段清单行数上限 `--budget`（默认 30，0 = 全量）——超限条目压一行保留线索（名称逗号连排或条数提示），防止长清单（死 skill 可达数百行）撑爆消费方上下文；要看全量清单传 `--budget 0`。
 
 **原则：敢于摊开数据。** 漏触发多、死 skill 多、过度触发——这些「不健康」指标比「用了多少次」更有价值，因为它们暴露问题。月度复盘的 90% 价值在问题里。
 
