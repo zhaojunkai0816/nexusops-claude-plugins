@@ -86,6 +86,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **两型升维建议**：同类沉淀出现 ≥3 次仍未升维 → 列升维候选——**知识型**提炼进 rules 自动加载层（known-bad-patterns 红线 / verification-gates 检查项）；**操作型**（重复多步流程）按选型固化项目 skill（`.claude/skills/`，语义流程）或 hook（`.claude/settings.json`，确定性检查），判定跨项目通用的提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 迁移草稿）。
 - **outcome 存疑候选**：观测台账 outcome 事件（self-improving 收尾自报，1.70.0+）按 disputed 判据（failure ≥2 且 success=0 且跨 ≥2 会话）命中的知识/skill → 并入三态对账清单（降权/停用候选，用户确认后落盘；observe 只列清单，报告侧见 `ainmm:ainmm-observation` §4B）。
 - **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 两段式边界或降级回 memory。
+- **固化草稿期转正对账**：`disable-model-invocation: true` 的固化 skill（草稿区，见 `ainmm:ainmm-self-improving` §5 两区制）——grep 台账拿显式调用证据：同类任务验证有效 → 提议转正（去 flag，用户确认后生效区）；草稿期零调用零需要 → 提议撤回（降级回 memory 条目，不占 skill 位）。
 - **效果体检指路**：对账中发现高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议用户跑 `/ainmm:eval` 做受控效果评估（两臂 Δ / 代理信号）；本命令不做效果实验，只管保鲜对账。
 
 **修正动作**：三态处置 + 升维建议全部**列清单用户确认后落盘**（沿 rules 确认红线）；索引对账随 memory 类走。
@@ -135,6 +136,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **`.gitkeep` 占位对账**（机械项，自动修）：`docs/`、`requirements/`、`.autotest-loop/` 下目录**当前实际有 git 可见文件**（工作区存在的已跟踪文件，或未忽略的未跟踪文件）时，残留的 `.gitkeep` 占位删除；**空目录、只剩空子目录、只剩被 ignore 文件（如 coverage.db）、索引里有但工作区已删的文件，一律保留占位**（删了目录会从 git 消失）。ainmm 插件 hook 在 SessionStart/Stop 已自动兜底，此处对存量一次性清账。
 - **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，AGENTS.md「目录结构」段敏捷形态补丁）额外对 epic/feature 对账。
   - **知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（按规范结构对账，偏差项提议迁移 `/ainmm:reorg`，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁）；代码已有 `debt-` 标记或架构评审/质量度量持续产债务而项目无 `docs/debt/` → 提议补技术债台账。
+  - **术语表提议**：`docs/domain/` 已有多篇业务文档但无 `glossary.md` → 提议建术语表（懒填充不预填；每词条一小节——定义段 + 「别这么用」清单；规约见 `ainmm:ainmm-knowledge` 的 general-docs-layout.md 组一，audit 免深度契约）。
   - **知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；挂保鲜协议（frontmatter `source_files`/`anchor_commit`）的文档跑 `nexusops-rules docs drift --format json`（项目根执行，CLI ≥ 0.14.0）拿确定性清单（直接命中/间接影响/锚点问题/未纳管），命中 → 提示人工复核，确认态保护照旧不自动改写（协议与工具见 `ainmm:ainmm-knowledge` 的 knowledge-audit.md「漂移检测」）。
   - **未挂协议**的知识文档 → 提示纳管（补 source_files/anchor_commit）；对象轴新鲜度跑 `doc-freshness.py`（确定性，插件 `scripts/`，`${CLAUDE_PLUGIN_ROOT}` 定位）——引用源文件最后 git 提交晚于条目日期（+1 天缓冲）即 possibly_stale，gitignore 参考目录自动剔除，判据不可得如实标 unknown 不猜；命中提示人工复核，不自动改写（口径见 `ainmm:ainmm-knowledge` 的 knowledge-audit.md「保鲜与废弃」）。
   - **技术债台账对账**（存在 `docs/debt/`）：复审日期已过的 open/接受条目 → 提示复审；标 repaid/已关闭仍留详情文件或索引行且无验证证据 → 提示核验后删。

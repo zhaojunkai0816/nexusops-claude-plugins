@@ -53,6 +53,7 @@
 
 - **README 增设「知识地图（按需查阅路径）」段**，给 AI 确定性阅读路径（懂名词→domain · 动链路→flows · 问为什么→decisions · 查依赖→infrastructure · 找原始资料→references），写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节。
 - **一篇一主题**：一个业务概念/一条链路/一个服务或模块/一个决策，文件名即检索入口。
+- **术语表（`domain/glossary.md`）**：领域术语速查，**懒填充**——被反复误读的术语才收，不预填、不为写而写。每词条一个小节：小节标题即术语名，下接定义段（≤3 句：是什么、管什么、边界）与「**别这么用**」清单（每条一个误读 + 正确处置）；audit 对 glossary 免深度契约（术语速查不是结构化知识文档）。
 - **AGENTS.md 目录段片段**（沿用本组命名时写入）：
   ```
   - `docs/` —— 项目知识库（详见 docs/README.md 知识地图）：domain/ 业务领域（概念消歧/规则/状态机） · flows/ 业务流程（场景→链路） · services/ 服务职责与契约语义 · decisions/ 架构决策 ADR（已拍板裁定+为什么；任务/计划不进） · infrastructure/ 基础设施（缓存/MQ/中间件） · references/ 参考资料

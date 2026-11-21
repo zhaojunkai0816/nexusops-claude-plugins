@@ -121,12 +121,14 @@ def parse_frontmatter(text: str) -> dict[str, object]:
 
 
 def doc_type(rel_path: Path) -> str:
-    """按相对路径推断文档类型。"""
+    """按相对路径推断文档类型（glossary 独立类型——术语表是词条清单，不做深度契约）。"""
     parts = rel_path.parts
     if len(parts) == 1:
         return "root-readme" if rel_path.name == "README.md" else "root-doc"
     if rel_path.name == "README.md":
         return "dir-readme"
+    if rel_path.stem == "glossary":
+        return "glossary"
     return parts[0]
 
 

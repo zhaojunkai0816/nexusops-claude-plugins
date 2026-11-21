@@ -47,6 +47,8 @@
 
 **业务 why 代码里没有** → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
 
+**豁免**：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`knowledge-audit.py` 的 `doc_type` 独立判 `glossary`）；载体规约见 [general-docs-layout.md](general-docs-layout.md) 组一「术语表」。
+
 ## 3. 审计六维
 
 `/ainmm:knowledge` 的验收基准。审计分两层：确定性信号管「有没有、规不规范」，语义复核管「够不够深、说法对不对」。两层各管一段，不互相替代。
