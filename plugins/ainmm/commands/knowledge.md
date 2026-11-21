@@ -35,6 +35,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
   - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
 - **CRG 可用性**：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
+- **续跑检测**：目标报告目录已有 `job.json` 且未完成项 > 0（`job-ledger.py summary --file <目录>/job.json`）→ AskUserQuestion 问「续跑（从 pending 继续，跳过已完成）还是重来」——重来须先删旧账本；续跑不重跑 done 项、不重复写盘。
 
 ## 阶段 1 · 审计（只读）
 
@@ -57,6 +58,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 - `audit.md`：六维摘要 + 逐项证据（`file:line`）+ 评分
 - `actions.json`：动作表（schema 见下）
+- `job.json`：可续跑账本——`job-ledger.py init --file <报告目录>/job.json --id <YYYYMMDD>-<slug> --kind knowledge-refactor --baseline "$(git rev-parse --short HEAD)" --item <动作id>（逐个）`，项 ID 与 `actions.json` 的动作 id 一一对应
 - 配置缺失时附可粘贴的 `nexusops.ainmm` 片段
 
 ### 审计六维
@@ -99,6 +101,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 ## 阶段 2 · 一次确认
 
 汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` **一次**问范围：**全部整理（推荐）** / 仅 P0 / 选目录 / 先看报告。用户明确说「不用问了，全做」时跳过确认按全部执行。不逐条骚扰。
+
+**阶段 3–5 逐项过账**（`job-ledger.py`，`--file <报告目录>/job.json` 下同）：每个动作执行前 `item --file … claim <动作id>`、落盘且回归通过后 `complete <动作id>`、失败 `fail <动作id> --reason "<一句话>"`（**不中断其余，继续下一项**）、范围外确认不做 `skip <动作id> --reason`。中断后重入走阶段 0 的续跑检测，重放只做未完成项。
 
 ## 阶段 3 · 格式规范化（全量，不只修命中的）
 
@@ -165,7 +169,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 ## 阶段 6 · 复核与迭代
 
-跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5；仍不达标 → 如实列残留项与原因，不硬凑。同步 AGENTS.md「目录结构」段（移动改变了顶层结构时机械对账）、`docs/README.md` 知识地图。
+跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `job-ledger.py pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。同步 AGENTS.md「目录结构」段（移动改变了顶层结构时机械对账）、`docs/README.md` 知识地图。
 
 ### 验收记分卡（Definition of Done）
 
@@ -183,7 +187,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 **对用户怎么说**：先说结论（知识库整理到什么程度、主要改了什么），再给报告路径与验收记分卡，最后列残留项与下一步精确命令；用户可见文本不出现内部代号（脚本名、内部枚举），报告文件里可以保留。
 
-- 报告落 `.claude/reports/ainmm/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令。
+- 报告落 `.claude/reports/ainmm/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令；附账本摘要（`job-ledger.py summary`——done/failed/skipped 计数与降级记录），收尾 `phase --set report` 关账。
 - 删除/归档动作不在本命令执行：标 `delete-candidate` 并指路 `/ainmm:clean`（归位优先、删除需存活副本/证据）。
 - 改动不自动提交；提示在分支上 review 后提交。
 

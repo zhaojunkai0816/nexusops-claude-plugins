@@ -19,7 +19,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 把 `$ARGUMENTS` 当自由文本理解，不解析开关：
 
 - **范围**：用户说「只评 skills / 只看 rules」就只评该面；没说按全量体检。
-- **汇总既有结果**：用户说「看上次跑批结果」时只汇总不重跑。
+- **汇总既有结果**：用户说「看上次跑批结果」时只汇总不重跑（有 `job.json` 先看 `summary` 拿各插件完成度，failed 插件提示补跑）。
 - **模型 / 成本上限**：默认按下方命令示例（sonnet-5 被测、haiku 4.5 判官、单次上限 5 美元）；用户指定按其指定。
 - 范围说不清 → AskUserQuestion 问一次（单次最多 4 题，超了分多次问）。
 
@@ -69,6 +69,9 @@ mkdir -p .claude/reports/ainmm/eval/<name> && claude plugin eval <插件名或�
 ```
 
 - **结果归档约定**：JSON 落 `.claude/reports/ainmm/eval/<插件名>/<时间戳>.json`（中央归档按插件分目录，gitignore）；`plugins/<name>/evals/results/<时间戳>/report.html` 跑完一并归档同目录；`evals/results/` 只当临时产物目录。
+- **跑批账本（可续跑）**：跑批开始先建账本——`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" init --file .claude/reports/ainmm/eval/<name>/job.json --id eval-<name> --kind eval-run --baseline "$(git rev-parse --short HEAD)" --item <插件名>`（逐插件登记）。
+  - 每插件跑前 `item … claim <插件名>`、跑完（含退出码 1 的正常判定语义与 partial）`complete`、进程级失败（超时/崩溃/成本中断）`fail --reason`。
+  - 中断重跑只做账本未完成项（`pending` 清单），已烧完的 batch 不重复——`--max-cost-usd` 是单次闸，账本是跨次闸。
 - **退出码 1 ≠ 失败**：默认 `--threshold 1.0` 偏严（要求逐 run 全过）——判处置看 Δ 不看退出码；退出码 2（partial）如实报原因。
 - **判别力预检**：两臂都满分（天花板效应）= case 测不出差异——加难 case 或收紧判据后重测，Δ=0 不可归因为「skill 无用」。
 - 汇总（数字只出自脚本，不手算）：
