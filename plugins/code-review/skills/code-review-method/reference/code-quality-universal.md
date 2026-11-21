@@ -261,3 +261,27 @@ class Order:
 ### 审查要点
 
 字段能从其他字段推导？缓存值有失效机制吗？多存一份 = 多一个不一致的机会——UI 同时存 `fullName` 和 `firstName + lastName` 同理。
+
+## 工程卫生
+
+交付前现场清理信号——不是设计质量问题，是「带病交付」：调试探针、死代码、占位符、构建产物混进 diff。
+
+```typescript
+// ❌ 一段 diff 里最常见的四类卫生残留
+const result = computeV2(order);
+// const result = computeV1(order);  // 死代码：被替代的旧实现没删
+console.log("debug order:", order);  // 调试探针：无开关裸输出
+// TODO: 异常路径还没处理            // 占位残留：无 debt 标记就交付
+import { orderFixture } from "./fixtures/debug";  // 临时调试数据混进生产路径
+
+// ✅ 清理后交付：只留生效代码
+const result = computeV2(order);
+```
+
+### 审查要点
+
+- **调试残留**：无开关的裸调试输出（`console.log` / `debugger` / `print` / 临时 `fmt.Println`）？硬编码测试数据、临时 mock、注释掉的探针进了生产路径？（走 log 框架带级别开关的受控日志不报。）
+- **死代码**：注释掉的代码块（连续 3+ 行注释带代码特征）？被新实现替代的旧函数 / 导出没删？不可达分支？
+- **占位残留**：新增代码里的 TODO / FIXME / XXX / HACK 没有对应 `debt-` 标记与台账行？（有标记走技术债通道，归可维护性「临时实现」管；这里管的是无账占位就交付。）
+- **产物误提交**：diff 新增了 `dist/` / `build/` / `coverage/` 产物、临时脚本、日志、`.DS_Store`？锁文件被动了（非依赖变更引发）？新增产物类型在 `.gitignore` 里有规则吗？
+- **范围纪律**：只报本次 diff 引入或触达的；存量卫生问题按 pre-existing 单列，不混入返工清单。机械扫描级信号（Grep 信号词 + 看新增文件路径）——成本最低的一节，适合全档位常开。
