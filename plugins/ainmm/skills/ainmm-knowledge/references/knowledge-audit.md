@@ -12,10 +12,15 @@
   - **消费**：`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中提示人工复核，确认态保护照旧、不自动改写。
   - **调用**（项目根执行）：`nexusops-rules docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]`。
   - **排除**：vendor 快照 / 第三方资料目录用 `--exclude` 跳过；项目级默认排除配 `project.yaml` 的 `nexusops.ainmm.freshness.exclude`（`enabled: true` 时生效）。
+- **对象轴新鲜度（无协议文档与 memory）**：
+  - **工具**：[doc-freshness.py](../../../scripts/doc-freshness.py)（确定性）——引用源文件最后 git 提交晚于条目日期（默认 +1 天缓冲吸收当天噪声）→ `possibly_stale`；判据不可得（未跟踪 / 无日期锚点 / 未检出关联源）如实 `unknown`，不猜。
+  - **分工**：协议挂载文档走 `docs drift` 两级比对；本脚本补**无协议文档与 `.claude/memory/`** 的对象轴——两条轴互补（一个管协议漂移、一个管对象变没变）。源文件新鲜度只认 git 提交时间，mtime 禁用（clone 场景全量假阳性）；gitignore 忽略项自动剔除（memory 显式纳入例外）。
+  - **调用**（项目根执行）：`python3 scripts/doc-freshness.py [--no-memory] [--buffer-days 1] [--format text|json] [--budget 30]`（脚本随插件分发，`${CLAUDE_PLUGIN_ROOT}/scripts/` 定位）；分组列举行数 `--budget` 控制（0 = 全量）。
+  - **消费**：`/ainmm:update` 保鲜对账引用其输出；`possibly_stale` 命中提示人工复核，确认态保护照旧、不自动改写。
 - **派生镜像直接删**：字段表/端点清单/列字典/依赖树这类可推导内容，删掉读源（代码/DDL/OpenAPI/构建文件/CRG）——不生成替代文档，也不靠 `source_files` + `anchor_commit` 长期对账；给镜像挂锚点只是把漂移登记成例行公事。
 - **时效对账**（`/ainmm:update` 执行）：
   - 知识地图 ↔ 实际目录一致性。
-  - frontmatter `confirmed` 日期久远且关联代码近期大改 → 提示人工复核，不自动改写。
+  - 协议挂载文档 `confirmed` 久远走 `docs drift`；无协议文档与 memory 的对象轴由 `doc-freshness.py` 出确定性清单（`possibly_stale` / `unknown` 分组）→ 命中提示人工复核，不自动改写。
   - 文头元数据行缺失 / 不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示。
 - **下沉与上浮**：某类知识 ≥3 次被引用 / 踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）；AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
 - **技术债台账**：按 [knowledge-debt.md](knowledge-debt.md) 对账——复审到期、偿还证据、代码标记 ↔ 索引行 ↔ 详情文件一对一。
