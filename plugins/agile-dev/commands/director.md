@@ -1,5 +1,5 @@
 ---
-description: 智能调度总入口（手动触发）。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（技术链全段：需规补审/architect 方案/测试设计/分批编码/两段式评审/部署/qa-designer 验收；测试设计：触达 UI/E2E/BDD 面或含交互/状态流转/表单字段的 story 在编码前由 qa-designer 产 test-design.md，纯后端沿用覆盖率反推；门控语义与收尾固定步骤均同 /agile-dev:design——现场清理 + 产物退役仪式（过程态出 docs/flows 校准/契约与取舍理由蒸馏/知识库正向对账——该沉的知识逐项核已落归属载体，排期沉淀承诺不认）+ 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）；**大批量任务（多 story/多模块/大面积改动）必须先拆细粒度单元、按优先级逐单元跑链，每单元过门即最小提交**（判据与纪律见 ../references/batch-splitting.md，命中才读，禁一锅端）；用户明说补全测试时链尾追加补测棒：auto-tester 一体补测（设计+落码+自验），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
+description: 智能调度总入口（手动触发）。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（技术链全段：需规补审/architect 方案/测试设计/分批编码/两段式评审/部署/qa-designer 验收；测试设计：触达 UI/E2E/BDD 面或含交互/状态流转/表单字段的 story 在编码前由 qa-designer 产 test-design.md，纯后端沿用覆盖率反推；门控语义与收尾固定步骤均同 /agile-dev:design——现场清理 + 产物退役仪式（过程态出 docs/flows 校准/契约与取舍理由蒸馏/知识库正向对账——该沉的知识逐项核已落归属载体，排期沉淀承诺不认）+ 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）；**大批量任务（多 story/多模块/大面积改动）必须先拆细粒度单元、按优先级逐单元跑链，每单元过门即最小提交**（判据与纪律见 ../references/batch-splitting.md，命中才读，禁一锅端）；拆出的独立单元写集不相交即主动多 worktree 并行（完工自审门 + 冲突喂回，不设大批量门槛）；用户明说补全测试时链尾追加补测棒：auto-tester 一体补测（设计+落码+自验），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
 argument-hint: "<任务描述，如：把结算页改成新版设计并补测试>"
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
@@ -20,7 +20,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调。
   - 全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含——大块内容 spec 节 / diff / 报告全文**先落盘再传路径与节定位**、agent 自行 Read，自包含指「任务 + 路径 + 定位」自包含，不指全文搬运进 prompt）。
   - **产品链需要多 PM 分头脑暴时**——主会话当 PO **同批并行调** `agile-dev:product-manager`（同一需求议题、独立上下文互不共享，一次消息发多个 Agent 调用），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）。
-- **并行波次调度**：大批量按依赖波次推进——契约/数据模型/共享基建/feature 共享基线第 0 波串行先做并提交为基线 `B0`；同波内写集不相交（Grep/CRG 核过）的单元用 `isolation: "worktree"` 并行派 developer（同波 ≤3，从 `B0` 起、只在自家分支提交），评审与测试设计（只读）同波并行；构建 Gate 在各工作树串行跑、主会话按依赖序串行 merge（`tasks.md` 与主分支提交主会话单写；纪律见 `../references/batch-splitting.md`）
+- **并行波次调度（并行性分析前置）**：architect 单元划分产出后主会话即做写集相交分析（Grep/CRG 核触达面）——≥2 个可独立交付单元且写集不相交即按依赖波次 + worktree 并行推进，**不设大批量门槛**（大批量判据只管强制拆分）；契约/数据模型/共享基建/feature 共享基线第 0 波串行先做并提交为基线 `B0`（`tasks.md` 与主分支提交主会话单写；纪律见 `../references/batch-splitting.md`）
+  - 同波并行派 developer 用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add` 自建），从 `B0` 起、只在自家分支提交、提交带 `Unit: <单元号>` trailer，同波 ≤3；评审与测试设计（只读）同波并行；构建 Gate 在各工作树串行跑、按依赖序串行 merge，冲突喂回原单元 developer（处置见步骤 5 门控）
 - **门控把关**：门控语义与 /agile-dev:design 一致。
   - product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）。
   - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；三表无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
@@ -58,7 +59,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - ❌ 不认：`.claude/todo/**` 任务清单、`.claude/specs/**/tasks.md`、interface-contract / API 契约草稿、设计稿 / 线框、聊天里的需求描述、既有代码 diff——这些是任务清单 / 过程产物 / 技术产物，不能顶替需规。
   - 三态处置：`基线存在` → 技术链；`无基线` → 先走产品链（主会话当 PO：PM 脑暴 → 汇总定稿 → product-reviewer 评审 → 落 docs/requirements/）再进技术链，禁止用 todo / 契约顶替；`无业务行为的单点`（纯工程 / 配置 / 设计工艺）→ 单点单段自检并记 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)`、范围经用户确认。
   - 判不了 → 停下问用户，不猜。
-- **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建/feature 共享基线第 0 波串行先提交，同波写集不相交可并行） + 逐单元跑下述对应链路，每单元过门即最小提交（`Task: <deliveryId>` trailer）；拿不准按大批量处理（拆细总比一锅端便宜）
+- **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建/feature 共享基线第 0 波串行先提交，同波写集不相交可并行） + 逐单元跑下述对应链路，每单元过门即最小提交（`Task: <deliveryId>` trailer）；拿不准按大批量处理（拆细总比一锅端便宜）。**并行性分析不设此门槛**——判据未命中时也做：拆出的独立单元写集不相交即并行推进（见「你的职责·并行波次调度」）
 - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
 
 ## 执行流程：技术链编排（步骤 3）
@@ -73,7 +74,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
 4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
-5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**大批量并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
+5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
@@ -100,12 +101,15 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 执行流程：逐棒调度与门控（步骤 4-6）
 
-4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行；技术链按依赖波次推进单元（大批量，见 `../references/batch-splitting.md`）或按批（单 story 大改动），过门即提交，每完成一个单元即时简报一行。同波并行时一次消息发多个 Agent 调用（每个 prompt 给死 `files_scope`），评审可同波并行；构建 Gate 与 git 提交串行，`tasks.md` 与提交只由主会话写。
+4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行；技术链按依赖波次推进单元（并行性分析后写集不相交即并行，见 `../references/batch-splitting.md`）或按批（单 story 大改动），过门即提交，每完成一个单元即时简报一行。同波并行时一次消息发多个 Agent 调用（每个 prompt 给死 `files_scope`），评审可同波并行；构建 Gate 与 git 提交串行，`tasks.md` 与提交只由主会话写。
+   - **并行派工 prompt 固定要素①完工自审**：编码与 Gate 完成后先自审再报——重读任务 payload 与引用的 spec / `test-design.md` 节，逐条把需求/AC 追溯到实现与验证证据，覆盖边界、失败路径与负向要求；发现问题先修再报，报告固定含「完工自审」节（需求→证据逐条对照 + 已修项 + 未决项）。
+   - **并行派工 prompt 固定要素②worktree 纪律**：只在自家 worktree 与自家分支干活（原生 `isolation: "worktree"`，从 `B0` 起，提交带 `Unit: <单元号>` trailer）；不查看、不 diff 其他并行单元的分支或工作树（单元间评审 diff 由主会话落盘投喂）；worktree / 分支布局与派工说明不符 → 停下报告，不静默换地方干活。
 5. **门控**：
    - product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链同此环）。
    - **测试设计上抛项（不可验 AC / 未定义交互态）未处置 → 不进 developer**，回需求侧（design 链修或用户拍板）。
    - 验收模式发现设计外新缺口 → 交用户决定回设计补条目还是直接补测，不静默略过；设计条目未落码 / 断言不到位 → 喂回对应 developer 返工。
    - product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）。
+   - **并行单元 merge 冲突喂回**：冲突不再即停——主会话把冲突文件清单与对方分支定位喂回该单元 developer（就在该单元自家 worktree 继续，不重建），其把自家改动重放到新基线形状上解决（**结构以基线为准**，不为省事采纳分支侧布局），提交后主会话重跑受影响集 Gate 再 merge，`tasks.md` 该行返工轮次 +1；主会话不顺手代解。三条护栏命中即停下问用户：共享契约文件（公共契约/路由表/类型索引/包清单/迁移目录）冲突、敏感路径八类单元冲突、2 轮未解。
    - UI 视觉门高/中级问题 → 喂回 developer 返工重审（同 3 轮上限；未装截图工具按是否人工核对设计母题 / `design-tokens.json` 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`，不计入 PASS）。
    - qa Gate4 不绿 → 不交付，缺口反馈；**所有返工后的 Gate 只重跑失败 + 受影响用例**（作用域见 `../references/affected-test-scope.md`），不整轮全量重跑；有性能目标时 Gate5 未过（或未验证且无正当原因）→ 不交付。
    - **触发 Gate6 时**：主会话跑下列命令（CLI ≥ 5.1.0），结果 `PASS` 才放行。
@@ -128,7 +132,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
 - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
 - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（三表齐全、无静默遗漏），纯后端不触发的已记理由；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
-- 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff
+- 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**
 - 测试作用域已循——Gate3/Gate4/Gate6 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」
 - Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`；等价变异有豁免证据
 - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
@@ -159,7 +163,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
-每次 Agent 返回先过两道编排校验：**自洽校验**——agent 结论与报告明细矛盾（称 PASS/全绿但明细含失败或缺口项、称已验证但无证据路径）即判契约违约，退回重报、不采信结论；**人的位置在信息最不确定处**——验收口径 / 范围边界 / 不可逆操作 / 敏感路径这些拿不准的点停下问人，其余不确定由门禁自动打回重拆，不逐环节等人。
+每次 Agent 返回先过两道编排校验：**自洽校验**——agent 结论与报告明细矛盾（称 PASS/全绿但明细含失败或缺口项、称已验证但无证据路径），并行单元报告缺「完工自审」节，即判契约违约，退回重报、不采信结论；**人的位置在信息最不确定处**——验收口径 / 范围边界 / 不可逆操作 / 敏感路径这些拿不准的点停下问人，其余不确定由门禁自动打回重拆，不逐环节等人。
 
 子代理只负责报待确认点/遗留风险（按「问题｜为什么需要决策｜建议含推荐｜回退」给，缺决策要素退回重报），**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
 
@@ -176,7 +180,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 固定链路入口：`/agile-dev:design <需求>`（需求设计链直跳）——技术链无独立入口，统一走本命令
 - 角色：全部 `@agile-dev:<role>`（17 个，见插件 README 角色表）——含兜底执行者 `general-agent`（调研/搜索/多步执行，专职角色都不匹配时才派）
 - 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:initialize` 产，仅 init 过的项目有）
-- 大批量拆分纪律：`../references/batch-splitting.md`（判据命中才读）
+- 大批量拆分与并行波次纪律：`../references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）
 - AC 样例变异门：`../references/ac-example-mutation.md`（Gate6 触发/契约/runner/差分，命中才读）
 - 敏感单元自审确认：`../references/self-audit-gate.md`（敏感路径八类命中才读）
 - 中断与自交接：`../references/handoff-template.md`（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做，或 guardian 上下文水位到交接阈值时，按 frontmatter + 六节写 `handoff-<slug>.md`，「已排除的假设」「Do not」必填；`HANDOFF_AUTOSPAWN=1` 时用 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <文件>` 拉起后继会话，否则把交接路径告诉用户）

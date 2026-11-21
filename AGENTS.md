@@ -104,7 +104,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - 两段式评审门：product-spec-reviewer 合规 → code-reviewer 质量；敏感路径八类单元过门后追加二次确认自审。
 - **过门即最小提交**：临时实现须有 `debt-` 代码标记 + `docs/debt/` 台账行，无账按隐藏债返工。
 - qa-designer 验收：有 test-design.md 则对照设计逐条核验 + Gate4；触发时跑 Gate6 样例变异；无则整体覆盖核对；验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵落 feature 基线。
-- **大批量任务（≥3 可独立交付单元或预估 ≥20 文件）必须拆细粒度单元、按优先级逐单元过门、每单元最小提交**——纪律见 `references/batch-splitting.md`（命中才读）。
+- **大批量任务（≥3 可独立交付单元或预估 ≥20 文件）必须拆细粒度单元、按优先级逐单元过门、每单元最小提交**——拆出的独立单元写集不相交时主动多 worktree 并行（完工自审 + 冲突喂回，不设大批量门槛）；纪律见 `references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）。
 
 ### quick
 

@@ -14,7 +14,7 @@
 
 | 入口 | 负责 | 干什么 |
 | --- | --- | --- |
-| [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链；门控同 design；大批量任务拆细粒度单元、按依赖波次推进（契约先行，同波写集不相交可并行）、逐个过门、过门即最小提交，纪律见 [references/batch-splitting.md](references/batch-splitting.md)），汇总交付 |
+| [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链；门控同 design；任务拆细粒度单元、按依赖波次推进（契约先行，写集不相交即多 worktree 并行）、逐个过门、过门即最小提交，纪律见 [references/batch-splitting.md](references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
 | [/agile-dev:ui](commands/ui.md) | 主会话（设计负责人） | 默认先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document），再读项目设计系统与页面现状，调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）；重设计时用 impeccable critique/audit 取证，有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码 |
 | [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [stack-loading-map](skills/stack-loading-map/SKILL.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
@@ -43,7 +43,7 @@
 ## 大批量与落盘纪律
 
 - **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端。
-  - 拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控。
+  - 拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建第 0 波串行先行，同波写集不相交可并行开发——并行性分析不设大批量门槛，判据只管强制拆分；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控。
   - 每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账。
   - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：
@@ -66,7 +66,10 @@
   - `spawn <file> [--force]`：校验通过后 `claude -p` 短 prompt 只指向交接文件，清理 `CLAUDE_CODE_CHILD_SESSION`、设 `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`，detached 输出落 `sessions/<uuid>.jsonl`。
   - `status <workspace>`：列代际与状态。退出码 0 成功 / 2 校验不过或被止损拦截 / 1 意外异常。
   - 审计：validate / spawn / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`。
-- **并行隔离**：大批量并行单元用 Agent 原生 `isolation: "worktree"`，从基线 `B0` 起、只在自家分支提交；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge（纪律见 [references/batch-splitting.md](references/batch-splitting.md)）。
+- **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线 `B0` 起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge（纪律见 [references/batch-splitting.md](references/batch-splitting.md)）。
+  - **完工自审门（并行单元）**：developer 先自审再报——重读任务与 spec/测试设计节，逐条把需求/AC 追溯到实现与验证证据，报告固定含「完工自审」节；缺节或与明细矛盾退回重报，自审节在才 merge。
+  - **冲突喂回**：merge 冲突归该单元 developer 解决——原 worktree 重放到基线形状（结构以基线为准），重跑受影响集 Gate 再 merge；共享契约文件冲突、敏感路径冲突、2 轮未解才上抛用户。
+- 并行完工自审与冲突归属纪律参考开源项目 [swarm-forge](https://github.com/unclebob/swarm-forge) 的 handoff 协议设计。
 - **上下文水位传感器**在 guardian（`GUARDIAN_CONTEXT_*`）；到交接阈值时注入指令，拉起由本插件脚本执行，hook 不重启会话。
 
 配置（`nexusops.env`：团队共享进 `project.yaml`，机器私有进 `project.local.yaml`）：
