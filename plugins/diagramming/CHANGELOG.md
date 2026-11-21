@@ -1,0 +1,18 @@
+# Changelog
+
+`diagramming` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
+
+## 0.2.0 - 2026-11-17
+
+### 修复
+- skill 全量评审修复——93 skill 按 skill-judge 静态评审后全量整改 + 25 插件 minor bump
+
+## 0.1.1 - 2026-11-10
+
+### 修复
+- 补齐 Windows/macOS 跨平台兼容
+
+## 0.1.0 - 2026-11-10
+
+### 变更
+- 拆出 diagramming 通用图格式插件

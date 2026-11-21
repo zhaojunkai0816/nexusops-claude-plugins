@@ -96,7 +96,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随 `PREREQUISITES.md` 交付。
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
 ## 七、提交规范
-- commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
+- commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）；版本 bump 同步重跑 `bash scripts/generate-changelog.sh <插件名>` 更新插件 CHANGELOG.md（基于 git 历史重建版本段，改名继承链见脚本头；收录插件不建 CHANGELOG，版本跟上游）。
 - **禁 AI 署名 trailer**，正文结束即结束。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff），commit-msg 拦 AI 署名（signature-* 规则组）；**工具缺失直接拦提交并给装机指引，不放行**。
 - 提交前 `nexusops-rules commit` 扫凭据残留（security-credential-* 规则组；hooks 已自动跑，此处为手动兜底）。
@@ -146,5 +146,5 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 ### 发布、文案与提交
 - [ ] 改根 README 插件列表 / marketplace description 时保持一句话说明（≤150 字）；根 README 表格只做索引不塞明细，流程性内容用列表（见 `known-bad-patterns.md` 反模式十七）。
 - [ ] 守 `.claude/rules/` 体量：单文件目标 ≤150 行（常驻自动加载）；超出把完整反例/判例/清单下沉 `.claude/pitfalls/`，rules 留红线 + 索引——下沉的是条件性明细，不是必读操作步骤（反模式十四判据：条件性不是行数）。
-- [ ] 插件产出物落点按 `artifact-locations.md`：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬。
+- [ ] 插件产出物落点按 `artifact-locations.md`：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；版本 bump 后重跑 `scripts/generate-changelog.sh` 同步插件 CHANGELOG.md（收录插件不涉及）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；commit 无 AI 署名；改动 push 后提醒用户重启 Claude Code 生效。

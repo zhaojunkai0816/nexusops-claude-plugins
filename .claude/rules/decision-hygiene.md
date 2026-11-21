@@ -28,7 +28,7 @@
 
 - 描述本仓**自身的演进史**而非现状——「已退役 / 已删除 / 已迁移 / 已并入 /（原 X）」式注记。
 - 判据一句话：**删掉这句后，文档仍完整描述现状 → 它是墓碑，直接删**。记得旧状态的人有 git，不记得的人只被墓碑困惑——墓碑没有任何受众。
-- 合法历史只有三个 append-only 的家：git 提交、`docs/decisions/` ADR、`docs/topics/` 文末状态段；living 文档只写现状。
+- 合法历史只有四个 append-only 的家：git 提交、`docs/decisions/` ADR、`docs/topics/` 文末状态段、自研插件 `CHANGELOG.md`（`scripts/generate-changelog.sh` 生成）；living 文档只写现状。
 - 边界（功能性内容，不是墓碑）：对外部世界的弃用知识（`datetime.utcnow()` 3.12 弃用、Vue 2 `/deep/` 废弃、WCAG 4.1.1 移除）、面向消费项目的迁移操作指令（update 清理旧 MCP 条目）、领域语义（软删除数据的「已删除」）。
 
 ## 索引同步
@@ -43,7 +43,7 @@
 ## 红线
 
 - **禁**保留「已知过时」的决策挂置（本仓库选直接删，不选标废留置；deprecated 标记只用于「已确认过时但仍有历史参考价值」的人工保留场景，默认不用）。
-- **禁**living 文档写墓碑句——删/迁对象时同步删光全部引用句，不写「已退役/已迁移/（原 X）」式变更史注记（演进史只进 git / ADR / 状态段）。
+- **禁**living 文档写墓碑句——删/迁对象时同步删光全部引用句，不写「已退役/已迁移/（原 X）」式变更史注记（演进史只进 git / ADR / 状态段 / 插件 CHANGELOG）。
 - **禁**删后不改对应索引（`docs/README.md` 生成段跑 `docs index` 重生成）。
 - **禁**把裁定档案只写记忆不落 ADR——团队级「为什么」进 `docs/decisions/`（分流见 `docs/domain/content-carriers.md`）。
 - **禁** tracked 文档（ADR / docs / README）的来源与关联指向 `.claude/todo/`、`.claude/specs/`、`.claude/plans/` 等 gitignore 过程产物——读者 clone 后看不到；改指 ADR / `docs/` 长期文档。

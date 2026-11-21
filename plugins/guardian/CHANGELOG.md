@@ -1,0 +1,67 @@
+# Changelog
+
+`guardian` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
+
+## 1.2.2 - 2026-11-20
+
+### 新增
+- 命令调用统一为「命令 + 一段描述」，选项改交互问询
+
+### 文档
+- 修正配置载体与水位依赖说明
+
+## 1.2.1 - 2026-11-20
+
+### 新增
+- 记录会话改动账本
+- 增加跨会话接续摘要
+- 首次失败注入首因提示
+- 指令加载遥测、知识候选提醒、会话收尾与写冲突提示
+
+### 修复
+- 插件运行时文本改说人话并新增用户可见文案规范
+
+### 变更
+- 账本改名为文件改动记录
+
+## 1.2.0 - 2026-11-19
+
+### 变更
+- 观测流水按会话×hook 分文件并补 sid
+
+## 1.1.0 - 2026-11-19
+
+### 新增
+- 新增 /ainmm:clean 文档生命周期 GC 并合并 ADR 族谱
+- 上下文水位交接与原生 worktree 并行
+
+### 修复
+- 导出 nexusops-rules env 并清理死变量
+
+### 变更
+- feat(plugins)!: hook 适配器档位对齐 CLI 6.0.0（ERROR/WARN），文档口径统一全拼规则 ID
+
+## 1.0.4 - 2026-11-17
+
+### 变更
+- 装配 eslint/prettier/ruff 工具链并同步 ts 栈规则迁移
+
+## 1.0.3 - 2026-11-17
+
+### 变更
+- 过程产物 untrack + git hooks 硬门挂载 + 脚本注释定标
+
+## 1.0.2 - 2026-11-17
+
+### 新增
+- hook 观测日志时间改本地可读格式
+
+## 1.0.1 - 2026-11-17
+
+### 新增
+- 配置载体统一 project.yaml 三件套（hooks/repo-lint/ainmm/文档全量收口）
+
+## 1.0.0 - 2026-11-17
+
+### 新增
+- guardian 过程守卫插件 + 全适配器观测日志埋点与 stdin 模拟测试

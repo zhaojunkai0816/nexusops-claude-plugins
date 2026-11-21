@@ -1,0 +1,38 @@
+# Changelog
+
+`performance` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
+
+## 未发布
+
+### 变更
+- 装配 eslint/prettier/ruff 工具链并同步 ts 栈规则迁移
+
+## 0.4.0 - 2026-11-17
+
+### 新增
+- 新增 web 插件收拢跨框架前端公共层
+
+## 0.3.0 - 2026-11-17
+
+### 修复
+- skill 全量评审修复——93 skill 按 skill-judge 静态评审后全量整改 + 25 插件 minor bump
+
+## 0.2.1 - 2026-11-10
+
+### 修复
+- 补齐 Windows/macOS 跨平台兼容
+
+## 0.2.0 - 2026-11-05
+
+### 新增
+- 拆分 k6 专项 skill 与通用性能方法论
+
+## 0.1.1 - 2026-11-05
+
+### 新增
+- marketplace/plugin.json 描述精简为一句话说明
+
+## 0.1.0 - 2026-11-04
+
+### 新增
+- 性能考虑设为编码必做，性能测试按栈拆分并新增 Gate5
