@@ -97,9 +97,9 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
 ## 七、提交规范
 - commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）；版本 bump 同步重跑 `bash scripts/generate-changelog.sh <插件名>` 更新插件 CHANGELOG.md（基于 git 历史重建版本段，改名继承链见脚本头；收录插件不建 CHANGELOG，版本跟上游）。
-- **禁 AI 署名 trailer**，正文结束即结束。
-- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff），commit-msg 拦 AI 署名（signature-* 规则组）；**工具缺失直接拦提交并给装机指引，不放行**。
-- 提交前 `nexusops-rules commit` 扫凭据残留（security-credential-* 规则组；hooks 已自动跑，此处为手动兜底）。
+- **原生 AI 署名放行**（工具自加的 `Co-Authored-By` 等是跨工具溯源显示层，裁定见 ADR-20261121）；规则只提醒疑似编造人类身份（`signature-unknown-identity`），**禁**模型编造人名署名。
+- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；**CLI 缺失直接拦提交并给装机指引，不放行**。
+- commit-msg 跑署名校验 + 注入 `Provenance-Session` 溯源键；post-commit 追加溯源台账 `.claude/logs/provenance/commits.jsonl`（溯源失败静默，政策见 ADR-20261121）；提交前 `nexusops-rules commit` 扫凭据残留为手动兜底（hooks 已自动跑）。
 - 自研脚本纪律：`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
 ## 红线
 - **禁**插件代码/文档/待续清单写真实凭据值（占位符代替）。
@@ -121,7 +121,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**文档索引层堆料——根 README 插件列表与 marketplace.json description 只写一句话说明（是什么 → 管什么 → 分工边界，≤150 字），组件/配置/规则明细沉插件 README；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表不用表格（known-bad-patterns 反模式十七）。
 - **禁**`.claude/rules/` 单文件无节制膨胀——rules 会话**全量自动加载**，单文件目标 ≤150 行；完整反例/判例/清单下沉 `.claude/pitfalls/`（按需读），rules 只留红线精选 + 索引与触发句（已知实例：`known-bad-patterns.md` 红线层 + `pitfalls/plugin-authoring-pitfalls.md` 完整判例）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
-- **禁**commit 加 AI 署名 trailer。
+- **禁**模型编造人类身份署名（原生工具自署放行，溯源政策见 ADR-20261121）。
 ## Checklist（新增/改动插件时）
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。
@@ -147,4 +147,4 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 改根 README 插件列表 / marketplace description 时保持一句话说明（≤150 字）；根 README 表格只做索引不塞明细，流程性内容用列表（见 `known-bad-patterns.md` 反模式十七）。
 - [ ] 守 `.claude/rules/` 体量：单文件目标 ≤150 行（常驻自动加载）；超出把完整反例/判例/清单下沉 `.claude/pitfalls/`，rules 留红线 + 索引——下沉的是条件性明细，不是必读操作步骤（反模式十四判据：条件性不是行数）。
 - [ ] 插件产出物落点按 `artifact-locations.md`：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；版本 bump 后重跑 `scripts/generate-changelog.sh` 同步插件 CHANGELOG.md（收录插件不涉及）。
-- [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；commit 无 AI 署名；改动 push 后提醒用户重启 Claude Code 生效。
+- [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；署名只放行工具原生自署（禁编造人类身份）；改动 push 后提醒用户重启 Claude Code 生效。

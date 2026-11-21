@@ -62,7 +62,10 @@ user-invocable: false
 
 版本方法与 Gate0 版本门禁是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 `nexusops-rules version plan`；Gate0 `nexusops-rules version check`：freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh）。
 
-本 skill 只保留与版本无关的 **AI 署名门禁**（commit-msg 剥离 AI trailer，默认装）与 **提交门禁**（pre-commit 调 `nexusops-rules commit`），脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)。
+本 skill 保留与版本无关的两件默认装，脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)：
+
+- **署名校验 + 溯源注入**：commit-msg——原生 AI 署名放行、只提醒编造身份；`rules.provenance.enabled: true` 时注入 Provenance-Session。
+- **提交门禁**：pre-commit 调 `nexusops-rules commit`。
 
 ## Known Bad Patterns（AI 易踩陷阱）
 

@@ -134,7 +134,7 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 
 Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](skills/ainmm-self-improving/SKILL.md)（`ainmm:ainmm-self-improving` skill，全员，单文件自包含）——学习事件类型学五类 / 沉淀判据（必沉淀·值得·不沉淀 + 五问自检 + 操作型三条）/ 元数据纪律（有来源有边界有版本）/ 落点路由（零新知识载体）/ 两型升维（知识进 rules · 操作固化 skill/hook + 通用性路由）/ 注入匹配 / 效果回写三态 + 固化效果对账 / 反模式正反成对。
 - [pitfalls-layout.md](skills/ainmm-norms/references/pitfalls-layout.md) —— 陷阱三层结构约定（rules/ 红线索引 + `.claude/pitfalls/` 全集 + P0/P1/P2 分级）
-- [scripts/check-ai-signature.sh](skills/ainmm-norms/references/scripts/check-ai-signature.sh) —— AI 署名门禁（commit-msg 剥离 AI trailer，与版本无关默认装）
+- [scripts/check-ai-signature.sh](skills/ainmm-norms/references/scripts/check-ai-signature.sh) —— 署名校验 + 溯源注入（commit-msg：原生 AI 署名放行、只提醒编造身份、注入 Provenance-Session；`--post-commit` 形态写溯源台账；与版本无关默认装）
 - 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
   - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
   - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱

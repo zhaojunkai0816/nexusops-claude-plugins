@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# commit-msg —— 拦 commit message 的 AI 署名 trailer（signature-ai-trailer / signature-identity / signature-generated）。
-# 规则实现（身份关键词清单唯一维护点）在 nexusops-rules CLI：
-#   commit --message-file <file> --fix —— 先剥自动注入的 Co-Authored-By，再拦残留署名。
-# 红线：本仓门禁是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
+# commit-msg —— 提交署名校验 + 溯源会话键注入。
+# 署名政策（ADR-20261121）：工具自署的原生 AI 署名放行（溯源显示层）；
+# signature-unknown-identity（WARN）只提醒疑似编造的人类身份，不阻断。
+# 溯源：配置启用且有会话环境时追加一行 Provenance-Session（provenance append；
+# 旧版 CLI 无此命令时静默跳过）；溯源失败静默，不阻塞提交。
+# 署名校验是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
 # 装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）。
 set -uo pipefail
 
@@ -14,5 +16,7 @@ die() {
 msg_file="${1:?用法: commit-msg <commit-msg 文件>}"
 bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
 command -v "$bin" >/dev/null 2>&1 ||
-  die "nexusops-rules CLI 未安装，AI 署名检查无法执行——必须先装：npm install -g nexusops-rules-cli（或设 NEXUSOPS_RULES_BIN），见 PREREQUISITES.md"
-exec "$bin" commit --message-file "$msg_file" --fix
+  die "nexusops-rules CLI 未安装，提交检查无法执行——必须先装：npm install -g nexusops-rules-cli（或设 NEXUSOPS_RULES_BIN），见 PREREQUISITES.md"
+"$bin" commit --message-file "$msg_file" || exit 1
+"$bin" provenance append --message-file "$msg_file" >/dev/null 2>&1 || true
+exit 0

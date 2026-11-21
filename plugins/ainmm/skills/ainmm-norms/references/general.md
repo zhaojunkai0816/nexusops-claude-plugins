@@ -5,11 +5,11 @@
 
 ## commit
 
-### commit 禁 AI 署名 trailer
-- ❌ 末尾加 `Co-Authored-By: Claude ...` / `🤖 Generated with [Claude Code]` / `Generated-by:`
-- ✅ 正文结束即结束，无任何 trailer；commit message 中文 + conventional-commits
-- **为什么**：项目规范明确禁止，**覆盖 Claude 的默认署名行为**。
-- **脚本兜底**：`scripts/check-ai-signature.sh`（commit-msg hook）剥自动注入项 + 拦截剩余 AI 署名——LLM 遵守是第一道，脚本是兜底（Cursor 等环境会自动注入，光靠自觉拦不住）。
+### commit 署名：原生 AI 署名放行，禁编造人类身份
+- ❌ 模型在 commit message 里编造人类身份署名（`Co-Authored-By: 张三 <...>`——人没参与却署名，拉人背锅）
+- ✅ 工具自署的原生 AI 署名（`Co-Authored-By: Claude ...` 等生成标记）保持原样不动；人类身份只有真实共同参与（结对/review）才署；commit message 中文 + conventional-commits
+- **为什么**：原生 AI 署名是跨工具溯源的显示层（哪个工具产的，clone 即查），剥掉反而丢信息（插件仓 ADR-20261121）；编造人类身份是责任伪造，唯一要拦的形态。
+- **脚本兜底**：`scripts/check-ai-signature.sh`（commit-msg hook）跑 `nexusops-rules commit`——原生署名放行，`signature-unknown-identity`（W 提醒）对不在已知 AI 工具清单内的身份提醒确认；同时注入 `Provenance-Session` 溯源键（`rules.provenance.enabled: true` 时）。
 
 ### 提交最小化，禁夹带无关改动
 - ❌ 修一个 bug 顺手重排全文件格式、改无关命名、夹带别的半成品改动——diff 膨胀到 review 无法聚焦，出问题无法精准 revert

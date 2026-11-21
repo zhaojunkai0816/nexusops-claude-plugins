@@ -1,5 +1,5 @@
 ---
-description: AINMM 项目/上下文初始化脚手架（手动触发；用户要新项目一步到位时先按 project:new 搭项目骨架再建上下文，已有代码项目只建上下文）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local.yaml` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径一律引用 `project.local.yaml` 的 KEY 不写实际值；AI 署名门禁默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
+description: AINMM 项目/上下文初始化脚手架（手动触发；用户要新项目一步到位时先按 project:new 搭项目骨架再建上下文，已有代码项目只建上下文）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local.yaml` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径一律引用 `project.local.yaml` 的 KEY 不写实际值；署名校验 + 溯源注入默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
 argument-hint: "<初始化项目上下文；新项目可加一句「连骨架一起搭」>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
@@ -51,7 +51,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 - **版本模块**（`.claude/rules/versioning.md` + Gate0 版本门禁 `nexusops-rules version check`：freeze / bump / pom-sync + pre-commit 版本行接入）：本步只**收集适用信号作 2.6 候选推荐**，**不强装**——
   - **适用信号**（版本化交付项目）：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、已有发版提交 `chore(release): vX.Y.Z`）。
-  - **不适用**（无信号，2.6 推荐「不启用」）：纯文档仓库、无发版产物的脚本/配置集合、无下游消费版本的个人工具。**`check-ai-signature.sh`（AI 署名门禁）与版本无关，仍默认装**。
+  - **不适用**（无信号，2.6 推荐「不启用」）：纯文档仓库、无发版产物的脚本/配置集合、无下游消费版本的个人工具。**`check-ai-signature.sh`（署名校验 + 溯源）与版本无关，仍默认装**。
   - 用户明说不要版本模块 → 2.6 不问，直接标「不启用」。
 
 ## 2.5 装配信号：知识库
@@ -205,7 +205,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 5.6 落地 Gate0 提交前门禁（githook，按 2.6 装配方案）
 
-**分工先知**：模型侧提交纪律（AI 署名 / 凭据 / debt 台账 / 过程产物 / 私有配置）已由已装插件 hook（PreToolUse 提交门禁）零安装兜住；本步装的项目 git hook 管「人的提交」——模型提交时两边都触发、同规则同判定，不冲突、不重复装配。
+**分工先知**：模型侧提交纪律（编造身份署名 / 凭据 / debt 台账 / 过程产物 / 私有配置）已由已装插件 hook（PreToolUse 提交门禁）零安装兜住；本步装的项目 git hook 管「人的提交」——模型提交时两边都触发、同规则同判定，不冲突、不重复装配。
 
 把门禁脚本模板复制到项目并启用（**已存在则跳过**）：
 - **版本门禁（仅 2.6 用户确认启用版本模块时）**：复制 `ainmm:ainmm-versioning` 的 `references/scripts/version-gate.sh` 到项目 `scripts/`（若无 scripts/ 目录则建；**薄入口**，规则实现在 `nexusops-rules` CLI ≥ 0.12.0）。
@@ -216,12 +216,13 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - **检测到 Maven（根有 pom.xml）** → `POM_SYNC=1`（判定与豁免统一 `nexusops-rules explain version-*`）。
   - 发版推导不需要安装——AI 跑 `nexusops-rules version plan` 即得（只读，不写文件不发版）。用户未确认启用版本模块 → 版本门禁不装、pre-commit 版本行不接。
 - **提交门禁（默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/commit-gate.sh` 到项目 `scripts/`（**pre-commit 薄入口**：调 `nexusops-rules commit`——暂存区凭据 security-credential-* + 提交纪律 commit-*；CLI 缺失时如实提示并放行）。
-- **AI 署名门禁（与版本无关，默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh` 到项目 `scripts/`（**commit-msg 门禁薄入口**：调 `nexusops-rules commit --message-file "$1" --fix`——署名剥离 + 消息凭据 + 署名拦截，规则细节 `nexusops-rules explain signature-*`；CLI 缺失时如实提示并放行）。
+- **署名校验 + 溯源（与版本无关，默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh` 到项目 `scripts/`——**commit-msg 薄入口**，调 `nexusops-rules commit --message-file "$1"`：原生 AI 署名放行、只提醒编造身份（`nexusops-rules explain signature-unknown-identity`）；`rules.provenance.enabled: true` 时注入 Provenance-Session。CLI 缺失时如实提示并放行。
 - 接入 pre-commit hook（版本门禁 + 提交门禁）：
   - 前端项目（husky 管理）→ `.husky/pre-commit` 加两行（`bash scripts/commit-gate.sh` + 启用版本模块时 `bash scripts/version-gate.sh`）。
   - 无 npm 的仓库（Java 等）→ **直装 `.git/hooks/pre-commit`**——不存在则建（`#!/bin/sh` + 转发行），已存在则末尾追加转发行（grep 去重，不覆盖已有内容）+ `chmod +x`。
   - `git config core.hooksPath` 已设（如 husky）→ 加到该目录的对应 hook。`.git/hooks` 不进版本库，重克隆重跑一次接入——门禁逻辑本体在版本化的 `scripts/`，不受影响。
-- 接入 commit-msg hook（AI 署名门禁，只有 commit-msg 拿得到 message 文件路径）：前端项目（husky 管理）→ `.husky/commit-msg` 加 `bash scripts/check-ai-signature.sh "$1"`；无 npm 的仓库 → 同上直装 `.git/hooks/commit-msg`（追加转发行 `bash scripts/check-ai-signature.sh "$1"`；`core.hooksPath` 已设则加到该目录）。
+- 接入 commit-msg hook（署名校验 + 溯源注入，只有 commit-msg 拿得到 message 文件路径）：前端项目（husky 管理）→ `.husky/commit-msg` 加 `bash scripts/check-ai-signature.sh "$1"`；无 npm 的仓库 → 同上直装 `.git/hooks/commit-msg`（追加转发行 `bash scripts/check-ai-signature.sh "$1"`；`core.hooksPath` 已设则加到该目录）。
+- 接入 post-commit hook（溯源台账，可选）：`.git/hooks/post-commit` 追加转发行 `bash scripts/check-ai-signature.sh --post-commit`——一行一 commit 追加提交指纹进 `.claude/logs/provenance/commits.jsonl`（observe 级观测，失败静默；`core.hooksPath` 已设则加到该目录）。
 - 不覆盖已有 hook 文件，只提示用户接入方式（脚本内部注释有接入说明）。
 - 项目已有自己的版本门禁则跳过，不强制。
 
@@ -279,7 +280,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ .claude/rules/known-bad-patterns.md（红线精选 + 索引，~100 行/已存在跳过）
 ✓ .claude/pitfalls/<stack>-pitfalls.md（完整陷阱清单，按需读，按检测到的栈生成/已存在跳过）
 ✓ scripts/version-gate.sh（MODE/POM_SYNC 按项目发版模式改写）+ scripts/commit-gate.sh + pre-commit 接入（版本门禁**仅用户确认启用版本模块**；提交门禁默认装/已存在跳过）
-✓ scripts/check-ai-signature.sh + commit-msg 接入（AI 署名门禁，默认装/已存在跳过）
+✓ scripts/check-ai-signature.sh + commit-msg 接入（署名校验 + 溯源注入，默认装/已存在跳过）+ post-commit 接入（溯源台账，可选）
 ✓ CRG 代码图谱：.claude/code-review-graph.yaml + .mcp.json/.mcp.json.example 条目 + .claude/settings.json 权限白名单 + 各仓 register/build + git post-commit hook + AGENTS.md 代码探索段（2.6 Q3 确认接入/已就绪，agent 自理完成；不接入则注明依据跳过）
 ✓ 观测：插件级 hook 全局采集（~/.claude/observation/，无项目产物）；旧版项目级观测 hooks 已清理（如检测到并确认）
 

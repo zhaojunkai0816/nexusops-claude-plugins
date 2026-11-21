@@ -3,6 +3,11 @@
 # 规则豁免由 scripts/repo-lint.py 与 nexusops-rules CLI docs check 共读同一份。
 
 nexusops:
+  # 提交溯源（ADR-20261121）：commit-msg 注入 Provenance-Session + post-commit 写本地台账
+  # .claude/logs/provenance/commits.jsonl；tool_env_map 缺省用内置链（Claude Code / ZCode / Cursor）
+  rules:
+    provenance:
+      enabled: true
   exemptions:
     # 统一豁免（规则 + 路径 glob；CLI lint / docs check 与 repo-lint 共读）
     ignore:

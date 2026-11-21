@@ -22,7 +22,7 @@ nexusops-plugins/
 │   └── hooks/ 或 skills/              # 插件组件
 ├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
 ├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，本地不入库；约定见「本地记忆」段）
-└── .githooks/                         # 本仓提交硬门：pre-commit（commit / signature / security-credential 规则组 + repo-lint）+ commit-msg（signature-ai-trailer 等 AI 署名规则）
+└── .githooks/                         # 本仓提交硬门：pre-commit（commit / signature / security-credential 规则组 + repo-lint）+ commit-msg（署名校验 + Provenance-Session 溯源注入）+ post-commit（溯源台账）
 ```
 
 - `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/`、`docs/references/cursor-plugins-official/` 同为 gitignore 本地参考。

@@ -1,19 +1,75 @@
 #!/usr/bin/env bash
-# 校验 commit message 无 AI 署名 trailer（规范禁止，见 ainmm-norms references/general.md「commit 禁 AI 署名」）。
-# 规则实现（身份关键词清单唯一维护点）在 nexusops-rules CLI：
-#   `nexusops-rules commit --message-file "$1" --fix`——先剥自动注入的 Co-Authored-By，再拦残留署名。
+# 提交署名校验 + 溯源会话键注入（commit-msg 钩子薄入口）。
+# 署名政策（插件仓 ADR-20261121）：工具自署的原生 AI 署名放行（溯源显示层）；
+# signature-unknown-identity（WARN）只提醒疑似编造的人类身份，不阻断。
+# 溯源：项目 project.yaml 的 rules.provenance.enabled: true 时，追加一行
+# Provenance-Session（旧版 CLI 无此命令时静默跳过）；溯源失败静默不阻塞提交。
+# 规则实现（身份清单唯一维护点）在 nexusops-rules CLI。
 # 本脚本只是 commit-msg 钩子的薄入口：CLI 缺失时如实提示并放行（不因工具缺失卡住提交）。
 #
 # 接入方式：
 #   前端（husky 管理）：.husky/commit-msg 加 `bash scripts/check-ai-signature.sh "$1"`
 #   无 npm 仓库：.git/hooks/commit-msg 追加一行 `bash scripts/check-ai-signature.sh "$1"`
+# 溯源台账（可选）：post-commit 钩子加 `bash scripts/check-ai-signature.sh --post-commit`
+#   ——追加一行提交指纹进 .claude/logs/provenance/commits.jsonl（observe 级观测，失败静默）。
 #
-# 用法: check-ai-signature.sh <commit-msg 文件>
+# 用法: check-ai-signature.sh <commit-msg 文件> | --post-commit
 set -uo pipefail
-msg_file="${1:?用法: check-ai-signature.sh <commit-msg 文件>}"
 bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
-if ! command -v "$bin" >/dev/null 2>&1; then
-  echo "⚠ nexusops-rules CLI 不可用，AI 署名检查已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+
+if [ "${1:-}" = "--post-commit" ]; then
+  command -v "$bin" >/dev/null 2>&1 || exit 0
+  detect="$(command "$bin" provenance detect 2>/dev/null)" || exit 0
+  [ -n "$detect" ] || exit 0
+  python_bin=""
+  for candidate in python3 python py; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" --version >/dev/null 2>&1; then
+      python_bin="$candidate"
+      break
+    fi
+  done
+  [ -n "$python_bin" ] || exit 0
+  NEXUSOPS_PROVENANCE_DETECT="$detect" "$python_bin" - << 'PYEOF' || exit 0
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+detect = os.environ.get("NEXUSOPS_PROVENANCE_DETECT", "")
+fields = dict(item.split("=", 1) for item in detect.split() if "=" in item)
+
+def run(args: list[str]) -> str:
+    return subprocess.run(args, capture_output=True, text=True).stdout.strip()
+
+top = run(["git", "rev-parse", "--show-toplevel"])
+if not top:
+    sys.exit(0)
+
+log_root = os.environ.get("GUARDIAN_LOG_DIR") or str(Path(top) / ".claude" / "logs")
+target = Path(log_root) / "provenance" / "commits.jsonl"
+target.parent.mkdir(parents=True, exist_ok=True)
+row = {
+    "schema_version": 1,
+    "commit_hash": run(["git", "log", "-1", "--format=%H"]),
+    "commit_time": run(["git", "log", "-1", "--format=%cI"]),
+    "repository": Path(top).name,
+    "branch": run(["git", "rev-parse", "--abbrev-ref", "HEAD"]),
+    "author": run(["git", "log", "-1", "--format=%an"]),
+    "tool": fields.get("tool", "human"),
+    "session_id": fields.get("session_id"),
+}
+with target.open("a", encoding="utf-8") as handle:
+    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+PYEOF
   exit 0
 fi
-exec "$bin" commit --message-file "$msg_file" --fix
+
+msg_file="${1:?用法: check-ai-signature.sh <commit-msg 文件> | --post-commit}"
+if ! command -v "$bin" >/dev/null 2>&1; then
+  echo "⚠ nexusops-rules CLI 不可用，提交检查已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+  exit 0
+fi
+"$bin" commit --message-file "$msg_file" || exit 1
+"$bin" provenance append --message-file "$msg_file" >/dev/null 2>&1 || true
+exit 0

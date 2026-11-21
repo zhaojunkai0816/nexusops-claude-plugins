@@ -21,12 +21,12 @@
 
 **核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性**——拦「bump 后跟全没有」（判定细节 `nexusops-rules explain version-pom-sync`）。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
 
-**核心校验③（默认装）：commit message 无 AI 署名 trailer**（Co-Authored-By <AI 身份> / Generated with / 🤖）——先剥自动注入的 AI Co-Authored-By，再拦剩余 AI 署名。挂 **commit-msg hook**（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
+**核心校验③（默认装）：commit 署名校验 + 溯源注入**——原生 AI 署名放行（溯源显示层），`signature-unknown-identity`（W 提醒）只对不在已知 AI 工具清单内的 `Co-Authored-By` 身份提醒确认（防编造人名）；`rules.provenance.enabled: true` 时同批注入 `Provenance-Session` 溯源键。挂 **commit-msg hook**（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
 
 脚本模板项目侧复制到 `scripts/` 并接入（前端 husky 挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`——追加一行转发、逻辑本体在版本化 scripts/，重克隆重接一次；check-ai-signature.sh 挂 commit-msg）。
 
 - **①② 选装判定**：由命令按版本化交付信号判定选装（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `ainmm:ainmm-versioning`。
-- **③ 默认装**：AI 署名门禁与版本无关（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）。
+- **③ 默认装**：署名校验与版本无关（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）；溯源台账需另接 post-commit（脚本 `--post-commit` 形态），见脚本头接入说明。
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |

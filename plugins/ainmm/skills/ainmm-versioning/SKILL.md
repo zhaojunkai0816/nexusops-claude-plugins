@@ -20,7 +20,7 @@ disable-model-invocation: true
 
 1. **提交规范（信号层）**：Conventional Commits——type 是版本位的计算输入 + CHANGELOG 分类依据。
    - 全文 [references/commit-convention.md](references/commit-convention.md)：格式、type→版本位→CHANGELOG 归类统一矩阵、release 提交。
-   - AI 纪律：**AI 跑脚本改版本字段、禁手写数字、直接发起发版**，人只确认 major/publish、禁 AI 署名。
+   - AI 纪律：**AI 跑脚本改版本字段、禁手写数字、直接发起发版**，人只确认 major/publish；署名按 norms 口径（原生工具自署放行，禁编造人类身份）。
    - 敏感信息禁令：**凡进 git 历史的文本——提交信息与代码注释同罪——禁密码/token/密钥**，`nexusops-rules commit` 凭据规则 security-credential-* 双面兜底。
 2. **版本纪律（决策层）**：AI 时代模型——**构建身份 ≠ 发布版本**。开发期版本字段冻结，变更登记在 CHANGELOG 的 `## [Unreleased]`。
    - 发版期 **AI 发起、项目执行**：`nexusops-rules version plan` 只读算版本与 CHANGELOG 原料，bump / 发版提交 / publish 归项目脚本或 CI，发版提交 `chore(release): vX.Y.Z` 即版本锚点，CLI 是可选加速与校验、不决定发版形态。人只确认 major 与 publish/deploy。
@@ -39,7 +39,7 @@ disable-model-invocation: true
 - 项目 git hook 薄入口：[references/scripts/version-gate.sh](references/scripts/version-gate.sh)（复制到项目 `scripts/`，按发版模式改 `MODE`、Maven 项目置 `POM_SYNC=1`；CLI 缺失时如实提示并放行）。
 - 敏感信息禁令兜底：pre-commit → `ainmm:ainmm-norms` 的 [commit-gate.sh](../ainmm-norms/references/scripts/commit-gate.sh)（调 `nexusops-rules commit`，staged diff 凭据 + 提交纪律）；commit-msg → [check-ai-signature.sh](../ainmm-norms/references/scripts/check-ai-signature.sh)（`commit --message-file`，消息凭据 + 署名）。占位符放行；检不住 ≠ 允许写。
 - 接入：前端（husky 管理）→ `.husky/pre-commit`；无 npm 仓库 → 直装 `.git/hooks/pre-commit`（追加一行转发，逻辑本体在版本化的 scripts/；`core.hooksPath` 已设则加到该目录的 hook）。不覆盖已有 hook，只追加。
-- **AI 署名门禁与版本无关**（commit-msg 剥离 AI trailer，默认装），属 `ainmm:ainmm-norms`，不由本 skill 覆盖。
+- **署名校验与版本无关**（commit-msg：原生 AI 署名放行、只提醒编造身份 + 溯源注入，默认装），属 `ainmm:ainmm-norms`，不由本 skill 覆盖。
 
 ## 何时读 reference
 
