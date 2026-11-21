@@ -20,8 +20,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调。
   - 全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含——大块内容 spec 节 / diff / 报告全文**先落盘再传路径与节定位**、agent 自行 Read，自包含指「任务 + 路径 + 定位」自包含，不指全文搬运进 prompt）。
   - **产品链需要多 PM 分头脑暴时**——主会话当 PO **同批并行调** `agile-dev:product-manager`（同一需求议题、独立上下文互不共享，一次消息发多个 Agent 调用），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）。
-- **并行波次调度（并行性分析前置）**：architect 单元划分产出后主会话即做写集相交分析（Grep/CRG 核触达面）——≥2 个可独立交付单元且写集不相交即按依赖波次 + worktree 并行推进，**不设大批量门槛**（大批量判据只管强制拆分）；契约/数据模型/共享基建/feature 共享基线第 0 波串行先做并提交为基线 `B0`（`tasks.md` 与主分支提交主会话单写；纪律见 `../references/batch-splitting.md`）
-  - 同波并行派 developer 用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add` 自建），从 `B0` 起、只在自家分支提交、提交带 `Unit: <单元号>` trailer，同波 ≤3；评审与测试设计（只读）同波并行；构建 Gate 在各工作树串行跑、按依赖序串行 merge，冲突喂回原单元 developer（处置见步骤 5 门控）
+- **并行波次调度（并行性分析前置）**：architect 单元划分产出后主会话即做写集相交分析（两边各自要改的文件有无重叠，Grep/CRG 核触达面）——≥2 个可独立交付单元且改动文件不重叠即按依赖波次 + worktree 并行推进，**不设大批量门槛**（大批量判据只管强制拆分）；契约/数据模型/共享基建/feature 共享基线是先行波，串行先做、提交成基线提交（所有并行分支的共同出发点）（`tasks.md` 与主分支提交主会话单写；纪律见 `../references/batch-splitting.md`）
+  - 同波并行派 developer 用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add` 自建），从基线提交起、只在自家分支提交、提交带 `Unit: <单元号>` trailer，同波 ≤3；评审与测试设计（只读）同波并行；构建 Gate 在各工作树串行跑、按依赖序串行 merge，冲突喂回原单元 developer（处置见步骤 5 门控）
 - **门控把关**：门控语义与 /agile-dev:design 一致。
   - product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）。
   - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；三表无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
@@ -31,7 +31,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读 spec 与证据、重复未改动结论，结论变化即作废；见 `../references/self-audit-gate.md`），未确认按门控不完整返工。
   - **测试作用域**：Gate3/Gate4/Gate6 默认只跑受影响集（改动对应测试 + 被改符号的调用方测试）——作用域判定、各栈命令与全量触发条件见 `../references/affected-test-scope.md`；全量只在交付基线/公共契约/影响面不可判/CI 跑，返工只重跑失败 + 受影响用例，禁止每次小修/返工 `mvn verify` + `npm build` + 三栈全量重跑。
   - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 可继续可提交但不算 PASS；`SKIP(未验: 原因)` 不提交、停下问用户、依赖单元 blocked；两种 SKIP 均在汇总显式列出。
-- **最小提交把关**：技术链每单元（大批量）或每批（单 story 大改动）过门后由主会话 git commit（不 push，push 由用户决定）——门没过不提交、不攒大提交；大批量纪律详见 `../references/batch-splitting.md`
+- **最小提交把关**：技术链每单元（大批量）或每批（单 story 大改动）过门后由主会话 git commit（不 push，push 由用户决定；例外——并行任务的先行波收口基线提交落定后自动 push 当前交付分支，护栏见 `../references/batch-splitting.md`）——门没过不提交、不攒大提交；大批量纪律详见 `../references/batch-splitting.md`
 - **不可逆操作确认**：部署/发布类先出部署方案（部署什么/去哪环境/影响面/回滚方式），征得用户确认才调 devops-engineer
 - **汇总交付**：收各角色产出，按棒次序汇总（每一步结果 + 产物 + 待确认点），一次交付；大批量按单元列进度
 
@@ -59,7 +59,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - ❌ 不认：`.claude/todo/**` 任务清单、`.claude/specs/**/tasks.md`、interface-contract / API 契约草稿、设计稿 / 线框、聊天里的需求描述、既有代码 diff——这些是任务清单 / 过程产物 / 技术产物，不能顶替需规。
   - 三态处置：`基线存在` → 技术链；`无基线` → 先走产品链（主会话当 PO：PM 脑暴 → 汇总定稿 → product-reviewer 评审 → 落 docs/requirements/）再进技术链，禁止用 todo / 契约顶替；`无业务行为的单点`（纯工程 / 配置 / 设计工艺）→ 单点单段自检并记 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)`、范围经用户确认。
   - 判不了 → 停下问用户，不猜。
-- **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建/feature 共享基线第 0 波串行先提交，同波写集不相交可并行） + 逐单元跑下述对应链路，每单元过门即最小提交（`Task: <deliveryId>` trailer）；拿不准按大批量处理（拆细总比一锅端便宜）。**并行性分析不设此门槛**——判据未命中时也做：拆出的独立单元写集不相交即并行推进（见「你的职责·并行波次调度」）
+- **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建/feature 共享基线是先行波，串行先提交，同波改动文件不重叠可并行） + 逐单元跑下述对应链路，每单元过门即最小提交（`Task: <deliveryId>` trailer）；拿不准按大批量处理（拆细总比一锅端便宜）。**并行性分析不设此门槛**——判据未命中时也做：拆出的独立单元改动文件不重叠即并行推进（见「你的职责·并行波次调度」）
 - 需求想法/模糊议题（无定稿需规）→ 产品链（同 /agile-dev:design）：主会话当 PO 调度 PM 脑暴、汇总定稿 → product-reviewer 评审门
 
 ## 执行流程：技术链编排（步骤 3）
@@ -101,9 +101,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 执行流程：逐棒调度与门控（步骤 4-6）
 
-4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行；技术链按依赖波次推进单元（并行性分析后写集不相交即并行，见 `../references/batch-splitting.md`）或按批（单 story 大改动），过门即提交，每完成一个单元即时简报一行。同波并行时一次消息发多个 Agent 调用（每个 prompt 给死 `files_scope`），评审可同波并行；构建 Gate 与 git 提交串行，`tasks.md` 与提交只由主会话写。
+4. **逐棒调度（主会话层）**：按「你的职责·全权调度」执行；技术链按依赖波次推进单元（并行性分析后改动文件不重叠即并行，见 `../references/batch-splitting.md`）或按批（单 story 大改动），过门即提交，每完成一个单元即时简报一行。同波并行时一次消息发多个 Agent 调用（每个 prompt 给死改动文件清单），评审可同波并行；构建 Gate 与 git 提交串行，`tasks.md` 与提交只由主会话写。
    - **并行派工 prompt 固定要素①完工自审**：编码与 Gate 完成后先自审再报——重读任务 payload 与引用的 spec / `test-design.md` 节，逐条把需求/AC 追溯到实现与验证证据，覆盖边界、失败路径与负向要求；发现问题先修再报，报告固定含「完工自审」节（需求→证据逐条对照 + 已修项 + 未决项）。
-   - **并行派工 prompt 固定要素②worktree 纪律**：只在自家 worktree 与自家分支干活（原生 `isolation: "worktree"`，从 `B0` 起，提交带 `Unit: <单元号>` trailer）；不查看、不 diff 其他并行单元的分支或工作树（单元间评审 diff 由主会话落盘投喂）；worktree / 分支布局与派工说明不符 → 停下报告，不静默换地方干活。
+   - **并行派工 prompt 固定要素②worktree 纪律**：只在自家 worktree 与自家分支干活（原生 `isolation: "worktree"`，从基线提交起，提交带 `Unit: <单元号>` trailer）；不查看、不 diff 其他并行单元的分支或工作树（单元间评审 diff 由主会话落盘投喂）；worktree / 分支布局与派工说明不符 → 停下报告，不静默换地方干活。
 5. **门控**：
    - product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链同此环）。
    - **测试设计上抛项（不可验 AC / 未定义交互态）未处置 → 不进 developer**，回需求侧（design 链修或用户拍板）。

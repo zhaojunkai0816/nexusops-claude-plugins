@@ -4,6 +4,9 @@
 
 ## 未发布
 
+### 新增
+- 基线收口自动 push 纪律 + 并行调度术语说人话
+
 ### 文档
 - 并行 worktree 基线可见前提——worktree.baseRef 设 head
 
