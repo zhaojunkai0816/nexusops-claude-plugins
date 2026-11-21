@@ -66,7 +66,7 @@
   - `spawn <file> [--force]`：校验通过后 `claude -p` 短 prompt 只指向交接文件，清理 `CLAUDE_CODE_CHILD_SESSION`、设 `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`，detached 输出落 `sessions/<uuid>.jsonl`。
   - `status <workspace>`：列代际与状态。退出码 0 成功 / 2 校验不过或被止损拦截 / 1 意外异常。
   - 审计：validate / spawn / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`。
-- **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线提交起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge；先行波收口自动 push 当前分支，单元分支不 push、交付最终 push 仍由用户决定（纪律见 [references/batch-splitting.md](references/batch-splitting.md)）。
+- **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线提交起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge；链路内零 push（同一仓库的 worktree 共享对象库，本地直合），交付最终 push 由用户决定（纪律见 [references/batch-splitting.md](references/batch-splitting.md)）。
   - **完工自审门（并行单元）**：developer 先自审再报——重读任务与 spec/测试设计节，逐条把需求/AC 追溯到实现与验证证据，报告固定含「完工自审」节；缺节或与明细矛盾退回重报，自审节在才 merge。
   - **冲突喂回**：merge 冲突归该单元 developer 解决——原 worktree 重放到基线形状（结构以基线为准），重跑受影响集 Gate 再 merge；共享契约文件冲突、敏感路径冲突、2 轮未解才上抛用户。
 - 并行完工自审与冲突归属纪律参考开源项目 [swarm-forge](https://github.com/unclebob/swarm-forge) 的 handoff 协议设计。

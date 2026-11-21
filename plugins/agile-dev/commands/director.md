@@ -31,7 +31,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读 spec 与证据、重复未改动结论，结论变化即作废；见 `../references/self-audit-gate.md`），未确认按门控不完整返工。
   - **测试作用域**：Gate3/Gate4/Gate6 默认只跑受影响集（改动对应测试 + 被改符号的调用方测试）——作用域判定、各栈命令与全量触发条件见 `../references/affected-test-scope.md`；全量只在交付基线/公共契约/影响面不可判/CI 跑，返工只重跑失败 + 受影响用例，禁止每次小修/返工 `mvn verify` + `npm build` + 三栈全量重跑。
   - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 可继续可提交但不算 PASS；`SKIP(未验: 原因)` 不提交、停下问用户、依赖单元 blocked；两种 SKIP 均在汇总显式列出。
-- **最小提交把关**：技术链每单元（大批量）或每批（单 story 大改动）过门后由主会话 git commit（不 push，push 由用户决定；例外——并行任务的先行波收口基线提交落定后自动 push 当前交付分支，护栏见 `../references/batch-splitting.md`）——门没过不提交、不攒大提交；大批量纪律详见 `../references/batch-splitting.md`
+- **最小提交把关**：技术链每单元（大批量）或每批（单 story 大改动）过门后由主会话 git commit（不 push，push 由用户决定——并行单元分支提交后本地 merge 即可见，链路内零 push）——门没过不提交、不攒大提交；大批量纪律详见 `../references/batch-splitting.md`
 - **不可逆操作确认**：部署/发布类先出部署方案（部署什么/去哪环境/影响面/回滚方式），征得用户确认才调 devops-engineer
 - **汇总交付**：收各角色产出，按棒次序汇总（每一步结果 + 产物 + 待确认点），一次交付；大批量按单元列进度
 

@@ -35,10 +35,8 @@
 ## 四、并行隔离（原生 worktree）
 
 - 并行单元一律用 Agent 工具的**原生 `isolation: "worktree"`** 派发（禁手工 `git worktree add` 自建——工作树创建/清理由 harness 托管），返工在同一工作树继续，不重建。
-- **基线可见前提（派发前确认）**：原生 worktree 默认从 `origin/HEAD`（远程默认分支）分叉——并行单元要从本地基线提交起步，需项目 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`（worktree 携带未推送提交）；未设时先行波的基线提交对并行 worktree 不可见，先补配置或改串行，不带着错基线开工。
-- **基线收口自动 push**：先行波收口、基线提交落定后，主会话自动 `git push` 当前交付分支到已有 upstream——公共资产先上远端，断点可续、进度远端可见。
-  - 护栏：禁 push master / main / 项目保护分支（`rules.push.protected_branches`）；当前分支无 upstream 时不自动建远端分支（记待确认）；push 失败不阻塞、降级本地继续。
-  - 单元分支一律不 push（同一仓库的 worktree 共享对象库，本地直合即可）；交付最终 push 仍由用户决定；push 不解决基线可见性——可见性只看上一条 baseRef 前提。
+- **基线可见前提（派发前确认）**：并行工作树创建时默认从「远端默认分支的最新状态」起步（`origin/HEAD`），看不到本地还没 push 的提交——基线提交就在其中，缺了它并行单元等于拿旧代码开工。所以项目 `.claude/settings.json` 须设 `"worktree": { "baseRef": "head" }`（工作树改为从当前分支的最新本地提交起步，基线自然带上）；派发前先核这个配置，缺则先补配置或改串行，不带着错基线开工。
+- **零 push 闭环**：同一仓库的所有 worktree 共享同一个 `.git` 对象库（一个仓库的多个工作目录，本地提交彼此立刻可见）——单元分支提交后主会话本地直接 `git merge`，链路内不需要任何 push；单元分支不 push，交付最终 push 由用户决定。
 - **worktree 纪律（派工 prompt 写明）**：只在自家 worktree 与自家分支干活、只在自家分支提交（供评审与合并），不碰主分支；不查看、不 diff、不 checkout 其他并行单元的分支或工作树（单元间评审 diff 由主会话落盘投喂，防串味）；worktree / 分支布局与派工说明不符 → 停下报告，不静默换地方干活。并行上限 3。
 - **提交归属**：并行单元分支提交带 `Unit: <单元号>` trailer（与主分支提交的 `Task: <deliveryId>` 并存）；波级一致性检查与冲突溯源用 `git log --grep "Unit: <单元号>"` 反查该单元全部提交。
 - **完工自审门（并行单元专用）**：developer 编码与 Gate 完成后**先自审再报**——重读任务 payload 与引用的 spec / `test-design.md` 节，逐条把需求/AC 追溯到实现与验证证据，覆盖边界、失败路径与负向要求；发现问题先修再报（工具全绿 ≠ 任务完成）。
