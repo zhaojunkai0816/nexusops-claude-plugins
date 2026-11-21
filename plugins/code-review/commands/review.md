@@ -53,13 +53,17 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 - ${CLAUDE_PLUGIN_ROOT}/skills/code-review-method/reference/<角度清单>.md
 - ${CLAUDE_PLUGIN_ROOT}/skills/code-review-method/reference/findings-evidence-guide.md
 栈节：<按 diff 栈别指定：前端读 common-bugs 的 React/Vue 节，后端读对应语言节>
-项目上下文：AGENTS.md、.claude/rules/（known-bad-patterns 等）、REVIEW.md 存在则读
+证据轴（确定性收集，存在才读，缺失不阻塞）：
+- convention：AGENTS.md、.claude/rules/、.claude/pitfalls/、REVIEW.md
+- spec：docs/spec/、docs/requirements/ 中与改动模块相关的 story/基线（Glob 按模块名定位）
+- module_knowledge：docs/ 与 .claude/memory/ 中该模块历史知识（Grep 模块关键词，≤3 篇）
 ```
 
 纪律：
 
 - 任务书不给会话历史——审查员只盯工作产物。
 - 主会话不在任务书里复述清单内容，只指路。
+- 证据轴只给存在性入口（确定性收集），读什么、信什么由审查员推理；每条 finding 的「为什么错」回带依据轴。
 - 任一角度 agent 失败/超时 → 重派一次；仍失败则该角度在报告覆盖声明里记「未覆盖 + 原因」，不静默吞。
 
 ## 第 4 步：合并去重
@@ -76,7 +80,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 1. **人话摘要 3–5 行**：结论 + 最严重 3 条 + 建议下一步。
 2. 范围与覆盖：审了什么（BASE..HEAD、角度集）、没审什么（显式承认）。
-3. 计数行 + 分级发现：每条证据四要素（file:line / 违规原文 / 为什么错 / 怎么改）+ 状态标签 + 命中角度；同类合并报类。文件引用写成可跳转的 markdown 相对链接（目标相对报告文件）。
+3. 计数行 + 分级发现：每条证据四要素（file:line / 违规原文 / 为什么错——带依据轴 / 怎么改）+ 状态标签 + 命中角度；同类合并报类。文件引用写成可跳转的 markdown 相对链接（目标相对报告文件）。
 4. 需运行时验证项、覆盖缺口、附注（refuted / shadow / pre-existing）。
 5. 结论（approve / request_changes / block）+ 置信度。
 

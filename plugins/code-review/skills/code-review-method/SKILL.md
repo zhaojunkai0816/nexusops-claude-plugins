@@ -126,6 +126,15 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 **同类问题按类报**：同一模式散落多处（同一 API 误用出现在 5 处）合并为一条——给「类」的定义 + 抽样列实例位置 + 明确指令「**全量实例都改**」。逐行逐条点名会让被审者（尤其 agent）只修被点名的行，同类问题留一地。
 
+**证据轴**（「为什么错」的依据来源，每条 finding 标注一条；状态与标注纪律见 [findings-evidence-guide.md](reference/findings-evidence-guide.md)）：
+
+- **general** —— 角度清单 / 通用原理（默认轴）
+- **convention** —— 项目规范条款：AGENTS.md / `.claude/rules/` / `.claude/pitfalls/` / REVIEW.md（存在则读）
+- **spec** —— 设计文档条款：`docs/spec/` / `docs/requirements/` 中与改动相关的 story / 基线（存在才读）
+- **module_knowledge** —— 模块历史知识：`docs/` 与 `.claude/memory/` 中该模块的踩坑 / 决策（命中才读，≤3 篇防跑题）
+
+轴的存在性探测是确定性收集，读什么、信什么由审查员推理；带 convention / spec 轴的 finding 依据是项目拍过板的条款，优先级高于 general 直觉。
+
 ## 八、分级结论 + 对应行动
 
 | 结论 | 含义 | 行动 |

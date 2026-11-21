@@ -16,16 +16,24 @@
 
 **判定规则**：拿不准降档（confirmed → suspected），不升档；状态只升不降要有新证据。
 
-## 二、覆盖纪律（结论不越界）
+## 二、证据轴标注（「为什么错」挂在哪）
+
+每条 finding 的「为什么错」标注依据轴：`general`（角度清单 / 通用原理，默认）/ `convention`（项目规范条款）/ `spec`（设计文档条款）/ `module_knowledge`（模块历史知识）。
+
+- **带 convention / spec 轴**：引用条款原文（哪份文档哪一条）——依据是项目拍过板的东西，处置争议时以条款为准。
+- **只有 general 轴**：正常报；被审者 push back 有依据时按 SKILL.md 十一节处理（审查者也会错）。
+- **轴本身可能过时**：finding 与 convention / spec 条款冲突且代码是对的 → 该条按 refuted 处理，并提示 `/ainmm:update` 对账——不硬拗过时条款。
+
+## 三、覆盖纪律（结论不越界）
 
 1. **覆盖不完整必须显式报**：只审了部分 diff / 部分维度时，结论写「仅覆盖 X 范围，无法对整体下结论」——静态扫描或抽查结果只代表已扫范围的证据。
 2. **缺席报 unknown，不报 resolved**：上轮问题本轮没审到 / 工具没跑到，写「未复核（unknown）」，禁止写成「已解决」。
 3. **单维度失败禁止整体合格**：任一维度（安全/正确性）证据缺失时，整体结论最多到 request_changes + 待验证项，禁止 approve——「没扫到」不是「没有」。
 
-## 三、报告交付顺序
+## 四、报告交付顺序
 
 1. **范围与覆盖**：审了什么范围（BASE..HEAD / 哪些维度）、哪些没覆盖（显式承认）；
-2. **必须修项**（confirmed 的 critical/important）：每条证据四要素 + 状态标签；
+2. **必须修项**（confirmed 的 critical/important）：每条证据四要素（含依据轴）+ 状态标签；
 3. **评估后决定项**（suspected / suggestion / needs-runtime）：附状态、缺口与理由；
 4. **附注**（refuted / shadow / pre-existing 单列 / unknown 未复核项）；
 5. **一句话总结**：范围 + 发现数 + 结论（approve / request_changes / block）+ 置信度。
