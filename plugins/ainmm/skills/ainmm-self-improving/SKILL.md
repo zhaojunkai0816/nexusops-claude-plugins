@@ -127,6 +127,8 @@ user-invocable: false
 
 > **落点纪律**：correction/refuted 中含**团队级判例/约定**的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢；分流判据见项目 AGENTS.md「记忆」段，不在本 skill 重复。
 
+**写入检查（落 memory 前的确定性近重复检查，fail-open）**：新条目落盘前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/memory-write-check.py" --root <项目根> --text "<新条目正文>"`——与既有条目相似度 ≥0.85 → 不追加平行副本：合并改写进旧条目，或确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。检查零 LLM、写入即检、只警告不硬拒（防灌爆）；「该不该沉淀」的语义判断归 §3 沉淀判据，两者互补不互替。
+
 **两型升维（固化纪律）**——同类沉淀第 **3** 次出现才固化，**一次不固化，稳定才固化**（从大量轨迹提取出稳定模式，才沉淀为经验实体）：
 
 | 升维型 | 判据 | 固化目标 |
@@ -144,6 +146,7 @@ user-invocable: false
 - **command / agent 不进升维路由**——那是用户主动创建的编排层（如项目 `.claude/commands/`、`.claude/agents/` 的自建编排；插件编排入口一律 skill 形态），self-improving 只自动提议 skill / hook。
 - **通用性路由**：判定跨项目通用（不依赖本项目业务名/结构）→ 提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 给迁移草稿，人在插件仓库走 plugin-dev 流程发版）——项目环发现模式 → 插件库沉淀 → observation 台账验证使用，两环接成完整自循环。
 - **固化产物质量底线**：description 两段式边界（「当用户要…」触发词 + 「不要用于…」边界段）；SKILL.md <500 行、细节移 references。
+- **两区制生效（草稿 → 转正）**：升维固化的项目 skill 落盘先带 `disable-model-invocation: true`（草稿区：用户 `/` 可显式调、Claude 不自动加载——未验证的方法论不自动触发）；同类任务再出现 1–2 次验证流程稳定 → `/ainmm:update` 对账时提议转正（去 flag，用户确认）。hook 型固化以「先手动接一次验证无误报」为草稿等价物，再进 settings.json。
 - **固化后处置**：原 memory 条目改指向（description 改「流程已固化为 skill x」，正文保留步骤与计数），不删历史。
 
 **与项目记忆约定「不保留已知错误的旧 memory」的兼容性**——两者不冲突：
