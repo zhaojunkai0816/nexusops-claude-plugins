@@ -60,9 +60,8 @@ plugins/*/evals/results/
 MEMORY.md
 .claude/memory/
 
-# CRG post-commit 机器本地符号链接(指 .git/hooks/,机器相关不入库;
-# 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)
-.githooks/post-commit
+# .githooks/post-commit 为入库链式 launcher(溯源台账 + 转发 .git/hooks/post-commit
+# 的 CRG 图谱更新),不再忽略;CRG 实体仍在 .git/hooks/(机器本地,由 setup 装)
 
 .zcode/agent-memory/
 .claude/eval/
