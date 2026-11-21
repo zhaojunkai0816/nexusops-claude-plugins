@@ -100,7 +100,10 @@ fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-: >"$tmp/seen" "$tmp/plan" "$tmp/skipped"
+# 三个空文件各自 touch（: >a b c 只有第一个是重定向，后两个只是参数——常见 bash 坑）
+: >"$tmp/seen"
+: >"$tmp/plan"
+: >"$tmp/skipped"
 
 claude plugin list --json >"$tmp/list.json" 2>/dev/null || die "读取已安装插件失败：claude plugin list"
 jq -r --arg mk "$MARKETPLACE" '
@@ -137,7 +140,8 @@ while IFS=$'\x1f' read -r id scope project version; do
     continue
   fi
   if [ -n "$project" ] && [ ! -d "$project" ]; then
-    printf '%s\x1f%s\x1f%s\n' "$id" "$scope" "项目目录不存在：$project" >>"$tmp/skipped"
+    # 变量后紧跟多字节字符必须花括号定界（${project}；）——bash 3.2 会把 UTF-8 首字节吞进变量名报 unbound
+    printf '%s\x1f%s\x1f%s\n' "$id" "$scope" "项目目录不存在：${project}；若 marketplace 已无此插件，手删 ~/.claude/plugins/installed_plugins.json 中 ${id} 条目" >>"$tmp/skipped"
     continue
   fi
   printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "${project:-"~user"}" "$id" "$scope" "$project" "$version" >>"$tmp/plan"
@@ -200,10 +204,21 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
   else
     msg=$(jq -r '.message // empty' <<<"$line" 2>/dev/null)
     if [ "$(jq -r '.failureCode // empty' <<<"$line" 2>/dev/null)" = "not_found" ]; then
-      # marketplace 已无此插件（僵尸安装记录）：不算更新失败，给出清理命令
+      # marketplace 已无此插件（僵尸安装记录）：不算更新失败，按登记的安装位置就地清理
+      # （project/local scope 的 CLI 按当前目录定位项目，必须在其 projectPath 下执行才命中）
       stale=$((stale + 1))
-      printf '  ⊘  %-18s[%-7s] marketplace 已无此插件，清理：claude plugin uninstall %s -s %s\n' \
-        "$name" "$scope" "$id" "$scope"
+      cleaned=0
+      if [ "$scope" = "user" ]; then
+        if claude plugin uninstall "$id" -s "$scope" >/dev/null 2>&1; then cleaned=1; fi
+      elif [ -n "$project" ] && [ -d "$project" ]; then
+        if (cd "$project" && claude plugin uninstall "$id" -s "$scope") >/dev/null 2>&1; then cleaned=1; fi
+      fi
+      if [ "$cleaned" -eq 1 ]; then
+        printf '  ✔  %-18s[%-7s] marketplace 已无此插件，残留安装已清理\n' "$name" "$scope"
+      else
+        printf '  ⊘  %-18s[%-7s] marketplace 已无此插件，自动清理失败；手动跑：cd %s && claude plugin uninstall %s -s %s\n' \
+          "$name" "$scope" "${project:-.}" "$id" "$scope"
+      fi
     else
       failed=$((failed + 1))
       [ -n "$msg" ] || msg="exit $rc"
