@@ -34,7 +34,8 @@
 
 ## 四、并行隔离（原生 worktree）
 
-- 并行单元一律用 Agent 工具的**原生 `isolation: "worktree"`** 派发（禁手工 `git worktree add` 自建——工作树创建/清理由 harness 托管），从基线 `B0` 起；每个单元独立工作树与分支，返工在同一工作树继续，不重建。
+- 并行单元一律用 Agent 工具的**原生 `isolation: "worktree"`** 派发（禁手工 `git worktree add` 自建——工作树创建/清理由 harness 托管），返工在同一工作树继续，不重建。
+- **基线可见前提（派发前确认）**：原生 worktree 默认从 `origin/HEAD`（远程默认分支）分叉——并行单元要从本地基线 `B0` 起步，需项目 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`（worktree 携带未推送提交）；未设时第 0 波基线对并行 worktree 不可见，先补配置或改串行，不带着错基线开工。
 - **worktree 纪律（派工 prompt 写明）**：只在自家 worktree 与自家分支干活、只在自家分支提交（供评审与合并），不碰主分支；不查看、不 diff、不 checkout 其他并行单元的分支或工作树（单元间评审 diff 由主会话落盘投喂，防串味）；worktree / 分支布局与派工说明不符 → 停下报告，不静默换地方干活。并行上限 3。
 - **提交归属**：并行单元分支提交带 `Unit: <单元号>` trailer（与主分支提交的 `Task: <deliveryId>` 并存）；波级一致性检查与冲突溯源用 `git log --grep "Unit: <单元号>"` 反查该单元全部提交。
 - **完工自审门（并行单元专用）**：developer 编码与 Gate 完成后**先自审再报**——重读任务 payload 与引用的 spec / `test-design.md` 节，逐条把需求/AC 追溯到实现与验证证据，覆盖边界、失败路径与负向要求；发现问题先修再报（工具全绿 ≠ 任务完成）。
