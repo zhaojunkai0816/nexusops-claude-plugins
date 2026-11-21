@@ -55,6 +55,11 @@ plugins/*/evals/results/
 .claude/todo/
 .claude/plans/
 
+# 本地记忆(个人工作记忆,不入库不共享,约定见 AGENTS.md「本地记忆」段;
+# gitignore 对已跟踪文件不生效,历史跟踪件须 git rm --cached 退跟踪)
+MEMORY.md
+.claude/memory/
+
 # CRG post-commit 机器本地符号链接(指 .git/hooks/,机器相关不入库;
 # 只忽略此链接,不忽略整个 .githooks/ —— ainmm 门禁的 pre-commit/commit-msg 要进 git)
 .githooks/post-commit
