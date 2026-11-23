@@ -67,6 +67,8 @@
 
 **血缘追溯**：`handoff.sh lineage` 按代际输出「原会话 → 交接文件 → 接手会话」链；spawn 审计（`events.jsonl`）记录 `parent` / `child` / `handoff` / `generation`，认领侧车记 `parent`，后继会话的 SessionStart 日志记 `handoffFrom` / `parentSession` —— 三处可互相印证谁拉起了谁。
 
+定位上，guardian 只做传感器 + 注入——发现中断、认领交接、把接手指路交给新会话；诊断与执行由接手会话读交接、git 与日志后自己判断，方向不明或要人拍板就标 `status: blocked` 停手。不在 hook 里跑诊断子进程或合并管线，合并走项目正常提交与 Gate。
+
 ### 工作空间租约（并发写保护）
 
 交付工作空间 `.claude/delivery/<id>/` 与规格工作空间 `.claude/specs/<id>/` 的写入带租约与 Fencing：
@@ -118,13 +120,13 @@
 | `GUARDIAN_LEASE_MODE` | remind | 工作空间被其他会话持有时：`remind` / `deny` / `off` |
 | `GUARDIAN_LEASE_TTL` | 30 | 工作空间租约有效期（分钟）；持有会话每次写入续租 |
 | `HANDOFF_MAX_GENERATIONS` | 5 | 代数上限，超过拒绝拉起 |
-| `HANDOFF_MAX_BUDGET_USD` | 5 | 单代后继会话预算上限（美元，`--max-budget-usd`）；`off` / `none` / `不限` 关闭上限 |
+| `HANDOFF_MAX_BUDGET_USD` | off | 单代后继会话预算上限（美元，`--max-budget-usd`）；默认不设上限，设数字才封顶 |
 | `HANDOFF_PERMISSION_MODE` | acceptEdits | 拉起权限档 |
 | `HANDOFF_CLAUDE_BIN` | claude | CLI 路径（测试可替换） |
 
 ## /guardian:status
 
-查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与执行台账计数、工作空间租约、异常留痕明细、日志路径与开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
+查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与血缘链、工作空间租约、异常留痕明细、日志路径与开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
 
 ## 前置与启用
 
@@ -144,6 +146,6 @@ node --test plugins/guardian/hooks/tests/*.test.mjs plugins/guardian/tests/*.tes
 ## 设计裁定
 
 - 日志载体、「无状态裁定」修订边界、事件白名单扩展（`PostToolUseFailure` / `UserPromptSubmit` 两边同形）见 [ADR](../../docs/decisions/adr-20261117-observation-and-guard.md)。
-- 交接机制的宿主归位、落点统一、60/70 阈值与硬门、PreCompact 兜底见 [ADR D2](../../docs/decisions/adr-20261119-self-handoff-and-parallel-units.md)。
+- 交接机制的宿主归位、落点统一、60/70 阈值与硬门、PreCompact 兜底见 [ADR D2](../../docs/decisions/adr-20261119-self-handoff-and-parallel-units.md)；认领、租约与自动拉起见 ADR D3，交接减重与「传感器 + 注入」定位见 ADR D4（同文件）。
 - hook 可靠性与门禁分层见 [设计裁定](../../docs/topics/hook-reliability-and-gates.md)。
 - 设计借鉴：腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。

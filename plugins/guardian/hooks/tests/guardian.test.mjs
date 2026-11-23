@@ -960,6 +960,7 @@ test('SessionStart：发现 active 交接注入接手指路', () => {
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
   ok(text.includes('handoff-261123000001-t1.md'), r.stdout)
   ok(text.includes('What is ruled out'), r.stdout)
+  ok(text.includes('status: blocked'), '接手指路应给出方向不明就 blocked 的停手规则')
   const log = readFileSync(join(dir, 'sessions', 'sid-s', 'guardian-handoff-guard.jsonl'), 'utf8')
   ok(log.includes('handoff-resume'), `应留痕 handoff-resume：${log}`)
 })

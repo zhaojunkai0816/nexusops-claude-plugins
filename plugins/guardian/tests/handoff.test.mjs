@@ -308,33 +308,24 @@ function setExecutions(file, line) {
   writeFileSync(file, readFileSync(file, 'utf8').replace('- none', line))
 }
 
-test('validate：缺 Executions 节报错', () => {
+test('validate：Executions 与 delivery/unit 不再强制', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
-  writeFileSync(file, readFileSync(file, 'utf8').replace(/## Executions\n- none\n\n/, ''))
-  const r = run(root, ['validate', file])
-  strictEqual(r.code, 2)
-  ok(r.stderr.includes('Executions'), r.stderr)
-})
-
-test('validate：Executions 行格式错报错', () => {
-  const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
-  setExecutions(file, '- e1 | pytest tests | running | none') // 缺 consumed|pending 字段
-  const r = run(root, ['validate', file])
-  strictEqual(r.code, 2)
-  ok(r.stderr.includes('Executions 行格式不对'), r.stderr)
-})
-
-test('validate：合法执行记录通过', () => {
-  const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
-  setExecutions(file, '- e1 | pytest tests | done | .claude/reports/x.txt | pending')
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', {
+    commit: sha,
+    delivery: '',
+    unit: '',
+  })
+  setExecutions(file, '- e1 | pytest tests | running | none') // 旧五字段写一半也不拦
   const r = run(root, ['validate', file])
   strictEqual(r.code, 0, r.stderr)
+
+  const noExec = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2', commit: sha })
+  writeFileSync(noExec, readFileSync(noExec, 'utf8').replace(/## Executions\n- none\n\n/, ''))
+  const r2 = run(root, ['validate', noExec])
+  strictEqual(r2.code, 0, r2.stderr)
 })
 
-test('spawn：默认自动拉起且单代预算 5 美元', () => {
+test('spawn：默认自动拉起且不设预算上限', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
   const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
@@ -346,7 +337,7 @@ test('spawn：默认自动拉起且单代预算 5 美元', () => {
   strictEqual(r.code, 0, r.stderr)
   ok(waitFor(out), 'stub 应被执行')
   const captured = readFileSync(out, 'utf8')
-  ok(captured.includes('--max-budget-usd\n5'), captured)
+  ok(!captured.includes('--max-budget-usd'), '默认不传预算上限，大任务不会被截断')
 })
 
 test('spawn：被他会话认领时拒绝', () => {
@@ -410,7 +401,7 @@ test('release：释放认领后可拉起', () => {
   strictEqual(r.code, 0, r.stderr)
 })
 
-test('status：展示认领与执行台账计数', () => {
+test('status：展示认领', () => {
   const { root, sha } = mkProject()
   const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
@@ -418,7 +409,7 @@ test('status：展示认领与执行台账计数', () => {
   const r = run(root, ['status', join(root, '.claude', 'specs', 't1')])
   strictEqual(r.code, 0)
   ok(r.stdout.includes('claim=sid-a@'), r.stdout)
-  ok(r.stdout.includes('done=1'), r.stdout)
+  ok(!r.stdout.includes('exec='), '执行台账计数已移除')
 })
 
 test('lineage：输出原会话 → 交接 → 接手会话血缘', () => {

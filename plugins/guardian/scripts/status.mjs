@@ -64,22 +64,6 @@ function fmt(ts) {
     .slice(0, 19)
 }
 
-/** 统计交接正文 Executions 节的执行状态（读取失败/缺失返回 null）。 */
-function countExecutions(text) {
-  const lines = String(text || '').split(/\r?\n/)
-  const start = lines.findIndex((l) => /^##\s+Executions\s*$/.test(l))
-  if (start < 0) return null
-  const c = { running: 0, done: 0, unknown: 0, total: 0 }
-  for (let i = start + 1; i < lines.length; i++) {
-    if (/^##\s+/.test(lines[i])) break
-    const m = lines[i].trim().match(/^-\s+\S+\s*\|\s*.+?\s*\|\s*(running|done|unknown)\s*\|/)
-    if (!m) continue
-    c[m[1]] += 1
-    c.total += 1
-  }
-  return c
-}
-
 try {
   if (!existsSync(dir)) {
     console.log(
@@ -163,7 +147,6 @@ try {
           gen: pick('generation'),
           from: pick('from'),
           claim: readClaim(handoffDir, f),
-          exec: countExecutions(text),
         })
       } catch {
         /* 跳过损坏文件 */
@@ -198,12 +181,8 @@ try {
   )
   for (const h of actives) {
     const claimText = h.claim ? ` · 已由会话 ${h.claim.by} 认领` : ' · 未认领'
-    const execText =
-      h.exec && h.exec.total > 0
-        ? ` · 执行记录 ${h.exec.total} 条（running ${h.exec.running} / done ${h.exec.done} / unknown ${h.exec.unknown}）`
-        : ''
     out.push(
-      `  待续接：${h.f}（第 ${h.gen} 代）${claimText}${execText}——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
+      `  待续接：${h.f}（第 ${h.gen} 代）${claimText}——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
     )
   }
 

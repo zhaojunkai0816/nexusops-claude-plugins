@@ -1143,7 +1143,7 @@ try {
               : ''
           sessionParts.push(
             `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）${spawnedBy}${takeover}。\n` +
-              `接手第一步先读它的 What is ruled out 与 Do not，不重复已排除方向；完成后更新其 status（done/blocked）或写下一代交接。`,
+              `接手第一步先读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就先标 status: blocked 停手，不猜着改。完成后更新其 status（done/blocked）或写下一代交接。`,
           )
           logEvent(
             root,

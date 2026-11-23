@@ -71,7 +71,7 @@ nexusops:
     # 自交接与工作空间租约（键语义见 guardian README）
     # HANDOFF_AUTOSPAWN: 1              # 写 0 关闭自动拉起
     # HANDOFF_MAX_GENERATIONS: 5
-    # HANDOFF_MAX_BUDGET_USD: 5         # 单代预算上限（美元）；off 关闭上限
+    # HANDOFF_MAX_BUDGET_USD: off       # 单代预算上限（美元），默认不限制；设数字才封顶
     # HANDOFF_PERMISSION_MODE: acceptEdits
     # HANDOFF_CLAIM_TTL: 1440
     # GUARDIAN_LEASE_MODE: remind

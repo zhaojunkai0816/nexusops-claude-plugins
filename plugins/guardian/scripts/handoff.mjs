@@ -5,12 +5,12 @@
 //   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全
 //   spawn <file> [--force]    校验通过后认领并后台拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
 //   release <file>            释放交接认领（手动接管入口）
-//   status [dir]              列交接代际、状态、认领（含拉起方）与执行台账计数
+//   status [dir]              列交接代际、状态、认领（含拉起方）与后续工作
 //   lineage [dir]             按代际输出「原会话 → 交接文件 → 接手会话」血缘链
 //
 // 配置（nexusops.env，启动器已注入）：HANDOFF_AUTOSPAWN / HANDOFF_MAX_GENERATIONS /
 // HANDOFF_MAX_BUDGET_USD / HANDOFF_PERMISSION_MODE / HANDOFF_CLAUDE_BIN / HANDOFF_CLAIM_TTL。
-// 默认自动拉起开启、单代预算 5 美元；项目用 HANDOFF_AUTOSPAWN=0 或 HANDOFF_MAX_BUDGET_USD=off 覆盖。
+// 默认自动拉起开启、单代预算默认不设上限；项目用 HANDOFF_AUTOSPAWN=0 关闭自动拉起，或用 HANDOFF_MAX_BUDGET_USD 设上限。
 // 退出码：0 成功；2 校验不过或被止损拦截；1 意外异常。
 import { spawn, spawnSync } from 'node:child_process'
 import {
@@ -26,21 +26,10 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { claimHandoff, readClaim, releaseClaim } from './ownership.mjs'
 
-const REQUIRED_FIELDS = [
-  'id',
-  'from',
-  'to',
-  'type',
-  'generation',
-  'commit',
-  'created',
-  'status',
-  'delivery',
-  'unit',
-]
+const REQUIRED_FIELDS = ['id', 'from', 'to', 'type', 'generation', 'commit', 'created', 'status']
 const TYPES = new Set(['continue', 'parallel'])
 const STATUSES = new Set(['active', 'blocked', 'done'])
-const BODY_MARKERS = ['What is ruled out', 'Agents', 'Executions', 'Next move', 'Do not']
+const BODY_MARKERS = ['What is ruled out', 'Next move', 'Do not']
 const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i // 宽匹配：扫描/豁免兼容存量散落文件
 const STAMPED_NAME = /^handoff-\d{12}-.+\.md$/ // 新建强制：yymmddhhmmss 时间戳前缀，字典序即时间序
 
@@ -74,53 +63,6 @@ function parseFrontmatter(file) {
   return { meta, body: text.slice(m[0].length) }
 }
 
-/**
- * 校验 Executions 节：每条执行记录五字段、枚举合法；空节须写 `- none`。
- * @param {string} body - 交接正文。
- * @param {string[]} errors - 错误收集数组（就地追加）。
- * @returns {{running: number, done: number, unknown: number, total: number}} 执行状态计数。
- */
-function checkExecutions(body, errors) {
-  const counts = { running: 0, done: 0, unknown: 0, total: 0 }
-  const lines = String(body || '').split(/\r?\n/)
-  const start = lines.findIndex((l) => /^##\s+Executions\s*$/.test(l))
-  if (start < 0) return counts // 节缺失由 BODY_MARKERS 统一报错
-  const entries = []
-  let sawNone = false
-  for (let i = start + 1; i < lines.length; i++) {
-    if (/^##\s+/.test(lines[i])) break
-    const line = lines[i].trim()
-    if (!line) continue
-    if (/^-\s+none$/i.test(line)) {
-      sawNone = true
-      continue
-    }
-    entries.push(line)
-  }
-  if (sawNone && entries.length > 0) {
-    errors.push('Executions 不能同时写 - none 与执行记录：二选一')
-    return counts
-  }
-  if (entries.length === 0) {
-    if (!sawNone) errors.push('Executions 节为空：没有执行记录时写 - none')
-    return counts
-  }
-  for (const line of entries) {
-    const m = line.match(
-      /^-\s+(\S+)\s*\|\s*(.+?)\s*\|\s*(running|done|unknown)\s*\|\s*(\S+)\s*\|\s*(consumed|pending)$/,
-    )
-    if (!m) {
-      errors.push(
-        `Executions 行格式不对：${line}（应为 - <id> | <命令或子代理> | running|done|unknown | <产物路径或 none> | consumed|pending）`,
-      )
-      continue
-    }
-    counts[m[3]] += 1
-    counts.total += 1
-  }
-  return counts
-}
-
 /** 扫描目录内全部交接文件（排除自身），按 frontmatter generation 排序。 */
 function scanHandoffs(workspace, self) {
   let names
@@ -142,7 +84,6 @@ function scanHandoffs(workspace, self) {
         file,
         generation: Number.isFinite(generation) ? generation : 0,
         meta: parsed?.meta || {},
-        body: parsed?.body || '',
       })
     } catch {
       /* 损坏文件不阻塞扫描 */
@@ -188,7 +129,6 @@ function validate(file) {
   for (const marker of BODY_MARKERS) {
     if (!parsed.body.includes(marker)) errors.push(`正文缺「${marker}」节`)
   }
-  checkExecutions(parsed.body, errors)
   const root = projectRoot()
   const commit = String(meta.commit || '')
   if (commit && commit !== 'none' && !git(['cat-file', '-e', `${commit}^{commit}`], root).ok) {
@@ -335,7 +275,9 @@ function cmdSpawn(file, force) {
   const sessionFile = join(auditDir(root, meta.delivery), 'sessions', `${sessionId}.jsonl`)
   const prompt =
     `读取交接文件 ${abs} 并按其「Next move」继续。` +
-    `先读 What is ruled out 与 Do not，不重复已排除方向；完成后按 handoff-template 更新交接状态。`
+    `先读 What is ruled out 与 Do not，不重复已排除方向。` +
+    `动手前先判断原方向是否还成立：证据不足、需要用户拍板或原假设不成立时，把交接标 status: blocked 并写明卡点后停下，不猜着继续。` +
+    `完成后按 handoff-template 更新交接状态。`
   const args = [
     '-p',
     prompt,
@@ -347,8 +289,8 @@ function cmdSpawn(file, force) {
     'stream-json',
     '--verbose',
   ]
-  const budgetRaw = envStr('HANDOFF_MAX_BUDGET_USD', '5')
-  // off / none / 不限 → 不传预算上限；其余按美元值传给 CLI
+  const budgetRaw = envStr('HANDOFF_MAX_BUDGET_USD', 'off')
+  // off / none / 不限 / 未设置 → 不传预算上限；其余按美元值传给 CLI
   const budget = /^(off|none|不限)$/i.test(budgetRaw) ? '' : budgetRaw
   if (budget) args.push('--max-budget-usd', budget)
 
@@ -410,14 +352,11 @@ function cmdStatus(workspace) {
   }
   for (const it of items.slice().reverse()) {
     const claim = readClaim(dir, basename(it.file))
-    const ex = checkExecutions(it.body, [])
     const claimText = claim
       ? `${claim.by}@${claim.at}${claim.parent ? ` parent=${claim.parent}` : ''}${claim.source ? ` src=${claim.source}` : ''}`
       : 'none'
-    const exText =
-      ex.total > 0 ? `running=${ex.running} done=${ex.done} unknown=${ex.unknown}` : 'none'
     process.stdout.write(
-      `gen ${it.generation}\t${it.meta.status || '?'}\t${it.meta.id || '?'}\t${it.file}\tclaim=${claimText}\texec=${exText}\n`,
+      `gen ${it.generation}\t${it.meta.status || '?'}\t${it.meta.id || '?'}\t${it.file}\tclaim=${claimText}\n`,
     )
   }
   return 0
