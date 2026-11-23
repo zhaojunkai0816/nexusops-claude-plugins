@@ -49,6 +49,9 @@ plugins/*/evals/results/
 # hook 观测日志与守卫会话状态(guardian 等 hook 落盘,本地数据不进 git;
 # 裁定见 docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md)
 .claude/logs/
+# 跨会话交接文件(guardian 自交接机制,会话过程状态不进 git;
+# 裁定见 docs/decisions/adr-20261119-self-handoff-and-parallel-units.md D2)
+.claude/handoff/
 
 # AI 会话过程产物(任务清单/计划;G14 禁入库;文件名 YYYYMMDD-<slug>.md,repo-lint R15;
 # 裁定见 docs/decisions/adr-20261117-repo-process-artifacts-untrack-and-self-gates.md)

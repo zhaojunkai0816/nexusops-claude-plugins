@@ -18,10 +18,10 @@
   - why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
 - **跨工具（ZCode 兼容，硬约束）**：
   - hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop` / `PreToolUse`（门禁） / `PostToolUseFailure` / `UserPromptSubmit`（后两个 ADR-20261117 起纳入，vendored 双文档证实同名同形；ZCode 另有 PermissionRequest；deny 用 `permissionDecision` JSON，两边协议同形）。
+  - 例外：`PreCompact` 仅 Claude Code 有（ZCode 无此事件，hook 自然不触发）——只允许承载不阻塞主链路的兜底注入/拦截（如交接兜底），禁把关键路径建在其上（ADR-20261123，自交接族谱 D2）。
   - ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path` / `stop_hook_active` / `cwd`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。
   - **ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎。
-  - ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`。
-  - `mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
+  - ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`；`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
   - Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/hook-reliability-and-gates.md`。
 - **lint 规则约定**：
   - 规则实现与文档收编独立仓 **nexusops-rules-cli**（Node/TS，`nexusops-rules` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。

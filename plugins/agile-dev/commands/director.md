@@ -183,4 +183,4 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 大批量拆分与并行波次纪律：`../references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）
 - AC 样例变异门：`../references/ac-example-mutation.md`（Gate6 触发/契约/runner/差分，命中才读）
 - 敏感单元自审确认：`../references/self-audit-gate.md`（敏感路径八类命中才读）
-- 中断与自交接：`../references/handoff-template.md`（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做，或 guardian 上下文水位到交接阈值时，按 frontmatter + 六节写 `handoff-<slug>.md`，「已排除的假设」「Do not」必填；`HANDOFF_AUTOSPAWN=1` 时用 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <文件>` 拉起后继会话，否则把交接路径告诉用户）
+- 中断与自交接：[`plugins/guardian/references/handoff-template.md`](../../guardian/references/handoff-template.md)（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做，或 guardian 上下文水位到交接阈值时，按模板写 `handoff-<slug>.md` 落 `.claude/handoff/`，「已排除的假设」「Do not」必填；交接文件出现后 guardian 硬门放行，拉起后继按模板的拉起说明执行，否则把交接路径告诉用户）

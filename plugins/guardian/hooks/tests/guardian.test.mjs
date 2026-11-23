@@ -4,6 +4,7 @@ import { strictEqual, ok, doesNotThrow } from 'node:assert'
 import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
 import { mask } from '../lib/hook-log.mjs'
 
@@ -13,6 +14,18 @@ function setup() {
   const dir = watch(freshLogDir())
   dirs.push(dir)
   return dir
+}
+/** 在隔离项目根写一份 active 交接文件（activeHandoff 的扫描目标）。 */
+function writeActiveHandoff(proj, name = 'handoff-261123000001-t1.md', status = 'active') {
+  const d = join(proj, '.claude', 'handoff')
+  mkdirSync(d, { recursive: true })
+  writeFileSync(
+    join(d, name),
+    `---\nid: t1\nfrom: s1\nto: pending\ntype: continue\ngeneration: 1\ncommit: none\n` +
+      `dirty: false\ncreated: 2026-11-23T00:00:00Z\nstatus: ${status}\ndelivery: none\nunit: none\n---\n\n` +
+      `# HANDOFF — t\n\n## What is ruled out\nnone\n\n## Agents\nnone\n\n## Next move\ndo\n\n## Do not\nthat\n`,
+  )
+  return join(d, name)
 }
 after(() => assertNoEngineErrors())
 
@@ -620,23 +633,49 @@ test('上下文水位：达 warn 阈值注入一次，回落 >10 点后可再注
   const again = runHook(GUARD, ['context'], ctxPayload(dir, 800), env)
   ok(again.stdout.includes('80%'), `回落重置后应再注入：${again.stdout}`)
 })
-test('上下文交接：mode=handoff 达阈值注入交接指令，Claude 走 additionalContext', () => {
+test('上下文交接：mode=handoff 达硬门注入交接指令，无 active 交接每轮都拦', () => {
   const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-handoff-'))
+  dirs.push(proj)
   const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
-  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900), env)
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
   const out = JSON.parse(r.stdout)
-  ok(out.hookSpecificOutput.additionalContext.includes('上下文快满了'), r.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('不能空手结束'), r.stdout)
   ok(out.hookSpecificOutput.additionalContext.includes('handoff-'), '应给出交接文件命名')
-  ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求六节模板')
-  strictEqual(runHook(GUARD, ['context'], ctxPayload(dir, 900), env).stdout, '', '同代不重复')
+  ok(out.hookSpecificOutput.additionalContext.includes('.claude/handoff/'), '应给出统一落点')
+  ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求关键节模板')
+  // 硬门：无 active 交接，下一轮仍拦（每轮拦到写完为止）
+  const again = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
+  ok(again.stdout.includes('不能空手结束'), `无交接时应反复拦截：${again.stdout}`)
+  // 写入 active 交接后放行
+  writeActiveHandoff(proj)
+  const after = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
+  strictEqual(after.stdout, '', '有 active 交接应放行')
+})
+test('上下文交接：硬门点名 background_tasks 收割', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-handoff-bg-'))
+  dirs.push(proj)
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const r = runHook(
+    GUARD,
+    ['context'],
+    ctxPayload(dir, 900, { cwd: proj, background_tasks: [{ name: 'reviewer' }, 'builder'] }),
+    env,
+  )
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('收割后台子代理'), r.stdout)
+  ok(text.includes('reviewer') && text.includes('builder'), '应点名任务')
 })
 test('上下文交接：ZCode 走 decision:block', () => {
   const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-handoff-z-'))
+  dirs.push(proj)
   const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff', ZCODE_PLUGIN_ID: 't' })
-  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900), env)
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
   const out = JSON.parse(r.stdout)
   strictEqual(out.decision, 'block')
-  ok(out.reason.includes('上下文快满了'), r.stdout)
+  ok(out.reason.includes('不能空手结束'), r.stdout)
 })
 test('上下文水位：stop_hook_active 不注入', () => {
   const dir = setup()
@@ -646,16 +685,35 @@ test('上下文水位：stop_hook_active 不注入', () => {
 })
 test('上下文水位：无配置时按模型默认窗口（[1m] → 1M，其余 200k）', () => {
   const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ctx-win-'))
+  dirs.push(proj)
   const env = ctxEnv(dir, { GUARDIAN_CONTEXT_WINDOW: '', GUARDIAN_CONTEXT_MODE: 'handoff' })
-  const small = runHook(GUARD, ['context'], ctxPayload(dir, 190000, { model: 'claude-x' }), env)
+  const small = runHook(
+    GUARD,
+    ['context'],
+    ctxPayload(dir, 190000, { model: 'claude-x', cwd: proj }),
+    env,
+  )
   ok(small.stdout.includes('95%'), `200k 默认应触发：${small.stdout}`)
   const large = runHook(
     GUARD,
     ['context'],
-    ctxPayload(dir, 190000, { model: 'claude-opus-5[1m]', session_id: sid('l') }),
+    ctxPayload(dir, 190000, { model: 'claude-opus-5[1m]', session_id: sid('l'), cwd: proj }),
     env,
   )
   strictEqual(large.stdout, '', '1M 模型同 token 量不应触发')
+})
+test('上下文水位：分母对齐官方 auto-compact 窗口', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ctx-acw-'))
+  dirs.push(proj)
+  const env = ctxEnv(dir, {
+    GUARDIAN_CONTEXT_MODE: 'handoff',
+    CLAUDE_CODE_AUTO_COMPACT_WINDOW: '800',
+  })
+  // min(1000 名义窗口, 800 压缩窗口) = 800 → 750/800 = 94%
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 750, { cwd: proj }), env)
+  ok(r.stdout.includes('94%'), `分母应取压缩窗口：${r.stdout}`)
 })
 test('上下文水位：无 usage 的 transcript 静默', () => {
   const dir = setup()
@@ -675,4 +733,124 @@ test('上下文水位：无 usage 的 transcript 静默', () => {
   )
   strictEqual(r.code, 0)
   strictEqual(r.stdout, '')
+})
+
+// ── PreCompact 兜底：auto 且无 active 交接拦一代，写交接 / manual / 已拦过均放行 ─────────────
+const precompactPayload = (proj, trigger, extra = {}) => ({
+  hook_event_name: 'PreCompact',
+  session_id: sid('p'),
+  cwd: proj,
+  trigger,
+  ...extra,
+})
+const pcEnv = (dir) => ({ GUARDIAN_LOG_DIR: dir })
+
+test('PreCompact：auto 且无 active 交接 block 一次', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-pc-'))
+  dirs.push(proj)
+  const r = runHook(GUARD, ['precompact'], precompactPayload(proj, 'auto'), pcEnv(dir))
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.decision, 'block')
+  ok(out.reason.includes('.claude/handoff/'), r.stdout)
+  ok(out.reason.includes('handoff-template'), r.stdout)
+})
+test('PreCompact：写完 active 交接放行', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-pc-ok-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj)
+  const r = runHook(GUARD, ['precompact'], precompactPayload(proj, 'auto'), pcEnv(dir))
+  strictEqual(r.stdout, '')
+})
+test('PreCompact：manual 不拦', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-pc-manual-'))
+  dirs.push(proj)
+  const r = runHook(GUARD, ['precompact'], precompactPayload(proj, 'manual'), pcEnv(dir))
+  strictEqual(r.stdout, '')
+})
+test('PreCompact：同压缩窗口只拦一代，compact 后解锁', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-pc-once-'))
+  dirs.push(proj)
+  const first = runHook(GUARD, ['precompact'], precompactPayload(proj, 'auto'), pcEnv(dir))
+  strictEqual(JSON.parse(first.stdout).decision, 'block')
+  const second = runHook(GUARD, ['precompact'], precompactPayload(proj, 'auto'), pcEnv(dir))
+  strictEqual(second.stdout, '', '同窗口第二次应放行')
+  // 压缩真的发生后（SessionStart source=compact）解锁，下一窗口可再拦
+  runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('p'), cwd: proj, source: 'compact' },
+    pcEnv(dir),
+  )
+  const third = runHook(GUARD, ['precompact'], precompactPayload(proj, 'auto'), pcEnv(dir))
+  strictEqual(JSON.parse(third.stdout).decision, 'block', '新压缩窗口应可再拦')
+})
+
+// ── SessionStart 接手：active 交接注入指路 + 留痕；clear 不注入 ─────────────────────────────
+test('SessionStart：发现 active 交接注入接手指路', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-resume-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj)
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('s'), cwd: proj, source: 'startup' },
+    pcEnv(dir),
+  )
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('handoff-261123000001-t1.md'), r.stdout)
+  ok(text.includes('What is ruled out'), r.stdout)
+  const log = readFileSync(join(dir, 'sessions', 'sid-s', 'guardian-handoff-guard.jsonl'), 'utf8')
+  ok(log.includes('handoff-resume'), `应留痕 handoff-resume：${log}`)
+})
+test('activeHandoff：多个 active 交接取字典序最新（时间戳序）', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-order-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj, 'handoff-261123000001-old.md')
+  writeActiveHandoff(proj, 'handoff-261123000002-new.md')
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  // 硬门看「存在 active 交接」即放行；接手指路取字典序最新
+  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
+  strictEqual(r.stdout, '', '有 active 交接硬门应放行')
+  const r2 = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('ord'), cwd: proj, source: 'startup' },
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  const text = JSON.parse(r2.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('handoff-261123000002-new.md'), `应取字典序最新：${text}`)
+  ok(!text.includes('000001-old'), '不应取较旧交接')
+})
+
+test('SessionStart：source=clear 不注入交接', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-clear-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj)
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('s2'), cwd: proj, source: 'clear' },
+    pcEnv(dir),
+  )
+  strictEqual(r.stdout, '')
+})
+
+// ── PreToolUse：交接文件豁免预算 + 留痕 ─────────────────────────────────────────────────────
+test('budget：交接目录文件豁免并留痕 handoff-write', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-budget-ho-'))
+  dirs.push(proj)
+  const file = join(proj, '.claude', 'handoff', 'handoff-new.md')
+  const r = runHook(GUARD, ['budget'], budgetPayload(proj, file), { GUARDIAN_LOG_DIR: dir })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '', '交接文件不应触发预算')
+  const log = readFileSync(join(dir, 'sessions', 'sid-x', 'guardian-file-budget.jsonl'), 'utf8')
+  ok(log.includes('handoff-write'), `应留痕 handoff-write：${log}`)
 })

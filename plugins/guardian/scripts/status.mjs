@@ -129,6 +129,51 @@ try {
     }
   }
 
+  // 会话交接（handoff）：现存交接文件 + 触发链聚合（水位拦截 / 接手指路 / 压缩兜底 / 拉起后继）
+  const handoffDir = join(root, '.claude', 'handoff')
+  const handoffFiles = []
+  try {
+    for (const f of readdirSync(handoffDir)) {
+      if (!/^handoff[\w.-]*\.md$/i.test(f)) continue
+      try {
+        const m = readFileSync(join(handoffDir, f), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
+        const pick = (k) =>
+          m ? (m[1].match(new RegExp(`^${k}:\\s*(\\S+)\\s*$`, 'm')) || [])[1] || '?' : '?'
+        handoffFiles.push({ f, status: pick('status'), gen: pick('generation') })
+      } catch {
+        /* 跳过损坏文件 */
+      }
+    }
+  } catch {
+    /* 目录不存在 = 无交接 */
+  }
+  const actives = handoffFiles.filter((h) => h.status === 'active')
+  const hardBlocks = events.filter((e) => e.action === 'handoff').length
+  const resumes = events.filter((e) => e.action === 'handoff-resume').length
+  const compactBlocks = events.filter(
+    (e) => e.hook === 'handoff-guard' && e.action === 'block',
+  ).length
+  let spawns = 0
+  const handoffLogRoot = join(root, '.claude', 'logs', 'handoff')
+  try {
+    for (const d of readdirSync(handoffLogRoot)) {
+      spawns += readFileJsonl(join(handoffLogRoot, d, 'events.jsonl')).filter(
+        (e) => e.event === 'spawn',
+      ).length
+    }
+  } catch {
+    /* 无审计目录 */
+  }
+  out.push(
+    `\n会话交接：${actives.length} 份待续接 / 共 ${handoffFiles.length} 份（${handoffDir}）；` +
+      `水位拦截 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
+  )
+  for (const h of actives) {
+    out.push(
+      `  待续接：${h.f}（第 ${h.gen} 代）——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
+    )
+  }
+
   // 异常留痕明细（最近 5 条）
   if (errors.length > 0) {
     out.push('\n异常记录（被静默吞掉的引擎异常，最近 5 条）：')

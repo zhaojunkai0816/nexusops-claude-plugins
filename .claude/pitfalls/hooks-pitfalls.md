@@ -363,16 +363,17 @@ const changed = payload.tool_response?.bashEditDiff?.changedFiles
 
 **反例**
 
-guardian 直接 `join(pluginRoot, '..', 'agile-dev', 'scripts', 'handoff.sh')`。
+A 插件的 hook 直接 `join(pluginRoot, '..', 'B-plugin', 'scripts', 'tool.sh')` 取兄弟插件脚本执行（曾实例：guardian 取 agile-dev 的交接脚本，机制归位自家后消失）。
 
 **为什么错**
 
-- 插件可能未安装、目录重命名或 marketplace 布局变化。
+- 兄弟插件可能未安装、目录重命名或 marketplace 布局变化。
 - 取不到时若直接执行会失败；失败静默又让功能悄悄消失。
 
 **正例**
 
-- 先 `existsSync` 判断，取不到就降级为「提示用户手动续接」。
+- 机制与脚本同插件闭环（guardian 交接模板/脚本在自家 `scripts/`、`references/`）。
+- 确需跨插件时先 `existsSync` 判断，取不到就降级为「提示用户手动续接」。
 - 依赖不可用时给明确但非阻塞的降级路径。
 
 **边界**

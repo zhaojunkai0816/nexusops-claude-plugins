@@ -60,27 +60,11 @@
   - 汇总：列「自主 N / 待你确认 M / 遗留 K」；**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
 ## 自交接与并行隔离
 
-- **交接**：任务中断、失败循环不过，或 guardian 上下文水位到交接阈值时，按 [references/handoff-template.md](references/handoff-template.md) 写 `handoff-<slug>.md`（frontmatter + 六节，「What is ruled out」「Do not」必填），落当前任务工作空间根。
-- **脚本** `scripts/handoff.sh`（Node 引擎 `scripts/handoff.mjs`，零依赖；配置经 `nexusops-rules env` 注入）：
-  - `validate <file>`：frontmatter / commit 可解析 / 脏工作树已声明 / 代数递增 / 六节齐全。
-  - `spawn <file> [--force]`：校验通过后 `claude -p` 短 prompt 只指向交接文件，清理 `CLAUDE_CODE_CHILD_SESSION`、设 `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`，detached 输出落 `sessions/<uuid>.jsonl`。
-  - `status <workspace>`：列代际与状态。退出码 0 成功 / 2 校验不过或被止损拦截 / 1 意外异常。
-  - 审计：validate / spawn / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`。
+- **交接**：任务中断、失败循环不过，或 guardian 上下文水位到交接阈值时写交接文件续做。机制本体（模板、校验/拉起脚本、水位硬门、压缩兜底、观测看板）在 guardian 插件——模板写法与止损见 [`plugins/guardian/references/handoff-template.md`](../guardian/references/handoff-template.md)，交接文件统一落项目 `.claude/handoff/`；`HANDOFF_*` 配置键见 guardian README 配置表。
 - **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线提交起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge；链路内零 push（同一仓库的 worktree 共享对象库，本地直合），交付最终 push 由用户决定（纪律见 [references/batch-splitting.md](references/batch-splitting.md)）。
   - **完工自审门（并行单元）**：developer 先自审再报——重读任务与 spec/测试设计节，逐条把需求/AC 追溯到实现与验证证据，报告固定含「完工自审」节；缺节或与明细矛盾退回重报，自审节在才 merge。
   - **冲突喂回**：merge 冲突归该单元 developer 解决——原 worktree 重放到基线形状（结构以基线为准），重跑受影响集 Gate 再 merge；共享契约文件冲突、敏感路径冲突、2 轮未解才上抛用户。
 - 并行完工自审与冲突归属纪律参考开源项目 [swarm-forge](https://github.com/unclebob/swarm-forge) 的 handoff 协议设计。
-- **上下文水位传感器**在 guardian（`GUARDIAN_CONTEXT_*`）；到交接阈值时注入指令，拉起由本插件脚本执行，hook 不重启会话。
-
-配置（`nexusops.env`：团队共享进 `project.yaml`，机器私有进 `project.local.yaml`）：
-
-| 键 | 默认 | 作用 |
-| --- | --- | --- |
-| `HANDOFF_AUTOSPAWN` | 0 | 1 = 交接后自动拉起后继会话 |
-| `HANDOFF_MAX_GENERATIONS` | 5 | 代数上限，超过拒绝拉起 |
-| `HANDOFF_MAX_BUDGET_USD` | 空 | 后继会话预算（`claude -p --max-budget-usd`） |
-| `HANDOFF_PERMISSION_MODE` | acceptEdits | 拉起权限档 |
-| `HANDOFF_CLAUDE_BIN` | claude | CLI 路径（测试可替换） |
 
 ## 收尾沉淀与工具访问
 

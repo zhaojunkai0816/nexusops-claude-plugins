@@ -16,7 +16,7 @@
 - 取数：`transcript_path` 尾部最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
 - 窗口：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → 模型默认（带 `[1m]` 按 1M，其余 200k）。
 - 默认阈值：提醒 70%，交接 85%；模式默认 `warn`。
-- 平台 run 建议 `GUARDIAN_CONTEXT_MODE=handoff`，让 85% 时直接给交接指令。
+- 平台 run 保持 guardian 默认 `GUARDIAN_CONTEXT_MODE=handoff`：70% 水位硬门要求先写交接，60% 先软提示。
 - 每代最多注入一次；水位回落超过 10 点才重置。
 
 配置键：
@@ -37,7 +37,7 @@
 - chat 的 workdir 不一定有项目设置，hook 不生效；长任务必须走 issue run。
 - 平台 instructions 不要假设 chat 有水位数；chat 只按提示手动管理。
 - guardian 仅 Claude Code / ZCode 可用；其他 provider 用阶段检查点兜底。
-- guardian 的交接文本默认在 `.claude/specs/<specId>/` 或 `.claude/delivery/<id>/` 写 `handoff-<slug>.md`，按 agile-dev 六节模板，只要求结束本轮，**不会建平台 issue**。编排器 instructions 必须把水位信号当触发器：写设计指定的检查点 → 建续跑 issue → 取消原 issue → 结束 run。设计指定的检查点路径优先，guardian 路径只作默认。
+- guardian 的交接文件统一落 `.claude/handoff/handoff-<slug>.md`（guardian 七节模板），水位硬门与压缩兜底只要求先写交接，**不会建平台 issue**。编排器 instructions 必须把水位信号当触发器：写设计指定的检查点 → 建续跑 issue → 取消原 issue → 结束 run。设计指定的检查点路径优先，guardian 路径只作默认。
 
 ## 动作
 

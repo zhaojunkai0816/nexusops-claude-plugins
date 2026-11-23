@@ -8,14 +8,20 @@
 //   failure (PostToolUseFailure Bash) 失败签名归一化 → 连败计数 ≥ GUARDIAN_LOOP_THRESHOLD → W 提醒
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）；记录最后指令
-//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物
-//   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，到阈值每代注入一次
-//                                     （GUARDIAN_CONTEXT_MODE=off|warn|handoff；窗口取 GUARDIAN_CONTEXT_WINDOW
-//                                     或 CLAUDE_CODE_MAX_CONTEXT_TOKENS，未配置按模型默认：带 [1m] 1M、其余 200k）
+//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
+//                                     发现 active 交接文件 → 注入接手指路（留痕 handoff-resume）
+//   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，
+//                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
+//                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
+//                                     防死循环兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）；
+//                                     窗口分母 = min(GUARDIAN_CONTEXT_WINDOW 或 CLAUDE_CODE_MAX_CONTEXT_TOKENS 或模型默认,
+//                                     CLAUDE_CODE_AUTO_COMPACT_WINDOW)，与官方实际压缩线对齐
+//   precompact (PreCompact, auto)     压缩兜底：trigger=auto 且无 active 交接 → decision:block 拦一次让对话先写交接
+//                                     （同压缩窗口只拦一代；手动 /compact 不拦；ZCode 无 PreCompact 事件自然降级）
 //
 // 状态与日志落 <项目根>/.claude/logs/hook/（gitignore；GUARDIAN_LOG_DIR 可重定向；GUARDIAN_LOG=off 全关）。
 // 红线：引擎自身任何异常静默 exit 0（失败静默）；命中规则的提醒/拦截是 hook 在正常工作。
-// 用法：node guardian.mjs budget|postok|failure|prompt|session|context|end（由 hooks 启动器调用）。
+// 用法：node guardian.mjs budget|postok|failure|prompt|session|context|precompact|end（由 hooks 启动器调用）。
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -76,15 +82,16 @@ const BUDGET_MODE =
     ? 'remind'
     : 'deny'
 const CONTEXT_MODE = (() => {
-  const m = String(process.env.GUARDIAN_CONTEXT_MODE || 'warn')
+  const m = String(process.env.GUARDIAN_CONTEXT_MODE || 'handoff')
     .trim()
     .toLowerCase()
-  return m === 'off' || m === 'handoff' ? m : 'warn'
+  return m === 'off' || m === 'warn' ? m : 'handoff'
 })()
-const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 70)
-const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 85)
+const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 60)
+const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 70)
 const CONTEXT_WINDOW_CFG =
   intEnv('GUARDIAN_CONTEXT_WINDOW', 0) || intEnv('CLAUDE_CODE_MAX_CONTEXT_TOKENS', 0)
+const AUTO_COMPACT_WINDOW = intEnv('CLAUDE_CODE_AUTO_COMPACT_WINDOW', 0)
 
 /** 状态目录（GUARDIAN_LOG_DIR 可重定向，测试与诊断用）。 */
 function stateDir() {
@@ -152,6 +159,7 @@ const SCRATCH_PREFIXES = [
 
 /**
  * 判定路径是否属于改动记录范围，并给出项目内相对路径。
+ * 交接文件豁免按目录（.claude/handoff/ 整目录）+ 文件名正则双保险（正则兼容存量散落文件）。
  * @param {string} file - 绝对路径或相对路径。
  * @returns {{abs: string, rel: string, scratch: boolean, underRoot: boolean, handoff: boolean}} 路径分类结果与项目内相对路径。
  */
@@ -163,7 +171,9 @@ function classifyPath(file) {
     (p) => norm(abs).startsWith(norm(p)) || norm(file).startsWith(norm(p)),
   )
   const underRoot = norm(abs).startsWith(norm(rootAbs) + sep) // 根外文件不计数（多仓工作不受扰）
-  const handoff = /^handoff[\w.-]*\.md$/i.test(basename(abs))
+  const handoff =
+    /^handoff[\w.-]*\.md$/i.test(basename(abs)) ||
+    norm(abs).startsWith(norm(join(rootAbs, '.claude', 'handoff')) + sep)
   const rel = underRoot ? norm(abs).slice(norm(rootAbs).length + 1) : ''
   return { abs, rel, scratch, underRoot, handoff }
 }
@@ -453,12 +463,52 @@ function stopFeedback(text) {
   ctx('Stop', text)
 }
 
-/** agile-dev 兄弟目录里的文件路径（同 marketplace）；取不到返回空串。 */
-function agileDevPath(rel) {
-  const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
-  if (!pluginRoot) return ''
-  const p = join(pluginRoot, '..', 'agile-dev', rel)
-  return existsSync(p) ? p : ''
+/** 交接目录（统一落点 .claude/handoff/）。 */
+function handoffDir() {
+  return join(root, '.claude', 'handoff')
+}
+
+/**
+ * 找工作空间里最新的 active 交接文件（status: active，按文件名倒序取首个命中）。
+ * @returns {{name: string, meta: Record<string, string>}|null} 无 active 交接返回 null。
+ */
+function activeHandoff() {
+  try {
+    const names = readdirSync(handoffDir()).filter((n) => /^handoff[\w.-]*\.md$/i.test(n))
+    names.sort()
+    for (const name of names.reverse()) {
+      try {
+        const text = readFileSync(join(handoffDir(), name), 'utf8')
+        const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+        if (!m || !/^status:\s*active\s*$/m.test(m[1])) continue
+        const meta = {}
+        for (const line of m[1].split(/\r?\n/)) {
+          const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/)
+          if (kv) meta[kv[1]] = kv[2].trim()
+        }
+        return { name, meta }
+      } catch {
+        continue
+      }
+    }
+  } catch {
+    /* 目录缺失 = 无交接 */
+  }
+  return null
+}
+
+/**
+ * 官方 Stop 输入的 background_tasks 提取可读名字（结构未知时防御式跳过）。
+ * @param {unknown} bt - payload.background_tasks（数组或缺失）。
+ * @returns {string[]} 最多 5 个任务名。
+ */
+function backgroundTaskNames(bt) {
+  if (!Array.isArray(bt)) return []
+  return bt
+    .map((t) => (typeof t === 'string' ? t : t?.name || t?.label || t?.id || ''))
+    .filter(Boolean)
+    .map(String)
+    .slice(0, 5)
 }
 
 // ── mode 分发 ────────────────────────────────────────────────────────────────
@@ -591,7 +641,22 @@ try {
     )
     if (!file) process.exit(0)
     const { rel, scratch, handoff, underRoot } = classifyPath(file)
-    if (scratch || handoff || !underRoot) process.exit(0)
+    if (handoff && underRoot) {
+      // 交接文件落盘观测：豁免预算的同时留痕（触发链「注入 → 写文件 → validate/spawn」的中间一环）
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'file-budget',
+          event: 'PreToolUse',
+          file: mask(rel, 120),
+          action: 'handoff-write',
+        },
+        payload,
+      )
+      process.exit(0)
+    }
+    if (scratch || !underRoot) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
     const conflict = recentConflict(rel)
@@ -742,7 +807,12 @@ try {
     const source = String(payload.source || '')
     const sessionParts = []
     if (source === 'compact') {
+      // 新压缩周期开始：解除 PreCompact 的一代拦截锁
       const st = loadState()
+      if (st && st.ctx?.compactBlocked) {
+        st.ctx.compactBlocked = false
+        saveState(st)
+      }
       if (st) {
         const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
         if (st.files.length > 0 || st.changedFiles.length > 0 || worst) {
@@ -760,6 +830,32 @@ try {
       const prev = readCatchup()
       if (prev) sessionParts.push(formatCatchup(prev))
     }
+    // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕
+    if (source !== 'clear') {
+      const active = activeHandoff()
+      if (active) {
+        const gen = active.meta.generation || '?'
+        const from = active.meta.from || '?'
+        const unit =
+          active.meta.unit && active.meta.unit !== 'none' ? ` · 单元 ${active.meta.unit}` : ''
+        sessionParts.push(
+          `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）。\n` +
+            `接手第一步先读它的 What is ruled out 与 Do not，不重复已排除方向；完成后更新其 status（done/blocked）或写下一代交接。`,
+        )
+        logEvent(
+          root,
+          {
+            plugin: 'guardian',
+            hook: 'handoff-guard',
+            event: 'SessionStart',
+            file: mask(active.name, 120),
+            generation: gen,
+            action: 'handoff-resume',
+          },
+          payload,
+        )
+      }
+    }
     if (sessionParts.length > 0) ctx('SessionStart', sessionParts.join('\n\n'))
     process.exit(0)
   }
@@ -768,6 +864,39 @@ try {
     // SessionEnd：只做轻量收尾（1.5 秒共享预算），把最终接续摘要落盘。
     const st = loadState()
     if (st) writeCatchup(st)
+    process.exit(0)
+  }
+
+  if (mode === 'precompact') {
+    // PreCompact 仅 Claude Code 有（ZCode 无此事件，hook 不会注册触发）；手动 /compact 是用户主动，不拦。
+    if (String(payload.trigger || '') !== 'auto') process.exit(0)
+    if (activeHandoff()) process.exit(0) // 已有 active 交接，放行压缩
+    const st = loadState()
+    if (st?.ctx?.compactBlocked) process.exit(0) // 本压缩窗口已拦过一代，放行（防反复拦截）
+    if (st) {
+      st.ctx = { pct: 0, warned: false, handoff: false, ...(st.ctx || {}), compactBlocked: true }
+      saveState(st)
+    }
+    logEvent(
+      root,
+      {
+        plugin: 'guardian',
+        hook: 'handoff-guard',
+        event: 'PreCompact',
+        action: 'block',
+      },
+      payload,
+    )
+    // 官方语义：主动型压缩（auto 窗口/空闲压缩）被 block 即跳过、对话继续——给一次写交接的机会
+    process.stdout.write(
+      JSON.stringify({
+        decision: 'block',
+        reason:
+          '上下文即将压缩但还没有交接文件。先在 .claude/handoff/ 写 handoff-<yymmddhhmmss>-<slug>.md（status: active），' +
+          '按 guardian:handoff-template 各节全写（What is ruled out 与 Do not 必填），' +
+          '在跑的后台子代理产出先落盘并记入 Agents 节。写完后下一轮压缩会正常放行。',
+      }),
+    )
     process.exit(0)
   }
 
@@ -793,38 +922,52 @@ try {
       process.exit(0)
     }
     const tokens = usage.tokens
-    const windowTokens = CONTEXT_WINDOW_CFG || defaultContextWindow(usage.model)
+    // 分母校准：官方 auto-compact 窗口（CLAUDE_CODE_AUTO_COMPACT_WINDOW）小于名义窗口时按它算，
+    // 让 60/70 相对「实际会被压缩的点」而非名义满窗口
+    const nominal = CONTEXT_WINDOW_CFG || defaultContextWindow(usage.model)
+    const windowTokens = AUTO_COMPACT_WINDOW > 0 ? Math.min(nominal, AUTO_COMPACT_WINDOW) : nominal
     const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
     const prev =
       st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, handoff: false }
     // 本代提醒额度：水位回落 >10 点重置（与可配置压缩线解耦，防跨档抖动重复提醒）
     if (pct < prev.pct - 10) {
       prev.warned = false
-      prev.handoff = false
+      prev.compactBlocked = false
     }
     let action = 'observe'
     let text = ''
-    if (CONTEXT_MODE === 'handoff' && pct >= CONTEXT_HANDOFF && !prev.handoff) {
-      prev.handoff = true
-      prev.warned = true
-      action = 'handoff'
-      const script = agileDevPath(join('scripts', 'handoff.sh'))
-      const template = agileDevPath(join('references', 'handoff-template.md'))
-      text =
-        `上下文快满了：约 ${pct}%（${tokens} / ${windowTokens} tokens）。\n` +
-        `现在做交接（本轮只提示一次）：\n` +
-        `1) 在当前任务工作空间根（.claude/specs/<specId>/ 或 .claude/delivery/<id>/）写 handoff-<slug>.md；\n` +
-        `2) 正文按 ${template || 'agile-dev 的 handoff-template'} 六节全写（What is ruled out 与 Do not 必填）；\n` +
-        (script
-          ? `3) 若 HANDOFF_AUTOSPAWN=1，执行 bash "${script}" spawn <交接文件> 拉起后继会话；否则把交接文件路径告诉用户。\n`
-          : `3) 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
-        `交接写完再结束本轮。`
+    if (CONTEXT_MODE === 'handoff' && pct >= CONTEXT_HANDOFF) {
+      // 70% 硬门：无 active 交接则每轮拦到写完为止（同轮由 stop_hook_active 挡重复，官方 8 次上限兜底）
+      const active = activeHandoff()
+      if (!active) {
+        action = 'handoff'
+        const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
+        const template = pluginRoot
+          ? join(pluginRoot, 'references', 'handoff-template.md')
+          : 'guardian:handoff-template'
+        const script = pluginRoot ? join(pluginRoot, 'scripts', 'handoff.sh') : ''
+        const bg = backgroundTaskNames(payload.background_tasks)
+        const bgLine =
+          bg.length > 0
+            ? `1) 先收割后台子代理（${bg.join('、')}）：把已完成/在跑的产出落盘，记入交接 Agents 节；\n`
+            : `1) 有后台子代理在跑的先收割产出落盘，记入交接 Agents 节；\n`
+        text =
+          `上下文约 ${pct}%（${tokens} / ${windowTokens} tokens），本轮不能空手结束：\n` +
+          bgLine +
+          `2) 在 .claude/handoff/ 写 handoff-<yymmddhhmmss>-<slug>.md（status: active），正文按 ${template} 各节全写（What is ruled out 与 Do not 必填）；\n` +
+          (script
+            ? `3) 若 HANDOFF_AUTOSPAWN=1，执行 bash "${script}" spawn <交接文件> 拉起后继会话；否则把交接文件路径告诉用户。\n`
+            : `3) 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
+          `当前步收尾后立即做交接，交接写完再结束本轮。`
+      } else {
+        action = 'handoff-hold' // 已有 active 交接：放行，不重复打扰
+      }
     } else if (pct >= CONTEXT_WARN && !prev.warned) {
       prev.warned = true
       action = 'warn'
       text =
         `上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
-        `到 ${CONTEXT_HANDOFF}% 会要求写交接，先把关键结论落盘。`
+        `到 ${CONTEXT_HANDOFF}% 未写交接会被要求先交接，先把关键结论落盘。`
     }
     prev.pct = pct
     st.ctx = prev

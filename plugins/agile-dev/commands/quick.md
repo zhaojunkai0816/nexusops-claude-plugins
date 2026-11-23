@@ -72,7 +72,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 5. 收尾（固定步骤，逐条做完才算交付）
 
-> 中断例外：任务反复失败无进展、会话要断、guardian 失败循环提醒，或上下文水位到交接阈值——不硬凑交付，先按 [../references/handoff-template.md](../references/handoff-template.md) 的 frontmatter + 六节写 `handoff-<slug>.md`（「已排除的假设」「Do not」必填）再结束；`HANDOFF_AUTOSPAWN=1` 时执行 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <文件>` 续做。
+> 中断例外：任务反复失败无进展、会话要断、guardian 失败循环提醒，或上下文水位到交接阈值——不硬凑交付，先按 [`plugins/guardian/references/handoff-template.md`](../../guardian/references/handoff-template.md) 写 `handoff-<slug>.md` 落 `.claude/handoff/`（「已排除的假设」「Do not」必填）再结束；guardian 水位硬门会在交接文件出现后放行，拉起后继按模板的拉起说明执行。
 
 ### 5.1 文档同步（硬约束）
 

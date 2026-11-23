@@ -10,8 +10,9 @@
 | `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录 |
 | `PostToolUseFailure` | `Bash` | failure | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
 | `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留） |
-| `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；顺手清理过期状态与轮转日志 |
-| `Stop` | — | context | 写跨会话接续摘要；上下文水位：读 transcript 末条 usage，到阈值每代注入一次（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`） |
+| `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 注入接手指路（留痕）；顺手清理过期状态与轮转日志 |
+| `Stop` | — | context | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门——无 active 交接每轮拦到写完为止（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`） |
+| `PreCompact` | — | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代 |
 | `SessionEnd` | — | end | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算） |
 
 ## 哨兵与水位
@@ -26,7 +27,7 @@
 
 ### 文件预算守卫（ERROR 档，默认 deny）
 
-只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`handoff*.md`（大小写不敏感；临时文件与交接文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
+只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`.claude/handoff/` 与 `handoff*.md`（大小写不敏感；临时文件与交接文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
 
 ### 会话文件改动记录
 
@@ -46,20 +47,35 @@
 
 `Stop` 把最近一次用户指令、改动记录（≤50 条）写入 `state/catchup.json`；下一次 `SessionStart`（非 `clear`）注入 ≤6 行摘要：最后指令、改动文件、当前未提交条目数。24h 过期，`compact` 与 `clear` 不注入。
 
-摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](../agile-dev/references/handoff-template.md)。
+摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](../references/handoff-template.md)。
+
+### 会话自交接（handoff）
+
+任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore + 预算豁免），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
+
+触发链全程留痕，`/guardian:status` 聚合呈现：
+
+1. **水位注入**（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。
+2. **落盘观测**（PreToolUse，`handoff-write`）：交接文件写入时豁免预算并留痕。
+3. **接手指路**（SessionStart，`handoff-resume`）：发现 active 交接注入路径与摘要，新会话开工即知道从哪续。
+4. **压缩兜底**（PreCompact，`block`）：官方空闲压缩/自动压缩触发但无交接 → 拦一次先写交接（同窗口只拦一代，压缩完成后解锁）。
+5. **校验与拉起**（`scripts/handoff.sh`）：validate/spawn 写 `.claude/logs/handoff/<delivery>/events.jsonl`。
+
+配置经 `HANDOFF_*` 键（见配置表）；`HANDOFF_AUTOSPAWN` 默认关——写交接默认做，拉起付费后继会话须显式开或手动 `spawn --force`。
 
 ### 上下文水位（Stop）
 
 - **取数**：读 `transcript_path` 尾部（≤512KB）最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
-- **窗口**：取 `GUARDIAN_CONTEXT_WINDOW`，再退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`；都未配置时按 transcript 里的模型默认——带 `[1m]` 后缀按 1M、其余按 200k（宁可晚触发，不误触发）。
-- **提醒**：达 `GUARDIAN_CONTEXT_WARN` 注入水位提醒；`GUARDIAN_CONTEXT_MODE=handoff` 时达 `GUARDIAN_CONTEXT_HANDOFF` 注入交接指令（按 [agile-dev 交接模板](../agile-dev/references/handoff-template.md) 写 `handoff-<slug>.md`，必要时调 `handoff.sh spawn`）。
-- **节奏**：每代至多注入一次，水位回落 >10 点重置；`stop_hook_active` 为真不注入。
+- **窗口分母**：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → 按模型默认（`[1m]` 1M、其余 200k）；再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小——水位相对「实际会被压缩的点」而非名义满窗口。`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义暂未叠加，调过该值的项目以 `/context` 实测为准。
+- **提醒**：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入水位提醒。
+- **硬门**：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」；放行条件：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。防死循环最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
 - **协议**：Claude Code 走 `hookSpecificOutput.additionalContext`，ZCode 走 `decision: block` + `reason`。
+- **定位**：官方自动压缩被禁用（`DISABLE_AUTO_COMPACT`）时，本机制是上下文的唯一护栏。
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
 - `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容、不再写。
-  - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/no-usage`。
+  - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/handoff-hold/handoff-write/handoff-resume/block/no-usage`。
 - `errors.jsonl`：fail-open 吞掉的引擎异常留痕（带 sid；hook 对 Claude 静默，这里可查）。
 - `state/guardian-<session_id>.json`：会话状态（失败签名表 + 预算文件表 + 上下文水位 `ctx`，原子写，24h TTL）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
@@ -76,11 +92,15 @@
 | `GUARDIAN_BUDGET_MODE` | deny | 超预算 `deny` / `remind` |
 | `GUARDIAN_LOG` | on | 观测日志开关（off 时哨兵照常工作，只是不落盘） |
 | `GUARDIAN_LOG_DIR` | `<项目根>/.claude/logs/hook` | 日志根重定向 |
-| `GUARDIAN_CONTEXT_MODE` | warn | `off` / `warn`（只提醒）/ `handoff`（提醒 + 交接指令） |
-| `GUARDIAN_CONTEXT_WARN` | 70 | 水位提醒阈值（%） |
-| `GUARDIAN_CONTEXT_HANDOFF` | 85 | 交接阈值（%） |
-| `GUARDIAN_CONTEXT_WINDOW` | 按模型（`[1m]` → 1M，其余 200k） | 上下文窗口 tokens；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`，再按模型默认 |
+| `GUARDIAN_CONTEXT_MODE` | handoff | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底） |
+| `GUARDIAN_CONTEXT_WARN` | 60 | 水位提醒阈值（%） |
+| `GUARDIAN_CONTEXT_HANDOFF` | 70 | 交接硬门阈值（%） |
+| `GUARDIAN_CONTEXT_WINDOW` | 按模型（`[1m]` → 1M，其余 200k） | 上下文窗口 tokens；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`，再按模型默认；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
 | `HANDOFF_AUTOSPAWN` | 未设置 | 交接时是否提示执行 `handoff.sh spawn` 拉起本地后继会话；值为 `1` 才提示 |
+| `HANDOFF_MAX_GENERATIONS` | 5 | 代数上限，超过拒绝拉起 |
+| `HANDOFF_MAX_BUDGET_USD` | 空 | 后继会话预算（`claude -p --max-budget-usd`） |
+| `HANDOFF_PERMISSION_MODE` | acceptEdits | 拉起权限档 |
+| `HANDOFF_CLAUDE_BIN` | claude | CLI 路径（测试可替换） |
 
 ## /guardian:status
 
@@ -89,17 +109,21 @@
 ## 前置与启用
 
 - 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-rules` CLI 的 `env` 子命令。
-- `nexusops-rules` 缺失时 hook 静默走默认值（水位默认 `warn`，不会自动交接）。
+- `nexusops-rules` 缺失时 hook 静默走默认值（水位默认 `handoff` 档）。
+- `PreCompact` 事件仅 Claude Code 有；ZCode 侧水位硬门与提醒不受影响，仅压缩兜底降级为无。
 - 带 hook 插件按项目级启用：`claude plugin install guardian@nexusops-plugins --scope project`，并登记项目 `.claude/settings.json` 的 `enabledPlugins`（见根 PREREQUISITES.md）。
 
 ## 测试
 
 ```bash
-node --test plugins/guardian/hooks/tests/*.test.mjs   # 27 用例
+node --test plugins/guardian/hooks/tests/*.test.mjs plugins/guardian/tests/*.test.mjs
 ```
 
 回归纪律：新增用例先在旧实现上确认 FAIL，再在新实现上确认 PASS；套件收尾统一元检查 `errors.jsonl` 增量（fail-open 吞异常会让「期望放行」用例假通过，留痕即失败）。
 
 ## 设计裁定
 
-日志载体、「无状态裁定」修订边界、事件白名单扩展（`PostToolUseFailure` / `UserPromptSubmit` 两边同形）见 [ADR](../../docs/decisions/adr-20261117-observation-and-guard.md) 与 [hook 可靠性与门禁分层设计裁定](../../docs/topics/hook-reliability-and-gates.md)。设计借鉴：腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。
+- 日志载体、「无状态裁定」修订边界、事件白名单扩展（`PostToolUseFailure` / `UserPromptSubmit` 两边同形）见 [ADR](../../docs/decisions/adr-20261117-observation-and-guard.md)。
+- 交接机制的宿主归位、落点统一、60/70 阈值与硬门、PreCompact 兜底见 [ADR D2](../../docs/decisions/adr-20261119-self-handoff-and-parallel-units.md)。
+- hook 可靠性与门禁分层见 [设计裁定](../../docs/topics/hook-reliability-and-gates.md)。
+- 设计借鉴：腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// handoff.mjs —— 自交接校验与拉起（agile-dev；Node 零依赖，CLI 由 handoff.sh 启动）。
+// handoff.mjs —— 自交接校验与拉起（guardian；Node 零依赖，CLI 由 handoff.sh 启动）。
 //
 // 子命令：
-//   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 六节齐全
+//   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全
 //   spawn <file> [--force]    校验通过后后台拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
-//   status <workspace>        列交接代际与状态
+//   status [dir]              列交接代际与状态（缺省扫项目 .claude/handoff/）
 //
 // 配置（nexusops.env，启动器已注入）：HANDOFF_AUTOSPAWN / HANDOFF_MAX_GENERATIONS /
 // HANDOFF_MAX_BUDGET_USD / HANDOFF_PERMISSION_MODE / HANDOFF_CLAUDE_BIN。
@@ -36,8 +36,9 @@ const REQUIRED_FIELDS = [
 ]
 const TYPES = new Set(['continue', 'parallel'])
 const STATUSES = new Set(['active', 'blocked', 'done'])
-const BODY_MARKERS = ['What is ruled out', 'Next move', 'Do not']
-const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i
+const BODY_MARKERS = ['What is ruled out', 'Agents', 'Next move', 'Do not']
+const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i // 宽匹配：扫描/豁免兼容存量散落文件
+const STAMPED_NAME = /^handoff-\d{12}-.+\.md$/ // 新建强制：yymmddhhmmss 时间戳前缀，字典序即时间序
 
 function envStr(name, fallback = '') {
   return String(process.env[name] ?? '').trim() || fallback
@@ -120,8 +121,8 @@ function validate(file) {
   const errors = []
   const abs = resolve(file)
   if (!existsSync(abs)) return { ok: false, errors: [`文件不存在：${abs}`], abs }
-  if (!HANDOFF_NAME.test(basename(abs)))
-    errors.push('文件名须为 handoff-<slug>.md（与 guardian 预算豁免、代际扫描一致）')
+  if (!STAMPED_NAME.test(basename(abs)))
+    errors.push('文件名须为 handoff-<yymmddhhmmss>-<slug>.md（时间戳前缀保证目录字典序即时间序）')
   const parsed = parseFrontmatter(abs)
   if (!parsed) return { ok: false, errors: [...errors, '缺少 frontmatter（--- … ---）'], abs }
   const meta = parsed.meta
@@ -290,7 +291,7 @@ function cmdSpawn(file, force) {
 }
 
 function cmdStatus(workspace) {
-  const dir = resolve(workspace || process.cwd())
+  const dir = resolve(workspace || join(projectRoot(), '.claude', 'handoff'))
   const items = scanHandoffs(dir, '')
   if (items.length === 0) {
     process.stdout.write(`无交接文件：${dir}\n`)
@@ -312,7 +313,7 @@ try {
   else if (cmd === 'status') code = cmdStatus(target)
   else {
     process.stderr.write(
-      '用法：handoff.sh validate <file> | spawn <file> [--force] | status <workspace>\n',
+      '用法：handoff.sh validate <file> | spawn <file> [--force] | status [dir]\n',
     )
     code = 2
   }

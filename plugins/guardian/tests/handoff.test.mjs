@@ -73,6 +73,9 @@ function writeHandoff(root, name, overrides = {}) {
     '## Where it broke',
     'none',
     '',
+    '## Agents',
+    'none',
+    '',
     '## Next move',
     'do it',
     '',
@@ -112,7 +115,7 @@ function waitFor(file, ms = 3000) {
 
 test('validate：合法交接通过', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-001.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 0, r.stderr)
   ok(r.stdout.includes('校验通过'), r.stdout)
@@ -120,12 +123,12 @@ test('validate：合法交接通过', () => {
 
 test('validate：缺必填字段与正文节被拦', () => {
   const { root } = mkProject()
-  const file = writeHandoff(root, 'handoff-001.md', { id: '' })
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { id: '' })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('缺 id'), r.stderr)
 
-  const bad = writeHandoff(root, 'handoff-002.md', { generation: '2' })
+  const bad = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2' })
   writeFileSync(bad, readFileSync(bad, 'utf8').replace('## Do not', '## 随便'))
   const r2 = run(root, ['validate', bad])
   strictEqual(r2.code, 2)
@@ -134,7 +137,7 @@ test('validate：缺必填字段与正文节被拦', () => {
 
 test('validate：commit 不可解析被拦', () => {
   const { root } = mkProject()
-  const file = writeHandoff(root, 'handoff-001.md', { commit: 'deadbeef' })
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: 'deadbeef' })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('不可解析'), r.stderr)
@@ -143,12 +146,12 @@ test('validate：commit 不可解析被拦', () => {
 test('validate：脏工作树需声明 dirty: true', () => {
   const { root, sha } = mkProject()
   writeFileSync(join(root, 'tracked.txt'), 'changed\n')
-  const file = writeHandoff(root, 'handoff-001.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('dirty'), r.stderr)
 
-  const declared = writeHandoff(root, 'handoff-002.md', {
+  const declared = writeHandoff(root, 'handoff-261119000002-b.md', {
     generation: '2',
     commit: sha,
     dirty: 'true',
@@ -156,10 +159,18 @@ test('validate：脏工作树需声明 dirty: true', () => {
   strictEqual(run(root, ['validate', declared]).code, 0)
 })
 
+test('validate：文件名缺时间戳前缀被拦', () => {
+  const { root } = mkProject()
+  const file = writeHandoff(root, 'handoff-no-stamp.md')
+  const r = run(root, ['validate', file])
+  strictEqual(r.code, 2)
+  ok(r.stderr.includes('yymmddhhmmss'), r.stderr)
+})
+
 test('validate：代数必须递增', () => {
   const { root } = mkProject()
-  writeHandoff(root, 'handoff-001.md', { generation: '1' })
-  const dup = writeHandoff(root, 'handoff-002.md', { generation: '1' })
+  writeHandoff(root, 'handoff-261119000001-a.md', { generation: '1' })
+  const dup = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '1' })
   const r = run(root, ['validate', dup])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('generation 须为 2'), r.stderr)
@@ -189,7 +200,7 @@ function stubClaude() {
 test('spawn：拉起参数、环境清理、审计与 run card', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-001.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file], {
     HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
@@ -219,7 +230,7 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
 
 test('spawn：未开 HANDOFF_AUTOSPAWN 被拦', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-001.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('HANDOFF_AUTOSPAWN'), r.stderr)
@@ -227,8 +238,8 @@ test('spawn：未开 HANDOFF_AUTOSPAWN 被拦', () => {
 
 test('spawn：两代 commit 无变化判空转', () => {
   const { root, sha } = mkProject()
-  writeHandoff(root, 'handoff-001.md', { commit: sha })
-  const second = writeHandoff(root, 'handoff-002.md', { generation: '2', commit: sha })
+  writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const second = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2', commit: sha })
   const r = run(root, ['spawn', second], { HANDOFF_AUTOSPAWN: '1' })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('空转'), r.stderr)
@@ -236,8 +247,11 @@ test('spawn：两代 commit 无变化判空转', () => {
 
 test('spawn：超过代数上限停止', () => {
   const { root, sha } = mkProject()
-  writeHandoff(root, 'handoff-001.md', { commit: sha })
-  const second = writeHandoff(root, 'handoff-002.md', { generation: '2', commit: 'none' })
+  writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const second = writeHandoff(root, 'handoff-261119000002-b.md', {
+    generation: '2',
+    commit: 'none',
+  })
   const r = run(root, ['spawn', second], { HANDOFF_AUTOSPAWN: '1', HANDOFF_MAX_GENERATIONS: '1' })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('代数上限'), r.stderr)
@@ -245,8 +259,8 @@ test('spawn：超过代数上限停止', () => {
 
 test('status：按代际倒序列出', () => {
   const { root, sha } = mkProject()
-  writeHandoff(root, 'handoff-001.md', { id: 'one', commit: sha })
-  writeHandoff(root, 'handoff-002.md', { id: 'two', generation: '2' })
+  writeHandoff(root, 'handoff-261119000001-a.md', { id: 'one', commit: sha })
+  writeHandoff(root, 'handoff-261119000002-b.md', { id: 'two', generation: '2' })
   const r = run(root, ['status', join(root, '.claude', 'specs', 't1')])
   strictEqual(r.code, 0)
   const lines = r.stdout.trim().split('\n')
