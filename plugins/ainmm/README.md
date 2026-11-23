@@ -154,7 +154,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 版本管理全文见 [skills/ainmm-versioning/references/](skills/ainmm-versioning/references/)（`ainmm:ainmm-versioning` skill——**非全员，禁自动加载，可 `/` 显式调**，`/ainmm:initialize` 2.6 / `/ainmm:reorg` 用户确认启用版本模块后入口 command 读其 references）：
 - [versioning.md](skills/ainmm-versioning/references/versioning.md) —— SemVer + AI 时代版本纪律（构建身份≠发布版本 / Unreleased 累积 + 发布点统一发版 / major 只给下游可见契约 / CLI 只读推导版本与 CHANGELOG 原料、发版执行归项目脚本/CI / 按形态分档：产品库·持续部署服务·monorepo·存量手工）+ 多模块 ${revision} 布局 + 前端 release-please 单选 + Gate0 门禁（`version check --mode freeze|bump --pom-sync`，装不装是项目选择）
 - [commit-convention.md](skills/ainmm-versioning/references/commit-convention.md) —— 提交规范（格式 / type→版本位→CHANGELOG 归类统一矩阵 / release 提交 / AI 纪律）
-- [changelog.md](skills/ainmm-versioning/references/changelog.md) —— CHANGELOG 生成（分类 → 翻译成用户语言 → 噪音过滤 → 格式/变体，原 changelog 插件能力并入）
+- [changelog.md](skills/ainmm-versioning/references/changelog.md) —— CHANGELOG 生成（分类 → 翻译成用户语言 → 噪音过滤 → 格式/变体）
 - [scripts/version-gate.sh](skills/ainmm-versioning/references/scripts/version-gate.sh) —— 版本门禁薄入口（复制到项目 scripts/，按发版模式改 `MODE=freeze|bump`、Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`：`version-freeze` / `version-bump` / `version-pom-sync`，CLI 缺失放行；仅用户确认启用版本模块的项目装）
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）。
@@ -174,7 +174,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：`verification-gates`/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 initialize 填实到项目 rules，不在插件 reference 里。
 - **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，项目 rules 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
 - **观测插件级全局采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集两层（settings hook 快照 + mod 进程内补采，见上表），装到哪采到哪，数据聚合到 `~/.claude/observation/`（跨项目），`ainmm:ainmm-observation` 出维护视角报告（消费总览/死 skill/漏触发/过度触发 + token 成本，mod 事件优先快照兜底去重）。
-  - 项目侧零产物（initialize 不再装 `.claude/observation/` 脚手架，旧版残留由 initialize/update 清理）。1.48.0 起两层记录：**聚合台账**（events.log，月分片归档，口径兼容历史报告）+ **全记录明细库**（detail-<YYYYMM>.jsonl，prompt 明文与完整工具输入——本地 700/600 不进任何 git，`AINMM_OBS_FULL=false` 退回纯聚合）；`AINMM_OBS_ENABLED=false` 可全局关。
+  - 项目侧零产物（观测走插件级 hook；旧版 `.claude/observation/` 残留由 initialize/update 提示清理）。1.48.0 起两层记录：**聚合台账**（events.log，月分片归档，口径兼容历史报告）+ **全记录明细库**（detail-<YYYYMM>.jsonl，prompt 明文与完整工具输入——本地 700/600 不进任何 git，`AINMM_OBS_FULL=false` 退回纯聚合）；`AINMM_OBS_ENABLED=false` 可全局关。
   - 观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件；mod 补采层的选型评估见仓库 docs/topics/mod-opportunities.md §2②）。
 - **Self-Improving 零新知识载体，操作固化走能力载体**：持续学习是独立 skill（`ainmm:ainmm-self-improving`，方法论）+ collaboration-contract 骨架 + AGENTS.md「记忆」段携带 SOP ② 注入 / ⑧ 提取钩子（项目侧零新 rules 文件），**知识**沉淀形态就是 memory 条目与 known-bad-patterns 反例条目——与 AgentLoop「经验实体」等价但零新基建。
   - 判据宁缺毋滥（防腐第一道在入口：进度进 todo、猜测不记、能查到的不记），元数据三件套（来源/边界/版本），稳定模式（同类 ≥3 次）才升维——知识型固化进 rules（update 提示、用户确认）。
@@ -203,7 +203,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 **关键区分**：执行 agent 加载项目上下文与 rules（initialize 已填实），**项目版规则是唯一运行时真相源**。
 
-agile-dev 角色 agent 不再加载 ainmm-norms skill 骨架，防双份真相源；**栈通用方法论**在 `java:*` / `autotest:*` 等各栈 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。
+**栈通用方法论**在 `java:*` / `autotest:*` 等各栈 skill 里（自包含不丢，agent 调 Skill 加载，不凭记忆）。
 
 `ainmm:ainmm-norms` skill 本体的定位 = initialize 的生成模板 + 主会话协作规范（Claude 相关时自动加载）。两层各司其职。详见 known-bad-patterns 反模式一例外条款。
 

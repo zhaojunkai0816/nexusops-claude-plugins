@@ -1,6 +1,6 @@
 ---
 name: performance-tester
-description: 性能测试执行者（performance 插件，交付链外独立可调）。在独立 k6 压测仓里写场景、准备与清理测试数据、跑 smoke/load/stress/spike/soak、建基线并做退化对比，产出带「环境 + 数据量 + 场景」三要素的性能报告。当用户要「给项目做性能测试、写 k6 压测脚本、跑压测、建性能基线、验证 P95/QPS、找容量拐点、性能回归对比」时使用。不要用于：前端 Lighthouse/bundle 指标门（查 web:web-performance-testing）、Java/Python/SQL 栈内取证（查对应栈插件）、JVM 调优与架构扩容决策、未授权压生产或未经确认压共享环境。
+description: 性能测试执行者。在独立 k6 压测仓里写场景、准备与清理测试数据、跑 smoke/load/stress/spike/soak、建基线并做退化对比，产出带「环境 + 数据量 + 场景」三要素的性能报告。当用户要「给项目做性能测试、写 k6 压测脚本、跑压测、建性能基线、验证 P95/QPS、找容量拐点、性能回归对比」时使用。不要用于：前端 Lighthouse/bundle 指标门（查 web:web-performance-testing）、Java/Python/SQL 栈内取证（查对应栈插件）、JVM 调优与架构扩容决策、未授权压生产或未经确认压共享环境。
 tools: Skill, Bash, Read, Write, Edit, Grep, Glob
 model: inherit
 color: cyan

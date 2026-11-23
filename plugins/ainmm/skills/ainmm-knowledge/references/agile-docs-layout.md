@@ -42,7 +42,7 @@ docs/
 - **一份文档一个载体职责**——各载体该装什么看项目 docs 地图（AGENTS.md 目录段）与本文件各产出规约，架构产出禁整块塞单一文件兜底：
   - 技术决策 → `decisions/` ADR（横切/架构级）或 spec 决策行（story 级，退役仪式蒸馏）。
   - 业务规则/不变式 → `domain/`。
-  - 机制/算法详设 → `architecture/<子系统>/<主题>.md` 子系统蓝图（`design/` 目录已退役，存量经 update 迁移）。
+  - 机制/算法详设 → `architecture/<子系统>/<主题>.md` 子系统蓝图（存量 `design/` 目录经 update 迁移）。
   - 契约语义（行为/错误/幂等/兼容承诺/所有权）→ `services/` 或地图等价载体；端点/字段/错误码清单 → 直接读代码/OpenAPI，不写、不生成。
   - 字段级 schema 与接口 → 代码表达（types/schema/OpenAPI——判据 2 挡字段镜像进 docs）。
   - 任务清单/开发顺序（执行用）→ 仓库根 `TODO.md`（勾选制，不进 docs/）。
@@ -182,7 +182,7 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 
 **目录 README 固定两段式**（索引是路由，不是枚举）：
 - 每个有文件的目录放一份 `README.md`：§1 介绍/规范（人写、稳定）+ §2 索引（`## 索引` 段，`nexusops-rules docs index` 生成的目录内文件清单，`--check` 拦漂移）。spec / decisions / debt 同规则，目录 README 自己维护自己的清单。
-- 根 `docs/README.md` 用 `index.root_mode: directories`（≥ 5.3.0）只列目录并链到各目录 README（介绍取 §1 首句），不再逐文件枚举；requirements 的层级与状态索引仍是各 epic 的 `_index.md`（需求真相源），不再另做逐文件清单。
+- 根 `docs/README.md` 用 `index.root_mode: directories`（≥ 5.3.0）只列目录并链到各目录 README（介绍取 §1 首句）；requirements 的层级与状态索引由各 epic 的 `_index.md` 承担（需求真相源）。
 - 手维护的目录索引（无生成段）由 `docs check` 兜底：`docs-debt-index`（B，台账漏详情文件）/ `docs-index-completeness`（W，README 像索引时漏登记、根 README 手抄枚举提醒）。
 
 ## 落点约定真相源（AGENTS.md 目录段，不产 rules 薄索引）

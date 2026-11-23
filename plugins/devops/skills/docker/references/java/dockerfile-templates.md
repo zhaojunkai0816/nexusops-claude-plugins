@@ -1,6 +1,6 @@
 # Java Dockerfile 模板索引
 
-> 覆盖生产 + dev arm64 + .dockerignore 三份模板。触发条件：项目没有等价 Dockerfile（Grep `Dockerfile*` 无命中）时使用。**全文已抽成真模板**，不再内联代码块——模板在 `nexusops-template-library` 仓；编写规范与红线见 [`dockerfile.md`](dockerfile.md)，镜像源与 tag 见 [`../docker-images.md`](../docker-images.md)。
+> 覆盖生产 + dev arm64 + .dockerignore 三份模板。触发条件：项目没有等价 Dockerfile（Grep `Dockerfile*` 无命中）时使用。模板在 `nexusops-template-library` 仓；编写规范与红线见 [`dockerfile.md`](dockerfile.md)，镜像源与 tag 见 [`../docker-images.md`](../docker-images.md)。
 
 ## 一、模板位置与渲染
 

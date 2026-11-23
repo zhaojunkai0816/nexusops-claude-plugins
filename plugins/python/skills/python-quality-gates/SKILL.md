@@ -30,7 +30,7 @@ Python 没有编译期，质量靠**四道可执行的闸**兜底：类型（myp
 
 关键纪律：
 
-1. **行宽只在一处定义**：`[tool.ruff] line-length = 120`。ruff format 与 ruff check 共用，不再有「black 与 isort 各配一个行宽」的打架问题。
+1. **行宽只在一处定义**：`[tool.ruff] line-length = 120`。ruff format 与 ruff check 共用同一行宽。
 2. **Python 版本只在一处定义**：`[project] requires-python` + `[tool.ruff] target-version = "py313"` + `[tool.mypy] python_version = "3.13"` 三处同值。升级版本时三处一起改。
 3. **依赖声明只在 `[project.dependencies]`**（或 `dependency-groups`），`uv.lock` 锁死；禁止手改 lock、禁 `pip install` 改环境后不落 pyproject。
 4. **测试/开发依赖用 dependency-groups**，不进生产依赖。

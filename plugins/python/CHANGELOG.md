@@ -2,6 +2,11 @@
 
 `python` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 2.7.3 - 2026-11-23
+
+### 文档
+- 收口 living 文档墓碑句与跨插件重复表述
+
 ## 2.7.2 - 2026-11-23
 
 ### 新增

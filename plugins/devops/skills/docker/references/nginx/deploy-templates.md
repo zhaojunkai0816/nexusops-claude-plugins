@@ -1,6 +1,6 @@
 # 前端进镜像 / nginx 模板索引
 
-> **全文已抽成真模板**，模板在 `nexusops-template-library`；nginx 六条惯例与 React 进镜像两种模式的规则见 [`deploy.md`](deploy.md)，镜像 tag 见 [`../docker-images.md`](../docker-images.md)。
+> 模板在 `nexusops-template-library`；nginx 六条惯例与 React 进镜像两种模式的规则见 [`deploy.md`](deploy.md)，镜像 tag 见 [`../docker-images.md`](../docker-images.md)。
 
 ## 一、模板位置与渲染
 

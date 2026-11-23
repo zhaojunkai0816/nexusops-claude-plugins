@@ -125,7 +125,7 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 
 ### 布局选型：`${revision}` 锁步（推荐）vs 字面版本（存量）
 
-- **`${revision}` 锁步**（Maven 3.5+ CI-friendly versions）：父 pom `<properties><revision>` 唯一声明，全部模块 `<version>${revision}</version>`，模块间依赖 `${project.version}`——一处升、全部自动跟，「parent ref 漏跟」**结构性消灭**，`version check --pom-sync` 不再需要。
+- **`${revision}` 锁步**（Maven 3.5+ CI-friendly versions）：父 pom `<properties><revision>` 唯一声明，全部模块 `<version>${revision}</version>`，模块间依赖 `${project.version}`——一处升、全部自动跟，「parent ref 漏跟」**结构性消灭**，`version check --pom-sync` 只对字面版本布局有意义。
 - **字面版本**（存量布局）：模块 `<version>` 写死——一致性靠 `version check --pom-sync` 提交前拦（判定细节 `nexusops-rules explain version-pom-sync`）。
 
 ### 两类「版本耦合」别混（漏跟的根因，字面布局下仍成立）

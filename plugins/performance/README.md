@@ -34,7 +34,7 @@
 - **skills/k6-performance-testing**（hidden）：k6 实现专项——executor 选型（开环/闭环）、通用场景模式库（只读/登录/写操作/混合链路/数据驱动/上传下载/尖峰/长稳）、thresholds 与自定义指标、生命周期、运行与 CI、常见陷阱；`scripts/compare_baseline.py` 做两次 summary 的退化对比（无第三方依赖）。
 - **skills/k6-performance-testing/references/scenario-patterns.md**：通用场景模式代码骨架与要点。
 - **skills/k6-performance-testing/references/k6-api-and-pitfalls.md**：executor 参数、options 优先级、HTTP 参数、指标与阈值语法、调试、陷阱与修法。
-- **agents/performance-tester**：性能测试执行者（交付链外独立可调 `@performance:performance-tester`）——在压测仓写场景、跑压测、建基线、做退化对比、出报告。
+- **agents/performance-tester**：性能测试执行者（`@performance:performance-tester`）——在压测仓写场景、跑压测、建基线、做退化对比、出报告。
 
 ## 工具选型
 

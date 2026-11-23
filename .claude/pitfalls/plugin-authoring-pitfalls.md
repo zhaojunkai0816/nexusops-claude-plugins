@@ -981,6 +981,67 @@ where=guardian
 
 机检：`plugins/ainmm/scripts/harness-hygiene.py`（`/ainmm:eval` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
 
+## 二十六、living 文档只写现状（墓碑句 / 填充标签 / 跨插件样板段）
+
+### 反例一：相对旧状态的否定句（墓碑句）
+
+- ❌「性能测试执行者（performance 插件，交付链外独立可调）」——性能验证从 Gate5 移出后，用「链外」描述新位置。
+- ❌ ADR：「敏捷团队装配面不引入 debug/incident；交付链不内建」——用否定句记录决策，frontmatter description 又被 `docs index` 复制进索引。
+- ❌「initialize 不再装 `.claude/observation/` 脚手架」「原 changelog 能力并入的括注」「全文已抽成真模板，不再内联代码块」。
+- ✅「性能测试执行者（`@performance:performance-tester`）」；「敏捷交付链的装配面由交付角色与栈/域 skill 组成；调试与事故响应方法论由独立插件按用户直接调用提供」；「模板在 `nexusops-template-library`」。
+
+### 为什么错
+
+读者没有旧状态，差分只会增加解码成本；跨插件归属一变，否定句就腐化；ADR description 写差分会被索引自动放大；同一句复制进 N 个 agent 还会让改一处变成改 N 处。
+
+### 边界
+
+- skill description 的 `不要用于：…（归 X）` 是当前分工，不是墓碑；保留。
+- README 的「不归本插件」分工清单合法，但只放 README 一处。
+- 迁移指令（旧版文件怎么处理）、外部世界弃用知识（Spring Boot starter 改名、`@Deprecated`）、ADR / CHANGELOG / topics 状态段合法。
+- 「不设大批量门槛」这类当前规则删了会变义，保留。
+
+### 判据
+
+删掉这句话后，文档是否仍完整描述现状？是 → 墓碑，删或改写为「现状 + 归属」。
+
+### 反例二：无信息量的自证标签与填充括号
+
+- ❌「性能测试执行者（performance 插件，独立可调）」——插件名由命名空间给出，`@performance:performance-tester` 已说明可调。
+- ❌「攻击性渗透/红队/完整复验归 security:pentester（security 插件，授权三要素门槛）」——前半句重复 `security:pentester`。
+- ❌「（`@security:auditor`，只读）」——只读由 `disallowedTools` 与正文「不攻击、不改码」承担。
+- ✅「性能测试执行者（`@performance:performance-tester`）」；「项目安全审查 agent（`@security:auditor`）——…；不攻击、不改码」。
+
+### 为什么错
+
+填充标签把真正约束淹没在自证词里；读者无法区分「工具层强制的约束」与「作者顺手的形容词」，复制到 README / 索引后还会放大。
+
+### 边界
+
+角色约束若未被工具层或正文表达，文案里必须保留；面向用户的调用入口（`@plugin:agent`）保留；重复插件名、重复调用形式、重复已声明约束删。
+
+### 判据
+
+删掉括号/标签后，语义与执行约束是否不变？不变 → 删。
+
+### 反例三：同一事实复制进 N 个 agent/skill（跨插件样板段）
+
+- ❌ 10 个 agile-dev agent 各自复制同一段：「`/ainmm:initialize` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
+- ❌ 同一「怎么加载 ainmm-norms」的解释同时出现在 agent 正文与 ainmm README。
+- ✅ 装载规则只在 `plugins/agile-dev/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
+
+### 为什么错
+
+一份事实 N 份副本，改机制要改 N 处，旧措辞残留成墓碑；每个 agent 的常驻 prompt 被跨插件内部实现占位，抢注意力；副本之间会漂移，读者无法判断哪份权威。
+
+### 边界
+
+每个 agent 独立运行时必须成立的短指令（如「加载纪律」「缺失不阻塞」）可保留；判据是角色特有且一两句。通用方法论 skill 的 references 仍按消费者拆分（反模式二十二）；本条针对跨插件样板段，不针对角色专属细节。
+
+### 判据
+
+同一段文字在 ≥3 个 agent/skill 出现 → 找唯一载体，其余改指针或删除。
+
 ---
 
 > 红线层（会话常驻，只放判定句 + 索引）：[`.claude/rules/known-bad-patterns.md`](../rules/known-bad-patterns.md)。

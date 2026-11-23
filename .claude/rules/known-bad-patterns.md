@@ -109,27 +109,23 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
-- command 只能 `/` 手动触发，「不要用于」不产生触发保护（两段式边界是 skill 机制，反模式八）。
-- 职责分工写 description 一句 + 插件 README 一处；command 正文只保留可执行的重定向句（「不在本命令做 X → `/plugin:cmd`」），不列其他命令的能力矩阵。
+- command 只能 `/` 手动触发，「不要用于」不产生触发保护（两段式边界是 skill 机制，反模式八）；职责分工写 description 一句 + 插件 README 一处，正文只保留可执行重定向句（「不在本命令做 X → `/plugin:cmd`」），不列其他命令能力矩阵。
 - 机检：`repo-command-boundary-matrix`（ERROR）；完整判例见 pitfalls 二十一。
 
 ## 二十二、reference 按消费者拆分，不按章节平铺（P1）
 
-- 一个 reference 服务 ≥3 种互不相干工作流、各取不同章节 → **按消费者拆文件**，每个文件只承载一类工作流；共用基础（写法/结构）不拆。
-- 拆分后每个文件 ≤200 行为目标；SKILL.md 的 reference 表逐文件列「管什么」。
+- 一个 reference 服务 ≥3 种互不相干工作流、各取不同章节 → **按消费者拆文件**，每个文件只承载一类工作流；共用基础不拆；拆分后每文件 ≤200 行为目标，SKILL.md 的 reference 表逐文件列「管什么」。
 - 跨文件引用写「文件名 + 节名」，**禁「第 N 节」脆引用**（拆一次全失效）。
 - 判据：写文档的人需要读技术债偿还流程吗？不需要就拆。完整判例见 pitfalls 二十二。
 
 ## 二十三、配置 schema 只写一处（P0）
 
-- schema 真相源 = `project.example.yaml`；消费方命令只写「它读哪些键、怎么解释」；方法论 / README 不复制字段表与示例 yaml。
-- 同一字段表出现两处以上 = 漂移源；第二处起只写一行指针。
+- schema 真相源 = `project.example.yaml`；消费方命令只写「它读哪些键、怎么解释」；方法论 / README 不复制字段表与示例 yaml——同一字段表出现两处以上 = 漂移源，第二处起只写一行指针。
 - 方法论只写「配置如何影响方法论」，不写运行参数清单。完整判例见 pitfalls 二十三。
 
 ## 二十四、用户可见文本说人话（P0）
 
-- 插件运行时产出的用户可见文本（hook 弹窗 / deny reason / stderr / 状态行 / toast / command 与 agent 的汇报 / 报告摘要）第一句说结论或发生了什么，第二句说下一步；不以内部组件名开头。
-- 用户可见文本禁裸内部代号：档位（W/B）、`非阻塞`、Gate 编号、规则 ID、脚本名、环境变量、内部枚举（PROVEN / SKIP / verdict）、团队缩写（两臂 / Δ / ML1 / CRG / AINMM）。需要指代时换成结果语言，机器细节只留产物文件。
+- 用户可见文本（hook 弹窗 / deny reason / stderr / 状态行 / toast / 汇报 / 报告摘要）第一句说结论，第二句说下一步；不以内部组件名开头，禁裸内部代号（档位 W/B、`非阻塞`、Gate 编号、规则 ID、脚本名、环境变量、内部枚举、团队缩写），需要指代时换成结果语言，机器细节只留产物文件。
 - 配置项/命令只在「用户可执行的修复」处出现，写成动作句（「在 project.local.yaml 把上限调大」）；`additionalContext` 可保留模型执行所需的命令与变量，但要先给人话结论、去掉装饰性档位。
 - 报告先写 3–5 行人话摘要（结论 + 最高风险 + 下一步），表格、规则 ID、证据路径放后半段；翻译只换语言层，不改判定、不隐藏失败。
 - 规范正文：[`docs/topics/user-facing-text.md`](../../docs/topics/user-facing-text.md)；机检：`repo-user-facing-copy`（WARN，启发式：字符串字面量提取）；完整判例见 pitfalls 二十四。
@@ -139,11 +135,15 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 同一规范事实只留一个载体：AGENTS.md（事实/地图）↔ rules（机制约束）↔ pitfalls（完整判例）↔ docs（细节）；SKILL.md ↔ references；README ↔ command/skill description——重复即双份常驻成本。
 
 - **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
-- **规则路径噪音（P1）**：rules 自动加载，不再写「以 `.claude/rules/xxx.md` 为准 / 存在则读」；项目规则优先一句话即可。
-- **不描述加载过程（P1）**：文档/skill 只写「加载项目 rules / 上下文」一句带过，不展开读哪些文件、存在则读、怎么读——加载是 harness 的事。
+- **规则路径与加载过程噪音（P1）**：rules 自动加载，不写「以 `.claude/rules/xxx.md` 为准 / 存在则读」；文档/skill 用一句「加载项目 rules / 上下文」带过，不展开读哪些文件、怎么读——加载是 harness 的事。
 - **记忆不单独建 rule（P1）**：memory 本地不入库，AGENTS.md 三行说清放哪与团队知识分流即可；不生成 memory-convention rule。
 - **正文不写变更史日期（P1）**：日期归 git；ADR/debt 文件名 ID、外部出处、格式示例除外。
-- **表格只做索引（P1）**：单元格超过一句 / README 明细堆表格 → 下沉小节或 reference；机检：`/ainmm:eval` 的 `scripts/harness-hygiene.py`（常驻双写/规则路径/记忆规则/正文日期/巨型单元格/摘要重复）。
+
+## 二十六、living 文档只写现状（P0）
+
+- **墓碑句**：`交付链外` / `不在交付链内` / `不再加载 X` / `全文已抽成真模板` / 原名注记——删掉后文档仍完整描述现状即墓碑，删或改写为「现状 + 归属」。
+- **填充标签**：`（X 插件，独立可调）` / `（只读）` / 重复插件名与调用形式——删掉后语义与约束不变就删；真约束只在执行层写一次。
+- **跨插件样板段**：同一段 ≥3 个 agent/skill 出现 → 一处载体 + 指针；跨插件内部实现不写进每个 agent。完整判例见 pitfalls 二十六。
 
 ---
 

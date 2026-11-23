@@ -43,9 +43,9 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
 
 ## agents
 
-- `agents/pentester.md`：授权渗透/红队演练执行 agent（`@security:pentester` 独立可调）——按阶段执行侦察、漏洞验证、受控利用、隧道/访问、内网渗透，产出 evidence 与报告
-- `agents/verifier.md`：高频例行安全核验 agent（`@security:verifier` 独立可调）——安全验收、安全 AC 核对、越权抽查、修复后回归、漏扫甄别；只做验证性动作，不做攻击性渗透
-- `agents/auditor.md`：项目安全审查 agent（`@security:auditor` 独立可调，只读）——静态攻击面盘点、逐面取证、依赖/配置/CI 审查，产出带 file:line 的分级发现与覆盖声明；不攻击、不改码
+- `agents/pentester.md`：授权渗透/红队演练执行 agent（`@security:pentester`）——按阶段执行侦察、漏洞验证、受控利用、隧道/访问、内网渗透，产出 evidence 与报告
+- `agents/verifier.md`：高频例行安全核验 agent（`@security:verifier`）——安全验收、安全 AC 核对、越权抽查、修复后回归、漏扫甄别；只做验证性动作，不做攻击性渗透
+- `agents/auditor.md`：项目安全审查 agent（`@security:auditor`）——静态攻击面盘点、逐面取证、依赖/配置/CI 审查，产出带 file:line 的分级发现与覆盖声明；不攻击、不改码
 
 ## hooks
 
@@ -60,7 +60,7 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
 
 - 写安全代码 / 修漏洞 → 方法论在本插件 secure-coding-method（落码执行角色归 agile-dev:security-developer，必载本 skill）
 - 前端反调试 / 防爬 / 防代码扒取防护设计 → 本插件 frontend-anti-tamper（方法论，不含执行 agent）
-- 项目级静态安全审查 / 安全审计 / 上线前安全检查 / 依赖与配置基线 → `/security:audit`（只读 auditor agent；不攻击、不改码）
+- 项目级静态安全审查 / 安全审计 / 上线前安全检查 / 依赖与配置基线 → `/security:audit`（不攻击、不改码）
 - 全链路红队化渗透演练（外网 → 打点 → 隧道 → 内网）→ `/security:pentest`（red-pentest 固定流程 + pentest-method 技术手法 + pentester agent 执行；授权+scope+ROE 齐备才开工，核心工具链必装）
 - 单点渗透/技术手法/修复后完整复验 → 本插件 pentest-method + pentester agent 独立调
 - 例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）→ 本插件 verifier agent

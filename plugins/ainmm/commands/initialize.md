@@ -102,7 +102,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **KEY 命名**：语义化大写名，**不加组织/品牌前缀**——仓外参考仓 `REPO_<仓库名大写>`、应用/服务连接信息 `DATABASE_URL` / `MYSQL_*`；按服务/组件归属加限定词，避免与通用环境变量（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）同名。KEY 清单写入装配方案回显（用户可改；改模板同步）。
 - **收集信号**：① 仓外参考仓——2.5 CRG/工作区信号发现 workspace 之外的协作仓 → `REPO_<仓库名大写>`；② 数据库/服务/应用连接信息 → 优先用应用实际读取的变量名（`DATABASE_URL` / `APP_TIMEZONE`）或服务限定名（`MYSQL_*`）；③ 项目已有 `project.local.yaml`（或旧 `project.local.yaml`）→ 只补缺失 KEY，不覆盖已有值；`DOC_AUTHOR` 已废弃 → 删除该 KEY 与生成物引用。
 - **落盘**：产 `project.example.yaml`（入库模板，`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）+ `project.local.yaml`（`nexusops.env` 按实情填实；扫不到实际值的 KEY 留空待用户填）。项目 `.gitignore` 补 `project.local.yaml` 行（缺则补，机械项）。已有则只补缺失 KEY，不覆盖。
-- **单配置文件**：不再产 `workspace.local` / `workspace.example` / `.claude/settings.local.json` 的 env / 旧 `project.local.yaml`（旧项目由 `/ainmm:update` 强制迁移到 `project.local.yaml`）。
+- **单配置文件**：机器私有值统一落 `project.local.yaml`，模板落 `project.example.yaml`；旧项目的 `workspace.local` / `workspace.example` / `.claude/settings.local.json` env 由 `/ainmm:update` 迁移。
 - **插件启用（项目级，按 hook 影响裁剪）**：步骤 2 扫到的栈决定子集，**AskUserQuestion 提案**（默认不全家桶）。
   - 栈映射：Java → `java`/`jacoco`/`autotest`/`db`；React → `react`；Vue → `vue`；FastAPI → `python`；交付链常用 `code-review`/`agile-dev`/`code-review-graph`；`ainmm` 恒选（观测采集）；纯方法论按需 `tdd`/`debug`/`performance`。
   - **带 hook 的插件一律项目级启用**——用户级全局开会让 hook 在所有项目的每次编辑/Bash/Stop 触发；`ainmm` 是唯一可用户级常开的跨项目观测基础设施。
@@ -200,7 +200,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 5.5 其余机制文件
 
 - **`collaboration-contract.md`**：以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底原样生成（纯方法论，不绑技术栈）。它是偏航检测与委派收账的**唯一载体**——`known-bad-patterns.md` 的通用红线段不重复这些条目（两个 rules 文件都自动加载）。
-- **`.claude/rules/code-exploration.md` 不再生成**：repo_root 速查表实际值是机器私有绝对路径（真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git），原则/硬约束浓缩进 AGENTS.md「代码探索」段（步骤 3）——方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。存量该文件由 `/ainmm:update` 提议迁移。
+- **代码探索规则落 AGENTS.md「代码探索」段**：repo_root 速查表实际值是机器私有绝对路径（真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git），原则/硬约束浓缩进 AGENTS.md（步骤 3）——方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。存量 `.claude/rules/code-exploration.md` 由 `/ainmm:update` 提议迁移。
 
 **已有则跳过**（同 initialize 一贯原则，不覆盖项目既有 rules）。用户明确要求覆盖并确认后才重生成。
 

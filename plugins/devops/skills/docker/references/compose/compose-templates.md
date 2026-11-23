@@ -1,6 +1,6 @@
 # compose 模板索引（infra + app 双文件）
 
-> 触发条件：项目没有等价 compose（Grep `*compose*.yml` 无命中）时使用。**全文已抽成真模板**，模板在 `nexusops-template-library`；编排规范与红线见 [`compose.md`](compose.md)，镜像版本与源见 [`../docker-images.md`](../docker-images.md)。
+> 触发条件：项目没有等价 compose（Grep `*compose*.yml` 无命中）时使用。模板在 `nexusops-template-library`；编排规范与红线见 [`compose.md`](compose.md)，镜像版本与源见 [`../docker-images.md`](../docker-images.md)。
 
 ## 一、模板位置与渲染
 

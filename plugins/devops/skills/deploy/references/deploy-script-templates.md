@@ -1,6 +1,6 @@
 # 部署脚本模板索引（deploy-common + 薄壳 + 入口 + 交叉构建）
 
-> **全文已抽成真模板**，模板在 `nexusops-template-library` 的 `deploy` 条目；结构与红线见本文件。项目名/服务名/端口由渲染变量替换。
+> 模板在 `nexusops-template-library` 的 `deploy` 条目；结构与红线见本文件。项目名/服务名/端口由渲染变量替换。
 
 ## 一、模板位置与渲染
 

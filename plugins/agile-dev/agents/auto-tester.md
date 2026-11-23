@@ -48,8 +48,6 @@ color: green
 
 **不凭记忆设计/落码**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
-`/ainmm:initialize` 已把方法论骨架实例化填实到项目 `verification-gates.md`（Gate4 真实命令）与 `known-bad-patterns.md`（红线精选，其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单，涉栈时读）——**不再加载 ainmm-norms skill 骨架**（双份加载 = 双份真相源）。
-
 存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程

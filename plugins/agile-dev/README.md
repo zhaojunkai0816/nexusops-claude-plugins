@@ -148,7 +148,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **安全分工（写码在敏捷，核验/渗透在 security）**：
   - 写安全代码/修漏洞归 agile-dev:security-developer（必载 `security:secure-coding-method` 防御清单）。
   - 例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security:verifier。
-  - 攻击性渗透/红队/完整复验归 security:pentester（security 插件，授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security:verifier、完整复验归 security:pentester。
+  - 攻击性渗透/红队/完整复验归 security:pentester（授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security:verifier、完整复验归 security:pentester。
   - code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
@@ -182,6 +182,6 @@ uiux-reviewer（a11y 深审模式）引用的 `a11y:a11y-audit-method`（WCAG �
 
 本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时加载项目 rules（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。
 
-**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:initialize` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情），agent 不再加载 ainmm-norms skill 骨架（骨架版命令是占位符，双份加载 = 双份真相源）。
+**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:initialize` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
 
 机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
