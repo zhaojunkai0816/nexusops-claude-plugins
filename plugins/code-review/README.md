@@ -1,18 +1,19 @@
 # code-review 插件
 
-代码审查方法论 skill + 多角度并行审查入口（command + 单角度审查 agent）。审查者 + 被审者双视角。
+代码审查方法论 skill + 多角度并行审查入口（command + 单角度审查 agent）+ PR/MR 阶段独立审查 agent。审查者 + 被审者双视角。
 
 | 组件 | 用途 |
 | --- | --- |
 | `/code-review:review`（command） | 多角度并行审查入口：定精确 diff 范围 → 按规模/栈别/影响半径分诊角度集 → 每角度派 `angle-reviewer` 并行深审 → 合并去重、按严重度分级出报告（落 `.claude/reports/code-review/`）。 |
 | `angle-reviewer`（agent） | 单角度只读审查员：拿角度 + 范围任务书，按对应信号清单深审，返回带证据四要素与状态标签的分级发现，不落盘。 |
+| `pr-reviewer`（agent） | PR/MR 阶段独立审查：审已提交的 `base...head`，审查依据从基线分支读、结论绑定 head SHA，重点核提交产物与自证改动。 |
 | `code-review-method`（skill） | 审查流程与纪律正文 + 横切审查信号库（`reference/` 7 份，按可疑维度按需读）。 |
 
 ## 说明
 
-- **审查形态分工**：小改动主会话直接按 skill 单会话深审（不派 agent）；大改动 / 合并前把关走 `/code-review:review` 多角度并行；交付链内批次门控审查由 `agile-dev:code-reviewer` 装配本 skill 执行。
+- **审查形态分工**：小改动主会话直接按 skill 单会话深审（不派 agent）；写后即审的大改动 / 本地合并前把关走 `/code-review:review` 多角度并行；PR/MR 阶段（已推送、未合并）走 `pr-reviewer` 审已提交范围；交付链内批次门控审查由 `agile-dev:code-reviewer` 装配本 skill 执行。
 - **方法论类 skill**：`user-invocable: false`（藏 `/` 菜单），Claude 审查相关场景自动加载。
-- **自包含**：通用信号与清单进 skill 自己的 `reference/`，不硬编码项目名；项目特有陷阱靠 agent 运行时对照项目现状（known-bad-patterns / REVIEW.md 等，存在则读），审查后写回沉淀。
+- **自包含**：通用信号与清单进 skill 自己的 `reference/`，不硬编码项目名；项目特有陷阱靠 agent 运行时对照项目现状（known-bad-patterns / 项目 rules），审查后写回沉淀。
 - **分工边界**：本插件管「怎么审」；spec 合规（漏做/多做/走样）归 agile-dev:product-spec-reviewer，测试怎么写归 tdd 插件，安全代码怎么写归 security 插件、安全专项深审归 `/security:audit`，系统级架构风险/技术债/质量属性展开归 architecture:risk-review（本插件只审 diff 层，含临时实现与 `debt-` 标记/台账行是否账实相符）。
 
 ## 来源

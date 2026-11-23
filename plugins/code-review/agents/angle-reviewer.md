@@ -15,7 +15,7 @@ color: yellow
 
 1. **必载方法论（不凭记忆）**：Skill 加载 `code-review:code-review-method`（流程与输出骨架），Read 任务书指定的角度清单与 `reference/findings-evidence-guide.md`（finding 状态与结论纪律）。任务书没给清单路径 → 只加载 skill，按正文第四节该维度的高频信号审。
 2. **证据轴收集（存在才读，缺失不阻塞）**：
-   - convention：`AGENTS.md`、`.claude/rules/`、`.claude/pitfalls/`、`REVIEW.md`。
+   - convention：`AGENTS.md`、`.claude/rules/`、`.claude/pitfalls/`。
    - spec：`docs/spec/` / `docs/requirements/` 中与改动模块相关的 story / 基线（Glob 按模块关键词定位）。
    - module_knowledge：`docs/` 与 `.claude/memory/` 中该模块历史知识（Grep 命中才读，≤3 篇防跑题）。
    - 每条 finding 的「为什么错」标注依据轴；与条款冲突且代码是对的 → 按 refuted 处理并提示 `/ainmm:update` 对账（纪律见 findings-evidence-guide.md）。

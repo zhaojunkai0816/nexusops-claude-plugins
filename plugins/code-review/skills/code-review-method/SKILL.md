@@ -1,12 +1,12 @@
 ---
 name: code-review-method
-description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见、Python 后端审查、FastAPI 代码审查」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话（先读项目 REVIEW.md 审查指引）、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、finding 状态标签与结论纪律（审查结论怎么写、证据不足怎么报、覆盖不完整怎么下结论）、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
+description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见、Python 后端审查、FastAPI 代码审查」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、finding 状态标签与结论纪律（审查结论怎么写、证据不足怎么报、覆盖不完整怎么下结论）、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
 user-invocable: false
 ---
 
 # code-review-method —— 代码审查方法论 + 横切清单库
 
-本 skill 单 skill 一体：**正文管审查流程与纪律**（何时审、怎么防误报、怎么收敛、怎么写回），**`reference/` 管逐项缺陷信号库**（语言无关，按需读，归属说明见第四节）。项目特化的陷阱（known-bad-patterns / REVIEW.md 等）审查时对照项目现状读——存在则读、缺失按通用方法论跑——审查后写回，读 + 写闭环，不凭记忆。
+本 skill 单 skill 一体：**正文管审查流程与纪律**（何时审、怎么防误报、怎么收敛、怎么写回），**`reference/` 管逐项缺陷信号库**（语言无关，按需读，归属说明见第四节）。项目特化的陷阱（known-bad-patterns / 项目 rules 等）审查时对照项目现状读——存在则读、缺失按通用方法论跑——审查后写回，读 + 写闭环，不凭记忆。
 
 核心原则：**审查早、审查勤（review early, review often）；验证再实施（verify before implementing）；技术正确优先于社交舒适。**
 
@@ -63,7 +63,6 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 - **不共享编码者上下文**：独立会话审视 diff，做"局外人"第二双眼——编码者对自己的代码有确认偏差。
 - **不"自我打分"**：找编码者看不到的盲区，而非确认编码者已自检的项。
 - **只标影响正确性/安全的缺陷**：风格偏好视为可选，避免过度工程（别把"我会这么写"当缺陷）。
-- **先读 REVIEW.md**：项目根 `REVIEW.md`（code owner 写的审查指引）存在则必读——它说这个区域什么算坏、哪些路径可跳过、nit 上限几条；没有就按通用方法论审，报告尾可建议补建（不擅自创建）。
 
 ## 四、多维度审查
 
@@ -129,7 +128,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 **证据轴**（「为什么错」的依据来源，每条 finding 标注一条；状态与标注纪律见 [findings-evidence-guide.md](reference/findings-evidence-guide.md)）：
 
 - **general** —— 角度清单 / 通用原理（默认轴）
-- **convention** —— 项目规范条款：AGENTS.md / `.claude/rules/` / `.claude/pitfalls/` / REVIEW.md（存在则读）
+- **convention** —— 项目规范条款：AGENTS.md / `.claude/rules/` / `.claude/pitfalls/`
 - **spec** —— 设计文档条款：`docs/spec/` / `docs/requirements/` 中与改动相关的 story / 基线（存在才读）
 - **module_knowledge** —— 模块历史知识：`docs/` 与 `.claude/memory/` 中该模块的踩坑 / 决策（命中才读，≤3 篇防跑题）
 
@@ -172,15 +171,7 @@ agent 作者 + agent 审者可以互相无限空转，重审必须有收敛机�
 - **写到哪**：优先追加进项目既有规范位置（如 `.claude/rules/` 下的 known-bad-patterns 清单）；项目还没有时**提议建立**，别擅自创建新规范文件。
 - **每条带验证样本**：模式描述 + 为什么错 + 最小可复现样例（问题写法 vs 正确写法）——没样例的模式无法验证，会腐化成噪音。
 - **读回**：下次审查的规范维度先 Grep 这份清单再对照（见 四·规范）。
-- **规则失效反向检测**：写回之外核反方向——本次改动是否让既有规则条目过时（known-bad-patterns / AGENTS.md·CLAUDE.md / REVIEW.md 说「X 必须走 Y」，本次改动后代码已不再走 Y）→ 报告里标出建议更新该条，防规则与代码漂移。
-- **REVIEW.md 沉淀**：某区域反复出同类问题 → 提议在项目根 `REVIEW.md` 给该区域补审查指引（见 三）；项目还没有时提议建立，别擅自创建。
-
-**REVIEW.md 写法约定**（提议帮项目建时参考——好的 REVIEW.md 都很短）：
-
-- 说清该区域「什么算失败」（文档区是「说谎」，配置区是「路由错」），不是罗列风格偏好；
-- 列出可跳过的路径（生成物 / 锁文件 / 第三方 vendored 代码）；
-- 给 nit 上限，防风格噪音淹没问题；
-- 要求 文件:行 作证据，不凭符号名猜。
+- **规则失效反向检测**：写回之外核反方向——本次改动是否让既有规则条目过时（known-bad-patterns / AGENTS.md·CLAUDE.md 说「X 必须走 Y」，本次改动后代码已不再走 Y）→ 报告里标出建议更新该条，防规则与代码漂移。
 
 ## 十一、接收反馈纪律（被审者视角）
 
