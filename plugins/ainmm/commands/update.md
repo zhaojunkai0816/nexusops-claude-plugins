@@ -197,6 +197,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - 根 `AGENTS.md` 是否存在。
 - 技术栈/版本（pom.xml/package.json 等）是否与 AGENTS.md 写的一致 → 不一致即漂移。
 - 目录结构是否与当前代码现状一致（Grep/Read 核对）。
+- **工作树隔离段在位**：git 项目 AGENTS.md 应含「工作树隔离」段（缺 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「工作树隔离」段机械补，分支名按 `git branch --show-current` 填；非 git 项目不补）；项目 `.claude/settings.json` 缺 `worktree.baseRef: head` → 机械补（已有不覆盖）。
 - **monorepo 模块清单对账**：「仓库布局」表行 ↔ 实际模块目录——新模块目录未入表 → 补行（机械同步可自动修）；表列模块已删 → 提议清行（用户确认）；新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 initialize；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量）。
 - **禁止事项载体去重**：AGENTS.md「禁止事项」只应留项目特有红线 + 一行指向项目规则的指针；发现这些通用红线在 AGENTS.md 重复 → 提议删副本，只留一处。不做「两边对得上」式同步——两处都自动加载，双写就是双份上下文。
 - **载体重复对账**：同一规范事实（版本号/命令/约束）同时出现在 AGENTS.md 与 rules/docs → 按载体分工去重（AGENTS.md 管事实与地图，rules 管机制约束，docs 管细节；只留一处，其他改指针）。判据：删掉其中一处后仍能通过指针到达 → 那处就是重复。

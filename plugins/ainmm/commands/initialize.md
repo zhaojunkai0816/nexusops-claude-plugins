@@ -107,6 +107,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - 栈映射：Java → `java`/`jacoco`/`autotest`/`db`；React → `react`；Vue → `vue`；FastAPI → `python`；交付链常用 `code-review`/`agile-dev`/`code-review-graph`；`ainmm` 恒选（观测采集）；纯方法论按需 `tdd`/`debug`/`performance`。
   - **带 hook 的插件一律项目级启用**——用户级全局开会让 hook 在所有项目的每次编辑/Bash/Stop 触发；`ainmm` 是唯一可用户级常开的跨项目观测基础设施。
   - 写配置：用 python3 最小 merge 写项目 `.claude/settings.json`：`extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）+ `enabledPlugins` 子集（round-trip 校验失败还原不落盘，已有条目只补不改），`permissions.allow` 已有内容不动（CRG 白名单由 5.8 补）。
+  - **worktree 基线（机械项，git 项目）**：同一最小 merge 补 `"worktree": { "baseRef": "head" }`（缺则补，已有不覆盖；round-trip 校验失败还原不落盘）——原生 worktree 从当前本地分支最新提交派生，不落到远端默认分支。
   - 安装：随后读本机 `~/.claude/plugins/installed_plugins.json`，**已在本项目可用（`scope=user`，或 `scope=project/local` 且 `projectPath` 为本项目根）的插件跳过，其余由 initialize 自动** `claude plugin install <id>@nexusops-plugins --scope project` 补安装记录——**不需要用户手动装**，失败如实提示、不静默，重启 Claude Code 后生效。
   - **committed 声明不触发新机器拉取**（Claude Code 安全设计）——队友全新机器先手动装一次 `ainmm` 才能跑本命令，其余插件由 initialize 自动补；安装命令写进 `PREREQUISITES.md` §0。
   - ZCode 在 设置→插件 里启用，不依赖该文件。MCP 仍按需 `.mcp.json`，不强制全队。
@@ -132,8 +133,9 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 3. 生成 AGENTS.md（~100-200 行，地图而非手册）
 
 按 `ainmm:ainmm-norms` 的 `references/context-template.md` 骨架，用扫到的真实信息替换占位符：
-- 项目概览/技术栈/目录结构/关键编码约定/本地开发/禁止事项/AI 能力边界。
+- 项目概览/技术栈/目录结构/关键编码约定/本地开发/工作树隔离/禁止事项/AI 能力边界。
 - **本地开发段**：命令按项目实际填实，并加一行「环境预装与一键体检：见 `PREREQUISITES.md`」（2.8 已生成，明细不复制）。
+- **工作树隔离段**：git 项目按模板原样写入，`<发起时所在分支>` 取 `git branch --show-current` 填实（不臆造）；非 git 项目整段删除。项目 `.claude/settings.json` 的写配置步骤同步补 `"worktree": { "baseRef": "head" }`（见 2.7）。
 - **目录结构段按 2.6 确认的知识目录拼接**：含需求流 → 用 `ainmm:ainmm-knowledge` 的 `references/agile-docs-layout.md` 的 AGENTS.md 目录段补丁（需求落点约定）；其余目录 → 用 `ainmm:ainmm-knowledge` 的 `references/general-docs-layout.md` 对应目录段片段拼（目录名按规范）；空确认 → 写"子目录按主题出现时再建"。
   - **外部 wiki/文档仓**只写入口指针（不复制正文）；`docs/` 内一律按规范结构描述。
   - **多模块形态（multi 工作区/monorepo）** → 增设「仓库布局」模块清单表（multi 行对象=子仓、monorepo 行对象=模块目录，模板见同文件「落位」节）。

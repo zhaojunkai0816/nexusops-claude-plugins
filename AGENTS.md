@@ -141,6 +141,17 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
   - 覆盖 7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例。
   - CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI。
   - 套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
+### 工作树隔离（未提交改动与本任务文件重叠时）
+
+- **开工前查重叠**：`git diff --cached --name-only`（暂存）+ `git diff --name-only`（未暂存的已跟踪改动）取未提交文件，与本任务计划改动的文件求交集；未跟踪文件不算。无交集照常在主工作区做，不必每次开工作树。
+- **有交集 → 隔离作业**：从当前分支（开工时所在分支，本仓为 dev）最新本地提交派生 worktree，分支名 `wt/<slug>`。
+  - Claude Code 用 EnterWorktree（本机 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`，缺则补；即从当前本地 HEAD 派生）；其他工具用 `git worktree add <路径> -b wt/<slug>`（缺省父提交即当前 HEAD）。
+  - 改动、验证、提交都在工作树分支完成；主工作区的未提交改动不 `git add`、不提交、不覆盖。
+  - 已在隔离工作树内开工则不套娃；工作树基线与当前分支不符（落到 `origin/master` 等）停下重取，不在错误基线开工。
+- **收尾：提交分支、移除工作树、登记待合并**：工作树分支提交后，确认工作树干净（无未提交/未跟踪残留；有残留停下清点，不 `--force` 硬删）→ `git worktree remove <路径>` 保留分支。
+  - 能立即合回发起时所在分支（本仓即 dev）就 `git merge --no-ff wt/<slug>`；被主工作区的未提交改动挡住或稍后合 → 在 `.claude/todo/<当天日期>-merge-pending.md` 记一行（已存在则续写同一份，不另建）：分支 / 目标分支 / 合并命令 / 日期。
+  - 开工先扫 `.claude/todo/*-merge-pending.md` 与 `git branch --list 'wt/*'`；有未合项先提醒用户处置。
+- **合并与冲突**：合并后删台账对应行（文件空了删除）；冲突停下报告，不擅自 `stash`、不覆盖未提交改动。
 ### 发版与提交
 
 > 发版同步、提交前检查、凭据扫描、署名与重启纪律在 `.claude/rules/plugin-development.md` §七 与 Checklist；本段只记本仓库特有的事实与入口。
