@@ -1,10 +1,10 @@
-# 变异门（Gate6，条件门）
+# AC 样例变异门（条件门）
 
 > 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。
 
 ## 0. 它回答什么
 
-现有 `nexusops-rules autotest ac` 做的是**引用级静态追溯**：这条 AC 有没有被某个测试引用。Gate6 做的是**行为级验证**：把关键值或结果产物改掉，测试会不会红。
+现有 `nexusops-rules autotest ac` 做的是**引用级静态追溯**：这条 AC 有没有被某个测试引用。这道门做的是**行为级验证**：把关键值或结果产物改掉，测试会不会红。
 
 两类变异：
 
@@ -17,7 +17,7 @@
 - 变异后测试仍绿 → 测试没消费样例、没读原产物，或断言太弱（survived）；
 - runner 起不来/超时 → 基础设施错误（error），不是通过。
 
-它**不替代** Gate4/Gate5，也不是源码变异；源码质量度量仍归 `autotest:quality-metrics`。
+它**不替代**集成/E2E 验证与性能验证，也不是源码变异；源码质量度量仍归 `autotest:quality-metrics`。
 
 ## 1. 触发判据
 
@@ -132,7 +132,7 @@ nexusops-rules autotest ac-mutation \
 - **变异作业**（CI 独立 job，如 `ac-mutation`）：对受影响样例跑 `nexusops-rules autotest ac-mutation`，每个变异期望测试失败。PR 跑受影响样例（`--mutation-level hard`），夜间/发版跑全量样例。
 - **manifest 缓存**：`<work-dir>/manifest.json` 放 CI cache，按 examples + 实现哈希复用；不提交入库。
 - **CI 里的执行器**：安装 `nexusops-rules` CLI（≥ 5.1.0）后直接调用 `autotest ac-mutation`；CLI 是跨平台 Node 实现，CI 不需要 Python，也不在插件里维护第二份执行器。
-- **门禁关系**：CI 变异作业失败 = Gate6 FAIL；等价变异用项目过滤器或豁免清单处理，不能让作业静默通过。
+- **门禁关系**：CI 变异作业失败 = 样例变异门 FAIL；等价变异用项目过滤器或豁免清单处理，不能让作业静默通过。
 
 ## 6. 判定与返工
 

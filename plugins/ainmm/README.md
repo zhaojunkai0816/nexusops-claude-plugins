@@ -29,7 +29,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | 入口 command（手动触发） | `/ainmm:autotest` | 覆盖率与缺口驱动的补测编排：按栈采集覆盖率 → 缺口分层归因 → 调 autotest skill 落码 → Gate 验收；只编排，方法论在 autotest 插件。 |
 | 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻双写/规则路径/加载过程复述/记忆规则/正文日期/巨型单元格/摘要重复）；只提议不自动改。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
-| skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-4、陷阱三层、代码探索、载体分工；initialize 生成项目机制 rules 的骨架。 |
+| skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、载体分工；initialize 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
 | skill | `ainmm:ainmm-knowledge` | 知识库结构装配（规范目标态/按需选组/多模块落位）与内容方法论（分流/写法/知识地图/技术债/保鲜审计/检索）。 |
 | skill | `ainmm:ainmm-versioning` | 版本管理方法论：提交规范、SemVer 与版本纪律、多模块同步、CHANGELOG、Gate0 版本门禁；非全员，需用户确认启用。 |
@@ -129,7 +129,7 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 
 协作规范全文见 [skills/ainmm-norms/references/](skills/ainmm-norms/references/)（`ainmm:ainmm-norms` skill，全员，Claude 相关时自动加载）：
 - [collaboration-contract.md](skills/ainmm-norms/references/collaboration-contract.md) —— 协作契约全文
-- [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-4 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
+- [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-6 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
 - [general.md](skills/ainmm-norms/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
 
 Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](skills/ainmm-self-improving/SKILL.md)（`ainmm:ainmm-self-improving` skill，全员，单文件自包含）——学习事件类型学五类 / 沉淀判据（必沉淀·值得·不沉淀 + 五问自检 + 操作型三条）/ 元数据纪律（有来源有边界有版本）/ 落点路由（零新知识载体）/ 两型升维（知识进 rules · 操作固化 skill/hook + 通用性路由）/ 注入匹配 / 效果回写三态 + 固化效果对账 / 反模式正反成对。

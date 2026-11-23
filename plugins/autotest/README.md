@@ -133,7 +133,7 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 
 - **crapper**：CRAP 风险分 = CC² × (1−覆盖率)³ + CC——「复杂 ∧ 欠测」函数排序，补测优先级的权重信号（autotest-loop ROI 排队叠加）
 - **mutator**：变异测试——幸存变异体定位「测试过了但断言不住」，tdd 变异检查的工具化落地
-- **变异分两类**：源码变异归 mutator（`.metrics/`，变异体是生成物、不持久化）；测试资产变异归 Gate6（`tests/mutation/{examples,runner}`，样例与 runner 入库）。落点与持久化边界见 `autotest:quality-metrics` 第六节。
+- **变异分两类**：源码变异归 mutator（`.metrics/`，变异体是生成物、不持久化）；测试资产变异归 AC 样例变异门（`tests/mutation/{examples,runner}`，样例与 runner 入库）。落点与持久化边界见 `autotest:quality-metrics` 第六节。
 - **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
 
 - **安装与真相源**：机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节。
@@ -148,7 +148,7 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 
 - **test-design.md 六节**：AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言；每行状态 + 断言意图 + AC ID。
 - **结果锚点**：核心链路的产物与消费方、证据类型、可破坏点由设计侧给出；本 skill 映射到证据断言与原产物读取方式。
-- **Gate6 两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
+- **AC 样例变异门两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
 - **两个指标**：变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），分开报、不合并。
 - 源码变异（mutator）仍归 `quality-metrics`；本 skill 只管测试资产变异。
 
@@ -184,7 +184,7 @@ plugins/autotest/
     ├── playwright-ui-autotest/      # UI 测试一体（references 5 份：ui-case-design 场景设计+视觉 AC 映射 / ui-structure-rules 工程结构 / ui-environment-config 多环境 / local-app-verification 本地联调；field-contract-consistency 在 pytest-api-autotest 下）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
-    ├── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + Gate6 两类变异；references/ac-example-mutation.md）
+    ├── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md）
     └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，三库必需）
 ```
 

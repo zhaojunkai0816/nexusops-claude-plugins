@@ -33,7 +33,7 @@ color: green
 执行时遵循以下 skill 的规则（用 Skill 工具加载；核心 skill MANDATORY——未加载不开始，按需 skill 用到时加载，见下方加载策略；不凭记忆）：
 
 - `python:python-coding-method` —— **核心必载**：类型优先、边界模型化、FastAPI 分层落位、分批编码 + 每批 Gate、Python 陷阱对照。
-- `python:python-quality-gates` —— **核心必载**：Gate1-4 命令与通过标准、pyproject 配置纪律、依赖准入清单。
+- `python:python-quality-gates` —— **核心必载**：Gate 命令与通过标准、pyproject 配置纪律、依赖准入清单。
 - `python:python-api-design` —— 按需：新增/修改接口层（路由、请求/响应模型、错误结构、分页、OpenAPI 注解）时加载，凡落接口层即载。
 - `python:python-data-access` —— 按需：数据库落地批次加载（模型、repository、session/事务、Alembic 迁移）。
 - `python:python-async-runtime` —— 按需：异步路径、外部 HTTP/缓存调用、并发/后台任务批次加载。

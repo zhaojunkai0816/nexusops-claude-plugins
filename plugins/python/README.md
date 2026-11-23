@@ -8,7 +8,7 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 
 | Skill | 管什么 |
 | --- | --- |
-| [python-quality-gates](skills/python-quality-gates/SKILL.md) | 工程质量四道闸：ruff（格式+lint+import 排序+docstring 门）、mypy strict、pytest + coverage ratchet、import-linter 分层契约；pyproject 单一真相源、pre-commit/CI 同构、pip-audit/deptry 依赖门禁、Gate1-4 命令、存量 black 迁移 |
+| [python-quality-gates](skills/python-quality-gates/SKILL.md) | 工程质量四道闸：ruff（格式+lint+import 排序+docstring 门）、mypy strict、pytest + coverage ratchet、import-linter 分层契约；pyproject 单一真相源、pre-commit/CI 同构、pip-audit/deptry 依赖门禁、Gate 命令、存量 black 迁移 |
 | [python-coding-method](skills/python-coding-method/SKILL.md) | 编码方法论：类型优先、边界模型化、FastAPI 分层落位（api/service/repository/models/clients）、分批编码 + 每批 Gate、Python 陷阱清单 |
 | [python-api-design](skills/python-api-design/SKILL.md) | 接口契约：pydantic v2 请求/响应/查询模型分离、字段校验、统一错误结构与错误码、分页/幂等/版本、OpenAPI 注解即契约 |
 | [python-data-access](skills/python-data-access/SKILL.md) | SQLAlchemy 2.0 typed 模型、session/事务边界、N+1 与 eager loading、分页、审计/软删除/乐观锁、防注入、Alembic 迁移纪律 |

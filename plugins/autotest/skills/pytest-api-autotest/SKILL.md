@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、Gate4、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、AC 覆盖、Gate4、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。字段约束对账的产制归本 skill，UI 场景应用归 autotest:playwright-ui-autotest。不用于：单元测试（autotest:pytest-unit-test）、BDD（autotest:pytest-bdd）、Java 单测（java:junit）、UI 测试（autotest:playwright-ui-autotest）、覆盖率补测闭环（autotest:autotest-loop）。"
+description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、接口/E2E 验证、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、AC 覆盖、接口/E2E 自动化、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。字段约束对账的产制归本 skill，UI 场景应用归 autotest:playwright-ui-autotest。不用于：单元测试（autotest:pytest-unit-test）、BDD（autotest:pytest-bdd）、Java 单测（java:junit）、UI 测试（autotest:playwright-ui-autotest）、覆盖率补测闭环（autotest:autotest-loop）。"
 user-invocable: false
 paths:
   - "**/*.py"
@@ -68,7 +68,7 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - **字段校验对账（硬性，两入口共同底线）**：凡 Request DTO 带 jakarta 校验注解的接口，必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态，模板见 [case-design.md](references/case-design.md)「四」）——真相源是后端 DTO 注解，AC 没提也照样扫，禁静默遗漏。
 - 复用既有 AO/Service/Model，不重复造。
 
-## 六、Gate4 质量门
+## 六、接口与 E2E 验证
 
 - 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目真实 marker 为准。
 - **测试作用域默认受影响集**：按变更接口/受影响用例/marker 选择（如 `uv run pytest tests/epic_x/feature_y -m "<相关 marker>"`、返工 `--lf`），全量回归只在交付基线/公共契约/影响面不可判时跑并写触发条件；不在每批/每次返工跑全量。

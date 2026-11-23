@@ -1,6 +1,6 @@
 ---
 name: test-design
-description: "测试设计与变异门方法论：test-design.md 的结构（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵）、Gate6 样例值变异与结果变异、ac-examples schema、runner 契约、变异覆盖率与检出率。当用户要「产测试设计、设计测试方案、test-design、AC 层矩阵、字段三方对账、结果锚点、样例变异、结果变异、变异覆盖率、变异检出率、ac-examples、mutation runner」时使用。不用于：生产代码改动、AC/需求定义（归产品侧）、源码变异与 CRAP/DRY 度量（autotest:quality-metrics）、接口/UI 测试落码（autotest:pytest-api-autotest / autotest:playwright-ui-autotest）。"
+description: "测试设计与变异门方法论：test-design.md 的结构（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵）、AC 样例变异门的样例值变异与结果变异、ac-examples schema、runner 契约、变异覆盖率与检出率。当用户要「产测试设计、设计测试方案、test-design、AC 层矩阵、字段三方对账、结果锚点、样例变异、结果变异、变异覆盖率、变异检出率、ac-examples、mutation runner」时使用。不用于：生产代码改动、AC/需求定义（归产品侧）、源码变异与 CRAP/DRY 度量（autotest:quality-metrics）、接口/UI 测试落码（autotest:pytest-api-autotest / autotest:playwright-ui-autotest）。"
 user-invocable: false
 ---
 
@@ -40,11 +40,11 @@ user-invocable: false
 3. 三路对账：AC 覆盖 | 接口校验约束 | 字段三方契约
 4. 映射结果锚点 → 证据断言与断言层
 5. 收口 test-design.md（六节齐全，逐行状态与断言意图）
-6. 命中 Gate6 触发条件时同批产 ac-examples.json 与 runner 命令
+6. 命中样例变异门触发条件时同批产 ac-examples.json 与 runner 命令
 7. 设计缺口 / 不可验 AC / 未定义交互态上抛，不带病进编码
 ```
 
-## Gate6 变异门（条件门）
+## AC 样例变异门（条件门）
 
 触发条件（满足任一）：
 
@@ -89,13 +89,13 @@ user-invocable: false
 - 每条结果锚点有证据映射；无映射项已上抛。
 - 字段三方对账逐行有业务依据；UI 负向与 API 直调负向成对。
 - 视觉/交互 AC 逐条映射到可观察断言；manual 显式登记。
-- 命中 Gate6 时样例已产：每 AC 有样例、每锚点有结果变异样例、值全为字符串、runner 命令已写明。
+- 命中样例变异门时样例已产：每 AC 有样例、每锚点有结果变异样例、值全为字符串、runner 命令已写明。
 - 验收时两个变异指标已分报；survived/error 已处置；全覆盖不造、有缺口不瞒。
 
 ## 输出
 
-- 设计模式：`test-design.md` 全文交调用方落盘；命中 Gate6 时另附 `ac-examples.json` 全文与 runner 命令。
-- 验收模式：测试覆盖报告 markdown，含 AC 覆盖统计、结果锚点核验、Gate6 结果（两类变异分列 + 两个指标）、覆盖矩阵、待确认点与置信度。
+- 设计模式：`test-design.md` 全文交调用方落盘；命中样例变异门时另附 `ac-examples.json` 全文与 runner 命令。
+- 验收模式：测试覆盖报告 markdown，含 AC 覆盖统计、结果锚点核验、样例变异门结果（两类变异分列 + 两个指标）、覆盖矩阵、待确认点与置信度。
 - 返回时结论先行，再给证据（命令/路径）；不裸内部代号。
 
 ## 边界

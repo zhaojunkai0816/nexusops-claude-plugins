@@ -2,6 +2,12 @@
 
 把项目已有的验证手段显式映射到 AINMM 的 Gate0-6，让人与 AI 都清楚**「改完跑什么、什么算过」**。
 
+## 术语与归属（先读）
+
+- **语义名是契约，编号只是顺序索引**。插件里的方法论/执行内容用语义名、不写编号；编号只在本文件、各栈 gates reference 与 `agile-dev` 编排侧出现：提交前门禁（Gate0）、编译/类型（Gate1）、架构/约束（Gate2）、单元测试（Gate3）、集成/E2E（Gate4）、性能（Gate5）、AC 样例变异（Gate6）。
+- **归属分层**：编号与判定口径只在本文件维护；各栈命令形态在对应栈插件的 gates reference；某类测试的执行方法论在域插件（接口/UI → `autotest`，性能 → `performance`，样例变异 → `autotest:test-design`）；项目真实命令在 `.claude/rules/verification-gates.md`；门序与放行策略在 `agile-dev` 编排侧。
+- **单独使用域插件不需要上游 Gate 上下文**：域插件按自己的判定口径执行；只有编排侧按交付链决定跑哪些门、何时放行。
+
 **本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
 
 - Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)

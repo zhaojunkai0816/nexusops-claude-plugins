@@ -172,7 +172,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - 检测到 Java → `java:java-coding-style` 的 `references/java-gates.md`。
   - 检测到 Python/FastAPI（`pyproject.toml` deps 含 `fastapi`）→ `python:python-quality-gates` 的第九节 Gate 命令 + `references/pyproject-template.md`。
   - 前端按 package.json deps 判栈：有 `react` → `react:react-coding-method` 的 `references/react-gates.md`、有 `vue` → `vue:vue-coding-method` 的 `references/vue-gates.md`，两者都有各自生成。
-  - 再扫 pom.xml/pyproject.toml/package.json/Taskfile/Makefile/pytest 配置提取**项目真实命令**填进 Gate1-4（如 Maven → `mvn -pl <实际模块> -am compile`；uv → `uv run ruff check . && uv run mypy src`；pnpm → `pnpm type-check`；poetry/uv pytest → `poetry run pytest -m <实际 marker>` / `uv run pytest`）。
+  - 再扫 pom.xml/pyproject.toml/package.json/Taskfile/Makefile/pytest 配置提取**项目真实命令**填进默认最小集 Gate1–4（如 Maven → `mvn -pl <实际模块> -am compile`；uv → `uv run ruff check . && uv run mypy src`；pnpm → `pnpm type-check`；poetry/uv pytest → `poetry run pytest -m <实际 marker>` / `uv run pytest`）；Gate5/6 条件门按项目触发面补充。
   - **monorepo**：命令按模块限定填实（Maven `mvn -pl <模块> -am compile`、pnpm `pnpm --filter <包> type-check`、Python 子包 `cd <子目录> && uv run ...`），Gate 表可按模块行填；扫 deploy 脚本提取端口/网关入口填进 Gate4。
   - Gate 方法论骨架保留，命令栏填项目真实命令，扫不到的留 `<按项目实际填>`。
   - **必须同时填实测试作用域**：Gate3/Gate4 的受影响集命令（Maven `-pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`、pytest 受影响测试路径 / `--lf`、pnpm `vitest related --run <改动文件>` 或指定测试文件、Playwright 单 spec / `--last-failed`）+ 全量触发条件（交付基线/发版/CI、跨模块公共契约、影响面不可判、用户明确要求）。
