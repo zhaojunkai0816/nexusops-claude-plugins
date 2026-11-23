@@ -1,4 +1,4 @@
-# AC 样例变异门（Gate6，条件门）
+# 变异门（Gate6，条件门）
 
 > 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。
 
@@ -38,7 +38,12 @@
 
 ## 2. 测试设计阶段产物
 
-qa-designer 在 `test-design.md` 同批设计 `ac-examples.json`，**样例与 runner 是版本化测试资产**：developer 落码时把样例提交到 `tests/ac_examples/<specId>.json`，runner / 参数化用例提交到 `tests/ac_examples/`（随代码库走、进 CI）。`test-design.md` 与变异工作目录留 `.claude/specs/<specId>/`（过程产物，不入库）。
+在本 skill 的 `test-design.md` 同批设计 `ac-examples.json`，样例与 runner 是版本化测试资产，随代码库走、进 CI：
+
+- **样例**：`tests/mutation/examples/<specId>.json`。
+- **通用 runner**：`tests/mutation/runner/test_ac_mutation.py`。
+- **目录固定** `tests/mutation/{examples,runner}`，不按 feature / 层拆——作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
+- `test-design.md` 与变异工作目录留 `.claude/specs/<specId>/mutation/`（过程产物，不入库）。
 
 ```json
 {
@@ -88,7 +93,7 @@ qa-designer 在 `test-design.md` 同批设计 `ac-examples.json`，**样例与 r
 
 ```bash
 # 示例：pytest 读取 AC_EXAMPLES_FILE 参数化执行
-pytest -q tests/ac_examples/test_ac_examples.py
+pytest -q tests/mutation/runner/test_ac_mutation.py
 ```
 
 - 环境变量 `AC_EXAMPLES_FILE` 指向当前变异后的 examples JSON（另有 `AC_MUTATION_ID` / `AC_MUTATION_PATH` / `AC_MUTATION_CASE_ID` / `AC_MUTATION_CASE_INDEX` 供诊断与过滤——runner 只跑当前变异所在 case，避免每次变异跑全部样例；结果变异用例按 case 的 `mutation` 字段自识别，不依赖新增环境变量）。
@@ -99,15 +104,15 @@ pytest -q tests/ac_examples/test_ac_examples.py
 
 ## 4. 执行
 
-主会话（director 门控）在验收阶段执行：
+门控流程在验收阶段执行：
 
 ```bash
 nexusops-rules autotest ac-mutation \
-  --examples tests/ac_examples/<specId>.json \
+  --examples tests/mutation/examples/<specId>.json \
   --runner "<测试设计给出的 runner 命令>" \
-  --implementation-path "tests/ac_examples/**" \
+  --implementation-path "tests/mutation/**" \
   --mutation-level hard --workers 4 --timeout 600 \
-  --work-dir .claude/specs/<specId>/ac-mutation
+  --work-dir .claude/specs/<specId>/mutation
 ```
 
 - 需 `nexusops-rules` CLI ≥ 5.1.0；安装见根 `PREREQUISITES.md`。
@@ -116,7 +121,7 @@ nexusops-rules autotest ac-mutation \
 - `--mutation-level hard`（缺省）：examples 哈希 + 实现哈希都匹配才复用上次结果；`soft` 只匹配 examples；`full` 不复用。
 - `--max-mutations` 缺省 50，超出直接报错要求收窄样例；`0` 表示不限。
 - `--equivalent-filter "<cmd>"`：stdin 收变异 JSON，exit 0 表示语义等价并跳过；过滤器失败时保留变异（fail-open）。
-- 结果变异复用同一变异执行器：`closure_break` 就是普通字符串值，CLI 无需新增开关；覆盖率与检出率由 qa-designer 按样例 case 的 `mutation` 字段与结果计数分列计算。
+- 结果变异复用同一变异执行器：`closure_break` 就是普通字符串值，CLI 无需新增开关；覆盖率与检出率由设计侧按样例 case 的 `mutation` 字段与结果计数分列计算。
 - 退出码：`0` 全 killed 无 error；`1` 有 survived/error；`2` 用法/输入错误。
 
 ## 5. 放进自动化测试与 CI
@@ -125,7 +130,7 @@ nexusops-rules autotest ac-mutation \
 
 - **默认测试套件**（`pytest` / `playwright test` / `mvn test`）：只跑基准样例，必须全绿；开发者内环跑它，不跑变异。
 - **变异作业**（CI 独立 job，如 `ac-mutation`）：对受影响样例跑 `nexusops-rules autotest ac-mutation`，每个变异期望测试失败。PR 跑受影响样例（`--mutation-level hard`），夜间/发版跑全量样例。
-- **manifest 缓存**：`.ac-mutation/manifest.json` 放 CI cache，按 examples + 实现哈希复用；不提交入库。
+- **manifest 缓存**：`<work-dir>/manifest.json` 放 CI cache，按 examples + 实现哈希复用；不提交入库。
 - **CI 里的执行器**：安装 `nexusops-rules` CLI（≥ 5.1.0）后直接调用 `autotest ac-mutation`；CLI 是跨平台 Node 实现，CI 不需要 Python，也不在插件里维护第二份执行器。
 - **门禁关系**：CI 变异作业失败 = Gate6 FAIL；等价变异用项目过滤器或豁免清单处理，不能让作业静默通过。
 
@@ -145,7 +150,7 @@ nexusops-rules autotest ac-mutation \
 | **变异覆盖率** | 有结果变异样例的锚点数 / 应做结果变异的锚点数（story spec 中非「无结果锚点」的条目） | 该验的结果有没有设计变异 |
 | **变异检出率** | 被杀死变异 / 已执行变异（结果变异与样例值变异分列，再给合计；等价变异豁免单列不计入分母） | 断言能不能真的抓住结果被破坏 |
 
-- 覆盖率低 → 设计缺口，回 qa-designer 补结果变异样例，不得交付。
+- 覆盖率低 → 设计缺口，回设计侧补结果变异样例，不得交付。
 - 检出率低 → 断言弱或没读原产物，回 developer/auto-tester 返工。
 - `error` 不计入分子分母，单列并处置；`SKIP(未验)` 不算通过。
 

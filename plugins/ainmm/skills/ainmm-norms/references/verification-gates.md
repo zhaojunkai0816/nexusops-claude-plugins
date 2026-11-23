@@ -72,15 +72,16 @@
 
 ## Gate 6 — AC 样例变异（条件门）
 
-**触发条件**（满足任一即做，不是每次改代码都跑）：story 有非空业务规则表 / 字段约束表（`R<n>`）或状态机；涉及金额/计费/权限/审批流转；样例能表达为「输入 + 期望」的机器可核对对。纯 UI 布局/视觉走查、文档/配置/基建、无业务规则的 CRUD 透传不触发。
+**触发条件**（满足任一即做，不是每次改代码都跑）：story 有非空业务规则表 / 字段约束表（`R<n>`）或状态机；涉及金额/计费/权限/审批流转；样例能表达为「输入 + 期望」的机器可核对对；story spec 有结果锚点。纯 UI 布局/视觉走查、文档/配置/基建、无业务规则的 CRUD 透传不触发。
 
 最低门槛：
 
-- 测试按 `AC_EXAMPLES_FILE` 表驱动；样例与 runner 作为版本化测试资产（`tests/ac_examples/`），不散落魔法值；变异作业独立于默认测试套件，可进 CI（PR 受影响 + 夜间全量，manifest 走 cache）。
-- 变异只改样例单元格（布尔/整数/浮点/日期/时长/列表/字符串抖动），一次一格；runner 退出码 0 = 通过、1 = 失败、其他 = 基础设施错误。
-- `PASS`：全部执行变异 killed 且无 error；`survived` 说明断言弱或测试没消费样例，返工补断言；`error` 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS。
+- 测试按 `AC_EXAMPLES_FILE` 表驱动；样例与 runner 作为版本化测试资产（`tests/mutation/examples/<specId>.json` + `tests/mutation/runner/test_ac_mutation.py`），不散落魔法值；变异作业独立于默认测试套件，可进 CI（PR 受影响 + 夜间全量，manifest 走 cache）。
+- 变异只改样例单元格（布尔/整数/浮点/日期/时长/列表/字符串抖动），一次一格；有结果锚点时另做结果变异（码置坏/文件截断/读回旧值/回执拒绝）；runner 退出码 0 = 通过、1 = 失败、其他 = 基础设施错误。
+- `PASS`：全部执行变异 killed 且无 error；`survived` 说明断言弱、测试没消费样例或没读原产物，返工补断言；`error` 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS。
+- 分报变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），两个数不合并。
 - 差分复用：examples 内容哈希 + 测试实现哈希；默认 hard 级，单 story ≤50 个变异，只跑受影响用例。
-- 执行器：`nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `agile-dev` 的 `references/ac-example-mutation.md`。
+- 执行器：`nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
 - 不替代 Gate4/Gate5，也不替代源码质量度量（CRAP/变异/DRY 归 `autotest:quality-metrics`）。
 
 ## 默认改动后的最小验证集

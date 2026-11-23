@@ -24,10 +24,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - 同波并行派 developer 用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add` 自建），从基线提交起、只在自家分支提交、提交带 `Unit: <单元号>` trailer，同波 ≤3；评审与测试设计（只读）同波并行；构建 Gate 在各工作树串行跑、按依赖序串行 merge，冲突喂回原单元 developer（处置见步骤 5 门控）
 - **门控把关**：门控语义与 /agile-dev:design 一致。
   - product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）。
-  - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；三表无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
+  - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；按 `autotest:test-design` 六节结构核，无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
   - product-spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量；纯基建/配置类单点任务仅 code-reviewer 单段自检，无需求可对照不派合规门）。
   - qa Gate4 不绿不交付；有性能目标时 Gate5 未过不交付。
-  - **触发 Gate6（业务规则/字段约束/状态机/金额权限类）时样例变异有 survived/error 未处置不交付**（触发判据、产物契约与 runner 契约见 `../references/ac-example-mutation.md`；纯 UI/文档/配置/基建记 `SKIP(不触发: 理由)`）。
+  - **触发 Gate6（业务规则/字段约束/状态机/金额权限类）时样例变异有 survived/error 未处置不交付**（触发判据、产物契约与 runner 契约见 `autotest:test-design`；纯 UI/文档/配置/基建记 `SKIP(不触发: 理由)`）。
   - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读 spec 与证据、重复未改动结论，结论变化即作废；见 `../references/self-audit-gate.md`），未确认按门控不完整返工。
   - **测试作用域**：Gate3/Gate4/Gate6 默认只跑受影响集（改动对应测试 + 被改符号的调用方测试）——作用域判定、各栈命令与全量触发条件见 `../references/affected-test-scope.md`；全量只在交付基线/公共契约/影响面不可判/CI 跑，返工只重跑失败 + 受影响用例，禁止每次小修/返工 `mvn verify` + `npm build` + 三栈全量重跑。
   - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 可继续可提交但不算 PASS；`SKIP(未验: 原因)` 不提交、停下问用户、依赖单元 blocked；两种 SKIP 均在汇总显式列出。
@@ -78,7 +78,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/delivery/<id>/DECISIONS.md`、不进 docs/。
    - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
-4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；**story spec 的每条结果锚点必须映射到证据断言与断言层，锚点无映射 → 不上编码**（上抛设计/需求侧补）；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
+4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 按 `autotest:test-design` 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 按 skill 六节结构核无静默遗漏；**story spec 的每条结果锚点必须映射到证据断言与断言层，锚点无映射 → 不上编码**（上抛设计/需求侧补）；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
    - **UI 状态契约门**：UI story 同批要求 feature 的 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json` 已产并通过 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate`；契约缺失/失败不进编码。
 5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
@@ -124,7 +124,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **触发 Gate6 时**：主会话跑下列命令（CLI ≥ 5.1.0），结果 `PASS` 才放行。
 
      ```bash
-     nexusops-rules autotest ac-mutation --examples tests/ac_examples/<specId>.json --runner "<test-design 里的 runner>" --implementation-path "tests/ac_examples/**" --work-dir .claude/specs/<specId>/ac-mutation
+     nexusops-rules autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 里的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/specs/<specId>/mutation
      ```
 
    - Gate6 结果处置：survived → 回 developer/auto-tester 补断言或改表驱动（只重跑受影响变异）；error → 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS；等价变异留证据后豁免。
@@ -140,7 +140,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **需求基线门已过**——技术链单元已定位到 `docs/requirements/**/story-*.md` 且过 product-reviewer（或本次补审 PASS）；无基线已走产品链补产，或以 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)` 显式记账并经用户确认；未用 todo / tasks.md / interface-contract / 设计稿顶替需规
 - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
 - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
-- 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（三表齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
+- 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
 - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**
 - 测试作用域已循——Gate3/Gate4/Gate6 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」
 - Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；**有结果锚点时结果变异覆盖率与检出率已算并分报**（覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据）；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`
@@ -190,6 +190,6 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 角色：全部 `@agile-dev:<role>`（17 个，见插件 README 角色表）——含兜底执行者 `general-agent`（调研/搜索/多步执行，专职角色都不匹配时才派）
 - 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:initialize` 产，仅 init 过的项目有）
 - 大批量拆分与并行波次纪律：`../references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）
-- AC 样例变异门：`../references/ac-example-mutation.md`（Gate6 触发/契约/runner/差分，命中才读）
+- AC 样例变异门：`autotest:test-design`（Gate6 触发/契约/runner/差分，命中才读）
 - 敏感单元自审确认：`../references/self-audit-gate.md`（敏感路径八类命中才读）
 - 中断与自交接：[`plugins/guardian/references/handoff-template.md`](../../guardian/references/handoff-template.md)（命中才读——任务被中断、门控/失败循环反复不过、需换会话续做，或 guardian 上下文水位到交接阈值时，按模板写 `handoff-<slug>.md` 落 `.claude/handoff/`，「已排除的假设」「Do not」必填；交接文件出现后 guardian 硬门放行，拉起后继按模板的拉起说明执行，否则把交接路径告诉用户）

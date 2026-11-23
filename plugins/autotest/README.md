@@ -1,6 +1,6 @@
 # autotest 插件
 
-自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + autotest-loop 补测闭环 + autotest-loop-cli 本地覆盖率 CLI + 质量度量工具族** 五块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
+自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环 + autotest-loop-cli 本地覆盖率 CLI + 质量度量工具族** 六块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
 
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `python:python-quality-gates` 的 pyproject 模板与 legacy-black-migration 为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
 
@@ -133,6 +133,7 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 
 - **crapper**：CRAP 风险分 = CC² × (1−覆盖率)³ + CC——「复杂 ∧ 欠测」函数排序，补测优先级的权重信号（autotest-loop ROI 排队叠加）
 - **mutator**：变异测试——幸存变异体定位「测试过了但断言不住」，tdd 变异检查的工具化落地
+- **变异分两类**：源码变异归 mutator（`.metrics/`，变异体是生成物、不持久化）；测试资产变异归 Gate6（`tests/mutation/{examples,runner}`，样例与 runner 入库）。落点与持久化边界见 `autotest:quality-metrics` 第六节。
 - **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
 
 - **安装与真相源**：机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节。
@@ -140,6 +141,16 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 - **安装日志**：在 `~/.nexusops/logs/metrics-install.log`（`nexusops-rules logs clean` 清理）。
 - **第四库 uml-viewer**：动态 UML 可视化，需 Clojure CLI + Java 21+，暂不进交付链，致谢见根 README「外置质量工具族」。
 - **纪律**：**三库是硬门必需依赖，缺任一即停并引导安装，不降级人工判读、不伪造通过**；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0，由 `nexusops-rules metrics gate` 执行。
+
+## 6. test-design 测试设计与变异门
+
+编码前产测试设计、验收时做变异验证的方法论唯一真相源（skill：`test-design`）：
+
+- **test-design.md 六节**：AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言；每行状态 + 断言意图 + AC ID。
+- **结果锚点**：核心链路的产物与消费方、证据类型、可破坏点由设计侧给出；本 skill 映射到证据断言与原产物读取方式。
+- **Gate6 两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
+- **两个指标**：变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），分开报、不合并。
+- 源码变异（mutator）仍归 `quality-metrics`；本 skill 只管测试资产变异。
 
 ## 安装与启用
 
@@ -173,6 +184,7 @@ plugins/autotest/
     ├── playwright-ui-autotest/      # UI 测试一体（references 5 份：ui-case-design 场景设计+视觉 AC 映射 / ui-structure-rules 工程结构 / ui-environment-config 多环境 / local-app-verification 本地联调；field-contract-consistency 在 pytest-api-autotest 下）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
+    ├── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + Gate6 两类变异；references/ac-example-mutation.md）
     └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，三库必需）
 ```
 

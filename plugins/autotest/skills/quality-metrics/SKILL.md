@@ -111,6 +111,17 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 - 工程骨架与工具齐备性检查 → 指向本 skill 第一节（本节是安装布局真相源，消费侧不复制安装内容）
 - 项目初始化时工具检查缺库 → 当场 `git clone` 补齐（布局见第一节）；网络不通即报阻塞，不跑门、不伪造通过
 
+## 六、两类变异与资产落点
+
+| 类型 | 破坏对象 | 执行 | 版本化资产 | 运行产物 |
+| --- | --- | --- | --- | --- |
+| 源码变异 | 生产代码（算符 / 常量） | `mutator` CLI | 作用域配置 + 等价变异豁免台账（`docs/debt/` 或项目 gate 配置） | `.metrics/mutate/*.edn`（gitignore，历史趋势看 CI artifacts） |
+| 测试资产变异 | AC 样例值 + 结果产物 | `nexusops-rules autotest ac-mutation` | `tests/mutation/examples/<specId>.json` + `tests/mutation/runner/test_ac_mutation.py` | `.claude/specs/<specId>/mutation/`（gitignore） |
+
+- **源码变异不持久化变异体**：变异体由代码派生，代码一变就失真。入库的是可复现三件套——跑哪些文件/函数（scope）、阈值、等价变异豁免；快照按当前代码由 CI 重建。
+- **测试资产变异持久化样例与 runner**：样例是数据，不被 pytest 收集；runner 是唯一通用适配器，默认套件跑基线必须绿，变异作业独立 CI job。
+- **目录固定 `tests/mutation/{examples,runner}`**，不按 feature / 层拆：作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
+
 ## Checklist（跑度量时）
 
 - [ ] cwd 在目标项目根（或显式 `--root`），`.metrics/` 已在项目 gitignore。
