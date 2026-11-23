@@ -4,7 +4,7 @@
 
 > **完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）——写/改 skill·agent·插件文档，或要判断某条边界时，先 Read 对应章节。
 
-> **Hook 专属反模式**（触发/性能/协议/注入/跨工具，H01–H25）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)（不自动加载）——写/改 hook 前按需 Read。
+> **Hook 专属反模式**（触发/性能/协议/注入/跨工具/平台运行时，H01–H29）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)（不自动加载）——写/改 hook 前按需 Read。
 
 > **条目编号稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
 

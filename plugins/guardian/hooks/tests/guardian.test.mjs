@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
-import { mask } from '../lib/hook-log.mjs'
+import { acquireLock, mask, releaseLock, withLock } from '../lib/hook-log.mjs'
 
 const GUARD = new URL('../scripts/guardian.mjs', import.meta.url).pathname
 const dirs = []
@@ -498,6 +498,67 @@ test('垃圾 stdin 静默放行（失败静默红线）', () => {
   strictEqual(r.code, 0)
   strictEqual(r.stdout, '')
   strictEqual(r.stderr, '')
+})
+
+// ── 事件一致性校验 ───────────────────────────────────────────────────────────
+test('配置事件与 stdin 事件错配：静默丢弃并留痕，不写状态', () => {
+  const dir = setup()
+  const r = runHook(
+    GUARD,
+    ['failure'],
+    {
+      hook_event_name: 'PostToolUse',
+      session_id: sid('x'),
+      cwd: process.cwd(),
+      tool_name: 'Bash',
+      tool_input: { command: 'npm test' },
+      error: 'boom',
+    },
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
+  const line = readFileSync(join(dir, 'sessions', sid('x'), 'guardian-adapter.jsonl'), 'utf8')
+  ok(line.includes('event-mismatch'), line)
+  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '错配事件不应触碰状态')
+})
+test('状态更新后锁文件已释放（process.exit 也不遗留）', () => {
+  const dir = setup()
+  runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_LOOP_THRESHOLD: '3',
+  })
+  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json.lock')), '锁文件应已清理')
+})
+
+// ── 跨进程状态锁 ─────────────────────────────────────────────────────────────
+test('acquireLock：独占获取 + 释放 + 陈旧锁清理', () => {
+  const dir = setup()
+  const lock = join(dir, 'state.json.lock')
+  const fd = acquireLock(lock, 0)
+  ok(fd !== null, '首次获取应成功')
+  strictEqual(acquireLock(lock, 0), null, '锁被持有时不应再获取')
+  releaseLock(fd, lock)
+  ok(!existsSync(lock), '释放后锁文件应删除')
+  writeFileSync(lock, '')
+  utimesSync(lock, new Date(Date.now() - 5000), new Date(Date.now() - 5000))
+  const fd2 = acquireLock(lock, 50)
+  ok(fd2 !== null, '陈旧锁应被清理后获取')
+  releaseLock(fd2, lock)
+})
+test('withLock：临界区执行；争用超时仍执行并标记未获取', () => {
+  const dir = setup()
+  const file = join(dir, 's.json')
+  let ran = 0
+  const first = withLock(file, () => (ran += 1), 0)
+  strictEqual(first.acquired, true)
+  strictEqual(ran, 1)
+  ok(!existsSync(`${file}.lock`), '临界区结束应释放锁')
+  writeFileSync(`${file}.lock`, '')
+  const second = withLock(file, () => (ran += 1), 0)
+  strictEqual(second.acquired, false, '锁被占用时仍执行，但标记未获取')
+  strictEqual(ran, 2)
+  rmSync(`${file}.lock`, { force: true })
 })
 test('无 session_id 放行', () => {
   const dir = setup()

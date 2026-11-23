@@ -42,10 +42,12 @@ import {
 import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
+  acquireLock,
   logError,
   logEvent,
   mask,
   readJsonAtomic,
+  releaseLock,
   rootDirOf,
   writeJsonAtomic,
 } from '../lib/hook-log.mjs'
@@ -513,10 +515,69 @@ function backgroundTaskNames(bt) {
     .slice(0, 5)
 }
 
+// ── 事件校验与状态锁 ────────────────────────────────────────────────────────
+// 每个 subcommand 只允许来自一个宿主事件：hooks.json 错配或事件改名时静默丢弃并留痕，
+// 避免把一种生命周期当成另一种（例如 PostToolUse 误挂到 failure 子命令）。
+const MODE_EVENTS = {
+  failure: 'PostToolUseFailure',
+  postok: 'PostToolUse',
+  budget: 'PreToolUse',
+  prompt: 'UserPromptSubmit',
+  session: 'SessionStart',
+  context: 'Stop',
+  precompact: 'PreCompact',
+  end: 'SessionEnd',
+}
+// 需要读-改-写会话状态的 mode：进程存活期间持锁，退出时（含 process.exit）释放。
+const STATE_LOCK_MODES = new Set([
+  'failure',
+  'postok',
+  'budget',
+  'prompt',
+  'context',
+  'end',
+  'precompact',
+])
+
+let heldStateLock = null
+function releaseStateLock() {
+  if (!heldStateLock) return
+  const { fd, lockPath } = heldStateLock
+  heldStateLock = null
+  releaseLock(fd, lockPath)
+}
+function acquireStateLock() {
+  const file = stateFile()
+  if (!file) return
+  const lockPath = `${file}.lock`
+  const fd = acquireLock(lockPath, 200)
+  if (fd === null) return // 争用超时：照常执行（fail-open），另一个进程正在短临界区内
+  heldStateLock = { fd, lockPath }
+  process.once('exit', releaseStateLock)
+}
+
 // ── mode 分发 ────────────────────────────────────────────────────────────────
 const mode = process.argv[2] || ''
 
 try {
+  const expectedEvent = MODE_EVENTS[mode]
+  const inputEvent = String(payload.hook_event_name || '')
+  if (expectedEvent && inputEvent && inputEvent !== expectedEvent) {
+    logEvent(
+      root,
+      {
+        plugin: 'guardian',
+        hook: 'adapter',
+        event: inputEvent,
+        mode,
+        action: 'event-mismatch',
+      },
+      payload,
+    )
+    process.exit(0)
+  }
+  if (STATE_LOCK_MODES.has(mode)) acquireStateLock()
+
   if (mode === 'failure') {
     if (!sid || payload.is_interrupt) process.exit(0) // 用户中断不算失败
     const errText = String(payload.error || '')

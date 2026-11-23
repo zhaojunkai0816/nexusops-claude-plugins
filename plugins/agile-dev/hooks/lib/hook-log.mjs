@@ -2,20 +2,27 @@
 //
 // 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——会话流水 + errors.jsonl 异常留痕；
 // 流水按「会话 × hook」分文件（sessions/<session_id>/<plugin>-<hook>.jsonl），每行带 sid 便于跨文件关联；
-// mask 归一化（落盘前脱敏）、size 轮转（>5MB 原子改名 .1 保留 1 代）、开关与目录重定向。
+// mask 归一化（落盘前脱敏）、size 轮转（>5MB 原子改名 .1 保留 1 代）、开关与目录重定向；
+// 跨进程短锁（acquireLock / releaseLock / withLock）串行化同一状态文件的读-改-写。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
 // GUARDIAN_LOG=off 全关。日志目录 gitignore，落盘文本一律先 mask（防凭据/路径泄漏）。
 import {
   appendFileSync,
+  closeSync,
   mkdirSync,
+  openSync,
   readFileSync,
   renameSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 
 const ROTATE_BYTES = 5 * 1024 * 1024
+// 跨进程短锁：临界区只做一次读-改-写（毫秒级），持有超过 1s 视为进程异常退出遗留。
+const LOCK_STALE_MS = 1000
+const LOCK_POLL_MS = 5
 
 // ── mask 归一化（顺序敏感：先剥引号串再匹配路径，否则 sed 's/a/b/g' 会拆出三段假路径致签名虚高）──
 const MASK_HEX = /\b[0-9a-fA-F]{8,}\b/g
@@ -160,17 +167,112 @@ export function readJsonAtomic(file) {
 
 /**
  * 原子写 JSON（tmp + rename，防并行 hook 写出半个文件）。失败静默。
+ * tmp 名带 pid 与随机段：并行 hook 写同一目标时不能共用固定 `<file>.tmp`，
+ * 否则先 rename 的一方读到的是对方的半截内容、后 rename 的 ENOENT。
  * @param {string} file - 目标文件路径。
  * @param {object} obj - 可 JSON 序列化对象。
  * @returns {boolean} 写成功 true；任何失败 false。
  */
 export function writeJsonAtomic(file, obj) {
+  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`
   try {
     mkdirSync(join(file, '..'), { recursive: true })
-    writeFileSync(`${file}.tmp`, JSON.stringify(obj))
-    renameSync(`${file}.tmp`, file)
+    writeFileSync(tmp, JSON.stringify(obj))
+    renameSync(tmp, file)
     return true
   } catch {
+    try {
+      unlinkSync(tmp)
+    } catch {
+      /* tmp 可能未创建或已被清理 */
+    }
     return false
   }
+}
+
+/** 同步短睡（锁轮询用）。SharedArrayBuffer 不可用时退化为立即重试。 */
+function sleepSync(ms) {
+  try {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+  } catch {
+    /* 极端环境不支持 Atomics.wait：跳过等待，下一轮重试 */
+  }
+}
+
+/**
+ * 尝试在 timeoutMs 内获取排他锁（O_EXCL 原子创建；mtime 超过 1s 的陈旧锁自动清理）。
+ * 只试一次并立即返回用 timeoutMs=0。
+ * @param {string} lockPath - 锁文件路径。
+ * @param {number} [timeoutMs=200] - 最长等待毫秒数。
+ * @returns {number|null} 成功返回锁文件描述符；超时或不可用返回 null。
+ */
+export function acquireLock(lockPath, timeoutMs = 200) {
+  try {
+    mkdirSync(dirname(lockPath), { recursive: true })
+  } catch {
+    return null
+  }
+  const deadline = Date.now() + Math.max(0, timeoutMs)
+  for (;;) {
+    try {
+      return openSync(lockPath, 'wx')
+    } catch (err) {
+      if (err?.code !== 'EEXIST') return null
+      let stale
+      try {
+        stale = Date.now() - statSync(lockPath).mtimeMs > LOCK_STALE_MS
+      } catch {
+        continue // 锁刚被持有方释放，立即重试
+      }
+      if (stale) {
+        try {
+          unlinkSync(lockPath)
+        } catch {
+          /* 其他进程已抢先清理 */
+        }
+        continue
+      }
+      if (Date.now() >= deadline) return null
+      sleepSync(LOCK_POLL_MS)
+    }
+  }
+}
+
+/**
+ * 释放锁（关闭 fd 并删除锁文件；任何失败静默）。
+ * @param {number|null} fd - acquireLock 的返回值；null 时不做任何事。
+ * @param {string} lockPath - 锁文件路径。
+ * @returns {void}
+ */
+export function releaseLock(fd, lockPath) {
+  if (fd === null || fd === undefined) return
+  try {
+    closeSync(fd)
+  } catch {
+    /* 关闭失败不阻断清理 */
+  }
+  try {
+    unlinkSync(lockPath)
+  } catch {
+    /* 已被其他进程清理 */
+  }
+}
+
+/**
+ * 在跨进程短锁内对同一目标文件执行读-改-写。
+ * 拿不到锁时仍执行临界区（fail-open，绝不阻塞 hook），通过 acquired 让调用方决定是否留痕。
+ * @param {string} file - 被保护的目标文件路径（锁文件为 `<file>.lock`）。
+ * @param {() => void} fn - 临界区动作（通常 load → mutate → writeJsonAtomic）。
+ * @param {number} [timeoutMs=200] - 等锁上限毫秒数。
+ * @returns {{acquired: boolean}} 是否在锁内执行。
+ */
+export function withLock(file, fn, timeoutMs = 200) {
+  const lockPath = `${file}.lock`
+  const fd = acquireLock(lockPath, timeoutMs)
+  try {
+    fn()
+  } finally {
+    releaseLock(fd, lockPath)
+  }
+  return { acquired: fd !== null }
 }

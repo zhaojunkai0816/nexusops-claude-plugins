@@ -116,7 +116,7 @@ settings hook 注册在 `plugins/ainmm/hooks/hooks.json` 的 `hooks` 键（plugi
 | 事件（hook） | 台账 event | 载荷（聚合行） |
 | --- | --- | --- |
 | `SessionStart` | `session-start` | source ｜ host=主机名 ｜ **plugins=活跃插件快照 name@ver**（user 级 + projectPath 匹配 cwd 的 project 级，读 installed_plugins.json）｜ **harness=项目 harness 清单快照**（r:常驻资产 AGENTS.md/CLAUDE.md/`.claude/rules/*.md` 字节、s:项目 skills 潜在字节；1.47.0 起，只记文件名与字节不记内容；跨工具文件 `.cursor` 等不进 Claude 会话成本账不记——发现式盘点归 `/ainmm:eval`）｜ **head=git 短 sha**（1.48.0 起，非仓记 -） |
-| `UserPromptSubmit` | `prompt` | sha256 摘要 + 长度 ｜ **dom=领域分桶**（本地按 obs-domains.json 匹配，≤4 个，只落 domain 名；**明文进明细库**，聚合行不落） |
+| `UserPromptSubmit` | `prompt` | sha256 摘要 + 长度 ｜ **dom=领域分桶**（本地按 obs-domains.json 匹配，≤4 个，只落 domain 名；**明文进明细库**，聚合行不落）；宿主合成消息（后台任务回执 / 本地命令回显 / 斜杠命令展开）记 `synthetic` + 长度，仍计轮次但不参与分桶 |
 | `PreToolUse`（`Skill`） | `skill` | skill 全名，不记参数（快照口径，被 mod 行遮蔽时兜底） |
 | `PreToolUse`（`Agent\|Task`） | `agent` | subagent_type（调度快照，被 mod 行遮蔽时兜底） |
 | `PostToolUse`（`Edit\|Write\|NotebookEdit\|MultiEdit`） | `edit-post` | 工具名 + 目标文件路径 ｜ err=0/1/-（1.48.0 起） |

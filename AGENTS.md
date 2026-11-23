@@ -162,7 +162,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 | `.claude/rules/known-bad-patterns.md` | 插件编写反模式红线层；完整判例在 `.claude/pitfalls/plugin-authoring-pitfalls.md`（按需读） |
 | `.claude/rules/decision-hygiene.md` | 决策档案（ADR）的保鲜、准入与删除纪律 |
 
-Hook 专属反模式（H01–H25）在 `.claude/pitfalls/hooks-pitfalls.md`（按需读）。
+Hook 专属反模式（H01–H29）在 `.claude/pitfalls/hooks-pitfalls.md`（按需读）。
 
 ## 代码访问
 

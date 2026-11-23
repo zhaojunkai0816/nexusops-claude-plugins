@@ -2,6 +2,11 @@
 
 `guardian` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.3.2 - 2026-11-23
+
+### 修复
+- 跨进程状态锁与事件一致性校验 + 合成 prompt 过滤
+
 ## 1.3.1 - 2026-11-23
 
 ### 修复

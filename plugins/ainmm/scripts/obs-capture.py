@@ -30,7 +30,9 @@ mod 事件并入同一台账）：
          会话产出区间（报告 §5D 产出归因，1.48.0 起）
   prompt | sha256:<16位摘要> | len=N | dom=<domain,...>
       —— dom 是 prompt 在本地按 obs-domains.json 关键词匹配出的**领域分桶**（≤4 个）；
-         明文进明细库（1.48.0 起），聚合行仍只落摘要与分桶（兼容历史口径）
+         明文进明细库（1.48.0 起），聚合行仍只落摘要与分桶（兼容历史口径）；
+         宿主合成消息（后台任务回执 / 本地命令回显 / 斜杠命令展开）记
+         prompt | synthetic | len=N，仍计轮次但不做分桶
   skill | <skill 全名，插件:skill>          （Skill 工具触发）
   agent | <subagent_type>                   （Agent/Task 工具调度——agile-dev 编排路径的消费形态）
   skill-read | <plugin:skill 或 skill>      （Read 直读了某 skill 目录下文件——references 消费/绕过 Skill 工具的信号）
@@ -106,6 +108,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -117,6 +120,21 @@ DOMAINS_FILE = os.path.join(SCRIPT_DIR, "obs-domains.json")
 MOD_EVENTS = ("skill-prompt", "agent-spawn", "agent-offer", "turn", "task-start", "task-end")
 RESP_TRUNC = 2000  # 明细库工具响应摘录上限（不整份复制文件内容）
 _WORD_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789_")
+# 合成 prompt（非真实用户输入）：同样触发 UserPromptSubmit，但不参与意图分桶。
+# <task-notification>：后台子代理完成回执；<local-command-*>：! 前缀本地命令回显；
+# <command-*>：斜杠命令展开；Caveat:：本地命令说明前缀。
+_SYNTHETIC_PROMPT_PATTERNS = (
+    re.compile(r"^<task-notification[\s>]"),
+    re.compile(r"^<local-command-(stdout|stderr)>"),
+    re.compile(r"^<command-(name|message|args)>"),
+    re.compile(r"^Caveat:"),
+)
+
+
+def _is_synthetic_prompt(prompt):
+    """是否为宿主合成的 user 消息（后台任务回执 / 本地命令回显 / 斜杠命令展开）。"""
+    text = str(prompt or "").lstrip()
+    return any(p.match(text) for p in _SYNTHETIC_PROMPT_PATTERNS)
 
 
 def _sanitize(text):
@@ -214,6 +232,8 @@ def _write_detail(data):
     }
     if ev == "UserPromptSubmit":
         rec["prompt"] = data.get("prompt") or ""
+        if _is_synthetic_prompt(rec["prompt"]):
+            rec["synthetic"] = True
     elif ev == "PostToolUse":
         rec["tool"] = data.get("tool_name", "")
         rec["input"] = data.get("tool_input") or {}
@@ -389,6 +409,9 @@ def _build_line(data):
         return line("tool-post", tool, "err=" + _tool_err(data))
     if ev == "UserPromptSubmit":
         prompt = data.get("prompt", "")
+        if _is_synthetic_prompt(prompt):
+            # 合成消息仍算一轮输入，但不做意图分桶：否则 <task-notification> 等正文会污染 domain 统计
+            return line("prompt", "synthetic", "len=%d" % len(prompt))
         # 隐私：只记 sha256 摘要 + 长度 + 领域分桶，不记明文
         digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16]
         doms = ",".join(_match_domains(prompt)) or "-"
