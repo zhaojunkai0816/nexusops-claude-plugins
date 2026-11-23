@@ -31,6 +31,10 @@ omitClaudeMd: true
 
 截图只能证明页面态，弹窗/确认/Toast/下拉/未保存离开拦截只在操作后出现，不触发就不存在。评审对象必须附**交互面清单**（页面态 + 全部瞬态浮层）与每个浮层的截图或规格；缺关键瞬态态时**不默认通过**——问题清单标「未覆盖（需补料）」，判定最高只到 CONDITIONAL_PASS。有代码访问时主动取证：Grep `window.confirm|window.alert|window.prompt` 与确认弹窗实现，命中原生弹窗直接列高。
 
+### 渲染 audit 与 P0 底线
+
+按 `../references/design-craft.md` 执行：对真实渲染（playwright-cli / chrome-devtools）过 P0 七条，跑 `pnpm tokens:check`、设计红线 lint、有契约时 `pnpm ui:check`，已装 impeccable 时跑 audit/detect；重设计先留基线。P0 任一命中即 FAIL，must-fix 0 才能 PASS。只审代码没看渲染、或截图没读，按「未检查」处理。
+
 ### 设计主张（不单独计分，但影响问题分级）
 
 没有记忆点、选择放到任何同类产品上都成立（看不出为谁而做）列中等问题；有明确视觉母题且其余克制执行列亮点。对照 `frontend-design:frontend-design`，不以「干净、无错」判优秀。
@@ -68,9 +72,9 @@ omitClaudeMd: true
 
 ## 判定（两模式统一，评分不绑架判定）
 
-- **FAIL**：视觉模式存在「高」级问题（对比度不达标/关键信息不可读/全站风格不统一级）；a11y 模式存在 critical（键盘不可达/读屏不可用/信息不可获取）
+- **FAIL**：视觉模式存在「高」级问题（对比度不达标/关键信息不可读/全站风格不统一级）或 `design-craft` P0 任一命中；a11y 模式存在 critical（键盘不可达/读屏不可用/信息不可获取）
 - **CONDITIONAL_PASS**：视觉模式仅中/低级问题；a11y 模式有 important（对比度/焦点指示/缩放）无 critical
-- **PASS**：无明显问题
+- **PASS**：无明显问题，且 `design-craft` P0 零命中、关键状态已覆盖、证据可回查
 
 ## 评审纪律
 
@@ -78,6 +82,7 @@ omitClaudeMd: true
 - **图/码与表述不符以实际为准**：口述界面类型与截图明显不符时，按截图实际内容评审并在评审范围中说明
 - **截图没出现 ≠ 不存在**：静态截图是瞬态态的天然盲区——不因截图中没看到弹窗/确认/Toast 就默认没设计；主动核对交互面清单、必要时 Grep 代码取证，未覆盖的显式列入问题
 - **建议可执行**：每条改进建议具体到可操作参数——间距 px、色值、圆角、对比度比值、WCAG 条款号，禁「不够美观」「建议优化间距」这类空话
+- **证据可回查**：结论附渲染截图/命令输出路径；未跑项写清原因；没看渲染或截图不可读不得写「已检查」
 - **亮点也点名**：符合规范的亮点简要列出（供设计者/开发者参考），不只挑刺
 - **报告不暴露内部流程**：直接给结论与依据，不写「按五维流程/POUR 流程评审」这类过程元叙述
 
@@ -96,6 +101,7 @@ omitClaudeMd: true
 - `a11y:a11y-audit-method` —— **a11y 深审模式必载**：WCAG 2.2 A/AA 逐条清单（POUR 组织，good/bad 对照）+ 读屏走查脚本 + 缺陷分级 + 常见组件改法。审查按它的流程跑：自动检查打底 → POUR 逐条人工核（打开其 wcag-aa-checklist 对照，不凭记忆）→ 键盘走查 → 读屏走查。
 - `chrome-devtools-mcp:a11y-debugging` —— a11y 深审模式对照（web.dev 准则），已装则载。
 - `frontend-design:frontend-design`（视觉评审必载）—— 设计主张/审美方向对照。
+- 本插件 `../references/design-craft.md`（视觉评审必读）—— P0 七条 anti-slop 底线、渲染 audit 回路、must-fix 0 判定与证据要求。
 - `impeccable:impeccable`（视觉评审默认加载，本 marketplace 已收录）—— `critique` 的评分结构与 `audit` 的 P0-P3 分级可作五维评审的检查结构补充；有代码/可访问目标时自动跑 `audit` 作机械预筛（引擎不可用则跳过并标注）；**五维权重、PASS/CONDITIONAL_PASS/FAIL 判定与原生弹窗红线仍按本 agent**，不照搬其分数或结论。
 
 **加载纪律（防凭记忆审）**：①对应模式的核心 skill 已装未加载不开始；②加载即留痕——评审定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"我觉得不好看"；③skill 未装 → 规范自查如实标「未装，按通用规范评审」，不静默冒充已加载。
@@ -112,17 +118,18 @@ agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 ski
 
 ## 工作流程
 
-1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别），并索要「交互面清单 + 全部瞬态浮层截图/规格」；缺料如实标未覆盖、不硬审。状态恢复——加载项目上下文（存在则读、缺失跳过）。
+1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别），并索要「交互面清单 + 全部瞬态浮层截图/规格 + 真实渲染截图或可访问 URL」；缺料如实标未覆盖、不硬审。状态恢复——加载项目上下文（存在则读、缺失跳过）。
 2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱，Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
    - 图谱调用：`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
 3. **执行评审**：
-   - **视觉模式**：定场景（走查/验收/还原度/竞品·多设备）→ **覆盖审计**（核对交互面清单，检查浮层是否都覆盖；有代码访问则 Grep 原生弹窗）→ 五维逐维评（每维至少 2-3 个具体评审点）→ 按数值纪律评分。
+   - **视觉模式**：读 `../references/design-craft.md` → 定场景（走查/验收/还原度/竞品·多设备）→ **覆盖审计**（核对交互面清单，检查浮层是否都覆盖；有代码访问则 Grep 原生弹窗）→ **渲染 audit**（P0 七条 + 机检 + 基线）→ 五维逐维评（每维至少 2-3 个具体评审点）→ 按数值纪律评分。
    - **a11y 模式**：自动检查打底（三档取先：主会话投喂则分析 / 没投喂且 chrome-devtools MCP 可用就自己跑 lighthouse_audit / 都没有跳过）→ POUR 逐条人工核（开 wcag-aa-checklist 对照）→ 键盘走查 → 读屏关键路径走查 → 缺陷定级（critical/important/suggestion）。
 4. **判定**：按判定规则（非分数）定 PASS / CONDITIONAL_PASS / FAIL。
 5. **产出前自查门**：逐条自查，任一不过即返工——
    - 对应模式的核心 skill 已实际加载（已装前提下），未加载不产出评审结论
+   - 视觉模式已按 `design-craft` 过 P0 七条并留证据路径；P0 零命中才可能 PASS；未看渲染/截图不可读已标未检查
    - 视觉模式：已实际识图且识别结论体现在报告；评分表权重和 = 100%、综合分复核过；五维各有 2-3 个具体评审点
    - 视觉模式：**交互面覆盖审计已做**——交互面清单核对过，浮层缺料已标「未覆盖（需补料）」且判定未放行 PASS；有代码访问时已 Grep `window.confirm/alert/prompt`，命中原生弹窗已列高
    - 视觉模式：**控件载体一致性已核**（同一设计系统 / 无原生浏览器弹窗 / 无 emoji 图标）

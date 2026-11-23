@@ -1,6 +1,6 @@
 ---
 description: 智能调度总入口（手动触发）。主会话当总监：判任务性质选派 agile-dev 角色 agent（产品/设计/架构/前后端开发/审查/测试/运维，不匹配落 general-agent 兜底——大代码库搜索/多步任务执行），全权编排完整交付链（技术链全段：需规补审/architect 方案/测试设计/分批编码/两段式评审/部署/qa-designer 验收；测试设计：触达 UI/E2E/BDD 面或含交互/状态流转/表单字段的 story 在编码前由 qa-designer 产 test-design.md，纯后端沿用覆盖率反推；门控语义与收尾固定步骤均同 /agile-dev:design——现场清理 + 产物退役仪式（过程态出 docs/flows 校准/契约与取舍理由蒸馏/知识库正向对账——该沉的知识逐项核已落归属载体，排期沉淀承诺不认）+ 知识沉淀判断——ainmm Self-Improving 五类学习事件 + 重复操作识别）；**大批量任务（多 story/多模块/大面积改动）必须先拆细粒度单元、按优先级逐单元跑链，每单元过门即最小提交**（判据与纪律见 ../references/batch-splitting.md，命中才读，禁一锅端）；拆出的独立单元写集不相交即主动多 worktree 并行（完工自审门 + 冲突喂回，不设大批量门槛）；用户明说补全测试时链尾追加补测棒：auto-tester 一体补测（设计+落码+自验），汇总结果交付。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。不要用于：需求设计固定链路（/agile-dev:design 更直接）、已明确指定单一角色（直接 @agile-dev:<role>）。
-argument-hint: "<任务描述，如：把结算页改成新版设计并补测试>"
+argument-hint: '<任务描述，如：把结算页改成新版设计并补测试>'
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
 
@@ -78,8 +78,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
-   - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`。
-   - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工。
+   - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `../references/design-craft.md` 过 P0 七条，P0 任一命中即 FAIL，must-fix 0 才算 PASS。
+   - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工；重设计先留基线，继承问题单独列。
 8. **过门即最小提交（主会话 git commit，不 push；提交信息带 `Task: <deliveryId>` trailer）**。
 9. devops-engineer（先确认）。
 10. qa-designer（验收模式：有 `test-design.md` 则对照设计逐条核验条目落点与断言到位 + Gate4；无则整体覆盖核对）。**验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵**（含 `非用户可见` 记账、每 story 有行、逐行机检结论——禁抄测试路径/nodeid 入档），交主会话落 feature 基线 `_baseline.md`。用户明说补全测试时再接补测棒：auto-tester 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验）。

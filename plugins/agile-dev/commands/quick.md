@@ -1,6 +1,6 @@
 ---
 description: 轻量直做入口（手动触发）。主会话不派角色 agent，自己按「架构 → 实现 → 测试」三节点直线执行小改动：每节点用 Skill 工具加载对应栈方法论 skill，架构节点只出 3–5 行轻量方案不产 spec，实现节点主会话直接改码并逐批跑 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交。当改动不大（约 ≤10 文件、单栈、不新增接口契约/表结构）、只想在主会话直接做完、不需要需求设计链时使用。不要用于：需求设计定稿（用 /agile-dev:design）、大批量/多模块/新接口契约/DB 迁移任务（用 /agile-dev:director）、纯代码审查（直接 @agile-dev:code-reviewer）。
-argument-hint: "<要改什么，如：给订单列表加导出按钮>"
+argument-hint: '<要改什么，如：给订单列表加导出按钮>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
 
@@ -23,10 +23,12 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 适用判据（起跑先判）
 
 走本链：
+
 - 改动约 ≤10 个文件、单栈（或前后端各一处小改）、需求已明确
 - 不新增接口契约、不改表结构/迁移
 
 不走本链，停下建议换入口（不硬跑）：
+
 - ≥3 个可独立交付单元或预估 ≥20 文件、多模块、大面积改动 → `/agile-dev:director`
 - 新增接口契约、DB 迁移、跨服务契约变更 → `/agile-dev:director`
 - 需求模糊、要先定需求 → `/agile-dev:design`
@@ -58,6 +60,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - Gate2 风险打分 —— 优先 CRG `detect_changes`；不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`
   - Gate3 单测 —— **只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全绿才算过；作用域判定与全量触发条件见 [../references/affected-test-scope.md](../references/affected-test-scope.md)。没触发条件不许跑全量
 - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 已做等价检查、可继续但不算 PASS；`SKIP(未验: 原因)` 无替代、不提交，停下问用户；`SKIP(不适用: 原因)` 仅用于该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。所有 SKIP 汇总显式列出。
+- 触达 UI 视觉/交互的批次，按 [../references/design-craft.md](../references/design-craft.md) 过 P0 七条并渲染真实页面检查；P0 零命中再进收尾审查，截图与未跑项记入交付说明。
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
 - 临时实现/兼容绕行允许，但**不允许无账**：现场留 `debt-<域>-<3位序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还方案即建议/成功判据/回退/触发/承接 / 证据）+ README 索引行——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
 

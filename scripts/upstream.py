@@ -24,9 +24,10 @@
 约定：每个第三方 skill 单独一个插件；更新 = 整目录替换（不做手工patch），
 本地适配只允许 replacements 这种机械改写，保证随时可无损重放。exclude 声明
 "收录时剔除的文件"（glob，相对收录目录），update 删除后落盘、diff 对上游副本
-同样应用——同属声明的机械操作，非手改。flatten_files 声明"拍平的文件名"：
-收录目录的直接子目录里同名单文件上提为 <子目录名>.<扩展名>（如 1win/DESIGN.md
-→ 1win.md）并移除空目录，update/diff 两侧对称应用。
+同样应用——同属声明的机械操作，非手改。include 声明白名单（glob，相对收录目录）：
+声明后只保留匹配文件，用于从大目录里只收少数子集（与 exclude 可并用，先剔除后保留）。
+flatten_files 声明"拍平的文件名"：收录目录的直接子目录里同名单文件上提为
+<子目录名>.<扩展名>（如 1win/DESIGN.md → 1win.md）并移除空目录，update/diff 两侧对称应用。
 
 三种收录形态（由 upstream.json 表达）：
   默认         一个插件收录一个 skill：upstream_path 指向上游某 skill 子目录
@@ -246,17 +247,21 @@ def replay_replacements(target: Path, replacements):
 
 
 def prune_excluded(target: Path, meta):
-    """按声明的 exclude 规则删除匹配文件（机械、可重放；清空目录一并移除）。
+    """按声明的 exclude / include 规则裁剪文件（机械、可重放；清空目录一并移除）。
 
-    update 删除后落盘，diff 对上游副本同样应用——保证两侧对称、剔除不算差异。
+    exclude 删除匹配文件；声明 include 时只保留匹配文件（白名单，用于从大目录里
+    只收少数子集）。update 落盘与 diff 的上游副本两侧同样应用，裁剪不算差异。
     """
-    patterns = meta.get("exclude") or []
+    excludes = meta.get("exclude") or []
+    includes = meta.get("include") or []
     removed = []
     for f in target.rglob("*"):
         if not f.is_file():
             continue
         rel = f.relative_to(target).as_posix()
-        if any(glob_match(rel, p) for p in patterns):
+        excluded = any(glob_match(rel, p) for p in excludes)
+        not_included = bool(includes) and not any(glob_match(rel, p) for p in includes)
+        if excluded or not_included:
             f.unlink()
             removed.append(rel)
     for d in sorted((p for p in target.rglob("*") if p.is_dir()), reverse=True):
@@ -345,7 +350,7 @@ def cmd_update(names, no_mirror):
         print(f"    ✓ 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
         print(f"    ✓ 路径改写命中：{', '.join(changed) if changed else '（无）'}")
         if pruned:
-            print(f"    ✓ exclude 剔除：{len(pruned)} 个文件（{pruned[0]} 等）")
+            print(f"    ✓ 裁剪（exclude/include）：{len(pruned)} 个文件（{pruned[0]} 等）")
         if flattened:
             print(f"    ✓ flatten 上提：{len(flattened)} 个文件（{flattened[0]} 等）")
 

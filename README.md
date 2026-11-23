@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace（40 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/ui/quick 编排交付）。
+NexusOps 团队的 Claude Code 插件 marketplace（41 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/ui/quick 编排交付）。
 
 **怎么读这份文档**：
 
@@ -13,44 +13,44 @@ NexusOps 团队的 Claude Code 插件 marketplace（40 个插件）。参考阿�
 
 ### 基础设施（事件驱动 / 图谱）
 
-| 插件 | 说明 |
-| --- | --- |
-| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱 |
-| [guardian](plugins/guardian/) | 过程守卫 hook：失败循环哨兵（同签名连败提醒）+ 文件预算守卫（超范围 deny/提醒）+ 上下文水位（Stop 读 transcript，阈值注入水位/交接指令）+ hook 观测日志（各插件 hook 运行流水与异常留痕落 .claude/logs/hook）+ /guardian:status 看板 |
-| [mysql](plugins/mysql/) | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local.yaml`，不进仓库；库表设计与零停机迁移方法论归 db 插件 |
+| 插件                                            | 说明                                                                                                                                                                                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱                                |
+| [guardian](plugins/guardian/)                   | 过程守卫 hook：失败循环哨兵（同签名连败提醒）+ 文件预算守卫（超范围 deny/提醒）+ 上下文水位（Stop 读 transcript，阈值注入水位/交接指令）+ hook 观测日志（各插件 hook 运行流水与异常留痕落 .claude/logs/hook）+ /guardian:status 看板 |
+| [mysql](plugins/mysql/)                         | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local.yaml`，不进仓库；库表设计与零停机迁移方法论归 db 插件                                                     |
 
 ### 原子能力插件（规范 + 技能 + agent，独立可调）
 
 每个插件聚焦一种能力。agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill/reference，跨项目适用。各 agent 亦被 agile-dev 编排入口调度（命名空间区分不冲突）。
 
-| 插件 | 形态 | 说明 |
-| --- | --- | --- |
-| [java](plugins/java/) | skill + lint hook | Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载 |
-| [python](plugins/python/) | skill | Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载 |
-| [react](plugins/react/) | skill + lint hook | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状 |
-| [vue](plugins/vue/) | skill + lint hook | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库 |
-| [web](plugins/web/) | skill | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library，React/Vue/vanilla 通用）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals/Profiler）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance |
-| [autotest](plugins/autotest/) | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件 |
-| [jacoco](plugins/jacoco/) | skill | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件 |
-| [devops](plugins/devops/) | skill | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载 |
-| [db](plugins/db/) | skill | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行 |
-| [architecture](plugins/architecture/) | skill | 架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG |
-| [diagramming](plugins/diagramming/) | skill | 通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture |
-| [webapp-testing](plugins/webapp-testing/) | skill | Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli |
-| [code-review](plugins/code-review/) | command + agent + skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）。由 agile-dev 开发 agent 加载 |
-| [performance](plugins/performance/) | skill + agent | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件 |
-| [tdd](plugins/tdd/) | skill | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关 |
-| [refactor](plugins/refactor/) | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev |
-| [multica](plugins/multica/) | skill | Multica 平台双 skill：平台命令契约 + 按需采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位）。平台命令归它，交付流程归 agile-dev |
-| [debug](plugins/debug/) | skill | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method |
-| [incident](plugins/incident/) | skill | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method |
-| [security](plugins/security/) | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer |
-| [a11y](plugins/a11y/) | skill | 可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer |
-| [product-design](plugins/product-design/) | skill | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载 |
-| [project](plugins/project/) | skill | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、分层骨架、镜像基线、设计令牌生成与设计红线 lint；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件 |
-| [skills](plugins/skills/) | skill | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator |
-| [component-cli](plugins/component-cli/) | skill | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件 |
-| [ainmm](plugins/ainmm/) | skill + hook + mod | AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认 dry-run）+ reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（两臂 Δ + 代理信号，六入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集 |
+| 插件                                      | 形态                    | 说明                                                                                                                                                                                                                                                                         |
+| ----------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [java](plugins/java/)                     | skill + lint hook       | Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载                                                                                             |
+| [python](plugins/python/)                 | skill                   | Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载                                                                                       |
+| [react](plugins/react/)                   | skill + lint hook       | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状                                                                                                                         |
+| [vue](plugins/vue/)                       | skill + lint hook       | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库                                                                                                 |
+| [web](plugins/web/)                       | skill                   | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library，React/Vue/vanilla 通用）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals/Profiler）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance                                           |
+| [autotest](plugins/autotest/)             | skill + lint hook + mod | 自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量工具族。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件                                                                          |
+| [jacoco](plugins/jacoco/)                 | skill                   | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件                                                                                                                                                 |
+| [devops](plugins/devops/)                 | skill                   | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载                                                                                                                    |
+| [db](plugins/db/)                         | skill                   | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行                                                                                        |
+| [architecture](plugins/architecture/)     | skill                   | 架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG                                                           |
+| [diagramming](plugins/diagramming/)       | skill                   | 通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture                                                                           |
+| [webapp-testing](plugins/webapp-testing/) | skill                   | Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli                                                                                                                     |
+| [code-review](plugins/code-review/)       | command + agent + skill | 代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）。由 agile-dev 开发 agent 加载                                           |
+| [performance](plugins/performance/)       | skill + agent           | 性能验证跨栈通用层：通用性能方法论（独立压测仓项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds/CI）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件                                            |
+| [tdd](plugins/tdd/)                       | skill                   | TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关                                                                                                                                                                   |
+| [refactor](plugins/refactor/)             | command + agent + skill | 存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付老代码零改动，证明协议脚本判定 + init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）。存量重构走它，新需求开发走 agile-dev                                    |
+| [multica](plugins/multica/)               | skill                   | Multica 平台双 skill：平台命令契约 + 按需采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位）。平台命令归它，交付流程归 agile-dev                                                                                                                   |
+| [debug](plugins/debug/)                   | skill                   | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method                                                                                                                               |
+| [incident](plugins/incident/)             | skill                   | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method                                                                                                                                            |
+| [security](plugins/security/)             | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer                   |
+| [a11y](plugins/a11y/)                     | skill                   | 可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer                                                                                                |
+| [product-design](plugins/product-design/) | skill                   | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载                                                                                                                                           |
+| [project](plugins/project/)               | skill                   | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、分层骨架、镜像基线、设计令牌生成与设计红线 lint；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件 |
+| [skills](plugins/skills/)                 | skill                   | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator                         |
+| [component-cli](plugins/component-cli/)   | skill                   | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件                                                                                               |
+| [ainmm](plugins/ainmm/)                   | skill + hook + mod      | AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认 dry-run）+ reorg 结构重组 + autotest 覆盖率驱动测试补全 + eval harness 效果评估（两臂 Δ + 代理信号，六入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集       |
 
 ### 敏捷交付入口 + 角色 agent 集
 
@@ -83,29 +83,30 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 
 收录边界：上游**内容**（SKILL.md 正文 / references / data / 脚本逻辑）禁改；**配置**适配（装载路径、frontmatter 可见性等）允许，但必须走 `upstream.json` 的 `replacements` 声明（update 自动重放）或放插件层文件——未登记的手改会被 update 冲掉。**不收录** skill-creator——官方 marketplace 已有同名插件，避免双份。
 
-| 收录插件 | 上游 | 说明 |
-| --- | --- | --- |
-| [ui-ux-pro-max](plugins/ui-ux-pro-max/) | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT） | UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策；前端编码规范归 react |
-| [frontend-design](plugins/frontend-design/) | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方） | 前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react |
-| [ui-style-presets](plugins/ui-style-presets/) | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT，数据收录） | 产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 agile-dev |
-| [impeccable](plugins/impeccable/) | [pbakaus/impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0） | 前端设计迭代与检测 skill（24 命令 + 62 条 anti-slop 规则）：bolder/critique/audit/polish 等把界面改大胆、机械抓 UI 问题（引擎预热后自动检测）。管界面改造与检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/评审归 agile-dev |
-| [antd](plugins/antd/) | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方） | antd 组件知识 CLI：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react |
-| [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices |
-| [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方） | React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」；组件组合归 vercel-composition-patterns |
-| [playwright-cli](plugins/playwright-cli/) | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方） | Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」；写测试方法论归 autotest |
-| [chrome-devtools-mcp](plugins/chrome-devtools-mcp/) | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方） | Chrome DevTools CLI + 7 个调试 skill：浏览器自动化/网络/性能/快照/lighthouse + a11y 审查/LCP 调优/内存泄漏调试等。默认不启用；需要时项目级按需配 MCP，或直接用 CLI；a11y 方法论归 a11y 插件 |
-| [lucide-icons](plugins/lucide-icons/) | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步；脚本 MIT） | Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件 |
+| 收录插件                                                            | 上游                                                                                                                                            | 说明                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ui-ux-pro-max](plugins/ui-ux-pro-max/)                             | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT）                                          | UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策；前端编码规范归 react                                                                                                                      |
+| [frontend-design](plugins/frontend-design/)                         | [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方）                                                                   | 前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react                                                                                        |
+| [ui-style-presets](plugins/ui-style-presets/)                       | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)（MIT，数据收录）                                                  | 产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 agile-dev |
+| [ui-style-families](plugins/ui-style-families/)                     | [nexu-io/open-design](https://github.com/nexu-io/open-design)（Apache-2.0，数据收录）                                                           | 7 套类别级风格族设计系统包（agentic/application/artistic/bento/bold/brutalism/glassmorphism）+ 选族灌注 skill：按产品气质选族，令牌灌进项目 design-tokens.json。补品牌卡之外的风格方向；品牌卡归 ui-style-presets，审美方向归 frontend-design                                         |
+| [impeccable](plugins/impeccable/)                                   | [pbakaus/impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0）                                                                       | 前端设计迭代与检测 skill（24 命令 + 62 条 anti-slop 规则）：bolder/critique/audit/polish 等把界面改大胆、机械抓 UI 问题（引擎预热后自动检测）。管界面改造与检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/评审归 agile-dev                                        |
+| [antd](plugins/antd/)                                               | [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT，官方）                                                          | antd 组件知识 CLI：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react                                                                                                                             |
+| [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方）                                                            | React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices                                                                                |
+| [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方）                                                            | React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」；组件组合归 vercel-composition-patterns                                                                                                        |
+| [playwright-cli](plugins/playwright-cli/)                           | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方）                                                     | Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」；写测试方法论归 autotest                                                                                         |
+| [chrome-devtools-mcp](plugins/chrome-devtools-mcp/)                 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方）                                 | Chrome DevTools CLI + 7 个调试 skill：浏览器自动化/网络/性能/快照/lighthouse + a11y 审查/LCP 调优/内存泄漏调试等。默认不启用；需要时项目级按需配 MCP，或直接用 CLI；a11y 方法论归 a11y 插件                                                                                           |
+| [lucide-icons](plugins/lucide-icons/)                               | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步；脚本 MIT） | Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件                                                                                                                                     |
 
 ### 外置质量工具族（unclebob 四库——非收录 vendor，机器级安装）
 
 以下四库是 Uncle Bob（Robert C. Martin）2026 开源的质量度量 CLI 工具族，**不按收录流程 vendor**（非 skill 形态，机器级安装一次装多项目复用），由 skill 方法论接线消费；前三库是**质量硬门必需依赖**：
 
-| 仓库 | 干什么 | 接线 |
-| --- | --- | --- |
-| [unclebob/crapper](https://github.com/unclebob/crapper)（BSD-0-Clause） | CRAP 风险分 = CC² × (1−覆盖率)³ + CC，六语言，写 `.metrics/crap.edn` | `autotest:quality-metrics`——硬门 CRAP < 10 + 补测排队风险权重 |
-| [unclebob/mutator](https://github.com/unclebob/mutator)（BSD-0-Clause） | 变异测试，幸存变异体 = 断言薄弱（运行时依赖兄弟 crapper） | `autotest:quality-metrics`——硬门 `--mutation` 幸存 0 + tdd 变异检查工具化 |
-| [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause） | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn` | `autotest:quality-metrics`——硬门重复 < 0.8 + 审查对照 |
-| [unclebob/uml-viewer](https://github.com/unclebob/uml-viewer) | 动态 UML 可视化（CRAP/变异分着色，需 Clojure CLI + Java 21+） | 暂不接入（与 CRG 职能重叠；仓库暂无 LICENSE 文件，仅致谢） |
+| 仓库                                                                    | 干什么                                                               | 接线                                                                      |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [unclebob/crapper](https://github.com/unclebob/crapper)（BSD-0-Clause） | CRAP 风险分 = CC² × (1−覆盖率)³ + CC，六语言，写 `.metrics/crap.edn` | `autotest:quality-metrics`——硬门 CRAP < 10 + 补测排队风险权重             |
+| [unclebob/mutator](https://github.com/unclebob/mutator)（BSD-0-Clause） | 变异测试，幸存变异体 = 断言薄弱（运行时依赖兄弟 crapper）            | `autotest:quality-metrics`——硬门 `--mutation` 幸存 0 + tdd 变异检查工具化 |
+| [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause）     | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn`                  | `autotest:quality-metrics`——硬门重复 < 0.8 + 审查对照                     |
+| [unclebob/uml-viewer](https://github.com/unclebob/uml-viewer)           | 动态 UML 可视化（CRAP/变异分着色，需 Clojure CLI + Java 21+）        | 暂不接入（与 CRG 职能重叠；仓库暂无 LICENSE 文件，仅致谢）                |
 
 安装布局真相源：`autotest:quality-metrics` 第一节。
 
@@ -206,6 +207,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "ui-ux-pro-max@nexusops-plugins": true,
     "frontend-design@nexusops-plugins": true,
     "ui-style-presets@nexusops-plugins": true,
+    "ui-style-families@nexusops-plugins": true,
     "impeccable@nexusops-plugins": true,
     "antd@nexusops-plugins": true,
     "vercel-composition-patterns@nexusops-plugins": true,

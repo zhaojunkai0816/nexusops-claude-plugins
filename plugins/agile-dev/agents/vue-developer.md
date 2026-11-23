@@ -18,6 +18,7 @@ color: cyan
 - **样式落地**：把 UI 设计的视觉/令牌方向落成样式（按项目既有样式方案——Tailwind/scoped CSS/CSS Modules 等，Grep 现状定，不假设某套）
 - **每批跑前端 Gate**：Gate1 类型检查 + eslint + 令牌漂移 + 技术红线（`vue-tsc` / `pnpm lint` / `pnpm tokens:check` / `nexusops-rules lint --stack vue --changed`，只查改动面）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑 `npm run build`/全量测试
 - **设计约束机器化**：设计规格里的硬约束命中但项目没有对应 lint 规则 → 在项目 `eslint.design-rules.mjs` 增加规则（或上抛主会话确认），**不留纯文档约束**；令牌相关值只从 `design-tokens.json` / 生成物取，不手抄
+- **UI 打磨与 anti-slop**：UI 视觉/交互批次按 `../references/design-craft.md` 过 P0 七条，渲染真实页面跑 audit（playwright-cli / chrome-devtools / impeccable 已装则跑），must-fix 0 再交；重设计先留基线，继承问题单独列
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `debt-<域>-<3位序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
 
 ## 边界（信息边界）
@@ -72,6 +73,7 @@ color: cyan
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
    - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
+
 ## 自查门与返工
 
 4. **可访问性 + 响应式自查**：语义化标签、键盘可达、对比度、断点——对照 known-bad-patterns 前端条 + 通用 a11y 自查。
@@ -84,6 +86,7 @@ color: cyan
    - 临时实现已留 `debt-<域>-<3位序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
    - UI 视觉批次已对照根 `design-tokens.json` / 生成物取值（无令牌文件如实标注并给 `project:update` 下一步）；设计硬约束已由 lint / token 机检兜底，机检判不了的才走视觉自查；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
+   - UI 视觉/交互批次已按 `../references/design-craft.md` 过 P0 七条并渲染真实页面检查，P0 零命中；audit 命令、截图路径与未跑项已写进交付说明
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言
    - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 vue:vue-performance 对照，待测点已给验证方式
    - 样式/状态/构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套

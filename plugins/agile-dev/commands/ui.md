@@ -1,6 +1,6 @@
 ---
 description: UI 设计入口（手动触发）。主会话当设计负责人：先问用户是否跑 impeccable bootstrap 设计上下文（PRODUCT.md / DESIGN.md，缺则调 init/document），再读项目设计系统与页面现状，调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层与确认/响应式/状态机/文案/a11y）；重设计既有界面时用 impeccable critique/audit 取证；有设计稿/截图时再调 uiux-reviewer 独立评审并返工一轮。不写代码、不定义业务需求。当要设计/重设计页面或组件、出线框与设计规格、把现有界面推大胆时使用。不要用于：产品需规定稿（/agile-dev:design）、直接改前端代码（/agile-dev:director 或 @agile-dev:react-developer）、纯 a11y 深审（@agile-dev:uiux-reviewer）。
-argument-hint: "<页面/组件/流程或设计目标，如：重设计结算页>"
+argument-hint: '<页面/组件/流程或设计目标，如：重设计结算页>'
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQuestion
 ---
 
@@ -15,10 +15,12 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 ## 适用判据
 
 走本链：
+
 - 新页面/组件/流程的界面设计，或既有界面重设计
 - 要出可落地的设计规格（线框、令牌、组件/浮层规格、响应式、状态、文案）
 
 不走本链（停下建议换入口）：
+
 - 需求还没定 → `/agile-dev:design`
 - 设计已定、要写代码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`
 - 只审现有实现的视觉/a11y → `@agile-dev:uiux-reviewer`
@@ -47,7 +49,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - **缺 PRODUCT.md**：跑 `init`——用 AskUserQuestion 问 1-3 个关键产品问题（用户/目标/约束），写 PRODUCT.md；不臆造产品事实。
 - **缺 DESIGN.md 且项目已有 UI/设计令牌**：跑 `document`——从现有代码提取视觉系统写 DESIGN.md（提取稿含 token frontmatter）；主会话再把 token 部分转写进根 `design-tokens.json`，DESIGN.md 删除令牌值，只留母题/方向/preset 锚。**全新项目无既有 UI → document 不适用**，跳过，等设计产出后再沉淀。
 - **风格锚定（必须分析，不静默跳过）**：每次设计先过风格现状分析——DESIGN.md 已含 `preset:` 锚定 → 沿用（用户点名换风格才重选）；**缺锚一律补全，不留给实现层自由发挥**。
-  - 用户点名的产品风格（Linear/Vercel/Stripe 等）直接命中预设卡；未点名按产品气质推荐 2-3 张交用户选；无合适卡按 `frontend-design:frontend-design` 方向法定向补全 UI 审美。
+  - 用户点名的产品风格（Linear/Vercel/Stripe 等）直接命中预设卡；未点名按产品气质推荐 2-3 张交用户选；无合适品牌卡 → 用 `ui-style-families:style-families` 选类别级风格族（brutalism/glassmorphism 等 7 套），或按 `frontend-design:frontend-design` 方向法定向补全 UI 审美。族包只读，令牌同样灌进 `design-tokens.json`。
   - 历史项目缺锚：先跑 `document` 提取既有令牌，再选卡 merge（项目真实品牌资产优先）；全新项目直接选卡。
   - 结果把令牌（色/字/间距/圆角/组件规格）写进根 `design-tokens.json`，`DESIGN.md` 只加 `preset:` 锚与叙述（无卡命中时锚定自产方向），主会话执行落盘。**插件未装 → 直接要求装**（`claude plugin install ui-style-presets@nexusops-plugins --scope project`），不静默降级。
 - **重设计既有界面**：额外跑 `critique` / `audit` 取现状问题（P0-P3），作为设计输入。
@@ -77,7 +79,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 拿到设计稿/截图时：
 
-- 调 `agile-dev:uiux-reviewer`（视觉模式），传设计稿/截图 + 设计规格 + 项目设计令牌；要求五维评分 + 交互面覆盖审计 + 分级问题。
+- 调 `agile-dev:uiux-reviewer`（视觉模式），传设计稿/截图 + 设计规格 + 项目设计令牌；要求五维评分 + 交互面覆盖审计 + 按 `../references/design-craft.md` 过 P0 七条并给渲染 audit 证据（有可访问页面时）+ 分级问题。
 - FAIL / CONDITIONAL_PASS 的问题喂回 `uiux-designer` 修一轮再交付；第二轮仍不过 → 列问题交用户拍板。
 - 没有设计稿/截图 → 不硬审，说明「视觉评审需要图，已跳过」。
 
@@ -99,7 +101,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 可执行约束清单已给：每条硬约束有执行方式（lintable / testable / review-only），lintable 已给规则意图；不存在「只有文档没有门」的硬约束
 - 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `project:update` 下一步），DESIGN.md 无令牌值副本
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
-- 有设计稿/截图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认
+- 有设计稿/截图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `../references/design-craft.md` 过 P0 七条，P0 零命中或问题已处置并附证据路径
 - 没有写代码、没有臆造业务规则
 - 引用项目内文件用 markdown 相对链接（目标相对当前文档，文本保留项目根相对路径），禁绝对路径
 
