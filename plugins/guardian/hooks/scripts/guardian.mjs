@@ -14,8 +14,8 @@
 //                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
 //                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
 //                                     防死循环兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）；
-//                                     窗口分母 = min(GUARDIAN_CONTEXT_WINDOW 或 CLAUDE_CODE_MAX_CONTEXT_TOKENS 或模型默认,
-//                                     CLAUDE_CODE_AUTO_COMPACT_WINDOW)，与官方实际压缩线对齐
+//                                     窗口分母 = min(显式窗口或模型映射/别名推断, CLAUDE_CODE_AUTO_COMPACT_WINDOW)，
+//                                     与官方实际压缩线对齐
 //   precompact (PreCompact, auto)     压缩兜底：trigger=auto 且无 active 交接 → decision:block 拦一次让对话先写交接
 //                                     （同压缩窗口只拦一代；手动 /compact 不拦；ZCode 无 PreCompact 事件自然降级）
 //
@@ -96,6 +96,29 @@ const OVERFLOW_RELEASE_PCT = 95
 const CONTEXT_WINDOW_CFG =
   intEnv('GUARDIAN_CONTEXT_WINDOW', 0) || intEnv('CLAUDE_CODE_MAX_CONTEXT_TOKENS', 0)
 const AUTO_COMPACT_WINDOW = intEnv('CLAUDE_CODE_AUTO_COMPACT_WINDOW', 0)
+// 代理网关会把 transcript 里的 message.model 改写成上游别名（如 deepseek-v4.1-flash），
+// Claude 侧的 [1M] 标记丢失：按下面的内置窗口表 / 项目映射 / 别名环境变量兜底。
+// 内置表按模型名子串匹配（大小写不敏感、最长键优先）；新模型或别名直接加一行，
+// 拿不准的不要猜——留给项目映射、别名推断与 1M 默认（宁可晚触发，不误触发）。
+const MODEL_WINDOW_TABLE = [
+  ['deepseek-v4.1-flash', 1_000_000],
+  ['glm-5.3-flash', 1_000_000],
+  ['glm-5.3', 1_000_000],
+  ['glm-5.4', 1_000_000],
+]
+const MODEL_WINDOWS = [
+  ...parseModelWindows(process.env.GUARDIAN_MODEL_WINDOWS).map((e) => [...e, 'model-map']),
+  ...MODEL_WINDOW_TABLE.map((e) => [...e, 'model-table']),
+].sort((a, b) => b[0].length - a[0].length)
+const ALIAS_MODEL_ENV = [
+  'ANTHROPIC_MODEL',
+  'ANTHROPIC_DEFAULT_OPUS_MODEL',
+  'ANTHROPIC_DEFAULT_SONNET_MODEL',
+  'ANTHROPIC_DEFAULT_FABLE_MODEL',
+  'ANTHROPIC_DEFAULT_HAIKU_MODEL',
+  'CLAUDE_CODE_SUBAGENT_MODEL',
+]
+const LARGE_WINDOW_MARKER = /\[1m\]|[-_/]1m\b/i
 
 /** 状态目录（GUARDIAN_LOG_DIR 可重定向，测试与诊断用）。 */
 function stateDir() {
@@ -453,9 +476,52 @@ function lastAssistantUsage(path) {
   }
 }
 
-/** 未配置窗口时的默认值：带 [1m] 后缀的模型 1M，其余按 200k（宁可晚触发，不误触发）。 */
-function defaultContextWindow(model) {
-  return /\[1m\]|[-_/]1m\b/i.test(String(model || '')) ? 1_000_000 : 200_000
+/** 窗口值归一化：纯数字或带 k/m 后缀（1m / 200k）；非法返回 0。 */
+function parseWindowValue(raw) {
+  const m = String(raw || '')
+    .trim()
+    .toLowerCase()
+    .match(/^(\d+(?:\.\d+)?)([mk])?$/)
+  if (!m) return 0
+  const mult = m[2] === 'm' ? 1_000_000 : m[2] === 'k' ? 1_000 : 1
+  return Math.round(Number(m[1]) * mult)
+}
+
+/** 解析 GUARDIAN_MODEL_WINDOWS（"模型子串=窗口,..."）；最长键优先，具体覆盖宽泛。 */
+function parseModelWindows(raw) {
+  const out = []
+  for (const item of String(raw || '').split(',')) {
+    const i = item.indexOf('=')
+    if (i <= 0) continue
+    const key = item.slice(0, i).trim().toLowerCase()
+    const tokens = parseWindowValue(item.slice(i + 1))
+    if (key && tokens > 0) out.push([key, tokens])
+  }
+  return out.sort((a, b) => b[0].length - a[0].length)
+}
+
+/**
+ * 解析上下文窗口分母与来源（日志对账用）。
+ * 优先级：显式窗口 → 项目映射 / 内置窗口表 → 模型名 [1m] → 代理别名环境变量 → 1M 默认。
+ * @param {string} model - transcript 里的 message.model（可能被代理网关改写成上游别名）。
+ * @returns {{tokens: number, source: string}} 窗口 tokens 与来源标识。
+ */
+function resolveContextWindow(model) {
+  if (CONTEXT_WINDOW_CFG) return { tokens: CONTEXT_WINDOW_CFG, source: 'config' }
+  const name = String(model || '').toLowerCase()
+  for (const [key, tokens, source] of MODEL_WINDOWS) {
+    if (name.includes(key)) return { tokens, source }
+  }
+  if (LARGE_WINDOW_MARKER.test(name)) return { tokens: 1_000_000, source: 'model-marker' }
+  // 模型名不像 Claude 模型（网关改写）时，别名配置里通常还留着 Claude 侧的 [1M] 标记
+  if (!name.includes('claude-')) {
+    for (const key of ALIAS_MODEL_ENV) {
+      if (LARGE_WINDOW_MARKER.test(String(process.env[key] || ''))) {
+        return { tokens: 1_000_000, source: 'env-alias' }
+      }
+    }
+  }
+  return { tokens: 1_000_000, source: 'default' }
 }
 
 /** ZCode Stop 用顶层 decision:block 继续；Claude Code 用 hookSpecificOutput.additionalContext。 */
@@ -1002,8 +1068,11 @@ try {
     const tokens = usage.tokens
     // 分母校准：官方 auto-compact 窗口（CLAUDE_CODE_AUTO_COMPACT_WINDOW）小于名义窗口时按它算，
     // 让 60/70 相对「实际会被压缩的点」而非名义满窗口
-    const nominal = CONTEXT_WINDOW_CFG || defaultContextWindow(usage.model)
+    const resolved = resolveContextWindow(usage.model)
+    const nominal = resolved.tokens
     const windowTokens = AUTO_COMPACT_WINDOW > 0 ? Math.min(nominal, AUTO_COMPACT_WINDOW) : nominal
+    const windowSource =
+      AUTO_COMPACT_WINDOW > 0 && AUTO_COMPACT_WINDOW < nominal ? 'auto-compact' : resolved.source
     const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
     const prev =
       st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, handoff: false }
@@ -1048,6 +1117,9 @@ try {
         `到 ${CONTEXT_HANDOFF}% 未写交接会被要求先交接，先把关键结论落盘。`
     }
     prev.pct = pct
+    prev.model = usage.model
+    prev.window = windowTokens
+    prev.windowSource = windowSource
     st.ctx = prev
     logEvent(
       root,
@@ -1056,7 +1128,9 @@ try {
         hook: 'context-meter',
         event: 'Stop',
         tokens,
+        model: usage.model,
         window: windowTokens,
+        windowSource,
         pct,
         action,
       },

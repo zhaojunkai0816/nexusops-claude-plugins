@@ -744,25 +744,100 @@ test('上下文水位：stop_hook_active 不注入', () => {
   const r = runHook(GUARD, ['context'], ctxPayload(dir, 950, { stop_hook_active: true }), env)
   strictEqual(r.stdout, '')
 })
-test('上下文水位：无配置时按模型默认窗口（[1m] → 1M，其余 200k）', () => {
+test('上下文水位：无配置时默认按 1M 窗口', () => {
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ctx-win-'))
   dirs.push(proj)
-  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_WINDOW: '', GUARDIAN_CONTEXT_MODE: 'handoff' })
-  const small = runHook(
+  const env = ctxEnv(dir, {
+    GUARDIAN_CONTEXT_WINDOW: '',
+    GUARDIAN_CONTEXT_MODE: 'handoff',
+    CLAUDE_CODE_AUTO_COMPACT_WINDOW: '',
+  })
+  const r = runHook(
     GUARD,
     ['context'],
     ctxPayload(dir, 190000, { model: 'claude-x', cwd: proj }),
     env,
   )
-  ok(small.stdout.includes('95%'), `200k 默认应触发：${small.stdout}`)
-  const large = runHook(
+  strictEqual(r.stdout, '', '默认 1M 下 19 万 token 不应触发')
+  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  ok(log.includes('"windowSource":"default"'), '应记为默认窗口')
+})
+test('上下文水位：网关改写模型名时按 GUARDIAN_MODEL_WINDOWS 映射窗口', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ctx-map-'))
+  dirs.push(proj)
+  const env = ctxEnv(dir, {
+    GUARDIAN_CONTEXT_WINDOW: '',
+    GUARDIAN_CONTEXT_MODE: 'handoff',
+    GUARDIAN_MODEL_WINDOWS: 'deepseek-v4.1-flash=1m',
+    ANTHROPIC_MODEL: '',
+    ANTHROPIC_DEFAULT_OPUS_MODEL: '',
+    ANTHROPIC_DEFAULT_SONNET_MODEL: '',
+    ANTHROPIC_DEFAULT_FABLE_MODEL: '',
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: '',
+    CLAUDE_CODE_SUBAGENT_MODEL: '',
+  })
+  const r = runHook(
     GUARD,
     ['context'],
-    ctxPayload(dir, 190000, { model: 'claude-opus-5[1m]', session_id: sid('l'), cwd: proj }),
+    ctxPayload(dir, 190000, { model: 'deepseek-v4.1-flash', cwd: proj }),
     env,
   )
-  strictEqual(large.stdout, '', '1M 模型同 token 量不应触发')
+  strictEqual(r.stdout, '', '映射为 1M 时 19 万 token 不应触发')
+  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  ok(log.includes('"model":"deepseek-v4.1-flash"'), '日志应记录实际模型名')
+  ok(log.includes('"windowSource":"model-map"'), '日志应记录窗口来源')
+})
+test('上下文水位：内置窗口表直接识别网关别名（deepseek-v4.1-flash → 1M）', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ctx-table-'))
+  dirs.push(proj)
+  const env = ctxEnv(dir, {
+    GUARDIAN_CONTEXT_WINDOW: '',
+    GUARDIAN_CONTEXT_MODE: 'handoff',
+    GUARDIAN_MODEL_WINDOWS: '',
+    ANTHROPIC_MODEL: '',
+    ANTHROPIC_DEFAULT_OPUS_MODEL: '',
+    ANTHROPIC_DEFAULT_SONNET_MODEL: '',
+    ANTHROPIC_DEFAULT_FABLE_MODEL: '',
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: '',
+    CLAUDE_CODE_SUBAGENT_MODEL: '',
+  })
+  const r = runHook(
+    GUARD,
+    ['context'],
+    ctxPayload(dir, 190000, { model: 'deepseek-v4.1-flash', cwd: proj }),
+    env,
+  )
+  strictEqual(r.stdout, '', '内置表按 1M 计，19 万 token 不应触发')
+  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  ok(log.includes('"windowSource":"model-table"'), '应记为内置表命中')
+})
+test('上下文水位：模型名被改写时按别名环境变量的 [1M] 兜底', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ctx-alias-'))
+  dirs.push(proj)
+  const env = ctxEnv(dir, {
+    GUARDIAN_CONTEXT_WINDOW: '',
+    GUARDIAN_CONTEXT_MODE: 'handoff',
+    GUARDIAN_MODEL_WINDOWS: '',
+    ANTHROPIC_MODEL: '',
+    ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-opus-5[1M]',
+    ANTHROPIC_DEFAULT_SONNET_MODEL: '',
+    ANTHROPIC_DEFAULT_FABLE_MODEL: '',
+    ANTHROPIC_DEFAULT_HAIKU_MODEL: '',
+    CLAUDE_CODE_SUBAGENT_MODEL: '',
+  })
+  const r = runHook(
+    GUARD,
+    ['context'],
+    ctxPayload(dir, 190000, { model: 'some-gateway-alias', cwd: proj }),
+    env,
+  )
+  strictEqual(r.stdout, '', '别名带 [1M] 时同 token 量不应触发')
+  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  ok(log.includes('"windowSource":"env-alias"'), '应记为别名推断')
 })
 test('上下文水位：分母对齐官方 auto-compact 窗口', () => {
   const dir = setup()

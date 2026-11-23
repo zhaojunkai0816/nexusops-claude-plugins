@@ -14,8 +14,8 @@
 
 - 触发：`Stop`，每轮结束。
 - 取数：`transcript_path` 尾部最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
-- 窗口：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → 模型默认（带 `[1m]` 按 1M，其余 200k）。
-- 默认阈值：提醒 70%，交接 85%；模式默认 `warn`。
+- 窗口：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → `GUARDIAN_MODEL_WINDOWS` 映射 / 内置窗口表 → 模型名 `[1m]` / 代理别名 `[1M]` → 1M（默认）。
+- 默认阈值：提醒 60%，交接 70%；模式默认 `warn`。
 - 平台 run 保持 guardian 默认 `GUARDIAN_CONTEXT_MODE=handoff`：70% 水位硬门要求先写交接，60% 先软提示。
 - 每代最多注入一次；水位回落超过 10 点才重置。
 
@@ -26,9 +26,10 @@
 | 键 | 建议 | 作用 |
 | --- | --- | --- |
 | `GUARDIAN_CONTEXT_MODE` | `handoff` | `off` / `warn` / `handoff` |
-| `GUARDIAN_CONTEXT_WARN` | 70 | 提醒阈值（%） |
-| `GUARDIAN_CONTEXT_HANDOFF` | 85 | 交接阈值（%） |
+| `GUARDIAN_CONTEXT_WARN` | 60 | 提醒阈值（%） |
+| `GUARDIAN_CONTEXT_HANDOFF` | 70 | 交接阈值（%） |
 | `GUARDIAN_CONTEXT_WINDOW` | 按模型 | 显式窗口 tokens；不确定时留空 |
+| `GUARDIAN_MODEL_WINDOWS` | 空 | 代理改写模型名时的窗口映射（`别名=1m`） |
 
 ## 接线
 

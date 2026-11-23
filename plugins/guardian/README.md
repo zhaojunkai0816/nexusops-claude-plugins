@@ -66,7 +66,9 @@
 ### 上下文水位（Stop）
 
 - **取数**：读 `transcript_path` 尾部（≤512KB）最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
-- **窗口分母**：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → 按模型默认（`[1m]` 1M、其余 200k）；再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小——水位相对「实际会被压缩的点」而非名义满窗口。`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义暂未叠加，调过该值的项目以 `/context` 实测为准。
+- **窗口分母**（从高到低）：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → `GUARDIAN_MODEL_WINDOWS` 项目映射 → 内置窗口表（`deepseek-v4.1-flash`、`glm-5.3` / `glm-5.3-flash` / `glm-5.4` → 1M）→ 模型名 `[1m]` → 代理别名（`ANTHROPIC_*_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL`）里的 `[1M]` → 1M（默认）。
+- **窗口校准**：再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小——水位相对「实际会被压缩的点」而非名义满窗口；`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义暂未叠加，调过该值的项目以 `/context` 实测为准。
+- **网关别名**：transcript 的 `message.model` 被网关改写成上游别名时，靠内置表、项目映射或别名环境变量兜底；水位日志落 `model` / `windowSource` 便于对账。
 - **提醒**：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入水位提醒。
 - **硬门**：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」；放行条件：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。防死循环最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
 - **协议**：Claude Code 走 `hookSpecificOutput.additionalContext`，ZCode 走 `decision: block` + `reason`。
@@ -75,9 +77,10 @@
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
 - `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容、不再写。
+  - guardian `context-meter` 事件另带 `model` / `window` / `windowSource`（窗口分母来源对账）。
   - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/handoff-hold/handoff-write/handoff-resume/block/no-usage`。
 - `errors.jsonl`：fail-open 吞掉的引擎异常留痕（带 sid；hook 对 Claude 静默，这里可查）。
-- `state/guardian-<session_id>.json`：会话状态（失败签名表 + 预算文件表 + 上下文水位 `ctx`，原子写，24h TTL）。
+- `state/guardian-<session_id>.json`：会话状态（失败签名表 + 预算文件表 + 上下文水位 `ctx`），水位含 `model` / `window` / `windowSource`；原子写，24h TTL。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 落盘文本一律先 mask + 截断；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
@@ -95,7 +98,8 @@
 | `GUARDIAN_CONTEXT_MODE` | handoff | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底） |
 | `GUARDIAN_CONTEXT_WARN` | 60 | 水位提醒阈值（%） |
 | `GUARDIAN_CONTEXT_HANDOFF` | 70 | 交接硬门阈值（%） |
-| `GUARDIAN_CONTEXT_WINDOW` | 按模型（`[1m]` → 1M，其余 200k） | 上下文窗口 tokens；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS`，再按模型默认；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
+| `GUARDIAN_CONTEXT_WINDOW` | 按模型 | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
+| `GUARDIAN_MODEL_WINDOWS` | 空 | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时 |
 | `HANDOFF_AUTOSPAWN` | 未设置 | 交接时是否提示执行 `handoff.sh spawn` 拉起本地后继会话；值为 `1` 才提示 |
 | `HANDOFF_MAX_GENERATIONS` | 5 | 代数上限，超过拒绝拉起 |
 | `HANDOFF_MAX_BUDGET_USD` | 空 | 后继会话预算（`claude -p --max-budget-usd`） |

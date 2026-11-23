@@ -62,9 +62,10 @@ nexusops:
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-rules
-    # guardian 上下文水位（键语义见 guardian README；窗口默认按模型：带 [1m] 1M、其余 200k）
+    # guardian 上下文水位（键语义见 guardian README；窗口按显式配置 → 项目映射/内置表 → [1m]/别名推断 → 1M）
     # GUARDIAN_CONTEXT_MODE: warn
     # GUARDIAN_CONTEXT_WINDOW: 200000
+    # GUARDIAN_MODEL_WINDOWS: "my-gateway-alias=1m,another-alias=200k"
     # GUARDIAN_CONTEXT_WARN: 70
     # GUARDIAN_CONTEXT_HANDOFF: 85
     # agile-dev 自交接（键语义见 agile-dev README）
