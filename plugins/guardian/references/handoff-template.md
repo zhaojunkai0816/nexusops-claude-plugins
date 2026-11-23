@@ -29,8 +29,9 @@ unit: <单元 id | none>
 - 只有 `status: active` 可拉起；`blocked` 等用户拍板、`done` 不再续做。
 - `commit` 必须能在当前仓库解析（`git cat-file -e`）；工作树有未提交改动而 `dirty` 未声明 `true` → 校验失败。
 - 后继会话接手后更新同一文件 `status`（完成/受阻），或写下一代交接。
+- `to` 是人读的备注，不再作为唯一事实：认领状态由同目录 `.claims/<交接文件名>.json` 侧车记录（SessionStart 注入时认领，`spawn` 预认领；TTL 过期可接管，手动接管用 `handoff.sh release <file>`）。
 
-## 三、模板（frontmatter 下方七节固定）
+## 三、模板（frontmatter 下方八节固定）
 
 ```markdown
 # HANDOFF — <一句话任务>
@@ -41,24 +42,46 @@ Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 ## What is true        已验证的事实，每条附验证方式（命令 + 输出要点）
 ## What is done        已完成的改动，path:line + 验证方式；已提交的给 commit hash
 ## Agents              在飞/已完成的子代理：名字、状态、产物落点（见五的两种接手形态）
+## Executions          长耗时工具/后台任务的执行台账（固定五字段，见四）
 ## What is ruled out   已排除的假设及证据 ← 本模板最有价值的一节
 ## Where it broke      错误签名（掩码后）、出现次数、最后的命令与输出要点
 ## Next move           具体的下一步动作（不能是「继续排查」这类空话）
 ## Do not              刚刚浪费掉预算的那件事——下一个会话禁止重复
 ```
 
+Executions 每条一行；没有执行记录时写 `- none`：
+
+```markdown
+## Executions
+- <executionId> | <命令或子代理> | running|done|unknown | <产物路径或 none> | consumed|pending
+- none
+```
+
 ## 四、拉起与校验
 
 ```bash
 bash plugins/guardian/scripts/handoff.sh validate <file>          # 校验 frontmatter / commit / 脏声明 / 代数 / 关键节
-bash plugins/guardian/scripts/handoff.sh spawn <file>             # 后台拉起后继会话（HANDOFF_AUTOSPAWN=1 时）
-bash plugins/guardian/scripts/handoff.sh spawn <file> --force     # 手动拉起（开关为 0 时）
-bash plugins/guardian/scripts/handoff.sh status                   # 列代际与状态（缺省扫 .claude/handoff/）
+bash plugins/guardian/scripts/handoff.sh spawn <file>             # 认领并后台拉起后继会话（默认开启自动拉起）
+bash plugins/guardian/scripts/handoff.sh spawn <file> --force     # 手动拉起（开关为 0 或被他会话认领时显式接管）
+bash plugins/guardian/scripts/handoff.sh release <file>           # 释放认领（上一个接手的会话已经结束）
+bash plugins/guardian/scripts/handoff.sh status                   # 列代际、状态、认领（含拉起方）与执行台账计数
+bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输出「原会话 → 交接文件 → 接手会话」血缘链
 ```
 
 - `spawn` 以 `claude -p` 短 prompt 只指向交接文件；清理 `CLAUDE_CODE_CHILD_SESSION`、设 `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`，detached 执行，输出落 `.claude/logs/handoff/<delivery>/sessions/<uuid>.jsonl`。
-- 审计：validate / spawn / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`；`status` 与 exit code 是脚本的唯一结论出口（0 成功 / 2 校验不过或被止损拦截 / 1 意外异常）。
-- 配置键（`HANDOFF_AUTOSPAWN` / `HANDOFF_MAX_GENERATIONS` / `HANDOFF_MAX_BUDGET_USD` / `HANDOFF_PERMISSION_MODE` / `HANDOFF_CLAUDE_BIN`）见 [guardian README](../README.md) 配置表。
+- **认领**：首个 SessionStart 认领交接；`spawn` 用新会话 id 预认领并记 `parent`（拉起方）与 `child`；被存活会话持有期间不重复拉起（`--force` 显式接管）。认领侧车在 `.claude/handoff/.claims/`，过期时间由 `HANDOFF_CLAIM_TTL`（分钟，默认 1440）控制。
+- **血缘**：`lineage` 子命令与 `/guardian:status` 输出「原会话 → 交接 → 接手会话」链；spawn 审计、认领侧车与后继 SessionStart 日志三处都带父/子会话 id，可互相追溯。
+- 审计：validate / spawn / release / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`；`status` 与 exit code 是脚本的唯一结论出口（0 成功 / 2 校验不过或被止损拦截 / 1 意外异常）。
+- 配置键（`HANDOFF_AUTOSPAWN` / `HANDOFF_MAX_GENERATIONS` / `HANDOFF_MAX_BUDGET_USD` / `HANDOFF_PERMISSION_MODE` / `HANDOFF_CLAUDE_BIN` / `HANDOFF_CLAIM_TTL`）见 [guardian README](../README.md) 配置表。
+
+### 执行台账与精准恢复
+
+接手时按 Executions 记录的实际状态处理，**不要一律重跑**：
+
+- `running`：先核实进程或产物是否还在推进（进程已退出的跨进程任务实际已死）——在跑就等，已死按 `done`/`unknown` 处置。
+- `done` 且产物存在：直接读取结果并标 `consumed`，不重现调用。
+- `unknown`：先查产物/日志核实，确认无效后才重跑；把核实方式写回该行备注。
+- 消费完成后把 `pending` 改 `consumed`；单认领人 + 已消费标记共同保证结果只交付一次。
 
 ## 五、子代理的两种接手形态
 
@@ -73,6 +96,7 @@ bash plugins/guardian/scripts/handoff.sh status                   # 列代际与
 
 - 代数上限 `HANDOFF_MAX_GENERATIONS`（默认 5），超过拒绝拉起。
 - 相邻两代 `commit` 相同判空转，拒绝拉起。
+- 交接被存活会话认领时拒绝拉起，避免双后继；确认旧会话已结束再 `release` 或 `--force`。
 - guardian 70% 硬门在交接文件出现后自动放行；PreCompact 兜底同一压缩窗口只拦一代。
 
 ## 七、写法纪律
@@ -81,5 +105,7 @@ bash plugins/guardian/scripts/handoff.sh status                   # 列代际与
 2. **Next move 必须可执行**：给出具体文件/命令/参数，接手者第一步就能动手。
 3. **Do not 防复读**：刚失败 N 次的同一动作写进这里，附失败次数。
 4. **Agents 不留悬空句柄**：每个子代理一行（名字 / 状态 / 产物路径 / 下一步谁接）；跨进程接手形态的产物没落盘就等于没做。
-5. 交接写完再结束/换会话；自动拉起在 `HANDOFF_AUTOSPAWN=1` 时由主会话执行 `spawn`，否则把交接路径告诉用户手动续接。
+5. **Executions 记状态不记愿望**：长耗时工具/后台任务写实际状态与产物路径，`done` 必须有可读产物；无法确认写 `unknown` 并注核实方式。
+6. 交接写完再结束/换会话；默认自动拉起后继（写完交接后执行 `spawn`），项目设 `HANDOFF_AUTOSPAWN=0` 时把交接路径告诉用户手动续接。
+7. 新会话接手时先读 What is ruled out 与 Do not，再动手；验证过的方向不重跑。
 6. 新会话接手时先读 What is ruled out 与 Do not，再动手；验证过的方向不重跑。

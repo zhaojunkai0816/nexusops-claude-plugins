@@ -4,7 +4,7 @@ import { strictEqual, ok, doesNotThrow } from 'node:assert'
 import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { tmpdir, homedir } from 'node:os'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
 import { acquireLock, mask, releaseLock, withLock } from '../lib/hook-log.mjs'
 
@@ -27,7 +27,27 @@ function writeActiveHandoff(proj, name = 'handoff-261123000001-t1.md', status = 
   )
   return join(d, name)
 }
-after(() => assertNoEngineErrors())
+/** 直接写认领侧车（模拟 spawn 预认领或上个会话遗留认领）。 */
+function writeClaimFile(proj, name, claim) {
+  const d = join(proj, '.claude', 'handoff', '.claims')
+  mkdirSync(d, { recursive: true })
+  writeFileSync(
+    join(d, `${name}.json`),
+    JSON.stringify({ handoff: name, generation: '1', at: new Date().toISOString(), ...claim }),
+  )
+  return join(d, `${name}.json`)
+}
+after(() => {
+  for (const p of homeProjects) rmSync(p, { recursive: true, force: true })
+  assertNoEngineErrors()
+})
+// 租约测试的项目根不能落在 $TMPDIR（classifyPath 把 /tmp 与 /var/folders 当 scratch 豁免）
+const homeProjects = []
+function mkHomeProject(prefix) {
+  const p = mkdtempSync(join(homedir(), prefix))
+  homeProjects.push(p)
+  return p
+}
 
 const sid = (n) => `sid-${n}`
 const failPayload = (command, error, extra = {}) => ({
@@ -976,6 +996,99 @@ test('SessionStart：source=clear 不注入交接', () => {
     pcEnv(dir),
   )
   strictEqual(r.stdout, '')
+  strictEqual(existsSync(join(proj, '.claude', 'handoff', '.claims')), false, 'clear 不认领')
+})
+
+test('SessionStart：交接已被他会话认领时降级提示，同一会话仍是完整指路', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-claim-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj)
+  const payload = (session_id, source = 'startup') => ({
+    hook_event_name: 'SessionStart',
+    session_id,
+    cwd: proj,
+    source,
+  })
+  const first = runHook(GUARD, ['session'], payload(sid('a')), pcEnv(dir))
+  ok(
+    JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('接手第一步先读'),
+    '首个会话应拿到完整接手指路',
+  )
+  const second = runHook(GUARD, ['session'], payload(sid('b')), pcEnv(dir))
+  const text = JSON.parse(second.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('已被会话 sid-a'), text)
+  ok(!text.includes('接手第一步先读'), '降级提示不应再给完整接手指令')
+  const again = runHook(GUARD, ['session'], payload(sid('a'), 'resume'), pcEnv(dir))
+  ok(
+    JSON.parse(again.stdout).hookSpecificOutput.additionalContext.includes('接手第一步先读'),
+    '同一会话 resume 应续租并保持完整指路',
+  )
+})
+
+test('SessionStart：spawn 后继日志记录 parentSession、原交接作者与血缘文案', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-lineage-'))
+  dirs.push(proj)
+  const name = 'handoff-261123000001-t1.md'
+  writeActiveHandoff(proj, name)
+  writeClaimFile(proj, name, {
+    by: sid('child'),
+    source: 'spawn',
+    parent: 'sid-parent',
+  })
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('child'), cwd: proj, source: 'startup' },
+    { ...pcEnv(dir), NEXUSOPS_HANDOFF_PARENT_SESSION: 'sid-parent' },
+  )
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('由会话 sid-parent 拉起'), text)
+  const log = readFileSync(
+    join(dir, 'sessions', 'sid-child', 'guardian-handoff-guard.jsonl'),
+    'utf8',
+  )
+  ok(log.includes('"parentSession":"sid-parent"'), log)
+  ok(log.includes('"handoffFrom":"s1"'), log)
+})
+
+test('SessionStart：认领过期由新会话接管并留痕', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-takeover-'))
+  dirs.push(proj)
+  const name = 'handoff-261123000001-t1.md'
+  writeActiveHandoff(proj, name)
+  writeClaimFile(proj, name, {
+    by: sid('old'),
+    at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+  })
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('new'), cwd: proj, source: 'startup' },
+    pcEnv(dir),
+  )
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('认领已过期'), text)
+  const log = readFileSync(join(dir, 'sessions', 'sid-new', 'guardian-handoff-guard.jsonl'), 'utf8')
+  ok(log.includes('handoff-claim-takeover'), log)
+})
+
+test('SessionStart：清理不再 active 的交接认领', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-prune-'))
+  dirs.push(proj)
+  const name = 'handoff-261123000001-t1.md'
+  writeActiveHandoff(proj, name, 'done')
+  const claim = writeClaimFile(proj, name, { by: sid('old') })
+  runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('new'), cwd: proj, source: 'startup' },
+    pcEnv(dir),
+  )
+  strictEqual(existsSync(claim), false, 'done 交接的认领应被清理')
 })
 
 // ── PreToolUse：交接文件豁免预算 + 留痕 ─────────────────────────────────────────────────────
@@ -989,4 +1102,103 @@ test('budget：交接目录文件豁免并留痕 handoff-write', () => {
   strictEqual(r.stdout, '', '交接文件不应触发预算')
   const log = readFileSync(join(dir, 'sessions', 'sid-x', 'guardian-file-budget.jsonl'), 'utf8')
   ok(log.includes('handoff-write'), `应留痕 handoff-write：${log}`)
+})
+
+// ── PreToolUse：交付/规格工作空间租约 ─────────────────────────────────────────────────────
+const deliveryFile = (proj) => join(proj, '.claude', 'delivery', 'd1', 'INTENT.md')
+
+test('lease：他人持有时提醒，同会话续租不换代', () => {
+  const dir = setup()
+  const proj = mkHomeProject('.guardian-lease-remind-')
+  dirs.push(proj)
+  const file = deliveryFile(proj)
+  const a = runHook(
+    GUARD,
+    ['budget'],
+    budgetPayload(proj, file, { session_id: sid('a') }),
+    pcEnv(dir),
+  )
+  strictEqual(a.code, 0)
+  strictEqual(a.stdout, '', '首次写入不应提醒')
+  const again = runHook(
+    GUARD,
+    ['budget'],
+    budgetPayload(proj, file, { session_id: sid('a') }),
+    pcEnv(dir),
+  )
+  strictEqual(again.stdout, '', '同一会话续租不应提醒')
+  const b = runHook(
+    GUARD,
+    ['budget'],
+    budgetPayload(proj, file, { session_id: sid('b') }),
+    pcEnv(dir),
+  )
+  const text = JSON.parse(b.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('另一个会话写入'), text)
+  ok(text.includes('sid-a'), text)
+  const leases = JSON.parse(readFileSync(join(dir, 'state', 'leases.json'), 'utf8'))
+  strictEqual(leases['delivery:d1'].fence, 1, '续租不应递增 fence')
+  strictEqual(leases['delivery:d1'].by, sid('a'))
+})
+
+test('lease：deny 档拒绝他人写入', () => {
+  const dir = setup()
+  const proj = mkHomeProject('.guardian-lease-deny-')
+  dirs.push(proj)
+  const file = deliveryFile(proj)
+  runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('a') }), pcEnv(dir))
+  const b = runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('b') }), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_LEASE_MODE: 'deny',
+  })
+  const out = JSON.parse(b.stdout).hookSpecificOutput
+  strictEqual(out.permissionDecision, 'deny')
+  ok(out.permissionDecisionReason.includes('另一个会话写入'), out.permissionDecisionReason)
+})
+
+test('lease：off 档跳过判定', () => {
+  const dir = setup()
+  const proj = mkHomeProject('.guardian-lease-off-')
+  dirs.push(proj)
+  const file = deliveryFile(proj)
+  runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('a') }), pcEnv(dir))
+  const b = runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('b') }), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_LEASE_MODE: 'off',
+  })
+  strictEqual(b.code, 0)
+  ok(!b.stdout.includes('release delivery:d1'), `off 档不应给租约接管提示：${b.stdout}`)
+  ok(!b.stdout.includes('permissionDecision'), 'off 档不应拒绝写入')
+})
+
+test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', () => {
+  const dir = setup()
+  const proj = mkHomeProject('.guardian-lease-takeover-')
+  dirs.push(proj)
+  const file = deliveryFile(proj)
+  mkdirSync(join(dir, 'state'), { recursive: true })
+  const old = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  writeFileSync(
+    join(dir, 'state', 'leases.json'),
+    JSON.stringify({
+      'delivery:d1': { by: 'sid-old', since: old, renewed: old, fence: 3 },
+    }),
+  )
+  const b = runHook(
+    GUARD,
+    ['budget'],
+    budgetPayload(proj, file, { session_id: sid('b') }),
+    pcEnv(dir),
+  )
+  strictEqual(b.stdout, '', '过期接管应直接放行')
+  let leases = JSON.parse(readFileSync(join(dir, 'state', 'leases.json'), 'utf8'))
+  strictEqual(leases['delivery:d1'].by, sid('b'))
+  strictEqual(leases['delivery:d1'].fence, 4, '接管应递增 fence')
+  const late = runHook(
+    GUARD,
+    ['budget'],
+    budgetPayload(proj, file, { session_id: 'sid-old' }),
+    pcEnv(dir),
+  )
+  ok(JSON.parse(late.stdout).hookSpecificOutput.additionalContext.includes('另一个会话写入'))
 })

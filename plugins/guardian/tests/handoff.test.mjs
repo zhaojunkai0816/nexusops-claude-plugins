@@ -12,7 +12,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const HANDOFF = new URL('../scripts/handoff.mjs', import.meta.url).pathname
@@ -76,6 +76,9 @@ function writeHandoff(root, name, overrides = {}) {
     '## Agents',
     'none',
     '',
+    '## Executions',
+    '- none',
+    '',
     '## Next move',
     'do it',
     '',
@@ -89,17 +92,22 @@ function writeHandoff(root, name, overrides = {}) {
 }
 
 function run(root, args, env = {}) {
+  const merged = {
+    ...process.env,
+    CLAUDE_PROJECT_DIR: root,
+    HANDOFF_AUTOSPAWN: '0',
+    HANDOFF_CLAUDE_BIN: '',
+    ...env,
+  }
+  // null / undefined 表示从子进程环境里删掉该键（用于验证插件默认值）
+  for (const [k, v] of Object.entries(merged)) {
+    if (v === null || v === undefined) delete merged[k]
+  }
   const r = spawnSync(process.execPath, [HANDOFF, ...args], {
     cwd: root,
     encoding: 'utf8',
     timeout: 15000,
-    env: {
-      ...process.env,
-      CLAUDE_PROJECT_DIR: root,
-      HANDOFF_AUTOSPAWN: '0',
-      HANDOFF_CLAUDE_BIN: '',
-      ...env,
-    },
+    env: merged,
   })
   return { code: r.status, stdout: r.stdout || '', stderr: r.stderr || '' }
 }
@@ -188,7 +196,7 @@ function stubClaude() {
       '{',
       '  printf "%s\\n" "$@"',
       '  echo "---ENV---"',
-      '  env | grep -E "CLAUDE_CODE_(CHILD_SESSION|FORCE_SESSION_PERSISTENCE|MESSAGING)" || true',
+      '  env | grep -E "CLAUDE_CODE_(CHILD_SESSION|FORCE_SESSION_PERSISTENCE|MESSAGING)|NEXUSOPS_HANDOFF" || true',
       '} > "$HANDOFF_STUB_OUT"',
       '',
     ].join('\n'),
@@ -206,6 +214,7 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
     CLAUDE_CODE_CHILD_SESSION: '1',
+    CLAUDE_CODE_SESSION_ID: 'sid-parent',
     HANDOFF_MAX_BUDGET_USD: '2',
   })
   strictEqual(r.code, 0, r.stderr)
@@ -221,9 +230,15 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
   ok(captured.includes('--max-budget-usd\n2'), captured)
   ok(captured.includes('CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1'), captured)
   ok(!captured.includes('CLAUDE_CODE_CHILD_SESSION=1'), '子会话标记应清理')
+  ok(captured.includes('NEXUSOPS_HANDOFF_PARENT_SESSION=sid-parent'), captured)
 
   const events = readFileSync(join(root, '.claude/logs/handoff/d1/events.jsonl'), 'utf8')
   ok(events.includes('"event":"spawn"'), events)
+  ok(events.includes('"parent":"sid-parent"'), events)
+  ok(events.includes('"child":"'), events)
+  const claim = readClaimFile(file)
+  strictEqual(claim.parent, 'sid-parent')
+  strictEqual(claim.source, 'spawn')
   const sessions = readdirSync(join(root, '.claude/logs/handoff/d1/sessions'))
   strictEqual(sessions.length, 1)
 })
@@ -267,4 +282,151 @@ test('status：按代际倒序列出', () => {
   strictEqual(lines.length, 2)
   ok(lines[0].includes('two'), r.stdout)
   ok(lines[1].includes('one'), r.stdout)
+})
+
+function writeClaim(file, by, at = new Date().toISOString(), extra = {}) {
+  const dir = join(dirname(file), '.claims')
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    join(dir, `${basename(file)}.json`),
+    JSON.stringify({
+      handoff: basename(file),
+      by,
+      at,
+      generation: '1',
+      source: 'session',
+      ...extra,
+    }),
+  )
+}
+
+function readClaimFile(file) {
+  return JSON.parse(readFileSync(join(dirname(file), '.claims', `${basename(file)}.json`), 'utf8'))
+}
+
+function setExecutions(file, line) {
+  writeFileSync(file, readFileSync(file, 'utf8').replace('- none', line))
+}
+
+test('validate：缺 Executions 节报错', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeFileSync(file, readFileSync(file, 'utf8').replace(/## Executions\n- none\n\n/, ''))
+  const r = run(root, ['validate', file])
+  strictEqual(r.code, 2)
+  ok(r.stderr.includes('Executions'), r.stderr)
+})
+
+test('validate：Executions 行格式错报错', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  setExecutions(file, '- e1 | pytest tests | running | none') // 缺 consumed|pending 字段
+  const r = run(root, ['validate', file])
+  strictEqual(r.code, 2)
+  ok(r.stderr.includes('Executions 行格式不对'), r.stderr)
+})
+
+test('validate：合法执行记录通过', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  setExecutions(file, '- e1 | pytest tests | done | .claude/reports/x.txt | pending')
+  const r = run(root, ['validate', file])
+  strictEqual(r.code, 0, r.stderr)
+})
+
+test('spawn：默认自动拉起且单代预算 5 美元', () => {
+  const { root, sha } = mkProject()
+  const { stub, out } = stubClaude()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const r = run(root, ['spawn', file], {
+    HANDOFF_AUTOSPAWN: null, // 删掉环境键，验证插件默认开启
+    HANDOFF_CLAUDE_BIN: stub,
+    HANDOFF_STUB_OUT: out,
+  })
+  strictEqual(r.code, 0, r.stderr)
+  ok(waitFor(out), 'stub 应被执行')
+  const captured = readFileSync(out, 'utf8')
+  ok(captured.includes('--max-budget-usd\n5'), captured)
+})
+
+test('spawn：被他会话认领时拒绝', () => {
+  const { root, sha } = mkProject()
+  const { stub, out } = stubClaude()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeClaim(file, 'sid-a')
+  const r = run(root, ['spawn', file], {
+    HANDOFF_AUTOSPAWN: '1',
+    HANDOFF_CLAUDE_BIN: stub,
+    HANDOFF_STUB_OUT: out,
+  })
+  strictEqual(r.code, 2)
+  ok(r.stderr.includes('认领'), r.stderr)
+  ok(!existsSync(out), '被认领时不应拉起子进程')
+})
+
+test('spawn：过期认领可接管', () => {
+  const { root, sha } = mkProject()
+  const { stub, out } = stubClaude()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeClaim(file, 'sid-old', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
+  const r = run(root, ['spawn', file], {
+    HANDOFF_AUTOSPAWN: '1',
+    HANDOFF_CLAUDE_BIN: stub,
+    HANDOFF_STUB_OUT: out,
+  })
+  strictEqual(r.code, 0, r.stderr)
+  strictEqual(readClaimFile(file).source, 'spawn')
+})
+
+test('spawn --force：接管已认领交接', () => {
+  const { root, sha } = mkProject()
+  const { stub, out } = stubClaude()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeClaim(file, 'sid-a')
+  const r = run(root, ['spawn', file, '--force'], {
+    HANDOFF_AUTOSPAWN: '1',
+    HANDOFF_CLAUDE_BIN: stub,
+    HANDOFF_STUB_OUT: out,
+  })
+  strictEqual(r.code, 0, r.stderr)
+  const claim = readClaimFile(file)
+  ok(claim.by !== 'sid-a', JSON.stringify(claim))
+  strictEqual(claim.source, 'spawn')
+})
+
+test('release：释放认领后可拉起', () => {
+  const { root, sha } = mkProject()
+  const { stub, out } = stubClaude()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeClaim(file, 'sid-a')
+  const rel = run(root, ['release', file])
+  strictEqual(rel.code, 0, rel.stderr)
+  ok(rel.stdout.includes('认领已释放'), rel.stdout)
+  const r = run(root, ['spawn', file], {
+    HANDOFF_AUTOSPAWN: '1',
+    HANDOFF_CLAUDE_BIN: stub,
+    HANDOFF_STUB_OUT: out,
+  })
+  strictEqual(r.code, 0, r.stderr)
+})
+
+test('status：展示认领与执行台账计数', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeClaim(file, 'sid-a')
+  setExecutions(file, '- e1 | cmd | done | /tmp/o.txt | pending')
+  const r = run(root, ['status', join(root, '.claude', 'specs', 't1')])
+  strictEqual(r.code, 0)
+  ok(r.stdout.includes('claim=sid-a@'), r.stdout)
+  ok(r.stdout.includes('done=1'), r.stdout)
+})
+
+test('lineage：输出原会话 → 交接 → 接手会话血缘', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeClaim(file, 'sid-b', new Date().toISOString(), { source: 'spawn', parent: 'sid-a' })
+  const r = run(root, ['lineage', join(root, '.claude', 'specs', 't1')])
+  strictEqual(r.code, 0)
+  ok(r.stdout.includes('s1 → handoff-261119000001-a.md → sid-b'), r.stdout)
+  ok(r.stdout.includes('由 sid-a 拉起'), r.stdout)
 })

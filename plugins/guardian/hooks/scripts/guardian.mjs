@@ -3,13 +3,15 @@
 //
 // 两个哨兵 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
 //   budget  (PreToolUse Edit|Write)   文件预算：项目根内 distinct 文件超 GUARDIAN_MAX_FILES → deny
-//                                     （确定性计数 B 档；GUARDIAN_BUDGET_MODE=remind 降提醒档）
+//                                     （确定性计数 B 档；GUARDIAN_BUDGET_MODE=remind 降提醒档）；
+//                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）
 //   postok  (PostToolUse Bash 成功)   同命令签名成功 → 清该签名失败计数（修好了就清零）
 //   failure (PostToolUseFailure Bash) 失败签名归一化 → 连败计数 ≥ GUARDIAN_LOOP_THRESHOLD → W 提醒
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）；记录最后指令
 //   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
-//                                     发现 active 交接文件 → 注入接手指路（留痕 handoff-resume）
+//                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
+//                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
 //   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，
 //                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
 //                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
@@ -51,6 +53,7 @@ import {
   rootDirOf,
   writeJsonAtomic,
 } from '../lib/hook-log.mjs'
+import { acquireLease, claimHandoff, pruneClaims, workspaceKey } from '../../scripts/ownership.mjs'
 
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const PRUNE_STATE_MS = 24 * 60 * 60 * 1000
@@ -91,6 +94,16 @@ const CONTEXT_MODE = (() => {
 })()
 const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 60)
 const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 70)
+// 交接认领 TTL（分钟）：认领过期后新会话可接管；同为 SessionStart 续租周期。
+const HANDOFF_CLAIM_TTL_MS = intEnv('HANDOFF_CLAIM_TTL', 1440) * 60 * 1000
+// 工作空间租约：他人持有时 remind（默认，放行 + 提醒）/ deny / off；TTL 内持有人续租。
+const LEASE_TTL_MS = intEnv('GUARDIAN_LEASE_TTL', 30) * 60 * 1000
+const LEASE_MODE = (() => {
+  const m = String(process.env.GUARDIAN_LEASE_MODE || 'remind')
+    .trim()
+    .toLowerCase()
+  return m === 'deny' || m === 'off' ? m : 'remind'
+})()
 // PreCompact 溢出让路线：上次已知水位 ≥ 此值的自动压缩视为溢出恢复型，直接放行（拦了会白丢一轮请求）
 const OVERFLOW_RELEASE_PCT = 95
 const CONTEXT_WINDOW_CFG =
@@ -568,6 +581,115 @@ function activeHandoff() {
 }
 
 /**
+ * 当前仍 active 的交接文件名集合（认领清理用）。
+ * @returns {Set<string>} active 交接文件名。
+ */
+function activeHandoffNames() {
+  const names = new Set()
+  try {
+    for (const name of readdirSync(handoffDir())) {
+      if (!/^handoff[\w.-]*\.md$/i.test(name)) continue
+      try {
+        const text = readFileSync(join(handoffDir(), name), 'utf8')
+        const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+        if (m && /^status:\s*active\s*$/m.test(m[1])) names.add(name)
+      } catch {
+        /* 损坏文件不算 active */
+      }
+    }
+  } catch {
+    /* 目录缺失 = 无 active */
+  }
+  return names
+}
+
+/**
+ * ISO 时间转 `YYYY-MM-DD HH:mm`（用户可见文本用，不依赖 locale）。
+ * @param {string} iso - ISO 时间串。
+ * @returns {string} 可读时间；无法解析时原样返回。
+ */
+function fmtStamp(iso) {
+  const s = String(iso || '')
+  return /^\d{4}-\d{2}-\d{2}T/.test(s) ? `${s.slice(0, 10)} ${s.slice(11, 16)}` : s || '未知时间'
+}
+
+/**
+ * 交接认领的接管命令（用户可直接粘贴）。
+ * @param {string} name - 交接文件名。
+ * @returns {string} 可直接执行的 release 命令。
+ */
+function handoffReleaseCmd(name) {
+  const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
+  const script = pluginRoot
+    ? join(pluginRoot, 'scripts', 'handoff.sh')
+    : 'plugins/guardian/scripts/handoff.sh'
+  return `bash "${script}" release .claude/handoff/${name}`
+}
+
+/**
+ * 工作空间租约闸门：他人持有时按 GUARDIAN_LEASE_MODE 提醒或拒绝。
+ * remind 档不在这里输出（避免 ctx 提前 exit 跳过预算计数），把文案交给调用方合并。
+ * @param {string} key - `delivery:<id>` / `spec:<id>`。
+ * @returns {{denied: boolean, note: string}} 是否拒绝写入与合并进提醒的文案。
+ */
+function leaseGate(key) {
+  if (LEASE_MODE === 'off') return { denied: false, note: '' }
+  let out
+  try {
+    out = acquireLease(stateDir(), key, { by: sid, ttlMs: LEASE_TTL_MS })
+  } catch {
+    return { denied: false, note: '' } // 租约存储不可用：fail-open，退回原有预算守卫
+  }
+  if (out.result !== 'conflict') {
+    logEvent(
+      root,
+      {
+        plugin: 'guardian',
+        hook: 'workspace-lease',
+        event: 'PreToolUse',
+        key,
+        action: `lease-${out.result}`,
+        fence: out.lease.fence,
+      },
+      payload,
+    )
+    return { denied: false, note: '' }
+  }
+  const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
+  const leaseScript = pluginRoot
+    ? join(pluginRoot, 'scripts', 'lease.sh')
+    : 'plugins/guardian/scripts/lease.sh'
+  const text =
+    `这个工作空间正由另一个会话写入（${out.lease.by}，最近写入 ${fmtStamp(out.lease.renewed)}）。\n` +
+    `同时改会互相覆盖：等对方收尾后再写；若那个会话已经结束，运行 \`bash "${leaseScript}" release ${key}\` 接管（租约 ${Math.round(LEASE_TTL_MS / 60000)} 分钟后自动过期）。`
+  logEvent(
+    root,
+    {
+      plugin: 'guardian',
+      hook: 'workspace-lease',
+      event: 'PreToolUse',
+      key,
+      action: 'lease-conflict',
+      fence: out.lease.fence,
+    },
+    payload,
+  )
+  if (LEASE_MODE === 'deny') {
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          permissionDecision: 'deny',
+          permissionDecisionReason: text,
+        },
+      }),
+    )
+    return { denied: true, note: '' }
+  }
+  return { denied: false, note: text }
+}
+
+/**
  * 官方 Stop 输入的 background_tasks 提取可读名字（结构未知时防御式跳过）。
  * @param {unknown} bt - payload.background_tasks（数组或缺失）。
  * @returns {string[]} 最多 5 个任务名。
@@ -786,12 +908,25 @@ try {
       process.exit(0)
     }
     if (scratch || !underRoot) process.exit(0)
+    // 交付/规格工作空间租约：他人持有且未过期时按 GUARDIAN_LEASE_MODE 提醒或拒绝
+    const leaseKey = workspaceKey(rel)
+    let leaseNote = ''
+    if (leaseKey) {
+      const gate = leaseGate(leaseKey)
+      if (gate.denied) process.exit(0)
+      leaseNote = gate.note
+    }
     const st = loadState()
     if (!st) process.exit(0)
     const conflict = recentConflict(rel)
-    const conflictText = conflict
-      ? `注意：${rel} 在 ${conflict.minutes} 分钟前被另一个会话改过；覆盖前先用 git diff 确认。`
-      : ''
+    const conflictText = [
+      conflict
+        ? `注意：${rel} 在 ${conflict.minutes} 分钟前被另一个会话改过；覆盖前先用 git diff 确认。`
+        : '',
+      leaseNote,
+    ]
+      .filter(Boolean)
+      .join('\n')
     addChangedFile(st, rel)
     if (!st.files.includes(rel)) st.files.push(rel)
     const count = st.files.length
@@ -959,7 +1094,8 @@ try {
       const prev = readCatchup()
       if (prev) sessionParts.push(formatCatchup(prev))
     }
-    // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕
+    // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕。
+    // 认领（消费确认）：首个会话持有认领；其他存活会话降级为一行提示；过期可接管。
     if (source !== 'clear') {
       const active = activeHandoff()
       if (active) {
@@ -967,23 +1103,66 @@ try {
         const from = active.meta.from || '?'
         const unit =
           active.meta.unit && active.meta.unit !== 'none' ? ` · 单元 ${active.meta.unit}` : ''
-        sessionParts.push(
-          `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）。\n` +
-            `接手第一步先读它的 What is ruled out 与 Do not，不重复已排除方向；完成后更新其 status（done/blocked）或写下一代交接。`,
-        )
-        logEvent(
-          root,
-          {
-            plugin: 'guardian',
-            hook: 'handoff-guard',
-            event: 'SessionStart',
-            file: mask(active.name, 120),
-            generation: gen,
-            action: 'handoff-resume',
-          },
-          payload,
-        )
+        const claim = sid
+          ? claimHandoff(handoffDir(), active.name, {
+              by: sid,
+              generation: active.meta.generation || '',
+              source: 'session',
+              parent: String(process.env.NEXUSOPS_HANDOFF_PARENT_SESSION || ''),
+              ttlMs: HANDOFF_CLAIM_TTL_MS,
+            })
+          : null
+        const handoffFrom = active.meta.from || ''
+        const parentSession = claim?.claim.parent || ''
+        if (claim?.result === 'other') {
+          sessionParts.push(
+            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}），但已被会话 ${claim.claim.by} 于 ${fmtStamp(claim.claim.at)} 认领。\n` +
+              `先确认那个会话是否还在推进；若它已经结束，运行 \`${handoffReleaseCmd(active.name)}\` 接管（或等待认领过期）。`,
+          )
+          logEvent(
+            root,
+            {
+              plugin: 'guardian',
+              hook: 'handoff-guard',
+              event: 'SessionStart',
+              file: mask(active.name, 120),
+              generation: gen,
+              handoffFrom,
+              claimedBy: mask(claim.claim.by, 60),
+              parentSession: parentSession ? mask(parentSession, 60) : '',
+              action: 'handoff-claimed-elsewhere',
+            },
+            payload,
+          )
+        } else {
+          const takeover =
+            claim?.result === 'takeover' ? '（上一个会话的认领已过期，本会话已接管）' : ''
+          const spawnedBy =
+            claim?.claim.source === 'spawn' && parentSession
+              ? `（由会话 ${parentSession} 拉起）`
+              : ''
+          sessionParts.push(
+            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）${spawnedBy}${takeover}。\n` +
+              `接手第一步先读它的 What is ruled out 与 Do not，不重复已排除方向；完成后更新其 status（done/blocked）或写下一代交接。`,
+          )
+          logEvent(
+            root,
+            {
+              plugin: 'guardian',
+              hook: 'handoff-guard',
+              event: 'SessionStart',
+              file: mask(active.name, 120),
+              generation: gen,
+              handoffFrom,
+              parentSession: parentSession ? mask(parentSession, 60) : '',
+              claim: claim?.result || 'unclaimed',
+              action: claim?.result === 'takeover' ? 'handoff-claim-takeover' : 'handoff-resume',
+            },
+            payload,
+          )
+        }
       }
+      pruneClaims(handoffDir(), activeHandoffNames())
     }
     if (sessionParts.length > 0) ctx('SessionStart', sessionParts.join('\n\n'))
     process.exit(0)
@@ -1093,6 +1272,8 @@ try {
           ? join(pluginRoot, 'references', 'handoff-template.md')
           : 'guardian:handoff-template'
         const script = pluginRoot ? join(pluginRoot, 'scripts', 'handoff.sh') : ''
+        // 默认自动拉起：项目设 HANDOFF_AUTOSPAWN=0 才降级为「把路径告诉用户」
+        const autospawn = String(process.env.HANDOFF_AUTOSPAWN || '1').trim() !== '0'
         const bg = backgroundTaskNames(payload.background_tasks)
         const bgLine =
           bg.length > 0
@@ -1103,7 +1284,9 @@ try {
           bgLine +
           `2) 在 .claude/handoff/ 写 handoff-<yymmddhhmmss>-<slug>.md（status: active），正文按 ${template} 各节全写（What is ruled out 与 Do not 必填）；\n` +
           (script
-            ? `3) 若 HANDOFF_AUTOSPAWN=1，执行 bash "${script}" spawn <交接文件> 拉起后继会话；否则把交接文件路径告诉用户。\n`
+            ? autospawn
+              ? `3) 写完先跑 bash "${script}" validate <交接文件>，通过后执行 bash "${script}" spawn <交接文件> 拉起后继会话（项目要关自动拉起设 HANDOFF_AUTOSPAWN=0）。\n`
+              : `3) 自动拉起已关闭（HANDOFF_AUTOSPAWN=0）：把交接文件路径告诉用户，由用户决定何时续接。\n`
             : `3) 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
           `当前步收尾后立即做交接，交接写完再结束本轮。`
       } else {

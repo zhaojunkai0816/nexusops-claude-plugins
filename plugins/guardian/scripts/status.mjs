@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// status.mjs —— /guardian:status 看板数据源（人工执行，不进 hook 链）。
+// status.mjs —— /guardian:status 看板数据源（用户手动调用，不挂在 hook 事件上）。
 //
 // 读 .claude/logs/hook/ 出汇总：最近失败签名 top、文件预算占用、hook 运行流水规模、异常留痕、开关状态。
 // 只读不写；日志缺失如实输出「暂无记录」；任何异常打错误信息并 exit 1（工具脚本如实报错，非 hook）。
 // 用法：node status.mjs（无参数；GUARDIAN_LOG_DIR 重定向与 hook 侧同链）。
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { readClaim, readLeases } from './ownership.mjs'
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
 const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
@@ -61,6 +62,22 @@ function fmt(ts) {
   return String(ts || '')
     .replace('T', ' ')
     .slice(0, 19)
+}
+
+/** 统计交接正文 Executions 节的执行状态（读取失败/缺失返回 null）。 */
+function countExecutions(text) {
+  const lines = String(text || '').split(/\r?\n/)
+  const start = lines.findIndex((l) => /^##\s+Executions\s*$/.test(l))
+  if (start < 0) return null
+  const c = { running: 0, done: 0, unknown: 0, total: 0 }
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^##\s+/.test(lines[i])) break
+    const m = lines[i].trim().match(/^-\s+\S+\s*\|\s*.+?\s*\|\s*(running|done|unknown)\s*\|/)
+    if (!m) continue
+    c[m[1]] += 1
+    c.total += 1
+  }
+  return c
 }
 
 try {
@@ -136,10 +153,18 @@ try {
     for (const f of readdirSync(handoffDir)) {
       if (!/^handoff[\w.-]*\.md$/i.test(f)) continue
       try {
-        const m = readFileSync(join(handoffDir, f), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
+        const text = readFileSync(join(handoffDir, f), 'utf8')
+        const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
         const pick = (k) =>
           m ? (m[1].match(new RegExp(`^${k}:\\s*(\\S+)\\s*$`, 'm')) || [])[1] || '?' : '?'
-        handoffFiles.push({ f, status: pick('status'), gen: pick('generation') })
+        handoffFiles.push({
+          f,
+          status: pick('status'),
+          gen: pick('generation'),
+          from: pick('from'),
+          claim: readClaim(handoffDir, f),
+          exec: countExecutions(text),
+        })
       } catch {
         /* 跳过损坏文件 */
       }
@@ -150,6 +175,8 @@ try {
   const actives = handoffFiles.filter((h) => h.status === 'active')
   const hardBlocks = events.filter((e) => e.action === 'handoff').length
   const resumes = events.filter((e) => e.action === 'handoff-resume').length
+  const claimedElsewhere = events.filter((e) => e.action === 'handoff-claimed-elsewhere').length
+  const takeovers = events.filter((e) => e.action === 'handoff-claim-takeover').length
   const compactBlocks = events.filter(
     (e) => e.hook === 'handoff-guard' && e.action === 'block',
   ).length
@@ -166,12 +193,46 @@ try {
   }
   out.push(
     `\n会话交接：${actives.length} 份待续接 / 共 ${handoffFiles.length} 份（${handoffDir}）；` +
-      `水位拦截 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
+      `水位拦截 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 已被他会话认领 ${claimedElsewhere} 次 · 过期接管 ${takeovers} 次 · ` +
+      `压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
   )
   for (const h of actives) {
+    const claimText = h.claim ? ` · 已由会话 ${h.claim.by} 认领` : ' · 未认领'
+    const execText =
+      h.exec && h.exec.total > 0
+        ? ` · 执行记录 ${h.exec.total} 条（running ${h.exec.running} / done ${h.exec.done} / unknown ${h.exec.unknown}）`
+        : ''
     out.push(
-      `  待续接：${h.f}（第 ${h.gen} 代）——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
+      `  待续接：${h.f}（第 ${h.gen} 代）${claimText}${execText}——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
     )
+  }
+
+  // 交接血缘：原会话 → 交接文件 → 接手会话（spawn 的标出拉起方）
+  const chain = handoffFiles
+    .filter((h) => h.claim)
+    .sort((a, b) => (Number(a.gen) || 0) - (Number(b.gen) || 0))
+  if (chain.length > 0) {
+    out.push('\n交接链（原会话 → 交接文件 → 接手会话）：')
+    for (const h of chain) {
+      const via =
+        h.claim.source === 'spawn' && h.claim.parent
+          ? `（由 ${h.claim.parent} 拉起）`
+          : `（${h.claim.source || 'session'}）`
+      out.push(`  第 ${h.gen} 代：${h.from || '?'} → ${h.f} → ${h.claim.by}${via}`)
+    }
+  }
+
+  // 交付/规格工作空间租约（他人持有时新会话写入会收到提醒或拒绝）
+  const leases = readLeases(join(dir, 'state'))
+  const leaseKeys = Object.keys(leases).sort()
+  if (leaseKeys.length > 0) {
+    out.push(`\n工作空间租约 ${leaseKeys.length} 个：`)
+    for (const key of leaseKeys.slice(0, 10)) {
+      const l = leases[key] || {}
+      out.push(
+        `  ${key} ← 会话 ${l.by || '?'}（最近写入 ${fmt(l.renewed || l.since)}，第 ${l.fence ?? 1} 代）`,
+      )
+    }
   }
 
   // 异常留痕明细（最近 5 条）
