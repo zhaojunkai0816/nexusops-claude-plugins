@@ -66,6 +66,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 已有定稿需规进技术/编码 → 技术链（本入口编排，语义同原 /agile-dev:dev）：
 
+### 前置与设计（步骤 1–4）
+
 1. 任务注册（`echo "ainmm-task-register start <specId> <需规 story 标题>"`，失败静默）。
    - **交付工作空间**：读 `../references/delivery-workspace.md`，按 specId/任务标识定位已有 `.claude/delivery/*/INTENT.md`；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（内容按状态文件表写），已有则复用，不重复建；确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）。过程文件永久保留，不删除。
    - **状态恢复**：已有交付目录时先读 `INTENT.status` 与 `PLAN/DESIGN/SUMMARY` 是否存在，判断进度（未开始 / 方案中 / 执行中 / 待收尾 / 已完成），开工简报用一行报「当前：<id> · <status> · 已有文件」，再继续；`status=done` 但缺 `SUMMARY.md` 时提示补收尾。
@@ -80,6 +82,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
 4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 按 `autotest:test-design` 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 按 skill 六节结构核无静默遗漏；**story spec 的每条结果锚点必须映射到证据断言与断言层，锚点无映射 → 不上编码**（上抛设计/需求侧补）；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
    - **UI 状态契约门**：UI story 同批要求 feature 的 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json` 已产并通过 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate`；契约缺失/失败不进编码。
+
+### 编码与评审（步骤 5–8）
+
 5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
@@ -87,6 +92,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `../references/design-craft.md` 过 P0 七条，并对照 feature 的 `ui-states.json` 逐状态/逐流转覆盖审计；P0 任一命中或缺契约状态即 FAIL，must-fix 0 才算 PASS。
    - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工；重设计先留基线，继承问题单独列。
 8. **过门即最小提交（主会话 git commit，不 push；提交信息带 `Task: <deliveryId>` trailer）**。
+
+### 部署与验收（步骤 9–11）
+
 9. devops-engineer（先确认）。
 10. qa-designer（验收模式，有 `test-design.md` 则对照设计 + Gate4；无则整体覆盖核对；有结果锚点时执行结果变异）：
     - 验收报告分报变异覆盖率与变异检出率：覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据。两个数不合并、不互相替代。

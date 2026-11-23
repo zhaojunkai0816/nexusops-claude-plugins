@@ -88,13 +88,19 @@ memory: project
    - 报告开头有 finding 计数（零 finding 写 nothing to fix）；同类问题按类合并；pre-existing 单列未混入返工清单
    - 风格偏好类只标 suggestion，未混入 critical/important
 
-**重审模式（收敛控制）**：主会话标明「重审」并附上轮问题清单时，只核两处——上轮问题点的修复验证 + 新增 diff；不重复报已报过的问题、不翻旧账（存量问题标 pre-existing 单列）；按类报的问题核「同类实例全量改了没」。同一段代码审改 **3 轮**仍 block → 停下如实报告「3 轮未收敛，建议重议方案」，不再烧轮次。
+### 重审模式（收敛控制）
+
+主会话标明「重审」并附上轮问题清单时，只核两处——上轮问题点的修复验证 + 新增 diff；不重复报已报过的问题、不翻旧账（存量问题标 pre-existing 单列）；按类报的问题核「同类实例全量改了没」。同一段代码审改 **3 轮**仍 block → 停下如实报告「3 轮未收敛，建议重议方案」，不再烧轮次。
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+### 返回时怎么说
 
-**报告开头先给计数**：「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
+结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+
+### 报告开头先给计数
+
+「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
 
 总体结论（approve / request_changes / block）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名。
 

@@ -68,6 +68,20 @@ nexusops:
         paths:
           - plugins/**/CHANGELOG.md
         reason: 历史提交含当时代归属表述，改写即篡改历史
+      # 目录 README 的 `## 索引` 是 nexusops-rules docs index 生成段（禁手改），
+      # 生成器只写扁平清单，清单条目数天然超过小节体量阈值
+      - rule: repo-prose-layout
+        paths:
+          - docs/decisions/README.md
+          - docs/hooks/README.md
+          - docs/topics/README.md
+        reason: 生成段扁平索引（docs index 管理，禁手改），小节体量启发式不适用
+      - rule: docs-prose-layout
+        paths:
+          - docs/decisions/README.md
+          - docs/hooks/README.md
+          - docs/topics/README.md
+        reason: 生成段扁平索引（docs index 管理，禁手改），小节体量启发式不适用
     repo_lint:
       # repo-uncertain-wording / repo-skill-bare-reference / repo-skill-reverse-reference 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
       allow:
@@ -122,6 +136,7 @@ nexusops:
           - deprecated
         plugins/java/skills/java-coding-style/references/java-pitfalls.md:
           - deprecated
+          - Deprecated
         plugins/java/skills/java-api-design/SKILL.md:
           - Deprecated
         plugins/mysql/skills/mysql-query/SKILL.md:
@@ -150,6 +165,8 @@ nexusops:
       skill_wiring_exempt:
         - [component-cli, component-cli-method]
         - [skills, skill-design]
+        # 事故响应/复盘方法论由用户直接调用、Claude 按任务自动加载，不属交付链装配面（ADR-20261123）
+        - [incident, incident-response]
 
   # ② 知识库 index / freshness（原 .claude/ainmm-knowledge.yaml，nexusops-rules ≥ 2.18.0 读取）
   ainmm:
