@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "performance",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "性能验证跨栈通用层：通用性能方法论（项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件",
   "author": {
     "name": "zhaojunkai"

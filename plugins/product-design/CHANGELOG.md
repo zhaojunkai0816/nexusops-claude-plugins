@@ -2,6 +2,15 @@
 
 `product-design` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.9.5 - 2026-11-23
+
+### 新增
+- 全量插件补全 CHANGELOG 并接线发版维护
+
+### 变更
+- 性能测试改为专项活动
+- 性能测试专项化同步升版
+
 ## 1.9.4 - 2026-11-20
 
 ### 新增
