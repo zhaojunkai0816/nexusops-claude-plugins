@@ -22,7 +22,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 ## 第 0 步：范围与上下文
 
 1. 解析 `$ARGUMENTS`（自由文本，不解析开关）：审查路径/模块、重点面、报告位置。范围说不清或存在多种合理范围 → AskUserQuestion 问一次；重点面默认全量攻击面，用户点名就聚焦；报告默认落 `.claude/reports/security/audit-<YYYYMMDD>/REPORT.md`，用户指定了别的位置再改。
-2. 读项目上下文：`AGENTS.md` / `MEMORY.md`、`REVIEW.md`（code owner 审查指引，存在则读）、依赖清单与 CI 配置。
+2. 读项目上下文：`AGENTS.md` / `MEMORY.md`、依赖清单与 CI 配置。
 3. 明确排除项：生成代码、vendor/node_modules、构建产物、测试夹具里的假凭据；不确定就问用户。
 4. 建工作区 `.claude/reports/security/audit-<YYYYMMDD>/` + `.claude/reports/.gitignore`（`*` + `!.gitignore`），报告含敏感发现，默认不入库。
 
