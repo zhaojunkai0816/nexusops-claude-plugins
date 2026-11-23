@@ -54,6 +54,13 @@
 - 部署预发：<按项目实际>
 - 环境预装与一键体检：见 `PREREQUISITES.md`（缺工具按文安装，不静默跳过）
 
+## 工作树隔离（未提交改动与本任务文件重叠时）
+
+- 开工前用 `git diff --cached --name-only`（暂存）+ `git diff --name-only`（未暂存已跟踪）取未提交文件，与本次计划改动的文件比对；未跟踪文件不算。无重叠照常在主工作区做。
+- 有重叠：从当前分支最新提交新建 git worktree，分支名 `wt/<slug>`（Claude Code 用 EnterWorktree，项目 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`；其他工具 `git worktree add <路径> -b wt/<slug> <当前分支>`），改动/验证/提交都在工作树分支；主工作区的未提交改动不 `git add`、不提交、不覆盖。
+- 收尾：工作树分支提交后确认工作树干净（有未提交/未跟踪残留停下清点，不 `--force` 硬删）→ `git worktree remove <路径>` 保留分支。能立即合回 <发起时所在分支> 就 `git merge --no-ff wt/<slug>`；被挡或稍后合 → 在 `.claude/todo/<当天日期>-merge-pending.md` 记一行（已存在则续写同一份，不另建；分支 / 目标分支 / 合并命令 / 日期），合并后删行、全部合完删除文件。
+- 开工先扫 `.claude/todo/*-merge-pending.md` 与 `git branch --list 'wt/*'`，有未合项先提醒用户处置；合并冲突停下报告，不擅自 stash、不覆盖未提交改动。
+
 ## 禁止事项（🚫 红线）
 
 > 只写本项目特有的红线；通用红线（commit / 协作 / workflow）不在此重复。
@@ -79,6 +86,8 @@
 - 可部署：通过 <CLI 工具名> 提交发布
 - 可端到端验证：<协议桥/网关入口，若有>
 ```
+
+> **工作树隔离段**：git 项目保留；非 git 项目整段删除。`<发起时所在分支>` 按 `git branch --show-current` 填实（如 dev/main），不臆造。
 
 > **目录段形态说明**：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。
 
