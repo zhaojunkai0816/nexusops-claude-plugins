@@ -102,3 +102,23 @@ test('留痕：plugin=agile-dev、干净提交记 pass；GUARDIAN_LOG=off 不落
   })
   ok(!existsSync(join(off, 'sessions')))
 })
+
+test('复合提交（add 与 commit 同车）：--source 被旧 CLI 拒识时回退暂存面重试，红线仍拦', () => {
+  const r = runHook(ADAPTER, [], payload('git add src/a.ts && git commit -m "feat: x"'), {
+    ...BIN,
+    STUB_RULES: 'reject-source',
+    STUB_RULE_ID: 'C13',
+  })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
+  ok(out.hookSpecificOutput.permissionDecisionReason.includes('C13'))
+})
+test('普通 commit 不带 --source：reject-source 模式下直接命中（无多余重试）', () => {
+  const r = runHook(ADAPTER, [], payload('git commit -m "feat: x"'), {
+    ...BIN,
+    STUB_RULES: 'reject-source',
+    STUB_RULE_ID: 'C13',
+  })
+  strictEqual(JSON.parse(r.stdout).hookSpecificOutput.permissionDecision, 'deny')
+})

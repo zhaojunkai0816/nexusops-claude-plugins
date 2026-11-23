@@ -7,7 +7,9 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-rules-size         .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
   repo-skill-agent-pointer  skills 内「归 <插件>:<agent>」边界指路——应指 skill/插件名，不指具体 agent（反模式一/八）
   repo-hooks-assembly     hooks.json 装配硬约束：内层 hook 必带 shell=bash、onFailure=continue、
-                          双引号 "${CLAUDE_PLUGIN_ROOT}"（Windows 兼容 + 失败静默 红线）
+                          双引号 "${CLAUDE_PLUGIN_ROOT}"（Windows 兼容 + 失败静默 红线）；
+                          工具事件 matcher 只写 Bash 缺 PowerShell 覆盖即红（无 Git Bash 的
+                          Windows 不注册 Bash 工具，只写 Bash 永不触发——门禁静默失效形态）
   repo-upstream-manifest  upstream.json 必备字段完备（收录同步依赖；LICENSE 随上游有无决定 copy_extra，
                           以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
   repo-source-attribution  插件文案禁「提炼自」来源归属句（反模式十二）
@@ -1049,7 +1051,7 @@ def check_r18_component_reference_target(plugins):
 
 
 def check_r5_hooks(plugins):
-    """repo-hooks-assembly：hooks.json 装配（shell=bash / onFailure=continue / ${CLAUDE_PLUGIN_ROOT} 双引号）。"""
+    """repo-hooks-assembly：hooks.json 装配（shell=bash / onFailure=continue / 引号 / PowerShell 覆盖）。"""
     for plugin in plugins:
         path = os.path.join(PLUGINS, plugin, "hooks", "hooks.json")
         if not os.path.isfile(path):
@@ -1059,7 +1061,14 @@ def check_r5_hooks(plugins):
         except json.JSONDecodeError as exc:
             problems.append(("repo-hooks-assembly", f"[{plugin}] hooks.json 不是合法 JSON：{exc}"))
             continue
-        for event, entries in (data.get("hooks") or {}).items():
+        hooks_section = data.get("hooks") or {}
+        has_powershell_matcher = any(
+            "PowerShell" in str((entry or {}).get("matcher", ""))
+            for entries in hooks_section.values()
+            if isinstance(entries, list)
+            for entry in entries
+        )
+        for event, entries in hooks_section.items():
             if not isinstance(entries, list):
                 continue
             for entry in entries:
@@ -1087,6 +1096,20 @@ def check_r5_hooks(plugins):
                                 "repo-hooks-assembly",
                                 f"[{plugin}] {event} hook 命令未用双引号包裹 "
                                 "${{CLAUDE_PLUGIN_ROOT}}（禁写死绝对路径）",
+                            )
+                        )
+                    # 无 Git Bash 的 Windows 不注册 Bash 工具、PowerShell 是主 shell：
+                    # 只写 Bash 的工具事件 matcher 在那类机器永不触发（门禁静默失效形态）
+                    if (
+                        event in ("PreToolUse", "PostToolUse", "PostToolUseFailure")
+                        and str((entry or {}).get("matcher", "")) == "Bash"
+                        and not has_powershell_matcher
+                    ):
+                        problems.append(
+                            (
+                                "repo-hooks-assembly",
+                                f"[{plugin}] {event} matcher 只写 Bash 缺 PowerShell 覆盖"
+                                "（无 Git Bash 的 Windows 永不触发；写 Bash|PowerShell 或补 PowerShell 组）",
                             )
                         )
 

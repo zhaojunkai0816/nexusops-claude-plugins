@@ -89,6 +89,8 @@ const CONTEXT_MODE = (() => {
 })()
 const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 60)
 const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 70)
+// PreCompact 溢出让路线：上次已知水位 ≥ 此值的自动压缩视为溢出恢复型，直接放行（拦了会白丢一轮请求）
+const OVERFLOW_RELEASE_PCT = 95
 const CONTEXT_WINDOW_CFG =
   intEnv('GUARDIAN_CONTEXT_WINDOW', 0) || intEnv('CLAUDE_CODE_MAX_CONTEXT_TOKENS', 0)
 const AUTO_COMPACT_WINDOW = intEnv('CLAUDE_CODE_AUTO_COMPACT_WINDOW', 0)
@@ -873,6 +875,21 @@ try {
     if (activeHandoff()) process.exit(0) // 已有 active 交接，放行压缩
     const st = loadState()
     if (st?.ctx?.compactBlocked) process.exit(0) // 本压缩窗口已拦过一代，放行（防反复拦截）
+    // 溢出恢复让路：官方语义里为「从上下文超限错误恢复」触发的压缩被 block 会让底层错误显现、
+    // 当前请求直接失败。水位 ≥ 95% 的压缩几乎必然是恢复型，拦了只白丢一轮请求——直接放行。
+    if ((st?.ctx?.pct ?? 0) >= OVERFLOW_RELEASE_PCT) {
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'handoff-guard',
+          event: 'PreCompact',
+          action: 'release-overflow',
+        },
+        payload,
+      )
+      process.exit(0)
+    }
     if (st) {
       st.ctx = { pct: 0, warned: false, handoff: false, ...(st.ctx || {}), compactBlocked: true }
       saveState(st)

@@ -4,6 +4,12 @@
 
 本插件由 java-coding、junit 演进而来，早期版本段包含其时期记录。
 
+## 1.32.1 - 2026-11-23
+
+### 修复
+- skill 基线对齐 Boot 4/Jackson 3——历史写法下沉 reference - redis-cache：Value 序列化器换代 GenericJacksonJsonRedisSerializer（Spring Data Redis 4.x / Jackson 3，构造器签名核对过 4.1.0 javadoc），模板改 JsonMapper.builder() 风格，RCE 口径（NON_FINAL + 白名单）不变；java.time/Optional 内建免注册模块 - 新增 redis-cache-legacy.md：Boot 3 / Jackson 2 存量写法对照（双代差异表 + 旧模板段 + 升级迁移点），SKILL.md 主内容只留基线决断式答案、末行指路 - ddd-code-style：外部调用反例 RestTemplate 换 RestClient；java-autoconfigure：禁用定制器改基线名 JsonMapperBuilderCustomizer - java-pitfalls：Jackson 条目补定制器换代对照与 Redis 双代指针；新增「HTTP 客户端换代」条目（RestTemplate 全家 7.1 弃用 → RestClient / RestTestClient） - repo-lint 全绿；新 WARN repo-tombstone 命中为外部世界弃用知识，按规则保留
+- 官方 hooks 规范对齐审计修复——门禁竞态 / Windows 覆盖 / 报告截断 / 压缩让路
+
 ## 1.32.0 - 2026-11-23
 
 ### 新增

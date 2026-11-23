@@ -36,7 +36,7 @@ function cwdOf() {
   )
 }
 
-/** 调 CLI：ok=false 表示基础设施异常。 */
+/** 调 CLI：ok=false 表示基础设施异常。`--source` 为旧版 CLI 不识别时回退缺省扫描面重试一次。 */
 function callCli(args, cwd) {
   const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-rules'
   const result = spawnSync(bin, args, { cwd, encoding: 'utf8', timeout: 20000 })
@@ -49,8 +49,28 @@ function callCli(args, cwd) {
   try {
     return { ok: true, findings: JSON.parse(result.stdout || '[]') }
   } catch {
-    return { ok: false, reason: 'CLI 输出非 JSON' }
+    return {
+      ok: false,
+      reason: `CLI 输出非 JSON：${(result.stderr || '').split('\n')[0] || '（stderr 空）'}`,
+    }
   }
+}
+
+/** 带扫描面回退的调用：--source 不被旧版 CLI 识别（非 0/1 退出）时去掉该旗标重试一次，退回暂存扫描面（改造前行为）。 */
+function callCliWithSource(args, cwd, worktree) {
+  const withSource = worktree ? [...args, '--source', 'worktree'] : args
+  const result = callCli(withSource, cwd)
+  if (result.ok || !worktree) {
+    return result
+  }
+  const retry = callCli(args, cwd)
+  if (retry.ok) {
+    log('fallback', {
+      cmd: mask(args.join(' '), 120),
+      reason: 'CLI 不识别 --source，回退暂存扫描面',
+    })
+  }
+  return retry
 }
 
 /** PreToolUse deny（两宿主协议同形）。 */
@@ -88,6 +108,30 @@ function extractMessage(command) {
   return parts.join('\n\n')
 }
 
+/**
+ * 扫描面判定：复合提交（add 与 commit 同车 / commit 带 -a / -A / --all）时，
+ * 提交内容在门禁触发时尚未进暂存区——暂存扫描面会放空，须切工作区扫描面
+ * （CLI ≥ 8.2 的 `commit --source worktree`；旧版 CLI 由 callCli 回退兜底）。
+ *
+ * 误报方向是保守的：把「只改消息文案里恰含 -A」当成复合提交只是多扫工作区，
+ * 不会漏扫；-m 本身（无 a/A）不命中。
+ * @param {string} command - Bash 命令原文。
+ * @returns {boolean} 是否需工作区扫描面。
+ */
+function needsWorktreeScan(command) {
+  if (/\bgit\s+(?:-\S+\s+)*add\b/.test(command)) {
+    return true
+  }
+  // 逐段判 commit 旗标（不跨 ; && ||，避免把提交信息里的字样当旗标）
+  return command.split(/\n|&&|\|\||;|&/).some((segment) => {
+    const commitAt = /\bgit\s+(?:-\S+\s+)*commit\b/.exec(segment)
+    if (!commitAt) {
+      return false
+    }
+    return /\s-(?:a|A)(?:m)?\b|--all\b/.test(segment.slice(commitAt.index))
+  })
+}
+
 const input = payload.tool_input || {}
 const command = typeof input.command === 'string' ? input.command : ''
 if (!command) {
@@ -103,6 +147,7 @@ const scope = hasCommit && hasPush ? 'commit+push' : hasPush ? 'push' : 'commit'
 const cwd = cwdOf()
 
 /** 本次要跑的 CLI 调用（push 追加受保护分支策略；两类检查独立成域）。 */
+const worktree = needsWorktreeScan(command)
 const calls = []
 if (hasCommit) {
   const commitArgs = ['commit', '--format', 'json', '--only', 'security-credential-']
@@ -110,16 +155,21 @@ if (hasCommit) {
   if (message !== '') {
     commitArgs.push('--text', message)
   }
-  calls.push(commitArgs)
+  calls.push({ args: commitArgs, sourceSwitchable: true })
 }
 if (hasPush) {
-  calls.push(['commit', '--push', '--format', 'json', '--only', 'security-credential-'])
-  calls.push(['push', '--command', command, '--format', 'json'])
+  calls.push({
+    args: ['commit', '--push', '--format', 'json', '--only', 'security-credential-'],
+    sourceSwitchable: false,
+  })
+  calls.push({ args: ['push', '--command', command, '--format', 'json'], sourceSwitchable: false })
 }
 
 const allFindings = []
-for (const cliArgs of calls) {
-  const result = callCli(cliArgs, cwd)
+for (const call of calls) {
+  const result = call.sourceSwitchable
+    ? callCliWithSource(call.args, cwd, worktree)
+    : callCli(call.args, cwd)
   if (result.ok) {
     allFindings.push(...result.findings)
     continue

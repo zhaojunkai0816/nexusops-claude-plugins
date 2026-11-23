@@ -31,10 +31,14 @@ for cand in node node.exe; do
     break
   fi
 done
+# cli_ok 要求二进制能真跑起来（--version 探测）：存在但损坏的安装同样按缺失提示装机
 cli_ok=0
-if command -v "$bin" >/dev/null 2>&1 || command -v "${bin}.cmd" >/dev/null 2>&1; then
-  cli_ok=1
-fi
+for cli_cand in "$bin" "${bin}.cmd"; do
+  if command -v "$cli_cand" >/dev/null 2>&1 && "$cli_cand" --version >/dev/null 2>&1; then
+    cli_ok=1
+    break
+  fi
+done
 if [ "$cli_ok" = 1 ] && [ "$node_ok" = 1 ]; then
   if [ -n "${HOME:-}" ]; then
     mkdir -p "${HOME}/.nexusops/state" 2>/dev/null || true
@@ -47,6 +51,9 @@ if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
 if [ "$node_ok" = 0 ]; then
   if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
 fi
-msg="提交规范检查未启用：本机缺少 ${missing}，本次会话会跳过提交规范与 AI 署名检查。安装：npm install -g nexusops-rules-cli（需 Node 24+），装完自动恢复；详见 PREREQUISITES.md。"
-printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg"
+msg="提交规范检查未启用：本机缺少或无法运行 ${missing}，本次会话会跳过提交规范与 AI 署名检查。安装：npm install -g nexusops-rules-cli（需 Node 24+），装完自动恢复；详见 PREREQUISITES.md。"
+# JSON 转义再拼接：文案未来含引号/反斜杠也不会产出非法 JSON（非法 JSON 会在会话起点弹 hook error）
+esc=${msg//\\/\\\\}
+esc=${esc//\"/\\\"}
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$esc"
 exit 0

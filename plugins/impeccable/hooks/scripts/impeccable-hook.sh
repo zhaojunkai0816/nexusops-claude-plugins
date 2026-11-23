@@ -41,5 +41,13 @@ fi
 # 引擎未缓存：静默跳过，等用户手动跑一次 skill 预热；绝不在 hook 里下载。
 [[ -n "$bin" ]] || exit 0
 
-IMPECCABLE_HOOK_HARNESS=vscode "$bin" hook 2>/dev/null || true
+out="$(IMPECCABLE_HOOK_HARNESS=vscode "$bin" hook 2>/dev/null || true)"
+# 只透传上下文注入形态的输出；JSON 含顶层 decision / continue 字段的丢弃——
+# vendored 引擎的 hook 输出契约未收录成文，Stop 事件上若引擎吐 decision:block 会让
+# Claude 空转续轮（官方 8 次上限兜底），宁丢一条设计提示也不放行一个停止环。
+case "$out" in
+  *'"decision"'*|*'"continue"'*) ;;
+  '') ;;
+  *) printf '%s\n' "$out" ;;
+esac
 exit 0

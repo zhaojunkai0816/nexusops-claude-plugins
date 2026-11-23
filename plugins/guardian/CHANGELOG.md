@@ -2,10 +2,16 @@
 
 `guardian` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
-## 未发布
+## 1.3.1 - 2026-11-23
+
+### 修复
+- 官方 hooks 规范对齐审计修复——门禁竞态 / Windows 覆盖 / 报告截断 / 压缩让路
+
+## 1.3.0 - 2026-11-23
 
 ### 新增
 - 全量插件补全 CHANGELOG 并接线发版维护
+- 会话自交接归位与硬门强化
 
 ## 1.2.2 - 2026-11-20
 

@@ -119,3 +119,12 @@ test('stop 红线：decision block JSON', () => {
   strictEqual(r.code, 0)
   strictEqual(JSON.parse(r.stdout).decision, 'block')
 })
+
+test('post 报告截断：25 条命中只列前 20 条 + 余量指引（官方 10k 字符上限防降级）', () => {
+  const r = runHook(ADAPTER, ['post'], payload('tests/x_test.py'), { ...BIN, STUB_RULES: 'many' })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout)
+  const ctx = out.hookSpecificOutput.additionalContext
+  ok(ctx.includes('其余 5 条略'), ctx)
+  ok(!ctx.includes('File25'), ctx)
+})

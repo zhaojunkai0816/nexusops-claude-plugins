@@ -58,7 +58,6 @@
         "hooks": [
           {
             "type": "command",
-            "async": true,
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
             "timeout": 2,
             "shell": "bash",

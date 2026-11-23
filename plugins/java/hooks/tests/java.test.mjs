@@ -165,3 +165,12 @@ test('观测留痕：决策点写会话流水（GUARDIAN_LOG=off 可关）', () 
   })
   ok(!existsSync(join(offDir, 'sessions')), 'off 模式不应写流水')
 })
+
+test('post 报告截断：25 条命中只列前 20 条 + 余量指引（官方 10k 字符上限防降级）', () => {
+  const r = runHook(ADAPTER, ['post'], payload('src/A.java'), { ...BIN, STUB_RULES: 'many' })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout)
+  const ctx = out.hookSpecificOutput.additionalContext
+  ok(ctx.includes('其余 5 条略'), ctx)
+  ok(!ctx.includes('File25'), ctx)
+})

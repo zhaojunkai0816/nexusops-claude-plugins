@@ -12,9 +12,9 @@
 - command 用 `${CLAUDE_PLUGIN_ROOT}` 可移植路径，**禁**写死绝对路径。
 - **Windows 兼容（硬约束）**：
   - hooks.json 引脚本用 shell 形式（`bash "${CLAUDE_PLUGIN_ROOT}/…"` 双引号包路径，加 `"shell": "bash"` + `"onFailure": "continue"`）。
+  - 工具事件（PreToolUse / PostToolUse / PostToolUseFailure）matcher 覆盖 Bash 命令的必须带 PowerShell——无 Git Bash 的 Windows 不注册 Bash 工具、只写 `Bash` 永不触发（`repo-hooks-assembly` 机检）；`if` 按工具限定，Bash/PowerShell 拆两组各写各的（防 ZCode 忽略 `if` 时双 handler 重复触发）。
   - 脚本内 bash/python 解释器走解析链（`command -v python3 || python || py` 后逐个 `--version` 探测——WindowsApps 的 `python3.exe` 商店 stub 会让 `command -v` 误命中），**禁**硬编码单名。
-  - stdin JSON 的路径反斜杠归一正斜杠再用。
-  - mod（TS）侧解释器同链探测、不判平台（无 process 全局）。
+  - stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。
   - why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
 - **跨工具（ZCode 兼容，硬约束）**：
   - hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop` / `PreToolUse`（门禁） / `PostToolUseFailure` / `UserPromptSubmit`（后两个 ADR-20261117 起纳入，vendored 双文档证实同名同形；ZCode 另有 PermissionRequest；deny 用 `permissionDecision` JSON，两边协议同形）。

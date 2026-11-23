@@ -115,9 +115,18 @@ function counts(findings) {
   return { red, warn: findings.length - red, ids: [...new Set(findings.map((f) => f.ruleId))] }
 }
 
-/** 命中清单文本（file:line: [规则 ID] 提示）。 */
+/** 报告截断条数：官方 additionalContext 10k 字符上限，超出会被落文件 + 2000 字预览替代，Claude 读不到全量。 */
+const REPORT_MAX = 20
+
+/** 命中清单文本（file:line: [规则 ID] 提示）；超 REPORT_MAX 条截断并给全量查看指引。 */
 function reportLines(findings) {
-  return findings.map((f) => `${f.file}:${f.line}: [${f.ruleId}] ${f.message}`).join('\n')
+  const shown = findings.slice(0, REPORT_MAX)
+  const lines = shown.map((f) => `${f.file}:${f.line}: [${f.ruleId}] ${f.message}`)
+  const rest = findings.length - shown.length
+  if (rest > 0) {
+    lines.push(`（其余 ${rest} 条略，跑 nexusops-rules lint --stack ${STACK} 看全量）`)
+  }
+  return lines.join('\n')
 }
 
 /** PostToolUse 基础设施异常出口：open 静默；strict 按宿主语义拦截。 */
