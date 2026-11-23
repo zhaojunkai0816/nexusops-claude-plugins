@@ -68,3 +68,4 @@ MEMORY.md
 
 .zcode/agent-memory/
 .claude/eval/
+scripts/.claude/logs/
