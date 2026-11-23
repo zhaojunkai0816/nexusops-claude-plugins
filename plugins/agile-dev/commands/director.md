@@ -74,11 +74,12 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
 4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
+   - **UI 状态契约门**：UI story 同批要求 feature 的 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json` 已产并通过 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate`；契约缺失/失败不进编码。
 5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
-   - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `../references/design-craft.md` 过 P0 七条，P0 任一命中即 FAIL，must-fix 0 才算 PASS。
+   - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `../references/design-craft.md` 过 P0 七条，并对照 feature 的 `ui-states.json` 逐状态/逐流转覆盖审计；P0 任一命中或缺契约状态即 FAIL，must-fix 0 才算 PASS。
    - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工；重设计先留基线，继承问题单独列。
 8. **过门即最小提交（主会话 git commit，不 push；提交信息带 `Task: <deliveryId>` trailer）**。
 9. devops-engineer（先确认）。

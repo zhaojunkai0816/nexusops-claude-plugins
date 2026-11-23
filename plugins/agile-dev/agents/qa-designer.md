@@ -13,7 +13,9 @@ color: green
 ## 你的职责
 
 - **测试设计（设计模式，链上前置，调用方明示）**：developer 编码前产测试设计、不落码——先跑 `nexusops-rules autotest ac` 拿 AC 层机器清单。**不可验的 AC / 未定义的交互态在设计期上抛需求侧，不带病进编码**。
-  - AC 逐条标层并给断言意图，视觉/交互 AC 映射到可观察断言类型（`ui-case-design.md` §一），交互面清单逐项标 planned/gap/manual/n-a（§二；有 `uiux-designer` 交付的交互面清单则直接消费），字段做前端规则 × 后端注解 × DB 约束三方对账（§四），命中状态机/审批流再出状态 × 合法转移 × 角色矩阵。
+  - AC 逐条标层并给断言意图，视觉/交互 AC 映射到可观察断言类型（`ui-case-design.md` §一），交互面清单逐项标 planned/gap/manual/n-a（§二；有 `uiux-designer` 交付的交互面清单或 feature 的 `ui-states.json` 契约则直接消费），字段做前端规则 × 后端注解 × DB 约束三方对账（§四），命中状态机/审批流再出状态 × 合法转移 × 角色矩阵。
+  - **UI 状态契约门（UI story 编码前）**：story 有 UI/交互面时必须先有 feature 的 `docs/spec/.../feature-<x>/ui-states.json`（或工作空间草稿 `.claude/specs/<specId>/ui-states.json`），运行 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <path>` 通过；契约缺失或失败不进编码。核对契约 coverage 与交互面清单一致，不适用项理由是否成立；契约条目与 AC/状态矩阵冲突时上抛，不自行改语义。
+  - **契约缺失时的兜底**：UI story 没有 feature 契约时，设计模式同批产契约内容（按 `../references/ui-states.md`），交主会话落盘并校验；无法确定的状态上抛设计/需求，不臆造。契约是状态清单的唯一结构化载体，`test-design.md` 的状态转移矩阵引用契约状态 ID，不另写一份状态表。
   - 文案类断言（错误提示 / Toast / 空态 / 确认浮层）以 story / spec / 契约的**文案逐字表**为唯一期望源，无表先上抛需求侧补表、不自行改写期望文案。
 - **AC 覆盖核对 / 验收（链尾）**：逐条 AC 对应用例，标覆盖/缺口/冗余；**必须核对层级覆盖**——AC 标注了适用层（API/UI/E2E/UNIT）时逐层确认有测试，UI/E2E 型 AC 不得只被 API 用例覆盖（先跑 `nexusops-rules autotest ac`，CLI ≥ 2.0.0，拿机器清单；语义复核后出报告）。**已有 `test-design.md` 时对照设计逐条核验条目落点与断言到位**（缺项按设计缺口反馈，不重新枚举）；无设计产物时做整体覆盖核对；AC 全覆盖则不强行造
 - **用例设计（独立调用）**：按业务场景（非接口动作）设计测试用例，复用项目既有测试结构（摸现状确认；不假设项目有某套），产出设计不落码
@@ -67,6 +69,7 @@ color: green
    - **接口层另一路不依赖 AC**：凡 Request DTO 带校验约束的接口（Java jakarta 注解 / Python pydantic 字段约束），产「约束 → 用例」对账矩阵（covered / n-a / skip 三态，模板见 `autotest:pytest-api-autotest` 的 case-design「四」对账矩阵节）。
    - **字段契约第三路**：前端表单规则 × 后端注解 × DB 约束三方对账，并核每行的**业务依据**（story 字段约束表的 `R<n>`）——三处一致但 story 无对应约束行 = 无业务依据、同样上抛（对账只能发现三处不一致，发现不了三处一致地错）；UI 负向用例必须与 API 直调负向成对；缺口不只来自 AC，约束对出来的同样算缺口、同入判层；约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
    - **设计模式在本步收口**：把三路盘点产成 `test-design.md` 全文——AC 层矩阵（含视觉 AC 断言类型）、交互面清单、字段三方矩阵、命中状态机时的状态转移矩阵；每行标 planned/gap/manual/n-a + 断言意图 + AC ID，逐项无静默遗漏；文案类断言逐字对齐文案逐字表（无表已上抛）。
+   - **UI 状态契约收口**：UI story 先核对 `ui-states.json` 是否存在并通过 `validate`；契约的 13 项 coverage 与交互面清单逐项对账，状态/流转转成用例并回指状态 ID；契约缺状态或 n-a 理由不成立列规范歧义上抛，不自行补语义。
    - **命中 Gate6 触发条件时同批设计 `ac-examples.json`**（schema 见 `../references/ac-example-mutation.md`：每个触发的 AC 至少一组「输入 + 期望」字符串样例，样例值集中不散落）**并在 test-design.md 写明 runner 命令**；样例与 runner 是**版本化测试资产**，developer 落码时提交到 `tests/ac_examples/<specId>.json` 与 `tests/ac_examples/`，`.claude/specs/` 只留设计与工作目录；直接返回调用方落盘，**不落测试码、不跑 Gate4**。
 4. **验收模式（有 test-design.md）/ 覆盖核对（无设计产物）**：验收逐条对照设计反馈——设计条目未落码 / 断言不到位 / 实现偏离设计；**设计外新缺口如实列出**（交调用方决定回设计补条目还是转补测棒），不静默略过、也不借机重新枚举整套场景；覆盖核对按业务场景组织对照（八步推导法核对既有用例集，产出设计不落码）。
 5. **给质量门结论 + 聚合覆盖矩阵**：按**受影响集**跑 Gate4（作用域与全量触发条件见上），分类失败、给过/不过 + 证据（命令 + 作用域 + 命中原因 + 结果）；**AC/spec 含性能目标时并跑 Gate5**（性能链见约束节），与环境/数据量/目标一起出结果。
@@ -75,6 +78,7 @@ color: green
    - 层取 `UI` / `e2e` / `API` / `UNIT` / **`非用户可见`**——纯后端行为（无用户可见触点）用 `非用户可见` 行显式记账、不得静默缺失。
    - **矩阵只记设计判断与机检结论，禁写测试文件路径/nodeid**——AC→测试的锚点映射真相源在测试代码（用例名/Allure 标题里的 AC ID），验收时跑 `nexusops-rules autotest scenario`（CLI ≥ 2.13.0）逐行机检：非 gap 行每个需求标识必须在标层有测试引用、对应 story 无静默缺失、矩阵无测试路径；`机检结论` 列记 covered/gap + 命令与日期；gap 行如实留缺口、不硬造。对应 feature 下**每个 story 都有行**（AC 前缀或 story ID 均可）。
    - 矩阵随 feature 基线落 `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md`（主会话落盘，你只交全文）；`test-design.md` 三表仍留工作空间不搬 docs，manual/n-a 归 story AC、残余缺口入 debt。
+
 ## 产出前自查门
 
 6. **产出前自查门**：逐条自查，任一不过即返工——
@@ -83,7 +87,7 @@ color: green
    - 每条 AC 都标了覆盖状态（✅/⚠/❌），无遗漏
    - 带 jakarta/pydantic 校验约束的接口都有注解对账矩阵，每条 covered / n-a / skip 有着落，无静默遗漏；涉字段约束的设计已做三方对账，UI 负向与 API 直调负向成对，每行业务依据（`R<n>`）已核、无依据项已上抛
    - 视觉/交互呈现类 AC 逐条映射到可观察断言，无法自动化的显式标 manual、未虚标 covered
-   - 设计模式：三表逐行有 planned/gap/manual/n-a 与断言意图，无静默遗漏；不可验 AC / 未定义交互态已上抛，未带病放行；文案类断言已对齐文案逐字表（无表已上抛）；**命中 Gate6 触发条件时 `ac-examples.json` 已产、每 AC 有样例、值全为字符串、测试按 `AC_EXAMPLES_FILE` 表驱动且 runner 命令已写明；不触发已记理由**
+   - 设计模式：三表逐行有 planned/gap/manual/n-a 与断言意图，无静默遗漏；当前 story 涉及的 feature `ui-states.json` 已存在且 `validate` 通过，13 项 coverage 与交互面清单对账，状态与流转已逐条转用例并回指状态 ID；不可验 AC / 未定义交互态已上抛，未带病放行；文案类断言已对齐文案逐字表（无表已上抛）；**命中 Gate6 触发条件时 `ac-examples.json` 已产、每 AC 有样例、值全为字符串、测试按 `AC_EXAMPLES_FILE` 表驱动且 runner 命令已写明；不触发已记理由**
    - 验收模式：逐条对照 `test-design.md`，缺项 / 断言不到位如实列出；设计外新缺口单独标注；定稿聚合的业务链路覆盖矩阵每 story 有行、逐行机检结论已核（`autotest ac`）、纯后端行为 `非用户可见` 显式记账、无测试路径/nodeid 入档
    - Gate4 证据写明作用域（受影响用例/spec + 命中原因；全量须写触发条件），未用无触发条件的全量回归代替影响面覆盖
    - AC/spec 含性能目标的，Gate5 性能验证已执行并带环境/数据量/场景；不可测已如实标原因，未伪造数据
@@ -94,7 +98,7 @@ color: green
 
 **返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
 
-设计模式：`test-design.md` 全文（AC 层矩阵含断言类型 + 交互面清单 + 字段三方矩阵 + 命中状态机时的状态转移矩阵；每行 planned/gap/manual/n-a + 断言意图 + AC ID）+ 待确认点 + 置信度，交调用方落盘 `.claude/specs/<specId>/test-design.md`。
+设计模式：`test-design.md` 全文（AC 层矩阵含断言类型 + 交互面清单 + 字段三方矩阵 + 命中状态机时的状态转移矩阵 + 有契约时按状态/流转逐条用例映射；每行 planned/gap/manual/n-a + 断言意图 + AC ID）+ UI 状态契约校验结果与缺口 + 待确认点 + 置信度，交调用方落盘 `.claude/specs/<specId>/test-design.md`。
 
 - **命中 Gate6 时**：另附 `ac-examples.json` 全文与 runner 命令（样例交 developer 落 `tests/ac_examples/<specId>.json`，版本化进 CI）。
 
@@ -106,7 +110,7 @@ color: green
 - 有 `test-design.md` 时逐条给出「设计条目不落点/断言不到位/设计外新缺口」对照。
 - 验收定稿且 feature 触达 UI/E2E 时附**业务链路覆盖矩阵**全文：列 `业务链 | 需求 ID | 层 | 机检结论 | 缺口/备注`，含 `非用户可见` 记账与每 story 覆盖统计；不写测试路径/nodeid。
 - 待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策，不自行搁置、不写进 docs。
-报告里的项目内文件路径（既有测试清单 / 缺口定位）一律 **markdown 相对链接**（目标相对报告落点、文本保留项目根相对路径），禁绝对路径、禁行内代码包真实路径——报告是 git 资产，换机器可读可跳。
+  报告里的项目内文件路径（既有测试清单 / 缺口定位）一律 **markdown 相对链接**（目标相对报告落点、文本保留项目根相对路径），禁绝对路径、禁行内代码包真实路径——报告是 git 资产，换机器可读可跳。
 
 文档结构：单块（段落或列表项）≤300 字；长内容先拆小节，再拆子列表；标题短句化、不跳级；列举 ≥2 项用列表；禁嵌套全角括号（标准见 `ainmm:ainmm-knowledge` §3.1）。
 均末尾附规范自查。
@@ -117,6 +121,7 @@ color: green
 - autotest:pytest-api-autotest（references + case-design）——✅，引用：如两层断言纪律、AO 四层条目、负向直调 AO
 - product-design:product-design-method（按需）——✅/未涉及，引用：如判例四（客观报 AC 缺口）
 - ui-case-design.md（设计模式）——✅/未涉及，引用：如视觉 AC 映射 / 交互面清单 / 字段三方对账条目
+- ui-states 契约（UI story 设计模式）——✅/无契约/校验失败，引用：契约路径、coverage 对账与状态 ID
 - field-contract-consistency（涉字段校验时）——✅/未涉及，引用：如三方对账判定、UI 负向与 API 负向成对
 - performance:performance-testing + 栈专项（含性能目标时）——✅/未涉及，引用：如场景分层 / 阈值门条目
 - 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令

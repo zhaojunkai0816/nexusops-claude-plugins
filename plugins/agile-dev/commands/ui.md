@@ -58,21 +58,22 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 > bootstrap 经用户同意后由主会话自动执行，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（uiux-designer 无 Bash/Write，不越权）。
 
 - **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `project:new` / `project:update` 的 design-tokens 参考）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
+- **交互状态真相落点**：契约与 feature spec 同目录——`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`，入库、随迭代走；spec 尚未定稿时先落 `.claude/specs/<slug>/ui-states.json` 草稿，定稿时移入 `docs/spec`，不留第二份。标准与 13 项 coverage 见 `../references/ui-states.md`。
 
 ## 3. 定范围与落盘
 
 - 明确：新建设计 / 重设计 / 单点改造；影响的页面/组件/流程；是否有既有设计稿/截图。
 - 交付边界：只出规格不写代码。落盘路径按项目 `AGENTS.md`「文档落点」约定；无约定默认会话内交付，用户要求落盘时写 `.claude/specs/<slug>/ui-design.md`。
-- **设计系统产物 = 两件可执行资产**：根 `design-tokens.json`（令牌单一真相）+ 可执行约束清单（硬约束逐条标 `lintable / testable / review-only`）。只产 prose 不算完成。
+- **设计系统产物 = 三件可执行资产**：根 `design-tokens.json`（令牌单一真相）+ feature 的 `ui-states.json`（状态与流转契约）+ 可执行约束清单（硬约束逐条标 `lintable / testable / review-only`）。只产 prose 不算完成。
 
 ## 4. 调度 uiux-designer
 
 用 Agent 工具调 `agile-dev:uiux-designer`，传：
 
 - 设计对象与目标 + 范围（新建/重设计/单点）
-- 项目上下文：PRODUCT.md / DESIGN.md（bootstrap 产物）+ 根 `design-tokens.json` + 组件库/品牌约束/既有页面现状
+- 项目上下文：PRODUCT.md / DESIGN.md（bootstrap 产物）+ 根 `design-tokens.json` + 既有 `ui-states.json`（存在则读）+ 组件库/品牌约束/既有页面现状
 - 重设计时：impeccable critique/audit 的 P0-P3 findings
-- 期望产出：视觉母题与理由、交互面清单（含所有浮层/确认/Toast）、交互设计、线框/布局（页面态 + 浮层态）、令牌与组件规格、**可执行约束清单**（每条硬约束标 `lintable / testable / review-only`，lintable 给规则意图）、响应式、状态机/边界态、UX 文案、a11y 自查、设计交接说明、待确认点
+- 期望产出：视觉母题与理由、交互面清单（含所有浮层/确认/Toast）、交互设计、线框/布局（页面态 + 浮层态）、令牌与组件规格、**可执行约束清单**（每条硬约束标 `lintable / testable / review-only`，lintable 给规则意图）、**UI 状态契约内容**（状态/条件/期望/锚点/流转 + 13 项 coverage）、响应式、状态机/边界态、UX 文案、a11y 自查、设计交接说明、待确认点
 - 明确：设计停在规格层，不写代码；浮层/确认必须给规格，**禁原生浏览器弹窗**。
 
 ## 5. 可选：uiux-reviewer 独立评审
@@ -100,6 +101,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - `uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
 - 可执行约束清单已给：每条硬约束有执行方式（lintable / testable / review-only），lintable 已给规则意图；不存在「只有文档没有门」的硬约束
 - 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `project:update` 下一步），DESIGN.md 无令牌值副本
+- UI 状态契约已落：13 项 coverage 逐项 covered 或 n-a + 理由，`node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <路径>` 通过；有 feature spec 时位于 `docs/spec/.../feature-<x>/ui-states.json`，草稿才在 `.claude/specs`
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
 - 有设计稿/截图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `../references/design-craft.md` 过 P0 七条，P0 零命中或问题已处置并附证据路径
 - 没有写代码、没有臆造业务规则

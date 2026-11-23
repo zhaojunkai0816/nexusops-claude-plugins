@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nexusops:ui-states:v1",
+  "title": "UI States Contract",
+  "description": "Per-feature UI state and transition contract. Schema version 1. One file per feature under docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json; stories reference screen/state IDs. The validator enforces cross-field rules the schema cannot express: unique coverage items, exactly one entry state per screen, reachable states, existing source/transition targets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "feature", "source", "screens"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional schema URI for editors; use urn:nexusops:ui-states:v1."
+    },
+    "schemaVersion": {
+      "const": 1,
+      "description": "Contract schema version. Breaking changes bump this and add a new schema file."
+    },
+    "feature": {
+      "$ref": "#/$defs/id",
+      "description": "Feature ID this contract belongs to, e.g. dispatch-ui."
+    },
+    "stories": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "uniqueItems": true,
+      "description": "Optional traceability list of story IDs that consume or update this contract."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:[\\\\/]).+$",
+      "description": "Relative path to the feature spec or a representative requirements story; must exist at validation time."
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/screen" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "stateKind": {
+      "enum": [
+        "default",
+        "empty",
+        "loading",
+        "error",
+        "success",
+        "permission",
+        "extreme",
+        "no-match",
+        "open",
+        "closed",
+        "disabled",
+        "submitting",
+        "failure"
+      ]
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "anchor", "condition", "expected"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "anchor": { "$ref": "#/$defs/nonEmpty" },
+        "condition": { "$ref": "#/$defs/nonEmpty" },
+        "expected": { "$ref": "#/$defs/nonEmpty" },
+        "kind": { "$ref": "#/$defs/stateKind" },
+        "entry": { "type": "boolean" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "on"],
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "on": { "$ref": "#/$defs/nonEmpty" },
+        "to": { "$ref": "#/$defs/id" },
+        "toScreen": { "$ref": "#/$defs/id" },
+        "toState": { "$ref": "#/$defs/id" },
+        "effect": { "$ref": "#/$defs/nonEmpty" },
+        "guard": { "$ref": "#/$defs/nonEmpty" }
+      },
+      "oneOf": [
+        {
+          "required": ["to"],
+          "not": { "required": ["toScreen"] },
+          "properties": { "toState": false }
+        },
+        {
+          "required": ["toScreen"],
+          "not": { "required": ["to"] }
+        }
+      ]
+    },
+    "coverageItem": {
+      "enum": [
+        "loading",
+        "empty",
+        "no-match",
+        "error",
+        "permission",
+        "extreme",
+        "disabled",
+        "submitting",
+        "success",
+        "failure",
+        "overlay-close",
+        "unsaved-leave",
+        "responsive-overflow"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item", "status"],
+      "properties": {
+        "item": { "$ref": "#/$defs/coverageItem" },
+        "status": { "enum": ["covered", "n-a"] },
+        "state": { "$ref": "#/$defs/id" },
+        "reason": { "$ref": "#/$defs/nonEmpty" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["status"],
+            "properties": { "status": { "const": "covered" } }
+          },
+          "then": {
+            "required": ["state"],
+            "not": { "required": ["reason"] }
+          }
+        },
+        {
+          "if": {
+            "required": ["status"],
+            "properties": { "status": { "const": "n-a" } }
+          },
+          "then": {
+            "required": ["reason"],
+            "not": { "required": ["state"] }
+          }
+        }
+      ]
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anchor", "text"],
+      "properties": {
+        "anchor": { "$ref": "#/$defs/nonEmpty" },
+        "text": { "$ref": "#/$defs/nonEmpty" }
+      }
+    },
+    "changeScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "locked": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonEmpty" }
+        }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "states", "coverage"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/nonEmpty" },
+        "route": { "$ref": "#/$defs/nonEmpty" },
+        "changeScope": { "$ref": "#/$defs/changeScope" },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/state" }
+        },
+        "transitions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transition" }
+        },
+        "coverage": {
+          "type": "array",
+          "minItems": 13,
+          "maxItems": 13,
+          "items": { "$ref": "#/$defs/coverage" }
+        },
+        "annotations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/annotation" }
+        }
+      }
+    }
+  }
+}

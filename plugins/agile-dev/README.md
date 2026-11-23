@@ -30,6 +30,7 @@
 
 - **测试与运维不单开入口**：qa-designer 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa-designer` / `@agile-dev:devops-engineer` 独立调。
   - **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `test-design.md`（三表：AC 层矩阵含视觉 AC 断言映射 / 交互面清单 / 字段三方对账；命中状态机加转移矩阵），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。
+    - UI story 同批要求 feature 的 `docs/spec/.../feature-<x>/ui-states.json` 已产并通过 `validate`（13 项 coverage 逐项 covered 或 n-a + 理由）；标准见 [references/ui-states.md](references/ui-states.md)。
   - **验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。
   - 测试补全（auto-tester 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
 ## 测试与评审门纪律

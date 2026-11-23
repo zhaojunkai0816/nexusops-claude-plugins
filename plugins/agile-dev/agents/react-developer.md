@@ -13,6 +13,7 @@ color: cyan
 
 - **组件与页面实现**：按架构方案 + UI 设计实现 React 组件/页面/交互（pages/ 页面目录 + 顶层共享）
 - **状态管理**：本地/全局状态选型与落地（按项目既有模式，不空想选型）
+- **UI 状态契约实现**：按 feature 的 `ui-states.json` 逐条实现当前 story 涉及的 screen状态（锚点/条件/期望）与流转（关闭方式、取消去向、跨页跳转）；交付前跑 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <契约路径>`；实现偏离契约先回报，不静默改状态语义。
 - **接口对接**：就近 API 调用层（按 architect 的 API 契约对接后端，错误处理/加载/空态）
 - **可访问性 + 响应式**：语义化 HTML、键盘可达、对比度、断点适配
 - **样式落地**：把 UI 设计的视觉/令牌方向落成样式（按项目既有样式方案——Tailwind/CSS Modules/styled 等，Grep 现状定，不假设某套）
@@ -66,7 +67,7 @@ color: cyan
 
 ## 工作流程
 
-1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有，含可执行约束清单）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）；读根 `design-tokens.json` 与 `src/styles/generated/`（存在则读；缺失如实标待确认，建议先跑 `project:update`）。
+1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有，含可执行约束清单 + feature 的 `ui-states.json` 契约路径）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）；读根 `design-tokens.json` 与 `src/styles/generated/`（存在则读；缺失如实标待确认，建议先跑 `project:update`）。
 2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱，Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
    - 图谱调用：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
@@ -90,6 +91,7 @@ color: cyan
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
    - UI 视觉批次已对照根 `design-tokens.json` / 生成物取值（无令牌文件如实标注并给 `project:update` 下一步）；设计硬约束已由 lint / token 机检兜底，机检判不了的才走视觉自查；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
    - UI 视觉/交互批次已按 `../references/design-craft.md` 过 P0 七条并渲染真实页面检查，P0 零命中；audit 命令、截图路径与未跑项已写进交付说明
+   - UI story 已有 `ui-states.json` 时逐状态/逐流转实现，交付前 `validate` 通过；契约偏离已回报，未静默改语义
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言
    - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 vercel-react-best-practices:react-best-practices 对照，待测点已给验证方式
    - 样式/状态/构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套

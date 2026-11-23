@@ -34,10 +34,10 @@
 
 ## 四、渲染 audit 回路
 
-1. **定目标**：路由/页面、需要覆盖的状态（有根 `ui-states.json` 按契约逐条）、项目断点。
+1. **定目标**：路由/页面、需要覆盖的状态（有 feature 的 `ui-states.json` 按契约逐条）、项目断点。
 2. **留基线**：重设计先截图当前版本或记录基线 URL；没有基线就明说本次不比较继承问题。
 3. **渲染**：用 `playwright-cli` 或 chrome-devtools 打开真实页面，至少 1440 / 1024 / 768 / 390 或项目自身断点；交互态按状态逐条触发。
-4. **跑机检**：`pnpm lint`（设计红线）、`pnpm tokens:check`、有契约时 `pnpm ui:check`；`impeccable:impeccable audit` / `detect` 引擎可用则跑，不可用如实标注。
+4. **跑机检**：`pnpm lint`（设计红线）、`pnpm tokens:check`、有 feature 契约时 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <契约路径>`；`impeccable:impeccable audit` / `detect` 引擎可用则跑，不可用如实标注。
 5. **人工过单**：对照第一节 P0 逐条看渲染；再看 P1、状态覆盖、文案、溢出与截断。
 6. **修 must-fix**：只修 P0 与本次新增的 P1；修完重渲染，确认没有引入新的 P0。
 7. **留证据**：截图路径、命令输出、未跑项与原因写进交付说明；评审结论引用这些证据。
@@ -52,7 +52,8 @@
 
 ## 六、工具分工
 
-- `project`：`tokens:check`、`ui:check`、设计红线 eslint。
+- `project`：`tokens:check`、设计红线 eslint。
+- `agile-dev`：`scripts/ui-states.mjs`（story 状态契约 validate/report）。
 - `impeccable`：机械检测与打磨命令；引擎不可用则跳过并标注。
 - `playwright-cli` / `chrome-devtools-mcp`：渲染、截图、交互探针、a11y 初筛。
 - `a11y:a11y-audit-method`：键盘/读屏/WCAG 深审，本页不替代。
