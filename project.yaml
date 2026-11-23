@@ -86,6 +86,9 @@ nexusops:
           - （原
           - 原插件已删除
           - deprecated
+        # 反模式二十六定义墓碑句字面量，规则文本非演进史
+        .claude/rules/known-bad-patterns.md:
+          - （原
         # 规则文件正文引用 docs-deprecated-word 规则 ID，非演进史表述
         .claude/rules/plugin-development.md:
           - docs-deprecated-word

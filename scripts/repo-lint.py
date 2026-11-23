@@ -79,8 +79,9 @@ DEFAULT_ALLOW = {
     # 跨插件协作契约（漏洞交接修复 + 复验闭环例外）
     "plugins/security/skills/pentest-method/SKILL.md": ["agile-dev:security-developer"],
     "plugins/security/skills/pentest-method/references/web-vuln-testing.md": ["agile-dev:security-developer"],
-    # 保鲜规范定义文件：判据本身要写墓碑句字面量（规则文本，非演进史）
-    ".claude/rules/memory-and-decisions-hygiene.md": ["（原", "原插件已删除"],
+    # 保鲜/反模式规范定义文件：判据本身要写墓碑句字面量（规则文本，非演进史）
+    ".claude/rules/decision-hygiene.md": ["（原", "原插件已删除"],
+    ".claude/rules/known-bad-patterns.md": ["（原"],
 }
 
 UNCERTAIN_WORDS = re.compile(r"暂缓|待定|待实测|预研")
