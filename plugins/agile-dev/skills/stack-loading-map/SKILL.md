@@ -112,7 +112,6 @@ user-invocable: false
 - **接口/UI 自动化**：`autotest:pytest-api-autotest`（接口）/ `autotest:playwright-ui-autotest`（UI 场景设计 + 工程结构 + 落码）/ `autotest:autotest-loop`（覆盖率驱动补测闭环）。
 - **字段契约对账**：`autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（前端校验 × 后端注解 × DB 约束三方一致）。
 - **可访问性**：`a11y:a11y-audit-method`（UI 改动需 WCAG 核查时，可选）。
-- **性能目标**：`performance:performance-testing`（有 P95/QPS/首屏等目标时）；栈专项取证 `java:java-performance-testing` / `python:python-performance-testing` / `db:db-performance-testing`；前端运行时取证 `web:web-performance-testing`，负载 `performance:k6-performance-testing`。
 
 ## 六、加载纪律
 

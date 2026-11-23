@@ -108,8 +108,8 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 | [vue-developer](agents/vue-developer.md) | 前端开发工程师（Vue） | `@agile-dev:vue-developer` | Vue 3 组合式 API 组件/页面/交互 + 状态管理（Pinia）+ 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
-| [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 性能证据核对（性能敏感 diff 必须有结论/证据）。两段式评审第二段（工程质量） |
-| [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 test-design.md 与 AC 样例，后置对照设计核验 + Gate4/5/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
+| [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 编码层性能纪律核对（性能敏感 diff 必须留下结论；量化验证归性能专项）。两段式评审第二段（工程质量） |
+| [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 test-design.md 与 AC 样例，后置对照设计核验 + Gate4/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
 | [auto-tester](agents/auto-tester.md) | 自动化测试工程师（补测落码一体） | `@agile-dev:auto-tester` | 按覆盖率/AC 缺口分层补测：判层（单元/接口/UI/BDD e2e 三链口径）→ ROI 排队 → 补测设计 → 直接落测试码 + 自验（py_compile/collect-only/Gate4 受影响集），复用既有 AO/Service/Factory/Model，全程遵循 autotest-loop 机制（判层/ROI/防退化门 + quality-metrics 度量硬门）；用户明说补测试时作为链尾补测棒接入 |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
@@ -154,12 +154,12 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，react-developer 管 React/交互/a11y。后端按项目技术栈选 java 或 python-developer，与前端按 architect 的 API 契约对接。
 ## 角色分工边界（性能与交付链）
 
-- **性能四层分工**：
-  - architect 在 spec 定性能目标与热点路径（不自行拍目标）。
+- **性能三层分工**：
+  - architect 在 spec 定性能目标与热点路径（不自行拍目标；固定表格写目标 + 三要素 + 出处，作为性能专项输入依据）。
   - developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理。
-  - qa-designer 执行 Gate5 量化验证（通用负载与判定查 `performance:performance-testing`，栈专项按触达面查 `java:java-performance-testing` / `python:python-performance-testing` / `web:web-performance-testing` / `db:db-performance-testing`）。
-  - code-reviewer 核性能结论与验证证据是否成立。
+  - code-reviewer 核编码层性能纪律留痕与热点标注。
   - 编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
+- **性能测试（专项）**：压测 / 负载 / 基线验证由性能专项按发布 / 里程碑 / 热路径变更节奏执行（入口 `@performance:performance-tester`）；交付侧在 spec 留依据、在交付说明列「待专项验证」项。
 - **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `debt-<域>-<3位序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
 - **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / tasks.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。

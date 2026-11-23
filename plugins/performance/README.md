@@ -17,6 +17,16 @@
 
 前端加载/运行时指标（Lighthouse CI、bundle 体积、Web Vitals、React Profiler / Vue DevTools）归 `web:web-performance-testing`（跨框架前端公共层），不在本插件。
 
+## 何时跑（专项）
+
+性能测试按以下节奏执行，入口 `@performance:performance-tester`：
+
+- 发布前 / 里程碑：对核心链路跑 load/soak，与基线对比，防止跨迭代退化。
+- 热点变更：spec 性能节标记为热点的链路发生变更时，按需跑 smoke/load。
+- 容量评估：新业务或量级变化时做 stress/spike，找容量拐点。
+
+输入依据来自需求 / 技术 spec 的性能目标节（目标 + 环境 + 数据量/并发 + 场景三要素）；交付说明里的「待专项验证」项是排队来源。
+
 ## 组成
 
 - **skills/performance-testing**（hidden）：通用性能测试方法论——性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/负载模型/容量判定）、场景分层、环境与数据纪律、什么算过、报告与产物、失败处理。

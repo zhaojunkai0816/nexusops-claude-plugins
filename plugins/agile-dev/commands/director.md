@@ -26,7 +26,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）。
   - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；按 `autotest:test-design` 六节结构核，无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
   - product-spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量；纯基建/配置类单点任务仅 code-reviewer 单段自检，无需求可对照不派合规门）。
-  - qa Gate4 不绿不交付；有性能目标时 Gate5 未过不交付。
+  - qa Gate4 不绿不交付。
   - **触发 Gate6（业务规则/字段约束/状态机/金额权限类）时样例变异有 survived/error 未处置不交付**（触发判据、产物契约与 runner 契约见 `autotest:test-design`；纯 UI/文档/配置/基建记 `SKIP(不触发: 理由)`）。
   - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读 spec 与证据、重复未改动结论，结论变化即作废；见 `../references/self-audit-gate.md`），未确认按门控不完整返工。
   - **测试作用域**：Gate3/Gate4/Gate6 默认只跑受影响集（改动对应测试 + 被改符号的调用方测试）——作用域判定、各栈命令与全量触发条件见 `../references/affected-test-scope.md`；全量只在交付基线/公共契约/影响面不可判/CI 跑，返工只重跑失败 + 受影响用例，禁止每次小修/返工 `mvn verify` + `npm build` + 三栈全量重跑。
@@ -120,7 +120,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）。
    - **并行单元 merge 冲突喂回**：冲突不再即停——主会话把冲突文件清单与对方分支定位喂回该单元 developer（就在该单元自家 worktree 继续，不重建），其把自家改动重放到新基线形状上解决（**结构以基线为准**，不为省事采纳分支侧布局），提交后主会话重跑受影响集 Gate 再 merge，`tasks.md` 该行返工轮次 +1；主会话不顺手代解。三条护栏命中即停下问用户：共享契约文件（公共契约/路由表/类型索引/包清单/迁移目录）冲突、敏感路径八类单元冲突、2 轮未解。
    - UI 视觉门高/中级问题 → 喂回 developer 返工重审（同 3 轮上限；未装截图工具按是否人工核对设计母题 / `design-tokens.json` 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`，不计入 PASS）。
-   - qa Gate4 不绿 → 不交付，缺口反馈；**所有返工后的 Gate 只重跑失败 + 受影响用例**（作用域见 `../references/affected-test-scope.md`），不整轮全量重跑；有性能目标时 Gate5 未过（或未验证且无正当原因）→ 不交付。
+   - qa Gate4 不绿 → 不交付，缺口反馈；**所有返工后的 Gate 只重跑失败 + 受影响用例**（作用域见 `../references/affected-test-scope.md`），不整轮全量重跑。
    - **触发 Gate6 时**：主会话跑下列命令（CLI ≥ 5.1.0），结果 `PASS` 才放行。
 
      ```bash
@@ -143,6 +143,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
 - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**
 - 测试作用域已循——Gate3/Gate4/Gate6 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」
+- 性能交接已记——带性能目标或热点路径的 story 在交付汇总列出「待专项验证」项并指向 spec 性能节；未把性能目标标成已验收
 - Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；**有结果锚点时结果变异覆盖率与检出率已算并分报**（覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据）；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`
 - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
 - 敏感路径改动（八类：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更 migration、CI/发布配置、依赖升级、删改既有公共 API）已停下等用户拍板，未默认放行；**二次确认自审已做**——同一审查者重读 spec 与证据后重复未改动结论，`tasks.md` 记 `self-audit: confirmed|changed`；changed 已按新结论返工重审，未把未确认当 PASS

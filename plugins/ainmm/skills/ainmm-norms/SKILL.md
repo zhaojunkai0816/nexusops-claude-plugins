@@ -27,7 +27,7 @@ user-invocable: false
 
 ## 验证门禁（Gate）
 
-任务完成前跑 Gate，用证据做后置断言：编译/类型（Gate1）→ 架构约束（Gate2）→ 单元测试（Gate3）→ 集成/E2E（Gate4）；性能（Gate5）与 AC 样例变异（Gate6）是条件门。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
+任务完成前跑 Gate，用证据做后置断言：编译/类型（Gate1）→ 架构约束（Gate2）→ 单元测试（Gate3）→ 集成/E2E（Gate4）；AC 样例变异（Gate6）是条件门。性能验证由 `performance` 插件按发布/里程碑节奏执行。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)（按项目实际命令替换）。
 
 ## 代码探索（CRG 优先）
 

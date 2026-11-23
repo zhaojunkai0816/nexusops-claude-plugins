@@ -70,7 +70,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动，先按 `autotest:playwright-ui-autotest` 的 `ui-case-design.md` §二 枚举交互面再落码（清单在会话内给，不产设计文档）；纯展示/文案/样式微调免。
 - 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`；跑**受影响用例**，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`），全量只在交付基线/公共契约/影响面不可判时跑（见 [../references/affected-test-scope.md](../references/affected-test-scope.md)）。
-- Gate3 受影响集全绿才算过；有性能目标时按加载表接性能验证，未过不交付。
+- Gate3 受影响集全绿才算过。
+- 改动命中热点路径或存在性能目标时，在交付说明列出「待专项验证」项并指向 spec 性能节（无 spec 时写清目标 + 数据量/并发 + 场景）。
 - **UI 验证大结果落盘引用，不整段读入会话**：页面截图/DOM 快照/长日志存文件、会话只记结论与路径；同页多轮核对复用已有截图做对比，不反复重抓（反复抓取撑大上下文会挤占主任务进度，读不完还容易丢刚拿到的失败信息）。
 - 不改测试熟练度之外的东西：测试只覆盖本次改动，不顺手重构无关代码。
 

@@ -30,7 +30,6 @@ color: yellow
 执行时遵循以下 skill 的规则（用 Skill 工具按需加载；机制规则加载项目 rules 见下文；`devops:*` 按项目部署形态按需加载，见各条判定，项目部署形态非 Docker 的 k8s/裸机/云平台则全部跳过；不凭记忆）：
 
 - `devops:deploy` —— 部署脚本方法论（公共库+薄壳 / wait_healthy 健康门控 / 失败自动回滚 / 清理重试）。**判定**：项目部署走脚本（deploy/*.sh 等）且要写/改/排查时加载——你工作流的健康验证与回滚直接对口。
-- `performance:performance-testing`（按需）—— 压测环境准备与 CI 接入：压测需要隔离环境/可清理数据/固定版本时，或用 k6 阈值退出码接流水线时加载；前端 Lighthouse CI 接入查 `web:web-performance-testing`。性能目标怎么定、结果怎么判归 architect/qa，你不拍性能目标。
 - `incident:incident-response`（按需）—— 线上事故响应与复盘：发布后出现 SEV 级故障、需要写 runbook/值班交接/事故复盘时加载；纯代码根因排查仍归 `debug:debug-method`。
 - `devops:docker` —— Docker 资产规范：镜像选型与版本纪律 / 双架构纪律 / Java Dockerfile / 前端 nginx 部署 / compose 编排；references 按场景分子目录，规范与全文模板分文件。
   - 双架构纪律：单架构源 tag 后缀/`${VAR:?}` 守卫注入/`.env` 禁配架构敏感镜像行/buildx 交叉构建多平台 `--push`/QEMU 静默降级识别。
