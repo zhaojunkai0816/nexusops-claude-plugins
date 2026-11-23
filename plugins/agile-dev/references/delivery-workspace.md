@@ -20,7 +20,7 @@
 | `PLAN.md` | ✅（代码交付） | 主会话（基于 architect 的单元/方案） | 主会话 | 单元拆分、优先级、依赖顺序、文件范围、验收标准、风险 | API 字段/表结构/链路细节；长期语义 |
 | `DESIGN.md` | 按需 | architect / uiux-designer | 主会话 | 过程设计：API 契约、表结构、迁移、核心链路、失败分支；长期设计链接到 `docs/` | 单元拆分/顺序/文件范围/验收标准（→ PLAN）；长期语义/决策（→ docs/ADR） |
 | `DECISIONS.md` | 按需 | 主会话收账（审查 verdict/发现 / 用户拍板） | 主会话 | 自主决定、用户拍板、被拒方案、待确认、遗留风险、需整改的审查发现、已蒸馏链接 | DESIGN 的设计细节；审查报告全文 |
-| `SUMMARY.md` | ✅（代码交付） | 主会话汇总（证据来自 `attachments/` + DECISIONS） | 主会话 | 结果、提交、各门 verdict、测试计数、偏离与未做；每条结论/数字带证据指针 | 设计正文；决策正文；审查报告全文；测试日志全文 |
+| `SUMMARY.md` | ✅（代码交付） | 主会话汇总（证据来自 `attachments/` + DECISIONS） | 主会话 | 结果、提交、各门 verdict、测试计数、覆盖与变异覆盖率/检出率、偏离与未做；每条结论/数字带证据指针 | 设计正文；决策正文；审查报告全文；测试日志全文 |
 | `TODO.md` | 按需 | 主会话 | 主会话 | 后续迭代、维护监控、技术债、待复核 SKIP、触发条件 | 长期 backlog 正文；重复 DECISIONS 的待确认项 |
 
 - **必备判定**：仅需求设计路径 `PLAN.md` 写一行「仅需求设计，不进入实现」、不写 `SUMMARY.md`；quick 未达建卡门槛不建目录，决策与风险记 `.claude/specs/DECISIONS.md`。
@@ -52,7 +52,7 @@ refs:
 | 产品评审 verdict | `SUMMARY.md` | PASS / CONDITIONAL_PASS / FAIL + 阻断项数 |
 | 合规评审 verdict | `SUMMARY.md` | PASS / FAIL + 不符合项数 |
 | 代码审查 verdict | `SUMMARY.md` | PASS / block / important 数 |
-| QA 验收 verdict | `SUMMARY.md` | 用例数 / 通过 / 失败 / 覆盖 |
+| QA 验收 verdict | `SUMMARY.md` | 用例数 / 通过 / 失败 / 覆盖 / 变异覆盖率 / 变异检出率 |
 | 安全 verdict | `SUMMARY.md` | critical / high findings 数 |
 | UX / a11y verdict | `SUMMARY.md` | PASS / CONDITIONAL_PASS / FAIL + 高/中级问题数 |
 | 部署健康 | `SUMMARY.md` | 部署状态 + 健康检查 |

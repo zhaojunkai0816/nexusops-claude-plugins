@@ -19,8 +19,12 @@
       "relevance": {
         "topic": "MySQL",
         "signals": {
-          "cli": ["mysql"],
-          "filesRead": ["**/*.sql"]
+          "cli": [
+            "mysql"
+          ],
+          "filesRead": [
+            "**/*.sql"
+          ]
         }
       }
     },
@@ -32,7 +36,10 @@
       "relevance": {
         "topic": "Java 后端",
         "signals": {
-          "filesRead": ["**/*.java", "**/pom.xml"]
+          "filesRead": [
+            "**/*.java",
+            "**/pom.xml"
+          ]
         }
       }
     },
@@ -44,7 +51,13 @@
       "relevance": {
         "topic": "React 前端",
         "signals": {
-          "filesRead": ["**/*.tsx", "**/*.jsx", "**/*.ts", "**/*.js", "**/package.json"]
+          "filesRead": [
+            "**/*.tsx",
+            "**/*.jsx",
+            "**/*.ts",
+            "**/*.js",
+            "**/package.json"
+          ]
         }
       }
     },
@@ -68,8 +81,16 @@
       "relevance": {
         "topic": "部署与运维",
         "signals": {
-          "cli": ["docker", "kubectl", "helm"],
-          "filesRead": ["**/Dockerfile", "**/docker-compose*.yml", "**/docker-compose*.yaml"]
+          "cli": [
+            "docker",
+            "kubectl",
+            "helm"
+          ],
+          "filesRead": [
+            "**/Dockerfile",
+            "**/docker-compose*.yml",
+            "**/docker-compose*.yaml"
+          ]
         }
       }
     },
@@ -93,7 +114,11 @@
       "relevance": {
         "topic": "Web 端到端测试",
         "signals": {
-          "filesRead": ["**/playwright.config.*", "**/*.spec.ts", "**/*.feature"]
+          "filesRead": [
+            "**/playwright.config.*",
+            "**/*.spec.ts",
+            "**/*.feature"
+          ]
         }
       }
     },
@@ -131,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.63.0"
+      "version": "1.64.0"
     },
     {
       "name": "debug",
@@ -153,7 +178,10 @@
       "relevance": {
         "topic": "数据库设计",
         "signals": {
-          "filesRead": ["**/*.sql", "**/db/migration/**"]
+          "filesRead": [
+            "**/*.sql",
+            "**/db/migration/**"
+          ]
         }
       }
     },
@@ -183,7 +211,10 @@
       "relevance": {
         "topic": "JaCoCo 覆盖率",
         "signals": {
-          "filesRead": ["**/jacoco.exec", "**/pom.xml"]
+          "filesRead": [
+            "**/jacoco.exec",
+            "**/pom.xml"
+          ]
         }
       }
     },
@@ -195,7 +226,12 @@
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {
-          "filesRead": ["**/pyproject.toml", "**/uv.lock", "**/alembic.ini", "**/*.py"]
+          "filesRead": [
+            "**/pyproject.toml",
+            "**/uv.lock",
+            "**/alembic.ini",
+            "**/*.py"
+          ]
         }
       }
     },

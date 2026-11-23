@@ -70,10 +70,15 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **交付工作空间**：读 `../references/delivery-workspace.md`，按 specId/任务标识定位已有 `.claude/delivery/*/INTENT.md`；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（内容按状态文件表写），已有则复用，不重复建；确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）。过程文件永久保留，不删除。
    - **状态恢复**：已有交付目录时先读 `INTENT.status` 与 `PLAN/DESIGN/SUMMARY` 是否存在，判断进度（未开始 / 方案中 / 执行中 / 待收尾 / 已完成），开工简报用一行报「当前：<id> · <status> · 已有文件」，再继续；`status=done` 但缺 `SUMMARY.md` 时提示补收尾。
 2. 前置校验（需规未过评审先调 product-reviewer 补审）。
-3. architect（技术方案：**story 交付设计与 feature 共享基线两层**——story 交付设计每 story 必产，内容 = 范围边界 + 核心链路自包含 + 复杂链路配图 + 分层落位 + 技术债 + 验收锚点；同 feature ≥2 story 共享非平凡呈现/交互/契约设计时产 feature 基线、story spec 引用不重抄；域级关键链路出 flows 设计稿落 `docs/flows/`，**必含性能目标与热点路径节**；**待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/delivery/<id>/DECISIONS.md`、不进 docs/**）。
+3. architect（技术方案，story 交付设计与 feature 共享基线两层）：
+   - story 交付设计每 story 必产：范围边界 + 核心链路自包含 + 复杂链路配图 + 分层落位 + 技术债 + 验收锚点。
+   - 核心链路带结果锚点：产物与消费方 | 证据类型 | 关联 AC/R | 可破坏点；展示链写「无结果锚点」。
+   - 同 feature ≥2 story 共享非平凡呈现/交互/契约设计时产 feature 基线，story spec 引用不重抄。
+   - 域级关键链路出 flows 设计稿落 `docs/flows/`，必含性能目标与热点路径节。
+   - 待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/delivery/<id>/DECISIONS.md`、不进 docs/。
    - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
-4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
+4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；**story spec 的每条结果锚点必须映射到证据断言与断言层，锚点无映射 → 不上编码**（上抛设计/需求侧补）；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
    - **UI 状态契约门**：UI story 同批要求 feature 的 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json` 已产并通过 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate`；契约缺失/失败不进编码。
 5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
@@ -83,7 +88,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工；重设计先留基线，继承问题单独列。
 8. **过门即最小提交（主会话 git commit，不 push；提交信息带 `Task: <deliveryId>` trailer）**。
 9. devops-engineer（先确认）。
-10. qa-designer（验收模式：有 `test-design.md` 则对照设计逐条核验条目落点与断言到位 + Gate4；无则整体覆盖核对）。**验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵**（含 `非用户可见` 记账、每 story 有行、逐行机检结论——禁抄测试路径/nodeid 入档），交主会话落 feature 基线 `_baseline.md`。用户明说补全测试时再接补测棒：auto-tester 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验）。
+10. qa-designer（验收模式，有 `test-design.md` 则对照设计 + Gate4；无则整体覆盖核对；有结果锚点时执行结果变异）：
+    - 验收报告分报变异覆盖率与变异检出率：覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据。两个数不合并、不互相替代。
+    - 验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵（含 `非用户可见` 记账、每 story 有行、逐行机检结论——禁抄测试路径/nodeid 入档），交主会话落 feature 基线 `_baseline.md`。
+    - 用户明说补全测试时接补测棒：auto-tester 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验）。
 11. 收尾回写 epic `_index.md` 状态（编码已动→「实现中」；两门 PASS + qa Gate4 全绿→「已实现」）+ 任务结项（`echo "ainmm-task-register end <specId>"`）。
 
 ## 执行流程：端到端与单点路由（步骤 3）
@@ -132,10 +140,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **需求基线门已过**——技术链单元已定位到 `docs/requirements/**/story-*.md` 且过 product-reviewer（或本次补审 PASS）；无基线已走产品链补产，或以 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)` 显式记账并经用户确认；未用 todo / tasks.md / interface-contract / 设计稿顶替需规
 - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
 - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
-- 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（三表齐全、无静默遗漏），纯后端不触发的已记理由；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
+- 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（三表齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
 - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**
 - 测试作用域已循——Gate3/Gate4/Gate6 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」
-- Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`；等价变异有豁免证据
+- Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；**有结果锚点时结果变异覆盖率与检出率已算并分报**（覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据）；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`
 - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
 - 敏感路径改动（八类：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更 migration、CI/发布配置、依赖升级、删改既有公共 API）已停下等用户拍板，未默认放行；**二次确认自审已做**——同一审查者重读 spec 与证据后重复未改动结论，`tasks.md` 记 `self-audit: confirmed|changed`；changed 已按新结论返工重审，未把未确认当 PASS
 - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）

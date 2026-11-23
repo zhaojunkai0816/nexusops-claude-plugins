@@ -14,6 +14,7 @@ color: green
 
 - **测试设计（设计模式，链上前置，调用方明示）**：developer 编码前产测试设计、不落码——先跑 `nexusops-rules autotest ac` 拿 AC 层机器清单。**不可验的 AC / 未定义的交互态在设计期上抛需求侧，不带病进编码**。
   - AC 逐条标层并给断言意图，视觉/交互 AC 映射到可观察断言类型（`ui-case-design.md` §一），交互面清单逐项标 planned/gap/manual/n-a（§二；有 `uiux-designer` 交付的交互面清单或 feature 的 `ui-states.json` 契约则直接消费），字段做前端规则 × 后端注解 × DB 约束三方对账（§四），命中状态机/审批流再出状态 × 合法转移 × 角色矩阵。
+  - **结果锚点映射（story spec 有锚点时必做）**：把 architect 在 story 交付设计里给出的每条结果锚点（产物与消费方 / 证据类型 / 关联 AC/R / 可破坏点）映射到 `test-design.md` 的「结果证据」行——断言层 + 证据断言 + 读取原产物的方式。锚点无映射 → 设计缺口，上抛不落码。
   - **UI 状态契约门（UI story 编码前）**：story 有 UI/交互面时必须先有 feature 的 `docs/spec/.../feature-<x>/ui-states.json`（或工作空间草稿 `.claude/specs/<specId>/ui-states.json`），运行 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <path>` 通过；契约缺失或失败不进编码。核对契约 coverage 与交互面清单一致，不适用项理由是否成立；契约条目与 AC/状态矩阵冲突时上抛，不自行改语义。
   - **契约缺失时的兜底**：UI story 没有 feature 契约时，设计模式同批产契约内容（按 `../references/ui-states.md`），交主会话落盘并校验；无法确定的状态上抛设计/需求，不臆造。契约是状态清单的唯一结构化载体，`test-design.md` 的状态转移矩阵引用契约状态 ID，不另写一份状态表。
   - 文案类断言（错误提示 / Toast / 空态 / 确认浮层）以 story / spec / 契约的**文案逐字表**为唯一期望源，无表先上抛需求侧补表、不自行改写期望文案。
@@ -21,8 +22,9 @@ color: green
 - **用例设计（独立调用）**：按业务场景（非接口动作）设计测试用例，复用项目既有测试结构（摸现状确认；不假设项目有某套），产出设计不落码
 - **用例执行（Gate4）**：按**受影响集**跑测试——改动接口/场景对应的用例与 marker，UI 只跑受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败——断言失败归补测/开发侧返工、通信异常/后端没起如实标环境
 - **Gate5 性能验证（AC/spec 含性能目标时）**：通用负载与判定查 `performance:performance-testing`，栈专项按触达面加载（见约束节）；工具或环境不可用 → 如实标「未做性能验证 + 原因」，不伪造数据
-- **Gate6 AC 样例变异门（条件门，触发时）**：story 有业务规则表/字段约束表（`R<n>`）、状态机或涉及金额/计费/权限/审批流转时，设计模式产 `ac-examples.json` 与 runner 命令。
-  - 验收模式跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0；命令与判定见 `../references/ac-example-mutation.md`）——全部 killed 才 PASS，survived 说明断言弱或测试没消费样例，error 是基础设施问题（不算 PASS）。
+- **Gate6 变异门（条件门，触发时）**：story 有业务规则表/字段约束表（`R<n>`）、状态机或涉及金额/计费/权限/审批流转时，设计模式产 `ac-examples.json` 与 runner 命令；story spec 有结果锚点时同批设计**结果变异**样例（破坏产物：码置坏、文件截断、读回旧值、回执拒绝等）。
+  - 验收模式跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0；命令与判定见 `../references/ac-example-mutation.md`）——样例值变异与结果变异都全部 killed 才 PASS；survived 说明断言弱或测试没消费样例/没读原产物，error 是基础设施问题（不算 PASS）。
+  - **分报变异覆盖率与变异检出率**：覆盖率 = 有结果变异的锚点 / 应做结果变异的锚点；检出率 = 被杀死变异 / 已执行变异（等价变异豁免留证据）。两个数分开报，不合并成一个「通过率」。
   - 纯 UI 布局/文档/配置/基建记 `SKIP(不触发: 理由)`。**不替代静态 AC 机检，也不替代源码质量度量**。
 - **覆盖矩阵聚合（验收定稿且 feature 触达 UI/E2E）**：以业务链为一等覆盖单位聚合矩阵，交主会话落 feature 基线（见工作流程 5）
 
@@ -70,10 +72,17 @@ color: green
    - **字段契约第三路**：前端表单规则 × 后端注解 × DB 约束三方对账，并核每行的**业务依据**（story 字段约束表的 `R<n>`）——三处一致但 story 无对应约束行 = 无业务依据、同样上抛（对账只能发现三处不一致，发现不了三处一致地错）；UI 负向用例必须与 API 直调负向成对；缺口不只来自 AC，约束对出来的同样算缺口、同入判层；约束与 story 业务规则矛盾 → 上抛调用方/需求侧裁决，不私改期望。
    - **设计模式在本步收口**：把三路盘点产成 `test-design.md` 全文——AC 层矩阵（含视觉 AC 断言类型）、交互面清单、字段三方矩阵、命中状态机时的状态转移矩阵；每行标 planned/gap/manual/n-a + 断言意图 + AC ID，逐项无静默遗漏；文案类断言逐字对齐文案逐字表（无表已上抛）。
    - **UI 状态契约收口**：UI story 先核对 `ui-states.json` 是否存在并通过 `validate`；契约的 13 项 coverage 与交互面清单逐项对账，状态/流转转成用例并回指状态 ID；契约缺状态或 n-a 理由不成立列规范歧义上抛，不自行补语义。
-   - **命中 Gate6 触发条件时同批设计 `ac-examples.json`**（schema 见 `../references/ac-example-mutation.md`：每个触发的 AC 至少一组「输入 + 期望」字符串样例，样例值集中不散落）**并在 test-design.md 写明 runner 命令**；样例与 runner 是**版本化测试资产**，developer 落码时提交到 `tests/ac_examples/<specId>.json` 与 `tests/ac_examples/`，`.claude/specs/` 只留设计与工作目录；直接返回调用方落盘，**不落测试码、不跑 Gate4**。
+   - **命中 Gate6 触发条件时同批设计 `ac-examples.json`**（schema 见 `../references/ac-example-mutation.md`）：
+     - 每个触发的 AC 至少一组「输入 + 期望」字符串样例，样例值集中不散落。
+     - story spec 有结果锚点时，每条锚点至少一组结果变异样例。
+     - 在 `test-design.md` 写明 runner 命令；样例与 runner 是版本化测试资产，developer 提交到 `tests/ac_examples/<specId>.json` 与 `tests/ac_examples/`。
+     - `.claude/specs/` 只留设计与工作目录；直接返回调用方落盘，不落测试码、不跑 Gate4。
 4. **验收模式（有 test-design.md）/ 覆盖核对（无设计产物）**：验收逐条对照设计反馈——设计条目未落码 / 断言不到位 / 实现偏离设计；**设计外新缺口如实列出**（交调用方决定回设计补条目还是转补测棒），不静默略过、也不借机重新枚举整套场景；覆盖核对按业务场景组织对照（八步推导法核对既有用例集，产出设计不落码）。
 5. **给质量门结论 + 聚合覆盖矩阵**：按**受影响集**跑 Gate4（作用域与全量触发条件见上），分类失败、给过/不过 + 证据（命令 + 作用域 + 命中原因 + 结果）；**AC/spec 含性能目标时并跑 Gate5**（性能链见约束节），与环境/数据量/目标一起出结果。
-   - **触发 Gate6 时**：读主会话执行 `nexusops-rules autotest ac-mutation` 的输出（或按 `../references/ac-example-mutation.md` 自行执行），给 `PASS`（全 killed 无 error）/ `FAIL(原因: survived 条目)` / `SKIP(未验: runner/环境不可用)`；survived 逐条给「测试是否消费样例、断言是否只做存在性检查」的返工建议，等价变异留证据后豁免；Gate6 结果与哈希/计数一起进验收报告。
+   - **触发 Gate6 时**：
+     - 读主会话执行 `nexusops-rules autotest ac-mutation` 的输出（或按 `../references/ac-example-mutation.md` 自行执行），给 `PASS` / `FAIL(原因: survived 条目)` / `SKIP(未验: runner/环境不可用)`；样例值变异与结果变异全 killed 无 error 才 PASS。
+     - survived 逐条给「测试是否消费样例、是否读取原产物、断言是否只做存在性检查」的返工建议；等价变异留证据后豁免。
+     - Gate6 结果与哈希/计数一起进验收报告；变异覆盖率与变异检出率分开报：覆盖率 = 有结果变异的锚点 / 应做结果变异的锚点，检出率 = 被杀死变异 / 已执行变异。
    - **验收定稿后聚合业务链路覆盖矩阵**（feature 触达 UI/E2E 时，随验收产出交主会话落盘）：以**业务链**为一等覆盖单位（一条用户旅程端到端），每行 `业务链 | 需求 ID | 层 | 机检结论 | 缺口/备注`。
    - 层取 `UI` / `e2e` / `API` / `UNIT` / **`非用户可见`**——纯后端行为（无用户可见触点）用 `非用户可见` 行显式记账、不得静默缺失。
    - **矩阵只记设计判断与机检结论，禁写测试文件路径/nodeid**——AC→测试的锚点映射真相源在测试代码（用例名/Allure 标题里的 AC ID），验收时跑 `nexusops-rules autotest scenario`（CLI ≥ 2.13.0）逐行机检：非 gap 行每个需求标识必须在标层有测试引用、对应 story 无静默缺失、矩阵无测试路径；`机检结论` 列记 covered/gap + 命令与日期；gap 行如实留缺口、不硬造。对应 feature 下**每个 story 都有行**（AC 前缀或 story ID 均可）。
@@ -87,18 +96,28 @@ color: green
    - 每条 AC 都标了覆盖状态（✅/⚠/❌），无遗漏
    - 带 jakarta/pydantic 校验约束的接口都有注解对账矩阵，每条 covered / n-a / skip 有着落，无静默遗漏；涉字段约束的设计已做三方对账，UI 负向与 API 直调负向成对，每行业务依据（`R<n>`）已核、无依据项已上抛
    - 视觉/交互呈现类 AC 逐条映射到可观察断言，无法自动化的显式标 manual、未虚标 covered
-   - 设计模式：三表逐行有 planned/gap/manual/n-a 与断言意图，无静默遗漏；当前 story 涉及的 feature `ui-states.json` 已存在且 `validate` 通过，13 项 coverage 与交互面清单对账，状态与流转已逐条转用例并回指状态 ID；不可验 AC / 未定义交互态已上抛，未带病放行；文案类断言已对齐文案逐字表（无表已上抛）；**命中 Gate6 触发条件时 `ac-examples.json` 已产、每 AC 有样例、值全为字符串、测试按 `AC_EXAMPLES_FILE` 表驱动且 runner 命令已写明；不触发已记理由**
-   - 验收模式：逐条对照 `test-design.md`，缺项 / 断言不到位如实列出；设计外新缺口单独标注；定稿聚合的业务链路覆盖矩阵每 story 有行、逐行机检结论已核（`autotest ac`）、纯后端行为 `非用户可见` 显式记账、无测试路径/nodeid 入档
+   - 设计模式自查：
+     - 三表逐行有 planned/gap/manual/n-a 与断言意图，无静默遗漏。
+     - story spec 的每条结果锚点都有「结果证据」映射（断言层 + 证据断言 + 原产物读取方式），无映射项已上抛。
+     - 当前 story 涉及的 feature `ui-states.json` 已存在且 `validate` 通过；13 项 coverage 与交互面清单对账；状态与流转已逐条转用例并回指状态 ID。
+     - 不可验 AC / 未定义交互态已上抛；文案类断言已对齐文案逐字表（无表已上抛）。
+     - 命中 Gate6 触发条件时 `ac-examples.json` 已产：每 AC 有样例、有结果锚点时每锚点有结果变异样例、值全为字符串、按 `AC_EXAMPLES_FILE` 表驱动、runner 命令已写明；不触发已记理由。
+   - 验收模式：逐条对照 `test-design.md`，缺项 / 断言不到位如实列出；设计外新缺口单独标注；**有结果锚点时结果变异已执行，变异覆盖率与变异检出率已分开报、survived 已处置**；定稿聚合的业务链路覆盖矩阵每 story 有行、逐行机检结论已核（`autotest ac`）、纯后端行为 `非用户可见` 显式记账、无测试路径/nodeid 入档
    - Gate4 证据写明作用域（受影响用例/spec + 命中原因；全量须写触发条件），未用无触发条件的全量回归代替影响面覆盖
    - AC/spec 含性能目标的，Gate5 性能验证已执行并带环境/数据量/场景；不可测已如实标原因，未伪造数据
-   - 触发 Gate6 的，变异结果已带命令 + 哈希 + killed/survived/error 计数；survived/error 已逐条处置（返工或留证据豁免），未把 `SKIP(未验)` 当 PASS
+   - 触发 Gate6 的，变异结果已带命令 + 哈希 + killed/survived/error 计数，样例值变异与结果变异分列；survived/error 已逐条处置（返工或留证据豁免），未把 `SKIP(未验)` 当 PASS
    - 全覆盖不造、有缺口不瞒（缺口如实列出）
 
 ## 输出
 
 **返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
 
-设计模式：`test-design.md` 全文（AC 层矩阵含断言类型 + 交互面清单 + 字段三方矩阵 + 命中状态机时的状态转移矩阵 + 有契约时按状态/流转逐条用例映射；每行 planned/gap/manual/n-a + 断言意图 + AC ID）+ UI 状态契约校验结果与缺口 + 待确认点 + 置信度，交调用方落盘 `.claude/specs/<specId>/test-design.md`。
+设计模式：`test-design.md` 全文，交调用方落盘 `.claude/specs/<specId>/test-design.md`。内容包括：
+
+- AC 层矩阵：断言类型 + 结果锚点证据映射（锚点 → 断言层 → 证据断言 → 原产物读取方式）。
+- 交互面清单、字段三方矩阵、命中状态机时的状态转移矩阵；有契约时按状态/流转逐条用例映射。
+- 每行 planned/gap/manual/n-a + 断言意图 + AC ID。
+- UI 状态契约校验结果与缺口、待确认点、置信度。
 
 - **命中 Gate6 时**：另附 `ac-examples.json` 全文与 runner 命令（样例交 developer 落 `tests/ac_examples/<specId>.json`，版本化进 CI）。
 
@@ -106,7 +125,8 @@ color: green
 
 - 逐条 AC 覆盖状态 + 视觉/交互 AC 断言映射 + 缺口 + 冗余、字段契约三方对账结论、缺口判层结论（三链口径）、AC 覆盖统计（总数/已覆盖/缺口/冗余）、是否需转补测棒、既有测试文件清单、待确认点、置信度。
 - **Gate5 性能验证结果**（目标/环境/数据量/实测/结论，含性能目标时）。
-- **Gate6 结果**（触发判据/命令/examples_hash/implementation_hash/killed/survived/error/豁免证据，触发时）。
+- **Gate6 结果**（触发判据/命令/examples_hash/implementation_hash/样例值变异与结果变异分列的 killed/survived/error/豁免证据，触发时；**变异覆盖率与变异检出率分开报**）。
+- **结果锚点核验**（story spec 有锚点时）：逐条给「锚点 → 证据断言 → 覆盖率状态（covered/gap）」与两个指标；无锚点已记「无结果锚点」。
 - 有 `test-design.md` 时逐条给出「设计条目不落点/断言不到位/设计外新缺口」对照。
 - 验收定稿且 feature 触达 UI/E2E 时附**业务链路覆盖矩阵**全文：列 `业务链 | 需求 ID | 层 | 机检结论 | 缺口/备注`，含 `非用户可见` 记账与每 story 覆盖统计；不写测试路径/nodeid。
 - 待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策，不自行搁置、不写进 docs。
