@@ -8,7 +8,7 @@
 | 编号 | 规则 | 检查模块 |
 | --- | --- | --- |
 | C1 | 类 / 接口 / 枚举 / record / 注解声明必须有 Javadoc | `MissingJavadocType` |
-| C2 | 所有方法（含私有）与构造器必须有方法级 Javadoc；`@Override`、测试生命周期注解与 trivial accessor（get/is 前缀且无参、set 前缀且单参）豁免 | `MissingJavadocMethod` |
+| C2 | 所有方法（含私有）与构造器必须有方法级 Javadoc；`@Override`、测试生命周期注解、trivial accessor（get/is 前缀且无参、set 前缀且单参）与 Lombok 生成成员（构造器/访问器，源码无方法体可注释）豁免 | `MissingJavadocMethod` |
 | C3 | public 字段必须有 Javadoc | `JavadocVariable` |
 | C4 | 枚举常量逐个必须有 Javadoc | `JavadocVariable` |
 | C5 | 禁单行 Javadoc，`/**` 与 `*/` 各占一行（纯文字单行同样拦） | `SingleLineJavadoc` + `RegexpSinglelineJava` |
@@ -21,6 +21,7 @@
 - 类型 Javadoc 不再要求 `@author` / `@date`：归属与创建日期由 git 历史承担，注释只写这个类型负责什么。
 - 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，**禁止为过门写空话**（过 C 门不免除 S4）。
 - **trivial accessor 豁免按名字形态判定**（get/is 前缀且 0 参 = 读字段、set 前缀且 1 参 = 写字段）：方法名即语义，强制注释只会产出复述签名的零增量文本（实测一个 22k 行项目 ~45 处「获取接口计划类型编码。」式样板）；带真实逻辑的 accessor 门禁不拦，评审按 S4 对照。
+- **Lombok 生成成员不要求 Javadoc**：`@RequiredArgsConstructor` / `@Getter` / `@Setter` 生成的构造器与访问器在源码里没有方法体，无从注释——原构造器 `@param` 语义在换成注解时并入对应**字段 Javadoc**（机检衔接：`java-manual-constructor` 命中修复时按此迁移，不是把注释删掉了事）。
 - 测试源码分级豁免（`includeTestSourceDirectory=true` + `checkstyle-suppressions.xml`）：豁免仪式项——C10 `@param`/`@return`、C2 的测试生命周期注解方法（`@Test` / `@BeforeEach` 等，方法名即规格）；保留 C1 类级 Javadoc 与 C5–C9 格式纪律，helper/fixture 仍要求一句话说明。复述测试名的 Javadoc 正是本标准禁的空话，不为过门而写；**测试方法 javadoc 可选——写了就必须有方法名之外的增量**（钉住的行为 / 需求编号），纯复述测试名同样按 S4 处理。
 
 ## 二、语义项（S1–S7，评审门）

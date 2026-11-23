@@ -32,14 +32,16 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
 
 ## lint 规则（实现在 nexusops-rules CLI）
 
-29 条规则全部在独立 CLI 仓：`nexusops-rules list --stack java` 看总表，
+32 条规则全部在独立 CLI 仓：`nexusops-rules list --stack java` 看总表，
 `nexusops-rules explain <规则ID>` 定位实现文件与文档；规则台账见 CLI 仓
 [`docs/rules/java/`](https://codeup.aliyun.com/nexusops/ai/nexusops-rules-cli/tree/dev/docs/rules/java)
-（按主题 8 份分类台账）。手动全量：`nexusops-rules lint --stack java <路径>`。
+（按主题 9 份分类台账）。手动全量：`nexusops-rules lint --stack java <路径>`。
 
 其中 **`java-repository-mapper-injection` / `java-service-mapper-injection`（CLI ≥ 2.9.0）把 DDD 数据访问依赖收口成 ERROR 拦截**：前者禁 `RepositoryImpl` 直注 Mapper（须经 `repo/service` 的 IService），后者禁 biz / domain 层依赖 `repo.mapper`、`com.baomidou.mybatisplus.*`、`org.apache.ibatis.*` 或 `BaseMapper`——写出来当场命中，不用等编译或人工评审。
 
 **`java-max-params`（CLI ≥ 2.19.0）方法形参 > 4 即 ERROR 拦截**：收拢成参数对象 / DTO——补丁式逐个加参是参数膨胀主因（AI 高发模式），AST 精确计数每次落盘即拦；record 组件豁免。
+
+**`java-manual-logger` / `java-manual-constructor` / `java-manual-accessors`（CLI ≥ 8.1.0）Lombok 样板红线三条 ERROR 拦截**：手写 `LoggerFactory` 日志字段（→ `@Slf4j`）、纯赋值构造器（→ `@RequiredArgsConstructor`）、≥3 个纯样板 getter/setter（→ `@Getter`/`@Setter`）——Lombok 能生成的样板手写即拦；record、已标生成注解的类、意图构造器豁免，条文与修法见 `java:lombok` §五。
 
 ## 手动全量扫描
 

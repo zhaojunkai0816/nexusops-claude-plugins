@@ -38,14 +38,29 @@ paths:
 
 | 场景 | 选型 | 要点（坑见三） |
 | --- | --- | --- |
+| 不可变数据载体（Java 21+，wire/DTO/值快照） | **record 优先** | record 组件即构造器即访问器，Lombok 不用上；Lombok 管 record 表达不了的（见下节判定） |
 | 可变 DTO/VO/领域 Entity（纯 Java、无 ORM 懒加载） | `@Data` | 不想全暴露 setter → `@Getter` + 字段级 `@Setter`；Hibernate `@Entity` 禁 `@Data`（坑二） |
-| 不可变值对象 / 查询结果快照 | `@Value` | `@Data` 的不可变版（全 final 只读）；或 `@Builder` + 全 final |
+| 不可变值对象 / 查询结果快照（record 表达不了时） | `@Value` | `@Data` 的不可变版（全 final 只读）；或 `@Builder` + 全 final |
 | Spring 依赖注入（**一律构造器注入**） | `@RequiredArgsConstructor` | 只 final/`@NonNull` 字段进构造；单构造器 Spring 自动注入**不用写 `@Autowired`**，多构造器才在主构造器标；**注入禁用 `@AllArgsConstructor`**（坑四）；框架不支持构造注入的组件（Servlet Filter/Listener、Quartz Job、`@Configurable`）例外，字段注入须就地注释原因 |
 | 字段多 / 可选字段多 / 构造意图清晰 | `@Builder` | 必配 `@NoArgsConstructor`+`@AllArgsConstructor`（坑一）；`@Builder.Default` 不生效于无参构造路径（坑六） |
 | 日志 | `@Slf4j` | 直接 `log.info(...)`，别手写 `LoggerFactory.getLogger`（规范见 `java:java-logging`） |
 | 纯静态工具类 | `@UtilityClass` | 自动字段/方法 static + 私有构造禁实例化 |
 
 复杂泛型 / 链式调用慎用 `val`——类型不显式难审查，返回类型不直观时显式写类型（坑五）。
+
+### record 判定（Java 21+ 项目先过这道）
+
+不可变数据载体**先想 record，再想 `@Value`/`@Data`**——record 是语言级样板消除，组件即访问器、
+自带 equals/hashCode/toString，无注解处理器依赖。**Lombok 管 record 表达不了的**：
+
+- 可变（需要 setter / 字段重新赋值）→ `@Data`；
+- 继承（extends 别的类，record 不能继承）→ `@Data` / `@Value`；
+- JPA `@Entity`（record 与 Hibernate 懒加载不兼容）→ `@Getter` + 手写 equals（坑二）；
+- 复杂默认值 / `@Builder.Default` 需求 → `@Builder` 全家桶；
+- 带可变集合字段的「半可变」载体 → `@Data`。
+
+纯数据快照（wire DTO、查询结果、命令参数、事件负载）一律 record；拿不准时问一句
+「这类的字段会变吗、有继承吗」——都不会就是 record。
 
 ## 三、避坑（每条都让代码炸过）
 
@@ -124,10 +139,26 @@ Lombok `val` 推断局部变量类型。简单场景省事，但**复杂泛型/�
 - **对象映射用 MapStruct**（见 `java:mapstruct`），**不用** Lombok 做跨对象拷贝。
 - Lombok 只负责**单个类**的样板消除（getter/setter/构造/builder/log）；跨类转换是 MapStruct 的活，别混淆。
 
+## 五、机检红线（nexusops-rules，ERROR 拦截）
+
+三条样板红线已升确定性机检（java 插件 hook 编辑即拦 + pre-commit 兜底；CLI ≥ 8.1.0），
+命中即改注解、删样板，**不做「两种写法都行」的辩护**：
+
+| 规则 ID | 拦什么 | 修法 |
+| --- | --- | --- |
+| `java-manual-logger` | 手写 `LoggerFactory.getLogger` 日志字段 | 类标 `@Slf4j`，删字段直用 `log` |
+| `java-manual-constructor` | 纯赋值构造器（唯一 public 构造器只做 final 字段一一赋值） | 类标 `@RequiredArgsConstructor`，删构造器；**原 `@param` 语义并入字段 Javadoc**（C2 衔接，见 `java-coding-style`） |
+| `java-manual-accessors` | ≥3 个纯样板 getter/setter | 类标 `@Getter`/`@Setter`（或 `@Data`），删样板 |
+
+豁免边界：record、类已标 Lombok 生成注解、构造器带注解/非 public（意图构造器）、字段级
+`@Getter`/`@Setter` 已托管、父类字段与带逻辑访问器；测试 fixture 故意手写的走项目豁免清单
+（`project.yaml` 的 `nexusops.exemptions.ignore`）。
+
 ## Checklist
 
+- [ ] 不可变数据载体（Java 21+）record 优先；Lombok 只用在 record 表达不了的（可变/继承/@Entity/复杂默认值）。
 - [ ] 出现重复样板（getter/setter/构造/equals/toString/log）先想 Lombok，未手写。
-- [ ] 依赖注入一律构造器（`@RequiredArgsConstructor`），未手写构造、未用 `@AllArgsConstructor` 做注入、未字段注入（框架约束组件除外）。
+- [ ] 依赖注入一律构造器（`@RequiredArgsConstructor`），未手写构造、未用 `@AllArgsConstructor` 做注入、未字段注入（框架约束组件除外）；换注解时原 `@param` 注释并入字段 Javadoc。
 - [ ] `@Builder` 配了 `@NoArgsConstructor`+`@AllArgsConstructor`，反序列化/JPA newInstance 不会缺构造。
 - [ ] Hibernate `@Entity` 未用 `@Data`，equals/hashCode 按业务主键/id 手写。
 - [ ] 未用 `@SneakyThrows` 吞受检异常（除非确有理由并在调用处说明）。
