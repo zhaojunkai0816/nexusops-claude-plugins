@@ -146,6 +146,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 > 发版同步、提交前检查、凭据扫描、署名与重启纪律在 `.claude/rules/plugin-development.md` §七 与 Checklist；本段只记本仓库特有的事实与入口。
 
 - **marketplace version 生效**：`marketplace.json` 每个插件带 `version`，只有 version 变了消费方 `/plugin marketplace update` 才收得到更新。
+- **单提交发版**：插件内容改动随版本一起提交，不拆内容提交与发版提交。先 `git add` 内容改动，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`——自动 bump 版本、同步 marketplace、生成 CHANGELOG 并 amend 进同一提交；`CHANGELOG.md` 不手写。
 - **全量/里程碑升版只覆盖自研插件**——收录插件版本跟上游走（上游 update 才 bump），禁随我方里程碑连动。
 - **提交前总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引/规范 + `scripts/repo-lint.py` 仓库自检一次跑）；规则项与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)。
 - **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。
