@@ -21,7 +21,7 @@ user-invocable: false
 
 - AC / 业务规则 `R<n>` / 字段约束表 / story 交付设计中的结果锚点。
 - 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
-- 核心 skill：`autotest:autotest-loop`（分层判据）、`autotest:pytest-api-autotest`（断言与接口用例）、`autotest:playwright-ui-autotest` 的 `references/ui-case-design.md`（视觉 AC / 交互面 / 字段三方）。涉字段校验加载 `field-contract-consistency.md`。
+- 核心 skill：`autotest:autotest-loop`（分层判据）、`autotest:pytest-api-autotest`（断言与接口用例）、`autotest:playwright-ui-autotest` 的 `references/ui-case-design.md`（视觉 AC / 交互面 / 字段三方）。涉字段校验加载 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`。
 
 ## test-design.md 结构
 
@@ -51,30 +51,14 @@ user-invocable: false
 - story 有非空业务规则表或字段约束表 `R<n>`；
 - 命中状态机 / 审批流 / 权限流转；
 - 涉及金额、计费、价格、折扣、额度；
+- 样例能表达为「输入 + 期望」的机器可核对对；
 - story spec 有结果锚点。
 
 不触发记 `SKIP(不触发: 理由)`：纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传、全部展示链且已写「无结果锚点」。
 
-两类变异：
+命中后**必读** [references/ac-example-mutation.md](references/ac-example-mutation.md)，**不要**凭本节自行设计 schema——样例 schema、runner 契约、CLI 执行命令、两类变异（样例值 / 结果）的判据与等价变异处置都在该文件。
 
-- **样例值变异**：改 AC 样例的输入/期望值，验证断言接在样例数据上。
-- **结果变异**：破坏产物本身（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），验证测试真的读取并消费产物。
-
-样例 schema、runner 契约、CLI 执行命令与等价变异处置见 [references/ac-example-mutation.md](references/ac-example-mutation.md)。要点：
-
-- `mutation` 缺省 `value`；`mutation: result` 时 `anchor` 必填。
-- 结果样例的 `closure_break` 基线为 `none`，破坏令牌由项目 runner 定义。
-- runner 读 `AC_EXAMPLES_FILE` 执行当前 case；环境不可用返回非 0，全 skip 不算通过。
-- 默认测试套件跑基线样例必须绿；变异作业独立 CI job。
-
-判定与指标：
-
-| 指标 | 定义 | 低值处置 |
-| --- | --- | --- |
-| 变异覆盖率 | 有结果变异的锚点 / 应做结果变异的锚点 | 设计缺口，回设计补样例，不得交付 |
-| 变异检出率 | 被杀死变异 / 已执行变异（两类变异分列，等价变异豁免不计分母） | 断言弱或没读原产物，返工补断言 |
-
-`PASS` = 两类变异全 killed 且无 error；`survived` 返工；`error` 修 runner/环境，修不了记 `SKIP(未验)`，不算 PASS。两个指标分开报，不合并成一个「通过率」。
+判定：`PASS` = 两类变异全 killed 且无 error；`survived` 返工补断言或改表驱动；`error` 修 runner/环境，修不了记 `SKIP(未验)`，不算 PASS。变异覆盖率与变异检出率分开报，不合并成一个「通过率」；两个指标的定义与低值处置见 reference。
 
 ## 验收模式
 
@@ -100,6 +84,6 @@ user-invocable: false
 
 ## 边界
 
-- 不写生产代码、不写测试码、不定义或改 AC；补测落码归 `autotest` 的落码 skill。
+- 不写生产代码、不写测试码、不定义或改 AC；补测落码归 `autotest:pytest-api-autotest` / `autotest:playwright-ui-autotest` 等落码 skill。
 - 源码变异（改算符/常量）与 CRAP/DRY 硬门归 `autotest:quality-metrics`；本 skill 只做测试资产变异。
 - 结果锚点由设计侧产出；本 skill 负责映射与验证，不自行定义「什么算成功」。
