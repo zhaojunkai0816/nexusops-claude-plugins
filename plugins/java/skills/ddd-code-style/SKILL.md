@@ -154,7 +154,7 @@ void completePlan(Long projectId, Long planId);                                 
 **反例自检**：
 - Controller 里有 `if (status == ACTIVE) ...` 业务判断 → 该下沉 domain 或 biz。
 - BizService 里直接 `xxxMapper.selectList()` → 该经 domain Repository 接口。
-- DomainService 里注入 `RestTemplate` → 违规，外部调用归 infra。
+- DomainService 里注入 HTTP 客户端（`RestClient`）→ 违规，外部调用归 infra。
 
 ## 六、反模式（禁）
 

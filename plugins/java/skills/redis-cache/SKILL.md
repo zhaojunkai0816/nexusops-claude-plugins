@@ -1,6 +1,6 @@
 ---
 name: redis-cache
-description: Java 后端 Redis 缓存使用规范。当用户要「加缓存、Redis 缓存、缓存 key 怎么起、缓存穿透/击穿/雪崩、TTL 设多长、缓存和数据库一致性、read-through、负缓存、RedisTemplate 序列化、GenericJackson2JsonRedisSerializer、缓存对象反序列化失败、Lettuce、redisTemplate 配置」，或 review 缓存代码时使用。不要用于：分布式锁/幂等/限流的防护语义（查 java:java-concurrency-guard）、Redis 连接的 starter 装配（查 java:java-autoconfigure）、DB 侧查询优化（查 java:mybatis）、本地缓存 Caffeine 选型对比。
+description: Java 后端 Redis 缓存使用规范。当用户要「加缓存、Redis 缓存、缓存 key 怎么起、缓存穿透/击穿/雪崩、TTL 设多长、缓存和数据库一致性、read-through、负缓存、RedisTemplate 序列化、GenericJacksonJsonRedisSerializer、GenericJackson2JsonRedisSerializer、缓存对象反序列化失败、Lettuce、redisTemplate 配置」，或 review 缓存代码时使用。不要用于：分布式锁/幂等/限流的防护语义（查 java:java-concurrency-guard）、Redis 连接的 starter 装配（查 java:java-autoconfigure）、DB 侧查询优化（查 java:mybatis）、本地缓存 Caffeine 选型对比。
 user-invocable: false
 paths:
   - "**/*.java"
@@ -58,13 +58,14 @@ return fromDb;
 
 ## 五、序列化红线（RCE 防线，配置错就是漏洞）
 
-- **Key/HashKey 用 `StringRedisSerializer`**（可读，见一）；**Value/HashValue 用 JSON**（`GenericJackson2JsonRedisSerializer` 类），禁 JDK 原生序列化（`JdkSerializationRedisSerializer`——脆弱 + 跨语言不兼容）。
+- **Key/HashKey 用 `StringRedisSerializer`**（可读，见一）；**Value/HashValue 用 JSON**（`GenericJacksonJsonRedisSerializer`，收 Jackson 3 `ObjectMapper`），禁 JDK 原生序列化（`JdkSerializationRedisSerializer`——脆弱 + 跨语言不兼容）。
 - **多态反序列化（`DefaultTyping.NON_FINAL`）必须搭配 `PolymorphicTypeValidator` 白名单，缺一不可**：
   - 只开 NON_FINAL 不限白名单 = 任意 `@class` 可触发 gadget chain，**反序列化 RCE**；
   - 只设白名单不开 NON_FINAL = 类型信息丢失，多态还原失效（`Set<String>` 还原不回 `HashSet`）。
   - 白名单范围：本项目包前缀 + `java.util./java.lang./java.time./java.math.`，其余一律拒绝。
-- **缓存用独立 ObjectMapper**，禁复用 Web 层全局实例——多态配置（NON_FINAL + `@class` 写入）污染全局序列化链路会波及 API 响应。
-- 时间类型注册 JavaTimeModule（项目统一格式），`Optional` 等注册 Jdk8Module；读出类型必须与写入一致，否则 `ClassCastException`——读写类型一致性由调用方保证（模板里注释讲清这是 RedisTemplate 泛型设计的固有约束）。
+- **缓存用独立 ObjectMapper**（经 `JsonMapper.builder()` 构建），禁复用 Web 层全局实例——多态配置（NON_FINAL + `@class` 写入）污染全局序列化链路会波及 API 响应。
+- 时间格式：`java.time` / `Optional` Jackson 3 已内建，无需注册模块。读出类型必须与写入一致，否则 `ClassCastException`——读写类型一致性由调用方保证（模板里注释讲清这是 RedisTemplate 泛型设计的固有约束）。
+- 维护 Boot 3 / Jackson 2 存量项目（旧序列化器名、手动注册模块、旧定制器名）→ [`references/redis-cache-legacy.md`](references/redis-cache-legacy.md)。
 
 ## 六、连接与并存：cache 的 Lettuce ≠ 锁的 Redisson
 

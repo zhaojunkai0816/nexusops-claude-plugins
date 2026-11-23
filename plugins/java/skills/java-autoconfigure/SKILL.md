@@ -19,7 +19,7 @@ paths:
 - **判定**：一段能力被 ≥2 个服务复用（统一响应、锁、脱敏、文件存取……），且**不含业务规则**——抽成模块，各服务经传递依赖引入。
 - **库纯净性（三条红线）**：
   - **不拽业务**：库只认通用契约（如 objectKey），不耦合任何业务实体/表。
-  - **不拽多余的栈**：引依赖只引「能力必需」的 artifact。例：非 web 库注册 Jackson 模块用 `@Bean InitializingBean` + `objectMapper.registerModule(...)`，**禁** `Jackson2ObjectMapperBuilderCustomizer`（会把 spring-web 拽进非 web 服务）。
+  - **不拽多余的栈**：引依赖只引「能力必需」的 artifact。例：非 web 库注册 Jackson 模块用 `@Bean InitializingBean` + `objectMapper.registerModule(...)`（Jackson 3 的 mapper 不可变，注册动作在构建期完成），**禁** `JsonMapperBuilderCustomizer`——会把 spring-web 拽进非 web 服务。
   - **平级模块互不依赖**：能力正交的两个库（如 脱敏 / 加密）平级独立，同需两者时消费方各引——禁互相 import 制造耦合。
 - 库内 Bean **不 @Autowired 字段**：Bean 方法直 `new` + 构造参数注入（见八）。
 

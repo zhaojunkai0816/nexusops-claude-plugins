@@ -50,17 +50,15 @@ public class RedisConfig {
      * Value/HashValue：JSON + 多态 NON_FINAL + 白名单——缺一不可：
      *   只开 NON_FINAL 不限白名单 = 任意 @class 触发 gadget chain（反序列化 RCE）；
      *   只白名单不开 NON_FINAL = 类型信息丢失，多态还原失效。
-     * 独立 ObjectMapper：多态配置污染全局实例会波及 Web 层 API 序列化。
+     * 独立 JsonMapper：多态配置污染全局实例会波及 Web 层 API 序列化。
      */
     private void configureSerialization(RedisTemplate<?, ?> template) {
         StringRedisSerializer stringSerializer = new StringRedisSerializer();
         template.setKeySerializer(stringSerializer);
         template.setHashKeySerializer(stringSerializer);
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModule(javaTimeModule());          // 项目统一时间格式
-        objectMapper.registerModule(new Jdk8Module());          // Optional 等
-
+        // Jackson 3（Boot 4 默认，tools.jackson.*）：java.time / Optional 已内建，无需注册模块。
+        // Builder 具体 API 以 Jackson 3 javadoc 为准。
         PolymorphicTypeValidator validator = BasicPolymorphicTypeValidator.builder()
                 .allowIfSubType("com.example.")                 // 本项目包前缀
                 .allowIfSubType("java.util.")
@@ -68,11 +66,15 @@ public class RedisConfig {
                 .allowIfSubType("java.time.")
                 .allowIfSubType("java.math.")
                 .build();
-        objectMapper.activateDefaultTyping(validator, ObjectMapper.DefaultTyping.NON_FINAL,
-                JsonTypeInfo.As.PROPERTY);
+        JsonMapper jsonMapper = JsonMapper.builder()
+                .activateDefaultTyping(validator, ObjectMapper.DefaultTyping.NON_FINAL,
+                        JsonTypeInfo.As.PROPERTY)
+                .build();
 
-        GenericJackson2JsonRedisSerializer serializer =
-                new GenericJackson2JsonRedisSerializer(objectMapper);
+        // Spring Data Redis 4.x（Boot 4）序列化器收 Jackson 3 ObjectMapper；
+        // 旧名对照：4.0 早期为 GenericJackson3JsonRedisSerializer，Boot 3 / Jackson 2 为 GenericJackson2JsonRedisSerializer。
+        GenericJacksonJsonRedisSerializer serializer =
+                new GenericJacksonJsonRedisSerializer(jsonMapper);
         template.setValueSerializer(serializer);
         template.setHashValueSerializer(serializer);
     }

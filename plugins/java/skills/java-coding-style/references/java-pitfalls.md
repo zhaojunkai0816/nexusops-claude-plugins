@@ -29,9 +29,14 @@
 
 ### Boot 4：Jackson 3 包名与 API 断层
 - ❌ 沿用 `com.fasterxml.jackson.databind.ObjectMapper` 及按 Jackson 2 API 写的序列化器
-- ✅ Boot 4 默认 Jackson 3：核心包在 `tools.jackson.databind.*`（具体类路径以 Jackson 3 javadoc 为准）；注解仍在 `com.fasterxml.jackson.annotation`
+- ✅ Boot 4 默认 Jackson 3：核心包在 `tools.jackson.databind.*`（具体类路径以 Jackson 3 javadoc 为准）；注解仍在 `com.fasterxml.jackson.annotation`；Jackson 定制器换代 `Jackson2ObjectMapperBuilderCustomizer` → `JsonMapperBuilderCustomizer`
 - **为什么**：Jackson 3 是跨大版本迁移，`ObjectMapper` 自定义 Bean、多态序列化器、`RedisSerializer` 都要逐个验；混引 Jackson 2 兼容模块会代际错位。
-- 关联：序列化约定见 `java:java-api-design`，文档注解纪律见 `java:java-api-doc`。
+- 关联：序列化约定见 `java:java-api-design`，文档注解纪律见 `java:java-api-doc`；Redis 序列化器/模板双代对照见 `java:redis-cache`（references/redis-cache-legacy.md）。
+
+### Boot 4 / Framework 7：HTTP 客户端换代
+- ❌ 新代码用 `RestTemplate` / `RestTemplateBuilder` / `RestTemplateCustomizer`，集成测试用 `TestRestTemplate`
+- ✅ 同步调用统一 `RestClient`（注入 `RestClient.Builder`），集成测试用 `RestTestClient`
+- **为什么**：RestTemplate 全家在 Framework 7.1 正式 `@Deprecated`、Boot 4.2 同步废弃配套设施，移除排在 Framework 8.0——新代码用 = 下次大版本的迁移债。
 
 ### Boot 4：MyBatis-Plus 包路径迁移
 - ❌ `import com.baomidou.mybatisplus.extension.service.IService;` / `ServiceImpl`
