@@ -54,7 +54,7 @@
 
 - **索引一行一条**：长文本进详情文件，索引行只做检索入口（文件 + 一句话范围）。
 - **状态只在详情文件**：ID、类型、证据、维护成本、偿还策略、偿还进度、复审日期都不进索引——抄进索引的活数据必腐。
-- **机检**：`nexusops-rules docs index --check` 比对索引漂移；`docs check` 的 `docs-debt-index`（ERROR）核详情文件 ↔ 索引行一一对应，漏登记即拦。
+- **机检**：`nexusops-rules docs index --check` 比对索引漂移；`docs check` 的 `docs-debt-index`（ERROR）核详情文件 ↔ 索引行一一对应，`docs-debt-index-generated`（ERROR）核索引段确为生成段（缺 `## 索引` 或段内手写表格即拦），漏登记即拦。
 - **类型口径**：同架构评审的债务分类（设计 / 代码 / 测试 / 文档 / 依赖 / 运维 / 数据）。
 
 ## 4. 有意识欠债（设计与实现决策）

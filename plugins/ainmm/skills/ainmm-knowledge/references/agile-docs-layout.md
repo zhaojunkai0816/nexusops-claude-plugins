@@ -185,7 +185,7 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 **目录 README 固定两段式**（索引是路由，不是枚举）：
 - 每个有文件的目录放一份 `README.md`：§1 介绍/规范（人写、稳定）+ §2 索引（`## 索引` 段，`nexusops-rules docs index` 生成的目录内文件清单，`--check` 拦漂移）。spec / decisions / debt 同规则，目录 README 自己维护自己的清单。
 - 根 `docs/README.md` 用 `index.root_mode: directories`（≥ 5.3.0）只列目录并链到各目录 README（介绍取 §1 首句）；requirements 的层级与状态索引由各 epic 的 `_index.md` 承担（需求真相源）。
-- 手维护的目录索引（无生成段）由 `docs check` 兜底：`docs-debt-index`（B，台账漏详情文件）/ `docs-index-completeness`（W，README 像索引时漏登记、根 README 手抄枚举提醒）。
+- 手维护的目录索引（无生成段）由 `docs check` 兜底：`docs-debt-index`（B，台账漏详情文件）/ `docs-index-completeness`（W，README 像索引时漏登记、根 README 手抄枚举提醒）；debt 台账不接受无生成段：缺 `## 索引` 或段内手写表格由 `docs-debt-index-generated`（B）拦。
 
 ## 落点约定真相源（AGENTS.md 目录段，不产 rules 薄索引）
 

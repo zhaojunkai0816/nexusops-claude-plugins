@@ -82,7 +82,7 @@ metadata:
 ```
 
 - 索引只放标题（首个 H1，有 `title` 时优先）+ `description`（检索入口）；ID / 类型 / 证据 / 维护成本 / 偿还策略 / 状态 / 复审日期都在详情文件，不抄进索引——抄进去的活数据必腐。
-- 详情文件的 H1 标题与 `description` 写全，索引才有内容；漏登记由 `docs check` 的 `docs-debt-index`（ERROR）拦。
+- 详情文件的 H1 标题与 `description` 写全，索引才有内容；漏登记由 `docs check` 的 `docs-debt-index`（ERROR）拦，索引段缺失或含手写表格由 `docs-debt-index-generated`（ERROR，CLI ≥ 8.3.0）拦。
 
 ## 偿还与删除
 
