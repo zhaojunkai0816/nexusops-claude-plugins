@@ -20,6 +20,12 @@
 
 配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 
+## 可执行入口（项目侧硬约定）
+
+项目 rules 里的 Gate 命令只写脚本入口：`bash scripts/check.sh`、`bash scripts/build.sh`、`bash scripts/test.sh <受影响参数>`、`bash scripts/dev.sh`。真实命令、顺序、重试与健康等待都在脚本里；没有对应脚本的常用操作先补薄脚本再写 Gate，禁止在 rules 里堆裸命令序列，或用「记得先 clean」这类口头约定代替。
+
+Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强删 target 兜底）、暂停 IDE Java 语言服务（`redhat.java` / jdt.ls）、产物扫 class 常量池的 `Unresolved compilation` 标记（`jar tf` 扫不出，无效），有坏桩即重试，仍失败则非零退出。
+
 ## Gate 0 - 提交前门禁（pre-commit hook）
 
 提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。

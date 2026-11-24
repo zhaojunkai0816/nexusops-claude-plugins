@@ -42,7 +42,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **技术栈**：`pom.xml`/`build.gradle`（Java 栈与版本）、`package.json`（前端框架与版本）、`go.mod`/`requirements.txt`/`pyproject.toml` 等（按项目实际）。
 - **目录结构**：项目根关键目录 + 一句话用途（只列 AI 不知道会写错的，不面面俱到）。
 - **已有文档**：项目根有无 `AGENTS.md`、`docs/`、`MEMORY.md`、`project.local.yaml`/`project.example.yaml`、`.mcp.json`/`.mcp.json.example`、`.gitignore` 的 memory/config 排除行、`.claude/rules/`（逐文件查基础机制文件存不存在；versioning 是选装件，存在性交给 2.6 确认判定）。
-- **本地开发/部署**：`deploy/` 脚本、`Taskfile.yml`/`Makefile`、README 里的起服务命令、端口、网关入口。
+- **本地开发/部署**：先收已有可执行入口（`scripts/`、`deploy/*.sh`），再看 README 里的起服务命令；记录端口、健康路径、网关入口。
 - **构建/测试命令**：从 pom.xml 的 `<module>`/`<modules>`、package.json `scripts`、Taskfile/Makefile、pytest 配置（`pyproject.toml`/`pytest.ini` 的 markers）提取真实命令。
 
 ## 2.5 项目装配信号收集（可选模块，非全家桶）
@@ -134,7 +134,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 按 `ainmm:ainmm-norms` 的 `references/context-template.md` 骨架，用扫到的真实信息替换占位符：
 - 项目概览/技术栈/目录结构/关键编码约定/本地开发/工作树隔离/禁止事项/AI 能力边界。
-- **本地开发段**：命令按项目实际填实，并加一行「环境预装与一键体检：见 `PREREQUISITES.md`」（2.8 已生成，明细不复制）。
+- **本地开发段**：只写脚本入口（起服务/构建/检查/测试/部署），不写裸命令；常用操作缺脚本时先落薄脚本（`scripts/<动词>.sh`）再写入口，已有 `deploy/` 等入口直接引用、不重复造；加一行「环境预装与一键体检：见 `PREREQUISITES.md`」（2.8 已生成，明细不复制）。
 - **工作树隔离段**：git 项目按模板原样写入，`<发起时所在分支>` 取 `git branch --show-current` 填实（不臆造）；非 git 项目整段删除。项目 `.claude/settings.json` 的写配置步骤同步补 `"worktree": { "baseRef": "head" }`（见 2.7）。
 - **目录结构段按 2.6 确认的知识目录拼接**：含需求流 → 用 `ainmm:ainmm-knowledge` 的 `references/agile-docs-layout.md` 的 AGENTS.md 目录段补丁（需求落点约定）；其余目录 → 用 `ainmm:ainmm-knowledge` 的 `references/general-docs-layout.md` 对应目录段片段拼（目录名按规范）；空确认 → 写"子目录按主题出现时再建"。
   - **外部 wiki/文档仓**只写入口指针（不复制正文）；`docs/` 内一律按规范结构描述。
@@ -171,6 +171,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 若项目 `.claude/rules/` 缺以下文件，**扫项目代码库提取真实信息生成填实版**（同 AGENTS.md 逻辑：扫真实技术栈/命令/约定填实，不臆造、不留空占位；扫不到的项才留 `<按项目实际填>`）。以 `ainmm:ainmm-norms` skill 的 references 对应文件为方法论骨架底，往里填项目实情：
 
 - **`verification-gates.md`**：以 `ainmm:ainmm-norms` 的 references/verification-gates.md 为方法论骨架 + **对应栈插件的 Gate reference 为命令形态**：
+  - **命令一律落脚本入口**：Gate1/3/4 写 `bash scripts/check.sh` / `bash scripts/build.sh` / `bash scripts/test.sh <受影响参数>` / `bash scripts/dev.sh`；缺脚本先补薄脚本（Java 构建脚本内置坏桩防护），真实命令留在脚本里，不写进 rules。
   - 检测到 Java → `java:java-coding-style` 的 `references/java-gates.md`。
   - 检测到 Python/FastAPI（`pyproject.toml` deps 含 `fastapi`）→ `python:python-quality-gates` 的第九节 Gate 命令 + `references/pyproject-template.md`。
   - 前端按 package.json deps 判栈：有 `react` → `react:react-coding-method` 的 `references/react-gates.md`、有 `vue` → `vue:vue-coding-method` 的 `references/vue-gates.md`，两者都有各自生成。
@@ -278,6 +279,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ docs/README.md（目录级索引 + 知识地图）+ <2.6 勾选组> 各目录 README（固定两段式：§1 目录规范 + §2 生成索引；业务知识组 domain/flows/services/decisions/infrastructure/references；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
 ✓ MEMORY.md（本地记忆，.gitignore 补 .claude/memory/ + MEMORY.md；生成/已存在跳过）
 ✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
+✓ scripts/ 常用操作入口（起服务/构建/检查/测试；已有入口复用，缺失生成，已存在跳过）
 ✓ .claude/rules/versioning.md（版本规范，结合项目现状填实；**用户确认未启用则跳过并注明依据**/已存在跳过）
 ✓ .claude/rules/collaboration-contract.md（生成/已存在跳过）
 ✓ .claude/rules/known-bad-patterns.md（红线精选 + 索引，~100 行/已存在跳过）
@@ -304,7 +306,8 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 - **生成物禁机器私有信息**：入库产物（AGENTS.md / docs / rules / pitfalls 正文）不写本机绝对路径与真实人名——一律引用 `project.local.yaml` 的 KEY（2.7 收口）；`project.local.yaml`/`.mcp.json`/`.claude/code-review-graph.yaml` 等机器私有文件本体不进 git。
 - **不碰既有 rules / pitfalls**：`.claude/rules/` 已有的机制文件不覆盖（用户明确要求覆盖并确认后才重生成）；`.claude/pitfalls/` 已有的陷阱清单不覆盖。两者都是项目自己的产物，initialize 只补缺失的，不改项目既有内容。规则通用知识在 `ainmm:ainmm-norms` skill 里。
 - **不覆盖已有上下文**：AGENTS.md/docs/MEMORY.md 已有则默认跳过，避免破坏用户既有文档。
-- **不碰代码**：initialize 只建文档骨架 + 机制 rules，不改任何源代码。
+- **不碰代码**：initialize 只建文档骨架 + 机制 rules + 常用操作脚本入口，不改业务源码。
+- **禁**常用操作只写裸命令或口头约定——先落 `scripts/` 薄入口（起服务/构建/检查/测试），AGENTS.md 与 rules 只写入口；缺脚本且无法确认命令时如实标待确认，不拿裸命令兜底。
 - **失败不阻塞**：扫不到某项就留占位符，不报错中断。
 
 ## 何时读 reference

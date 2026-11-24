@@ -129,7 +129,7 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 
 协作规范全文见 [skills/ainmm-norms/references/](skills/ainmm-norms/references/)（`ainmm:ainmm-norms` skill，全员，Claude 相关时自动加载）：
 - [collaboration-contract.md](skills/ainmm-norms/references/collaboration-contract.md) —— 协作契约全文
-- [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-6 方法论（各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`；项目专属命令按实际替换）
+- [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-6 方法论（项目侧命令一律走 `scripts/` 脚本入口；各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`）
 - [general.md](skills/ainmm-norms/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
 
 Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](skills/ainmm-self-improving/SKILL.md)（`ainmm:ainmm-self-improving` skill，全员，单文件自包含）——学习事件类型学五类 / 沉淀判据（必沉淀·值得·不沉淀 + 五问自检 + 操作型三条）/ 元数据纪律（有来源有边界有版本）/ 落点路由（零新知识载体）/ 两型升维（知识进 rules · 操作固化 skill/hook + 通用性路由）/ 注入匹配 / 效果回写三态 + 固化效果对账 / 反模式正反成对。

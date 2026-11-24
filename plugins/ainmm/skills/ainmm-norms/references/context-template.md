@@ -49,9 +49,13 @@
 
 ## 本地开发
 
-- 起：<按项目实际。例 ./deploy/deploy-compose-dev.sh>
-- 测：<按项目实际>
-- 部署预发：<按项目实际>
+> 常用操作一律走项目脚本入口（`scripts/`、`deploy/` 或项目既有脚本），本段只写入口，不写裸命令。缺脚本的常用操作先补薄脚本，再写入口。
+
+- 起服务：<脚本入口。例 `bash scripts/dev.sh` / `bash deploy/deploy.sh`>
+- 构建：<脚本入口。例 `bash scripts/build.sh`>
+- 检查：<脚本入口。例 `bash scripts/check.sh`>
+- 测试：<脚本入口。例 `bash scripts/test.sh`>
+- 部署预发：<脚本入口。例 `bash deploy/deploy.sh`>
 - 环境预装与一键体检：见 `PREREQUISITES.md`（缺工具按文安装，不静默跳过）
 
 ## 工作树隔离（未提交改动与本任务文件重叠时）

@@ -269,6 +269,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》+ AgentLoop《AI Coding 的观测与科学降本》三个来源），skill/reference 不重复写 URL（避免多处漂移）。
 - **体量**：reference >500 行 → 提示拆分（反模式六：SKILL.md <500 行，细节移 reference；reference 同样不宜过长）。
 
+## 1.15 可执行运维入口对账
+
+- 扫 AGENTS.md「本地开发」与 `.claude/rules/verification-gates.md`：常用操作写成裸命令序列（`mvn` / `pnpm` / `uv run` / `pytest` / `docker compose` 等）或只写「记得先 clean」式口头约定 → 列漂移，提议改为脚本入口。
+- Gate1/3/4 引用的 `scripts/*.sh` 不存在 → 补薄脚本或改引用；已有自定义脚本只引用、不覆盖。
+- 缺入口时先落 `scripts/<动词>.sh`（起服务/构建/检查/测试），Java 构建脚本内置坏桩防护；用户拒绝生成则保留漂移项，不标同步完成。
+
 ## 2. 列漂移清单
 
 先输出「发现什么过时/错位/孤儿/失效链接」，用户说只看报告则到此为止不写盘。
@@ -319,6 +325,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - [ ] memory：位置统一（根 `MEMORY.md` + `.claude/memory/` 正文）、frontmatter 齐、索引对账、`.gitignore` 两行在位、团队知识误入已列迁移清单。
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）；**verification-gates 测试作用域对账**：Gate3/Gate4 缺受影响集命令或全量触发条件时，列「建议人工确认」补（不自动改语义）。
+- [ ] 可执行运维入口：常用操作有脚本入口、AGENTS.md/rules 无裸命令序列、Gate 引用的脚本存在；缺脚本项已列漂移（用户拒绝生成的不标完成）。
 - [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`debt-` 代码标记对账已提示（有 `debt/` 时）；**对象轴新鲜度已跑**（doc-freshness.py）：possibly_stale / unknown 分组已列出、命中项提示人工复核未自动改写；**做了语义评审时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec `sources` 与镜像路径对应、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单。
   - **字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）。
