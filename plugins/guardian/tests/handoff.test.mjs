@@ -38,8 +38,8 @@ function mkProject() {
   return { root, sha: git(root, ['rev-parse', 'HEAD']).out }
 }
 
-function writeHandoff(root, name, overrides = {}) {
-  const ws = join(root, '.claude', 'specs', 't1')
+function writeHandoff(root, name, overrides = {}, dirRel = join('.claude', 'specs', 't1')) {
+  const ws = join(root, dirRel)
   mkdirSync(ws, { recursive: true })
   const meta = {
     id: 'h1',
@@ -187,6 +187,59 @@ test('validate：代数必须递增', () => {
   const r = run(root, ['validate', dup])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('generation 须为 2'), r.stderr)
+})
+
+test('new：生成可直接校验的交接骨架', () => {
+  const { root, sha } = mkProject()
+  const r = run(root, ['new', 'Fix Login Timeout'], { CLAUDE_CODE_SESSION_ID: 'sid-x' })
+  strictEqual(r.code, 0, r.stderr)
+  const dir = join(root, '.claude', 'handoff')
+  const names = readdirSync(dir).filter((n) => n.endsWith('.md'))
+  strictEqual(names.length, 1)
+  ok(/^handoff-\d{12}-fix-login-timeout\.md$/.test(names[0]), names[0])
+  const text = readFileSync(join(dir, names[0]), 'utf8')
+  ok(text.includes('generation: 1'), text)
+  ok(text.includes('from: sid-x'), text)
+  ok(text.includes(`commit: ${sha}`), text)
+  ok(text.includes('dirty: false'), text)
+  ok(text.includes('status: active'), text)
+  ok(r.stdout.includes(join(dir, names[0])), r.stdout)
+  const v = run(root, ['validate', join(dir, names[0])])
+  strictEqual(v.code, 0, v.stderr)
+})
+
+test('new：已有交接时代数递增，脏工作树声明 dirty', () => {
+  const { root } = mkProject()
+  writeHandoff(root, 'handoff-261119000001-a.md', { generation: '1' }, join('.claude', 'handoff'))
+  writeFileSync(join(root, 'tracked.txt'), 'changed\n')
+  const r = run(root, ['new', 'next'])
+  strictEqual(r.code, 0, r.stderr)
+  const dir = join(root, '.claude', 'handoff')
+  const name = readdirSync(dir).find((n) => n.includes('-next.md'))
+  const text = readFileSync(join(dir, name), 'utf8')
+  ok(text.includes('generation: 2'), text)
+  ok(text.includes('dirty: true'), text)
+  strictEqual(run(root, ['validate', join(dir, name)]).code, 0)
+})
+
+test('prompt：校验通过后输出可直接粘贴的续做提示词', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const r = run(root, ['prompt', file])
+  strictEqual(r.code, 0, r.stderr)
+  ok(r.stdout.includes(file), r.stdout)
+  ok(r.stdout.includes('Next move'), r.stdout)
+  ok(r.stdout.includes('status: blocked'), r.stdout)
+})
+
+test('prompt：交接不合规时拒绝输出提示词', () => {
+  const { root, sha } = mkProject()
+  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  writeFileSync(file, readFileSync(file, 'utf8').replace('## Do not', '## 随便'))
+  const r = run(root, ['prompt', file])
+  strictEqual(r.code, 2)
+  ok(r.stderr.includes('Do not'), r.stderr)
+  strictEqual(r.stdout, '')
 })
 
 function stubClaude() {

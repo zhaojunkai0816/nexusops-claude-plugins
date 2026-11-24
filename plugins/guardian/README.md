@@ -51,7 +51,7 @@
 
 ### 会话自交接（handoff）
 
-任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore + 预算豁免），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
+任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore + 预算豁免），写法、frontmatter 契约、止损与子代理两种接手形态见模板。用户也可用 `/guardian:handoff` 主动生成交接并拿到续做提示词；hook 只负责在水位/压缩时注入「该写交接了」的指令。
 
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
@@ -127,6 +127,10 @@
 ## /guardian:status
 
 查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与血缘链、工作空间租约、异常留痕明细、日志路径与开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
+
+## /guardian:handoff
+
+手动生成交接（用户主动调用）：`/guardian:handoff <一句话任务或停下原因>` 按模板落 `.claude/handoff/handoff-<时间戳>-<slug>.md`，校验通过后输出新会话可直接粘贴的续做提示词；用户明确要求「直接拉起」时改跑 `spawn`。机制不重复：骨架与代数由 `scripts/handoff.sh new` 生成，提示词由 `prompt` 输出且与 `spawn` 共用同一份。
 
 ## 前置与启用
 

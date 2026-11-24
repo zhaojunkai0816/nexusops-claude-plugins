@@ -54,13 +54,17 @@ Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 ## 四、拉起与校验
 
 ```bash
+bash plugins/guardian/scripts/handoff.sh new <slug>               # 生成骨架（frontmatter 代数/commit/脏声明已算好）
 bash plugins/guardian/scripts/handoff.sh validate <file>          # 校验 frontmatter / commit / 脏声明 / 代数 / 关键节
+bash plugins/guardian/scripts/handoff.sh prompt <file>            # 校验通过后输出新会话可直接粘贴的续做提示词
 bash plugins/guardian/scripts/handoff.sh spawn <file>             # 认领并后台拉起后继会话（默认开启自动拉起）
 bash plugins/guardian/scripts/handoff.sh spawn <file> --force     # 手动拉起（开关为 0 或被他会话认领时显式接管）
 bash plugins/guardian/scripts/handoff.sh release <file>           # 释放认领（上一个接手的会话已经结束）
 bash plugins/guardian/scripts/handoff.sh status                   # 列代际、状态、认领（含拉起方）
 bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输出「原会话 → 交接文件 → 接手会话」血缘链
 ```
+
+手动生成交接用 `/guardian:handoff`（`new → 补全正文 → validate → prompt`，用户明确要求时才 `spawn`）。
 
 - `spawn` 以 `claude -p` 短 prompt 只指向交接文件；清理 `CLAUDE_CODE_CHILD_SESSION`、设 `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`，detached 执行，输出落 `.claude/logs/handoff/<delivery>/sessions/<uuid>.jsonl`。
 - **认领**：首个 SessionStart 认领交接；`spawn` 用新会话 id 预认领并记 `parent`（拉起方）与 `child`；被存活会话持有期间不重复拉起（`--force` 显式接管）。认领侧车在 `.claude/handoff/.claims/`，过期时间由 `HANDOFF_CLAIM_TTL`（分钟，默认 1440）控制。

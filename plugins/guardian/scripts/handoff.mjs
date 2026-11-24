@@ -2,7 +2,9 @@
 // handoff.mjs —— 自交接校验与拉起（guardian；Node 零依赖，CLI 由 handoff.sh 启动）。
 //
 // 子命令：
+//   new <slug>                生成交接骨架（frontmatter 已算好代数/commit/脏工作树，正文待补）
 //   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全
+//   prompt <file>             校验通过后输出新会话可直接粘贴的续做提示词
 //   spawn <file> [--force]    校验通过后认领并后台拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
 //   release <file>            释放交接认领（手动接管入口）
 //   status [dir]              列交接代际、状态、认领（含拉起方）与后续工作
@@ -21,6 +23,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -160,6 +163,127 @@ function printErrors(errors) {
   for (const e of errors) process.stderr.write(`handoff: ${e}\n`)
 }
 
+/** 交接目录（项目根下 .claude/handoff/）。 */
+function handoffDir(root) {
+  return join(root, '.claude', 'handoff')
+}
+
+/** 文件名 slug：小写、非字母数字折叠为连字符，空则 task。 */
+function slugify(input) {
+  const slug = String(input || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/g, '')
+  return slug || 'task'
+}
+
+/** 文件名时间戳前缀 yymmddhhmmss（本地时间；字典序即时间序）。 */
+function stamp(date) {
+  const p = (n) => String(n).padStart(2, '0')
+  return (
+    String(date.getFullYear()).slice(-2) +
+    p(date.getMonth() + 1) +
+    p(date.getDate()) +
+    p(date.getHours()) +
+    p(date.getMinutes()) +
+    p(date.getSeconds())
+  )
+}
+
+/** 新会话续做提示词：spawn 与 prompt 共用，保证两条入口说法一致。 */
+function handoffPrompt(abs) {
+  return (
+    `读取交接文件 ${abs} 并按其「Next move」继续。` +
+    `先读 What is ruled out 与 Do not，不重复已排除方向。` +
+    `动手前先判断原方向是否还成立：证据不足、需要用户拍板或原假设不成立时，把交接标 status: blocked 并写明卡点后停下，不猜着继续。` +
+    `完成后按 handoff-template 更新交接状态。`
+  )
+}
+
+/** 生成交接骨架：frontmatter 机械字段由脚本算好，正文留给会话补全。 */
+function cmdNew(rawSlug) {
+  const root = projectRoot()
+  const dir = handoffDir(root)
+  const slug = slugify(rawSlug)
+  const now = new Date()
+  const ts = stamp(now)
+  mkdirSync(dir, { recursive: true })
+  let name = `handoff-${ts}-${slug}.md`
+  for (let n = 2; existsSync(join(dir, name)); n += 1) name = `handoff-${ts}-${slug}-${n}.md`
+  const abs = join(dir, name)
+  const others = scanHandoffs(dir, abs)
+  const generation = (others.length > 0 ? others[others.length - 1].generation : 0) + 1
+  const head = git(['rev-parse', 'HEAD'], root)
+  const commit = head.ok ? head.out : 'none'
+  const status = git(['status', '--porcelain'], root)
+  const selfRel = relative(root, abs)
+  const dirty =
+    status.ok &&
+    status.out
+      .split('\n')
+      .filter(Boolean)
+      .some((line) => !line.includes(selfRel))
+  const sessionId =
+    String(process.env.CLAUDE_CODE_SESSION_ID || process.env.ZCODE_SESSION_ID || '').trim() ||
+    'unknown'
+  const meta = [
+    `id: ${ts}-${slug}`,
+    `from: ${sessionId}`,
+    'to: pending',
+    'type: continue',
+    `generation: ${generation}`,
+    `commit: ${commit}`,
+    `dirty: ${dirty ? 'true' : 'false'}`,
+    `created: ${now.toISOString()}`,
+    'status: active',
+  ].join('\n')
+  const body = [
+    '',
+    `# HANDOFF — ${slug}`,
+    '',
+    'Stopped by : manual',
+    'Budget used: 待填',
+    '',
+    '## What is true',
+    '- 待填：已验证的事实（命令 + 输出要点）',
+    '',
+    '## What is done',
+    '- 待填：已完成的改动（path:line + 验证方式），已提交的给 commit',
+    '',
+    '## What is ruled out',
+    '- 待填：已排除的方向与证据；本轮没有排除动作就写 none 并说明',
+    '',
+    '## Where it broke',
+    '- 待填：错误签名与出现次数；没有就写 none',
+    '',
+    '## Next move',
+    '- 待填：接手第一步的具体动作（文件/命令/参数）',
+    '',
+    '## Do not',
+    '- 待填：刚浪费预算、下一个会话禁止重复的动作',
+    '',
+  ].join('\n')
+  writeFileSync(abs, `---\n${meta}\n---\n${body}`)
+  process.stdout.write(
+    `交接骨架已创建：${abs}\n` +
+      `第 ${generation} 代 · dirty=${dirty ? 'true' : 'false'} · commit=${commit === 'none' ? 'none' : commit.slice(0, 12)}\n` +
+      '下一步：补全正文 → validate → prompt\n',
+  )
+  return 0
+}
+
+function cmdPrompt(file) {
+  const v = validate(file)
+  if (!v.ok) {
+    printErrors(v.errors)
+    return 2
+  }
+  process.stdout.write(`${handoffPrompt(v.abs)}\n`)
+  return 0
+}
+
 function cmdValidate(file) {
   const v = validate(file)
   if (!v.ok) {
@@ -273,11 +397,7 @@ function cmdSpawn(file, force) {
     return 2
   }
   const sessionFile = join(auditDir(root, meta.delivery), 'sessions', `${sessionId}.jsonl`)
-  const prompt =
-    `读取交接文件 ${abs} 并按其「Next move」继续。` +
-    `先读 What is ruled out 与 Do not，不重复已排除方向。` +
-    `动手前先判断原方向是否还成立：证据不足、需要用户拍板或原假设不成立时，把交接标 status: blocked 并写明卡点后停下，不猜着继续。` +
-    `完成后按 handoff-template 更新交接状态。`
+  const prompt = handoffPrompt(abs)
   const args = [
     '-p',
     prompt,
@@ -408,14 +528,16 @@ function cmdRelease(file) {
 const [cmd, target, ...rest] = process.argv.slice(2)
 try {
   let code
-  if (cmd === 'validate') code = target ? cmdValidate(target) : 2
+  if (cmd === 'new') code = target ? cmdNew(target) : 2
+  else if (cmd === 'validate') code = target ? cmdValidate(target) : 2
+  else if (cmd === 'prompt') code = target ? cmdPrompt(target) : 2
   else if (cmd === 'spawn') code = target ? cmdSpawn(target, rest.includes('--force')) : 2
   else if (cmd === 'release') code = target ? cmdRelease(target) : 2
   else if (cmd === 'lineage') code = cmdLineage(target)
   else if (cmd === 'status') code = cmdStatus(target)
   else {
     process.stderr.write(
-      '用法：handoff.sh validate <file> | spawn <file> [--force] | release <file> | status [dir] | lineage [dir]\n',
+      '用法：handoff.sh new <slug> | validate <file> | prompt <file> | spawn <file> [--force] | release <file> | status [dir] | lineage [dir]\n',
     )
     code = 2
   }
