@@ -30,6 +30,8 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 ainmm harness-hygiene 的 always-loaded-near-duplicate；载体分层见
                           ainmm:ainmm-norms 的 references/context-layering.md）
+  repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 ainmm:ainmm-norms 的
+                          references/retired-contracts.md 改现行口径；ADR / CHANGELOG 等历史载体豁免
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -145,6 +147,7 @@ LEGACY_RULE_IDS = {
     "R21": "repo-prose-layout",
     "R22": "repo-user-facing-copy",
     "R23": "repo-context-carrier",
+    "R24": "repo-stale-policy",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -367,6 +370,26 @@ VENDOR_DOC_PREFIXES = (
 
 CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
+# repo-stale-policy 退役契约旧口径：签名表唯一真相源是 ainmm-norms 的 retired-contracts.md
+RETIRED_CONTRACTS_REL = "plugins/ainmm/skills/ainmm-norms/references/retired-contracts.md"
+RETIRED_SIGNATURE_BLOCK = re.compile(
+    r"<!-- repo-retired-signatures:start -->(.*?)<!-- repo-retired-signatures:end -->", re.S
+)
+RETIRED_SIGNATURE_ITEM = re.compile(r"^\s*-\s+`([^`]+)`\s*$", re.M)
+RETIRED_SKIP_PREFIXES = (
+    "docs/decisions/",
+    "docs/references/",
+    "docs/topics/",
+    "docs/superpowers/",
+    "docs/ui-ux-pro-max/",
+    "docs/ui-ux-pro-max-skill/",
+    "docs/vercel-",
+)
+RETIRED_SKIP_FILES = {
+    RETIRED_CONTRACTS_REL,
+    "plugins/ainmm/commands/update.md",
+}
+
 # repo-process-artifact 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令
 # （commit-artifact-process 只扫暂存区，此处补存量）
 PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
@@ -416,6 +439,7 @@ RULE_LABELS = {
     "repo-prose-structure": "正文块/标题结构",
     "repo-command-boundary-matrix": "command 正文边界矩阵",
     "repo-context-carrier": "常驻层语义近重复",
+    "repo-stale-policy": "退役契约旧口径",
     "repo-prose-layout": "正文排版启发式",
 }
 
@@ -424,6 +448,7 @@ RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
     "repo-prose-structure": "拆分顺序：拆小节 → 拆子列表 → 拆段落；边界分工写 description",
     "repo-prose-layout": "启发式：列举改列表、小节拆细、深层列表改子节、伪标题改 ###",
+    "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR / CHANGELOG 属历史不改",
 }
 
 
@@ -1544,6 +1569,71 @@ def check_r23_context_carrier():
         problems.append(("repo-context-carrier", f"{locations} — {evidence}（删一处改指针）"))
 
 
+def check_r24_stale_policy(plugins):
+    """repo-stale-policy：living 文案仍写退役契约旧口径（签名表见 retired-contracts.md）。"""
+    path = os.path.join(ROOT, RETIRED_CONTRACTS_REL)
+    if not os.path.isfile(path):
+        problems.append(("repo-stale-policy", f"缺退役契约登记表：{RETIRED_CONTRACTS_REL}"))
+        return
+    block = RETIRED_SIGNATURE_BLOCK.search(read_text(path))
+    if block is None:
+        problems.append(("repo-stale-policy", f"{RETIRED_CONTRACTS_REL} 缺 repo-retired-signatures 标记段"))
+        return
+    signatures = RETIRED_SIGNATURE_ITEM.findall(block.group(1))
+    if not signatures:
+        problems.append(("repo-stale-policy", f"{RETIRED_CONTRACTS_REL} 标记段无签名条目"))
+        return
+
+    targets = []
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for rel_path, full in md_files(plugin):
+            if is_vendored_file(rel_path, plugin):
+                continue
+            targets.append((rel_path, full))
+        manifest = os.path.join(PLUGINS, plugin, ".claude-plugin", "plugin.json")
+        if os.path.isfile(manifest):
+            targets.append((f"plugins/{plugin}/.claude-plugin/plugin.json", manifest))
+    marketplace = os.path.join(ROOT, ".claude-plugin", "marketplace.json")
+    if os.path.isfile(marketplace):
+        targets.append((".claude-plugin/marketplace.json", marketplace))
+    for name in ("AGENTS.md", "README.md"):
+        full = os.path.join(ROOT, name)
+        if os.path.isfile(full):
+            targets.append((name, full))
+    for sub in ("rules", "pitfalls"):
+        base = os.path.join(ROOT, ".claude", sub)
+        if not os.path.isdir(base):
+            continue
+        for name in sorted(os.listdir(base)):
+            if name.endswith(".md"):
+                targets.append((f".claude/{sub}/{name}", os.path.join(base, name)))
+    docs = os.path.join(ROOT, "docs")
+    if os.path.isdir(docs):
+        for dirpath, _dirnames, filenames in os.walk(docs):
+            for name in filenames:
+                if name.endswith(".md"):
+                    full = os.path.join(dirpath, name)
+                    targets.append((os.path.relpath(full, ROOT).replace(os.sep, "/"), full))
+
+    for rel_path, full in targets:
+        if rel_path in RETIRED_SKIP_FILES or rel_path.startswith(RETIRED_SKIP_PREFIXES):
+            continue
+        if rel_path.endswith("CHANGELOG.md"):
+            continue
+        for lineno, line in enumerate(read_text(full).splitlines(), 1):
+            hit = next((signature for signature in signatures if signature in line), None)
+            if hit is None or allowed(rel_path, line):
+                continue
+            problems.append(
+                (
+                    "repo-stale-policy",
+                    f"{rel_path}:{lineno} 仍写退役契约「{hit}」——按 {RETIRED_CONTRACTS_REL} 改现行口径",
+                )
+            )
+
+
 def main():
     """跑全部 repo 规则组检查并输出分组结果；ERROR 命中退出码 1，否则 0。"""
     global problems, warnings
@@ -1568,6 +1658,7 @@ def main():
     check_r21_prose_layout(plugins)
     check_r22_user_facing_copy(plugins)
     check_r23_context_carrier()
+    check_r24_stale_policy(plugins)
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)

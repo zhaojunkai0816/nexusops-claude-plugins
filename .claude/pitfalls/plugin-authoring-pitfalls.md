@@ -932,7 +932,7 @@ where=guardian
 
 ### 反例一：AGENTS.md 与 rules 双写
 
-- ❌ AGENTS.md「禁止事项」写「commit 禁 AI 署名」，`.claude/rules/known-bad-patterns.md` 再写一遍；两处都自动加载。
+- ❌ AGENTS.md「禁止事项」写「commit 禁夹带无关改动」，`.claude/rules/known-bad-patterns.md` 再写一遍；两处都自动加载。
 - ❌ 技术栈/版本在 AGENTS.md 写一遍，规则文件又写「Vue 2.6.14，见 AGENTS.md」——值 + 指针双份。
 - ✅ 每条事实只留一个载体：通用红线归 rules，AGENTS.md 只写项目特有红线 + 一行指针；版本事实只写 AGENTS.md，规则文件不重复值。
 

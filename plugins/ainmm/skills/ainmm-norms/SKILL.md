@@ -88,5 +88,6 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 - 通用陷阱：[references/general.md](references/general.md)。
 - 代码探索规范与项目侧承载：[references/code-exploration.md](references/code-exploration.md)。
 - AGENTS.md/docs/MEMORY/机器私有信息/PREREQUISITES 骨架模板：[references/context-template.md](references/context-template.md)。
+- 退役契约登记表：[references/retired-contracts.md](references/retired-contracts.md)（旧政策/机制 → 现行口径与检测签名；上下文增量同步对账与 repo-lint 共读）。
 
 版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。
