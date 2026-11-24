@@ -100,7 +100,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **原生 AI 署名放行**（工具自加的 `Co-Authored-By` 等是跨工具溯源显示层，裁定见 ADR-20261121）；规则只提醒疑似编造人类身份（`signature-unknown-identity`），**禁**模型编造人名署名。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；**CLI 缺失直接拦提交并给装机指引，不放行**。
 - commit-msg 跑署名校验 + 注入 `Provenance-Session` 溯源键；post-commit 追加溯源台账 `.claude/logs/provenance/commits.jsonl`（溯源失败静默，政策见 ADR-20261121）；提交前 `nexusops-rules commit` 扫凭据残留为手动兜底（hooks 已自动跑）。
-- 自研脚本纪律：`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
+- 自研脚本纪律：语言选型与跨平台硬约束见 `script-conventions.md`；`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
 ## 红线
 - **禁**插件代码/文档/待续清单写真实凭据值（占位符代替）。
 - **禁**插件自带常驻 MCP server（插件级 `.mcp.json` / `plugin.json` `mcpServers`）——每个会话一个子进程会拖垮机器；工具能力一律 CLI 型（skill + `scripts/`）。唯一例外：CRG 图谱读取端，经项目 `.mcp.json` 按需 opt-in。
@@ -129,7 +129,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py`（repo-process-artifact / repo-git-hooks-active / repo-hook-log-sync / repo-component-reference-target 等 repo-* 规则组）+ `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook-log 复制件改动与 guardian canonical 逐字同步后提交。
 - [ ] 动过 `docs/` 知识文档的提交前跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中）。
   - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
-  - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
+  - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
 - [ ] 正文过可读性机检：`python3 scripts/repo-lint.py` 的 repo-prose-structure / repo-command-boundary-matrix 零 ERROR、repo-prose-layout 零 WARN（块 ≤300 字、标题不跳级、command 无边界矩阵——反模式二十/二十一）。

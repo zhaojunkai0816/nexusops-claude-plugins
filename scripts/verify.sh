@@ -85,9 +85,8 @@ run() {
   fi
 }
 
-check_script_syntax() {
-  local f name bad=0
-  local files=()
+collect_scripts() {
+  local f name
   while IFS= read -r f; do
     case "$f" in
       plugins/*/*)
@@ -96,9 +95,14 @@ check_script_syntax() {
         [ -f "plugins/$name/upstream.json" ] && continue
         ;;
     esac
-    files+=("$f")
+    printf '%s\n' "$f"
   done < <(git ls-files 'scripts/*.sh' '.githooks/*' 'plugins/*/hooks/scripts/*.sh' 'plugins/*/scripts/*.sh' | sort -u)
+}
 
+check_script_syntax() {
+  local f bad=0
+  local files=()
+  while IFS= read -r f; do files+=("$f"); done < <(collect_scripts)
   [ "${#files[@]}" -gt 0 ] || {
     echo "没有可检查的 shell 脚本"
     return 0
@@ -110,6 +114,32 @@ check_script_syntax() {
     fi
   done
   echo "已检查 ${#files[@]} 个 shell 脚本语法"
+  return "$bad"
+}
+
+check_script_portability() {
+  local f bad=0 checked=0
+  local files=()
+  local pattern='readlink[[:space:]]+-f|realpath[[:space:]]|stat[[:space:]]+-c|date[[:space:]]+-d|grep[[:space:]]+-P|xargs[[:space:]]+-r|mapfile|readarray|declare[[:space:]]+-A|\$\{[A-Za-z_][A-Za-z0-9_]*(,,|\^\^)\}'
+  while IFS= read -r f; do files+=("$f"); done < <(collect_scripts)
+  [ "${#files[@]}" -gt 0 ] || {
+    echo "没有可检查的 shell 脚本"
+    return 0
+  }
+  for f in "${files[@]}"; do
+    # 本脚本正文包含检测模式自身，跳过自检避免误报。
+    [ "$f" = "scripts/verify.sh" ] && continue
+    checked=$((checked + 1))
+    if grep -q $'\r' "$f"; then
+      echo "✖ CRLF：$f" >&2
+      bad=1
+    fi
+    if grep -nE "$pattern" "$f"; then
+      echo "✖ 非跨平台写法：$f" >&2
+      bad=1
+    fi
+  done
+  echo "已检查 ${checked} 个 shell 脚本跨平台模式"
   return "$bad"
 }
 
@@ -239,6 +269,7 @@ py="$(find_python)" || {
 run "$py" scripts/precommit-check.py
 run bash scripts/test.sh
 run check_script_syntax
+run check_script_portability
 check_official
 
 echo

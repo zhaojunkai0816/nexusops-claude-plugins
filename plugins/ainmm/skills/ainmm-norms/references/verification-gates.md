@@ -24,6 +24,8 @@
 
 项目 rules 里的 Gate 命令只写脚本入口：`bash scripts/check.sh`、`bash scripts/build.sh`、`bash scripts/test.sh <受影响参数>`、`bash scripts/dev.sh`。真实命令、顺序、重试与健康等待都在脚本里；没有对应脚本的常用操作先补薄脚本再写 Gate，禁止在 rules 里堆裸命令序列，或用「记得先 clean」这类口头约定代替。
 
+脚本必须兼容 Linux / macOS / Windows（Git Bash）：不用 GNU-only 参数与 bash 4+ 特性，解释器走 `python3 → python → py` 解析链。
+
 Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强删 target 兜底）、暂停 IDE Java 语言服务（`redhat.java` / jdt.ls）、产物扫 class 常量池的 `Unresolved compilation` 标记（`jar tf` 扫不出，无效），有坏桩即重试，仍失败则非零退出。
 
 ## Gate 0 - 提交前门禁（pre-commit hook）
