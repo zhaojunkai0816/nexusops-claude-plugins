@@ -25,7 +25,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 ## 步骤 3：逐项对表
 
-注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
+注释门存在性与基线可先跑 `nexusops-rules doctor gate`（CLI ≥ 8.4.0）拿机器清单（Java 两件 XML + pom 绑定 + 旧基线 `@author/@date` / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
 
    - lint 圈范围配置可跑 `nexusops-rules doctor lint`（CLI ≥ 1.1.0）拿机器清单（解析失败 / 非法条目 / 圈定路径不存在 → missing；pytest 栈未圈范围且项目有 .py → info 提示）。
    - 再拿对应 reference 的版本表 + 必配清单 + Checklist 逐项 diff：
@@ -97,7 +97,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
   - `x-file-storage` 无 Boot 4 starter，改 `spring-cloud-aws-starter-s3` 或官方 SDK 在 infra 层包 `FileStorageService`。
   - **这是换栈级迁移，只识别并指路 architect / `/agile-dev:director`，本 skill 不直接实施**。
 - **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` / `checkstyle-suppressions.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/` 原样拷贝两份配置（同目录）+ 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）。
-  - **配置存在但与插件基线不一致**（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖（配置是拷贝件，禁手改 XML）；补齐后 `mvn validate` 零违规。
+  - **配置存在但与插件基线不一致**（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖（配置是拷贝件，禁手改 XML）；`nexusops-rules doctor gate` 的 `java-comment-baseline` 可机检旧基线，补齐后 `mvn validate` 零违规。
 - **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
 
 ## 迁移：Go（references/go.md）
@@ -160,7 +160,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - [ ] lint 圈范围已对账（接 lint 场景：`lint.scan_paths` 已配 + `doctor lint` missing 清零；未接可跳过）。
 - [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评时间。
 - [ ] 模板化项目：收录条目 `diff` 已看、`update` 只覆盖未改文件；项目骨架未重渲染。
-- [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖）+ pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
+- [ ] Java 部件注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖，`doctor gate` 的 `java-comment-baseline` 通过）+ pom 绑 `validate` + `mvn validate` 零违规（不设保留偏离）。
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
 - [ ] 前端设计令牌已对账：根 `design-tokens.json` 存在、生成物 `pnpm tokens:check` 零漂移、DESIGN.md 无令牌值副本。
 - [ ] 前端设计红线已对账：`eslint.design-rules.mjs` 已落并接入，规则零命中或存量按「改到即迁」登记。
