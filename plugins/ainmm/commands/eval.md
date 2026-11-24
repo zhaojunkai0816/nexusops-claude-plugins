@@ -98,7 +98,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> [-
 - `always-loaded-concept-duplicate`：同一概念簇（发版 / 静默 / 配置载体 / 产出落点）在多个常驻文件各有实质段落——先确认是否同域复述；是则收敛到唯一载体。
 - `cross-skill-duplicate`：同一长行出现在 ≥3 个 skill / command / agent——跨角色样板段，优先抽到共享 reference 或改成指针；canonical 项目规范指针句豁免。
 - `pointer-orphan`：`docs/` 知识文档没有从 AGENTS / rules / README / docs 索引可达的入链——常驻层指针缺失，补一行入口或确认该文档该删。
-- `requirements-duplicate`：需求资产层重复（epic `_index.md` / legacy `_feature.md` / story 之间）——feature 级规则只留 `_index.md`，story 改引用；存量 `_feature.md` 交 `/ainmm:update` 合并删除。
+- `requirements-duplicate`：需求资产层重复（epic `_index.md` / feature `_feature.md` / story 之间）——按项目模型收敛：无 `_feature.md` 时规则留 `_index.md`，有 `_feature.md` 时 `_index.md` 只做索引、规则留 `_feature.md`，story 一律引用不重抄。
 - `spec-duplicate`：spec 资产层重复（`_baseline.md` ↔ story，或 ≥3 个基线共用同一段样板）——共享设计只留基线、story 引用；机械样板下沉 `docs/spec/README.md`。
 - `always-loaded-budget`：不是 finding，`metrics.always_loaded` 给逐文件与总字符/行数，用于成本评分与前后对比；带 `paths` 的规则不计入常驻。
 - `rule-path-noise`：对自动加载规则写「以 `.claude/rules/...` 为准 / 存在则读」——删路径，保留「项目规则优先」一句。

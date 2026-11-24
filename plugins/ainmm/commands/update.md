@@ -151,7 +151,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 `docs/requirements/`、`docs/spec/` 存在时，跑 `harness-hygiene.py` 的 `requirements-duplicate` / `spec-duplicate` 拿确定性清单，按两层单源收敛：
 
-- `_index.md` ↔ `_feature.md` / story 重复：feature 级规则只留 epic `_index.md` 对应小节，story 改引用；存量 `_feature.md` 合并进 `_index.md` 后删除（用户确认）。
+- `_index.md` ↔ `_feature.md` / story 重复：按项目模型收敛——无 `_feature.md` 时 feature 级规则只留 epic `_index.md`；有 `_feature.md` 时 `_index.md` 只留索引/状态/指针、规则留 `_feature.md`；story 一律引用，不重抄。
 - `_baseline.md` ↔ story 重复：共享内容只留基线，story 改引用基线节锚点；机械样板（覆盖矩阵说明 / 基线文头 / 机械契约说明）移到 `docs/spec/README.md`，基线只留一行指针。
 - ≥3 个基线共用同一段样板：按上一项下沉 README，删除各基线副本。
 

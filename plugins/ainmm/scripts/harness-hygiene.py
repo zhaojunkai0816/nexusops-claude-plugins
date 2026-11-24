@@ -138,6 +138,20 @@ def _normalize(line: str) -> str:
     return PUNCT_RE.sub("", line).lower()
 
 
+def _near_ratio(a: str, b: str) -> float:
+    """归一化行的近似相似度；先用 4-gram 交集粗筛，再跑 difflib。"""
+    if not a or not b:
+        return 0.0
+    longest = max(len(a), len(b))
+    if abs(len(a) - len(b)) > max(8, int(0.3 * longest)):
+        return 0.0
+    grams_a = {a[i : i + 4] for i in range(max(0, len(a) - 3))}
+    grams_b = {b[i : i + 4] for i in range(max(0, len(b) - 3))}
+    if len(grams_a & grams_b) < 3:
+        return 0.0
+    return difflib.SequenceMatcher(None, a, b).ratio()
+
+
 def _substantive(line: str) -> bool:
     """判断是否为实质规范行（非指针、非表格、非标题、非红线）。"""
     if len(_normalize(line)) < 20 or _skippable(line) or "**禁**" in line:
@@ -537,10 +551,10 @@ def _frontmatter_line_numbers(path: Path) -> set[int]:
     return set()
 
 
-def _asset_duplicate_findings(files: list[Path], root: Path, rule: str, scope: str) -> list[dict]:
-    """在给定文件集合中找归一化重复行（排除 frontmatter、指针、标题与代码围栏）。"""
-    owners: dict[str, dict] = {}
-    for path in files:
+def _asset_entries(paths: list[Path], root: Path) -> list[tuple[str, str, str]]:
+    """收集资产文件的有效行（排除 frontmatter、指针、标题与代码围栏）。"""
+    entries: list[tuple[str, str, str]] = []
+    for path in paths:
         frontmatter = _frontmatter_line_numbers(path)
         fenced = _code_fence_ranges(path)
         for i, line in _lines(path):
@@ -549,19 +563,57 @@ def _asset_duplicate_findings(files: list[Path], root: Path, rule: str, scope: s
             norm = _normalize(line)
             if len(norm) < 30 or line.startswith("- 依赖") or any(token in line for token in POINTER_TOKENS):
                 continue
-            entry = owners.setdefault(norm, {"evidence": line, "locations": []})
-            entry["locations"].append(f"{path.relative_to(root)}:{i}")
+            entries.append((f"{path.relative_to(root)}:{i}", norm, line))
+    return entries
+
+
+def _asset_duplicate_findings(files: list[Path], root: Path, rule: str, scope: str) -> list[dict]:
+    """在给定文件集合中找逐字重复行。"""
+    entries = _asset_entries(files, root)
+    exact: dict[str, dict] = {}
+    for loc, norm, line in entries:
+        entry = exact.setdefault(norm, {"evidence": line, "locations": []})
+        entry["locations"].append(loc)
     findings = []
-    for entry in owners.values():
+    for entry in exact.values():
         if len({loc.rsplit(":", 1)[0] for loc in entry["locations"]}) >= 2:
             findings.append(
                 {
                     "rule": rule,
                     "scope": scope,
+                    "match": "exact",
                     "evidence": entry["evidence"],
                     "locations": sorted(entry["locations"]),
                 }
             )
+    return findings
+
+
+def _asset_near_findings(primary: list[Path], secondary: list[Path], root: Path, rule: str, scope: str) -> list[dict]:
+    """跨层近似重复：主载体（index/feature/baseline）↔ 次级载体（story），每文件取最佳匹配。"""
+    prim_entries = _asset_entries(primary, root)
+    sec_entries = _asset_entries(secondary, root)
+    best: dict[tuple[str, str], tuple[float, str, str, str]] = {}
+    for loc_a, norm_a, raw_a in prim_entries:
+        for loc_b, norm_b, _ in sec_entries:
+            ratio = _near_ratio(norm_a, norm_b)
+            if ratio < 0.95:
+                continue
+            key = (loc_a, loc_b.rsplit(":", 1)[0])
+            if key not in best or ratio > best[key][0]:
+                best[key] = (ratio, loc_a, loc_b, raw_a)
+    findings = []
+    for ratio, loc_a, loc_b, raw_a in best.values():
+        findings.append(
+            {
+                "rule": rule,
+                "scope": scope,
+                "match": "near",
+                "similarity": round(ratio, 3),
+                "evidence": raw_a,
+                "locations": sorted([loc_a, loc_b]),
+            }
+        )
     return findings
 
 
@@ -580,6 +632,10 @@ def scan_requirements_duplicates(root: Path) -> list[dict]:
         ]
         if len(files) >= 2:
             findings.extend(_asset_duplicate_findings(files, root, "requirements-duplicate", epic.name))
+            primary = [path for path in files if path.name in ("_index.md", "_feature.md")]
+            secondary = [path for path in files if path.name.startswith("story-")]
+            if primary and secondary:
+                findings.extend(_asset_near_findings(primary, secondary, root, "requirements-duplicate", epic.name))
     return findings
 
 
@@ -595,7 +651,17 @@ def scan_spec_duplicates(root: Path) -> list[dict]:
         feature = baseline.parent
         files = [baseline] + sorted(feature.glob("story-*.md"))
         if len(files) >= 2:
-            findings.extend(_asset_duplicate_findings(files, root, "spec-duplicate", str(feature.relative_to(root))))
+            scope = str(feature.relative_to(root))
+            findings.extend(_asset_duplicate_findings(files, root, "spec-duplicate", scope))
+            findings.extend(
+                _asset_near_findings(
+                    [baseline],
+                    [path for path in files if path.name.startswith("story-")],
+                    root,
+                    "spec-duplicate",
+                    scope,
+                )
+            )
     if len(baselines) >= 3:
         owners: dict[str, dict] = {}
         for path in baselines:
@@ -615,6 +681,7 @@ def scan_spec_duplicates(root: Path) -> list[dict]:
                     {
                         "rule": "spec-duplicate",
                         "scope": "baseline-boilerplate",
+                        "match": "exact",
                         "evidence": entry["evidence"],
                         "locations": sorted(entry["locations"]),
                     }
