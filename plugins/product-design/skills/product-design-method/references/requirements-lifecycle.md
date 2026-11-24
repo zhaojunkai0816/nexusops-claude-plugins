@@ -112,7 +112,7 @@ requirements/
 - **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
 - **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
 - **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 `metadata.id`（`<域>-<NNN>`，全小写，如 `order-003`），文头统一 schema 见第十三节；文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
-- **feature 无独立索引** -- feature 的描述只在所属 epic 的 `_index.md` 写一次，不建碎片化的 feature 索引文件。
+- **feature 无独立索引** -- feature 的描述与 feature 级业务规则只在所属 epic 的 `_index.md` 对应小节写一次；story 引用该小节，不重抄规则正文。不建 `_feature.md`。存量 `_feature.md` 由 `/ainmm:update` 合并进 `_index.md` 后删除。
 
 **实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
 
@@ -129,7 +129,7 @@ requirements/
   ```
 
   - story：`story-<简短标识>.md`，与需规 story 同名（不跟 `<域>-<NNN>` ID）。
-  - 基线：固定 `_baseline.md`，不用 `feature-<名称>.md`——目录已表达 feature，文件名只表达职责，也避免与需规的 `_feature.md` 混淆。
+  - 基线：固定 `_baseline.md`，不用 `feature-<名称>.md`——目录已表达 feature，文件名只表达职责，避免与需规文件混淆。
   - 禁止在 `docs/spec/` 根下放 `story-*.md` / `feature-*.md`；`docs/spec/README.md` 可作可选索引，不替代目录层级。
 - **何时建**：
   - story 交付设计**每 story 必产**——story 进入技术设计 / 开发时随 spec 落盘，是 spec 合规门的唯一基准。
@@ -144,6 +144,7 @@ requirements/
     - **上收基线**：story 级决策上收时保持原 ID、只换定义位置，不改域前缀；必须换前缀时同批原子重映射（旧号标废弃不复用）。
     - **引用方式**：代码 / 测试引用决策用 D 编号、引用产品行为用 AC/R，**禁引章节号**（`§2.3`）。跨域 / 架构级取舍仍走 ADR。决策行固定为 `| 编号 | 结论 | 理由与被否备选 | 关联 |`，供脚本提取；ID 不再抄进 frontmatter。
 - **自包含与单源**：story 交付设计的核心链路自包含（读者不必追 3 个以上链接）；共享呈现/契约允许**一跳**引用 feature 基线，基线必须给节锚点。共享内容只在基线写一次，story spec 重抄 = 双源违规。
+- **机械样板不进基线**：覆盖矩阵说明、基线文头格式、机械契约说明（如「以 Controller 为准」）等跨 feature 通用样板放 `docs/spec/README.md`，各基线只留一行指针；同一段样板在 ≥3 个基线出现 = 双源违规，`harness-hygiene` 的 `spec-duplicate`（`baseline-boilerplate`）会报。
 - **与 story 协同（单向 spec → story）**：story 交付设计文头 `**对应需规**` 相对链接 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`，引用基线写同目录 `[_baseline.md](_baseline.md)`；基线的 `**对应需规**` 挂需规 feature 与所覆盖 story。**story 不反向挂 spec 链接**（需求文档不感知其详细设计归属）。需求变改 `requirements/`、呈现细节变改 `spec/`（共享部分只改基线）、技术方案变改 story 交付设计，互不影响。
 
 ## 六、architecture/ 定位
@@ -325,7 +326,7 @@ requirements 的 epic _index.md · status: implemented
 
 ## 十三、需求文档文头 schema（统一三键信封）
 
-所有需求文档（epic `_index.md`、feature `_feature.md`、`story-*.md`、`spec/epic-<kebab>/feature-<kebab>/*.md`）统一用 YAML frontmatter 承载文头元数据，固定三个一级键：`name` / `description` / `metadata`。正文不再重复 scalar 元数据（`status` / `version` / `epic` / `feature` 等）。
+所有需求文档（epic `_index.md`、`story-*.md`、`spec/epic-<kebab>/feature-<kebab>/*.md`）统一用 YAML frontmatter 承载文头元数据，固定三个一级键：`name` / `description` / `metadata`。正文不再重复 scalar 元数据（`status` / `version` / `epic` / `feature` 等）。
 
 ```yaml
 ---
