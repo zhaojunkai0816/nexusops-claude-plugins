@@ -6,7 +6,7 @@
 
 ## skill
 
-标准七份在**插件级 [references/](references/)**（java / python / react / vue / vanilla / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
+标准八份在**插件级 [references/](references/)**（java / python / go / react / vue / vanilla / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
 
 - **new**（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
 - **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
@@ -14,6 +14,7 @@
 references（插件级共享标准）：
   - `java.md` —— Java 25 + Boot 4.1 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 12 + springdoc 3.2 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C10）、DDD 五模块骨架、迁移结构
   - `python.md` —— Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、ruff `D` docstring 注释门、api/service/repository/models/clients 目录骨架、pre-commit/CI 同构、Dockerfile 多阶段非 root、冒烟六项
+  - `go.md` —— Go 1.26 + net/http（+Chi 按需）+ sqlc/pgx + slog + Prometheus + 标准库 testing 版本表与必配清单、cmd/internal/pkg 目录骨架、Makefile/CI 同构、Dockerfile 多阶段 distroless 非 root、对账 Checklist；Go 骨架不由模板库渲染，初始化按 reference 与 `go:` skill 手工搭建
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / eslint-plugin-jsdoc 注释门 / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入 / eslint-plugin-jsdoc 注释门）；UI 组件库未确定默认 element-plus，禁手搓
   - `vanilla.md` —— 纯前端无框架：Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest + eslint-plugin-jsdoc 注释门，多页面 MPA，不引入 React/Vue

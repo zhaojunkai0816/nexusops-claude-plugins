@@ -14,7 +14,8 @@ user-invocable: false
 
 > - `pom.xml`/`build.gradle*` → Java 走 java/。
 > - `package.json`/`pnpm-lock.yaml` → 前端走 nginx/。
-> - `go.mod`/`pyproject.toml`/`requirements.txt` → Go/Python 暂无 reference，按官方最佳实践自建并遵守下方红线速览。护拦边界：速览中的通用项（pin 版本/镜像源/SIGTERM/非 root/挂载点/compose 纪律/healthcheck/敏感项守卫）同样适用；Java JVM 参数与 nginx 托管反代细则为栈专属，不套用。
+> - `go.mod` → Go 走 go/。
+> - `pyproject.toml`/`requirements.txt` → Python 暂无 reference，按官方最佳实践自建并遵守下方红线速览。护拦边界：速览中的通用项（pin 版本/镜像源/SIGTERM/非 root/挂载点/compose 纪律/healthcheck/敏感项守卫）同样适用；Java JVM 参数、nginx 托管反代与 Go 静态二进制细则为栈专属，不套用。
 
 > 按任务加载对应 reference，不必全读：
 
@@ -22,6 +23,7 @@ user-invocable: false
 | --- | --- | --- |
 | 选基础/中间件镜像、镜像源、arm64、版本纪律 | [`references/docker-images.md`](references/docker-images.md)（清单型，无模板） | — |
 | Java Dockerfile | [`references/java/dockerfile.md`](references/java/dockerfile.md) | [`references/java/dockerfile-templates.md`](references/java/dockerfile-templates.md) |
+| Go Dockerfile | [`references/go/dockerfile.md`](references/go/dockerfile.md) | 同文件（distroless / scratch 模板） |
 | 前端部署（React 进镜像 + nginx 托管/反代） | [`references/nginx/deploy.md`](references/nginx/deploy.md) | [`references/nginx/deploy-templates.md`](references/nginx/deploy-templates.md) |
 | compose 编排 | [`references/compose/compose.md`](references/compose/compose.md) | [`references/compose/compose-templates.md`](references/compose/compose-templates.md) |
 

@@ -40,9 +40,10 @@ color: green
 - `autotest:pytest-unit-test`（按需，涉基础设施单测层）—— utils 纯逻辑：顶层 `unit_tests/` 不触发 session fixture、suite/sub_suite 分层、契约回归独立算期望、pytest-cov 只对单测开。
 - `python:python-testing`（按需，涉 Python 后端服务测试）—— FastAPI 服务端测试写法：fixture 分层、TestClient/httpx、`dependency_overrides`、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例与契约测试（与 AO 四层接口自动化分工：AO 管接口自动化体系，本 skill 管服务内部单元/集成写法）。
 - `java:junit`（按需，涉 Java 单测层）—— JUnit（Jupiter 6）/Mockito/AssertJ。
+- `go:go-testing`（按需，涉 Go 后端测试）—— Go 测试写法：标准库 testing、表驱动、httptest、testutil fixtures、DB 事务回滚/隔离库、共享库并行断言口径、fake 优先、golden、`-race`/`-count=1`、集成 build tag。与 `go:go-coding-method` 的包边界配合：测试与被测代码同包或 `_test` 包按项目现状。
 - `product-design:product-design-method`（按需）—— cases-e2e.md 判例四：客观报缺口边界——全覆盖不造、有缺口不瞒，缺口处置对照。
 
-**加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest` + `autotest:quality-metrics`（补测模式三件套）；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉前端单元/组件层载 web-unit-test、涉 BDD 载 pytest-bdd、涉后端单测层载 pytest-unit-test / java:junit / python:python-testing），不一次性全载。
+**加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest` + `autotest:quality-metrics`（补测模式三件套）；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉前端单元/组件层载 web-unit-test、涉 BDD 载 pytest-bdd、涉后端单测层载 pytest-unit-test / java:junit / python:python-testing / go:go-testing），不一次性全载。
 
 **加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与落码要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 
@@ -90,7 +91,7 @@ color: green
 - autotest:pytest-api-autotest（references + dev-workflow/case-design）——✅，引用：如两层断言纪律、AO 四层条目、负向直调 AO
 - autotest:quality-metrics（三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体条目
 - autotest:playwright-ui-autotest / autotest:pytest-bdd（按需，涉及时）——✅/未涉及，引用：如 PO 四层 / web-first 断言 / BDD 适用边界
-- web:web-unit-test / autotest:pytest-unit-test / java:junit / python:python-testing（按需，涉及时）——✅/未涉及，引用：如组件单测与 E2E 分层判定 / unit_tests 放置与分层
+- web:web-unit-test / autotest:pytest-unit-test / java:junit / python:python-testing / go:go-testing（按需，涉及时）——✅/未涉及，引用：如组件单测与 E2E 分层判定 / unit_tests 放置与分层 / Go 表驱动与 DB 隔离
 - product-design:product-design-method（按需）——✅/未涉及，引用：如判例四（客观报缺口）
 - 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 

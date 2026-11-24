@@ -129,6 +129,8 @@
 
 ## Go
 
+### 错误与并发
+
 - [ ] 忽略错误（`result, _ := f()`）
 - [ ] goroutine 无退出机制（泄漏）
 - [ ] `context.Context` 未传递或传递错误
@@ -136,7 +138,28 @@
 - [ ] `defer` 写在循环里（累积到函数结束才执行）
 - [ ] 变量遮蔽（shadowing）
 - [ ] map 未初始化就写
+- [ ] map 并发写（直接 fatal）
 - [ ] 错误包装用 `%v` 而非 `%w`（`errors.Is` / `errors.As` 失效）
+
+### 资源与 IO
+
+- [ ] `http.Client` 无 timeout（默认无超时，挂死连接）
+- [ ] `http.Server` 缺 `ReadHeaderTimeout` / `ReadTimeout` / `WriteTimeout` / `IdleTimeout`
+- [ ] `resp.Body` 未关闭或未读掉
+- [ ] `sql.Rows` 未关闭、未检查 `rows.Err()`
+- [ ] 事务 `Begin` 后无 `defer tx.Rollback()`
+- [ ] `time.Tick` 不可停止（应 `NewTicker` + `Stop`）
+- [ ] 无界 goroutine / `errgroup` 不 `SetLimit`
+- [ ] `select` 无 `ctx.Done()` 分支（永久阻塞）
+- [ ] `context.Context` 存进 struct
+
+### 数据与工程
+
+- [ ] 中间层 log 后又 return（重复记录同一错误）
+- [ ] handler 内 `panic` 表达业务失败
+- [ ] SQL 字符串拼接（应参数化 / sqlc）
+- [ ] 接口由实现方预铺大接口、返回接口而非具体类型
+- [ ] `init()` 有副作用（导入即连库/读配置）
 
 ## Java / Spring Boot
 

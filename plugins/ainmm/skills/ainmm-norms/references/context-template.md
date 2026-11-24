@@ -246,6 +246,7 @@ nexusops:
 | --- | --- | --- | --- |
 | <Java 后端> | <JDK 版本 + Maven 版本> | `pom.xml` | `java -version` / `mvn -v` |
 | <Python 后端> | <Python 版本 + uv> | `pyproject.toml` | `python3 --version` / `uv --version` |
+| <Go 后端> | <Go 版本 + 构建工具> | `go.mod` / `go.work` | `go version` |
 | <前端> | <Node 版本 + 包管理器> | `package.json` / `pnpm-lock.yaml` | `node --version` / `pnpm --version` |
 | <容器> | Docker + Docker Compose | `compose.yml` / `deploy/` | `docker version` |
 

@@ -27,6 +27,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（41 个插件）。参考阿�
 | ----------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [java](plugins/java/)                     | skill + lint hook       | Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载                                                                                             |
 | [python](plugins/python/)                 | skill                   | Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载                                                                                       |
+| [go](plugins/go/)                         | skill                   | Go 服务端 / gRPC / CLI / worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证。由 agile-dev:go-developer 加载                                                                                          |
 | [react](plugins/react/)                   | skill + lint hook       | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状                                                                                                                         |
 | [vue](plugins/vue/)                       | skill + lint hook       | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库                                                                                                 |
 | [web](plugins/web/)                       | skill                   | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library，React/Vue/vanilla 通用）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals/Profiler）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance                                           |
@@ -54,7 +55,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（41 个插件）。参考阿�
 
 ### 敏捷交付入口 + 角色 agent 集
 
-**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：16 角色 agent（`@agile-dev:<role>` 独立可调）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
+**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：17 角色 agent（`@agile-dev:<role>` 独立可调）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
 
 四条交付入口：
 
@@ -63,7 +64,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（41 个插件）。参考阿�
 - `/agile-dev:ui <页面/组件/流程>` — 主会话当设计负责人：先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document）→ 读项目设计系统与页面现状 → uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）→ 重设计时用 impeccable critique/audit 取证 → 有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码。
 - `/agile-dev:quick <任务>` — 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行（架构只出轻量方案不产 spec，逐批 Gate1-3，收尾一次 code-reviewer 独立审查后最小提交）；改动约 ≤10 文件/单栈/无新契约时用，超界转 director。
 
-16 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / react-developer / vue-developer / security-developer / code-reviewer / qa-designer / auto-tester / devops-engineer。
+17 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / go-developer / react-developer / vue-developer / security-developer / code-reviewer / qa-designer / auto-tester / devops-engineer。
 
 单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。安全侧 verifier/auditor/pentester 在 security 插件（`@security:verifier` / `@security:auditor` / `@security:pentester`）。
 
@@ -162,6 +163,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 - Java 后端：`java` `jacoco` `autotest` `db` `code-review` `agile-dev` `ainmm` `code-review-graph`
 - React / Vue 前端：`react` 或 `vue` `web` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
 - Python / FastAPI：`python` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
+- Go 后端：`go` `autotest` `db` `devops` `code-review` `agile-dev` `ainmm` `code-review-graph`
 - 纯方法论 / 文档仓：`ainmm`（按需加 `tdd` `debug` `performance`）
 
 ```json

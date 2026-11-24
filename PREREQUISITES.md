@@ -19,6 +19,9 @@
 | curl | 任意现代版本 | HTTP 接口、健康检查、下载 |
 | python3 / python / py + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本；Windows 无 `python3` 常名，脚本按 `python3 → python → py` 择一 |
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
+| Go | 1.26+（项目 `go.mod` 的 `go` / `toolchain` 为准） | Go 后端 / CLI / worker 的构建、测试、pprof；`go vet` / `go build` / `go test -race` |
+| staticcheck / golangci-lint（可选） | 项目启用才装，版本与 CI pin | Go 扩展静态检查；项目未配置时只跑 `go vet` |
+| govulncheck（可选） | 最新稳定版，CI pin | Go 依赖漏洞扫描 |
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
 | 本仓格式化 / 通用 lint（本仓开发专属） | 仓库根 `npm install`（Node ≥ 24；devDeps 见 `package.json`）+ uv | `.mjs`：eslint（recommended + jsdoc 注释门）+ prettier；`.py`：`uvx ruff@0.17.5`（E/F + pydocstyle D）。入口 `scripts/self-lint.sh`，pre-commit 硬门 |
 | jq（本仓开发专属） | ≥ 1.6（`brew install jq`） | `scripts/update-plugins.sh` 解析 `claude plugin list / update` 的 JSON 输出 |
@@ -60,6 +63,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | --- | --- | --- |
 | Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、project:new |
 | Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、project:new |
+| Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、project:new 对账 |
 | 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、project:new |
 | 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
 
@@ -100,6 +104,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 ## 5. 测试与覆盖率
 
 - **Python 测试**：`uv` + `pytest`（项目内 dev 依赖，`uv sync` 安装）；接口自动化额外依赖看项目 `pyproject.toml`。
+- **Go 测试**：标准工具链 `go test`（含 `-race`，需 CGO 可用的平台）；覆盖率 `go test -coverprofile`，无需额外全局 CLI。集成测试按项目 build tag 跑。
 - **Playwright**：`npm install -g @playwright/cli@latest`（Node ≥ 18）；首次 `open` 提示缺浏览器时按提示 `npx playwright install chromium`。
 - **Allure 报告 CLI**（可选）：`brew install allure`（只影响本地看报告）。
 - **autotest-loop CLI**：随 autotest 插件分发 jar，需 **JRE 8+**；备选全局 `npm i -g nexusops-autotest-loop-cli`（易与插件 jar 漂移，默认不用）。

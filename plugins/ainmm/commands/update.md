@@ -208,7 +208,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ## 1.10 prerequisites
 
 - 项目根 `PREREQUISITES.md` 是否存在（有源码/外部依赖的项目应有；纯文档仓可无 → 不算漂移）。
-- **栈运行时对账**：pom.xml / package.json / pyproject.toml / lock 文件的版本 ↔ 清单 §2（语言与工程栈）——新增栈、版本升级/降级 → 提议改对应行（用户确认后落盘）。
+- **栈运行时对账**：pom.xml / package.json / pyproject.toml / go.mod / lock 文件的版本 ↔ 清单 §2（语言与工程栈）——新增栈、版本升级/降级 → 提议改对应行（用户确认后落盘）。
 - **依赖服务对账**：compose / deploy 文件新增或移除服务 ↔ 清单 §6（部署与数据库）→ 提议增删行；远端服务保持「远端」标注。
 - **插件 CLI 对账**：项目启用的 CLI 型插件/能力（mysql / docker / playwright-cli / antd / chrome-devtools / CRG）↔ 清单 §1；CRG 接入状态变化（新增/移除）→ 同步 §4（`uv`/`uvx` + `code-review-graph` + pyyaml）。安装命令与插件库根 `PREREQUISITES.md` 对应节对账，插件升级后命令变了 → 提议刷新。
 - **project.local.yaml KEY 对账**：`project.example.yaml` 的 KEY ↔ 清单 §0 的 KEY 索引 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进清单）。

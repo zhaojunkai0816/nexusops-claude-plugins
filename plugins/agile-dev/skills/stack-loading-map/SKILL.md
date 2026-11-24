@@ -1,6 +1,6 @@
 ---
 name: stack-loading-map
-description: 节点×栈的 skill 加载清单：进入架构/实现/编码/测试节点时，Java、Python、React、Vue 各栈分别加载哪些方法论 skill、哪些核心必载、哪些按批次条件按需加载，含栈判定与加载纪律。当进入编码或测试节点、需要确认该加载哪些栈 skill 时使用。不要用于：skill 内容本身的方法论（按清单加载对应 skill）、需求设计与产品流程。
+description: 节点×栈的 skill 加载清单：进入架构/实现/编码/测试节点时，Java、Python、Go、React、Vue 各栈分别加载哪些方法论 skill、哪些核心必载、哪些按批次条件按需加载，含栈判定与加载纪律。当进入编码或测试节点、需要确认该加载哪些栈 skill 时使用。不要用于：skill 内容本身的方法论（按清单加载对应 skill）、需求设计与产品流程。
 user-invocable: false
 ---
 
@@ -14,6 +14,7 @@ user-invocable: false
 | --- | --- |
 | Java | `pom.xml` / `build.gradle(.kts)` |
 | Python | `pyproject.toml` / `requirements*.txt` / `alembic.ini` |
+| Go | `go.mod` / `go.work` |
 | React | `package.json` dependencies 含 `react` |
 | Vue | `package.json` dependencies 含 `vue` |
 
@@ -31,6 +32,7 @@ user-invocable: false
 
 - **Java**：`java:ddd-code-style`（分层落位与包结构，必载）；涉新增/改接口契约加载 `java:java-api-design`；涉表结构/迁移加载 `db:db-design-migration`（已收录，未装按项目既有迁移约定）。
 - **Python**：`python:python-coding-method`（分层落位）；涉接口契约加载 `python:python-api-design`；涉表结构/迁移加载 `db:db-design-migration`。
+- **Go**：`go:go-coding-method`（包边界与项目形态）；涉 HTTP 契约加载 `go:go-api-design`；涉 gRPC 加载 `go:go-grpc`；涉表结构/迁移加载 `db:db-design-migration`。
 - **React**：`react:react-coding-method`（目录组织与组件边界）。
 - **Vue**：`vue:vue-coding-method`（目录与组件边界）；涉状态设计加载 `vue:vue-state-management`。
 
@@ -70,6 +72,25 @@ user-invocable: false
 - `security:secure-coding-method` —— 涉安全面
 - `devops:docker` —— 涉容器资产
 
+## 四、实现节点（Go）
+
+核心必载：
+- `go:go-coding-method`
+- `go:go-quality-gates`
+
+按需（命中即载）：
+- `go:go-api-design` —— 写/改 HTTP handler、路由、中间件、错误响应、分页、WebSocket、优雅停机
+- `go:go-grpc` —— 写/改 proto、gRPC service、拦截器、流式、grpc-gateway
+- `go:go-data-access` —— 数据库落地批次（sqlc/pgx/事务/迁移）
+- `go:go-concurrency` —— 新起 goroutine、worker pool、channel、共享状态、后台任务
+- `go:go-error-handling` —— 新增/改错误体系、错误映射、panic/recover 边界
+- `go:go-testing` —— 写/改 Go 测试批次（与 `tdd:tdd-method` 配合）
+- `go:go-observability` —— 日志/指标/health/readiness 改动
+- `go:go-cli-worker` —— 写/改 CLI、daemon、worker、cron、backfill
+- `go:go-performance-testing` —— 性能影响评估判定为「有」且需 pprof/bench 取证
+- `security:secure-coding-method` —— 认证/授权/输入处理/文件上传/外部调用
+- `devops:docker` —— 写/改 Dockerfile、docker-compose、`.dockerignore`
+
 ## 四、实现节点（React）
 
 核心必载：
@@ -106,7 +127,7 @@ user-invocable: false
 ## 五、测试节点
 
 - **测试作用域（先于命令）**：Gate3/Gate4 默认只跑**受影响集**（改动文件对应测试 + 被改符号的调用方测试）；全量只在交付基线/发版/CI、跨模块公共契约、影响面不可判、用户明确要求时跑并写触发条件。作用域判定、各栈受影响集命令与红线见 [`../../references/affected-test-scope.md`](../../references/affected-test-scope.md)——不跑无触发条件的全量，不在每批/返工跑 `mvn verify` + `npm build` + 三栈全量。
-- **单测写法**：`java:junit`（Java）/ `python:python-testing`（Python）/ `web:web-unit-test`（React/Vue/vanilla 通用：组件逻辑、hooks、schema、覆盖率、分层判定）/ `vue:vue-test`（Vue 组件写法细节）；React 测试栈按项目现状 Grep 确认后用对应写法。
+- **单测写法**：`java:junit`（Java）/ `python:python-testing`（Python）/ `go:go-testing`（Go：表驱动、httptest、fixture、-race）/ `web:web-unit-test`（React/Vue/vanilla 通用：组件逻辑、hooks、schema、覆盖率、分层判定）/ `vue:vue-test`（Vue 组件写法细节）；React 测试栈按项目现状 Grep 确认后用对应写法。
 - **TDD 纪律**：`tdd:tdd-method`（实现节点已载，测试节点沿用）。
 - **测试设计与变异门**：`autotest:test-design`（TEST-DESIGN.md 六节结构、结果锚点证据映射、Gate6 样例值 + 结果变异与两个指标）。
 - **接口/UI 自动化**：`autotest:pytest-api-autotest`（接口）/ `autotest:playwright-ui-autotest`（UI 场景设计 + 工程结构 + 落码）/ `autotest:autotest-loop`（覆盖率驱动补测闭环）。

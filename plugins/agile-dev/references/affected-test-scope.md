@@ -40,6 +40,9 @@
 | Python 上次失败 | `uv run pytest --lf -q` | 返工回路首选，配合受影响路径收敛 |
 | Python 表达式 | `uv run pytest -k "<被测类名或场景词>" -q` | 命名可检索时用；不可检索回退路径 |
 | Python 全量 | `uv run pytest -q` | 仅第二节触发时 |
+| Go 指定包 | `go test -race ./<改动包>/...` | 受影响包来自改动文件映射 |
+| Go 指定用例 | `go test -race ./<包> -run '<TestX>' -count=1` | 返工/定位单用例时 |
+| Go 全量 | `go test -race ./...` | 仅第二节触发时；CI/交付基线 |
 | 前端单测（相关） | `pnpm exec vitest related --run <改动文件...>` | Vitest 按 import 图反查受影响测试；项目用 npm/yarn 替换执行器 |
 | 前端单测（指定文件） | `pnpm exec vitest run <测试文件...>` | 改动文件映射明确时更可控 |
 | Playwright 单 spec | `pnpm exec playwright test <spec 文件> --grep "<场景>"` | 改动用例优先单跑 |
@@ -50,7 +53,7 @@
 
 ## 四、构建作用域（内环不跑打包）
 
-- **Gate1 只做增量编译/类型检查**：Java `-pl <模块> -am compile`、Python `ruff + mypy`、前端 `tsc --noEmit` / `vue-tsc --noEmit`。
+- **Gate1 只做增量编译/类型检查**：Java `-pl <模块> -am compile`、Python `ruff + mypy`、Go `go vet ./... + go build ./...`、前端 `tsc --noEmit` / `vue-tsc --noEmit`。
 - **`mvn verify` / `mvn package` / `npm run build` / 全栈启动不在每批内环跑**：它们属于交付基线（提交前最终验证 / 部署前 / CI），一次交付跑一次即可。
 - **不 `clean`**：除非命中第二节「缓存/构建产物不可信」。每次 `clean` = 全量重编译，是 20 分钟耗时的头号来源。
 - **依赖/构建配置变更**才升级到全量构建与全量测试。

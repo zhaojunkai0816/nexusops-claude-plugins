@@ -1,6 +1,6 @@
 ---
 name: code-review-method
-description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见、Python 后端审查、FastAPI 代码审查」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、finding 状态标签与结论纪律（审查结论怎么写、证据不足怎么报、覆盖不完整怎么下结论）、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
+description: 代码审查方法论 + 语言无关横切清单库（审查者与被审者双视角）。当用户要「代码审查、review 代码、审查 diff、code review、合并前审查、自查、重审、返工后复审、对待审查反馈、push back 审查意见、Python 后端审查、FastAPI 代码审查、Go 后端审查、Go 代码审查」，或提到 code review、审查、reviewer、被审时使用。覆盖：按规模分诊审查深度（小改动逐行深审/大改动浅审结构性问题并建议拆分，CRG 影响半径修正档位）、对抗性独立会话、多维度审查（安全/性能/正确性/架构兼容/测试/规范，专项清单 reference/ 按需读）、深挖确认（有罪推定/全栈调用链/自我辩论防误报，能跑先跑）、风险打分与证据四要素、finding 状态标签与结论纪律（审查结论怎么写、证据不足怎么报、覆盖不完整怎么下结论）、按类报问题、重审纪律（只核上轮问题点+新增 diff、3 轮上限）、审查后写回项目 known-bad-patterns。不要用于：测试怎么写（查 tdd:tdd-method）、安全代码怎么写（security:secure-coding-method 管「写」，本 skill 只取清单作审查对照）、spec 合规与 AC 覆盖核对（交付链门控）。
 user-invocable: false
 ---
 
@@ -78,6 +78,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 | **测试** | 新行为有新测试跟着、测试测真行为非镜像断言、bug 修复带回归测试 | 对照 `tdd:tdd-method` 的 writing-good-tests 原则 |
 | **规范** | 对照项目既有规范（Grep 项目 known-bad-patterns / 编码规范现状，按项目实际对照） | 项目本地清单（第十节写回维护） |
 | **Python 后端** | async 里同步阻塞、外部调用无 timeout、N+1、裸 dict 跨层、事务边界、SQL 拼接、迁移未评审 | `reference/python-backend-review.md`（FastAPI/SQLAlchemy 专项信号，P0/P1/P2） |
+| **Go 后端** | 错误被吞、goroutine 泄漏、context 未传递、数据竞争、body/rows 未关、事务未回滚、无界并发、SQL 拼接、迁移未评审 | `reference/go-backend-review.md`（服务端/gRPC/CLI/worker 专项信号，P0/P1/P2） |
 
 **可维护性高频信号**（细项）：
 
@@ -92,7 +93,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 **加载纪律**：
 
 - **开局不读 reference**：先按信号扫 diff，扫出可疑维度才读对应清单，一次至多 1-2 份——开局全读 = 2000+ 行清单灌进上下文，稀释的是对 diff 的注意力。
-- **混合 diff 分批配**：前后端都动时按模块分批审，各批只配该栈相关的清单节（React 批读 common-bugs 的 React 节，Python 后端批读 `python-backend-review.md`，不连 Go/Java 节一起读）。
+- **混合 diff 分批配**：前后端都动时按模块分批审，各批只配该栈相关的清单节（React 批读 common-bugs 的 React 节，Python 后端批读 `python-backend-review.md`，Go 后端批读 `go-backend-review.md`，不连其他语言节一起读）。
 - **没扫到安全疑点不读 security**：只有扫到越权/注入/泄露信号才读 `security-review-guide.md` 对应小节，不预防性通读。
 
 ## 五、深挖确认：有罪推定 → 调用链 → 自我辩论

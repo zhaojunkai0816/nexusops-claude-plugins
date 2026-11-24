@@ -77,7 +77,7 @@
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认只出方案）+ reorg 结构重组 + knowledge 知识库审计与整理（一条命令到规范态）+ autotest 覆盖率驱动测试补全 + eval harness 效果评估（两臂 Δ + 代理信号，七入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
-      "version": "1.77.1"
+      "version": "1.78.0"
     },
     {
       "name": "autotest",
@@ -126,7 +126,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.13.0"
+      "version": "1.14.0"
     },
     {
       "name": "performance",
@@ -155,8 +155,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.66.5"
+      "description": "敏捷交付编排：17 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
+      "version": "1.67.0"
     },
     {
       "name": "debug",
@@ -231,6 +231,27 @@
             "**/uv.lock",
             "**/alembic.ini",
             "**/*.py"
+          ]
+        }
+      }
+    },
+    {
+      "name": "go",
+      "source": "./plugins/go",
+      "description": "Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker。由 agile-dev:go-developer 加载",
+      "version": "0.1.0",
+      "relevance": {
+        "topic": "Go 服务端 / gRPC / CLI / worker",
+        "signals": {
+          "filesRead": [
+            "**/go.mod",
+            "**/go.sum",
+            "**/go.work",
+            "**/*.go"
+          ],
+          "cli": [
+            "go",
+            "golangci-lint"
           ]
         }
       }
@@ -317,7 +338,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、注释门、分层骨架、镜像基线、设计令牌生成与设计红线 lint；AskUserQuestion 确认栈与基线后只搭骨架/基础组件/健康检查，存量对账走 update；Java/部署/autotest 由模板库渲染。只定 What，编码 How 归各栈插件",
-      "version": "1.19.2",
+      "version": "1.20.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

@@ -54,6 +54,8 @@ memory: project
   - **性能面 `java:java-performance-coding`（diff 命中请求路径/循环/大数据量/高频创建时必载，不按「感觉」跳过）**。
 - **Python 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/python-backend-review.md`（P0/P1/P2 审查信号）。涉 Python 后端改动时按触达面加载，重点核 async 阻塞、N+1、事务边界、边界模型完整性、迁移评审、依赖准入。
   - 按触达面加载——编码/分层面 `python:python-coding-method` / 工程门禁面 `python:python-quality-gates` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`。
+- **Go 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/go-backend-review.md`（P0/P1/P2 审查信号）。涉 Go 后端改动时按触达面加载，重点核错误吞掉、goroutine 泄漏、context 未传递、数据竞争、资源未关、事务边界、无界并发、迁移安全。
+  - 按触达面加载——编码/包边界/错误面 `go:go-coding-method` + `go:go-error-handling` / 工程门禁面 `go:go-quality-gates` / HTTP 契约面 `go:go-api-design` / gRPC 面 `go:go-grpc` / 数据访问与迁移面 `go:go-data-access` / 并发面 `go:go-concurrency` / 测试面 `go:go-testing` / 可观测面 `go:go-observability` / CLI/worker 面 `go:go-cli-worker`。
 - **前端专项纪律（按需，按 diff 触达栈加载）**：React diff 查 `react:react-coding-method` 的注释门（`references/react-gates.md`）；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的注释门（`references/vue-gates.md`）——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
 

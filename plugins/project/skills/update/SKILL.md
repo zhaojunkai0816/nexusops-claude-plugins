@@ -5,12 +5,12 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
 # update —— 存量项目对表补齐
 
-> 基准与 project:new 同源：插件级 [references/](../../references/) 七份标准（java / python / react / vue / vanilla / autotest / images）——**new 正向对表落盘，本 skill 反向对账补齐**，单一真相源。幂等：已是绿的项跳过，跑多次结果一致。
+> 基准与 project:new 同源：插件级 [references/](../../references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）——**new 正向对表落盘，本 skill 反向对账补齐**，单一真相源。幂等：已是绿的项跳过，跑多次结果一致。
 > 场景：项目初始化时没按标准配齐（缺 allure/DB 驱动/faker 这类）、版本落后于基线、回头补某个部件。
 
 ## 步骤 1：确认对账范围
 
-问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI——项目内 Grep `pom.xml` / `pyproject.toml` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
+问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部）；后端先确认栈（Java / Python-FastAPI / Go——项目内 Grep `pom.xml` / `pyproject.toml` / `go.mod` 依证据判断，拿不准问用户，不瞎猜），前端先确认栈（React/Vue——项目内 Grep package.json 依证据判断，拿不准问用户，不瞎猜）。
 
 ## 步骤 2：扫现状
 
@@ -18,6 +18,7 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 
    - 后端 Java：读 pom.xml（properties 版本 + 依赖 + 模块结构）。
    - 后端 Python：读 pyproject.toml/uv.lock + alembic.ini + ruff/mypy/pytest 配置 + src/app 目录骨架。
+   - 后端 Go：读 go.mod（module/go/toolchain/依赖）+ go.sum + sqlc.yaml + Makefile 目标 + Dockerfile + cmd/internal 目录骨架 + 测试 build tag。
    - 前端：读 package.json（依赖 + scripts + 配置文件存在性）、`design-tokens.json` / `scripts/design-tokens.mjs` / `src/styles/generated/`、`eslint.design-rules.mjs`、prettier 配置是否唯一。
    - autotest：读 pyproject.toml/uv.lock（poetry.lock / requirements.txt / .flake8 / black 配置均为**必须迁移**信号）+ pytest.ini + .pre-commit-config.yaml + ruff 配置 + 目录骨架 + `config/settings.yaml` / `config/environments.yaml`（多环境）+ `utils/env_config.py` + `.env.example`。
    - 镜像：读 Dockerfile/docker-compose.yml/.env.example。
@@ -27,7 +28,10 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 注释门存在性可先跑 `nexusops-rules doctor gate`（CLI ≥ 0.17.0）拿机器清单（Java 两件 XML + pom 绑定 / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
 
    - lint 圈范围配置可跑 `nexusops-rules doctor lint`（CLI ≥ 1.1.0）拿机器清单（解析失败 / 非法条目 / 圈定路径不存在 → missing；pytest 栈未圈范围且项目有 .py → info 提示）。
-   - 再拿对应 reference（[java](../../references/java.md) / [python](../../references/python.md) / [react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md) / [autotest](../../references/autotest.md) / [images](../../references/images.md)）的版本表 + 必配清单 + Checklist 逐项 diff。
+   - 再拿对应 reference 的版本表 + 必配清单 + Checklist 逐项 diff：
+     - 后端：[java](../../references/java.md) / [python](../../references/python.md) / [go](../../references/go.md)
+     - 前端：[react](../../references/react.md) / [vue](../../references/vue.md) / [vanilla](../../references/vanilla.md)
+     - 测试/镜像：[autotest](../../references/autotest.md) / [images](../../references/images.md)
    - 逐项 diff 后产出对账报告：
 
    | 分类 | 判定 | 处置 |
@@ -95,6 +99,15 @@ description: 存量项目对团队标准的对账与补齐——扫描现状逐�
 - **注释门（必补，不设保留偏离）**：缺 `checkstyle-comments.xml` / `checkstyle-suppressions.xml` 或 pom 未绑 `validate` → 从 `java:java-coding-style` 的 `references/` 原样拷贝两份配置（同目录）+ 按 `references/java.md` 三、注释门绑插件（Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0，`failOnViolation=true`、`includeTestSourceDirectory=true`）。
   - **配置存在但与插件基线不一致**（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖（配置是拷贝件，禁手改 XML）；补齐后 `mvn validate` 零违规。
 - **冒烟**：`mvn compile` → 启动 → `/actuator/health` 200。
+
+## 迁移：Go（references/go.md）
+
+- **Go 版本**：`go.mod` 的 `go` / `toolchain`、CI 镜像、Dockerfile 构建镜像三处同步到目标版本；`go mod tidy` 后提交 `go.mod` / `go.sum`。
+- **目录骨架**：缺 `cmd/` + `internal/` 分层 → 按 `references/go.md` 的骨架逐步收敛；存量项目不一次性搬目录，按「改到即迁」处理。
+- **门禁补齐**：无 `gofmt -l` / `go vet` / `go build` / `go test -race` 入口 → 按 `references/go.md` 落 Makefile 最小目标；项目启用 golangci-lint 时配置与 CI 版本 pin，未启用不硬装。
+- **生成物**：有 `sqlc.yaml` / proto 时，CI 加生成后 `git diff --exit-code` 漂移门。
+- **容器**：Dockerfile 非多阶段/root/无 pin → 按 `references/go.md` 与 `devops:docker` 的 Go 模板迁移。
+- **冒烟**：`gofmt -l .` 无输出 → `go vet ./...` → `go build ./...` → `go test -race ./...`。
 
 ## 迁移：前端（references/react.md / vue.md / vanilla.md）
 

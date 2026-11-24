@@ -43,7 +43,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **目录结构**：项目根关键目录 + 一句话用途（只列 AI 不知道会写错的，不面面俱到）。
 - **已有文档**：项目根有无 `AGENTS.md`、`docs/`、`MEMORY.md`、`project.local.yaml`/`project.example.yaml`、`.mcp.json`/`.mcp.json.example`、`.gitignore` 的 memory/config 排除行、`.claude/rules/`（逐文件查基础机制文件存不存在；versioning 是选装件，存在性交给 2.6 确认判定）。
 - **本地开发/部署**：先收已有可执行入口（`scripts/`、`deploy/*.sh`），再看 README 里的起服务命令；记录端口、健康路径、网关入口。
-- **构建/测试命令**：从 pom.xml 的 `<module>`/`<modules>`、package.json `scripts`、Taskfile/Makefile、pytest 配置（`pyproject.toml`/`pytest.ini` 的 markers）提取真实命令。
+- **构建/测试命令**：从 pom.xml 的 `<module>`/`<modules>`、package.json `scripts`、Makefile/Taskfile、go.mod + Makefile（`go build` / `go test` 目标）、pytest 配置（`pyproject.toml`/`pytest.ini` 的 markers）提取真实命令。
 
 ## 2.5 项目装配信号收集（可选模块，非全家桶）
 
@@ -104,7 +104,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **落盘**：产 `project.example.yaml`（入库模板，`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）+ `project.local.yaml`（`nexusops.env` 按实情填实；扫不到实际值的 KEY 留空待用户填）。项目 `.gitignore` 补 `project.local.yaml` 行（缺则补，机械项）。已有则只补缺失 KEY，不覆盖。
 - **单配置文件**：机器私有值统一落 `project.local.yaml`，模板落 `project.example.yaml`；旧项目的 `workspace.local` / `workspace.example` / `.claude/settings.local.json` env 由 `/ainmm:update` 迁移。
 - **插件启用（项目级，按 hook 影响裁剪）**：步骤 2 扫到的栈决定子集，**AskUserQuestion 提案**（默认不全家桶）。
-  - 栈映射：Java → `java`/`jacoco`/`autotest`/`db`；React → `react`；Vue → `vue`；FastAPI → `python`；交付链常用 `code-review`/`agile-dev`/`code-review-graph`；`ainmm` 恒选（观测采集）；纯方法论按需 `tdd`/`debug`/`performance`。
+  - 栈映射：Java → `java`/`jacoco`/`autotest`/`db`；React → `react`；Vue → `vue`；FastAPI → `python`；Go → `go`/`autotest`/`db`；交付链常用 `code-review`/`agile-dev`/`code-review-graph`；`ainmm` 恒选（观测采集）；纯方法论按需 `tdd`/`debug`/`performance`。
   - **带 hook 的插件一律项目级启用**——用户级全局开会让 hook 在所有项目的每次编辑/Bash/Stop 触发；`ainmm` 是唯一可用户级常开的跨项目观测基础设施。
   - 写配置：用 python3 最小 merge 写项目 `.claude/settings.json`：`extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）+ `enabledPlugins` 子集（round-trip 校验失败还原不落盘，已有条目只补不改），`permissions.allow` 已有内容不动（CRG 白名单由 5.8 补）。
   - **worktree 基线（机械项，git 项目）**：同一最小 merge 补 `"worktree": { "baseRef": "head" }`（缺则补，已有不覆盖；round-trip 校验失败还原不落盘）——原生 worktree 从当前本地分支最新提交派生，不落到远端默认分支。
@@ -118,7 +118,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 项目自己的**外部依赖真相源**——让团队和 AI 在动手前知道这台机器/这个项目要预装什么，缺了按文安装。**团队共享、入 git**；机器私有值只列 KEY 索引，不写实际值。
 
-- **来源**：步骤 2 扫到的栈与版本（pom.xml/package.json/pyproject.toml/lock 文件）+ 2.5 的依赖服务信号（compose/deploy）+ 2.6 装配方案（CRG 是否接入）+ 2.7 的 `project.local.yaml` KEY 清单。**只写项目实际用到的**，不套模板全家桶。
+- **来源**：步骤 2 扫到的栈与版本（pom.xml/package.json/pyproject.toml/go.mod/lock 文件）+ 2.5 的依赖服务信号（compose/deploy）+ 2.6 装配方案（CRG 是否接入）+ 2.7 的 `project.local.yaml` KEY 清单。**只写项目实际用到的**，不套模板全家桶。
 - **按 `ainmm:ainmm-norms` 的 `references/context-template.md`「PREREQUISITES.md 骨架」节落地**（节号与插件库根 `PREREQUISITES.md` 同构，插件 skill 引用的 `§1/§6/§9` 才指得准），各节判定：
   - **第 0 节通用基线**：始终保留（Claude Code / ZCode 版本基线 + git/curl/bash）+ `project.local.yaml` KEY 索引（只列 KEY 与用途，值不落此文件）。
   - **第 1 节 CLI 型插件前置检查**：按项目栈与 2.6 确认结果列相关 CLI（如 Maven → 无需额外 CLI；CRG 接入 → `uv`/`uvx` + `code-review-graph` + pyyaml；有 MySQL 配置 → `mysql` 客户端；有前端 E2E → `playwright-cli`）；未启用写「无」。安装命令与插件库根 `PREREQUISITES.md` §1 对齐。
@@ -174,12 +174,13 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - **命令一律落脚本入口**：Gate1/3/4 写 `bash scripts/check.sh` / `bash scripts/build.sh` / `bash scripts/test.sh <受影响参数>` / `bash scripts/dev.sh`；缺脚本先补薄脚本（Java 构建脚本内置坏桩防护），真实命令留在脚本里，不写进 rules。
   - 检测到 Java → `java:java-coding-style` 的 `references/java-gates.md`。
   - 检测到 Python/FastAPI（`pyproject.toml` deps 含 `fastapi`）→ `python:python-quality-gates` 的第九节 Gate 命令 + `references/pyproject-template.md`。
+  - 检测到 Go（`go.mod`）→ `go:go-quality-gates` 的 Gate 命令（`gofmt -l .` / `go vet ./...` / `go build ./...` / `go test -race`）+ `references/makefile-template.md`；陷阱清单取 `go:go-coding-method` 的 `references/go-pitfalls.md`。
   - 前端按 package.json deps 判栈：有 `react` → `react:react-coding-method` 的 `references/react-gates.md`、有 `vue` → `vue:vue-coding-method` 的 `references/vue-gates.md`，两者都有各自生成。
-  - 再扫 pom.xml/pyproject.toml/package.json/Taskfile/Makefile/pytest 配置提取**项目真实命令**填进默认最小集 Gate1–4（如 Maven → `mvn -pl <实际模块> -am compile`；uv → `uv run ruff check . && uv run mypy src`；pnpm → `pnpm type-check`；poetry/uv pytest → `poetry run pytest -m <实际 marker>` / `uv run pytest`）；Gate6 条件门按项目触发面补充。
+  - 再扫 pom.xml/pyproject.toml/go.mod/package.json/Taskfile/Makefile/pytest 配置提取**项目真实命令**填进默认最小集 Gate1–4（如 Maven → `mvn -pl <实际模块> -am compile`；uv → `uv run ruff check . && uv run mypy src`；Go → `go vet ./... && go build ./...`；pnpm → `pnpm type-check`；poetry/uv pytest → `poetry run pytest -m <实际 marker>` / `uv run pytest`）；Gate6 条件门按项目触发面补充。
   - 性能验证由 `performance` 插件按发布/里程碑节奏执行。
   - **monorepo**：命令按模块限定填实（Maven `mvn -pl <模块> -am compile`、pnpm `pnpm --filter <包> type-check`、Python 子包 `cd <子目录> && uv run ...`），Gate 表可按模块行填；扫 deploy 脚本提取端口/网关入口填进 Gate4。
   - Gate 方法论骨架保留，命令栏填项目真实命令，扫不到的留 `<按项目实际填>`。
-  - **必须同时填实测试作用域**：Gate3/Gate4 的受影响集命令（Maven `-pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`、pytest 受影响测试路径 / `--lf`、pnpm `vitest related --run <改动文件>` 或指定测试文件、Playwright 单 spec / `--last-failed`）+ 全量触发条件（交付基线/发版/CI、跨模块公共契约、影响面不可判、用户明确要求）。
+  - **必须同时填实测试作用域**：Gate3/Gate4 的受影响集命令（Maven `-pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`、pytest 受影响测试路径 / `--lf`、Go `go test -race ./<改动包>/...` / `-run '<TestX>' -count=1`、pnpm `vitest related --run <改动文件>` 或指定测试文件、Playwright 单 spec / `--last-failed`）+ 全量触发条件（交付基线/发版/CI、跨模块公共契约、影响面不可判、用户明确要求）。
   - **Gate3 默认受影响集**，`mvn verify` / `mvn clean` / `npm run build` / 全量回归归交付基线，不写进每批内环与返工回路。
 
 ## 5.5 版本模块 rule
@@ -198,6 +199,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - 项目专属红线前与用户确认（不臆造）；**不复述 AGENTS.md 的禁止事项**（AGENTS.md 只留项目特有红线 + 本文件指针）。
 - **`.claude/pitfalls/<stack>-pitfalls.md`（完整陷阱清单，按需读）**：
   - 按检测到的技术栈每栈一个文件；骨架 = 对应栈插件 pitfalls reference + `general.md`。
+    - 栈骨架来源：Java → `java:java-coding-style` 的 pitfalls reference；Python → `python:python-coding-method` 的 `references/python-pitfalls.md`；Go → `go:go-coding-method` 的 `references/go-pitfalls.md`；前端 → `react:` / `vue:` 对应 reference。
   - 再**探索项目代码库发现项目专属陷阱**（Grep 项目真实的类/包/约定/踩坑）填实，新增前与用户确认；检测不到的栈不生成（不硬凑）。
 
 ## 5.5 其余机制文件

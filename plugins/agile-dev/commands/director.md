@@ -17,7 +17,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ## 你的职责
 
 - **任务定性路由**：按任务性质选派角色（路由见执行流程第 3 步）——单点任务派单一角色，链路任务按棒次序逐棒调度；**大批量任务先拆分再跑**（判据与纪律见 `../references/batch-splitting.md`，命中才读——细粒度单元 + 优先级排序 + 逐单元过门 + 过门最小提交，禁一锅端）
-- **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调。
+- **全权调度（主会话层）**：所有角色（含 java-developer / python-developer / go-developer / react-developer / vue-developer / devops-engineer）都由主会话用 Agent 工具直接调。
   - 全链路编排时逐棒传递上游产出（传任务 + 上游产出 + 期望产出，上下文自包含——大块内容 spec 节 / diff / 报告全文**先落盘再传路径与节定位**、agent 自行 Read，自包含指「任务 + 路径 + 定位」自包含，不指全文搬运进 prompt）。
   - **产品链需要多 PM 分头脑暴时**——主会话当 PO **同批并行调** `agile-dev:product-manager`（同一需求议题、独立上下文互不共享，一次消息发多个 Agent 调用），收方案后自己汇总定稿（PO 角色由主会话扮演，流程见 /agile-dev:design）。
 - **并行波次调度（并行性分析前置）**：architect 单元划分产出后主会话即做写集相交分析（两边各自要改的文件有无重叠，Grep/CRG 核触达面）——≥2 个可独立交付单元且改动文件不重叠即按依赖波次 + worktree 并行推进，**不设大批量门槛**（大批量判据只管强制拆分）；契约/数据模型/共享基建/feature 共享基线是先行波，串行先做、提交成基线提交（所有并行分支的共同出发点）（`TASKS.md` 与主分支提交主会话单写；纪律见 `../references/batch-splitting.md`）
@@ -85,7 +85,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ### 编码与评审（步骤 5–8）
 
-5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
+5. java/python/go/react/vue-developer（后端按项目栈选 java/python/go-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
    - **环境就绪预检（先于一切截图比对，防假绿）**：渲染地址端口可达、登录态就绪、截图工具可用，且核渲染的是本单元改动后代码（版本/构建标记对得上——环境不对时截图比的是旧包，「全绿」比「全红」更可怕）；任一不过先修环境，修不了停下报缺项，不带病验收，也不把环境问题记成视觉 FAIL。

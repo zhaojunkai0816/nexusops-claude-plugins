@@ -46,6 +46,7 @@ nexusops-plugins/
   - `guardian`（过程守卫：失败循环哨兵 PostToolUseFailure 同签名连败提醒 + 文件预算守卫 PreToolUse 超范围 deny/提醒 + 会话自交接 Stop 水位 60/70 硬门与 PreCompact 压缩兜底，交接文件统一 `.claude/handoff/` + hook 观测日志 `.claude/logs/hook`——各适配器决策流水与异常留痕，6 个存量适配器已接入 + `/guardian:status` 看板；压缩后 SessionStart 重注入守卫状态；裁定见 ADR-20261117 与自交接族谱 D2）。
 - **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。
   - java / react / vue / web：web 是跨框架前端公共层，含组件/单测方法论 + 前端性能量化验证。
+  - go：Go 服务端 / gRPC / CLI / worker 编码规范 skill 集（编码方法/质量门禁/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker）。
   - autotest：pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合。
   - performance：跨栈通用，k6 负载 + 判定与基线；前端指标归 web，栈专项取证分布在各栈插件。
   - code-review / tdd / product-design。
