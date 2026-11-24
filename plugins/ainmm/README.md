@@ -27,7 +27,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | 入口 command（手动触发） | `/ainmm:clean` | 文档生命周期清理（GC）：按载体半衰期清理 decisions/topics/backlog/requirements/debt/memory/todo，默认只出方案、删除前分批确认；归位优先于删除。 |
 | 入口 command（手动触发） | `/ainmm:knowledge` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化/归位/按域补全 → 验收记分卡；确认态文档只给 diff。 |
 | 入口 command（手动触发） | `/ainmm:autotest` | 覆盖率与缺口驱动的补测编排：按栈采集覆盖率 → 缺口分层归因 → 调 autotest skill 落码 → Gate 验收；只编排，方法论在 autotest 插件。 |
-| 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
+| 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、上下文分层与载体卫生；initialize 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
@@ -160,7 +160,9 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）。
 
-报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 载体卫生扫描 `scripts/harness-hygiene.py`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 正文日期 / 巨型单元格 / 摘要重复）+ 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
+报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 载体卫生扫描 `scripts/harness-hygiene.py`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
+
+反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
 
 ## 设计取舍
 

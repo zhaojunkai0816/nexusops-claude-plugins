@@ -147,6 +147,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - **执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。
   - **派生镜像瘦身**：`docs/services/`、`docs/data-model/` 里出现字段表/端点清单/错误码对照/列字典 → 提议瘦身（用户确认）：保留行为语义、对外承诺、数据形态决策，删除可推导清单；清单直接读代码/DDL/OpenAPI，**不生成替代文档**；目录只剩清单则删目录（非显然约束迁 `.claude/rules/` 或 ADR）。
   - **旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `ainmm:ainmm-knowledge` 的 agile-docs-layout.md 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
+### 1.5.1 需求资产单源对账
+
+`docs/requirements/`、`docs/spec/` 存在时，跑 `harness-hygiene.py` 的 `requirements-duplicate` / `spec-duplicate` 拿确定性清单，按两层单源收敛：
+
+- `_index.md` ↔ `_feature.md` / story 重复：feature 级规则只留 epic `_index.md` 对应小节，story 改引用；存量 `_feature.md` 合并进 `_index.md` 后删除（用户确认）。
+- `_baseline.md` ↔ story 重复：共享内容只留基线，story 改引用基线节锚点；机械样板（覆盖矩阵说明 / 基线文头 / 机械契约说明）移到 `docs/spec/README.md`，基线只留一行指针。
+- ≥3 个基线共用同一段样板：按上一项下沉 README，删除各基线副本。
 
 ## 1.6 docs：知识保鲜与复盘对账
 

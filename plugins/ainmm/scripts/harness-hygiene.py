@@ -4,7 +4,7 @@
 用法:
   python3 harness-hygiene.py [--root <repo>] [--format text|json] [--only <规则ID,...>]
 
-扫描十三类载体问题:
+扫描十五类载体问题:
   - always-loaded-duplicate: AGENTS.md / CLAUDE.md 与 .claude/rules/*.md 之间逐字重复的规范行
   - always-loaded-near-duplicate: 归一化后近似重复的长行（抓改写式复述）
   - always-loaded-concept-duplicate: 同一概念簇在多个常驻文件里各有实质段落（发版 / 静默 / 配置 / 产出落点）
@@ -17,6 +17,8 @@
   - summary-duplication: SKILL.md 与自家 references 之间重复的长行
   - cross-skill-duplicate: 同一长行出现在多个 skill / command / agent（canonical 指针句豁免）
   - pointer-orphan: docs 知识文档没有从 AGENTS.md / rules / README / docs 索引可达的入链
+  - requirements-duplicate: 需求资产层重复（epic `_index.md` / feature `_feature.md` / story 之间）
+  - spec-duplicate: spec 资产层重复（feature 基线 ↔ story，或 ≥3 个基线共用样板）
   - always-loaded-budget: 不作为 finding；输出常驻文件字符/行数指标供 eval 评分
 
 输出: text 摘要或 JSON findings；退出码 0 正常、2 根目录错误。
@@ -521,6 +523,105 @@ def scan_pointer_orphans(root: Path) -> list[dict]:
     return findings
 
 
+def _frontmatter_line_numbers(path: Path) -> set[int]:
+    """返回 frontmatter 的行号集合（0 基，含两条 ---）。"""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError:
+        return set()
+    if not lines or lines[0].strip() != "---":
+        return set()
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            return set(range(0, i + 1))
+    return set()
+
+
+def _asset_duplicate_findings(files: list[Path], root: Path, rule: str, scope: str) -> list[dict]:
+    """在给定文件集合中找归一化重复行（排除 frontmatter、指针、标题与代码围栏）。"""
+    owners: dict[str, dict] = {}
+    for path in files:
+        frontmatter = _frontmatter_line_numbers(path)
+        fenced = _code_fence_ranges(path)
+        for i, line in _lines(path):
+            if (i - 1) in frontmatter or i in fenced or _skippable(line):
+                continue
+            norm = _normalize(line)
+            if len(norm) < 30 or line.startswith("- 依赖") or any(token in line for token in POINTER_TOKENS):
+                continue
+            entry = owners.setdefault(norm, {"evidence": line, "locations": []})
+            entry["locations"].append(f"{path.relative_to(root)}:{i}")
+    findings = []
+    for entry in owners.values():
+        if len({loc.rsplit(":", 1)[0] for loc in entry["locations"]}) >= 2:
+            findings.append(
+                {
+                    "rule": rule,
+                    "scope": scope,
+                    "evidence": entry["evidence"],
+                    "locations": sorted(entry["locations"]),
+                }
+            )
+    return findings
+
+
+def scan_requirements_duplicates(root: Path) -> list[dict]:
+    """扫描需求资产层重复：epic _index.md / feature _feature.md / story 之间。"""
+    base = root / "docs" / "requirements"
+    if not base.is_dir():
+        return []
+    findings = []
+    for epic in sorted(p for p in base.iterdir() if p.is_dir() and p.name.startswith("epic-")):
+        files = _md_files([epic])
+        files = [
+            path
+            for path in files
+            if path.name == "_index.md" or path.name == "_feature.md" or path.name.startswith("story-")
+        ]
+        if len(files) >= 2:
+            findings.extend(_asset_duplicate_findings(files, root, "requirements-duplicate", epic.name))
+    return findings
+
+
+def scan_spec_duplicates(root: Path) -> list[dict]:
+    """扫描 spec 资产层重复：feature 基线 ↔ story，以及跨基线样板。"""
+    base = root / "docs" / "spec"
+    if not base.is_dir():
+        return []
+    findings = []
+    baselines: list[Path] = []
+    for baseline in sorted(base.rglob("_baseline.md")):
+        baselines.append(baseline)
+        feature = baseline.parent
+        files = [baseline] + sorted(feature.glob("story-*.md"))
+        if len(files) >= 2:
+            findings.extend(_asset_duplicate_findings(files, root, "spec-duplicate", str(feature.relative_to(root))))
+    if len(baselines) >= 3:
+        owners: dict[str, dict] = {}
+        for path in baselines:
+            frontmatter = _frontmatter_line_numbers(path)
+            fenced = _code_fence_ranges(path)
+            for i, line in _lines(path):
+                if (i - 1) in frontmatter or i in fenced or _skippable(line):
+                    continue
+                norm = _normalize(line)
+                if len(norm) < 30 or any(token in line for token in POINTER_TOKENS):
+                    continue
+                entry = owners.setdefault(norm, {"evidence": line, "locations": []})
+                entry["locations"].append(f"{path.relative_to(root)}:{i}")
+        for entry in owners.values():
+            if len({loc.rsplit(":", 1)[0] for loc in entry["locations"]}) >= 3:
+                findings.append(
+                    {
+                        "rule": "spec-duplicate",
+                        "scope": "baseline-boilerplate",
+                        "evidence": entry["evidence"],
+                        "locations": sorted(entry["locations"]),
+                    }
+                )
+    return findings
+
+
 def always_loaded_metrics(root: Path) -> dict:
     """统计常驻与条件加载文件的字符/行数，供 eval 成本评分。"""
     rows = []
@@ -559,6 +660,8 @@ def collect(root: Path, only: set[str] | None = None) -> dict:
         "summary-duplication": scan_summary_duplication,
         "cross-skill-duplicate": scan_cross_skill_duplicates,
         "pointer-orphan": scan_pointer_orphans,
+        "requirements-duplicate": scan_requirements_duplicates,
+        "spec-duplicate": scan_spec_duplicates,
     }
     findings = []
     for rule, scanner in scanners.items():

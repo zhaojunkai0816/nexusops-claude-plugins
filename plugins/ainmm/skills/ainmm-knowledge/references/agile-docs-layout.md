@@ -128,6 +128,8 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 
 **内容分账：设计本体自包含叙述，字段级引用知识库；共享内容只在基线写一次**——读者不必追 3 个以上链接就能看懂本 story 核心链路怎么做、为什么跑得通，共享呈现/契约允许一跳引用同目录基线节锚点。
 
+**机械样板不进基线**：覆盖矩阵说明、基线文头格式、机械契约说明（如「以 Controller 为准」）等跨 feature 通用样板放 `docs/spec/README.md`，各基线只留一行指针；同一段样板在 ≥3 个基线出现 = 双源违规，`harness-hygiene.py` 的 `spec-duplicate` 会报。
+
 - **文头元数据（三键信封，机器可校验）**：`name` / `description` / `metadata`；`metadata.type` 为 `spec-baseline` 或 `spec-story`，`layer`（`feature` / `story`）/ `status`（`draft` / `in_progress` / `implemented`）/ `originSessionId`（必填）。
   - `sources`：`story` 层至少含 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`；`feature` 层含共享该基线的 ≥2 个 story 路径。
   - `domain`：定义域级 D 时必需，写小写域前缀如 `pde`。

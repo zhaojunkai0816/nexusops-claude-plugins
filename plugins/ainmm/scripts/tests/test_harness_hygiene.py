@@ -150,6 +150,35 @@ class HarnessHygieneTests(unittest.TestCase):
         self.assertTrue(any(row["file"] == ".claude/rules/cond.md" for row in metrics["conditional"]))
         self.assertFalse(any(row["file"] == ".claude/rules/cond.md" for row in metrics["files"]))
 
+    def test_requirements_duplicate(self):
+        """Epic 索引与 story 重复规则正文应命中。"""
+        line = "同一 feature 级业务规则只应在 epic 索引写一次，story 引用它，不得重抄规则正文。"
+        self.write("docs/requirements/epic-x/_index.md", f"# Epic\n\n{line}\n")
+        self.write("docs/requirements/epic-x/feature-a/story-a.md", f"# Story\n\n{line}\n")
+        self.assertIn("requirements-duplicate", self.rules(HYGIENE.collect(self.root)))
+
+    def test_requirements_frontmatter_not_duplicate(self):
+        """Frontmatter 行（如 originSessionId）不计入需求资产重复。"""
+        frontmatter = "---\nname: x\nmetadata:\n  originSessionId: sess_x\n---\n"
+        self.write("docs/requirements/epic-x/_index.md", f"{frontmatter}# Epic\n\n正文。\n")
+        self.write("docs/requirements/epic-x/feature-a/story-a.md", f"{frontmatter}# Story\n\n正文。\n")
+        self.assertNotIn("requirements-duplicate", self.rules(HYGIENE.collect(self.root)))
+
+    def test_spec_duplicate_baseline_story(self):
+        """Feature 基线与 story 交付设计重复正文应命中。"""
+        line = "覆盖矩阵按 story 分行，每行给机检结论，不抄测试路径与 nodeid。"
+        self.write("docs/spec/epic-x/feature-a/_baseline.md", f"# Baseline\n\n{line}\n")
+        self.write("docs/spec/epic-x/feature-a/story-a.md", f"# Story\n\n{line}\n")
+        self.assertIn("spec-duplicate", self.rules(HYGIENE.collect(self.root)))
+
+    def test_spec_boilerplate_across_baselines(self):
+        """三个以上基线共用同一段样板应命中 baseline-boilerplate。"""
+        line = "本基线只装跨 story 稳定内容，story 交付设计引用本文节锚点，不重抄。"
+        for name in ("a", "b", "c"):
+            self.write(f"docs/spec/epic-x/feature-{name}/_baseline.md", f"# Baseline\n\n{line}\n")
+        findings = [f for f in HYGIENE.collect(self.root)["findings"] if f["rule"] == "spec-duplicate"]
+        self.assertIn("baseline-boilerplate", {f.get("scope") for f in findings})
+
     def test_only_filter(self):
         """--only 规则子集只跑指定扫描。"""
         self.write("docs/topics/orphan.md", "# 孤岛\n\n正文。\n")
