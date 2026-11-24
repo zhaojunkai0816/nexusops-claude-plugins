@@ -226,12 +226,13 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - 发版推导不需要安装——AI 跑 `nexusops-rules version plan` 即得（只读，不写文件不发版）。用户未确认启用版本模块 → 版本门禁不装、pre-commit 版本行不接。
 - **提交门禁（默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/commit-gate.sh` 到项目 `scripts/`（**pre-commit 薄入口**：调 `nexusops-rules commit`——暂存区凭据 security-credential-* + 提交纪律 commit-*；CLI 缺失时如实提示并放行）。
 - **署名校验 + 溯源（与版本无关，默认装）**：复制 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh` 到项目 `scripts/`——**commit-msg 薄入口**，调 `nexusops-rules commit --message-file "$1"`：原生 AI 署名放行、只提醒编造身份（`nexusops-rules explain signature-unknown-identity`）；`rules.provenance.enabled: true` 时注入 Provenance-Session。CLI 缺失时如实提示并放行。
+  - **开启溯源配置**：同时在 `project.yaml` 写 `nexusops.rules.provenance.enabled: true`——否则脚本只校验署名，不注入 `Provenance-Session`、不写本地台账。用户明确不要溯源才写 `false` 并在 README 说明。
 - 接入 pre-commit hook（版本门禁 + 提交门禁）：
   - 前端项目（husky 管理）→ `.husky/pre-commit` 加两行（`bash scripts/commit-gate.sh` + 启用版本模块时 `bash scripts/version-gate.sh`）。
   - 无 npm 的仓库（Java 等）→ **直装 `.git/hooks/pre-commit`**——不存在则建（`#!/bin/sh` + 转发行），已存在则末尾追加转发行（grep 去重，不覆盖已有内容）+ `chmod +x`。
   - `git config core.hooksPath` 已设（如 husky）→ 加到该目录的对应 hook。`.git/hooks` 不进版本库，重克隆重跑一次接入——门禁逻辑本体在版本化的 `scripts/`，不受影响。
 - 接入 commit-msg hook（署名校验 + 溯源注入，只有 commit-msg 拿得到 message 文件路径）：前端项目（husky 管理）→ `.husky/commit-msg` 加 `bash scripts/check-ai-signature.sh "$1"`；无 npm 的仓库 → 同上直装 `.git/hooks/commit-msg`（追加转发行 `bash scripts/check-ai-signature.sh "$1"`；`core.hooksPath` 已设则加到该目录）。
-- 接入 post-commit hook（溯源台账，可选）：`.git/hooks/post-commit` 追加转发行 `bash scripts/check-ai-signature.sh --post-commit`——一行一 commit 追加提交指纹进 `.claude/logs/provenance/commits.jsonl`（observe 级观测，失败静默；`core.hooksPath` 已设则加到该目录）。
+- 接入 post-commit hook（溯源台账，默认接）：`.git/hooks/post-commit` 追加转发行 `bash scripts/check-ai-signature.sh --post-commit`——一行一 commit 追加提交指纹进 `.claude/logs/provenance/commits.jsonl`（observe 级观测，失败静默；`core.hooksPath` 已设则加到该目录）。
 - 不覆盖已有 hook 文件，只提示用户接入方式（脚本内部注释有接入说明）。
 - 项目已有自己的版本门禁则跳过，不强制。
 

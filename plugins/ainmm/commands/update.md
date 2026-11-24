@@ -265,6 +265,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
     - pre-commit 调 `commit-gate.sh`（版本模块项目加 `version-gate.sh`）；commit-msg 调 `check-ai-signature.sh`；缺任一即列漂移。
     - 路径从 hook 执行目录可解析：子包 `.husky` 里写 `bash scripts/version-gate.sh` 会解析到子包内不存在的脚本 → 改 `../scripts/...` 或根相对路径。
     - hook 里出现内联旧署名逻辑、退役规则 ID 或自写校验 → 列清单改接薄入口。
+  - **溯源配置对账**：`check-ai-signature.sh` 已装但 `project.yaml` 缺 `nexusops.rules.provenance.enabled: true` → 提议开启（团队共享配置）；post-commit 缺 `check-ai-signature.sh --post-commit` → 提议补（本地台账）。用户明确不要溯源 → 写显式 `enabled: false` 并在 README 说明，不留隐式缺省。
   - **分工边界**：这些项目脚本管「人的提交」；模型侧提交纪律（AI 署名/凭据/debt 台账等）由已装插件 hook 零安装兜住，缺项目脚本 ≠ 模型侧裸奔，不重复装配。
 
 ## 1.13 路径漂移（跨 memory / docs / AGENTS.md）
@@ -377,7 +378,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致；禁止事项只留项目特有红线 + rules 指针，跨载体重复杂条目已列为去重项。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
-- [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）、提交门禁与署名校验脚本始终与模板一致且 hook 接薄入口。
+- [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）、提交门禁与署名校验脚本始终与模板一致且 hook 接薄入口、溯源配置与 post-commit 台账已对账。
 - [ ] 退役契约：旧签名与项目自有退役对象扫过全部 living Markdown（含子项目 README）、旧脚本/hook、退役规则 ID 与 `nexusops-rules` CLI 版本下限；现行文档已处置，ADR / review / delivery 等历史载体豁免。
 - [ ] 旧脚手架残留：`.claude/scripts/` 只剩 `.keep`、`.claude/agent-memory/` 等旧目录已列清单；`docs/` 下结论性报告已提示迁 `.claude/reports/<插件>/`。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。
