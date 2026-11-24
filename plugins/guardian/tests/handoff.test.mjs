@@ -112,13 +112,18 @@ function run(root, args, env = {}) {
   return { code: r.status, stdout: r.stdout || '', stderr: r.stderr || '' }
 }
 
+/** 等 stub 把参数与环境全部写完（出现完成标记）再断言，避免读到写了一半的文件。 */
 function waitFor(file, ms = 3000) {
   const end = Date.now() + ms
   while (Date.now() < end) {
-    if (existsSync(file)) return true
+    try {
+      if (readFileSync(file, 'utf8').includes('---DONE---')) return true
+    } catch {
+      /* 文件尚未创建 */
+    }
     spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 20)'])
   }
-  return existsSync(file)
+  return false
 }
 
 test('validate：合法交接通过', () => {
@@ -197,6 +202,7 @@ function stubClaude() {
       '  printf "%s\\n" "$@"',
       '  echo "---ENV---"',
       '  env | grep -E "CLAUDE_CODE_(CHILD_SESSION|FORCE_SESSION_PERSISTENCE|MESSAGING)|NEXUSOPS_HANDOFF" || true',
+      '  echo "---DONE---"',
       '} > "$HANDOFF_STUB_OUT"',
       '',
     ].join('\n'),
