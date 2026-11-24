@@ -44,6 +44,7 @@ UI 自动化的**场景设计 → 用例落码 → 工程化 → 运行与自愈
 - 用 `expect(locator).toBeVisible()` / `toBeEnabled()` / `toHaveText()` 等 web-first 断言，Playwright 自动重试到超时。
 - **禁** `page.waitForTimeout(ms)` / `sleep` 兜底时序——时序问题靠 web-first 断言或 `waitFor` 事件，不靠固定等待。
 - 仅在 web-first 断言无法覆盖的场景（如等待网络响应）用 `waitForResponse` / `waitForLoadState`。
+- **视觉取证先断言状态**：截图比对前先断言目标状态确实成立（要截「选中态」先断言已选中）——拿错误状态的截图认真比对，会把对的样式改坏。
 
 ## 三、自动等待
 

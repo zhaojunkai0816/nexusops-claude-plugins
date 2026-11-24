@@ -88,6 +88,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 5. java/python/react/vue-developer（后端按项目栈选 java/python-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../references/batch-splitting.md`）。
 6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
+   - **环境就绪预检（先于一切截图比对，防假绿）**：渲染地址端口可达、登录态就绪、截图工具可用，且核渲染的是本单元改动后代码（版本/构建标记对得上——环境不对时截图比的是旧包，「全绿」比「全红」更可怕）；任一不过先修环境，修不了停下报缺项，不带病验收，也不把环境问题记成视觉 FAIL。
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
    - 再含 UI 视觉变更的交付单元过 `uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `../references/design-craft.md` 过 P0 七条，并对照 feature 的 `ui-states.json` 逐状态/逐流转覆盖审计；P0 任一命中或缺契约状态即 FAIL，must-fix 0 才算 PASS。
    - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工；重设计先留基线，继承问题单独列。
@@ -97,6 +98,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 9. devops-engineer（先确认）。
 10. qa-designer（验收模式，有 `test-design.md` 则对照设计 + Gate4；无则整体覆盖核对；有结果锚点时执行结果变异）：
+    - **验收前置——接缝验证（多单元/跨棒交付，主会话亲自跑）**：对「A 单元产出被 B 单元真实消费」的每条跨单元路径用真实用户操作跑通（UI 类含刷新与整页冷启动重开——初始化时序问题只在冷启动暴露）；逐点各自过门 ≠ 整体可用，接缝问题如实登记（返工或上线待办），不为过验绕过；单单元交付记「不涉及」。
     - 验收报告分报变异覆盖率与变异检出率：覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据。两个数不合并、不互相替代。
     - 验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵（含 `非用户可见` 记账、每 story 有行、逐行机检结论——禁抄测试路径/nodeid 入档），交主会话落 feature 基线 `_baseline.md`。
     - 用户明说补全测试时接补测棒：auto-tester 一体补测（单元/接口/UI/BDD e2e 按适用面：设计+落码+自验）。
@@ -149,7 +151,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
 - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
 - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `test-design.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
-- 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**
+- 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`tasks.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**；多单元交付的接缝验证已做（跨单元消费链路真实跑通，UI 含刷新/冷启动整页重开），单单元记「不涉及」
 - 测试作用域已循——Gate3/Gate4/Gate6 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」
 - 性能交接已记——带性能目标或热点路径的 story 在交付汇总列出「待专项验证」项并指向 spec 性能节；未把性能目标标成已验收
 - Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；**有结果锚点时结果变异覆盖率与检出率已算并分报**（覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据）；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`
@@ -181,7 +183,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
-每次 Agent 返回先过两道编排校验：**自洽校验**——agent 结论与报告明细矛盾（称 PASS/全绿但明细含失败或缺口项、称已验证但无证据路径），并行单元报告缺「完工自审」节，即判契约违约，退回重报、不采信结论；**人的位置在信息最不确定处**——验收口径 / 范围边界 / 不可逆操作 / 敏感路径这些拿不准的点停下问人，其余不确定由门禁自动打回重拆，不逐环节等人。
+每次 Agent 返回先过两道编排校验：**自洽校验**——agent 结论与报告明细矛盾（称 PASS/全绿但明细含失败或缺口项、称已验证但无证据路径、用「其余正常/同上/略」等聚合结论盖住未逐条判定的条目），并行单元报告缺「完工自审」节，即判契约违约，退回重报、不采信结论；**人的位置在信息最不确定处**——验收口径 / 范围边界 / 不可逆操作 / 敏感路径这些拿不准的点停下问人，其余不确定由门禁自动打回重拆，不逐环节等人。
 
 子代理只负责报待确认点/遗留风险（按「问题｜为什么需要决策｜建议含推荐｜回退」给，缺决策要素退回重报），**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
 

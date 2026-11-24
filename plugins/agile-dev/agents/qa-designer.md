@@ -75,7 +75,7 @@ color: green
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载（autotest:test-design + autotest:autotest-loop + pytest-api-autotest），未加载不产出报告
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
-   - 每条 AC 都标了覆盖状态（✅/⚠/❌），无遗漏
+   - 每条 AC 都标了覆盖状态（√已覆盖 / !部分覆盖 / ×未覆盖，不适用带理由），无遗漏——禁「其余正常/同上/略」等聚合结论代替逐行判定
    - 带 jakarta/pydantic 校验约束的接口都有注解对账矩阵，每条 covered / n-a / skip 有着落，无静默遗漏；涉字段约束的设计已做三方对账，UI 负向与 API 直调负向成对，每行业务依据（`R<n>`）已核、无依据项已上抛
    - 视觉/交互呈现类 AC 逐条映射到可观察断言，无法自动化的显式标 manual、未虚标 covered
    - 设计模式：已按 `autotest:test-design` 的六节结构产出（逐行状态 + 断言意图 + AC ID），该 skill 自查全过；结果锚点无缺失映射；当前 story 的 `ui-states.json` 已 `validate` 通过且 coverage 与交互面清单对账；不可验 AC / 未定义交互态已上抛。

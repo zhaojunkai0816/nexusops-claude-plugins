@@ -104,7 +104,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门（crapper/mutator/dryer 必需，CRAP<10 / 重复<0.8 / 变异幸存 0）。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件",
-      "version": "1.27.1"
+      "version": "1.27.2"
     },
     {
       "name": "webapp-testing",
@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.66.3"
+      "version": "1.66.4"
     },
     {
       "name": "debug",

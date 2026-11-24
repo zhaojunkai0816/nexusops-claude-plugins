@@ -2,6 +2,11 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.66.4 - 2026-11-24
+
+### 新增
+- 借鉴全周期需求工作流——环境预检/接缝验证/出处类型/反糊弄纪律
+
 ## 1.66.3 - 2026-11-23
 
 ### 新增
