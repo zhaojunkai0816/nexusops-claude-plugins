@@ -60,7 +60,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 1. `mkdir -p .claude/delivery/<YYYYMMDDHHmmss>-<slug>/`（时间用 `date +%Y%m%d%H%M%S` 取真实值，slug 取需求短名）。
 2. 按 `../references/delivery-workspace.md` 的 `INTENT.md` 文头模板写，`status=active`；`refs` 先留空，定稿后补。
 3. 此阶段只写 `INTENT.md`；`DECISIONS.md` 在有决策时创建；`PLAN/DESIGN/TODO` 在出现对应内容时再写。进入实现前由 director/quick 补 `PLAN.md`；仅需求设计不进入实现时，`PLAN.md` 写一句「仅需求设计，不进入实现」。
-4. 确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/` 与 `.claude/delivery/**/TASKS.md`（附件与进度状态不入 git）。
+4. 确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件本地证据，不入 git）。
 5. 建立/恢复 `DECISIONS.md`（有决策时创建）：决策与风险一条一行记入；此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
 
 过程文件永久保留，不删除、不 gc；`docs/` 只收非派生知识，不复制交付内容。

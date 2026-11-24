@@ -16,26 +16,31 @@
 
 ## 文头
 
+文头只放检索元数据：`name` / `description` / `metadata`（`docs check` 的 `docs-header-schema` 硬校验；debt **禁写 `metadata.status`**）。债务 ID 由文件名承载，类型 / 状态 / 复审日期写正文。
+
 ```markdown
 ---
-title: "技术债：支付重试固定 3 次"
+name: debt-20261110-pay-003-retry-fixed-3
 description: "重试次数硬编码不可配置，每次调整需改代码并回归"
-status: open
-debt_id: debt-pay-003
-debt_type: 代码
-confirmed: <YYYY-MM-DD>
-review_by: <YYYY-MM-DD>
-owner: <责任人，可选>
+metadata:
+  type: debt
+  originSessionId: <会话 ID>
+  confirmed: 2026-11-10
+  owner: <责任人，可选>
+  scope: pay
+  baseline_commit: <登记时代码基线，可选>
 ---
 
 # 技术债：支付重试固定 3 次
 
-> 来源: <主动欠债的交付决策 / 架构评审 / 质量度量 / 事故复盘 + 人>
+> 来源：<主动欠债的交付决策 / 架构评审 / 质量度量 / 事故复盘 + 人>
+> ID：debt-<域>-<3位序号> ｜ 类型：<设计/代码/测试/文档/依赖/运维/数据> ｜ 状态：open ｜ 复审：<YYYY-MM-DD>
 ```
 
-- `status`：`open`｜`accepted`（偿还验证通过即删文件，不留 `repaid` 长期态）
-- `debt_type`：设计 / 代码 / 测试 / 文档 / 依赖 / 运维 / 数据
-- `review_by`：下次复审日期；`accepted` 项到期必须复审
+- `name` 必须等于文件名去 `.md`；`description` 单行 ≤160 字（索引生成取它）。
+- `confirmed` = 登记日期；`scope` / `baseline_commit` / `owner` 可选。
+- **状态 / 类型 / 复审在正文**：debt 条目级字段不进文头；状态 `open`｜`accepted`（偿还验证通过即删文件，不留 `repaid` 长期态），`accepted` 项到期复审。
+- 类型：设计 / 代码 / 测试 / 文档 / 依赖 / 运维 / 数据。
 
 ## 正文（固定四节）
 
@@ -57,7 +62,7 @@ owner: <责任人，可选>
 - 触发：下一迭代支付配置化 / 渠道接入
 - 承接：`TODO.md` 行 / story ID / backlog 条目
 
-> `status: accepted` 时，本节换成「接受理由 + 下次复审日期 + 复审不通过怎么办」。
+> 状态为 `accepted` 时，本节换成「接受理由 + 下次复审日期 + 复审不通过怎么办」。
 
 ## 证据
 
@@ -66,15 +71,18 @@ owner: <责任人，可选>
 - 图或指标按实际给（CRG 热点 / CRAP / 覆盖率 / 事故记录），不编造
 ```
 
-## 台账索引行
+## 台账索引（机器生成）
 
-README 只做索引，一行一条链到详情，不承载成因/回退等长文本：
+`debt/README.md` 固定两段：简介 blockquote + `## 索引`。索引段由 `nexusops-rules docs index` 从详情文件文头生成，**禁手改**（`docs index --check` 比对漂移）：
 
 ```markdown
-| ID | 债务 | 类型 | 证据 | 维护成本 | 偿还策略 | 状态 | 复审 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| debt-pay-003 | 支付重试固定 3 次 | 代码 | [详情](debt-<YYYYMMDD>-pay-003-retry-fixed-3.md) · `Retryer.java:42` | 每次调整重试策略需改码发版 | 短期：配置化，测试覆盖 1/3/5 次 | open | <YYYY-MM-DD> |
+## 索引
+
+- [技术债：支付重试固定 3 次](debt-20261110-pay-003-retry-fixed-3.md) —— 重试次数硬编码不可配置，每次调整需改代码并回归
 ```
+
+- 索引只放标题（首个 H1，有 `title` 时优先）+ `description`（检索入口）；ID / 类型 / 证据 / 维护成本 / 偿还策略 / 状态 / 复审日期都在详情文件，不抄进索引——抄进去的活数据必腐。
+- 详情文件的 H1 标题与 `description` 写全，索引才有内容；漏登记由 `docs check` 的 `docs-debt-index`（ERROR）拦。
 
 ## 偿还与删除
 

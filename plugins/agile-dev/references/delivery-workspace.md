@@ -5,7 +5,7 @@
 ## 一、模型
 
 - **一交付一文件夹**：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间戳连续无分隔，字典序 = 时间序；文件夹直接位于 `.claude/delivery/` 下。
-- **状态文件**：有交付卡时 `INTENT.md` 必备；`PLAN.md` / `SUMMARY.md` 在代码交付路径必备（仅需求设计：PLAN 写一行、SUMMARY 不写）；`TASKS.md` 大批量/多单元交付必备（执行进度，gitignore）；`DESIGN.md` / `DECISIONS.md` / `TODO.md` 按需。
+- **状态文件**：有交付卡时 `INTENT.md` 必备；`PLAN.md` / `SUMMARY.md` 在代码交付路径必备（仅需求设计：PLAN 写一行、SUMMARY 不写）；`TASKS.md` 大批量/多单元交付必备（执行进度）；`DESIGN.md` / `DECISIONS.md` / `TODO.md` 按需。
 - **决策台账**：有交付卡 → `.claude/delivery/<id>/DECISIONS.md`；无交付卡 → `.claude/specs/DECISIONS.md`；同一任务只写一处。无卡任务的决策需要跨会话/跨人可见或长期留档 → 先建交付卡（或把长期结论蒸进 `docs/` / ADR），再记。
 - **审查结论**：verdict 与需整改项进 `DECISIONS.md`（需拍板/整改）或 `SUMMARY.md`（最终 verdict）；不单独为每份审查建报告文件。
 - **附件/证据**：所有 agent 产出统一落 `attachments/`——测试结果、覆盖率、日志、截图、需要留档的审查全文；`attachments/` **gitignore、禁止入 git**，共享证据走 CI artifacts；SUMMARY 只写计数/来源，不链接本地附件。
@@ -78,7 +78,7 @@ refs:
 - **一个事实只写一处**：状态文件管结论，`DECISIONS.md` 管决定与整改项，`attachments/` 管所有 agent 产出/证据（gitignore、不入 git），`docs/` 管长期知识；其他位置用链接指过去。
 - **PLAN vs DESIGN**：PLAN 管“怎么切、先做什么、改哪些文件、怎么验收”；DESIGN 管“接口长什么样、表怎么建、链路怎么走、失败怎么处理”。互不抄。
 - **INTENT vs PLAN**：INTENT 管“为什么做、不做什么”；PLAN 管“怎么拆、先做哪块”。
-- **PLAN vs `TASKS.md`**：同一交付目录内的两个文件——`PLAN.md` 管单元拆分/顺序/文件范围/验收标准（tracked）；`TASKS.md` 管执行进度、提交回写与续接（gitignore，唯一进度状态源）。
+- **PLAN vs `TASKS.md`**：同一交付目录内的两个文件——`PLAN.md` 管单元拆分/顺序/文件范围/验收标准（tracked）；`TASKS.md` 管执行进度、提交回写与续接（tracked，唯一进度状态源）。
 - **交接文件 vs 状态文件**：`handoff-<slug>.md` 只记续接所需（frontmatter + 八节），不复制 PLAN / `TASKS.md` 全文；统一落项目 `.claude/handoff/`（不随任务工作空间走），模板与代数语义见 [guardian 交接模板](../../guardian/references/handoff-template.md)。
 - **长任务执行记录进交接**：收尾或交接时，把跑长 Gate、后台子代理、长测试的执行记录写进交接的 `## Executions` 节（执行 id / 命令 / running|done|unknown / 产物路径 / consumed|pending），接手会话按实际状态核对，不一律重跑。
 - **并行隔离**：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件；`TASKS.md` 只记 `隔离` 与 `会话` 标识，合并后的主分支 sha 回写「提交 sha」列（纪律见 [batch-splitting.md](batch-splitting.md)）。
@@ -107,7 +107,7 @@ git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 - 交付提交必须带 `Task: <deliveryId>` trailer（director / quick 提交步骤已内置）；否则代码与交付目录断链。
 - 交付目录单向引用 docs；docs 不反向引用 delivery。
 - 交付目录不链接 `.claude/specs/`；需要共享证据走 CI artifacts。
-- 项目 `.gitignore` 必须有 `.claude/delivery/**/attachments/` 与 `.claude/delivery/**/TASKS.md`；首次建交付目录时由入口补行。
+- 项目 `.gitignore` 必须有 `.claude/delivery/**/attachments/`；首次建交付目录时由入口补行。
 
 ## 七、入口编排
 

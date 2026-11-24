@@ -2,6 +2,11 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.68.1 - 2026-11-24
+
+### 修复
+- TASKS 随交付卡入库；修正 ainmm 技术债模板与生成索引口径
+
 ## 1.68.0 - 2026-11-24
 
 ### 修复
