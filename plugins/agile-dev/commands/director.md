@@ -41,11 +41,11 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **落盘统一在主会话**：审查/质检 agent（product-reviewer / architect / product-spec-reviewer / code-reviewer / qa）不调 Write——只返回内容，你（主会话）统一落盘；developer 直接改码（其 Edit/Write 与独立调用一致，被拒时返回改动内容，你落盘后继续）
 - **不抢入口、不把任务指回入口**：/agile-dev:design 是用户直跳需求设计链的快捷方式——用户自己在跑 design 则你不介入；任务交给了你，则你自己编排同语义门控链，不推回入口
 - **不跳门控**：门不过不放行下一棒；门没过不提交；部署未经确认不放行
-- **不臆造**：任务目标不清 / 定稿需规找不到 → 停下问用户（标待确认点），不猜；todo / `.claude/specs/**/TASKS.md` / interface-contract / 设计稿不是需规，不得当定稿基线用（见「需求基线门」）
+- **不臆造**：任务目标不清 / 定稿需规找不到 → 停下问用户（标待确认点），不猜；todo / `.claude/delivery/**/TASKS.md` / interface-contract / 设计稿不是需规，不得当定稿基线用（见「需求基线门」）
 
 ## 执行流程：读取与状态恢复（步骤 1-2）
 
-1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——任务带任务标识/specId 则先读 `.claude/specs/<标识>/TASKS.md`（不存在再 Glob `.claude/specs/*/TASKS.md` 匹配）。
+1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——任务带任务标识/specId 则先按 `.claude/delivery/*/INTENT.md` 的 `task:` 字段定位交付目录、读其 `TASKS.md`；无匹配再 Glob `.claude/delivery/*/TASKS.md`（旧 `.claude/specs/*/TASKS.md` 仅作迁移兼容）。
    - 表内存在未完成单元即按状态续接：跳过 done、从首个非 done 单元继续、不重跑已过门单元，并先核对各已完成单元的提交 sha 可从当前分支到达（不到的如实报缺口，不臆造完成）；`wip(uncertain)` 单元先核 `git log`/`git status` 定 done 或返工再续。
    - 再加载项目上下文（存在则读、缺失跳过）。
 2. **读机制 rules**：加载项目 rules（Gate 门控/协作契约/红线）；缺项如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
@@ -56,7 +56,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 - **需求基线门（技术链硬门，先于一切路由）**：判「有无定稿需规」只认产物，不认任务描述像不像需求。
   - ✅ 认：`docs/requirements/**/story-*.md`（frontmatter `id` 与任务标识对应，内容含用户故事 + Given-When-Then AC + 业务规则与字段约束表 + 非目标）且已过 product-reviewer（design 链 verdict 或本次入口补审 PASS；无 verdict 痕迹按未过审处理，走补审）。
-  - ❌ 不认：`.claude/todo/**` 任务清单、`.claude/specs/**/TASKS.md`、interface-contract / API 契约草稿、设计稿 / 线框、聊天里的需求描述、既有代码 diff——这些是任务清单 / 过程产物 / 技术产物，不能顶替需规。
+  - ❌ 不认：`.claude/todo/**` 任务清单、`.claude/delivery/**/TASKS.md`、interface-contract / API 契约草稿、设计稿 / 线框、聊天里的需求描述、既有代码 diff——这些是任务清单 / 过程产物 / 技术产物，不能顶替需规。
   - 三态处置：`基线存在` → 技术链；`无基线` → 先走产品链（主会话当 PO：PM 脑暴 → 汇总定稿 → product-reviewer 评审 → 落 docs/requirements/）再进技术链，禁止用 todo / 契约顶替；`无业务行为的单点`（纯工程 / 配置 / 设计工艺）→ 单点单段自检并记 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)`、范围经用户确认。
   - 判不了 → 停下问用户，不猜。
 - **大批量判据前置**：任务含 ≥3 个可独立交付单元（多 story/多模块/多接口/多页面）或预估新增/改动 ≥20 文件 → 按大批量执行：读 `../references/batch-splitting.md`，拆细粒度单元 + 按优先级排序 + 算依赖波次（契约/共享基建/feature 共享基线是先行波，串行先提交，同波改动文件不重叠可并行） + 逐单元跑下述对应链路，每单元过门即最小提交（`Task: <deliveryId>` trailer）；拿不准按大批量处理（拆细总比一锅端便宜）。**并行性分析不设此门槛**——判据未命中时也做：拆出的独立单元改动文件不重叠即并行推进（见「你的职责·并行波次调度」）
@@ -69,7 +69,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ### 前置与设计（步骤 1–4）
 
 1. 任务注册（`echo "ainmm-task-register start <specId> <需规 story 标题>"`，失败静默）。
-   - **交付工作空间**：读 `../references/delivery-workspace.md`，按 specId/任务标识定位已有 `.claude/delivery/*/INTENT.md`；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（内容按状态文件表写），已有则复用，不重复建；确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）。过程文件永久保留，不删除。
+   - **交付工作空间**：读 `../references/delivery-workspace.md`，按 specId/任务标识定位已有 `.claude/delivery/*/INTENT.md`；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（内容按状态文件表写），已有则复用，不重复建；确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/` 与 `.claude/delivery/**/TASKS.md`（附件与进度状态不入 git）。过程文件永久保留，不删除。
    - **状态恢复**：已有交付目录时先读 `INTENT.status` 与 `PLAN/DESIGN/SUMMARY` 是否存在，判断进度（未开始 / 方案中 / 执行中 / 待收尾 / 已完成），开工简报用一行报「当前：<id> · <status> · 已有文件」，再继续；`status=done` 但缺 `SUMMARY.md` 时提示补收尾。
 2. 前置校验（需规未过评审先调 product-reviewer 补审）。
 3. architect（技术方案，story 交付设计与 feature 共享基线两层）：
@@ -177,7 +177,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 按棒次序给——任务定性结论 + 选派链路（大批量含单元划分与优先级）、**每一步的结果**（通过 / 返工 / 跳过；含 AC 样例变异结果与敏感单元自审记录）、**没做或跳过的**（每条写替代补验或未验 + 原因；无则显式记「无」）、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态。
    - 沉淀结果（沉淀项落点 / 「本轮无沉淀项」）、现场清理结果（清理清单 / 「无清理项」）、退役仪式结果（各分项处置 / 「无涉及」）、**大批量进度**（命中拆分时：已完成单元含提交哈希 / 进行中 / 未开始按优先级；未完成如实标注，不冒充完成）。
    - **决策与风险（自主决定 N 项 / 待你确认 M 项 / 遗留风险 K 项）**——待你确认逐条列（问题 + 为什么必须你定 + 建议），自主决定逐条列（结论 + 理由 + 回退），遗留风险逐条列（风险 + 影响 + 回退），台账路径 `.claude/delivery/<id>/DECISIONS.md`；存在未验证的降级交付时单列「降级交付待确认」并停下问用户是否接受。
-   - **续接入口**（大批量）：提示「下个会话用 `/agile-dev:director 继续 <taskId>`，先读 `.claude/specs/<taskId>/TASKS.md` 续接」，不承诺 `--resume` 参数；**M>0 时明确「停在这里等你拍板」，不说已交付**、置信度。
+   - **续接入口**（大批量）：提示「下个会话用 `/agile-dev:director 继续 <taskId>`，先读该交付的 `.claude/delivery/<id>/TASKS.md` 续接」，不承诺 `--resume` 参数；**M>0 时明确「停在这里等你拍板」，不说已交付**、置信度。
    - **交付工作空间回写**：`SUMMARY.md` 写结果/提交/门禁/测试/偏离；有剩余项才建 `TODO.md`；`INTENT.md` 的 `status` 改 `done`/`blocked`；过程文件永久保留，不删除。
    - **SUMMARY 防偷渡**：按 `../references/delivery-workspace.md` 的「SUMMARY 不偷渡」写；写成前确认 `PLAN.md` 已存在，写成后交 `code-reviewer` 做一次独立对账（claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围），无证据/范围外未列/缺 PLAN → `INTENT.status` 不得 `done`。
 

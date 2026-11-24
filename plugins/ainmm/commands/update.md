@@ -201,7 +201,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前；`todo-*.md`、`*-YYYY-MM-DD.md`、带里程碑标签都算漂移）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
   - `.claude/specs/<specId>/pending.md` 旧形态残留 → 读入并入 `.claude/specs/DECISIONS.md`（按 specId 分组，一条一行）后删除；有交付卡的并入 `.claude/delivery/<id>/DECISIONS.md`。
   - `.claude/specs/decisions.md`（旧小写文件名）→ 改名 `.claude/specs/DECISIONS.md`；条目可按 specId 归入对应交付卡的 `DECISIONS.md`（同一任务只留一处），同步正文引用。
-  - `.claude/specs/<specId>/` 下旧小写固定名（`tasks.md` / `test-design.md` / `spec.md` / `plan.md` / `ui-design.md`）→ 同目录改名大写（`TASKS.md` / `TEST-DESIGN.md` / `SPEC.md` / `PLAN.md` / `UI-DESIGN.md`），同步正文引用；`ui-states.json` / `ac-examples.json` 是数据文件不改，`pending.md` 走上一条并入。
+  - `.claude/specs/<specId>/TASKS.md` 有对应交付卡（`.claude/delivery/*/INTENT.md` 的 `task:` 匹配）→ 迁入 `.claude/delivery/<id>/TASKS.md` 并同步正文引用；交付卡内旧小写 `tasks.md` → 改名 `TASKS.md`。
+  - `.claude/specs/<specId>/` 下其余旧小写固定名（`test-design.md` / `spec.md` / `plan.md` / `ui-design.md`）→ 同目录改名大写（`TEST-DESIGN.md` / `SPEC.md` / `PLAN.md` / `UI-DESIGN.md`），同步正文引用；`ui-states.json` / `ac-examples.json` 是数据文件不改，`pending.md` 走上一条并入。
   - `.claude/specs/DECISIONS.md` 与 `.claude/delivery/*/DECISIONS.md` 有历史「待你确认」未决条目 → 汇总提给用户（不自动删）；已拍板条目未折进归属载体 → 提示核对。
   - 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
 - **decisions/ 边界**：`docs/decisions/` 出现任务清单/开发计划（→ 根 `TODO.md`）、状态跟踪（→ 删或折进结论）、业务规则（→ `docs/domain/`）→ 列清单提议迁移；只收写得出背景 + 被否备选的已拍板裁定。
