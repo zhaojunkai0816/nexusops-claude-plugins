@@ -51,7 +51,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）。
 
-决定需规落 `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；文头 frontmatter 按 schema：`id/title/type/epic/feature`，story 不写 `status`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/spec.md` 并说明。
+决定需规落 `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；文头 frontmatter 按 schema：`id/title/type/epic/feature`，story 不写 `status`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/SPEC.md` 并说明。
 
 ### 1.5 建交付工作空间（起跑固定步骤）
 
@@ -108,7 +108,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 主会话统一写文件（PM/reviewer 只返回内容、不碰文件——后台 agent 的 Write 权限提示无法交互确认会被拒）：
 - epic 层 → 项目文档库 `docs/requirements/epic-<english-kebab>/_index.md`（新建全稿 / 既有增量更新），并建 feature-<english-kebab>/ 子文件夹（feature 无独立索引）
 - story 层 → `docs/requirements/epic-<name>/feature-<name>/story-<简短标识>.md`（单 story 小需求同样落此形态；简短标识取内容语义，禁 `<域>-<NNN>` 编号名）
-- 落点根目录按步骤 1 的文档落点约定（AGENTS.md）；无文档库则 fallback `.claude/specs/<id>/spec.md` 并说明
+- 落点根目录按步骤 1 的文档落点约定（AGENTS.md）；无文档库则 fallback `.claude/specs/<id>/SPEC.md` 并说明
 - 落盘内容里引用项目内文件一律 **markdown 相对链接**（目标相对当前文档，文本保留项目根相对路径；agent 稿里带 `/Users/...` 类绝对路径或行内代码包真实路径的，落盘前改写）——文档进 git、跨机器可读可跳
 - 落盘需规过正文可读性标准：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；落盘后跑 `nexusops-rules docs check`（ERROR 零命中）
 - 回写本次交付的 `.claude/delivery/<id>/INTENT.md`：补 `refs.story` / `refs.spec`（定稿需规路径）；交付目录只引用，不复制需规正文

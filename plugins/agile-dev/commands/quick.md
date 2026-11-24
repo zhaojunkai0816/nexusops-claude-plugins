@@ -47,7 +47,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 已有定稿 spec / 需求文档 → Read 按它；没有 → 用 CRG 影响面 + 项目现有代码约定推方案。
 - 按加载表加载本栈架构节点 skill（如 `java:ddd-code-style`、`react:react-coding-method`）。
 - 产出 **3–5 行方案**，会话内给用户：改动文件/模块｜接口契约变化（有/无）｜数据模型变化（有/无）｜风险与待确认点。方案明确即继续实现，不额外等确认；出现方向性分歧或高风险项才停下问。
-- 只有涉接口契约或 DB 变更才落 `.claude/specs/<slug>/plan.md`；其余不落盘。
+- 只有涉接口契约或 DB 变更才落 `.claude/specs/<slug>/PLAN.md`；其余不落盘。
 - 方案阶段发现命中「新增契约 / 迁移 / 多模块」→ 停，建议 `/agile-dev:director`。
 
 ## 3. 实现节点

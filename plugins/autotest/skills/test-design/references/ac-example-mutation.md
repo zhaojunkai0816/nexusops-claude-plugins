@@ -38,12 +38,12 @@
 
 ## 2. 测试设计阶段产物
 
-在本 skill 的 `test-design.md` 同批设计 `ac-examples.json`，样例与 runner 是版本化测试资产，随代码库走、进 CI：
+在本 skill 的 `TEST-DESIGN.md` 同批设计 `ac-examples.json`，样例与 runner 是版本化测试资产，随代码库走、进 CI：
 
 - **样例**：`tests/mutation/examples/<specId>.json`。
 - **通用 runner**：`tests/mutation/runner/test_ac_mutation.py`。
 - **目录固定** `tests/mutation/{examples,runner}`，不按 feature / 层拆——作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
-- `test-design.md` 与变异工作目录留 `.claude/specs/<specId>/mutation/`（过程产物，不入库）。
+- `TEST-DESIGN.md` 与变异工作目录留 `.claude/specs/<specId>/mutation/`（过程产物，不入库）。
 
 ```json
 {

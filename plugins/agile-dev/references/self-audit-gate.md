@@ -37,7 +37,7 @@
 
 ## 3. 记录
 
-`tasks.md` 的对应单元行追加：
+`TASKS.md` 的对应单元行追加：
 
 ```text
 self-audit: confirmed   # 或 changed: <一句变化点>

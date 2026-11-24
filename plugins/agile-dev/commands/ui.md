@@ -63,7 +63,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 ## 3. 定范围与落盘
 
 - 明确：新建设计 / 重设计 / 单点改造；影响的页面/组件/流程；是否有既有设计稿/截图。
-- 交付边界：只出规格不写代码。落盘路径按项目 `AGENTS.md`「文档落点」约定；无约定默认会话内交付，用户要求落盘时写 `.claude/specs/<slug>/ui-design.md`。
+- 交付边界：只出规格不写代码。落盘路径按项目 `AGENTS.md`「文档落点」约定；无约定默认会话内交付，用户要求落盘时写 `.claude/specs/<slug>/UI-DESIGN.md`。
 - **设计系统产物 = 三件可执行资产**：根 `design-tokens.json`（令牌单一真相）+ feature 的 `ui-states.json`（状态与流转契约）+ 可执行约束清单（硬约束逐条标 `lintable / testable / review-only`）。只产 prose 不算完成。
 
 ## 4. 调度 uiux-designer

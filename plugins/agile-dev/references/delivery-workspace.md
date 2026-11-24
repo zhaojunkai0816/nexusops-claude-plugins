@@ -77,10 +77,10 @@ refs:
 - **一个事实只写一处**：状态文件管结论，`DECISIONS.md` 管决定与整改项，`attachments/` 管所有 agent 产出/证据（gitignore、不入 git），`docs/` 管长期知识；其他位置用链接指过去。
 - **PLAN vs DESIGN**：PLAN 管“怎么切、先做什么、改哪些文件、怎么验收”；DESIGN 管“接口长什么样、表怎么建、链路怎么走、失败怎么处理”。互不抄。
 - **INTENT vs PLAN**：INTENT 管“为什么做、不做什么”；PLAN 管“怎么拆、先做哪块”。
-- **PLAN vs `tasks.md`**：PLAN 管单元拆分/顺序/文件范围/验收标准（tracked）；`.claude/specs/<id>/tasks.md` 管执行进度、提交回写与续接（gitignored，唯一进度状态源）。
-- **交接文件 vs 状态文件**：`handoff-<slug>.md` 只记续接所需（frontmatter + 八节），不复制 PLAN / `tasks.md` 全文；统一落项目 `.claude/handoff/`（不随任务工作空间走），模板与代数语义见 [guardian 交接模板](../../guardian/references/handoff-template.md)。
+- **PLAN vs `TASKS.md`**：PLAN 管单元拆分/顺序/文件范围/验收标准（tracked）；`.claude/specs/<id>/TASKS.md` 管执行进度、提交回写与续接（gitignored，唯一进度状态源）。
+- **交接文件 vs 状态文件**：`handoff-<slug>.md` 只记续接所需（frontmatter + 八节），不复制 PLAN / `TASKS.md` 全文；统一落项目 `.claude/handoff/`（不随任务工作空间走），模板与代数语义见 [guardian 交接模板](../../guardian/references/handoff-template.md)。
 - **长任务执行记录进交接**：收尾或交接时，把跑长 Gate、后台子代理、长测试的执行记录写进交接的 `## Executions` 节（执行 id / 命令 / running|done|unknown / 产物路径 / consumed|pending），接手会话按实际状态核对，不一律重跑。
-- **并行隔离**：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件；`tasks.md` 只记 `隔离` 与 `会话` 标识，合并后的主分支 sha 回写「提交 sha」列（纪律见 [batch-splitting.md](batch-splitting.md)）。
+- **并行隔离**：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件；`TASKS.md` 只记 `隔离` 与 `会话` 标识，合并后的主分支 sha 回写「提交 sha」列（纪律见 [batch-splitting.md](batch-splitting.md)）。
 - **DESIGN vs DECISIONS**：DESIGN 管“设计成什么样”；DECISIONS 管“为什么这样、否了什么、审查要求改什么”。
 - **决策台账单一**：同一任务只写一个台账——有卡 `.claude/delivery/<id>/DECISIONS.md`，无卡 `.claude/specs/DECISIONS.md`。
 - **SUMMARY 只写结果**：引用 DECISIONS 与本地证据的结论，不重抄正文，也不写附件路径。

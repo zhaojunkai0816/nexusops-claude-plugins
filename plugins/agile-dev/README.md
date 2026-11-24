@@ -29,7 +29,7 @@
 ```
 
 - **测试与运维不单开入口**：qa-designer 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa-designer` / `@agile-dev:devops-engineer` 独立调。
-  - **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `test-design.md`（按 `autotest:test-design` 的六节结构：AC 层矩阵 / 结果锚点证据映射 / 交互面 / 字段三方 / 状态矩阵 / 文案），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。
+  - **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `TEST-DESIGN.md`（按 `autotest:test-design` 的六节结构：AC 层矩阵 / 结果锚点证据映射 / 交互面 / 字段三方 / 状态矩阵 / 文案），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。
     - UI story 同批要求 feature 的 `docs/spec/.../feature-<x>/ui-states.json` 已产并通过 `validate`（13 项 coverage 逐项 covered 或 n-a + 理由）；标准见 [references/ui-states.md](references/ui-states.md)。
   - **验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。
   - 测试补全（auto-tester 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
@@ -40,17 +40,17 @@
   - 验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0），样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。
-- **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`tasks.md` 记 `self-audit: confirmed|changed`；规则见 [references/self-audit-gate.md](references/self-audit-gate.md)。
+- **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`；规则见 [references/self-audit-gate.md](references/self-audit-gate.md)。
 ## 大批量与落盘纪律
 
 - **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [references/batch-splitting.md](references/batch-splitting.md)）不得一锅端。
   - 拆细粒度单元（≤10 文件/单元）、按依赖波次推进（契约/共享基建是先行波，串行先做先提交，同波改动文件不重叠可并行开发——并行性分析不设大批量门槛，判据只管强制拆分；评审并行、构建 Gate 与提交串行）、逐单元跑全链门控。
-  - 每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `tasks.md`（跨会话续接）、测试随批闭合不留欠账。
+  - 每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `TASKS.md`（跨会话续接）、测试随批闭合不留欠账。
   - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：
   - 需规落项目文档库 `docs/requirements/`；story 交付设计（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留 `.claude/specs/`）。
   - 架构知识产物（领域模型/契约语义/数据形态决策）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取）；字段级契约/列字典直接读代码/OpenAPI/迁移脚本，不写入知识库。
-  - 工程进度产物（tasks/review/test-design/test）落 `.claude/specs/<specId>/`；`tasks.md` 是执行进度唯一状态源，单元计划落交付卡 `PLAN.md`。
+  - 工程进度产物（tasks/review/test-design/test）落 `.claude/specs/<specId>/`；`TASKS.md` 是执行进度唯一状态源，单元计划落交付卡 `PLAN.md`。
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）；`DESIGN/DECISIONS/TODO` 按需。规约见 [references/delivery-workspace.md](references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
   - **交付反查**：代码提交带 `Task: <deliveryId>` trailer，`git log --all --grep` 可从代码反查交付目录。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
@@ -109,7 +109,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 | [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 编码层性能纪律核对（性能敏感 diff 必须留下结论；量化验证归性能专项）。两段式评审第二段（工程质量） |
-| [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 test-design.md 与 AC 样例，后置对照设计核验 + Gate4/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
+| [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 TEST-DESIGN.md 与 AC 样例，后置对照设计核验 + Gate4/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
 | [auto-tester](agents/auto-tester.md) | 自动化测试工程师（补测落码一体） | `@agile-dev:auto-tester` | 按覆盖率/AC 缺口分层补测：判层（单元/接口/UI/BDD e2e 三链口径）→ ROI 排队 → 补测设计 → 直接落测试码 + 自验（py_compile/collect-only/Gate4 受影响集），复用既有 AO/Service/Factory/Model，全程遵循 autotest-loop 机制（判层/ROI/防退化门 + quality-metrics 度量硬门）；用户明说补测试时作为链尾补测棒接入 |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
@@ -162,9 +162,9 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **性能测试（专项）**：压测 / 负载 / 基线验证由性能专项按发布 / 里程碑 / 热路径变更节奏执行（入口 `@performance:performance-tester`）；交付侧在 spec 留依据、在交付说明列「待专项验证」项。
 - **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `debt-<域>-<3位序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
-- **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / tasks.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。
+- **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / TASKS.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。
   - 主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案；核心链路产结果锚点：产物与消费方 | 证据类型 | 可破坏点）。
-  - 测试设计（qa-designer 按 `autotest:test-design` 产 test-design.md 并映射结果锚点；命中 Gate6 触发条件时同批产 ac-examples.json，有锚点时含结果变异样例）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）。
+  - 测试设计（qa-designer 按 `autotest:test-design` 产 TEST-DESIGN.md 并映射结果锚点；命中 Gate6 触发条件时同批产 ac-examples.json，有锚点时含结果变异样例）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）。
   - devops-engineer（部署/健康）→ qa-designer（验收：对照设计 + Gate4；触发时跑 Gate6 样例值变异与结果变异，分报变异覆盖率与变异检出率；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试接 auto-tester 补测棒）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
   - 敏感路径八类单元在各门 PASS 后追加二次确认自审。
 

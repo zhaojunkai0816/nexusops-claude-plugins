@@ -98,13 +98,13 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认只出方案）+ reorg 结构重组 + knowledge 知识库审计与整理（一条命令到规范态）+ autotest 覆盖率驱动测试补全 + eval harness 效果评估（两臂 Δ + 代理信号，七入口 command）+ 协作规范/知识库/版本管理/持续学习/观测 skill 集",
-      "version": "1.76.0"
+      "version": "1.76.1"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门（crapper/mutator/dryer 必需，CRAP<10 / 重复<0.8 / 变异幸存 0）。工具链强制 uv + ruff + pytest；前端组件/单测归 web 插件",
-      "version": "1.27.2"
+      "version": "1.27.3"
     },
     {
       "name": "webapp-testing",
@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：16 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.66.4"
+      "version": "1.66.5"
     },
     {
       "name": "debug",

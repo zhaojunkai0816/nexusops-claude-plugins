@@ -2,6 +2,11 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.66.5 - 2026-11-24
+
+### 新增
+- 交付工作空间固定名 md 统一大写并补 ainmm update 旧名迁移
+
 ## 1.66.4 - 2026-11-24
 
 ### 新增

@@ -100,10 +100,10 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - 判任务性质路由（产品链/技术链/单点/兜底）。
 - 技术链 = 任务注册 → 前置校验（需规未过评审先调 product-reviewer 补审）→ architect 技术 spec → **测试设计门** → 前后端分批编码（每批跑 Gate）→ 两段式评审门 → **过门即最小提交** → devops-engineer 部署/健康 → qa-designer 验收。
 - architect 技术 spec：story 交付设计每 story 必产；同 feature ≥2 story 共享非平凡设计时产 feature 基线 `_baseline.md`，目录 `docs/spec/epic-<kebab>/feature-<kebab>/` 镜像 requirements；全局架构篇缺失先按 ainmm:ainmm-knowledge 规约补产。
-- **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，qa-designer 产 `.claude/specs/<specId>/test-design.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧。命中业务规则/字段约束/状态机时同批产 `ac-examples.json` + runner 命令。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
+- **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，qa-designer 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧。命中业务规则/字段约束/状态机时同批产 `ac-examples.json` + runner 命令。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
 - 两段式评审门：product-spec-reviewer 合规 → code-reviewer 质量；敏感路径八类单元过门后追加二次确认自审。
 - **过门即最小提交**：临时实现须有 `debt-` 代码标记 + `docs/debt/` 台账行，无账按隐藏债返工。
-- qa-designer 验收：有 test-design.md 则对照设计逐条核验 + Gate4；触发时跑 Gate6 样例变异；无则整体覆盖核对；验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵落 feature 基线。
+- qa-designer 验收：有 TEST-DESIGN.md 则对照设计逐条核验 + Gate4；触发时跑 Gate6 样例变异；无则整体覆盖核对；验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵落 feature 基线。
 - **大批量任务（≥3 可独立交付单元或预估 ≥20 文件）必须拆细粒度单元、按优先级逐单元过门、每单元最小提交**——拆出的独立单元写集不相交时主动多 worktree 并行（完工自审 + 冲突喂回，不设大批量门槛）；纪律见 `references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）。
 
 ### quick

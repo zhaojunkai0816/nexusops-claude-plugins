@@ -1,6 +1,6 @@
 ---
 name: test-design
-description: "测试设计与变异门方法论：test-design.md 的结构（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵）、AC 样例变异门的样例值变异与结果变异、ac-examples schema、runner 契约、变异覆盖率与检出率。当用户要「产测试设计、设计测试方案、test-design、AC 层矩阵、字段三方对账、结果锚点、样例变异、结果变异、变异覆盖率、变异检出率、ac-examples、mutation runner」时使用。不用于：生产代码改动、AC/需求定义（归产品侧）、源码变异与 CRAP/DRY 度量（autotest:quality-metrics）、接口/UI 测试落码（autotest:pytest-api-autotest / autotest:playwright-ui-autotest）。"
+description: "测试设计与变异门方法论：TEST-DESIGN.md 的结构（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵）、AC 样例变异门的样例值变异与结果变异、ac-examples schema、runner 契约、变异覆盖率与检出率。当用户要「产测试设计、设计测试方案、test-design、AC 层矩阵、字段三方对账、结果锚点、样例变异、结果变异、变异覆盖率、变异检出率、ac-examples、mutation runner」时使用。不用于：生产代码改动、AC/需求定义（归产品侧）、源码变异与 CRAP/DRY 度量（autotest:quality-metrics）、接口/UI 测试落码（autotest:pytest-api-autotest / autotest:playwright-ui-autotest）。"
 user-invocable: false
 ---
 
@@ -12,7 +12,7 @@ user-invocable: false
 
 | 产物 | 落点 | 是否入库 |
 | --- | --- | --- |
-| `test-design.md` | `.claude/specs/<specId>/test-design.md` | 否（过程产物） |
+| `TEST-DESIGN.md` | `.claude/specs/<specId>/TEST-DESIGN.md` | 否（过程产物） |
 | `ac-examples.json` | `tests/mutation/examples/<specId>.json` | 是（版本化测试资产） |
 | 通用 runner | `tests/mutation/runner/test_ac_mutation.py` | 是 |
 | 变异工作目录 | `.claude/specs/<specId>/mutation/` | 否（gitignore） |
@@ -23,7 +23,7 @@ user-invocable: false
 - 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
 - 核心 skill：`autotest:autotest-loop`（分层判据）、`autotest:pytest-api-autotest`（断言与接口用例）、`autotest:playwright-ui-autotest` 的 `references/ui-case-design.md`（视觉 AC / 交互面 / 字段三方）。涉字段校验加载 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`。
 
-## test-design.md 结构
+## TEST-DESIGN.md 结构
 
 1. **AC 层矩阵**：每行 `AC ID | 层（API/UI/E2E/UNIT/非用户可见）| 断言意图 | 状态（planned/gap/manual/n-a）`。视觉/交互 AC 必须映射到可观察断言；无法自动化的显式 `manual`，不虚标 covered。
 2. **结果锚点证据映射**：每行 `锚点 | 断言层 | 证据断言 | 原产物读取方式`。锚点来自 story 交付设计；无锚点写「无结果锚点」。
@@ -39,7 +39,7 @@ user-invocable: false
 2. 摸项目既有测试与结构（CRG tests_for / Grep），复用现状
 3. 三路对账：AC 覆盖 | 接口校验约束 | 字段三方契约
 4. 映射结果锚点 → 证据断言与断言层
-5. 收口 test-design.md（六节齐全，逐行状态与断言意图）
+5. 收口 TEST-DESIGN.md（六节齐全，逐行状态与断言意图）
 6. 命中样例变异门触发条件时同批产 ac-examples.json 与 runner 命令
 7. 设计缺口 / 不可验 AC / 未定义交互态上抛，不带病进编码
 ```
@@ -62,7 +62,7 @@ user-invocable: false
 
 ## 验收模式
 
-1. 有 `test-design.md` 时逐条对照：设计条目未落码 / 断言不到位 / 实现偏离设计；设计外新缺口单独列出，不重新枚举整套场景。
+1. 有 `TEST-DESIGN.md` 时逐条对照：设计条目未落码 / 断言不到位 / 实现偏离设计；设计外新缺口单独列出，不重新枚举整套场景。
 2. 无设计产物时做整体覆盖核对：逐条 AC 标覆盖/缺口/冗余，核对层级别错配（UI/E2E 型 AC 不得只被 API 用例覆盖）。
 3. 有结果锚点时执行结果变异，分报覆盖率与检出率，survived 逐条给返工建议。
 4. 业务链路覆盖矩阵：以用户旅程为一等单位，列 `业务链 | 需求 ID | 层 | 机检结论 | 缺口/备注`；每 story 有行，纯后端行为用 `非用户可见` 显式记账，不写测试路径/nodeid。
@@ -78,7 +78,7 @@ user-invocable: false
 
 ## 输出
 
-- 设计模式：`test-design.md` 全文交调用方落盘；命中样例变异门时另附 `ac-examples.json` 全文与 runner 命令。
+- 设计模式：`TEST-DESIGN.md` 全文交调用方落盘；命中样例变异门时另附 `ac-examples.json` 全文与 runner 命令。
 - 验收模式：测试覆盖报告 markdown，含 AC 覆盖统计、结果锚点核验、样例变异门结果（两类变异分列 + 两个指标）、覆盖矩阵、待确认点与置信度。
 - 返回时结论先行，再给证据（命令/路径）；不裸内部代号。
 
