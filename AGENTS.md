@@ -22,12 +22,13 @@ nexusops-plugins/
 │   └── hooks/ 或 skills/              # 插件组件
 ├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
 ├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，本地不入库；约定见「本地记忆」段）
+├── scripts/                           # 本仓开发入口：setup / test / verify / release / update-plugins / 自研自检
 └── .githooks/                         # 本仓提交硬门：pre-commit（commit / signature / security-credential 规则组 + repo-lint）+ commit-msg（署名校验 + Provenance-Session 溯源注入）+ post-commit（溯源台账）
 ```
 
 - `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/`、`docs/references/cursor-plugins-official/` 同为 gitignore 本地参考。
 - `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办（gitignore 过程产物，禁入库——`commit-artifact-process` / `repo-process-artifact`；todo 文件名 `YYYYMMDD-<kebab-slug>.md`）。
-- git hooks 装机（clone 后一次）：`git config core.hooksPath .githooks` + 仓库根 `npm install`（devDeps：eslint / prettier 等）——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
+- git hooks 装机（clone 后一次）：`bash scripts/setup.sh`（含仓库根 `npm install` + `git config core.hooksPath .githooks` + 环境体检）——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
 
 ## 本地记忆
 
@@ -129,16 +130,16 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 ## 本仓库开发任务（无应用 build；lint 走 L2 工具链）
 
 - **本仓 lint / 格式化（L2 工具链）**：
-  - 仓库根 `npm install` 后跑 `bash scripts/self-lint.sh`（或 `npm run lint`）——eslint（`plugins/**/*.mjs`，recommended + jsdoc 导出函数注释门）→ prettier --check → `uvx ruff@0.17.5 check` + `ruff format --check`（E/F + pydocstyle D，口径同 `python:python-quality-gates` 的消费项目基线）。
+  - 新 clone 先跑 `bash scripts/setup.sh`（`npm install` + git hooks + 环境体检），之后跑 `bash scripts/self-lint.sh`（或 `npm run lint`）——eslint（`plugins/**/*.mjs`，recommended + jsdoc 导出函数注释门）→ prettier --check → `uvx ruff@0.17.5 check` + `ruff format --check`（E/F + pydocstyle D，口径同 `python:python-quality-gates` 的消费项目基线）。
   - 格式差异跑 `npm run format` 与 `uvx ruff@0.17.5 format .`。
   - 第三方收录插件整目录不检（内容禁改）。
   - pre-commit 已挂该硬门。
 - **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
 - **质量工具与日志**：crapper / dryer / mutator 默认装 `~/.nexusops/tools`（`nexusops-rules metrics install` 自动装，已装跳过）；安装/运行日志在 `~/.nexusops/logs`（`nexusops-rules logs clean` 清理，默认保留 30 天）。
-- **插件校验（官方 CLI）**：`claude plugin validate plugins/<name>`——manifest schema、组件路径存在/逃逸、严格对象未知键、保留名、hooks 变量引号全查，与自研 `manifest-check.py`（逐字一致/僵尸注册）互补；mod 型另跑 `claude plugin test plugins/<name>`；CI/严格场景加 `--strict`。
+- **插件校验（官方 CLI）**：`bash scripts/verify.sh --all`（全量）或 `--changed`（只验 git 变更插件）——逐插件跑 `claude plugin validate`，mod 型自动补 `claude plugin test`；单个插件仍可手动跑 `claude plugin validate plugins/<name>`；CI/严格场景加 `--strict`。
 - **本机插件刷新**：`bash scripts/update-plugins.sh`（或 `npm run update-plugins`）——按 `claude plugin list --json` 枚举本机全部已安装 scope 逐条 `claude plugin update`，跨项目的 project/local 安装一并刷新并给汇总；`--current` 只刷当前项目 + user scope，`--dry-run` 看计划；更新后仍需重启 Claude Code 生效。
-- **hook / 脚本测试（stdin 模拟）**：`npm test`（即 `node --test "plugins/*/hooks/tests/*.test.mjs" "plugins/*/tests/*.test.mjs"`）。
-  - 覆盖 7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例。
+- **测试（Node + Python）**：`bash scripts/test.sh`——Node hook/mod 测试（`plugins/*/hooks/tests`、`plugins/*/tests`）+ 自研插件 Python 脚本测试（ainmm / project）；`--node` / `--python` 分开跑，`-- <参数>` 透传给 node。
+  - Node 覆盖 7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例；Python 覆盖 ainmm / project 的 `scripts/tests`。
   - CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI。
   - 套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
 ### 工作树隔离（未提交改动与本任务文件重叠时）
@@ -159,7 +160,7 @@ design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多�
 - **marketplace version 生效**：`marketplace.json` 每个插件带 `version`，只有 version 变了消费方 `/plugin marketplace update` 才收得到更新。
 - **单提交发版**：插件内容改动随版本一起提交，不拆内容提交与发版提交。先 `git add` 内容改动，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`——自动 bump 版本、同步 marketplace、生成 CHANGELOG 并 amend 进同一提交；`CHANGELOG.md` 不手写。
 - **全量/里程碑升版只覆盖自研插件**——收录插件版本跟上游走（上游 update 才 bump），禁随我方里程碑连动。
-- **提交前总检**：`python3 scripts/precommit-check.py`（清单 + docs 索引/规范 + `scripts/repo-lint.py` 仓库自检一次跑）；规则项与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)。
+- **提交前总检**：`bash scripts/verify.sh`（一致性 + 测试 + 脚本语法 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）；一致性部分即 `precommit-check.py`（清单 + docs 索引/规范 + `scripts/repo-lint.py`）；规则项与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)。
 - **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。
 
 ## 必须遵守的规则（索引）
