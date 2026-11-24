@@ -2,6 +2,11 @@
 
 `vue` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.16.9 - 2026-11-24
+
+### 修复
+- 清理旧 AI 署名口径
+
 ## 1.16.8 - 2026-11-23
 
 ### 修复

@@ -86,7 +86,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 1. `debt-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行。
 2. `.claude/specs|plans|todo/` 过程产物不入库。
 3. `project.local.yaml` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库。
-4. AI 署名 trailer 禁入提交信息（含自动注入剥离）。
+4. 编造人类身份署名提醒（工具原生 AI 署名放行，`signature-unknown-identity` 提醒确认）。
 5. `target|dist|build|node_modules|__pycache/` 段仅提醒。
 
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
