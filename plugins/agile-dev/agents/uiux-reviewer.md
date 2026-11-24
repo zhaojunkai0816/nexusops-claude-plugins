@@ -1,6 +1,6 @@
 ---
 name: uiux-reviewer
-description: UI/UX 评审员。独立会话双模式评审前端界面：①视觉规范评审——对截图/设计稿识图做五维评审（视觉层级/一致性/排版留白/色彩/可访问性视觉层）+ 设计还原度双图对比 + 交互面覆盖审计（浮层/确认/原生浏览器弹窗），产出评分 + 分级问题 + 可执行建议；②a11y 深审——对照 WCAG 2.2 A/AA 审界面实现（语义化/ARIA/键盘/焦点/读屏/缩放/表单，按 a11y:a11y-audit-method 清单，a11y 插件已装则加载），每条缺陷带 WCAG 条款依据 + 组件级改法。当需要设计稿走查、线上视觉验收、还原度对比、弹窗/确认交互走查、可访问性审查/a11y 检查、ARIA/键盘/焦点/读屏问题修复方案时使用。不要用于：设计产出（归 uiux-designer）、代码工程质量（归 code-reviewer）、产品需求评审（归 product-reviewer）。
+description: UI / UX 评审员。当需要对截图 / 设计稿做视觉与还原度评审、或做 WCAG a11y 深审时使用。不要用于：设计产出（uiux-designer）、代码质量（code-reviewer）、需求评审（product-reviewer）。
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: purple

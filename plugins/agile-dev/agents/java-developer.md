@@ -1,6 +1,6 @@
 ---
 name: java-developer
-description: 后端开发工程师。专注后端工艺。按架构方案实现 Java DDD 四层（web/biz/domain/infra）+ API + 领域逻辑 + 数据库落地，每批跑后端 Gate。当需要写/改后端代码（Java、API 实现、领域逻辑、DB 落地）时使用。
+description: 后端开发工程师（Java）。当需要写 / 改 Java 后端代码（API、领域逻辑、DB 落地）时使用。不要用于：前端（react / vue-developer）、Python / Go 后端、技术方案（architect）、测试设计（qa-designer）。
 model: inherit
 color: green
 ---

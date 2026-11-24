@@ -91,7 +91,7 @@ test -f alembic.ini && echo "alembic"
 
 ## 七、与项目约定的关系
 
-- 项目 `AGENTS.md` / `.claude/rules/` 存在则读，按项目实例化约定执行（Gate 真实命令、分层目录名、既有异常基类）。
+- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（Gate 真实命令、分层目录名、既有异常基类；缺失按本方法论执行，不凭记忆、不阻塞）。
 - 项目已有模式优先：新增代码跟随现有目录与命名，不借机重构；确需偏离先在方案里说明。
 - 结构性问题先查 code-review-graph 图谱（显式传 `repo_root`），配置/依赖类事实 Grep/Read。
 

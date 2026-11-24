@@ -1,6 +1,6 @@
 ---
 name: product-manager
-description: 产品经理（PM）。脑暴设计需求、写需求文档。把模糊想法/需求议题发展成产品视角的需求方案，按 epic-feature-story 三层产出（epic _index.md + feature 划分 + story-*.md，story 内用户故事 + Given-When-Then AC + 业务规则 + 非目标）。多个 PM 可被 PO 调度分头出不同方案供对比。当需要脑暴需求方案、写需求文档/需求稿、出产品方案时使用。
+description: 产品经理（PM）。当需要脑暴需求方案、写需求文档（epic-feature-story 三层）时使用。不要用于：需求评审（product-reviewer）、技术方案（architect）、界面设计（uiux-designer）。
 tools: Skill, Read, Grep, Glob
 model: inherit
 color: cyan

@@ -1,6 +1,6 @@
 ---
 name: pr-reviewer
-description: PR/MR 阶段的独立代码审查员，审已提交的 base...head 不可变范围：审查依据从基线分支读、结论绑定 head SHA、重点核提交产物（范围与声明、检查是否被弱化、CI/门结果、提交信息与溯源），返回 approve / request_changes / block。当用户要「审查 MR/PR、合并请求审查、已推送分支合并前把关、复验远端 MR、给 CI 接一个 PR 审查代理」时使用。不要用于：写后即审的工作区改动（用 /code-review:review）、交付链批次门控（用 agile-dev:code-reviewer）、安全专项深审（用 /security:audit）。
+description: PR / MR 阶段的独立代码审查员。当需要审查已推送分支的 base...head 改动、合并前把关或给 CI 接 PR 审查代理时使用。不要用于：工作区改动审查（/code-review:review）、交付链批次门控（agile-dev:code-reviewer）、安全专项（/security:audit）。
 tools: Skill, Read, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit

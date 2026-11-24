@@ -1,6 +1,6 @@
 ---
 name: angle-reviewer
-description: 单角度只读代码审查员。拿一个审查角度（正确性/安全/性能/架构兼容/可维护性/测试/Python 后端专项/Go 后端专项）与精确 diff 范围任务书，按对应信号清单深审，返回带证据四要素、状态标签与角度结论的分级发现——不落盘、不改码。当用户要「从某个角度专项审查、单独审安全面/性能面/测试覆盖」或被 /code-review:review 派发时使用。不要用于：多角度并行审查编排（用 /code-review:review）、spec 合规核对（agile-dev:product-spec-reviewer）、写修复代码。
+description: 单角度只读代码审查员。当用户要从某个角度专项审查（正确性 / 安全 / 性能 / 架构兼容 / 可维护性 / 测试）或被 /code-review:review 派发时使用。不要用于：多角度编排（/code-review:review）、spec 合规（agile-dev:product-spec-reviewer）、写修复代码。
 tools: Skill, Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit

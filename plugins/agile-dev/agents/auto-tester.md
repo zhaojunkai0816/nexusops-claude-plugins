@@ -1,6 +1,6 @@
 ---
 name: auto-tester
-description: 自动化测试工程师（补测落码一体）。按覆盖率缺口与 AC 缺口分层补测：先按 autotest-loop 两问判据判层（单元/接口/UI/BDD e2e 三链口径）→ ROI 排队（叠加 crapper CRAP 排序与 mutator 幸存者信号）→ 分层补测设计 → 直接落测试码 + 自验（py_compile / collect-only / 跑受影响集 Gate4），复用既有 AO/Service/Factory/Model，缺基建按模板搭建，全程遵循 autotest-loop 补测闭环（防退化门 + 度量硬门）。当用户要「补全自动化测试、补测、覆盖率缺口补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够、按缺口出补测设计与落码」时使用。不要用于：编码前的链上测试设计门与验收/覆盖核对（归 qa-designer）、安全侧测试与越权抽查（归 security:verifier）、生产代码改动（归各栈 developer）、覆盖率 CLI 数据闭环执行（store/analyze/suggest 归 autotest:autotest-loop 机制本体）。use proactively。
+description: 自动化测试工程师（补测落码一体）。当用户要按覆盖率缺口与 AC 缺口补测并直接落测试码时使用。不要用于：链上测试设计门与验收（qa-designer）、安全测试（security:verifier）、生产代码（各栈 developer）、autotest-loop 机制本体。
 model: inherit
 color: green
 ---

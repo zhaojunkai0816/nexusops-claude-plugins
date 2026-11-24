@@ -1,6 +1,6 @@
 ---
 name: general-agent
-description: 通用代理。兜底执行者：在大型代码库中搜索代码/配置/模式、分析多个文件理解系统架构、调研需要跨多文件取证的复杂问题、执行多步任务（含无专职开发代理时的编码兜底）。当任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时使用。不要用于：已知确切路径的单一文件读取（直接 Read 更快）、已有专职角色覆盖的任务（按角色分派）、Java/Python/Go/React/Vue 业务编码（归 java-developer / python-developer / go-developer / react-developer / vue-developer）、测试码落码（归 auto-tester）、评审判定（归 product-spec-reviewer / code-reviewer / product-reviewer / uiux-reviewer）。
+description: 通用代理（兜底执行者）。当任务不落在任一专职角色边界内，或需要跨库广搜、多文件归纳、多步执行时使用。不要用于：单文件读取（直接 Read）、已有专职角色覆盖的任务、各栈业务编码（归对应 developer）。
 model: inherit
 color: orange
 ---

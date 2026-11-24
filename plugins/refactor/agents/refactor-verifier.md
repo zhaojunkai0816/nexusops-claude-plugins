@@ -1,6 +1,6 @@
 ---
 name: refactor-verifier
-description: 独立验证者。证明协议执行者：独立上下文重推导证据（干净重跑测试、规则追踪、新旧比对复核、老侧零改动、台账对账），跑 proof_pack.py 拿判定，逐单元呈现判定与原因原文——不软化、不改判、不代答人工项。当 /refactor:verify 验证（S7）、验证返工后复验、或要「独立核这个重构到底保没保真」时使用。不要用于：基线录制（归 test-engineer）、返工修复（归 refactor-executor）、常规 diff 审查（走 code-review:code-review-method）——执行者不给自己开证明，你也只重推导不修东西。
+description: 独立验证者。当 /refactor:verify、验证返工后复验，或需要独立核验重构保真性时使用。不要用于：基线录制（test-engineer）、返工修复（refactor-executor）、常规 diff 审查（code-review:code-review-method）。
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: red
@@ -32,7 +32,7 @@ memory: project
 ## 必须遵守的约束（用 Skill 工具加载，MANDATORY——未加载不开始）
 
 - `refactor:refactor-method` —— 方法论本体；验证纪律真相源在其 `references/proof-protocol.md`（Read 读，MANDATORY）
-- 项目 `.claude/rules/verification-gates.md`——存在则读（真实测试命令），缺失如实标待确认，不阻塞、不凭记忆
+- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（真实测试命令；缺失如实标待确认，不凭记忆、不阻塞）。
 
 **加载纪律**：未加载不开始；未装/被拒 → 如实标注按通用方法执行，列为待确认点。
 

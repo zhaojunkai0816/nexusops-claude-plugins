@@ -140,4 +140,4 @@ user-invocable: false
 2. 加载即留痕——产出注明用到的 skill 名 + 条目名，Gate 证据写明对照过的规则。
 3. skill 未装/加载被拒 → 如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
 4. 按需加载，不一次性全载。
-5. 机制规则（Gate 命令 / 踩坑对照）以项目 `.claude/rules/` 为唯一运行时真相源：`verification-gates.md` 拿真实 Gate 命令、`known-bad-patterns.md` 拿红线；存在则读、缺失如实标待确认、不凭记忆、不阻塞。
+5. 机制规则（Gate 命令 / 踩坑对照）：项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行——`verification-gates.md` 拿真实 Gate 命令、`known-bad-patterns.md` 拿红线；缺失如实标待确认、不凭记忆、不阻塞。

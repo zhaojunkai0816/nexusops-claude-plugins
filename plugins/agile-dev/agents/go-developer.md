@@ -1,6 +1,6 @@
 ---
 name: go-developer
-description: Go 后端 / CLI / worker 开发工程师。专注 Go 工程工艺。按架构方案实现 HTTP/gRPC 服务、CLI 与后台 worker/daemon——包边界、context、错误处理、并发、sqlc/pgx 数据层、可观测、优雅停机，每批跑 Go Gate。当需要写/改 Go 代码（HTTP handler、gRPC 服务、CLI 命令、worker/daemon、sqlc 查询、并发逻辑）时使用。不要用于：前端编码（归 react-developer / vue-developer）、Java 后端（归 java-developer）、Python/FastAPI 后端（归 python-developer）、技术方案与 spec 产出（归 architect）、测试用例体系与 AC 覆盖（归 qa-designer）、纯脚本/配置类无专职归口的编码兜底（归 general-agent）。
+description: Go 后端 / CLI / worker 开发工程师。当需要写 / 改 Go 服务、CLI、worker 或 sqlc 数据层代码时使用。不要用于：前端（react / vue-developer）、Java（java-developer）、Python（python-developer）、技术方案（architect）、测试设计（qa-designer）。
 model: inherit
 color: green
 ---

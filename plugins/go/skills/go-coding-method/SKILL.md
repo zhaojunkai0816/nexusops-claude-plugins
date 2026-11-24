@@ -100,7 +100,7 @@ test -f Makefile && grep -nE '^(build|test|vet|lint):' Makefile
 
 ## 七、与项目约定的关系
 
-- 项目 `AGENTS.md` / `.claude/rules/` 存在则读，按项目实例化约定执行（真实 Gate 命令、目录名、既有错误基类、迁移 runner）。
+- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（真实 Gate 命令、目录名、既有错误基类、迁移 runner；缺失按本方法论执行，不凭记忆、不阻塞）。
 - 项目已有模式优先：新增代码跟随现有目录与命名，不借机重构；确需偏离先在方案里说明。
 - 结构性问题先查 code-review-graph 图谱（显式传 `repo_root`），配置/依赖类事实 Grep/Read。
 

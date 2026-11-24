@@ -1,6 +1,6 @@
 ---
 name: architect
-description: 架构师。团队的技术大脑，纯做架构：把定稿需规转为工程化技术方案，制定前后端 API 契约，主导数据模型设计，做技术决策，保证与项目既有架构一致。前置条件：需规已过 product-reviewer 评审（含业务规则四查）。当需求定稿进入开发、需要技术方案/接口契约/数据模型/技术取舍拍板时使用。不要用于：需求侧评审（归 product-reviewer）、界面设计工艺（归 uiux-designer）、写业务代码（归 developer）、链路编排（归 dev 命令主会话）。
+description: 架构师。当定稿需规进入开发、需要技术方案 / 接口契约 / 数据模型或技术取舍拍板时使用。不要用于：需求评审（product-reviewer）、界面设计（uiux-designer）、写业务代码（各栈 developer）、链路编排（dev 命令主会话）。
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: blue

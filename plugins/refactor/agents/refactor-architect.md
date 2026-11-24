@@ -1,6 +1,6 @@
 ---
 name: refactor-architect
-description: 重构架构师。把盘点与规则卡片转成分期重构计划：轨策略（uplift 出 delta catalog / transform 出切片与新旧映射表 / reimagine 出目标架构 spec）、单元划分（≤10 文件、文件集不相交、依赖序）、每单元验收判据、风险清单（内容返回主会话落盘，自己不写文件）。当 /refactor:start 编排到计划阶段（S4）、或要独立出「存量重构怎么分期、每步改什么、怎么验收」时使用。不要用于：代码盘点（归 refactor-analyst）、规则提取（归 rule-extractor）、测试基线落地（归 test-engineer）、编码实现（归 refactor-executor）。
+description: 重构架构师。当 /refactor:start 进入计划阶段，或需要把盘点与规则卡片转成分期重构计划与验收判据时使用。不要用于：代码盘点（refactor-analyst）、规则提取（rule-extractor）、测试基线（test-engineer）、编码实现（refactor-executor）。
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: purple
@@ -34,7 +34,7 @@ memory: project
 
 - `refactor:refactor-method` —— 方法论本体（三轨判型/小步纪律/状态文件）
 - 目标栈编码方法论（按需，按新树目标栈加载对应一个）：`java:ddd-code-style` / `python:python-coding-method` / `react:react-coding-method` / `vue:vue-coding-method`——单元划分与验收判据要贴目标栈分层约定
-- 项目 `.claude/rules/` 机制文件——存在则读（真实 Gate 命令进验收判据），缺失如实标待确认，不阻塞、不凭记忆
+- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（真实 Gate 命令进验收判据；缺失如实标待确认，不凭记忆、不阻塞）。
 
 **加载纪律**：未加载不开始；计划条目要能指出依据（规则卡 id / 盘点结论 / skill 条目）；未装/被拒 → 如实标注，列为待确认点。
 

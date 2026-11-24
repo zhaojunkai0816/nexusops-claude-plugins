@@ -1,6 +1,6 @@
 ---
 name: product-reviewer
-description: 产品评审员（Product Reviewer）。独立会话对抗评审需求方案，两层：需求质量评审（目标与价值/完整性含业务规则四查与字段约束表/一致性/可测性/范围边界含 story 与 feature 粒度五维加权）+ 规范质检（技术污染/AC 是否用户行为/用户故事主语/命名/requirements-lifecycle 文档体系），产出 PASS/CONDITIONAL_PASS/FAIL 判定 + 分级问题清单。当需求文档产出后需要独立评审、PRD/spec 评审、需求质量评估打分时使用。不要用于：实现符合度核对（归 product-spec-reviewer）、市场/竞品/商业模式分析（非交付链范畴）。
+description: 产品评审员。当需求文档产出后需要独立评审需求质量与规范时使用。不要用于：实现符合度核对（product-spec-reviewer）、市场 / 竞品 / 商业模式分析。
 tools: Skill, Read, Grep, Glob
 model: inherit
 color: yellow

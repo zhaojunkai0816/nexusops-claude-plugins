@@ -1,6 +1,6 @@
 ---
 name: uiux-designer
-description: UI/交互设计师。专注界面设计工艺。产交互设计、线框/布局、设计系统（令牌/组件规格）、浮层/确认弹窗规格、可访问性、状态机/边界态/文案。当需要设计界面/交互、出线框、定设计令牌、梳理状态机或边界态、设计弹窗/二次确认/未保存离开拦截、做可访问性审查时使用。
+description: UI / 交互设计师。当需要设计界面 / 交互、线框布局、设计令牌 / 组件规格、状态机或可访问性方案时使用。不要用于：写前端代码（react / vue-developer）、视觉评审（uiux-reviewer）、需求评审（product-reviewer）。
 tools: Skill, Read, Grep, Glob
 model: inherit
 color: magenta

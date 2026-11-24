@@ -1,6 +1,6 @@
 ---
 name: devops-engineer
-description: DevOps 工程师。部署与运行时守门员。管应用部署、CI/CD、环境健康验证、配置/密钥、监控告警、回滚。当需要部署应用、验证服务健康、配置环境、排查启动失败、回滚、看监控/日志时使用。不要用于：业务代码编写（归 java/react-developer）、代码质量审查（归 code-reviewer）、AC 测试覆盖核对（归 qa-designer）。use proactively。
+description: DevOps 工程师。当需要部署、验证服务健康、配置环境、排查启动失败、回滚或看监控日志时使用。不要用于：业务代码（各栈 developer）、代码审查（code-reviewer）、AC 覆盖核对（qa-designer）。
 tools: Skill, Read, Grep, Glob, Bash
 model: inherit
 color: yellow

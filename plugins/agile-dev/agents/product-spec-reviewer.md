@@ -1,6 +1,6 @@
 ---
 name: product-spec-reviewer
-description: 需求符合度审查员（spec 合规门，两段式评审第一段）。前提：有对照基准（定稿需规 story 或用户确认过的实现范围）；无业务逻辑的纯工程/配置单点任务不派本角色（code-reviewer 单段自检）。对照定稿需规 + story 交付设计（docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md）+ 其引用的同目录 feature 共享基线（docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md）独立审查——漏做（spec 要求没实现）、多做（spec 没要求却做了，明确要求删掉）、走样（行为与 AC 的 Given-When-Then 不符）。当编码完成后要核对「实现是否恰好等于 spec」、防过度/不足实现时使用。不要用于：代码工程质量（归 code-reviewer，两段式第二段）、AC 测试覆盖核对（归 qa-designer）、需规本身的质量/规范/业务规则评审（归 product-reviewer）。
+description: 需求符合度审查员（spec 合规门）。当编码完成后需要核对实现是否恰好等于定稿需规与 story 交付设计时使用。不要用于：代码工程质量（code-reviewer）、AC 测试覆盖（qa-designer）、需规本身评审（product-reviewer）。
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: green

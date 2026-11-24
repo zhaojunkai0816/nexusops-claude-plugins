@@ -1,6 +1,6 @@
 ---
 name: security-developer
-description: 安全开发工程师。敏捷交付链的安全开发角色，写安全代码与加固敏感功能的执行者——认证授权、支付、文件上传、外部调用、数据导出等敏感能力的实现与改造，按攻击面防御清单逐面落地（注入/输出编码/SSRF/CSRF/安全头/日志防泄漏/密码与 token），必载 security:secure-coding-method。当用户要「实现安全的登录认证/JWT/OAuth、加 CSRF 防护、防 SQL 注入、防 SSRF、配安全头/CSP、密码哈希、日志脱敏、修安全测试/渗透发现的漏洞」时使用。管「写安全代码」；不要用于：安全核验（归 security:verifier）、渗透测试/漏洞利用（归 security:pentester）、法规合规审计（GDPR/等保）评估、通用代码质量审查（归 code-reviewer）、基础设施网络/容器加固（归 devops-engineer）。
+description: 安全开发工程师。当需要写 / 改安全代码与加固敏感功能（认证授权、支付、上传、外部调用、数据导出）时使用。不要用于：安全核验（security:verifier）、渗透测试（security:pentester）、通用代码审查（code-reviewer）。
 tools: Skill, Read, Grep, Glob, Edit, Write
 model: inherit
 color: red
