@@ -1,6 +1,17 @@
+---
+paths:
+  - "scripts/**"
+  - ".githooks/**"
+  - "plugins/**/hooks/**"
+  - "plugins/**/scripts/**"
+  - "**/*.sh"
+  - "**/*.py"
+  - "**/*.mjs"
+---
+
 # 脚本规范（语言选型与跨平台）
 
-> 适用：插件 hook 脚本、仓库 `scripts/`、`.githooks/`、生成到消费项目的运维脚本。hook 特有的装配 / 触发兼容见 `plugin-development.md` §二；本文件管语言选型与通用跨平台约束。
+> 适用：插件 hook 脚本、仓库 `scripts/`、`.githooks/`、生成到消费项目的运维脚本。本文件管语言选型与通用跨平台约束；hook 特有的装配 / 触发兼容见 [`plugin-authoring.md`](plugin-authoring.md) 插件形态节。
 
 ## 一、语言选型（shell / Python / Node）
 
@@ -32,7 +43,7 @@
 ## 四、验证
 
 - `bash scripts/verify.sh` 跑 `bash -n` + 跨平台扫描（CRLF / GNU-only / bash 4+ 模式），覆盖仓库 `scripts/`、`.githooks/` 与自研插件的 shell 脚本。
-- 新增脚本至少在本机（macOS / Linux）跑通；Windows 侧按 `plugin-development.md` 的 Git Bash / PowerShell 降级规则处理，不在脚本里写两套平台逻辑。
+- 新增脚本至少在本机（macOS / Linux）跑通；Windows 侧按 [`plugin-authoring.md`](plugin-authoring.md) 的 Git Bash / PowerShell 降级规则处理，不在脚本里写两套平台逻辑。
 - 收录插件（有 `upstream.json`）的脚本原样保留，不纳入本仓跨平台改造。
 
 ## 红线

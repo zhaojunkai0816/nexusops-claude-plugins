@@ -18,7 +18,7 @@ SHARED = "同一条规范事实在两个常驻载体里重复出现时应当被�
 
 
 class HarnessHygieneTests(unittest.TestCase):
-    """六类载体卫生扫描的命中与干净项目。"""
+    """载体卫生扫描的命中、豁免与指标。"""
 
     def setUp(self):
         """创建临时项目根。"""
@@ -92,6 +92,69 @@ class HarnessHygieneTests(unittest.TestCase):
         """ADR/debt ID 与格式示例不命中。"""
         self.write(".claude/rules/x.md", "# 规则\n\n- adr-20261117-foo.md\n- `<YYYY-MM-DD>`\n")
         self.assertNotIn("prose-date", self.rules(HYGIENE.collect(self.root)))
+
+    def test_always_loaded_near_duplicate(self):
+        """归一化后近似重复的长行应命中。"""
+        a = "发布插件时版本号与 CHANGELOG 必须在同一个提交里完成，不得拆成两次提交。"
+        b = "发布插件时版本号与 CHANGELOG 必须在同一个提交完成，不能拆成两次提交。"
+        self.write("AGENTS.md", f"# 项目\n\n{a}\n")
+        self.write(".claude/rules/x.md", f"# 规则\n\n{b}\n")
+        self.assertIn("always-loaded-near-duplicate", self.rules(HYGIENE.collect(self.root)))
+
+    def test_always_loaded_concept_duplicate(self):
+        """同一概念簇在多个常驻文件各有实质段落应命中。"""
+        self.write(
+            "AGENTS.md",
+            "# 项目\n\n"
+            "- 共享配置放 project.yaml，机器私有放 project.local.yaml。\n"
+            "- 入库模板用 project.example.yaml，只放占位符。\n",
+        )
+        self.write(
+            ".claude/rules/x.md",
+            "# 规则\n\n"
+            "- 团队配置写 project.yaml，个人机器值写 project.local.yaml。\n"
+            "- 模板 project.example.yaml 不写真实值。\n",
+        )
+        self.assertIn("always-loaded-concept-duplicate", self.rules(HYGIENE.collect(self.root)))
+
+    def test_pointer_orphan(self):
+        """没有入链的 docs 知识文档应命中。"""
+        self.write("docs/README.md", "# docs\n\n- [已链接](topics/linked.md)\n")
+        self.write("docs/topics/linked.md", "# 已链接\n\n正文。\n")
+        self.write("docs/topics/orphan.md", "# 孤岛\n\n正文。\n")
+        result = HYGIENE.collect(self.root)
+        orphans = [f for f in result["findings"] if f["rule"] == "pointer-orphan"]
+        self.assertEqual([f["file"] for f in orphans], ["docs/topics/orphan.md"])
+
+    def test_cross_skill_duplicate(self):
+        """同一长行出现在三个 skill 应命中，canonical 指针句豁免。"""
+        line = (
+            "执行前必须核对项目真实 Gate 命令与验证门，缺失时如实标注待确认并且不阻塞主流程，"
+            "也不凭记忆臆造命令，必须记录证据来源与执行结果。"
+        )
+        for name in ("a", "b", "c"):
+            self.write(f".claude/skills/{name}/SKILL.md", f"# {name}\n\n{line}\n")
+        self.assertIn("cross-skill-duplicate", self.rules(HYGIENE.collect(self.root)))
+        for name in ("a", "b", "c"):
+            self.write(f".claude/skills/{name}/SKILL.md", f"# {name}\n\n{HYGIENE.CANONICAL_POINTERS[0]}\n")
+        self.assertNotIn("cross-skill-duplicate", self.rules(HYGIENE.collect(self.root)))
+
+    def test_always_loaded_metrics(self):
+        """常驻预算指标应区分常驻与 paths 条件层。"""
+        self.write("AGENTS.md", "# 项目\n\n正文一行。\n")
+        self.write(".claude/rules/cond.md", '---\npaths:\n  - "src/**"\n---\n\n# 条件\n\n正文。\n')
+        metrics = HYGIENE.collect(self.root)["metrics"]["always_loaded"]
+        self.assertGreaterEqual(metrics["lines"], 1)
+        self.assertGreater(metrics["chars"], 0)
+        self.assertTrue(any(row["file"] == "AGENTS.md" for row in metrics["files"]))
+        self.assertTrue(any(row["file"] == ".claude/rules/cond.md" for row in metrics["conditional"]))
+        self.assertFalse(any(row["file"] == ".claude/rules/cond.md" for row in metrics["files"]))
+
+    def test_only_filter(self):
+        """--only 规则子集只跑指定扫描。"""
+        self.write("docs/topics/orphan.md", "# 孤岛\n\n正文。\n")
+        result = HYGIENE.collect(self.root, only={"pointer-orphan"})
+        self.assertEqual(set(result["summary"]), {"pointer-orphan"})
 
 
 if __name__ == "__main__":

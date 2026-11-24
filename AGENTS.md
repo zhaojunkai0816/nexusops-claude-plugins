@@ -1,13 +1,15 @@
 # AGENTS.md
 
-本文件是本仓库**唯一项目指令真相源**（AGENTS.md 开放标准：Codex CLI / Cursor 等跨工具直读；Claude Code ≥v2.1.277 无 CLAUDE.md 时自动直读——不再维护 CLAUDE.md，裁定见 `docs/decisions/adr-20261117-project-instructions-and-modules.md`）。**注意：本仓库产物是 Claude Code 插件**——目录结构、清单路径、生效机制均以 Claude Code 为准，本文所有路径为真实路径。
+> 本文件只放地图与入口：项目是什么、东西在哪、怎么跑、去哪查细则。操作步骤、机制口径、红线反例在各自单一出处维护，本文件不复述。
+
+本文件是本仓库**唯一项目指令真相源**（AGENTS.md 开放标准：Codex CLI / Cursor 等跨工具直读；Claude Code ≥v2.1.277 无 CLAUDE.md 时自动直读）。本仓库产物是 Claude Code 插件——目录结构、清单路径、生效机制均以 Claude Code 为准。
 
 ## 这是什么仓库
 
-NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交付 2.0 体系）。**不是应用代码库**——没有应用 build/部署流水线，产物是 Claude Code 插件（hook / skill / agent / command）；本仓自身的 lint / 格式化走 L2 工具链（eslint + prettier + ruff，见「本仓库开发任务」）。
+NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交付 2.0 体系）。**不是应用代码库**——没有应用 build/部署流水线，产物是 Claude Code 插件（hook / skill / agent / command）；本仓自身的 lint / 格式化走 L2 工具链（见「本仓库开发任务」）。
 
 - **改插件 → push → 重启 Claude Code 才生效**（marketplace 缓存不自动刷新）。
-- 默认分支 `master`；开发在 `dev` 分支，开发完合 `master`，**两个分支都要 push**（消费方默认跟 `dev`，`master` 是稳定版）。
+- 默认分支 `master`；开发在 `dev`，开发完合 `master`，**两个分支都要 push**（消费方默认跟 `dev`，`master` 是稳定版）。
 - 仓库托管在阿里云 codeup 私库（`git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git`）。
 
 ## 仓库布局
@@ -15,166 +17,119 @@ NexusOps 团队的 **Claude Code 插件 marketplace**（参考阿里端到端交
 ```
 nexusops-plugins/
 ├── .claude-plugin/marketplace.json    # marketplace 清单：所有插件注册在这
-├── .claude/rules/*.md                 # 本仓库硬约束（会话自动加载，见下；单文件目标 ≤150 行）
-├── .claude/pitfalls/*.md              # 完整反例/判例（按需读，不自动加载；rules 只留红线 + 索引）
+├── .claude/rules/*.md                 # 本仓库硬约束（会话自动加载；单文件目标 ≤150 行）
+├── .claude/pitfalls/*.md              # 完整反例/判例（按需读，不自动加载）
 ├── plugins/<plugin-name>/             # 每插件一个子目录
 │   ├── .claude-plugin/plugin.json     # 插件清单
 │   └── hooks/ 或 skills/              # 插件组件
-├── docs/                              # 项目知识库（详见 docs/README.md 知识地图）：domain 概念 · decisions 设计裁定 ADR · references 参考资料（含 vendor claude/ 官方文档、claude-plugins-official/ 官方插件参考）· topics 主题 · troubleshooting 排错
-├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，本地不入库；约定见「本地记忆」段）
-├── scripts/                           # 本仓开发入口：setup / test / verify / release / update-plugins / 自研自检
-└── .githooks/                         # 本仓提交硬门：pre-commit（commit / signature / security-credential 规则组 + repo-lint）+ commit-msg（署名校验 + Provenance-Session 溯源注入）+ post-commit（溯源台账）
+├── docs/                              # 项目知识库（见 docs/README.md 知识地图）
+├── MEMORY.md                          # 记忆索引（正文 .claude/memory/，本地不入库）
+├── scripts/                           # 本仓开发入口：setup / test / verify / release / update-plugins
+└── .githooks/                         # 提交硬门：pre-commit / commit-msg / post-commit
 ```
 
-- `docs/` 根其余子目录（superpowers / ui-ux-pro-max / ui-ux-pro-max-skill / vercel-*）是**第三方源码参考，gitignore 排除**，本地查阅、不进 git；`docs/references/claude-plugins-official/`、`docs/references/cursor-plugins-official/` 同为 gitignore 本地参考。
-- `.claude/plans/`、`.claude/todo/` 记录插件开发计划/待办（gitignore 过程产物，禁入库——`commit-artifact-process` / `repo-process-artifact`；todo 文件名 `YYYYMMDD-<kebab-slug>.md`）。
-- git hooks 装机（clone 后一次）：`bash scripts/setup.sh`（含仓库根 `npm install` + `git config core.hooksPath .githooks` + 环境体检）——工具缺失硬拦提交并给装机指引（见 `PREREQUISITES.md`）。
+- `docs/` 根其余子目录（superpowers / ui-ux-pro-max / vercel-*）是第三方源码参考，gitignore 排除；`docs/references/claude-plugins-official/`、`docs/references/cursor-plugins-official/` 同为本地参考。
+- `.claude/plans/`、`.claude/todo/` 是 gitignore 过程产物，禁入库；todo 文件名 `YYYYMMDD-<kebab-slug>.md`。
+- git hooks 装机（clone 后一次）：`bash scripts/setup.sh`（`npm install` + `core.hooksPath .githooks` + 环境体检）。
 
 ## 本地记忆
 
 - 索引 `MEMORY.md` + 正文 `.claude/memory/`，均 gitignore——本地个人工作记忆，不入库、不团队共享；一条一事实，过时即删。
 - 团队级知识不进记忆：落 `docs/` 或 `.claude/rules/` / `.claude/pitfalls/`。
 
-## 架构：三层设计（对应端到端交付 2.0）
+## 架构：三层设计
 
-- **基础设施（hook 型）**：事件驱动、无需语义理解。
-  - `code-review-graph`：
-    - git post-commit hook 提交即增量更新图谱。
-    - **mod 图谱新鲜度守护**：周期/git 操作后检测落后自动追平 + 常驻状态行健康常亮 + `/crg` 侧栏面板实时看多仓图谱状态。
-    - `:setup` / `:doctor` 入口 command（手动触发）。
-    - **使用手册 skill** `code-review-graph:code-review-graph`——30 个 MCP 工具 / CLI 查询/六大工作流/接入自理/FAQ，agent 查图谱的方法论真相源。
-  - `guardian`（过程守卫：失败循环哨兵 PostToolUseFailure 同签名连败提醒 + 文件预算守卫 PreToolUse 超范围 deny/提醒 + 会话自交接 Stop 水位 60/70 硬门与 PreCompact 压缩兜底，交接文件统一 `.claude/handoff/` + hook 观测日志 `.claude/logs/hook`——各适配器决策流水与异常留痕，6 个存量适配器已接入 + `/guardian:status` 看板；压缩后 SessionStart 重注入守卫状态；裁定见 ADR-20261117 与自交接族谱 D2）。
-- **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。
-  - java / react / vue / web：web 是跨框架前端公共层，含组件/单测方法论 + 前端性能量化验证。
-  - go：Go 服务端 / gRPC / CLI / worker 编码规范 skill 集（编码方法/质量门禁/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker）。
-  - autotest：pytest 接口 + playwright UI + 补测闭环 + 覆盖率 CLI 三合一整合。
-  - performance：跨栈通用，k6 负载 + 判定与基线；前端指标归 web，栈专项取证分布在各栈插件。
-  - code-review / tdd / product-design。
-  - jacoco：覆盖率采集专项。
-  - architecture：证据驱动架构理解/建模/评审/演进 + C4 语义。
-  - diagramming：通用图格式选型/布局/落盘交付，architecture 依赖它出图。
-  - ainmm。
-  - agent 只引用项目本地 rules、不自带规则内容；通用方法论进 skill 的 references/。
-- **敏捷交付入口（`agile-dev`）**：入口 command 编排（design/ui/director/quick，均手动触发；技术链由 director 编排；quick 为主会话直做小改动）调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`（不重复造 loop 飞轮）。
+- **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（提交即增量更新图谱 + mod 新鲜度守护 + `/crg` 面板）；`guardian`（失败循环哨兵 + 文件预算守卫 + 会话自交接 + hook 观测日志）。
+- **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm。
+- **敏捷交付入口（`agile-dev`）**：入口 command 编排调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`。
+
+插件全表与一句话说明见根 README；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。
 
 ## 插件形态与选型
 
 | 形态 | 用途 | 结构 |
 | --- | --- | --- |
-| hook 型 | 事件驱动自动跑（发通知、跑 CRG 更新、lint 级模式匹配） | `hooks/hooks.json` + `hooks/scripts/*.sh` |
-| mod 型 | 进程内事件 hook：界面呈现/交互确认/skill 展开遥测等现有形态做不到的（Claude Code v2.1.287+，重、按需选） | `hooks/hooks.json` 的 `modules` + `hooks/register.ts` + `tests/*.test.ts` |
-| command 型 | 手动入口：用户 `/插件:名` 触发、Claude 不自动调（调用简单，手动入口首选） | `commands/<name>.md` |
-| skill 型 | 主动调用、模型语义加载/可被流程程序化调用 | `skills/<name>/SKILL.md` + `references/` |
-| CLI 型 | 工具/服务读写能力：skill 指令直接调标准 CLI（`mysql`/`docker`/`curl`/`antd`/`chrome-devtools`），不写包装脚本、不注册常驻 MCP；skill 开头 `command -v <tool>` 前置检查，缺失按 `PREREQUISITES.md` 引导安装 | `skills/<name>/SKILL.md`（+ 可选 `references/`） |
+| hook 型 | 事件驱动自动跑 | `hooks/hooks.json` + `hooks/scripts/*.sh` |
+| mod 型 | 进程内事件 hook + 界面（Claude Code v2.1.287+） | `modules` + `hooks/register.ts` + `tests/*.test.ts` |
+| command 型 | 手动入口，用户 `/插件:名` 触发 | `commands/<name>.md` |
+| skill 型 | 主动调用、模型语义加载 / 可被流程程序化调用 | `skills/<name>/SKILL.md` + `references/` |
+| CLI 型 | 工具/服务读写：skill 直调标准 CLI，不写包装脚本、不注册常驻 MCP | `skills/<name>/SKILL.md`（+ 可选 `references/`） |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-> 手动入口一律 command 形态（`commands/<name>.md`，仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/clean/reorg/autotest/eval · CRG setup/doctor · security pentest/audit。
-
-> command 不能被模型自动或经 Skill 工具程序化调用——需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-knowledge / ainmm-versioning / stack-loading-map / pentest-method / red-pentest）。
-
-- **SKILL.md frontmatter**：`name` / `description`（三人称 + 强触发短语「当用户要…/或提到…」）/ `argument-hint`（可选，只写人话示例）/ `allowed-tools`。
-- **command frontmatter**：`description` / `argument-hint` / `allowed-tools`（文件名即命令名，无 `name`；command 本身仅 `/` 手动触发，无需 `disable-model-invocation`）。
-- **调用形态 = 命令 + 一段描述**：`argument-hint` 只写「后边跟一段什么描述」的人话示例，不写开关语法；`$ARGUMENTS` 按自由文本理解，缺项由模型分析取默认，用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
-- 方法论/规范类 skill 设 `user-invocable: false`（藏 `/` 菜单、Claude 相关时自动加载）；实操动作类留默认可 `/` 调。**禁自动加载的 skill**（非全员模块如 ainmm-knowledge / ainmm-versioning）只设 `disable-model-invocation: true`、**不设** `user-invocable: false`——用户 `/` 可显式调、Claude 不自动加载。
-- **交付链用入口 command 编排，不用 workflow 脚本**（本仓库已放弃 workflow 形态）：线性链路主会话调 Agent 工具调度 agent，比确定性 workflow 灵活——按复杂度动态调度、门控失败当场返工/问用户。
+- 手动入口一律 command 形态（仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/clean/reorg/autotest/eval · CRG setup/doctor · security pentest/audit。
+- command 不能被模型自动或经 Skill 工具程序化调用；需要被 agent/流程加载的方法论与模块仍用 skill。
+- 结构细节、Windows / ZCode 兼容、收录与失败静默见 [`plugin-authoring.md`](.claude/rules/plugin-authoring.md)。
 
 ## agile-dev 交付入口
 
-design/ui/director/quick 四个入口，是本仓库最复杂的一块，读多文件才懂。
+| 入口 | 做什么 | 详情 |
+| --- | --- | --- |
+| `/agile-dev:design` | 主会话当 PO：分头脑暴需规 → 汇总定稿 → 独立产品评审门 → 需规落库 | `commands/design.md` |
+| `/agile-dev:ui` | 主会话当设计负责人：bootstrap 设计上下文 → 设计规格 → 独立评审 | `commands/ui.md` |
+| `/agile-dev:director` | 主会话当总监，唯一技术链入口：路由 → 注册 → 技术 spec → 测试设计门 → 分批编码 → 评审门 → 最小提交 → 部署 → 验收 | `commands/director.md` |
+| `/agile-dev:quick` | 小改动主会话直做：架构 → 实现 → 测试 → 文档同步 → 独立审查 → 最小提交 | `commands/quick.md` |
 
-### design
+编排模型与关键设计：
 
-`/agile-dev:design <需求> [--pms N]` 入口在 `commands/design.md`（主会话当 PO）：调度 product-manager 分头脑暴写需求方案、汇总去重/择优定稿，过 product-reviewer **独立产品评审门**（质量五维含业务规则四查 + 规范质检），产定稿需规（epic-feature-story 三层）落项目文档库。
+- 入口 command 是「包工头」——主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘；**不用 workflow 脚本**（按复杂度动态调度、门控失败当场返工）。
+- 审查/质检 agent（product-reviewer / architect / code-reviewer / qa-designer）**不调 Write**（`disallowedTools` 工具层硬约束），返回内容、主会话统一落盘。
+- 需规与技术 spec 落项目文档库（`docs/requirements/...`、`docs/spec/epic-<kebab>/feature-<kebab>/`）；过程产物落 `.claude/specs/<specId>/`；交付工作空间 `.claude/delivery/<交付 id>/`。
+- 文档落点由各 agent 读本文件「仓库布局」段与项目 `AGENTS.md` 推断；`/ainmm:initialize` 敏捷需求流形态产物是交接点。
 
-### ui
+## 本仓库开发任务
 
-`/agile-dev:ui <页面/组件/流程>` 入口在 `commands/ui.md`（主会话当设计负责人）：
+| 任务 | 入口 |
+| --- | --- |
+| 首次装机 | `bash scripts/setup.sh` |
+| lint / 格式化 | `bash scripts/self-lint.sh`（eslint → prettier --check → ruff check+format） |
+| 全量总检 | `bash scripts/verify.sh`（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验） |
+| 测试 | `bash scripts/test.sh`（Node hook/mod + Python 脚本；`--node` / `--python` 分开跑） |
+| 本机插件刷新 | `bash scripts/update-plugins.sh`（逐 scope `claude plugin update`；`--current` / `--dry-run`） |
+| 清单校验 | `python3 scripts/manifest-check.py`、`claude plugin validate plugins/<name>` |
+| 发版 | `bash scripts/release.sh --patch\|--minor\|--major <插件...> --message "<提交信息>"` |
 
-- 默认先 bootstrap 设计上下文——加载 `impeccable:impeccable`，缺 `PRODUCT.md` 跑 `init`（产品访谈）、缺 `DESIGN.md` 且已有 UI 跑 `document`（从现有代码提取视觉系统）。
-- 再调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y），重设计时用 `critique`/`audit` 取证。
-- 有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮。
-- 不写代码、不定义业务需求。
+- 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志在 `~/.nexusops/logs`。
+- 第三方收录插件整目录不检（内容禁改）；收录插件的脚本原样保留。
+- 提交前总检与规则版本门槛见 `.claude/rules/plugin-development.md` 的 Checklist。
 
-### director
-
-`/agile-dev:director <任务>` 入口在 `commands/director.md`（主会话当总监，**唯一技术链入口**——`skills/dev/` 已于 2026-11-05 退役并入，[ADR](docs/decisions/adr-20261117-entry-form.md)）：
-
-- 判任务性质路由（产品链/技术链/单点/兜底）。
-- 技术链 = 任务注册 → 前置校验（需规未过评审先调 product-reviewer 补审）→ architect 技术 spec → **测试设计门** → 前后端分批编码（每批跑 Gate）→ 两段式评审门 → **过门即最小提交** → devops-engineer 部署/健康 → qa-designer 验收。
-- architect 技术 spec：story 交付设计每 story 必产；同 feature ≥2 story 共享非平凡设计时产 feature 基线 `_baseline.md`，目录 `docs/spec/epic-<kebab>/feature-<kebab>/` 镜像 requirements；全局架构篇缺失先按 ainmm:ainmm-knowledge 规约补产。
-- **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，qa-designer 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 核三表无静默遗漏；不可验 AC / 未定义交互态上抛需求侧。命中业务规则/字段约束/状态机时同批产 `ac-examples.json` + runner 命令。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
-- 两段式评审门：product-spec-reviewer 合规 → code-reviewer 质量；敏感路径八类单元过门后追加二次确认自审。
-- **过门即最小提交**：临时实现须有 `debt-` 代码标记 + `docs/debt/` 台账行，无账按隐藏债返工。
-- qa-designer 验收：有 TEST-DESIGN.md 则对照设计逐条核验 + Gate4；触发时跑 Gate6 样例变异；无则整体覆盖核对；验收定稿且 feature 触达 UI/E2E 时聚合业务链路覆盖矩阵落 feature 基线。
-- **大批量任务（≥3 可独立交付单元或预估 ≥20 文件）必须拆细粒度单元、按优先级逐单元过门、每单元最小提交**——拆出的独立单元写集不相交时主动多 worktree 并行（完工自审 + 冲突喂回，不设大批量门槛）；纪律见 `references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）。
-
-### quick
-
-`/agile-dev:quick <任务>` 入口在 `commands/quick.md`（主会话当执行者）：
-
-- 小改动（约 ≤10 文件、单栈、无新接口契约/表结构）不派角色 agent，主会话按「架构 → 实现 → 测试」三节点直线执行。
-- 架构只出 3–5 行轻量方案不产 spec；实现节点按 `skills/stack-loading-map/SKILL.md` 逐批加载栈 skill 并跑 Gate1-3。
-- 收尾先做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，再派一次 `agile-dev:code-reviewer` 独立审查后最小提交（不 push）。
-- 超判据/新契约/多模块 → 转 director；不跑产品链、product-spec-reviewer 合规门、qa-designer、devops。
-
-### 编排模型与落盘
-
-- **编排模型**：入口 command 是「包工头」——主会话调 Agent 工具调度 agile-dev 角色 agent，阶段门控、产物落盘。**不用 workflow 脚本**（线性链路用入口编排更灵活：按复杂度动态调度、门控失败当场返工/问用户）。quick 例外：它是主会话亲自执行的轻量链，不调度角色 agent（只派 code-reviewer 做独立审查）。
-- **关键设计（防权限坑）**：审查/质检 agent（product-reviewer / architect / code-reviewer / qa-designer）**不调 Write**——只读约束落 `disallowedTools` 工具层（硬约束不靠提示词）；后台 agent 的 Write 权限提示无法交互确认会被拒，改为 agent **返回内容**、**主会话统一落盘**。dev 角色与 auto-tester（补测落码）直接改代码/测试码（其工具含 Edit/Write，与独立调用一致；遇权限被拒则改主会话落盘）。
-- **product-reviewer / product-spec-reviewer / code-reviewer 是独立会话**——不共享上游上下文，只读传入内容 + skill 规则，做「局外人」判定（对抗确认偏差）。
-- **落盘分两路**：
-  - 需规（story）+ 技术 spec（架构师必产：分层落位/契约与模型引用/技术决策/分工；呈现详设按需附录）+ 架构知识产物（领域模型/契约设计期全文/数据模型知识文档 → 项目地图声明的归属载体，与 spec 同批落不排期）→ **项目文档库** `docs/requirements/...`、`docs/spec/epic-<kebab>/feature-<kebab>/story-*.md`（目录镜像 requirements、禁平铺）+ feature 基线 `_baseline.md`（只装指针与跨 story 稳定结构，禁字段级镜像）等。
-    - 上述是需求资产，跟 repo 走；spec 文件名与 story 同语义标识、不跟 `<域>-<NNN>` ID；spec 是合规门对照基准；知识文档文件名内容语义禁里程碑标签。
-  - 过程产物（tasks/review/test-design/test）→ **工作空间** `.claude/specs/<specId>/`（技术 spec 不在工作空间——升文档库）
-  - 文档库落点由 agent 读根 **`AGENTS.md`「目录结构」段「文档落点」约定**推断——这是 ainmm 插件与 agile-dev 编排入口的协作交接点（`/ainmm:initialize` 敏捷需求流形态产物，真相源唯一不产 rules 薄索引；存量 `.claude/rules/docs-convention.md` 兼容读取；未勾需求流组的项目不跑需求流）。
-
-## 本仓库开发任务（无应用 build；lint 走 L2 工具链）
-
-- **本仓 lint / 格式化（L2 工具链）**：
-  - 新 clone 先跑 `bash scripts/setup.sh`（`npm install` + git hooks + 环境体检），之后跑 `bash scripts/self-lint.sh`（或 `npm run lint`）——eslint（`plugins/**/*.mjs`，recommended + jsdoc 导出函数注释门）→ prettier --check → `uvx ruff@0.17.5 check` + `ruff format --check`（E/F + pydocstyle D，口径同 `python:python-quality-gates` 的消费项目基线）。
-  - 格式差异跑 `npm run format` 与 `uvx ruff@0.17.5 format .`。
-  - 第三方收录插件整目录不检（内容禁改）。
-  - pre-commit 已挂该硬门。
-- **校验清单 JSON**：`python3 -m json.tool plugins/<name>/.claude-plugin/plugin.json`（同 `marketplace.json`、`hooks/hooks.json`）。
-- **质量工具与日志**：crapper / dryer / mutator 默认装 `~/.nexusops/tools`（`nexusops-rules metrics install` 自动装，已装跳过）；安装/运行日志在 `~/.nexusops/logs`（`nexusops-rules logs clean` 清理，默认保留 30 天）。
-- **插件校验（官方 CLI）**：`bash scripts/verify.sh --all`（全量）或 `--changed`（只验 git 变更插件）——逐插件跑 `claude plugin validate`，mod 型自动补 `claude plugin test`；单个插件仍可手动跑 `claude plugin validate plugins/<name>`；CI/严格场景加 `--strict`。
-- **本机插件刷新**：`bash scripts/update-plugins.sh`（或 `npm run update-plugins`）——按 `claude plugin list --json` 枚举本机全部已安装 scope 逐条 `claude plugin update`，跨项目的 project/local 安装一并刷新并给汇总；`--current` 只刷当前项目 + user scope，`--dry-run` 看计划；更新后仍需重启 Claude Code 生效。
-- **测试（Node + Python）**：`bash scripts/test.sh`——Node hook/mod 测试（`plugins/*/hooks/tests`、`plugins/*/tests`）+ 自研插件 Python 脚本测试（ainmm / project）；`--node` / `--python` 分开跑，`-- <参数>` 透传给 node。
-  - Node 覆盖 7 个插件（guardian/java/react/vue/autotest/security/agile-dev）的 hook 适配器与守卫引擎用例 + 插件纯函数脚本用例；Python 覆盖 ainmm / project 的 `scripts/tests`。
-  - CLI 依赖经 `NEXUSOPS_RULES_BIN` 指向 `hooks/tests/fixtures/stub-rules.mjs` 替身，不依赖真实 CLI。
-  - 套件收尾元检查 `errors.jsonl` 增量（fail-open 吞掉的引擎异常留痕，有新增即整轮失败）。
 ### 工作树隔离（未提交改动与本任务文件重叠时）
 
-- **开工前查重叠**：`git diff --cached --name-only`（暂存）+ `git diff --name-only`（未暂存的已跟踪改动）取未提交文件，与本任务计划改动的文件求交集；未跟踪文件不算。无交集照常在主工作区做，不必每次开工作树。
-- **有交集 → 隔离作业**：从当前分支（开工时所在分支，本仓为 dev）最新本地提交派生 worktree，分支名 `wt/<slug>`。
-  - Claude Code 用 EnterWorktree（本机 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`，缺则补；即从当前本地 HEAD 派生）；其他工具用 `git worktree add <路径> -b wt/<slug>`（缺省父提交即当前 HEAD）。
+- **开工前查重叠**：`git diff --cached --name-only` + `git diff --name-only` 取未提交文件，与本任务计划改动的文件求交集；未跟踪文件不算。无交集照常在主工作区做。
+- **有交集 → 隔离作业**：从当前分支最新本地提交派生 worktree，分支名 `wt/<slug>`。
+  - Claude Code 用 EnterWorktree（项目 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`）；其他工具用 `git worktree add <路径> -b wt/<slug>`。
   - 改动、验证、提交都在工作树分支完成；主工作区的未提交改动不 `git add`、不提交、不覆盖。
-  - 已在隔离工作树内开工则不套娃；工作树基线与当前分支不符（落到 `origin/master` 等）停下重取，不在错误基线开工。
-- **收尾：提交分支、移除工作树、登记待合并**：工作树分支提交后，确认工作树干净（无未提交/未跟踪残留；有残留停下清点，不 `--force` 硬删）→ `git worktree remove <路径>` 保留分支。
-  - 能立即合回发起时所在分支（本仓即 dev）就 `git merge --no-ff wt/<slug>`；被主工作区的未提交改动挡住或稍后合 → 在 `.claude/todo/<当天日期>-merge-pending.md` 记一行（已存在则续写同一份，不另建）：分支 / 目标分支 / 合并命令 / 日期。
-  - 开工先扫 `.claude/todo/*-merge-pending.md` 与 `git branch --list 'wt/*'`；有未合项先提醒用户处置。
-- **合并与冲突**：合并后删台账对应行（文件空了删除）；冲突停下报告，不擅自 `stash`、不覆盖未提交改动。
-### 发版与提交
+  - 已在隔离工作树内开工则不套娃；工作树基线与当前分支不符时停下重取。
+- **收尾**：工作树分支提交后确认干净（有残留停下清点，不 `--force`）→ `git worktree remove <路径>` 保留分支。
+  - 能立即合回就 `git merge --no-ff wt/<slug>`；被挡或稍后合 → 在 `.claude/todo/<日期>-merge-pending.md` 记一行（分支 / 目标分支 / 合并命令 / 日期），合并后删行。
+  - 开工先扫 `.claude/todo/*-merge-pending.md` 与 `git branch --list 'wt/*'`；冲突停下报告，不擅自 stash、不覆盖未提交改动。
 
-> 发版同步、提交前检查、凭据扫描、署名与重启纪律在 `.claude/rules/plugin-development.md` §七 与 Checklist；本段只记本仓库特有的事实与入口。
+## 发版与提交
 
-- **marketplace version 生效**：`marketplace.json` 每个插件带 `version`，只有 version 变了消费方 `/plugin marketplace update` 才收得到更新。
-- **单提交发版**：插件内容改动随版本一起提交，不拆内容提交与发版提交。先 `git add` 内容改动，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`——自动 bump 版本、同步 marketplace、生成 CHANGELOG 并 amend 进同一提交；`CHANGELOG.md` 不手写。
-- **全量/里程碑升版只覆盖自研插件**——收录插件版本跟上游走（上游 update 才 bump），禁随我方里程碑连动。
-- **提交前总检**：`bash scripts/verify.sh`（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）；一致性部分即 `precommit-check.py`（清单 + docs 索引/规范 + `scripts/repo-lint.py`）；规则项与版本门槛见 [`docs/references/lint-rules.md`](docs/references/lint-rules.md)。
-- **本地即时调试**：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源（`path` 指向本仓库 `marketplace.json`），不用 push 即生效；生产用 git 源跟随 dev。
+- 发版同步、提交前检查、凭据扫描、署名与重启纪律见 `.claude/rules/plugin-development.md` 的「提交规范」与 Checklist；本段只记本仓特有事实。
+- `marketplace.json` 每个插件带 `version`，只有 version 变了消费方 `/plugin marketplace update` 才收得到更新。
+- 单提交发版：`git add` 内容后跑 `scripts/release.sh`（自动 bump / 同步 marketplace / 生成 CHANGELOG 并 amend）；`CHANGELOG.md` 不手写。
+- 全量/里程碑升版只覆盖自研插件；收录插件版本跟上游走。
+- 本地即时调试：`~/.claude/settings.json` 的 `extraKnownMarketplaces` 临时改 `file` 源指向本仓 `marketplace.json`，不用 push 即生效。
+
+## 上下文分层
+
+- 本文件是**地图**：只写布局、入口、不可推导的事实；机制约束在 `.claude/rules/`，判例在 `.claude/pitfalls/`，why 与长尾在 `docs/`。
+- 同一事实在同一加载域只留一份；AGENTS 与 rules 之间只写指针，不复述条文。
+- 执行 skill 的项目规范只写 canonical 条件句，不抄条目、不描述加载过程。
+- 完整判据（加载域、投影声明、条件加载、验收四测）见 `ainmm:ainmm-norms` 的 `references/context-layering.md`；本仓应用说明见 [`docs/domain/content-carriers.md`](docs/domain/content-carriers.md)。
 
 ## 必须遵守的规则（索引）
 
-> 硬约束在 `.claude/rules/`——Claude Code 会话自动加载全量，其他工具按本索引按需读。本段只做索引、不复述规则内容（复述会与 rules 漂移）。
+> 硬约束在 `.claude/rules/`——Claude Code 会话自动加载；标注 `paths` 的文件在命中对应文件时加载。其他工具按本索引按需读。
 
 | 规则文件 | 管什么 |
 | --- | --- |
-| `.claude/rules/plugin-development.md` | 插件结构、形态选型、第三方收录、发布与提交硬约束 |
-| `.claude/rules/script-conventions.md` | 脚本语言选型（shell / Python / Node）与 Linux / macOS / Windows 跨平台约束 |
+| `.claude/rules/plugin-development.md` | 清单同步、安装与生效、提交与发版、提交红线 |
+| `.claude/rules/plugin-authoring.md` | 插件形态、跨工具兼容、第三方收录、失败静默（按 `plugins/**` 加载） |
 | `.claude/rules/plugin-config.md` | 配置载体与解析责任（`project.yaml` / `project.local.yaml` / 示例模板） |
-| `.claude/rules/artifact-locations.md` | 报告、日志、工作空间与工具原生目录的落点 |
-| `.claude/rules/known-bad-patterns.md` | 插件编写反模式红线层；完整判例在 `.claude/pitfalls/plugin-authoring-pitfalls.md`（按需读） |
+| `.claude/rules/script-conventions.md` | 脚本语言选型与跨平台（按脚本路径加载） |
+| `.claude/rules/artifact-locations.md` | 报告、日志、交接、工作空间与工具原生目录落点 |
+| `.claude/rules/known-bad-patterns.md` | 插件编写反模式红线层；完整判例在 `.claude/pitfalls/` |
 | `.claude/rules/decision-hygiene.md` | 决策档案（ADR）的保鲜、准入与删除纪律 |
 
 Hook 专属反模式（H01–H29）在 `.claude/pitfalls/hooks-pitfalls.md`（按需读）。

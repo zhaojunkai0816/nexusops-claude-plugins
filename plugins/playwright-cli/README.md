@@ -40,4 +40,4 @@ python3 scripts/upstream.py diff playwright-cli
 python3 scripts/upstream.py update playwright-cli
 ```
 
-收录边界见 `.claude/rules/plugin-development.md` 第三节：skill 目录内容禁改；上游同仓库的 `.claude/skills/dev`（上游自身发布流程 skill）不收。
+收录边界见 `.claude/rules/plugin-authoring.md` 的第三方开源 skill 收录：skill 目录内容禁改；上游同仓库的 `.claude/skills/dev`（上游自身发布流程 skill）不收。

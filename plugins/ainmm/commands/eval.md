@@ -38,8 +38,9 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 
 ## 1. 发现式盘点与成本（确定性，先做；以项目实际存在的文件为准，不假设任何布局）
 
-- 扫项目实际存在的上下文承载文件，分三面：
-  - **Claude 常驻面**（每会话无条件进上下文）：AGENTS.md 与 CLAUDE.md（**并存即标「双真相源重复」**——同内容两份是纯成本）、`.claude/rules/*.md`（逐文件字节/行数）。
+- 扫项目实际存在的上下文承载文件，分四面：
+  - **Claude 常驻面**（每会话无条件进上下文）：AGENTS.md 与 CLAUDE.md（**并存即标「双真相源重复」**——同内容两份是纯成本）、无 `paths` 的 `.claude/rules/*.md`。逐文件字符/行数与总量以 `harness-hygiene.py` 的 `metrics.always_loaded` 为准，不手算。
+  - **Claude 条件面**（命中文件才进上下文）：带 `paths` 的 `.claude/rules/*.md`，按触发路径列出；不计入常驻成本，但计入维护面。
   - **Claude 按需面**（触发才进上下文）：`.claude/skills/*/SKILL.md`（行数 + description 长度 + references 体量）。
   - **跨工具面**（存在才列；不进 Claude 会话成本账，但占维护成本）：`.cursor/rules/`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`.zcode/` 等——与 Claude 面内容重复的标「多工具重复维护」。
 - 挂载插件清单（`claude plugin list` 或 installed_plugins.json）。
@@ -82,17 +83,22 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eva
 
 `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/eval-report.py`。
 
-- **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：五根信号交叉——成本超线（每会话常驻字节居成本榜头部）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄、**载体卫生**（4.5 扫描）。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
+- **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：五根信号交叉——成本超线（`metrics.always_loaded` 总量与单文件居前）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄、**载体卫生**（4.5 扫描：逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿）。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
 
 ## 4.5 载体卫生扫描（确定性，必跑）
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> [--format json]
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> [--format json] [--only <规则ID,...>]
 ```
 
 命中类型与读法：
 
-- `always-loaded-duplicate`：同一行在 AGENTS.md 与 rules（或两个 rules）重复——纯常驻成本，按载体分工删一处改指针。
+- `always-loaded-duplicate`：同一行在 AGENTS.md 与 rules（或两个 rules）逐字重复——纯常驻成本，按载体分工删一处改指针。
+- `always-loaded-near-duplicate`：归一化后近似重复的长行（改写式复述）——同样删一处改指针；两条都保留说明其中一条是投影，按 [`context-layering.md`](../skills/ainmm-norms/references/context-layering.md) 声明 canonical。
+- `always-loaded-concept-duplicate`：同一概念簇（发版 / 静默 / 配置载体 / 产出落点）在多个常驻文件各有实质段落——先确认是否同域复述；是则收敛到唯一载体。
+- `cross-skill-duplicate`：同一长行出现在 ≥3 个 skill / command / agent——跨角色样板段，优先抽到共享 reference 或改成指针；canonical 项目规范指针句豁免。
+- `pointer-orphan`：`docs/` 知识文档没有从 AGENTS / rules / README / docs 索引可达的入链——常驻层指针缺失，补一行入口或确认该文档该删。
+- `always-loaded-budget`：不是 finding，`metrics.always_loaded` 给逐文件与总字符/行数，用于成本评分与前后对比；带 `paths` 的规则不计入常驻。
 - `rule-path-noise`：对自动加载规则写「以 `.claude/rules/...` 为准 / 存在则读」——删路径，保留「项目规则优先」一句。
 - `auto-load-restatement`：对「规则自动加载」本身的复述（「项目规则已自动加载」等）——整句删掉，规则已在上下文里。
 - `load-process-narration`：长篇描述「读 AGENTS.md/MEMORY + rules」的加载过程——一句「加载项目 rules」带过，加载是 harness 的事。

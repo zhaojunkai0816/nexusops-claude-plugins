@@ -2,12 +2,14 @@
 
 > initialize skill 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
 > 借鉴 AINMM 框架（ML1 已感知级）
-> **载体分工**：AGENTS.md 只写「AI 不知道就会写错」的事实与地图；机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，细节在 `docs/`——同一事实只留一处，其他载体写指针、不复述值（详见 `ainmm:ainmm-norms` SKILL.md「载体分工」）。
+> **载体分层**：AGENTS.md 只写地图与「AI 不知道就会写错」的事实；机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，why 与长尾在 `docs/`——同一事实只留一处，其他载体写指针、不复述值。完整判据（加载域、投影声明、条件加载、验收四测）见 `ainmm:ainmm-norms` 的 `references/context-layering.md`。
 
 ## AGENTS.md 骨架（~100-200 行，地图而非手册）
 
 ```markdown
 # <项目名>
+
+> 本文件只放地图与入口：项目是什么、东西在哪、怎么跑、去哪查细则。操作步骤、机制口径、红线反例在各自单一出处维护，本文件不复述。
 
 <一句话项目定位。例：售后挽回系统，承载……业务。>
 
@@ -71,6 +73,13 @@
 
 - <例：禁 hutool，字符串走 commons-lang3>
 - <例：禁手写防御性校验，用 base-validation 注解>
+
+## 上下文分层（本文件与 rules / docs 的边界）
+
+- 本文件是地图：布局、入口、不可推导的事实；机制约束在 `.claude/rules/`，完整判例在 `.claude/pitfalls/`，why 与长尾在 `docs/`。
+- 同一事实在同一加载域只留一份；本文件与 rules 之间只写指针，不复述条文。
+- 执行 skill 需要项目规范时只写 canonical 条件句，不抄 rules 条目、不描述加载过程。
+- 场景规则可用 `paths` 条件加载；提交 / 凭据 / 发版 / 安全保持常驻。
 
 ## 上下文保鲜（本文件与 docs/ 的维护纪律）
 

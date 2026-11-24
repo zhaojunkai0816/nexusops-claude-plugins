@@ -39,12 +39,12 @@
 
 - **统一由 CLI 解析**：`nexusops-rules`（Node）读 `project.yaml` 并深合并 `project.local.yaml`。bash hook **不解析 YAML**（`source` 读不了、sed/awk 解析 YAML 是红线）——hook 退化为哑启动器调 CLI 拿决策；shell 取值两条统一入口：`nexusops-rules env`（展平 `nexusops.env` 为 `KEY=value` 供 `eval`）、`nexusops-rules config <点分路径>`（任意配置项按路径取值，插件/agent 的统一读取入口，不再各自描述怎么翻 YAML）。
 - **发现顺序**：从当前目录向上找 `project.yaml`（到 git 根 / 文件系统根为止）取首个命中；`project.local.yaml` 与 `project.yaml` 同目录。
-- **缺失语义**：`project.yaml` 缺失 → CLI 内置默认，不阻塞；分节 `enabled: false` / 缺失 → 该节静默跳过；YAML 语法错 → 工具脚本如实报，hook 调 CLI 失败静默 `exit 0`。
+- **缺失语义**：`project.yaml` 缺失 → CLI 内置默认，不阻塞；分节 `enabled: false` / 缺失 → 该节静默跳过；YAML 语法错 → 工具脚本如实报，hook 调 CLI 失败按失败静默处理（见 [`plugin-authoring.md`](plugin-authoring.md) 失败静默节）。
 
 ## 五、必备字段与失败处理（硬约束）
 
 - 分节含 `enabled`：`true` 启用，缺省 / `false` 静默跳过。
-- `project.yaml` / `project.local.yaml` 由用户按需创建，缺失不阻塞；hook 读不到 → 静默 `exit 0`；工具脚本失败如实报并给排查方向。
+- `project.yaml` / `project.local.yaml` 由用户按需创建，缺失不阻塞；hook 读不到 → 按失败静默处理（见 [`plugin-authoring.md`](plugin-authoring.md)）；工具脚本失败如实报并给排查方向。
 - 凭据只放 `project.local.yaml`（gitignore）或插件自带 MCP/LSP 的 `userConfig`（`sensitive: true` 进安全存储）；**禁**进 git、文档用占位符。
 
 ## 六、前置依赖
@@ -60,7 +60,7 @@
 - **禁**bash hook 解析 YAML（`source` / sed / awk）——统一交 CLI，shell 取值走 `nexusops-rules env`。
 - **禁**配置用 frontmatter（`.local.md` + `---`）。
 - **禁**committed `.mcp.json` / 配置模板写绝对路径/明文 token（用标准命令 `uvx` + `project.local.yaml`）。
-- **禁**脚本因配置缺失/格式错报错或阻塞 Claude（hook 静默 `exit 0`；工具脚本如实报）。
+- **禁**脚本因配置缺失/格式错报错或阻塞 Claude（hook 按失败静默处理，见 [`plugin-authoring.md`](plugin-authoring.md)；工具脚本如实报）。
 
 ## Checklist（写可配置插件时）
 
@@ -69,5 +69,5 @@
 - [ ] 解析交 `nexusops-rules` CLI；hook 不 `source` / 不 sed 解析 YAML；shell 取值用 `nexusops-rules env`。
 - [ ] 规则豁免进 `nexusops.exemptions`（优先 `ignore`：规则 ID + 路径 glob + reason），CLI 与 repo-lint 共读同一份，无硬编码。
 - [ ] MCP / CRG / 数据库等工具原生载体不纳入统一，保持各自文件。
-- [ ] 分节含 `enabled`，缺省 / `false` 静默跳过；缺失不阻塞。
+- [ ] 分节含 `enabled`，缺省 / `false` 静默跳过；缺失不阻塞；hook 失败静默见 [`plugin-authoring.md`](plugin-authoring.md)。
 - [ ] README 写清载体格式 + 字段语义 + 依赖（nexusops-rules CLI）。

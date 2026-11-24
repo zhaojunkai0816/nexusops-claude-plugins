@@ -44,4 +44,4 @@ python3 scripts/upstream.py diff antd       # 核对内容 = 上游（查未登�
 python3 scripts/upstream.py update antd     # 整目录替换 skills/antd/ + 重放 replacements
 ```
 
-收录边界见 `.claude/rules/plugin-development.md` 第三节：skill 目录内容禁改（LICENSE 随 `copy_extra` 落在 `skills/antd/`，update 时同步刷新）；插件层文件（README / plugin.json）不参与上游替换。
+收录边界见 `.claude/rules/plugin-authoring.md` 的第三方开源 skill 收录：skill 目录内容禁改（LICENSE 随 `copy_extra` 落在 `skills/antd/`，update 时同步刷新）；插件层文件（README / plugin.json）不参与上游替换。

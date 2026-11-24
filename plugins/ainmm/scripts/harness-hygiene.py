@@ -2,10 +2,12 @@
 """项目 harness 载体卫生扫描（确定性信号，只读）。
 
 用法:
-  python3 harness-hygiene.py [--root <repo>] [--format text|json]
+  python3 harness-hygiene.py [--root <repo>] [--format text|json] [--only <规则ID,...>]
 
-扫描八类载体问题:
-  - always-loaded-duplicate: AGENTS.md / CLAUDE.md 与 .claude/rules/*.md 之间重复的规范行
+扫描十三类载体问题:
+  - always-loaded-duplicate: AGENTS.md / CLAUDE.md 与 .claude/rules/*.md 之间逐字重复的规范行
+  - always-loaded-near-duplicate: 归一化后近似重复的长行（抓改写式复述）
+  - always-loaded-concept-duplicate: 同一概念簇在多个常驻文件里各有实质段落（发版 / 静默 / 配置 / 产出落点）
   - rule-path-noise: 对自动加载规则写「以 .claude/rules/... 为准 / 存在则读」的路径复述
   - auto-load-restatement: 对自动加载事实本身的复述（「项目规则已自动加载」等）
   - load-process-narration: 长篇描述「读 AGENTS.md/MEMORY + rules」的加载过程
@@ -13,12 +15,17 @@
   - prose-date: AGENTS.md / rules / skills / commands 正文里的变更史日期
   - monster-table-cell: 表格单元格超过 300 字
   - summary-duplication: SKILL.md 与自家 references 之间重复的长行
+  - cross-skill-duplicate: 同一长行出现在多个 skill / command / agent（canonical 指针句豁免）
+  - pointer-orphan: docs 知识文档没有从 AGENTS.md / rules / README / docs 索引可达的入链
+  - always-loaded-budget: 不作为 finding；输出常驻文件字符/行数指标供 eval 评分
+
 输出: text 摘要或 JSON findings；退出码 0 正常、2 根目录错误。
 """
 
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import sys
@@ -47,10 +54,26 @@ AUTO_LOAD_RE = re.compile(r"项目规则已自动加载|项目规则自动加载
 AUTO_LOAD_SKIP_FILES = {"known-bad-patterns.md"}
 AUTO_LOAD_EXCEPTIONS = ("auto-load-restatement", "自动加载复述", "规则自动加载")
 LOAD_NARRATION_RE = re.compile(r"读\s*`?\s*(项目\s*)?(AGENTS\.md|MEMORY\.md|\.claude/rules)")
-LOAD_NARRATION_EXCEPTIONS = ("load-process-narration", "加载过程复述", "不描述加载过程", "CLAUDE.md")
+LOAD_NARRATION_EXCEPTIONS = ("load-process-narration", "加载过程复述", "不描述加载过程", "CLAUDE.md", "不读")
 MIN_DUP_LEN = 30
 MIN_SKILL_DUP_LEN = 40
 MAX_TABLE_CELL = 300
+MIN_NEAR_LEN = 28
+NEAR_RATIO = 0.90
+MIN_CROSS_SKILL_LEN = 50
+PUNCT_RE = re.compile(r"[\s`*_>#|:：，。；、！？!?（）()\[\]{}<>\-—=~·\"'“”‘’/]+")
+LINK_ONLY_RE = re.compile(r"^[-*]\s*\[[^\]]+\]\([^)]+\)\s*$")
+POINTER_TOKENS = ("见 ", "详见", "指向", "canonical=", "指针")
+CANONICAL_POINTERS = (
+    "项目有 AGENTS.md / .claude/rules/ 时按项目实例化约定执行（缺失按本方法论执行，不凭记忆、不阻塞）。",
+)
+CONCEPT_CLUSTERS = {
+    "release": re.compile(r"release\.sh|CHANGELOG|单提交发版"),
+    "silent-failure": re.compile(r"exit 0|失败静默|静默 exit|不阻塞 Claude"),
+    "config-carrier": re.compile(r"project\.local\.yaml|project\.example\.yaml|project\.yaml"),
+    "artifact-location": re.compile(r"\.claude/reports|\.claude/logs|\.claude/handoff"),
+}
+ORPHAN_DOC_DIRS = ("domain", "decisions", "topics", "troubleshooting", "hooks")
 
 
 def _md_files(paths: list[Path]) -> list[Path]:
@@ -87,8 +110,12 @@ def _lines(path: Path) -> list[tuple[int, str]]:
 
 
 def _skippable(line: str) -> bool:
-    """跳过标题、表格分隔、代码围栏与纯符号行。"""
-    return line.startswith(("#", "|", "```", "---", ">")) or not re.search(r"[\w一-鿿]", line)
+    """跳过标题、表格分隔、代码围栏、纯链接与纯符号行。"""
+    return (
+        line.startswith(("#", "|", "```", "---", ">"))
+        or bool(LINK_ONLY_RE.match(line))
+        or not re.search(r"[\w一-鿿]", line)
+    )
 
 
 def _code_fence_ranges(path: Path) -> set[int]:
@@ -102,6 +129,60 @@ def _code_fence_ranges(path: Path) -> set[int]:
         elif inside:
             fenced.add(i)
     return fenced
+
+
+def _normalize(line: str) -> str:
+    """归一化一行用于近似比较：去 markdown 符号、标点与空白，转小写。"""
+    return PUNCT_RE.sub("", line).lower()
+
+
+def _substantive(line: str) -> bool:
+    """判断是否为实质规范行（非指针、非表格、非标题、非红线）。"""
+    if len(_normalize(line)) < 20 or _skippable(line) or "**禁**" in line:
+        return False
+    return not any(token in line for token in POINTER_TOKENS)
+
+
+def _always_loaded_files(root: Path) -> list[Path]:
+    """返回每会话常驻的 markdown 文件（AGENTS / CLAUDE / rules）。"""
+    return _md_files([root / "AGENTS.md", root / "CLAUDE.md", root / ".claude" / "rules"])
+
+
+def _rule_has_paths(path: Path) -> bool:
+    """判断 rules 文件是否用 paths frontmatter 条件加载。"""
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    if not text.startswith("---"):
+        return False
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return False
+    return bool(re.search(r"^paths:", parts[1], re.M))
+
+
+def _local_link_targets(path: Path) -> set[Path]:
+    """提取 markdown 文件里的本地链接目标（解析为绝对路径）。"""
+    targets: set[Path] = set()
+    try:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return targets
+    for match in re.finditer(r"\[[^\]]*\]\(([^)\s]+)\)", text):
+        raw = match.group(1).split("#", 1)[0].strip()
+        if not raw or raw.startswith(("http://", "https://", "mailto:")):
+            continue
+        targets.add((path.parent / raw).resolve())
+    return targets
+
+
+def _skill_command_files(root: Path) -> list[Path]:
+    """返回 skill / command / agent 的 markdown 文件。"""
+    files = _md_files([root / ".claude" / "skills"])
+    for plugin in _our_plugin_dirs(root):
+        files.extend(_md_files([plugin / "skills", plugin / "commands", plugin / "agents"]))
+    return sorted(set(files))
 
 
 def scan_always_loaded_duplicates(root: Path) -> list[dict]:
@@ -312,27 +393,204 @@ def scan_summary_duplication(root: Path) -> list[dict]:
     return findings
 
 
-def collect(root: Path) -> dict:
-    """运行全部扫描，返回 findings 与按规则计数。"""
-    findings = (
-        scan_always_loaded_duplicates(root)
-        + scan_rule_path_noise(root)
-        + scan_auto_load_restatement(root)
-        + scan_load_process_narration(root)
-        + scan_memory_rules(root)
-        + scan_prose_dates(root)
-        + scan_monster_cells(root)
-        + scan_summary_duplication(root)
-    )
+def scan_always_loaded_near_duplicates(root: Path) -> list[dict]:
+    """扫描常驻载体之间归一化后近似重复的长行（抓改写式复述）。"""
+    entries: list[tuple[str, str, str]] = []
+    for path in _always_loaded_files(root):
+        fenced = _code_fence_ranges(path)
+        for i, line in _lines(path):
+            if i in fenced or _skippable(line):
+                continue
+            norm = _normalize(line)
+            if len(norm) < MIN_NEAR_LEN or any(token in line for token in POINTER_TOKENS):
+                continue
+            entries.append((f"{path.relative_to(root)}:{i}", norm, line))
+    findings = []
+    for idx, (loc_a, norm_a, raw_a) in enumerate(entries):
+        for loc_b, norm_b, _ in entries[idx + 1 :]:
+            if loc_a.rsplit(":", 1)[0] == loc_b.rsplit(":", 1)[0]:
+                continue
+            longest = max(len(norm_a), len(norm_b))
+            if abs(len(norm_a) - len(norm_b)) > max(10, int(0.35 * longest)):
+                continue
+            ratio = difflib.SequenceMatcher(None, norm_a, norm_b).ratio()
+            if ratio >= NEAR_RATIO:
+                findings.append(
+                    {
+                        "rule": "always-loaded-near-duplicate",
+                        "evidence": raw_a,
+                        "locations": sorted([loc_a, loc_b]),
+                        "similarity": round(ratio, 3),
+                    }
+                )
+    return findings
+
+
+def scan_always_loaded_concepts(root: Path) -> list[dict]:
+    """扫描同一概念簇在多个常驻文件里各有实质段落的情况。"""
+    per_concept: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for path in _always_loaded_files(root):
+        fenced = _code_fence_ranges(path)
+        rel = str(path.relative_to(root))
+        for i, line in _lines(path):
+            if i in fenced or not _substantive(line):
+                continue
+            for concept, pattern in CONCEPT_CLUSTERS.items():
+                if pattern.search(line):
+                    per_concept[concept][rel].append(f"{rel}:{i}")
+    findings = []
+    for concept, files in per_concept.items():
+        hit_files = {name: locs for name, locs in files.items() if len(locs) >= 2}
+        if len(hit_files) >= 2:
+            findings.append(
+                {
+                    "rule": "always-loaded-concept-duplicate",
+                    "concept": concept,
+                    "locations": sorted(loc for locs in hit_files.values() for loc in locs),
+                    "evidence": f"概念 {concept} 在 {len(hit_files)} 个常驻文件各有实质段落",
+                }
+            )
+    return findings
+
+
+def scan_cross_skill_duplicates(root: Path) -> list[dict]:
+    """扫描同一长行出现在多个 skill / command / agent 的情况。"""
+    canonical = {_normalize(line) for line in CANONICAL_POINTERS}
+    owners: dict[str, dict] = {}
+    for path in _skill_command_files(root):
+        fenced = _code_fence_ranges(path)
+        for i, line in _lines(path):
+            if i in fenced or _skippable(line):
+                continue
+            norm = _normalize(line)
+            if len(norm) < MIN_CROSS_SKILL_LEN or norm in canonical or "投影：canonical" in line:
+                continue
+            if any(token in line for token in POINTER_TOKENS):
+                continue
+            entry = owners.setdefault(norm, {"evidence": line, "locations": []})
+            entry["locations"].append(f"{path.relative_to(root)}:{i}")
+    findings = []
+    for entry in owners.values():
+        if len({loc.rsplit(":", 1)[0] for loc in entry["locations"]}) >= 3:
+            findings.append(
+                {
+                    "rule": "cross-skill-duplicate",
+                    "evidence": entry["evidence"],
+                    "locations": sorted(entry["locations"]),
+                }
+            )
+    return findings
+
+
+def scan_pointer_orphans(root: Path) -> list[dict]:
+    """扫描 docs 知识文档没有可达入链的情况。"""
+    docs = root / "docs"
+    if not docs.is_dir():
+        return []
+    starts = [root / "AGENTS.md", root / "CLAUDE.md", root / "README.md", docs / "README.md"]
+    starts += _md_files([root / ".claude" / "rules"])
+    seen: set[Path] = set()
+    queue = [path.resolve() for path in starts if path.is_file()]
+    root_resolved = root.resolve()
+    while queue:
+        path = queue.pop()
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        for target in _local_link_targets(path):
+            try:
+                target.relative_to(root_resolved)
+            except ValueError:
+                continue
+            if target.is_file() and target not in seen:
+                queue.append(target)
+    findings = []
+    for sub in ORPHAN_DOC_DIRS:
+        base = docs / sub
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.md")):
+            if path.resolve() not in seen:
+                findings.append(
+                    {
+                        "rule": "pointer-orphan",
+                        "file": str(path.relative_to(root)),
+                        "evidence": "无 AGENTS / rules / README / docs 索引入链",
+                    }
+                )
+    return findings
+
+
+def always_loaded_metrics(root: Path) -> dict:
+    """统计常驻与条件加载文件的字符/行数，供 eval 成本评分。"""
+    rows = []
+    conditional = []
+    for path in _always_loaded_files(root):
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        row = {"file": str(path.relative_to(root)), "lines": len(text.splitlines()), "chars": len(text)}
+        (conditional if _rule_has_paths(path) else rows).append(row)
+    rows.sort(key=lambda row: -row["chars"])
+    conditional.sort(key=lambda row: -row["chars"])
+    return {
+        "files": rows,
+        "lines": sum(row["lines"] for row in rows),
+        "chars": sum(row["chars"] for row in rows),
+        "conditional": conditional,
+        "conditional_lines": sum(row["lines"] for row in conditional),
+        "conditional_chars": sum(row["chars"] for row in conditional),
+    }
+
+
+def collect(root: Path, only: set[str] | None = None) -> dict:
+    """运行扫描，返回 findings、按规则计数与常驻预算指标。"""
+    scanners = {
+        "always-loaded-duplicate": scan_always_loaded_duplicates,
+        "always-loaded-near-duplicate": scan_always_loaded_near_duplicates,
+        "always-loaded-concept-duplicate": scan_always_loaded_concepts,
+        "rule-path-noise": scan_rule_path_noise,
+        "auto-load-restatement": scan_auto_load_restatement,
+        "load-process-narration": scan_load_process_narration,
+        "memory-rule": scan_memory_rules,
+        "prose-date": scan_prose_dates,
+        "monster-table-cell": scan_monster_cells,
+        "summary-duplication": scan_summary_duplication,
+        "cross-skill-duplicate": scan_cross_skill_duplicates,
+        "pointer-orphan": scan_pointer_orphans,
+    }
+    findings = []
+    for rule, scanner in scanners.items():
+        if only and rule not in only:
+            continue
+        findings.extend(scanner(root))
     summary: dict[str, int] = defaultdict(int)
-    for f in findings:
-        summary[f["rule"]] += 1
-    return {"root": str(root), "findings": findings, "summary": dict(sorted(summary.items()))}
+    for finding in findings:
+        summary[finding["rule"]] += 1
+    return {
+        "root": str(root),
+        "findings": findings,
+        "summary": dict(sorted(summary.items())),
+        "metrics": {"always_loaded": always_loaded_metrics(root)},
+    }
 
 
 def print_text(result: dict) -> None:
     """打印人类可读摘要。"""
     print(f"载体卫生扫描：{result['root']}")
+    metrics = result.get("metrics", {}).get("always_loaded")
+    if metrics:
+        print(f"常驻层：{len(metrics['files'])} 文件 / {metrics['lines']} 行 / {metrics['chars']} 字符")
+        for row in metrics["files"]:
+            print(f"  - {row['file']}：{row['lines']} 行 / {row['chars']} 字符")
+        if metrics.get("conditional"):
+            print(
+                f"条件层（paths）：{len(metrics['conditional'])} 文件 / "
+                f"{metrics['conditional_lines']} 行 / {metrics['conditional_chars']} 字符"
+            )
+            for row in metrics["conditional"]:
+                print(f"  - {row['file']}：{row['lines']} 行 / {row['chars']} 字符")
     if not result["findings"]:
         print("未发现载体卫生问题。")
         return
@@ -355,12 +613,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="项目 harness 载体卫生确定性扫描")
     ap.add_argument("--root", default=".", help="项目根目录（默认当前目录）")
     ap.add_argument("--format", choices=("text", "json"), default="text", help="输出格式")
+    ap.add_argument("--only", default="", help="逗号分隔的规则 ID 子集（默认全部）")
     args = ap.parse_args()
     root = Path(args.root).resolve()
     if not root.is_dir():
         print(f"[错误] 根目录不存在：{root}", file=sys.stderr)
         sys.exit(2)
-    result = collect(root)
+    only = {item.strip() for item in args.only.split(",") if item.strip()} or None
+    result = collect(root, only=only)
     if args.format == "json":
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

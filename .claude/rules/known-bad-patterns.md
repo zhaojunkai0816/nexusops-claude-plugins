@@ -1,6 +1,6 @@
 # 插件反模式红线（known-bad-patterns）
 
-> **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行。它与 `plugin-development.md` 互补——后者讲结构硬约束，本文件讲内容反模式。
+> **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行。它与 `plugin-development.md` / `plugin-authoring.md` 互补——后两者讲仓库级与编写期硬约束，本文件讲内容反模式。
 
 > **完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）——写/改 skill·agent·插件文档，或要判断某条边界时，先 Read 对应章节。
 
@@ -26,7 +26,7 @@
 
 ## 四、交付链用入口编排，不用 workflow 脚本（P0）
 
-主会话调 Agent 工具调度角色 agent：按复杂度动态调度、门控失败当场返工；workflow 静态、双份维护。入口形态按 `plugin-development.md` 现行规定。
+主会话调 Agent 工具调度角色 agent：按复杂度动态调度、门控失败当场返工；workflow 静态、双份维护。入口形态按 `plugin-authoring.md` 现行规定。
 
 ## 五、skill description 必须有触发词（P0）
 
@@ -38,7 +38,7 @@
 
 ## 七、hook 脚本静默、不阻塞 Claude（P0）
 
-失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude；诊断移用户主动调的 command。
+失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。实现细节（`set -uo pipefail`、`|| true` 兜底、stderr 重定向、curl 超时）见 [`plugin-authoring.md`](plugin-authoring.md) 失败静默节。
 
 ## 八、description 要写「不该触发」边界（P0）
 
@@ -64,7 +64,7 @@
 
 ## 十三、可执行脚本落 `scripts/`，不内嵌文档（P0）
 
-文档只写调用方式 + 出参 + 退出码；脚本逻辑进 `scripts/`（随插件分发）。**模板即产物豁免**（人拿去改的产物模板可留文档）；收录插件（upstream.json）禁改。
+文档只写调用方式 + 出参 + 退出码；脚本逻辑进 `scripts/`（随插件分发）。**模板即产物豁免**（人拿去改的产物模板可留文档）；收录插件（upstream.json）禁改。语言选型与跨平台约束见 [`script-conventions.md`](script-conventions.md)。
 
 ## 十四、不把必读内容强拆 reference（P1）
 
@@ -132,19 +132,19 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 二十五、上下文载体卫生（P0/P1）
 
-同一规范事实只留一个载体：AGENTS.md（事实/地图）↔ rules（机制约束）↔ pitfalls（完整判例）↔ docs（细节）；SKILL.md ↔ references；README ↔ command/skill description——重复即双份常驻成本。
+同一事实在同一加载域只留一份：AGENTS（地图/事实）、rules（约束）、pitfalls（判例）、docs（why/长尾）、skill 与 README（消费面）。完整判据见 `ainmm:ainmm-norms` 的 `references/context-layering.md`。
 
 - **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
-- **规则路径与加载过程噪音（P1）**：rules 自动加载，不写「以 `.claude/rules/xxx.md` 为准 / 存在则读」；文档/skill 用一句「加载项目 rules / 上下文」带过，不展开读哪些文件、怎么读——加载是 harness 的事。
-- **记忆不单独建 rule（P1）**：memory 本地不入库，AGENTS.md 三行说清放哪与团队知识分流即可；不生成 memory-convention rule。
+- **每会话层只放判定（P0）**：判例、why、长尾下沉 pitfalls / docs / ADR；常驻层只留红线与地图。
+- **跨域副本声明投影（P0）**：消费项目看不到本仓文件，插件 README / SKILL 只复制最小集，首行写 `投影：canonical=<相对路径>`，只改正典。
+- **条件加载按场景（P1）**：脚本、编写期等场景规则用 `paths`；提交、凭据、发版、安全保持无条件常驻。
+- **执行 skill 只写 canonical 条件句（P1）**：不复述项目 rules 条目、不描述加载过程、不写路径噪音。
+- **记忆不单独建 rule（P1）**：memory 本地不入库，AGENTS.md 三行说清放哪与团队知识分流即可。
 - **正文不写变更史日期（P1）**：日期归 git；ADR/debt 文件名 ID、外部出处、格式示例除外。
 
 ## 二十六、living 文档只写现状（P0）
 
-- **墓碑句**：`交付链外` / `不在交付链内` / `不再加载 X` / `全文已抽成真模板` / 原名注记——删掉后文档仍完整描述现状即墓碑，删或改写为「现状 + 归属」。
-- **填充标签**：`（X 插件，独立可调）` / `（只读）` / 重复插件名与调用形式——删掉后语义与约束不变就删；真约束只在执行层写一次。
-- **跨插件样板段**：同一段 ≥3 个 agent/skill 出现 → 一处载体 + 指针；跨插件内部实现不写进每个 agent。完整判例见 pitfalls 二十六。
+删/迁对象时引用句一并删光，不写「已退役 / 已迁移 /（原 X）」式变更史；判据：删掉该句后文档仍完整描述现状 → 墓碑，直接删。完整判据与红线见 [`decision-hygiene.md`](decision-hygiene.md)。
 
 ---
-
 **完整判例**：[`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md) —— 每条的反例 / 为什么错 / 正例 / 边界成对给出；改具体条目前必读。

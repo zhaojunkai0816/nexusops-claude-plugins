@@ -27,6 +27,9 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
   repo-prose-structure    正文块 ≤300 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式十九；拆小节→子列表→段落）
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
+  repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
+                          （调用 ainmm harness-hygiene 的 always-loaded-near-duplicate；载体分层见
+                          ainmm:ainmm-norms 的 references/context-layering.md）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -141,6 +144,7 @@ LEGACY_RULE_IDS = {
     "R20": "repo-command-boundary-matrix",
     "R21": "repo-prose-layout",
     "R22": "repo-user-facing-copy",
+    "R23": "repo-context-carrier",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -411,6 +415,7 @@ RULE_LABELS = {
     "repo-component-reference-target": "组件引用目标不存在",
     "repo-prose-structure": "正文块/标题结构",
     "repo-command-boundary-matrix": "command 正文边界矩阵",
+    "repo-context-carrier": "常驻层语义近重复",
     "repo-prose-layout": "正文排版启发式",
 }
 
@@ -1509,6 +1514,36 @@ def check_r17_hook_log_sync(plugins):
                 )
 
 
+def check_r23_context_carrier():
+    """常驻层语义近重复：调用 ainmm harness-hygiene 的 always-loaded-near-duplicate。"""
+    script = os.path.join(PLUGINS, "ainmm", "scripts", "harness-hygiene.py")
+    if not os.path.isfile(script):
+        problems.append(("repo-context-carrier", f"缺扫描脚本：{script}"))
+        return
+    try:
+        proc = subprocess.run(
+            [sys.executable, script, "--root", ROOT, "--format", "json", "--only", "always-loaded-near-duplicate"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        problems.append(("repo-context-carrier", f"扫描执行失败：{exc}"))
+        return
+    if proc.returncode != 0:
+        problems.append(("repo-context-carrier", f"扫描退出码 {proc.returncode}：{proc.stderr.strip()[:200]}"))
+        return
+    try:
+        findings = json.loads(proc.stdout).get("findings", [])
+    except json.JSONDecodeError as exc:
+        problems.append(("repo-context-carrier", f"扫描输出非 JSON：{exc}"))
+        return
+    for finding in findings:
+        locations = " ↔ ".join(finding.get("locations", []))
+        evidence = finding.get("evidence", "")[:100]
+        problems.append(("repo-context-carrier", f"{locations} — {evidence}（删一处改指针）"))
+
+
 def main():
     """跑全部 repo 规则组检查并输出分组结果；ERROR 命中退出码 1，否则 0。"""
     global problems, warnings
@@ -1532,6 +1567,7 @@ def main():
     check_r20_command_boundary_matrix(plugins)
     check_r21_prose_layout(plugins)
     check_r22_user_facing_copy(plugins)
+    check_r23_context_carrier()
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)

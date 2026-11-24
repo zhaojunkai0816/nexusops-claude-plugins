@@ -47,10 +47,7 @@ user-invocable: false
 | memory 条目（事实与索引） | `MEMORY.md` + `.claude/memory/` | rules 只写存放约定，不写条目 |
 | 详细知识 / 方法论 | `docs/` 或插件 skill | AGENTS.md / rules 只给入口 |
 
-表中的路径只说明载体落点，不作为读取指令——`.claude/rules/` 自动加载，`.claude/pitfalls/` 按需读。
-
-- 两个自动加载载体（AGENTS.md 与 `.claude/rules/*.md`）之间的重复危害最大：同一条每会话过两次上下文。
-- 生成与对账都按此表判：`initialize` 不把 rules 红线条目抄进 AGENTS.md；`update` 发现双写提议删副本改指针，不做「两边对得上」式同步。
+完整判据——加载域判重、五类重复、投影声明、条件加载、跨工具真值源、写前四问与验收——见 [references/context-layering.md](references/context-layering.md)。生成与对账都按该文判：`initialize` 不把 rules 红线条目抄进 AGENTS.md；`update` 发现双写提议删副本改指针，不做「两边对得上」式同步。
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
@@ -85,6 +82,7 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 本 skill 给规范骨架，执行对应分支时按需读以下 reference，不在此复制：
 
 - 协作契约全文：[references/collaboration-contract.md](references/collaboration-contract.md)。
+- 上下文分层与载体卫生：[references/context-layering.md](references/context-layering.md)（加载域判重、投影声明、条件加载、验收四测）。
 - Gate 方法论：[references/verification-gates.md](references/verification-gates.md)（各栈命令形态在对应栈插件的 gates reference）。
 - 陷阱三层结构：[references/pitfalls-layout.md](references/pitfalls-layout.md)。
 - 通用陷阱：[references/general.md](references/general.md)。

@@ -133,7 +133,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 3. 生成 AGENTS.md（~100-200 行，地图而非手册）
 
 按 `ainmm:ainmm-norms` 的 `references/context-template.md` 骨架，用扫到的真实信息替换占位符：
-- 项目概览/技术栈/目录结构/关键编码约定/本地开发/工作树隔离/禁止事项/AI 能力边界。
+- 项目概览/技术栈/目录结构/关键编码约定/本地开发/工作树隔离/禁止事项/上下文分层/AI 能力边界。
+- **地图契约**：文件头保留模板的「本文件只放地图与入口……本文件不复述」句；「上下文分层」段写清本文件与 rules / pitfalls / docs 的边界。
 - **本地开发段**：只写脚本入口（起服务/构建/检查/测试/部署），不写裸命令；常用操作缺脚本时先落薄脚本（`scripts/<动词>.sh`）再写入口，已有 `deploy/` 等入口直接引用、不重复造；加一行「环境预装与一键体检：见 `PREREQUISITES.md`」（2.8 已生成，明细不复制）。
 - **工作树隔离段**：git 项目按模板原样写入，`<发起时所在分支>` 取 `git branch --show-current` 填实（不臆造）；非 git 项目整段删除。项目 `.claude/settings.json` 的写配置步骤同步补 `"worktree": { "baseRef": "head" }`（见 2.7）。
 - **目录结构段按 2.6 确认的知识目录拼接**：含需求流 → 用 `ainmm:ainmm-knowledge` 的 `references/agile-docs-layout.md` 的 AGENTS.md 目录段补丁（需求落点约定）；其余目录 → 用 `ainmm:ainmm-knowledge` 的 `references/general-docs-layout.md` 对应目录段片段拼（目录名按规范）；空确认 → 写"子目录按主题出现时再建"。
@@ -169,6 +170,8 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 5.5 探索代码库生成机制 rules（填实，不复制占位符）
 
 若项目 `.claude/rules/` 缺以下文件，**扫项目代码库提取真实信息生成填实版**（同 AGENTS.md 逻辑：扫真实技术栈/命令/约定填实，不臆造、不留空占位；扫不到的项才留 `<按项目实际填>`）。以 `ainmm:ainmm-norms` skill 的 references 对应文件为方法论骨架底，往里填项目实情：
+
+- **分层与条件加载**：按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 落——判定句进 rules，完整判例进 pitfalls，AGENTS 只留指针；场景规则可加 `paths`（如模块专属红线 `paths: ["<module>/**"]`），提交 / 凭据 / 发版 / 安全保持常驻。
 
 - **`verification-gates.md`**：以 `ainmm:ainmm-norms` 的 references/verification-gates.md 为方法论骨架 + **对应栈插件的 Gate reference 为命令形态**：
   - **命令一律落脚本入口**：Gate1/3/4 写 `bash scripts/check.sh` / `bash scripts/build.sh` / `bash scripts/test.sh <受影响参数>` / `bash scripts/dev.sh`；缺脚本先补薄脚本（Java 构建脚本内置坏桩防护），真实命令留在脚本里，不写进 rules。

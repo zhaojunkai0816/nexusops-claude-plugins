@@ -647,7 +647,7 @@ hook 阻塞主流程，违反失败静默 / 不阻塞红线；并发一高直接
 
 以下约束已在 rules 层，不在此重复：
 
-- hook 失败静默、不阻塞：`.claude/rules/plugin-development.md`。
+- hook 失败静默、不阻塞：`.claude/rules/plugin-authoring.md` 失败静默节。
 - 不解析 YAML、统一走 CLI：`.claude/rules/plugin-config.md`。
-- 不写真实凭据、不写死绝对路径：`.claude/rules/plugin-development.md`。
-- Windows 解释器解析链与 shell 形式：`.claude/rules/plugin-development.md`。
+- 不写真实凭据：`.claude/rules/plugin-config.md`；不写死绝对路径：`.claude/rules/plugin-authoring.md`。
+- Windows 解释器解析链与 shell 形式：`.claude/rules/plugin-authoring.md`。

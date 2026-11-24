@@ -42,4 +42,4 @@ python3 scripts/upstream.py diff vercel-react-best-practices
 python3 scripts/upstream.py update vercel-react-best-practices
 ```
 
-收录边界见 `.claude/rules/plugin-development.md` 第三节：skill 目录内容禁改；上游同仓库还有 composition-patterns / web-design-guidelines / vercel-optimize 等 skill，如需引入各自新建独立插件，不混装。
+收录边界见 `.claude/rules/plugin-authoring.md` 的第三方开源 skill 收录：skill 目录内容禁改；上游同仓库还有 composition-patterns / web-design-guidelines / vercel-optimize 等 skill，如需引入各自新建独立插件，不混装。
