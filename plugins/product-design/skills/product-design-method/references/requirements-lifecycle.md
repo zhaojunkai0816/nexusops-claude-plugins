@@ -112,7 +112,10 @@ requirements/
 - **epic 索引** -- `_index.md`，固定文件名，epic 内唯一一个。
 - **feature 文件夹** -- `feature-<english-kebab>`，**不带序号**（旧 `f0x-` 是待迁移的旧结构）。一个 feature 一个文件夹。
 - **story 文件** -- `story-<简短标识>.md`，`story-` 前缀 + 简短标识（英文 kebab 或中文短语均可，同文件夹内不重复）。story 的稳定 ID 写在文头 `metadata.id`（`<域>-<NNN>`，全小写，如 `order-003`），文头统一 schema 见第十三节；文件名不承载 ID——**禁 `story-<域>-<NNN>` 这类编号名**（如 `story-todo-001`、`story-ORDER-003`：编号只用于多 story 之间区分，不承载内容语义，文件名是检索入口，三个月后没人知道 001 是什么）；标识符定义与编号规则见第十二节。
-- **feature 无独立索引** -- feature 的描述与 feature 级业务规则只在所属 epic 的 `_index.md` 对应小节写一次；story 引用该小节，不重抄规则正文。不建 `_feature.md`。存量 `_feature.md` 由 `/ainmm:update` 合并进 `_index.md` 后删除。
+- **feature 层单源（模型二选一）**：
+  - **两层模型（默认）**：不建 `_feature.md`；feature 描述与 feature 级业务规则只在所属 epic 的 `_index.md` 对应小节写一次，story 引用该小节，不重抄。
+  - **三层模型（项目显式采用时）**：`_feature.md` 是 feature 级真相源；`_index.md` 只放 feature ID / 名称 / 状态 / 指针，不重抄规则正文；story 引用 `_feature.md`，不重抄。
+  - 一个项目只选一种；`/ainmm:initialize` 按项目现状检测并沿用，`/ainmm:update` 不做强制迁移，只按所选模型查重并收敛重复。
 
 **实现顺序写在哪？** 写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），**不编码进文件夹名**。这样顺序可调整而不必重命名目录、失效一堆相对链接。
 
@@ -326,7 +329,7 @@ requirements 的 epic _index.md · status: implemented
 
 ## 十三、需求文档文头 schema（统一三键信封）
 
-所有需求文档（epic `_index.md`、`story-*.md`、`spec/epic-<kebab>/feature-<kebab>/*.md`）统一用 YAML frontmatter 承载文头元数据，固定三个一级键：`name` / `description` / `metadata`。正文不再重复 scalar 元数据（`status` / `version` / `epic` / `feature` 等）。
+所有需求文档（epic `_index.md`、可选 feature `_feature.md`、`story-*.md`、`spec/epic-<kebab>/feature-<kebab>/*.md`）统一用 YAML frontmatter 承载文头元数据，固定三个一级键：`name` / `description` / `metadata`。正文不再重复 scalar 元数据（`status` / `version` / `epic` / `feature` 等）。
 
 ```yaml
 ---
