@@ -65,7 +65,7 @@
    - FAIL/block 喂回**同一单元**的 developer 返工重审，3 轮上限；**返工只重跑失败 + 受影响用例**（作用域见 [affected-test-scope.md](affected-test-scope.md)），不重跑全量、不重建 worktree；
 4. **Gate 串行 + 波级一致性**：主会话按单元顺序串行跑构建/测试 Gate（不同栈且输出目录隔离的可并行）；**每单元 Gate 只跑受影响集**（改动对应测试 + 被改符号的调用方测试，判定与全量触发条件见 [affected-test-scope.md](affected-test-scope.md)），Gate1 只做增量编译、不在每单元跑 `mvn verify` / `npm run build`；Gate 绿是提交前置；同波单元全部过门后，对**整波 diff** 跑一次一致性检查（重复实现/契约漂移/共享抽象走样/命名风格），跨单元问题按归属派单单元返工后再进下一波；
 5. **过门即最小提交**：测试设计 + 两门 + Gate 均为 PASS 或 `SKIP(替代补验/不适用)` 后由**主会话**串行 commit——显式 `git add <本单元改动文件清单>`（禁 `git add -A`，防把同波其他单元的未过门改动卷进来）。
-   - 并行单元：agent 先在自己 worktree 分支提交（带 `Unit:` trailer）；主会话核报告含「完工自审」节后在该工作树跑 Gate、评审通过后按依赖序 `git merge --no-ff <branch>` 到主分支，冲突按 §四冲突喂回流程处置（喂回原单元 developer，非即停）。`TASKS.md` 记合并后的主分支 sha。
+   - 并行单元：agent 先在自己 worktree 分支提交（带 `Unit:` trailer）；主会话核报告含「完工自审」节后在该工作树跑 Gate、评审通过后按依赖序 `git merge --no-ff <branch>` 到主分支，冲突按 §四冲突喂回流程处置（喂回原单元 developer，非即停）。`TASKS.md` 记合并后的主分支 sha；合并后删单元分支（`git branch -d <branch>`），分支只保留到 merge 完成。
    - 一个单元至少一个提交，按拓扑序；message conventional-commits 中文（`feat(<范围>): <单元一句话>`），**不 push**（push 由用户决定）。
    - **确认提交真实落地**（`git log -1` 能看到该提交）才回写 `TASKS.md` 该行（状态 / 提交 sha / 门控 verdict / 证据路径 / 返工轮次）。
    - 提交结果不确定（命令超时、hook 失败、sha 无法确认）时该单元记 `wip(uncertain)`，不写 sha、不推进后续波次，下一轮先 `git log`/`git status` 核实再定 done 或返工，不把「可能已提交」记成已提交。`TASKS.md` 与 git 提交只由主会话写，agent 一律不写；

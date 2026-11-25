@@ -203,6 +203,7 @@ test('new：生成可直接校验的交接骨架', () => {
   ok(text.includes(`commit: ${sha}`), text)
   ok(text.includes('dirty: false'), text)
   ok(text.includes('status: active'), text)
+  ok(text.includes('User ask (verbatim)'), text)
   ok(r.stdout.includes(join(dir, names[0])), r.stdout)
   const v = run(root, ['validate', join(dir, names[0])])
   strictEqual(v.code, 0, v.stderr)

@@ -53,6 +53,7 @@
   - 执行进度 `TASKS.md`（随交付卡入库，唯一进度状态源）与单元计划 `PLAN.md` 同在交付卡目录；TEST-DESIGN / review patch 等过程产物落 `.claude/specs/<specId>/`。
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）；`DESIGN/DECISIONS/TODO` 按需。规约见 [references/delivery-workspace.md](references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
   - **交付反查**：代码提交带 `Task: <deliveryId>` trailer，`git log --all --grep` 可从代码反查交付目录。
+- **长任务上下文预算**：测试/构建长日志落 `.claude/logs/gate/`、只把失败摘要与路径带进会话；大范围搜索/多文件归纳派 `general-agent` 并只收结论；阶段状态以盘上产物为准。口径见 [references/context-budget.md](references/context-budget.md)。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）。
   - 返回协议：待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」给，缺决策要素退回重报。

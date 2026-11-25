@@ -99,8 +99,8 @@ nexusops-plugins/
   - Claude Code 用 EnterWorktree（项目 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`）；其他工具用 `git worktree add <路径> -b wt/<slug>`。
   - 改动、验证、提交都在工作树分支完成；主工作区的未提交改动不 `git add`、不提交、不覆盖。
   - 已在隔离工作树内开工则不套娃；工作树基线与当前分支不符时停下重取。
-- **收尾**：工作树分支提交后确认干净（有残留停下清点，不 `--force`）→ `git worktree remove <路径>` 保留分支。
-  - 能立即合回就 `git merge --no-ff wt/<slug>`；被挡或稍后合 → 在 `.claude/todo/<日期>-merge-pending.md` 记一行（分支 / 目标分支 / 合并命令 / 日期），合并后删行。
+- **收尾**：工作树分支提交后确认干净（有残留停下清点，不 `--force`）→ 本会话用 EnterWorktree 建的，调 `ExitWorktree`（未合并先 `keep`，已合并且干净才 `remove`——`remove` 会连分支一起删）；手工 worktree 用 `git worktree remove <路径>` 保留分支。
+  - 能立即合回就 `git merge --no-ff wt/<slug>`；被挡或稍后合 → 在 `.claude/todo/<日期>-merge-pending.md` 记一行（分支 / 目标分支 / 合并命令 / 日期），合并后删行并 `git branch -d wt/<slug>`。
   - 开工先扫 `.claude/todo/*-merge-pending.md` 与 `git branch --list 'wt/*'`；冲突停下报告，不擅自 stash、不覆盖未提交改动。
 
 ## 发版与提交

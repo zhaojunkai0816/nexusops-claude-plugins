@@ -243,6 +243,8 @@ function cmdNew(rawSlug) {
     '',
     `# HANDOFF — ${slug}`,
     '',
+    'User ask (verbatim): 待填：用户原话或关键约束原句（不改写）',
+    '',
     'Stopped by : manual',
     'Budget used: 待填',
     '',
