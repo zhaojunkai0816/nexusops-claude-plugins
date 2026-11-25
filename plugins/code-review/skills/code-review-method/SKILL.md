@@ -145,10 +145,13 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 反馈按严重度分级行动：**Critical 立即修 / Important 继续前修 / Minor 记下后修**。
 
+表里的结论枚举只用于技术结论字段；对用户的第一句必须翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并），写法见 [findings-evidence-guide.md](reference/findings-evidence-guide.md) 五。
+
 **Pre-existing 单列**：问题位置不在本次 diff 引入范围内（对照 BASE..HEAD 范围或 git blame 判定）→ 标 **pre-existing** 单列——记录，不计入本次返工清单（不污染 diff），但**必须写入项目 backlog（owner + 复评期限）**，按缺陷排期偿还；「owner 说了算」不等于可以永久挂置。
 
 **审查报告骨架**（独立审查时按此结构出）：
 
+0. 人话摘要 3–5 行：第一句用结果语言说能不能合并、先修什么；枚举只在第 4 项技术结论出现。
 1. 计数行：`N findings：critical x / important y / suggestion z；pre-existing w 条单列`——零 finding 明说 **nothing to fix**，不凑数。
 2. 分级问题清单：每条证据四要素 + 状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive，语义、判定与覆盖纪律见 [findings-evidence-guide.md](reference/findings-evidence-guide.md)）；同类问题合并报类。
 3. pre-existing 单列清单（不计返工）。

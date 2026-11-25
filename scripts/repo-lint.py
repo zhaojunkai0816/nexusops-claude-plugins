@@ -47,6 +47,8 @@ WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）�
   repo-prose-layout       正文排版启发式：段落内联枚举、小节体量、列表深度、伪标题（检测确定、是否该拆需判断）
   repo-user-facing-copy   hooks 字符串字面量里的用户可见文本含内部代号（档位 / 脚本名 / 团队缩写；
                           反模式二十四。字符串字面量提取是启发式——多行模板拼接可能漏检，误报用 allow 收口）
+  repo-user-facing-verdict 命令/agent/skill 的摘要契约行出现评审枚举却没有结果语言翻译（反模式二十四；
+                          摘要语境靠关键词识别，启发式——误报用 allow 收口）
 
 规则豁免：`project.yaml` 的 `nexusops.exemptions.repo_lint`（allow / tombstone / skill_wiring_exempt）
 与 `nexusops.exemptions.ignore`（按规则 + 路径 glob，与 CLI lint / docs check 共读）统一由本脚本读取；
@@ -104,6 +106,17 @@ TOMBSTONE_HEADING_ORIG = re.compile(r"（原(?:名)? [^）]{1,60}）|\(原(?:名
 TOMBSTONE_B_WORDS = re.compile(r"原插件已删除|原插件已退役")
 TOMBSTONE_W_WORDS = re.compile(r"已退役|已迁移|已并入|已废弃|已弃用|不再使用|deprecated|入口退役", re.I)
 
+# repo-user-facing-verdict：摘要契约语境的识别靠关键词，无法确定化——按启发式落 WARN。
+VERDICT_SUMMARY_CONTEXT = re.compile(r"人话摘要|返回时怎么说|对用户怎么说|结论先行|先说结论|一句话总结")
+VERDICT_ENUM = re.compile(
+    r"request_changes|CONDITIONAL_PASS|\bapprove\b|\bblock\b|\bcritical\b|\bimportant\b|"
+    r"\bsuggestion\b|\bPASS\b|\bFAIL\b|NOT PROVEN|\bPROVEN\b"
+)
+VERDICT_RESULT_LANGUAGE = re.compile(
+    r"可以合并|先修完再合并|现在不能合并|必须马上处理|应修|必须修|继续前修|可以后修|"
+    r"行为保持不变|还不能证明|通过|退回|结果语言|翻成人话|翻成结果语言|禁裸枚举"
+)
+
 # repo-tombstone 豁免内置默认（标题正则 / 跳过命令 / repo-skill-wiring-orphan 装配豁免）；config 缺失或缺键时用。
 DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
     "来源",
@@ -148,6 +161,7 @@ LEGACY_RULE_IDS = {
     "R22": "repo-user-facing-copy",
     "R23": "repo-context-carrier",
     "R24": "repo-stale-policy",
+    "R25": "repo-user-facing-verdict",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -892,6 +906,42 @@ def check_r22_user_facing_copy(plugins):
                             f"{rel}:{line_no} 用户可见文本含内部代号「{token}」——换成结果语言（反模式二十四）",
                         )
                     )
+
+
+def check_r25_user_facing_verdict(plugins):
+    """repo-user-facing-verdict：摘要契约行里的评审枚举必须有结果语言翻译（WARN 启发式）。"""
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for sub in ("commands", "agents", "skills"):
+            base = os.path.join(PLUGINS, plugin, sub)
+            if not os.path.isdir(base):
+                continue
+            for dirpath, _dirnames, filenames in os.walk(base):
+                for name in filenames:
+                    if not name.endswith(".md"):
+                        continue
+                    full = os.path.join(dirpath, name)
+                    rel = os.path.relpath(full, ROOT)
+                    try:
+                        lines = read_text(full).splitlines()
+                    except OSError:
+                        continue
+                    for index, line in enumerate(lines):
+                        if not VERDICT_SUMMARY_CONTEXT.search(line):
+                            continue
+                        window = "\n".join(lines[index : index + 3])
+                        if not VERDICT_ENUM.search(window):
+                            continue
+                        if VERDICT_RESULT_LANGUAGE.search(window):
+                            continue
+                        warnings.append(
+                            (
+                                "repo-user-facing-verdict",
+                                f"{rel}:{index + 1} 摘要契约含评审枚举但未翻成结果语言"
+                                "——写「可以合并 / 先修完再合并 / 现在不能合并」等结果语言（反模式二十四）",
+                            )
+                        )
 
 
 def check_r1_readme_sync(plugins):
@@ -1659,6 +1709,7 @@ def main():
     check_r22_user_facing_copy(plugins)
     check_r23_context_carrier()
     check_r24_stale_policy(plugins)
+    check_r25_user_facing_verdict(plugins)
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)

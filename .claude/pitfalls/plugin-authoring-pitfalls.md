@@ -924,6 +924,22 @@ where=guardian
 
 **边界**：JSON 输出字段名（`id` / `status` / `path`）是机器契约，不改；只改 text 展示层。
 
+### 反例七：评审结论把内部枚举当人话
+
+```text
+四仓都判 request_changes，没有 critical，不需要 block 发布
+```
+
+**为什么错**：`request_changes` / `critical` / `block` 是审查流程的内部枚举；用户不知道 request_changes 是什么，也分不清「没有 critical、不 block」到底能不能发布。
+
+**正例**：
+
+```text
+四个仓库暂时都不能合并：都还有要改的问题，但没有必须先修才能发布的严重问题；修完各处列出的问题再合并。
+```
+
+**边界**：报告的技术结论字段可保留枚举；摘要首句、聊天汇报与多仓汇总必须用结果语言。同类映射：approve → 可以合并，request_changes → 先修完再合并，block → 现在不能合并；critical / important / suggestion → 必须修 / 继续前修 / 可以后修。
+
 ### 判据
 
 一句话：**把这段文本给一个没读过插件源码的同事看，他能否在 10 秒内说出「发生了什么、我该做什么」？** 不能 → 改成结果语言。

@@ -31,4 +31,4 @@ color: yellow
 1. 计数行：`<角度> N findings：critical x / important y / suggestion z；pre-existing w 条单列`——零 finding 明说 nothing to fix 并写明覆盖范围，不凑数。
 2. 分级发现：每条标题（一句说清缺陷）+ 位置（仓库根相对路径 file:line）+ 证据（违规原文 + 为什么错——带依据轴）+ 改法 + 状态。
 3. 附注：refuted / shadow / pre-existing / 未覆盖项。
-4. 角度结论：approve / request_changes / block + 置信度。
+4. 角度结论：技术字段 approve / request_changes / block + 置信度；给用户的摘要由编排翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并）。

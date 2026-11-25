@@ -76,7 +76,7 @@ memory: project
 2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。三库必需（探测命令见 `autotest:quality-metrics` 第一节），跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。
 3. **多角色审查**：研发视角（含测试质量、修 bug 根因追问）/ SRE 视角。
 4. **每个问题带证据**：文件:行 + 违规 + 为什么 + 改法。
-5. **给总体结论**：approve / request_changes / block。
+5. **给总体结论**：技术字段 approve / request_changes / block；对用户另给一句结果语言结论（可以合并 / 先修完再合并 / 现在不能合并）。
 6. **产出前自查门**：逐条自查，任一不过即返工——
    - 核心 skill 已实际加载，未加载不产出审查结论
    - 项目机制 rules（known-bad-patterns / verification-gates）已读；缺失已如实标待确认
@@ -98,13 +98,13 @@ memory: project
 
 ### 返回时怎么说
 
-结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
+结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并；必须修 / 继续前修 / 可以后修），需要指代时换成结果语言。
 
 ### 报告开头先给计数
 
 「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
 
-总体结论（approve / request_changes / block）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名。
+总体结论（技术字段 approve / request_changes / block；给用户的摘要用结果语言：可以合并 / 先修完再合并 / 现在不能合并）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
@@ -117,7 +117,7 @@ memory: project
 
 > 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
 
-> 总体结论（approve/request_changes/block）+ 按严重度分级的问题清单（critical/important/suggestion）+ 多角色分节报告，按上面顺序给 markdown。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法。
+> 总体结论（技术字段 approve/request_changes/block；用户摘要用结果语言：可以合并 / 先修完再合并 / 现在不能合并）+ 按严重度分级的问题清单（critical/important/suggestion）+ 多角色分节报告，按上面顺序给 markdown。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法。
 
 ## 交付状态（有状态交付）
 

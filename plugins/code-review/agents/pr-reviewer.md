@@ -30,7 +30,7 @@ color: magenta
 
 返回 markdown：
 
-1. 人话摘要 3–5 行：结论 + 最严重 3 条 + 建议下一步。
+1. 人话摘要 3–5 行：第一句用结果语言说能不能合并、先修什么（可以合并 / 先修完再合并 / 现在不能合并），再给最严重 3 条与建议下一步；枚举只在第 7 项技术结论出现。
 2. 范围：`BASE <sha> ... HEAD <sha>`、merge-base、提交数、覆盖声明（审了什么 / 没审什么）。
 3. 计数行：`N findings：critical x / important y / suggestion z；pre-existing w 条单列`；零 finding 明说 nothing to fix。
 4. 分级发现：每条 文件:行 + 违规原文 + 为什么错（带依据轴：general / convention / spec / module_knowledge）+ 怎么改 + 状态标签；同类合并报类。

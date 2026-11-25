@@ -79,13 +79,13 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 落 `.claude/reports/code-review/review-<YYYYMMDD>-<slug>/REPORT.md`（slug 从分支或任务概括）；`.claude/reports/.gitignore` 不存在则建（内容 `*` 与 `!.gitignore`，报告默认不入库）。报告结构：
 
-1. **人话摘要 3–5 行**：结论 + 最严重 3 条 + 建议下一步。
+1. **人话摘要 3–5 行（首句禁裸枚举）**：第一句用结果语言回答「能不能合并、先修什么」（写法见 `reference/findings-evidence-guide.md` 五），再给最严重 3 条与建议下一步；approve / request_changes / block 只在第 5 项技术结论出现。
 2. 范围与覆盖：审了什么（BASE..HEAD、角度集）、没审什么（显式承认）。
 3. 计数行 + 分级发现：每条证据四要素（file:line / 违规原文 / 为什么错——带依据轴 / 怎么改）+ 状态标签 + 命中角度；同类合并报类。文件引用写成可跳转的 markdown 相对链接（目标相对报告文件）。
 4. 需运行时验证项、覆盖缺口、附注（refuted / shadow / pre-existing）。
 5. 结论（approve / request_changes / block）+ 置信度。
 
-**对用户怎么说**：先说结论（能不能合并、必须先修什么），再给报告路径与最严重几条（人话描述，不带内部代号），再说覆盖不到的地方，最后给下一步命令——修复后重跑 `/code-review:review <同范围>`（重审只核修复点与新增改动，不整轮重烧）；需要深挖安全面再指 `/security:audit`。
+**对用户怎么说**：第一句必须用结果语言（能不能合并、先修什么），禁 `四仓都判 request_changes，没有 critical` 这类枚举句；多仓库 / 多模块逐个说哪个卡住。然后给报告路径与最严重几条（人话描述，不带内部代号），再说覆盖不到的地方，最后给下一步命令——修复后重跑 `/code-review:review <同范围>`（重审只核修复点与新增改动，不整轮重烧）；需要深挖安全面再指 `/security:audit`。
 
 ## 红线
 

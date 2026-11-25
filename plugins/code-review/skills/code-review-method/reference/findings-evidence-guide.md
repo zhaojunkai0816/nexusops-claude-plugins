@@ -36,6 +36,22 @@
 2. **必须修项**（confirmed 的 critical/important）：每条证据四要素（含依据轴）+ 状态标签；
 3. **评估后决定项**（suspected / suggestion / needs-runtime）：附状态、缺口与理由；
 4. **附注**（refuted / shadow / pre-existing 单列 / unknown 未复核项）；
-5. **一句话总结**：范围 + 发现数 + 结论（approve / request_changes / block）+ 置信度。
+5. **一句话总结**：范围 + 发现数 + 技术结论（approve / request_changes / block）+ 置信度；对用户的第一句按第五节翻成结果语言。
 
 零 finding 时明说 **nothing to fix** 并写明覆盖范围——不凑数，也不把「没细看」说成「干净」。
+
+## 五、结论用结果语言（对用户的第一句）
+
+内部枚举只用于报告明细段；开头摘要与对用户的第一句必须换成结果语言——先回答「能不能合、先修什么」，枚举留在技术结论字段。
+
+| 内部枚举 | 用户可见写法 |
+| --- | --- |
+| approve | 可以合并（可以继续） |
+| request_changes | 先修完列出的问题再合并 |
+| block | 现在不能合并（有必须先修的严重问题） |
+| critical / important / suggestion | 必须修 / 继续前修 / 可以后修 |
+
+- 坏：`四仓都判 request_changes，没有 critical，不需要 block 发布`。
+- 好：`四个仓库暂时都不能合并：都还有要改的问题，但没有必须先修才能发布的严重问题；修完各处列出的问题再合并。`
+
+多仓库 / 多模块同时给结论时逐个说哪个卡住、卡在什么，不打包成一句枚举。

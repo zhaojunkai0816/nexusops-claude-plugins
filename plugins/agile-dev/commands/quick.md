@@ -122,7 +122,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### 5.7 提交与汇总
 
-**对用户怎么说**：先说结论（做了什么、结果如何），再说可复核的证据（路径/命令），再列没做或跳过的项与原因，最后列需要你拍板的事。用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举）；产物文件里可以保留。
+**对用户怎么说**：先说结论（做了什么、结果如何），再说可复核的证据（路径/命令），再列没做或跳过的项与原因，最后列需要你拍板的事。用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举）。评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并，通过 / 退回 / 待确认）。产物文件里可以保留。
 
 - PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名；建卡时提交信息带 `Task: <deliveryId>` trailer）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
 - **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md` + `PLAN.md`（3–5 行）。
