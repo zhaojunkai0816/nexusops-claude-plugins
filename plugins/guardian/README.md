@@ -51,7 +51,9 @@
 
 ### 会话自交接（handoff）
 
-任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore + 预算豁免），写法、frontmatter 契约、止损与子代理两种接手形态见模板。用户也可用 `/guardian:handoff` 主动生成交接并拿到续做提示词；hook 只负责在水位/压缩时注入「该写交接了」的指令。
+任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore + 预算豁免），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
+
+正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写成自己的总结。用户也可用 `/guardian:handoff` 主动生成交接并拿到续做提示词；hook 只负责在水位/压缩时注入「该写交接了」的指令。
 
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
