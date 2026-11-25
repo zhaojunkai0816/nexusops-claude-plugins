@@ -1,9 +1,10 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace（41 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/ui/quick 编排交付）。
+NexusOps 团队的 Claude Code 插件 marketplace（42 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/ui/quick 编排交付）。
 
 **怎么读这份文档**：
 
+- 第一次用 / 新人上手 → [使用手册](USER-GUIDE.md)：安装、选装、场景配方、排错
 - 找插件 → [插件列表](#插件列表)：每个插件一句话说明，点名字进插件目录看 README（组件清单 / 配置 / 规则明细都在那里）
 - 装与更新 → [安装](#安装) / [更新](#更新)；项目级一次配齐见 [启用全部插件](#启用全部插件项目级样板)
 - 预装外部依赖 → [预装能力清单](PREREQUISITES.md)：语言栈 / CLI 工具检查与安装 / 浏览器 / 体检命令
