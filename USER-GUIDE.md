@@ -523,7 +523,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| java | Java 后端规范：DDD、校验、日志、缓存、并发、单测、迁移 |
+| java | Java 后端规范：DDD、校验、日志、缓存、并发、单测、迁移、Maven 配置与依赖治理 |
 | python | FastAPI 栈规范：质量门禁、分层、契约、异步、可观测 |
 | go | Go 服务 / gRPC / CLI / worker 规范与质量门禁 |
 | react | React 方法论：目录、组件库选型、状态管理、陷阱 |

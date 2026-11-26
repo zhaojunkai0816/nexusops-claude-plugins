@@ -49,6 +49,8 @@ memory: project
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`（按需）—— Java 注释审查对照：格式类 C1–C10 由项目 Checkstyle 机械门兜底（不重复报），评审只查语义项 S1–S7。diff 新增/改动注释较多时加载。
   - diff 注释是否自包含（需求 ID 是否来自登记索引且内容在前、有无孤立 AC/章节号、有无「二轮/拍板/待确认」过程语言代替机制说明）、ADR/INV 编号是否单独承载信息、是否复述代码 / 签名的零价值注释（含 `@param` 只复述参数名、web 层与 `@Schema` / `@Operation` 同文）、共享契约模块注释是否外溢域知识（条文见其 `references/java-comment-standard.md` 与 `references/java-code-style.md`）。
+- `java:maven-dependency`（按需）—— pom 依赖 diff 审查对照：版本落位（模块字面=违规、兄弟 pom 属性引用=解析不到）、内部坐标版本与目标仓当前版本一致、scope/exclusions 带理由、同 GA 无多版本并存。diff 涉 pom.xml 依赖变更时加载。
+- `java:maven-project-config`（按需）—— 构建配置 diff 审查对照：凭据/明文镜像 URL 不落仓（settings.xml、distributionManagement 凭据）、enforcer 落位非聚合根（modules 不继承）、Maven 版本锁（wrapper）与构建脚本调用点一致。diff 涉 `.mvn`/`mvnw`/enforcer/settings 时加载。
 - **Java 专项纪律（按需，按 diff 触达面对应加载审查对照）**：SRE 视角点到的「日志规范/参数校验/安全/性能」按触达面载对应 skill 对照，不凭记忆审。
   - 日志面 `java:java-logging` / 校验面 `java:java-validation` / 错误响应面 `java:java-error-handling`（码表是否按限界上下文拆枚举、共享码表注释是否外溢 story/ADR/领域内部决策、内部技术分诊码是否混入 API 码表）/ DAO 面 `java:mybatis` / 缓存面 `java:redis-cache` / 并发幂等面 `java:java-concurrency-guard` / 敏感数据面 `java:java-sensitive-data`。
   - **性能面 `java:java-performance-coding`（diff 命中请求路径/循环/大数据量/高频创建时必载，不按「感觉」跳过）**。
@@ -112,6 +114,8 @@ memory: project
 - tdd:tdd-method（writing-good-tests）——✅，引用：测试质量原则条目
 - web:web-unit-test（按需，diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
 - field-contract-consistency（按需，diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目
+- java:maven-dependency（按需，diff 涉 pom 依赖时）——✅/未涉及，引用：落位判定 / 内部版本对齐 / exclusions 理由条目
+- java:maven-project-config（按需，diff 涉构建配置时）——✅/未涉及，引用：凭据不落仓 / enforcer 落位 / 版本锁一致性条目
 - autotest:quality-metrics（三库必需）——✅，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
 - 项目 rules 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
 

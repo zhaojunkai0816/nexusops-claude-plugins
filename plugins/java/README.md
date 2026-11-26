@@ -19,6 +19,8 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
     - 上线前 `/java:flyway-consolidate` 主动调：扫描摸底 → 业务域划分设计拍板 → 终态式（默认）/拼接式生成 → 空库回放 schema+data dump 比对零差异 → 存量库重置指引。
     - SKILL.md 单文件自包含 + scripts/ 3 个可执行脚本：四类判别 / 表归属摸底 / 双库回放比对，引擎 mysql/pg 参数化。
     - 上线后只前向禁合并。
+  - maven-project-config（Maven 配置项目化，克隆即用）：五件盘点（wrapper / enforcer / settings 归属 / checkstyle 漂移 / sibling 消费链）→ 缺件补装 → 漂移检查接线，判据=新克隆 + 装好 JDK 即可 `./mvnw install`；scripts/ = checkstyle 正典漂移比对（只读）+ sibling 仓本地安装，+ enforcer-rules / ci-adoption reference。
+  - maven-dependency（Maven 依赖全生命周期治理）：落位判定树（团队 base dM → 分组 pom dM → 禁模块字面）→ scope/exclusions 纪律 → `dependency:tree` 收敛 → 升级 playbook（含团队 base 仓 ↔ 下游仓联动）；scripts/ = dependency_audit.py 纯静态巡检 R1–R9（字面版本/多版本/未定义属性/内部混引/双栈/命名分裂/文档漂移/悬空引用/属性复制），出报告不做拦截。
   - mapstruct / lombok / junit。
 - 语义类规范（分层依赖、枚举 code+label、Snowflake 序列化……）靠 skill + code-review-graph。
 - **每批性能影响评估（硬约束）**：`java-coding-style` 的「性能影响评估」节——每批三问（放大效应 / 规模效应 / 重复与远程成本）必做并留结论，判定为「有」再加载 `java-performance-coding` 逐条对照；判定为「无」也要留理由。量化验证：接口负载压测与基线对比查 `performance:performance-testing`，Java 微基准 / JVM 取证查本插件 `java-performance-testing`。

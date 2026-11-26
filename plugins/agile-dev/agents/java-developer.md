@@ -38,6 +38,8 @@ color: green
 - `java:java-api-doc` —— 接口文档注解纪律（按需）：写/改接口层代码（Controller / Request/Vo——凡落接口层即载，不等用户提「文档/swagger」）时加载：@Tag/@Operation/@Schema 标注、null 语义与取值边界进 description、改字段同步改注解。
 - `java:mybatis` —— MyBatis-Plus DAO 纪律（按需）：数据库落地批次加载——结构面（repo 四件套）由 ddd-code-style 的 mybatis-plus.md 管，纪律面查本 skill（分页 PageResult/PageUtil、审计字段/乐观锁/软删除、JSON 列 TypeHandler、批量与 exists 幂等、跨表联查落位）。
 - `java:java-performance-coding` —— 性能编码纪律（**性能影响评估判定为「有」的批次必载**）：本批命中请求路径/循环/大数据量/高频创建时加载，逐条对照处理；判定为「无」也必须在批次输出留评估结论（三问见 `java:java-coding-style` 的「性能影响评估」节）。
+- `java:maven-dependency` —— Maven 依赖治理（按需）：批次涉及 pom.xml 依赖新增/变更/删除时加载——版本落位判定（团队 base dM → 分组 pom dM → 禁模块字面）、scope/exclusions 纪律、内部坐标版本对齐、冲突排查与升级 playbook。
+- `java:maven-project-config` —— Maven 配置项目化（按需）：Maven 配置对齐 / wrapper / enforcer / 构建环境故障批次加载——五件盘点与标准件补装。
 - `tdd:tdd-method` —— TDD 方法论：新功能/修 bug 走红-绿-重构（先写失败单测 → 看它失败 → 最小实现 → 看它通过 → 重构）。Gate3 单测应"先写失败再实现"，非事后补测。具体单测写法由 java:junit 给，本 skill 只管驱动纪律。
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载——按攻击面对照（注入/输出编码/CSRF/SSRF/密码哈希/JWT/OAuth），不凭感觉写安全代码。
 - `devops:docker` —— Docker 资产规范（按需）：镜像选型与源（`REGISTRY` 前缀禁 Docker Hub 裸名/禁 `# syntax=` 指令/单架构源 arm64 后缀/双架构 `${VAR:?}` 守卫注入/pin 版本/本地已有镜像优先）、Java Dockerfile（基础镜像 ARG 注入）与 compose 模板红线。
@@ -51,6 +53,7 @@ color: green
 - 错误码/异常批次（新增或改错误码、抛业务异常、改全局异常处理器）加载 `java:java-error-handling`。
 - 接口层批次（新增/改 Controller、Request/Vo）加载 `java:java-api-design` + `java:java-api-doc`（契约对照 + 文档注解，凡落接口层即载）。
 - 数据库落地批次加载 `java:mybatis`。
+- 依赖批次（pom.xml 依赖新增/变更/删除）加载 `java:maven-dependency`；Maven 配置与构建环境对齐批次加载 `java:maven-project-config`。
 - 性能影响评估判定为「有」的批次加载 `java:java-performance-coding`。
 - `security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载。
 
@@ -83,6 +86,7 @@ color: green
    - 每批 Gate1-3 证据齐全且写明测试作用域（受影响测试类/模块 + 命中原因；全量须写触发条件），跳过单测的批次已注明"该批无单测意义"；未在每批跑 `mvn verify`/`clean`/全量测试
 - 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）；判定为「有」的批次已加载 java:java-performance-coding 对照，待测点已给验证方式
    - known-bad-patterns 后端条已逐条对照扫过
+   - 依赖批次已对照 java:maven-dependency：版本落位合规（无模块字面、无兄弟 pom 属性引用）、内部坐标版本与目标仓当前版本一致、exclusions 带理由
    - 聚合结构对照过 ddd-code-style：repo 四件套继承链齐（Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件在）、包路径无层名段、biz 签名分型对口径（实体写 Entity/散参直传）、跨层映射走 converter（Po↔Entity 默认 MapStruct）
    - 接口层批次已对照 java:java-api-doc：Controller 标 @Tag/@Operation、Request/Vo 类与字段标 @Schema（null 语义/取值边界进 description）、@Schema/@Operation 描述无需求 ID/链接（需求锚点留在 javadoc）
    - 错误码/异常批次已对照 java:java-error-handling：码表按限界上下文拆枚举、共享码表注释无 story/ADR/领域内部决策、内部技术分诊码未混入 API 码表
@@ -104,6 +108,8 @@ color: green
 - java:java-api-doc（接口层批次）——✅/未涉及，引用：如 @Tag/@Operation/@Schema 标注纪律 / null 语义进 description 条目
 - java:java-error-handling（错误码/异常批次）——✅/未涉及，引用：如码表按限界上下文拆枚举 / 共享码表注释边界 / 内部技术分诊码不入表 条目
 - tdd:tdd-method（写测试批次）——✅/未涉及，引用：分层 test-first 纪律
+- java:maven-dependency（依赖批次）——✅/未涉及，引用：如落位判定树 / scope 与 exclusions 纪律 条目
+- java:maven-project-config（Maven 配置批次）——✅/未涉及，引用：如五件盘点 / enforcer 落位判定树 条目
 - devops:docker（涉容器资产批次）——✅/未涉及，引用：如镜像源与版本纪律条目
 - 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
 
