@@ -37,6 +37,7 @@ mvn wrapper:wrapper -Dmaven=<团队约定版本>
 - `.gitattributes` 声明 `mvnw text eol=lf` / `mvnw.cmd text eol=crlf`，否则 Windows 克隆执行失败。
 - **切换必须同批或紧随**：构建脚本 / CI 里的裸 `mvn` 不切 `./mvnw`，版本锁形同虚设。存量切换细节见 [references/ci-adoption.md](references/ci-adoption.md)。
 - 落点校验：`.mvn` 所在目录即 Maven 认定的项目根（`${maven.multiModuleProjectDirectory}`）——父 pom 有基于它解析配置（如 checkstyle configLocation）的，加 wrapper 后全量构建一次验证。
+- **前后端同仓（monorepo）**：Maven 根可在子目录（如 `server/`）——wrapper、`.mvn/`、聚合 pom 与 checkstyle 配置一并放该目录，命令写 `./server/mvnw -f server/pom.xml …`；`${maven.multiModuleProjectDirectory}` 随之等于该目录，构建脚本 / CI / Dockerfile 的调用点同步切换。
 
 ## 三、enforcer 双锁
 
