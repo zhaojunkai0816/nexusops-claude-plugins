@@ -41,6 +41,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 把 `$ARGUMENTS` 当自由文本理解，不解析开关：
 
 - **需求**：用户说的需求简述或标识（epic/feature 名、一句话需求）。没有或说不清 → AskUserQuestion 问。
+- **存量逆向**：输入是给现有系统补需规、从代码整理需求类场景 → 不在本命令做正向设计，转 `/refactor:specs <范围>`（先逆向出现状 as-is 需规再演进）。
 - **脑暴路数**：默认按复杂度自主定 1-2 个 PM。需求存在多条可行方向、需要多方案对比取舍时，先 AskUserQuestion 问用户要不要多方案、几路，再并行派发。
 
 其余细节（归属 epic/feature、落盘形态）能按现状推断就自主定并在开工时报一句，属于用户拍板的才问。

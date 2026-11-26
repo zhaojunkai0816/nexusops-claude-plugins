@@ -8,10 +8,12 @@
 | --- | --- | --- |
 | command | [/refactor:init](commands/init.md) | 项目级规范初始化：`.claude/rules/refactoring.md` + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY 收口（每项目一次） |
 | command | [/refactor:start](commands/start.md) | 主编排：主会话当重构总监，八阶段（意图→前置→盘点→规则→计划→基线→执行→验证→收尾），三道人工门 |
+| command | [/refactor:specs](commands/specs.md) | 存量逆向需规：主会话当逆向编排者，盘点→提取（含债与优化收割）→交叉复核→翻译成 as-is 需规→忠实性三查，两道人工门；全程零代码改动，产物接 agile-dev 交付链 |
 | command | [/refactor:verify](commands/verify.md) | 独立验证：建议新会话跑——执行者不给自己开证明，重推导证据 + 脚本算判定 |
 | command | [/refactor:status](commands/status.md) | 进度查询：纯读状态文件报阶段/单元/判定/下一步命令（断点续跑入口） |
 | agent | [@refactor:refactor-analyst](agents/refactor-analyst.md) | 存量分析师：盘点/复杂度/债/风险分级（只读） |
 | agent | [@refactor:rule-extractor](agents/rule-extractor.md) | 业务规则提取师：G-W-T 卡片 + file:line 引证 + 交叉复核模式（只读） |
+| agent | [@refactor:requirements-writer](agents/requirements-writer.md) | 需规翻译师：把已确认卡片翻译成 as-is 需规三层 + 追溯表（只读） |
 | agent | [@refactor:refactor-architect](agents/refactor-architect.md) | 重构架构师：轨策略/分期计划/单元划分/映射表（只读） |
 | agent | [@refactor:test-engineer](agents/test-engineer.md) | 测试工程师：特征化测试/金丝雀/比对用例录制/证据账本（只写测试与 evidence） |
 | agent | [@refactor:refactor-executor](agents/refactor-executor.md) | 重构执行者：唯一动生产代码的角色，只写新树，逐单元过门最小提交 |
@@ -38,6 +40,7 @@ S0 意图 → S1 前置 → S2 盘点 → S3 规则【门①人工确认 P0】�
 - **老代码零改动三重保障**：基线锚定（逐仓 git HEAD + 脏检查）/ deny 权限兜底（`Edit(legacy/**)`）/ 运行隔离（老侧一律 scratch 副本）。
 - **状态在文件**：全部落 `.claude/refactor/<name>/`（INTENT/PLAN/UNITS/BUSINESS_RULES/VERIFICATION/evidence/decisions），换会话换人可续跑（`/refactor:status` 给下一步精确命令）。
 - **脚本算判定**：测试计数从 JUnit XML 解析、新旧输出逐字节比对、老侧零改动 git 复核——模型手填的计数与口述改动面不作数。
+- **逆向需规链（/refactor:specs）**：盘点 → 提取（含债与优化收割）→ 交叉复核 →【门① 现状确认】→ 翻译成 as-is 需规 → 忠实性三查 →【门② 债与优化处置】→ 落项目文档库（as-is 需规 + 域规则升格 + 债与 backlog 分流，修复项写 delta story 不改写基线）；与 start 共用工作空间断点续跑，后续动代码时 S2/S3 直接复用。
 
 ## 项目级配置（/refactor:init 产）
 
@@ -76,7 +79,7 @@ proof_pack.py <工作区根> <name>
 
 ## 分工边界
 
-- **与 agile-dev**：agile-dev 管「需求→交付」通用链；refactor 管「存量重构专项链」（规则提取、基线钉行为、证明协议是通用链没有的）。新需求功能开发走 agile-dev，存量代码动结构走 refactor。两插件独立，零代码接线。
+- **与 agile-dev**：agile-dev 管「需求→交付」通用链（正向 to-be 设计走 /agile-dev:design）；refactor 管「存量专项链」——逆向需规（specs，as-is 现状冻结）、规则提取、基线钉行为、证明协议是通用链没有的。存量演进先 specs 冻结现状再进交付链，动结构走 start。两插件独立，零代码接线（specs 产物落项目文档库，agile-dev 直接消费）。
 - **与 ainmm**：`project.local.yaml` 机器私有信息收口机制本体归 `/ainmm:initialize`，refactor:init 只增量补 KEY；项目机制 rules（verification-gates 等）真相源在项目 `.claude/rules/`，agent 运行时只读项目版。
 - **与 code-review-graph**：结构与影响面查询（盘点/计划/验证）CRG 图谱优先，`repo_root` 经解析器取值；未装回退 Grep/Read。
 - **可选增强**：`jacoco:jacoco`（Java 覆盖率证据）、`performance:performance-testing`（热点单元性能口径）——装了用，没装按通用方法并如实标注。

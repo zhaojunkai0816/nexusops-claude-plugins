@@ -1,6 +1,6 @@
 ---
 name: refactor-method
-description: 证明优先重构方法论：三轨判型（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）、全新树交付老代码零改动、业务规则卡片提取（Given-When-Then + file:line 引证 + P0/P1/P2）、特征化测试钉住既有行为、证明协议（证据重推导 + 脚本判定 + 人工不可代答项）、状态在文件可续跑、产物载体三问判据。当用户要「重构存量代码/老系统升版/跨栈重写模块/新架构重建/保真重构/提取业务规则/特征化测试/重构验证/重构计划」时使用。不要用于：新需求功能开发（走 agile-dev 交付链）、日常 diff 代码审查（走 code-review:code-review-method）、无存量对照的绿地开发。
+description: 证明优先重构方法论：三轨判型（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）、全新树交付老代码零改动、业务规则卡片提取（Given-When-Then + file:line 引证 + P0/P1/P2）、逆向需规翻译（卡片 → as-is epic-feature-story）、特征化测试钉住既有行为、证明协议（证据重推导 + 脚本判定 + 人工不可代答项）、状态在文件可续跑、产物载体三问判据。当用户要「重构存量代码/老系统升版/跨栈重写模块/新架构重建/保真重构/提取业务规则/逆向需规/特征化测试/重构验证/重构计划」时使用。不要用于：新需求功能开发（走 agile-dev 交付链）、日常 diff 代码审查（走 code-review:code-review-method）、无存量对照的绿地开发。
 user-invocable: false
 allowed-tools: Read, Grep, Glob
 ---
@@ -53,6 +53,8 @@ allowed-tools: Read, Grep, Glob
 | `INTENT.md` | 主会话 | S0 一次写就 | 轨、范围、必须保真的行为、约束、老仓清单（按 KEY 引用）、out-of-scope |
 | `ASSESSMENT.md` | 主会话落盘 | S2 | 盘点/复杂度/债/风险分级 |
 | `BUSINESS_RULES.md` | 主会话落盘 | S3 | 规则卡片工作副本（格式见 references/rule-cards.md）；人工门①后「已确认/已修正」卡**升格落项目文档库的域规则载体**（重构后新系统的行为契约），副本注明真相源落点 |
+| `DEBT.md` | 主会话落盘 | 提取（编排方要求时） | 债与优化候选台账：跨片去重、按四视角归类；升格落项目 debt/backlog 载体 |
+| `TRACE.md` | 主会话落盘 | 翻译后 | 卡片编号 → 需求 ID 追溯表（非真相源，需求文档才是）；审计与反查走这张表 |
 | `PLAN.md` | 主会话落盘 | S4 | 分期计划 + 单元清单 + 映射表 + out-of-scope |
 | `UNITS.md` | 主会话 | 每单元过门后 | 进度台账：单元/文件集/状态/判定/提交哈希/轮次 |
 | `<name>/BASELINE.md` | 主会话落盘 | S5 | 逐仓基线锚（HEAD + 脏检查）+ 证据指针 |
@@ -79,6 +81,7 @@ allowed-tools: Read, Grep, Glob
 **阶段 ref 必读触发**（条件性细节，做对应阶段前才读，未进入该阶段不加载）：
 
 - 做 S3（规则提取）前必读 `references/rule-cards.md`——卡片格式、P0/P1/P2 判据、交叉复核纪律、敌意内容处理；范围内无可提取的业务规则时不加载。
+- 做规格翻译（卡片 → as-is 需规）前必读 `references/specs-translation.md`——as-is 语义、卡片分流、覆盖对账、忠实性三查；纯迁移链不翻译需规时不加载。
 - 做 S5（基线）前必读 `references/characterization-tests.md`——特征化测试写法、金丝雀、基线录制与输入设计、evidence/ 布局；仅复用既有测试套件钉行为（uplift 典型形态）不加载。
 - 做 S7（验证）前必读 `references/proof-protocol.md`——证据项清单、判定规则、脚本判定纪律、对账四查、不可代答项；不承担独立验证职责的环节不加载。
 
