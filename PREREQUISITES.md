@@ -49,6 +49,8 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local.yaml` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
 | **multica** | `command -v multica`；水位阈值读取另需 `command -v nexusops-rules` | `brew install multica-ai/tap/multica`；或 `curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh \| bash` | `multica setup` 连接 Cloud；`multica setup self-host` 连接自托管。凭据由 CLI 管理，不进仓库；`nexusops-rules` 缺失时 guardian 水位回落默认 `warn` |
 | **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
+| **performance（k6）** | `command -v k6` 或 `docker run --rm grafana/k6 version` | `brew install k6`；或 Docker 镜像 `grafana/k6` | 无；场景参数走 `__ENV` / `.env`，真实凭据不进仓库 |
+| **performance（前端指标）** | `command -v lhci \|\| npx --no-install @lhci/cli --version`；本机 Chrome | `npm i -D @lhci/cli size-limit`（项目 devDeps） | `lighthouserc.json` / `size-limit` 配置 |
 | **antd** | `command -v antd` | `npm install -g @ant-design/cli`（Node ≥ 20） | 无 |
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
@@ -66,6 +68,8 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、project:new 对账 |
 | 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、project:new |
 | 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
+
+> 性能取证可选工具：JMH 作为项目测试依赖引入，async-profiler / arthas 用于 JVM 取证，py-spy 用于 Python 在线采样，Go pprof 内置；前端 Lighthouse CI / size-limit 装项目 devDeps。
 
 > 版本是 `project:new` 的初始化基线；存量项目按现状，不强制升级。
 

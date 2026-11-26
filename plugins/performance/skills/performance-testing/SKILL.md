@@ -119,9 +119,10 @@ user-invocable: false
 - 无法覆盖的场景与原因
 ```
 
-落点（**本节是三个 performance skill 的产物落点真相源**，`performance:k6-performance-testing` 与 `web:web-performance-testing` 的落点以本节为准）：
+落点（**本节是 performance 插件各 skill 的产物落点真相源**，`performance:k6-performance-testing` 与 `web:web-performance-testing` 的落点以本节为准）：
 
-- 运行结果与报告（过程产物）→ `.claude/specs/<specId>/performance/`（工作空间，不进 docs），或压测仓 `results/`（不进 git）。
+- 给人看的报告 → `.claude/reports/performance/<analyze|test>-<YYYYMMDD>-<slug>/REPORT.md`（整根 gitignore；首次落盘补 `.claude/reports/.gitignore`），原始证据放同目录 `evidence/`。
+- 运行结果与原始产物（summary JSON、Lighthouse JSON、profile）→ 压测仓 `results/`（不进 git），或报告目录 `evidence/`。
 - 长期基线 `summary.json` → 压测仓 `baselines/`（工程资产，随仓库走；in-repo 形态即服务仓 `performance/baselines/`）。
 - 稳定结论（容量上限、架构瓶颈）→ 项目架构/容量文档；一次性数据不进知识库。
 
