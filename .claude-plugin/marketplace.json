@@ -131,7 +131,7 @@
     {
       "name": "performance",
       "source": "./plugins/performance",
-      "description": "性能验证跨栈通用层：通用性能方法论（项目结构/理论/判定）+ k6 专项（executor/通用场景模式库/thresholds）+ 性能测试执行 agent。管「性能怎么量化验证、什么算过」；前端指标归 web 插件，栈专项取证归 java/python/db 插件",
+      "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库；/performance:test 跑 k6 负载、Lighthouse、基准与执行计划并判定达标。编码优化归各栈插件",
       "version": "0.4.3"
     },
     {
