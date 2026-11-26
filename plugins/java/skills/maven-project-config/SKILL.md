@@ -28,6 +28,8 @@ argument-hint: "[项目根路径，如：.]"
 
 ## 二、wrapper 落位
 
+**要不要 wrapper（团队视角先判）**：wrapper 的价值是自动下载正确版本；代价是内网环境要多一套下载凭据（wrapper 只认 `MVNW_*`，不读 settings.xml）。团队已统一维护 `~/.m2/settings.xml`、CI 又自带 Maven 工具时，**只保留 enforcer 锁版本更省事**；内网镜像可匿名读、或需要离线自举时才加 wrapper。加 wrapper 时按下面执行：
+
 ```bash
 mvn wrapper:wrapper -Dmaven=<团队约定版本>
 ```
@@ -58,6 +60,7 @@ mvn wrapper:wrapper -Dmaven=<团队约定版本>
 
 - `.mvn/maven.config` 只放不带敏感信息的延续参数（如 `-T 1C`），一行一个参数。
 - **settings.xml / 镜像 / 私仓凭据永不进仓**：真实凭据放本机 `~/.m2/settings.xml` 或 CI 凭据注入；仓内最多放 `docs/` 下的占位符模板（`${env.MAVEN_USER}` 形式），并注明怎么落到各自机器。
+- 用 wrapper 且内网镜像需鉴权时：凭据放项目内 gitignored 的 `.mvn/maven-wrapper.env`（模板 `.example` 入库），在生成的 `mvnw` 顶部加 3 行 source——不改 shell、便于团队分发；wrapper 重新生成后需补回这 3 行（Windows 用 `.env.cmd`）。
 - 私仓发布坐标（`distributionManagement`）放团队父 pom 唯一定义处，业务仓继承，不在各仓重复。
 
 ## 五、checkstyle 接线与漂移检查
