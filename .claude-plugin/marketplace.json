@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.33.2",
+      "version": "1.33.3",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -71,7 +71,7 @@
       "name": "web",
       "source": "./plugins/web",
       "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library，React/Vue/vanilla 通用）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals/Profiler）。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
-      "version": "1.0.1"
+      "version": "1.0.2"
     },
     {
       "name": "devops",
@@ -156,7 +156,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：17 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.69.0"
+      "version": "1.69.1"
     },
     {
       "name": "debug",

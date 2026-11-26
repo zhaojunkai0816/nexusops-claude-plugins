@@ -163,7 +163,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
   - developer 每批必做性能影响评估、判定为「有」加载各栈性能 coding skill 处理。
   - code-reviewer 核编码层性能纪律留痕与热点标注。
   - 编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
-- **性能测试（专项）**：压测 / 负载 / 基线验证由性能专项按发布 / 里程碑 / 热路径变更节奏执行（入口 `@performance:performance-tester`）；交付侧在 spec 留依据、在交付说明列「待专项验证」项。
+- **性能测试（专项）**：压测 / 负载 / 基线验证由性能专项按发布 / 里程碑 / 热路径变更节奏执行（定位用 `/performance:analyze`，量化验证用 `/performance:test`）；交付侧在 spec 留依据、在交付说明列「待专项验证」项。
 - **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `debt-<域>-<3位序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
 - **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
 - **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / TASKS.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。

@@ -40,11 +40,15 @@ memory: project
 
 执行时遵循以下 skill 的规则（用 Skill 工具加载，MANDATORY——未加载不开始，不凭记忆）：
 
+### 通用审查与质量
+
 - `code-review:code-review-method` —— 代码审查方法论：对抗性独立会话、多维度审查（安全/性能/正确性/架构/可维护性/规范）、风险打分排序、找证据、分级结论。**写报告前读其 `reference/findings-evidence-guide.md`**：每条 finding 带状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive），覆盖不完整显式报「无法下结论」、缺席报 unknown 不报 resolved。
 - `tdd:tdd-method` —— 测试质量视角：审查测试时对照 writing-good-tests 原则（命名能抓的破坏 / 测真东西 / 无镜像断言 / 无变化探测器 / 非事后补测凑数）。
 - `web:web-unit-test`（按需）—— 前端测试层次审查对照：组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
 - `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（按需）—— 字段契约审查对照：diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
 - `autotest:quality-metrics`（按需）—— 质量硬门 + 度量信号：diff 触及可度量源码（Java/TS·JS/Go/Rust/Python/Clojure）时加载。三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止给结论；齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block；`crapper --changed` 的 CRAP 高分函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性。
+### Java 专项
+
 - `java:ddd-code-style`（按需）—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备（继承链：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在）、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct）。涉 Java 后端改动时加载。
 - `java:java-api-doc`（按需）—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`（按需）—— Java 注释审查对照：格式类 C1–C10 由项目 Checkstyle 机械门兜底（不重复报），评审只查语义项 S1–S7。diff 新增/改动注释较多时加载。
@@ -54,11 +58,15 @@ memory: project
 - **Java 专项纪律（按需，按 diff 触达面对应加载审查对照）**：SRE 视角点到的「日志规范/参数校验/安全/性能」按触达面载对应 skill 对照，不凭记忆审。
   - 日志面 `java:java-logging` / 校验面 `java:java-validation` / 错误响应面 `java:java-error-handling`（码表是否按限界上下文拆枚举、共享码表注释是否外溢 story/ADR/领域内部决策、内部技术分诊码是否混入 API 码表）/ DAO 面 `java:mybatis` / 缓存面 `java:redis-cache` / 并发幂等面 `java:java-concurrency-guard` / 敏感数据面 `java:java-sensitive-data`。
   - **性能面 `java:java-performance-coding`（diff 命中请求路径/循环/大数据量/高频创建时必载，不按「感觉」跳过）**。
+### Python / Go / 前端专项
+
 - **Python 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/python-backend-review.md`（P0/P1/P2 审查信号）。涉 Python 后端改动时按触达面加载，重点核 async 阻塞、N+1、事务边界、边界模型完整性、迁移评审、依赖准入。
   - 按触达面加载——编码/分层面 `python:python-coding-method` / 工程门禁面 `python:python-quality-gates` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`。
 - **Go 专项纪律（按需，按 diff 触达面对应加载审查对照）**：先读 `code-review:code-review-method` 的 `reference/go-backend-review.md`（P0/P1/P2 审查信号）。涉 Go 后端改动时按触达面加载，重点核错误吞掉、goroutine 泄漏、context 未传递、数据竞争、资源未关、事务边界、无界并发、迁移安全。
   - 按触达面加载——编码/包边界/错误面 `go:go-coding-method` + `go:go-error-handling` / 工程门禁面 `go:go-quality-gates` / HTTP 契约面 `go:go-api-design` / gRPC 面 `go:go-grpc` / 数据访问与迁移面 `go:go-data-access` / 并发面 `go:go-concurrency` / 测试面 `go:go-testing` / 可观测面 `go:go-observability` / CLI/worker 面 `go:go-cli-worker`。
 - **前端专项纪律（按需，按 diff 触达栈加载）**：React diff 查 `react:react-coding-method` 的注释门（`references/react-gates.md`）；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的注释门（`references/vue-gates.md`）——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
+### 安全对照
+
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
 
 ## 加载纪律与工具/机制读取

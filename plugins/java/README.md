@@ -4,6 +4,8 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
 
 ## 组成
 
+### skill 清单
+
 - **skills/**：每种能力一个 skill——
   - ddd-code-style / java-coding-style（+ java-code-style / java-comment-standard / checkstyle-comments / enum-convention / util-selection / java-pitfalls / java-gates / control-flow reference）。
   - java-performance-coding（高并发 / 低 CPU 编码纪律 36 条，+ perf-cpu / perf-memory / perf-structure reference，来源见下「来源」节）。
@@ -22,6 +24,8 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现�
   - maven-project-config（Maven 配置项目化，克隆即用）：五件盘点（wrapper / enforcer / settings 归属 / checkstyle 漂移 / sibling 消费链）→ 缺件补装 → 漂移检查接线，判据=新克隆 + 装好 JDK 即可 `./mvnw install`；scripts/ = checkstyle 正典漂移比对（只读）+ sibling 仓本地安装，+ enforcer-rules / ci-adoption reference。
   - maven-dependency（Maven 依赖全生命周期治理）：落位判定树（团队 base dM → 分组 pom dM → 禁模块字面）→ scope/exclusions 纪律 → `dependency:tree` 收敛 → 升级 playbook（含团队 base 仓 ↔ 下游仓联动）；scripts/ = dependency_audit.py 纯静态巡检 R1–R9（字面版本/多版本/未定义属性/内部混引/双栈/命名分裂/文档漂移/悬空引用/属性复制），出报告不做拦截。
   - mapstruct / lombok / junit。
+### 交付纪律
+
 - 语义类规范（分层依赖、枚举 code+label、Snowflake 序列化……）靠 skill + code-review-graph。
 - **每批性能影响评估（硬约束）**：`java-coding-style` 的「性能影响评估」节——每批三问（放大效应 / 规模效应 / 重复与远程成本）必做并留结论，判定为「有」再加载 `java-performance-coding` 逐条对照；判定为「无」也要留理由。量化验证：接口负载压测与基线对比查 `performance:performance-testing`，Java 微基准 / JVM 取证查本插件 `java-performance-testing`。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/java-stop-review.sh`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）

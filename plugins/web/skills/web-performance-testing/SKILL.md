@@ -82,7 +82,7 @@ user-invocable: false
 
 - 单次结果无效：Lighthouse 至少 3 次取中位数（红线见下）。
 - 结果必须带：构建版本、设备/网络模拟档位、页面 URL、运行次数——前端版「三要素」，缺一项不可比。
-- 产物落点真相源见 `performance:performance-testing` §七：报告落 `.claude/specs/<specId>/performance/`（过程产物），长期基线（Lighthouse JSON / bundle 体积记录）进压测仓 `baselines/`（in-repo 形态 `performance/baselines/`）。
+- 产物落点真相源见 `performance:performance-testing` §七：报告落 `.claude/reports/performance/...`；长期基线（Lighthouse JSON / bundle 体积记录）进压测仓 `baselines/`（in-repo 形态 `performance/baselines/`），原始运行结果进 `results/`。
 - 工具不可用或页面起不来 → 如实标「未做前端性能验证 + 原因」，不拿本地单次截图冒充门禁结果。
 
 ## 红线
