@@ -11,7 +11,7 @@
 
 ---
 
-> 机器可查的注释门（C1–C10：类型 / 方法 / 字段 Javadoc、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S7）。
+> 机器可查的注释门（C1–C10：类型 / 方法 / 字段 Javadoc、`@param` / `@return`、禁单行、禁行尾、摘要句号）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本节讲语义与追踪号纪律（S1–S8）。
 
 请不要使用行尾注释:方法内部单行注释，在被注释语句上方另起一行，使用//注释。方法内部多行注释使用/* */注释。注意与代码对齐。
 
@@ -107,3 +107,15 @@ web 层 DTO（`XxxRequest` / `XxxVo` / `XxxQO`）字段已用 `@Schema(descripti
 - 判定口诀：**字段 / 方法 javadoc 如果删掉，信息一点不少（都在文档注解里）→ 删；删掉会丢「为什么 / 约束取舍」→ 留。**
 
 > 适用范围：web 层 DTO 字段与 Controller 方法摘要；domain/biz/infra 的实体、Service、枚举仍按原注释规范（枚举字段必注释、3 层 javadoc），不在此列。
+
+## ORM 注释密度
+
+持久化对象（Po / Entity）的 `@TableName` / `@TableField` / `@TableId` 已是表列映射的声明层，**javadoc 不再复述映射关系**：
+
+- ❌ 类 javadoc 写「对应 user_organization_rel 表」——`@TableName` 已声明，删。
+- ❌ 字段 javadoc 只写「主键 ID」「用户 ID」「创建时间」——字段名与注解已表达，删。
+- ✅ 写注解没有的增量：来源表（`（iam_user.id）`）、值域（`1=是，0=否`）、单位、格式、约束、为什么这么存。
+
+判定口诀同 web 层：删掉后信息一点不少 → 删；删掉会丢来源 / 值域 / 约束 → 留。
+
+机检：`java-orm-doc-duplicate`（类表名 / 字段列名同文，ERROR）+ `java-orm-doc-boilerplate`（纯标签词，WARN 启发式），需 CLI ≥ 8.5.0。

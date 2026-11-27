@@ -124,9 +124,9 @@
   - 已是多行的 javadoc（`/**` 单独行、`*/` 单独行）与空 `/** */` 不在单行 javadoc 统计内。
 
 ### 注释复述代码 / 签名（零增量）
-- ❌ `catch` 里的 `// 继续尝试下一个格式`（`catch (DateTimeParseException ignored)` 变量名已自明）/ `@param name 名称`、`@param code 编码` / javadoc 首句只是方法名的中文直译（`/** 获取用户列表。 */` 挂在 `getUserList()` 上）
-- ✅ 注释写代码看不出来的信息：空 catch 靠 `ignored` 变量名自明（不写注释），确要写就写兜底契约（「全部格式失败后统一抛格式异常」）；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义
-- **为什么**：复述型注释维护时先烂——代码改了注释忘改，比没有更误导。门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7，条文见 [java-comment-standard.md](java-comment-standard.md) §二）。
+- ❌ `catch` 里的 `// 继续尝试下一个格式`（`catch (DateTimeParseException ignored)` 变量名已自明）/ `@param name 名称`、`@param code 编码` / javadoc 首句只是方法名的中文直译（`/** 获取用户列表。 */` 挂在 `getUserList()` 上）/ 类 javadoc 写「对应 user_organization_rel 表」（`@TableName` 已声明）/ 字段 javadoc 只写「主键 ID」「用户 ID」（字段名与 `@TableField` 已表达）
+- ✅ 注释写代码看不出来的信息：空 catch 靠 `ignored` 变量名自明（不写注释），确要写就写兜底契约（「全部格式失败后统一抛格式异常」）；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义；ORM 字段只写来源表（`（iam_user.id）`）、值域（`1=是，0=否`）、约束
+- **为什么**：复述型注释维护时先烂——代码改了注释忘改，比没有更误导。门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 [java-comment-standard.md](java-comment-standard.md) §二）；ORM 注解同文由 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` 机检。
 
 ## 序列化约定
 
