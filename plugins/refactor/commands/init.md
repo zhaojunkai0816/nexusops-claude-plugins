@@ -1,12 +1,12 @@
 ---
-description: 项目级重构规范初始化（手动触发，每项目一次）。扫项目现状生成三件套：.claude/rules/refactoring.md（重构机制 rule：行为保真红线/老仓只读/基线协议/提交纪律）、project.local.yaml 的 `nexusops.refactor` 分节（机器可读真实值：scope/commands/baseline 策略，不进 git）、project.local.yaml 老仓路径 KEY 收口（REPO_<仓库名大写> 命名、不加组织/品牌前缀、只补缺不覆盖、未配置回退 ../<仓库名>）；可选决策 AskUserQuestion 强问（基线策略/保护路径/P0 行为域/老仓清单）不自动判定；遵守产物载体三问判据——不建根级事实文件，长期事实并项目既有载体，存量散落文件只出合并建议不代做；已有产物跳过，用户明确要求重来并确认后才重生成；不碰代码不臆造扫不到留占位。当用户要「初始化重构规范/配 refactor 项目配置/收口老仓路径/配重构基线」时使用。不要用于：执行重构（走 /refactor:start）、AGENTS.md 等全量上下文骨架（走 /ainmm:initialize）。
+description: 项目级重构规范初始化（手动触发，每项目一次）。扫项目现状生成三件套：.claude/rules/refactoring.md（重构机制 rule：行为保真红线/老仓只读/基线协议/提交纪律）、project.local.yaml 的 `nexusops.refactor` 分节（机器可读真实值：scope/commands/baseline 策略，不进 git）、project.local.yaml 老仓路径 KEY 收口（REPO_<仓库名大写> 命名、不加组织/品牌前缀、只补缺不覆盖、未配置回退 ../<仓库名>）；可选决策 AskUserQuestion 强问（基线策略/保护路径/P0 行为域/老仓清单）不自动判定；遵守产物载体三问判据——不建根级事实文件，长期事实并项目既有载体，存量散落文件只出合并建议不代做；已有产物跳过，用户明确要求重来并确认后才重生成；不碰代码不臆造扫不到留占位。当用户要「初始化重构规范/配 refactor 项目配置/收口老仓路径/配重构基线」时使用。不要用于：执行重构（走 /refactor:start）、AGENTS.md 等全量上下文骨架（走 /project:new）。
 argument-hint: "无参数；已有产物默认跳过，说「重来」才重生成"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ---
 
 # /refactor:init —— 项目级重构规范初始化
 
-扫项目现状，产重构机制三件套，让后续 `/refactor:start` 有真实配置可依。方法论依据：`refactor:refactor-method`（先加载，MANDATORY）。原则与 `/ainmm:initialize` 一致：扫真实信息填实、不臆造、扫不到留 `<按项目实际填>`、已有跳过（用户明确要求重来并确认后才重生成）、不碰代码。
+扫项目现状，产重构机制三件套，让后续 `/refactor:start` 有真实配置可依。方法论依据：`refactor:refactor-method`（先加载，MANDATORY）。原则与 `/project:new` 一致：扫真实信息填实、不臆造、扫不到留 `<按项目实际填>`、已有跳过（用户明确要求重来并确认后才重生成）、不碰代码。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 

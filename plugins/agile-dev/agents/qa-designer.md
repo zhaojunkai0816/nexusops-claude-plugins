@@ -49,13 +49,13 @@ color: green
 
 **不凭记忆设计**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读 AC + 方案 + 状态恢复**：用户/主会话提供（AC、需求说明、相关代码位置；**模式由调用方明示**——设计模式 / 验收模式 / 覆盖核对）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）；验收模式先读 `.claude/specs/<specId>/TEST-DESIGN.md` 作为核验基准。
 2. **找既有测试与结构**：优先查 code-review-graph 图谱：`query_graph_tool` 的 tests_for 查测试覆盖、`semantic_search_nodes_tool` 找既有测试，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
-   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
 3. **逐条 AC 核对覆盖 + 三路对账（多路必做）**：AC 路、接口校验约束路、字段三方路按 `autotest:test-design` 的对账规则执行；视觉 AC 映射、交互面、状态矩阵、文案断言以该 skill 为准，不凭记忆。
    - **设计模式收口**：按 skill 的六节结构产 `TEST-DESIGN.md`，逐行状态 + 断言意图 + AC ID，无静默遗漏。

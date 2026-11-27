@@ -135,7 +135,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 2. 落 `go.mod` + 目录骨架 + `Makefile` + `Dockerfile` + `.env.example`。
 3. 落 health/readiness + slog + 基础配置。
 4. 跑冒烟：`make check` + 起服务探 `/healthz` + `docker build`。
-5. 指路：编码加载 `go:go-coding-method` + `go:go-quality-gates`；AI 上下文跑 `/ainmm:initialize`；交付走 `/agile-dev:director`。
+5. 指路：编码加载 `go:go-coding-method` + `go:go-quality-gates`；AI 上下文跑 `/project:new`；交付走 `/agile-dev:director`。
 
 ## 四、对账 Checklist（存量项目）
 

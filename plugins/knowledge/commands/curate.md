@@ -1,10 +1,10 @@
 ---
-description: AINMM 文档生命周期清理入口（手动触发，文档 GC）——按载体半衰期清理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。不要用于：漂移对账（用 /ainmm:update）、老项目结构重组（用 /ainmm:reorg）、harness 效果评估（用 /ainmm:eval）、新增或改写知识（用 /knowledge:organize）。
-argument-hint: "<清理范围，如：只清 memory；可省略，默认全量>"
+description: 知识库文档生命周期治理入口（手动触发，文档生命周期：保留 / 归位 / 蒸馏 / 删除 / 归档）——按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「治理知识库存量/清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。不要用于：漂移对账（用 /ainmm:update）、老项目结构重组（用 /ainmm:update 的结构重组模式）、harness 效果评估（用 /ainmm:eval）、新增或改写知识（用 /knowledge:organize）。
+argument-hint: "<治理范围，如：只治理 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ---
 
-# /ainmm:clean —— 文档生命周期清理（GC）
+# /knowledge:curate —— 文档生命周期治理（GC）
 
 - **Windows 提示**：文中 `python3` 在 Windows 上按 `python3 → python → py` 择一执行。
 - **进度跟踪**：开工先用 TodoWrite 建任务清单（preflight → scan → classify → confirm → apply → verify），进入置 in_progress、完成置 completed。
@@ -13,7 +13,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ## 不做（转交）
 
 - 发现漂移时不要顺手改语义——条目交 `/ainmm:update`，本命令只做生命周期动作。
-- 老项目整体结构收敛 → `/ainmm:reorg`
+- 老项目整体结构收敛 → `/ainmm:update` 的结构重组模式
 - harness 效果评估 → `/ainmm:eval`
 - 新增或改写知识内容 → `/knowledge:organize`
 
@@ -81,7 +81,7 @@ git status --short
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carriers> --older-than <days>
 ```
 
-- `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/clean-scan.py`。
+- `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/knowledge/scripts/clean-scan.py`。
 - 脚本只读，输出每个条目的 `action`（keep / review / merge / distill / delete / blocked）、`reason`、证据（status / inbound_refs / age_days / checkboxes / tracked / stale_refs）。
 - **事实以脚本为准**：不手算引用数、年龄、勾选数；脚本缺失/失败如实报，不回退到猜测。
 

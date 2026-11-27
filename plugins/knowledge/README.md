@@ -12,6 +12,7 @@
 | --- | --- |
 | `/knowledge:organize` | 一条命令把 `docs/` 整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
 | `/knowledge:audit` | 只诊断不改：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；产出报告供 `/knowledge:organize` 按表修复。 |
+| `/knowledge:curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认；归位优先于删除，删除必须有存活副本或事实不成立证据。 |
 
 ## 五个方法论 skill
 
@@ -25,7 +26,7 @@
 
 ## 与其他插件的分工
 
-- `ainmm`：上下文生命周期（`initialize` / `update` / `clean` / `reorg`）与成熟度评估。它的 docs 骨架、知识漂移对账引用本插件的 skill；本插件不反向依赖 ainmm 的 skill，保鲜/迁移等生命周期动作指向 ainmm 命令入口；文档去留/删除由人工核对存活副本后处置（未装 ainmm 时全部由人工执行）。
+- `ainmm`：上下文演进（`/ainmm:update` 漂移对账与结构重组、`/ainmm:eval` harness 效果评估）与成熟度评估。它的 docs 骨架、知识漂移对账引用本插件的 skill；本插件不反向依赖 ainmm 的 skill。文档生命周期治理（保留/归位/蒸馏/删除/归档）由本插件 `/knowledge:curate` 负责；上下文冷启动归 `/project:new`。
 - `agile-dev`：需求流文档（`requirements/` / `spec/` / `backlog/`）的目录落点在 `knowledge:knowledge-layout` 组二；文档内容规约（story/AC/字段约束/spec 内容/D 编号/文头）在 `product-design:product-design-method` 的 `requirements-lifecycle`；agent 写文档时按 `knowledge-writing` 的写法标准。
 - `product-design`：需求流文档内容规约的唯一真相源；knowledge 只管目录落点与载体审计，不复制其内容规则。
 - `architecture`：架构文档的产出与健康检查归 architecture；技术债条目与台账方法论归 `knowledge-debt`。
@@ -41,6 +42,7 @@
 | 脚本 | 用途 |
 | --- | --- |
 | `scripts/knowledge-audit.py` | 审计指标（结构 / 深度 / prose），给 `/knowledge:organize` 与验收用 |
+| `scripts/clean-scan.py` | 文档生命周期确定性扫描（保留/复核/合并/蒸馏/删除/阻塞 + 证据），给 `/knowledge:curate` 用 |
 | `scripts/doc-freshness.py` | 无协议文档与 memory 的对象轴新鲜度（与 ainmm 的 `update` 共用同一份实现） |
 | `scripts/job-ledger.py` | 长作业可续跑账本（与 ainmm 的 `eval` 共用同一份实现） |
 
@@ -63,7 +65,8 @@ plugins/knowledge/
 ├── .claude-plugin/plugin.json
 ├── commands/
 │   ├── organize.md
-│   └── audit.md
+│   ├── audit.md
+│   └── curate.md
 ├── skills/
 │   ├── knowledge-layout/      # 结构 + 需求流落点
 │   ├── knowledge-writing/

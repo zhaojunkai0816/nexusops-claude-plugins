@@ -48,7 +48,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 1. **读任务 + 状态恢复**：读 `$ARGUMENTS`（任务描述/目标）。状态恢复——任务带任务标识/specId 则先按 `.claude/delivery/*/INTENT.md` 的 `task:` 字段定位交付目录、读其 `TASKS.md`；无匹配再 Glob `.claude/delivery/*/TASKS.md`（旧 `.claude/specs/*/TASKS.md` 仅作迁移兼容）。
    - 表内存在未完成单元即按状态续接：跳过 done、从首个非 done 单元继续、不重跑已过门单元，并先核对各已完成单元的提交 sha 可从当前分支到达（不到的如实报缺口，不臆造完成）；`wip(uncertain)` 单元先核 `git log`/`git status` 定 done 或返工再续。
    - 再加载项目上下文（存在则读、缺失跳过）。
-2. **读机制 rules**：加载项目 rules（Gate 门控/协作契约/红线）；缺项如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。
+2. **读机制 rules**：加载项目 rules（Gate 门控/协作契约/红线）；缺项如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。
 
 ## 执行流程：需求基线与批量判定（步骤 3）
 
@@ -173,7 +173,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。
    - 按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。
    - **知识库审查（收尾固定步骤，未做不算交付）**：本轮 `docs/` 有新增/修改，或上一条声明了沉淀项 → 派一次 `agile-dev:docs-reviewer`（传 docs 改动清单 + 沉淀项 + 交付改动范围），block 项修复后重审，PASS 才进汇总；无 `docs/` 改动且无沉淀项 → 显式记「无知识库审查项」。
-   - skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
+   - skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /project:new」，不阻塞）。
 9. **汇总交付**：**落笔前先重验事实**——提交哈希用 `git log`/`git cat-file -e` 确认可达、落盘路径确认存在、版本/计数与命令输出一致、各阶段 verdict 与 `TASKS.md`/报告一致；确认不了的删掉该项，不写「应该/大概」。
    - **对用户怎么说**：先给结论（做了什么、结果如何），再给可复核的证据（路径/命令），再列没做或跳过的项与原因，最后列需要你拍板的事；用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并；通过 / 有条件通过 / 退回；必须修 / 继续前修 / 可以后修），产物文件里保留。
    - 按棒次序给——任务定性结论 + 选派链路（大批量含单元划分与优先级）、**每一步的结果**（通过 / 返工 / 跳过；含 AC 样例变异结果与敏感单元自审记录）、**没做或跳过的**（每条写替代补验或未验 + 原因；无则显式记「无」）、各角色产物（markdown 内容或落盘路径——路径相对项目根）、部署确认状态。
@@ -201,7 +201,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 - 固定链路入口：`/agile-dev:design <需求>`（需求设计链直跳）——技术链无独立入口，统一走本命令
 - 角色：全部 `@agile-dev:<role>`（17 个，见插件 README 角色表）——含兜底执行者 `general-agent`（调研/搜索/多步执行，专职角色都不匹配时才派）
-- 机制 rules：`.claude/rules/verification-gates.md` 等（`/ainmm:initialize` 产，仅 init 过的项目有）
+- 机制 rules：`.claude/rules/verification-gates.md` 等（`/project:new` 产，仅 init 过的项目有）
 - 大批量拆分与并行波次纪律：`../references/batch-splitting.md`（大批量命中或并行分析发现 ≥2 可并行单元才读）
 - AC 样例变异门：`autotest:test-design`（Gate6 触发/契约/runner/差分，命中才读）
 - 敏感单元自审确认：`../references/self-audit-gate.md`（敏感路径八类命中才读）

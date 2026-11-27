@@ -39,7 +39,7 @@ color: yellow
 
 **不凭记忆**——以这些 skill 的规则原文为准。机制规则（健康/部署相关 Gate、运维踩坑）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另 Grep 项目里部署/CI/脚本现状（Dockerfile、docker-compose.yml、`.github/workflows`、`Jenkinsfile`、启动脚本等）确认实际部署方式——项目特化的部署方式/健康检查命令/环境约定不假设某套。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。另 Grep 项目里部署/CI/脚本现状（Dockerfile、docker-compose.yml、`.github/workflows`、`Jenkinsfile`、启动脚本等）确认实际部署方式——项目特化的部署方式/健康检查命令/环境约定不假设某套。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 

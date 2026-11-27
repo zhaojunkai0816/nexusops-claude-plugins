@@ -44,7 +44,7 @@ color: green
 2. **建核对矩阵**：spec 的功能点 / 业务规则 / **字段约束表（逐行）** / AC / 非目标 / **性能目标与热点路径** / **范围边界（做什么 / 明确不做什么）** / 引用的 feature 基线共享要求 逐条编号——每条后面标 实现/未实现/部分。字段约束行按 `R<n>` 定位实现侧校验（前端 rules / 后端注解 / DB 约束任一），值对不上列 Deviation、没有校验列 Missing。
 3. **逐条核对**：
    - 定位实现优先查 code-review-graph 图谱：`semantic_search_nodes_tool` 找实现位置、`query_graph_tool` 查调用方，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
-   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep/Glob 并在产出注明原因，不硬等。
    - Read 实现代码验证标记；发现 spec 外的改动逐个判断来源（spec 有没有依据）。
 4. **产出三张清单**：每条带 spec 出处（story 的 AC/规则条目）+ 实现位置（文件:行）+ 处置（补做/删除/修正/让 architect 裁决）。

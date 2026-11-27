@@ -6,7 +6,7 @@
 
 > 关联：前端编码方法论（pages/ 页面目录 / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-method` SKILL 正文。
 
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱由 `/project:new` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## 组件库
 

@@ -16,7 +16,7 @@
 - React 前端 → `react:react-coding-method` 的 [`references/react-gates.md`](../../../../react/skills/react-coding-method/references/react-gates.md)
 - Vue 前端 → `vue:vue-coding-method` 的 [`references/vue-gates.md`](../../../../vue/skills/vue-coding-method/references/vue-gates.md)
 
-**项目填实版**（真实模块名/命令/覆盖率基线）由 `ainmm:initialize` 按检测到的栈 + 项目现状生成到项目规则（自动加载），编码时以项目版为准。
+**项目填实版**（真实模块名/命令/覆盖率基线）由 `/project:new` 按检测到的栈 + 项目现状生成到项目规则（自动加载），编码时以项目版为准。
 
 配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
 

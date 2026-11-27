@@ -13,7 +13,7 @@
 > - 日志（含 MQ 消费者禁抛）见 `java:java-logging`
 > - 单测写法见 `java:junit`
 
-> 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `ainmm:initialize` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
+> 本文件是跨项目公共陷阱骨架，项目专属陷阱（特定类/模块/约定）由 `/project:new` 探索代码库提取填实到项目 `.claude/rules/known-bad-patterns.md`，不在此。
 
 ## Spring Boot 3/4 / jakarta：包名与依赖迁移
 

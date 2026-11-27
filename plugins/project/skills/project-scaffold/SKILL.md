@@ -1,6 +1,6 @@
 ---
 name: project-scaffold
-description: 团队项目标准预设：技术栈与版本基线、必配依赖、分层骨架、注释门、设计令牌与设计红线、镜像基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、新项目技术选型、检查项目配置、对表标准、补齐配置、配置体检、版本落后要不要升、技术栈对齐标准」时使用。不要用于：已建项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范（查 devops:docker / devops:deploy）、AI 上下文初始化（/ainmm:initialize）与对账（/ainmm:update）、CRG 对账、需求设计（/agile-dev:design）、版本管理（project:version-management）。
+description: 团队项目标准预设：技术栈与版本基线、必配依赖、分层骨架、注释门、设计令牌与设计红线、镜像基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、新项目技术选型、检查项目配置、对表标准、补齐配置、配置体检、版本落后要不要升、技术栈对齐标准」时使用。不要用于：已建项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范（查 devops:docker / devops:deploy）、AI 上下文初始化（查 `ainmm:init-method`）、漂移对账（`/ainmm:update`）、CRG 对账、需求设计（/agile-dev:design）、版本管理（project:version-management）。
 user-invocable: false
 ---
 
@@ -8,7 +8,7 @@ user-invocable: false
 
 > 本 skill 是团队项目标准的单一真相源：skill 内 [references/](references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）；前端设计系统（令牌 / 红线）归 `ui:design-system`。
 
-> 两种执行方式——`/project:new` 正向按标准落骨架，`/project:update` 反向对账补齐。幂等：已是绿的项跳过，跑多次结果一致。
+> 执行方式——`/project:new` 正向按标准落骨架；存量对账作为内部方法（无手动入口），由 `/ainmm:update` 在骨架漂移时按需引用。幂等：已是绿的项跳过，跑多次结果一致。
 
 > 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style` / `python:python-coding-method`、AO 四层归 `autotest:pytest-api-autotest`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。本 skill 不复制它们的内容。
 
@@ -17,8 +17,8 @@ user-invocable: false
 ## 使用方式
 
 - 新建项目：`/project:new`，执行本 skill「一、新建」。
-- 存量对账：`/project:update`，执行本 skill「二、对账」。
-- 项目上下文初始化（`/ainmm:initialize`）要「骨架 + 上下文」一步到位时，加载本 skill 的新建流程。
+- 存量对账（内部方法）：由 `/ainmm:update` 在骨架漂移时按需引用本 skill「二、对账」；无独立手动入口。
+- 项目上下文初始化：先执行本 skill「一、新建」，再由入口编排上下文初始化（方法查 `ainmm:init-method`）。
 
 # 一、新建：按预设落骨架
 
@@ -98,7 +98,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 ## 步骤 7：交接
 
-骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/ainmm:initialize`；后续交付走 `/agile-dev:director`。
+骨架落地后指路——编码加载对应栈 skill；AI 上下文（AGENTS.md/rules/CRG）跑 `/project:new`；后续交付走 `/agile-dev:director`。
 
 # 二、对账：按预设补齐存量
 
@@ -281,7 +281,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - [ ] autotest 部件首次 `uv sync` 生成 `uv.lock` 并提交；`uv run ruff check .` 与 `uv run pytest --collect-only` 通过。
 - [ ] 骨架冒烟通过（后端 compile/health、Python `uv run ruff/mypy`、前端 dev、autotest skip 全绿）。
 - [ ] 质量度量 CLI 检查已过（三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore）；缺任一即停，不跳过。
-- [ ] 已向用户指路交接（编码栈 skill / /ainmm:initialize / /agile-dev:director）。
+- [ ] 已向用户指路交接（编码栈 skill / /project:new / /agile-dev:director）。
 
 ## 对账完成
 

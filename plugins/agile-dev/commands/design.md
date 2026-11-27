@@ -50,7 +50,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 ### 1. 读文档库落点约定
 
-读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/ainmm:initialize` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）。
+读根 `AGENTS.md`「目录结构」段「文档落点」约定（`/project:new` 敏捷需求流形态产物；缺失跳过不凭记忆；存量旧版产物 `.claude/rules/docs-convention.md` 或 `docs/ainmm-docs-contents.md` 检测到也读并提示用 `/ainmm:update` 迁移进 AGENTS.md）拿文档库结构（requirements/spec/architecture/backlog 各放什么 + 路径形态）。
 
 决定需规落 `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 还是别的形态（**简短标识取内容语义，禁 `<域>-<NNN>` 编号**；文头 frontmatter 按 schema：`id/title/type/epic/feature`，story 不写 `status`）。项目无 ainmm initialize（无此文件、无 docs/）→ 询问用户需求归属，或 fallback 落 `.claude/specs/<id>/SPEC.md` 并说明。
 
@@ -126,7 +126,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，落点路由照 skill，零新载体）；无则在输出记一行「本轮无沉淀项」（显式记录，不静默跳过）。
 
-skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /ainmm:initialize」，不阻塞）。
+skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /project:new」，不阻塞）。
 
 ### 7. 输出
 
@@ -160,4 +160,4 @@ skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点�
 - 调研支持：`agile-dev:general-agent`（兜底）——需求议题涉及「现有系统怎么做的/相关需求文档在哪」时，可先派它广搜取证再交 PM 脑暴（它只调研不产出需求文档，写需规仍归 PM）
 - 方法论：`product-design:product-design-method`（主会话做 PO 汇总定稿时加载）、`product-design:pm-prioritize`（排优先级按需）——PM 产三层必载 `product-design:pm-prd` + `product-design:pm-story-split`（agent 自行加载）
 - 下一步：`/agile-dev:director <specId>`（技术方案 + 编码 + 两段式评审 + 部署 + 测试覆盖）
-- 文档库落点：根 AGENTS.md「目录结构」段「文档落点」约定（ainmm:initialize 敏捷需求流形态产物；存量 .claude/rules/docs-convention.md 兼容读取）
+- 文档库落点：根 AGENTS.md「目录结构」段「文档落点」约定（/project:new 敏捷需求流形态产物；存量 .claude/rules/docs-convention.md 兼容读取）

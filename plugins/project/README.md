@@ -6,15 +6,16 @@
 
 ## 入口与 skill
 
-标准八份在 **[skills/project-scaffold/references/](skills/project-scaffold/references/)**（java / python / go / react / vue / vanilla / autotest / images）——团队标准是插件的资产。两个手动入口 + 一个共享 skill：
+标准八份在 **[skills/project-scaffold/references/](skills/project-scaffold/references/)**（java / python / go / react / vue / vanilla / autotest / images）——团队标准是插件的资产。一个手动入口 + 一个 skill：
 
-- `/project:new`（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
-- `/project:update`（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
-- `scaffold`（内部共享 skill，`user-invocable: false`）—— 两入口共用的标准与流程（一、新建 / 二、对账），由命令加载，不直接对用户暴露。
+- `/project:new`（项目初始化）—— 一步完成「工程骨架 + AI 上下文」：新项目先按 `project:project-scaffold`「一、新建」确认部件/技术栈/版本基线 → 落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟 → 质量度量检查；再派 `@ainmm:init`（ainmm 插件）建 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules（可选模块由入口确认后传入）。已有代码项目跳过骨架、只建上下文。
+- `project-scaffold`（内部 skill，`user-invocable: false`）—— 新建标准与流程（「一、新建」）；「二、对账」作为内部方法保留，由 `/ainmm:update` 在骨架漂移时按需引用，无独立手动入口。
+
+> AI 上下文初始化能力归 ainmm：`@ainmm:init`（执行 agent）+ `ainmm:init-method`（hidden 方法论 skill）；`/project:new` 只负责判定、用户确认与派发。
 
 ## version-management
 
-版本管理方法论：提交规范（Conventional Commits）→ 版本纪律（SemVer / AI 时代版本模型）→ CHANGELOG，含 Gate0 版本门禁。非全员、`disable-model-invocation: true`，用户 `/project:version-management` 显式调；项目初始化/重组在用户确认启用版本模块后加载。与「版本基线」（依赖 / JDK / 框架版本，`new` / `update` 管）是两件事。
+版本管理方法论：提交规范（Conventional Commits）→ 版本纪律（SemVer / AI 时代版本模型）→ CHANGELOG，含 Gate0 版本门禁。非全员、`disable-model-invocation: true`，用户 `/project:version-management` 显式调；项目初始化 / 结构重组在用户确认启用版本模块后加载。与「版本基线」（依赖 / JDK / 框架版本，`/project:new` / `project-scaffold` 管）是两件事。
 
 skill references（`project-scaffold`）：
   - `java.md` —— Java 25 + Boot 4.1 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 12 + springdoc 3.2 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C10）、DDD 五模块骨架、迁移结构
@@ -46,10 +47,10 @@ skill references（`project-scaffold`）：
 
 ## 设计系统（前端）
 
-前端设计令牌与设计红线归 `ui:design-system`：根 `design-tokens.json` 单一真相 + `scripts/design-tokens.mjs` 生成 / 漂移门 + `eslint.design-rules.mjs` 设计红线。`/project:new` / `/project:update` 的前端部件流程加载该 skill，本插件不维护副本。
+前端设计令牌与设计红线归 `ui:design-system`：根 `design-tokens.json` 单一真相 + `scripts/design-tokens.mjs` 生成 / 漂移门 + `eslint.design-rules.mjs` 设计红线。`/project:new` 的前端部件流程加载该 skill，本插件不维护副本。
 
 ## 与其他插件的分工
 
 - **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-api-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
-- **与 ainmm 分工**：本插件管**工程骨架**（代码/依赖/配置目录）；`/ainmm:initialize` 管**AI 上下文**（AGENTS.md/rules/memory/CRG）。初始化一个新项目用 `/ainmm:initialize` 并说明「连骨架一起搭」一步串起（先按 `/project:new` 落工程骨架，再落 AI 上下文），也可分两步跑。
+- **与 ainmm 分工**：本插件管**工程骨架 + 项目初始化入口**（`/project:new` 串 `project-scaffold` + 派发 `@ainmm:init`）；ainmm 管**AI 上下文初始化执行**（`@ainmm:init` + `ainmm:init-method`）、演进后的**漂移对账与结构重组**（`/ainmm:update`）与 **harness 效果评估**（`/ainmm:eval`）。
 - 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

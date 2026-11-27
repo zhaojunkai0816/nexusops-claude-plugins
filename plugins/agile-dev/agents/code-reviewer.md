@@ -84,12 +84,12 @@ memory: project
 ### L6 安全与项目机制对照
 
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
-- 项目 `known-bad-patterns` / `verification-gates` 等机制文件 —— 存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞；agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+- 项目 `known-bad-patterns` / `verification-gates` 等机制文件 —— 存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞；agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工具与机制读取（CRG）
 
 - code-review-graph 的 detect_changes（风险打分）/ get_review_context（审查上下文）/ get_impact_radius（爆炸半径）优先用主会话投喂的；未投喂自己调：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
-  - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产；知悉图谱只含已提交改动。
+  - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产；知悉图谱只含已提交改动。
   - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep/Glob/Read 自查并在产出注明原因。
 
 ## 工作流程

@@ -56,7 +56,7 @@ nexusops-plugins/
 | CLI 型 | 工具/服务读写：skill 直调标准 CLI，不写包装脚本、不注册常驻 MCP | `skills/<name>/SKILL.md`（+ 可选 `references/`） |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-- 手动入口一律 command 形态（仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/clean/reorg/eval · autotest gaps · knowledge organize · CRG setup/doctor · security pentest/audit。
+- 手动入口一律 command 形态（仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · project new · ainmm update/eval · autotest gaps · knowledge organize/audit/curate · CRG setup/doctor · security pentest/audit。
 - command 不能被模型自动或经 Skill 工具程序化调用；需要被 agent/流程加载的方法论与模块仍用 skill。
 - 结构细节、Windows / ZCode 兼容、收录与失败静默见 [`plugin-authoring.md`](.claude/rules/plugin-authoring.md)。
 
@@ -74,7 +74,7 @@ nexusops-plugins/
 - 入口 command 是「包工头」——主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘；**不用 workflow 脚本**（按复杂度动态调度、门控失败当场返工）。
 - 审查/质检 agent（product-reviewer / architect / code-reviewer / qa-designer）**不调 Write**（`disallowedTools` 工具层硬约束），返回内容、主会话统一落盘。
 - 需规与技术 spec 落项目文档库（`docs/requirements/...`、`docs/spec/epic-<kebab>/feature-<kebab>/`）；过程产物落 `.claude/specs/<specId>/`；交付工作空间 `.claude/delivery/<交付 id>/`。
-- 文档落点由各 agent 读本文件「仓库布局」段与项目 `AGENTS.md` 推断；`/ainmm:initialize` 敏捷需求流形态产物是交接点。
+- 文档落点由各 agent 读本文件「仓库布局」段与项目 `AGENTS.md` 推断；`/project:new` 敏捷需求流形态产物是交接点。
 
 ## 本仓库开发任务
 

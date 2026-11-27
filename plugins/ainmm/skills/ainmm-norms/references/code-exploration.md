@@ -42,7 +42,7 @@ CRG 工具通常是 **deferred**（不在直接可调列表）——**先 ToolSe
 
 全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」。
 
-## `/ainmm:initialize` 的项目侧承载（不产 rule 文件）
+## `/project:new` 的项目侧承载（不产 rule 文件）
 
 项目侧**不产** `.claude/rules/code-exploration.md`：方法论在本 skill 与手册 skill（落 rules 属复述，占常驻上下文），repo_root 速查表的实际值是机器私有绝对路径（不该进 git）。承载两处：
 

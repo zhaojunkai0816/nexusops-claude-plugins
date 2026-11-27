@@ -129,7 +129,7 @@ ui 角色 agent 属 project-context 角色 agent（非通用方法论 skill）�
 1. **读评审对象 + 分流 + 状态恢复**：用户/主会话提供材料，按「模式分流」选模式。视觉模式**必须用 Read 识图**（组件/属性/风格识别），并索要「交互面清单 + 全部瞬态浮层截图/规格 + 真实渲染截图或可访问 URL + feature 的 `ui-states.json`（有则附）」；缺料如实标未覆盖、不硬审。状态恢复——加载项目上下文（存在则读、缺失跳过）。
 2. **加载 skill + 摸项目现状**：按模式加载上述 skill（若已装）；找组件实现位置/组件层级先查 code-review-graph 图谱，Grep 项目设计令牌（视觉模式）/ 既有 a11y 封装（a11y 模式）作对照基准。
    - 图谱调用：`semantic_search_nodes_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
-   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
 3. **执行评审**：
    - **视觉模式**：读 `ui:ui-design` skill 的 `references/design-craft.md` → 定场景（走查/验收/还原度/竞品·多设备）→ **覆盖审计**（核对交互面清单与 `ui-states.json` 契约，检查浮层与状态是否都覆盖；有代码访问则 Grep 原生弹窗）→ **渲染 audit**（P0 七条 + 机检 + 基线）→ 五维逐维评（每维至少 2-3 个具体评审点）→ 按数值纪律评分。

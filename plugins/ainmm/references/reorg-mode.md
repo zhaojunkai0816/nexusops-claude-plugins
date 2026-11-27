@@ -1,16 +1,10 @@
----
-description: AINMM 老项目结构重组（手动触发）——一次性把散乱的老项目收敛到标准 AI Native 形态。扫全貌识别组织问题（散乱文档/碎片化上下文/memory 散落/机制缺失/孤儿文件）→ 出重组方案（目标结构 + 动作表）→ 用户确认后落盘：docs/ 分层（按规范结构收敛、既有布局迁移；多模块形态集中根 docs/）+ AGENTS.md 地图（旧形态 CLAUDE.md 合并退役）+ .claude/memory/ 归位 + 机制补建（rules/pitfalls，版本模块经确认选装）。当用户要「重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新组织 docs/重新规划项目结构」时使用。
-argument-hint: "<重组范围，如：整理 docs 和 memory；可省略，默认全量扫描>"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
----
+# 结构重组模式（/ainmm:update）
 
-# /ainmm:reorg —— AINMM 老项目结构重组
-
-老项目（没 initialize 过、有一堆散乱现有内容）的一次性结构化重组。扫全貌识别组织问题，出重组方案，用户确认后把散乱结构收敛到标准 AI Native 形态。**只重组文档/上下文/机制，不碰源码。** 核心原则：**移动不删除、确认后落盘、不碰源码**——老文档是资产，只收敛不销毁。
+老项目（没初始化过、有一堆散乱现有内容）的一次性结构化重组，是 `/ainmm:update` 的结构重组模式。扫全貌识别组织问题，出重组方案，用户确认后把散乱结构收敛到标准 AI Native 形态。**只重组文档/上下文/机制，不碰源码。** 核心原则：**移动不删除、确认后落盘、不碰源码**——老文档是资产，只收敛不销毁。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
-**交互约定**：重组方案先确认后落盘（动作表需用户批准，未批准不写盘）；收尾必给「下一步精确命令」（默认 `/ainmm:update`——收敛后的日常增量同步入口，可直接粘贴 + 一行理由）。
+**交互约定**：重组方案先确认后落盘（动作表需用户批准，未批准不写盘）；收尾必给「下一步精确命令」（收敛后回 `/ainmm:update` 增量模式做日常同步，可直接粘贴 + 一行理由）。
 
 ## 输入解析（不设参数语法）
 
@@ -22,9 +16,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ## 不做（转交）
 
-- 已 initialize 项目的增量漂移 → `/ainmm:update`
-- 从零建骨架（空/新项目）→ `/ainmm:initialize`
-- 判据：结构标准、内容漂移 → update；结构散乱、从没 initialize 过 → 本命令；啥都没有 → initialize。
+- 已初始化项目的增量漂移 → 本命令增量模式
+- 从零建骨架 / 建 AI 上下文（空/新项目）→ `/project:new`
+- 判据：结构标准、内容漂移 → 增量模式；结构散乱、从没初始化过 → 结构重组模式；啥都没有 → `/project:new`。
 
 ## 目标结构（标准 AI Native 形态）
 
@@ -111,7 +105,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 | Gate0 版本门禁（选装） | `scripts/version-gate.sh` 薄入口（按发版模式改 `MODE=freeze\|bump`，Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`，CLI ≥ 0.12.0）+ pre-commit 接入 | 用户确认启用版本模块才落地（薄入口在 `project:version-management`） |
 | Gate0 署名校验 + 溯源 | `scripts/check-ai-signature.sh` + commit-msg 接入（post-commit 台账可选） | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
-> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 initialize 原则），用户明确要求重生成并确认后才覆盖。
+> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 init-method 原则），用户明确要求重生成并确认后才覆盖。
 
 ### E. 动作风险分级（确认策略）
 
@@ -137,8 +131,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 | 移动 | xxx.md / yyy.md | docs/requirements/ 或 docs/architecture/ | 低 |
 | 收敛 | README.md | 只留项目入口，地图知识移 AGENTS.md | 中 |
 | 归位 | 散落记忆 | .claude/memory/ + MEMORY.md 索引 | 中 |
-| 补建 | —— | .claude/rules/ + pitfalls/（同 initialize 2.5/5.5-5.6，版本模块经用户确认选装；观测为插件级全局采集，无需项目产物） | 低 |
-| 补建 | —— | PREREQUISITES.md（环境预装清单，同 initialize 2.8，按项目栈裁剪） | 低 |
+| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:init-method` 2.5/5.5-5.6，版本模块经用户确认选装；观测为插件级全局采集，无需项目产物） | 低 |
+| 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:init-method` 2.8，按项目栈裁剪） | 低 |
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```
 
@@ -146,7 +140,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 - 逐项确认后执行（可批量确认：低风险项一起，中高风险逐项——策略按 E 表）。
 - **移动不删除**：老文档是资产，只移动/合并/标记，不删；目标路径已存在则不覆盖（合并前给方案）。
-- 机制补建：按步骤 2 D 表判定，缺失项按 `/ainmm:initialize` 2.5（信号收集）/2.6（可选模块用户确认）/2.8（PREREQUISITES）/5.5-5.7 逻辑补建（已有则跳过，同 initialize 原则）。
+- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:init-method` 2.5（信号收集）/2.6（可选模块用户确认）/2.8（PREREQUISITES）/5.5-5.7 逻辑补建（已有则跳过，同 init-method 原则）。
 
 ## 5. 验证 + 自检（重组是否有效）
 
@@ -168,6 +162,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 - **移动不删除**：老文档不丢（孤儿只标记不删），一切移动/合并前用户确认。
 - **不动源码**：只重组文档/上下文/机制（AI Native 结构），不移动任何代码文件。
-- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 initialize 原则），用户明确要求重生成并确认后才覆盖。
+- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 init-method 原则），用户明确要求重生成并确认后才覆盖。
 - **不臆造**：扫不到就留建议/占位符，不编文档归属和技术栈。
 - **失败不阻塞**：单项扫不到/拿不准就标记待人工确认，不报错中断。

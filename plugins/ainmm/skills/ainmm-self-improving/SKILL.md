@@ -1,6 +1,6 @@
 ---
 name: ainmm-self-improving
-description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（见项目 AGENTS.md「记忆」段）、上下文初始化（/ainmm:initialize）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
+description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（见项目 AGENTS.md「记忆」段）、上下文初始化（/project:new）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
 user-invocable: false
 ---
 
@@ -8,13 +8,13 @@ user-invocable: false
 
 学习不是任务结束后的复盘模块，而是贯穿发现/分析/执行/修复全过程的机制：任务收尾按**五类学习事件**提取沉淀 + 识别**重复多步操作**，落项目既有知识载体、稳定模式两型升维（知识进 rules / 操作固化 skill·hook），`/ainmm:update` 效果回写，下次任务注入——「结论沉淀 → 知识增强 · 能力固化 → 结构更新 → 下次推理更准、流程少手写」的认知闭环（更早发现 · 更少试错 · 更准归因 · 更稳修复）。
 
-项目侧机制由 `/ainmm:initialize` 生成的 collaboration-contract 骨架与 AGENTS.md「记忆」段携带（SOP ② 注入 / ⑧ 提取钩子）；沉淀载体约束见下「架构」节。
+项目侧机制由 `/project:new` 生成的 collaboration-contract 骨架与 AGENTS.md「记忆」段携带（SOP ② 注入 / ⑧ 提取钩子）；沉淀载体约束见下「架构」节。
 
 ## 架构（零新知识载体 + 操作固化能力载体）
 
 知识沉淀的形态就是既有载体的条目——不建案例库、不加新知识文档类型、不在项目新建 rules 文件；操作固化走平台既有能力载体：
 
-- **知识载体**：`.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）+ `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/ainmm:initialize` 产的三层体系）。落 memory 前先过团队知识分流判据（见项目 AGENTS.md「记忆」段），团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
+- **知识载体**：`.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）+ `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/project:new` 产的三层体系）。落 memory 前先过团队知识分流判据（见项目 AGENTS.md「记忆」段），团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
 - **能力载体**：项目 `.claude/skills/<name>/SKILL.md` 与 `.claude/settings.json` hooks——重复操作 ≥3 次跨会话、用户确认后固化（command/agent 是用户主动建的编排层，不在升维路由内）。
 - **提取入口**：协作契约 SOP ⑧ 回写（`ainmm:ainmm-norms` 的 collaboration-contract.md——initialize 生成项目 rules 的骨架——携带钩子）。
 - **注入入口**：SOP ② 状态恢复（同上，含项目 `.claude/skills/` 既有固化能力优先复用）。

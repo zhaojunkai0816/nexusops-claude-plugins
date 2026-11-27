@@ -1,37 +1,32 @@
 ---
-description: AINMM 项目/上下文初始化脚手架（手动触发；用户要新项目一步到位时先按 `/project:new` 搭项目骨架再建上下文，已有代码项目只建上下文）。Context Day 工程化落地——扫项目现状生成 ML1 起点上下文骨架（AGENTS.md ~100-200 行地图 + docs/ + MEMORY.md 本地记忆 + `project.local.yaml` 机器私有信息收口 + `PREREQUISITES.md` 环境预装清单），探索代码库提取填实协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns）；可选模块按用户确认装配非全家桶（版本规范+Gate0 门禁 / 知识库按规范结构装配（既有布局迁移） / CRG 代码图谱接入确认后 agent 自理）；知识库落位跟多模块形态走（multi 工作区/monorepo 集中根 docs/，模块按需薄建，monorepo 另按需产模块级 AGENTS.md）；生成物涉绝对路径一律引用 `project.local.yaml` 的 KEY 不写实际值；署名校验 + 溯源注入默认装；观测随插件全局采集。让 AI 认识项目、构建仓库即真相源。当用户要「初始化 AI Native 上下文/建 AGENTS.md/Context Day/项目上下文脚手架/让 AI 认识项目/建机制 rules/接入 CRG 图谱/ML1 起点/新项目一步建骨架加上下文」时使用。
-argument-hint: "<初始化项目上下文；新项目可加一句「连骨架一起搭」>"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
+name: init-method
+description: AI 上下文初始化方法论：扫项目现状生成 AGENTS.md 地图、docs/ 结构、MEMORY.md、project.local.yaml、PREREQUISITES.md 与协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns），可选装配版本模块/知识库结构/CRG 接入；生成物禁机器私有值，署名校验+溯源默认装。本 skill 由执行角色加载，不向用户提问；决策由入口传入。不要用于：工程骨架（project:project-scaffold）、文档生命周期治理（/knowledge:curate）、漂移对账（/ainmm:update）。
+user-invocable: false
 ---
 
-# /ainmm:initialize —— AINMM 上下文初始化脚手架
+# init-method —— AI 上下文初始化方法论
 
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
-Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需的上下文骨架 + 协作机制 rules，让 AI 从"一无所知"到"认识项目"。借鉴 AINMM 框架。
+由入口收集决策并派发执行角色，执行角色加载本 skill：新项目先由入口落工程骨架，再生成 AI 上下文与协作机制；已有代码项目只建上下文。让 AI 从"一无所知"到"认识项目"，构建仓库即真相源。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
-**交互约定**：开跑先预告人工决策点——是否先搭项目骨架、2.6 三个可选模块（版本规范 / 知识库结构 / CRG 接入）AskUserQuestion 逐一确认、已有 AGENTS.md/rules 重生成需用户确认；收尾必给「下一步精确命令」（默认 `/ainmm:update`，接入 CRG 加 `/code-review-graph:setup`，可直接粘贴 + 一行理由）。
+**交互约定**：本 skill 不向用户提问——入口已收集决策（骨架重建 / 三个可选模块 / 覆盖策略 / 插件子集）。缺决策的模块记「待确认」并跳过，不擅自装、不覆盖；收尾给「下一步精确命令」（默认 `/ainmm:update`，接入 CRG 加 `/code-review-graph:setup`）。
 
-## 输入解析（不设参数语法）
+## 输入解析
 
-把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+输入 = 入口传入的决策清单（项目根 / 新老项目 / 可选模块 / 覆盖策略 / 插件子集）；本 skill 不解析 `$ARGUMENTS`、不提问：
 
-- **是否先搭骨架**：用户明确说「新项目、从零搭、骨架加上下文一起」才先跑 `/project:new`；没说只建上下文。是不是新项目按构建文件/源码目录判定，判成已有项目还要重建就 AskUserQuestion 问一次。
-- **重生成**：已有文件默认只补缺失；用户明确要求覆盖/重来 → AskUserQuestion 确认后重生成。
-- **版本模块**：默认在 2.6 问；用户已明确说不要版本模块 → 不再问，直接标「不启用」。
-- 单次提问最多 4 题，超了分多次连续问。
+- **重生成**：已有文件默认只补缺失；入口决策为「覆盖」时才重生成，否则跳过。
+- **版本模块**：按入口决策；未收到决策 → 标「待确认·不启用」。
+- 决策缺项一律记「待确认」并在报告列出，不中断其他步骤。
 
-## 0. 项目骨架前置（仅用户明确要搭骨架时；已有代码项目不适用）
+**无交互红线**：本 skill 由执行角色加载，不能向用户提问。入口决策清单覆盖的按清单执行；清单未覆盖的确认点一律记「待确认」并跳过，不擅自决定。
 
-用户要「骨架 + 上下文」一步到位时：**先**按 `project:project-scaffold` 的「一、新建」流程落骨架，**再**继续本命令上下文流程——顺序内置，不靠人记（步骤 2 扫技术栈/构建命令依赖骨架已存在，先跑上下文只能产出占位符，回头还得 `/ainmm:update` 补一遍）。不要骨架则跳过本步（仅建上下文）；**只要骨架**直接用 `/project:new`，不必跑本命令。
+## 0. 骨架前置（由入口处理）
 
-- **已有代码判定**：项目根已有构建文件（`pom.xml` / `build.gradle` / `package.json` / `pyproject.toml` / `go.mod` 等）或非空源码目录 → 不是新项目。搭骨架只做骨架不做对账——AskUserQuestion 问「检测到已有项目，是否仍按 `/project:new` 重建骨架」（默认否）；否 → 跳过骨架、提示存量对账走 `/project:update`，继续步骤 1。
-- **加载 skill**：用 Skill 工具加载 `project:project-scaffold`，执行「一、新建」**完整执行**——部件与技术栈 AskUserQuestion 确认 → 版本基线逐项确认 → 逐部件落骨架 → 冒烟验证 → 质量度量 CLI 检查 → 全局架构篇条件步。不裁剪其确认步骤（禁瞎猜栈、禁默认暗落版本）。**骨架只含基础设施、必配基础组件（统一响应/异常/日志/测试工具类等）与健康检查，禁任何业务代码**——边界以 `project:project-scaffold` 的「初始化边界」节为准，本命令不扩范围。
-- **插件不可用**：`project:project-scaffold` 加载失败（project 插件未启用/未安装）→ **停下如实提示**，不静默跳过骨架接着建上下文（否则 AGENTS.md/rules/PREREQUISITES 全是占位符）。
-  - 恢复：本机 `claude plugin install project@nexusops-plugins --scope project` + 项目 `.claude/settings.json` 的 `enabledPlugins` 加 `"project": true`，重启 Claude Code 后重跑 `/ainmm:initialize`；或明确不搭骨架，本次仅建上下文。
-- **继续**：骨架落盘后进步骤 1；步骤 2 的扫描直接读到刚生成的构建文件，供 5.5 机制 rules 按真实栈填实；2.7 插件启用提案把 `project` 列为启用项。
+入口先执行 `project:project-scaffold` 的「一、新建」落骨架，再加载本 skill；已有构建文件或源码目录的项目跳过骨架、只建上下文。本 skill 不搭骨架。
 
 ## 1. 读模板（先加载，不凭记忆）
 
@@ -48,7 +43,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 2.5 项目装配信号收集（可选模块，非全家桶）
 
-三个可选模块按本步收集的证据在 2.6 **AskUserQuestion 强问用户确认**——**版本模块**、**docs 结构**与 **CRG 代码图谱接入**都不自动判定。确认结果形成「装配方案」（装什么/跳过什么 + 依据）随输出列出，后续步骤按方案走：
+三个可选模块按本步收集的证据形成候选，由入口在 2.6 前**强问用户确认**——**版本模块**、**docs 结构**与 **CRG 代码图谱接入**都不自动判定。确认结果形成「装配方案」（装什么/跳过什么 + 依据）随输出列出，后续步骤按方案走：
 
 - **版本模块**（`.claude/rules/versioning.md` + Gate0 版本门禁 `nexusops-rules version check`：freeze / bump / pom-sync + pre-commit 版本行接入）：本步只**收集适用信号作 2.6 候选推荐**，**不强装**——
   - **适用信号**（版本化交付项目）：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、已有发版提交 `chore(release): vX.Y.Z`）。
@@ -58,7 +53,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 ## 2.5 装配信号：知识库
 
 - **知识库（用户确认后创建/治理，不自动判定）**：本步先**盘点既有知识载体与规范结构的偏差**——README/AGENTS.md 指向的 wiki 或文档站、根目录散落文档、代码目录内嵌文档、独立文档子仓、已有 `docs/` 结构、产物本体即知识的仓（仓库即知识库）。
-  - **既有布局不是遵循对象**：自造目录/散落文件列**迁移清单**（2.6 确认后交 `/ainmm:reorg` 归拢进规范目录、命名对齐规范）；外部 wiki/文档站只留入口指针不复制；「仓库即知识库」按产物形态例外。
+  - **既有布局不是遵循对象**：自造目录/散落文件列**迁移清单**（2.6 确认后交 `/ainmm:update` 的结构重组模式归拢进规范目录、命名对齐规范）；外部 wiki/文档站只留入口指针不复制；「仓库即知识库」按产物形态例外。
   - 无既有载体 → 按证据选组，2.6 用户确认后步骤 4 创建——**需求管理目录（requirements/spec/backlog）只在用户确认需要需求流目录时出现**，不因扫描到 DDD/需求信号自动建。
   - **证据收集**：
     - ① **既有知识载体**——wiki/文档站指针、根目录散落 `*.md`、代码内嵌文档、独立文档子仓、已有 `docs/` 结构、仓库即知识库形态。
@@ -77,11 +72,11 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
   - **图谱是否已建**：`<repo>/.code-review-graph/graph.db` 存在且 >0 字节。
   - **workspace 之外的协作仓**：基座/公共库——代码 import 基座包名、文档提及，路径收 `project.local.yaml` 的 KEY。
   - 信号全绿（已接入且完整）→ 2.6 推荐「已就绪」；纯文档/无源码仓 → 推荐「不接入」。
-  - **规范结构装配 + 偏差迁移 + 按需选组**（先盘既有载体与规范偏差，迁移交 reorg；组可裁剪，目录命名必须规范）：见 `knowledge:knowledge-layout` 的结构装配内容（含单仓/工作区落位）。
+  - **规范结构装配 + 偏差迁移 + 按需选组**（先盘既有载体与规范偏差，迁移交 `/ainmm:update` 的结构重组模式；组可裁剪，目录命名必须规范）：见 `knowledge:knowledge-layout` 的结构装配内容（含单仓/工作区落位）。
 
-> 结构不是一次定死：已 initialize 项目 docs 结构变化（开始跑需求/从纯文档变应用）由 `/ainmm:update` 做 docs 结构漂移对账提示重选（用户确认后才落盘）。
+> 结构不是一次定死：已初始化项目 docs 结构变化（开始跑需求/从纯文档变应用）由 `/ainmm:update` 做 docs 结构漂移对账提示重选（用户确认后才落盘）。
 
-## 2.6 可选模块用户确认（AskUserQuestion，用户确认后才调用相应 skill 落地）
+## 2.6 可选模块落地（决策由入口收集）
 
 `knowledge:knowledge-layout`（结构）、`knowledge:knowledge-writing`（内容）与 `project:version-management`（版本）是**非全员正交模块**——只有本步用户确认需要后，才读相应 skill 全文落地。
 
@@ -89,13 +84,13 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - `project:version-management` 仍设 `disable-model-invocation: true` 禁自动加载（Claude 不能经 Skill 工具调它，一律直接 Read 其 references）。
 - 用户未确认的分支不加载、不引用：
 
-- **Q1 知识库（规范结构 + 偏差迁移 + 按需选组）**：读 `knowledge:knowledge-layout` 的结构装配内容——2.5 盘点既有载体（wiki 指针/散文档/独立文档仓/已有 docs/ 结构/仓库即知识库）与规范结构的偏差 → **既有布局迁移清单**（自造目录/错位文件/命名不合规，交 `/ainmm:reorg` 执行；外部 wiki 只留指针；仓库即知识库例外）。
-  - 按证据**选组提案**（先例词表四组，组可裁剪），**AskUserQuestion 列提案让用户确认**（可增删组；组内规范目录名不改；multiSelect 勾组或直接列清单均可；空提案 = 仅 README 兜底）。
+- **Q1 知识库（规范结构 + 偏差迁移 + 按需选组）**：读 `knowledge:knowledge-layout` 的结构装配内容——2.5 盘点既有载体（wiki 指针/散文档/独立文档仓/已有 docs/ 结构/仓库即知识库）与规范结构的偏差 → **既有布局迁移清单**（自造目录/错位文件/命名不合规，交 `/ainmm:update` 的结构重组模式执行；外部 wiki 只留指针；仓库即知识库例外）。
+  - 按证据**选组提案**（先例词表四组，组可裁剪），**使用入口决策中的选组结果**（可增删组；组内规范目录名不改；multiSelect 勾组或直接列清单均可；空提案 = 仅 README 兜底）。
   - 多模块形态（multi 工作区/monorepo）→ 加一问「知识库落根 docs/（multi=workspace 根、monorepo=仓根），模块是否按需薄建」（默认不建；monorepo 的薄建对象是模块级 AGENTS.md 而非模块 docs/）。
   - 确认结果含需求流目录 → 建需求管理目录 + AGENTS.md 目录段落点补丁（步骤 4 按 `knowledge:knowledge-layout` 落地）；含业务知识目录 + 存量系统 → 不从代码反向生成现状文档，只从既有方案/复盘提炼决策与规则线索（人工确认后落 `decisions/` / `domain/`）；确认的目录集按 「知识目录装配」节 片段与创建动作落地（步骤 4）。
-- **Q2 版本模块**：**AskUserQuestion 强问「是否启用版本模块」**——2.5 命中版本化交付信号时该项置首标「启用」推荐；无信号推荐「不启用」。
+- **Q2 版本模块**：**使用入口决策中的版本模块开关**——2.5 命中版本化交付信号时该项置首标「启用」推荐；无信号推荐「不启用」。
   - 用户确认「启用」→ 后续 5.5 生成 `.claude/rules/versioning.md`、5.6 装版本门禁（分别按 `project:version-management` 的 `references/versioning.md` 与 `references/scripts/*.sh` 落地）；确认「不启用」/ 用户明说不要 → 两步都跳过，不引用 `project:version-management`。
-- **Q3 CRG 代码图谱**：**AskUserQuestion 问「是否接入/补全 CRG 代码图谱」**——有源码仓 → 置首推荐「接入」（附一句收益：结构化查调用链/影响面，token 中位省 ~65x）；2.5 信号全绿 → 推荐「已就绪（只补 AGENTS.md 段与对账，其余跳过）」；纯文档/无源码仓 → 推荐「不接入」。CLI 未装不是「不接入」理由——确认后 agent 自装。
+- **Q3 CRG 代码图谱**：**使用入口决策中的 CRG 接入开关**——有源码仓 → 置首推荐「接入」（附一句收益：结构化查调用链/影响面，token 中位省 ~65x）；2.5 信号全绿 → 推荐「已就绪（只补 AGENTS.md 段与对账，其余跳过）」；纯文档/无源码仓 → 推荐「不接入」。CLI 未装不是「不接入」理由——确认后 agent 自装。
   - 用户确认「接入」→ 步骤 3 写 AGENTS.md「代码探索」段 + 5.8 落地接入；确认「已就绪」→ 步骤 3 补 AGENTS.md 段（可能缺）+ 5.8 对账；确认「不接入」→ 两步都跳过（后续 agent 遇图谱需求时按 `code-review-graph:code-review-graph` skill 的「接入自理」再问用户）。
 - 三题确认结果写入「装配方案」，后续步骤 3（AGENTS.md 含代码探索段）、4（docs 落地）、5.5（versioning rule）、5.6（版本门禁）、5.8（CRG 接入）按方案执行。
 
@@ -108,13 +103,13 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **收集信号**：① 仓外参考仓——2.5 CRG/工作区信号发现 workspace 之外的协作仓 → `REPO_<仓库名大写>`；② 数据库/服务/应用连接信息 → 优先用应用实际读取的变量名（`DATABASE_URL` / `APP_TIMEZONE`）或服务限定名（`MYSQL_*`）；③ 项目已有 `project.local.yaml`（或旧 `project.local.yaml`）→ 只补缺失 KEY，不覆盖已有值；`DOC_AUTHOR` 已废弃 → 删除该 KEY 与生成物引用。
 - **落盘**：产 `project.example.yaml`（入库模板，`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）+ `project.local.yaml`（`nexusops.env` 按实情填实；扫不到实际值的 KEY 留空待用户填）。项目 `.gitignore` 补 `project.local.yaml` 行（缺则补，机械项）。已有则只补缺失 KEY，不覆盖。
 - **单配置文件**：机器私有值统一落 `project.local.yaml`，模板落 `project.example.yaml`；旧项目的 `workspace.local` / `workspace.example` / `.claude/settings.local.json` env 由 `/ainmm:update` 迁移。
-- **插件启用（项目级，按 hook 影响裁剪）**：步骤 2 扫到的栈决定子集，**AskUserQuestion 提案**（默认不全家桶）。
+- **插件启用（项目级，按 hook 影响裁剪）**：步骤 2 扫到的栈决定子集，**使用入口决策中的插件子集**（默认不全家桶）。
   - 栈映射：Java → `java`/`jacoco`/`autotest`/`db`；React → `react`；Vue → `vue`；FastAPI → `python`；Go → `go`/`autotest`/`db`；交付链常用 `code-review`/`agile-dev`/`code-review-graph`；`ainmm` 恒选（观测采集）；纯方法论按需 `tdd`/`debug`/`performance`。
   - **带 hook 的插件一律项目级启用**——用户级全局开会让 hook 在所有项目的每次编辑/Bash/Stop 触发；`ainmm` 是唯一可用户级常开的跨项目观测基础设施。
   - 写配置：用 python3 最小 merge 写项目 `.claude/settings.json`：`extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）+ `enabledPlugins` 子集（round-trip 校验失败还原不落盘，已有条目只补不改），`permissions.allow` 已有内容不动（CRG 白名单由 5.8 补）。
   - **worktree 基线（机械项，git 项目）**：同一最小 merge 补 `"worktree": { "baseRef": "head" }`（缺则补，已有不覆盖；round-trip 校验失败还原不落盘）——原生 worktree 从当前本地分支最新提交派生，不落到远端默认分支。
-  - 安装：随后读本机 `~/.claude/plugins/installed_plugins.json`，**已在本项目可用（`scope=user`，或 `scope=project/local` 且 `projectPath` 为本项目根）的插件跳过，其余由 initialize 自动** `claude plugin install <id>@nexusops-plugins --scope project` 补安装记录——**不需要用户手动装**，失败如实提示、不静默，重启 Claude Code 后生效。
-  - **committed 声明不触发新机器拉取**（Claude Code 安全设计）——队友全新机器先手动装一次 `ainmm` 才能跑本命令，其余插件由 initialize 自动补；安装命令写进 `PREREQUISITES.md` §0。
+  - 安装：随后读本机 `~/.claude/plugins/installed_plugins.json`，**已在本项目可用（`scope=user`，或 `scope=project/local` 且 `projectPath` 为本项目根）的插件跳过，其余由执行角色自动** `claude plugin install <id>@nexusops-plugins --scope project` 补安装记录——**不需要用户手动装**，失败如实提示、不静默，重启 Claude Code 后生效。
+  - **committed 声明不触发新机器拉取**（Claude Code 安全设计）——队友全新机器先手动装一次 `ainmm` 才能跑本 skill，其余插件由执行角色自动补；安装命令写进 `PREREQUISITES.md` §0。
   - ZCode 在 设置→插件 里启用，不依赖该文件。MCP 仍按需 `.mcp.json`，不强制全队。
 - **CLI 前置检查**：2.8 生成项目自己的 `PREREQUISITES.md` 后，按其中「CLI 型插件前置检查」节（§1）逐项 `command -v` 检查；缺失只提示安装并写进清单，不阻塞初始化。（插件库自身的根 `PREREQUISITES.md` 是插件侧依赖清单，**不是消费者项目文件**，不能直接引用。）
 - 后续步骤 3（AGENTS.md 本地开发/代码探索段）、5.5（机制 rules）涉仓外路径一律引用 KEY。
@@ -153,14 +148,16 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **信息分级**：「AI 不知道就会写错」的放 AGENTS.md；「只是写不够好」的放 docs/ 链接。
 - **禁止事项（只写项目特有红线）**：通用红线（commit / workflow 与协作偏航）分属各自规则文件，AGENTS.md 只写一行指针 + 项目特有红线（如禁某库/某写法），**不把 rules 里的红线条目复述进 AGENTS.md**（两处都自动加载 = 同一条过两次上下文）。已有这些 rules 文件时只确认指针在位，不抄条目。
 
-**重生成判定**：用户明确要求覆盖/重来并经 AskUserQuestion 确认 → 覆盖已有 AGENTS.md；否则已有 AGENTS.md 则跳过、只补缺失项（docs/ 骨架/MEMORY.md/机制 rules）。
+**重生成判定**：入口决策为「覆盖」→ 覆盖已有 AGENTS.md；否则已有 AGENTS.md 则跳过、只补缺失项（docs/ 骨架/MEMORY.md/机制 rules）。
 
-## 4. 生成 docs/ 骨架（按 2.6 确认结果；既有布局迁移交 reorg）
+## 4. 生成 docs/ 骨架
+
+按 2.6 确认结果生成；既有布局迁移交 `/ainmm:update` 的结构重组模式。
 
 - 建 `docs/` 目录（若已有则跳过）+ `docs/README.md` 索引骨架：根索引只列目录、链到各目录 README；建议 `project.yaml` 配 `nexusops.knowledge.index.root_mode: directories`（旧 `ainmm` 分节兼容）。
   - **每个确认的目录建一份 `<目录>/README.md`（固定两段式）**：§1 介绍/规范（定位、放什么/不放什么、命名、文头、新增/清理——从扫描证据填实，**不许只写一句话**，骨架见 `ainmm:ainmm-norms` 的 references/context-template.md「目录 README 骨架」）+ §2 `## 索引` 段（到下一个二级标题之间，`nexusops-rules docs index` 维护）。
   - 不强行往 docs/ 塞内容——它是给项目自己往里放设计文档的容器。
-- **按 2.6 确认结果落盘**（创建动作见 `knowledge:knowledge-layout` 的结构装配内容「创建动作」段，已有规范目录跳过不覆盖；**既有布局偏差项列迁移清单交 `/ainmm:reorg`，initialize 只建规范结构**）：
+- **按 2.6 确认结果落盘**（创建动作见 `knowledge:knowledge-layout` 的结构装配内容「创建动作」段，已有规范目录跳过不覆盖；**既有布局偏差项列迁移清单交 `/ainmm:update` 的结构重组模式，本 skill 只建规范结构**）：
   - **按确认的目录集建目录**（各一个 `.gitkeep` 作空目录占位；目录内落首篇文档后即删——ainmm 插件 hook 在 SessionStart/Stop 自动清理）；**多模块形态**建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块（子仓/模块目录）不建（用户确认薄建个别模块除外）。
   - **需求流目录**：落点约定即 AGENTS.md「目录结构」段敏捷形态补丁（步骤 3 已落，真相源唯一）——**不另产 `.claude/rules/docs-convention.md` 薄索引**（存量该文件由 `/ainmm:update` 提议迁移合并后删除）；未确认需求流不落补丁。
   - **业务知识目录**：根 README 增设「知识地图（按需查阅路径）」段；每个目录 README 的 §1 写实目录规范（见上）；业务规则/决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `knowledge:knowledge-writing` 第 6 节）。
@@ -215,7 +212,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **`collaboration-contract.md`**：以 `ainmm:ainmm-norms` 的 references/collaboration-contract.md 为底原样生成（纯方法论，不绑技术栈）。它是偏航检测与委派收账的**唯一载体**——`known-bad-patterns.md` 的通用红线段不重复这些条目（两个 rules 文件都自动加载）。
 - **代码探索规则落 AGENTS.md「代码探索」段**：repo_root 速查表实际值是机器私有绝对路径（真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git），原则/硬约束浓缩进 AGENTS.md（步骤 3）——方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。存量 `.claude/rules/code-exploration.md` 由 `/ainmm:update` 提议迁移。
 
-**已有则跳过**（同 initialize 一贯原则，不覆盖项目既有 rules）。用户明确要求覆盖并确认后才重生成。
+**已有则跳过**（同 init-method 一贯原则，不覆盖项目既有 rules）。入口决策为覆盖时才重生成。
 
 ## 5.6 落地 Gate0 提交前门禁（githook，按 2.6 装配方案）
 
@@ -243,9 +240,9 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 5.7 观测：插件级全局采集 + 旧版脚手架清理（PA5 自进化/ML4 量化的基建）
 
-观测闭环（插件 hook 采集 → 全局台账 → 观测报告 → 反馈调优）是 ainmm 自进化的数据底座。**采集是插件级的**（≥0.11）：ainmm 自带 `hooks/hooks.json` + `scripts/obs-capture.py`，装了 ainmm 的项目自动被采集到全局台账 `~/.claude/observation/events.log`（跨项目聚合，观测对象是插件库的 skill 体系）——**initialize 不往项目里装任何观测产物**（不拷脚本、不改 settings.json、不建目录）。
+观测闭环（插件 hook 采集 → 全局台账 → 观测报告 → 反馈调优）是 ainmm 自进化的数据底座。**采集是插件级的**（≥0.11）：ainmm 自带 `hooks/hooks.json` + `scripts/obs-capture.py`，装了 ainmm 的项目自动被采集到全局台账 `~/.claude/observation/events.log`（跨项目聚合，观测对象是插件库的 skill 体系）——**本 skill 不往项目里装任何观测产物**（不拷脚本、不改 settings.json、不建目录）。
 
-initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观测脚手架**（若检测到）：
+本 skill 在本步只做一件事——**清理旧版（≤0.10）项目级观测脚手架**（若检测到）：
 
 - 读项目 `.claude/settings.json`（无则本步直接过），扫 `hooks` 键里 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来向用户说明「插件级 hook 已接管采集，项目级条目留着会双采重复计数」，**用户确认后移除这些条目**（用 python3 改 JSON：读现有 → 删观测条目 → 保留其余 → 写回 → `json.loads` round-trip 校验一次，解析失败立即还原、不落盘）。用户不确认则跳过不改。
 - 项目存在旧版 `.claude/observation/` 目录（scripts/logs/README，历史采集数据）→ **不删不动**，提示用户：历史日志是本地数据（含会话痕迹），可自行归档或删除，插件不再使用它。
@@ -285,7 +282,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ 模块级 <module>/AGENTS.md 薄版（monorepo 形态，用户确认的模块；默认不建；已存在跳过）
 ✓ project.example.yaml + project.local.yaml（机器私有信息收口：连接信息/仓外参考仓 KEY；本体 gitignore；已存在只补缺失 KEY）
 ✓ PREREQUISITES.md（环境预装清单：通用基线 + 栈运行时 + 依赖服务 + 插件 CLI + project.local.yaml KEY 索引 + 一键体检；已存在只补缺失项）
-✓ .claude/settings.json（团队共享：enabledPlugins 按项目栈勾选；本机缺的插件由 initialize 自动 `--scope project` 补装，已安装跳过；CRG 权限白名单）
+✓ .claude/settings.json（团队共享：enabledPlugins 按项目栈勾选；本机缺的插件由执行角色自动 `--scope project` 补装，已安装跳过；CRG 权限白名单）
 ✓ .mcp.json.example（项目级 MCP 模板，`uvx`；.mcp.json 本地生成并 gitignore）
 ✓ docs/README.md（目录级索引 + 知识地图）+ <2.6 勾选组> 各目录 README（固定两段式：§1 目录规范 + §2 生成索引；业务知识组 domain/flows/services/decisions/references；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选（troubleshooting 可跨组单勾）；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
 ✓ MEMORY.md（本地记忆，.gitignore 补 .claude/memory/ + MEMORY.md；生成/已存在跳过）
@@ -308,22 +305,22 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 
 ## 红线
 
-- **搭骨架只给新项目、只搭骨架**：已有构建文件/源码的项目不硬跑 `/project:new`（确认后跳过并指路 `/project:update`）；project 插件不可用如实停下，不静默跳过骨架继续建上下文（会产出占位符上下文）。骨架只含基础设施、必配基础组件与健康检查，**禁业务代码**（边界见 `project:project-scaffold`「初始化边界」节）。
+- **搭骨架只给新项目、只搭骨架**：已有构建文件/源码的项目不重建骨架（可只建上下文；骨架漂移走 `/ainmm:update` 对账）；project 插件不可用如实停下，不静默跳过骨架继续建上下文（会产出占位符上下文）。骨架只含基础设施、必配基础组件与健康检查，**禁业务代码**（边界见 `project:project-scaffold`「初始化边界」节）。
 - **知识结构用户确认后才落地**：不自动判定、不预设结构——先判既有知识载体（有则遵循治理），没有才按证据推导目录提案，2.6 用户确认后才建；需求管理目录（requirements/spec/backlog）只在用户确认需要需求流目录时才建，不因扫描到 DDD/需求信号自动建；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
-- **强问确认才装可选模块**：版本模块、docs 结构与 CRG 代码图谱都经 2.6 AskUserQuestion 用户确认后才落地（适用信号只作候选推荐，不自动装），用户未确认不装，不默认全家桶。
+- **可选模块必须由入口确认后才装**：版本模块、docs 结构与 CRG 代码图谱都按入口决策落地（适用信号只作候选推荐，不自动装）；决策缺失 → 标待确认、不装，不默认全家桶。
 - **CRG 接入只补缺不覆盖**：`.claude/code-review-graph.yaml`/`.mcp.json`/`.mcp.json.example` 已有内容只补缺失条目不覆盖既有；register 纯增量不动其他项目仓库；CLI 未装经用户确认后 agent 自装。
 - **不臆造**：扫不到的信息留占位符 `<按项目实际填>`，不编技术栈/命令/约定/陷阱/依赖版本。
 - **PREREQUISITES 只写依赖事实**：版本从构建/锁文件提取，插件 CLI 安装命令与插件库根 `PREREQUISITES.md` 对齐；只列项目实际用到的，不套全家桶；不写机器私有值（路径/账号/凭据 → `project.local.yaml` 的 KEY 索引）。
 - **生成物禁机器私有信息**：入库产物（AGENTS.md / docs / rules / pitfalls 正文）不写本机绝对路径与真实人名——一律引用 `project.local.yaml` 的 KEY（2.7 收口）；`project.local.yaml`/`.mcp.json`/`.claude/code-review-graph.yaml` 等机器私有文件本体不进 git。
-- **不碰既有 rules / pitfalls**：`.claude/rules/` 已有的机制文件不覆盖（用户明确要求覆盖并确认后才重生成）；`.claude/pitfalls/` 已有的陷阱清单不覆盖。两者都是项目自己的产物，initialize 只补缺失的，不改项目既有内容。规则通用知识在 `ainmm:ainmm-norms` skill 里。
+- **不碰既有 rules / pitfalls**：`.claude/rules/` 已有的机制文件不覆盖（用户明确要求覆盖并确认后才重生成）；`.claude/pitfalls/` 已有的陷阱清单不覆盖。两者都是项目自己的产物，本 skill 只补缺失的，不改项目既有内容。规则通用知识在 `ainmm:ainmm-norms` skill 里。
 - **不覆盖已有上下文**：AGENTS.md/docs/MEMORY.md 已有则默认跳过，避免破坏用户既有文档。
-- **不碰代码**：initialize 只建文档骨架 + 机制 rules + 常用操作脚本入口，不改业务源码。
+- **不碰代码**：本 skill 只建文档骨架 + 机制 rules + 常用操作脚本入口，不改业务源码。
 - **禁**常用操作只写裸命令或口头约定——先落 `scripts/` 薄入口（起服务/构建/检查/测试），AGENTS.md 与 rules 只写入口；缺脚本且无法确认命令时如实标待确认，不拿裸命令兜底。
 - **失败不阻塞**：扫不到某项就留占位符，不报错中断。
 
 ## 何时读 reference
 
-本命令 给流程骨架。以下方法论按需读：
+本 skill 给流程骨架。以下方法论按需读：
 
 - AGENTS.md/docs/MEMORY/机器私有信息/PREREQUISITES 通用模板（纯骨架，不含生成判定，见步骤 2.8、3-5）在 `ainmm:ainmm-norms` 的 `references/context-template.md`。
 - **知识目录总览 / 组装 / 创建动作**（2.6 用户勾选知识目录时必读）在 `knowledge:knowledge-layout`；**知识内容方法论**在 `knowledge:knowledge-writing`；**审计与深度契约**在 `knowledge:knowledge-audit`；**技术债台账**在 `knowledge:knowledge-debt`。
@@ -332,4 +329,4 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 - **记忆约定**在 AGENTS.md「记忆」段（模板见 `ainmm:ainmm-norms` 的 references/context-template.md）。
 - 机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references（verification-gates / collaboration-contract / known-bad-patterns）。
 - **版本模块**（versioning.md + Gate0 版本脚本）方法论在 `project:version-management`（2.6 用户确认启用版本模块后才引用）。
-- 观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集，initialize 不装项目产物），方法论与台账格式见 `ainmm:ainmm-observation` skill 的 SKILL.md（单文件自包含）；initialize 只做旧版项目级脚手架清理（5.7）。
+- 观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集，本 skill 不装项目产物），方法论与台账格式见 `ainmm:ainmm-observation` skill 的 SKILL.md（单文件自包含）；本 skill 只做旧版项目级脚手架清理（5.7）。

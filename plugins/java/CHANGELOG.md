@@ -4,6 +4,11 @@
 
 本插件由 java-coding、junit 演进而来，早期版本段包含其时期记录。
 
+## 1.34.2 - 2026-11-27
+
+### 变更
+- feat(ainmm,knowledge,project,agile-dev)!: 上下文初始化/生命周期/结构重组归位；project 初始化一步串骨架 + ainmm:init
+
 ## 1.34.1 - 2026-11-27
 
 ### 变更

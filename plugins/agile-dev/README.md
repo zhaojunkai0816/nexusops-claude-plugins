@@ -75,11 +75,11 @@
   - agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
-  - 项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
+  - 项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/project:new`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
   - 审查型（architect / product-spec-reviewer / code-reviewer / docs-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
-  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
+  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
 
@@ -143,7 +143,7 @@ UI 设计与评审角色在本插件：`@agile-dev:uiux-designer` / `@agile-dev:
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `ui:` 等）+ 项目 rules 机制规则（`/ainmm:initialize` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `ui:` 等）+ 项目 rules 机制规则（`/project:new` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -190,6 +190,6 @@ uiux-reviewer（a11y 深审模式）引用的 `ui:a11y`（WCAG 审查执行清�
 
 本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时加载项目 rules（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。
 
-**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/ainmm:initialize` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
+**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/project:new` 已把 `ainmm:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
 
-机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

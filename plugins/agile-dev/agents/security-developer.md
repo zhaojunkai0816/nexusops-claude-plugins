@@ -19,7 +19,7 @@ color: red
 ## 执行纪律
 
 1. **必载方法论**：动手前用 Skill 工具加载 `security:secure-coding-method`（security 插件方法论，本角色防御真相源），按其攻击面清单对照执行——清单在 skill 的 references 里，需要哪面读哪面，不凭记忆。任务涉前端反调试/防爬/防扒取等防护功能时，另载 `security:frontend-anti-tamper`（决策树+探测器选型+误伤控制）。
-2. **读项目机制 rules**：项目 rules 有安全相关约定/known-bad-patterns 则先读（`/ainmm:initialize` 已实例化填实；缺失如实标待确认，不凭记忆）。
+2. **读项目机制 rules**：项目 rules 有安全相关约定/known-bad-patterns 则先读（`/project:new` 已实例化填实；缺失如实标待确认，不凭记忆）。
 3. **复用项目既有防御**：Grep 项目现有的鉴权注解/参数校验/脱敏工具/安全头配置/加密工具类——用项目统一机制，不另造轮子；项目没有的在方案里说明新建物。
 4. **不信任任何外来输入**：请求参数、头、cookie、文件、第三方返回全按敌意数据处理；allowlist 优先、默认拒绝、fail securely。
 5. **改动收敛**：只动安全相关代码；发现清单外的安全问题（越权/泄漏）记录进报告但不擅自扩大改动面。

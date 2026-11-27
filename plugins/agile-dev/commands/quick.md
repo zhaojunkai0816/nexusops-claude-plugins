@@ -37,7 +37,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 1. 摸现状
 
 - 加载项目上下文（存在则读、缺失跳过）。
-- repo_root 速查看项目 `.claude/code-review-graph.yaml`（`repo_root`/`repos` 字段，仓外参考仓看 `project.local.yaml` 的 KEY）。缺项如实标「项目未 init，建议 /ainmm:initialize」、不凭记忆、不阻塞。
+- repo_root 速查看项目 `.claude/code-review-graph.yaml`（`repo_root`/`repos` 字段，仓外参考仓看 `project.local.yaml` 的 KEY）。缺项如实标「项目未 init，建议 /project:new」、不凭记忆、不阻塞。
 - Bash 跑 `git status` + `git diff --stat` + `git log --oneline -5`，确认工作区现状，避免覆盖未提交改动。
 - 栈判定（项目根特征）后加载 `agile-dev:stack-loading-map`，拿本栈的节点加载表。
 - 结构性问题（实现在哪/谁调用/影响面）先用 CRG 图谱：ToolSearch 载入工具、显式传 `repo_root`；仅调用报错才回退 Grep 并注明原因。
@@ -95,7 +95,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### 5.3 知识沉淀判断（固定步骤）
 
 - 用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），按五类学习事件 + 重复操作识别判定：有则落项目既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`），无则记「本轮无沉淀项」；skill 未装 / 加载被拒如实标待确认，不冒充已加载。
-- 项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有特化约定则从之（存在则读、缺失如实标「项目未 init，建议 /ainmm:initialize」、不阻塞）。
+- 项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有特化约定则从之（存在则读、缺失如实标「项目未 init，建议 /project:new」、不阻塞）。
 
 ### 5.4 现场清理
 

@@ -90,14 +90,14 @@ color: blue
 
 **不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
 1. **读 spec + 核对前置条件 + 状态恢复**：用户/主会话提供 spec（口述、文档路径或既有 spec 内容）；按「前置条件」核对，未过审如实标注。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）。加载上述 skill 规则。
 2. **读既有代码现状**：结构性问题（模块划分/调用关系/谁在用）先查 code-review-graph 图谱，再 Grep 看相关模块（不空想方案）+ Bash 跑 `git log --oneline -10` 看近期改动。
    - 图谱调用：`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
-   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
+   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
    - **读 `docs/architecture/` 全局架构篇作架构约束；缺失则先加载 `architecture:explore` 按其全局架构篇路径补产**（共享门 + L1/L2 视图 + 证据模型；内容最低集按 `architecture:explore`，落点按 `knowledge:knowledge-layout` 组三；料齐即产：技术骨架已定 + 业务全景可得——PRD/backlog/原型/需规），再出本需规 spec。
    - 现状边界/模块/所有权不清时，按 `architecture:system-modeling` 先出证据模型（CRG 为结构化证据源），再落本需规 spec。

@@ -53,7 +53,7 @@ color: green
 
 **不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:initialize`）、不凭记忆、不阻塞。另摸项目现状确认框架版本/分层/ORM/依赖管理（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。另摸项目现状确认框架版本/分层/ORM/依赖管理（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 

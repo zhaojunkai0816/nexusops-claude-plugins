@@ -29,10 +29,10 @@
 重启 Claude Code，在项目根目录敲：
 
 ```text
-/ainmm:initialize
+/project:new
 ```
 
-`initialize` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `PREREQUISITES.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/project:new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `PREREQUISITES.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
@@ -116,7 +116,7 @@
 两点必须知道：
 
 - `true` 只代表**启用**，不会自动下载。新机器上每个插件仍需 `/plugin install` 一次。
-- 第一次装 `ainmm` 后跑 `/ainmm:initialize`，它会按声明自动补装缺的插件（已装的跳过）。
+- 第一次装 `ainmm` + `project` 后跑 `/project:new`，它会按声明自动补装缺的插件（已装的跳过）。
 
 ### 1.5 验证装好了
 
@@ -199,10 +199,10 @@ claude plugin update ainmm@nexusops-plugins -s project
 ### 3.1 第一次接入一个项目
 
 ```text
-/ainmm:initialize
+/project:new
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、PREREQUISITES），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:reorg` 收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、PREREQUISITES），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:update` 的结构重组模式收敛。
 
 ### 3.2 从需求做到交付
 
@@ -332,21 +332,21 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ```text
 /ainmm:update      # 代码演进后，把文档 / rules / memory 对齐
-/ainmm:clean       # 文档生命周期清理（默认只出方案）
+/knowledge:curate       # 文档生命周期清理（默认只出方案）
 /knowledge:organize   # 知识库审计 + 整理到规范态
 /ainmm:eval        # 评估 AGENTS.md / rules / skill 到底有没有用
 ```
 
-### 3.16 新项目脚手架
+### 3.16 新项目初始化
 
-`/project:new`、`/project:update` 是 `project` 插件的两个 skill，可直接 `/` 调用；直接说「按团队基线搭一个新项目骨架」也会触发。
+`/project:new` 是 `project` 插件的项目初始化入口：新项目一步搭工程骨架 + 建 AI 上下文与协作规范；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
-/project:new       # 按团队基线搭骨架
-/project:update    # 存量项目对账补齐
+/project:new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
+/ainmm:update      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）；存量项目用 `update` 对账补齐。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / PREREQUISITES；存量项目的骨架漂移与上下文漂移统一走 `/ainmm:update`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -358,10 +358,9 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/agile-dev:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
 | `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
-| `/ainmm:initialize` | 项目上下文初始化 | 新项目 / 老项目第一次接入 |
-| `/ainmm:update` | 上下文增量对账 | 代码变了，文档和规则跟不上了 |
-| `/ainmm:clean` | 文档 GC | docs / memory / todo 太多太旧 |
-| `/ainmm:reorg` | 老项目结构重组 | 文档散、上下文碎、目录乱 |
+| `/project:new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
+| `/ainmm:update` | 上下文增量同步与结构重组 | 代码/文档漂移；老项目结构散乱 |
+| `/knowledge:curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
 | `/knowledge:organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
 | `/ainmm:eval` | harness 效果评估 | rules / skill 该不该留、有没有用 |
@@ -377,7 +376,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/project:new` 就是 skill）。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/project:new` 是 command，方法论在 skill）。
 
 ## 5. 配置放在哪
 

@@ -1,6 +1,6 @@
 # 陷阱清单三层结构约定（项目侧）
 
-> 本文件是 `ainmm:initialize` 生成项目侧陷阱产物时的结构约定。核心问题：`.claude/rules/*.md` 会话**全量自动加载**，把完整陷阱清单放 rules/ 会占满每次上下文（nexusops 实测 24 文件 / 2732 行 / 231KB 全量加载）。拆三层：rules/ 只留红线索引（常驻省 token），完整清单下沉到 `.claude/pitfalls/`（按需读，不占常驻）。
+> 本文件是 `/project:new` 生成项目侧陷阱产物时的结构约定。核心问题：`.claude/rules/*.md` 会话**全量自动加载**，把完整陷阱清单放 rules/ 会占满每次上下文（nexusops 实测 24 文件 / 2732 行 / 231KB 全量加载）。拆三层：rules/ 只留红线索引（常驻省 token），完整清单下沉到 `.claude/pitfalls/`（按需读，不占常驻）。
 
 ## 为什么不直接放 rules/
 

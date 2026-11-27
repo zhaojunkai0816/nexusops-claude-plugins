@@ -4,6 +4,11 @@
 
 本插件由 pytest、playwright 演进而来，早期版本段包含其时期记录。
 
+## 2.0.1 - 2026-11-27
+
+### 变更
+- feat(ainmm,knowledge,project,agile-dev)!: 上下文初始化/生命周期/结构重组归位；project 初始化一步串骨架 + ainmm:init
+
 ## 2.0.0 - 2026-11-27
 
 ### 变更

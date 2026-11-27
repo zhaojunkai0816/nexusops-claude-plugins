@@ -2,7 +2,7 @@
 
 > react-coding-method 的 Gate reference：前端编码每批改完**跑什么、什么算过**。每条给命令形态 + 通过标准。
 
-> 方法论（Gate 是什么、怎么判）见 `ainmm:ainmm-norms` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态 + 前端可视化验证。**项目特化**（真实命令、构建框架、UI 库）由 `ainmm:initialize` 填实到项目 `.claude/rules/verification-gates.md`——**该文件存在则读、缺失则跳过**（按本文件通用命令形态执行，不凭记忆臆造、不擅自新建项目 rules），本文件不绑具体项目。
+> 方法论（Gate 是什么、怎么判）见 `ainmm:ainmm-norms` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态 + 前端可视化验证。**项目特化**（真实命令、构建框架、UI 库）由 `/project:new` 填实到项目 `.claude/rules/verification-gates.md`——**该文件存在则读、缺失则跳过**（按本文件通用命令形态执行，不凭记忆臆造、不擅自新建项目 rules），本文件不绑具体项目。
 
 > 关联：编码方法论（pages/ 页面目录/复杂交互/状态管理/就近 API）见 SKILL 正文；踩坑见 [react-pitfalls.md](react-pitfalls.md)。
 

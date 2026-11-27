@@ -50,15 +50,15 @@ NexusOps 团队的 Claude Code 插件 marketplace（44 个插件）。参考阿�
 | [security](plugins/security/)             | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer                   |
 | [ui](plugins/ui/)                         | skill                   | UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色（`uiux-designer` / `uiux-reviewer`）与编排门控在 agile-dev，本插件只提供能力与方法论 |
 | [product-design](plugins/product-design/) | skill                   | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载                                                                                                                                           |
-| [project](plugins/project/)               | command + skill         | 项目骨架标准与版本管理：/project:new 按预设落骨架（栈/版本基线/必配依赖/注释门/镜像），/project:update 对账补齐；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件 |
+| [project](plugins/project/)               | command + skill         | 项目初始化标准与版本管理：/project:new 一步落工程骨架 + 派 ainmm:init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件 |
 | [skills](plugins/skills/)                 | skill                   | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator                         |
 | [component-cli](plugins/component-cli/)   | skill                   | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件                                                                                               |
-| [ainmm](plugins/ainmm/)                   | skill + hook + mod      | AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认 dry-run）+ reorg 结构重组 + eval harness 效果评估（两臂 Δ + 代理信号，五入口 command）+ 协作规范/持续学习/观测 skill 集 |
-| [knowledge](plugins/knowledge/)           | command + skill         | 项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检。上下文冷启动与生命周期对账归 ainmm |
+| [ainmm](plugins/ainmm/)                   | skill + agent + hook + mod | AI Native 成熟度框架与上下文演进：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估（两臂 Δ + 代理信号，两入口 command）+ init 上下文初始化执行 agent（/project:new 派发）+ 协作规范/持续学习/观测 skill 集；文档生命周期治理归 knowledge:curate |
+| [knowledge](plugins/knowledge/)           | command + skill         | 项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议、文档生命周期治理；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检、/knowledge:curate 生命周期治理。上下文冷启动归 /project:new，漂移对账归 /ainmm:update |
 
 ### 敏捷交付入口 + 角色 agent 集
 
-**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：18 角色 agent（`@agile-dev:<role>` 独立可调，含 UI 设计与评审角色）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
+**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：18 角色 agent（`@agile-dev:<role>` 独立可调，含 UI 设计与评审角色）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/project:new` 实例化），方法论引用各栈插件 skill。
 
 四条交付入口：
 
@@ -229,7 +229,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 > 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走。
 > 全量列出、不用的删行或改 `false`；`chrome-devtools-mcp` 默认 `false`（需要时开）。
 
-> **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/ainmm:initialize` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `ainmm` 才能跑初始化。
+> **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/project:new` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `ainmm` + `project` 才能跑初始化。
 > `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
 
 > 私库走 SSH，需本机已配 codeup 的 SSH key。

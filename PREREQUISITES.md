@@ -2,9 +2,9 @@
 
 本仓库插件只提供方法论、hooks、agent 与项目级配置；**外部 CLI / 仓库 / 服务需在机器或项目侧预装**。本文件是**唯一依赖清单**：CLI 型 skill 运行前先 `command -v <tool>` 检查，缺失时按本文给安装指引，**不静默跳过、不伪造结果**。
 
-> **作用域**：本文件是**插件库自身**的外部依赖清单（插件开发、文档、插件库 CI 用）。**消费项目**由 `/ainmm:initialize` 生成项目自己的 `PREREQUISITES.md`（同结构，按项目栈裁剪；`/ainmm:update` 对账），不直接引用本文件。
+> **作用域**：本文件是**插件库自身**的外部依赖清单（插件开发、文档、插件库 CI 用）。**消费项目**由 `/project:new` 生成项目自己的 `PREREQUISITES.md`（同结构，按项目栈裁剪；`/ainmm:update` 对账），不直接引用本文件。
 
-- 插件启用：默认**项目级** `claude plugin install <id>@nexusops-plugins --scope project` / `.claude/settings.json` 的 `enabledPlugins`（带 hook 插件不要用户级全局开，唯一例外 `ainmm` 观测采集）；ZCode 用 设置 → 插件。项目 settings 里的 `true` 只声明启用、不触发拉取；本机由 `/ainmm:initialize` 自动补装（已安装跳过），队友全新机器先装一次 `ainmm`。两边不互相依赖。
+- 插件启用：默认**项目级** `claude plugin install <id>@nexusops-plugins --scope project` / `.claude/settings.json` 的 `enabledPlugins`（带 hook 插件不要用户级全局开，唯一例外 `ainmm` 观测采集）；ZCode 用 设置 → 插件。项目 settings 里的 `true` 只声明启用、不触发拉取；本机由 `/project:new` 自动补装（已安装跳过），队友全新机器先装一次 `ainmm` + `project`。两边不互相依赖。
 - 机器私有值与凭据只放项目根 `project.local.yaml`（YAML `nexusops.env` 分节，gitignore）+ `project.example.yaml`（入库模板），**不进仓库、不进 tracked 文件**；本文只写占位符。
 - 不再要求 `.claude/settings.local.json`、`~/.my.cnf`、`~/.docker/config.json` 等第二个配置文件。
 
@@ -65,7 +65,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | --- | --- | --- |
 | Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、/project:new |
 | Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、/project:new |
-| Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、/project:update 对账 |
+| Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、/ainmm:update 对账 |
 | 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、ui、web、/project:new |
 | 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
 
