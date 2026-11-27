@@ -121,7 +121,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆），**素材两路汇总判定**：
 
-1. 各 PM / product-reviewer 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；
+1. 派工时要求各 PM / product-reviewer 在报告末附「学习事件候选」（五类 + 重复操作识别，逐条事实 + 出处，只报不落盘）；
 2. 你自己的 PO 第一手观察：用户对归属/优先级/边界的纠正拍板、reviewer 驳回原因（同类问题反复出现值得记）、PM 方案被舍弃的思路与理由。
 
 按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，落点路由照 skill，零新载体）；无则在输出记一行「本轮无沉淀项」（显式记录，不静默跳过）。

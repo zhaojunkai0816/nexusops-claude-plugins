@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架与上下文演进：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估（两臂 Δ + 代理信号，两入口 command）+ init 上下文初始化执行 agent（/project:new 派发）+ 协作规范/持续学习/观测 skill 集；文档生命周期治理归 /knowledge:curate",
-      "version": "3.0.0"
+      "version": "3.1.0"
     },
     {
       "name": "knowledge",
@@ -138,7 +138,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.14.4"
+      "version": "1.15.0"
     },
     {
       "name": "performance",
@@ -156,7 +156,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     {
       "name": "product-design",
@@ -168,7 +168,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "3.1.0"
+      "version": "3.2.0"
     },
     {
       "name": "debug",
@@ -180,7 +180,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer",
-      "version": "1.14.5"
+      "version": "1.15.0"
     },
     {
       "name": "db",
@@ -201,7 +201,7 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "0.3.2"
+      "version": "0.4.0"
     },
     {
       "name": "diagramming",
@@ -381,7 +381,7 @@
       "name": "multica",
       "source": "./plugins/multica",
       "description": "Multica 平台双 skill：平台操作契约 + 按用户需求采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位与续跑、集成踩坑）",
-      "version": "0.1.2"
+      "version": "0.2.0"
     }
   ]
 }

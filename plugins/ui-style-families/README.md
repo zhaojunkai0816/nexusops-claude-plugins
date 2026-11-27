@@ -12,10 +12,10 @@
 
 | 关注点                                          | 归谁                                     |
 | ----------------------------------------------- | ---------------------------------------- |
-| 品牌级风格卡（Linear/Vercel/Stripe 等 84 张）   | [ui-style-presets](../ui-style-presets/) |
-| 类别级风格族（brutalism/glassmorphism 等 7 套） | **本插件**                               |
-| 审美方向与大胆构图                              | [frontend-design](../frontend-design/)   |
-| 设计知识查询                                    | [ui-ux-pro-max](../ui-ux-pro-max/)       |
+| 品牌级风格卡（Linear/Vercel/Stripe 等 84 张）   | `ui-style-presets` |
+| 类别级风格族（brutalism/glassmorphism 等 7 套） | **本插件**         |
+| 审美方向与大胆构图                              | `frontend-design`  |
+| 设计知识查询                                    | `ui-ux-pro-max`    |
 | 设计规格 / 状态 / 评审                          | `ui` 插件 UI 链                        |
 
 ## DESIGN.md 辨析

@@ -83,21 +83,17 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 根 README 插件列表 / marketplace 与 plugin.json description：一句话说明（是什么 → 管什么 → 分工边界，≤150 字）；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表；明细沉插件 README，表格只放不腐烂事实。
 
+- 插件 README 只描述本插件，不链接其他插件文件；跨插件分工一句话，索引在仓库根 README / marketplace。
+
 ## 十八、插件内容只放执行事实，不放讨论（P0）
 
 无「暂缓 / 待定 / 待实测 / 预研 / EOL 讨论」等不确定表述；暂不升级只写当前 pin、不加注释；讨论与迁移路线落 `docs/topics/`，插件与 docs 不互相引用。
 
 ## 十九、skill description 短、第三人称、正向触发在前（P0）
 
-官方三层约束：
+官方三层约束：单条 `description` 1–1024 字符（agentskills.io 硬限）；Claude Code 中 `description` + `when_to_use` 合计 1,536 字符截断；列表默认只用上下文窗口的 1%，超出从最少调用的 skill 删描述。
 
-- 单条：`description` 1–1024 字符（agentskills.io 硬限）。
-- 显示：Claude Code 中 `description` + `when_to_use` 合计 1,536 字符截断。
-- 总量：列表默认只用上下文窗口的 1%，超出时从最少调用的 skill 开始删描述。
-
-写法：第三人称（「本 skill 用于…当用户要…」），关键用例/正向触发在前，一两句概括能力。**只写触发，不写工作流总结**——agent 会照 description 直接执行、跳过正文，skill 等于没装。不堆几十个触发词与长「不要用于」清单，详细边界放 `when_to_use` 或正文。
-
-**不设固定字符 KPI**，按「关键用例前置、无工作流总结、无长负向清单」判断；存量按新写/大改顺手收。完整判例见 pitfalls 十九。
+写法：第三人称（「本 skill 用于…当用户要…」），关键用例/正向触发在前，一两句概括能力。**只写触发，不写工作流总结**——agent 会照 description 直接执行、跳过正文，skill 等于没装。不堆几十个触发词与长「不要用于」清单，详细边界放 `when_to_use` 或正文。**不设固定字符 KPI**，按「关键用例前置、无工作流总结、无长负向清单」判断；存量按新写/大改顺手收。完整判例见 pitfalls 十九。
 
 ## 二十、正文可读性与结构化（P0）
 
@@ -105,8 +101,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - **标题**：H1 每篇一个；层级不跳级；写名词短语（目标 ≤20 字、机器上限 50），不写句子、不带句号、不把正文塞标题。
 - **列举 ≥2 项用列表**（步骤/优先级用有序列表）；条件分叉用缩进子项，禁嵌套全角括号；列表层级 ≤3。
 - **小节体量**：单个小节直属块 >20 拆子节；叶子小节 >150 行拆文件。子标题下的块不计入父节——容器节有子节不算超标。
-- 表格只做二维对照、单格 ≤1 句（同十七）；代码块标语言；站内文件用相对链接；加粗不充当标题。
-- 机检：`repo-prose-structure` / `repo-command-boundary-matrix`（ERROR）、`repo-prose-layout`（WARN）；消费项目 `docs-prose-structure` / `docs-prose-layout`（CLI ≥ 7.1.0）；完整判例见 pitfalls 二十。
+- 表格只做二维对照、单格 ≤1 句（同十七）；代码块标语言；站内文件用相对链接；加粗不充当标题。机检：`repo-prose-structure` / `repo-command-boundary-matrix`（ERROR）、`repo-prose-layout`（WARN）；消费项目 `docs-prose-structure` / `docs-prose-layout`（CLI ≥ 7.1.0）；完整判例见 pitfalls 二十。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -137,10 +132,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
 - **每会话层只放判定（P0）**：判例、why、长尾下沉 pitfalls / docs / ADR；常驻层只留红线与地图。
 - **跨域副本声明投影（P0）**：消费项目看不到本仓文件，插件 README / SKILL 只复制最小集，首行写 `投影：canonical=<相对路径>`，只改正典。
-- **条件加载按场景（P1）**：脚本、编写期等场景规则用 `paths`；提交、凭据、发版、安全保持无条件常驻。
-- **执行 skill 只写 canonical 条件句（P1）**：不复述项目 rules 条目、不描述加载过程、不写路径噪音。
-- **记忆不单独建 rule（P1）**：memory 本地不入库，AGENTS.md 三行说清放哪与团队知识分流即可。
-- **正文不写变更史日期（P1）**：日期归 git；ADR/debt 文件名 ID、外部出处、格式示例除外。
+- **其余（P1）**：条件加载按场景用 `paths`（提交/凭据/发版/安全常驻）；执行 skill 只写 canonical 条件句（不复述 rules 条目、不描述加载过程、不写路径噪音）；memory 不单独建 rule（本地不入库，AGENTS 三行说清分流向）；正文不写变更史日期（日期归 git，ADR/debt 文件名 ID、外部出处、格式示例例外）。
 
 ## 二十六、living 文档只写现状（P0）
 

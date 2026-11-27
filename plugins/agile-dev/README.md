@@ -73,8 +73,8 @@
   - 汇总：列「自主 N / 待你确认 M / 遗留 K」；**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
 ## 自交接与并行隔离
 
-- **交接**：任务中断、失败循环不过，或 guardian 上下文水位到交接阈值时写交接文件续做。机制本体（模板、校验/拉起脚本、水位硬门、压缩兜底、观测看板）在 guardian 插件——模板写法与止损见 [`plugins/guardian/references/handoff-template.md`](../guardian/references/handoff-template.md)，交接文件统一落项目 `.claude/handoff/`；`HANDOFF_*` 配置键见 guardian README 配置表。
-- **交接保留原话**：交接正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写；模板见 [`plugins/guardian/references/handoff-template.md`](../guardian/references/handoff-template.md)。
+- **交接**：任务中断、失败循环不过，或 guardian 上下文水位到交接阈值时写交接文件续做。机制本体（模板、校验/拉起脚本、水位硬门、压缩兜底、观测看板）在 guardian 插件——模板写法与止损见 guardian README 的交接模板节，交接文件统一落项目 `.claude/handoff/`；`HANDOFF_*` 配置键见 guardian README 配置表。
+- **交接保留原话**：交接正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写；模板见 guardian 插件的交接模板。
 - **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线提交起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge；链路内零 push（同一仓库的 worktree 共享对象库，本地直合），交付最终 push 由用户决定（纪律见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)）。
   - **完工自审门（并行单元）**：developer 先自审再报——重读任务与 spec/测试设计节，逐条把需求/AC 追溯到实现与验证证据，报告固定含「完工自审」节；缺节或与明细矛盾退回重报，自审节在才 merge。
   - **冲突喂回**：merge 冲突归该单元 developer 解决——原 worktree 重放到基线形状（结构以基线为准），重跑受影响集 Gate 再 merge；共享契约文件冲突、敏感路径冲突、2 轮未解才上抛用户。
@@ -82,14 +82,14 @@
 
 ## 收尾沉淀与工具访问
 
-- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——各角色 agent 报告的「学习事件候选」固定末节 + 主会话一手观察。
-  - agent 层接线：agent 只报事实候选不落盘——事件类型 + 一句事实 + 出处，缺该节退回重报；单点直调 `@agile-dev:<role>` 时报告同样带该节，调用方按 skill 判定落盘。
+- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `ainmm:ainmm-self-improving` 判定与落点路由，素材两路汇总——派工时要求各角色附的「学习事件候选」+ 主会话一手观察。
+  - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在任务书要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
   - 项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/project:new`、不阻塞。
-- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
-  - 审查型（architect / product-spec-reviewer / code-reviewer / docs-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
+  - 审查型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
   - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
@@ -121,7 +121,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [vue-developer](agents/vue-developer.md) | 前端开发工程师（Vue） | `@agile-dev:vue-developer` | Vue 3 组合式 API 组件/页面/交互 + 状态管理（Pinia）+ 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
-| [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
+| [spec-compliance-reviewer](agents/spec-compliance-reviewer.md) | 需求合规审查员 | `@agile-dev:spec-compliance-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 编码层性能纪律核对（性能敏感 diff 必须留下结论；量化验证归性能专项）。两段式评审第二段（工程质量） |
 | [docs-reviewer](agents/docs-reviewer.md) | 文档与知识库审查员 | `@agile-dev:docs-reviewer` | 独立会话只读审查 `docs/` 知识文档：准入与归位、断言可核（`file:line`）、保鲜元数据、索引与格式、深度契约、交付沉淀对账。交付收尾 `docs/` 有改动时派，block 项必改。`disallowedTools` 禁 Edit/Write。 |
 | [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 TEST-DESIGN.md 与 AC 样例，后置对照设计核验 + Gate4/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
@@ -180,10 +180,10 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
   - 编码层「怎么写才快」归各栈性能 coding skill，架构扩容归 architect。
 - **性能测试（专项）**：压测 / 负载 / 基线验证由性能专项按发布 / 里程碑 / 热路径变更节奏执行（定位用 `/performance:analyze`，量化验证用 `/performance:test`）；交付侧在 spec 留依据、在交付说明列「待专项验证」项。
 - **技术债允许欠、不允许无账**：architect 在 spec 出「技术债与临时实现」节，developer 现场留 `debt-<域>-<3位序号>` 标记并在报告列出条目，code-reviewer 核对标记 ↔ 项目 `docs/debt/` 详情文件 + 索引行一对一（详情固定小节齐全），director 过门前核账；无账临时实现按隐藏债返工，补登后才过门。
-- **两段式评审**：product-spec-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
+- **两段式评审**：spec-compliance-reviewer 审合规（漏做/多做/走样，实现是否恰好等于 spec）先行，code-reviewer 审工程质量（安全/性能/架构/测试质量）随后——合规没过质量评审白做；评审发现问题喂回同一个 developer 修后原审查者重审。
 - **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / TASKS.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。
   - 主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案；核心链路产结果锚点：产物与消费方 | 证据类型 | 可破坏点）。
-  - 测试设计（qa-designer 按 `autotest:test-design` 产 TEST-DESIGN.md 并映射结果锚点；命中 Gate6 触发条件时同批产 ac-examples.json，有锚点时含结果变异样例）→ java/react（实现）→ product-spec-reviewer（合规门）→ code-reviewer（质量门）。
+  - 测试设计（qa-designer 按 `autotest:test-design` 产 TEST-DESIGN.md 并映射结果锚点；命中 Gate6 触发条件时同批产 ac-examples.json，有锚点时含结果变异样例）→ java/react（实现）→ spec-compliance-reviewer（合规门）→ code-reviewer（质量门）。
   - devops-engineer（部署/健康）→ qa-designer（验收：对照设计 + Gate4；触发时跑 Gate6 样例值变异与结果变异，分报变异覆盖率与变异检出率；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试接 auto-tester 补测棒）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
   - 敏感路径八类单元在各门 PASS 后追加二次确认自审。
 

@@ -1,6 +1,6 @@
 ---
 name: angle-reviewer
-description: 单角度只读代码审查员。当用户要从某个角度专项审查（正确性 / 安全 / 性能 / 架构兼容 / 可维护性 / 测试）或被 /code-review:review 派发时使用。不要用于：多角度编排（/code-review:review）、spec 合规（agile-dev:product-spec-reviewer）、写修复代码。
+description: 单角度只读代码审查员。当用户要从某个角度专项审查（正确性 / 安全 / 性能 / 架构兼容 / 可维护性 / 测试）或被 /code-review:review 派发时使用。不要用于：多角度编排（/code-review:review）、spec 合规（agile-dev:spec-compliance-reviewer）、写修复代码。
 tools: Skill, Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit

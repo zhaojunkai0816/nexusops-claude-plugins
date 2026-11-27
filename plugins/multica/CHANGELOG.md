@@ -2,10 +2,19 @@
 
 `multica` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
-## 未发布
+## 0.2.0 - 2026-11-28
+
+### 修复
+- 上下文窗口内置模型映射，默认按 1M 推断
+
+### 变更
+- feat(agile-dev,refactor,security,rules)!: 编排协议收口到 skill、学习事件末节去重；审查员更名 spec-compliance-reviewer
+
+## 0.1.2 - 2026-11-23
 
 ### 新增
 - 全量插件补全 CHANGELOG 并接线发版维护
+- 会话自交接归位与硬门强化
 
 ## 0.1.1 - 2026-11-20
 

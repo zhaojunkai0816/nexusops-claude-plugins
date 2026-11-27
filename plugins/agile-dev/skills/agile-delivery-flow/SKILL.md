@@ -1,6 +1,6 @@
 ---
 name: agile-delivery-flow
-description: 交付流执行纪律全集：交付工作空间与状态文件、大批量拆分与并行波次、受影响测试作用域、长任务上下文预算、敏感单元二次确认自审。当要发起或续接一次交付（需求到落码验收）、判断状态文件与证据落点、拆大批量单元、决定测试跑哪些、控制长任务上下文、或处理敏感路径单元时使用。不要用于：各栈编码方法论（java/react/python/go/vue 等 skill）、需求设计与产品流程、测试设计（autotest:test-design）。
+description: 交付流执行纪律全集：交付工作空间与状态文件、大批量拆分与并行波次、受影响测试作用域、长任务上下文预算、敏感单元二次确认自审、收尾学习事件要求。当要发起或续接一次交付（需求到落码验收）、判断状态文件与证据落点、拆大批量单元、决定测试跑哪些、控制长任务上下文、或处理敏感路径单元时使用。不要用于：各栈编码方法论（java/react/python/go/vue 等 skill）、需求设计与产品流程、测试设计（autotest:test-design）。
 user-invocable: false
 ---
 
@@ -17,6 +17,7 @@ user-invocable: false
 | 编码 / 测试 | 受影响测试作用域 | 跑 Gate3/Gate4/Gate6 或返工收敛时读 [references/affected-test-scope.md](references/affected-test-scope.md) |
 | 全程 | 上下文预算 | 长任务、大范围探索、上下文过半时读 [references/context-budget.md](references/context-budget.md) |
 | 过门 | 敏感单元二次确认自审 | 单元命中敏感路径八类时读 [references/self-audit-gate.md](references/self-audit-gate.md) |
+| 收尾 | 学习事件候选 | 派工时要求角色附候选，见本文第八节 |
 
 ## 一、交付工作空间（状态在文件，不靠会话记忆）
 
@@ -93,3 +94,8 @@ user-invocable: false
 4. 长任务、大范围探索、上下文过半 → 按 context-budget 收敛。
 5. 单元命中敏感路径八类 → 按 self-audit-gate 追加确认。
 6. 未加载细则时按本 skill 的阈值执行；阈值不足以判定再读对应 reference，不凭记忆。
+
+## 八、收尾学习事件（调用方要求时）
+
+- 派工时要求角色在报告末附学习事件候选：五类（correction / refuted / verified / insufficient / outdated）+ 重复操作识别，逐条给 事件类型 + 一句事实 + 出处；只报不落盘，判据与落点路由归 `ainmm:ainmm-self-improving`。
+- 角色不内置固定末节，未要求不写；主会话把各角色候选与自己的第一手观察合并判定，无命中显式记「本轮无沉淀项」。

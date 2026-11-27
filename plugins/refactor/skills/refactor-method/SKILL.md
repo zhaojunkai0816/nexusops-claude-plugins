@@ -95,6 +95,11 @@ allowed-tools: Read, Grep, Glob
 - 一个提交一个意图，禁夹带无关格式化/重命名/半成品。
 - proven 单元的提交哈希记录进 UNITS.md；哈希之后该单元文件再有新提交 = 状态漂移，判定作废强制重验。
 
+## 收尾学习事件（调用方要求时）
+
+- 派工时要求角色在报告末附学习事件候选：五类（correction / refuted / verified / insufficient / outdated）+ 重复操作识别，逐条给 事件类型 + 一句事实 + 出处；只报不落盘，判据与落点路由归 `ainmm:ainmm-self-improving`。
+- 角色不内置固定末节，未要求不写。
+
 ## 产物载体三问判据
 
 任何信息要落盘前过三问：

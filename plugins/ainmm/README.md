@@ -137,9 +137,9 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 ## 知识库与观测参考
 
-知识库方法论（结构 / 内容写法 / 保鲜审计 / 技术债 / 检索）与 `/knowledge:organize` 入口归 knowledge 插件，见 [plugins/knowledge/README.md](../knowledge/README.md)。本插件在 update / 结构重组里按需引用 `knowledge:knowledge-layout` / `knowledge:knowledge-writing` / `knowledge:knowledge-audit` / `knowledge:knowledge-debt`。
+知识库方法论（结构 / 内容写法 / 保鲜审计 / 技术债 / 检索）与 `/knowledge:organize` 入口归 knowledge 插件。本插件在 update / 结构重组里按需引用 `knowledge:knowledge-layout` / `knowledge:knowledge-writing` / `knowledge:knowledge-audit` / `knowledge:knowledge-debt`。
 
-版本管理（SemVer / 提交规范 / CHANGELOG / Gate0 版本门禁）属项目工程纪律，归 project 插件，见 [plugins/project/README.md](../project/README.md)；本插件在 update / 结构重组里按需加载 `project:version-management`，不在本插件维护。
+版本管理（SemVer / 提交规范 / CHANGELOG / Gate0 版本门禁）属项目工程纪律，归 project 插件；本插件在 update / 结构重组里按需加载 `project:version-management`，不在本插件维护。
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）。
 

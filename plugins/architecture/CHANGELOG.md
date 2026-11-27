@@ -2,6 +2,15 @@
 
 `architecture` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 0.4.0 - 2026-11-28
+
+### 新增
+- 全量插件补全 CHANGELOG 并接线发版维护
+
+### 变更
+- feat(plugins)!: 知识库拆为 knowledge 独立插件，补测入口归位 autotest
+- feat(agile-dev,refactor,security,rules)!: 编排协议收口到 skill、学习事件末节去重；审查员更名 spec-compliance-reviewer
+
 ## 0.3.2 - 2026-11-18
 
 ### 新增

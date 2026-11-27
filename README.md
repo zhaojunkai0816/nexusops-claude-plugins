@@ -62,12 +62,12 @@ NexusOps 团队的 Claude Code 插件 marketplace（44 个插件）。参考阿�
 
 四条交付入口：
 
-- `/agile-dev:director <任务>` — 智能调度总入口（含技术链）：判任务性质选派角色、编排完整交付链——需规补审 → architect 技术方案 → 分批编码 → 两段式评审门（product-spec-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量，重审 3 轮收敛）→ 部署/健康 → 测试覆盖（明说补测试时 auto-tester 一体补测：设计+落码+自验）→ 收尾（现场清理 + 知识沉淀判断）；大批量任务必须拆细粒度单元、按优先级逐单元过门、过门即最小提交；单点任务触敏感面/跨模块/改公共契约升格全链门控（纯基建/配置类仅 code-reviewer 单段自检）。
+- `/agile-dev:director <任务>` — 智能调度总入口（含技术链）：判任务性质选派角色、编排完整交付链——需规补审 → architect 技术方案 → 分批编码 → 两段式评审门（spec-compliance-reviewer spec 合规：漏做/多做/走样 → code-reviewer 工程质量，重审 3 轮收敛）→ 部署/健康 → 测试覆盖（明说补测试时 auto-tester 一体补测：设计+落码+自验）→ 收尾（现场清理 + 知识沉淀判断）；大批量任务必须拆细粒度单元、按优先级逐单元过门、过门即最小提交；单点任务触敏感面/跨模块/改公共契约升格全链门控（纯基建/配置类仅 code-reviewer 单段自检）。
 - `/agile-dev:design <需求>` — 主会话当 PO：product-manager 分头脑暴需求方案 → 汇总定稿 → product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规（epic-feature-story 三层）落项目文档库。
 - `/agile-dev:ui <页面/组件/流程>` — 主会话当设计负责人：先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document）→ 读项目设计系统与页面现状 → uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）→ 重设计时用 impeccable critique/audit 取证 → 有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码。
 - `/agile-dev:quick <任务>` — 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行（架构只出轻量方案不产 spec，逐批 Gate1-3，收尾一次 code-reviewer 独立审查后最小提交）；改动约 ≤10 文件/单栈/无新契约时用，超界转 director。
 
-- 通用与产品角色：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）。
+- 通用与产品角色：general-agent（兜底执行者）/ product-manager / product-reviewer / spec-compliance-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）。
 - 工程与交付角色：architect / java-developer / python-developer / go-developer / react-developer / vue-developer / security-developer / code-reviewer / docs-reviewer / qa-designer / auto-tester / devops-engineer。
 
 单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。安全侧 verifier/auditor/pentester 在 security 插件（`@security:verifier` / `@security:auditor` / `@security:pentester`）。

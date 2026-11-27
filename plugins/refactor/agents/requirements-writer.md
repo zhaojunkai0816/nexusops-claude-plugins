@@ -51,7 +51,3 @@ memory: project
 **返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号，处置结论翻成结果语言（保留现状 / 修成增量 story / 待裁决）。
 
 需规 markdown（epic `_index.md` + story 集，按 feature 分组；含 delta story 时分组标注）+ 追溯表 + 疑似缺陷清单（每条：现象/卡片号/建议处置）+ 待确认点。文件路径相对项目根（禁绝对路径）。末尾附规范自查（skill 出处逐条）。
-
-## 收尾学习事件候选（固定末节，缺此节不算交付）
-
-五类学习事件（correction / refuted / verified 宁缺毋滥 / insufficient / outdated）+ 重复操作识别——素材是一手经手的。命中项：类型 + 一句事实 + 出处；无命中写明「无沉淀项」。**只报不落盘**——真相源 `ainmm:ainmm-self-improving`，主会话收尾统一判定落盘。

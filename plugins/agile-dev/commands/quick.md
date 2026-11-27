@@ -10,7 +10,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 不跑产品链
 
-不调度 product-manager / product-reviewer，不产需规，不跑 product-spec-reviewer 合规门（无 spec 可对照）。
+不调度 product-manager / product-reviewer，不产需规，不跑 spec-compliance-reviewer 合规门（无 spec 可对照）。
 
 ## 交付流纪律
 

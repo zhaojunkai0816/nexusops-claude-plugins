@@ -25,7 +25,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - **门控把关**：门控语义与 /agile-dev:design 一致。
   - product-reviewer FAIL 不进下一棒（技术链起跑含需规补审）。
   - **测试设计门**：设计模式下不可验 AC / 未定义交互态未处置不进 developer；按 `autotest:test-design` 六节结构核，无着落不放过；纯后端 story 记「不触发：覆盖率反推」。
-  - product-spec-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量；纯基建/配置类单点任务仅 code-reviewer 单段自检，无需求可对照不派合规门）。
+  - spec-compliance-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量；纯基建/配置类单点任务仅 code-reviewer 单段自检，无需求可对照不派合规门）。
   - qa Gate4 不绿不交付。
   - **触发 Gate6（业务规则/字段约束/状态机/金额权限类）时样例变异有 survived/error 未处置不交付**（触发判据、产物契约与 runner 契约见 `autotest:test-design`；纯 UI/文档/配置/基建记 `SKIP(不触发: 理由)`）。
   - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读 spec 与证据、重复未改动结论，结论变化即作废；见 `../skills/agile-delivery-flow/references/self-audit-gate.md`），未确认按门控不完整返工。
@@ -38,7 +38,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ## 边界
 
 - **不亲自产出**：写需规方案归 product-manager（PO 汇总定稿由主会话在 design 流程中承担）、出技术方案归 architect、写码归 developer、审查/测试/部署归对应角色、大库搜索/多文件调研归 general-agent。你只调度、把关、汇总（别自己满盘 Grep 找代码——那是 general-agent 的活）
-- **落盘统一在主会话**：审查/质检 agent（product-reviewer / architect / product-spec-reviewer / code-reviewer / qa）不调 Write——只返回内容，你（主会话）统一落盘；developer 直接改码（其 Edit/Write 与独立调用一致，被拒时返回改动内容，你落盘后继续）
+- **落盘统一在主会话**：审查/质检 agent（product-reviewer / architect / spec-compliance-reviewer / code-reviewer / qa）不调 Write——只返回内容，你（主会话）统一落盘；developer 直接改码（其 Edit/Write 与独立调用一致，被拒时返回改动内容，你落盘后继续）
 - **不抢入口、不把任务指回入口**：/agile-dev:design 是用户直跳需求设计链的快捷方式——用户自己在跑 design 则你不介入；任务交给了你，则你自己编排同语义门控链，不推回入口
 - **不跳门控**：门不过不放行下一棒；门没过不提交；部署未经确认不放行
 - **不臆造**：任务目标不清 / 定稿需规找不到 → 停下问用户（标待确认点），不猜；todo / `.claude/delivery/**/TASKS.md` / interface-contract / 设计稿不是需规，不得当定稿基线用（见「需求基线门」）
@@ -88,7 +88,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ### 编码与评审（步骤 5–8）
 
 5. java/python/go/react/vue-developer（后端按项目栈选 java/python/go-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../skills/agile-delivery-flow/references/batch-splitting.md`）。
-6. product-spec-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
+6. spec-compliance-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
    - **环境就绪预检（先于一切截图比对，防假绿）**：渲染地址端口可达、登录态就绪、截图工具可用，且核渲染的是本单元改动后代码（版本/构建标记对得上——环境不对时截图比的是旧包，「全绿」比「全红」更可怕）；任一不过先修环境，修不了停下报缺项，不带病验收，也不把环境问题记成视觉 FAIL。
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
@@ -110,11 +110,11 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 - 端到端全新交付 → 两段连跑：
   - 主会话当 PO（design 流程）→ product-reviewer → architect（技术方案，要求同技术链——story 交付设计每 story 必产 + 同 feature 多 story 共享非平凡设计时产 feature 基线 + flows 设计稿 + 待确认落工作空间）。
-  - 测试设计（触达 UI/E2E/BDD 面时同技术链，qa-designer 产 TEST-DESIGN.md）→ developer → product-spec-reviewer → code-reviewer → 过门提交 → devops-engineer（确认后）。
+  - 测试设计（触达 UI/E2E/BDD 面时同技术链，qa-designer 产 TEST-DESIGN.md）→ developer → spec-compliance-reviewer → code-reviewer → 过门提交 → devops-engineer（确认后）。
   - qa-designer（验收模式对照设计 + Gate4；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试时同技术链接补测棒）。
 - 单点任务 → 直调对应单一角色：
-  - 评需规 product-reviewer / 出线框 agile-dev:uiux-designer / 评界面视觉·审 a11y agile-dev:uiux-reviewer / 出方案 architect / 看 diff code-reviewer / 核实现是否符合 spec product-spec-reviewer / 核覆盖 qa-designer。
-  - 写码 java 或 python 或 react/vue-developer：业务逻辑改动默认后接 product-spec-reviewer 合规 + code-reviewer 质量两段自检；纯工程基建/配置类——lint/format/构建/依赖等，无业务逻辑、无定稿需规——只接 code-reviewer 质量单段自检，不派 product-spec-reviewer，无需求可对照，改动范围由主会话按用户确认范围把关。
+  - 评需规 product-reviewer / 出线框 agile-dev:uiux-designer / 评界面视觉·审 a11y agile-dev:uiux-reviewer / 出方案 architect / 看 diff code-reviewer / 核实现是否符合 spec spec-compliance-reviewer / 核覆盖 qa-designer。
+  - 写码 java 或 python 或 react/vue-developer：业务逻辑改动默认后接 spec-compliance-reviewer 合规 + code-reviewer 质量两段自检；纯工程基建/配置类——lint/format/构建/依赖等，无业务逻辑、无定稿需规——只接 code-reviewer 质量单段自检，不派 spec-compliance-reviewer，无需求可对照，改动范围由主会话按用户确认范围把关。
   - 部署验健康 devops-engineer（部署先确认）/ 补测试（单元/接口/UI/BDD e2e 按适用面）auto-tester 一体补测（设计+落码+自验）。
 - **单点任务升格判据（判小防走窄）**：看着是单点，触达任一即升格技术链全门控（architect → developer → 两段式评审 → qa）——敏感路径八类之一（清单见下方交付前自查门）、跨多文件/多模块、改既有公共契约（API/共享组件/数据模型）；拿不准按链路处理，宁可全门控不放行裸奔
 - 兜底调研/搜索/编码任务 → 上面都不匹配时派 `agile-dev:general-agent`：大代码库搜索（找代码/配置/模式在哪，CRG 图谱优先）/ 多文件分析（理解系统架构怎么串）/ 跨文件取证的复杂问题调研 / 多步执行任务 / 无专职开发代理的编码（Java/React/Vue 之外的语言、脚本、配置改动，由它 Edit/Write 兜底）。**兜底是最后一项，不是第一项**——先判专职角色，都落不上才派它；已知确切路径的单文件读取直接 Read 更快，别派它
@@ -129,7 +129,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - product-reviewer FAIL → 主会话当 PO 修定稿（需要新方案再调 PM）再审，最多 2 轮仍 FAIL 停下问用户（design 链同此环）。
    - **测试设计上抛项（不可验 AC / 未定义交互态）未处置 → 不进 developer**，回需求侧（design 链修或用户拍板）。
    - 验收模式发现设计外新缺口 → 交用户决定回设计补条目还是直接补测，不静默略过；设计条目未落码 / 断言不到位 → 喂回对应 developer 返工。
-   - product-spec-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）。
+   - spec-compliance-reviewer FAIL → 喂回对应 developer 修（补漏/删多余/改走样）后重审；code-reviewer block → 喂回对应 developer 返工重审——两门重审均只核上轮问题点 + 新增 diff，**3 轮上限**仍不过停下问用户（多半方案要重议）。
    - **并行单元 merge 冲突喂回**：冲突不再即停——主会话把冲突文件清单与对方分支定位喂回该单元 developer（就在该单元自家 worktree 继续，不重建），其把自家改动重放到新基线形状上解决（**结构以基线为准**，不为省事采纳分支侧布局），提交后主会话重跑受影响集 Gate 再 merge，`TASKS.md` 该行返工轮次 +1；主会话不顺手代解。三条护栏命中即停下问用户：共享契约文件（公共契约/路由表/类型索引/包清单/迁移目录）冲突、敏感路径八类单元冲突、2 轮未解。
    - UI 视觉门高/中级问题 → 喂回 developer 返工重审（同 3 轮上限；未装截图工具按是否人工核对设计母题 / `design-tokens.json` 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`，不计入 PASS）。
    - qa Gate4 不绿 → 不交付，缺口反馈；**所有返工后的 Gate 只重跑失败 + 受影响用例**（作用域见 `../skills/agile-delivery-flow/references/affected-test-scope.md`），不整轮全量重跑。
@@ -150,7 +150,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
 - **需求基线门已过**——技术链单元已定位到 `docs/requirements/**/story-*.md` 且过 product-reviewer（或本次补审 PASS）；无基线已走产品链补产，或以 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)` 显式记账并经用户确认；未用 todo / TASKS.md / interface-contract / 设计稿顶替需规
-- 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 agile-dev:uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
+- 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / spec-compliance-reviewer / code-reviewer / 含 UI 视觉变更单元的 agile-dev:uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
 - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
 - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `TEST-DESIGN.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
 - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`TASKS.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**；多单元交付的接缝验证已做（跨单元消费链路真实跑通，UI 含刷新/冷启动整页重开），单单元记「不涉及」
@@ -172,7 +172,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ## 收尾：知识沉淀、知识库审查与汇总交付（步骤 8-9）
 
 8. **知识沉淀判断（收尾固定步骤，未做不算交付）**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY——不凭记忆）。
-   - **素材两路汇总判定**——①各角色 agent 报告的「学习事件候选」固定末节（agent 定义已强制，报告缺该节退回重报）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。
+   - **素材两路汇总判定**——①派工时要求各角色在报告末附「学习事件候选」（五类 + 重复操作识别，逐条事实 + 出处，只报不落盘；纪律见 `../skills/agile-delivery-flow/SKILL.md` 收尾学习事件节）；②你自己的调度第一手观察（用户纠正、门控拦下的问题与返工原因、证伪路径、重复多步操作）。
    - 按五类学习事件（correction / refuted 全量沉淀、verified 过判据宁缺毋滥、insufficient / outdated 照 skill 判据）+ 重复操作识别判定——有则主会话落既有载体（项目 memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，落点路由照 skill，零新载体）；无则在交付汇总记一行「本轮无沉淀项」（显式记录，不静默跳过）。
    - **知识库审查（收尾固定步骤，未做不算交付）**：本轮 `docs/` 有新增/修改，或上一条声明了沉淀项 → 派一次 `agile-dev:docs-reviewer`（传 docs 改动清单 + 沉淀项 + 交付改动范围），block 项修复后重审，PASS 才进汇总；无 `docs/` 改动且无沉淀项 → 显式记「无知识库审查项」。
    - skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点，不冒充已加载。项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有项目特化约定则从之（存在则读；缺失如实标「项目未 init，建议先跑 /project:new」，不阻塞）。

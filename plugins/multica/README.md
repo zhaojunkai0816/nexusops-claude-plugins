@@ -42,7 +42,7 @@ multica 自身无 hook；上下文水位依赖项目级启用 `guardian`（hook 
 
 ## 上下文水位（必须）
 
-接入设计必须包含上下文水位策略；本插件依赖 [`guardian`](../guardian/) 的 context hook 落地：
+接入设计必须包含上下文水位策略；本插件依赖 `guardian` 插件的 context hook 落地：
 
 - 项目级安装并启用 `guardian`，登记项目 `.claude/settings.json` 的 `enabledPlugins`。
 - issue run 的 worktree 加载项目设置，Stop 时按 transcript usage 估算水位。
