@@ -1,6 +1,6 @@
 # nexusops-plugins
 
-NexusOps 团队的 Claude Code 插件 marketplace（43 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/ui/quick 编排交付）。
+NexusOps 团队的 Claude Code 插件 marketplace（44 个插件）。参考阿里端到端交付 2.0 体系：基础设施 + 原子能力插件（独立可调）+ 第三方 skill 收录（vendor 单一维护源）+ agile-dev 交付编排（director/design/ui/quick 编排交付）。
 
 **怎么读这份文档**：
 
@@ -32,7 +32,8 @@ NexusOps 团队的 Claude Code 插件 marketplace（43 个插件）。参考阿�
 | [react](plugins/react/)                   | skill + lint hook       | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状                                                                                                                         |
 | [vue](plugins/vue/)                       | skill + lint hook       | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库                                                                                                 |
 | [web](plugins/web/)                       | skill                   | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance |
-| [autotest](plugins/autotest/)             | command + skill + lint hook + mod | 自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门。工具链强制 uv + ruff + pytest；前端组件/单测归 web |
+| [autotest](plugins/autotest/)             | command + skill + lint hook + mod | 自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web |
+| [code-quality](plugins/code-quality/)     | skill                   | 代码质量度量硬门：CRAP 风险分 / 变异测试 / 结构重复检测（crapper/mutator/dryer 外置 CLI，三库必需）+ `.metrics/` 快照与 metrics gate 调用；diff 审查方法归 code-review，补测闭环归 autotest |
 | [jacoco](plugins/jacoco/)                 | skill                   | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件                                                                                                                                                 |
 | [devops](plugins/devops/)                 | skill                   | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载                                                                                                                    |
 | [db](plugins/db/)                         | skill                   | 数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行                                                                                        |
@@ -47,7 +48,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（43 个插件）。参考阿�
 | [debug](plugins/debug/)                   | skill                   | 调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method                                                                                                                               |
 | [incident](plugins/incident/)             | skill                   | 事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method                                                                                                                                            |
 | [security](plugins/security/)             | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer                   |
-| [ui](plugins/ui/)                         | agent + skill           | UI 设计能力：UI/交互设计与独立评审角色 + 设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查。编排入口在 agile-dev:ui，本插件只提供能力 |
+| [ui](plugins/ui/)                         | skill                   | UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色（`uiux-designer` / `uiux-reviewer`）与编排门控在 agile-dev，本插件只提供能力与方法论 |
 | [product-design](plugins/product-design/) | skill                   | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载                                                                                                                                           |
 | [project](plugins/project/)               | command + skill         | 项目骨架标准与版本管理：/project:new 按预设落骨架（栈/版本基线/必配依赖/注释门/镜像），/project:update 对账补齐；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件 |
 | [skills](plugins/skills/)                 | skill                   | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator                         |
@@ -57,7 +58,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（43 个插件）。参考阿�
 
 ### 敏捷交付入口 + 角色 agent 集
 
-**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：16 角色 agent（`@agile-dev:<role>` 独立可调；UI 设计与评审角色归 `ui:uiux-designer` / `ui:uiux-reviewer`）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
+**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：18 角色 agent（`@agile-dev:<role>` 独立可调，含 UI 设计与评审角色）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
 
 四条交付入口：
 
@@ -107,12 +108,12 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 
 | 仓库                                                                    | 干什么                                                               | 接线                                                                      |
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [unclebob/crapper](https://github.com/unclebob/crapper)（BSD-0-Clause） | CRAP 风险分 = CC² × (1−覆盖率)³ + CC，六语言，写 `.metrics/crap.edn` | `autotest:quality-metrics`——硬门 CRAP < 10 + 补测排队风险权重             |
-| [unclebob/mutator](https://github.com/unclebob/mutator)（BSD-0-Clause） | 变异测试，幸存变异体 = 断言薄弱（运行时依赖兄弟 crapper）            | `autotest:quality-metrics`——硬门 `--mutation` 幸存 0 + tdd 变异检查工具化 |
-| [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause）     | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn`                  | `autotest:quality-metrics`——硬门重复 < 0.8 + 审查对照                     |
+| [unclebob/crapper](https://github.com/unclebob/crapper)（BSD-0-Clause） | CRAP 风险分 = CC² × (1−覆盖率)³ + CC，六语言，写 `.metrics/crap.edn` | `code-quality:quality-metrics`——硬门 CRAP < 10 + 补测排队风险权重             |
+| [unclebob/mutator](https://github.com/unclebob/mutator)（BSD-0-Clause） | 变异测试，幸存变异体 = 断言薄弱（运行时依赖兄弟 crapper）            | `code-quality:quality-metrics`——硬门 `--mutation` 幸存 0 + tdd 变异检查工具化 |
+| [unclebob/dryer](https://github.com/unclebob/dryer)（BSD-0-Clause）     | 结构重复检测（Jaccard 指纹），写 `.metrics/dry.edn`                  | `code-quality:quality-metrics`——硬门重复 < 0.8 + 审查对照                     |
 | [unclebob/uml-viewer](https://github.com/unclebob/uml-viewer)           | 动态 UML 可视化（CRAP/变异分着色，需 Clojure CLI + Java 21+）        | 暂不接入（与 CRG 职能重叠；仓库暂无 LICENSE 文件，仅致谢）                |
 
-安装布局真相源：`autotest:quality-metrics` 第一节。
+安装布局真相源：`code-quality:quality-metrics` 第一节。
 
 - `nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
 - `project:project-scaffold` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。

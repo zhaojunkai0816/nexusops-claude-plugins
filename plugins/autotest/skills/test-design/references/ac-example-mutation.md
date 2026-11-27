@@ -17,7 +17,7 @@
 - 变异后测试仍绿 → 测试没消费样例、没读原产物，或断言太弱（survived）；
 - runner 起不来/超时 → 基础设施错误（error），不是通过。
 
-它**不替代**集成/E2E 验证与性能验证，也不是源码变异；源码质量度量仍归 `autotest:quality-metrics`。
+它**不替代**集成/E2E 验证与性能验证，也不是源码变异；源码质量度量仍归 `code-quality:quality-metrics`。
 
 ## 1. 触发判据
 
@@ -167,6 +167,6 @@ nexusops-rules autotest ac-mutation \
 
 - 不引入 Gherkin/IR 依赖；样例就是结构化 JSON，测试侧自行参数化。
 - 不替代静态 AC 机检（`autotest ac` / `autotest scenario`）；两者同时保留。
-- 不改源码质量度量链路（`autotest:quality-metrics` 的 CRAP/变异/DRY 硬门照旧）。
+- 不改源码质量度量链路（`code-quality:quality-metrics` 的 CRAP/变异/DRY 硬门照旧）。
 - 不把 `survived` 直接当缺陷：先定性是断言弱、测试没消费样例、没读原产物，还是等价变异；前者返工，后者留证据豁免。
 - 结果变异不是源码变异：它只破坏测试可观察的产物/消费边界，不修改生产代码；源码逻辑覆盖仍归 mutator。

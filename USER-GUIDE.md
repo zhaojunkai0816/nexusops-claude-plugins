@@ -188,7 +188,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ### 2.3 为什么不建议全装
 
-每个启用插件的 skill 名称和描述都会常驻上下文（每轮对话都在）。本市场 43 个插件、几十个 skill，全开不是零成本。
+每个启用插件的 skill 名称和描述都会常驻上下文（每轮对话都在）。本市场 44 个插件、几十个 skill，全开不是零成本。
 
 - 先按项目栈启用，无关的栈不装。
 - 想量化：`claude plugin details <plugin>` 看 always-on token 估算。
@@ -264,7 +264,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 采集覆盖率 → 找缺口 → 按测试分层设计场景 → 落测试代码 → 跑门禁。适合「覆盖率不够 / 关键路径没测 / 接口边界没覆盖」。
 
-`autotest` 插件本身还带 pytest、Playwright、测试设计、质量度量的方法论 skill；写具体测试时直接描述即可。
+`autotest` 插件本身还带 pytest、Playwright、测试设计的方法论 skill；代码质量度量（CRAP/变异/重复）归 `code-quality` 插件。写具体测试时直接描述即可。
 
 ### 3.8 修 bug
 

@@ -37,7 +37,7 @@
 
 - `mutator` 幸存变异体指向具体断言薄弱点：先核是否镜像断言 / 软断言，补断言而不是补覆盖。
 - CRAP 高分且已有测试 → 重点看该函数测试是否白过。
-- 三库探测与 gate 细节见 `autotest:quality-metrics`。
+- 三库探测与 gate 细节见 `code-quality:quality-metrics`。
 
 ## 五、报法
 

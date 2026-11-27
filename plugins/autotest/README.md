@@ -37,7 +37,7 @@
 - Node 适配器调 **`nexusops-rules` CLI**（栈 `pytest`，规则实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
 - 轮次收尾复查未提交改动：B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复。
 - 安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
-- **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `autotest:quality-metrics`（L3）**。
+- **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `code-quality:quality-metrics`（L3）**。
 - 规则总表 `nexusops-rules list --stack pytest`。
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-rules CLI / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（会话内一次、不阻断；playwright 栈不启用）。
 - **测试结果摘要**：`PostToolUse(Bash)` 解析 pytest / npm·pnpm·yarn test / vitest 输出，注入一行通过/失败摘要；命令不匹配或解析不到计数时静默跳过。
@@ -135,22 +135,7 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` SKILL.md（单文件自包含，含「命令全参数」节）。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
 
-## 5. quality-metrics 质量度量工具族（外置 CLI，三库必需）
-
-Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust / Python / Clojure）使用方法论，既是质量硬门的执行依据，也给补测排队与审查供度量信号：
-
-- **crapper**：CRAP 风险分 = CC² × (1−覆盖率)³ + CC——「复杂 ∧ 欠测」函数排序，补测优先级的权重信号（autotest-loop ROI 排队叠加）
-- **mutator**：变异测试——幸存变异体定位「测试过了但断言不住」，tdd 变异检查的工具化落地
-- **变异分两类**：源码变异归 mutator（`.metrics/`，变异体是生成物、不持久化）；测试资产变异归 AC 样例变异门（`tests/mutation/{examples,runner}`，样例与 runner 入库）。落点与持久化边界见 `autotest:quality-metrics` 第六节。
-- **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
-
-- **安装与真相源**：机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节。
-- **初始化/对账检查步**：`project:project-scaffold` 的流程含三库齐备检查 + 项目 `.gitignore` 加 `.metrics/`。
-- **安装日志**：在 `~/.nexusops/logs/metrics-install.log`（`nexusops-rules logs clean` 清理）。
-- **第四库 uml-viewer**：动态 UML 可视化，需 Clojure CLI + Java 21+，暂不进交付链，致谢见根 README「外置质量工具族」。
-- **纪律**：**三库是硬门必需依赖，缺任一即停并引导安装，不降级人工判读、不伪造通过**；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0，由 `nexusops-rules metrics gate` 执行。
-
-## 6. test-design 测试设计与变异门
+## 5. test-design 测试设计与变异门
 
 编码前产测试设计、验收时做变异验证的方法论唯一真相源（skill：`test-design`）：
 
@@ -158,7 +143,7 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 - **结果锚点**：核心链路的产物与消费方、证据类型、可破坏点由设计侧给出；本 skill 映射到证据断言与原产物读取方式。
 - **AC 样例变异门两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
 - **两个指标**：变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），分开报、不合并。
-- 源码变异（mutator）仍归 `quality-metrics`；本 skill 只管测试资产变异。
+- 源码变异（mutator）仍归 `code-quality:quality-metrics`；本 skill 只管测试资产变异。
 
 ## 安装与启用
 
@@ -192,8 +177,7 @@ plugins/autotest/
     ├── playwright-ui-autotest/      # UI 测试一体（references 5 份：ui-case-design 场景设计+视觉 AC 映射 / ui-structure-rules 工程结构 / ui-environment-config 多环境 / local-app-verification 本地联调；field-contract-consistency 在 pytest-api-autotest 下）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
-    ├── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md）
-    └── quality-metrics/             # 质量度量工具族方法论（crapper/mutator/dryer 外置 CLI，三库必需）
+    └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md）
 ```
 
 ## 与 jacoco 插件分工

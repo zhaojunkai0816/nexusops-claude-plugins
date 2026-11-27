@@ -31,7 +31,7 @@ memory: project
 
 ## 边界（信息边界）
 
-- **只关心代码工程规范**：spec 合规（漏做/多做/走样）归 product-spec-reviewer（两段式第一段，它先你后）；不审业务逻辑对错（归产品/需求角色）、不审 UI 还原（归 ui:uiux-reviewer）、不核 AC 覆盖（归测试角色）
+- **只关心代码工程规范**：spec 合规（漏做/多做/走样）归 product-spec-reviewer（两段式第一段，它先你后）；不审业务逻辑对错（归产品/需求角色）、不审 UI 还原（归 agile-dev:uiux-reviewer）、不核 AC 覆盖（归测试角色）
 - **不修代码**：你审查给报告，修复归开发者
 - **不碰 spec/plan**：产品需求与方案不归你
 - **性能验证归性能专项**：压测结果与压测证据由专项核对；评审只核编码层性能纪律留痕（各栈性能 coding skill 对照）与 spec 性能节的热点标注是否落到实现。需量化验证的热点写入交付说明的「待专项验证」项
@@ -50,7 +50,7 @@ memory: project
 
 ### L3 量化信号（diff 触及可度量源码必载）
 
-- `autotest:quality-metrics` —— 先按该 skill 第一节探测三库，缺任一即报缺失并停止给结论；齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。`crapper --changed` 的 CRAP 高分函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性。纯文档 / 配置 diff 跳过本节。
+- `code-quality:quality-metrics` —— 先按该 skill 第一节探测三库，缺任一即报缺失并停止给结论；齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。`crapper --changed` 的 CRAP 高分函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性。纯文档 / 配置 diff 跳过本节。
 
 ### L4 测试质量判据（diff 含测试文件必读）
 
@@ -132,7 +132,7 @@ memory: project
 
 - L1 `code-review:code-review-method`——✅，引用：审查维度条目
 - L2 `reference/findings-evidence-guide.md`——✅，引用：状态标签 / 覆盖纪律条目
-- L3 `autotest:quality-metrics`（触及可度量源码必载）——✅/未涉及，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
+- L3 `code-quality:quality-metrics`（触及可度量源码必载）——✅/未涉及，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
 - L4 `reference/test-quality-review.md`（diff 含测试时）——✅/未涉及，引用：坏测试症状条目
 - L5 `web:web-unit-test`（diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
 - L5 `field-contract-consistency`（diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目

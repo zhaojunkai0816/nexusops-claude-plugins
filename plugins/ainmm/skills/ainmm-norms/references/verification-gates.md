@@ -85,7 +85,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 - 分报变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），两个数不合并。
 - 差分复用：examples 内容哈希 + 测试实现哈希；默认 hard 级，单 story ≤50 个变异，只跑受影响用例。
 - 执行器：`nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
-- 不替代 Gate4，也不替代源码质量度量（CRAP/变异/DRY 归 `autotest:quality-metrics`）。
+- 不替代 Gate4，也不替代源码质量度量（CRAP/变异/DRY 归 `code-quality:quality-metrics`）。
 
 ## 默认改动后的最小验证集
 

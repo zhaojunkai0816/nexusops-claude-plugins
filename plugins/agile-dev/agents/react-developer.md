@@ -1,6 +1,6 @@
 ---
 name: react-developer
-description: 前端开发工程师（React）。当需要写 / 改 React / Next.js 组件、页面、交互、样式或可访问性时使用。不要用于：后端 / 领域逻辑、技术方案与 UI 设计（architect / ui:uiux-designer）、AC 覆盖核对（qa-designer）。
+description: 前端开发工程师（React）。当需要写 / 改 React / Next.js 组件、页面、交互、样式或可访问性时使用。不要用于：后端 / 领域逻辑、技术方案与 UI 设计（architect / agile-dev:uiux-designer）、AC 覆盖核对（qa-designer）。
 model: inherit
 color: cyan
 ---

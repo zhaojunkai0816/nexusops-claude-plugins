@@ -90,7 +90,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 7. **UI 视觉门**：
    - **环境就绪预检（先于一切截图比对，防假绿）**：渲染地址端口可达、登录态就绪、截图工具可用，且核渲染的是本单元改动后代码（版本/构建标记对得上——环境不对时截图比的是旧包，「全绿」比「全红」更可怕）；任一不过先修环境，修不了停下报缺项，不带病验收，也不把环境问题记成视觉 FAIL。
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
-   - 再含 UI 视觉变更的交付单元过 `ui:uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `ui:ui-design` 过 P0 七条，并对照 feature 的 `ui-states.json` 逐状态/逐流转覆盖审计；P0 任一命中或缺契约状态即 FAIL，must-fix 0 才算 PASS。
+   - 再含 UI 视觉变更的交付单元过 `agile-dev:uiux-reviewer` 视觉模式：渲染截图用 playwright-cli / chrome-devtools，已装则截、未装按是否人工核对设计母题记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`；评审按 `ui:ui-design` 过 P0 七条，并对照 feature 的 `ui-states.json` 逐状态/逐流转覆盖审计；P0 任一命中或缺契约状态即 FAIL，must-fix 0 才算 PASS。
    - 还原度基准 = 项目 `design-tokens.json`（令牌）+ `DESIGN.md`（母题/方向），含 `preset:` 锚定时按锚定卡审；高/中级问题喂回 developer 返工；重设计先留基线，继承问题单独列。
 8. **过门即最小提交（主会话 git commit，不 push；提交信息带 `Task: <deliveryId>` trailer）**。
 
@@ -111,7 +111,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - 测试设计（触达 UI/E2E/BDD 面时同技术链，qa-designer 产 TEST-DESIGN.md）→ developer → product-spec-reviewer → code-reviewer → 过门提交 → devops-engineer（确认后）。
   - qa-designer（验收模式对照设计 + Gate4；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试时同技术链接补测棒）。
 - 单点任务 → 直调对应单一角色：
-  - 评需规 product-reviewer / 出线框 ui:uiux-designer / 评界面视觉·审 a11y ui:uiux-reviewer / 出方案 architect / 看 diff code-reviewer / 核实现是否符合 spec product-spec-reviewer / 核覆盖 qa-designer。
+  - 评需规 product-reviewer / 出线框 agile-dev:uiux-designer / 评界面视觉·审 a11y agile-dev:uiux-reviewer / 出方案 architect / 看 diff code-reviewer / 核实现是否符合 spec product-spec-reviewer / 核覆盖 qa-designer。
   - 写码 java 或 python 或 react/vue-developer：业务逻辑改动默认后接 product-spec-reviewer 合规 + code-reviewer 质量两段自检；纯工程基建/配置类——lint/format/构建/依赖等，无业务逻辑、无定稿需规——只接 code-reviewer 质量单段自检，不派 product-spec-reviewer，无需求可对照，改动范围由主会话按用户确认范围把关。
   - 部署验健康 devops-engineer（部署先确认）/ 补测试（单元/接口/UI/BDD e2e 按适用面）auto-tester 一体补测（设计+落码+自验）。
 - **单点任务升格判据（判小防走窄）**：看着是单点，触达任一即升格技术链全门控（architect → developer → 两段式评审 → qa）——敏感路径八类之一（清单见下方交付前自查门）、跨多文件/多模块、改既有公共契约（API/共享组件/数据模型）；拿不准按链路处理，宁可全门控不放行裸奔
@@ -148,7 +148,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
 - **需求基线门已过**——技术链单元已定位到 `docs/requirements/**/story-*.md` 且过 product-reviewer（或本次补审 PASS）；无基线已走产品链补产，或以 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)` 显式记账并经用户确认；未用 todo / TASKS.md / interface-contract / 设计稿顶替需规
-- 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 ui:uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
+- 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / product-spec-reviewer / code-reviewer / 含 UI 视觉变更单元的 agile-dev:uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
 - spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
 - 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `TEST-DESIGN.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
 - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`TASKS.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**；多单元交付的接缝验证已做（跨单元消费链路真实跑通，UI 含刷新/冷启动整页重开），单单元记「不涉及」

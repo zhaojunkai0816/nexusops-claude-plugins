@@ -4,6 +4,11 @@
 
 本插件由 pytest、playwright 演进而来，早期版本段包含其时期记录。
 
+## 2.0.0 - 2026-11-27
+
+### 变更
+- feat(ui,agile-dev,autotest,code-quality)!: UI 链角色归位 agile-dev；质量度量拆为 code-quality
+
 ## 1.27.4 - 2026-11-27
 
 ### 变更

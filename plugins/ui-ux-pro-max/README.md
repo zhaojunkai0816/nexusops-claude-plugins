@@ -25,7 +25,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py" "<query>"
 - 本插件只管**设计知识查询与视觉决策依据**
 - 产品设计流程（PRD/脑暴/优先级）归 `product-design`
 - 前端编码规范（React 组件纪律 + lint hook）归 `react`
-- 交互设计工艺（线框/状态机/可访问性审查）归 `ui:uiux-designer`
+- 交互设计工艺（线框/状态机/可访问性审查）归 `agile-dev:uiux-designer`
 
 ## 上游同步（怎么更新这个插件）
 

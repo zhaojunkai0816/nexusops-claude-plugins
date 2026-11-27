@@ -19,7 +19,7 @@
 | `INTENT.md` | ✅（有卡） | 主会话 | 主会话 | 目标、范围、非目标、约束、敏感路径、决策权；文头 title/status/epic/feature/risk/task/refs | 需求正文；工作计划 |
 | `PLAN.md` | ✅（代码交付） | 主会话（基于 architect 的单元/方案） | 主会话 | 单元拆分（每单元带需求出处与类型）、优先级、依赖顺序、文件范围、验收标准、风险 | API 字段/表结构/链路细节；长期语义 |
 | `TASKS.md` | 大批量/多单元 | 主会话 | 主会话 | 单元执行状态、提交 sha、门控 verdict、证据路径、返工轮次、隔离与会话 | 单元拆分/文件范围/验收标准（→ PLAN）；进度另造清单 |
-| `DESIGN.md` | 按需 | architect / ui:uiux-designer | 主会话 | 过程设计：API 契约、表结构、迁移、核心链路、失败分支；长期设计链接到 `docs/` | 单元拆分/顺序/文件范围/验收标准（→ PLAN）；长期语义/决策（→ docs/ADR） |
+| `DESIGN.md` | 按需 | architect / agile-dev:uiux-designer | 主会话 | 过程设计：API 契约、表结构、迁移、核心链路、失败分支；长期设计链接到 `docs/` | 单元拆分/顺序/文件范围/验收标准（→ PLAN）；长期语义/决策（→ docs/ADR） |
 | `DECISIONS.md` | 按需 | 主会话收账（审查 verdict/发现 / 用户拍板） | 主会话 | 自主决定、用户拍板、被拒方案、待确认、遗留风险、需整改的审查发现、已蒸馏链接 | DESIGN 的设计细节；审查报告全文 |
 | `SUMMARY.md` | ✅（代码交付） | 主会话汇总（证据来自 `attachments/` + DECISIONS） | 主会话 | 结果、提交、各门 verdict、测试计数、覆盖与变异覆盖率/检出率、偏离与未做；每条结论/数字带证据指针 | 设计正文；决策正文；审查报告全文；测试日志全文 |
 | `TODO.md` | 按需 | 主会话 | 主会话 | 后续迭代、维护监控、技术债、待复核 SKIP、触发条件 | 长期 backlog 正文；重复 DECISIONS 的待确认项 |
@@ -92,7 +92,7 @@ refs:
 - **过程设计**（API 契约、表结构、迁移、核心链路）→ `DESIGN.md`；实现后以代码 / DDL / OpenAPI 为准。
 - **长期设计**（架构蓝图、领域模型、UI 规格、契约语义）→ `docs/` 对应载体；`DESIGN.md` 只写过程设计并链接 docs，不复制。
 - `DESIGN.md` 默认单文件；特别大时在文件内分节，或另建 `design/` 子目录。
-- 设计由 architect / ui:uiux-designer 产出，主会话落盘；角色 agent 不直接写 `.claude/delivery/`。
+- 设计由 architect / agile-dev:uiux-designer 产出，主会话落盘；角色 agent 不直接写 `.claude/delivery/`。
 
 ## 六、发现与反查
 

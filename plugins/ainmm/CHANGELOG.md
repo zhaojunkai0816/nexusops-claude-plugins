@@ -4,6 +4,11 @@
 
 本插件由 project-rules 演进而来，早期版本段包含其时期记录。
 
+## 2.0.2 - 2026-11-27
+
+### 变更
+- feat(ui,agile-dev,autotest,code-quality)!: UI 链角色归位 agile-dev；质量度量拆为 code-quality
+
 ## 2.0.1 - 2026-11-27
 
 ### 变更

@@ -93,7 +93,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 - 验收用 `diff` 类级 DELTA，勿只看全局%  
 - 每轮至少 `archive analyze` + `archive suggest`（或等价 JSON 进 `rounds/`）  
 - 归档用全量 `--top`（如 `--top 9999`）——历史轮点可还原（覆盖率看板趋势/对比依赖）；ROI 优先级看 suggest `--top 5`  
-- 风险排序增强：三库为必需依赖（探测命令见 `autotest:quality-metrics` 第一节），缺任一工具即停并引导安装，不降级继续。
+- 风险排序增强：三库为必需依赖（探测命令见 `code-quality:quality-metrics` 第一节），缺任一工具即停并引导安装，不降级继续。
 - ROI 排队叠加 crapper `--changed` CRAP 分（覆盖率说「没测到」，CRAP 说「没测到**且复杂**」，按分降序）与 mutator 幸存者（断言薄弱→补断言非补覆盖）。
 - 本 skill **不**挂接任何具体仓、业务模块或样例路径  
 - **覆盖率轮次的全量跑测是采集口径**，不替代开发内环的单元测试——日常编码/返工仍只跑受影响集（全量触发条件见交付链的测试作用域纪律）。
@@ -106,7 +106,7 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 | `autotest:autotest-loop-cli` | CLI / MCP 命令细节（report / store / analyze / suggest / diff / trend；双源：.exec + istanbul JSON） |
 | `autotest:autotest-loop`（本 skill） | 循环、ROI、验收、`.autotest-loop/` 工作区 |
 | `web:web-unit-test` | 前端组件/单元测试补测落码（组件逻辑、hooks、schema、覆盖率阈值）；UI 运行时轮的组件层缺口去向 |
-| `autotest:quality-metrics` | 质量硬门 + 度量信号：crapper CRAP 风险排序 / mutator 变异幸存者 / dryer 重复检测（外置 CLI，三库必需） |
+| `code-quality:quality-metrics` | 质量硬门 + 度量信号：crapper CRAP 风险排序 / mutator 变异幸存者 / dryer 重复检测（外置 CLI，三库必需） |
 | nexusops-fe-coverage-agent（独立仓） | UI 运行时轮采集件（CDP 拉取器 / 页内 beacon reporter / collector 聚合，`live-` 前缀 istanbul 快照）；前端插桩构建配置 |
 
 平台推送 CLI、Job 绑定、凭证、dogfood 台账 → 各仓自有开发文档，不在本插件。

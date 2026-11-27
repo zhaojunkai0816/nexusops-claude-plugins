@@ -17,7 +17,7 @@
 | 界面怎么改大胆、怎么打磨、怎么机械检测 | **impeccable**（本插件） |
 | 审美方向与「不做模板默认」的原则 | [frontend-design](../frontend-design/) |
 | 风格/配色/字体/UX 准则的检索与设计系统 | [ui-ux-pro-max](../ui-ux-pro-max/) |
-| 设计规格产出、独立视觉评审与 a11y 深审门 | `ui:uiux-designer` / `ui:uiux-reviewer` |
+| 设计规格产出、独立视觉评审与 a11y 深审门 | `agile-dev:uiux-designer` / `agile-dev:uiux-reviewer` |
 
 `impeccable` 的 SKILL 明确 **The brief wins**：项目已定的品牌方向、字体、配色优先，不会被 anti-slop 规则强改。
 

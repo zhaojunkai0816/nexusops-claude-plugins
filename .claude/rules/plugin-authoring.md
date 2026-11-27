@@ -35,7 +35,7 @@ paths:
 - **lint 规则约定**：
   - 规则实现与文档收编独立仓 **nexusops-rules-cli**（Node/TS，`nexusops-rules` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。
   - 新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-rules list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。
-  - **不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `autotest:quality-metrics`（L3 周期跑）。
+  - **不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `code-quality:quality-metrics`（L3 周期跑）。
 - 失败静默见第三节。
 
 ### skill 型（LLM 语义任务）

@@ -1,11 +1,6 @@
-# ui —— UI 设计能力
+# ui —— UI 设计方法论与资产
 
-UI 设计与评审能力插件：角色 + 设计工艺 + 设计系统 + UI 状态契约 + a11y 审查。编排与门控由交付编排插件负责，本插件只提供能力与方法论。
-
-## 角色
-
-- `@ui:uiux-designer` —— UI/交互设计：交互流程、线框布局、设计系统、状态机/边界态、文案、可访问性；产出设计规格与 `ui-states` 内容。
-- `@ui:uiux-reviewer` —— 独立视觉评审（识图 + 还原度 + 交互面覆盖）与 a11y 深审（WCAG 2.2 A/AA + 键盘/读屏）；只给结论，不改设计不改码。
+UI 设计方法论与资产插件：设计工艺/规格 + 设计系统 + UI 状态契约 + a11y 审查。交付链角色（`uiux-designer` / `uiux-reviewer`）与编排门控在 agile-dev 插件，本插件只提供能力与方法论。
 
 ## skill
 
@@ -18,7 +13,7 @@ UI 设计与评审能力插件：角色 + 设计工艺 + 设计系统 + UI 状�
 
 ## 边界
 
-- **编排、门控与生命周期**：交付编排插件（UI 设计入口、测试设计门、逐 story 实现与评审）。
+- **角色、编排、门控与生命周期**：`agile-dev`（`/agile-dev:ui` 入口；`uiux-designer` / `uiux-reviewer` 角色；测试设计门、逐 story 实现与评审）。
 - **产品需求**：`product-design` / 产品角色；`ui-states` 只把需求落成 UI 状态契约，不写 PRD。
 - **前端测试与性能**：`web`（Vitest/Testing Library、Lighthouse/bundle）。
 - **审美方向 / 设计数据库 / 界面改造**：`frontend-design` / `ui-ux-pro-max` / `impeccable` / `ui-style-*`（收录插件，按需加载，内容不在本插件复制）。
@@ -26,16 +21,13 @@ UI 设计与评审能力插件：角色 + 设计工艺 + 设计系统 + UI 状�
 
 ## 依赖
 
-使用 UI/交互交付链时，项目必须同时启用 `ui`；缺 `ui` 时 UI story 停在门禁前，提示补装，不静默跳过。
+UI 设计与评审角色由 `agile-dev` 提供；使用 UI/交互交付链时，项目必须同时启用 `ui`。缺 `ui` 时 UI story 停在门禁前，提示补装，不静默跳过。
 
 ## 结构
 
 ```
 ui/
 ├── .claude-plugin/plugin.json
-├── agents/
-│   ├── uiux-designer.md
-│   └── uiux-reviewer.md
 ├── skills/
 │   ├── ui-design/
 │   │   ├── SKILL.md

@@ -79,7 +79,7 @@ go tool cover -html=coverage.out
 
 - 只统计业务包：`go test -coverpkg=./internal/...,./pkg/... ./...`；排除 `cmd/` 胶水与生成代码。
 - **ratchet 不下降**：CI 与基线比，低于基线即失败；基线只增不减。不追 100%，追「关键路径分支覆盖 + 不下降」。
-- 覆盖率是下限不是目标：无断言的执行也计入；配合变异/断言质量看（`autotest:quality-metrics` 支持 Go）。
+- 覆盖率是下限不是目标：无断言的执行也计入；配合变异/断言质量看（`code-quality:quality-metrics` 支持 Go）。
 
 ## 七、模块与依赖门禁
 

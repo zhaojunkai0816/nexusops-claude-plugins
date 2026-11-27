@@ -11,7 +11,7 @@ plugins/ui-style-presets/
 │   │                                   #   frontmatter 令牌 + 固定章节（同 DESIGN.md 官方规范）
 │   └── LICENSE                         # 上游 MIT
 ├── skills/style-presets/
-│   ├── SKILL.md                        # 选卡与灌注方法论（consumer：ui:uiux-designer / react·vue-developer / ui:uiux-reviewer / /agile-dev:ui）
+│   ├── SKILL.md                        # 选卡与灌注方法论（consumer：agile-dev:uiux-designer / react·vue-developer / agile-dev:uiux-reviewer / /agile-dev:ui）
 │   └── references/preset-catalog.md    # 选卡目录表（脚本生成，含每卡在线预览链接）
 └── scripts/gen_catalog.py              # 目录表生成脚本
 ```

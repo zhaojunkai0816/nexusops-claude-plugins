@@ -80,7 +80,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 ## 5. 判层与排队
 
 - 每个缺口按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层：后端单元 / 接口 / 前端组件单元 / UI-E2E / 视觉；**先判层再写用例**。
-- 按 loop 的 ROI 四区分级排队（豁免区 / 便宜区 / 容器区 / mock 区）；装了 `autotest:quality-metrics` 三库则叠加 crapper `--changed` 的 CRAP 分与 mutator 幸存者，没装明确反馈缺什么，不阻塞。
+- 按 loop 的 ROI 四区分级排队（豁免区 / 便宜区 / 容器区 / mock 区）；装了 `code-quality:quality-metrics` 三库则叠加 crapper `--changed` 的 CRAP 分与 mutator 幸存者，没装明确反馈缺什么，不阻塞。
 - 测试层：用户点名就按点名层过滤；没点名按缺口分析确定要覆盖的层（默认全层）。按批次拆轮（每轮可独立交付、独立验证）；时间盒遵循 loop 的轮型上限，超时拆轮。
 - **只看设计不落码**（用户说「先看方案/别写测试」）：只产第 4~5 步的缺口清单、判层结论与补测设计（含三张对账矩阵），不落测试码。
 
