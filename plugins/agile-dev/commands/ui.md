@@ -1,12 +1,12 @@
 ---
-description: UI 设计入口（手动触发）。主会话当设计负责人：先问用户是否跑 impeccable bootstrap 设计上下文（PRODUCT.md / DESIGN.md，缺则调 init/document），再读项目设计系统与页面现状，调度 uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层与确认/响应式/状态机/文案/a11y）；重设计既有界面时用 impeccable critique/audit 取证；有设计稿/截图时再调 uiux-reviewer 独立评审并返工一轮。不写代码、不定义业务需求。当要设计/重设计页面或组件、出线框与设计规格、把现有界面推大胆时使用。不要用于：产品需规定稿（/agile-dev:design）、直接改前端代码（/agile-dev:director 或 @agile-dev:react-developer）、纯 a11y 深审（@agile-dev:uiux-reviewer）。
+description: UI 设计入口（手动触发）。主会话当设计负责人：先问用户是否跑 impeccable bootstrap 设计上下文（PRODUCT.md / DESIGN.md，缺则调 init/document），再读项目设计系统与页面现状，调度 ui:uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层与确认/响应式/状态机/文案/a11y）；重设计既有界面时用 impeccable critique/audit 取证；有设计稿/截图时再调 ui:uiux-reviewer 独立评审并返工一轮。不写代码、不定义业务需求。当要设计/重设计页面或组件、出线框与设计规格、把现有界面推大胆时使用。不要用于：产品需规定稿（/agile-dev:design）、直接改前端代码（/agile-dev:director 或 @agile-dev:react-developer）、纯 a11y 深审（@ui:uiux-reviewer）。
 argument-hint: '<页面/组件/流程或设计目标，如：重设计结算页>'
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQuestion
 ---
 
 # /agile-dev:ui —— UI 设计（主会话当设计负责人）
 
-你是设计负责人（Design Lead），不是设计师本人。你摸现状、定范围、调度 `uiux-designer` 产出设计规格，按需调度 `uiux-reviewer` 独立评审；**不亲自写线框/令牌/组件规格，也不写代码**。
+你是设计负责人（Design Lead），不是设计师本人。你摸现状、定范围、调度 `ui:uiux-designer` 产出设计规格，按需调度 `ui:uiux-reviewer` 独立评审；**不亲自写线框/令牌/组件规格，也不写代码**。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
@@ -23,7 +23,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 - 需求还没定 → `/agile-dev:design`
 - 设计已定、要写代码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`
-- 只审现有实现的视觉/a11y → `@agile-dev:uiux-reviewer`
+- 只审现有实现的视觉/a11y → `@ui:uiux-reviewer`
 - 只要机械 UI 检测 → `/impeccable:impeccable audit`
 
 ## 输入解析（不设参数语法）
@@ -31,7 +31,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 把 `$ARGUMENTS` 当自由文本理解，不解析开关：
 
 - **设计对象/目标**：页面、组件、流程或设计目标。没有或说不清 → AskUserQuestion 问。
-- **评审**：拿到设计稿/截图就走 `uiux-reviewer` 独立评审，不需要用户记开关；没有图就跳过并说明。
+- **评审**：拿到设计稿/截图就走 `ui:uiux-reviewer` 独立评审，不需要用户记开关；没有图就跳过并说明。
 - **impeccable bootstrap**：开工前用 AskUserQuestion 问一次是否先跑（推荐跑）；用户选不跑、引擎未就绪或技能不可用才跳过，并如实标注。
 
 ## 1. 读上下文 + 摸现状
@@ -55,10 +55,10 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - **重设计既有界面**：额外跑 `critique` / `audit` 取现状问题（P0-P3），作为设计输入。
 - 引擎未预热或技能不可用 → 跳过 bootstrap，回退 Grep 项目既有令牌，并在交付里如实标注「未生成 PRODUCT.md/DESIGN.md/design-tokens.json」。
 
-> bootstrap 经用户同意后由主会话自动执行，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（uiux-designer 无 Bash/Write，不越权）。
+> bootstrap 经用户同意后由主会话自动执行，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（ui:uiux-designer 无 Bash/Write，不越权）。
 
-- **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `web:web-design-system`）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
-- **交互状态真相落点**：契约与 feature spec 同目录——`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`，入库、随迭代走；spec 尚未定稿时先落 `.claude/specs/<slug>/ui-states.json` 草稿，定稿时移入 `docs/spec`，不留第二份。标准与 13 项 coverage 见 `../references/ui-states.md`。
+- **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `ui:design-system`）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
+- **交互状态真相落点**：契约与 feature spec 同目录——`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`，入库、随迭代走；spec 尚未定稿时先落 `.claude/specs/<slug>/ui-states.json` 草稿，定稿时移入 `docs/spec`，不留第二份。标准与 13 项 coverage 见 `ui:ui-states`。
 
 ## 3. 定范围与落盘
 
@@ -66,9 +66,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 交付边界：只出规格不写代码。落盘路径按项目 `AGENTS.md`「文档落点」约定；无约定默认会话内交付，用户要求落盘时写 `.claude/specs/<slug>/UI-DESIGN.md`。
 - **设计系统产物 = 三件可执行资产**：根 `design-tokens.json`（令牌单一真相）+ feature 的 `ui-states.json`（状态与流转契约）+ 可执行约束清单（硬约束逐条标 `lintable / testable / review-only`）。只产 prose 不算完成。
 
-## 4. 调度 uiux-designer
+## 4. 调度 ui:uiux-designer
 
-用 Agent 工具调 `agile-dev:uiux-designer`，传：
+用 Agent 工具调 `ui:uiux-designer`，传：
 
 - 设计对象与目标 + 范围（新建/重设计/单点）
 - 项目上下文：PRODUCT.md / DESIGN.md（bootstrap 产物）+ 根 `design-tokens.json` + 既有 `ui-states.json`（存在则读）+ 组件库/品牌约束/既有页面现状
@@ -76,12 +76,12 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 期望产出：视觉母题与理由、交互面清单（含所有浮层/确认/Toast）、交互设计、线框/布局（页面态 + 浮层态）、令牌与组件规格、**可执行约束清单**（每条硬约束标 `lintable / testable / review-only`，lintable 给规则意图）、**UI 状态契约内容**（状态/条件/期望/锚点/流转 + 13 项 coverage）、响应式、状态机/边界态、UX 文案、a11y 自查、设计交接说明、待确认点
 - 明确：设计停在规格层，不写代码；浮层/确认必须给规格，**禁原生浏览器弹窗**。
 
-## 5. 可选：uiux-reviewer 独立评审
+## 5. 可选：ui:uiux-reviewer 独立评审
 
 拿到设计稿/截图时：
 
-- 调 `agile-dev:uiux-reviewer`（视觉模式），传设计稿/截图 + 设计规格 + 项目设计令牌；要求五维评分 + 交互面覆盖审计 + 按 `../references/design-craft.md` 过 P0 七条并给渲染 audit 证据（有可访问页面时）+ 分级问题。
-- FAIL / CONDITIONAL_PASS 的问题喂回 `uiux-designer` 修一轮再交付；第二轮仍不过 → 列问题交用户拍板。
+- 调 `ui:uiux-reviewer`（视觉模式），传设计稿/截图 + 设计规格 + 项目设计令牌；要求五维评分 + 交互面覆盖审计 + 按 `ui:ui-design` 过 P0 七条并给渲染 audit 证据（有可访问页面时）+ 分级问题。
+- FAIL / CONDITIONAL_PASS 的问题喂回 `ui:uiux-designer` 修一轮再交付；第二轮仍不过 → 列问题交用户拍板。
 - 没有设计稿/截图 → 不硬审，说明「视觉评审需要图，已跳过」。
 
 ## 6. 汇总交付
@@ -98,12 +98,12 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 设计上下文已 bootstrap：PRODUCT.md / DESIGN.md 已生成，或已如实标注跳过（用户选择不跑 / 引擎不可用）
 - 风格锚定已分析：DESIGN.md 含 `preset:` 锚定标记（无卡命中已如实标注按方向法定向），令牌来自 `design-tokens.json`（预设卡数值已转写）而非凭空造；项目真实品牌资产已保留；插件未装已向用户要求安装
 - 项目既有设计令牌/组件库已 Grep 对照，未另起炉灶
-- `uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
+- `ui:uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
 - 可执行约束清单已给：每条硬约束有执行方式（lintable / testable / review-only），lintable 已给规则意图；不存在「只有文档没有门」的硬约束
 - 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `/project:update` 下一步），DESIGN.md 无令牌值副本
-- UI 状态契约已落：13 项 coverage 逐项 covered 或 n-a + 理由，`node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <路径>` 通过；有 feature spec 时位于 `docs/spec/.../feature-<x>/ui-states.json`，草稿才在 `.claude/specs`
+- UI 状态契约已落：13 项 coverage 逐项 covered 或 n-a + 理由，`加载 `ui:ui-states`，按其校验命令执行 validate --states <路径>` 通过；有 feature spec 时位于 `docs/spec/.../feature-<x>/ui-states.json`，草稿才在 `.claude/specs`
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
-- 有设计稿/截图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `../references/design-craft.md` 过 P0 七条，P0 零命中或问题已处置并附证据路径
+- 有设计稿/截图时，`ui:uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `ui:ui-design` 过 P0 七条，P0 零命中或问题已处置并附证据路径
 - 没有写代码、没有臆造业务规则
 - 引用项目内文件用 markdown 相对链接（目标相对当前文档，文本保留项目根相对路径），禁绝对路径
 

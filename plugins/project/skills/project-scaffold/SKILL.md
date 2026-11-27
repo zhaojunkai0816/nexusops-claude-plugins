@@ -6,7 +6,7 @@ user-invocable: false
 
 # project-scaffold —— 项目骨架标准
 
-> 本 skill 是团队项目标准的单一真相源：skill 内 [references/](references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）；前端设计系统（令牌 / 红线）归 `web:web-design-system`。
+> 本 skill 是团队项目标准的单一真相源：skill 内 [references/](references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）；前端设计系统（令牌 / 红线）归 `ui:design-system`。
 
 > 两种执行方式——`/project:new` 正向按标准落骨架，`/project:update` 反向对账补齐。幂等：已是绿的项跳过，跑多次结果一致。
 
@@ -67,7 +67,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
      - **拉不到源或渲染失败 → 停下如实报错，禁凭记忆手敲模板。**
    - **Python / React / Vue / vanilla**：模板库尚未收录，按对应 reference 逐项对表落骨架（同样只落骨架与必配基础组件）。
    - **前端设计系统（前端部件必做）**：
-     - 加载 `web:web-design-system`，按其「设计令牌落地」落根 `design-tokens.json`、拷脚本、生成 `src/styles/generated/`（值来自 DESIGN.md / 预设卡；DESIGN.md 不复制值）。
+     - 加载 `ui:design-system`，按其「设计令牌落地」落根 `design-tokens.json`、拷脚本、生成 `src/styles/generated/`（值来自 DESIGN.md / 预设卡；DESIGN.md 不复制值）。
      - 按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。
    - 按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
 
@@ -176,7 +176,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 | 前端 React | [references/react.md](references/react.md) | Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5；UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端 Vue | [references/vue.md](references/vue.md) | Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5；UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门 |
 | 前端纯静态（无框架） | [references/vanilla.md](references/vanilla.md) | Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest，不用 React/Vue + eslint-plugin-jsdoc 注释门 |
-| 前端设计系统 | `web:web-design-system` | 根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint；前端部件必做 |
+| 前端设计系统 | `ui:design-system` | 根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint；前端部件必做 |
 | 自动化测试 | [references/autotest.md](references/autotest.md) | py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动，AO 骨架（BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake / BaseFactory / BasePage / Model 基类，业务不落）+ BDD 集中装配 + pre-commit ruff 门禁（行宽单处配置） |
 | 镜像/部署 | [references/images.md](references/images.md) | temurin 25-jre 非 root + 宿主构建只 COPY + compose + PG 18 |
 
@@ -220,7 +220,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 ## 迁移：前端（references/react.md / vue.md / vanilla.md）
 
-- **设计系统（必补）**：按 `web:web-design-system` 的「存量迁移」落设计令牌（根 `design-tokens.json` + 脚本 + 生成物 + tokens:check）与设计红线（`eslint.design-rules.mjs` 接入 eslint）；存量违规按「改到即迁」处理，不为存量一次性开 eslint-disable。规则命中即 Gate1 红。
+- **设计系统（必补）**：按 `ui:design-system` 的「存量迁移」落设计令牌（根 `design-tokens.json` + 脚本 + 生成物 + tokens:check）与设计红线（`eslint.design-rules.mjs` 接入 eslint）；存量违规按「改到即迁」处理，不为存量一次性开 eslint-disable。规则命中即 Gate1 红。
 - **配置唯一性**：同目录同时存在 `.prettierrc` 与 `prettier.config.mjs` → `.prettierrc` 优先、Tailwind 插件静默失效；确认后删 `.prettierrc`，Gate1 加 `pnpm format:check`。
 - **Node 20 → 24**：`engines.node >= 24`、CI/builder `node:24-alpine`、pnpm `12`。
 - **构建/语言**：Vite `8`（React 用 `@vitejs/plugin-react` 6，Vue 用 `@vitejs/plugin-vue` 6）、TypeScript `6`、ESLint `10` + `@eslint/js` 10 + typescript-eslint `8.72`。

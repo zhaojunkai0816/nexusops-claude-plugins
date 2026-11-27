@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.16.9",
+      "version": "1.16.10",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,13 +65,13 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.16.9"
+      "version": "1.16.10"
     },
     {
       "name": "web",
       "source": "./plugins/web",
-      "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）+ 设计系统标准（design tokens 单一真相/生成物漂移门/设计红线 eslint）。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
-      "version": "1.1.0"
+      "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
+      "version": "2.0.0"
     },
     {
       "name": "devops",
@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认只出方案）+ reorg 结构重组 + eval harness 效果评估（两臂 Δ + 代理信号，五入口 command）+ 协作规范/持续学习/观测 skill 集",
-      "version": "2.0.0"
+      "version": "2.0.1"
     },
     {
       "name": "knowledge",
@@ -161,8 +161,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：18 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.72.2"
+      "description": "敏捷交付编排：16 角色 agent（UI 设计与评审归 ui 插件）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
+      "version": "2.0.0"
     },
     {
       "name": "debug",
@@ -277,7 +277,7 @@
     {
       "name": "ui-style-presets",
       "source": "./plugins/ui-style-presets",
-      "description": "产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 agile-dev",
+      "description": "产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 ui 插件",
       "version": "0.1.1"
     },
     {
@@ -289,7 +289,7 @@
     {
       "name": "impeccable",
       "source": "./plugins/impeccable",
-      "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 62 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/独立评审归 agile-dev",
+      "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 62 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/独立评审归 ui 插件",
       "version": "4.8.4"
     },
     {
@@ -323,10 +323,10 @@
       "version": "0.2.1"
     },
     {
-      "name": "a11y",
-      "source": "./plugins/a11y",
-      "description": "可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer",
-      "version": "1.0.3"
+      "name": "ui",
+      "source": "./plugins/ui",
+      "description": "UI 设计能力：UI/交互设计与独立评审角色 + 设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查。编排与门控由交付编排插件负责，本插件只提供能力",
+      "version": "1.0.0"
     },
     {
       "name": "chrome-devtools-mcp",
@@ -344,7 +344,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "项目骨架标准与版本管理：new 按预设落骨架（技术栈/版本基线/必配依赖/注释门/镜像），update 对账补齐；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件",
-      "version": "1.22.0",
+      "version": "1.22.1",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

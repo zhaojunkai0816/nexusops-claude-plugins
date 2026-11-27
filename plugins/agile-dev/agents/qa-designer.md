@@ -14,8 +14,8 @@ color: green
 
 - **测试设计（设计模式，链上前置，调用方明示）**：developer 编码前产测试设计、不落码。**必载 `autotest:test-design` 并按它的六节结构产出 `TEST-DESIGN.md`**；先跑 `nexusops-rules autotest ac` 拿 AC 层机器清单。不可验 AC / 未定义交互态在设计期上抛需求侧，不带病进编码。
   - AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言全部按 skill 规则执行，不凭记忆。
-  - **UI 状态契约门（项目机制）**：story 有 UI/交互面时必须先有 feature 的 `docs/spec/.../feature-<x>/ui-states.json`（或工作空间草稿 `.claude/specs/<specId>/ui-states.json`），运行 `node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <path>` 通过；契约缺失或失败不进编码。核对契约 coverage 与交互面清单一致，不适用项理由是否成立；契约条目与 AC/状态矩阵冲突时上抛，不自行改语义。
-  - **契约缺失时的兜底**：UI story 没有 feature 契约时，设计模式同批产契约内容（按 `../references/ui-states.md`），交主会话落盘并校验；无法确定的状态上抛设计/需求，不臆造。契约是状态清单的唯一结构化载体，`TEST-DESIGN.md` 的状态转移矩阵引用契约状态 ID，不另写一份状态表。
+  - **UI 状态契约门（项目机制）**：story 有 UI/交互面时必须先有 feature 的 `docs/spec/.../feature-<x>/ui-states.json`（或工作空间草稿 `.claude/specs/<specId>/ui-states.json`），运行 `加载 `ui:ui-states`，按其校验命令执行 validate --states <path>` 通过；契约缺失或失败不进编码。核对契约 coverage 与交互面清单一致，不适用项理由是否成立；契约条目与 AC/状态矩阵冲突时上抛，不自行改语义。
+  - **契约缺失时的兜底**：UI story 没有 feature 契约时，设计模式同批产契约内容（按 `ui:ui-states`），交主会话落盘并校验；无法确定的状态上抛设计/需求，不臆造。契约是状态清单的唯一结构化载体，`TEST-DESIGN.md` 的状态转移矩阵引用契约状态 ID，不另写一份状态表。
   - 文案类断言（错误提示 / Toast / 空态 / 确认浮层）以 story / spec / 契约的**文案逐字表**为唯一期望源，无表先上抛需求侧补表、不自行改写期望文案。
 - **AC 覆盖核对 / 验收（链尾）**：逐条 AC 对应用例，标覆盖/缺口/冗余；**必须核对层级覆盖**——AC 标注了适用层（API/UI/E2E/UNIT）时逐层确认有测试，UI/E2E 型 AC 不得只被 API 用例覆盖（先跑 `nexusops-rules autotest ac`，CLI ≥ 2.0.0，拿机器清单；语义复核后出报告）。**已有 `TEST-DESIGN.md` 时对照设计逐条核验条目落点与断言到位**（缺项按设计缺口反馈，不重新枚举）；无设计产物时做整体覆盖核对；AC 全覆盖则不强行造
 - **用例设计（独立调用）**：按业务场景（非接口动作）设计测试用例，复用项目既有测试结构（摸现状确认；不假设项目有某套），产出设计不落码

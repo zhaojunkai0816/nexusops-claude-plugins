@@ -132,7 +132,7 @@ user-invocable: false
 - **测试设计与变异门**：`autotest:test-design`（TEST-DESIGN.md 六节结构、结果锚点证据映射、Gate6 样例值 + 结果变异与两个指标）。
 - **接口/UI 自动化**：`autotest:pytest-api-autotest`（接口）/ `autotest:playwright-ui-autotest`（UI 场景设计 + 工程结构 + 落码）/ `autotest:autotest-loop`（覆盖率驱动补测闭环）。
 - **字段契约对账**：`autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`（前端校验 × 后端注解 × DB 约束三方一致）。
-- **可访问性**：`a11y:a11y-audit-method`（UI 改动需 WCAG 核查时，可选）。
+- **可访问性**：`ui:a11y`（UI 改动需 WCAG 核查时，可选）。
 
 ## 六、加载纪律
 

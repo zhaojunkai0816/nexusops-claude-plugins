@@ -60,11 +60,11 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 
 ## 五、CLI
 
-脚本随 agile-dev 插件分发，不需要拷进项目：
+脚本随 ui 插件分发，不需要拷进项目：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
-node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" report   --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
+node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" validate --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
+node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
 ```
 
 - `validate`：结构 / schemaVersion / source / 引用 / 可达性 / coverage 完整性 / coverage-kind 一致性。

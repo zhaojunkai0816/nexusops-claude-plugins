@@ -108,7 +108,7 @@ nexusops:
         .claude/rules/plugin-development.md:
           - docs-deprecated-word
         # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
-        plugins/a11y/skills/a11y-audit-method/references/wcag-aa-checklist.md:
+        plugins/ui/skills/a11y/references/wcag-aa-checklist.md:
           - WCAG 2.2 已废弃
         plugins/knowledge/skills/knowledge-writing/SKILL.md:
           - deprecated

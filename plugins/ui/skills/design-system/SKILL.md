@@ -1,10 +1,10 @@
 ---
-name: web-design-system
-description: 前端设计系统标准：根 design-tokens.json 单一真相 + 生成物漂移门 + 设计红线 eslint（组件库/令牌外色值/原生弹窗/整页跳转/图标来源）。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。不要用于：审美方向与风格选型（frontend-design / ui-ux-pro-max / ui-style-presets）、设计规格与视觉评审（agile-dev:ui / uiux-reviewer）、项目初始化（/project:new）。
+name: design-system
+description: 前端设计系统标准：根 design-tokens.json 单一真相 + 生成物漂移门 + 设计红线 eslint（组件库/令牌外色值/原生弹窗/整页跳转/图标来源）。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。不要用于：审美方向与风格选型（frontend-design / ui-ux-pro-max / ui-style-presets）、设计规格与视觉评审（不归本 skill）、项目初始化（不归本 skill）。
 user-invocable: false
 ---
 
-# web-design-system —— 前端设计系统标准
+# design-system —— 前端设计系统标准
 
 > 真相源 = 项目根 `design-tokens.json`。代码消费生成物；`DESIGN.md` 只写视觉母题 / 方向 / preset 理由，不复制令牌值。
 
@@ -13,13 +13,13 @@ user-invocable: false
 > 本 skill 只管「令牌与红线怎么落地」。
 >
 > - 审美方向与风格选型：`frontend-design:frontend-design` / `ui-ux-pro-max:ui-ux-pro-max` / `ui-style-presets:style-presets`
-> - 设计规格与视觉评审：`agile-dev:ui`
-> - 项目初始化：`/project:new` 调用本 skill 的前端部件流程
+> - 设计规格与视觉评审：不归本 skill
+> - 项目初始化/对账：项目流程加载本 skill 的前端部件流程
 
 ## 一、设计令牌落地（四步）
 
 1. **建根 `design-tokens.json`**：preset / colors / typography / rounded / spacing / components 等；完整结构与示例见 [references/design-tokens.md](references/design-tokens.md)。值来自 DESIGN.md / 预设卡，DESIGN.md 不再复制值。
-2. **拷脚本**：`${CLAUDE_PLUGIN_ROOT}/scripts/design-tokens.mjs` → 项目 `scripts/design-tokens.mjs`（项目自包含，CI 不依赖插件安装）。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/web/scripts/design-tokens.mjs`。
+2. **拷脚本**：`${CLAUDE_PLUGIN_ROOT}/skills/design-system/scripts/design-tokens.mjs` → 项目 `scripts/design-tokens.mjs`（项目自包含，CI 不依赖插件安装）。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ui/skills/design-system/scripts/design-tokens.mjs`。
 3. **加 npm scripts**：
    ```json
    "tokens:generate": "node scripts/design-tokens.mjs generate --tokens design-tokens.json --out src/styles/generated",

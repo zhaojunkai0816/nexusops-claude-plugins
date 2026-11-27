@@ -115,7 +115,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 回写本次交付的 `.claude/delivery/<id>/INTENT.md`：补 `refs.story` / `refs.spec`（定稿需规路径）；交付目录只引用，不复制需规正文
 - 产品评审 verdict/阻断项回主会话；进入交付时 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`；不单独落审查报告文件
 
-> 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
+> 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 ui:uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
 
 ### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 

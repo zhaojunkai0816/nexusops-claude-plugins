@@ -66,7 +66,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、/project:new |
 | Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、/project:new |
 | Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、/project:update 对账 |
-| 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、/project:new |
+| 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、ui、web、/project:new |
 | 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
 
 > 性能取证可选工具：JMH 作为项目测试依赖引入，async-profiler / arthas 用于 JVM 取证，py-spy 用于 Python 在线采样，Go pprof 内置；前端 Lighthouse CI / size-limit 装项目 devDeps。

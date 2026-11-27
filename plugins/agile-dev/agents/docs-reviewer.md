@@ -60,7 +60,7 @@ omitClaudeMd: true
 
 ## 不审什么
 
-- 代码质量、测试质量 → code-reviewer；spec 合规 → product-spec-reviewer；需规质量 → product-reviewer；UI 还原 → uiux-reviewer。
+- 代码质量、测试质量 → code-reviewer；spec 合规 → product-spec-reviewer；需规质量 → product-reviewer；UI 还原 → ui:uiux-reviewer。
 - 知识整理、重写、补产 → `/knowledge:organize`；文档去留与删除 → 人工核对存活副本 / 证据后处置。
 
 ## 工作流程

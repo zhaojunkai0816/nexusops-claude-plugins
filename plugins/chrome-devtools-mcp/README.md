@@ -55,8 +55,8 @@ chrome-devtools status               # 验证
 
 ## 分工
 
-- a11y 审查**执行方法论**（WCAG 逐条清单 / 走查脚本 / 缺陷分级）→ `a11y:a11y-audit-method`（本 marketplace）
-- a11y 独立会话**深审执行者** → `agile-dev:uiux-reviewer`（a11y 深审模式，跨插件加载上两条）
+- a11y 审查**执行方法论**（WCAG 逐条清单 / 走查脚本 / 缺陷分级）→ `ui:a11y`（本 marketplace）
+- a11y 独立会话**深审执行者** → `ui:uiux-reviewer`（a11y 深审模式，跨插件加载上两条）
 - 浏览器**深度取证**（性能 trace / 堆快照 / Lighthouse / 网络 / cookie）→ 本插件
 - 浏览器**日常自动化与 E2E** → `playwright-cli`（跨浏览器、省 token）；两者互补
 

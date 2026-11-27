@@ -11,7 +11,7 @@ plugins/ui-style-presets/
 │   │                                   #   frontmatter 令牌 + 固定章节（同 DESIGN.md 官方规范）
 │   └── LICENSE                         # 上游 MIT
 ├── skills/style-presets/
-│   ├── SKILL.md                        # 选卡与灌注方法论（consumer：uiux-designer / react·vue-developer / uiux-reviewer / /agile-dev:ui）
+│   ├── SKILL.md                        # 选卡与灌注方法论（consumer：ui:uiux-designer / react·vue-developer / ui:uiux-reviewer / /agile-dev:ui）
 │   └── references/preset-catalog.md    # 选卡目录表（脚本生成，含每卡在线预览链接）
 └── scripts/gen_catalog.py              # 目录表生成脚本
 ```
@@ -19,7 +19,7 @@ plugins/ui-style-presets/
 ## 分工边界
 
 - **本插件管**：风格锚定与令牌灌注（选卡 → 灌 DESIGN.md → preset 锚定标记）。
-- **不归本插件**：审美方向方法论与大胆构图（`frontend-design`）；设计系统/配色/字体知识库查询（`ui-ux-pro-max`）；界面改造与机械检测（`impeccable`）；UI 设计规格产出与评审（`agile-dev` 的 uiux-designer / uiux-reviewer）；shadcn/ui 官方样式（`ui-ux-pro-max:ui-styling`）。
+- **不归本插件**：审美方向方法论与大胆构图（`frontend-design`）；设计系统/配色/字体知识库查询（`ui-ux-pro-max`）；界面改造与机械检测（`impeccable`）；UI 设计规格产出与评审（`ui` 插件的 uiux-designer / uiux-reviewer）；shadcn/ui 官方样式（`ui-ux-pro-max:ui-styling`）。
 - 灌注后的项目 DESIGN.md 是唯一运行时真相源——未装本插件的机器/项目照常用 DESIGN.md，不依赖 presets/。
 
 ## 数据来源与许可

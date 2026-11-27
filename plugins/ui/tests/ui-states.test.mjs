@@ -13,9 +13,9 @@ import {
   main,
   summarizeStates,
   validateStates,
-} from '../scripts/ui-states.mjs'
+} from '../skills/ui-states/scripts/ui-states.mjs'
 
-const script = fileURLToPath(new URL('../scripts/ui-states.mjs', import.meta.url))
+const script = fileURLToPath(new URL('../skills/ui-states/scripts/ui-states.mjs', import.meta.url))
 
 function coverage(overrides = {}) {
   return COVERAGE_ITEMS.map((item) => {
@@ -94,7 +94,9 @@ test('valid contract passes validation', () => {
 })
 
 test('shipped example passes validation', () => {
-  const example = fileURLToPath(new URL('../examples/ui-states.example.json', import.meta.url))
+  const example = fileURLToPath(
+    new URL('../skills/ui-states/examples/ui-states.example.json', import.meta.url),
+  )
   const doc = JSON.parse(readFileSync(example, 'utf8'))
   assert.deepEqual(validateStates(doc, { baseDir: dirname(example) }), [])
 })

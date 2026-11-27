@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ui-states.mjs —— 每个 feature 的 UI 状态契约校验与汇总 CLI（随 agile-dev 插件分发）。
+ * ui-states.mjs —— 每个 feature 的 UI 状态契约校验与汇总 CLI（随 ui 插件分发）。
  *
  * 契约是 feature 交付设计的机器可读伴生文件：列出页面状态、触发条件、期望界面、节点锚点、
  * 状态流转，并用固定 coverage 清单强制逐项表态（covered / n-a + 理由），防止 agent 只写
@@ -10,8 +10,8 @@
  * → coverage 完整性检查。Schema 见 ../schemas/ui-states.schema.json。
  *
  * 用法：
- *   node scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
- *   node scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
+ *   node skills/ui-states/scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
+ *   node skills/ui-states/scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
  *
  * 退出码：0 通过；1 校验失败；2 用法错误；3 读取 / 解析失败。
  */
@@ -21,11 +21,11 @@ import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HELP = `用法:
-  node scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
-  node scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
+  node skills/ui-states/scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
+  node skills/ui-states/scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
 
 契约为 per-feature：docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json。
-字段见当前插件 references/ui-states.md，schema 见 schemas/ui-states.schema.json。`
+字段见 skills/ui-states/references/ui-states.md，schema 见 skills/ui-states/schemas/ui-states.schema.json。`
 
 const SCHEMA_FILE = fileURLToPath(new URL('../schemas/ui-states.schema.json', import.meta.url))
 

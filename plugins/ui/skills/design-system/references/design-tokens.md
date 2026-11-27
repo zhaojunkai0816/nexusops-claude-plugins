@@ -49,7 +49,7 @@ description: 设计令牌单一真相标准：design-tokens.json 结构、校验
 
 ## 二、校验与生成
 
-脚本随 `web` 插件分发；初始化时**原样拷贝**到项目 `scripts/design-tokens.mjs`，项目自包含，CI 不依赖插件安装。
+脚本随 `ui` 插件分发；初始化时**原样拷贝**到项目 `scripts/design-tokens.mjs`，项目自包含，CI 不依赖插件安装。
 
 ```bash
 node scripts/design-tokens.mjs validate --tokens design-tokens.json

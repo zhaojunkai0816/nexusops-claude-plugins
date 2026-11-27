@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * design-tokens.mjs —— 设计令牌单一真相的校验与代码生成 CLI（随 web 插件分发）。
+ * design-tokens.mjs —— 设计令牌单一真相的校验与代码生成 CLI（随 ui 插件分发）。
  *
  * 真相源是 design-tokens.json；本脚本只做机械动作：校验结构 → 生成 CSS 主题变量与 TS 常量。
  * --check 不写盘，生成物与输入不一致即非零退出，供 Gate / CI 做漂移门。
