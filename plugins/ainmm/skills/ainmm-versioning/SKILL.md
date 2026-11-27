@@ -1,6 +1,6 @@
 ---
 name: ainmm-versioning
-description: "版本管理方法论（非全员模块，版本化交付项目才用）：提交规范、版本模型与 SemVer、多模块版本同步、CHANGELOG、Gate0 版本门禁。当用户要「版本 bump、SemVer、多模块版本同步、pom 版本一致性、发版前版本检查、提交规范、commit message 怎么写、生成 changelog、写发布说明」时使用。不用于：非版本化交付项目、AI 署名门禁（ainmm:ainmm-norms）、docs 结构与 memory 设计（ainmm:ainmm-knowledge）。"
+description: "版本管理方法论（非全员模块，版本化交付项目才用）：提交规范、版本模型与 SemVer、多模块版本同步、CHANGELOG、Gate0 版本门禁。当用户要「版本 bump、SemVer、多模块版本同步、pom 版本一致性、发版前版本检查、提交规范、commit message 怎么写、生成 changelog、写发布说明」时使用。不用于：非版本化交付项目、AI 署名门禁（ainmm:ainmm-norms）、docs 结构（knowledge:knowledge-layout）与 memory 设计。"
 disable-model-invocation: true
 ---
 

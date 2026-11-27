@@ -1,10 +1,10 @@
 ---
-description: AINMM 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
+description: 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
 argument-hint: "<补测范围，如：订单模块；可省略，默认全仓>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
 
-# /ainmm:autotest —— 自动化测试补全
+# /autotest:gaps —— 自动化测试补全
 
 > **Windows 提示**：文中 `python3` 命令按 `python3 → python → py` 择一执行；解释器先用 `command -v` + `--version` 探测，跳过 WindowsApps 商店 stub。
 
@@ -12,7 +12,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
-**交互约定**：开工先报预估量——覆盖率采集要跑现有测试套件，先给量级与耗时预估再开跑；收尾必给「下一步精确命令」（缺口未补完给下一轮 `/ainmm:autotest <范围>`，补完给复跑核验命令，可直接粘贴 + 一行理由）。
+**交互约定**：开工先报预估量——覆盖率采集要跑现有测试套件，先给量级与耗时预估再开跑；收尾必给「下一步精确命令」（缺口未补完给下一轮 `/autotest:gaps <范围>`，补完给复跑核验命令，可直接粘贴 + 一行理由）。
 
 ## 定位与边界
 
@@ -24,7 +24,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 ## 前置检查（缺失如实报，不静默降级）
 
 1. **项目上下文**：加载项目上下文与 rules（AGENTS.md / MEMORY.md / PREREQUISITES.md 按需读；缺项标「项目未初始化，建议先 `/ainmm:initialize`」，不阻塞）。
-2. **机器私有配置**：存在项目根 `project.local.yaml` 时先 `set -a; . ./project.local.yaml; set +a`（测试库/账号/服务地址从 KEY 取，不猜）。
+2. **机器私有配置**：存在项目根 `project.local.yaml` 时用 `eval "$(nexusops-rules env)"` 取机器私有 KEY（测试库/账号/服务地址从 KEY 取，不猜；不 source YAML）。
 3. **依赖探测**（按项目栈，缺什么报什么 + 安装方向）：
    - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。
    - Java 覆盖率采集：`command -v mvn` / `java`。

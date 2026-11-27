@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AINMM 知识库确定性审计（只读）。
+"""知识库确定性审计（只读）。
 
 用法:
   python3 knowledge-audit.py [--root <repo>] [--docs-root docs] [--only <dirs>]
@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-# 文档类型 → 深度契约必含关键词（启发式；权威表见 knowledge-audit.md 第 2 节）。
+# 文档类型 → 深度契约必含关键词（启发式；权威表见 knowledge:knowledge-audit 的 SKILL.md 第 2 节）。
 REQUIRED_SECTIONS: dict[str, tuple[str, ...]] = {
     "architecture": ("边界", "视图", "分层", "决策", "原则", "失败", "部署"),
     "flows": ("触发", "步骤", "状态", "异常", "失败", "补偿"),
@@ -57,7 +57,7 @@ README_EXEMPT_DIRS = {"requirements", "spec", "backlog"}
 
 def parse_args() -> argparse.Namespace:
     """解析命令行参数。"""
-    parser = argparse.ArgumentParser(description="AINMM 知识库确定性审计（只读）")
+    parser = argparse.ArgumentParser(description="知识库确定性审计（只读）")
     parser.add_argument("--root", default=".", help="项目根目录（默认当前目录）")
     parser.add_argument("--docs-root", default="docs", help="知识库根（默认 docs）")
     parser.add_argument("--only", action="append", default=[], help="限定顶层目录（可重复或逗号分隔）")

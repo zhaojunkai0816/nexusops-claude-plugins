@@ -40,7 +40,7 @@ nexusops-plugins/
 ## 架构：三层设计
 
 - **基础设施（hook 型）**：事件驱动、无需语义理解。`code-review-graph`（提交即增量更新图谱 + mod 新鲜度守护 + `/crg` 面板）；`guardian`（失败循环哨兵 + 文件预算守卫 + 会话自交接 + hook 观测日志）。
-- **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm。
+- **原子能力插件（skill 型）**：每种能力一个插件（agent + 方法论 skill + reference），独立可调。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm / knowledge。
 - **敏捷交付入口（`agile-dev`）**：入口 command 编排调度角色 agent 或主会话直做，阶段门控、产物落盘；观测反哺交 `ainmm:ainmm-observation`。
 
 插件全表与一句话说明见根 README；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。
@@ -56,7 +56,7 @@ nexusops-plugins/
 | CLI 型 | 工具/服务读写：skill 直调标准 CLI，不写包装脚本、不注册常驻 MCP | `skills/<name>/SKILL.md`（+ 可选 `references/`） |
 | agent | 入口编排内聚合执行者 | `agents/*.md` |
 
-- 手动入口一律 command 形态（仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/clean/reorg/autotest/eval · CRG setup/doctor · security pentest/audit。
+- 手动入口一律 command 形态（仅 `/插件:名` 手动触发）：agile-dev design/ui/director/quick · ainmm initialize/update/clean/reorg/eval · autotest gaps · knowledge organize · CRG setup/doctor · security pentest/audit。
 - command 不能被模型自动或经 Skill 工具程序化调用；需要被 agent/流程加载的方法论与模块仍用 skill。
 - 结构细节、Windows / ZCode 兼容、收录与失败静默见 [`plugin-authoring.md`](.claude/rules/plugin-authoring.md)。
 

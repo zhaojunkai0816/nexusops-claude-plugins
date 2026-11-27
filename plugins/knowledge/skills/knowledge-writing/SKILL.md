@@ -1,8 +1,26 @@
-# 知识内容方法论（沉淀 / 写法 / 组织 / 检索准备）
+---
+name: knowledge-writing
+description: 知识文档内容方法论：什么知识值得沉淀、载体分流、正文结构与写法、知识地图、SOP 形成、回源与 AI 初稿标注。当用户要「写知识文档、什么该写 docs、知识放哪、知识地图、SOP 怎么写、文档太浅」时使用。不用于目录结构装配（knowledge:knowledge-layout）、保鲜审计（knowledge:knowledge-audit）、技术债台账（knowledge:knowledge-debt）。
+---
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（内容层·写作主干）。
-> 同目录分册：[knowledge-debt.md](knowledge-debt.md) 技术债台账 · [knowledge-audit.md](knowledge-audit.md) 保鲜与深度审计 · [knowledge-retrieval.md](knowledge-retrieval.md) 知识检索协议。
-> 结构层（目录总览 / 按需装配 / 落位）见 [general-docs-layout.md](general-docs-layout.md)。
+# knowledge-writing —— 知识文档内容方法论
+
+跨项目通用。知识库的价值不在目录本身，而在**写进去的东西能不能被下一个会话直接消费**：只写不可推导的语义、决策与规则，能直接读源的现状不写成文档。
+
+## 适用
+
+- 判断某类信息该不该沉淀、该落哪个载体（`docs/` / `.claude/rules/` / ADR / TODO / memory）。
+- 写知识文档：正文结构、断言证据、知识地图、SOP 步骤化、回源与保鲜字段。
+- 审查「文档太浅 / 大杂烩 / 只有结论没有依据」的写法问题。
+
+## 核心原则
+
+- **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。三问不过就不写。
+- **载体分流**：决策 → `decisions/`；业务规则 → `domain/`；契约语义 → `services/`；字段级 schema / 端点清单 → 直接读代码 / OpenAPI；过程态 → 工作空间或 TODO。
+- **断言带证据**：结构性断言标 `file:line`，链路 / 时序配 mermaid，推断与未知显式标 `assumed` / `inferred` / `unknown`。
+- **AI 产出不当事实**：AI 起草、未人工确认的知识文档标「AI 初稿待人工确认」；业务规则不凭代码臆断，回源查已确认知识。
+- **知识地图是路由不是清单**：README 与知识地图给「按需查阅路径」，逐文件清单交给索引生成器。
+
 
 ## 1. 知识分流矩阵
 
@@ -75,7 +93,7 @@
 - **多模块形态**：知识库集中根 `docs/`，模块目录按需薄建。
 ```
 
-**机检**：`/ainmm:knowledge` 审计的 `long_blocks` / `nested_parens` / `heading_jumps` 指标；CLI 侧 `docs-prose-structure` / `docs-prose-layout`（≥ 7.1.0）。
+**机检**：`/knowledge:organize` 审计的 `long_blocks` / `nested_parens` / `heading_jumps` 指标；CLI 侧 `docs-prose-structure` / `docs-prose-layout`（≥ 7.1.0）。
 
 ## 3.2 写法细则
 
@@ -101,7 +119,7 @@
 
   - **会话 ID**：运行 `nexusops-rules session-id`（CLI ≥ 3.1.0）取真实值，禁照抄存量文头；取不到向用户要。
   - **不建更新日志**：log.md / history 不做——git 历史已覆盖演进轨迹。
-  - **保鲜协议**：`source_files` + `anchor_commit` 声明依赖面与确认锚点，供漂移检测比对（见 [knowledge-audit.md](knowledge-audit.md)）。锚点是兜底不是许可——能直接从源导出的现状不写文档，别用锚点长期养镜像。
+  - **保鲜协议**：`source_files` + `anchor_commit` 声明依赖面与确认锚点，供漂移检测比对（见 `knowledge:knowledge-audit`）。锚点是兜底不是许可——能直接从源导出的现状不写文档，别用锚点长期养镜像。
   - **确认态保护**：缺 `confirmed` = AI 初稿未确认；有 `confirmed` 的文档禁直接覆盖，只给 diff 待人批。确认动作 = 改正文 + 刷新 `confirmed` 与 `anchor_commit`。
   - **依赖面必挂锚点**：挂了 `source_files` 却缺锚点的文档会被检测提示补。
   - **只记责任、不全量署名**：作者 / 时间 / 决策人不写——git blame 与 `git log` 回答。SOP 在 `metadata.owner` 记现行责任人；来源是具体人时在「来源」写明。
@@ -211,7 +229,7 @@ docs/<dir>/
 - **目录 README 两段式**：§1 介绍 / 规范（目录手册：定位、放什么 / 不放什么、命名、文头、新增与清理）+ §2 索引（`## 索引` 段，生成器维护）。
 - **两命令分工**：`/ainmm:initialize` 建目录时按两段式生成并从扫描证据填实 §1；`/ainmm:update` 对账 §1 是否写实、§2 是否漂移。
 - **根 README 三件事**：知识库怎么用、目录索引（生成）、跨目录全局约定。不写逐文件清单、单目录规范、状态跟踪。
-- **根索引用目录模式**：`nexusops-rules docs index` 的 `index.root_mode: directories`（`project.yaml` 的 `nexusops.ainmm.index`，≥ 5.3.0）只列目录并链到各目录 README。文件清单归各目录 README，父级不复制子级清单。
+- **根索引用目录模式**：`nexusops-rules docs index` 的 `index.root_mode: directories`（`project.yaml` 的 `nexusops.knowledge.index`，≥ 5.3.0）只列目录并链到各目录 README。文件清单归各目录 README，父级不复制子级清单。
 - **逐文件枚举两条路**：①生成器重写 `## 索引` 段；②机器校验手维护索引（`docs check` 的 `docs-debt-index` 与 `docs-index-completeness`）。
 - **索引行不抄状态**：偿还进度等细节留详情文件，抄进索引的活数据必腐。
 - **地图保鲜**：`/ainmm:update` 对账知识地图与实际目录一致性；指向不存在 / 过时文档比没有更糟。
@@ -241,9 +259,16 @@ docs/<dir>/
 
 ## 8. 配置对方法论的影响
 
-`nexusops.ainmm` 的 schema 见项目根 [`project.example.yaml`](../../../../../project.example.yaml)，读取语义见 `/ainmm:knowledge` 的命令配置节。**方法论只依赖两项**：
+`nexusops.knowledge` 的 schema 见项目根 [`project.example.yaml`](../../../../project.example.yaml)，读取语义见 `/knowledge:organize` 的命令配置节。**方法论只依赖两项**：
 
 - `notes[]`：写作引导，原样注入子代理 prompt。
 - `documents[]`：目标文档计划，审计覆盖基线与 `generate` 优先级。
 
 其余键（`index` / `freshness` / `audit` / `refactor`）是命令与工具的运行参数，不改变写作方法。
+
+## 边界
+
+- 目录结构、选组、迁移与 AGENTS.md 目录段 → `knowledge:knowledge-layout`
+- 保鲜、漂移、深度契约与审计 → `knowledge:knowledge-audit`
+- 技术债台账 → `knowledge:knowledge-debt`
+- 知识检索路径 → `knowledge:knowledge-retrieval`

@@ -1,7 +1,25 @@
-# 知识保鲜与深度审计
+---
+name: knowledge-audit
+description: 知识库保鲜与深度审计：漂移检测、深度契约、审计六维、整理动作与验收记分卡。当用户要「知识库审计、文档过期、保鲜、漂移、深度不够、docs 体检」时使用。不用于目录结构装配（knowledge:knowledge-layout）、内容写法（knowledge:knowledge-writing）、技术债台账（knowledge:knowledge-debt）。
+---
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（保鲜 + 深度契约 + 审计六维）。
-> 写作主干见 [knowledge-methodology.md](knowledge-methodology.md)；技术债台账见 [knowledge-debt.md](knowledge-debt.md)；检索协议见 [knowledge-retrieval.md](knowledge-retrieval.md)。
+# knowledge-audit —— 知识库保鲜与深度审计
+
+知识库审计分两层：**确定性信号**管「有没有、规不规范」，**语义复核**管「够不够深、说法对不对」。两层各管一段，不互相替代。
+
+## 适用
+
+- 全库或局部知识库体检：结构、覆盖、深度、格式、保鲜、过程泄漏六维。
+- 判断文档是否过期（自身年龄轴 + 引用对象轴）、是否达到深度契约。
+- 为整理动作分级排序（P0/P1/P2），给出可执行的验收记分卡。
+
+## 核心原则
+
+- **确定性优先**：能机器判的用确定性检查（`nexusops-rules docs check` / `docs drift`、`knowledge-audit.py`、`doc-freshness.py`），模型只解释与判断语义。
+- **深度按文档类型**：architecture / flows / services / domain / data-model / infrastructure / sop / ui / decisions / debt 各有必含小节，不用一套标准套所有文档。
+- **确认态保护**：带 `confirmed` 的文档只给 diff，禁止直接覆盖。
+- **不自动删**：过期 / 重复 / 无主文档标 `delete-candidate`，交付生命周期清理入口处置。
+
 
 ## 1. 保鲜与废弃
 
@@ -11,9 +29,9 @@
   - **口径**：比对机制、出参与退出码以 `nexusops-rules explain` 与 CLI 仓协议文档为准。
   - **消费**：`/ainmm:update` 与 `architecture:architecture-health` 的时效性检查消费其输出；命中提示人工复核，确认态保护照旧、不自动改写。
   - **调用**（项目根执行）：`nexusops-rules docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]`。
-  - **排除**：vendor 快照 / 第三方资料目录用 `--exclude` 跳过；项目级默认排除配 `project.yaml` 的 `nexusops.ainmm.freshness.exclude`（`enabled: true` 时生效）。
+  - **排除**：vendor 快照 / 第三方资料目录用 `--exclude` 跳过；项目级默认排除配 `project.yaml` 的 `nexusops.knowledge.freshness.exclude`（`enabled: true` 时生效）。
 - **对象轴新鲜度（无协议文档与 memory）**：
-  - **工具**：[doc-freshness.py](../../../scripts/doc-freshness.py)（确定性）——引用源文件最后 git 提交晚于条目日期（默认 +1 天缓冲吸收当天噪声）→ `possibly_stale`；判据不可得（未跟踪 / 无日期锚点 / 未检出关联源）如实 `unknown`，不猜。
+  - **工具**：[doc-freshness.py](../../scripts/doc-freshness.py)（确定性）——引用源文件最后 git 提交晚于条目日期（默认 +1 天缓冲吸收当天噪声）→ `possibly_stale`；判据不可得（未跟踪 / 无日期锚点 / 未检出关联源）如实 `unknown`，不猜。
   - **分工**：协议挂载文档走 `docs drift` 两级比对；本脚本补**无协议文档与 `.claude/memory/`** 的对象轴——两条轴互补（一个管协议漂移、一个管对象变没变）。源文件新鲜度只认 git 提交时间，mtime 禁用（clone 场景全量假阳性）；gitignore 忽略项自动剔除（memory 显式纳入例外）。
   - **调用**（项目根执行）：`python3 scripts/doc-freshness.py [--no-memory] [--buffer-days 1] [--format text|json] [--budget 30]`（脚本随插件分发，`${CLAUDE_PLUGIN_ROOT}/scripts/` 定位）；分组列举行数 `--budget` 控制（0 = 全量）。
   - **消费**：`/ainmm:update` 保鲜对账引用其输出；`possibly_stale` 命中提示人工复核，确认态保护照旧、不自动改写。
@@ -23,7 +41,7 @@
   - 协议挂载文档 `confirmed` 久远走 `docs drift`；无协议文档与 memory 的对象轴由 `doc-freshness.py` 出确定性清单（`possibly_stale` / `unknown` 分组）→ 命中提示人工复核，不自动改写。
   - 文头元数据行缺失 / 不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示。
 - **下沉与上浮**：某类知识 ≥3 次被引用 / 踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）；AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
-- **技术债台账**：按 [knowledge-debt.md](knowledge-debt.md) 对账——复审到期、偿还证据、代码标记 ↔ 索引行 ↔ 详情文件一对一。
+- **技术债台账**：按 `knowledge:knowledge-debt` 对账——复审到期、偿还证据、代码标记 ↔ 索引行 ↔ 详情文件一对一。
 
 ## 2. 知识文档深度契约
 
@@ -46,18 +64,18 @@
 
 **业务 why 代码里没有** → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
 
-**豁免**：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`knowledge-audit.py` 的 `doc_type` 独立判 `glossary`）；载体规约见 [general-docs-layout.md](general-docs-layout.md) 组一「术语表」。
+**豁免**：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`knowledge-audit.py` 的 `doc_type` 独立判 `glossary`）；载体规约见 `knowledge:knowledge-layout` 组一「术语表」。
 
 ## 3. 审计六维
 
-`/ainmm:knowledge` 的验收基准。审计分两层：确定性信号管「有没有、规不规范」，语义复核管「够不够深、说法对不对」。两层各管一段，不互相替代。
+`/knowledge:organize` 的验收基准。审计分两层：确定性信号管「有没有、规不规范」，语义复核管「够不够深、说法对不对」。两层各管一段，不互相替代。
 
-- **确定性信号**：`nexusops-rules docs check` / `docs drift` / [knowledge-audit.py](../../../scripts/knowledge-audit.py)。
+- **确定性信号**：`nexusops-rules docs check` / `docs drift` / [knowledge-audit.py](../../scripts/knowledge-audit.py)。
 - **语义复核**：子代理读正文 + 一跳引用。
 
 | 维度 | 判定 | 确定性证据 |
 | --- | --- | --- |
-| 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [general-docs-layout.md](general-docs-layout.md) |
+| 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + `knowledge:knowledge-layout` |
 | 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 第 2 节契约逐项核 | `knowledge-audit.py` 的 `required_sections` / `depth_score` + 语义复核 |
 | 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `knowledge-audit.py` 的 `prose` 指标 |
@@ -77,3 +95,10 @@
 | `delete-candidate` | 过期 / 重复 / 无主文档 | 本命令不删——交 `/ainmm:clean`（存活副本 / 证据） |
 
 整理完成后跑第 3 节六维复核；不达标只对剩余缺口再迭代（默认最多 2 轮），仍不达标如实列残留，不硬凑。
+
+## 边界
+
+- 目录装配、选组、迁移 → `knowledge:knowledge-layout`
+- 知识内容写法与知识地图 → `knowledge:knowledge-writing`
+- 技术债台账 → `knowledge:knowledge-debt`
+- 检索路径 → `knowledge:knowledge-retrieval`

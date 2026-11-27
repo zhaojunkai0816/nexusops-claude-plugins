@@ -4,6 +4,14 @@
 
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `python:python-quality-gates` 的 pyproject 模板与 legacy-black-migration 为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
 
+## 入口 command（手动触发）
+
+| 入口 | 做什么 |
+| --- | --- |
+| `/autotest:gaps` | 覆盖率与缺口驱动的补测编排：读项目上下文与真实 Gate 命令 → 按栈采集覆盖率 → autotest-loop store/analyze/suggest → 缺口分层归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 调对应 skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收。 |
+
+本入口只做编排；方法论、场景模板、断言纪律与分层判据全在下面各 skill。
+
 ## 五块能力
 
 ## 1. pytest 接口测试（AO 四层 + lint hook）

@@ -1,6 +1,11 @@
+---
+name: knowledge-agile-docs
+description: 敏捷需求流文档落点：requirements/spec/backlog 分层、AGENTS.md 目录段补丁、全局架构篇与技术 spec 产出规约。当用户要「需求流文档落点、技术 spec 怎么写、story 交付设计、AGENTS.md 目录结构段」时使用。不用于知识库结构装配（knowledge:knowledge-layout）、内容写法（knowledge:knowledge-writing）。
+---
+
 # 敏捷需求流文档落点约定
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（需求流组 docs 装配）。命令确认用户需要需求流目录后按本文件落地。聚合需求流组专属内容（落点约定 + AGENTS.md 目录段补丁）；规范结构装配、偏差迁移与其余先例组见同目录 [general-docs-layout.md](general-docs-layout.md)，知识内容方法论见 [knowledge-methodology.md](knowledge-methodology.md)。
+> 本 skill 负责需求流组的 docs 装配：需求流目录落点约定 + AGENTS.md 目录段补丁。规范结构装配、选组与落位见 `knowledge:knowledge-layout`；内容写法见 `knowledge:knowledge-writing`。
 
 > 与 agile-dev 命令的交接点：agile-dev 各角色读项目根 `AGENTS.md`「目录结构」段「文档落点」小节拿落点（本文件「AGENTS.md 目录段补丁」节产出的约定，initialize 敏捷形态产物）——**不产 `.claude/rules/docs-convention.md` 薄索引**（真相源唯一化；存量该文件由 `/ainmm:update` 提议迁移合并后删除）。
 
@@ -8,7 +13,7 @@
 
 ```
 docs/
-├── README.md          # 文档库索引（目录级路由，非逐文件枚举；枚举交给 `nexusops-rules docs index` 标记段或子目录 README，骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md）
+├── README.md          # 文档库索引（目录级路由，非逐文件枚举；枚举交给 `nexusops-rules docs index` 标记段或子目录 README，骨架模板见 `knowledge:knowledge-layout` 的「docs/README.md 骨架」节）
 ├── requirements/      # 需规（产品视角，跑需求流才建）
 │   └── epic-<kebab>/
 │       ├── _index.md           # epic 概览（可选，多个 feature 时建）
@@ -175,7 +180,7 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 
 ## flows 关键链路产出规约（docs/flows/<链路名>.md + README 索引）
 
-域级关键链路的运行时图示——多 story 共享同一条运行时链路时（登录全链/异步投递链/双凭证轮换链之类），链路图 `docs/flows/` 一份供各 story spec 引用；仅单 story 消费的编排图内嵌 spec 不单开文件。目录语义沿 general-docs-layout 业务知识组 `flows/` 行（业务如何流转：场景→链路），本节是需求流生产侧规约（触发/形态/校准），两处不重复定义。
+域级关键链路的运行时图示——多 story 共享同一条运行时链路时（登录全链/异步投递链/双凭证轮换链之类），链路图 `docs/flows/` 一份供各 story spec 引用；仅单 story 消费的编排图内嵌 spec 不单开文件。目录语义沿 `knowledge:knowledge-layout` 的业务知识组 `flows/` 行（业务如何流转：场景→链路），本节是需求流生产侧规约（触发/形态/校准），两处不重复定义。
 
 - **触发**（architect 出 spec 时判定）：域级链路 + 复杂度命中任一（跨层 ≥3 跳 / 异步 / 状态机 / 跨域交互）即画；CRUD 单表直通不画（注解与代码图谱已表达）。
 - **形态**：mermaid 时序图（关键失败分支用 alt 标注语义，如防探测分支）+ 文头元信息（场景一行 + 溯源链接：story/契约/域知识 + **校准状态：`设计稿`｜`已校准（<日期>）`**）。
@@ -195,7 +200,7 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 
 ## AGENTS.md 「目录结构」段敏捷形态补丁
 
-其余目录的段片段见同目录 [general-docs-layout.md](general-docs-layout.md)（先例词表四组）。**需求流**目录在该段**追加**以下内容（替换默认 docs/ 一行）：
+其余目录的段片段见`knowledge:knowledge-layout` 的结构装配内容（先例词表四组）。**需求流**目录在该段**追加**以下内容（替换默认 docs/ 一行）：
 
 ```markdown
 - `docs/` —— 项目文档库（详见 docs/README.md）。
@@ -220,5 +225,5 @@ spec 分两层，落镜像目录 `docs/spec/epic-<kebab>/feature-<kebab>/`（目
 需求流目录在装配推导结果**经用户确认**后才装配（不自动判定，不因 DDD/需求信号自动建；信号只参与推导推荐）。
 
 - **确认结果含需求流组** → 命令建 requirements/spec/backlog 空骨架（各一个 `.gitkeep`，目录内落首篇文档后即删——ainmm 插件 hook 自动清理；architecture/ 属应用设计组，同确认才建骨架）+ AGENTS.md 目录段追加本补丁（落点约定真相源，**不产 rules 薄索引**）。architecture 落点行（补丁中）恒保留——它定义蓝图出现时的去处，未建目录时首篇蓝图落盘即按落点建，与「骨架同确认才建」不冲突。flows/ 同模式不预建骨架，落点行恒保留（首个链路图落盘即建）。
-- **确认结果不含需求流组** → 不建需求骨架、不写落点约定；AGENTS.md 目录段用 [general-docs-layout.md](general-docs-layout.md) 对应确认目录的片段拼接。
+- **确认结果不含需求流组** → 不建需求骨架、不写落点约定；AGENTS.md 目录段用 `knowledge:knowledge-layout` 的结构装配内容对应确认目录的片段拼接。
 - **目录漂移**（update 时对账）：项目新出现 `docs/requirements/` 等需求流目录 → 开始跑需求工作流，update 提议补落点约定（AGENTS.md 目录段追加本补丁，用户确认后落盘）；逆向（清空需求目录）→ 提示退场（用户确认）。

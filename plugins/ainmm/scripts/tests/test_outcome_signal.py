@@ -45,12 +45,12 @@ class CaptureOutcomeTests(unittest.TestCase):
     def test_writes_outcome_line(self):
         """合法 outcome 落一行聚合台账（sid 取前 8 位）。"""
         CAP.capture_outcome(
-            ["success", "--skills", "ainmm:ainmm-knowledge,java:java-coding-style", "--memo", "覆盖判据对了"]
+            ["success", "--skills", "knowledge:knowledge-layout,java:java-coding-style", "--memo", "覆盖判据对了"]
         )
         line = open(self.log, encoding="utf-8").read().strip()
         self.assertIn(" | outcome | abcdef12 | ", line)
         self.assertIn("result=success", line)
-        self.assertIn("skills=ainmm:ainmm-knowledge,java:java-coding-style", line)
+        self.assertIn("skills=knowledge:knowledge-layout,java:java-coding-style", line)
         self.assertIn("memo=覆盖判据对了", line)
 
     def test_invalid_result_rejected(self):

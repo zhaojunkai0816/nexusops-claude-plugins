@@ -1,15 +1,32 @@
-# 知识目录装配（initialize/reorg 共用）——规范结构目标态 + 偏差迁移
+---
+name: knowledge-layout
+description: 项目知识库结构装配与迁移：规范目录目标态、按需选组、既有布局偏差迁移、单仓/多工作区/monorepo 落位、AGENTS.md 目录段与 docs/README 骨架。当用户要「设计 docs 目录、知识库结构、docs 迁移、知识库分组、知识库落位」时使用。不用于知识内容写法（knowledge:knowledge-writing）、保鲜审计（knowledge:knowledge-audit）、技术债台账（knowledge:knowledge-debt）。
+---
 
-> 本文件是 `ainmm:ainmm-knowledge` skill 的 reference（知识库结构装配·结构层），是装配流程的唯一真相源（SKILL.md 只给原则）。装配模型：**盘点既有布局偏差 → 按需选组 → 迁移进规范结构 → 用户确认后落盘**。
+# knowledge-layout —— 知识库结构装配
 
-> 先例词表（四组参考结构）是**规范目标**（不是参考命名）：组可裁剪，但选定组的目录名与组织必须规范，不保留项目自造结构；既有布局只作迁移来源。
+跨项目通用。**规范结构是目标态**，不以项目既有布局为默认：旧项目的散落文档、自造目录只作「迁移来源」，迁进规范目录并统一命名。例外两项：「仓库即知识库」（产物本体是文档的仓，治理对象是根结构）与「外部 wiki/文档站」（仓内只留入口指针，不复制正文）。
 
-相关分册：
+## 适用
 
-- **知识内容方法论**（沉淀判断/写法/知识组织/知识地图/存量系统不反向生成/回源）见同目录 [knowledge-methodology.md](knowledge-methodology.md)。
-- 保鲜与审计见 [knowledge-audit.md](knowledge-audit.md)。
-- 技术债见 [knowledge-debt.md](knowledge-debt.md)。
-- **需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见同目录 [agile-docs-layout.md](agile-docs-layout.md)。
+- 设计或装配项目 `docs/` 目录：按需选组、目录命名、单仓 / multi 工作区 / monorepo 落位。
+- 盘点既有知识载体与规范结构的偏差，产出迁移清单。
+- 生成 AGENTS.md「目录结构」段、`docs/README.md` 与目录 README 骨架。
+
+## 核心原则
+
+- **规范结构优先，既有布局必须迁移**：盘点的目的是识别偏差并迁移，不沿用自造结构、不做「就地增量」了事。
+- **按需选组，但结构必须规范**：装哪些组由项目需要决定；选定后目录名与组织必须用先例词表，不保留自造命名。
+- **落位跟多模块形态走**：单仓 → 仓根 `docs/`；multi 工作区 → 工作区根集中；monorepo → 仓根集中，模块默认不建 `docs/`。
+- **存量系统不反向生成现状文档**：模块清单、依赖树、端点、字段、列字典直接读代码 / DDL / OpenAPI / CRG。
+
+
+相关 skill：
+
+- **知识内容方法论**（沉淀判断/写法/知识组织/知识地图/存量系统不反向生成/回源）见 `knowledge:knowledge-writing`。
+- 保鲜与审计见 `knowledge:knowledge-audit`。
+- 技术债见 `knowledge:knowledge-debt`。
+- **需求流目录细节**（落点约定/AGENTS.md 目录段补丁）见 `knowledge:knowledge-agile-docs`。
 
 ## 第一步：盘点既有布局与规范偏差（迁移来源，不是遵循对象）
 
@@ -45,13 +62,13 @@
 
 | 目录 | 定位 | 适用信号 |
 | --- | --- | --- |
-| `domain/` | 业务是什么：核心概念与元语消歧（同名不同义先查这）、业务规则与领域原则（幂等/一致性/降级/兼容）、状态流转；**业务不变式带编号定义唯一在这**（供 data-model 引用承载点，不重抄）；多业务域按「总览 + 每域一文件」组织（见 [knowledge-methodology.md](knowledge-methodology.md) 结构化知识组织节） | 业务名词密集、DDD 分层 |
+| `domain/` | 业务是什么：核心概念与元语消歧（同名不同义先查这）、业务规则与领域原则（幂等/一致性/降级/兼容）、状态流转；**业务不变式带编号定义唯一在这**（供 data-model 引用承载点，不重抄）；多业务域按「总览 + 每域一文件」组织（见 `knowledge:knowledge-writing` 结构化知识组织节） | 业务名词密集、DDD 分层 |
 | `flows/` | 业务如何流转：场景 → 链路（入口 API/同步调用/异步消息/异常与补偿） | 跨系统链路、异常补偿复杂 |
 | `services/` | 系统对外承诺什么：服务职责与边界、契约语义（错误语义/幂等/兼容与版本承诺）、依赖与所有权、限流/SLA。**端点/参数/字段/错误码清单直接读代码/OpenAPI**，不写、不生成；语义组织对齐 `java:java-api-design` 的 contract-deliverables | 多服务/多模块、被依赖 |
 | `decisions/` | 为什么这样设计：ADR（日期制命名 `adr-YYYYMMDD-<slug>.md`，**不编号**——删篇不重排/不留空洞；背景/备选/结论）+ 历史决策与兼容原因——业务规则勿凭代码臆断，先查这。**只收已拍板的设计裁定**（写得出背景 + 被否备选的才是决策）；**不收**任务清单/开发计划（执行用→根 `TODO.md`/工作空间）、状态跟踪、业务规则（→`domain/`） | 有架构决策要留痕 |
 | `references/` | 权威参考：PRD/外部规范文档——只放链接指针不复制正文 | 外部文档多 |
 
-- **README 增设「知识地图（按需查阅路径）」段**，给 AI 确定性阅读路径（懂名词→domain · 动链路→flows · 问为什么→decisions · 查中间件/部署机制→architecture · 找原始资料→references），写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节。
+- **README 增设「知识地图（按需查阅路径）」段**，给 AI 确定性阅读路径（懂名词→domain · 动链路→flows · 问为什么→decisions · 查中间件/部署机制→architecture · 找原始资料→references），写法见 `knowledge:knowledge-writing`「知识地图」节。
 - **一篇一主题**：一个业务概念/一条链路/一个服务或模块/一个决策，文件名即检索入口。
 - **术语表（`domain/glossary.md`）**：领域术语速查，**懒填充**——被反复误读的术语才收，不预填、不为写而写。每词条一个小节：小节标题即术语名，下接定义段（≤3 句：是什么、管什么、边界）与「**别这么用**」清单（每条一个误读 + 正确处置）；audit 对 glossary 免深度契约（术语速查不是结构化知识文档）。
 - **中间件与配置不进本组**：缓存/MQ/定时任务的使用机制归组三 `architecture/<子系统>/`，选型理由归 `decisions/`，配置键与默认值直接读配置文件（不写、不生成）；数据形态归 `data-model/`。
@@ -73,7 +90,7 @@
 | `backlog/` | 需求池（未确认要做） | 同上 |
 
 - **机制产物**：本组建时落 AGENTS.md「目录结构」段需求流补丁（落点约定真相源，agile-dev 各角色读它拿落点），**不另产 rules 薄索引**——**只有本组建时落**。
-- **细节**（完整目录树/命名规则/AGENTS.md 目录段补丁）见 [agile-docs-layout.md](agile-docs-layout.md)。
+- **细节**（完整目录树/命名规则/AGENTS.md 目录段补丁）见 `knowledge:knowledge-agile-docs`。
 - **注意**：DDD 分层不是本组信号（那是组一的）——不因扫到 DDD 自动建需求目录；本组只在用户确认需要时装配。
 
 ### 组三 · 应用设计组
@@ -85,9 +102,9 @@
 | `architecture/` | 系统架构/模块划分/技术选型 + 机制/子系统详设（状态机/流程/核心算法按 `architecture/<子系统>/<主题>.md` 蓝图主题文档落，**不单设详设目录**）；**产出方法经 `architecture:explore`（证据模型 + 视图 + 图选型），本节只管落点** | 后端应用/平台 |
 | `ui/` | 前端呈现知识：页面/路由清单、线框、交互流程、组件与视觉规范（后端机制详设不在这——归 `architecture/` 子系统蓝图） | 有前端/工作台界面 |
 | `data-model/` | 数据形态知识：建模决策与取舍、约束/索引的推导理由、跨域数据语义、保留与归档口径。**列字典/DDL/迁移脚本归工程侧 DB 脚本**，直接读源，不写、不生成；中间件使用机制归 `architecture/`，不在此 | 有 DB schema |
-| `sop/` | **步骤化操作流程（SOP/Runbook）**：会重复 + 做错有代价 + 可步骤化三条同满足才写；形成时机与生命周期见 [knowledge-methodology.md](knowledge-methodology.md) SOP 节 | 有需人工按流程执行的重复操作（要发版/有应急/流程靠口口相传） |
+| `sop/` | **步骤化操作流程（SOP/Runbook）**：会重复 + 做错有代价 + 可步骤化三条同满足才写；形成时机与生命周期见 `knowledge:knowledge-writing` SOP 节 | 有需人工按流程执行的重复操作（要发版/有应急/流程靠口口相传） |
 | `troubleshooting/` | **已发生故障的案例库**：现象 → 原始错误 → 根因 → 处理 → 复验；一次故障一条，同根因复现追加日期；同根因第 2 次复现且步骤稳定 → 抽 `sop/`，案例只留现场并链接 | 系统已运行，故障反复出现 |
-| `debt/` | **技术债台账**：已存在实现的可描述维护成本（设计/代码/测试/文档/依赖/运维/数据）。`README.md` 固定两段：简介 + `## 索引`（由 `nexusops-rules docs index` 从详情文头生成，禁手改；ID/类型/证据/维护成本/状态/复审日期在详情文件不抄进索引），**每笔债务有详情记录**（默认 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`；同模块可合并为模块级文件，一条债一个 `#` 标题 + 固定小节「成因与取舍 / 影响 / 偿还（建议 / 成功判据 / 回退 / 触发 / 承接）/ 证据」，不用表格承载条目；类型前缀 + 登记日期，与 ADR 同构）；索引完整性由 `nexusops-rules docs check` 的 `docs-debt-index`（ERROR）机检（详情文件漏登记即拦），索引形态由 `docs-debt-index-generated`（ERROR）机检（缺 `## 索引` 或段内手写表格即拦）；代码级债务在代码现场留 `debt-<域>-<3位序号>` 注释标记；偿还即删详情文件 + 索引行 + 标记、接受项定期复审（写法见 [knowledge-debt.md](knowledge-debt.md) 与 [debt-template.md](debt-template.md)） | 存量系统持续演进 / 架构评审产债务 / 质量度量暴露存量高分清单 |
+| `debt/` | **技术债台账**：已存在实现的可描述维护成本（设计/代码/测试/文档/依赖/运维/数据）。`README.md` 固定两段：简介 + `## 索引`（由 `nexusops-rules docs index` 从详情文头生成，禁手改；ID/类型/证据/维护成本/状态/复审日期在详情文件不抄进索引），**每笔债务有详情记录**（默认 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`；同模块可合并为模块级文件，一条债一个 `#` 标题 + 固定小节「成因与取舍 / 影响 / 偿还（建议 / 成功判据 / 回退 / 触发 / 承接）/ 证据」，不用表格承载条目；类型前缀 + 登记日期，与 ADR 同构）；索引完整性由 `nexusops-rules docs check` 的 `docs-debt-index`（ERROR）机检（详情文件漏登记即拦），索引形态由 `docs-debt-index-generated`（ERROR）机检（缺 `## 索引` 或段内手写表格即拦）；代码级债务在代码现场留 `debt-<域>-<3位序号>` 注释标记；偿还即删详情文件 + 索引行 + 标记、接受项定期复审（写法见 `knowledge:knowledge-debt` 与 `knowledge:knowledge-debt`） | 存量系统持续演进 / 架构评审产债务 / 质量度量暴露存量高分清单 |
 
 - **AGENTS.md 目录段片段**（按实际建目录列）：`architecture/ 架构与子系统详设（含部署拓扑/中间件机制） · ui/ 前端呈现 · data-model/ 数据形态与决策 · sop/ 操作流程 · troubleshooting/ 故障案例 · debt/ 技术债台账`。
 
@@ -149,9 +166,88 @@
 ## 创建动作（用户确认后，initialize 步骤 4 / reorg 执行）
 
 - **按确认的目录集建目录**（各一个 `.gitkeep` 作空目录占位，目录内落首篇文档后即删——ainmm 插件 hook 在 SessionStart/Stop 自动清理；已有目录跳过，同 initialize 一贯原则不覆盖）。**多模块形态**：目录建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块（子仓/模块目录）不建（用户确认薄建个别模块除外）。
-- `docs/README.md` 索引按实际建的目录列（骨架模板见 `ainmm:ainmm-norms` 的 references/context-template.md；建议 `index.root_mode: directories`，根索引只列目录）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 [knowledge-methodology.md](knowledge-methodology.md)「知识地图」节）。
+- `docs/README.md` 索引按实际建的目录列（骨架模板见 本文「docs/README.md 骨架」节；建议 `index.root_mode: directories`，根索引只列目录）；**含组一目录 → 增设「知识地图（按需查阅路径）」段**（写法见 `knowledge:knowledge-writing`「知识地图」节）。
 - **每个确认的目录建一份 `<目录>/README.md`（固定两段式）**：§1 目录手册（定位、放什么/不放什么、命名、文头、新增与清理——从扫描证据填实，禁一句话占位）+ §2 `## 索引` 段（到下一个二级标题之间，生成器维护）。
-- AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 agile-docs-layout.md 补丁）；**多模块形态增补「仓库布局」表**（见「落位」节；monorepo 另按需生成模块级 `<module>/AGENTS.md` 薄版，模板同节）。
-- **确认结果含需求流组** → AGENTS.md 目录段追加需求流补丁（见 agile-docs-layout.md，不产 rules 薄索引）；其余组不落。
-- **含组一 + 存量系统**（已有代码）→ 不从代码反向生成现状文档；只从既有方案/复盘提炼决策与规则线索（经用户确认，方法见 [knowledge-methodology.md](knowledge-methodology.md) 第 6 节）；空项目跳过。
+- AGENTS.md「目录结构」段按确认的目录集拼片段（组一/组三/组四片段见各组；组二按 `knowledge:knowledge-agile-docs` 补丁）；**多模块形态增补「仓库布局」表**（见「落位」节；monorepo 另按需生成模块级 `<module>/AGENTS.md` 薄版，模板同节）。
+- **确认结果含需求流组** → AGENTS.md 目录段追加需求流补丁（见 `knowledge:knowledge-agile-docs`，不产 rules 薄索引）；其余组不落。
+- **含组一 + 存量系统**（已有代码）→ 不从代码反向生成现状文档；只从既有方案/复盘提炼决策与规则线索（经用户确认，方法见 `knowledge:knowledge-writing` 第 6 节）；空项目跳过。
 - **空确认（全不选）** → 不建任何子目录，仅 `docs/README.md` 索引占位，AGENTS.md 目录段写"子目录按主题出现时再建"。
+
+
+## docs/README.md 骨架（根入口：定位 + 目录索引 + 全局约定）
+
+根 README 只回答三件事：
+
+- **① 知识库怎么用**（根 → 目录 README → 文件）。
+- **② 有哪些目录**（生成索引，只列目录）。
+- **③ 所有目录都适用的全局约定**。
+
+**不写**：逐文件清单、单个目录的写作规范（归目录 README §1）、状态跟踪、内容正文。生成器接管 `## 索引` 标题到下一个二级标题之间的内容（README 里不需要 HTML 注释）；根索引的目录级模式需 `project.yaml` 的 `nexusops.knowledge.enabled: true` + `index.root_mode: directories`（CLI ≥ 5.3.0）。
+
+```markdown
+# docs/ —— 设计与架构文档
+
+> AGENTS.md 做地图指路；本目录按主题存知识。根 README 只做路由与全局约定，每个子目录自己维护「§1 介绍/规范 + §2 索引」。
+
+## 索引
+
+## 知识地图（按需查阅路径）
+
+- 懂名词 → domain/ · 动链路 → flows/ · 动接口 → 代码/OpenAPI 看明细、services/ 看语义 · 问为什么 → decisions/ · 查机制 → architecture/（中间件/部署） · 排错 → troubleshooting/ · 找原始资料 → references/
+
+## 全局约定（跨目录）
+
+- **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。
+- **载体分流**：决策→decisions/、业务规则→domain/、契约语义→services/、字段级 schema/端点清单→直接读代码/OpenAPI（不写、不生成）、过程态→工作空间或 TODO。
+- **命名与文头**：文件名=内容语义（日期前缀例外见各目录规范）；文头按文档类型补元数据。
+- **保鲜与索引**：过时即删；文档增删后跑 `nexusops-rules docs index` 同步 `## 索引` 段，`--check` 拦漂移。
+- "AI 不知道就会写错"的进 AGENTS.md，"只是写不够好"的进本目录；living 文档禁墓碑句。
+```
+
+## 目录 README 骨架（每个有文件的目录一份；固定两段式）
+
+§1 是人写的手册（稳定、可读）：写清目录定位与文件规范，**不要只写一句话**；§2 交给生成器。§1 建议覆盖：
+
+- **定位**：这个目录放什么、什么时候该读它——首行 blockquote 会被根索引取作路由描述，一句话说清。
+- **放什么 / 不放什么**：边界与归属，不放的内容指向哪个载体。
+- **文件规范**：命名（内容语义，禁日期/里程碑；ADR/debt 日期前缀例外）、文头元数据、一篇一主题、禁过程态。
+- **新增与清理**：落盘补文头；过期/无用直接删；删除后跑索引生成。
+- **索引**：§2 `## 索引` 段（到下一个二级标题之间）由生成器维护，禁手改。
+
+```markdown
+# <目录>/ —— <一句话职责>
+
+> 定位：这个目录放什么、何时读（根索引取本行作路由描述）。
+
+## 约定
+
+- 放什么：...
+- 不放什么：...（→ 归属载体）
+- 命名：...（内容语义；日期前缀仅 ADR/debt）
+- 文头：...（frontmatter 必填字段）
+- 新增/清理：落盘补文头；过期即删；删后跑 `nexusops-rules docs index`
+
+## 索引
+
+
+```
+
+- 两段之外不写逐文件清单；`## 索引` 段由 `nexusops-rules docs index` 从文头/标题生成，`--check` 拦漂移。
+- 父级 README 只路由到子目录 README，不复述子级清单；目录不写索引也能被根索引链到目录本身。
+
+**`index.root_mode` 是什么**（`project.yaml` 的 `nexusops.knowledge.index.root_mode`，CLI ≥ 5.3.0）：
+
+| 取值 | 根索引内容 | 适用 |
+| --- | --- | --- |
+| `files`（缺省） | 逐文件列举（组头 + 组内每个 md） | 小知识库 / 单层目录，不需要目录 README |
+| `directories` | 只列目录，链到各目录 README，描述取该 README §1 首行 | 两段式目录 README 实践；文件清单归各目录 README，根索引不膨胀、不重复子级 |
+
+目录 README 的 §2 索引（标记段）两种模式都生效：`docs index` 会接管所有带标记对的 `docs/<目录>/README.md`。
+
+
+## 边界
+
+- 知识文档写什么、怎么写、知识地图 → `knowledge:knowledge-writing`
+- 保鲜、漂移、深度契约与审计验收 → `knowledge:knowledge-audit`
+- 技术债台账 → `knowledge:knowledge-debt`
+- 全库整理编排 → `/knowledge:organize`（本插件入口命令）

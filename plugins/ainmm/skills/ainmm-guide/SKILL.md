@@ -107,4 +107,4 @@ user-invocable: true
 
 ## 何时读 reference
 
-本 skill 给评估/提升的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）全在 `references/`，执行对应分支时按需读，不在此复制。转型要拉的具体规范细节（Gate/版本/契约/踩坑/memory）按提升分支流程第 5 步的触发条件拉取，此处不重复清单；知识库建设查 `ainmm:ainmm-knowledge`（知识库/需求驱动转型需要时读其 references）。
+本 skill 给评估/提升的方法论骨架。评估细则（process-areas/ml-definitions/scoring-rubric/level-thresholds）、提升路径（paths）全在 `references/`，执行对应分支时按需读，不在此复制。转型要拉的具体规范细节（Gate/版本/契约/踩坑/memory）按提升分支流程第 5 步的触发条件拉取，此处不重复清单；知识库建设查 `knowledge:knowledge-layout`（结构）与 `knowledge:knowledge-writing`（内容）（知识库/需求驱动转型需要时读其 references）。

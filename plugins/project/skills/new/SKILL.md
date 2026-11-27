@@ -79,7 +79,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
    - **有业务文档 → 先加载 `architecture:explore`**（强制共享门：`architecture-contract` + `evidence-model` + `diagramming:diagram-format-selection`），初始化阶段无业务代码按目标态蓝图建模（节点 `state=proposed/target`）。
    - 出 L1 系统上下文 + L2 容器/模块视图，图源按 `diagramming:diagram-format-selection` 选型落盘。
-   - 再按 `ainmm:ainmm-knowledge` 的 agile-docs-layout「全局架构篇产出规约」的落点/内容最低集落 `docs/architecture/`（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）。
+   - 再按 `knowledge:knowledge-agile-docs`「全局架构篇产出规约」的落点/内容最低集落 `docs/architecture/`（技术标准引用本 skill references 不重写 + 业务全景撑领域划分/边界/横切决策；目录未建则首篇落盘即建）。
    - **architecture / diagramming 未装或加载失败 → 不硬写纯文字清单**，交接语标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。
    - **没有业务文档 → 跳过不硬产**（空壳复述标准无价值），交接语标注「全局架构篇待首个需规时由 architect 补产」。
 

@@ -104,6 +104,7 @@
   },
   "enabledPlugins": {
     "ainmm@nexusops-plugins": true,
+    "knowledge@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,
@@ -163,13 +164,13 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 | 项目类型 | 建议插件 |
 | --- | --- |
-| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
-| Python / FastAPI | python、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
-| Go 后端 | go、autotest、db、devops、code-review、agile-dev、ainmm、code-review-graph |
-| React 前端 | react、web、a11y、antd、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm、code-review-graph |
-| Vue 前端 | vue、web、a11y、autotest、code-review、agile-dev、ainmm、code-review-graph |
+| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、ainmm、knowledge、code-review-graph |
+| Python / FastAPI | python、autotest、db、code-review、agile-dev、ainmm、knowledge、code-review-graph |
+| Go 后端 | go、autotest、db、devops、code-review、agile-dev、ainmm、knowledge、code-review-graph |
+| React 前端 | react、web、a11y、antd、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm、knowledge、code-review-graph |
+| Vue 前端 | vue、web、a11y、autotest、code-review、agile-dev、ainmm、knowledge、code-review-graph |
 | 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、impeccable、lucide-icons |
-| 纯文档 / 知识库 | ainmm；按需加 tdd、debug、architecture、diagramming |
+| 纯文档 / 知识库 | ainmm、knowledge；按需加 tdd、debug、architecture、diagramming |
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
@@ -177,17 +178,17 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 | 角色 | 主要用 |
 | --- | --- |
-| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + ainmm |
+| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + ainmm + knowledge |
 | 前端开发 | react/vue + web + a11y + antd + autotest + code-review + agile-dev |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
 | 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + a11y |
-| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + ainmm |
+| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + ainmm + knowledge |
 | 产品 | product-design + agile-dev（design 入口）+ ainmm |
 | 全员底座 | ainmm + code-review + guardian |
 
 ### 2.3 为什么不建议全装
 
-每个启用插件的 skill 名称和描述都会常驻上下文（每轮对话都在）。本市场 42 个插件、几十个 skill，全开不是零成本。
+每个启用插件的 skill 名称和描述都会常驻上下文（每轮对话都在）。本市场 43 个插件、几十个 skill，全开不是零成本。
 
 - 先按项目栈启用，无关的栈不装。
 - 想量化：`claude plugin details <plugin>` 看 always-on token 估算。
@@ -258,7 +259,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 ### 3.7 补测试
 
 ```text
-/ainmm:autotest
+/autotest:gaps
 ```
 
 采集覆盖率 → 找缺口 → 按测试分层设计场景 → 落测试代码 → 跑门禁。适合「覆盖率不够 / 关键路径没测 / 接口边界没覆盖」。
@@ -332,7 +333,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 ```text
 /ainmm:update      # 代码演进后，把文档 / rules / memory 对齐
 /ainmm:clean       # 文档生命周期清理（默认只出方案）
-/ainmm:knowledge   # 知识库审计 + 整理到规范态
+/knowledge:organize   # 知识库审计 + 整理到规范态
 /ainmm:eval        # 评估 AGENTS.md / rules / skill 到底有没有用
 ```
 
@@ -349,7 +350,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ## 4. 命令速查
 
-全部 22 个手动命令，按插件分组。没列出的能力都是 skill——直接描述任务就会触发。
+全部 25 个手动命令，按插件分组。没列出的能力都是 skill——直接描述任务就会触发。
 
 | 命令 | 一句话 | 典型场景 |
 | --- | --- | --- |
@@ -361,8 +362,8 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/ainmm:update` | 上下文增量对账 | 代码变了，文档和规则跟不上了 |
 | `/ainmm:clean` | 文档 GC | docs / memory / todo 太多太旧 |
 | `/ainmm:reorg` | 老项目结构重组 | 文档散、上下文碎、目录乱 |
-| `/ainmm:knowledge` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
-| `/ainmm:autotest` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
+| `/knowledge:organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
+| `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
 | `/ainmm:eval` | harness 效果评估 | rules / skill 该不该留、有没有用 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
 | `/code-review-graph:setup` | 首次建图 | 项目还没接代码图谱 |
@@ -506,7 +507,8 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 插件 | 管什么 |
 | --- | --- |
 | agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
-| ainmm | 上下文初始化 / 对账 / 清理 / 重组 / 知识库 / 补测 / eval |
+| ainmm | 上下文初始化 / 对账 / 清理 / 重组 / eval |
+| knowledge | 知识库建设与整理：结构装配 / 内容写法 / 保鲜审计 / 技术债 / 检索 |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
 | tdd | 红-绿-重构循环与遗留代码补测 |

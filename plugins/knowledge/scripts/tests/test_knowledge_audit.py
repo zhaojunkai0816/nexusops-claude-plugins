@@ -1,6 +1,6 @@
 """knowledge-audit.py 的纯函数与扫描单测。
 
-运行: python3 -m unittest discover plugins/ainmm/scripts/tests
+运行: python3 -m unittest discover plugins/knowledge/scripts/tests
 """
 
 import importlib.util

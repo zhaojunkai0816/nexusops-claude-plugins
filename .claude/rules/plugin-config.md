@@ -15,7 +15,7 @@
 | 工具自管配置 | 各工具自己的文件（CRG `.claude/code-review-graph.yaml`、数据库连接等） | 工具自己读，**不纳入统一** |
 
 - **统一单文件**：我们自己的配置不再散在 `.claude/<plugin>.yaml` / `project.local`（KEY=value）/ 插件私有环境变量里——全部进 `project.yaml`（共享）与 `project.local.yaml`（机器私有）。
-- **顶层键 `nexusops` 固定**，分节键固定：`rules`（CLI 运行，含 `css_prefix`）/ `exemptions`（CLI docs check 与 repo-lint 共读）/ `ainmm`（知识库索引与保鲜）/ `refactor`（refactor 插件 scope·commands·baseline）/ `env`（机器私有 KEY→value 展平，供 hook `eval`）。新增消费方按此模式扩展。
+- **顶层键 `nexusops` 固定**，分节键固定：`rules`（CLI 运行，含 `css_prefix`）/ `exemptions`（CLI docs check 与 repo-lint 共读）/ `knowledge`（知识库索引与保鲜；旧 `ainmm` 分节兼容）/ `refactor`（refactor 插件 scope·commands·baseline）/ `env`（机器私有 KEY→value 展平，供 hook `eval`）。新增消费方按此模式扩展。
 - **不建用户级自造配置文件**：`~/.claude/nexusops.*` 等一律不建；用户级只留 Claude Code 官方 `~/.claude/settings.json`。
 
 ## 二、`project.yaml`（团队共享，入库）
@@ -24,7 +24,7 @@
 - 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：
   - `rules`：lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac
   - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
-  - `ainmm`：enabled / index / freshness.exclude
+  - `knowledge`：enabled / index / freshness.exclude（旧 `ainmm` 分节兼容）
   - `env`：机器私有 KEY→value
 - 规则豁免唯一载体：CLI `docs check`、`lint` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。统一入口优先用 `exemptions.ignore`（`rule` + `paths` + `reason`），各消费方只消费本域规则（CLI 消费 `docs-*` / `java-*` 等，repo-lint 消费 `repo-*`），异域条目静默跳过。
 

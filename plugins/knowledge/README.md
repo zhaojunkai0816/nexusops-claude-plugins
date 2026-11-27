@@ -1,0 +1,75 @@
+# knowledge 插件
+
+项目知识库的**建设、整理与保鲜**：把 `docs/` 收敛到规范结构，写进去的内容可被下一个会话直接消费，过时内容有确定性信号可查。跨项目通用，不绑定技术栈。
+
+## 解决什么问题
+
+知识库常见三类病：目录自造成套、文档写成了代码现状的镜像、存量越堆越旧没人敢删。本插件把结构、内容、审计、技术债、检索拆成各自独立的方法论 skill，入口 `/knowledge:organize` 负责编排一次全库整理。
+
+## 入口 command（手动触发）
+
+| 入口 | 做什么 |
+| --- | --- |
+| `/knowledge:organize` | 一条命令把 `docs/` 整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
+
+## 六个方法论 skill
+
+| Skill | 管什么 |
+| --- | --- |
+| `knowledge:knowledge-layout` | 结构装配：规范目录目标态、按需选组、既有布局偏差迁移、单仓/多工作区/monorepo 落位、AGENTS.md 目录段、`docs/README.md` 与目录 README 骨架 |
+| `knowledge:knowledge-agile-docs` | 需求流文档落点：`requirements/` / `spec/` / `backlog/` 分层、AGENTS.md 目录段补丁、全局架构篇与技术 spec 产出规约 |
+| `knowledge:knowledge-writing` | 内容写法：什么值得沉淀、载体分流、正文结构、知识地图、SOP 形成、回源与 AI 初稿标注 |
+| `knowledge:knowledge-audit` | 保鲜与审计：漂移检测、深度契约、审计六维、验收记分卡 |
+| `knowledge:knowledge-debt` | 技术债台账：准入判据、编号与代码标记、详情 + 索引、偿还闭环、复审 |
+| `knowledge:knowledge-retrieval` | 检索协议：意图分流 → 索引树收敛 → 声明式一跳 → 逐篇精排 |
+
+## 与其他插件的分工
+
+- `ainmm`：上下文生命周期（`initialize` / `update` / `clean` / `reorg`）与成熟度评估。它的 docs 骨架、知识漂移对账引用本插件的 skill；本插件不反向依赖 ainmm 的 skill。
+- `agile-dev`：需求流文档（`requirements/` / `spec/` / `backlog/`）的落点约定在 `knowledge:knowledge-agile-docs`；agent 写文档时按 `knowledge-writing` 的写法标准。
+- `architecture`：架构文档的产出与健康检查归 architecture；技术债条目与台账方法论归 `knowledge-debt`。
+- `nexusops-rules` CLI：`docs check` / `docs index` / `docs drift` / `config` 提供确定性检查与索引生成。
+
+## 配置
+
+- 知识库索引 / 保鲜 / 审计 / 整理配置在项目 `project.yaml` 的 `nexusops.knowledge` 段（旧 `nexusops.ainmm` 分节兼容；schema 见项目根 `project.example.yaml`）。
+- 命令与脚本失败如实报；配置缺失按内置默认，不阻塞。
+
+## 脚本
+
+| 脚本 | 用途 |
+| --- | --- |
+| `scripts/knowledge-audit.py` | 审计指标（结构 / 深度 / prose），给 `/knowledge:organize` 与验收用 |
+| `scripts/doc-freshness.py` | 无协议文档与 memory 的对象轴新鲜度（与 ainmm 的 `update` 共用同一份实现） |
+| `scripts/job-ledger.py` | 长作业可续跑账本（与 ainmm 的 `eval` 共用同一份实现） |
+
+`doc-freshness.py` 与 `job-ledger.py` 是逐字同步件，canonical 在 ainmm 插件，`repo-plugin-script-sync` 机检。
+
+## 依赖
+
+- `nexusops-rules` CLI：`docs check` / `docs index` / `docs drift` / `config`。
+- 可选 code-review-graph MCP：覆盖分析时优先查图谱，不可用回退 Grep/Glob 并显式告知。
+
+## 产出物
+
+- 审计与整理报告落 `.claude/reports/knowledge/`（整根 gitignore）。
+- 知识文档本身落项目的 `docs/`，不落本插件仓库。
+
+## 结构
+
+```text
+plugins/knowledge/
+├── .claude-plugin/plugin.json
+├── commands/organize.md
+├── skills/
+│   ├── knowledge-layout/
+│   ├── knowledge-writing/
+│   ├── knowledge-audit/
+│   ├── knowledge-debt/
+│   └── knowledge-retrieval/
+└── scripts/
+```
+
+## 来源与致谢
+
+知识库建设方法论融合两篇实践：京东零售海博团队《AI-Native 落地保障》库存知识库 https://mp.weixin.qq.com/s/8VbEoVKdBxatTUuvwgcq2A 、高德技术《「架构师 Agent」系统化落地》领域知识库 https://mp.weixin.qq.com/s/A4qgZ49KnrDAM8vikbDgMg 。目录与机制按单仓 / 多模块 / monorepo 形态裁剪改造，描述自写。

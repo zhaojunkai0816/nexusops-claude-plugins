@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
+# 同步件：canonical 在 plugins/ainmm/scripts/job-ledger.py，knowledge 插件逐字复制（repo-plugin-script-sync 机检）。
 """job-ledger —— 长作业可续跑账本（阶段 / 逐项状态 / 降级记录，重放跳过已完成）。
 
-为什么存在：/ainmm:knowledge 全库整理与 /ainmm:eval 两臂跑批是多阶段长作业（子代理
+为什么存在：知识库全库整理（/knowledge:organize）与 /ainmm:eval 两臂跑批是多阶段长作业（子代理
 批次 / eval 子进程），中断后从头重跑既烧钱又可能重复写盘。本脚本把作业状态收敛到
 单文件账本：阶段、基线 commit、逐项状态机（pending → in_progress → done/failed/skipped，
 failed 可重试）、降级记录——重放只做未完成项，单项失败不中断其余（失败记原因继续）。

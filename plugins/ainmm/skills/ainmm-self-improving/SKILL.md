@@ -140,7 +140,7 @@ user-invocable: false
 
 | 操作特征 | 固化载体 | 落点 |
 | --- | --- | --- |
-| 人工按步骤执行、需人确认/回退的流程（发版/数据订正/权限/交接） | SOP | `docs/sop/<流程>.md`（形成判据与生命周期以 `ainmm:ainmm-knowledge` 方法论 SOP 节为准） |
+| 人工按步骤执行、需人确认/回退的流程（发版/数据订正/权限/交接） | SOP | `docs/sop/<流程>.md`（形成判据与生命周期以 `knowledge:knowledge-writing` 方法论 SOP 节为准） |
 | 每次靠语义理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` |
 | 确定性模式匹配/脚本可做（lint 级检查、通知） | hook | 项目 `.claude/settings.json`（hook 静默红线：失败不报错不阻塞） |
 
