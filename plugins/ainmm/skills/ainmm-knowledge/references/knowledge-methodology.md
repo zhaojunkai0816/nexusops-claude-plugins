@@ -87,7 +87,7 @@
   name: <文件名去 .md>
   description: <一句话简介>
   metadata:
-    type: <domain|architecture|service|infrastructure|data-model|ui|topic|...>
+    type: <domain|architecture|service|data-model|ui|sop|troubleshooting|topic|...>
     status: <固定英文枚举，按类型>
     originSessionId: <nexusops-rules session-id 输出>
     confirmed: YYYY-MM-DD
@@ -132,9 +132,33 @@
   - **团队流程类**：需求评审 / 代码合入 / 值班交接 / 权限申请 / 新人上手 / 环境搭建。
   - **一篇一流程**：前置条件 → 步骤（含确认点：哪步必须停、人工核对什么）→ 完成判据 → 异常 / 回退路径。
   - **元数据**：`metadata` 在 status 外补 `owner` 与 `last_verified`。owner 是现行责任；last_verified 记录复核时点——流程走过一次没变就更新一次。
-  - **落位与 ops 分工**：统一 `sop/`。ops/ 说明系统「是什么」，sop/ 写人「怎么做」；同一主题两边都可能落。
+  - **落位与系统知识分工**：系统「是什么」（拓扑 / 中间件机制 / 配置语义）归 `architecture/`，人「怎么做」归 `sop/`。
   - **迁移与外部资料**：既有 runbook/ 等自造目录迁进规范 sop/；外部 wiki 只索引不复制。
   - **执行纪律**：AI 执行 / 协助前先查对应 SOP，不凭通用经验猜项目流程。
+
+### SOP 形成与升级（何时写 SOP）
+
+#### 准入三判据（同时满足才写）
+
+1. **会重复**：同类操作会发生第 2 次及以上（周期性发版、每次新环境搭建、故障复发）；一次性操作不写。
+2. **做错有代价**：跳步 / 顺序错 / 漏确认会造成实际损失（数据、权限、发布、客户影响、不可逆）；零代价小操作不写。
+3. **可步骤化**：顺序、输入、确认点稳定；写不成步骤 = 流程未稳定，先落 troubleshooting / ADR。
+
+#### 形成入口与升级
+
+- **风险前置**：发版 / 回滚 / 扩容 / 数据订正 / 权限变更等高风险流程，**首次执行前**写 SOP（`draft`），首次实跑后回填 `last_verified` 转 `confirmed`。
+- **重复补位**：其余流程在**第 2 次执行前**，用第 1 次的实际记录（命令 / 顺序 / 坑 / 确认点）回填；第 1 次的探索过程留工作空间或 troubleshooting，不直接当 SOP。
+- **故障驱动升级**：同一根因在 `troubleshooting/` 第 2 次复现且处置步骤稳定 → 抽 `sop/<流程>.md`；案例只留现场（现象 / 原始错误 / 根因）并链接 SOP，**步骤不复制**。
+
+#### 自动化后的瘦身
+
+流程可脚本化后，脚本是步骤真相源；SOP 只留运行命令、人工判断 / 确认点、失败回退、适用环境，不双写脚本已有步骤（双写即漂移源）。
+
+#### 生命周期与能力固化分工
+
+`draft`（未实跑）→ `confirmed`（实跑 ≥1 次并回填 `last_verified`）→ 每次执行刷新复核时间；超期且工具 / 版本已变 → `/ainmm:update` 提示复核；流程消失或被脚本 / skill 完全接管 → 删除或并入新 SOP。
+
+人执行的重复流程 → SOP；AI / 人跨会话重复且可指令化 ≥3 次 → skill / hook（规则归 `ainmm:ainmm-self-improving`），此时 SOP 瘦身为「何时调 skill + 人工确认点」。
 
 ## 3.4 断言与证据标注
 
@@ -174,9 +198,9 @@ docs/<dir>/
 - 动链路 → flows/（场景如何落到 API/消息/数据）
 - 动接口 → 代码/OpenAPI 看契约明细，services/ 看行为语义与对外承诺
 - 问为什么 → decisions/（历史决策与兼容原因，勿凭代码臆断业务规则）
-- 查依赖 → infrastructure/（缓存/MQ/中间件使用设计）
-- 查运维设计 → ops/（环境/拓扑/配置语义/发布机制——系统「是什么」）
-- 动操作、走流程 → sop/（发版/应急/评审/合入怎么走——先查流程再动手）
+- 查中间件 / 部署机制 → architecture/（缓存/MQ/调度怎么用，拓扑与发布机制）
+- 动操作、走流程 → sop/（形成与升级判据见 SOP 节；先查流程再动手）
+- 排错 → troubleshooting/（先看已发生案例，再走对应 SOP）
 - 还技术债 → debt/（台账：类型/证据/维护成本/偿还优先级/复审）
 - 找原始资料 → references/
 ```

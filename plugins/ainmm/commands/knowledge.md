@@ -161,7 +161,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | `services/**` | `java:java-api-design`（按栈替换对应 api 方法论） | Controller/Facade、OpenAPI、代码（只产契约语义，不抄端点/字段清单） |
 | `data-model/**` | `db:db-design-migration` | migration、DDL（只产数据形态决策/推导理由，不抄列字典） |
 | `domain/**` | `ainmm:ainmm-knowledge` 写法节 + `architecture:explore`（若可用）证据模型 | 枚举/状态机、需求、ADR |
-| `infrastructure/**`、`ops/**`、`sop/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI |
+| `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document 模式）；设计系统深查可加 `ui-ux-pro-max:design-system` | 路由/页面/组件、截图 |
 | `debt/**` | `architecture:risk-review` | 代码、度量、评审发现 |
 | `requirements/**`、`spec/**`、`backlog/**` | 不改写内容，只审计格式/过程泄漏；内容归产品链 | — |

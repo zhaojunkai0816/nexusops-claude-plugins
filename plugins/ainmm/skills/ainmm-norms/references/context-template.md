@@ -131,7 +131,7 @@
 
 ## 知识地图（按需查阅路径）
 
-- 懂名词 → domain/ · 动链路 → flows/ · 动接口 → 代码/OpenAPI 看明细、services/ 看语义 · 问为什么 → decisions/ · 查依赖 → infrastructure/ · 找原始资料 → references/
+- 懂名词 → domain/ · 动链路 → flows/ · 动接口 → 代码/OpenAPI 看明细、services/ 看语义 · 问为什么 → decisions/ · 查机制 → architecture/（中间件/部署） · 排错 → troubleshooting/ · 找原始资料 → references/
 
 ## 全局约定（跨目录）
 

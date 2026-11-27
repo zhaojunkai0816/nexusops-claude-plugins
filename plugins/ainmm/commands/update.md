@@ -136,6 +136,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **根 README 职责对账**：根 `docs/README.md` 只写定位/使用方式、目录索引（生成）、知识地图、跨目录全局约定；发现逐文件清单、单目录写作规范、状态跟踪 → 下沉到目录 README 或详情文件。
 - **目录 README 两段式对账**：每个有文件的目录都应有 README；**§1 是手册不是一句话**——核对定位、放什么/不放什么、命名、文头、新增/清理是否写实，缺项按目录实情补全（骨架见 context-template「目录 README 骨架」）。
   - §2 `## 索引` 段（到下一个二级标题之间）由 `nexusops-rules docs index` 重生成（CLI ≥ 5.3.0 可配 `index.root_mode: directories`，根索引只列目录、文件清单归各目录 README）；无生成段的手维护索引用 `docs check` 的 `docs-debt-index`（B）/ `docs-index-completeness`（W）对账。
+### 1.5.1 文档落点与知识结构对账
+
 - **`.gitkeep` 占位对账**（机械项，自动修）：`docs/`、`requirements/`、`.autotest-loop/` 下目录**当前实际有 git 可见文件**（工作区存在的已跟踪文件，或未忽略的未跟踪文件）时，残留的 `.gitkeep` 占位删除；**空目录、只剩空子目录、只剩被 ignore 文件（如 coverage.db）、索引里有但工作区已删的文件，一律保留占位**（删了目录会从 git 消失）。ainmm 插件 hook 在 SessionStart/Stop 已自动兜底，此处对存量一次性清账。
 - **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，AGENTS.md「目录结构」段敏捷形态补丁）额外对 epic/feature 对账。
   - **知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（按规范结构对账，偏差项提议迁移 `/ainmm:reorg`，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁）；代码已有 `debt-` 标记或架构评审/质量度量持续产债务而项目无 `docs/debt/` → 提议补技术债台账。
@@ -147,15 +149,17 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 条目只有一句话/编号、缺固定小节（成因与取舍/影响/偿还/证据）→ 提示补全；近期有架构评审/质量度量产出而台账长期未动 → 提示同步捕获（判据见 `ainmm:ainmm-knowledge` 的 knowledge-debt.md「保鲜」）。
   - **ADR 序号制迁移**：`docs/decisions/adr-<序号>-*.md` 序数编号命名 → 提议改 `adr-YYYYMMDD-<slug>.md`（日期取文头决策日，缺则取 git 首次提交日），同步改标题序号、互链与 docs/README 索引。
   - **`design/` 目录退役迁移**：`docs/design/` 存在（旧先例词表组三产物）→ 提议迁移（用户确认）：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`、前端呈现物 → `docs/ui/`，数字/序号前缀文件名一并改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 索引同步。
+  - **`ops/`、`infrastructure/` 目录退役迁移**：`docs/ops/` 或 `docs/infrastructure/` 存在 → 提议迁移（用户确认）：拓扑/中间件机制/发布机制设计 → `docs/architecture/<子系统>/<主题>.md`；操作步骤 → `docs/sop/<流程>.md`；选型理由 → `docs/decisions/`；配置键/默认值表 → 删除读源；故障记录 → `docs/troubleshooting/`；清空后删目录，AGENTS.md 目录段与 docs/README 索引同步。
+  - **SOP 形成与保鲜对账**（存在 `docs/sop/` 或 `docs/troubleshooting/`）：`last_verified` 超期且相关工具/版本已变 → 提示复核；同根因案例第 2 次复现且无 SOP → 提议形成 SOP（判据见 `ainmm:ainmm-knowledge` 的 knowledge-methodology.md SOP 节）；SOP 步骤与脚本双写 → 提议瘦身为脚本入口 + 确认点；流程消失或被脚本/skill 完全接管 → 提示删除或并入。
   - **执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。
   - **派生镜像瘦身**：`docs/services/`、`docs/data-model/` 里出现字段表/端点清单/错误码对照/列字典 → 提议瘦身（用户确认）：保留行为语义、对外承诺、数据形态决策，删除可推导清单；清单直接读代码/DDL/OpenAPI，**不生成替代文档**；目录只剩清单则删目录（非显然约束迁 `.claude/rules/` 或 ADR）。
   - **旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `ainmm:ainmm-knowledge` 的 agile-docs-layout.md 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
-### 1.5.1 子项目 README 对账
+### 1.5.2 子项目 README 对账
 
 - **子项目 README 对账**：`web/README.md` / `autotest/README.md` 等子项目 README 的「开发规范 / 详见」段——指向已退役载体（如 `CLAUDE.md`）、旧 skill 名、旧组件库名 → 列清单改现行载体；相对链接按子包根解析，指向不存在的文件即断链。
 - **版本与栈对账**：README 写的环境要求 / 技术栈版本 ↔ `package.json` / 锁文件 / 构建文件 / `PREREQUISITES.md`——如 README 写 Node 18 但锁文件与清单已是 24，改现状，不保留过期下限。
 
-### 1.5.2 需求资产单源对账
+### 1.5.3 需求资产单源对账
 
 `docs/requirements/`、`docs/spec/` 存在时，跑 `harness-hygiene.py` 的 `requirements-duplicate` / `spec-duplicate` 拿确定性清单，按两层单源收敛：
 

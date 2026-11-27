@@ -140,8 +140,11 @@ user-invocable: false
 
 | 操作特征 | 固化载体 | 落点 |
 | --- | --- | --- |
+| 人工按步骤执行、需人确认/回退的流程（发版/数据订正/权限/交接） | SOP | `docs/sop/<流程>.md`（形成判据与生命周期以 `ainmm:ainmm-knowledge` 方法论 SOP 节为准） |
 | 每次靠语义理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` |
 | 确定性模式匹配/脚本可做（lint 级检查、通知） | hook | 项目 `.claude/settings.json`（hook 静默红线：失败不报错不阻塞） |
+
+- **SOP 与能力固化的分工**：人执行的重复流程先落 SOP（高风险首次执行前写，其余第 2 次前补）；跨会话 ≥3 次且可指令化再固化 skill/hook，SOP 瘦身为「何时调 skill + 人工确认点」。
 
 - **command / agent 不进升维路由**——那是用户主动创建的编排层（如项目 `.claude/commands/`、`.claude/agents/` 的自建编排；插件编排入口一律 skill 形态），self-improving 只自动提议 skill / hook。
 - **通用性路由**：判定跨项目通用（不依赖本项目业务名/结构）→ 提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 给迁移草稿，人在插件仓库走 plugin-dev 流程发版）——项目环发现模式 → 插件库沉淀 → observation 台账验证使用，两环接成完整自循环。

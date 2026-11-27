@@ -282,7 +282,7 @@ initialize 在本步只做一件事——**清理旧版（≤0.10）项目级观
 ✓ PREREQUISITES.md（环境预装清单：通用基线 + 栈运行时 + 依赖服务 + 插件 CLI + project.local.yaml KEY 索引 + 一键体检；已存在只补缺失项）
 ✓ .claude/settings.json（团队共享：enabledPlugins 按项目栈勾选；本机缺的插件由 initialize 自动 `--scope project` 补装，已安装跳过；CRG 权限白名单）
 ✓ .mcp.json.example（项目级 MCP 模板，`uvx`；.mcp.json 本地生成并 gitignore）
-✓ docs/README.md（目录级索引 + 知识地图）+ <2.6 勾选组> 各目录 README（固定两段式：§1 目录规范 + §2 生成索引；业务知识组 domain/flows/services/decisions/infrastructure/references；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
+✓ docs/README.md（目录级索引 + 知识地图）+ <2.6 勾选组> 各目录 README（固定两段式：§1 目录规范 + §2 生成索引；业务知识组 domain/flows/services/decisions/references；需求流组 requirements/spec/backlog——落点约定在 AGENTS.md 目录段；应用设计组/库工具组按勾选（troubleshooting 可跨组单勾）；多模块形态落根 docs/——multi=workspace 根、monorepo=仓根；已存在跳过）
 ✓ MEMORY.md（本地记忆，.gitignore 补 .claude/memory/ + MEMORY.md；生成/已存在跳过）
 ✓ .claude/rules/verification-gates.md（结合项目技术栈填实/已存在跳过）
 ✓ scripts/ 常用操作入口（起服务/构建/检查/测试；已有入口复用，缺失生成，已存在跳过）

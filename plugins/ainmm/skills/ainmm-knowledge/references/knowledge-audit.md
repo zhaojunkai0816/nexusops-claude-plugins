@@ -36,9 +36,8 @@
 | `services/` | 职责边界、契约语义（错误语义/幂等/兼容承诺）、依赖与所有权、限流 / SLA | 出现端点/字段/错误码清单（越界，源在代码/OpenAPI）；缺行为语义与对外承诺 |
 | `domain/` | 术语消歧表、业务不变式（编号）、状态机、规则与 why、反例 | 只有名词解释；why 凭代码臆断 |
 | `data-model/` | 数据形态决策、约束 / 索引的推导理由、数据语义、保留 / 归档 | 出现列字典/DDL（越界，源在迁移脚本）；缺数据形态决策与保留口径 |
-| `infrastructure/` | 中间件清单、使用设计、容量 / 降级、依赖版本 | 只列组件名 |
-| `ops/` | 环境 / 拓扑、配置项语义、发布 / 回滚机制、监控告警、容量 | 只写启动命令 |
-| `sop/` | 前置条件、步骤（命令 + 确认点）、完成判据、异常 / 回退、`owner` / `last_verified` | 只有步骤列表 |
+| `sop/` | 前置条件、步骤（命令 + 确认点）、完成判据、异常 / 回退、`owner` / `last_verified` | 只有步骤列表；超期未复核；步骤与脚本双写 |
+| `troubleshooting/` | 环境 / 版本、现象、原始错误（脱敏原文）、根因、处理、复验 | 只有结论无原始错误；无复验；同根因第 2 次复现仍未抽 SOP |
 | `ui/` | 页面 / 路由、交互流程、状态（loading/empty/error）、组件与视觉令牌、a11y | 只有截图 / 线框 |
 | 目录 `README.md` | §1 目录手册 + §2 `## 索引` 生成段 | 一句话占位；无索引段；§1 写文件清单 |
 | 根 `docs/README.md` | 知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定 | 逐文件枚举；状态跟踪；单目录规范 |
@@ -59,7 +58,7 @@
 | 维度 | 判定 | 确定性证据 |
 | --- | --- | --- |
 | 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [general-docs-layout.md](general-docs-layout.md) |
-| 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 基础设施 / 运维 / SOP 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
+| 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 第 2 节契约逐项核 | `knowledge-audit.py` 的 `required_sections` / `depth_score` + 语义复核 |
 | 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `knowledge-audit.py` 的 `prose` 指标 |
 | 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-rules docs drift` |
