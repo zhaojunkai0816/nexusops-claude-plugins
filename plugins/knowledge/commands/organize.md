@@ -1,5 +1,5 @@
 ---
-description: 知识库整理入口（手动触发）——一条命令把 docs/ 整理到规范态：全库审计六维（结构/覆盖/深度/格式/保鲜/过程泄漏）→ 一次确认 → 格式规范化 + 分组归位 + 按域派子代理补全重写 → 自动复核迭代 → 验收记分卡；确认态保护（有 confirmed 的文档只给 diff）；保留 generate/modify/append/rewrite 单文档干预。当用户要「知识库整理/知识库体检/文档太浅/格式乱/docs 重构/补全架构文档/知识库优化/文章分组/文档和代码对不上要更新」时使用。不要用于：生命周期去留（用 /ainmm:clean）、纯增量漂移（用 /ainmm:update）、老项目整体结构重组（用 /ainmm:reorg）。
+description: 知识库整理入口（手动触发）——一条命令把 docs/ 整理到规范态：全库审计六维（结构/覆盖/深度/格式/保鲜/过程泄漏）→ 一次确认 → 格式规范化 + 分组归位 + 按域派子代理补全重写 → 自动复核迭代 → 验收记分卡；确认态保护（有 confirmed 的文档只给 diff）；保留 generate/modify/append/rewrite 单文档干预。当用户要「知识库整理/知识库体检/文档太浅/格式乱/docs 重构/补全架构文档/知识库优化/文章分组/文档和代码对不上要更新」时使用。不要用于：生命周期去留（人工核对后处置）、纯增量漂移（项目上下文对账）、老项目整体结构重组（项目结构重组）。
 argument-hint: "<整理范围或单文档动作，如：全库整理 / 改写 docs/domain/order.md>"
 allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---
@@ -12,9 +12,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 ## 不做（转交）
 
-- 文档生命周期去留（该不该留、该归谁）→ `/ainmm:clean`
-- 纯机械增量漂移（索引/链接/规则过时）→ `/ainmm:update`
-- 老项目整体结构重组 → `/ainmm:reorg`
+- 文档生命周期去留（该不该留、该归谁）→ 人工决定（本命令只标 `delete-candidate`）
+- 纯机械增量漂移（索引/链接/规则过时）→ 项目上下文对账
+- 老项目整体结构重组 → 项目结构重组
 
 ## 模式（按用户意图路由，不解析开关）
 
@@ -124,6 +124,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 按 Read `knowledge:knowledge-layout` 的四组对账目标结构：
 
 - 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
+- **存量 `data-model/`**：数据架构设计（ER / 约束 / 索引推导 / 取舍）并入 `architecture/<子系统>/`；字段字典 / DDL 直接读模型代码 / 迁移脚本，不迁移清单；清空后删目录。数据架构新产出同样落 `architecture/`，不重建独立目录。
 - 重复/语义重叠文档合并（保留信息全的一份，另一份加指向）。
 - 单文件 >500 行或单目录 >10 文件 → 按「总览 + 每域一文件」拆分。
 - 缺失目录/主题文档 → `generate`；派生清单（端点/字段/列/依赖）不生成文档，直接读代码/DDL/OpenAPI/CRG。
@@ -132,7 +133,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 ## 阶段 5 · 深度补全（子代理直派）
 
-按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `general-purpose` 子代理并行。**不使用 `agile-dev:*` 角色 agent**——architect 的前置是过审需规，反向补知识文档会越界拒绝；方法论由子代理按路由表加载。
+按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `general-purpose` 子代理并行。**不使用外部编排角色 agent**——architect 的前置是过审需规，反向补知识文档会越界拒绝；方法论由子代理按路由表加载。
 
 - `<methodology-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/knowledge-writing/SKILL.md`
 - `<layout-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/knowledge-layout/SKILL.md`
@@ -164,8 +165,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | 文档域 | 子代理加载的方法论 | 证据来源 |
 | --- | --- | --- |
 | `architecture/**`、`flows/**` | `architecture:explore`（flows 加 `architecture:flow-mapping`；图加 `diagramming:diagram-format-selection`） | 代码、CRG、ADR、需求 |
-| `services/**` | `java:java-api-design`（按栈替换对应 api 方法论） | Controller/Facade、OpenAPI、代码（只产契约语义，不抄端点/字段清单） |
-| `data-model/**` | `db:db-design-migration` | migration、DDL（只产数据形态决策/推导理由，不抄列字典） |
+| `services/**` | `knowledge:knowledge-writing`（契约语义写法）+ `architecture:explore`（若可用，补服务边界 / 所有权） | Controller/Facade、OpenAPI、代码（只产契约语义，不抄端点/字段清单） |
 | `domain/**` | `knowledge:knowledge-writing` 写法节 + `architecture:explore`（若可用）证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document 模式）；设计系统深查可加 `ui-ux-pro-max:design-system` | 路由/页面/组件、截图 |
@@ -194,7 +194,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 **对用户怎么说**：先说结论（知识库整理到什么程度、主要改了什么），再给报告路径与验收记分卡，最后列残留项与下一步精确命令；用户可见文本不出现内部代号（脚本名、内部枚举），报告文件里可以保留。
 
 - 报告落 `.claude/reports/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令；附账本摘要（`"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" summary`——done/failed/skipped 计数与降级记录），收尾 `phase --set report` 关账。
-- 删除/归档动作不在本命令执行：标 `delete-candidate` 并指路 `/ainmm:clean`（归位优先、删除需存活副本/证据）。
+- 删除/归档动作不在本命令执行：标 `delete-candidate`，由人工核对存活副本 / 证据后处置（归位优先）。
 - 改动不自动提交；提示在分支上 review 后提交。
 
 ## 配置
@@ -212,7 +212,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 - `generate`：产新知识页草稿（只写不可推导的语义/决策/规则；派生清单不生成）；落点按既有轴。
 - `modify` 局部修订 · `append` 追加节 · `rewrite` 整页重写。
 - 目标 frontmatter 有 `confirmed` → 降级为**修订建议模式**（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
-- 写法对照 `knowledge:knowledge-writing` 的 knowledge-methodology：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
+- 写法对照 `knowledge:knowledge-writing`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
 - **外部参考文件**（设计稿/API 文档等，用户提供时）：作输入，引用其结论时标来源，不整篇搬运。
 
 ## 红线
@@ -222,4 +222,4 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 - AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（spec/需规用 `metadata.status`，不标此句）；业务规则语义（为什么）不凭代码臆断，留白人工补。
 - 架构内容禁绕过 `architecture:explore` 裸写——无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
 - 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对链接，禁绝对路径。
-- 删除/归档不执行（交 `/ainmm:clean`）；移动用 `git mv`；不自动提交。
+- 删除/归档不执行（交人工核对存活副本 / 证据）；移动用 `git mv`；不自动提交。

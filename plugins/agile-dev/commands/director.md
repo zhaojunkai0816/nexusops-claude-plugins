@@ -161,9 +161,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 知识库审查已做（本轮 `docs/` 改动或沉淀项已过 `agile-dev:docs-reviewer` 独立审查，block 项修复重审；无项显式记「无知识库审查项」）
 - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；git worktree/临时分支清点，已合并或废弃的确认无未提交改动后移除，有未提交改动的等用户决定；无废弃物也显式记「无清理项」，不静默跳过）
 - 文档结构已过门（技术链产出的需规/spec/知识文档：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时 `nexusops-rules docs check` 零 ERROR）
-- 产物退役仪式已做（技术链收尾）：过程态出 docs / **台账对账**——已拍板折归属载体后补一句结论、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——按知识产出对账表逐项核（domain / flows / services / architecture / data-model / decisions / sop / troubleshooting / debt，每项「已落」或「无 + 原因」），锁在 spec/单体里的搬移归位、排期沉淀承诺不认。
+- 产物退役仪式已做（技术链收尾）：过程态出 docs / **台账对账**——已拍板折归属载体后补一句结论、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——按知识产出对账表逐项核（domain / flows / services / architecture / decisions / sop / troubleshooting / debt，每项「已落」或「无 + 原因」），锁在 spec/单体里的搬移归位、排期沉淀承诺不认。
   - **测试设计退役**——manual/n-a 归 story AC、真实残余缺口入 `docs/debt/`、覆盖率数据入 coverage.db，`TEST-DESIGN.md` 本身是过程产物不搬 docs、不另建测试用例文档库。
-  - **feature 基线瘦身**——实现落地后字段级契约/数据模型镜像换指针为知识库/代码/OpenAPI、迁移保真清单回归绿即删，长期只留决策表 + 覆盖矩阵 + 文案表；无涉及也显式记行，不静默跳过。
+  - **feature 基线瘦身**——实现落地后字段级契约镜像换指针为代码/OpenAPI/迁移脚本、迁移保真清单回归绿即删，长期只留决策表 + 覆盖矩阵 + 文案表；无涉及也显式记行，不静默跳过。
 - 子代理返回的待确认点/遗留风险已逐条处置并记 `.claude/delivery/<id>/DECISIONS.md`（能自主定的已直接定并记理由/回退）；确实需要用户拍板且未解决的项已停下问用户、未宣称交付；确认的技术债已登记 `docs/debt/`（有台账时：详情文件 + 索引行，固定小节齐全），临时实现均有代码标记 + 详情文件 + 索引行、无账项未过门
 - 拿不准的点全在待确认点里，无臆造
 

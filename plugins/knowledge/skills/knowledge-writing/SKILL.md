@@ -1,6 +1,7 @@
 ---
 name: knowledge-writing
 description: 知识文档内容方法论：什么知识值得沉淀、载体分流、正文结构与写法、知识地图、SOP 形成、回源与 AI 初稿标注。当用户要「写知识文档、什么该写 docs、知识放哪、知识地图、SOP 怎么写、文档太浅」时使用。不用于目录结构装配（knowledge:knowledge-layout）、保鲜审计（knowledge:knowledge-audit）、技术债台账（knowledge:knowledge-debt）。
+user-invocable: false
 ---
 
 # knowledge-writing —— 知识文档内容方法论
@@ -15,7 +16,7 @@ description: 知识文档内容方法论：什么知识值得沉淀、载体分�
 
 ## 核心原则
 
-- **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。三问不过就不写。
+- **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。三条不全过就不写。
 - **载体分流**：决策 → `decisions/`；业务规则 → `domain/`；契约语义 → `services/`；字段级 schema / 端点清单 → 直接读代码 / OpenAPI；过程态 → 工作空间或 TODO。
 - **断言带证据**：结构性断言标 `file:line`，链路 / 时序配 mermaid，推断与未知显式标 `assumed` / `inferred` / `unknown`。
 - **AI 产出不当事实**：AI 起草、未人工确认的知识文档标「AI 初稿待人工确认」；业务规则不凭代码臆断，回源查已确认知识。
@@ -39,7 +40,7 @@ description: 知识文档内容方法论：什么知识值得沉淀、载体分�
 **经验记忆 vs 团队知识的分界**：
 
 - MEMORY 是会话产出（这次学到的），docs 知识文档是团队确认的真相（长期有效）。
-- `ainmm:ainmm-self-improving` 的五类学习事件照旧落 memory/pitfalls。
+- 会话学习的五类事件（verified / refuted / insufficient / correction / outdated）照旧落 memory/pitfalls。
 - 业务知识文档不在其路由内——方案定稿 / 复盘 / 任务过程中直接落 docs。两条链并行不混。
 
 ## 2. 沉淀判断三问
@@ -105,7 +106,7 @@ description: 知识文档内容方法论：什么知识值得沉淀、载体分�
   name: <文件名去 .md>
   description: <一句话简介>
   metadata:
-    type: <domain|architecture|service|data-model|ui|sop|troubleshooting|topic|...>
+    type: <domain|architecture|service|ui|sop|troubleshooting|topic|...>
     status: <固定英文枚举，按类型>
     originSessionId: <nexusops-rules session-id 输出>
     confirmed: YYYY-MM-DD
@@ -120,6 +121,7 @@ description: 知识文档内容方法论：什么知识值得沉淀、载体分�
   - **会话 ID**：运行 `nexusops-rules session-id`（CLI ≥ 3.1.0）取真实值，禁照抄存量文头；取不到向用户要。
   - **不建更新日志**：log.md / history 不做——git 历史已覆盖演进轨迹。
   - **保鲜协议**：`source_files` + `anchor_commit` 声明依赖面与确认锚点，供漂移检测比对（见 `knowledge:knowledge-audit`）。锚点是兜底不是许可——能直接从源导出的现状不写文档，别用锚点长期养镜像。
+  - **过期即删，取代才标废**：文档过时默认直接删（git 兜底）；被取代且仍有存活引用时标 `deprecated` 并注明取代者，到期复核后删除。
   - **确认态保护**：缺 `confirmed` = AI 初稿未确认；有 `confirmed` 的文档禁直接覆盖，只给 diff 待人批。确认动作 = 改正文 + 刷新 `confirmed` 与 `anchor_commit`。
   - **依赖面必挂锚点**：挂了 `source_files` 却缺锚点的文档会被检测提示补。
   - **只记责任、不全量署名**：作者 / 时间 / 决策人不写——git blame 与 `git log` 回答。SOP 在 `metadata.owner` 记现行责任人；来源是具体人时在「来源」写明。
@@ -157,7 +159,7 @@ description: 知识文档内容方法论：什么知识值得沉淀、载体分�
 
 ### SOP 形成与升级（何时写 SOP）
 
-#### 准入三判据（同时满足才写）
+#### SOP 三门槛（同时满足才写）
 
 1. **会重复**：同类操作会发生第 2 次及以上（周期性发版、每次新环境搭建、故障复发）；一次性操作不写。
 2. **做错有代价**：跳步 / 顺序错 / 漏确认会造成实际损失（数据、权限、发布、客户影响、不可逆）；零代价小操作不写。
@@ -175,9 +177,9 @@ description: 知识文档内容方法论：什么知识值得沉淀、载体分�
 
 #### 生命周期与能力固化分工
 
-`draft`（未实跑）→ `confirmed`（实跑 ≥1 次并回填 `last_verified`）→ 每次执行刷新复核时间；超期且工具 / 版本已变 → `/ainmm:update` 提示复核；流程消失或被脚本 / skill 完全接管 → 删除或并入新 SOP。
+`draft`（未实跑）→ `confirmed`（实跑 ≥1 次并回填 `last_verified`）→ 每次执行刷新复核时间；超期且工具 / 版本已变 → 项目上下文对账提示复核；流程消失或被脚本 / skill 完全接管 → 删除或并入新 SOP。
 
-人执行的重复流程 → SOP；AI / 人跨会话重复且可指令化 ≥3 次 → skill / hook（规则归 `ainmm:ainmm-self-improving`），此时 SOP 瘦身为「何时调 skill + 人工确认点」。
+人执行的重复流程 → SOP；AI / 人跨会话重复且可指令化 ≥3 次 → skill / hook（规则进项目规则层），此时 SOP 瘦身为「何时调 skill + 人工确认点」。
 
 ## 3.4 断言与证据标注
 
@@ -203,8 +205,8 @@ docs/<dir>/
   - 域文件 >500 行 → 域内再拆（字典 / 子主题）。
   - 目录内文件 >10 → 域子文件夹归组。
 - **升档零成本**：阅读入口恒为总览——触碰阈值即升档，拆分只是挪文件 + 索引改行。新业务域 = 加一个域文件 + README 加一行。
-- **单一真相源（跨目录）**：有 domain/ 的项目，业务不变式 / 规则定义唯一在 domain/（带编号）；data-model/ 的约束语义只引用编号给承载点（列字典与 DDL 归迁移脚本）。全局约定只在总览一处。
-- **栈特化组织归栈 skill**：数据模型文档组织见 `db:db-design-migration`；API 契约文档组织见 `java:java-api-design`。本节只给跨目录通用骨架。
+- **单一真相源（跨目录）**：有 domain/ 的项目，业务不变式 / 规则定义唯一在 domain/（带编号）；其他文档的约束语义只引用编号给承载点（字段/列结构与 DDL 归模型代码/迁移脚本）。全局约定只在总览一处。
+- **栈特化组织归栈 skill**：数据模型文档组织见对应 DB 设计方法论；API 契约文档组织见对应 API 设计方法论。本节只给跨目录通用骨架。
 
 ## 5. 知识地图（确定性阅读路径）
 
@@ -227,12 +229,12 @@ docs/<dir>/
 **维护规则（索引是路由，不是枚举）**——索引只回答「该读哪一份」，不回答「这里有哪些份」。
 
 - **目录 README 两段式**：§1 介绍 / 规范（目录手册：定位、放什么 / 不放什么、命名、文头、新增与清理）+ §2 索引（`## 索引` 段，生成器维护）。
-- **两命令分工**：`/ainmm:initialize` 建目录时按两段式生成并从扫描证据填实 §1；`/ainmm:update` 对账 §1 是否写实、§2 是否漂移。
+- **两命令分工**：项目初始化建目录时按两段式生成并从扫描证据填实 §1；项目上下文对账检查 §1 是否写实、§2 是否漂移。
 - **根 README 三件事**：知识库怎么用、目录索引（生成）、跨目录全局约定。不写逐文件清单、单目录规范、状态跟踪。
 - **根索引用目录模式**：`nexusops-rules docs index` 的 `index.root_mode: directories`（`project.yaml` 的 `nexusops.knowledge.index`，≥ 5.3.0）只列目录并链到各目录 README。文件清单归各目录 README，父级不复制子级清单。
 - **逐文件枚举两条路**：①生成器重写 `## 索引` 段；②机器校验手维护索引（`docs check` 的 `docs-debt-index` 与 `docs-index-completeness`）。
 - **索引行不抄状态**：偿还进度等细节留详情文件，抄进索引的活数据必腐。
-- **地图保鲜**：`/ainmm:update` 对账知识地图与实际目录一致性；指向不存在 / 过时文档比没有更糟。
+- **地图保鲜**：项目上下文对账检查知识地图与实际目录一致性；指向不存在 / 过时文档比没有更糟。
 
 ## 6. 存量系统：不反向生成文档
 
@@ -255,7 +257,7 @@ docs/<dir>/
 | 业务意图「为什么」 | 已确认知识文档为准 | 代码看不出业务规则，凭实现臆断是 AI 高频错误 |
 | 历史原因「为何奇怪」 | `decisions/` 为准 | 看起来该重构的兼容逻辑，先查 ADR 再动手 |
 
-回源发现文档与代码不符 → 这是 outdated 学习事件（衔接 `ainmm:ainmm-self-improving`），提示走 `/ainmm:update` 修正，不静默手改。
+回源发现文档与代码不符 → 这是 outdated 学习事件（交会话自进化流程），提示走项目上下文对账修正，不静默手改。
 
 ## 8. 配置对方法论的影响
 

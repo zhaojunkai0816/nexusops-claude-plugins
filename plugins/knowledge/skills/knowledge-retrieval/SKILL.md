@@ -1,6 +1,7 @@
 ---
 name: knowledge-retrieval
 description: 知识检索协议：意图分流 → 索引树收敛 → 声明式一跳 → 逐篇精排。当用户要「知识怎么查、文档检索、知识地图导航、找知识、按索引查文档」时使用。不用于知识库结构装配（knowledge:knowledge-layout）、保鲜审计（knowledge:knowledge-audit）。
+user-invocable: false
 ---
 
 # knowledge-retrieval —— 知识检索协议
@@ -22,10 +23,16 @@ description: 知识检索协议：意图分流 → 索引树收敛 → 声明式
 | 问题类型 | 先看 | 不做什么 |
 | --- | --- | --- |
 | 名词 / 概念是什么 | `domain/`（先读元语消歧） | 不从代码反推业务语义 |
+| 业务怎么流转 | `flows/`（场景 → 入口 → 调用 → 异常补偿） | 不把单 story 编排图当域级链路 |
+| 接口 / 服务对外承诺 | `services/`（行为语义与契约承诺） | 端点/参数/字段明细不查文档，直接读代码/OpenAPI |
 | 为什么这样设计 / 历史裁定 | `decisions/`（ADR） | 不凭现状臆断「该重构」 |
+| 机制 / 中间件 / 部署拓扑 | `architecture/`（子系统蓝图） | 不把技术选型理由当使用机制 |
+| 操作流程 / 怎么执行 | `sop/`（前置条件 → 步骤 → 完成判据） | 不凭通用经验猜项目流程 |
+| 排错 | `troubleshooting/` → 对应 `sop/` | 不把排错记录当设计知识 |
+| 技术债 / 维护成本 | `debt/`（台账 → 详情文件） | 不把 TODO / 待做功能当债 |
+| 原始资料 / 外部规范 | `references/`（链接指针） | 不在仓内复制外部正文 |
 | 规范 / 红线是什么 | 项目 `.claude/rules/`（红线层）→ `.claude/pitfalls/`（完整判例） | 不在 docs 里找编码规则（真相源是 rules） |
 | 某主题的开发知识 | `topics/` / 对应业务知识目录 | 不跨主题盲搜 |
-| 排错 | `troubleshooting/` → 对应 SOP | 不把排错记录当设计知识 |
 
 ## 2. 树收敛（索引即入口）
 
@@ -52,14 +59,14 @@ description: 知识检索协议：意图分流 → 索引树收敛 → 声明式
 
 1. **覆盖度（硬门槛）**：是否直接回答所问；不覆盖直接淘汰，不论其他维度多高分。
 2. **权威性**：`decisions/` ADR 与 `domain/` 高于 `topics/` 与索引行；有 `confirmed` 的已确认文档高于 AI 初稿；`deprecated` 降权并标注「已失效」。
-3. **新鲜度**：`anchor_commit` / `confirmed` 较新者优先；与代码 / 规则漂移的文档标注待复核（交 `/ainmm:update`）。
+3. **新鲜度**：`anchor_commit` / `confirmed` 较新者优先；与代码 / 规则漂移的文档标注待复核（交项目上下文对账）。
 
 不许「前几篇高分就停」——靠后的候选可能因为覆盖度更高而成为最终答案。
 
 ## 5. 冲突与输出
 
 - **知识与知识冲突**：按 `knowledge:knowledge-writing` 回源原则分流（生产行为回代码、业务意图回已确认知识、历史原因回 ADR），不拿一类否定另一类。
-- **知识与现状冲突**：标 `outdated` 并提示走 `/ainmm:update`，不静默手改。
+- **知识与现状冲突**：标 `outdated` 并提示走项目上下文对账，不静默手改。
 - **输出要求**：带引用路径（文档链接）与未知标注（`assumed` / `inferred` / `unknown`）；只读索引行就下结论视为不合格。
 
 > 边界：代码结构问题（谁调用谁、改动影响面）不进入本协议——用 `code-review-graph:code-review-graph` 查图谱；本协议只服务领域知识检索。

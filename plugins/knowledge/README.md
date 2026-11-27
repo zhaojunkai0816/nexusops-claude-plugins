@@ -11,13 +11,13 @@
 | 入口 | 做什么 |
 | --- | --- |
 | `/knowledge:organize` | 一条命令把 `docs/` 整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
+| `/knowledge:audit` | 只诊断不改：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；产出报告供 `/knowledge:organize` 按表修复。 |
 
-## 六个方法论 skill
+## 五个方法论 skill
 
 | Skill | 管什么 |
 | --- | --- |
-| `knowledge:knowledge-layout` | 结构装配：规范目录目标态、按需选组、既有布局偏差迁移、单仓/多工作区/monorepo 落位、AGENTS.md 目录段、`docs/README.md` 与目录 README 骨架 |
-| `knowledge:knowledge-agile-docs` | 需求流文档落点：`requirements/` / `spec/` / `backlog/` 分层、AGENTS.md 目录段补丁、全局架构篇与技术 spec 产出规约 |
+| `knowledge:knowledge-layout` | 结构与落点：规范目录目标态、按需选组、既有布局偏差迁移、单仓/多工作区/monorepo 落位、AGENTS.md 目录段、`docs/README.md` 与目录 README 骨架；需求流目录落点（`requirements/` / `spec/` / `backlog/`） |
 | `knowledge:knowledge-writing` | 内容写法：什么值得沉淀、载体分流、正文结构、知识地图、SOP 形成、回源与 AI 初稿标注 |
 | `knowledge:knowledge-audit` | 保鲜与审计：漂移检测、深度契约、审计六维、验收记分卡 |
 | `knowledge:knowledge-debt` | 技术债台账：准入判据、编号与代码标记、详情 + 索引、偿还闭环、复审 |
@@ -25,8 +25,9 @@
 
 ## 与其他插件的分工
 
-- `ainmm`：上下文生命周期（`initialize` / `update` / `clean` / `reorg`）与成熟度评估。它的 docs 骨架、知识漂移对账引用本插件的 skill；本插件不反向依赖 ainmm 的 skill。
-- `agile-dev`：需求流文档（`requirements/` / `spec/` / `backlog/`）的落点约定在 `knowledge:knowledge-agile-docs`；agent 写文档时按 `knowledge-writing` 的写法标准。
+- `ainmm`：上下文生命周期（`initialize` / `update` / `clean` / `reorg`）与成熟度评估。它的 docs 骨架、知识漂移对账引用本插件的 skill；本插件不反向依赖 ainmm 的 skill，保鲜/迁移等生命周期动作指向 ainmm 命令入口；文档去留/删除由人工核对存活副本后处置（未装 ainmm 时全部由人工执行）。
+- `agile-dev`：需求流文档（`requirements/` / `spec/` / `backlog/`）的目录落点在 `knowledge:knowledge-layout` 组二；文档内容规约（story/AC/字段约束/spec 内容/D 编号/文头）在 `product-design:product-design-method` 的 `requirements-lifecycle`；agent 写文档时按 `knowledge-writing` 的写法标准。
+- `product-design`：需求流文档内容规约的唯一真相源；knowledge 只管目录落点与载体审计，不复制其内容规则。
 - `architecture`：架构文档的产出与健康检查归 architecture；技术债条目与台账方法论归 `knowledge-debt`。
 - `nexusops-rules` CLI：`docs check` / `docs index` / `docs drift` / `config` 提供确定性检查与索引生成。
 
@@ -60,9 +61,11 @@
 ```text
 plugins/knowledge/
 ├── .claude-plugin/plugin.json
-├── commands/organize.md
+├── commands/
+│   ├── organize.md
+│   └── audit.md
 ├── skills/
-│   ├── knowledge-layout/
+│   ├── knowledge-layout/      # 结构 + 需求流落点
 │   ├── knowledge-writing/
 │   ├── knowledge-audit/
 │   ├── knowledge-debt/

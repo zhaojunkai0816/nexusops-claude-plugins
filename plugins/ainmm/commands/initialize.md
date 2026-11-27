@@ -82,7 +82,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 
 ## 2.6 可选模块用户确认（AskUserQuestion，用户确认后才调用相应 skill 落地）
 
-`knowledge:knowledge-layout`（结构）、`knowledge:knowledge-writing`（内容）与 `ainmm:ainmm-versioning`（版本）是**非全员正交模块**——只有本步用户确认需要后，才读相应 skill 的 references 落地。
+`knowledge:knowledge-layout`（结构）、`knowledge:knowledge-writing`（内容）与 `ainmm:ainmm-versioning`（版本）是**非全员正交模块**——只有本步用户确认需要后，才读相应 skill 全文落地。
 
 - knowledge 插件的知识类 skill 已放开模型调用（description 两段式收窄触发面）。
 - `ainmm-versioning` 仍设 `disable-model-invocation: true` 禁自动加载（Claude 不能经 Skill 工具调它，一律直接 Read 其 references）。
@@ -91,7 +91,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **Q1 知识库（规范结构 + 偏差迁移 + 按需选组）**：读 `knowledge:knowledge-layout` 的结构装配内容——2.5 盘点既有载体（wiki 指针/散文档/独立文档仓/已有 docs/ 结构/仓库即知识库）与规范结构的偏差 → **既有布局迁移清单**（自造目录/错位文件/命名不合规，交 `/ainmm:reorg` 执行；外部 wiki 只留指针；仓库即知识库例外）。
   - 按证据**选组提案**（先例词表四组，组可裁剪），**AskUserQuestion 列提案让用户确认**（可增删组；组内规范目录名不改；multiSelect 勾组或直接列清单均可；空提案 = 仅 README 兜底）。
   - 多模块形态（multi 工作区/monorepo）→ 加一问「知识库落根 docs/（multi=workspace 根、monorepo=仓根），模块是否按需薄建」（默认不建；monorepo 的薄建对象是模块级 AGENTS.md 而非模块 docs/）。
-  - 确认结果含需求流目录 → 建需求管理目录 + AGENTS.md 目录段落点补丁（步骤 4 按 `knowledge:knowledge-agile-docs` 落地）；含业务知识目录 + 存量系统 → 不从代码反向生成现状文档，只从既有方案/复盘提炼决策与规则线索（人工确认后落 `decisions/` / `domain/`）；确认的目录集按 「知识目录装配」节 片段与创建动作落地（步骤 4）。
+  - 确认结果含需求流目录 → 建需求管理目录 + AGENTS.md 目录段落点补丁（步骤 4 按 `knowledge:knowledge-layout` 落地）；含业务知识目录 + 存量系统 → 不从代码反向生成现状文档，只从既有方案/复盘提炼决策与规则线索（人工确认后落 `decisions/` / `domain/`）；确认的目录集按 「知识目录装配」节 片段与创建动作落地（步骤 4）。
 - **Q2 版本模块**：**AskUserQuestion 强问「是否启用版本模块」**——2.5 命中版本化交付信号时该项置首标「启用」推荐；无信号推荐「不启用」。
   - 用户确认「启用」→ 后续 5.5 生成 `.claude/rules/versioning.md`、5.6 装版本门禁（分别按 `ainmm:ainmm-versioning` 的 `references/versioning.md` 与 `references/scripts/*.sh` 落地）；确认「不启用」/ 用户明说不要 → 两步都跳过，不引用 `ainmm:ainmm-versioning`。
 - **Q3 CRG 代码图谱**：**AskUserQuestion 问「是否接入/补全 CRG 代码图谱」**——有源码仓 → 置首推荐「接入」（附一句收益：结构化查调用链/影响面，token 中位省 ~65x）；2.5 信号全绿 → 推荐「已就绪（只补 AGENTS.md 段与对账，其余跳过）」；纯文档/无源码仓 → 推荐「不接入」。CLI 未装不是「不接入」理由——确认后 agent 自装。
@@ -141,7 +141,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **地图契约**：文件头保留模板的「本文件只放地图与入口……本文件不复述」句；「上下文分层」段写清本文件与 rules / pitfalls / docs 的边界。
 - **本地开发段**：只写脚本入口（起服务/构建/检查/测试/部署），不写裸命令；常用操作缺脚本时先落薄脚本（`scripts/<动词>.sh`）再写入口，已有 `deploy/` 等入口直接引用、不重复造；加一行「环境预装与一键体检：见 `PREREQUISITES.md`」（2.8 已生成，明细不复制）。
 - **工作树隔离段**：git 项目按模板原样写入，`<发起时所在分支>` 取 `git branch --show-current` 填实（不臆造）；非 git 项目整段删除。项目 `.claude/settings.json` 的写配置步骤同步补 `"worktree": { "baseRef": "head" }`（见 2.7）。
-- **目录结构段按 2.6 确认的知识目录拼接**：含需求流 → 用 `knowledge:knowledge-agile-docs` 的 AGENTS.md 目录段补丁（需求落点约定）；其余目录 → 用 `knowledge:knowledge-layout` 的结构装配内容 对应目录段片段拼（目录名按规范）；空确认 → 写"子目录按主题出现时再建"。
+- **目录结构段按 2.6 确认的知识目录拼接**：含需求流 → 用 `knowledge:knowledge-layout` 组二「AGENTS.md 目录段片段」（需求落点约定）；其余目录 → 用 `knowledge:knowledge-layout` 的结构装配内容 对应目录段片段拼（目录名按规范）；空确认 → 写"子目录按主题出现时再建"。
   - **外部 wiki/文档仓**只写入口指针（不复制正文）；`docs/` 内一律按规范结构描述。
   - **多模块形态（multi 工作区/monorepo）** → 增设「仓库布局」模块清单表（multi 行对象=子仓、monorepo 行对象=模块目录，模板见同文件「落位」节）。
   - **monorepo 追加一问**——哪些模块确有独有复杂度需要模块级 `<module>/AGENTS.md` 薄版（~30-60 行，Claude 在该子树工作才按需加载；模板见同文件「落位」节），默认不建、用户确认后逐模块扫描填实生成（已存在跳过）。
@@ -162,7 +162,7 @@ Context Day 的工程化落地。扫项目现状，生成 AINMM ML1 起点所需
 - **按 2.6 确认结果落盘**（创建动作见 `knowledge:knowledge-layout` 的结构装配内容「创建动作」段，已有规范目录跳过不覆盖；**既有布局偏差项列迁移清单交 `/ainmm:reorg`，initialize 只建规范结构**）：
   - **按确认的目录集建目录**（各一个 `.gitkeep` 作空目录占位；目录内落首篇文档后即删——ainmm 插件 hook 在 SessionStart/Stop 自动清理）；**多模块形态**建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块（子仓/模块目录）不建（用户确认薄建个别模块除外）。
   - **需求流目录**：落点约定即 AGENTS.md「目录结构」段敏捷形态补丁（步骤 3 已落，真相源唯一）——**不另产 `.claude/rules/docs-convention.md` 薄索引**（存量该文件由 `/ainmm:update` 提议迁移合并后删除）；未确认需求流不落补丁。
-  - **业务知识目录**：根 README 增设「知识地图（按需查阅路径）」段；每个目录 README 的 §1 写实目录规范（见上）；业务规则/决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `knowledge-methodology` 第 6 节）。
+  - **业务知识目录**：根 README 增设「知识地图（按需查阅路径）」段；每个目录 README 的 §1 写实目录规范（见上）；业务规则/决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `knowledge:knowledge-writing` 第 6 节）。
   - **空确认**：不建任何子目录，仅 `docs/README.md` 索引占位；AGENTS.md 目录段写"子目录按主题出现时再建"。
 
 ## 5. 生成 MEMORY.md（根，空索引，本地记忆）

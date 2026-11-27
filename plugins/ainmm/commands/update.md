@@ -152,9 +152,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - **`ops/`、`infrastructure/` 目录退役迁移**：`docs/ops/` 或 `docs/infrastructure/` 存在 → 提议迁移（用户确认）：拓扑/中间件机制/发布机制设计 → `docs/architecture/<子系统>/<主题>.md`；操作步骤 → `docs/sop/<流程>.md`；选型理由 → `docs/decisions/`；配置键/默认值表 → 删除读源；故障记录 → `docs/troubleshooting/`；清空后删目录，AGENTS.md 目录段与 docs/README 索引同步。
   - **SOP 形成与保鲜对账**（存在 `docs/sop/` 或 `docs/troubleshooting/`）：`last_verified` 超期且相关工具/版本已变 → 提示复核；同根因案例第 2 次复现且无 SOP → 提议形成 SOP（判据见 `knowledge:knowledge-writing` 的 SOP 形成节）；SOP 步骤与脚本双写 → 提议瘦身为脚本入口 + 确认点；流程消失或被脚本/skill 完全接管 → 提示删除或并入。
   - **执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。
-  - **派生镜像瘦身**：`docs/services/`、`docs/data-model/` 里出现字段表/端点清单/错误码对照/列字典 → 提议瘦身（用户确认）：保留行为语义、对外承诺、数据形态决策，删除可推导清单；清单直接读代码/DDL/OpenAPI，**不生成替代文档**；目录只剩清单则删目录（非显然约束迁 `.claude/rules/` 或 ADR）。
+  - **派生镜像瘦身**：`docs/services/` 与存量 `docs/data-model/` 里出现字段表 / 端点清单 / 错误码对照 / 列字典 → 提议瘦身（用户确认）：保留行为语义、对外承诺、数据架构决策，删除可推导清单；清单直接读代码 / DDL / OpenAPI，**不生成替代文档**。存量 `docs/data-model/`：数据架构设计并入 `architecture/<子系统>/`，字段字典 / DDL 读模型代码 / 迁移脚本，清空后删目录。
   - **`services/` 承诺与清单分离**：出现模块/类落点清单或新旧仓映射 → 模块边界迁 `docs/architecture/` 或 `.claude/rules/`，新旧映射迁重构工作空间/ADR；端点/字段/错误码表直接删读 OpenAPI；目录只保留行为语义与对外承诺。
-  - **旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `knowledge:knowledge-agile-docs` 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
+  - **旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `knowledge:knowledge-layout` 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
 ### 1.5.2 子项目 README 对账
 
 - **子项目 README 对账**：`web/README.md` / `autotest/README.md` 等子项目 README 的「开发规范 / 详见」段——指向已退役载体（如 `CLAUDE.md`）、旧 skill 名、旧组件库名 → 列清单改现行载体；相对链接按子包根解析，指向不存在的文件即断链。
@@ -185,7 +185,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **标识符对账**（真相源是 `product-design:product-design-method` 的 requirements-lifecycle 第十二节，不在此复制规则）：story 文头缺 `id:` 或非 `<域>-<NNN>` 形态；正文出现裸序号（`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号）；ADR 文头缺同串 ID（`id: ADR-YYYYMMDD-<slug>` 或 `**ID**：…`）→ **列清单提议渐进迁移**，不自动改（语义层；存量迁移不强制一次改完，迁移前保持原样）。
   - 代码注释 / 测试用例 / OpenAPI 侧的 ID 引用不归 update（编码与审查门负责），update 只在文档侧定义缺失时列清单。
 - **字段约束表对账**（真相源 requirements-lifecycle §二 / §十，不在此复制规则）：`planned` / `in_progress` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或 `spec/` 字段卡片重抄了必填 / 长度 / 唯一 / 默认值 → **列清单提议补表或改为引用 `R<n>`**（语义层，用户确认）。补表取值必须产品侧确认，**不从代码反向抄**；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。`implemented` 的 epic 默认不动。
-- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `knowledge:knowledge-agile-docs`「技术 spec 产出规约」，不在此复制规则；CLI ≥ 2.11.0 可先跑 `nexusops-rules docs check --rule docs-spec-metadata --rule docs-spec-decision-id` 做确定性初筛）：`待实现` / `实现中` epic 的 story 交付设计与 feature 基线，以下即漂移：
+- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `product-design:product-design-method` 的 `requirements-lifecycle`，不在此复制规则；CLI ≥ 2.11.0 可先跑 `nexusops-rules docs check --rule docs-spec-metadata --rule docs-spec-decision-id` 做确定性初筛）：`待实现` / `实现中` epic 的 story 交付设计与 feature 基线，以下即漂移：
   - 一次拍板一条 D（逐条实现规则也编号即泛滥）、非平凡技术决策缺 `D` 编号、同一决策在 story spec 与基线双源定义、引用编号在 docs 侧无定义处、域内 D 编号撞号（各 feature 从 1 重编，同域出现多个 `<DOMAIN>-D1`）、或两层间搬移后被改了号 → **列清单提议补编号 / 改成引用 / 全量重映射**（语义层，用户确认）。
   - **spec 文头对账**：`layer` 缺失或与文件形态不一致、`sources` 不含对应 story（story 层）/ 不足 2 个共享 story（feature 层）、`domain` 缺失导致域级 D 无法对账、决策未用固定四列表行（脚本无法提取）→ 提示补。
   - 代码 / 测试侧引用章节号（`§n.n`）或裸短号（`D-005`，未带 story/域前缀）或指向 `.claude/` 本地过程文件 → 只列清单提示（处置归编码与审查门，update 不改代码）。`implemented` 的 epic 默认不动。
@@ -340,7 +340,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **self-improving**（确认后落盘）：三态处置（有效保留 / 存疑修订 / 过时清理）+ 两型升维建议（知识进 rules / 操作固化 skill·hook；选型见 `ainmm:ainmm-self-improving` SKILL.md §5）。
 - **docs**：
   - **自动修**：补根/目录 README 索引（两段式）、标记孤儿（不删第三方参考目录）；AGENTS.md 目录段按实际结构对账；文档正文里的绝对路径改写为相对项目根（先列清单，环境专属路径不动）；根 `TODO.md` 存在时 AGENTS.md 目录段补一行；**过期 `.gitkeep` 清理**（判据见上「`.gitkeep` 占位对账」——空目录/ignore-only 一律保留，机械项，ainmm hook 日常已自动兜底）。
-  - **确认后落盘**：文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁（不产 rules 薄索引）；落点约定缺 flows 行 / 知识库准入判据行 → 按 `knowledge:knowledge-agile-docs` 最新补丁补行；存量 `docs/ainmm-docs-contents.md` / `.claude/rules/docs-convention.md` 迁移合并（真相源唯一化 AGENTS.md）。
+  - **确认后落盘**：文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁（不产 rules 薄索引）；落点约定缺 flows 行 → 按 `knowledge:knowledge-layout` 组二补丁补；缺知识库准入判据行 → 按 `knowledge:knowledge-writing` 补；存量 `docs/ainmm-docs-contents.md` / `.claude/rules/docs-convention.md` 迁移合并（真相源唯一化 AGENTS.md）。
     - story ID / 裸编号 / ADR 短号 → 按第十二节列渐进迁移清单（**文件名承载 ID**——`story-<域>-<NNN>` 如 `story-todo-001`：改名为语义简短标识，frontmatter `id:` 不变，同步索引与正文链接，代码注释里的文档路径引用改指稳定 ID）。
     - `.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入对应交付卡 `DECISIONS.md` 或 `.claude/specs/DECISIONS.md`；`.claude/specs/` 旧小写固定名（`decisions.md` / `tasks.md` / `test-design.md` / `spec.md` / `plan.md` / `ui-design.md`）→ 改名大写；`decisions/` 误放 → 载体分流迁移。
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。

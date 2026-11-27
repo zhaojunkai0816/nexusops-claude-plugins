@@ -104,7 +104,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 | --- | --- | --- |
 | `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `ainmm:ainmm-versioning`）；未确认不装 |
-| `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `knowledge:knowledge-agile-docs`；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
+| `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `knowledge:knowledge-layout`；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
 | `project.example.yaml` + `project.local.yaml` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local.yaml` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local.yaml`）；已有只补缺失 KEY |
 | `PREREQUISITES.md`（环境预装清单） | 存在性 | 项目有源码/外部依赖而缺失 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「PREREQUISITES.md 骨架」节补（版本从构建/锁文件提取，插件 CLI 按实际启用列，不套全家桶）；纯文档仓可无；已有只补缺失节/行 |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |

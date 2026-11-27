@@ -49,7 +49,7 @@
   - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：
   - 需规落项目文档库 `docs/requirements/`；story 交付设计（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留 `.claude/specs/`）。
-  - 架构知识产物（领域模型/契约语义/数据形态决策）同批落项目地图声明的归属载体（domain/services/data-model 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取）；字段级契约/列字典直接读代码/OpenAPI/迁移脚本，不写入知识库。
+  - 架构知识产物（领域模型/契约语义/数据架构决策）同批落项目地图声明的归属载体（domain/services/architecture 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取）；字段级契约/列结构与 DDL 直接读代码/OpenAPI/模型代码/迁移脚本，不写入知识库。
   - 执行进度 `TASKS.md`（随交付卡入库，唯一进度状态源）与单元计划 `PLAN.md` 同在交付卡目录；TEST-DESIGN / review patch 等过程产物落 `.claude/specs/<specId>/`。
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）；`DESIGN/DECISIONS/TODO` 按需。规约见 [references/delivery-workspace.md](references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
   - **交付反查**：代码提交带 `Task: <deliveryId>` trailer，`git log --all --grep` 可从代码反查交付目录。

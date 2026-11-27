@@ -4,6 +4,14 @@
 
 本插件由 project-rules 演进而来，早期版本段包含其时期记录。
 
+## 1.85.0 - 2026-11-27
+
+### 新增
+- 知识库删 data-model，需求流内容归 product-design，补 audit 入口
+
+### 变更
+- feat(plugins)!: 知识库拆为 knowledge 独立插件，补测入口归位 autotest
+
 ## 1.84.1 - 2026-11-27
 
 ### 文档

@@ -98,13 +98,13 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认只出方案）+ reorg 结构重组 + eval harness 效果评估（两臂 Δ + 代理信号，五入口 command）+ 协作规范/版本管理/持续学习/观测 skill 集",
-      "version": "1.84.1"
+      "version": "1.85.0"
     },
     {
       "name": "knowledge",
       "source": "./plugins/knowledge",
       "description": "项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检。上下文冷启动与生命周期对账归 ainmm",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "name": "autotest",
@@ -162,7 +162,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent + director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "1.71.0"
+      "version": "1.72.0"
     },
     {
       "name": "debug",
@@ -180,7 +180,7 @@
       "name": "db",
       "source": "./plugins/db",
       "description": "数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "relevance": {
         "topic": "数据库设计",
         "signals": {
@@ -344,7 +344,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、注释门、分层骨架、镜像基线、设计令牌生成与设计红线 lint；AskUserQuestion 确认栈与基线后只搭骨架/基础组件/健康检查，存量对账走 update；Java/部署/autotest 由模板库渲染。只定 What，编码 How 归各栈插件",
-      "version": "1.20.2",
+      "version": "1.21.0",
       "relevance": {
         "topic": "项目初始化",
         "signals": {

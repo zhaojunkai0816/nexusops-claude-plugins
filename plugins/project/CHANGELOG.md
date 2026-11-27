@@ -2,6 +2,14 @@
 
 `project` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.21.0 - 2026-11-27
+
+### 新增
+- 知识库删 data-model，需求流内容归 product-design，补 audit 入口
+
+### 变更
+- feat(plugins)!: 知识库拆为 knowledge 独立插件，补测入口归位 autotest
+
 ## 1.20.2 - 2026-11-27
 
 ### 文档
