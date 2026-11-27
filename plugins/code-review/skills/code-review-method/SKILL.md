@@ -75,7 +75,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 | **正确性** | 边界/空值/并发、**错误路径上的资源清理**、事务边界、幂等（重试会重复扣吗） | `reference/common-bugs-checklist.md`（含 TS/React/Vue/Python/Go/Java 高危模式） |
 | **架构/兼容** | 分层越界、循环依赖、**公共 API·契约变更调用方没全改**、默认值·序列化·DB schema 变更不向后兼容、依赖 major 跳级 | `reference/architecture-review-guide.md`（SOLID 识别信号 / 耦合内聚）；系统级架构风险（耦合/技术债/质量属性）需展开时查 `architecture:risk-review`，本 skill 只审 diff 层 |
 | **可维护性** | 高频信号细项见下表 | `reference/code-quality-universal.md`（复用/参数膨胀/TOCTOU/抽象泄漏/工程卫生） |
-| **测试** | 新行为有新测试跟着、测试测真行为非镜像断言、bug 修复带回归测试 | 对照 `tdd:tdd-method` 的 writing-good-tests 原则 |
+| **测试** | 新行为有新测试跟着、测试测真行为非镜像断言、bug 修复带回归测试、断言未被改软 | `reference/test-quality-review.md`（坏测试的可观测症状；写测试的方法论不在此） |
 | **规范** | 对照项目既有规范（Grep 项目 known-bad-patterns / 编码规范现状，按项目实际对照） | 项目本地清单（第十节写回维护） |
 | **Python 后端** | async 里同步阻塞、外部调用无 timeout、N+1、裸 dict 跨层、事务边界、SQL 拼接、迁移未评审 | `reference/python-backend-review.md`（FastAPI/SQLAlchemy 专项信号，P0/P1/P2） |
 | **Go 后端** | 错误被吞、goroutine 泄漏、context 未传递、数据竞争、body/rows 未关、事务未回滚、无界并发、SQL 拼接、迁移未评审 | `reference/go-backend-review.md`（服务端/gRPC/CLI/worker 专项信号，P0/P1/P2） |
