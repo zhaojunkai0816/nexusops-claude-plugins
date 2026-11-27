@@ -1,6 +1,6 @@
 ---
 name: project-scaffold
-description: 团队项目标准预设：技术栈与版本基线、必配依赖、分层骨架、注释门、设计令牌与设计红线、镜像基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、新项目技术选型、检查项目配置、对表标准、补齐配置、配置体检、版本落后要不要升、技术栈对齐标准」时使用。不要用于：已建项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范（查 devops:docker / devops:deploy）、AI 上下文初始化（查 `ainmm:init-method`）、漂移对账（`/ainmm:update`）、CRG 对账、需求设计（/agile-dev:design）、版本管理（project:version-management）。
+description: 团队项目标准预设：技术栈与版本基线、必配依赖、分层骨架、注释门、设计令牌与设计红线、镜像基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、新项目技术选型、检查项目配置、对表标准、补齐配置、配置体检、版本落后要不要升、技术栈对齐标准」时使用。不要用于：已建项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范（查 devops:docker / devops:deploy）、AI 上下文初始化（查 `ainmm:ainmm-init`）、漂移对账（`/ainmm:update`）、CRG 对账、需求设计（/agile-dev:design）、版本管理（project:version-management）。
 user-invocable: false
 ---
 
@@ -18,7 +18,7 @@ user-invocable: false
 
 - 新建项目：`/project:new`，执行本 skill「一、新建」。
 - 存量对账（内部方法）：由 `/ainmm:update` 在骨架漂移时按需引用本 skill「二、对账」；无独立手动入口。
-- 项目上下文初始化：先执行本 skill「一、新建」，再由入口编排上下文初始化（方法查 `ainmm:init-method`）。
+- 项目上下文初始化：先执行本 skill「一、新建」，再由入口编排上下文初始化（方法查 `ainmm:ainmm-init`）。
 
 # 一、新建：按预设落骨架
 

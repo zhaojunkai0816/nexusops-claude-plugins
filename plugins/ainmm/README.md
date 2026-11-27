@@ -15,7 +15,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（本地记忆索引，gitignore）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单：工具链/CLI/依赖服务/一键体检）——让 AI 认识项目。
 2. **协作机制 rules + 陷阱三层**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`（红线精选+索引，自动加载）——让 AI 行为可预测、产出可验证、契约清晰；完整陷阱清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻上下文）。
 
-`/project:new` **探索代码库提取填实**这些（不是留空占位符），由 `@ainmm:init` 执行；`update` 演进后增量同步漂移、结构散乱时做结构重组；`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-observation` / `init-method` 五个 skill 给评估/提升/规范/Self-Improving 学习闭环/观测/上下文初始化方法论。文档生命周期治理（保留/归位/蒸馏/删除/归档）归 `/knowledge:curate`。
+`/project:new` **探索代码库提取填实**这些（不是留空占位符），由 `/project:new` 加载 `ainmm:ainmm-init` 执行；`update` 演进后增量同步漂移、结构散乱时做结构重组；`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-observation` / `ainmm-init` 五个 skill 给评估/提升/规范/Self-Improving 学习闭环/观测/上下文初始化方法论。文档生命周期治理（保留/归位/蒸馏/删除/归档）归 `/knowledge:curate`。
 
 ## 组件清单
 
@@ -23,8 +23,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | --- | --- | --- |
 | 入口 command（手动触发） | `/ainmm:update` | 上下文增量同步 + 结构重组：memory / rules / docs / AGENTS.md / 观测台账 / 插件 reference 的漂移对账，含跨载体重复去重；老项目结构散乱时走结构重组模式（扫全貌 → 动作表 → 确认后收敛）；点名一类即聚焦，说「只看报告」不写盘。 |
 | 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
-| agent | `@ainmm:init` | AI 上下文初始化执行者：由 `/project:new` 派发，按决策清单生成 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules 与可选模块；不搭骨架、不向用户提问，缺决策只列待确认。 |
-| skill | `ainmm:init-method` | AI 上下文初始化方法论（hidden，由 `@ainmm:init` 加载）：步骤 1-7、2.5 信号收集、2.6 可选模块、5.5 机制 rules、5.8 CRG 接入。 |
+| skill | `ainmm:ainmm-init` | AI 上下文初始化方法论（hidden，由 `/project:new` 主会话直接加载执行）：TodoWrite 跟踪进度，扫现状 → AskUserQuestion 收齐可选模块 / 覆盖策略 / 插件子集 → 按决策生成 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules 与可选模块（步骤 1-7、2.5 信号收集、2.6 可选模块、5.5 机制 rules、5.8 CRG 接入）。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、上下文分层与载体卫生；`/project:new` 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
@@ -150,7 +149,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 ## 设计取舍
 
 - **可选模块经用户确认才装，不强装全家桶**：版本规范（versioning rule + Gate0 版本门禁）与知识库结构（需求流 requirements/spec/backlog + AGENTS.md 落点约定补丁；业务知识 domain/flows/services/decisions 等）是**可选模块**；知识库方法论在 knowledge 插件，本插件只负责在 update / 结构重组里按需引用。
-  - `/project:new` 与 `/ainmm:update` 结构重组 **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），按需选组（先例词表四组，组可裁剪、目录命名必须规范），**最终由用户确认**（见 `ainmm:init-method` 2.5 收集 + 2.6 确认）；确认需要才读对应 skill 的 references 落地，未确认不装。
+  - `/project:new` 与 `/ainmm:update` 结构重组 **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），按需选组（先例词表四组，组可裁剪、目录命名必须规范），**最终由用户确认**（见 `ainmm:ainmm-init` 2.5 收集 + 2.6 确认）；确认需要才读对应 skill 的 references 落地，未确认不装。
   - 版本模块（`project:version-management`）为 `disable-model-invocation: true` **禁自动加载**（用户 `/project:version-management` 可显式调）——不因用户随口提版本相关词被 Claude 自动加载进上下文；本插件入口在用户确认后直接 Read 其 references。
   - knowledge 插件的知识类 skill 已放开模型调用（description 两段式收窄触发面），本插件命令在确认后按域 Skill 加载或直接 Read 其 references。
   - 形态不是一次定死——`/ainmm:update` 做形态漂移对账（项目开始发版/开始跑需求/长出新知识域 → 提示补装，用户确认后落地）。
@@ -169,7 +168,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 ## 与需求开发工作流的协作
 
-要跑需求流的项目（`ainmm:init-method` 2.5 收集到需求流信号、2.6 确认需要需求流目录）先 `/project:new`（空项目/已有项目建上下文）或 `/ainmm:update` 的结构重组模式（老项目有散乱内容）初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环；未确认需求流的项目不建需求骨架：
+要跑需求流的项目（`ainmm:ainmm-init` 2.5 收集到需求流信号、2.6 确认需要需求流目录）先 `/project:new`（空项目/已有项目建上下文）或 `/ainmm:update` 的结构重组模式（老项目有散乱内容）初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环；未确认需求流的项目不建需求骨架：
 
 ```
 /project:new 新项目，连骨架一起搭 → 一步搭骨架（栈/版本基线确认 + 冒烟 + 质量度量）+ 建上下文

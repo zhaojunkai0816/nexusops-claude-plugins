@@ -105,7 +105,7 @@
 | Gate0 版本门禁（选装） | `scripts/version-gate.sh` 薄入口（按发版模式改 `MODE=freeze\|bump`，Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`，CLI ≥ 0.12.0）+ pre-commit 接入 | 用户确认启用版本模块才落地（薄入口在 `project:version-management`） |
 | Gate0 署名校验 + 溯源 | `scripts/check-ai-signature.sh` + commit-msg 接入（post-commit 台账可选） | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 
-> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 init-method 原则），用户明确要求重生成并确认后才覆盖。
+> 观测无项目侧机制（插件级 hook 全局采集），不在补建表内。已有 → **跳过不覆盖**（同 `ainmm:ainmm-init` 原则），用户明确要求重生成并确认后才覆盖。
 
 ### E. 动作风险分级（确认策略）
 
@@ -131,8 +131,8 @@
 | 移动 | xxx.md / yyy.md | docs/requirements/ 或 docs/architecture/ | 低 |
 | 收敛 | README.md | 只留项目入口，地图知识移 AGENTS.md | 中 |
 | 归位 | 散落记忆 | .claude/memory/ + MEMORY.md 索引 | 中 |
-| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:init-method` 2.5/5.5-5.6，版本模块经用户确认选装；观测为插件级全局采集，无需项目产物） | 低 |
-| 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:init-method` 2.8，按项目栈裁剪） | 低 |
+| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:ainmm-init` 2.5/5.5-5.6，版本模块经用户确认选装；观测为插件级全局采集，无需项目产物） | 低 |
+| 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:ainmm-init` 2.8，按项目栈裁剪） | 低 |
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```
 
@@ -140,7 +140,7 @@
 
 - 逐项确认后执行（可批量确认：低风险项一起，中高风险逐项——策略按 E 表）。
 - **移动不删除**：老文档是资产，只移动/合并/标记，不删；目标路径已存在则不覆盖（合并前给方案）。
-- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:init-method` 2.5（信号收集）/2.6（可选模块用户确认）/2.8（PREREQUISITES）/5.5-5.7 逻辑补建（已有则跳过，同 init-method 原则）。
+- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:ainmm-init` 2.5（信号收集）/2.6（可选模块用户确认）/2.8（PREREQUISITES）/5.5-5.7 逻辑补建（已有则跳过，同 `ainmm:ainmm-init` 原则）。
 
 ## 5. 验证 + 自检（重组是否有效）
 
@@ -162,6 +162,6 @@
 
 - **移动不删除**：老文档不丢（孤儿只标记不删），一切移动/合并前用户确认。
 - **不动源码**：只重组文档/上下文/机制（AI Native 结构），不移动任何代码文件。
-- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 init-method 原则），用户明确要求重生成并确认后才覆盖。
+- **不覆盖已有机制**：rules/pitfalls 已有则跳过（同 `ainmm:ainmm-init` 原则），用户明确要求重生成并确认后才覆盖。
 - **不臆造**：扫不到就留建议/占位符，不编文档归属和技术栈。
 - **失败不阻塞**：单项扫不到/拿不准就标记待人工确认，不报错中断。

@@ -8,10 +8,10 @@
 
 标准八份在 **[skills/project-scaffold/references/](skills/project-scaffold/references/)**（java / python / go / react / vue / vanilla / autotest / images）——团队标准是插件的资产。一个手动入口 + 一个 skill：
 
-- `/project:new`（项目初始化）—— 一步完成「工程骨架 + AI 上下文」：新项目先按 `project:project-scaffold`「一、新建」确认部件/技术栈/版本基线 → 落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟 → 质量度量检查；再派 `@ainmm:init`（ainmm 插件）建 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules（可选模块由入口确认后传入）。已有代码项目跳过骨架、只建上下文。
+- `/project:new`（项目初始化）—— 一步完成「工程骨架 + AI 上下文」：新项目先按 `project:project-scaffold`「一、新建」确认部件/技术栈/版本基线 → 落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟 → 质量度量检查；再加载 `ainmm:ainmm-init`（ainmm 插件）建 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules（可选模块由入口确认后传入）。已有代码项目跳过骨架、只建上下文。
 - `project-scaffold`（内部 skill，`user-invocable: false`）—— 新建标准与流程（「一、新建」）；「二、对账」作为内部方法保留，由 `/ainmm:update` 在骨架漂移时按需引用，无独立手动入口。
 
-> AI 上下文初始化能力归 ainmm：`@ainmm:init`（执行 agent）+ `ainmm:init-method`（hidden 方法论 skill）；`/project:new` 只负责判定、用户确认与派发。
+> AI 上下文初始化能力归 ainmm：`ainmm:ainmm-init`（hidden 方法论 skill，由 `/project:new` 主会话直接加载执行）；`/project:new` 只负责判定、用户确认与门控。
 
 ## version-management
 
@@ -52,5 +52,5 @@ skill references（`project-scaffold`）：
 ## 与其他插件的分工
 
 - **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-api-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
-- **与 ainmm 分工**：本插件管**工程骨架 + 项目初始化入口**（`/project:new` 串 `project-scaffold` + 派发 `@ainmm:init`）；ainmm 管**AI 上下文初始化执行**（`@ainmm:init` + `ainmm:init-method`）、演进后的**漂移对账与结构重组**（`/ainmm:update`）与 **harness 效果评估**（`/ainmm:eval`）。
+- **与 ainmm 分工**：本插件管**工程骨架 + 项目初始化入口**（`/project:new` 串 `project-scaffold` + 加载 `ainmm:ainmm-init`）；ainmm 管**AI 上下文初始化方法论**（`ainmm:ainmm-init`）、演进后的**漂移对账与结构重组**（`/ainmm:update`）与 **harness 效果评估**（`/ainmm:eval`）。
 - 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

@@ -4,6 +4,11 @@
 
 本插件由 project-rules 演进而来，早期版本段包含其时期记录。
 
+## 4.0.0 - 2026-11-28
+
+### 变更
+- feat(ainmm,project)!: 删除 init 执行 agent，/project:new 直接加载 ainmm-init skill
+
 ## 3.1.0 - 2026-11-28
 
 ### 变更
