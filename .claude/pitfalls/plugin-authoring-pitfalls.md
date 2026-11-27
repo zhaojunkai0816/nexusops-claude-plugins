@@ -1078,7 +1078,7 @@ where=guardian
 
 - ❌ 10 个 agile-dev agent 各自复制同一段：「`/project:new` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
 - ❌ 同一「怎么加载 ainmm-norms」的解释同时出现在 agent 正文与 ainmm README。
-- ✅ 装载规则只在 `plugins/agile-dev/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
+- ✅ 装载规则只在 `plugins/agile-dev/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
 
 ### 为什么错
 

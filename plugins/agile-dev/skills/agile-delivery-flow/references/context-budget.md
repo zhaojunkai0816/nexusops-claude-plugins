@@ -1,8 +1,7 @@
 # 上下文预算（长任务与大规模探索）
 
-> 交付链跑到中后段，拖慢主会话的通常不是代码，而是历史里的大段工具输出。本页只讲「哪些内容该留在会话里」，按代价从低到高分五级：剪无关 → 控源头 → 替换结果 → 折叠 → 摘要兜底。前四级不需要额外模型调用。
->
-> 适用：director / quick / 角色 agent 在长任务、大范围搜索、长日志、上下文过半时读；短任务不读。
+> `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在长任务 / 大范围探索 / 上下文过半时链入。
+> 交付链跑到中后段，拖慢会话的通常不是代码，而是历史里的大段工具输出。本页只讲「哪些内容该留在会话里」，按代价从低到高分五级：剪无关 → 控源头 → 替换结果 → 折叠 → 摘要兜底。前四级不需要额外模型调用。
 
 ## 一、顺序：先省，后压
 
@@ -14,7 +13,7 @@
 
 ## 二、大范围探索交子代理
 
-- 找代码/配置/模式在哪、多文件归纳、跨文件取证：派 `agile-dev:general-agent`（CRG 优先），主会话只收「结论 + 关键 `file:line` + 未确认项」。
+- 找代码/配置/模式在哪、多文件归纳、跨文件取证：派通用调研子代理（CRG 优先），主会话只收「结论 + 关键 `file:line` + 未确认项」。
 - 已知确切路径的单文件读取直接 Read，不派子代理。
 - 子代理 prompt 给目标和边界，不把大段文件内容贴给它；让它自己按需读。
 - 审查/测试/架构类角色本来就跑在独立上下文，主会话不回读它们的原始探索过程，只读产物。
@@ -44,7 +43,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
 ## 五、折叠与交接
 
 - 阶段结束把结论写进交付卡或 `TASKS.md`，会话里只留「下一步 + 文件路径」；下一阶段不靠回读历史恢复状态。
-- 上下文到 guardian 水位：按 [handoff-template](../../guardian/references/handoff-template.md) 写交接，`What is ruled out` / `Next move` / `Do not` 必填，`User ask (verbatim)` 保留用户原话与关键约束。
+- 上下文到 guardian 水位：按 [handoff-template](../../../../guardian/references/handoff-template.md) 写交接，`What is ruled out` / `Next move` / `Do not` 必填，`User ask (verbatim)` 保留用户原话与关键约束。
 - 交接引用证据用 `file:line` / 日志路径 / commit，不复述全文。
 
 ## 六、红线

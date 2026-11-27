@@ -62,7 +62,7 @@ color: green
 3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（业务规则/状态流转）必 test-first：先写失败单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；胶水/CRUD/接口等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
    - Gate1：`uv run ruff format --check . && uv run ruff check . && uv run mypy src`。
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑，CRG 工具先 ToolSearch 载入；都不可用就人工审 diff。
-   - Gate3 **受影响单测全绿**：`uv run pytest <受影响测试路径> -q`（返工用 `--lf` 收敛），不是全量 `uv run pytest`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
+   - Gate3 **受影响单测全绿**：`uv run pytest <受影响测试路径> -q`（返工用 `--lf` 收敛），不是全量 `uv run pytest`；受影响集与全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
    - 纯配置/文案、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例。
 4. **条件 Gate**：改模型必跑 `uv run alembic check`；改依赖必跑 `uv lock --check && uv run pip-audit && uv run deptry .`；项目有分层契约必跑 `uv run lint-imports`。
 5. **踩坑即时返工**：对照 `python:python-coding-method` 的陷阱清单与项目 known-bad-patterns 后端条，发现踩坑即返工。
@@ -104,7 +104,7 @@ color: green
 
 ## 交付状态（有状态交付）
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
 - `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
 - 你的产出映射：代码/测试改动→仓库；产出/测试结果→`attachments/`；提交→`SUMMARY.md`。
 

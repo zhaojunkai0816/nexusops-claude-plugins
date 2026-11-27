@@ -12,6 +12,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 不调度 product-manager / product-reviewer，不产需规，不跑 product-spec-reviewer 合规门（无 spec 可对照）。
 
+## 交付流纪律
+
+工作空间与状态文件、测试作用域、上下文预算按 `agile-dev:agile-delivery-flow` 执行——命中对应阶段读其 references，不一上来全读。
+
 ## 进度跟踪
 
 开工先用 TodoWrite 按三节点 + 收尾建任务清单——进入某节点置 in_progress、完成即置 completed，让用户全程看得到进度。
@@ -58,7 +62,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 每批跑 Gate：
   - Gate1 编译/lint —— 命令取项目 `verification-gates.md`；缺失时用栈 skill 给的默认命令。**只做增量编译/类型检查**，不在每批跑 `mvn verify` / `npm run build` / 全栈启动
   - Gate2 风险打分 —— 优先 CRG `detect_changes`；不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`
-  - Gate3 单测 —— **只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全绿才算过；作用域判定与全量触发条件见 [../references/affected-test-scope.md](../references/affected-test-scope.md)。没触发条件不许跑全量
+  - Gate3 单测 —— **只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全绿才算过；作用域判定与全量触发条件见 [../skills/agile-delivery-flow/references/affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。没触发条件不许跑全量
 - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 已做等价检查、可继续但不算 PASS；`SKIP(未验: 原因)` 无替代、不提交，停下问用户；`SKIP(不适用: 原因)` 仅用于该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。所有 SKIP 汇总显式列出。
 - 触达 UI 视觉/交互的批次，按 ui:ui-design 过 P0 七条并渲染真实页面检查；P0 零命中再进收尾审查，截图与未跑项记入交付说明。
 - 触达 UI 交互状态（弹窗/提交/空态/权限/跳转）的改动，按 ui:ui-states 产状态清单并 `validate`，放 `.claude/specs/<slug>/ui-states.json`；纯样式/文案微调免。
@@ -69,10 +73,11 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动，先按 `autotest:playwright-ui-autotest` 的 `ui-case-design.md` §二 枚举交互面再落码（清单在会话内给，不产设计文档）；纯展示/文案/样式微调免。
-- 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`；跑**受影响用例**，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`），全量只在交付基线/公共契约/影响面不可判时跑（见 [../references/affected-test-scope.md](../references/affected-test-scope.md)）。
+- 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`；跑**受影响用例**，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）。
+  - 全量只在交付基线/公共契约/影响面不可判时跑；作用域与命令见 [agile-delivery-flow · affected-test-scope](../skills/agile-delivery-flow/references/affected-test-scope.md)。
 - Gate3 受影响集全绿才算过。
 - 改动命中热点路径或存在性能目标时，在交付说明列出「待专项验证」项并指向 spec 性能节（无 spec 时写清目标 + 数据量/并发 + 场景）。
-- **长日志与大量输出落盘引用**：测试/构建命令输出落 `.claude/logs/gate/`，只读失败行与末尾摘要，Gate 证据带日志路径；大文件按 `offset` / `limit` 分段读（口径见 [../references/context-budget.md](../references/context-budget.md)）。
+- **长日志与大量输出落盘引用**：测试/构建命令输出落 `.claude/logs/gate/`，只读失败行与末尾摘要，Gate 证据带日志路径；大文件按 `offset` / `limit` 分段读（口径见 [../skills/agile-delivery-flow/references/context-budget.md](../skills/agile-delivery-flow/references/context-budget.md)）。
 - **UI 验证大结果落盘引用，不整段读入会话**：页面截图/DOM 快照/长日志存文件、会话只记结论与路径；同页多轮核对复用已有截图做对比，不反复重抓（反复抓取撑大上下文会挤占主任务进度，读不完还容易丢刚拿到的失败信息）。
 - 不改测试熟练度之外的东西：测试只覆盖本次改动，不顺手重构无关代码。
 
@@ -117,7 +122,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### 5.6 独立审查
 
-- 用 Agent 工具调 `agile-dev:code-reviewer`，传任务描述 + `git diff` + 改动清单 + 期望「分级结论（block / 建议 / nit）」；若建了交付卡，附 `SUMMARY.md` + 证据路径，要求按 `../references/delivery-workspace.md`「SUMMARY 不偷渡」对账（claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围）。除非用户明说「1–3 个文件的琐碎改动不用审」，否则默认派——这是本链唯一保留的独立会话门，用来对抗自查的确认偏差。
+- 用 Agent 工具调 `agile-dev:code-reviewer`，传任务描述 + `git diff` + 改动清单 + 期望「分级结论（block / 建议 / nit）」；若建了交付卡，附 `SUMMARY.md` + 证据路径，要求按 `../skills/agile-delivery-flow/references/delivery-workspace.md`「SUMMARY 不偷渡」对账（claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围）。除非用户明说「1–3 个文件的琐碎改动不用审」，否则默认派——这是本链唯一保留的独立会话门，用来对抗自查的确认偏差。
 - code-reviewer 判 block → 返工，改完重跑 Gate 再送审；不提交。
 - 本轮改动触达 `docs/` 时并派 `agile-dev:docs-reviewer`（可与 code-reviewer 同轮并行），传改动文档清单 + 本轮沉淀项；block 项返工后重审。无 `docs/` 改动不派，按 5.1 记「无文档同步项」。
 
@@ -126,7 +131,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 **对用户怎么说**：先说结论（做了什么、结果如何），再说可复核的证据（路径/命令），再列没做或跳过的项与原因，最后列需要你拍板的事。用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举）。评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并，通过 / 退回 / 待确认）。产物文件里可以保留。
 
 - PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名；建卡时提交信息带 `Task: <deliveryId>` trailer）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
-- **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md` + `PLAN.md`（3–5 行）。
+- **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md` + `PLAN.md`（3–5 行）。
   - 收尾写 `SUMMARY.md`；代码审查 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`、agent 产出/测试结果→`attachments/`。
   - 确保 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）；过程文件永久保留，不删除。
   - 未满足门槛时只写 ainmm 任务台账、不建目录；决策与风险记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。

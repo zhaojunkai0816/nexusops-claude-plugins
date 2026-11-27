@@ -19,7 +19,7 @@ color: green
   - 文案类断言（错误提示 / Toast / 空态 / 确认浮层）以 story / spec / 契约的**文案逐字表**为唯一期望源，无表先上抛需求侧补表、不自行改写期望文案。
 - **AC 覆盖核对 / 验收（链尾）**：逐条 AC 对应用例，标覆盖/缺口/冗余；**必须核对层级覆盖**——AC 标注了适用层（API/UI/E2E/UNIT）时逐层确认有测试，UI/E2E 型 AC 不得只被 API 用例覆盖（先跑 `nexusops-rules autotest ac`，CLI ≥ 2.0.0，拿机器清单；语义复核后出报告）。**已有 `TEST-DESIGN.md` 时对照设计逐条核验条目落点与断言到位**（缺项按设计缺口反馈，不重新枚举）；无设计产物时做整体覆盖核对；AC 全覆盖则不强行造
 - **用例设计（独立调用）**：按业务场景（非接口动作）设计测试用例，复用项目既有测试结构（摸现状确认；不假设项目有某套），产出设计不落码
-- **用例执行（Gate4）**：按**受影响集**跑测试——改动接口/场景对应的用例与 marker，UI 只跑受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败——断言失败归补测/开发侧返工、通信异常/后端没起如实标环境
+- **用例执行（Gate4）**：按**受影响集**跑测试——改动接口/场景对应的用例与 marker，UI 只跑受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败——断言失败归补测/开发侧返工、通信异常/后端没起如实标环境
 - **Gate6 变异门（条件门，触发时）**：触发判据、样例 schema、runner 契约、两类变异（样例值 + 结果）与两个指标全部以 `autotest:test-design` 为准。设计模式产 `ac-examples.json` 与 runner 命令；验收模式执行 `nexusops-rules autotest ac-mutation`，给 PASS/FAIL/SKIP，分报变异覆盖率与变异检出率，survived 返工、error 修环境或记 `SKIP(未验)`。
 - **覆盖矩阵聚合（验收定稿且 feature 触达 UI/E2E）**：以业务链为一等覆盖单位聚合矩阵，交主会话落 feature 基线（见工作流程 5）
 
@@ -120,7 +120,7 @@ color: green
 
 ## 交付状态（有状态交付）
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
 - `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
 - 你的产出映射：测试设计→工作空间；verdict/计数→`SUMMARY.md`；产出/原始结果→`attachments/`。
 

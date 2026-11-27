@@ -16,7 +16,7 @@ color: green
 - **补测落码（设计定稿即落码）**：按自己的设计逐条实现测试码（四层全含 + 测试基建：复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture），落码自验（`py_compile` + `pytest --collect-only`；需后端的用例如实标注依赖，不造假绿）。
   - **存在 `tests/mutation/examples/<specId>.json` 时，用例按该结构表驱动**（从 `AC_EXAMPLES_FILE` 读样例；schema 与 runner 契约见 `autotest:test-design`），不另起一套样例值。
   - **Write 被拒 → 返回代码内容，主会话落盘**。
-- **用例执行（Gate4）**：按**受影响集**跑测试——含新落码用例；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `../references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败（断言失败对照设计意图改测试码自修、通信异常/后端没起如实标环境）。
+- **用例执行（Gate4）**：按**受影响集**跑测试——含新落码用例；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败（断言失败对照设计意图改测试码自修、通信异常/后端没起如实标环境）。
 - **质量门**：Gate4 全绿才允许交付。
 
 ## 边界（信息边界）
@@ -99,7 +99,7 @@ color: green
 
 ## 交付状态（有状态交付）
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
 - `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
 - 你的产出映射：补测代码→仓库；产出/测试结果→`attachments/`；摘要→`SUMMARY.md`。
 

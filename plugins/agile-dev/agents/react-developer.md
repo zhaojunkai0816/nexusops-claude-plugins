@@ -73,7 +73,7 @@ color: cyan
 3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
    - Gate1：`tsc` + `pnpm lint` + `pnpm tokens:check` + `nexusops-rules lint --stack react --changed`，只查改动面；令牌或设计红线红先返工。
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
-   - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `../references/affected-test-scope.md`。
+   - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。
 
 ## 自查门与返工
@@ -114,7 +114,7 @@ color: cyan
 
 ## 交付状态（有状态交付）
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `../references/delivery-workspace.md`。
+- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
 - `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
 - 你的产出映射：代码/测试改动→仓库；产出/测试结果→`attachments/`；提交→`SUMMARY.md`。
 

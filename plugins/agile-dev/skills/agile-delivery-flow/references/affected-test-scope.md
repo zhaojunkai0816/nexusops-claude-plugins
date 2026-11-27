@@ -1,6 +1,7 @@
 # 受影响测试作用域（增量跑测纪律）
 
-> 交付链跑 Gate3 / Gate4 前先定**作用域**：默认只跑本次改动影响到的用例。全量是例外，必须有触发条件并写进证据。
+> `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在跑 Gate3/Gate4/Gate6 或返工收敛时链入。
+> 跑 Gate3 / Gate4 前先定**作用域**：默认只跑本次改动影响到的用例。全量是例外，必须有触发条件并写进证据。
 > 本页只管「跑哪些」；「跑什么命令、什么算过」以项目真实 Gate 命令与各栈 Gate reference 为准（项目未定义时按栈 reference 的通用形态）。
 
 违反本页的典型症状：
@@ -63,7 +64,7 @@
 - 评审 FAIL / block 后的返工，只跑**失败用例 + 本次返工改动新增的受影响用例**；不重跑全量、不重建 worktree、不重装依赖。
 - 同一轮内已绿的用例，除非返工改到了它的依赖链，否则不重跑。
 - 跨模块返工按第一节第 3 条升到受影响模块级；仍需全量时按第二节写触发条件。
-- 3 轮返工上限照旧（见入口命令与 batch-splitting），作用域收敛不改变轮次纪律。
+- 3 轮返工上限照旧（见 [batch-splitting.md](batch-splitting.md) 的返工轮次纪律），作用域收敛不改变轮次纪律。
 
 ## 六、UI 定位与调试
 
@@ -86,16 +87,7 @@ Gate3 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 bas
 
 长日志是 Gate 阶段最容易撑爆上下文的东西。原则：**命令输出落文件，会话只留失败摘要与路径；需要细节再按需读**。
 
-- 长输出命令（测试/构建/E2E）统一按下面形态跑；短输出一眼能看完时不落文件，别为形式而形式。
-
-  ```bash
-  <命令> > .claude/logs/gate/<delivery>-<unit>.log 2>&1; rc=$?
-  grep -nE 'FAIL|ERROR|AssertionError|Expected|✗|✘' .claude/logs/gate/<delivery>-<unit>.log | head -n 80
-  tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
-  (exit $rc)
-  ```
-
-- 先看失败行，再看末尾摘要；需要堆栈时按行号 `Read` 日志对应区间，不整文件读。`rc` 原样透传，末行用子 shell 退出，既不被管道吃掉退出码，也不会在交互终端里直接关掉会话。
+- 长输出命令（测试/构建/E2E）按 [context-budget.md](context-budget.md) 的「命令输出：落文件，只回摘要」形态跑；短输出一眼能看完时不落文件，别为形式而形式。
 - 日志落 `.claude/logs/gate/`（项目日志根，gitignore；缺失时提醒项目补 `.claude/logs/` 排除项），文件名带交付 id 与单元号，返工复用同名文件或按轮次加后缀。
 - Gate 证据只写「命令 + 作用域 + 命中原因 + 失败摘要或通过计数 + 日志路径」，例如 `Gate3 FAIL：... → 2 failed（详见 .claude/logs/gate/<id>-<unit>.log）`；不把全量日志贴进证据。
 - 远程/容器内跑测试同理：把日志拉到本地文件，或只回传失败摘要与路径，不整段回显。
@@ -115,4 +107,4 @@ Gate3 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 bas
 
 项目规则若给了更具体的受影响集命令与全量触发条件，**以其为准**；若只给了全量命令（存量项目常见），**命令形态照项目、作用域按本页**——用同一工具的作用域限定形式执行（Maven `-pl ... -Dtest=...`、pytest 指定路径/`--lf`、`vitest related`/指定测试文件、Playwright 单 spec），不因项目命令是全量就每次跑全量。项目明确要求全量时按全量跑并记触发原因。
 
-项目未 init 时按本页通用形态执行，并在交付汇总标「项目未 init，建议 `/project:new`」。
+项目未初始化时按本页通用形态执行，并在交付汇总标「项目未初始化，建议 `/project:new`」。

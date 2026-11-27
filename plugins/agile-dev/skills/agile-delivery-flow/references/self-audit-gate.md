@@ -1,5 +1,6 @@
 # 敏感单元二次确认自审门
 
+> `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在单元命中敏感路径八类或用户要求时链入。
 > 命中才读：交付单元触及敏感路径八类之一，或用户明确要求时，在常规审查门 PASS 后追加一次确认。
 
 ## 0. 它解决什么
@@ -25,7 +26,7 @@
 
 ## 2. 机制
 
-1. 常规门（product-spec-reviewer / code-reviewer / qa Gate4/Gate6）返回 `PASS`。
+1. 常规评审门（合规 / 质量 / 验收）返回 `PASS`。
 2. 主会话向**同一审查者**发第二次确认请求，附：原产物、原 verdict、原证据路径。
 3. 确认请求的要求（原话写进 prompt）：
    - 重新读取 spec / story / 契约与全部证据，不沿用上一轮结论；
@@ -33,7 +34,7 @@
    - **重复提交未改动的结论**；
    - 任何结论变化或新发现都必须明说，不得为了保持一致而压掉。
 4. 结论未变 → 记 `self-audit: confirmed`，原 PASS 生效。
-5. 结论变化或出现新发现 → 原 PASS **作废**，按新结论返工/重审；返工后重新走该门（仍受 3 轮上限约束）。
+5. 结论变化或出现新发现 → 原 PASS **作废**，按新结论返工/重审；返工后重新走该门（仍受 3 轮返工上限约束，见 [batch-splitting.md](batch-splitting.md)）。
 
 ## 3. 记录
 
@@ -46,7 +47,7 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 交付汇总的「门控」一栏写：
 
 ```text
-code-reviewer PASS；self-audit confirmed
+<审查门> PASS；self-audit confirmed
 ```
 
 未做二次确认的敏感单元，按「门控不完整」返工，不宣称交付。
