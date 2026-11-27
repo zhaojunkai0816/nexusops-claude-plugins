@@ -1,20 +1,20 @@
 ---
-name: ainmm-versioning
-description: "版本管理方法论（非全员模块，版本化交付项目才用）：提交规范、版本模型与 SemVer、多模块版本同步、CHANGELOG、Gate0 版本门禁。当用户要「版本 bump、SemVer、多模块版本同步、pom 版本一致性、发版前版本检查、提交规范、commit message 怎么写、生成 changelog、写发布说明」时使用。不用于：非版本化交付项目、AI 署名门禁（ainmm:ainmm-norms）、docs 结构（knowledge:knowledge-layout）与 memory 设计。"
+name: version-management
+description: "版本管理方法论（非全员模块，版本化交付项目才用）：提交规范、版本模型与 SemVer、多模块版本同步、CHANGELOG、Gate0 版本门禁。当用户要「版本 bump、SemVer、多模块版本同步、pom 版本一致性、发版前版本检查、提交规范、commit message 怎么写、生成 changelog、写发布说明」时使用。不用于：非版本化交付项目、AI 署名门禁、docs 结构与 memory 设计（均不归本 skill）。"
 disable-model-invocation: true
 ---
 
-# ainmm-versioning —— 版本管理方法论（三层一体）
+# version-management —— 版本管理方法论（三层一体）
 
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
-正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/ainmm:ainmm-versioning` 显式调）。
+正交能力（**非全员模块，禁自动加载**——不占项目上下文/不因提到版本相关词被 Claude 自动加载；不设 `user-invocable: false`，用户可 `/project:version-management` 显式调）。
 
-由 `/ainmm:initialize` 2.6 / `/ainmm:reorg` 在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理/提交规范/CHANGELOG 生成方法论或 `/ainmm:ainmm-versioning` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存、发布说明产出。
+由项目的初始化 / 重组流程在**用户确认启用版本模块**后读本 skill 的 references 落地；独立场景——用户主动要求版本治理/提交规范/CHANGELOG 生成方法论，或 `/project:version-management` 显式调——也可按本 skill 出方案。解决**版本化交付**场景——发版产物给下游、多模块版本依赖漏跟、产物缓存、发布说明产出。
 
 ## 适用范围判定
 
-启用本方法的项目信号：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、已有发版提交 `chore(release): vX.Y.Z`）。信号缺失/拿不准 → 不启用或问用户；`/ainmm:initialize` 装配时按此判定。**例外**：CHANGELOG 生成（发布说明/周报/月报/商店文案）任何 git 项目可单独用，不受版本模块启用判定约束。
+启用本方法的项目信号：发版产物给下游（库/基础组件）、多模块 Maven（模块间版本依赖）、容器/CI 交付（`deploy/`、Dockerfile、`CHANGELOG.md` 已存在、已有发版提交 `chore(release): vX.Y.Z`）。信号缺失/拿不准 → 不启用或问用户；项目初始化流程装配时按此判定。**例外**：CHANGELOG 生成（发布说明/周报/月报/商店文案）任何 git 项目可单独用，不受版本模块启用判定约束。
 
 ## 三层模型（信号 → 决策 → 记录）
 
@@ -37,9 +37,9 @@ disable-model-invocation: true
 - `nexusops-rules version check --mode bump` —— 存量模式存在性门禁：产品代码有改动时，版本声明与 CHANGELOG 必须**同时**更新（缺一即拦；新增清单文件视为首次版本声明，初始脚手架不误拦）；**无法集中发版的纯手工逐笔交付才用**（不用 freeze）。
 - `nexusops-rules version check --pom-sync` —— Maven 字面版本布局一致性（parent ref / 版本属性漏跟拦截），仅 Maven 项目；`${revision}` 锁步布局下结构性不需要。
 - 项目 git hook 薄入口：[references/scripts/version-gate.sh](references/scripts/version-gate.sh)（复制到项目 `scripts/`，按发版模式改 `MODE`、Maven 项目置 `POM_SYNC=1`；CLI 缺失时如实提示并放行）。
-- 敏感信息禁令兜底：pre-commit → `ainmm:ainmm-norms` 的 [commit-gate.sh](../ainmm-norms/references/scripts/commit-gate.sh)（调 `nexusops-rules commit`，staged diff 凭据 + 提交纪律）；commit-msg → [check-ai-signature.sh](../ainmm-norms/references/scripts/check-ai-signature.sh)（`commit --message-file`，消息凭据 + 署名）。占位符放行；检不住 ≠ 允许写。
+- 敏感信息禁令兜底：pre-commit → 项目 `scripts/commit-gate.sh`（由项目 harness 初始化安装，调 `nexusops-rules commit`，staged diff 凭据 + 提交纪律）；commit-msg → 项目 `scripts/check-ai-signature.sh`（`commit --message-file`，消息凭据 + 署名）。占位符放行；检不住 ≠ 允许写。
 - 接入：前端（husky 管理）→ `.husky/pre-commit`；无 npm 仓库 → 直装 `.git/hooks/pre-commit`（追加一行转发，逻辑本体在版本化的 scripts/；`core.hooksPath` 已设则加到该目录的 hook）。不覆盖已有 hook，只追加。
-- **署名校验与版本无关**（commit-msg：原生 AI 署名放行、只提醒编造身份 + 溯源注入，默认装），属 `ainmm:ainmm-norms`，不由本 skill 覆盖。
+- **署名校验与版本无关**（commit-msg：原生 AI 署名放行、只提醒编造身份 + 溯源注入，默认装），属项目 harness，不由本 skill 覆盖。
 
 ## 何时读 reference
 

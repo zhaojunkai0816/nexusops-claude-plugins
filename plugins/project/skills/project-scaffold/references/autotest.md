@@ -5,7 +5,7 @@ description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管�
 
 # 自动化测试（autotest）初始化标准
 
-> project:new 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `autotest:pytest-api-autotest`（方法论总纲）与 `autotest:pytest-api-autotest`（实操流程）。
+> project:project-scaffold 的 autotest 部件 reference。只定**必配清单与骨架**；AO 四层职责/两层断言/Allure 装饰纪律/BDD 落位查 `autotest:pytest-api-autotest`（方法论总纲）与 `autotest:pytest-api-autotest`（实操流程）。
 
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 

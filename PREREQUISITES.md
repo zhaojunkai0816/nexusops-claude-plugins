@@ -25,7 +25,7 @@
 | uv | 最新稳定版 | CRG CLI（`uvx`）、Python 项目工具链、autotest `uv run` |
 | 本仓格式化 / 通用 lint（本仓开发专属） | 仓库根 `npm install`（Node ≥ 24；devDeps 见 `package.json`）+ uv | `.mjs`：eslint（recommended + jsdoc 注释门）+ prettier；`.py`：`uvx ruff@0.17.5`（E/F + pydocstyle D）。入口 `scripts/self-lint.sh`，pre-commit 硬门 |
 | jq（本仓开发专属） | ≥ 1.6（`brew install jq`） | `scripts/update-plugins.sh` 解析 `claude plugin list / update` 的 JSON 输出 |
-| 模板仓 | `nexusops-project-scaffold` 与 `nexusops-template-library`（本地 clone 或可达归档 URL） | `project:new` 渲染 Java 后端与部署/autotest 部件；机器路径配 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，或由插件 `project/references/scaffold-sources.yaml` 配归档 URL |
+| 模板仓 | `nexusops-project-scaffold` 与 `nexusops-template-library`（本地 clone 或可达归档 URL） | `/project:new` 渲染 Java 后端与部署/autotest 部件；机器路径配 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` / `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，或由插件 `project/references/scaffold-sources.yaml` 配归档 URL |
 
 ## 0.1 用户级目录 `~/.nexusops`（插件下载工具与可清理日志）
 
@@ -63,15 +63,15 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 
 | 栈 | 预装 | 用到的插件 |
 | --- | --- | --- |
-| Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、project:new |
-| Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、project:new |
-| Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、project:new 对账 |
-| 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、project:new |
+| Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、/project:new |
+| Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、/project:new |
+| Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、/project:update 对账 |
+| 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、/project:new |
 | 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
 
 > 性能取证可选工具：JMH 作为项目测试依赖引入，async-profiler / arthas 用于 JVM 取证，py-spy 用于 Python 在线采样，Go pprof 内置；前端 Lighthouse CI / size-limit 装项目 devDeps。
 
-> 版本是 `project:new` 的初始化基线；存量项目按现状，不强制升级。
+> 版本是 `project:project-scaffold` 的初始化基线；存量项目按现状，不强制升级。
 
 ## 3. 质量度量工具族（crapper / mutator / dryer）——质量硬门必需
 

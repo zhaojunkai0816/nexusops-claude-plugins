@@ -42,7 +42,7 @@ paths:
 
 - **改字段/删参数同步改 `@Schema`/`@Operation`**——文档说谎比没文档更糟（联调按文档传参 400 是典型事故源），字段动 description 一起动。
 - **`@Schema` 不写真实敏感样例值**——手机号/身份证等示例用掩码样例（`138****0000`），不把测试环境真值贴进 description（样例值会进文档页与 `/v3/api-docs` JSON，扩大敏感数据暴露面，见 `java:java-sensitive-data`）。
-- Long 雪花 ID 转 String（前端精度丢失）是 **Jackson 序列化层**的事（全局配置/`@JsonSerialize`），与 `@Schema` 无关——别在文档注解上做序列化补偿（序列化约定见 `java:java-api-design`；Boot 4 默认 Jackson 3，自定义序列化器迁移见 `project:update`）。
+- Long 雪花 ID 转 String（前端精度丢失）是 **Jackson 序列化层**的事（全局配置/`@JsonSerialize`），与 `@Schema` 无关——别在文档注解上做序列化补偿（序列化约定见 `java:java-api-design`；Boot 4 默认 Jackson 3，自定义序列化器迁移见 `project:project-scaffold`）。
 
 ## 五、需求追踪号与 OpenAPI（没有文档站点时）
 

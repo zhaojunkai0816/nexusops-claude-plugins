@@ -5,7 +5,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 
 # Vue 前端初始化标准
 
-> project:new 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定**栈与配置清单**；组件写法/组合式 API/目录组织查 `vue:vue-coding-method`（目录骨架细节查 `vue:vue-standards` 第四节）。
+> project:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定**栈与配置清单**；组件写法/组合式 API/目录组织查 `vue:vue-coding-method`（目录骨架细节查 `vue:vue-standards` 第四节）。
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
@@ -58,8 +58,8 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 - `vite.config.ts`：vue 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **element-plus 按需自动导入**：`unplugin-auto-import` + `unplugin-vue-components`（`ElementPlusResolver`）——模板组件/ElMessage 等 API 免手动 import；样式随组件按需注入。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 element-plus 共存注意样式优先级（冲突时 `@layer` 归位，不全局覆盖组件库类）。
-- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 [design-tokens.md](design-tokens.md) 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类，值不从 Markdown 手抄。
-- **设计红线（必配）**：按 [design-lint.md](design-lint.md) 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入；Vue 模板选择器按 `eslint-plugin-vue` AST 适配——禁 element-plus 之外的组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层。
+- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 `web:web-design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类，值不从 Markdown 手抄。
+- **设计红线（必配）**：按 `web:web-design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入；Vue 模板选择器按 `eslint-plugin-vue` AST 适配——禁 element-plus 之外的组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-rules lint --stack vue` 兜底，与项目 eslint 并行。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
 - **prettier**：只留 `prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。

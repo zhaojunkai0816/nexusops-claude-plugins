@@ -5,7 +5,7 @@ description: 纯前端（无框架）项目初始化标准：Node 24 + pnpm + Vi
 
 # 纯前端（无框架）初始化标准
 
-> project:new 的前端部件 reference（无框架形态；React 见 [react.md](react.md)，Vue 见 [vue.md](vue.md)）。只定**栈与配置清单**；原生 DOM/Web Components 写法按本文件第六节纪律执行。
+> project:project-scaffold 的前端部件 reference（无框架形态；React 见 [react.md](react.md)，Vue 见 [vue.md](vue.md)）。只定**栈与配置清单**；原生 DOM/Web Components 写法按本文件第六节纪律执行。
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、适用与不适用
@@ -53,8 +53,8 @@ description: 纯前端（无框架）项目初始化标准：Node 24 + pnpm + Vi
 ## 四、工程配置清单
 
 - `vite.config.ts`：`@tailwindcss/vite` 插件 + `@` alias（`src/`）+ dev 代理（`/api` → 后端）+ **MPA 多入口**（`build.rollupOptions.input` 列出各 `.html`）。
-- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 [design-tokens.md](design-tokens.md) 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；样式只用生成变量，不散落魔法色值。
-- **设计红线（必配）**：按 [design-lint.md](design-lint.md) 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入——禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；纯前端按 Literal 规则适配。
+- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 `web:web-design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；样式只用生成变量，不散落魔法色值。
+- **设计红线（必配）**：按 `web:web-design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入——禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；纯前端按 Literal 规则适配。
 - `tsconfig.json`：strict、`lib` 含 `DOM`/`DOM.Iterable`/`ES2022`、paths alias 与 vite 一致、`noUncheckedIndexedAccess`。
 - **prettier**：只留 `prettier.config.mjs`（**不用 `.prettierrc`**——strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：`@eslint/js` + `typescript-eslint` + `globals.browser` + `eslint-plugin-jsdoc`（注释门），末位挂 `eslint-config-prettier`。

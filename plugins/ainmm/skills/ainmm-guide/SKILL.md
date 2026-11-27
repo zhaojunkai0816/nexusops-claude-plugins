@@ -90,7 +90,7 @@ user-invocable: true
 4. **结合短板就近补强**：若评估报告在，读其最弱维度（PA），按当前级别**就近补强**——在目标级的 ML 定义里找该 PA 的 SP 作为本次重点（不回退到低级别已做过的步骤）。
 5. **按转型主动拉规范细节**：
    - 涉及 Gate 升级 → 读 `ainmm:ainmm-norms` 的 verification-gates 给 Gate 方法论 + 对应栈插件（`java:java-coding-style` / `react:react-coding-method`）的 gates reference 给具体命令。
-   - 涉及版本管理 → 读 `ainmm:ainmm-versioning` 给提交规范 + 版本纪律 + CHANGELOG 生成（**该 skill 禁自动加载**，直接读其 references 或用户要求时用）。
+   - 涉及版本管理 → 读 `project:version-management` 给提交规范 + 版本纪律 + CHANGELOG 生成（**该 skill 禁自动加载**，直接读其 references 或用户要求时用）。
    - 涉及契约（→ML3）→ 读 `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC + 置信度路由 + SOP 写法。
    - 涉及踩坑沉淀 → 读对应栈插件（`java:java-coding-style` / `react:react-coding-method` / `autotest:pytest-api-autotest`）的 pitfalls reference 给清单范例；通用协作陷阱读 `ainmm:ainmm-norms` 的 general。
    - 涉及 memory 机制 → 看项目 `AGENTS.md`「记忆」段给存放约定。

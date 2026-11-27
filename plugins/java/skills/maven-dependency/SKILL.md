@@ -1,6 +1,6 @@
 ---
 name: maven-dependency
-description: Maven 依赖全生命周期治理。当用户要「新增/删除/升级依赖、依赖版本该放哪、BOM/dependencyManagement 收敛统一版本、加第三方库选 scope、依赖冲突排查、版本收敛、多版本混引清理、依赖健康巡检/体检、升级第三方库评估影响面」，或 pom 依赖混乱想整理时使用。不要用于：Maven/wrapper/enforcer 构建配置项目化（java:maven-project-config）、模块自身版本 freeze/bump（ainmm:ainmm-versioning）、框架级整体升版（refactor:refactor-method）。
+description: Maven 依赖全生命周期治理。当用户要「新增/删除/升级依赖、依赖版本该放哪、BOM/dependencyManagement 收敛统一版本、加第三方库选 scope、依赖冲突排查、版本收敛、多版本混引清理、依赖健康巡检/体检、升级第三方库评估影响面」，或 pom 依赖混乱想整理时使用。不要用于：Maven/wrapper/enforcer 构建配置项目化（java:maven-project-config）、模块自身版本 freeze/bump（project:version-management）、框架级整体升版（refactor:refactor-method）。
 argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / 升级 jjwt]"
 ---
 
@@ -12,7 +12,7 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 
 边界（各归各处，本 skill 不越界）：
 
-- 自身模块版本的 freeze/bump → `ainmm:ainmm-versioning` 与项目 versioning 规则。
+- 自身模块版本的 freeze/bump → `project:version-management` 与项目 versioning 规则。
 - 红线拦截 → lint CLI 仓的规则流程。
 - 漏洞审查 → `security:audit`。
 - 框架级升版 → `refactor:refactor-method` 的 uplift 轨。

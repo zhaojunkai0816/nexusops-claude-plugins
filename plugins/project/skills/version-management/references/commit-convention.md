@@ -44,4 +44,4 @@
 - **AI 不手写版本字段**：package.json `version` / pom `<revision>` / manifest.json `version` 只由发版脚本按提交推导写入——**AI 跑脚本改，禁手工填数字**（高频提交下「乱升」比「忘升」更难查）。
 - **AI 直接发起发版**：发版步骤完成 compute → CHANGELOG 归位 → bump → 发版提交，不等人工指令；开发期只登记 `## [Unreleased]`，不碰版本字段。**publish/deploy 与 major 执行前必须人确认**——前者不可逆（发布不可重发、已发布版本不可变），后者是对外契约承诺。
 - **type 准确是版本正确性的上游**：把 fix 写成 feat 就多升一档——AI 提交前自查 type，拿不准在 PR 描述里说明；BREAKING 必须显式标记，但**内部重构 / UX / 文案不是 BREAKING**。
-- **commit 署名口径**：原生工具自署放行（溯源显示层），禁编造人类身份（正文结束即结束）——LLM 遵守是第一道防线，`ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`（commit-msg hook）做校验与溯源注入。
+- **commit 署名口径**：原生工具自署放行（溯源显示层），禁编造人类身份（正文结束即结束）——LLM 遵守是第一道防线，项目 `scripts/check-ai-signature.sh`（commit-msg hook）做校验与溯源注入。

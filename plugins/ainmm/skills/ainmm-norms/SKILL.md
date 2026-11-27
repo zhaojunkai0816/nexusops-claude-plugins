@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: "AINMM 协作规范方法论：协作契约、memory 存放、机器私有信息收口、Gate0-6、陷阱清单结构、代码探索方式选型、AGENTS.md/docs/MEMORY 骨架模板。当用户要「协作流程、协作契约、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。不用于：成熟度评估（ainmm:ainmm-guide）、观测报告（ainmm:ainmm-observation）、初始化（/ainmm:initialize）、知识库建设（knowledge:knowledge-layout）、版本管理（ainmm:ainmm-versioning）、探索代码/找调用链（code-review-graph:code-review-graph）。"
+description: "AINMM 协作规范方法论：协作契约、memory 存放、机器私有信息收口、Gate0-6、陷阱清单结构、代码探索方式选型、AGENTS.md/docs/MEMORY 骨架模板。当用户要「协作流程、协作契约、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。不用于：成熟度评估（ainmm:ainmm-guide）、观测报告（ainmm:ainmm-observation）、初始化（/ainmm:initialize）、知识库建设（knowledge:knowledge-layout）、版本管理（project:version-management）、探索代码/找调用链（code-review-graph:code-review-graph）。"
 user-invocable: false
 ---
 
@@ -57,7 +57,7 @@ user-invocable: false
 
 ## 版本管理（正交模块，非本 skill 核心）
 
-版本方法与 Gate0 版本门禁是**非全员正交模块**，独立于本 skill——见 `ainmm:ainmm-versioning`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 `nexusops-rules version plan`；Gate0 `nexusops-rules version check`：freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh）。
+版本方法与 Gate0 版本门禁是**非全员正交模块**，独立于本 skill——见 `project:version-management`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体；发版推导 `nexusops-rules version plan`；Gate0 `nexusops-rules version check`：freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh）。
 
 本 skill 保留与版本无关的两件默认装，脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)：
 
@@ -90,4 +90,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。**项目�
 - AGENTS.md/docs/MEMORY/机器私有信息/PREREQUISITES 骨架模板：[references/context-template.md](references/context-template.md)。
 - 退役契约登记表：[references/retired-contracts.md](references/retired-contracts.md)（旧政策/机制 → 现行口径与检测签名；上下文增量同步对账与 repo-lint 共读）。
 
-版本管理属正交模块，用 `ainmm:ainmm-versioning`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。
+版本管理属正交模块，用 `project:version-management`；CRG 工具细节用 `code-review-graph:code-review-graph`，均不在此复制。

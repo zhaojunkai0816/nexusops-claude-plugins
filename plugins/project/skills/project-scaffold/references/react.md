@@ -5,7 +5,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 
 # React 前端初始化标准
 
-> project:new 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定**栈与配置清单**；组件写法/目录组织查 `react:react-coding-method` 第一节。
+> project:project-scaffold 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定**栈与配置清单**；组件写法/目录组织查 `react:react-coding-method` 第一节。
 > **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
@@ -62,8 +62,8 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 
 - `vite.config.ts`：react 插件 + **tailwindcss 插件**（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - **Tailwind 4**：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
-- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 [design-tokens.md](design-tokens.md) 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
-- **设计红线（必配）**：按 [design-lint.md](design-lint.md) 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入——禁 antd、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate1）强制。
+- **设计令牌（必配）**：根 `design-tokens.json` 是唯一真相；按 `web:web-design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
+- **设计红线（必配）**：按 `web:web-design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入——禁 antd、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate1）强制。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-rules lint --stack react` 兜底，与项目 eslint 并行。
 - **`project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库；读取用 `nexusops-rules config rules.css_prefix`）**：`css_prefix: <命名空间>`——scoped css 类前缀，lint R07 B 档校验，缺失即拦（旧 `.claude/react.yaml` 迁移期回退）。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。

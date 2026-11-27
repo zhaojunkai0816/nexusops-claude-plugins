@@ -31,7 +31,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（43 个插件）。参考阿�
 | [go](plugins/go/)                         | skill                   | Go 服务端 / gRPC / CLI / worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证。由 agile-dev:go-developer 加载                                                                                          |
 | [react](plugins/react/)                   | skill + lint hook       | React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook。框架级通用，项目特化靠 agent Grep 现状                                                                                                                         |
 | [vue](plugins/vue/)                       | skill + lint hook       | Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook。框架级通用，不绑 UI 库                                                                                                 |
-| [web](plugins/web/)                       | skill                   | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library，React/Vue/vanilla 通用）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals/Profiler）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance                                           |
+| [web](plugins/web/)                       | skill                   | 跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）+ 设计系统标准（design tokens 单一真相/生成物漂移门/设计红线 eslint）。框架专属写法归 react/vue，测试闭环归 autotest，性能方法论归 performance |
 | [autotest](plugins/autotest/)             | command + skill + lint hook + mod | 自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门 + autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）+ 质量度量硬门。工具链强制 uv + ruff + pytest；前端组件/单测归 web |
 | [jacoco](plugins/jacoco/)                 | skill                   | JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件                                                                                                                                                 |
 | [devops](plugins/devops/)                 | skill                   | 本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载                                                                                                                    |
@@ -49,10 +49,10 @@ NexusOps 团队的 Claude Code 插件 marketplace（43 个插件）。参考阿�
 | [security](plugins/security/)             | skill + agent + command | 安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer                   |
 | [a11y](plugins/a11y/)                     | skill                   | 可访问性审查方法论 skill：WCAG 2.2 A/AA 全量清单（POUR 组织/good-bad 对照）+ 读屏走查 + 缺陷三级分级 + 常见组件改法。审 a11y 时自动加载；深审执行者归 agile-dev:uiux-reviewer                                                                                                |
 | [product-design](plugins/product-design/) | skill                   | 产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载                                                                                                                                           |
-| [project](plugins/project/)               | skill                   | 团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、分层骨架、镜像基线、设计令牌生成与设计红线 lint；先 AskUserQuestion 确认栈与基线再落盘，存量对账补齐走 update；Java/部署/autotest 骨架由模板库经 scaffold.py 渲染。只定标准 What，编码 How 归各栈插件 |
+| [project](plugins/project/)               | command + skill         | 项目骨架标准与版本管理：/project:new 按预设落骨架（栈/版本基线/必配依赖/注释门/镜像），/project:update 对账补齐；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件 |
 | [skills](plugins/skills/)                 | skill                   | Agent Skill 设计与评测双 skill：设计方法论（规范对照/渐进加载/description 写法/TDD 式构建/五设计模式）+ 静态评审（触发硬门+8 维锚点评分，deep 多视角/compare 对比可选）。管 skill 设计与质量；运行时效果归 plugin eval，跑批执行归官方 skill-creator                         |
 | [component-cli](plugins/component-cli/)   | skill                   | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件                                                                                               |
-| [ainmm](plugins/ainmm/)                   | skill + hook + mod      | AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认 dry-run）+ reorg 结构重组 + eval harness 效果评估（两臂 Δ + 代理信号，五入口 command）+ 协作规范/版本管理/持续学习/观测 skill 集 |
+| [ainmm](plugins/ainmm/)                   | skill + hook + mod      | AI Native 成熟度框架：initialize 项目初始化 + update 漂移对账 + clean 文档生命周期清理（GC，默认 dry-run）+ reorg 结构重组 + eval harness 效果评估（两臂 Δ + 代理信号，五入口 command）+ 协作规范/持续学习/观测 skill 集 |
 | [knowledge](plugins/knowledge/)           | command + skill         | 项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检。上下文冷启动与生命周期对账归 ainmm |
 
 ### 敏捷交付入口 + 角色 agent 集
@@ -115,7 +115,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 安装布局真相源：`autotest:quality-metrics` 第一节。
 
 - `nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
-- `project:new` / `project:update` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。
+- `project:project-scaffold` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。
 - 硬门由 `nexusops-rules metrics gate` 执行（CLI ≥ 2.2.0），安装日志在 `~/.nexusops/logs/`（`nexusops-rules logs clean` 清理）。
 - 集成裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)，硬门与工程纪律裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)。
 

@@ -49,7 +49,7 @@ description: 设计令牌单一真相标准：design-tokens.json 结构、校验
 
 ## 二、校验与生成
 
-脚本随 `project` 插件分发；初始化时**原样拷贝**到项目 `scripts/design-tokens.mjs`，项目自包含，CI 不依赖插件安装。
+脚本随 `web` 插件分发；初始化时**原样拷贝**到项目 `scripts/design-tokens.mjs`，项目自包含，CI 不依赖插件安装。
 
 ```bash
 node scripts/design-tokens.mjs validate --tokens design-tokens.json
@@ -90,7 +90,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 3. 全局 CSS 手写令牌块替换为 `@import './generated/tokens.generated.css'`；项目自有别名映射（如 shadcn 变量）改为引用生成变量。
 4. 跑 `generate`，逐页回归；删掉旧令牌字面值。
 5. 加 `tokens:check` 到 Gate1 / pre-commit。
-6. `scripts/design-tokens.mjs` 是机械件：`project:update` 时与插件现行版本逐字比对，不同默认覆盖。
+6. `scripts/design-tokens.mjs` 是机械件：项目对账时与插件现行版本逐字比对，不同默认覆盖。
 
 ## 七、多前端布局
 

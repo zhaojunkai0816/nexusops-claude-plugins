@@ -145,7 +145,7 @@ Uncle Bob 开源三件套（BSD-0-Clause，六语言 Java / TS·JS / Go / Rust /
 - **dryer**：结构重复检测（Jaccard 指纹，剥命名/字面量）——零测试成本的重复代码候选
 
 - **安装与真相源**：机器级安装（`nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 必须与 crapper 同级**）、调用速查、分数解读与行动映射的真相源在 `autotest:quality-metrics` 第一节。
-- **初始化/对账检查步**：`project:new` / `project:update` 的流程含三库齐备检查 + 项目 `.gitignore` 加 `.metrics/`。
+- **初始化/对账检查步**：`project:project-scaffold` 的流程含三库齐备检查 + 项目 `.gitignore` 加 `.metrics/`。
 - **安装日志**：在 `~/.nexusops/logs/metrics-install.log`（`nexusops-rules logs clean` 清理）。
 - **第四库 uml-viewer**：动态 UML 可视化，需 Clojure CLI + Java 21+，暂不进交付链，致谢见根 README「外置质量工具族」。
 - **纪律**：**三库是硬门必需依赖，缺任一即停并引导安装，不降级人工判读、不伪造通过**；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0，由 `nexusops-rules metrics gate` 执行。
@@ -211,7 +211,7 @@ plugins/autotest/
 - 浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`
 - TDD 流程纪律归 `tdd:tdd-method`
 - 前端性能量化验证归 `web:web-performance-testing`
-- 自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:new`
+- 自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:project-scaffold`
 
 ## 整合来源
 

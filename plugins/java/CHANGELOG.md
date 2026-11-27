@@ -4,6 +4,11 @@
 
 本插件由 java-coding、junit 演进而来，早期版本段包含其时期记录。
 
+## 1.34.1 - 2026-11-27
+
+### 变更
+- feat(ainmm,project,web)!: 版本管理迁 project、骨架合并为 project-scaffold、设计系统迁 web
+
 ## 1.34.0 - 2026-11-27
 
 ### 新增

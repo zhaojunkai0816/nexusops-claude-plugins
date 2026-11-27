@@ -84,7 +84,7 @@ DEFAULT_ALLOW = {
         "风险待定",
     ],
     # 用户流程选项文案：AskUserQuestion「暂缓该部件」是执行事实，非讨论
-    "plugins/project/skills/new/SKILL.md": ["暂缓该部件"],
+    "plugins/project/skills/project-scaffold/SKILL.md": ["暂缓该部件"],
     # 工具名提及（非 skill 引用）：CRG CLI 可用性探测
     "plugins/ainmm/commands/initialize.md": ["见 `code-review-graph`"],
     # 跨插件协作契约（漏洞交接修复 + 复验闭环例外）

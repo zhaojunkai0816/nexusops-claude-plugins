@@ -4,6 +4,12 @@
 
 本插件由 pytest、playwright 演进而来，早期版本段包含其时期记录。
 
+## 1.27.4 - 2026-11-27
+
+### 变更
+- feat(plugins)!: 知识库拆为 knowledge 独立插件，补测入口归位 autotest
+- feat(ainmm,project,web)!: 版本管理迁 project、骨架合并为 project-scaffold、设计系统迁 web
+
 ## 1.27.3 - 2026-11-24
 
 ### 新增

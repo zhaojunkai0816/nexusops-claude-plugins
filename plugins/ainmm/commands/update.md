@@ -104,7 +104,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **重复检测**：先跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> --format json` 拿确定性清单（逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿 / 路径噪音），再按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 判读并提议：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则可加 `paths`；提交 / 凭据 / 发版 / 安全保持常驻。清单交用户确认后落盘。
 - **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `/ainmm:initialize` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
-- **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `ainmm:ainmm-versioning` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-rules version plan`（发版推导）。
+- **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `project:version-management` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-rules version plan`（发版推导）。
 - **发版模式对账（历史机制）**：已装版本模块的项目看 `scripts/version-gate.sh` 的 `MODE`——可集中发版（有流水线，或无脚本但采用 Unreleased 累积 + 发布点统一发版）→ `MODE=freeze`；仅纯手工逐笔交付（每笔改动必须立即独立发版）→ `MODE=bump`。装错（可集中发版却 bump，版本号会变成提交计数器）→ 提议改 `MODE=freeze`；纯手工逐笔却 freeze → 改 `MODE=bump`；Maven 字面布局补 `POM_SYNC=1`。两向都要用户确认。
 - **协作契约形态对账**：项目 `.claude/rules/collaboration-contract.md` ↔ `ainmm:ainmm-norms` 的 references/collaboration-contract.md 最新模板——缺新增条目（如「委派型任务：待确认点决策收账」§3.1）→ 提议补行（用户确认后落盘；只补缺失条目，不改项目特化内容——项目版是运行时真相源，模板只作补丁比对，不整体替换）。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
@@ -265,7 +265,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **旧版项目级脚手架残留（重要，残留会双采重复计数）**：项目 `.claude/settings.json` 的 hooks 里有 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来，**用户确认后移除**（插件级 hook 已接管采集）。
 - **settings.json 格式体检**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（旧版初始化会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
 - **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
-- **Gate0 版本门禁（仅版本模块项目）**：**已启用版本模块的项目**对账 `scripts/version-gate.sh`（未启用版本模块的项目跳过——没装不是漂移）：缺失 → 提示从 `ainmm:ainmm-versioning` 补拷；`MODE` 与项目发版模式不符 → 提议改写（freeze ↔ bump，见「发版模式对账」）；Maven 字面布局 → `POM_SYNC=1`；脚本与 ainmm 模板比对，模板变了 → 提示重拷（用户确认后覆盖）。
+- **Gate0 版本门禁（仅版本模块项目）**：**已启用版本模块的项目**对账 `scripts/version-gate.sh`（未启用版本模块的项目跳过——没装不是漂移）：缺失 → 提示从 `project:version-management` 补拷；`MODE` 与项目发版模式不符 → 提议改写（freeze ↔ bump，见「发版模式对账」）；Maven 字面布局 → `POM_SYNC=1`；脚本与 ainmm 模板比对，模板变了 → 提示重拷（用户确认后覆盖）。
 - **提交门禁与署名校验（默认装，与版本模块无关，始终对账）**：`scripts/commit-gate.sh` / `scripts/check-ai-signature.sh` 与 ainmm 模板逐字比对，模板变了 → 提示重拷（用户确认后覆盖）。
   - **hook 内容对账**：根 `.git/hooks` / `core.hooksPath` 与子包 `.husky/`（如 `web/.husky`）都要看。
     - pre-commit 调 `commit-gate.sh`（版本模块项目加 `version-gate.sh`）；commit-msg 调 `check-ai-signature.sh`；缺任一即列漂移。
@@ -284,14 +284,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 **只体检 ainmm 自己的文档**，不碰消费者项目文件。体检项：
 
-- **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms/ainmm-versioning + 编排入口 initialize/update/reorg；知识类 skill 归 knowledge 插件，不在本插件体检面）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
+- **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms + 编排入口 initialize/update/reorg；知识类 skill 归 knowledge 插件，版本管理归 project 插件，不在本插件体检面）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
 - **编排入口 command 对账**：`commands/initialize.md`、`commands/update.md`、`commands/reorg.md` 的存在性；三者均为手动触发 command（用户 `/` 调用，Claude 不自动调）；被 README 引用一致（新增/更名入口后 initialize/update/reorg 三分工与 README 表要同步）。
 - **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/pitfalls-layout/context-template/retired-contracts + scripts/check-ai-signature.sh）存在性；被 initialize 入口（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 initialize 与 README 要同步）。
 - **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md 单文件自包含）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ AGENTS.md「记忆」段（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
-- **ainmm-versioning 对账**：存在性核对。
-  - `skills/ainmm-versioning/`：SKILL.md + references/versioning.md/commit-convention.md/changelog.md + scripts/version-gate.sh。
-  - **`ainmm-versioning` 为 `disable-model-invocation: true`（非全员、禁自动加载——用户 `/` 可显式调，编排入口一律直接 Read 其 references）**。
-  - 被 initialize 入口（2.6 用户确认后读其 references）/ reorg 入口 / README 引用是否一致（改了 frontmatter 或加载模型后 initialize 与 README 要同步）。
+- **版本模块对账（project:version-management）**：项目已装 `.claude/rules/versioning.md` / `scripts/version-gate.sh` 时，按 `project:version-management` 的 references 逐项比对；未启用版本模块的项目跳过（没装不是漂移）。方法论与模板真相源在 project 插件，本命令只做漂移对账，不复制内容。
 - **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 单文件自包含）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 initialize 入口 / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 initialize 的 5.7 与 README 表要同步）。
 - **`references/observability.md` 对账**：插件根 reference（hooks/mod 采集细节、开关、降级行为）存在且与 hooks 实际行为一致；README 组件表只留一句话 + 指针，不复述实现细节。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。

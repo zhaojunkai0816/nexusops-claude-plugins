@@ -4,21 +4,26 @@
 
 初始化只交付**骨架、必配基础组件（统一响应/异常/日志/自动化测试工具类等）与健康检查**，不实现任何业务代码——业务实体/表/接口/服务/页面/用例留给需求开发。
 
-## skill
+## 入口与 skill
 
-标准八份在**插件级 [references/](references/)**（java / python / go / react / vue / vanilla / autotest / images）——团队标准是插件的资产，skill 是操作标准的两个动作：
+标准八份在 **[skills/project-scaffold/references/](skills/project-scaffold/references/)**（java / python / go / react / vue / vanilla / autotest / images）——团队标准是插件的资产。两个手动入口 + 一个共享 skill：
 
-- **new**（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
-- **update**（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
+- `/project:new`（初始化）—— 用 AskUserQuestion 确认部件、技术栈与 UI 组件库（前端 React/Vue/纯前端等分叉项先问再做）→ **用 AskUserQuestion 逐项确认版本基线（未确认禁编码/落盘）** → 逐 reference 对表落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟验证 → 全局架构篇条件步（料齐即产）→ 交接（编码栈 skill / `/ainmm:initialize` / `/agile-dev:director`）。**正向：对表落盘**。
+- `/project:update`（对账补齐）—— 存量项目扫现状逐项对表同一套 references：三分类处置（缺→确认后补 / 漂→问用户不擅动 / 按需→跳）→ 合并式补齐（不覆盖项目自有内容）→ 冒烟复验 → 报告（含回退）。换栈迁移只识别偏离并指路，不自动实施。**反向：对表补齐**，幂等。
+- `scaffold`（内部共享 skill，`user-invocable: false`）—— 两入口共用的标准与流程（一、新建 / 二、对账），由命令加载，不直接对用户暴露。
 
-references（插件级共享标准）：
+## version-management
+
+版本管理方法论：提交规范（Conventional Commits）→ 版本纪律（SemVer / AI 时代版本模型）→ CHANGELOG，含 Gate0 版本门禁。非全员、`disable-model-invocation: true`，用户 `/project:version-management` 显式调；项目初始化/重组在用户确认启用版本模块后加载。与「版本基线」（依赖 / JDK / 框架版本，`new` / `update` 管）是两件事。
+
+skill references（`project-scaffold`）：
   - `java.md` —— Java 25 + Boot 4.1 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 12 + springdoc 3.2 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C10）、DDD 五模块骨架、迁移结构
   - `python.md` —— Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、ruff `D` docstring 注释门、api/service/repository/models/clients 目录骨架、pre-commit/CI 同构、Dockerfile 多阶段非 root、冒烟六项
   - `go.md` —— Go 1.26 + net/http（+Chi 按需）+ sqlc/pgx + slog + Prometheus + 标准库 testing 版本表与必配清单、cmd/internal/pkg 目录骨架、Makefile/CI 同构、Dockerfile 多阶段 distroless 非 root、对账 Checklist；Go 骨架不由模板库渲染，初始化按 reference 与 `go:` skill 手工搭建
   - `react.md` —— Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5 配置清单（八 scripts / eslint flat + prettier / eslint-plugin-jsdoc 注释门 / alias）；UI 组件库未确定默认 shadcn/ui，禁手搓基础组件
   - `vue.md` —— Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4 + element-plus + Tailwind 4 + vitest 5（vue-tsc / unplugin 按需自动导入 / eslint-plugin-jsdoc 注释门）；UI 组件库未确定默认 element-plus，禁手搓
   - `vanilla.md` —— 纯前端无框架：Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest + eslint-plugin-jsdoc 注释门，多页面 MPA，不引入 React/Vue
-  - `design-tokens.md` / `design-lint.md` —— 前端设计系统：根 `design-tokens.json` 单一真相 + `scripts/design-tokens.mjs` 生成 / 漂移门 + 项目设计红线 eslint（令牌外色值 / 组件库 / 原生弹窗 / 整页跳转）
+  - 前端设计系统（令牌 / 红线）—— 归 `web:web-design-system`，本插件初始化/对账时加载，不在本插件维护副本
   - `autotest.md` —— uv 管包（强制，poetry/pip 存量必须迁移）。
     - pytest 9 必配依赖清单（allure-pytest/pytest-bdd/pytest-check/pydantic/pyyaml/faker/psycopg，禁「按需补」）；pytest.ini 模板（smoke/regression/scenario/e2e 四 marker + requires 能力门控 + --alluredir）。
     - AO 骨架（BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake / BaseFactory / BasePage / Model 基类；业务 AO 不落）+ conftest 装配。
@@ -32,21 +37,19 @@ references（插件级共享标准）：
 
 - 项目模板库 `nexusops-project-scaffold`：Java 后端 DDD 五模块（Boot 4.1 + springdoc + Checkstyle 注释门）。
 - 收录库 `nexusops-template-library`：Dockerfile / compose / 部署脚本 / nginx / autotest 条目，可单独渲染。
-- 模板源解析：`--source` > 环境变量 > 项目 `project.local.yaml` 的 `REPO_*` > [references/scaffold-sources.yaml](references/scaffold-sources.yaml)。
+- 模板源解析：`--source` > 环境变量 > 项目 `project.local.yaml` 的 `REPO_*` > [skills/project-scaffold/references/scaffold-sources.yaml](skills/project-scaffold/references/scaffold-sources.yaml)。
 - **模板版本**：模板仓 `template.yaml` 必须声明 `version`（semver）；渲染写入项目 `.scaffold.json` 的 `sources.<project|templates>.version`，`diff` / `update` 报告版本漂移，缺版本直接报错。
 - 渲染 = 变量校验 + 路径/内容替换 + 残留占位符扫描 + 目标冲突检查 + 原子落盘；失败非零退出，不降级为凭记忆生成。
 - 渲染默认过滤 `.git` / `__pycache__` / `.venv` / `node_modules` / `.DS_Store` 等本机缓存，模板仓本地跑过测试也不会把垃圾带进新项目。
 - autotest 条目走 uv + ruff + pytest：`uv.lock` 在渲染后的项目首次 `uv sync` 生成并提交；BDD 集中在 `tests/bdd/`（features 池 + scenario/e2e 双驱动 + steps 分层 + loader），不再散落 feature 目录。
 - 收录条目靠 `.scaffold.json`（ref + 模板版本 + 逐文件 hash）做 `diff` / `update`，只覆盖未改动文件。
 
-## 设计令牌生成（前端）
+## 设计系统（前端）
 
-- `scripts/design-tokens.mjs`：读根 `design-tokens.json` 校验并生成 `tokens.generated.css` + `tokens.generated.ts`；`check` 只比对不写盘，生成物漂移即 exit 1。
-- 初始化时原样拷到项目 `scripts/`（项目自包含，CI 不依赖插件安装），标准见 [references/design-tokens.md](references/design-tokens.md)；设计红线 eslint 见 [references/design-lint.md](references/design-lint.md)。
-- 生成物入 Gate1：`pnpm tokens:check` 零漂移才算过。
+前端设计令牌与设计红线归 `web:web-design-system`：根 `design-tokens.json` 单一真相 + `scripts/design-tokens.mjs` 生成 / 漂移门 + `eslint.design-rules.mjs` 设计红线。`/project:new` / `/project:update` 的前端部件流程加载该 skill，本插件不维护副本。
 
 ## 与其他插件的分工
 
 - **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-api-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
-- **与 ainmm 分工**：本插件管**工程骨架**（代码/依赖/配置目录）；`/ainmm:initialize` 管**AI 上下文**（AGENTS.md/rules/memory/CRG）。初始化一个新项目用 `/ainmm:initialize` 并说明「连骨架一起搭」一步串起（先按 `project:new` 落工程骨架，再落 AI 上下文），也可分两步跑。
+- **与 ainmm 分工**：本插件管**工程骨架**（代码/依赖/配置目录）；`/ainmm:initialize` 管**AI 上下文**（AGENTS.md/rules/memory/CRG）。初始化一个新项目用 `/ainmm:initialize` 并说明「连骨架一起搭」一步串起（先按 `/project:new` 落工程骨架，再落 AI 上下文），也可分两步跑。
 - 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

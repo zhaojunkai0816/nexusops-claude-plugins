@@ -45,7 +45,8 @@ except ImportError:  # pragma: no cover - 环境缺失时给明确指引
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 MANIFEST = ".scaffold.json"
-DEFAULT_SOURCES = Path(__file__).resolve().parent.parent / "references" / "scaffold-sources.yaml"
+PLUGIN_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SOURCES = PLUGIN_ROOT / "skills" / "project-scaffold" / "references" / "scaffold-sources.yaml"
 PROJECT_REPO_KEYS = ("REPO_NEXUSOPS_PROJECT_SCAFFOLD", "NEXUSOPS_SCAFFOLD_SOURCE")
 TEMPLATE_REPO_KEYS = ("REPO_NEXUSOPS_TEMPLATE_LIBRARY", "NEXUSOPS_TEMPLATES_SOURCE")
 
@@ -274,7 +275,7 @@ def _resolve_source(
         raise ScaffoldError(
             "未找到模板源。用 --source 指定模板仓路径，或在项目 project.local.yaml 配 "
             "REPO_NEXUSOPS_PROJECT_SCAFFOLD / REPO_NEXUSOPS_TEMPLATE_LIBRARY；"
-            "插件 sources 配置见 plugins/project/references/scaffold-sources.yaml",
+            "插件 sources 配置见 plugins/project/skills/project-scaffold/references/scaffold-sources.yaml",
             3,
         )
 

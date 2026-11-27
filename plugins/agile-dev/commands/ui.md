@@ -57,7 +57,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 > bootstrap 经用户同意后由主会话自动执行，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（uiux-designer 无 Bash/Write，不越权）。
 
-- **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `project:new` / `project:update` 的 design-tokens 参考）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
+- **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `web:web-design-system`）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
 - **交互状态真相落点**：契约与 feature spec 同目录——`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`，入库、随迭代走；spec 尚未定稿时先落 `.claude/specs/<slug>/ui-states.json` 草稿，定稿时移入 `docs/spec`，不留第二份。标准与 13 项 coverage 见 `../references/ui-states.md`。
 
 ## 3. 定范围与落盘
@@ -91,7 +91,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 设计规格（按上面顺序）+ 评审结论（若走）+ 待确认点/置信度。
 - 待确认点逐条「问题｜为什么需要决策｜建议（含推荐）｜回退」，交用户决策，不自行搁置。
 - 若已有交付工作空间（`.claude/delivery/*/INTENT.md`），把 UI 设计稿/评审结论的路径补进 `INTENT.md` 或 `DESIGN.md`；UI/可访问性评审结论落 `SUMMARY.md`、需整改项落 `DECISIONS.md`；无卡时不新建目录，评审结论与整改项记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。
-- 下一步：要落码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`；要补需求 → `/agile-dev:design`。项目还没接设计令牌/设计红线 → 先跑 `project:update` 补 `design-tokens.json` 与 `eslint.design-rules.mjs`。
+- 下一步：要落码 → `/agile-dev:director` 或 `@agile-dev:react-developer` / `vue-developer`；要补需求 → `/agile-dev:design`。项目还没接设计令牌/设计红线 → 先跑 `/project:update` 补 `design-tokens.json` 与 `eslint.design-rules.mjs`。
 
 ## 自查门（任一不过即返工）
 
@@ -100,7 +100,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 项目既有设计令牌/组件库已 Grep 对照，未另起炉灶
 - `uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
 - 可执行约束清单已给：每条硬约束有执行方式（lintable / testable / review-only），lintable 已给规则意图；不存在「只有文档没有门」的硬约束
-- 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `project:update` 下一步），DESIGN.md 无令牌值副本
+- 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `/project:update` 下一步），DESIGN.md 无令牌值副本
 - UI 状态契约已落：13 项 coverage 逐项 covered 或 n-a + 理由，`node "${CLAUDE_PLUGIN_ROOT}/scripts/ui-states.mjs" validate --states <路径>` 通过；有 feature spec 时位于 `docs/spec/.../feature-<x>/ui-states.json`，草稿才在 `.claude/specs`
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
 - 有设计稿/截图时，`uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `../references/design-craft.md` 过 P0 七条，P0 零命中或问题已处置并附证据路径

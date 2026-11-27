@@ -65,7 +65,7 @@ color: cyan
 
 ## 工作流程
 
-1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有，含可执行约束清单 + feature 的 `ui-states.json` 契约路径）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）；读根 `design-tokens.json` 与 `src/styles/generated/`（存在则读；缺失如实标待确认，建议先跑 `project:update`）。
+1. **读方案 + UI 设计 + 状态恢复**：用户/主会话提供架构方案（哪些页面/组件改、API 契约）+ UI 设计（若有，含可执行约束清单 + feature 的 `ui-states.json` 契约路径）。状态恢复——加载项目上下文与 rules（存在则读、缺失跳过）；读根 `design-tokens.json` 与 `src/styles/generated/`（存在则读；缺失如实标待确认，建议先跑 `/project:update`）。
 2. **摸前端现状**：Bash 跑 `git log --oneline -10` + `git diff --stat`；组件在哪/谁引用/页面组织等结构性问题先查 code-review-graph 图谱，Grep 确认项目 UI 库/样式方案/状态库/构建框架，按既有模式落地。
    - 图谱调用：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产。
@@ -87,7 +87,7 @@ color: cyan
    - known-bad-patterns 前端条已逐条对照扫过
    - 临时实现已留 `debt-<域>-<3位序号>` 标记并在报告列出（ID/位置/维护成本/偿还判据；无则明写「无」）——无账临时实现不交
    - a11y 自查已做（语义化/键盘可达/对比度/断点）
-   - UI 视觉批次已对照根 `design-tokens.json` / 生成物取值（无令牌文件如实标注并给 `project:update` 下一步）；设计硬约束已由 lint / token 机检兜底，机检判不了的才走视觉自查；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
+   - UI 视觉批次已对照根 `design-tokens.json` / 生成物取值（无令牌文件如实标注并给 `/project:update` 下一步）；设计硬约束已由 lint / token 机检兜底，机检判不了的才走视觉自查；已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过
    - UI 视觉/交互批次已按 `../references/design-craft.md` 过 P0 七条并渲染真实页面检查，P0 零命中；audit 命令、截图路径与未跑项已写进交付说明
    - UI story 已有 `ui-states.json` 时逐状态/逐流转实现，交付前 `validate` 通过；契约偏离已回报，未静默改语义
    - 注释门已对照：非显然业务规则 / 交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言

@@ -88,8 +88,9 @@ nexusops:
         plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
           - 语义待定
           - 风险待定
-        plugins/project/skills/new/SKILL.md:
+        plugins/project/skills/project-scaffold/SKILL.md:
           - 暂缓该部件
+          - deprecated
         plugins/ainmm/commands/initialize.md:
           - "见 `code-review-graph`"
         plugins/security/skills/pentest-method/SKILL.md:
@@ -141,8 +142,6 @@ nexusops:
           - Deprecated
         plugins/mysql/skills/mysql-query/SKILL.md:
           - 不再使用
-        plugins/project/skills/update/SKILL.md:
-          - deprecated
         plugins/vue/skills/vue-standards/SKILL.md:
           - 已废弃
         AGENTS.md:
