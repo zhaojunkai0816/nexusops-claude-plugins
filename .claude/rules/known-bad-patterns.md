@@ -66,9 +66,10 @@
 
 文档只写调用方式 + 出参 + 退出码；脚本逻辑进 `scripts/`（随插件分发）。**模板即产物豁免**（人拿去改的产物模板可留文档）；收录插件（upstream.json）禁改。语言选型与跨平台约束见 [`script-conventions.md`](script-conventions.md)。
 
-## 十四、不把必读内容强拆 reference（P1）
+## 十四、必读内容不拆 reference（薄壳 skill / reference 无人点开）（P1）
 
-拆分依据是**条件性**（只有部分触发场景才需要）不是行数；单场景 skill 的流程 + 操作细节 + 命令 + 模板全留 SKILL.md 本体（<500 行）。
+- 拆分依据是**条件性**（只有部分触发场景才需要）不是行数；单场景 skill 的流程 + 操作细节 + 命令 + 模板全留 SKILL.md 本体（<500 行）。
+- **核心可交付物不能只活在 reference**：SKILL.md 只剩流程壳、判定标准/阈值/模板全在 reference，模型照流程走完不点开 = 必读内容被藏起来；reference 只在**决策点**给加载触发，不能只在文末清单列名字。机检 `repo-skill-reference-linked`（ERROR，references/ 文件必须从 SKILL.md 链达）；完整判例见 pitfalls 十四。
 
 ## 十五、正文不写死环境专属命令流水线（P1）
 
@@ -120,8 +121,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 二十三、配置 schema 只写一处（P0）
 
-- schema 真相源 = `project.example.yaml`；消费方命令只写「它读哪些键、怎么解释」；方法论 / README 不复制字段表与示例 yaml——同一字段表出现两处以上 = 漂移源，第二处起只写一行指针。
-- 方法论只写「配置如何影响方法论」，不写运行参数清单。完整判例见 pitfalls 二十三。
+- schema 真相源 = `project.example.yaml`；消费方命令只写「它读哪些键、怎么解释」；方法论 / README 不复制字段表与示例 yaml——同一字段表出现两处以上 = 漂移源，第二处起只写一行指针。方法论只写「配置如何影响方法论」，不写运行参数清单。完整判例见 pitfalls 二十三。
 
 ## 二十四、用户可见文本说人话（P0）
 

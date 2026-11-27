@@ -2,6 +2,11 @@
 
 `product-design` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.9.8 - 2026-11-27
+
+### 新增
+- 反模式「薄壳 skill / reference 无人点开」与孤儿 reference 机检
+
 ## 1.9.7 - 2026-11-24
 
 ### 文档

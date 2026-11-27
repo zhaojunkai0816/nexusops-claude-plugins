@@ -406,27 +406,61 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
 
 ---
 
-## 十四、必读内容强拆 reference（单场景 skill 为分而分）
+## 十四、必读内容强拆 reference（薄壳 skill / reference 无人点开）
 
-### 反例
+> 两种表现同源：把「每次触发都要照着做」的内容放进 `references/`，SKILL.md 只剩指针或流程壳。
+
+### 变体 A：单场景 skill 为分而分
+
+#### 反例
 
 一个单用途 skill（一个场景、一条流程），SKILL.md 五步流程每步都写「详见 references/playbook.md」——而 playbook 装的是推导规则/命令/模板这类**不读就干不了活**的操作细节。
 
-### 为什么错
+#### 为什么错
 
 - reference 的价值是**按需加载**：只有「部分触发场景才需要」的内容拆出去才省 token。必经路径的内容拆出去，AI 每次触发仍必读它——多一次 Read 往返 + 链接跳转间接层，总 token 反而更多，纯开销。
 - 「SKILL.md <500 行就拆 reference」是对反模式六的逆读误解：行数不是拆分依据，**条件性才是**。为分而分 = 假模块化。
 
-### 正例
+#### 正例
 
 - 单场景 skill：流程 + 操作细节 + 命令 + 模板全在 SKILL.md 本体（总行数 <500 即可，如 `java:flyway-consolidate`）。
 - 真正适合 reference 的：条件性分支内容（多数触发用不到，如 a11y 的读屏走查只在深审模式用）、多场景各取所需的大规范（java-coding-style 按主题分文件按需读）。
 - 判据一句话：**这个文件会被每次触发都读吗？** 会 → 合并进本体；只有部分场景读 → 才值得 reference。
 
-### 边界
+#### 边界
 
 - 与反模式六不矛盾：六管「全塞本体超 500 行」——超了拆的是**条件性细节**；本条管「必读细节也拆」。
 - scripts/ 不受本条影响（反模式十三）：脚本是磁盘资产不进上下文，与文档分合无关。
+
+### 变体 B：薄壳 SKILL.md，reference 没人点开
+
+#### 反例
+
+```markdown
+# 某 skill 正文（全文只有流程步骤名）
+1. 打开 references/checklist.md 逐条核。
+2. 按 references/report-template.md 出报告。
+```
+
+`checklist.md` 装的是判定阈值、必查项、分级规则——不读就无法产出；正文只有步骤名，没有判定标准。更隐蔽的形态：reference 只在文末「references 清单」列文件名，流程正文里没有任何加载触发。
+
+#### 为什么错
+
+- 渐进加载的前提是模型会打开 reference；正文不给触发条件，模型常按流程走完就交——reference 等于没写，必读内容被藏起来。
+- 薄壳正文没有可判定的产出标准，模型只能自由发挥；阈值/模板/判据这些**核心可交付物**不是「条件性细节」，不该下沉。
+- 与变体 A 的区别：A 是「拆了但每次必读，纯开销」；B 是「拆了且没人读，能力直接丢失」。
+
+#### 正例
+
+- SKILL.md 本体保留：主流程 + 判定标准/阈值/分级 + 交付物骨架 + 关键命令；reference 只放部分场景才需要的扩展（完整长清单、大模板、栈专属细节）。
+- 每个 reference 链接放在**决策点**，写清触发与反触发：「设计 schema 前必读 X；只做迁移、不动 schema 时不读」。
+- 判据：拿掉 references 后，SKILL.md 仍能正确完成核心任务；reference 只做细化，不承载唯一版本的标准。
+- reference 不得是孤儿：`references/` 下每个文件必须能从 SKILL.md 链达（直接链接，或经已链达的 reference 一跳）；机检 `repo-skill-reference-linked`（ERROR）。
+
+#### 边界
+
+- 真正的大清单（如 243 行 WCAG 清单）可以放 reference，但 SKILL.md 必须在流程步骤里点名「审查时必须打开」，不能只在文末列一行。
+- 收录插件（upstream.json）内容禁改，机检跳过；发现孤儿 reference 记给上游，不在本仓改。
 
 ---
 

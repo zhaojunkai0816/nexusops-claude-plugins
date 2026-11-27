@@ -4,6 +4,8 @@
 ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-readme-sync        README 插件列表 ↔ 磁盘插件目录双向同步（三处同步的第三处）
   repo-skill-size         自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
+  repo-skill-reference-linked  自研 skill 的 references/ 文件必须从 SKILL.md 链达（反模式十四；
+                         孤儿 reference = 必读内容没人点开；收录插件内容禁改，跳过）
   repo-rules-size         .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
   repo-skill-agent-pointer  skills 内「归 <插件>:<agent>」边界指路——应指 skill/插件名，不指具体 agent（反模式一/八）
   repo-hooks-assembly     hooks.json 装配硬约束：内层 hook 必带 shell=bash、onFailure=continue、
@@ -165,6 +167,7 @@ LEGACY_RULE_IDS = {
     "R24": "repo-stale-policy",
     "R25": "repo-user-facing-verdict",
     "R26": "repo-plugin-script-sync",
+    "R27": "repo-skill-reference-linked",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -443,6 +446,7 @@ warnings = []  # (rule, message) WARN 提醒
 RULE_LABELS = {
     "repo-readme-sync": "README 插件列表同步",
     "repo-skill-size": "SKILL.md 行数",
+    "repo-skill-reference-linked": "reference 未从 SKILL.md 链达",
     "repo-rules-size": "rules 行数",
     "repo-skill-agent-pointer": "边界指路指 agent",
     "repo-hooks-assembly": "hooks.json 装配",
@@ -981,6 +985,61 @@ def check_r2_skill_lines(plugins):
                         f"{rel_path} {lines} 行，超 SKILL.md 500 行红线（拆条件性细节进 references/）",
                     )
                 )
+
+
+def check_r27_skill_reference_linked(plugins):
+    """repo-skill-reference-linked：自研 skill 的 references/ 文件必须从 SKILL.md 链达（反模式十四）。
+
+    可达 = SKILL.md 或其链达的 reference 中出现文件路径 / 文件名 / 所在子目录；
+    根目录 `references/` 本身不算（否则目录一提就全绿）。收录内容禁改，跳过。
+    """
+    for plugin in plugins:
+        if not self_authored_plugin(plugin):
+            continue
+        for rel_path, full in skill_md_files(plugin):
+            if is_vendored_file(rel_path, plugin):
+                continue
+            skill_dir = os.path.dirname(full)
+            ref_dir = os.path.join(skill_dir, "references")
+            if not os.path.isdir(ref_dir):
+                continue
+            ref_files = []
+            for dirpath, _dirnames, filenames in os.walk(ref_dir):
+                for name in filenames:
+                    if name.startswith("."):
+                        continue
+                    ref_full = os.path.join(dirpath, name)
+                    ref_rel = os.path.relpath(ref_full, skill_dir).replace(os.sep, "/")
+                    ref_files.append((ref_rel, name, ref_full))
+            reachable_text = read_text(full)
+            reached = set()
+            changed = True
+            while changed:
+                changed = False
+                for ref_rel, name, ref_full in ref_files:
+                    if ref_rel in reached:
+                        continue
+                    parent = ref_rel.rsplit("/", 1)[0] + "/"
+                    if (
+                        ref_rel in reachable_text
+                        or name in reachable_text
+                        or (parent != "references/" and parent in reachable_text)
+                    ):
+                        reached.add(ref_rel)
+                        try:
+                            reachable_text += "\n" + read_text(ref_full)
+                        except UnicodeDecodeError:
+                            pass
+                        changed = True
+            for ref_rel, _name, _ref_full in ref_files:
+                if ref_rel not in reached:
+                    problems.append(
+                        (
+                            "repo-skill-reference-linked",
+                            f"{rel_path} 的 {ref_rel} 未从 SKILL.md 链达——"
+                            "必读内容被藏起来（反模式十四：在决策点挂链接）",
+                        )
+                    )
 
 
 def check_r3_rules_lines():
@@ -1750,6 +1809,7 @@ def main():
     check_r24_stale_policy(plugins)
     check_r25_user_facing_verdict(plugins)
     check_r26_plugin_script_sync()
+    check_r27_skill_reference_linked(plugins)
 
     problems, ignored_problems = _split_ignored(problems)
     warnings, ignored_warnings = _split_ignored(warnings)
