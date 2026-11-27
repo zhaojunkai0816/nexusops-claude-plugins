@@ -338,7 +338,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "团队项目初始化标准：Java/FastAPI/前端三形态技术栈与版本基线、必配依赖、注释门、分层骨架、镜像基线、设计令牌生成与设计红线 lint；AskUserQuestion 确认栈与基线后只搭骨架/基础组件/健康检查，存量对账走 update；Java/部署/autotest 由模板库渲染。只定 What，编码 How 归各栈插件",
-      "version": "1.20.1",
+      "version": "1.20.2",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
