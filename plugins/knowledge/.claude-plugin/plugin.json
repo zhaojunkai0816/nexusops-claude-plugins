@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "knowledge",
   "version": "1.0.0",
-  "description": "项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议；入口 /knowledge:organize 一条命令整理到规范态。上下文冷启动与生命周期对账归 ainmm",
+  "description": "项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检。上下文冷启动与生命周期对账归 ainmm",
   "author": {
     "name": "zhaojunkai"
   }
