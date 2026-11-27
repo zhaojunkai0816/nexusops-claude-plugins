@@ -48,12 +48,13 @@ omitClaudeMd: true
 
 ### 五、深度契约
 
-- 按文档类型对照 `knowledge:knowledge-audit` 的 knowledge-audit 第 2 节逐项核：architecture / flows / services / domain / data-model / infrastructure / ops / sop / ui / decisions / debt。
+- 按文档类型对照 `knowledge:knowledge-audit` 的 knowledge-audit 第 2 节逐项核：architecture / flows / services / domain / data-model / sop / troubleshooting / ui / decisions / debt。
 - 只有分层图没失败路径、只有名词解释没 why、只有步骤没判据 → 判 thin。
 
 ### 六、交付对账
 
 - 本轮声称沉淀的知识逐项核对：已落归属载体，还是只锁在 spec / 单体里。
+- 本轮是否给出知识产出对账表（domain / flows / services / architecture / data-model / decisions / sop / troubleshooting / debt，每项「已落」或「无 + 原因」）；缺表列 important。
 - 排期式承诺（「后续补产」「本文件已承担 XX 职责」）不认。
 - 派生镜像（字段表 / 端点 / 列字典 / 依赖树等）不算沉淀项，出现即按上一条要求改指针。
 

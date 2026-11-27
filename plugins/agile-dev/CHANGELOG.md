@@ -2,6 +2,14 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.71.0 - 2026-11-27
+
+### 新增
+- 架构师与收尾增加知识产出对账
+
+### 变更
+- feat(plugins)!: 知识库拆为 knowledge 独立插件，补测入口归位 autotest
+
 ## 1.70.1 - 2026-11-27
 
 ### 修复

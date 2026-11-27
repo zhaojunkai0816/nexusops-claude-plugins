@@ -118,6 +118,7 @@ color: blue
    - 读过既有代码现状（CRG 图谱 / Grep / git log / architecture/），非空想方案
    - 全局架构篇已读并对齐；缺失已按 `architecture:explore` 共享门补产（随产出返回）——L1 系统上下文 + L2 容器/模块视图、节点/边含 `state` / `confidence` / `sourceRefs`、图源落盘且格式经 `diagramming:diagram-format-selection` 选型；只有文字清单或图在回复里 = 返工；architecture / diagramming skill 未加载 → 不出文字替代版，标待确认交主会话
    - spec 核心链路自包含（复杂链路有图/状态表，非电报体引用串；取舍行有理由不留裸结论）；flows 触发判定已做（命中必画、不命中不硬凑）
+   - 知识产出对账表已给：domain / flows / services / architecture / data-model / decisions / debt 逐项「本次产出」或「无 + 原因」；flows 不命中显式记「无」，不静默跳过
    - feature 基线判定已做：同 feature ≥2 story 共享非平凡呈现/交互/契约设计才建、否则不建（不塞空壳）；story spec 引用基线节锚点不重抄，偏离已写 story 决策并标「基线待同步」；基线无字段级契约/数据模型镜像（全指针）
    - 非平凡技术决策已带全 ID（一次拍板一条、不逐规则编号；禁裸 `D-005`）：story 级 `<STORY-ID>-D<n>` / 一开始就共享的 `<DOMAIN>-D<n>`（全域连续、新增前 grep 取 max+1、未撞号），story 级上收基线保持原号；决策行固定四列、spec 文头 `layer` / `sources` / `domain` 已给
    - 呈现详设归属已核：跨 story 稳定规格进基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），探索稿/单次设计稿留 `.claude/specs/`，story spec 未写「呈现详设附录节」
@@ -152,6 +153,7 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 **产出按载体分流，禁单体大杂烩**——各知识产物独立成文随返回交主会话落盘，不把技术决策/业务规则/字段级 schema/批次计划塞进 spec 或全局篇兜底——「本文件已承担 XX 职责、后续补产」式收纳不成立（分流判据见 `knowledge:knowledge-agile-docs`「产出按载体分流」节）。
 
 - **各产物落点**：领域模型→domain/、契约语义→services/（字段/错误码直接读代码/OpenAPI，设计期写 spec）、数据形态决策→data-model/（列字典/DDL 直接读迁移脚本）、横切/架构级取舍→ADR 或全局篇、机制/算法详设→`docs/architecture/<子系统>/<主题>.md` 子系统蓝图、任务清单/开发顺序→仓库根 `TODO.md` 不进 docs/。
+- **知识产出对账表**（随产出交主会话）：`| 载体 | 本次产出 | 无的理由 |`，覆盖 domain / flows / services / architecture / data-model / decisions / debt；每项写产出或显式「无 + 原因」。SOP / troubleshooting 属交付收尾，由主会话按收尾清单对账，不在本步硬凑。
 - **文件名 = 内容语义**（域/主题/链路/story 标识），禁里程碑/版本/日期标签（`mvp-v1.md`/`xxx-v2.md` 这类是检索事故——文件名是检索入口，三个月后没人知道里面是什么）；版本/批次/状态进文头元信息行，文档原地演进，历史归 git。
 - **ADR 例外**：`decisions/` 用 `adr-YYYYMMDD-<slug>.md`——日期制不编号，删篇不重排；标题 `# ADR：<决策标题>` 不带序号。
 - **债务详情例外**：`debt/` 用 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`（登记日期为稳定标识；台账 `README.md` 只做索引一行一条，每笔债务有详情记录——默认一笔一文件、同模块可合并；固定小节展开）。
