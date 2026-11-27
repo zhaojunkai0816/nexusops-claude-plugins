@@ -56,7 +56,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（42 个插件）。参考阿�
 
 ### 敏捷交付入口 + 角色 agent 集
 
-**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：17 角色 agent（`@agile-dev:<role>` 独立可调）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
+**[agile-dev](plugins/agile-dev/)** — 敏捷交付编排：18 角色 agent（`@agile-dev:<role>` 独立可调）+ 四个入口 command（仅 `/` 手动触发），主会话当 PO/设计负责人/编排者调度角色、阶段门控、产物落盘，跑完整交付链；交接脚本（校验/后台拉起/审计）与原生 worktree 并行单元。agent 读项目机制 rules（`/ainmm:initialize` 实例化），方法论引用各栈插件 skill。
 
 四条交付入口：
 
@@ -65,7 +65,8 @@ NexusOps 团队的 Claude Code 插件 marketplace（42 个插件）。参考阿�
 - `/agile-dev:ui <页面/组件/流程>` — 主会话当设计负责人：先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document）→ 读项目设计系统与页面现状 → uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）→ 重设计时用 impeccable critique/audit 取证 → 有设计稿/截图时走 uiux-reviewer 独立评审并返工一轮；不写代码。
 - `/agile-dev:quick <任务>` — 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行（架构只出轻量方案不产 spec，逐批 Gate1-3，收尾一次 code-reviewer 独立审查后最小提交）；改动约 ≤10 文件/单栈/无新契约时用，超界转 director。
 
-17 角色 agent：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）/ architect / java-developer / python-developer / go-developer / react-developer / vue-developer / security-developer / code-reviewer / qa-designer / auto-tester / devops-engineer。
+- 通用与产品角色：general-agent（兜底执行者）/ product-manager / product-reviewer / product-spec-reviewer / uiux-designer / uiux-reviewer（视觉评审 + a11y 深审双模式）。
+- 工程与交付角色：architect / java-developer / python-developer / go-developer / react-developer / vue-developer / security-developer / code-reviewer / docs-reviewer / qa-designer / auto-tester / devops-engineer。
 
 单角色独立可调（临时让 PM 脑暴需求、让 uiux-designer 出线框、让 code-reviewer 看 diff），不必拉起整条流水线。安全侧 verifier/auditor/pentester 在 security 插件（`@security:verifier` / `@security:auditor` / `@security:pentester`）。
 

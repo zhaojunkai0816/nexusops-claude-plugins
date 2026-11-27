@@ -505,7 +505,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| agile-dev | 17 角色 agent + director / design / ui / quick 四入口 |
+| agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
 | ainmm | 上下文初始化 / 对账 / 清理 / 重组 / 知识库 / 补测 / eval |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
