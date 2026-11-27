@@ -153,6 +153,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - **SOP 形成与保鲜对账**（存在 `docs/sop/` 或 `docs/troubleshooting/`）：`last_verified` 超期且相关工具/版本已变 → 提示复核；同根因案例第 2 次复现且无 SOP → 提议形成 SOP（判据见 `ainmm:ainmm-knowledge` 的 knowledge-methodology.md SOP 节）；SOP 步骤与脚本双写 → 提议瘦身为脚本入口 + 确认点；流程消失或被脚本/skill 完全接管 → 提示删除或并入。
   - **执行清单误放迁移**：`docs/` 知识目录里出现任务清单/开发顺序/排期类文档（如 `docs/architecture/10-dev-order.md`）→ 提议迁仓库根 `TODO.md`（勾选制工作文件）并从知识目录删除，README 索引行同步移除。
   - **派生镜像瘦身**：`docs/services/`、`docs/data-model/` 里出现字段表/端点清单/错误码对照/列字典 → 提议瘦身（用户确认）：保留行为语义、对外承诺、数据形态决策，删除可推导清单；清单直接读代码/DDL/OpenAPI，**不生成替代文档**；目录只剩清单则删目录（非显然约束迁 `.claude/rules/` 或 ADR）。
+  - **`services/` 承诺与清单分离**：出现模块/类落点清单或新旧仓映射 → 模块边界迁 `docs/architecture/` 或 `.claude/rules/`，新旧映射迁重构工作空间/ADR；端点/字段/错误码表直接删读 OpenAPI；目录只保留行为语义与对外承诺。
   - **旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `ainmm:ainmm-knowledge` 的 agile-docs-layout.md 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
 ### 1.5.2 子项目 README 对账
 
