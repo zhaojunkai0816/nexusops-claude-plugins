@@ -1,6 +1,6 @@
 # agile-dev
 
-敏捷团队角色 agent 集。17 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
+敏捷团队角色 agent 集。18 个角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
 
 ## 这是什么
 
@@ -76,9 +76,9 @@
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
   - 项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/ainmm:initialize`、不阻塞。
-- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / qa-designer / auto-tester / uiux-reviewer）放开 MCP 访问。
+- **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / product-spec-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester / uiux-reviewer）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
-  - 审查型（architect / product-spec-reviewer / code-reviewer / uiux-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
+  - 审查型（architect / product-spec-reviewer / code-reviewer / docs-reviewer / uiux-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
   - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/ainmm:initialize 产），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
@@ -94,7 +94,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 - **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
-## 17 个角色
+## 18 个角色
 
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
@@ -112,6 +112,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 | [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
 | [product-spec-reviewer](agents/product-spec-reviewer.md) | 需求符合度审查员 | `@agile-dev:product-spec-reviewer` | 对照需规+plan 独立审实现「恰好等于 spec」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 编码层性能纪律核对（性能敏感 diff 必须留下结论；量化验证归性能专项）。两段式评审第二段（工程质量） |
+| [docs-reviewer](agents/docs-reviewer.md) | 文档与知识库审查员 | `@agile-dev:docs-reviewer` | 独立会话只读审查 `docs/` 知识文档：准入与归位、断言可核（`file:line`）、保鲜元数据、索引与格式、深度契约、交付沉淀对账。交付收尾 `docs/` 有改动时派，block 项必改。`disallowedTools` 禁 Edit/Write。 |
 | [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 TEST-DESIGN.md 与 AC 样例，后置对照设计核验 + Gate4/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
 | [auto-tester](agents/auto-tester.md) | 自动化测试工程师（补测落码一体） | `@agile-dev:auto-tester` | 按覆盖率/AC 缺口分层补测：判层（单元/接口/UI/BDD e2e 三链口径）→ ROI 排队 → 补测设计 → 直接落测试码 + 自验（py_compile/collect-only/Gate4 受影响集），复用既有 AO/Service/Factory/Model，全程遵循 autotest-loop 机制（判层/ROI/防退化门 + quality-metrics 度量硬门）；用户明说补测试时作为链尾补测棒接入 |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
@@ -133,6 +134,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 @security:verifier 本次上线内容做安全验收 + 越权抽查
 @agile-dev:react-developer 实现登录页组件，对照 uiux-designer 的线框
 @agile-dev:code-reviewer 看下当前分支的 diff 有没有问题
+@agile-dev:docs-reviewer 审下这次改动涉及的 docs/ 文档和知识库对账
 @agile-dev:uiux-reviewer 审下登录页的可访问性，键盘和读屏能不能用
 @agile-dev:qa-designer 核下 epic-x 这些 AC 的测试覆盖
 @agile-dev:auto-tester 把 order 模块的覆盖率缺口按层补齐
