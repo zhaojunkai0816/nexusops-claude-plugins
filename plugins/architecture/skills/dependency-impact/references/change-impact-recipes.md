@@ -4,12 +4,12 @@
 
 项目已建图谱时：
 
-1. `get_minimal_context_tool(task="影响面")` —— 显式 `repo_root`、`detail_level="minimal"`；deferred 先 ToolSearch。
-2. `detect_changes_tool(base=...)` —— 风险分、受影响函数、受影响流、测试缺口。
-3. `get_impact_radius_tool(base=..., max_depth=2)` —— 波及节点与调用点。
-4. `get_affected_flows_tool(base=...)` —— 受影响执行流。
-5. `query_graph_tool` 的 `callers_of` / `importers_of` / `references_to` —— 逐符号确认。
-6. `get_hub_nodes_tool` / `get_bridge_nodes_tool` —— 改动是否触达热点/桥。
+1. `get_minimal_context_tool(task="影响面")`：显式 `repo_root`、`detail_level="minimal"`，deferred 先 ToolSearch。
+2. `detect_changes_tool(base=...)`：取风险分、受影响函数、受影响流、测试缺口。
+3. `get_impact_radius_tool(base=..., max_depth=2)`：取波及节点与调用点。
+4. `get_affected_flows_tool(base=...)`：取受影响执行流。
+5. `query_graph_tool` 按 `callers_of`、`importers_of`、`references_to` 逐符号确认。
+6. `get_hub_nodes_tool` 与 `get_bridge_nodes_tool`：确认改动是否触达热点与桥。
 
 ## 影响登记
 
@@ -24,8 +24,7 @@
 
 ## 排序规则
 
-1. 公共契约/数据 schema 改动优先。
-2. 跨信任/跨团队边界优先。
+1. 公共契约与数据 schema 改动优先。
+2. 跨信任与跨团队边界优先。
 3. 测试缺口大的优先补测。
-4. 部署顺序/回滚复杂的优先编排。
-5. 文件数量不作为优先级依据。
+4. 部署顺序与回滚复杂的优先编排。
