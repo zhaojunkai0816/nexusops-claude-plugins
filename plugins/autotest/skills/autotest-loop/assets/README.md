@@ -9,6 +9,6 @@
 | `process.md` | 补测轮次台账（人读） |
 | `rounds/` | 每轮 analyze/suggest JSON 归档（gitignore `*.json`） |
 
-**工具优先 CLI**（autotest 插件 `bin/nexusops-autotest-loop-cli`）。MCP 可选，不是闭环前置条件。
+工具优先 CLI（autotest 插件 `bin/nexusops-autotest-loop-cli`）。MCP 可选，不是闭环前置条件。
 
-初始化：skill **autotest-loop**（`scripts/init-autotest-loop.sh`）首次执行时脚手架。
+初始化：skill autotest-loop（`scripts/init-autotest-loop.sh`）首次执行时脚手架。

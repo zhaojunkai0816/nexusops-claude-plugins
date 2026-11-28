@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、接口/E2E 验证、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、AC 覆盖、接口/E2E 自动化、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。"
+description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、接口/E2E 验证、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、接口/E2E 自动化、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。"
 user-invocable: false
 paths:
   - "**/*.py"
@@ -8,18 +8,18 @@ paths:
 
 # pytest-api-autotest —— pytest 接口测试一体
 
-本 skill 是 autotest 插件的接口测试**一体化 skill**（方法论 + 开发 + 审查）：按使用形态路由——决策骨架在下方六节，细节全部在 references（单一真相源）。自包含、不读项目本地文件、不凭记忆。
+自包含、不读项目本地规则文件、不凭记忆；决策骨架在下方六节，细节以「按形态路由」表指向的 references 为单一真相源。
 
 ## 按形态路由
 
 | 你要做什么 | 走哪 | 读什么 |
 | --- | --- | --- |
-| **写/改接口测试**（搭四层基建 → AC 映射+八步法设计用例 → Allure 装饰出报告） | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（双入口全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读对应节） |
-| **审查测试代码架构合规**（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状，P0/P1/P2 可勾选清单 + 一页纸总清单） |
-| **查规则红线**（层边界/断言/建模/Allure/DB/目录组织/陷阱） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) / [pytest-pitfalls.md](references/pytest-pitfalls.md)（陷阱骨架，文件名是跨插件契约不改） |
-| **配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境** | 规则库 | [environment-config.md](references/environment-config.md) |
+| 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读） |
+| 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状清单） |
+| 查规则红线（层边界/断言/建模/Allure/DB/目录/陷阱） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) / [pytest-pitfalls.md](references/pytest-pitfalls.md)（文件名是跨插件契约不改） |
+| 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
 
-## 决策骨架（六节速览——细节以上表 references 为准）
+## 决策骨架（六节速览，细节以上表 references 为准）
 
 ## 一、AO 四层落地
 
@@ -27,10 +27,10 @@ paths:
 
 | 层 | 职责 | 禁止 |
 | --- | --- | --- |
-| **AO** | 纯 HTTP 通信，一个 Controller 一个 AO | 业务逻辑、碰 TestContext、依赖 Service |
-| **Service** | 业务编排：context 取参 → Factory 构造 → AO 发请求 → 硬断言 → 写回 context | 持有 Fake、手搓 Request、绕过 AO 直连 api_client |
-| **Factory** | 纯数据构建，注入项目 Fake，纯函数无副作用 | 网络、副作用、接 context 参数 |
-| **Model** | 类型契约，继承基类，Request/Response 分离 | 照搬后端实体表 |
+| AO | 纯 HTTP 通信，一个 Controller 一个 AO | 业务逻辑、碰 TestContext、依赖 Service |
+| Service | 业务编排：context 取参 → Factory 构造 → AO 发请求 → 硬断言 → 写回 context | 持有 Fake、手搓 Request、绕过 AO 直连 api_client |
+| Factory | 纯数据构建，注入项目 Fake，纯函数无副作用 | 网络、副作用、接 context 参数 |
+| Model | 类型契约，继承基类，Request/Response 分离 | 照搬后端实体表 |
 
 依赖单向：Service → AO → APIClient。
 
@@ -38,22 +38,31 @@ paths:
 
 | 类别 | 函数族 | 行为 | 用在哪 |
 | --- | --- | --- | --- |
-| **硬断言** | `require_*` | 失败立即抛，Fail-Fast | Service 层前置、测试前置 |
-| **软断言** | `check_*` | 失败收集到用例结束汇总 | Testcase 多检查点 |
+| 硬断言 | `require_*` | 失败立即抛，Fail-Fast | Service 层前置、测试前置 |
+| 软断言 | `check_*` | 失败收集到用例结束汇总 | Testcase 多检查点 |
 
-Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬断言）；入口统一走项目断言层（`ResponseChecker` / `require_*` / `check_*`），禁散落 `assert_*`。
+- Service 层只用硬断言。
+- 负向用例直调 AO（绕过 Service 的成功硬断言）。
+- 断言入口统一走项目断言层（`ResponseChecker` / `require_*` / `check_*`），禁散落 `assert_*`。
 
-**断言自封装（强制，先建后用）**：
+断言自封装（强制，先建后用）：
 
-- 项目开始写接口用例前，先落断言层 `utils/assert_utils.py`（模板 [assets/assert_utils.py](assets/assert_utils.py)：`ResponseChecker` 硬 `require_*` + 软 `check_*`；已有断言基建包的项目建适配层 re-export，不重复实现第二套）。
-- Service 暴露领域语义 `require_<domain>`；`tests/` 只编排场景 + 调语义断言，**禁裸 `assert`**（含 `with check: assert`——多检查点用项目 `check_*` 助手，`with check:` 只出现在断言层内部）。
-- 纯逻辑自检（如数据目录长度）保留时须在该行或紧邻上一行注释「纯逻辑自检」。
-- 验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0（`unit_tests/` 与 `conftest.py` 除外；Hook P13 红线会拦截反馈）。
+- 先落断言层 `utils/assert_utils.py`，模板见 [assets/assert_utils.py](assets/assert_utils.py)。
+- 模板提供 `ResponseChecker` 硬 `require_*` + 软 `check_*`。
+- 已有断言基建包的项目建适配层 re-export，不重复实现第二套。
+- Service 暴露领域语义 `require_<domain>`，`tests/` 只编排场景 + 调语义断言。
+- 禁裸 `assert`（含 `with check: assert`），多检查点用项目 `check_*` 助手，`with check:` 只出现在断言层内部。
+- 纯逻辑自检（如数据目录长度）保留时，在该行或紧邻上一行注释「纯逻辑自检」。
+- 验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0。
+- `unit_tests/` 与 `conftest.py` 除外，Hook P13 红线拦截反馈。
 
 ## 三、Allure 分层标签（团队强制）
 
-- API 测试：`Epic` + `Feature` + `Story`（取自 requirements 同名）；单测：`suite` + `sub_suite`，**禁混用**。
-- Title 必填语义化、Severity 必标、id 必填唯一稳定；请求级 step 由 APIClient 收口（多请求用例必拆业务 step）；attach 走项目工具不手写。lint P01（ERROR 档）按层校验：API 测试 title/severity/id 全查，单测只查 title。
+- API 测试用 `Epic` + `Feature` + `Story`（取自 requirements 同名），单测用 `suite` + `sub_suite`，禁混用。
+- Title 必填语义化，Severity 必标，id 必填唯一稳定。
+- 请求级 step 由 APIClient 收口，多请求用例必拆业务 step。
+- attach 走项目工具不手写。
+- lint P01（ERROR 档）按层校验：API 测试查 title/severity/id，单测只查 title。
 
 ## 四、DB 只读断言（若项目接了 DB）
 
@@ -62,26 +71,37 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 ## 五、用例设计（双入口，AC 是验收真相源）
 
-- 按业务场景（非接口动作）组织；正向 / 负向 / 批量 / 边界 四类。
-- **需求侧**（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补；用例名 / Allure 标题写全 AC ID（`<STORY-ID>-AC<n>`），供 `nexusops-rules autotest ac` 核对层级覆盖。
-- **实现侧**（存量补测）：从后端校验链路（校验注解 + 业务异常 + 错误码）反推用例集。
-- **字段校验对账（硬性，两入口共同底线）**：凡 Request DTO 带 jakarta 校验注解的接口，必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态，模板见 [case-design.md](references/case-design.md)「四」）——真相源是后端 DTO 注解，AC 没提也照样扫，禁静默遗漏。
+- 按业务场景（非接口动作）组织，正向 / 负向 / 批量 / 边界 四类。
+- 需求侧（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补。
+- 用例名 / Allure 标题写全 AC ID（`<STORY-ID>-AC<n>`），供 `nexusops-rules autotest ac` 核对层级覆盖。
+- 实现侧（存量补测）：从后端校验链路（校验注解 + 业务异常 + 错误码）反推用例集。
+- 字段校验对账（硬性，两入口共同底线）：带 jakarta 校验注解的接口必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态）。
+- 矩阵模板见 [case-design.md](references/case-design.md) 的字段校验节，真相源是后端 DTO 注解，AC 没提也照样扫。
+- 对账禁静默遗漏，连矩阵都没有 = 字段校验没做。
 - 复用既有 AO/Service/Model，不重复造。
 
 ## 六、接口与 E2E 验证
 
-- 后端在跑才能跑接口测试（按项目部署规则确认）；pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目真实 marker 为准。
-- **测试作用域默认受影响集**：按变更接口/受影响用例/marker 选择（如 `uv run pytest tests/epic_x/feature_y -m "<相关 marker>"`、返工 `--lf`），全量回归只在交付基线/公共契约/影响面不可判时跑并写触发条件；不在每批/每次返工跑全量。
-- **测试工具链（强制 uv + ruff）**：团队统一 **uv + ruff + pytest**，测试命令一律 `uv run pytest ...`。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（`uv init` → `uv add --dev ...` → `uv lock`，配置见 `python:python-quality-gates` 的 `references/pyproject-template.md`）；迁移完成前可临时 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。
+- 后端在跑才能跑接口测试（按项目部署规则确认），pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目真实 marker 为准。
+- 测试作用域默认受影响集，按变更接口/受影响用例/marker 选择。
+- 示例：`uv run pytest tests/epic_x/feature_y -m "<相关 marker>"`，返工用 `--lf`。
+- 全量回归只在交付基线、公共契约、影响面不可判时跑并写触发条件，不在每批/每次返工跑全量。
+- 团队统一 uv + ruff + pytest，测试命令一律 `uv run pytest ...`。
+- 禁新项目用 poetry / pip / black / isort / flake8。
+- 存量项目必须迁移到 uv + ruff（`uv init` → `uv add --dev ...` → `uv lock`）。
+- 迁移配置见 `python:python-quality-gates` 的 `references/pyproject-template.md`。
+- 迁移完成前可临时 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。
 - 跑 pytest 收结果，分类失败：断言失败 / 通信异常 / 后端没起。
-- AC 逐条核对：covered / gaps / redundant；全覆盖不强行造、有缺口不瞒。
+- AC 逐条核对 covered / gaps / redundant，全覆盖不强行造、有缺口不瞒。
 - 校验注解对账复核：带 jakarta 注解的接口都有对账矩阵，每条 covered / n-a / skip 有着落，矩阵与实际用例对得上，无静默遗漏。
 
 ## References（按触发读，不全文预读）
 
-开发 / 审查 / 红线 / 多环境四类入口，顶部「按形态路由」表已指路——进入对应形态时读对应篇即可（dev-workflow.md 开发全流程、case-design.md 按接口类型选读、architecture-review.md 审查清单、规则库四篇红线、environment-config.md 环境配置），此处不重复罗列。路由表未覆盖、按动作触发的两篇：
+「按形态路由」表已覆盖开发 / 审查 / 红线 / 多环境入口；路由表未覆盖、按动作触发的两篇：
 
-- **建断言层时**读 [assets/assert_utils.py](assets/assert_utils.py) —— `ResponseChecker` 硬 `require_*` + 软 `check_*`、点分字段/列表断言；复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
-- **产「注解 → 用例」字段对账矩阵时**读 [field-contract-consistency.md](references/field-contract-consistency.md) —— 前端校验规则 × 后端注解 × DB 约束的对账矩阵、判定处置（前端严 / 后端严 / DB 严 / 缺失）、边界口径（空白/多字节长度/精度/时区/唯一/大小写）与用例生成规则。
-
-只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。
+- 建断言层时读 [assets/assert_utils.py](assets/assert_utils.py)。
+- 模板含硬 `require_*` + 软 `check_*` 与点分字段/列表断言。
+- 复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
+- 产字段对账矩阵时读 [field-contract-consistency.md](references/field-contract-consistency.md)。
+- 该篇覆盖前端规则 × 后端注解 × DB 约束对账、判定处置与边界口径。
+- 只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。

@@ -1,10 +1,10 @@
 # 本地应用验证（服务器编排 + 侦察-行动）
 
-> playwright-ui-autotest SKILL.md 的联调场景 reference：要**起本地服务看真实页面/跑自动化**时用——多服务器生命周期、侦察-行动模式、networkidle 陷阱。素材源自 Apache-2.0 webapp-testing skill 蒸馏。
+> 要起本地服务看真实页面或跑自动化时读：多服务器生命周期、侦察-行动模式、networkidle 陷阱。
 
 ## 一、服务器生命周期（scripts/with_server.py）
 
-本插件自带编排脚本（`<插件根>/scripts/with_server.py`；**插件根解析**：本 reference 位于 `<插件根>/skills/playwright-ui-autotest/references/`，插件根即其**上三级目录**，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`）：起一个或多个服务 → 等端口就绪 → 跑你的命令 → 结束后统一清理。**先 `--help` 再用**（脚本当黑盒调，不读源码——防上下文污染）。
+本插件自带编排脚本 `<插件根>/scripts/with_server.py`。插件根解析：本 reference 位于 `<插件根>/skills/playwright-ui-autotest/references/`，插件根即其上三级目录，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`。脚本起一个或多个服务，等端口就绪，跑你的命令，结束后统一清理。先 `--help` 再用，脚本当黑盒调不读源码（防上下文污染）。
 
 ```bash
 # 单服务：前端 dev server（Windows 无 python3 常名时用 python/py）
@@ -19,8 +19,8 @@ python3 "$PLUGIN_ROOT/scripts/with_server.py" \
 
 要点：
 
-- `--server`/`--port` 成对可重复，顺序对应；每服务默认 30s 就绪超时（`--timeout` 调）。
-- 验证脚本里**只写 Playwright 逻辑**——服务器启停由编排脚本管，脚本结束时自动 terminate。
+- `--server`/`--port` 成对可重复，顺序对应。每服务默认 30s 就绪超时（`--timeout` 调）。
+- 验证脚本里只写 Playwright 逻辑，服务器启停由编排脚本管，脚本结束时自动 terminate。
 - 服务起不来（端口等待超时）先排查命令本身：单独跑 `--server` 的命令看报错，再回到编排。
 
 ## 二、侦察-行动模式（reconnaissance-then-action）
@@ -34,11 +34,11 @@ python3 "$PLUGIN_ROOT/scripts/with_server.py" \
 4. 用确定的选器执行动作
 ```
 
-> 先截图看一眼再动手——盲写的选器十有八九对不上真实 DOM（组件库包装、异步渲染都会改变结构）。
+> 盲写的选器十有八九对不上真实 DOM（组件库包装、异步渲染都会改变结构），先截图看一眼再动手。
 
 ## 三、networkidle 陷阱（动态应用必守）
 
-动态应用（React/Vue SPA）JS 渲染是异步的——**没等 networkidle 就查 DOM，查到的是空壳**：
+动态应用（React/Vue SPA）JS 渲染是异步的，没等 networkidle 就查 DOM，查到的是空壳：
 
 ```python
 page.goto('http://localhost:5173')

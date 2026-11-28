@@ -1,6 +1,6 @@
 # UI 多环境配置（baseURL / 账号池 / 登录态 / 能力门控 / 受保护环境）
 
-> UI 测试的多环境问题集中在四处：地址写死、账号复用、登录态跨环境串用、受保护环境误写数据。本文件给 web 侧的环境模型与安全护栏；配置载体与八段模型总纲见 [environment-config.md](../../pytest-api-autotest/references/environment-config.md)，本文件只写 UI 差异，不重复全量。
+> 配置载体与八段模型总纲见 [environment-config.md](../../pytest-api-autotest/references/environment-config.md)，本文件只写 UI 差异。
 
 ## 一、环境模型（web 段）
 
@@ -16,21 +16,21 @@
 | `web.limits` | `actionTimeout` / `navigationTimeout` | 按环境调，不写死在用例 |
 | `web.protected` | 受保护环境标志 | 只读/禁写 E2E |
 
-- **地址一律环境注入**：`page.goto('/orders')` 相对路径；**禁**在用例/PO/配置默认值里写域名或 IP。
+- 地址一律环境注入：`page.goto('/orders')` 相对路径，禁在用例/PO/配置默认值里写域名或 IP。
 - 环境差异不写 `if env == 'prod'`，用 `capabilities` 门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag）。
 
 ## 二、账号池与登录态
 
-- **账号按角色分**：用例只声明需要什么角色，账号从环境配置取；不在用例里写账号密码。
-- **凭据只放项目私有载体**：项目根 `project.local.yaml`（gitignore）或 `.env.<env>`（gitignore）；文档与仓库一律占位符。
-- **storageState 按环境 + 角色分文件**：`tests/e2e/.auth/<env>/<role>.json`，gitignore；切换环境重新 setup，不跨环境复用（token 域不同，复用会 401 或串数据）。
-- **登录 setup 幂等**：`auth.setup.ts` 每次运行重建登录态；失效检测失败时给出明确错误，不静默降级成匿名。
-- 登录页用例显式 `storageState: undefined` 用 fresh context（SKILL.md §四）。
+- 账号按角色分：用例只声明需要什么角色，账号从环境配置取，不在用例里写账号密码。
+- 凭据只放项目私有载体：项目根 `project.local.yaml`（gitignore）或 `.env.<env>`（gitignore），文档与仓库一律占位符。
+- storageState 按环境 + 角色分文件：`tests/e2e/.auth/<env>/<role>.json`，gitignore，切换环境重新 setup。
+- 不跨环境复用：token 域不同，复用会 401 或串数据。
+- 登录 setup 幂等：`auth.setup.ts` 每次运行重建登录态，失效检测失败时给出明确错误，不静默降级成匿名。
 
 ## 三、受保护环境护栏
 
-- `web.protected: true` 的环境（生产/准生产）：只读冒烟允许，**禁跑写真实业务数据的 E2E**；能力门控 `write_ops` 缺失即 skip。
-- 需要读操作验证时用专用只读账号；禁止用管理员账号跑写流程「跑完再删」——删除失败就是生产脏数据。
+- `web.protected: true` 的环境（生产/准生产）只读冒烟允许，禁跑写真实业务数据的 E2E，能力门控 `write_ops` 缺失即 skip。
+- 读操作验证用专用只读账号，禁用管理员账号跑写流程「跑完再删」，删除失败就是生产脏数据。
 - 视觉回归在受保护环境只跑稳定只读页，且截图产物不落业务数据。
 
 ## 四、报告与产物按环境隔离
@@ -50,17 +50,6 @@ TEST_ENV=staging uv run pytest tests/ -m ui --base-url "$(web.base_url)"
 
 - 命令形态与项目特化以项目真实 Gate 记录为准（未定义按通用形态执行）。
 - 多环境切换只换环境变量/配置文件，不改用例代码。
-
-## 六、反例 / 正例
-
-- ❌ `page.goto('http://10.0.0.12:8080/orders')`。
-  ✅ `page.goto('/orders')` + `baseURL` 环境注入。
-- ❌ 一个固定测试账号跑所有角色用例。
-  ✅ 账号池按角色取，storageState 分角色。
-- ❌ 预发登录态拷到生产环境复用。
-  ✅ 每环境独立 setup，失效即重建。
-- ❌ 生产环境跑「建单→删单」E2E。
-  ✅ 生产只跑只读冒烟；写流程留在预发/开发环境。
 
 ## Checklist
 

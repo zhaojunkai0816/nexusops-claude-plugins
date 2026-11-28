@@ -1,45 +1,28 @@
 # Gherkin 语法支持（pytest-bdd 实现版）
 
-> pytest-bdd 实现的是 Gherkin 官方规范的**子集 + 若干扩展**。写 feature 文件前过一遍这张能力地图，别按 Cucumber 全集想象。蒸馏自 pytest-bdd 源码（gherkin-official 解析器）与官方文档。
+> pytest-bdd 实现的是 Gherkin 官方规范的子集加若干扩展，写 feature 前按这张能力地图对齐，别按 Cucumber 全集想象。
 
 ## 结构元素
 
-- **一文件一 Feature**（硬约束，多 Feature 报错）。
-- **Feature**：标题 + 3 段式描述（作为…我希望…以便…）——团队约定。
-- **Background**：该文件内**所有场景**的公共前置，在每个场景自己的 Given 之前执行。
-  - **只允许 Given 步骤**——When/Then 是动作与验证，放 Background 语义冲突（官方明确禁止）。
-  - 团队落点：`Given 已用超管建立会话登录` 这类每场景都要的前置提进 Background，省得每个 Scenario 重复写。
-- **Scenario / Example 是别名**，功能完全一致（Rule 下常用 `Example:`）。
-- **Rule**：Feature 内的场景分组；**Rule 上的 tag 自动下传给组内所有场景/示例表**（过滤时整组筛）。
+- 一文件一 Feature（硬约束，多 Feature 报错）。
+- Feature 标题加 3 段式描述（作为…我希望…以便…），团队约定。
+- Background 只允许 Given 步骤（When/Then 是动作与验证，放 Background 官方禁止）。
+  - 团队落点：`Given 已用超管建立会话登录` 这类每场景都要的前置提进 Background，免得每个 Scenario 重复写。
+- Scenario 与 Example 是别名，功能一致（Rule 下常用 `Example:`）。
+- Rule 是 Feature 内的场景分组，其 tag 自动下传组内场景与示例表（团队不用，见文末速览）。
 
 ## 步骤关键字
 
-- `Given` / `When` / `Then`：三种类型，step 定义按类型匹配（除非用通用 `@step` 装饰器）。
-- `And` / `But`：继承上一非连接词关键字的类型（`But` 不表达否定语义，只是可读性）。
-- `*`（星号）：同 And/But，跟随前一步类型。步骤本身不分 Given/When/Then 时用来去冗余。
+- `Given`/`When`/`Then` 的 step 定义按类型匹配，`And`/`But`/`*` 跟随前一步类型（`But` 无否定语义）。
 
 ## Scenario Outline（参数化场景）
 
-- 步骤里 `<var>` 模板**只在 Scenario Outline 内解析**（普通 Scenario 里的 `<var>` 是字面文本——历史版本曾都解析，已移除）。
-- 每行 Examples 生成一个参数化用例，测试 id 为各列值拼接。
-- **多 Examples 表**：一个 Outline 可挂多张表（如正向一组、负向一组），**表可打 tag**——按 tag 过滤时只跑对应表：
-  ```gherkin
-  Scenario Outline: 按状态过滤成员
-      Given 已有 <status> 状态的成员
-      Then 查询返回 <count> 条
-      @positive
-      Examples: 有数据
-          | status | count |
-          | 0      | 3     |
-      @negative
-      Examples: 无匹配
-          | status | count |
-          | 9      | 0     |
-  ```
-  `-m positive` 只跑第一张表（tag→mark 机制）。
-- **参数可嵌进 Docstring 和 Datatable**（`<username>` 在表内/文档字符串内同样替换）——复杂配置类场景不用拼字符串。
-- **空单元格默认是 `""`**（空串），要 `None` 得在 step 定义配 converters（见 [step-definitions.md](step-definitions.md)）。
-- **已移除**（6.0 起，别写）：Feature 级 Examples、竖排 Example 表、Outline 与 pytest `parametrize` 组合。
+- `<var>` 模板只在 Scenario Outline 内解析，普通 Scenario 里是字面文本。
+- 每行 Examples 生成一个参数化用例（底层即 pytest parametrize，id 为各列值拼接）。
+- 参数可嵌进 Docstring 与 Datatable，表内/文档字符串内同样替换，复杂配置类场景不用拼字符串。
+- 空单元格默认是 `""`，要 `None` 得在 step 定义配 converters（见 [step-definitions.md](step-definitions.md)）。
+- 多 Examples 表可各自打 tag，按 tag 过滤时只跑对应表（tag→mark 机制）。
+- 已移除（6.0 起，别写）：Feature 级 Examples、竖排 Example 表、Outline 与 pytest `parametrize` 组合。
 
 ## Datatable（步骤数据表）
 
@@ -49,7 +32,6 @@
 Given 以下用户已存在:
     | username | email             |
     | alice    | alice@example.com |
-    | bob      | bob@example.com   |
 ```
 
 ```python
@@ -60,11 +42,11 @@ def _users_exist(datatable, user_service):
         user_service.create(username=row[0], email=row[1])
 ```
 
-- 步骤**没有**挂表却声明 `datatable` 参数 → 执行时报错。
+- 步骤没有挂表却声明 `datatable` 参数 → 执行时报错。
 
 ## Docstring（步骤多行文本）
 
-`"""` 包裹的多行文本，`docstring` 参数得一整条字符串（`\n` 连接，前导缩进剥离）。适合放 JSON/配置原文：
+`"""` 包裹的多行文本，`docstring` 参数得一整条字符串（`\n` 连接，前导缩进剥离），适合放 JSON/配置原文：
 
 ```gherkin
 Then 创建请求的载荷应为:
@@ -77,24 +59,24 @@ Then 创建请求的载荷应为:
 
 ## tag（→ pytest mark）
 
-- 四个层级可打 tag：**Feature / Rule / Scenario / Examples 表**；`@` 自动剥掉，tag 名即 pytest mark 名。
+- Feature/Rule/Scenario/Examples 表四个层级可打 tag，`@` 自动剥掉，tag 名即 pytest mark 名。
 - 过滤即标准 pytest 表达式：`pytest -m "scenario and smoke"`、`-m "not slow"`。
-- **tag 名必须是合法 Python 标识符**（字母/下划线开头），否则 mark 挂不上。
+- tag 名必须是合法 Python 标识符（字母/下划线开头），否则 mark 挂不上。
 - `--strict-markers` 模式下所有 tag 都要在 pytest 配置 `markers` 注册（团队默认注册 `scenario`/`smoke`）。
 - tag→mark 的转换可被 `pytest_bdd_apply_tag` hook 接管（如 `@todo` → skip，见 [hooks-and-reporting.md](hooks-and-reporting.md)）。
 
 ## 多语言（`# language:`）
 
-feature 文件首行 `# language: zh-CN` 后可用中文关键字（假如/当/那么/而且/但是/场景/功能/背景/规则/场景大纲/例子）。团队默认**英文关键字 + 中文步骤文本**；要给非技术读者看全中文剧本时可开。
+feature 首行 `# language: zh-CN` 后可用中文关键字（假如/当/那么/场景/功能/背景等）。团队默认英文关键字加中文步骤文本，给非技术读者看全中文剧本时才开。
 
 ## 注释
 
 `#` 开头行是注释（`# language:` 头是特例）。
 
-- **需求追踪**：场景上方用注释行写规范 ID `# ORDER-003-AC5`（canonical，grep 直接命中）；如需按需求过滤，另加合法 tag `@ORDER_003_AC5`（tag 不能含 `-` / `.`，只能下划线形式）。注释是追溯锚，tag 是过滤手段，两者并存。
+- 需求追踪：场景上方注释行写规范 ID `# ORDER-003-AC5`（canonical，grep 直接命中），按需求过滤另加合法 tag `@ORDER_003_AC5`（tag 不能含 `-`/`.`）。注释是追溯锚，tag 是过滤手段，两者并存。
 
 ## 团队使用边界速览
 
 - 常用：Background、Outline（2~3 组示例）、tag、`And`/`But`。
-- 慎用：多 Examples 表（确有正负分组需求才用）、Datatable/Docstring（步骤参数超过 2 个时的可读性方案——更早考虑拆 step）。
-- 不用：Rule（feature 粒度已够分组，多一层概念增加心智）、`*` 星号（And 足够）、全中文关键字（与团队存量风格不一致）。
+- 慎用：多 Examples 表（确有正负分组需求才用）、Datatable/Docstring（步骤参数超过 2 个时先考虑拆 step）。
+- 不用：Rule（feature 粒度已够分组）、`*` 星号（And 足够）、全中文关键字（与团队存量风格不一致）。

@@ -1,6 +1,6 @@
 # autotest 插件
 
-自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环 + autotest-loop-cli 本地覆盖率 CLI + 质量度量工具族** 六块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
+自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环 + autotest-loop-cli 本地覆盖率 CLI** 五块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
 
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `python:python-quality-gates` 的 pyproject 模板与 legacy-black-migration 为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
 
@@ -66,7 +66,7 @@
 
 ## 2. Playwright UI 自动化一体
 
-`playwright-ui-autotest` + `with_server.py`：`playwright-ui-autotest`（Claude 写/设计 UI 测试场景自动加载；原 ui-test-method）已扩为**场景设计 → 用例落码 → 工程化**一体：
+`playwright-ui-autotest` + `with_server.py`：`playwright-ui-autotest`（Claude 写/设计 UI 测试场景自动加载）已扩为**场景设计 → 用例落码 → 工程化**一体：
 
 - **场景设计**（`references/ui-case-design.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
 - **字段契约三方一致性**（`references/field-contract-consistency.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失，UI 负向与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
@@ -196,17 +196,3 @@ plugins/autotest/
 - TDD 流程纪律归 `tdd:tdd-method`
 - 前端性能量化验证归 `web:web-performance-testing`
 - 自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:project-scaffold`
-
-## 整合来源
-
-本插件由三个插件整合而来（2026-10）：
-
-| 原插件 / skill | 版本 | 现命名空间 |
-| --- | --- | --- |
-| pytest 插件全部（5 skills + lint hook） | 1.2.0 | `autotest:pytest-api-autotest`（api-test-method + pytest-api-dev + ao-architecture-reviewer 三合一）/ `autotest:pytest-bdd` / `autotest:pytest-unit-test` |
-| playwright 插件全部（ui-test-method + with_server.py） | 1.0.1 | `autotest:playwright-ui-autotest` |
-| jacoco 插件的 jacoco-autotest-loop（连 bin/lib/mod 组件） | — | `autotest:autotest-loop`（驾驶舱 `/jacoco-loop` 随迁） |
-| jacoco 插件的 jacoco-cli | — | `autotest:autotest-loop-cli` |
-| 命令名 nexusops-jacoco | — | `nexusops-autotest-loop-cli` |
-
-jacoco 插件瘦身为纯采集专项继续存在（`/plugin install jacoco@nexusops-plugins`）。

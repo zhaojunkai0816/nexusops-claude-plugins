@@ -14,5 +14,5 @@ YYYY-MM-DD-<label>-diff.json   # 有 before/after 时
 
 ## 约定
 
-- `*.json` 默认 gitignore（体积/噪音）；需要团队共享某轮时可强制 `git add -f`。
-- 闭环仍以 `coverage.db` 为准；本目录只是快照。
+- `*.json` 默认 gitignore（体积/噪音）。需要团队共享某轮时可强制 `git add -f`。
+- 闭环仍以 `coverage.db` 为准，本目录只是快照。
