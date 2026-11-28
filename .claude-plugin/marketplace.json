@@ -116,7 +116,7 @@
       "name": "code-quality",
       "source": "./plugins/code-quality",
       "description": "代码质量度量硬门：CRAP 风险分 / 变异测试 / 结构重复检测（crapper/mutator/dryer 外置 CLI，三库必需）+ `.metrics/` 快照与 metrics gate 调用；diff 审查方法归 code-review，补测闭环归 autotest",
-      "version": "1.0.1"
+      "version": "1.0.3"
     },
     {
       "name": "webapp-testing",
@@ -381,7 +381,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵 + 文件预算守卫 + 上下文水位与自交接（认领、租约、血缘与执行台账；/guardian:handoff 手动生成交接与续做提示词）+ hook 观测日志 + /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.6.2"
+      "version": "1.6.4"
     },
     {
       "name": "multica",

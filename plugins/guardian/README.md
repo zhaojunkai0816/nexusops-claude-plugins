@@ -11,7 +11,7 @@
 | `PostToolUseFailure` | `Bash` | failure | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
 | `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留） |
 | `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
-| `Stop` | — | context | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门——无 active 交接每轮拦到写完为止（`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`） |
+| `Stop` | — | context | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`） |
 | `PreCompact` | — | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代 |
 | `SessionEnd` | — | end | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算） |
 
@@ -19,7 +19,7 @@
 
 ### 失败循环哨兵（WARN 档）
 
-失败签名 = `mask(命令) + mask(错误文本)` 双掩码键——hex/主机端口/引号串/路径/数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
+失败签名 = `mask(命令) + mask(错误文本)` 双掩码键：hex、主机端口、引号串、路径、数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
 
 ### 首因提示（首次，WARN）
 
@@ -27,7 +27,7 @@
 
 ### 文件预算守卫（ERROR 档，默认 deny）
 
-只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数——多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`.claude/handoff/` 与 `handoff*.md`（大小写不敏感；临时文件与交接文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
+只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数，多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`.claude/handoff/` 与 `handoff*.md`（大小写不敏感；临时文件与交接文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
 
 ### 会话文件改动记录
 
@@ -47,7 +47,7 @@
 
 `Stop` 把最近一次用户指令、改动记录（≤50 条）写入 `state/catchup.json`；下一次 `SessionStart`（非 `clear`）注入 ≤6 行摘要：最后指令、改动文件、当前未提交条目数。24h 过期，`compact` 与 `clear` 不注入。
 
-摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](../references/handoff-template.md)。
+摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](references/handoff-template.md)。
 
 ### 会话自交接（handoff）
 
@@ -57,19 +57,22 @@
 
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
-1. **水位注入**（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。注入步骤默认要求写完交接后执行 `spawn` 拉起后继（`HANDOFF_AUTOSPAWN=0` 时只给路径）。
-2. **落盘观测**（PreToolUse，`handoff-write`）：交接文件写入时豁免预算并留痕。
-3. **认领与接手指路**（SessionStart）：首个会话认领交接并注入路径与摘要（`handoff-resume`）；交接已被存活会话认领时降级为一行提示（`handoff-claimed-elsewhere`）；认领过期由新会话接管（`handoff-claim-takeover`）。
-4. **压缩兜底**（PreCompact，`block`）：官方空闲压缩/自动压缩触发但无交接 → 拦一次先写交接（同窗口只拦一代，压缩完成后解锁）。
-5. **校验与拉起**（`scripts/handoff.sh`）：validate/spawn/release 写 `.claude/logs/handoff/<delivery>/events.jsonl`；spawn 用新会话 id 预认领，被存活认领时拒绝重复拉起。
+1. 水位注入（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。
+2. 落盘观测（PreToolUse，`handoff-write`）：交接文件写入时豁免预算并留痕。
+3. 认领与接手指路（SessionStart）：
+   - 首个会话认领交接并注入路径与摘要（`handoff-resume`）
+   - 交接已被存活会话认领时降级为一行提示（`handoff-claimed-elsewhere`）
+   - 认领过期由新会话接管（`handoff-claim-takeover`）
+4. 压缩兜底（PreCompact，`block`）：官方空闲压缩/自动压缩触发但无交接 → 拦一次先写交接（同窗口只拦一代，压缩完成后解锁）。
+5. 校验与拉起（`scripts/handoff.sh`）：validate/spawn/release 写 `.claude/logs/handoff/<delivery>/events.jsonl`；spawn 用新会话 id 预认领，被存活认领时拒绝重复拉起。
 
-配置经 `HANDOFF_*` 键（见配置表）；自动拉起默认开启——水位注入会要求会话写完交接并执行 `spawn`；项目设 `HANDOFF_AUTOSPAWN: 0` 可退回「只写交接、路径告诉用户」。
+配置经 `HANDOFF_*` 键（见配置表）。自动拉起默认开启：水位注入会要求会话写完交接并执行 `spawn`；项目设 `HANDOFF_AUTOSPAWN: 0` 可退回「只写交接、路径告诉用户」。
 
-**认领（消费确认）**：`.claude/handoff/.claims/<交接文件名>.json` 记录谁接手、由谁拉起（`by` / `source` / `parent`），`HANDOFF_CLAIM_TTL`（分钟，默认 1440）过期后可被接管；`handoff.sh release <file>` 手动释放。认领解决「自动拉起 + 人工会话重复认领同一交接」与双后继问题；交接文件里的 `to` 只是人读备注，不再作为唯一事实。
+认领（消费确认）：`.claude/handoff/.claims/<交接文件名>.json` 记录谁接手、由谁拉起（`by` / `source` / `parent`），`HANDOFF_CLAIM_TTL`（分钟，默认 1440）过期后可被接管；`handoff.sh release <file>` 手动释放。认领解决「自动拉起 + 人工会话重复认领同一交接」与双后继问题；交接文件里的 `to` 只是人读备注。
 
-**血缘追溯**：`handoff.sh lineage` 按代际输出「原会话 → 交接文件 → 接手会话」链；spawn 审计（`events.jsonl`）记录 `parent` / `child` / `handoff` / `generation`，认领侧车记 `parent`，后继会话的 SessionStart 日志记 `handoffFrom` / `parentSession` —— 三处可互相印证谁拉起了谁。
+血缘追溯：`handoff.sh lineage` 按代际输出「原会话 → 交接文件 → 接手会话」链；spawn 审计（`events.jsonl`）记录 `parent` / `child` / `handoff` / `generation`，认领侧车记 `parent`，后继会话的 SessionStart 日志记 `handoffFrom` / `parentSession`，三处可互相印证谁拉起了谁。
 
-定位上，guardian 只做传感器 + 注入——发现中断、认领交接、把接手指路交给新会话；诊断与执行由接手会话读交接、git 与日志后自己判断，方向不明或要人拍板就标 `status: blocked` 停手。不在 hook 里跑诊断子进程或合并管线，合并走项目正常提交与 Gate。
+定位上，guardian 只做传感器 + 注入：发现中断、认领交接、把接手指路交给新会话；诊断与执行由接手会话读交接、git 与日志后自己判断，方向不明或要人拍板就标 `status: blocked` 停手。不在 hook 里跑诊断子进程或合并管线，合并走项目正常提交与 Gate。
 
 ### 工作空间租约（并发写保护）
 
@@ -82,18 +85,27 @@
 
 ### 上下文水位（Stop）
 
-- **取数**：读 `transcript_path` 尾部（≤512KB）最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
-- **窗口分母**（从高到低）：`GUARDIAN_CONTEXT_WINDOW` → `CLAUDE_CODE_MAX_CONTEXT_TOKENS` → `GUARDIAN_MODEL_WINDOWS` 项目映射 → 内置窗口表（`deepseek-v4.1-flash`、`glm-5.3` / `glm-5.3-flash` / `glm-5.4` → 1M）→ 模型名 `[1m]` → 代理别名（`ANTHROPIC_*_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL`）里的 `[1M]` → 1M（默认）。
-- **窗口校准**：再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小——水位相对「实际会被压缩的点」而非名义满窗口；`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义暂未叠加，调过该值的项目以 `/context` 实测为准。
-- **网关别名**：transcript 的 `message.model` 被网关改写成上游别名时，靠内置表、项目映射或别名环境变量兜底；水位日志落 `model` / `windowSource` 便于对账。
-- **提醒**：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入水位提醒。
-- **硬门**：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」；放行条件：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。防死循环最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
-- **协议**：Claude Code 走 `hookSpecificOutput.additionalContext`，ZCode 走 `decision: block` + `reason`。
-- **定位**：官方自动压缩被禁用（`DISABLE_AUTO_COMPACT`）时，本机制是上下文的唯一护栏。
+- 取数：读 `transcript_path` 尾部（≤512KB）最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
+- 窗口分母（从高到低）：
+  1. `GUARDIAN_CONTEXT_WINDOW`
+  2. `CLAUDE_CODE_MAX_CONTEXT_TOKENS`
+  3. `GUARDIAN_MODEL_WINDOWS` 项目映射
+  4. 内置窗口表（`deepseek-v4.1-flash`、`glm-5.3` / `glm-5.3-flash` / `glm-5.4` → 1M）
+  5. 模型名 `[1m]`
+  6. 代理别名（`ANTHROPIC_*_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL`）里的 `[1M]`
+  7. 兜底 1M（默认）
+- 窗口校准：再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小，水位相对「实际会被压缩的点」而非名义满窗口；`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义未叠加，调过该值的项目以 `/context` 实测为准。
+- 网关别名：transcript 的 `message.model` 被网关改写成上游别名时，靠内置表、项目映射或别名环境变量兜底；水位日志落 `model` / `windowSource` 便于对账。
+- 提醒：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入水位提醒。
+- 硬门：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」。
+- 硬门放行：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。
+- 防死循环：最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
+- 协议：Claude Code 走 `hookSpecificOutput.additionalContext`，ZCode 走 `decision: block` + `reason`。
+- 定位：官方自动压缩被禁用（`DISABLE_AUTO_COMPACT`）时，本机制是上下文的唯一护栏。
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
-- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容、不再写。
+- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容。
   - guardian `context-meter` 事件另带 `model` / `window` / `windowSource`（窗口分母来源对账）。
   - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/handoff-hold/handoff-write/handoff-resume/handoff-claimed-elsewhere/handoff-claim-takeover/block/no-usage/lease-acquire/lease-renew/lease-takeover/lease-conflict`。
 - `errors.jsonl`：fail-open 吞掉的引擎异常留痕（带 sid；hook 对 Claude 静默，这里可查）。

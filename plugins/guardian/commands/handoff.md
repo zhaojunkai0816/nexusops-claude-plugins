@@ -12,7 +12,7 @@ allowed-tools: Bash, Read, Edit
 
 ## 1. 定 slug
 
-参数为空时，用一句话概括本会话在做的事；转成大写字母小写、空格转连字符的短 slug（如 `fix-login-timeout`）。
+参数为空时，用一句话概括本会话在做的事；转成全小写、空格转连字符的短 slug（如 `fix-login-timeout`）。
 
 ## 2. 生成骨架
 

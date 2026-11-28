@@ -24,7 +24,11 @@
 
 - **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本 + `CHANGELOG.md` 同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交/生成 CHANGELOG 并 amend）；收录插件不手工发版；`CHANGELOG.md` 不手写。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - **原生 AI 署名放行**（工具自加的 `Co-Authored-By` 等是跨工具溯源显示层，裁定见 ADR-20261121）；规则只提醒疑似编造人类身份（`signature-unknown-identity`），**禁**模型编造人名署名。
-- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；**CLI 缺失直接拦提交并给装机指引，不放行**。
+- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：
+  - pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）。
+  - `commit-scope-guard.py` 跨会话提交污染拦截：暂存文件最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行，显式连带 `NEXUSOPS_ALLOW_CROSS_SESSION=1`（裁定见 [`adr-20261128-commit-scope-guard.md`](../../docs/decisions/adr-20261128-commit-scope-guard.md)）。
+  - `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）。
+  - CLI 缺失直接拦提交并给装机指引，不放行。
 - commit-msg 跑署名校验 + 注入 `Provenance-Session` 溯源键；post-commit 追加溯源台账 `.claude/logs/provenance/commits.jsonl`（溯源失败静默，政策见 ADR-20261121）；提交前 `nexusops-rules commit` 扫凭据残留为手动兜底（hooks 已自动跑）。
 - 自研脚本纪律：语言选型与跨平台硬约束见 [`script-conventions.md`](script-conventions.md)；`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
 

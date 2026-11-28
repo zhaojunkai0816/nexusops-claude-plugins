@@ -1,5 +1,5 @@
 ---
-description: "guardian 守卫看板——失败循环提醒记录、文件预算占用、hook 观测日志规模与异常留痕汇总。"
+description: "guardian 守卫看板：失败循环提醒记录、文件预算占用、hook 观测日志规模与异常留痕汇总。"
 argument-hint: "无参数（说「重置」可清状态）"
 allowed-tools: Bash, Read
 ---
@@ -25,4 +25,4 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/status.mjs"
 
 用户可见文本不出现内部代号（W/B 档、规则 ID、脚本名、环境变量）；需要指代时换成结果语言。
 
-日志目录：`<项目根>/.claude/logs/hook/`（hooks.jsonl 运行流水 / errors.jsonl 异常留痕 / state/ 会话状态，均 gitignore）。
+日志目录：`<项目根>/.claude/logs/hook/`（sessions/<会话>/<插件>-<钩子>.jsonl 运行流水 / errors.jsonl 异常留痕 / state/ 会话状态，均 gitignore）。

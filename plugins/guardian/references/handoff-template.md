@@ -1,6 +1,6 @@
 # 任务中断与自交接模板（HANDOFF）
 
-> 触发判定（命中才读）：任务被中断、门控/失败循环反复不过、同向重试无进展、需换会话续做、guardian 上下文水位提醒或硬门触发后决定收手。光停不交接等于把问题原样丢给下一个人——交接的价值在「下一个会话不用再花预算验证已经失败过的方向」。
+> 触发判定（命中才读）：任务被中断、门控/失败循环反复不过、同向重试无进展、需换会话续做、guardian 上下文水位提醒或硬门触发后决定收手。
 
 ## 一、落点与命名
 
@@ -29,7 +29,7 @@ unit: <单元 id | none>     # 可选：同上
 - 只有 `status: active` 可拉起；`blocked` 等用户拍板、`done` 不再续做。
 - `commit` 必须能在当前仓库解析（`git cat-file -e`）；工作树有未提交改动而 `dirty` 未声明 `true` → 校验失败。
 - 后继会话接手后更新同一文件 `status`（完成/受阻），或写下一代交接。
-- `to` 是人读的备注，不再作为唯一事实：认领状态由同目录 `.claims/<交接文件名>.json` 侧车记录（SessionStart 注入时认领，`spawn` 预认领；TTL 过期可接管，手动接管用 `handoff.sh release <file>`）。
+- `to` 只作人读备注：认领状态由同目录 `.claims/<交接文件名>.json` 侧车记录（SessionStart 注入时认领，`spawn` 预认领；TTL 过期可接管，手动接管用 `handoff.sh release <file>`）。
 
 ## 三、模板（正文固定三节，其余按需）
 
@@ -69,23 +69,25 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 手动生成交接用 `/guardian:handoff`（`new → 补全正文 → validate → prompt`，用户明确要求时才 `spawn`）。
 
 - `spawn` 以 `claude -p` 短 prompt 只指向交接文件；清理 `CLAUDE_CODE_CHILD_SESSION`、设 `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`，detached 执行，输出落 `.claude/logs/handoff/<delivery>/sessions/<uuid>.jsonl`。
-- **认领**：首个 SessionStart 认领交接；`spawn` 用新会话 id 预认领并记 `parent`（拉起方）与 `child`；被存活会话持有期间不重复拉起（`--force` 显式接管）。认领侧车在 `.claude/handoff/.claims/`，过期时间由 `HANDOFF_CLAIM_TTL`（分钟，默认 1440）控制。
-- **血缘**：`lineage` 子命令与 `/guardian:status` 输出「原会话 → 交接 → 接手会话」链；spawn 审计、认领侧车与后继 SessionStart 日志三处都带父/子会话 id，可互相追溯。
-- 审计：validate / spawn / release / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`；`status` 与 exit code 是脚本的唯一结论出口（0 成功 / 2 校验不过或被止损拦截 / 1 意外异常）。
+- 认领：首个 SessionStart 认领交接；`spawn` 用新会话 id 预认领并记 `parent`（拉起方）与 `child`；被存活会话持有期间不重复拉起（`--force` 显式接管）。
+- 认领侧车：`.claude/handoff/.claims/` 记录认领状态，过期时间由 `HANDOFF_CLAIM_TTL`（分钟，默认 1440）控制。
+- 血缘：`lineage` 子命令与 `/guardian:status` 输出「原会话 → 交接 → 接手会话」链。spawn 审计、认领侧车与后继 SessionStart 日志三处都带父/子会话 id，可互相追溯。
+- 审计：validate / spawn / release / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`。
+- 结论出口：`status` 输出与 exit code 为唯一出口（0 成功 / 2 校验不过或被止损拦截 / 1 意外异常）。
 - 配置键（`HANDOFF_AUTOSPAWN` / `HANDOFF_MAX_GENERATIONS` / `HANDOFF_MAX_BUDGET_USD` / `HANDOFF_PERMISSION_MODE` / `HANDOFF_CLAUDE_BIN` / `HANDOFF_CLAIM_TTL`）见 [guardian README](../README.md) 配置表。
 
 ### 长耗时执行（可选）
 
-跑过长耗时命令或后台任务时，在 `Executions` 记一行实际状态与产物路径（命令、running/done/unknown、产物）。接手时先看产物是否已存在，再决定是等、直接消费还是重跑——不确认状态就一律重跑等于浪费。
+跑过长耗时命令或后台任务时，在 `Executions` 记一行实际状态与产物路径（命令、running/done/unknown、产物）。接手时先看产物是否已存在，再决定是等、直接消费还是重跑；不确认状态就一律重跑等于浪费。
 
 ## 五、子代理的两种接手形态
 
-子代理不能跨主会话进程存活——spawn 拉起的后继是新进程，原子代理必死；compact 接手是同一会话，子代理还活着。Agents 节按形态写清处置：
+子代理不能跨主会话进程存活：spawn 拉起的后继是新进程，原子代理必死；compact 接手是同一会话，子代理还活着。Agents 节按形态写清处置：
 
-- **compact 接手（同会话）**：子代理仍在跑/已完成，句柄经 `/tasks` 或名字找回，SendMessage 续跑即可——记「名字 + 干到哪」，不必落盘重派。
-- **spawn 后继（跨进程）**：原子代理必死——其产物**必须先落盘**（agent 返回内容由主会话写文件），记「名字 + 产物路径」，后继主会话读产物重派新子代理，不指望原句柄。
+- compact 接手（同会话）：子代理仍在跑/已完成，句柄经 `/tasks` 或名字找回，SendMessage 续跑即可；记「名字 + 干到哪」，不必落盘重派。
+- spawn 后继（跨进程）：原子代理必死，其产物必须先落盘（agent 返回内容由主会话写文件）；记「名字 + 产物路径」，后继主会话读产物重派新子代理，不指望原句柄。
 
-主会话退出前先收割全部后台子代理产出落盘，再写交接——这是 Agents 节的第一条纪律。
+主会话退出前先收割全部后台子代理产出落盘，再写交接；这是 Agents 节的第一条纪律。
 
 ## 六、止损
 
@@ -97,11 +99,11 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 
 ## 七、写法纪律
 
-1. **User ask 保留原话**：用户原始需求与关键约束逐字或近逐字段保留（尤其「腿脚不好」这类口语约束），不改写成自己的总结；约束丢失比事实丢失更致命。
-2. **What is ruled out 必填**：每个被证伪的方向一行（假设 → 排除证据），哪怕只排除了一条也比空着强。
-3. **Next move 必须可执行**：给出具体文件/命令/参数，接手者第一步就能动手。
-4. **Do not 防复读**：刚失败 N 次的同一动作写进这里，附失败次数。
-5. **Agents 不留悬空句柄**：每个子代理一行（名字 / 状态 / 产物路径 / 下一步谁接）；跨进程接手形态的产物没落盘就等于没做。
-6. **Executions 记状态不记愿望**：长耗时工具/后台任务写实际状态与产物路径，`done` 必须有可读产物；无法确认写 `unknown` 并注核实方式。
+1. User ask 保留原话：用户原始需求与关键约束逐字或近逐字段保留（尤其「腿脚不好」这类口语约束），不改写成自己的总结；约束丢失比事实丢失更致命。
+2. What is ruled out 必填：每个被证伪的方向一行（假设 → 排除证据），哪怕只排除了一条也比空着强。
+3. Next move 必须可执行：给出具体文件/命令/参数，接手者第一步就能动手。
+4. Do not 防复读：刚失败 N 次的同一动作写进这里，附失败次数。
+5. Agents 不留悬空句柄：每个子代理一行（名字 / 状态 / 产物路径 / 下一步谁接）；跨进程接手形态的产物没落盘就等于没做。
+6. Executions 记状态不记愿望：长耗时工具/后台任务写实际状态与产物路径，`done` 必须有可读产物；无法确认写 `unknown` 并注核实方式。
 7. 交接写完再结束/换会话；默认自动拉起后继（写完交接后执行 `spawn`），项目设 `HANDOFF_AUTOSPAWN=0` 时把交接路径告诉用户手动续接。
-8. **接手先判方向**：先读 `What is ruled out` / `Do not`，再按 `What is true` / `Where it broke` 核对原方向是否还成立；证据不足、需要用户拍板或原假设不成立 → 把交接标 `status: blocked` 停手，不猜着改。方向成立再动手，验证过的方向不重跑。
+8. 接手先判方向：先读 `What is ruled out` / `Do not`，再按 `What is true` / `Where it broke` 核对原方向是否还成立；证据不足、需要用户拍板或原假设不成立 → 标 `status: blocked` 停手，不猜着改。方向成立再动手，验证过的方向不重跑。
