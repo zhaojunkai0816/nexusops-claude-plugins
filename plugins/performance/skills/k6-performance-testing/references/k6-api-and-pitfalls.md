@@ -1,7 +1,7 @@
 # k6 API、配置与常见陷阱
 
 > 本文件是 k6 使用细节参考：executor 参数、options 优先级、HTTP 参数、指标与阈值、生命周期语义、调试与陷阱。
-> 场景模式见 [scenario-patterns.md](scenario-patterns.md)；通用性能方法论见 `performance:performance-testing`。
+> 场景模式见 [scenario-patterns.md](scenario-patterns.md)。通用性能方法论见 `performance:performance-testing`。
 
 ## 一、options 与优先级
 
@@ -13,9 +13,12 @@
 
 要点：
 
-- 场景参数用 `__ENV` 时，注意它只在脚本运行时可用；`options` 里可以用 `__ENV` 读环境变量。
-- `duration` 与 `stages` 不能同时设；executor 的 `duration` 与 `maxDuration` 语义不同（前者是场景结束，后者是硬上限）。
-- `discardResponseBodies: true` 是全局选项，能显著降内存；需要断言 body 的场景单独覆盖。
+- 场景参数用 `__ENV` 时，注意它只在脚本运行时可用。
+  - `options` 里可以用 `__ENV` 读环境变量。
+- `duration` 与 `stages` 不能同时设。
+- executor 的 `duration` 与 `maxDuration` 语义不同（前者是场景结束，后者是硬上限）。
+- `discardResponseBodies: true` 是全局选项，能显著降内存。
+  - 需要断言 body 的场景单独覆盖。
 
 ## 二、executor 参数细节
 
@@ -38,10 +41,12 @@
 
 关键参数：
 
-- `preAllocatedVUs`：预分配的 VU，运行前就建好；太低会把「工具跟不上」误判成服务瓶颈。
-- `maxVUs`：运行时最多扩到多少；扩容有开销，别设得和 `preAllocatedVUs` 差太多。
-- `gracefulStop`：场景到点后给在途迭代的收尾时间（默认 30s）；太短会丢结果，太长拖住后续场景。
-- `startTime`：多场景错开启动；`exec`：指定该场景调用的导出函数。
+- `preAllocatedVUs`：预分配的 VU，运行前就建好，太低会把「工具跟不上」误判成服务瓶颈。
+- `maxVUs`：运行时最多扩到多少，扩容有开销，别设得和 `preAllocatedVUs` 差太多。
+- `gracefulStop`：场景到点后给在途迭代的收尾时间（默认 30s）。
+  - 太短会丢结果，太长拖住后续场景。
+- `startTime`：多场景错开启动。
+- `exec`：指定该场景调用的导出函数。
 
 ## 三、HTTP 参数
 
@@ -59,8 +64,8 @@
 
 其他 API：
 
-- `http.batch([...])`：一次发多个请求（并发）；每个子请求单独 tags。
-- `http.file(data, filename, contentType)`：上传文件；`data` 必须是 init 阶段 `open(..., 'b')` 的二进制。
+- `http.batch([...])`：一次发多个请求（并发），每个子请求单独 tags。
+- `http.file(data, filename, contentType)`：上传文件，`data` 必须是 init 阶段 `open(..., 'b')` 的二进制。
 - `http.asyncRequest`：低层异步，通常用不到，优先 `batch`。
 - `http.url` 模板标签：`http.url\`${base}/api/users/${id}\`` 可把 ID 从 tag 里剥离，比手写 `tags.name` 更彻底。
 
@@ -105,17 +110,27 @@ thresholds: {
 }
 ```
 
-- 阈值按指标名（可带 `{tag:value}`）匹配；tag 写错时阈值静默不生效——用 `k6 inspect` 或报告核对。
-- `abortOnFail` 立即失败并终止；`delayAbortEval` 先跑一段时间再判，避免爬坡初期误杀。
-- 阈值失败退出码 `99`；脚本异常/环境错误是其他非 0 码，CI 要区分。
+- 阈值按指标名（可带 `{tag:value}`）匹配。tag 写错时阈值静默不生效，用 `k6 inspect` 或报告核对。
+- `abortOnFail` 立即失败并终止。
+- `delayAbortEval` 先跑一段时间再判，避免爬坡初期误杀。
+- 阈值失败退出码 `99`，脚本异常/环境错误是其他非 0 码，CI 要区分。
 
 ## 五、生命周期精确语义
 
-- **init**：模块顶层代码，每个 VU 各执行一次；`open()` 只能在这里调用；不要在这里发请求。
-- **setup()**：整个测试运行**一次**；返回值会被 JSON 序列化后分发给每个 VU；适合登录、探活、取 ID 列表。
-- **default()**：每次迭代执行；`open()` 不可用；模块级变量在该 VU 内跨迭代持久。
-- **teardown()**：整个测试**一次**；适合清理、汇总；拿不到各 VU 的局部状态。
-- **handleSummary(data)**：运行结束时执行一次，返回值是 `{ 文件名: 内容 }`；可产自定义 JSON/HTML。
+- init：模块顶层代码，每个 VU 各执行一次。
+  - `open()` 只能在这里调用。
+  - 不要在这里发请求。
+- setup()：整个测试运行一次。
+  - 返回值会被 JSON 序列化后分发给每个 VU。
+  - 适合登录、探活、取 ID 列表。
+- default()：每次迭代执行。
+  - `open()` 不可用。
+  - 模块级变量在该 VU 内跨迭代持久。
+- teardown()：整个测试一次。
+  - 适合清理、汇总。
+  - 拿不到各 VU 的局部状态。
+- handleSummary(data)：运行结束时执行一次，返回值是 `{ 文件名: 内容 }`。
+  - 可产自定义 JSON/HTML。
 
 状态建议：
 
@@ -125,11 +140,12 @@ thresholds: {
 
 ## 六、数据与模块
 
-- `open(path)`：只读文件，路径相对**调用它的脚本文件**；文本默认返回字符串，`'b'` 返回二进制。
-- `SharedArray(name, fn)`：fn 只在 init 执行；数据全 VU 共享，省内存。
-- 远程模块：`import x from 'https://...'`；离线环境必须 vendored，否则 CI 不稳定。
-- 环境变量：`__ENV.KEY`；CI 里用平台变量/密钥注入，不写进脚本。
-- 每个 VU 有独立 cookie jar 与 HTTP 连接池；需要共享会话就显式传 token。
+- `open(path)`：只读文件，路径相对调用它的脚本文件。
+  - 文本默认返回字符串，`'b'` 返回二进制。
+- `SharedArray(name, fn)`：fn 只在 init 执行，数据全 VU 共享，省内存。
+- 远程模块：`import x from 'https://...'`，离线环境必须 vendored，否则 CI 不稳定。
+- 环境变量：`__ENV.KEY`，CI 里用平台变量/密钥注入，不写进脚本。
+- 每个 VU 有独立 cookie jar 与 HTTP 连接池，需要共享会话就显式传 token。
 
 ## 七、调试
 
@@ -140,7 +156,7 @@ k6 run --vus 1 --iterations 1 scenarios/<scene>.js   # 单次最小化复现
 ```
 
 - 脚本报错先确认是 init 阶段还是 VU 阶段：init 错误一次就红，VU 错误会累加 `http_req_failed`/异常计数。
-- `console.log` 在 init 阶段打印一次/VU，在 default 里每迭代打印——大量输出会拖慢压测，正式跑前删掉。
+- `console.log` 在 init 阶段打印一次/VU，在 default 里每迭代打印。大量输出会拖慢压测，正式跑前删掉。
 
 ## 八、常见陷阱与修法
 
@@ -161,6 +177,6 @@ k6 run --vus 1 --iterations 1 scenarios/<scene>.js   # 单次最小化复现
 ## 九、CI 产物与判定
 
 - 产物：`--summary-export=<file>.json`（基线/对比用）、`--out json=<file>`（逐请求明细，体积大）、`--out csv=<file>`（表格分析）。
-- 判定：靠**退出码**（0/99/其他），不要解析控制台文本。
-- 基线对比：`scripts/compare_baseline.py`（见 SKILL.md 第八节），退化超阈值退出 1。
-- 工件保留：结果文件传 CI artifact，保留期按团队规范；基线 JSON 进 git。
+- 判定：靠退出码（0/99/其他），不要解析控制台文本。
+- 基线对比：`scripts/compare_baseline.py`，用法见 SKILL.md「基线对比（退化门）」节，退化超阈值退出 1。
+- 工件保留：结果文件传 CI artifact，保留期按团队规范，基线 JSON 进 git。
