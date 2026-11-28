@@ -113,6 +113,7 @@ nexusops-plugins/
 - **收尾**：工作树分支提交后确认干净（有残留停下清点，不 `--force`）→ 本会话用 EnterWorktree 建的，调 `ExitWorktree`（未合并先 `keep`，已合并且干净才 `remove`——`remove` 会连分支一起删）；手工 worktree 用 `git worktree remove <路径>` 保留分支。
   - 能立即合回就 `git merge --no-ff wt/<slug>`；被挡或稍后合 → 在 `.claude/todo/<日期>-merge-pending.md` 记一行（分支 / 目标分支 / 合并命令 / 日期），合并后删行并 `git branch -d wt/<slug>`。
   - 开工先扫 `.claude/todo/*-merge-pending.md` 与 `git branch --list 'wt/*'`；冲突停下报告，不擅自 stash、不覆盖未提交改动。
+- **提交点兜底**：忘隔离也不至于污染入库——pre-commit 的跨会话污染拦截会把「其他会话改过、当前会话提交」的暂存文件拦下（细则与放行条件见 [`.claude/rules/plugin-development.md`](.claude/rules/plugin-development.md) 提交规范）。
 
 ## 发版与提交
 

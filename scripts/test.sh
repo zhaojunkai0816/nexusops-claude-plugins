@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test.sh —— 本仓测试总入口：Node hook/mod 测试 + 自研插件 Python 脚本测试。
 #
-# 为什么有它：npm test 只跑 Node 测试，ainmm / project / knowledge 的 Python 脚本测试没有聚合入口，
+# 为什么有它：npm test 只跑 Node 测试，仓库脚本与 ainmm / project / knowledge 的 Python 脚本测试没有聚合入口，
 # 长期无人跑就会腐烂。收录插件（有 upstream.json）自带测试不纳入本仓门禁。
 #
 # 用法:
@@ -22,7 +22,7 @@ usage() {
 用法: bash scripts/test.sh [--node | --python] [-- <node 参数>]
 
   --node      只跑 Node 测试（plugins/*/hooks/tests、plugins/*/tests）
-  --python    只跑自研插件 Python 脚本测试（ainmm / project / knowledge）
+  --python    只跑 Python 脚本测试（仓库 scripts/tests + ainmm / project / knowledge 插件）
   -- <参数>   透传给 node --test（如 plugins/ainmm/tests/lifeguard.test.ts）
 
 默认全量。退出码: 0 全绿；1 任一失败；2 用法错误。
@@ -92,6 +92,7 @@ run_python() {
     fail=1
     return
   }
+  run "$py" -m unittest discover -s scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/ainmm/scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/project/scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/knowledge/scripts/tests -p 'test_*.py'
