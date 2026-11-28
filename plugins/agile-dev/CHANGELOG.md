@@ -2,6 +2,16 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 3.3.0 - 2026-11-28
+
+### 新增
+
+- mod 交付指挥台 V0——/agile-panel 观察台
+
+### 变更
+
+- 全仓 md 语法层修复，self-lint 接入 md-format 门禁第四步（第三方快照隔离）
+
 ## 3.2.1 - 2026-11-28
 
 ### 修复

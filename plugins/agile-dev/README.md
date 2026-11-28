@@ -107,6 +107,22 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 - **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
+## 交付指挥台（mod）
+
+进程内 mod（与上面的 settings hook 共存于同一 `hooks.json`）：`.claude/delivery/` 下有交付卡或本会话有编排活动时，输入框上方常驻一行状态摘要与 [面板] 按钮；`/agile-panel` 开合侧栏面板，跨会话开过自动恢复（不抢焦点）。
+
+面板内容（全部读自状态文件与会话事件，读不到就显示缺失，不做管道投影）：
+
+- **交付状态**：最新交付卡的 title / status（进行中·受阻·已完成）/ 风险来自 INTENT frontmatter；阶段轨道（意图·方案·执行 n/m·汇总）按产物文件在位呈现，与 `/agile-dev:director` 状态恢复同口径
+- **各门结论**：SUMMARY.md 里产品 / 合规 / 代码 / QA 等门的 verdict，只认白名单词并翻成人话（通过·有条件通过·不通过·已阻止·已跳过）；未列的门不猜
+- **单元进度**：TASKS.md 是唯一进度源——完成计数与未完成单元置顶（wip / blocked 原样呈现）
+- **会话角色时间线**：本会话内的角色 agent（agent.spawn / turn.complete 事件建，只存内存不落台账——台账归 ainmm 观测）与 token 花费；编排入口锚点取自 prompt.submit
+- **下一步**：门未过或执行未完给一条可粘贴的续跑命令，[填入输入框] 只填提示框不执行（人按 Enter 才跑）；已完成不代答收尾确认
+
+刷新：会话启动、写类工具跑完（去抖）、turn 结束与每 20 秒轮询；mtime 缓存避免重复解析。
+
+**版本基线**：Claude Code CLI v2.1.287+ / Desktop v2.1.286+ / VS Code 扩展 v2.1.299+；旧版本忽略 `modules` 键静默降级（四入口 command / 角色 agent / skill / settings hook 不受影响）。VS Code 系 fork 的扩展市场版本可能滞后于基线。**ZCode 无进程内 mod 能力**，指挥台不可用，hook 门禁与 command / agent / skill 照常。
+
 ## 18 个角色
 
 | agent | 角色 | 调用 | 干什么 |
