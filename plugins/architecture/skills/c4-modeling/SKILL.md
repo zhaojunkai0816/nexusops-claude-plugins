@@ -87,9 +87,8 @@ workspace "系统名" "一句话说明" {
 
 ## 自查
 
+先跑共享门 [../../references/architecture-contract.md](../../references/architecture-contract.md)「产物前自查」，另确认：
+
 - [ ] 上下文图没有混入内部容器。
-- [ ] 每个节点有类型、职责、证据与置信度。
-- [ ] 边两端存在，关系类型明确。
-- [ ] DSL 已落盘。
 - [ ] 已装 Structurizr CLI 时 validate 通过，未装已说明。
 - [ ] 视图数量与问题匹配，没有为凑 C4 四层而硬画。

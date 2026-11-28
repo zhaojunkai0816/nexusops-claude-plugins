@@ -53,8 +53,7 @@ user-invocable: false
    - 质量属性维度必读 [质量属性评估配方](references/quality-attribute-recipes.md)。
 4. 登记风险：逐条落风险登记格式的字段。
    - 报告结构与 Finding 写法必读 [架构评审配方](references/architecture-review-recipes.md)。
-5. 排序整改：按「影响 × 可能性 / 成本」排，区分立即、短期、长期。
-   - 技术债条目必读 [风险与技术债配方](references/risk-tech-debt-recipes.md)。
+5. 排序整改：按「影响 × 可能性 / 成本」排，档位以 [风险与技术债配方](references/risk-tech-debt-recipes.md) 的矩阵与定义为准。
 6. 给验证方式：每个整改建议给可验证的成功判据。
 7. 交付：评审报告、风险登记、风险地图（按需）、未知项。
 

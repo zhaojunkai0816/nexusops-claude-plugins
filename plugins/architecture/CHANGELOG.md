@@ -2,6 +2,12 @@
 
 `architecture` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 0.4.3 - 2026-11-28
+
+### 修复
+
+- 收口裁定落地——整改档位四档统一、影响登记回正文、全局架构篇移配方、c4 自查收窄
+
 ## 0.4.2 - 2026-11-28
 
 ### 新增
