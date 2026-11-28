@@ -38,9 +38,9 @@ internal/cli/            # 命令树、参数绑定、输出
 internal/<domain>/       # 命令复用的业务逻辑
 ```
 
-- 命令按动词分组：`<cli> issue list`、`<cli> issue create`；全局 flag（config、verbose、output）挂根命令。
-- `main()` 只做 `os.Exit(cli.Execute())`；业务错误在命令层转退出码，不 panic。
-- 输出默认人类可读，`--json` 给机器；不把日志混进 stdout（日志走 stderr）。
+- 命令按动词分组：`<cli> issue list`、`<cli> issue create`，全局 flag（config、verbose、output）挂根命令。
+- `main()` 只做 `os.Exit(cli.Execute())`，业务错误在命令层转退出码，不 panic。
+- 输出默认人类可读，`--json` 给机器，不把日志混进 stdout（日志走 stderr）。
 
 ## 三、worker / daemon
 
@@ -52,7 +52,7 @@ internal/scheduler/      # cron/周期任务
 ```
 
 - `run(ctx) error` 是唯一入口：用一个根 context 串起所有 goroutine。
-- 后台任务与 HTTP 服务分进程时，各自有独立 `cmd/`；同进程时用 `errgroup` 统一退出。
+- 后台任务与 HTTP 服务分进程时，各自有独立 `cmd/`，同进程时用 `errgroup` 统一退出。
 - 一次性 backfill 命令单独 `cmd/<backfill>/`：可重入、可 dry-run、有进度与退出码。
 
 ## 四、反例

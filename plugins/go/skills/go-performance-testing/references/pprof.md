@@ -42,8 +42,7 @@ go tool pprof -http=:8080 profile.out        # 图形界面
 
 - `-cum` 找调用链上耗时最多的入口。
 - `-list` 看函数内哪一行最热。
-- `-peek` 看某函数被谁调用/调用了谁。
-- 火焰图宽度 = 耗时占比，深度 = 调用栈。
+- `-peek` 看某函数被谁调用、调用了谁。
 
 ## 四、heap 判读
 
@@ -53,9 +52,9 @@ go tool pprof -sample_index=alloc_space heap.out
 go tool pprof -sample_index=inuse_objects heap.out
 ```
 
-- `inuse_space`：当前存活对象占用；持续增长 = 泄漏/缓存无界。
-- `alloc_space`：累计分配；高但 inuse 低 = 短命对象多，优化分配。
-- `inuse_objects`：对象数量；找「小对象海量」。
+- `inuse_space` 持续增长，泄漏或缓存无界。
+- `alloc_space` 高而 `inuse_space` 低，短命对象多，先优化分配。
+- `inuse_objects` 看对象数量，定位小对象海量。
 - 对比两次 heap：`go tool pprof -base before.out after.out`。
 
 ## 五、goroutine 判读
@@ -65,8 +64,8 @@ curl -s 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2' | head -200
 ```
 
 - `debug=1` 聚合，`debug=2` 全栈。
-- 按栈分组看数量最多的：常见于 `chan receive`、`select`、`IO wait`、`semacquire`。
-- 数量随时间增长且栈固定 = 泄漏；对照创建点找缺失的退出条件。
+- 按栈分组看数量最多的，常见于 `chan receive`、`select`、`IO wait`、`semacquire`。
+- 数量随时间增长且栈固定就是泄漏，对照创建点找缺失的退出条件。
 
 ## 六、trace 判读
 
@@ -76,11 +75,11 @@ go tool trace trace.out
 
 浏览器打开后看：
 
-- **Goroutine analysis**：哪些函数创建/阻塞最多。
-- **Scheduler latency**：可运行但没被调度的时长。
-- **GC**：停顿与频率。
-- **Syscalls / Network**：阻塞在系统调用。
-- **Region**：框选时间窗口看该段内的 goroutine 活动。
+- Goroutine analysis：哪些函数创建、阻塞最多。
+- Scheduler latency：可运行但没被调度的时长。
+- GC：停顿与频率。
+- Syscalls / Network：阻塞在系统调用或网络。
+- Region：框选时间窗口看该段内的 goroutine 活动。
 
 ## 七、优化验证
 

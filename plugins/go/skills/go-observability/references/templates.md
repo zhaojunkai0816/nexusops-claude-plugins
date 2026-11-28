@@ -158,8 +158,6 @@ func Ready(pool *pgxpool.Pool, redis *redis.Client) http.HandlerFunc {
 }
 ```
 
-liveness 不查依赖；readiness 查关键依赖。
-
 ## 七、脱敏
 
 ```go
@@ -172,5 +170,5 @@ func redact(s string) string {
 ```
 
 - 日志字段明确列白名单，比事后脱敏可靠。
-- 请求体/响应体整段不入日志；需要时只记长度/哈希。
+- 请求体、响应体需要留痕时只记长度或哈希，整段不入日志。
 - 错误对象可能带 SQL 参数，落日志前检查。

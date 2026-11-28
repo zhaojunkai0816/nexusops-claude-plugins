@@ -20,13 +20,13 @@ func (s *Service) load(ctx context.Context, id string) (*Item, error) {
 }
 ```
 
-注意：`Do` 不感知调用方 ctx；慢请求会拖住同 key 的其他调用方。需要取消语义时用带 ctx 的变体或自己实现。
+注意：`Do` 不感知调用方 ctx，慢请求会拖住同 key 的其他调用方。需要取消语义时用带 ctx 的变体或自己实现。
 
 ## 二、限流
 
-- **令牌桶**：`golang.org/x/time/rate`，适合单机平滑限流。
-- **信号量**：带缓冲 channel 控制并发数（`sem <- struct{}{}` / `<-sem`）。
-- **分布式限流**：Redis + Lua 或项目既有网关；不要在多副本下用本地桶假装全局。
+- 令牌桶：`golang.org/x/time/rate`，适合单机平滑限流。
+- 信号量：带缓冲 channel 控制并发数（`sem <- struct{}{}`、`<-sem`）。
+- 分布式限流：Redis + Lua 或项目既有网关，不要在多副本下用本地桶假装全局。
 
 ## 三、并发安全缓存
 
@@ -44,9 +44,9 @@ func (c *cache) Get(k string) (entry, bool) {
 }
 ```
 
-- 读多写少用 `RWMutex`；写多用普通 `Mutex` 或分片。
-- 带过期时间时用 `sync.Map` 不一定更好；先按访问模式选。
-- 缓存击穿用 singleflight；雪崩用随机 TTL。
+- 读多写少用 `RWMutex`，写多用普通 `Mutex` 或分片。
+- 带过期时间时用 `sync.Map` 不一定更好，先按访问模式选。
+- 缓存击穿用 singleflight，雪崩用随机 TTL。
 
 ## 四、原子计数
 
@@ -56,8 +56,8 @@ n.Add(1)
 v := n.Load()
 ```
 
-- 简单计数用 `atomic`；复合状态用 mutex。
-- `atomic.Value` 只放不可变快照；不要放会被原地修改的 struct。
+- 简单计数用 `atomic`，复合状态用 mutex。
+- `atomic.Value` 只放不可变快照，不要放会被原地修改的 struct。
 
 ## 五、并发安全的初始化
 
@@ -75,7 +75,7 @@ func getClient() *http.Client {
 }
 ```
 
-- 优先在 `main` 显式初始化并注入；`sync.Once` 只用于确实无法注入的库级单例。
+- 优先在 `main` 显式初始化并注入，`sync.Once` 只用于确实无法注入的库级单例。
 - `init()` 有副作用会让测试不可控，避免。
 
 ## 六、排查 goroutine 泄漏
@@ -87,7 +87,7 @@ pprof.Lookup("goroutine").WriteTo(os.Stderr, 1) // 1 = 带栈
 或 `go tool pprof http://localhost:6060/debug/pprof/goroutine?debug=1`。
 
 - 看长期存活且数量增长的栈：常见于 ticker、订阅、未关闭的连接、阻塞的 channel 发送。
-- 测试里可用 `runtime.NumGoroutine()` 前后对比，但只作辅助；栈更可靠。
+- 测试里可用 `runtime.NumGoroutine()` 前后对比，但只作辅助，栈更可靠。
 
 ## 七、常见反模式
 

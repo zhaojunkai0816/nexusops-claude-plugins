@@ -128,7 +128,7 @@ n, err := pool.CopyFrom(ctx,
 )
 ```
 
-小批量也可用 `INSERT ... VALUES (...), (...)`；不要循环单插。
+小批量也可用 `INSERT ... VALUES (...), (...)`。
 
 ## 六、乐观锁
 
@@ -163,8 +163,6 @@ if err := pool.Ping(ctx); err != nil {
     return nil, fmt.Errorf("ping: %w", err)
 }
 ```
-
-`MaxConns × 副本数` 必须小于数据库连接上限；池不是越大越好。
 
 ## 八、错误判定
 

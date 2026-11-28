@@ -1,6 +1,6 @@
 # 错误体系模板
 
-> 建立或改造项目错误体系时读；已有模式时跟随项目。
+> 建立或改造项目错误体系时读，已有模式时跟随项目。
 
 ## 一、sentinel + typed error
 
@@ -133,14 +133,14 @@ for _, item := range items {
 return errors.Join(errs...)
 ```
 
-`errors.Join` 保留每个子错误；`errors.Is/As` 能遍历。适合「部分失败」场景，不适合「首错即停」——后者用 errgroup。
+「部分失败」场景用 `errors.Join` 聚合，首错即停用 errgroup。
 
 ## 七、反模式
 
-- `if err != nil { return fmt.Errorf("failed: %v", err) }` —— 断链。
-- `if err != nil { log.Println(err); return nil }` —— 吞错。
-- `if err != nil { log.Println(err); return err }` —— 中间层重复记。
-- `return errors.New(err.Error())` —— 丢链、丢类型。
+- `if err != nil { return fmt.Errorf("failed: %v", err) }`：断链。
+- `if err != nil { log.Println(err); return nil }`：吞错。
+- `if err != nil { log.Println(err); return err }`：中间层重复记。
+- `return errors.New(err.Error())`：丢链、丢类型。
 - `panic(err)` 表达业务失败。
-- `if err.Error() == "not found"` —— 文案比较。
-- 把 `context.Canceled` 打成 500 并记 error 日志——客户端正常断开刷爆日志。
+- `if err.Error() == "not found"`：文案比较。
+- 把 `context.Canceled` 打成 500 并记 error 日志，客户端正常断开会刷爆日志。

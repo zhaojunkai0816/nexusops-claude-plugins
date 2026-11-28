@@ -88,7 +88,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 }
 ```
 
-只对可重试错误重试；参数/权限/404 直接进死信或标失败。
+只重试可重试错误，参数、权限、404 类直接进死信或标失败。
 
 ## 四、outbox
 
@@ -149,9 +149,10 @@ func acquireLock(path string) (*os.File, error) {
 }
 ```
 
-- Unix 用 `flock`；Windows 走项目既有方案（命名互斥量）。
-- 状态文件写 PID、版本、启动时间；`status` 命令读它并在 PID 不存在时标 stale。
-- 退出时释放锁并删状态文件；崩溃残留由下次启动检测。
+- Unix 用 `flock`，Windows 走项目既有方案（命名互斥量）。
+- 状态文件写 PID、版本、启动时间。
+- `status` 命令读状态文件，PID 不存在时标 stale。
+- 退出时释放锁并删状态文件，崩溃残留由下次启动检测。
 
 ## 六、cron
 
@@ -168,8 +169,8 @@ c.Start()
 defer c.Stop()
 ```
 
-- 时区显式；表达式写注释。
-- 任务耗时可能超过间隔时，用 `cron.WithChain(cron.SkipIfStillRunning(...))` 或自己加锁。
+- 时区显式，表达式写注释。
+- 任务可能超过间隔时用 `cron.WithChain(cron.SkipIfStillRunning(...))` 或自己加锁。
 - 多副本用数据库 leader lock，只让一个实例执行。
 
 ## 七、backfill 命令
@@ -197,7 +198,7 @@ cmd.Flags().StringVar(&fromID, "from", "", "resume after this id")
 
 `runBackfill` 要求：
 
-- 用游标分页，批间 `sleepCtx`；
-- 进度日志（已处理、剩余、失败）；
-- 每批独立提交，失败可续跑；
+- 用游标分页，批间 `sleepCtx`。
+- 进度日志含已处理、剩余、失败。
+- 每批独立提交，失败可续跑。
 - 结束输出汇总，抽样对账。

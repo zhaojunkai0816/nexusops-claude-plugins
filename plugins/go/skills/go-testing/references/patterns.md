@@ -1,6 +1,6 @@
 # Go 测试模板
 
-> 搭测试基础设施、写 handler/DB/golden/bench 测试时读。
+> 搭测试基础设施，或写 handler、DB、golden、benchmark 测试时读。
 
 ## 一、可复用的 HTTP 断言 helper
 
@@ -73,7 +73,8 @@ func TestIssueClose(t *testing.T) {
 }
 ```
 
-- 项目有 `isolated_db` / `dbfx` 时优先用；没有就自己封一个 `NewDB(t)`，内部做迁移 + `t.Cleanup`。
+- 项目有 `isolated_db`、`dbfx` 这类 helper 时优先用。
+- 没有就自己封一个 `NewDB(t)`，内部做迁移与 `t.Cleanup` 清理。
 - 共享库并行时断言自己的 ID：
 
 ```go
@@ -101,7 +102,7 @@ func (f *fakeIssueStore) Get(_ context.Context, id string) (*Issue, error) {
 }
 ```
 
-只实现接口用到的方法；错误路径用 `err` 字段控制。
+只实现接口用到的方法，错误路径用 `err` 字段控制。
 
 ## 五、golden 文件
 
@@ -127,7 +128,7 @@ func checkGolden(t *testing.T, name string, got []byte) {
 }
 ```
 
-运行 `go test ./... -update` 显式更新；不自动写。
+运行 `go test ./... -update` 显式更新，不自动写。
 
 ## 六、基准与 benchstat
 
@@ -166,7 +167,7 @@ func FuzzDecodeIssue(f *testing.F) {
 }
 ```
 
-发现 panic 的输入自动写入 `testdata/fuzz/`；把种子提交入库。
+发现 panic 的输入自动写入 `testdata/fuzz/`，把种子提交入库。
 
 ## 八、集成测试
 
@@ -190,7 +191,6 @@ go test -tags integration ./...
 
 ## 九、并行测试
 
-- `t.Parallel()` 只对无共享可变状态的用例加。
-- 并行用例内不要改全局变量、不要用固定端口/固定文件路径。
+- 并行用例内不改全局变量，不用固定端口与固定文件路径。
 - 子测试并行时，循环变量要 `tt := tt`（Go < 1.22）。
 - 需要串行的用例（共享 DB 事务）不要加 `t.Parallel`，或用独立库。

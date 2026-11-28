@@ -87,7 +87,8 @@ func exitCode(err error) int {
 }
 ```
 
-- `SilenceUsage/SilenceErrors` 防止错误时打印整段 help；错误自己打一次。
+- `SilenceUsage`、`SilenceErrors` 置 true，防止错误时打印整段 help。
+- 错误由 CLI 自己打印一次。
 - 全局 flag 挂 `PersistentFlags`，子命令继承。
 
 ## 四、子命令
@@ -161,7 +162,7 @@ func loadConfig(g *globalOptions) (Config, error) {
 }
 ```
 
-优先级：flag → env → file → default；凭据只从 env/密钥链读。
+优先级：flag → env → file → default，凭据只从环境变量或密钥链读。
 
 ## 六、输出
 
@@ -181,17 +182,6 @@ func printIssues(w io.Writer, issues []Issue, asJSON bool) error {
 }
 ```
 
-- 人类可读默认；`--json` 给脚本。
-- 表头/列宽稳定；不把日志写进 stdout。
-
-## 七、退出码约定
-
-| 码 | 含义 |
-| --- | --- |
-| 0 | 成功 |
-| 1 | 一般失败 |
-| 2 | 用法错误（参数/子命令） |
-| 130 | SIGINT 中断 |
-| 143 | SIGTERM 终止 |
-
-项目已有约定时跟随；新码写进 README。
+- 人类可读默认，`--json` 给脚本。
+- 表头与列宽保持稳定。
+- 不把日志写进 stdout。

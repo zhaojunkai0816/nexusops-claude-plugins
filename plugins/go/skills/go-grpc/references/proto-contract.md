@@ -141,7 +141,8 @@ srv := grpc.NewServer(
 
 - recovery 必须最外层，panic 转 `codes.Internal`。
 - 认证拦截器把身份放进 ctx，业务方法从 ctx 取，不信任请求体。
-- 日志记录 method、code、latency、request id；不记录 message 敏感内容。
+- 日志记录 method、code、latency、request id。
+- 不记录 message 敏感内容。
 
 ## 六、客户端 deadline
 
@@ -155,4 +156,4 @@ if status.Code(err) == codes.DeadlineExceeded {
 ```
 
 - 超时值来自配置，不硬编码在各调用点。
-- 重试只对幂等方法，且带退避与上限；避免重试风暴。
+- 重试只对幂等方法，带退避与上限，避免重试风暴。

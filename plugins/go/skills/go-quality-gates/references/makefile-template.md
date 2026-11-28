@@ -1,6 +1,6 @@
 # Go Makefile 模板
 
-> 只在初始化项目或改造构建入口时读。项目已有 `Makefile` / `Taskfile` 时跟随项目，不强行替换。
+> 只在初始化项目或改造构建入口时读。项目已有 `Makefile` 或 `Taskfile` 时跟随项目，不强行替换。
 
 ## 一、最小目标集
 
@@ -54,9 +54,10 @@ build-cli:
 	$(GO) build -trimpath -ldflags "$(LDFLAGS)" -o bin/cli ./cmd/cli
 ```
 
-- `-trimpath` 去掉本机路径，产物可复现；`-ldflags -X` 注入版本，不让代码硬编码。
-- 交叉编译与多架构交给 CI / release 工具（GoReleaser），Makefile 只保本机构建。
-- `CGO_ENABLED=0` 只用于确实不依赖 CGO 的产物；需要竞态检测或 cgo 依赖时不要全局设。
+- `-trimpath` 去掉本机路径，产物可复现。
+- `-ldflags -X` 注入版本，不让代码硬编码。
+- 交叉编译与多架构交给 CI 或 release 工具（如 GoReleaser），Makefile 只保本机构建。
+- `CGO_ENABLED=0` 只用于确实不依赖 CGO 的产物，需要竞态检测或 cgo 依赖时不要全局设。
 
 ## 三、迁移与生成
 
@@ -75,8 +76,9 @@ generate:
 	$(GO) generate ./...
 ```
 
-- 迁移 / 代码生成命令以项目 runner 为准（goose / golang-migrate / atlas / 自研），别在模板里另起一套。
-- `sqlc` 的版本 pin 在 Makefile 或 `tools.go`；`generate` 后 CI 用 `git diff --exit-code` 拦生成物漂移。
+- 迁移与代码生成命令以项目 runner 为准（goose、golang-migrate、atlas 或自研），别在模板里另起一套。
+- `sqlc` 的版本 pin 在 Makefile 或 `tools.go`。
+- `generate` 后 CI 用 `git diff --exit-code` 拦生成物漂移。
 
 ## 四、CI 调用
 

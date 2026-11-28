@@ -1,6 +1,6 @@
 # HTTP handler / 中间件 / 分页模板
 
-> 按项目实际框架调整；标准库与 Chi 写法为主。模板是起点，不是要整套抄进项目。
+> 按项目实际框架调整，标准库与 Chi 写法为主。模板是起点，不是要整套抄进项目。
 
 ## 一、handler 骨架
 
@@ -53,8 +53,6 @@ func (h *IssueHandler) Create(w http.ResponseWriter, r *http.Request) {
     })
 }
 ```
-
-要点：请求 DTO 独立、body 有上限、校验在 handler、service 返回 typed error、响应显式构造。
 
 ## 二、统一错误
 
@@ -157,8 +155,6 @@ func Recoverer(log *slog.Logger) func(http.Handler) http.Handler {
     }
 }
 ```
-
-顺序：`RequestID → RealIP → Logger → Recoverer → Timeout → CORS → Auth → RateLimit → Handler`。
 
 ## 五、优雅停机
 
