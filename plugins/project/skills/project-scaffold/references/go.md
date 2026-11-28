@@ -2,13 +2,11 @@
 
 > 管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `go:` 插件，本文件单向引用不复制。完整模板查 `go:go-quality-gates` 的 `references/makefile-template.md` 与 `go:go-coding-method` 的 `references/service-layout.md`。
 
-> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
-
 ## 一、版本基线
 
 | 类别 | 组件 | 版本基线 |
 | --- | --- | --- |
-| 语言 | Go | **1.26**（`go.mod` 的 `go` 与 `toolchain` 同值） |
+| 语言 | Go | 1.26（`go.mod` 的 `go` 与 `toolchain` 同值） |
 | Web | 标准库 `net/http` | Go 1.22+ 方法路由 |
 | 路由（按需） | Chi | `github.com/go-chi/chi/v5` 最新稳定版 |
 | 数据访问 | sqlc + pgx | sqlc `v1.31.x` / `pgx/v5` 最新稳定版 |
@@ -21,9 +19,9 @@
 
 选型理由与「必须用/禁」：
 
-- **必须用**：`go.mod` + `go.sum`（入库）、`gofmt`、`go vet`、`go test -race`。
-- **按需用**：Chi、sqlc、Prometheus、OpenTelemetry、golangci-lint、govulncheck。
-- **禁**：为小工具引入大依赖；`replace` 指向本地路径后提交；手改 `go.sum`；硬编码版本到 Makefile/CI 而与 `go.mod` 不一致。
+- 必须用：`go.mod` + `go.sum`（入库）、`gofmt`、`go vet`、`go test -race`。
+- 按需用：Chi、sqlc、Prometheus、OpenTelemetry、golangci-lint、govulncheck。
+- 禁：为小工具引入大依赖、`replace` 指向本地路径后提交、手改 `go.sum`、硬编码版本到 Makefile/CI 而与 `go.mod` 不一致。
 
 ## 二、必配清单（硬要求）
 
@@ -64,7 +62,7 @@ server/
 - `go vet`：零配置下限；项目有 build tag 时 Gate 带 `-tags`。
 - 项目启用 golangci-lint 时 `.golangci.yml` 入库，版本与 CI pin；未启用不硬装。
 - `Makefile` 最小目标：`fmt-check` / `vet` / `build` / `test-race` / `check`；模板见 `go:go-quality-gates`。
-- **禁**在 Makefile / CI 里另写一个 Go 版本。
+- 禁在 Makefile / CI 里另写一个 Go 版本。
 
 ### 2.4 配置与凭据
 

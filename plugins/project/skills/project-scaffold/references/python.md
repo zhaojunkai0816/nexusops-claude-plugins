@@ -1,17 +1,15 @@
 # Python + FastAPI 工程标准
 
-> 仅覆盖 **FastAPI** 后端栈。管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 `python:python-quality-gates` 的 `references/pyproject-template.md`。
+> 仅覆盖 FastAPI 后端栈。管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 `python:python-quality-gates` 的 `references/pyproject-template.md`。
 
-> **工具链强制**：Python 项目统一 **uv + ruff + pytest**。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
-
-> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
+> 工具链强制：Python 项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
 
 ## 一、版本基线
 
 | 类别 | 组件 | 版本基线 |
 | --- | --- | --- |
-| 运行时 | Python | **3.13** |
-| 包管理 | **uv** | 最新稳定版，`uv.lock` 进 git |
+| 运行时 | Python | 3.13 |
+| 包管理 | uv | 最新稳定版，`uv.lock` 进 git |
 | Web | FastAPI | `>=0.115,<1` |
 | ASGI server | uvicorn | `>=0.34,<1` |
 | 生产 server | gunicorn（UvicornWorker） | `>=26,<27` |
@@ -37,27 +35,27 @@
 
 以下七项为硬要求，逐项对表落盘：
 
-## 二.1 包管理与项目元数据
+### 二.1 包管理与项目元数据
 
 - `pyproject.toml`：`[project]` 声明 `requires-python = ">=3.13"` 与依赖；`[dependency-groups] dev` 放开发依赖。
-- `uv.lock` **进 git**；CI 与镜像用 `uv sync --frozen`。
+- `uv.lock` 进 git，CI 与镜像用 `uv sync --frozen`。
 - `.python-version` 写 `3.13`（uv/pyenv 识别）。
-- **禁** `requirements.txt` 与 `pyproject.toml` 双份依赖；**禁** poetry/pip 作为新项目包管理。存量 poetry/pip 项目必须迁移到 uv（迁移完成前列为阻塞项，不得作为终态）。
+- 禁 `requirements.txt` 与 `pyproject.toml` 双份依赖，禁 poetry/pip 作为新项目包管理。存量 poetry/pip 项目必须迁移到 uv（迁移完成前列为阻塞项，不得作为终态）。
 
-## 二.2 工具配置（全部在 pyproject）
+### 二.2 工具配置（全部在 pyproject）
 
-- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 `python:python-quality-gates` 第三节（**含 `D` docstring 注释门**）。
-- **注释门（必配）**：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制——模块 / 类 / 公开函数与方法必须有 docstring。
+- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`、规则族见 `python:python-quality-gates`「ruff 规则族」节（含 `D` docstring 注释门）。
+- 注释门（必配）：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制，模块 / 类 / 公开函数与方法必须有 docstring。
   - 中文兼容 ignore `["E501", "RUF001", "RUF002", "RUF003", "D400", "D415", "D105", "D107"]`，`__init__.py` 豁免 `D104`。
   - 测试模块 `test_*.py` 豁免 `D102`/`D103`（测试函数名即规格），`conftest.py` 与 helper 模块不豁免。
-  - 规则真相源见 `python:python-quality-gates` 第三节。
+  - 规则真相源见 `python:python-quality-gates`「ruff 规则族」节。
 - `[tool.mypy]`：`strict = true`、`plugins = ["pydantic.mypy"]`。
 - `[tool.pytest.ini_options]`：`asyncio_mode = "auto"`、markers（unit/integration/contract）、coverage 参数。
 - `[tool.importlinter]`：分层契约 `app.api → app.service → app.repository → app.models`。
 - `[tool.coverage.*]`：source=src，排除 migrations。
-- **禁** `setup.cfg` / `.flake8` / `mypy.ini` 散落配置；**禁** black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 python:python-quality-gates）。
+- 禁 `setup.cfg` / `.flake8` / `mypy.ini` 散落配置，禁 black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 python:python-quality-gates）。
 
-## 二.3 目录骨架
+### 二.3 目录骨架
 
 ```text
 project/
@@ -96,20 +94,20 @@ project/
 
 初始化只落上述骨架、基础组件与 `health.py`；`service/`、`repository/`、业务模型与业务用例保持空目录（`.gitkeep`），不落 `users`/`todo` 之类示例业务代码。
 
-## 二.4 配置与凭据
+### 二.4 配置与凭据
 
 - `.env.example` 进 git（占位符），`.env` 进 `.gitignore`。
 - 配置统一 `pydantic-settings` 的 `Settings`，字段带类型；密钥用 `SecretStr`。
 - 生产配置从环境变量/密钥管理读，不读 `.env`。
-- **禁**真实凭据进 git。
+- 禁真实凭据进 git。
 
-## 二.5 pre-commit 与 CI
+### 二.5 pre-commit 与 CI
 
-- `.pre-commit-config.yaml`：ruff + 基础卫生钩子（见 python:python-quality-gates 第五节）。
+- `.pre-commit-config.yaml`：ruff + 基础卫生钩子（见 `python:python-quality-gates`「pre-commit 与 CI 同构」节）。
 - CI 命令与本地 Gate 逐字一致：
   `uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run mypy src tests && uv run lint-imports && uv run pytest && uv run deptry . && uv run pip-audit`
 
-## 二.6 Dockerfile 基线
+### 二.6 Dockerfile 基线
 
 ```dockerfile
 FROM python:3.13-slim AS builder
@@ -135,9 +133,9 @@ CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", "-w", "4
 - 只 COPY 构建产物，多阶段；非 root；`uv sync --frozen` 保证可复现。
 - 镜像源按团队环境配置（已在 `devops:docker` 统一规范），本文件不重复镜像清单。
 
-## 二.7 测试基线
+### 二.7 测试基线
 
-- `tests/conftest.py`：app / client / db_session fixture（见 `python:python-testing` 第二节）。
+- `tests/conftest.py`：app / client / db_session fixture（见 `python:python-testing`「fixture 分层」节）。
 - 测试库与开发/生产物理隔离，URL 走测试专用环境变量。
 - 必配 `pytest-asyncio`（auto 模式）、`pytest-cov`；HTTP 打桩 `respx`；数据工厂 `polyfactory`；时间 `time-machine`。
 

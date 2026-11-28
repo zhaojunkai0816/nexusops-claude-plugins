@@ -5,8 +5,7 @@ description: 镜像与运行时初始化基线：temurin 25-jre 国内源 + 宿�
 
 # 镜像与部署初始化基线
 
-> project:project-scaffold 的镜像部件 reference。只定**初始化时选什么**；Dockerfile 写法细则、compose 编排规范、deploy 脚本模板查 `devops:docker` 与 `devops:deploy`（全文模板在那里，此处不重复）。
-> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
+> project:project-scaffold 的镜像部件 reference。只定初始化时选什么；Dockerfile 写法细则、compose 编排规范、deploy 脚本模板查 `devops:docker` 与 `devops:deploy`（全文模板在那里，此处不重复）。
 
 ## 一、镜像选型基线
 
@@ -16,11 +15,11 @@ description: 镜像与运行时初始化基线：temurin 25-jre 国内源 + 宿�
 | PostgreSQL | `postgres:18-alpine` | 同上国内源；数据 named volume 持久化 |
 | 前端静态 | `nginx:<stable>-alpine`（按需） | 前端进镜像方式与 nginx.conf 惯例查 `devops:docker` 的 nginx 节 |
 
-- **版本 pin 用 tag，禁 digest**；升级走换 tag。
+- 版本 pin 用 tag，禁 digest，升级走换 tag。
 
 ## 二、构建模式（后端）
 
-- **宿主构建只 COPY**：宿主机 `mvn package` 产 jar，Dockerfile 只 `COPY target/app.jar`——不在镜像内编译（宿主有 Maven/.m2 缓存，构建秒级；镜像内 Maven 拉依赖慢且重）。
+- 宿主构建只 COPY：宿主机 `mvn package` 产 jar，Dockerfile 只 `COPY target/app.jar`，不在镜像内编译（宿主有 Maven/.m2 缓存，构建秒级；镜像内 Maven 拉依赖慢且重）。
 - 部署脚本收口：`deploy/scripts/backend-build.sh`（宿主构建）→ compose up。
 
 ## 三、运行时安全基线（Dockerfile 六条）
@@ -35,7 +34,7 @@ description: 镜像与运行时初始化基线：temurin 25-jre 国内源 + 宿�
 ## 四、compose 骨架要点
 
 - 两个服务起步：`db`（PG 18 + named volume + healthcheck）+ `app`（后端镜像，depends_on db healthy）。
-- `.env` 参数化：SERVER_PORT / RUNTIME_IMAGE / POSTGRES_IMAGE / DB 口令——端口冲突、换架构机器都改 .env 不改 yml。
+- `.env` 参数化：SERVER_PORT / RUNTIME_IMAGE / POSTGRES_IMAGE / DB 口令，端口冲突、换架构机器都改 .env 不改 yml。
 - `.env.example` 进 git（占位值），`.env` 不进 git。
 
 ## Checklist

@@ -6,7 +6,6 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 # 后端 Java 初始化标准
 
 > project:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-code-style`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码——初始化禁业务代码），编码规范查 `java:java-coding-style`。
-> **版本基线必须经 AskUserQuestion 向用户确认后才开始编码/落盘**（推荐按本文件基线，备选记录偏离项）。
 
 ## 一、版本基线
 
@@ -26,7 +25,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 
 **Boot 4 口径（与 Boot 3 的断层）**：
 
-- **starter 新名**：`spring-boot-starter-webmvc`（对应旧名 `spring-boot-starter-web`）、`spring-boot-starter-jackson`（旧名 `-json`）、`spring-boot-starter-aspectj`（旧名 `-aop`）。旧名是 deprecated 别名，新项目一律用新名。
+- **starter 新名**：`spring-boot-starter-webmvc`（对应旧名 `spring-boot-starter-web`）、`spring-boot-starter-jackson`（旧名 `-json`）、`spring-boot-starter-aspectj`（旧名 `-aop`）。旧名被上游弃用，新项目一律用新名。
 - **Jackson 3**：默认 `tools.jackson`（`jackson-databind` 等搬迁），注解包仍 `com.fasterxml.jackson.annotation`。自定义序列化器/反序列化器（Redis 多态、Long→String 等）必须逐个迁到 Jackson 3 API。
 - **MyBatis-Plus 包路径**：3.5.17 起 `IService`/`ServiceImpl` 在 `com.baomidou.mybatisplus.spring.service(.impl)`，旧 `extension.service` 无兼容类。
 - **模块化**：starter 拆细，部分自动装配（如 H2 console）需显式引入对应 starter 才生效。
