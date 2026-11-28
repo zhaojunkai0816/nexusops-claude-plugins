@@ -1,6 +1,6 @@
 ---
 name: python-performance-testing
-description: Python/FastAPI 性能量化取证：cProfile/pyinstrument 函数耗时、py-spy 在线采样与火焰图、tracemalloc 内存增长、asyncio 慢回调与任务堆积检测、SQLAlchemy 查询次数与 N+1 证据、事件循环阻塞定位。当用户要「Python 性能分析、cProfile、py-spy、火焰图、函数耗时、内存泄漏、tracemalloc、asyncio 慢、事件循环阻塞、查询次数、N+1 取证、FastAPI 接口慢」时使用。不要用于：接口/服务负载压测（查 performance:performance-testing，k6）、编码层怎么写才快（查 python:python-coding-method / python-data-access / python-async-runtime）、数据库执行计划与索引（查 db:db-performance-testing）、Java/JVM 性能。
+description: "Python/FastAPI 性能量化取证：cProfile/pyinstrument 函数耗时、py-spy 在线采样与火焰图、tracemalloc 内存增长、asyncio 慢回调与任务堆积检测、SQLAlchemy 查询次数与 N+1 证据、事件循环阻塞定位。当用户要「Python 性能分析、cProfile、py-spy、火焰图、函数耗时、内存泄漏、tracemalloc、asyncio 慢、事件循环阻塞、查询次数、N+1 取证、FastAPI 接口慢」时使用。"
 user-invocable: false
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: go-performance-testing
-description: Go 性能量化取证：pprof（CPU/heap/block/mutex/goroutine）、go tool pprof、benchmark 与 benchstat、runtime/trace、逃逸分析、内存分配取证。当用户要「Go 性能分析、pprof 怎么用、Go CPU 火焰图、Go 内存泄漏、Go benchmark、benchstat、go trace、Go 逃逸分析、Go alloc、Go 性能取证」或提到 Go profiling 时使用。不要用于：接口负载压测与基线（查 performance:performance-testing）、SQL 执行计划（查 db:db-performance-testing）、并发正确性（查 go:go-concurrency）、通用编码规范（查 go:go-coding-method）。
+description: "Go 性能量化取证：pprof（CPU/heap/block/mutex/goroutine）、go tool pprof、benchmark 与 benchstat、runtime/trace、逃逸分析、内存分配取证。当用户要「Go 性能分析、pprof 怎么用、Go CPU 火焰图、Go 内存泄漏、Go benchmark、benchstat、go trace、Go 逃逸分析、Go alloc、Go 性能取证」或提到 Go profiling 时使用。"
 user-invocable: false
 paths:
   - "**/*.go"

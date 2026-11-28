@@ -1,6 +1,6 @@
 ---
 name: web-performance-testing
-description: 前端性能量化验证：Lighthouse CI 指标门（LCP/CLS/TBT/性能分）、bundle 体积门、Core Web Vitals 实验室与真实用户数据分工、React Profiler / Vue DevTools 运行时取证、大列表与交互卡顿定位。当用户要「前端性能测试、Lighthouse CI、Core Web Vitals、首屏优化验证、LCP 超标、包体积门禁、bundle 分析、React Profiler、Vue DevTools 性能、列表卡顿定位」时使用。不要用于：前端编码层性能优化怎么写（查 vue:vue-performance / vercel-react-best-practices:react-best-practices）、接口/服务压测（查 performance:performance-testing）、浏览器底层调试与内存快照（查 chrome-devtools-mcp）、后端性能。
+description: "前端性能量化验证：Lighthouse CI 指标门（LCP/CLS/TBT/性能分）、bundle 体积门、Core Web Vitals 实验室与真实用户数据分工、React Profiler / Vue DevTools 运行时取证、大列表与交互卡顿定位。当用户要「前端性能测试、Lighthouse CI、Core Web Vitals、首屏优化验证、LCP 超标、包体积门禁、bundle 分析、React Profiler、Vue DevTools 性能、列表卡顿定位」时使用。"
 user-invocable: false
 ---
 

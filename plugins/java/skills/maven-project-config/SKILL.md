@@ -1,6 +1,6 @@
 ---
 name: maven-project-config
-description: Maven 配置项目化（克隆即用）。当用户要「Maven 配置跟项目走、新克隆的仓库开箱能构建、统一团队 Maven 与 JDK 版本、加 Maven wrapper、锁 Maven 版本、加/修 enforcer 版本校验（锁 Maven 与 JDK 版本）、settings/镜像/私仓凭据放哪、checkstyle 配置拷贝后漂移检查、本地消费 sibling 基础仓脚本化、构建脚本裸调 mvn 想收口」时使用。不要用于：依赖版本选型与升级（java:maven-dependency）、模块自身版本 freeze/bump（project:version-management）、构建失败的代码层排错。
+description: "Maven 配置项目化（克隆即用）。当用户要「Maven 配置跟项目走、新克隆的仓库开箱能构建、统一团队 Maven 与 JDK 版本、加 Maven wrapper、锁 Maven 版本、加/修 enforcer 版本校验（锁 Maven 与 JDK 版本）、settings/镜像/私仓凭据放哪、checkstyle 配置拷贝后漂移检查、本地消费 sibling 基础仓脚本化、构建脚本裸调 mvn 想收口」时使用。"
 argument-hint: "[项目根路径，如：.]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: mysql-query
-description: MySQL 查询通道（直接用 mysql 客户端）——查表结构/元数据/数据、执行只读 SQL。当用户要「查 MySQL 表结构 / 看数据库表 / 连库核对数据 / 查 schema / 执行 SQL / MySQL 里有什么表 / 这个字段什么意思 / 对一下库里的数据」时使用。不要用于：库表设计与零停机迁移方法论（用 db:db-design-migration）、源码里的 ORM/SQL 写法审查（用 java:java-coding-style 或 python:python-coding-method）。
+description: "MySQL 查询通道（直接用 mysql 客户端）——查表结构/元数据/数据、执行只读 SQL。当用户要「查 MySQL 表结构 / 看数据库表 / 连库核对数据 / 查 schema / 执行 SQL / MySQL 里有什么表 / 这个字段什么意思 / 对一下库里的数据」时使用。"
 allowed-tools: Bash
 ---
 

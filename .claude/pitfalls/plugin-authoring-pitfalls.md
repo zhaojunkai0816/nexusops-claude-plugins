@@ -49,7 +49,7 @@ description: 产品设计方法论：需求优先级决策、产品视角 spec �
 skill（含 references）**禁止**反向引用「谁在用它」——不写「XX agent 加载本 skill」「XX agent 深审时按它执行」这类消费方描述：
 
 - **为什么错**：skill 的定义是通用自包含。写死消费者 = 消费方改名/合并时 skill 跟着改（ui 评审角色两轮更名都牵连过 skill 文案）；装到没有那个 agent 的环境，描述变死引用、误导触发判断。
-- **正例**：SKILL.md description 只写自己是什么、何时触发、不用于什么——「不要用于」边界的指路**指向 skill/插件名**（如「查 debug:debug-method」「归 devops 插件」），不指向具体 agent；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
+- **正例**：SKILL.md description 只写自己是什么、何时触发；不写“谁在用它”，也不写归属路由（反模式八）；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
 - **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
 - **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 ainmm 命令与 ainmm-versioning 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
 - **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `knowledge:knowledge-layout` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
@@ -206,29 +206,33 @@ echo "[my-plugin] config missing, skipping" >&2
 
 hook 绝对静默；诊断逻辑移到独立 command（用户主动调时才输出）。详见 `plugin-development.md` 五、失败静默。
 
-## 八、skill description 只堆触发词、无「不该触发」边界
+## 八、skill description 写归属路由 / 长否定清单（已废除两段式强制）
 
-> 承接反模式五（缺触发词）。五讲"必须有触发词"，八讲"只有触发词还不够，要写明边界"。借鉴淘天天猫 AI 团队《AI Coding 工程化》：**description 是 70% 的工作，不是关键词堆叠，是边界声明**。
+> 承接反模式五（缺触发词）。五讲“必须有触发词”；八讲“边界不是路由表”——description 只写能力与正向触发，不写“某个能力归谁”。
 
 ### 反例
 
 ```yaml
-description: Java 日志规范。当用户要「打日志、日志级别、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏、日志规范、日志分级、链路追踪、Logback、Async、JSON 日志」时使用。
+description: Go 并发与生命周期纪律：……当用户要「写 Go 并发、goroutine 泄漏、context 取消」时使用。不要用于：数据访问事务（查 go:go-data-access）、HTTP 中间件与路由（查 go:go-api-design）、通用编码规范（查 go:go-coding-method）、性能压测（查 go:go-performance-testing）。
 ```
-
-堆了十几个关键词，全是"该触发"，没有"不该触发"——范围太宽，agent 在非日志场景也容易误触发。
 
 ### 为什么错
 
-skill 的难点不是内容，是让 agent 在正确场景**想到**用它。只写"什么时候该触发"不写"什么时候不该触发"，边界外场景 agent 无法判断该不该用 → 过度触发 → 开发者烦 → 主动使用率下降（比漏触发危害更大）。策略倾向「宁可漏触发也不过度触发」。
+- **信息冗余**：目标 skill 的 description 就在同一个 skill 列表里，模型本来就能看到；“归 X”不增加任何新信息。
+- **否定不构成过滤器**：把“数据访问 / HTTP 路由”等词写进本 skill 的 description，反而让本 skill 与这些意图共享词汇面，可能拉高误触发。
+- **漂移面**：跨引用随改名、拆分、停用悬空；99+ 指针就是 99+ 个维护点。
+- **常驻成本**：边界尾巴全量常驻 skill 列表；本仓曾累计约 1.64 万字符。
+- **实证**：官方 34 个 skill 归属路由 0 条、37 个 agent 同级归属路由 0 条；本地三臂 A/B/C 126 次真实调用，删指针与删整段边界后触发选择零变化。见 [触发评测](../../docs/topics/skill-description-trigger-eval.md) 与 [ADR](../../docs/decisions/adr-20261128-skill-description-boundary.md)。
 
 ### 正例
 
 ```yaml
-description: Java 日志规范。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏」，或提到日志规范、日志分级、链路追踪时使用。不要用于：普通业务代码审查、非日志相关的性能优化、前端日志。
+description: Java 日志规范。当用户要「打日志、日志级别怎么选、SLF4J、@Slf4j、TraceId/MDC、@OperateLog、日志脱敏」，或提到日志规范、日志分级、链路追踪时使用。
 ```
 
-写「什么场景该触发」+「什么场景不该触发」两段，**明确边界比堆关键词有效**。
+- 正向触发在前、能力一句话收尾；**不写否定边界与归属路由**；正文只保留执行/安全约束。
+- 跨引用只允许两类：顺序/前置状态（`Use AFTER …`）与必须换入口的语义区分（指向具体命令）。
+- 路由写编排层：入口 command 正文、agent 派工表。
 
 ## 九、反模式/规范条目全强校验，不分级
 
@@ -651,10 +655,10 @@ description: 某方法论：A、B、C、D、E、F、G……当用户要「触发
 ### 正例
 
 ```yaml
-description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<关键用例2>、<关键用例3>，或提到<关键触发词>时使用。不用于<相邻能力1>、<相邻能力2>（各归对应 skill）。
+description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<关键用例2>、<关键用例3>，或提到<关键触发词>时使用。
 ```
 
-- 关键用例/正向触发放最前；负向边界压成一句，详细边界/工作流放 SKILL.md 正文或 `when_to_use`。
+- 关键用例/正向触发放最前；**不写否定边界**（内容放正文），不写归属路由（反模式八）。
 - 官方硬限：`description` 单独 1–1024 字符；Claude Code 中与 `when_to_use` 合计 1,536 字符截断。不设固定字符 KPI——复杂编排 skill 可以更长，判据仍是关键用例前置、无工作流总结、无长负向清单。
 - `when_to_use` 是 Claude Code 扩展字段，跨工具分发时 description 仍须独立成立。
 
@@ -733,10 +737,10 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 ### 为什么错
 
-- **机制错配**：两段式边界（反模式八）是 skill 自动触发的保护；command 只能 `/` 手动触发，正文矩阵管不住任何触发行为。
+- **机制错配**：description 的触发措辞只作用于 skill 自动触发（反模式八）；command 只能 `/` 手动触发，正文矩阵管不住任何触发行为。
 - **n² 复制**：每个命令描述其他 3-4 个命令的职责，改一处要同步 3-4 个文件，必漂移。
 - **上下文成本**：执行本命令的模型被塞入无关命令的能力清单，对完成任务零收益。
-- **description 已有一份**：命令菜单里的「不要用于」摘要才是选择入口时需要的那一份。
+- **description 已有一份**：命令菜单里的触发摘要才是选择入口时需要的那一份。
 
 ### 正例
 
@@ -748,7 +752,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 ```
 
 - 正文只留**可执行的重定向句**，一行一个去向。
-- 命令族的分工总览只写一处（插件 README 的命令表）；description 保留一句「不要用于」。
+- 命令族的分工总览只写一处（插件 README 的命令表）；description 只写触发与一句必要区分。
 - 机检：`repo-command-boundary-matrix`（ERROR）。
 
 ### 边界
@@ -1046,7 +1050,7 @@ where=guardian
 
 ### 边界
 
-- skill description 的 `不要用于：…（归 X）` 是当前分工，不是墓碑；保留。
+- skill description 的归属指针不再合法（反模式八）；分工清单只放 README 一处。
 - README 的「不归本插件」分工清单合法，但只放 README 一处。
 - 迁移指令（旧版文件怎么处理）、外部世界弃用知识（Spring Boot starter 改名、`@Deprecated`）、ADR / CHANGELOG / topics 状态段合法。
 - 「不设大批量门槛」这类当前规则删了会变义，保留。

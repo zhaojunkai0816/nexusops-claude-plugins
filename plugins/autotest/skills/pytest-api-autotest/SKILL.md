@@ -1,6 +1,6 @@
 ---
 name: pytest-api-autotest
-description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、接口/E2E 验证、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、AC 覆盖、接口/E2E 自动化、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。字段约束对账的产制归本 skill，UI 场景应用归 autotest:playwright-ui-autotest。不用于：单元测试（autotest:pytest-unit-test）、BDD（autotest:pytest-bdd）、Java 单测（java:junit）、UI 测试（autotest:playwright-ui-autotest）、覆盖率补测闭环（autotest:autotest-loop）。"
+description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、接口/E2E 验证、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、接口测试方法论、AO 四层、两层断言、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、AC 覆盖、接口/E2E 自动化、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。"
 user-invocable: false
 paths:
   - "**/*.py"
@@ -86,20 +86,3 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 
 只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。
 
-## 边界与周边（全插件路由中心）
-
-| 任务 | 去哪 |
-| --- | --- |
-| 写/改接口测试、开发全流程、架构审查、查规则 | 本 skill（按形态路由，见顶部表） |
-| BDD 业务流程测试（Gherkin） | `autotest:pytest-bdd` |
-| 基础设施单测（utils 纯逻辑 + pytest-cov） | `autotest:pytest-unit-test` |
-| Playwright UI 自动化 | `autotest:playwright-ui-autotest` |
-| 覆盖率补测闭环 / 分层边界判定 | `autotest:autotest-loop`（testing-layer-boundaries） |
-| 覆盖率 CLI 命令细节 / MCP | `autotest:autotest-loop-cli` |
-| 覆盖率采集（Maven/agent/jar/Docker 出 `.exec`） | `jacoco:jacoco` |
-| 跑起来交互实测出报告 | `webapp-testing:webapp-testing` |
-| 浏览器 CLI 直接操作 | `playwright-cli:playwright-cli` |
-| TDD 流程纪律 | `tdd:tdd-method` |
-| Java 侧单测 | `java:junit` |
-
-周边：PostToolUse lint hook（P01-P13 机械规则，Edit/Write 落盘 `.py` 自动查）。

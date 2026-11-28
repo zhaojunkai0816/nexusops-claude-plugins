@@ -1,5 +1,5 @@
 ---
-description: 知识库整理入口（手动触发）——一条命令把 docs/ 整理到规范态：全库审计六维（结构/覆盖/深度/格式/保鲜/过程泄漏）→ 一次确认 → 格式规范化 + 分组归位 + 按域派子代理补全重写 → 自动复核迭代 → 验收记分卡；确认态保护（有 confirmed 的文档只给 diff）；保留 generate/modify/append/rewrite 单文档干预。当用户要「知识库整理/知识库体检/文档太浅/格式乱/docs 重构/补全架构文档/知识库优化/文章分组/文档和代码对不上要更新」时使用。不要用于：生命周期去留（人工核对后处置）、纯增量漂移（项目上下文对账）、老项目整体结构重组（项目结构重组）。
+description: "知识库整理入口（手动触发）——一条命令把 docs/ 整理到规范态：全库审计六维（结构/覆盖/深度/格式/保鲜/过程泄漏）→ 一次确认 → 格式规范化 + 分组归位 + 按域派子代理补全重写 → 自动复核迭代 → 验收记分卡；确认态保护（有 confirmed 的文档只给 diff）；保留 generate/modify/append/rewrite 单文档干预。当用户要「知识库整理/知识库体检/文档太浅/格式乱/docs 重构/补全架构文档/知识库优化/文章分组/文档和代码对不上要更新」时使用。"
 argument-hint: "<整理范围或单文档动作，如：全库整理 / 改写 docs/domain/order.md>"
 allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---

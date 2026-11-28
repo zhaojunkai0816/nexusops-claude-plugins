@@ -1,6 +1,6 @@
 ---
 name: python-async-runtime
-description: Python 异步与并发正确性规范（FastAPI/async 服务）：async 里禁同步阻塞、外部调用强制 timeout、TaskGroup/gather 错误传播、取消与优雅关闭、后台任务边界、同步库桥接、GIL 与进程池、分布式锁与幂等防重。当用户要「async 怎么写、异步阻塞、事件循环、asyncio、TaskGroup、gather、超时、后台任务、并发、GIL、asyncio 里调同步库、FastAPI 并发、防重复提交」，或提到 Python 异步正确性时使用。不要用于：单测写法（查 python:python-testing）、数据库访问细节（查 python:python-data-access）、Java 并发（查 java:java-concurrency-guard）、前端并发。
+description: "Python 异步与并发正确性规范（FastAPI/async 服务）：async 里禁同步阻塞、外部调用强制 timeout、TaskGroup/gather 错误传播、取消与优雅关闭、后台任务边界、同步库桥接、GIL 与进程池、分布式锁与幂等防重。当用户要「async 怎么写、异步阻塞、事件循环、asyncio、TaskGroup、gather、超时、后台任务、并发、GIL、asyncio 里调同步库、FastAPI 并发、防重复提交」，或提到 Python 异步正确性时使用。"
 user-invocable: false
 paths:
   - "**/*.py"

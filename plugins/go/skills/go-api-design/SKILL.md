@@ -1,6 +1,6 @@
 ---
 name: go-api-design
-description: Go HTTP 接口契约设计：net/http（Go 1.22+ 方法路由）与 Chi 路由、请求/响应 DTO、统一错误结构与状态码、分页/游标、幂等键、版本与兼容、中间件（认证/恢复/请求 ID/超时/CORS/限流）、WebSocket 生命周期、优雅停机、OpenAPI。当用户要「设计 Go 接口、写 HTTP handler、Chi 路由怎么组织、Go 错误响应、Go 分页、Go 幂等、Go 中间件、Go WebSocket、Go 优雅停机、Go OpenAPI」或提到 Go REST 接口契约时使用。不要用于：gRPC/protobuf 契约（查 go:go-grpc）、数据访问与事务（查 go:go-data-access）、通用编码规范（查 go:go-coding-method）、前端接口调用。
+description: "Go HTTP 接口契约设计：net/http（Go 1.22+ 方法路由）与 Chi 路由、请求/响应 DTO、统一错误结构与状态码、分页/游标、幂等键、版本与兼容、中间件（认证/恢复/请求 ID/超时/CORS/限流）、WebSocket 生命周期、优雅停机、OpenAPI。当用户要「设计 Go 接口、写 HTTP handler、Chi 路由怎么组织、Go 错误响应、Go 分页、Go 幂等、Go 中间件、Go WebSocket、Go 优雅停机、Go OpenAPI」或提到 Go REST 接口契约时使用。"
 user-invocable: false
 paths:
   - "**/handler/**"

@@ -1,6 +1,6 @@
 ---
 name: python-observability
-description: Python 服务端可观测规范（FastAPI）：stdlib logging/structlog 统一门面、JSON 结构化日志、trace_id contextvars + 中间件、访问日志、错误日志与异常链、PII 脱敏、Prometheus 指标、OpenTelemetry 埋点边界。当用户要「Python 日志规范、logging 配置、structlog、结构化日志、trace_id、链路追踪、访问日志、指标、Prometheus、OpenTelemetry、日志脱敏、打日志」，或提到 Python 可观测时使用。不要用于：日志性能与级别选择以外的业务审查、前端埋点、Java 日志（查 java:java-logging）、测试写法（查 python:python-testing）。
+description: "Python 服务端可观测规范（FastAPI）：stdlib logging/structlog 统一门面、JSON 结构化日志、trace_id contextvars + 中间件、访问日志、错误日志与异常链、PII 脱敏、Prometheus 指标、OpenTelemetry 埋点边界。当用户要「Python 日志规范、logging 配置、structlog、结构化日志、trace_id、链路追踪、访问日志、指标、Prometheus、OpenTelemetry、日志脱敏、打日志」，或提到 Python 可观测时使用。"
 user-invocable: false
 paths:
   - "**/*.py"

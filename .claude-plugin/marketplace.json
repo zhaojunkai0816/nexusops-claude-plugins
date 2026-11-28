@@ -9,13 +9,13 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "1.13.5"
+      "version": "1.13.6"
     },
     {
       "name": "mysql",
       "source": "./plugins/mysql",
       "description": "MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 project.local.yaml，不进仓库；库表设计与零停机迁移方法论归 db 插件",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "relevance": {
         "topic": "MySQL",
         "signals": {
@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.34.2",
+      "version": "1.34.3",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.16.11",
+      "version": "1.16.12",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,19 +65,19 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.16.11"
+      "version": "1.16.12"
     },
     {
       "name": "web",
       "source": "./plugins/web",
       "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
-      "version": "2.0.0"
+      "version": "2.0.1"
     },
     {
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -98,31 +98,31 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架与上下文演进：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估（两臂 Δ + 代理信号，两入口 command）+ ainmm-init 上下文初始化 skill（/project:new 加载）+ 协作规范/持续学习/观测 skill 集；文档生命周期治理归 /knowledge:curate",
-      "version": "4.0.0"
+      "version": "4.0.1"
     },
     {
       "name": "knowledge",
       "source": "./plugins/knowledge",
       "description": "项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议、文档生命周期治理；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检、/knowledge:curate 生命周期治理。上下文冷启动归 /project:new，漂移对账归 /ainmm:update",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "2.0.1"
+      "version": "2.0.2"
     },
     {
       "name": "code-quality",
       "source": "./plugins/code-quality",
       "description": "代码质量度量硬门：CRAP 风险分 / 变异测试 / 结构重复检测（crapper/mutator/dryer 外置 CLI，三库必需）+ `.metrics/` 快照与 metrics gate 调用；diff 审查方法归 code-review，补测闭环归 autotest",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "webapp-testing",
       "source": "./plugins/webapp-testing",
       "description": "Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "relevance": {
         "topic": "Web 端到端测试",
         "signals": {
@@ -138,55 +138,55 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.15.0"
+      "version": "1.15.1"
     },
     {
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库；/performance:test 跑 k6 负载、Lighthouse、基准与执行计划并判定达标。编码优化归各栈插件",
-      "version": "0.5.0"
+      "version": "0.5.1"
     },
     {
       "name": "tdd",
       "source": "./plugins/tdd",
       "description": "TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关",
-      "version": "1.3.4"
+      "version": "1.3.5"
     },
     {
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "0.8.0"
+      "version": "0.8.1"
     },
     {
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.9.9"
+      "version": "1.9.10"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "3.2.0"
+      "version": "3.2.1"
     },
     {
       "name": "debug",
       "source": "./plugins/debug",
       "description": "调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer",
-      "version": "1.15.0"
+      "version": "1.15.1"
     },
     {
       "name": "db",
       "source": "./plugins/db",
       "description": "数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "relevance": {
         "topic": "数据库设计",
         "signals": {
@@ -201,25 +201,25 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "0.4.0"
+      "version": "0.4.1"
     },
     {
       "name": "diagramming",
       "source": "./plugins/diagramming",
       "description": "通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "incident",
       "source": "./plugins/incident",
       "description": "事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
       "description": "JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "relevance": {
         "topic": "JaCoCo 覆盖率",
         "signals": {
@@ -234,7 +234,7 @@
       "name": "python",
       "source": "./plugins/python",
       "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
-      "version": "2.7.6",
+      "version": "2.7.7",
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {
@@ -251,7 +251,7 @@
       "name": "go",
       "source": "./plugins/go",
       "description": "Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker。由 agile-dev:go-developer 加载",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "relevance": {
         "topic": "Go 服务端 / gRPC / CLI / worker",
         "signals": {
@@ -326,13 +326,13 @@
       "name": "lucide-icons",
       "source": "./plugins/lucide-icons",
       "description": "Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.0.0"
+      "version": "2.0.1"
     },
     {
       "name": "chrome-devtools-mcp",
@@ -344,13 +344,13 @@
       "name": "skills",
       "source": "./plugins/skills",
       "description": "Agent Skill 设计与评测双 skill：设计方法论（两层规范/三层渐进加载/description 触发词+边界/TDD 式构建/评测驱动/五设计模式）+ 静态质量评审（触发元数据硬门+8 维加权锚点评分，deep 多视角与 compare 对比可选）。管 skill 怎么设计与评；运行时效果归 plugin eval 两臂消融，跑批执行归官方 skill-creator",
-      "version": "1.3.1"
+      "version": "1.3.2"
     },
     {
       "name": "project",
       "source": "./plugins/project",
       "description": "项目初始化标准与版本管理：/project:new 一步落工程骨架 + 加载 ainmm:ainmm-init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件",
-      "version": "3.0.0",
+      "version": "3.0.1",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
@@ -369,19 +369,19 @@
       "name": "component-cli",
       "source": "./plugins/component-cli",
       "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
-      "version": "0.2.3"
+      "version": "0.2.4"
     },
     {
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵 + 文件预算守卫 + 上下文水位与自交接（认领、租约、血缘与执行台账；/guardian:handoff 手动生成交接与续做提示词）+ hook 观测日志 + /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.6.1"
+      "version": "1.6.2"
     },
     {
       "name": "multica",
       "source": "./plugins/multica",
       "description": "Multica 平台双 skill：平台操作契约 + 按用户需求采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位与续跑、集成踩坑）",
-      "version": "0.2.0"
+      "version": "0.2.1"
     }
   ]
 }

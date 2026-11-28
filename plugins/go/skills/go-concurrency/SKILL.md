@@ -1,6 +1,6 @@
 ---
 name: go-concurrency
-description: Go 并发与生命周期纪律：goroutine 归属与退出条件、context 取消、errgroup、channel/sync、worker pool 与背压、timer/ticker 泄漏、race detector、优雅停机与信号处理。当用户要「写 Go 并发、goroutine 泄漏、context 取消、errgroup、channel 怎么用、worker pool、Go 竞态、go test -race、Go 优雅停机、Go 信号处理」或提到 Go 并发正确性时使用。不要用于：数据访问事务（查 go:go-data-access）、HTTP 中间件与路由（查 go:go-api-design）、通用编码规范（查 go:go-coding-method）、性能压测（查 go:go-performance-testing）。
+description: "Go 并发与生命周期纪律：goroutine 归属与退出条件、context 取消、errgroup、channel/sync、worker pool 与背压、timer/ticker 泄漏、race detector、优雅停机与信号处理。当用户要「写 Go 并发、goroutine 泄漏、context 取消、errgroup、channel 怎么用、worker pool、Go 竞态、go test -race、Go 优雅停机、Go 信号处理」或提到 Go 并发正确性时使用。"
 user-invocable: false
 paths:
   - "**/*.go"

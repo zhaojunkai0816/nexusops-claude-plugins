@@ -2,6 +2,14 @@
 
 `debug` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.2.1 - 2026-11-28
+
+### 新增
+- 全量插件补全 CHANGELOG 并接线发版维护
+
+### 修复
+- description 删除否定边界与归属路由，正文边界收敛为执行约束
+
 ## 1.2.0 - 2026-11-17
 
 ### 新增

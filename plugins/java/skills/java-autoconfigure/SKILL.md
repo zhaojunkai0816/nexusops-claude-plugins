@@ -1,6 +1,6 @@
 ---
 name: java-autoconfigure
-description: Spring Boot 自动装配与公共库（starter/base 模块）编写规范。当用户要「写 starter、写公共库/base 模块、自动装配、@AutoConfiguration、@ConditionalOnClass、@ConditionalOnBean、@ConditionalOnMissingBean、@EnableConfigurationProperties、加依赖即生效、opt-in 惰性装配、封装第三方库、AutoConfiguration.imports 怎么写、下游 Bean 覆盖默认装配、optional 依赖不传递、NoClassDefFoundError 装配失败」，或 review 公共库/starter 装配代码时使用。不要用于：业务应用内普通 @Configuration/@Component 配置类（项目内配置不是库）、异常体系与错误响应（查 java:java-error-handling）、DAO 持久层（查 java:mybatis）、Spring Security 过滤器链（查项目现状）。
+description: "Spring Boot 自动装配与公共库（starter/base 模块）编写规范。当用户要「写 starter、写公共库/base 模块、自动装配、@AutoConfiguration、@ConditionalOnClass、@ConditionalOnBean、@ConditionalOnMissingBean、@EnableConfigurationProperties、加依赖即生效、opt-in 惰性装配、封装第三方库、AutoConfiguration.imports 怎么写、下游 Bean 覆盖默认装配、optional 依赖不传递、NoClassDefFoundError 装配失败」，或 review 公共库/starter 装配代码时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

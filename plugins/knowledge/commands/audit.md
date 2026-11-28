@@ -1,5 +1,5 @@
 ---
-description: 知识库体检入口（手动触发）——只诊断不改：跑确定性检查（结构 / 索引 / 保鲜 / 正文指标）→ 审计六维 → 输出分级动作表与验收记分卡，可选语义复核。当用户要「知识库体检、审计 docs、文档过期、深度不够、格式乱、知识库打分、只看看不改」时使用。不要用于：整理落盘（/knowledge:organize）、生命周期去留（人工核对后处置）、纯增量漂移（项目上下文对账）。
+description: "知识库体检入口（手动触发）——只诊断不改：跑确定性检查（结构 / 索引 / 保鲜 / 正文指标）→ 审计六维 → 输出分级动作表与验收记分卡，可选语义复核。当用户要「知识库体检、审计 docs、文档过期、深度不够、格式乱、知识库打分、只看看不改」时使用。"
 argument-hint: "<体检范围，如：全库 / docs/domain>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---

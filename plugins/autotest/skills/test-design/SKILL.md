@@ -1,6 +1,6 @@
 ---
 name: test-design
-description: "测试设计与变异门方法论：TEST-DESIGN.md 的结构（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵）、AC 样例变异门的样例值变异与结果变异、ac-examples schema、runner 契约、变异覆盖率与检出率。当用户要「产测试设计、设计测试方案、test-design、AC 层矩阵、字段三方对账、结果锚点、样例变异、结果变异、变异覆盖率、变异检出率、ac-examples、mutation runner」时使用。不用于：生产代码改动、AC/需求定义（归产品侧）、源码变异与 CRAP/DRY 度量（code-quality:quality-metrics）、接口/UI 测试落码（autotest:pytest-api-autotest / autotest:playwright-ui-autotest）。"
+description: "测试设计与变异门方法论：TEST-DESIGN.md 的结构（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵）、AC 样例变异门的样例值变异与结果变异、ac-examples schema、runner 契约、变异覆盖率与检出率。当用户要「产测试设计、设计测试方案、test-design、AC 层矩阵、字段三方对账、结果锚点、样例变异、结果变异、变异覆盖率、变异检出率、ac-examples、mutation runner」时使用。"
 user-invocable: false
 ---
 
@@ -82,8 +82,8 @@ user-invocable: false
 - 验收模式：测试覆盖报告 markdown，含 AC 覆盖统计、结果锚点核验、样例变异门结果（两类变异分列 + 两个指标）、覆盖矩阵、待确认点与置信度。
 - 返回时结论先行，再给证据（命令/路径）；不裸内部代号。
 
-## 边界
+## 执行约束
 
-- 不写生产代码、不写测试码、不定义或改 AC；补测落码归 `autotest:pytest-api-autotest` / `autotest:playwright-ui-autotest` 等落码 skill。
-- 源码变异（改算符/常量）与 CRAP/DRY 硬门归 `code-quality:quality-metrics`；本 skill 只做测试资产变异。
+- 不写生产代码、不写测试码、不定义或改 AC。
+- 本 skill 只做测试资产变异，不做源码变异与 CRAP/DRY 硬门。
 - 结果锚点由设计侧产出；本 skill 负责映射与验证，不自行定义「什么算成功」。

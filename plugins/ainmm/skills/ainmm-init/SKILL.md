@@ -1,6 +1,6 @@
 ---
 name: ainmm-init
-description: AI 上下文初始化方法论：项目冷启动生成 AGENTS.md 地图、docs/ 结构、MEMORY.md、project.local.yaml、PREREQUISITES.md 与协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns），可选装配版本模块/知识库结构/CRG 接入；生成物禁机器私有值，署名校验+溯源默认装。不要用于：工程骨架（project:project-scaffold）、文档生命周期治理（/knowledge:curate）、漂移对账（/ainmm:update）。
+description: "AI 上下文初始化方法论：项目冷启动生成 AGENTS.md 地图、docs/ 结构、MEMORY.md、project.local.yaml、PREREQUISITES.md 与协作机制 rules（verification-gates/collaboration-contract/known-bad-patterns），可选装配版本模块/知识库结构/CRG 接入；生成物禁机器私有值，署名校验+溯源默认装。"
 user-invocable: false
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
 ---
@@ -310,7 +310,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 红线
 
-- **搭骨架只给新项目、只搭骨架**：已有构建文件/源码的项目不重建骨架（可只建上下文；骨架漂移走 `/ainmm:update` 对账）；project 插件不可用如实停下，不静默跳过骨架继续建上下文（会产出占位符上下文）。骨架只含基础设施、必配基础组件与健康检查，**禁业务代码**（边界见 `project:project-scaffold`「初始化边界」节）。
+- **搭骨架只给新项目、只搭骨架**：已有构建文件/源码的项目不重建骨架（可只建上下文；骨架漂移走 `/ainmm:update` 对账）；project 插件不可用如实停下，不静默跳过骨架继续建上下文（会产出占位符上下文）。骨架只含基础设施、必配基础组件与健康检查，**禁业务代码**（边界见 `project:project-scaffold`「初始化约束」节）。
 - **知识结构用户确认后才落地**：不自动判定、不预设结构——先判既有知识载体（有则遵循治理），没有才按证据推导目录提案，2.6 用户确认后才建；需求管理目录（requirements/spec/backlog）只在用户确认需要需求流目录时才建，不因扫描到 DDD/需求信号自动建；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
 - **可选模块必须由用户确认后才装**：版本模块、docs 结构与 CRG 代码图谱都按 AskUserQuestion 的确认结果落地（适用信号只作候选推荐，不自动装）；决策缺失 → 标待确认、不装，不默认全家桶。
 - **CRG 接入只补缺不覆盖**：`.claude/code-review-graph.yaml`/`.mcp.json`/`.mcp.json.example` 已有内容只补缺失条目不覆盖既有；register 纯增量不动其他项目仓库；CLI 未装经用户确认后 agent 自装。

@@ -1,6 +1,6 @@
 ---
 name: ainmm-guide
-description: AINMM AI Native 成熟度评估与提升——五维度（上下文工程/能力封装/验证回路/协作契约/自进化）评分定级 ML1-ML5、短板定位与逐级提升路径。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/从 ML1 到 ML2/补短板/演进路径/下一步做什么」时使用。不要用于：查协作规范/Gate/memory/陷阱（用 ainmm:ainmm-norms）、出 skill 使用观测报告（用 ainmm:ainmm-observation）、初始化上下文（/project:new）。
+description: "AINMM AI Native 成熟度评估与提升——五维度（上下文工程/能力封装/验证回路/协作契约/自进化）评分定级 ML1-ML5、短板定位与逐级提升路径。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/从 ML1 到 ML2/补短板/演进路径/下一步做什么」时使用。"
 user-invocable: true
 ---
 

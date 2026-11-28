@@ -1,6 +1,6 @@
 ---
 name: drawio-delivery
-description: 可选 Draw.io / diagrams.net 可编辑交付。仅在用户明确要求「Draw.io、.drawio、diagrams.net、可编辑架构图/流程图、本地 Draw.io MCP」时使用。把已有图模型/证据转成可编辑交付物，源模型仍是唯一真相源。不要用于：默认图交付（先用 diagramming:mermaid-diagrams 或 diagramming:graphviz-diagrams）、C4 语义建模（查 architecture:c4-modeling）、UI 线框/视觉设计（product-design / ui-ux-pro-max）、数据图表（dataviz）。
+description: "可选 Draw.io / diagrams.net 可编辑交付。仅在用户明确要求「Draw.io、.drawio、diagrams.net、可编辑架构图/流程图、本地 Draw.io MCP」时使用。把已有图模型/证据转成可编辑交付物，源模型仍是唯一真相源。"
 user-invocable: false
 ---
 

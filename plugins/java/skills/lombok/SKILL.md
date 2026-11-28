@@ -1,6 +1,6 @@
 ---
 name: lombok
-description: Lombok 注解规范：用注解消重复样板（getter/setter/构造/equals/hashCode/toString/builder/log），出现重复样板先想 Lombok 别手写。当用户要「写 Java 实体/DTO/VO、加 getter setter、加构造器、写 builder、写 toString equals、加日志字段、@Data @Getter @Setter @RequiredArgsConstructor @AllArgsConstructor @NoArgsConstructor @Builder @Slf4j @Value @UtilityClass」，或提到 Lombok、样板代码、手写一堆 getter、@Data、@Builder、构造注入、Slf4j 时使用。 不要用于：对象映射（查 java:mapstruct）、非 Java 语言样板代码。
+description: "Lombok 注解规范：用注解消重复样板（getter/setter/构造/equals/hashCode/toString/builder/log），出现重复样板先想 Lombok 别手写。当用户要「写 Java 实体/DTO/VO、加 getter setter、加构造器、写 builder、写 toString equals、加日志字段、@Data @Getter @Setter @RequiredArgsConstructor @AllArgsConstructor @NoArgsConstructor @Builder @Slf4j @Value @UtilityClass」，或提到 Lombok、样板代码、手写一堆 getter、@Data、@Builder、构造注入、Slf4j 时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

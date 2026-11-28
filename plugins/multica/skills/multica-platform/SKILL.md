@@ -1,6 +1,6 @@
 ---
 name: multica-platform
-description: "本 skill 用于在 Multica 平台执行操作：查询与创建 issue、评论与附件、子事项与阶段、状态迁移与 workflow、属性与标签、PR 关联、agent 与 squad、autopilot 与 wakeup、project 与 runtime、本地环境、workspace 技能导入。当用户要在 Multica 建/查/改 issue、给 issue 评论、把任务派给 agent、调整 workflow、排查 run 为什么没跑或没触发、导入技能，或当前会话运行在 Multica run 内需要平台命令契约时使用。不用于设计 Multica 接入方案（用 multica:multica-integration）。"
+description: "本 skill 用于在 Multica 平台执行操作：查询与创建 issue、评论与附件、子事项与阶段、状态迁移与 workflow、属性与标签、PR 关联、agent 与 squad、autopilot 与 wakeup、project 与 runtime、本地环境、workspace 技能导入。当用户要在 Multica 建/查/改 issue、给 issue 评论、把任务派给 agent、调整 workflow、排查 run 为什么没跑或没触发、导入技能，或当前会话运行在 Multica run 内需要平台命令契约时使用。"
 user-invocable: false
 allowed-tools: Bash(multica *), Bash(git *)
 ---
@@ -88,13 +88,13 @@ multica skill import|refresh|update|delete
 - 评论只写结论、证据指针与下一步，建议 ≤20 行 / 1500 字；长内容落仓库文档或附件。
 - 报告、日志与证据的落点遵循项目约定；不要把原始日志、数据库导出、凭据塞进评论或附件。
 
-## 异常分类与转交
+## 异常分类
 
 1. 预期行为：平台就是这么设计的，解释契约。
 2. 配置问题：workflow、project resource、agent 绑定、runtime 状态。
 3. 产品限制：权限、上限、provider 能力。
 4. 真实缺陷：可复现、与文档契约矛盾。
-5. 设计问题：门、状态模型、issue 层级、续跑策略 → `multica:multica-integration`。
+5. 设计问题：门、状态模型、issue 层级、续跑策略。
 
 不要为了消除抱怨而静默改路由、brief 或触发方式。这些是产品契约，改动前先确认。
 

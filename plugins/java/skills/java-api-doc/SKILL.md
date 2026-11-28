@@ -1,6 +1,6 @@
 ---
 name: java-api-doc
-description: Java 后端接口文档规范（springdoc / OpenAPI3，Spring Boot 4.1）。当用户要「加 swagger、springdoc、接口文档、接口在文档里不显示、@Tag、@Operation、@Schema、swagger-ui、OpenAPI 注解、生产要不要开 swagger、文档怎么配、联调调接口带 token」，或 review 接口文档注解时使用。不要用于：REST 契约设计（查 java:java-api-design）、SwaggerConfig 与 starter 装配守卫（查 java:java-autoconfigure）、敏感字段脱敏加密（查 java:java-sensitive-data）、全局异常与错误响应（查 java:java-error-handling）。
+description: "Java 后端接口文档规范（springdoc / OpenAPI3，Spring Boot 4.1）。当用户要「加 swagger、springdoc、接口文档、接口在文档里不显示、@Tag、@Operation、@Schema、swagger-ui、OpenAPI 注解、生产要不要开 swagger、文档怎么配、联调调接口带 token」，或 review 接口文档注解时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

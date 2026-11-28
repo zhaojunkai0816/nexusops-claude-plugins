@@ -1,6 +1,6 @@
 ---
 name: ainmm-self-improving
-description: AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。不要用于：skill 使用观测报告（用 ainmm:ainmm-observation）、成熟度评估打分（用 ainmm:ainmm-guide）、memory 存放格式细节（见项目 AGENTS.md「记忆」段）、上下文初始化（/project:new）、command/agent 编排层的设计（用户主动创建，不在本 skill 升维路由内）。
+description: "AINMM Self-Improving 持续学习闭环——任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/学习事件提取/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/认知闭环」，或任务收尾做回写、问某次试错值不值得记时使用。"
 user-invocable: false
 ---
 
@@ -20,10 +20,9 @@ user-invocable: false
 - **注入入口**：SOP ② 状态恢复（同上，含项目 `.claude/skills/` 既有固化能力优先复用）。
 - **回写入口**：`/ainmm:update` 对账三态 + 两型升维建议 + 固化效果对账。
 
-## 何时用 / 何时不用
+## 何时用
 
 - **用**：任务收尾（SOP ⑧）提取学习事件 + 识别重复操作；用户说「沉淀一下/这次的教训记一下/用户纠正了什么/这个流程每次都手写」；`/ainmm:update` 做沉淀效果回写对账与固化提议。
-- **不用**：skill 使用观测报告（`ainmm:ainmm-observation`——插件库维护视角的姊妹环）；memory 存放格式细节（项目 AGENTS.md「记忆」段）；成熟度评估（`ainmm:ainmm-guide`）；command/agent 编排设计。
 
 ## 0. 闭环全景与两环分工
 

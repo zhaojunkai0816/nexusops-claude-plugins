@@ -1,6 +1,6 @@
 ---
 name: code-review-graph
-description: CRG（code-review-graph）知识图谱完整使用手册——30 个 MCP 图谱工具 + CLI 的选型、参数、硬约束与六大工作流（探索代码库/调试排障/变更审查/PR 审查/安全重构/架构健康）。当用户要「探索代码/理解代码库结构/找定义/找调用链/影响面分析/变更审查拿上下文/安全重构/找死代码/架构概览/跨仓搜代码/建图谱」，或提到 CRG、code-review-graph、代码图谱、mcp__code-review-graph__ 工具时使用。不要用于：非代码文本搜索（配置值/字符串/文档，直接 Grep）；图谱未建且用户不打算建（降级 Grep/Read，见正文降级链）；完整排障方法论（用 debug:debug-method）；审查方法论与流程编排（用 code-review:code-review-method）——本 skill 只管「怎么查图谱」。
+description: "CRG知识图谱完整使用手册——30 个 MCP 图谱工具 + CLI 的选型、参数、硬约束与六大工作流（探索代码库/调试排障/变更审查/PR 审查/安全重构/架构健康）。当用户要「探索代码/理解代码库结构/找定义/找调用链/影响面分析/变更审查拿上下文/安全重构/找死代码/架构概览/跨仓搜代码/建图谱」，或提到 CRG、code-review-graph、代码图谱、mcp__code-review-graph__ 工具时使用。"
 user-invocable: false
 ---
 

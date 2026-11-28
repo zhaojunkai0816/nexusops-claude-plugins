@@ -1,6 +1,6 @@
 ---
 name: go-error-handling
-description: Go 错误处理规范：%w 包装、sentinel 与自定义错误类型、errors.Is/As、边界错误分层、禁重复日志、panic/recover 边界、HTTP 与 gRPC 错误映射。当用户要「Go 错误处理、error 怎么包装、%w、errors.Is、errors.As、自定义错误、panic recover、Go 错误码、Go 错误响应映射、Go 不重复打日志」或提到 Go 错误设计时使用。不要用于：HTTP 错误响应结构（查 go:go-api-design）、gRPC status 映射（查 go:go-grpc）、数据层 SQLSTATE 判定（查 go:go-data-access）、通用编码规范（查 go:go-coding-method）。
+description: "Go 错误处理规范：%w 包装、sentinel 与自定义错误类型、errors.Is/As、边界错误分层、禁重复日志、panic/recover 边界、HTTP 与 gRPC 错误映射。当用户要「Go 错误处理、error 怎么包装、%w、errors.Is、errors.As、自定义错误、panic recover、Go 错误码、Go 错误响应映射、Go 不重复打日志」或提到 Go 错误设计时使用。"
 user-invocable: false
 paths:
   - "**/*.go"

@@ -1,6 +1,6 @@
 ---
 name: architecture-health
-description: 架构产物健康与一致性检查。当用户要「架构文档/图是否过期、和代码/配置/运行时/ADR 是否一致、架构产物能否追溯和再生、diff 架构变化、CI 式架构检查、维护架构文档」时使用。输出一致性检查、过期清单、diff 与维护建议。不要用于：架构风险评审（查 architecture:risk-review）、现状建模（查 architecture:system-modeling）、演进规划（查 architecture:evolution-planner）、代码级审查（查 code-review:code-review-method）。
+description: "架构产物健康与一致性检查。当用户要「架构文档/图是否过期、和代码/配置/运行时/ADR 是否一致、架构产物能否追溯和再生、diff 架构变化、CI 式架构检查、维护架构文档」时使用。输出一致性检查、过期清单、diff 与维护建议。"
 user-invocable: false
 ---
 
@@ -18,7 +18,7 @@ user-invocable: false
 
 场景 references 按工作流步骤条件触发加载，不必全读。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -29,7 +29,6 @@ user-invocable: false
 - CI 式架构检查：可重复的校验规则与命令。
 - 维护建议：哪些产物该合并、拆分、删除、再生。
 
-不用于：架构评审与风险（`risk-review`）、现状建模（`system-modeling`）、演进路线（`evolution-planner`）、代码审查（`code-review`）。
 
 ## 检查维度
 

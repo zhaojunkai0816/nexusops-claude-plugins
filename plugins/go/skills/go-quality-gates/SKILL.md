@@ -1,6 +1,6 @@
 ---
 name: go-quality-gates
-description: Go 工程质量门禁：gofmt、go vet、go build、staticcheck、golangci-lint、go test -race、coverage ratchet、govulncheck、go mod tidy 漂移、Makefile 与 CI 同构、Gate 命令与排障。当用户要「Go 工程质量、配置 go vet、gofmt、staticcheck、golangci-lint、go test -race、Go 覆盖率、govulncheck、go mod tidy、Go Makefile、Go CI、Go Gate 怎么跑」或提到 Go 代码质量、Go 工程规范时使用。不要用于：具体业务编码方法论（查 go:go-coding-method）、HTTP/gRPC 契约（查 go:go-api-design 或 go:go-grpc）、数据访问（查 go:go-data-access）、测试用例设计（查 go:go-testing）、Java/Python/前端等非 Go 工程。
+description: "Go 工程质量门禁：gofmt、go vet、go build、staticcheck、golangci-lint、go test -race、coverage ratchet、govulncheck、go mod tidy 漂移、Makefile 与 CI 同构、Gate 命令与排障。当用户要「Go 工程质量、配置 go vet、gofmt、staticcheck、golangci-lint、go test -race、Go 覆盖率、govulncheck、go mod tidy、Go Makefile、Go CI、Go Gate 怎么跑」或提到 Go 代码质量、Go 工程规范时使用。"
 user-invocable: false
 paths:
   - "**/go.mod"

@@ -1,6 +1,6 @@
 ---
 name: c4-modeling
-description: C4 / Structurizr DSL 建模基础。当用户要「C4 模型、系统上下文图、容器图、组件图、Structurizr DSL、workspace.dsl、系统全景图」，或要把架构证据转成可维护的 C4 语义源时使用。输出 Structurizr DSL 源文件落盘，视图按需导出。不要用于：现状理解/证据模型（查 architecture:system-modeling）、稠密依赖/风险/血缘大图（查 diagramming:graphviz-diagrams）、部署/运行时拓扑（查 architecture:deployment-topology）、代码级审查（查 code-review:code-review-method）。
+description: "C4 / Structurizr DSL 建模基础。当用户要「C4 模型、系统上下文图、容器图、组件图、Structurizr DSL、workspace.dsl、系统全景图」，或要把架构证据转成可维护的 C4 语义源时使用。输出 Structurizr DSL 源文件落盘，视图按需导出。"
 user-invocable: false
 ---
 
@@ -14,7 +14,6 @@ user-invocable: false
 - 需要长期维护的系统全景、边界、容器划分。
 - `system-modeling` / `stakeholder-views` 需要 C4 视图时。
 
-不用于：现状理解与证据建模（用 `architecture:system-modeling`，本 skill 只管 C4 语义源塑形）；稠密依赖、影响、风险、血缘（用 DOT）；部署/运行时拓扑（用 `deployment-topology`）；代码级审查。
 
 ## 共享门
 

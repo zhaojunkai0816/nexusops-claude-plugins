@@ -1,6 +1,6 @@
 ---
 name: multica-integration
-description: "本 skill 用于设计并评审 Multica 接入方案：当用户要设计或评审 Multica 交付链、把现有流程搬到 Multica、规划状态与 workflow、判断怎么拆 issue、设计编排器与子代理分工时使用。覆盖交付/台账项目、issue 层级、人工门、并行与上下文水位续跑。不用于：日常平台命令与 issue 操作、run 现场排障（用 multica:multica-platform）；通用敏捷交付角色方法论（用 agile-dev）。"
+description: "本 skill 用于设计并评审 Multica 接入方案：当用户要设计或评审 Multica 交付链、把现有流程搬到 Multica、规划状态与 workflow、判断怎么拆 issue、设计编排器与子代理分工时使用。覆盖交付/台账项目、issue 层级、人工门、并行与上下文水位续跑。"
 user-invocable: false
 allowed-tools: Bash(multica *), Bash(git *), Bash(nexusops-rules *), Read, Grep, Glob
 ---
@@ -110,7 +110,7 @@ headless 或用户说「你看着办」时取默认值，把假设写进方案�
 3. **状态管谁接，阶段管做到哪，类型管走哪条路**。人工门必须是状态，不是评论约定。
 4. **上下文水位是必选项**：每个方案都要写指标、阈值、提醒与交接动作、检查点位置、续跑协议；没有水位策略的方案不算完成。用 `guardian` 的 context hook 落地，长任务走 issue run。
 
-## 异常分类与转交
+## 异常分类
 
 - 日常命令、状态迁移、评论、mention、wakeup 的现场问题 → `multica:multica-platform`。
 - worktree、baseline 提交、daemon 回收、runtime 在线等运行时问题 → `multica:multica-platform` 的 runtimes-environments。

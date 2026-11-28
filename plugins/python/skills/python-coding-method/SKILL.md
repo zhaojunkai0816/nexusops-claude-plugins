@@ -1,6 +1,6 @@
 ---
 name: python-coding-method
-description: Python FastAPI 后端编码方法论：类型优先、边界模型化、FastAPI 项目分层落位（运行时 Grep 项目现状定）、分批编码 + 每批 Gate、Python 常见陷阱对照。当用户要「写 Python 后端、实现 FastAPI 接口、分层怎么放、FastAPI 项目结构、Python 代码怎么写、Python 陷阱、分批编码」，或提到 Python 服务端编码时使用。不要用于：Python 工程门禁与工具配置（查 python:python-quality-gates）、接口边界建模与错误结构（查 python:python-api-design）、数据库访问与迁移（查 python:python-data-access）、异步并发正确性（查 python:python-async-runtime）、测试写法（查 python:python-testing）、Django/Flask 等其他框架、Java/前端等非 Python 栈。
+description: "Python FastAPI 后端编码方法论：类型优先、边界模型化、FastAPI 项目分层落位（运行时 Grep 项目现状定）、分批编码 + 每批 Gate、Python 常见陷阱对照。当用户要「写 Python 后端、实现 FastAPI 接口、分层怎么放、FastAPI 项目结构、Python 代码怎么写、Python 陷阱、分批编码」，或提到 Python 服务端编码时使用。"
 user-invocable: false
 paths:
   - "**/*.py"

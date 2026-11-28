@@ -1,6 +1,6 @@
 ---
 name: autotest-loop-cli
-description: "本地 nexusops-autotest-loop-cli CLI/MCP 使用方法：覆盖率入账、查询、缺口建议与趋势（SQLite coverage.db）。当用户要「跑覆盖率 CLI、看覆盖率缺口、覆盖率报告、覆盖率入台账、report serve 驾驶舱」，或提到 nexusops-autotest-loop-cli / coverage.db / suggest tests 时使用。不用于：产出覆盖率数据（Java 采集 jacoco:jacoco、前端采集 nexusops-fe-coverage-agent）、补测闭环编排（autotest:autotest-loop）、前端插桩构建配置。"
+description: "本地 nexusops-autotest-loop-cli CLI/MCP 使用方法：覆盖率入账、查询、缺口建议与趋势（SQLite coverage.db）。当用户要「跑覆盖率 CLI、看覆盖率缺口、覆盖率报告、覆盖率入台账、report serve 驾驶舱」，或提到 nexusops-autotest-loop-cli / coverage.db / suggest tests 时使用。"
 user-invocable: false
 ---
 

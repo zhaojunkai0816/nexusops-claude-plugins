@@ -1,6 +1,6 @@
 ---
 name: vue-standards
-description: Vue 项目编码规范（公司级落地版）：SFC 区块与 script 内组织顺序、组件/文件/composable 命名约定、目录参考骨架、路由组织（懒加载/根 redirect/模块拆分）、ESLint+Prettier 关键规则、注释三层粒度。当用户要「Vue 组件怎么命名、SFC/script setup 代码怎么组织、Vue 目录结构怎么搭、路由怎么拆分/守卫放哪、ESLint/Prettier 怎么配、代码注释怎么写」，或提到 Vue 编码规范、命名规范、SFC 结构、组件选项顺序时使用。不要用于：组件响应性写法与状态/性能方法论（查 vue:vue-coding-method / vue:vue-state-management / vue:vue-performance）、测试写法（查 vue:vue-test）、UI/UX 设计（查 ui-ux-pro-max:ui-ux-pro-max）。
+description: "Vue 项目编码规范（公司级落地版）：SFC 区块与 script 内组织顺序、组件/文件/composable 命名约定、目录参考骨架、路由组织（懒加载/根 redirect/模块拆分）、ESLint+Prettier 关键规则、注释三层粒度。当用户要「Vue 组件怎么命名、SFC/script setup 代码怎么组织、Vue 目录结构怎么搭、路由怎么拆分/守卫放哪、ESLint/Prettier 怎么配、代码注释怎么写」，或提到 Vue 编码规范、命名规范、SFC 结构、组件选项顺序时使用。"
 user-invocable: false
 ---
 

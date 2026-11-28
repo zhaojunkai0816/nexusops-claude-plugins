@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: "AINMM 协作规范方法论：协作契约、memory 存放、机器私有信息收口、Gate0-6、陷阱清单结构、代码探索方式选型、AGENTS.md/docs/MEMORY 骨架模板。当用户要「协作流程、协作契约、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。不用于：成熟度评估（ainmm:ainmm-guide）、观测报告（ainmm:ainmm-observation）、初始化（/project:new）、知识库建设（knowledge:knowledge-layout）、版本管理（project:version-management）、探索代码/找调用链（code-review-graph:code-review-graph）。"
+description: "AINMM 协作规范方法论：协作契约、memory 存放、机器私有信息收口、Gate0-6、陷阱清单结构、代码探索方式选型、AGENTS.md/docs/MEMORY 骨架模板。当用户要「协作流程、协作契约、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。"
 user-invocable: false
 ---
 

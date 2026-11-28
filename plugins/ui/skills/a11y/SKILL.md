@@ -1,6 +1,6 @@
 ---
 name: a11y
-description: 可访问性（a11y）审查执行方法。当要对照 WCAG 审查页面或组件、修复 a11y 缺陷、做读屏走查、验证 ARIA 实现时使用。覆盖：WCAG 2.2 A/AA 全量审查清单（按 POUR 四原则组织、每条带 good/bad 对照）、读屏走查（VoiceOver/NVDA 命令与走查脚本）、缺陷三级分级（critical/serious/moderate）、常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。不要用于：视觉设计工艺、代码工程质量审查、性能优化。
+description: "可访问性审查执行方法。当要对照 WCAG 审查页面或组件、修复 a11y 缺陷、做读屏走查、验证 ARIA 实现时使用。覆盖：WCAG 2.2 A/AA 全量审查清单（按 POUR 四原则组织、每条带 good/bad 对照）、读屏走查（VoiceOver/NVDA 命令与走查脚本）、缺陷三级分级（critical/serious/moderate）、常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。"
 user-invocable: false
 ---
 

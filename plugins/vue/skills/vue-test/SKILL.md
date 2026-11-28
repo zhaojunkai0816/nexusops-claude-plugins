@@ -1,6 +1,6 @@
 ---
 name: vue-test
-description: Vue 组件测试方法论（Vitest + @vue/test-utils）：mount 测试模式（setActivePinia/stubs/props 注入）、交互断言（trigger + nextTick、emitted 事件断言）、走暴露 API 不摸内部状态、store/组合式函数测试、jsdom 环境坑。当用户要「写 Vue 组件测试、Vue 单测、Vitest、@vue/test-utils、组件测试怎么写、emitted 断言、wrapper、Vue 测试环境报错」，或提到 Vue 测试、组件单测、test-utils 时使用。不要用于：TDD 纪律（红-绿-重构流程查 tdd:tdd-method）、接口/UI 自动化测试（查 autotest:pytest-api-autotest / autotest:playwright-ui-autotest）、React 组件测试不在本 skill 范围（react 栈暂无测试 skill）。
+description: "Vue 组件测试方法论（Vitest + @vue/test-utils）：mount 测试模式（setActivePinia/stubs/props 注入）、交互断言（trigger + nextTick、emitted 事件断言）、走暴露 API 不摸内部状态、store/组合式函数测试、jsdom 环境坑。当用户要「写 Vue 组件测试、Vue 单测、Vitest、@vue/test-utils、组件测试怎么写、emitted 断言、wrapper、Vue 测试环境报错」，或提到 Vue 测试、组件单测、test-utils 时使用。"
 user-invocable: false
 ---
 

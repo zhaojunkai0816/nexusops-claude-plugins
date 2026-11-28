@@ -1,6 +1,6 @@
 ---
 name: knowledge-writing
-description: 知识文档内容方法论：什么知识值得沉淀、载体分流、正文结构与写法、知识地图、SOP 形成、回源与 AI 初稿标注。当用户要「写知识文档、什么该写 docs、知识放哪、知识地图、SOP 怎么写、文档太浅」时使用。不用于目录结构装配（knowledge:knowledge-layout）、保鲜审计（knowledge:knowledge-audit）、技术债台账（knowledge:knowledge-debt）。
+description: "知识文档内容方法论：什么知识值得沉淀、载体分流、正文结构与写法、知识地图、SOP 形成、回源与 AI 初稿标注。当用户要「写知识文档、什么该写 docs、知识放哪、知识地图、SOP 怎么写、文档太浅」时使用。"
 user-invocable: false
 ---
 
@@ -268,9 +268,3 @@ docs/<dir>/
 
 其余键（`index` / `freshness` / `audit` / `refactor`）是命令与工具的运行参数，不改变写作方法。
 
-## 边界
-
-- 目录结构、选组、迁移与 AGENTS.md 目录段 → `knowledge:knowledge-layout`
-- 保鲜、漂移、深度契约与审计 → `knowledge:knowledge-audit`
-- 技术债台账 → `knowledge:knowledge-debt`
-- 知识检索路径 → `knowledge:knowledge-retrieval`

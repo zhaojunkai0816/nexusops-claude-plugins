@@ -1,6 +1,6 @@
 ---
 name: redis-cache
-description: Java 后端 Redis 缓存使用规范。当用户要「加缓存、Redis 缓存、缓存 key 怎么起、缓存穿透/击穿/雪崩、TTL 设多长、缓存和数据库一致性、read-through、负缓存、RedisTemplate 序列化、GenericJacksonJsonRedisSerializer、GenericJackson2JsonRedisSerializer、缓存对象反序列化失败、Lettuce、redisTemplate 配置」，或 review 缓存代码时使用。不要用于：分布式锁/幂等/限流的防护语义（查 java:java-concurrency-guard）、Redis 连接的 starter 装配（查 java:java-autoconfigure）、DB 侧查询优化（查 java:mybatis）、本地缓存 Caffeine 选型对比。
+description: "Java 后端 Redis 缓存使用规范。当用户要「加缓存、Redis 缓存、缓存 key 怎么起、缓存穿透/击穿/雪崩、TTL 设多长、缓存和数据库一致性、read-through、负缓存、RedisTemplate 序列化、GenericJacksonJsonRedisSerializer、GenericJackson2JsonRedisSerializer、缓存对象反序列化失败、Lettuce、redisTemplate 配置」，或 review 缓存代码时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

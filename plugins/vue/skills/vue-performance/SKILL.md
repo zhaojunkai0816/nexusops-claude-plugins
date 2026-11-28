@@ -1,6 +1,6 @@
 ---
 name: vue-performance
-description: Vue 性能优化方法论：渲染优化（v-if vs v-show 判定、computed 缓存预过滤、大列表虚拟滚动）、加载优化（路由懒加载、defineAsyncComponent 异步组件、按需引入组件库）、响应性开销（shallowRef 大数据、$patch 批量更新）、首屏与包体积。当用户要「Vue 页面卡、首屏慢、包体积大、列表几千条卡顿、组件懒加载、按需引入、性能优化」，或提到 v-if v-show 怎么选、虚拟滚动、shallowRef、懒加载、白屏优化时使用。不要用于：基础组件写法（查 vue:vue-coding-method）、store 组织规范（查 vue:vue-state-management）、后端/网络层性能（归后端与运维）。
+description: "Vue 性能优化方法论：渲染优化（v-if vs v-show 判定、computed 缓存预过滤、大列表虚拟滚动）、加载优化（路由懒加载、defineAsyncComponent 异步组件、按需引入组件库）、响应性开销（shallowRef 大数据、$patch 批量更新）、首屏与包体积。当用户要「Vue 页面卡、首屏慢、包体积大、列表几千条卡顿、组件懒加载、按需引入、性能优化」，或提到 v-if v-show 怎么选、虚拟滚动、shallowRef、懒加载、白屏优化时使用。"
 user-invocable: false
 ---
 

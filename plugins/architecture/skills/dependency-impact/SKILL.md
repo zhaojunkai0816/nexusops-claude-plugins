@@ -1,6 +1,6 @@
 ---
 name: dependency-impact
-description: 依赖与变更影响分析。当用户要「谁依赖谁、依赖图、耦合/环/分层越界、改动影响面、变更波及哪些模块/服务/测试/数据/部署、这次 diff 会影响什么」时使用。结构化证据优先用 CRG 图谱，再补人工证据。不要用于：流程/事件/数据流动（查 architecture:flow-mapping）、部署拓扑（查 architecture:deployment-topology）、架构评审与技术债（查 architecture:risk-review）、代码级 diff 审查（查 code-review:code-review-method）。
+description: "依赖与变更影响分析。当用户要「谁依赖谁、依赖图、耦合/环/分层越界、改动影响面、变更波及哪些模块/服务/测试/数据/部署、这次 diff 会影响什么」时使用。结构化证据优先用 CRG 图谱，再补人工证据。"
 user-invocable: false
 ---
 
@@ -20,7 +20,7 @@ user-invocable: false
 
 图用 `diagramming:graphviz-diagrams`；C4 容器关系用 `architecture:c4-modeling`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -30,7 +30,6 @@ user-invocable: false
 - 依赖风险：单点、扇出过高、跨信任边界依赖。
 - 重构/拆分前的依赖摸底。
 
-不用于：运行时流程（`flow-mapping`）、部署拓扑（`deployment-topology`）、整体架构评审（`risk-review`）、代码正确性审查（`code-review`）。
 
 ## 证据优先级（P0）
 

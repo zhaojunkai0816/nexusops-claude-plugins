@@ -1,6 +1,6 @@
 ---
 name: java-performance-testing
-description: Java 性能量化取证：JMH 微基准（预热/死码消除/黑盒消费，HOT 方法对比）、async-profiler CPU/分配火焰图、arthas 在线诊断（trace/watch/profiler）、GC 日志与堆/线程 dump 判读、接口耗时与线程池瓶颈定位。当用户要「Java 性能测试、JMH、微基准、基准测试、热点方法、CPU 火焰图、async-profiler、arthas、trace 方法耗时、GC 日志、内存分配、线程 dump、线程池打满」时使用。不要用于：接口/服务负载压测（查 performance:performance-testing，k6）、编码层怎么写才快（查 java:java-performance-coding）、JVM 启动参数与 GC 调优、SQL 与索引（查 db:db-performance-testing）、应用架构扩容。
+description: "Java 性能量化取证：JMH 微基准（预热/死码消除/黑盒消费，HOT 方法对比）、async-profiler CPU/分配火焰图、arthas 在线诊断（trace/watch/profiler）、GC 日志与堆/线程 dump 判读、接口耗时与线程池瓶颈定位。当用户要「Java 性能测试、JMH、微基准、基准测试、热点方法、CPU 火焰图、async-profiler、arthas、trace 方法耗时、GC 日志、内存分配、线程 dump、线程池打满」时使用。"
 user-invocable: false
 ---
 

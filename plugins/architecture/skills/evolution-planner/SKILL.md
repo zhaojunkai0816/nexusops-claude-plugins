@@ -1,6 +1,6 @@
 ---
 name: evolution-planner
-description: 架构演进规划。当用户要「架构该怎么改、目标态架构、现状与目标差距、迁移路线/切片/排序、现代化计划、绞杀者路线、ADR 与决策取舍、架构路线图」时使用。输出目标态差距、迁移切片、决策记录与排序。不要用于：现状建模（查 architecture:system-modeling）、架构健康/风险评审（查 architecture:risk-review）、遗留系统低证据盘点（查 architecture:legacy-discovery）、实际编码与部署（归开发执行角色与运维流程）。
+description: "架构演进规划。当用户要「架构该怎么改、目标态架构、现状与目标差距、迁移路线/切片/排序、现代化计划、绞杀者路线、ADR 与决策取舍、架构路线图」时使用。输出目标态差距、迁移切片、决策记录与排序。"
 user-invocable: false
 ---
 
@@ -20,7 +20,7 @@ user-invocable: false
 
 图用 `diagramming:graphviz-diagrams`；目标态 C4 用 `architecture:c4-modeling`；风险输入用 `architecture:risk-review`；低证据遗留系统先走 `architecture:legacy-discovery`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -31,7 +31,6 @@ user-invocable: false
 - 目标态能力/容器/边界设计。
 - 给交付链提供架构演进输入。
 
-不用于：现状建模（`system-modeling`）、风险评审（`risk-review`）、低证据盘点（`legacy-discovery`）、实际编码/部署（归开发执行角色与运维流程）。
 
 ## 工作流
 

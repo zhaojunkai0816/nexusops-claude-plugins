@@ -1,6 +1,6 @@
 ---
 name: knowledge-retrieval
-description: 知识检索协议：意图分流 → 索引树收敛 → 声明式一跳 → 逐篇精排。当用户要「知识怎么查、文档检索、知识地图导航、找知识、按索引查文档」时使用。不用于知识库结构装配（knowledge:knowledge-layout）、保鲜审计（knowledge:knowledge-audit）。
+description: "知识检索协议：意图分流 → 索引树收敛 → 声明式一跳 → 逐篇精排。当用户要「知识怎么查、文档检索、知识地图导航、找知识、按索引查文档」时使用。"
 user-invocable: false
 ---
 
@@ -69,12 +69,5 @@ user-invocable: false
 - **知识与现状冲突**：标 `outdated` 并提示走项目上下文对账，不静默手改。
 - **输出要求**：带引用路径（文档链接）与未知标注（`assumed` / `inferred` / `unknown`）；只读索引行就下结论视为不合格。
 
-> 边界：代码结构问题（谁调用谁、改动影响面）不进入本协议——用 `code-review-graph:code-review-graph` 查图谱；本协议只服务领域知识检索。
-
-## 边界
-
-- 规范 / 红线 → 项目 `.claude/rules/`（红线层）→ `.claude/pitfalls/`（完整判例），不在 `docs/` 里找编码规则。
-- 结构性代码关系（调用链 / 影响面 / 定义）→ 代码图谱，不靠知识库文档。
-- 知识库结构建设 → `knowledge:knowledge-layout`
-- 知识内容写法 → `knowledge:knowledge-writing`
+> 适用：本协议只服务领域知识检索；代码结构问题（谁调用谁、改动影响面）不进入本协议。
 

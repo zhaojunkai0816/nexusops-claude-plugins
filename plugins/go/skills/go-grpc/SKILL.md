@@ -1,6 +1,6 @@
 ---
 name: go-grpc
-description: Go gRPC / protobuf 接口契约：proto 包与版本、字段编号与向后兼容、buf/protoc 代码生成、服务端与客户端拦截器、codes/status 错误映射、deadline 与 metadata、流式 RPC、grpc-gateway。当用户要「写 Go gRPC、设计 proto、protobuf 字段兼容、buf 生成、gRPC 拦截器、gRPC 错误码、gRPC 超时、流式 RPC、grpc-gateway」或提到 Go 微服务 RPC 契约时使用。不要用于：HTTP/REST 契约（查 go:go-api-design）、数据访问（查 go:go-data-access）、通用编码规范（查 go:go-coding-method）、非 Go 语言 gRPC。
+description: "Go gRPC / protobuf 接口契约：proto 包与版本、字段编号与向后兼容、buf/protoc 代码生成、服务端与客户端拦截器、codes/status 错误映射、deadline 与 metadata、流式 RPC、grpc-gateway。当用户要「写 Go gRPC、设计 proto、protobuf 字段兼容、buf 生成、gRPC 拦截器、gRPC 错误码、gRPC 超时、流式 RPC、grpc-gateway」或提到 Go 微服务 RPC 契约时使用。"
 user-invocable: false
 paths:
   - "**/*.proto"

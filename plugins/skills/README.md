@@ -6,7 +6,7 @@ Agent Skill 设计与评测双 skill：**怎么设计**（skill-design）+ **造
 
 | skill | 管什么 | 形态与可见性 |
 | --- | --- | --- |
-| `skills:skill-design` | 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词+边界两段式 / TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
+| `skills:skill-design` | 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词与边界纪律（不写否定边界/归属路由） / TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
 | `skills:skill-judge` | 静态质量评审：触发元数据硬门（不过门=可能永远不会被触发，等级封顶）+ 8 维加权锚点评分（领域知识密度 20% / 执行引导 15% / 反模式 10% / 工作流 15% / 渐进披露 10% / 自由度 10% / 范围聚焦 10% / 写作质量 10%）；deep 多视角与 compare 两两对比 opt-in | 评审工具，`/skills:skill-judge` 可显式调，质检场景 Claude 也自动加载 |
 
 ## 三层评估体系中的位置

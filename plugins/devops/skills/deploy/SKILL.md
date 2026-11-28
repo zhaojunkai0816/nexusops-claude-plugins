@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: 本地 Docker 部署脚本规范（跨项目通用）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或涉「双架构/arm64/amd64/交叉构建/buildx --platform/镜像架构不对/QEMU 慢/platform does not match」，或 review 部署/运维 bash 脚本时使用。覆盖：公共库+薄壳结构（多服务禁复制粘贴）、脚本骨架硬约定（set -euo pipefail/架构解析注入镜像 uname -m→后缀→:? 守卫配套/.env 禁配架构敏感镜像行）、应用镜像交叉构建（buildx --platform/多平台必须 --push/身份 tag）、健康门控与失败自动回滚（wait_healthy 轮询/容器退出 dump 日志 die/prev_ref 回滚）、清理与网络坑（精确删容器/裸网络 label 毒坑）、docker 命令惯例。不要用于：compose 文件与 Dockerfile 本身（查 devops:docker）、生产 CI/CD 流水线、通用业务 bash 工具脚本。
+description: "本地 Docker 部署脚本规范（跨项目通用）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或涉「双架构/arm64/amd64/交叉构建/buildx --platform/镜像架构不对/QEMU 慢/platform does not match」，或 review 部署/运维 bash 脚本时使用。覆盖：公共库+薄壳结构（多服务禁复制粘贴）、脚本骨架硬约定（set -euo pipefail/架构解析注入镜像 uname -m→后缀→:? 守卫配套/.env 禁配架构敏感镜像行）、应用镜像交叉构建（buildx --platform/多平台必须 --push/身份 tag）、健康门控与失败自动回滚（wait_healthy 轮询/容器退出 dump 日志 die/prev_ref 回滚）、清理与网络坑（精确删容器/裸网络 label 毒坑）、docker 命令惯例。"
 user-invocable: false
 ---
 

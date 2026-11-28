@@ -1,6 +1,6 @@
 ---
 name: java-performance-coding
-description: Java 高并发/低 CPU 性能编码纪律（36 条）。当用户要「性能优化、降 CPU、提升 QPS、高并发编码、热点路径优化、核心链路编码、性能 review、写性能敏感代码」，或提到「CPU 高、CPU 飙升、性能反模式、百万 QPS、热点方法」时使用。不要用于：JVM 调优/GC 参数/SQL 与索引优化/架构级扩容（本 skill 只管编码层微观性能，那些查对应专项）。
+description: "Java 高并发/低 CPU 性能编码纪律（36 条）。当用户要「性能优化、降 CPU、提升 QPS、高并发编码、热点路径优化、核心链路编码、性能 review、写性能敏感代码」，或提到「CPU 高、CPU 飙升、性能反模式、百万 QPS、热点方法」时使用。"
 user-invocable: false
 paths:
   - "**/*.java"
@@ -9,7 +9,6 @@ paths:
 # java-performance-coding —— 高并发 / 低 CPU 编码纪律（36 条）
 
 > 定位：写 / 审**热点路径**（高并发接口、核心链路、大数据量循环）Java 代码时的微观性能纪律，每条 ❌ → ✅ → 为什么见 references。
-> 边界：只管**编码层微观性能**。异常体系归 `java:java-error-handling`、接口与序列化契约归 `java:java-api-design`、并发防护归 `java:java-concurrency-guard`、日志规范归 `java:java-logging`——本 skill 引用它们不重复展开。
 
 ## 一、三条总纲
 
@@ -83,16 +82,6 @@ paths:
 | P21 | 嵌套 ≤3 层，卫语句提前返回（嵌套预算与卫语句详见 `java:java-coding-style` 的 references/control-flow） |
 | P31 | try 只包真正可能抛的最小语句段 |
 | P36 | 循环内逐条 DB / 远程调用改批量 |
-
-## 四、与其他 skill 的分工
-
-| 主题 | 归属 |
-| --- | --- |
-| 异常体系 / 全局处理器 / 错误码 | `java:java-error-handling`（本 skill 只管异常的性能面 P10/P29/P30/P31） |
-| 接口批量形态 / 序列化契约 | `java:java-api-design`（八、批量与异步；五、序列化约定） |
-| Redis 缓存治理（TTL / 上限 / 三防） | `java:redis-cache`（P25 只管本地 Map / 静态集合） |
-| 日志规范与占位符 | `java:java-logging`（`java-log-string-concat` 近亲） |
-| 并发防护（锁 / 幂等 / 限流） | `java:java-concurrency-guard`（性能 ≠ 防护，两个维度） |
 
 ## 五、lint 联动（ERROR 拦截，落盘 .java 自动触发）
 

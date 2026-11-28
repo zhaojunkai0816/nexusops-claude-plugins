@@ -110,7 +110,7 @@ SKILL.md = YAML frontmatter（元数据）+ Markdown body（指令正文）。
 
 ### 设计推论（写 skill 时照此自查）
 
-1. **L1 拳头**：name+description 是 skill 在 agent 眼里的全部第一印象。description 触发词不全 → 永远不被想到；边界不清 → 到处误触发。先打磨 description，再写正文。
+1. **L1 拳头**：name+description 是 skill 在 agent 眼里的全部第一印象。description 触发词不全 → 永远不被想到；触发面过宽 → 到处误触发（用 should-trigger / should-not-trigger 查询集测，不在描述里写归属路由）。先打磨 description，再写正文。
 2. **L2 上限**：正文 ≤500 行 / <5000 tokens。超了往 references 拆——不是删知识，是分层。
 3. **L3 要指路**：SKILL.md 引用资源文件时**写明何时读**，否则 agent 不知道该不该加载。好写法：「当 API 返回非 200 时，读取 references/api-errors.md」。反面：通篇罗列 references 列表却不给时机，agent 要么全读（浪费上下文）要么不读（知识白放）。
 4. **references 小而聚焦**：一个文件讲一件事。AI 是按需整文件加载的——混装大文件 = 每次都为不需要的部分付 token。

@@ -1,6 +1,6 @@
 ---
 name: flow-mapping
-description: 架构流程映射。当用户要「业务动作怎么走、服务调用链、事件/消息流、数据流/血缘、文件流、状态迁移、用户旅程、端到端链路图」时使用，重点标同步异步边界、所有权、延迟、失败路径与数据敏感度。不要用于：依赖关系与变更影响（查 architecture:dependency-impact）、部署拓扑（查 architecture:deployment-topology）、系统静态结构（查 architecture:system-modeling）、代码级审查（查 code-review:code-review-method）。
+description: "架构流程映射。当用户要「业务动作怎么走、服务调用链、事件/消息流、数据流/血缘、文件流、状态迁移、用户旅程、端到端链路图」时使用，重点标同步异步边界、所有权、延迟、失败路径与数据敏感度。"
 user-invocable: false
 ---
 
@@ -18,7 +18,7 @@ user-invocable: false
 
 图格式：多分支/失败路径用 `diagramming:graphviz-diagrams`；小型时序草图用 `diagramming:mermaid-diagrams`；C4 Dynamic 视图用 `architecture:c4-modeling`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -30,7 +30,6 @@ user-invocable: false
 - 状态机转换与关键失败分支。
 - 用户旅程与系统交互。
 
-不用于：静态依赖图与影响分析（`dependency-impact`）、部署拓扑（`deployment-topology`）、系统结构（`system-modeling`）。
 
 ## 工作流
 

@@ -1,6 +1,6 @@
 ---
 name: product-design-method
-description: 产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当用户要「需求拆解、产品设计、写 spec、用户故事、验收标准 AC、优先级排序、story 拆分、需求文档放哪、产品视角 vs 技术视角」，或提到产品设计方法论、需求生命周期、epic-feature-story 时使用。 不要用于：单个 PM 动作实操（脑暴查 product-design:pm-brainstorm、写 epic 查 product-design:pm-prd、拆 story 查 product-design:pm-story-split、排序查 product-design:pm-prioritize）、技术方案设计。
+description: "产品设计方法论：需求优先级决策、产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则+非目标）、独立会话质检、需求文档体系分流。当用户要「需求拆解、产品设计、写 spec、用户故事、验收标准 AC、优先级排序、story 拆分、需求文档放哪、产品视角 vs 技术视角」，或提到产品设计方法论、需求生命周期、epic-feature-story 时使用。"
 user-invocable: false
 ---
 

@@ -1,5 +1,5 @@
 ---
-description: AINMM 上下文增量同步与结构重组（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：强制迁移 MCP/机器私有配置到项目级标准载体、同步 memory、检测 rules 过时与退役契约对账（旧政策/旧规则 ID/CLI 版本下限）、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账（漂移指引 /code-review-graph:setup）、体检 ainmm 插件自己的 reference；老项目结构散乱走结构重组模式（扫全貌 → 动作表 → 确认后收敛）。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文/重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新规划项目结构』时使用。不要用于：冷启动初始化（用 /project:new）、文档生命周期清理（用 /knowledge:curate）、harness 效果评估（用 /ainmm:eval）。
+description: "AINMM 上下文增量同步与结构重组（手动触发）——项目演进后把漂移、过时、组织散乱的物料幂等对齐：强制迁移 MCP/机器私有配置到项目级标准载体、同步 memory、检测 rules 过时与退役契约对账（旧政策/旧规则 ID/CLI 版本下限）、Self-Improving 学习沉淀效果回写（更新/降权/停用+升维建议）、整理 docs、更新 AGENTS.md（含旧形态 CLAUDE.md 合并退役）、CRG 代码图谱接入对账、体检 ainmm 插件自己的 reference；老项目结构散乱走结构重组模式（扫全貌 → 动作表 → 确认后收敛）。当用户要『更新上下文/同步 memory/整理 rules/学习沉淀对账/经验效果回写/更新 AGENTS.md CLAUDE.md/CRG 接入对账/重组项目文档/整理插件 reference/上下文漂移了/物料过时了/重新组织上下文/重组项目结构/整理老项目/老项目上车/文档太乱/上下文碎片化/重新规划项目结构』时使用。"
 argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ---
@@ -91,7 +91,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **降权（存疑）**：条目曾被命中但用户再次纠正/不适用 → 标注存疑并修订 description 边界（**不直接删**——失败本身是知识）。
 - **两型升维建议**：同类沉淀出现 ≥3 次仍未升维 → 列升维候选——**知识型**提炼进 rules 自动加载层（known-bad-patterns 红线 / verification-gates 检查项）；**操作型**（重复多步流程）按选型固化项目 skill（`.claude/skills/`，语义流程）或 hook（`.claude/settings.json`，确定性检查），判定跨项目通用的提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 迁移草稿）。
 - **outcome 存疑候选**：观测台账 outcome 事件（self-improving 收尾自报，1.70.0+）按 disputed 判据（failure ≥2 且 success=0 且跨 ≥2 会话）命中的知识/skill → 并入三态对账清单（降权/停用候选，用户确认后落盘；observe 只列清单，报告侧见 `ainmm:ainmm-observation` §4B）。
-- **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 两段式边界或降级回 memory。
+- **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 触发词/范围或降级回 memory。
 - **固化草稿期转正对账**：`disable-model-invocation: true` 的固化 skill（草稿区，见 `ainmm:ainmm-self-improving` §5 两区制）——grep 台账拿显式调用证据：同类任务验证有效 → 提议转正（去 flag，用户确认后生效区）；草稿期零调用零需要 → 提议撤回（降级回 memory 条目，不占 skill 位）。
 - **效果体检指路**：对账中发现高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议用户跑 `/ainmm:eval` 做受控效果评估（两臂 Δ / 代理信号）；本命令不做效果实验，只管保鲜对账。
 

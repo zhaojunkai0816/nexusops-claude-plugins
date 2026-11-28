@@ -1,6 +1,6 @@
 ---
 name: vue-state-management
-description: Vue 状态管理规范（Pinia 主基线 + Vuex 存量迁移）：setup store 组织（状态/computed/按功能分组的方法）、storeToRefs 保响应解构、$patch 批量更新、readonly 导出、异步操作统一进 store、按业务域拆 store、Vuex 模块化组织与改到即迁。当用户要「Pinia store 怎么写、状态放哪、storeToRefs、全局状态、跨组件共享状态、$patch、Pinia 还是 Vuex、store 怎么拆模块」，或提到状态管理、Pinia、Vuex、store、全局状态时使用。不要用于：组件内局部状态的响应性写法（查 vue:vue-coding-method）、性能向的 shallowRef/批量更新细节（查 vue:vue-performance）。
+description: "Vue 状态管理规范（Pinia 主基线 + Vuex 存量迁移）：setup store 组织（状态/computed/按功能分组的方法）、storeToRefs 保响应解构、$patch 批量更新、readonly 导出、异步操作统一进 store、按业务域拆 store、Vuex 模块化组织与改到即迁。当用户要「Pinia store 怎么写、状态放哪、storeToRefs、全局状态、跨组件共享状态、$patch、Pinia 还是 Vuex、store 怎么拆模块」，或提到状态管理、Pinia、Vuex、store、全局状态时使用。"
 user-invocable: false
 ---
 

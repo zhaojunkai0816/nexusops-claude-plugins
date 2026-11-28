@@ -1,6 +1,6 @@
 ---
 name: java-sensitive-data
-description: Java 后端敏感数据三态隔离规范（脱敏 + 字段加密）。当用户要「字段脱敏、手机号打码、身份证掩码、数据加密存储、SM4、国密、敏感字段怎么处理、@Desensitize、@Encrypt、EncryptTypeHandler、盲索引、加密字段怎么查询、导出原始数据、个人信息保护合规」，或 review 敏感数据处理时使用。不要用于：日志侧脱敏策略与 @OperateLog（查 java:java-logging）、JSON 扩展列 TypeHandler 通用用法（查 java:mybatis）、纯前端正则打码、接口鉴权（token/权限）。
+description: "Java 后端敏感数据三态隔离规范（脱敏 + 字段加密）。当用户要「字段脱敏、手机号打码、身份证掩码、数据加密存储、SM4、国密、敏感字段怎么处理、@Desensitize、@Encrypt、EncryptTypeHandler、盲索引、加密字段怎么查询、导出原始数据、个人信息保护合规」，或 review 敏感数据处理时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

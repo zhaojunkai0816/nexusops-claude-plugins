@@ -1,6 +1,6 @@
 ---
 name: knowledge-audit
-description: 知识库保鲜与深度审计：漂移检测、深度契约、审计六维、整理动作与验收记分卡。当用户要「知识库审计、文档过期、保鲜、漂移、深度不够、docs 体检」时使用。不用于目录结构装配（knowledge:knowledge-layout）、内容写法（knowledge:knowledge-writing）、技术债台账（knowledge:knowledge-debt）。
+description: "知识库保鲜与深度审计：漂移检测、深度契约、审计六维、整理动作与验收记分卡。当用户要「知识库审计、文档过期、保鲜、漂移、深度不够、docs 体检」时使用。"
 user-invocable: false
 ---
 
@@ -101,9 +101,3 @@ user-invocable: false
 
 整理完成后跑第 3 节六维复核；不达标只对剩余缺口再迭代（默认最多 2 轮），仍不达标如实列残留，不硬凑。
 
-## 边界
-
-- 目录装配、选组、迁移 → `knowledge:knowledge-layout`
-- 知识内容写法与知识地图 → `knowledge:knowledge-writing`
-- 技术债台账 → `knowledge:knowledge-debt`
-- 检索路径 → `knowledge:knowledge-retrieval`

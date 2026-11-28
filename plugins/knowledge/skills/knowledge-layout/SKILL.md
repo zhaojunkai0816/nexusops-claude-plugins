@@ -1,6 +1,6 @@
 ---
 name: knowledge-layout
-description: 项目知识库结构与文档落点：规范目录目标态、按需选组、既有布局迁移、单仓/多工作区/monorepo 落位、AGENTS.md 目录段与 docs/README 骨架；含需求流目录落点（requirements/spec/backlog）。当用户要「设计 docs 目录、知识库结构、docs 迁移、知识库分组、知识库落位、需求流目录落点、AGENTS.md 目录结构段」时使用。不用于知识内容写法（knowledge:knowledge-writing）、保鲜审计（knowledge:knowledge-audit）、技术债台账（knowledge:knowledge-debt）、需求流文档内容规约（product-design:product-design-method）。
+description: "项目知识库结构与文档落点：规范目录目标态、按需选组、既有布局迁移、单仓/多工作区/monorepo 落位、AGENTS.md 目录段与 docs/README 骨架；含需求流目录落点（requirements/spec/backlog）。当用户要「设计 docs 目录、知识库结构、docs 迁移、知识库分组、知识库落位、需求流目录落点、AGENTS.md 目录结构段」时使用。"
 user-invocable: false
 ---
 
@@ -262,10 +262,3 @@ user-invocable: false
 
 目录 README 的 §2 索引（标记段）两种模式都生效：`docs index` 会接管所有带标记对的 `docs/<目录>/README.md`。
 
-## 边界
-
-- 知识文档写什么、怎么写、知识地图 → `knowledge:knowledge-writing`
-- 需求流文档内容规约 → `product-design:product-design-method` 的 `requirements-lifecycle`
-- 保鲜、漂移、深度契约与审计验收 → `knowledge:knowledge-audit`
-- 技术债台账 → `knowledge:knowledge-debt`
-- 全库整理编排 → `/knowledge:organize`（本插件入口命令）

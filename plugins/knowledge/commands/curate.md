@@ -1,5 +1,5 @@
 ---
-description: 知识库文档生命周期治理入口（手动触发，文档生命周期：保留 / 归位 / 蒸馏 / 删除 / 归档）——按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「治理知识库存量/清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。不要用于：漂移对账（用 /ainmm:update）、老项目结构重组（用 /ainmm:update 的结构重组模式）、harness 效果评估（用 /ainmm:eval）、新增或改写知识（用 /knowledge:organize）。
+description: "知识库文档生命周期治理入口（手动触发，文档生命周期：保留 / 归位 / 蒸馏 / 删除 / 归档）——按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「治理知识库存量/清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。"
 argument-hint: "<治理范围，如：只治理 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ---

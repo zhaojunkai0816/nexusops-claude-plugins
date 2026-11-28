@@ -1,6 +1,6 @@
 ---
 name: deployment-topology
-description: 部署与运行时拓扑分析。当用户要「系统部署在哪、环境/集群/网络怎么组织、CI/CD 与发布路径、云资源/容器/实例/扩缩容、运行时边界、生产拓扑图」时使用。不要用于：逻辑系统结构（查 architecture:system-modeling）、服务调用/数据流（查 architecture:flow-mapping）、依赖影响（查 architecture:dependency-impact）、部署执行与运维操作（归 devops 插件 / devops-engineer）。
+description: "部署与运行时拓扑分析。当用户要「系统部署在哪、环境/集群/网络怎么组织、CI/CD 与发布路径、云资源/容器/实例/扩缩容、运行时边界、生产拓扑图」时使用。"
 user-invocable: false
 ---
 
@@ -18,7 +18,7 @@ user-invocable: false
 
 图用 `diagramming:graphviz-diagrams`；C4 Deployment 视图用 `architecture:c4-modeling`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -29,7 +29,6 @@ user-invocable: false
 - 云资源（计算/存储/队列/缓存/数据库/对象存储）与地域。
 - 运行时依赖与运维边界（监控、日志、告警、备份）。
 
-不用于：逻辑模块划分（`system-modeling`）、业务/调用流（`flow-mapping`）、依赖影响（`dependency-impact`）、实际部署操作（`devops` 插件）。
 
 ## 证据来源
 

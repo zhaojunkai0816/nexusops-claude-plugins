@@ -1,5 +1,5 @@
 ---
-description: 重构进度查询（手动触发）。纯读 .claude/refactor/<name>/ 状态文件报进度：轨与保真口径（INTENT）、阶段完成度（哪些产物文件在）、逐单元台账状态（UNITS.md：pending/executing/verified/proven + 判定 + 提交哈希 + 轮次）、最近判定（VERIFICATION.md 汇总行）、待人工门（规则确认/计划批准/差异接受/签收各是过是留白），并给「下一步精确命令」——换会话、换人、中断续跑全靠它，不依赖对话记忆。当用户问「重构进行到哪了/下一步干什么/接着上次继续」时使用。不要用于：推进执行（走 /refactor:start）、执行验证（走 /refactor:verify）。
+description: "重构进度查询（手动触发）。纯读 .claude/refactor/<name>/ 状态文件报进度：轨与保真口径（INTENT）、阶段完成度（哪些产物文件在）、逐单元台账状态（UNITS.md：pending/executing/verified/proven + 判定 + 提交哈希 + 轮次）、最近判定（VERIFICATION.md 汇总行）、待人工门（规则确认/计划批准/差异接受/签收各是过是留白），并给「下一步精确命令」——换会话、换人、中断续跑全靠它，不依赖对话记忆。当用户问「重构进行到哪了/下一步干什么/接着上次继续」时使用。"
 argument-hint: "<工作名，如：order-refactor；只有一个工作区可省略>"
 allowed-tools: Read, Glob, Grep, AskUserQuestion
 ---

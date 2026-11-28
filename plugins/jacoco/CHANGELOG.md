@@ -4,7 +4,13 @@
 
 本插件由 autotest-loop 演进而来，早期版本段包含其时期记录。
 
-## 未发布
+## 1.4.1 - 2026-11-28
+
+### 新增
+- 全量插件补全 CHANGELOG 并接线发版维护
+
+### 修复
+- description 删除否定边界与归属路由，正文边界收敛为执行约束
 
 ### 变更
 - 清理正文排版 WARN，incident 接入 devops-engineer

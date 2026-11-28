@@ -1,6 +1,6 @@
 ---
 name: junit
-description: 给后端 Java 写 JUnit（Jupiter）单元测试（Boot 4.1 默认 JUnit 6）。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit6/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。不要用于：覆盖率统计（查 jacoco:jacoco）、覆盖率补测闭环与测试分层边界（查 autotest:autotest-loop）、TDD 流程纪律（查 tdd:tdd-method）、接口/E2E 测试（查 autotest:pytest-api-autotest / autotest:playwright-ui-autotest）；web 控制器单测的边界与 infra 仓储集成测试归属，查 autotest:autotest-loop 的 testing-layer-boundaries，不在本 skill。
+description: "给后端 Java 写 JUnit（Jupiter）单元测试（Boot 4.1 默认 JUnit 6）。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit6/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

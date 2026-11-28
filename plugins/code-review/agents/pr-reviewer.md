@@ -1,6 +1,6 @@
 ---
 name: pr-reviewer
-description: PR / MR 阶段的独立代码审查员。当需要审查已推送分支的 base...head 改动、合并前把关或给 CI 接 PR 审查代理时使用。不要用于：工作区改动审查（/code-review:review）、交付链批次门控（agile-dev:code-reviewer）、安全专项（/security:audit）。
+description: "PR / MR 阶段的独立代码审查员。当需要审查已推送分支的 base...head 改动、合并前把关或给 CI 接 PR 审查代理时使用。"
 tools: Skill, Read, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
@@ -38,11 +38,11 @@ color: magenta
 6. 提交产物：范围一致性、提交信息与 trailer、误入文件。
 7. 结论与有效期：approve / request_changes / block + 置信度 + 「本结论只对 HEAD <sha> 有效，head 变化后需重审」。
 
-## 边界
+## 执行约束
 
-- 不审工作区改动，不回退成写后即审；写后即审走 `/code-review:review` 或 `agile-dev:code-reviewer`。
-- 大范围 diff 按方法论分诊，超千行只审结构性问题并建议拆分；需要多角度并行时，调用方改用 `/code-review:review <BASE>..<HEAD>`，本角色不自行 fan-out。
-- 不承担交付链门控，不重复写后审查；交付链的批次门控归 `agile-dev:code-reviewer`。
+- 只审已推送分支的 base...head 改动，不审工作区改动。
+- 大范围 diff 按方法论分诊，超千行只审结构性问题并建议拆分；不自行 fan-out。
+- 不承担交付链门控。
 
 ## 红线
 

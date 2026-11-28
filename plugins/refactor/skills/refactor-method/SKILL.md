@@ -1,6 +1,6 @@
 ---
 name: refactor-method
-description: 证明优先重构方法论：三轨判型（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）、全新树交付老代码零改动、业务规则卡片提取（Given-When-Then + file:line 引证 + P0/P1/P2）、逆向需规翻译（卡片 → as-is epic-feature-story）、特征化测试钉住既有行为、证明协议（证据重推导 + 脚本判定 + 人工不可代答项）、状态在文件可续跑、产物载体三问判据。当用户要「重构存量代码/老系统升版/跨栈重写模块/新架构重建/保真重构/提取业务规则/逆向需规/特征化测试/重构验证/重构计划」时使用。不要用于：新需求功能开发（走 agile-dev 交付链）、日常 diff 代码审查（走 code-review:code-review-method）、无存量对照的绿地开发。
+description: "证明优先重构方法论：三轨判型（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）、全新树交付老代码零改动、业务规则卡片提取（Given-When-Then + file:line 引证 + P0/P1/P2）、逆向需规翻译（卡片 → as-is epic-feature-story）、特征化测试钉住既有行为、证明协议（证据重推导 + 脚本判定 + 人工不可代答项）、状态在文件可续跑、产物载体三问判据。当用户要「重构存量代码/老系统升版/跨栈重写模块/新架构重建/保真重构/提取业务规则/逆向需规/特征化测试/重构验证/重构计划」时使用。"
 user-invocable: false
 allowed-tools: Read, Grep, Glob
 ---

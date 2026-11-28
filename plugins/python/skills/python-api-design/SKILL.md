@@ -1,6 +1,6 @@
 ---
 name: python-api-design
-description: Python 接口边界设计与契约规范：pydantic v2 请求/响应模型分离、字段校验与约束、ORM 映射、统一错误结构与错误码、分页/幂等/版本、FastAPI 依赖注入与 OpenAPI 注解即契约。当用户要「Python 接口设计、pydantic 模型怎么写、请求响应模型、字段校验、统一错误响应、错误码、分页、幂等、OpenAPI 契约、FastAPI 接口规范」，或提到 Python API 契约时使用。不要用于：REST 通用风格与资源建模的教学（通用部分按项目既有约定）、数据库访问与迁移（查 python:python-data-access）、异步并发正确性（查 python:python-async-runtime）、非 Python 栈接口。
+description: "Python 接口边界设计与契约规范：pydantic v2 请求/响应模型分离、字段校验与约束、ORM 映射、统一错误结构与错误码、分页/幂等/版本、FastAPI 依赖注入与 OpenAPI 注解即契约。当用户要「Python 接口设计、pydantic 模型怎么写、请求响应模型、字段校验、统一错误响应、错误码、分页、幂等、OpenAPI 契约、FastAPI 接口规范」，或提到 Python API 契约时使用。"
 user-invocable: false
 paths:
   - "**/*.py"

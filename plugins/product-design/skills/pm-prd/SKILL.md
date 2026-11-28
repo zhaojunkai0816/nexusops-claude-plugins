@@ -1,11 +1,7 @@
 ---
 name: pm-prd
-description: >
-  写 epic `_index.md`（epic 概述 + 各 feature 描述 + 实现顺序 + 状态），建立需求文档体系 epic-feature-story 三层中的 epic 层。
-  落盘到 requirements/epic-<name>/_index.md，建对应 feature-<name>/ 子文件夹（不建 feature 索引文件）。
-  当用户说"写PRD"、"需求文档"、"产品需求"、"建epic"、"epic索引"、"feature规划"、"写epic _index"、
-  "产品需求文档"、"需求规格"、"写需求"、"出需求文档"时触发。
-  不要用于：创意发散（查 product-design:pm-brainstorm）、story 拆分（查 product-design:pm-story-split）。
+description: >-
+  写 epic `_index.md`（epic 概述 + 各 feature 描述 + 实现顺序 + 状态），建立需求文档体系 epic-feature-story 三层中的 epic 层。 落盘到 requirements/epic-<name>/_index.md，建对应 feature-<name>/ 子文件夹（不建 feature 索引文件）。 当用户说"写PRD"、"需求文档"、"产品需求"、"建epic"、"epic索引"、"feature规划"、"写epic _index"、 "产品需求文档"、"需求规格"、"写需求"、"出需求文档"时触发。
 argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录/当前用户/个人资料/偏好"
 ---
 

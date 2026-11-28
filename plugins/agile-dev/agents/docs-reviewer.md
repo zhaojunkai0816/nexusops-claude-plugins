@@ -1,6 +1,6 @@
 ---
 name: docs-reviewer
-description: 文档与知识库审查员。当交付收尾需要独立核对 docs/ 知识文档的准入归位、断言可核、保鲜、索引与格式时使用。不要用于：代码质量（code-reviewer）、spec 合规（spec-compliance-reviewer）、需规质量（product-reviewer）、知识整理与重写（/knowledge:organize）、文档去留（人工核对存活副本后处置）。
+description: "文档与知识库审查员。当交付收尾需要独立核对 docs/ 知识文档的准入归位、断言可核、保鲜、索引与格式时使用。"
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: pink

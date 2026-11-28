@@ -1,6 +1,6 @@
 ---
 name: ddd-code-style
-description: Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀、domain 能不能写多表 join、跨聚合查询放哪层、聚合放 domain 还是 infra、domain 服务要不要标 @Service、领域服务怎么装配进容器」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径、DDD 聚合边界、读侧拼装 时使用。 不要用于：分层内的具体编码规范与命名（查 java:java-coding-style）、非 DDD 项目强行套四层、前端分层。
+description: "Java 后端 DDD 四层分层落地与归层决策。当用户要「按 DDD 分层写后端、这段代码放哪层、Controller/Service/Repository 怎么分、四层依赖方向、领域服务 vs 业务编排、infra 能不能调 biz、web 能不能写业务逻辑、多模块 pom 依赖怎么接、domain 依赖 infra 循环依赖编译不过、DDD 目录结构怎么搭、每层包/子包怎么组织、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、biz 方法收实体还是散参、Request 能不能传进 biz/domain、对象映射要不要走 converter、包路径要不要带层名段、实体要不要带 Entity 后缀、domain 能不能写多表 join、跨聚合查询放哪层、聚合放 domain 还是 infra、domain 服务要不要标 @Service、领域服务怎么装配进容器」，或提到 DDD 分层、四层架构、web/biz/domain/infra、职责边界、归层、分层架构、包结构、模块依赖成环、签名口径、DDD 聚合边界、读侧拼装 时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

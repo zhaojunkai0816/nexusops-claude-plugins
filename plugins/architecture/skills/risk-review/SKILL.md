@@ -1,6 +1,6 @@
 ---
 name: risk-review
-description: 架构风险与质量评审。当用户要「架构评审、架构健康度、质量属性评估、技术债地图、风险登记、耦合/单点/扩展性/可用性风险、整改优先级」时使用。输出证据驱动的评审结论、风险登记与整改顺序。不要用于：代码级 diff 审查（查 code-review:code-review-method）、安全渗透测试（查 security:pentest-method）、性能量化验证（查 performance 插件）、演进路线规划（查 architecture:evolution-planner）。
+description: "架构风险与质量评审。当用户要「架构评审、架构健康度、质量属性评估、技术债地图、风险登记、耦合/单点/扩展性/可用性风险、整改优先级」时使用。输出证据驱动的评审结论、风险登记与整改顺序。"
 user-invocable: false
 ---
 
@@ -20,7 +20,7 @@ user-invocable: false
 
 结构化信号按 `code-review-graph:code-review-graph` 的探索协议执行。图用 `diagramming:graphviz-diagrams`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -30,7 +30,6 @@ user-invocable: false
 - 整改优先级与建议。
 - 架构健康度检查（非产物一致性——那归 `architecture-health`）。
 
-不用于：代码级正确性/安全 diff 审查（`code-review`）、渗透测试（`security`）、性能压测执行（`performance`）、迁移路线（`evolution-planner`）。
 
 ## 评审维度
 

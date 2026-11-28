@@ -1,6 +1,6 @@
 ---
 name: go-observability
-description: Go 可观测性：log/slog 结构化日志、级别与上下文、request id、PII 脱敏、Prometheus RED/USE 指标、OpenTelemetry 可选、health/readiness 端点。当用户要「Go 日志、slog 怎么用、Go request id、Go 脱敏、Prometheus 指标、RED 指标、Go OpenTelemetry、Go health check、Go readiness」或提到 Go 服务可观测时使用。不要用于：错误处理与日志去重（查 go:go-error-handling）、HTTP 中间件结构（查 go:go-api-design）、性能 profiling（查 go:go-performance-testing）、通用编码规范（查 go:go-coding-method）。
+description: "Go 可观测性：log/slog 结构化日志、级别与上下文、request id、PII 脱敏、Prometheus RED/USE 指标、OpenTelemetry 可选、health/readiness 端点。当用户要「Go 日志、slog 怎么用、Go request id、Go 脱敏、Prometheus 指标、RED 指标、Go OpenTelemetry、Go health check、Go readiness」或提到 Go 服务可观测时使用。"
 user-invocable: false
 paths:
   - "**/logger/**"

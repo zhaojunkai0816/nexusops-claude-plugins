@@ -1,6 +1,6 @@
 ---
 name: go-data-access
-description: Go 数据访问纪律：sqlc 工作流与生成目录禁手改、pgx/pgxpool、事务边界、context 传递、连接池配置、N+1 与批量、分页、nullable/JSON 列、乐观锁/软删除、SQL 注入防护、迁移纪律（并发索引/expand-contract/项目 runner 优先）。当用户要「写 Go 数据层、sqlc 怎么用、pgx 事务、pgxpool 配置、Go N+1、Go 分页、Go 迁移、并发建索引、Go 乐观锁、Go 软删除、Go SQL 注入」或提到 Go 数据库访问时使用。不要用于：数据库选型/索引理论/零停机迁移方案（查 db:db-design-migration）、HTTP 契约（查 go:go-api-design）、通用编码规范（查 go:go-coding-method）。
+description: "Go 数据访问纪律：sqlc 工作流与生成目录禁手改、pgx/pgxpool、事务边界、context 传递、连接池配置、N+1 与批量、分页、nullable/JSON 列、乐观锁/软删除、SQL 注入防护、迁移纪律（并发索引/expand-contract/项目 runner 优先）。当用户要「写 Go 数据层、sqlc 怎么用、pgx 事务、pgxpool 配置、Go N+1、Go 分页、Go 迁移、并发建索引、Go 乐观锁、Go 软删除、Go SQL 注入」或提到 Go 数据库访问时使用。"
 user-invocable: false
 paths:
   - "**/sqlc.yaml"

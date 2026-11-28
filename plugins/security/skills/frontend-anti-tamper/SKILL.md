@@ -1,6 +1,6 @@
 ---
 name: frontend-anti-tamper
-description: 前端反调试与反爬防护方法论：该不该上前端反调试的决策树（成本博弈视角）、8 种 DevTools 探测器（console 序列化劫持/DOM 属性 getter/窗口尺寸/无限 debugger/渲染计时/移动调试工具检测）原理与误报面选型、惩罚渐进升级设计（提示→阻断→验证码→会话标记）、分层反爬架构（前端只是第一层，动态 token/代码混淆/环境指纹/风控在后端）。当用户要「禁 F12/禁右键、防 DevTools、防调试、防爬虫、防代码扒取、网站数据被爬、前端防篡改」，或提到反调试、DevTools 检测、无限 debugger、disable-devtool、代码混淆时使用。写防护导向（决策 + 防御清单 + 误伤控制），不是爬虫开发指南。不要用于：XSS/CSRF/CSP 等 Web 漏洞防护（查 security:secure-coding-method）、帮助绕过第三方网站的反调试或风控、渗透测试。
+description: "前端反调试与反爬防护方法论：该不该上前端反调试的决策树（成本博弈视角）、8 种 DevTools 探测器（console 序列化劫持/DOM 属性 getter/窗口尺寸/无限 debugger/渲染计时/移动调试工具检测）原理与误报面选型、惩罚渐进升级设计（提示→阻断→验证码→会话标记）、分层反爬架构（前端只是第一层，动态 token/代码混淆/环境指纹/风控在后端）。当用户要「禁 F12/禁右键、防 DevTools、防调试、防爬虫、防代码扒取、网站数据被爬、前端防篡改」，或提到反调试、DevTools 检测、无限 debugger、disable-devtool、代码混淆时使用。写防护导向（决策 + 防御清单 + 误伤控制），不是爬虫开发指南。"
 user-invocable: false
 ---
 

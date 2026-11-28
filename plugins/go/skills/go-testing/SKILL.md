@@ -1,6 +1,6 @@
 ---
 name: go-testing
-description: Go 测试写法：标准库 testing、表驱动 + t.Run、t.Parallel、httptest、testutil fixtures、DB 测试事务回滚与隔离库、共享库并行断言口径、fake 优先、golden 文件、-race/-count=1、benchmark 与 fuzz、集成 build tag、覆盖率。当用户要「写 Go 测试、Go 表驱动、httptest、handler 怎么测、Go DB 测试、Go fixture、Go fake、golden 测试、go test -race、Go benchmark、Go fuzz、Go 集成测试 tag、Go 覆盖率」或提到 Go 测试写法时使用。不要用于：工程门禁与覆盖率 ratchet 配置（查 go:go-quality-gates）、测试设计与 AC 覆盖（查 autotest:test-design）、接口自动化体系（查 autotest:pytest-api-autotest）、通用编码规范（查 go:go-coding-method）。
+description: "Go 测试写法：标准库 testing、表驱动 + t.Run、t.Parallel、httptest、testutil fixtures、DB 测试事务回滚与隔离库、共享库并行断言口径、fake 优先、golden 文件、-race/-count=1、benchmark 与 fuzz、集成 build tag、覆盖率。当用户要「写 Go 测试、Go 表驱动、httptest、handler 怎么测、Go DB 测试、Go fixture、Go fake、golden 测试、go test -race、Go benchmark、Go fuzz、Go 集成测试 tag、Go 覆盖率」或提到 Go 测试写法时使用。"
 user-invocable: false
 paths:
   - "**/*_test.go"

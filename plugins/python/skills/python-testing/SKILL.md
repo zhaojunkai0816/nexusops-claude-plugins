@@ -1,6 +1,6 @@
 ---
 name: python-testing
-description: Python 后端测试规范（FastAPI + pytest）：fixture 分层、TestClient/httpx、dependency_overrides、数据库每例事务回滚、respx 打桩、polyfactory、time-machine、单元/集成/契约边界、coverage 与断言质量。当用户要「Python 测试怎么写、pytest fixture、FastAPI 测试、TestClient、httpx 测试、mock 外部请求、respx、测试数据库、异步测试、pytest-asyncio、覆盖率、契约测试」，或提到 Python 后端测试时使用。不要用于：pytest 自动化框架/AO 四层/Allure 用例体系（查 autotest:pytest-api-autotest）、TDD 方法论本身（查 tdd:tdd-method）、UI 测试（查 autotest:playwright-ui-autotest）、Java 单测（查 java:junit）。
+description: "Python 后端测试规范（FastAPI + pytest）：fixture 分层、TestClient/httpx、dependency_overrides、数据库每例事务回滚、respx 打桩、polyfactory、time-machine、单元/集成/契约边界、coverage 与断言质量。当用户要「Python 测试怎么写、pytest fixture、FastAPI 测试、TestClient、httpx 测试、mock 外部请求、respx、测试数据库、异步测试、pytest-asyncio、覆盖率、契约测试」，或提到 Python 后端测试时使用。"
 user-invocable: false
 paths:
   - "**/tests/**/*.py"

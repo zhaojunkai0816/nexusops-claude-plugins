@@ -1,6 +1,6 @@
 ---
 name: diagram-format-selection
-description: 通用图格式选型与交付路由。当用户要「画流程图/时序图/状态图/ER 图/类图/组件图/部署图/依赖图/时间线/用户旅程/思维导图」，或问「用什么格式画图、Mermaid 还是 Graphviz、DOT/PlantUML/Draw.io 怎么选、图怎么落盘/渲染」时使用。按图类型选格式，再交对应 skill 出图。不要用于：数据图表/仪表盘（dataviz）、UI 线框/视觉设计（product-design / ui-ux-pro-max / frontend-design）、C4/架构语义建模（architecture:c4-modeling）、代码结构图谱查询（code-review-graph:code-review-graph）。
+description: "通用图格式选型与交付路由。当用户要「画流程图/时序图/状态图/ER 图/类图/组件图/部署图/依赖图/时间线/用户旅程/思维导图」，或问「用什么格式画图、Mermaid 还是 Graphviz、DOT/PlantUML/Draw.io 怎么选、图怎么落盘/渲染」时使用。按图类型选格式，再交对应 skill 出图。"
 user-invocable: true
 ---
 
@@ -43,13 +43,6 @@ user-invocable: true
 3. **选格式**：按 [format-selection.md](../../references/format-selection.md) 的规模阈值与维护需求。
 4. **交给对应 skill 出图**：本 skill 只路由，不写具体语法。
 5. **交付**：图源落盘 + 摘要 + 未知项；渲染可选，按 [delivery-recipes.md](../../references/delivery-recipes.md) 降级。
-
-## 边界
-
-- **数据图表/仪表盘** → dataviz；本插件不做统计可视化。
-- **UI 线框/视觉设计** → product-design、ui-ux-pro-max、frontend-design；本插件不做界面设计。
-- **C4/架构语义、证据模型、架构评审** → architecture 插件；本插件只提供格式。
-- **代码结构/调用关系查询** → code-review-graph；本插件消费其结果出图。
 
 ## 输出
 

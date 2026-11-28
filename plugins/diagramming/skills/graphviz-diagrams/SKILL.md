@@ -1,6 +1,6 @@
 ---
 name: graphviz-diagrams
-description: Graphviz DOT 图基础。当用户要「Graphviz、DOT 图、依赖/调用/影响/部署/血缘/风险图、多分支流程图、稠密关系图」，或需要把大量关系转成可维护、可过滤、可 diff 的 DOT 源文件时使用。不要用于：Markdown 内嵌的小型流程图/时序图（用 diagramming:mermaid-diagrams）、C4/架构语义建模（查 architecture:c4-modeling）、数据图表/仪表盘（dataviz）、UI 线框（product-design / ui-ux-pro-max）。
+description: "Graphviz DOT 图基础。当用户要「Graphviz、DOT 图、依赖/调用/影响/部署/血缘/风险图、多分支流程图、稠密关系图」，或需要把大量关系转成可维护、可过滤、可 diff 的 DOT 源文件时使用。"
 user-invocable: false
 ---
 

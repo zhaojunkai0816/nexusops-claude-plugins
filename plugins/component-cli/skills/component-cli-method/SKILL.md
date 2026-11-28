@@ -1,6 +1,6 @@
 ---
 name: component-cli-method
-description: 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI（知识面决策 → 数据契约 → 抽取管线 → 运行时数据层 → 查询/诊断命令 → skill/MCP/setup 接入 → 校验与发布），覆盖多版本快照、props/示例/token/语义槽/变更日志抽取、JSON 输出契约、错误码与退出码、抽取校验门、同步 fail-closed、测试无副作用。当用户要「给组件库做个 CLI、把自定义组件封装成命令行工具、让 agent 查自己组件库的 API、组件库知识库/MCP、组件 props 查询、组件库文档自动化、组件库 lint/usage/迁移工具、component library CLI」，或提到 component CLI、组件知识 CLI、component knowledge、组件库 MCP 时使用。不要用于：antd 等第三方库的现成查询（装 antd:antd 直接用）、普通应用代码生成、组件视觉设计（查前端设计类 skill）。
+description: "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI（知识面决策 → 数据契约 → 抽取管线 → 运行时数据层 → 查询/诊断命令 → skill/MCP/setup 接入 → 校验与发布），覆盖多版本快照、props/示例/token/语义槽/变更日志抽取、JSON 输出契约、错误码与退出码、抽取校验门、同步 fail-closed、测试无副作用。当用户要「给组件库做个 CLI、把自定义组件封装成命令行工具、让 agent 查自己组件库的 API、组件库知识库/MCP、组件 props 查询、组件库文档自动化、组件库 lint/usage/迁移工具、component library CLI」，或提到 component CLI、组件知识 CLI、component knowledge、组件库 MCP 时使用。"
 user-invocable: false
 ---
 

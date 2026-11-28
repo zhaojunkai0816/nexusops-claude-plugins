@@ -1,6 +1,6 @@
 ---
 name: ui-states
-description: UI 状态契约方法论与校验：每个 feature 一份 ui-states.json，列页面状态、触发条件、期望界面、节点锚点与状态流转，并用 13 项 coverage 强制逐项表态。当用户要「UI 状态契约、ui-states.json、页面状态清单、状态流转、空态/加载/错误/权限态、弹窗状态、防重复提交、UI 交付门」时使用。不要用于：设计规格与视觉评审（不归本 skill）、设计令牌与设计红线（ui:design-system）、测试用例设计（autotest:test-design）。
+description: "UI 状态契约方法论与校验：每个 feature 一份 ui-states.json，列页面状态、触发条件、期望界面、节点锚点与状态流转，并用 13 项 coverage 强制逐项表态。当用户要「UI 状态契约、ui-states.json、页面状态清单、状态流转、空态/加载/错误/权限态、弹窗状态、防重复提交、UI 交付门」时使用。"
 user-invocable: false
 ---
 
@@ -27,7 +27,7 @@ user-invocable: false
 - `covered` → 指向状态 ID；`n-a` → 写具体理由（不适用不能空着）。
 - 缺项、悬空引用、不可达状态、coverage 类型不符均校验失败。
 
-## 三、产消分工
+## 三、角色职责
 
 - **设计角色**：按 feature 维护契约内容（页面/状态/锚点/条件/期望/kind、流转、批注、coverage）。
 - **测试设计角色**：编码前校验契约，覆盖审计与测试设计状态矩阵对账。

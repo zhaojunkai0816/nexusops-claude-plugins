@@ -1,5 +1,5 @@
 ---
-description: 轻量直做入口（手动触发）。主会话不派角色 agent，自己按「架构 → 实现 → 测试」三节点直线执行小改动：每节点用 Skill 工具加载对应栈方法论 skill，架构节点只出 3–5 行轻量方案不产 spec，实现节点主会话直接改码并逐批跑 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派 code-reviewer 独立审查（触达文档时并派 docs-reviewer）后最小提交。当改动不大（约 ≤10 文件、单栈、不新增接口契约/表结构）、只想在主会话直接做完、不需要需求设计链时使用。不要用于：需求设计定稿（用 /agile-dev:design）、大批量/多模块/新接口契约/DB 迁移任务（用 /agile-dev:director）、纯代码审查（直接 @agile-dev:code-reviewer）。
+description: "轻量直做入口（手动触发）。主会话不派角色 agent，自己按「架构 → 实现 → 测试」三节点直线执行小改动：每节点用 Skill 工具加载对应栈方法论 skill，架构节点只出 3–5 行轻量方案不产 spec，实现节点主会话直接改码并逐批跑 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派 code-reviewer 独立审查（触达文档时并派 docs-reviewer）后最小提交。当改动不大（约 ≤10 文件、单栈、不新增接口契约/表结构）、只想在主会话直接做完、不需要需求设计链时使用。"
 argument-hint: '<要改什么，如：给订单列表加导出按钮>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---

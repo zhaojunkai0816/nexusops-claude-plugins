@@ -1,5 +1,5 @@
 ---
-description: 独立验证（手动触发，建议新会话跑）。执行者不给自己开证明——本命令在独立上下文重推导证据：每单元删构建产物后全量重跑测试（留 JUnit XML，模型手填计数不作数）、重录 test-runs.json 账本、跑 trace_rules.py 暴露 P0 规则背书缺口、复核新旧比对用例、跑 proof_pack.py 按固定规则算逐单元判定（PROVEN / PARTLY / NOT PROVEN）；不软化措辞不改判定不代答人工项（差异接受与签收留白给人）；NOT PROVEN 每条原因转一条可执行下一步。当用户要「验证重构保真/出证明/核这个重构能不能交付/复验」时使用。不要用于：基线录制与补测（归 @refactor:test-engineer）、返工修复（归 @refactor:refactor-executor）、日常 diff 审查（走 code-review）。
+description: "独立验证（手动触发，建议新会话跑）。执行者不给自己开证明——本命令在独立上下文重推导证据：每单元删构建产物后全量重跑测试（留 JUnit XML，模型手填计数不作数）、重录 test-runs.json 账本、跑 trace_rules.py 暴露 P0 规则背书缺口、复核新旧比对用例、跑 proof_pack.py 按固定规则算逐单元判定（PROVEN / PARTLY / NOT PROVEN）；不软化措辞不改判定不代答人工项（差异接受与签收留白给人）；NOT PROVEN 每条原因转一条可执行下一步。当用户要「验证重构保真/出证明/核这个重构能不能交付/复验」时使用。"
 argument-hint: "<工作名> [单元名]，如：order-refactor payment；只验一个单元可只写单元名"
 allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---

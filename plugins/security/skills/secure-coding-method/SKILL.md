@@ -1,6 +1,6 @@
 ---
 name: secure-coding-method
-description: 安全编码方法论：按攻击面组织的防御清单——注入预防（SQL/NoSQL/命令/LDAP，参数化查询为唯一解）、输出按上下文编码、HTTP 安全头与 CSP、Cookie 三属性（HttpOnly/Secure/SameSite）、CSRF 五路防御、SSRF 目标 allowlist、认证授权（bcrypt/Argon2 密码哈希、JWT 签名校验与过期、OAuth PKCE、最小权限）、错误信息与日志防泄漏。当用户要「写安全的接口、防 SQL 注入、防 XSS、防 CSRF、防 SSRF、安全头配置、CSP、JWT 怎么存、OAuth PKCE、密码哈希、cookie 安全属性、日志脱敏、限流」，或在写认证/支付/文件上传/外部调用等敏感代码前时使用。写安全代码导向（防御清单 + 判例对照），不是渗透测试或合规审计。不要用于：渗透测试/漏洞利用、法规合规判定（GDPR/等保）、前端 UI 安全以外的视觉问题、基础设施网络配置。
+description: "安全编码方法论：按攻击面组织的防御清单——注入预防（SQL/NoSQL/命令/LDAP，参数化查询为唯一解）、输出按上下文编码、HTTP 安全头与 CSP、Cookie 三属性（HttpOnly/Secure/SameSite）、CSRF 五路防御、SSRF 目标 allowlist、认证授权（bcrypt/Argon2 密码哈希、JWT 签名校验与过期、OAuth PKCE、最小权限）、错误信息与日志防泄漏。当用户要「写安全的接口、防 SQL 注入、防 XSS、防 CSRF、防 SSRF、安全头配置、CSP、JWT 怎么存、OAuth PKCE、密码哈希、cookie 安全属性、日志脱敏、限流」，或在写认证/支付/文件上传/外部调用等敏感代码前时使用。写安全代码导向（防御清单 + 判例对照），不是渗透测试或合规审计。"
 user-invocable: false
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: legacy-discovery
-description: 遗留系统理解与现代化建模。当用户要「看不懂老系统、文档缺失、依赖隐藏、所有权不明、批处理/数据耦合重、怎么安全改动/迁移、绞杀者改造、遗留系统盘点」时使用。用低证据地图 + 验证动作把未知变成可管理项。不要用于：普通现状建模（查 architecture:system-modeling）、演进路线拍板（查 architecture:evolution-planner）、架构评审（查 architecture:risk-review）、代码级重构执行（查 refactor 插件）。
+description: "遗留系统理解与现代化建模。当用户要「看不懂老系统、文档缺失、依赖隐藏、所有权不明、批处理/数据耦合重、怎么安全改动/迁移、绞杀者改造、遗留系统盘点」时使用。用低证据地图 + 验证动作把未知变成可管理项。"
 user-invocable: false
 ---
 
@@ -18,7 +18,7 @@ user-invocable: false
 
 图用 `diagramming:graphviz-diagrams`；已确认的结构转普通建模用 `architecture:system-modeling`；目标态与迁移路线用 `architecture:evolution-planner`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -29,7 +29,6 @@ user-invocable: false
 - 绞杀者（strangler）式渐进替换前的盘点。
 - 变更前的风险摸底与安全路径。
 
-不用于：正常现状建模（`system-modeling`）、架构评审（`risk-review`）、实际重构执行（`refactor` 插件）、部署操作（`devops`）。
 
 ## 核心原则
 

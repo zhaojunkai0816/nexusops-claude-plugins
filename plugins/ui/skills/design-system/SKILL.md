@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: 前端设计系统标准：根 design-tokens.json 单一真相 + 生成物漂移门 + 设计红线 eslint（组件库/令牌外色值/原生弹窗/整页跳转/图标来源）。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。不要用于：审美方向与风格选型（frontend-design / ui-ux-pro-max / ui-style-presets）、设计规格与视觉评审（不归本 skill）、项目初始化（不归本 skill）。
+description: "前端设计系统标准：根 design-tokens.json 单一真相 + 生成物漂移门 + 设计红线 eslint（组件库/令牌外色值/原生弹窗/整页跳转/图标来源）。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。"
 user-invocable: false
 ---
 

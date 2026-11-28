@@ -1,6 +1,6 @@
 ---
 name: go-cli-worker
-description: Go CLI 与后台 worker / daemon 规范：cobra/pflag/flag 命令结构、配置优先级、退出码、信号处理、守护进程生命周期、优雅停机、重试/退避、幂等、at-least-once、outbox、cron 周期任务、backfill 命令、单实例锁、文件日志。当用户要「写 Go CLI、cobra 怎么用、Go 命令行工具、Go daemon、Go worker、后台任务、Go 定时任务、Go cron、Go 优雅退出、Go 重试退避、backfill 命令、Go 单实例锁」或提到 Go CLI / 后台服务时使用。不要用于：HTTP/gRPC 接口契约（查 go:go-api-design 或 go:go-grpc）、数据访问（查 go:go-data-access）、并发原语细节（查 go:go-concurrency）、通用编码规范（查 go:go-coding-method）。
+description: "Go CLI 与后台 worker / daemon 规范：cobra/pflag/flag 命令结构、配置优先级、退出码、信号处理、守护进程生命周期、优雅停机、重试/退避、幂等、at-least-once、outbox、cron 周期任务、backfill 命令、单实例锁、文件日志。当用户要「写 Go CLI、cobra 怎么用、Go 命令行工具、Go daemon、Go worker、后台任务、Go 定时任务、Go cron、Go 优雅退出、Go 重试退避、backfill 命令、Go 单实例锁」或提到 Go CLI / 后台服务时使用。"
 user-invocable: false
 paths:
   - "**/cmd/**"

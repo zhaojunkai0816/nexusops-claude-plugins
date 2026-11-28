@@ -1,6 +1,6 @@
 ---
 name: quality-metrics
-description: "测试有效性与代码质量度量 CLI 工具族（crapper / mutator / dryer）使用方法论：CRAP 风险排序、变异测试幸存者定位、结构重复检测。当用户要「CRAP 分、风险排序、哪些函数复杂又没测到、变异测试、mutation、测试有没有真断言、断言薄弱、幸存变异体、重复代码检测、dryer、质量度量」时使用。三库是质量硬门必需依赖，未装即停并引导安装。不用于：覆盖率采集与补测闭环（jacoco:jacoco / autotest:autotest-loop / autotest:autotest-loop-cli）、变异检查纪律本身（tdd:tdd-method）、审查全流程（code-review:code-review-method）。"
+description: "测试有效性与代码质量度量 CLI 工具族（crapper / mutator / dryer）使用方法论：CRAP 风险排序、变异测试幸存者定位、结构重复检测。当用户要「CRAP 分、风险排序、哪些函数复杂又没测到、变异测试、mutation、测试有没有真断言、断言薄弱、幸存变异体、重复代码检测、dryer、质量度量」时使用。三库是质量硬门必需依赖，未装即停并引导安装。"
 user-invocable: false
 ---
 
@@ -105,13 +105,10 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 - **存量处理**：门默认圈本次改动（`--changed` 快照）；存量函数 CRAP 高分不要求一次清零，按项目治理单独立项。
 - **无证据豁免不算过**：等价变异体、确认不值得抽提的重复，写进项目 `docs/debt/` 台账或 gate 豁免清单后才算通过。
 
-## 五、边界与分工（单向引用，不复制内容）
+## 五、安装约束
 
-- 覆盖率采集与门禁 → `jacoco:jacoco`；补测闭环与 CLI 细节 → `autotest:autotest-loop` / `autotest:autotest-loop-cli`
-- 变异检查**纪律**（脑内改动生产代码该有测试失败）→ `tdd:tdd-method`——本 skill 只提供它的工具化验证
-- 审查**全流程**（分诊/深挖/证据四要素）→ `code-review:code-review-method`——本 skill 只供数据信号
-- 工程骨架与工具齐备性检查 → 指向本 skill 第一节（本节是安装布局真相源，消费侧不复制安装内容）
-- 项目初始化时工具检查缺库 → 当场 `git clone` 补齐（布局见第一节）；网络不通即报阻塞，不跑门、不伪造通过
+- 工程骨架与工具齐备性检查以第一节为安装布局真相源，消费侧不复制安装内容。
+- 项目初始化时工具检查缺库 → 当场 `git clone` 补齐（布局见第一节）；网络不通即报阻塞，不跑门、不伪造通过。
 
 ## 六、两类变异与资产落点
 

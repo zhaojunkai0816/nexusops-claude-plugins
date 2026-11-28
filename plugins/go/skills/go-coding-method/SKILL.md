@@ -1,6 +1,6 @@
 ---
 name: go-coding-method
-description: Go 编码方法论：简单优先、显式错误、context 贯穿、包边界与接口归属、服务/CLI/worker 形态确认、分批编码 + 每批 Gate、性能影响评估、注释与需求追踪、Go 陷阱对照。当用户要「写 Go 代码、Go 项目结构怎么放、Go 包怎么拆、Go 编码规范、Go 代码怎么写、Go 陷阱、分批编码 Go」或提到 Go 服务端 / CLI / worker 编码时使用。不要用于：Go 工程质量门禁与工具配置（查 go:go-quality-gates）、HTTP/gRPC 契约（查 go:go-api-design 或 go:go-grpc）、数据访问（查 go:go-data-access）、并发正确性（查 go:go-concurrency）、测试写法（查 go:go-testing）、Java/Python/前端等非 Go 栈。
+description: "Go 编码方法论：简单优先、显式错误、context 贯穿、包边界与接口归属、服务/CLI/worker 形态确认、分批编码 + 每批 Gate、性能影响评估、注释与需求追踪、Go 陷阱对照。当用户要「写 Go 代码、Go 项目结构怎么放、Go 包怎么拆、Go 编码规范、Go 代码怎么写、Go 陷阱、分批编码 Go」或提到 Go 服务端 / CLI / worker 编码时使用。"
 user-invocable: false
 paths:
   - "**/*.go"

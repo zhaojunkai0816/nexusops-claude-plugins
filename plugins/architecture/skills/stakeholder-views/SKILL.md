@@ -1,6 +1,6 @@
 ---
 name: stakeholder-views
-description: 架构沟通与干系人视图设计。当用户要「向高管/产品/业务/研发/运维/安全解释架构、做架构汇报、不同受众看不同视图、架构摘要/一页纸、技术方案沟通」时使用。按受众裁剪范围、语言、图细节与交付物，不改变证据模型。不要用于：架构建模本身（查 architecture:system-modeling）、架构评审（查 architecture:risk-review）、演进路线（查 architecture:evolution-planner）、产品需求文档（查 product-design 插件）。
+description: "架构沟通与干系人视图设计。当用户要「向高管/产品/业务/研发/运维/安全解释架构、做架构汇报、不同受众看不同视图、架构摘要/一页纸、技术方案沟通」时使用。按受众裁剪范围、语言、图细节与交付物，不改变证据模型。"
 user-invocable: false
 ---
 
@@ -17,7 +17,7 @@ user-invocable: false
 
 已有模型来自 `system-modeling` / `flow-mapping` / `deployment-topology` / `evolution-planner` / `risk-review`；图用 `architecture:c4-modeling` 或 `diagramming:graphviz-diagrams`。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -28,7 +28,6 @@ user-invocable: false
 - 安全沟通（信任边界、数据流、权限、风险）。
 - 一页纸架构摘要、演示大纲、评审材料。
 
-不用于：建模（`system-modeling`）、评审（`risk-review`）、路线规划（`evolution-planner`）、产品需求（`product-design`）。
 
 ## 受众裁剪矩阵
 

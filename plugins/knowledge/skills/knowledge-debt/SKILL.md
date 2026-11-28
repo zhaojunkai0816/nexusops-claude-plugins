@@ -1,6 +1,6 @@
 ---
 name: knowledge-debt
-description: 技术债台账方法论：准入判据、编号与代码标记、详情文件 + 索引、偿还闭环与复审。当用户要「技术债台账、debt、技术债编号、偿还闭环、债务复审」时使用。不用于一般知识写作（knowledge:knowledge-writing）、架构风险评估（architecture:architecture-health）。
+description: "技术债台账方法论：准入判据、编号与代码标记、详情文件 + 索引、偿还闭环与复审。当用户要「技术债台账、debt、技术债编号、偿还闭环、债务复审」时使用。"
 user-invocable: false
 ---
 
@@ -184,8 +184,3 @@ metadata:
 - 图或指标按实际给（CRG 热点 / CRAP / 覆盖率 / 事故记录），不编造
 ```
 
-## 边界
-
-- 知识文档写法与分流 → `knowledge:knowledge-writing`
-- 保鲜、漂移、审计 → `knowledge:knowledge-audit`
-- 架构风险评估 → 架构评审方法论

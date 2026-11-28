@@ -41,7 +41,7 @@ paths:
 ### skill 型（LLM 语义任务）
 - `skills/<skill-name>/SKILL.md` 的 frontmatter：
   - `name`
-  - `description`：写法以 [`known-bad-patterns.md`](known-bad-patterns.md) 反模式十九为准（触发词前置、不写工作流总结、边界放正文或 `when_to_use`）。
+  - `description`：写法以 [`known-bad-patterns.md`](known-bad-patterns.md) 反模式八 / 十九为准（触发词前置、不写工作流总结、不写否定边界与归属路由；正文只保留执行/安全约束）。
   - `argument-hint`（可选；只写「命令后跟一段什么描述」的人话示例，如 `<需求描述，如：做认证管理>`；**禁**写开关语法/选项清单——调用是「命令 + 一段描述」，选项由模型分析后经 AskUserQuestion 问）
   - `allowed-tools`
 - **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏。

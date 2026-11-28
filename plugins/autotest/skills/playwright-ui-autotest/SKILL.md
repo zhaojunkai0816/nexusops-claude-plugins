@@ -1,6 +1,6 @@
 ---
 name: playwright-ui-autotest
-description: "Playwright UI 自动化测试方法论：UI 场景设计、用例落码、工程结构与本地联调。当用户要「设计 UI 测试场景、写 Playwright/E2E 测试、必填/长度/格式边界测 UI、视觉 AC 怎么测、交互面覆盖、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。字段约束对账的产制归 autotest:pytest-api-autotest；一次性人工实测归 webapp-testing:webapp-testing。不用于：前端组件/纯逻辑单测（web:web-unit-test）、浏览器 CLI 操作（playwright-cli:playwright-cli）、pytest 接口测试（autotest:pytest-api-autotest）。"
+description: "Playwright UI 自动化测试方法论：UI 场景设计、用例落码、工程结构与本地联调。当用户要「设计 UI 测试场景、写 Playwright/E2E 测试、必填/长度/格式边界测 UI、视觉 AC 怎么测、交互面覆盖、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。"
 user-invocable: false
 ---
 

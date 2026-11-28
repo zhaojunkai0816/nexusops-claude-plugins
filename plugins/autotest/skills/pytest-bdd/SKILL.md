@@ -1,6 +1,6 @@
 ---
 name: pytest-bdd
-description: 用 pytest-bdd（Gherkin）写业务流程测试（tests/bdd/ 唯一大本营：features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景/BDD 场景」，或提到 pytest-bdd/Gherkin/Scenario/feature 文件/steps/scenario_context 时使用。单接口测试开发（脚手架+用例设计）查 autotest:pytest-api-autotest。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。 不要用于：接口自动化用例设计（查 autotest:pytest-api-autotest）、单元测试（查 autotest:pytest-unit-test）。
+description: "用 pytest-bdd（Gherkin）写业务流程测试（tests/bdd/ 唯一大本营：features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）。当用户要「写业务流程测试/多步骤场景/加 .feature 测试/端到端流程/审批或全生命周期场景/BDD 场景」，或提到 pytest-bdd/Gherkin/Scenario/feature 文件/steps/scenario_context 时使用。**先看「适用边界」判断该不该用 BDD**——不是所有场景测试都适合 BDD（负向越权/断言密集/数据驱动用 pytest 编排更直接）。"
 paths:
   - "**/*.py"
   - "**/*.feature"
@@ -240,6 +240,3 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 - [ ] 需求追溯与环境：规范需求 ID 注释/下划线 tag；依赖环境能力挂 `requires`，账号走 `account("role")`，不写死地址/账号/租户。
 - [ ] `pytest --collect-only -q` 能收集到场景；`-m smoke` / `-m e2e` 过滤符合预期。
 
-## 与其它 skill 的分工
-
-全部 skill 与 reference 的分工见 `autotest:pytest-api-autotest` 的全插件路由表（唯一路由中心，本 skill 不另维护）。

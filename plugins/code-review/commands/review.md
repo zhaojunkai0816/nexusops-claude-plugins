@@ -1,5 +1,5 @@
 ---
-description: 多角度并行代码审查入口（手动触发）。主会话当审查编排：定精确 diff 范围 → 按规模/栈别/影响半径分诊角度集（正确性/安全/性能/架构兼容/可维护性/测试，条件加挂 Python/Go 后端专项）→ 每角度并行派 code-review:angle-reviewer 独立深审 → 合并去重、按严重度分级出报告（落 .claude/reports/code-review/）。当用户要「审查代码、review diff、合并前把关、多角度审查、出审查报告」时使用。不要用于：交付链批次门控审查（走 agile-dev 流程）、安全专项深审（用 /security:audit）、系统级架构评审（architecture:risk-review）。
+description: "多角度并行代码审查入口（手动触发）。主会话当审查编排：定精确 diff 范围 → 按规模/栈别/影响半径分诊角度集（正确性/安全/性能/架构兼容/可维护性/测试，条件加挂 Python/Go 后端专项）→ 每角度并行派 code-review:angle-reviewer 独立深审 → 合并去重、按严重度分级出报告（落 .claude/reports/code-review/）。当用户要「审查代码、review diff、合并前把关、多角度审查、出审查报告」时使用。"
 argument-hint: "<审查目标，如：dev 分支未合并的改动；可省略，默认未提交改动>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion, ToolSearch, mcp__code-review-graph
 ---

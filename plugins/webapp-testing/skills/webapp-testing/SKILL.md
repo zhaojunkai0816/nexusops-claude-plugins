@@ -1,6 +1,6 @@
 ---
 name: webapp-testing
-description: Web 应用交互实测引导：把应用跑起来、用浏览器实际操作验证、出实测报告（一次性人工实测页面）。当用户要「帮我测试一下这个 web 应用/网页、帮我调试这个页面、把这个项目跑起来看看有没有问题、实测一下首页/表单/登录流程、验收页面效果」，或提到 webapp 实测、起服务验证页面（一次性人工实测；写 Playwright 自动化用例→autotest:playwright-ui-autotest）、帮我打开页面看看时使用。不要用于：写 Playwright 测试代码（归 autotest:playwright-ui-autotest）、pytest 接口自动化用例设计（归 autotest:pytest-api-autotest）、CI 里的无头 E2E 工程化（归 autotest:playwright-ui-autotest）、纯代码审查不跑应用（归 code-review）。
+description: "Web 应用交互实测引导：把应用跑起来、用浏览器实际操作验证、出实测报告（一次性人工实测页面）。当用户要「帮我测试一下这个 web 应用/网页、帮我调试这个页面、把这个项目跑起来看看有没有问题、实测一下首页/表单/登录流程、验收页面效果」，或提到 webapp 实测、起服务验证页面（一次性人工实测；写 Playwright 自动化用例）、帮我打开页面看看时使用。"
 argument-hint: "[要测的页面或功能，如：登录流程；可省略]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: mermaid-diagrams
-description: Mermaid 图基础。当用户要「Mermaid、Markdown 里画流程图/时序图/状态图/ER 图/甘特图/时间线/用户旅程/思维导图」，或图要直接嵌在 README/文档里且规模不大时使用。文本源可 diff，由 Markdown 渲染器显示。不要用于：稠密大图/需要布局控制（用 diagramming:graphviz-diagrams）、严格 UML 语义（PlantUML）、C4/架构语义建模（查 architecture:c4-modeling）、数据图表/仪表盘（dataviz）。
+description: "Mermaid 图基础。当用户要「Mermaid、Markdown 里画流程图/时序图/状态图/ER 图/甘特图/时间线/用户旅程/思维导图」，或图要直接嵌在 README/文档里且规模不大时使用。文本源可 diff，由 Markdown 渲染器显示。"
 user-invocable: false
 ---
 

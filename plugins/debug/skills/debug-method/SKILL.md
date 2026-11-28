@@ -1,6 +1,6 @@
 ---
 name: debug-method
-description: 调试方法论：错误三轴分类（严重度×类型×可复现性，分类决定调试策略）+ 系统化排查六步 + Five Whys 根因分析 + 假设评分制（每条假设带概率分+支持证据+证伪标准）+ 策略选择矩阵（交互式/可观测性驱动/时间旅行/混沌/统计对比）+ 栈帧分析 + 分布式调试（correlation ID 追链路/级联失败判别/跨服务时间线重建）+ 生产安全埋点。当用户要「调试、排查 bug、定位根因、查报错、分析堆栈/栈轨迹、查线上问题、间歇性失败、race condition、N+1、内存泄漏排查、服务间调用失败」，或提到 debug、root cause、stack trace 分析、Five Whys、生产事故排查时使用。纯方法论、与语言/框架无关；可观测建设（接入 Sentry/APM/OTel）与防御性编码（熔断/重试）不在本 skill 范围。不要用于：写回归测试的流程（查 tdd:tdd-method）、代码审查（查 code-review:code-review-method）、具体语言日志写法（查 java:java-logging）、性能优化方法论本身。
+description: "调试方法论：错误三轴分类（严重度×类型×可复现性，分类决定调试策略）+ 系统化排查六步 + Five Whys 根因分析 + 假设评分制（每条假设带概率分+支持证据+证伪标准）+ 策略选择矩阵（交互式/可观测性驱动/时间旅行/混沌/统计对比）+ 栈帧分析 + 分布式调试（correlation ID 追链路/级联失败判别/跨服务时间线重建）+ 生产安全埋点。当用户要「调试、排查 bug、定位根因、查报错、分析堆栈/栈轨迹、查线上问题、间歇性失败、race condition、N+1、内存泄漏排查、服务间调用失败」，或提到 debug、root cause、stack trace 分析、Five Whys、生产事故排查时使用。纯方法论、与语言/框架无关；可观测建设（接入 Sentry/APM/OTel）与防御性编码（熔断/重试）不在本 skill 范围。"
 user-invocable: false
 ---
 

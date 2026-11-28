@@ -1,6 +1,6 @@
 ---
 name: db-performance-testing
-description: 数据库性能取证：EXPLAIN / EXPLAIN ANALYZE 执行计划判读（索引命中、扫描行数、回表、filesort/temporary）、PostgreSQL 与 MySQL 差异、慢查询日志、大表数据量下的查询耗时、参数化查询与索引选择性验证。当用户要「SQL 慢、慢查询、EXPLAIN、执行计划、索引没命中、全表扫描、filesort、临时表、大表查询优化、数据库性能测试」时使用。不要用于：库表设计与迁移（查 db:db-design-migration）、接口/服务负载压测（查 performance:performance-testing，k6）、ORM 层 N+1 与分页写法（查 python:python-data-access / java:mybatis）、连接池与数据库参数调优、NoSQL。
+description: "数据库性能取证：EXPLAIN / EXPLAIN ANALYZE 执行计划判读（索引命中、扫描行数、回表、filesort/temporary）、PostgreSQL 与 MySQL 差异、慢查询日志、大表数据量下的查询耗时、参数化查询与索引选择性验证。当用户要「SQL 慢、慢查询、EXPLAIN、执行计划、索引没命中、全表扫描、filesort、临时表、大表查询优化、数据库性能测试」时使用。"
 user-invocable: false
 ---
 

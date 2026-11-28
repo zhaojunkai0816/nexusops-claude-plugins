@@ -1,6 +1,6 @@
 ---
 name: vue-coding-method
-description: "Vue 前端编码通用方法论：组合式 API 组件写法、目录组织、状态管理、就近 API、分批编码与 Gate 验证。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、Vue 踩坑」或提到 Vue 编码、Nuxt、composables、组件可测试性时使用。细节查 vue:vue-standards / vue:vue-state-management / vue:vue-performance / vue:vue-test。不用于：React（react:react-coding-method）、UI/UX 设计（ui-ux-pro-max:ui-ux-pro-max）、样式与构建选型（agent Grep 项目现状）。"
+description: "Vue 前端编码通用方法论：组合式 API 组件写法、目录组织、状态管理、就近 API、分批编码与 Gate 验证。当用户要「写 Vue 组件、Vue 3、组合式 API、script setup、Pinia、ref/reactive、computed/watch、v-for/v-model、provide/inject、组织 Vue 前端代码、views 目录、Vue 踩坑」或提到 Vue 编码、Nuxt、composables、组件可测试性时使用。"
 user-invocable: false
 paths:
   - "**/*.vue"

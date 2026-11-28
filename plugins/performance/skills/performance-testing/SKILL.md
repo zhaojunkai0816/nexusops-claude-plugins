@@ -1,6 +1,6 @@
 ---
 name: performance-testing
-description: 接口/服务性能测试通用方法论：性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/开环闭环负载模型/Little's Law/容量拐点）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、判定口径、基线与退化门、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、性能测试项目结构、性能测试理论、负载模型」时使用。不要用于：k6 脚本怎么写/executor 选型/场景模式/参数化（查 performance:k6-performance-testing）、Java 微基准/JVM 取证（查 java:java-performance-testing）、Python profiling（查 python:python-performance-testing）、前端 Lighthouse/bundle（查 web:web-performance-testing）、SQL 执行计划与索引取证（查 db:db-performance-testing）、编码层怎么写才快（查各栈性能 coding skill）、JVM 调优/架构扩容。
+description: "接口/服务性能测试通用方法论：性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/开环闭环负载模型/Little's Law/容量拐点）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、判定口径、基线与退化门、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、性能测试项目结构、性能测试理论、负载模型」时使用。"
 user-invocable: false
 ---
 

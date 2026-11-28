@@ -1,6 +1,6 @@
 ---
 name: python-quality-gates
-description: Python 工程质量门禁方法论：pyproject 单一真相源、ruff 规则族（格式+lint+import 排序+docstring 门一把梭）、mypy strict、pre-commit 与 CI 同构、coverage ratchet、import-linter 分层契约、pip-audit/deptry 依赖门禁、Gate 命令与排障、存量 black 四件套迁移。当用户要「Python 工程质量、配置 ruff、docstring 门、ruff D 规则、docstring 规范、配置 mypy、配置 pre-commit、配置 CI、类型检查、coverage 门禁、依赖审计、import-linter、black 迁移 ruff、Python Gate 怎么跑」，或提到 Python 代码质量、Python 工程规范时使用。不要用于：具体业务编码方法论（查 python:python-coding-method）、pytest 用例设计（查 autotest:pytest-api-autotest 或 python:python-testing）、Java/前端等非 Python 工程、依赖选型决策本身（查 project:project-scaffold 与团队 Python 基线）。
+description: "Python 工程质量门禁方法论：pyproject 单一真相源、ruff 规则族（格式+lint+import 排序+docstring 门一把梭）、mypy strict、pre-commit 与 CI 同构、coverage ratchet、import-linter 分层契约、pip-audit/deptry 依赖门禁、Gate 命令与排障、存量 black 四件套迁移。当用户要「Python 工程质量、配置 ruff、docstring 门、ruff D 规则、docstring 规范、配置 mypy、配置 pre-commit、配置 CI、类型检查、coverage 门禁、依赖审计、import-linter、black 迁移 ruff、Python Gate 怎么跑」，或提到 Python 代码质量、Python 工程规范时使用。"
 user-invocable: false
 paths:
   - "**/pyproject.toml"

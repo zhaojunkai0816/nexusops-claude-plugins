@@ -1,6 +1,6 @@
 ---
 name: skill-design
-description: "Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发写法与边界、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、description 怎么写、skill 不触发/误触发、精简 skill、skill 怎么测试验证、选哪种设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、skill-creator 时使用。不用于：skill 静态质量评审与打分（skills:skill-judge）、具体业务编码、插件工程结构与 marketplace 注册、官方评测工具的执行操作。"
+description: "Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发写法与边界纪律、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、description 怎么写、skill 不触发/误触发、精简 skill、skill 怎么测试验证、选哪种设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、skill-creator 时使用。"
 user-invocable: false
 ---
 
@@ -39,8 +39,9 @@ description 决定 skill 能否被想到、被正确加载。要点：
   - ❌ `description: Use when executing plans - dispatches subagent per task with code review between tasks`（总结了流程 → agent 走捷径）
   - ✅ `description: Use when executing implementation plans with independent tasks in the current session`（只有触发条件 → agent 会读正文）
 - **祈使语气 + 聚焦用户意图**，不写 skill 内部机制。「当用户要…/或提到…」把用户会自然说的关键词放进去。
-- **两段式边界**：写「什么场景该触发」+「不要用于：…」。只堆"该触发"关键词会让边界外场景误触发；宁可漏触发，不过度触发。
-- **触发上下文拆 `when_to_use`（Claude Code 扩展字段）**：description 保短保触发（放最关键用例），「不要用于」边界与长触发短语/示例请求迁 `when_to_use`——skill 列表里两者合并展示、合计 1,536 字符截断。注意：`when_to_use` 是 Claude Code 扩展（agentskills.io 基线无此字段），不承载核心行为，跨工具分发时 description 仍须独立成立。存量 skill 的迁移是长尾活——新写/大改时顺手迁，不专项翻修。
+- **description 只写能力 + 正向触发**。**不写「不要用于」否定边界，也不写「归 X / 查 X」归属路由**——正文只保留执行/安全约束，不写归属路由。跨 skill 引用只保留两类：顺序/前置状态（`Use AFTER …`）与必须换入口的语义区分（指向具体命令）。路由写编排层（入口 command 正文 / agent 派工表）。
+- **边界用评测确认，不预写目录**。官方语料 34 个 skill / 37 个 agent 中同级归属路由为 0；实测删掉归属指针与整段否定边界后触发选择不变。要判断是否误触发，用 should-trigger / should-not-trigger 查询集测量（官方 skill-creator trigger eval 或 `claude plugin eval` 的 `tool_used: Skill` grader），测出误触发再改描述或加 `disable-model-invocation`。
+- **触发上下文拆 `when_to_use`（Claude Code 扩展字段）**：description 保短保触发（放最关键用例），长触发短语/示例请求迁 `when_to_use`——skill 列表里两者合并展示、合计 1,536 字符截断。注意：`when_to_use` 是 Claude Code 扩展（agentskills.io 基线无此字段），不承载核心行为，跨工具分发时 description 仍须独立成立。存量 skill 的迁移是长尾活——新写/大改时顺手迁，不专项翻修。
 - **关键用例前置**：skill 列表里 description 会被截断（Claude Code：与 when_to_use 合计 1,536 字符；列表超预算时从最少使用的 skill 开始裁描述）——最重要的触发词放前面，别放尾巴。
 - **操作型 skill 别硬优化触发**。跑部署脚本、生成日报这类操作型任务，agent 本来就能直接做、不会主动查 skill，触发率与 description 质量无关——这类 skill 的价值在内容，不在触发优化，改用显式调用（命令/点名）承载。
 
@@ -80,7 +81,7 @@ description 的成本是**全量常驻**的：每轮会话所有 skill 的 name 
 - **防膨胀**：每次迭代都可能加指令、示例、边界处理，5KB 膨胀到 50KB 的判例真实存在——响应变慢、维护变噩梦。每加一段先问：删掉它行为会退化吗？不会就删。
 - **必读内容不进 reference**：每次触发都要照着做的判定标准/阈值/模板留 SKILL.md 本体；reference 只放部分场景才需要的扩展。每个 reference 链接放在决策点写清触发与反触发，`references/` 不能有孤儿文件——模型照流程走完不点开，必读内容等于被藏起来。
 - **正文结构**：单块（段落或列表项）≤300 字；长内容先拆小节（多级标题），再拆子列表，最后拆段落。标题短句化（≤50 字、不跳级）；列举 ≥2 项用列表；禁嵌套全角括号。文字墙会让模型丢失尾部限定，也降低人工复核效率。
-- **边界只写 description**：skill 的两段式边界放 description / `when_to_use`。command 正文只留「不做（转交）」一句，不写其他命令的能力矩阵——command 只能手动触发，边界表没有触发保护。
+- **边界只写正文**：不做什么、换哪个入口放 SKILL.md 正文；description 不写否定边界与归属路由。command 正文只留「不做（转交）」一句，不写其他命令的能力矩阵——command 只能手动触发，边界表没有触发保护。
 - **自由度三档**，按任务性质选：
 
 | 自由度 | 适用场景 | 例子 |

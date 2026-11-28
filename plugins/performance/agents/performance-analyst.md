@@ -1,6 +1,6 @@
 ---
 name: performance-analyst
-description: 性能分析员（只读）。当需要分层定位性能瓶颈——前端加载/渲染与包体、接口延迟/吞吐、Java/Python/Go 语言运行时热点、SQL 执行计划——并产出带证据的诊断与待验证清单时使用。不要用于：跑负载压测与判定达标（performance:performance-tester）、改代码优化（各栈开发角色）、功能与安全测试。
+description: "性能分析员（只读）。当需要分层定位性能瓶颈——前端加载/渲染与包体、接口延迟/吞吐、Java/Python/Go 语言运行时热点、SQL 执行计划——并产出带证据的诊断与待验证清单时使用。"
 tools: Skill, Read, Grep, Glob, Bash, LSP
 model: inherit
 color: cyan

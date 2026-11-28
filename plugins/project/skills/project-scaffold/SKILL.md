@@ -1,16 +1,16 @@
 ---
 name: project-scaffold
-description: 团队项目标准预设：技术栈与版本基线、必配依赖、分层骨架、注释门、设计令牌与设计红线、镜像基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、新项目技术选型、检查项目配置、对表标准、补齐配置、配置体检、版本落后要不要升、技术栈对齐标准」时使用。不要用于：已建项目写代码的方法论（后端分层查 java:ddd-code-style / python:python-coding-method、前端查 react:react-coding-method / vue:vue-coding-method、测试查 autotest:pytest-api-autotest）、Dockerfile/compose 完整规范（查 devops:docker / devops:deploy）、AI 上下文初始化（查 `ainmm:ainmm-init`）、漂移对账（`/ainmm:update`）、CRG 对账、需求设计（/agile-dev:design）、版本管理（project:version-management）。
+description: "团队项目标准预设：技术栈与版本基线、必配依赖、分层骨架、注释门、设计令牌与设计红线、镜像基线。当用户要「新建项目、初始化项目、搭骨架、搭脚手架、初始化后端、初始化前端、初始化纯前端、新项目技术选型、检查项目配置、对表标准、补齐配置、配置体检、版本落后要不要升、技术栈对齐标准」时使用。"
 user-invocable: false
 ---
 
 # project-scaffold —— 项目骨架标准
 
-> 本 skill 是团队项目标准的单一真相源：skill 内 [references/](references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）；前端设计系统（令牌 / 红线）归 `ui:design-system`。
+> 本 skill 是团队项目标准的单一真相源：skill 内 [references/](references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）。
 
 > 执行方式——`/project:new` 正向按标准落骨架；存量对账作为内部方法（无手动入口），由 `/ainmm:update` 在骨架漂移时按需引用。幂等：已是绿的项跳过，跑多次结果一致。
 
-> 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；**怎么写代码**（How）归各栈 skill——分层归 `java:ddd-code-style` / `python:python-coding-method`、AO 四层归 `autotest:pytest-api-autotest`、组件写法归 `react:react-coding-method` / `vue:vue-coding-method`。本 skill 不复制它们的内容。
+> 本 skill 只给**标准清单**（What：用什么栈、钉什么版本、必配什么）；各栈「怎么写代码」的方法论内容不复制进本 skill。
 
 > 版本随升级窗口演进——升级时改本插件 reference 发版，不在单个项目里现场漂移。
 
@@ -22,7 +22,7 @@ user-invocable: false
 
 # 一、新建：按预设落骨架
 
-## 初始化边界（只搭骨架与基础设施，禁业务代码）
+## 初始化约束（只搭骨架与基础设施，禁业务代码）
 
 初始化只交付「能让项目跑起来并接住后续开发」的地基；业务功能一律留给需求开发（`/agile-dev:director`）。
 
@@ -69,7 +69,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
    - **前端设计系统（前端部件必做）**：
      - 加载 `ui:design-system`，按其「设计令牌落地」落根 `design-tokens.json`、拷脚本、生成 `src/styles/generated/`（值来自 DESIGN.md / 预设卡；DESIGN.md 不复制值）。
      - 按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。
-   - 按「初始化边界」只落骨架与必配基础组件，**不写任何业务代码**。
+   - 按「初始化约束」只落骨架与必配基础组件，**不写任何业务代码**。
 
 ## 步骤 4：冒烟验证
 
@@ -243,7 +243,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 # 五、红线
 
-- **禁**初始化阶段实现业务代码——只落骨架、必配基础组件与健康检查；业务实体/表/接口/服务/页面/用例一律留给需求开发（边界见「初始化边界」节）。
+- **禁**初始化阶段实现业务代码——只落骨架、必配基础组件与健康检查；业务实体/表/接口/服务/页面/用例一律留给需求开发（边界见「初始化约束」节）。
 - **禁**技术栈/部件未经用户确认就动工——前端 React/Vue/纯前端、UI 组件库、DB 选型等分叉项必须先问，瞎猜选错全盘返工。
 - **禁**跳过 AskUserQuestion 确认版本基线——**整个版本基线必须用 AskUserQuestion 呈现给用户逐项确认后才可编码/落盘**；基线项也不许默认暗落。
 - **禁**搭骨架时把必配项降为「按需补」——各 reference 的「必配」清单是硬要求，标注「按需」的才可省。

@@ -1,5 +1,5 @@
 ---
-description: 存量逆向需规入口（手动触发）。主会话当逆向编排者：盘点 → 规则提取（含债与优化候选收割）→ 交叉复核 → 翻译成 as-is 需规（epic-feature-story 三层 + 卡片追溯表）→ 忠实性三查 → 两道人工门（现状确认 / 债与优化处置）→ 落项目文档库（需规 / 域规则升格 / 债与 backlog 分流）；全程零代码改动。当用户要「给现有系统补需规 / 从代码整理需求 / 逆向出规格 / 存量演进前冻结现状行为」时使用。不要用于：正向需求设计（/agile-dev:design）、动代码的重构执行（/refactor:start——可与本命令共用工作空间，先 specs 后 start 无缝续跑）。
+description: "存量逆向需规入口（手动触发）。主会话当逆向编排者：盘点 → 规则提取（含债与优化候选收割）→ 交叉复核 → 翻译成 as-is 需规（epic-feature-story 三层 + 卡片追溯表）→ 忠实性三查 → 两道人工门（现状确认 / 债与优化处置）→ 落项目文档库（需规 / 域规则升格 / 债与 backlog 分流）；全程零代码改动。当用户要「给现有系统补需规 / 从代码整理需求 / 逆向出规格 / 存量演进前冻结现状行为」时使用。"
 argument-hint: "<范围与目标，如：逆向费用管理模块的需规，供后续改造>"
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---

@@ -1,6 +1,6 @@
 ---
 name: python-data-access
-description: Python 数据访问规范（FastAPI + SQLAlchemy 2.0 + Alembic）：typed 模型、session/事务边界、N+1 与 eager loading、分页、审计字段、软删除、乐观锁、Alembic 迁移评审纪律、防 SQL 注入。当用户要「SQLAlchemy 模型怎么写、session 管理、事务边界、N+1、eager loading、分页查询、Alembic 迁移、autogenerate、数据库落地、ORM 规范」，或提到 Python 数据访问时使用。不要用于：数据库设计选型/索引/零停机迁移方案（查 db:db-design-migration）、接口与错误结构（查 python:python-api-design）、非 SQLAlchemy 的 ORM、Java/前端数据层。
+description: "Python 数据访问规范（FastAPI + SQLAlchemy 2.0 + Alembic）：typed 模型、session/事务边界、N+1 与 eager loading、分页、审计字段、软删除、乐观锁、Alembic 迁移评审纪律、防 SQL 注入。当用户要「SQLAlchemy 模型怎么写、session 管理、事务边界、N+1、eager loading、分页查询、Alembic 迁移、autogenerate、数据库落地、ORM 规范」，或提到 Python 数据访问时使用。"
 user-invocable: false
 paths:
   - "**/*.py"

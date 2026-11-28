@@ -1,6 +1,6 @@
 ---
 name: system-modeling
-description: 现状架构建模。当用户要「理解这个系统/仓库/平台现在是什么结构、画系统上下文/容器/模块图、梳理模块边界和所有权、从代码反推架构、业务应用按能力/实体/租户建模」时使用。输出证据驱动的现状模型与视图，未知项显式列出。不要用于：架构评审与风险（查 architecture:risk-review）、部署/运行时拓扑（查 architecture:deployment-topology）、演进规划（查 architecture:evolution-planner）、代码级审查（查 code-review:code-review-method）。
+description: "现状架构建模。当用户要「理解这个系统/仓库/平台现在是什么结构、画系统上下文/容器/模块图、梳理模块边界和所有权、从代码反推架构、业务应用按能力/实体/租户建模」时使用。输出证据驱动的现状模型与视图，未知项显式列出。"
 user-invocable: false
 ---
 
@@ -22,7 +22,7 @@ user-invocable: false
 
 输出 C4 时用 `architecture:c4-modeling`；稠密模块/关系图用 `diagramming:graphviz-diagrams`。目标若是业务应用，读 [../../references/business-application-fitness.md](../../references/business-application-fitness.md)。
 
-## 场景边界
+## 适用场景
 
 用于：
 
@@ -31,7 +31,6 @@ user-invocable: false
 - 产出系统全景、上下文、容器、组件、模块、所有权视图。
 - 在选择流程/依赖/风险/部署/演进深挖前，先定抽象层级。
 
-不用于：运行时部署（`deployment-topology`）、迁移规划（`evolution-planner`）、架构评审（`risk-review`）、数据/调用/业务流（`flow-mapping`）、产物过期检查（`architecture-health`）。
 
 **本 skill 输出：现状架构模型（证据节点、边、视图）+ 摘要块。** 不是评审报告，不要附「质量门发现」「整改建议」「技术债清单」——那些路由到对应场景 skill。
 

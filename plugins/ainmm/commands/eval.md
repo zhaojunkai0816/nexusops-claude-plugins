@@ -1,5 +1,5 @@
 ---
-description: AINMM 项目 harness 效果评估入口（手动触发，update 的姊妹——update 管过时没、eval 管有没有用）。盘点项目 AGENTS.md / .claude/rules/ / 项目 skills / 挂载插件的成本与证据，分层取证：skills 与带 evals 的插件跑 plugin eval 两臂真 Δ（with 挂载 vs without 裸跑），rules 用代理信号（成本×使用×陈旧×违反复发，高嫌疑提议临时下线对照）+ skill 静态质量门，出分级处置建议（保留/修 description/精简/合并下线候选），提议-确认不自动改。当用户要「评估 harness、rules 有没有用、skill 有没有用、该不该下线、harness 体检、上下文成本优化、跑 eval、看 Δ、对比裸跑基线」时使用。不要用于：漂移/过时对账（用 /ainmm:update）、skill 使用频率观测（用 ainmm:ainmm-observation）、需求开发。
+description: "AINMM 项目 harness 效果评估入口（手动触发，update 的姊妹——update 管过时没、eval 管有没有用）。盘点项目 AGENTS.md / .claude/rules/ / 项目 skills / 挂载插件的成本与证据，分层取证：skills 与带 evals 的插件跑 plugin eval 两臂真 Δ（with 挂载 vs without 裸跑），rules 用代理信号（成本×使用×陈旧×违反复发，高嫌疑提议临时下线对照）+ skill 静态质量门，出分级处置建议（保留/修 description/精简/合并下线候选），提议-确认不自动改。当用户要「评估 harness、rules 有没有用、skill 有没有用、该不该下线、harness 体检、上下文成本优化、跑 eval、看 Δ、对比裸跑基线」时使用。"
 argument-hint: "<评估范围，如：只评 skills；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 ---
@@ -113,7 +113,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> [-
 
 ## 5. skill 静态质量门（项目 skills，语义检查）
 
-逐 skill 过四条：① description 两段式（「当用户要…」触发词 + 「不要用于…」边界段）；② SKILL.md <500 行、条件性细节在 references；③ 与挂载插件既有 skill 查重（描述同能力 → 建议改用插件版并下线项目版）；④ 正文对 Claude 写指令（祈使句），不写给人看的教程腔。
+逐 skill 过四条：① description 触发词与范围（「当用户要…」；不写归属路由）；② SKILL.md <500 行、条件性细节在 references；③ 与挂载插件既有 skill 查重（描述同能力 → 建议改用插件版并下线项目版）；④ 正文对 Claude 写指令（祈使句），不写给人看的教程腔。
 
 ## 6. 汇总与处置建议（交叉判读，全走提议-确认）
 

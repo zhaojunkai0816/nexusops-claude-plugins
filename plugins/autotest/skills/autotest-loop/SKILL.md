@@ -1,6 +1,6 @@
 ---
 name: autotest-loop
-description: "覆盖率驱动的自动化补测闭环方法论：store/analyze/suggest/diff 循环、ROI 分级排队、.autotest-loop/ 工作区、单元/接口/UI 运行时三链驱动。当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元/接口测试补全、双口径、UI 运行时覆盖率 live 拉取」或提到 coverage.db、.autotest-loop、补测轮次时使用。产出采集件归 jacoco:jacoco / nexusops-fe-coverage-agent；CLI 细节归 autotest:autotest-loop-cli。不用于：一次性看覆盖率报告（autotest:autotest-loop-cli report）、接口用例设计（autotest:pytest-api-autotest）。"
+description: "覆盖率驱动的自动化补测闭环方法论：store/analyze/suggest/diff 循环、ROI 分级排队、.autotest-loop/ 工作区、单元/接口/UI 运行时三链驱动。当用户要「按覆盖率补测、补测闭环、AI 反哺补测、autotest-loop、驱动单元/接口测试补全、双口径、UI 运行时覆盖率 live 拉取」或提到 coverage.db、.autotest-loop、补测轮次时使用。"
 user-invocable: false
 ---
 
@@ -98,15 +98,3 @@ loop 驱动三种测试轮型，**靠 label 前缀分账，勿混同一分析 la
 - 本 skill **不**挂接任何具体仓、业务模块或样例路径  
 - **覆盖率轮次的全量跑测是采集口径**，不替代开发内环的单元测试——日常编码/返工仍只跑受影响集（全量触发条件见交付链的测试作用域纪律）。
 
-## 插件分工
-
-| Skill | 管什么 |
-| --- | --- |
-| `jacoco:jacoco` | 采集（跨插件）：单元 / 运行时 / jar / Docker 出 `.exec`；Maven HTML；ratchet |
-| `autotest:autotest-loop-cli` | CLI / MCP 命令细节（report / store / analyze / suggest / diff / trend；双源：.exec + istanbul JSON） |
-| `autotest:autotest-loop`（本 skill） | 循环、ROI、验收、`.autotest-loop/` 工作区 |
-| `web:web-unit-test` | 前端组件/单元测试补测落码（组件逻辑、hooks、schema、覆盖率阈值）；UI 运行时轮的组件层缺口去向 |
-| `code-quality:quality-metrics` | 质量硬门 + 度量信号：crapper CRAP 风险排序 / mutator 变异幸存者 / dryer 重复检测（外置 CLI，三库必需） |
-| nexusops-fe-coverage-agent（独立仓） | UI 运行时轮采集件（CDP 拉取器 / 页内 beacon reporter / collector 聚合，`live-` 前缀 istanbul 快照）；前端插桩构建配置 |
-
-平台推送 CLI、Job 绑定、凭证、dogfood 台账 → 各仓自有开发文档，不在本插件。

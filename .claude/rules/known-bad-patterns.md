@@ -13,7 +13,7 @@
 - 通用方法论 skill（java/react/pytest/playwright/code-review/product-design 等）**不读项目本地 `.claude/rules/`**：规则进自己 reference 或引用自家其他插件 skill；项目专属靠 agent 运行时 Grep/Read 代码现状。
 - **对照数据 ≠ 方法论外包**：把项目文件当输入数据读（REVIEW.md、Grep 项目现状）不违反。判据：拿掉项目文件后 skill 还能独立给出完整方法论吗——能就对；不能（只剩流程）就错。
 - **例外（agile-dev 编排入口/agent）**：可读项目 `.claude/rules/`（verification-gates / known-bad-patterns / collaboration-contract）拿机制实例化——存在则读、缺失如实标待确认（建议先 `/project:new`）、不凭记忆、不阻塞；只读项目版、**不加载 `ainmm:ainmm-norms` 骨架**（防双份真相源）。
-- **引用方向单向 agent → skill**：skill（含 references）不反向点名消费它的 agent/command；分工说明只放插件 README / plugin.json description。「不要用于」边界指路指向 skill/插件名，不指向具体 agent。同插件 command↔skill 装配接线可一句带过（同版本同发版，不构成跨插件耦合）。
+- **引用方向单向 agent → skill**：skill（含 references）不反向点名消费它的 agent/command；分工说明只放插件 README / plugin.json description，description 不写归属路由（反模式八）。同插件 command↔skill 装配接线可一句带过（同版本同发版，不构成跨插件耦合）。
 - **引用用完整 `插件名:skill名`**：禁裸插件名；本 marketplace 已收录同源插件的用自家版；未收录外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用。
 
 ## 二、不硬编码具体项目业务名（P0）
@@ -40,9 +40,12 @@
 
 失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。实现细节（`set -uo pipefail`、`|| true` 兜底、stderr 重定向、curl 超时）见 [`plugin-authoring.md`](plugin-authoring.md) 失败静默节。
 
-## 八、description 要写「不该触发」边界（P0）
+## 八、description 只写正向触发，不写否定边界与归属路由（P0）
 
-两段式：该触发 + 不该触发。宁可漏触发，不过度触发（过度触发比漏触发危害更大）。
+- description 写能力 + 正向触发；**不写「不要用于」否定边界，也不写「归 X / 查 X」归属指针**——否定在语义匹配里不构成过滤器，归属信息目标 skill 的 description 已在同一列表，重复只增加常驻成本与漂移面。正文只保留执行/安全约束，不写归属路由。
+- 跨 skill / agent 引用只允许两类：顺序/前置状态（`Use AFTER …`）与必须换入口的语义区分（指向具体命令）。
+- 路由放编排层：入口 command 正文与 agent 派工表选谁、按什么顺序；description 不承载路由表。
+- 误触发治理用评测驱动（should-trigger / should-not-trigger 查询集），不预写否定目录；依据见 [触发评测](../../docs/topics/skill-description-trigger-eval.md)。
 
 ## 九、反模式/规范条目分级（P1）
 
@@ -93,7 +96,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 官方三层约束：单条 `description` 1–1024 字符（agentskills.io 硬限）；Claude Code 中 `description` + `when_to_use` 合计 1,536 字符截断；列表默认只用上下文窗口的 1%，超出从最少调用的 skill 删描述。
 
-写法：第三人称（「本 skill 用于…当用户要…」），关键用例/正向触发在前，一两句概括能力。**只写触发，不写工作流总结**——agent 会照 description 直接执行、跳过正文，skill 等于没装。不堆几十个触发词与长「不要用于」清单，详细边界放 `when_to_use` 或正文。**不设固定字符 KPI**，按「关键用例前置、无工作流总结、无长负向清单」判断；存量按新写/大改顺手收。完整判例见 pitfalls 十九。
+写法：第三人称（「本 skill 用于…当用户要…」），关键用例/正向触发在前，一两句概括能力。**只写触发，不写工作流总结**——agent 会照 description 直接执行、跳过正文，skill 等于没装。不堆几十个触发词与长负向清单；**不写否定边界**（不做什么、换哪个入口放正文），不写归属路由（反模式八）。**不设固定字符 KPI**，按「关键用例前置、无工作流总结、无负向清单」判断；存量按新写/大改顺手收。完整判例见 pitfalls 十九。
 
 ## 二十、正文可读性与结构化（P0）
 
@@ -105,7 +108,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
-- command 只能 `/` 手动触发，「不要用于」不产生触发保护（两段式边界是 skill 机制，反模式八）；职责分工写 description 一句 + 插件 README 一处，正文只保留可执行重定向句（「不在本命令做 X → `/plugin:cmd`」），不列其他命令能力矩阵。
+- command 只能 `/` 手动触发，description 里的边界措辞管不住命令选择；skill 侧同样不写归属路由（反模式八）。职责分工写 description 一句 + 插件 README 一处，正文只保留可执行重定向句（「不在本命令做 X → `/plugin:cmd`」），不列其他命令能力矩阵。
 - 机检：`repo-command-boundary-matrix`（ERROR）；完整判例见 pitfalls 二十一。
 
 ## 二十二、reference 按消费者拆分，不按章节平铺（P1）

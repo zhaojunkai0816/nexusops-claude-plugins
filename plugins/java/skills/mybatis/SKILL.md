@@ -1,6 +1,6 @@
 ---
 name: mybatis
-description: MyBatis-Plus DAO 层编码指引。当用户要「写 DAO/持久化、MyBatis-Plus、Mapper/IService/Repository、PO、分页、PageResult/PageUtil、审计字段、乐观锁、软删除、扩展属性、JSON 列、TypeHandler、LambdaQueryWrapper/LambdaUpdateWrapper、批量更新、exists 幂等、跨表联查、JOIN、多表查询放哪」，或提到 MyBatis-Plus、分页、audit 字段、@Version、@TableLogic、MetaObjectHandler、分页插件时使用。 不要用于：表结构设计与零停机迁移（查 db:db-design-migration）、Redis 缓存（查 java:redis-cache）、敏感字段加密体系（查 java:java-sensitive-data）。
+description: "MyBatis-Plus DAO 层编码指引。当用户要「写 DAO/持久化、MyBatis-Plus、Mapper/IService/Repository、PO、分页、PageResult/PageUtil、审计字段、乐观锁、软删除、扩展属性、JSON 列、TypeHandler、LambdaQueryWrapper/LambdaUpdateWrapper、批量更新、exists 幂等、跨表联查、JOIN、多表查询放哪」，或提到 MyBatis-Plus、分页、audit 字段、@Version、@TableLogic、MetaObjectHandler、分页插件时使用。"
 user-invocable: false
 paths:
   - "**/*.java"

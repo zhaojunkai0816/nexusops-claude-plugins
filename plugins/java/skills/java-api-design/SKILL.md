@@ -1,6 +1,6 @@
 ---
 name: java-api-design
-description: REST API 设计原则与契约产出物组织（Java 后端）——资源建模、方法语义与幂等、分页/错误响应/状态码/版本/序列化约定。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、自定义请求头怎么命名、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。不要用于：Controller 代码写法与分层（查 java:ddd-code-style）、参数校验注解（查 java:java-validation）、错误响应两层机制实现（查 java:java-error-handling）、接口文档注解（查 java:java-api-doc）、GraphQL/内部 RPC 契约、前端 API 调用层（查 react:react-coding-method）。
+description: "REST API 设计原则与契约产出物组织（Java 后端）——资源建模、方法语义与幂等、分页/错误响应/状态码/版本/序列化约定。当用户要「设计 REST 接口、定义 API 契约、契约文档怎么组织、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、自定义请求头怎么命名、API 版本升级」，或出技术方案里的 API 契约、review 接口设计时使用。"
 user-invocable: false
 paths:
   - "**/*.java"
