@@ -12,9 +12,9 @@
   4. 表格单格只装短语（WARN）——单格 >40 字视为塞句子
   另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
 
-用法：python3 scripts/prose-style-check.py [SKILL.md ...]
-  不传参数：扫全部自研插件的 skills/**/SKILL.md（收录插件整目录不检）。
-  传文件参数：只查指定文件。
+用法：python3 plugins/skills/scripts/prose-style-check.py [SKILL.md ...]
+  不传参数：在本仓扫描全部自研插件的 skills/**/SKILL.md（收录插件整目录不检）。
+  传文件参数：只查指定文件（消费项目可对任意 SKILL.md 用）。
 退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。存量 skill 按反模式十九口径
 「新写/大改顺手收」，不要求一次清零。
 """
@@ -24,13 +24,24 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGINS_DIR = os.path.join(ROOT, "plugins")
-
 DASH = "——"
 BOLD_RE = re.compile(r"\*\*[^*\n]+\*\*")
 LI_RE = re.compile(r"\s*[-*]\s")
 TABLE_SEP_RE = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
+
+
+def find_plugins_dir() -> str | None:
+    """从脚本位置向上找本仓根（含 plugins/ 子目录）；随插件分发到消费项目时返回 None。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    for _ in range(8):
+        if os.path.isdir(os.path.join(d, "plugins")):
+            return os.path.join(d, "plugins")
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    return None
+
 
 # 四律阈值（与 skill-judge D8 / skill-design 四保持同值；改动须同步三处）
 BOLD_PER_100 = 10
@@ -72,7 +83,7 @@ def parse_sections(text: str) -> dict:
 
 def check_file(path: str) -> tuple[list[str], list[str]]:
     """检查单个 md 文件，返回 (errors, warnings)——ERROR 决定退出码，WARN 只报。"""
-    rel = os.path.relpath(path, ROOT)
+    rel = os.path.relpath(path) if os.path.exists(path) else path
     with open(path, encoding="utf-8", errors="ignore") as f:
         text = f.read()
     m = parse_sections(text)
@@ -105,12 +116,18 @@ def check_file(path: str) -> tuple[list[str], list[str]]:
 
 
 def default_targets() -> list[str]:
-    """收集全部自研插件的 SKILL.md——收录插件（有 upstream.json）整目录不检。"""
+    """收集全部自研插件的 SKILL.md——收录插件（有 upstream.json）整目录不检。
+
+    本仓外（消费项目）无 plugins/ 目录：返回空，由调用方提示传文件参数。
+    """
+    plugins_dir = find_plugins_dir()
+    if not plugins_dir:
+        return []
     targets = []
-    for d in sorted(os.listdir(PLUGINS_DIR)):
-        if os.path.isfile(os.path.join(PLUGINS_DIR, d, "upstream.json")):
+    for d in sorted(os.listdir(plugins_dir)):
+        if os.path.isfile(os.path.join(plugins_dir, d, "upstream.json")):
             continue
-        targets.extend(sorted(glob.glob(os.path.join(PLUGINS_DIR, d, "skills", "**", "SKILL.md"), recursive=True)))
+        targets.extend(sorted(glob.glob(os.path.join(plugins_dir, d, "skills", "**", "SKILL.md"), recursive=True)))
     return targets
 
 
@@ -120,7 +137,7 @@ def main() -> int:
     files = [a for a in args if not a.startswith("-")]
     targets = files if files else default_targets()
     if not targets:
-        print("未找到待检 SKILL.md")
+        print("未找到待检 SKILL.md（本仓外使用请传文件参数）")
         return 1
     total_err = 0
     total_warn = 0

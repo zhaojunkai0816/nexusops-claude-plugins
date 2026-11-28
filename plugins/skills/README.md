@@ -31,16 +31,32 @@ Agent Skill 设计与评测双 skill：**怎么设计**（skill-design）+ **造
 plugins/skills/
 ├── .claude-plugin/plugin.json
 ├── README.md
+├── scripts/                         # SKILL.md 质量机检（随插件分发，消费项目可用）
+│   ├── prose-style-check.py         # 排版四律（破折号/粗体密度/列表项长度/表格单格）
+│   ├── skill-dup-check.py           # SKILL.md ↔ references 跨文件大段重复
+│   └── skill-vocab-check.py         # description 硬门（长度/否定边界/归属路由）+ 讨论语汇
 └── skills/
-    ├── skill-design/          # 设计方法论（自 skill-design 插件迁入，内容未改）
+    ├── skill-design/          # 设计方法论
     │   ├── SKILL.md
-    │   └── references/               # 两层规范/官方文档快照/TDD/评测驱动/设计模式 × 5
-    └── skill-judge/                  # 静态评审（融合制改造）
+    │   └── references/               # 两层规范/官方文档快照/TDD/评测驱动/设计模式 × 4
+    └── skill-judge/                  # 静态评审
         ├── SKILL.md                  # 硬门 + 8 维锚点 + 五步流程 + 失败模式 + 报告模板
         └── references/
             ├── multi-perspective.md  # deep 多视角评审协议（独立评审→证据互审→仲裁→共识度）
             └── compare.md            # 两两对比协议（pairwise + 双序防位置偏差）
 ```
+
+## 机检脚本（三个入口）
+
+Python 3 标准库实现，零依赖；判据与阈值以 `.claude/rules/known-bad-patterns.md` 为真相源（本仓路径），消费项目以各自规则为准。退出码统一 0（无 ERROR）/ 1（有 ERROR），WARN 只报不计败。
+
+| 脚本 | 管什么 | 调用 |
+| --- | --- | --- |
+| `prose-style-check.py` | md 排版四律：破折号焊接 = 0、粗体 ≤10/百正文行、列表项 ≤90 字、表格单格 ≤40 字（WARN） | `python3 prose-style-check.py [SKILL.md ...]` |
+| `skill-dup-check.py` | SKILL.md ↔ references 连续 ≥3 行逐字重复（ERROR）、散点重复 ≥8 行（WARN） | `python3 skill-dup-check.py [SKILL.md 或目录 ...]` |
+| `skill-vocab-check.py` | description 硬门（>1024 字符 / 否定边界词 / 归属路由 → ERROR；步骤字样 → WARN）+ 正文讨论语汇扫描（词表见脚本头注释；引号内豁免） | `python3 skill-vocab-check.py [SKILL.md 或目录 ...]` |
+
+不传参数时在本仓（存在 `plugins/` 目录）全量扫自研插件、收录插件跳过；消费项目传 SKILL.md 路径或 skill 目录（可传父目录递归）。存量按「新写/大改顺手收」口径执行，不要求一次清零。
 
 ## 来源（尊重开源）
 
@@ -57,7 +73,7 @@ plugins/skills/
 - 多视角交叉简化为**主会话 subagent 编排**（deep 协议拆 references、默认单评控成本）
 - 另增 **compare 两两对比**（选型场景下 pairwise 比绝对分可靠）
 
-**设计方法论（skill-design）**迁自本 marketplace 已退役的 skill-design 插件，来源沿袭：
+**设计方法论（skill-design）**来源沿袭：
 
 - 原文：《Agent Skill规范、构建与设计模式》（阿里云开发者公众号，淘天集团-淘宝平台事业部实践总结，2026-10）
 - 原文引用上游：agentskills.io 开放规范、anthropics/skills（skill-creator）、obra/superpowers（writing-skills）、Google Cloud Tech（ADK Skill 设计模式）

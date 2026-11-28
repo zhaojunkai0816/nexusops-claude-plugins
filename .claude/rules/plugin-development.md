@@ -35,6 +35,7 @@
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py` + `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook-log 复制件改动与 guardian canonical 逐字同步后提交。
+- [ ] 新写/大改的 skill 过 `plugins/skills/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。
 - [ ] 动过 `docs/` 知识文档：跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中）。
   - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。

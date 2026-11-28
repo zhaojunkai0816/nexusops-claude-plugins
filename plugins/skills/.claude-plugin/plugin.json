@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "skills",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "Agent Skill 设计与评测双 skill：设计方法论（两层规范/三层渐进加载/description 触发词+边界/TDD 式构建/评测驱动/五设计模式）+ 静态质量评审（触发元数据硬门+8 维加权锚点评分，deep 多视角与 compare 对比可选）。管 skill 怎么设计与评；运行时效果归 plugin eval 两臂消融，跑批执行归官方 skill-creator",
   "author": {
     "name": "zhaojunkai"

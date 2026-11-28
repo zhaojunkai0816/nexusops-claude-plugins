@@ -86,7 +86,7 @@ nexusops-plugins/
 | 测试 | `bash scripts/test.sh`（Node hook/mod + Python 脚本；`--node` / `--python` 分开跑） |
 | 本机插件刷新 | `bash scripts/update-plugins.sh`（逐 scope `claude plugin update`；`--current` / `--dry-run`） |
 | 清单校验 | `python3 scripts/manifest-check.py`、`claude plugin validate plugins/<name>` |
-| SKILL.md 排版四律 | `python3 scripts/prose-style-check.py`（默认扫全部自研 SKILL.md，可传指定文件；收录插件不检；判据见 known-bad-patterns 二十） |
+| SKILL.md 质量机检（四律/跨文件重复/措辞） | `plugins/skills/scripts/` 三脚本：prose-style-check（排版四律）/ skill-dup-check（SKILL.md ↔ references 重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；默认全量扫自研插件，可传 SKILL.md 或目录；判据见 known-bad-patterns 二十/二十五/八·十八 |
 | 发版 | `bash scripts/release.sh --patch\|--minor\|--major <插件...> --message "<提交信息>"` |
 
 - 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志在 `~/.nexusops/logs`。
