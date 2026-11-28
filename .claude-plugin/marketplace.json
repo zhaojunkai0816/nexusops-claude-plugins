@@ -207,7 +207,7 @@
       "name": "diagramming",
       "source": "./plugins/diagramming",
       "description": "通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture",
-      "version": "0.2.1"
+      "version": "0.2.2"
     },
     {
       "name": "incident",

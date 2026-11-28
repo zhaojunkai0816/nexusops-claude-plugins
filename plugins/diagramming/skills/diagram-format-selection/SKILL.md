@@ -6,7 +6,7 @@ user-invocable: true
 
 # diagram-format-selection —— 图格式选型路由
 
-当用户要画图但没说清格式，或问「用什么画」时，先确定**图要回答什么问题**，再选图类型与格式。不要从最熟悉的格式倒推问题。
+当用户要画图但没说清格式，或问「用什么画」时，先确定图要回答什么问题，再选图类型与格式。不要从最熟悉的格式倒推问题。
 
 ## 强制共享门
 
@@ -20,35 +20,37 @@ user-invocable: true
 
 | 图要回答 | 图类型 | 走哪个 skill |
 | --- | --- | --- |
-| 业务怎么走、有哪些分支/失败路径 | 流程图 | `diagramming:mermaid-diagrams`（小图）/ `diagramming:graphviz-diagrams`（多分支稠密） |
-| 谁在什么时候调用谁 | 时序图 | `diagramming:mermaid-diagrams`（≤10 参与方）；>10 参与方拆分多图或 `diagramming:drawio-delivery` 手绘（无 PlantUML 收录 skill） |
-| 状态怎么迁移 | 状态图 | `diagramming:mermaid-diagrams`（小图）/ `diagramming:graphviz-diagrams` |
-| 数据模型/表关系 | ER 图 | `diagramming:mermaid-diagrams`（≤8 实体）/ `diagramming:graphviz-diagrams`（跨域总览） |
-| 类/组件结构 | 类图/组件图 | `diagramming:mermaid-diagrams`（简单类图）/ `diagramming:graphviz-diagrams`（组件/结构总览）；严格 UML 语义无 PlantUML 收录 skill，如实告知 |
+| 业务怎么走、有哪些分支/失败路径 | 流程图 | `diagramming:mermaid-diagrams` / `diagramming:graphviz-diagrams` |
+| 谁在什么时候调用谁 | 时序图 | `diagramming:mermaid-diagrams`（超限拆分） |
+| 状态怎么迁移 | 状态图 | `diagramming:mermaid-diagrams` / `diagramming:graphviz-diagrams` |
+| 数据模型/表关系 | ER 图 | `diagramming:mermaid-diagrams` / `diagramming:graphviz-diagrams` |
+| 类/组件结构 | 类图/组件图 | `diagramming:mermaid-diagrams` / `diagramming:graphviz-diagrams` |
 | 部署在哪、怎么连 | 部署/拓扑图 | `diagramming:graphviz-diagrams` |
 | 谁依赖谁、改动影响 | 依赖/影响图 | `diagramming:graphviz-diagrams` |
 | 数据从哪来到哪去 | 血缘图 | `diagramming:graphviz-diagrams` |
 | 阶段/路线/时间 | 时间线/甘特图 | `diagramming:mermaid-diagrams` |
 | 用户经历哪些触点 | 用户旅程 | `diagramming:mermaid-diagrams` |
-| 概念发散/组织关系 | 思维导图 | `diagramming:mermaid-diagrams`（小图）/ DOT |
+| 概念发散/组织关系 | 思维导图 | `diagramming:mermaid-diagrams` / DOT |
 | 要人工继续编辑 | 可编辑交付 | `diagramming:drawio-delivery`（仅明确要求） |
 | C4 上下文/容器/组件 | Structurizr DSL | `architecture:c4-modeling`（语义建模不归本插件） |
 
+规模阈值与超限动作见 [format-selection.md](../../references/format-selection.md)「规模阈值」节。
+
 ## 工作流
 
-判定入口——**输入**：图的目的（支持什么决策）、受众、投屏处（README 内嵌 / 独立文档 / 静态导出）；**输出**：格式选型结论（图类型 + 格式 + 理由）+ 落盘路径。
+输入：图的目的（支持什么决策）、受众、投屏处（README 内嵌 / 独立文档 / 静态导出）。输出：格式选型结论（图类型 + 格式 + 理由）与落盘路径。
 
-1. **明确问题与受众**：图要支持什么决策？谁看？范围多大？
-2. **选图类型**：按上表；一个问题一张图。
-3. **选格式**：按 [format-selection.md](../../references/format-selection.md) 的规模阈值与维护需求。
-4. **交给对应 skill 出图**：本 skill 只路由，不写具体语法。
-5. **交付**：图源落盘 + 摘要 + 未知项；渲染可选，按 [delivery-recipes.md](../../references/delivery-recipes.md) 降级。
+1. 明确问题与受众：图要支持什么决策？谁看？范围多大？
+2. 选图类型：按上表，一个问题一张图。
+3. 选格式：按 [format-selection.md](../../references/format-selection.md) 的规模阈值与维护需求。
+4. 交给对应 skill 出图：本 skill 只路由，不写具体语法。
+5. 交付：图源落盘 + 摘要 + 未知项。渲染可选，按 [delivery-recipes.md](../../references/delivery-recipes.md) 降级。
 
 ## 输出
 
 - 选型结论：图类型 + 格式 + 理由（一句话）。
 - 对应 skill 的产物（图源 + 摘要）。
-- 如用户只需要建议，不强行生成文件；给选型与理由即可。
+- 用户只需要建议时不强行生成文件，给选型与理由即可。
 
 ## 自查
 

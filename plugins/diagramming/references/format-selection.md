@@ -21,14 +21,14 @@
 
 ## 格式决策规则
 
-- **默认先问「要不要长期维护」**：需要维护 → 文本源（Mermaid / DOT / Structurizr DSL）；一次性截图由文本源导出。
-- **Markdown 原生优先**：图要嵌在 README/文档里且规模小 → Mermaid。
-- **稠密、多分支、需要过滤/布局控制** → Graphviz DOT。
-- **需要严格 UML 语义**（类、组件、时序的严格表示）→ 本仓无 PlantUML 收录工具：简单类图用 Mermaid、结构总览用 DOT，严格语义缺口如实告知用户。
-- **C4 语义明确** → Structurizr DSL，语义建模交给 `architecture:c4-modeling`。
-- **需要人工继续编辑** → Draw.io，仅明确要求时。
-- **不产二进制图片作为唯一产物**：PNG/SVG 是导出物，源文件必须保留。
-- **一张图一个问题**：超过约 25 个节点或语义混杂时拆图 + 索引。
+- 默认先问「要不要长期维护」：需要维护 → 文本源（Mermaid / DOT / Structurizr DSL），一次性截图也由文本源导出。
+- Markdown 原生优先：图要嵌在 README/文档里且规模小 → Mermaid。
+- 稠密、多分支、需要过滤/布局控制 → Graphviz DOT。
+- 需要严格 UML 语义（类、组件、时序的严格表示）→ 本仓无 PlantUML 收录工具：简单类图用 Mermaid、结构总览用 DOT，严格语义缺口如实告知用户。
+- C4 语义明确 → Structurizr DSL，语义建模交给 `architecture:c4-modeling`。
+- 需要人工继续编辑 → Draw.io，仅明确要求时。
+- 不产二进制图片作为唯一产物：PNG/SVG 是导出物，源文件必须保留。
+- 一张图一个问题：超过约 25 个节点或语义混杂时拆图 + 索引。
 
 ## 规模阈值
 

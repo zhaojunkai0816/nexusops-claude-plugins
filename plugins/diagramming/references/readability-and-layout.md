@@ -6,12 +6,14 @@
 
 | 元素 | 编码建议 |
 | --- | --- |
-| 类型 | 人/角色用椭圆或人形；系统/服务用圆角框；数据库用圆柱；队列用圆柱/队列形状；外部系统用虚线框 |
+| 类型 | 人/角色椭圆或人形；系统/服务圆角框；数据库圆柱；队列圆柱；外部系统虚线框 |
 | 状态 | 现状实线；目标态/提案用虚线或不同底色；推断关系用虚线 |
-| 关系 | 边标签写关系类型（calls/reads/writes/publishes/depends-on/deploys-to/owns） |
+| 关系 | 边标签写关系类型，词表见表下 |
 | 边界 | 系统/团队/信任/网络/环境用 cluster 或分区 |
 | 风险 | 颜色/线宽高亮，图例说明等级；不要用颜色表达未定义语义 |
 | 未知 | 单独 cluster、问号标记或 `unknown` 标签 |
+
+关系词表：calls、reads、writes、publishes、subscribes、depends-on、deploys-to、owns、routes-to。
 
 ## 布局原则
 

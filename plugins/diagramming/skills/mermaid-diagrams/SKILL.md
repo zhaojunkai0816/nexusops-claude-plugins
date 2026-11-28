@@ -6,7 +6,7 @@ user-invocable: false
 
 # mermaid-diagrams —— Mermaid 图基础
 
-Mermaid 适合**小到中等规模、Markdown 原生、需要随文档走**的图。节点一多、分支一复杂，就换 `diagramming:graphviz-diagrams`。
+Mermaid 适合小到中等规模、Markdown 原生、需要随文档走的图。节点一多、分支一复杂，就换 `diagramming:graphviz-diagrams`。
 
 ## 何时使用
 
@@ -14,26 +14,32 @@ Mermaid 适合**小到中等规模、Markdown 原生、需要随文档走**的�
 - 流程图、时序图、状态图、ER 图、甘特图、时间线、用户旅程、思维导图。
 - 规模不超过约 15 个节点 / 10 个参与方 / 8 个实体。
 
-不用于：稠密依赖/影响/血缘大图；需要精细布局控制；严格 UML；C4 语义；数据图表。
+不用于：
+
+- 稠密依赖/影响/血缘大图。
+- 需要精细布局控制。
+- 严格 UML。
+- C4 语义。
+- 数据图表。
 
 ## 共享门
 
 若尚未加载，先读：
 
-- [../../references/format-selection.md](../../references/format-selection.md)
-- [../../references/readability-and-layout.md](../../references/readability-and-layout.md)
-- [../../references/delivery-recipes.md](../../references/delivery-recipes.md)
-- [references/mermaid-scenarios.md](references/mermaid-scenarios.md)（模板与陷阱——需要某类完整语法例时必读，简单图跳过）
+- [format-selection.md](../../references/format-selection.md)
+- [readability-and-layout.md](../../references/readability-and-layout.md)
+- [delivery-recipes.md](../../references/delivery-recipes.md)
+- [mermaid-scenarios.md](references/mermaid-scenarios.md)：需要某类完整语法例时必读，简单图跳过。
 
 ## 通用规则
 
-1. **先声明节点 ID 与标签，再连边**：避免悬空端点、ID 不一致。
-2. **稳定 ID**：ID 用英文短名，标签写业务语言；ID 改动会让 diff 变噪声。
-3. **一张图一个问题**：超过规模阈值就拆图或换 `diagramming:graphviz-diagrams`。
-4. **特殊字符加引号**：标签含括号、冒号、`#`、`<` 等时用双引号包裹。
-5. **少用 HTML**：渲染器支持不一，尽量纯文本标签。
-6. **图源落盘**：`.mmd` 或 Markdown 代码块；回复不内联超长全文。
-7. **确定性对齐**：推断/未知用文字标注，不补成完整 happy path。
+1. 先声明节点 ID 与标签，再连边：避免悬空端点、ID 不一致。
+2. 稳定 ID：ID 用英文短名，标签写业务语言。ID 改动会让 diff 变噪声。
+3. 一张图一个问题：超过规模阈值就拆图或换 `diagramming:graphviz-diagrams`。
+4. 特殊字符加引号：标签含括号、冒号、`#`、`<` 等时用双引号包裹。
+5. 少用 HTML：渲染器支持不一，尽量纯文本标签。
+6. 图源落盘：`.mmd` 或 Markdown 代码块。回复不内联超长全文。
+7. 确定性对齐：推断/未知用文字标注，不补成完整 happy path。
 
 ## 图类型速查
 
@@ -52,7 +58,7 @@ flowchart TB
 
 ### 时序图
 
-谁在什么时候调用谁时用；参与方 ≤10，超出拆场景或拆图。
+谁在什么时候调用谁时用。参与方 ≤10，超出拆场景或拆图。
 
 ```mermaid
 sequenceDiagram
@@ -79,7 +85,7 @@ stateDiagram-v2
 
 ### ER 图
 
-数据模型/表关系时用；域内 ≤8 实体，字段细节归数据字典。
+数据模型/表关系时用。域内 ≤8 实体，字段细节归数据字典。
 
 ```mermaid
 erDiagram
@@ -88,7 +94,10 @@ erDiagram
 
 ### 时间线 / 甘特 / 旅程 / 思维导图
 
-阶段叙述用 timeline；带排期与依赖用 gantt；体验触点与情绪用 journey；概念发散/组织用 mindmap。
+- 阶段叙述用 timeline。
+- 带排期与依赖用 gantt。
+- 体验触点与情绪用 journey。
+- 概念发散/组织用 mindmap。
 
 ```mermaid
 timeline
@@ -113,7 +122,6 @@ timeline
 - `.mmd` 文件，或 Markdown 代码块（随文档）。
 - `<view>.summary.md`：范围、怎么读、未知项。
 - 需要静态图时用 `mmdc` 导出（未装则说明）。
-- 引用项目内文件用相对项目根路径。
 
 ## 自查
 
