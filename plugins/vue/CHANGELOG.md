@@ -2,6 +2,16 @@
 
 `vue` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.16.13 - 2026-11-28
+
+### 新增
+
+- 全 5 skill 内容深审与格式收敛——E/A/R 手术、粗体清零、机制解释收割 RATIONALE 30 节、跨 skill 双真相源收窄指针、脆引用改节名
+
+### 变更
+
+- 全仓 md 语法层修复，self-lint 接入 md-format 门禁第四步（第三方快照隔离）
+
 ## 1.16.12 - 2026-11-28
 
 ### 修复

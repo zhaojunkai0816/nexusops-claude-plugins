@@ -6,16 +6,20 @@ user-invocable: false
 
 # vue-state-management —— Vue 状态管理规范
 
-本 skill 管**共享状态怎么组织**。选型判定（状态就近优先、何时提升全局）见 `vue:vue-coding-method` 第三节口诀；本 skill 管提升后的 store 怎么写。Pinia 为 Vue 3 主基线；Vuex 只维护不新建、改到即迁（见第五节）。
+本 skill 管共享状态的 store 怎么写。选型判定（状态就近优先、何时提升全局）见 `vue:vue-coding-method`「状态管理」节口诀。Pinia 为 Vue 3 主基线，Vuex 只维护不新建、改到即迁（见第五节）。
 
 ## 一、Pinia setup store 组织
 
-Setup 语法（与组合式组件同构）为基线，四条组织纪律：
+Setup 语法为基线，四条组织纪律：
 
-- **异步操作统一进 store**：loading/error/try-catch 三态在 store 里管一遍，组件只调方法 + 消费 loading/error——禁在组件里再包一层重复的 try/catch + 本地 loading（两处状态漂移）。
-- **状态导出 `readonly()`**：组件侧只读；需要改走 store 方法。防止组件绕过方法直接改状态导致流转不可追踪。
-- **单一数据源**：store 里有的状态组件不再复制一份本地 ref——组件需要响应式解构用 `storeToRefs`（见第二节），需要本地可编辑副本用「拷贝再改」（如表单回填 `ref({ ...store.user })`），提交时回写 store。
-- **按业务域拆 store 文件**：`stores/user.ts`、`stores/order.ts` 一域一文件（大项目 `stores/modules/` 收拢）；跨域组合在 composable 里调多个 store，不在 store 里互相深度引用成环。
+- 异步操作统一进 store：loading/error/try-catch 三态在 store 里管一遍，组件只调方法 + 消费 loading/error。
+  - 禁在组件里再包一层重复的 try/catch + 本地 loading（两处状态漂移）。
+- 状态导出 `readonly()`：组件侧只读，需要改走 store 方法，防止组件绕过方法直接改状态导致流转不可追踪。
+- 单一数据源：store 里有的状态组件不再复制一份本地 ref。
+  - 组件需要响应式解构用 `storeToRefs`（见第二节）。
+  - 需要本地可编辑副本用「拷贝再改」（如表单回填 `ref({ ...store.user })`），提交时回写 store。
+- 按业务域拆 store 文件：`stores/user.ts`、`stores/order.ts` 一域一文件，大项目 `stores/modules/` 收拢。
+  - 跨域组合在 composable 里调多个 store，不在 store 里互相深度引用成环。
 
 骨架（方法按「获取：同步派生/查找 → 异步操作 → 修改 → 重置」分组；异步三态写法照 fetchUsers）：
 
@@ -57,30 +61,36 @@ export const useUserStore = defineStore('user', () => {
 
 ### storeToRefs 解构（响应性红线）
 
-- ❌ `const { users, activeUsers } = useUserStore()` —— 解构即丢响应性，页面不更新
-- ✅ `const store = useUserStore(); const { users, activeUsers } = storeToRefs(store)`；**方法直接从 store 解**（`const { fetchUsers } = store`，函数不丢）
-- **为什么**：解构拔出的 state/getter 是普通值快照；`storeToRefs` 保持 ref 包装。直接用 `store.users` 访问也行（不解构就没这坑）。
+- 反例：`const { users, activeUsers } = useUserStore()`，解构得普通值快照，页面不更新。
+- 正例：`const store = useUserStore(); const { users, activeUsers } = storeToRefs(store)`。
+- **方法直接从 store 解**：`const { fetchUsers } = store`，函数不丢。
+- 直接 `store.users` 访问不经过解构，无此坑。
 
 ### 派生处理
 
-- 组件里基于 store 状态的派生（过滤/排序/格式化）优先加进 store 的 computed（共享派生一处维护）；仅单组件用的派生留在组件 computed。
+- 组件里基于 store 状态的派生（过滤/排序/格式化）优先加进 store 的 computed，共享派生一处维护。
+- 仅单组件用的派生留在组件 computed。
 
 ## 三、批量更新用 $patch
 
-- ❌ 循环里逐条 `store.items[i] = x` / 逐字段连改（每次改动触发一遍订阅与渲染调度）
-- ✅ `store.$patch(state => { state.items.splice(0, state.items.length, ...newItems) })` 或 `$patch({ count: 10, name: 'x' })` 一次提交
-- **为什么**：$patch 把多个变更合并为一次订阅通知；高频循环更新（批量导入/轮询回填）不合并会成倍触发副作用。
+- 反例：循环里逐条 `store.items[i] = x`、逐字段连改，每次改动触发一遍订阅与渲染调度。
+- 正例：一次 `$patch` 提交全部变更。
+  - `store.$patch(state => { state.items.splice(0, state.items.length, ...newItems) })`
+  - 对象式：`$patch({ count: 10, name: 'x' })`
+- 批量导入、轮询回填等高频更新不合并会成倍触发副作用。
 
 ## 四、状态提升判定（与主 skill 口诀衔接）
 
-- 只本组件/本页用 → 组件 ref / 页面级 composable，**不进 store**（store 只收跨页共享的真全局态：登录态、字典、权限、跨页业务实体）。
+- 只本组件/本页用 → 组件 ref / 页面级 composable，不进 store。
+  - store 只收跨页共享的真全局态：登录态、字典、权限、跨页业务实体。
 - 「页面 A 跳页面 B 要带状态」 → 优先路由参数/查询串，持久共享才进 store。
-- 预判「以后可能共用」不是进 store 的理由——复用是事后确认的（同就近判定）。
+- 预判「以后可能共用」不是进 store 的理由，复用是事后确认的（同就近判定）。
 
 ## 五、Vuex 存量迁移（Vue 2 项目 / 已有 Vuex 的项目）
 
-**只维护不新建、改到即迁**：新状态一律 Pinia（或组件内 ref/composable）；存量 Vuex 模块只做缺陷修复，本次改动触达的模块按 Pinia setup store 重写（模块化组织到 `stores/<域>.ts`），不保留双轨。迁移期扩展 Vuex 时按模块化组织：
+**只维护不新建、改到即迁**：新状态一律 Pinia（或组件内 ref/composable），存量 Vuex 模块只做缺陷修复，本次改动触达的模块按 Pinia setup store 重写（模块化组织到 `stores/<域>.ts`），不保留双轨。迁移期扩展 Vuex 时按模块化组织：
 
-- `store/` 下 `state.js` / `getters.js` / `mutations.js` / `actions.js` + `modules/` 一域一模块（`modules/order.js`）。
+- `store/` 根按职能分文件：`state.js`、`getters.js`、`mutations.js`、`actions.js`。
+- `modules/` 一域一模块（如 `modules/order.js`）。
 - 模块内 `namespaced: true`，组件 `mapState('order', ...)` / `dispatch('order/fetch')` 带命名空间。
-- 不在组件直接 `$store.state.x.y.z` 深链取值——经 getter 收口，防 store 结构重构牵连组件。
+- 不在组件直接 `$store.state.x.y.z` 深链取值，经 getter 收口，防 store 结构重构牵连组件。

@@ -6,18 +6,18 @@ user-invocable: false
 
 # vue-standards —— Vue 项目编码规范
 
-本 skill 管**代码长什么样**：SFC 结构、命名、目录、路由组织、lint 配置、注释。组件写法方法论（响应性纪律/通信/复杂交互）查 `vue:vue-coding-method`。Vue 3 组合式 API 基线；Vue 2/options API 存量按「存量迁移」条款处理（新代码不写 options API，改到即迁）。目录/命名的**项目特化**（真实目录约定、已有 lint 配置）agent 运行时 Grep 项目现状——本 skill 给通用基线。
+本 skill 管代码长什么样：SFC 结构、命名、目录、路由组织、lint 配置、注释。组件写法方法论（响应性纪律/通信/复杂交互）查 `vue:vue-coding-method`。基线是 Vue 3 组合式 API，Vue 2/options API 存量按文末「存量迁移」条款处理。目录/命名的项目特化（真实目录约定、已有 lint 配置）由 agent 运行时 Grep 项目现状，本 skill 给通用基线。
 
 ## 一、SFC 区块结构
 
 单文件组件三个区块，顺序固定：`template` → `script setup` → `style scoped`。
 
-- **template 保持简洁**：复杂逻辑不进模板——条件聚合/格式化收敛成 computed，模板只做绑定与少量指令（复杂表达式进 computed 还有缓存收益）。
-- **style 默认 `scoped`**：全局样式只放全局样式文件（`styles/`），组件内一律 scoped 防污染（详见第五节穿透写法）。
+- template 保持简洁：复杂逻辑不进模板，条件聚合/格式化收敛成 computed，模板只做绑定与少量指令。
+- style 默认 `scoped`：全局样式只进 `styles/`，组件内一律 scoped 防污染（穿透写法见「ESLint + Prettier 关键规则」节）。
 
 ## 二、script 内组织顺序
 
-`<script setup>` 内容按固定区块组织，团队认知一致、review 扫读快（对应 options API 时代「组件选项顺序」规范的组合式版本）：
+`<script setup>` 内容按固定区块组织：
 
 ```
 1. 导入（vue API → 类型 → 三方库 → store → 子组件，组间空行）
@@ -30,25 +30,28 @@ user-invocable: false
 ```
 
 - 每个区块之间空行，区块首可加简短注释（`// 状态` 级别的分节注释按项目既有风格，不强加）。
-- **props/emits 必类型化**：`defineProps<{...}>()` + `withDefaults` 给默认值；`defineEmits<{ 'event-name': [arg: Type] }>()` 精确到事件参数元组——禁裸数组 `defineEmits(['click'])` / `defineProps(['title'])`（TS 项目）。
+- props/emits 必类型化（TS 项目），禁裸数组 `defineEmits(['click'])` / `defineProps(['title'])`
+  - props：`defineProps<{...}>()` + `withDefaults` 给默认值
+  - emits：`defineEmits<{ 'event-name': [arg: Type] }>()`，类型精确到事件参数元组
 
 ## 三、命名约定
 
 | 对象 | 约定 | 例 |
 | --- | --- | --- |
-| 组件文件/注册名 | PascalCase + **多词**（`vue/multi-word-component-names`） | `UserProfile.vue`、`DataTable.vue` |
-| 页面组件 | PascalCase，按项目约定可带 `Page`/`View` 后缀（跟项目既有） | `UserListPage.vue` |
+| 组件文件/注册名 | PascalCase + 多词（`vue/multi-word-component-names`） | `UserProfile.vue`、`DataTable.vue` |
+| 页面组件 | PascalCase，可带 `Page`/`View` 后缀（跟项目既有） | `UserListPage.vue` |
 | composable | `use` 前缀 + camelCase | `useUserStore.ts`、`useVirtualList.ts` |
 | 工具函数文件/导出 | camelCase | `formatDate.ts`、`deepClone.ts` |
 | 常量 | UPPER_SNAKE_CASE | `MAX_RETRY_COUNT` |
 | store（Pinia） | `use` + 业务域 + `Store` | `useUserStore`、`useProductStore` |
 | 事件名 | kebab-case（模板中） | `@item-click`、`@update:title` |
 
-- 反例：`user-profile.vue` / `product_list.vue` / `FormatDate.js`（大小写混用导致 import 路径跨 OS 出问题——macOS 大小写不敏感、Linux 敏感）。
+- 反例：`user-profile.vue` / `product_list.vue` / `FormatDate.js`（大小写混用）
+  - 大小写不一致的 import 路径跨 OS 出问题：macOS 文件系统大小写不敏感、Linux 敏感
 
 ## 四、目录骨架（views/ 页面 + 顶层共享）
 
-页面统一放 `views/`，共享代码放顶层基础设施目录。一个业务域一个页面目录，域内专属的组件/接口/类型就近放——页面和它的私有代码共变，但不发明 `features/` 之类的平行体系。
+页面统一放 `views/`，共享代码放顶层基础设施目录。一个业务域一个页面目录，域内专属的组件/接口/类型就近放，页面和它的私有代码共变，但不发明 `features/` 之类的平行体系。
 
 ```
 src/
@@ -74,46 +77,65 @@ src/
         └── types.ts           # 仅本域使用的类型
 ```
 
-- **页面统一在 `views/`**：路由指向 `views/<domain>/<Page>.vue`，不散落到 `components/`，也不另建 `features/` 目录。
-- **共享判定**：只本域用留 `views/<domain>/`、≥2 个业务域共用才提顶层的判定口诀以 `vue:vue-coding-method` 第一节为准（复用是事后确认的，不预判），此处不重复展开。
-- **依赖方向单向（机器门）**：`views/` → 顶层共享；顶层共享不 import `views/`；`views/` 各域之间不互相 import，需要共享就提升到顶层——`eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 机械强制（配置见 [`references/lint-baseline.md`](references/lint-baseline.md) 边界基线节）。
-- **公共组件用文件夹管理**：`components/Foo/` 下 `Foo.vue` + `index.ts` 暴露（`export { default as Foo } from './Foo.vue'`），后续加子组件/样式/测试有处放，import 路径稳定（`@/components/Foo` 不因内部重构变）。
-- **文件路由框架沿用框架目录**：Nuxt 的 `pages/`、Umi 的 `src/pages/`、Next 的 `app/` 是框架路由边界，域名目录就地组织页面专属代码，**不另建 `views/` 或 `features/` 与之并行**；顶层共享目录规则不变。
+- 页面统一在 `views/`：路由指向 `views/<domain>/<Page>.vue`，不散落 `components/`，不另建 `features/` 目录。
+- 共享判定以 `vue:vue-coding-method`「目录组织」节的判定口诀为准（复用是事后确认的，不预判）
+  - 只本域用留 `views/<domain>/`，≥2 个业务域共用才提顶层
+- **依赖方向单向（机器门）**：`views/` → 顶层共享，顶层共享不 import `views/`，`views/` 各域之间不互相 import
+  - 需要跨域共享就提升到顶层
+  - Gate1 `pnpm lint` 机械强制（`eslint-plugin-boundaries` + `import/no-cycle`）
+  - 配置见 [`references/lint-baseline.md`](references/lint-baseline.md) 边界基线节
+- 公共组件用文件夹管理：`components/Foo/` 下 `Foo.vue` + `index.ts` 暴露
+  - `index.ts` 写 `export { default as Foo } from './Foo.vue'`
+  - 后续加子组件/样式/测试有处放，import 路径稳定（`@/components/Foo` 不因内部重构变）
+- 文件路由框架沿用框架目录：Nuxt 的 `pages/`、Umi 的 `src/pages/`、Next 的 `app/` 是框架路由边界
+  - 域名目录就地组织页面专属代码，不另建 `views/` 或 `features/` 与之并行
+  - 顶层共享目录规则不变
 
 ## 五、路由组织
 
-- **路由组件一律懒加载**：`component: () => import('@/views/order/OrderList.vue')`，重型组件（图表/编辑器）同理 `defineAsyncComponent`——首屏只打主包；性能依据与校验手段查 `vue:vue-performance`。
-- **根路径用 redirect，不直接绑组件**：`{ path: '/', redirect: '/home' }`——默认入口变更只改 redirect 一行，不动组件配置。
-- **按模块拆路由文件**：`router/modules/order.ts`、`router/modules/user.ts` 各导出本域路由数组，`index.ts` 聚合——避免单文件千行路由表，路由变更按域定位。
-- **守卫集中** `router/guards.ts`：鉴权/埋点/标题等全局守卫一处注册，不散在组件里。
+- 路由组件一律懒加载：`component: () => import('@/views/order/OrderList.vue')`，首屏只打主包
+  - 重型组件（图表/编辑器）同理用 `defineAsyncComponent`
+  - 性能依据与校验手段查 `vue:vue-performance`
+- 根路径用 redirect，不直接绑组件：`{ path: '/', redirect: '/home' }`
+  - 默认入口变更只改 redirect 一行，不动组件配置
+- 按模块拆路由文件：`router/modules/order.ts`、`user.ts` 各导出本域路由数组，`index.ts` 聚合
+  - 避免单文件千行路由表，路由变更按域定位
+- 守卫集中 `router/guards.ts`：鉴权/埋点/标题等全局守卫一处注册，不散在组件里。
 
 ## 六、ESLint + Prettier 关键规则
 
-Vue 项目 lint 基线的关键规则集（多词组件名 / props 只读 / emits 显式声明 / `no-v-html` / `no-console` 收紧）、分层边界基线（`eslint-plugin-boundaries` + `import/no-cycle` + `max-params`）与 `prettier.config.mjs` 全文配置见 [`references/lint-baseline.md`](references/lint-baseline.md)——**新项目初始化、配 lint 时必读**；项目已有 lint 配置以项目为准，缺配置的按该基线起步。
+Vue 项目 lint 基线的关键规则集（多词组件名 / props 只读 / emits 显式声明 / `no-v-html` / `no-console` 收紧）、分层边界基线（`eslint-plugin-boundaries` + `import/no-cycle` + `max-params`）与 `prettier.config.mjs` 全文配置见 [`references/lint-baseline.md`](references/lint-baseline.md)（新项目初始化、配 lint 时必读）。项目已有 lint 配置以项目为准，缺配置的按该基线起步。
 
-- **样式穿透写法**（改子组件/组件库样式时）：Vue 3 统一 `:deep(.el-table__row)`；`/deep/`、`>>>` 是 Vue 2 时代语法已废弃，存量项目遇到顺手迁移。穿透只用于「定向覆盖组件库内部结构」，主题级定制走组件库 css 变量（EP 项目详见 `vue:vue-coding-method` 的 vue-pitfalls「Element Plus」节）。
+- 样式穿透写法（改子组件/组件库样式时）：Vue 3 统一 `:deep(.el-table__row)`
+  - `/deep/`、`>>>` 是 Vue 2 时代语法已废弃，存量项目遇到顺手迁移
+  - 穿透只用于「定向覆盖组件库内部结构」，主题级定制走组件库 css 变量
+  - EP 项目详见 `vue:vue-coding-method` 的 vue-pitfalls「Element Plus」节
 
 ## 七、注释三层粒度
 
 按「会不会被 grep 到」分层写，不写废话注释：
 
-1. **文件级**（公共模块值得写）：模块用途 + 职责边界——`/** 用户管理相关工具函数…… @module utils/user */`
-2. **函数级**（导出函数/composable 写）：`@param` / `@returns` / 必要时 `@example`——非导出的局部函数简单一行足够
-3. **逻辑级**（只写「为什么」）：解释实现思路/取舍（如「二分查找把 O(n) 降到 O(log n)」「规避 Safari 的 xxx bug」）——**禁复述代码**（`// 设置 loading 为 true` 这类零价值注释）
-4. **需求追踪号**（非显然业务规则 / 交互约束）：写「规则内容 + 完整需求 ID」尾注——一行即可，如 `// 未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。`；ID 写全（域前缀，不写裸 `AC5` / `§4.1`），不写 URL / 链接，禁「二轮 / 拍板 / 待确认」过程语言。
+1. 文件级（公共模块值得写）：模块用途 + 职责边界，如 `/** 用户管理相关工具函数…… @module utils/user */`
+2. 函数级（导出函数/composable 写）：`@param` / `@returns` / 必要时 `@example`，非导出的局部函数简单一行足够
+3. 逻辑级（只写明原因）：解释实现思路/取舍，如「二分查找把 O(n) 降到 O(log n)」「规避 Safari 的 xxx bug」。**禁复述代码**（`// 设置 loading 为 true` 这类零价值注释）
+4. 需求追踪号（非显然业务规则 / 交互约束）：写「规则内容 + 完整需求 ID」尾注，一行即可，如 `// 未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。`；ID 写全（域前缀，不写裸 `AC5` / `§4.1`），不写 URL / 链接，禁「二轮 / 拍板 / 待确认」过程语言。
 
-**必覆盖对象**（新增/改动逐一对照的硬基线，不随项目有无样例漂移——「Grep 项目现有注释用法」只在项目已有好样例时有效，冷启动区域按本清单兜底）：
+**必覆盖对象**（新增/改动逐一对照的硬基线，不随项目有无样例漂移。「Grep 项目现有注释用法」只在项目已有好样例时有效，冷启动区域按本清单兜底）：
 
-- **导出函数 / composable**：函数级注释（`@param`/`@returns`），公共模块补文件级
-- **组件 props / emits**：`defineProps`/`defineEmits` 每项一行说明，组件头一段职责说明
-- **store 异步 action / 非直觉 getter**：写「为什么」（同步 setter 不强求）
-- **非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）**：写「为什么」
-- **业务规则 / 交互约束（非直觉）**：规则内容 + 完整需求 ID 尾注（同第 4 条）
-- **request 层拦截器与 helper**（token 单飞刷新、错误去重弹栈这类机制）：必写「为什么」——最典型的非直觉关键逻辑
-- **utils 导出函数**：一句话用途 + 边界
+- 导出函数 / composable：函数级注释（`@param`/`@returns`），公共模块补文件级
+- 组件 props / emits：`defineProps`/`defineEmits` 每项一行说明，组件头一段职责说明
+- store 异步 action / 非直觉 getter：写明原因（同步 setter 不强求）
+- 非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）：注释写明原因
+- 业务规则 / 交互约束（非直觉）：规则内容 + 完整需求 ID 尾注（同第 4 条）
+- request 层拦截器与 helper（token 单飞刷新、错误去重弹栈这类机制）：必写明原因，最典型的非直觉关键逻辑
+- utils 导出函数：一句话用途 + 边界
 
 ## 存量迁移（Vue 2 / options API 项目）
 
-- **Vue 2 只维护不新增**：新组件/新页面一律 Vue 3 组合式 API；存量组件改到即迁（本次改动涉及的组件按组合式重写），不等到专项迁移。
-- 迁移期的 options API 写法：组件选项顺序基线 `name → components → props → data → computed → watch → 生命周期（按调用序）→ methods → render`，未用的选项缺省；props 类型化用 `Object` 声明或 `PropType<T>`。
-- 全局 API 迁移按 Vue 3 官方 mapping（`new Vue` → `createApp`、filters → 函数/computed、`$listeners` → `$attrs`），不为兼容 Vue 2 保留双轨。
+- Vue 2 只维护不新增：新组件/新页面一律 Vue 3 组合式 API，不等到专项迁移
+  - 存量组件改到即迁：本次改动涉及的组件按组合式重写
+- 迁移期的 options API 写法（组件选项顺序基线，未用的选项缺省）
+  - `name → components → props → data → computed → watch → 生命周期（按调用序）→ methods → render`
+  - props 类型化用 `Object` 声明或 `PropType<T>`
+- 全局 API 迁移按 Vue 3 官方 mapping，不为兼容 Vue 2 保留双轨
+  - `new Vue` → `createApp`、filters → 函数/computed、`$listeners` → `$attrs`
