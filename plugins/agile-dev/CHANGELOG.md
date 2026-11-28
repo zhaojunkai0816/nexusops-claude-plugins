@@ -2,6 +2,16 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 3.4.0 - 2026-11-28
+
+### 新增
+
+- mod 指挥台总览——全部交付列表点行跳卡 + /agile-panel <id> 直达 + 返工轮次显示
+
+### 修复
+
+- changelog 生成器裁条目尾随空白——历史提交消息带尾空格过不了 md-format 门禁
+
 ## 3.3.0 - 2026-11-28
 
 ### 新增
