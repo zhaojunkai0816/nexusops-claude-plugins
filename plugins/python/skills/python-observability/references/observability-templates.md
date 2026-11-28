@@ -1,6 +1,6 @@
 # Python 可观测模板（logging 配置 + trace_id 中间件）
 
-从 [`python:python-observability`](../SKILL.md) 正文拆出的可复制模板；纪律、级别语义与取舍见该 skill 正文。按项目实际改模块路径（`app.core.logging`）与格式字段。
+按项目实际改模块路径（`app.core.logging`）与格式字段。
 
 ## 一、logging 配置收口
 

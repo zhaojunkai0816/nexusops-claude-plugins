@@ -57,6 +57,8 @@ class Page[T](BaseModel):
     page_size: int
 ```
 
+`extra="forbid"` 只加在写请求模型，响应模型用 `from_attributes`。
+
 字段间约束示例：
 
 ```python
@@ -222,11 +224,3 @@ class UserService:
             raise UserNotFoundError(user_id)
         return UserResponse.model_validate(user)
 ```
-
-## 七、自查点
-
-- `extra="forbid"` 只加在写请求模型，响应用 `from_attributes`。
-- 错误码集中登记，不在 service 里拼字符串。
-- 全局 handler 覆盖 `AppError` / `ValidationError` / `Exception` 三类。
-- 分页模型泛型复用，不在每个接口重复定义。
-- 示例数据与字段 description 不含真实敏感信息。

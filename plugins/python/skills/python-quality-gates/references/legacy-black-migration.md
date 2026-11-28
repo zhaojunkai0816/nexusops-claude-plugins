@@ -1,8 +1,8 @@
 # 存量项目迁移：black + isort + flake8 → ruff
 
-> **本迁移是强制终态**：存量 black / isort / flake8 项目必须迁到 ruff；可分提交、分阶段，但不得长期停在旧工具链。迁移期间旧命令只作临时过渡，列为阻塞项。
+> 本迁移是强制终态：存量 black / isort / flake8 项目必须迁到 ruff；可分提交、分阶段，但不得长期停在旧工具链。迁移期间旧命令只作临时过渡，列为阻塞项。
 
-适用：已有 `black` / `isort` / `flake8` 配置的存量 Python 项目。目标是把三套配置收口到 ruff，且**不改业务代码、不制造大 diff**。
+适用：已有 `black` / `isort` / `flake8` 配置的存量 Python 项目。目标是把三套配置收口到 ruff，且不改业务代码、不制造大 diff。
 
 ## 一、迁移前检查
 
@@ -40,17 +40,17 @@ quote-style = "double"     # 与 black 默认一致
 select = ["I"]
 ```
 
-`ruff check --select I --fix .` 应零 diff；isort 的 `profile=black` 本来就与 ruff 的 I 规则一致。确认后删 `[tool.isort]`。
+`ruff check --select I --fix .` 应零 diff。确认后删 `[tool.isort]`。
 
 ### 3. 分批开 lint 规则
 
-不要一次全开。按 SKILL.md 的规则族顺序，每批一个提交：
+不要一次全开，按下方顺序分批，每批一个提交：
 
 1. `E,W,F`（先修未定义名/未用 import）→ `ruff check --fix .`
 2. `UP,I,B,SIM,C4,PERF` → 自动修 + 人工确认
 3. `S,ASYNC,BLE,DTZ,T20,G,TRY,N,RUF,PLW,PT` → 这批会有真实告警，逐条判断是修还是精确 ignore
 
-每批：`ruff check .` 全绿后再进下一批。**禁**为了让规则通过而全局 `ignore`；只能 per-file-ignores 或单行 `noqa: <code>` 并写原因。
+每批：`ruff check .` 全绿后再进下一批。禁为了让规则通过而全局 `ignore`，只能 per-file-ignores 或单行 `noqa: <code>` 并写原因。
 
 ### 4. 替换工具链
 
@@ -62,21 +62,12 @@ select = ["I"]
 
 ## 三、中文 docstring 的 D 规则
 
-`D`（docstring）默认开：模块 / 类 / 公开函数与方法必须有 docstring。中文项目按下列配置——中文句号与全角标点单独放宽，不改规则本体：
+`D`（docstring）默认开：模块 / 类 / 公开函数与方法必须有 docstring，中文放宽配置与 [`pyproject-template.md`](pyproject-template.md) 一致：
 
-```toml
-[tool.ruff.lint]
-select = ["D"]
-ignore = ["D415", "D105", "D107"]   # 中文句号 / 魔术方法说明并入类 docstring
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-[tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["D104"]
-```
-
-全角标点项目另 ignore `RUF001/002/003`（与 D 无关，但同属中文误报源）。不要为了绕开误报把 `D` 全关——收紧 ignore 到具体规则，保留「缺 docstring」信号。
+- `convention = "google"`，ignore `D400` / `D415`（只认 ASCII 句点，中文「。」结尾一律误报）。
+- ignore `D105` / `D107`（魔术方法与 `__init__` 说明并入类 docstring），`__init__.py` 豁免 `D104`。
+- 全角标点项目另 ignore `RUF001` / `RUF002` / `RUF003`（与 D 无关，同属中文误报源）。
+- 不要为了绕开误报把 `D` 全关，收紧 ignore 到具体规则，保留「缺 docstring」信号。
 
 ## 四、验证
 
@@ -93,4 +84,4 @@ uv run pre-commit run --all-files
 
 ## 五、回退
 
-迁移提交是独立的 `chore(tooling)`，回退即 `git revert <sha>`。若已删旧配置，revert 会一并恢复；若旧配置在其他提交里删的，按提交顺序 revert。**不要**在迁移提交里夹带业务修改，否则无法干净回退。
+迁移提交是独立的 `chore(tooling)`，回退即 `git revert <sha>`。若已删旧配置，revert 会一并恢复；若旧配置在其他提交里删的，按提交顺序 revert。不要在迁移提交里夹带业务修改，否则无法干净回退。

@@ -18,7 +18,7 @@ target_metadata = Base.metadata
 # 2. 用项目配置的 URL（不要把数据库密码写死在 alembic.ini）
 config.set_main_option("sqlalchemy.url", settings.database_url)
 
-# 3. 比较时忽略无意义的差异
+# 3. 让类型与 server_default 差异进入比较
 context.configure(
     connection=connection,
     target_metadata=target_metadata,
@@ -50,7 +50,9 @@ uv run alembic upgrade head
 uv run alembic check
 ```
 
-**禁**：只改模型不生成迁移；手改已合入主干的迁移文件（新建一个迁移修正）；迁移里写业务数据逻辑（数据迁移单独一个 revision，标注清楚）。
+- 禁只改模型不生成迁移。
+- 禁手改已合入主干的迁移文件，新建一个迁移修正。
+- 禁迁移里写业务数据逻辑，数据迁移单独一个 revision 并标注清楚。
 
 ## 三、迁移文件评审清单
 
@@ -64,14 +66,13 @@ uv run alembic check
 
 ## 四、多环境与回滚
 
-- 生产迁移前先备份/确认回滚点；迁移与应用版本一起发布，先迁移后切流量（Expand-Contract 场景见 `db:db-design-migration`）。
-- 回滚优先 `alembic downgrade -1`；不可逆操作走备份恢复或补偿迁移。
+- 生产迁移前先备份、确认回滚点。
+- 迁移与应用版本一起发布，先迁移后切流量（Expand-Contract 归 `db:db-design-migration`）。
+- 回滚优先 `alembic downgrade -1`。
+- 不可逆操作走备份恢复或补偿迁移。
 - 每个迁移在交付说明里附一行「如何回退」（命令 + 前提）。
 
 ## 五、常见坑
 
-1. `autogenerate` 漏检——`target_metadata` 没导入全部模型（`env.py` 里没 import 的模型不会出现在 metadata 里）。项目里用一个 `models/__init__.py` 汇总导入。
-2. async 项目用了同步模板——`alembic init -t async`，否则 `env.py` 跑不起来。
-3. 迁移里读配置写死 URL——凭据进 git。
-4. 模型与迁移长期漂移——CI 不跑 `alembic check`，发现问题时已经上线。
-5. 多人同时生成迁移导致分叉——合并前先 `alembic heads` 检查，分叉用 `alembic merge`。
+1. `autogenerate` 漏检：`env.py` 没 import 的模型进不了 metadata，用 `models/__init__.py` 汇总导入。
+2. async 项目用了同步模板：`env.py` 跑不起来，初始化必须 `alembic init -t async`。

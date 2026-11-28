@@ -89,9 +89,7 @@ class Order(TimestampMixin, Base):
 
 关键点：
 
-- `lazy="raise"` 强制调用方显式 `selectinload` / `joinedload`，从根上防 N+1 和 async 惰性加载错误。
-- 唯一约束在 `__table_args__` 声明，不只在应用层查重。
-- 金额 `Numeric`，不用 `Float`。
+- `lazy="raise"` 强制调用方显式 `selectinload` / `joinedload`，从根上防 N+1 和 async 惰性加载报错。
 
 ## 三、引擎与 session 工厂
 
@@ -161,10 +159,6 @@ class UserRepository:
         await self._session.flush()
         return user
 ```
-
-- repository 不 commit；由 service 控制事务。
-- 显式 `selectinload` 预加载关联。
-- 分页总数与列表两条查询，避免把全量数据取回再切片。
 
 ## 五、Service 事务边界
 

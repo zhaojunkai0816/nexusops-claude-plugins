@@ -192,6 +192,6 @@ uv run pip-audit
 
 ## 调整说明
 
-- **同步 FastAPI**：去掉 `sqlalchemy[asyncio]` / `asyncpg`，换 `psycopg[binary]`；`asyncio_mode` 不设。
-- **库项目**：`[project]` 加 `readme` / `license` / `classifiers`，`requires-python` 可放宽；依赖版本用兼容范围。
-- **ruff 版本升级**：`dependency-groups` 与 pre-commit `rev` 同一提交一起改，跑全量确认零 diff。
+- 同步 FastAPI：去掉 `sqlalchemy[asyncio]` / `asyncpg`，换 `psycopg[binary]`；`asyncio_mode` 不设。
+- 库项目：`[project]` 加 `readme` / `license` / `classifiers`，`requires-python` 可放宽；依赖版本用兼容范围。
+- ruff 版本升级：`dependency-groups` 与 pre-commit `rev` 同一提交一起改，跑全量确认零 diff。
