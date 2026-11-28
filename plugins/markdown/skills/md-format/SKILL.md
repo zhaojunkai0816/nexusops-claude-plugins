@@ -13,7 +13,7 @@ user-invocable: false
 | 场景 | 动作 |
 | --- | --- |
 | 写完/改完 .md 要过格式 | 先 `--check` 看违规，再 `--fix` 修复 |
-| 文档入库前门禁 | `--check`（退出码 1 = 有待修复，接 CI / pre-commit） |
+| 文档入库前门禁 | `--check`（退出码 1 = 有待修复） |
 | 只查写作质量不修 | `--lint`（标题层级/段落长度，WARN 不计败） |
 
 ## 调用
@@ -43,9 +43,11 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/md-format.mjs" --lint docs --exclude docs/re
 | consecutive-blanks | 段落间连续空行压到上限（1） |
 | eof-newline | 文件末尾补一个换行 |
 
-默认关、按需 `--only` 开的两条风格规则：`list-marker-style`（列表符号统一）、`list-indent`（缩进按层归一）——对第三方快照与合法悬挂缩进都会做无主改动。
+默认关、按需 `--only` 开的两条风格规则：`list-marker-style`（列表符号统一）、`list-indent`（缩进按层归一）。
+对第三方快照与合法悬挂缩进它们都会做无主改动，所以不进默认集。
 
 ## 出参与退出码
 
-- 逐文件一行：`✅ 达标` / `🔧 已修复`（--fix，附命中规则）/ `❌ 待修复`（--check，附规则）；lint 命中逐条 `WARN 规则 第 N 行：说明`。末尾汇总一行。
+- 逐文件一行：`✅ 达标` / `🔧 已修复`（--fix，附命中规则）/ `❌ 待修复`（--check，附规则）。
+- lint 命中逐条 `WARN 规则 第 N 行：说明`；末尾汇总一行。
 - 退出码：`0` 全部达标；`1` check 模式存在待修复文件；`2` 用法错误。

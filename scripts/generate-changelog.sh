@@ -119,7 +119,7 @@ gen_one() {
           first = 1
           for (k = 1; k <= cnt[i]; k++) {
             if (scat[i, k] != c) continue
-            if (first) { print ""; print "### " catname[c]; first = 0 }
+            if (first) { print ""; print "### " catname[c]; print ""; first = 0 }
             print "- " stext[i, k]
           }
         }
