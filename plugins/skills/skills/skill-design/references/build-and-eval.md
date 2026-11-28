@@ -60,14 +60,14 @@ skill 上线后 agent 找到新的合理化借口？逐一添加明确反驳：
 **简洁是关键**：默认假设模型已经很聪明，只添加它不知道的信息：
 
 ```markdown
-# ✅ 简洁（~50 tokens）
+# 正例：简洁（~50 tokens）
 ## Extract PDF text
 Use pdfplumber for text extraction:
     import pdfplumber
     with pdfplumber.open("file.pdf") as pdf:
         text = pdf.pages[0].extract_text()
 
-# ❌ 冗余（~150 tokens）
+# 反例：冗余（~150 tokens）
 ## Extract PDF text
 PDF (Portable Document Format) files are a common file format...
 To extract text from a PDF, you'll need to use a library...

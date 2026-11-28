@@ -45,10 +45,10 @@ description 决定 skill 能否被想到、被正确加载。要点：
   - 对照判例（官方语料）：
 
 ```text
-❌ Use when executing plans - dispatches subagent per task with code review between tasks
+反例：Use when executing plans - dispatches subagent per task with code review between tasks
    （总结了流程 → agent 走捷径）
 
-✅ Use when executing implementation plans with independent tasks in the current session
+正例：Use when executing implementation plans with independent tasks in the current session
    （只有触发条件 → agent 会读正文）
 ```
 
@@ -132,6 +132,8 @@ description 的成本是全量常驻的：每轮会话所有 skill 的 name + de
   - ③可执行命令与代码判例进代码块（视觉锚点），不塞行内反引号。
   - ④一行一事：列表项 >90 字拆子项，表格单格只装短语。
   - 空行分段是 md 最重要的排版机制，别让连接符绕过它。
+- 符号纪律：正文禁 emoji 与 `✅` `❌` `⚠` 等视觉符号当逻辑指令（判定/状态/步骤/禁令一律文字词，对照判例用「正例 / 反例」）。
+  - 豁免：产出外观指定（「」引号、代码块内描述输出格式）与官方文档快照原样。
 - 边界只写正文：不做什么、换哪个入口放 SKILL.md 正文；description 不写否定边界与归属路由。
   - command 正文只留「不做（转交）」一句，不写其他命令的能力矩阵。
   - why：command 只能手动触发，边界表没有触发保护。

@@ -1,12 +1,8 @@
 # 插件反模式红线（known-bad-patterns）
 
-> **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行。它与 `plugin-development.md` / `plugin-authoring.md` 互补——后两者讲仓库级与编写期硬约束，本文件讲内容反模式。
+> **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行；与 `plugin-development.md` / `plugin-authoring.md` 互补。**完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载，写/改 skill·agent·插件文档或判边界时先 Read）。
 
-> **完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）——写/改 skill·agent·插件文档，或要判断某条边界时，先 Read 对应章节。
-
-> **Hook 专属反模式**（触发/性能/协议/注入/跨工具/平台运行时，H01–H29）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)（不自动加载）——写/改 hook 前按需 Read。
-
-> **条目编号稳定**：仓库内多个 agent/文档按「反模式 N」跨文件引用，改编号须全仓同步。
+> Hook 专属反模式（H01–H29）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)。**条目编号稳定**：仓库内多文档按「反模式 N」跨文件引用，改编号须全仓同步。
 
 ## 一、通用方法论 skill 自包含（P0）
 
@@ -144,6 +140,10 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 ## 二十六、living 文档只写现状（P0）
 
 删/迁对象时引用句一并删光，不写「已退役 / 已迁移 /（原 X）」式变更史；判据：删掉该句后文档仍完整描述现状 → 墓碑，直接删。完整判据与红线见 [`decision-hygiene.md`](decision-hygiene.md)。
+
+## 二十七、AI 读物禁视觉符号（P0）
+
+skill / agent / command 正文禁 emoji 与 `✅ ❌ ⚠ ✓ ✗` 等视觉符号当逻辑指令（判定、状态、步骤、必填/禁令）；一律文字词：对照判例用「正例 / 反例」、步骤用「第 N 步」、禁令用「禁」字句。豁免：产出外观指定（「」引号 / 代码块内，如报告模板「⚠ 可能永远不会被触发」）与官方文档快照原样；报告、终端输出等产出端不受限。机检：`plugins/skills/scripts/prose-style-check.py` 第 5 检（ERROR）。完整判例见 pitfalls 二十七。
 
 ---
 **完整判例**：[`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md) —— 每条的反例 / 为什么错 / 正例 / 边界成对给出；改具体条目前必读。

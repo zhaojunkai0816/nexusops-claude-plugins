@@ -20,20 +20,20 @@
 **独立推导期望值。** 用字面量与手工核对过的 fixture；表驱动测试配字面量 `want` 是首选形状。**用被测代码（或它的辅助）算出的期望值**——无论那代码做了什么都 pass：
 
 ```python
-# ❌ 镜像断言：两边同一个 builder 算出来——恒真
+# 反例：镜像断言：两边同一个 builder 算出来——恒真
 expected = build_search_query(tag="urgent")
 assert build_search_query(tag="urgent") == expected
 
-# ✅ 手工字面量
+# 正例：手工字面量
 assert build_search_query(tag="urgent") == 'tag:"urgent"'
 ```
 
 ```java
-// ❌ 复用被测逻辑算期望
+// 反例：复用被测逻辑算期望
 var expected = QueryBuilder.of("urgent").build();
 assertThat(QueryBuilder.of("urgent").build()).isEqualTo(expected);
 
-// ✅ 手写字面量
+// 正例：手写字面量
 assertThat(QueryBuilder.of("urgent").build()).isEqualTo("tag:\"urgent\"");
 ```
 
@@ -63,22 +63,22 @@ assertThat(QueryBuilder.of("urgent").build()).isEqualTo("tag:\"urgent\"");
 **mock 不配拥有断言。** mock 断言在 mock 在时过、mock 没时挂——对组件本身什么都没说。断言真组件的行为；如果你查的是 mock，要么别 mock 它，要么删掉断言。
 
 ```typescript
-// ✅ 真行为
+// 正例：真行为
 expect(screen.getByRole('navigation')).toBeInTheDocument();
 
-// ❌ mock 的存在
+// 反例：mock 的存在
 expect(screen.getByTestId('sidebar-mock')).toBeInTheDocument();
 ```
 
 **在合适的层级 mock。** 替换前先搞懂真方法的**每个副作用**；mock 掉慢/外部操作，保留测试依赖的真部分。吃不准时，**先拿真实现跑测试**，观察到底什么该发生。
 
 ```typescript
-// ❌ mock 吞掉了重复检测要读的配置写
+// 反例：mock 吞掉了重复检测要读的配置写
 vi.mock('ToolCatalog', () => ({
   discoverAndCacheTools: vi.fn().mockResolvedValue(undefined)
 }));
 
-// ✅ 只 mock 慢的服务启动；配置写保持真
+// 正例：只 mock 慢的服务启动；配置写保持真
 vi.mock('MCPServerManager');
 ```
 

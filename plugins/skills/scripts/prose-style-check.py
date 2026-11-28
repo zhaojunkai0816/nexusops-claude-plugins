@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""SKILL.md 排版四律机检（md prose style check）。
+"""SKILL.md 排版机检（md prose style check）。
 
 判据出处（规范真相源，本脚本只做机械复验）：
-  .claude/rules/known-bad-patterns.md 二十「md 排版四律」
+  .claude/rules/known-bad-patterns.md 二十「md 排版四律」+ 二十七「AI 读物禁视觉符号」
   skills 插件 skill-judge D8 / skill-design 四（完整判据与官方语料基线）
 
 四律口径：
@@ -10,7 +10,10 @@
   2. 粗体 ≤10 处/百正文行（ERROR）——过饱和即无强调（官方基线：superpowers 9、cip-design 1）
   3. 列表项 ≤90 字（ERROR）——超长拆子项；一行一事
   4. 表格单格只装短语（WARN）——单格 >40 字视为塞句子
-  另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
+符号纪律（反模式二十七）：
+  5. 正文禁 emoji 与 ✅❌⚠✓✗ 等视觉符号（ERROR）——指令/判定/状态语义一律文字词；
+     豁免：代码块内、「」引号内（产出外观指定，如报告模板「⚠ …」）、行内代码字面量
+另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
 
 用法：python3 plugins/skills/scripts/prose-style-check.py [SKILL.md ...]
   不传参数：在本仓扫描全部自研插件的 skills/**/SKILL.md（收录插件整目录不检）。
@@ -28,6 +31,9 @@ DASH = "——"
 BOLD_RE = re.compile(r"\*\*[^*\n]+\*\*")
 LI_RE = re.compile(r"\s*[-*]\s")
 TABLE_SEP_RE = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
+# 视觉符号：emoji 平面 + 杂项符号/丁巴特（含 ✅❌⚠✓✗★⚡，不含箭头 2190-21FF）+ 键帽组合符
+SYMBOL_RE = re.compile(r"[\U0001F000-\U0001FAFF☀-➿⬀-⯿⃣️]")
+QUOTE_SPAN_RE = re.compile(r"「[^」]*」|`[^`\n]*`")
 
 
 def find_plugins_dir() -> str | None:
@@ -103,6 +109,10 @@ def check_file(path: str) -> tuple[list[str], list[str]]:
                 if len(cell.strip()) > CELL_MAX_CHARS:
                     warnings.append(f"表格单格 {len(cell.strip())} 字：{cell.strip()[:30]}…")
                     break
+        bare = QUOTE_SPAN_RE.sub("", line)
+        sym = SYMBOL_RE.search(bare)
+        if sym:
+            errors.append(f"视觉符号「{sym.group(0)}」（第 {i} 行，反模式二十七）：{line.strip()[:44]}")
     info = f"正文 {n} 行 · 代码块 {m['code_blocks']} · 粗体 {m['bold']}"
     if errors or warnings:
         print(f"{'❌' if errors else '⚠️'} {rel}（{info}）")
@@ -115,12 +125,25 @@ def check_file(path: str) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def default_targets() -> list[str]:
-    """收集全部自研插件的 SKILL.md——收录插件（有 upstream.json）整目录不检。
+def resolve_targets(args: list[str], plugins_dir: str | None) -> list[str]:
+    """把命令行参数解析为 SKILL.md 列表；无参数时回全量。
 
-    本仓外（消费项目）无 plugins/ 目录：返回空，由调用方提示传文件参数。
+    参数可以是 SKILL.md 文件或目录（递归收集其下 SKILL.md）。
     """
-    plugins_dir = find_plugins_dir()
+    if args:
+        files = []
+        for a in args:
+            p = os.path.abspath(a)
+            if os.path.isfile(p) and p.endswith("SKILL.md"):
+                files.append(p)
+            elif os.path.isdir(p):
+                found = glob.glob(os.path.join(p, "skills", "**", "SKILL.md"), recursive=True)
+                if not found:
+                    found = glob.glob(os.path.join(p, "**", "SKILL.md"), recursive=True)
+                files.extend(sorted(found))
+            else:
+                print(f"跳过（非 SKILL.md/目录）：{a}")
+        return list(dict.fromkeys(files))
     if not plugins_dir:
         return []
     targets = []
@@ -132,10 +155,9 @@ def default_targets() -> list[str]:
 
 
 def main() -> int:
-    """跑四律检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
-    args = sys.argv[1:]
-    files = [a for a in args if not a.startswith("-")]
-    targets = files if files else default_targets()
+    """跑四律 + 符号纪律检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    plugins_dir = find_plugins_dir()
+    targets = resolve_targets(sys.argv[1:], plugins_dir)
     if not targets:
         print("未找到待检 SKILL.md（本仓外使用请传文件参数）")
         return 1
@@ -147,9 +169,9 @@ def main() -> int:
         total_warn += len(warns)
     if total_err:
         summary = f"{len(targets)} 个文件，{total_err} 处 ERROR / {total_warn} 处 WARN"
-        print(f"\n❌ {summary}（四律判据见 known-bad-patterns 二十）")
+        print(f"\n❌ {summary}（判据见 known-bad-patterns 二十/二十七）")
         return 1
-    print(f"\n✅ {len(targets)} 个 SKILL.md 排版四律全部达标（{total_warn} 处 WARN）")
+    print(f"\n✅ {len(targets)} 个 SKILL.md 排版达标（{total_warn} 处 WARN）")
     return 0
 
 

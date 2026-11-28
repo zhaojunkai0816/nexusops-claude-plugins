@@ -45,15 +45,15 @@ SKILL.md = YAML frontmatter（元数据）+ Markdown body（指令正文）。
 | `allowed-tools` | 可选；空格分隔（实验性） | 可选；活动时**预授权**工具（不限制可用工具集） | Claude Code 语义更完整，按其文档写 |
 
 ```
-✅ name: pdf-processing / data-analysis / code-review
-❌ name: PDF-Processing（大写）/ -pdf（连字符开头）/ pdf--processing（连续连字符）
+正例：name: pdf-processing / data-analysis / code-review
+反例：name: PDF-Processing（大写）/ -pdf（连字符开头）/ pdf--processing（连续连字符）
 ```
 
 ```
-✅ description: Extracts text and tables from PDF files, fills PDF forms, and
+正例：description: Extracts text and tables from PDF files, fills PDF forms, and
    merges multiple PDFs. Use when working with PDF documents or when the user
    mentions PDFs, forms, or document extraction.
-❌ description: Helps with PDFs.
+反例：description: Helps with PDFs.
 ```
 
 ### Claude Code 扩展字段（仅 Claude Code 生效；开放规范侧被忽略，不报错）
