@@ -118,6 +118,8 @@ nexusops:
           - deprecated
         plugins/knowledge/skills/knowledge-retrieval/SKILL.md:
           - deprecated
+        plugins/knowledge/skills/knowledge-layout/SKILL.md:
+          - deprecated
         plugins/knowledge/skills/knowledge-agile-docs/SKILL.md:
           - 已退役
         plugins/ainmm/skills/ainmm-norms/references/general.md:
