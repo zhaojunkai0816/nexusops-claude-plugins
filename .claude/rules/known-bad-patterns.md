@@ -102,7 +102,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - **列举 ≥2 项用列表**（步骤/优先级用有序列表）；条件分叉用缩进子项，禁嵌套全角括号；列表层级 ≤3。
 - **小节体量**：单个小节直属块 >20 拆子节；叶子小节 >150 行拆文件。子标题下的块不计入父节——容器节有子节不算超标。
 - 表格只做二维对照、单格 ≤1 句（同十七）；代码块标语言；站内文件用相对链接；加粗不充当标题。机检：`repo-prose-structure` / `repo-command-boundary-matrix`（ERROR）、`repo-prose-layout`（WARN）；消费项目 `docs-prose-structure` / `docs-prose-layout`（CLI ≥ 7.1.0）；完整判例见 pitfalls 二十。
-- **md 排版四律**：正文句中破折号焊接分句 = 0（拆句/拆 bullet/换冒号句号；标题分隔符除外）；粗体 ≤10 处/百正文行；可执行命令/代码判例进代码块，不塞行内反引号；列表项 ≤90 字、表格单格只装短语。基线为官方语料实测，完整判据见 `skills:skill-design` 四·md 排版四律与 `skills:skill-judge` D8。
+- **md 排版四律**：正文句中破折号焊接分句 = 0（拆句/拆 bullet/换冒号句号；标题分隔符除外）；粗体 ≤10 处/百正文行；可执行命令/代码判例进代码块，不塞行内反引号；列表项 ≤90 字、表格单格只装短语。基线为官方语料实测，完整判据见 `plugin-dev:skill-design` 四·md 排版四律与 `plugin-dev:skill-judge` D8。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -143,7 +143,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 二十七、AI 读物禁视觉符号（P0）
 
-skill / agent / command 正文禁 emoji 与 `✅ ❌ ⚠ ✓ ✗` 等视觉符号当逻辑指令（判定、状态、步骤、必填/禁令）；一律文字词：对照判例用「正例 / 反例」、步骤用「第 N 步」、禁令用「禁」字句。豁免：产出外观指定（「」引号 / 代码块内，如报告模板「⚠ 可能永远不会被触发」）与官方文档快照原样；报告、终端输出等产出端不受限。机检：`plugins/skills/scripts/prose-style-check.py` 第 5 检（ERROR）。完整判例见 pitfalls 二十七。
+skill / agent / command 正文禁 emoji 与 `✅ ❌ ⚠ ✓ ✗` 等视觉符号当逻辑指令（判定、状态、步骤、必填/禁令）；一律文字词：对照判例用「正例 / 反例」、步骤用「第 N 步」、禁令用「禁」字句。豁免：产出外观指定（「」引号 / 代码块内，如报告模板「⚠ 可能永远不会被触发」）与官方文档快照原样；报告、终端输出等产出端不受限。机检：`plugins/plugin-dev/scripts/prose-style-check.py` 第 5 检（ERROR）。完整判例见 pitfalls 二十七。
 
 ---
 **完整判例**：[`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md) —— 每条的反例 / 为什么错 / 正例 / 边界成对给出；改具体条目前必读。

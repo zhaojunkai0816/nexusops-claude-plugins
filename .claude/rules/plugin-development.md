@@ -8,17 +8,20 @@
 > - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
 
 ## 一、清单同步（marketplace + 插件目录）
+
 - **新增插件**：`plugins/<name>/` 子目录 + `marketplace.json` 的 `plugins[]` 加项（`name`/`source`/`description`/`version`）+ 根 README 插件列表，三处同步。
 - **删插件**：删目录必须同步删 marketplace 注册项 + README 条目（僵尸条目指向不存在的 source，加载报错）。
 - `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处）；**插件名 kebab-case**，唯一、小写连字符。
 
 ## 二、安装与生效
+
 - **marketplace 注册（机器级）**：`~/.claude/settings.json` 的 `extraKnownMarketplaces`，或项目 `.claude/settings.json`（随项目共享，信任后注册）。
 - **插件启用（项目级）**：`.claude/settings.json` 的 `enabledPlugins`，按项目栈裁剪、不全家桶。**带 hook 的插件（hook 型/mod 型）必须项目级启用**——用户级全局启用会让 hook 在所有项目的每次编辑/Bash/Stop 触发，静默 exit 0 不等于零成本；唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。用户级想彻底关闭须显式 `false`（删条目回到 `defaultEnabled: true`），项目级 `true` 覆盖用户级 `false`。
 - **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随 `PREREQUISITES.md` 交付。
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
 
 ## 三、提交规范
+
 - **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本 + `CHANGELOG.md` 同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交/生成 CHANGELOG 并 amend）；收录插件不手工发版；`CHANGELOG.md` 不手写。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - **原生 AI 署名放行**（工具自加的 `Co-Authored-By` 等是跨工具溯源显示层，裁定见 ADR-20261121）；规则只提醒疑似编造人类身份（`signature-unknown-identity`），**禁**模型编造人名署名。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；**CLI 缺失直接拦提交并给装机指引，不放行**。
@@ -26,16 +29,18 @@
 - 自研脚本纪律：语言选型与跨平台硬约束见 [`script-conventions.md`](script-conventions.md)；`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook-log.mjs 等装机复制件一律与 canonical（见文件头声明）逐字一致，改一处必 cp 同步全部（repo-lint repo-hook-log-sync 机检）。
 
 ## 四、红线（清单 / 生效 / 提交）
+
 - 配置与凭据红线（真实值、用户级自造配置、committed `.mcp.json` / 模板绝对路径或明文）见 [`plugin-config.md`](plugin-config.md) 红线与禁止项。
 - **禁**删 `plugins/<name>/` 不同步清 marketplace 注册项。
 - **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；唯一例外 `ainmm`（跨项目观测采集）。
 - **禁**模型编造人类身份署名（原生工具自署放行，溯源政策见 ADR-20261121）。
 
 ## 五、Checklist（提交前）
+
 - [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py` + `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook-log 复制件改动与 guardian canonical 逐字同步后提交。
-- [ ] 新写/大改的 skill 过 `plugins/skills/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。
+- [ ] 新写/大改的 skill 过 `plugins/plugin-dev/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。
 - [ ] 动过 `docs/` 知识文档：跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中）。
   - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。

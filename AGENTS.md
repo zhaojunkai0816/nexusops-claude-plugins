@@ -62,7 +62,7 @@ nexusops-plugins/
 
 ## Skill 设计三原则（全局，写/改任何 SKILL.md 与 references 时遵守）
 
-上下文窗口是公共资源，skill 被触发后全文读入模型上下文。判据细则与机检见 `skills:skill-design`、`skills:skill-judge` 与 [`docs/sop/skill-review-sop.md`](docs/sop/skill-review-sop.md)。
+上下文窗口是公共资源，skill 被触发后全文读入模型上下文。判据细则与机检见 `plugin-dev:skill-design`、`plugin-dev:skill-judge`、`plugin-dev:skill-refine`（审查手术）与 [`docs/sop/skill-review-sop.md`](docs/sop/skill-review-sop.md)（本仓接线）。
 
 - **简洁至上（Token 成本意识）**：只写 AI 不知道的程序性知识（特定业务流程、内部接口规范、团队裁定、真踩坑），默认假设底层大模型已经足够聪明——公共库 API 用法与收益、教科书因果、标准操作教程、可推导的解释一律不写。
 - **自由度匹配**：按任务的脆弱性与可变性定约束级别。高风险、易错操作（DB 迁移、发版、凭据、并发防护）给精确脚本与极少参数（低自由度）；启发式任务（代码评审、设计、文案）给大方向、信任模型推理（高自由度）。
@@ -96,7 +96,7 @@ nexusops-plugins/
 | 测试 | `bash scripts/test.sh`（Node hook/mod + Python 脚本；`--node` / `--python` 分开跑） |
 | 本机插件刷新 | `bash scripts/update-plugins.sh`（逐 scope `claude plugin update`；`--current` / `--dry-run`） |
 | 清单校验 | `python3 scripts/manifest-check.py`、`claude plugin validate plugins/<name>` |
-| SKILL.md 质量机检（四律/跨文件重复/措辞） | `plugins/skills/scripts/` 三脚本：prose-style-check（排版四律）/ skill-dup-check（SKILL.md ↔ references 重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；默认全量扫自研插件，可传 SKILL.md 或目录；判据见 known-bad-patterns 二十/二十五/八·十八 |
+| SKILL.md 质量机检（四律/跨文件重复/措辞） | `plugins/plugin-dev/scripts/` 三脚本：prose-style-check（排版四律）/ skill-dup-check（SKILL.md ↔ references 重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；默认全量扫自研插件，可传 SKILL.md 或目录；判据见 known-bad-patterns 二十/二十五/八·十八 |
 | 发版 | `bash scripts/release.sh --patch\|--minor\|--major <插件...> --message "<提交信息>"` |
 
 - 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志在 `~/.nexusops/logs`。

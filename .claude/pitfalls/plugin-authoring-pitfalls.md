@@ -378,6 +378,7 @@ d = pathlib.Path('src/main/resources/db/migration')
 （……40 行完整脚本……）
 EOF
 ```
+
 ````
 
 ### 为什么错
@@ -671,7 +672,7 @@ description: 某方法论：A、B、C、D、E、F、G……当用户要「触发
 - skill 列表还有**总预算**（默认上下文窗口的 1%）；全量加载超出时，从调用最少的 skill 开始删描述——关键用例不前置，会先被裁掉。
 - **写工作流 = 送走正文**：description 里写步骤/编排，agent 可能直接按 description 执行、不再读 SKILL.md，正文的约束、反例、验证步骤全部失效。判例：`Use when executing plans - dispatches subagent per task with code review between tasks`（流程型 → 走捷径）vs `Use when executing implementation plans with independent tasks in the current session`（只写触发 → 会读正文）。
 - 官方写法：plugin description 35–405 字符，多数一句话；skill description 多数 400–900 字符，第三人称「This skill should be used when the user asks to …」，正向触发短语在前，最后一句概括能力；**不堆几十个触发词 + 一长串「不要用于」**。
-- 把工作流写进 description 还有额外风险：agent 可能照 description 走捷径、跳过正文（见 `skills:skill-design` §二）。
+- 把工作流写进 description 还有额外风险：agent 可能照 description 走捷径、跳过正文（见 `plugin-dev:skill-design` §二）。
 
 ### 正例
 
@@ -685,7 +686,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 ### 边界
 
-- 操作型 skill（跑脚本/发通知/部署）触发率与 description 质量无关，价值在内容，用显式命令/点名承载（见 `skills:skill-design` §二）。
+- 操作型 skill（跑脚本/发通知/部署）触发率与 description 质量无关，价值在内容，用显式命令/点名承载（见 `plugin-dev:skill-design` §二）。
 - 官方 400–900 是观察值不是硬上限；判据是「关键用例在前、无工作流总结、无长负向清单」，不是逐字卡数字。
 
 ### 判据

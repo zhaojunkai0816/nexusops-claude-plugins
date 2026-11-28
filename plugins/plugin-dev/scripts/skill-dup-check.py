@@ -10,7 +10,7 @@
   - 单 skill 内散点重复行 ≥8 → WARN：疑似换词复述，人工判定
   规范化：去行首尾空白、压连续空白、剥列表标记；<15 字的行不参与（太短易误报）。
 
-用法：python3 plugins/skills/scripts/skill-dup-check.py [SKILL.md 或 skill 目录 ...]
+用法：python3 plugins/plugin-dev/scripts/skill-dup-check.py [SKILL.md 或 skill 目录 ...]
   不传参数：在本仓扫全部自研插件 skills/*（收录插件整目录跳过）。
   传参数：只查指定 skill（SKILL.md 路径或 skill 目录均可）。
 退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。

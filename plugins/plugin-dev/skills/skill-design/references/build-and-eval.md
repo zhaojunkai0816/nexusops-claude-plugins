@@ -1,6 +1,6 @@
 # 构建与评测 skill（TDD 范式 + ML 工程范式）
 
-> 何时读：构建或改进 skill 时。压力测试轻流程（上半，TDD 范式）与评测驱动重流程（下半，ML 工程范式）是同一条链的两个档位，先读文末适用判据选档。两范式来源不同：TDD 范式出自 obra/superpowers 的 writing-skills（先看失败，再写最小实现，再堵漏洞）；ML 范式出自 Anthropic 官方 skill-creator（有训练集、测试集、评估指标、迭代优化循环）。
+> 何时读：构建或改进 skill 时。压力测试轻流程（上半，TDD 范式）与评测驱动重流程（下半，ML 工程范式）是同一条链的两个档位，先读文末适用判据选档。两范式来源不同：TDD 范式出自 obra/superpowers 的 writing-skills（先看失败，再写最小实现，再堵漏洞）；ML 范式出自 Anthropic 官方 skill-creator（有训练集、测试集、评估指标、迭代优化循环）。执行工具链已收编为本插件 `scripts/skill-eval/`，见下文「执行器」节。
 
 ## 上半：TDD 式构建（Writing-Skills 范式）
 
@@ -90,7 +90,7 @@ B 必须不带 A 的上下文（独立会话/子代理）：共享上下文时 B
 
 说服原则（解释为什么）：与其命令「必须 X」「绝不 Y」，不如一句话讲清 X 为什么重要。模型理解了缘由，能在指令没覆盖的场景做出正确外推；纯命令只能覆盖字面。这与「泛化而非过拟合」是同一枚硬币的两面。
 
-## 下半：评测驱动构建（Skill-Creator 范式）
+## 下半：评测驱动构建（ML 工程范式）
 
 设计哲学一句话：**像做机器学习一样做 Prompt Engineering**。上半的 TDD 范式是它的轻量档，这里给完整重流程。
 
@@ -107,13 +107,13 @@ B 必须不带 A 的上下文（独立会话/子代理）：共享上下文时 B
                   → 等待期间起草量化断言 → 捕获计时数据
    ↓
 阶段四 评估与评审  Grader 评分 → 聚合基准 → Analyzer 分析
-                  → Eval Viewer 浏览器评审 → 收集 feedback.json
+                  → 评审汇总 → 收集 feedback
    ↓
 阶段五 迭代改进    分析反馈 → 泛化改进方向（防过拟合）
                   → 重写 skill → 回到阶段三
    ↓
 阶段六 优化与发布  description 触发优化（训练/测试集分割自动迭代）
-                  → 校验 → 打包 .skill 分发
+                  → 校验 → 发布（插件形态走 marketplace）
 ```
 
 要点：
@@ -148,6 +148,25 @@ evals.json       测试定义（prompt + expectations）
   → analysis.json    事后分析（改进建议 + 执行模式洞察）
   → history.json     版本追踪（迭代历史 + 当前最佳）
 ```
+
+### 执行器（scripts/skill-eval/）
+
+评测驱动范式的可执行部分收编在本插件 `scripts/skill-eval/`，全部零第三方依赖（标准库 + 本机 `claude` CLI）；目录各脚本同源扁平导入，直接以 `python3` 运行：
+
+| 脚本 | 管什么 | 调用 → 出参 |
+| --- | --- | --- |
+| `run_eval.py` | 触发评测：eval set（query + should_trigger）逐条跑 `claude -p` 判定是否触发 | `--eval-set --skill-path` → stdout 结果 JSON，退出码 0/1 |
+| `run_loop.py` | 评测 + 改进闭环：train/test 划分防过拟合，自动迭代 description 取 test 最佳 | `--eval-set --skill-path --model` → stdout 结果 JSON（`--results-dir` 落盘），退出码 0/1 |
+| `improve_description.py` | 单步改进：按失败查询生成改进版 description（内建 1024 字符兜底与本仓描述纪律） | `--eval-results --skill-path --model` → stdout JSON，退出码 0/1 |
+| `aggregate_benchmark.py` | 两臂基准聚合：grading.json → mean/stddev + 两配置 Δ | `<benchmark_dir>` → benchmark.json + benchmark.md，退出码 0/1 |
+
+| 文件 | 出参字段 |
+| --- | --- |
+| run_eval.py | `results[].query/should_trigger/trigger_rate/pass` + `summary` |
+| run_loop.py | `exit_reason` / `best_description` / `best_score` / `history` |
+| aggregate_benchmark.py | `run_summary`（每配置 mean±stddev）+ `delta` |
+
+前置：本机装 `claude` CLI 并已登录；评测消耗真实配额（重流程成本判据见文末局限表）。
 
 ### 局限与适用判据（先读这段再决定用不用）
 

@@ -9,7 +9,7 @@ Markdown 语法层格式化器与质量门：`md-format.mjs` 单文件 CLI，默
 | `markdown:md-format` | 语法层排版方法论：何时用、调用方式、规则清单、出参与退出码（Claude 写/改 .md 后自动引用） |
 | `scripts/md-format.mjs` | 引擎本体：`--check` 门禁 / `--fix` 修复 / `--lint` 写作质量（标题层级、段落长度）/ `--exclude` 隔离第三方快照 |
 
-分工边界：本插件管语法层（空白、标题、引用、fence）；内容层（结构反模式、排版四律、措辞、跨文件重复）归 `skills` 插件三机检与 `skills:skill-judge`，两层互补不重复。
+分工边界：本插件管语法层（空白、标题、引用、fence）；内容层（结构反模式、排版四律、措辞、跨文件重复）归 `plugin-dev` 插件三机检与 `plugin-dev:skill-judge`，两层互补不重复。
 
 ## 规则面
 

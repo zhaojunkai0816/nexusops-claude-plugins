@@ -586,7 +586,7 @@ PROSE_DOCS_SKIP = (
     "docs/references/claude-mods",
     "docs/references/zcode-plugins",
 )
-PROSE_FILE_SKIP = {"plugins/skills/skills/skill-design/references/claude-code-skills-official.md"}
+PROSE_FILE_SKIP = {"plugins/plugin-dev/skills/skill-design/references/claude-code-skills-official.md"}
 LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
 CIRCLED_RE = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩]")

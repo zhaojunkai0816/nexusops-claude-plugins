@@ -15,7 +15,7 @@ description（frontmatter）：
   误报豁免：引号内内容不扫（借口引用/用户选项是纪律件本体）；「待定」仅在非复合词时
   命中（语义待定/风险待定是领域判定值，不是讨论语汇）。
 
-用法：python3 plugins/skills/scripts/skill-vocab-check.py [SKILL.md 或 skill 目录 ...]
+用法：python3 plugins/plugin-dev/scripts/skill-vocab-check.py [SKILL.md 或 skill 目录 ...]
   不传参数：在本仓扫全部自研插件 skills/*（收录插件整目录跳过）。
   传参数：只查指定 skill。
 退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。
