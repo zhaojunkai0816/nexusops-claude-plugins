@@ -1,42 +1,49 @@
 ---
 name: secure-coding-method
-description: "安全编码方法论：按攻击面组织的防御清单——注入预防（SQL/NoSQL/命令/LDAP，参数化查询为唯一解）、输出按上下文编码、HTTP 安全头与 CSP、Cookie 三属性（HttpOnly/Secure/SameSite）、CSRF 五路防御、SSRF 目标 allowlist、认证授权（bcrypt/Argon2 密码哈希、JWT 签名校验与过期、OAuth PKCE、最小权限）、错误信息与日志防泄漏。当用户要「写安全的接口、防 SQL 注入、防 XSS、防 CSRF、防 SSRF、安全头配置、CSP、JWT 怎么存、OAuth PKCE、密码哈希、cookie 安全属性、日志脱敏、限流」，或在写认证/支付/文件上传/外部调用等敏感代码前时使用。写安全代码导向（防御清单 + 判例对照），不是渗透测试或合规审计。"
+description: "安全编码方法论：按攻击面组织的防御清单，覆盖注入预防（参数化查询唯一解）、输出按上下文编码、HTTP 安全头与 CSP、Cookie 三属性、CSRF 五路防御、SSRF 目标 allowlist、认证授权（bcrypt/Argon2、JWT 校验、OAuth PKCE）、错误信息与日志防泄漏。当用户要「写安全的接口、防 SQL 注入、防 XSS、防 CSRF、防 SSRF、安全头配置、CSP、JWT 怎么存、OAuth PKCE、密码哈希、cookie 安全属性、日志脱敏、限流」，或在写认证/支付/文件上传/外部调用等敏感代码前时使用。"
 user-invocable: false
 ---
 
 # secure-coding-method —— 安全编码方法论
 
-本 skill 给后端安全编码的通用方法论：**按攻击面组织防御**——每个攻击面一份「必须做什么 / 禁止什么」的清单，写敏感代码前后对照（细则全在第一节清单与 `references/`）。与语言无关（示例 Java/TS 混用），具体框架写法靠 agent Grep 项目现状。
+本 skill 给后端安全编码的通用方法论：按攻击面组织防御，每个攻击面一份「必须做什么 / 禁止什么」的清单，写敏感代码前后对照。细则：各攻击面见 [attack-surface-checklist.md](references/attack-surface-checklist.md)，认证授权见 [auth-patterns.md](references/auth-patterns.md)。与语言无关（示例 Java/TS 混用），具体框架写法靠 agent Grep 项目现状。
 
-核心纪律（写任何敏感能力前自查）：**不信任任何外来数据**（参数/头/body/cookie/文件/第三方返回全按敌意处理）· **默认拒绝**（allowlist 优先，校验失败按失败处理，不宽容放行）· **最小权限**（DB 账号/文件路径/内网访问/token scope 只给必需最小集）· **不泄漏**（错误信息不含内部细节、日志不落敏感值、栈不给前端）· **纵深防御**（校验 + 参数化 + 最小权限 + 日志多层叠加）。
+核心纪律（写任何敏感能力前自查）：
+
+- 不信任任何外来数据：参数/头/body/cookie/文件/第三方返回全按敌意处理
+- 默认拒绝：allowlist 优先，校验失败按失败处理，不宽容放行
+- 最小权限：DB 账号/文件路径/内网访问/token scope 只给必需最小集
+- 不泄漏：错误信息不含内部细节、日志不落敏感值、栈不给前端
+- 纵深防御：校验 + 参数化 + 最小权限 + 日志多层叠加
 
 ## 一、攻击面清单（写敏感代码必对照）
 
-| 攻击面 | 核心防御 | 详见 |
+| 攻击面 | 核心防御 | 对照节 |
 | --- | --- | --- |
-| SQL/NoSQL/命令/LDAP 注入 | **参数化查询/预编译是唯一解**，拼接即漏洞 | [attack-surface-checklist.md](references/attack-surface-checklist.md) 一 |
-| XSS / 输出注入 | 按输出上下文编码（HTML/JS/CSS/URL），模板自动转义不手拼 | 同上 二 |
-| SSRF / 外部请求 | 目标 allowlist（协议+域名+端口），禁内网地址，限超时与响应大小 | 同上 三 |
-| 文件上传/下载 | 类型白名单 + 随机存储名 + 路径规整防穿越 + Content-Type 校验 | 同上 四 |
-| HTTP 安全头 / Cookie | CSP/HSTS/X-Content-Type-Options + Cookie 三属性 | 同上 五 |
-| CSRF | 五路防御组合（见下） | 同上 六 |
-| 敏感数据与日志 | 分类分级、脱敏、日志防注入 | 同上 七 |
-| 认证授权 | 密码哈希/JWT/OAuth PKCE/会话管理 | [auth-patterns.md](references/auth-patterns.md) |
+| SQL/NoSQL/命令/LDAP 注入 | 参数化查询/预编译是唯一解，拼接即漏洞 | 清单「注入」 |
+| XSS / 输出注入 | 按输出上下文编码（HTML/JS/CSS/URL），模板自动转义不手拼 | 清单「输出编码」 |
+| SSRF / 外部请求 | 目标 allowlist（协议+域名+端口），禁内网地址，限超时与大小 | 清单「SSRF / 出站请求」 |
+| 文件上传/下载 | 类型白名单 + 随机存储名 + 防路径穿越 + 下载响应头校验 | 清单「文件上传 / 下载」 |
+| HTTP 安全头 / Cookie | CSP/HSTS/nosniff + Cookie 三属性 | 清单「HTTP 安全头 / Cookie」 |
+| CSRF | 五路防御组合（见下） | 清单「CSRF」 |
+| 敏感数据与日志 | 分类分级、脱敏、日志防注入 | 清单「敏感数据 / 错误 / 日志」 |
+| 认证授权 | 密码哈希/JWT/OAuth PKCE/会话管理 | auth-patterns 全篇 |
 
 ## 二、CSRF 防御（组合用，不是单选）
 
-cookie 会话制的写操作必须多层组合——token / double-submit cookie / Origin 校验 / SameSite / 敏感操作再认证五路的逐路要点与落地细节见 [attack-surface-checklist.md](references/attack-surface-checklist.md) 六：
+cookie 会话制的写操作必须多层组合：token / double-submit cookie / Origin 校验 / SameSite / 敏感操作再认证五路。逐路要点与落地细节见 [attack-surface-checklist.md](references/attack-surface-checklist.md) 的「CSRF」节：
 
 - 基线组合：SameSite（浏览器层）+ token 或 double-submit（应用层）+ Origin 校验（纵深）三路并用。
-- 纯 Bearer token（不进 cookie）的 API 无 CSRF 风险；改密/支付等敏感操作另加再认证。
+- 纯 Bearer token（不进 cookie）的 API 无 CSRF 风险。
+- 改密/支付等敏感操作另加再认证。
 
 ## 三、写敏感代码的流程
 
-1. **先问攻击面**：这个功能暴露了什么输入？能触发什么副作用（写库/发请求/写文件/花额度）？
-2. **对照清单设计**：按 [attack-surface-checklist.md](references/attack-surface-checklist.md) 逐攻击面定防御方案，认证授权按 [auth-patterns.md](references/auth-patterns.md)。
-3. **复用项目既有防御**：Grep 项目现有的鉴权注解/参数校验/脱敏工具/安全头配置——用项目统一机制，不另造。
-4. **实现**：每条防御落到代码，校验失败的路径明确处理（400/403，不是静默忽略）。
-5. **产出自查**：对照下面的验证清单勾完才算完。
+1. 先问攻击面：这个功能暴露了什么输入？能触发什么副作用（写库/发请求/写文件/花额度）？
+2. 对照清单设计：按 attack-surface-checklist 逐攻击面定防御方案，认证授权按 auth-patterns。
+3. 复用项目既有防御：Grep 项目现有的鉴权注解/参数校验/脱敏工具/安全头配置，用项目统一机制，不另造。
+4. 实现：每条防御落到代码，校验失败的路径明确处理（400/403，不是静默忽略）。
+5. 产出自查：对照下面的验证清单勾完才算完。
 
 ## 四、常见判例（正反对照）
 
@@ -61,7 +68,7 @@ return jdbc.query("SELECT * FROM orders WHERE user_id = " + userId
 
 </Bad>
 
-**SSRF（外部请求）**——用户可控 URL 直通外发 = 把内网服务与云元数据端点（如 169.254.169.254）暴露给攻击者：
+SSRF（外部请求）：用户可控 URL 直通外发，等于把内网服务与云元数据端点（如 169.254.169.254）暴露给攻击者。
 
 <Good>
 
@@ -85,7 +92,7 @@ return httpClient.send(buildRequest(URI.create(req.getUrl())));
 
 </Bad>
 
-**文件上传**——客户端报的文件名与 Content-Type 都可伪造，只信服务端实测：
+文件上传：客户端报的文件名与 Content-Type 都可伪造，只信服务端实测。
 
 <Good>
 
@@ -120,8 +127,10 @@ if ("image/png".equals(file.getContentType())) {
 - [ ] 所有 SQL/命令走了参数化/预编译，无字符串拼接
 - [ ] 输出按上下文编码，模板未关闭自动转义
 - [ ] 外部请求目标在 allowlist 内，超时/大小有限制
-- [ ] Cookie 带 HttpOnly + Secure + SameSite；token 不过期永生
+- [ ] Cookie 带 HttpOnly + Secure + SameSite
+- [ ] token 有过期时间，无永生 token
 - [ ] 写操作有 CSRF 防御（cookie 会话制）
-- [ ] 错误响应不含栈/SQL/内部路径；日志无密码/token/身份证号明文
+- [ ] 错误响应不含栈/SQL/内部路径
+- [ ] 日志无密码/token/身份证号明文
 - [ ] 权限校验在服务端逐资源做（不是只藏按钮）
 - [ ] 敏感操作有审计日志（谁、何时、对什么、结果）

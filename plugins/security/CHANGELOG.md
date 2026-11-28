@@ -2,6 +2,13 @@
 
 `security` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.15.2 - 2026-11-28
+
+### 变更
+
+- 全仓 md 语法层修复，self-lint 接入 md-format 门禁第四步（第三方快照隔离）
+- 全 4 skill 内容深审与格式收敛——E/A/R 手术、粗体破折号清零、〇标题改前置节、不算战果三重真相源收束、双索引合并、机制解释收割 RATIONALE 9 节
+
 ## 1.15.1 - 2026-11-28
 
 ### 修复
