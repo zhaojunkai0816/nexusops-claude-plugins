@@ -1,12 +1,12 @@
 ---
 name: skill-design
-description: "Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发写法与边界纪律、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、description 怎么写、skill 不触发/误触发、精简 skill、skill 怎么测试验证、选哪种设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、skill-creator 时使用。"
+description: "Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发写法与边界纪律、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、description 怎么写、skill 不触发/误触发、精简 skill、skill 怎么测试验证、选哪种设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、评测工具链时使用。"
 user-invocable: false
 ---
 
 # skill-design —— Agent Skill 设计方法论
 
-本 skill 给「设计、编写、改进 Agent Skill」的通用方法论：规范速览、description 写法、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁纪律。与具体插件工程结构无关（plugin.json/marketplace 注册是各仓库自己的约定，本 skill 不涉及）。
+本 skill 给「设计、编写、改进 Agent Skill」的通用方法论：规范速览、description 写法、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁纪律。插件工程结构（plugin.json、目录骨架、发现机制）查姊妹 skill `plugin-dev:plugin-structure`。
 
 ## 场景路由（按需跳读）
 
@@ -15,7 +15,7 @@ user-invocable: false
 | 新写一个 skill | 一~五 顺序读；要重流程评测再读六 |
 | 触发不好（不触发/误触发/触发率低） | 二 |
 | 设计调用形态 / 参数与交互 | 二（调用形态） |
-| skill 膨胀要精简 | 四 |
+| skill 膨胀要精简 | 四；存量手术操作查 plugin-dev:skill-refine |
 | 选设计模式/组合 | 七 |
 | 要测试/验证 skill | 八（构建期压测手法在五） |
 
@@ -58,7 +58,7 @@ description 决定 skill 能否被想到、被正确加载。要点：
   - 路由写编排层：入口 command 正文 / agent 派工表。
 - 边界用评测确认，不预写目录：官方语料 34 skill / 37 agent 中同级归属路由为 0；删掉归属指针与否定边界后触发选择不变。
   - 误触发判断用 should-trigger / should-not-trigger 查询集测量。
-  - 工具：skill-creator trigger eval 或 `claude plugin eval`（`tool_used: Skill` grader）。
+  - 工具：本插件 `scripts/skill-eval/run_eval.py` 或 `claude plugin eval`（`tool_used: Skill` grader）。
   - 测出误触发再改描述或加 `disable-model-invocation`。
 - 触发上下文拆 `when_to_use`（Claude Code 扩展字段）：description 保短保触发（放最关键用例）。
   - 长触发短语/示例请求迁 `when_to_use`。
@@ -164,7 +164,7 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 
 ## 六、评测驱动迭代（何时用重流程）
 
-系统化做法（skill-creator 范式）：设计 2-3 个测试用例 → 并行跑 with_skill / without_skill 两组 agent（A/B 对照）→ 评分（Grader 自我批评：对薄弱断言给「通过」比无用还糟，制造虚假信心；PASS 要证明真任务完成而非表面合规）→ 盲比较（Comparator 不知输出来源，双盲）→ 事后归因（Analyzer 分析赢家为什么赢）→ 迭代。
+系统化做法（评测驱动范式，执行器 `scripts/skill-eval/`）：设计 2-3 个测试用例 → 并行跑 with_skill / without_skill 两组 agent（A/B 对照）→ 评分（Grader 自我批评：对薄弱断言给「通过」比无用还糟，制造虚假信心；PASS 要证明真任务完成而非表面合规）→ 盲比较（Comparator 不知输出来源，双盲）→ 事后归因（Analyzer 分析赢家为什么赢）→ 迭代。
 
 但要知道何时别用：token 成本极高（20 查询×3 轮 = 60 个子会话烧掉 5 小时配额 69% 的判例）、流程冗长多次确认、操作型 skill 优化 0% 收益。
 判据：简单 skill 手写 + 轻量验证（跑一两个场景看行为变化）就够；六阶段重流程只留给高价值、纪律执行型 skill。

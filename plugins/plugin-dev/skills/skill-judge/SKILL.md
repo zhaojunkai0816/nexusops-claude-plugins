@@ -15,7 +15,7 @@ description: "Agent Skill 静态质量评审：触发元数据硬门（不过门
 | 结论级场景：新 skill 发版前 / 外部 skill 收录选型前 / 下线合并决策在即且无观测与 eval Δ 可交叉 | deep 多视角 | 先读 [references/multi-perspective.md](references/multi-perspective.md) |
 | 同域两个 skill 二选一 / 同族合并取舍 | compare 对比 | 先读 [references/compare.md](references/compare.md) |
 
-用户没说模式就按单评执行；deep 与 compare 都是 opt-in（多视角 ≈ N 倍 token，不默认跑）。
+用户没说模式就按单评执行；deep 与 compare 都是 opt-in（多视角 ≈ N 倍 token，不默认跑）。评审产出的改进清单要动手改 → 执行手术与复评闭环查 `plugin-dev:skill-refine`。
 
 ## 一、评审前提：心智校准
 
@@ -178,7 +178,7 @@ description: "Agent Skill 静态质量评审：触发元数据硬门（不过门
 | 7-8 | 单一职责清晰，模式应用得当 |
 | 9-10 | 聚焦 + 模式与任务性质精准匹配 |
 
-结构模式参照（约行数×特征）：Mindset ~50（思维>技法，强 NEVER，高自由）· Navigation ~30（极薄正文路由到子文件，多子场景）· Philosophy ~150（两步：理念→表达）· Process ~200（分期工作流+检查点）· Tool ~300（决策树+代码示例，低自由，精确格式操作）。选型与组合方法论查姊妹 skill `skills:skill-design`。
+结构模式参照（约行数×特征）：Mindset ~50（思维>技法，强 NEVER，高自由）· Navigation ~30（极薄正文路由到子文件，多子场景）· Philosophy ~150（两步：理念→表达）· Process ~200（分期工作流+检查点）· Tool ~300（决策树+代码示例，低自由，精确格式操作）。选型与组合方法论查姊妹 skill `plugin-dev:skill-design`。
 
 #### D8 写作质量（10%）
 

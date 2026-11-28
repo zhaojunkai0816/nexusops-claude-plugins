@@ -26,7 +26,7 @@ checklist 纪律（反模式二十五：收尾闸门挑最易跳环节，不全�
   9. RATIONALE.md 结构（ERROR，存在才查）——二级标题必须是问题：含 为什么/什么/哪/吗 或以「？」结尾
 另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
 
-用法：python3 plugins/skills/scripts/prose-style-check.py [SKILL.md ...]
+用法：python3 plugins/plugin-dev/scripts/prose-style-check.py [SKILL.md ...]
   不传参数：在本仓扫描全部自研插件的 skills/**/SKILL.md（收录插件整目录不检）。
   传文件参数：只查指定文件（消费项目可对任意 SKILL.md 用）。
 退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。存量 skill 按反模式十九口径
