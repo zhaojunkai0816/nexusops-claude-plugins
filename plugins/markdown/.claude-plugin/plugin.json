@@ -1,0 +1,5 @@
+{
+  "name": "markdown",
+  "version": "0.1.0",
+  "description": "Markdown 语法层格式化器与质量门：默认 8 条确定性 safe-fix（行尾空格/EOF 换行/连续空行/标题空格与空行/引用空格/fence 风格与间距，代码块全程保护）+ 写作质量 lint（标题层级/段落长度）；--check 当门禁、--fix 一键修复、--exclude 隔离第三方快照，与 skills 插件内容层机检分工语法层。零依赖 Node CLI。"
+}
