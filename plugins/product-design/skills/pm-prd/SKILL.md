@@ -1,23 +1,25 @@
 ---
 name: pm-prd
 description: >-
-  写 epic `_index.md`（epic 概述 + 各 feature 描述 + 实现顺序 + 状态），建立需求文档体系 epic-feature-story 三层中的 epic 层。 落盘到 requirements/epic-<name>/_index.md，建对应 feature-<name>/ 子文件夹（不建 feature 索引文件）。 当用户说"写PRD"、"需求文档"、"产品需求"、"建epic"、"epic索引"、"feature规划"、"写epic _index"、 "产品需求文档"、"需求规格"、"写需求"、"出需求文档"时触发。
+  写需求文档体系 epic 层的 epic `_index.md`（epic 概述 + feature 划分 + 实现顺序 + 状态），落盘 requirements/epic-<name>/_index.md 并建 feature 子文件夹。 当用户说"写PRD"、"需求文档"、"产品需求"、"建epic"、"epic索引"、"feature规划"、"写epic _index"、"产品需求文档"、"需求规格"、"写需求"时触发。
 argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录/当前用户/个人资料/偏好"
 ---
 
 # pm-prd —— 写 epic `_index.md`
 
-把一个 epic 级需求写成 `requirements/` 下的 epic `_index.md`——epic 概述 + 各 feature 描述 + 实现顺序 + 状态，并建对应 feature 文件夹。这是需求文档体系 epic-feature-story 三层中的 **epic 层**（不是单份大 PRD，也不是 story）。
+把一个 epic 级需求写成 `requirements/` 下的 epic `_index.md`，并建对应 feature 文件夹（epic 层定位见下）。
 
 > 文档体系规约（四目录 / 三层结构 / 命名 / 状态流转 / 卡片风格 / 红线）见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md，本 skill 只给产出流程与模板，不重复规约。
 
 ## 定位（在三层体系中）
 
-- **epic 层**（本 skill 产）：`requirements/epic-<name>/_index.md` —— epic 概述 + 各 feature 描述 + 实现顺序 + 状态。**feature 无独立索引**，feature 的描述只在 epic `_index.md` 写一次。
-- **story 层**（`/product-design:pm-story-split` 产）：`requirements/epic-<name>/feature-<name>/story-*.md` —— 用户故事 + AC + 业务规则。
-- **详设层**（story 进入技术设计时）：`docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` 每 story 必产（交付设计：范围边界 / 核心链路 / 分层落位 / 技术决策 / 技术债 / 验收锚点）；同目录 `_baseline.md` 仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建（共享基线，story spec 引用不重抄）——spec 目录镜像 requirements，禁止平铺。
+- epic 层（本 skill 产）：`requirements/epic-<name>/_index.md`
+  - 内容：epic 概述 + 各 feature 描述 + 实现顺序 + 状态
+  - feature 无独立索引，feature 的描述只在 epic `_index.md` 写一次
+- story 层（`/product-design:pm-story-split` 产）
+  - 落点：`requirements/epic-<name>/feature-<name>/story-*.md`，用户故事 + AC + 业务规则
 
-> 判据：本 skill 产 **epic 级**（一个业务大块的规划），不是 feature 级、不是 story 级。单份大 PRD 是老式写法，不用于三层体系——功能级详细设计归 story + spec，不塞回 epic。
+> 判据：本 skill 产 epic 级（一个业务大块的规划），不是 feature 级、不是 story 级。单份大 PRD 是老式写法，不用于三层体系；功能级详细设计归 story + spec，不塞回 epic。
 
 ## 工作方式
 
@@ -35,26 +37,27 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 | 已知 feature 划分 | 否 | 用户若已有 feature 划分则按其；否则按业务边界自动拆 |
 | 约束/依赖 | 否 | 与其他 epic 的依赖、技术/时间约束 |
 
-> **信息完整度判断**：仅说"写个 epic PRD"未给需求 → 引导模式追问 epic 做什么；给了 epic 需求描述 → 快速模式直接生成。
-
 ## 执行流程
 
 ### 第一步：epic 需求解析
 
 解析输入，明确：
-- **epic 做什么业务**：一句话定位（如"认证管理 = 验明身份 + 登录后个人身份维护"）
-- **业务背景**：为什么现在做、不做会怎样、做了能怎样
-- **目标用户**：用"[角色]+[特征]+[场景]"卡片，不泛泛说"所有用户"
-- **epic 边界**：归属本 epic 的功能 vs 不归属（划清，避免范围蔓延）
+- epic 做什么业务：一句话定位（如"认证管理 = 验明身份 + 登录后个人身份维护"）
+- 业务背景：现状痛点、不做的代价、做的收益与时机
+- 目标用户：用"[角色]+[特征]+[场景]"卡片，不泛泛说"所有用户"
+- epic 边界：归属本 epic 的功能 vs 不归属（划清，避免范围蔓延）
 
 ### 第二步：feature 划分
 
-把 epic 按业务边界拆成若干 feature（通常 2-6 个）。**feature 划分原则**：
-- 一个 feature = 一组高内聚的业务功能（如"认证管理" epic → `feature-authentication` / `feature-current-user` / `feature-personal-profile` / `feature-personal-preferences`）
-- feature 名 english-kebab、`feature-` 前缀、**不带序号**（实现顺序写进 `_index.md`，不进文件夹名）
+把 epic 按业务边界拆成若干 feature（通常 2-6 个）。feature 划分原则：
+- 一个 feature = 一组高内聚的业务功能
+  - 如"认证管理" epic → `feature-authentication` / `feature-current-user` 等
+- feature 名 english-kebab、`feature-` 前缀、不带序号（实现顺序写进 `_index.md`，不进文件夹名）
 - feature 粒度：一个 feature 下通常 2-8 个 story
-- **边界按业务对象划**：feature = 一个业务对象（或其一组高内聚操作）+ 一致的隔离维度 + 一个用户目标；共用接口 / 共用表 / 同一个页面是技术事实，不是合并 feature 的理由，归 spec。
-- **体量均衡**：feature 内 story 体量应大致同量级；单 story 显著大于其余 story 之和 → 回看 feature 划分或回 `/product-design:pm-story-split` 拆分。
+- 边界按业务对象划：feature = 一个业务对象（或其一组高内聚操作）+ 一致的隔离维度 + 一个用户目标
+  - 共用接口 / 共用表 / 同一个页面是技术事实，不是合并 feature 的理由，归 spec
+- 体量均衡：feature 内 story 体量应大致同量级
+  - 单 story 显著大于其余 story 之和 → 回看 feature 划分或回 `/product-design:pm-story-split` 拆分
 
 > 接触到带序号的旧 feature 文件夹（`f0x-<name>/`）→ 去前缀迁移为 `feature-<name>/`，原顺序整理进"实现顺序"小节。
 
@@ -64,19 +67,21 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 
 ```markdown
 ---
-title: Epic：{epic 中文名}
-type: epic
-version: V0.0.1
-author: {用户未提供则写"[待填写]"}
-date: {当前日期}
-status: planned  # 按 requirements-lifecycle §七：planned / in_progress / implemented
+name: _index  # 文件名去 .md；epic 固定落 _index.md
+description: {一句话简介}
+metadata:
+  type: epic
+  status: planned  # planned / in_progress / implemented，流转见 requirements-lifecycle「生命周期与状态流转」节
+  originSessionId: {运行 nexusops-rules session-id 取真实会话 ID}
+  version: V0.0.1  # 可选
+  owner: {运维责任，可选}
 ---
 # Epic：{epic 中文名}
 
 ## 1. 背景与目标
 
 ### 1.1 背景
-<!-- 填充逻辑：为什么现在做？不做会怎样？做了能怎样？ -->
+<!-- 填充逻辑：现状痛点？不做的代价？做的收益与时机？ -->
 {问题现状 + 业务痛点 + 为什么现在是做的时机}
 
 ### 1.2 目标用户
@@ -138,13 +143,13 @@ status: planned  # 按 requirements-lifecycle §七：planned / in_progress / im
 
 > 待确认事项只在 epic `_index.md` 维护（单源），story 文末不重复登记；story 专属未决点才写在该 story。
 
-> **文头 schema**：需求文档统一三键信封 `name` / `description` / `metadata`；epic 在 `metadata` 写 `type: epic`、`status`（`planned / in_progress / implemented`）、`originSessionId`，可选 `version` / `owner`。完整 schema 见 `product-design:product-design-method` 的 requirements-lifecycle 第十三节。
+> 文头 schema：需求文档统一三键信封 `name` / `description` / `metadata`；epic 在 `metadata` 写 `type: epic`、`status`（`planned / in_progress / implemented`）、`originSessionId`，可选 `version` / `owner`。完整 schema 见 `product-design:product-design-method` 的 requirements-lifecycle「需求文档文头 schema」节。
 
-> epic 级业务规则（BR）按需在「epic 边界」后加 `## 业务规则（epic 级）` 节，条目编号 `<域>-BR<n>`（标识符规则见 requirements-lifecycle 第十二节）；没有跨 story 规则可省略整节。story 级 AC / R 由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
+> epic 级业务规则（BR）按需在「epic 边界」后加 `## 业务规则（epic 级）` 节，条目编号 `<域>-BR<n>`（标识符规则见 requirements-lifecycle「需求与决策标识符」节）；没有跨 story 规则可省略整节。story 级 AC / R 由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
 
 ### 第四步：epic `_index.md` 终态核对
 
-落盘前对照「红线」逐条终态核对（folder 无序号 / 顺序在 `_index.md` / 三态状态 / feature 无独立索引 / 依赖用链接 / 产品视角 / 待确认单源），另核两项：文头 YAML schema（`title/type/version/author/date/status`，`title` == H1）、epic 级规则编号（有 BR 时编号 `<域>-BR<n>`，不带裸 `BR-1`，标识符规则见 requirements-lifecycle 第十二节）。不通过的项标注并提示修改建议。
+落盘前对照红线逐条终态核对（「红线」节文件操作类三条 + requirements-lifecycle「红线」节规约类：产品视角 / 依赖用链接 / 三态状态 / 待确认单源），另核两项：文头三键信封（`name` / `description` / `metadata`，字段按「需求文档文头 schema」节）、epic 级规则编号（有 BR 时编号 `<域>-BR<n>`，不带裸 `BR-1`，标识符规则见 requirements-lifecycle「需求与决策标识符」节）。不通过的项标注并提示修改建议。
 
 ## 落盘与文档体系
 
@@ -158,27 +163,26 @@ requirements/
     feature-<name2>/.gitkeep
 ```
 
-- epic 文件夹 `epic-<english-kebab>`（`epic-` 前缀），feature 文件夹 `feature-<english-kebab>`（`feature-` 前缀、无序号）。
-- **`.gitkeep` 只在 feature 文件夹为空时占位**：`/product-design:pm-story-split` 落首个 story 时删除同目录 `.gitkeep`（装了 ainmm 插件时其 hook 也会自动清理非空目录的 `.gitkeep`）。
-- **不建 feature `_index.md`**（红线：feature 无独立索引，描述只在 epic `_index.md` 写一次）。
-- 文档体系分流规则详见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md。
+- epic 文件夹 `epic-<english-kebab>`（`epic-` 前缀）
+- feature 文件夹 `feature-<english-kebab>`（`feature-` 前缀、无序号）
+- `.gitkeep` 只在 feature 文件夹为空时占位
+  - `/product-design:pm-story-split` 落首个 story 时删除同目录 `.gitkeep`
+  - 装了 ainmm 插件时其 hook 也会自动清理非空目录的 `.gitkeep`
 
 ## 红线
 
-1. **epic `_index.md` 是产品视角**：禁掺权限码/API 路径/类名/技术机制/DB 字段/实现口径（"产品经理关心的还是程序员关心的"判据，业务规则留、实现手段去）。
-2. **feature 无独立索引**：feature 描述只在 epic `_index.md` 写一次，禁建 `feature-<name>/_index.md`。
-3. **feature 文件夹禁带序号**：`feature-<name>` 不是 `f0x-<name>`，顺序写进 `_index.md`。
-4. **依赖用可跳转 markdown 链接**：不用纯文本代码块。
-5. **状态用三态**：`planned` / `in_progress` / `implemented`，不用"目标模型/tobe/草稿/评审中/已确认"。
-6. **不手写 story**：story 由 `/product-design:pm-story-split` 产，本 skill 只在 epic `_index.md` 列 story 概要。
-7. **待确认事项单源**：跨 story 未决事项只在 epic `_index.md` 的「待确认」节维护，story 侧只引用不重复登记。
+体系规约类（产品视角禁实现口径 / 依赖用可跳转链接 / 状态三态 `planned`、`in_progress`、`implemented` / 待确认事项单源在 epic）以 requirements-lifecycle「红线」节为准，本节只列文件操作类：
+
+1. feature 无独立索引：feature 描述只在 epic `_index.md` 写一次，禁建 `feature-<name>/_index.md`。
+2. feature 文件夹禁带序号：`feature-<name>` 不是 `f0x-<name>`，顺序写进 `_index.md`。
+3. 不手写 story：story 由 `/product-design:pm-story-split` 产，本 skill 只在 epic `_index.md` 列 story 概要。
 
 ## 输入不足处理
 
-- **仅说"写个 PRD"**：追问 epic 做什么业务、覆盖哪些功能域，给示例引导
-- **需求太大（超过 6 个 feature）**：建议拆为多个 epic，先确定 epic 边界
-- **feature 划分不清**：按业务边界给候选划分，标注"待用户确认"再落盘
+- 仅说"写个 PRD"：追问 epic 做什么业务、覆盖哪些功能域，给示例引导
+- 需求太大（超过 6 个 feature）：建议拆为多个 epic，先确定 epic 边界
+- feature 划分不清：按业务边界给候选划分，标注"待用户确认"再落盘
 
 ## 相关技能
 
-pm-* 家族的编排全貌（脑暴 → 排序 → epic → story 拆分的衔接与触发时机）由 `product-design:product-design-method` §六「产出工作流」唯一持有，本 skill 不重复。
+pm-* 家族的编排全貌（脑暴 → 排序 → epic → story 拆分的衔接与触发时机）由 `product-design:product-design-method` 的「产出工作流」节唯一持有，本 skill 不重复。
