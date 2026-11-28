@@ -26,6 +26,15 @@
 | `knowledge:knowledge-debt` | 技术债台账：准入判据、编号与代码标记、详情 + 索引、偿还闭环、复审 |
 | `knowledge:knowledge-retrieval` | 检索协议：按意图定位目录、沿索引收敛、一跳读源 |
 
+## 自动索引刷新（hook）
+
+本插件带一个 PostToolUse hook（`hooks/hooks.json` → `docs-index-refresh.sh`）：会话内写 / 改 `docs/` 下 markdown 后自动跑 `nexusops-rules docs index` 幂等刷新 README 索引段，把「增删文档后记得跑 index」从纪律句变机制。
+
+- 触发面：`Edit|Write` 且文件落在 `<项目>/docs/*.md`；其余路径立即退出，零开销。
+- 失败一律静默 exit 0（hook 红线），CLI 缺失跳过。
+- 盲区兜底：删除（`rm` 不触发本 hook）与人手改由消费项目 `scripts/commit-gate.sh` 的 `docs index --check` 在提交点拦截。
+- 带 hook 插件须项目级启用（`.claude/settings.json` 的 `enabledPlugins`），禁用户级全局开。
+
 ## 与其他插件的分工
 
 - `ainmm`：上下文演进（`/ainmm:update` 漂移对账与结构重组、`/ainmm:eval` harness 效果评估）与成熟度评估。它的 docs 骨架、知识漂移对账引用本插件的 skill；本插件不反向依赖 ainmm 的 skill。文档生命周期治理（保留/归位/蒸馏/删除/归档）由本插件 `/knowledge:curate` 负责；上下文冷启动归 `/project:new`。
@@ -75,6 +84,7 @@ plugins/knowledge/
 │   ├── knowledge-audit/
 │   ├── knowledge-debt/
 │   └── knowledge-retrieval/
+├── hooks/                     # PostToolUse：docs 写入自动刷索引
 └── scripts/
 ```
 

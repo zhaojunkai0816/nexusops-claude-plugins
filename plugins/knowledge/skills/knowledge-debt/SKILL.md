@@ -49,7 +49,7 @@ user-invocable: false
 
 ## 3. 台账格式
 
-`debt/README.md` 是索引：简介 + `## 索引` 段，始终存在。索引段由 `nexusops-rules docs index` 从详情文件文头生成（`title` + `description`），**禁手改**；每笔债务有详情记录（默认单笔一文件，模板见本文「技术债详情文件模板」节）。
+`debt/README.md` 是索引：简介 + `## 索引` 段，始终存在。索引段由 `nexusops-rules docs index` 从详情文件文头生成（`title` + `description`），**禁手改**；每笔债务有详情记录（默认单笔一文件，骨架见本文「技术债详情文件模板」节）。
 
 - 条目不收一句话：成因与取舍、影响、偿还（建议、成功判据、回退、触发、承接）、证据都在详情文件展开。条目用多级标题不用表格，表格只用于真正的多方案对比。
 - 条目多时按域拆：`debt/<域>.md`，一条债一个二级标题 + 固定小节，README 索引仍逐条链到对应锚点。
@@ -104,6 +104,8 @@ user-invocable: false
 
 ## 技术债详情文件模板
 
+登记详情文件 = cp 本 skill 的 [references/debt-template.md](references/debt-template.md) 到 `docs/debt/` 下按命名规则改名，再按占位符填空。骨架唯一真相源，不凭记忆重打（文头字段与四节结构由 `docs check` 消费，重打漂移即拦）。
+
 ### 命名
 
 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`
@@ -113,62 +115,22 @@ user-invocable: false
 - `<slug>` = 内容语义 kebab-case（`retry-fixed-3`）
 - 例：`debt-20261110-pay-003-retry-fixed-3.md`
 
-### 文头
+### 文头语义
 
-文头只放检索元数据：`name`、`description`、`metadata`（`docs check` 的 `docs-header-schema` 硬校验；debt **禁写 `metadata.status`**）。
-
-```markdown
----
-name: debt-20261110-pay-003-retry-fixed-3
-description: "重试次数硬编码不可配置，每次调整需改代码并回归"
-metadata:
-  type: debt
-  originSessionId: <会话 ID>
-  confirmed: 2026-11-10
-  owner: <责任人，可选>
-  scope: pay
-  baseline_commit: <登记时代码基线，可选>
----
-
-# 技术债：支付重试固定 3 次
-
-> 来源：<主动欠债的交付决策 / 架构评审 / 质量度量 / 事故复盘 + 人>
-> ID：debt-<域>-<3位序号> ｜ 类型：<设计/代码/测试/文档/依赖/运维/数据> ｜ 状态：open ｜ 复审：<YYYY-MM-DD>
-```
+文头只放检索元数据：`name`、`description`、`metadata`（`docs check` 的 `docs-header-schema` 硬校验；debt **禁写 `metadata.status`**）。字段占位与取值见模板文件。
 
 - `name` 必须等于文件名去 `.md`。
 - `description` 单行 ≤160 字（索引生成取它）。
 - `confirmed` = 登记日期。
-- `scope`、`baseline_commit`、`owner` 可选。
-- 状态、类型、复审在正文：debt 条目级字段不进文头。
+- `scope`、`baseline_commit` 可选。
+- 状态、类型、复审在正文 blockquote：debt 条目级字段不进文头。
   - 状态为 `open` 或 `accepted`，偿还验证通过即删文件，不留 `repaid` 长期态，`accepted` 项到期复审。
 - 类型：设计、代码、测试、文档、依赖、运维、数据。
 
-### 正文（固定四节）
+### 正文四节判定
 
-```markdown
-## 成因与取舍
-
-为什么现在这样：交付窗口内先满足主链路，差异化重试下一迭代做。
-没选的做法：引入重试框架（改动面过大）。
-
-## 影响
-
-每次调整重试策略需改代码、补测试、发版；无法按渠道差异化配置。
-
-## 偿还
-
-- 建议：重试次数配置化（改动面最小）
-- 成功判据：配置可改，测试覆盖 1/3/5 次三档，无硬编码常量
-- 回退：配置化后行为漂移 → 回退本次改动并重新定级
-- 触发：下一迭代支付配置化 / 渠道接入
-- 承接：`TODO.md` 行 / story ID / backlog 条目
-
-> 状态为 `accepted` 时，本节换成「接受理由 + 下次复审日期 + 复审不通过怎么办」。
-
-## 证据
-
-- `src/.../Retryer.java:42`（`// debt-<域>-<3位序号>: <一句话维护成本>`）
-- 非代码债务给清单 / 配置 / 文档路径
-- 图或指标按实际给（CRG 热点 / CRAP / 覆盖率 / 事故记录），不编造
-```
+- 成因与取舍：交付语境下当时的权衡，加没选的做法与否决理由，不写检讨。
+- 影响：维护成本具体化（每次改动、排障、新人上手分别多付出什么）。
+- 偿还：建议、成功判据、回退、触发、承接五子项齐全。成功判据必须可验证，偿还关闭时对得上。
+  - 状态为 `accepted` 时本节换成「接受理由 + 下次复审日期 + 复审不通过怎么办」。
+- 证据：代码级给 file:line 与现场 debt 标记注释。非代码级给清单、配置或文档路径。指标按实际（CRG 热点 / CRAP / 覆盖率 / 事故记录），不编造。

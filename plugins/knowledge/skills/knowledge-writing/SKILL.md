@@ -153,10 +153,9 @@ user-invocable: false
 
 ### ADR（decisions/）
 
-- 文件名：`adr-YYYYMMDD-<slug>.md`，日期制、不编号，按序递增删一篇要全体重编号或留空洞。
-- 标题与 ID：标题 `# ADR：<决策标题>` 不带序号。规范 ID 就是 `name`（小写 `adr-YYYYMMDD-<slug>`），不另写 `id`。
-- 文头：裁定日期由文件名承载、状态在 `metadata.status`。blockquote 只留 `> 来源: <依据/起因> · 落地: <版本或提交>`。
-- 正文结构：背景（决策动因）→ 备选（候选方案与否决理由）→ 结论（选了什么）→ 后果（代价与兼容原因）。
+- 新建 ADR：cp [adr-template.md](references/adr-template.md) 到 `docs/decisions/` 改名后填空。
+- 骨架唯一真相源（文头 + 背景 / 备选 / 结论 / 后果），不凭记忆重打。
+- 文件名 `adr-YYYYMMDD-<slug>.md` 日期制、不编号：删篇不重排、不留空洞（编号制删一篇要全体重编号）。
 - 优先记录：历史决策与「看起来奇怪但动不得」的兼容逻辑，AI 最容易误判为「该重构」的部分。
 
 ### 契约（services/）

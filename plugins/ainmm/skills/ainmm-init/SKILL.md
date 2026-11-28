@@ -139,8 +139,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
   - 仓外参考仓：2.5 CRG / 工作区信号发现 workspace 之外的协作仓 → `REPO_<仓库名大写>`。
   - 数据库 / 服务 / 应用连接信息：优先用应用实际读取的变量名（`DATABASE_URL`、`APP_TIMEZONE`）或服务限定名（`MYSQL_*`）。
   - 项目已有 `project.local.yaml` → 只补缺失 KEY 不覆盖，旧 KEY `DOC_AUTHOR` → 删除该 KEY 与生成物引用。
-- 落盘：产 `project.example.yaml`（入库模板，`nexusops.env` 只放 KEY + 空值 / 占位符，禁真实值）。
-  - 产 `project.local.yaml`（`nexusops.env` 按实情填实，扫不到实际值的 KEY 留空待用户填）。
+- 落盘：产 `project.example.yaml`，KEY 集随项目变、不整文件 cp。
+  - 骨架按 `ainmm:ainmm-norms` 的 `references/context-template.md`「project.local.yaml 骨架」节。
+  - `nexusops.env` 只放本步收集的 KEY + 空值 / 占位符，禁真实值。  - 产 `project.local.yaml`（`nexusops.env` 按实情填实，扫不到实际值的 KEY 留空待用户填）。
   - 项目 `.gitignore` 补 `project.local.yaml` 行（缺则补，机械项）。
 - 单配置文件：机器私有值统一落 `project.local.yaml`，模板落 `project.example.yaml`。
   - 旧载体由 `/ainmm:update` 迁移：`workspace.local`、`workspace.example`、`settings.local.json`。
@@ -253,7 +254,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 5. 生成 MEMORY.md（根，空索引，本地记忆）
 
-- 项目根无 `MEMORY.md` 则建空索引骨架（按模板，全是注释占位）。
+- 项目根无 `MEMORY.md` 则 cp `ainmm:ainmm-norms` 的 `references/memory-template.md` 落盘（空索引骨架，不重打）。
   - 同步补项目 `.gitignore` 两行：`.claude/memory/` 与 `MEMORY.md`。
   - memory 是本地个人工作记忆：gitignore 不进 git、不团队共享、跨机器不同步。
   - 团队级知识按分流判据落 rules、pitfalls、docs 归属载体，约定见 AGENTS.md「记忆」段（步骤 3 已落）。
@@ -335,8 +336,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
     - Go → `go:go-coding-method` 的 `references/go-pitfalls.md`。
   - 再探索项目代码库发现项目专属陷阱（Grep 项目真实的类、包、约定、踩坑）填实，新增前与用户确认。
   - 检测不到的栈不生成（不硬凑）。
-- `collaboration-contract.md`：原样生成（纯方法论，不绑技术栈）。
-  - 底稿：`ainmm:ainmm-norms` 的 `references/collaboration-contract.md`。
+- `collaboration-contract.md`：纯方法论，整文件 cp 底稿（逐字一致，不重打）。
+  - 源：`ainmm:ainmm-norms` 的 `references/collaboration-contract.md` → 项目 `.claude/rules/collaboration-contract.md`。
   - 它是偏航检测与委派收账的唯一载体，`known-bad-patterns.md` 的通用红线段不重复这些条目（两个 rules 文件都自动加载）。
 - 代码探索规则落 AGENTS.md「代码探索」段（步骤 3）：repo_root 速查表实际值是机器私有绝对路径。
   - 真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，均不入 git。
@@ -481,9 +482,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 本 skill 给流程骨架。以下方法论按需读：
 
-- AGENTS.md、docs、MEMORY、机器私有信息、PREREQUISITES 通用模板。
+- AGENTS.md、docs、机器私有信息、PREREQUISITES 通用模板。
   - 纯骨架在 `ainmm:ainmm-norms` 的 `references/context-template.md`（不含生成判定，见步骤 2.8、3-5）。
-- 知识目录总览、组装、创建动作（2.6 用户勾选知识目录时必读）在 `knowledge:knowledge-layout`。
+  - MEMORY.md 空索引骨架在同目录 `references/memory-template.md`（步骤 5 cp 落盘）。- 知识目录总览、组装、创建动作（2.6 用户勾选知识目录时必读）在 `knowledge:knowledge-layout`。
 - 知识内容方法论在 `knowledge:knowledge-writing`。
 - 审计与深度契约在 `knowledge:knowledge-audit`，技术债台账在 `knowledge:knowledge-debt`。
 - 陷阱三层结构约定在 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`。

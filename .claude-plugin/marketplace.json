@@ -98,13 +98,13 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架与上下文演进：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估（两臂 Δ + 代理信号，两入口 command）+ ainmm-init 上下文初始化 skill（/project:new 加载）+ 协作规范/持续学习/观测 skill 集；文档生命周期治理归 /knowledge:curate",
-      "version": "4.0.2"
+      "version": "4.1.0"
     },
     {
       "name": "knowledge",
       "source": "./plugins/knowledge",
       "description": "项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议、文档生命周期治理；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检、/knowledge:curate 生命周期治理。上下文冷启动归 /project:new，漂移对账归 /ainmm:update",
-      "version": "1.2.2"
+      "version": "1.3.0"
     },
     {
       "name": "autotest",

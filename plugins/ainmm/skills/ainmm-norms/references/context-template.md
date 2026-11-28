@@ -117,11 +117,7 @@
 
 ## MEMORY.md 骨架（根，空索引，本地记忆）
 
-```markdown
-# Memory Index
-
-<!-- 本地个人工作记忆（本文件与 .claude/memory/ 均 gitignore）：一条一行，格式 - [标题](.claude/memory/<name>.md) — 钩子；约定见 AGENTS.md「记忆」段 -->
-```
+cp 本文件同目录 `memory-template.md` 到项目根为 `MEMORY.md`（骨架唯一真相源，全是注释占位）。
 
 ## `project.local.yaml` 骨架（项目根，机器私有信息收口）
 

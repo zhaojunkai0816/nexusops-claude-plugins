@@ -15,4 +15,16 @@ if ! command -v "$bin" >/dev/null 2>&1; then
   echo "⚠ nexusops-rules CLI 不可用，提交门禁已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
   exit 0
 fi
+
+# docs 索引漂移兜底：会话内的自动刷新由 knowledge 插件 PostToolUse hook 负责，
+# 这里拦删除（rm 不触发 hook）与人手改两类盲区。仅当 CLI 支持 docs index 且项目有
+# docs/README.md 生成段时生效；无知识库 / 旧版 CLI / 无索引段一律放行（--check 对
+# 无索引段 exit 0）。
+if [ -f "docs/README.md" ] && "$bin" docs index --help >/dev/null 2>&1; then
+  if ! "$bin" docs index --check >/dev/null 2>&1; then
+    echo "✗ docs/README.md 索引与文档不一致：先跑 nexusops-rules docs index 刷新，再提交" >&2
+    exit 1
+  fi
+fi
+
 exec "$bin" commit
