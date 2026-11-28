@@ -1,26 +1,40 @@
 ---
 name: a11y
-description: "可访问性审查执行方法。当要对照 WCAG 审查页面或组件、修复 a11y 缺陷、做读屏走查、验证 ARIA 实现时使用。覆盖：WCAG 2.2 A/AA 全量审查清单（按 POUR 四原则组织、每条带 good/bad 对照）、读屏走查（VoiceOver/NVDA 命令与走查脚本）、缺陷三级分级（critical/serious/moderate）、常见组件改法（模态焦点陷阱/live region/标签页/表单错误）。"
+description: "可访问性审查执行方法。当要对照 WCAG 审查页面或组件、修复 a11y 缺陷、做读屏走查、验证 ARIA 实现时使用。"
 user-invocable: false
 ---
 
 # a11y —— WCAG 审查执行清单
 
-本 skill 是 a11y 审查的**可执行检查清单**（独立可用）：先按 POUR 四原则逐条核 WCAG 2.2 A/AA，再做读屏关键路径走查，最后按严重度分级出缺陷。完整逐条清单见 references——**审查时必须打开对照，不凭记忆**。
+本 skill 是 a11y 审查的可执行检查清单（独立可用）：先按 POUR 四原则逐条核 WCAG 2.2 A/AA，再做读屏关键路径走查，最后按严重度分级出缺陷。完整逐条清单见 references，审查时必须打开对照，不凭记忆。
 
 ## 一、审查流程
 
-1. **自动检查打底**：chrome-devtools MCP 的 a11y 审查/lighthouse 由**主会话代跑**（覆盖约 30-50% 问题），结果随 prompt 投喂给你——agent 工具集不含 MCP 工具，自己调不到；主会话未投喂则跳过本步，直接从人工核开始（初筛覆盖损失如实注明）。
-2. **POUR 逐条人工核**：打开 [wcag-aa-checklist.md](references/wcag-aa-checklist.md)，按 Perceivable → Operable → Understandable → Robust 顺序逐条核，每条记录 过/不过/不适用。
-3. **键盘走查**：纯键盘过一遍主路径（Tab/Shift+Tab/Enter/Space/Esc/方向键）——焦点可达、顺序合理、指示可见、模态陷阱、无死角。
-4. **读屏走查**：按 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 的脚本走关键路径（本机有什么读屏用什么，macOS 用 VoiceOver）——页面加载播报、地标/标题导航、表单标签与错误、动态更新播报。
-5. **分级出报告**：按下面分级给每条缺陷定级，附 WCAG 条款号 + good/bad 对照改法。
+1. 自动检查打底：chrome-devtools MCP 的 a11y 审查/lighthouse 由主会话代跑（覆盖约 30-50% 问题），结果随 prompt 投喂给你。agent 工具集不含 MCP 工具，自己调不到。主会话未投喂则跳过本步，直接从人工核开始（初筛覆盖损失如实注明）。
+2. POUR 逐条人工核：打开 [wcag-aa-checklist.md](references/wcag-aa-checklist.md)，按 Perceivable → Operable → Understandable → Robust 顺序逐条核，每条记录 过/不过/不适用。
+3. 键盘走查：纯键盘过一遍主路径（Tab/Shift+Tab/Enter/Space/Esc/方向键），确认焦点可达、顺序合理、指示可见、模态陷阱、无死角。
+4. 读屏走查：按 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 的脚本走关键路径（本机有什么读屏用什么，macOS 用 VoiceOver），核页面加载播报、地标/标题导航、表单标签与错误、动态更新播报。
+5. 分级出报告：按下面分级给每条缺陷定级，附 WCAG 条款号 + good/bad 对照改法。
 
 ## 二、缺陷分级
 
-- **Critical（block）**：功能性图片无替代文本 / 交互元素键盘不可达 / 表单无 label / 键盘陷阱 / 自动播放媒体无控制——读屏或键盘用户**完全不可用**。
-- **Serious（request_changes）**：对比度不足 / 无 skip link / 自定义组件不可访问 / 页面无标题 / 焦点指示不可见——特定群体**严重受阻**。
-- **Moderate（suggestion）**：缺 lang 属性 / 链接文本不明 / 缺地标 / 标题层级跳级——体验差但有绕过路径。
+- Critical（block）：读屏或键盘用户完全不可用。
+  - 功能性图片无替代文本
+  - 交互元素键盘不可达
+  - 表单无 label
+  - 键盘陷阱
+  - 自动播放媒体无控制
+- Serious（request_changes）：特定群体严重受阻。
+  - 对比度不足
+  - 无 skip link
+  - 自定义组件不可访问
+  - 页面无标题
+  - 焦点指示不可见
+- Moderate（suggestion）：体验差但有绕过路径。
+  - 缺 lang 属性
+  - 链接文本不明
+  - 缺地标
+  - 标题层级跳级
 
 ## 三、核心原则速查（POUR）
 
@@ -33,10 +47,10 @@ user-invocable: false
 
 ## 四、审查纪律
 
-- **语义 HTML 优先**：原生标签能解决的绝不上 ARIA（no ARIA better than bad ARIA）；每个自定义 role 都要问「为什么不用原生元素」。
-- **自动检查 ≠ 通过**：自动工具抓不全焦点顺序、读屏体验、语义合理性——键盘+读屏走查是必做项。
-- **不只走 happy path**：错误态、加载态、空态、模态、动态更新都要过——读屏问题一半在动态内容。
-- **改法可执行**：每条缺陷给到「改哪个元素、用什么标签/属性/结构」的粒度，优先复用项目既有 a11y 封装（Grep 过的 focus trap / aria 组件）。
+- 语义 HTML 优先：原生标签能解决的绝不上 ARIA（no ARIA better than bad ARIA），每个自定义 role 都要自查原生元素能否替代。
+- 自动检查 ≠ 通过：自动工具抓不全焦点顺序、读屏体验、语义合理性，键盘+读屏走查是必做项。
+- 不只走 happy path：错误态、加载态、空态、模态、动态更新都要过，读屏问题一半在动态内容。
+- 改法可执行：每条缺陷给到「改哪个元素、用什么标签/属性/结构」的粒度，优先复用项目既有 a11y 封装（Grep 过的 focus trap / aria 组件）。
 
 ## 五、常见组件改法索引
 

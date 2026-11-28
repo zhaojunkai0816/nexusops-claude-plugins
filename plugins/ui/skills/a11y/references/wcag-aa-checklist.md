@@ -1,6 +1,6 @@
 # WCAG 2.2 A/AA 审查清单（按 POUR 组织）
 
-> 审查时逐条勾：✅ 过 / ❌ 不过（记位置）/ ➖ 不适用。AA 为基准线，AAA 按需抽查。
+> 审查时逐条勾：过 / 不过（记位置）/ 不适用。AA 为基准线，AAA 按需抽查。
 
 ## 原则 1：Perceivable 可感知
 
@@ -40,7 +40,7 @@
 
 #### 1.3.3 感官特征（A）
 
-- [ ] 指令不单靠形状/颜色/位置表达——例：「点红色按钮」改为「点提交（红色）」
+- [ ] 指令不单靠形状/颜色/位置表达，例：「点红色按钮」改为「点提交（红色）」
 
 ### 1.4 可辨别
 
@@ -89,7 +89,8 @@
 
 #### 2.1.2 无键盘陷阱（A）
 
-- [ ] 焦点能离开所有组件；模态的焦点陷阱是「受控的」（关闭后可回页面）
+- [ ] 焦点能离开所有组件
+- [ ] 模态的焦点陷阱是「受控的」（关闭后可回页面）
 
 ### 2.2 足够时间
 
@@ -117,7 +118,8 @@
 
 #### 2.4.1 绕过区块（A）
 
-- [ ] 有 skip link；有 landmark
+- [ ] 有 skip link
+- [ ] 有 landmark
 
 ```html
 <a href="#main" class="skip-link">跳到主内容</a>
@@ -147,7 +149,7 @@ tabindex 只用 0/-1，不用正值
 
 #### 2.4.7 焦点可见（AA）
 
-- [ ] 所有可聚焦元素焦点指示可见且 ≥3:1；不删 outline
+- [ ] 所有可聚焦元素焦点指示可见且 ≥3:1，不删 outline
 
 ```css
 :focus { outline: 3px solid #005fcc; outline-offset: 2px; }
@@ -233,11 +235,11 @@ tabindex 只用 0/-1，不用正值
 <div role="alert" aria-live="assertive">提交失败：网络错误</div>
 ```
 
-> 4.1.1 Parsing 在 WCAG 2.2 已废弃——重复 ID、标签闭合作 good practice 顺带查。
+> 4.1.1 Parsing 在 WCAG 2.2 已废弃。重复 ID、标签闭合作 good practice 顺带查。
 
 ## 自动化工具（初筛用，非结论）
 
 - chrome-devtools MCP a11y 审查 / lighthouse `--only-categories=accessibility`
 - axe-core（`npx @axe-core/cli <url>`）、pa11y
 
-> 自动检查通过 ≠ a11y 通过——焦点顺序、读屏体验、语义合理性必须人工核（见 SKILL.md 审查纪律）。
+> 自动检查通过 ≠ a11y 通过，焦点顺序、读屏体验、语义合理性必须人工核（见 SKILL.md 审查纪律）。

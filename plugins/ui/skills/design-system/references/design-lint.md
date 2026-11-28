@@ -5,8 +5,8 @@ description: 设计红线 lint 基线：把可机器判定的设计约束落成�
 
 # 设计红线 lint 基线
 
-> 设计规格里的硬约束分三类：**可 lint / 可测试 / 只能评审**。可 lint 的必须落成项目 eslint error；只写进 `DESIGN.md` 或 `known-bad-patterns.md` 等于没有门。
-> 规则是**项目级资产**（绑定该项目选定的组件库、图标层、设计语言），不进团队通用规则集；通用技术红线仍归 `nexusops-rules`。
+> 设计规格里的硬约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落成项目 eslint error；只写进 `DESIGN.md` 或 `known-bad-patterns.md` 等于没有门。
+> 规则是项目级资产（绑定该项目选定的组件库、图标层、设计语言），不进团队通用规则集；通用技术红线仍归 `nexusops-rules`。
 
 ## 一、可 lint 的设计红线
 
@@ -103,12 +103,15 @@ export default [
 ```
 
 - `ignores` 必须排除 `src/styles/generated/**`（生成物允许含裸值）与测试文件（快照 / 固定值）。
-- 组件库不是 antd 的项目删掉 antd 规则，换成实际禁用的库；图标层路径按项目实际改。
-- 规则命中即 Gate1 红；**禁**用 eslint-disable 局部绕过设计红线，误报改选择器作用域。
+- 组件库不是 antd 的项目删掉 antd 规则，换成实际禁用的库。
+- 图标层路径按项目实际改。
+- 规则命中即 Gate1 红。
+- 禁以 eslint-disable 局部绕过设计红线，误报改选择器作用域。
 
 ## 三、Vue / 纯前端适配
 
-- 同一组约束在 Vue 模板里走 `eslint-plugin-vue` 的模板 AST，选择器形态不同；至少先落 `no-restricted-imports` 与 `<script>` 层规则。
+- 同一组约束在 Vue 模板里走 `eslint-plugin-vue` 的模板 AST，选择器形态不同。
+- 至少先落 `no-restricted-imports` 与 `<script>` 层规则。
 - 纯前端（vanilla）无 JSX，落 `no-restricted-imports` + `Literal[value=/#[0-9a-fA-F]{3,8}\\b/]`（JS）与样式文件检查。
 - 模板内联样式 / 类名的规则按框架 AST 重写，不照抄 React 选择器。
 
@@ -123,16 +126,19 @@ export default [
 }
 ```
 
-这类规则因项目而异，写在 `eslint.design-rules.mjs` 并注释设计依据；**不**进团队通用规则集。
+这类规则因项目而异，写在 `eslint.design-rules.mjs` 并注释设计依据。不进团队通用规则集。
 
 ## 五、门禁接线
 
-- `pnpm lint`（Gate1）已包含本配置；`--max-warnings=0` 可选（设计红线一律 error，不设 warn）。
+- `pnpm lint`（Gate1）已包含本配置。
+- `--max-warnings=0` 可选，设计红线一律 error，不设 warn。
 - pre-commit / CI 与 `nexusops-rules lint` 并行跑：前者管项目设计红线，后者管跨项目技术红线。
-- 新增设计约束时同步加规则；规则与设计规格不一致时先改规格再改规则。
+- 新增设计约束时同步加规则。
+- 规则与设计规格不一致时先改规格再改规则。
 
 ## 红线
 
-- 禁设计红线只写文档不落 eslint——文档不是门。
-- 禁把项目设计规则加进 `nexusops-rules` 通用规则集——它绑定单个项目的选型。
-- 禁手改生成的令牌文件；禁在设计规则里放行整个文件（用 ignores 精确圈生成物 / 测试）。
+- 禁设计红线只写文档不落 eslint，文档不是门。
+- 禁把项目设计规则加进 `nexusops-rules` 通用规则集，它绑定单个项目的选型。
+- 禁手改生成的令牌文件。
+- 禁在设计规则里放行整个文件（用 ignores 精确圈生成物 / 测试）。
