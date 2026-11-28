@@ -4,13 +4,13 @@
 
 ## 一、Go 镜像要点
 
-- **多阶段构建**：构建阶段用 `golang` 镜像，运行阶段只放二进制（distroless / scratch / 精简 debian）。
-- **静态二进制**：`CGO_ENABLED=0`（除非确实依赖 cgo），产物可跑在无 libc 的运行镜像。
-- **可复现**：`-trimpath` 去掉本机路径；版本用 `-ldflags -X main.version=$(VERSION)` 注入，不硬编码。
-- **非 root**：运行阶段 `USER 1001:1001`；不要用 root 跑服务。
-- **SIGTERM**：`ENTRYPOINT ["/app/server"]` exec 形式，主进程直接收信号；不要 `sh -c` 不带 `exec`。
-- **双架构**：构建用 `ARG TARGETOS TARGETARCH` + `GOOS/GOARCH`；镜像变量带架构后缀全称，部署脚本注入（见 `devops:docker` 双架构红线）。
-- **镜像源**：FROM 行用 `${REGISTRY}` 前缀，禁 Docker Hub 裸名；pin 具体版本，禁 `latest`。
+- 多阶段构建：构建阶段用 `golang` 镜像，运行阶段只放二进制（distroless / scratch / 精简 debian）。
+- 静态二进制：`CGO_ENABLED=0`（除非确实依赖 cgo），产物可跑在无 libc 的运行镜像。
+- 可复现：`-trimpath` 去掉本机路径。版本用 `-ldflags -X main.version=$(VERSION)` 注入，不硬编码。
+- 非 root：运行阶段 `USER 1001:1001`，不要用 root 跑服务。
+- SIGTERM：`ENTRYPOINT ["/app/server"]` exec 形式，主进程直接收信号。不要 `sh -c` 不带 `exec`。
+- 双架构：构建用 `ARG TARGETOS TARGETARCH` + `GOOS/GOARCH`。镜像变量带架构后缀全称，部署脚本注入（见 `devops:docker` 双架构红线）。
+- 镜像源：FROM 行用 `${REGISTRY}` 前缀，禁 Docker Hub 裸名。pin 具体版本，禁 `latest`。
 
 ## 二、模板（distroless）
 
@@ -51,10 +51,10 @@ ENTRYPOINT ["/app/server"]
 
 说明：
 
-- **distroless 在 `gcr.io`，不在 Docker Hub**：团队镜像源若只代理 Docker Hub，用下一节 scratch 模板或换 `${REGISTRY}/debian:bookworm-slim` 运行阶段；`DISTROLESS_REGISTRY` 单独配置，不并入 `REGISTRY`。
-- `distroless/static` 自带 CA 证书与 tzdata；需要 shell 调试时临时换 `debian:bookworm-slim`，不要长期保留调试工具。
-- `nonroot` tag 默认 UID 65532；团队统一 1001 时显式 `USER 1001:1001`（数值 UID 无需 passwd 条目）。
-- 应用若需写文件，提前建目录并 `chown 1001:1001`；运行镜像只读根文件系统时用挂载卷。
+- distroless 在 `gcr.io`，不在 Docker Hub：团队镜像源若只代理 Docker Hub，用下一节 scratch 模板或换 `${REGISTRY}/debian:bookworm-slim` 运行阶段。`DISTROLESS_REGISTRY` 单独配置，不并入 `REGISTRY`。
+- `distroless/static` 自带 CA 证书与 tzdata。需要 shell 调试时临时换 `debian:bookworm-slim`，不要长期保留调试工具。
+- `nonroot` tag 默认 UID 65532。团队统一 1001 时显式 `USER 1001:1001`（数值 UID 无需 passwd 条目）。
+- 应用若需写文件，提前建目录并 `chown 1001:1001`。运行镜像只读根文件系统时用挂载卷。
 
 ## 三、模板（scratch，极致小镜像）
 
@@ -109,16 +109,16 @@ coverage.out
 *.md
 ```
 
-保留构建需要的文件；排除测试与文档，减少上下文与层缓存失效。
+保留构建需要的文件，排除测试与文档，减少上下文与层缓存失效。
 
 ## 六、常见问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 镜像几百 MB | 运行阶段用了 golang 镜像 | 多阶段 + distroless/scratch |
-| `exec format error` | 架构不对 | `TARGETOS/TARGETARCH` 构建；镜像变量带架构后缀 |
+| `exec format error` | 架构不对 | `TARGETOS/TARGETARCH` 构建，镜像变量带架构后缀 |
 | 收不到 SIGTERM | `sh -c` 未 `exec` | exec 形式 ENTRYPOINT |
 | 时区错 | 运行镜像无 tzdata | 用 distroless/debian 或拷 tzdata |
-| `x509: certificate signed by unknown authority` | 缺 CA 证书 | distroless/static 自带；scratch 需拷 ca-certificates |
+| `x509: certificate signed by unknown authority` | 缺 CA 证书 | distroless/static 自带，scratch 需拷 ca-certificates |
 | 二进制跑不起来 | 依赖 cgo/动态库 | 静态编译或换带 libc 的运行镜像 |
 | 构建层不复用 | 先 COPY 全部再 download | 先 COPY go.mod/go.sum |

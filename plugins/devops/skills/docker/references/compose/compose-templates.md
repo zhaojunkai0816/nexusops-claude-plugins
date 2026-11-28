@@ -21,13 +21,13 @@
 
 ## 三、必须保持不变的口径（改模板前先读 `compose.md`）
 
-- **两文件同一个 `name`**（= 网络名）；infra 建网络，app 用 `external: true` 引用。
-- **所有 service 带 healthcheck，且 `mem_limit` 与 `memswap_limit` 成对相等**（等于禁 swap）。
-- **架构敏感镜像行一律 `${VAR:?}` 守卫**：值由 `deploy/scripts/deploy-common.sh` 的 `resolve_images` 注入；直连 `docker compose up` 必须显式拒启并指路入口脚本。
-- **`.env` 禁配架构敏感 `*_IMAGE` 行**；只放端口/口令/开关。
-- **容器互访用服务别名**（`postgres` / `redis` / `namesrv`），禁 `localhost`。
-- **MQ 用 profile `mq`、前端用 profile `web`**：不启用时不占资源；就绪顺序由部署脚本健康门控保证，app 不 `depends_on` 中间件。
-- **命名卷持久化**；`sql/init-db.sql` 只放首启基础对象，业务 schema 走应用迁移。
+- 两文件同一个 `name`（= 网络名）。infra 建网络，app 用 `external: true` 引用。
+- 所有 service 带 healthcheck，且 `mem_limit` 与 `memswap_limit` 成对相等（等于禁 swap）。
+- 架构敏感镜像行一律 `${VAR:?}` 守卫：值由 `deploy/scripts/deploy-common.sh` 的 `resolve_images` 注入。直连 `docker compose up` 必须显式拒启并指路入口脚本。
+- `.env` 禁配架构敏感 `*_IMAGE` 行，只放端口/口令/开关。
+- 容器互访用服务别名（`postgres` / `redis` / `namesrv`），禁 `localhost`。
+- MQ 用 profile `mq`、前端用 profile `web`：不启用时不占资源。就绪顺序由部署脚本健康门控保证，app 不 `depends_on` 中间件。
+- 命名卷持久化。`sql/init-db.sql` 只放首启基础对象，业务 schema 走应用迁移。
 
 ## 四、冒烟
 

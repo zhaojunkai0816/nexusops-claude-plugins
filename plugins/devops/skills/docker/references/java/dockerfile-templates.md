@@ -24,13 +24,13 @@
 
 ## 三、必须保持不变的口径（改模板前先读 `dockerfile.md`）
 
-- **单阶段 + 宿主构建只 COPY**：镜像内不跑 Maven；`.dockerignore` 必须保留 `jar_path`。
-- **禁 `# syntax=` 指令**：国内网络拉 BuildKit frontend 易超时。
-- **非 root**：固定 UID/GID 1001；alpine 用 BusyBox 语法，arm64/ubuntu 变体用 shadow 语法（`groupadd/useradd`）。
-- **挂载点预建并 chown**：命名卷首挂继承属主，非 root 才能写。
-- **`ENTRYPOINT` exec 形式**：java 是 PID 1，直收 SIGTERM。
-- **生产 JVM 参数硬编码；dev 走 `JAVA_OPTS`**：空串会冲掉镜像内默认值，部署脚本必须兜底非空。
-- **基础镜像用 `ARG RUNTIME_IMAGE` 注入**：跨架构构建（`buildx --platform`）时由脚本显式传入目标架构 tag。
+- 单阶段 + 宿主构建只 COPY：镜像内不跑 Maven。`.dockerignore` 必须保留 `jar_path`。
+- 禁 `# syntax=` 指令：国内网络拉 BuildKit frontend 易超时。
+- 非 root：固定 UID/GID 1001。alpine 用 BusyBox 语法，arm64/ubuntu 变体用 shadow 语法（`groupadd/useradd`）。
+- 挂载点预建并 chown：命名卷首挂继承属主，非 root 才能写。
+- `ENTRYPOINT` exec 形式：java 是 PID 1，直收 SIGTERM。
+- 生产 JVM 参数硬编码，dev 走 `JAVA_OPTS`：空串会冲掉镜像内默认值，部署脚本必须兜底非空。
+- 基础镜像用 `ARG RUNTIME_IMAGE` 注入：跨架构构建（`buildx --platform`）时由脚本显式传入目标架构 tag。
 
 ## 四、冒烟
 

@@ -21,11 +21,11 @@
 
 ## 三、必须保持不变的口径（改模板前先读 `deploy.md`）
 
-- **宿主构建变体只 COPY `dist`**：镜像内不跑 node；`.dockerignore` 必须保留 `dist/`。
-- **基础镜像 `ARG NGINX_IMAGE` 注入**：跨架构构建由脚本传目标架构 tag。
-- **`/api/` 剥前缀反代**：`proxy_pass http://backend/;`（带尾斜杠），并透传 Host / X-Real-IP / X-Forwarded-For / X-Forwarded-Proto。
-- **SPA 回退** `try_files $uri $uri/ /index.html`；静态资源加长缓存。
-- **多阶段（镜像内构建）变体**的 alpine + pnpm musl 原生绑定补装步骤见 `deploy.md` 的红线；宿主构建变体不需要该段。
+- 宿主构建变体只 COPY `dist`：镜像内不跑 node。`.dockerignore` 必须保留 `dist/`。
+- 基础镜像 `ARG NGINX_IMAGE` 注入：跨架构构建由脚本传目标架构 tag。
+- `/api/` 剥前缀反代：`proxy_pass http://backend/;`（带尾斜杠），并透传 Host / X-Real-IP / X-Forwarded-For / X-Forwarded-Proto。
+- SPA 回退 `try_files $uri $uri/ /index.html`，静态资源加长缓存。
+- 多阶段（镜像内构建）变体的 alpine + pnpm musl 原生绑定补装步骤见 [`deploy.md`](deploy.md)『红线』节，宿主构建变体不需要该段。
 
 ## 四、冒烟
 
