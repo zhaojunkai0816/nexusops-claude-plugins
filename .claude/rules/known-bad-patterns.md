@@ -73,6 +73,7 @@
 
 - 拆分依据是**条件性**（只有部分触发场景才需要）不是行数；单场景 skill 的流程 + 操作细节 + 命令 + 模板全留 SKILL.md 本体（<500 行）。
 - **核心可交付物不能只活在 reference**：SKILL.md 只剩流程壳、判定标准/阈值/模板全在 reference，模型照流程走完不点开 = 必读内容被藏起来；reference 只在**决策点**给加载触发，不能只在文末清单列名字。机检 `repo-skill-reference-linked`（ERROR，references/ 文件必须从 SKILL.md 链达）；完整判例见 pitfalls 十四。
+- **高频小 reference 并回正文**：单份 <100 行且被正文引用 ≥3 处 = 主场景高频、条件性失效——并回正文（合并后 <500 行仍安全）；相邻场景小文件对可合并一份（构建+评测、选型+编排类），跳转减半。大文件高频引用是触发写法问题（变体 B），条件性真实的小文件不并。判例见 pitfalls 十四·变体 C。
 
 ## 十五、正文不写死环境专属命令流水线（P1）
 
@@ -105,6 +106,7 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 - **列举 ≥2 项用列表**（步骤/优先级用有序列表）；条件分叉用缩进子项，禁嵌套全角括号；列表层级 ≤3。
 - **小节体量**：单个小节直属块 >20 拆子节；叶子小节 >150 行拆文件。子标题下的块不计入父节——容器节有子节不算超标。
 - 表格只做二维对照、单格 ≤1 句（同十七）；代码块标语言；站内文件用相对链接；加粗不充当标题。机检：`repo-prose-structure` / `repo-command-boundary-matrix`（ERROR）、`repo-prose-layout`（WARN）；消费项目 `docs-prose-structure` / `docs-prose-layout`（CLI ≥ 7.1.0）；完整判例见 pitfalls 二十。
+- **md 排版四律**：正文句中破折号焊接分句 = 0（拆句/拆 bullet/换冒号句号；标题分隔符除外）；粗体 ≤10 处/百正文行；可执行命令/代码判例进代码块，不塞行内反引号；列表项 ≤90 字、表格单格只装短语。基线为官方语料实测，完整判据见 `skills:skill-design` 四·md 排版四律与 `skills:skill-judge` D8。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -133,6 +135,8 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 同一事实在同一加载域只留一份：AGENTS（地图/事实）、rules（约束）、pitfalls（判例）、docs（why/长尾）、skill 与 README（消费面）。完整判据见 `ainmm:ainmm-norms` 的 `references/context-layering.md`。
 
 - **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
+- **文件内不重复自述（P0）**：正文已给判据的 skill，不再用「常见合理化表 / 红旗 / 验证清单 / 最终规则」换词重述同一规则——同一规则全文只写一份，收束语并进最相关的验证节。重复不提升遵守度，只稀释注意力；删副本前先把副本独有的阈值/落点并入正文。判例见 pitfalls 二十五·反例六。
+- **checklist 仅两种合法形态（豁免）**：①**产物验证**——正文无内联验证时机、条目全为可独立观测的产物状态断言（官方 plugin-dev 仅有的两处均此形态）；②**纪律收尾闸门**——skill 的失败模式是「压力大时合理化跳步」，条目挑最易被跳的环节（过程断言）且配「逐项建 todo 执行」机制句。两形态都不占的清单是换向复述，删。判据三问与四语料实测见 [skill-checklist-forms](../../docs/topics/skill-checklist-forms.md)。
 - **每会话层只放判定（P0）**：判例、why、长尾下沉 pitfalls / docs / ADR；常驻层只留红线与地图。
 - **跨域副本声明投影（P0）**：消费项目看不到本仓文件，插件 README / SKILL 只复制最小集，首行写 `投影：canonical=<相对路径>`，只改正典。
 - **其余（P1）**：条件加载按场景用 `paths`（提交/凭据/发版/安全常驻）；执行 skill 只写 canonical 条件句（不复述 rules 条目、不描述加载过程、不写路径噪音）；memory 不单独建 rule（本地不入库，AGENTS 三行说清分流向）；正文不写变更史日期（日期归 git，ADR/debt 文件名 ID、外部出处、格式示例例外）。

@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""SKILL.md 排版四律机检（md prose style check）。
+
+判据出处（规范真相源，本脚本只做机械复验）：
+  .claude/rules/known-bad-patterns.md 二十「md 排版四律」
+  skills 插件 skill-judge D8 / skill-design 四（完整判据与官方语料基线）
+
+四律口径：
+  1. 正文句中破折号焊接 = 0（ERROR）——拆句/拆 bullet/换冒号句号；标题分隔符、代码块内容除外
+  2. 粗体 ≤10 处/百正文行（ERROR）——过饱和即无强调（官方基线：superpowers 9、cip-design 1）
+  3. 列表项 ≤90 字（ERROR）——超长拆子项；一行一事
+  4. 表格单格只装短语（WARN）——单格 >40 字视为塞句子
+  另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
+
+用法：python3 scripts/prose-style-check.py [SKILL.md ...]
+  不传参数：扫全部自研插件的 skills/**/SKILL.md（收录插件整目录不检）。
+  传文件参数：只查指定文件。
+退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。存量 skill 按反模式十九口径
+「新写/大改顺手收」，不要求一次清零。
+"""
+
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLUGINS_DIR = os.path.join(ROOT, "plugins")
+
+DASH = "——"
+BOLD_RE = re.compile(r"\*\*[^*\n]+\*\*")
+LI_RE = re.compile(r"\s*[-*]\s")
+TABLE_SEP_RE = re.compile(r"^\s*\|[\s:|-]+\|\s*$")
+
+# 四律阈值（与 skill-judge D8 / skill-design 四保持同值；改动须同步三处）
+BOLD_PER_100 = 10
+LI_MAX_CHARS = 90
+CELL_MAX_CHARS = 40
+
+
+def parse_sections(text: str) -> dict:
+    """把 md 文本拆成正文/标题/代码块行，返回四律统计所需指标。
+
+    只统计实际占上下文的行：代码块内行排除，空行排除；标题行单独存放
+    （破折号豁免，但粗体计数包含标题——与 D8 可实现口径一致）。
+    """
+    body = []
+    titles = []
+    in_fence = False
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not s:
+            continue
+        if s.startswith("#"):
+            titles.append(line)
+        else:
+            body.append(line)
+    code_blocks = text.count("\n```") + (1 if text.startswith("```") else 0)
+    code_blocks = code_blocks // 2
+    bold = len(BOLD_RE.findall("\n".join(body + titles)))
+    return {
+        "body_lines": body,
+        "body_count": len(body),
+        "dash": sum(line.count(DASH) for line in body),
+        "bold": bold,
+        "code_blocks": code_blocks,
+    }
+
+
+def check_file(path: str) -> tuple[list[str], list[str]]:
+    """检查单个 md 文件，返回 (errors, warnings)——ERROR 决定退出码，WARN 只报。"""
+    rel = os.path.relpath(path, ROOT)
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        text = f.read()
+    m = parse_sections(text)
+    errors = []
+    warnings = []
+
+    if m["dash"]:
+        errors.append(f"破折号焊接 {m['dash']} 处（标题分隔符除外，正文应为 0）")
+    n = m["body_count"]
+    if n and m["bold"] / (n / 100) > BOLD_PER_100:
+        errors.append(f"粗体 {m['bold']} 处 / {n} 正文行（>{BOLD_PER_100}/百行，过饱和）")
+    for i, line in enumerate(m["body_lines"], 1):
+        if LI_RE.match(line) and len(line) > LI_MAX_CHARS:
+            errors.append(f"列表项 {len(line)} 字（>{LI_MAX_CHARS}）：{line[:60]}…")
+        if line.strip().startswith("|") and not TABLE_SEP_RE.match(line):
+            for cell in line.strip().strip("|").split("|"):
+                if len(cell.strip()) > CELL_MAX_CHARS:
+                    warnings.append(f"表格单格 {len(cell.strip())} 字：{cell.strip()[:30]}…")
+                    break
+    info = f"正文 {n} 行 · 代码块 {m['code_blocks']} · 粗体 {m['bold']}"
+    if errors or warnings:
+        print(f"{'❌' if errors else '⚠️'} {rel}（{info}）")
+        for e in errors:
+            print(f"    ERROR {e}")
+        for w in warnings:
+            print(f"    WARN  {w}")
+    else:
+        print(f"✅ {rel}（{info}）")
+    return errors, warnings
+
+
+def default_targets() -> list[str]:
+    """收集全部自研插件的 SKILL.md——收录插件（有 upstream.json）整目录不检。"""
+    targets = []
+    for d in sorted(os.listdir(PLUGINS_DIR)):
+        if os.path.isfile(os.path.join(PLUGINS_DIR, d, "upstream.json")):
+            continue
+        targets.extend(sorted(glob.glob(os.path.join(PLUGINS_DIR, d, "skills", "**", "SKILL.md"), recursive=True)))
+    return targets
+
+
+def main() -> int:
+    """跑四律检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    args = sys.argv[1:]
+    files = [a for a in args if not a.startswith("-")]
+    targets = files if files else default_targets()
+    if not targets:
+        print("未找到待检 SKILL.md")
+        return 1
+    total_err = 0
+    total_warn = 0
+    for t in targets:
+        errs, warns = check_file(t)
+        total_err += len(errs)
+        total_warn += len(warns)
+    if total_err:
+        summary = f"{len(targets)} 个文件，{total_err} 处 ERROR / {total_warn} 处 WARN"
+        print(f"\n❌ {summary}（四律判据见 known-bad-patterns 二十）")
+        return 1
+    print(f"\n✅ {len(targets)} 个 SKILL.md 排版四律全部达标（{total_warn} 处 WARN）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

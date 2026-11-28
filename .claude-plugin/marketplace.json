@@ -150,7 +150,7 @@
       "name": "tdd",
       "source": "./plugins/tdd",
       "description": "TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关",
-      "version": "1.3.5"
+      "version": "1.3.6"
     },
     {
       "name": "refactor",
@@ -344,7 +344,7 @@
       "name": "skills",
       "source": "./plugins/skills",
       "description": "Agent Skill 设计与评测双 skill：设计方法论（两层规范/三层渐进加载/description 触发词+边界/TDD 式构建/评测驱动/五设计模式）+ 静态质量评审（触发元数据硬门+8 维加权锚点评分，deep 多视角与 compare 对比可选）。管 skill 怎么设计与评；运行时效果归 plugin eval 两臂消融，跑批执行归官方 skill-creator",
-      "version": "1.3.2"
+      "version": "1.3.3"
     },
     {
       "name": "project",

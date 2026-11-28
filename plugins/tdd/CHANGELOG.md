@@ -2,6 +2,11 @@
 
 `tdd` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.3.6 - 2026-11-28
+
+### 变更
+- skill 必读内容收编正文，排版四律达标，新增 prose-style-check 机检
+
 ## 1.3.5 - 2026-11-28
 
 ### 修复
