@@ -12,7 +12,7 @@
 
 import type { EngineInterface, On, Timer } from 'claude-code'
 
-import { discoverDeliveries, readDelivery, type DeliverySnapshot, type HostFs, type SnapshotCache } from './snapshot'
+import { discoverDeliveries, listDeliveryRows, readDelivery, type DeliveryRow, type DeliverySnapshot, type HostFs, type SnapshotCache } from './snapshot'
 import { emptyPaneView, paneView, statusLineOf, type Kit } from './view'
 import { entryOf, newTimeline, noteEntry, noteSpawn, noteTurn, usageOf, type Timeline } from './timeline'
 
@@ -84,6 +84,7 @@ type State = {
   picked: string | null
   cache: SnapshotCache
   snapshot: DeliverySnapshot | null
+  overview: { rows: DeliveryRow[]; more: number }
   timeline: Timeline
   pane: { isOpen: boolean; isClosedByPerson: boolean; columns: number }
   timers: Map<string, Timer>
@@ -99,6 +100,7 @@ const newState = (): State => ({
   picked: null,
   cache: new Map(),
   snapshot: null,
+  overview: { rows: [], more: 0 },
   timeline: newTimeline(),
   pane: { isOpen: false, isClosedByPerson: false, columns: 48 },
   timers: new Map(),
@@ -137,6 +139,7 @@ async function refresh(host: Host): Promise<void> {
     if (state.picked !== null && !ids.includes(state.picked)) state.picked = null
     const id = state.picked ?? ids.at(-1) ?? null // 时间戳字典序=时间序，最新在后
     state.snapshot = id !== null ? await readDelivery(host.fs, state.cache, id) : null
+    state.overview = await listDeliveryRows(host.fs, state.cache, ids)
   } catch {
     state.snapshot = null // 读盘失败按缺数据处理，不阻塞不报错
   } finally {
@@ -185,6 +188,11 @@ async function closePane(host: Host): Promise<void> {
 const actionsOf = (host: Host) => ({
   close: () => {
     void closePane(host).catch(() => undefined)
+  },
+  pick: (id: string) => {
+    if (!state.ids.includes(id)) return
+    state.picked = id
+    void refresh(host).catch(() => undefined)
   },
   cycle: () => {
     if (state.ids.length < 2) return
@@ -247,11 +255,16 @@ export function register(on: On) {
     return next(e)
   })
 
-  on('command.run', { command: 'agile-panel' }, async () => {
+  on('command.run', { command: 'agile-panel' }, async ($, e) => {
     const host = state.host
     if (host === null) return {}
     try {
+      const arg = typeof (e as { args?: unknown }).args === 'string' ? (e as { args: string }).args.trim() : ''
       await refresh(host)
+      if (arg !== '' && state.ids.includes(arg)) {
+        state.picked = arg
+        await refresh(host)
+      }
       if (state.snapshot === null && state.ids.length === 0 && state.timeline.entry === null) {
         return { text: '没有交付卡（.claude/delivery/ 为空）。从 /agile-dev:director <需求> 开始。' }
       }
@@ -290,7 +303,7 @@ export function register(on: On) {
     if (state.snapshot === null && state.timeline.entry === null && state.timeline.agents.size === 0) {
       return emptyPaneView(kit)
     }
-    return paneView(kit, state.snapshot, state.timeline, { columns: state.pane.columns, ids: state.ids, nowMs: Date.now() }, actionsOf(host))
+    return paneView(kit, state.snapshot, state.timeline, { columns: state.pane.columns, ids: state.ids, nowMs: Date.now(), overview: state.overview }, actionsOf(host))
   }).catch(async (_$, _e, next) => next(_e))
 
   // 带状区：状态摘要 + [面板] 按钮。谁渲染谁清——band 画了就清纯文本状态行，防同一信息双行。

@@ -5,7 +5,7 @@
 
 import type { Elements, RenderElement } from 'claude-code'
 
-import { STATUS_WORDS, unitVerdictOf, type DeliverySnapshot, type GateVerdict } from './snapshot'
+import { STATUS_WORDS, unitVerdictOf, type DeliveryRow, type DeliverySnapshot, type GateVerdict } from './snapshot'
 import { activeCountOf, recentDoneOf, shortTok, tokensOf, type Timeline } from './timeline'
 
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
@@ -14,6 +14,8 @@ export type PaneActions = {
   close: () => void
   cycle: () => void
   next: () => void
+  /** 从总览区选中一张交付卡 */
+  pick: (id: string) => void
 }
 
 const clip = (text: string, width: number): string =>
@@ -83,7 +85,7 @@ export function paneView(
   kit: Kit,
   delivery: DeliverySnapshot | null,
   timeline: Timeline,
-  ctx: { columns: number; ids: string[]; nowMs: number },
+  ctx: { columns: number; ids: string[]; nowMs: number; overview: { rows: DeliveryRow[]; more: number } },
   actions: PaneActions,
 ): RenderElement {
   const { Box, Text, Button } = kit
@@ -124,6 +126,26 @@ export function paneView(
       }),
     )
 
+    // 全部交付总览（>1 张卡时出现；一行一次交付，点击跳卡）
+    if (ctx.overview.rows.length > 1) {
+      rows.push(Text({ children: [clip(`全部交付 ${ctx.overview.rows.length} 张${ctx.overview.more > 0 ? `（更早 ${ctx.overview.more} 张未列）` : ''}`, width)], bold: true }))
+      for (const row of [...ctx.overview.rows].reverse()) {
+        const current = row.id === delivery.id
+        const mark = current ? '▸' : '○'
+        const unitPart = row.total > 0 ? ` · ${row.done}/${row.total}` : ''
+        rows.push(
+          Button({
+            key: `pick-${row.id}`,
+            label: clip(`${mark} ${row.title} · ${row.statusWord}${unitPart}`, width),
+            plain: true,
+            dimColor: !current,
+            onPress: () => actions.pick(row.id),
+          }),
+        )
+      }
+      rows.push(Text({ children: [' '], dimColor: true }))
+    }
+
     // 阶段轨道（产物在即算数）
     rows.push(
       Box({
@@ -159,13 +181,14 @@ export function paneView(
       const open = delivery.tasks.filter(row => row.status !== 'done')
       for (const row of open.slice(0, 4)) {
         const state = row.status !== '' ? row.status : '未开工'
+        const rounds = /^\d+$/.test(row.rounds) && Number(row.rounds) > 0 ? ` · 返${row.rounds}轮` : ''
         rows.push(
           Box({
             flexDirection: 'row',
             columnGap: 1,
             children: [
               Text({ children: [`○ ${row.unit}`], bold: true }),
-              Text({ children: [clip(`${row.name} · ${state}`, Math.max(10, width - 12))], dimColor: true }),
+              Text({ children: [clip(`${row.name} · ${state}${rounds}`, Math.max(10, width - 12))], dimColor: true }),
             ],
           }),
         )

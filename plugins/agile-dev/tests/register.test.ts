@@ -1,7 +1,7 @@
 import { describe, expect, mock, test, tier } from 'claude-code/testing'
 
 import { entryOf, newTimeline, noteEntry, noteSpawn, noteTurn, shortTok, tokensOf, usageOf } from '../hooks/timeline'
-import { discoverDeliveries, parseIntents, parseSummaryVerdicts, parseTasks, readDelivery, verdictWordOf, type HostFs, type SnapshotCache } from '../hooks/snapshot'
+import { discoverDeliveries, listDeliveryRows, parseIntents, parseSummaryVerdicts, parseTasks, readDelivery, verdictWordOf, type HostFs, type SnapshotCache } from '../hooks/snapshot'
 import { statusLineOf } from '../hooks/view'
 import { CWD, textOf, worldOf } from './fixtures/world'
 
@@ -137,9 +137,11 @@ describe('解析（读盘口径与 delivery-workspace 同形）', () => {
   test('TASKS 表：列按表头关键字定位（列序漂移不炸），状态小写', () => {
     const rows = parseTasks(TASKS_MID)
     expect(rows?.length).toBe(3)
-    expect(rows?.[0]).toEqual({ unit: 'u01', name: '导出服务', status: 'done', commit: 'aa11bb22cc', gates: 'PASS / PASS / PASS' })
+    expect(rows?.[0]).toEqual({ unit: 'u01', name: '导出服务', status: 'done', commit: 'aa11bb22cc', gates: 'PASS / PASS / PASS', rounds: '0' })
     expect(rows?.[2]?.status).toBe('blocked')
     expect(rows?.[2]?.gates).toContain('FAIL')
+    expect(rows?.[2]?.rounds).toBe('2')
+    expect(rows?.[0]?.rounds).toBe('0')
     // 列序漂移：状态列在别处也能定位
     const drifted = '| 名称 | 门控 | 单元 | 提交 sha | 状态 |\n|---|---|---|---|---|\n| 导出 | PASS | u09 | sha1 | done |'
     const dr = parseTasks(drifted)
@@ -377,6 +379,37 @@ describe('装配（命令 / 面板 / 带状区 / 注入 / 时间线 / 刷新）'
     const out = await $.command.run(command('agile-panel'))
     expect(out.text).toBe('交付指挥台已隐藏')
     expect(world.closed).toEqual(['agile-panel'])
+  })
+
+  test('总览：多卡时面板列出全部交付（标题·状态·单元进度），当前卡 ▸', async ($, on) => {
+    const files = { ...midDelivery(), '.claude/delivery/20261129090000-hotfix/INTENT.md': '---\ntitle: 紧急修复\nstatus: done\n---\n' }
+    const world = worldOf(on, files)
+    mock.clock(on)
+    await $.session.start(SESSION)
+    await $.command.run(command('agile-panel'))
+    const text = textOf(await $.ui.render(PANE))
+    expect(text).toContain('全部交付 2 张')
+    expect(text).toContain('▸ 紧急修复 · 已完成')
+    expect(text).toContain('订单导出功能 · 进行中 · 1/3')
+
+    // 点总览行跳卡
+    const ui = await $.ui.mount({ ...PANE })
+    await ui.press({ key: 'pick-20261128120000-order-export' })
+    await flush()
+    await ui.unmount()
+    expect(textOf(await $.ui.render(PANE))).toContain('✓ 意图')
+  })
+
+  test('/agile-panel <交付id> 直达该卡', async ($, on) => {
+    const files = { ...midDelivery(), '.claude/delivery/20261129090000-hotfix/INTENT.md': '---\ntitle: 紧急修复\nstatus: active\n---\n' }
+    const world = worldOf(on, files)
+    mock.clock(on)
+    await $.session.start(SESSION)
+    await $.command.run(command('agile-panel', '20261128120000-order-export'))
+    const text = textOf(await $.ui.render(PANE))
+    expect(text).toContain('交付 订单导出功能')
+    expect(text).toContain('▸ 订单导出功能')
+    expect(text).toContain('○ 紧急修复') // 总览区仍列全部
   })
 
   test('多交付：初始取最新（时间序），[切换] 按钮换到上一个', async ($, on) => {

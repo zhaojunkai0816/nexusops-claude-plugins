@@ -119,6 +119,8 @@ export type UnitRow = {
   commit: string
   /** 门控列原文（spec·quality·test 三段），PASS / FAIL(原因) / SKIP(原因) */
   gates: string
+  /** 返工轮次（>0 时面板显示） */
+  rounds: string
 }
 
 /** 门控列三态里的 verdict 词（白名单原样） */
@@ -130,7 +132,7 @@ export type GateVerdict = 'PASS' | 'CONDITIONAL_PASS' | 'FAIL' | 'block' | 'SKIP
  */
 export function parseTasks(text: string | null): UnitRow[] | null {
   if (text === null) return null
-  let cols: { unit: number; name: number; status: number; commit: number; gates: number } | null = null
+  let cols: { unit: number; name: number; status: number; commit: number; gates: number; rounds: number } | null = null
   const rows: UnitRow[] = []
   for (const raw of linesOf(text)) {
     const line = raw.trim()
@@ -145,7 +147,7 @@ export function parseTasks(text: string | null): UnitRow[] | null {
       const unit = at('单元')
       const status = at('状态')
       if (unit < 0 || status < 0) continue
-      cols = { unit, name: at('名称'), status, commit: at('提交'), gates: at('门控') }
+      cols = { unit, name: at('名称'), status, commit: at('提交'), gates: at('门控'), rounds: at('轮次') }
       continue
     }
     if (/^[:\s—-]*$/.test(cells[0] ?? '')) continue
@@ -158,6 +160,7 @@ export function parseTasks(text: string | null): UnitRow[] | null {
       status: at(cols.status).toLowerCase(),
       commit: at(cols.commit),
       gates: at(cols.gates),
+      rounds: cols.rounds >= 0 ? at(cols.rounds) : '',
     })
   }
   return rows.length > 0 ? rows : null
@@ -202,6 +205,31 @@ export type DeliverySnapshot = {
   verdicts: GateLine[]
   /** 下一步精确命令；null = 已完成（面板只陈述状态不代答） */
   next: { text: string; reason: string } | null
+}
+
+/** 总览行：一交付一行（面板「全部交付」区数据源） */
+export type DeliveryRow = { id: string; title: string; statusWord: string; done: number; total: number }
+
+/** 全部交付的总览（每卡读 INTENT + TASKS，mtime 缓存；上限 30 张，更早的以 more 表示） */
+export async function listDeliveryRows(fs: HostFs, cache: SnapshotCache, ids: readonly string[]): Promise<{ rows: DeliveryRow[]; more: number }> {
+  const CAP = 30
+  const recent = [...ids].slice(-CAP) // 时间戳字典序=时间序，取最近的
+  const rows: DeliveryRow[] = []
+  for (const id of recent) {
+    const base = `${DELIVERY_DIR}/${id}`
+    const [intentText, tasksText] = await Promise.all([cachedTextOf(fs, cache, `${base}/INTENT.md`), cachedTextOf(fs, cache, `${base}/TASKS.md`)])
+    const intent = parseIntents(intentText)
+    const tasks = parseTasks(tasksText) ?? []
+    const done = tasks.filter(row => row.status === 'done').length
+    rows.push({
+      id,
+      title: intent.title ?? id,
+      statusWord: intent.status !== null ? (STATUS_WORDS[intent.status] ?? intent.status) : '状态未记',
+      done,
+      total: tasks.length,
+    })
+  }
+  return { rows, more: Math.max(0, ids.length - recent.length) }
 }
 
 /** 列出 .claude/delivery/ 下的交付 id（目录，时间戳字典序=时间序）；目录不存在 → 空数组 */
