@@ -45,4 +45,9 @@ fi
 (cd "$root" && "${ruff_cmd[@]}" check . && "${ruff_cmd[@]}" format --check .) || exit 1
 
 # 4) md-format：md 语法层门禁（markdown 插件引擎，--check 只查不改；第三方快照与收录插件自动隔离）
-(cd "$root" && node plugins/markdown/scripts/md-format.mjs --check plugins docs AGENTS.md MEMORY.md README.md --exclude docs/references) || exit 1
+# gitignore 的根文件（MEMORY.md）在 worktree 里不存在——只检查在场的路径
+md_targets="plugins docs README.md"
+[ -f AGENTS.md ] && md_targets="$md_targets AGENTS.md"
+[ -f MEMORY.md ] && md_targets="$md_targets MEMORY.md"
+# shellcheck disable=SC2086
+(cd "$root" && node plugins/markdown/scripts/md-format.mjs --check $md_targets --exclude docs/references) || exit 1
