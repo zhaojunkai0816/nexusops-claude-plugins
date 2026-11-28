@@ -140,6 +140,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **根 README 职责对账**：根 `docs/README.md` 只写定位/使用方式、目录索引（生成）、知识地图、跨目录全局约定；发现逐文件清单、单目录写作规范、状态跟踪 → 下沉到目录 README 或详情文件。
 - **目录 README 两段式对账**：每个有文件的目录都应有 README；**§1 是手册不是一句话**——核对定位、放什么/不放什么、命名、文头、新增/清理是否写实，缺项按目录实情补全（骨架见 context-template「目录 README 骨架」）。
   - §2 `## 索引` 段（到下一个二级标题之间）由 `nexusops-rules docs index` 重生成（CLI ≥ 5.3.0 可配 `index.root_mode: directories`，根索引只列目录、文件清单归各目录 README）；无生成段的手维护索引用 `docs check` 的 `docs-debt-index`（B）/ `docs-index-completeness`（W）对账。
+
 ### 1.5.1 文档落点与知识结构对账
 
 - **`.gitkeep` 占位对账**（机械项，自动修）：`docs/`、`requirements/`、`.autotest-loop/` 下目录**当前实际有 git 可见文件**（工作区存在的已跟踪文件，或未忽略的未跟踪文件）时，残留的 `.gitkeep` 占位删除；**空目录、只剩空子目录、只剩被 ignore 文件（如 coverage.db）、索引里有但工作区已删的文件，一律保留占位**（删了目录会从 git 消失）。ainmm 插件 hook 在 SessionStart/Stop 已自动兜底，此处对存量一次性清账。
@@ -159,6 +160,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - **派生镜像瘦身**：`docs/services/` 与存量 `docs/data-model/` 里出现字段表 / 端点清单 / 错误码对照 / 列字典 → 提议瘦身（用户确认）：保留行为语义、对外承诺、数据架构决策，删除可推导清单；清单直接读代码 / DDL / OpenAPI，**不生成替代文档**。存量 `docs/data-model/`：数据架构设计并入 `architecture/<子系统>/`，字段字典 / DDL 读模型代码 / 迁移脚本，清空后删目录。
   - **`services/` 承诺与清单分离**：出现模块/类落点清单或新旧仓映射 → 模块边界迁 `docs/architecture/` 或 `.claude/rules/`，新旧映射迁重构工作空间/ADR；端点/字段/错误码表直接删读 OpenAPI；目录只保留行为语义与对外承诺。
   - **旧版落点索引迁移（旧版 initialize 产物）**：`docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 提议迁移（核对 AGENTS.md 目录段补丁在位、缺行按 `knowledge:knowledge-layout` 补，然后删除旧文件——落点约定真相源唯一化为 AGENTS.md 目录段），用户确认后迁移。
+
 ### 1.5.2 子项目 README 对账
 
 - **子项目 README 对账**：`web/README.md` / `autotest/README.md` 等子项目 README 的「开发规范 / 详见」段——指向已退役载体（如 `CLAUDE.md`）、旧 skill 名、旧组件库名 → 列清单改现行载体；相对链接按子包根解析，指向不存在的文件即断链。

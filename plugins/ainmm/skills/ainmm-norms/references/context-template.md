@@ -257,7 +257,9 @@ nexusops:
 ## 10. 一键体检
 
 ```bash
+
 # 按上面已列项逐项检查；缺失会打印安装提示
+
 for c in git curl bash <...>; do
   command -v "$c" >/dev/null 2>&1 && echo "✓ $c" || echo "✗ $c 缺失"
 done

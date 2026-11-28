@@ -71,6 +71,7 @@ paths:
 - 序列化框架拿不到 public 构造 → 反序列化失败。
 
 **正解**：`@Builder` 必配 `@AllArgsConstructor` + `@NoArgsConstructor`（顺序：NoArgsConstructor 在前）：
+
 ```java
 @Builder
 @Getter @Setter
@@ -90,6 +91,7 @@ public class TagCreateRequest {
 - `@Data` 还给 setter，破坏 JPA 实体不可变约束。
 
 **正解**：Hibernate `@Entity` **不用 `@Data`**。只用 `@Getter`（+ 必要字段 `@Setter`），`equals`/`hashCode` 按**业务主键**手写或按 id（注意 id 未生成时 null 的处理）：
+
 ```java
 @Entity
 @Getter

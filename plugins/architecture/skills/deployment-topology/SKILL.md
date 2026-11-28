@@ -29,7 +29,6 @@ user-invocable: false
 - 云资源（计算/存储/队列/缓存/数据库/对象存储）与地域。
 - 运行时依赖与运维边界（监控、日志、告警、备份）。
 
-
 ## 证据来源
 
 - IaC：Terraform / Pulumi / CloudFormation / Helm / K8s manifests。

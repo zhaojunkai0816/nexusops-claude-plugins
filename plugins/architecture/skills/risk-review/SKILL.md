@@ -30,7 +30,6 @@ user-invocable: false
 - 整改优先级与建议。
 - 架构健康度检查（非产物一致性——那归 `architecture-health`）。
 
-
 ## 评审维度
 
 | 维度 | 看什么 | 证据 |

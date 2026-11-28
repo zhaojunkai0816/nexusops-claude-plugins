@@ -29,15 +29,19 @@ if (!BCrypt.checkpw(password, storedHash)) { /* 记失败计数 + 401 */ }
 ### 常见坑（判例）
 
 <Good>
+
 ```
 网关统一验签（算法显式白名单）→ 转发用户上下文（user-id header 内部可信）→ 服务端按资源做权限校验
 ```
+
 </Good>
 
 <Bad>
+
 ```
 客户端只存 localStorage（XSS 即失窃）· token 永不过期 · 退出登录不失效（无撤销机制）· 权限只靠前端藏按钮，接口裸奔
 ```
+
 </Bad>
 
 > 前端存 token：localStorage 有 XSS 风险，HttpOnly cookie 有 CSRF 风险——**选 cookie + HttpOnly + SameSite + CSRF 防御**是多数 Web 应用的更优解；API/移动端用 Bearer header + 短寿命。

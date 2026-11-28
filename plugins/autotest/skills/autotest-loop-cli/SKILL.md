@@ -8,12 +8,12 @@ user-invocable: false
 
 ## Scope
 
-**In**：覆盖率文件**双源自动识别** → report / store / analyze / suggest / diff / trend + **驾驶舱看板**（`report serve`，只读 127.0.0.1:7319）+ **项目维度**（`--project`，缺省 git 仓名推导）：  
-- JaCoCo `.exec` + `classfiles`（Java：单元/运行时/jar/Docker 采集，采集法 → jacoco:jacoco；store 默认排除实体类词表 [dto, vo, entity, po]，`--no-default-exclude` 关闭）  
-- istanbul JSON（前端：vitest / E2E / live 快照，配 `--source-root`；采集件 nexusops-fe-coverage-agent；默认排除不适用）  
-- **项目归属**：`--project`（缺省 git 仓名推导）——**先归属后使用**，首轮 store 即注册；勿落 unassigned（与项目域互不可 diff）  
-**Out（采集）**：Maven / javaagent / Docker 如何挂探针 → **jacoco:jacoco**。  
-**Out（方法论）**：排队补测与验收 → **autotest:autotest-loop**。  
+**In**：覆盖率文件**双源自动识别** → report / store / analyze / suggest / diff / trend + **驾驶舱看板**（`report serve`，只读 127.0.0.1:7319）+ **项目维度**（`--project`，缺省 git 仓名推导）：
+- JaCoCo `.exec` + `classfiles`（Java：单元/运行时/jar/Docker 采集，采集法 → jacoco:jacoco；store 默认排除实体类词表 [dto, vo, entity, po]，`--no-default-exclude` 关闭）
+- istanbul JSON（前端：vitest / E2E / live 快照，配 `--source-root`；采集件 nexusops-fe-coverage-agent；默认排除不适用）
+- **项目归属**：`--project`（缺省 git 仓名推导）——**先归属后使用**，首轮 store 即注册；勿落 unassigned（与项目域互不可 diff）
+**Out（采集）**：Maven / javaagent / Docker 如何挂探针 → **jacoco:jacoco**。
+**Out（方法论）**：排队补测与验收 → **autotest:autotest-loop**。
 **Out**：任何具体业务仓、平台 Job、推送凭证规程——不在本 skill。
 
 ## 执行 CLI（裸命令优先）
@@ -46,17 +46,17 @@ nexusops-autotest-loop-cli report <exec> --classfiles <dir> --format json
 
 ## 本地反馈五步
 
-1. `report` / `analyze --top 10`  
-2. `suggest`（**不生成代码**——只是结构化推断，fully uncovered 方法给弱建议，务必翻 missed lines 源码定性）  
-3. 据 `linesMissed` + 源码写测  
-4. 再跑 → 新 `.exec`（采集见 **jacoco:jacoco**）  
-5. `store` + `diff` 看类级 DELTA  
+1. `report` / `analyze --top 10`
+2. `suggest`（**不生成代码**——只是结构化推断，fully uncovered 方法给弱建议，务必翻 missed lines 源码定性）
+3. 据 `linesMissed` + 源码写测
+4. 再跑 → 新 `.exec`（采集见 **jacoco:jacoco**）
+5. `store` + `diff` 看类级 DELTA
 
 ## Rules
 
-- 默认排除 mismatch；同源重测修复，勿据此乱补测  
-- `diff A B` = A→B；正 DELTA = B 更高  
-- 可选：`sqlite3 .autotest-loop/coverage.db`  
+- 默认排除 mismatch；同源重测修复，勿据此乱补测
+- `diff A B` = A→B；正 DELTA = B 更高
+- 可选：`sqlite3 .autotest-loop/coverage.db`
 - HTML / ratchet / agent 挂载 → **jacoco:jacoco**
 
 ## 双源输入（2.0.0，自动识别）
@@ -117,5 +117,5 @@ MCP 形态由 npm 全局包附带提供（`npm i -g nexusops-autotest-loop-cli` 
 
 ## See also
 
-- 采集四档：**jacoco:jacoco**  
+- 采集四档：**jacoco:jacoco**
 - 补测闭环：**autotest:autotest-loop**

@@ -41,6 +41,7 @@
 ## 四、手法应用判例
 
 <Good>
+
 ```java
 // 触发器：方法 38 行 + 圈复杂度 12 → Extract Method
 public ProcessResult processOrder(Order order) {
@@ -54,13 +55,16 @@ public ProcessResult processOrder(Order order) {
     return ProcessResult.ok(order.id(), total);
 }
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // 命中触发器但「重构」成了重写：换了流程、改了返回结构、加了重试
 // ——测试全红，行为变了，这不是重构，是新功能（该走 RED 起步）
 ```
+
 </Bad>
 
 ## 五、超出小步走：大范围改动的三个安全模式

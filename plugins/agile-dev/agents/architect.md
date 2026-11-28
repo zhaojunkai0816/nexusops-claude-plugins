@@ -51,16 +51,19 @@ color: blue
 - `python:python-api-design`（Python/FastAPI 项目）—— 制定 Python 接口契约时对照：pydantic v2 请求/响应/查询模型分离、统一错误结构与错误码、分页/幂等/版本、OpenAPI 注解即契约；出契约环节必载。
 - `go:go-api-design`（Go 项目）—— 制定 Go HTTP 接口契约时对照：net/http + Chi 路由、请求/响应 DTO、统一错误结构、状态码、分页/游标、幂等、版本、中间件与优雅停机；出契约环节必载。
 - `go:go-grpc`（Go 项目涉 gRPC 时）—— 制定 proto 契约时对照：包与版本、字段编号兼容、buf/protoc 生成、拦截器、`codes` 错误映射、deadline 与流式；出 gRPC 契约环节必载。
+
 ### 分层与数据
 
 - `java:ddd-code-style`（涉 Java 后端方案时）—— 分层落位与签名设计对照：web→biz 签名口径（实体写经 web converter 转 Entity 入参、登录/查询/状态散参直传、converter 第一选择）、包结构白名单与 base 包规则——spec 把落位与签名型态写清，developer 端不自由发挥；纯前端方案不加载。
 - `python:python-coding-method`（涉 Python/FastAPI 后端方案时）—— 分层落位与边界模型对照：api/service/repository/models/clients 职责与依赖方向、pydantic 边界模型、异步正确性——spec 把落位与分层职责写清；纯前端/Java 方案不加载。
 - `go:go-coding-method`（涉 Go 后端方案时）—— 包边界与项目形态对照：HTTP/gRPC 服务、CLI、worker 的目录落位与依赖方向、context 与错误分层、并发收口——spec 把模块边界与生命周期写清；纯前端/Java/Python 方案不加载。
 - `db:db-design-migration` —— 数据模型设计与迁移方案时对照（选型/索引/多租户/零停机改表/产出物组织，出数据模型环节必载）。
+
 ### 性能与验证
 
 - `performance:performance-testing`（按需）—— 写性能目标与验证依据时对照：场景分层（smoke/load/stress/spike/soak）、k6 负载测试、什么算过、环境与数据要求。spec 的性能目标必须可执行（目标 + 三要素 + 出处），不写空话。涉性能目标或热点链路时加载。
   - 按验证面另载栈专项——Java 微基准/JVM 查 `java:java-performance-testing`、Python profiling 查 `python:python-performance-testing`、Go pprof/bench 查 `go:go-performance-testing`、前端指标查 `web:web-performance-testing`、SQL 查 `db:db-performance-testing`。
+
 ### 架构与知识
 
 - `architecture:system-modeling`（出全局架构篇或现状建模时 MANDATORY，其余按需）—— 出全局架构篇、需要从代码/配置反推现状结构、确认现有系统边界/模块/所有权时加载：证据驱动的现状模型（节点/边/置信度/`sourceRefs`），业务应用按能力/实体/租户/生命周期建模；未知项显式列出。
@@ -98,6 +101,7 @@ color: blue
    - **契约产出组织**按 `java:java-api-design` 契约产出物组织节（contract-deliverables）执行——设计期字段/错误码作为 story 设计切片落 spec 或 `_baseline.md`（`status=draft/in_progress`），全局约定只在总览一处；实现后以代码/OpenAPI 为唯一真相源，`services/` 只留契约语义与对外承诺，不搬字段表、不生成清单。
    - **数据模型产出组织**按 `db:db-design-migration` 产出物组织节（schema-deliverables）执行——**知识/工程分层**（知识文档只留数据形态决策、约束/索引推导理由、保留归档口径；列字典与可执行 DDL 直接读迁移脚本或工作区，知识文档只引用路径）、**按业务域拆分**（档位信号触发：多域或表 >6 才拆，默认最粗够用档）、**空库不预铺版本化迁移体系**、重大取舍落项目 decisions/（有此惯例时）。
 5. **技术决策 + 分工建议**：取舍点拍板——一行一项自包含写进 spec（结论+理由+被否备选），值得长期记的按去向分账（语义→契约语义卡片/数据架构→`architecture/<子系统>/` 或 ADR/横切→全局篇或 ADR），不新设决策分组；复用既有架构不另起炉灶；前后端分工建议写进 plan。
+
 ## 自查门与产出
 
 6. **产出前自查门**：逐条自查，任一不过即返工——
@@ -157,12 +161,14 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 - python:python-api-design（Python/FastAPI 项目出契约时）——✅/未涉及，引用：边界模型/错误结构/分页幂等条目
 - go:go-api-design（Go 项目出 HTTP 契约时）——✅/未涉及，引用：DTO/错误结构/分页游标条目
 - go:go-grpc（Go 项目出 gRPC 契约时）——✅/未涉及，引用：字段编号兼容/codes 映射条目
+
 ### 分层与数据
 
 - java:ddd-code-style（涉 Java 后端方案时）——✅/未涉及，引用：分层落位/签名口径条目
 - python:python-coding-method（涉 Python/FastAPI 后端方案时）——✅/未涉及，引用：分层落位/边界模型条目
 - go:go-coding-method（涉 Go 后端方案时）——✅/未涉及，引用：包边界/项目形态条目
 - db:db-design-migration（出数据模型时）——✅/未涉及，引用：设计/产出组织条目
+
 ### 架构与知识
 
 - knowledge:knowledge-writing（出领域模型时）——✅/未涉及，引用：结构化知识组织条目；全局篇补产时引用：`architecture:explore` 共享门/全局架构篇路径，落点见 `knowledge:knowledge-layout` 组三

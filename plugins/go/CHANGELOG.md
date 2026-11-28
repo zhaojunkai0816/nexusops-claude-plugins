@@ -5,19 +5,23 @@
 ## 0.1.3 - 2026-11-28
 
 ### 修复
+
 - description 删除否定边界与归属路由，正文边界收敛为执行约束
 
 ## 0.1.2 - 2026-11-27
 
 ### 变更
+
 - feat(ui,agile-dev,autotest,code-quality)!: UI 链角色归位 agile-dev；质量度量拆为 code-quality
 
 ## 0.1.1 - 2026-11-24
 
 ### 变更
+
 - 清理 agent 描述与项目规范指针句
 
 ## 0.1.0 - 2026-11-24
 
 ### 新增
+
 - 新增 Go 服务端/CLI/worker 技能插件与 go-developer 交付角色

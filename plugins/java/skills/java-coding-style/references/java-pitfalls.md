@@ -18,27 +18,32 @@
 ## Spring Boot 3/4 / jakarta：包名与依赖迁移
 
 ### javax → jakarta
+
 - ❌ `import javax.validation.constraints.NotNull;` / `javax.servlet.*`
 - ✅ `import jakarta.validation.constraints.NotNull;`
 - **为什么**：Spring Boot 3 起切到 jakarta 命名空间，`javax.*` 包不存在，编译直接报错（Boot 4 延续）。
 
 ### Boot 4：starter 换名
+
 - ❌ 新项目继续写 `spring-boot-starter-web` / `spring-boot-starter-json` / `spring-boot-starter-aop`
 - ✅ `spring-boot-starter-webmvc` / `spring-boot-starter-jackson` / `spring-boot-starter-aspectj`
 - **为什么**：Boot 4 模块化时统一改名，旧名只是 deprecated 别名；新代码用旧名会把迁移债留给下一次升级。
 
 ### Boot 4：Jackson 3 包名与 API 断层
+
 - ❌ 沿用 `com.fasterxml.jackson.databind.ObjectMapper` 及按 Jackson 2 API 写的序列化器
 - ✅ Boot 4 默认 Jackson 3：核心包在 `tools.jackson.databind.*`（具体类路径以 Jackson 3 javadoc 为准）；注解仍在 `com.fasterxml.jackson.annotation`；Jackson 定制器换代 `Jackson2ObjectMapperBuilderCustomizer` → `JsonMapperBuilderCustomizer`
 - **为什么**：Jackson 3 是跨大版本迁移，`ObjectMapper` 自定义 Bean、多态序列化器、`RedisSerializer` 都要逐个验；混引 Jackson 2 兼容模块会代际错位。
 - 关联：序列化约定见 `java:java-api-design`，文档注解纪律见 `java:java-api-doc`；Redis 序列化器/模板双代对照见 `java:redis-cache`（references/redis-cache-legacy.md）。
 
 ### Boot 4 / Framework 7：HTTP 客户端换代
+
 - ❌ 新代码用 `RestTemplate` / `RestTemplateBuilder` / `RestTemplateCustomizer`，集成测试用 `TestRestTemplate`
 - ✅ 同步调用统一 `RestClient`（注入 `RestClient.Builder`），集成测试用 `RestTestClient`
 - **为什么**：RestTemplate 全家在 Framework 7.1 正式 `@Deprecated`、Boot 4.2 同步废弃配套设施，移除排在 Framework 8.0——新代码用 = 下次大版本的迁移债。
 
 ### Boot 4：MyBatis-Plus 包路径迁移
+
 - ❌ `import com.baomidou.mybatisplus.extension.service.IService;` / `ServiceImpl`
 - ✅ 3.5.17+：`com.baomidou.mybatisplus.spring.service.IService` / `...service.impl.ServiceImpl`
 - **为什么**：boot4 starter 随包路径重构，旧路径无兼容类，编译直接失败；依赖也要换 `mybatis-plus-spring-boot4-starter`（boot3 starter 在 Boot 4 不装配）。
@@ -46,17 +51,20 @@
 ## Spring Boot 3/4 / jakarta：校验与文档
 
 ### 禁类级 @Validated（参数校验用方法参数级 @Valid）
+
 - ❌ Controller 类上标 `@Validated`（想触发 page 的 `@Min` 等方法级校验）
 - ✅ GET 对象绑定：方法参数标 `@Valid`（`page(@Valid XxxQueryRequest req)`），触发 `BindException` → 400 + 10001；POST `@RequestBody`：方法参数标 `@Valid`/`@Validated`，触发 `MethodArgumentNotValidException`
 - **为什么**：类级 `@Validated` 会让该类所有方法的 `@RequestParam`/`@PathVariable` 都走 `ConstraintViolationException`，范围误伤、语义错位（GET 对象绑定的字段级校验应走 `BindException` 带字段错误 map）。
   - 项目惯例：校验一律在**方法参数级**标 `@Valid`（`@RequestBody` 可叠 `@Validated`），项目的全局异常处理器（按项目实际类名，如 `GlobalExceptionHandler`）已处理 `BindException`（GET 绑定）与 `MethodArgumentNotValidException`（POST body），统一返业务错误码 + 字段错误（错误码按项目实际）。
 
 ### junit4 死配置，实际用 JUnit Jupiter
+
 - ❌ `import org.junit.Test;` / `import org.junit.runner.RunWith;`（JUnit 4，受父 pom 里 junit4 版本属性死配置误导，按项目实际）
 - ✅ `import org.junit.jupiter.api.Test;` / `@ExtendWith(MockitoExtension.class)`（JUnit Jupiter，经 `spring-boot-starter-test` 引入）
 - **为什么**：Boot 4.1 的 `spring-boot-starter-test` 默认带 JUnit Jupiter 6（BOM 管 `junit-jupiter.version` 6.0.3）；Boot 3 存量项目带 5.x，两者包名与写法一致。pom 那个 junit4 版本属性是模板残留、无依赖引用。引 junit4 的 `@Test` 默认不被 surefire 执行（需加 vintage-engine 才识别）。单测写法见 `java:junit`（JUnit Jupiter 写法原子 skill）。
 
 ### 禁手写防御性校验，用项目自定义校验注解（若有）
+
 - ❌ Request 字段手写 `@Pattern` 校验手机号/身份证；Controller/Service 里手写 `if (!Arrays.asList(0,1,2).contains(gender))` 校验枚举；散落各处手写密码强度正则
 - ✅ web 层入参用项目自定义校验注解（示例 `@Phone`/`@IdCard`/`@Gender`/`@EnumValue(enumClass = XxxEnum.class)`/`@Password`/`@Url`/`@DateTime`/`@NoSpaces`/`@LongRange`/`@Distinct`，按项目实际注解；邮箱用内置 `@Email`）。详见 `java:java-validation`
 - **为什么**：手写正则易漏边界（身份证漏校验码、手机号漏第二位 3-9）、枚举新增要改多处、散落难维护；项目自定义注解已覆盖边界（`@IdCard` 走 GB 11643 三步校验、`@EnumValue` 反射读 `getCode()` 自适应 Integer/String）。
@@ -64,11 +72,13 @@
   - 注：`@EnumValue` 若只有 `enumClass()` 属性、无 `value()`，**必须显式写 `@EnumValue(enumClass = Xxx.class)`**，简写 `@EnumValue(Xxx.class)` 编译不过（按项目实际注解 API）。
 
 ### springfox 注解混入 Boot 3/4（起不来/文档空白）
+
 - ❌ Controller/模型标 `@Api`/`@ApiOperation`/`@ApiModel`，或引 `springfox-swagger2`/`springfox-boot-starter`
 - ✅ 统一 OpenAPI3 注解 `@Tag`/`@Operation`/`@Schema` + `springdoc-openapi-starter-webmvc-ui`（Boot 4）
 - **为什么**：springfox 是 Boot 2 时代的 swagger 实现，Boot 3/4（jakarta）下停止维护起不来（同 javax→jakarta 断层）；两套注解并存时扫描器只认一套，另一套是死注解。文档注解纪律见 `java:java-api-doc`。
 
 ### 生产忘关文档页（接口清单泄漏）
+
 - ❌ prod profile 没关文档，swagger-ui / `/v3/api-docs` 生产可匿名访问
 - ✅ prod 双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`。文档只在 dev/local 开
 - **为什么**：文档页等价于把全部接口路径/参数结构递给攻击者侦察；只关 UI 会留下可直读的 JSON 契约。配置口径见 `java:java-api-doc`。
@@ -76,11 +86,13 @@
 ## 持久化（MyBatis-Plus）
 
 ### 禁用 saveOrUpdate
+
 - ❌ 一个 `service.saveOrUpdate(entity)` 同时处理新增和更新
 - ✅ create（`save()`/`insert()`）与 update（`updateById()`）在 domain/infra/biz/web **全层拆开**，权限码 `add`/`edit` 精确对应
 - **为什么**：混用导致权限边界模糊、审计不清。标签 upsert 是唯一例外。
 
 ### 清空字段须 lambdaUpdate 显式 set null
+
 - ❌ `entity.setField(null); service.updateById(entity);`（以为清空了字段，实际 NOT_NULL 策略跳过 null，字段原值保留）
 - ✅ `lambdaUpdate().eq(归属字段).isNull(回收站).set(Po::getField, null).update();` 显式 `.set(字段, null)` 绕过 NOT_NULL 策略；DDL `NOT NULL` 列须同步放开 NULL 或置语义值（如 `0`/`ORIGINAL`），否则约束报错
 - **为什么**：MyBatis-Plus 默认 `FieldStrategy.NOT_NULL`，`updateById` 跳过 null 字段 → 字段未被清空；即便不跳过，`NOT NULL` 列写 null 也触发约束。"断开引用清空字段"场景（如软删后清 originId）必踩。参考项目内已有清空字段的 repo impl（按项目实际类名与字段）。
@@ -95,11 +107,13 @@
 ## 设计 / 编码约定
 
 ### 业务枚举必须 code+label
+
 - ❌ `public enum Status { ACTIVE, INACTIVE }` + DB/JSON 存 `name()`
 - ✅ 枚举带 `code` + `label` 双字段，DB/JSON 用 code（如 `"ACTIVE"`），前端展示用 label
 - **为什么**：`name()` 耦合代码标识，重命名即灾难；code 稳定可演进、label 可读。镜像项目内已有的 `code`+`label` 枚举做法（按项目实际类名）。枚举设计详见 [enum-convention.md](enum-convention.md)。
 
 ### 业务代码不做数据清理
+
 - ❌ 应用内 `@Scheduled` 清理过期数据 / purge 逻辑写进 Mapper / Service
 - ✅ 业务代码只管业务；数据保留 / 清理 / purge 策略归 DBA，Mapper 不写清理 SQL
 - **为什么**：清理是运维决策（保留多久、是否归档），混入应用致职责不清、策略难统一调整。
@@ -107,6 +121,7 @@
 ## 注释规范
 
 ### 注释禁单行 / 禁行尾
+
 - ❌ `/** 单行 javadoc */`（含字段级，如 `/** Redis 命名空间 */`）/ `int x = 1; // 初始化`
 - ✅ javadoc 一律多行，**无论类/方法/字段**，`/**` 与 `*/` 各自独占一行：
   ```java
@@ -124,6 +139,7 @@
   - 已是多行的 javadoc（`/**` 单独行、`*/` 单独行）与空 `/** */` 不在单行 javadoc 统计内。
 
 ### 注释复述代码 / 签名（零增量）
+
 - ❌ `catch` 里的 `// 继续尝试下一个格式`（`catch (DateTimeParseException ignored)` 变量名已自明）/ `@param name 名称`、`@param code 编码` / javadoc 首句只是方法名的中文直译（`/** 获取用户列表。 */` 挂在 `getUserList()` 上）/ 类 javadoc 写「对应 user_organization_rel 表」（`@TableName` 已声明）/ 字段 javadoc 只写「主键 ID」「用户 ID」（字段名与 `@TableField` 已表达）
 - ✅ 注释写代码看不出来的信息：空 catch 靠 `ignored` 变量名自明（不写注释），确要写就写兜底契约（「全部格式失败后统一抛格式异常」）；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义；ORM 字段只写来源表（`（iam_user.id）`）、值域（`1=是，0=否`）、约束
 - **为什么**：复述型注释维护时先烂——代码改了注释忘改，比没有更误导。门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 [java-comment-standard.md](java-comment-standard.md) §二）；ORM 注解同文由 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` 机检。
@@ -131,6 +147,7 @@
 ## 序列化约定
 
 ### Snowflake ID 序列化 String
+
 - ❌ Vo 用 `Long id` 直接 Jackson 序列化（输出 JSON number，前端丢精度）
 - ✅ 全局 Long → String 序列化（`@JsonSerialize` 或 Jackson 全局模块）；前端 id 类型用 `string`，URL 参数 / 比较 / key 直接用 string
 - **为什么**：19 位雪花 ID 超 JS `Number.MAX_SAFE_INTEGER`（2^53），前端 `Number` 截断后 id 不匹配。后端 Long 序列化是**已知债**（项目里已有的同款 Long id 字段），新增 id 类字段应一开始就 String 序列化，避免同款债。
@@ -138,11 +155,13 @@
 ## 分层 / 模块依赖
 
 ### 模块依赖单向，禁循环
+
 - ❌ 底层模块（base / foundation）引用上层模块（common / business）的类
 - ✅ 跨层调用迁调用方到上层侧，底层不依赖上层
 - **为什么**：Maven 模块依赖单向（底层是被依赖方），反向引用会循环依赖、编译失败。底层要保持无业务语义。DDD 分层详见 `java:ddd-code-style`。
 
 ### DDD 四层 pom 照抄调用链（domain→infra 成环，P0）
+
 - ❌ 多模块项目把 pom 依赖照调用链写成 `web→biz→domain→infra`（domain 模块依赖 infra 模块、infra 零依赖）
 - ✅ 编译依赖：web→biz→domain、**infra→domain**（infra 实现 domain 的 Repository 接口必须依赖它）；web（启动模块）依赖 biz+domain+infra 组装；domain 零兄弟依赖
 - **为什么**：「domain 调 infra」是运行时经接口的调用方向，不是编译依赖方向——RepositoryImpl 在 infra `implements` domain 的接口，infra 看不见 domain 就编译不过，补依赖又与 domain→infra 成环。两个方向的完整正误对照见 `java:ddd-code-style` 的 references/module-dependency.md。
@@ -150,11 +169,13 @@
 ## Spring / WebFlux / 网关
 
 ### 网关 WebFlux 必须排除 tomcat-embed-core
+
 - ❌ 网关只设 `spring.main.web-application-type=reactive`
 - ✅ pom 排除 `tomcat-embed-core` + 设 `web-application-type=reactive`
 - **为什么**：不排除会触发 `ServletWebServerFactory` 致 Tomcat 启动、WebFlux 路由失效（仅设 reactive 不够）。
 
 ### path 变量提取常量名
+
 - ❌ `HandlerMapping.URI_TEMPLATE_ATTRIBUTES`（凭记忆写错）
 - ✅ `HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE`（IDE 自动补全）
 - **为什么**：常量名长易记错；`PathContainer` 在 `org.springframework.http.server`（非 `web.util.pattern`）。框架常量一律 IDE 补全，别凭记忆。
@@ -162,6 +183,7 @@
 ## 工具选择
 
 ### 禁用 hutool：commons-lang3 / Spring CollectionUtils
+
 - ❌ `import cn.hutool.core.util.StrUtil;` / `cn.hutool.core.collection.CollectionUtil;`，或 pom 引 `hutool-all`
 - ✅ 字符串判空/trim 用 `org.apache.commons.lang3.StringUtils`（`isBlank`/`isNotBlank`/`trim` 与 hutool 语义一致、null-safe）；集合判空用 `org.springframework.util.CollectionUtils.isEmpty`
 - **为什么**：commons-lang3 已覆盖字符串场景；其只有数组的 `ArrayUtils`、无集合版 `CollectionUtils`，故集合判空走 Spring 自带（零新增依赖）。hutool 是大而全工具包，引入即拉入 JWT/加密/HTTP 等无关能力，违背工具最小化。工具类选用详见 [util-selection.md](util-selection.md)。
@@ -169,6 +191,7 @@
 ## MQ
 
 ### MQ 消费者禁抛业务异常
+
 - ❌ `onMessage` 里 `Long.parseLong(userId)` 等解析/校验失败直接抛异常
 - ✅ try-catch 跳过非法数据 + 记 warn 日志，合法项正常处理；全非法则跳过不抛
 - **为什么**：RocketMQ 消费者抛异常触发默认 16 次重试后进死信，单条非法数据拖垮整批。参考项目内已有 MQ 消费者实现（按项目实际类名）。日志规范见 `java:java-logging`。
@@ -176,6 +199,7 @@
 ## Java 语言 / 编译
 
 ### 重载方法传 null 字面量歧义
+
 - ❌ `someUtil.destination(topic, null)` 当存在 `destination(String,String)` 与 `destination(String,MessageSendOptions)` 两重载时
 - ✅ 强转类型：`destination(topic, (MessageSendOptions) null)`；或用类型化变量传入
 - **为什么**：null 字面量同时匹配多个引用类型重载，编译器报「引用不明确」。生产代码参数多为类型化变量（不歧义），测试或直接传 null 字面量时易踩。
@@ -216,6 +240,7 @@
 ## Maven / 构建
 
 ### ecj 病桩 class 污染 target/classes（"bean 找不到但源码明明有"）
+
 - ❌ 报 `required a bean of type 'XxxConverter' that could not be found`，源码 / MapStruct 生成的 `.java` / `target/classes` 里的 `.class` 都看着正常，就直接怀疑 ComponentScan / MapperScan 配置、去改注解包路径
 - ✅ 先用 `javap -v target/classes/.../XxxImpl.class | grep -iE 'Unresolved|MissingTypes|InconsistentHierarchy|cannot be resolved'` 查 **ecj 病桩标记**：三标记任一命中 = 这个 class 是 Eclipse 编译器(ecj)编译失败时产出的占位 class（方法体是 `ldc "Unresolved compilation problem..."` 抛 Error、带 `@Component` 但类型层级断裂）。
   - 这种 case 下 `mvn package` 增量编译跳过它、把脏 class 打进 jar，Spring 注册时类型不匹配 → bean 找不到。

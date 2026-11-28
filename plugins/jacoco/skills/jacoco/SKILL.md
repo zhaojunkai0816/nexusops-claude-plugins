@@ -8,8 +8,8 @@ user-invocable: false
 
 ## 这个 skill 解决什么
 
-指导 **如何产出同源 `.exec`（及 Maven HTML）**，以及 ratchet 门禁。  
-**不**解析/建议补测（→ **autotest:autotest-loop-cli** / **autotest:autotest-loop**）。  
+指导 **如何产出同源 `.exec`（及 Maven HTML）**，以及 ratchet 门禁。
+**不**解析/建议补测（→ **autotest:autotest-loop-cli** / **autotest:autotest-loop**）。
 **不**描述任何具体业务仓或平台 Job 规程。
 
 ## 安装本插件
@@ -20,14 +20,14 @@ user-invocable: false
 /plugin install jacoco@nexusops-plugins
 ```
 
-更新：`/plugin marketplace update` 后**重启**会话。  
+更新：`/plugin marketplace update` 后**重启**会话。
 本插件只管采集（产出 `.exec` 与 Maven HTML），**不含分析端 CLI**——分析/补测的 CLI（`nexusops-autotest-loop-cli`，需 JRE 8+）随 autotest 插件分发并挂 PATH：`/plugin install autotest@nexusops-plugins`，用法查 `autotest:autotest-loop-cli`。
 
 ## 硬约束（四档共通）
 
-1. **`.exec` 与 `classfiles` 必须同一次构建**（同一 commit / 同一 `mvn package` 产物）。失配类勿当缺口补测。  
-2. **单元测试产物**与**长驻进程 dump 产物**勿混同一分析 label。  
-3. 长驻进程的 agent **不会**因父 pom 写了 `prepare-agent` 自动出现——必须显式 `-javaagent`（jar / Docker ENTRYPOINT）。  
+1. **`.exec` 与 `classfiles` 必须同一次构建**（同一 commit / 同一 `mvn package` 产物）。失配类勿当缺口补测。
+2. **单元测试产物**与**长驻进程 dump 产物**勿混同一分析 label。
+3. 长驻进程的 agent **不会**因父 pom 写了 `prepare-agent` 自动出现——必须显式 `-javaagent`（jar / Docker ENTRYPOINT）。
 4. 控制口（`output=tcpserver` 的 port）**仅内网/本机**；禁止对公网裸奔。
 
 Agent 官方参数见 JaCoCo 文档；常用键 `destfile` / `output`（`file`｜`tcpserver`｜`none`）/ `address` / `port` / `includes`｜`excludes`（ant 风格包名）。
@@ -75,10 +75,10 @@ cat <module>/target/site/jacoco/jacoco.csv
 构建 classfiles → 带 agent 启动进程 → 跑运行时测试 → dump .exec →（可选）停进程
 ```
 
-- Agent 建议 `output=tcpserver`，测完用官方 `jacococli dump`（或等价工具）拉到文件。  
-- dump 拒连排障：先核 agent 是否真挂上（硬约束 3：长驻进程须显式 `-javaagent`，父 pom `prepare-agent` 不会让长驻进程自动出现），再核控制口 `port` 与容器口映射——控制口仅内网/本机可达，禁公网。  
-- 也可用 `output=file` + `destfile=…`，在**进程正常退出**时落盘（kill -9 可能丢数据）。  
-- `includes` 收窄到业务包，减小噪声与体积。  
+- Agent 建议 `output=tcpserver`，测完用官方 `jacococli dump`（或等价工具）拉到文件。
+- dump 拒连排障：先核 agent 是否真挂上（硬约束 3：长驻进程须显式 `-javaagent`，父 pom `prepare-agent` 不会让长驻进程自动出现），再核控制口 `port` 与容器口映射——控制口仅内网/本机可达，禁公网。
+- 也可用 `output=file` + `destfile=…`，在**进程正常退出**时落盘（kill -9 可能丢数据）。
+- `includes` 收窄到业务包，减小噪声与体积。
 - dump 时刻：一轮运行时套件结束后；中途 dump 只反映到当前为止的探针。
 
 分析时 `classfiles` 必须来自**启动该进程所用的那次构建**。
@@ -99,9 +99,9 @@ java \
 
 要点：
 
-- runtime agent jar 与分析用的 JaCoCo **主版本对齐**（常见 0.8.x）。  
-- Spring Boot 等 fat jar：`classfiles` 用构建时的 `target/classes` 或从同构建解出的 class，**不要**随便换一台机器上的旧 jar。  
-- 重启进程会清空内存探针；要对比前后轮次就分别 dump 并换 label。  
+- runtime agent jar 与分析用的 JaCoCo **主版本对齐**（常见 0.8.x）。
+- Spring Boot 等 fat jar：`classfiles` 用构建时的 `target/classes` 或从同构建解出的 class，**不要**随便换一台机器上的旧 jar。
+- 重启进程会清空内存探针；要对比前后轮次就分别 dump 并换 label。
 - `address=*` 仅当监听面可控（本机 / 容器网络）；生产对外暴露需另做网络策略，本 skill 默认内网。
 
 `output=file` 适合短生命周期 CLI 式进程；服务型进程优先 `tcpserver` + 显式 dump。
@@ -116,23 +116,23 @@ java \
 
 做法（概念）：
 
-1. 镜像内放入 agent jar（或挂载只读卷）。  
-2. `ENTRYPOINT`/`CMD` 在 `java` 前插入同一套 `-javaagent=…`（参数同档 3）。  
-3. `EXPOSE` / compose `ports` 映射 **agent 控制口**（不是业务 HTTP 口，除非刻意共用——不推荐）。  
-4. 从宿主机：`jacococli dump --address <host> --port <mapped> --destfile <out.exec>`。  
+1. 镜像内放入 agent jar（或挂载只读卷）。
+2. `ENTRYPOINT`/`CMD` 在 `java` 前插入同一套 `-javaagent=…`（参数同档 3）。
+3. `EXPOSE` / compose `ports` 映射 **agent 控制口**（不是业务 HTTP 口，除非刻意共用——不推荐）。
+4. 从宿主机：`jacococli dump --address <host> --port <mapped> --destfile <out.exec>`。
 5. 可选：把 `destfile` 指到挂载卷，依赖优雅停机落盘（仍不如 tcpserver 可控）。
 
 注意：
 
-- 多副本各自 dump，勿假定共享一份内存探针。  
-- 镜像内的 class 与宿主机拿去分析的 `classfiles` 必须同源构建。  
+- 多副本各自 dump，勿假定共享一份内存探针。
+- 镜像内的 class 与宿主机拿去分析的 `classfiles` 必须同源构建。
 - 控制口不要映射到公网。
 
 ---
 
 ## Maven HTML 与门禁（ratchet）
 
-**原则**：新增或修改的服务类，覆盖率**不得下降**。  
+**原则**：新增或修改的服务类，覆盖率**不得下降**。
 避免对全模块设统一硬阈值——零测模块会被「第一个测试仍 <1%」卡死。
 
 做法：记录基线，后续只要求不低于基线；需要时再对成熟模块临时：
@@ -145,14 +145,14 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
 
 ## Checklist
 
-- [ ] 插件已 `/plugin install jacoco`（采集专项；分析/补测闭环需另装 autotest 插件）  
-- [ ] 明确本轮是档 1 / 2 / 3 / 4，产物与 label 不混用  
-- [ ] `.exec` 与 `classfiles` 同源  
-- [ ] 长驻进程已显式 `-javaagent`；Docker 已映射控制口且非公网  
-- [ ] 需要门禁时有 ratchet 或临时 `jacoco:check` 证据  
+- [ ] 插件已 `/plugin install jacoco`（采集专项；分析/补测闭环需另装 autotest 插件）
+- [ ] 明确本轮是档 1 / 2 / 3 / 4，产物与 label 不混用
+- [ ] `.exec` 与 `classfiles` 同源
+- [ ] 长驻进程已显式 `-javaagent`；Docker 已映射控制口且非公网
+- [ ] 需要门禁时有 ratchet 或临时 `jacoco:check` 证据
 
 ## 相关
 
-- 解析 / suggest / diff：`autotest:autotest-loop-cli`  
-- 补测闭环：`autotest:autotest-loop`  
+- 解析 / suggest / diff：`autotest:autotest-loop-cli`
+- 补测闭环：`autotest:autotest-loop`
 - 官方 agent 参数：JaCoCo Agent 文档（`output` / `destfile` / `includes`）

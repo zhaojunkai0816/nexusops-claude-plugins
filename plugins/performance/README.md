@@ -34,7 +34,6 @@
 
 前端加载/运行时指标（Lighthouse CI、bundle 体积、Web Vitals、React Profiler / Vue DevTools）的方法论归 `web:web-performance-testing`，由 `/performance:analyze` 与 `/performance:test` 按层调用，不在本插件重复。
 
-
 ## 何时跑（专项）
 
 - **发布前 / 里程碑**：`/performance:test` 对核心链路跑 load/soak，与基线对比，防止跨迭代退化。

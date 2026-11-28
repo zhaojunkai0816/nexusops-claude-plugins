@@ -261,4 +261,3 @@ user-invocable: false
 | `directories` | 只列目录，链到各目录 README，描述取该 README §1 首行 | 两段式目录 README 实践；文件清单归各目录 README，根索引不膨胀、不重复子级 |
 
 目录 README 的 §2 索引（标记段）两种模式都生效：`docs index` 会接管所有带标记对的 `docs/<目录>/README.md`。
-

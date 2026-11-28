@@ -239,4 +239,3 @@ Outline 自动变 parametrize（id 为各列值拼接）。**只用于 2~3 组�
 - [ ] step 薄胶水：scenario_context（模块级常量键）→ service/ao（或 pages/ PO）→ 写回；无业务逻辑、无裸 HTTP；终态断言查业务状态。
 - [ ] 需求追溯与环境：规范需求 ID 注释/下划线 tag；依赖环境能力挂 `requires`，账号走 `account("role")`，不写死地址/账号/租户。
 - [ ] `pytest --collect-only -q` 能收集到场景；`-m smoke` / `-m e2e` 过滤符合预期。
-

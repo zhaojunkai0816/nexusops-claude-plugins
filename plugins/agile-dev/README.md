@@ -52,6 +52,7 @@
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。
 - **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`；规则见 [agile-delivery-flow · self-audit-gate](skills/agile-delivery-flow/references/self-audit-gate.md)。
+
 ## 大批量与落盘纪律
 
 - **大批量任务必须拆分**：多 story/多模块/大面积改动（判据见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)）不得一锅端。
@@ -71,6 +72,7 @@
   - 处置：能自主决定的直接定并记「结论+理由+回退」；需用户拍板的汇总问清。
   - 落点：一行一条记交付卡 `.claude/delivery/<id>/DECISIONS.md`；无交付卡记 `.claude/specs/DECISIONS.md`。
   - 汇总：列「自主 N / 待你确认 M / 遗留 K」；**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
+
 ## 自交接与并行隔离
 
 - **交接**：任务中断、失败循环不过，或 guardian 上下文水位到交接阈值时写交接文件续做。机制本体（模板、校验/拉起脚本、水位硬门、压缩兜底、观测看板）在 guardian 插件——模板写法与止损见 guardian README 的交接模板节，交接文件统一落项目 `.claude/handoff/`；`HANDOFF_*` 配置键见 guardian README 配置表。
@@ -171,6 +173,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
   - code-reviewer 审查取 security 防御清单作对照、不落码。
 - **a11y 三层分工**：uiux-designer 设计期考虑（对比度目标/焦点顺序）、react-developer 编码自查（语义化/键盘）、uiux-reviewer 独立深审实现（a11y 模式：WCAG 合规 + 组件级改法）——code-reviewer 不审 UI 还原/a11y（归 uiux-reviewer）。
 - **前后端拆开**：java-developer 管 Java DDD/API/DB，python-developer 管 FastAPI 分层/边界模型/异步，go-developer 管 Go HTTP/gRPC/CLI/worker，react-developer 管 React/交互/a11y。后端按项目技术栈选 java、python 或 go-developer，与前端按 architect 的 API 契约对接。
+
 ## 角色分工边界（性能与交付链）
 
 - **性能三层分工**：

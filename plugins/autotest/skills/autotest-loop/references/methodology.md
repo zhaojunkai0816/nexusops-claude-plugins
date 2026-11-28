@@ -1,11 +1,11 @@
 # autotest-loop — 本地覆盖率驱动自动化补测（方法论）
 
-> 用 **本地覆盖率 CLI**（`nexusops-autotest-loop-cli`）看缺口 → 按优先级写/改自动化测试 → 再跑再量，循环。  
+> 用 **本地覆盖率 CLI**（`nexusops-autotest-loop-cli`）看缺口 → 按优先级写/改自动化测试 → 再跑再量，循环。
 > **MCP 可选**（非前置）。不写平台推送 / Job / 凭证规程。
 
 ## 项目目录
 
-被测仓根建完整 **`.autotest-loop/`**（`config.yaml` + `process.md` + `rounds/` + 默认 `coverage.db`）。  
+被测仓根建完整 **`.autotest-loop/`**（`config.yaml` + `process.md` + `rounds/` + 默认 `coverage.db`）。
 首次：本 skill `scripts/init-autotest-loop.sh` 或 skill 初始化。说明见 [project-dir.md](project-dir.md)。
 
 把「覆盖率报告」变成可执行的补测队列：
@@ -22,9 +22,9 @@
 
 ## 2. 工具
 
-- **CLI（默认、够用）**：autotest 插件 `$AUTOTEST_PLUGIN/bin/nexusops-autotest-loop-cli`；本 skill `$LOOP_SCRIPTS/cli-from-config.sh`（`$LOOP_SCRIPTS` = `$AUTOTEST_PLUGIN/skills/autotest-loop/scripts`）  
-  - **插件根解析**：`$AUTOTEST_PLUGIN` = 本插件根。skill **autotest-loop** 的 SKILL.md 里有可直接执行的解析命令。  
-- **MCP**：可选，不是闭环条件  
+- **CLI（默认、够用）**：autotest 插件 `$AUTOTEST_PLUGIN/bin/nexusops-autotest-loop-cli`；本 skill `$LOOP_SCRIPTS/cli-from-config.sh`（`$LOOP_SCRIPTS` = `$AUTOTEST_PLUGIN/skills/autotest-loop/scripts`）
+  - **插件根解析**：`$AUTOTEST_PLUGIN` = 本插件根。skill **autotest-loop** 的 SKILL.md 里有可直接执行的解析命令。
+- **MCP**：可选，不是闭环条件
 - **硬约束**：`.exec` 与 `classfiles` 必须**同一次构建**
 
 命令速查（细节 → `autotest:autotest-loop-cli`）：
@@ -96,4 +96,3 @@ suggest 只做结构化推断、不写代码；必须翻源码看 `linesMissed` 
 4. **mock 剧场判定**：把 mock 返回值改掉、断言结果不变 = 剧场；每个测试至少一个**产出侧断言**（返回值/异常/参数捕获内容三选一），`verify(times())` 只能作辅助——断言纪律细节 → `tdd:tdd-method`
 5. **AC 对照**：新测试类文头注明对应 story AC / 业务规则条目号，对不上任何 AC/规则的「覆盖型测试」退回
 6. **豁免纪律**：只允许防御性不可达（注释自证）与生成代码/纯数据载体两类；禁「难测所以豁免」式兜底豁免
-

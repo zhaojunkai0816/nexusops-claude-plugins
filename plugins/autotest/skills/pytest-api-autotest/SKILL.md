@@ -85,4 +85,3 @@ Service 层只用硬断言；负向用例直调 AO（绕过 Service 的成功硬
 - **产「注解 → 用例」字段对账矩阵时**读 [field-contract-consistency.md](references/field-contract-consistency.md) —— 前端校验规则 × 后端注解 × DB 约束的对账矩阵、判定处置（前端严 / 后端严 / DB 严 / 缺失）、边界口径（空白/多字节长度/精度/时区/唯一/大小写）与用例生成规则。
 
 只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。
-

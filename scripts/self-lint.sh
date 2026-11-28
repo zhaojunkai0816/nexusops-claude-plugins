@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# self-lint.sh —— 本仓格式与通用 lint 硬门（eslint → prettier --check → ruff check + ruff format --check）。
+# self-lint.sh —— 本仓格式与通用 lint 硬门（eslint → prettier --check → ruff check + ruff format --check → md-format --check）。
 #
 # 本仓吃自己的狗粮：.mjs 走 eslint（recommended + jsdoc 注释门）+ prettier，
-# .py 走 ruff（E/F + pydocstyle D，口径与 python:python-quality-gates 的消费项目基线一致）。
-# 三步任一失败 exit 1；工具缺失同样 exit 1 并给装机指引（硬门，不降级放行）。
-# 装机：仓库根 npm install（eslint/prettier devDeps）+ uv（uvx 拉 ruff，版本 pin 见下），见 PREREQUISITES.md。
+# .py 走 ruff（E/F + pydocstyle D，口径与 python:python-quality-gates 的消费项目基线一致），
+# .md 走 markdown 插件的 md-format --check（语法层：空白/标题/列表/引用/fence，内容层归 skills 三脚本与 repo-lint）。
+# 四步任一失败 exit 1；工具缺失同样 exit 1 并给装机指引（硬门，不降级放行）。
+# 装机：仓库根 npm install（eslint/prettier devDeps）+ uv（uvx 拉 ruff，版本 pin 见下）+ Node ≥ 24，见 PREREQUISITES.md。
 set -uo pipefail
 
 die() {
@@ -42,3 +43,6 @@ else
   die "ruff 不可用——安装 uv（https://docs.astral.sh/uv/）后 uvx 自动拉 ruff@${RUFF_PIN}，见 PREREQUISITES.md"
 fi
 (cd "$root" && "${ruff_cmd[@]}" check . && "${ruff_cmd[@]}" format --check .) || exit 1
+
+# 4) md-format：md 语法层门禁（markdown 插件引擎，--check 只查不改；第三方快照与收录插件自动隔离）
+(cd "$root" && node plugins/markdown/scripts/md-format.mjs --check plugins docs AGENTS.md MEMORY.md README.md --exclude docs/references) || exit 1

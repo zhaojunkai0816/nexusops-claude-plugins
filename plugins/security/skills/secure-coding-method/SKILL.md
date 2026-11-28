@@ -41,25 +41,30 @@ cookie 会话制的写操作必须多层组合——token / double-submit cookie
 ## 四、常见判例（正反对照）
 
 <Good>
+
 ```java
 // 参数化 + allowlist 排序字段
 String orderBy = ALLOWED_SORT_FIELDS.contains(req.getSort()) ? req.getSort() : "created_at";
 return jdbc.query("SELECT * FROM orders WHERE user_id = ? ORDER BY " + orderBy,
         mapper, userId);
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // 拼接即注入
 return jdbc.query("SELECT * FROM orders WHERE user_id = " + userId
         + " ORDER BY " + req.getSort(), mapper);   // sort 参数直通 SQL
 ```
+
 </Bad>
 
 **SSRF（外部请求）**——用户可控 URL 直通外发 = 把内网服务与云元数据端点（如 169.254.169.254）暴露给攻击者：
 
 <Good>
+
 ```java
 // 目标先过 allowlist（协议+域名+端口），内网地址段直接拒，再限超时
 URI target = URI.create(req.getUrl());
@@ -68,18 +73,22 @@ if (!isAllowedRemoteTarget(target)) {   // allowlist 校验协议+域名+端口�
 }
 return httpClient.send(buildRequest(target), Duration.ofSeconds(3));
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // url 参数直通外发：攻击者把 url 指向云元数据地址/内网管理台/内网服务
 return httpClient.send(buildRequest(URI.create(req.getUrl())));
 ```
+
 </Bad>
 
 **文件上传**——客户端报的文件名与 Content-Type 都可伪造，只信服务端实测：
 
 <Good>
+
 ```java
 // 类型白名单（探真实内容，不信客户端 Content-Type）+ 随机存储名（不用用户文件名，防路径穿越）
 if (!ALLOWED_UPLOAD_TYPES.contains(sniffRealType(file.getBytes()))) {
@@ -88,9 +97,11 @@ if (!ALLOWED_UPLOAD_TYPES.contains(sniffRealType(file.getBytes()))) {
 Path dest = UPLOAD_DIR.resolve(UUID.randomUUID() + ".bin");
 file.transferTo(dest);
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // 用户文件名直拼存储路径：../.. 覆盖任意文件；Content-Type 是客户端报的，可随意伪造
 Path dest = Paths.get("/uploads/" + file.getOriginalFilename());
@@ -98,6 +109,7 @@ if ("image/png".equals(file.getContentType())) {
     file.transferTo(dest);
 }
 ```
+
 </Bad>
 
 ## 五、验证清单

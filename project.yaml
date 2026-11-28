@@ -166,6 +166,8 @@ nexusops:
         - [skills, skill-design]
         # 事故响应/复盘方法论由用户直接调用、Claude 按任务自动加载，不属交付链装配面（ADR-20261123）
         - [incident, incident-response]
+        # 工具型直驱：Claude 写/改 .md 时按语义自动加载并调脚本，无交付链装配面
+        - [markdown, md-format]
 
   # ② 知识库 index / freshness（原 .claude/ainmm-knowledge.yaml，nexusops-rules ≥ 2.18.0 读取）
   ainmm:

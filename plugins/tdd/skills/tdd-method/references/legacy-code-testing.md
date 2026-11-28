@@ -17,6 +17,7 @@
 目的不是验证「应该怎样」，是钉住「实际怎样」：跑一次真实输入，把**实际输出**抄成断言字面量。黑盒喂输入、抄输出，不看内部实现。
 
 <Good>
+
 ```java
 // 钉现状：跑一次，把实际输出原样抄进断言——哪怕看着可疑
 @Test
@@ -27,9 +28,11 @@ void pin_current_behavior() {
         + "Amount owed is 1330.0\nYou earned 4 frequent renter points");
 }
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // 按猜的理想行为写断言——红了就改断言迎合实现 = 白测
 @Test
@@ -37,6 +40,7 @@ void should_be_correct() {
     assertThat(legacyStatement(order)).contains("1330.00"); // "应该是两位小数吧"
 }
 ```
+
 </Bad>
 
 **测试红了怎么办**：要么你抄错了（重跑核对），要么摸到了 bug。摸到 bug **别当场修**——在断言上标注 `// 现状如此，疑似 bug`，先把其他行为钉住，再按 SKILL 七「修 bug = 先复现」单独立项。一次只做一件事。

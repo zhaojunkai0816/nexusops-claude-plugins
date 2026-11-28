@@ -13,19 +13,23 @@
 - NoSQL：Mongo 的 `$where`/操作符注入——入参先类型校验（期望字符串就拒对象/数组）。
 
 <Good>
+
 ```java
 // MyBatis 参数化
 @Select("SELECT * FROM users WHERE email = #{email}")
 User findByEmail(String email);
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // ${} 直通 + 字符串拼接
 @Select("SELECT * FROM users WHERE email = '${email}'")
 User findByEmail(String email);   // email = "' OR '1'='1" 即绕过
 ```
+
 </Bad>
 
 ## 二、输出编码（XSS / 模板 / JSON）
@@ -43,6 +47,7 @@ User findByEmail(String email);   // email = "' OR '1'='1" 即绕过
 - 用户提供的 URL 场景（webhook 回调、图片抓取）是 SSRF 重灾区——必须有 allowlist 或至少内网黑名单 + 出网代理隔离。
 
 <Good>
+
 ```java
 URI uri = URI.create(url);
 if (!"https".equals(uri.getScheme())) throw new InvalidUrlException();
@@ -51,14 +56,17 @@ InetAddress[] addrs = InetAddress.getAllByName(uri.getHost());
 for (InetAddress a : addrs)
     if (a.isSiteLocalAddress() || a.isLoopbackAddress()) throw new InvalidUrlException();
 ```
+
 </Good>
 
 <Bad>
+
 ```java
 // 用户给什么请求什么——内网探测神器
 HttpResponse<String> resp = httpClient.send(
     HttpRequest.newBuilder(URI.create(userProvidedUrl)).build(), BodyHandlers.ofString());
 ```
+
 </Bad>
 
 ## 四、文件上传 / 下载

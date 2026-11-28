@@ -103,7 +103,7 @@ SELECT email, COUNT(*) FROM users GROUP BY email HAVING COUNT(*) > 1;
 ### 回滚脚本
 
 ```bash
-#!/bin/bash
+# !/bin/bash
 set -e
 V=$1; DB=$2
 # 校验当前版本（防回错版本）

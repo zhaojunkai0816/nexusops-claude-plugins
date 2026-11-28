@@ -14,7 +14,6 @@ user-invocable: false
 - 需要长期维护的系统全景、边界、容器划分。
 - `system-modeling` / `stakeholder-views` 需要 C4 视图时。
 
-
 ## 共享门
 
 若尚未加载，先读：

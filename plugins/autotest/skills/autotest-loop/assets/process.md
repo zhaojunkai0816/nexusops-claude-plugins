@@ -1,6 +1,6 @@
 # autotest-loop · 轮次台账
 
-> 每轮：产物 → analyze/suggest → 补测结论 → commit。只记事实，不写密钥。  
+> 每轮：产物 → analyze/suggest → 补测结论 → commit。只记事实，不写密钥。
 > JSON 快照见 `rounds/`；这里写给人看的结论。
 
 ## 模板（复制一节追加）

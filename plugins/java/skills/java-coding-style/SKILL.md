@@ -78,4 +78,3 @@ paths:
 - **枚举设计**：本 skill 的 [`references/enum-convention.md`](references/enum-convention.md)——业务枚举必须 code+label（禁裸 `name()`/`ordinal()`）、DB/API 边界用 code 转换。
 - **工具类选用**：本 skill 的 [`references/util-selection.md`](references/util-selection.md)——JDK→Spring→Commons 优先级、禁 hutool 走 commons-lang3/Spring、跨服务别抄通用工具。
 - **MQ 消费者禁抛业务异常**：见 java-logging skill（解析/校验失败 try-catch 跳过 + 记 WARN，禁抛触发 16 次重试 + 死信）。
-

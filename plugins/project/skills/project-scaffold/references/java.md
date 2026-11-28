@@ -66,6 +66,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 - 通过标准：`mvn validate` / `mvn compile` 注释门零违规（测试源码分级豁免——豁免仪式项，保留类级说明与格式纪律）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。
 
 ## 四、按需依赖（用到才引）
+
 > 只列公共开源依赖，团队自研 base 模块不在本标准。用到才引、用到才进 properties，禁全量预铺。钉版为团队验证过的口径（与团队 base 库版本口径对齐）。
 
 | 能力 | 依赖 | 钉版 | 备注 |

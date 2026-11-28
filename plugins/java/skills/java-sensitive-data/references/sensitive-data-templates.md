@@ -201,6 +201,7 @@ public class EncryptTypeHandler extends BaseTypeHandler<String> {
 
     private CipherService cipher() { /* 取单例 CipherService(KeyProvider) */ return null; }
 }
+
 ```
 
 > 依赖版本注意：`BaseTypeHandler` 用 mybatis **3.5.x**（泛型版），别拿父 pom 里 mybatis-spring-boot-starter 的版本属性当 core 版本（3.0.x 非泛型、方法签名不同，编译即报错）。

@@ -109,6 +109,7 @@ Claude 仅在它引导运行出错时编辑记录的文件，例如失败的命�
 
 ```bash theme={null}
 mkdir -p ~/.claude/skills/summarize-changes
+
 ```
 
 **2. 编写 SKILL.md**
@@ -141,6 +142,7 @@ Summarize the changes above in two or three bullet points, then list any risks y
 
 ```text theme={null}
 What did I change?
+
 ```
 
 **或直接使用 skill 名称调用它**：
@@ -344,6 +346,7 @@ When writing API endpoints:
 - Use RESTful naming conventions
 - Return consistent error formats
 - Include request validation
+
 ```
 
 **任务内容**为 Claude 提供执行特定操作的分步指令，例如部署、提交或代码生成。这些通常是您希望通过 `/skill-name` 直接调用的操作，而不是让 Claude 决定何时运行。添加 `disable-model-invocation: true` 可防止 Claude 自动触发它。下面的示例添加了 `context: fork`，它会在 skill 自己的子代理上下文中运行该 skill；请参阅[在子代理中运行 skill](#run-skills-in-a-subagent)。
@@ -377,6 +380,7 @@ allowed-tools: Read Grep
 ---
 
 Your skill instructions here...
+
 ```
 
 所有字段都是可选的。仅建议设置 `description`，以便 Claude 知道何时使用该 skill。字段名必须与表格完全一致，包括连字符：Claude Code 会忽略无法识别的字段，且不会报告错误。
@@ -422,7 +426,9 @@ Claude Code 接受上表中的所有字段。在 Claude Code 之外，您只能�
 如果您包含了规范不允许的任何字段，打包或上传将以硬错误失败，而不是忽略该字段：
 
 ```
+
 Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are: allowed-tools, compatibility, description, license, metadata, name
+
 ```
 
 将 frontmatter 限制为规范中的六个字段可避免上述意外键错误。[Agent Skills 规范](https://agentskills.io)和 [Skills API 要求](https://docs.claude.com/en/api/skills-guide)定义了这些途径所验证的其他所有内容。仅限 Claude Code 的正文功能（例如[动态上下文注入](#inject-dynamic-context)）在 claude.ai 聊天中或通过 API 无法发挥作用。Claude Code 接受全部六个字段，因此遵循规范的 frontmatter 无需修改即可在 Claude Code 中加载。
@@ -516,6 +522,7 @@ description: Log activity for this session
 Log the following to logs/${CLAUDE_SESSION_ID}.log:
 
 $ARGUMENTS
+
 ```
 
 ### 添加支持文件
@@ -534,10 +541,12 @@ my-skill/
 在 `SKILL.md` 中引用支持文件，以便 Claude 知道每个文件包含什么内容以及何时加载它：
 
 ```markdown theme={null}
+
 ## Additional resources
 
 - For complete API details, see [reference.md](reference.md)
 - For usage examples, see [examples.md](examples.md)
+
 ```
 
 > [!TIP]
@@ -619,6 +628,7 @@ description: Stage and commit the current changes
 disable-model-invocation: true
 allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *)
 ---
+
 ```
 
 要在 skill 处于活动状态时从 Claude 的可用工具池中移除工具，请在 skill 的 frontmatter 中的 `disallowed-tools` 里列出这些工具。当您发送下一条消息时，该限制即被清除。与拒绝规则一样，只要还有其他工具存在，该字段就无法移除 [`EndConversation`](./tools-reference.md#endconversation-tool-behavior)。要在所有 skill 和提示词中阻止工具，请在您的[权限设置](./permissions.md)中添加拒绝规则。
@@ -665,6 +675,7 @@ description: Migrate a component from one language to another
 
 Migrate the $ARGUMENTS[0] component from $ARGUMENTS[1] to $ARGUMENTS[2].
 Preserve all existing behavior and tests.
+
 ```
 
 运行 `/migrate-component SearchBar JavaScript TypeScript` 会将 `$ARGUMENTS[0]` 替换为 `SearchBar`，`$ARGUMENTS[1]` 替换为 `JavaScript`，`$ARGUMENTS[2]` 替换为 `TypeScript`。使用 `$N` 简写的同一 skill：
@@ -703,12 +714,15 @@ allowed-tools: Bash(gh *)
 ---
 
 ## Pull request context
+
 - PR diff: !`gh pr diff`
 - PR comments: !`gh pr view --comments`
 - Changed files: !`gh pr diff --name-only`
 
 ## Your task
+
 Summarize this pull request...
+
 ```
 
 替换在原始文件上运行一次。命令输出作为纯文本插入，不会重新扫描以查找进一步的 `` !`<command>` `` 占位符，因此命令无法为后续传递发出占位符来扩展。
@@ -723,6 +737,7 @@ Summarize this pull request...
 node --version
 git status --short
 ```
+
 ````
 
 要为来自用户、项目、插件或[附加目录](#skills-from-additional-directories)源的技能和自定义命令禁用此行为，请在[设置](./settings.md)中设置 `"disableSkillShellExecution": true`。每个命令都被替换为 `[shell command execution disabled by policy]` 而不是被运行。捆绑和托管技能不受影响。此设置在[托管设置](https://docs.claude.com/zh-CN/managed-settings)中最有用，用户无法覆盖它。
@@ -830,6 +845,7 @@ Research $ARGUMENTS thoroughly:
 1. Find relevant files using Glob and Grep
 2. Read and analyze the code
 3. Summarize findings with specific file references
+
 ```
 
 当这个技能运行时：
@@ -863,6 +879,7 @@ Skill(review-pr *)
 
 # Deny specific skills
 Skill(deploy *)
+
 ```
 
 权限语法：`Skill(name)` 用于精确匹配，`Skill(name *)` 用于带任何参数的前缀匹配。
@@ -952,6 +969,7 @@ Claude Code 仅针对技能自己的名称和 Claude 调用中的名称匹配 `a
 
 ```text theme={null}
 /plugin install skill-creator@claude-plugins-official
+
 ```
 
 如果安装失败，请匹配 Claude Code 报告的消息：
@@ -1031,7 +1049,7 @@ This creates `codebase-map.html` in the current directory and opens it in your d
 该脚本需要 Python 3，但仅使用内置库，因此无需安装任何包：
 
 ```python expandable theme={null}
-#!/usr/bin/env python3
+# !/usr/bin/env python3
 """Generate an interactive collapsible tree visualization of a codebase."""
 
 import json
@@ -1164,6 +1182,7 @@ if __name__ == '__main__':
     generate_html(data, stats, out)
     print(f'Generated {out.absolute()}')
     webbrowser.open(f'file://{out.absolute()}')
+
 ```
 
 要测试，在任何项目中打开 Claude Code 并询问"可视化此代码库。"Claude 运行脚本，该脚本打印生成的文件的路径，例如 `Generated /path/to/codebase-map.html`，并在浏览器中打开它。如果你在无浏览器环境中工作，其中没有浏览器打开，打印的路径确认脚本成功。

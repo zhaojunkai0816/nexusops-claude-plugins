@@ -81,7 +81,7 @@ nexusops-plugins/
 | 任务 | 入口 |
 | --- | --- |
 | 首次装机 | `bash scripts/setup.sh` |
-| lint / 格式化 | `bash scripts/self-lint.sh`（eslint → prettier --check → ruff check+format） |
+| lint / 格式化 | `bash scripts/self-lint.sh`（eslint → prettier --check → ruff check+format → md-format --check） |
 | 全量总检 | `bash scripts/verify.sh`（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验） |
 | 测试 | `bash scripts/test.sh`（Node hook/mod + Python 脚本；`--node` / `--python` 分开跑） |
 | 本机插件刷新 | `bash scripts/update-plugins.sh`（逐 scope `claude plugin update`；`--current` / `--dry-run`） |

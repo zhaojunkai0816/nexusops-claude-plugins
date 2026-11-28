@@ -30,7 +30,6 @@ user-invocable: false
 - 依赖风险：单点、扇出过高、跨信任边界依赖。
 - 重构/拆分前的依赖摸底。
 
-
 ## 证据优先级（P0）
 
 1. **CRG 图谱**：项目已建图谱时的首选确定性证据源——探索协议按 `code-review-graph:code-review-graph` 执行，依赖/影响取证顺序必读 [references/change-impact-recipes.md](references/change-impact-recipes.md)；图谱不可用（未建/权限拒绝）才回退 Grep/Read，并在产物注明原因与降级范围。

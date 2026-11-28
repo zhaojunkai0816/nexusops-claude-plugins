@@ -5,22 +5,27 @@
 ## 1.2.1 - 2026-11-28
 
 ### 修复
+
 - description 删除否定边界与归属路由，正文边界收敛为执行约束
 
 ## 1.2.0 - 2026-11-27
 
 ### 变更
+
 - feat(ainmm,knowledge,project,agile-dev)!: 上下文初始化/生命周期/结构重组归位；project 初始化一步串骨架 + ainmm:init
 
 ## 1.1.0 - 2026-11-27
 
 ### 新增
+
 - 知识库删 data-model，需求流内容归 product-design，补 audit 入口
 
 ### 文档
+
 - 描述补充 audit 入口与职责边界
 
 ## 1.0.0 - 2026-11-27
 
 ### 变更
+
 - feat(plugins)!: 知识库拆为 knowledge 独立插件，补测入口归位 autotest

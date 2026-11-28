@@ -20,6 +20,7 @@ paths:
 - **真正的「动作」语义**：状态机迁移等无法映射到 CRUD 的操作，用「子资源 + 动词」收敛到一处：`POST /orders/{id}/cancellation`（发起取消）、`POST /orders/{id}/payment`——比满地 `/cancelOrder` `/payOrder` 可枚举。
 
 <Good>
+
 ```
 GET    /api/v1/users              分页列表
 POST   /api/v1/users              创建
@@ -29,14 +30,17 @@ DELETE /api/v1/users/{id}         删除
 GET    /api/v1/users/{id}/orders  从属资源
 POST   /api/v1/orders/{id}/cancellation   状态动作收敛
 ```
+
 </Good>
 
 <Bad>
+
 ```
 POST /api/createUser     POST /api/getUserById
 POST /api/deleteUser     POST /api/updateUserInfo
 POST /api/cancelOrder    POST /api/orderPay    ← 全 POST 动词式 RPC，无幂等语义、无缓存语义
 ```
+
 </Bad>
 
 ## 二、方法语义与幂等
