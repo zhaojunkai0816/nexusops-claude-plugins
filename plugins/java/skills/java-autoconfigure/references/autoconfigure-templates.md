@@ -1,6 +1,6 @@
 # 自动装配模板（自建指南）
 
-> 从零写一个公共库模块的可抄骨架：装配类、注册文件、配置绑定、默认值注入、SPI 兜底、第三方封装。类名/包名按项目改，结构照办。配套 SKILL.md 的决策依据使用。
+> 类名 / 包名按项目替换，结构照办；写法选型与判据见 SKILL.md。
 
 ## 〇、模块骨架总览
 
@@ -56,7 +56,7 @@ public class LockAutoConfiguration {
 }
 ```
 
-依赖「别处装配的客户端」时单独一个装配类（先注册），**资源型 Bean 带 destroyMethod**：
+依赖「别处装配的客户端」时单独一个装配类（先注册），资源型 Bean 带 destroyMethod：
 
 ```java
 @AutoConfiguration
@@ -89,9 +89,8 @@ com.example.lock.config.RedissonAutoConfiguration
 com.example.lock.config.LockAutoConfiguration
 ```
 
-- 一行一个全限定类名，无逗号。
-- **顺序 = 装配顺序**，被依赖的在前（Redisson 客户端先于锁操作）。
-- `spring.factories` 只剩非装配入口在用（如 EnvironmentPostProcessor，见四）。
+- 顺序 = 装配顺序，被依赖的在前（Redisson 客户端先于锁操作）。
+- `spring.factories` 只剩非装配入口在用（EnvironmentPostProcessor，见四）。
 
 ## 三、配置绑定
 
@@ -121,11 +120,11 @@ public class LockProperties {
 }
 ```
 
-配置项语义（尤其缺省值与 `matchIfMissing` 行为）写 javadoc——消费方读配置文件猜语义是坑源。
+配置项语义（尤其缺省值与 `matchIfMissing` 行为）写进 javadoc，消费方读配置文件猜语义是坑源。
 
 ## 四、EnvironmentPostProcessor：零配置开箱的默认值注入
 
-「加依赖即能用」且第三方配置项较多时，context 初始化前注入一份默认配置，**消费方显式配了就不注入**（尊重消费者）：
+「加依赖即能用」且第三方配置项较多时，context 初始化前注入一份默认配置；消费方显式配了就不注入：
 
 ```java
 public class FileStorageDefaultEnvironmentPostProcessor implements EnvironmentPostProcessor {
@@ -227,7 +226,7 @@ public class NexusopsFileStorageAutoConfiguration {
 }
 ```
 
-starter 有版本耦合/传递冲突时改**裸库自装配**（判据见 SKILL.md 七）。
+starter 有版本耦合 / 传递冲突时改裸库自装配（判据见 SKILL.md 七）。
 
 ## 七、惰性装配（按配置键触发，与第三方装配条件对齐）
 

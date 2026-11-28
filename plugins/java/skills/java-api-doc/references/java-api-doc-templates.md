@@ -1,12 +1,10 @@
 # 接口文档自建模板
 
-> 覆盖依赖 / OpenAPI Bean / SecurityScheme / yml / 注解样例。
 > 项目还没配文档基建（Grep pom 无 `springdoc` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
-> 统一 springdoc 3.x（Boot 4）；存量项目迁移时一并切 springdoc。
 
-## 〇、依赖与版本（父 pom 统一管）
+## 一、依赖与版本（父 pom 统一管）
 
-**新项目（Boot 4，springdoc 3.x）**——父 pom properties + dependencyManagement：
+新项目（Boot 4，springdoc 3.x），父 pom properties + dependencyManagement：
 
 ```xml
 <properties>
@@ -33,21 +31,18 @@ web 模块引 starter（版本号交给父 pom，不重复写）：
 </dependency>
 ```
 
-- 文档注解 `io.swagger.core.v3:swagger-annotations-jakarta` 由 springdoc 传递引入，不单独声明。
 - 只需 JSON 契约（不要 UI）时改 `springdoc-openapi-starter-webmvc-api`。
 
-> **禁**引 springfox（`springfox-swagger2`/`springfox-boot-starter`）——Boot 3/4 起不来，注解体系也不同（SKILL.md 一）。
-
-## 一、OpenAPI Bean（base 类 starter 默认 Bean 口径）
+## 二、OpenAPI Bean（base 类 starter 默认 Bean 口径）
 
 公共库/starter 收口时照此口径（装配规范与条件守卫铁律见 `java:java-autoconfigure`）：
 
 ```java
 @Slf4j
 @AutoConfiguration
-// 文档关了（springdoc.swagger-ui.enabled=false）整个配置不装配——生产零残留
+// 文档关了（springdoc.swagger-ui.enabled=false）整个配置不装配
 @ConditionalOnProperty(name = {"springdoc.swagger-ui.enabled"}, havingValue = "true", matchIfMissing = true)
-// 只给「没自己配 OpenAPI Bean」的项目兜底——下游声明自己的 OpenAPI Bean 即覆盖默认（覆盖点）
+// 下游自有 OpenAPI Bean 即覆盖默认
 @ConditionalOnMissingBean(OpenAPI.class)
 public class SwaggerConfig {
 
@@ -61,7 +56,7 @@ public class SwaggerConfig {
     public OpenAPI projectOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        // 聚合应用名 + 环境进标题，多环境文档页一眼分清
+                        // 标题聚合应用名 + 环境
                         .title(name + " API 文档（" + profile + "）")
                         .description(name + " 项目 API 文档。")
                         .contact(new Contact().name("team")));
@@ -71,12 +66,12 @@ public class SwaggerConfig {
 
 要点：
 
-- **两个条件守卫缺一不可**：`@ConditionalOnProperty` 管环境开关（生产关文档即不装配），`@ConditionalOnMissingBean` 管下游覆盖点（多重守卫见 java-autoconfigure）。
+- 两个条件守卫缺一不可：`@ConditionalOnProperty` 管环境开关（生产关文档即不装配），`@ConditionalOnMissingBean` 管下游覆盖点（多重守卫见 `java:java-autoconfigure`）。
 - 可加 `@PostConstruct` 打印访问地址（`/swagger-ui/index.html`），`log.debug` 级别。
 
-## 二、下游定制：Bearer SecurityScheme（联调免手贴 token）
+## 三、下游定制：Bearer SecurityScheme（联调免手贴 token）
 
-需要登录态调试的项目，自声明 OpenAPI Bean（盖掉默认）加 SecurityScheme——Swagger UI 的 Authorize 页签粘一次 token 全局生效，不用每接口手贴 Authorization 头：
+需要登录态调试的项目，自声明 OpenAPI Bean（盖掉默认）加 SecurityScheme：
 
 ```java
 @Bean
@@ -95,7 +90,7 @@ public OpenAPI openApi() {
 
 > 免登录的项目不配，不为配而配。多模块按业务分组可加 `GroupedOpenApi`（`group()` + `pathsToMatch()`），按需。
 
-## 三、yml 配置（dev 开 / prod 关）
+## 四、yml 配置（dev 开 / prod 关）
 
 dev/local profile：
 
@@ -109,11 +104,11 @@ springdoc:
     doc-expansion: full
     try-it-out-enabled: true
     url: /v3/api-docs
-  # 只扫业务包——不配会把第三方 starter 的端点一并扫进文档
+  # 只扫业务包
   packages-to-scan: <项目根包>
 ```
 
-prod profile（**双开关缺一不可**）：
+prod profile（双开关缺一不可）：
 
 ```yaml
 springdoc:
@@ -123,9 +118,7 @@ springdoc:
     enabled: false      # 关 UI，连带默认 SwaggerConfig 不装配（@ConditionalOnProperty）
 ```
 
-- 只关 UI 会留下可被直接读取的 `/v3/api-docs` JSON；**生产暴露文档 = 递接口清单给攻击者**。
-
-## 四、注解样例（Controller / Request）
+## 五、注解样例（Controller / Request）
 
 ```java
 @Tag(name = "订单管理")   // 文档分组名：中文业务域，不是类名直译
@@ -134,9 +127,6 @@ springdoc:
 @RequiredArgsConstructor
 public class OrderController {
 
-    /**
-     * javadoc 给读代码的人；@Operation 给看文档的人——并存不冲突。
-     */
     @Operation(summary = "创建订单（幂等，带 Idempotency-Key 重复提交返回原单）")
     @PostMapping
     public ApiResult<OrderVo> create(@Valid @RequestBody OrderCreateRequest request) {
@@ -171,16 +161,3 @@ public class OrderCreateRequest {
     private Integer source;
 }
 ```
-
-> 敏感字段样例值用掩码（`138****0000`），真实值不进 @Schema（SKILL.md 四；敏感数据体系见 `java:java-sensitive-data`）。
-
-## 五、红线清单
-
-- **禁混 springfox 系**注解（`@Api`/`@ApiOperation`/`@ApiModel`/`@EnableSwagger2`）与依赖——Boot 3/4 起不来，两套并存另一套是死注解。
-- **禁 springdoc 2.x 与其他接口文档 starter**；统一 springdoc 3.x。
-- 版本父 pom 统一管；注解版本由 springdoc 传递，子模块不写版本号。
-- Controller 类必 `@Tag`、接口方法必 `@Operation`、Request/Vo 必 `@Schema`（java 插件 lint `java-controller-doc` 拦截）。
-- `packages-to-scan` 必配业务包，不扫第三方端点。
-- 生产双开关：`springdoc.api-docs.enabled: false` + `springdoc.swagger-ui.enabled: false`，缺一即泄漏。
-- `@Schema`/`@Operation` 不写真实敏感样例值；改字段同步改文档注解。
-- 统一响应包装不逐方法 `@ApiResponse`；内部端点 `@Hidden`。

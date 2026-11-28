@@ -2,7 +2,7 @@
 
 > 项目没有等价基建（Grep `RedisTemplate` 封装/`RedisCacheOperations` 无命中）时按本模板自建。装配注册（条件守卫/imports/开关）见 `java:java-autoconfigure`。类名/包名按项目改。
 
-## 〇、模块骨架
+## 一、模块骨架
 
 ```text
 <cache-module>/
@@ -18,7 +18,7 @@
         └── org.springframework.boot.autoconfigure.AutoConfiguration.imports
 ```
 
-## 一、序列化配置（RCE 防线核心，逐行照抄口径）
+## 二、序列化配置（RCE 防线核心，逐行照抄口径）
 
 ```java
 @Configuration
@@ -93,7 +93,7 @@ public class RedisConfigProperties {
 }
 ```
 
-## 二、key 拼接工具 + 统一入口
+## 三、key 拼接工具 + 统一入口
 
 ```java
 public final class RedisUtils {
@@ -140,7 +140,7 @@ public class RedisClient implements RedisCacheOperations {
 }
 ```
 
-## 三、read-through + 正/负缓存模板
+## 四、read-through + 正/负缓存模板
 
 ```java
 @Component
@@ -200,7 +200,7 @@ public XxxDetailVo rebuildCache(Long id) {           // 单飞回源：拿锁的
 }
 ```
 
-## 四、Lua 脚本（原子复合操作）
+## 五、Lua 脚本（原子复合操作）
 
 ```java
 /** 原子复合操作（判断+写+过期/计数）走 Lua，禁应用层多步拼（并发窗口 + 多次 RTT）。 */
@@ -218,11 +218,3 @@ public class RedisScriptExecutor {
     }
 }
 ```
-
-## 红线
-
-- **禁**多态 NON_FINAL 不配白名单（RCE）；**禁**缓存复用 Web 全局 ObjectMapper。
-- **禁**永不过期（无显式长 TTL + 注释理由的例外）；**禁**批量统一 TTL 无抖动。
-- **禁**先删缓存再更库；**禁**只靠 TTL 不主动删。
-- **禁**业务代码散用裸 RedisTemplate / 手拼 key；**禁** `KEYS` 遍历业务数据（用 SCAN/索引 Set）。
-- **禁**JDK 原生序列化做 Value；**禁**缓存模块与锁模块互拽依赖（Lettuce/Redisson 各归各）。

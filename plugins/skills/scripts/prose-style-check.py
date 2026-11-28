@@ -13,6 +13,17 @@
 符号纪律（反模式二十七）：
   5. 正文禁 emoji 与 ✅❌⚠✓✗ 等视觉符号（ERROR）——指令/判定/状态语义一律文字词；
      豁免：代码块内、「」引号内（产出外观指定，如报告模板「⚠ …」）、行内代码字面量
+段落枚举与序号纪律（反模式二十「列举 ≥2 项用列表」+ 一行一事）：
+  6a. 正文段落含 ≥2 个全角分号（ERROR）——分号串枚举是挤在一段里的列表，改列表形式；
+      表格行、代码块、标题不查
+  6b. 列表项含全角分号（ERROR，行内代码与「」引号内不计）——一条列表项一件事，
+      分号串第二条规则就拆成下一条
+  7. 标题序号 〇 / 0（ERROR）——序号从一始；前置内容写「前置：」，不造第 0 节
+checklist 纪律（反模式二十五：收尾闸门挑最易跳环节，不全文复述）：
+  10. Checklist 项含节引用「第 X 节 / 条」（ERROR）——勾选项必须自包含，读者不回翻正文
+  8. SKILL.md 与 references/*.md 正文含「为什么」或「原因：」（ERROR）——机制解释收割到
+     插件根 RATIONALE.md（一级标题分类、二级标题问题）；「写明原因 / 说明原因」类指令不拦
+  9. RATIONALE.md 结构（ERROR，存在才查）——二级标题必须是问题：含 为什么/什么/哪/吗 或以「？」结尾
 另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
 
 用法：python3 plugins/skills/scripts/prose-style-check.py [SKILL.md ...]
@@ -87,6 +98,128 @@ def parse_sections(text: str) -> dict:
     }
 
 
+def semicolon_enum_errors(text: str) -> list[str]:
+    """第 6 检：正文段落含 ≥2 个全角分号 = 分号串内联枚举，改列表（反模式二十）。
+
+    段落块 = 连续的正文散文行（空行、标题、列表项、表格行、代码块行断块）；
+    列表项的分号不查（一行一事归第 3 检的 90 字上限管）。
+    """
+    errors: list[str] = []
+    block: list[str] = []
+    in_fence = False
+
+    def flush() -> None:
+        if not block:
+            return
+        joined = "".join(block)
+        count = joined.count("；")
+        if count >= 2:
+            errors.append(f"段落分号枚举 {count} 处（≥2 即内联枚举，改列表）：{joined[:48]}…")
+        block.clear()
+
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("```"):
+            flush()
+            in_fence = not in_fence
+            continue
+        if in_fence or not s:
+            flush()
+            continue
+        if s.startswith("#") or LI_RE.match(line) or s.startswith("|"):
+            flush()
+            continue
+        block.append(s)
+    flush()
+    return errors
+
+
+def zero_numbering_errors(text: str) -> list[str]:
+    """第 7 检：标题用 〇 / 0 当序号（第 0 节）——序号从一始，前置内容写「前置：」。"""
+    errors: list[str] = []
+    for line in text.split("\n"):
+        s = line.strip()
+        if re.match(r"^#{1,6}\s+(〇|0)[、.）:：]", s):
+            errors.append(f"标题序号 〇/0（前置写「前置:」，序号从一始）：{s[:40]}")
+    return errors
+
+
+WHY_WORD_RE = re.compile(r"为什么|(?<!说明)(?<!写明)(?<!注明)原因：")
+
+
+def explanation_errors(text: str) -> list[str]:
+    """第 8 检：SKILL 与 references 正文含「为什么 / 原因：」= 机制解释，收割到 RATIONALE.md。"""
+    errors: list[str] = []
+    in_fence = False
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not s:
+            continue
+        if WHY_WORD_RE.search(line):
+            errors.append(f"机制解释去插件 RATIONALE.md（skill 只留规则与踩坑标签）：{s[:44]}")
+    return errors
+
+
+def rationale_errors(rationale_path: str) -> list[str]:
+    """第 9 检：RATIONALE.md 结构——一级标题分类，二级标题必须是问题。"""
+    errors: list[str] = []
+    with open(rationale_path, encoding="utf-8", errors="ignore") as f:
+        for line in f:
+            s = line.strip()
+            if s.startswith("## ") and not s.startswith("###"):
+                head = s[3:].strip()
+                if not re.search(r"为什么|什么|哪|吗|？", head):
+                    errors.append(f"RATIONALE.md 二级标题必须是问题（为什么/什么/哪/吗/？）：{head[:40]}")
+    return errors
+
+
+def plugin_root_of(skill_path: str) -> str | None:
+    """SKILL.md 路径 → 插件根（向上找含 RATIONALE.md 或 skills/ 父目录）。"""
+    d = os.path.dirname(os.path.abspath(skill_path))
+    for _ in range(4):
+        if os.path.basename(d) == "skills":
+            plugin = os.path.dirname(d)
+            return plugin
+        d = os.path.dirname(d)
+    return None
+
+
+def list_item_semicolon_errors(text: str) -> list[str]:
+    """第 6b 检：列表项含全角分号 = 一条串两件事，拆成多条（行内代码与「」引号内不计）。"""
+    errors: list[str] = []
+    in_fence = False
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not LI_RE.match(line):
+            continue
+        bare = QUOTE_SPAN_RE.sub("", line)
+        if "；" in bare:
+            errors.append(f"列表项分号串联（一行一事，拆成多条）：{s[:48]}")
+    return errors
+
+
+def checklist_ref_errors(text: str) -> list[str]:
+    """第 10 检：Checklist 项含「第 X 节 / 条」引用——勾选项必须自包含。"""
+    errors: list[str] = []
+    in_fence = False
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not s.startswith("- [ ]"):
+            continue
+        if re.search(r"第[一二三四五六七八九十0-9]+[节条章]", s):
+            errors.append(f"Checklist 项禁节引用（自包含断言）：{s[:44]}")
+    return errors
+
+
 def check_file(path: str) -> tuple[list[str], list[str]]:
     """检查单个 md 文件，返回 (errors, warnings)——ERROR 决定退出码，WARN 只报。"""
     rel = os.path.relpath(path) if os.path.exists(path) else path
@@ -98,6 +231,11 @@ def check_file(path: str) -> tuple[list[str], list[str]]:
 
     if m["dash"]:
         errors.append(f"破折号焊接 {m['dash']} 处（标题分隔符除外，正文应为 0）")
+    errors.extend(semicolon_enum_errors(text))
+    errors.extend(list_item_semicolon_errors(text))
+    errors.extend(zero_numbering_errors(text))
+    errors.extend(explanation_errors(text))
+    errors.extend(checklist_ref_errors(text))
     n = m["body_count"]
     if n and m["bold"] / (n / 100) > BOLD_PER_100:
         errors.append(f"粗体 {m['bold']} 处 / {n} 正文行（>{BOLD_PER_100}/百行，过饱和）")
@@ -163,15 +301,41 @@ def main() -> int:
         return 1
     total_err = 0
     total_warn = 0
+    flagged_files = 0
+    seen_plugins: set[str] = set()
     for t in targets:
         errs, warns = check_file(t)
+        if errs or warns:
+            flagged_files += 1
         total_err += len(errs)
         total_warn += len(warns)
+        plugin = plugin_root_of(t)
+        if not plugin or plugin in seen_plugins:
+            continue
+        seen_plugins.add(plugin)
+        for ref in sorted(glob.glob(os.path.join(plugin, "skills", "*", "references", "*.md"))):
+            with open(ref, encoding="utf-8", errors="ignore") as f:
+                ref_errs = explanation_errors(f.read())
+            if ref_errs:
+                flagged_files += 1
+            for e in ref_errs:
+                total_err += 1
+                print(f"❌ {os.path.relpath(ref)}")
+                print(f"    ERROR {e}")
+        rationale = os.path.join(plugin, "RATIONALE.md")
+        if os.path.isfile(rationale):
+            rat_errs = rationale_errors(rationale)
+            if rat_errs:
+                flagged_files += 1
+            for e in rat_errs:
+                total_err += 1
+                print(f"❌ {os.path.relpath(rationale)}")
+                print(f"    ERROR {e}")
     if total_err:
-        summary = f"{len(targets)} 个文件，{total_err} 处 ERROR / {total_warn} 处 WARN"
+        summary = f"{flagged_files} 个文件命中，{total_err} 处 ERROR / {total_warn} 处 WARN"
         print(f"\n❌ {summary}（判据见 known-bad-patterns 二十/二十七）")
         return 1
-    print(f"\n✅ {len(targets)} 个 SKILL.md 排版达标（{total_warn} 处 WARN）")
+    print(f"\n✅ 排版达标（{len(targets)} 个 SKILL.md / {len(seen_plugins)} 个插件，{total_warn} 处 WARN）")
     return 0
 
 

@@ -4,11 +4,9 @@
 
 > 方法论（Gate 是什么、怎么判）见 `ainmm:ainmm-norms` 的 `references/verification-gates.md`；本文件只给该栈的完整命令形态。**项目特化**（真实模块名、覆盖率基线、base 模块名）由 `/project:new` 填实到项目 `.claude/rules/verification-gates.md`，本文件不绑具体项目。
 
-> 关联：DDD 分层见 `java:ddd-code-style`；命名/注释见 [java-code-style.md](java-code-style.md)；踩坑见 [java-pitfalls.md](java-pitfalls.md)。
-
 ## Gate 1 — 编译 / 类型
 
-最低门槛：代码能编译通过、类型正确。后端无独立类型检查（Java 编译即类型检查）。
+最低门槛：编译通过。
 
 | 目标 | 命令（按项目实际模块/路径替换） | 通过标准 |
 | --- | --- | --- |
@@ -29,7 +27,7 @@ DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响函数/流 | 改动是否越层（web 直接碰 infra、domain 引入 Spring 注解） |
 | `get_impact_radius` / `get_affected_flows` | 评估改动爆炸半径 | 是否意外波及无关执行路径 |
 | 分层自检 | 对照 `java:ddd-code-style`（web/biz/domain/infra 四层职责 + 依赖方向） | 层间依赖方向、域模型不掺框架注解 |
-| 文档注解自检 | 对照 [java-code-style.md](java-code-style.md) DTO 注释密度前置铁律 | 本批新增/改动的 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界）、`@Operation` 同步——只写 javadoc 不标 @Schema = 文档无字段说明 |
+| 文档注解自检 | 对照 [java-code-style.md](java-code-style.md) DTO 注释密度前置铁律 | 本批新增/改动的 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界）、`@Operation` 同步 |
 | 踩坑对照 | 逐条核对 [java-pitfalls.md](java-pitfalls.md) | `javax.*`、`saveOrUpdate`、裸 `name()`、清空字段 set null、hutool 等 |
 
 ## Gate 3 — 单元测试

@@ -1,7 +1,6 @@
 # 全局异常处理器与特殊链路模板
 
-> `@RestControllerAdvice` 完整可抄模板 + 三条「异常部署位置特殊」的链路（过滤器、JWT 校验、异常链查找）。配合 [`error-infrastructure.md`](error-infrastructure.md) 的异常族使用。
-> 示例类名为团队 base 库风格，其他项目替换为等价基建。
+> 配合 [`error-infrastructure.md`](error-infrastructure.md) 的异常族使用；示例类名为团队 base 库风格，其他项目替换为等价基建。
 
 ## 一、GlobalExceptionHandler 完整模板
 
@@ -59,7 +58,7 @@ public class GlobalExceptionHandler {
                 .body(ApiResult.fail(CommonResultCode.INVALID_PARAM_VALUE, errors));  // data 带字段错误 map
     }
 
-    /** GET query 对象绑定（@Valid 标在 model attribute 上）校验失败——漏这路 GET 校验失败会兜成 500。 */
+    /** GET query 对象绑定（@Valid 标在 model attribute 上）校验失败，漏这路会兜成 500。 */
     @ExceptionHandler(BindException.class)
     public ResponseEntity<ApiResult<Map<String, String>>> handleBindException(BindException e) {
         Map<String, String> errors = collectFieldErrors(e.getBindingResult());
@@ -143,13 +142,13 @@ public class GlobalExceptionHandler {
 
 扩展点：
 
-- **可选指标挂钩**：构造注入 `ObjectProvider<ExceptionCounterMetrics>`（`getIfAvailable()` 判空再记）——observability 不在类路径时安全跳过，可选协作者注入与库纯净性见 `java:java-autoconfigure` 六。
-- **同档不同类型须单独 handler**：平行异常（不继承 Biz/System 的领域异常，如 FileStorageBizException）不会被父类 handler 接住——**继承体系或独立 handler，二选一别漏**。
-- handler 方法**不加 public 之外的修饰**、返回 `ResponseEntity<ApiResult<...>>`，别直接返回 ApiResult 丢失状态码控制。
+- 可选指标挂钩：构造注入 `ObjectProvider<ExceptionCounterMetrics>`（`getIfAvailable()` 判空再记），observability 不在类路径时安全跳过；可选协作者注入见 `java:java-autoconfigure`。
+- 同档不同类型须单独 handler：平行异常（不继承 Biz/System 的领域异常，如 FileStorageBizException）不会被父类 handler 接住，继承体系或独立 handler 二选一别漏。
+- handler 方法不加 public 之外的修饰，返回 `ResponseEntity<ApiResult<...>>`，别直接返回 ApiResult 丢失状态码控制。
 
 ## 二、过滤器内异常处理模板（到不了 ControllerAdvice）
 
-`OncePerRequestFilter` 里抛出的异常不经过 DispatcherServlet，`@RestControllerAdvice` 接不到——冒泡成默认 500。**过滤器内自行捕获，委托 EntryPoint 直接写响应**：
+过滤器抛出的异常到不了 `@RestControllerAdvice`，须就地捕获，委托 EntryPoint 直接写响应：
 
 ```java
 /**
@@ -210,7 +209,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 }
 ```
 
-JWT 校验器里**先子类后父类**（auth0 库 `TokenExpiredException` 是 `JWTVerificationException` 子类，先捕父类会把过期吞成无效）：
+JWT 校验器里先子类后父类（先捕父类会把过期吞成无效）：
 
 ```java
 public JwtAuthentication verify(String token) {
@@ -232,11 +231,11 @@ public void asyncExport(Long taskId) {
     try {
         doExport(taskId);
     } catch (Exception e) {
-        // 不 catch：异常静默吞掉，提交方与全局处理器都感知不到
+        // 异步异常不传播：不捕获即静默丢失，提交方与全局处理器都感知不到
         log.error("异步导出失败 [traceId={}]: taskId={}", TraceUtil.getTraceId(), taskId, e);
         markTaskFailed(taskId, e.getMessage());                    // 失败状态回写，别让任务永远「进行中」
     }
 }
 ```
 
-需要向提交方回传失败语义时走 Future 异常通道（`CompletableFuture<T>` 抛出后 `join()/get()` 处 rethrow），提交方再决定抛业务异常还是补偿——不在任务里裸抛完事。
+需要向提交方回传失败语义时走 Future 异常通道（`CompletableFuture<T>` 抛出后 `join()/get()` 处 rethrow），提交方再决定抛业务异常还是补偿，不在任务里一抛了之。

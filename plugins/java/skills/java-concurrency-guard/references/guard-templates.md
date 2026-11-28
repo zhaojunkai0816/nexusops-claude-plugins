@@ -1,7 +1,6 @@
 # 防护四件套自建模板（锁 / 幂等 / 限流 / 熔断）
 
 > 项目没有等价防护基建（Grep `@DistributedLock`/`@Idempotent` 等无命中）时按本模板自建：注解 + 切面 + 共用 SpEL 解析。装配注册（imports/开关/条件守卫）见 `java:java-autoconfigure`，此处只给防护本体。类名/包名按项目改。
-> 同族同构约定：方法注解 + SpEL key + AOP 切面 + 失败抛业务异常（HTTP 200 + 业务码）。
 
 ## 〇、共用 SpEL key 解析器（带缓存）
 
@@ -23,7 +22,7 @@ public class SpelKeyParser {
 }
 ```
 
-**复用判据**（见 java-autoconfigure 六）：多个防护模块共用一份解析器时，单向依赖可复用；会成环各自带一份。
+复用判据（见 java-autoconfigure 六）：多个防护模块共用一份解析器时，单向依赖可复用；会成环各自带一份。
 
 ## 一、@DistributedLock（短持有 + watchdog）
 
@@ -79,7 +78,7 @@ public class RedissonLockOperator implements LockOperator {
     public boolean tryLock(String key, long waitTime, long expireTime) {
         RLock lock = redisson.getLock(key);
         try {
-            // leaseTime=-1 → watchdog：每 10s 自动续期到 30s，业务超时不误释、宕机不死锁
+            // leaseTime=-1 → watchdog 自动续期
             return lock.tryLock(waitTime, expireTime, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -132,11 +131,11 @@ public class IdempotentAspect {
         if (key.length() > 128) {
             key = DigestUtils.md5DigestAsHex(key.getBytes());   // 超长摘要，防 Redis key 过长
         }
-        // trySet = SET NX EX：TTL 内不释放、方法结束不释放、到期自然失效
+        // trySet 原子抢占：TTL 内不释放、方法结束不释放、到期自然失效
         if (!tokenStore.tryAcquire(key, idempotent.expireTime())) {
             throw new BizException(CommonResultCode.IDEMPOTENT_REJECTED, idempotent.message());
         }
-        return pjp.proceed();      // 抢到即放行；token 不在 finally 删——删了幂等窗口就穿了
+        return pjp.proceed();      // 抢到即放行；token 不在 finally 删，删了幂等窗口就穿了
     }
 }
 ```
@@ -239,11 +238,3 @@ public class CircuitBreakerAspect {
     }
 }
 ```
-
-## 红线
-
-- **禁**固定 key（无业务维度）——全局串行/全局一次性，事故级。
-- **禁**幂等 token 主动删除/finally 释放——窗口穿透。
-- **禁**绕过操作接口直用 `RedissonClient` 加解锁——误释他人锁。
-- **禁**拿 `RLock` 做幂等 token（方法返回即释，防不住连点）；**禁**拿 token 做互斥（TTL 过后照样并发）。
-- **禁**熔断包自家内存逻辑/漏标外部依赖调用——前者无意义，后者才是熔断的目标场景。

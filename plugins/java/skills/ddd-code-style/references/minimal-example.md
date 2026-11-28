@@ -5,8 +5,8 @@ description: DDD 四层最小完整示例：一个聚合（task）走通 web/biz
 
 # 最小示例：一个聚合走通四层（task）
 
-> ddd-code-style skill 的结构基准 reference：主文给了子包白名单，本文件给**长什么样**——目录树 + 每层最小代码。聚合名 `task`、包名 `com.example.app`、模块名 `<app>-xxx` 是占位，换成实际业务的即可。
-> 用法：搭多模块骨架 / 新聚合落包 / 审生成结果时，按第一节目录树**逐包对齐**；类代码按需抄形态（薄 Controller、接口+impl、IService 四件套），第六节是生成高发错位对照。
+> 搭多模块骨架、新聚合落包、审生成结果时，按第一节目录树逐包对齐，生成后过第六节核对清单；类代码按需抄形态（薄 Controller、接口加 impl、IService 四件套）。
+> 聚合名 `task`、包名 `com.example.app`、模块名 `<app>-xxx` 是占位，换成实际业务的即可。
 
 ## 一、目录树（多模块全貌）
 
@@ -286,7 +286,7 @@ public class TaskServiceImpl extends ServiceImpl<TaskMapper, TaskPo> implements 
 
 ```java
 // <app>-infrastructure: task.repo.repository.TaskRepositoryImpl —— implements domain 接口（infra 依赖 domain 的证据）
-// 注入 IService（不是 Mapper）查库；细则见 mybatis-plus.md
+// 注入 IService（不是 Mapper）查库；细则见 references/mybatis-plus.md
 @Repository
 @RequiredArgsConstructor
 public class TaskRepositoryImpl implements TaskRepository {
@@ -324,23 +324,14 @@ public interface TaskPoEntityConverter {
 }
 ```
 
-## 六、生成高发错位对照（自检用）
+## 六、Checklist（骨架生成后逐包核对）
 
-LLM 自由生成时最常造出白名单外的包——对着这张表归位：
-
-| 生成的错位 | 为什么错 | 正确落位 |
-| --- | --- | --- |
-| `biz/<聚合>/model/XxxSaveRequest`、`XxxDetailVo` | Request/Vo 是 web 协议对象，混进编排层 | `web/<聚合>/request/`、`web/<聚合>/vo/` |
-| `biz/<聚合>/XxxBizConfig` | biz 无配置装配职责 | 技术装配归 infra / web 模块级 `config/`；纯参数配置用 `@ConfigurationProperties` 归 infra。多数情况是**删**——不是每个聚合都要 Config |
-| `web/config/XxxDomainConfig`（为 domain 服务写 `@Bean` 装配） | domain 实现标 `@Service` 即可扫描，装配类纯样板 | 删；domain 实现直接 `@Service` + 构造器注入 |
-| `domain/<聚合>/model/XxxRow`、`query/XxxQuery` | 领域读写模型另起包名 | 统一进 `domain/<聚合>/dto/`（领域消费）或 `web/<聚合>/{request,vo}/`（纯协议） |
-| `domain/<聚合>/service/XxxCommand`、`XxxResult` | service 包只放 service | `domain/<聚合>/dto/` |
-| `domain/<聚合>/client/XxxClient` | 外部调用是技术实现 | `infrastructure/<聚合>/client/`；domain 需要外部数据时同 Repository 模式：domain 定义接口、infra 实现 |
-| `domain/<聚合>/file/XxxParser`、`XxxColumns` | 文件解析/导出是技术实现 | `infrastructure/<聚合>/` 下按技术域建包（`parser/`、`writer/`）；模板列定义随实现走 |
-| `web/<聚合>/model/`（Request/Vo 混放） | 协议对象不分子包 | `web/<聚合>/{request/,vo/}` |
-| infra 聚合下平铺 `po/` `mapper/` `service/` `repository/` | 四件套没收拢 | 全部收进 `<聚合>/repo/` 下 |
-| 模块级 `domain/common/`（ErrorCode/PageResult/BizException） | 横切基础设施不是领域内容；且多层消费（domain 抛 BizException、Repository 签名用 PageResult） | 公共基础模块：公司既有 common/core jar 优先，**没有就自建 `<app>-common`**（业务模块都依赖它）；**禁挪 web**（domain→web 反向依赖）、禁留 domain。ApiResult/全局异常处理器/TraceIdFilter 等纯 web 消费的横切留 web 模块级包，不挪 |
-| biz 签名收 Request（`TaskBizService.create(TaskCreateRequest)`、`page(UserPageRequest)`） | Request 是 web 协议对象，跨层污染编排/领域签名 | 实体写：web `XxxRequestConverter` 转 Entity，biz 收 Entity；登录/查询/状态散参直传（主文签名口径） |
-| controller 手写 builder/setter 组装 Entity（`TaskEntity.builder()…build()`） | 绕过 converter 第一选择，映射散落 controller 不可测 | web `XxxRequestConverter`（MapStruct）转 Entity，加工逻辑写 converter default 方法 |
-
-> 表里没有的新类型：先问「协议对象还是领域模型还是技术实现」，再回主文白名单找子包——仍没有就说明该建独立职责包（如 infra 的 `parser/`），但**只在 infra 这种技术层自建**，biz/domain/web 三层不发明新包名。
+- [ ] 四模块子包全部在白名单内，无 `model/`、`query/`、`file/` 等自造包。
+- [ ] infra 四件套收拢在 `<聚合>/repo/`，继承链完整，RepositoryImpl 注入 IService。
+- [ ] biz 只有 `TaskBizService` 接口与 impl，无 Config、无 model 包。
+- [ ] biz、domain 签名无 Request、Vo，实体写已由 web converter 转 Entity。
+- [ ] Command、QueryDto、Result 放 domain 的 `dto/`，service 包只有领域服务。
+- [ ] Po 只在 infra，domain、biz、web 无 Po import，转换器双端点名。
+- [ ] BizException、PageResult 在公共基础模块，ApiResult 在 web 模块级包。
+- [ ] 包路径无层名段，聚合直接挂应用根包。
+- [ ] 外部调用、文件解析、导出落在 infra 的 `client/`、`parser/`、`writer/`。

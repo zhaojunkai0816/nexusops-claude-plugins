@@ -1,7 +1,5 @@
 # 控制流结构与分支密度（三轴预算 + 五手法）
 
-> AI 生成代码最常见的结构病灶：if 嵌套深层叠、for 套 if、else-if 长链、扁平 if 瀑布（深度 1 但十几个 if 顺序堆叠）。
-> 本 reference 给**可判定的预算阈值**（不是「要优雅」的空话）与**五个降维手法**（正反例成对）。
 > 机械可查项已下沉 lint hook（`java-deep-nesting` 嵌套深度 / `java-else-if-chain` else-if 链，ERROR 拦截）；圈复杂度与重复模式靠本页 + review 对照。
 
 ## 一、原则：嵌套不是罪，没有名字的嵌套才是
@@ -14,13 +12,13 @@
   - **本质复杂度**：CSV 引号转义、帧协议解析、事务重试——业务本身就是状态机。不消灭，显式化（手法五）
   - **偶然复杂度**：防御式堆叠、for-if 累积、else-if 链、复制粘贴分支——生成代码的惯性产物。消灭
 
-生成侧根因（为什么 AI 会长出嵌套树，写码时对照自检）：
+生成侧病灶根因（写码时对照自检，五类惯性产物）：
 
-1. **AC 直译**：每个验收条件/边界情况 → 一个 if，需求分支树直译成控制流树
-2. **防御式堆叠**：把「健壮」理解为到处判空判边界，逐点内联检查而非入口集中卫语句
-3. **局部性缺陷**：写 for 时看不到 30 行后要套的 if，没有全局结构预算——所以**嵌套到第 4 层必须停**是硬纪律
-4. **补丁式生长**：修 bug 往最深分支塞 if（局部 diff 最小），嵌套只增不减
-5. **领域放大器**：解析器/协议/重试本质是状态机，用「布尔标志 + 嵌套 if」最直白地表达——偶然复杂度叠在本质复杂度上
+1. AC 直译：每个验收条件或边界情况直译成一个 if，需求分支树长成控制流树
+2. 防御式堆叠：把「健壮」理解为到处判空判边界，逐点内联检查而非入口集中卫语句
+3. 局部性缺陷：写 for 时看不到 30 行后要套的 if，没有全局结构预算，嵌套到第 4 层必须停是硬纪律
+4. 补丁式生长：修 bug 往最深分支塞 if（局部 diff 最小），嵌套只增不减
+5. 领域放大器：解析器 / 协议 / 重试本质是状态机，用布尔标志加嵌套 if 表达，偶然复杂度叠在本质复杂度上
 
 ## 二、三轴复杂度预算（可判定的红线）
 
@@ -46,17 +44,15 @@ P2（review 建议）：布尔标志隐式状态机（`inQuotes`/`escapedQuote` 
 
 ```java
 // ❌ 防御堆叠：主逻辑一路右移，第 3 层才干活
-public PaymentDetailVo detail(Long id) {
-    if (id != null) {
-        Payment payment = repository.findById(id).orElse(null);
-        if (payment != null) {
-            if (payment.getStatus() == SUBMITTED) {
-                return assembleDetail(payment);   // 主逻辑在第 3 层
-            }
+if (id != null) {
+    Payment payment = repository.findById(id).orElse(null);
+    if (payment != null) {
+        if (payment.getStatus() == SUBMITTED) {
+            return assembleDetail(payment);   // 主逻辑在第 3 层
         }
     }
-    return null;
 }
+return null;
 
 // ✅ 卫语句：非法态早退，主逻辑 0 层
 public PaymentDetailVo detail(Long id) {
@@ -81,7 +77,6 @@ for (int index = 0; index < length; index++) {
         if (inQuotes) {
             cell.append(current);
             if (crlfPair) { cell.append('\n'); index++; }   // 第 4 层
-            physicalLine++;
         } else { /* 收尾当前行，5 行 */ }
         continue;
     }
@@ -101,7 +96,7 @@ for (int index = 0; index < length; index++) {
 
 ### 手法三：表驱动替代分支链
 
-else-if 链 → 集合/Map 查表。加状态 = 加一行数据，不是加一个分支；漏改分支的 bug 面消失。
+else-if 到第 3 个分支就表驱动（hook 红线在 ≥5 分支）：链 → 集合/Map 查表，加状态 = 加一行数据，不是加一个分支；漏改分支的 bug 面消失。
 
 ```java
 // ❌ 硬编码分支链：哪些码终态哪些码重试，埋在 if 条件里
@@ -191,9 +186,7 @@ private static final List<Checker<PaymentFormSnapshot>> CHECKS = List.of(
     PaymentFormChecks::requireFields,
     PaymentFormChecks::requireContract,
     PaymentFormChecks::requireWarehouseIfInStock,
-    PaymentFormChecks::requirePlanRow,
-    PaymentFormChecks::planRowsComplete,
-    /* ... */
+    /* ... ×9 */
 );
 
 public String validate(PaymentFormSnapshot s) {
@@ -209,16 +202,6 @@ public String validate(PaymentFormSnapshot s) {
 
 ## 五、机械自查与 review 对照
 
-- **hook 自动拦（ERROR 拦截，命中即按本页手法重构）**：`java-deep-nesting` 控制关键字缩进 ≥20 列（≥5 层）、`java-else-if-chain` 同链 `} else if` 累计 ≥4 个（≥5 分支）
+- **hook 自动拦（ERROR 拦截，命中即按本页手法重构，不静默绕过）**：`java-deep-nesting` 控制关键字缩进 ≥20 列（≥5 层）、`java-else-if-chain` 同链 `} else if` 累计 ≥4 个（≥5 分支）
 - **review 对照（hook 查不了的）**：圈复杂度、重复三元组、布尔链长度、隐式状态机——按第二节预算逐轴核对
 - **豁免标注**：状态机显式化后转移逻辑仍深的，方法注释注明豁免，review 不再报
-
-## Checklist（编码时对照）
-
-- [ ] 边界检查集中在函数头卫语句，主路径零缩进（手法一）
-- [ ] 嵌套到第 4 层即停，该层块提取为命名方法（手法二）——不做第 5 层
-- [ ] else-if 到第 3 个分支就想表驱动（手法三）；解析器/协议/重试直接手法五
-- [ ] 遍历+判断+累积先想流式谓词；多值累积用提取不用硬 Stream（手法四）
-- [ ] 校验/分流规则 ≥10 条或出现 3+ 条件布尔链 → 规则表化（第四节）；≤5 条不抽象
-- [ ] 超深豁免必须已状态机显式化 + 注释标注，不留隐式布尔标志（手法五）
-- [ ] lint `java-deep-nesting` / `java-else-if-chain` 命中 → 按对应手法重构，不静默绕过

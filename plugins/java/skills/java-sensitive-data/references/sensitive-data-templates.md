@@ -1,6 +1,6 @@
 # 脱敏与加密自建模板
 
-> 项目没有等价基建（Grep `@Desensitize`/`@Encrypt` 无命中）时按本模板自建。两模块**平级互不依赖**——只脱敏不加密（内部系统展示合规就够）或只加密不脱敏（接口不出敏感值）都合法，按需引/建。装配注册见 `java:java-autoconfigure`。类名/包名按项目改。
+> 项目没有等价基建（Grep `@Desensitize`/`@Encrypt` 无命中）时按本模板自建。两模块平级互不依赖：只脱敏不加密（内部系统展示合规就够）或只加密不脱敏（接口不出敏感值）都合法，按需引/建。装配注册见 `java:java-autoconfigure`。类名/包名按项目改。
 
 ## 一、脱敏（输出层）
 
@@ -86,7 +86,7 @@ public class DesensitizeSerializer extends JsonSerializer<String> {
 }
 ```
 
-注册到容器 ObjectMapper（**非 web 库纯净写法**，见 java-autoconfigure 一）：
+注册到容器 ObjectMapper（非 web 库纯净写法，见 java-autoconfigure 一）：
 
 ```java
 @Bean
@@ -169,7 +169,7 @@ public class ConfigKeyProvider implements KeyProvider {
 
 ### 3. 加密 TypeHandler（写加密读解密，null 直通）
 
-```java`
+```java
 /** 加密列 TypeHandler：写库前加密、读库后解密；继承覆盖 algorithm/keyId 支持多密钥字段。 */
 public class EncryptTypeHandler extends BaseTypeHandler<String> {
 
@@ -201,7 +201,6 @@ public class EncryptTypeHandler extends BaseTypeHandler<String> {
 
     private CipherService cipher() { /* 取单例 CipherService(KeyProvider) */ return null; }
 }
-
 ```
 
 > 依赖版本注意：`BaseTypeHandler` 用 mybatis **3.5.x**（泛型版），别拿父 pom 里 mybatis-spring-boot-starter 的版本属性当 core 版本（3.0.x 非泛型、方法签名不同，编译即报错）。
@@ -239,12 +238,3 @@ public class StrongEncryptTypeHandler extends EncryptTypeHandler {
 @Encrypt(keyId = "strong")
 private String idCard;
 ```
-
-## 红线
-
-- **禁**脱敏改内存对象值——只许序列化层拦截；发现「把字段 set 成掩码再返回」的实现立即打回。
-- **禁**加密列唯一索引 / 等值比较（IV 随机密文不固定）——精确匹配建盲索引列。
-- **禁**XML 动态 SQL `#{}` 不带 `typeHandler` 直写加密列（写明文绕过加密）。
-- **禁**密钥/明文/密文进日志与异常消息（降级日志只记列名与异常类型）。
-- **禁**手动操作脱敏 ThreadLocal（set/remove）——只走 `runWithout...` API 封闭。
-- **禁**脱敏模块与加密模块互相依赖——平级独立，消费方按需各引。

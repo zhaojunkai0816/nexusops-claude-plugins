@@ -1,7 +1,5 @@
 # MyBatis-Plus 全局装配
 
-> `java:mybatis` skill 的装配 reference：依赖 + MybatisPlusConfig（插件链顺序、DbType 显式声明、MetaObjectHandler 注册）。
-
 ## 一、依赖
 
 ```xml
@@ -15,9 +13,10 @@
 </dependency>
 ```
 
-- Spring Boot 4 用 `-spring-boot4-starter`；Boot 3 项目用 `-spring-boot3-starter`（两者不通用——boot3 starter 在 Boot 4 下不装配）。
-- 3.5.17+ 的 `IService`/`ServiceImpl` 在 `com.baomidou.mybatisplus.spring.service(.impl)`，旧 `extension.service` import 无兼容类。
-- **新版 MP 将 JSqlParser 拆包**——分页插件依赖 JSqlParser 做 SQL 改写，需单独引入 `mybatis-plus-jsqlparser`，否则分页/插件报找不到类。
+- Spring Boot 4 用 `-spring-boot4-starter`；Boot 3 项目用 `-spring-boot3-starter`。
+  - 两者不通用：boot3 starter 在 Boot 4 下不装配。
+- 新版 MP 将 JSqlParser 拆包：分页插件依赖 JSqlParser 做 SQL 改写，需单独引入 `mybatis-plus-jsqlparser`。
+  - 不引入则分页、插件报找不到类。
 
 ## 二、MybatisPlusConfig
 
@@ -43,13 +42,13 @@ public class MybatisPlusConfig {
 }
 ```
 
-### 插件链顺序（为什么分页必须最后）
+### 插件链顺序
 
-分页拦截器会重写 SQL 加 LIMIT；若它先于乐观锁执行，乐观锁 UPDATE 的条件会被分页重写破坏 → 版本号校验失效。顺序：**乐观锁在前、分页最后**。
+乐观锁在前、分页最后。
 
-### DbType 显式声明（为什么）
+### DbType 显式声明
 
-`PaginationInnerInterceptor(DbType.POSTGRE_SQL)` 显式传方言。不传则 MP 默认按 MySQL 生成 COUNT SQL，PostgreSQL 上分页语义错乱。**项目用 PostgreSQL 时必须显式声明**。
+分页插件显式传方言（`DbType.POSTGRE_SQL`）；PostgreSQL 项目必须显式声明。
 
 ### MetaObjectHandler 注册
 
@@ -65,6 +64,5 @@ public class MybatisPlusConfig {
 
 ## Checklist
 
-- [ ] `mybatis-plus-spring-boot4-starter`（Boot 4）/ `-boot3-starter`（Boot 3）+ `mybatis-plus-jsqlparser` 依赖齐全。
-- [ ] MetaObjectHandler 注册为 Bean。
-- [ ] 插件链乐观锁在前、分页最后；分页插件显式传 DbType（PostgreSQL）。
+- [ ] `mybatis-plus-jsqlparser` 已单独引入（缺了分页报找不到类）。
+- [ ] 插件链乐观锁在前、分页最后，分页显式传 DbType（PostgreSQL）。

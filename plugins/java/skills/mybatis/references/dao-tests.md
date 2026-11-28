@@ -1,7 +1,5 @@
 # DAO 层单测
 
-> `java:mybatis` skill 的单测 reference：PageUtil 纯逻辑测试、MetaObjectHandler 需注册 TableInfo、TypeHandler mock JDBC 三件套。
-
 ## 一、PageUtil：纯逻辑单测
 
 不起 Spring 容器，纯 JUnit + AssertJ，`@Nested` + 中文 `@DisplayName` 分组，方法名 snake_case 语义化：
@@ -61,8 +59,7 @@ class PageUtilTest {
 }
 ```
 
-要点：
-- **期望值独立计算**（pages 手算，不复用 `calculatePages`），避免测试与被测共享同一套逻辑自我印证。
+- 期望值独立计算（pages 手算，不复用 `calculatePages`）：避免测试与被测共享同一套逻辑自我印证。
 - 覆盖 null / 越界 / 上限钳制 / 整除 / 空结果各分支。
 
 ## 二、MetaObjectHandler：需注册 TableInfo
@@ -78,13 +75,15 @@ static void registerTableInfo() {
 }
 ```
 
-- 测试实体字段名与处理器 strictFill 声明**一一对应**（createdAt/createdBy/updatedAt/updatedBy/deleted/recordVer）。
+- 测试实体字段名与处理器 strictFill 声明一一对应（createdAt、createdBy、updatedAt、updatedBy、deleted、recordVer）。
 - 当前用户经安全上下文注入：构造带 userCode 的认证对象 set 进 SecurityContextHolder；测未登录分支时清空上下文。
 - MetaObject 用 `SystemMetaObject.forObject(entity)` 包装。
 
-覆盖断言：
-- **insertFill**：已登录 → createdBy/updatedBy=当前用户、deleted=0、recordVer=1、createdAt/updatedAt 非空；未登录 → user 字段 null 但 deleted/recordVer 照填。
-- **updateFill**：只填 update 侧，create 侧原值不被覆盖；strict 语义（updatedBy 已有非空值不被覆盖）；不触碰 deleted/recordVer（仍 null）。
+- insertFill：已登录时 createdBy、updatedBy 为当前用户，deleted 为 0，recordVer 为 1，时间字段非空。
+  - 未登录时 user 字段为 null，但 deleted、recordVer 照填。
+- updateFill：只填 update 侧，create 侧原值不被覆盖。
+  - strict 语义：updatedBy 已有非空值不被覆盖。
+  - 不触碰 deleted、recordVer（仍为 null）。
 
 ## 三、TypeHandler：mock JDBC 三件套
 
@@ -153,7 +152,6 @@ class ExtAttrsTypeHandlerTest {
 
 ## Checklist
 
-- [ ] PageUtil 单测纯逻辑、期望值独立计算，覆盖 null/越界/钳制/整除/空结果。
-- [ ] MetaObjectHandler 单测注册 TableInfo，覆盖 insert/update、已登录/未登录、strict 不覆盖。
-- [ ] TypeHandler 单测 mock JDBC 三件套，覆盖序列化/null 语义/非法 JSON。
-- [ ] 均不起 Spring 容器（纯 JUnit + AssertJ + Mockito）。
+- [ ] PageUtil 单测期望值独立计算（不复用被测内部逻辑）。
+- [ ] MetaObjectHandler 单测启动时注册 TableInfo。
+- [ ] TypeHandler 单测 mock JDBC 三件套。

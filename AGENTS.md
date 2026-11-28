@@ -60,6 +60,16 @@ nexusops-plugins/
 - command 不能被模型自动或经 Skill 工具程序化调用；需要被 agent/流程加载的方法论与模块仍用 skill。
 - 结构细节、Windows / ZCode 兼容、收录与失败静默见 [`plugin-authoring.md`](.claude/rules/plugin-authoring.md)。
 
+## Skill 设计三原则（全局，写/改任何 SKILL.md 与 references 时遵守）
+
+上下文窗口是公共资源，skill 被触发后全文读入模型上下文。判据细则与机检见 `skills:skill-design`、`skills:skill-judge` 与 [`docs/sop/skill-review-sop.md`](docs/sop/skill-review-sop.md)。
+
+- **简洁至上（Token 成本意识）**：只写 AI 不知道的程序性知识（特定业务流程、内部接口规范、团队裁定、真踩坑），默认假设底层大模型已经足够聪明——公共库 API 用法与收益、教科书因果、标准操作教程、可推导的解释一律不写。
+- **自由度匹配**：按任务的脆弱性与可变性定约束级别。高风险、易错操作（DB 迁移、发版、凭据、并发防护）给精确脚本与极少参数（低自由度）；启发式任务（代码评审、设计、文案）给大方向、信任模型推理（高自由度）。
+- **单职责**：一个 skill 只解决一类问题。职责越聚焦，触发条件越精准，上下文占用越紧凑，输出质量越可控；一 skill 扛多类不相关职责时拆分或聚焦。
+
+内容手术纪律：语义性修改（删节、改写、结构重组）必须逐文件 Read 后逐处 Edit 人工判断，禁脚本批量替换；阈值、裁定、命令、落点、引用不可变。
+
 ## agile-dev 交付入口
 
 | 入口 | 做什么 | 详情 |

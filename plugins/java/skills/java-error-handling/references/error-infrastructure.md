@@ -1,9 +1,9 @@
 # 异常体系基础设施模板（自建指南）
 
-> 项目**没有**等价基建（Grep `@RestControllerAdvice` / `ApiResult` / `BizException` 无命中）时，按本模板自建一次、全项目统一复用；**禁**业务代码各自手写响应包装与异常类。类名/包名按项目改，结构照办。
-> 设计意图写在注释里——改结构前先读懂为什么。
+> 项目没有等价基建（Grep `@RestControllerAdvice` / `ApiResult` / `BizException` 无命中）时，按本模板自建一次、全项目统一复用，禁业务代码各自手写响应包装与异常类。类名/包名按项目改，结构照办。
+> 设计意图写在注释里，改结构前先读注释。
 
-## 〇、类族总览
+## 前置：类族总览
 
 ```text
 api/
@@ -17,30 +17,20 @@ exception/
 └── SystemException.java         系统级（HTTP 500）
 ```
 
-领域专属码多了以后可另建 `XxxResultCode` 枚举（同样 `implements ResultCode`），处理器不感知枚举来源——它只读异常携带的 int code。
+领域专属码多了以后可另建 `XxxResultCode` 枚举（同样 `implements ResultCode`），处理器不感知枚举来源，只读异常携带的 int code。
 
 ## 一、ResultCode 接口
 
 ```java
 /**
- * 响应码接口。
- *
- * 设计意图：把「数字 code」与「中文 message」绑定在同一枚举项里，业务层抛
- * BizException 时只传枚举，由全局异常处理器翻译成 ApiResult——避免错误码与
- * 文案在多处分散硬编码、新增码时漏改文案。
+ * 响应码接口：数字 code 与中文 message 绑定在同一枚举项，业务层抛异常只传枚举。
  */
 public interface ResultCode {
 
-    /**
-     * 响应码。业务级用分段数字码（见 CommonResultCode 段注释），成功为 0；
-     * 前端据 code 决定提示与交互，而非依赖 HTTP 状态码。
-     */
+    /** 响应码：分段数字码（见 CommonResultCode 段注释），成功为 0。 */
     int getCode();
 
-    /**
-     * 响应信息。可直接展示给用户的中文文案；通信/系统级错误由全局处理器
-     * 兜底，不向客户端泄露原始堆栈，仅写日志。
-     */
+    /** 响应信息：可直接展示给用户的中文文案。 */
     String getMessage();
 }
 ```
@@ -94,18 +84,8 @@ public enum CommonResultCode implements ResultCode {
 
 ```java
 /**
- * 统一异常基类。
- *
- * 设计意图：把「错误码 + 错误消息」收敛进异常本身，全局异常处理器只须读
- * getCode()/getMessage() 即可组装 ApiResult——业务层抛异常即抛响应，不再
- * 在各处手写 return ApiResult.fail(...)。
- *
- * 机制要点：
- * - 继承 RuntimeException：非受检，业务代码抛出无需方法签名声明 throws。
- * - code 用 int 不用 ResultCode 枚举：构造期取码后异常携带稳定数值，
- *   跨序列化、跨日志输出都不耦合枚举类型。
- * - 消息走 super(message)：getMessage() 即对外文案；ResultCode 默认消息
- *   仅在「未自定义消息」的构造里兜底传入。
+ * 统一异常基类：错误码 + 错误消息收敛进异常本身，全局异常处理器只读
+ * getCode()/getMessage() 即可组装 ApiResult。
  */
 public abstract class AbstractBaseException extends RuntimeException {
 
@@ -165,10 +145,7 @@ public class SystemException extends AbstractBaseException { /* 同构构造器�
 ## 五、ApiResult 统一响应体
 
 ```java
-/**
- * API 统一返回结果。code=0 是唯一成功码；错误时 code 为分段错误码，
- * message 可直显用户，data 携带负载数据（校验失败时为字段错误 map）。
- */
+/** API 统一返回结果：code=0 唯一成功码，message 可直显用户，校验失败时 data 为字段错误 map。 */
 public record ApiResult<T>(int code, String message, T data) implements Serializable {
 
     @Serial
@@ -213,7 +190,6 @@ public record ApiResult<T>(int code, String message, T data) implements Serializ
 
 ## 红线
 
-- **禁**业务代码手写 `new ApiResult<>(数字, 文案, ...)`——只走静态工厂，码与文案绑定的单点在枚举。
-- **禁**裸抛 `RuntimeException`/`IllegalArgumentException` 表达业务失败——落 500 兜底，前端无法按业务分支。
-- **禁**在异常类里塞业务逻辑/ IO——异常只携带 code+message+cause。
-- **禁**同项目第二套响应包装/异常族（新团队并入时对齐既有体系，不并行两套）。
+- 禁业务代码手写 `new ApiResult<>(数字, 文案, ...)`，只走静态工厂，码与文案绑定的单点在枚举。
+- 禁在异常类里塞业务逻辑 / IO，异常只携带 code+message+cause。
+- 禁同项目第二套响应包装 / 异常族（新团队并入时对齐既有体系，不并行两套）。

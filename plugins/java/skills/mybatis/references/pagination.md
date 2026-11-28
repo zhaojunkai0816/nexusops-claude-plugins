@@ -1,7 +1,5 @@
 # 分页：PageResult + PageUtil
 
-> `java:mybatis` skill 的分页 reference：项目自建分页基础设施（PageResult/PageUtil）标准形态 + 分层分页流 + orderBy/count 分离。
-
 ## 一、PageResult（项目自建通用分页响应类）
 
 返回上层的统一分页结构，五元组 + `pages` 自动计算：
@@ -92,8 +90,8 @@ public class PageUtil {
 }
 ```
 
-- **参数归一化收口在 PageUtil**：Controller 传入的 pageNum/pageSize 一律经它兜底（null/非法→默认、超限→钳制），Repository 不再各自判断。
-- **带 mapper 版**直接完成 `Page<Po> → PageResult<Entity>`，Repository 一行搞定。
+- 参数归一化收口在 PageUtil：Controller 传入的 pageNum、pageSize 一律经它兜底（null、非法转默认，超限钳制），Repository 不再各自判断。
+- 带 mapper 版直接完成 `Page<Po>` 到 `PageResult<Entity>`，Repository 一行搞定。
 
 ## 三、分层分页流
 
@@ -107,14 +105,14 @@ infra RepositoryImpl：
 ```
 
 - `IService.page(Page, Wrapper)` 由分页插件自动改写为 LIMIT + COUNT，返回的 IPage 带 total。
-- 排序只作用于「返回行」查询（page/list）；count 不需要。
+- 排序只作用于「返回行」查询（page、list），count 不需要。
 - Repository 返回 `PageResult<Entity>`（Po 已转换），上层不碰 Po。
 
-## 四、orderBy 与 count/exists 分离（PostgreSQL 硬约束）
+## 四、orderBy 与 count、exists 分离
 
-- `buildWrapper`（公共条件构造）**只拼 WHERE**，排序不在里面。
+- `buildWrapper`（公共条件构造）只拼 WHERE，排序不在里面。
 - 需要在返回行的 page/list 调用处按需 `.orderByDesc(...)`。
-- **为什么**：count/exists 复用带 ORDER BY 的 wrapper → `SELECT COUNT(*) ... ORDER BY created_at DESC`，PostgreSQL 严格模式要求 ORDER BY 列进 GROUP BY → 报错；MySQL 宽容接受 → **只在 PG 上炸**。
+- count、exists 复用带 ORDER BY 的 wrapper，PG 严格模式报错（MySQL 宽容，只在 PG 炸）。
 
 ## 五、导出 / 大数据分批
 
@@ -135,17 +133,7 @@ while (all.size() < total) {
 - 分批页大小用常量（如 500），不要与查询页共用。
 - 导出处限制总量（超限抛业务异常），防全量拉取打爆内存。
 
-## 反模式
-
-- ❌ Repository 手写 pageNum/pageSize 兜底判断 → ✅ PageUtil 归一化。
-- ❌ 手写 total/pages 计算 → ✅ PageResult 构造自动算。
-- ❌ buildWrapper 里带 orderBy → ✅ orderBy 只在 page/list 调用处追加。
-- ❌ 返回 `Page<Po>` 给 biz/web → ✅ 经 PageUtil + Converter 转 `PageResult<Entity>`。
-
 ## Checklist
 
-- [ ] 项目自建 PageResult / PageUtil（或等价），分页统一走它们。
-- [ ] pageNum/pageSize 归一化收口在 PageUtil（null/非法→默认、超限→钳制）。
-- [ ] orderBy 只加在返回行查询，buildWrapper 只拼 WHERE。
-- [ ] Repository 返回 `PageResult<Entity>`，上层不碰 Po。
-- [ ] 导出分批复用 page 方法 + 总量上限。
+- [ ] count、exists 不复用带 ORDER BY 的 wrapper（PG 严格模式报错）。
+- [ ] 导出分批复用 page 方法，且有总量上限。
