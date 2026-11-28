@@ -1,13 +1,13 @@
 # 五维度评分细则（D1-D5, 0-20 分）
 
-> 每维度 0-20 分，总分 0-100 分。本细则 ainmm-guide skill 评估分支评分时逐条对照，给分须有仓库证据支撑（见到的文件/配置/指标），不凭印象。
+> 每维度 0-20 分，总分 0-100 分。评估分支评分时逐条对照本细则，给分须有仓库证据支撑（见到的文件/配置/指标），不凭印象。
 
 ## 评分总则
 
-1. **证据优先**：每分档对应可观察的仓库现象。无证据不加分；有证据但程度不足取较低档。
-2. **语义判断而非文件名匹配**：上下文文档不强制 AGENTS.md 命名——README 里写了项目概览、docs/ 放了架构说明、CLAUDE.md 承载了约束，只要 AI 能据此"认识"项目，等效计分。这正是 skill 型评估优于 bash grep 文件名之处。
-3. **就高不就低**：某维度跨档特征部分满足，取已达的最高完整档；不取"半个档"。
-4. **维度独立**：五维度各自打分，一个项目可能 D1=16 但 D3=4——不均衡正是雷达图要呈现的。
+1. 证据优先：每分档对应可观察的仓库现象，无证据不加分，程度不足取较低档。
+2. 语义判断而非文件名匹配：上下文文档不强制 AGENTS.md 命名，README 写了项目概览、docs/ 放架构说明、CLAUDE.md 承载约束，AI 能据此「认识」项目即等效计分。
+3. 就高不就低：跨档特征部分满足时取已达的最高完整档，不取「半个档」。
+4. 维度独立：五维度各自打分，互不拔高（如 D1=16 而 D3=4 属正常，不均衡由雷达图呈现）。
 
 ---
 
@@ -22,7 +22,7 @@
 | 16 | 信息分级清晰（AGENTS.md 做地图、docs/ 做手册）；AI 能正确回答"哪些事不能做" |
 | 20 | 上下文覆盖核心业务领域 + 信息分级清晰；AI 能理解业务语境（MEMORY 经验沉淀归 D5 评分，不在此重复计） |
 
-**证据来源**：AGENTS.md / README / docs/ / CLAUDE.md / `.claude/rules/` / MEMORY.md / `.claude/memory/`。
+证据来源：AGENTS.md、README、docs/、CLAUDE.md、`.claude/rules/`、MEMORY.md、`.claude/memory/`。
 
 ---
 
@@ -37,7 +37,7 @@
 | 16 | 核心业务链路有 Skill 覆盖；协议桥/API 网关就位，AI 能触达生产系统 |
 | 20 | Skill 库持续演进；Skill 调用频次、成功率等指标被监控 |
 
-**证据来源**：`skills/*/SKILL.md` / 插件的 agent + skill / 协议桥或网关配置 / Skill 调用指标（若有）。
+证据来源：`skills/*/SKILL.md`、插件的 agent + skill、协议桥或网关配置、Skill 调用指标（若有）。
 
 ---
 
@@ -47,12 +47,12 @@
 | --- | --- |
 | 0 | 无自动化门禁，AI 产出完全靠人工 Review |
 | 4 | 有编译检查（Gate 1），但报错信息质量差 |
-| 8 | Gate 1（编译）+ Gate 2（架构约束）就位，报错信息含"为什么是问题 + 怎么修" |
+| 8 | Gate 1（编译）+ Gate 2（架构约束）就位，报错信息写清「问题是什么 + 怎么修」 |
 | 12 | Gate 1-3 就位（编译 + 架构 + 单元测试） |
 | 16 | Gate 1-4 全链路覆盖（编译 + 架构 + 单测 + 集成/E2E）；存量问题有基线且基线条目进 backlog（owner + 期限） |
 | 20 | 验证门禁指标（通过率、平均修复时间）被监控；Critic Agent 运行 |
 
-**证据来源**：CI/CD 配置 / Makefile/Taskfile/maven 命令 / ArchUnit 或图谱约束 / 测试配置 / known-bad-patterns 是否挂在 Gate 报错 / 指标采集（若有）。
+证据来源：CI/CD 配置、Makefile/Taskfile/maven 命令、ArchUnit 或图谱约束、测试配置、known-bad-patterns 是否挂在 Gate 报错、指标采集（若有）。
 
 ---
 
@@ -67,7 +67,7 @@
 | 16 | 8 阶段 SOP 团队内标准化运行；偏航检测信号定义清晰 |
 | 20 | 协作契约指标（AI 自主完成率、举手频率）被监控；契约持续优化 |
 
-**证据来源**：协作契约文档 / AGENTS.md 或 CLAUDE.md 中的 SOP 约定 / 置信度路由规则 / 偏航检测信号 / 协作指标采集（若有）。
+证据来源：协作契约文档、AGENTS.md 或 CLAUDE.md 中的 SOP 约定、置信度路由规则、偏航检测信号、协作指标采集（若有）。
 
 ---
 
@@ -79,16 +79,7 @@
 | 4 | 有 MEMORY.md 但更新不活跃 |
 | 8 | MEMORY.md 按"问题→根因→解法"结构化；Gotchas 清单运行 |
 | 12 | 定期 Skill 审查 + 离线优化（或产出 skill-usage 观测报告）；自进化与主运行时解耦 |
-| 16 | 关键指标（Gate 通过率、Review 修改率、**skill 使用频率/落地率/绕过率**）持续采集；**Self-Improving 学习闭环持续运转（任务收尾学习事件沉淀 + update 效果回写痕迹）**；进化有数据支撑 |
+| 16 | 关键指标（Gate 通过率、Review 修改率、skill 使用频率、落地率、绕过率）持续采集；Self-Improving 学习闭环持续运转（任务收尾学习事件沉淀 + update 效果回写痕迹）；进化有数据支撑 |
 | 20 | 进化成果可复制给新项目；虚拟 Monorepo 运行；组织级 AI Native 能力形成 |
 
-**证据来源**：MEMORY.md / known-bad-patterns 更新活跃度 / 观测闭环等飞轮机制 / 指标采集与监控 / **`~/.claude/observation/events.log` 全局观测台账 + `~/.claude/observation/reports/` 观测报告** / **Self-Improving 学习闭环活跃度（memory/known-bad-patterns 学习事件更新与效果回写痕迹）** / 跨项目复用证据。
-
----
-
-## 评分自检（评估分支输出前）
-
-- [ ] 每个维度分档都有对应仓库证据（文件/配置/指标）。
-- [ ] 未因文件名不符扣分（语义判断：等效上下文文档计分）。
-- [ ] 五维度独立打分，未因某维强而拔高其他维度。
-- [ ] 总分 = D1+D2+D3+D4+D5，未四舍五入。
+证据来源：MEMORY.md、known-bad-patterns 更新活跃度、观测闭环等飞轮机制、指标采集与监控、`~/.claude/observation/events.log` 全局观测台账、`~/.claude/observation/reports/` 观测报告、Self-Improving 学习闭环活跃度（memory/known-bad-patterns 学习事件更新与效果回写痕迹）、跨项目复用证据。

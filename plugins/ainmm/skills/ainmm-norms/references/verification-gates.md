@@ -1,24 +1,24 @@
 # Verification Gates（验证门禁方法论）
 
-把项目已有的验证手段显式映射到 AINMM 的 Gate 集（Gate0-4 与条件门 Gate6），让人与 AI 都清楚**「改完跑什么、什么算过」**。
+把项目已有的验证手段显式映射到 AINMM 的 Gate 集（Gate0-4 与条件门 Gate6），让人与 AI 都清楚「改完跑什么、什么算过」。
 
 ## 术语与归属（先读）
 
-- **语义名是契约，编号只是顺序索引**。插件里的方法论/执行内容用语义名、不写编号；编号只在本文件、各栈 gates reference 与 `agile-dev` 编排侧出现：提交前门禁（Gate0）、编译/类型（Gate1）、架构/约束（Gate2）、单元测试（Gate3）、集成/E2E（Gate4）、AC 样例变异（Gate6）。
-- **性能验证是专项活动**：按发布/里程碑/热路径变更节奏执行，方法论与判定口径以 `performance:performance-testing` 为唯一真相源；输入依据是 spec 的性能目标与热点路径节（目标 + 环境 + 数据量/并发 + 场景三要素）。交付侧留下依据与「待专项验证」项。
-- **归属分层**：编号与判定口径只在本文件维护；各栈命令形态在对应栈插件的 gates reference；某类测试的执行方法论在域插件（接口/UI → `autotest`，性能 → `performance`，样例变异 → `autotest:test-design`）；项目真实命令在 `.claude/rules/verification-gates.md`；门序与放行策略在 `agile-dev` 编排侧。
-- **单独使用域插件不需要上游 Gate 上下文**：域插件按自己的判定口径执行；只有编排侧按交付链决定跑哪些门、何时放行。
+- 语义名是契约，编号只是顺序索引。插件里的方法论/执行内容用语义名、不写编号；编号只在本文件、各栈 gates reference 与 `agile-dev` 编排侧出现：提交前门禁（Gate0）、编译/类型（Gate1）、架构/约束（Gate2）、单元测试（Gate3）、集成/E2E（Gate4）、AC 样例变异（Gate6）。
+- 性能验证是专项活动，按发布/里程碑/热路径变更节奏执行，唯一真相源 `performance:performance-testing`（执行口径见下文「性能验证」节）。
+- 归属分层：编号与判定口径只在本文件维护；各栈命令形态在对应栈插件的 gates reference；某类测试的执行方法论在域插件（接口/UI → `autotest`，性能 → `performance`，样例变异 → `autotest:test-design`）；项目真实命令在 `.claude/rules/verification-gates.md`；门序与放行策略在 `agile-dev` 编排侧。
+- 单独使用域插件不需要上游 Gate 上下文：域插件按自己的判定口径执行；只有编排侧按交付链决定跑哪些门、何时放行。
 
-**本文件是方法论**（Gate 是什么、怎么判）。各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
+本文件是方法论（Gate 是什么、怎么判），各栈的具体命令形态 / 通过标准 / 可视化验证见对应栈插件的 Gate reference：
 
 - Java 后端 → `java:java-coding-style` 的 [`references/java-gates.md`](../../../../java/skills/java-coding-style/references/java-gates.md)
 - Python/FastAPI 后端 → `python:python-quality-gates` 的 Gate 命令节 + [`references/pyproject-template.md`](../../../../python/skills/python-quality-gates/references/pyproject-template.md)
 - React 前端 → `react:react-coding-method` 的 [`references/react-gates.md`](../../../../react/skills/react-coding-method/references/react-gates.md)
 - Vue 前端 → `vue:vue-coding-method` 的 [`references/vue-gates.md`](../../../../vue/skills/vue-coding-method/references/vue-gates.md)
 
-**项目填实版**（真实模块名/命令/覆盖率基线）由 `/project:new` 按检测到的栈 + 项目现状生成到项目规则（自动加载），编码时以项目版为准。
+项目填实版（真实模块名/命令/覆盖率基线）由 `/project:new` 按检测到的栈 + 项目现状生成到项目规则（自动加载），编码时以项目版为准。
 
-配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 为什么是问题 + 怎么修」。
+配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 错在哪 + 怎么修」。
 
 ## 可执行入口（项目侧硬约定）
 
@@ -32,16 +32,20 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
 
-**核心校验①（版本模块，选装）：普通提交禁带版本字段变更**——版本字段只由发版脚本改（方法见 `project:version-management` 的 versioning.md；发版提交 `--no-verify` 过）。门禁实现在 `nexusops-rules version check --mode freeze`（判定细节 `nexusops-rules explain version-freeze`），薄入口 `project:version-management` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
+- 核心校验①（版本模块，选装）：普通提交禁带版本字段变更。版本字段只由发版脚本改（方法见 `project:version-management` 的 versioning.md；发版提交 `--no-verify` 过）。门禁实现在 `nexusops-rules version check --mode freeze`（判定细节 `nexusops-rules explain version-freeze`），薄入口 `project:version-management` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
 
-**核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性**——拦「bump 后跟全没有」（判定细节 `nexusops-rules explain version-pom-sync`）。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
+- 核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性，拦「bump 后跟全没有」（判定细节 `nexusops-rules explain version-pom-sync`）。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
 
-**核心校验③（默认装）：commit 署名校验 + 溯源注入**——原生 AI 署名放行（溯源显示层），`signature-unknown-identity`（W 提醒）只对不在已知 AI 工具清单内的 `Co-Authored-By` 身份提醒确认（防编造人名）；`rules.provenance.enabled: true` 时同批注入 `Provenance-Session` 溯源键。挂 **commit-msg hook**（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
+- 核心校验③（默认装）：commit 署名校验 + 溯源注入。原生 AI 署名放行（溯源显示层），`signature-unknown-identity`（W 提醒）只对不在已知 AI 工具清单内的 `Co-Authored-By` 身份提醒确认（防编造人名）；`rules.provenance.enabled: true` 时同批注入 `Provenance-Session` 溯源键。挂 commit-msg hook（只有它拿得到 message 文件路径），脚本模板：[scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)。
 
-脚本模板项目侧复制到 `scripts/` 并接入（前端 husky 挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`——追加一行转发、逻辑本体在版本化 scripts/，重克隆重接一次；check-ai-signature.sh 挂 commit-msg）。
+脚本模板项目侧复制到 `scripts/` 并接入：
 
-- **①② 选装判定**：由命令按版本化交付信号判定选装（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `project:version-management`。
-- **③ 默认装**：署名校验与版本无关（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）；溯源台账需另接 post-commit（脚本 `--post-commit` 形态），见脚本头接入说明。
+- 前端 husky 挂 `.husky/`。
+- 无 npm 仓库直装 `.git/hooks/`：追加一行转发，逻辑本体在版本化 `scripts/`，重克隆重接一次。
+- check-ai-signature.sh 挂 commit-msg。
+
+- ①② 选装判定：由命令按版本化交付信号判定选装（非版本化项目无此二校验），`.claude/rules/versioning.md` 填实方法见 `project:version-management`。
+- ③ 默认装：署名校验与版本无关（见 [scripts/check-ai-signature.sh](scripts/check-ai-signature.sh)）；溯源台账需另接 post-commit（脚本 `--post-commit` 形态），见脚本头接入说明。
 
 | 校验项 | 触发条件 | 通过标准 |
 | --- | --- | --- |
@@ -51,7 +55,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 ## Gate 1 - 编译 / 类型
 
-最低门槛：代码能编译通过、类型正确。各栈命令形态与通过标准见对应栈 Gate reference（Java → `java:java-coding-style` 的 `references/java-gates.md`；Python → `python:python-quality-gates`；前端 → 对应栈的 gates reference），项目填实版在 `.claude/rules/verification-gates.md`。
+最低门槛：代码能编译通过、类型正确。各栈命令形态与通过标准见对应栈 Gate reference（Java → `java:java-coding-style` 的 `references/java-gates.md`、Python → `python:python-quality-gates`、前端 → 对应栈的 gates reference），项目填实版在 `.claude/rules/verification-gates.md`。
 
 ## Gate 2 — 架构 / 约束
 
@@ -59,15 +63,15 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 ## Gate 3 — 单元测试
 
-相关单测全绿。**作用域默认只跑受影响集**：改动文件对应的测试 + 被改符号的调用方测试，**不是全量套件**。受影响集命令按栈见各栈 Gate reference，项目填实版在 `.claude/rules/verification-gates.md`。
+相关单测全绿。作用域默认只跑受影响集：改动文件对应的测试 + 被改符号的调用方测试，不是全量套件。受影响集命令按栈见各栈 Gate reference，项目填实版在 `.claude/rules/verification-gates.md`。
 
-全量只在以下触发条件跑，并在证据里写明：交付基线/发版/CI、跨模块公共契约变更、影响面无法判定、用户明确要求。**项目只给了全量命令时，命令形态照项目、作用域按本节自行限定**（按栈选受影响集参数），不因项目命令是全量就每次跑全量。
+全量只在以下触发条件跑，并在证据里写明：交付基线/发版/CI、跨模块公共契约变更、影响面无法判定、用户明确要求。项目只给了全量命令时，命令形态照项目、作用域按本节自行限定（按栈选受影响集参数），不因项目命令是全量就每次跑全量。
 
 覆盖率要求（ratchet 不下降、改模型时迁移检查）随栈 Gate reference；返工只重跑失败 + 受影响用例，不整轮全量重跑。
 
 ## Gate 4 — 集成 / 端到端
 
-需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。**若项目有网关，网关是唯一入口**：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。命令形态见 `autotest:pytest-api-autotest`；**作用域同样受影响优先**：接口按受影响用例/marker，UI 按受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑，证据写触发条件。
+需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。若项目有网关，网关是唯一入口：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。命令形态见 `autotest:pytest-api-autotest`。作用域同样受影响优先：接口按受影响用例/marker，UI 按受影响 spec。全量回归只在交付基线/公共契约/影响面不可判时跑，证据写触发条件。
 
 ## 性能验证（专项）
 
@@ -75,7 +79,14 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 ## Gate 6 — AC 样例变异（条件门）
 
-**触发条件**（满足任一即做，不是每次改代码都跑）：story 有非空业务规则表 / 字段约束表（`R<n>`）或状态机；涉及金额/计费/权限/审批流转；样例能表达为「输入 + 期望」的机器可核对对；story spec 有结果锚点。纯 UI 布局/视觉走查、文档/配置/基建、无业务规则的 CRUD 透传不触发。
+触发条件（满足任一即做，不是每次改代码都跑）：
+
+- story 有非空业务规则表 / 字段约束表（`R<n>`）或状态机
+- 涉及金额/计费/权限/审批流转
+- 样例能表达为「输入 + 期望」的机器可核对对
+- story spec 有结果锚点
+
+纯 UI 布局/视觉走查、文档/配置/基建、无业务规则的 CRUD 透传不触发。
 
 最低门槛：
 

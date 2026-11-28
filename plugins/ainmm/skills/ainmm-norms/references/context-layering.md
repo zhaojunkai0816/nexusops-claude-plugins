@@ -1,10 +1,8 @@
 # 上下文分层与载体卫生
 
-> 定位：项目 harness 的载体分层判据——同一条事实写到哪个载体、何时进入上下文、跨载体副本怎么处理。
+> 项目 harness 的载体分层判据：同一条事实写到哪个载体、何时进入上下文、跨载体副本怎么处理。
 
 > 适用：AGENTS.md / `.claude/rules/` / skills / commands / agents / docs / pitfalls / memory / README。
-
-> 机制来源：Claude Code 官方文档快照 [memory.md](../../../../docs/references/claude/memory.md)、[features-overview.md](../../../../docs/references/claude/features-overview.md)、[sub-agents.md](../../../../docs/references/claude/sub-agents.md)。
 
 ## 一、加载机制
 
@@ -43,11 +41,11 @@
 
 ## 三、五类「重复」
 
-1. **同域复述**：AGENTS 与 rules、rules 与 rules 写同一事实。两处同时进上下文，冲突时模型任选一条。处理：删一份，另一份改指针。
-2. **索引 + 判例**：rules 留一句判定，pitfalls 放完整反例。合法渐进披露，前提是判例文件不自动加载。
-3. **分发投影**：仓库内容与插件 README / SKILL 面向消费项目。消费项目看不到本仓文件，物理上无法共享。合法，但必须声明正典。
-4. **生产者知识与执行者指令**：生成器知道「规范写到哪」是输出契约；执行 skill 写「项目规范在哪」才是运行指令。两者不是一回事。
-5. **同主题不同内容**：rules 写做什么、docs 写为什么、pitfalls 写错在哪。删掉任一份都会缺东西，合法。
+1. 同域复述：AGENTS 与 rules、rules 与 rules 写同一事实。两处同时进上下文，冲突时模型任选一条。处理：删一份，另一份改指针。
+2. 索引 + 判例：rules 留一句判定，pitfalls 放完整反例。合法渐进披露，前提是判例文件不自动加载。
+3. 分发投影：仓库内容与插件 README / SKILL 面向消费项目。消费项目看不到本仓文件，物理上无法共享。合法，但必须声明正典。
+4. 生产者知识与执行者指令：生成器知道「规范写到哪」是输出契约；执行 skill 写「项目规范在哪」才是运行指令。两者不是一回事。
+5. 同主题不同内容：rules 写做什么、docs 写缘由、pitfalls 写错在哪。删掉任一份都会缺东西，合法。
 
 写第二遍之前问：删掉这份副本，谁缺什么？答不出来就是重复；答得出来但两处在同一域，就改成指针。
 
@@ -61,7 +59,7 @@
 | 方法论 | skill 正文 / references | 调用时 | 只写流程，不抄项目规范 |
 | 手动入口流程 | command 正文 | `/` 触发时 | 只写本命令 |
 | 完整判例 | pitfalls | Read 时 | rules 只留一行指针 |
-| 为什么 / 备选 / 历史 | ADR（`docs/decisions/`） | Read 时 | 常驻层只留一行指针 |
+| 缘由 / 备选 / 历史 | ADR（`docs/decisions/`） | Read 时 | 常驻层只留一行指针 |
 | 参考资料 | `docs/references/` | Read 时 | 不复制结论 |
 | 过程状态 | todo / reports / handoff | 不进上下文 | 不进任何知识载体 |
 | 消费方用法 | 插件 README / SKILL / command | 消费项目按需 | 声明正典，不复述仓库内部机制 |
@@ -98,7 +96,7 @@
 - `AGENTS.md` 是跨工具共享地图与必须跨工具生效的约束载体。
 - `.claude/rules/` 是 Claude Code 自动加载层；其他工具按 AGENTS 索引按需读。
 - 只在 Claude Code 生效的机制（skills、mod、hook 协议）留 rules，不进 AGENTS 正文。
-- 消费项目没有插件仓库的 AGENTS / rules，插件内容必须自包含，跨域说明按第五节声明投影。
+- 消费项目没有插件仓库的 AGENTS / rules，插件内容必须自包含，跨域说明按「跨域副本：投影声明」节声明投影。
 
 ## 八、条件加载纪律
 
@@ -119,10 +117,10 @@
 
 验收四测：
 
-1. **成本**：`/context` 或 `harness-hygiene.py` 的常驻预算指标。
-2. **到达**：只看常驻层，能否回答并定位到正确载体。
-3. **漂移**：改一次事实需要改几处，目标为 1。
-4. **机检**：`harness-hygiene.py` 与 `repo-lint` 的相关规则零命中。
+1. 成本：`/context` 或 `harness-hygiene.py` 的常驻预算指标。
+2. 到达：只看常驻层，能否回答并定位到正确载体。
+3. 漂移：改一次事实需要改几处，目标为 1。
+4. 机检：`harness-hygiene.py` 与 `repo-lint` 的相关规则零命中。
 
 ## 十、Checklist
 
