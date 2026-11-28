@@ -98,7 +98,7 @@ dev/local profile：
 springdoc:
   swagger-ui:
     enabled: true
-    path: /swagger-ui.html
+    path: /swagger-ui.html   # 入口地址，访问后重定向到实际页面 /swagger-ui/index.html（springdoc 标准用法，两者并存）
     tags-sorter: alpha
     operations-sorter: alpha
     doc-expansion: full

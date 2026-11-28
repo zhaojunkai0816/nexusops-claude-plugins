@@ -23,12 +23,19 @@ DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](
 
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |
-| **java 插件 lint hook** | 装 java 插件后 Edit/Write 落盘 `.java` **自动跑**（无需手动）；全量扫描 `bash <插件>/hooks/scripts/java-lint.sh <dir>` | 机械可查红线兜底（javax/junit4/hutool/printStackTrace/日志拼接/saveOrUpdate/单行 javadoc/行尾注释/类级 @Validated/DTO 缩写/集合 List 后缀/手写校验/swagger 注解/方法形参 >4）；**档位**：ERROR 拦截（exit 2 强修，含文档注解规则）；合法形态由检测作用域豁免（循环内预编译 / 字段级日期格式器 / 循环外拼接） |
+| java 插件 lint hook | 装 java 插件后 Edit/Write 落盘 `.java` 自动跑（无需手动）；全量扫描 `bash <插件>/hooks/scripts/java-lint.sh <dir>` | 机械可查红线兜底，拦截项与档位见下 |
 | **code-review-graph** `detect_changes` | 改完后跑，看风险打分 + 受影响函数/流 | 改动是否越层（web 直接碰 infra、domain 引入 Spring 注解） |
 | `get_impact_radius` / `get_affected_flows` | 评估改动爆炸半径 | 是否意外波及无关执行路径 |
 | 分层自检 | 对照 `java:ddd-code-style`（web/biz/domain/infra 四层职责 + 依赖方向） | 层间依赖方向、域模型不掺框架注解 |
 | 文档注解自检 | 对照 [java-code-style.md](java-code-style.md) DTO 注释密度前置铁律 | 本批新增/改动的 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界）、`@Operation` 同步 |
 | 踩坑对照 | 逐条核对 [java-pitfalls.md](java-pitfalls.md) | `javax.*`、`saveOrUpdate`、裸 `name()`、清空字段 set null、hutool 等 |
+
+java 插件 lint hook 的拦截项与档位：
+
+- 迁移与依赖类：javax、junit4、hutool、swagger 注解（springfox）。
+- 日志与持久化类：printStackTrace、日志拼接、saveOrUpdate、手写校验。
+- 注释与结构类：单行 javadoc、行尾注释、类级 @Validated、DTO 缩写、集合 List 后缀、方法形参 >4。
+- 档位：ERROR 拦截（exit 2 强修，含文档注解规则）；合法形态由检测作用域豁免（循环内预编译 / 字段级日期格式器 / 循环外拼接）。
 
 ## Gate 3 — 单元测试
 
