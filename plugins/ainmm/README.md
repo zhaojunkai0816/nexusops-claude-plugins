@@ -44,12 +44,10 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
 | hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `nexusops-rules docs index` 幂等刷新 README 索引段（失败静默，CLI 缺失跳过）。 |
-| mod | 观测采集·进程内补采层 | skill 展开/agent 启动/token/任务台账；`/ainmm-report` 面板。 |
-| mod | 会话要点引擎 F0 | 逐轮采集改动/测试/里程碑/用户拍板要点。 |
-| mod | 会话资源仪表 F1 | 水位常亮、将满预警、任务预算线与水位详情面板。 |
-| mod | 临终托管/收束卡/压缩随行 F2/F3/S8 | 85% 草稿确认入册、会话战绩卡、压缩随行保留。 |
+| mod | 观测采集·进程内补采层 | skill 展开 / agent 启动 / token / 任务台账，落项目 `.claude/logs/observation/`。 |
+| mod | 会话水位监控 | 上下文水位常亮状态行 + 85% 将满预警（默认按 1M 窗口算）。 |
 
-> 观测与 context-lifeguard 的采集细节、开关与版本基线见 [references/observability.md](references/observability.md)。
+> 观测采集与会话水位监控默认常开、失败静默，不阻塞会话。
 
 **入口分工**：
 
@@ -64,7 +62,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 - 任务登记：`/agile-dev:director`（技术链）起跑/收尾各登记一次（taskId=specId）；没走交付链、直接派 agent 的会话自动落 `auto-<会话id>` 兜底任务
 - turn 归账：每轮 token 记到活跃任务名下（无活跃任务归「未关联」，不猜）
-- 会话要点与资源仪表（F0/F1/F2/F3/S8）：要点自动记、水位常亮与将满预警、临终草稿需 [入册] 才写入、压缩随行只进摘要；细节与开关见 [references/observability.md](references/observability.md)。
+- 会话水位监控：上下文水位状态行常亮 + 85% 将满预警（默认按 1M 窗口算）。
 
 **看花了多少 / 任务视图**（项目台账 `.claude/logs/observation/`：聚合台账 `events.log` + 全记录明细库 `detail-<YYYYMM>.jsonl`，纯文本、整根 gitignore）：
 
@@ -75,7 +73,6 @@ python3 plugins/ainmm/scripts/obs-report.py   # 读当前项目 .claude/logs/obs
 ```
 
 - 台账与明细库都在项目 `.claude/logs/observation/`（目录 700 / 文件 600），不进任何 git、不上传。
-- `/ainmm-report`（侧栏面板）：近 30 天概览（跑插件自带 `obs-report.py --summary-json` 读当前项目台账）+ [刷新]，无外部 CLI 依赖。
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
 
 **索引派生化（本仓库维护者）**：`nexusops-rules docs index` 生成 docs 目录索引（机制在独立 CLI）。
@@ -130,7 +127,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 版本管理（SemVer / 提交规范 / CHANGELOG / Gate0 版本门禁）属项目工程纪律，归 project 插件；本插件在 update / 结构重组里按需加载 `project:version-management`，不在本插件维护。
 
-观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账）。
+观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 项目台账 `.claude/logs/observation/`）。
 
 报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 载体卫生扫描 `scripts/harness-hygiene.py`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
 
@@ -201,7 +198,7 @@ D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
 ## 版本基线
 
 - 观测 mod 补采层（`hooks/register.ts`，v1.6.0 起）：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）；skill 来源字段（src=/plugin=）需 v2.1.299+，旧版记 `-`。旧版本忽略 `modules` 键静默降级——快照采集与其余组件不受影响，报告自动回退快照口径。
-- 会话要点引擎 mod（`hooks/lifeguard.ts`，v1.12.0 起；1.13.0 起同模块含会话资源仪表 + 临终托管/收束卡/压缩随行——水位状态行/toast/面板与收束卡需有 UI 的会话，headless 静默无呈现；入册脚本 `scripts/memory-candidate.py` 依赖 python 标准库）：同上 v2.1.287+ 基线（与观测 mod 同 `modules` 加载机制，旧版本静默降级不采集）。
+- 会话水位监控 mod（`hooks/lifeguard.ts`）：Claude Code v2.1.287+（与观测 mod 同 `modules` 加载机制）；上下文水位状态行 + 85% 将满预警需有 UI 的会话，headless 静默无呈现；默认按 1M 窗口算。
 - 其余组件（入口 command / skill / settings hook）：无版本基线要求；采集与报告依赖 python 标准库（无第三方包），解释器按 python3 → python → py 解析链定位（Windows 三者任一即可，事件 hook 需 Git for Windows 供 Git Bash）。`onFailure` 兜底字段需 Claude Code v2.1.295+（旧版忽略该字段；旧版 + 无 Git Bash 的 Windows 上 PreToolUse hook 失败仍可能阻断工具调用）。
 
 ## 来源与致谢

@@ -8,8 +8,8 @@
     {
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
-      "description": "代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "1.13.6"
+      "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
+      "version": "2.0.0"
     },
     {
       "name": "mysql",
@@ -98,13 +98,13 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "5.0.0"
+      "version": "6.0.0"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
-      "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "2.2.2"
+      "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
+      "version": "3.0.0"
     },
     {
       "name": "code-quality",
@@ -150,7 +150,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "0.9.0"
+      "version": "1.0.0"
     },
     {
       "name": "product-design",
@@ -162,7 +162,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "3.5.2"
+      "version": "4.0.0"
     },
     {
       "name": "debug",

@@ -32,11 +32,6 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 // $.process.run 起 obs-capture.py --append（python 侧统一做轮转/权限/开关，单写入口）。
 // 双记去重放报告侧：同会话有 skill-prompt/agent-spawn 时 obs-report.py 只认 mod 行
 // （「mod 事件优先、快照兜底」，见 obs-report.py 口径备忘）。
-//
-// /ainmm-report 快捷入口（1.9.0，CRG 操作台范式）：session.start 注册斜杠命令开
-// 侧栏 Pane——近 30 天概览行（跑插件自带 obs-report.py --summary-json 读当前项目台账）+
-// [刷新] 按钮。纪律同 CRG：动作显式点击才执行、反馈全在面板内；
-// 命令注册放 session.start 最后（撞车抛错不影响采集）。
 
 /** 单条台账 append 的进程超时（ms）：python 只做一次写，给足冷启动余量 */
 export const APPEND_TIMEOUT_MS = 10_000
@@ -281,69 +276,9 @@ function rememberAgent(types: Map<string, string>, agentId: string | undefined, 
   types.set(agentId, type)
 }
 
-// —— /ainmm-report 快捷入口（观测面板）——
-
-/** 面板 id（$.ui.open 的 id 与 ui.render 的 requestId 共用） */
-const PANE_ID = 'ainmm-observation'
-
-/** 近 30 天概览行（refreshStats 填充；undefined = 尚未取到，面板显示「统计中…」） */
-let paneLine: string | undefined
-
-/** 千分位压缩（面板概览用）：1234 → 1.2K */
-export function fmtCompact(v: unknown): string {
-  const n = Number(v)
-  if (!Number.isFinite(n)) return '0'
-  const abs = Math.abs(n)
-  if (abs >= 1e6) return `${(n / 1e6).toFixed(1)}M`
-  if (abs >= 1e3) return `${(n / 1e3).toFixed(1)}K`
-  return String(n)
-}
-
-/** 面板重绘（无 UI 会话静默） */
-function invalidateQuiet($: Engine): void {
-  try {
-    $.ui.invalidate('ui.render')
-  } catch {
-    // 无 UI 会话
-  }
-}
-
-/**
- * 近 30 天概览：跑插件自带 obs-report.py --summary-json 读当前项目台账（.claude/logs/observation），
- * 取齐会话数 / skill 展开 / token 进出。台账无数据或脚本失败 → 提示跑报告命令；任何异常不让面板报错。
- */
-export async function refreshStats($: Engine): Promise<void> {
-  const empty = '无观测数据（跑 /ainmm:ainmm-observation 出报告）'
-  try {
-    const py = await resolvePython($)
-    if (py === null) {
-      paneLine = empty
-      return
-    }
-    const r = await $.process.run([py, `${$.plugin.root}/scripts/obs-report.py`, '--summary-json'], {
-      timeoutMs: APPEND_TIMEOUT_MS,
-    })
-    if (r.exitCode !== 0) {
-      paneLine = empty
-      return
-    }
-    const s = JSON.parse(r.stdout || '{}') as Record<string, unknown>
-    paneLine = `近 30 天：${fmtCompact(s.sessions)} 会话 · skill 展开 ${fmtCompact(s.skill_prompts)} 次 · token 入 ${fmtCompact(s.tok_in)} / 出 ${fmtCompact(s.tok_out)}`
-  } catch {
-    paneLine = empty
-  }
-}
-
-/** 开观测面板（/ainmm-report 命令与未来入口共用）：先异步取概览，取完重绘 */
-export async function openObsPane($: Engine): Promise<void> {
-  void refreshStats($).then(() => invalidateQuiet($))
-  await $.ui.open({ id: PANE_ID, title: 'ainmm 观测', focus: true, closeOnEscape: true })
-}
-
 /**
  * 注册 mod 的 hook：五类采集事件全部纯 observe——记账 fire-and-forget（不占事件链延迟），
  * 失败静默；.catch fail-open 保证 mod 挂了不阻塞任何事件。
- * 1.9.0 起兼 /ainmm-report 快捷入口：session.start 注册命令（放最后，撞车抛错不影响采集）。
  */
 export function register(on: On, options: PluginOptions | undefined) {
   const enabled = isEnabled(options)
@@ -443,88 +378,14 @@ export function register(on: On, options: PluginOptions | undefined) {
     return result
   }).catch(async (_$, _e, next) => next(_e))
 
-  // —— /ainmm-report 快捷入口（观测面板）——
-  // session.start 注册斜杠命令：放最后，命令名撞车抛错不影响上面的采集。
-  // 顺带清任务台账活跃状态（mod 实例即会话级，新会话起跑无活跃任务——兜底判定/turn 归账的干净起点）。
+  // 会话起点：清任务台账活跃状态（mod 实例即会话级，新会话起跑无活跃任务——兜底判定/turn 归账的干净起点）。
   // 带 { cwd: /.*/ } matcher（cwd 是 SessionStartInput 必有字段，正则全匹配=行为等价裸注册）：
   // 官方规则同一事件无 matcher 每插件只能注册一次，1.12.0 起本插件由 lifeguard.ts 单模块
   // 宿主装载、session.start 存在第二路消费的可能——matcher-ful 声明保证多路 hook 合法共存。
   on('session.start', { cwd: /.*/ }, async ($, e, next) => {
     activeTask = null
     lastCtx.clear() // 水位表同复位（mod 实例即会话级，新会话干净起点；测试跨测试状态同理）
-    try {
-      await $.command.register({
-        name: 'ainmm-report',
-        description: '观测面板（台账近 30 天概览 + 刷新）',
-        immediate: true,
-      })
-    } catch {
-      // 命令名撞车 / 无命令能力：快捷入口不可用不影响采集
-    }
     return next(e)
-  }).catch(async (_$, _e, next) => next(_e))
-
-  on('command.run', { command: 'ainmm-report' }, async $ => {
-    await openObsPane($)
-    // 返回一行进会话记录：CommandOutput 附着按钮的宿主块（对话窗内可操作入口）
-    return { text: '观测面板已打开（侧栏）' }
-  })
-
-  // 对话窗内的可操作消息块：在 /ainmm-report 自己的命令输出块现场附按钮（CRG 查询
-  // 结果标注同款附着范式——mod 不能凭空往对话流插消息，但能在已有块上就地加行）。
-  // 识别靠 marker 文本（命令返回的一行话），别的命令输出直通零噪音。
-  on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
-    const x = e as unknown as { output?: unknown; text?: unknown; content?: unknown }
-    const body = [x.output, x.text, x.content]
-      .map(v => (typeof v === 'string' ? v : ''))
-      .join('\n')
-    if (!body.includes('观测面板已打开')) return next(e)
-    const original = await next(e) // 引擎（或后续 mod）的原渲染引用，原样保留
-    try {
-      const { Box, Button } = $.ui.resolve(e)
-      return Box({
-        flexDirection: 'column',
-        children: [
-          original as never,
-          Box({ flexDirection: 'row', columnGap: 1, children: [
-            Button({
-              key: 'co-refresh',
-              label: '刷新概览',
-              plain: true,
-              onPress: () => void refreshStats($).then(() => invalidateQuiet($)),
-            }),
-          ]}),
-        ],
-      })
-    } catch {
-      return original // 包不上就原样返回，绝不破坏原渲染
-    }
-  }).catch(async (_$, _e, next) => next(_e))
-
-  // 面板渲染：概览行 + [刷新]
-  on('ui.render', { component: 'Pane' }, async ($, e, next) => {
-    if (e.requestId !== PANE_ID) return next(e)
-    const { Box, Text, Button } = $.ui.resolve(e)
-    return Box({
-      flexDirection: 'column',
-      children: [
-        Box({ flexDirection: 'row', columnGap: 2, children: [
-          Text({ children: ['观测台账'], bold: true }),
-          Text({ children: ['30 天窗口'], dimColor: true }),
-        ]}),
-        Text({ children: [' '] }),
-        Text({ children: [paneLine ?? '统计中…'], dimColor: paneLine === undefined }),
-        Text({ children: [' '] }),
-        Box({ flexDirection: 'row', columnGap: 1, children: [
-          Button({
-            key: 'obs-refresh',
-            label: '刷新',
-            plain: true,
-            onPress: () => void refreshStats($).then(() => invalidateQuiet($)),
-          }),
-        ]}),
-      ],
-    })
   }).catch(async (_$, _e, next) => next(_e))
 }
 

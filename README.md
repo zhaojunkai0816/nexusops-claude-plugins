@@ -16,7 +16,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（44 个插件）。参考阿�
 
 | 插件                                            | 说明                                                                                                                                                                                                                                 |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱 + 新鲜度守护（落后自动追平/常驻状态行/侧栏操作台 /crg）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱                                |
+| [code-review-graph](plugins/code-review-graph/) | 代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发）+ 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱                                |
 | [guardian](plugins/guardian/)                   | 过程守卫 hook：失败循环哨兵（同签名连败提醒）+ 文件预算守卫（超范围 deny/提醒）+ 上下文水位（Stop 读 transcript，阈值注入水位/交接指令）+ hook 观测日志（各插件 hook 运行流水与异常留痕落 .claude/logs/hook）+ /guardian:handoff 手动交接 + /guardian:status 看板 |
 | [mysql](plugins/mysql/)                         | MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 `project.local.yaml`，不进仓库；库表设计与零停机迁移方法论归 db 插件                                                     |
 

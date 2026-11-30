@@ -55,7 +55,7 @@ user-invocable: false
 | | Self-Improving（本 skill） | observation 飞轮 |
 | --- | --- | --- |
 | 沉淀对象 | 项目业务知识（经验/陷阱/纠正） | 插件库 skill 体系（description/分级/取舍） |
-| 视角 | 项目视角，知识进项目 git | 维护视角，数据进全局台账 |
+| 视角 | 项目视角，知识进项目 git | 维护视角，数据进项目 `.claude/logs/observation/` 台账 |
 | 执行入口 | SOP ⑧ 提取 + `/ainmm:update` 回写 | `ainmm:ainmm-observation` 报告 |
 
 ## 1. 学习事件类型学（五类）
