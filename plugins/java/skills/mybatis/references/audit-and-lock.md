@@ -92,7 +92,7 @@ private Integer deleted;
   - `removeById`、`removeByIds`、`delete(wrapper)` 自动转 `UPDATE ... SET deleted=1`。
   - 查询自动拼 `AND deleted=0`。
 - `IdType.ASSIGN_ID`：雪花 ID 由 MP 内置生成。
-  - 雪花 ID 出参到前端注意 JS 精度丢失，序列化为 String（见 java-coding-style 的 references/java-pitfalls）。
+  - 雪花 ID 出参到前端注意 JS 精度丢失，序列化为 String。
 - 所有 `@TableField` 显式给 value（snake_case 列名），禁依赖驼峰隐射。
 
 ## 四、兜底语义

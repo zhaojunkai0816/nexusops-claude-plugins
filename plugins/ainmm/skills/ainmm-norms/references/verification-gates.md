@@ -18,7 +18,7 @@
 
 项目填实版（真实模块名/命令/覆盖率基线）由 `/project:new` 按检测到的栈 + 项目现状生成到项目规则（自动加载），编码时以项目版为准。
 
-配合陷阱清单（各栈插件 pitfalls reference + [general.md](general.md)，项目侧填实为 `.claude/rules/known-bad-patterns.md`）：门禁报错时应能回答「违反了什么规则 + 错在哪 + 怎么修」。
+配合陷阱清单（`ainmm:ainmm-init` 的 `references/pitfalls/` 底稿，init seed 项目侧填实）：门禁报错时应能回答「违反了什么规则 + 错在哪 + 怎么修」。
 
 ## 可执行入口（项目侧硬约定）
 

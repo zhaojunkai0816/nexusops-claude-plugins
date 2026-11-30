@@ -123,16 +123,13 @@ python3 plugins/ainmm/scripts/obs-report.py --project <项目路径前缀>   # W
 - [collaboration-contract.md](skills/ainmm-norms/references/collaboration-contract.md) —— 协作契约全文
 - [context-layering.md](skills/ainmm-norms/references/context-layering.md) —— 上下文分层与载体卫生（加载域判重、投影声明、条件加载、验收四测）
 - [verification-gates.md](skills/ainmm-norms/references/verification-gates.md) —— Gate0-6 方法论（项目侧命令一律走 `scripts/` 脚本入口；各栈命令形态在对应栈插件的 gates reference：`java:java-coding-style` 的 `references/java-gates.md`、`react:react-coding-method` 的 `references/react-gates.md`）
-- [general.md](skills/ainmm-norms/references/general.md) —— commit / 协作 / workflow 通用陷阱（留 ainmm）
+- [general.md](skills/ainmm-init/references/pitfalls/general.md) —— commit / 协作 / workflow 通用陷阱底稿
 
 Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](skills/ainmm-self-improving/SKILL.md)（`ainmm:ainmm-self-improving` skill，全员，单文件自包含）——学习事件类型学五类 / 沉淀判据（必沉淀·值得·不沉淀 + 五问自检 + 操作型三条）/ 元数据纪律（有来源有边界有版本）/ 落点路由（零新知识载体）/ 两型升维（知识进 rules · 操作固化 skill/hook + 通用性路由）/ 注入匹配 / 效果回写三态 + 固化效果对账 / 反模式正反成对。
 - [pitfalls-layout.md](skills/ainmm-norms/references/pitfalls-layout.md) —— 陷阱三层结构约定（rules/ 红线索引 + `.claude/pitfalls/` 全集 + P0/P1/P2 分级）
 - [retired-contracts.md](skills/ainmm-norms/references/retired-contracts.md) —— 退役契约登记表（旧政策/机制 → 现行口径与检测签名；上下文增量同步对账与 repo-lint 共读）
 - [scripts/check-ai-signature.sh](skills/ainmm-norms/references/scripts/check-ai-signature.sh) —— 署名校验 + 溯源注入（commit-msg：原生 AI 署名放行、只提醒编造身份、注入 Provenance-Session；`--post-commit` 形态写溯源台账；与版本无关默认装）
-- 陷阱清单按技术栈分到各栈插件（项目专属类/包名按实际替换）：
-  - `java:java-coding-style` 的 `references/java-pitfalls.md` —— Java / Spring Boot / MyBatis-Plus 陷阱
-  - `react:react-coding-method` 的 `references/react-pitfalls.md` —— React / antd / Tailwind 陷阱
-  - `autotest:pytest-api-autotest` 的 `references/pytest-pitfalls.md` —— pytest 陷阱
+- 陷阱底稿自带（[skills/ainmm-init/references/pitfalls/](skills/ainmm-init/references/pitfalls/)，init seed 项目侧）：java（Spring Boot / MyBatis-Plus）/ react（React / antd / Tailwind）/ vue（Vue / Element Plus）/ pytest / general（commit / workflow）；python / go 无底稿，项目侧由项目发现填实
 
 ## 知识库与观测参考
 

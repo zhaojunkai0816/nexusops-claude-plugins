@@ -14,7 +14,6 @@ paths:
 >
 > - 命名注释见 `java:java-coding-style` 的 references/java-code-style
 > - 校验失败如何返回 400（`MethodArgumentNotValidException` / `BindException` 双路转换）见 `java:java-error-handling`
-> - 手写校验反模式见 `java:java-coding-style` 的 references/java-pitfalls
 
 ## 一、适用范围：仅 web 层入参
 

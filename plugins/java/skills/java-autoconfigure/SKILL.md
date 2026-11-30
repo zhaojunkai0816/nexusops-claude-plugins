@@ -13,7 +13,6 @@ paths:
 
 > 关联：
 >
-> - optional 依赖单条坑见 java-coding-style 的 references/java-pitfalls（本 skill 成体系）
 > - 处理器内可选协作者注入（ObjectProvider）见 `java:java-error-handling`
 > - 日志规范见 `java:java-logging`
 

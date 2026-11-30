@@ -16,7 +16,7 @@ paths:
 | --- | --- | --- |
 | 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读） |
 | 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状清单） |
-| 查规则红线（层边界/断言/建模/Allure/DB/目录/陷阱） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) / [pytest-pitfalls.md](references/pytest-pitfalls.md)（文件名是跨插件契约不改） |
+| 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
 | 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
 
 ## 决策骨架（六节速览，细节以上表 references 为准）

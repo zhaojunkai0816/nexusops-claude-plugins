@@ -16,7 +16,6 @@ paths:
 > - 命名、注释见 `java:java-coding-style` 的 references/java-code-style
 > - 异常怎么抛、错误响应两层机制见 `java:java-error-handling`（全局异常处理器现状 Grep `@RestControllerAdvice`）
 > - 响应侧数据脱敏与字段加密见 `java:java-sensitive-data`（与本 skill 日志脱敏互补）
-> - 通用 Java 踩坑见 java-coding-style 的 references/java-pitfalls
 
 ## 一、门面与依赖：只用 SLF4J，不碰实现
 

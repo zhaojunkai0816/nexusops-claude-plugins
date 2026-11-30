@@ -1,6 +1,6 @@
 ---
 name: python-coding-method
-description: "Python FastAPI 后端编码方法论：把类型优先、边界模型化、依赖单向等编码纪律落进 FastAPI 项目结构、分批 Gate 与常见陷阱对照。当用户要「写 Python 后端、实现 FastAPI 接口、分层怎么放、FastAPI 项目结构、Python 代码怎么写、Python 陷阱、分批编码」或提到 Python 服务端编码时使用。"
+description: "Python FastAPI 后端编码方法论：把类型优先、边界模型化、依赖单向等编码纪律落进 FastAPI 项目结构与分批 Gate。当用户要「写 Python 后端、实现 FastAPI 接口、分层怎么放、FastAPI 项目结构、Python 代码怎么写、分批编码」或提到 Python 服务端编码时使用。"
 user-invocable: false
 paths:
   - "**/*.py"
@@ -82,28 +82,13 @@ test -f alembic.ini && echo "alembic"
   - 禁「二轮 / 拍板 / 待确认」过程语言。
 - 测试文件同样适用：用例 docstring / 模块 docstring 写清对应 AC，写法见 `python:python-testing`。
 
-## 六、常见陷阱（Top 10，完整清单见 reference）
-
-1. 可变默认参数：`def f(items: list = [])` → 用 `None` + 函数内初始化，默认值只在定义时求值一次，跨调用共享同一个 list。
-2. 裸 `except` / `except Exception` 吞掉：至少收窄类型并保留 `exc_info`，吞异常后故障不可见。
-3. naive datetime：`datetime.now()` 无时区 → 统一 `datetime.now(UTC)`，存储用 UTC，跨时区比较与存储会出错。
-4. 循环内 IO / N+1 查询：批量查询、`selectinload`、`gather` 并发，查询与往返次数随行数线性放大。
-5. async 函数里同步阻塞：`requests`、同步 DB、`time.sleep`、大文件读写 → 见 `python:python-async-runtime`，一个阻塞调用卡住整个事件循环。
-6. 可变对象共享：模块级可变 list/dict 当缓存，多请求串数据。
-7. f-string 当日志模板：日志级别关闭时仍会拼接 → 用 `logger.info("x=%s", x)` 或 structlog 惰性参数。
-8. `assert` 做业务校验：`python -O` 下 assert 被移除 → 业务校验用显式 `if ... raise`。
-9. `is` 比较值：小整数/字符串驻留造成「本地对线上错」→ 值比较用 `==`。
-10. 宽泛的 `**kwargs` 透传：参数拼错到运行时才发现 → 显式签名。
-
-完整 30+ 条（含 `datetime`、`pathlib`、`contextmanager`、序列化、并发、异常链）见 [`references/python-pitfalls.md`](references/python-pitfalls.md)，写完一批自审时按分组对照必读，编码过程中不预载。
-
-## 七、与项目约定的关系
+## 六、与项目约定的关系
 
 - 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（Gate 真实命令、分层目录名、既有异常基类），缺失按本方法论执行，不凭记忆、不阻塞。
 - 项目已有模式优先：新增代码跟随现有目录与命名，不借机重构，确需偏离先在方案里说明。
 - 结构性问题先查 code-review-graph 图谱（显式传 `repo_root`），配置/依赖类事实 Grep/Read。
 
-## 八、产出前自查
+## 七、产出前自查
 
 - [ ] 框架与目录按项目现状 Grep 确认，未套用假设的模板。
 - [ ] 所有入口/出口/配置有 pydantic 模型，无裸 dict 跨层。

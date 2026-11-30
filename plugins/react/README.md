@@ -4,7 +4,7 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 
 ## 组成
 
-- **skills/**：react-coding-method（+ react-pitfalls / react-gates / react-lint-baseline reference）。
+- **skills/**：react-coding-method（+ react-gates / react-lint-baseline reference）。
 - 注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制。
 - 分层方向（pages/ 域间互引、共享层反向引页面）与参数上限由 `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 在 Gate1 机械强制（基线见 react-lint-baseline）。
 - 语义类规范（组件拆分、状态选型、性能、目录组织 pages/ + 共享层……）靠 skill。

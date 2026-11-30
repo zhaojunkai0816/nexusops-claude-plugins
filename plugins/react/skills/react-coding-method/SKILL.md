@@ -85,19 +85,12 @@ src/
 
 > 完整命令形态、可视化验证（页面查看工具分工）见 [`references/react-gates.md`](references/react-gates.md)。项目真实 Gate 命令优先（`/project:new` 可填实）；**项目未定义则跳过**，按 react-gates.md 的通用命令形态执行，不凭记忆臆造。**不要加载**：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时——那场景用不到它。
 
-## 六、踩坑返工（通用 React 陷阱）
+## 六、踩坑返工（团队硬规则）
 
-编码中即时对照通用 React 陷阱，命中即记、即修：
+命中即记、即修：
 
 - **Snowflake ID 禁 `Number()`**：后端 Long 雪花 id 超 JS `Number.MAX_SAFE_INTEGER`（2^53），前端 `Number()` 截断后 id 不匹配——用 string 接收/比较。
-- **key 稳定唯一**：列表 `map` 渲染用稳定 id 做 key，禁用数组 index（顺序变 / 增删时 React 复用错乱）。
-- **useEffect 依赖完整**：依赖数组列全用到的响应式值；漏依赖致闭包读到旧值。Effect 里读 state/props 多半该改用事件处理函数或把逻辑挪对地方。
-- **派生状态别复制进 state**：能从 props/state 算出来的值不另存 state（`useState` 存派生值会脱同步）——直接算或在 useMemo 算。
-- **条件渲染别返回 undefined**：`{cond && <Comp/>}` 的 `cond` 是 `0`/`''` 会渲染 falsy 值，用 `cond ? <Comp/> : null` 或 `!!cond &&`。
-- **事件处理函数稳定**：传给子组件的回调用 useCallback 或模块级定义，禁每次渲染新建（致子组件无谓重渲染 / useEffect 依赖抖动）。
 - **样式不硬编码（硬标准）**：颜色/间距一律走语义 token（`src/styles/tokens.css` 等）或组件库变量，禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（项目主题/暗色切换失效）。**语义 token 层是项目标准**：新项目先建 token 层再写组件（`/project:new` 前端形态含此项），存量项目改到即迁；具体 token 文件位置按项目现状。
-
-> 项目特化的样式反模式（如某组件库的 `.ant-xxx` 暴力覆盖、`!important`、scoped CSS 前缀）由 agent 运行时按项目现有样式规范/代码现状确认；本 skill 只讲框架级通用的。更细的栈级陷阱（Tailwind/antd/reset.css/数据精度/Vitest+jsdom 等）见 [`references/react-pitfalls.md`](references/react-pitfalls.md)；**不要加载**：通用陷阱已覆盖当前问题、未触达上述栈级场景时——那场景用不到它。
 
 ## 七、提交规范
 

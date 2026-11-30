@@ -86,7 +86,7 @@ public ApiResult<Void> submit(Long formId) { ... }
 - 注解标了但 key 维度过粗：`'deduct:'` 不带商品 id → 不同商品互相卡，幂等同理。
 - 拿防护注解当事务边界：锁 / 幂等不等于事务，方法内多步 DB 操作该有 `@Transactional` 的照样要（互斥与原子性是两件事）。
 - 测试 mock：`RBucket<String>` 泛型不协变，`when(...).thenReturn(...)` 编译报错。
-  - 用 `doReturn`，详见 java-coding-style 的 references/java-pitfalls。
+  - 用 `doReturn`。
 - 三层防线各归其位：应用层锁（互斥）→ 业务层幂等（防重）→ DB 层乐观锁 `@Version`（最后兜底，见 `java:mybatis`）。
   - 应用层全被绕过（并发窗口 / 新代码忘加锁）时，乐观锁挡住最后一下覆盖写，关键资源三层都要有。
 

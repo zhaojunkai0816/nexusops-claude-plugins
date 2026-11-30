@@ -101,7 +101,7 @@
 | `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `knowledge:knowledge-layout`；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
 | `project.example.yaml` + `project.local.yaml` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local.yaml` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local.yaml`）；已有只补缺失 KEY |
 | `PREREQUISITES.md`（环境预装清单） | 存在性 | 项目有源码/外部依赖而缺失 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「PREREQUISITES.md 骨架」节补（版本从构建/锁文件提取，插件 CLI 按实际启用列，不套全家桶）；纯文档仓可无；已有只补缺失节/行 |
-| `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + 各栈插件 pitfalls reference 为骨架补建（检测到的栈） |
+| `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿为骨架补建（检测到的栈） |
 | Gate0 版本门禁（选装） | `scripts/version-gate.sh` 薄入口（按发版模式改 `MODE=freeze\|bump`，Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-rules version check`，CLI ≥ 0.12.0）+ pre-commit 接入 | 用户确认启用版本模块才落地（薄入口在 `project:version-management`） |
 | Gate0 署名校验 + 溯源 | `scripts/check-ai-signature.sh` + commit-msg 接入（post-commit 台账可选） | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
 

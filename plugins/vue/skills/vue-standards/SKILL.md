@@ -109,7 +109,6 @@ Vue 项目 lint 基线的关键规则集（多词组件名 / props 只读 / emit
 - 样式穿透写法（改子组件/组件库样式时）：Vue 3 统一 `:deep(.el-table__row)`
   - `/deep/`、`>>>` 是 Vue 2 时代语法已废弃，存量项目遇到顺手迁移
   - 穿透只用于「定向覆盖组件库内部结构」，主题级定制走组件库 css 变量
-  - EP 项目详见 `vue:vue-coding-method` 的 vue-pitfalls「Element Plus」节
 
 ## 七、注释三层粒度
 

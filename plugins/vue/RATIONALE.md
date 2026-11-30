@@ -114,7 +114,7 @@ v-if 真实挂载/卸载整棵子树，切一次付一次挂载成本；v-show �
 
 ## 为什么 jsdom 29 下 Vitest 会崩在 TextEncoder invariant
 
-jsdom 29 注入的 TextEncoder 返回的 Uint8Array 与全局构造器不一致，esbuild 依赖该 instanceof invariant 直接崩；tests/setup.ts 用 node:util 原生 TextEncoder/TextDecoder 覆盖即可。react 栈同源坑见 react:react-coding-method 的 react-pitfalls。
+jsdom 29 注入的 TextEncoder 返回的 Uint8Array 与全局构造器不一致，esbuild 依赖该 instanceof invariant 直接崩；tests/setup.ts 用 node:util 原生 TextEncoder/TextDecoder 覆盖即可。react 栈同源坑（两栈底稿同条）。
 
 ## 为什么禁摸 wrapper.vm.$.setupState
 

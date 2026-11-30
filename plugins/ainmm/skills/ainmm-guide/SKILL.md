@@ -107,9 +107,7 @@ user-invocable: true
    - 涉及版本管理 → `project:version-management` 给提交规范、版本纪律、CHANGELOG 生成。
      - 该 skill 禁自动加载：直接读其 references，或用户要求时用。
    - 涉及契约（→ML3）→ `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC、置信度路由、SOP 写法。
-   - 涉及踩坑沉淀 → 对应栈插件的 pitfalls reference 给清单范例。
-     - java、react 栈：`java:java-coding-style`、`react:react-coding-method`。
-     - autotest 栈：`autotest:pytest-api-autotest`。
+   - 涉及踩坑沉淀 → `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿给清单范例。
      - 通用协作陷阱读 `ainmm:ainmm-norms` 的 general。
    - 涉及 memory 机制 → 看项目 `AGENTS.md`「记忆」段给存放约定。
    - 涉及知识库建设 → `knowledge:knowledge-layout`（结构）、`knowledge:knowledge-writing`（内容）。

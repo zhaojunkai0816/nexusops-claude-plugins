@@ -48,7 +48,7 @@ public class DesensitizeSerializerModifier extends BeanSerializerModifier {
         for (BeanPropertyWriter writer : properties) {
             Desensitize anno = writer.getAnnotation(Desensitize.class);
             if (anno != null) {
-                // assignSerializer 返回 void + 泛型要 raw 转换（坑见 java-pitfalls）
+                // assignSerializer 返回 void + 泛型要 raw 转换
                 writer.assignSerializer(new DesensitizeSerializer(anno));
             }
         }

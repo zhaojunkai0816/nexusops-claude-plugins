@@ -282,7 +282,6 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
     - 附 `references/pyproject-template.md`。
   - Go（`go.mod`）→ `go:go-quality-gates` 的 Gate 命令 + `references/makefile-template.md`。
     - 命令：`gofmt -l .`、`go vet ./...`、`go build ./...`、`go test -race`。
-    - 陷阱清单取 `go:go-coding-method` 的 `references/go-pitfalls.md`。
   - 前端按 package.json deps 判栈，两者都有各自生成。
     - 有 `react` → `react:react-coding-method` 的 `references/react-gates.md`。
     - 有 `vue` → `vue:vue-coding-method` 的 `references/vue-gates.md`。
@@ -325,17 +324,18 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 - `.claude/rules/known-bad-patterns.md`（红线精选 + 索引，100 行内）：
   - 按检测到的栈，每栈挑 3-5 条「不知道就会写错、且最常踩」的红线。
-  - 条目格式「反例 → 正解 → 错因」，骨架取对应栈插件 pitfalls reference + 项目代码库。
-  - 通用红线只取 commit、workflow（来源 `ainmm:ainmm-norms` 的 `references/general.md`）。
+  - 条目格式「反例 → 正解 → 错因」，骨架取本 skill 底稿 + 项目代码库。
+  - 通用红线只取 commit、workflow（来源 [general.md](references/pitfalls/general.md)）。
   - 协作流程偏航归 `collaboration-contract.md`，不在此重复。
   - 项目专属红线前与用户确认（不臆造），不复述 AGENTS.md 的禁止事项（AGENTS.md 只留项目特有红线 + 本文件指针）。
 - `.claude/pitfalls/<stack>-pitfalls.md`（完整陷阱清单，按需读）：
-  - 按检测到的技术栈每栈一个文件，骨架 = 对应栈插件 pitfalls reference + `general.md`。
-    - 栈骨架来源：Java → `java:java-coding-style` 的 pitfalls reference，前端 → `react:` / `vue:`。
-    - Python → `python:python-coding-method` 的 `references/python-pitfalls.md`。
-    - Go → `go:go-coding-method` 的 `references/go-pitfalls.md`。
+  - 每栈一个文件，骨架 cp 本 skill `references/pitfalls/` 底稿（无底稿的栈如 python / go 只由项目发现填实，不预写；检测不到的栈不生成文件）：
+    - [java-pitfalls.md](references/pitfalls/java-pitfalls.md)
+    - [react-pitfalls.md](references/pitfalls/react-pitfalls.md)
+    - [vue-pitfalls.md](references/pitfalls/vue-pitfalls.md)
+    - [pytest-pitfalls.md](references/pitfalls/pytest-pitfalls.md)
+    - [general.md](references/pitfalls/general.md)
   - 再探索项目代码库发现项目专属陷阱（Grep 项目真实的类、包、约定、踩坑）填实，新增前与用户确认。
-  - 检测不到的栈不生成（不硬凑）。
 - `collaboration-contract.md`：纯方法论，整文件 cp 底稿（逐字一致，不重打）。
   - 源：`ainmm:ainmm-norms` 的 `references/collaboration-contract.md` → 项目 `.claude/rules/collaboration-contract.md`。
   - 它是偏航检测与委派收账的唯一载体，`known-bad-patterns.md` 的通用红线段不重复这些条目（两个 rules 文件都自动加载）。

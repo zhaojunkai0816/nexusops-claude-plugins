@@ -147,7 +147,7 @@ user-invocable: false
 | outdated | 不落盘，提示跑 `/ainmm:update` | 对账走 update 提议-确认 |
 | 操作型（重复多步流程） | memory（type: project） | 步骤清单 + 出现计数，≥3 次升维固化 |
 
-> 落点纪律：correction/refuted 中含团队级判例/约定的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢；分流判据见项目 AGENTS.md「记忆」段。
+> 落点纪律：correction/refuted 中含团队级判例/约定的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢，分流判据见项目 AGENTS.md「记忆」段。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿（迁移草稿，人在插件仓库发版）。该栈无底稿时先建文件再收录，单条不成清单。
 
 ### 写入检查
 

@@ -119,21 +119,14 @@ paths:
 
 > 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。项目真实 Gate 命令优先（`/project:new` 可填实），项目未定义则按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。不要加载：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时（那场景用不到它）。
 
-## 六、踩坑返工（通用 Vue 陷阱）
+## 六、踩坑返工（团队硬规则）
 
-编码中即时对照通用 Vue 陷阱，命中即记、即修：
+命中即记、即修：
 
 - Snowflake ID 禁 `Number()`：后端 Long 雪花 id 超 `Number.MAX_SAFE_INTEGER`，截断后 id 不匹配。
   - 用 string 接收/比较（`parseInt()` 同理）。
-- v-for 必带稳定 `:key`，用业务 id，禁数组 index（顺序变/增删时复用错乱）。
-- `v-if` 与 `v-for` 禁同元素，筛选用 computed 预过滤。
-  - Vue 3 中 v-if 优先级更高，同元素时 v-if 拿不到 v-for 作用域变量（`item` 未定义即报错）。
-- watch 侦听对象是浅层：`watch(obj)` 只侦听引用替换，属性变更用 `watch(() => obj.x)` 或 `{ deep: true }`。
-- 异步副作用必清理：定时器/事件监听器/订阅在 `onUnmounted` 清理，防泄漏与卸载后回调。
 - 样式不硬编码：颜色/间距走项目设计 token / 组件库变量，禁裸 `style="color:'#xxx'"` 硬编码（主题/暗色切换失效）。
   - 具体样式体系按项目既有（Grep 现状）。
-
-> 项目特化的样式反模式与更细的栈级陷阱（响应性系统/watch 深浅/TypeScript/Element Plus/Vitest 测试等，Element Plus 仅项目用 EP 时适用）见 [`references/vue-pitfalls.md`](references/vue-pitfalls.md)；不要加载：通用陷阱已覆盖当前问题、未触达上述栈级场景时（那场景用不到它）。
 
 > 性能与加载优化（v-if vs v-show 判定、computed 拆分、虚拟滚动、路由懒加载、异步组件、shallowRef、防抖节流）展开查 [`vue:vue-performance`](../vue-performance/SKILL.md)；组件测试写法（Vitest + @vue/test-utils、断言纪律）查 [`vue:vue-test`](../vue-test/SKILL.md)。
 

@@ -79,7 +79,6 @@ Gate 命令以项目实际为准：Grep 项目构建脚本 / AGENTS.md 拿真实
 
 命中即记、即修；各 reference 的加载时机：
 
-- 通用 Java 踩坑：[`references/java-pitfalls.md`](references/java-pitfalls.md)，编码全程对照。
 - 控制流结构与分支密度：[`references/control-flow.md`](references/control-flow.md)。
   - lint hook 嵌套与 else-if 命中时必读。
 - 枚举设计：[`references/enum-convention.md`](references/enum-convention.md)，新建业务枚举时读。

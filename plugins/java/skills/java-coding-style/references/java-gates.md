@@ -15,11 +15,11 @@
 | 改了 base 先重装 | 项目 base 模块（若有）`mvn -q -pl <base-某模块> -am install -DskipTests` | BUILD SUCCESS（其他服务才能拿到新 base jar） |
 
 > **内环只做增量编译**：每批 Gate1 用「后端单模块（+依赖）」行，不全量编译、不 `clean`、不 `package`；全量与 `clean` 留给交付基线、依赖变更或产物疑似脏时。
-> **`clean` 是常见坑**：不 clean 的增量编译可能跳过 ecj 病桩脏 class（见 [java-pitfalls.md](java-pitfalls.md) "ecj 病桩"条）。走构建脚本（脚本内已 clean）或显式 `clean compile`——但 `clean` 属全量重编，按上一条只在必要时用。
+> **`clean` 是常见坑**：不 clean 的增量编译可能跳过 ecj 病桩脏 class。走构建脚本（脚本内已 clean）或显式 `clean compile`——但 `clean` 属全量重编，按上一条只在必要时用。
 
 ## Gate 2 — 架构 / 约束
 
-DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](java-pitfalls.md)）。
+DDD 分层合规、无循环依赖、不违反踩坑清单。
 
 | 手段 | 用法 | 关注 |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ DDD 分层合规、无循环依赖、不违反踩坑清单（[java-pitfalls.md](
 | `get_impact_radius` / `get_affected_flows` | 评估改动爆炸半径 | 是否意外波及无关执行路径 |
 | 分层自检 | 对照 `java:ddd-code-style`（web/biz/domain/infra 四层职责 + 依赖方向） | 层间依赖方向、域模型不掺框架注解 |
 | 文档注解自检 | 对照 [java-code-style.md](java-code-style.md) DTO 注释密度前置铁律 | 本批新增/改动的 Request/Vo 类与字段已标 `@Schema(description)`（null 语义/取值边界）、`@Operation` 同步 |
-| 踩坑对照 | 逐条核对 [java-pitfalls.md](java-pitfalls.md) | `javax.*`、`saveOrUpdate`、裸 `name()`、清空字段 set null、hutool 等 |
+| 踩坑对照 | 逐条核对陷阱清单 | `javax.*`、`saveOrUpdate`、裸 `name()`、清空字段 set null、hutool 等 |
 
 java 插件 lint hook 的拦截项与档位：
 

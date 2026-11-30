@@ -1,6 +1,6 @@
 # pytest 陷阱清单
 
-写 pytest 接口测试与自审时按分组对照。本文件是跨项目公共陷阱骨架，项目专属陷阱由 `/project:new` 探索代码库提取填实到项目 `.claude/pitfalls/pytest-pitfalls.md`，不在此。
+写 pytest 接口测试与自审时按分组对照。
 
 ## 目录 / 包名
 

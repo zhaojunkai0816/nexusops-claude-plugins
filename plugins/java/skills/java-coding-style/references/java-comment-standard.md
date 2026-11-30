@@ -37,7 +37,7 @@ C2 豁免（按名字形态与注解判定）：
 | S1 | 注释自包含：删掉追踪号后信息不减少 | [`java-code-style.md`](java-code-style.md)「注释的追踪号」 |
 | S2 | 需求 / ADR / 不变量编号只作尾注，内容在前，ID 必须可解析 | 同上 |
 | S3 | 禁过程痕迹（轮次 / 拍板 / 待确认 / 评审编号） | 同上 |
-| S4 | 禁复述代码的零价值注释；关键链路写因果与约束 | code-review 门 + [`java-pitfalls.md`](java-pitfalls.md) |
+| S4 | 禁复述代码的零价值注释；关键链路写因果与约束 | code-review 门 |
 | S5 | web 层 DTO 字段与 Controller 已有 `@Schema` / `@Operation` 表达语义的，Javadoc 不重复抄，同文即删 | [`java-code-style.md`](java-code-style.md)「web 层注释密度」 |
 | S6 | 注释语言中文（专有名词保留英文），面向改代码的人 | review |
 | S7 | `@param` / `@return` 描述不得只复述参数名 / 类型；有格式 / 值域 / 单位 / 可空性时必须写进描述 | [`java-code-style.md`](java-code-style.md)「@param / @return 描述纪律」 |

@@ -74,7 +74,7 @@ public interface XxxPoEntityConverter {
 
 ## 五、ecj 病桩排查（bean 找不到）
 
-报 `required a bean of type 'XxxConverter' that could not be found` 且源码与生成的 `.java`、target 里的 `.class` 都看着正常：先查 ecj 病桩再怀疑 ComponentScan / MapperScan，诊断与修复命令见 `java:java-coding-style` 的 references/java-pitfalls「ecj 病桩」条（`javap -v` 查三标记，clean compile 重生成）。
+报 `required a bean of type 'XxxConverter' that could not be found` 且源码与生成的 `.java`、target 里的 `.class` 都看着正常：先查 ecj 病桩再怀疑 ComponentScan / MapperScan（`javap -v` 查三标记，clean compile 重生成）。
 
 MapStruct 语境增量：
 

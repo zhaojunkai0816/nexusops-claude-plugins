@@ -1,6 +1,6 @@
 # Java 后端通用踩坑（反模式清单）
 
-> 跨项目公共陷阱骨架。项目专属类（base 包异常构造、特定权限注解、特定缓存类、TypeHandler）不在本文件，agent 运行时 Grep 项目现状按既有模式写；项目专属陷阱由 `/project:new` 探索提取到项目 `.claude/rules/known-bad-patterns.md`。
+> 项目专属类（base 包异常构造、特定权限注解、特定缓存类、TypeHandler）不入清单，agent 运行时 Grep 项目现状按既有模式写。
 
 ## Spring Boot 3/4 / jakarta：包名与依赖迁移
 
@@ -97,7 +97,7 @@
 ### 业务枚举必须 code+label
 
 - 反例：`public enum Status { ACTIVE, INACTIVE }` 裸枚举，DB / JSON 存 `name()`。
-- 踩坑：`name()` 耦合代码标识，重命名即灾难。结构与边界转换见 [enum-convention.md](enum-convention.md)。
+- 踩坑：`name()` 耦合代码标识，重命名即灾难。结构与边界转换见 `java:java-coding-style` 的 enum-convention。
 
 ### 业务代码不做数据清理
 
@@ -119,7 +119,7 @@
 private static final String NAMESPACE = "acl";
 ```
 
-- 踩坑：仓内强惯例；单行 `/** xxx */` 在字段上最易被误用。命名注释详见 [java-code-style.md](java-code-style.md)。
+- 踩坑：仓内强惯例；单行 `/** xxx */` 在字段上最易被误用。命名注释详见 `java:java-coding-style` 的 java-code-style。
 - 扫描边界（grep 统计时排除，勿误改）：
   - javadoc `<pre>` 示例块内的 `//`：文档示例代码，非真实注释。
   - 字符串字面量内的 `//`：不是注释。
@@ -130,7 +130,7 @@ private static final String NAMESPACE = "acl";
 
 - 反例：`catch` 里写 `// 继续尝试下一个格式`（变量名 `ignored` 已自明）；`@param name 名称`；javadoc 首句只是方法名中文直译；类 javadoc 写「对应 xxx 表」；字段 javadoc 只写「主键 ID」。
 - 正例：注释写代码看不出来的信息。空 catch 靠变量名自明不写注释，确要写就写兜底契约；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义；ORM 字段只写来源表、值域、约束。
-- 踩坑：门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 [java-comment-standard.md](java-comment-standard.md)）。
+- 踩坑：门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 `java:java-coding-style` 的 java-comment-standard）。
 
 ## 序列化约定
 
@@ -173,7 +173,7 @@ private static final String NAMESPACE = "acl";
 ### 禁用 hutool
 
 - 反例：`import cn.hutool.core.util.StrUtil;`，或 pom 引 `hutool-all`。
-- 踩坑：引入即拉入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。替身与选用优先级见 [util-selection.md](util-selection.md)。
+- 踩坑：引入即拉入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。替身与选用优先级见 `java:java-coding-style` 的 util-selection。
 
 ## MQ
 

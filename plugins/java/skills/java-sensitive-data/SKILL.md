@@ -66,7 +66,7 @@ public class UserDetailVo {
   - 线程级 `DesensitizeContext.runWithoutDesensitize(...)`：块内输出明文，块外恢复。
 - 线程级开关必须走 API 封闭，禁手动 set / remove。
   - `runWithout(Runnable/Supplier)` 内部 try-finally 清理 ThreadLocal。
-  - 异常路径泄漏 ThreadLocal 是开关类最危险的坑（详见 java-pitfalls）。
+  - 异常路径泄漏 ThreadLocal 是开关类最危险的坑。
 - 实现在 Jackson 序列化层拦截，不改对象、不碰 getter。新加脱敏字段只加注解，业务代码不动。
 - 兜底意识：脱敏是输出层能力，别拿它当访问控制。
   - 无权看手机号的接口不该返回该字段（Vo 里就不放），而不是返回个掩码。

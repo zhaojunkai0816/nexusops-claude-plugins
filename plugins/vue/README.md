@@ -7,7 +7,7 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
 ## 组成
 
 - **skills/**：vue skill 矩阵——
-  - `vue-coding-method`：主方法论（+ `vue-pitfalls` / `vue-gates` reference；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）。
+  - `vue-coding-method`：主方法论（+ `vue-gates` reference；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）。
   - `vue-standards`：编码规范（SFC 结构/命名/目录骨架/路由组织/ESLint/注释），含 lint-baseline 边界基线（`eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 机械强制依赖方向与参数上限）。
   - `vue-state-management`：Pinia setup store/storeToRefs/$patch/Vuex 存量迁移。
   - `vue-performance`：v-if vs v-show/computed 拆分/虚拟滚动/懒加载/shallowRef。
@@ -45,4 +45,4 @@ nexusops-rules lint --stack vue <file.vue|.ts|.css | dir>
 
 - **react 插件**：React 栈编码方法论 + lint（`.tsx/.ts/.css`）——本插件管 Vue 栈（`.vue/.ts/.css`）；`.ts` 重叠按项目启用哪套插件定，不双装混用。
 - **ui-ux-pro-max**：UI/UX 设计知识查询——设计归它，Vue 编码归本插件。
-- **antd 插件（对照组）**：ant-design 官方 CLI 收录（离线知识快照，纯 CLI、不注册常驻 MCP）。**Element Plus 无官方对等物（无官方 CLI/MCP，社区 element-plus-mcp 等非官方、LLM 组件生成器性质非知识快照），故不做 EP 独立收录插件**——EP 高频陷阱（按需导入/ElMessage 上下文/暗色 css-vars/value-format/.el- 定制）进 vue-pitfalls 的「Element Plus（项目用 EP 时适用）」节；API 写不准查官方文档站。演进路径：EP 官方日后出 CLI/MCP，按 antd 同模式收录。
+- **antd 插件（对照组）**：ant-design 官方 CLI 收录（离线知识快照，纯 CLI、不注册常驻 MCP）。**Element Plus 无官方对等物（无官方 CLI/MCP，社区 element-plus-mcp 等非官方、LLM 组件生成器性质非知识快照），故不做 EP 独立收录插件**——EP 高频陷阱（按需导入/ElMessage 上下文/暗色 css-vars/value-format/.el- 定制）进 ainmm-init 底稿 vue-pitfalls「Element Plus」节；API 写不准查官方文档站。演进路径：EP 官方日后出 CLI/MCP，按 antd 同模式收录。

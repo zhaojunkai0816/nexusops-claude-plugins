@@ -54,7 +54,6 @@ user-invocable: false
   - 配 `loadingComponent`、`errorComponent`、`delay: 200`，避免加载期白块。
 - 组件库按需引入：只用部分组件时按需引入（`unplugin-vue-components` + 对应 resolver，样式随组件自动导入）。
   - 全量样式与全量注册是包体与首屏双杀。
-  - Element Plus 细节坑见 `vue:vue-coding-method` 的 vue-pitfalls「Element Plus」节。
 
 ## 四、响应性开销
 

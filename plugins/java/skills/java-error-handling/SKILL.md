@@ -18,7 +18,6 @@ paths:
 > - 校验注解怎么标见 `java:java-validation`（校验失败→400 的转换在本 skill）
 > - 异常怎么打日志见 `java:java-logging`
 > - 防护拦截类错误码（幂等 / 限流 / 熔断，皆业务级 200）见 `java:java-concurrency-guard`
-> - 通用踩坑见 `java:java-coding-style` 的 references/java-pitfalls
 
 ## 一、两层机制：HTTP 状态码 vs 响应体 code（核心设计决策）
 

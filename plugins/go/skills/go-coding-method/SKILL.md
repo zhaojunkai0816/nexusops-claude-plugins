@@ -1,6 +1,6 @@
 ---
 name: go-coding-method
-description: "Go 编码方法论：把简单优先、显式错误、context 贯穿等编码纪律落进 Go 项目结构、分批 Gate 与包边界。当用户要「写 Go 代码、Go 项目结构怎么放、Go 包怎么拆、Go 编码规范、Go 代码怎么写、Go 陷阱、分批编码 Go」或提到 Go 服务端 / CLI / worker 编码时使用。"
+description: "Go 编码方法论：把简单优先、显式错误、context 贯穿等编码纪律落进 Go 项目结构、分批 Gate 与包边界。当用户要「写 Go 代码、Go 项目结构怎么放、Go 包怎么拆、Go 编码规范、Go 代码怎么写、分批编码 Go」或提到 Go 服务端 / CLI / worker 编码时使用。"
 user-invocable: false
 paths:
   - "**/*.go"
@@ -94,22 +94,7 @@ test -f Makefile && grep -nE '^(build|test|vet|lint):' Makefile
 - 过程语言禁入代码：不写「二轮、拍板、待确认」。
 - 临时实现留 `debt-<域>-<3位序号>: <维护成本>` 标记并登记台账。
 
-## 六、常见陷阱（Top 10，完整清单见 reference）
-
-1. 忽略错误：`result, _ := f()`、`defer f.Close()` 不查 `Close` 错误，至少记录或返回。
-2. goroutine 泄漏：起 goroutine 不设退出条件、不等待，用 `errgroup`、`WaitGroup`、`ctx.Done()` 收口。
-3. context 未传递：下游用 `context.Background()` 替代调用方 `ctx`，取消失效、超时不传导。
-4. `%v` 包装错误：`fmt.Errorf("load: %v", err)` 丢掉错误链，用 `%w`，`errors.Is/As` 才有效。
-5. HTTP client 无 timeout：默认 client 无超时，挂死连接拖垮调用方，显式设 `Timeout` 或 per-request ctx。
-6. defer 写在循环里：资源累积到函数结束才释放，循环体拆函数或显式关闭。
-7. map 并发写：多 goroutine 写同一 map 直接 fatal，用 `sync.Map`、互斥锁或单写者。
-8. 循环变量捕获：Go < 1.22 的闭包捕获同一变量，升级或循环内 `v := v`。
-9. `time.Tick` 泄漏：不可停止，用 `time.NewTicker` + `defer ticker.Stop()`。
-10. 接口污染：实现方预铺大接口、返回接口而非具体类型，调用方难替换、测试难造 fake。
-
-完整 30+ 条（错误、并发、context、资源、切片、JSON、时间、SQL）见 [`references/go-pitfalls.md`](references/go-pitfalls.md)：写完一批自审时按分组对照，编码过程中不预载。
-
-## 七、与项目约定的关系
+## 六、与项目约定的关系
 
 - 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行。
   - 覆盖：真实 Gate 命令、目录名、既有错误基类、迁移 runner。
@@ -117,7 +102,7 @@ test -f Makefile && grep -nE '^(build|test|vet|lint):' Makefile
 - 项目已有模式优先：新增代码跟随现有目录与命名，不借机重构，确需偏离先在方案里说明。
 - 结构性问题先查 code-review-graph 图谱（显式传 `repo_root`），配置、依赖类事实 Grep/Read。
 
-## 八、产出前自查
+## 七、产出前自查
 
 - [ ] 所有错误被处理：返回、包装或记录，无 `_` 吞错。
 - [ ] `ctx` 从入口贯穿到 IO 边界，未存入结构体。

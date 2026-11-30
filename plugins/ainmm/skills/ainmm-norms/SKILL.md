@@ -70,11 +70,11 @@ user-invocable: false
 
 ## Known Bad Patterns（AI 易踩陷阱）
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。项目侧走三层（initialize 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架来自各栈插件 pitfalls reference。
+AI 容易写错的高频陷阱清单，编码/审查时对照避坑。项目侧走三层（initialize 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架底稿在 `ainmm:ainmm-init` 的 `references/pitfalls/`（init 自带自 seed）。
 
 三层结构约定（rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。
 
-通用陷阱骨架在各栈插件（`java:java-coding-style` / `react:react-coding-method` / `vue:vue-coding-method` / `autotest:pytest-api-autotest` 的 pitfalls reference）。通用陷阱（commit / workflow）在 [references/general.md](references/general.md)，协作偏航指向 collaboration-contract。项目专属类/包名按实际栈替换。
+陷阱底稿按栈在 `ainmm:ainmm-init` 的 `references/pitfalls/`（java / react / vue / pytest / general；python / go 无底稿，项目侧由项目发现填实），协作偏航指向 collaboration-contract。项目专属类/包名按实际栈替换。
 
 ## 规范红线
 
@@ -89,7 +89,6 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。项目侧�
 - 上下文分层与载体卫生：[references/context-layering.md](references/context-layering.md)。
 - Gate 方法论：[references/verification-gates.md](references/verification-gates.md)。
 - 陷阱三层结构：[references/pitfalls-layout.md](references/pitfalls-layout.md)。
-- 通用陷阱：[references/general.md](references/general.md)。
 - 代码探索规范与项目侧承载：[references/code-exploration.md](references/code-exploration.md)。
 - 上下文骨架模板集：[references/context-template.md](references/context-template.md)。
 - 退役契约登记表：[references/retired-contracts.md](references/retired-contracts.md)。

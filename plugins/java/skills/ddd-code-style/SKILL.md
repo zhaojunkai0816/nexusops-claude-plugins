@@ -27,7 +27,6 @@ paths:
 > - 工具类见同 skill 的 references/util-selection
 > - 对象映射见 java:mapstruct
 > - 错误怎么抛见 java:java-error-handling
-> - 通用踩坑见 java:java-coding-style 的 references/java-pitfalls
 
 > 本插件 references：
 >

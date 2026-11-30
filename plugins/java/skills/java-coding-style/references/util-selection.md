@@ -1,7 +1,7 @@
 # 工具类选用约定（优先成熟实现，非必要不自造）
 
 > 通用（去项目特化）：项目具体 util 名单不在本文件，agent 运行时 Grep 项目现状。
-> 关联：命名注释见 [java-code-style.md](java-code-style.md)；其他通用踩坑见 [java-pitfalls.md](java-pitfalls.md)。
+> 关联：命名注释见 [java-code-style.md](java-code-style.md)。
 
 ## 选用优先级
 
