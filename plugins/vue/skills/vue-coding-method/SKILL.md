@@ -88,8 +88,7 @@ paths:
 1. Gate1：类型检查 + lint（项目对应命令，如 `pnpm type-check` 走 vue-tsc、`pnpm lint`，只查改动面）
 2. Gate2：若项目有 code-review-graph MCP，`detect_changes` 风险打分，否则人工审 diff
 3. Gate3 单测：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过
-   - 全量只在交付基线/公共契约/影响面不可判时跑。
-   - 命令形态见 [`references/vue-gates.md`](references/vue-gates.md)，内环不跑 `pnpm build`。
+   - 全量只在交付基线/公共契约/影响面不可判时跑，内环不跑 `pnpm build`。
 4. 注释门（交付前自查）
    - 导出函数/composable/组件 props+emits 有 JSDoc。
    - `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义。
@@ -117,7 +116,7 @@ paths:
 - 评估必做 ≠ 微优化必做：判定不是热点的，不做无度量支撑的微优化（可读性优先）。
 - 「不做」是评估后的结论，不是跳过评估的理由。
 
-> 完整命令形态、可视化验证（页面查看工具分工）见 [`references/vue-gates.md`](references/vue-gates.md)。项目真实 Gate 命令优先（`/project:new` 可填实），项目未定义则按 vue-gates.md 的通用命令形态执行，不凭记忆臆造。不要加载：只跑/看 Gate 结果、命令形态已由项目 verification-gates 给定时（那场景用不到它）。
+> 项目真实 Gate 命令以项目 rules 为准（自动加载）；缺失按 `ainmm:ainmm-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（页面查看工具分工见该底稿「前端可视化验证」节）。
 
 ## 六、踩坑返工（团队硬规则）
 

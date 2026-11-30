@@ -11,7 +11,6 @@ Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通�
 | Skill | 管什么 |
 | --- | --- |
 | [go-coding-method](skills/go-coding-method/SKILL.md) | 编码方法论：简单优先、显式错误、context 贯穿、包边界与接口归属、服务/CLI/worker 形态确认、分批编码 + 每批 Gate、性能影响评估、注释与需求追踪、陷阱对照 |
-| [go-quality-gates](skills/go-quality-gates/SKILL.md) | 质量门禁：gofmt / go vet / go build / staticcheck / golangci-lint（项目有则用）/ `go test -race` / coverage ratchet / govulncheck / go mod tidy 漂移；Makefile 与 CI 同构；Gate 命令表 |
 
 按需加载：
 
@@ -42,7 +41,7 @@ Go 的机械规则由 `gofmt`、`go vet`、staticcheck、golangci-lint 在写码
 
 ## 与其他插件的分工
 
-- 工程骨架 / 版本基线 / 新项目初始化 → `project` 插件（`references/go.md`）。
+- 工程骨架 / 版本基线 / 新项目初始化 → `project` 插件（`references/standards/go.md`）。
 - 数据库设计与零停机迁移方案 → `db` 插件；sqlc / pgx 操作纪律与迁移执行在本插件。
 - 代码审查流程与横切缺陷库 → `code-review` 插件；Go 专项审查信号见其 `reference/go-backend-review.md`。
 - Dockerfile / compose → `devops` 插件（`docker` skill 的 `references/go/`）。

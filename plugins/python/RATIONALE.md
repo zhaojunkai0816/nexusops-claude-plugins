@@ -8,7 +8,7 @@
 
 commit 后实例默认全部过期，下次访问属性触发一次隐式 refresh 查询；async 下这种隐式 IO 会直接抛错（MissingGreenlet 一类）。工厂统一设 False，把过期策略交给显式 refresh。
 
-# python:python-quality-gates
+# project:project-scaffold（工具链纪律）
 
 ## 为什么每个闸只有一个真相源、本地与 CI 跑同一条命令
 

@@ -292,8 +292,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 - **SKILL.md 对账**：`skills/*/SKILL.md`（ainmm-guide/ainmm-observation/ainmm-norms + 编排入口 update/eval；知识类 skill 归 knowledge 插件，版本管理归 project 插件，不在本插件体检面）的 `description`/「何时读 reference」段与实际 reference 文件对账——引用的 reference 存不存在、描述准不准。
 - **编排入口 command 对账**：`commands/update.md`、`commands/eval.md` 的存在性；两者均为手动触发 command（用户 `/` 调用，Claude 不自动调）；被 README 引用一致（新增/更名入口后 update/eval 分工与 README 表要同步）。
-- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/verification-gates/general/pitfalls-layout/context-template/retired-contracts + scripts/check-ai-signature.sh）存在性。
-  - 被 `ainmm:ainmm-init`（机制 rules 方法论骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 `ainmm:ainmm-init` 与 README 要同步）。
+- **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/pitfalls-layout/context-template/retired-contracts + scripts/check-ai-signature.sh）存在性。
+  - 被 `ainmm:ainmm-init`（机制 rules 骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 `ainmm:ainmm-init` 与 README 要同步）。
+- **ainmm-init 底稿对账**：`skills/ainmm-init/references/`（verification-gates.md 门禁底稿 + pitfalls/ 陷阱底稿）存在性；被 init 5.5 生成流程、ainm-guide 与 README 引用一致（底稿移动/更名后引用方要同步）。
 - **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md 单文件自包含）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ AGENTS.md「记忆」段（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
 - **版本模块对账（project:version-management）**：项目已装 `.claude/rules/versioning.md` / `scripts/version-gate.sh` 时，按 `project:version-management` 的 references 逐项比对；未启用版本模块的项目跳过（没装不是漂移）。方法论与模板真相源在 project 插件，本命令只做漂移对账，不复制内容。
 - **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 单文件自包含）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 `ainmm:ainmm-init` / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 `ainmm:ainmm-init` 的 5.7 与 README 表要同步）。

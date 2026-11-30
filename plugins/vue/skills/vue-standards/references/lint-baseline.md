@@ -101,5 +101,4 @@ import boundaries from 'eslint-plugin-boundaries'
 - `allow: ['same']` 指捕获域相同的实例（页面域只可引自己域）；
 - 违规修复方向：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢
   参数对象；环 → 拆下沉公共依赖；
-- 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑（Gate 接线见 `vue:vue-coding-method` 的
-  vue-gates Gate2 表）；项目已有 lint 配置以项目为准，缺配置的按此追加。
+- 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑、零错才算过（Gate2 组织自检的依赖方向项由本基线机器兜底）；项目已有 lint 配置以项目为准，缺配置的按此追加。

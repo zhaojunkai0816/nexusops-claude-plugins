@@ -45,10 +45,10 @@ paths:
    - 顺带对照顶部铁律 2：本批新增 / 改动的 web 层 Request / Vo 已标 `@Schema`、Controller 已标 `@Operation`。
 3. Gate3 单测：受影响单测通过（`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`），不是全量。
    - 全量只在交付基线 / 公共契约 / 影响面不可判 / CI 时跑并写触发条件。
-   - 返工只重跑失败与受影响用例（命令形态见 [`references/java-gates.md`](references/java-gates.md)）。
+   - 返工只重跑失败与受影响用例。
 4. 性能影响评估：每批必做，见下节。
 
-Gate 命令以项目实际为准：Grep 项目构建脚本 / AGENTS.md 拿真实命令，拿不到就用 java-gates.md 的通用形态，不凭记忆臆造。
+Gate 命令以项目实际为准（项目 rules 自动加载）：Grep 项目构建脚本 / AGENTS.md 拿真实命令，拿不到就用 `ainmm:ainmm-init` 门禁底稿的通用形态，不凭记忆臆造。
 
 ## 三、性能影响评估（每批必做）
 

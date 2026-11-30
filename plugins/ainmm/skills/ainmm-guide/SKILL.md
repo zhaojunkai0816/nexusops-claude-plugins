@@ -102,8 +102,7 @@ user-invocable: true
 #### 按转型拉规范
 
 5. 按转型主动拉规范细节（不被动等问）：
-   - 涉及 Gate 升级 → `ainmm:ainmm-norms` 的 verification-gates 给 Gate 方法论。
-     - 栈插件 gates reference 给具体命令：`java:java-coding-style`、`react:react-coding-method`。
+   - 涉及 Gate 升级 → `ainmm:ainmm-init` 的 `references/verification-gates.md` 给门禁底稿（门序、判定口径与各栈命令形态）。
    - 涉及版本管理 → `project:version-management` 给提交规范、版本纪律、CHANGELOG 生成。
      - 该 skill 禁自动加载：直接读其 references，或用户要求时用。
    - 涉及契约（→ML3）→ `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC、置信度路由、SOP 写法。

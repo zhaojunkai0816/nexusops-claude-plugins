@@ -263,28 +263,21 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 5.5 探索代码库生成机制 rules（填实，不复制占位符）
 
-若项目 `.claude/rules/` 缺以下文件，扫项目代码库提取真实信息生成填实版（同 AGENTS.md 逻辑：扫真实技术栈、命令、约定填实，不臆造、不留空占位，扫不到的项才留 `<按项目实际填>`）。以 `ainmm:ainmm-norms` skill 的 references 对应文件为方法论骨架底，往里填项目实情：
+若项目 `.claude/rules/` 缺以下文件，扫项目代码库提取真实信息生成填实版（同 AGENTS.md 逻辑：扫真实技术栈、命令、约定填实，不臆造、不留空占位，扫不到的项才留 `<按项目实际填>`）。方法论骨架底以各底稿为准（门禁在本 skill references，其余在 `ainmm:ainmm-norms` skill 的 references），往里填项目实情：
 
 - 分层与条件加载：按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 落。
   - 判定句进 rules，完整判例进 pitfalls，AGENTS 只留指针。
   - 场景规则可加 `paths`（如模块专属红线 `paths: ["<module>/**"]`），提交、凭据、发版、安全保持常驻。
 
 - `verification-gates.md`（机制 rules）。
-  - 方法论骨架：`ainmm:ainmm-norms` 的 `references/verification-gates.md`。
-  - 命令形态取对应栈插件的 Gate reference（按检测到的栈）：
+  - 底稿：本 skill 的 `references/verification-gates.md`（门序、判定口径与各栈命令形态速查）。
   - 命令一律落脚本入口（Gate1/3/4）：
     - `bash scripts/check.sh`、`bash scripts/build.sh`。
     - `bash scripts/test.sh <受影响参数>`。
     - `bash scripts/dev.sh`。
     - 缺脚本先补薄脚本（Java 构建脚本内置坏桩防护），真实命令留在脚本里，不写进 rules。
-  - Java → `java:java-coding-style` 的 `references/java-gates.md`。
-  - Python/FastAPI（deps 含 `fastapi`）→ `python:python-quality-gates` 的「Gate 命令」节。
-    - 附 `references/pyproject-template.md`。
-  - Go（`go.mod`）→ `go:go-quality-gates` 的 Gate 命令 + `references/makefile-template.md`。
-    - 命令：`gofmt -l .`、`go vet ./...`、`go build ./...`、`go test -race`。
+  - 按检测到的栈取底稿速查对应栈段；工具链模板按栈配套：Python/FastAPI（deps 含 `fastapi`）→ `project:project-scaffold` 的 pyproject 模板，Go（`go.mod`）→ 同其 Makefile 模板。
   - 前端按 package.json deps 判栈，两者都有各自生成。
-    - 有 `react` → `react:react-coding-method` 的 `references/react-gates.md`。
-    - 有 `vue` → `vue:vue-coding-method` 的 `references/vue-gates.md`。
   - 再扫构建与测试配置提取项目真实命令，填进默认最小集 Gate1-4。
     - 扫描面：`pom.xml`、`pyproject.toml`、`go.mod`、`package.json`、Taskfile、Makefile、pytest 配置。
     - Maven → `mvn -pl <实际模块> -am compile`，Go → `go vet ./... && go build ./...`。
@@ -294,7 +287,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
   - monorepo：命令按模块限定填实，Gate 表可按模块行填，扫 `deploy/` 脚本提取端口 / 网关入口填进 Gate4。
     - Maven `mvn -pl <模块> -am compile`，pnpm `pnpm --filter <包> type-check`。
     - Python 子包 `cd <子目录> && uv run ...`。
-  - Gate 方法论骨架保留，命令栏填项目真实命令，扫不到的留 `<按项目实际填>`。
+  - 底稿判定口径保留，命令栏填项目真实命令，扫不到的留 `<按项目实际填>`。
   - 必须同时填实测试作用域，Gate3 / Gate4 各配受影响集命令（下表）与全量触发条件。
 
     | 栈 | 受影响集命令 |
@@ -493,8 +486,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
   - 在 `ainmm:ainmm-norms` 的 `references/code-exploration.md`，2.6 Q3、步骤 3、5.8 用。
   - CRG 工具细节与接入自理五步在 `code-review-graph:code-review-graph` skill。
 - 记忆约定在 AGENTS.md「记忆」段（模板同上 `references/context-template.md`）。
-- 机制 rules 的方法论骨架在 `ainmm:ainmm-norms` skill 的 references。
-  - 涉及 verification-gates、collaboration-contract、known-bad-patterns。
+- 机制 rules 的骨架底稿：门禁在 `references/verification-gates.md`（本 skill 自带）；collaboration-contract / known-bad-patterns 骨架在 `ainmm:ainmm-norms` skill 的 references。
 - 版本模块（versioning.md + Gate0 版本脚本）方法论在 `project:version-management`（2.6 用户确认启用版本模块后才引用）。
 - 观测为插件级 hook（`plugins/ainmm/hooks/`，全局台账采集），本 skill 不装项目产物、只做旧版脚手架清理（5.7）。
   - 方法论与台账格式见 `ainmm:ainmm-observation` skill 的 SKILL.md（单文件自包含）。

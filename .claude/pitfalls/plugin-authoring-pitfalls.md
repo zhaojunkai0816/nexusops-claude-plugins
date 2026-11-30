@@ -72,7 +72,7 @@ agent/command 引用 skill 时：
 
 **读项目 verification-gates 的合规判例**（2026-11-17 skill 全量评审立的边界，2026-11-17 评审中两批代理判定冲突后统一）：通用方法论 skill 读项目 `.claude/rules/verification-gates.md` 拿真实 Gate 命令，**同时满足以下两条才合规，任一不满足即本反模式**：
 
-1. **缺失可退化**：项目无该文件时按 skill 自带的通用命令形态执行（如 react-gates.md / vue-gates.md 兜底），不空转不臆造——拿掉项目文件后方法论仍完整；
+1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 `ainmm:ainmm-init` 门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
 2. **自述自洽**：skill 自身声明了「自包含 / 不读项目本地文件」的，正文不得再写读项目 rules 的路径——声明与行为矛盾本身即违规。实例：java-coding-style 一处声明自包含、另一处写读 verification-gates.md → 判违规整改；react / vue / python 同类写法因有通用兜底且无自相矛盾的声明 → 判合规。
 
 ### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
@@ -83,7 +83,7 @@ agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**（verification-gates / known-bad-patterns / collaboration-contract）的骨架在 `ainmm:ainmm-norms` 的 references，但那是 `/project:new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `ainmm:ainmm-init` 的 references，known-bad-patterns / collaboration-contract 骨架在 `ainmm:ainmm-norms` 的 references——都是 `/project:new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
 > 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
 
@@ -1014,7 +1014,7 @@ where=guardian
 
 ### 反例二：给自动加载规则写路径
 
-- ❌「以 `.claude/rules/verification-gates.md` 与各栈 Gate reference 为准（存在则读）」——rules 已自动加载，路径与「读」都是噪音。
+- ❌「以 `.claude/rules/verification-gates.md` 为准（存在则读）」——rules 已自动加载，路径与「读」都是噪音。
 - ❌「执行前读项目 `.claude/rules/` 拿项目特化」——主会话已加载，重复指令只增加 token。
 - ❌ 在 README/agent 里长篇写「执行 agent 读 AGENTS.md/MEMORY + 项目 rules 拿项目特化」——一句「加载项目 rules」带过，加载细节是 harness 的事。
 - ✅「项目真实 Gate 命令优先（项目规则自动加载，未定义按通用形态）」；只有非自动加载载体（`.claude/pitfalls/`、`docs/`）才写路径。

@@ -33,7 +33,6 @@ color: green
 ### 核心必载
 
 - `go:go-coding-method` —— **核心必载**：简单优先、显式错误、context 贯穿、包边界与接口归属、服务/CLI/worker 形态确认、分批编码 + 每批 Gate、性能影响评估、Go 陷阱对照。
-- `go:go-quality-gates` —— **核心必载**：gofmt / go vet / go build / 项目 lint / `go test -race` / 覆盖率 / govulncheck / go mod tidy 漂移；Gate 命令与排错。
 
 ### 按需加载
 
@@ -52,7 +51,7 @@ color: green
 
 ### 加载策略与纪律
 
-**加载策略**：核心必载 `go:go-coding-method` + `go:go-quality-gates`。
+**加载策略**：核心必载 `go:go-coding-method`（门禁命令以项目 rules 为准）。
 
 - 接口层批次加载 `go:go-api-design`；gRPC 批次加载 `go:go-grpc`；数据层批次加载 `go:go-data-access`；并发/后台任务批次加载 `go:go-concurrency`。
 - 错误体系/映射批次加载 `go:go-error-handling`；测试批次加载 `go:go-testing` + `tdd:tdd-method`；可观测改动加载 `go:go-observability`。
@@ -82,7 +81,7 @@ color: green
 ## 产出前自查门
 
 6. **产出前自查门**：逐条自查，任一不过即返工——
-   - 核心 skill 已实际加载（go:go-coding-method + go:go-quality-gates），未加载不写码
+   - 核心 skill 已实际加载（go:go-coding-method），未加载不写码
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
    - 分层 TDD 证据在：核心逻辑批次有红-绿证据、code-first 批次有事后测试证据
    - 每批 Gate1-3 证据齐全且写明测试作用域（受影响包 + 命中原因；全量须写触发条件），条件 Gate（依赖/生成/迁移）按触达面已跑
@@ -105,7 +104,6 @@ color: green
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - go:go-coding-method——✅，引用：条目名
-- go:go-quality-gates——✅，引用：如 Gate1 命令 / 依赖门禁条目
 - go:go-api-design（接口层批次）——✅/未涉及，引用：如统一错误结构 / 分页游标 / 中间件顺序条目
 - go:go-grpc（gRPC 批次）——✅/未涉及，引用：如字段编号兼容 / codes 映射条目
 - go:go-data-access（数据层批次）——✅/未涉及，引用：如事务边界 / N+1 / 并发索引条目

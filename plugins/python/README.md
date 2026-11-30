@@ -8,7 +8,6 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 
 | Skill | 管什么 |
 | --- | --- |
-| [python-quality-gates](skills/python-quality-gates/SKILL.md) | 工程质量四道闸：ruff（格式+lint+import 排序+docstring 门）、mypy strict、pytest + coverage ratchet、import-linter 分层契约；pyproject 单一真相源、pre-commit/CI 同构、pip-audit/deptry 依赖门禁、Gate 命令、存量 black 迁移 |
 | [python-coding-method](skills/python-coding-method/SKILL.md) | 编码方法论：类型优先、边界模型化、FastAPI 分层落位（api/service/repository/models/clients）、分批编码 + 每批 Gate、Python 陷阱清单 |
 | [python-api-design](skills/python-api-design/SKILL.md) | 接口契约：pydantic v2 请求/响应/查询模型分离、字段校验、统一错误结构与错误码、分页/幂等/版本、OpenAPI 注解即契约 |
 | [python-data-access](skills/python-data-access/SKILL.md) | SQLAlchemy 2.0 typed 模型、session/事务边界、N+1 与 eager loading、分页、审计/软删除/乐观锁、防注入、Alembic 迁移纪律 |
@@ -19,14 +18,13 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 
 ## references
 
-- `python-quality-gates/references/`：pyproject 全文模板（ruff/mypy/pytest/import-linter/coverage）、依赖基线与准入清单、存量 black+isort+flake8 迁移 ruff。
 - `python-coding-method/references/`：FastAPI 目录落位口径、Python 后端陷阱完整清单（30+ 条，P0/P1/P2 分级）。
 - `python-api-design/references/templates.md`：请求/响应/分页模型、业务异常、统一错误响应、全局异常处理器、路由示例。
 - `python-data-access/references/`：SQLAlchemy 2.0 typed 模型/session/repository/service 模板、Alembic 工作流与迁移评审清单。
 
 ## 技术基线
 
-Python 3.13 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-settings · SQLAlchemy 2.0 + Alembic · asyncpg/psycopg 3 · httpx · pytest。**工具链强制 uv + ruff + pytest**（禁新项目 poetry/pip/black/isort/flake8，存量必须迁移）；完整选型与「必须用/禁」见 `python-quality-gates/references/dependency-baseline.md`。
+Python 3.13 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-settings · SQLAlchemy 2.0 + Alembic · asyncpg/psycopg 3 · httpx · pytest。**工具链强制 uv + ruff + pytest**（禁新项目 poetry/pip/black/isort/flake8，存量必须迁移）；工具链配置标准（pyproject 模板、依赖准入、存量迁移）由 `/project:new` 按工程标准落骨架与对账。
 
 ## 为什么没有 lint hook
 
@@ -34,7 +32,7 @@ Python 3.13 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-se
 
 ## 与其他插件的分工
 
-- 工程骨架/版本基线/依赖清单 → `project` 插件（`references/python.md`）。
+- 工程骨架/版本基线/依赖清单 → `project` 插件（`references/standards/python.md`）。
 - 测试框架与 AO 四层/Allure/BDD/UI 自动化 → `autotest` 插件。
 - 数据库设计、索引、零停机迁移方案 → `db` 插件；Alembic 操作纪律在本插件。
 - 代码审查流程与横切缺陷库 → `code-review` 插件；Python 专项审查信号见其 `reference/python-backend-review.md`。

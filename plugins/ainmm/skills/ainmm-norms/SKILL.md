@@ -28,7 +28,7 @@ user-invocable: false
 
 ## 验证门禁（Gate）
 
-任务完成前跑 Gate，用证据做后置断言：编译/类型（Gate1）→ 架构约束（Gate2）→ 单元测试（Gate3）→ 集成/E2E（Gate4）；AC 样例变异（Gate6）是条件门。性能验证由 `performance` 插件按发布/里程碑节奏执行。各 Gate 具体命令与判定查 [references/verification-gates.md](references/verification-gates.md)。项目侧命令一律走 `scripts/` 脚本入口，规则只写入口不写裸命令。
+任务完成前跑 Gate，用证据做后置断言：编译/类型（Gate1）→ 架构约束（Gate2）→ 单元测试（Gate3）→ 集成/E2E（Gate4）；AC 样例变异（Gate6）是条件门。性能验证由 `performance` 插件按发布/里程碑节奏执行。判定口径与命令以项目 `.claude/rules/verification-gates.md` 为准（会话自动加载；底稿在 `ainmm:ainmm-init` 的 `references/verification-gates.md`）。项目侧命令一律走 `scripts/` 脚本入口，规则只写入口不写裸命令。
 
 ## 代码探索（CRG 优先）
 
@@ -87,7 +87,7 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。项目侧�
 
 - 协作契约全文：[references/collaboration-contract.md](references/collaboration-contract.md)。
 - 上下文分层与载体卫生：[references/context-layering.md](references/context-layering.md)。
-- Gate 方法论：[references/verification-gates.md](references/verification-gates.md)。
+- 门禁底稿：`ainmm:ainmm-init` 的 `references/verification-gates.md`（门序、判定口径与各栈命令形态）。
 - 陷阱三层结构：[references/pitfalls-layout.md](references/pitfalls-layout.md)。
 - 代码探索规范与项目侧承载：[references/code-exploration.md](references/code-exploration.md)。
 - 上下文骨架模板集：[references/context-template.md](references/context-template.md)。

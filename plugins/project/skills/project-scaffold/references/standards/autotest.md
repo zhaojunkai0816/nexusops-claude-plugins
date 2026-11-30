@@ -1,6 +1,6 @@
 ---
 name: autotest
-description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 9 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 骨架与通用工具类（ApiReply / 断言族 / DB 只读断言 / 轮询 / Fake / BaseAO / BaseFactory / BasePage / BDD loader）、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 python:python-quality-gates 的迁移指引切到 uv + ruff。
+description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 9 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 骨架与通用工具类（ApiReply / 断言族 / DB 只读断言 / 轮询 / Fake / BaseAO / BaseFactory / BasePage / BDD loader）、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 legacy-black-migration.md 的迁移指引切到 uv + ruff。
 ---
 
 # 自动化测试（autotest）初始化标准
@@ -9,7 +9,7 @@ description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管�
 
 > 必配清单是硬要求，只有标注「按需」的可省。
 
-> 工具链强制：Python 测试项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
+> 工具链强制：Python 测试项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 [legacy-black-migration.md](../templates/legacy-black-migration.md) 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
 
 ## 一、包管理：uv（强制）；poetry/pip 存量必须迁移
 
@@ -39,7 +39,7 @@ dev = [
 ]
 ```
 
-- poetry/pip 存量项目必须迁移：迁移路径 `uv init` → 依赖搬进 `[project.dependencies]` / `[dependency-groups] dev` → `uv lock` → 删 `poetry.lock`/`requirements.txt`；迁移完成前可临时用 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。完整迁移与 pyproject 模板见 `python:python-quality-gates` 的 `references/pyproject-template.md`。
+- poetry/pip 存量项目必须迁移：迁移路径 `uv init` → 依赖搬进 `[project.dependencies]` / `[dependency-groups] dev` → `uv lock` → 删 `poetry.lock`/`requirements.txt`；迁移完成前可临时用 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。完整迁移与 pyproject 模板见 [pyproject-template.md](../templates/pyproject-template.md)。
 
 ## 二、pytest.ini 模板
 
@@ -117,9 +117,9 @@ autotest/
 ## 五、代码格式化与提交门禁：pre-commit + ruff
 
 > 提交即格式化，格式分歧不进 git。格式化工具链是必配，不是「按需」。
-> 统一 ruff（格式 + lint + import 排序），禁 black + isort + flake8 并存；存量 black 项目必须按 `python:python-quality-gates` 的 `references/legacy-black-migration.md` 迁移。
+> 统一 ruff（格式 + lint + import 排序），禁 black + isort + flake8 并存；存量 black 项目必须按 [legacy-black-migration.md](../templates/legacy-black-migration.md) 迁移。
 
-- 工具链放 `[dependency-groups] dev`（与 `python:python-quality-gates` 的 pyproject 模板同源）：
+- 工具链放 `[dependency-groups] dev`（与工具链模板 pyproject-template 同源）：
 
 ```toml
 [dependency-groups]
@@ -152,7 +152,7 @@ repos:
       - id: ruff-format
 ```
 
-- pyproject 配置（完整规则族见 `python:python-quality-gates`；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
+- pyproject 配置（完整规则族见 [pyproject-template.md](../templates/pyproject-template.md)；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
 
 ```toml
 [tool.ruff]

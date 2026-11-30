@@ -74,10 +74,10 @@ memory: project
 #### Python / Go / 前端专项
 
 - **Python 专项纪律（按 diff 触达面加载）**：先读 `code-review:code-review-method` 的 `reference/python-backend-review.md`（P0/P1/P2 审查信号）。涉 Python 后端改动时按触达面加载，重点核 async 阻塞、N+1、事务边界、边界模型完整性、迁移评审、依赖准入。
-  - 按触达面加载——编码/分层面 `python:python-coding-method` / 工程门禁面 `python:python-quality-gates` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`。
+  - 按触达面加载——编码/分层面 `python:python-coding-method` / 接口边界与错误结构面 `python:python-api-design` / 数据访问与迁移面 `python:python-data-access` / 异步并发面 `python:python-async-runtime` / 测试面 `python:python-testing` / 可观测面 `python:python-observability`。
 - **Go 专项纪律（按 diff 触达面加载）**：先读 `code-review:code-review-method` 的 `reference/go-backend-review.md`（P0/P1/P2 审查信号）。涉 Go 后端改动时按触达面加载，重点核错误吞掉、goroutine 泄漏、context 未传递、数据竞争、资源未关、事务边界、无界并发、迁移安全。
-  - 按触达面加载——编码/包边界/错误面 `go:go-coding-method` + `go:go-error-handling` / 工程门禁面 `go:go-quality-gates` / HTTP 契约面 `go:go-api-design` / gRPC 面 `go:go-grpc` / 数据访问与迁移面 `go:go-data-access` / 并发面 `go:go-concurrency` / 测试面 `go:go-testing` / 可观测面 `go:go-observability` / CLI/worker 面 `go:go-cli-worker`。
-- **前端专项纪律（按 diff 触达栈加载）**：React diff 查 `react:react-coding-method` 的注释门（`references/react-gates.md`）；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的注释门（`references/vue-gates.md`）——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
+  - 按触达面加载——编码/包边界/错误面 `go:go-coding-method` + `go:go-error-handling` / HTTP 契约面 `go:go-api-design` / gRPC 面 `go:go-grpc` / 数据访问与迁移面 `go:go-data-access` / 并发面 `go:go-concurrency` / 测试面 `go:go-testing` / 可观测面 `go:go-observability` / CLI/worker 面 `go:go-cli-worker`。
+- **前端专项纪律（按 diff 触达栈加载）**：React diff 查 `react:react-coding-method`「分批编码 + Gate」的注释门；Vue diff 查 `vue:vue-standards` 第七节 + `vue:vue-coding-method` 的注释门——重点核需求追踪号（内容 + 完整 ID、无裸 `AC5` / `§4.1` / 过程语言）与注释自包含。涉前端改动时加载。
 
 ### L6 安全与项目机制对照
 

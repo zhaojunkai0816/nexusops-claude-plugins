@@ -9,7 +9,7 @@ paths:
 
 # go-coding-method —— Go 编码方法论
 
-Go 工程纪律不是把 Java 分层照搬进包，而是用小接口、显式错误、context 一线贯穿把复杂度压到可读、可测、可运维。质量门禁归 `go:go-quality-gates`，接口契约归 `go:go-api-design` / `go:go-grpc`，数据访问归 `go:go-data-access`。
+Go 工程纪律不是把 Java 分层照搬进包，而是用小接口、显式错误、context 一线贯穿把复杂度压到可读、可测、可运维。工具链工程标准归 `project:project-scaffold`（门禁判定以项目 rules 为准），接口契约归 `go:go-api-design` / `go:go-grpc`，数据访问归 `go:go-data-access`。
 
 ## 一、六条编码原则
 

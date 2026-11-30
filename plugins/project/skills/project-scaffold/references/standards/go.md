@@ -1,6 +1,6 @@
 # Go 服务端工程标准
 
-> 管「初始化用什么、钉什么版本、必配什么」；编码方法论（How）归 `go:` 插件，本文件单向引用不复制。完整模板查 `go:go-quality-gates` 的 `references/makefile-template.md` 与 `go:go-coding-method` 的 `references/service-layout.md`。
+> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 `go:` 插件，本文件单向引用不复制。完整模板查 [makefile-template.md](../templates/makefile-template.md) 与 [golangci-config.md](../templates/golangci-config.md)、`go:go-coding-method` 的 `references/service-layout.md`。
 
 ## 一、版本基线
 
@@ -21,7 +21,8 @@
 
 - 必须用：`go.mod` + `go.sum`（入库）、`gofmt`、`go vet`、`go test -race`。
 - 按需用：Chi、sqlc、Prometheus、OpenTelemetry、golangci-lint、govulncheck。
-- 禁：为小工具引入大依赖、`replace` 指向本地路径后提交、手改 `go.sum`、硬编码版本到 Makefile/CI 而与 `go.mod` 不一致。
+- 禁：为小工具引入大依赖（标准库能替代就替代）、`replace` 指向本地路径后提交（临时 replace 必须移除，或写明原因与期限）、手改 `go.sum`、硬编码版本到 Makefile/CI 而与 `go.mod` 不一致。
+- 初始化或调整 lint 配置时读 [golangci-config.md](../templates/golangci-config.md)。
 
 ## 二、必配清单（硬要求）
 
@@ -58,10 +59,11 @@ server/
 
 ### 2.3 工具配置
 
-- `gofmt`：格式唯一标准。
-- `go vet`：零配置下限；项目有 build tag 时 Gate 带 `-tags`。
-- 项目启用 golangci-lint 时 `.golangci.yml` 入库，版本与 CI pin；未启用不硬装。
-- `Makefile` 最小目标：`fmt-check` / `vet` / `build` / `test-race` / `check`；模板见 `go:go-quality-gates`。
+- `gofmt`：格式唯一标准，禁 gofumpt、goimports 与 gofmt 混用（项目已统一用某个时跟随项目）。
+- `go vet`：零配置下限；项目有 build tag 时带 `-tags "<项目标签>"`。`go vet` 的 `-race` 只影响分析器，不替代测试的 `-race`。
+- 构建与测试命令只在 Makefile 定义，CI 调 `make <target>`；项目没有 Makefile 时在 CI 直接写 `go` 命令，两处一致。
+- 项目启用 golangci-lint 时 `.golangci.yml` 入库（初始化或调整配置读 [golangci-config.md](../templates/golangci-config.md)），版本与 CI pin；未启用不硬装（`go vet` 已覆盖主要确定性缺陷），禁在插件 hook 里用 grep 复刻 lint 规则。
+- `Makefile` 最小目标：`fmt-check` / `vet` / `build` / `test-race` / `check`；模板见 [makefile-template.md](../templates/makefile-template.md)。
 - 禁在 Makefile / CI 里另写一个 Go 版本。
 
 ### 2.4 配置与凭据
@@ -74,10 +76,10 @@ server/
 ### 2.5 测试
 
 - 标准库 `testing`；表驱动 + `t.Run`。
-- 涉及并发的包 `go test -race`。
-- 集成测试用 build tag（如 `//go:build integration`），默认 `go test ./...` 不触发。
+- 涉及并发的包 `go test -race`；`-race` 只在支持 CGO 的平台生效，`CGO_ENABLED=0` 的交叉编译环境要竞态检测时另设带 CGO 的 CI job。
+- 集成测试用 build tag（如 `//go:build integration`），默认 `go test ./...` 不触发，CI 单独跑 `go test -tags integration ./...`。
 - DB 测试用项目 fixture，每例隔离；共享库并行时只断言自己的行。
-- 覆盖率：`go test -coverprofile`，ratchet 不下降。
+- 覆盖率：`go test -coverprofile` 只统计业务包（`-coverpkg=./internal/...,./pkg/...`，排除 `cmd/` 胶水与生成代码）；ratchet 不下降、基线只增不减，不追 100%，追「关键路径分支覆盖 + 不下降」；无断言的执行也计入，断言质量配合变异测试（`code-quality:quality-metrics`）。
 
 ### 2.6 CI 与 Gate
 
@@ -90,10 +92,12 @@ go build ./...
 go test -race ./...
 go mod tidy && git diff --exit-code go.mod go.sum
 go run golang.org/x/vuln/cmd/govulncheck@latest ./...   # 版本可 pin
+go test -tags integration ./...                         # 有集成测试时单独跑
 ```
 
 - 静态检查顺序先快后慢；lint 失败阻断。
 - 有 sqlc/protoc 的项目：生成后 `git diff --exit-code` 拦漂移。
+- 过期依赖 `go list -m -u all` 只读巡检，定期跑，不在 CI 硬拦。
 - 缓存：CI 缓存 `GOMODCACHE` / `GOCACHE`，但 `-count=1` 验证失败/竞态。
 
 ### 2.7 Dockerfile 基线
@@ -133,7 +137,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 2. 落 `go.mod` + 目录骨架 + `Makefile` + `Dockerfile` + `.env.example`。
 3. 落 health/readiness + slog + 基础配置。
 4. 跑冒烟：`make check` + 起服务探 `/healthz` + `docker build`。
-5. 指路：编码加载 `go:go-coding-method` + `go:go-quality-gates`；AI 上下文跑 `/project:new`；交付走 `/agile-dev:director`。
+5. 指路：编码加载 `go:go-coding-method`（门禁命令以项目 rules 为准）；AI 上下文跑 `/project:new`；交付走 `/agile-dev:director`。
 
 ## 四、对账 Checklist（存量项目）
 

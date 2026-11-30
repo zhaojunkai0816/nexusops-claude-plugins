@@ -75,7 +75,6 @@ user-invocable: false
 
 核心必载：
 - `python:python-coding-method`
-- `python:python-quality-gates`
 
 按需（命中即载）：
 - `python:python-api-design`：接口层批次
@@ -90,7 +89,6 @@ user-invocable: false
 
 核心必载：
 - `go:go-coding-method`
-- `go:go-quality-gates`
 
 按需（命中即载）：
 - `go:go-api-design`：写/改 HTTP handler、路由、中间件、错误响应、分页、WebSocket、优雅停机

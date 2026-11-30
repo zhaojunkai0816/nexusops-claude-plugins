@@ -8,13 +8,13 @@ paths:
 
 # python-coding-method —— Python 后端编码方法论
 
-Python 编码纪律不是把 Java 分层照搬过来，而是用类型 + 边界 + 工具把动态语言的自由度关进笼子。工程门禁归 [`python:python-quality-gates`](../python-quality-gates/SKILL.md)，接口建模归 `python:python-api-design`，数据访问归 `python:python-data-access`。
+Python 编码纪律不是把 Java 分层照搬过来，而是用类型 + 边界 + 工具把动态语言的自由度关进笼子。工具链工程标准归 `project:project-scaffold`（门禁判定以项目 rules 为准），接口建模归 `python:python-api-design`，数据访问归 `python:python-data-access`。
 
 ## 一、四条编码原则
 
 1. 类型先写：函数签名、公开类属性、边界返回值先定类型再写实现。`mypy --strict` 是门禁，不是可选检查。
 2. 边界模型化：外部数据（HTTP body、query、环境变量、消息、第三方返回值）一律先过 pydantic 模型再进业务层。禁裸 dict 跨层：dict 一旦进 service，字段名就没有任何保证。
-3. 依赖方向单向：api → service → repository → models。Python 没有包可见性，靠目录结构 + `import-linter` 强制（见 `python:python-quality-gates`）。
+3. 依赖方向单向：api → service → repository → models。Python 没有包可见性，靠目录结构 + `import-linter` 强制（分层契约配置见 `project:project-scaffold` 工程标准）。
 4. 显式优于隐式：不用 `**kwargs` 透传业务参数、不用全局可变状态、不靠 import 副作用初始化。看不懂数据从哪来，就是设计问题。
 
 ## 二、先确认项目现状（FastAPI）
@@ -75,7 +75,7 @@ test -f alembic.ini && echo "alembic"
 
 - 公开函数 / 类写 docstring，机器强制：ruff `D` 随 `ruff check` 跑，模块 / 类 / 公开函数与方法必须有。
   - docstring 一句话说明「做什么 + 边界」，实现细节不写。
-  - 中文兼容配置见 `python:python-quality-gates`。
+  - 中文兼容配置见 `project:project-scaffold` 工程标准。
 - 需求追踪号：非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注。
   - 示例：`"""未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。"""`
   - ID 写全带域前缀，不写裸 `AC5` / `§4.1`，不写 URL / 链接。

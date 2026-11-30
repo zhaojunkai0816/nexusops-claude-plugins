@@ -6,9 +6,9 @@ user-invocable: false
 
 # project-scaffold —— 项目骨架标准
 
-> 本 skill 是团队项目标准的单一真相源：skill 内 [references/](references/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）。
+> 本 skill 是团队项目标准的单一真相源：skill 内 [references/standards/](references/standards/) 八份标准（java / python / go / react / vue / vanilla / autotest / images）+ [references/templates/](references/templates/) 五份工具链模板。
 
-> 执行方式：`/project:new` 正向按标准落骨架。存量对账作为内部方法（无手动入口），由 `/ainmm:update` 在骨架漂移时按需引用。幂等：已是绿的项跳过，跑多次结果一致。
+> 执行方式：`/project:new` 正向按标准落骨架；存量对账与迁移由 `/project:migrate` 手动触发（`/ainmm:update` 在骨架漂移时也按需引用）。幂等：已是绿的项跳过，跑多次结果一致。
 
 > 本 skill 只给标准清单：用什么栈、钉什么版本、必配什么。各栈「怎么写代码」的方法论不复制进本 skill。
 
@@ -17,7 +17,7 @@ user-invocable: false
 ## 使用方式
 
 - 新建项目：`/project:new`，执行本 skill「一、新建」。
-- 存量对账（内部方法）：由 `/ainmm:update` 在骨架漂移时按需引用本 skill「二、对账」，无独立手动入口。
+- 存量对账与迁移：`/project:migrate` 手动触发，执行本 skill「二、对账」与「四、迁移矩阵」（`/ainmm:update` 也按需引用）。
 - 项目上下文初始化：先执行本 skill「一、新建」，再由入口编排上下文初始化（方法查 `ainmm:ainmm-init`）。
 
 # 一、新建：按预设落骨架
@@ -177,10 +177,8 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
   - 解析失败 / 非法条目 / 圈定路径不存在 → missing。
   - pytest 栈未圈范围且项目有 .py → info 提示。
 - 拿对应 reference 的版本表 + 必配清单 + Checklist 逐项 diff：
-  - 后端：[java](references/java.md)、[python](references/python.md)、[go](references/go.md)
-  - 前端：[react](references/react.md)、[vue](references/vue.md)
-  - 前端纯静态：[vanilla](references/vanilla.md)
-  - 测试/镜像：[autotest](references/autotest.md)、[images](references/images.md)
+  - 基准 [references/standards/](references/standards/)（八份标准）。
+  - 后端 java / python / go，前端 react / vue，纯前端 vanilla，测试 autotest，镜像 images。
 - 对账报告逐项分类处置：
   - 缺（标准「必配」清单里的项项目里找不到：依赖/配置文件/骨架目录）：列出，用户确认后按 reference 补齐。
   - 漂（同一项存在但与基线不同，版本偏离或形态偏离如 pip vs uv、requirements vs pyproject）：
@@ -244,43 +242,43 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 # 三、标准速查
 
-- 后端 Java：[references/java.md](references/java.md)
+- 后端 Java：[references/standards/java.md](references/standards/java.md)
   - Java 25 + Boot 4.1 + MyBatis-Plus 3.5(boot4) + MapStruct。
   - PostgreSQL 18 + Flyway 12 + springdoc 3。
   - DDD 五模块 + Checkstyle 注释门（C1–C10）。
-- 后端 Python：[references/python.md](references/python.md)
+- 后端 Python：[references/standards/python.md](references/standards/python.md)
   - Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic。
   - ruff/mypy strict，api/service/repository/models/clients 分层 + ruff `D` docstring 门。
-- 后端 Go：[references/go.md](references/go.md)
+- 后端 Go：[references/standards/go.md](references/standards/go.md)
   - Go 1.26 + net/http（+Chi 按需）+ sqlc/pgx + slog + Prometheus + 标准库 testing。
   - cmd/internal/pkg 骨架 + gofmt/vet/-race。
   - Go 骨架不由模板库渲染，按 reference 与 `go:` skill 手工搭建。
-- 前端 React：[references/react.md](references/react.md)
+- 前端 React：[references/standards/react.md](references/standards/react.md)
   - Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5。
   - UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门。
-- 前端 Vue：[references/vue.md](references/vue.md)
+- 前端 Vue：[references/standards/vue.md](references/standards/vue.md)
   - Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4。
   - element-plus + Tailwind 4 + vitest 5。
   - UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门。
-- 前端纯静态（无框架）：[references/vanilla.md](references/vanilla.md)
+- 前端纯静态（无框架）：[references/standards/vanilla.md](references/standards/vanilla.md)
   - Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest。
   - 不用 React/Vue + eslint-plugin-jsdoc 注释门。
 - 前端设计系统：`ui:design-system`
   - 根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint。
   - 前端部件必做。
-- 自动化测试：[references/autotest.md](references/autotest.md)
+- 自动化测试：[references/standards/autotest.md](references/standards/autotest.md)
   - py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动。
   - AO 骨架：BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake。
   - BaseFactory / BasePage / Model 基类，业务不落。
   - BDD 集中装配 + pre-commit ruff 门禁（行宽单处配置）。
-- 镜像/部署：[references/images.md](references/images.md)
+- 镜像/部署：[references/standards/images.md](references/standards/images.md)
   - temurin 25-jre 非 root + 宿主构建只 COPY + compose + PG 18。
 
 # 四、版本基线迁移矩阵
 
-基线真相源是同目录 [references/](references/)（新建与对账共用）。版本漂移按下列目标迁移，每项迁移单独提交，不与业务改动混在一起：
+基线真相源是同目录 [references/standards/](references/standards/) 与 [references/templates/](references/templates/)（新建与对账共用）。版本漂移按下列目标迁移，每项迁移单独提交，不与业务改动混在一起：
 
-## 迁移：Python（references/python.md）
+## 迁移：Python（references/standards/python.md）
 
 - Python 3.12 → 3.13，三处配置同改：
   - `requires-python = ">=3.13"`。
@@ -293,7 +291,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - 测试/依赖目标版本：pytest `9.2`、pytest-asyncio `1.4`、pytest-cov `7.1`、polyfactory `3.5`。
   - 另有 redis `8.1`、structlog `26.1`、gunicorn `26`。
   - 逐项改 `[dependency-groups] dev` / `[project.dependencies]` 后 `uv lock`。
-- 注释门（必补）：ruff `D` 未开 → 按 `python:python-quality-gates` 第三节补齐。
+- 注释门（必补）：ruff `D` 未开 → 按 `references/standards/python.md` 二.2 注释门补齐。
   - `select = ["D"]` + `convention = "google"` + 中文 ignore。
   - ignore 清单：`D400` / `D415` / `D105` / `D107` / `RUF001-003`。
   - `__init__.py` 豁免 `D104`。
@@ -301,7 +299,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - 冒烟：`uv sync --frozen` → `ruff format --check .` → `ruff check .`。
   - `mypy src` → `pytest`。
 
-## 迁移：Java（references/java.md）
+## 迁移：Java（references/standards/java.md）
 
 ### JDK 升级
 
@@ -343,27 +341,27 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - 注释门（必补，不设保留偏离）：缺两件 checkstyle XML 或 pom 未绑 `validate` 时补齐。
   - 两件指 `checkstyle-comments.xml` / `checkstyle-suppressions.xml`。
   - 从 `java:java-coding-style` 的 `references/` 原样拷贝（同目录）。
-  - 按 `references/java.md` 三、注释门绑插件：Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0。
+  - 绑插件：Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0（绑法见 `standards/java.md` 三）。
   - `failOnViolation=true`、`includeTestSourceDirectory=true`。
   - 配置存在但与插件基线不一致（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖。
     - 配置是拷贝件，禁手改 XML。
     - `doctor gate` 的 `java-comment-baseline` 机检旧基线，补齐后 `mvn validate` 零违规。
 - 冒烟：`mvn compile` → 启动 → `/actuator/health` 200。
 
-## 迁移：Go（references/go.md）
+## 迁移：Go（references/standards/go.md）
 
 - Go 版本：`go.mod` 的 `go` / `toolchain`、CI 镜像、Dockerfile 构建镜像三处同步到目标版本。
   - `go mod tidy` 后提交 `go.mod` / `go.sum`。
-- 目录骨架：缺 `cmd/` + `internal/` 分层 → 按 `references/go.md` 的骨架逐步收敛。
+- 目录骨架：缺 `cmd/` + `internal/` 分层 → 按 `references/standards/go.md` 的骨架逐步收敛。
   - 存量项目不一次性搬目录，按「改到即迁」处理。
 - 门禁补齐：无 `gofmt -l` / `go vet` / `go build` / `go test -race` 入口时补齐。
-  - 按 `references/go.md` 落 Makefile 最小目标。
+  - 按 `references/standards/go.md` 落 Makefile 最小目标。
   - 项目启用 golangci-lint 时配置与 CI 版本 pin，未启用不硬装。
 - 生成物：有 `sqlc.yaml` / proto 时，CI 加生成后 `git diff --exit-code` 漂移门。
-- 容器：Dockerfile 非多阶段/root/无 pin → 按 `references/go.md` 与 `devops:docker` 的 Go 模板迁移。
+- 容器：Dockerfile 非多阶段/root/无 pin → 按 `references/standards/go.md` 与 `devops:docker` 迁移。
 - 冒烟：`gofmt -l .` 无输出 → `go vet ./...` → `go build ./...` → `go test -race ./...`。
 
-## 迁移：前端（references/react.md / vue.md / vanilla.md）
+## 迁移：前端（react / vue / vanilla）
 
 ### 设计系统与工程配置
 
@@ -387,21 +385,21 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
   - 删 `tailwind.config.js` / `postcss.config.js`。
   - `components.json` 的 `tailwind.config` 置空。
   - `tailwindcss-animate` 换 `tw-animate-css`。
-- 注释门（必补）：缺 `eslint-plugin-jsdoc` 时按 `references/react.md` / `vue.md` / `vanilla.md` 补齐。
+- 注释门（必补）：缺 `eslint-plugin-jsdoc` 时按 `references/standards/` 前端三份（react/vue/vanilla）补齐。
   - 依赖 `eslint-plugin-jsdoc` 65.4.4。
   - flat `flat/recommended-typescript`。
   - `require-jsdoc` / `require-param` / `require-returns` 规则。
   - 补齐后 `pnpm lint` 零错。
 - 冒烟：`pnpm install` → `pnpm type-check` → `pnpm lint` → `pnpm test` 空跑 → `pnpm build`。
 
-## 迁移：autotest（references/autotest.md）
+## 迁移：autotest（references/standards/autotest.md）
 
 - pytest `9.2`、pytest-bdd `9.0`、pytest-check `2.10`、allure-pytest `2.16`。
 - faker `40`、requests `2.34`、ruff `0.17.4`、pre-commit `4.x`。
 - Python 版本与工具链同上（3.13）。
 - 冒烟：`uv sync --frozen` → `ruff check .` → `pytest --collect-only` → 后端未起时 SKIPPED 全绿。
 
-## 迁移：镜像与部署（references/images.md + `devops:docker`）
+## 迁移：镜像与部署（images + `devops:docker`）
 
 - 运行镜像：`eclipse-temurin:25-jre(-alpine)`、`node:24-alpine`。
 - 数据库与中间件镜像：`postgres:18-alpine`、`mysql:8.4`、`redis:8-alpine`。
@@ -424,8 +422,8 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - 禁现场漂移版本基线，项目确需偏离（换 DB、换框架）先向用户确认并记入项目 README/AGENTS.md，基线本身要改则改本插件发版。
 - 禁 Python 项目用 poetry / pip / black / isort / flake8，工具链固定 uv + ruff。
   - 存量项目必须迁移，不提供「保留偏离」选项，向用户明确列为必做项。
-  - 迁移执行按 `python:python-quality-gates` 的 `references/legacy-black-migration.md`。
-  - 配置模板见 `python:python-quality-gates` 的 `references/pyproject-template.md`。
+  - 迁移执行按 `references/templates/legacy-black-migration.md`。
+  - 配置模板见 `references/templates/pyproject-template.md`。
   - 迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
 - 禁把各栈编码方法论复制进本 skill，真相源在各栈 skill，本 skill 单向引用。
 - 禁现场改注释门规则，`checkstyle-comments.xml` 只从 `java:java-coding-style` 原样拷贝，规则要变先改插件发版。

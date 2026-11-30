@@ -1,7 +1,7 @@
 # 协作契约（Design by Contract + 置信度路由 + SOP + 偏航检测）
 
 > 单人项目语境：用户即「组织」，`CLAUDE.md` 的强声明驱动 AI 每次任务套本契约（AINMM D4 协作契约）。
-> 与 [verification-gates.md](verification-gates.md) 配合：后置断言挂 Gate。
+> 与项目 `verification-gates` rule 配合：后置断言挂 Gate（判定与命令见项目 `.claude/rules/verification-gates.md`，会话自动加载）。
 
 ## 1. 契约式设计（Design by Contract）
 
@@ -74,7 +74,7 @@ AI 对每个任务 / 子步骤自评置信度，按下表分流（阈值可随�
 
 ## 5. 与门禁的关联
 
-- 后置断言 = 跑 Gate：见 [verification-gates.md](verification-gates.md)。没跑对应 Gate = 任务未完成（后置断言不成立）。
+- 后置断言 = 跑 Gate（判定与命令见项目 `.claude/rules/verification-gates.md`，会话自动加载）。没跑对应 Gate = 任务未完成（后置断言不成立）。
 - 契约失败的处理：Gate 不过 → 修到过或回退 + 回写陷阱（⑧），不跳过 Gate 交付。
 
 ## 自检（交付前）

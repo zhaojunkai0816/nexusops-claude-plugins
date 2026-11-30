@@ -100,7 +100,7 @@ inuse 是当前存活占用，泄漏表现为持续增长；alloc 是累计分�
 
 benchmark 受调度、频率、环境噪声影响方差大，多次样本加显著性检验才能区分真实变化与噪声。
 
-# go:go-quality-gates
+# project:project-scaffold（工具链纪律）
 
 ## 为什么每个闸只有一个真相源，本地与 CI 要跑同一条命令
 

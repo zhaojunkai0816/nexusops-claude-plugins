@@ -132,7 +132,7 @@ async def test_fetch_profile_handles_timeout(client):
 
 ## 七、异步测试
 
-- `pytest-asyncio` 用 `asyncio_mode = "auto"`（配置模板见 `python:python-quality-gates`）。
+- `pytest-asyncio` 用 `asyncio_mode = "auto"`（配置模板见 `project:project-scaffold` 工程标准）。
 - 不在测试里 `asyncio.run()` 套已有事件循环。
 - 并发行为测试用 `asyncio.gather` 触发真实交错，配合锁/幂等断言。
 
@@ -153,7 +153,7 @@ async def test_fetch_profile_handles_timeout(client):
 
 ## 十、测试的工具链
 
-工具链基线是 uv + ruff + pytest，完整配置以 `python:python-quality-gates` 的 [`references/pyproject-template.md`](../python-quality-gates/references/pyproject-template.md) 为唯一真相源；ruff 规则族与 per-file-ignores 片段见其「ruff 规则族」，uv 迁移见其「存量项目迁移」。
+工具链基线是 uv + ruff + pytest，完整配置以 `project:project-scaffold` 的 pyproject 模板为唯一真相源；ruff 规则族与 per-file-ignores 见其工程标准，uv 迁移见其存量迁移指引。
 
 ### 1. 执行命令
 
@@ -168,14 +168,14 @@ uv run pytest --cov=src --cov-report=term-missing
 
 - 测试依赖放 `[dependency-groups] dev`，完整清单以 pyproject 模板为准。
 - 测试特有依赖：respx、polyfactory、time-machine、asgi-lifespan。
-- uv 是团队强制基线，存量 poetry / pip 项目按 `python:python-quality-gates` 的迁移说明切换。
+- uv 是团队强制基线，存量 poetry / pip 项目按 `project:project-scaffold` 的存量迁移指引切换。
 - 迁移完成前可临时用 `poetry run pytest` / `pytest` 执行，列为阻塞项，不得作为终态。
 - CI 与本地跑同一条命令（`uv sync --frozen && uv run pytest`），避免「本地绿 CI 红」。
 
 ### 3. 测试目录的 ruff 接线
 
 - `PT`（pytest 风格）规则在测试目录必须开。
-- 测试目录必须配 per-file-ignores（片段见 `python:python-quality-gates` 的「ruff 规则族」），其中非显然的一条：
+- 测试目录必须配 per-file-ignores（片段见 `project:project-scaffold` 工程标准），其中非显然的一条：
 
 | 忽略 | 理由 |
 | --- | --- |

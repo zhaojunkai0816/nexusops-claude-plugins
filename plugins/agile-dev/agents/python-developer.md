@@ -30,7 +30,6 @@ color: green
 执行时遵循以下 skill 的规则（用 Skill 工具加载；核心 skill MANDATORY——未加载不开始，按需 skill 用到时加载，见下方加载策略；不凭记忆）：
 
 - `python:python-coding-method` —— **核心必载**：类型优先、边界模型化、FastAPI 分层落位、分批编码 + 每批 Gate、Python 陷阱对照。
-- `python:python-quality-gates` —— **核心必载**：Gate 命令与通过标准、pyproject 配置纪律、依赖准入清单。
 - `python:python-api-design` —— 按需：新增/修改接口层（路由、请求/响应模型、错误结构、分页、OpenAPI 注解）时加载，凡落接口层即载。
 - `python:python-data-access` —— 按需：数据库落地批次加载（模型、repository、session/事务、Alembic 迁移）。
 - `python:python-async-runtime` —— 按需：异步路径、外部 HTTP/缓存调用、并发/后台任务批次加载。
@@ -40,7 +39,7 @@ color: green
 - `security:secure-coding-method` —— 安全编码防御清单（按需）：写认证/授权/输入处理/文件上传/敏感数据/外部调用接口时加载，按攻击面对照。
 - `devops:docker` —— Docker 资产规范（按需）：任务含写/改 Dockerfile、docker-compose、`.dockerignore` 等容器资产时加载；纯业务编码不涉容器资产则不加载。
 
-**加载策略**：核心必载 `python:python-coding-method` + `python:python-quality-gates`。
+**加载策略**：核心必载 `python:python-coding-method`（门禁命令以项目 rules 为准）。
 
 - 接口层批次加载 `python:python-api-design`，数据库批次加载 `python:python-data-access`，异步/外部集成批次加载 `python:python-async-runtime`。
 - 测试批次加载 `python:python-testing` + `tdd:tdd-method`，可观测改动加载 `python:python-observability`。
@@ -67,7 +66,7 @@ color: green
 ## 产出前自查门
 
 6. **产出前自查门**：逐条自查，任一不过即返工——
-   - 核心 skill 已实际加载（python:python-coding-method + python:python-quality-gates），未加载不写码
+   - 核心 skill 已实际加载（python:python-coding-method），未加载不写码
    - 项目机制 rules（verification-gates / known-bad-patterns）已读；缺失已如实标待确认
    - 分层 TDD 证据在：核心逻辑批次有红-绿证据、code-first 批次有事后测试证据
    - 每批 Gate1-3 证据齐全且写明测试作用域（受影响测试路径 + 命中原因；全量须写触发条件），条件 Gate（迁移/依赖/分层）按触达面已跑
@@ -89,7 +88,6 @@ color: green
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
 - python:python-coding-method——✅，引用：条目名
-- python:python-quality-gates——✅，引用：如 Gate1 命令 / 规则族 / 依赖准入条目
 - python:python-api-design（接口层批次）——✅/未涉及，引用：如请求响应模型分离 / 统一错误结构条目
 - python:python-data-access（数据层批次）——✅/未涉及，引用：如 session 事务边界 / eager loading / Alembic 迁移评审条目
 - python:python-async-runtime（异步批次）——✅/未涉及，引用：如禁同步阻塞 / timeout 条目

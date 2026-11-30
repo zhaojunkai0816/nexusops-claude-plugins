@@ -8,7 +8,7 @@ paths:
 
 # go-testing —— Go 测试写法
 
-本 skill 定 Go 测试结构与数据准备纪律；测试设计与 AC 覆盖归 `autotest:test-design`，工程门禁归 `go:go-quality-gates`。
+本 skill 定 Go 测试结构与数据准备纪律；测试设计与 AC 覆盖归 `autotest:test-design`，工具链工程标准归 `project:project-scaffold`（门禁判定以项目 rules 为准）。
 
 ## 一、基本结构
 
@@ -135,7 +135,7 @@ go tool cover -func=coverage.out
 - 覆盖率看关键路径，不追 100%。
 - 无断言的执行也算覆盖。
 - 新增代码单独看 diff 覆盖更有约束力。
-- 覆盖率 ratchet 配置归 `go:go-quality-gates`。
+- 覆盖率 ratchet 配置归 `project:project-scaffold` 工程标准。
 
 > 搭建测试基础设施时读 [`references/patterns.md`](references/patterns.md)：testutil 断言、DB fixture、golden、fuzz 语料模板。
 
