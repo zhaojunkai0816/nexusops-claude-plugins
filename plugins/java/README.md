@@ -2,8 +2,6 @@
 
 Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则实现已迁 `nexusops-rules` CLI）。跨项目通用（编码方法论真相源在本插件 reference，不读项目本地 rules）。
 
-规则背后的机制与因果解释（为什么这样规定）收在 [RATIONALE.md](RATIONALE.md)，纯给人看，模型执行不加载。
-
 ## 组成
 
 ### skill 清单

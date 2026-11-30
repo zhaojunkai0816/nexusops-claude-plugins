@@ -1,6 +1,6 @@
 ---
 name: skill-refine
-description: "Skill 内容与格式双轨审查手术：E/A/R 三分类与八项手术（description 瘦身 / API 禁列举 / 目录复述删除 / 解释纪律 / 复述收束 / 必读回正文 / 判例瘦身 / 机制解释收割）+ 格式机检闭环与验收数字。当用户要「精简 skill、给 skill 瘦身、做内容手术、审查这个 skill、格式收敛、机检清零、skill 太啰嗦、改完复评」或提到 E/A/R、电报体、RATIONALE 收割、双轨审查时使用。"
+description: "Skill 内容与格式双轨审查手术：E/A/R 三分类与八项手术（description 瘦身 / API 禁列举 / 目录复述删除 / 解释纪律 / 复述收束 / 必读回正文 / 判例瘦身 / 机制解释删除）+ 格式机检闭环与验收数字。当用户要「精简 skill、给 skill 瘦身、做内容手术、审查这个 skill、格式收敛、机检清零、skill 太啰嗦、改完复评」或提到 E/A/R、电报体、机制解释删除、双轨审查时使用。"
 ---
 
 # skill-refine —— Skill 内容与格式双轨审查手术
@@ -95,15 +95,12 @@ description: "Skill 内容与格式双轨审查手术：E/A/R 三分类与八项
 - 几十行 Good、Bad 全代码对 → 对照表加一个紧凑判例。
 - 保留的判例要带判别信息（错因与判别点），不是又一个正确示例。
 
-### 8. 机制解释收割 RATIONALE.md
+### 8. 机制解释删除
 
-- 插件根 `RATIONALE.md`（大写，README/CHANGELOG 同款命名）收机制与因果解释。
-- 一级标题按 skill 分类，二级标题必须以疑问形式收尾（疑问词或问号），一条一答。
-- 纯给人看，模型执行不加载：skill 正文不链它，README 指入口。
-- SKILL.md 与 references 只留规则句加踩坑标签。
-- 因果解释段收割进 RATIONALE.md（机器按解释词扫描，词表见机检脚本头注释）。
+- 插件内不留机制/因果说明文（不建 RATIONALE.md，也不在 SKILL 正文铺 why）。
+- SKILL.md 与 references 只留规则句加踩坑标签；why 归 git 历史与仓库 ADR，不随插件分发。
+- 因果解释段直接删——模型执行只需「怎么做」，不需要「为什么」。
 - 「写明原因、说明原因」类指令用词不拦。
-- 判据沿用解释纪律：超一句话的机制推导去 RATIONALE。
 - 一行踩坑标签留 skill（模型执行需要那半个因果）。
 
 ### 9. 结构重组与重复治理
@@ -135,8 +132,7 @@ node <markdown-plugin-dir>/scripts/md-format.mjs --check plugins/<name>
 | 表格单格 | ≤40 字装短语（WARN 级） | 白名单类目录清单格子天然超限，接受 WARN |
 | 段落分号枚举 | 正文段落 ≥2 个全角分号（ERROR），改列表 | 列表项、表格行、代码块不查；单个分号的紧邻句不拦 |
 | 标题序号 | 序号从一始，禁 〇 / 0 序号（ERROR）；前置内容写「前置：」 | 无 |
-| 机制解释词 | SKILL 与 references 正文含因果解释词（ERROR），收割到 RATIONALE.md | 「写明原因 / 说明原因」类指令不拦；词表见机检脚本头注释 |
-| RATIONALE 结构 | 二级标题须疑问形式收尾，一级标题分类 | 文件不存在不查 |
+| 机制解释词 | SKILL 与 references 正文含因果解释词（ERROR），删掉（why 归 git/ADR） | 「写明原因 / 说明原因」类指令不拦；词表见机检脚本头注释 |
 | 视觉符号 | 正文清零，改文字词（正例、反例、禁） | 代码块内；「」引号内产出外观指定；官方快照原样 |
 
 宿主仓库另有 lint 层的（如本仓 repo-lint）：顺手清 tombstone 与排版提醒。单节 60 行以上直属块拆子节通常是对的，是否拆分自行判断。
@@ -164,7 +160,7 @@ node <markdown-plugin-dir>/scripts/md-format.mjs --check plugins/<name>
 - 正面断言已被 Checklist 覆盖的反模式条目删，反模式节只留 Checklist 没盖住的禁句。
 - 结构分层优于列表嵌套：深层嵌套（3 层以上）改为顶头陈述加扁平列表，决策点下钻用小节。
 - 引导、判例、补充说明用 > 引用块。
-- 规则的理由与原由统一收插件 RATIONALE.md，skill 行内不散落小解释。
+- 规则的理由和原由不写进插件正文（why 归 git 历史与仓库 ADR），skill 行内不散落小解释。
 
 ## 五、红线
 

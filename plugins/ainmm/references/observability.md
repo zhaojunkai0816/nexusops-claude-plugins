@@ -4,25 +4,25 @@
 
 ## 观测采集·快照层（hook）
 
-- `hooks/scripts/obs-capture.py`（stdin 模式）随插件启用自动采集，跨项目写全局台账。
+- `hooks/scripts/obs-capture.py`（stdin 模式）随插件启用自动采集，写当前项目台账 `.claude/logs/observation/`。
 - 三类消费形态：skill 触发 / references 直读 / agent 调度。
 - **全工具 PostToolUse**（1.48.0 起不设 matcher）：Bash 落 `bash-post`（err 标记 + 命令截断），其余非编辑工具落 `tool-post`，编辑工具落 `edit-post` 并附 err；err 从 `tool_response` 尽力判定，判不出记 `-`。
 - **prompt 意图分桶**：本地关键词匹配 `scripts/obs-domains.json`，聚合行只落摘要与 domain。
 - **会话快照**：插件清单（死 skill 真分母）+ harness 清单（`r:` 常驻 AGENTS.md/CLAUDE.md/rules 字节、`s:` 项目 skills 潜在字节，1.47.0 起）。
 - **git 快照**：`session-start` / `stop` / `task` 边界各记短 sha，非仓记 `-`（产出归因与 commit 列的原料）。
-- **台账落点**：未装 `nexusops-obs` 写 `~/.claude/observation/events.log`（超 10MB 原子并入当月 `events-<YYYYMM>.log`）；装了则自动转写 SQLite `observation.db`。目录 700 / 文件 600，不进任何 git。
+- **台账落点**：当前项目 `.claude/logs/observation/events.log`（超 10MB 原子并入当月 `events-<YYYYMM>.log`）。目录 700 / 文件 600，整根 gitignore，不进任何 git。
 - **开关**：`AINMM_OBS_ENABLED` 全局关、`AINMM_OBS_TRACK_READS` 只关 Read 采集、`AINMM_OBS_FULL` 关明细库。
 
 ## 观测采集·全记录明细库（hook，1.48.0 起）
 
-- `obs-capture.py` 同进程落 `~/.claude/observation/detail-<YYYYMM>.jsonl`（按月分片）：prompt 明文 + 完整工具输入（Bash 命令、Edit/Write 的 old/new 等）+ err 标记 + 响应截断摘录（≤2000 字，不整份复制文件）。
+- `obs-capture.py` 同进程落 `.claude/logs/observation/detail-<YYYYMM>.jsonl`（按月分片）：prompt 明文 + 完整工具输入（Bash 命令、Edit/Write 的 old/new 等）+ err 标记 + 响应截断摘录（≤2000 字，不整份复制文件）。
 - 用途：行为序列挖掘、失败归因、意图回查；聚合指标仍走 `events.log`，报告只出聚合。
-- 只在本地（目录 700 / 文件 600），不进任何 git；`AINMM_OBS_FULL=false` 退回纯聚合口径；装 `nexusops-obs` 的机器待 CLI 侧同步。
+- 只在当前项目本地（目录 700 / 文件 600），整根 gitignore，不进任何 git；`AINMM_OBS_FULL=false` 退回纯聚合口径。
 
 ## 观测采集·模式提炼器（hook，Stop，1.48.0 起）
 
 - `hooks/scripts/obs-distill.sh` → `scripts/obs-distill.py`：Stop 时扫近 24h 台账，确定性统计三类候选——命令反复失败 ≥3 / 重复操作固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次。
-- 结果落 `~/.claude/observation/distill-<YYYY-MM-DD>.md`，`obs-report.py` §5E 呈现。
+- 结果落 `.claude/logs/observation/distill-<YYYY-MM-DD>.md`，`obs-report.py` §5E 呈现。
 - **只产候选，不落记忆/规则**；确认与升维走既有判据（≥3 次升维、用户确认）。节流 1h/次；haiku 语义候选默认关（`AINMM_OBS_SEMANTIC=1` 开，失败静默丢弃）。
 
 ## 其余 hook
@@ -44,7 +44,7 @@
 - **每 turn token**：`turn.complete` 的 in/out/cache 读写 + 模型 + 时长；子代理 turn 经 `agentId` → 类型映射归型。
 - **任务台账**：`ainmm-task-register start|end <taskId> <描述>` Bash marker 显式注册，mod 解析代发 task-start / task-end；解析失败静默零脏账；`agent.spawn` 无活跃任务时兜底建 `auto-<sid8>`。
 - **单写入口**：经 `obs-capture.py --append` 写同一台账（轮转/权限/开关复用）；报告按「mod 事件优先、快照兜底」去重。
-- **`/ainmm-report` 面板**（1.9.0）：侧栏近 30 天概览 + [打开可视化面板]（探活起服 + 开浏览器）+ [停止]（Windows PowerShell 按命令行停进程，macOS/Linux `pkill`）+ [刷新]；对话窗输出块现场附着按钮。未装 `nexusops-obs` 时给安装指引，采集不受影响。
+- **`/ainmm-report` 面板**（1.9.0）：侧栏近 30 天概览（跑插件自带 `obs-report.py --summary-json` 读当前项目台账）+ [刷新]；对话窗输出块现场附着刷新按钮。全程走插件内脚本，无外部 CLI 依赖。
 
 ## 会话要点引擎 F0（mod）
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ui",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
   "author": {
     "name": "zhaojunkai"

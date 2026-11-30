@@ -33,7 +33,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 
 1. 项目有 harness 资产（**发现式，以项目现状为准**，不假设 initialize 布局——没跑过 initialize、用别家约定的项目照样评）：AGENTS.md / CLAUDE.md / `.claude/rules/*.md` / `.claude/skills/*/SKILL.md` / 跨工具文件（`.cursor/rules/`、`.github/copilot-instructions.md` 等）任一存在；全无 → 如实报「无 harness 可评」。
 2. 跑两臂需 claude ≥ 2.1.269、git ≥ 2.31（`claude --version` 探测；低了该维度标「跑不了」，其余维度照做）。
-3. 观测台账 `~/.claude/observation/events.log` 存在性探测（使用证据来源；没有 → 使用维度标「无数据」）。
+3. 观测台账 `.claude/logs/observation/events.log` 存在性探测（使用证据来源；没有 → 使用维度标「无数据」）。
 4. 成本预期告知：约 `cases × runs × 2` 次子进程 run；单 case 两臂 3 runs 实测约 14 分钟 / $1（sonnet-5 被测 + haiku-4.5 judge）。
 
 ## 1. 发现式盘点与成本（确定性，先做；以项目实际存在的文件为准，不假设任何布局）

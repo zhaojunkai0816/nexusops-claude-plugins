@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """ainmm 观测采集 hook v3（插件级 → 全局台账 + 全记录明细库），纯 Python 单文件。
 
-架构：观测对象是「插件库的 skill 体系」（nexusops-plugins），不是某个项目——插件装到哪，
-本 hook 就在哪个项目生效，数据统一追加到全局台账 ~/.claude/observation/events.log，
-跨项目聚合后供 ainmm:ainmm-observation 出插件库维护视角的报告（obs-report.py 确定性算指标）。
+架构：观测对象是「插件库的 skill 体系」（nexusops-plugins）。本 hook 把采集数据追加到
+当前项目台账 .claude/logs/observation/events.log（目录 700 / 文件 600，整根 gitignore），
+供 ainmm:ainmm-observation 对本项目出维护视角的报告（obs-report.py 确定性算指标）。
 
 两层记录（v3，1.48.0）：
   1) 聚合台账 events.log——单行聚合口径（历史兼容，报告主数据源）；
@@ -85,10 +85,10 @@ mod 侧由 register.ts 读 options 自行把关，--append 模式同读注入的
   AINMM_OBS_TRACK_READS=false  关闭 Read 采集（默认开）——PostToolUse(Read) 每次 Read 都拉起
       本进程做路径过滤，虽异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标。
 
-记录边界（1.48.0 全记录裁定）：聚合台账与明细库都在 ~/.claude/observation/ 本地（目录
-700/文件 600，月分文件归档不删），**不进任何 git、不上传**；明细库含 prompt 明文与完整
-工具输入（采集即责任）；工具响应只落截断摘录（≤2000 字），不整份复制文件内容。全程静默
-退出码 0，不阻塞 Claude、不弹 stderr。
+记录边界（1.48.0 全记录裁定）：聚合台账与明细库都在项目 .claude/logs/observation/ 下
+（目录 700/文件 600，月分文件归档不删，整根 gitignore），**不进任何 git、不上传**；明细库含
+prompt 明文与完整工具输入（采集即责任）；工具响应只落截断摘录（≤2000 字），不整份复制文件内容。
+全程静默退出码 0，不阻塞 Claude、不弹 stderr。
 
 轮转（1.48.0 起月分片归档）：events.log 超 10MB 时原子改名 .rotating、内容并入当月
 events-<YYYYMM>.log（已存在则追加）、主文件清空续写——历史不再被下一代覆盖（旧 .1 单代
@@ -109,7 +109,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import socket
 import subprocess
 import sys
@@ -150,16 +149,24 @@ def _env_flag(name, default):
     return default
 
 
-def _prepare_log():
+def _obs_dir(cwd=None):
+    """项目级观测台账目录 <cwd>/.claude/logs/observation（cwd 缺省用当前工作目录）。"""
+    return os.path.join(cwd or os.getcwd(), ".claude", "logs", "observation")
+
+
+def _prepare_log(cwd=None):
     """建目录（700）+ 轮转（>10MB 原子改名后并入当月 events-<YYYYMM>.log 归档，主文件清空
 
     续写）。月分片保留全部历史（1.48.0 起废弃 .1 单代覆盖）；崩溃残留的 .rotating 文件
     报告侧 glob 照常并读，不丢数据。返回台账路径，失败返回 None。
     """
-    obs_dir = os.path.join(os.path.expanduser("~"), ".claude", "observation")
+    obs_dir = _obs_dir(cwd)
     log = os.path.join(obs_dir, "events.log")
     os.makedirs(obs_dir, exist_ok=True)
-    os.chmod(obs_dir, 0o700)
+    try:
+        os.chmod(obs_dir, 0o700)  # Windows 上 chmod 受限，失败不阻塞采集
+    except OSError:
+        pass
     try:
         if os.path.getsize(log) > 10 * 1024 * 1024:
             tmp = log + ".rotating"
@@ -244,7 +251,7 @@ def _write_detail(data):
         rec["resp"] = _trunc(json.dumps(tr, ensure_ascii=False), RESP_TRUNC) if tr is not None else ""
     else:
         return
-    obs_dir = os.path.join(os.path.expanduser("~"), ".claude", "observation")
+    obs_dir = _obs_dir(data.get("cwd"))
     os.makedirs(obs_dir, exist_ok=True)
     path = os.path.join(obs_dir, "detail-%s.jsonl" % time.strftime("%Y%m"))
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
@@ -471,26 +478,14 @@ def append_mod_line(argv):
     line = "%s | %s | %s | %s" % (ts, etype, sid, cwd)
     if parts:
         line += " | " + " | ".join(parts)
-    log = _prepare_log()
+    log = _prepare_log(cwd)
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     with os.fdopen(fd, "a") as f:
         f.write(line + "\n")
 
 
-def _forward_cli():
-    """装了独立观测 CLI（nexusops-obs 在 PATH）则整进程转发，未装静默回退本脚本文本台账。
-
-    转发目标 `nexusops-obs capture [--append ETYPE SID CWD 载荷...]` 与本项目脚本同参，
-    stdin/argv 原样透传；SQLite 台账（~/.claude/observation/observation.db）由 CLI 自建自写。
-    独立 CLI 仓库：nexusops-plugins-ainmm-observation（capture/import/report/query/export/dashboard）。
-    """
-    exe = shutil.which("nexusops-obs")
-    if exe:
-        os.execv(exe, [exe, "capture"] + sys.argv[1:])
-
-
 def capture_outcome(argv):
-    """Agent 收尾自报 outcome（1.70.0+；独立 CLI 未跟进该子命令，本地直写文本台账）。
+    """Agent 收尾自报 outcome（1.70.0+，直写项目文本台账）。
 
     argv: <success|failure> [--skills 逗号清单] [--memo 一句话原因]
     sid 取 CLAUDE_CODE_SESSION_ID（无则 -）；AINMM_OBS_ENABLED=false 静默跳过；
@@ -519,11 +514,10 @@ def capture_outcome(argv):
 
 
 def main():
-    """观测 hook 入口：outcome 直调 → 转发独立 CLI（若装）→ 读 stdin → 按事件口径落聚合台账与明细库；异常静默。"""
+    """观测 hook 入口：outcome 直调 → 读 stdin → 按事件口径落项目聚合台账与明细库；异常静默。"""
     if len(sys.argv) > 1 and sys.argv[1] == "outcome":
-        capture_outcome(sys.argv[2:])  # 本插件特有子命令，不转发独立 CLI
+        capture_outcome(sys.argv[2:])
         return
-    _forward_cli()
     if not _env_flag("AINMM_OBS_ENABLED", True):
         return
     if len(sys.argv) > 1 and sys.argv[1] == "--append":
@@ -544,7 +538,7 @@ def main():
     out = _build_line(data)
     if not out:
         return
-    log = _prepare_log()
+    log = _prepare_log(data.get("cwd"))
     # O_CREAT 时即设 600，不依赖 umask
     fd = os.open(log, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     with os.fdopen(fd, "a") as f:

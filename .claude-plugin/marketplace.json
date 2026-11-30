@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.36.0",
+      "version": "1.36.1",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.18.0",
+      "version": "1.18.1",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,13 +65,13 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.18.0"
+      "version": "1.18.1"
     },
     {
       "name": "web",
       "source": "./plugins/web",
       "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
-      "version": "2.0.2"
+      "version": "2.0.3"
     },
     {
       "name": "devops",
@@ -98,25 +98,25 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 成熟度框架与上下文演进：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估（两臂 Δ + 代理信号，两入口 command）+ ainmm-init 上下文初始化 skill（/project:new 加载）+ 协作规范/持续学习/观测 skill 集；文档生命周期治理归 /knowledge:curate",
-      "version": "4.3.0"
+      "version": "4.3.1"
     },
     {
       "name": "knowledge",
       "source": "./plugins/knowledge",
       "description": "项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议、文档生命周期治理；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检、/knowledge:curate 生命周期治理。上下文冷启动归 /project:new，漂移对账归 /ainmm:update",
-      "version": "1.3.0"
+      "version": "1.3.1"
     },
     {
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI/驾驶舱）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "2.2.0"
+      "version": "2.2.1"
     },
     {
       "name": "code-quality",
       "source": "./plugins/code-quality",
       "description": "代码质量度量硬门：CRAP 风险分 / 变异测试 / 结构重复检测（crapper/mutator/dryer 外置 CLI，三库必需）+ `.metrics/` 快照与 metrics gate 调用；diff 审查方法归 code-review，补测闭环归 autotest",
-      "version": "1.0.3"
+      "version": "1.0.4"
     },
     {
       "name": "webapp-testing",
@@ -144,7 +144,7 @@
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库；/performance:test 跑 k6 负载、Lighthouse、基准与执行计划并判定达标。编码优化归各栈插件",
-      "version": "0.5.2"
+      "version": "0.5.3"
     },
     {
       "name": "tdd",
@@ -162,13 +162,13 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.9.11"
+      "version": "1.9.12"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "3.5.0"
+      "version": "3.5.1"
     },
     {
       "name": "debug",
@@ -180,7 +180,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装见 PREREQUISITES）。落码修复归 agile-dev:security-developer",
-      "version": "1.15.2"
+      "version": "1.15.3"
     },
     {
       "name": "db",
@@ -201,7 +201,7 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill 集：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "0.4.3"
+      "version": "0.4.4"
     },
     {
       "name": "diagramming",
@@ -234,7 +234,7 @@
       "name": "python",
       "source": "./plugins/python",
       "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
-      "version": "2.9.0",
+      "version": "2.9.1",
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {
@@ -251,7 +251,7 @@
       "name": "go",
       "source": "./plugins/go",
       "description": "Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker。由 agile-dev:go-developer 加载",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "relevance": {
         "topic": "Go 服务端 / gRPC / CLI / worker",
         "signals": {
@@ -332,7 +332,7 @@
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.0.2"
+      "version": "2.0.3"
     },
     {
       "name": "chrome-devtools-mcp",
@@ -344,7 +344,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill 与插件工程一体插件：skill 设计方法论、静态质量评审与内容手术闭环 + 插件结构与 agent/command/hook 组件工程 + create-plugin 创建入口 + plugin-validator 校验 agent + 机检与 eval 工具链。管 skill 与插件怎么造怎么测怎么改；交付链装配归 agile-dev",
-      "version": "2.0.0"
+      "version": "2.0.1"
     },
     {
       "name": "markdown",
@@ -356,7 +356,7 @@
       "name": "project",
       "source": "./plugins/project",
       "description": "项目初始化标准与版本管理：/project:new 一步落工程骨架 + 加载 ainmm:ainmm-init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件",
-      "version": "3.1.0",
+      "version": "3.1.1",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
@@ -381,7 +381,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵 + 文件预算守卫 + 上下文水位与自交接（认领、租约、血缘与执行台账；/guardian:handoff 手动生成交接与续做提示词）+ hook 观测日志 + /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.6.4"
+      "version": "1.6.5"
     },
     {
       "name": "multica",

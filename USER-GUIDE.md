@@ -478,7 +478,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 技术方案 | `docs/spec/` |
 | 交付过程状态 | `.claude/specs/`、`.claude/delivery/` |
 | 代码图谱 | `.code-review-graph/` |
-| 跨项目观测台账 | `~/.claude/observation/` |
+| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/ainmm/` |
 
 报告和日志默认 gitignore，是过程产物；要团队共享时手动拷进 `docs/`。
 

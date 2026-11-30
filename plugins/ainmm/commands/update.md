@@ -91,7 +91,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **降权（存疑）**：条目曾被命中但用户再次纠正/不适用 → 标注存疑并修订 description 边界（**不直接删**——失败本身是知识）。
 - **两型升维建议**：同类沉淀出现 ≥3 次仍未升维 → 列升维候选——**知识型**提炼进 rules 自动加载层（known-bad-patterns 红线 / verification-gates 检查项）；**操作型**（重复多步流程）按选型固化项目 skill（`.claude/skills/`，语义流程）或 hook（`.claude/settings.json`，确定性检查），判定跨项目通用的提议进 nexusops-plugins 插件库（skill 形态为主，只提议 + 迁移草稿）。
 - **outcome 存疑候选**：观测台账 outcome 事件（self-improving 收尾自报，1.70.0+）按 disputed 判据（failure ≥2 且 success=0 且跨 ≥2 会话）命中的知识/skill → 并入三态对账清单（降权/停用候选，用户确认后落盘；observe 只列清单，报告侧见 `ainmm:ainmm-observation` §4B）。
-- **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 全局观测台账 `~/.claude/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 触发词/范围或降级回 memory。
+- **固化效果对账**：项目 `.claude/skills/` 里升维固化的 skill——grep 项目观测台账 `.claude/logs/observation/events.log` 的 skill 事件拿触发证据，同类任务仍次次手写不走 → 修 description 触发词/范围或降级回 memory。
 - **固化草稿期转正对账**：`disable-model-invocation: true` 的固化 skill（草稿区，见 `ainmm:ainmm-self-improving` §5 两区制）——grep 台账拿显式调用证据：同类任务验证有效 → 提议转正（去 flag，用户确认后生效区）；草稿期零调用零需要 → 提议撤回（降级回 memory 条目，不占 skill 位）。
 - **效果体检指路**：对账中发现高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议用户跑 `/ainmm:eval` 做受控效果评估（两臂 Δ / 代理信号）；本命令不做效果实验，只管保鲜对账。
 
@@ -115,7 +115,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ## 1.4 crg（CRG 接入对账）
 
-**适用前提**：`.claude/code-review-graph.yaml` 存在（已接入）或 `ainmm:ainmm-init` 2.5 的 CRG 信号命中（如 `.mcp.json` 有条目）；两者皆无则跳过该类（未接入项目，update 只在有图谱诉求时提议接入，不主动推销）。
+**适用前提**：`.claude/code-review-graph.yaml` 存在（已接入）或 `ainmm:ainmm-init` 步骤 3 的 CRG 信号命中（如 `.mcp.json` 有条目）；两者皆无则跳过该类（未接入项目，update 只在有图谱诉求时提议接入，不主动推销）。
 
 **五面对账**：
 - **yaml ↔ 工作区**：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` vs 实际 sibling git 仓清单（多出新 sibling 仓未入配置 → 提议补，用户确认；配置里的仓目录已不存在 → 提议移除，用户确认）。**形态对账**：单 git 仓（含 monorepo）应 `single`（repo_root=仓根，不按模块拆库）；根非 git 仓 + sibling 独立子仓才 `multi`——配置形态与实际布局不符 → 提议改，用户确认。
@@ -245,7 +245,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **提交守卫 CLI 对账**：`nexusops-rules` 版本下限与规则 ID 统一按 §1.16 退役契约对账处理；清单 §1 缺该行或下限过旧 → 按 §1.16 提议补/改。
 - **project.local.yaml KEY 对账**：`project.example.yaml` 的 KEY ↔ 清单 §0 的 KEY 索引 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进清单）。
 - **AGENTS.md 指针对账**：AGENTS.md「本地开发」段应有一行「环境预装与一键体检：见 `PREREQUISITES.md`」（缺 → 机械补）。
-- **旧项目补建**：项目有源码/外部依赖但无 `PREREQUISITES.md` → 按 `ainmm:ainmm-norms` 的 `references/context-template.md`「PREREQUISITES.md 骨架」节生成（同 `ainmm:ainmm-init` 2.8，按项目实际裁剪，用户确认后落盘）。
+- **旧项目补建**：项目有源码/外部依赖但无 `PREREQUISITES.md` → 按 `ainmm:ainmm-norms` 的 `references/context-template.md`「PREREQUISITES.md 骨架」节生成（同 `ainmm:ainmm-init` 步骤 5，按项目实际裁剪，用户确认后落盘）。
 - **修正**：只补缺失/改过时行，不整文件覆盖；清单不写机器私有值、不臆造版本。
 
 ## 1.11 claude
@@ -265,12 +265,12 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ## 1.12 observation
 
-观测采集是**插件级**的（≥0.11：`plugins/ainmm/hooks/` → 全局台账 `~/.claude/observation/events.log`），项目侧本应零产物。本类查两件事——全局台账健康 + 旧版（≤0.10）项目级脚手架残留：
+观测采集是**插件级**的（≥0.11：`plugins/ainmm/hooks/` → 当前项目台账 `.claude/logs/observation/events.log`）。本类查两件事——项目台账健康 + 旧版（≤0.10）项目级脚手架残留：
 
-- **全局台账健康**：`~/.claude/observation/events.log` 存在且有近期数据 → 健康；不存在或长期无新增 → 检查 ainmm 插件是否启用、userConfig 面板是否关了 `AINMM_OBS_ENABLED`（被关闭则如实提示）；超 ~10MB 应已自动轮转（切 `events.log.1`），`.1` 也过大 → 归档提示（不删历史）。
+- **项目台账健康**：`.claude/logs/observation/events.log` 存在且有近期数据 → 健康；不存在或长期无新增 → 检查 ainmm 插件是否启用、userConfig 面板是否关了 `AINMM_OBS_ENABLED`（被关闭则如实提示）；超 ~10MB 应已自动轮转（并入当月 `events-<YYYYMM>.log`），归档过大 → 归档提示（不删历史）。确认 `.claude/logs/` 已在项目 `.gitignore`（缺则补）。
 - **旧版项目级脚手架残留（重要，残留会双采重复计数）**：项目 `.claude/settings.json` 的 hooks 里有 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目 → 列出来，**用户确认后移除**（插件级 hook 已接管采集）。
 - **settings.json 格式体检**：① `python3 json.loads` 先确认 settings.json 能解析（解析失败即曾被坏 hooks 破坏）；② hooks 条目必须是 `{"matcher", "hooks": [{"type": "command", "command"}]}` 嵌套结构——发现旧版扁平格式（条目带 `"hook"` 单数键）→ 标记失效，**用户确认后修成嵌套结构**（旧版初始化会残留此格式，Claude Code 校验报 `Settings file failed to parse` 且 permissions 全部失效）。
-- **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
+- **旧目录归档提示**：项目存在旧版 `.claude/observation/` 目录（scripts/logs/README，区别于现行 `.claude/logs/observation/`）→ 插件已不使用，历史日志含会话痕迹，提示用户自行归档或删除，**不自动删**。
 - **Gate0 版本门禁（仅版本模块项目）**：**已启用版本模块的项目**对账 `scripts/version-gate.sh`（未启用版本模块的项目跳过——没装不是漂移）：缺失 → 提示从 `project:version-management` 补拷；`MODE` 与项目发版模式不符 → 提议改写（freeze ↔ bump，见「发版模式对账」）；Maven 字面布局 → `POM_SYNC=1`；脚本与 ainmm 模板比对，模板变了 → 提示重拷（用户确认后覆盖）。
 - **提交门禁与署名校验（默认装，与版本模块无关，始终对账）**：`scripts/commit-gate.sh` / `scripts/check-ai-signature.sh` 与 ainmm 模板逐字比对，模板变了 → 提示重拷（用户确认后覆盖）。
   - **hook 内容对账**：根 `.git/hooks` / `core.hooksPath` 与子包 `.husky/`（如 `web/.husky`）都要看。
@@ -294,10 +294,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **编排入口 command 对账**：`commands/update.md`、`commands/eval.md` 的存在性；两者均为手动触发 command（用户 `/` 调用，Claude 不自动调）；被 README 引用一致（新增/更名入口后 update/eval 分工与 README 表要同步）。
 - **ainmm-norms 对账**：`skills/ainmm-norms/`（SKILL.md + references/collaboration-contract/pitfalls-layout/context-template/retired-contracts + scripts/check-ai-signature.sh）存在性。
   - 被 `ainmm:ainmm-init`（机制 rules 骨架 + 上下文模板）/ ainmm-guide 提升分支 / README 引用是否一致（新增/移动 skill 后 `ainmm:ainmm-init` 与 README 要同步）。
-- **ainmm-init 底稿对账**：`skills/ainmm-init/references/`（verification-gates.md 门禁底稿 + pitfalls/ 陷阱底稿）存在性；被 init 5.5 生成流程、ainm-guide 与 README 引用一致（底稿移动/更名后引用方要同步）。
+- **ainmm-init 底稿对账**：`skills/ainmm-init/references/`（verification-gates.md 门禁底稿 + pitfalls/ 陷阱底稿）存在性；被 init 步骤 8 机制 rules 生成流程、ainmm-guide 与 README 引用一致（底稿移动/更名后引用方要同步）。
 - **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md 单文件自包含）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ AGENTS.md「记忆」段（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
 - **版本模块对账（project:version-management）**：项目已装 `.claude/rules/versioning.md` / `scripts/version-gate.sh` 时，按 `project:version-management` 的 references 逐项比对；未启用版本模块的项目跳过（没装不是漂移）。方法论与模板真相源在 project 插件，本命令只做漂移对账，不复制内容。
-- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 单文件自包含）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 `ainmm:ainmm-init` / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 `ainmm:ainmm-init` 的 5.7 与 README 表要同步）。
+- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 执行口径）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 `ainmm:ainmm-init` / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 `ainmm:ainmm-init` 的步骤 10 与 README 表要同步）。
 - **`references/observability.md` 对账**：插件根 reference（hooks/mod 采集细节、开关、降级行为）存在且与 hooks 实际行为一致；README 组件表只留一句话 + 指针，不复述实现细节。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/入口表与实际一致（新增/改入口或 skill 后要同步，如 update、ainmm-observation）。

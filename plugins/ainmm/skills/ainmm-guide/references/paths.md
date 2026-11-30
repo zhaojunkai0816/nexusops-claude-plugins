@@ -70,7 +70,7 @@
 
 步骤：
 1. 建立指标采集基线：系统性采集 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等关键指标。
-   - 建观测飞轮：ainmm hook 自动写全局台账 `~/.claude/observation/events.log`，装了插件的项目自动覆盖。
+   - 建观测飞轮：ainmm hook 自动采集，跑 `ainmm:ainmm-observation` 出报告（台账落点与口径见该 skill）。
      - 跑 `ainmm:ainmm-observation` 出 skill 使用观测报告（使用频率、死 skill、绕过率、过度触发）。
      - 周期性反馈调优 description 与反模式分级，无数据无反馈，自进化转不起来。
 2. 引入 Critic Agent：部署 AI 审 AI 的对抗式审查，配合橡皮图章检测（大 diff + 零 issue = 可能走过场）。

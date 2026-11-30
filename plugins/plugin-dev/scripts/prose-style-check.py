@@ -21,9 +21,8 @@
   7. 标题序号 〇 / 0（ERROR）——序号从一始；前置内容写「前置：」，不造第 0 节
 checklist 纪律（反模式二十五：收尾闸门挑最易跳环节，不全文复述）：
   10. Checklist 项含节引用「第 X 节 / 条」（ERROR）——勾选项必须自包含，读者不回翻正文
-  8. SKILL.md 与 references/*.md 正文含「为什么」或「原因：」（ERROR）——机制解释收割到
-     插件根 RATIONALE.md（一级标题分类、二级标题问题）；「写明原因 / 说明原因」类指令不拦
-  9. RATIONALE.md 结构（ERROR，存在才查）——二级标题必须是问题：含 为什么/什么/哪/吗 或以「？」结尾
+  8. SKILL.md 与 references/*.md 正文含「为什么」或「原因：」（ERROR）——机制解释删掉，
+      why 归 git 历史与仓库 ADR，不进插件正文；「写明原因 / 说明原因」类指令不拦
 另输出参考信息：正文行数、代码块数（③「命令进代码块」是语义判据，只报计数不做违规）。
 
 用法：python3 plugins/plugin-dev/scripts/prose-style-check.py [SKILL.md ...]
@@ -148,7 +147,7 @@ WHY_WORD_RE = re.compile(r"为什么|(?<!说明)(?<!写明)(?<!注明)原因："
 
 
 def explanation_errors(text: str) -> list[str]:
-    """第 8 检：SKILL 与 references 正文含「为什么 / 原因：」= 机制解释，收割到 RATIONALE.md。"""
+    """第 8 检：SKILL 与 references 正文含「为什么 / 原因：」= 机制解释，删掉（why 归 git/ADR）。"""
     errors: list[str] = []
     in_fence = False
     for line in text.split("\n"):
@@ -159,25 +158,12 @@ def explanation_errors(text: str) -> list[str]:
         if in_fence or not s:
             continue
         if WHY_WORD_RE.search(line):
-            errors.append(f"机制解释去插件 RATIONALE.md（skill 只留规则与踩坑标签）：{s[:44]}")
-    return errors
-
-
-def rationale_errors(rationale_path: str) -> list[str]:
-    """第 9 检：RATIONALE.md 结构——一级标题分类，二级标题必须是问题。"""
-    errors: list[str] = []
-    with open(rationale_path, encoding="utf-8", errors="ignore") as f:
-        for line in f:
-            s = line.strip()
-            if s.startswith("## ") and not s.startswith("###"):
-                head = s[3:].strip()
-                if not re.search(r"为什么|什么|哪|吗|？", head):
-                    errors.append(f"RATIONALE.md 二级标题必须是问题（为什么/什么/哪/吗/？）：{head[:40]}")
+            errors.append(f"机制解释删掉（why 归 git/ADR，skill 只留规则与踩坑标签）：{s[:44]}")
     return errors
 
 
 def plugin_root_of(skill_path: str) -> str | None:
-    """SKILL.md 路径 → 插件根（向上找含 RATIONALE.md 或 skills/ 父目录）。"""
+    """SKILL.md 路径 → 插件根（向上找 skills/ 的父目录）。"""
     d = os.path.dirname(os.path.abspath(skill_path))
     for _ in range(4):
         if os.path.basename(d) == "skills":
@@ -321,15 +307,6 @@ def main() -> int:
             for e in ref_errs:
                 total_err += 1
                 print(f"❌ {os.path.relpath(ref)}")
-                print(f"    ERROR {e}")
-        rationale = os.path.join(plugin, "RATIONALE.md")
-        if os.path.isfile(rationale):
-            rat_errs = rationale_errors(rationale)
-            if rat_errs:
-                flagged_files += 1
-            for e in rat_errs:
-                total_err += 1
-                print(f"❌ {os.path.relpath(rationale)}")
                 print(f"    ERROR {e}")
     if total_err:
         summary = f"{flagged_files} 个文件命中，{total_err} 处 ERROR / {total_warn} 处 WARN"

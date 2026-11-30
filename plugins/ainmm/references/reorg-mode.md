@@ -131,8 +131,8 @@
 | 移动 | xxx.md / yyy.md | docs/requirements/ 或 docs/architecture/ | 低 |
 | 收敛 | README.md | 只留项目入口，地图知识移 AGENTS.md | 中 |
 | 归位 | 散落记忆 | .claude/memory/ + MEMORY.md 索引 | 中 |
-| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:ainmm-init` 2.5/5.5-5.6，版本模块经用户确认选装；观测为插件级全局采集，无需项目产物） | 低 |
-| 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:ainmm-init` 2.8，按项目栈裁剪） | 低 |
+| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:ainmm-init` 步骤 3/8-9，版本模块经用户确认选装；观测为插件级全局采集，无需项目产物） | 低 |
+| 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:ainmm-init` 步骤 5，按项目栈裁剪） | 低 |
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```
 
@@ -140,7 +140,7 @@
 
 - 逐项确认后执行（可批量确认：低风险项一起，中高风险逐项——策略按 E 表）。
 - **移动不删除**：老文档是资产，只移动/合并/标记，不删；目标路径已存在则不覆盖（合并前给方案）。
-- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:ainmm-init` 2.5（信号收集）/2.6（可选模块用户确认）/2.8（PREREQUISITES）/5.5-5.7 逻辑补建（已有则跳过，同 `ainmm:ainmm-init` 原则）。
+- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:ainmm-init` 步骤 3（装配决策）/5（PREREQUISITES）/8-10 逻辑补建（已有则跳过，同 `ainmm:ainmm-init` 原则）。
 
 ## 5. 验证 + 自检（重组是否有效）
 

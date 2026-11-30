@@ -6,8 +6,8 @@
 git commit 提交整个暂存区）、release.sh 的 amend 流程。本脚本在提交点核对「暂存文件
 的最后编辑会话」，与当前提交会话不一致即拦截。
 
-数据源：ainmm 用户级观测日志的 edit-post 事件（含会话短号 / 仓库根 / 文件绝对路径），
-默认扫 ~/.claude/observation/events.log 与同目录最新一份 events-*.log（跨月兜底）。
+数据源：ainmm 项目级观测日志的 edit-post 事件（含会话短号 / 仓库根 / 文件绝对路径），
+默认扫仓库根下 .claude/logs/observation/events.log 与同目录最新一份 events-*.log（跨月兜底）。
 
 用法：python3 scripts/commit-scope-guard.py   （由 .githooks/pre-commit 调用）
 环境变量：
@@ -31,8 +31,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-DEFAULT_LOG_DIR = Path.home() / ".claude" / "observation"
-
 
 def _norm(path: str) -> str:
     """归一路径分隔符（Windows 反斜杠转正斜杠）后比较，跨平台安全。"""
@@ -50,15 +48,16 @@ def staged_files() -> list[str]:
     return [f for f in out.split("\0") if f]
 
 
-def observation_log_paths(override: str | None) -> list[Path]:
-    """收集待扫描的观测日志：主日志 + 同目录最新月份轮转文件（存在才收）。"""
+def observation_log_paths(override: str | None, repo_root: str) -> list[Path]:
+    """收集待扫描的观测日志：项目级 .claude/logs/observation 主日志 + 最新月份轮转文件（存在才收）。"""
     if override:
         return [Path(override)]
+    log_dir = Path(repo_root) / ".claude" / "logs" / "observation"
     paths = []
-    main = DEFAULT_LOG_DIR / "events.log"
+    main = log_dir / "events.log"
     if main.is_file():
         paths.append(main)
-    rotated = sorted(DEFAULT_LOG_DIR.glob("events-*.log"))
+    rotated = sorted(log_dir.glob("events-*.log"))
     if rotated:
         paths.append(rotated[-1])
     return paths
@@ -164,7 +163,7 @@ def main(argv: list[str]) -> int:
         return 0  # git 侧拿不到输入（不在仓库 / 意外）——放行，不抢 git 自己的报错
 
     override = os.environ.get("NEXUSOPS_COMMIT_SCOPE_LOG") or None
-    ownership = build_ownership(observation_log_paths(override), repo_root)
+    ownership = build_ownership(observation_log_paths(override, repo_root), repo_root)
     foreign = foreign_files(staged, ownership, repo_root, sid)
     if not foreign:
         return 0

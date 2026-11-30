@@ -23,7 +23,6 @@
 ## 三、提交规范
 
 - **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本 + `CHANGELOG.md` 同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交/生成 CHANGELOG 并 amend）；收录插件不手工发版；`CHANGELOG.md` 不手写。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
-- **原生 AI 署名放行**（工具自加的 `Co-Authored-By` 等是跨工具溯源显示层，裁定见 ADR-20261121）；规则只提醒疑似编造人类身份（`signature-unknown-identity`），**禁**模型编造人名署名。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：
   - pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）。
   - `commit-scope-guard.py` 跨会话提交污染拦截：暂存文件最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行，显式连带 `NEXUSOPS_ALLOW_CROSS_SESSION=1`（裁定见 [`adr-20261128-commit-scope-guard.md`](../../docs/decisions/adr-20261128-commit-scope-guard.md)）。
@@ -37,7 +36,6 @@
 - 配置与凭据红线（真实值、用户级自造配置、committed `.mcp.json` / 模板绝对路径或明文）见 [`plugin-config.md`](plugin-config.md) 红线与禁止项。
 - **禁**删 `plugins/<name>/` 不同步清 marketplace 注册项。
 - **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；唯一例外 `ainmm`（跨项目观测采集）。
-- **禁**模型编造人类身份署名（原生工具自署放行，溯源政策见 ADR-20261121）。
 
 ## 五、Checklist（提交前）
 
@@ -51,4 +49,4 @@
 - [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。
 - [ ] 改根 README 插件列表 / marketplace description 时保持一句话说明（≤150 字）；根 README 表格只做索引不塞明细（见 `known-bad-patterns.md` 反模式十七）。
 - [ ] 插件产出物落点按 [`artifact-locations.md`](artifact-locations.md)：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本 + CHANGELOG 同一提交，收录插件不涉及）。
-- [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；署名只放行工具原生自署（禁编造人类身份）；改动 push 后提醒用户重启 Claude Code 生效。
+- [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；改动 push 后提醒用户重启 Claude Code 生效。

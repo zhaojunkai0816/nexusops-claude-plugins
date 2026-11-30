@@ -26,8 +26,8 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 - 核心校验①（版本模块，选装）：普通提交禁带版本字段变更。版本字段只由发版脚本改（方法见 `project:version-management` 的 versioning.md；发版提交 `--no-verify` 过）。门禁实现在 `nexusops-rules version check --mode freeze`（判定细节 `nexusops-rules explain version-freeze`），薄入口 `project:version-management` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
 - 核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性，拦「bump 后跟全没有」（判定细节 `nexusops-rules explain version-pom-sync`）。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
-- 核心校验③（默认装）：commit 署名校验 + 溯源注入。原生 AI 署名放行（溯源显示层），`signature-unknown-identity`（W 提醒）只对不在已知 AI 工具清单内的 `Co-Authored-By` 身份提醒确认（防编造人名）；`rules.provenance.enabled: true` 时同批注入 `Provenance-Session` 溯源键。
-  - 挂 commit-msg hook（只有它拿得到 message 文件路径），脚本模板：[check-ai-signature.sh](../ainmm-norms/references/scripts/check-ai-signature.sh)。
+- 核心校验③（默认装）：commit 署名与会话 id 自动注入，不剥除；门禁 `scripts/check-ai-signature.sh`（commit-msg）。
+  - 挂 commit-msg hook（只有它拿得到 message 文件路径），脚本模板：[check-ai-signature.sh](../../ainmm-norms/references/scripts/check-ai-signature.sh)。
 
 脚本模板项目侧复制到 `scripts/` 并接入：
 

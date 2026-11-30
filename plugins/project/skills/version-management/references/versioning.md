@@ -10,7 +10,7 @@
 
 Gate0 提交前门禁用 `nexusops-rules version check`（`--mode freeze` 有发版流水线的项目 / `--mode bump` 存量项目 / `--pom-sync` Maven 字面布局；判定与豁免细节 `nexusops-rules explain version-freeze|version-bump|version-pom-sync`），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE / POM_SYNC 接入时改写，CLI 缺失放行）。
 
-敏感信息禁令：项目 `scripts/commit-gate.sh`（pre-commit 扫 staged diff，注释行一并命中，见 commit-convention.md「敏感信息禁令」）。署名校验与版本无关（commit-msg：原生 AI 署名放行、只提醒编造身份 + 溯源注入），默认装，项目 `scripts/check-ai-signature.sh`，不由本 skill 覆盖。
+敏感信息禁令：项目 `scripts/commit-gate.sh`（pre-commit 扫 staged diff，注释行一并命中，见 commit-convention.md「敏感信息禁令」）。署名与会话 id 注入与版本无关（commit-msg，默认装），项目 `scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 
 ## 一、SemVer 通用规则
 

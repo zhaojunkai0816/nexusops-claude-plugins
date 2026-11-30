@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 // knowledge-reminder.mjs —— 知识沉淀候选提醒（Stop，Claude Code / ZCode 共用）。
 //
-// 读 obs-distill 当天候选文件，只数属于当前会话项目（cwd 同源）的候选——候选统计是
-// 跨项目全局台账，不按项目过滤会把别的项目攒的候选弹到本项目；无路径候选（工具
-// 异常率）视作全局维度保留。同一天最多提醒一次（提炼内容变化不再重发）。
+// 读 obs-distill 当天候选文件（当前项目 .claude/logs/observation/），数属于本项目
+// （cwd 同源）的候选；无路径候选（工具异常率）保留。同一天最多提醒一次（提炼内容变化不再重发）。
 // 文件不存在、无本项目候选、今日已提醒或任何异常都静默 exit 0（失败静默红线）。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 function readPayload() {
@@ -42,12 +40,12 @@ function belongsToProject(line, cwd) {
 
 function main() {
   const payload = readPayload()
-  const dir = join(homedir(), '.claude', 'observation')
+  const cwd = normPath(payload.cwd) || normPath(process.cwd())
+  const dir = join(cwd, '.claude', 'logs', 'observation')
   const date = today()
   const candidates = join(dir, `distill-${date}.md`)
   if (!existsSync(candidates)) return
   const text = readFileSync(candidates, 'utf8')
-  const cwd = normPath(payload.cwd)
   const count = text
     .split('\n')
     .filter((line) => line.startsWith('- ') && belongsToProject(line, cwd)).length

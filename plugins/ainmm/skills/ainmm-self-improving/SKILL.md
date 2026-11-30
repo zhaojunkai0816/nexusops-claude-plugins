@@ -214,7 +214,7 @@ user-invocable: false
 
 另两项对账：同类沉淀 ≥3 次未升维 → 两型升维建议（知识型进 rules / 操作型固化 skill·hook，用户确认后落盘，见 §5），索引↔正文对账（既有）。
 
-固化效果对账（升维出的 skill）：观测台账 `~/.claude/observation/events.log` 的 `skill` 事件采集所有 Skill 工具触发（含项目级 skill，不按插件过滤），对账时 grep 台账拿「固化后用没用」的客观证据。固化后同类任务仍次次手写不走 skill → description 边界没写好（修 description 触发边界）或流程其实不稳（降级回 memory 条目）。hook 型固化（无人受益/误报频发）靠 update 人工对账修正。固化不是终点，效果闭环。
+固化效果对账（升维出的 skill）：项目观测台账 `.claude/logs/observation/events.log` 的 `skill` 事件采集所有 Skill 工具触发（含项目级 skill，不按插件过滤），对账时 grep 台账拿「固化后用没用」的客观证据。固化后同类任务仍次次手写不走 skill → description 边界没写好（修 description 触发边界）或流程其实不稳（降级回 memory 条目）。hook 型固化（无人受益/误报频发）靠 update 人工对账修正。固化不是终点，效果闭环。
 
 ## 8. 反模式（正反成对）
 

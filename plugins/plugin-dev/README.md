@@ -8,7 +8,7 @@ Agent Skill 与插件工程一体插件：**skill 怎么设计与评**（skill-d
 | --- | --- | --- |
 | `plugin-dev:skill-design` | skill 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词与边界纪律（不写否定边界/归属路由） / TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
 | `plugin-dev:skill-judge` | skill 静态质量评审：触发元数据硬门（不过门=可能永远不会被触发，等级封顶）+ 8 维加权锚点评分；deep 多视角与 compare 两两对比 opt-in | 评审工具，`/plugin-dev:skill-judge` 可显式调，质检场景 Claude 也自动加载 |
-| `plugin-dev:skill-refine` | 内容与格式双轨审查手术：E/A/R 三分类 + 八项手术（description 瘦身/API 禁列举/目录复述删除/解释纪律/复述收束/必读回正文/判例瘦身/RATIONALE 收割）+ 机检闭环与验收数字 | 手术操作规范，`/plugin-dev:skill-refine` 可显式调 |
+| `plugin-dev:skill-refine` | 内容与格式双轨审查手术：E/A/R 三分类 + 八项手术（description 瘦身/API 禁列举/目录复述删除/解释纪律/复述收束/必读回正文/判例瘦身/机制解释删除）+ 机检闭环与验收数字 | 手术操作规范，`/plugin-dev:skill-refine` 可显式调 |
 | `/plugin-dev:judge-skill` | 双轨验收打分编排：三机检基线 + skill-judge 单评（批量派子代理）+ 验收数字汇总，产等级与下一步 | 手动入口 command，`/plugin-dev:judge-skill <对象>` |
 | `plugin-dev:plugin-structure` | 插件结构与 manifest：目录骨架与 auto-discovery / plugin.json 逐字段 / 组件组织与自定义路径 / ${CLAUDE_PLUGIN_ROOT} / MCP 取舍 | 方法论，`user-invocable: false` |
 | `plugin-dev:command-development` | 斜杠 command 开发：frontmatter 字段 / 参数与交互纪律（一段描述、AskUserQuestion）/ 内联 bash 与 @file / 多阶段 TodoWrite / 集成与排障 | 方法论，`user-invocable: false` |

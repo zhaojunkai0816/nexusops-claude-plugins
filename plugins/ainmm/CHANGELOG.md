@@ -4,6 +4,12 @@
 
 本插件由 project-rules 演进而来，早期版本段包含其时期记录。
 
+## 4.3.1 - 2026-11-30
+
+### 变更
+
+- 去掉 nexusops-obs CLI、观测日志改项目级 .claude/logs、全仓删除 RATIONALE、ainmm-init 模板资产化 + git hook 安装脚本、清理署名口径与写作啰嗦
+
 ## 4.3.0 - 2026-11-30
 
 ### 变更

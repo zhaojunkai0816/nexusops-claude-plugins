@@ -28,7 +28,14 @@ user-invocable: false
 
 ## 验证门禁（Gate）
 
-任务完成前跑 Gate，用证据做后置断言：编译/类型（Gate1）→ 架构约束（Gate2）→ 单元测试（Gate3）→ 集成/E2E（Gate4）；AC 样例变异（Gate6）是条件门。性能验证由 `performance` 插件按发布/里程碑节奏执行。判定口径与命令以项目 `.claude/rules/verification-gates.md` 为准（会话自动加载；底稿在 `ainmm:ainmm-init` 的 `references/verification-gates.md`）。项目侧命令一律走 `scripts/` 脚本入口，规则只写入口不写裸命令。
+任务完成前跑 Gate，用证据做后置断言。
+
+- Gate1 编译/类型 → Gate2 架构约束 → Gate3 单元测试 → Gate4 集成/E2E。
+- Gate6 AC 样例变异是条件门。
+- 性能验证由 `performance` 插件按发布/里程碑节奏执行。
+- 判定口径与命令以项目 `.claude/rules/verification-gates.md` 为准。
+- 底稿在 `ainmm:ainmm-init` 的 `references/verification-gates.md`。
+- 项目侧命令一律走 `scripts/` 脚本入口，规则只写入口不写裸命令。
 
 ## 代码探索（CRG 优先）
 
@@ -64,9 +71,8 @@ user-invocable: false
 
 本 skill 保留与版本无关的两件默认装，脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)：
 
-- 署名校验 + 溯源注入（commit-msg）：原生 AI 署名放行，只提醒编造身份。
-- `rules.provenance.enabled: true` 时注入 Provenance-Session。
-- 提交门禁：pre-commit 调 `nexusops-rules commit`。
+- 署名与会话 id 注入：`check-ai-signature.sh`（commit-msg）。
+- 提交门禁：`commit-gate.sh`（pre-commit 调 `nexusops-rules commit`）。
 
 ## Known Bad Patterns（AI 易踩陷阱）
 

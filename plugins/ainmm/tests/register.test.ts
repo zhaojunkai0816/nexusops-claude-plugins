@@ -16,7 +16,6 @@ import {
   skillSourceOf,
   turnPartsOf,
   APPEND_TIMEOUT_MS,
-  DASHBOARD_URL,
   type TurnUsageLike,
 } from '../hooks/register'
 
@@ -33,7 +32,7 @@ const flush = async () => {
  * spawnDeny/toolDeny 是闭包开关（on 不能在首调 $ 后再注册）：deny=true 底层改答 mod 主动
  * 拒收形状 {deny}；isError=true 改答权限拒绝形状（2026-10-22 headless spike 实测：
  * { ref, isError: true, result: 'Error: …', text: '…' }，证据 /tmp/lifeguard-spike/out/toolcall.jsonl）。
- * stats 是 nexusops-obs query 的桩应答（快捷入口概览行），测试中途可翻转。
+ * stats 是 obs-report.py --summary-json 的桩应答（快捷入口概览行），测试中途可翻转。
  */
 type DenySwitch = { deny?: boolean; isError?: boolean }
 
@@ -52,11 +51,9 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   const paneOpens: { id: string; focus?: boolean }[] = []
   const stats = {
     code: 0,
-    body: JSON.stringify([{ sessions: 5, skill_prompts: 7, tok_in: 120000, tok_out: 34000 }]),
+    body: JSON.stringify({ sessions: 5, skill_prompts: 7, tok_in: 120000, tok_out: 34000 }),
     err: '',
   }
-  /** sh -c 桩的 stdout（打开流程空串=成功；停止流程 STOPPED/NOT_RUNNING） */
-  const sh = { stdout: '' }
   /** turn.step 桩应答的 usage（null = 中断零响应；测试中途可翻转） */
   const stepUsage = { value: USAGE as typeof USAGE | null }
   on('session.id', () => ({ value: sid }))
@@ -84,11 +81,10 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
       appends.push(rest)
       return { value: { exitCode: 0, stdout: '', stderr: '' } }
     }
-    if (program === 'nexusops-obs' && script === 'query') {
+    if (program === 'python3' && String(script).endsWith('obs-report.py')) {
       expect(e.init?.timeoutMs).toBe(APPEND_TIMEOUT_MS)
       return { value: { exitCode: stats.code, stdout: stats.body, stderr: stats.err } }
     }
-    if (program === 'sh') return { value: { exitCode: 0, stdout: sh.stdout, stderr: '' } } // 起服/停止 + 开浏览器
     return { value: { exitCode: 1, stdout: '', stderr: '' } }
   })
   on('skill.prompt', (_$, e) => ({ text: e.text }))
@@ -111,7 +107,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   on('tool.call', () =>
     toolDeny.deny ? { deny: 'refused' } : toolDeny.isError ? PERMISSION_DENIED : { result: 'ran' },
   ) // tool.call 底层自答（任务 marker 测试驱动用）
-  return { appends, runs, commands, paneOpens, stats, sh, stepUsage }
+  return { appends, runs, commands, paneOpens, stats, stepUsage }
 }
 
 /** skill.prompt 驱动入参（带 v2.1.299+ 来源字段——本地 d.ts 未收录，断言收窄） */
@@ -660,7 +656,7 @@ describe('/ainmm-report 快捷入口', () => {
     requestId: 'cmd-out-1',
     viewport: { columns: 160, rows: 40 },
     props: { command: 'ainmm-report', bodyColumns: 80 },
-    output: '观测面板已打开（侧栏）· 可视化报表 http://127.0.0.1:8741',
+    output: '观测面板已打开（侧栏）',
   } as const
   const RUN = {
     command: 'ainmm-report',
@@ -701,59 +697,14 @@ describe('/ainmm-report 快捷入口', () => {
 
     const text = textOf(await $.ui.render(PANE))
     expect(text).toContain('观测台账')
+    expect(text).toContain('30 天窗口')
     expect(text).toContain('5 会话')
     expect(text).toContain('skill 展开 7 次')
     expect(text).toContain('120.0K') // 120000
-    expect(text).toContain(DASHBOARD_URL.replace('http://', ''))
   })
 
-  test('[打开可视化面板] 点击：sh 起服+开浏览器，输出区反馈（显式点击才执行）', async ($, on) => {
-    const { runs } = wire(on)
-    await $.session.start(START)
-
-    const ui = await $.ui.mount(PANE)
-    await ui.press({ key: 'obs-open' })
-    await flush()
-    await ui.unmount()
-
-    const launch = runs.find(r => r[0] === 'sh' && r[1] === '-c')
-    expect(launch, '点击后走 sh -c 起服+开浏览器').toBeDefined()
-    expect(String(launch?.[2])).toContain('nexusops-obs dashboard --no-open')
-    expect(String(launch?.[2])).toContain(DASHBOARD_URL)
-
-    const after = await $.ui.mount(PANE) // invalidate 后的新树：输出区有成功反馈
-    expect(await after.find({ type: 'Text', text: /面板已打开/ })).toBeDefined()
-    await after.unmount()
-  })
-
-  test('[停止] 点击：pkill 停服；没在跑也如实反馈', async ($, on) => {
-    const { runs, sh } = wire(on)
-    await $.session.start(START)
-
-    const ui = await $.ui.mount(PANE)
-    sh.stdout = 'STOPPED'
-    await ui.press({ key: 'obs-stop' })
-    await flush()
-    await ui.unmount()
-
-    const kill = runs.find(r => r[0] === 'sh' && String(r[2]).includes('pkill'))
-    expect(kill, '点击后 pkill dashboard 进程').toBeDefined()
-    const stopped = await $.ui.mount(PANE)
-    expect(await stopped.find({ type: 'Text', text: '面板服务已停止' })).toBeDefined()
-    await stopped.unmount()
-
-    sh.stdout = 'NOT_RUNNING'
-    const ui2 = await $.ui.mount(PANE)
-    await ui2.press({ key: 'obs-stop' })
-    await flush()
-    await ui2.unmount()
-    const idle = await $.ui.mount(PANE)
-    expect(await idle.find({ type: 'Text', text: '面板服务本来就没在跑' })).toBeDefined()
-    await idle.unmount()
-  })
-
-  test('对话窗附着：/ainmm-report 命令输出块现场附操作按钮（可操作消息块）', async ($, on) => {
-    on('ui.render', () => ({ type: 'Text', props: {}, children: ['观测面板已打开（侧栏）· 可视化报表 http://127.0.0.1:8741'] })) // 原渲染底层
+  test('对话窗附着：/ainmm-report 命令输出块现场附刷新按钮（可操作消息块）', async ($, on) => {
+    on('ui.render', () => ({ type: 'Text', props: {}, children: ['观测面板已打开（侧栏）'] })) // 原渲染底层
     wire(on)
 
     await $.session.start(START)
@@ -761,12 +712,10 @@ describe('/ainmm-report 快捷入口', () => {
     const tree = await $.ui.render(CMDOUT)
     const text = textOf(tree)
     expect(text).toContain('观测面板已打开') // 原渲染保留
-    expect(text).toContain('打开可视化面板') // 现场按钮：对话流内可操作
-    expect(text).toContain('停止')
-    expect(text).toContain('刷新概览')
+    expect(text).toContain('刷新概览') // 现场按钮：对话流内可操作
   })
 
-  test('CLI 未装（query 非 0 退出）：概览行给安装指引，不报错', async ($, on) => {
+  test('台账无数据（summary 非 0 退出）：概览行提示跑报告命令，不报错', async ($, on) => {
     const { stats } = wire(on)
     stats.code = 1
     stats.body = ''
@@ -776,7 +725,6 @@ describe('/ainmm-report 快捷入口', () => {
     await flush()
 
     const text = textOf(await $.ui.render(PANE))
-    expect(text).toContain('pipx install')
-    expect(text).toContain('打开可视化面板') // 按钮仍在（装好即可用）
+    expect(text).toContain('无观测数据')
   })
 })

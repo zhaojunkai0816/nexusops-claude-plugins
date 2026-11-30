@@ -21,7 +21,7 @@ disable-model-invocation: true
 1. 提交规范（信号层）：Conventional Commits，type 是版本位的计算输入 + CHANGELOG 分类依据。
    - 全文与映射矩阵：[references/commit-convention.md](references/commit-convention.md)。
    - AI 纪律：AI 跑脚本改版本字段、禁手写数字、直接发起发版，人只确认 major/publish。
-   - 署名按 norms 口径（原生工具自署放行，禁编造人类身份）。
+   - 署名与会话 id 按 norms 口径自动注入，不剥除。
    - 敏感信息禁令：凡进 git 历史的文本（提交信息与代码注释同罪）禁密码/token/密钥。
    - 兜底：`nexusops-rules commit` 凭据规则 security-credential-* 双面扫。
 2. 版本纪律（决策层）：AI 时代模型，构建身份 ≠ 发布版本。开发期版本字段冻结，变更登记在 CHANGELOG 的 `## [Unreleased]`。
@@ -69,7 +69,7 @@ disable-model-invocation: true
 - 接入：前端（husky 管理）→ `.husky/pre-commit`，无 npm 仓库 → 直装 `.git/hooks/pre-commit`。
   - 追加一行转发，逻辑本体在版本化的 scripts/，`core.hooksPath` 已设则加到该目录。
   - 不覆盖已有 hook，只追加。
-- 署名校验与版本无关（commit-msg：原生 AI 署名放行、只提醒编造身份 + 溯源注入，默认装），属项目 harness，不由本 skill 覆盖。
+- 署名与会话 id 注入与版本无关（commit-msg，默认装），属项目 harness，不由本 skill 覆盖。
 
 ## 何时读 reference
 

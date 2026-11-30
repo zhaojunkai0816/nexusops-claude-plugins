@@ -5,15 +5,6 @@
 
 ## commit
 
-### commit 署名：原生 AI 署名放行，禁编造人类身份
-
-- 反例：模型在 commit message 里编造人类身份署名（`Co-Authored-By: 张三 <...>`，人没参与却署名，拉人背锅）
-- 正例：工具自署的原生 AI 署名（`Co-Authored-By: Claude ...` 等生成标记）保持原样不动
-- 人类身份只有真实共同参与（结对 / review）才署
-- commit message 中文 + conventional-commits
-- 编造人类身份是责任伪造；原生署名是跨工具溯源的显示层，剥掉丢信息
-- 脚本兜底：`scripts/check-ai-signature.sh`（commit-msg hook）跑 `nexusops-rules commit`，原生署名放行，`signature-unknown-identity`（W 提醒）对不在已知 AI 工具清单内的身份提醒确认；同时注入 `Provenance-Session` 溯源键（`rules.provenance.enabled: true` 时）。
-
 ### 提交最小化，禁夹带无关改动
 
 - 反例：修一个 bug 顺手重排全文件格式、改无关命名、夹带别的半成品改动，diff 膨胀到 review 无法聚焦，出问题无法精准 revert

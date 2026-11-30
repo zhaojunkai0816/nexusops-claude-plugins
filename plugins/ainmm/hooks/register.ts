@@ -34,9 +34,9 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 // （「mod 事件优先、快照兜底」，见 obs-report.py 口径备忘）。
 //
 // /ainmm-report 快捷入口（1.9.0，CRG 操作台范式）：session.start 注册斜杠命令开
-// 侧栏 Pane——近 30 天概览行（nexusops-obs query 一次取齐，未装 CLI 给安装提示）+
-// [打开可视化面板]/[刷新] 按钮 + 底部输出区。纪律同 CRG：动作显式点击才执行、
-// 打开中护栏防连点、反馈全在面板内；命令注册放 session.start 最后（撞车抛错不影响采集）。
+// 侧栏 Pane——近 30 天概览行（跑插件自带 obs-report.py --summary-json 读当前项目台账）+
+// [刷新] 按钮。纪律同 CRG：动作显式点击才执行、反馈全在面板内；
+// 命令注册放 session.start 最后（撞车抛错不影响采集）。
 
 /** 单条台账 append 的进程超时（ms）：python 只做一次写，给足冷启动余量 */
 export const APPEND_TIMEOUT_MS = 10_000
@@ -286,49 +286,8 @@ function rememberAgent(types: Map<string, string>, agentId: string | undefined, 
 /** 面板 id（$.ui.open 的 id 与 ui.render 的 requestId 共用） */
 const PANE_ID = 'ainmm-observation'
 
-/** 本地可视化面板地址（nexusops-obs dashboard 默认端口） */
-export const DASHBOARD_URL = 'http://127.0.0.1:8741'
-
-/** CLI 安装指引（未装 nexusops-obs 时面板给的一行话） */
-const INSTALL_HINT =
-  '未装 nexusops-obs——pipx install git+ssh://git@codeup.aliyun.com/nexusops/ai/nexusops-plugins-ainmm-observation.git'
-
-/** 起服 + 开浏览器（跨平台：Windows 无 open/xdg-open，走 cmd start；POSIX 分别用 open/xdg-open） */
-const OPEN_DASHBOARD_SH =
-  'curl -s -o /dev/null --max-time 1 ' +
-  DASHBOARD_URL +
-  '/ 2>/dev/null || nohup nexusops-obs dashboard --no-open >/dev/null 2>&1 & sleep 1.5; ' +
-  'case "$(uname -s 2>/dev/null)" in ' +
-  'MINGW*|MSYS*|CYGWIN*|Windows_NT) cmd.exe //c start "" "' +
-  DASHBOARD_URL +
-  '" >/dev/null 2>&1 || echo OPEN_FAILED ;; ' +
-  'Darwin) open ' +
-  DASHBOARD_URL +
-  ' 2>/dev/null || echo OPEN_FAILED ;; ' +
-  '*) xdg-open ' +
-  DASHBOARD_URL +
-  ' 2>/dev/null || echo OPEN_FAILED ;; esac'
-
-/** 停服（跨平台：Windows 无 pkill，用 PowerShell 按命令行匹配后 Stop-Process） */
-const STOP_DASHBOARD_SH =
-  'case "$(uname -s 2>/dev/null)" in ' +
-  "MINGW*|MSYS*|CYGWIN*|Windows_NT) powershell.exe -NoProfile -Command '" +
-  '$p = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*nexusops-obs*dashboard*" }; ' +
-  'if ($p) { $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Write-Output STOPPED } ' +
-  "else { Write-Output NOT_RUNNING }' ;; " +
-  "*) pkill -f 'nexusops-obs dashboard' && echo STOPPED || echo NOT_RUNNING ;; esac"
-
 /** 近 30 天概览行（refreshStats 填充；undefined = 尚未取到，面板显示「统计中…」） */
 let paneLine: string | undefined
-
-/** 面板底部输出区（跨刷新留存） */
-let paneOut: { lines: string[] } | undefined
-
-/** dashboard 打开中护栏（防连点） */
-let opening = false
-
-/** dashboard 停止中护栏（防连点） */
-let stopping = false
 
 /** 千分位压缩（面板概览用）：1234 → 1.2K */
 export function fmtCompact(v: unknown): string {
@@ -350,85 +309,31 @@ function invalidateQuiet($: Engine): void {
 }
 
 /**
- * 近 30 天概览：一次 nexusops-obs query 取齐（会话数/skill 展开/token 进出）。
- * CLI 未装（spawn 失败）→ 安装提示；查询失败（台账未建等）→ 转发 CLI 的 stderr 首行；
- * 其他异常保留旧值——观测数据缺失不让面板报错。
+ * 近 30 天概览：跑插件自带 obs-report.py --summary-json 读当前项目台账（.claude/logs/observation），
+ * 取齐会话数 / skill 展开 / token 进出。台账无数据或脚本失败 → 提示跑报告命令；任何异常不让面板报错。
  */
 export async function refreshStats($: Engine): Promise<void> {
+  const empty = '无观测数据（跑 /ainmm:ainmm-observation 出报告）'
   try {
+    const py = await resolvePython($)
+    if (py === null) {
+      paneLine = empty
+      return
+    }
+    const cwd = await $.session.cwd().catch(() => '')
+    const ledger = `${(cwd || '.').replace(/\\/g, '/')}/.claude/logs/observation`
     const r = await $.process.run(
-      [
-        'nexusops-obs',
-        'query',
-        '--fmt',
-        'json',
-        'SELECT (SELECT COUNT(DISTINCT sid) FROM events WHERE ts >= date(\'now\', \'-29 day\')) AS sessions, ' +
-          '(SELECT COUNT(*) FROM events WHERE etype = \'skill-prompt\' AND ts >= date(\'now\', \'-29 day\')) AS skill_prompts, ' +
-          '(SELECT COALESCE(SUM(tok_in), 0) FROM events WHERE etype = \'turn\' AND ts >= date(\'now\', \'-29 day\')) AS tok_in, ' +
-          '(SELECT COALESCE(SUM(tok_out), 0) FROM events WHERE etype = \'turn\' AND ts >= date(\'now\', \'-29 day\')) AS tok_out',
-      ],
+      [py, `${$.plugin.root}/scripts/obs-report.py`, '--summary-json', '--ledger', ledger],
       { timeoutMs: APPEND_TIMEOUT_MS },
     )
     if (r.exitCode !== 0) {
-      const firstLine = (r.stderr ?? '').split('\n').find(l => l.trim() !== '')
-      paneLine = firstLine ?? INSTALL_HINT
+      paneLine = empty
       return
     }
-    const rows = JSON.parse(r.stdout || '[]') as Array<Record<string, unknown>>
-    const s = rows[0] ?? {}
+    const s = JSON.parse(r.stdout || '{}') as Record<string, unknown>
     paneLine = `近 30 天：${fmtCompact(s.sessions)} 会话 · skill 展开 ${fmtCompact(s.skill_prompts)} 次 · token 入 ${fmtCompact(s.tok_in)} / 出 ${fmtCompact(s.tok_out)}`
   } catch {
-    paneLine = INSTALL_HINT // spawn 失败 = PATH 上没有 CLI
-  }
-}
-
-/**
- * 打开本地可视化面板：端口探活，未起则 nohup 常驻起服（--no-open 由本流程开浏览器，
- * 服务不随会话结束），然后按平台开浏览器（Windows cmd start / macOS open / Linux xdg-open）。显式点击才执行；opening 护栏防连点；
- * 结果落面板输出区，失败给可执行指引。
- */
-export async function launchDashboard($: Engine): Promise<void> {
-  if (opening) return
-  opening = true
-  try {
-    invalidateQuiet($)
-    const r = await $.process.run(['sh', '-c', OPEN_DASHBOARD_SH], {
-      timeoutMs: 20_000,
-    })
-    paneOut = {
-      lines: (r.stdout ?? '').includes('OPEN_FAILED')
-        ? [`浏览器打开失败——手动访问 ${DASHBOARD_URL}`]
-        : [`面板已打开：${DASHBOARD_URL}（服务已常驻后台，停止用面板 [停止] 按钮）`],
-    }
-  } catch {
-    paneOut = { lines: [`启动失败——${INSTALL_HINT}`] }
-  } finally {
-    opening = false
-    invalidateQuiet($)
-  }
-}
-
-/**
- * 停止本地可视化面板服务（Windows PowerShell Stop-Process / POSIX pkill dashboard 进程；没在跑也如实反馈）。
- * 设计纪律：凡是提示用户手动敲命令的操作一律做成按钮——手动命令只留给无法自动化场景。
- */
-export async function stopDashboard($: Engine): Promise<void> {
-  if (stopping) return
-  stopping = true
-  try {
-    invalidateQuiet($)
-    const r = await $.process.run(['sh', '-c', STOP_DASHBOARD_SH], {
-      timeoutMs: APPEND_TIMEOUT_MS,
-    })
-    const out = r.stdout ?? ''
-    paneOut = {
-      lines: [out.includes('STOPPED') ? '面板服务已停止' : '面板服务本来就没在跑'],
-    }
-  } catch {
-    paneOut = { lines: ['停止失败（进程清理异常）'] }
-  } finally {
-    stopping = false
-    invalidateQuiet($)
+    paneLine = empty
   }
 }
 
@@ -553,7 +458,7 @@ export function register(on: On, options: PluginOptions | undefined) {
     try {
       await $.command.register({
         name: 'ainmm-report',
-        description: '观测面板（台账概览 + 打开可视化面板）',
+        description: '观测面板（台账近 30 天概览 + 刷新）',
         immediate: true,
       })
     } catch {
@@ -565,7 +470,7 @@ export function register(on: On, options: PluginOptions | undefined) {
   on('command.run', { command: 'ainmm-report' }, async $ => {
     await openObsPane($)
     // 返回一行进会话记录：CommandOutput 附着按钮的宿主块（对话窗内可操作入口）
-    return { text: `观测面板已打开（侧栏）· 可视化报表 ${DASHBOARD_URL}` }
+    return { text: '观测面板已打开（侧栏）' }
   })
 
   // 对话窗内的可操作消息块：在 /ainmm-report 自己的命令输出块现场附按钮（CRG 查询
@@ -586,20 +491,6 @@ export function register(on: On, options: PluginOptions | undefined) {
           original as never,
           Box({ flexDirection: 'row', columnGap: 1, children: [
             Button({
-              key: 'co-open',
-              label: opening ? '打开中…' : '打开可视化面板',
-              plain: true,
-              dimColor: opening,
-              onPress: () => void launchDashboard($),
-            }),
-            Button({
-              key: 'co-stop',
-              label: stopping ? '停止中…' : '停止',
-              plain: true,
-              dimColor: stopping,
-              onPress: () => void stopDashboard($),
-            }),
-            Button({
               key: 'co-refresh',
               label: '刷新概览',
               plain: true,
@@ -613,7 +504,7 @@ export function register(on: On, options: PluginOptions | undefined) {
     }
   }).catch(async (_$, _e, next) => next(_e))
 
-  // 面板渲染：概览行 + [打开可视化面板]/[刷新] + 底部输出区（反馈全在面板内）
+  // 面板渲染：概览行 + [刷新]
   on('ui.render', { component: 'Pane' }, async ($, e, next) => {
     if (e.requestId !== PANE_ID) return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
@@ -622,26 +513,12 @@ export function register(on: On, options: PluginOptions | undefined) {
       children: [
         Box({ flexDirection: 'row', columnGap: 2, children: [
           Text({ children: ['观测台账'], bold: true }),
-          Text({ children: [`${DASHBOARD_URL.replace('http://', '')} · 30 天窗口`], dimColor: true }),
+          Text({ children: ['30 天窗口'], dimColor: true }),
         ]}),
         Text({ children: [' '] }),
         Text({ children: [paneLine ?? '统计中…'], dimColor: paneLine === undefined }),
         Text({ children: [' '] }),
         Box({ flexDirection: 'row', columnGap: 1, children: [
-          Button({
-            key: 'obs-open',
-            label: opening ? '打开中…' : '打开可视化面板',
-            plain: true,
-            dimColor: opening,
-            onPress: () => void launchDashboard($),
-          }),
-          Button({
-            key: 'obs-stop',
-            label: stopping ? '停止中…' : '停止',
-            plain: true,
-            dimColor: stopping,
-            onPress: () => void stopDashboard($),
-          }),
           Button({
             key: 'obs-refresh',
             label: '刷新',
@@ -649,9 +526,6 @@ export function register(on: On, options: PluginOptions | undefined) {
             onPress: () => void refreshStats($).then(() => invalidateQuiet($)),
           }),
         ]}),
-        ...(paneOut !== undefined
-          ? [Text({ children: [' '] }), ...paneOut.lines.map(l => Text({ children: [l], dimColor: true }))]
-          : []),
       ],
     })
   }).catch(async (_$, _e, next) => next(_e))

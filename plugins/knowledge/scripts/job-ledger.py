@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 同步件：canonical 在 plugins/ainmm/scripts/job-ledger.py，knowledge 插件逐字复制（repo-plugin-script-sync 机检）。
+# 同步件：canonical 在 plugins/knowledge/scripts/job-ledger.py，ainmm 插件逐字复制（repo-plugin-script-sync 机检）。
 """job-ledger —— 长作业可续跑账本（阶段 / 逐项状态 / 降级记录，重放跳过已完成）。
 
 为什么存在：知识库全库整理（/knowledge:organize）与 /ainmm:eval 两臂跑批是多阶段长作业（子代理

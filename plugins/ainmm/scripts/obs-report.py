@@ -8,10 +8,10 @@
   python3 obs-report.py [--ledger DIR_OR_PATH] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
                         [--min-sample N] [--project CWD前缀] [--out FILE]
 
-默认台账 ~/.claude/observation/（自动并读 events.log* 含月分片 events-<YYYYMM>.log 与
-轮转残留 .rotating）；默认窗口最近 30 天；
+默认台账 <cwd>/.claude/logs/observation/（自动并读 events.log* 含月分片 events-<YYYYMM>.log
+与轮转残留 .rotating）；默认窗口最近 30 天；
 --min-sample 低于该会话数的率值标「样本不足」（默认 20）；--project 只看 cwd 以该前缀开头的
-会话（项目过滤，全报告生效——CLI 未跟进该参数前显式指定时不转发，走本脚本读文本台账）。
+会话（项目过滤，全报告生效）。
 输出 markdown 到 stdout，--out 落盘。
 
 指标口径（v3，与 references/observation.md §2 一致）：
@@ -40,8 +40,7 @@
   模式候选（§5E）：obs-distill（Stop 触发，节流 1h）三类统计候选——命令反复失败 ≥3 /
   重复操作固化线索 ≥5 次跨 2 会话 / 工具异常率 ≥50% 且 ≥10 次；候选不自动落盘。
   注入预算（1.68.0+）：每段清单行数上限 --budget（默认 30，0 = 全量）——超限条目压一行
-  保留线索（名称逗号连排或条数提示），防报告长清单撑爆消费方上下文；独立 CLI
-  （nexusops-obs）跟进该参数前，显式指定时回退本脚本（--project 同款守卫）。
+  保留线索（名称逗号连排或条数提示），防报告长清单撑爆消费方上下文。
   outcome 信号（§4B，1.70.0+）：任务收尾自报 success/failure（obs-capture.py outcome
   子命令）——per-skill 成败聚合 + disputed 存疑候选（failure ≥2 且 success=0 且跨 ≥2
   会话）+ failure 明细（负例反哺原料）；采集免闸门，消费全 observe。
@@ -58,7 +57,6 @@ import datetime
 import glob
 import json
 import os
-import shutil
 import subprocess
 import sys
 
@@ -73,8 +71,8 @@ def parse_args():
     ap = argparse.ArgumentParser(description="ainmm 观测报告生成器（确定性指标计算）")
     ap.add_argument(
         "--ledger",
-        default=os.path.join(os.path.expanduser("~"), ".claude", "observation"),
-        help="台账目录（含 events.log[.1]）或单个台账文件（默认 ~/.claude/observation）",
+        default=os.path.join(os.getcwd(), ".claude", "logs", "observation"),
+        help="台账目录（含 events.log[.1]）或单个台账文件（默认 <cwd>/.claude/logs/observation）",
     )
     ap.add_argument("--since", default=None, help="窗口起始 YYYY-MM-DD（默认最近 30 天）")
     ap.add_argument("--until", default=None, help="窗口结束 YYYY-MM-DD（默认今天）")
@@ -82,6 +80,11 @@ def parse_args():
     ap.add_argument("--budget", type=int, default=BUDGET_DEFAULT, help="每段清单行数上限（默认 30；0 = 全量不压行）")
     ap.add_argument("--project", default=None, help="只看 cwd 以该前缀开头的会话（项目过滤，全报告生效）")
     ap.add_argument("--out", default=None, help="报告落盘路径（默认只打印 stdout）")
+    ap.add_argument(
+        "--summary-json",
+        action="store_true",
+        help="只打印窗口内概览单行 JSON（sessions/skill_prompts/tok_in/tok_out），供面板取数",
+    )
     return ap.parse_args()
 
 
@@ -464,7 +467,7 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     add("")
     add("## §0 数据来源与覆盖")
     add("")
-    add("- 台账：`~/.claude/observation/events.log`（含轮转 .1）；窗口内 **%d 个会话**。" % n_sessions)
+    add("- 台账：`.claude/logs/observation/events.log`（含轮转 .1）；窗口内 **%d 个会话**。" % n_sessions)
     if coverage["hosts"]:
         add("- 主机：%s（多主机数据混聚时各仓状态以本机为准）" % "、".join(sorted(coverage["hosts"])))
     add(
@@ -1199,7 +1202,9 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
         add("")
     add("模式候选（obs-distill Stop 统计提炼器，节流 1h/次；只产候选不自动落盘，确认走既有升维判据）：")
     add("")
-    distill_files = sorted(glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "observation", "distill-*.md")))
+    ledger = getattr(args, "ledger", None) or os.path.join(os.getcwd(), ".claude", "logs", "observation")
+    ledger_dir = ledger if os.path.isdir(ledger) else (os.path.dirname(ledger) or ".")
+    distill_files = sorted(glob.glob(os.path.join(ledger_dir, "distill-*.md")))
     if distill_files:
         try:
             with open(distill_files[-1], errors="replace") as f:
@@ -1270,8 +1275,7 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     )
     add(
         "- 注入预算（1.68.0+）：每段清单行数上限 `--budget`（默认 30，0 = 全量），"
-        "超限条目压一行保留线索（名称逗号连排或条数提示）——防报告长清单撑爆消费方上下文；"
-        "独立 CLI（nexusops-obs）跟进该参数前，显式指定时回退本脚本。"
+        "超限条目压一行保留线索（名称逗号连排或条数提示）——防报告长清单撑爆消费方上下文。"
     )
     add(
         "- outcome 信号（§4B，1.70.0+）：任务收尾自报 success/failure（obs-capture.py outcome 子命令，"
@@ -1290,25 +1294,8 @@ def fmt_markdown(sessions, domains, args, window_desc, coverage, tasks):
     return "\n".join(lines)
 
 
-def _forward_cli():
-    """装了独立观测 CLI（nexusops-obs 在 PATH 且 SQLite 台账已建）则转发报告，否则回退本脚本。
-
-    转发目标 `nexusops-obs report` + 同名参数（--since/--until/--min-sample/--out），
-    输出契约一致（markdown 到 stdout / --out 落盘）；--ledger 是本插件特有参数（CLI 无），
-    显式指定时走本脚本读文本台账；--project（epic V0 非目标）与 --budget（注入预算，
-    CLI 侧未跟进）显式指定时同样回退本脚本。SQLite 台账未建（未跑 nexusops-obs import）也回退。
-    """
-    exe = shutil.which("nexusops-obs")
-    if not exe or "--ledger" in sys.argv or "--project" in sys.argv or "--budget" in sys.argv:
-        return
-    if not os.path.exists(os.path.join(os.path.expanduser("~"), ".claude", "observation", "observation.db")):
-        return
-    os.execv(exe, [exe, "report"] + sys.argv[1:])
-
-
 def main():
-    """命令行入口：读台账 → 建会话 → 生成 markdown（stdout 或 --out 落盘）。"""
-    _forward_cli()
+    """命令行入口：读台账 → 建会话 → 生成 markdown（stdout 或 --out 落盘）；--summary-json 只出单行概览 JSON。"""
     args = parse_args()
     until = datetime.datetime.combine(
         datetime.date.fromisoformat(args.until) if args.until else datetime.date.today(), datetime.time.max
@@ -1320,6 +1307,25 @@ def main():
     events = load_events(ledger_paths(args.ledger))
     if args.project:
         events = [e for e in events if e[3].startswith(args.project)]
+    if args.summary_json:
+        sessions, _tasks = build_sessions(events, since, until)
+        tok_in = tok_out = 0
+        for s in sessions.values():
+            for t in s.turns:
+                tok_in += t["in"]
+                tok_out += t["out"]
+        skill_prompts = sum(1 for e in events if e[1] == "skill-prompt" and since <= e[0] <= until)
+        print(
+            json.dumps(
+                {
+                    "sessions": len(sessions),
+                    "skill_prompts": skill_prompts,
+                    "tok_in": tok_in,
+                    "tok_out": tok_out,
+                }
+            )
+        )
+        return
     sessions, tasks = build_sessions(events, since, until)
     domains = load_domains()
 

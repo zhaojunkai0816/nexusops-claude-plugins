@@ -132,6 +132,5 @@ paths:
 ## 七、提交规范
 
 - 遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits。
-- 原生 AI 署名放行，只禁编造人类身份。
 - 子仓库操作 `git -C <repo>`。
 - 提交前确认本批已过 Gate3 受影响单测 + 注释门。

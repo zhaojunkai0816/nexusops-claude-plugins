@@ -3,7 +3,7 @@
 
 为什么存在：学习事件提取若依赖模型会话内自觉执行（SOP 钩子），触发率不稳定——
 本脚本把「重复模式检测」下沉到 hook 确定性层：Stop 时扫近 24h 聚合台账，检测三类
-统计模式，产出候选清单落 ~/.claude/observation/distill-<YYYY-MM-DD>.md，供
+统计模式，产出候选清单落 .claude/logs/observation/distill-<YYYY-MM-DD>.md（当前项目），供
 obs-report.py §5E 呈现——**只产候选不落记忆/规则**，确认与升维走既有判据
 （重复操作 ≥3 次固化、用户确认）。
 
@@ -29,7 +29,7 @@ import subprocess
 import sys
 import time
 
-OBS_DIR = os.path.join(os.path.expanduser("~"), ".claude", "observation")
+OBS_DIR = os.path.join(os.getcwd(), ".claude", "logs", "observation")
 THROTTLE_SEC = 3600
 WINDOW_H = 24
 

@@ -20,7 +20,7 @@
 ## AI 署名禁令
 
 - 旧口径：禁一切 AI 署名 trailer，commit-msg 硬门剥注入并拦残留（`signature-ai-trailer` / `signature-identity` / `signature-generated`）。
-- 现行口径：工具自署的原生 AI 署名放行，只保留 `signature-unknown-identity`（WARN，防编造人类身份）；`rules.provenance.enabled: true` 时注入 `Provenance-Session`。
+- 现行口径：AI 署名与会话 id 自动注入，不剥除（`check-ai-signature.sh`）。
 - 检测点：`AGENTS.md` / `.claude/rules/` / `.claude/pitfalls/` / `docs/` 的署名条目；`scripts/check-ai-signature.sh` 与 commit-msg hook 是否仍是旧版剥离逻辑。
 - 处置：文案改现行口径；旧脚本重拷 `ainmm:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`；hook 改接薄入口；删除 `project.yaml` 里退役规则 ID 的豁免。
 - 本仓机检签名：
@@ -54,7 +54,7 @@
 ## 项目级观测脚手架
 
 - 旧口径：项目 `.claude/observation/scripts/obs-capture.sh` 自采集，settings hooks 旧扁平格式。
-- 现行口径：插件级 hook 采集到全局台账 `~/.claude/observation/events.log`，项目侧零产物。
+- 现行口径：插件级 hook 采集到项目台账 `.claude/logs/observation/events.log`（整根 gitignore，不进 git）。
 - 检测点：`.claude/settings.json` hooks 条目、`.claude/observation/` 目录。
 - 处置：移除旧 hooks 条目，修嵌套格式；旧目录只提示归档，不自动删。
 

@@ -16,7 +16,7 @@
 | Claude Code | CLI **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+） | mod 形态：ainmm 观测/资源仪表、code-review-graph 图谱守护、autotest 覆盖率驾驶舱；旧版忽略 `modules` 静默降级 |
 | ZCode | 支持插件市场 / hooks / `.mcp.json`（hooks 需 `~/.zcode/cli/config.json` 开 `hooks.enabled`） | 跨工具使用插件；mod 形态仅 Claude Code |
 | git | 任意现代版本 | 所有插件；CRG post-commit hook |
-| git hooks 挂载（本仓开发专属） | clone 后一次 `bash scripts/setup.sh`（含 `npm install` + `git config core.hooksPath .githooks` + 环境体检） | 本仓提交硬门：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；commit-msg 署名校验（原生 AI 署名放行，只提醒编造身份）+ Provenance-Session 溯源注入，post-commit 追加溯源台账；**校验的 CLI 缺失直接拦提交并给安装指引（必须装，不降级放行）** |
+| git hooks 挂载（本仓开发专属） | clone 后一次 `bash scripts/setup.sh`（含 `npm install` + `git config core.hooksPath .githooks` + 环境体检） | 本仓提交硬门：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；commit-msg 署名与会话 id 注入（`check-ai-signature.sh`），post-commit 追加溯源台账；**校验的 CLI 缺失直接拦提交并给安装指引（必须装，不降级放行）** |
 | curl | 任意现代版本 | HTTP 接口、健康检查、下载 |
 | python3 / python / py + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本；Windows 无 `python3` 常名，脚本按 `python3 → python → py` 择一 |
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
@@ -36,7 +36,7 @@
 | `~/.nexusops/logs` | 可清理运行日志（`metrics-install.log` 等） | `NEXUSOPS_LOG_DIR` / `NEXUSOPS_HOME` |
 
 - 安装：`nexusops-rules metrics install`；清理：`nexusops-rules logs clean`（默认保留 30 天，`--dry-run` 演练）。
-- **不搬**：系统级依赖（git / node / uv / docker 等）由系统包管理器管理；插件 vendored CLI（autotest-loop-cli fat jar）随插件分发；ainmm 观测台账是数据台账不是可清理日志，仍在 `~/.claude/observation`（迁移由观测 CLI 仓单独裁定）；上游工具自有目录（如 CRG daemon `~/.code-review-graph/`）按其约定。
+- **不搬**：系统级依赖（git / node / uv / docker 等）由系统包管理器管理；插件 vendored CLI（autotest-loop-cli fat jar）随插件分发；ainmm 观测台账是数据台账不是可清理日志，落各项目自身 `.claude/logs/observation/`（整根 gitignore）；上游工具自有目录（如 CRG daemon `~/.code-review-graph/`）按其约定。
 - uv 管理的工具建议统一目录：`UV_TOOL_DIR=~/.nexusops/tools/uv`、`UV_TOOL_BIN_DIR=~/.nexusops/bin`（bin 需在 PATH）；第三方插件自带 CLI（如 playwright-cli）按上游安装方式，不强制搬。
 
 ## 1. CLI 型插件前置检查（核心）

@@ -1,0 +1,9 @@
+# project.example.yaml —— project.local.yaml 的入库模板（复制为 project.local.yaml 后按本机实情填写）
+# 机器私有信息不进仓；文档/脚本/agent 一律引用 KEY，禁止在入库文档里写绝对路径或真实凭据。
+nexusops:
+  env:
+    REPO_<仓库名大写>: ""
+    MYSQL_HOST: ""
+    MYSQL_PORT: "3306"
+    MYSQL_USER: ""
+    MYSQL_PASSWORD: ""

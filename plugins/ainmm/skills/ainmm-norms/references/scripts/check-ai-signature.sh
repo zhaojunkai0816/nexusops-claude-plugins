@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# 提交署名校验 + 溯源会话键注入（commit-msg 钩子薄入口）。
-# 署名政策（插件仓 ADR-20261121）：工具自署的原生 AI 署名放行（溯源显示层）；
-# signature-unknown-identity（WARN）只提醒疑似编造的人类身份，不阻断。
+# 提交署名 + 会话 id 注入（commit-msg 钩子薄入口）。
+# 署名（插件仓 ADR-20261121）：AI 署名随宿主注入（Co-Authored-By），本钩子注入会话 id
+# Provenance-Session（provenance append）；signature-unknown-identity（WARN）对未知
+# Co-Authored-By 身份提醒确认，不阻断。
 # 溯源：项目 project.yaml 的 rules.provenance.enabled: true 时，追加一行
 # Provenance-Session（旧版 CLI 无此命令时静默跳过）；溯源失败静默不阻塞提交。
 # 规则实现（身份清单唯一维护点）在 nexusops-rules CLI。

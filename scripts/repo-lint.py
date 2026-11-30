@@ -34,7 +34,7 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           ainmm:ainmm-norms 的 references/context-layering.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 ainmm:ainmm-norms 的
                           references/retired-contracts.md 改现行口径；ADR / CHANGELOG 等历史载体豁免
-  repo-plugin-script-sync knowledge 插件共享脚本复制件 ↔ ainmm canonical 逐字一致
+  repo-plugin-script-sync ainmm 插件共享脚本复制件 ↔ knowledge canonical 逐字一致
                           （job-ledger.py / doc-freshness.py；防改一处漏另一处）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
@@ -418,10 +418,10 @@ PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 HOOK_LOG_REL = os.path.join("hooks", "lib", "hook-log.mjs")
 HOOK_LOG_CANONICAL = "guardian"
 
-# repo-plugin-script-sync 共享脚本：canonical 在 ainmm，复制件逐字一致
+# repo-plugin-script-sync 共享脚本：canonical 在 knowledge（知识库域），ainmm 复制件逐字一致
 PLUGIN_SCRIPT_SYNC = [
-    ("knowledge", os.path.join("scripts", "job-ledger.py"), "ainmm"),
-    ("knowledge", os.path.join("scripts", "doc-freshness.py"), "ainmm"),
+    ("ainmm", os.path.join("scripts", "job-ledger.py"), "knowledge"),
+    ("ainmm", os.path.join("scripts", "doc-freshness.py"), "knowledge"),
 ]
 
 

@@ -2,8 +2,6 @@
 
 项目知识库的**建设、整理与保鲜**：把 `docs/` 收敛到规范结构，写进去的内容可被下一个会话直接消费，过时内容有确定性信号可查。跨项目通用，不绑定技术栈。
 
-规则背后的机制与因果解释（为什么这样规定）收在 [RATIONALE.md](RATIONALE.md)，纯给人看，模型执行不加载。
-
 ## 解决什么问题
 
 知识库常见三类病：目录自造成套、文档写成了代码现状的镜像、存量越堆越旧没人敢删。本插件把结构、内容、审计、技术债、检索拆成各自独立的方法论 skill，入口 `/knowledge:organize` 负责编排一次全库整理。
@@ -57,7 +55,7 @@
 | `scripts/doc-freshness.py` | 无协议文档与 memory 的对象轴新鲜度（与 ainmm 的 `update` 共用同一份实现） |
 | `scripts/job-ledger.py` | 长作业可续跑账本（与 ainmm 的 `eval` 共用同一份实现） |
 
-`doc-freshness.py` 与 `job-ledger.py` 是逐字同步件，canonical 在 ainmm 插件，`repo-plugin-script-sync` 机检。
+`doc-freshness.py` 与 `job-ledger.py` 是逐字同步件，canonical 在 knowledge 插件（知识库域归属），ainmm 插件逐字复制共用，`repo-plugin-script-sync` 机检。
 
 ## 依赖
 
