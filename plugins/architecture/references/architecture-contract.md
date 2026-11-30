@@ -49,7 +49,7 @@
 - 说明文档（`.md`）里的结构性断言标注 `file:line`（相对项目根）。
 - 链路/时序类说明文档配 mermaid 图源。
 - 推断与未知显式标注（`assumed`/`inferred`/`unknown`），不混进已确认叙述。
-- 带保鲜协议字段（`source_files`/`anchor_commit`）的知识文档按 `knowledge:knowledge-writing` 文头元数据节挂 frontmatter。
+- 带保鲜协议字段（`source_files`/`anchor_commit`）的知识文档按 `ainmm:ainmm-knowledge` 文头元数据节挂 frontmatter。
 
 ## 证据与置信度
 

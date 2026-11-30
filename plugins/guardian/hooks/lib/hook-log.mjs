@@ -18,6 +18,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 
 const ROTATE_BYTES = 5 * 1024 * 1024
 // 跨进程短锁：临界区只做一次读-改-写（毫秒级），持有超过 1s 视为进程异常退出遗留。
@@ -56,6 +57,32 @@ export function rootDirOf(payload) {
   )
 }
 
+const _rootCache = new Map()
+
+/**
+ * 项目根：沿 dir 上溯到 git 仓库根，避免子目录 cwd 把 `.claude/logs` 散落到子目录；非 git 仓库 / git 缺失回退 dir。
+ * 结果按 dir 记忆（单进程内多次调用只探一次 git）。
+ * @param {string} dir - 候选根目录。
+ * @returns {string} 项目根绝对路径。
+ */
+function projectRoot(dir) {
+  if (!dir) return process.cwd()
+  if (_rootCache.has(dir)) return _rootCache.get(dir)
+  let root = dir
+  try {
+    const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      timeout: 2000,
+    })
+    const top = String(r.stdout || '').trim()
+    if (r.status === 0 && top) root = top
+  } catch {
+    // 非 git 仓库 / git 缺失：保持 dir
+  }
+  _rootCache.set(dir, root)
+  return root
+}
+
 /**
  * 日志根：GUARDIAN_LOG_DIR 覆盖（测试 hermetic / 用户重定向）> 项目根 .claude/logs/hook。
  * @param {string} rootDir - hook 执行根目录（rootDirOf() 结果）。
@@ -63,7 +90,7 @@ export function rootDirOf(payload) {
  */
 export function resolveLogDir(rootDir) {
   const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
-  return override || join(rootDir, '.claude', 'logs', 'hook')
+  return override || join(projectRoot(rootDir), '.claude', 'logs', 'hook')
 }
 
 function logEnabled() {

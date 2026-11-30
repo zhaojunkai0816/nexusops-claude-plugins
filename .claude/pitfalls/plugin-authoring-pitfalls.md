@@ -52,7 +52,7 @@ skill（含 references）**禁止**反向引用「谁在用它」——不写「
 - **正例**：SKILL.md description 只写自己是什么、何时触发；不写“谁在用它”，也不写归属路由（反模式八）；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
 - **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
 - **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 ainmm 命令与 ainmm-versioning 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
-- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `knowledge:knowledge-layout` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `ainmm:ainmm-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
 
 ### 引用优先自家收录版 + 命名空间全称（硬规范）
 
@@ -749,13 +749,13 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 | 入口 | 管什么 | 不管什么 |
 | --- | --- | --- |
-| `/knowledge:organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
+| `/ainmm:organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
 | `/ainmm:update` | 增量漂移、索引、链接…… | 内容深度重写 |
 | `/ainmm:update` | 老项目一次性结构收敛…… | 单篇内容深度 |
-| `/knowledge:curate` | 该不该留、该归谁…… | 新增/改写内容 |
+| `/ainmm:curate` | 该不该留、该归谁…… | 新增/改写内容 |
 ```
 
-（同一张矩阵在 knowledge / clean / reorg 三个 command 正文各写一遍；无任何机检保证一致。）
+（同一张矩阵在 organize / curate / update 三个 command 正文各写一遍；无任何机检保证一致。）
 
 ### 为什么错
 
@@ -769,7 +769,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 ```markdown
 ## 不做（转交）
 
-- 生命周期去留（该不该留、该归谁）→ `/knowledge:curate`
+- 生命周期去留（该不该留、该归谁）→ `/ainmm:curate`
 - 纯机械增量漂移（索引/链接）→ `/ainmm:update`
 ```
 
@@ -799,7 +799,7 @@ skills/<skill>/references/
     # 反向填实 / 回源 / 保鲜 / 技术债台账 / 配置计划 / 检索协议 / 深度契约
 ```
 
-（写文档的人被迫加载技术债偿还流程；查知识的人被迫加载 SOP 写法；`/knowledge:organize` 只为读深度契约也要读全篇。）
+（写文档的人被迫加载技术债偿还流程；查知识的人被迫加载 SOP 写法；`/ainmm:organize` 只为读深度契约也要读全篇。）
 
 ### 为什么错
 
@@ -812,10 +812,10 @@ skills/<skill>/references/
 按**消费者**拆，不按章节拆：
 
 ```text
-skills/knowledge-writing/SKILL.md    # 写作主干：分流 / 沉淀 / 写法 / 组织 / 知识地图 / 回源
-skills/knowledge-debt/SKILL.md       # 技术债：只有管债务的人读
-skills/knowledge-audit/SKILL.md      # 保鲜 + 深度契约 + 审计：/knowledge:organize 读
-skills/knowledge-retrieval/SKILL.md  # 检索协议：消费侧 agent 读
+skills/ainmm-knowledge/references/content.md    # 写作主干：分流 / 沉淀 / 写法 / 组织 / 知识地图 / 回源
+skills/ainmm-knowledge/references/debt.md       # 技术债：只有管债务的人读
+skills/ainmm-knowledge/references/audit.md      # 保鲜 + 深度契约 + 审计：/ainmm:organize 读
+skills/ainmm-knowledge/references/retrieval.md  # 检索协议：消费侧 agent 读
 ```
 
 - 每个 SKILL.md 开头写清边界与兄弟 skill，核心方法论留在本文件。

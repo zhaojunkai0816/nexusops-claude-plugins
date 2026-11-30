@@ -15,7 +15,9 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（本地记忆索引，gitignore）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单：工具链/CLI/依赖服务/一键体检）——让 AI 认识项目。
 2. **协作机制 rules + 陷阱三层**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`（红线精选+索引，自动加载）——让 AI 行为可预测、产出可验证、契约清晰；完整陷阱清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻上下文）。
 
-`/project:new` **探索代码库提取填实**这些（不是留空占位符），由 `/project:new` 加载 `ainmm:ainmm-init` 执行；`update` 演进后增量同步漂移、结构散乱时做结构重组；`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-observation` / `ainmm-init` 五个 skill 给评估/提升/规范/Self-Improving 学习闭环/观测/上下文初始化方法论。文档生命周期治理（保留/归位/蒸馏/删除/归档）归 `/knowledge:curate`。
+`/project:new` **探索代码库提取填实**这些（不是留空占位符），由 `/project:new` 加载 `ainmm:ainmm-init` 执行；`update` 演进后增量同步漂移、结构散乱时做结构重组；`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-observation` / `ainmm-init` 五个 skill 给评估/提升/规范/Self-Improving 学习闭环/观测/上下文初始化方法论。
+
+知识库建设与整理由 `/ainmm:organize`（整理到规范态）/ `/ainmm:audit`（体检）/ `/ainmm:curate`（生命周期治理）三入口 + 单一方法论 skill `ainmm:ainmm-knowledge`（references 分五份）承担。
 
 ## 组件清单
 
@@ -23,11 +25,15 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | --- | --- | --- |
 | 入口 command（手动触发） | `/ainmm:update` | 上下文增量同步 + 结构重组：memory / rules / docs / AGENTS.md / 观测台账 / 插件 reference 的漂移对账，含跨载体重复去重；老项目结构散乱时走结构重组模式（扫全貌 → 动作表 → 确认后收敛）；点名一类即聚焦，说「只看报告」不写盘。 |
 | 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
+| 入口 command（手动触发） | `/ainmm:organize` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
+| 入口 command（手动触发） | `/ainmm:audit` | 知识库只诊断体检：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；供 `/ainmm:organize` 按表修复。 |
+| 入口 command（手动触发） | `/ainmm:curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认。 |
 | skill | `ainmm:ainmm-init` | AI 上下文初始化方法论（hidden，由 `/project:new` 主会话直接加载执行）：TodoWrite 跟踪进度，扫现状 → AskUserQuestion 收齐可选模块 / 覆盖策略 / 插件子集 → 按决策生成 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules 与可选模块（步骤 1-12：扫描 → 装配决策 → 私有信息收口 → PREREQUISITES → AGENTS.md → docs → 机制 rules → 门禁 → 观测清理 → CRG → 验证输出）。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、上下文分层与载体卫生；`/project:new` 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
 | skill | `ainmm:ainmm-observation` | 自进化观测：对项目台账出维护视角报告（消费总览/死 skill/漏触发/过度触发），驱动 description 调优。 |
+| skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计 / 技术债 / 检索五份，按任务读）：结构与落点、内容写法、保鲜审计、技术债台账、检索协议。 |
 | hook | 观测采集·快照层 | 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写项目台账。 |
 | hook | 全记录明细库 | 项目台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
 | hook | 模式提炼器 | Stop 时统计失败/重复操作/工具异常候选，只产候选不改规则。 |
@@ -37,6 +43,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 指令加载遥测 | InstructionsLoaded 记录规则加载详情。 |
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
+| hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `nexusops-rules docs index` 幂等刷新 README 索引段（失败静默，CLI 缺失跳过）。 |
 | mod | 观测采集·进程内补采层 | skill 展开/agent 启动/token/任务台账；`/ainmm-report` 面板。 |
 | mod | 会话要点引擎 F0 | 逐轮采集改动/测试/里程碑/用户拍板要点。 |
 | mod | 会话资源仪表 F1 | 水位常亮、将满预警、任务预算线与水位详情面板。 |
@@ -44,11 +51,11 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 > 观测与 context-lifeguard 的采集细节、开关与版本基线见 [references/observability.md](references/observability.md)。
 
-**两个入口分工**：
+**入口分工**：
 
 - `update` 增量同步（已初始化项目演进后漂移）；老项目结构散乱走同一命令的**结构重组模式**（细节见 `references/reorg-mode.md`）。
 - `eval` harness 效果评估（update 姊妹：管挂载有没有用，两臂 Δ + 代理信号，建议 update 后跑）。
-- 均为 command（仅 `/` 手动触发，Claude 不自动调）。冷启动初始化归 `/project:new`，知识库整理/治理入口 `/knowledge:organize` / `/knowledge:curate` 与补测入口 `/autotest:gaps` 分别在 knowledge / autotest 插件，本插件只在上下文演进命令里引用它们的 skill。
+- 均为 command（仅 `/` 手动触发，Claude 不自动调）。冷启动初始化归 `/project:new`；知识库整理/治理（`/ainmm:organize` / `/ainmm:audit` / `/ainmm:curate`）在本插件；补测入口 `/autotest:gaps` 在 autotest 插件。
 - `update` ↔ `eval` 是保鲜对账 → 效果体检（update 免费高频直接回写，eval 昂贵低频只提议不落盘，不合并）。
 
 ## 上手：任务台账与 token 视图（1.11.0+）
@@ -119,7 +126,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 ## 知识库与观测参考
 
-知识库方法论（结构 / 内容写法 / 保鲜审计 / 技术债 / 检索）与 `/knowledge:organize` 入口归 knowledge 插件。本插件在 update / 结构重组里按需引用 `knowledge:knowledge-layout` / `knowledge:knowledge-writing` / `knowledge:knowledge-audit` / `knowledge:knowledge-debt`。
+知识库方法论（结构 / 内容写法 / 保鲜审计 / 技术债 / 检索）与入口 `/ainmm:organize` / `/ainmm:audit` / `/ainmm:curate` 由本插件的 `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` 提供；update / 结构重组按需加载。
 
 版本管理（SemVer / 提交规范 / CHANGELOG / Gate0 版本门禁）属项目工程纪律，归 project 插件；本插件在 update / 结构重组里按需加载 `project:version-management`，不在本插件维护。
 
@@ -131,11 +138,11 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 ## 设计取舍
 
-- **可选模块经用户确认才装，不强装全家桶**：版本规范（versioning rule + Gate0 版本门禁）与知识库结构（需求流 requirements/spec/backlog + AGENTS.md 落点约定补丁；业务知识 domain/flows/services/decisions 等）是**可选模块**；知识库方法论在 knowledge 插件，本插件只负责在 update / 结构重组里按需引用。
+- **可选模块经用户确认才装，不强装全家桶**：版本规范（versioning rule + Gate0 版本门禁）与知识库结构（需求流 requirements/spec/backlog + AGENTS.md 落点约定补丁；业务知识 domain/flows/services/decisions 等）是**可选模块**；知识库方法论在本插件（`ainmm:ainmm-knowledge` skill），update / 结构重组按需引用。
   - `/project:new` 与 `/ainmm:update` 结构重组 **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），按需选组（先例词表四组，组可裁剪、目录命名必须规范），**最终由用户确认**（见 `ainmm:ainmm-init` 步骤 3 装配决策）；确认需要才读对应 skill 的 references 落地，未确认不装。
   - 门禁底稿自带（[skills/ainmm-init/references/verification-gates.md](skills/ainmm-init/references/verification-gates.md)，init seed 项目侧）——门序、判定口径与各栈命令形态速查；项目真实命令由 `/project:new` 填实到项目 `.claude/rules/verification-gates.md`（会话自动加载），项目侧命令一律走 `scripts/` 脚本入口
   - 版本模块（`project:version-management`）为 `disable-model-invocation: true` **禁自动加载**（用户 `/project:version-management` 可显式调）——不因用户随口提版本相关词被 Claude 自动加载进上下文；本插件入口在用户确认后直接 Read 其 references。
-  - knowledge 插件的知识类 skill 已放开模型调用（description 收窄触发面），本插件命令在确认后按域 Skill 加载或直接 Read 其 references。
+  - 知识库 skill（`ainmm:ainmm-knowledge`）已放开模型调用（description 收窄触发面），本插件命令在确认后按域 Skill 加载或直接 Read 其 references。
   - 形态不是一次定死——`/ainmm:update` 做形态漂移对账（项目开始发版/开始跑需求/长出新知识域 → 提示补装，用户确认后落地）。
   - 知识库装配**规范优先**：既有布局迁移进规范结构（不自造顶层目录、不改规范目录名），空确认仅 README 兜底；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
 - **`/project:new` 探索填实，不复制空模板**：机制 rules 由 `/project:new` 扫项目代码库提取真实技术栈/命令/陷阱填实（如检测 Spring Boot 3 → 写 javax→jakarta 陷阱；扫 pom.xml → 填真实 mvn 命令），扫不到才留 `<按项目实际填>` 占位符。不是留空模板让用户自己填。陷阱走三层：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），`.claude/pitfalls/<stack>-pitfalls.md` 放完整清单（按需读）。

@@ -6,6 +6,7 @@
 // 文件不存在、无本项目候选、今日已提醒或任何异常都静默 exit 0（失败静默红线）。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 
 function readPayload() {
   try {
@@ -38,9 +39,24 @@ function belongsToProject(line, cwd) {
   return p === cwd || p.startsWith(`${cwd}/`) || cwd.startsWith(`${p}/`)
 }
 
+function projectRoot(dir) {
+  if (!dir) return process.cwd()
+  try {
+    const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      timeout: 2000,
+    })
+    const top = String(r.stdout || '').trim()
+    if (r.status === 0 && top) return top
+  } catch {
+    // 非 git 仓库 / git 缺失：保持 dir
+  }
+  return dir
+}
+
 function main() {
   const payload = readPayload()
-  const cwd = normPath(payload.cwd) || normPath(process.cwd())
+  const cwd = projectRoot(normPath(payload.cwd) || normPath(process.cwd()))
   const dir = join(cwd, '.claude', 'logs', 'observation')
   const date = today()
   const candidates = join(dir, `distill-${date}.md`)

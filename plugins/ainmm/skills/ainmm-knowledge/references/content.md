@@ -1,10 +1,4 @@
----
-name: knowledge-writing
-description: "知识文档内容方法论：什么该沉淀、怎么写、落哪。当用户要「写知识文档、什么该写 docs、知识放哪、知识地图、SOP 怎么写、文档太浅」时使用。"
-user-invocable: false
----
-
-# knowledge-writing —— 知识文档内容方法论
+# 知识文档内容方法论
 
 跨项目通用。知识只写不可推导的语义、决策与规则，能直接读源的现状不写成文档。
 
@@ -91,7 +85,7 @@ user-invocable: false
 - **多模块形态**：知识库集中根 `docs/`，模块目录按需薄建。
 ```
 
-机检：`/knowledge:organize` 审计的 `long_blocks` / `nested_parens` / `heading_jumps` 指标。CLI 侧 `docs-prose-structure` / `docs-prose-layout`（≥ 7.1.0）。
+机检：`/ainmm:organize` 审计的 `long_blocks` / `nested_parens` / `heading_jumps` 指标。CLI 侧 `docs-prose-structure` / `docs-prose-layout`（≥ 7.1.0）。
 
 ## 3.2 写法细则
 
@@ -121,7 +115,7 @@ user-invocable: false
   - 会话 ID：运行 `nexusops-rules session-id`（CLI ≥ 3.1.0）取真实值，禁照抄存量文头，取不到向用户要。
   - 不建更新日志：log.md / history 不做，git 历史已覆盖演进轨迹。
   - 保鲜协议：`source_files` + `anchor_commit` 声明依赖面与确认锚点，供漂移检测比对。
-  - 漂移检测见 `knowledge:knowledge-audit`。
+  - 漂移检测见 [audit.md](audit.md)。
   - 锚点是兜底不是许可：能直接从源导出的现状不写文档，别用锚点长期养镜像。
   - 过期即删，取代才标废：文档过时默认直接删（git 兜底）。被取代且仍有存活引用时标 `deprecated` 并注明取代者，到期复核后删除。
   - 确认态保护：缺 `confirmed` = AI 初稿未确认。有 `confirmed` 的文档禁直接覆盖，只给 diff 待人批。
@@ -153,7 +147,7 @@ user-invocable: false
 
 ### ADR（decisions/）
 
-- 新建 ADR：cp [adr-template.md](references/adr-template.md) 到 `docs/decisions/` 改名后填空。
+- 新建 ADR：cp [adr-template.md](adr-template.md) 到 `docs/decisions/` 改名后填空。
 - 骨架唯一真相源（文头 + 背景 / 备选 / 结论 / 后果），不凭记忆重打。
 - 文件名 `adr-YYYYMMDD-<slug>.md` 日期制、不编号：删篇不重排、不留空洞（编号制删一篇要全体重编号）。
 - 优先记录：历史决策与「看起来奇怪但动不得」的兼容逻辑，AI 最容易误判为「该重构」的部分。
@@ -287,7 +281,7 @@ docs/<dir>/
 
 ## 8. 配置对方法论的影响
 
-`nexusops.knowledge` 的 schema 见项目根 [`project.example.yaml`](../../../../project.example.yaml)，读取语义见 `/knowledge:organize` 的命令配置节。**方法论只依赖两项**：
+`nexusops.knowledge` 的 schema 见项目根 [`project.example.yaml`](../../../../../project.example.yaml)，读取语义见 `/ainmm:organize` 的命令配置节。**方法论只依赖两项**：
 
 - `notes[]`：写作引导，原样注入子代理 prompt。
 - `documents[]`：目标文档计划，审计覆盖基线与 `generate` 优先级。

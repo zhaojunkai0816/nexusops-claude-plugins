@@ -29,7 +29,25 @@ import subprocess
 import sys
 import time
 
-OBS_DIR = os.path.join(os.getcwd(), ".claude", "logs", "observation")
+
+def _project_root(base):
+    """沿 base 上溯到 git 仓库根（子目录 cwd 不散落台账）；非 git / git 缺失回退 base。"""
+    try:
+        out = subprocess.run(
+            ["git", "-C", base, "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        top = out.stdout.strip()
+        if out.returncode == 0 and top:
+            return top
+    except Exception:
+        pass
+    return base
+
+
+OBS_DIR = os.path.join(_project_root(os.getcwd()), ".claude", "logs", "observation")
 THROTTLE_SEC = 3600
 WINDOW_H = 24
 

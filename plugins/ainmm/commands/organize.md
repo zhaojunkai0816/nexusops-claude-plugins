@@ -4,7 +4,7 @@ argument-hint: "<整理范围或单文档动作，如：全库整理 / 改写 do
 allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---
 
-# /knowledge:organize —— 知识库整理（一条命令到规范态）
+# /ainmm:organize —— 知识库整理（一条命令到规范态）
 
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
 
@@ -29,9 +29,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 - 读配置：`nexusops-rules config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`；schema 见本仓库 [project.example.yaml](../../../project.example.yaml)）。缺失 = 内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑（手动入口不因自动消费开关被静默跳过）。
 - `git status` 检查工作区；不干净时建议先提交/开分支（重构要可回滚）。
-- **方法论可用性**：按域加载本插件 skill，不一次全装。
-  - 结构/迁移/选组 → `knowledge:knowledge-layout`；内容写法/知识地图/SOP → `knowledge:knowledge-writing`；保鲜/深度/审计 → `knowledge:knowledge-audit`；技术债 → `knowledge:knowledge-debt`；检索路径 → `knowledge:knowledge-retrieval`。
-  - 不可用时直接 Read 对应 skill 的 references（`${CLAUDE_PLUGIN_ROOT}/skills/<skill>/references/`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/knowledge/skills/<skill>/SKILL.md`）。
+- **方法论可用性**：知识方法论在单一 skill `ainmm:ainmm-knowledge`（references 分结构 / 内容 / 审计 / 技术债 / 检索五份，按当前阶段读对应 reference）。
+  - 不可用时直接 Read 对应 reference（`${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/ainmm-knowledge/references/*.md`）。
   - 跨插件方法论（`architecture:explore` 等）按路由 Skill 加载。
   - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
 - **CRG 可用性**：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
@@ -49,7 +48,7 @@ nexusops-rules docs drift -f json          # 保鲜
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --format json
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/knowledge/scripts/knowledge-audit.py`。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
+`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/knowledge-audit.py`。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
 
 **覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
 
@@ -66,9 +65,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 | 维度 | 判定 | 证据 |
 | --- | --- | --- |
-| 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + Read `knowledge:knowledge-layout` |
+| 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + Read `ainmm:ainmm-knowledge` |
 | 覆盖 | 模块/服务/表/域/链路/UI/基础设施/运维/SOP 是否有对应文档；covered / thin / missing | CRG + 代码扫描 + `documents[]` 目标计划 |
-| 深度 | 按文档类型深度契约逐项核（权威表见 `knowledge:knowledge-audit` 第 2 节） | 脚本指标 + 语义复核 |
+| 深度 | 按文档类型深度契约逐项核（权威表见 `ainmm:ainmm-knowledge` 第 2 节） | 脚本指标 + 语义复核 |
 | 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段、正文结构（块 >300 字 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + 脚本（`knowledge-audit.py` 的 prose 指标） |
 | 保鲜 | `source_files`/`anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `docs drift` |
 | 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | 脚本 + `docs check` |
@@ -121,7 +120,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 ## 阶段 4 · 分组归位
 
-按 Read `knowledge:knowledge-layout` 的四组对账目标结构：
+按 Read `ainmm:ainmm-knowledge` 的四组对账目标结构：
 
 - 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
 - **存量 `data-model/`**：数据架构设计（ER / 约束 / 索引推导 / 取舍）并入 `architecture/<子系统>/`；字段字典 / DDL 直接读模型代码 / 迁移脚本，不迁移清单；清空后删目录。数据架构新产出同样落 `architecture/`，不重建独立目录。
@@ -135,18 +134,18 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `general-purpose` 子代理并行。**不使用外部编排角色 agent**——architect 的前置是过审需规，反向补知识文档会越界拒绝；方法论由子代理按路由表加载。
 
-- `<methodology-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/knowledge-writing/SKILL.md`
-- `<layout-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/knowledge-layout/SKILL.md`
-- `<audit-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/knowledge-audit/SKILL.md`
-- 不可用时 Glob 定位对应 `**/knowledge/skills/<skill>/SKILL.md`；按域优先 Skill 加载，不可用时 Read 对应文件。
+- `<methodology-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/content.md`
+- `<layout-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/structure.md`
+- `<audit-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/audit.md`
+- 不可用时 Glob 定位对应 `**/ainmm/skills/ainmm-knowledge/references/*.md`；按阶段优先 Skill 加载，不可用时 Read 对应 reference。
 
 子代理 prompt 模板：
 
 ```
 你是知识文档作者（不是评审者）。目标：<path>；文档类型：<type>。
-MANDATORY：先按域 Skill 加载 `knowledge:knowledge-writing`（写法）与
-`knowledge:knowledge-audit`（深度契约）；结构/落点按 `knowledge:knowledge-layout`，
-技术债按 `knowledge:knowledge-debt`（不可用则 Read <methodology-file>/<audit-file>），
+MANDATORY：先按域 Skill 加载 `ainmm:ainmm-knowledge`（写法）与
+`ainmm:ainmm-knowledge`（深度契约）；结构/落点按 `ainmm:ainmm-knowledge`，
+技术债按 `ainmm:ainmm-knowledge`（不可用则 Read <methodology-file>/<audit-file>），
 按「知识文档深度契约」与写法节执行；再按路由 Skill 加载 <route skill>（若可用），
 按其方法论与证据模型执行。
 证据：<代码路径 / CRG 查询 / ADR / 需求>。
@@ -165,13 +164,13 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | 文档域 | 子代理加载的方法论 | 证据来源 |
 | --- | --- | --- |
 | `architecture/**`、`flows/**` | `architecture:explore`（flows 加 `architecture:flow-mapping`；图加 `diagramming:diagram-format-selection`） | 代码、CRG、ADR、需求 |
-| `services/**` | `knowledge:knowledge-writing`（契约语义写法）+ `architecture:explore`（若可用，补服务边界 / 所有权） | Controller/Facade、OpenAPI、代码（只产契约语义，不抄端点/字段清单） |
-| `domain/**` | `knowledge:knowledge-writing` 写法节 + `architecture:explore`（若可用）证据模型 | 枚举/状态机、需求、ADR |
+| `services/**` | `ainmm:ainmm-knowledge`（契约语义写法）+ `architecture:explore`（若可用，补服务边界 / 所有权） | Controller/Facade、OpenAPI、代码（只产契约语义，不抄端点/字段清单） |
+| `domain/**` | `ainmm:ainmm-knowledge` 写法节 + `architecture:explore`（若可用）证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document 模式）；设计系统深查可加 `ui-ux-pro-max:design-system` | 路由/页面/组件、截图 |
 | `debt/**` | `architecture:risk-review` | 代码、度量、评审发现 |
 | `requirements/**`、`spec/**`、`backlog/**` | 不改写内容，只审计格式/过程泄漏；内容归产品链 | — |
-| `decisions/**` | `knowledge:knowledge-writing` ADR 节 + `architecture:explore`（若可用） | git 历史、代码、既有 ADR |
+| `decisions/**` | `ainmm:ainmm-knowledge` ADR 节 + `architecture:explore`（若可用） | git 历史、代码、既有 ADR |
 
 ## 阶段 6 · 复核与迭代
 
@@ -212,7 +211,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 - `generate`：产新知识页草稿（只写不可推导的语义/决策/规则；派生清单不生成）；落点按既有轴。
 - `modify` 局部修订 · `append` 追加节 · `rewrite` 整页重写。
 - 目标 frontmatter 有 `confirmed` → 降级为**修订建议模式**（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
-- 写法对照 `knowledge:knowledge-writing`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
+- 写法对照 `ainmm:ainmm-knowledge`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
 - **外部参考文件**（设计稿/API 文档等，用户提供时）：作输入，引用其结论时标来源，不整篇搬运。
 
 ## 红线

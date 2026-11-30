@@ -320,12 +320,9 @@ export async function refreshStats($: Engine): Promise<void> {
       paneLine = empty
       return
     }
-    const cwd = await $.session.cwd().catch(() => '')
-    const ledger = `${(cwd || '.').replace(/\\/g, '/')}/.claude/logs/observation`
-    const r = await $.process.run(
-      [py, `${$.plugin.root}/scripts/obs-report.py`, '--summary-json', '--ledger', ledger],
-      { timeoutMs: APPEND_TIMEOUT_MS },
-    )
+    const r = await $.process.run([py, `${$.plugin.root}/scripts/obs-report.py`, '--summary-json'], {
+      timeoutMs: APPEND_TIMEOUT_MS,
+    })
     if (r.exitCode !== 0) {
       paneLine = empty
       return

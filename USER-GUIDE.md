@@ -332,8 +332,8 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ```text
 /ainmm:update      # 代码演进后，把文档 / rules / memory 对齐
-/knowledge:curate       # 文档生命周期清理（默认只出方案）
-/knowledge:organize   # 知识库审计 + 整理到规范态
+/ainmm:curate       # 文档生命周期清理（默认只出方案）
+/ainmm:organize   # 知识库审计 + 整理到规范态
 /ainmm:eval        # 评估 AGENTS.md / rules / skill 到底有没有用
 ```
 
@@ -360,8 +360,8 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
 | `/project:new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
 | `/ainmm:update` | 上下文增量同步与结构重组 | 代码/文档漂移；老项目结构散乱 |
-| `/knowledge:curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
-| `/knowledge:organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
+| `/ainmm:curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
+| `/ainmm:organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
 | `/ainmm:eval` | harness 效果评估 | rules / skill 该不该留、有没有用 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |

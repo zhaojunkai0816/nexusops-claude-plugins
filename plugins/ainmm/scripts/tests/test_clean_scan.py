@@ -1,6 +1,6 @@
 """clean-scan.py 的纯函数单测。
 
-运行: python3 -m unittest discover plugins/knowledge/scripts/tests
+运行: python3 -m unittest discover plugins/ainmm/scripts/tests
 """
 
 import importlib.util

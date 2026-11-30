@@ -1,10 +1,4 @@
----
-name: knowledge-debt
-description: "技术债台账方法论。当用户要「技术债台账、debt、技术债编号、偿还闭环、债务复审」时使用。"
-user-invocable: false
----
-
-# knowledge-debt —— 技术债台账
+# 技术债台账
 
 技术债是知识库的一等载体：`docs/debt/` 的 `README.md` 即台账本体，一行一条；单笔详情独立成文。台账只做索引，不复制详情。
 
@@ -104,7 +98,7 @@ user-invocable: false
 
 ## 技术债详情文件模板
 
-登记详情文件 = cp 本 skill 的 [references/debt-template.md](references/debt-template.md) 到 `docs/debt/` 下按命名规则改名，再按占位符填空。骨架唯一真相源，不凭记忆重打（文头字段与四节结构由 `docs check` 消费，重打漂移即拦）。
+登记详情文件 = cp 本 skill 的 [references/debt-template.md](debt-template.md) 到 `docs/debt/` 下按命名规则改名，再按占位符填空。骨架唯一真相源，不凭记忆重打（文头字段与四节结构由 `docs check` 消费，重打漂移即拦）。
 
 ### 命名
 

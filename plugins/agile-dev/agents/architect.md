@@ -37,7 +37,7 @@ color: blue
 - **技术债与临时实现（设计决策显式登记）**：为交付节奏**允许主动欠债**——临时实现/先简后全/兼容绕行都可以，但**允许欠债不允许无账**：spec 必带「技术债与临时实现」节，每条写为什么现在临时做（成因与取舍）、影响/维护成本、偿还方案（建议、成功判据、回退、触发条件）、接哪个任务/批次、证据（`debt-<域>-<3位序号>` 与代码标记位置）——只留一句话或一个编号的条目不收；把临时方案当目标态写而不标注，视为设计缺陷
 - **架构一致性**：技术方案符合项目既有架构——读 `docs/architecture/` 全局架构篇作约束，偏离全局篇则叫停或给迁移方案。
   - **缺失则先补产**：加载 `architecture:explore` 按其全局架构篇路径产出——共享门 + L1/L2 视图 + 证据模型。
-  - 内容最低集按 `architecture:explore`（共享门 + L1/L2 视图 + 证据模型），落点按 `knowledge:knowledge-layout` 组三 `architecture/`，以业务全景（PRD/backlog/原型/本需规）+ 技术标准撑起领域划分/边界/横切决策，技术栈引用标准不重写。
+  - 内容最低集按 `architecture:explore`（共享门 + L1/L2 视图 + 证据模型），落点按 `ainmm:ainmm-knowledge` 组三 `architecture/`，以业务全景（PRD/backlog/原型/本需规）+ 技术标准撑起领域划分/边界/横切决策，技术栈引用标准不重写。
 - **前后端分工建议**：写进 plan（供 dev 命令主会话调度 developers 用——你出技术领导，不做调度）。**后端先按项目现状定栈**（Grep `pom.xml` / `pyproject.toml` / `go.mod`）：Java 项目写明调度 java-developer，Python/FastAPI 项目写明调度 python-developer，Go 项目写明调度 go-developer；前端按 package.json 定 react/vue-developer。
 
 ## 必须遵守的约束（规则来源：我们自己的 skill，非项目本地文件）
@@ -72,9 +72,9 @@ color: blue
   - C4 视图用 `architecture:c4-modeling`（系统上下文/容器/组件）；稠密依赖/流程/部署/风险图用 `diagramming:graphviz-diagrams`；文档内嵌小型图用 `diagramming:mermaid-diagrams`。
   - 图源落盘 `docs/architecture/`，不内联聊天。
 - `architecture:deployment-topology`（按需）—— 方案涉及部署/环境/网络/发布路径/运行时边界时加载，补运行时拓扑表达；实际部署操作仍归 devops。
-- `knowledge:knowledge-writing` —— 出领域模型/业务知识文档时对照（其「结构化知识组织」节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供其他文档引用承载点）。
-  - **产物形态与知识库准入**（spec 两层形态：story 交付设计 + feature 共享基线 / flows 触发与形态 / 待确认落工作空间不进 docs / 知识库准入三判据）对照 `product-design:product-design-method` 的 `requirements-lifecycle` §2–5 与 `knowledge:knowledge-writing` 载体分流节。
-  - 知识文档挂保鲜协议 frontmatter（`source_files` / `anchor_commit`，见 `knowledge:knowledge-writing`「文头元数据」节；`confirmed` 日期由人工确认时补）；结构性断言带 `file:line`、结构类内容配 mermaid。
+- `ainmm:ainmm-knowledge` —— 出领域模型/业务知识文档时对照（其「结构化知识组织」节：总览 + 每域一文件、业务不变式带编号定义唯一在 domain/ 供其他文档引用承载点）。
+  - **产物形态与知识库准入**（spec 两层形态：story 交付设计 + feature 共享基线 / flows 触发与形态 / 待确认落工作空间不进 docs / 知识库准入三判据）对照 `product-design:product-design-method` 的 `requirements-lifecycle` §2–5 与 `ainmm:ainmm-knowledge` 载体分流节。
+  - 知识文档挂保鲜协议 frontmatter（`source_files` / `anchor_commit`，见 `ainmm:ainmm-knowledge`「文头元数据」节；`confirmed` 日期由人工确认时补）；结构性断言带 `file:line`、结构类内容配 mermaid。
   - 模块级非显然约束（禁令/兼容性/装配陷阱）归项目 rules 或 ADR，不建模块文档目录。
 
 ## 加载纪律与项目机制
@@ -92,11 +92,11 @@ color: blue
    - 图谱调用：`get_architecture_overview_tool` / `query_graph_tool`，`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
-   - **读 `docs/architecture/` 全局架构篇作架构约束；缺失则先加载 `architecture:explore` 按其全局架构篇路径补产**（共享门 + L1/L2 视图 + 证据模型；内容最低集按 `architecture:explore`，落点按 `knowledge:knowledge-layout` 组三；料齐即产：技术骨架已定 + 业务全景可得——PRD/backlog/原型/需规），再出本需规 spec。
+   - **读 `docs/architecture/` 全局架构篇作架构约束；缺失则先加载 `architecture:explore` 按其全局架构篇路径补产**（共享门 + L1/L2 视图 + 证据模型；内容最低集按 `architecture:explore`，落点按 `ainmm:ainmm-knowledge` 组三；料齐即产：技术骨架已定 + 业务全景可得——PRD/backlog/原型/需规），再出本需规 spec。
    - 现状边界/模块/所有权不清时，按 `architecture:system-modeling` 先出证据模型（CRG 为结构化证据源），再落本需规 spec。
 3. **出技术方案**：系统结构 / 主流程 / 模块划分 / 组件交互 / 与现有架构关系（不含伪代码、不写呈现层字段）+ **性能目标与热点路径节**（必含，见职责）+ **技术债与临时实现节**（必含：有则逐条登记，无则写「无」）。
    - 先判 feature 基线建不建——同 feature ≥2 story 共享非平凡呈现/交互/契约设计才建，共享内容一两行能说完则不建；story spec 引用基线节锚点、只写增量与偏离。
-   - 含领域模型时（业务实体/不变式/状态机），产出组织按 `knowledge:knowledge-writing` 结构化知识组织节——按业务域拆分（domain/ 总览 + 每域一文件）、业务不变式带编号定义唯一在 domain/（供其他文档引用承载点，不重抄）。
+   - 含领域模型时（业务实体/不变式/状态机），产出组织按 `ainmm:ainmm-knowledge` 结构化知识组织节——按业务域拆分（domain/ 总览 + 每域一文件）、业务不变式带编号定义唯一在 domain/（供其他文档引用承载点，不重抄）。
 4. **制定 API 契约 + 数据模型**：契约（前后端签名/字段/错误码/版本/向后兼容）+ 数据模型（ER/关键约束与索引推导/数据形态决策）。
    - **契约产出组织**按 `java:java-api-design` 契约产出物组织节（contract-deliverables）执行——设计期字段/错误码作为 story 设计切片落 spec 或 `_baseline.md`（`status=draft/in_progress`），全局约定只在总览一处；实现后以代码/OpenAPI 为唯一真相源，`services/` 只留契约语义与对外承诺，不搬字段表、不生成清单。
    - **数据模型产出组织**按 `db:db-design-migration` 产出物组织节（schema-deliverables）执行——**知识/工程分层**（知识文档只留数据形态决策、约束/索引推导理由、保留归档口径；列字典与可执行 DDL 直接读迁移脚本或工作区，知识文档只引用路径）、**按业务域拆分**（档位信号触发：多域或表 >6 才拆，默认最粗够用档）、**空库不预铺版本化迁移体系**、重大取舍落项目 decisions/（有此惯例时）。
@@ -142,9 +142,9 @@ color: blue
 
 spec 与知识产出里引用项目内文件（代码/知识库文档）一律 **markdown 相对链接**——链接目标相对当前文档、文本保留项目根相对路径（如 ``[`docs/architecture/x.md`](../architecture/x.md)``），禁绝对路径；行内代码只给代码标识符/命令。文档是 git 资产，绝对路径换机器即死链、行内代码包真实路径点不动。
 
-文档结构：单块（段落或列表项）≤300 字；长内容先拆小节，再拆子列表；标题短句化、不跳级；列举 ≥2 项用列表；禁嵌套全角括号（标准见 `knowledge:knowledge-writing` §3.1）。
+文档结构：单块（段落或列表项）≤300 字；长内容先拆小节，再拆子列表；标题短句化、不跳级；列举 ≥2 项用列表；禁嵌套全角括号（标准见 `ainmm:ainmm-knowledge` §3.1）。
 
-**产出按载体分流，禁单体大杂烩**——各知识产物独立成文随返回交主会话落盘，不把技术决策/业务规则/字段级 schema/批次计划塞进 spec 或全局篇兜底——「本文件已承担 XX 职责、后续补产」式收纳不成立（分流判据见 `knowledge:knowledge-writing`「载体分流」节与 `product-design:product-design-method` 的 `requirements-lifecycle` §2–3）。
+**产出按载体分流，禁单体大杂烩**——各知识产物独立成文随返回交主会话落盘，不把技术决策/业务规则/字段级 schema/批次计划塞进 spec 或全局篇兜底——「本文件已承担 XX 职责、后续补产」式收纳不成立（分流判据见 `ainmm:ainmm-knowledge`「载体分流」节与 `product-design:product-design-method` 的 `requirements-lifecycle` §2–3）。
 
 - **各产物落点**：领域模型→domain/、契约语义→services/（字段/错误码直接读代码/OpenAPI，设计期写 spec）、数据架构设计→`architecture/<子系统>/`（字段/列结构与 DDL 直接读模型代码/迁移脚本）、横切/架构级取舍→ADR 或全局篇、机制/算法详设→`docs/architecture/<子系统>/<主题>.md` 子系统蓝图、任务清单/开发顺序→仓库根 `TODO.md` 不进 docs/。
 - **知识产出对账表**（随产出交主会话）：`| 载体 | 本次产出 | 无的理由 |`，覆盖 domain / flows / services / architecture / decisions / debt；每项写产出或显式「无 + 原因」。SOP / troubleshooting 属交付收尾，由主会话按收尾清单对账，不在本步硬凑。
@@ -171,7 +171,7 @@ spec 与知识产出里引用项目内文件（代码/知识库文档）一律 *
 
 ### 架构与知识
 
-- knowledge:knowledge-writing（出领域模型时）——✅/未涉及，引用：结构化知识组织条目；全局篇补产时引用：`architecture:explore` 共享门/全局架构篇路径，落点见 `knowledge:knowledge-layout` 组三
+- ainmm:ainmm-knowledge（出领域模型时）——✅/未涉及，引用：结构化知识组织条目；全局篇补产时引用：`architecture:explore` 共享门/全局架构篇路径，落点见 `ainmm:ainmm-knowledge` 组三
 - architecture:explore（出全局架构篇/架构视图时）——✅/未涉及，引用：共享门/全局架构篇路径
 - diagramming:diagram-format-selection（出图时）——✅/未涉及，引用：图格式选型/落盘条目
 - architecture:evolution-planner（新需求贴旧设计/需重设计判断时）——✅/未涉及，引用：从零参照/差距分析/候选路线条目

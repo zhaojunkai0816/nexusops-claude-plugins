@@ -110,18 +110,16 @@ nexusops:
         # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
         plugins/ui/skills/a11y/references/wcag-aa-checklist.md:
           - WCAG 2.2 已废弃
-        plugins/knowledge/skills/knowledge-writing/SKILL.md:
+        plugins/ainmm/skills/ainmm-knowledge/references/content.md:
           - deprecated
-        plugins/knowledge/skills/knowledge-audit/SKILL.md:
+        plugins/ainmm/skills/ainmm-knowledge/references/audit.md:
           - deprecated
-        plugins/knowledge/skills/knowledge-debt/SKILL.md:
+        plugins/ainmm/skills/ainmm-knowledge/references/debt.md:
           - deprecated
-        plugins/knowledge/skills/knowledge-retrieval/SKILL.md:
+        plugins/ainmm/skills/ainmm-knowledge/references/retrieval.md:
           - deprecated
-        plugins/knowledge/skills/knowledge-layout/SKILL.md:
+        plugins/ainmm/skills/ainmm-knowledge/references/structure.md:
           - deprecated
-        plugins/knowledge/skills/knowledge-agile-docs/SKILL.md:
-          - 已退役
         plugins/ainmm/skills/ainmm-norms/references/general.md:
           - 已弃用
         plugins/autotest/skills/autotest-loop/references/project-dir.md:

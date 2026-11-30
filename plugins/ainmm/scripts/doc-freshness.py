@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# 同步件：canonical 在 plugins/knowledge/scripts/doc-freshness.py，ainmm 插件逐字复制（repo-plugin-script-sync 机检）。
 """doc-freshness —— 知识条目 git 轴新鲜度（对象轴，possibly_stale）。
 
 为什么存在：知识保鲜有两根轴——「知识多大了」（自身年龄轴）与「知识描述的对象变没变」

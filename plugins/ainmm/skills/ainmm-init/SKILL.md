@@ -224,7 +224,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 | --- | --- |
 | 概览 / 技术栈 / 业务领域 | 步骤 2 证据填实 |
 | 目录结构 | 按步骤 3 Q1 确认的知识目录拼接。
-  - 含需求流 → `knowledge:knowledge-layout` 组二「AGENTS.md 目录段片段」。
+  - 含需求流 → `ainmm:ainmm-knowledge` 组二「AGENTS.md 目录段片段」。
   - 其余 → 其结构装配内容对应片段。
   - 空确认 → 「子目录按主题出现时再建」。
   - 外部 wiki 只写入口指针。
@@ -254,7 +254,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 7. 生成 `docs/` 骨架
 
-按步骤 3 Q1 确认结果执行；创建动作见 `knowledge:knowledge-layout`「创建动作」段，已有规范目录跳过不覆盖：
+按步骤 3 Q1 确认结果执行；创建动作见 `ainmm:ainmm-knowledge`「创建动作」段，已有规范目录跳过不覆盖：
 
 - 建 `docs/`（已有跳过）+ `docs/README.md` 根索引：只列目录、链到各目录 README。
   - 建议 `project.yaml` 配 `nexusops.knowledge.index.root_mode: directories`（旧 `ainmm` 分节兼容）。
@@ -266,7 +266,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 - 多模块形态建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块不建（用户确认薄建个别模块除外）。
 - 需求流目录：落点约定 = 步骤 6 AGENTS.md「目录结构」段补丁（真相源唯一），未确认不落补丁。
 - 业务知识目录：根 README 增设「知识地图（按需查阅路径）」段。
-- 业务规则 / 决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `knowledge:knowledge-writing`「存量系统：不反向生成文档」节）。
+- 业务规则 / 决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `ainmm:ainmm-knowledge`「存量系统：不反向生成文档」节）。
 - 既有布局偏差项列迁移清单交 `/ainmm:update` 结构重组模式，本 skill 只建规范结构。
   - 不另产 `.claude/rules/docs-convention.md` 薄索引（存量由 update 提议迁移合并后删除）。
 - 空确认：不建任何子目录，仅 `docs/README.md` 索引占位。
@@ -444,9 +444,9 @@ agent 自理，不拿「请自己跑命令」打发用户：
 | --- | --- |
 | AGENTS / docs / MEMORY / project.local.yaml / PREREQUISITES 骨架 | 可复制模板 `references/templates/*.tmpl`（本 skill）+ 判定说明 `ainmm:ainmm-norms` 的 `references/context-template.md`（步骤 1 已读） |
 | MEMORY 空索引骨架 | 同目录 `references/memory-template.md`（步骤 8 cp） |
-| 知识目录总览 / 组装 / 创建动作（Q1 勾选时必读） | `knowledge:knowledge-layout` |
-| 知识内容方法论 | `knowledge:knowledge-writing` |
-| 审计与深度契约 / 技术债台账 | `knowledge:knowledge-audit` / `knowledge:knowledge-debt` |
+| 知识目录总览 / 组装 / 创建动作（Q1 勾选时必读） | `ainmm:ainmm-knowledge` |
+| 知识内容方法论 | `ainmm:ainmm-knowledge` |
+| 审计与深度契约 / 技术债台账 | `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` |
 | 陷阱三层结构约定 | `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md` |
 | 代码探索方法论与 AGENTS.md 代码探索段骨架 | `ainmm:ainmm-norms` 的 `references/code-exploration.md` + `code-review-graph:code-review-graph` skill |
 | 门禁底稿（门序 / 判定口径 / 受影响集表 / 全量触发条件） | 本 skill 的 `references/verification-gates.md` |

@@ -174,7 +174,7 @@ user-invocable: false
 | 每次靠语义理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` |
 | 确定性模式匹配/脚本可做（lint 级检查、通知） | hook | 项目 `.claude/settings.json` |
 
-- SOP 形成判据与生命周期以 `knowledge:knowledge-writing` 方法论 SOP 节为准。
+- SOP 形成判据与生命周期以 `ainmm:ainmm-knowledge` 方法论 SOP 节为准。
 - hook 遵守静默红线：失败不报错不阻塞。
 - 人执行的重复流程先落 SOP：高风险首次执行前写，其余第 2 次前补。
 - 跨会话 ≥3 次且可指令化再固化 skill/hook，SOP 瘦身为「何时调 skill + 人工确认点」。

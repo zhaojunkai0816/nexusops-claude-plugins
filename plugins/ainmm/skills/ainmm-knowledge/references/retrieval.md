@@ -1,10 +1,4 @@
----
-name: knowledge-retrieval
-description: "知识库检索协议：按意图定位目录、沿索引收敛、一跳读源。当用户要「知识怎么查、文档检索、知识地图导航、找知识、按索引查文档」时使用。"
-user-invocable: false
----
-
-# knowledge-retrieval —— 知识检索协议
+# 知识检索协议
 
 知识库检索不靠模糊搜索撞运气。索引是路由，不是全文目录。
 
@@ -62,7 +56,7 @@ user-invocable: false
 
 ## 5. 冲突与输出
 
-- 知识与知识冲突：按 `knowledge:knowledge-writing` 回源三分流（行为回代码、意图回已确认知识、历史回 ADR），不拿一类否定另一类。
+- 知识与知识冲突：按 [content.md](content.md) 回源三分流（行为回代码、意图回已确认知识、历史回 ADR），不拿一类否定另一类。
 - 知识与现状冲突：标 `outdated` 并提示走项目上下文对账，不静默手改。
 - 输出要求：带引用路径（文档链接）与未知标注（`assumed` / `inferred` / `unknown`），只读索引行就下结论视为不合格。
 

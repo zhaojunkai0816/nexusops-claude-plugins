@@ -15,10 +15,25 @@ function readPayload() {
   }
 }
 
+function projectRoot(dir) {
+  if (!dir) return process.cwd()
+  try {
+    const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], {
+      encoding: 'utf8',
+      timeout: 2000,
+    })
+    const top = String(r.stdout || '').trim()
+    if (r.status === 0 && top) return top
+  } catch {
+    // 非 git 仓库 / git 缺失：保持 dir
+  }
+  return dir
+}
+
 function rootOf(payload) {
-  return (
+  const raw =
     payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
-  )
+  return projectRoot(raw)
 }
 
 function stateFile(root) {

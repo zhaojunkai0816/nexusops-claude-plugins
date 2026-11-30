@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-# 文档类型 → 深度契约必含关键词（启发式；权威表见 knowledge:knowledge-audit 的 SKILL.md 第 2 节）。
+# 文档类型 → 深度契约必含关键词（启发式；权威表见 ainmm:ainmm-knowledge 的 SKILL.md 第 2 节）。
 REQUIRED_SECTIONS: dict[str, tuple[str, ...]] = {
     "architecture": ("边界", "视图", "分层", "决策", "原则", "失败", "部署"),
     "flows": ("触发", "步骤", "状态", "异常", "失败", "补偿"),

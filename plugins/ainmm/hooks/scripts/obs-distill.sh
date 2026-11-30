@@ -8,8 +8,13 @@
 set -uo pipefail
 
 # 1h 节流前置到 shell：Stop 每轮都触发，先看状态文件 mtime，命中则连 Python 都不起。
-# find 缺失/不可用时继续往下走，Python 侧仍有同一节流兜底。状态文件落当前项目观测目录。
-obs_state="${PWD:-.}/.claude/logs/observation/.distill-state"
+# find 缺失/不可用时继续往下走，Python 侧仍有同一节流兜底。状态文件落当前项目观测目录（锚定 git 项目根）。
+obs_root="${PWD:-.}"
+if command -v git >/dev/null 2>&1; then
+  obs_top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+  [ -n "$obs_top" ] && obs_root="$obs_top"
+fi
+obs_state="$obs_root/.claude/logs/observation/.distill-state"
 if [ -n "${PWD:-}" ] && [ -f "$obs_state" ] &&
   [ -n "$(find "$obs_state" -mmin -60 -print -quit 2>/dev/null)" ]; then
   exit 0

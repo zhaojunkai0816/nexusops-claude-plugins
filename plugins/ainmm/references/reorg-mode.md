@@ -22,7 +22,7 @@
 
 ## 目标结构（标准 AI Native 形态）
 
-> docs/ 分层用 `knowledge:knowledge-layout` 装配，按以下约定处理：
+> docs/ 分层用 `ainmm:ainmm-knowledge` 装配，按以下约定处理：
 
 - **既有载体**：先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表四组作参考命名，用户确认后建；空确认仅 README 兜底。
 - **多模块形态**：multi 工作区/monorepo 的知识库集中根 docs/，模块按需薄建。
@@ -39,7 +39,7 @@
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
 │   ├── README.md      # 文档库：根索引只列目录；各目录 README 固定两段式（§1 规范 + §2 生成索引）
-│   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `knowledge:knowledge-layout` 的结构装配内容>
+│   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `ainmm:ainmm-knowledge` 的结构装配内容>
 ├── .claude/
 │   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
@@ -63,7 +63,7 @@
 
 | 文档类型 | 特征 | 归位 | 动作 |
 | --- | --- | --- | --- |
-| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按确认的知识目录归位——先例词表见 `knowledge:knowledge-layout` 的结构装配内容，不硬造需求目录；既有 wiki/文档仓为主的项目留原处只补指针） | 移动（git mv 保历史） |
+| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按确认的知识目录归位——先例词表见 `ainmm:ainmm-knowledge` 的结构装配内容，不硬造需求目录；既有 wiki/文档仓为主的项目留原处只补指针） | 移动（git mv 保历史） |
 | **模块文档** | 跟某个源码模块强绑定、模块内才能读懂 | 留模块内（`<模块>/README.md`） | 不动 |
 | **临时/过程产物** | 一次性备忘、草稿、临时方案 | 留原处或 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前） | 标记，不搬 |
 | **孤儿文档** | 无任何引用、语义孤立 | 原地 | 标记孤儿，建议人工看后删/归档 |
@@ -98,7 +98,7 @@
 | --- | --- | --- |
 | `.claude/rules/`（基础机制文件） | verification-gates / collaboration-contract / known-bad-patterns | 以 `ainmm:ainmm-norms` 各对应 reference 为骨架补建（扫项目技术栈填实） |
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `project:version-management`）；未确认不装 |
-| `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `knowledge:knowledge-layout`；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
+| `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge`；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
 | `project.example.yaml` + `project.local.yaml` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local.yaml` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local.yaml`）；已有只补缺失 KEY |
 | `PREREQUISITES.md`（环境预装清单） | 存在性 | 项目有源码/外部依赖而缺失 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「PREREQUISITES.md 骨架」节补（版本从构建/锁文件提取，插件 CLI 按实际启用列，不套全家桶）；纯文档仓可无；已有只补缺失节/行 |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿为骨架补建（检测到的栈） |

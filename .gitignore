@@ -48,7 +48,8 @@ plugins/*/evals/results/
 .claude/hook-status/
 # hook 观测日志与守卫会话状态(guardian 等 hook 落盘,本地数据不进 git;
 # 裁定见 docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md)
-.claude/logs/
+# **/ 任意层级,防 cwd 漂移时把日志散落到子目录后被误提交
+**/.claude/logs/
 # 跨会话交接文件(guardian 自交接机制,会话过程状态不进 git;
 # 裁定见 docs/decisions/adr-20261119-self-handoff-and-parallel-units.md D2)
 .claude/handoff/

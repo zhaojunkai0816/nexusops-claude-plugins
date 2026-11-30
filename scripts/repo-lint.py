@@ -34,8 +34,6 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           ainmm:ainmm-norms 的 references/context-layering.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 ainmm:ainmm-norms 的
                           references/retired-contracts.md 改现行口径；ADR / CHANGELOG 等历史载体豁免
-  repo-plugin-script-sync ainmm 插件共享脚本复制件 ↔ knowledge canonical 逐字一致
-                          （job-ledger.py / doc-freshness.py；防改一处漏另一处）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -166,7 +164,6 @@ LEGACY_RULE_IDS = {
     "R23": "repo-context-carrier",
     "R24": "repo-stale-policy",
     "R25": "repo-user-facing-verdict",
-    "R26": "repo-plugin-script-sync",
     "R27": "repo-skill-reference-linked",
 }
 
@@ -418,12 +415,6 @@ PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 HOOK_LOG_REL = os.path.join("hooks", "lib", "hook-log.mjs")
 HOOK_LOG_CANONICAL = "guardian"
 
-# repo-plugin-script-sync 共享脚本：canonical 在 knowledge（知识库域），ainmm 复制件逐字一致
-PLUGIN_SCRIPT_SYNC = [
-    ("ainmm", os.path.join("scripts", "job-ledger.py"), "knowledge"),
-    ("ainmm", os.path.join("scripts", "doc-freshness.py"), "knowledge"),
-]
-
 
 def cn_number(token):
     """中文数字 token 转阿拉伯数字（「十」「十二」等）；无法识别返回 0。"""
@@ -462,7 +453,6 @@ RULE_LABELS = {
     "repo-process-artifact": "过程产物文件名/入库",
     "repo-git-hooks-active": "git hooks 死挂",
     "repo-hook-log-sync": "hook-log 复制件漂移",
-    "repo-plugin-script-sync": "插件共享脚本复制件漂移",
     "repo-component-reference-target": "组件引用目标不存在",
     "repo-prose-structure": "正文块/标题结构",
     "repo-command-boundary-matrix": "command 正文边界矩阵",
@@ -1658,35 +1648,6 @@ def check_r17_hook_log_sync(plugins):
                 )
 
 
-def check_r26_plugin_script_sync():
-    """共享脚本复制件 ↔ canonical 逐字一致（防改一处漏另一处）。"""
-    for copy_plugin, rel, canonical_plugin in PLUGIN_SCRIPT_SYNC:
-        canonical = os.path.join(PLUGINS, canonical_plugin, rel)
-        copy_path = os.path.join(PLUGINS, copy_plugin, rel)
-        if not os.path.isfile(canonical):
-            problems.append(("repo-plugin-script-sync", f"[{canonical_plugin}] canonical {rel} 缺失"))
-            continue
-        if not os.path.isfile(copy_path):
-            problems.append(
-                (
-                    "repo-plugin-script-sync",
-                    f"[{copy_plugin}] 复制件 {rel} 缺失（canonical 在 {canonical_plugin}）",
-                )
-            )
-            continue
-        with open(canonical, "rb") as fh:
-            canonical_bytes = fh.read()
-        with open(copy_path, "rb") as fh:
-            if fh.read() != canonical_bytes:
-                problems.append(
-                    (
-                        "repo-plugin-script-sync",
-                        f"[{copy_plugin}] {rel} 与 {canonical_plugin} canonical 不一致——"
-                        "cp 同步（canonical 见文件头声明）",
-                    )
-                )
-
-
 def check_r23_context_carrier():
     """常驻层语义近重复：调用 ainmm harness-hygiene 的 always-loaded-near-duplicate。"""
     script = os.path.join(PLUGINS, "ainmm", "scripts", "harness-hygiene.py")
@@ -1808,7 +1769,6 @@ def main():
     check_r23_context_carrier()
     check_r24_stale_policy(plugins)
     check_r25_user_facing_verdict(plugins)
-    check_r26_plugin_script_sync()
     check_r27_skill_reference_linked(plugins)
 
     problems, ignored_problems = _split_ignored(problems)

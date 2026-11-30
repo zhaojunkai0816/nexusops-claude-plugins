@@ -109,7 +109,7 @@ user-invocable: true
    - 涉及踩坑沉淀 → `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿给清单范例。
      - 通用协作陷阱读 `ainmm:ainmm-norms` 的 general。
    - 涉及 memory 机制 → 看项目 `AGENTS.md`「记忆」段给存放约定。
-   - 涉及知识库建设 → `knowledge:knowledge-layout`（结构）、`knowledge:knowledge-writing`（内容）。
+   - 涉及知识库建设 → `ainmm:ainmm-knowledge`（结构）、`ainmm:ainmm-knowledge`（内容）。
 
 #### 输出与落盘
 

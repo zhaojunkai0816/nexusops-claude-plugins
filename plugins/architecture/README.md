@@ -41,7 +41,7 @@
 - 结构化证据数据（调用、依赖、影响半径、执行流、社区划分）→ `code-review-graph:code-review-graph` 的图谱工具；本插件消费这些数据做架构表达。
 - 代码级审查（diff 正确性/安全/性能）→ `code-review:code-review-method`；系统级架构风险展开用 `risk-review`。
 - 技术 spec、API 契约、数据模型设计 → `agile-dev:architect` 与 `db` / `java` / `python` 插件；本插件补现状理解与架构视图表达。
-- 技术债台账的准入判据、编号、偿还闭环与保鲜 → `knowledge:knowledge-debt`；本插件只产债务条目、证据与整改建议。
+- 技术债台账的准入判据、编号、偿还闭环与保鲜 → `ainmm:ainmm-knowledge`；本插件只产债务条目、证据与整改建议。
 - 本插件管「架构怎么被理解、表达、评审、演进」，不直接改业务代码、不执行部署。
 
 ## 思路来源

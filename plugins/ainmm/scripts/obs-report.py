@@ -63,6 +63,25 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DOMAINS_FILE = os.path.join(SCRIPT_DIR, "obs-domains.json")
 DEFAULT_MIN_SAMPLE = 20
+
+
+def _project_root(base):
+    """沿 base 上溯到 git 仓库根（子目录 cwd 不散落台账）；非 git / git 缺失回退 base。"""
+    try:
+        out = subprocess.run(
+            ["git", "-C", base, "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        top = out.stdout.strip()
+        if out.returncode == 0 and top:
+            return top
+    except Exception:
+        pass
+    return base
+
+
 BUDGET_DEFAULT = 30  # 注入预算：每段清单行数上限（--budget，0 = 全量），超限压行（§6 口径）
 
 
@@ -71,7 +90,7 @@ def parse_args():
     ap = argparse.ArgumentParser(description="ainmm 观测报告生成器（确定性指标计算）")
     ap.add_argument(
         "--ledger",
-        default=os.path.join(os.getcwd(), ".claude", "logs", "observation"),
+        default=os.path.join(_project_root(os.getcwd()), ".claude", "logs", "observation"),
         help="台账目录（含 events.log[.1]）或单个台账文件（默认 <cwd>/.claude/logs/observation）",
     )
     ap.add_argument("--since", default=None, help="窗口起始 YYYY-MM-DD（默认最近 30 天）")

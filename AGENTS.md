@@ -24,7 +24,7 @@ nexusops-plugins/
 ## 架构：三层
 
 - **基础设施（hook 型）**：`code-review-graph`（增量图谱 + `/crg` 面板）、`guardian`（失败循环哨兵 + 文件预算 + 自交接 + hook 日志）。
-- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm / knowledge。
+- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（含知识库建设与整理）。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘；观测交 `ainmm:ainmm-observation`。
 
 插件全表见根 README；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。

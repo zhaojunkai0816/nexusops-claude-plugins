@@ -46,7 +46,7 @@ omitClaudeMd: true
 
 ### 五、深度契约
 
-- 按文档类型对照 `knowledge:knowledge-audit` 的 knowledge-audit 第 2 节逐项核：architecture / flows / services / domain / sop / troubleshooting / ui / decisions / debt。
+- 按文档类型对照 `ainmm:ainmm-knowledge` 的 knowledge-audit 第 2 节逐项核：architecture / flows / services / domain / sop / troubleshooting / ui / decisions / debt。
 - 只有分层图没失败路径、只有名词解释没 why、只有步骤没判据 → 判 thin。
 
 ### 六、交付对账
@@ -59,7 +59,7 @@ omitClaudeMd: true
 ## 不审什么
 
 - 代码质量、测试质量 → code-reviewer；spec 合规 → spec-compliance-reviewer；需规质量 → product-reviewer；UI 还原 → agile-dev:uiux-reviewer。
-- 知识整理、重写、补产 → `/knowledge:organize`；文档去留与删除 → 人工核对存活副本 / 证据后处置。
+- 知识整理、重写、补产 → `/ainmm:organize`；文档去留与删除 → 人工核对存活副本 / 证据后处置。
 
 ## 工作流程
 
@@ -88,7 +88,7 @@ omitClaudeMd: true
 
 ## 加载纪律与自查门
 
-- 用 Skill 工具加载 `knowledge:knowledge-writing` 与 `knowledge:knowledge-audit`（MANDATORY——未加载不开始，不凭记忆）；按两者原文判定。
+- 用 Skill 工具加载 `ainmm:ainmm-knowledge` 与 `ainmm:ainmm-knowledge`（MANDATORY——未加载不开始，不凭记忆）；按两者原文判定。
 - skill 未装/加载被拒 → 如实标「未加载，按通用方法执行」并列为待确认，不冒充。
 - 产出前自查，任一不过即返工：
   - 变更文档全读过，覆盖声明与实际一致。

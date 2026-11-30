@@ -50,7 +50,7 @@ paths:
 
 ### command 型（手动入口，首选）
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。**调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
-- **手动入口一律 command 形态**：agile-dev design/ui/director/quick · project new · ainmm update/eval · autotest gaps · knowledge organize/audit/curate · CRG setup/doctor · security pentest/audit。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-versioning / knowledge:knowledge-layout / stack-loading-map 等）。
+- **手动入口一律 command 形态**：agile-dev design/ui/director/quick · project new · ainmm update/eval/organize/audit/curate · autotest gaps · CRG setup/doctor · security pentest/audit。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-versioning / ainmm:ainmm-knowledge / stack-loading-map 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
 - **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/command-ux-notes.md`。
 - **AskUserQuestion 纪律**：选择题用弹窗、不用聊天文本（单次 ≤4 题，超了分批）；headless / 交互不可用时取默认值并记 open items，不卡死；用户说「你看着办」仍给具体推荐方案要一次显式确认，模糊授权不跳门。

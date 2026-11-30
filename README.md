@@ -54,8 +54,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（44 个插件）。参考阿�
 | [plugin-dev](plugins/plugin-dev/)         | skill                   | Agent Skill 与插件工程一体插件：skill 设计/评审方法论 + 插件结构与组件工程（agent/command/hook）+ create-plugin 入口 + 校验 agent + 机检与 eval 工具链。管 skill 与插件怎么造怎么测；交付链装配归 agile-dev                              |
 | [markdown](plugins/markdown/)             | skill                   | Markdown 语法层格式化器与质量门：十条确定性 safe-fix（空白/标题/列表/引用/fence，代码块保护）+ 写作质量 lint；--check 门禁、--fix 修复。管语法层排版；内容层四律与措辞归 plugin-dev 三机检                                                                                              |
 | [component-cli](plugins/component-cli/)   | skill                   | 组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件                                                                                               |
-| [ainmm](plugins/ainmm/)                   | skill + hook + mod | AI Native 成熟度框架与上下文演进：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估（两臂 Δ + 代理信号，两入口 command）+ ainmm-init 上下文初始化 skill（/project:new 加载）+ 协作规范/持续学习/观测 skill 集；文档生命周期治理归 knowledge:curate |
-| [knowledge](plugins/knowledge/)           | command + skill         | 项目知识库建设与整理：结构装配与迁移、需求流落点、内容写法、保鲜审计、技术债台账、检索协议、文档生命周期治理；入口 /knowledge:organize 整理到规范态、/knowledge:audit 只诊断体检、/knowledge:curate 生命周期治理。上下文冷启动归 /project:new，漂移对账归 /ainmm:update |
+| [ainmm](plugins/ainmm/)                   | skill + hook + mod | AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集 |
 
 ### 敏捷交付入口 + 角色 agent 集
 

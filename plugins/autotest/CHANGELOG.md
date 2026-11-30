@@ -4,6 +4,12 @@
 
 本插件由 pytest、playwright 演进而来，早期版本段包含其时期记录。
 
+## 2.2.2 - 2026-11-30
+
+### 变更
+
+- refactor(ainmm)!: knowledge 插件合并回 ainmm 为单一 ainmm-knowledge skill；日志落点锚定 git 项目根
+
 ## 2.2.1 - 2026-11-30
 
 ### 变更

@@ -149,9 +149,27 @@ def _env_flag(name, default):
     return default
 
 
+def _project_root(cwd=None):
+    """项目根：沿 cwd 上溯到 git 仓库根（子目录 cwd 不把 .claude/logs 散落到子目录）；非 git / git 缺失回退 cwd。"""
+    base = cwd or os.getcwd()
+    try:
+        out = subprocess.run(
+            ["git", "-C", base, "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        )
+        top = out.stdout.strip()
+        if out.returncode == 0 and top:
+            return top
+    except Exception:
+        pass
+    return base
+
+
 def _obs_dir(cwd=None):
-    """项目级观测台账目录 <cwd>/.claude/logs/observation（cwd 缺省用当前工作目录）。"""
-    return os.path.join(cwd or os.getcwd(), ".claude", "logs", "observation")
+    """项目级观测台账目录 <项目根>/.claude/logs/observation（子目录 cwd 上溯到 git 根）。"""
+    return os.path.join(_project_root(cwd), ".claude", "logs", "observation")
 
 
 def _prepare_log(cwd=None):
