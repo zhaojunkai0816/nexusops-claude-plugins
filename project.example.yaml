@@ -8,6 +8,8 @@
 nexusops:
   # ① nexusops-rules CLI 运行配置
   rules:
+    preset: nexusops              # 规则预设：base（普适红线，未配置时默认）/ nexusops（团队约定全量）
+    overrides: {}                 # 逐条调档：规则 ID → off / warn / error，如 {java-collection-list-suffix: warn}
     provenance:
       enabled: false              # 提交溯源（ADR-20261121）：true 开启 commit-msg 注入 Provenance-Session + post-commit 本地台账
       tool_env_map: {}            # 工具检测链（可选；缺省内置 Claude Code / ZCode / Cursor），如 {claude-code: CLAUDE_CODE_SESSION_ID}
