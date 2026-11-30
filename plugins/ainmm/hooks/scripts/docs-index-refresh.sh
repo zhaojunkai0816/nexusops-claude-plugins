@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # docs-index-refresh.sh —— 知识库索引自动刷新（PostToolUse，Edit|Write）。
-# 写 / 改 <项目>/docs/ 下 markdown 后自动跑 `nexusops-rules docs index` 幂等刷新 README 索引段，
+# 写 / 改 <项目>/docs/ 下 markdown 后自动跑 knowledge-docs.py index 幂等刷新 README 索引段，
 # 把「删/增文档后记得跑 index」从纪律句变机制。失败一律静默 exit 0（hook 红线，不阻塞 Claude）。
 #
-# 覆盖边界：删除走 Bash rm，本 hook 捕不到——提交点兜底在 commit-gate.sh 的 docs index --check。
-# 已知限制：多会话并发写同一 docs/ 时两个 index 进程可能交叉（幂等生成，输入相同输出相同，风险为重复计算）。
+# 覆盖边界：删除走 Bash rm，本 hook 捕不到——提交点兜底在项目 git hook 的索引漂移检查。
 set -uo pipefail
 
 input="$(cat 2>/dev/null || true)"
@@ -33,9 +32,19 @@ case "$file_path" in
   *) exit 0 ;;
 esac
 
-bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
-command -v "$bin" >/dev/null 2>&1 || exit 0
+# Python 解释器解析链（跳过 WindowsApps 商店 stub）
+py=""
+for candidate in python3 python py; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" --version >/dev/null 2>&1; then
+    py="$candidate"
+    break
+  fi
+done
+[ -n "$py" ] || exit 0
+
+script="${CLAUDE_PLUGIN_ROOT:-}/scripts/knowledge-docs.py"
+[ -f "$script" ] || exit 0
 
 cd "$root" 2>/dev/null || exit 0
-"$bin" docs index >/dev/null 2>&1 || true
+"$py" "$script" index >/dev/null 2>&1 || true
 exit 0

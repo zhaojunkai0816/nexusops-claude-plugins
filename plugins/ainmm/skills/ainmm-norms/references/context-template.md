@@ -9,19 +9,17 @@
 
 > 工作树隔离段：git 项目保留；非 git 项目整段删除。`<发起时所在分支>` 按 `git branch --show-current` 填实（如 dev/main），不臆造。
 
-> 目录段形态说明：上面 `docs/` 一行是最小兜底成品（通用形态默认自省写法）。
+> 目录段默认只写 `docs/` 一行指针 + 已建目录，不预列未建目录（目录按需创建，详见 `ainmm:ainmm-knowledge` 结构 reference）。
 
-> ainmm-init 步骤 3 用户确认知识目录后，按确认目录的片段拼接替换该行（既有布局先迁移到规范结构，外部 wiki 写入口指针），片段见 `ainmm:ainmm-knowledge`「先例词表」（四组）。
-
-> 需求流见 `ainmm:ainmm-knowledge` 组二「AGENTS.md 目录段片段」。
+> 需求流目录确认后，按 `ainmm:ainmm-knowledge` 结构 reference「需求流目录」节的补丁追加。
 
 > 仓库布局段（multi 工作区 / monorepo 多模块形态）：根 git + sibling 独立 git 子仓（multi）或单 git 仓多模块（monorepo）的项目，AGENTS.md 在「目录结构」段后增设「仓库布局」表（模块 ↔ 技术栈 ↔ 职责 + 分流说明，multi 行对象=子仓、monorepo 行对象=模块目录），模板见 `ainmm:ainmm-knowledge`「落位」节。
 
 > monorepo 另有模块级 `<module>/AGENTS.md` 薄版（~30-60 行，经用户确认为确有独有复杂度的模块才生成，Claude 在该子树工作才按需加载，模板同 `ainmm:ainmm-knowledge`「落位」节）。单仓项目不增设。
 
-## docs/ 与目录 README 骨架
+## docs/ README 骨架
 
-知识目录装配、`docs/README.md` 根入口与目录 README 两段式骨架不在本模板维护：结构与骨架见 `ainmm:ainmm-knowledge` 的 SKILL.md「docs/README.md 骨架」节（ainmm-init 步骤 3 用户确认知识目录后按确认目录拼接）。
+`docs/README.md` 是知识库唯一入口（目录表 + 索引 + 知识地图 + 跨目录约定），由 `knowledge-scaffold.py init` 产出；知识目录按需 `add`，不另设目录 README。结构与骨架说明见 `ainmm:ainmm-knowledge` 结构 reference。
 
 ## MEMORY.md 骨架（根，空索引，本地记忆）
 

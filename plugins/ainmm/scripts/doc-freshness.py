@@ -16,7 +16,7 @@
     目录（gitignore 的 docs/<vendor>/ 等）不进对象轴。
 
 范围：docs/（--docs-root）知识文档 + .claude/memory/ 记忆条目（--no-memory 关闭）。
-协议挂载文档另有 `nexusops-rules docs drift` 漂移检测；本脚本补无协议文档与 memory 的
+协议挂载文档另有 `knowledge-docs.py drift` 漂移检测；本脚本补无协议文档与 memory 的
 对象轴，供 /ainmm:update 保鲜对账引用（只列清单不自动改，处置走 update 提议-确认）。
 
 用法:
@@ -352,7 +352,7 @@ def format_text(report: dict[str, object], budget: int) -> str:
         "（clone 场景全量假阳性，已否决）。fresh 只代表对象轴未报警，不代表知识仍正确。"
     )
     lines.append(
-        "> 协议挂载文档（frontmatter source_files）另有 `nexusops-rules docs drift` 漂移检测；"
+        "> 协议挂载文档（frontmatter source_files）另有 `knowledge-docs.py drift` 漂移检测；"
         "本脚本补无协议文档与 memory 的对象轴。处置走 /ainmm:update 提议-确认。"
     )
     return "\n".join(lines)

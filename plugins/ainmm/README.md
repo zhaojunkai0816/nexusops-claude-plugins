@@ -43,7 +43,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 指令加载遥测 | InstructionsLoaded 记录规则加载详情。 |
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
-| hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `nexusops-rules docs index` 幂等刷新 README 索引段（失败静默，CLI 缺失跳过）。 |
+| hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `knowledge-docs.py index` 幂等刷新 README 索引段（失败静默，Python 缺失跳过）。 |
 | mod | 观测采集·进程内补采层 | skill 展开/agent 启动/token/任务台账；`/ainmm-report` 面板。 |
 | mod | 会话要点引擎 F0 | 逐轮采集改动/测试/里程碑/用户拍板要点。 |
 | mod | 会话资源仪表 F1 | 水位常亮、将满预警、任务预算线与水位详情面板。 |
@@ -78,10 +78,10 @@ python3 plugins/ainmm/scripts/obs-report.py   # 读当前项目 .claude/logs/obs
 - `/ainmm-report`（侧栏面板）：近 30 天概览（跑插件自带 `obs-report.py --summary-json` 读当前项目台账）+ [刷新]，无外部 CLI 依赖。
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
 
-**索引派生化（本仓库维护者）**：`nexusops-rules docs index` 生成 docs 目录索引（机制在独立 CLI）。
+**索引派生化**：`knowledge-docs.py index` 生成 docs 目录索引（插件内 Python 实现）。
 
-- ≥ 0.14.0 生成目录索引；≥ 5.2.0 起同机制接管带标记对的 `docs/<组>/README.md`（如 `decisions/README.md`）；≥ 5.3.0 起 `index.root_mode: directories` 让根索引只列目录、文件清单归各目录 README。
-- `--check` 提交前查漂移；手维护索引的漏登记由 `docs check` 的 `docs-debt-index`（ERROR）/ `docs-index-completeness`（WARN）兜底（≥ 5.2.0）。
+- `knowledge-docs.py index` 重写 `docs/README.md` 的 `## 索引` 段（缺省 `files` 模式逐文件列举）。
+- `--check` 提交前查漂移；`docs/README.md` 是唯一索引入口，不逐目录建 README。
 - 项目专属文案配 `project.yaml` 的 `nexusops.knowledge`（旧 `ainmm` 兼容）。
 
 ## AINMM 模型速览
@@ -139,12 +139,12 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 ## 设计取舍
 
 - **可选模块经用户确认才装，不强装全家桶**：版本规范（versioning rule + Gate0 版本门禁）与知识库结构（需求流 requirements/spec/backlog + AGENTS.md 落点约定补丁；业务知识 domain/flows/services/decisions 等）是**可选模块**；知识库方法论在本插件（`ainmm:ainmm-knowledge` skill），update / 结构重组按需引用。
-  - `/project:new` 与 `/ainmm:update` 结构重组 **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），按需选组（先例词表四组，组可裁剪、目录命名必须规范），**最终由用户确认**（见 `ainmm:ainmm-init` 步骤 3 装配决策）；确认需要才读对应 skill 的 references 落地，未确认不装。
+  - `/project:new` 与 `/ainmm:update` 结构重组 **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），初始化只建 `docs/` 根与 README、知识目录按需创建（标准目录名不可自造），**最终由用户确认**（见 `ainmm:ainmm-init` 步骤 3 装配决策）；确认需要才读对应 skill 的 references 落地，未确认不装。
   - 门禁底稿自带（[skills/ainmm-init/references/verification-gates.md](skills/ainmm-init/references/verification-gates.md)，init seed 项目侧）——门序、判定口径与各栈命令形态速查；项目真实命令由 `/project:new` 填实到项目 `.claude/rules/verification-gates.md`（会话自动加载），项目侧命令一律走 `scripts/` 脚本入口
   - 版本模块（`project:version-management`）为 `disable-model-invocation: true` **禁自动加载**（用户 `/project:version-management` 可显式调）——不因用户随口提版本相关词被 Claude 自动加载进上下文；本插件入口在用户确认后直接 Read 其 references。
   - 知识库 skill（`ainmm:ainmm-knowledge`）已放开模型调用（description 收窄触发面），本插件命令在确认后按域 Skill 加载或直接 Read 其 references。
   - 形态不是一次定死——`/ainmm:update` 做形态漂移对账（项目开始发版/开始跑需求/长出新知识域 → 提示补装，用户确认后落地）。
-  - 知识库装配**规范优先**：既有布局迁移进规范结构（不自造顶层目录、不改规范目录名），空确认仅 README 兜底；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
+  - 知识库装配**规范优先**：既有布局迁移进规范结构（不自造顶层目录、不改规范目录名），初始化只建 `docs/` 根与 README、目录按需创建；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
 - **`/project:new` 探索填实，不复制空模板**：机制 rules 由 `/project:new` 扫项目代码库提取真实技术栈/命令/陷阱填实（如检测 Spring Boot 3 → 写 javax→jakarta 陷阱；扫 pom.xml → 填真实 mvn 命令），扫不到才留 `<按项目实际填>` 占位符。不是留空模板让用户自己填。陷阱走三层：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），`.claude/pitfalls/<stack>-pitfalls.md` 放完整清单（按需读）。
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：门禁底稿（各栈命令形态速查）/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 `/project:new` 填实到项目 rules，不在插件 reference 里。

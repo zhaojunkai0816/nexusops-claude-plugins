@@ -28,7 +28,7 @@
 ### 漂移检测
 
 - 漂移检测（保鲜协议工具端）：
-  - 工具：`nexusops-rules docs drift`（独立 CLI ≥ 0.14.0）。
+  - 工具：`knowledge-docs.py drift`（独立 CLI ≥ 0.14.0）。
   - 读 `source_files` + `anchor_commit` 做两级比对：直接命中 + 图谱波及弱信号。
   - 口径：比对机制、出参与退出码以 `nexusops-rules explain` 与 CLI 仓协议文档为准。
   - 消费：项目上下文对账与架构健康检查的时效性检查消费其输出。
@@ -38,7 +38,7 @@
 漂移检测调用（项目根执行）：
 
 ```bash
-nexusops-rules docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]
+knowledge-docs.py drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]
 ```
 
 - 对象轴新鲜度（无协议文档与 memory）：
@@ -96,26 +96,26 @@ python3 scripts/doc-freshness.py [--no-memory] [--buffer-days 1] [--format text|
 
 业务 why 代码里没有 → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
 
-豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`knowledge-audit.py` 的 `doc_type` 独立判 `glossary`）；载体规约见 [structure.md](structure.md) 组一「术语表」。
+豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`knowledge-audit.py` 的 `doc_type` 独立判 `glossary`）；载体规约见 [structure.md](structure.md)「标准知识目录」的 `domain/` 条目。
 
 ## 3. 审计六维
 
-`/ainmm:audit` 与 `/ainmm:organize` 的验收基准。确定性信号用 `nexusops-rules docs check` / `docs drift` / [knowledge-audit.py](../../../scripts/knowledge-audit.py)，语义复核由子代理读正文 + 一跳引用。
+`/ainmm:audit` 与 `/ainmm:organize` 的验收基准。确定性信号用 `knowledge-docs.py check` / `docs drift` / [knowledge-audit.py](../../../scripts/knowledge-audit.py)，语义复核由子代理读正文 + 一跳引用。
 
 | 维度 | 判定 | 确定性证据 |
 | --- | --- | --- |
 | 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [structure.md](structure.md) |
 | 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 「知识文档深度契约」节契约逐项核 | `knowledge-audit.py` 的 `required_sections` / `depth_score` + 语义复核 |
-| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、目录 README 两段式、索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `knowledge-audit.py` 的 `prose` 指标 |
-| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-rules docs drift` |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `knowledge-audit.py` 的 `prose` 指标 |
+| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `knowledge-docs.py drift` |
 | 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `knowledge-audit.py` + `docs check` |
 
 ## 4. 整理动作
 
 | 动作 | 用途 | 执行约束 |
 | --- | --- | --- |
-| `normalize-header` | frontmatter / 保鲜字段 / 链接 / README 两段式规范化 | 全量执行；`confirmed` 文档只给 diff |
+| `normalize-header` | frontmatter / 保鲜字段 / 链接 / docs/README 规范化 | 全量执行；`confirmed` 文档只给 diff |
 | `replace-process-ref` | 过程产物引用改为长期载体（ADR/docs）或就地蒸馏结论 | 过程产物结论已由长期载体接管时删引用；否则先蒸馏 |
 | `move` | 错位文档归位 | `git mv` 保历史；同批修相对链接 |
 | `merge` / `split` | 重复合并 / 超大拆分 | 保留信息全的一份；拆分后 README 总览 + 每域一文件 |

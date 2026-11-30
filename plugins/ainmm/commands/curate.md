@@ -65,9 +65,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ## 0. 预检（不阻塞）
 
 ```bash
-nexusops-rules docs index --check
-nexusops-rules docs check
-nexusops-rules docs drift --report-unmanaged
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" check
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" drift --report-unmanaged
 nexusops-rules doctor context
 git status --short
 ```
@@ -106,7 +106,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carr
   - 同族决策合并进 `adr-YYYYMMDD-<族>.md`，每个决策保留 `D<n>`、原始日期、原文件名与完整正文；
   - 旧文件删除前，族谱决策索引必须已有旧文件名指针；
   - 更新所有引用旧文件名的文档（含 `docs/README.md` 索引）。
-- 索引同步：`nexusops-rules docs index`（docs 自动索引）、`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
+- 索引同步：`knowledge-docs.py index`（docs 自动索引）、`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
 - **不自动 commit**：输出建议提交信息，由用户决定提交时机。
 
 ## 5. 复验与收尾

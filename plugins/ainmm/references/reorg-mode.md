@@ -24,7 +24,7 @@
 
 > docs/ 分层用 `ainmm:ainmm-knowledge` 装配，按以下约定处理：
 
-- **既有载体**：先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，先例词表四组作参考命名，用户确认后建；空确认仅 README 兜底。
+- **既有载体**：先判既有知识载体——wiki/散文档/独立文档仓/仓库即知识库，有则遵循治理；没有才证据驱动推导，按标准目录清单归位，用户确认后建；目录按需创建，不预建空目录。
 - **多模块形态**：multi 工作区/monorepo 的知识库集中根 docs/，模块按需薄建。
 - **版本模块**：经用户确认选装，信号只作推荐，方法论见 `project:version-management`。
 - **署名校验 + 溯源**：默认装。
@@ -38,8 +38,8 @@
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
-│   ├── README.md      # 文档库：根索引只列目录；各目录 README 固定两段式（§1 规范 + §2 生成索引）
-│   └── <按确认的知识目录建的子目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；先例词表与推导规则见 `ainmm:ainmm-knowledge` 的结构装配内容>
+│   ├── README.md      # 知识库唯一入口：目录表 + 生成索引 + 知识地图 + 全局约定；子目录不另设 README
+│   └── <按需创建的知识目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；标准目录清单与创建方式见 `ainmm:ainmm-knowledge` 的结构装配内容>
 ├── .claude/
 │   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
@@ -63,7 +63,7 @@
 
 | 文档类型 | 特征 | 归位 | 动作 |
 | --- | --- | --- | --- |
-| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按确认的知识目录归位——先例词表见 `ainmm:ainmm-knowledge` 的结构装配内容，不硬造需求目录；既有 wiki/文档仓为主的项目留原处只补指针） | 移动（git mv 保历史） |
+| **知识文档** | 讲架构/设计/约定/流程，跨模块可参考 | `docs/` 对应子目录（按标准目录清单归位——见 `ainmm:ainmm-knowledge` 的结构装配内容，不硬造需求目录；既有 wiki/文档仓为主的项目留原处只补指针） | 移动（git mv 保历史） |
 | **模块文档** | 跟某个源码模块强绑定、模块内才能读懂 | 留模块内（`<模块>/README.md`） | 不动 |
 | **临时/过程产物** | 一次性备忘、草稿、临时方案 | 留原处或 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前） | 标记，不搬 |
 | **孤儿文档** | 无任何引用、语义孤立 | 原地 | 标记孤儿，建议人工看后删/归档 |

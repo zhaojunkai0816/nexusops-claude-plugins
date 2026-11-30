@@ -25,9 +25,9 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 ## 阶段 1 · 确定性检查（只读）
 
 ```bash
-nexusops-rules docs check -f json          # 结构 / 文头 / 链接 / 墓碑 / 索引完整性
-nexusops-rules docs index --check          # 索引漂移
-nexusops-rules docs drift -f json          # 保鲜
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" check -f json   # 结构 / 文头 / 链接 / 墓碑
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check   # 索引漂移
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" drift -f json   # 保鲜
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --format json
 ```
 

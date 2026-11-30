@@ -70,29 +70,22 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ### Q1 知识库
 
-- 先盘点既有知识载体与规范结构的偏差。
-- 既有载体形态：README / AGENTS.md 指向的 wiki / 文档站、根目录散落文档、代码目录内嵌文档、独立文档子仓。
-- 也有已有 `docs/` 结构、产物本体即知识的仓（仓库即知识库）。
+- 先盘点既有知识载体与规范结构的偏差（形态与处置见 `ainmm:ainmm-knowledge` 结构 reference 第一步）。
 - 既有布局不是遵循对象：自造目录 / 散落文件列迁移清单（确认后交 `/ainmm:update` 结构重组模式归拢）。
 - 外部 wiki / 文档站只留入口指针不复制。
 - 「仓库即知识库」按产物形态例外。
-- 无既有载体 → 按证据选组：
-  - 先例词表四组，组可裁剪。
-  - multiSelect 勾组或列清单均可。
-  - 空提案 = 仅 README 兜底。
-  - 组内规范目录名不改。
-- 业务域信号：DDD 分层包、多模块业务平台、业务名词密集 → 提案含业务知识目录。
-- 需求流信号：已有 `docs/requirements/` / `docs/spec/` / `docs/backlog/`。
+- 无既有载体 → 初始化只建根：步骤 7 跑 `init` 建 `docs/` + README，不预建子目录。
+- 目录按需创建：有真实知识要落时再 `add <类型>`。本次扫描到已有可归位的知识（散落文档、既有 ADR / 债务），按归属 `add` 对应目录并迁入，不建空目录。
+- 需求流目录只在用户确认要跑需求流时建。
+  - 信号：已有 `docs/requirements/` 等需求目录。
   - 或用户明说要跑 `/agile-dev:design` / `/agile-dev:director`。
-  - 命中 → 提案含需求管理目录。
-  - 只在用户确认需要需求流目录时出现，不因扫描到 DDD 自动建。
-- 存量债务信号：`TODO` / `FIXME` 或 `debt-` 标记密集、质量度量存量高分、遗留系统、增长快且缺测试 → 提案含 `debt/` 技术债台账。
+  - 不因扫到 DDD 自动建。
 - 多模块形态加一问「知识库落根 docs/，模块是否按需薄建」。
   - multi = workspace 根、monorepo = 仓根。
   - 默认不建。
   - monorepo 薄建对象是模块级 AGENTS.md，而非模块 docs/。
 - 确认结果含需求流目录 → 步骤 7 建目录 + 步骤 6 AGENTS.md 目录段补丁。
-- 确认结果含业务知识目录 + 存量系统 → 不从代码反向生成现状文档，只从既有方案 / 复盘提炼（人工确认后落 `decisions/` / `domain/`）。
+- 存量系统：不从代码反向生成现状文档，只从既有方案 / 复盘提炼（人工确认后落 `decisions/` / `domain/`）。
 
 ### Q2 版本模块
 
@@ -223,10 +216,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 | 段 | 写法 |
 | --- | --- |
 | 概览 / 技术栈 / 业务领域 | 步骤 2 证据填实 |
-| 目录结构 | 按步骤 3 Q1 确认的知识目录拼接。
-  - 含需求流 → `ainmm:ainmm-knowledge` 组二「AGENTS.md 目录段片段」。
-  - 其余 → 其结构装配内容对应片段。
-  - 空确认 → 「子目录按主题出现时再建」。
+| 目录结构 | 写 `docs/` 一行指针 + 已建目录，不预列未建目录。
+  - 需求流目录已确认 → 追加「需求流目录」补丁（`ainmm:ainmm-knowledge` 结构 reference「需求流目录」节）。
+  - 其余只写 `docs/` 指针（详见 docs/README.md），子目录按需创建。
   - 外部 wiki 只写入口指针。
   - 多模块 → 增设「仓库布局」模块清单表（multi 行对象 = 子仓、monorepo = 模块目录） |
 | 关键编码约定 | 「AI 不知道就会写错」的写这里；「只是写不够好」的放 docs/ 链接 |
@@ -254,24 +246,28 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 7. 生成 `docs/` 骨架
 
-按步骤 3 Q1 确认结果执行；创建动作见 `ainmm:ainmm-knowledge`「创建动作」段，已有规范目录跳过不覆盖：
+初始化只建根，目录按需创建（创建动作见 `ainmm:ainmm-knowledge` 结构 reference「创建动作」节）：
 
-- 建 `docs/`（已有跳过）+ `docs/README.md` 根索引：只列目录、链到各目录 README。
-  - 建议 `project.yaml` 配 `nexusops.knowledge.index.root_mode: directories`（旧 `ainmm` 分节兼容）。
-  - 每个确认目录建 `<目录>/README.md` 两段式（骨架按 context-template「目录 README 骨架」）。
-    1. §1 介绍与规范：定位、放什么 / 不放什么、命名、文头、新增 / 清理，从扫描证据填实，不许只写一句话。
-    1. §2 `## 索引` 段（到下一个二级标题之间），`nexusops-rules docs index` 维护。
-- 各确认目录落 `.gitkeep` 占位。
-  - 目录内落首篇文档后即删（ainmm 插件 hook 自动清理）。
+```bash
+# 建 docs/ 与 docs/README.md（幂等；已存在跳过）
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-scaffold.py" init
+
+# 本次有可归位的真实知识时，按归属建对应目录（不建空目录）
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-scaffold.py" add decisions
+```
+
+- `docs/README.md` 由脚本产出（目录表 + 索引 + 知识地图 + 跨目录约定），是知识库唯一入口，不凭记忆重打。
+- 建议 `project.yaml` 配 `nexusops.knowledge.enabled: true`。
+- 索引用缺省 `files` 模式（逐文件列举），不依赖目录 README。
+- 目录按需创建，不建目录 README。目录定位统一在根 README。
+- 目录已存在跳过，不覆盖。
 - 多模块形态建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块不建（用户确认薄建个别模块除外）。
 - 需求流目录：落点约定 = 步骤 6 AGENTS.md「目录结构」段补丁（真相源唯一），未确认不落补丁。
-- 业务知识目录：根 README 增设「知识地图（按需查阅路径）」段。
 - 业务规则 / 决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `ainmm:ainmm-knowledge`「存量系统：不反向生成文档」节）。
 - 既有布局偏差项列迁移清单交 `/ainmm:update` 结构重组模式，本 skill 只建规范结构。
   - 不另产 `.claude/rules/docs-convention.md` 薄索引（存量由 update 提议迁移合并后删除）。
-- 空确认：不建任何子目录，仅 `docs/README.md` 索引占位。
 
-完成判据：确认目录集逐一存在且各带两段式 README；空目录有 `.gitkeep`。
+完成判据：`docs/README.md` 存在，本次要建的目录已创建，无目录 README。
 
 ## 8. 生成 MEMORY.md 与机制 rules / 红线文件
 
@@ -444,7 +440,7 @@ agent 自理，不拿「请自己跑命令」打发用户：
 | --- | --- |
 | AGENTS / docs / MEMORY / project.local.yaml / PREREQUISITES 骨架 | 可复制模板 `references/templates/*.tmpl`（本 skill）+ 判定说明 `ainmm:ainmm-norms` 的 `references/context-template.md`（步骤 1 已读） |
 | MEMORY 空索引骨架 | 同目录 `references/memory-template.md`（步骤 8 cp） |
-| 知识目录总览 / 组装 / 创建动作（Q1 勾选时必读） | `ainmm:ainmm-knowledge` |
+| 知识目录清单 / 按需创建 / 创建动作 | `ainmm:ainmm-knowledge` 结构 reference |
 | 知识内容方法论 | `ainmm:ainmm-knowledge` |
 | 审计与深度契约 / 技术债台账 | `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` |
 | 陷阱三层结构约定 | `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md` |
