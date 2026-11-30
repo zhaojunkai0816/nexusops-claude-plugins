@@ -1,4 +1,0 @@
-{
-  "extends": "../../docs/references/claude-mods/tsconfig.json",
-  "include": ["hooks", "tests", "../../docs/references/claude-mods/types"]
-}

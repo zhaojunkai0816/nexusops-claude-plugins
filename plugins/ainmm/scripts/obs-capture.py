@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ainmm 观测采集 hook v3（插件级 → 全局台账 + 全记录明细库），纯 Python 单文件。
+"""ainmm 观测采集 hook v3（项目级 → .claude/logs/observation 台账 + 全记录明细库），纯 Python 单文件。
 
 架构：观测对象是「插件库的 skill 体系」（nexusops-plugins）。本 hook 把采集数据追加到
 当前项目台账 .claude/logs/observation/events.log（目录 700 / 文件 600，整根 gitignore），
@@ -80,7 +80,7 @@ PostToolUse 采集面（1.48.0 起全工具）：hooks.json 不设 matcher——
 
 关闭开关（userConfig 面板——settings hook 进程环境注入 CLAUDE_PLUGIN_OPTION_*；
 mod 侧由 register.ts 读 options 自行把关，--append 模式同读注入的 CLAUDE_PLUGIN_OPTION_*）：
-  AINMM_OBS_ENABLED=false      全局关闭（默认开）
+  AINMM_OBS_ENABLED=false      关闭采集（默认开）
   AINMM_OBS_FULL=false         关闭全记录明细库（默认开）——退回纯聚合口径
   AINMM_OBS_TRACK_READS=false  关闭 Read 采集（默认开）——PostToolUse(Read) 每次 Read 都拉起
       本进程做路径过滤，虽异步不阻塞但重度阅读会话有 CPU 开销，介意可关，只损 skill-read 指标。

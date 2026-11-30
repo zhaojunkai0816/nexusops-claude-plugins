@@ -24,25 +24,16 @@ git commit <某子仓库> → post-commit hook
 
 **为什么不用 daemon / PostToolUse hook**：daemon 轮询会漏检源码改动、误报 git 操作引起的 mtime 变化（日志刷 `Removed:` 但文件没删）；编辑器 PostToolUse hook 依赖宿主注入链路，不可控。git post-commit 时点明确、实现简单、与编辑器解耦。
 
-## mod：图谱新鲜度守护（自动追平 + 实时呈现 + 交互操作台）
+## 提交更新日志
 
-插件带一个 mod（`hooks/register.ts`，Claude Code v2.1.287+ 自动加载，旧版本静默忽略），补 post-commit hook 覆盖不到的场景（hook 未装 / 提交时 CLI 缺失 / 仓外提交 / 切分支）：
+每次提交触发 post-commit hook 时，往 `<仓库根>/.claude/logs/code-review-graph/post-commit.jsonl` 追加一行（整根 gitignore）：
 
-- **检测时机**：会话启动后首查（~100ms）→ 周期复查（180s）→ Bash 跑完 git 提交/拉取/变基/切分支类命令后去抖 3s 即时复查（等 post-commit hook 跑完）。
-- **检测方式**：`code-review-graph status` 的 `Built at commit` 对 `git rev-list --count <图谱commit>..HEAD`，得落后 commit 数。
-- **自动追平**：落后即自动跑 `code-review-graph update --skip-flows --repo <仓> --base <图谱commit>`（base 必须显式给图谱 commit——CLI 默认 `HEAD~1`，落后多提交会漏中间的），追平即恢复常亮。实测 65 commits 落后约 2s 追平。
-- **实时呈现**（1.3.0 起）：
-  - **常驻状态行**（输入框上方，健康也常亮不再隐身）：`图谱新鲜 · dev@12b8ac9`（单仓带分支@commit）/ `图谱新鲜 2/3` / `图谱落后 N commits · 自动更新中` / `自动更新未追平，手动: …` / `图谱未建 · 接入: …`，随每轮检查刷新。
-  - **带状区自适应工具栏**（1.6.0 起）：状态行文本按健康度**着色**（变基红/落后黄/未建 dim）+ 右侧按钮随状态自适应——**落后仓存在时多一枚 [更新落后] 一键修**（全部增量更新，不用开面板），平时只有 [面板]（点击直开，免敲 /crg）。带状区渲染时自动清掉纯文本状态行（**谁渲染谁清**，同一信息绝不双行），不渲染带状区的 surface 保留纯文本状态行 + /crg。
-  - **`/crg` 侧栏仪表盘**（状态页范式）：总览条（非零计数段 + `r` 键立即检查）→ 仓库卡按**严重度排序**（落后降序 → 变基 → 未建 → 新鲜垫底）；问题仓两行卡（图标+名+彩色徽标，dim 详情行），健康仓单行收起；状态**图标+颜色+文字三重编码**（`●▲✕○`，色弱可读）；相对更新时间（刚刚/N 分钟前/N 小时前）；底部图例。宽全屏终端停靠会话记录旁；开过一次跨会话自动恢复（`$.store` 记偏好，关掉即取消）。VS Code 扩展（v2.1.299+）在聊天面板内呈现（mono/weight 等 prop 被忽略时语义不丢——图标与文字承载状态）。
-- **面板交互操作台**（1.4.0 起，点击直接干活，不经 Claude）：
-  - 每仓行尾按钮：**[更新]**（增量 `update --base <图谱commit>`，幂等，健康仓也可手动刷）/ **[建图]**（未建仓，全量 `build`——增量 update 建不了空图）/ **[重建]**（已变基仓）+ **[诊断]**（**面板内**开操作菜单：`status 详情` / `全量重建` / `取消`——选择留在面板，不弹主会话对话框、不进会话流）。
-  - **未接入发现**：multi 工作区下面板扫出 workspace_root 里**没进配置**的 git 仓（一层子目录、上限 8 个），**[接入并建图]** 一键 `register` + `build` + 把仓库名写进 `.claude/code-review-graph.yaml` 的 `repos`（按钮文案即确认，不弹窗；python+pyyaml 追加，safe_dump 会重排格式——配置由 :setup 生成无注释，介意手写注释者勿用此按钮）。接入即纳入状态行与自动守护。
-  - **反馈全在面板内，不弹 toast 不进会话流**：点击瞬间按钮转 dim「更新中… / 建图中… / 接入中…」态（「立即检查」转「检查中…」），命令输出落面板**底部输出区**（跨刷新留存；标题 `✓` 绿 / `exit N` 红，超 12 行标截尾提示，[清空] 可清），操作后视图/状态行联动刷新——CLI 跑几秒到几十秒期间不再「点了像没点」。
-  - **纪律**：动作必须**显式点击**才执行（onPress 不顺手干别的）；同仓操作进行中连点只执行一次（护栏，按钮处于「…中…」态即提示）；手动更新是用户意图，不受自动更新「同一 HEAD 只试一次」护栏限制。底部图例与仓库行同色编码（绿/黄/红/灰）。
-- **查询结果附着标注**（1.6.0 起）：Claude 调 CRG MCP 工具查图谱时若**目标仓落后/未建/已变基**，在结果块现场追加警示行 + [立即更新/建图/重建]（`tool.call` 记 tool_use_id→repo_root 映射、`ToolResult` 按 id 归仓，引擎原渲染原样保留）——防「拿过期图谱结论改代码」的静默错误，按钮就在信息被消费的地方。目标仓健康/非守护仓 → 直通零噪音。
-- **手动兜底**：自动更新没追平（失败 / 图谱 commit 已不可达如 rebase 后 / 配置 `auto_update: false`）→ 状态行落回手动提示（`/crg` 面板，仓库行 [更新]/[重建] 一键修）。同一 HEAD 只自动尝试一次，不重复烧。
-- **静默边界**：未配置 / 未启用 → 状态行与面板数据静默清空；未建图在状态行给一行接入指引、面板标注 `未建图` 行，结构性诊断仍走 `/code-review-graph:doctor`。一切失败静默，不阻塞任何操作。mod 测试：`claude plugin test plugins/code-review-graph`。
+```json
+{"ts":"2026-11-30T08:00:00Z","status":"ok","ms":200,"commit":"12b8ac9"}
+```
+
+- `status`：`ok` 更新成功 / `fail` 更新失败 / `timeout` 超 60s 被兜底杀掉 / `cli-missing` 没装 CLI。
+- 图谱是否随提交更新、有没有超时，查这份日志；日志写入失败静默，不影响提交。
 
 ## 入口 command（手动触发）
 
@@ -56,7 +47,7 @@ git commit <某子仓库> → post-commit hook
 
 逐项检查 配置就绪 / 子仓库已注册 / 图谱非空 / git hook 已装 四项，输出 ✅/❌ 表 + 修复建议。图谱异常时跑这个定位问题。
 
-> 两个入口都是只读 + 按提示执行，不会动其他项目的已注册仓库。配置变更（加仓）的幂等补差由 `/crg` 面板「接入并建图」与手册 skill「接入自理」工作流覆盖。
+> 两个入口都是只读 + 按提示执行，不会动其他项目的已注册仓库。配置变更（加仓）的幂等补差由手册 skill「接入自理」工作流覆盖。
 
 ## 配置
 
@@ -95,7 +86,6 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 | `workspace_root` | multi | repos 子目录的父路径 |
 | `repos` | multi | 子目录名列表（YAML 多行列表） |
 | `repo_root` | single | 唯一仓库根路径 |
-| `auto_update` | mod | 缺省 `true`：检测到落后自动跑增量更新追平；`false` 只在状态行给手动提示 |
 
 > 配置用纯 YAML（非 frontmatter），Python `pyyaml` 解析。比 bash sed/awk 解析 YAML 稳，避免多行列表缩进坑。配置文件不进 git（项目 `.gitignore` 排除 `.claude/code-review-graph.yaml`）。
 
@@ -104,7 +94,6 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 - 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。用 uv 安装时建议统一到用户级目录：`UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin uv tool install code-review-graph`（`~/.nexusops/bin` 需在 PATH）；`uvx` 直跑仍可用。
 - 多仓库模式：各子仓库已 `code-review-graph register` + `build`。本插件用 git hook 触发更新，不依赖 daemon。
 - 单仓库模式：`repo_root` 已 register + build。
-- mod 图谱新鲜度守护：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+ 状态行可见）。旧版本忽略 mod 组件，其余功能不受影响。
 
 ## 安装
 
@@ -208,7 +197,7 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 2. `cd <path> && code-review-graph build`（建图）
 3. 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook
 
-或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build）；已接入工作区加仓用 `/crg` 面板「接入并建图」一键（register + build + 写进配置）。
+或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build）；已接入工作区加仓走手册 skill「接入自理」工作流（register + build + 写进配置）。
 
 ## Q7: 上游 `install` 的重复产物清理
 

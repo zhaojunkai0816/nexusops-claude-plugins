@@ -13,7 +13,7 @@
 
 | 项 | 要求 | 用途 |
 | --- | --- | --- |
-| Claude Code | CLI **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+） | mod 形态：ainmm 观测/资源仪表、code-review-graph 图谱守护、autotest 覆盖率驾驶舱；旧版忽略 `modules` 静默降级 |
+| Claude Code | CLI **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+） | mod 形态：ainmm 观测采集 / 会话水位监控；旧版忽略 `modules` 静默降级 |
 | ZCode | 支持插件市场 / hooks / `.mcp.json`（hooks 需 `~/.zcode/cli/config.json` 开 `hooks.enabled`） | 跨工具使用插件；mod 形态仅 Claude Code |
 | git | 任意现代版本 | 所有插件；CRG post-commit hook |
 | git hooks 挂载（本仓开发专属） | clone 后一次 `bash scripts/setup.sh`（含 `npm install` + `git config core.hooksPath .githooks` + 环境体检） | 本仓提交硬门：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；commit-msg 署名与会话 id 注入（`check-ai-signature.sh`），post-commit 追加溯源台账；**校验的 CLI 缺失直接拦提交并给安装指引（必须装，不降级放行）** |
@@ -101,10 +101,9 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 
 - CLI：`uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`；团队既有装法是 `uvx code-review-graph` 直跑）。
 - 配置解析：系统 `python3` / `python` / `py`（按解析链择一）+ `pyyaml`。
-- 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`（后续加仓可用 `/crg` 面板「接入并建图」一键）。
+- 项目侧接入：`.claude/code-review-graph.yaml` + 各仓 `register` / `build` + git post-commit hook —— 首次跑 `/code-review-graph:setup`（后续加仓走手册 skill「接入自理」）。
 - 可选 MCP 读取端：项目 `.mcp.json` 加 `code-review-graph serve`（command 用 `uvx`），`.mcp.json.example` 入库、`.mcp.json` 本地 gitignore。
 - 可选语义检索：`pip install "code-review-graph[embeddings]"`（或配云 provider 环境变量）。
-- mod 图谱守护：Claude Code 版本见第 0 节。
 
 ## 5. 测试与覆盖率
 

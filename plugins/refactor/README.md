@@ -19,7 +19,6 @@
 | agent | [@refactor:refactor-executor](agents/refactor-executor.md) | 重构执行者：唯一动生产代码的角色，只写新树，逐单元过门最小提交 |
 | agent | [@refactor:refactor-verifier](agents/refactor-verifier.md) | 独立验证者：重推导证据、跑脚本、呈现判定原文（只读，不软化不改判） |
 | skill | refactor:refactor-method | 证明优先重构方法论（user-invocable: false，agent/流程加载） |
-| mod | hooks/register.ts | 重构进度面板（进程内，`/refactor-panel`）：阶段轨道 / 门控状态 / 逐单元判定 / 下一步命令，详见下节 |
 | scripts | resolve_legacy.sh / trace_rules.py / proof_pack.py | 确定性工具：老仓路径解析 / 规则↔测试追踪 / 判定计算（见下） |
 
 ## 三轨
@@ -42,22 +41,6 @@ S0 意图 → S1 前置 → S2 盘点 → S3 规则【门①人工确认 P0】�
 - **状态在文件**：全部落 `.claude/refactor/<name>/`（INTENT/PLAN/UNITS/BUSINESS_RULES/VERIFICATION/evidence/decisions），换会话换人可续跑（`/refactor:status` 给下一步精确命令）。
 - **脚本算判定**：测试计数从 JUnit XML 解析、新旧输出逐字节比对、老侧零改动 git 复核——模型手填的计数与口述改动面不作数。
 - **逆向需规链（/refactor:specs）**：盘点 → 提取（含债与优化收割）→ 交叉复核 →【门① 现状确认】→ 翻译成 as-is 需规 → 忠实性三查 →【门② 债与优化处置】→ 落项目文档库（as-is 需规 + 域规则升格 + 债与 backlog 分流，修复项写 delta story 不改写基线）；与 start 共用工作空间断点续跑，后续动代码时 S2/S3 直接复用。
-
-## mod 进度面板（观察台）
-
-进程内 mod：`.claude/refactor/` 下有工作区时，输入框上方常驻一行状态摘要与 [面板] 按钮；`/refactor-panel` 开合侧栏面板。跨会话开过面板自动恢复（不抢焦点）。
-
-面板内容（全部读自状态文件，读不到就显示缺失，不推断）：
-
-- **阶段轨道**：意图 / 盘点 / 规则 / 计划 / 基线 / 执行（n/m）/ 验证——产物文件在即算该阶段有产出，与 `/refactor:status` 同口径
-- **门控**：门① 规则确认完整呈现（已确认 / 待确认 / P0 待确认 / 已否决，来自 BUSINESS_RULES.md 卡片状态字段）；门②计划批准与门③证明签收是人手勾的动作，面板只指路 PLAN.md 与 VERIFICATION.md 签收块，不代判
-- **单元判定**：真相源是 `scripts/proof_pack.py` 写的 VERIFICATION.json（脚本算判定，不信台账口算）；其缺失时回退 UNITS.md 判定列并如实呈现。未证明单元附脚本给出的首条原因；老仓脏 / HEAD 变化等工作区级原因单独列「需要处理」
-- **下一步**：按 `/refactor:status` 的推进语义给一条可粘贴命令。[填入输入框] 只填入提示框、不执行——人按 Enter 才跑；面板不代答任何人工决策
-- **多工作区**：并存多个 `<name>` 时 [切换] 按钮轮换
-
-数据刷新：会话启动、写类工具跑完（去抖，忙碌时自动放宽）、turn 结束与每 20 秒轮询；mtime 缓存避免重复解析。
-
-**版本基线**：Claude Code CLI v2.1.287+ / Desktop v2.1.286+ / VS Code 扩展 v2.1.299+；旧版本忽略 `modules` 键静默降级（command / agent / skill / scripts 不受影响）。VS Code 系 fork 的扩展市场版本可能滞后于基线，面板不出现即扩展版本不足。**ZCode 无进程内 mod 能力**，面板不可用，其余组件照常。
 
 ## 项目级配置（/refactor:init 产）
 

@@ -9,6 +9,7 @@
 ### 变更
 
 - refactor(ainmm)!: 知识库唯一入口 docs/README.md、去逐目录 README；docs 子系统迁 Python
+- refactor(mod)!: 收敛 mod 形态——删面板类，ainmm 只留水位与观测采集
 
 ## 5.0.0 - 2026-11-30
 

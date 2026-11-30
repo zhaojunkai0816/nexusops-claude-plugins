@@ -27,6 +27,5 @@
 | --- | --- |
 | `jacoco-autotest-loop`（补测闭环：循环 / ROI / `.autotest-loop/` 工作区） | `autotest:autotest-loop` |
 | `jacoco-cli`（CLI 用法：report / store / analyze / suggest / diff / trend） | `autotest:autotest-loop-cli` |
-| 覆盖率驾驶舱 mod（`/jacoco-loop` 只读面板）+ `bin/` + `lib/` + `tests/` | autotest 插件（`/plugin install autotest@nexusops-plugins`） |
 
 分析端 CLI（`nexusops-autotest-loop-cli`）随 autotest 插件分发并挂 PATH；本插件只产出 `.exec`，拿到数据后的 store / 分析 / 补测一律走 autotest 插件。

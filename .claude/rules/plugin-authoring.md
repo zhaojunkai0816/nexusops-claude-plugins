@@ -58,7 +58,7 @@ paths:
 - 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
 
 ### mod 型（进程内事件 hook + 界面，Claude Code v2.1.287+）
-- 结构：`hooks/hooks.json`（`"modules": ["./register.ts"]`，可与 settings hooks 的 `hooks` 键共存）+ `hooks/register.ts`（`export function register(on)`，纯函数导出供测试）+ `tests/*.test.ts`。
+- 结构：`hooks/hooks.json`（`"modules": ["./<entry>.ts"]`，入口文件通常为 `register.ts`，也可为独立宿主如 `lifeguard.ts`；可与 settings hooks 的 `hooks` 键共存）+ 入口文件（`export function register(on)`，纯函数导出供测试）+ `tests/*.test.ts`。
 - **observe 型 hook 必须 `next(e)` 直通 + `.catch` fail-open**；全程 try/catch、UI 状态静默清理，禁阻塞事件链。
 - 遥测 hook 必须 `{ to: 'collector' }` matcher（不加 validate 不过）。
 - `$` 只能传给**模块顶层**声明的函数（validate 硬约束）。

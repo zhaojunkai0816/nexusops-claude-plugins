@@ -296,8 +296,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **ainmm-init 底稿对账**：`skills/ainmm-init/references/`（verification-gates.md 门禁底稿 + pitfalls/ 陷阱底稿）存在性；被 init 步骤 8 机制 rules 生成流程、ainmm-guide 与 README 引用一致（底稿移动/更名后引用方要同步）。
 - **ainmm-self-improving 对账**：`skills/ainmm-self-improving/`（SKILL.md 单文件自包含）存在性；被 collaboration-contract（SOP ②⑧ 钩子）/ AGENTS.md「记忆」段（写入时机）/ update（self-improving 对账类）/ README 引用是否一致（skill 方法论引用一律走 `ainmm:ainmm-self-improving` 命名空间，不复制内容）。
 - **版本模块对账（project:version-management）**：项目已装 `.claude/rules/versioning.md` / `scripts/version-gate.sh` 时，按 `project:version-management` 的 references 逐项比对；未启用版本模块的项目跳过（没装不是漂移）。方法论与模板真相源在 project 插件，本命令只做漂移对账，不复制内容。
-- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 执行口径）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（插件级采集）存在性；被 `ainmm:ainmm-init` / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 `ainmm:ainmm-init` 的步骤 10 与 README 表要同步）。
-- **`references/observability.md` 对账**：插件根 reference（hooks/mod 采集细节、开关、降级行为）存在且与 hooks 实际行为一致；README 组件表只留一句话 + 指针，不复述实现细节。
+- **ainmm-observation 对账**：`skills/ainmm-observation/`（SKILL.md 执行口径）、`hooks/hooks.json` 与 `scripts/obs-capture.py`（项目级采集）存在性；被 `ainmm:ainmm-init` / ainmm-guide 评估 reference / README 引用是否一致（改观测架构后 `ainmm:ainmm-init` 的步骤 10 与 README 表要同步）。
 - **交叉链接失效**：reference 间 `[x](y.md)` 指向不存在的文件 → 标记/修。
 - **README 表格过期**：`plugins/ainmm/README.md` 的 skill/入口表与实际一致（新增/改入口或 skill 后要同步，如 update、ainmm-observation）。
 - **来源唯一维护**：来源 URL 只在 README「来源与致谢」一处维护（AINMM 框架 + 淘天《AI Coding 工程化》+ AgentLoop《AI Coding 的观测与科学降本》三个来源），skill/reference 不重复写 URL（避免多处漂移）。
@@ -354,8 +353,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - **只列清单**：知识库过程态污染（「待确认」/ 批次计划 / 调研基线 / flows 欠校准 / 单体大杂烩 / 里程碑命名）→ 退役处置清单；文头元数据行缺失、deprecated 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接、epic 旧状态词 → 提示补，不改语义。
 - **agents**（自动修）：用当前现状修正 AGENTS.md 过时段落（技术栈 / 目录 / 约定漂移），保持「地图而非手册」；与 rules/docs 重复的规范事实改为指针，只留一处。
 - **claude**（确认后删）：CLAUDE.md 合并退役——独有通用内容并入 AGENTS.md、Claude Code 专属移 `.claude/rules/`，然后删文件。不新建、不保留任何形态。
-- **crg**（列清单 + 指引）：漂移项按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；逐仓增量修走 `/crg` 面板）；`.mcp.json` / example / 配置 yaml 的补改随强制迁移第 2/4 步落盘，其余确认后落盘。
-- **observation**（确认后执行）：旧版项目级观测 hooks 条目移除（双采会重复计数；改 settings.json 前确认）；全局台账归档只提示，不删历史。
+- **crg**（列清单 + 指引）：漂移项按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（一键补齐；逐仓增量修走手册 skill「接入自理」）；`.mcp.json` / example / 配置 yaml 的补改随强制迁移第 2/4 步落盘，其余确认后落盘。
+- **observation**（确认后执行）：旧版项目级观测 hooks 条目移除（双采会重复计数；改 settings.json 前确认）；台账归档只提示，不删历史。
 
 **插件 reference（只体检 ainmm 自己的文档）**
 
@@ -391,7 +390,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致；禁止事项只留项目特有红线 + rules 指针，跨载体重复杂条目已列为去重项。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
-- [ ] observation：全局台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）、提交门禁与署名校验脚本始终与模板一致且 hook 接薄入口、溯源配置与 post-commit 台账已对账。
+- [ ] observation：台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）、提交门禁与署名校验脚本始终与模板一致且 hook 接薄入口、溯源配置与 post-commit 台账已对账。
 - [ ] 退役契约：旧签名与项目自有退役对象扫过全部 living Markdown（含子项目 README）、旧脚本/hook、退役规则 ID 与 `nexusops-rules` CLI 版本下限；现行文档已处置，ADR / review / delivery 等历史载体豁免。
 - [ ] 旧脚手架残留：`.claude/scripts/` 只剩 `.keep`、`.claude/agent-memory/` 等旧目录已列清单；`docs/` 下结论性报告已提示迁 `.claude/reports/<插件>/`。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。

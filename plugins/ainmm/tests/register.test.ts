@@ -6,7 +6,6 @@ import {
   commandOf,
   consumeCtx,
   ctxOfUsage,
-  fmtCompact,
   isEnabled,
   offerFirstTime,
   parseTaskMarker,
@@ -628,103 +627,5 @@ describe('项目任务台账（1.11.0）', () => {
       ],
     ])
     expect(appends.filter(a => a[0] === 'agent-spawn')).toHaveLength(1) // 仅首个成功 spawn 记启动
-  })
-})
-
-describe('/ainmm-report 快捷入口', () => {
-  /** 面板渲染入参（形状同 CRG 测试的 PANE fixture；requestId = PANE_ID） */
-  const PANE = {
-    plugin: 'ainmm',
-    component: 'Pane',
-    surface: 'terminal',
-    requestId: 'ainmm-observation',
-    viewport: { columns: 160, rows: 40 },
-    props: {
-      title: 'ainmm 观测',
-      isFocused: false,
-      bodyColumns: 80,
-      placement: 'dock',
-      scroll: { offset: 0, bodyRows: 30 },
-      view: {},
-    },
-  } as const
-  /** 命令输出块（/ainmm-report 返回的一行话是附着宿主；output 为引擎事件顶层字段） */
-  const CMDOUT = {
-    plugin: 'ainmm',
-    component: 'CommandOutput',
-    surface: 'terminal',
-    requestId: 'cmd-out-1',
-    viewport: { columns: 160, rows: 40 },
-    props: { command: 'ainmm-report', bodyColumns: 80 },
-    output: '观测面板已打开（侧栏）',
-  } as const
-  const RUN = {
-    command: 'ainmm-report',
-    args: '',
-    origin: { kind: 'composer' as const },
-    presentation: { isFullscreen: true, columns: 160 },
-  }
-
-  /** 渲染树可见文本（形状同 CRG 测试的 textOf） */
-  function textOf(tree: unknown): string {
-    if (typeof tree === 'string' || typeof tree === 'number') return String(tree)
-    if (Array.isArray(tree)) return tree.map(textOf).join('')
-    if (typeof tree !== 'object' || !tree) return ''
-    const props: unknown = Reflect.get(tree, 'props')
-    const lead = (prop: string) => {
-      const v = typeof props === 'object' && props ? Reflect.get(props, prop) : undefined
-      return typeof v === 'string' ? v : ''
-    }
-    return `${lead('label')}${lead('source')}${textOf(Reflect.get(tree, 'children') ?? [])}`
-  }
-
-  test('fmtCompact：K/M 压缩与非法值兜底', () => {
-    expect(fmtCompact(42)).toBe('42')
-    expect(fmtCompact(1234)).toBe('1.2K')
-    expect(fmtCompact(2500000)).toBe('2.5M')
-    expect(fmtCompact(undefined)).toBe('0')
-    expect(fmtCompact('nan')).toBe('0')
-  })
-
-  test('session.start 注册 ainmm-report 命令；命令开面板并渲染概览行', async ($, on) => {
-    const { commands, paneOpens } = wire(on)
-    await $.session.start(START)
-    expect(commands).toContain('ainmm-report')
-
-    await $.command.run(RUN)
-    expect(paneOpens.at(-1)).toMatchObject({ id: 'ainmm-observation', focus: true })
-    await flush() // 概览 query 是 fire-then-invalidate 异步链
-
-    const text = textOf(await $.ui.render(PANE))
-    expect(text).toContain('观测台账')
-    expect(text).toContain('30 天窗口')
-    expect(text).toContain('5 会话')
-    expect(text).toContain('skill 展开 7 次')
-    expect(text).toContain('120.0K') // 120000
-  })
-
-  test('对话窗附着：/ainmm-report 命令输出块现场附刷新按钮（可操作消息块）', async ($, on) => {
-    on('ui.render', () => ({ type: 'Text', props: {}, children: ['观测面板已打开（侧栏）'] })) // 原渲染底层
-    wire(on)
-
-    await $.session.start(START)
-
-    const tree = await $.ui.render(CMDOUT)
-    const text = textOf(tree)
-    expect(text).toContain('观测面板已打开') // 原渲染保留
-    expect(text).toContain('刷新概览') // 现场按钮：对话流内可操作
-  })
-
-  test('台账无数据（summary 非 0 退出）：概览行提示跑报告命令，不报错', async ($, on) => {
-    const { stats } = wire(on)
-    stats.code = 1
-    stats.body = ''
-    await $.session.start(START)
-
-    await $.command.run(RUN)
-    await flush()
-
-    const text = textOf(await $.ui.render(PANE))
-    expect(text).toContain('无观测数据')
   })
 })

@@ -23,7 +23,7 @@ nexusops-plugins/
 
 ## 架构：三层
 
-- **基础设施（hook 型）**：`code-review-graph`（增量图谱 + `/crg` 面板）、`guardian`（失败循环哨兵 + 文件预算 + 自交接 + hook 日志）。
+- **基础设施（hook 型）**：`code-review-graph`（增量图谱 + 提交更新日志）、`guardian`（失败循环哨兵 + 文件预算 + 自交接 + hook 日志）。
 - **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（含知识库建设与整理）。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘；观测交 `ainmm:ainmm-observation`。
 
@@ -34,7 +34,7 @@ nexusops-plugins/
 | 形态 | 结构 / 用途 |
 | --- | --- |
 | hook 型 | `hooks/hooks.json` + `hooks/scripts/*`，事件驱动自动跑 |
-| mod 型 | `modules` + `hooks/register.ts` + `tests/*.test.ts`，进程内事件 hook + 界面（Claude Code v2.1.287+） |
+| mod 型 | `hooks/hooks.json` 的 `modules` 键指向 `hooks/<entry>.ts` + `tests/*.test.ts`，进程内事件 hook / 界面（Claude Code v2.1.287+） |
 | command 型 | `commands/<name>.md`，手动 `/插件:名` 触发 |
 | skill 型 | `skills/<name>/SKILL.md` + `references/`，模型语义加载 / 流程程序化调用 |
 | CLI 型 | skill 直调标准 CLI，不写包装脚本、不注册常驻 MCP |

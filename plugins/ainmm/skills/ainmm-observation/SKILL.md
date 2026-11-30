@@ -106,7 +106,7 @@ user-invocable: true
 - 明细库 `detail-<YYYYMM>.jsonl` 天然按月分文件。
 - 开关走 userConfig 面板（`AINMM_OBS_ENABLED`）。
 - mod 侧读 register options，settings hook 侧读注入的 `CLAUDE_PLUGIN_OPTION_*`。
-- `AINMM_OBS_ENABLED=false` 全局关。
+- `AINMM_OBS_ENABLED=false` 关闭采集。
 - `AINMM_OBS_FULL=false` 只关全记录明细库，退回纯聚合。
 - `AINMM_OBS_TRACK_READS=false` 只关 Read 采集，只损 skill-read 指标。
 - Read 采集异步拉起 python 做路径过滤，重度阅读会话有 CPU 开销，介意可关。
@@ -196,7 +196,7 @@ skill description 是「70% 的工作」：难的不是内容，是让 agent 在
 
 ## 与 ainmm 其他能力的衔接
 
-- 观测闭环（hook 采集 + 全局台账 + 确定性报告 + 反馈调优）是 D5 自进化 12-16 分 / ML4 量化级的证据，评估分支据此打分。
+- 观测闭环（hook 采集 + 项目台账 + 确定性报告 + 反馈调优）是 D5 自进化 12-16 分 / ML4 量化级的证据，评估分支据此打分。
 - 评审质量旁路指标（评审轮次 rounds-to-pass / 误报率 / 判例分级）出自各项目 check_reports 判例记录。
 - 判例记录落 `.claude/specs/<specId>/check_reports/`，由 /agile-dev:director 返工闭环落盘。
-- 旁路指标不进全局台账、obs-report.py 不统计，要分析按判例记录单独汇总，别在台账/报告里找。
+- 旁路指标不进项目台账、obs-report.py 不统计，要分析按判例记录单独汇总，别在台账/报告里找。

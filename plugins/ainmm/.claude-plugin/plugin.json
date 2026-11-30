@@ -7,7 +7,7 @@
     "AINMM_OBS_ENABLED": {
       "type": "boolean",
       "title": "观测采集开关",
-      "description": "插件全局观测采集（~/.claude/observation 台账）总开关，默认开；关闭后不再记录 skill 使用事件"
+      "description": "项目级观测采集（.claude/logs/observation 台账）总开关，默认开；关闭后不再记录 skill 使用事件"
     },
     "AINMM_OBS_FULL": {
       "type": "boolean",
@@ -20,18 +20,6 @@
       "title": "提炼器语义分析开关",
       "description": "Stop 模式提炼器的 haiku 语义候选（统计候选之外的补充），默认关（耗 token）；关闭时只产出确定性统计候选",
       "default": false
-    },
-    "AINMM_LIFEGUARD_ENABLED": {
-      "type": "boolean",
-      "title": "会话要点引擎开关",
-      "description": "context-lifeguard 会话要点引擎（lifeguard mod）总开关，默认开；关闭后不采集任何会话要点（改动/测试状态/里程碑/决定/结论）",
-      "default": true
-    },
-    "AINMM_LIFEGUARD_SEMANTIC": {
-      "type": "boolean",
-      "title": "会话要点语义打标开关",
-      "description": "决定/结论类要点的小模型语义判定（频控限次），默认开；关闭后只采集确定性要点（改动/测试状态/里程碑/用户拍板），语义类不再产生",
-      "default": true
     }
   },
   "author": {

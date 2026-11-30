@@ -111,12 +111,7 @@
 - **UI 运行时轮（`live-<id>`）**：部署页人工操作/E2E 实时快照，采集件为独立仓 nexusops-fe-coverage-agent（CDP 拉取 / 页内 beacon 静默上报 → collector 聚合）；快照语义 = 操作路径覆盖（无断言强度），不设质量阈值。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
-**mod：覆盖率驾驶舱侧栏面板（`/jacoco-loop` 只读）**——闭环数字的侧栏速览，纯只读报表零写路径（子进程只 python 解析链探测出的解释器解析 config 与 CLI 只读取数），失败全静默；**全功能网页版驾驶舱由 CLI 自带**：`nexusops-autotest-loop-cli report serve`（只读 127.0.0.1:7319，项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势，2.1.0 起）：
-
-- **四区两态**：总览（多 label 分组行覆盖率/较上轮）· 趋势（归档聚合 + 当前库值）· 缺口明细（未覆盖行降序 + 下钻）· 对比（最近两轮自动配对）；未初始化仓只给初始化指引。
-- **刷新三时机**（全自动）：打开时 · 观察到 store 类命令去抖 3s · 打开期间周期刷新（默认 180s，面板关着零子进程）。
-- **userConfig（/config 面板配）**：`JACOCO_LOOP_PANEL_ENABLED`（默认开）、`JACOCO_LOOP_PANEL_INTERVAL_SECONDS`（默认 180，30–3600）。
-- 版本基线：CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+（旧版本忽略 `modules` 静默降级，三 skill 照常）；测试 `claude plugin test plugins/autotest`。
+**覆盖率驾驶舱**由 CLI 自带网页版提供：`nexusops-autotest-loop-cli report serve`（只读 127.0.0.1:7319，项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势，2.1.0 起）。
 
 ## 4. autotest-loop-cli
 
@@ -151,7 +146,7 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 /plugin install autotest@nexusops-plugins --scope project
 ```
 
-- **项目级启用**：本插件带 PostToolUse lint hook 与覆盖率驾驶舱 mod，用户级全局开会在所有项目触发；项目 `.claude/settings.json` 的 `true` 只声明启用，每台机器仍需 `--scope project` 安装一次。
+- **项目级启用**：本插件带 PostToolUse lint hook，用户级全局开会在所有项目触发；项目 `.claude/settings.json` 的 `true` 只声明启用，每台机器仍需 `--scope project` 安装一次。
 - 更新：`/plugin marketplace update` 后重启会话。
 - CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.0.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
 - CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）；旧名 `nexusops-jacoco` 与 `JACOCO_BIN` 环境变量不再支持。
@@ -164,11 +159,8 @@ plugins/autotest/
 ├── lib/nexusops-autotest-loop-cli.jar  # vendored fat jar 2.0.0（更新见 lib/README.md）
 ├── lib/README.md
 ├── hooks/
-│   ├── hooks.json                   # mod（modules）+ PostToolUse lint hook 合并注册
-│   ├── register.ts                  # mod：覆盖率驾驶舱 /jacoco-loop
+│   ├── hooks.json                   # PostToolUse / Stop lint hook 注册
 │   └── scripts/                     # python 适配器：autotest-cli-hook.mjs（协议互译，规则在 nexusops-rules CLI）+ 薄 sh 入口
-├── tests/register.test.ts           # mod 测试（claude plugin test）
-├── tsconfig.json                    # mod 类型检查基座
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
     ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 9 份：structure/assertion/allure/pitfalls/environment/field-contract-consistency + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）
@@ -185,7 +177,7 @@ plugins/autotest/
 | 能力 | 归属 |
 | --- | --- |
 | 覆盖率**采集**（maven/javaagent/jar/Docker 四档出 `.exec`、Maven HTML、ratchet 门禁） | `jacoco:jacoco`（采集专项插件） |
-| 覆盖率**分析/补测**（闭环 / CLI / 驾驶舱面板） | 本插件（`autotest:autotest-loop` / `autotest:autotest-loop-cli` / `/jacoco-loop`） |
+| 覆盖率**分析/补测**（闭环 / CLI / 网页驾驶舱） | 本插件（`autotest:autotest-loop` / `autotest:autotest-loop-cli`） |
 | 接口测试 / UI 测试 / BDD / 后端基础设施单测 | 本插件 |
 | 前端组件/单元测试方法论（Vitest + Testing Library） | `web:web-unit-test`（Vue 细节 `vue:vue-test`） |
 
