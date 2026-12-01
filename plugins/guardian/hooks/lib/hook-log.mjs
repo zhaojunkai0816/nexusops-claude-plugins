@@ -1,4 +1,4 @@
-// hook-log.mjs —— hook 观测日志库（guardian 为 canonical，其余插件复制件；复制时保持零依赖）。
+// hook-log.mjs —— hook 观测日志库 + 跨进程状态锁（guardian 专用，零依赖）。
 //
 // 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——会话流水 + errors.jsonl 异常留痕；
 // 流水按「会话 × hook」分文件（sessions/<session_id>/<plugin>-<hook>.jsonl），每行带 sid 便于跨文件关联；
@@ -6,6 +6,8 @@
 // 跨进程短锁（acquireLock / releaseLock / withLock）串行化同一状态文件的读-改-写。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
 // GUARDIAN_LOG=off 全关。日志目录 gitignore，落盘文本一律先 mask（防凭据/路径泄漏）。
+// 边界：其他插件不复制本库——写日志走 `nexusops-host`（lint / commit / signal 内置日志写入），
+// 机检 repo-hook-log-guardian-only 拦截插件侧副本。
 import {
   appendFileSync,
   closeSync,

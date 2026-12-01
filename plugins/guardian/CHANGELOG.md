@@ -2,6 +2,14 @@
 
 `guardian` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.6.7 - 2026-12-02
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(host)!: 市场 hook 切到 nexusops-host，删除五套适配器
+- 测试结果摘要迁 nexusops-host signal，删除 hook-log 副本
+
 ## 1.6.6 - 2026-11-30
 
 ### 变更

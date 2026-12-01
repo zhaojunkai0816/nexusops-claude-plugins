@@ -22,8 +22,8 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           （git ls-files 非空即红——commit-artifact-process 只扫暂存区，本条补存量 tracked 盲区）
   repo-git-hooks-active   git hooks 活性：.githooks/pre-commit|commit-msg 必须在库（随 clone 分发）；core.hooksPath
                           已设则必须指向含二者的目录（死挂即红——门禁静默失效形态）；未设挂载进 W 提示装机
-  repo-hook-log-sync      hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（采用本库的插件防漂移；
-                          .mjs 注释/格式机检归 L2 工具链 eslint+prettier，本脚本不做正则投影）
+  repo-hook-log-guardian-only  hook-log.mjs 仅 guardian 持有（其余插件日志统一走 nexusops-host，
+                          出现副本即 ERROR——插件侧不再携带本库）
   repo-host-launcher-sync nexusops-host.sh 通用 launcher 复制件 ↔ java canonical 逐字一致（防改一处漂六处）
   repo-component-reference-target  插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）；只校验
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
@@ -156,7 +156,7 @@ LEGACY_RULE_IDS = {
     "R14": "repo-agent-readonly-tools",
     "R15": "repo-process-artifact",
     "R16": "repo-git-hooks-active",
-    "R17": "repo-hook-log-sync",
+    "R17": "repo-hook-log-guardian-only",
     "R18": "repo-component-reference-target",
     "R19": "repo-prose-structure",
     "R20": "repo-command-boundary-matrix",
@@ -413,7 +413,7 @@ RETIRED_SKIP_FILES = {
 # （commit-artifact-process 只扫暂存区，此处补存量）
 PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 
-# repo-hook-log-sync hook-log 装机复制件：canonical 在 guardian（文件头声明），其余插件逐字一致
+# repo-hook-log-guardian-only hook-log 为 guardian 专用库：其余插件写日志走 nexusops-host，禁带副本
 HOOK_LOG_REL = os.path.join("hooks", "lib", "hook-log.mjs")
 HOOK_LOG_CANONICAL = "guardian"
 
@@ -458,7 +458,7 @@ RULE_LABELS = {
     "repo-agent-readonly-tools": "只读约束未落工具层",
     "repo-process-artifact": "过程产物文件名/入库",
     "repo-git-hooks-active": "git hooks 死挂",
-    "repo-hook-log-sync": "hook-log 复制件漂移",
+    "repo-hook-log-guardian-only": "hook-log 非 guardian 副本",
     "repo-host-launcher-sync": "host launcher 复制件漂移",
     "repo-component-reference-target": "组件引用目标不存在",
     "repo-prose-structure": "正文块/标题结构",
@@ -1631,28 +1631,24 @@ def check_r16_git_hooks():
         )
 
 
-def check_r17_hook_log_sync(plugins):
-    """hook-log.mjs 装机复制件 ↔ guardian canonical 逐字一致（防改一处漂六处）。"""
+def check_r17_hook_log_guardian_only(plugins):
+    """hook-log.mjs 只允许 guardian 持有（状态锁 / 原子写）；其余插件写日志统一走 nexusops-host。"""
     canonical = os.path.join(PLUGINS, HOOK_LOG_CANONICAL, HOOK_LOG_REL)
     if not os.path.isfile(canonical):
-        problems.append(("repo-hook-log-sync", f"[{HOOK_LOG_CANONICAL}] canonical {HOOK_LOG_REL} 缺失"))
+        problems.append(
+            ("repo-hook-log-guardian-only", f"[{HOOK_LOG_CANONICAL}] {HOOK_LOG_REL} 缺失（状态锁 / 原子写依赖它）")
+        )
         return
-    with open(canonical, "rb") as fh:
-        canonical_bytes = fh.read()
     for plugin in plugins:
         if plugin == HOOK_LOG_CANONICAL:
             continue
-        path = os.path.join(PLUGINS, plugin, HOOK_LOG_REL)
-        if not os.path.isfile(path):
-            continue  # 未采用本库的插件不适用
-        with open(path, "rb") as fh:
-            if fh.read() != canonical_bytes:
-                problems.append(
-                    (
-                        "repo-hook-log-sync",
-                        f"[{plugin}] {HOOK_LOG_REL} 与 guardian canonical 不一致——cp 同步（canonical 见文件头声明）",
-                    )
+        if os.path.isfile(os.path.join(PLUGINS, plugin, HOOK_LOG_REL)):
+            problems.append(
+                (
+                    "repo-hook-log-guardian-only",
+                    f"[{plugin}] {HOOK_LOG_REL} 为 guardian 专用库——插件侧写日志走 nexusops-host，禁带副本",
                 )
+            )
 
 
 def check_r28_host_launcher_sync(plugins):
@@ -1791,7 +1787,7 @@ def main():
     check_r14_agent_tool_decl(plugins)
     check_r15_process_dirs()
     check_r16_git_hooks()
-    check_r17_hook_log_sync(plugins)
+    check_r17_hook_log_guardian_only(plugins)
     check_r28_host_launcher_sync(plugins)
     check_r18_component_reference_target(plugins)
     check_r19_prose_structure(plugins)

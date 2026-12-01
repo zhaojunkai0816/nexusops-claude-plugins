@@ -28,7 +28,7 @@ nexusops:
   exemptions:
     # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check / repo-lint 各自消费本域规则）。
     # 例：
-    #   - rule: repo-hook-log-sync
+    #   - rule: repo-hook-log-guardian-only
     #     paths: [plugins/agile-dev/**]
     #     reason: 上游同步期间临时放行
     ignore: []

@@ -14,7 +14,7 @@
 ## 二、项目日志 `.claude/logs/`
 
 - 项目级运行日志/观测流水 → `.claude/logs/<来源>/`（现有 `hook/`：`sessions/<sid>/<plugin>-<hook>.jsonl` / `errors.jsonl` / `state/`）。
-- 新增写日志的 hook 复用 `hooks/lib/hook-log.mjs`（采用本库的插件复制件与 guardian canonical 逐字一致，`repo-hook-log-sync` 机检）；日志根可经 `GUARDIAN_LOG_DIR` 重定向。
+- 新增写日志的 hook 一律走 CLI（`nexusops-host` 的 lint / commit / signal 内置日志写入，`GUARDIAN_LOG_DIR` 可重定向日志根）；插件侧禁携带 hook-log 库副本（`repo-hook-log-guardian-only` 机检，库仅 guardian 持有，用于状态锁 / 原子写）。
 - 日志整根 gitignore（`.claude/logs/`）。
 
 ## 三、交接文件 `.claude/handoff/`
@@ -32,7 +32,7 @@
 ## 五、新插件接线
 
 - 写报告：路径用 `.claude/reports/<插件>/…`，command / skill / README 写同一条；**禁**新造 `.claude/<插件>/` 报告目录。
-- 写项目日志：路径用 `.claude/logs/<来源>/`，复用 `hook-log.mjs`。
+- 写项目日志：路径用 `.claude/logs/<来源>/`，经 CLI 写入（`nexusops-host` 内置日志；插件侧不带库副本）。
 - 写交接文件：路径用 `.claude/handoff/`，模板见 `guardian:handoff-template`。
 - 工具原生数据：保持工具默认路径，不搬进 `.claude/`。
 
@@ -40,6 +40,6 @@
 
 - [ ] 报告路径 `.claude/reports/<插件>/…`，无自造报告根。
 - [ ] 首次写报告时落 `.claude/reports/.gitignore`（`*` + `!.gitignore`）。
-- [ ] 项目日志 `.claude/logs/<来源>/`，复用 `hook-log.mjs`。
+- [ ] 项目日志 `.claude/logs/<来源>/`，经 CLI 写入（插件侧无 hook-log 副本）。
 - [ ] 交接文件落 `.claude/handoff/`，不自造交接目录。
 - [ ] 工作空间与工具原生目录保持原路径；确需例外时在 ADR 记理由。

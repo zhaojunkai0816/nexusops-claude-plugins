@@ -40,7 +40,7 @@
 - **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `code-quality:quality-metrics`（L3）**。
 - 规则总表 `nexusops-plugins list`。
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（会话内一次、不阻断；playwright 栈不启用）。
-- **测试结果摘要**：`PostToolUse(Bash)` 解析 pytest / npm·pnpm·yarn test / vitest 输出，注入一行通过/失败摘要；命令不匹配或解析不到计数时静默跳过。
+- **测试结果摘要**：`PostToolUse(Bash/PowerShell)` 经 `nexusops-host signal` 解析 pytest / npm·pnpm·yarn test / vitest 输出，注入一行通过/失败摘要并写 hook 观测流水；命令不匹配或解析不到计数时静默跳过。
 
 | 规则 ID | 规则 | 档 |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ plugins/autotest/
 ├── lib/README.md
 ├── hooks/
 │   ├── hooks.json                   # PostToolUse / Stop lint hook 注册
-│   └── scripts/                     # 通用宿主 launcher：nexusops-host.sh（协议互译在 nexusops-host）+ 薄 sh 入口
+│   └── scripts/                     # 通用宿主 launcher nexusops-host.sh（协议互译在 nexusops-host）+ test-signal.sh（测试摘要入口，调 nexusops-host signal）
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
     ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 9 份：structure/assertion/allure/pitfalls/environment/field-contract-consistency + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）

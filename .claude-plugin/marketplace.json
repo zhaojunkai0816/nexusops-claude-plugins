@@ -104,7 +104,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 接口测试 + Playwright UI 测试（场景设计/工程结构）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "4.0.0"
+      "version": "4.0.1"
     },
     {
       "name": "code-quality",
@@ -375,7 +375,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵 + 文件预算守卫 + 上下文水位与自交接（认领、租约、血缘与执行台账；/guardian:handoff 手动生成交接与续做提示词）+ hook 观测日志 + /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.6.6"
+      "version": "1.6.7"
     },
     {
       "name": "multica",
