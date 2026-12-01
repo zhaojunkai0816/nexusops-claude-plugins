@@ -18,17 +18,19 @@ user-invocable: false
 
 工程骨架与工具齐备性检查以本节为安装布局真相源，消费侧不复制安装内容。
 
+前置：`command -v nexusops-insight`（缺失见 PREREQUISITES 的 nexusops-insight 行）。
+
 机器级安装（一次装、多项目复用），三库同级放一个目录。默认用户级目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" install   # 缺啥装啥，已装跳过
+nexusops-insight metrics install   # 缺啥装啥，已装跳过
 ```
 
 - 装到 `~/.nexusops/tools/{crapper,dryer,mutator}`：团队 gitee 镜像，`--repo-base` 可换源。
 - `--tools-dir` / `QUALITY_TOOLS_DIR` 可覆盖安装目录。
 - 安装日志追加 `~/.nexusops/logs/metrics-install.log`。
-- 日志清理跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" logs clean`，默认保留 30 天。
-- CLI 未安装或需手工克隆时：
+- 日志清理跑 `nexusops-insight logs clean`，默认保留 30 天。
+- `nexusops-insight` 不可用或需手工克隆时：
 
 ```bash
 TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"   # 缺省 ~/.nexusops/tools
@@ -43,11 +45,11 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"   # 必须�
 
 ```bash
 [[ -f project.local.yaml ]] && { set -a; . ./project.local.yaml; set +a; }   # 项目级 QUALITY_TOOLS_DIR 收口
-node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" doctor   # 三库 + mutator/crapper 同级 + .metrics/ 忽略，一次报告
-node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" gate     # 质量硬门：读 .metrics/ 快照按阈值判定
+nexusops-insight metrics doctor   # 三库 + mutator/crapper 同级 + .metrics/ 忽略，一次报告
+nexusops-insight metrics gate     # 质量硬门：读 .metrics/ 快照按阈值判定
 ```
 
-- `metrics doctor` 任一 `[缺失]` → 跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" install` 补齐后重跑，不用人工判读代替。
+- `metrics doctor` 任一 `[缺失]` → 跑 `nexusops-insight metrics install` 补齐后重跑，不用人工判读代替。
 - 报告 `[INFO]` 只是覆盖率/快照提示，不阻塞。
 - CLI 未安装时手工核对：
 
@@ -56,8 +58,8 @@ TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"
 for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t installed" || echo "$t missing"; done
 ```
 
-- `missing` → 跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" install` 自动安装。
-- CLI 不可用才手工 clone（上方命令），不临时 `pip install`。网络不通即报阻塞，不跑门、不伪造通过。
+- `missing` → 跑 `nexusops-insight metrics install` 自动安装。
+- `nexusops-insight` 不可用才手工 clone（上方命令），不临时 `pip install`。网络不通即报阻塞，不跑门、不伪造通过。
 
 ### 运行时依赖与解析包
 
@@ -85,7 +87,7 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 | 变异位点侦察（不跑测试） | `"$TOOLS_DIR/mutator/mutator" --scan <file\|dir>` | 列出变异位点，先看规模再决定跑不跑 |
 | 变异测试（单文件起步） | `mutator <file>` | exit 0 全杀 / 2 基线测试挂 / 3 有幸存 |
 | 重复候选（`--changed` 只看改动） | `"$TOOLS_DIR/dryer/dryer"` | score ≥ 0.82（默认阈值）的候选对 + `.metrics/dry.edn` |
-| 质量硬门 | `node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" gate [--mutation]` | 按 `.metrics/` 快照判定，exit 0 过 / 1 不过 |
+| 质量硬门 | `nexusops-insight metrics gate [--mutation]` | 按 `.metrics/` 快照判定，exit 0 过 / 1 不过 |
 
 - 开销纪律：mutator 每个变异体跑一次测试，靠多 worker 并行与差分续跑降成本。
   - 差分续跑：幸存者与改动函数自动重测。
@@ -124,7 +126,7 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 - 执行顺序：
   1. `crapper --changed` / `dryer --changed` 生成 `.metrics/` 快照
   2. 核心逻辑补 `mutator`
-  3. `node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" gate [--mutation]`
+  3. `nexusops-insight metrics gate [--mutation]`
 - 快照缺失 = 门未执行，按不过处理。
 - 阈值可调：`--crap <n>` / `--dup <n>` 支持项目按成熟度收紧。
   - 放宽只能在项目台账留理由，不能绕过。

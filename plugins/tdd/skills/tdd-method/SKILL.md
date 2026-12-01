@@ -154,7 +154,7 @@ GREEN 走了捷径（硬编码 / 简化结构）不算错，**捷径不留痕才
 - 变异检查：mutator 是必需依赖（探测与用法查 `code-quality:quality-metrics` 第一节）。
   - 对本次改动的核心文件真跑一次，幸存变异体定性后补断言。
   - 缺 mutator 即停并引导安装，不用脑内检查代替。
-- 质量硬门 `code-quality:quality-metrics 的质量硬门（metrics-cli.cjs gate）`：CRAP < 10、重复 < 0.8、核心逻辑 `--mutation` 幸存 0。
+- 质量硬门 `code-quality:quality-metrics 的质量硬门（nexusops-insight metrics gate）`：CRAP < 10、重复 < 0.8、核心逻辑 `--mutation` 幸存 0。
   - 前置：生成 `.metrics/` 快照（按 `code-quality:quality-metrics`）；`--mutation` 需 CLI ≥ 2.2.0。
   - 门不过即返工：不以「先过再补」放行，无证据豁免不算过。
 

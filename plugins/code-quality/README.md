@@ -6,7 +6,7 @@
 
 | Skill | 管什么 |
 | --- | --- |
-| `quality-metrics`（hidden） | 三库安装布局（真相源）、调用速查、分数解读与行动映射；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0；`.metrics/` 快照与 `node "${CLAUDE_PLUGIN_ROOT}/bin/metrics-cli.cjs" gate` |
+| `quality-metrics`（hidden） | 三库安装布局（真相源）、调用速查、分数解读与行动映射；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0；`.metrics/` 快照与 `nexusops-insight metrics gate` |
 
 ## 边界
 
@@ -16,7 +16,7 @@
 
 ## 依赖
 
-- 度量工具随插件分发：`bin/metrics-cli.cjs`（`doctor` / `install` / `gate` / `logs`），零运行时依赖。
+- 度量命令面由公共 CLI `nexusops-insight` 提供：`metrics doctor / install / gate`、`logs clean`（随团队分发，缺失见根 `PREREQUISITES.md`）。
 - 三库机器级安装到 `~/.nexusops/tools`，mutator 必须与 crapper 同级；项目 `.gitignore` 加 `.metrics/`。
 
 ## 安装

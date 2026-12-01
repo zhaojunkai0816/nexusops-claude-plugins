@@ -35,7 +35,7 @@
 | `~/.nexusops/tools` | 插件下载的全局工具（crapper / dryer / mutator；uv 管理的工具可放 `tools/uv`） | `QUALITY_TOOLS_DIR` / `NEXUSOPS_HOME` |
 | `~/.nexusops/logs` | 可清理运行日志（`metrics-install.log` 等） | `NEXUSOPS_LOG_DIR` / `NEXUSOPS_HOME` |
 
-- 安装：`nexusops-plugins metrics install`；清理：`nexusops-plugins logs clean`（默认保留 30 天，`--dry-run` 演练）。
+- 安装：`nexusops-insight metrics install`；清理：`nexusops-insight logs clean`（默认保留 30 天，`--dry-run` 演练）。
 - **不搬**：系统级依赖（git / node / uv / docker 等）由系统包管理器管理；插件 vendored CLI（autotest-loop-cli fat jar）随插件分发；ainmm 观测台账是数据台账不是可清理日志，落各项目自身 `.claude/logs/observation/`（整根 gitignore）；上游工具自有目录（如 CRG daemon `~/.code-review-graph/`）按其约定。
 - uv 管理的工具建议统一目录：`UV_TOOL_DIR=~/.nexusops/tools/uv`、`UV_TOOL_BIN_DIR=~/.nexusops/bin`（bin 需在 PATH）；第三方插件自带 CLI（如 playwright-cli）按上游安装方式，不强制搬。
 
@@ -58,6 +58,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
 | **nexusops-plugins**（公共 CLI：lint / commit / push / version / explain / list / capabilities / env / config；人工 / CI 规则执行与 ainmm·guardian 的 config/env 依赖） | `command -v nexusops-plugins`（旧名 `nexusops-rules`） | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）。能力探测用 `nexusops-plugins capabilities -f json`。 |
 | **nexusops-host**（宿主适配：Claude Code / ZCode hook 的 lint / commit / doctor / session-id） | `command -v nexusops-host` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_HOST_BIN` 可指定可执行文件绝对路径 | 插件 hook 经它执行；`hooks/profile.json` 提供 label / failureEnv / companion，栈规则仍由 `project.yaml` 的 `nexusops.preset` 提供。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。 |
+| **nexusops-insight**（只读观测与诊断：质量度量 `metrics` / 日志 `logs` / 体检 `doctor`） | `command -v nexusops-insight` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24） | `nexusops-insight metrics doctor` 检查三库；`metrics install` 从团队镜像补齐；`metrics gate` 判定质量硬门；`doctor env` 做环境体检。 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -80,7 +81,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 Uncle Bob 开源 CLI 三件套，**质量硬门必需依赖**（缺任一即停，不降级人工判读）；机器级安装一次、多项目复用，三库**同级**放同一目录（`mutator` 必须与 `crapper` 同级）。默认装到 `~/.nexusops/tools`：
 
 ```bash
-nexusops-plugins metrics install   # 缺啥装啥，已装跳过（CLI ≥ 2.2.0；团队 gitee 镜像）
+nexusops-insight metrics install   # 缺啥装啥，已装跳过（团队 gitee 镜像）
 ```
 
 CLI 不可用时手工安装：
@@ -96,7 +97,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包；GitHub 不可达报 `DownloadError` 时，把缓存 manifest（macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`）对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑，下载仍按 sha256 校验。
 - **探测**：`for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
 - **缺失处理**：缺任一即报缺失并停止，引导安装；不降级人工判读、不伪造通过。
-- **硬门执行**：`nexusops-plugins metrics gate`（需 CLI ≥ 2.2.0）——CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0。
+- **硬门执行**：`nexusops-insight metrics gate`——CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0。
 
 ## 4. 代码图谱 code-review-graph
 
@@ -177,11 +178,11 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 
 ## 10. 一键体检
 
-首选 CLI 体检（确定性、毫秒级；覆盖二进制 / node 基线 / 私有载体跟踪 / .gitignore / 模板 / mcp example，需 CLI ≥ 0.13.0）：
+首选 CLI 体检（确定性、毫秒级；覆盖二进制 / node 基线 / 私有载体跟踪 / .gitignore / 模板 / mcp example，用 `nexusops-insight`）：
 
 ```bash
-nexusops-plugins doctor env --bin curl,uv,uvx,java,mvn,docker,mysql,antd,chrome-devtools,code-review-graph,playwright-cli
-nexusops-plugins metrics doctor   # 质量度量三库（crapper/mutator/dryer）
+nexusops-insight doctor env --bin curl,uv,uvx,java,mvn,docker,mysql,antd,chrome-devtools,code-review-graph,playwright-cli
+nexusops-insight metrics doctor   # 质量度量三库（crapper/mutator/dryer）
 ```
 
 CLI 未装时手工核对：

@@ -115,9 +115,9 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 
 安装布局真相源：`code-quality:quality-metrics` 第一节。
 
-- `nexusops-rules metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
+- `nexusops-insight metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
 - `project:project-scaffold` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。
-- 硬门由 `nexusops-rules metrics gate` 执行（CLI ≥ 2.2.0），安装日志在 `~/.nexusops/logs/`（`nexusops-rules logs clean` 清理）。
+- 硬门由 `nexusops-insight metrics gate` 执行，安装日志在 `~/.nexusops/logs/`（`nexusops-insight logs clean` 清理）。
 - 集成裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)，硬门与工程纪律裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)。
 
 **工程纪律参考**：[unclebob/ub-mode](https://github.com/unclebob/ub-mode)（上游无 LICENSE，不收录、不 vendor）——其「前提复盘 / 先减后加 / 从零重设计 / 领域术语表 / worktree 清理」等纪律已按职责并入 `debug:debug-method`、`code-review:code-review-method`、`refactor:refactor-method`、`architecture:evolution-planner` / `system-modeling`、`agile-dev` 收尾步骤。

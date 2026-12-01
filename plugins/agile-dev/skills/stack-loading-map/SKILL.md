@@ -28,7 +28,7 @@ user-invocable: false
 - `tdd:tdd-method`：实现节点按批次加载。
   - 核心逻辑/修 bug 必 test-first（红-绿-重构）。
   - 胶水/CRUD/样式/纯展示可 code-first（事后补测试）。
-- `code-quality:quality-metrics` + `code-quality:quality-metrics 的质量硬门（metrics-cli.cjs gate）`：交付前质量硬门。
+- `code-quality:quality-metrics`：交付前质量硬门（nexusops-insight metrics gate）。
   - 阈值：CRAP < 10 / 重复 < 0.8，`--mutation` 要求幸存 0，命令版本 ≥ 2.2.0。
   - 先按 skill 生成 `.metrics/` 快照再跑 gate。不过即返工，无证据豁免不算过。
 
