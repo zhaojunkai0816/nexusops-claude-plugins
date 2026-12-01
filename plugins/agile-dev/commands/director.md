@@ -83,7 +83,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
 4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 按 `autotest:test-design` 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码。
-   - 主会话跑 AC 覆盖核对（`autotest-cli.cjs ac`）+ 按 skill 六节结构核无静默遗漏。
+   - 主会话跑 AC 覆盖核对（`nexusops-autotest ac`）+ 按 skill 六节结构核无静默遗漏。
    - **story spec 的每条结果锚点必须映射到证据断言与断言层；锚点无映射 → 不上编码**（上抛设计/需求侧补）。
    - 不可验 AC / 未定义交互态上抛需求侧，不带病进编码。
    - 纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
@@ -140,8 +140,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **触发 Gate6 时**：主会话按下列方式执行，结果 `PASS` 才放行。
 
      ```bash
-     # 先加载 autotest:test-design，按其「AC 样例变异门」执行；工具在 autotest 插件 bin/autotest-cli.cjs
-     node "<autotest 插件目录>/bin/autotest-cli.cjs" ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 里的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/specs/<specId>/mutation
+     # 先加载 autotest:test-design，按其「AC 样例变异门」执行
+     nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 里的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/specs/<specId>/mutation
      ```
 
    - Gate6 结果处置：survived → 回 developer/auto-tester 补断言或改表驱动（只重跑受影响变异）；error → 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS；等价变异留证据后豁免。

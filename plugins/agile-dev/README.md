@@ -31,7 +31,7 @@
 - **测试与运维不单开入口**：qa-designer 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa-designer` / `@agile-dev:devops-engineer` 独立调。
   - **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story，编码前由 qa-designer 产 `TEST-DESIGN.md`（按 `autotest:test-design` 的六节结构：AC 层矩阵 / 结果锚点证据映射 / 交互面 / 字段三方 / 状态矩阵 / 文案），不可验 AC / 未定义交互态上抛需求侧；纯后端 API/UNIT 类 story 不前置，沿用覆盖率反推。
     - UI story 同批要求 feature 的 `docs/spec/.../feature-<x>/ui-states.json` 已产并通过 `validate`（13 项 coverage 逐项 covered 或 n-a + 理由）；标准见 `ui:ui-states`；UI 交付链依赖 ui 插件，缺 ui 时门禁前停下要求补装。
-  - **验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。
+  - **验收定稿后 qa-designer 聚合业务链路覆盖矩阵**（业务链 × 需求 ID × 层 × 机检结论，含 `非用户可见` 记账；锚点映射由 `nexusops-autotest ac` 机检承载，不抄测试路径入档）随 feature 基线落 `docs/spec/`；文案类断言以 spec 文案逐字表为期望源。
   - 测试补全（auto-tester 一体补测：设计+落码+自验）在用户明说要补测试时作为链尾补测棒接入；行/分支覆盖率债走 `autotest:autotest-loop`。
 
 ## 交付流纪律 skill
@@ -48,7 +48,7 @@
 
 - **测试按受影响集跑**：Gate3/Gate4/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [agile-delivery-flow · affected-test-scope](skills/agile-delivery-flow/references/affected-test-scope.md)。
 - **变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机、涉及金额/计费/权限/审批流转，或 spec 有结果锚点时，qa-designer 按 `autotest:test-design` 设计 `ac-examples.json` 与 runner 命令（样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`，按 `AC_EXAMPLES_FILE` 表驱动）。
-  - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（autotest-cli.cjs ac-mutation）`（CLI ≥ 5.1.0），样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
+  - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`，样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。
 - **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`；规则见 [agile-delivery-flow · self-audit-gate](skills/agile-delivery-flow/references/self-audit-gate.md)。

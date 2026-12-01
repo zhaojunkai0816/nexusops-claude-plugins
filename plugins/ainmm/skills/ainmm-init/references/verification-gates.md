@@ -111,7 +111,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 - `PASS`：全部执行变异 killed 且无 error；`survived` 说明断言弱、测试没消费样例或没读原产物，返工补断言；`error` 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS。
 - 分报变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），两个数不合并。
 - 差分复用：examples 内容哈希 + 测试实现哈希；默认 hard 级，单 story ≤50 个变异，只跑受影响用例。
-- 执行器：`autotest:test-design 的 AC 样例变异门（autotest-cli.cjs ac-mutation）`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
+- 执行器：`autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
 - 不替代 Gate4，也不替代源码质量度量（CRAP/变异/DRY 归 `code-quality:quality-metrics`）。
 
 ## 各栈命令形态速查（init 填实用）

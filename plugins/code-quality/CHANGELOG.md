@@ -2,6 +2,17 @@
 
 `code-quality` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.0.5 - 2026-12-01
+
+### 文档
+
+- 同步 autotest CLI 命令改名到各插件文档
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(insight)!: code-quality 改调 nexusops-insight，删除 vendored metrics-cli
+
 ## 1.0.4 - 2026-11-30
 
 ### 变更
