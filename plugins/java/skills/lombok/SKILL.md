@@ -117,7 +117,7 @@ public class AccountPo {
 
 - 正解：有 `@Builder.Default` 的字段若也可能走无参构造 + setter，直接在字段声明处初始化（`private int retry = 3;`）。
 
-## 四、机检红线（nexusops-rules，ERROR 拦截）
+## 四、机检红线（nexusops-plugins，ERROR 拦截）
 
 三条样板红线已升确定性机检（java 插件 hook 编辑即拦 + pre-commit 兜底，CLI ≥ 8.1.0），命中即改注解、删样板，不做「两种写法都行」的辩护：
 

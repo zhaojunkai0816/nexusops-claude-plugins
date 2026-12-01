@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // agile-dev-commit-gate.mjs —— agile-dev 提交纪律门禁的 CLI 适配器（Claude Code / ZCode 共用）。
 //
-// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-rules CLI
+// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-plugins CLI
 // （`commit --format json --only commit-,signature-`，单一提交守卫命令按前缀取纪律+署名域）；
 // 本文件只做 stdin 解析、git commit 识别、-m 消息提取与 deny 协议映射。
 // CLI 缺失/异常按 AGILE_DEV_DEBT_GATE_FAILURE_MODE（open 默认静默 / strict deny）。
@@ -41,7 +41,7 @@ function cwdOf() {
 
 /** 调 CLI：ok=false 表示基础设施异常。 */
 function callCli(args, cwd) {
-  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-rules'
+  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-plugins'
   const result = spawnSync(bin, args, { cwd, encoding: 'utf8', timeout: 20000 })
   if (result.error) {
     return { ok: false, reason: result.error.message }
@@ -50,7 +50,8 @@ function callCli(args, cwd) {
     return { ok: false, reason: result.stderr || `exit ${result.status}` }
   }
   try {
-    return { ok: true, findings: JSON.parse(result.stdout || '[]') }
+    const parsed = JSON.parse(result.stdout || '{}')
+    return { ok: true, findings: Array.isArray(parsed) ? parsed : parsed.findings || [] }
   } catch {
     return {
       ok: false,
@@ -170,7 +171,7 @@ const line = (f) => `- [${f.ruleId}] ${f.file}:${f.line} ${f.message}`
 if (red.length > 0) {
   deny(
     `这次提交被拦下：有 ${red.length} 项不符合团队提交规范。\n${red.map(line).join('\n')}\n` +
-      `逐条改完再提交；想看某条规则的说明：nexusops-rules explain <规则ID>`,
+      `逐条改完再提交；想看某条规则的说明：nexusops-plugins explain <规则ID>`,
   )
 }
 if (warn.length > 0) {

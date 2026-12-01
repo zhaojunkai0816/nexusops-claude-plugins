@@ -109,9 +109,9 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 ## 步骤 5：质量度量 CLI 检查
 
-必做，机器级一次装多项目复用。跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0），检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`。
+必做，机器级一次装多项目复用。跑 `code-quality:quality-metrics 的工具就绪检查（metrics-cli.cjs doctor）`（需 CLI ≥ 0.11.0），检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）、项目 `.gitignore` 含 `.metrics/`。
 
-- `[缺失]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone。
+- `[缺失]` 跑 `code-quality:quality-metrics 的工具安装（metrics-cli.cjs install）`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone。
   - 网络不通即报阻塞，不继续初始化。
 - 三库是质量硬门必需依赖，不降级、不跳过。
 - 布局与调用细节以 `code-quality:quality-metrics` 为准，本步只带最小动作。
@@ -171,9 +171,9 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 ## 步骤 3：逐项对表
 
-注释门存在性与基线可先跑 `nexusops-rules doctor gate`（CLI ≥ 8.4.0）拿机器清单（Java 两件 XML + pom 绑定 + 旧基线 `@author/@date` / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
+注释门存在性与基线可先跑 `人工核对注释门配置（项目脚手架标准）`（CLI ≥ 8.4.0）拿机器清单（Java 两件 XML + pom 绑定 + 旧基线 `@author/@date` / Python ruff `D` / 前端 eslint-plugin-jsdoc）。
 
-- lint 圈范围配置可跑 `nexusops-rules doctor lint`（CLI ≥ 1.1.0）拿机器清单。
+- lint 圈范围配置可跑 `人工核对 lint 圈范围配置`（CLI ≥ 1.1.0）拿机器清单。
   - 解析失败 / 非法条目 / 圈定路径不存在 → missing。
   - pytest 栈未圈范围且项目有 .py → info 提示。
 - 拿对应 reference 的版本表 + 必配清单 + Checklist 逐项 diff：
@@ -213,22 +213,22 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 
 ## 步骤 6：质量度量 CLI 检查
 
-必做，机器级。跑 `nexusops-rules metrics doctor`（需 CLI ≥ 0.11.0），检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`。
+必做，机器级。跑 `code-quality:quality-metrics 的工具就绪检查（metrics-cli.cjs doctor）`（需 CLI ≥ 0.11.0），检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）下 `crapper/`、`dryer/`、`mutator/` 三库齐备（mutator 必须与 crapper 同级）与项目 `.gitignore` 含 `.metrics/`。
 
-- `[缺失]` 跑 `nexusops-rules metrics install`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone。
+- `[缺失]` 跑 `code-quality:quality-metrics 的工具安装（metrics-cli.cjs install）`（CLI ≥ 2.2.0）自动补齐，CLI 不可用才手工 clone。
   - 网络不通即报阻塞，不继续对账。
 - 三库是质量硬门必需依赖，不降级、不跳过。
 - 已装齐则跳过（幂等）。
 
 ## 步骤 7：lint 圈范围对账（条件步，机器级）
 
-项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 按栈圈定生效目录（旧 `.claude/nexusops-rules.yaml` 迁移期兼容）。
+项目接规则 lint（hook / launcher / 手动全量）时，项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 按栈圈定生效目录（旧 `.claude/nexusops-plugins.yaml` 迁移期兼容）。
 
 - pytest 栈必圈：接口测试专项，不圈则全仓 .py 进检查面。
 - 条目相对 `project.yaml` 所在目录即项目根解析，前缀包含判定，findUp 最近配置优先。
 - 其余栈按工程布局按需。
 - 语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。
-- 补齐后跑 `nexusops-rules doctor lint` 复验 missing 清零（CLI ≥ 1.1.0）。
+- 补齐后跑 `人工核对 lint 圈范围配置` 复验 missing 清零（CLI ≥ 1.1.0）。
 - 项目不接 lint 或无对应栈源码可跳过（幂等）。
 
 ## 步骤 8：报告

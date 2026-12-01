@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // security-git-gate.mjs —— security Git 门禁的 CLI 适配器（Claude Code / ZCode 共用）。
 //
-// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-rules CLI：
+// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现在 nexusops-plugins CLI：
 // - 凭据：`commit [--push] --format json --only security-credential-`（单一提交守卫命令按前缀取凭据域）；
 // - 推送策略：`push --command "<git push …>" --format json`（受保护分支 push-protected-branch）。
 // 本文件只做 stdin 解析、git 命令识别、CLI 调用与 deny 协议映射。
@@ -38,7 +38,7 @@ function cwdOf() {
 
 /** 调 CLI：ok=false 表示基础设施异常。`--source` 为旧版 CLI 不识别时回退缺省扫描面重试一次。 */
 function callCli(args, cwd) {
-  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-rules'
+  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-plugins'
   const result = spawnSync(bin, args, { cwd, encoding: 'utf8', timeout: 20000 })
   if (result.error) {
     return { ok: false, reason: result.error.message }
@@ -47,7 +47,8 @@ function callCli(args, cwd) {
     return { ok: false, reason: result.stderr || `exit ${result.status}` }
   }
   try {
-    return { ok: true, findings: JSON.parse(result.stdout || '[]') }
+    const parsed = JSON.parse(result.stdout || '{}')
+    return { ok: true, findings: Array.isArray(parsed) ? parsed : parsed.findings || [] }
   } catch {
     return {
       ok: false,
@@ -209,7 +210,7 @@ if (red.length > 0) {
   const action = scope === 'push' ? '推送' : scope === 'commit+push' ? '提交和推送' : '提交'
   deny(
     `这次${action}被拦下：${summary.join('；')}。\n${lines}\n` +
-      `修复：${fixes.join('；')}。想看某条规则的说明：nexusops-rules explain <规则ID>。`,
+      `修复：${fixes.join('；')}。想看某条规则的说明：nexusops-plugins explain <规则ID>。`,
   )
 }
 if (warn.length > 0) {

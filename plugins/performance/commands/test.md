@@ -23,7 +23,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 1. 解析 `$ARGUMENTS`：目标链路/页面/接口/服务；没说就优先取 `/performance:analyze` 报告的待验证清单，其次 spec 性能节与交付「待专项验证」。
 2. 明确判定依据：有目标按目标；无目标有基线按退化 ≤10%；两者都无则本轮定位为「基线建立」，不宣告通过。
 3. 确认环境：非生产；共享环境先确认不影响他人并告知相关方；压测窗口与数据隔离写清。
-4. 读项目上下文与构建配置；`project.local.yaml` 的机器私有值用 `nexusops-rules env` 取，不解析 YAML、不猜凭据。
+4. 读项目上下文与构建配置；`project.local.yaml` 的机器私有值用 `nexusops-plugins env` 取，不解析 YAML、不猜凭据。
 5. 目标有歧义或多个候选场景 → AskUserQuestion 一次问清；用户说「都测」就按分层矩阵全跑。
 
 ## 第 1 步：加载方法论（MANDATORY）

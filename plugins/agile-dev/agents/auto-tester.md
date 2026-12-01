@@ -33,7 +33,7 @@ color: green
 
 - `autotest:autotest-loop` —— 补测闭环的**运行机制（必载必循）**：三链驱动（`unit-<id>` / `autotest-<id>` / `live-<id>` label 口径，勿混账）、测试分层边界（两问判据——**每个缺口先判层**）、ROI 四区分级排队、验收门防退化（产出侧断言/凑行数三查/mock 剧场判定/变异抽查——新落码用例逐条自查）、迭代终止四选一。CLI 数据闭环（store/analyze/suggest）归 loop 机制本体执行。
 - `autotest:pytest-api-autotest` —— pytest 接口自动化方法论：AO 四层落地、两层断言纪律、Allure 分层标签、DB 只读断言、用例设计；开发形态的 dev-workflow（四层基建模板 + 全流程，实现侧入口）是补测落码的操作对照，case-design（四类接口用例模板 + 用例设计八步推导法——从后端校验链 jakarta validation + 业务异常 + 错误码反推正向/负向/边界用例集）是设计对照；references 含 structure-rules（架构+建模+目录）/ assertion-rules（响应+DB 断言）。
-- `code-quality:quality-metrics`（补测模式必载）—— 质量硬门 + 度量信号：三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止，不降级继续；齐备则 crapper `--changed` 的 CRAP 分叠加 ROI 排序（「没测到且复杂」优先）、mutator 幸存者定位断言薄弱（补断言非补覆盖）、dryer 重复候选佐证，并核 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8）结果。
+- `code-quality:quality-metrics`（补测模式必载）—— 质量硬门 + 度量信号：三库必需（先按该 skill 第一节探测）——缺任一即报缺失并停止，不降级继续；齐备则 crapper `--changed` 的 CRAP 分叠加 ROI 排序（「没测到且复杂」优先）、mutator 幸存者定位断言薄弱（补断言非补覆盖）、dryer 重复候选佐证，并核 `code-quality:quality-metrics 的质量硬门（metrics-cli.cjs gate）`（CRAP < 10 / 重复 < 0.8）结果。
 - `autotest:playwright-ui-autotest`（按需，涉 UI 层）—— UI 测试一体方法论：场景设计（AC 分层 + 视觉层 AC 一一映射 + 交互面清单 + 正/负/边界/状态矩阵，`references/ui-case-design.md`）、工程结构（PO 四层/fixtures/数据/报告）、多环境与落码（稳健选器、web-first 断言、用例隔离）。
 - `web:web-unit-test`（按需，涉前端单元/组件层）—— 组件逻辑/hooks/schema 的测试设计与断言纪律、mock 边界、覆盖率阈值（JSON 喂 autotest-loop 单元轮）、组件单测与 E2E 分层判定（Vue 写法细节再查 `vue:vue-test`）。
 - `autotest:pytest-bdd`（按需，涉多请求业务流程/BDD e2e）—— Gherkin 场景 + 适用边界 + step_defs 薄胶水；先过适用边界再定 BDD 形态（负向越权/断言密集场景 pytest 编排更直接，不硬上 BDD）。

@@ -1,5 +1,5 @@
 // java.test.mjs —— java lint 适配器测试（stdin 模拟 + 协议断言 + errors.jsonl 元检查）。
-// CLI 经 NEXUSOPS_RULES_BIN 指向 stub-rules.mjs，不依赖真实 nexusops-rules。
+// CLI 经 NEXUSOPS_RULES_BIN 指向 stub-rules.mjs，不依赖真实 nexusops-plugins。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'

@@ -15,11 +15,11 @@ Multica 平台双 skill 插件：一个管平台怎么操作，一个管接入�
 
 ```bash
 command -v multica || echo "缺少 multica CLI"
-command -v nexusops-rules || echo "缺少 nexusops-rules（水位阈值读取依赖）"
+command -v nexusops-plugins || echo "缺少 nexusops-plugins（水位阈值读取依赖）"
 multica version
 ```
 
-- `nexusops-rules` 缺失时 guardian 静默走默认 `warn`，`project.yaml` 里的水位阈值不生效，不会自动交接。
+- `nexusops-plugins` 缺失时 guardian 静默走默认 `warn`，`project.yaml` 里的水位阈值不生效，不会自动交接。
 
 安装（macOS / Linux）：
 

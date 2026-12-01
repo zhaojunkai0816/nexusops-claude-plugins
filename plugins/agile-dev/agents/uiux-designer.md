@@ -15,7 +15,7 @@ color: magenta
 - **浮层与瞬态交互**：Dialog / AlertDialog / Sheet / Drawer / Popover / Toast / Tooltip / 右键菜单等所有非页面常驻的界面层——含二次确认（破坏性操作）、未保存离开拦截、嵌套浮层；**它们和页面一样是设计对象**，不是留给实现者临场发挥的细节
 - **线框与布局**：低保真先行定结构（页面/组件结构、栅格、层级、留白、视觉流），定稿后再细化高保真层级
 - **设计系统**：设计令牌（颜色/字号/间距/圆角/阴影，三层 primitive→semantic→component）、组件规格（按钮/表单/卡片/浮层/Toast 等的状态与变体）；**令牌以 `design-tokens.json` 的 shape 交付**（colors/typography/rounded/spacing/components），不产 DESIGN.md 令牌副本
-- **可执行约束清单**：把硬约束分成可 lint / 可测试 / 只能评审；可 lint 的写成规则意图（优先复用项目既有 eslint / nexusops-rules 规则），可测试的给断言意图——**设计交付不止 prose**
+- **可执行约束清单**：把硬约束分成可 lint / 可测试 / 只能评审；可 lint 的写成规则意图（优先复用项目既有 eslint / nexusops-plugins 规则），可测试的给断言意图——**设计交付不止 prose**
 - **响应式规格**：断点行为规格——mobile/tablet/desktop 各自布局怎么变、哪些元素隐去/折行/降级，不停留在"做适配"一句
 - **状态机与边界态**：组件/流程的状态流转、空/加载/错误/极限值/权限不足等边界
 - **UI 状态契约**：按 feature 维护 `ui-states.json` 内容——页面/状态（锚点/条件/期望/kind）、流转、批注，并写满 13 项 coverage（covered 指状态 ID，不适用写 n-a + 理由）；字段标准与清单见 `ui:ui-states`。契约内容交主会话落盘并跑校验。

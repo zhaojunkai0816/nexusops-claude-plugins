@@ -23,9 +23,9 @@ disable-model-invocation: true
    - AI 纪律：AI 跑脚本改版本字段、禁手写数字、直接发起发版，人只确认 major/publish。
    - 署名与会话 id 按 norms 口径自动注入，不剥除。
    - 敏感信息禁令：凡进 git 历史的文本（提交信息与代码注释同罪）禁密码/token/密钥。
-   - 兜底：`nexusops-rules commit` 凭据规则 security-credential-* 双面扫。
+   - 兜底：`nexusops-plugins commit` 凭据规则 security-credential-* 双面扫。
 2. 版本纪律（决策层）：AI 时代模型，构建身份 ≠ 发布版本。开发期版本字段冻结，变更登记在 CHANGELOG 的 `## [Unreleased]`。
-   - 发版期 AI 发起、项目执行：`nexusops-rules version plan` 只读算版本与 CHANGELOG 原料。
+   - 发版期 AI 发起、项目执行：`nexusops-plugins version plan` 只读算版本与 CHANGELOG 原料。
    - bump / 发版提交 / publish 归项目脚本或 CI。
    - 发版提交 `chore(release): vX.Y.Z` 即版本锚点，CLI 是可选加速与校验、不决定发版形态。
    - 人只确认 major 与 publish/deploy 两处。
@@ -35,27 +35,27 @@ disable-model-invocation: true
    - Java 多模块用 `${revision}` + flatten。
    - 全文 [references/versioning.md](references/versioning.md)。
 3. CHANGELOG（记录层）：提交即变更日志，发版时从提交历史生成，禁手写编造。
-   - AI 跑 `nexusops-rules version plan` 取分组原料。
+   - AI 跑 `nexusops-plugins version plan` 取分组原料。
    - 按 [changelog.md](references/changelog.md) 的流程翻译：定范围 → 分类 → 翻译成用户语言 → 噪音过滤 → 格式/变体。
 
 ## 发版推导与 Gate0 版本门禁
 
 ### 推导与门禁命令
 
-- 工具定位（`nexusops-rules` CLI ≥ 0.12.0，可选加速与校验）：CLI 只做「算」与「查」，推导版本 / CHANGELOG 原料、校验版本一致性。
+- 工具定位（`nexusops-plugins` CLI ≥ 0.12.0，可选加速与校验）：CLI 只做「算」与「查」，推导版本 / CHANGELOG 原料、校验版本一致性。
 - CLI 不写文件、不发版、不决定发版形态，装不装是项目选择。
 - 持续部署服务通常不装 release 门禁，产品库建议装冻结门禁。
-- 版本推导：`nexusops-rules version plan [--base <ref>] [--current <x.y.z>]`
+- 版本推导：`nexusops-plugins version plan [--base <ref>] [--current <x.y.z>]`
   - 从 Conventional Commits 按矩阵算 next version，输出 CHANGELOG 分组原料（只读，不写文件）。
   - 基线缺省取最近 `chore(release)` 发版提交，规则实现与文档在独立 CLI 仓。
-- 冻结门禁：`nexusops-rules version check --mode freeze`
+- 冻结门禁：`nexusops-plugins version check --mode freeze`
   - 普通提交禁带版本字段变更，发版提交 `--no-verify` 过。
   - 可集中发版的产品库 / 采用 Unreleased 累积的项目默认用。
-- 存量存在性门禁：`nexusops-rules version check --mode bump`
+- 存量存在性门禁：`nexusops-plugins version check --mode bump`
   - 产品代码有改动时，版本声明与 CHANGELOG 必须同时更新，缺一即拦。
   - 新增清单文件视为首次版本声明，初始脚手架不误拦。
   - 无法集中发版的纯手工逐笔交付才用（不用 freeze）。
-- Maven 一致性门禁：`nexusops-rules version check --pom-sync`
+- Maven 一致性门禁：`nexusops-plugins version check --pom-sync`
   - 拦 parent ref / 版本属性漏跟，仅 Maven 项目，`${revision}` 锁步布局下结构性不需要。
 
 ### 项目侧 hook 接入与署名
@@ -64,7 +64,7 @@ disable-model-invocation: true
   - 复制到项目 `scripts/`，按发版模式改 `MODE`，Maven 项目置 `POM_SYNC=1`。
   - CLI 缺失时如实提示并放行。
 - 敏感信息禁令兜底走项目 harness 初始化安装的两道门禁，占位符放行，检不住 ≠ 允许写。
-  - pre-commit → `scripts/commit-gate.sh`：调 `nexusops-rules commit`，扫 staged diff 凭据与提交纪律。
+  - pre-commit → `scripts/commit-gate.sh`：调 `nexusops-plugins commit`，扫 staged diff 凭据与提交纪律。
   - commit-msg → `scripts/check-ai-signature.sh`：`commit --message-file`，扫消息凭据与署名。
 - 接入：前端（husky 管理）→ `.husky/pre-commit`，无 npm 仓库 → 直装 `.git/hooks/pre-commit`。
   - 追加一行转发，逻辑本体在版本化的 scripts/，`core.hooksPath` 已设则加到该目录。

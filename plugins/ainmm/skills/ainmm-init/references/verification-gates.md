@@ -24,8 +24,8 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 提交前自动校验，拦截不合规提交。由 git pre-commit hook 触发，无需手动跑。
 
-- 核心校验①（版本模块，选装）：普通提交禁带版本字段变更。版本字段只由发版脚本改（方法见 `project:version-management` 的 versioning.md；发版提交 `--no-verify` 过）。门禁实现在 `nexusops-rules version check --mode freeze`（判定细节 `nexusops-rules explain version-freeze`），薄入口 `project:version-management` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
-- 核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性，拦「bump 后跟全没有」（判定细节 `nexusops-rules explain version-pom-sync`）。门禁实现在 `nexusops-rules version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
+- 核心校验①（版本模块，选装）：普通提交禁带版本字段变更。版本字段只由发版脚本改（方法见 `project:version-management` 的 versioning.md；发版提交 `--no-verify` 过）。门禁实现在 `nexusops-plugins version check --mode freeze`（判定细节 `nexusops-plugins explain version-freeze`），薄入口 `project:version-management` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
+- 核心校验②（版本模块，选装；Java/Maven）：pom 版本一致性，拦「bump 后跟全没有」（判定细节 `nexusops-plugins explain version-pom-sync`）。门禁实现在 `nexusops-plugins version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
 - 核心校验③（默认装）：commit 署名与会话 id 自动注入，不剥除；门禁 `scripts/check-ai-signature.sh`（commit-msg）。
   - 挂 commit-msg hook（只有它拿得到 message 文件路径），脚本模板：[check-ai-signature.sh](../../ainmm-norms/references/scripts/check-ai-signature.sh)。
 
@@ -111,7 +111,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 - `PASS`：全部执行变异 killed 且无 error；`survived` 说明断言弱、测试没消费样例或没读原产物，返工补断言；`error` 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS。
 - 分报变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），两个数不合并。
 - 差分复用：examples 内容哈希 + 测试实现哈希；默认 hard 级，单 story ≤50 个变异，只跑受影响用例。
-- 执行器：`nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
+- 执行器：`autotest:test-design 的 AC 样例变异门（autotest-cli.cjs ac-mutation）`（CLI ≥ 5.1.0）；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
 - 不替代 Gate4，也不替代源码质量度量（CRAP/变异/DRY 归 `code-quality:quality-metrics`）。
 
 ## 各栈命令形态速查（init 填实用）

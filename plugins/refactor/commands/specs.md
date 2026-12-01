@@ -44,7 +44,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 7. **升格与翻译**：「已确认/已修正」卡升格域规则载体（标准落点 `docs/domain/`，按项目落点约定推断）；调 `@refactor:requirements-writer`（投喂已确认卡集 + 升格落点 + 文档库落点约定；可按 feature 分批）→ as-is 需规三层草稿 + `TRACE.md` 追溯表 + 疑似缺陷清单。
 8. **三查 + 产品质量维**：主会话按忠实性三查对照；产品质量维按上节口径评审/自查 → FAIL 退回翻译返工（最多 2 轮仍败停下问用户）。
 9. **门②债与优化处置**：`DEBT.md` 候选逐条三选一；「本期修」项回投 requirements-writer 补 delta story（AC 标注旧行为 → 新行为，as-is story 不改写）。
-10. **落盘**：需规三层 → 项目文档库 requirements 载体（epic `_index.md` + feature 目录 + story 文件，命名与文头 schema 按项目文档体系约定）；delta story 同树落盘；技术债落项目 debt 载体（带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）；落盘内容引用项目内文件用 markdown 相对链接；跑 `nexusops-rules docs check`（ERROR 零命中；CLI 未装如实报，不阻塞）。
+10. **落盘**：需规三层 → 项目文档库 requirements 载体（epic `_index.md` + feature 目录 + story 文件，命名与文头 schema 按项目文档体系约定）；delta story 同树落盘；技术债落项目 debt 载体（带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）；落盘内容引用项目内文件用 markdown 相对链接；跑 `ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）`（ERROR 零命中；CLI 未装如实报，不阻塞）。
 11. **收尾**：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定（素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactor-method` 收尾学习事件节；有则落项目既有载体，无则显式记「本轮无沉淀项」）。
 12. **交付汇总**：先说结论（逆向了什么、产出了什么），再给可复核证据（产物路径），再列没做或跳过的项与原因，最后列要拍板的事；用户可见文本说人话（评审结论翻成通过/退回/待确认，不裸内部代号）。汇总内容：范围与阶段进度 + 产物路径（需规/域规则/债/backlog）+ 人工门状态 + **决策与风险（自主 N / 待你确认 M / 遗留 K）**——有待你确认项时明确「停在这里等你拍板」+ 下一步（见「相关」）。
 

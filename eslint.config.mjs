@@ -31,7 +31,13 @@ const EXPORTED_FUNCTION_CONTEXTS = [
 
 export default [
   {
-    ignores: ['node_modules/**', ...VENDORED],
+    ignores: [
+      'node_modules/**',
+      ...VENDORED,
+      // 构建产物（规则包 / 工具 bundle）：由 CLI 仓 esbuild 生成，不手工维护
+      'plugins/*/rules/*-pack.mjs',
+      'plugins/*/bin/*.cjs',
+    ],
   },
   js.configs.recommended,
   jsdoc.configs['flat/recommended'],

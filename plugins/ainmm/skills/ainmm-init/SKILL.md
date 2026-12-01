@@ -95,8 +95,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 | 纯文档仓库、无发版产物的脚本 / 配置集合、无下游消费版本的个人工具 | 推荐「不启用」，两步都跳过，不引用 `project:version-management` |
 | 用户明说不要 | 不问，直接标「不启用」 |
 
-- 门禁形态 `nexusops-rules version check`（freeze / bump / pom-sync）。
-  - 判定细节 `nexusops-rules explain version-*`。
+- 门禁形态 `nexusops-plugins version check`（freeze / bump / pom-sync）。
+  - 判定细节 `nexusops-plugins explain version-*`。
 - `check-ai-signature.sh`（署名校验 + 溯源）与版本无关，默认装（步骤 9）。
 - `project:version-management` 设 `disable-model-invocation: true`。
   - Claude 不能经 Skill 工具调它，直接 Read 其 references。
@@ -134,7 +134,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
   - 仓外参考仓 → `REPO_<仓库名大写>`。
   - 连接信息用应用实际变量名（`DATABASE_URL`、`APP_TIMEZONE`）或服务限定名（`MYSQL_*`）。
   - 按归属加限定词，避开通用名（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）。
-  - bash 需要时 `nexusops-rules env` 输出 `KEY=value` 供 eval。
+  - bash 需要时 `nexusops-plugins env` 输出 `KEY=value` 供 eval。
   - 载体规范见插件库 `.claude/rules/plugin-config.md`。
 - 收集信号：步骤 2/3 发现 workspace 之外的协作仓 → `REPO_*`。
 - 连接信息优先用应用实际读取的变量名。

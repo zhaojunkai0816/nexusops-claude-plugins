@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// stub-rules.mjs —— nexusops-rules CLI 测试替身（按 STUB_RULES 模式输出 canned findings）。
+// stub-rules.mjs —— nexusops-plugins CLI 测试替身（按 STUB_RULES 模式输出 canned findings）。
 //
 // 测试经 NEXUSOPS_RULES_BIN 指向本文件，模拟 CLI 的各形态输出：
 //   red/warn/two/empty → 合法 JSON findings（STUB_RULE_ID 定制规则 ID，默认 X01）
@@ -96,4 +96,18 @@ const map = {
     severity: 'WARN',
   })),
 }
-process.stdout.write(JSON.stringify(map[mode] || []))
+const findings = map[mode] || []
+const error = findings.filter((f) => f.severity === 'ERROR').length
+process.stdout.write(
+  JSON.stringify({
+    schemaVersion: 1,
+    summary: {
+      error,
+      warn: findings.length - error,
+      total: findings.length,
+      shown: findings.length,
+      truncated: false,
+    },
+    findings,
+  }),
+)

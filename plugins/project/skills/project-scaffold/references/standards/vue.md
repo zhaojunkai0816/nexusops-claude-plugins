@@ -62,7 +62,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 - Tailwind 4：CSS 入口一行 `@import "tailwindcss";` 即生效；与 element-plus 共存注意样式优先级（冲突时 `@layer` 归位，不全局覆盖组件库类）。
 - 设计令牌（必配）：根 `design-tokens.json` 是唯一真相；按 `ui:design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类，值不从 Markdown 手抄。
 - 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入；Vue 模板选择器按 `eslint-plugin-vue` AST 适配，禁 element-plus 之外的组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层。
-- 通用技术红线（Snowflake ID 等）由 `nexusops-rules lint --stack vue` 兜底，与项目 eslint 并行。
+- 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack vue` 兜底，与项目 eslint 并行。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
 - prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。

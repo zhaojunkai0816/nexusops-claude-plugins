@@ -73,7 +73,7 @@ const payload = readPayload()
 const sid = String(payload.session_id || payload.sessionId || '').replace(/[^A-Za-z0-9-]/g, '')
 const root = rootDirOf(payload)
 
-/** project.local.yaml 机器私有配置（启动器已通过 nexusops-rules env 注入；此处只读默认值兜底）。 */
+/** project.local.yaml 机器私有配置（启动器已通过 nexusops-plugins env 注入；此处只读默认值兜底）。 */
 function intEnv(name, fallback) {
   const n = Number.parseInt(String(process.env[name] || ''), 10)
   return Number.isFinite(n) && n > 0 ? n : fallback

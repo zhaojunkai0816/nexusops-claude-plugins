@@ -33,7 +33,7 @@
 
 - [ ] 仓库角色文件、runbook、契约与证明载体已存在。
 - [ ] 项目 `.claude/settings.json` 已项目级启用 `guardian`，水位模式与阈值已配置。
-- [ ] run worktree 内 `nexusops-rules env` 能读到水位模式与阈值。
+- [ ] run worktree 内 `nexusops-plugins env` 能读到水位模式与阈值。
 - [ ] 对象清单、关键字段与影响面已给用户确认。
 - [ ] 回退顺序已写清。
 - [ ] 批量创建脚本支持从失败点继续。

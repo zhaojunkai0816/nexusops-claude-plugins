@@ -2,7 +2,7 @@
 name: multica-integration
 description: "本 skill 用于设计并评审 Multica 接入方案：当用户要设计或评审 Multica 交付链、把现有流程搬到 Multica、规划状态与 workflow、判断怎么拆 issue、设计编排器与子代理分工时使用。覆盖交付/台账项目、issue 层级、人工门、并行与上下文水位续跑。"
 user-invocable: false
-allowed-tools: Bash(multica *), Bash(git *), Bash(nexusops-rules *), Read, Grep, Glob
+allowed-tools: Bash(multica *), Bash(git *), Bash(nexusops-plugins *), Read, Grep, Glob
 ---
 
 # 设计 Multica 接入

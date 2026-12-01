@@ -36,6 +36,7 @@ __pycache__/
 node_modules/
 plugins/lucide-icons/skills/lucide-icons/cache/
 
+
 # Claude Code 本地 marketplace 调试缓存(file 源调试产生,不入库)
 .plugins-cache.json
 # plugin eval 运行产物(官方约定不进 git)

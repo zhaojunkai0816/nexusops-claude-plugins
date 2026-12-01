@@ -3,7 +3,7 @@
 > 记录层方法论。本文件只管「怎么把提交翻译成用户语言」。
 
 - 自动化位次：有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md)「前端 monorepo 落地」节）。
-- 其余项目由 AI 跑 `nexusops-rules version plan` 取分组原料后翻译（半自动，禁手写编造）。
+- 其余项目由 AI 跑 `nexusops-plugins version plan` 取分组原料后翻译（半自动，禁手写编造）。
 - 本文件的方法同样用于周报月报汇总、应用商店文案等变体场景。
 - 信号来源：分类矩阵（type → CHANGELOG 归列）在 [commit-convention.md](commit-convention.md)，版本号决策在 [versioning.md](versioning.md)。
 
@@ -11,10 +11,10 @@
 
 ## 流程
 
-1. 定范围：按用户指定取提交区间（日期区间 / 最近 N 条 / `<ref>..HEAD`）。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界）。版本模块项目直接跑 `nexusops-rules version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
+1. 定范围：按用户指定取提交区间（日期区间 / 最近 N 条 / `<ref>..HEAD`）。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界）。版本模块项目直接跑 `nexusops-plugins version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
 
    ```bash
-   nexusops-rules version plan                        # 缺省基线：最近 chore(release) 发版提交
+   nexusops-plugins version plan                        # 缺省基线：最近 chore(release) 发版提交
    git log --no-merges <上次发版提交>..HEAD --pretty=format:"%h %s"   # 无 CLI 时手工取（或按日期 --since）
    ```
 
@@ -51,7 +51,7 @@
 ## 纪律
 
 - 开发期登记 `## [Unreleased]`：变更发生时就记入 Unreleased（不写版本号），发版时整体归位为版本节，条目仍以提交历史为上游，不凭记忆编造。
-- AI 生成，禁手写：AI 跑 `nexusops-rules version plan` 取分组提交，再按下列规则翻译成用户语言，禁编造、禁事后补条目。
+- AI 生成，禁手写：AI 跑 `nexusops-plugins version plan` 取分组提交，再按下列规则翻译成用户语言，禁编造、禁事后补条目。
 - 不编造：每条说明必须能对应到具体 commit（hash 可查），找不到用户可感收益的改动宁可不列。
 - 不泄密：内部代号、未发布功能、安全细节（如漏洞原理）、内部系统名不进 changelog。
 - 破坏性变更永不静默：有 `BREAKING CHANGE` 一定置顶并写清用户要做什么。

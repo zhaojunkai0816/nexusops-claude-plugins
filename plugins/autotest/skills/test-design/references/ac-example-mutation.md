@@ -1,10 +1,10 @@
 # AC 样例变异门（条件门）
 
-> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0）。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
+> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
 
 ## 它回答什么
 
-现有 `nexusops-rules autotest ac` 做的是引用级静态追溯：这条 AC 有没有被某个测试引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
+现有 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac` 做的是引用级静态追溯：这条 AC 有没有被某个测试引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
 
 两类变异：
 
@@ -94,7 +94,7 @@ pytest -q tests/mutation/runner/test_ac_mutation.py
 门控流程在验收阶段执行：
 
 ```bash
-nexusops-rules autotest ac-mutation \
+node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation \
   --examples tests/mutation/examples/<specId>.json \
   --runner "<测试设计给出的 runner 命令>" \
   --implementation-path "tests/mutation/**" \
@@ -102,7 +102,7 @@ nexusops-rules autotest ac-mutation \
   --work-dir .claude/specs/<specId>/mutation
 ```
 
-- 需 `nexusops-rules` CLI ≥ 5.1.0，安装见根 `PREREQUISITES.md`。
+- 执行器随 autotest 插件分发（`bin/autotest-cli.cjs`），无需额外安装。
 - `--examples` 指向版本化样例文件。`--work-dir` 是过程目录（缺省 `./.ac-mutation`，项目侧 `.gitignore` 掉）。
 - `--implementation-path` 参与实现哈希（可重复），也可用 `--implementation-hash` 显式给。
 - `--mutation-level`（缺省 `hard`）：examples 哈希 + 实现哈希都匹配才复用上次结果。
@@ -118,9 +118,9 @@ nexusops-rules autotest ac-mutation \
 样例 + runner + 断言推荐作为代码库的一部分，变异执行器是独立的 meta-test 作业，不塞进默认测试套件：
 
 - 默认测试套件（`pytest` / `playwright test` / `mvn test`）：只跑基准样例，必须全绿。开发者内环跑它，不跑变异。
-- 变异作业（CI 独立 job，如 `ac-mutation`）：对受影响样例跑 `nexusops-rules autotest ac-mutation`，每个变异期望测试失败。PR 跑受影响样例（`--mutation-level hard`），夜间/发版跑全量样例。
+- 变异作业（CI 独立 job，如 `ac-mutation`）：对受影响样例跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation`，每个变异期望测试失败。PR 跑受影响样例（`--mutation-level hard`），夜间/发版跑全量样例。
 - manifest 缓存：`<work-dir>/manifest.json` 放 CI cache，按 examples + 实现哈希复用，不提交入库。
-- CI 里的执行器：安装 `nexusops-rules` CLI（≥ 5.1.0）后直接调用 `autotest ac-mutation`。CLI 是跨平台 Node 实现，CI 不需要 Python，也不在插件里维护第二份执行器。
+- CI 里的执行器：用本插件 `bin/autotest-cli.cjs ac-mutation`（跨平台 Node 实现，CI 不需要 Python）。
 - 门禁关系：CI 变异作业失败 = 样例变异门 FAIL。等价变异用项目过滤器或豁免清单处理，不能让作业静默通过。
 
 ## 5. 判定与返工

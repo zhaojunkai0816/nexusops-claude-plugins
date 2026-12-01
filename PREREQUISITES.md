@@ -16,7 +16,7 @@
 | Claude Code | CLI **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+） | mod 形态：ainmm 观测采集 / 会话水位监控；旧版忽略 `modules` 静默降级 |
 | ZCode | 支持插件市场 / hooks / `.mcp.json`（hooks 需 `~/.zcode/cli/config.json` 开 `hooks.enabled`） | 跨工具使用插件；mod 形态仅 Claude Code |
 | git | 任意现代版本 | 所有插件；CRG post-commit hook |
-| git hooks 挂载（本仓开发专属） | clone 后一次 `bash scripts/setup.sh`（含 `npm install` + `git config core.hooksPath .githooks` + 环境体检） | 本仓提交硬门：pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；commit-msg 署名与会话 id 注入（`check-ai-signature.sh`），post-commit 追加溯源台账；**校验的 CLI 缺失直接拦提交并给安装指引（必须装，不降级放行）** |
+| git hooks 挂载（本仓开发专属） | clone 后一次 `bash scripts/setup.sh`（含 `npm install` + `git config core.hooksPath .githooks` + 环境体检） | 本仓提交硬门：pre-commit 跑 `nexusops-plugins commit`（commit / signature / security-credential 规则组）+ `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）；commit-msg 署名与会话 id 注入（`check-ai-signature.sh`），post-commit 追加溯源台账；**校验的 CLI 缺失直接拦提交并给安装指引（必须装，不降级放行）** |
 | curl | 任意现代版本 | HTTP 接口、健康检查、下载 |
 | python3 / python / py + pyyaml | Python 3.11+ | 插件配置 YAML 解析（CRG / react 等）、ainmm mod 入册脚本；Windows 无 `python3` 常名，脚本按 `python3 → python → py` 择一 |
 | Node.js + npm/npx | ≥ 18（antd / chrome-devtools 建议 ≥ 20） | CLI 工具、playwright-cli、lucide-icons |
@@ -35,7 +35,7 @@
 | `~/.nexusops/tools` | 插件下载的全局工具（crapper / dryer / mutator；uv 管理的工具可放 `tools/uv`） | `QUALITY_TOOLS_DIR` / `NEXUSOPS_HOME` |
 | `~/.nexusops/logs` | 可清理运行日志（`metrics-install.log` 等） | `NEXUSOPS_LOG_DIR` / `NEXUSOPS_HOME` |
 
-- 安装：`nexusops-rules metrics install`；清理：`nexusops-rules logs clean`（默认保留 30 天，`--dry-run` 演练）。
+- 安装：`nexusops-plugins metrics install`；清理：`nexusops-plugins logs clean`（默认保留 30 天，`--dry-run` 演练）。
 - **不搬**：系统级依赖（git / node / uv / docker 等）由系统包管理器管理；插件 vendored CLI（autotest-loop-cli fat jar）随插件分发；ainmm 观测台账是数据台账不是可清理日志，落各项目自身 `.claude/logs/observation/`（整根 gitignore）；上游工具自有目录（如 CRG daemon `~/.code-review-graph/`）按其约定。
 - uv 管理的工具建议统一目录：`UV_TOOL_DIR=~/.nexusops/tools/uv`、`UV_TOOL_BIN_DIR=~/.nexusops/bin`（bin 需在 PATH）；第三方插件自带 CLI（如 playwright-cli）按上游安装方式，不强制搬。
 
@@ -48,7 +48,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
 | --- | --- | --- | --- |
 | **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local.yaml` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
-| **multica** | `command -v multica`；水位阈值读取另需 `command -v nexusops-rules` | `brew install multica-ai/tap/multica`；或 `curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh \| bash` | `multica setup` 连接 Cloud；`multica setup self-host` 连接自托管。凭据由 CLI 管理，不进仓库；`nexusops-rules` 缺失时 guardian 水位回落默认 `warn` |
+| **multica** | `command -v multica`；水位阈值读取另需 `command -v nexusops` | `brew install multica-ai/tap/multica`；或 `curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh \| bash` | `multica setup` 连接 Cloud；`multica setup self-host` 连接自托管。凭据由 CLI 管理，不进仓库；`nexusops` 缺失时 guardian 水位回落默认 `warn` |
 | **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
 | **performance（k6）** | `command -v k6` 或 `docker run --rm grafana/k6 version` | `brew install k6`；或 Docker 镜像 `grafana/k6` | 无；场景参数走 `__ENV` / `.env`，真实凭据不进仓库 |
 | **performance（前端指标）** | `command -v lhci \|\| npx --no-install @lhci/cli --version`；本机 Chrome | `npm i -D @lhci/cli size-limit`（项目 devDeps） | `lighthouserc.json` / `size-limit` 配置 |
@@ -56,7 +56,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
-| **nexusops-rules**（lint / 提交守卫 / 项目规范 / 度量就绪检查，java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖与 knowledge 的命令依赖） | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（`~/.npmrc` 已指云效制品库；Node ≥ 24） | `NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）；`metrics doctor` 需 ≥ 0.11.0；`version check` / `version plan`（Gate0 版本门禁与发版推导）需 ≥ 0.12.0；`doctor env`（环境与配置载体体检）需 ≥ 0.13.0、`doctor context`（AI 上下文体检）需 ≥ 0.16.0、`doctor gate`（注释门配置体检）需 ≥ 0.17.0；`docs index` / `docs drift`（知识库索引与保鲜漂移）需 ≥ 0.14.0；`doctor lint`（lint 圈范围配置体检）需 ≥ 1.1.0；`lint.scan_paths`（`project.yaml` 的 `nexusops.rules.lint` 按栈圈定生效目录）需 ≥ 1.1.0；`lint --respect-gitignore`（按 .gitignore 过滤构建产物噪声）需 ≥ 1.2.0；`autotest ac`（AC 覆盖矩阵）需 ≥ 2.0.0；`docs check`（知识库规范检查）需 ≥ 2.1.0（docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0）；`version plan --module`（多模块发版推导）与 `commit --verbose`（通过摘要）需 ≥ 2.8.0；`metrics install` / `metrics gate` / `logs clean`（工具安装 / 质量硬门 / 日志清理）需 ≥ 2.2.0；`commit.credentials.allow_paths`（凭据豁免，`project.yaml` 的 `nexusops.rules.commit`）与 `doctor commit`（豁免配置体检）需 ≥ 2.5.0；java-repository-mapper-injection / java-service-mapper-injection（DDD 数据访问依赖收口）需 ≥ 2.9.0；`push`（push-protected-branch 受保护分支策略）与 `push.protected_branches` 配置需 ≥ 2.15.0；配置载体统一 `project.yaml`（顶层 `nexusops` 分节）+ `project.local.yaml` 深合并 + `env` 子命令（展平 `nexusops.env` 供 hook `eval`）需 ≥ 2.18.0；`nexusops.knowledge` 知识库分节（旧 `nexusops.ainmm` 兼容）需 ≥ 8.6.0；`session-id`（docs 文头 `originSessionId` 取宿主会话 ID）需 ≥ 3.1.0；ts-* 跨框架规则与 react/vue 规则 ID 迁移（选 react/vue/node 时自动并入）需 ≥ 4.0.0；security-credential-* 全拼规则 ID 与 exemptions.ignore 统一豁免需 ≥ 5.0.0；`autotest ac-mutation`（AC 样例变异门）需 ≥ 5.1.0；档位值 `ERROR` / `WARN` 与短码删除（lint 输出契约、hook 适配器）需 ≥ 6.0.0；`docs-prose-structure` / `docs-prose-layout`（正文可读性）需 ≥ 7.1.0；`provenance` 子命令与 `signature-unknown-identity` 规则（签名策略反转）需 ≥ 8.0.0；`rules.preset` / `rules.overrides`（规则预设与逐条调档，未配置默认 base）需 ≥ 9.0.0 |
+| **nexusops-plugins**（公共 CLI：lint / commit / push / version / explain / list / capabilities / env / config；java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-plugins`（旧名 `nexusops-rules`） | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）；插件只保留 hook 壳，不再分发规则包。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。能力探测用 `nexusops-plugins capabilities -f json`。 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -79,7 +79,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 Uncle Bob 开源 CLI 三件套，**质量硬门必需依赖**（缺任一即停，不降级人工判读）；机器级安装一次、多项目复用，三库**同级**放同一目录（`mutator` 必须与 `crapper` 同级）。默认装到 `~/.nexusops/tools`：
 
 ```bash
-nexusops-rules metrics install   # 缺啥装啥，已装跳过（CLI ≥ 2.2.0；团队 gitee 镜像）
+nexusops-plugins metrics install   # 缺啥装啥，已装跳过（CLI ≥ 2.2.0；团队 gitee 镜像）
 ```
 
 CLI 不可用时手工安装：
@@ -95,7 +95,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **语法解析包**：`tree-sitter-language-pack` 首次解析语言时从 GitHub Release 下载解析器包；GitHub 不可达报 `DownloadError` 时，把缓存 manifest（macOS `~/Library/Caches/tree-sitter-language-pack/<版本>/manifest.json`，Linux `~/.cache/tree-sitter-language-pack/<版本>/`）对应平台的 `url` 加镜像前缀（如 `https://ghfast.top/`）后重跑，下载仍按 sha256 校验。
 - **探测**：`for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
 - **缺失处理**：缺任一即报缺失并停止，引导安装；不降级人工判读、不伪造通过。
-- **硬门执行**：`nexusops-rules metrics gate`（需 CLI ≥ 2.2.0）——CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0。
+- **硬门执行**：`nexusops-plugins metrics gate`（需 CLI ≥ 2.2.0）——CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0。
 
 ## 4. 代码图谱 code-review-graph
 
@@ -172,15 +172,15 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **架构图渲染**（diagramming 插件可选；architecture 依赖它出图）：`graphviz`（`brew install graphviz`）用于 DOT → SVG/PNG；`structurizr-cli` 用于 Structurizr DSL 校验/导出。两者未装不影响交付——图源文件照常落盘，缺失时如实说明即可。
 - **uml-viewer**（第四库）：动态 UML 可视化，需 Clojure CLI + Java 21+；不进交付链，需要看图再装。
 - **外部 skill 依赖**（agile-dev 可选增强）：见 [plugins/agile-dev/README.md](plugins/agile-dev/README.md)「可选外部 skill 依赖」。
-- **AST 精查随 CLI 打包**：`nexusops-rules` 内置 web-tree-sitter WASM（java/python 语法），J06/J11/J15/J16/J18/J19/J20/J25 与 pytest AST 规则无需单独安装；解析失败自动回退正则（只少进不退）。
+- **AST 精查随 CLI 打包**：`nexusops-plugins` 内置 web-tree-sitter WASM（java/python 语法），J06/J11/J15/J16/J18/J19/J20/J25 与 pytest AST 规则无需单独安装；解析失败自动回退正则（只少进不退）。
 
 ## 10. 一键体检
 
 首选 CLI 体检（确定性、毫秒级；覆盖二进制 / node 基线 / 私有载体跟踪 / .gitignore / 模板 / mcp example，需 CLI ≥ 0.13.0）：
 
 ```bash
-nexusops-rules doctor env --bin curl,uv,uvx,java,mvn,docker,mysql,antd,chrome-devtools,code-review-graph,playwright-cli
-nexusops-rules metrics doctor   # 质量度量三库（crapper/mutator/dryer）
+nexusops-plugins doctor env --bin curl,uv,uvx,java,mvn,docker,mysql,antd,chrome-devtools,code-review-graph,playwright-cli
+nexusops-plugins metrics doctor   # 质量度量三库（crapper/mutator/dryer）
 ```
 
 CLI 未装时手工核对：

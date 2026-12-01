@@ -68,7 +68,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" check
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" drift --report-unmanaged
-nexusops-rules doctor context
+人工核对 AI 上下文载体（AGENTS.md / docs / MEMORY.md）
 git status --short
 ```
 

@@ -83,7 +83,7 @@ function checkMemory(root) {
 
 function checkDocsIndex(root) {
   if (!existsSync(join(root, 'docs', 'README.md'))) return []
-  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-rules'
+  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-plugins'
   try {
     const r = spawnSync(bin, ['docs', 'index', '--check'], {
       cwd: root,

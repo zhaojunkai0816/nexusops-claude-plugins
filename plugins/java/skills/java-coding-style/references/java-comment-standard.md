@@ -88,4 +88,4 @@ C2 豁免（按名字形态与注解判定）：
 必须配 `propertyExpansion`（上方 `config_loc=${maven.multiModuleProjectDirectory}`）：maven-checkstyle-plugin 3.6.0 在 `configLocation` 用文件路径时不自动注入 `config_loc`，不配会报 `Property ${config_loc} has not been set`。
 
 3. Gate1（`mvn compile`）即含注释门；违规按 Gate 红处理，当批返工。
-4. 执行层级：编辑时 java 插件 hook 即时提示（正则 / AST 级；ORM 注释机检需 `nexusops-rules` CLI ≥ 8.5.0）；构建时 Checkstyle（AST 级，权威门禁）；评审时 S1–S8 + code-review。
+4. 执行层级：编辑时 java 插件 hook 即时提示（正则 / AST 级；ORM 注释机检需 `nexusops-plugins` CLI ≥ 8.5.0）；构建时 Checkstyle（AST 级，权威门禁）；评审时 S1–S8 + code-review。

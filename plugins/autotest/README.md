@@ -34,12 +34,12 @@
 
 **PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则）：
 
-- Node 适配器调 **`nexusops-rules` CLI**（栈 `pytest`，规则实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
+- Node 适配器调 **`nexusops` CLI**（栈 `pytest`，规则由项目 `nexusops.preset` 自动加载）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
 - 轮次收尾复查未提交改动：B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复。
 - 安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
 - **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `code-quality:quality-metrics`（L3）**。
-- 规则总表 `nexusops-rules list --stack pytest`。
-- **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-rules CLI / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（会话内一次、不阻断；playwright 栈不启用）。
+- 规则总表 `nexusops-plugins list`。
+- **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops CLI / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（会话内一次、不阻断；playwright 栈不启用）。
 - **测试结果摘要**：`PostToolUse(Bash)` 解析 pytest / npm·pnpm·yarn test / vitest 输出，注入一行通过/失败摘要；命令不匹配或解析不到计数时静默跳过。
 
 | 规则 ID | 规则 | 档 |
@@ -58,9 +58,9 @@
 | pytest-faker-direct-import | Factory 层直接 import faker（须走项目 Fake 封装） | ERROR |
 | pytest-raw-assert | `tests/` / `services/` 裸 `assert`（须 `ResponseChecker` / `require_*` / `check_*`；纯逻辑自检须注释） | ERROR |
 
-规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；实现在 CLI 仓 `src/rules/pytest/rules.ts`，台账见 CLI 仓 `docs/rules/pytest/`（4 份分类台账）。规则以全拼 ID 引用。
+规则 ID 全局唯一（`pytest-<规则名>`），输出与代码注释都用它；规则源码与台账随预设仓 `nexusops-claude-plugins-preset` 维护（`docs/rules/pytest/`），项目 `nexusops.preset` 开启后 CLI 自动加载。规则以全拼 ID 引用。
 
-档位判据：本插件全部规则为 **ERROR 拦截**（exit 2 反馈给 Claude 即时修复，非阻塞）；WARN 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`nexusops-rules lint --stack pytest <file.py|dir>`（退出码 0=干净、1=有 ERROR 拦截）。
+档位判据：本插件全部规则为 **ERROR 拦截**（exit 2 反馈给 Claude 即时修复，非阻塞）；WARN 提醒档只保留给「检测本身无法确定性判定」的启发式规则，不用于给存量/项目现状开豁免。手动全量扫描：`nexusops-plugins lint <file.py|dir>`（可选 `--stack pytest` 收窄；退出码 0=干净、1=有 ERROR 拦截）。
 
 消费侧圈范围：pytest 栈定位是接口测试专项，建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.pytest` 圈定测试工程目录（CLI ≥ 1.1.0；全仓扫时杂散 .py 会进检查面，规则自带 tests/services 目录段 scope 兜底）；手动全量加 `--respect-gitignore`（CLI ≥ 1.2.0，按 .gitignore 过滤构建产物噪声），圈范围配置失效跑 `doctor lint` 体检（missing 即退出 1）。
 
@@ -78,11 +78,11 @@
 
 **PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则）：
 
-- Node 适配器 `autotest-cli-hook.mjs`（栈经参数区分）调 **`nexusops-rules` CLI**（栈 `playwright`，实现在独立 CLI 仓）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
+- Node 适配器 `autotest-cli-hook.mjs`（栈经参数区分）调 **`nexusops` CLI**（栈 `playwright`，规则由项目 `nexusops.preset` 自动加载）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
 - Stop 复查只拦 ERROR。
 - 生效需 CLI ≥ **2.7.0**；CLI 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。
 - 规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。
-- 规则总表 `nexusops-rules list --stack playwright`。
+- 规则总表 `nexusops-plugins list`。
 
 | 规则 ID | 规则 | 档 |
 | --- | --- | --- |
@@ -95,7 +95,7 @@
 
 - 模式全部锚定 Playwright API 面（`locator(` / `getBy*(` 实参、`page.$` 系成员、`.nth(` 接收链），不限文件名作用域。
 - 消费侧圈范围：建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.playwright` 圈定 e2e 目录收窄检查面。
-- 手动全量：`bash hooks/scripts/playwright-lint.sh <file|dir>` 或 `nexusops-rules lint --stack playwright <路径>`（台账见 CLI 仓 `docs/rules/playwright/locator-discipline.md`）。
+- 手动全量：`bash hooks/scripts/playwright-lint.sh <file|dir>` 或 `nexusops-plugins lint <路径>`（台账随预设仓 `docs/rules/playwright/locator-discipline.md`）。
 
 ## 3. autotest-loop 补测闭环
 
@@ -160,7 +160,7 @@ plugins/autotest/
 ├── lib/README.md
 ├── hooks/
 │   ├── hooks.json                   # PostToolUse / Stop lint hook 注册
-│   └── scripts/                     # python 适配器：autotest-cli-hook.mjs（协议互译，规则在 nexusops-rules CLI）+ 薄 sh 入口
+│   └── scripts/                     # python 适配器：autotest-cli-hook.mjs（协议互译，规则包在本插件 rules/）+ 薄 sh 入口
 ├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
 └── skills/
     ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 9 份：structure/assertion/allure/pitfalls/environment/field-contract-consistency + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）

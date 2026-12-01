@@ -12,15 +12,15 @@ color: green
 
 ## 你的职责
 
-- **测试设计（设计模式，链上前置，调用方明示）**：developer 编码前产测试设计、不落码。**必载 `autotest:test-design` 并按它的六节结构产出 `TEST-DESIGN.md`**；先跑 `nexusops-rules autotest ac` 拿 AC 层机器清单。不可验 AC / 未定义交互态在设计期上抛需求侧，不带病进编码。
+- **测试设计（设计模式，链上前置，调用方明示）**：developer 编码前产测试设计、不落码。**必载 `autotest:test-design` 并按它的六节结构产出 `TEST-DESIGN.md`**；先跑 `autotest:test-design 的 AC 覆盖核对（autotest-cli.cjs ac）` 拿 AC 层机器清单。不可验 AC / 未定义交互态在设计期上抛需求侧，不带病进编码。
   - AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言全部按 skill 规则执行，不凭记忆。
   - **UI 状态契约门（项目机制）**：story 有 UI/交互面时必须先有 feature 的 `docs/spec/.../feature-<x>/ui-states.json`（或工作空间草稿 `.claude/specs/<specId>/ui-states.json`），运行 `加载 `ui:ui-states`，按其校验命令执行 validate --states <path>` 通过；契约缺失或失败不进编码。核对契约 coverage 与交互面清单一致，不适用项理由是否成立；契约条目与 AC/状态矩阵冲突时上抛，不自行改语义。
   - **契约缺失时的兜底**：UI story 没有 feature 契约时，设计模式同批产契约内容（按 `ui:ui-states`），交主会话落盘并校验；无法确定的状态上抛设计/需求，不臆造。契约是状态清单的唯一结构化载体，`TEST-DESIGN.md` 的状态转移矩阵引用契约状态 ID，不另写一份状态表。
   - 文案类断言（错误提示 / Toast / 空态 / 确认浮层）以 story / spec / 契约的**文案逐字表**为唯一期望源，无表先上抛需求侧补表、不自行改写期望文案。
-- **AC 覆盖核对 / 验收（链尾）**：逐条 AC 对应用例，标覆盖/缺口/冗余；**必须核对层级覆盖**——AC 标注了适用层（API/UI/E2E/UNIT）时逐层确认有测试，UI/E2E 型 AC 不得只被 API 用例覆盖（先跑 `nexusops-rules autotest ac`，CLI ≥ 2.0.0，拿机器清单；语义复核后出报告）。**已有 `TEST-DESIGN.md` 时对照设计逐条核验条目落点与断言到位**（缺项按设计缺口反馈，不重新枚举）；无设计产物时做整体覆盖核对；AC 全覆盖则不强行造
+- **AC 覆盖核对 / 验收（链尾）**：逐条 AC 对应用例，标覆盖/缺口/冗余；**必须核对层级覆盖**——AC 标注了适用层（API/UI/E2E/UNIT）时逐层确认有测试，UI/E2E 型 AC 不得只被 API 用例覆盖（先跑 `autotest:test-design 的 AC 覆盖核对（autotest-cli.cjs ac）`，CLI ≥ 2.0.0，拿机器清单；语义复核后出报告）。**已有 `TEST-DESIGN.md` 时对照设计逐条核验条目落点与断言到位**（缺项按设计缺口反馈，不重新枚举）；无设计产物时做整体覆盖核对；AC 全覆盖则不强行造
 - **用例设计**：按业务场景（非接口动作）设计测试用例，复用项目既有测试结构（摸现状确认；不假设项目有某套），产出设计不落码
 - **用例执行（Gate4）**：按**受影响集**跑测试——改动接口/场景对应的用例与 marker，UI 只跑受影响 spec；全量回归只在交付基线/公共契约/影响面不可判时跑（作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令则以其为准），收结果、分类失败——断言失败归补测/开发侧返工、通信异常/后端没起如实标环境
-- **Gate6 变异门（条件门，触发时）**：触发判据、样例 schema、runner 契约、两类变异（样例值 + 结果）与两个指标全部以 `autotest:test-design` 为准。设计模式产 `ac-examples.json` 与 runner 命令；验收模式执行 `nexusops-rules autotest ac-mutation`，给 PASS/FAIL/SKIP，分报变异覆盖率与变异检出率，survived 返工、error 修环境或记 `SKIP(未验)`。
+- **Gate6 变异门（条件门，触发时）**：触发判据、样例 schema、runner 契约、两类变异（样例值 + 结果）与两个指标全部以 `autotest:test-design` 为准。设计模式产 `ac-examples.json` 与 runner 命令；验收模式执行 `autotest:test-design 的 AC 样例变异门（autotest-cli.cjs ac-mutation）`，给 PASS/FAIL/SKIP，分报变异覆盖率与变异检出率，survived 返工、error 修环境或记 `SKIP(未验)`。
 - **覆盖矩阵聚合（验收定稿且 feature 触达 UI/E2E）**：以业务链为一等覆盖单位聚合矩阵，交主会话落 feature 基线（见工作流程 5）
 
 ## 执行约束
@@ -64,10 +64,10 @@ color: green
    - **Gate6 样例**：触发时按 skill 产 `ac-examples.json` 与 runner 命令（样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`）；只交内容，不落测试码、不跑 Gate4。
 4. **验收模式（有 TEST-DESIGN.md）/ 覆盖核对（无设计产物）**：验收逐条对照设计反馈——设计条目未落码 / 断言不到位 / 实现偏离设计；**设计外新缺口如实列出**（交调用方决定回设计补条目还是转补测棒），不静默略过、也不借机重新枚举整套场景；覆盖核对按业务场景组织对照（八步推导法核对既有用例集，产出设计不落码）。
 5. **给质量门结论 + 聚合覆盖矩阵**：按**受影响集**跑 Gate4（作用域与全量触发条件见上），分类失败、给过/不过 + 证据（命令 + 作用域 + 命中原因 + 结果）。
-   - **触发 Gate6 时**：按 `autotest:test-design` 的判定执行 `nexusops-rules autotest ac-mutation`，给 `PASS` / `FAIL(原因: survived 条目)` / `SKIP(未验: runner/环境不可用)`；survived/error 逐条处置，变异覆盖率与变异检出率分报。
+   - **触发 Gate6 时**：按 `autotest:test-design` 的判定执行 `autotest:test-design 的 AC 样例变异门（autotest-cli.cjs ac-mutation）`，给 `PASS` / `FAIL(原因: survived 条目)` / `SKIP(未验: runner/环境不可用)`；survived/error 逐条处置，变异覆盖率与变异检出率分报。
    - **验收定稿后聚合业务链路覆盖矩阵**（feature 触达 UI/E2E 时，随验收产出交主会话落盘）：以**业务链**为一等覆盖单位（一条用户旅程端到端），每行 `业务链 | 需求 ID | 层 | 机检结论 | 缺口/备注`。
    - 层取 `UI` / `e2e` / `API` / `UNIT` / **`非用户可见`**——纯后端行为（无用户可见触点）用 `非用户可见` 行显式记账、不得静默缺失。
-   - **矩阵只记设计判断与机检结论，禁写测试文件路径/nodeid**——AC→测试的锚点映射真相源在测试代码（用例名/Allure 标题里的 AC ID），验收时跑 `nexusops-rules autotest scenario`（CLI ≥ 2.13.0）逐行机检：非 gap 行每个需求标识必须在标层有测试引用、对应 story 无静默缺失、矩阵无测试路径；`机检结论` 列记 covered/gap + 命令与日期；gap 行如实留缺口、不硬造。对应 feature 下**每个 story 都有行**（AC 前缀或 story ID 均可）。
+   - **矩阵只记设计判断与机检结论，禁写测试文件路径/nodeid**——AC→测试的锚点映射真相源在测试代码（用例名/Allure 标题里的 AC ID），验收时跑 `autotest:test-design 的业务链路覆盖（autotest-cli.cjs scenario）`（CLI ≥ 2.13.0）逐行机检：非 gap 行每个需求标识必须在标层有测试引用、对应 story 无静默缺失、矩阵无测试路径；`机检结论` 列记 covered/gap + 命令与日期；gap 行如实留缺口、不硬造。对应 feature 下**每个 story 都有行**（AC 前缀或 story ID 均可）。
    - 矩阵随 feature 基线落 `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md`（主会话落盘，你只交全文）；`TEST-DESIGN.md` 仍留工作空间不搬 docs，manual/n-a 归 story AC、残余缺口入 debt。
 
 ## 产出前自查门

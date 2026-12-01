@@ -39,7 +39,7 @@ omitClaudeMd: true
 
 ### 四、结构与格式
 
-- 跑 `nexusops-rules docs check`：ERROR 必须为零；有 `docs/README.md` 生成段时跑 `nexusops-rules docs index --check`。
+- 跑 `ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）`：ERROR 必须为零；有 `docs/README.md` 生成段时跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check`。
 - 正文可读性：单块 ≤300 字、列举即列表、标题不跳级、标题不承载正文、禁嵌套全角括号。
 - 目录 README 两段式：目录手册 + `## 索引` 生成段；索引与实际文件一致。
 - 墓碑句与变更史注记。

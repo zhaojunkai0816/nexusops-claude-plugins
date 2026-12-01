@@ -218,7 +218,7 @@ requirements 的 epic _index.md · status: implemented
 - 卡片与列表项单块 ≤300 字，长内容先拆小节、再拆子列表
 - 标题短句化（≤50 字、不跳级），列举 ≥2 项用列表，禁嵌套全角括号
 - 要求文档能被人和 AI 扫读，文字墙里读不出约束
-- 落盘后跑 `nexusops-rules docs check`（ERROR 零命中）
+- 落盘后跑 `ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）`（ERROR 零命中）
 
 ## 九、产出工作流（pm- 系列 skill）
 
@@ -300,7 +300,7 @@ requirements 的 epic _index.md · status: implemented
 
 - 字段约束用同一 R 空间：story 字段约束表的「编号」列就是 `R<n>`，与不变量共用连续序号，不新增 `C` 之类前缀（多一套前缀就多一次「该用哪个」的判断）。契约字段表、DB 字段字典、测试对账矩阵的业务依据列直接写 `R<n>`。
 - AC 测试层级与追溯：story 正文每条 AC 标注适用测试层级（`层级：API/UI/E2E/UNIT`，可多选、斜杠分隔）；测试侧用例名 / Allure 标题 / Gherkin 场景注释写全 AC ID。
-  - UI/E2E 型 AC 必须由对应层自动化测试引用，API 用例引用不能替代。机器核对：`nexusops-rules autotest ac`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。
+  - UI/E2E 型 AC 必须由对应层自动化测试引用，API 用例引用不能替代。机器核对：`autotest:test-design 的 AC 覆盖核对（autotest-cli.cjs ac）`（零配置可用；层级标注缺失默认报错，`--no-require-layer` 可放宽）。
   - 视觉/交互呈现类 AC 在条款里写明可观察验收点（元素可见/禁用、文案、aria、布局断点、浮层关闭路径）；像素级还原或主观动效验收显式标「人工验收」，不虚标自动化覆盖。
 - 跨 story 的规则用域前缀：epic 级 BR 用 `<DOMAIN>-BR<n>`；域内不变量用 `<DOMAIN>-INV<n>`（禁裸 `INV-N`，不同域各自从 1 编号，裸号在多个域重复，grep 无法定位）；跨域约束归权威域或 `PLAT-INV<n>`。
 - ADR 用日期制 ID：文件名 `adr-YYYYMMDD-<slug>.md`，规范 ID 就是 `name`（同串、全小写）；不另写 `id`；代码引用同一串；禁短号 `adr-0007`（短号没有对应文档，反向搜索必然落空）。
@@ -339,7 +339,7 @@ name: <文件名去 .md>
 description: <一句话简介>
 metadata:
   type: <epic|feature|story|spec-baseline|spec-story>
-  originSessionId: <nexusops-rules session-id 输出>
+  originSessionId: <nexusops session-id 输出>
   # 按类型补：
   # status / version / id / id_prefix / layer / sources / domain
 ---
@@ -352,14 +352,14 @@ metadata:
 | story | `type: story`、`id`、`status`、`originSessionId` | `id` 全小写（如 `order-003`）；`status` 枚举：`planned / in_progress / blocked / implemented`；AC/R 标签随 ID 小写 |
 | spec | `type: spec-baseline|spec-story`、`layer: feature|story`、`status`、`sources`、`originSessionId` | `status` 枚举：`draft / in_progress / implemented`；`sources` 用仓库根相对路径：`story` 层至少含对应 story 路径；`feature` 层含共享该基线的 ≥2 个 story 路径；域级 D 时 `domain` 必填（全小写，如 `pde`） |
 
-- 会话 ID 取值：`originSessionId` 一律运行 `nexusops-rules session-id`（CLI ≥ 3.1.0）取宿主注入的真实会话 ID，禁照抄存量文头；取不到时向用户要。
+- 会话 ID 取值：`originSessionId` 一律运行 `nexusops session-id`（CLI ≥ 3.1.0）取宿主注入的真实会话 ID，禁照抄存量文头；取不到时向用户要。
 - 状态落点：story 文头必写 `metadata.status`（四态其一），feature 不写 `status`；epic `status` 是各 story 汇总值，汇总口径见「生命周期与状态流转」节。
 - ID 全小写：story `id`、`id_prefix`、`domain`、决策 ID（如 `pde-005-d2`）一律小写；ADR 的规范 ID 就是 `name`（`adr-YYYYMMDD-<slug>`），不另写 `id`。
 - 不写作者/日期/决策人：git 回答提交人、时间与拍板人；只保留 `metadata.owner`（运维责任）。
 - spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 交付设计不写「呈现详设附录节」，跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
 - 决策定义格式固定：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story spec 与基线同形），供 `grep` / 脚本提取。不把决策 ID 再列进 frontmatter（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`nexusops-rules docs check` 的下列规则；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。
   - docs-story-status-field（epic 状态汇总）、docs-spec-metadata（spec 文头）、docs-spec-decision-id（spec 决策 ID）。
   - docs-spec-mirror-layout（spec 目录镜像）、docs-header-schema（三键信封）、docs-header-status（固定英文状态）。
   - docs-header-version（version）、docs-header-session（originSessionId）。

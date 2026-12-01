@@ -52,7 +52,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
    - **`DOC_AUTHOR`（含带前缀变体）已废弃** → 从 `project.local.yaml` / `project.example.yaml` 删除并清理生成物引用。
    - 工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留。
    - 删除 `workspace.*` 与旧 `project.local.yaml`；Claude 的 `.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local.yaml`。
-4. **生成/刷新模板与配置**：`project.example.yaml`（`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；项目若有旧 `.claude/nexusops-rules.yaml` / `.claude/ainmm-knowledge.yaml` → 分别迁移到 `project.yaml` 的 `nexusops.rules` / `nexusops.knowledge` 后删旧文件；`.gitignore` 排除 `project.local.yaml`、`.mcp.json`。
+4. **生成/刷新模板与配置**：`project.example.yaml`（`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置；项目若有旧 `.claude/nexusops-plugins.yaml` / `.claude/ainmm-knowledge.yaml` → 分别迁移到 `project.yaml` 的 `nexusops.rules` / `nexusops.knowledge` 后删旧文件；`.gitignore` 排除 `project.local.yaml`、`.mcp.json`。
    - **MCP 本地 ↔ 模板对账**：本地 `.mcp.json`（gitignore）的 server 名与 command 形态 ↔ `.mcp.json.example`——example 只放标准命令与占位符（禁真实凭据/绝对路径）；本地多出的 server 团队需要则补占位符版，不需要则保持省略并在 README 说明。
 5. **文档引用迁移**：项目 AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local.yaml` 机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`，`.claude/settings.local.json` 的 env 引用改为 `project.local.yaml`；绝对路径引用按「路径漂移」节改相对或 KEY。
 6. **输出**：列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步是机械迁移，**直接落盘并列清单**，不逐项询问；用户说只看不动时同样只看不动。
@@ -108,7 +108,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **重复检测**：先跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> --format json` 拿确定性清单（逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿 / 路径噪音），再按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 判读并提议：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则可加 `paths`；提交 / 凭据 / 发版 / 安全保持常驻。清单交用户确认后落盘。
 - **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `ainmm:ainmm-init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
-- **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `project:version-management` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-rules version plan`（发版推导）。
+- **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `project:version-management` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-plugins version plan`（发版推导）。
 - **发版模式对账（历史机制）**：已装版本模块的项目看 `scripts/version-gate.sh` 的 `MODE`——可集中发版（有流水线，或无脚本但采用 Unreleased 累积 + 发布点统一发版）→ `MODE=freeze`；仅纯手工逐笔交付（每笔改动必须立即独立发版）→ `MODE=bump`。装错（可集中发版却 bump，版本号会变成提交计数器）→ 提议改 `MODE=freeze`；纯手工逐笔却 freeze → 改 `MODE=bump`；Maven 字面布局补 `POM_SYNC=1`。两向都要用户确认。
 - **协作契约形态对账**：项目 `.claude/rules/collaboration-contract.md` ↔ `ainmm:ainmm-norms` 的 references/collaboration-contract.md 最新模板——缺新增条目（如「委派型任务：待确认点决策收账」§3.1）→ 提议补行（用户确认后落盘；只补缺失条目，不改项目特化内容——项目版是运行时真相源，模板只作补丁比对，不整体替换）。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
@@ -241,7 +241,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **栈运行时对账**：pom.xml / package.json / pyproject.toml / go.mod / lock 文件的版本 ↔ 清单 §2（语言与工程栈）——新增栈、版本升级/降级 → 提议改对应行（用户确认后落盘）。
 - **依赖服务对账**：compose / deploy 文件新增或移除服务 ↔ 清单 §6（部署与数据库）→ 提议增删行；远端服务保持「远端」标注。
 - **插件 CLI 对账**：项目启用的 CLI 型插件/能力（mysql / docker / playwright-cli / antd / chrome-devtools / CRG）↔ 清单 §1；CRG 接入状态变化（新增/移除）→ 同步 §4（`uv`/`uvx` + `code-review-graph` + pyyaml）。安装命令与插件库根 `PREREQUISITES.md` 对应节对账，插件升级后命令变了 → 提议刷新。
-- **提交守卫 CLI 对账**：`nexusops-rules` 版本下限与规则 ID 统一按 §1.16 退役契约对账处理；清单 §1 缺该行或下限过旧 → 按 §1.16 提议补/改。
+- **提交守卫 CLI 对账**：`nexusops-plugins` 版本下限与规则 ID 统一按 §1.16 退役契约对账处理；清单 §1 缺该行或下限过旧 → 按 §1.16 提议补/改。
 - **project.local.yaml KEY 对账**：`project.example.yaml` 的 KEY ↔ 清单 §0 的 KEY 索引 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进清单）。
 - **AGENTS.md 指针对账**：AGENTS.md「本地开发」段应有一行「环境预装与一键体检：见 `PREREQUISITES.md`」（缺 → 机械补）。
 - **旧项目补建**：项目有源码/外部依赖但无 `PREREQUISITES.md` → 按 `ainmm:ainmm-norms` 的 `references/context-template.md`「PREREQUISITES.md 骨架」节生成（同 `ainmm:ainmm-init` 步骤 5，按项目实际裁剪，用户确认后落盘）。
@@ -321,11 +321,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 扫 living 文档与子项目 README 的残留引用；对照 `AGENTS.md` 的现行指针，子项目 README 仍列旧 skill/组件名 → 列清单改现行。
   - 例：旧组件库名仍出现在 spec / rules / `PRODUCT.md`；子项目 README 仍链接已删除的 `CLAUDE.md`。
   - 处置：现行文档改现状或删；规划稿可延后；ADR / 评审快照 / 交付卡不改。
-- **规则 ID 对账**：跑 `nexusops-rules list` 拿当前 ID；扫 `project.yaml` 的 `nexusops.exemptions.ignore[].rule`、`.claude/rules/` 与 hook 参数。
-  - `nexusops-rules explain <ID>` 返回不存在 → 退役 ID 或死引用；删死豁免，改引现行 ID。
-- **CLI 版本下限对账**：`nexusops-rules --version` ↔ 项目 `PREREQUISITES.md` §1 的版本下限。
-  - 能力探测：`nexusops-rules explain signature-unknown-identity`、`nexusops-rules provenance detect`（允许空输出）；任一不可用即 CLI 过旧，旧规则可能仍在执行。
-  - 清单缺 `nexusops-rules` 行或下限低于插件当前要求 → 提议补/改（用户确认）。
+- **规则 ID 对账**：跑 `nexusops-plugins list` 拿当前 ID；扫 `project.yaml` 的 `nexusops.exemptions.ignore[].rule`、`.claude/rules/` 与 hook 参数。
+  - `nexusops-plugins explain <ID>` 返回不存在 → 退役 ID 或死引用；删死豁免，改引现行 ID。
+- **CLI 版本下限对账**：`nexusops-plugins --version` ↔ 项目 `PREREQUISITES.md` §1 的版本下限。
+  - 能力探测：`nexusops-plugins explain signature-unknown-identity`、`node "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/provenance.mjs" detect`（允许空输出）；任一不可用即 CLI 过旧，旧规则可能仍在执行。
+  - 清单缺 `nexusops-plugins` 行或下限低于插件当前要求 → 提议补/改（用户确认）。
 - **输出**：列「旧口径命中文件 / 退役规则 ID / CLI 版本差」三类清单，处置项逐条确认。
 
 ## 1.17 项目骨架漂移（条件）
@@ -391,7 +391,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致；禁止事项只留项目特有红线 + rules 指针，跨载体重复杂条目已列为去重项。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。
 - [ ] observation：台账健康（或已提示缺失/被关闭原因）、旧版项目级观测 hooks 已移除（或已标记）、settings.json hooks 嵌套格式（扁平格式已修或已标记）、已启用版本模块项目的 scripts/version-gate.sh 已装/与模板一致且 MODE 正确（未启用版本模块≠漂移）、提交门禁与署名校验脚本始终与模板一致且 hook 接薄入口、溯源配置与 post-commit 台账已对账。
-- [ ] 退役契约：旧签名与项目自有退役对象扫过全部 living Markdown（含子项目 README）、旧脚本/hook、退役规则 ID 与 `nexusops-rules` CLI 版本下限；现行文档已处置，ADR / review / delivery 等历史载体豁免。
+- [ ] 退役契约：旧签名与项目自有退役对象扫过全部 living Markdown（含子项目 README）、旧脚本/hook、退役规则 ID 与 `nexusops-plugins` CLI 版本下限；现行文档已处置，ADR / review / delivery 等历史载体豁免。
 - [ ] 旧脚手架残留：`.claude/scripts/` 只剩 `.keep`、`.claude/agent-memory/` 等旧目录已列清单；`docs/` 下结论性报告已提示迁 `.claude/reports/<插件>/`。
 - [ ] plugin-refs：交叉链接有效、README 表格同步（含 ainmm-observation）、出处统一（AINMM + 淘天两 URL）、无 >500 行 reference。
 

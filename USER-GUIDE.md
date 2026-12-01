@@ -44,12 +44,12 @@
 | --- | --- | --- |
 | Claude Code ≥ 2.1.287 | `claude --version` | 升级 Claude Code（mod 类功能需要新版本） |
 | 能访问 codeup 私库 | `git ls-remote git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git` | 配好 codeup SSH key |
-| Node ≥ 24 | `node -v` | `nvm install 24`（`nexusops-rules` 要求 Node 24） |
-| nexusops-rules CLI | `command -v nexusops-rules` | `npm install -g nexusops-rules-cli`（npm 需指向云效制品库） |
+| Node ≥ 24 | `node -v` | `nvm install 24`（`nexusops-plugins` 要求 Node 24） |
+| nexusops-plugins CLI | `command -v nexusops-plugins` | `npm install -g @nexusops/plugins-cli`（npm 需指向云效制品库） |
 | uv | `uv --version` | 按 uv 官方文档安装；CRG 与 Python 工具链要用 |
 | python3 + pyyaml | `python3 -c "import yaml"` | `pip install pyyaml`（图谱配置解析要用） |
 
-`nexusops-rules` 是团队的规则引擎，负责 lint、提交门禁、版本门禁、质量硬门。**缺了不会报错，但相关检查会静默跳过**——会话启动时你会看到「React 代码检查未启用 / 安全检查未启用」这类提示，指的就是它。装上后重开会话自动恢复。
+`nexusops-plugins` 是团队的规则引擎，负责 lint、提交门禁、版本门禁、质量硬门。**缺了不会报错，但相关检查会静默跳过**——会话启动时你会看到「React 代码检查未启用 / 安全检查未启用」这类提示，指的就是它。装上后重开会话自动恢复。
 
 ### 1.2 注册市场
 
@@ -394,7 +394,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `project.local.yaml` | 机器私有：数据库连接、工具绝对路径、个人开关 | 不入库（gitignore） |
 | `project.example.yaml` | 模板，只放占位符 / 空值 | 入库 |
 
-统一由 `nexusops-rules` 解析，读取时 `project.local.yaml` 深合并覆盖 `project.yaml`。机器私有值写在 `nexusops.env` 分节，shell 用 `nexusops-rules env` 展平后读取：
+统一由 `nexusops-plugins` 解析，读取时 `project.local.yaml` 深合并覆盖 `project.yaml`。机器私有值写在 `nexusops.env` 分节，shell 用 `nexusops-plugins env` 展平后读取：
 
 ```yaml
 nexusops:
@@ -450,7 +450,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | `install` 报 already installed，版本没变 | install 幂等，不升级 | 用 `claude plugin update` |
 | 有新版本但 update 不到 | `marketplace.json` 的 `version` 没 bump | 找维护方发版（bump 版本 + push） |
 | 子目录开会话插件不生效 | project scope 按启动目录解析，不继承父目录 | 在项目根启动，或在子目录 `-s local` 单独装 |
-| 会话启动提示「XX 检查未启用」 | `nexusops-rules` CLI 缺失 | `npm install -g nexusops-rules-cli`（Node 24），重开会话 |
+| 会话启动提示「XX 检查未启用」 | `nexusops-plugins` CLI 缺失 | `npm install -g @nexusops/plugins-cli`（Node 24），重开会话 |
 | 命令菜单里找不到 | 没装 / 装到了别的 scope / 没重启 | `claude plugin list` 核对，重启 |
 | 私库拉不下来 | SSH key 没配好 | 能 `git ls-remote` 该仓库即可 |
 | hook 太吵或影响别的项目 | 插件被用户级全局启用 | 改项目级启用，或 `enabledPlugins` 置 `false` |

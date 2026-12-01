@@ -53,7 +53,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 **度量硬门与工具增强（三库必需）**：
 
 - 审查开始时按 `code-quality:quality-metrics` 第一节探测三库，缺任一即报缺失并停止给结论（硬门必需依赖，不降级人工判读）。
-- 齐备则跑 `nexusops-rules metrics gate`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0），门不过直接 block。
+- 齐备则跑 `code-quality:quality-metrics 的质量硬门（metrics-cli.cjs gate）`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 要求幸存 0），门不过直接 block。
 - `crapper --changed` 的 CRAP 高分函数升为重点深审对象（复杂 ∧ 欠测 = 缺陷密度高地）。
 - `dryer` 重复候选佐证「可维护性」维度（同模式 ≥3 处的判定）；`mutator` 幸存变异体佐证「测试」维度的镜像断言/软断言疑点（测试过了但断言不住）。
 - 工具布局与分数解读查 `code-quality:quality-metrics`。

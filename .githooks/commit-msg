@@ -14,9 +14,9 @@ die() {
 }
 
 msg_file="${1:?用法: commit-msg <commit-msg 文件>}"
-bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 command -v "$bin" >/dev/null 2>&1 ||
-  die "nexusops-rules CLI 未安装，提交检查无法执行——必须先装：npm install -g nexusops-rules-cli（或设 NEXUSOPS_RULES_BIN），见 PREREQUISITES.md"
+  die "nexusops CLI 未安装，提交检查无法执行——必须先装：npm install -g @nexusops/plugins-cli（或设 NEXUSOPS_RULES_BIN），见 PREREQUISITES.md"
 "$bin" commit --message-file "$msg_file" || exit 1
-"$bin" provenance append --message-file "$msg_file" >/dev/null 2>&1 || true
+node plugins/ainmm/hooks/scripts/provenance.mjs append --message-file "$msg_file" >/dev/null 2>&1 || true
 exit 0

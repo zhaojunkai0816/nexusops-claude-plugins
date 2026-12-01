@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # security-gate-doctor.sh —— Git 门禁引擎健康探测（SessionStart，Claude Code / ZCode 共用）。
 #
-# 兜底自身的兜底：git-gate 适配器在 nexusops-rules CLI / Node 缺失时按 failureMode（open 默认）
+# 兜底自身的兜底：git-gate 适配器在 nexusops-plugins CLI / Node 缺失时按 failureMode（open 默认）
 # 静默放行——本探测在会话起点一次性告知「Git 门禁空转」，避免用户误以为提交/推送有检查。
 # 已就绪静默 exit 0；缺依赖经 additionalContext 提示一次；永不阻塞、不写 stderr（失败静默红线）。
 set -uo pipefail
@@ -9,21 +9,21 @@ set -uo pipefail
 doctor_cache="${HOME:-}/.nexusops/state/doctor-ready"
 if [ -n "${HOME:-}" ] && [ -f "$doctor_cache" ] &&
   [ -n "$(find "$doctor_cache" -mmin -1440 -print -quit 2>/dev/null)" ]; then
-  cached_bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+  cached_bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
   if { command -v "$cached_bin" >/dev/null 2>&1 || command -v "${cached_bin}.cmd" >/dev/null 2>&1; } &&
     { command -v node >/dev/null 2>&1 || command -v node.exe >/dev/null 2>&1; }; then
     exit 0
   fi
 fi
 
-# 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
+# 配置统一走 nexusops-plugins env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
-[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
+[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-plugins 2>/dev/null || true)"
 if [ -n "$rules_bin" ]; then
   eval "$("$rules_bin" env 2>/dev/null)" || true
   export NEXUSOPS_RULES_BIN="${NEXUSOPS_RULES_BIN:-$rules_bin}"
 fi
-bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 node_ok=0
 for cand in node node.exe; do
   if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
@@ -47,11 +47,11 @@ if [ "$cli_ok" = 1 ] && [ "$node_ok" = 1 ]; then
   exit 0
 fi
 missing=""
-if [ "$cli_ok" = 0 ]; then missing="nexusops-rules CLI"; fi
+if [ "$cli_ok" = 0 ]; then missing="nexusops-plugins CLI"; fi
 if [ "$node_ok" = 0 ]; then
   if [ -n "$missing" ]; then missing="$missing 与 node"; else missing="node"; fi
 fi
-msg="安全检查未启用：本机缺少或无法运行 ${missing}，本次会话会跳过提交/推送的凭据扫描与受保护分支检查。安装：npm install -g nexusops-rules-cli（需 Node 24+），装完自动恢复；详见 PREREQUISITES.md。"
+msg="安全检查未启用：本机缺少或无法运行 ${missing}，本次会话会跳过提交/推送的凭据扫描与受保护分支检查。安装：npm install -g @nexusops/plugins-cli（需 Node 24+），装完自动恢复；详见 PREREQUISITES.md。"
 # JSON 转义再拼接：文案未来含引号/反斜杠也不会产出非法 JSON（非法 JSON 会在会话起点弹 hook error）
 esc=${msg//\\/\\\\}
 esc=${esc//\"/\\\"}

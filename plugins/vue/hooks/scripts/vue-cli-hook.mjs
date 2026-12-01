@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // vue-cli-hook.mjs —— vue lint 的 CLI 适配器（Claude Code / ZCode 共用）。
 //
-// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则实现全部在 nexusops-rules CLI
-// （`lint --stack vue --format json`）；本文件只做 stdin 解析、CLI 调用、
+// 职责边界：宿主协议 ↔ 中立 CLI 的互译。规则由项目 project.yaml 的 nexusops.preset 提供（CLI 自动加载）；
+// （`lint --format json`）；本文件只做 stdin 解析、CLI 调用、
 // 与输出协议映射。CLI 缺失/异常按 VUE_LINT_FAILURE_MODE（open 默认静默 / strict 拦截）。
 // 用法：node vue-cli-hook.mjs post|stop（由 hooks 启动器调用）。
 import { spawnSync } from 'node:child_process'
@@ -95,7 +95,7 @@ function companionHint(file) {
 
 /** 调 CLI：ok=false 表示基础设施异常（缺失/超时/输出损坏）。 */
 function callCli(args, cwd) {
-  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-rules'
+  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-plugins'
   const result = spawnSync(bin, args, { cwd, encoding: 'utf8', timeout: 20000 })
   if (result.error) {
     return { ok: false, reason: result.error.message }
@@ -104,7 +104,8 @@ function callCli(args, cwd) {
     return { ok: false, reason: result.stderr || `exit ${result.status}` }
   }
   try {
-    return { ok: true, findings: JSON.parse(result.stdout || '[]') }
+    const parsed = JSON.parse(result.stdout || '{}')
+    return { ok: true, findings: Array.isArray(parsed) ? parsed : parsed.findings || [] }
   } catch {
     return { ok: false, reason: 'CLI 输出非 JSON' }
   }
@@ -125,7 +126,7 @@ function reportLines(findings) {
   const lines = shown.map((f) => `${f.file}:${f.line}: [${f.ruleId}] ${f.message}`)
   const rest = findings.length - shown.length
   if (rest > 0) {
-    lines.push(`（其余 ${rest} 条略，跑 nexusops-rules lint --stack ${STACK} 看全量）`)
+    lines.push(`（其余 ${rest} 条略，跑 nexusops-plugins lint --changed 看全量）`)
   }
   return lines.join('\n')
 }
@@ -158,7 +159,7 @@ if (MODE === 'post') {
     process.exit(0)
   }
   const cwd = cwdOf()
-  const result = callCli(['lint', '--stack', STACK, '--format', 'json', String(file)], cwd)
+  const result = callCli(['lint', '--format', 'json', String(file)], cwd)
   if (!result.ok) {
     log('infra', { file: mask(file, 120), reason: mask(result.reason, 300) })
     process.exit(infraPost())
@@ -213,7 +214,7 @@ const cwd = cwdOf()
 if (payload.stop_hook_active) {
   process.exit(0)
 }
-const result = callCli(['lint', '--stack', STACK, '--changed', '--format', 'json'], cwd)
+const result = callCli(['lint', '--changed', '--format', 'json'], cwd)
 if (!result.ok) {
   log('infra', { reason: mask(result.reason, 300) })
   process.exit(0)

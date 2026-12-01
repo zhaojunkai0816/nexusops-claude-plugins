@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# lease.sh —— guardian 工作空间租约启动器（解释器解析链 + nexusops-rules env 注入；逻辑全在 lease.mjs）。
+# lease.sh —— guardian 工作空间租约启动器（解释器解析链 + nexusops-plugins env 注入；逻辑全在 lease.mjs）。
 #
-# nexusops-rules env 提供 project.yaml / project.local.yaml 的 GUARDIAN_LEASE_* 配置。
+# nexusops-plugins env 提供 project.yaml / project.local.yaml 的 GUARDIAN_LEASE_* 配置。
 # 用法：lease.sh status | release <delivery:<id>|spec:<id>>
 set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 1
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
-[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
+[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-plugins 2>/dev/null || true)"
 if [ -n "$rules_bin" ]; then
   # set -a：env 输出是 KEY='value' 赋值（无 export），不自动导出的话引擎读不到配置
   set -a

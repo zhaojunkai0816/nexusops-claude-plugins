@@ -50,7 +50,7 @@ emit_if_dir() {
   exit 1
 }
 
-# 1) 环境变量（agent 在 Bash 里 eval "$(nexusops-rules env)" 后天然可用）
+# 1) 环境变量（agent 在 Bash 里 eval "$(nexusops-plugins env)" 后天然可用）
 if [[ -n "${!KEY:-}" ]]; then
   emit_if_dir "${!KEY}" "环境变量 ${KEY}"
 fi

@@ -88,7 +88,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### 5.1 文档同步（硬约束）
 
 - 改动使项目文档所述内容失效（接口契约 / 命令用法 / 配置项 / 架构约定 / README 使用说明）→ **同批更新对应文档**，文件引用用 markdown 相对链接（目标相对当前文档）；落点读项目根 `AGENTS.md`「目录结构」段「文档落点」约定，缺失时更新现有文档、不擅自新建目录。
-- 更新/新建的文档过正文可读性标准：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时跑 `nexusops-rules docs check`。
+- 更新/新建的文档过正文可读性标准：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时跑 `ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）`。
 - 需规 / story 与实现漂移属于需求变化，不在 quick 擅自改：如实列出并建议 `/agile-dev:director`；**不许只列漂移就交付**。
 - 无文档触达 → 显式记「无文档同步项」，不静默跳过。
 

@@ -13,7 +13,7 @@
 - 处置：
   - 现状描述仍写旧口径 → 改为现行口径。
   - 旧脚本 / 旧 hook → 重拷模板或改接薄入口。
-  - 退役规则 ID / 死豁免 → 删除，按 `nexusops-rules list` 对到现行 ID。
+  - 退役规则 ID / 死豁免 → 删除，按 `nexusops-plugins list` 对到现行 ID。
   - 判不准是否历史记录 → 标 `unknown` 交用户确认，不硬改。
 - 新增条目：政策反转的同一个提交里补本表，并在对账清单留检测点；没进登记表的退役契约视为对账盲区。
 
@@ -39,7 +39,7 @@
 
 ## 机器私有配置旧载体
 
-- 旧口径：`workspace.local` / `workspace.example` / `workspace.local.example` / KEY=value 的旧 `project.local` / `.claude/nexusops-rules.yaml` / `.claude/ainmm-knowledge.yaml` / `.claude/settings.local.json` 的 env / `DOC_AUTHOR`。
+- 旧口径：`workspace.local` / `workspace.example` / `workspace.local.example` / KEY=value 的旧 `project.local` / `.claude/nexusops-plugins.yaml` / `.claude/ainmm-knowledge.yaml` / `.claude/settings.local.json` 的 env / `DOC_AUTHOR`。
 - 现行口径：团队共享 `project.yaml`、机器私有 `project.local.yaml`（gitignore）、模板 `project.example.yaml`。
 - 检测点：项目根旧文件、`AGENTS.md` / `docs/` / `.claude/rules/` / `.gitignore` 的引用。
 - 处置：按上下文增量同步第 0 步迁移；删旧文件与旧 KEY；文档引用改新载体。
@@ -47,7 +47,7 @@
 ## 版本纪律「人决定」模型
 
 - 旧口径：AI 禁改版本字段，人只拍板何时发，AI 不单独发版。
-- 现行口径：AI 跑 `nexusops-rules version plan` 推导并发起发版，人只确认 major 与 publish/deploy；开发期 Unreleased 累积。
+- 现行口径：AI 跑 `nexusops-plugins version plan` 推导并发起发版，人只确认 major 与 publish/deploy；开发期 Unreleased 累积。
 - 检测点：`.claude/rules/versioning.md` 的版本纪律段与 AI 纪律段、`scripts/version-gate.sh` 的 `MODE`。
 - 处置：按 `project:version-management` 最新骨架改写，保留项目现状值。
 
@@ -68,6 +68,6 @@
 ## 退役规则 ID
 
 - 旧口径：短码与旧规则 ID（`signature-*`、`security-*` 简写、`ts` 旧编号）。
-- 现行口径：全拼规则 ID；以 `nexusops-rules list` 当次输出为准。
+- 现行口径：全拼规则 ID；以 `nexusops-plugins list` 当次输出为准。
 - 检测点：`project.yaml` 的 `nexusops.exemptions.ignore[].rule`、`.claude/rules/` 与 hook 参数里的规则 ID。
-- 处置：`nexusops-rules explain <ID>` 不存在即退役；删死豁免，改引现行 ID；CLI 过旧先升级。
+- 处置：`nexusops-plugins explain <ID>` 不存在即退役；删死豁免，改引现行 ID；CLI 过旧先升级。

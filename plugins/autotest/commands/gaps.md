@@ -24,7 +24,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 ## 前置检查（缺失如实报，不静默降级）
 
 1. **项目上下文**：加载项目上下文与 rules（AGENTS.md / MEMORY.md / PREREQUISITES.md 按需读；缺项标「项目未初始化，建议先 `/project:new`」，不阻塞）。
-2. **机器私有配置**：存在项目根 `project.local.yaml` 时用 `eval "$(nexusops-rules env)"` 取机器私有 KEY（测试库/账号/服务地址从 KEY 取，不猜；不 source YAML）。
+2. **机器私有配置**：存在项目根 `project.local.yaml` 时用 `eval "$(nexusops-plugins env)"` 取机器私有 KEY（测试库/账号/服务地址从 KEY 取，不猜；不 source YAML）。
 3. **依赖探测**（按项目栈，缺什么报什么 + 安装方向）：
    - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。
    - Java 覆盖率采集：`command -v mvn` / `java`。
@@ -73,7 +73,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
-1. **AC 分层与视觉 AC**：跑 `nexusops-rules autotest ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md` §一 映射到具体断言；无法自动化的显式标 manual。
+1. **AC 分层与视觉 AC**：跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md` §一 映射到具体断言；无法自动化的显式标 manual。
 2. **字段契约三方一致性**：按 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。**UI 负向用例必须与 API 直调负向成对**，前端可绕过不能当后端已验证。
 3. **交互面与场景矩阵**：按 `ui-case-design.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
 

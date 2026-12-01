@@ -67,12 +67,12 @@ user-invocable: false
 
 版本方法与 Gate0 版本门禁是非全员正交模块，独立于本 skill，见 `project:version-management`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体）。
 
-发版推导 `nexusops-rules version plan`。Gate0 `nexusops-rules version check` 管 freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh。
+发版推导 `nexusops-plugins version plan`。Gate0 `nexusops-plugins version check` 管 freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh。
 
 本 skill 保留与版本无关的两件默认装，脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)：
 
 - 署名与会话 id 注入：`check-ai-signature.sh`（commit-msg）。
-- 提交门禁：`commit-gate.sh`（pre-commit 调 `nexusops-rules commit`）。
+- 提交门禁：`commit-gate.sh`（pre-commit 调 `nexusops-plugins commit`）。
 
 ## Known Bad Patterns（AI 易踩陷阱）
 

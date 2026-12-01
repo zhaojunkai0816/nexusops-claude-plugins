@@ -30,7 +30,7 @@
 - 漂移检测（保鲜协议工具端）：
   - 工具：`knowledge-docs.py drift`（独立 CLI ≥ 0.14.0）。
   - 读 `source_files` + `anchor_commit` 做两级比对：直接命中 + 图谱波及弱信号。
-  - 口径：比对机制、出参与退出码以 `nexusops-rules explain` 与 CLI 仓协议文档为准。
+  - 口径：比对机制、出参与退出码以 `nexusops-plugins explain` 与 CLI 仓协议文档为准。
   - 消费：项目上下文对账与架构健康检查的时效性检查消费其输出。
   - 排除：vendor 快照 / 第三方资料目录用 `--exclude` 跳过。
   - 项目级默认排除配 `project.yaml` 的 `nexusops.knowledge.freshness.exclude`（`enabled: true` 时生效）。

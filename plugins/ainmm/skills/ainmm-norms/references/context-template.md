@@ -29,8 +29,8 @@ cp 本文件同目录 `memory-template.md` 到项目根为 `MEMORY.md`（骨架�
 
 `project.local.yaml` 是每台机器不一样的私有信息（仓外参考仓/基座仓绝对路径、连接信息/凭据）的唯一配置文件：
 
-- 纯 YAML，顶层 `nexusops.env` 分节（`KEY: value`），由 `nexusops-rules` CLI 读取并深合并覆盖 `project.yaml`。
-- shell 取值用 `nexusops-rules env` 输出 `KEY=value` 供 `eval`（bash hook 不解析 YAML）。
+- 纯 YAML，顶层 `nexusops.env` 分节（`KEY: value`），由 `nexusops-plugins` CLI 读取并深合并覆盖 `project.yaml`。
+- shell 取值用 `nexusops-plugins env` 输出 `KEY=value` 供 `eval`（bash hook 不解析 YAML）。
 - 本体 gitignore 不进仓，入库模板 `project.example.yaml` 跟 repo 走。
 
 生成物（AGENTS.md / docs / rules / pitfalls）涉及本机绝对路径或个人信息时一律引用 KEY，禁写实际值：

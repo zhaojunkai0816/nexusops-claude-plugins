@@ -86,7 +86,7 @@ metadata:
   type: story
   id: {domain}-{nnn}  # 全小写稳定 ID：域前缀 + 域内序号，分配后不重排不复用（编号规则见 requirements-lifecycle「需求与决策标识符」节）
   status: planned  # planned / in_progress / blocked / implemented
-  originSessionId: {运行 nexusops-rules session-id 取真实会话 ID}
+  originSessionId: {运行 nexusops session-id 取真实会话 ID}
   epic: epic-{name}
   feature: feature-{name}
 ---

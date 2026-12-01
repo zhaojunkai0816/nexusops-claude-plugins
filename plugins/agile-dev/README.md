@@ -48,7 +48,7 @@
 
 - **测试按受影响集跑**：Gate3/Gate4/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [agile-delivery-flow · affected-test-scope](skills/agile-delivery-flow/references/affected-test-scope.md)。
 - **变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机、涉及金额/计费/权限/审批流转，或 spec 有结果锚点时，qa-designer 按 `autotest:test-design` 设计 `ac-examples.json` 与 runner 命令（样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`，按 `AC_EXAMPLES_FILE` 表驱动）。
-  - 验收阶段跑 `nexusops-rules autotest ac-mutation`（CLI ≥ 5.1.0），样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
+  - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（autotest-cli.cjs ac-mutation）`（CLI ≥ 5.1.0），样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。
 - **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读 spec 与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`；规则见 [agile-delivery-flow · self-audit-gate](skills/agile-delivery-flow/references/self-audit-gate.md)。
@@ -96,7 +96,7 @@
 
 ## 提交纪律门禁（hook）
 
-PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-rules` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律。
+PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-plugins` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律。
 
 1. `debt-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行。
 2. `.claude/specs|plans|todo/` 过程产物不入库。
@@ -105,7 +105,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-d
 5. `target|dist|build|node_modules|__pycache/` 段仅提醒。
 
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
-- **SessionStart 健康探测**：会话启动探测 nexusops-rules CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
+- **SessionStart 健康探测**：会话启动探测 nexusops-plugins CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
 ## 18 个角色
 

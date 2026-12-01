@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 提交门禁薄入口（pre-commit）：规则实现在 nexusops-rules CLI（`commit` 单一命令）。
+# 提交门禁薄入口（pre-commit）：规则实现在 nexusops-plugins CLI（`commit` 单一命令）。
 # 缺省跑「凭据 security-credential-* + 提交纪律 commit-*」（扫暂存区）——敏感信息禁令的 staged-diff 面由 security-credential-* 兜底，
 # 注释行一并命中；提交信息面由 commit-msg 的 check-ai-signature.sh（`commit --message-file`）覆盖。
 # CLI 缺失时如实提示并放行（不因工具缺失卡住提交；按 PREREQUISITES.md 安装）。
@@ -10,9 +10,9 @@
 #
 # 用法: commit-gate.sh（无参数；strict 拦截语义见 CLI --failure-mode）
 set -uo pipefail
-bin="${NEXUSOPS_RULES_BIN:-nexusops-rules}"
+bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if ! command -v "$bin" >/dev/null 2>&1; then
-  echo "⚠ nexusops-rules CLI 不可用，提交门禁已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+  echo "⚠ nexusops-plugins CLI 不可用，提交门禁已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
   exit 0
 fi
 
@@ -22,7 +22,7 @@ fi
 # 无索引段 exit 0）。
 if [ -f "docs/README.md" ] && "$bin" docs index --help >/dev/null 2>&1; then
   if ! "$bin" docs index --check >/dev/null 2>&1; then
-    echo "✗ docs/README.md 索引与文档不一致：先跑 nexusops-rules docs index 刷新，再提交" >&2
+    echo "✗ docs/README.md 索引与文档不一致：先跑 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index 刷新，再提交" >&2
     exit 1
   fi
 fi

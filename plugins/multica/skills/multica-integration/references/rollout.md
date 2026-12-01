@@ -32,7 +32,7 @@
 
 - 项目级安装并启用 `guardian`，登记项目 `.claude/settings.json` 的 `enabledPlugins`。
 - 配置 `GUARDIAN_CONTEXT_MODE=handoff`、提醒与交接阈值；团队统一值放 `project.yaml` 的 `nexusops.env`，机器特定值才放 `project.local.yaml`。
-- 在 run worktree 内执行 `nexusops-rules env`，确认能读到 `GUARDIAN_CONTEXT_MODE/WARN/HANDOFF`。
+- 在 run worktree 内执行 `nexusops-plugins env`，确认能读到 `GUARDIAN_CONTEXT_MODE/WARN/HANDOFF`。
 - 确认长任务走 issue run；chat 不加载项目 hook，不作为水位载体。
 - 设计里写清检查点路径、交接文件模板与续跑 issue 协议。
 - 首次 run 前验证 `guardian-context-meter.jsonl` 有记录，不出现 `no-usage` 持续堆积；任务目录会清理，需留存时用 `GUARDIAN_LOG_DIR` 重定向。

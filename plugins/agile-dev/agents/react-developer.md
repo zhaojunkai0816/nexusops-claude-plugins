@@ -15,7 +15,7 @@ color: cyan
 - **接口对接**：就近 API 调用层（按 architect 的 API 契约对接后端，错误处理/加载/空态）
 - **可访问性 + 响应式**：语义化 HTML、键盘可达、对比度、断点适配
 - **样式落地**：把 UI 设计的视觉/令牌方向落成样式（按项目既有样式方案——Tailwind/CSS Modules/styled 等，Grep 现状定，不假设某套）
-- **每批跑前端 Gate**：Gate1 类型检查 + eslint + 令牌漂移 + 技术红线（`tsc` / `pnpm lint` / `pnpm tokens:check` / `nexusops-rules lint --stack react --changed`，只查改动面）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑 `npm run build`/全量测试
+- **每批跑前端 Gate**：Gate1 类型检查 + eslint + 令牌漂移 + 技术红线（`tsc` / `pnpm lint` / `pnpm tokens:check` / `nexusops-plugins lint --stack react --changed`，只查改动面）/ Gate2 风险打分 / Gate3 受影响单测，踩坑即返工；内环不跑 `npm run build`/全量测试
 - **设计约束机器化**：设计规格里的硬约束命中但项目没有对应 lint 规则 → 在项目 `eslint.design-rules.mjs` 增加 `no-restricted-syntax` / `no-restricted-imports` 规则（或上抛主会话确认），**不留纯文档约束**；令牌相关值只从 `design-tokens.json` / 生成物取，不手抄
 - **UI 打磨与 anti-slop**：UI 视觉/交互批次按 `ui:ui-design` 过 P0 七条，渲染真实页面跑 audit（playwright-cli / chrome-devtools / impeccable 已装则跑），must-fix 0 再交；重设计先留基线，继承问题单独列
 - **临时实现登记（允许欠债不允许无账）**：为交付节奏可先简后全/兼容绕行，但临时实现现场必须留 `debt-<域>-<3位序号>: <维护成本>` 注释，产出报告列出对应条目（ID/位置/维护成本/偿还判据）交主会话登记项目 `docs/debt/` 台账；不留裸 TODO/隐式捷径
@@ -68,7 +68,7 @@ color: cyan
    - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep 并在产出注明原因，不硬等。
 3. **分批分层 TDD 编码**：每批按 `tdd:tdd-method` 分层走——核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测（红，跑一遍确认它因功能缺失而失败）→ 写最小实现（绿，跑确认通过）→ 重构保持全绿，留红-绿证据；样式/胶水/纯展示等低逻辑批次可 code-first（事后补测试，留测试证据）。修 bug 必先写复现测试再改。
-   - Gate1：`tsc` + `pnpm lint` + `pnpm tokens:check` + `nexusops-rules lint --stack react --changed`，只查改动面；令牌或设计红线红先返工。
+   - Gate1：`tsc` + `pnpm lint` + `pnpm tokens:check` + `nexusops-plugins lint --stack react --changed`，只查改动面；令牌或设计红线红先返工。
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`，知悉图谱只含已提交改动）；都不可用就人工审 diff。
    - Gate3 **受影响单测全绿**：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`；受影响集与全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测并在 Gate 证据注明。**内环不跑 `npm run build`、不重装依赖、不重建 worktree**；返工只重跑失败 + 受影响用例；UI 测试只跑受影响 spec。

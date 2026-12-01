@@ -82,7 +82,11 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - 待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/delivery/<id>/DECISIONS.md`、不进 docs/。
    - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
-4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 按 `autotest:test-design` 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码；主会话跑 `nexusops-rules autotest ac` + 按 skill 六节结构核无静默遗漏；**story spec 的每条结果锚点必须映射到证据断言与断言层，锚点无映射 → 不上编码**（上抛设计/需求侧补）；不可验 AC / 未定义交互态上抛需求侧，不带病进编码。纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
+4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 按 `autotest:test-design` 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码。
+   - 主会话跑 AC 覆盖核对（`autotest-cli.cjs ac`）+ 按 skill 六节结构核无静默遗漏。
+   - **story spec 的每条结果锚点必须映射到证据断言与断言层；锚点无映射 → 不上编码**（上抛设计/需求侧补）。
+   - 不可验 AC / 未定义交互态上抛需求侧，不带病进编码。
+   - 纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
    - **UI 状态契约门**：UI story 同批要求 feature 的 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json` 已产并通过 `加载 `ui:ui-states`，按其校验命令执行 validate`；契约缺失/失败不进编码。
 
 ### 编码与评审（步骤 5–8）
@@ -133,10 +137,11 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **并行单元 merge 冲突喂回**：冲突不再即停——主会话把冲突文件清单与对方分支定位喂回该单元 developer（就在该单元自家 worktree 继续，不重建），其把自家改动重放到新基线形状上解决（**结构以基线为准**，不为省事采纳分支侧布局），提交后主会话重跑受影响集 Gate 再 merge，`TASKS.md` 该行返工轮次 +1；主会话不顺手代解。三条护栏命中即停下问用户：共享契约文件（公共契约/路由表/类型索引/包清单/迁移目录）冲突、敏感路径八类单元冲突、2 轮未解。
    - UI 视觉门高/中级问题 → 喂回 developer 返工重审（同 3 轮上限；未装截图工具按是否人工核对设计母题 / `design-tokens.json` 记 `SKIP(替代补验: 人工核对)` 或 `SKIP(未验: 截图工具未装)`，不计入 PASS）。
    - qa Gate4 不绿 → 不交付，缺口反馈；**所有返工后的 Gate 只重跑失败 + 受影响用例**（作用域见 `../skills/agile-delivery-flow/references/affected-test-scope.md`），不整轮全量重跑。
-   - **触发 Gate6 时**：主会话跑下列命令（CLI ≥ 5.1.0），结果 `PASS` 才放行。
+   - **触发 Gate6 时**：主会话按下列方式执行，结果 `PASS` 才放行。
 
      ```bash
-     nexusops-rules autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 里的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/specs/<specId>/mutation
+     # 先加载 autotest:test-design，按其「AC 样例变异门」执行；工具在 autotest 插件 bin/autotest-cli.cjs
+     node "<autotest 插件目录>/bin/autotest-cli.cjs" ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 里的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/specs/<specId>/mutation
      ```
 
    - Gate6 结果处置：survived → 回 developer/auto-tester 补断言或改表驱动（只重跑受影响变异）；error → 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS；等价变异留证据后豁免。
@@ -162,7 +167,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
 - 知识库审查已做（本轮 `docs/` 改动或沉淀项已过 `agile-dev:docs-reviewer` 独立审查，block 项修复重审；无项显式记「无知识库审查项」）
 - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；git worktree/临时分支清点，已合并或废弃的确认无未提交改动后移除，有未提交改动的等用户决定；无废弃物也显式记「无清理项」，不静默跳过）
-- 文档结构已过门（技术链产出的需规/spec/知识文档：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时 `nexusops-rules docs check` 零 ERROR）
+- 文档结构已过门（技术链产出的需规/spec/知识文档：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时 `ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）` 零 ERROR）
 - 产物退役仪式已做（技术链收尾）：过程态出 docs / **台账对账**——已拍板折归属载体后补一句结论、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——按知识产出对账表逐项核（domain / flows / services / architecture / decisions / sop / troubleshooting / debt，每项「已落」或「无 + 原因」），锁在 spec/单体里的搬移归位、排期沉淀承诺不认。
   - **测试设计退役**——manual/n-a 归 story AC、真实残余缺口入 `docs/debt/`、覆盖率数据入 coverage.db，`TEST-DESIGN.md` 本身是过程产物不搬 docs、不另建测试用例文档库。
   - **feature 基线瘦身**——实现落地后字段级契约镜像换指针为代码/OpenAPI/迁移脚本、迁移保真清单回归绿即删，长期只留决策表 + 覆盖矩阵 + 文案表；无涉及也显式记行，不静默跳过。

@@ -17,7 +17,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 
 ## 阶段 0 · 预检
 
-- 读配置：`nexusops-rules config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`）。缺失 = 内置默认，不阻塞。
+- 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`）。缺失 = 内置默认，不阻塞。
 - **方法论加载（MANDATORY）**：加载 `ainmm:ainmm-knowledge`，未加载不开始；按需加载 `ainmm:ainmm-knowledge`（结构判定）与 `ainmm:ainmm-knowledge`（写法判定）。加载失败 → 如实标「未加载方法论，按通用方法执行」，不静默冒充。
 - **CRG 可用性**：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。

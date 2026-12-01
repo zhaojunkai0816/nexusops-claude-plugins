@@ -39,7 +39,7 @@ user-invocable: false
 ## 设计流程
 
 ```text
-1. 读 AC/R/字段约束/结果锚点，跑 nexusops-rules autotest ac 拿机器清单
+1. 读 AC/R/字段约束/结果锚点，跑 node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac 拿机器清单
 2. 摸项目既有测试与结构（CRG tests_for / Grep），复用现状
 3. 三路对账：AC 覆盖 | 接口校验约束 | 字段三方契约
 4. 映射结果锚点 → 证据断言与断言层

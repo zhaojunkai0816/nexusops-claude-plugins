@@ -1,0 +1,5 @@
+# 构建产物：规则包 / 工具 bundle / jar，由 CLI 仓 esbuild 或上游生成，不手工格式化
+plugins/*/rules/*-pack.mjs
+plugins/*/bin/*.cjs
+plugins/*/lib/*.jar
+node_modules/

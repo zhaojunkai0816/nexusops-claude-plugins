@@ -1,25 +1,17 @@
 #!/usr/bin/env bash
 # prune-gitkeep.sh —— 过期 .gitkeep 清理 hook 入口（SessionStart / Stop）。
 #
-# 规则实现在 nexusops-rules CLI（`project --fix`，规则 project-gitkeep-lifecycle）；
-# 本脚本只做 CLI 定位与静默容错——CLI 缺失/失败一律静默 exit 0（失败静默硬约束）。
+# 规则实现已迁入本插件（prune-gitkeep.mjs，零依赖）；本脚本只做 Node 定位与静默容错——
+# Node 缺失/失败一律静默 exit 0（失败静默硬约束）。
 set -uo pipefail
-root_dir="${CLAUDE_PROJECT_DIR:-${ZCODE_PROJECT_DIR:-$PWD}}"
-# 配置统一走 nexusops-rules env（YAML 由 CLI 解析，bash 不解析 YAML）；CLI 缺失静默跳过。
-rules_bin="${NEXUSOPS_RULES_BIN:-}"
-[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-rules 2>/dev/null || true)"
-if [ -n "$rules_bin" ]; then
-  eval "$("$rules_bin" env 2>/dev/null)" || true
-  export NEXUSOPS_RULES_BIN="${NEXUSOPS_RULES_BIN:-$rules_bin}"
-fi
-bin="${NEXUSOPS_RULES_BIN:-}"
-if [ -z "$bin" ]; then
-  if command -v nexusops-rules >/dev/null 2>&1; then
-    bin="nexusops-rules"
-  else
-    exit 0
+dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
+node_bin=""
+for cand in node node.exe; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
+    node_bin="$cand"
+    break
   fi
-fi
-cd "$root_dir" 2>/dev/null || exit 0
-"$bin" project --fix >/dev/null 2>&1 || true
+done
+[ -n "$node_bin" ] || exit 0
+"$node_bin" "${dir}/prune-gitkeep.mjs" >/dev/null 2>&1 || true
 exit 0

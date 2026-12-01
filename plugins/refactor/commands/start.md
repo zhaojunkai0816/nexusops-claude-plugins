@@ -39,7 +39,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 1. **读任务 + 加载方法论**：把 `$ARGUMENTS` 当自由文本任务描述理解（目标、约束、老仓线索，不解析开关）；工作名从目标推导 kebab 短名，多系统并存或用户指定时用用户给的名，说不清 → AskUserQuestion 问。用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）。状态恢复：加载项目上下文与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）。
 2. **S0 意图**：与用户确认轨/范围/必须保真的行为（含畸形记录口径）/约束/老仓清单 → 写 `INTENT.md`——老仓一律「仓库名 + KEY 引用 + 回退」格式，零绝对路径；out-of-scope 显式列出。已确认不重复问。
-3. **S1 前置**：老仓经 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback> <项目根>` 逐个解析（失败列出待用户修）；构建/测试最小实证；deny 规则在位检查；项目未跑 `/refactor:init` → 提示先跑（不阻塞，缺什么如实标）；`project.local.yaml` 的 `nexusops.refactor` 存在则读（`enabled` 非 true → 提示后停；读取用 `nexusops-rules config refactor`）。
+3. **S1 前置**：老仓经 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve_legacy.sh" <KEY> <fallback> <项目根>` 逐个解析（失败列出待用户修）；构建/测试最小实证；deny 规则在位检查；项目未跑 `/refactor:init` → 提示先跑（不阻塞，缺什么如实标）；`project.local.yaml` 的 `nexusops.refactor` 存在则读（`enabled` 非 true → 提示后停；读取用 `nexusops-plugins config refactor`）。
 4. **S2 盘点**：调 `@refactor:refactor-analyst`（投喂 INTENT 摘要 + 老仓 KEY 清单）→ `ASSESSMENT.md` 落盘。
 5. **S3 规则**：按 ASSESSMENT 模块清单分片，逐片调 `@refactor:rule-extractor`（并行；>10 个先问用户）→ 合并落 `BUSINESS_RULES.md` → 再派一次**独立上下文**的 rule-extractor（标「复核」，只喂卡片+引证码）→ 分歧清单 → **人工门①**：P0 逐条裁决（AskUserQuestion 或列清单问）→ 状态写回。
    - **升格落库**：「已确认/已修正」的卡片是重构后新系统的行为契约（不是过程态）——落点为项目文档库的域规则载体（标准落点 `docs/domain/`；按项目 AGENTS.md「目录结构」段「文档落点」约定推断，无约定 AskUserQuestion 提案确认后落），文件名与内容语义禁里程碑标签。

@@ -72,7 +72,7 @@ description: {一句话简介}
 metadata:
   type: epic
   status: planned  # planned / in_progress / implemented，流转见 requirements-lifecycle「生命周期与状态流转」节
-  originSessionId: {运行 nexusops-rules session-id 取真实会话 ID}
+  originSessionId: {运行 nexusops session-id 取真实会话 ID}
   version: V0.0.1  # 可选
   owner: {运维责任，可选}
 ---

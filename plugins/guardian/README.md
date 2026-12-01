@@ -115,7 +115,7 @@
 
 ## 配置
 
-配置来自 `project.yaml` / `project.local.yaml` 的 `nexusops.env`，由 `nexusops-rules env` 注入；缺失时全走默认。
+配置来自 `project.yaml` / `project.local.yaml` 的 `nexusops.env`，由 `nexusops-plugins env` 注入；缺失时全走默认。
 
 | 键 | 默认 | 语义 |
 | --- | --- | --- |
@@ -148,8 +148,8 @@
 
 ## 前置与启用
 
-- 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-rules` CLI 的 `env` 子命令。
-- `nexusops-rules` 缺失时 hook 静默走默认值（水位默认 `handoff` 档）。
+- 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-plugins` CLI 的 `env` 子命令。
+- `nexusops-plugins` 缺失时 hook 静默走默认值（水位默认 `handoff` 档）。
 - `PreCompact` 事件仅 Claude Code 有；ZCode 侧水位硬门与提醒不受影响，仅压缩兜底降级为无。
 - 带 hook 插件按项目级启用：`claude plugin install guardian@nexusops-plugins --scope project`，并登记项目 `.claude/settings.json` 的 `enabledPlugins`（见根 PREREQUISITES.md）。
 
