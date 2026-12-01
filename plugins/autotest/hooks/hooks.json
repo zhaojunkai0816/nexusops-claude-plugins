@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/autotest-lint-doctor.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/nexusops-host.sh\" doctor pytest profile-pytest.json Pytest",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/pytest-lint-hook.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/nexusops-host.sh\" lint pytest autotest py profile-pytest.json post",
             "timeout": 15,
             "shell": "bash",
             "onFailure": "continue",
@@ -28,7 +28,7 @@
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/playwright-lint-hook.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/nexusops-host.sh\" lint playwright autotest ts,tsx,js,jsx,mjs,cjs profile-playwright.json post",
             "timeout": 15,
             "shell": "bash",
             "onFailure": "continue",
@@ -55,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/pytest-stop-review.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/nexusops-host.sh\" lint pytest autotest py profile-pytest.json stop",
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
@@ -63,7 +63,7 @@
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/playwright-stop-review.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/nexusops-host.sh\" lint playwright autotest ts,tsx,js,jsx,mjs,cjs profile-playwright.json stop",
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",

@@ -105,7 +105,7 @@
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
-- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest lint、security git-gate、agile-dev commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容。
+- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest 的 lint-post / lint-stop、security / agile-dev 的 commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容。
   - guardian `context-meter` 事件另带 `model` / `window` / `windowSource`（窗口分母来源对账）。
   - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/handoff-hold/handoff-write/handoff-resume/handoff-claimed-elsewhere/handoff-claim-takeover/block/no-usage/lease-acquire/lease-renew/lease-takeover/lease-conflict`。
 - `errors.jsonl`：fail-open 吞掉的引擎异常留痕（带 sid；hook 对 Claude 静默，这里可查）。

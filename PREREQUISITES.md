@@ -56,7 +56,8 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
-| **nexusops-plugins**（公共 CLI：lint / commit / push / version / explain / list / capabilities / env / config；java·react·vue·autotest·security·agile-dev·ainmm 的 hook 依赖） | `command -v nexusops-plugins`（旧名 `nexusops-rules`） | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）；插件只保留 hook 壳，不再分发规则包。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。能力探测用 `nexusops-plugins capabilities -f json`。 |
+| **nexusops-plugins**（公共 CLI：lint / commit / push / version / explain / list / capabilities / env / config；人工 / CI 规则执行与 ainmm·guardian 的 config/env 依赖） | `command -v nexusops-plugins`（旧名 `nexusops-rules`） | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）。能力探测用 `nexusops-plugins capabilities -f json`。 |
+| **nexusops-host**（宿主适配：Claude Code / ZCode hook 的 lint / commit / doctor / session-id） | `command -v nexusops-host` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_HOST_BIN` 可指定可执行文件绝对路径 | 插件 hook 经它执行；`hooks/profile.json` 提供 label / failureEnv / companion，栈规则仍由 `project.yaml` 的 `nexusops.preset` 提供。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
@@ -172,7 +173,7 @@ git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"
 - **架构图渲染**（diagramming 插件可选；architecture 依赖它出图）：`graphviz`（`brew install graphviz`）用于 DOT → SVG/PNG；`structurizr-cli` 用于 Structurizr DSL 校验/导出。两者未装不影响交付——图源文件照常落盘，缺失时如实说明即可。
 - **uml-viewer**（第四库）：动态 UML 可视化，需 Clojure CLI + Java 21+；不进交付链，需要看图再装。
 - **外部 skill 依赖**（agile-dev 可选增强）：见 [plugins/agile-dev/README.md](plugins/agile-dev/README.md)「可选外部 skill 依赖」。
-- **AST 精查随 CLI 打包**：`nexusops-plugins` 内置 web-tree-sitter WASM（java/python 语法），J06/J11/J15/J16/J18/J19/J20/J25 与 pytest AST 规则无需单独安装；解析失败自动回退正则（只少进不退）。
+- **AST 精查随引擎打包**：`nexusops-plugins` / `nexusops-host` 依赖的引擎内置 web-tree-sitter WASM（java/python 语法），J06/J11/J15/J16/J18/J19/J20/J25 与 pytest AST 规则无需单独安装；解析失败自动回退正则（只少进不退）。
 
 ## 10. 一键体检
 

@@ -22,8 +22,9 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           （git ls-files 非空即红——commit-artifact-process 只扫暂存区，本条补存量 tracked 盲区）
   repo-git-hooks-active   git hooks 活性：.githooks/pre-commit|commit-msg 必须在库（随 clone 分发）；core.hooksPath
                           已设则必须指向含二者的目录（死挂即红——门禁静默失效形态）；未设挂载进 W 提示装机
-  repo-hook-log-sync      hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（七份装机复制件防漂移；
+  repo-hook-log-sync      hook-log.mjs 复制件 ↔ guardian canonical 逐字一致（采用本库的插件防漂移；
                           .mjs 注释/格式机检归 L2 工具链 eslint+prettier，本脚本不做正则投影）
+  repo-host-launcher-sync nexusops-host.sh 通用 launcher 复制件 ↔ java canonical 逐字一致（防改一处漂六处）
   repo-component-reference-target  插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）；只校验
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
@@ -165,6 +166,7 @@ LEGACY_RULE_IDS = {
     "R24": "repo-stale-policy",
     "R25": "repo-user-facing-verdict",
     "R27": "repo-skill-reference-linked",
+    "R28": "repo-host-launcher-sync",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -415,6 +417,10 @@ PROCESS_FILE_NAME = re.compile(r"^\d{8}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 HOOK_LOG_REL = os.path.join("hooks", "lib", "hook-log.mjs")
 HOOK_LOG_CANONICAL = "guardian"
 
+# repo-host-launcher-sync 宿主 hook 通用 launcher 复制件：canonical 在 java，其余插件逐字一致
+HOST_LAUNCHER_REL = os.path.join("hooks", "scripts", "nexusops-host.sh")
+HOST_LAUNCHER_CANONICAL = "java"
+
 
 def cn_number(token):
     """中文数字 token 转阿拉伯数字（「十」「十二」等）；无法识别返回 0。"""
@@ -453,6 +459,7 @@ RULE_LABELS = {
     "repo-process-artifact": "过程产物文件名/入库",
     "repo-git-hooks-active": "git hooks 死挂",
     "repo-hook-log-sync": "hook-log 复制件漂移",
+    "repo-host-launcher-sync": "host launcher 复制件漂移",
     "repo-component-reference-target": "组件引用目标不存在",
     "repo-prose-structure": "正文块/标题结构",
     "repo-command-boundary-matrix": "command 正文边界矩阵",
@@ -1648,6 +1655,30 @@ def check_r17_hook_log_sync(plugins):
                 )
 
 
+def check_r28_host_launcher_sync(plugins):
+    """nexusops-host.sh 通用 launcher 复制件 ↔ java canonical 逐字一致（防改一处漂六处）。"""
+    canonical = os.path.join(PLUGINS, HOST_LAUNCHER_CANONICAL, HOST_LAUNCHER_REL)
+    if not os.path.isfile(canonical):
+        problems.append(("repo-host-launcher-sync", f"[{HOST_LAUNCHER_CANONICAL}] canonical {HOST_LAUNCHER_REL} 缺失"))
+        return
+    with open(canonical, "rb") as fh:
+        canonical_bytes = fh.read()
+    for plugin in plugins:
+        if plugin == HOST_LAUNCHER_CANONICAL:
+            continue
+        path = os.path.join(PLUGINS, plugin, HOST_LAUNCHER_REL)
+        if not os.path.isfile(path):
+            continue  # 未采用本 launcher 的插件不适用
+        with open(path, "rb") as fh:
+            if fh.read() != canonical_bytes:
+                problems.append(
+                    (
+                        "repo-host-launcher-sync",
+                        f"[{plugin}] {HOST_LAUNCHER_REL} 与 java canonical 不一致——cp 同步（canonical 见文件头声明）",
+                    )
+                )
+
+
 def check_r23_context_carrier():
     """常驻层语义近重复：调用 ainmm harness-hygiene 的 always-loaded-near-duplicate。"""
     script = os.path.join(PLUGINS, "ainmm", "scripts", "harness-hygiene.py")
@@ -1761,6 +1792,7 @@ def main():
     check_r15_process_dirs()
     check_r16_git_hooks()
     check_r17_hook_log_sync(plugins)
+    check_r28_host_launcher_sync(plugins)
     check_r18_component_reference_target(plugins)
     check_r19_prose_structure(plugins)
     check_r20_command_boundary_matrix(plugins)

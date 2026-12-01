@@ -9,14 +9,14 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 - 分层方向（pages/ 域间互引、共享层反向引页面）与参数上限由 `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 在 Gate1 机械强制（基线见 react-lint-baseline）。
 - 语义类规范（组件拆分、状态选型、性能、目录组织 pages/ + 共享层……）靠 skill。
 - **每批性能影响评估（硬约束）**：react-coding-method 的「性能影响评估」节——重渲染放大 / 列表与数据规模 / 请求瀑布 / 包体积四问必做并留结论；判定为「有」加载 `vercel-react-best-practices:react-best-practices` 逐条对照。量化验证（Lighthouse CI / bundle / React Profiler）查 `web:web-performance-testing`。
-- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/react-stop-review.sh`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
-- **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops CLI / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
+- **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint react react ts,tsx,js,jsx,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
+- **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 
 ## 来源
 
 - 分层方向机器门与参数上限基线的实践参考：阿里技术《[AI 写代码越来越快，谁来守住章法？](https://mp.weixin.qq.com/s/jwPPuBWg6J9mu89rBXAXrQ)》（2026-11-17，源自 Uncle Bob 直播及其开源工具族）。
 
-## lint 规则（实现在 nexusops CLI）
+## lint 规则（nexusops-plugins 引擎执行）
 
 4 条规则（R01 / R04 / R06 / R07）与 ts 通用规则由预设仓 `nexusops-claude-plugins-preset` 维护；项目在 `project.yaml` 声明 `nexusops.preset` 后，CLI 自动加载。`nexusops-plugins list` 看总表，`nexusops-plugins explain <规则ID>` 定位规则与文档；台账随预设仓 `docs/rules/react/` 与 `docs/rules/ts/`。
 

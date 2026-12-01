@@ -96,7 +96,7 @@
 
 ## 提交纪律门禁（hook）
 
-PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/agile-dev-commit-gate.mjs` → **`nexusops-plugins` CLI** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律。
+PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/nexusops-host.sh` → **`nexusops-plugins` 引擎** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律。
 
 1. `debt-<域>-<3位序号>` 标记须在 `docs/debt/README.md` 有台账索引行。
 2. `.claude/specs|plans|todo/` 过程产物不入库。

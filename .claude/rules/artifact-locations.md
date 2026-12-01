@@ -14,7 +14,7 @@
 ## 二、项目日志 `.claude/logs/`
 
 - 项目级运行日志/观测流水 → `.claude/logs/<来源>/`（现有 `hook/`：`sessions/<sid>/<plugin>-<hook>.jsonl` / `errors.jsonl` / `state/`）。
-- 新增写日志的 hook 复用 `hooks/lib/hook-log.mjs`（七份复制件与 guardian canonical 逐字一致，`repo-hook-log-sync` 机检）；日志根可经 `GUARDIAN_LOG_DIR` 重定向。
+- 新增写日志的 hook 复用 `hooks/lib/hook-log.mjs`（采用本库的插件复制件与 guardian canonical 逐字一致，`repo-hook-log-sync` 机检）；日志根可经 `GUARDIAN_LOG_DIR` 重定向。
 - 日志整根 gitignore（`.claude/logs/`）。
 
 ## 三、交接文件 `.claude/handoff/`
