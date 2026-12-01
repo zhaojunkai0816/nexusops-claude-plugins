@@ -20,7 +20,8 @@ nexusops:
         allow_paths: []           # 凭据豁免路径，如 [docs/references/**]
     push:
       protected_branches: []      # 受保护分支，如 [main, master]
-    ac: {}                        # autotest ac 覆盖（requirements / id_pattern / require_layer / layers）
+    ac: {}                        # nexusops-autotest ac 覆盖（requirements / id_pattern / require_layer / layers）
+    scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
   # ② 规则豁免：nexusops-rules docs check 与 scripts/repo-lint.py 共读同一份

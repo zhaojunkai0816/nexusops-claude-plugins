@@ -4,6 +4,14 @@
 
 本插件由 pytest、playwright 演进而来，早期版本段包含其时期记录。
 
+## 4.0.0 - 2026-12-01
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(host)!: 市场 hook 切到 nexusops-host，删除五套适配器
+- feat(autotest)!: AC 追溯与变异门改调 nexusops-autotest，删除 vendored CLI
+
 ## 3.0.0 - 2026-11-30
 
 ### 变更

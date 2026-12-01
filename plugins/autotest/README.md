@@ -138,6 +138,7 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 - **结果锚点**：核心链路的产物与消费方、证据类型、可破坏点由设计侧给出；本 skill 映射到证据断言与原产物读取方式。
 - **AC 样例变异门两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
 - **两个指标**：变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），分开报、不合并。
+- **执行器**：`nexusops-autotest ac|scenario|ac-mutation`（公共 CLI，随团队 CLI 安装）；runner 模板在本 skill [`assets/test_ac_mutation.py`](skills/test-design/assets/test_ac_mutation.py)。默认测试套件只跑基准样例，变异跑批是独立 CI meta-test。
 - 源码变异（mutator）仍归 `code-quality:quality-metrics`；本 skill 只管测试资产变异。
 
 ## 安装与启用
@@ -150,6 +151,7 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 - 更新：`/plugin marketplace update` 后重启会话。
 - CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.0.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
 - CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）；旧名 `nexusops-jacoco` 与 `JACOCO_BIN` 环境变量不再支持。
+- AC 追溯与变异门执行器是公共 CLI `nexusops-autotest`（`command -v nexusops-autotest` 自检；缺失时测试设计 / Gate6 显式报安装指引，不静默放行）。
 
 ## 目录结构
 
@@ -169,7 +171,7 @@ plugins/autotest/
     ├── playwright-ui-autotest/      # UI 测试一体（references 5 份：ui-case-design 场景设计+视觉 AC 映射 / ui-structure-rules 工程结构 / ui-environment-config 多环境 / local-app-verification 本地联调；field-contract-consistency 在 pytest-api-autotest 下）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
-    └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md）
+    └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md；assets/test_ac_mutation.py runner 模板）
 ```
 
 ## 与 jacoco 插件分工

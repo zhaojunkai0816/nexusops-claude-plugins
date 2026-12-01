@@ -155,7 +155,7 @@ Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源�
 
 ## 需求追溯
 
-用例标题 / 注释写全 AC ID（`<STORY-ID>-AC<n>`），UI/E2E 型 AC 必须在对应层有引用（API 用例引用不能替代），视觉/交互呈现类 AC 逐条映射到断言行，人工验收显式标 manual 不虚标 covered。`node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac` 据此核对层级覆盖。
+用例标题 / 注释写全 AC ID（`<STORY-ID>-AC<n>`），UI/E2E 型 AC 必须在对应层有引用（API 用例引用不能替代），视觉/交互呈现类 AC 逐条映射到断言行，人工验收显式标 manual 不虚标 covered。`nexusops-autotest ac` 据此核对层级覆盖。
 
 ## 规则来源（项目特化靠 agent Grep 现状）
 

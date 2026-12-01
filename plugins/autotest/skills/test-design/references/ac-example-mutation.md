@@ -1,10 +1,10 @@
 # AC 样例变异门（条件门）
 
-> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
+> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-autotest ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
 
 ## 它回答什么
 
-现有 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac` 做的是引用级静态追溯：这条 AC 有没有被某个测试引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
+现有 `nexusops-autotest ac` 做的是引用级静态追溯：这条 AC 有没有被某个测试引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
 
 两类变异：
 
@@ -24,7 +24,7 @@
 在本 skill 的 `TEST-DESIGN.md` 同批设计 `ac-examples.json`，样例与 runner 是版本化测试资产，随代码库走、进 CI：
 
 - 样例：`tests/mutation/examples/<specId>.json`。
-- 通用 runner：`tests/mutation/runner/test_ac_mutation.py`。
+- 通用 runner：`tests/mutation/runner/test_ac_mutation.py`（模板见本 skill [`assets/test_ac_mutation.py`](../assets/test_ac_mutation.py)）。
 - 目录固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆。作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
 - `TEST-DESIGN.md` 与变异工作目录留 `.claude/specs/<specId>/mutation/`（过程产物，不入库）。
 
@@ -94,7 +94,7 @@ pytest -q tests/mutation/runner/test_ac_mutation.py
 门控流程在验收阶段执行：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation \
+nexusops-autotest ac-mutation \
   --examples tests/mutation/examples/<specId>.json \
   --runner "<测试设计给出的 runner 命令>" \
   --implementation-path "tests/mutation/**" \
@@ -102,7 +102,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation \
   --work-dir .claude/specs/<specId>/mutation
 ```
 
-- 执行器随 autotest 插件分发（`bin/autotest-cli.cjs`），无需额外安装。
+- 执行器是公共 CLI `nexusops-autotest`（Node ≥ 24），与 `nexusops-plugins` / `nexusops-host` 一起安装；缺失即报安装指引，不静默放行。
 - `--examples` 指向版本化样例文件。`--work-dir` 是过程目录（缺省 `./.ac-mutation`，项目侧 `.gitignore` 掉）。
 - `--implementation-path` 参与实现哈希（可重复），也可用 `--implementation-hash` 显式给。
 - `--mutation-level`（缺省 `hard`）：examples 哈希 + 实现哈希都匹配才复用上次结果。
@@ -118,9 +118,9 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation \
 样例 + runner + 断言推荐作为代码库的一部分，变异执行器是独立的 meta-test 作业，不塞进默认测试套件：
 
 - 默认测试套件（`pytest` / `playwright test` / `mvn test`）：只跑基准样例，必须全绿。开发者内环跑它，不跑变异。
-- 变异作业（CI 独立 job，如 `ac-mutation`）：对受影响样例跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation`，每个变异期望测试失败。PR 跑受影响样例（`--mutation-level hard`），夜间/发版跑全量样例。
+- 变异作业（CI 独立 job，如 `ac-mutation`）：对受影响样例跑 `nexusops-autotest ac-mutation`，每个变异期望测试失败。PR 跑受影响样例（`--mutation-level hard`），夜间/发版跑全量样例。
 - manifest 缓存：`<work-dir>/manifest.json` 放 CI cache，按 examples + 实现哈希复用，不提交入库。
-- CI 里的执行器：用本插件 `bin/autotest-cli.cjs ac-mutation`（跨平台 Node 实现，CI 不需要 Python）。
+- CI 里的执行器：`nexusops-autotest ac-mutation`（跨平台 Node 实现，CI 不需要 Python）。
 - 门禁关系：CI 变异作业失败 = 样例变异门 FAIL。等价变异用项目过滤器或豁免清单处理，不能让作业静默通过。
 
 ## 5. 判定与返工
@@ -156,7 +156,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac-mutation \
 ## 7. 边界
 
 - 不引入 Gherkin/IR 依赖，样例就是结构化 JSON，测试侧自行参数化。
-- 不替代静态 AC 机检（`autotest ac` / `autotest scenario`），两者同时保留。
+- 不替代静态 AC 机检（`nexusops-autotest ac` / `nexusops-autotest scenario`），两者同时保留。
 - 不改源码质量度量链路（`code-quality:quality-metrics` 的 CRAP/变异/DRY 硬门照旧）。
 - 不把 `survived` 直接当缺陷：先定性是断言弱、测试没消费样例、没读原产物，还是等价变异。前者返工，后者留证据豁免。
 - 结果变异不是源码变异：它只破坏测试可观察的产物/消费边界，不修改生产代码。源码逻辑覆盖仍归 mutator。

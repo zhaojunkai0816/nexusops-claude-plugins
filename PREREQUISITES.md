@@ -59,6 +59,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **nexusops-plugins**（公共 CLI：lint / commit / push / version / explain / list / capabilities / env / config；人工 / CI 规则执行与 ainmm·guardian 的 config/env 依赖） | `command -v nexusops-plugins`（旧名 `nexusops-rules`） | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）。能力探测用 `nexusops-plugins capabilities -f json`。 |
 | **nexusops-host**（宿主适配：Claude Code / ZCode hook 的 lint / commit / doctor / session-id） | `command -v nexusops-host` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_HOST_BIN` 可指定可执行文件绝对路径 | 插件 hook 经它执行；`hooks/profile.json` 提供 label / failureEnv / companion，栈规则仍由 `project.yaml` 的 `nexusops.preset` 提供。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。 |
 | **nexusops-insight**（只读观测与诊断：质量度量 `metrics` / 日志 `logs` / 体检 `doctor`） | `command -v nexusops-insight` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24） | `nexusops-insight metrics doctor` 检查三库；`metrics install` 从团队镜像补齐；`metrics gate` 判定质量硬门；`doctor env` 做环境体检。 |
+| **nexusops-autotest**（测试追溯与变异门：`ac` / `scenario` / `ac-mutation`） | `command -v nexusops-autotest` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24） | 读 `project.yaml` 的 `nexusops.rules.ac` / `nexusops.rules.scenario`；autotest 插件测试设计与 Gate6 调用；缺失时门禁显式报安装指引，不静默放行。 |
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 

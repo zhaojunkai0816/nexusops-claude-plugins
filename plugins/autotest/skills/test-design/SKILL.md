@@ -14,12 +14,13 @@ user-invocable: false
 | --- | --- | --- |
 | `TEST-DESIGN.md` | `.claude/specs/<specId>/TEST-DESIGN.md` | 否（过程产物） |
 | `ac-examples.json` | `tests/mutation/examples/<specId>.json` | 是（版本化测试资产） |
-| 通用 runner | `tests/mutation/runner/test_ac_mutation.py` | 是 |
+| 通用 runner | `tests/mutation/runner/test_ac_mutation.py`（模板见 [`assets/test_ac_mutation.py`](assets/test_ac_mutation.py)） | 是 |
 | 变异工作目录 | `.claude/specs/<specId>/mutation/` | 否（gitignore） |
 
 ## 输入与前置
 
 - AC / 业务规则 `R<n>` / 字段约束表 / story 交付设计中的结果锚点。
+- `command -v nexusops-autotest`：缺失时按项目 `PREREQUISITES.md` 安装，不静默跳过 AC 核对与变异门。
 - 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
 - 核心 skill：
   - `autotest:autotest-loop`（分层判据）
@@ -39,7 +40,7 @@ user-invocable: false
 ## 设计流程
 
 ```text
-1. 读 AC/R/字段约束/结果锚点，跑 node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac 拿机器清单
+1. 读 AC/R/字段约束/结果锚点，跑 nexusops-autotest ac 拿机器清单
 2. 摸项目既有测试与结构（CRG tests_for / Grep），复用现状
 3. 三路对账：AC 覆盖 | 接口校验约束 | 字段三方契约
 4. 映射结果锚点 → 证据断言与断言层

@@ -44,14 +44,15 @@
 | --- | --- | --- |
 | Claude Code ≥ 2.1.287 | `claude --version` | 升级 Claude Code（mod 类功能需要新版本） |
 | 能访问 codeup 私库 | `git ls-remote git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git` | 配好 codeup SSH key |
-| Node ≥ 24 | `node -v` | `nvm install 24`（`nexusops-plugins` / `nexusops-host` / `nexusops-insight` 要求 Node 24） |
+| Node ≥ 24 | `node -v` | `nvm install 24`（`nexusops-plugins` / `nexusops-host` / `nexusops-insight` / `nexusops-autotest` 要求 Node 24） |
 | nexusops-plugins CLI | `command -v nexusops-plugins` | `npm install -g @nexusops/plugins-cli`（npm 需指向云效制品库） |
 | nexusops-host（宿主适配） | `command -v nexusops-host` | `npm install -g @nexusops/plugins-host`（npm 需指向云效制品库） |
 | nexusops-insight（质量度量 / 日志 / 体检） | `command -v nexusops-insight` | `npm install -g @nexusops/plugins-insight`（npm 需指向云效制品库） |
+| nexusops-autotest（测试追溯 / 变异门） | `command -v nexusops-autotest` | `npm install -g @nexusops/plugins-autotest`（npm 需指向云效制品库） |
 | uv | `uv --version` | 按 uv 官方文档安装；CRG 与 Python 工具链要用 |
 | python3 + pyyaml | `python3 -c "import yaml"` | `pip install pyyaml`（图谱配置解析要用） |
 
-`nexusops-plugins` 是团队的规则引擎，负责 lint、提交门禁、版本门禁；`nexusops-insight` 负责质量度量、日志清理与环境体检；`nexusops-host` 是宿主适配层，插件 hook 经它调用引擎。**缺了不会报错，但相关检查会静默跳过**——会话启动时你会看到「React 代码检查未启用 / 安全检查未启用」这类提示，指的就是 `nexusops-host`。装上后重开会话自动恢复。
+`nexusops-plugins` 是团队的规则引擎，负责 lint、提交门禁、版本门禁；`nexusops-insight` 负责质量度量、日志清理与环境体检；`nexusops-host` 是宿主适配层，插件 hook 经它调用引擎；`nexusops-autotest` 负责 AC 覆盖追溯与样例变异门。**缺了不会报错，但相关检查会静默跳过**——会话启动时你会看到「React 代码检查未启用 / 安全检查未启用」这类提示，指的就是 `nexusops-host`。装上后重开会话自动恢复。
 
 ### 1.2 注册市场
 

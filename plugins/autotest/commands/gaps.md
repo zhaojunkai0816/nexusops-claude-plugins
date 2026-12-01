@@ -73,7 +73,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
-1. **AC 分层与视觉 AC**：跑 `node "${CLAUDE_PLUGIN_ROOT}/bin/autotest-cli.cjs" ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md` §一 映射到具体断言；无法自动化的显式标 manual。
+1. **AC 分层与视觉 AC**：跑 `nexusops-autotest ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md` §一 映射到具体断言；无法自动化的显式标 manual。
 2. **字段契约三方一致性**：按 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。**UI 负向用例必须与 API 直调负向成对**，前端可绕过不能当后端已验证。
 3. **交互面与场景矩阵**：按 `ui-case-design.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
 
