@@ -41,7 +41,7 @@
 
 ## AI 纪律（硬约束）
 
-- AI 不手写版本字段：package.json `version` / pom `<revision>` / manifest.json `version` 只由发版脚本按提交推导写入，AI 跑脚本改、禁手工填数字（高频提交下「乱升」比「忘升」更难查）。
+- AI 不手写版本字段：package.json `version` / pom `<revision>` / manifest.json `version` 由 `version apply` / 发版脚本按提交推导写入，AI 跑命令改、禁手工填数字（高频提交下「乱升」比「忘升」更难查）。
 - AI 直接发起发版：发版步骤完成 compute → 功能点归位 → 发版脚本写版本字段 → 发版提交，不等人工指令，开发期只按功能点登记 `## [Unreleased]`，不碰版本字段。publish/deploy 与 major 执行前必须人确认，前者不可逆（发布不可重发、已发布版本不可变），后者是对外契约承诺。
 - type 准确是版本正确性的上游：把 fix 写成 feat 就多升一档，AI 提交前自查 type，拿不准在 PR 描述里说明；BREAKING 必须显式标记，但内部重构 / UX / 文案不是 BREAKING。
 - commit 署名口径：AI 署名与会话 id 自动注入，不剥除（`scripts/check-ai-signature.sh`，commit-msg hook）。

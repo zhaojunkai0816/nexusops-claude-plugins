@@ -41,10 +41,11 @@ disable-model-invocation: true
 
 ### 推导与门禁命令
 
-- 工具定位（`nexusops-plugins` CLI ≥ 0.12.0，可选加速与校验）：CLI 只做「算」与「查」。
+- 工具定位（`nexusops-plugins` CLI ≥ 0.12.0，可选加速与校验）：CLI 做算、查、写版本、记部署基线。
 - CLI 推导版本、给发版建议、输出发布说明原料、校验一致性。
-- CLI 不写文件、不发版。
-- 版本字段写入归发版脚本，装不装 CLI 是项目选择。
+- CLI 不发版、不提交、不改 CHANGELOG。
+- 版本字段由 `version apply` 或发版脚本写。
+- 装不装 CLI 是项目选择。
 - 持续部署服务通常不装 release 门禁，产品库建议装冻结门禁。
 - 版本推导：`nexusops-plugins version plan [--base <ref>] [--current <x.y.z>]`
   - 从 Conventional Commits 算 next version、给发版建议（`bump: none` 即不发版），输出发布说明原料（只读）。
@@ -57,8 +58,10 @@ disable-model-invocation: true
 
 ### 版本号怎么写
 
-- 唯一写入口是发版脚本，开发期任何提交都不写版本字段（freeze 门禁拦）。
-- 发版点：`version plan` 给建议 → 项目发版脚本按布局写盘 → 发版提交 `chore(release): vX.Y.Z`。
+- 唯一写入口是 `version apply` 或发版脚本，开发期任何提交都不写版本字段（freeze 门禁拦）。
+- 发版点：`version plan` 给建议 → `version apply` 按布局写盘 → 发版提交 `chore(release): vX.Y.Z`。
+- 持续部署应用用 `version deploy` 打 `deploy/*` 基线。
+- `version plan --since-deploy` 只看上次部署以来的提交。
 - AI 不手写数字。
 - 人只确认 major 与 publish/deploy。
 - 写点按形态：

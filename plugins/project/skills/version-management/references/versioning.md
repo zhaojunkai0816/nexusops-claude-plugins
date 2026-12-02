@@ -6,7 +6,7 @@
 
 项目填实版（真实版本号、模块结构、发版方式/发版脚本路径、当前策略）由项目初始化流程生成到项目 `.claude/rules/versioning.md`（仅启用版本模块的项目）。
 
-落地：发版推导 `nexusops-plugins version plan`（从 Conventional Commits 算 next version、给发版建议 + 输出发布说明分组原料；规则实现在独立 CLI 仓，需 ≥ 0.12.0）。版本字段写入由项目发版脚本按布局执行，AI 不手写数字。
+落地：发版推导 `nexusops-plugins version plan`（从 Conventional Commits 算 next version、给发版建议 + 输出发布说明分组原料；规则实现在独立 CLI 仓，需 ≥ 0.12.0）。版本字段写入优先用 `version apply`（按布局写 JSON / Maven revision / 字面版本），或用项目发版脚本；持续部署应用用 `version deploy` 记录基线。AI 不手写数字。
 
 Gate0 提交前门禁用 `nexusops-plugins version check`（`--mode freeze` 全项目统一 / `--pom-sync` Maven 字面布局；判定与豁免细节 `nexusops-plugins explain version-freeze|version-pom-sync`），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE 固定 freeze / POM_SYNC 按布局，CLI 缺失放行）。
 
@@ -61,7 +61,7 @@ major 只给下游能观察到的契约破坏，不是「代码改动大」：
 | --- | --- | --- |
 | 推导 | `nexusops-plugins version plan` | 只读：算 next version、给发版建议 + 发布说明分组原料；不写文件、不发版 |
 | 校验 | `nexusops-plugins version check` | 确定性一致性检查（冻结 / Maven 同步）；装不装是项目选择 |
-| 执行 | 项目自己的脚本 / CI / release-please | 版本字段写盘、发版提交、publish；插件不提供统一发版脚本 |
+| 执行 | 项目自己的脚本 / CI / release-please | 调用 `version apply` / 发版脚本写版本、发版提交、publish；插件不提供统一发版脚本 |
 
 CLI 是可选加速与校验，不是发版控制器：不装 CLI 时按本文流程用标准命令或项目脚本执行同样成立；装了也只做推导与检查，发布动作永远在项目自己的执行层。
 
@@ -69,7 +69,7 @@ CLI 是可选加速与校验，不是发版控制器：不装 CLI 时按本文�
 
 ### 角色分工
 
-- AI：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）+ 发起并执行发版（跑 `nexusops-plugins version plan` → 整理功能点记录 → 由发版脚本写版本字段 → 发版提交）。AI 不手写版本数字，也不直接编辑版本字段，写盘交发版脚本。
+- AI：写代码 + 按提交规范产出提交（type 准确、BREAKING 显式）+ 发起并执行发版（跑 `nexusops-plugins version plan` → 整理功能点记录 → 由 `version apply` 或发版脚本写版本字段 → 发版提交）。AI 不手写版本数字，也不直接编辑版本字段，写盘交 `version apply` / 发版脚本。
 - 项目发版脚本 / CI：算版本/发版建议 → 整理功能点记录 → 发版脚本写版本字段 → 发版提交 → 发产物。本地与 CI 跑同一份（本地默认 dry-run 预览，CI 带凭据真发）。发版提交即版本锚点。
 - 人：只在两处介入，确认 major 是否真破坏对外契约，确认 publish/deploy 执行（发布不可逆、已发布版本不可变），其余不参与。
 
@@ -106,7 +106,7 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 暂无发版脚本 / CI 的项目不降级，仍走同一标准：
 
 - 开发期：版本字段冻结；完成用户可感知增量时登记功能点，不按提交记。
-- 发布点：`nexusops-plugins version plan` 给建议 → 按「版本变更位置参照」用标准命令写版本字段（`mvn` / `pnpm`） → Unreleased 归位 → 发版提交 `chore(release): vX.Y.Z`。
+- 发布点：`nexusops-plugins version plan` 给建议 → 用 `version apply` 写版本（或标准命令 `mvn` / `pnpm`） → Unreleased 归位 → 发版提交 `chore(release): vX.Y.Z`。
 - 不逐改动 bump：版本号只在发布点写，Gate0 始终 `version check --mode freeze`。
 - 上了发版脚本/CI 后，写盘与提交交给脚本，流程不变。
 
@@ -115,7 +115,7 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 | 形态 | 版本怎么管 | CLI 参与 | 版本锚点 / 门禁 |
 | --- | --- | --- | --- |
 | 产品库 / 基础组件（下游消费版本） | SemVer 是兼容契约；发版提交 + CHANGELOG 是记录 | `version plan` 推导原料；`version check --mode freeze` 做冻结 | 发版提交 `chore(release): vX.Y.Z` + CHANGELOG；freeze 门禁建议装 |
-| 持续部署服务 / 应用 | 发布 = deploy；版本号只作记录或不维护，构建身份 `X.Y.Z-<sha>` 足够 | `version plan` 仅用于发版建议与发布说明 | 构建身份记录；不装 release 门禁 |
+| 持续部署服务 / 应用 | 发布 = deploy；版本号只作记录或不维护，构建身份 `X.Y.Z-<sha>` 足够 | `version plan --since-deploy` 给建议；`version deploy` 记部署基线 | 构建身份记录；不装 release 门禁 |
 | 前端 monorepo | release-please 逐包管理（见「前端 monorepo 落地」节） | CLI 不参与逐包版本 | release-please 产 release PR |
 | 无发版脚本 | 同一标准：开发期冻结 + 发布点写版本（见上节） | `version plan` 给建议；版本字段用标准命令写 | 发版提交锚点；`version check --mode freeze` |
 
