@@ -24,7 +24,7 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-/** 临时项目对应的全局观测目录（NEXUSOPS_OBS_HOME 隔离）。 */
+/** 临时项目对应的全局观测目录（NEXUSOPS_OBSERVABILITY_HOME 隔离）。 */
 function globalFor(root) {
   return join(root, 'obs-global')
 }
@@ -40,12 +40,12 @@ function writeDistill(root, lines) {
   writeFileSync(distillPath(root), `${lines.join('\n')}\n`)
 }
 
-/** 以 cwd=root 跑脚本（payload.cwd 决定项目归属，NEXUSOPS_OBS_HOME 决定读哪个全局候选文件）。 */
+/** 以 cwd=root 跑脚本（payload.cwd 决定项目归属，NEXUSOPS_OBSERVABILITY_HOME 决定读哪个全局候选文件）。 */
 function run(root, cwd = root) {
   return spawnSync(process.execPath, [SCRIPT], {
     input: JSON.stringify({ hook_event_name: 'Stop', session_id: 'sid', cwd }),
     encoding: 'utf8',
-    env: { ...process.env, NEXUSOPS_OBS_HOME: globalFor(root) },
+    env: { ...process.env, NEXUSOPS_OBSERVABILITY_HOME: globalFor(root) },
   })
 }
 

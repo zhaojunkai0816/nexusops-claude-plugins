@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // obs-doctor.mjs —— 观测依赖就绪探测（SessionStart，Claude Code / ZCode 共用）。
 //
-// 只查 `nexusops-obs` 是否可用：可用静默；缺失时注入一次安装提示（24h 节流，不阻塞会话）。
+// 只查 `nexusops-observability` 是否可用：可用静默；缺失时注入一次安装提示（24h 节流，不阻塞会话）。
 // 任何异常静默 exit 0（失败静默红线）。
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -59,7 +59,8 @@ function main() {
   if (disabled()) return
   const payload = readPayload()
   const root = projectRoot(String(payload.cwd || process.cwd()))
-  const bin = String(process.env.NEXUSOPS_OBS_BIN || '').trim() || 'nexusops-obs'
+  const bin =
+    String(process.env.NEXUSOPS_OBSERVABILITY_BIN || '').trim() || 'nexusops-observability'
   const probe = spawnSync(bin, ['--version'], {
     encoding: 'utf8',
     timeout: 2000,
@@ -84,7 +85,7 @@ function main() {
       hookSpecificOutput: {
         hookEventName: payload.hook_event_name || 'SessionStart',
         additionalContext:
-          '观测数据暂不采集：缺少 nexusops-obs。安装后重启会话自动恢复：npm i -g @nexusops/plugins-observability（团队私有源）。',
+          '观测数据暂不采集：缺少 nexusops-observability。安装后重启会话自动恢复：npm i -g @nexusops/plugins-observability（团队私有源）。',
       },
     })}\n`,
   )

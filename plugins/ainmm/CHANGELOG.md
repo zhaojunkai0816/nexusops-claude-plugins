@@ -4,6 +4,12 @@
 
 本插件由 project-rules 演进而来，早期版本段包含其时期记录。
 
+## 6.3.1 - 2026-12-02
+
+### 变更
+
+- refactor(ainmm)!: 观测命令更名 nexusops-observability，台账迁 ~/.nexusops/observation
+
 ## 6.3.0 - 2026-12-02
 
 ### 变更

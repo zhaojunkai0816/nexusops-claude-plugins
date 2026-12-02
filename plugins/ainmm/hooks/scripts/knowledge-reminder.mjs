@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // knowledge-reminder.mjs —— 知识沉淀候选提醒（Stop，Claude Code / ZCode 共用）。
 //
-// 读 nexusops-obs distill 当天候选文件（全局 ~/.claude/observation，NEXUSOPS_OBS_HOME 可覆盖），
+// 读 nexusops-observability distill 当天候选文件（全局 ~/.nexusops/observation，NEXUSOPS_OBSERVABILITY_HOME 可覆盖），
 // 数属于本项目（cwd 同源）的候选；无路径候选（工具异常率）保留。同一天最多提醒一次
 // （提醒状态仍按项目落 .claude/logs/observation，提炼内容变化不再重发）。
 // 文件不存在、无本项目候选、今日已提醒或任何异常都静默 exit 0（失败静默红线）。
@@ -59,9 +59,9 @@ function projectRoot(dir) {
 function main() {
   const payload = readPayload()
   const cwd = projectRoot(normPath(payload.cwd) || normPath(process.cwd()))
-  const obsDir = process.env.NEXUSOPS_OBS_HOME
-    ? normPath(process.env.NEXUSOPS_OBS_HOME)
-    : join(homedir(), '.claude', 'observation')
+  const obsDir = process.env.NEXUSOPS_OBSERVABILITY_HOME
+    ? normPath(process.env.NEXUSOPS_OBSERVABILITY_HOME)
+    : join(homedir(), '.nexusops', 'observation')
   const date = today()
   const candidates = join(obsDir, `distill-${date}.md`)
   if (!existsSync(candidates)) return

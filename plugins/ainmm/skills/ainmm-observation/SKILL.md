@@ -1,12 +1,12 @@
 ---
 name: ainmm-observation
-description: "AINMM 自进化观测：跑 nexusops-obs report 对全局观测台账（~/.claude/observation，插件级 hook 采集）出维护视角报告（消费总览/死 skill/漏触发/过度触发候选）与调优建议。当用户要「自进化观测/月度观测报告/skill 使用频率/死 skill/漏触发/过度触发/调 skill description/数据驱动优化 skill/AI Coding 工程化复盘」时使用。"
+description: "AINMM 自进化观测：跑 nexusops-observability report 对全局观测台账（~/.nexusops/observation，插件级 hook 采集）出维护视角报告（消费总览/死 skill/漏触发/过度触发候选）与调优建议。当用户要「自进化观测/月度观测报告/skill 使用频率/死 skill/漏触发/过度触发/调 skill description/数据驱动优化 skill/AI Coding 工程化复盘」时使用。"
 user-invocable: true
 ---
 
 # ainmm-observation —— AINMM 自进化观测
 
-> Windows 提示：`nexusops-obs` 是 Node CLI，需 Node ≥ 24 在 PATH 上。
+> Windows 提示：`nexusops-observability` 是 Node CLI，需 Node ≥ 24 在 PATH 上。
 
 对全局观测台账跑确定性报告，解释结果并给反馈建议，驱动 skill 体系数据化演进。
 
@@ -15,14 +15,14 @@ user-invocable: true
 1. 跑报告脚本（一切数字出自脚本，不凭记忆、不手算）：
 
    ```bash
-   nexusops-obs report --since <YYYY-MM-DD>
+   nexusops-observability report --since <YYYY-MM-DD>
    ```
 
    - 月度复盘传上月首末日，看最近 30 天省略 `--since`。
-   - 默认读全局台账 `~/.claude/observation/`；可用 `--ledger <目录>` 指定。
+   - 默认读全局台账 `~/.nexusops/observation/`；可用 `--ledger <目录>` 指定。
    - 只看某项目加 `--project <项目根路径>`。
    - 落盘加 `--out .claude/reports/ainmm/observation/skill-usage-<YYYY-MM>.md`。
-   - CLI 缺失：`command -v nexusops-obs` 为空时如实报告无法观测的原因，给安装指引（`npm i -g @nexusops/plugins-observability`，团队私有源）。
+   - CLI 缺失：`command -v nexusops-observability` 为空时如实报告无法观测的原因，给安装指引（`npm i -g @nexusops/plugins-observability`，团队私有源）。
    - 台账不存在或恒空：检查 ainmm 是否启用、`/config` 面板是否关闭了 `AINMM_OBS_ENABLED`，如实报告无法观测的原因。
    - §5 无数据但 skill 行有：mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注，不影响 §1-§4。
 
@@ -43,21 +43,21 @@ user-invocable: true
 ## 红线
 
 - 报告只出聚合指标 + 文件路径，不输出 prompt 明文/代码内容。
-- 台账、明细库在全局 `~/.claude/observation/`（`NEXUSOPS_OBS_HOME` 可覆盖；700 / 600），报告在 `.claude/reports/ainmm/`。
+- 台账、明细库在全局 `~/.nexusops/observation/`（`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖；700 / 600），报告在 `.claude/reports/ainmm/`。
 - 均不进任何 git、不上传。
 - 明细库仅本地按需人工查询（失败归因/意图回查），报告与建议不引用其明文。
 - 不归因个人：只讲机制/指标。
 - 漏触发/过度触发是候选信号不是定罪，处置前与用户确认，不自动改。
-- 不手算指标：数字只出自 nexusops-obs report（可复现），模型只做解释。
+- 不手算指标：数字只出自 nexusops-observability report（可复现），模型只做解释。
 
 ## 前置：口径铁律
 
 - 观测单元是插件，hook 装到哪采到哪。
-- 台账落全局 `~/.claude/observation/`，按 cwd 区分项目。
-- 报告由 `nexusops-obs report` 确定性生成（口径钉死，模型只解释）。
+- 台账落全局 `~/.nexusops/observation/`，按 cwd 区分项目。
+- 报告由 `nexusops-observability report` 确定性生成（口径钉死，模型只解释）。
 - 指标设计铁律：任何观测指标上线前，先拿真实台账验「这个数字能回答什么问题、分母是什么」，分母不清的指标不可判读，宁可不上线。
 
-## 1. 指标（v2，插件库维护视角，nexusops-obs report 钉死口径）
+## 1. 指标（v2，插件库维护视角，nexusops-observability report 钉死口径）
 
 ### 口径底线
 
@@ -80,11 +80,11 @@ user-invocable: true
 | 上下文水位（§5） | 会话峰值 = max(turn 行 ctx=)（1.17.0 起采集） | mod turn 行 ctx= 字段 | 45%~55% 经验警戒线（非硬阈值），超线是「该开会话/该压缩」候选信号 |
 | Harness 常驻成本（§5C） | r: 常驻资产累计暴露，s: 项目 skills 潜在体积 | session-start harness= 键（1.47.0 起） | 高暴露 + 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选 |
 | 产出归因（§5D，1.48.0+） | 会话产出 = head 快照对区间的 commit | session-start/stop/task 行 head= | 回答「token 烧出了哪些 commit」，区间含同期其他会话 commit |
-| 工具失败与模式候选（§5E，1.48.0+） | 工具 err= 聚合 + nexusops-obs distill 三类候选（判据见报告 §5E 口径） | err= 字段 + distill-<日期>.md | 错误重复基线（调优前后可对比），候选不自动落盘 |
+| 工具失败与模式候选（§5E，1.48.0+） | 工具 err= 聚合 + nexusops-observability distill 三类候选（判据见报告 §5E 口径） | err= 字段 + distill-<日期>.md | 错误重复基线（调优前后可对比），候选不自动落盘 |
 
 ### 指标细则
 
-- 意图分桶表内置在 `nexusops-obs`：domain → {skill 前缀, 关键词, 相关扩展名}。
+- 意图分桶表内置在 `nexusops-observability`：domain → {skill 前缀, 关键词, 相关扩展名}。
 - ASCII 关键词词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。
 - 分桶表扩充插件库时同步维护，宁可漏报不可误报。
 - 水位窗口已知模型（claude 系）判占比：含 [1m] 记 1M，否则 200K。
@@ -112,7 +112,7 @@ user-invocable: true
 - `AINMM_OBS_TRACK_READS=false` 只关 Read 采集，只损 skill-read 指标。
 - Read 采集异步拉起 python 做路径过滤，重度阅读会话有 CPU 开销，介意可关。
 - 依赖 python3/python/py 解释器解析链（Windows 三者任一即可）。
-- 历史行 nexusops-obs report 自动容错，不进新指标分母。
+- 历史行 nexusops-observability report 自动容错，不进新指标分母。
 - 历史行 = 0.14 前旧格式、1.6 前无 mod 事件、1.48 前无 bash-post、tool-post、err、head。
 
 ### 已知局限
@@ -124,10 +124,10 @@ user-invocable: true
 - mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比。
 - err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
 
-## 2. 观测报告（nexusops-obs report 生成 §0-§6，模型补建议段）
+## 2. 观测报告（nexusops-observability report 生成 §0-§6，模型补建议段）
 
 ```bash
-nexusops-obs report [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--budget 30] [--project <项目根>] [--out FILE]
+nexusops-observability report [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--budget 30] [--project <项目根>] [--out FILE]
 ```
 
 分段语义：
@@ -190,7 +190,7 @@ skill description 是「70% 的工作」：难的不是内容，是让 agent 在
 
 ## 自检（观测报告交付前）
 
-- [ ] 一切数字出自 nexusops-obs report（未手算），窗口与样本底线如实标注。
+- [ ] 一切数字出自 nexusops-observability report（未手算），窗口与样本底线如实标注。
 - [ ] 标「样本不足」的行没有下结论。
 - [ ] 报告未输出 prompt 明文/代码内容，只出聚合指标 + 文件路径。
 - [ ] 不归因个人（只讲机制/指标），漏触发/过度触发表述为候选信号。
@@ -200,4 +200,4 @@ skill description 是「70% 的工作」：难的不是内容，是让 agent 在
 - 观测闭环（hook 采集 + 全局台账 + 确定性报告 + 反馈调优）是 D5 自进化 12-16 分 / ML4 量化级的证据，评估分支据此打分。
 - 评审质量旁路指标（评审轮次 rounds-to-pass / 误报率 / 判例分级）出自各项目 check_reports 判例记录。
 - 判例记录落 `.claude/specs/<specId>/check_reports/`，由 /agile-dev:director 返工闭环落盘。
-- 旁路指标不进观测台账、nexusops-obs report 不统计，要分析按判例记录单独汇总，别在台账/报告里找。
+- 旁路指标不进观测台账、nexusops-observability report 不统计，要分析按判例记录单独汇总，别在台账/报告里找。

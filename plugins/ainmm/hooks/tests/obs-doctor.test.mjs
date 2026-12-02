@@ -29,7 +29,7 @@ function run(root, bin) {
   return spawnSync(process.execPath, [SCRIPT], {
     input: JSON.stringify({ hook_event_name: 'SessionStart', cwd: root }),
     encoding: 'utf8',
-    env: { ...process.env, NEXUSOPS_OBS_BIN: bin, AINMM_OBS_ENABLED: '' },
+    env: { ...process.env, NEXUSOPS_OBSERVABILITY_BIN: bin, AINMM_OBS_ENABLED: '' },
   })
 }
 
@@ -38,7 +38,11 @@ test('CLI 缺失时提示一次，24h 内不重复', () => {
   const missing = join(root, 'no-such-obs')
   const first = run(root, missing)
   strictEqual(first.status, 0)
-  ok(JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('nexusops-obs'))
+  ok(
+    JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes(
+      'nexusops-observability',
+    ),
+  )
   const second = run(root, missing)
   strictEqual(second.stdout, '', '24h 节流内不再提示')
 })
@@ -57,7 +61,7 @@ test('观测开关关闭时静默', () => {
   const r = spawnSync(process.execPath, [SCRIPT], {
     input: JSON.stringify({ hook_event_name: 'SessionStart', cwd: root }),
     encoding: 'utf8',
-    env: { ...process.env, NEXUSOPS_OBS_BIN: missing, AINMM_OBS_ENABLED: 'false' },
+    env: { ...process.env, NEXUSOPS_OBSERVABILITY_BIN: missing, AINMM_OBS_ENABLED: 'false' },
   })
   strictEqual(r.status, 0)
   strictEqual(r.stdout, '')

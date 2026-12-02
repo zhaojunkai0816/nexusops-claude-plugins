@@ -2,7 +2,7 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 
 // —— 观测采集升级（ainmm 的 mod 组件，与 settings hook 快照并存）——
 //
-// settings hook（nexusops-obs capture stdin 模式）只能看到工具调用快照，三类信号它拿不到，
+// settings hook（nexusops-observability capture stdin 模式）只能看到工具调用快照，三类信号它拿不到，
 // mod 在进程内补采（纯 observe：next(e) 直通 + .catch fail-open，全程静默）：
 //   1. skill.prompt —— skill 真实展开（Skill 工具调用、自动加载、命令展开都经过这里），
 //      附来源与插件名（src=/plugin= 字段需 Claude Code v2.1.299+，旧版运行时读不到记 -）。
@@ -29,8 +29,8 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 //      无 end 超时任务由报告侧标 auto-closed）。
 //
 // 台账写入口不变：$.fs.write 是整文件替换（非 append 且有 4MiB 上限）——一律
-// $.process.run 起 obs-bridge.mjs → nexusops-obs capture --append（CLI 侧统一做轮转/权限/开关，单写入口）。
-// 双记去重放报告侧：同会话有 skill-prompt/agent-spawn 时 nexusops-obs report 只认 mod 行
+// $.process.run 起 obs-bridge.mjs → nexusops-observability capture --append（CLI 侧统一做轮转/权限/开关，单写入口）。
+// 双记去重放报告侧：同会话有 skill-prompt/agent-spawn 时 nexusops-observability report 只认 mod 行
 // （「mod 事件优先、快照兜底」，见报告 §6 口径备忘）。
 
 /** 单条台账 append 的进程超时（ms）：CLI 只做一次写，给足冷启动余量 */

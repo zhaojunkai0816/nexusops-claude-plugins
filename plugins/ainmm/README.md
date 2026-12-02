@@ -34,9 +34,9 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
 | skill | `ainmm:ainmm-observation` | 自进化观测：对观测台账出维护视角报告（消费总览/死 skill/漏触发/过度触发），驱动 description 调优。 |
 | skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计 / 技术债 / 检索五份，按任务读）：结构与落点、内容写法、保鲜审计、技术债台账、检索协议。 |
-| hook | 观测采集·快照层 | 经 `nexusops-obs capture` 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写全局台账。 |
+| hook | 观测采集·快照层 | 经 `nexusops-observability capture` 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写全局台账。 |
 | hook | 全记录明细库 | 全局台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
-| hook | 模式提炼器 | Stop 时经 `nexusops-obs distill` 统计失败/重复操作/工具异常候选，只产候选不改规则。 |
+| hook | 模式提炼器 | Stop 时经 `nexusops-observability distill` 统计失败/重复操作/工具异常候选，只产候选不改规则。 |
 | hook | 过期 `.gitkeep` 清理 | SessionStart 清理已有文档目录的残留占位。 |
 | hook | 环境体检 | SessionStart 体检二进制、机器私有载体与 `.gitignore`，全绿静默。 |
 | hook | 记忆保鲜 | SessionStart 检查 MEMORY 断链/孤儿/frontmatter/索引漂移，有漂移提示 update。 |
@@ -44,7 +44,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
 | hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `nexusops-knowledge docs index` 幂等刷新 README 索引段（失败静默，CLI 缺失跳过）。 |
-| mod | 观测采集·进程内补采层 | skill 展开 / agent 启动 / token / 任务台账，经 `nexusops-obs capture --append` 落全局台账。 |
+| mod | 观测采集·进程内补采层 | skill 展开 / agent 启动 / token / 任务台账，经 `nexusops-observability capture --append` 落全局台账。 |
 | mod | 会话水位监控 | 上下文水位常亮状态行 + 85% 将满预警（默认按 1M 窗口算）。 |
 
 > 观测采集与会话水位监控默认常开、失败静默，不阻塞会话。
@@ -64,17 +64,17 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 - turn 归账：每轮 token 记到活跃任务名下（无活跃任务归「未关联」，不猜）
 - 会话水位监控：上下文水位状态行常亮 + 85% 将满预警（默认按 1M 窗口算）。
 
-**看花了多少 / 任务视图**（全局台账 `~/.claude/observation/`：聚合台账 `events.log` + 全记录明细库 `detail-<YYYYMM>.jsonl`，纯文本、不进 git；`NEXUSOPS_OBS_HOME` 可覆盖）：
+**看花了多少 / 任务视图**（全局台账 `~/.nexusops/observation/`：聚合台账 `events.log` + 全记录明细库 `detail-<YYYYMM>.jsonl`，纯文本、不进 git；`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖）：
 
 完整报告（消费总览 / 死 skill / 漏触发 / 过度触发 / token 成本 / 任务三维透视）：
 
 ```bash
-nexusops-obs report                  # 读全局台账；只看某项目加 --project <项目根>
+nexusops-observability report                  # 读全局台账；只看某项目加 --project <项目根>
 ```
 
-- 台账与明细库都在全局 `~/.claude/observation/`（目录 700 / 文件 600），不进任何 git、不上传。
+- 台账与明细库都在全局 `~/.nexusops/observation/`（目录 700 / 文件 600），不进任何 git、不上传。
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
-- `nexusops-obs` 属 CLI 仓 `@nexusops/plugins-observability`（安装见根 `PREREQUISITES.md`）。
+- `nexusops-observability` 属 CLI 仓 `@nexusops/plugins-observability`（安装见根 `PREREQUISITES.md`）。
 
 **索引派生化**：`nexusops-knowledge docs index` 生成 docs 目录索引（团队 CLI `nexusops-knowledge`）。
 
@@ -129,11 +129,11 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 版本管理（SemVer / 提交规范 / CHANGELOG / Gate0 版本门禁）属项目工程纪律，归 project 插件；本插件在 update / 结构重组里按需加载 `project:version-management`，不在本插件维护。
 
-观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账 `~/.claude/observation/`）。
+观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账 `~/.nexusops/observation/`）。
 
-报告侧：确定性报告 `nexusops-obs report`（CLI 仓 `@nexusops/plugins-observability`，口径钉死可复现，模型只解释）+ 载体卫生扫描 `nexusops-insight harness`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
+报告侧：确定性报告 `nexusops-observability report`（CLI 仓 `@nexusops/plugins-observability`，口径钉死可复现，模型只解释）+ 载体卫生扫描 `nexusops-insight harness`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
 
-反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集与意图分桶表内置在 `nexusops-obs`。
+反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集与意图分桶表内置在 `nexusops-observability`。
 
 ## 设计取舍
 
@@ -148,8 +148,8 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
 - **插件 reference = 方法论骨架 + 常见技术栈范例**：门禁底稿（各栈命令形态速查）/陷阱清单（java/react/pytest/general 分文件）等含 Java/React/pytest 的常见范例，**用的时候结合项目技术栈取用/改造**，不硬绑。项目专属内容（具体类名/命令/版本）由 `/project:new` 填实到项目 rules，不在插件 reference 里。
 - **评分时不消费项目 rules 内容**：ainmm-guide 评估成熟度时，项目 rules 只作 D1 **证据扫描**（判断"有无"以反映上下文工程成熟度），**不把规则内容当知识吃**（保证评分客观）。项目 rules 内容是给后续执行 agent 消费的（拿项目特化 Gate 命令/陷阱/契约），不是给评估消费的。
-- **观测插件级采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集两层（settings hook 快照 + mod 进程内补采，见上表），装到哪采到哪，台账落全局 `~/.claude/observation/`（按 cwd 区分项目），`ainmm:ainmm-observation` 出维护视角报告（消费总览/死 skill/漏触发/过度触发 + token 成本，mod 事件优先快照兜底去重）。
-  - 台账落全局 `~/.claude/observation/`（`NEXUSOPS_OBS_HOME` 可覆盖，不进任何 git）；旧项目级台账用 `nexusops-obs import --from <项目>/.claude/logs/observation` 一次性迁移。1.48.0 起两层记录：**聚合台账**（events.log，月分片归档，口径兼容历史报告）+ **全记录明细库**（detail-<YYYYMM>.jsonl，prompt 明文与完整工具输入——本地 700/600，`AINMM_OBS_FULL=false` 退回纯聚合）；`AINMM_OBS_ENABLED=false` 可全局关。
+- **观测插件级采集（自进化数据底座）**：观测对象是**插件库的 skill 体系**而非单个项目——采集两层（settings hook 快照 + mod 进程内补采，见上表），装到哪采到哪，台账落全局 `~/.nexusops/observation/`（按 cwd 区分项目），`ainmm:ainmm-observation` 出维护视角报告（消费总览/死 skill/漏触发/过度触发 + token 成本，mod 事件优先快照兜底去重）。
+  - 台账落全局 `~/.nexusops/observation/`（`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖，不进任何 git）；旧项目级台账用 `nexusops-observability import --from <项目>/.claude/logs/observation` 一次性迁移。1.48.0 起两层记录：**聚合台账**（events.log，月分片归档，口径兼容历史报告）+ **全记录明细库**（detail-<YYYYMM>.jsonl，prompt 明文与完整工具输入——本地 700/600，`AINMM_OBS_FULL=false` 退回纯聚合）；`AINMM_OBS_ENABLED=false` 可全局关。
   - 观测是 PA5 自进化/ML4 量化的基建——无数据无反馈，飞轮转不起来（借鉴淘天《AI Coding 工程化》，架构按「插件库是维护资产」改造：采集单元从项目换成插件；mod 补采层的选型评估见仓库 docs/topics/mod-opportunities.md §2②）。
 - **Self-Improving 零新知识载体，操作固化走能力载体**：持续学习是独立 skill（`ainmm:ainmm-self-improving`，方法论）+ collaboration-contract 骨架 + AGENTS.md「记忆」段携带 SOP ② 注入 / ⑧ 提取钩子（项目侧零新 rules 文件），**知识**沉淀形态就是 memory 条目与 known-bad-patterns 反例条目——与 AgentLoop「经验实体」等价但零新基建。
   - 判据宁缺毋滥（防腐第一道在入口：进度进 todo、猜测不记、能查到的不记），元数据三件套（来源/边界/版本），稳定模式（同类 ≥3 次）才升维——知识型固化进 rules（update 提示、用户确认）。
