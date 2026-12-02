@@ -8,86 +8,88 @@ paths:
 
 # go-testing —— Go 测试写法
 
-本 skill 定 Go 测试结构与数据准备纪律；测试设计与 AC 覆盖归 `autotest:test-design`，工具链工程标准归 `project:project-scaffold`（门禁判定以项目 rules 为准）。
+给定待测函数 / handler / store → 产出 `_test.go` + 覆盖矩阵（成功 / 失败 / 边界 / 错误路径）。
 
-## 一、基本结构
+## 一、测试落点决策树
 
-```go
-func TestParseLimit(t *testing.T) {
-    t.Parallel()
+先判断测什么，再选形态，最后定隔离方式。
 
-    tests := []struct {
-        name    string
-        input   string
-        want    int
-        wantErr bool
-    }{
-        {name: "default", input: "", want: 20},
-        {name: "explicit", input: "50", want: 50},
-        {name: "too large clamps", input: "500", want: 100},
-        {name: "invalid", input: "abc", wantErr: true},
-    }
+| 被测对象 | 形态 | reference |
+| --- | --- | --- |
+| 纯逻辑（解析 / 计算 / 校验） | 同包表驱动，不碰 IO | 不加载 |
+| HTTP handler | `httptest` 直调，只测协议边界 | patterns.md |
+| service 依赖 store | `internal/testutil` fake，SQL 语义才用真库 | patterns.md |
+| SQL 语义本身 | 真库 + 迁移 fixture | patterns.md |
+| 外部服务 / 联调 | integration tag + env，缺失即 skip | patterns.md |
 
-    for _, tt := range tests {
-        tt := tt
-        t.Run(tt.name, func(t *testing.T) {
-            t.Parallel()
-            got, err := parseLimit(tt.input)
-            if (err != nil) != tt.wantErr {
-                t.Fatalf("parseLimit(%q) error = %v, wantErr %v", tt.input, err, tt.wantErr)
-            }
-            if got != tt.want {
-                t.Fatalf("parseLimit(%q) = %d, want %d", tt.input, got, tt.want)
-            }
-        })
-    }
-}
-```
+1. 再选隔离方式。
+   - 无共享状态的纯逻辑用例可加 `t.Parallel`。
+   - DB 用例每例隔离，只断言自己的 fixture 行。
+   - 集成用例用环境变量控制，缺失即 `t.Skip`。
+2. 最后补覆盖矩阵。
+   - 四类固定：成功、失败、边界、错误路径。
+   - 每类至少一例，用例名写场景不写 `test1`。
 
-- 表驱动是默认形态，用例名说明场景，不写 `test1`。
-- `t.Parallel` 只对无共享可变状态的用例加。
-- 失败信息带输入、实际值与期望值，不写「assertion failed」。
-- 不强制 testify：项目已用则跟随，新项目标准库足够。
+## 二、表驱动（纯逻辑）
 
-## 二、HTTP handler
+- 纯逻辑默认表驱动：一个用例一行，用例名说明场景。
+- 失败信息带输入、实际值、期望值，禁「assertion failed」。
+- `t.Parallel` 只给无共享可变状态的用例。
+- 不强制 testify：项目已用则跟随，新项目用标准库。
 
-- 用 `httptest.NewRequest` + `httptest.NewRecorder` 直接调 handler。
-- 需要路由参数时把 Chi 路由 context 注入。
-- 项目有 `internal/testutil` 断言 helper 时优先复用，不在每个测试里重写。
+## 三、HTTP handler
+
+- 需要路由参数时把 Chi 路由 context 注入，不绕过路由层。
+- 项目有 `internal/testutil` 断言 helper 时复用，不在每个测试重写。
   - 形态如 `Call(h, req).Want(status).JSON(&out)`。
-- 覆盖：成功、参数缺失、类型错误、未知字段、越权、下游错误、边界值、分页边界。
-- 畸形 JSON 与超大 body 单独测，不只测 happy path。
-- 响应断言用解码后的结构体，不比较原始字符串（字段顺序会变）。
+- 覆盖参数缺失、类型错误、未知字段、越权、下游错误、边界值、分页边界。
+- 畸形 JSON 与超大 body 单独测，不只测成功路径。
+- 响应断言解码成结构体再比，不比较原始字符串（字段顺序会变）。
 
-## 三、数据层与 DB 测试
+## 四、数据层与 DB 测试
 
 - 优先 fake 或内存实现：store 接口的 fake 覆盖大多数 service 测试。
-- 只有 SQL 语义本身需要真库时才用 DB。
-- DB 测试用项目 fixture：复用 `internal/testutil` 的建表、插入、清理 helper，不手写一套。
-- 每例隔离：
+- 只有 SQL 语义本身要真库：事务、约束、复杂查询。
+- DB 测试复用 `internal/testutil` 的建表、插入、清理 helper。
+- 每例隔离两种方式：
   - 事务回滚：测试开始 `Begin`，结束后 `Rollback`。
-  - 或独立数据库与 schema（项目 `isolated_db` 之类 helper）。
-- 共享库并行时断言只对自己的 fixture 行（ID 前缀或唯一值）。
-- 禁断言全表计数或列表长度：别的包并行跑会干扰。
-- 不依赖执行顺序：每个测试自己造数据，不靠前一个测试留下的状态。
+  - 独立数据库与 schema：用项目 `isolated_db` 这类 helper。
 - 迁移先跑：DB 测试前置项目迁移，保证 schema 与代码一致。
+- 不依赖执行顺序：每个测试自己造数据，不靠前例残留状态。
+- 需要 testutil、DB fixture、golden 模板时读 [`references/patterns.md`](references/patterns.md)。
+- benchmark、fuzz 与覆盖率模板也在同一文件。
+- 纯逻辑单测不要加载该文件。
 
-## 四、fake 与接口
+## 五、fake 与接口
 
 - 接口由消费方定义：service 依赖 `IssueStore` 这类小接口，测试给 fake。
 - 不为测试给实现方造大接口。
 - fake 放 `internal/testutil` 或测试文件内，只实现用到的方法。
 - 不 mock 标准库与第三方库：包一层接口再 fake，比 monkey patch 可靠。
-- fake 要能模拟错误路径（返回 sentinel error），不只 happy path。
+- fake 要能模拟错误路径（返回 sentinel error），不只成功路径。
 
-## 五、golden 文件与 fixture
+## 六、并行安全
 
-- 复杂输出（JSON、SQL、模板）用 golden 文件：`testdata/<name>.golden`。
-- 提供 `-update` flag 显式更新（如 `var update = flag.Bool("update", false, "")`），不自动覆盖。
-- golden 文件入库，diff 失败时输出可读差异。
-- 时间、随机 ID、map 顺序要先规范化再比。
+- 禁断言全表计数或列表长度：别的包并行跑会干扰，只断言自己的 fixture 行。
+- 禁固定端口：并行用例抢同一端口，监听用 `:0` 让系统分配。
+- 禁固定文件路径：并行用例互相覆盖，用 `t.TempDir()`。
+- 共享 DB 事务的用例不加 `t.Parallel`，或换独立库。
+- 子测试并行时循环变量在 Go < 1.22 写 `tt := tt`。
 
-## 六、race 检测、缓存与集成测试
+## 七、golden 文件与 fixture
+
+- 复杂输出（JSON、SQL、模板）用 golden：`testdata/<name>.golden`。
+- `-update` flag 显式更新，如 `var update = flag.Bool("update", false, "")`。
+- 禁自动覆盖 golden：自动写入会把回归当新基准。
+- golden 文件入库，失败时输出可读 diff。
+- 比较前规范化：
+  - 时间戳与耗时。
+  - 随机 ID 与 UUID。
+  - map 遍历顺序。
+  - 机器相关绝对路径。
+- 规范化后仍不一致才算回归。
+
+## 八、race、缓存与集成测试
 
 ```bash
 go test -race ./...                         # 涉及并发的包
@@ -96,53 +98,23 @@ go test -tags integration ./...             # 集成测试
 go test -run 'TestIssue' ./internal/handler # 受影响用例
 ```
 
+- `-race` 只给涉及并发的包，全量跑成本高。
+- 返工验证加 `-count=1` 关缓存，避免读到旧结果。
 - 集成测试文件头 `//go:build integration`，默认 `go test ./...` 不跑。
-- 集成测试依赖真实外部服务时，用环境变量开关（如 `TEST_DATABASE_URL`），缺失即 `t.Skip` 并说明原因。
+- 依赖真实外部服务时用环境变量开关（如 `TEST_DATABASE_URL`），缺失即 `t.Skip` 说明原因。
 - `t.Skip` 只用于环境不具备，不用于「还没写」。
 
-## 七、基准与模糊测试
+## 九、基准与模糊测试
 
-```go
-func BenchmarkParseIssue(b *testing.B) {
-    b.ReportAllocs()
-    for i := 0; i < b.N; i++ {
-        _, _ = parseIssue(input)
-    }
-}
-
-func FuzzParseLimit(f *testing.F) {
-    f.Add("20")
-    f.Fuzz(func(t *testing.T, s string) {
-        got, err := parseLimit(s)
-        if err == nil && (got <= 0 || got > 100) {
-            t.Fatalf("parseLimit(%q) = %d out of range", s, got)
-        }
-    })
-}
-```
-
-- 基准用 `-bench` + `benchstat` 对比，不靠单次数字。
+- 基准用 `-bench` 加 `benchstat` 对比多样本，不靠单次数字。
+- setup 后调 `b.ResetTimer()`，循环内调 `b.ReportAllocs()` 看分配。
 - 模糊测试适合解析器、协议、输入校验。
-- 发现 crash 的用例进种子语料。
+- 发现 crash 的用例进种子语料并入库。
 
-## 八、覆盖率
-
-```bash
-go test -coverprofile=coverage.out ./...
-go tool cover -func=coverage.out
-```
+## 十、覆盖率
 
 - 覆盖率看关键路径，不追 100%。
-- 无断言的执行也算覆盖。
-- 新增代码单独看 diff 覆盖更有约束力。
+- 无断言的执行也算覆盖，行覆盖率不证明行为正确。
+- 新增代码看 diff 覆盖更有约束力，优于总量。
 - 覆盖率 ratchet 配置归 `project:project-scaffold` 工程标准。
-
-> 搭建测试基础设施时读 [`references/patterns.md`](references/patterns.md)：testutil 断言、DB fixture、golden、fuzz 语料模板。
-
-## 九、产出前自查
-
-- [ ] 核心逻辑有测试，覆盖成功、失败、边界、错误路径。
-- [ ] HTTP handler 覆盖参数错误、越权、下游错误。
-- [ ] DB 测试每例隔离，共享库只断言自己的 fixture 行。
-- [ ] 涉及并发的包跑过 `-race`，返工验证加 `-count=1`。
-- [ ] 集成测试有 build tag 与环境变量开关。
+- 覆盖率命令见 [`references/patterns.md`](references/patterns.md) 的覆盖率节。

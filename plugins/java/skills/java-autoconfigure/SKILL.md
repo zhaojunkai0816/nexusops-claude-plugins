@@ -9,7 +9,7 @@ paths:
 # java-autoconfigure —— Spring Boot 自动装配与公共库规范
 
 > 基建类名约定：`LockAutoConfiguration` / `RedissonAutoConfiguration` / `SpelKeyParser` / `IdempotentUserResolver` 等为团队 base 库的类名，其他项目按等价基建替换。
-> agent 运行时 Grep 项目现有 starter / 装配类确认；没有等价基建时按 [`references/autoconfigure-templates.md`](references/autoconfigure-templates.md) 模板自建，不假设项目有某个类。
+> agent 运行时 Grep 项目现有 starter / 装配类确认，不假设项目有某个类。
 
 > 关联：
 >
@@ -29,15 +29,28 @@ paths:
 
 ## 二、装配姿势：三档选型
 
-| 档 | 写法 | 语义 | 适合 |
-| --- | --- | --- | --- |
-| 默认装配 | `@ConditionalOnProperty(prefix="nexusops.x", name="enabled", havingValue="true", matchIfMissing=true)` | 加依赖即生效，显式 enabled=false 关 | 无害且预期人人要用的能力（锁、脱敏、日志切面） |
-| 惰性装配 | 按配置键触发：`@ConditionalOnProperty(prefix="rocketmq", name={"name-server","producer.group"})` | 没配就不装配，零运行期开销 | 重依赖 / 可能不接的能力（MQ、SSO）；条件与第三方 auto-config 的装配条件对齐，别自家条件比第三方还松 |
-| @Enable 注解 | 宿主启动类标 `@EnableXxx`（内含 `@Import`）+ 显式开关 | 显式声明才开 | 影响面大、要求宿主知情的能力（SSO 引入登录分支） |
+| 档 | 语义 | 适合 |
+| --- | --- | --- |
+| 默认装配 | 加依赖即生效，`enabled=false` 关 | 无害且预期人人要用的能力（锁、脱敏、日志切面） |
+| 惰性装配 | 按配置键触发，没配就不装配 | 重依赖 / 可能不接的能力（MQ、SSO） |
+| @Enable 注解 | 宿主启动类显式声明才开 | 影响面大、要求宿主知情的能力（SSO 登录分支） |
 
+```java
+// 默认装配
+@ConditionalOnProperty(prefix = "nexusops.x", name = "enabled", havingValue = "true", matchIfMissing = true)
+// 惰性装配
+@ConditionalOnProperty(prefix = "rocketmq", name = {"name-server", "producer.group"})
+// @Enable 注解
+@EnableXxx // 内含 @Import
+```
+
+- 惰性装配的条件与第三方 auto-config 的装配条件对齐，别自家条件比第三方还松。
 - 默认装配也必须有总开关（`enabled`，缺省 true）：给消费方一条不拆依赖的关闭路径。
 - `matchIfMissing` 的语义（缺省启 / 停）写进类 javadoc，别让消费方猜。
 - 关闭后门面 Bean 不存在、消费方注入会失败，这是预期（提示未启用），优于静默降级。
+- 决定自建模块 → 必读 [autoconfigure-templates.md](references/autoconfigure-templates.md)。
+- 其中含模块骨架与四守卫装配类骨架。
+- 项目已有等价 starter → 不复用模板，不加载该文件。
 
 ## 三、条件守卫（踩坑沉淀的四条铁律）
 
@@ -137,16 +150,22 @@ public RedissonClient redissonClient(LockProperties properties) { ... }
 - Bean 方法直 new + 构造注入：装配类不写字段 `@Autowired`，`@Bean` 方法 `new XxxImpl(依赖...)`。
   - 构造期固定依赖，可测、无循环注入风险。
 
-## 验证清单
+## 收尾门
 
-写 / 改公共库模块与装配类前逐条勾：
+写 / 改公共库模块与装配类后，只查正文推不出或最易漏的项：
 
-- [ ] 档位三选一落对：默认带总开关 / 惰性与第三方装配条件对齐 / @Enable 显式开。
-- [ ] 守卫覆盖三前提：类在（@ConditionalOnClass 列全硬依赖）+ Bean 在（引用外部 Bean 处叠 @ConditionalOnBean）+ 开关开。
-- [ ] 装配级硬依赖没标 optional。
-- [ ] 可选依赖走 ObjectProvider 或 @ConditionalOnClass 兜底。
-- [ ] 注册文件 AutoConfiguration.imports 就位，被依赖的装配类排前面。
-- [ ] 每个提供的 Bean 标 @ConditionalOnMissingBean，资源型 Bean 带 destroyMethod。
-- [ ] 配置全进 Properties 类：前缀 `项目.模块`、总开关 enabled、缺省语义写 javadoc。
-- [ ] 扩展点三件套齐：接口 + Noop 兜底 + 依赖在类路径时的真实实现配置类。
-- [ ] 外部交互抽了操作接口，Bean 方法直 new 构造注入。
+- 档位三选一落对。
+- 守卫覆盖三前提：类在、Bean 在、开关开。
+- 注册文件 `AutoConfiguration.imports` 就位，被依赖的装配类排前面。
+- 每个提供的 Bean 标 `@ConditionalOnMissingBean`，资源型 Bean 带 `destroyMethod`。
+- 配置全进 Properties 类，扩展点三件套齐。
+
+## 失败 fallback
+
+| 现象 | 动作 |
+| --- | --- |
+| 第三方 starter 版本冲突或不存在 | 改裸库自装配（见七） |
+| 类路径有 jar 无 Bean | 叠 `@ConditionalOnBean`（见三） |
+| 配置键未生效 | 查 Properties 前缀与 `matchIfMissing` 语义 |
+
+输入需求或现有 starter → 产出模块骨架 + imports 文件 + Properties + 单测。

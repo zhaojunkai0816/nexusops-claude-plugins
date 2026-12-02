@@ -194,3 +194,10 @@ go test -tags integration ./...
 - 并行用例内不改全局变量，不用固定端口与固定文件路径。
 - 子测试并行时，循环变量要 `tt := tt`（Go < 1.22）。
 - 需要串行的用例（共享 DB 事务）不要加 `t.Parallel`，或用独立库。
+
+## 十、覆盖率
+
+```bash
+go test -coverprofile=coverage.out ./...
+go tool cover -func=coverage.out
+```
