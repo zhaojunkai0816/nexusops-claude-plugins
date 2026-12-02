@@ -120,7 +120,7 @@ refs:
 ```bash
 ls .claude/delivery/                                                 # 时间序
 git ls-files '.claude/delivery/**/INTENT.md'                         # 全部交付
-find delivery -type f -path '*/attachments/*' | head         # 全部交付附件/证据（attachments gitignore，不进 git）
+find .claude/delivery -type f -path '*/attachments/*' | head         # 全部交付附件/证据（attachments gitignore，不进 git）
 git log --all --oneline -- .claude/delivery/                         # 交付历史
 git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 ```
@@ -138,3 +138,16 @@ git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 - 权限边界：审查/设计/需求类 agent 无 Write/Edit，内容回主会话落盘。开发/补测类 agent 有 Write/Edit，只改代码/测试。`.claude/delivery/` 由主会话写。
 - 决策台账：有卡记 `.claude/delivery/<id>/DECISIONS.md`，无卡记 `.claude/specs/DECISIONS.md`，同一任务只写一处。
 - 过程文件永久保留，不删除。
+
+## 八、机检（PostToolUse hook）
+
+`agile-dev` 在写盘与提交后跑 `hooks/scripts/delivery-guard.mjs`，命中以反馈回会话（不拦写盘）：Claude Code 走 stderr，ZCode 走 additionalContext。
+
+- 目录名必须是 14 位时间戳（可带 `-<slug>`）；卡内任意文件写入前必须有 `INTENT.md`。
+- `INTENT.md` 文头必须有 `title` 与 `status`（active/blocked/done）；其余键缺失只提示。
+- 卡根目录只允许状态文件与 `attachments/`、`design/`；其余过程产物放 `attachments/` 或 `.claude/specs/<id>/`。
+- 写 `SUMMARY.md` 前必须有 `PLAN.md`；写 `attachments/` 前项目 `.gitignore` 必须已排除它。
+- `docs/` 不得引用具体交付卡；交付卡可以单向引用 docs。
+- 提交改了交付卡却缺 `Task: <id>` trailer，或 trailer 指向不存在的卡，会提示补正。
+
+机检只做确定性判定；内容质量与证据对账仍归审查角色。

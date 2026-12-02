@@ -107,6 +107,19 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/nexusop
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 - **SessionStart 健康探测**：会话启动探测 nexusops-plugins CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
 
+## 交付工作空间守卫（hook）
+
+PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-guard.mjs`，Claude Code / ZCode 共用），写盘后与提交后各核对一次：
+
+- 交付卡目录名必须是 14 位时间戳（可带 `-<slug>`）；卡内文件先有 `INTENT.md`。
+- `INTENT.md` 文头必须有 `title` 与 `status`（active/blocked/done），其余键缺失只提示。
+- 卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO 与 `attachments/`、`design/`；过程产物放 `attachments/` 或 `.claude/specs/<id>/`。
+- 写 `SUMMARY.md` 前必须有 `PLAN.md`；写 `attachments/` 前项目 `.gitignore` 必须已排除它。
+- `docs/` 不得引用具体交付卡（只允许交付卡单向引用 docs）。
+- 提交改了交付卡却缺 `Task: <id>` trailer，或 trailer 指向不存在的卡，会提示补正。
+
+命中以反馈回会话（不拦写盘）：Claude Code 走 stderr，ZCode 走 additionalContext。规则正文见 [agile-delivery-flow · delivery-workspace](skills/agile-delivery-flow/references/delivery-workspace.md)。
+
 ## 18 个角色
 
 | agent | 角色 | 调用 | 干什么 |

@@ -25,7 +25,8 @@
 ## 四、不纳入统一的目录
 
 - **工作空间/续跑状态**：`.claude/specs/<specId>/`、`.claude/refactor/<name>/`、`.autotest-loop/`——流程状态不是报告，搬动会撕开状态目录。
-- **交付工作空间**：消费项目内 `.claude/delivery/<交付 id>/`（agile-dev 入口创建，tracked；`.claude/delivery/**/attachments/` gitignore）——交付过程状态不是报告，不落项目根；规约见 [`plugins/agile-dev/skills/agile-delivery-flow/references/delivery-workspace.md`](../../plugins/agile-dev/skills/agile-delivery-flow/references/delivery-workspace.md)。
+- **交付工作空间**：消费项目内 `.claude/delivery/<交付 id>/`（agile-dev 入口创建，tracked；`.claude/delivery/**/attachments/` gitignore）——交付过程状态不是报告，不落项目根。
+  - 交付卡单向引用 `docs/`，`docs/` 不反向引用交付卡（agile-dev PostToolUse hook 机检）；规约见 [`plugins/agile-dev/skills/agile-delivery-flow/references/delivery-workspace.md`](../../plugins/agile-dev/skills/agile-delivery-flow/references/delivery-workspace.md)。
 - **工具原生载体**：`.code-review-graph/`、`.metrics/`、`.playwright-cli/`、`.impeccable/`，以及机器级 `~/.nexusops/logs`、`~/.code-review-graph/logs`、`~/.autotest-loop/`——各工具自管，插件不代改路径。
 - **观测台账**：全局 `~/.nexusops/observation/`——ainmm 观测采集与明细库（按 cwd 区分项目，`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖），不进任何 git；观测报告落 `.claude/reports/ainmm/observation/`（报告根，见一节）。
 

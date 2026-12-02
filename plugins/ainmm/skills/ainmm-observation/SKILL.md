@@ -19,10 +19,12 @@ user-invocable: true
    ```
 
    - 月度复盘传上月首末日，看最近 30 天省略 `--since`。
-   - 默认读全局台账 `~/.nexusops/observation/`；可用 `--ledger <目录>` 指定。
+   - 默认读全局台账 `~/.nexusops/observation/`。
+   - 用 `--ledger <目录>` 指定其他台账。
    - 只看某项目加 `--project <项目根路径>`。
    - 落盘加 `--out .claude/reports/ainmm/observation/skill-usage-<YYYY-MM>.md`。
-   - CLI 缺失：`command -v nexusops-observability` 为空时如实报告无法观测的原因，给安装指引（`npm i -g @nexusops/plugins-observability`，团队私有源）。
+   - CLI 缺失：`command -v nexusops-observability` 为空时如实报告无法观测的原因。
+   - 安装指引：`npm i -g @nexusops/plugins-observability`（团队私有源）。
    - 台账不存在或恒空：检查 ainmm 是否启用、`/config` 面板是否关闭了 `AINMM_OBS_ENABLED`，如实报告无法观测的原因。
    - §5 无数据但 skill 行有：mod 未生效（ainmm <1.6 或 Claude Code <v2.1.287 或升级后未重启），如实标注，不影响 §1-§4。
 
@@ -43,7 +45,8 @@ user-invocable: true
 ## 红线
 
 - 报告只出聚合指标 + 文件路径，不输出 prompt 明文/代码内容。
-- 台账、明细库在全局 `~/.nexusops/observation/`（`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖；700 / 600），报告在 `.claude/reports/ainmm/`。
+- 台账、明细库在全局 `~/.nexusops/observation/`（`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖，700 / 600）。
+- 报告在 `.claude/reports/ainmm/`。
 - 均不进任何 git、不上传。
 - 明细库仅本地按需人工查询（失败归因/意图回查），报告与建议不引用其明文。
 - 不归因个人：只讲机制/指标。
@@ -57,7 +60,9 @@ user-invocable: true
 - 报告由 `nexusops-observability report` 确定性生成（口径钉死，模型只解释）。
 - 指标设计铁律：任何观测指标上线前，先拿真实台账验「这个数字能回答什么问题、分母是什么」，分母不清的指标不可判读，宁可不上线。
 
-## 1. 指标（v2，插件库维护视角，nexusops-observability report 钉死口径）
+## 1. 指标（v2 维护视角）
+
+口径由 `nexusops-observability report` 钉死，本 skill 只负责解释数字。
 
 ### 口径底线
 
@@ -124,7 +129,9 @@ user-invocable: true
 - mod 事件（含 token）只有 Claude Code ≥v2.1.287 的会话有，§5 与快照口径不环比。
 - err 判定是 tool_response 形状的尽力解析（判不出记 -，不进失败分母）。
 
-## 2. 观测报告（nexusops-observability report 生成 §0-§6，模型补建议段）
+## 2. 观测报告
+
+报告由 `nexusops-observability report` 生成 §0–§6，模型只补建议段。
 
 ```bash
 nexusops-observability report [--since YYYY-MM-DD] [--until ...] [--min-sample 20] [--budget 30] [--project <项目根>] [--out FILE]

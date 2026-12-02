@@ -36,6 +36,8 @@ user-invocable: false
   - 无证据或范围外未列 → `INTENT.status` 不得 `done`。
 - 过程文件永久保留。
 - 交付提交带 `Task: <deliveryId>` trailer，代码与交付目录可反查。
+- 结构由 PostToolUse hook 机检（命名 / INTENT 文头 / 必备文件 / 附件忽略 / 反向引用）。
+- 提交后核对 `Task` trailer 与交付卡的对应，命中按反馈修正。
 - 职责表、文头模板、不重复规则 → [references/delivery-workspace.md](references/delivery-workspace.md)。
 
 ## 二、大批量拆分与并行波次
