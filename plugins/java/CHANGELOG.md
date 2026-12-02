@@ -4,6 +4,17 @@
 
 本插件由 java-coding、junit 演进而来，早期版本段包含其时期记录。
 
+## 1.36.3 - 2026-12-02
+
+### 修复
+
+- 栈 hook 启动器安装提示改指 PREREQUISITES，doc 同步新命令
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(host)!: 市场 hook 切到 nexusops-host，删除五套适配器
+
 ## 1.36.2 - 2026-11-30
 
 ### 变更
@@ -599,7 +610,7 @@
 
 ### 新增
 
-- 新增 REST API 设计原则 skill
+- 新增 REST API 设计原则 skill（0.6.0）
 
 ### 变更
 

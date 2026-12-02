@@ -4,6 +4,12 @@
 
 本插件由 pytest、playwright 演进而来，早期版本段包含其时期记录。
 
+## 4.0.2 - 2026-12-02
+
+### 修复
+
+- 栈 hook 启动器安装提示改指 PREREQUISITES，doc 同步新命令
+
 ## 4.0.1 - 2026-12-02
 
 ### 变更
@@ -506,7 +512,7 @@
 
 ### 新增
 
-- 新增 Web 应用交互实测插件（0.1.0）；code-review 补按规模分诊审查深度
+- 新增 Web 应用交互实测插件（0.1.0）；code-review 补按规模分诊审查深度（0.5.0）
 
 ### 修复
 
@@ -520,19 +526,19 @@
 
 ### 新增
 
-- pytest-bdd 补 4 份能力蒸馏 references——gherkin 语法/step 定义/场景绑定/hooks 报告
+- pytest-bdd 补 4 份能力蒸馏 references——gherkin 语法/step 定义/场景绑定/hooks 报告（0.8.0）
 
 ## 0.7.0 - 2026-10-15
 
 ### 变更
 
-- bdd skill 更名 pytest-bdd + 目录约定统一 scenario + 按源码完善机制内容
+- bdd skill 更名 pytest-bdd + 目录约定统一 scenario + 按源码完善机制内容（0.7.0）
 
 ## 0.6.0 - 2026-10-15
 
 ### 变更
 
-- skill 精简 8→5——合并接口开发链 + 补 4 份类型指引 + 陷阱骨架加深
+- skill 精简 8→5——合并接口开发链 + 补 4 份类型指引 + 陷阱骨架加深（0.6.0）
 
 ## 0.5.0 - 2026-08-29
 
@@ -544,7 +550,7 @@
 
 ### 新增
 
-- 补本地应用验证能力——服务器编排 + 侦察-行动
+- 补本地应用验证能力——服务器编排 + 侦察-行动（0.2.0）
 - 新增 PostToolUse 红线 lint hook——rules/ 一规则一文件 12 条机械规则（Allure 注解完备性 AST 查缺 title/severity/id+id 重复/标签混用/硬编码 Epic-Feature-Tag/AO 层红线/Service 软断言·手搓 Request·直用 api_client/手写 attach/HTTP 200 判成功/连字符目录/裸 BaseModel/直接 faker），Edit/Write 落盘 .py 自动查、违规经 exit 2 反馈 Claude 即时修复；P01 豁免 @pytest.fixture（test_ 命名 fixture 不误报）、@smoke 视为 severity 已标，P04 覆盖子模块 import 依赖，nexusops-devops-pytest 回归 184 条全为真实存量债、零误报
 
 ## 0.3.0 - 2026-08-12

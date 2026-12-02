@@ -339,7 +339,7 @@ name: <文件名去 .md>
 description: <一句话简介>
 metadata:
   type: <epic|feature|story|spec-baseline|spec-story>
-  originSessionId: <nexusops session-id 输出>
+  originSessionId: <nexusops-host session-id 输出>
   # 按类型补：
   # status / version / id / id_prefix / layer / sources / domain
 ---
@@ -352,7 +352,7 @@ metadata:
 | story | `type: story`、`id`、`status`、`originSessionId` | `id` 全小写（如 `order-003`）；`status` 枚举：`planned / in_progress / blocked / implemented`；AC/R 标签随 ID 小写 |
 | spec | `type: spec-baseline|spec-story`、`layer: feature|story`、`status`、`sources`、`originSessionId` | `status` 枚举：`draft / in_progress / implemented`；`sources` 用仓库根相对路径：`story` 层至少含对应 story 路径；`feature` 层含共享该基线的 ≥2 个 story 路径；域级 D 时 `domain` 必填（全小写，如 `pde`） |
 
-- 会话 ID 取值：`originSessionId` 一律运行 `nexusops session-id`（CLI ≥ 3.1.0）取宿主注入的真实会话 ID，禁照抄存量文头；取不到时向用户要。
+- 会话 ID 取值：`originSessionId` 一律运行 `nexusops-host session-id` 取宿主注入的真实会话 ID，禁照抄存量文头；取不到时向用户要。
 - 状态落点：story 文头必写 `metadata.status`（四态其一），feature 不写 `status`；epic `status` 是各 story 汇总值，汇总口径见「生命周期与状态流转」节。
 - ID 全小写：story `id`、`id_prefix`、`domain`、决策 ID（如 `pde-005-d2`）一律小写；ADR 的规范 ID 就是 `name`（`adr-YYYYMMDD-<slug>`），不另写 `id`。
 - 不写作者/日期/决策人：git 回答提交人、时间与拍板人；只保留 `metadata.owner`（运维责任）。

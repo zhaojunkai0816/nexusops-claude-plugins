@@ -2,6 +2,17 @@
 
 `security` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.15.5 - 2026-12-02
+
+### 修复
+
+- 栈 hook 启动器安装提示改指 PREREQUISITES，doc 同步新命令
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(host)!: 市场 hook 切到 nexusops-host，删除五套适配器
+
 ## 1.15.4 - 2026-11-30
 
 ### 变更
@@ -263,4 +274,4 @@
 
 ### 新增
 
-- 新增后端安全编码插件
+- 新增后端安全编码插件（0.1.0）

@@ -2,6 +2,12 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 4.0.2 - 2026-12-02
+
+### 修复
+
+- 栈 hook 启动器安装提示改指 PREREQUISITES，doc 同步新命令
+
 ## 4.0.1 - 2026-12-01
 
 ### 文档
@@ -1028,25 +1034,25 @@
 
 ### 新增
 
-- spec-reviewer 更名 product-spec-reviewer 并加使用前提；director 基建/配置类单点任务改 code-reviewer 单段自检
+- spec-reviewer 更名 product-spec-reviewer 并加使用前提；director 基建/配置类单点任务改 code-reviewer 单段自检（0.17.0）
 
 ## 0.16.0 - 2026-10-16
 
 ### 新增
 
-- 新增 general-agent 兜底执行者，涉代码探索 agent 放开 MCP 访问
+- 新增 general-agent 兜底执行者，涉代码探索 agent 放开 MCP 访问（0.16.0）
 
 ## 0.15.0 - 2026-10-16
 
 ### 变更
 
-- architect 纯化只做架构，业务规则四查归 product-reviewer，流程编排归命令
+- architect 纯化只做架构，业务规则四查归 product-reviewer，流程编排归命令（0.15.0）
 
 ## 0.14.1 - 2026-10-16
 
 ### 新增
 
-- 收录 chrome-devtools-mcp 官方 MCP 插件（1.9.0）；立「引用优先自家收录版」规范 + agile-dev 裸名引用修复
+- 收录 chrome-devtools-mcp 官方 MCP 插件（1.9.0）；立「引用优先自家收录版」规范 + agile-dev 裸名引用修复（0.14.1）
 
 ## 0.14.0 - 2026-10-16
 
@@ -1058,19 +1064,19 @@
 
 ### 新增
 
-- 评审角色重构与编排命令化，新增 uiux-reviewer（0.13.0）；product-design 判例库去耦
+- 评审角色重构与编排命令化，新增 uiux-reviewer（0.13.0）；product-design 判例库去耦（0.3.4）
 
 ## 0.9.2 - 2026-10-15
 
 ### 变更
 
-- 4 skill+hook 收编为 docker/deploy 双 skill，references 按场景分子目录
+- 4 skill+hook 收编为 docker/deploy 双 skill，references 按场景分子目录（0.2.0）
 
 ## 0.9.1 - 2026-10-15
 
 ### 变更
 
-- autotest-loop 插件并入 jacoco 为 skill jacoco-autotest-loop
+- autotest-loop 插件并入 jacoco 为 skill jacoco-autotest-loop（0.7.0）
 
 ## 0.9.0 - 2026-10-15
 
@@ -1080,8 +1086,8 @@
 
 ### 变更
 
-- skill 精简 8→5——合并接口开发链 + 补 4 份类型指引 + 陷阱骨架加深
-- a11y-audit-method 从 agile-dev 提取为独立插件
+- skill 精简 8→5——合并接口开发链 + 补 4 份类型指引 + 陷阱骨架加深（0.6.0）
+- a11y-audit-method 从 agile-dev 提取为独立插件（0.1.0）
 
 ## 0.8.5 - 2026-10-15
 
@@ -1111,7 +1117,7 @@
 
 ### 新增
 
-- 新增 REST API 设计原则 skill
+- 新增 REST API 设计原则 skill（0.6.0）
 
 ### 变更
 
@@ -1121,31 +1127,31 @@
 
 ### 新增
 
-- dev 链引入两段式评审门——新增 spec-reviewer 角色
+- dev 链引入两段式评审门——新增 spec-reviewer 角色（0.8.0）
 
 ## 0.7.0 - 2026-08-23
 
 ### 新增
 
-- accessibility-specialist 补可执行审查清单——新增 a11y-audit-method skill
+- accessibility-specialist 补可执行审查清单——新增 a11y-audit-method skill（0.7.0）
 
 ## 0.6.0 - 2026-08-23
 
 ### 新增
 
-- 新增 accessibility-specialist 可访问性深审角色，uiux-designer 借鉴优秀设计扩充
+- 新增 accessibility-specialist 可访问性深审角色，uiux-designer 借鉴优秀设计扩充（0.6.0）
 
 ## 0.5.0 - 2026-08-23
 
 ### 新增
 
-- 11 角色 agent 内置加载纪律+产出前自查门+规范自查留痕
+- 11 角色 agent 内置加载纪律+产出前自查门+规范自查留痕（0.5.0）
 
 ## 0.4.0 - 2026-08-22
 
 ### 新增
 
-- 10→11 人——新增 project-director 智能调度总入口
+- 10→11 人——新增 project-director 智能调度总入口（0.4.0）
 
 ### 修复
 

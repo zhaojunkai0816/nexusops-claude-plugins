@@ -2,6 +2,12 @@
 
 `product-design` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.9.14 - 2026-12-02
+
+### 修复
+
+- 栈 hook 启动器安装提示改指 PREREQUISITES，doc 同步新命令
+
 ## 1.9.13 - 2026-12-01
 
 ### 文档
@@ -242,7 +248,7 @@
 
 ### 新增
 
-- 评审角色重构与编排命令化，新增 uiux-reviewer（0.13.0）；product-design 判例库去耦
+- 评审角色重构与编排命令化，新增 uiux-reviewer（0.13.0）；product-design 判例库去耦（0.3.4）
 
 ## 0.3.2 - 2026-09-22
 
