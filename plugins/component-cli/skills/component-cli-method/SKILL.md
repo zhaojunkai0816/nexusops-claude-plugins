@@ -42,6 +42,8 @@ user-invocable: false
 
 抽取顺序：发现组件 → props → demos → tokens → semantic → FAQ → changelog → 全局校验。
 
+#### 抽取顺序
+
 - 组件发现：目录 + 文档 frontmatter，跳过 `_` 开头、非组件目录、overview 页。
 - props：从 API 表或 TS 类型抽取。
   - 处理转义竖线、HTML 实体、markdown 转义残留。
@@ -61,7 +63,11 @@ user-invocable: false
   - props 尾部反斜杠、HTML 实体、转义残留，数据校验失败。
   - `versions.json` 指向不存在的快照，失败。
 
+#### 抽取边界
+
 抽取边界见 [extraction-pipeline.md](references/extraction-pipeline.md)。不同数据源适配见 [source-adapters.md](references/source-adapters.md)。同步自动化流水线见 [quality-and-release.md](references/quality-and-release.md) 的 CI 同步流水线。
+
+#### 验收门
 
 验收门：全量抽取零校验错误。抽 5 个组件与源码/文档人工比对一致。数据文件通过 `validate-data` 类脚本。
 

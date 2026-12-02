@@ -132,6 +132,8 @@ requirements/
 
 ## 五、spec/ 目录、命名与内容
 
+### 目录与命名
+
 - 目录与命名（镜像 requirements，禁平铺）：
 
   ```text
@@ -145,6 +147,9 @@ requirements/
   - story：`story-<简短标识>.md`，与需规 story 同名（不跟 `<域>-<NNN>` ID）。
   - 基线：固定 `_baseline.md`，不用 `feature-<名称>.md`。目录已表达 feature，文件名只表达职责，避免与需规文件混淆。
   - 禁止在 `docs/spec/` 根下放 `story-*.md` / `feature-*.md`；`docs/spec/README.md` 可作可选索引，不替代目录层级。
+
+### 何时建与内容
+
 - 何时建：
   - story 契约每 story 必产。story 进入技术设计时随 spec 落盘，是合规门的长期基准。
   - feature 共享基线按需。仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建；共享内容一两行能说完则不建，直接留在 story 契约或全局架构篇，不塞空壳。
@@ -154,11 +159,16 @@ requirements/
   - feature 共享基线：跨 story 稳定的呈现/交互结构、共享状态机、共享契约与模型指针、跨 story 技术决策；不装 story 级落位与单 story 决策。
   - 交付设计：核心链路叙述、复杂链路图/状态表、分层落位、组件/接口契约、Props、文件落位、API/数据模型设计期细节、性能目标与热点评估；可引用知识库，不重抄长期契约。
   - 字段呈现卡片引用 story 的 `R<n>`，不重抄必填/长度等取值；跨 story 稳定的呈现规格进基线，单次实现细节进交付设计，探索稿 / 单次设计稿留 `.claude/specs/<specId>/` 过程产物。
-  - 技术决策带编号（代码追溯锚）：
+  ### 技术决策
+
+- 技术决策带编号（代码追溯锚）：
     - 粒度：一次「有备选、被拍板」的技术选择，不是每条实现规则。同一决策下的多条行为 / 参数归一条，一个 feature 通常 5–15 条（如「保存按行标识三态 upsert」「写语义 null 跳过 / 空串照写」各一条）。只有「代码不查 spec 就会做错」的才编号，常规实现细节不编号。
     - 编号规则：story 级决策用 `<STORY-ID>-D<n>`（定义在本 story 契约），一开始就是跨 story 共享的决策用 `<DOMAIN>-D<n>`（定义在 feature 基线，全域连续编号，禁各 feature 从 1 重编）。
     - 上收基线：story 级决策上收时保持原 ID、只换定义位置、不改域前缀。必须换前缀时同批原子重映射（旧号标废弃不复用）。
     - 引用方式：代码 / 测试引用决策用 D 编号、引用产品行为用 AC/R，禁引章节号（`§2.3`）。跨域 / 架构级取舍仍走 ADR。决策行固定为 `| 编号 | 结论 | 理由与被否备选 | 关联 |`，供脚本提取，ID 不再抄进 frontmatter。
+
+### 单源与协同
+
 - 自包含与单源：交付期的「story 契约 + 交付设计」合起来自包含（实现细节查 DESIGN，长期约束查契约，读者不必追 3 个以上链接）；story 契约本身不重复实现叙事。共享呈现/契约允许一跳引用 feature 基线，基线必须给节锚点。共享内容只在基线写一次，story 契约或交付设计重抄 = 双源违规。
 - 机械样板不进基线：覆盖矩阵说明、基线文头格式、机械契约说明（如「以 Controller 为准」）等跨 feature 通用样板放 `docs/spec/README.md`，各基线只留一行指针。同一段样板在 ≥3 个基线出现 = 双源违规，`nexusops-insight harness` 的 `spec-duplicate`（`baseline-boilerplate`）会报。
 - 与 story 协同（单向 spec → story）：story 契约文头 `**对应需规**` 相对链接 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`，引用基线写同目录 `[_baseline.md](_baseline.md)`；基线的 `**对应需规**` 挂需规 feature 与所覆盖 story。story 不反向挂 spec 链接（需求文档不感知其详细设计归属）。需求变改 `requirements/`、长期呈现/共享约束变改 spec 契约或基线、单次实现变改交付设计，互不影响。

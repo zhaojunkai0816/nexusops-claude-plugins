@@ -69,6 +69,8 @@ user-invocable: false
 
 ## 步骤 3：落骨架
 
+### 模板渲染
+
 Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对表。
 
 - Java 后端先跑 `--dry-run`，看文件树、变量替换表与模板版本。
@@ -91,6 +93,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   --project-name <name> --out <项目根>
 ```
 
+### 模板源与版本
+
 - 模板版本：渲染输出与 `.scaffold.json` 记录 `sources.<project|templates>.version`。
 - 收尾把模板版本写进交接报告（`project@X.Y.Z` / `templates@X.Y.Z`），供 `diff/update` 对照。
 - 模板源解析顺序（优先级从高到低）：
@@ -101,6 +105,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   - skill `references/scaffold-sources.yaml`。
 - `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`。
 - 拉不到源或渲染失败即停下如实报错，禁凭记忆手敲模板。
+
+### 非模板栈与前端
+
 - Python / React / Vue / vanilla：模板库未收录，按对应 reference 逐项对表落骨架。
 - 前端设计系统（前端部件必做）：
   - 加载 `ui:design-system`，按其「设计令牌落地」落根 `design-tokens.json` 与拷贝脚本。
@@ -203,6 +210,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 ## 步骤 3：逐项对表
 
+### 人工核对
+
 - 人工核对注释门配置（无 CLI 规则时按 standards 对应节逐项看）。
   - Java：两件 XML + pom 绑定 + 旧基线 `@author` / `@date`。
   - Python：ruff `D`。
@@ -210,12 +219,18 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - 人工核对 lint 圈范围配置（无 CLI 规则时按 standards 对应节逐项看）。
   - 解析失败 / 非法条目 / 圈定路径不存在 → missing。
   - pytest 栈未圈范围且项目有 .py → info 提示。
+
+### 对表与迁移
+
 - 读对应 reference 的版本表 + 必配清单 + Checklist，逐项 diff。
 - 基准为 [references/standards/](references/standards/) 八份标准。
 - 版本、命令、红线照抄，不自行替换。
 - 版本漂移 → 必读 [references/migration/](references/migration/) 下当前栈文件。
 - 未涉版本漂移不加载 migration/ 下文件。
 - 只改单栈时只读对应栈节。
+
+### 四类处置
+
 - 按四类处置：
   - 缺：标准「必配」项在项目里找不到，含依赖、配置文件、骨架目录。列出，用户确认后按 reference 补齐。
   - 漂：同一项存在但与基线不同。

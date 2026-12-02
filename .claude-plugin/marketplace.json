@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "6.8.0"
+      "version": "6.8.1"
     },
     {
       "name": "autotest",
@@ -150,19 +150,19 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.11.1"
+      "version": "1.11.2"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "4.4.4"
+      "version": "4.4.5"
     },
     {
       "name": "debug",
@@ -338,13 +338,13 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill 与插件工程一体插件：skill 设计、静态评审与内容手术，加插件结构、command/agent/hook 工程与校验入口。管 skill 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "4.0.1"
+      "version": "4.0.2"
     },
     {
       "name": "project",
       "source": "./plugins/project",
       "description": "项目初始化标准与版本管理：/project:new 一步落工程骨架 + 加载 ainmm:ainmm-init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/功能点变更记录/发版建议与门禁。只定 What，编码 How 归各栈插件",
-      "version": "3.2.3",
+      "version": "3.2.4",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
@@ -363,7 +363,7 @@
       "name": "component-cli",
       "source": "./plugins/component-cli",
       "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
-      "version": "0.2.5"
+      "version": "0.2.6"
     },
     {
       "name": "guardian",

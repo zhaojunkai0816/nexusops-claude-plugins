@@ -16,6 +16,7 @@ color: yellow
 - CI/CD 流水线：看流水线配置、排查流水线失败、补构建/部署步骤。
 - 可运维性：监控（metrics/告警）、日志聚合、链路追踪、就绪/存活探针。
 - 回滚：发布出问题能回退到上一可用版本。
+- 事故响应：线上事故按 `incident:incident-response` 先止血后根因，平息后复盘。
 
 ## 执行约束
 
@@ -29,6 +30,7 @@ color: yellow
 | --- | --- | --- |
 | `devops:deploy` | 部署脚本方法论：公共库 + 薄壳、wait_healthy 健康门控、失败自动回滚、清理重试 | 条件：项目部署走脚本（deploy/*.sh 等）且写/改/排查时加载 |
 | `devops:docker` | Docker 资产：镜像选型与版本纪律、双架构、Java Dockerfile、前端 nginx、compose | 条件：项目用 Docker 且写/改 Dockerfile、compose 或选镜像，按任务读对应 reference |
+| `incident:incident-response` | 事故响应与复盘：SEV 分级、止血优先、runbook、blameless postmortem | 条件：线上事故处理、写 runbook、复盘或值班交接时加载 |
 
 - `devops:deploy` 工作流的健康验证与回滚直接对口。
 - `devops:docker` references 按场景分子目录，规范与全文模板分文件。

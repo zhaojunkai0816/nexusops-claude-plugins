@@ -10,6 +10,8 @@ user-invocable: true
 
 ## 运行
 
+### 出报告
+
 1. 跑报告：
 
 ```bash
@@ -27,11 +29,15 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 台账空：检查 ainmm 是否启用、`AINMM_OBS_ENABLED` 是否关闭，并如实报原因。
 - §5 无数据但 skill 行有：mod 未生效（版本不足或升级后未重启），如实标注，不影响 §1-§4。
 
+### 核对覆盖
+
 2. 核对 §0 数据覆盖：
 
 - 快照 / 意图覆盖率低：声明「本窗 §2-§4 可信度受限」，不硬凑结论。
 - mod 覆盖率低：声明「§5 样本薄、跨口径不可环比」。
 - 覆盖率随新数据积累自然回升。
+
+### 补写反馈
 
 3. 补写 §7 反馈建议：
 
@@ -40,6 +46,8 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 样本不足行不给结论。
 - 完成判据：每条可回指一行指标。
 - `--out` 时 §7 与报告同文件。
+
+### 落盘
 
 4. 输出：`--out` 已写则把 §7 补进文件；否则整份写 `.claude/reports/ainmm/observation/`。用户未要求落盘只在对话输出。
 

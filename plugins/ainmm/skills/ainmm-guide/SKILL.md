@@ -21,6 +21,8 @@ user-invocable: false
 
 ### 流程
 
+#### 收集证据
+
 1. 扫仓库现状收集证据：用 Glob/Grep/Read 扫下列证据源，语义判断，不硬匹配文件名。
    > `.claude/rules/`、`CLAUDE.md` 等仅作 D1 证据扫描，判断「有无」，不消费其规则内容。
    - D1 上下文工程：`AGENTS.md`、`README.md`、`docs/`、`CLAUDE.md`、`.claude/rules/`。
@@ -34,6 +36,8 @@ user-invocable: false
      - 全局观测台账 `~/.nexusops/observation/events.log`。
      - 报告目录 `.claude/reports/ainmm/observation/`，跑法见 `ainmm:ainmm-observation`。
 
+#### 打分与定级
+
 2. 五维度打分（每维 0-20）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维定档。
    - 每分档必须有仓库证据（见到的文件、配置、指标），无证据不加分。
    - 扫不到任何上下文（空仓 / 新项目）→ 判「低于 ML1」，给最小下一步（建 AGENTS.md），不交空报告。
@@ -42,6 +46,8 @@ user-invocable: false
    - 取都满足的最高等级。
    - 各维度得分 ≥ 该等级阈值（「—」维度免判）。
    - 该等级关键过程域 SG 全达成，明细查 [ml-definitions.md](references/ml-definitions.md)。
+
+#### 短板与落盘
 
 4. 找短板 + 下一步：最弱维度 = 得分最低的 PA，PA 定义查 [process-areas.md](references/process-areas.md)。
    - 并列时优先取未达下一级阈值的，均达标取编号最小并注明并列。

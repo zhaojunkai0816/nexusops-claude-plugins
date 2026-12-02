@@ -16,11 +16,15 @@
 
 ## version-management
 
+### 定位
+
 版本管理方法论：提交规范（Conventional Commits）→ 版本纪律（SemVer / AI 时代版本模型）→ 功能点变更记录与发布说明，含发版建议与 Gate0 版本门禁。非全员、`disable-model-invocation: true`，用户 `/project:version-management` 显式调；项目初始化 / 结构重组在用户确认启用版本模块后加载。与「版本基线」（依赖 / JDK / 框架版本，`/project:new` / `project-scaffold` 管）是两件事。
 
 skill references（`project-scaffold`）：
 
-**[standards/](skills/project-scaffold/references/standards/)（八份栈与部件标准）**
+### standards
+
+（八份栈与部件标准）
   - `standards/java.md` —— Java 25 + Boot 4.1 + MyBatis-Plus 3.5 + MapStruct 1.6 + PG18/Flyway 12 + springdoc 3.2 版本表、必配+按需公共依赖清单、Checkstyle 注释门（C1–C10）、DDD 五模块骨架、迁移结构
   - `standards/python.md` —— Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic + ruff/mypy strict/pytest/import-linter 版本表与必配清单、ruff `D` docstring 注释门、工具链纪律（pyproject 单一真相源、mypy strict 边界纪律、coverage ratchet、import-linter 契约、pre-commit 与 CI 快慢分布）、api/service/repository/models/clients 目录骨架、Dockerfile 多阶段非 root、冒烟六项
   - `standards/go.md` —— Go 1.26 + net/http（+Chi 按需）+ sqlc/pgx + slog + Prometheus + 标准库 testing 版本表与必配清单、cmd/internal/pkg 目录骨架、gofmt/vet 纪律与 Makefile/CI 同构、覆盖率 ratchet、Dockerfile 多阶段 distroless 非 root、对账 Checklist；Go 骨架不由模板库渲染，初始化按 reference 与 `go:` skill 手工搭建
@@ -35,7 +39,9 @@ skill references（`project-scaffold`）：
     - pre-commit ruff 门禁（行宽单处配置 + ruff `D` docstring 注释门）。
   - `standards/images.md` —— temurin 25-jre / PG 18 选型、宿主构建只 COPY、非 root 六条安全基线、compose 骨架
 
-**[templates/](skills/project-scaffold/references/templates/)（五份工具链模板，照抄用）**
+### templates
+
+（五份工具链模板，照抄用）
   - `templates/pyproject-template.md` —— pyproject 全文 + pre-commit + CI 命令
   - `templates/dependency-baseline.md` —— Python 选型理由与准入清单
   - `templates/legacy-black-migration.md` —— 存量 black+isort+flake8 → uv+ruff

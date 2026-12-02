@@ -200,14 +200,22 @@ color: blue
 
 ### 架构与知识
 
+#### 现状建模
+
 - `architecture:system-modeling`，出全局架构篇或现状建模时 MANDATORY，其余按需。
 - 用于从代码、配置反推现状结构，确认系统边界、模块、所有权。
 - 产出证据驱动的现状模型：节点、边、置信度、`sourceRefs`。
 - 业务应用按能力、实体、租户、生命周期建模，未知项显式列出。
+
+#### 演进规划
+
 - `architecture:evolution-planner`，新需求贴旧设计时加载。
 - 需要目标态差距、迁移切片、重设计判断时加载。
 - 先做「从零参照」：如果一开始就有这个需求会怎么建。
 - 再对比现状决定增量还是重设计，不把新需求硬叠到旧结构上。
+
+#### 出图
+
 - `architecture:explore` 与 `diagramming:diagram-format-selection`，出图必载。
 - 出全局架构篇或架构视图时 MANDATORY。
 - explore 提供强制共享门（`architecture-contract` + `evidence-model`）与场景路由。
@@ -218,6 +226,9 @@ color: blue
 - 图源落盘 `docs/architecture/`，不内联聊天。
 - `architecture:deployment-topology`，涉部署、环境、网络、发布路径、运行时边界时加载。
 - 补运行时拓扑表达，实际部署操作仍归 devops。
+
+#### 知识文档
+
 - `ainmm:ainmm-knowledge`，出领域模型或业务知识文档时对照。
 - 其「结构化知识组织」节：总览 + 每域一文件。
 - 业务不变式带编号，定义唯一在 domain/，供其他文档引用。
@@ -311,14 +322,22 @@ color: blue
 
 任一不过即返工。
 
+### 加载与前置
+
 - 核心 skill 已实际加载，未加载不产出。
 - 项目机制 rules 已读，缺失已标待确认。
 - 机制文件：verification-gates、known-bad-patterns、collaboration-contract。
 - 前置条件已核对，需规已过审。
 - 业务规则问题已列待确认点，未越权改需规。
+
+### 方案与事实
+
 - 技术方案不含伪代码。
 - 字段呈现细节进交付设计或基线，不塞 story 契约。
 - 读过既有代码现状：CRG 图谱、Grep、git log、architecture/。
+
+### 架构篇
+
 - 全局架构篇已读并对齐。
 - 缺失已按 `architecture:explore` 共享门补产，随产出返回。
 - 补产含 L1 系统上下文 + L2 容器或模块视图。
@@ -326,14 +345,23 @@ color: blue
 - 图源落盘，格式经 `diagramming:diagram-format-selection` 选型。
 - 只有文字清单或图在回复里 = 返工。
 - architecture 或 diagramming skill 未加载 → 不出文字替代版，标待确认交主会话。
+
+### 交付自包含
+
 - 交付期「story 契约 + 交付设计」自包含。
 - 复杂链路在 DESIGN 有图或状态表，非电报体引用串。
 - 取舍行有理由，不留裸结论。
 - story 契约无实现叙事。
 - flows 触发判定已做：命中必画，不命中不硬凑。
+
+### 知识对账
+
 - 知识产出对账表已给。
 - 对账覆盖 domain、flows、services、architecture、decisions、debt，逐项「本次产出」或「无 + 原因」。
 - flows 不命中显式记「无」，不静默跳过。
+
+### 基线与决策
+
 - feature 基线判定已做：≥2 story 共享非平凡设计才建，否则不建，不塞空壳。
 - story 契约引用基线节锚点，不重抄。
 - 偏离已写 story 决策并标「基线待同步」。
@@ -344,6 +372,9 @@ color: blue
 - story 级上收基线保持原号。
 - 决策行固定四列，story 契约文头 `layer`、`sources`、`domain` 已给。
 - 交付设计只引用 D，不重定义。
+
+### 呈现与性能
+
 - 呈现详设归属已核：跨 story 稳定规格进基线。
 - 令牌级进项目 `design-tokens.json`，母题与方向进 `DESIGN.md`。
 - 探索稿与单次设计稿留 `.claude/specs/`。
@@ -351,6 +382,9 @@ color: blue
 - 交付设计性能目标与热点路径节已写：表格含目标 + 三要素 + 出处。
 - 有指标照抄来源，无指标且命中热点已列待确认，确认无敏感链路已明写。
 - 未省略性能节，未自行拍目标。
+
+### 技术债与过程态
+
 - story 契约技术债索引已写：临时方案逐条有 `debt-<域>-<3位序号>` + 一句 + 详情路径。
 - 交付设计有临时实现细节，无则明写「无」。
 - 未把临时方案当目标态混写。

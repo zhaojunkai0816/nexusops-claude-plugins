@@ -212,12 +212,17 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 
 按 [delivery-summary.md](../skills/agile-delivery-flow/references/templates/delivery-summary.md) 写 `SUMMARY.md`。
 
+### 事实重验
+
 - 落笔前重验事实：
   - 提交哈希用 `git log` / `git cat-file -e` 确认可达。
   - 落盘路径存在。
   - 版本 / 计数与命令输出一致。
   - verdict 与 `TASKS.md` / 报告一致。
 - 确认不了的删项，不写「应该 / 大概」。
+
+### 汇报
+
 - 对用户先说结论，再给证据，再列没做或跳过的项与原因，最后列需要拍板的事。
 - 用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举）；评审结论翻成结果语言。
 - 按棒次序给每一步结果（通过 / 返工 / 跳过）与产物路径。
@@ -225,17 +230,24 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 - 带性能目标的 story 列「待专项验证」并指向 spec 性能节，不标成已验收。
 - 决策与风险：自主决定 N 项 / 待你确认 M 项 / 遗留风险 K 项，逐条列出；台账 `.claude/delivery/<id>/DECISIONS.md`。
 - 有未验证的降级交付：单列「降级交付待确认」并停下问用户。
+
+### 续接
+
 - 大批量续接：提示「下个会话用 `/agile-dev:director 继续 <taskId>`，先读 `.claude/delivery/<id>/TASKS.md`」，不承诺 `--resume`。
 - M>0 时明确「停在这里等你拍板」，不说已交付。
-- 工作空间回写：
-  - `SUMMARY.md` 写结果、提交、门禁、测试、偏离。
-  - 有剩余项才建 `TODO.md`。
-  - `INTENT.status` 改 `done` / `blocked`。
-  - 过程文件永久保留。
-- SUMMARY 防偷渡：
-  - 按 `delivery-workspace.md` 的「SUMMARY 不偷渡」写。
-  - 写成后交 `code-reviewer` 独立对账：claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围。
-  - 无证据 / 范围外未列 / 缺 PLAN → `INTENT.status` 不得 done。
+
+### 工作空间回写
+
+- `SUMMARY.md` 写结果、提交、门禁、测试、偏离。
+- 有剩余项才建 `TODO.md`。
+- `INTENT.status` 改 `done` / `blocked`。
+- 过程文件永久保留。
+
+### SUMMARY 防偷渡
+
+- 按 `delivery-workspace.md` 的「SUMMARY 不偷渡」写。
+- 写成后交 `code-reviewer` 独立对账：claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围。
+- 无证据 / 范围外未列 / 缺 PLAN → `INTENT.status` 不得 done。
 
 ## 决策与风险
 
