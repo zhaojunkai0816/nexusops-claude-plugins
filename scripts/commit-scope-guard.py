@@ -30,6 +30,7 @@ import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Dict, List, Optional, Tuple
 
 
 def _norm(path: str) -> str:
@@ -37,18 +38,18 @@ def _norm(path: str) -> str:
     return path.replace("\\", "/")
 
 
-def _git(args: list[str]) -> str:
+def _git(args: List[str]) -> str:
     """执行 git 子命令返回 stdout；失败抛 CalledProcessError 由调用方兜底。"""
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
 
-def staged_files() -> list[str]:
+def staged_files() -> List[str]:
     """取暂存区文件清单（相对仓库根，含新增 / 修改 / 删除 / 重命名两侧路径）。"""
     out = _git(["diff", "--cached", "--name-only", "-z"])
     return [f for f in out.split("\0") if f]
 
 
-def observation_log_paths(override: str | None, repo_root: str) -> list[Path]:
+def observation_log_paths(override: Optional[str], repo_root: str) -> List[Path]:
     """收集待扫描的观测日志：项目级 .claude/logs/observation 主日志 + 最新月份轮转文件（存在才收）。"""
     if override:
         return [Path(override)]
@@ -63,7 +64,7 @@ def observation_log_paths(override: str | None, repo_root: str) -> list[Path]:
     return paths
 
 
-def build_ownership(log_paths: list[Path], repo_root: str) -> dict[str, tuple[str, str]]:
+def build_ownership(log_paths: List[Path], repo_root: str) -> Dict[str, Tuple[str, str]]:
     """扫描观测日志建「文件绝对路径 → (最后编辑时间, 会话短号)」映射。
 
     日志行格式：`时间 | 事件 | 会话短号 | 仓库根 | 工具 | 文件绝对路径 | err=…`；
@@ -71,7 +72,7 @@ def build_ownership(log_paths: list[Path], repo_root: str) -> dict[str, tuple[st
     解析不了的行跳过不中断（尽力归因）。
     """
     repo = _norm(repo_root)
-    owner: dict[str, tuple[str, str]] = {}
+    owner: Dict[str, Tuple[str, str]] = {}
     for log in log_paths:
         try:
             text = log.read_text(encoding="utf-8", errors="replace")
@@ -111,14 +112,14 @@ def _attribution_stale(abs_path: str, ts: str) -> bool:
 
 
 def foreign_files(
-    staged: list[str], ownership: dict[str, tuple[str, str]], repo_root: str, sid: str
-) -> dict[str, list[tuple[str, str]]]:
+    staged: List[str], ownership: Dict[str, Tuple[str, str]], repo_root: str, sid: str
+) -> Dict[str, List[Tuple[str, str]]]:
     """筛出暂存区里「最后编辑会话 ≠ 当前会话」的文件，按归属会话分组返回。
 
     归因已被后续无事件写入覆盖的文件（见 _attribution_stale）不判为异会话。
     """
     repo = _norm(repo_root)
-    foreign: dict[str, list[tuple[str, str]]] = {}
+    foreign: Dict[str, List[Tuple[str, str]]] = {}
     for rel in staged:
         entry = ownership.get(f"{repo}/{_norm(rel)}")
         if entry and entry[1] != sid and not _attribution_stale(f"{repo}/{_norm(rel)}", entry[0]):
@@ -126,7 +127,7 @@ def foreign_files(
     return foreign
 
 
-def _report(foreign: dict[str, list[tuple[str, str]]]) -> str:
+def _report(foreign: Dict[str, List[Tuple[str, str]]]) -> str:
     """把拦截 / 提醒内容排成给人看的文本（结论在前、下一步在后）。"""
     lines = ["本次提交会带上其他会话正在改的文件："]
     for other_sid in sorted(foreign):
@@ -140,7 +141,7 @@ def _report(foreign: dict[str, list[tuple[str, str]]]) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str]) -> int:
+def main(argv: List[str]) -> int:
     """入口：核对暂存文件归属；返回退出码（0 放行 / 1 拦截 / 2 用法错误）。"""
     if "-h" in argv or "--help" in argv:
         print(__doc__)

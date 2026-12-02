@@ -16,11 +16,12 @@ import os
 import shutil
 import subprocess
 import sys
+from typing import Optional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def knowledge_bin() -> str | None:
+def knowledge_bin() -> Optional[str]:
     """定位 nexusops-knowledge CLI（NEXUSOPS_KNOWLEDGE_BIN 优先）。"""
     explicit = os.environ.get("NEXUSOPS_KNOWLEDGE_BIN")
     if explicit:
