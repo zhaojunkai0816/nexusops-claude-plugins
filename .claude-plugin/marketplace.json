@@ -337,8 +337,8 @@
     {
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
-      "description": "Agent Skill 与插件工程一体插件：skill 设计方法论、静态质量评审与内容手术闭环 + 插件结构与 agent/command/hook 组件工程 + create-plugin 创建入口 + plugin-validator 校验 agent + 机检与 eval 工具链。管 skill 与插件怎么造怎么测怎么改；交付链装配归 agile-dev",
-      "version": "2.1.0"
+      "description": "Agent Skill 与插件工程一体插件：skill 设计、静态评审与内容手术，加插件结构、command/agent/hook 工程与校验入口。管 skill 与插件怎么造怎么改；交付链装配归 agile-dev",
+      "version": "3.0.0"
     },
     {
       "name": "project",

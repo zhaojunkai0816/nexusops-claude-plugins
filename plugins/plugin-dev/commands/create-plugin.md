@@ -21,7 +21,7 @@ allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "A
 
 ## 阶段 2 · 形态与组件规划
 
-加载 `plugin-dev:plugin-structure`（读「目录骨架」「MCP 取舍」节），把需求拆成组件。**每个能力先过形态判据再定组件类型**：
+加载 `plugin-dev:plugin-structure`（读「形态选型」「目录骨架」节），把需求拆成组件。**每个能力先过形态判据再定组件类型**：
 
 | 能力特征 | 形态 |
 | --- | --- |
@@ -63,12 +63,12 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 
 ## 阶段 5 · 组件实现
 
-按组件类型先加载对应 skill 再动手，硬口径如下：
+按组件类型动手，统一加载 `plugin-dev:plugin-structure` 的对应节；硬口径如下：
 
 - **skill**：加载 `plugin-dev:skill-design`。description 第三人称正向触发前置、不写工作流总结；正文祈使句写给模型、只写模型不知道的程序性知识；条件性内容才进 references/；写完用 `plugin-dev:skill-judge` 过一遍静态评审。
-- **command**：加载 `plugin-dev:command-development`。调用形态 = 命令 + 一段描述（禁 --flag 语法）；argument-hint 写人话示例；多阶段命令带 TodoWrite；正文只写本命令。
-- **agent**：加载 `plugin-dev:agent-development`。description 触发条件前置 2-4 场景；system prompt 含职责/流程/输出格式；工具最小权限，审查质检类 disallowedTools 收写工具。
-- **hook**：加载 `plugin-dev:hook-development`。确定性检查 command 型优先；失败静默 exit 0；`${CLAUDE_PLUGIN_ROOT}` 引路径；脚本跨平台口径（解释器解析链、无 GNU 专属）。
+- **command**：读 `plugin-dev:plugin-structure` 第四节。调用形态 = 命令 + 一段描述（禁 --flag 语法）；argument-hint 写人话示例；多阶段命令带 TodoWrite；正文只写本命令。
+- **agent**：读 `plugin-dev:plugin-structure` 第五节。description 触发条件前置 2-4 场景；system prompt 含职责/流程/输出格式；工具最小权限，审查质检类收写工具。
+- **hook**：读 `plugin-dev:plugin-structure` 第六节。确定性检查 command 型优先；失败静默 exit 0；`${CLAUDE_PLUGIN_ROOT}` 引路径；脚本跨平台口径（解释器解析链、无 GNU 专属）。
 
 每个组件完成即更新 TodoWrite。
 
@@ -87,7 +87,7 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 - 本地装载插件后新会话，组件可发现。
 - skill：用 description 里的触发说法试派发；command：`/插件名:命令名` 带参与缺参各跑一次。
 - agent：按场景试调度；hook：`claude --debug` 看事件触发与输出。
-- 排障入口：组件不加载查 `plugin-dev:plugin-structure` 排障节；hook 不触发查 `plugin-dev:hook-development` 调试节。
+- 排障入口：组件不加载查 `plugin-dev:plugin-structure` 第七节；hook 不触发查第六节调试段。
 
 ## 阶段 8 · 收尾
 

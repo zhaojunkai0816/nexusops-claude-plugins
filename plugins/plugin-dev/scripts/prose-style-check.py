@@ -36,6 +36,7 @@ import glob
 import os
 import re
 import sys
+from typing import List, Optional, Set, Tuple
 
 DASH = "——"
 BOLD_RE = re.compile(r"\*\*[^*\n]+\*\*")
@@ -46,7 +47,7 @@ SYMBOL_RE = re.compile(r"[\U0001F000-\U0001FAFF☀-➿⬀-⯿⃣️]")
 QUOTE_SPAN_RE = re.compile(r"「[^」]*」|`[^`\n]*`")
 
 
-def find_plugins_dir() -> str | None:
+def find_plugins_dir() -> Optional[str]:
     """从脚本位置向上找本仓根（含 plugins/ 子目录）；随插件分发到消费项目时返回 None。"""
     d = os.path.dirname(os.path.abspath(__file__))
     for _ in range(8):
@@ -97,14 +98,14 @@ def parse_sections(text: str) -> dict:
     }
 
 
-def semicolon_enum_errors(text: str) -> list[str]:
+def semicolon_enum_errors(text: str) -> List[str]:
     """第 6 检：正文段落含 ≥2 个全角分号 = 分号串内联枚举，改列表（反模式二十）。
 
     段落块 = 连续的正文散文行（空行、标题、列表项、表格行、代码块行断块）；
     列表项的分号不查（一行一事归第 3 检的 90 字上限管）。
     """
-    errors: list[str] = []
-    block: list[str] = []
+    errors: List[str] = []
+    block: List[str] = []
     in_fence = False
 
     def flush() -> None:
@@ -133,9 +134,9 @@ def semicolon_enum_errors(text: str) -> list[str]:
     return errors
 
 
-def zero_numbering_errors(text: str) -> list[str]:
+def zero_numbering_errors(text: str) -> List[str]:
     """第 7 检：标题用 〇 / 0 当序号（第 0 节）——序号从一始，前置内容写「前置：」。"""
-    errors: list[str] = []
+    errors: List[str] = []
     for line in text.split("\n"):
         s = line.strip()
         if re.match(r"^#{1,6}\s+(〇|0)[、.）:：]", s):
@@ -146,9 +147,9 @@ def zero_numbering_errors(text: str) -> list[str]:
 WHY_WORD_RE = re.compile(r"为什么|(?<!说明)(?<!写明)(?<!注明)原因：")
 
 
-def explanation_errors(text: str) -> list[str]:
+def explanation_errors(text: str) -> List[str]:
     """第 8 检：SKILL 与 references 正文含「为什么 / 原因：」= 机制解释，删掉（why 归 git/ADR）。"""
-    errors: list[str] = []
+    errors: List[str] = []
     in_fence = False
     for line in text.split("\n"):
         s = line.strip()
@@ -162,7 +163,7 @@ def explanation_errors(text: str) -> list[str]:
     return errors
 
 
-def plugin_root_of(skill_path: str) -> str | None:
+def plugin_root_of(skill_path: str) -> Optional[str]:
     """SKILL.md 路径 → 插件根（向上找 skills/ 的父目录）。"""
     d = os.path.dirname(os.path.abspath(skill_path))
     for _ in range(4):
@@ -173,9 +174,9 @@ def plugin_root_of(skill_path: str) -> str | None:
     return None
 
 
-def list_item_semicolon_errors(text: str) -> list[str]:
+def list_item_semicolon_errors(text: str) -> List[str]:
     """第 6b 检：列表项含全角分号 = 一条串两件事，拆成多条（行内代码与「」引号内不计）。"""
-    errors: list[str] = []
+    errors: List[str] = []
     in_fence = False
     for line in text.split("\n"):
         s = line.strip()
@@ -190,9 +191,9 @@ def list_item_semicolon_errors(text: str) -> list[str]:
     return errors
 
 
-def checklist_ref_errors(text: str) -> list[str]:
+def checklist_ref_errors(text: str) -> List[str]:
     """第 10 检：Checklist 项含「第 X 节 / 条」引用——勾选项必须自包含。"""
-    errors: list[str] = []
+    errors: List[str] = []
     in_fence = False
     for line in text.split("\n"):
         s = line.strip()
@@ -206,7 +207,7 @@ def checklist_ref_errors(text: str) -> list[str]:
     return errors
 
 
-def check_file(path: str) -> tuple[list[str], list[str]]:
+def check_file(path: str) -> Tuple[List[str], List[str]]:
     """检查单个 md 文件，返回 (errors, warnings)——ERROR 决定退出码，WARN 只报。"""
     rel = os.path.relpath(path) if os.path.exists(path) else path
     with open(path, encoding="utf-8", errors="ignore") as f:
@@ -249,7 +250,7 @@ def check_file(path: str) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def resolve_targets(args: list[str], plugins_dir: str | None) -> list[str]:
+def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
     """把命令行参数解析为 SKILL.md 列表；无参数时回全量。
 
     参数可以是 SKILL.md 文件或目录（递归收集其下 SKILL.md）。
@@ -288,7 +289,7 @@ def main() -> int:
     total_err = 0
     total_warn = 0
     flagged_files = 0
-    seen_plugins: set[str] = set()
+    seen_plugins: Set[str] = set()
     for t in targets:
         errs, warns = check_file(t)
         if errs or warns:

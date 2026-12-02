@@ -25,6 +25,7 @@ import glob
 import os
 import re
 import sys
+from typing import List, Optional, Tuple
 
 DESC_MAX = 1024
 NEGATIVE_WORDS = ["不用于", "不要用于", "禁止用于", "不适用于", "不要在", "不要用来", "严禁用于"]
@@ -47,7 +48,7 @@ FM_RE = re.compile(r"^---\s*$")
 DESC_RE = re.compile(r"^description:\s*(.*)$")
 
 
-def find_plugins_dir() -> str | None:
+def find_plugins_dir() -> Optional[str]:
     """从脚本位置向上找本仓根（含 plugins/ 子目录）；随插件分发到消费项目时返回 None。"""
     d = os.path.dirname(os.path.abspath(__file__))
     for _ in range(8):
@@ -60,7 +61,7 @@ def find_plugins_dir() -> str | None:
     return None
 
 
-def extract_description(path: str) -> str | None:
+def extract_description(path: str) -> Optional[str]:
     """读 frontmatter 的 description 单行值（本仓 description 均单行引号串）；缺失返回 None。"""
     in_fm = False
     with open(path, encoding="utf-8", errors="ignore") as f:
@@ -79,7 +80,7 @@ def extract_description(path: str) -> str | None:
     return None
 
 
-def body_vocab_hits(path: str) -> list[tuple[int, str, str]]:
+def body_vocab_hits(path: str) -> List[Tuple[int, str, str]]:
     """扫正文（代码块外）讨论语汇，返回 (行号, 词, 行片段)。"""
     hits = []
     in_fence = False
@@ -106,7 +107,7 @@ def body_vocab_hits(path: str) -> list[tuple[int, str, str]]:
     return hits
 
 
-def check_skill(skill_dir: str, skill_name: str) -> tuple[list[str], list[str]]:
+def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
     """检查单个 skill 的 description 与正文语汇，返回 (errors, warnings)。"""
     skill_md = os.path.join(skill_dir, "SKILL.md")
     errors = []
@@ -138,7 +139,7 @@ def check_skill(skill_dir: str, skill_name: str) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def collect_skill_dirs(plugins_dir: str) -> list[str]:
+def collect_skill_dirs(plugins_dir: str) -> List[str]:
     """收集全部自研插件 skill 目录（有 SKILL.md 的目录；收录插件跳过）。"""
     dirs = []
     for d in sorted(os.listdir(plugins_dir)):
@@ -148,7 +149,7 @@ def collect_skill_dirs(plugins_dir: str) -> list[str]:
     return [x for x in dirs if os.path.isfile(os.path.join(x, "SKILL.md"))]
 
 
-def resolve_targets(args: list[str], plugins_dir: str | None) -> list[str]:
+def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
     """把命令行参数解析为 skill 目录列表；无参数时回全量。
 
     参数可以是 SKILL.md 文件、skill 目录（直含 SKILL.md）或其父目录（递归收集）。

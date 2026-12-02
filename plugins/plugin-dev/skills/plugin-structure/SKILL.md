@@ -1,59 +1,78 @@
 ---
 name: plugin-structure
-description: "Claude Code 插件结构与 manifest 方法论：目录骨架与 auto-discovery、plugin.json 字段逐项与校验、组件组织与自定义路径、${CLAUDE_PLUGIN_ROOT} 可移植引用、MCP 取舍。当用户要「建插件、搭插件骨架、写 plugin.json、组件不加载、组织 commands/agents/skills/hooks、插件命名、决定用不用 MCP」或提到插件结构、manifest、CLAUDE_PLUGIN_ROOT、auto-discovery 时使用。"
+description: "Claude Code 插件工程方法论：组件形态选型（command/skill/agent/hook/CLI）、目录骨架与 manifest、${CLAUDE_PLUGIN_ROOT} 可移植引用、command 调用与交互纪律、agent 触发写法、hook 失败静默与跨平台兼容、校验排障。当用户要「建插件、搭插件骨架、写 plugin.json、写 command/agent/hook、组件不加载、hook 不触发、插件发版前自检」或提到插件结构、manifest、auto-discovery、CLAUDE_PLUGIN_ROOT、matcher、exit 2 时使用。"
 user-invocable: false
 ---
 
-# plugin-structure —— 插件结构与 manifest 方法论
+# plugin-structure —— 插件工程方法论
 
-本 skill 给「搭好、组织好一个 Claude Code 插件」的通用方法论。skill 本体的写法（SKILL.md 规范、description、渐进加载）查姊妹 skill `plugin-dev:skill-design`；hook 事件协议与脚本纪律查 `plugin-dev:hook-development`。
+搭插件、写四类组件、过校验的团队口径。skill 本体的写法查 `plugin-dev:skill-design`，质量评分查 `plugin-dev:skill-judge`。官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
 
 ## 场景路由（按需跳读）
 
 | 场景 | 读哪节 |
 | --- | --- |
-| 从零搭一个插件 | 一 → 六顺序读 |
-| 改 plugin.json / 加字段 | 二；逐字段语义查 [manifest-fields.md](references/manifest-fields.md) |
-| 组件变多要组织 / 拆目录 | 三 |
-| 决定要不要上 MCP | 四 |
-| 组件不加载 / 路径报错 | 五 |
-| 发版前自检 | 六 |
+| 从零搭一个插件 | 一 → 三顺序读 |
+| 写命令 / 收参数 / 弹窗交互 | 四 |
+| 写子代理 / 调触发 | 五 |
+| 写 hook / 跨平台兼容 | 六 |
+| 组件不加载 / 发版前自检 | 二、七 |
 
-## 一、目录骨架与发现机制
+## 一、形态选型
 
-标准骨架（只建实际用到的目录，空的不要建）：
+每个能力先过判据，再定组件类型：
+
+| 能力特征 | 形态 |
+| --- | --- |
+| 用户敲 `/` 手动触发 | command |
+| 模型按语义自动加载的方法论或规范 | skill |
+| 编排中可并行的自主执行角色 | agent |
+| 事件驱动的确定性检查或注入 | hook |
+| 连外部工具或服务 | CLI 型：skill 指令直调标准 CLI |
+| 进程内事件处理或界面呈现 | mod 型（仅 Claude Code） |
+
+- 纯手动入口一律 command，不新增 `disable-model-invocation` 的入口 skill。
+- 方法论、模块、规范一律 skill。
+- command 不能被模型自动或经 Skill 工具程序化调用。
+- 插件禁自带常驻 MCP server。工具能力用 CLI 型，唯一例外是项目级 opt-in 的图谱读取端。
+- 两类能力兼有的场景拆两件：skill 承载方法论，command 做薄入口。
+
+## 二、目录骨架与发现
+
+只建实际用到的目录：
 
 ```text
 <plugin-name>/
 ├── .claude-plugin/
-│   └── plugin.json      # 必备：插件清单
-├── commands/            # 斜杠命令（*.md，文件名即命令名）
-├── agents/              # 子代理（*.md）
-├── skills/              # skill 集合（子目录，各含 SKILL.md）
+│   └── plugin.json      # 必备：缺它整包不识别
+├── commands/            # 斜杠命令，文件名即命令名
+├── agents/              # 子代理
+├── skills/              # 每个子目录一个 SKILL.md
 ├── hooks/
-│   ├── hooks.json       # 事件 → 脚本配置
+│   ├── hooks.json       # 事件到脚本的配置
 │   └── scripts/         # hook 脚本
 └── scripts/             # 插件级共享脚本
 ```
 
-发现机制（启用/会话初始化时一次性完成，不是持续扫描）：
+发现机制在启用或会话初始化时一次性完成：
 
-1. 读 `.claude-plugin/plugin.json`（没有它整包不识别）。
-2. 扫组件默认目录：`commands/*.md`、`agents/*.md`、`skills/*/SKILL.md`。
-3. 装 `hooks/hooks.json`（或 manifest 内联配置）与 `.mcp.json`。
+1. 读 `.claude-plugin/plugin.json`。
+2. 扫默认目录 `commands/*.md`、`agents/*.md`、`skills/*/SKILL.md`。
+3. 装 `hooks/hooks.json` 或 manifest 内联配置。
 
 硬规则：
 
-- plugin.json 必须在 `.claude-plugin/` 下。
 - 组件目录放插件根，不进 `.claude-plugin/`。
-- 每个 skill 必须有 `SKILL.md` 本体，叫别的名字不发现。
+- 每个 skill 目录必须有 `SKILL.md` 本体，换个文件名不被发现。
 - 目录与文件名一律 kebab-case。
-- 命令全名 = `插件名:命令名`，组件名跨插件靠命名空间共存，起名不用抢全局唯一。
-- 组件注册发生在初始化：装好/改完插件要新会话（或重启 Claude Code）才生效。
+- 命令全名是 `插件名:命令名`，跨插件同名靠命名空间共存。
+- 组件注册发生在初始化，改完插件要新会话或重启才生效。
+- 脚本多时再按用途分子目录。
+- 可执行逻辑进 `scripts/`，文档只写调用、出参、退出码。
 
-## 二、plugin.json 字段
+## 三、plugin.json
 
-最小可用清单只有 name，其余全靠默认目录发现：
+最小清单只有 name，其余靠默认目录发现：
 
 ```json
 {
@@ -61,64 +80,210 @@ user-invocable: false
 }
 ```
 
-要分发（进 marketplace）时补齐元数据：`version`（SemVer）、`description`（一句话：是什么 → 管什么，≤150 字）、`author`、`repository`、`license`、`keywords`。逐字段语义、正反例与校验错型查 [manifest-fields.md](references/manifest-fields.md)，此处只写高频关键语义：
+分发到 marketplace 时补齐：
 
-- name 校验口径：小写字母开头，只含小写字母/数字/连字符，形如 `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`。
-- 组件路径字段（`commands` / `agents` / `hooks` / `mcpServers`）三条语义：
-  - 自定义路径追加默认目录而非替换，两边组件都会装。
-  - 必须相对路径且以 `./` 开头、正斜杠、禁 `../` 上跳、禁绝对路径。
-  - `commands` / `agents` 接受字符串或数组（多路径）。
-  - `hooks` / `mcpServers` 接受文件路径或内联配置对象。
+| 字段 | 口径 |
+| --- | --- |
+| `name` | kebab-case，小写字母开头，只含小写字母、数字、连字符 |
+| `version` | 三段 SemVer；发版必 bump，消费方只认版本变化 |
+| `description` | 一句话：是什么、管什么、分工边界，≤150 字 |
+| `author` | 对象或字符串；收录插件署上游作者 |
+| `repository` / `license` / `keywords` | 分发时补齐，license 用 SPDX 标识 |
 
-## 三、组件组织
+组件路径字段（`commands` / `agents` / `hooks` / `mcpServers`）三条语义：
 
-- 扁平优先：组件总量不大时全放默认目录，零配置最好。
-- 超过 15 个命令或职责明显分类再拆目录，用 manifest 数组路径声明。
-- commands 子目录按命名空间解析（`commands/<ns>/<name>.md` 成为带前缀的命令）。
-- 随命令分发的参考文件放插件根 `references/`，命令正文以 `../references/<文件>` 引用，不放 commands 子目录。
-- skill 内资源子目录各管一类：
-  - `references/`：条件性深读文档。
-  - `scripts/`：可执行脚本，文档只写调用 + 出参 + 退出码。
-  - `examples/`：可拷样板。
-  - `assets/`：模板资产。
-- 条件性才拆 reference（反模式判据：只有部分触发场景需要的内容才外置，必读内容留正文）。
-- 共享脚本：跨组件复用的脚本放插件根 `scripts/`，组件内以 `${CLAUDE_PLUGIN_ROOT}/scripts/<file>` 引用。
-- 脚本多再按用途分子目录。
-- 同名组件跨插件共存：`A:code-reviewer` 与 `B:code-reviewer` 不冲突，解冲突不靠删对方。
+- 自定义路径追加默认目录，两边组件都注册。
+- 同名路径冲突报错。
+- 路径相对插件根，以 `./` 开头、用正斜杠。
+- 禁绝对路径与 `../` 上跳。
+- hooks 与 MCP 配置小可内联，大则外置 JSON 文件。
 
-## 四、MCP 取舍（默认不上 MCP）
+装载期校验不通过整包不装：JSON 合法、name 格式、版本三段、路径前缀、引用目标存在。手动校验用 `claude plugin validate <plugin-dir>`。
 
-判据一句话：CLI 能干的不要上 MCP。agent 本来就会用 `mysql` / `docker` / `curl` / `gh` 这类标准命令，包一层 MCP 只多一个常驻进程。
+## 四、command
 
-- MCP 真正合适的场景：外部服务需要复杂认证流（OAuth 回调）、多工具聚合面、跨项目复用的自有基础设施 server。
-- 插件级 MCP 的代价：`plugin.json` 的 `mcpServers` 或插件 `.mcp.json` 会在每个装了该插件的会话拉起常驻子进程。
-- 装的人越多机器越重，server 崩了整包工具面缺失。
-- 项目级 opt-in 是正解：插件不带 `.mcp.json`。
-- 真需要 MCP 的消费项目自己在项目 `.mcp.json` 配置，插件 README 指路不代配。
-- 配套交付 `.mcp.json.example`（模板用标准命令如 `uvx`，禁绝对路径、禁明文 token）。
-- 凭据：MCP env 用 `${ENV_VAR}` 引用宿主环境变量，连接串/token 只进项目本地配置载体，禁进插件仓库。
+command 是用户敲 `/插件:命令名` 手动触发的 Markdown 指令文件。正文写给 Claude，写祈使句，不写用户向话术。
 
-## 五、排障
+### frontmatter
 
-组件不加载，按序查：
+frontmatter 团队口径：
 
-1. 位置与扩展名：文件在正确目录、`.md` 后缀；skill 是 `SKILL.md` 本体。
-2. frontmatter 语法：YAML 可解析、必填字段在（description 等）。
-3. 插件启用状态：settings 里 enabledPlugins 是否为 true（删条目回到默认启用语义，显式 false 才是关）。
-4. 重启/新会话：组件注册在初始化完成，改完不重启不生效。
+| 字段 | 口径 |
+| --- | --- |
+| `description` | 一句话能力，给 `/help` 与命令列表用；不写路由与边界矩阵 |
+| `argument-hint` | 只写「命令后跟一段什么」的人话示例；禁 `--flag` 选项清单 |
+| `allowed-tools` | 按需收窄；Bash 用前缀白名单；多阶段命令加 TodoWrite |
+| `model` | 缺省继承会话；重分析任务才显式指定 |
 
-路径报错：
+### 调用与交互
 
-- 脚本/hook/MCP 引用一律 `${CLAUDE_PLUGIN_ROOT}`，禁硬编码绝对路径、禁 `~/`、禁相对当前工作目录的路径。
-- manifest 里的路径确认 `./` 前缀、正斜杠、目标存在。
-- Windows 下注意 Git Bash 路径与反斜杠归一（hook 细节查 `plugin-dev:hook-development`）。
+调用形态是「命令 + 一段描述」：
 
-命名冲突：确认冲突双方是否真在同 marketplace（跨 marketplace 同名合法）；同 marketplace 内改自己组件名，不动别人。
+- `$ARGUMENTS` 当自由文本理解，从用户话里提取目标、范围、约束。
+- 禁设计 `--flag` 语法。位置参数只用于天然离散的 PR 号、文件路径。
+- 缺信息先分析再问：能按项目现状取默认的，取默认并在开工时报一句。
+- 用户拍板的选项用 AskUserQuestion 弹窗，单次 ≤4 题，超了分批。
+- 整份命令正文单职责，只写本命令。
+- 正文不写跨入口职责矩阵，需要转交时只写一句重定向命令。
+- 分工写 description 一句加插件 README 一处。
+- 多阶段命令开头用 TodoWrite 按阶段建任务，进入置 in_progress、完成置 completed。
+- 编排类命令开跑先预告人工决策点。
+- 重操作报预估量与耗时。
+- 收尾必给「下一步精确命令」，可直接粘贴并附一行理由。
 
-## 六、发版前自检
+### 上下文注入
 
-- `claude plugin validate <plugin-dir>` 过（manifest schema、组件路径、hooks 变量引号）。
-- 干净环境装一遍：无开发依赖时组件可发现、可执行。
+上下文注入：
+
+- `!` 前缀内联 bash，触发时执行并注入输出。
+- 内联命令要快、只读优先。
+- `@<路径>` 触发即读文件。
+- 插件内资源用 `@${CLAUDE_PLUGIN_ROOT}/...`。
+- 派 agent 写清干什么、返回什么、主会话怎么用返回值。
+- 加载方法论写完整 `插件名:skill名`，不裸名。
+
+## 五、agent
+
+agent 是独立上下文的执行者：按自己的 system prompt 干完活、返回结果，不做门控与调度。
+
+frontmatter：
+
+```yaml
+---
+name: code-reviewer
+description: 代码审查执行者。当用户要「审查这段代码、过一遍变更、合并前把关」或提到 code review、变更审查时使用。Use AFTER 实现完成、测试通过。
+model: inherit
+color: blue
+tools: ["Read", "Grep", "Glob"]
+disallowedTools: ["Write", "Edit"]
+---
+```
+
+| 字段 | 口径 |
+| --- | --- |
+| `name` | 小写字母数字连字符，3-50 字符；描述角色不描述泛称 |
+| `description` | 调度依据；触发条件前置，写 2-4 个典型场景 |
+| `model` | 缺省 `inherit`，确需特定能力才指定 |
+| `tools` / `disallowedTools` | 最小权限；审查质检类用 disallowedTools 收写工具，不靠提示词自觉 |
+
+description 只写正向触发：不写否定边界，不写归属路由，不总结工作流。顺序前置用 `Use AFTER …`。
+
+system prompt 正文包含职责、流程、输出格式三件，第二人称写，目标 500-3000 字符：
+
+- 输出给字段级契约，主会话要程序化消费返回值。
+- 评审枚举翻成人话，技术结论字段保留。
+- 项目专属信息不写死，让 agent 运行时 Grep 或 Read 现状。
+- 方法论引用完整 `插件名:skill名`。
+
+校验：
+
+- name 合规。
+- 用 description 的触发说法试派一次，再用不相干说法试误触发。
+- 给典型任务跑通流程、输出契约与边界情形。
+
+## 六、hook
+
+### 类型与事件面
+
+hook 挂在事件上做自动检查或注入。选型：
+
+- 模式匹配、bash 能做 → command 型，快且零推理成本，默认选它。
+- 语义模糊必须推理才判 → prompt 型。
+- prompt 型每次事件一次 LLM 调用，热路径慎用。
+
+事件只用多宿主共有的集合：
+
+| 事件 | 时机 | 典型用途 |
+| --- | --- | --- |
+| PreToolUse | 工具执行前 | 门禁 allow/deny/ask、改写参数 |
+| PostToolUse | 工具执行后 | 反馈、lint 投影、观测 |
+| PostToolUseFailure | 工具失败后 | 失败兜底、告警 |
+| UserPromptSubmit | 提交提示时 | 注入上下文、校验 |
+| Stop | 主会话收尾 | 完成度复查、续跑拦截 |
+| SessionStart | 会话启动 | 装载上下文、写环境变量 |
+
+`PreCompact` 仅 Claude Code 有，只放不阻塞主链路的兜底注入，禁把关键路径建在它上面。
+
+### 配置与 matcher
+
+配置用插件 `hooks/hooks.json` 的 wrapper 格式：
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/validate.sh\"",
+            "shell": "bash",
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+matcher 大小写敏感，支持精确、`A|B`、`*`、正则。覆盖 Bash 命令的 matcher 必须与 PowerShell 拆成两组，各写各的：无 Git Bash 的 Windows 不注册 Bash 工具，只写 `Bash` 永不触发。
+
+### 输入输出协议
+
+stdin 输入 JSON，公共字段有 `session_id`、`transcript_path`、`cwd`、`hook_event_name`。宿主保留 snake_case alias，以 `tool_input.file_path` 为准；Windows 路径反斜杠先归一正斜杠。
+
+exit 码语义：
+
+- `0` 成功，stdout 进 transcript。
+- `2` 阻塞错误，stderr 回灌模型，仅 PreToolUse 门禁与 Stop 拦截用。
+- 其他非零为非阻塞失败。
+
+结构化输出：门禁用 `hookSpecificOutput.permissionDecision`，改参数用 `updatedInput`，注入上下文用 `hookSpecificOutput.additionalContext`。跨工具时 PostToolUse 没有 exit 2 反馈语义，红线提醒一律降级为 `additionalContext` 加 exit 0。
+
+### 失败静默
+
+失败静默是硬约束，任何失败一律 exit 0：
+
+```bash
+set -uo pipefail
+
+main() {
+  command -v jq >/dev/null 2>&1 || exit 0
+  input=$(cat)
+  echo "$input" | jq -r '.tool_input.file_path // empty' || exit 0
+}
+main "$@" || exit 0
+```
+
+- 兜底层包住全函数，stderr 重定向，网络调用加 `--max-time`。
+- 配置缺失或 `enabled: false` 直接退出。
+
+### 跨平台与调试
+
+- 解释器不硬编码，按 `command -v python3 || command -v python || command -v py` 解析链探测。
+- 逐个 `--version` 探测，跳过 Windows 商店 stub。
+- 禁 GNU 专属命令与 bash 4+ 语法。
+- 临时目录用 `mktemp -d`。
+- 调试：改完重启生效，`/hooks` 查已装载 hook，`claude --debug` 看输入输出与耗时，脚本可用管道直测。
+
+## 七、校验与排障
+
+组件不加载按序查：
+
+1. 文件在正确目录，扩展名对。
+2. skill 目录名与 `SKILL.md` 本体齐。
+3. frontmatter YAML 可解析，必填字段在。
+4. 插件在 settings 里已启用（显式 `false` 才是关）。
+5. 改完是否重启或新会话。
+
+路径报错：脚本、hook、MCP 引用一律 `${CLAUDE_PLUGIN_ROOT}`，禁绝对路径、禁 `~/`、禁相对当前目录。manifest 路径确认 `./` 前缀与目标存在。
+
+发版前自检：
+
+- `claude plugin validate <plugin-dir>` 通过。
+- 干净环境装一遍，组件可发现、可执行。
 - README 与 LICENSE 齐备。
-- 收录/借鉴的上游出处写在 README（尊重开源）。
-- 跨平台扫一遍：无硬编码绝对路径、shell 脚本无 bash 4+ 专属语法、无 CRLF。
+- 借鉴的上游出处写在 README。
+- 跨平台扫一遍：无硬编码绝对路径、无 bash 4+ 专属语法、无 CRLF。

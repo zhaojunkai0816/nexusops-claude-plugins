@@ -5,7 +5,7 @@
 > 1. **Agent Skills 开放规范**（agentskills.io，2025-12 由 Anthropic 开放、33+ Agent 产品采纳：Claude Code、OpenAI Codex、GitHub Copilot、Cursor、Gemini CLI、Kiro…）——跨 Agent 的可移植基线。
 > 2. **Claude Code 扩展**——Claude Code 在开放规范之上加的私有能力（调用控制、subagent 执行、动态上下文注入等）。
 
-> 处理原则：**写作基线取交集（就低兼容），平台增强按需叠加**。Claude Code 侧细节的真相源是官方文档快照 [claude-code-skills-official.md](claude-code-skills-official.md)，本文只给对照与推论。
+> 处理原则：**写作基线取交集（就低兼容），平台增强按需叠加**。Claude Code 侧细节的真相源是官方文档（索引 https://code.claude.com/docs/llms.txt），本文只给对照与推论。
 
 ## 一、最小形态与目录结构
 

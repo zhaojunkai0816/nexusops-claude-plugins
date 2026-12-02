@@ -20,6 +20,7 @@ import glob
 import os
 import re
 import sys
+from typing import List, Optional, Tuple
 
 MIN_CHARS = 15
 RUN_ERROR = 3
@@ -28,7 +29,7 @@ LIST_MARK_RE = re.compile(r"^\s*(?:[-*+]|\d+[.、)])\s+")
 WS_RE = re.compile(r"\s+")
 
 
-def find_plugins_dir() -> str | None:
+def find_plugins_dir() -> Optional[str]:
     """从脚本位置向上找本仓根（含 plugins/ 子目录）；随插件分发到消费项目时返回 None。"""
     d = os.path.dirname(os.path.abspath(__file__))
     for _ in range(8):
@@ -41,7 +42,7 @@ def find_plugins_dir() -> str | None:
     return None
 
 
-def norm_lines(path: str) -> list[tuple[int, str]]:
+def norm_lines(path: str) -> List[Tuple[int, str]]:
     """读 md 文件，返回 (行号, 规范化文本) 列表；排除代码块、空行、标题、表格行。"""
     out = []
     in_fence = False
@@ -60,7 +61,7 @@ def norm_lines(path: str) -> list[tuple[int, str]]:
     return out
 
 
-def check_skill(skill_dir: str, skill_name: str) -> tuple[list[str], list[str]]:
+def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
     """检查单个 skill 的 references 与 SKILL.md 重复，返回 (errors, warnings)。"""
     skill_md = os.path.join(skill_dir, "SKILL.md")
     refs = sorted(glob.glob(os.path.join(skill_dir, "references", "*.md")))
@@ -104,7 +105,7 @@ def check_skill(skill_dir: str, skill_name: str) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def collect_skill_dirs(plugins_dir: str) -> list[str]:
+def collect_skill_dirs(plugins_dir: str) -> List[str]:
     """收集全部自研插件 skill 目录（有 SKILL.md 的目录；收录插件跳过）。"""
     dirs = []
     for d in sorted(os.listdir(plugins_dir)):
@@ -114,7 +115,7 @@ def collect_skill_dirs(plugins_dir: str) -> list[str]:
     return [x for x in dirs if os.path.isfile(os.path.join(x, "SKILL.md"))]
 
 
-def resolve_targets(args: list[str], plugins_dir: str | None) -> list[str]:
+def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
     """把命令行参数解析为 skill 目录列表；无参数时回全量。
 
     参数可以是 SKILL.md 文件、skill 目录（直含 SKILL.md）或其父目录（递归收集）。
