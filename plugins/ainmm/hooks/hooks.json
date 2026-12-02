@@ -8,21 +8,21 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/prune-gitkeep.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" prune-gitkeep.mjs",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/doctor-env.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" --env doctor-env.mjs",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
@@ -30,7 +30,7 @@
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/memory-fresh.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" memory-fresh.mjs",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
@@ -45,7 +45,7 @@
           {
             "type": "command",
             "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -58,7 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 2,
             "shell": "bash",
             "onFailure": "continue"
@@ -72,7 +72,7 @@
           {
             "type": "command",
             "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -86,7 +86,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -100,7 +100,7 @@
           {
             "type": "command",
             "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -126,7 +126,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -141,7 +141,7 @@
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/knowledge-reminder.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" knowledge-reminder.mjs",
             "timeout": 5,
             "shell": "bash",
             "onFailure": "continue",
@@ -155,7 +155,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-capture.sh\"",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"

@@ -6,6 +6,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+/** 知识库索引检查脚本（随插件分发；新 CLI 无 docs 命令）。 */
+const DOCS_TOOL = fileURLToPath(new URL('../../scripts/knowledge-docs.py', import.meta.url))
 
 function readPayload() {
   try {
@@ -81,14 +85,29 @@ function checkMemory(root) {
   return issues
 }
 
+/** Python 解释器解析链（逐个 --version 探测，跳过 WindowsApps 商店 stub）。 */
+function pythonBin() {
+  for (const cand of ['python3', 'python', 'py']) {
+    try {
+      const r = spawnSync(cand, ['--version'], { encoding: 'utf8', timeout: 2000 })
+      if (!r.error && r.status === 0) return cand
+    } catch {
+      /* 试下一个 */
+    }
+  }
+  return undefined
+}
+
 function checkDocsIndex(root) {
   if (!existsSync(join(root, 'docs', 'README.md'))) return []
-  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-plugins'
+  if (!existsSync(DOCS_TOOL)) return []
+  const py = pythonBin()
+  if (py === undefined) return []
   try {
-    const r = spawnSync(bin, ['docs', 'index', '--check'], {
+    const r = spawnSync(py, [DOCS_TOOL, 'index', '--check'], {
       cwd: root,
       encoding: 'utf8',
-      timeout: 3000,
+      timeout: 5000,
     })
     if (r.error || r.status === null || r.status === 0) return []
     return ['docs 索引与文件不一致']

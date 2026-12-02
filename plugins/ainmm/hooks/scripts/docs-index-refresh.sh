@@ -9,7 +9,7 @@ set -uo pipefail
 input="$(cat 2>/dev/null || true)"
 [ -z "$input" ] && exit 0
 # stdin JSON 的 Windows 反斜杠路径归一正斜杠后再取值
-input="${input//\\//\/}"
+input="${input//\\//}"
 
 # 提取顶层 cwd 与 tool_input.file_path（grep -o 抓字段值，不解析完整 JSON）
 extract_str() {
@@ -32,19 +32,7 @@ case "$file_path" in
   *) exit 0 ;;
 esac
 
-# Python 解释器解析链（跳过 WindowsApps 商店 stub）
-py=""
-for candidate in python3 python py; do
-  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" --version >/dev/null 2>&1; then
-    py="$candidate"
-    break
-  fi
-done
-[ -n "$py" ] || exit 0
-
-script="${CLAUDE_PLUGIN_ROOT:-}/scripts/knowledge-docs.py"
-[ -f "$script" ] || exit 0
-
+dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 cd "$root" 2>/dev/null || exit 0
-"$py" "$script" index >/dev/null 2>&1 || true
+exec "$dir/ainmm-hook.sh" ../../scripts/knowledge-docs.py index >/dev/null 2>&1 || true
 exit 0
