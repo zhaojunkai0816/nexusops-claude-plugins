@@ -45,10 +45,11 @@
 | Claude Code ≥ 2.1.287 | `claude --version` | 升级 Claude Code（mod 类功能需要新版本） |
 | 能访问 codeup 私库 | `git ls-remote git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git` | 配好 codeup SSH key |
 | Node ≥ 24 | `node -v` | `nvm install 24`（`nexusops-plugins` / `nexusops-host` / `nexusops-insight` / `nexusops-autotest` 要求 Node 24） |
-| nexusops-plugins CLI | `command -v nexusops-plugins` | `npm install -g @nexusops/plugins-cli`（npm 需指向云效制品库） |
-| nexusops-host（宿主适配） | `command -v nexusops-host` | `npm install -g @nexusops/plugins-host`（npm 需指向云效制品库） |
-| nexusops-insight（质量度量 / 日志 / 体检） | `command -v nexusops-insight` | `npm install -g @nexusops/plugins-insight`（npm 需指向云效制品库） |
-| nexusops-autotest（测试追溯 / 变异门） | `command -v nexusops-autotest` | `npm install -g @nexusops/plugins-autotest`（npm 需指向云效制品库） |
+| nexusops-plugins CLI | `command -v nexusops-plugins` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-cli-<版本>.tgz` |
+| nexusops-host（宿主适配） | `command -v nexusops-host` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-host-<版本>.tgz` |
+| nexusops-insight（质量度量 / 日志 / 体检） | `command -v nexusops-insight` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-insight-<版本>.tgz` |
+| nexusops-autotest（测试追溯 / 变异门） | `command -v nexusops-autotest` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-autotest-<版本>.tgz` |
+| 规则预设（技术栈规则） | `nexusops-plugins list -f json` | 解包预设 tarball 到 `~/.nexusops/preset`（步骤见 PREREQUISITES §1 规则预设安装） |
 | uv | `uv --version` | 按 uv 官方文档安装；CRG 与 Python 工具链要用 |
 | python3 + pyyaml | `python3 -c "import yaml"` | `pip install pyyaml`（图谱配置解析要用） |
 
@@ -107,7 +108,6 @@
   },
   "enabledPlugins": {
     "ainmm@nexusops-plugins": true,
-    "knowledge@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,

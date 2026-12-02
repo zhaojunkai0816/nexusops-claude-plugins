@@ -2,7 +2,7 @@
 # setup.sh —— 新 clone / 新机器一次到位：本地依赖 + git hooks + 环境体检。
 #
 # 做什么：
-#   1. 检查 git / node / npm / python / PyYAML / jq / nexusops-plugins / uv（或 ruff）
+#   1. 检查 git / node / npm / python / PyYAML / jq / nexusops-plugins / nexusops-host / nexusops-insight / uv（或 ruff）
 #   2. 仓库根 npm install（eslint / prettier devDeps；--check 跳过）
 #   3. git config core.hooksPath .githooks（--check 只验证）
 #   4. 报告可选依赖（claude CLI / code-review-graph / docker）
@@ -124,6 +124,21 @@ if command -v "$rules_bin" >/dev/null 2>&1 || [ -x "$rules_bin" ]; then
   ok "nexusops-plugins 可用"
 else
   missing "nexusops-plugins 不可用——按 PREREQUISITES.md 安装 nexusops-plugins（或设 NEXUSOPS_RULES_BIN）"
+fi
+
+# nexusops-host
+host_bin="${NEXUSOPS_HOST_BIN:-nexusops-host}"
+if command -v "$host_bin" >/dev/null 2>&1 || [ -x "$host_bin" ]; then
+  ok "nexusops-host 可用"
+else
+  missing "nexusops-host 不可用——按 PREREQUISITES.md 安装 nexusops-host（或设 NEXUSOPS_HOST_BIN）"
+fi
+
+# nexusops-insight
+if command -v nexusops-insight >/dev/null 2>&1; then
+  ok "nexusops-insight 可用"
+else
+  missing "nexusops-insight 不可用——按 PREREQUISITES.md 安装 nexusops-insight"
 fi
 
 # uv 或 ruff（self-lint 二选一）

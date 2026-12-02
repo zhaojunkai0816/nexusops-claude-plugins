@@ -294,7 +294,7 @@ agent 写 spec / 审查报告 / memory / 知识文档时，把工具输出里的
 - 证据：[`src/main/java/com/x/OrderService.java:42`](../../src/main/java/com/x/OrderService.java#L42)
 ```
 
-在产文档的 agent/command 里显式写明这条约束（`nexusops-rules docs check` 的 docs-file-link 拦截路径形态的行内代码）。
+在产文档的 agent/command 里显式写明这条约束（`knowledge-docs.py check` 的 docs-file-link 拦截路径形态的行内代码）。
 
 **行内代码仍用于**：代码标识符、接口名、命令、目录（`docs/spec/`）、不存在的示例占位（`story-<标识>.md`）。**仓库外/环境专属路径不受限**：`.mcp.json` 的 command（MCP spawn PATH 坑）、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——那些本来就是机器本地实情，绝对才是对的。
 

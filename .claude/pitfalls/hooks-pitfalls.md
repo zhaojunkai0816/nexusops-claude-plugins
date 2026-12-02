@@ -185,7 +185,7 @@ json/java/react/vue/autotest 的 stop-review 全部无条件启动，各自跑 `
 **为什么错**
 
 - 一次 Stop 起多个 Node + CLI，且多数栈本轮没有相关改动。
-- 重复的 `nexusops-rules env` 与 git 查询叠加。
+- 重复的 `nexusops-plugins env` 与 git 查询叠加。
 
 **正例**
 
@@ -200,7 +200,7 @@ json/java/react/vue/autotest 的 stop-review 全部无条件启动，各自跑 `
 
 **反例**
 
-7 个插件各有一个 doctor，每次会话都跑 `nexusops-rules env` + `node --version`。
+7 个插件各有一个 doctor，每次会话都跑 `nexusops-plugins env` + `node --version`。
 
 **为什么错**
 
@@ -288,7 +288,7 @@ payload 可能很大（Write 全文）；必要时用临时文件而不是 shell
 
 ## 三、协议与数据
 
-### H13 `eval "$(nexusops-rules env)"` 没有 `set -a`
+### H13 `eval "$(nexusops-plugins env)"` 没有 `set -a`
 
 **反例**
 

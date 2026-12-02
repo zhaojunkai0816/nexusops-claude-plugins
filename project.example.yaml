@@ -7,7 +7,7 @@
 
 nexusops:
   # ① 规则预设 + nexusops-plugins CLI 运行配置
-  preset: nexusops                # 规则预设：预设目录或包名；false / 省略 = 不加载技术栈规则
+  preset: ""                      # 规则预设：预设目录（项目内相对路径）或包名；空 / false / 省略 = 不加载技术栈规则；机器私有绝对路径放 project.local.yaml
   rules:
     overrides: {}                 # 逐条调档：规则 ID → off / warn / error，如 {java-collection-list-suffix: warn}
     provenance:

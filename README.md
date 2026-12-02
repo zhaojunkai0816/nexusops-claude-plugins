@@ -99,7 +99,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 | [vercel-composition-patterns](plugins/vercel-composition-patterns/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方）                                                            | React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices                                                                                |
 | [vercel-react-best-practices](plugins/vercel-react-best-practices/) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT，官方）                                                            | React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」；组件组合归 vercel-composition-patterns                                                                                                        |
 | [playwright-cli](plugins/playwright-cli/)                           | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0，官方）                                                     | Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」；写测试方法论归 autotest                                                                                         |
-| [chrome-devtools-mcp](plugins/chrome-devtools-mcp/)                 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方）                                 | Chrome DevTools CLI + 7 个调试 skill：浏览器自动化/网络/性能/快照/lighthouse + a11y 审查/LCP 调优/内存泄漏调试等。默认不启用；需要时项目级按需配 MCP，或直接用 CLI；a11y 方法论归 a11y 插件                                                                                           |
+| [chrome-devtools-mcp](plugins/chrome-devtools-mcp/)                 | [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp)（Apache-2.0，官方）                                 | Chrome DevTools CLI + 7 个调试 skill：浏览器自动化/网络/性能/快照/lighthouse + a11y 审查/LCP 调优/内存泄漏调试等。默认不启用；需要时项目级按需配 MCP，或直接用 CLI；a11y 方法论归 ui 插件                                                                                           |
 | [lucide-icons](plugins/lucide-icons/)                               | [CodeBuddy cb_teams marketplace](https://cnb.cool/codebuddy/cbteamsmarketplace)（复制适配，无公开 git 上游、不参与 upstream.py 同步；脚本 MIT） | Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）；antd 图标知识归 antd 插件                                                                                                                                     |
 
 ### 外置质量工具族（unclebob 四库——非收录 vendor，机器级安装）
@@ -118,7 +118,7 @@ python3 scripts/upstream.py update <plugin-name>   # 拉上游最新，整目录
 - `nexusops-insight metrics install` → 默认 `~/.nexusops/tools`；**mutator 与 crapper 必须同级**；`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
 - `project:project-scaffold` 的初始化/对账流程含齐备检查步 + 项目 `.metrics/` gitignore 确认。
 - 硬门由 `nexusops-insight metrics gate` 执行，安装日志在 `~/.nexusops/logs/`（`nexusops-insight logs clean` 清理）。
-- 集成裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)，硬门与工程纪律裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)。
+- 集成裁定与硬门 / 工程纪律裁定见 [docs/decisions/adr-20261117-quality-and-testing.md](docs/decisions/adr-20261117-quality-and-testing.md)。
 
 **工程纪律参考**：[unclebob/ub-mode](https://github.com/unclebob/ub-mode)（上游无 LICENSE，不收录、不 vendor）——其「前提复盘 / 先减后加 / 从零重设计 / 领域术语表 / worktree 清理」等纪律已按职责并入 `debug:debug-method`、`code-review:code-review-method`、`refactor:refactor-method`、`architecture:evolution-planner` / `system-modeling`、`agile-dev` 收尾步骤。
 
@@ -203,13 +203,12 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     "security@nexusops-plugins": true,
     "architecture@nexusops-plugins": true,
     "diagramming@nexusops-plugins": true,
-    "a11y@nexusops-plugins": true,
+    "ui@nexusops-plugins": true,
     "product-design@nexusops-plugins": true,
     "project@nexusops-plugins": true,
-    "skills@nexusops-plugins": true,
+    "plugin-dev@nexusops-plugins": true,
     "component-cli@nexusops-plugins": true,
     "ainmm@nexusops-plugins": true,
-    "knowledge@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "ui-ux-pro-max@nexusops-plugins": true,
     "frontend-design@nexusops-plugins": true,
@@ -237,7 +236,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 ### 上下文成本控制（消费侧瘦身）
 
-每个启用插件的 skill，其 name + description（+ `when_to_use`，合计截断 1536 字符）**每轮常驻上下文**——本 marketplace 36 插件、70+ skill，全启用不是零成本。按项目实际控制：
+每个启用插件的 skill，其 name + description（+ `when_to_use`，合计截断 1536 字符）**每轮常驻上下文**——本 marketplace 44 插件、70+ skill，全启用不是零成本。按项目实际控制：
 
 - **按需启用**（最直接）：`enabledPlugins` 只开项目真用的栈；纯前端项目不必开 java/autotest/db/mysql。
 - **`skillOverrides` 降为 `"name-only"`**：偶尔用、不想占描述预算的 skill，在 `.claude/settings.json` 里置 name-only（列表只留名字、不带 description；显式 `/调` 与 agent 语义加载不受影响）：

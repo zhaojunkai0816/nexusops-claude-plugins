@@ -40,6 +40,7 @@
 
 - **统一由 CLI 解析**：`nexusops-plugins`（Node）读 `project.yaml` 并深合并 `project.local.yaml`。bash hook **不解析 YAML**（`source` 读不了、sed/awk 解析 YAML 是红线）——hook 退化为哑启动器调 CLI 拿决策；shell 取值两条统一入口：`nexusops-plugins env`（展平 `nexusops.env` 为 `KEY=value` 供 `eval`）、`nexusops-plugins config <点分路径>`（任意配置项按路径取值，插件/agent 的统一读取入口，不再各自描述怎么翻 YAML）。
 - **发现顺序**：从当前目录向上找 `project.yaml`（到 git 根 / 文件系统根为止）取首个命中；`project.local.yaml` 与 `project.yaml` 同目录。
+- **可执行文件覆盖**：沿用历史环境变量名 `NEXUSOPS_RULES_BIN`，值指向 `nexusops-plugins` 可执行文件；host 侧用 `NEXUSOPS_HOST_BIN`。两个名字是稳定契约，不随命令改名。
 - **缺失语义**：`project.yaml` 缺失 → CLI 内置默认，不阻塞；分节 `enabled: false` / 缺失 → 该节静默跳过；YAML 语法错 → 工具脚本如实报，hook 调 CLI 失败按失败静默处理（见 [`plugin-authoring.md`](plugin-authoring.md) 失败静默节）。
 
 ## 五、必备字段与失败处理（硬约束）

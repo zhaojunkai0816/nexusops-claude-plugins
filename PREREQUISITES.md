@@ -33,6 +33,7 @@
 | 路径 | 内容 | 覆盖 |
 | --- | --- | --- |
 | `~/.nexusops/tools` | 插件下载的全局工具（crapper / dryer / mutator；uv 管理的工具可放 `tools/uv`） | `QUALITY_TOOLS_DIR` / `NEXUSOPS_HOME` |
+| `~/.nexusops/preset` | 规则预设解包目录（`nexusops.preset` 指向这里，见 §1 规则预设安装） | 由 `project.local.yaml` 的 `nexusops.preset` 指向具体目录 |
 | `~/.nexusops/logs` | 可清理运行日志（`metrics-install.log` 等） | `NEXUSOPS_LOG_DIR` / `NEXUSOPS_HOME` |
 
 - 安装：`nexusops-insight metrics install`；清理：`nexusops-insight logs clean`（默认保留 30 天，`--dry-run` 演练）。
@@ -48,7 +49,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
 | --- | --- | --- | --- |
 | **mysql** | `command -v mysql \|\| command -v mariadb` | `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client` | `project.local.yaml` 的 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE` |
-| **multica** | `command -v multica`；水位阈值读取另需 `command -v nexusops` | `brew install multica-ai/tap/multica`；或 `curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh \| bash` | `multica setup` 连接 Cloud；`multica setup self-host` 连接自托管。凭据由 CLI 管理，不进仓库；`nexusops` 缺失时 guardian 水位回落默认 `warn` |
+| **multica** | `command -v multica`；水位阈值读取另需 `nexusops-plugins env` 可用 | `brew install multica-ai/tap/multica`；或 `curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh \| bash` | `multica setup` 连接 Cloud；`multica setup self-host` 连接自托管。凭据由 CLI 管理，不进仓库；`nexusops-plugins` 缺失时 guardian 水位回落默认 `warn` |
 | **devops（docker）** | `command -v docker` | Docker Desktop / Docker Engine；`docker version` 验证 daemon | 无（Docker 自身认证走 `docker login`） |
 | **performance（k6）** | `command -v k6` 或 `docker run --rm grafana/k6 version` | `brew install k6`；或 Docker 镜像 `grafana/k6` | 无；场景参数走 `__ENV` / `.env`，真实凭据不进仓库 |
 | **performance（前端指标）** | `command -v lhci \|\| npx --no-install @lhci/cli --version`；本机 Chrome | `npm i -D @lhci/cli size-limit`（项目 devDeps） | `lighthouserc.json` / `size-limit` 配置 |
@@ -60,6 +61,28 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **nexusops-host**（宿主适配：Claude Code / ZCode hook 的 lint / commit / doctor / session-id / signal） | `command -v nexusops-host` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_HOST_BIN` 可指定可执行文件绝对路径 | 插件 hook 经它执行；`hooks/profile.json` 提供 label / failureEnv / companion，栈规则仍由 `project.yaml` 的 `nexusops.preset` 提供。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。 |
 | **nexusops-insight**（只读观测与诊断：质量度量 `metrics` / 日志 `logs` / 体检 `doctor`） | `command -v nexusops-insight` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24） | `nexusops-insight metrics doctor` 检查三库；`metrics install` 从团队镜像补齐；`metrics gate` 判定质量硬门；`doctor env` 做环境体检。 |
 | **nexusops-autotest**（测试追溯与变异门：`ac` / `scenario` / `ac-mutation`） | `command -v nexusops-autotest` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24） | 读 `project.yaml` 的 `nexusops.rules.ac` / `nexusops.rules.scenario`；autotest 插件测试设计与 Gate6 调用；缺失时门禁显式报安装指引，不静默放行。 |
+
+### 规则预设安装（技术栈规则）
+
+预设包 `@nexusops/plugins-preset` 与三二进制一样走构建产物分发，不发公共 npm。全新机器按下面两步装：
+
+```bash
+# 维护者：预设仓构建并打包（一次）
+cd nexusops-claude-plugins-preset
+node scripts/setup-toolchain.mjs && node scripts/build-tools.mjs
+npm pack                               # → nexusops-plugins-preset-<版本>.tgz
+
+# 消费方：解包到机器级目录（一次）
+mkdir -p "$HOME/.nexusops/preset"
+tar -xzf nexusops-plugins-preset-<版本>.tgz -C "$HOME/.nexusops/preset" --strip-components=1
+```
+
+项目声明二选一：
+
+- 机器级：`project.local.yaml` 写 `nexusops.preset: /Users/<you>/.nexusops/preset`（绝对路径，gitignore）。
+- 项目内 vendored：解包到项目目录，`project.yaml` 写 `nexusops.preset: <相对项目根路径>`（团队共享）。
+
+校验：`nexusops-plugins list -f json` 能列出栈规则；失败按 stderr 提示修路径或重装。
 
 > MCP 不再随插件注册（mysql/docker/antd/chrome-devtools 已改 CLI 型）。唯一可选 MCP 是 CRG 图谱读取端，按项目 `.mcp.json` 自行配置，command 用 `uvx`。
 
