@@ -12,7 +12,7 @@ paths:
 > - 仓库级规则：[`plugin-development.md`](plugin-development.md)
 > - 配置载体：[`plugin-config.md`](plugin-config.md)
 > - 结构标准：`plugin-dev:plugin-structure`
-> - 机制与裁定史：`docs/topics/plugin-development-notes.md`
+> - 机制与裁定史：`docs/topics/20261021-plugin-development-notes.md`
 > - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
 
 ## 一、插件形态
@@ -24,14 +24,14 @@ paths:
   - 工具事件（PreToolUse / PostToolUse / PostToolUseFailure）matcher 覆盖 Bash 命令的必须带 PowerShell——无 Git Bash 的 Windows 不注册 Bash 工具、只写 `Bash` 永不触发（`repo-hooks-assembly` 机检）；`if` 按工具限定，Bash/PowerShell 拆两组各写各的（防 ZCode 忽略 `if` 时双 handler 重复触发）。
   - 脚本内 bash/python 解释器走解析链（`command -v python3 || python || py` 后逐个 `--version` 探测——WindowsApps 的 `python3.exe` 商店 stub 会让 `command -v` 误命中），**禁**硬编码单名。
   - stdin JSON 的路径反斜杠归一正斜杠再用；mod（TS）侧解释器同链探测、不判平台（无 process 全局）。
-  - why 与实例见 `docs/topics/plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
+  - why 与实例见 `docs/topics/20261021-plugin-development-notes.md`「hook/mod 的 Windows 兼容」节。
 - **跨工具（ZCode 兼容，硬约束）**：
   - hook 事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop` / `PreToolUse`（门禁） / `PostToolUseFailure` / `UserPromptSubmit`（后两个 ADR-20261117 起纳入，vendored 双文档证实同名同形；ZCode 另有 PermissionRequest；deny 用 `permissionDecision` JSON，两边协议同形）。
   - 例外：`PreCompact` 仅 Claude Code 有（ZCode 无此事件，hook 自然不触发）——只允许承载不阻塞主链路的兜底注入/拦截（如交接兜底），禁把关键路径建在其上（ADR-20261123，自交接族谱 D2）。
   - ZCode 自动读同一 `hooks/hooks.json`、stdin 保留 Claude snake_case alias（`tool_input.file_path` / `stop_hook_active` / `cwd`）、输出同 `hookSpecificOutput.additionalContext`、注入兼容变量 `${CLAUDE_PLUGIN_ROOT}`（规范见 `docs/references/zcode-plugins/hooks.md`）。
   - **ZCode 的 PostToolUse 无 exit 2 反馈语义**：红线降级为 `additionalContext` + exit 0（Claude Code 侧保持 exit 2 + stderr），两边共用同一检查引擎。
   - ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`；`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
-  - Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/hook-reliability-and-gates.md`。
+  - Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/20261111-hook-reliability-and-gates.md`。
 - **lint 规则约定**：
   - 规则实现与文档收编独立仓 **nexusops-plugins-cli**（Node/TS，`nexusops-plugins` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。
   - 新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-plugins list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。
@@ -52,7 +52,7 @@ paths:
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。**调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
 - **手动入口一律 command 形态**：agile-dev design/ui/director/quick · project new · ainmm update/eval/organize/audit/curate · autotest gaps · CRG setup/doctor · security pentest/audit。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm-versioning / ainmm:ainmm-knowledge / stack-loading-map 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
-- **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/command-ux-notes.md`。
+- **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/20261117-command-ux-notes.md`。
 - **AskUserQuestion 纪律**：选择题用弹窗、不用聊天文本（单次 ≤4 题，超了分批）；headless / 交互不可用时取默认值并记 open items，不卡死；用户说「你看着办」仍给具体推荐方案要一次显式确认，模糊授权不跳门。
 - **command 正文只写本命令**：分工/边界写 description 一句 + 插件 README 一处；正文只留「不做（转交）」重定向句，禁跨入口职责矩阵（反模式二十一）。
 - 需要随命令分发的参考文件放插件根 `references/`（命令内以 `../references/<文件>` 引用），不放 `commands/` 子目录（子目录会被解析成命名空间命令）。
@@ -63,7 +63,7 @@ paths:
 - 遥测 hook 必须 `{ to: 'collector' }` matcher（不加 validate 不过）。
 - `$` 只能传给**模块顶层**声明的函数（validate 硬约束）。
 - README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code 扩展 v2.1.299+；旧版本忽略 `modules` 静默降级）。**ZCode 无进程内 mod 能力**——mod 功能仅 Claude Code 可用，README 标注该侧降级（skill/hook 部分不受影响）。
-- **范式与坑见 `docs/topics/mod-development-notes.md`（开发前必读）**。
+- **范式与坑见 `docs/topics/20261021-mod-development-notes.md`（开发前必读）**。
 
 ### CLI 型与选型判据（工具能力，默认形态）
 - 插件提供的是「连某工具/服务读写」的能力（MySQL/Docker/浏览器/组件知识）→ **skill 指令直接调标准 CLI，不写包装脚本**（`mysql` / `docker` / `curl` / `antd` / `chrome-devtools` AI 本来就会用），**不注册常驻 MCP server**。

@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "6.4.0"
+      "version": "6.5.0"
     },
     {
       "name": "autotest",
@@ -338,7 +338,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill 与插件工程一体插件：skill 设计方法论、静态质量评审与内容手术闭环 + 插件结构与 agent/command/hook 组件工程 + create-plugin 创建入口 + plugin-validator 校验 agent + 机检与 eval 工具链。管 skill 与插件怎么造怎么测怎么改；交付链装配归 agile-dev",
-      "version": "2.0.1"
+      "version": "2.1.0"
     },
     {
       "name": "project",
@@ -369,7 +369,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "过程守卫 hook：失败循环哨兵 + 文件预算守卫 + 上下文水位与自交接（认领、租约、血缘与执行台账；/guardian:handoff 手动生成交接与续做提示词）+ hook 观测日志 + /guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.6.7"
+      "version": "1.7.0"
     },
     {
       "name": "multica",

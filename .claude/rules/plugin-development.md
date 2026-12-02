@@ -4,7 +4,7 @@
 >
 > - 编写期规则：[`plugin-authoring.md`](plugin-authoring.md)（按 `plugins/**` 等路径条件加载）
 > - 结构标准：`plugin-dev:plugin-structure`
-> - 机制与裁定史：`docs/topics/plugin-development-notes.md`
+> - 机制与裁定史：`docs/topics/20261021-plugin-development-notes.md`
 > - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
 
 ## 一、清单同步（marketplace + 插件目录）

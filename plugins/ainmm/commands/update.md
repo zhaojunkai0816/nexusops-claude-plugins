@@ -152,6 +152,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 代码级条目的 `debt-` 标记与详情文件不一对一（有标记无文件/有文件无标记）→ 提示补登或删标记。
   - 条目只有一句话/编号、缺固定小节（成因与取舍/影响/偿还/证据）→ 提示补全；近期有架构评审/质量度量产出而台账长期未动 → 提示同步捕获（判据见 `ainmm:ainmm-knowledge` 的「保鲜」节）。
   - **ADR 序号制迁移**：`docs/decisions/adr-<序号>-*.md` 序数编号命名 → 提议改 `adr-YYYYMMDD-<slug>.md`（日期取文头决策日，缺则取 git 首次提交日），同步改标题序号与互链。
+  - **topic 日期前缀迁移**：`docs/topics/*.md` 缺 `YYYYMMDD-` 前缀 → 提议改 `YYYYMMDD-<slug>.md`（日期取 frontmatter `confirmed` / `date`，缺则取 git 首次提交日），同步改 `name` 与引用它的链接。
   - **`design/` 目录退役迁移**：`docs/design/` 存在（旧结构产物）→ 提议迁移（用户确认）：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`、前端呈现物 → `docs/ui/`，数字/序号前缀文件名一并改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 目录表同步。
   - **`ops/`、`infrastructure/` 目录退役迁移**：`docs/ops/` 或 `docs/infrastructure/` 存在 → 提议迁移（用户确认）：拓扑/中间件机制/发布机制设计 → `docs/architecture/<子系统>/<主题>.md`；操作步骤 → `docs/sop/<流程>.md`；选型理由 → `docs/decisions/`；配置键/默认值表 → 删除读源；故障记录 → `docs/troubleshooting/`；清空后删目录，AGENTS.md 目录段与 docs/README 目录表同步。
   - **SOP 形成与保鲜对账**（存在 `docs/sop/` 或 `docs/troubleshooting/`）：`last_verified` 超期且相关工具/版本已变 → 提示复核；同根因案例第 2 次复现且无 SOP → 提议形成 SOP（判据见 `ainmm:ainmm-knowledge` 的 SOP 形成节）；SOP 步骤与脚本双写 → 提议瘦身为脚本入口 + 确认点；流程消失或被脚本/skill 完全接管 → 提示删除或并入。

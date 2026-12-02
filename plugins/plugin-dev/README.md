@@ -29,7 +29,7 @@ Agent Skill 与插件工程一体插件：**skill 怎么设计与评**（skill-d
 
 ## 出处与维护
 
-- **上游出处**（Apache-2.0，尊重开源）：Anthropic 官方 [claude-plugins-official](https://github.com/anthropics/claude-plugins-official) 的 plugin-dev 与 skill-creator；skill-design/skill-judge 另借鉴 obra/superpowers（writing-skills）、百度 Geek说 skill 评估框架（详见 `docs/topics/skill-evaluator-borrowing.md`，本仓路径）。
+- **上游出处**（Apache-2.0，尊重开源）：Anthropic 官方 [claude-plugins-official](https://github.com/anthropics/claude-plugins-official) 的 plugin-dev 与 skill-creator；skill-design/skill-judge 另借鉴 obra/superpowers（writing-skills）、百度 Geek说 skill 评估框架（详见 `docs/topics/20261122-skill-evaluator-borrowing.md`，本仓路径）。
 - **整合方式**：fork + 重写（非收录）——以本仓插件规范为骨架重写吸收，与本仓规范冲突处按本仓口径；上游 LICENSE（Apache-2.0）随仓库声明保留。
 - **上游对账**：不做自动同步；本地参考克隆（`docs/references/claude-plugins-official/`）作对账基准，发版季人工 diff 一遍上游 plugin-dev / skill-creator 的增量，有值得吸收的按批次手术搬入。
 

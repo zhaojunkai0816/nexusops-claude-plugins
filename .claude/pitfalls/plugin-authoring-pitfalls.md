@@ -222,7 +222,7 @@ description: Go 并发与生命周期纪律：……当用户要「写 Go 并发
 - **否定不构成过滤器**：把“数据访问 / HTTP 路由”等词写进本 skill 的 description，反而让本 skill 与这些意图共享词汇面，可能拉高误触发。
 - **漂移面**：跨引用随改名、拆分、停用悬空；99+ 指针就是 99+ 个维护点。
 - **常驻成本**：边界尾巴全量常驻 skill 列表；本仓曾累计约 1.64 万字符。
-- **实证**：官方 34 个 skill 归属路由 0 条、37 个 agent 同级归属路由 0 条；本地三臂 A/B/C 126 次真实调用，删指针与删整段边界后触发选择零变化。见 [触发评测](../../docs/topics/skill-description-trigger-eval.md) 与 [ADR](../../docs/decisions/adr-20261128-skill-description-boundary.md)。
+- **实证**：官方 34 个 skill 归属路由 0 条、37 个 agent 同级归属路由 0 条；本地三臂 A/B/C 126 次真实调用，删指针与删整段边界后触发选择零变化。见 [触发评测](../../docs/topics/20261128-skill-description-trigger-eval.md) 与 [ADR](../../docs/decisions/adr-20261128-skill-description-boundary.md)。
 
 ### 正例
 
@@ -648,7 +648,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 **执行内容进插件，讨论内容进 `docs/`**：
 
 - 插件 reference 只写**选定基线 + 怎么用**。某项暂不升级就只写当前 pin，不加「暂不跟进」注释：`"pytest-bdd>=8.1,<9"`。
-- 兼容性预研、迁移路线、暂缓原因、EOL 时间线、候选替代方案 → `docs/topics/<主题>.md`（如 `docs/topics/java-boot4-migration-readiness.md`），并在 `docs/README.md` 索引登记。
+- 兼容性预研、迁移路线、暂缓原因、EOL 时间线、候选替代方案 → `docs/topics/<主题>.md`（如 `docs/topics/20261106-java-boot4-migration-readiness.md`），并在 `docs/README.md` 索引登记。
 - 插件与 docs **不互相引用**：插件不链仓库内 docs（装到别的项目是死链），docs 可以引用插件基线作为「现状」。
 
 ### 判据
@@ -873,7 +873,7 @@ skills/<skill>/SKILL.md     # 又一份完整表 + yaml 示例
 
 ## 二十四、用户可见文本堆内部代号（读者看不懂）
 
-> 规范正文（写法、术语替换、分面要求、验收清单）：[`docs/topics/user-facing-text.md`](../../docs/topics/user-facing-text.md)。
+> 规范正文（写法、术语替换、分面要求、验收清单）：[`docs/topics/20261120-user-facing-text.md`](../../docs/topics/20261120-user-facing-text.md)。
 
 用户看得见的文本分两类：**直接显示**（deny reason、stderr、状态行、toast、面板、command/agent 的汇报、报告）与**注入给模型**（`additionalContext`，模型可能转述）。两类都要先说人话；直接显示类零内部代号。
 
@@ -1059,7 +1059,7 @@ where=guardian
 - 子代理上下文不保证自动加载项目规则：agile-dev 角色 agent 的「状态恢复读 `.claude/rules/`」是功能指令，不算路径噪音。
 - `.claude/pitfalls/` 与 `docs/` 不自动加载，指向它们的路径必须保留。
 - 「写入目标」路径（initialize 生成到哪个文件）是操作事实，保留；删的是「读取/为准」路径。
-- **checklist 两种合法形态豁免**（四语料实测与判据三问见 [skill-checklist-forms](../../docs/topics/skill-checklist-forms.md)）：①**产物验证**（官方 plugin-dev 仅有的两处均此形态）——正文无内联验证时机 + 条目全为可独立观测的产物状态断言（「MCP 配置是合法 JSON」「工具出现在 `/mcp` 输出」）；②**纪律收尾闸门**（superpowers TDD 判例）——skill 的失败模式是「压力大时合理化跳步」的纪律执行类，条目挑最易被跳的环节（过程断言）且配「逐项建 todo 执行」机制句，放宣告完成前。两形态都不占的清单仍是换向复述，删。
+- **checklist 两种合法形态豁免**（四语料实测与判据三问见 [skill-checklist-forms](../../docs/topics/20261128-skill-checklist-forms.md)）：①**产物验证**（官方 plugin-dev 仅有的两处均此形态）——正文无内联验证时机 + 条目全为可独立观测的产物状态断言（「MCP 配置是合法 JSON」「工具出现在 `/mcp` 输出」）；②**纪律收尾闸门**（superpowers TDD 判例）——skill 的失败模式是「压力大时合理化跳步」的纪律执行类，条目挑最易被跳的环节（过程断言）且配「逐项建 todo 执行」机制句，放宣告完成前。两形态都不占的清单仍是换向复述，删。
 
 ### 判据
 

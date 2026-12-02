@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 
 > **Windows 提示**：文中 `python3` 命令按 `python3 → python → py` 择一执行；解释器先用 `command -v` + `--version` 探测，跳过 WindowsApps 商店 stub。
 
-项目 harness 的**效果体检**入口。与 `/ainmm:update` 的分工：update 管保鲜（内容过时没、引用漂移没），eval 管效果（每件 harness 资产**挂上去有没有用、值不值它的上下文成本**）——建议先跑 update 清陈旧，再跑 eval 评效果（陈旧资产先清，效果评估不被历史包袱污染）。本命令**只做编排与判读**：跑批调标准 CLI、汇总出确定性数字、按口径给处置建议；机制原理与 case 写作纪律的真相源在插件仓 `docs/topics/skill-eval-notes.md`（消费者项目无此文档时按本文件内联纪律执行）。
+项目 harness 的**效果体检**入口。与 `/ainmm:update` 的分工：update 管保鲜（内容过时没、引用漂移没），eval 管效果（每件 harness 资产**挂上去有没有用、值不值它的上下文成本**）——建议先跑 update 清陈旧，再跑 eval 评效果（陈旧资产先清，效果评估不被历史包袱污染）。本命令**只做编排与判读**：跑批调标准 CLI、汇总出确定性数字、按口径给处置建议；机制原理与 case 写作纪律的真相源在插件仓 `docs/topics/20261114-skill-eval-notes.md`（消费者项目无此文档时按本文件内联纪律执行）。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
@@ -140,7 +140,7 @@ rules 按代理信号给同款分级：
 ## 7. 落地与回填
 
 - 用户确认的建议由主会话执行（改 description/删段/下线文件），逐条报告改动。
-- 结论回填：项目侧落 `.claude/memory/`（outdated/refuted 口径，交 `/ainmm:update` 收编）；插件库侧（本仓）回填 `docs/topics/skill-eval-notes.md` 状态段。
+- 结论回填：项目侧落 `.claude/memory/`（outdated/refuted 口径，交 `/ainmm:update` 收编）；插件库侧（本仓）回填 `docs/topics/20261114-skill-eval-notes.md` 状态段。
 
 ## case 写作纪律（给项目 skills 起草用例时）
 

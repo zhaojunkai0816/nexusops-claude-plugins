@@ -41,7 +41,7 @@
 - description 写能力 + 正向触发；**不写「不要用于」否定边界，也不写「归 X / 查 X」归属指针**——否定在语义匹配里不构成过滤器，归属信息目标 skill 的 description 已在同一列表，重复只增加常驻成本与漂移面。正文只保留执行/安全约束，不写归属路由。
 - 跨 skill / agent 引用只允许两类：顺序/前置状态（`Use AFTER …`）与必须换入口的语义区分（指向具体命令）。
 - 路由放编排层：入口 command 正文与 agent 派工表选谁、按什么顺序；description 不承载路由表。
-- 误触发治理用评测驱动（should-trigger / should-not-trigger 查询集），不预写否定目录；依据见 [触发评测](../../docs/topics/skill-description-trigger-eval.md)。
+- 误触发治理用评测驱动（should-trigger / should-not-trigger 查询集），不预写否定目录；依据见 [触发评测](../../docs/topics/20261128-skill-description-trigger-eval.md)。
 
 ## 九、反模式/规范条目分级（P1）
 
@@ -124,7 +124,7 @@ marketplace 与 plugin.json description：一句话说明（是什么 → 管什
 - 用户可见文本（hook 弹窗 / deny reason / stderr / 状态行 / toast / 汇报 / 报告摘要）第一句说结论，第二句说下一步，不以内部组件名开头；禁裸内部代号（档位 W/B、非阻塞、Gate 编号、规则 ID、脚本名、环境变量、内部枚举、团队缩写），需要指代时换成结果语言，机器细节只留产物文件。评审枚举（approve/request_changes/block、critical/important/suggestion、PASS/FAIL）先翻成人话（可以合并/先修完再合并/现在不能合并），只留技术结论字段。
 - 配置项/命令只在「用户可执行的修复」处出现，写成动作句（「在 project.local.yaml 把上限调大」）；`additionalContext` 可保留模型执行所需的命令与变量，但要先给人话结论、去掉装饰性档位。
 - 报告先写 3–5 行人话摘要（结论 + 最高风险 + 下一步），表格、规则 ID、证据路径放后半段；翻译只换语言层，不改判定、不隐藏失败。
-- 规范正文：[`docs/topics/user-facing-text.md`](../../docs/topics/user-facing-text.md)；机检：`repo-user-facing-copy` / `repo-user-facing-verdict`（WARN，启发式：字符串字面量与摘要契约识别）；完整判例见 pitfalls 二十四。
+- 规范正文：[`docs/topics/20261120-user-facing-text.md`](../../docs/topics/20261120-user-facing-text.md)；机检：`repo-user-facing-copy` / `repo-user-facing-verdict`（WARN，启发式：字符串字面量与摘要契约识别）；完整判例见 pitfalls 二十四。
 
 ## 二十五、上下文载体卫生（P0/P1）
 
@@ -132,7 +132,7 @@ marketplace 与 plugin.json description：一句话说明（是什么 → 管什
 
 - **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
 - **文件内不重复自述（P0）**：正文已给判据的 skill，不再用「常见合理化表 / 红旗 / 验证清单 / 最终规则」换词重述同一规则——同一规则全文只写一份，收束语并进最相关的验证节。重复不提升遵守度，只稀释注意力；删副本前先把副本独有的阈值/落点并入正文。判例见 pitfalls 二十五·反例六。
-- **checklist 仅两种合法形态（豁免）**：①**产物验证**——正文无内联验证时机、条目全为可独立观测的产物状态断言（官方 plugin-dev 仅有的两处均此形态）；②**纪律收尾闸门**——skill 的失败模式是「压力大时合理化跳步」，条目挑最易被跳的环节（过程断言）且配「逐项建 todo 执行」机制句。两形态都不占的清单是换向复述，删。判据三问与四语料实测见 [skill-checklist-forms](../../docs/topics/skill-checklist-forms.md)。
+- **checklist 仅两种合法形态（豁免）**：①**产物验证**——正文无内联验证时机、条目全为可独立观测的产物状态断言（官方 plugin-dev 仅有的两处均此形态）；②**纪律收尾闸门**——skill 的失败模式是「压力大时合理化跳步」，条目挑最易被跳的环节（过程断言）且配「逐项建 todo 执行」机制句。两形态都不占的清单是换向复述，删。判据三问与四语料实测见 [skill-checklist-forms](../../docs/topics/20261128-skill-checklist-forms.md)。
 - **每会话层只放判定（P0）**：判例、why、长尾下沉 pitfalls / docs / ADR；常驻层只留红线与地图。
 - **跨域副本声明投影（P0）**：消费项目看不到本仓文件，插件 README / SKILL 只复制最小集，首行写 `投影：canonical=<相对路径>`，只改正典。
 - **其余（P1）**：条件加载按场景用 `paths`（提交/凭据/发版/安全常驻）；执行 skill 只写 canonical 条件句（不复述 rules 条目、不描述加载过程、不写路径噪音）；memory 不单独建 rule（本地不入库，AGENTS 三行说清分流向）；正文不写变更史日期（日期归 git，ADR/debt 文件名 ID、外部出处、格式示例例外）。
