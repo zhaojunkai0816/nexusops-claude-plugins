@@ -167,15 +167,15 @@ describe('lifeguard 纯函数', () => {
     )
     expect(fullWarningText(87, undefined)).toContain('上下文快满了（87%）——建议')
     expect(
-      meterLineOf({ percent: 40, tokens: 400_000, window: 1_000_000, avg: 10_000, turnsLeft: undefined }),
-    ).toBe('上下文 400k/1M（40%） · 10k/轮')
-    expect(meterLineOf({ percent: 40, avg: undefined, turnsLeft: undefined })).toBe('上下文 40%')
-    expect(meterLineOf({ percent: 75, avg: undefined, turnsLeft: undefined })).toBe('⚠ 上下文 75%')
+      meterLineOf({ percent: 40, tokens: 400_000, window: 1_000_000, turnsLeft: undefined }),
+    ).toBe('上下文 400k/1M（40%）')
+    expect(meterLineOf({ percent: 40, turnsLeft: undefined })).toBe('上下文 40%')
+    expect(meterLineOf({ percent: 75, turnsLeft: undefined })).toBe('⚠ 上下文 75%')
     expect(
-      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, avg: undefined, turnsLeft: 3 }),
+      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: 3 }),
     ).toBe('上下文 870k/1M（87%） · 预计还剩约 3 轮')
     expect(
-      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, avg: undefined, turnsLeft: undefined }),
+      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: undefined }),
     ).toBe('上下文 870k/1M（87%） · 上下文将满')
   })
 })
