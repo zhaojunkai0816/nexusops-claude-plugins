@@ -79,11 +79,9 @@ color: blue
 
 ## 加载纪律与项目机制
 
-**加载纪律（防凭记忆设计）**：①未加载不开始；②加载即留痕——技术决策要能指出依据出处（skill 名 + 条目名），不允许无出处的"经验之谈"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
 **不凭记忆设计**——以这些 skill 的规则原文为准。项目若有架构文档（`architecture/` 目录等），读之作为技术方案真相源。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
@@ -124,8 +122,6 @@ color: blue
 7. **产出**：技术方案 markdown + 待确认点 + 置信度。待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策，不自行搁置、不写进 docs。
 
 ## 输出
-
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
 
 技术方案 markdown（story 契约 + 交付设计 + 基线），产出含以下各部分：
 
@@ -178,8 +174,6 @@ story 契约、交付设计与知识产出里引用项目内文件（代码/知�
 - architecture:evolution-planner（新需求贴旧设计/需重设计判断时）——✅/未涉及，引用：从零参照/差距分析/候选路线条目
 - 项目 architecture/（若有）+ 项目 rules 机制文件——✅/缺失（已标待确认），引用：文档/条目名
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > **story 契约与交付设计都必须落盘，不存在「由你/主会话决定」**——你是无 Write 工具的 agent，返回**可整体落盘的 story 契约全文 + 交付设计全文 + 明确落点**（契约路径 `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md`；交付设计落主会话创建的 `.claude/delivery/<id>/DESIGN.md`），dev 命令主会话统一落盘。
 
 - 与需规 story 同名、不跟 ID。
@@ -189,8 +183,6 @@ story 契约、交付设计与知识产出里引用项目内文件（代码/知�
 
 > story 契约是合规门（spec-compliance-reviewer）的长期基准，交付设计是交付期的实现基准；两者都只返回不落盘 = 链路资产断裂。全局架构篇同理（缺全局篇的补产全文随返回，落 `docs/architecture/`）。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：PLAN→`PLAN.md`；交付设计→`DESIGN.md`（过程）；长期契约→`docs/spec/story-*.md` + 基线；三者不重复。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：PLAN→`PLAN.md`；交付设计→`DESIGN.md`（过程）；长期契约→`docs/spec/story-*.md` + 基线；三者不重复。

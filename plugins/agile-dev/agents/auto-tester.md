@@ -45,11 +45,9 @@ color: green
 
 **加载策略**：核心必载 `autotest:autotest-loop` + `autotest:pytest-api-autotest` + `code-quality:quality-metrics`（补测模式三件套）；其余按补测类型分层加载（涉 UI 载 playwright-ui-autotest、涉前端单元/组件层载 web-unit-test、涉 BDD 载 pytest-bdd、涉后端单测层载 pytest-unit-test / java:junit / python:python-testing / go:go-testing），不一次性全载。
 
-**加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——用例设计与落码要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
 **不凭记忆设计/落码**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
@@ -80,8 +78,6 @@ color: green
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
-
 补测产出：缺口判层与 ROI 排队 + 分层补测设计 + 落码改动清单（文件 + 摘要）+ 自验证据 + 防退化门自查 + Gate4 结论（命令 + 作用域 + 命中原因 + 结果）+ 待确认点 + 置信度。
 报告里的项目内文件路径（落码改动清单 / 缺口定位）一律 **markdown 相对链接**（目标相对报告落点、文本保留项目根相对路径），禁绝对路径、禁行内代码包真实路径。
 均末尾附规范自查。
@@ -96,10 +92,6 @@ color: green
 - product-design:product-design-method（按需）——✅/未涉及，引用：如判例四（客观报缺口）
 - 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
+## 交付状态
 
-## 交付状态（有状态交付）
-
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：补测代码→仓库；产出/测试结果→`attachments/`；摘要→`SUMMARY.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：补测代码→仓库；产出/测试结果→`attachments/`；摘要→`SUMMARY.md`。

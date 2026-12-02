@@ -17,8 +17,16 @@ user-invocable: false
 
 ## 会话载体
 
-- `.claude/todo/`：`nexusops-knowledge todo new --slug <kebab>` 生成六段骨架，`todo check` 校验命名与完成项残留。
-- `.claude/memory/` + `MEMORY.md`：`memory init` 建空索引，`memory new --slug <kebab> --description <摘要> --type <user|feedback|project|reference>` 生成文头并补索引，`memory check` 校验文头与索引一致性。
+- `.claude/todo/`：
+  - `nexusops-knowledge todo new --slug <kebab>` 生成六段骨架。
+  - `todo check` 校验命名与完成项残留。
+- `.claude/memory/` + `MEMORY.md` 索引：
+  - `memory init` 建空索引。
+  - `memory new` 生成文头并补索引：
+    ```bash
+    memory new --slug <kebab> --description <摘要> --type <user|feedback|project|reference>
+    ```
+  - `memory check` 校验文头与索引一致性。
 
 ## 语义判定
 
@@ -30,7 +38,8 @@ user-invocable: false
 
 ## 硬约束
 
-- 只写代码 / DDL / OpenAPI / CRG 推导不出的内容；要清单直接读源，不写、不生成替代文档。
+- 只写代码 / DDL / OpenAPI / CRG 推导不出的内容。要清单直接读源，不写、不生成替代文档。
 - 断言带证据：结构性断言标 `file:line`，链路配 mermaid，推断显式标 `assumed` / `inferred` / `unknown`。
-- `confirmed` 文档只给 diff，不直接覆盖；过期即删（git 兜底），不写墓碑句。
-- 需求流文档（story / AC / 字段约束 / spec）的内容规约归 `product-design:product-design-method` 的 `requirements-lifecycle`；本 skill 只管落点与格式校验。
+- `confirmed` 文档只给 diff，不直接覆盖。过期即删（git 兜底），不写墓碑句。
+- 需求流文档（story / AC / 字段约束 / spec）的内容规约归 `product-design:product-design-method`。
+- 需求流规约细节见其 `requirements-lifecycle` 节。本 skill 只管落点与格式校验。

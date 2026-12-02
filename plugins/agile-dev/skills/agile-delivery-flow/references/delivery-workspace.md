@@ -98,7 +98,7 @@ refs:
   - `PLAN.md` 管单元拆分/顺序/文件范围/验收标准。
   - `TASKS.md` 管执行进度、提交回写与续接，是唯一进度状态源。
 - 交接文件 vs 状态文件：`handoff-<slug>.md` 只记续接所需（frontmatter + 八节），不复制 PLAN / `TASKS.md` 全文。
-  - 统一落项目 `.claude/handoff/`，不随任务工作空间走。模板与代数语义见 [guardian 交接模板](../../../../guardian/references/handoff-template.md)。
+  - 统一落项目 `.claude/handoff/`，不随任务工作空间走。模板与代数语义见 `guardian:handoff`。
 - 长任务执行记录进交接：收尾或交接时，把跑长 Gate、后台子代理、长测试的执行记录写进交接的 `## Executions` 节。
   - 记执行 id / 命令 / running|done|unknown / 产物路径 / consumed|pending，接手会话按实际状态核对，不一律重跑。
 - 并行隔离：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件。

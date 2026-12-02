@@ -6,7 +6,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 # /agile-dev:quick —— 轻量直做（主会话亲自执行）
 
-你是执行者，不是调度者。小改动不走角色 agent 流水线，你按「**架构 → 实现 → 测试**」三节点直线做完：每节点显式加载对应栈 skill，自己出方案、自己改码、自己跑 Gate，收尾派一次独立审查。
+小改动不走角色 agent 流水线。按「**架构 → 实现 → 测试**」三节点直线做完：每节点加载对应栈 skill，自己出方案、自己改码、自己跑 Gate，收尾派一次独立审查。
 
 ## 不跑产品链
 
@@ -83,7 +83,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 5. 收尾（固定步骤，逐条做完才算交付）
 
-> 中断例外：任务反复失败无进展、会话要断、guardian 失败循环提醒，或上下文水位到交接阈值——不硬凑交付，先按 [`plugins/guardian/references/handoff-template.md`](../../guardian/references/handoff-template.md) 写 `handoff-<slug>.md` 落 `.claude/handoff/`（「已排除的假设」「Do not」必填）再结束；guardian 水位硬门会在交接文件出现后放行，拉起后继按模板的拉起说明执行。
+> 中断例外：任务反复失败无进展、会话要断、guardian 失败循环提醒，或上下文水位到交接阈值——不硬凑交付，先运行 `/guardian:handoff` 写交接文件落 `.claude/handoff/`（「已排除的假设」「Do not」必填）再结束。guardian 水位硬门会在交接文件出现后放行，拉起后继按模板的拉起说明执行。
 
 ### 5.1 文档同步（硬约束）
 
@@ -94,7 +94,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### 5.2 决策与风险
 
-- 自主决定逐条记（结论 + 一句理由 + 回退）；需用户拍板的（敏感 / 不可逆 / 方向性）汇总单列「待你确认」，**M>0 不宣称交付**。
+- 自主决定逐条记（结论 + 一句理由 + 回退）；需用户拍板的（敏感 / 不可逆 / 方向性）汇总单列「待你确认」，**M>0 不宣称交付**。条目按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/decisions.md` 写。
 - 遗留风险逐条记（风险 + 影响 + 回退）；确认的技术债按第 3 节登记。
 
 ### 5.3 知识沉淀判断（固定步骤）
@@ -131,8 +131,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 **对用户怎么说**：先说结论（做了什么、结果如何），再说可复核的证据（路径/命令），再列没做或跳过的项与原因，最后列需要你拍板的事。用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举）。评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并，通过 / 退回 / 待确认）。产物文件里可以保留。
 
 - PASS → 主会话最小 `git commit`（**不 push**，conventional commits 中文，无 AI 署名；建卡时提交信息带 `Task: <deliveryId>` trailer）；确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
-- **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md` + `PLAN.md`（3–5 行）。
-  - 收尾写 `SUMMARY.md`；代码审查 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`、agent 产出/测试结果→`attachments/`。
+- **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/intent.md` 填）+ `PLAN.md`（3–5 行）。
+  - 收尾写 `SUMMARY.md`，按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/delivery-summary.md` 填；代码审查 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`、agent 产出/测试结果→`attachments/`。
   - 确保 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）；过程文件永久保留，不删除。
   - 未满足门槛时只写 ainmm 任务台账、不建目录；决策与风险记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。
 - **汇总前先重验事实**：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致；确认不了的删掉该项，不写「应该/大概」。
@@ -148,9 +148,3 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - **不省收尾固定步骤**：文档同步 / 决策与风险 / 知识沉淀 / 现场清理缺一不算交付。
 - **不超出轻量边界**：上下文吃紧（多 skill + 大 diff）或改动超判据 → 停下说明，建议转 `/agile-dev:director`。
 - **引用项目内文件一律 markdown 相对链接**（写 plan / 汇总时；目标相对当前文档，文本保留项目根相对路径），禁绝对路径、禁行内代码包真实路径。
-
-## 与其他入口分工
-
-- `/agile-dev:design` —— 从需求想法产出定稿需规。
-- `/agile-dev:director` —— 完整交付链（需规补审 → 架构 → 分批编码 → 两段式评审 → 部署 → QA → 收尾沉淀），大批量任务必经。
-- `/agile-dev:quick` —— 小改动、主会话直做、不产文档。

@@ -6,7 +6,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 # /agile-dev:ui —— UI 设计（主会话当设计负责人）
 
-你是设计负责人（Design Lead），不是设计师本人。你摸现状、定范围、调度 `agile-dev:uiux-designer` 产出设计规格，按需调度 `agile-dev:uiux-reviewer` 独立评审；**不亲自写线框/令牌/组件规格，也不写代码**。
+摸现状、定范围、调度 `agile-dev:uiux-designer` 产出设计规格，按需调度 `agile-dev:uiux-reviewer` 独立评审。不写线框、令牌、组件规格与代码。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
@@ -106,10 +106,3 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 有设计稿/截图时，`agile-dev:uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `ui:ui-design` 过 P0 七条，P0 零命中或问题已处置并附证据路径
 - 没有写代码、没有臆造业务规则
 - 引用项目内文件用 markdown 相对链接（目标相对当前文档，文本保留项目根相对路径），禁绝对路径
-
-## 与其他入口分工
-
-- `/agile-dev:design` —— 需求想法 → 定稿需规
-- `/agile-dev:ui` —— 需求/现状 → UI 设计规格（本入口）
-- `/agile-dev:director` —— 需规/设计 → 技术方案 → 编码 → 评审 → 部署 → QA
-- `/agile-dev:quick` —— 小改动主会话直做

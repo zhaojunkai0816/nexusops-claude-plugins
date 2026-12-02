@@ -88,7 +88,7 @@ omitClaudeMd: true
 
 ## 加载纪律与自查门
 
-- 用 Skill 工具加载 `ainmm:ainmm-knowledge` 与 `ainmm:ainmm-knowledge`（MANDATORY——未加载不开始，不凭记忆）；按两者原文判定。
+- 用 Skill 工具加载 `ainmm:ainmm-knowledge`（MANDATORY——未加载不开始，不凭记忆）；按原文判定。
 - skill 未装/加载被拒 → 如实标「未加载，按通用方法执行」并列为待确认，不冒充。
 - 产出前自查，任一不过即返工：
   - 变更文档全读过，覆盖声明与实际一致。

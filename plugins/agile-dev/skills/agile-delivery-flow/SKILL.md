@@ -10,14 +10,12 @@ user-invocable: false
 
 ## 流程总览
 
-| 阶段 | 纪律 | 完整细节 |
-| --- | --- | --- |
-| 起跑 / 续接 | 交付工作空间与状态文件 | 建交付卡、写状态文件、落审查结论时读 [references/delivery-workspace.md](references/delivery-workspace.md) |
-| 拆分 | 大批量拆分与并行波次 | 命中大批量判据或要并行时读 [references/batch-splitting.md](references/batch-splitting.md) |
-| 编码 / 测试 | 受影响测试作用域 | 跑 Gate3/Gate4/Gate6 或返工收敛时读 [references/affected-test-scope.md](references/affected-test-scope.md) |
-| 全程 | 上下文预算 | 长任务、大范围探索、上下文过半时读 [references/context-budget.md](references/context-budget.md) |
-| 过门 | 敏感单元二次确认自审 | 单元命中敏感路径八类时读 [references/self-audit-gate.md](references/self-audit-gate.md) |
-| 收尾 | 学习事件候选 | 派工时要求角色附候选，见本文『收尾学习事件』节 |
+- 起跑 / 续接：交付工作空间与状态文件 → [delivery-workspace.md](references/delivery-workspace.md)
+- 拆分：大批量拆分与并行波次 → [batch-splitting.md](references/batch-splitting.md)
+- 编码 / 测试：受影响测试作用域 → [affected-test-scope.md](references/affected-test-scope.md)
+- 全程：上下文预算 → [context-budget.md](references/context-budget.md)
+- 过门：敏感单元二次确认自审 → [self-audit-gate.md](references/self-audit-gate.md)
+- 收尾：学习事件候选，见本文『收尾学习事件』节
 
 ## 一、交付工作空间（状态在文件，不靠会话记忆）
 
@@ -167,3 +165,13 @@ user-invocable: false
   - 判据与落点路由归 `ainmm:ainmm-self-improving`。
 - 角色不内置固定末节，未要求不写。
 - 主会话把各角色候选与自己的第一手观察合并判定，无命中显式记「本轮无沉淀项」。
+
+## 九、模板与角色公共协议
+
+- 建交付卡 → [intent.md](references/templates/intent.md)
+- 写交付摘要 → [delivery-summary.md](references/templates/delivery-summary.md)
+- 派工任务书 → [task-brief.md](references/templates/task-brief.md)
+- 决策与风险条目 → [decisions.md](references/templates/decisions.md)
+- 角色 agent 公共协议 → [agent-common-protocol.md](references/agent-common-protocol.md)
+
+复制模板，填占位符，不增删固定节。

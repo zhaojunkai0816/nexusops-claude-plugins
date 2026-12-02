@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "debug",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method",
   "author": {
     "name": "zhaojunkai"

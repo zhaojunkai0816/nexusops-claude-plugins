@@ -62,12 +62,12 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 
 ## 三、异常三分层：业务代码抛什么
 
-| 异常 | HTTP | 典型场景 | 日志级别 |
-| --- | --- | --- | --- |
-| BizException | 200 + 业务码 | 业务规则不通过（预期内失败）：状态机非法转移、前置条件不满足、幂等 / 限流拦截 | WARN |
-| ParameterException | 400 + 参数段码 | 非 JSR-303 覆盖的参数不合法（语义级参数错误） | WARN |
-| SystemException | 500 + 系统段码 | 基础设施故障：DB、文件存储、模板渲染失败（包装底层异常） | ERROR（带异常对象） |
-| 认证类异常（TokenExpiredException 族） | 401 + 认证段码 | 令牌过期 / 无效 / 吊销 | WARN |
+| 异常 | HTTP | 典型场景 |
+| --- | --- | --- |
+| BizException | 200 + 业务码 | 业务规则不通过（预期内失败）：状态机非法转移、前置条件不满足、幂等 / 限流拦截 |
+| ParameterException | 400 + 参数段码 | 非 JSR-303 覆盖的参数不合法（语义级参数错误） |
+| SystemException | 500 + 系统段码 | 基础设施故障：DB、文件存储、模板渲染失败（包装底层异常） |
+| 认证类异常（TokenExpiredException 族） | 401 + 认证段码 | 令牌过期 / 无效 / 吊销 |
 
 基类 `AbstractBaseException` 三个设计要点（自建时照办，模板见 reference）：
 
@@ -130,7 +130,7 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 | RuntimeException → Exception | 500 | `UNKNOWN_ERROR` | 兜底两级；通用文案，原始堆栈只写日志 |
 
 - 500 类响应绝不向客户端泄露堆栈 / SQL / 类名：统一通用文案，详情进日志（带 traceId，见 `java:java-logging`）。
-- 日志级别对齐 java-logging：业务 / 参数 / 认证 WARN，系统与兜底 ERROR，404 DEBUG。
+- 日志级别按 `java:java-logging` 的分级速查表。
 - 完整可抄模板见 [`global-exception-handler.md`](references/global-exception-handler.md)。
 
 ## 六、高频坑（异常部署错一层就没人接）

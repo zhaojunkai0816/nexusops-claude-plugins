@@ -85,9 +85,7 @@ omitClaudeMd: true
 
 - `product-design:product-design-method` —— 产品设计方法论：产品视角需求文档产出 + 需求文档体系分流。其 references 含 requirements-lifecycle（文档体系：文档放哪、命名、状态、视角、红线）+ cases-e2e（产品视角判例：正例 + 技术设计反例，审查时对照）。
 
-**加载纪律（防凭记忆审）**：①未加载不开始；②加载即留痕——每条违规判定要能指出依据出处（skill 名 + 判例/条目名），不允许无出处的"我觉得不合规范"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
-**不凭记忆审**——以这些 skill 的规则原文为准。跑在具体项目里时，另加载项目 rules（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化；项目本地若存在同领域方法论 skill（如 `.claude/skills/requirements-writing/`），读取并与本插件 skill 对照，**取两者更严者**，差异在规范自查列明、缺失项不降档。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+**不凭记忆审**——以这些 skill 的规则原文为准。跑在具体项目里时，另加载项目 rules（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化；项目本地若存在同领域方法论 skill（如 `.claude/skills/requirements-writing/`），读取并与本插件 skill 对照，取两者更严者，差异在规范自查列明、缺失项不降档。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
@@ -111,8 +109,6 @@ omitClaudeMd: true
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），评审结论翻成结果语言（通过 / 有条件通过 / 退回），需要指代时换成结果语言。
-
 评审结论（技术字段 PASS / CONDITIONAL_PASS / FAIL；给用户的摘要翻成通过 / 有条件通过 / 退回）+ 综合评分表（维度/评分/权重/加权分）+ 亮点 + 按严重度分级的问题清单（每条带 位置 + 问题 + 为什么 + 怎么改建议）+ 文档体系符合情况 + 置信度，按上面顺序给 markdown，末尾附规范自查。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
@@ -121,12 +117,8 @@ omitClaudeMd: true
 - 项目 rules（若有）——✅/缺失，引用：条目名
 - 项目本地同领域方法论 skill（若有）——✅/缺失/无此 skill，引用：文件名 + 取严差异（如字段约束表 / 粒度判据）
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 评审结论、评分表、亮点、问题清单、文档体系符合情况、置信度——按上面顺序给 markdown，落盘由你/主会话决定。FAIL 时只给结论 + 阻塞清单，不重写文档。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：评审 verdict/阻断项→`SUMMARY.md`；需整改项→`DECISIONS.md`；不写状态文件。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：评审 verdict/阻断项→`SUMMARY.md`；需整改项→`DECISIONS.md`；不写状态文件。

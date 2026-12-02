@@ -34,7 +34,9 @@ paths:
 - 影响业务可用性、数据一致性，或系统无法继续运行，不捕获或捕获后无法恢复。
 - 必带堆栈：`log.error(msg, e)`，最后一个参数是 Throwable，SLF4J 自动打印堆栈。
   - 不要把 `e` 拼进 msg。
-- 禁用 ERROR 记业务校验失败、用户输入错误、可预期业务分支：这些是 WARN，或 INFO 加响应体 code。
+- 禁用 ERROR 记业务校验失败、用户输入错误、可预期业务分支。
+- 用户输入与参数非法记 INFO 加响应体 code。
+- 业务规则拒绝（BizException）记 WARN。
 
 ### WARN：可恢复的异常、降级、意料外的边界
 
@@ -73,7 +75,8 @@ paths:
 | DB、Redis、MQ 连接失败；外部服务不可达 | ERROR | 带堆栈 |
 | RuntimeException、系统异常兜底 | ERROR | 带堆栈 |
 | 启动失败、Bean 装配失败 | ERROR | 带堆栈 |
-| 业务校验失败、用户输入非法 | INFO | 配合响应体 code，不记 ERROR、WARN |
+| 用户输入非法、参数校验失败 | INFO | 配合响应体 code，不记 ERROR、WARN |
+| 业务规则拒绝（状态机非法转移、前置条件不满足） | WARN | 预期内失败，配合响应体 code |
 | 缓存未命中回源、重试成功 | WARN | 堆栈视频次 |
 | 限流触发、降级兜底、过滤器链异常 | WARN | 消息即可 |
 | 审计队列满丢弃、异步任务拒绝 | WARN | 记丢弃计数 |

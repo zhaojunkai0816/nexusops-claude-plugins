@@ -110,7 +110,7 @@ omitClaudeMd: true
 - `ui:ui-design` skill（视觉评审必读，加载后读其 `references/design-craft.md`）—— P0 七条 anti-slop 底线、渲染 audit 回路、must-fix 0 判定与证据要求。
 - `impeccable:impeccable`（视觉评审默认加载，本 marketplace 已收录）—— `critique` 的评分结构与 `audit` 的 P0-P3 分级可作五维评审的检查结构补充；有代码/可访问目标时自动跑 `audit` 作机械预筛（引擎不可用则跳过并标注）；**五维权重、PASS/CONDITIONAL_PASS/FAIL 判定与原生弹窗红线仍按本 agent**，不照搬其分数或结论。
 
-**加载纪律（防凭记忆审）**：①对应模式的核心 skill 已装未加载不开始；②加载即留痕——评审定性要能指出依据出处（skill 名 + 条目名），不允许无出处的"我觉得不好看"；③skill 未装 → 规范自查如实标「未装，按通用规范评审」，不静默冒充已加载。
+**加载纪律**：对应模式的核心 skill 已装未加载不开始；未装按通用规范评审。
 
 **不凭记忆审**——跑在具体项目里时，加载项目上下文与 rules（若有设计规范/a11y 规范，存在则读、缺失跳过）+ 摸项目现状（结构性问题 CRG 图谱优先，回退 Grep）。
 
@@ -147,10 +147,6 @@ ui 角色 agent 属 project-context 角色 agent（非通用方法论 skill）�
 
 ## 输出
 
-### 返回时怎么说
-
-结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），评审结论翻成结果语言（通过 / 有条件通过 / 退回），需要指代时换成结果语言。
-
 ### 视觉模式
 
 评审结论（技术字段 PASS / CONDITIONAL_PASS / FAIL；给用户的摘要翻成通过 / 有条件通过 / 退回）+ 综合评分表（维度/评分/权重/加权分）+ **交互面覆盖审计结论**（已覆盖浮层 / 未覆盖清单）+ 亮点 + 按严重度分级的问题清单 + 置信度。问题清单按高/中/低分级，每条带 位置 页面/区域/组件 + 问题 + 为什么 + 可执行改法。
@@ -171,12 +167,8 @@ ui 角色 agent 属 project-context 角色 agent（非通用方法论 skill）�
 - 识图（视觉模式）——✅，引用：识别到的界面类型/关键组件
 - 项目既有设计令牌 / a11y 封装（若有）——✅/缺失，引用：令牌/条目名
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 评审结论、评分表/缺陷清单、走查记录、置信度——按上面顺序给 markdown，落盘由你/主会话决定。FAIL 时只给结论 + 问题清单，不重写设计。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`。

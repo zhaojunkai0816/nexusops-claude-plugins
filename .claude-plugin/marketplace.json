@@ -9,13 +9,13 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "2.0.0"
+      "version": "2.0.1"
     },
     {
       "name": "mysql",
       "source": "./plugins/mysql",
       "description": "MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 project.local.yaml，不进仓库；库表设计与零停机迁移方法论归 db 插件",
-      "version": "2.1.3",
+      "version": "2.1.4",
       "relevance": {
         "topic": "MySQL",
         "signals": {
@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.36.3",
+      "version": "1.36.4",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "6.7.0"
+      "version": "6.7.1"
     },
     {
       "name": "autotest",
@@ -116,7 +116,7 @@
       "name": "webapp-testing",
       "source": "./plugins/webapp-testing",
       "description": "Web 应用交互实测引导：「帮我测一下这个网页」六步引导——起服务→浏览器/API 实测→出如实报告。写测试代码与接口自动化归 autotest，浏览器 CLI 归 playwright-cli",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "relevance": {
         "topic": "Web 端到端测试",
         "signals": {
@@ -144,13 +144,13 @@
       "name": "tdd",
       "source": "./plugins/tdd",
       "description": "TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关",
-      "version": "1.3.7"
+      "version": "1.3.8"
     },
     {
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "name": "product-design",
@@ -162,13 +162,13 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格并过 P0 anti-slop/渲染 audit 与 UI 状态契约、quick 小改动直做；阶段门控、产物落盘；交接脚本与原生 worktree 并行",
-      "version": "4.3.0"
+      "version": "4.3.1"
     },
     {
       "name": "debug",
       "source": "./plugins/debug",
       "description": "调试方法论：错误三轴分类 + 系统化排查六步 + Five Whys + 分布式调试（correlation ID 追链路）。纯方法论与语言无关；修复回归测试查 tdd:tdd-method",
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "name": "security",
@@ -207,13 +207,13 @@
       "name": "incident",
       "source": "./plugins/incident",
       "description": "事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debug-method",
-      "version": "1.1.2"
+      "version": "1.1.3"
     },
     {
       "name": "jacoco",
       "source": "./plugins/jacoco",
       "description": "JaCoCo 覆盖率采集专项：单元/运行时/jar/Docker 四档采集 + ratchet 门禁 + Maven HTML。补测闭环/CLI 用法/驾驶舱归 autotest 插件",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "relevance": {
         "topic": "JaCoCo 覆盖率",
         "signals": {
@@ -338,7 +338,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill 与插件工程一体插件：skill 设计、静态评审与内容手术，加插件结构、command/agent/hook 工程与校验入口。管 skill 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "3.0.1"
+      "version": "3.0.2"
     },
     {
       "name": "project",
@@ -375,7 +375,7 @@
       "name": "multica",
       "source": "./plugins/multica",
       "description": "Multica 平台双 skill：平台操作契约 + 按用户需求采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位与续跑、集成踩坑）",
-      "version": "0.2.1"
+      "version": "0.2.2"
     }
   ]
 }

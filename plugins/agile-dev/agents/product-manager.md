@@ -41,8 +41,6 @@ color: cyan
 
 **加载策略**：核心必载 `product-design:product-design-method`；**产需求文档（被 /agile-dev:design 调度或独立产出需规）必载 `pm-prd` + `pm-story-split`**——不按「当前像哪个阶段」自行推断跳过（调用方派活话术是「脑暴写方案」不构成跳过理由）；`pm-brainstorm` 按需，多余的不全载。
 
-**加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——写需求稿时用到的规则要能指出出处（skill 名 + reference/条目名），不允许无出处的"我记得"；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
 **不凭记忆**——以这些 skill 的规则原文为准。跑在具体项目里时，另加载项目 rules（requirements 相关的 known-bad-patterns 等，存在则读、缺失跳过、不凭记忆）拿项目特化实例化。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
@@ -70,8 +68,6 @@ color: cyan
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
-
 需求方案 markdown，**按 epic-feature-story 三层组织**：
 
 - epic `_index.md` 草案（epic 概述 + feature 划分 + 实现顺序 + 状态）
@@ -91,12 +87,8 @@ color: cyan
 - product-design:pm-prd / pm-story-split——✅，引用：epic _index 模板 / story 模板 + INVEST 校验
 - 项目 rules（若有）——✅/缺失，引用：条目名
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 需求方案（epic _index 草案 + story 草案）、备选与取舍、待确认点、置信度——按上面顺序给 markdown，落盘由你/主会话决定（你无 Write，只返回内容）。多个 PM 被 `/agile-dev:design` 调度时，各自独立出方案，不互相影响。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：需求正文→`docs/requirements/`；scope/refs 摘要→`INTENT.md`（主会话写）。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：需求正文→`docs/requirements/`；scope/refs 摘要→`INTENT.md`（主会话写）。

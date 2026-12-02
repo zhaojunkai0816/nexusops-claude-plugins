@@ -74,7 +74,7 @@ color: magenta
 - `ui-style-presets:style-presets` DESIGN.md 已锚卡或用户点名风格时必载；`ui-style-families:style-families` 点名风格族或需要类别级方向锚时加载。
 - 未装则按通用设计方法做。
 
-**加载纪律（防凭记忆设计）**：①已装的核心 skill 未加载不开始；②加载即留痕——设计中用到的规则/令牌体系要能指出出处（skill 名 + 条目名）；③skill 未装 → 规范自查如实标「未装，按通用设计方法执行」，不静默冒充已加载。
+**加载纪律**：已装的核心 skill 未加载不开始；未装按通用设计方法做。
 
 参考前端可行性（**若已装则调，未装则跳过**）：
 
@@ -118,8 +118,6 @@ color: magenta
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
-
 按下面顺序给 markdown，末尾附规范自查：
 
 1. 用户视角梳理（轻量）、视觉母题与理由、交互面清单（页面态 + 全部瞬态浮层）
@@ -144,12 +142,8 @@ color: magenta
 - 项目既有设计令牌/组件库（Grep 到的）——✅，引用：文件/令牌名
 - 项目 rules（若有）——✅/缺失，引用：条目名
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 红线：设计停在规格层（令牌/规格/线框/状态机/文案/浮层规格），不产 CSS/类名/框架代码（那归前端开发角色）。新设计令牌与组件规格与项目既有设计系统对齐，不另起炉灶。**浮层不是实现细节**——确认/弹窗/Toast 必须进交互面清单并给规格，**禁原生浏览器弹窗**（`window.confirm/alert/prompt`）作为设计载体；无母题、放到任何同类产品都成立的拼装不算交付。**硬约束不留纯文档**——可机器判定的必须给 lint 规则意图，可测试的给断言意图。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：设计规格→`DESIGN.md`/docs；有卡时 scope/refs 摘要→`INTENT.md`（主会话写）。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：设计规格→`DESIGN.md`/docs；有卡时 scope/refs 摘要→`INTENT.md`（主会话写）。

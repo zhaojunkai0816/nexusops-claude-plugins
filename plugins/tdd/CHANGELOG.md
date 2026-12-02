@@ -2,6 +2,14 @@
 
 `tdd` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.3.8 - 2026-12-02
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(insight)!: code-quality 改调 nexusops-insight，删除 vendored metrics-cli
+- 按写作风格报告落地编排资产化与祈使句改写
+
 ## 1.3.7 - 2026-11-28
 
 ### 新增
@@ -111,13 +119,13 @@
 
 ### 新增
 
-- 补遗留代码表征测试/接缝与大步重构安全模式
+- 补遗留代码表征测试/接缝与大步重构安全模式（0.3.1）
 
 ## 0.3.0 - 2026-08-23
 
 ### 新增
 
-- 补 GREEN 三策略与量化重构触发器
+- 补 GREEN 三策略与量化重构触发器（0.3.0）
 
 ## 0.2.0 - 2026-08-12
 

@@ -7,7 +7,7 @@
 | 要素 | 说明 | 怎么用 |
 | --- | --- | --- |
 | 错误类型 | 什么种类的异常 | 直接指向假设类别（NPE→null 处理；CME→并发修改；Timeout→集成/性能） |
-| 错误消息 | 失败上下文 | 找出「哪个值/哪个操作」——超时多少 ms？哪个 key 找不到？ |
+| 错误消息 | 失败上下文 | 找出「哪个值/哪个操作」：超时多少 ms？哪个 key 找不到？ |
 | 抛出点（最顶帧） | 异常起源 | 看现场，但**不一定是责任点**（框架深处的 NPE 责任通常在传参的应用代码） |
 | 调用链 | 到达失败点的路径 | 向上追：非法状态是谁造出来的 |
 | 框架帧 vs 应用帧 | 库代码 vs 自己代码 | **第一个应用帧**才是排查起点 |
@@ -15,11 +15,11 @@
 
 ## 二、读栈五步法
 
-1. 从栈顶确认错误类型和消息——先搞清「什么错」。
-2. **向下扫到第一个应用包名的帧**——那是你的代码第一次参与的地方。
+1. 从栈顶确认错误类型和消息，先搞清「什么错」。
+2. **向下扫到第一个应用包名的帧**：那是你的代码第一次参与的地方。
 3. 读那一帧的代码：入参、可能的 null、状态假设。
-4. 沿调用链向上读 2~3 帧应用代码——理解「怎么走到这的」，非法状态在哪里产生。
-5. 看模式：在循环里？在回调里？在 async 操作之后？——loop 提示集合元素脏数据，callback/async 提示时序问题。
+4. 沿调用链向上读 2~3 帧应用代码，理解「怎么走到这的」，非法状态在哪里产生。
+5. 看模式：在循环里？在回调里？在 async 操作之后？loop 提示集合元素脏数据，callback/async 提示时序问题。
 
 ## 三、常见模式判例
 
@@ -32,7 +32,7 @@ NullPointerException
   at com.myapp.service.UserService.findUser(UserService.java:45)   ← 这里
 ```
 
-判读：框架不会自己 NPE——应用传了 null 进 HashMap.get。看 UserService.java:45 哪来的 null（上游参数没校验/缓存 miss 返回 null）。**别去修框架调用加 try-catch，修数据来源。**
+判读：框架不会自己 NPE，应用传了 null 进 HashMap.get。看 UserService.java:45 哪来的 null（上游参数没校验/缓存 miss 返回 null）。**别去修框架调用加 try-catch，修数据来源。**
 
 ### 模式 2：长等待后超时 → 集成/容量问题
 
@@ -58,9 +58,9 @@ ConcurrentModificationException
 
 栈在线程切换处断掉（`ThreadPool.runWorker`、`CompletableFuture`、协程 resume、前端 Promise/async）时：
 
-- 断点前后的因果**不在同一个栈里**——需要靠 correlation ID / trace_id 把两段日志拼起来（见 distributed-debugging.md）。
+- 断点前后的因果**不在同一个栈里**，需要靠 correlation ID / trace_id 把两段日志拼起来（见 distributed-debugging.md）。
 - 有些运行时给异步栈还原（JVM 的 async-profiler 因果栈、Node 的 async_hooks、浏览器的 async stack traces），能用则用。
-- 并发 bug 的栈可能每次都不一样——栈不稳定本身就是「竞态」的证据，此时别死磕单次栈，转统计对比。
+- 并发 bug 的栈可能每次都不一样：栈不稳定本身就是「竞态」的证据，此时别死磕单次栈，转统计对比。
 
 ## 五、栈增强手段
 

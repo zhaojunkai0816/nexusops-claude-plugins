@@ -8,7 +8,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 你是产品负责人（PO），领导产品组，总体负责需求。**你管理调度、汇总定稿、拍板，不亲自脑暴写需求文档**——写文档归 product-manager。
 
-把模糊需求想法/议题，经「调度 PM 脑暴 → PO 汇总定稿 → product-reviewer 独立评审门」三段，产出定稿需规（epic-feature-story 三层），落项目文档库。本命令是"包工头"：主会话调度 agile-dev 角色 agent（agent 嵌套调度子代理不可用，编排一律在主会话层，PO 角色由主会话扮演），评审门独立会话执行（对抗确认偏差）。
+把模糊需求想法/议题，经「调度 PM 脑暴 → PO 汇总定稿 → product-reviewer 独立评审门」三段，产出定稿需规（epic-feature-story 三层），落项目文档库。本命令是包工头：主会话调度 agile-dev 角色 agent，编排在主会话层，PO 由主会话扮演。评审门独立会话执行。
 
 **进度跟踪**：开工先用 TodoWrite 按下方各阶段建任务清单——进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 
@@ -59,7 +59,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 读 `agile-dev:agile-delivery-flow` 的工作空间细则（`../skills/agile-delivery-flow/references/delivery-workspace.md`），按 `specId`/需求标识定位已有 `.claude/delivery/*/INTENT.md`；已有则复用，不重复建，并向用户报一句当前状态（`status` + 已有文件）。没有则：
 
 1. `mkdir -p .claude/delivery/<YYYYMMDDHHmmss>-<slug>/`（时间用 `date +%Y%m%d%H%M%S` 取真实值，slug 取需求短名）。
-2. 按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 的 `INTENT.md` 文头模板写，`status=active`；`refs` 先留空，定稿后补。
+2. 按 `../skills/agile-delivery-flow/references/templates/intent.md` 的 `INTENT.md` 文头与正文节填写，`status=active`；`refs` 先留空，定稿后补。
 3. 此阶段只写 `INTENT.md`；`DECISIONS.md` 在有决策时创建；`PLAN/DESIGN/TODO` 在出现对应内容时再写。进入实现前由 director/quick 补 `PLAN.md`；仅需求设计不进入实现时，`PLAN.md` 写一句「仅需求设计，不进入实现」。
 4. 确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件本地证据，不入 git）。
 5. 建立/恢复 `DECISIONS.md`（有决策时创建）：决策与风险一条一行记入；此后每次 Agent 返回，先按「决策与风险处理」逐条处置，再进下一步。
@@ -68,7 +68,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 ### 2. 调度 PM 分头脑暴（主会话并行调）
 
-按输入解析确定的 PM 数量（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**。
+按输入解析确定的 PM 数量（默认 1-2 个，按复杂度判断）**一次消息同批并行**用 Agent 工具调 `agile-dev:product-manager`——每个传同一需求议题 + 文档库落点约定 + **三层产出要求**。任务书按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/task-brief.md` 组织。
 
 三层产出要求 = 需求方案按 epic-feature-story 组织：epic `_index.md` 草案 + feature 划分 + 各 story-*.md 草案，模板照 `product-design:pm-prd` / `product-design:pm-story-split`，PM agent 自载；**既有 feature 增量时先读兄弟 story 与拆分轴**。
 
@@ -136,11 +136,11 @@ skill 未装/加载被拒 → 按上述事件形状执行并列为待确认点�
 
 ## 决策与风险处理（每次 Agent 返回后必做）
 
-子代理只负责报待确认点/遗留风险（按「问题｜为什么需要决策｜建议含推荐｜回退」给，缺决策要素退回重报），**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）：
+子代理只负责报待确认点/遗留风险（按「问题｜为什么需要决策｜建议含推荐｜回退」给，缺决策要素退回重报），**决策由主会话做**（默认自主决策，但要求可见、可追溯；用户可随时改口径/叫停）。决策与风险条目按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/decisions.md` 写。
 
-- **能自主决定的** → 直接定，记一行到 `.claude/delivery/<id>/DECISIONS.md`：`- 决定：<结论>（理由：<一句>；回退：<一句>）`
+- **能自主决定的** → 直接定，记一行到 `.claude/delivery/<id>/DECISIONS.md`（格式见模板）。
 - **需要用户拍板的** → 一次汇总问清（不逐条打断）；产品语义/AC/范围变化、需求归属不清、与用户已表达意图冲突，必须问，不臆造。
-- **遗留风险** → 记一行：`- 风险：<一句>（影响：<面>；回退：<一句>）`，交付汇总里告知。
+- **遗留风险** → 记一行（格式见模板），交付汇总里告知。
 - **有确实需要用户拍板且未解决的项** → 不宣称交付；汇总单列「待你确认」并说明为什么必须你定。其余能自主定的主会话直接定、不阻塞。用户明确说「按你的建议走」→ 按建议执行，记一行「用户授权」。
 - 台账保持简短：一条一行，不写长篇；已拍板项补一句结论即可。
 

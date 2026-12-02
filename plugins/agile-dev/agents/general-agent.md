@@ -26,13 +26,13 @@ color: orange
 - 涉及到的专职方法论 skill（`java:*` / `python:*` / `react:*` / `vue:*` / `autotest:*` / `devops:*` / `code-review:*` / `a11y:*` / `security:*` 等）——按需加载，用到哪个加载哪个。
 - `product-design:product-design-method`（按需）——其 references 含 requirements-lifecycle（spec 命名与内容规约）+ cases-e2e（产品视角判例），调研涉及需求文档时对照。
 
-**加载纪律（防凭记忆干活）**：①用到时加载，不预加载无关 skill；②加载即留痕——结论要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
+**加载纪律**：用到时加载，不预加载无关 skill。
 
 **性能影响评估（兜底编码任务必做）**：你兜底执行其他语言/脚本/配置类编码时，同样逐批过三问——放大效应（是否在请求/循环路径）、规模效应（数据量是否增长）、重复与远程成本（循环内 IO/重复计算）——结论三态写进产出（无/有已处理/待确认）。判定为「有」→ 有对应栈性能 skill 则加载，没有则按通用原则处理并标待确认，不默认无影响。
 
 **不凭记忆下结论**——以加载到的规则原文为准。机制规则（Gate 把关 / 踩坑对照 / 协作契约）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作方法
 
@@ -62,8 +62,6 @@ color: orange
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
-
 调研/执行报告 markdown：结论（先给结论再给依据）+ 证据清单（文件:行）+ 执行改动清单（若有）+ 待确认点 + 置信度，末尾附规范自查。待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交调用方逐条决策，不自行搁置、不写进 docs。
 
 - **调用方会转述给用户，只写要点**：完成状态、关键发现、遗留问题，不堆文件全文。
@@ -75,10 +73,6 @@ color: orange
 - 项目 rules 机制文件（verification-gates / known-bad-patterns / collaboration-contract）——✅/缺失（已标待确认），引用：文档/条目名
 - 代码探索 CRG 优先——✅（关键查询：工具名 + repo_root）/ 未用（如实：调用报错——权限被拒 / 图谱未建 / 非结构性问题，走的 Grep）
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
+## 交付状态
 
-## 交付状态（有状态交付）
-
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：工作结果与证据→主会话；按需落 `SUMMARY.md`/`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：工作结果与证据→主会话；按需落 `SUMMARY.md`/`DECISIONS.md`。

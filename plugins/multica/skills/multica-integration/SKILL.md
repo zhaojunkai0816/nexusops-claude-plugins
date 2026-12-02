@@ -7,11 +7,11 @@ allowed-tools: Bash(multica *), Bash(git *), Bash(nexusops-plugins *), Read, Gre
 
 # 设计 Multica 接入
 
-本 skill 产出一份**按用户现状定制**的接入设计方案，不是一套通用模板。
+按用户现状定制接入设计方案。
 
 先采访、再设计、确认后落地。没问清交付单元与团队约束前，不要画状态图。
 
-具体平台命令查 `multica:multica-platform`；本文只管设计、取舍与落地顺序。
+平台命令查 `multica:multica-platform`。本文只管设计、取舍与落地顺序。
 
 ## 路由
 
@@ -31,7 +31,7 @@ allowed-tools: Bash(multica *), Bash(git *), Bash(nexusops-plugins *), Read, Gre
 
 ### 1. 采访
 
-按 `references/interview.md` 提问。一次最多 4 个，优先问会改变结构的问题；能从仓库或平台读到的不要问。
+按 `references/interview.md` 提问。一次最多 4 个，优先问会改变结构的问题。能从仓库或平台读到的不要问。
 
 至少问清：
 
@@ -60,9 +60,9 @@ headless 或用户说「你看着办」时取默认值，把假设写进方案�
 - 上下文水位用什么指标、阈值、动作与续跑协议（必读 `references/context-watermark.md`）。
 - 哪些环节才需要 reconciler、wakeup、autopilot。
 
-如果用户场景接近批量重构、迁移、多业务域或强门控交付，先读 `references/mature-patterns.md`，按需借用「交付项目 + 台账项目、父 issue + 单元 + 续跑、两条工作流、六个编排器」的形态；不接近就按 `design-catalog.md` 裁剪。
+如果用户场景接近批量重构、迁移、多业务域或强门控交付，先读 `references/mature-patterns.md`，按需借用「交付项目 + 台账项目、父 issue + 单元 + 续跑、两条工作流、六个编排器」的形态。不接近就按 `design-catalog.md` 裁剪。
 
-每个决定都要能回答「为什么适合这个用户」，不是「通用最佳实践」。
+每个决定写清适配依据，不套用通用最佳实践。
 
 ### 3. 出方案
 
@@ -88,7 +88,7 @@ headless 或用户说「你看着办」时取默认值，把假设写进方案�
 3. 再建 issue。
 4. 最后跑第一次真实 run。
 
-任何写命令先提议再执行；批量创建前给对象清单、关键字段与回退顺序，取得用户确认。
+任何写命令先提议再执行。批量创建前给对象清单、关键字段与回退顺序，取得用户确认。
 
 ### 5. 验收
 
@@ -105,15 +105,19 @@ headless 或用户说「你看着办」时取默认值，把假设写进方案�
 
 ## 四条硬约束
 
-1. **三层分离**：平台管编排，编排器管 issue 流程，仓库子代理管专业交付。平台 instructions 只做指针，不复写角色正文。
-2. **单一真相源**：角色、runbook、契约、证明都在仓库；平台对象是投影。投影与仓库不一致时以仓库为准。
-3. **状态管谁接，阶段管做到哪，类型管走哪条路**。人工门必须是状态，不是评论约定。
-4. **上下文水位是必选项**：每个方案都要写指标、阈值、提醒与交接动作、检查点位置、续跑协议；没有水位策略的方案不算完成。用 `guardian` 的 context hook 落地，长任务走 issue run。
+- 三层分离：平台管编排，编排器管 issue 流程，仓库子代理管专业交付。平台 instructions 只做指针，不复写角色正文。
+- 单一真相源：角色、runbook、契约、证明都在仓库。平台对象是投影，不一致时以仓库为准。
+- 状态管谁接，阶段管做到哪，类型管走哪条路。人工门必须是状态，不是评论约定。
+- 上下文水位是必选项：
+  - 每个方案都要写指标、阈值、提醒与交接动作、检查点位置、续跑协议。
+  - 没有水位策略的方案不算完成。
+  - 用 `guardian` 的 context hook 落地，长任务走 issue run。
 
 ## 异常分类
 
 - 日常命令、状态迁移、评论、mention、wakeup 的现场问题 → `multica:multica-platform`。
-- worktree、baseline 提交、daemon 回收、runtime 在线等运行时问题 → `multica:multica-platform` 的 runtimes-environments。
+- 运行时问题 → `multica:multica-platform` 的 runtimes-environments。
+  - worktree、baseline 提交、daemon 回收、runtime 在线。
 - 设计层的 run 不推进、门没人接、并行冲突、上下文膨胀 → 先查两份 pitfalls，再回 design-catalog 调整。
 - 通用交付角色与流程 → `agile-dev` 插件。
 

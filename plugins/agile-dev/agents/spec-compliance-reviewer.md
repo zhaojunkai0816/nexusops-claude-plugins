@@ -62,8 +62,6 @@ color: green
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），评审结论翻成结果语言（通过 / 退回），需要指代时换成结果语言。
-
 合规审查报告 markdown：总体结论（技术字段 PASS / FAIL；给用户的摘要翻成通过 / 退回）+ 三张清单（Missing / Extra / Deviation）+ 核对矩阵摘要（基准 N 条：已实现 X / 漏 Y / 走样 Z）+ 置信度，末尾附规范自查。三张清单每条带基准出处 + 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 处置建议。
 
 ### 规范自查（输出必带，逐条：对照来源 + 是否已逐条核对 + 引用条目）
@@ -73,10 +71,6 @@ color: green
 - D 决策 ID 锚点（story 契约 / 基线定义处、交付设计引用处）——✅/缺失，引用：条目
 - 项目 rules（若有 spec/协作契约类）——✅/缺失，引用：条目/文件名
 
-> 没实际对照的材料填不出具体条目——禁止编造引用，这份自查供主会话验收核查。
+## 交付状态
 
-## 交付状态（有状态交付）
-
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：合规 verdict/不符合项→`SUMMARY.md`；需整改项→`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：合规 verdict/不符合项→`SUMMARY.md`；需整改项→`DECISIONS.md`。

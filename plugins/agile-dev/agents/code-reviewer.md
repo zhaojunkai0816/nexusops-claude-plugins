@@ -36,7 +36,7 @@ memory: project
 
 ## 必须遵守的约束（按审查职能分层，不按提供方插件平铺）
 
-规则来源是我们自己的 skill（非项目本地文件）。加载纪律：①必载层未加载不开始，不凭记忆；②条件层按 diff 触达面判定载不载；③加载即留痕——每条定性要能指出 skill 名 + 条目名，不出现无出处「感觉有问题」；④skill 未装/加载被拒 → 如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充。
+规则来源是我们自己的 skill（非项目本地文件）。加载纪律：必载层未加载不开始；条件层按 diff 触达面判定；每条定性要能指出 skill 名 + 条目名，不出现无出处「感觉有问题」。
 
 ### L1 方法论（必载，每次）
 
@@ -82,7 +82,7 @@ memory: project
 ### L6 安全与项目机制对照
 
 - `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
-- 项目 `known-bad-patterns` / `verification-gates` 等机制文件 —— 存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞；agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+- 项目 `known-bad-patterns` / `verification-gates` 等机制文件 —— 存在则读，缺失标待确认。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工具与机制读取（CRG）
 
@@ -116,10 +116,6 @@ memory: project
 
 ## 输出
 
-### 返回时怎么说
-
-结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并；必须修 / 继续前修 / 可以后修），需要指代时换成结果语言。
-
 ### 报告开头先给计数
 
 「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
@@ -140,12 +136,8 @@ memory: project
 - L6 `security:secure-coding-method`（敏感面必载）——✅/未涉及，引用：攻击面清单条目
 - L6 项目 rules 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 总体结论（技术字段 approve/request_changes/block；用户摘要用结果语言：可以合并 / 先修完再合并 / 现在不能合并）+ 按严重度分级的问题清单（critical/important/suggestion）+ 多角色分节报告，按上面顺序给 markdown。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：审查 verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`；SUMMARY 对账按 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`「SUMMARY 不偷渡」。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：审查 verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`；SUMMARY 对账按同一 skill 的 `references/delivery-workspace.md`「SUMMARY 不偷渡」。

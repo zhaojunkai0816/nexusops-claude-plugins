@@ -2,6 +2,12 @@
 
 `refactor` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.1.1 - 2026-12-02
+
+### 变更
+
+- 按写作风格报告落地编排资产化与祈使句改写
+
 ## 1.1.0 - 2026-12-02
 
 ### 变更

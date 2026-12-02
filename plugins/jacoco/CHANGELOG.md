@@ -4,6 +4,18 @@
 
 本插件由 autotest-loop 演进而来，早期版本段包含其时期记录。
 
+## 1.4.2 - 2026-12-02
+
+### 文档
+
+- 清理过时文档与失效引用
+
+### 变更
+
+- 全仓 md 语法层修复，self-lint 接入 md-format 门禁第四步（第三方快照隔离）
+- refactor(mod)!: 收敛 mod 形态——删面板类，ainmm 只留水位与观测采集
+- 按写作风格报告落地编排资产化与祈使句改写
+
 ## 1.4.1 - 2026-11-28
 
 ### 新增
@@ -70,7 +82,7 @@
 
 ### 变更
 
-- autotest-loop 插件并入 jacoco 为 skill jacoco-autotest-loop
+- autotest-loop 插件并入 jacoco 为 skill jacoco-autotest-loop（0.7.0）
 
 ## 0.6.3 - 2026-08-29
 

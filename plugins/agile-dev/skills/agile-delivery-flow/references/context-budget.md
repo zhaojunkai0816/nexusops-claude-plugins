@@ -43,7 +43,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
 ## 五、折叠与交接
 
 - 阶段结束把结论写进交付卡或 `TASKS.md`，会话里只留「下一步 + 文件路径」。下一阶段不靠回读历史恢复状态。
-- 上下文到 guardian 水位：按 [handoff-template](../../../../guardian/references/handoff-template.md) 写交接。
+- 上下文到 guardian 水位：运行 `/guardian:handoff` 写交接。
   - `What is ruled out` / `Next move` / `Do not` 必填，`User ask (verbatim)` 保留用户原话与关键约束。
 - 交接引用证据用 `file:line` / 日志路径 / commit，不复述全文。
 

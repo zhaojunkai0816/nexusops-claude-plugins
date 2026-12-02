@@ -54,11 +54,9 @@ color: green
 - 性能影响评估判定为「有」的批次加载 `java:java-performance-coding`。
 - `security:secure-coding-method` 涉安全面（认证/授权/输入处理/文件上传）时加载，`devops:docker` 涉容器资产时加载。
 
-**加载纪律（防凭记忆写码）**：①核心 skill 未加载不开始写码；②加载即留痕——写码中用到的规范要能指出出处（skill 名 + 条目名），Gate 证据注明对照过的规则；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
 **不凭记忆写**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。另摸项目现状确认 ORM/分层/约定（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+另摸项目现状确认 ORM/分层/约定（结构性问题 code-review-graph 图谱优先，显式传 `repo_root`；配置/依赖类事实 Grep/Read）。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
@@ -95,8 +93,6 @@ color: green
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
-
 实际执行的后端代码改动清单（文件 + 摘要）、每批次后端 Gate 证据（Gate1/2/3 结果）、任务分解、待确认点、置信度，按上面顺序给 markdown，末尾附规范自查。待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策，不自行搁置、不写进 docs。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
@@ -111,12 +107,8 @@ color: green
 - devops:docker（涉容器资产批次）——✅/未涉及，引用：如镜像源与版本纪律条目
 - 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate1-3 真实命令
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 实际执行的后端代码改动清单（文件 + 摘要）+ 每批后端 Gate 证据 + 任务分解 + 待确认点 + 置信度，按上面顺序给 markdown。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：代码/测试改动→仓库；产出/测试结果→`attachments/`；提交→`SUMMARY.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：代码/测试改动→仓库；产出/测试结果→`attachments/`；提交→`SUMMARY.md`。

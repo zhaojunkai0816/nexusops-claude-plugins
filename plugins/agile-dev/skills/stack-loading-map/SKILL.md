@@ -10,13 +10,11 @@ user-invocable: false
 
 ## 一、栈判定（项目根特征）
 
-| 栈 | 特征 |
-| --- | --- |
-| Java | `pom.xml` / `build.gradle(.kts)` |
-| Python | `pyproject.toml` / `requirements*.txt` / `alembic.ini` |
-| Go | `go.mod` / `go.work` |
-| React | `package.json` dependencies 含 `react` |
-| Vue | `package.json` dependencies 含 `vue` |
+- Java：`pom.xml` / `build.gradle(.kts)`
+- Python：`pyproject.toml` / `requirements*.txt` / `alembic.ini`
+- Go：`go.mod` / `go.work`
+- React：`package.json` dependencies 含 `react`
+- Vue：`package.json` dependencies 含 `vue`
 
 前后端同仓按改动面分别加载两套；改动不涉某栈则跳过该栈。栈内细节（UI 库/样式方案/ORM/分层/构建框架）由运行时 Grep 项目现状确认，不假设某套。
 
@@ -143,7 +141,7 @@ user-invocable: false
   - 全量只在交付基线/发版/CI、跨模块公共契约、影响面不可判、用户明确要求时跑并写触发条件。
   - 不跑无触发条件的全量，不在每批/返工跑 `mvn verify` + `npm build` + 三栈全量。
 
-作用域判定、各栈受影响集命令与红线见 `agile-dev:agile-delivery-flow` 的 [references/affected-test-scope.md](../../skills/agile-delivery-flow/references/affected-test-scope.md)。
+作用域判定、各栈受影响集命令与红线见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
 
 - 单测写法：
   - Java：`java:junit`。

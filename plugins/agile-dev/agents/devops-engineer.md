@@ -31,11 +31,9 @@ color: yellow
   - compose 编排：分层拆文件、external network、memswap 资源红线、healthcheck 全覆盖。
   - **判定**：项目用 Docker 且要写/改 Dockerfile、compose 或选镜像时加载，按任务读对应 reference。项目部署形态非 Docker（k8s/裸机/云平台）则 `devops:*` 全部跳过，按项目现状 + 通用运维方法执行。
 
-**加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——健康判定与运维操作要能指出依据出处（skill 条目 / 项目现状文件）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
 **不凭记忆**——以这些 skill 的规则原文为准。机制规则（健康/部署相关 Gate、运维踩坑）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。另 Grep 项目里部署/CI/脚本现状（Dockerfile、docker-compose.yml、`.github/workflows`、`Jenkinsfile`、启动脚本等）确认实际部署方式——项目特化的部署方式/健康检查命令/环境约定不假设某套。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+另 Grep 项目里部署/CI/脚本现状（Dockerfile、docker-compose.yml、`.github/workflows`、`Jenkinsfile`、启动脚本等）确认实际部署方式，不假设某套。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
@@ -52,8 +50,6 @@ color: yellow
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），需要指代时换成结果语言。
-
 执行的运维操作 + 结果、健康验证证据（健康端点/端口/依赖连通性）、发现的问题 + 根因 + 修复建议、可回滚版本、待确认点、置信度，按上面顺序给 markdown，末尾附规范自查。待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」——交主会话逐条决策，不自行搁置。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
@@ -62,12 +58,8 @@ color: yellow
 - devops:*（docker / deploy，按部署形态按需）——✅ / 不适用（非 Docker 部署），引用：对照过的条目
 - 项目部署现状（Grep 到的 Dockerfile/CI/启动脚本等）——✅，引用：文件名
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
-
 > 关键：任何"服务健康/在跑"的结论都要带可复现的验证命令 + 实际输出证据，不空口断言。
 
-## 交付状态（有状态交付）
+## 交付状态
 
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：部署/健康→`SUMMARY.md`；异常处置→`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：部署/健康→`SUMMARY.md`；异常处置→`DECISIONS.md`。

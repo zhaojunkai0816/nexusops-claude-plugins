@@ -2,6 +2,13 @@
 
 `mysql` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 2.1.4 - 2026-12-02
+
+### 变更
+
+- 全仓 md 语法层修复，self-lint 接入 md-format 门禁第四步（第三方快照隔离）
+- 按写作风格报告落地编排资产化与祈使句改写
+
 ## 2.1.3 - 2026-11-28
 
 ### 新增
@@ -65,4 +72,4 @@
 
 ### 新增
 
-- MySQL MCP 接入插件，插件级 .mcp.json 注册 mysql_mcp_server
+- MySQL MCP 接入插件，插件级 .mcp.json 注册 mysql_mcp_server（0.1.0）

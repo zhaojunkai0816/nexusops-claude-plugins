@@ -1,19 +1,19 @@
 ---
 name: multica-platform
-description: "本 skill 用于在 Multica 平台执行操作：查询与创建 issue、评论与附件、子事项与阶段、状态迁移与 workflow、属性与标签、PR 关联、agent 与 squad、autopilot 与 wakeup、project 与 runtime、本地环境、workspace 技能导入。当用户要在 Multica 建/查/改 issue、给 issue 评论、把任务派给 agent、调整 workflow、排查 run 为什么没跑或没触发、导入技能，或当前会话运行在 Multica run 内需要平台命令契约时使用。"
+description: "本 skill 用于在 Multica 平台执行操作：查询与创建 issue、评论与附件、子事项与阶段、状态迁移与 workflow、属性与标签、PR 关联、agent 与 squad、autopilot 与 wakeup、project 与 runtime、本地环境、workspace 技能导入。当用户要在 Multica 建/查/改 issue、给 issue 评论、把任务派给 agent、调整 workflow、排查 run 没跑或没触发、导入技能，或当前会话运行在 Multica run 内需要平台命令契约时使用。"
 user-invocable: false
 allowed-tools: Bash(multica *), Bash(git *)
 ---
 
 # 操作 Multica
 
-本 skill 管平台契约：命令做什么、服务端校验什么、哪些写操作不可撤销。
+平台契约：命令做什么、服务端校验什么、哪些写操作不可撤销。
 
 每轮 run 的工作流（当前在哪个 issue、何时评论、写到哪个状态）由 Multica 运行时 brief 负责。两者冲突时，以 brief 里的 `[Project workflow]` 块为准。
 
 ## 路由
 
-按任务域打开一份 reference，通常只开一份；跨域再加。
+按任务域打开一份 reference，通常只开一份。跨域再加。
 
 | 打开 | 当任务涉及 |
 | --- | --- |
@@ -31,14 +31,20 @@ allowed-tools: Bash(multica *), Bash(git *)
 
 ## 核心不变量
 
-- **先读后写。** 先跑对应域的 `list` / `get`，确认现状再变更；命令形状不清楚先 `multica <command> --help`，不要猜 flag。
-- **名字不是 id。** mention、assign、所有 `--*-id` 都收真实 UUID，来自对应 `list --output json`。显示名填进 id 位置不会报错，只会静默失败或写错对象。
-- **stdout 与 stderr 分开。** `--output json` 写 stdout，警告与确认写 stderr。解析输出时不要 `2>&1`，否则成功的写会被误判为失败，诱发重复重试。
-- **写操作是真的。** 创建、更新、删除、改派、评论、mention、触发、改状态都会改持久状态或启动真实 run。不要为了看效果执行写命令；用户没有明确要求时，先提议再执行。
-- **状态键不是状态类别。** 自定义状态只有生命周期语义，不继承 `backlog` 停车、`in_review` 完成、`blocked` 失败等内置行为。需要内置行为时直接用内置 key。
-- **评论读取要有界。** 先扫根评论（`--roots-only --summary --compact`），再按需展开（`--thread <id> --tail 30`）。不要整段拉取忙 issue 的全部评论。
-- **凭据只进安全通道。** 不打印 token；`custom_env` 与 MCP 密钥用 `--*-stdin` 或 0600 文件。平台 instructions 里的 CLI 调用统一写 `"$MULTICA_CLI_PATH"`。
-- **一个 issue 一个 PR 是默认。** 只有能独立合并、独立验证、文件集不冲突时才拆子事项；不要按前后端分层拆。
+- 先读后写。先跑对应域的 `list` / `get`，确认现状再变更。命令形状不清楚先 `multica <command> --help`，不要猜 flag。
+- 名字不是 id。mention、assign、所有 `--*-id` 都收真实 UUID，来自对应 `list --output json`。
+  - 显示名填进 id 位置不会报错，只会静默失败或写错对象。
+- stdout 与 stderr 分开。`--output json` 写 stdout，警告与确认写 stderr。
+  - 解析输出时不要 `2>&1`。否则成功的写会被误判为失败，诱发重复重试。
+- 写操作是真的。创建、更新、删除、改派、评论、mention、触发、改状态都会改持久状态或启动真实 run。
+  - 不要为了看效果执行写命令。用户没有明确要求时，先提议再执行。
+- 状态键不是状态类别。自定义状态只有生命周期语义，不继承 `backlog` 停车、`in_review` 完成、`blocked` 失败等内置行为。
+  - 需要内置行为时直接用内置 key。
+- 评论读取要有界。先扫根评论（`--roots-only --summary --compact`），再按需展开（`--thread <id> --tail 30`）。
+  - 不要整段拉取忙 issue 的全部评论。
+- 凭据只进安全通道。不打印 token。`custom_env` 与 MCP 密钥用 `--*-stdin` 或 0600 文件。
+  - 平台 instructions 里的 CLI 调用统一写 `"$MULTICA_CLI_PATH"`。
+- 一个 issue 一个 PR 是默认。只有能独立合并、独立验证、文件集不冲突时才拆子事项。不要按前后端分层拆。
 
 ## 命令地图
 
@@ -84,9 +90,9 @@ multica skill import|refresh|update|delete
 
 ## 输出纪律
 
-- 给用户的结论先写发生了什么，再写下一步；命令与字段放后面。
-- 评论只写结论、证据指针与下一步，建议 ≤20 行 / 1500 字；长内容落仓库文档或附件。
-- 报告、日志与证据的落点遵循项目约定；不要把原始日志、数据库导出、凭据塞进评论或附件。
+- 给用户的结论先写发生了什么，再写下一步。命令与字段放后面。
+- 评论只写结论、证据指针与下一步，建议 ≤20 行 / 1500 字。长内容落仓库文档或附件。
+- 报告、日志与证据的落点遵循项目约定。不要把原始日志、数据库导出、凭据塞进评论或附件。
 
 ## 异常分类
 

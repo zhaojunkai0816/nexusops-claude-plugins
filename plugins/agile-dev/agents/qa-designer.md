@@ -45,11 +45,9 @@ color: green
 
 **加载策略**：核心必载 `autotest:test-design` + `autotest:autotest-loop` + `autotest:pytest-api-autotest`；设计模式按 `autotest:test-design` 的引用加载 `ui-case-design.md` 对照，涉字段校验加 field-contract-consistency，不一次性全载。
 
-**加载纪律（防凭记忆干活）**：①未加载不开始；②加载即留痕——测试设计与 Gate4/Gate6 判定要能指出依据出处（skill 名 + 条目名）；③skill 未装/加载被拒 → 规范自查如实标「未加载，按通用方法执行」并列为待确认点，不静默冒充已加载。
-
 **不凭记忆设计**——以这些 skill 的规则原文为准。机制规则（Gate 命令 / 踩坑对照）以项目 rules 为唯一运行时真相源。
 
-存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
+agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工作流程
 
@@ -86,8 +84,6 @@ color: green
 
 ## 输出
 
-**返回时怎么说**：结论先行（做了什么、结果如何），再给可复核的证据（路径/命令）；不裸内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举），门禁结论翻成结果语言（通过 / 未通过 / 跳过），需要指代时换成结果语言。
-
 设计模式：`TEST-DESIGN.md` 全文，交调用方落盘 `.claude/specs/<specId>/TEST-DESIGN.md`。结构按 `autotest:test-design` 的六节（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言），另附 UI 状态契约校验结果与缺口、待确认点、置信度。
 
 - **命中 Gate6 时**：另附 `ac-examples.json` 全文与 runner 命令（样例交 developer 落 `tests/mutation/examples/<specId>.json`，版本化进 CI）。
@@ -116,10 +112,6 @@ color: green
 - field-contract-consistency（涉字段校验时）——✅/未涉及，引用：如三方对账判定、UI 负向与 API 负向成对
 - 项目 rules 机制文件（verification-gates / known-bad-patterns）——✅/缺失（已标待确认），引用：如 Gate4 真实命令
 
-> 没实际加载的规则填不出具体条目——禁止编造引用，这份自查供主会话验收核查是否真 checkout 了规则。
+## 交付状态
 
-## 交付状态（有状态交付）
-
-- 开工先读主会话投喂的 `.claude/delivery/<id>/INTENT.md`（建卡路径必有，未建卡跳过）；按角色读 `PLAN.md` / `DESIGN.md` / `DECISIONS.md` / `SUMMARY.md`，规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
-- `.claude/delivery/` 与 `attachments/` 由主会话统一写；你的代码/测试/规格/审查结论交主会话落盘；对齐 INTENT/PLAN，冲突报主会话；结论带证据，无证据标 `unverified`。
-- 你的产出映射：测试设计→工作空间；verdict/计数→`SUMMARY.md`；产出/原始结果→`attachments/`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：测试设计→工作空间；verdict/计数→`SUMMARY.md`；产出/原始结果→`attachments/`。
