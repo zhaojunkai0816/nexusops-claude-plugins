@@ -2,13 +2,13 @@
 #
 # 复制为 project.yaml 填团队共享配置（入库）；机器私有值另建 project.local.yaml
 # （同结构，gitignore，读取时深合并覆盖 project.yaml）。
-# 顶层键固定 nexusops，按消费方分节：rules / exemptions / knowledge / env（旧 ainmm 分节兼容）。
-# 解析统一由 nexusops-rules CLI 负责（bash hook 不解析 YAML）。规范见 .claude/rules/plugin-config.md。
+# 顶层键固定 nexusops，按消费方分节：preset / rules / exemptions / knowledge / refactor / env（旧 ainmm 分节兼容）。
+# 解析统一由 nexusops-plugins CLI 负责（bash hook 不解析 YAML）。规范见 .claude/rules/plugin-config.md。
 
 nexusops:
-  # ① nexusops-rules CLI 运行配置
+  # ① 规则预设 + nexusops-plugins CLI 运行配置
+  preset: nexusops                # 规则预设：预设目录或包名；false / 省略 = 不加载技术栈规则
   rules:
-    preset: nexusops              # 规则预设：base（普适红线，未配置时默认）/ nexusops（团队约定全量）
     overrides: {}                 # 逐条调档：规则 ID → off / warn / error，如 {java-collection-list-suffix: warn}
     provenance:
       enabled: false              # 提交溯源（ADR-20261121）：true 开启 commit-msg 注入 Provenance-Session + post-commit 本地台账
@@ -24,7 +24,7 @@ nexusops:
     scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
-  # ② 规则豁免：nexusops-rules docs check 与 scripts/repo-lint.py 共读同一份
+  # ② 规则豁免：knowledge-docs.py check 与 scripts/repo-lint.py 共读同一份
   exemptions:
     # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check / repo-lint 各自消费本域规则）。
     # 例：
@@ -61,10 +61,10 @@ nexusops:
   # ④ refactor 插件项目级配置（scope / commands / baseline 策略；机器私有值本节放 project.local.yaml）
   refactor: {}
 
-  # ⑤ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-rules env)"` 读取）
+  # ⑤ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
-    # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-rules
+    # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-plugins
     # guardian 上下文水位（键语义见 guardian README；窗口按显式配置 → 项目映射/内置表 → [1m]/别名推断 → 1M）
     # GUARDIAN_CONTEXT_MODE: warn
     # GUARDIAN_CONTEXT_WINDOW: 200000

@@ -24,11 +24,11 @@
 
 - **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本 + `CHANGELOG.md` 同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交/生成 CHANGELOG 并 amend）；收录插件不手工发版；`CHANGELOG.md` 不手写。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：
-  - pre-commit 跑 `nexusops-rules commit`（commit / signature / security-credential 规则组）。
+  - pre-commit 跑 `nexusops-plugins commit`（commit / signature / security-credential 规则组）。
   - `commit-scope-guard.py` 跨会话提交污染拦截：暂存文件最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行，显式连带 `NEXUSOPS_ALLOW_CROSS_SESSION=1`（裁定见 [`adr-20261128-commit-scope-guard.md`](../../docs/decisions/adr-20261128-commit-scope-guard.md)）。
   - `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）。
   - CLI 缺失直接拦提交并给装机指引，不放行。
-- commit-msg 跑署名校验 + 注入 `Provenance-Session` 溯源键；post-commit 追加溯源台账 `.claude/logs/provenance/commits.jsonl`（溯源失败静默，政策见 ADR-20261121）；提交前 `nexusops-rules commit` 扫凭据残留为手动兜底（hooks 已自动跑）。
+- commit-msg 跑署名校验 + 注入 `Provenance-Session` 溯源键；post-commit 追加溯源台账 `.claude/logs/provenance/commits.jsonl`（溯源失败静默，政策见 ADR-20261121）；提交前 `nexusops-plugins commit` 扫凭据残留为手动兜底（hooks 已自动跑）。
 - 自研脚本纪律：语言选型与跨平台硬约束见 [`script-conventions.md`](script-conventions.md)；`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param`/`@returns`；hook 日志写入走 CLI（`nexusops-host` 内置），插件侧禁带 hook-log 库副本（`repo-hook-log-guardian-only` 机检）；`nexusops-host.sh` 通用 launcher 复制件与 java canonical 逐字一致（repo-host-launcher-sync 机检）。
 
 ## 四、红线（清单 / 生效 / 提交）
@@ -43,7 +43,7 @@
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py` + `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook 日志走 CLI（插件侧无 hook-log 副本）、`nexusops-host.sh` 复制件与 java canonical 逐字同步后提交。
 - [ ] 新写/大改的 skill 过 `plugins/plugin-dev/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。
-- [ ] 动过 `docs/` 知识文档：跑 `nexusops-rules docs index --check` 与 `nexusops-rules docs check`（ERROR 零命中）。
+- [ ] 动过 `docs/` 知识文档：跑 `python3 plugins/ainmm/scripts/knowledge-docs.py index --check` 与 `python3 plugins/ainmm/scripts/knowledge-docs.py check`（ERROR 零命中）。
   - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
 - [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。

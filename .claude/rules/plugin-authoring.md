@@ -33,8 +33,8 @@ paths:
   - ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`；`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
   - Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/hook-reliability-and-gates.md`。
 - **lint 规则约定**：
-  - 规则实现与文档收编独立仓 **nexusops-rules-cli**（Node/TS，`nexusops-rules` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。
-  - 新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-rules list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。
+  - 规则实现与文档收编独立仓 **nexusops-plugins-cli**（Node/TS，`nexusops-plugins` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。
+  - 新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-plugins list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。
   - **不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `code-quality:quality-metrics`（L3 周期跑）。
 - 失败静默见第三节。
 
