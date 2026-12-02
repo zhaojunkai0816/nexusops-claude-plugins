@@ -44,7 +44,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
 | mod | 观测采集·进程内补采层 | skill 展开 / agent 启动 / token / 任务台账，经 `nexusops-observability capture --append` 落全局台账。 |
-| mod | 会话水位监控 | 上下文水位常亮状态行 + 85% 将满预警（默认按 1M 窗口算）。 |
+| mod | 会话水位监控 | 上下文水位常亮状态行（占用/窗口 tokens + 百分比）+ 85% 将满预警（固定按 1M 窗口算）。 |
 
 > 观测采集与会话水位监控默认常开、失败静默，不阻塞会话。
 
@@ -61,7 +61,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 - 任务登记：`/agile-dev:director`（技术链）起跑/收尾各登记一次（taskId=specId）；没走交付链、直接派 agent 的会话自动落 `auto-<会话id>` 兜底任务
 - turn 归账：每轮 token 记到活跃任务名下（无活跃任务归「未关联」，不猜）
-- 会话水位监控：上下文水位状态行常亮 + 85% 将满预警（默认按 1M 窗口算）。
+- 会话水位监控：上下文水位状态行常亮（占用/窗口 tokens + 百分比）+ 85% 将满预警（固定按 1M 窗口算）。
 
 **看花了多少 / 任务视图**（全局台账 `~/.nexusops/observation/`：聚合台账 `events.log` + 全记录明细库 `detail-<YYYYMM>.jsonl`，纯文本、不进 git；`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖）：
 
@@ -199,7 +199,7 @@ D5 自进化 4/20   ✓ ML2 阈值≥4 / ✗ ML3 需≥8（差 4）
 ## 版本基线
 
 - 观测 mod 补采层（`hooks/register.ts`，v1.6.0 起）：Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）；skill 来源字段（src=/plugin=）需 v2.1.299+，旧版记 `-`。旧版本忽略 `modules` 键静默降级——快照采集与其余组件不受影响，报告自动回退快照口径。
-- 会话水位监控 mod（`hooks/lifeguard.ts`）：Claude Code v2.1.287+（与观测 mod 同 `modules` 加载机制）；上下文水位状态行 + 85% 将满预警需有 UI 的会话，headless 静默无呈现；默认按 1M 窗口算。
+- 会话水位监控 mod（`hooks/lifeguard.ts`）：Claude Code v2.1.287+（与观测 mod 同 `modules` 加载机制）；上下文水位状态行 + 85% 将满预警需有 UI 的会话，headless 静默无呈现；固定按 1M 窗口算。
 - 其余组件（入口 command / skill / settings hook）：无版本基线要求；采集与报告依赖 python 标准库（无第三方包），解释器按 python3 → python → py 解析链定位（Windows 三者任一即可，事件 hook 需 Git for Windows 供 Git Bash）。`onFailure` 兜底字段需 Claude Code v2.1.295+（旧版忽略该字段；旧版 + 无 Git Bash 的 Windows 上 PreToolUse hook 失败仍可能阻断工具调用）。
 
 ## 来源与致谢

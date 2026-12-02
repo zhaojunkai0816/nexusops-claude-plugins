@@ -5,9 +5,9 @@ import { register as registerObservation } from './register'
 // —— 会话水位监控（context-lifeguard；hooks.json 单模块装载的宿主入口）——
 //
 // 只做两件事，全部 observe（next(e) 直通 + .catch fail-open + 全程 try/catch，零阻塞零 stderr）：
-//   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 42% · 12.4k/轮`、
-//      警示 `⚠ 上下文 74% · …`、临终 `上下文 87% · 预计还剩约 5 轮`（估算样本不足
-//      改「上下文将满」）。健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
+//   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%） · 12.4k/轮`、
+//      警示 `⚠ 上下文 740k/1M（74%） · …`、临终 `上下文 870k/1M（87%） · 预计还剩约 5 轮`
+//      （估算样本不足改「上下文将满」）。健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
 //   2. 85% 将满预警：跨越一次 toast，剩余轮数 = 压缩线余量 ÷ 近 5 轮平均增量向下取整；
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
 //
@@ -24,7 +24,7 @@ export const WARN_PERCENT = 70
 /** 临终档阈值 */
 export const CRITICAL_PERCENT = 85
 
-/** 默认上下文窗口（tokens）：引擎未给 window 时按 1M 算（团队默认 1M 上下文模型） */
+/** 上下文窗口（tokens）固定按 1M 算：不读运行时上报的 window，也不看模型名后缀 */
 export const DEFAULT_WINDOW_TOKENS = 1_000_000
 
 /** 预警周期回落迟滞（百分点）：从峰值回落超此值才允许再警 */
@@ -44,12 +44,12 @@ function numOf(v: unknown): number | undefined {
   return typeof v === 'number' && Number.isFinite(v) ? v : undefined
 }
 
-/** tokens 缩写：10000 → 10k、1234 → 1.2k、2_000_000 → 2.0M */
+/** tokens 缩写：10000 → 10k、1234 → 1.2k、2_000_000 → 2M */
 export function fmtTokens(v: unknown): string {
   const n = Number(v)
   if (!Number.isFinite(n)) return '0'
   const abs = Math.abs(n)
-  if (abs >= 1e6) return `${(n / 1e6).toFixed(1)}M`
+  if (abs >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M`
   if (abs >= 1e3) {
     const k = n / 1e3
     return `${k >= 100 ? String(Math.round(k)) : k.toFixed(1).replace(/\.0$/, '')}k`
@@ -120,24 +120,31 @@ export function fullWarningText(percent: number, turnsLeft: number | undefined):
 }
 
 /**
- * 状态行文案：安全 `上下文 42% · 12.4k/轮`、警示加 ⚠（status 样式属性 d.ts 未提供，
- * 文案标记兜底）、临终 `上下文 87% · 预计还剩约 5 轮`（无估算改「上下文将满」）。
+ * 状态行文案：安全 `上下文 420k/1M（42%） · 12.4k/轮`、警示加 ⚠（status 样式属性 d.ts 未提供，
+ * 文案标记兜底）、临终 `上下文 870k/1M（87%） · 预计还剩约 5 轮`（无估算改「上下文将满」）。
+ * token 读数缺失时退回纯百分比 `上下文 42%`。
  */
 export function meterLineOf(input: {
   percent: number
+  tokens?: number | undefined
+  window?: number | undefined
   avg: number | undefined
   turnsLeft: number | undefined
 }): string {
   const pct = Math.round(input.percent)
   const tier = tierOf(pct)
+  const sizePart =
+    input.tokens !== undefined && input.window !== undefined && input.window > 0
+      ? `${fmtTokens(input.tokens)}/${fmtTokens(input.window)}（${pct}%）`
+      : `${pct}%`
   const avgPart = input.avg !== undefined && input.avg > 0 ? ` · ${fmtTokens(input.avg)}/轮` : ''
   if (tier === 'critical') {
     return input.turnsLeft !== undefined
-      ? `上下文 ${pct}% · 预计还剩约 ${input.turnsLeft} 轮`
-      : `上下文 ${pct}% · 上下文将满`
+      ? `上下文 ${sizePart} · 预计还剩约 ${input.turnsLeft} 轮`
+      : `上下文 ${sizePart} · 上下文将满`
   }
-  if (tier === 'warn') return `⚠ 上下文 ${pct}%${avgPart}`
-  return `上下文 ${pct}%${avgPart}`
+  if (tier === 'warn') return `⚠ 上下文 ${sizePart}${avgPart}`
+  return `上下文 ${sizePart}${avgPart}`
 }
 
 // —— 模块级状态（会话级；会话切换哨兵清零）——
@@ -151,9 +158,9 @@ type LifeguardStore = {
   compactMarks: number[]
   /** 最近已知水位（数据缺失保持上一已知） */
   lastPercent: number | undefined
-  /** 最近已知上下文窗口（tokens） */
-  window: number | undefined
-  /** 压缩线缓存（summary 口径 autoCompactThreshold；缺失按 window 兜底） */
+  /** 最近已知上下文占用（tokens） */
+  lastTokens: number | undefined
+  /** 压缩线缓存（summary 口径 autoCompactThreshold；缺失按 1M 兜底） */
   compactLine: number | undefined
   /** 85% 预警：本激活周期已弹 */
   warned: boolean
@@ -169,7 +176,7 @@ const S = ((globalThis as { [LIFEGUARD_STORE]?: LifeguardStore })[LIFEGUARD_STOR
     turnTokens: [],
     compactMarks: [],
     lastPercent: undefined,
-    window: undefined,
+    lastTokens: undefined,
     compactLine: undefined,
     warned: false,
     warnPeak: 0,
@@ -179,7 +186,7 @@ function resetSessionState(): void {
   S.turnTokens.length = 0
   S.compactMarks.length = 0
   S.lastPercent = undefined
-  S.window = undefined
+  S.lastTokens = undefined
   S.compactLine = undefined
   S.warned = false
   S.warnPeak = 0
@@ -218,8 +225,16 @@ function applyWaterState($: Engine): void {
     const tier = tierOf(pct)
     const series = seriesSinceCompact(S.turnTokens, S.compactMarks)
     const turnsLeft =
-      tier === 'critical' ? estimateTurnsLeft(series, S.compactLine ?? S.window) : undefined
-    $.ui.status(meterLineOf({ percent: pct, avg: avgIncrementOf(series, 1), turnsLeft }))
+      tier === 'critical' ? estimateTurnsLeft(series, S.compactLine ?? DEFAULT_WINDOW_TOKENS) : undefined
+    $.ui.status(
+      meterLineOf({
+        percent: pct,
+        tokens: S.lastTokens,
+        window: DEFAULT_WINDOW_TOKENS,
+        avg: avgIncrementOf(series, 1),
+        turnsLeft,
+      }),
+    )
     if (tier === 'critical' && !S.warned) {
       S.warned = true
       S.warnPeak = pct
@@ -235,10 +250,10 @@ function applyMeasure($: Engine, e: unknown): void {
   try {
     const ctx = (e as { context?: unknown }).context
     if (ctx === null || typeof ctx !== 'object') return
-    const x = ctx as { tokens?: unknown; window?: unknown; percent?: unknown }
-    const win = numOf(x.window)
-    S.window = win !== undefined && win > 0 ? win : DEFAULT_WINDOW_TOKENS
-    const pct = numOf(x.percent) ?? percentOf(x.tokens, S.window)
+    const x = ctx as { tokens?: unknown }
+    const tokens = numOf(x.tokens)
+    if (tokens !== undefined && tokens >= 0) S.lastTokens = tokens
+    const pct = tokens !== undefined ? percentOf(tokens, DEFAULT_WINDOW_TOKENS) : undefined
     if (pct !== undefined) S.lastPercent = pct
     applyWaterState($)
   } catch {
@@ -271,13 +286,14 @@ async function refreshAfterTurn($: Engine): Promise<void> {
     if (u === null || typeof u !== 'object') return
     const ctx = (u as { context?: unknown }).context
     if (ctx === null || typeof ctx !== 'object') return
-    const x = ctx as { tokens?: unknown; window?: unknown; percent?: unknown }
-    const win = numOf(x.window)
-    S.window = win !== undefined && win > 0 ? win : DEFAULT_WINDOW_TOKENS
-    const pct = numOf(x.percent) ?? percentOf(x.tokens, S.window)
-    if (pct !== undefined) S.lastPercent = pct
+    const x = ctx as { tokens?: unknown }
     const tokens = numOf(x.tokens)
-    if (tokens !== undefined && tokens >= 0) S.turnTokens.push(tokens)
+    if (tokens !== undefined && tokens >= 0) {
+      S.lastTokens = tokens
+      const pct = percentOf(tokens, DEFAULT_WINDOW_TOKENS)
+      if (pct !== undefined) S.lastPercent = pct
+      S.turnTokens.push(tokens)
+    }
     void refreshCompactLine($)
     applyWaterState($)
   } catch {

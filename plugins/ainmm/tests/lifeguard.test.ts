@@ -120,7 +120,7 @@ describe('lifeguard 纯函数', () => {
     expect(fmtTokens(10_000)).toBe('10k')
     expect(fmtTokens(1_234)).toBe('1.2k')
     expect(fmtTokens(150_000)).toBe('150k')
-    expect(fmtTokens(2_000_000)).toBe('2.0M')
+    expect(fmtTokens(2_000_000)).toBe('2M')
     expect(fmtTokens(undefined)).toBe('0')
   })
 
@@ -166,13 +166,17 @@ describe('lifeguard 纯函数', () => {
       '上下文快满了（87%）——预计还剩约 3 轮。建议先让 Claude 总结关键约束与结论。',
     )
     expect(fullWarningText(87, undefined)).toContain('上下文快满了（87%）——建议')
-    expect(meterLineOf({ percent: 40, avg: 10_000, turnsLeft: undefined })).toBe('上下文 40% · 10k/轮')
+    expect(
+      meterLineOf({ percent: 40, tokens: 400_000, window: 1_000_000, avg: 10_000, turnsLeft: undefined }),
+    ).toBe('上下文 400k/1M（40%） · 10k/轮')
     expect(meterLineOf({ percent: 40, avg: undefined, turnsLeft: undefined })).toBe('上下文 40%')
     expect(meterLineOf({ percent: 75, avg: undefined, turnsLeft: undefined })).toBe('⚠ 上下文 75%')
-    expect(meterLineOf({ percent: 87, avg: undefined, turnsLeft: 3 })).toBe('上下文 87% · 预计还剩约 3 轮')
-    expect(meterLineOf({ percent: 87, avg: undefined, turnsLeft: undefined })).toBe(
-      '上下文 87% · 上下文将满',
-    )
+    expect(
+      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, avg: undefined, turnsLeft: 3 }),
+    ).toBe('上下文 870k/1M（87%） · 预计还剩约 3 轮')
+    expect(
+      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, avg: undefined, turnsLeft: undefined }),
+    ).toBe('上下文 870k/1M（87%） · 上下文将满')
   })
 })
 
@@ -180,17 +184,22 @@ describe('session.measure 驱动水位状态行', () => {
   test('安全 / 警示 / 临终三档', async ($, on) => {
     const { statuses } = wire(on)
     await $.session.measure({ changed: ['context'], context: { tokens: 400_000, window: DEFAULT_WINDOW_TOKENS } })
-    expect(statuses.at(-1)).toBe('上下文 40%')
+    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
     await $.session.measure({ changed: ['context'], context: { tokens: 750_000, window: DEFAULT_WINDOW_TOKENS } })
-    expect(statuses.at(-1)).toBe('⚠ 上下文 75%')
+    expect(statuses.at(-1)).toBe('⚠ 上下文 750k/1M（75%）')
     await $.session.measure({ changed: ['context'], context: { tokens: 900_000, window: DEFAULT_WINDOW_TOKENS } })
-    expect(statuses.at(-1)).toBe('上下文 90% · 上下文将满')
+    expect(statuses.at(-1)).toBe('上下文 900k/1M（90%） · 上下文将满')
   })
 
-  test('未给 window 时按 1M 默认算', async ($, on) => {
+  test('运行时 window / percent 忽略，固定按 1M 算', async ($, on) => {
     const { statuses } = wire(on)
+    await $.session.measure({
+      changed: ['context'],
+      context: { tokens: 100_000, window: 200_000, percent: 50 },
+    })
+    expect(statuses.at(-1)).toBe('上下文 100k/1M（10%）')
     await $.session.measure({ changed: ['context'], context: { tokens: 400_000 } })
-    expect(statuses.at(-1)).toBe('上下文 40%')
+    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
   })
 
   test('85% 跨越一次 toast；同周期不重弹', async ($, on) => {
@@ -217,10 +226,10 @@ describe('session.measure 驱动水位状态行', () => {
     usageRef.value = usageAt(40)
     await $.turn.complete(TURN())
     await flush()
-    expect(statuses.at(-1)).toBe('上下文 40%')
+    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
     usageRef.value = { context: { window: DEFAULT_WINDOW_TOKENS }, rateLimits: [], cost: { usd: 0 } }
     await $.session.measure({ changed: ['context'], context: {} })
-    expect(statuses.at(-1)).toBe('上下文 40%')
+    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
   })
 })
 
@@ -230,7 +239,19 @@ describe('turn.complete 兜底与压缩周期', () => {
     usageRef.value = usageAt(40)
     await $.turn.complete(TURN())
     await flush()
-    expect(statuses.at(-1)).toBe('上下文 40%')
+    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
+  })
+
+  test('turn.complete 同样忽略运行时 window / percent，固定按 1M 算', async ($, on) => {
+    const { statuses, usageRef } = wire(on)
+    usageRef.value = {
+      context: { tokens: 100_000, window: 200_000, percent: 50 },
+      rateLimits: [],
+      cost: { usd: 0 },
+    }
+    await $.turn.complete(TURN())
+    await flush()
+    expect(statuses.at(-1)).toBe('上下文 100k/1M（10%）')
   })
 
   test('session.compact 重置预警周期：压缩后再次越线可再警', async ($, on) => {
