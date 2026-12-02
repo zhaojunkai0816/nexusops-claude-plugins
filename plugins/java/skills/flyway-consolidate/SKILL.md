@@ -8,13 +8,17 @@ argument-hint: "[迁移目录路径，如：src/main/resources/db/migration]"
 
 > Windows 提示：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
-开发期迁移文件按需求滚动追加（V1__ 一路堆到 V80__），上线前收敛为按业务域组织的少数文件：迁移历史是给「从零建库」用的。
+开发期迁移文件按需求滚动追加（V1__ 一路堆到 V80__）。上线前收敛为按业务域组织的少数文件。迁移历史是给「从零建库」用的。
 
-时机铁律：只在生产库从未跑过这些文件的窗口做。上线后迁移历史只前向（新文件追加），永不合并回改：生产库 `flyway_schema_history` 已锁定历史文件 checksum，删改 = validate 失败，且丢失对账基线。
+时机铁律：
 
-产物定位：整合产物是合法的版本化迁移链，不是参考文档。后续增量从基线族下一个版本号追加。
+- 只在生产库从未跑过这些文件的窗口做。
+- 上线后迁移历史只前向（新文件追加），永不合并回改。
+- 生产库 `flyway_schema_history` 已锁定历史文件 checksum，删改 = validate 失败，且丢失对账基线。
 
-可执行逻辑脚本化：随本 skill `scripts/` 分发三个脚本（四类判别 / 表归属摸底 / 双库回放比对），调用按 skill 实际安装路径执行；示例表名 iam_* / order_* 仅为通用域示意。
+整合产物是合法的版本化迁移链，不是参考文档。后续增量从基线族下一个版本号追加。
+
+随本 skill `scripts/` 分发三个脚本：四类判别 / 表归属摸底 / 双库回放比对。调用按 skill 实际安装路径执行。示例表名 `iam_*` / `order_*` 仅为通用域示意。
 
 ## 一、扫描分类与摸底
 
@@ -29,7 +33,7 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
   - `== 版本化 N 个 ==`：数值序非字典序（V10 不会排到 V2 前），整合对象。
   - `== Repeatable N 个 ==`：`R__` 按 checksum 重跑的语义，合并无益，原样保留。
   - `== callback N 个 ==`：`afterMigrate*.sql` 等特殊命名，原位保留。
-  - `== 散落 N 个 ==`：无版本前缀 / 临时命名，逐个问用户（编入版本链 or 移走）。
+  - `== 散落 N 个 ==`：无版本前缀 / 临时命名，逐个问用户（编入版本链或移走）。
 - 退出码：0 正常，2 目录不存在或版本冲突。
   - 冲突含零填充 `V001__` ≡ `V1__`（Flyway 本身也禁共存），属真冲突，停下问用户。
 
@@ -97,7 +101,7 @@ python3 <skill目录>/scripts/touch_map.py src/main/resources/db/migration
 
 ## 三、生成合并文件
 
-先落保护点：确认 git 工作区干净，并确认 HEAD 已 push，旧文件靠 git 兜底。
+先落保护点：确认 git 工作区干净。确认 HEAD 已 push 或打 `pre-flyway-consolidate` tag。旧文件靠 git 兜底。
 
 ### 终态式
 
@@ -107,7 +111,7 @@ python3 <skill目录>/scripts/touch_map.py src/main/resources/db/migration
    - 一张表有重建链（DROP 后 CREATE 同名）取最后一次 CREATE 为起点，之前 ALTER 全部作废。
 2. `ALTER TABLE ADD/MODIFY/CHANGE COLUMN` 按序叠加：同列多次修改取最后一次定义（类型 / 默认值 / 注释以终版为准）。
 3. `ADD INDEX/CONSTRAINT` 叠加，`DROP INDEX/CONSTRAINT` 抵扣：同名列先加后删 = 不存在。
-4. `DROP COLUMN` 抵扣列；`DROP TABLE` 在重建链外 = 该表不存在，不进产物。
+4. `DROP COLUMN` 抵扣列。`DROP TABLE` 在重建链外 = 该表不存在，不进产物。
 5. 表级属性（ENGINE / CHARSET / COMMENT）以最后一次指定为准。
 6. 叠加完成写成规范 `CREATE TABLE`（列注释保留中文名，符合项目既有风格）。
 
@@ -138,7 +142,7 @@ done
 3. 只拼接不创作：不改语句、不重排版、不删「建了又删」对（中间版本可能有 INSERT…SELECT 依赖该表存在）。
 4. 数据语句天然内联保留，无需 data 文件。
 
-旧文件 `git rm`；新文件按方案表命名编号。
+旧文件 `git rm`。新文件按方案表命名编号。
 
 ## 四、回放验证（硬门，零差异才交付）
 
@@ -146,6 +150,15 @@ done
 
 - 两种模式都必须过 schema 比对，终态式加 data 比对。
 - 差异 = 未证明等价，不交付，修复后 drop 重建全程重放（不在半回放库上续跑）。
+
+回放依赖 docker。先探测：
+
+```bash
+command -v docker || echo "缺 docker：装 Docker Desktop（macOS/Windows）或 docker engine（Linux）"
+docker info >/dev/null || echo "docker daemon 未起：启动 Docker 后重试"
+```
+
+两条都无输出才继续。缺环境停下装，不跳过回放。
 
 mysql / pg 由脚本执行（引擎细节、容器起停、端口、噪音归一化全在脚本里）：
 
@@ -162,16 +175,32 @@ python3 <skill目录>/scripts/replay_verify.py --engine mysql \
   - 四份 dump 落盘（`--out-dir`，缺省系统临时目录下带时间戳目录）。
   - 旧侧 data dump 即终态式种子数据搬运源，直接喂 `V<n>__baseline_data.sql`。
 - 退出码：0 双零差异，1 有差异（不交付，修复重放），2 环境失败（docker 不可用 / 容器起不来 / 回放报 SQL 错）。
-- 非 mysql / pg 引擎：脚本不覆盖的引擎按同一方法论现生成命令（临时库回放 → dump schema / data → 归一化 → diff），判定标准不变。
+
+非 mysql / pg 引擎按同一方法论现生成命令，判定标准不变。按引擎替换 `<占位符>`：
+
+```bash
+# 两侧各起一个一次性临时库（容器示例；引擎原生临时实例亦可）
+docker run -d --name mig-old -e <ADMIN_PW_ENV>=replay -p 127.0.0.1:9301:<DB_PORT> <ENGINE_IMAGE>
+docker run -d --name mig-new -e <ADMIN_PW_ENV>=replay -p 127.0.0.1:9302:<DB_PORT> <ENGINE_IMAGE>
+# 版本序回放：Repeatable / callback / 散落跳过
+for f in "$OLD_DIR"/V*.sql; do <CLIENT> -h127.0.0.1 -p9301 <DB> < "$f"; done
+for f in "$NEW_DIR"/V*.sql; do <CLIENT> -h127.0.0.1 -p9302 <DB> < "$f"; done
+# 导 schema / data，按引擎归一噪音（示例：AUTO_INCREMENT / DEFINER / PG owner·权限）
+<DUMP> --schema-only <DB> > old_schema.sql
+<DUMP> --schema-only <DB> > new_schema.sql
+diff -u old_schema.sql new_schema.sql   # data 同样两侧各导再 diff；零差异才交付
+# 清理
+docker rm -f mig-old mig-new
+```
 
 ## 五、存量库处置指引（交付给团队）
 
 | 库型 | 判据 | 处置 |
 | --- | --- | --- |
 | 没跑过旧迁移 | 新 clone / CI / 新环境 | 无需处理，启动自动 migrate 基线族 |
-| 个人开发本地 | 数据可弃 | `DROP DATABASE` 重建，重启应用自动迁移 |
+| 个人开发本地 | 数据可弃 | `DROP DATABASE` 重建，要留的表先 `mysqldump` 导出 |
 | 共享 dev / staging | 数据要留 | 见下方备份回灌 |
-| 生产 | 已上线 | 禁整合（时机铁律），上线前赶紧做 |
+| 生产 | 已上线 | 禁整合 |
 
 备份回灌按引擎现生成命令：仅数据 dump（`mysqldump --no-create-info` / `pg_dump --data-only`，自带外键安全顺序）→ drop → migrate 整合文件 → 回灌。
 
@@ -188,10 +217,7 @@ repair 不适用：repair 只对「文件还在、内容变了」的已应用迁
 - 整合范围：src/main/resources/db/migration 下 V1__~V80__ 共 40 个文件 → 基线族 5 个文件
   （V1__baseline_common / V2__baseline_iam / V3__baseline_order / V4__baseline_billing / V5__baseline_data，终态式）
 - 版本链：后续新迁移从 V6__ 起追加；Repeatable R__ 与 callback 未动
-- 你的库怎么处理：
-  - 没跑过旧迁移（新 clone / CI）：直接启动，自动 migrate 基线族
-  - 本地开发库：DROP DATABASE 后重建启动（开发数据丢弃；要留的表先 mysqldump 单表导出）
-  - 共享 dev / staging：<备份→drop→migrate→回灌>
+- 你的库怎么处理：<按库型填：新 clone / CI 直接启动、本地开发库 DROP DATABASE 重建、共享 dev / staging 备份回灌、生产不整合>
 - 回滚兜底：整合前文件已随提交 push，可按对应提交整体回退
 - 结构核对：新旧结构一致性已由双库回放 dump 比对验证（schema + data 零差异）
 ```
@@ -203,15 +229,3 @@ repair 不适用：repair 只对「文件还在、内容变了」的已应用迁
 反例一：划了域直接手写「干净 DDL」就交付、没跑回放比对。某列默认值在 V9 改过、某索引 V41 删过，终态推导漏叠加，新环境和老开发库结构悄然不一致。
 
 反例二：域文件编号没按外键拓扑序排，order 建表引用还没建的 iam_user，migrate 直接失败。
-
-## 验证清单
-
-- [ ] 时机窗口成立：生产库从未跑过这些文件（上线后永不整合）。
-- [ ] Repeatable / callback 已排除，散落脚本已问过用户处置。
-- [ ] 划分方案表（域 / 文件名 / 表数 / 执行序 / 内容模式）经用户拍板。
-- [ ] 域间编号按外键依赖拓扑序，公共域排首位。
-- [ ] 终态式：逐表叠加无遗漏（改列取最终定义、DROP 抵扣），种子数据机械搬运未手抄，杂项语句原文保留。
-- [ ] 拼接式：零语句改写，来源注释完整可溯源。
-- [ ] 双库回放通过：schema dump 零差异，终态式 data dump 亦零差异。
-- [ ] git 保护点已落（tag 或 HEAD 已 push），旧文件 git rm。
-- [ ] 存量库处置说明覆盖全部库型，文件引用相对项目根。

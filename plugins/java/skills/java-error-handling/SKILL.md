@@ -10,7 +10,9 @@ paths:
 
 > 基建类名约定：`ApiResult` / `ResultCode` / `CommonResultCode` / `BizException` / `SystemException` / `ParameterException` / `GlobalExceptionHandler` 等为团队 base 库的类名，其他项目按等价基建替换。
 
-> agent 运行时 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认；项目没有等价基建时按 [`references/error-infrastructure.md`](references/error-infrastructure.md) 模板自建后全项目统一复用。
+> agent 运行时 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认。
+> 项目没有等价基建时，读 [`references/error-infrastructure.md`](references/error-infrastructure.md) 自建后全项目统一复用。
+> 已有等价基建时不要加载该 reference，只按本 skill 判断码段与分层。
 
 > 关联：
 >
@@ -25,10 +27,13 @@ paths:
 
 | 层 | 承载 | 语义 |
 | --- | --- | --- |
-| HTTP 状态码 | 传输 / 协议层 | 请求是否在通信 / 系统层面成功（200、400 参数坏、401 未认证、403 无权限、404 不存在、500 服务器错） |
-| 响应体 `code` | 业务层 | HTTP 200 前提下业务执行的具体结论（`code:20002` 被业务规则拒绝、`code:20010` 空间不存在） |
+| HTTP 状态码 | 传输 / 协议层 | 通信 / 系统层是否成功 |
+| 响应体 `code` | 业务层 | HTTP 200 下业务执行结论 |
 
-- 业务失败由页面按 `code` 提示与交互，通信 / 系统级由前端请求层（axios 拦截器类）统一弹提示，页面不重复兜底。
+- HTTP 层取值：200 成功、400 参数坏、401 未认证、403 无权限、404 不存在、500 服务器错。
+- 业务层取值：`code:20002` 被业务规则拒绝、`code:20010` 空间不存在。
+- 业务失败由页面按 `code` 提示与交互。
+- 通信 / 系统级由前端请求层（axios 拦截器类）统一弹提示，页面不重复兜底。
 - 判定：用户改一改输入就能过的失败是业务级（200+code），其余（请求本身坏、系统坏）走 4xx / 5xx。
 
 正例：
@@ -62,12 +67,14 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 
 ## 三、异常三分层：业务代码抛什么
 
-| 异常 | HTTP | 典型场景 |
-| --- | --- | --- |
-| BizException | 200 + 业务码 | 业务规则不通过（预期内失败）：状态机非法转移、前置条件不满足、幂等 / 限流拦截 |
-| ParameterException | 400 + 参数段码 | 非 JSR-303 覆盖的参数不合法（语义级参数错误） |
-| SystemException | 500 + 系统段码 | 基础设施故障：DB、文件存储、模板渲染失败（包装底层异常） |
-| 认证类异常（TokenExpiredException 族） | 401 + 认证段码 | 令牌过期 / 无效 / 吊销 |
+按失败性质选异常类型。HTTP 与 body code 映射见第五节唯一总表。
+
+- BizException：业务规则不通过（预期内失败）。
+  - 状态机非法转移、前置条件不满足、幂等 / 限流拦截。
+- ParameterException：非 JSR-303 覆盖的参数不合法（语义级参数错误）。
+- SystemException：基础设施故障。
+  - DB、文件存储、模板渲染失败，包装底层异常抛出。
+- 认证类异常（TokenExpiredException 族）：令牌过期 / 无效 / 吊销。
 
 基类 `AbstractBaseException` 三个设计要点（自建时照办，模板见 reference）：
 
@@ -88,14 +95,14 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
   - 业务层抛异常只传枚举，禁在多处散落硬编码数字码 + 文案（新增码漏改文案的根源）。
 - 分段规则（每段预留容量，扩展不撞码）：
 
-| 段 | 语义 | 例子 |
+| 段 | 语义 | 锚点码 |
 | --- | --- | --- |
 | 0 | 成功 | `SUCCESS(0)` |
-| 10000–10999 | 参数错误 | `BAD_REQUEST(10000)`、`INVALID_PARAM_VALUE(10001)` |
-| 11000–11999 | 认证与权限 | `EXPIRED_TOKEN(11002)`、`ACCESS_DENIED(11005)` |
-| 20000–29999 | 业务规则 | `GENERIC_BUSINESS_REJECTED(20002)`，领域子段见下 |
+| 10000–10999 | 参数错误 | `BAD_REQUEST(10000)` |
+| 11000–11999 | 认证与权限 | `EXPIRED_TOKEN(11002)` |
+| 20000–29999 | 业务规则 | `GENERIC_BUSINESS_REJECTED(20002)` |
 | 30000–39999 | 系统基础设施 | `DB_OPERATION_FAILURE(30002)` |
-| 90000–99999 | 未知兜底 | `UNKNOWN_ERROR(90000)`、`SERVICE_UNAVAILABLE(90001)` |
+| 90000–99999 | 未知兜底 | `UNKNOWN_ERROR(90000)` |
 
 - 领域子段：一个领域一个百位段（如 20010–20019 工作空间、20040–20049 文件），同域错误聚在一起，跨领域不撞码。
 - 码表组织按限界上下文拆枚举（多域应用，硬规则）：一个业务域一个枚举，均 `implements ResultCode`。
@@ -121,23 +128,27 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 | AccessDeniedException | 403 | `ACCESS_DENIED` | 过滤器链 403 由 AccessDeniedHandler 直返 |
 | BizException | 200 | 异常自带业务码 | 预期内失败 |
 | ParameterException | 400 | 异常自带参数码 | — |
-| MethodArgumentNotValidException / BindException | 400 | `INVALID_PARAM_VALUE` + 字段错误 map | 两路都要：POST body 与 GET 对象绑定 |
+| MethodArgumentNotValidException | 400 | `INVALID_PARAM_VALUE` + 字段 map | POST body 校验 |
+| BindException | 400 | `INVALID_PARAM_VALUE` + 字段 map | GET 对象绑定 |
 | HttpMessageNotReadable 等请求格式类 | 400 | `BAD_REQUEST` | 聚合成一个 handler |
 | MaxUploadSizeExceededException | 400 | `BAD_REQUEST` + 友好文案 | multipart 解析器抛出，早于 Controller，不拦默认兜 500 |
 | NoResourceFoundException | 404 | `RESOURCE_NOT_FOUND` | 日志 DEBUG，正常 404 不是错误 |
 | SQLIntegrityConstraintViolationException | 500 | `DB_OPERATION_FAILURE` | 通用文案不泄 SQL |
 | SystemException | 500 | 异常自带系统码 | ERROR + 异常对象 |
-| RuntimeException → Exception | 500 | `UNKNOWN_ERROR` | 兜底两级；通用文案，原始堆栈只写日志 |
+| RuntimeException → Exception | 500 | `UNKNOWN_ERROR` | 兜底两级，堆栈只写日志 |
 
 - 500 类响应绝不向客户端泄露堆栈 / SQL / 类名：统一通用文案，详情进日志（带 traceId，见 `java:java-logging`）。
 - 日志级别按 `java:java-logging` 的分级速查表。
-- 完整可抄模板见 [`global-exception-handler.md`](references/global-exception-handler.md)。
+- 要写 / 改 `GlobalExceptionHandler`：读模板全文。
+- 模板：[`global-exception-handler.md`](references/global-exception-handler.md)
+- 只判断码段与分层时不要加载该 reference。
 
 ## 六、高频坑（异常部署错一层就没人接）
 
 ### 1. 过滤器抛的异常到不了 @ControllerAdvice
 
-过滤器（如 JWT 校验的 `OncePerRequestFilter`）抛出的异常到不了 `@RestControllerAdvice`，冒泡成 Spring Boot 默认 500。过滤器内必须自行 try-catch，委托 AuthenticationEntryPoint 或手写响应：
+过滤器（如 JWT 校验的 `OncePerRequestFilter`）抛出的异常到不了 `@RestControllerAdvice`，冒泡成 Spring Boot 默认 500。
+在过滤器内自行 try-catch，委托 AuthenticationEntryPoint 或手写响应：
 
 ```java
 // JwtTokenFilter.doFilterInternal —— 认证失败在这里就写掉，不能往外抛
@@ -153,14 +164,19 @@ try {
 
 ### 2. 认证三码辨析 + 先子类后父类
 
-`过期(11002) / 无效(11003) / 吊销(11004)` 语义不同，前端动作不同（过期可刷新重试、无效清凭证直接跳登录、吊销提示已在别处登录）。
+认证三码语义不同，前端动作不同：
 
+- 过期 11002：可刷新重试。
+- 无效 11003：清凭证直接跳登录。
+- 吊销 11004：提示已在别处登录。
 - JWT 库（如 auth0）的 `TokenExpiredException` 是 `JWTVerificationException` 的子类。
   - catch 时必须先子类后父类，否则过期被误判成无效，前端错误地放弃刷新。
 
 ### 3. 沿异常链 cause 查找，别只看最内层
 
-第三方库异常往往多层包装（项目令牌异常内层还套着 auth0 异常）：识别是哪个项目异常要沿 cause 链向上找第一个项目内异常类型，只看最内层或最外层都会误判：
+第三方库异常往往多层包装，项目令牌异常内层还套着 auth0 异常。
+识别项目异常时沿 cause 链向上找第一个项目内异常类型。
+只看最内层或最外层都会误判：
 
 ```java
 Throwable t = exception;
@@ -179,14 +195,23 @@ while (t != null) {
 
 ### 5. 兜底 handler 的存在不是免死金牌
 
-新异常类型如果语义该是 400 / 401 却没加专属 handler，会落 RuntimeException 兜底变 500。新增通信 / 系统级异常时同步加 `@ExceptionHandler`（见七）。
+新异常语义该是 400 / 401 时，加专属 `@ExceptionHandler`。
+漏加会落 RuntimeException 兜底变 500。
+新增通信 / 系统级异常时同步加 handler（见七）。
 
 ## 七、新增错误类型的改动路径（三条路只走一条）
 
-1. 新业务错误码（最常见）：该域的 `XxxResultCode` 枚举加项（落本域子段；单域小应用才用锚点枚举）→ 业务代码抛 `BizException(新码)` → 自动 200+code。不动处理器。
-2. 新通信 / 系统级异常：`GlobalExceptionHandler` 加 `@ExceptionHandler` 按语义返 400 / 401 / 403 / 404 / 500，body 用 `ApiResult.fail(...)`。
-3. 前端有文案映射的码（认证码段）：同步前端请求层的码→文案 / 动作映射，否则前端只能直显 message。
+1. 新业务错误码（最常见）：该域的 `XxxResultCode` 枚举加项。
+   - 落在本域子段，单域小应用才用锚点枚举。
+   - 业务代码抛 `BizException(新码)`，自动 200+code。
+   - 不动处理器。
+2. 新通信 / 系统级异常：`GlobalExceptionHandler` 加 `@ExceptionHandler`。
+   - 按语义返 400 / 401 / 403 / 404 / 500。
+   - body 用 `ApiResult.fail(...)`。
+3. 前端有文案映射的码（认证码段）：同步前端请求层的码→文案 / 动作映射。
+   - 不同步时前端只能直显 message。
 
+- 输入输出示范：业务代码抛 `BizException(GENERIC_BUSINESS_REJECTED)` → HTTP 200 `{code:20002}`。
 - 同一错误只走一条路径：加了业务码就别再加 handler，反之亦然。
 - 改动后跑一遍六-1 的判定：新错误从哪里抛出、谁接、落到哪个 HTTP 码，说得出链路才算改完。
 

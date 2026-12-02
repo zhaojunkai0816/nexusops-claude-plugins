@@ -157,7 +157,10 @@ public class GlobalExceptionHandler {
  *  1) 本过滤器（访问令牌校验失败）——就地捕获 + EntryPoint 直写；
  *  2) 刷新令牌接口控制器内抛出——走 DispatcherServlet → GlobalExceptionHandler → 401。
  */
+@RequiredArgsConstructor
 public class JwtTokenFilter extends OncePerRequestFilter {
+
+    private final JwtAuthenticationEntryPoint authenticationEntryPoint;
 
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
@@ -189,7 +192,12 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     @Override
     public void commence(HttpServletRequest req, HttpServletResponse res,
                          AuthenticationException authException) throws IOException {
-        AbstractBaseException tokenException = findBaseException(authException);  // 沿 cause 链找项目异常
+        commenceWithCode(req, res, findBaseException(authException));
+    }
+
+    /** 过滤器调用路径：直接拿项目异常写 401 + code。 */
+    public void commenceWithCode(HttpServletRequest req, HttpServletResponse res,
+                                 AbstractBaseException tokenException) throws IOException {
         int code = tokenException != null ? tokenException.getCode()
                                           : CommonResultCode.UNAUTHORIZED.getCode();
         writeJson(res, HttpStatus.UNAUTHORIZED.value(), ApiResult.fail(code, messageOf(code)));

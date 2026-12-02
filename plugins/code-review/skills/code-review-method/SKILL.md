@@ -46,17 +46,29 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 | 200–1000 行 | 常规 | 按风险排序重点深审高危区，低危区扫结构性问题 |
 | > 1000 行 | 浅审 + 拆分 | 只审结构性/架构问题，建议拆成多个 PR 分批深审 |
 
-影响半径修正：项目有 code-review-graph MCP 时先跑 `detect_changes` / `get_impact_radius`。改动小但落在公共工具/核心模块升一档深审；行数大但全是外围文案/样式降一档。
+- 影响半径修正：项目有 code-review-graph MCP 时先跑 `detect_changes` / `get_impact_radius`。
+- 改动小但落在公共工具或核心模块，升一档深审。
+- 行数大但全是外围文案或样式，降一档。
 
 ### 度量硬门与工具增强
 
-- 审查开始按 `code-quality:quality-metrics` 第一节探测三库。缺任一即报缺失并停止给结论，不降级人工判读。
-- 三库齐备则跑质量硬门（`nexusops-insight metrics gate`）：CRAP < 10、重复 < 0.8。
+- 审查开始按 `code-quality:quality-metrics` 第一节探测三库。
+- 三库齐备才可 approve。跑质量硬门（`nexusops-insight metrics gate`）：CRAP < 10、重复 < 0.8。
 - 核心逻辑加 `--mutation` 要求幸存 0，门不过直接 block。
 - `crapper --changed` 的 CRAP 高分函数升为重点深审对象。
 - `dryer` 重复候选佐证可维护性维度（同模式 ≥3 处）。
 - `mutator` 幸存变异体佐证测试维度的镜像断言/软断言疑点。
 - 工具布局与分数解读查 `code-quality:quality-metrics`。
+
+三库缺任一时的 fallback：
+
+| 缺失 | 处理 | 结论封顶 |
+| --- | --- | --- |
+| 三库任一缺失 | findings 照出，标「未过质量门」 | request_changes |
+| code-review-graph MCP 缺失 | 走规模分诊与文件改动量启发式 | 正常 |
+| 无法运行验证 | 该条标 needs-runtime，不假装已验证 | 正常 |
+
+硬门本身未过（CRAP / 重复 / 变异）仍按硬门规则 block。缺库只降结论上限，不把缺库说成干净。
 
 ## 三、对抗性独立会话（审查者视角）
 
@@ -70,17 +82,35 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 | 维度 | 高频信号（先扫） | 深查去向（可疑再读） |
 | --- | --- | --- |
-| 安全 | 越权（IDOR/水平垂直越权）、注入（SQL/XSS/命令）、敏感信息进日志或响应、认证授权绕过 | security-review-guide.md（OWASP 逐面） |
-| 性能 | N+1、循环内 IO/远程调用、大对象全量加载、缺分页/索引、前端整列表重渲染 | performance-review-guide.md（Web Vitals/内存/算法） |
-| 正确性 | 边界/空值/并发、错误路径上的资源清理、事务边界、幂等（重试会重复扣吗） | common-bugs-checklist.md（含 TS/React/Vue/Python/Go/Java 高危模式） |
-| 架构/兼容 | 分层越界、循环依赖、公共 API·契约变更调用方没全改、默认值·序列化·DB schema 变更不向后兼容、依赖 major 跳级 | architecture-review-guide.md（SOLID 识别信号/耦合内聚）；系统级风险查 architecture:risk-review |
-| 可维护性 | 细项见下方信号清单 | code-quality-universal.md（复用/参数膨胀/TOCTOU/抽象泄漏/工程卫生） |
-| 测试 | 新行为有新测试、测试测真行为非镜像断言、bug 修复带回归、断言未被改软 | test-quality-review.md（坏测试的可观测症状） |
-| 规范 | 对照项目既有规范（Grep 项目 known-bad-patterns/编码规范现状） | 项目本地清单（第十节写回维护） |
-| Python 后端 | async 里同步阻塞、外部调用无 timeout、N+1、裸 dict 跨层、事务边界、SQL 拼接、迁移未评审 | python-backend-review.md（FastAPI/SQLAlchemy 专项，P0/P1/P2） |
-| Go 后端 | 错误被吞、goroutine 泄漏、context 未传递、数据竞争、body/rows 未关、事务未回滚、无界并发、SQL 拼接、迁移未评审 | go-backend-review.md（服务端/gRPC/CLI/worker 专项，P0/P1/P2） |
+| 安全 | 越权、注入、敏感信息泄漏、认证绕过 | [security-guide] |
+| 性能 | N+1、循环内 IO、全量加载、缺分页、整列表重渲染 | [performance-guide] |
+| 正确性 | 边界、空值、并发、资源清理、事务、幂等 | [bugs-checklist] |
+| 架构/兼容 | 分层越界、循环依赖、契约变更、schema 不兼容、依赖 major 跳级 | [architecture-guide] |
+| 可维护性 | 细项见下方信号清单 | [quality-guide] |
+| 测试 | 新行为有测试、非镜像断言、修复带回归、断言未改软 | [test-quality] |
+| 规范 | 对照项目既有规范（Grep 现状） | 项目本地清单（第十节写回） |
+| Python 后端 | async 阻塞、无 timeout、裸 dict、SQL 拼接、迁移未评审 | [python-backend] |
+| Go 后端 | 错误被吞、goroutine 泄漏、ctx 未传、rows 未关、迁移未评审 | [go-backend] |
 
-可维护性高频信号：
+[security-guide]: references/security-review-guide.md
+
+[performance-guide]: references/performance-review-guide.md
+
+[bugs-checklist]: references/common-bugs-checklist.md
+
+[architecture-guide]: references/architecture-review-guide.md
+
+[quality-guide]: references/code-quality-universal.md
+
+[test-quality]: references/test-quality-review.md
+
+[python-backend]: references/python-backend-review.md
+
+[go-backend]: references/go-backend-review.md
+
+系统级架构风险查 `architecture:risk-review`。Python 与 Go 清单按 P0/P1/P2 排序。
+
+### 可维护性高频信号
 
 - 命名表意、复杂度、魔法数。
 - 重复（同模式 ≥3 处即一类）。
@@ -92,7 +122,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 - 临时实现/捷径无 `debt-<域>-<3位序号>` 标记或 `docs/debt/` 台账行（隐藏债，按 important 报。允许欠债，不允许无账）。
 - 工程卫生残留：调试探针、死代码、无账 TODO、产物误提交（模式匹配级信号，全档位都扫）。
 
-加载纪律：
+### 加载纪律
 
 - 开局不读 reference。先按信号扫 diff，扫出可疑维度才读对应清单，一次至多 1-2 份。
 - 混合 diff 分批配。前后端都动时按模块分批审，各批只读该栈相关清单节，不连其他语言节一起读。
@@ -148,13 +178,20 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 表里的枚举只用于技术结论字段。对用户的第一句必须翻成结果语言（可以合并/先修完再合并/现在不能合并），写法见 [findings-evidence-guide.md](references/findings-evidence-guide.md) 第五节。
 
-Pre-existing 单列：问题位置不在本次 diff 引入范围（对照 BASE..HEAD 或 git blame 判定），标 pre-existing 单列，记录但不计入本次返工清单。必须写入项目 backlog（owner + 复评期限），按缺陷排期偿还。
+Pre-existing 单列规则：
+
+- 判定：位置不在本次 diff 引入范围，对照 BASE..HEAD 或 git blame。
+- 处理：标 pre-existing 单列，记录但不计入本次返工清单。
+- 偿还：写入项目 backlog（owner + 复评期限），按缺陷排期。
 
 审查报告骨架（独立审查时按此结构出）：
 
 1. 人话摘要 3-5 行。第一句用结果语言说能不能合并、先修什么，枚举只在结论段出现。
 2. 计数行：`N findings：critical x / important y / suggestion z；pre-existing w 条单列`。零 finding 明说 nothing to fix。
-3. 分级问题清单：每条证据四要素 + 状态标签（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive，语义见 findings-evidence-guide.md）。同类问题合并报类。
+3. 分级问题清单：每条证据四要素 + 一个状态标签。
+   - 状态取值 confirmed / suspected / refuted / shadow / needs-runtime / inconclusive。
+   - 状态语义见 [findings-evidence-guide.md](references/findings-evidence-guide.md)。
+   - 同类问题合并报类。
 4. pre-existing 单列清单（不计返工）。
 5. 结论（approve/request_changes/block）+ 置信度 + 待验证项。覆盖不完整时显式报「无法对整体下结论」。
 
@@ -169,7 +206,7 @@ agent 作者 + agent 审者可以互相无限空转，重审必须有收敛机�
 
 ## 十、审查后写回：沉淀新确认的领域陷阱
 
-审查的价值不止拦住这一次缺陷。新确认的领域特定陷阱（项目特有 API 误用、框架暗坑、业务规则边界）写回项目资产，下次审查自动带上。
+把新确认的领域特定陷阱（项目特有 API 误用、框架暗坑、业务规则边界）写回项目资产，下次审查自动带上。
 
 - 写什么：只写本次审查确认为真的领域陷阱（证据四要素撑腰，或反馈轮中被审者证实）。通用缺陷不写，项目清单只装这个项目特有的。
 - 写到哪：优先追加进项目既有规范位置（如 `.claude/rules/` 下的 known-bad-patterns 清单）。项目还没有时提议建立，不擅自创建新规范文件。
@@ -245,9 +282,6 @@ push back 方法：技术论证非防御，引用能跑通的测试/代码。拿
 
 ## 审查收尾闸门
 
-- [ ] 审的是精确 diff（BASE..HEAD），不是全部代码。
-- [ ] 按规模和影响半径定了深度。
-- [ ] 只对影响正确性/安全的可疑项过三步深挖，能跑的先跑。
-- [ ] 每条 finding 带文件:行、原文、错因、改法。
-- [ ] pre-existing 单列并进 backlog，没混进返工清单。
-- [ ] 审出的领域陷阱已写回项目清单。
+- [ ] 报告首段附三库探测输出，缺库时附 fallback 处理与「未过质量门」标注。
+- [ ] 计数行存在，写明各分级条数与 pre-existing 条数。
+- [ ] pre-existing 未混入本次返工单。
