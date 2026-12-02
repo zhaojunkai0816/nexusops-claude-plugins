@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ainmm",
-  "version": "6.7.3",
+  "version": "6.7.4",
   "description": "AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集",
   "userConfig": {
     "AINMM_OBS_ENABLED": {

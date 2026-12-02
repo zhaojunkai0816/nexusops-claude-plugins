@@ -4,83 +4,114 @@ description: "AINMM 协作规范方法论。当用户要「协作流程、置信
 user-invocable: false
 ---
 
-# ainmm-norms —— AINMM 协作规范方法论
+# ainmm-norms
 
-## 协作契约（Design by Contract）
+## 协作契约
 
-执行任务四步契约：
-1. 前置断言：复述目标 + 成功标准（可验证），不模糊。
-2. 置信度路由：高 >90% 自动 / 中 60-90% 标记 / 低 30-60% 暂停问 / 极低 <30% 拒绝；越红线一律拒绝。
-3. 8 阶段 SOP：目标→状态→上下文→分块→链路→校准→验证→回写。委派型任务待确认点收账（§3.1）与待办记录格式（§3.2）见 [references/collaboration-contract.md](references/collaboration-contract.md)，不在此复制。
-4. 后置断言用证据：用 Gate 证据，不用"我觉得对了"。
+执行任务四步：
 
-偏航信号（触发即停，回归契约）：绕过标准 / 跳过产物 / 主观代客观 / 混淆阶段全局。
+1. 前置断言：复述目标与可验证成功标准。
+2. 置信度路由：按表决定自动、标记、暂停或拒绝。
+3. 8 阶段 SOP：目标 → 状态 → 上下文 → 分块 → 链路 → 校准 → 验证 → 回写。每阶段完成判据见 [collaboration-contract.md](references/collaboration-contract.md) 的 §3。委派型待确认点收账与待办格式见同文 §3.1 / §3.2。
+4. 后置断言：用 Gate 证据，不用「我觉得对了」。
 
-## 记忆（本地）
+| 置信度 | 动作 |
+| --- | --- |
+| >90% | 自动执行 |
+| 60-90% | 执行并标记 |
+| 30-60% | 暂停问用户 |
+| <30% | 拒绝 |
+| 越红线 | 一律拒绝 |
 
-- 记忆约定写在项目 `AGENTS.md`「记忆」段，不另产 rules 文件。
-  - 模板：[references/context-template.md](references/context-template.md)
-- 索引 `MEMORY.md` + 正文 `.claude/memory/`，均 gitignore。
-- 团队级知识落 rules / pitfalls / docs，不进 memory。
-- 机器私有信息收口 `project.local.yaml`。
+偏航信号：绕过标准、跳过产物、主观代客观、混淆阶段全局。触发即停，回归契约。
 
-## 验证门禁（Gate）
+## 记忆
+
+| 项 | 约定 |
+| --- | --- |
+| 索引 | `MEMORY.md` + `.claude/memory/`，均 gitignore |
+| 写入位置 | 项目 `AGENTS.md`「记忆」段，不另产 rules |
+| 团队知识 | rules / pitfalls / docs，不进 memory |
+| 机器私有 | `project.local.yaml` |
+
+## 验证门禁
 
 任务完成前跑 Gate，用证据做后置断言。
 
-- Gate1 编译/类型 → Gate2 架构约束 → Gate3 单元测试 → Gate4 集成/E2E。
-- Gate6 AC 样例变异是条件门。
-- 性能验证由 `performance` 插件按发布/里程碑节奏执行。
+| 门 | 内容 |
+| --- | --- |
+| Gate1 | 编译 / 类型 |
+| Gate2 | 架构约束 |
+| Gate3 | 单元测试 |
+| Gate4 | 集成 / E2E |
+| Gate6 | AC 样例变异，条件门 |
+
+- 性能验证由 `performance` 插件按发布 / 里程碑执行。
 - 判定口径与命令以项目 `.claude/rules/verification-gates.md` 为准。
 - 底稿在 `ainmm:ainmm-init` 的 `references/verification-gates.md`。
-- 项目侧命令一律走 `scripts/` 脚本入口，规则只写入口不写裸命令。
+- 项目侧命令走 `scripts/` 脚本入口，规则只写入口。
 
-## 代码探索（CRG 优先）
+## 代码探索
 
-- 结构性代码问题先查 CRG 图谱再 Grep（token 中位省 ~65x）：找定义 / 调用链 / 影响面 / 执行路径 / 测试覆盖 / 跨仓找码。
-- 非代码文本仍 Grep。
-- 硬约束、判定表与降级链见 [references/code-exploration.md](references/code-exploration.md)，不在此复制。
+| 场景 | 动作 |
+| --- | --- |
+| 结构性代码问题 | 先查 CRG 图谱：定义、调用链、影响面、执行路径、测试覆盖、跨仓找码 |
+| 非代码文本 | Grep |
+| CRG 不可用 | 按 [code-exploration.md](references/code-exploration.md) 降级链 |
 
-项目侧不产 `.claude/rules/code-exploration.md`：原则/硬约束浓缩进 AGENTS.md「代码探索」段；repo_root 实际值在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`（机器私有，不入 git）。CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill，亦不在此复制。
+- 项目侧不产 `.claude/rules/code-exploration.md`。
+- 原则与硬约束进 AGENTS.md「代码探索」段。
+- `repo_root` 实际值在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，不入 git。
+- CRG 工具参数与工作流见 `code-review-graph:code-review-graph`。
 
-## 载体分工（单一真相源，不重复）
+## 载体分工
 
-同一条事实只留一个载体；其他载体只写一行指针，不复述值。判据：删掉其中一处后仍能通过指针到达 → 那处就是重复，删。
+同一条事实只留一个载体；其他载体只写一行指针。
 
-| 信息类型 | 唯一载体 | 其他载体只能写 |
-| --- | --- | --- |
-| 技术栈 / 版本 / 依赖 / 目录 / 起测命令 | `AGENTS.md` | 「见 AGENTS.md 某节」，不写值 |
-| 每任务都要守的机制约束（Gate / 契约 / memory / 红线） | `.claude/rules/*.md` | AGENTS.md 一行指针 |
-| 完整陷阱与判例 | `.claude/pitfalls/*.md` | rules 只留红线精选 + 索引 |
-| memory 条目（事实与索引） | `MEMORY.md` + `.claude/memory/` | rules 只写存放约定，不写条目 |
-| 详细知识 / 方法论 | `docs/` 或插件 skill | AGENTS.md / rules 只给入口 |
+| 信息 | 唯一载体 |
+| --- | --- |
+| 技术栈 / 版本 / 依赖 / 目录 / 起测命令 | `AGENTS.md` |
+| 每任务机制约束（Gate / 契约 / memory / 红线） | `.claude/rules/*.md` |
+| 完整陷阱与判例 | `.claude/pitfalls/*.md` |
+| memory 条目 | `MEMORY.md` + `.claude/memory/` |
+| 详细知识 / 方法论 | `docs/` 或插件 skill |
 
-完整判据（加载域判重、五类重复、投影声明、条件加载、跨工具真值源、写前四问与验收）见 [references/context-layering.md](references/context-layering.md)。生成与对账都按该文判：`initialize` 不把 rules 红线条目抄进 AGENTS.md；`update` 发现双写提议删副本改指针，不做「两边对得上」式同步。
+完整判据见 [context-layering.md](references/context-layering.md)。
 
-## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
+## 上下文骨架
 
-`/project:new` 生成上下文骨架时用：AGENTS.md ~100-200 行地图 + docs/README 目录表与知识地图 + MEMORY.md 空索引（本地记忆）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单）的纯模板。
+`/project:new` 用以下模板：
 
-模板不含生成判定与装配方法论（判定在 `ainmm:ainmm-init` / `/ainmm:update` 结构重组正文，知识目录装配在 `ainmm:ainmm-knowledge`），在 [references/context-template.md](references/context-template.md)。
+- AGENTS.md：100-200 行地图。
+- `docs/README.md`：目录表。
+- `MEMORY.md`：空索引。
+- `project.local.yaml(.example)`。
+- `PREREQUISITES.md`。
 
-## 版本管理（正交模块）
+模板见 [context-template.md](references/context-template.md)。
 
-版本方法与 Gate0 门禁见 `project:version-management`（提交规范 + 版本纪律 + 功能点变更记录三层一体）。退役契约对账由 `/ainmm:update` 消费 [references/retired-contracts.md](references/retired-contracts.md)。
+## 版本管理
 
-本 skill 保留与版本无关的两件默认装，脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)：
+版本方法与 Gate0 见 `project:version-management`。退役契约对账由 `/ainmm:update` 消费 [retired-contracts.md](references/retired-contracts.md)。
+
+本 skill 保留两件默认装：
 
 - 署名与会话 id 注入：`check-ai-signature.sh`（commit-msg）。
 - 提交门禁：`commit-gate.sh`（pre-commit 调 `nexusops-plugins commit`）。
 
-## Known Bad Patterns（AI 易踩陷阱）
+## 陷阱三层
 
-AI 容易写错的高频陷阱清单，编码/审查时对照避坑。项目侧走三层（initialize 产）：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），完整清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻），骨架底稿在 `ainmm:ainmm-init` 的 `references/pitfalls/`（init 自带自 seed）。
+| 层 | 载体 | 加载 |
+| --- | --- | --- |
+| 红线精选与索引 | `.claude/rules/known-bad-patterns.md` | 自动 |
+| 完整清单 | `.claude/pitfalls/<stack>-pitfalls.md` | 按需 |
+| 底稿 | `ainmm-init/references/pitfalls/` | init 自 seed |
 
-三层结构约定（rules/ 只放红线索引、完整清单下沉 pitfalls/、P0/P1/P2 分级）见 [references/pitfalls-layout.md](references/pitfalls-layout.md)。
+三层结构约定见 [pitfalls-layout.md](references/pitfalls-layout.md)。python / go 无底稿，项目侧发现后填实。
 
-陷阱底稿按栈在 `ainmm:ainmm-init` 的 `references/pitfalls/`（java / react / vue / pytest / general；python / go 无底稿，项目侧由项目发现填实），协作偏航指向 collaboration-contract。项目专属类/包名按实际栈替换。
+## 红线
 
-## 规范红线
-
-- 不凭记忆，以 reference 原文为准。
-- 项目专属内容（部署/主题/架构）不在本 skill，agent 运行时 Grep 项目代码现状判断（不读项目本地 `.claude/rules/`）。
+- 不凭记忆，以 reference 原文为准。reference 是团队裁定的唯一真相源。
+- 项目专属内容（部署 / 主题 / 架构）不在本 skill。各项目不同，本 skill 只给通用骨架。
+- agent 运行时 Grep 项目代码现状。
+- 不读项目本地 `.claude/rules/` 取知识。通用方法论不依赖项目本地规则。
