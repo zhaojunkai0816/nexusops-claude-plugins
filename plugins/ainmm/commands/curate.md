@@ -1,5 +1,5 @@
 ---
-description: "知识库文档生命周期治理入口（手动触发，文档生命周期：保留 / 归位 / 蒸馏 / 删除 / 归档）——按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「治理知识库存量/清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。"
+description: "知识库文档生命周期治理入口（手动触发，文档生命周期：保留 / 归位 / 蒸馏 / 删除 / 归档）——按载体半衰期治理 decisions/topics/backlog/requirements/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「治理知识库存量/清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。"
 argument-hint: "<治理范围，如：只治理 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ---
@@ -34,7 +34,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 | [docs/requirements/](../../../docs/requirements/) | 已确认需求、验收基线 | 系统还在就保留 | 只剪过程态；系统消失/被替代才删 epic |
 | [docs/topics/](../../../docs/topics/) | 研究/设计缓存 | 有独有增量，或仍服务现状 | 归位 / 精简 / 删除 |
 | [docs/backlog/](../../../docs/backlog/) | 未确认想法 | 未否决 + 仍有价值 | 消费即销账；超期复评 |
-| [docs/debt/](../../../docs/debt/) 台账 | 债务真相 | open / accepted | 已偿还且有验证证据 → 删详情 |
 | [.claude/memory/](../../../.claude/memory/) | 会话经验缓存 | 活跃 pending 或未沉淀 | 已解决/已沉淀 → 删 + 索引同步 |
 | [.claude/todo/](../../../.claude/todo/)、[.claude/plans/](../../../.claude/plans/) | 过程产物 | 仍有未完成项 | 完成 → 先蒸馏，再删 |
 | `.claude/rules/` / `AGENTS.md` / `README` / 模块 README | living 现状说明 | 永远保留 | 只精简/改写，不删 |
@@ -56,7 +55,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 信号分级：
 
-- **强信号（可删）**：ADR 被完整取代、todo 全部完成、债务已偿还且有验证证据、功能已不存在、内容完全重复于更权威载体。
+- **强信号（可删）**：ADR 被完整取代、todo 全部完成、功能已不存在、内容完全重复于更权威载体。
 - **中信号（提议，人确认）**：零活跃引用、超过 TTL、实现的 feature 已移除。
 - **弱信号（永不单独作为删除依据）**：文件旧、行数大、只是“看起来没人用”。
 

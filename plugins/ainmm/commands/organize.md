@@ -29,7 +29,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 - 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`；schema 见本仓库 [project.example.yaml](../../../project.example.yaml)）。缺失 = 内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑（手动入口不因自动消费开关被静默跳过）。
 - `git status` 检查工作区；不干净时建议先提交/开分支（重构要可回滚）。
-- **方法论可用性**：知识方法论在单一 skill `ainmm:ainmm-knowledge`（references 分结构 / 内容 / 审计 / 技术债 / 检索五份，按当前阶段读对应 reference）。
+- **方法论可用性**：知识方法论在单一 skill `ainmm:ainmm-knowledge`（references 分结构 / 内容 / 审计三份，按当前阶段读对应 reference）。
   - 不可用时直接 Read 对应 reference（`${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/ainmm-knowledge/references/*.md`）。
   - 跨插件方法论（`architecture:explore` 等）按路由 Skill 加载。
   - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
@@ -64,7 +64,7 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
 
 | 维度 | 判定 | 证据 |
 | --- | --- | --- |
-| 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + Read `ainmm:ainmm-knowledge` |
+| 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR 命名 | `docs check` + Read `ainmm:ainmm-knowledge` |
 | 覆盖 | 模块/服务/表/域/链路/UI/基础设施/运维/SOP 是否有对应文档；covered / thin / missing | CRG + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 按文档类型深度契约逐项核（权威表见 `ainmm:ainmm-knowledge` 第 2 节） | 脚本指标 + 语义复核 |
 | 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构（块 >300 字 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + 脚本（`nexusops-knowledge audit` 的 prose 指标） |
@@ -119,7 +119,7 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
 
 ## 阶段 4 · 分组归位
 
-按 Read `ainmm:ainmm-knowledge` 结构 reference 的标准目录清单对账目标结构：
+按 `nexusops-knowledge docs new` 的类型清单与项目 `docs/README.md` 对账目标结构：
 
 - 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
 - **存量 `data-model/`**：数据架构设计（ER / 约束 / 索引推导 / 取舍）并入 `architecture/<子系统>/`；字段字典 / DDL 直接读模型代码 / 迁移脚本，不迁移清单；清空后删目录。数据架构新产出同样落 `architecture/`，不重建独立目录。
@@ -142,11 +142,9 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
 
 ```
 你是知识文档作者（不是评审者）。目标：<path>；文档类型：<type>。
-MANDATORY：先按域 Skill 加载 `ainmm:ainmm-knowledge`（写法）与
-`ainmm:ainmm-knowledge`（深度契约）；结构/落点按 `ainmm:ainmm-knowledge`，
-技术债按 `ainmm:ainmm-knowledge`（不可用则 Read <methodology-file>/<audit-file>），
-按「知识文档深度契约」与写法节执行；再按路由 Skill 加载 <route skill>（若可用），
-按其方法论与证据模型执行。
+MANDATORY：先按域 Skill 加载 `ainmm:ainmm-knowledge`（写法与深度契约）；
+结构/落点按 `ainmm:ainmm-knowledge`，按「知识文档深度契约」与写法节执行；
+再按路由 Skill 加载 <route skill>（若可用），按其方法论与证据模型执行。
 证据：<代码路径 / CRG 查询 / ADR / 需求>。
 现有文档：<path>（<confirmed? 已确认 → 只输出 unified diff；否则可整体重写>）。
 审计发现：<findings>。
@@ -167,7 +165,6 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | `domain/**` | `ainmm:ainmm-knowledge` 写法节 + `architecture:explore`（若可用）证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document 模式）；设计系统深查可加 `ui-ux-pro-max:design-system` | 路由/页面/组件、截图 |
-| `debt/**` | `architecture:risk-review` | 代码、度量、评审发现 |
 | `requirements/**`、`spec/**`、`backlog/**` | 不改写内容，只审计格式/过程泄漏；内容归产品链 | — |
 | `decisions/**` | `ainmm:ainmm-knowledge` ADR 节 + `architecture:explore`（若可用） | git 历史、代码、既有 ADR |
 

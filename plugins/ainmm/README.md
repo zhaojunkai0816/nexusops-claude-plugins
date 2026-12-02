@@ -17,7 +17,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 `/project:new` **探索代码库提取填实**这些（不是留空占位符），由 `/project:new` 加载 `ainmm:ainmm-init` 执行；`update` 演进后增量同步漂移、结构散乱时做结构重组；`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-observation` / `ainmm-init` 五个 skill 给评估/提升/规范/Self-Improving 学习闭环/观测/上下文初始化方法论。
 
-知识库建设与整理由 `/ainmm:organize`（整理到规范态）/ `/ainmm:audit`（体检）/ `/ainmm:curate`（生命周期治理）三入口 + 单一方法论 skill `ainmm:ainmm-knowledge`（references 分五份）承担。
+知识库建设与整理由 `/ainmm:organize`（整理到规范态）/ `/ainmm:audit`（体检）/ `/ainmm:curate`（生命周期治理）三入口 + 单一方法论 skill `ainmm:ainmm-knowledge`（references 分三份）承担。
 
 ## 组件清单
 
@@ -27,13 +27,13 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `nexusops-insight harness` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
 | 入口 command（手动触发） | `/ainmm:organize` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
 | 入口 command（手动触发） | `/ainmm:audit` | 知识库只诊断体检：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；供 `/ainmm:organize` 按表修复。 |
-| 入口 command（手动触发） | `/ainmm:curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认。 |
+| 入口 command（手动触发） | `/ainmm:curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认。 |
 | skill | `ainmm:ainmm-init` | AI 上下文初始化方法论（hidden，由 `/project:new` 主会话直接加载执行）：TodoWrite 跟踪进度，扫现状 → AskUserQuestion 收齐可选模块 / 覆盖策略 / 插件子集 → 按决策生成 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules 与可选模块（步骤 1-12：扫描 → 装配决策 → 私有信息收口 → PREREQUISITES → AGENTS.md → docs → 机制 rules → 门禁 → 观测清理 → CRG → 验证输出）。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、上下文分层与载体卫生；`/project:new` 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
 | skill | `ainmm:ainmm-observation` | 自进化观测：对观测台账出维护视角报告（消费总览/死 skill/漏触发/过度触发），驱动 description 调优。 |
-| skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计 / 技术债 / 检索五份，按任务读）：结构与落点、内容写法、保鲜审计、技术债台账、检索协议。 |
+| skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计三份，按任务读）：结构与落点、内容写法、保鲜审计、todo / memory 载体。 |
 | hook | 观测采集·快照层 | 经 `nexusops-observability capture` 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写全局台账。 |
 | hook | 全记录明细库 | 全局台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
 | hook | 模式提炼器 | Stop 时经 `nexusops-observability distill` 统计失败/重复操作/工具异常候选，只产候选不改规则。 |
@@ -123,7 +123,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 ## 知识库与观测参考
 
-知识库方法论（结构 / 内容写法 / 保鲜审计 / 技术债 / 检索）与入口 `/ainmm:organize` / `/ainmm:audit` / `/ainmm:curate` 由本插件的 `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` 提供；update / 结构重组按需加载。
+知识库方法论（结构 / 内容写法 / 保鲜审计）与入口 `/ainmm:organize` / `/ainmm:audit` / `/ainmm:curate` 由本插件的 `ainmm:ainmm-knowledge` skill 提供；update / 结构重组按需加载。
 
 版本管理（SemVer / 提交规范 / CHANGELOG / Gate0 版本门禁）属项目工程纪律，归 project 插件；本插件在 update / 结构重组里按需加载 `project:version-management`，不在本插件维护。
 

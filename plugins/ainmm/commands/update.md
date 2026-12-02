@@ -64,7 +64,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ## 1.1 memory
 
 **位置约定**（统一标准，漂移即错位）：
-- **本地个人工作记忆**：正文 `.claude/memory/<name>.md`（一条一文件，frontmatter: name/description/metadata.type）+ 索引仓库根 `MEMORY.md`——**两者 gitignore，不进 git、不团队共享**（个人工作态才进 memory；团队级知识落 rules/pitfalls/docs，不进 memory）。
+- **本地个人工作记忆**：正文 `.claude/memory/<name>.md`（一条一文件，frontmatter: name/description/metadata.type）+ 索引仓库根 `MEMORY.md`——**两者 gitignore，不进 git、不团队共享**。新建走 `nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>`（自动补索引），校验 `nexusops-knowledge memory check`；团队级知识落 rules/pitfalls/docs，不进 memory。
 - `.gitignore` 须含 `.claude/memory/` 与 `MEMORY.md` 两行（缺即漂移，机械补）。
 - **不写全局** `~/.claude/projects/.../memory/`（那是 harness 默认，本项目收在项目目录内，同样只在本机）。
 - 约定真相源：项目 `AGENTS.md`「记忆」段（`/project:new` 生成），不在此复制。
@@ -75,7 +75,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **位置漂移**：`MEMORY.md` 在 `.claude/memory/` 下而非仓库根 → 识别为漂移，建议迁移（根 `MEMORY.md` 索引 + `.claude/memory/` 正文）。
 - **旧目录残留**：`.claude/agent-memory/` 等其他 memory 目录名存在（尤其空目录或未进 `.gitignore`）→ 列清单迁移到 `.claude/memory/` 后删除；空目录可直接删。
 - **frontmatter 缺失**：正文缺 name/description/metadata.type 任一 → 标记补齐。
-- **索引↔正文对账**：
+- **索引↔正文对账**：先跑 `nexusops-knowledge memory check` 拿确定性清单（孤儿正文 / 悬空索引 / 文头非法），再人工处置：
   - 孤儿正文：`.claude/memory/` 有文件但根 `MEMORY.md` 索引无对应行 → 标记补索引或删正文。
   - 悬空索引：根 `MEMORY.md` 指向不存在的 `.claude/memory/<name>.md` → 标记删索引行或补正文。
 - **过时 memory**：memory 是 point-in-time 观察，引用 `file:line` / 运行时行为前先核对当前代码；对象轴走 `nexusops-knowledge freshness`（确定性——条目引用源文件在条目落定后改过即 possibly_stale，memory 为 gitignore 例外显式纳入），命中项先核对当前代码再处置：过时则修正或删除（不保留"已知错误"的历史 memory），同步根 `MEMORY.md` 索引。
@@ -136,7 +136,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 - 扫 `docs/` 下**项目自身文档**（排除 .gitignore 排除的第三方参考目录——如 `docs/superpowers/`/`docs/claude/` 等参考素材）。
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 目录表与知识地图。
-- 补 `docs/README.md` 目录表与知识地图（引用 `ainmm:ainmm-norms` 的 `references/context-template.md` 的 docs/README.md 段，**不复制**）。
+- 补 `docs/README.md` 目录表与知识地图：按 `nexusops-knowledge docs new readme` 生成的骨架补缺失节（已存在只补缺失行，不覆盖）。
 - **docs/README 职责对账**：`docs/README.md` 是唯一入口，只写定位/使用方式、目录表、知识地图、跨目录全局约定；发现逐文件手抄清单、生成索引段、单目录手册、状态跟踪 → 删除清单或收敛到详情文件，不逐目录建 README。
 - **生成索引清理**：根 `docs/README.md` 或目录 README 存在 `## 索引` 生成段 → 展示条目后删除；`requirements/README.md` 的状态台账不删。
 
@@ -144,13 +144,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 - **`.gitkeep` 占位对账**（机械项，自动修）：`docs/`、`requirements/`、`.autotest-loop/` 下目录**当前实际有 git 可见文件**（工作区存在的已跟踪文件，或未忽略的未跟踪文件）时，残留的 `.gitkeep` 占位删除；**空目录、只剩空子目录、只剩被 ignore 文件（如 coverage.db）、索引里有但工作区已删的文件，一律保留占位**（删了目录会从 git 消失）。ainmm 插件 hook 在 SessionStart/Stop 已自动兜底，此处对存量一次性清账。
 - **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，AGENTS.md「目录结构」段敏捷形态补丁）额外对 epic/feature 对账。
-  - **知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（按规范结构对账，偏差项提议迁移 `/ainmm:update` 的结构重组模式，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁）；代码已有 `debt-` 标记或架构评审/质量度量持续产债务而项目无 `docs/debt/` → 提议补技术债台账。
+  - **知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（按规范结构对账，偏差项提议迁移 `/ainmm:update` 的结构重组模式，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁）。
   - **术语表提议**：`docs/domain/` 已有多篇业务文档但无 `glossary.md` → 提议建术语表（懒填充不预填；每词条一小节——定义段 + 「别这么用」清单；规约见 `ainmm:ainmm-knowledge` 结构 reference 的 `domain/` 目录说明，audit 免深度契约）。
   - **知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；挂保鲜协议（frontmatter `source_files`/`anchor_commit`）的文档跑 `nexusops-knowledge docs drift --format json`（项目根执行）拿确定性清单（直接命中/间接影响/锚点问题/未纳管），命中 → 提示人工复核，确认态保护照旧不自动改写（协议与工具见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节）。
   - **未挂协议**的知识文档 → 提示纳管（补 source_files/anchor_commit）；对象轴新鲜度跑 `nexusops-knowledge freshness`（确定性）——引用源文件最后 git 提交晚于条目日期（+1 天缓冲）即 possibly_stale，gitignore 参考目录自动剔除，判据不可得如实标 unknown 不猜；命中提示人工复核，不自动改写（口径见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节）。
-  - **技术债台账对账**（存在 `docs/debt/`）：复审日期已过的 open/接受条目 → 提示复审；标 repaid/已关闭仍留详情文件、无验证证据 → 提示核验后删。
-  - 代码级条目的 `debt-` 标记与详情文件不一对一（有标记无文件/有文件无标记）→ 提示补登或删标记。
-  - 条目只有一句话/编号、缺固定小节（成因与取舍/影响/偿还/证据）→ 提示补全；近期有架构评审/质量度量产出而台账长期未动 → 提示同步捕获（判据见 `ainmm:ainmm-knowledge` 的「保鲜」节）。
   - **ADR 序号制迁移**：`docs/decisions/adr-<序号>-*.md` 序数编号命名 → 提议改 `adr-YYYYMMDD-<slug>.md`（日期取文头决策日，缺则取 git 首次提交日），同步改标题序号与互链。
   - **topic 日期前缀迁移**：`docs/topics/*.md` 缺 `YYYYMMDD-` 前缀 → 提议改 `YYYYMMDD-<slug>.md`（日期取 frontmatter `confirmed` / `date`，缺则取 git 首次提交日），同步改 `name` 与引用它的链接。
   - **`design/` 目录退役迁移**：`docs/design/` 存在（旧结构产物）→ 提议迁移（用户确认）：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`、前端呈现物 → `docs/ui/`，数字/序号前缀文件名一并改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 目录表同步。
@@ -205,7 +202,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ## 1.8 docs：过程产物与语义评审
 
-- **文件名标签**：文件名带日期标签（`2026-11-04-*.md`）→ 与里程碑/版本标签同处理（按内容语义改名；`decisions/` 的 `adr-YYYYMMDD-<slug>.md`、`debt/` 的 `debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`、`review/` 的带日期评审快照是规则例外）。
+- **文件名标签**：文件名带日期标签（`2026-11-04-*.md`）→ 与里程碑/版本标签同处理（按内容语义改名；`decisions/` 的 `adr-YYYYMMDD-<slug>.md`、`review/` 的带日期评审快照是规则例外）。
 - **报告产物落点**：`docs/` 出现 AINMM 评估 / 安全审计 / 跑批归档等结论性报告 → 提醒迁 `.claude/reports/<插件>/`，除非团队明确手动共享；`docs/review/` 只收带日期与状态的设计评审快照。
 - **旧脚手架空目录**：`.claude/scripts/` 只剩 `.keep`、`.claude/agent-memory/` 等旧目录 → 列清单确认删除；项目脚本统一根 `scripts/`，memory 统一 `.claude/memory/`。
 - **过程产物载体对账**（`.claude/` 下，机械项用户确认后执行）：
@@ -280,7 +277,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
     - 路径从 hook 执行目录可解析：子包 `.husky` 里写 `bash scripts/version-gate.sh` 会解析到子包内不存在的脚本 → 改 `../scripts/...` 或根相对路径。
     - hook 里出现内联旧署名逻辑、退役规则 ID 或自写校验 → 列清单改接薄入口。
   - **溯源配置对账**：`check-ai-signature.sh` 已装但 `project.yaml` 缺 `nexusops.rules.provenance.enabled: true` → 提议开启（团队共享配置）；post-commit 缺 `check-ai-signature.sh --post-commit` → 提议补（本地台账）。用户明确不要溯源 → 写显式 `enabled: false` 并在 README 说明，不留隐式缺省。
-  - **分工边界**：这些项目脚本管「人的提交」；模型侧提交纪律（AI 署名/凭据/debt 台账等）由已装插件 hook 零安装兜住，缺项目脚本 ≠ 模型侧裸奔，不重复装配。
+  - **分工边界**：这些项目脚本管「人的提交」；模型侧提交纪律（AI 署名/凭据等）由已装插件 hook 零安装兜住，缺项目脚本 ≠ 模型侧裸奔，不重复装配。
 
 ## 1.13 路径漂移（跨 memory / docs / AGENTS.md）
 
@@ -349,7 +346,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **rules**（确认后落盘）：新增 / 移除过时 / 合并重复，每项先问；协作契约缺模板新增条目（如「委派型任务：待确认点决策收账」）一并提议补行。rules 是项目自定真相源，update 只提议。**版本机制升级**：已装版本模块的项目——`.claude/rules/versioning.md` 旧「人决定」内容按最新骨架改写、`scripts/version-gate.sh` 的 `MODE` 按发版模式切换（freeze ↔ bump）与 pre-commit 行同步，均经用户确认后落盘。
 - **self-improving**（确认后落盘）：三态处置（有效保留 / 存疑修订 / 过时清理）+ 两型升维建议（知识进 rules / 操作固化 skill·hook；选型见 `ainmm:ainmm-self-improving` SKILL.md §5）。
 - **docs**：
-  - **自动修**：补 docs/README 目录表与索引、标记孤儿（不删第三方参考目录）；AGENTS.md 目录段按实际结构对账；文档正文里的绝对路径改写为相对项目根（先列清单，环境专属路径不动）；根 `TODO.md` 存在时 AGENTS.md 目录段补一行；**过期 `.gitkeep` 清理**（判据见上「`.gitkeep` 占位对账」——空目录/ignore-only 一律保留，机械项，ainmm hook 日常已自动兜底）。
+  - **自动修**：补 docs/README 目录表与知识地图、标记孤儿（不删第三方参考目录）；AGENTS.md 目录段按实际结构对账；文档正文里的绝对路径改写为相对项目根（先列清单，环境专属路径不动）；根 `TODO.md` 存在时 AGENTS.md 目录段补一行；**过期 `.gitkeep` 清理**（判据见上「`.gitkeep` 占位对账」——空目录/ignore-only 一律保留，机械项，ainmm hook 日常已自动兜底）。
   - **确认后落盘**：文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁（不产 rules 薄索引）；落点约定缺 flows 行 → 按 `ainmm:ainmm-knowledge` 结构 reference「需求流目录」节补丁补；缺知识库准入判据行 → 按 `ainmm:ainmm-knowledge` 补；存量 `docs/ainmm-docs-contents.md` / `.claude/rules/docs-convention.md` 迁移合并（真相源唯一化 AGENTS.md）。
     - story ID / 裸编号 / ADR 短号 → 按第十二节列渐进迁移清单（**文件名承载 ID**——`story-<域>-<NNN>` 如 `story-todo-001`：改名为语义简短标识，frontmatter `id:` 不变，同步索引与正文链接，代码注释里的文档路径引用改指稳定 ID）。
     - `.claude/todo/` 命名与过期清理、`specs/<specId>/pending.md` 并入对应交付卡 `DECISIONS.md` 或 `.claude/specs/DECISIONS.md`；`.claude/specs/` 旧小写固定名（`decisions.md` / `tasks.md` / `test-design.md` / `spec.md` / `plan.md` / `ui-design.md`）→ 改名大写；`decisions/` 误放 → 载体分流迁移。
@@ -387,7 +384,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）；**verification-gates 测试作用域对账**：Gate3/Gate4 缺受影响集命令或全量触发条件时，列「建议人工确认」补（不自动改语义）。
 - [ ] 可执行运维入口：常用操作有脚本入口、AGENTS.md/rules 无裸命令序列、Gate 引用的脚本存在；缺脚本项已列漂移（用户拒绝生成的不标完成）。
 - [ ] docs：`README.md` 有目录表与知识地图、无生成索引段、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）。
-  - 技术债台账复审/关闭证据/`debt-` 代码标记对账已提示（有 `debt/` 时）。
   - **对象轴新鲜度已跑**（`nexusops-knowledge freshness`）：possibly_stale / unknown 分组已列出、命中项提示人工复核未自动改写。
   - **做了语义评审时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec `sources` 与镜像路径对应、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单。

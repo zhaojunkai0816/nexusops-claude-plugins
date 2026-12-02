@@ -510,7 +510,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | --- | --- |
 | agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
 | ainmm | 上下文初始化 / 对账 / 清理 / 重组 / eval |
-| knowledge | 知识库建设与整理：结构装配 / 内容写法 / 保鲜审计 / 技术债 / 检索 |
+| knowledge | 知识库建设与整理：结构装配 / 内容写法 / 保鲜审计 / todo 与 memory 载体 |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
 | tdd | 红-绿-重构循环与遗留代码补测 |

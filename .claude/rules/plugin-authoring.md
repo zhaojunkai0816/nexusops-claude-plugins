@@ -33,7 +33,7 @@ paths:
   - ZCode 侧需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled: true`；`mod` 型进程内 hook 仅 Claude Code，ZCode 不适用，README 标注降级。
   - Stop 收尾复查 / PreToolUse 门禁 / FAILURE_MODE 开关的机制与裁定见 `docs/topics/20261111-hook-reliability-and-gates.md`。
 - **lint 规则约定**：
-  - 规则实现与文档收编独立仓 **nexusops-plugins-cli**（Node/TS，`nexusops-plugins` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费索引（`docs/references/lint-rules.md` 指向 CLI）。
+  - 规则实现与文档收编独立仓 **nexusops-plugins-cli**（Node/TS，`nexusops-plugins` CLI）——本仓只留 hook 装配（hooks.json + 薄启动器，shell 只留解释器解析，不承载检测逻辑）与消费入口（`nexusops-plugins list/explain` 指向 CLI）。
   - 新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；定位用 `nexusops-plugins list / explain <规则ID>`；规则 ID 全局唯一 `<stack>-<规则名>`。
   - **不重复 L2 工具链**：格式化/通用 lint 归项目 Gate（prettier/ruff/checkstyle/eslint），hook 只做项目约定或 L2 快速投影；度量（crapper/mutator/dryer）归 `code-quality:quality-metrics`（L3 周期跑）。
 - 失败静默见第三节。
@@ -123,7 +123,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 命令/agent 的用户可见输出契约：第一句用结果语言；评审枚举（`approve` / `request_changes` / `block`、`critical` / `important` / `suggestion`、`PASS` / `CONDITIONAL_PASS` / `FAIL`、`PROVEN` / `NOT PROVEN`）必须翻成人话，枚举只留技术结论字段（反模式二十四）。
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
-- [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配与 `docs/references/lint-rules.md` 索引；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。
+- [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配；规则文档与索引在 CLI 仓；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。
 - [ ] 插件文案无项目名关联（来源归属/项目文档锚点/项目专属库名——见 `known-bad-patterns.md` 反模式十二）；插件内容无暂缓/不确定/预研表述（讨论落 `docs/topics/`——见反模式十八）。
 - [ ] 守 `.claude/rules/` 体量：单文件目标 ≤150 行（常驻自动加载）；超出把完整反例/判例/清单下沉 `.claude/pitfalls/`，rules 留红线 + 索引——下沉的是条件性明细，不是必读操作步骤（反模式十四判据：条件性不是行数）。

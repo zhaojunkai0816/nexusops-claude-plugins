@@ -87,6 +87,7 @@
 ## 记忆（本地）
 
 - 索引 `MEMORY.md` + 正文 `.claude/memory/<name>.md`（一条一事实，frontmatter: `name` / `description` / `metadata.type`），两者 gitignore，不跟 repo 走、不团队共享、跨机器不同步。
+- 新建 / 校验走 `nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>` / `memory check`；骨架与索引由 CLI 维护，不手写。
 - 团队级知识不进 memory：按知识库准入三判据落 `docs/` 或项目规则（rules/pitfalls）；memory 只记个人工作态、时序细节与待续事项。
 - 过时即删，不保留「已知错误」的旧记忆；引用 `file:line` 前先核对当前代码。
 

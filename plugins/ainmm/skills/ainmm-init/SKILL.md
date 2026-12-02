@@ -27,7 +27,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 ## 1. 读模板
 
 - Read `ainmm:ainmm-norms` 的 `references/context-template.md`（结构与装配判定说明）。
-- Read 同目录 `references/memory-template.md`（MEMORY.md 空索引骨架）。
+- MEMORY.md 空索引由 `nexusops-knowledge memory init` 生成，不读模板。
 - 生成类产物用本插件模板，不凭记忆重打骨架：
   - AGENTS.md ← [模板](references/templates/AGENTS.md.tmpl)
   - PREREQUISITES.md ← [模板](references/templates/PREREQUISITES.md.tmpl)
@@ -70,12 +70,12 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ### Q1 知识库
 
-- 先盘点既有知识载体与规范结构的偏差（形态与处置见 `ainmm:ainmm-knowledge` 结构 reference 第一步）。
+- 先盘点既有知识载体与规范结构的偏差（形态与处置见 `ainmm:ainmm-knowledge` 结构 reference「存量迁移」节）。
 - 既有布局不是遵循对象：自造目录 / 散落文件列迁移清单（确认后交 `/ainmm:update` 结构重组模式归拢）。
 - 外部 wiki / 文档站只留入口指针不复制。
 - 「仓库即知识库」按产物形态例外。
 - 无既有载体 → 初始化只建根：步骤 7 跑 `init` 建 `docs/` + README，不预建子目录。
-- 目录按需创建：有真实知识要落时再 `add <类型>`。本次扫描到已有可归位的知识（散落文档、既有 ADR / 债务），按归属 `add` 对应目录并迁入，不建空目录。
+- 目录按需创建：有真实知识要落时再 `add <类型>`。本次扫描到已有可归位的知识（散落文档、既有 ADR），按归属 `add` 对应目录并迁入，不建空目录。
 - 需求流目录只在用户确认要跑需求流时建。
   - 信号：已有 `docs/requirements/` 等需求目录。
   - 或用户明说要跑 `/agile-dev:design` / `/agile-dev:director`。
@@ -252,8 +252,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 初始化只建根，目录按需创建（创建动作见 `ainmm:ainmm-knowledge` 结构 reference「创建动作」节）：
 
-- 建 `docs/README.md`：按 `ainmm:ainmm-knowledge` 结构 reference「docs/README.md 骨架」节落盘，已存在跳过。
-- 本次有可归位的真实知识时，建对应目录并写首篇文档（不建空目录、不建目录 README）。
+- 建 `docs/README.md`：`nexusops-knowledge docs new readme`（已存在跳过；不凭记忆重打）。
+- 本次有可归位的真实知识时，`nexusops-knowledge docs new <type> --slug <kebab>` 建目录 + 首篇文档（不建空目录、不建目录 README）。
 - `docs/README.md` 是知识库唯一入口，不凭记忆重打。
 - 建议 `project.yaml` 配 `nexusops.knowledge.enabled: true`。
 - 目录定位统一在根 README。
@@ -269,9 +269,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ### MEMORY.md
 
-- 项目根无 → cp `ainmm:ainmm-norms` 的 `references/memory-template.md` 落盘（空索引骨架，不重打）。
+- 项目根无 → 运行 `nexusops-knowledge memory init`（已存在跳过）。
   - 同步补项目 `.gitignore` 两行：`.claude/memory/` 与 `MEMORY.md`。
-- 已有 → 不覆盖。
+- 已有 → 不覆盖；后续新建记忆走 `nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>`（自动补索引），校验 `memory check`。
   - `.gitignore` 缺两行仍补（机械项）。
 
 ### 机制 rules（项目 `.claude/rules/` 缺才生成；扫真实信息填实）
@@ -321,7 +321,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 9. 落地 Gate0 提交门禁（git hooks）
 
-分工：模型侧提交纪律（凭据、debt 台账、过程产物、私有配置）已由已装插件 hook 兜住；本步装项目 git hook 管「人的提交」，两边同规则同判定、不重复装配。
+分工：模型侧提交纪律（凭据、过程产物、私有配置）已由已装插件 hook 兜住；本步装项目 git hook 管「人的提交」，两边同规则同判定、不重复装配。
 
 用安装脚本一次装好，不手抄接线。门禁逻辑模板在 `ainmm:ainmm-norms` 的 `references/scripts/`，薄转发 hook 模板在 [references/templates/githooks/](references/templates/githooks/)：
 
@@ -436,10 +436,10 @@ agent 自理，不拿「请自己跑命令」打发用户：
 | 要做什么 | 读哪 |
 | --- | --- |
 | AGENTS / docs / MEMORY / project.local.yaml / PREREQUISITES 骨架 | 可复制模板 `references/templates/*.tmpl`（本 skill）+ 判定说明 `ainmm:ainmm-norms` 的 `references/context-template.md`（步骤 1 已读） |
-| MEMORY 空索引骨架 | 同目录 `references/memory-template.md`（步骤 8 cp） |
-| 知识目录清单 / 按需创建 / 创建动作 | `ainmm:ainmm-knowledge` 结构 reference |
+| MEMORY 空索引骨架 | `nexusops-knowledge memory init` |
+| 知识目录清单 / 按需创建 / 创建动作 | `nexusops-knowledge docs new`（类型与落点）+ `ainmm:ainmm-knowledge` 结构 reference |
 | 知识内容方法论 | `ainmm:ainmm-knowledge` |
-| 审计与深度契约 / 技术债台账 | `ainmm:ainmm-knowledge` / `ainmm:ainmm-knowledge` |
+| 审计与深度契约 | `ainmm:ainmm-knowledge` 的 `audit.md` |
 | 陷阱三层结构约定 | `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md` |
 | 代码探索方法论与 AGENTS.md 代码探索段骨架 | `ainmm:ainmm-norms` 的 `references/code-exploration.md` + `code-review-graph:code-review-graph` skill |
 | 门禁底稿（门序 / 判定口径 / 受影响集表 / 全量触发条件） | 本 skill 的 `references/verification-gates.md` |

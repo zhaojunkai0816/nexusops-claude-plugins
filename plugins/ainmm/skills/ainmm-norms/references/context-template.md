@@ -19,11 +19,11 @@
 
 ## docs/ README 骨架
 
-`docs/README.md` 是知识库唯一入口（目录表 + 知识地图 + 跨目录约定），骨架见 `ainmm:ainmm-knowledge` 结构 reference 的「docs/README.md 骨架」节；知识目录按需创建，不另设目录 README。
+`docs/README.md` 是知识库唯一入口（目录表 + 知识地图 + 跨目录约定），由 `nexusops-knowledge docs new readme` 生成（已存在跳过）；知识目录按需用 `docs new <type>` 创建，不另设目录 README。
 
 ## MEMORY.md 骨架（根，空索引，本地记忆）
 
-cp 本文件同目录 `memory-template.md` 到项目根为 `MEMORY.md`（骨架唯一真相源，全是注释占位）。
+运行 `nexusops-knowledge memory init` 建空索引（已存在跳过）；新建记忆走 `nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <user|feedback|project|reference>`，自动补索引行；校验 `nexusops-knowledge memory check`。
 
 ## `project.local.yaml` 骨架（项目根，机器私有信息收口）
 

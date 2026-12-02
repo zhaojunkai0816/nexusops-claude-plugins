@@ -105,7 +105,7 @@ nexusops-insight harness --root <项目根> [--format json] [--only <规则ID,..
 - `auto-load-restatement`：对「规则自动加载」本身的复述（「项目规则已自动加载」等）——整句删掉，规则已在上下文里。
 - `load-process-narration`：长篇描述「读 AGENTS.md/MEMORY + rules」的加载过程——一句「加载项目 rules」带过，加载是 harness 的事。
 - `memory-rule`：`.claude/rules` 有记忆专用文件——本地记忆压到 AGENTS.md 三行后提议删文件。
-- `prose-date`：正文变更史日期——删日期（ADR/debt ID、外部出处、格式示例除外）。
+- `prose-date`：正文变更史日期——删日期（ADR 日期、外部出处、格式示例除外）。
 - `monster-table-cell`：表格单元格 >300 字——明细下沉小节或 reference。
 - `summary-duplication`：SKILL.md 与自家 references 重复长行——只留一处。
 

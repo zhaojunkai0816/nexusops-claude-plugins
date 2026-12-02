@@ -15,7 +15,7 @@ user-invocable: false
 知识沉淀的形态就是既有载体的条目，不建案例库、不加新知识文档类型、不在项目新建 rules 文件，操作固化走平台既有能力载体：
 
 - 知识载体：
-  - `.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）。
+  - `.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）。新建走 `nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>`（自动补索引），校验 `memory check`。
   - `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/project:new` 产的三层体系之一）。
   - 落 memory 前先过团队知识分流判据（见项目 AGENTS.md「记忆」段）。
   - 团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
@@ -91,7 +91,7 @@ user-invocable: false
 
 - 中途打断/上下文压缩前：学习事件清单随未完成工作落 `.claude/todo/<YYYYMMDD>-<slug>.md`。
 - todo 文件名日期在前、slug 内容语义，下次会话可续提，学习事件不随会话蒸发。
-- todo 条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办与技术债的记录格式」节（§3.2）执行。
+- todo 条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办记录格式」节（§3.2）执行。
 
 ## 3. 沉淀判据（agent 自判，宁缺毋滥）
 

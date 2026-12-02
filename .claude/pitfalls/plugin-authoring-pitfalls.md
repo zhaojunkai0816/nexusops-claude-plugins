@@ -471,7 +471,7 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
 
 #### 反例
 
-tdd-method 把 GREEN 三策略表、RED 失败三分类、技术债交接规则、判例拆进 `references/green-strategies.md`——**66 行小文件被正文引用 4 次**（「选用判据见 green-strategies 一」「失败三分类判定见 green-strategies 四」「技术债见 green-strategies 三」），每次红绿循环都可能要跳这个文件：主场景高频内容被当成了条件性内容。
+tdd-method 把 GREEN 三策略表、RED 失败三分类、临时实现交接规则、判例拆进 `references/green-strategies.md`——**66 行小文件被正文引用 4 次**（「选用判据见 green-strategies 一」「失败三分类判定见 green-strategies 四」「临时实现见 green-strategies 三」），每次红绿循环都可能要跳这个文件：主场景高频内容被当成了条件性内容。
 
 #### 为什么错
 
@@ -480,7 +480,7 @@ tdd-method 把 GREEN 三策略表、RED 失败三分类、技术债交接规则�
 
 #### 正例
 
-- 三策略表、失败三分类、技术债规则并回 tdd SKILL.md 对应节（132→175 行），删该文件、引用跳转清零。
+- 三策略表、失败三分类、临时实现规则并回 tdd SKILL.md 对应节（132→175 行），删该文件、引用跳转清零。
 - 相邻场景的小文件对可合并：同一条工作流的两段（构建+评测、选型+编排）各 100 行上下，合并成一份 200-250 行（skill-design references 6→4 份），跳转次数减半。
 
 #### 边界
@@ -796,26 +796,25 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 skills/<skill>/references/
 └── methodology.md   # 423 行、12 个 H2：
     # 分流矩阵 / 沉淀三问 / 文档写法 / 知识组织 / 知识地图 /
-    # 反向填实 / 回源 / 保鲜 / 技术债台账 / 配置计划 / 检索协议 / 深度契约
+    # 反向填实 / 回源 / 保鲜 / 配置计划 / 检索协议 / 深度契约
 ```
 
-（写文档的人被迫加载技术债偿还流程；查知识的人被迫加载 SOP 写法；`/ainmm:organize` 只为读深度契约也要读全篇。）
+（写文档的人被迫加载后端部署流程；查知识的人被迫加载 SOP 写法；`/ainmm:organize` 只为读深度契约也要读全篇。）
 
 ### 为什么错
 
 - **加载成本按最宽消费者计**：reference 是按需加载的，但一个文件只能整体加载。混装后每次加载都付全量 token。
 - **导航失效**：12 个并列 H2 没有主次，读者不知道从哪读起；节号引用（「第 9 节」）一旦拆文件全部失效。
-- **修改耦合**：改技术债流程和改写文档写法落在同一文件，diff 互相干扰，评审也要读无关内容。
+- **修改耦合**：改部署流程和改写文档写法落在同一文件，diff 互相干扰，评审也要读无关内容。
 
 ### 正例
 
 按**消费者**拆，不按章节拆：
 
 ```text
-skills/ainmm-knowledge/references/content.md    # 写作主干：分流 / 沉淀 / 写法 / 组织 / 知识地图 / 回源
-skills/ainmm-knowledge/references/debt.md       # 技术债：只有管债务的人读
-skills/ainmm-knowledge/references/audit.md      # 保鲜 + 深度契约 + 审计：/ainmm:organize 读
-skills/ainmm-knowledge/references/retrieval.md  # 检索协议：消费侧 agent 读
+skills/ainmm-knowledge/references/content.md    # 写作主干：分流 / 沉淀 / 写法 / 回源
+skills/ainmm-knowledge/references/structure.md  # 结构 / 多模块落位 / 需求流目录
+skills/ainmm-knowledge/references/audit.md      # 保鲜 + 深度契约 + 审计
 ```
 
 - 每个 SKILL.md 开头写清边界与兄弟 skill，核心方法论留在本文件。
@@ -1028,7 +1027,7 @@ where=guardian
 
 - ❌「2026-11-05 起 dev 入口退役并入」——git 已有提交时间，living 文档只写现状。
 - ✅「技术链入口在 director」；变更史留在 git / ADR / docs 状态段。
-- 边界：`adr-YYYYMMDD-*.md`、`debt-YYYYMMDD-*` 是 ID 不是变更史；外部文章出处日期、ISO-8601/SQL 格式示例保留。
+- 边界：`adr-YYYYMMDD-*.md` 是 ID 不是变更史；外部文章出处日期、ISO-8601/SQL 格式示例保留。
 
 ### 反例五：README / 表格堆明细
 
@@ -1041,7 +1040,7 @@ where=guardian
 - ❌ 红旗节三条全是别处子集：「测试一跑就过」RED 验证节已说，「说不出为什么失败」失败三分类已覆盖，「以后再加测试」合理化表首行。
 - ❌ 验证清单 10 条逐条映射回正文（分层判据 / GREEN 三策略 / 受影响范围 / 重构触发器 / 收尾硬门），正文讲完再列一份副本。
 - ❌ 铁律「没有例外」与分层表「CRUD/接口/UI 可 code-first」字面冲突——模型读到只会二选一：推翻分层，或降权整份文档。
-- ✅ 一条规则只写一份，「跳了 TDD → 回铁律重来」并进最相关的验证节一句；清单里独有的落点（`docs/debt/` 台账 + `debt-` 标记）并入正文对应段后整节删；铁律补辖域句「辖域 = 分层表判为 test-first 的代码」。
+- ✅ 一条规则只写一份，「跳了 TDD → 回铁律重来」并进最相关的验证节一句；清单里独有的落点（交付记录 + 代码注释）并入正文对应段后整节删；铁律补辖域句「辖域 = 分层表判为 test-first 的代码」。
 
 ### 为什么错
 

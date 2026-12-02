@@ -1,40 +1,36 @@
 ---
 name: ainmm-knowledge
-description: "项目知识库建设与整理：结构与落点（建 docs 根/按需建目录/迁移/需求流落点/AGENTS.md 目录段）、内容写法（沉淀判断/载体分流/正文结构/知识地图/SOP/ADR/回源）、保鲜审计（漂移/深度契约/审计六维/验收）、技术债台账、检索协议。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/技术债台账/债务编号与偿还/知识怎么查/按目录路由查文档」时使用。"
+description: "项目知识库建设与整理：结构落点、内容写法、保鲜审计、检索协议、todo 与 memory 载体。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/知识怎么查/按目录路由查文档/todo 怎么写/memory 怎么写/待办记哪/记忆存哪」时使用。"
 user-invocable: false
 ---
 
 # ainmm-knowledge —— 项目知识库建设与整理
 
-一份知识库方法论，覆盖五类工作流。按当前任务读对应 reference 全文（本页只做路由与共享约定，不复述细节）。
+项目落点的真相源是项目 `AGENTS.md`「目录结构」段与 `docs/README.md`；本 skill 只保留不能 CLI 化的语义判定。
 
-## 工作流路由
+## 开工顺序
 
-| 工作流 | 何时读 | reference |
-| --- | --- | --- |
-| 结构与落点 | 初始化建 `docs/` 根、按需建目录、需求流目录落点、AGENTS.md 目录段、docs/README 骨架 | [structure.md](references/structure.md) |
-| 内容写法 | 什么该沉淀、载体分流、正文结构与可读性、知识地图、SOP/ADR/契约写法、回源 | [content.md](references/content.md) |
-| 保鲜与审计 | 过期与漂移、深度契约、审计六维、验收记分卡 | [audit.md](references/audit.md) |
-| 技术债台账 | 准入判据、编号与代码标记、详情 + 索引、偿还闭环、复审 | [debt.md](references/debt.md) |
-| 检索协议 | 按意图定位目录、`rg` 检索、一跳读源 | [retrieval.md](references/retrieval.md) |
+1. 定位：读 `AGENTS.md` 目录段 / `docs/README.md` 知识地图，再用 `rg` 搜文件名或 frontmatter `description`。
+2. 新建：`nexusops-knowledge docs new <type>`（不带 type 列出类型与落点）。文件名、文头、必备小节由 CLI 生成，不手写。
+3. 校验：`nexusops-knowledge docs check [--type <type>]`；ERROR 清零再交付。
+4. 保鲜：`nexusops-knowledge docs drift`（协议挂载文档）、`nexusops-knowledge freshness`（对象轴）、`nexusops-knowledge audit`（深度与指标）。
 
-## 模板与脚手架
+## 会话载体
 
-- 根 README 骨架：[structure.md](references/structure.md)「docs/README.md 骨架」节，按其落盘 `docs/README.md`，不凭记忆重打。目录定位统一在根 README。
-- 按需目录：有真实知识要落时直接建目录并写首篇文档，不预建空目录、不建目录 README。
-- 文件模板 ADR：[adr-template.md](references/adr-template.md)。
-- 文件模板债务：[debt-template.md](references/debt-template.md)。
+- `.claude/todo/`：`nexusops-knowledge todo new --slug <kebab>` 生成六段骨架，`todo check` 校验命名与完成项残留。
+- `.claude/memory/` + `MEMORY.md`：`memory init` 建空索引，`memory new --slug <kebab> --description <摘要> --type <user|feedback|project|reference>` 生成文头并补索引，`memory check` 校验文头与索引一致性。
 
-## 共享约定
+## 语义判定
 
-- 落点真相源：目录结构以项目 `AGENTS.md`「目录结构」段为准，不另造影子约定。
-- 保鲜协议：知识文档挂 frontmatter `source_files` / `anchor_commit`，供确定性审计（详见 audit.md）。
-- 命令编排：`/ainmm:organize` 整理、`/ainmm:audit` 体检、`/ainmm:curate` 治理，都编排本 skill 的判定。
-- 语义复核由子代理读正文 + 一跳引用，不替代确定性检查。
-- 确定性工具（插件 `scripts/`，`${CLAUDE_PLUGIN_ROOT}` 定位）：
-  - `nexusops-knowledge docs`：规范检查（check）/ 保鲜漂移（drift）。
-  - `nexusops-knowledge audit`：审计指标。
-  - `nexusops-knowledge freshness`：对象轴新鲜度。
-  - `nexusops-knowledge scan`：生命周期扫描。
-  - `job-ledger.py`：整理 / curate 续跑账本。
-- 配置：`nexusops.knowledge` 段 schema 见 `project.example.yaml`，读取见 `/ainmm:organize`。
+| 场景 | reference |
+| --- | --- |
+| 审计 / 整理 / 补全：审计六维、深度契约、整理动作 | [audit.md](references/audit.md) |
+| 写正文：什么该写、怎么写、回源 | [content.md](references/content.md) |
+| 项目结构：多模块落位、需求流目录、AGENTS 目录段 | [structure.md](references/structure.md) |
+
+## 硬约束
+
+- 只写代码 / DDL / OpenAPI / CRG 推导不出的内容；要清单直接读源，不写、不生成替代文档。
+- 断言带证据：结构性断言标 `file:line`，链路配 mermaid，推断显式标 `assumed` / `inferred` / `unknown`。
+- `confirmed` 文档只给 diff，不直接覆盖；过期即删（git 兜底），不写墓碑句。
+- 需求流文档（story / AC / 字段约束 / spec）的内容规约归 `product-design:product-design-method` 的 `requirements-lifecycle`；本 skill 只管落点与格式校验。
