@@ -15,7 +15,7 @@ description: "Agent Skill 静态质量评审：触发元数据硬门（不过门
 | 结论级场景：新 skill 发版前 / 外部 skill 收录选型前 / 下线合并决策在即且无观测与 eval Δ 可交叉 | deep 多视角 | 先读 [references/multi-perspective.md](references/multi-perspective.md) |
 | 同域两个 skill 二选一 / 同族合并取舍 | compare 对比 | 先读 [references/compare.md](references/compare.md) |
 
-用户没说模式就按单评执行；deep 与 compare 都是 opt-in（多视角 ≈ N 倍 token，不默认跑）。评审产出的改进清单要动手改 → 执行手术与复评闭环查 `plugin-dev:skill-refine`。
+用户没说模式就按单评执行；deep 与 compare 都是 opt-in（多视角 ≈ N 倍 token，不默认跑）。评审产出的改进清单要动手改 → 按 `plugin-dev:skill-design` 的 [refine-playbook.md](../skill-design/references/refine-playbook.md) 逐项手术。
 
 ## 一、评审前提：心智校准
 
@@ -208,6 +208,40 @@ md 排版硬指标（官方语料实测基线）：
 - 命中任一，锚点降 2 档。多条全中，落 0-3。
 
 内容编排硬指标：文头定位/边界/真相源信封、节尾红线速览、复述正文的 Checklist、论证句/理念句、预载式「必读/先读」级联，出现任一，D8 最多 6 分。正文按祈使句一行一动、判据黑白名单写。
+
+### 机检闭环与验收
+
+评审前跑基线，改完复验：
+
+```bash
+python3 <plugin-dir>/scripts/prose-style-check.py plugins/<name>
+python3 <plugin-dir>/scripts/skill-dup-check.py plugins/<name>
+python3 <plugin-dir>/scripts/skill-vocab-check.py plugins/<name>
+nexusops-plugins md --check plugins/<name>
+```
+
+判定与豁免：
+
+| 项 | 标准 | 豁免 |
+| --- | --- | --- |
+| 破折号焊接 | 正文分句焊接清零 | 标题分隔符；代码块内注释锚点 |
+| 粗体 | ≤10 处/百正文行，一节至多两处 | 无 |
+| 列表项 | ≤90 字，一行一事 | 无 |
+| 表格单格 | 只装短语（>40 字 WARN） | 白名单类目录清单 |
+| 段落分号 | ≥2 个全角分号改列表 | 列表项、表格行、代码块 |
+| 标题序号 | 从一始，禁 〇 / 0 | 前置内容写「前置：」 |
+| 机制解释词 | 正文含因果解释词即 ERROR | 「写明原因 / 说明原因」指令 |
+| 视觉符号 | 正文清零，改文字词 | 代码块、「」内产出外观、官方快照 |
+
+宿主仓库另有 lint 层时，顺手清 tombstone 与排版提醒。
+
+验收数字：
+
+- 内容：硬门过，加权等级 ≥ B，E 占比 > 70%，对照基线有提升。
+- 格式：prose 零 ERROR（表格单格 WARN 允许），dup / vocab 零 WARN，md --check 零待修，宿主 lint 本插件零提醒。
+- 语义：逐段对照，阈值、裁定、命令、落点、引用未漂移。
+
+机检通过不等于合格：内容侧按「模型已经会的全删」判。格式存量数字只是入场线索，格式已净的 skill 照样做内容复评。references 与 SKILL.md 同标准：三机检默认只扫 SKILL.md，reference 人工按同口径收敛。改进清单要动手改，按 `plugin-dev:skill-design` 的 [refine-playbook.md](../skill-design/references/refine-playbook.md) 逐项手术。
 
 ## 四、评审流程（五步）
 

@@ -2,6 +2,12 @@
 
 `plugin-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 4.0.0 - 2026-12-02
+
+### 变更
+
+- refactor(plugin-dev)!: 删除 skill-refine，手术清单并入 skill-design，机检验收并入 skill-judge
+
 ## 3.0.2 - 2026-12-02
 
 ### 变更
