@@ -7,12 +7,12 @@ NexusOps 团队的 Claude Code 插件 marketplace（插件清单以 [`.claude-pl
 - 第一次用 / 新人上手 → [使用手册](USER-GUIDE.md)：安装、选装、场景配方、排错
 - 找插件 → 在 Claude Code 里用 `/plugin` 浏览，或直接看 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；组件、配置与规则明细在插件 README（自研 `plugins/<name>/README.md`，收录 `external_plugins/<name>/README.md`）
 - 装与更新 → [安装](#安装) / [更新](#更新)；项目级一次配齐见 [启用全部插件](#启用全部插件项目级样板)
-- 预装外部依赖 → [预装能力清单](PREREQUISITES.md)：语言栈 / CLI 工具检查与安装 / 浏览器 / 体检命令
+- 本仓开发环境 → 运行 `/project-workspace`（或 `bash scripts/setup.sh`）：体检 / 依赖 / git hooks / 团队 CLI
 - 理解设计 → [架构理念](#架构理念)
 
 ## 插件清单
 
-插件清单以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为唯一真相源；在 Claude Code 里用 `/plugin` 浏览、安装，或直接读插件 README（自研 `plugins/<name>/README.md`，收录 `external_plugins/<name>/README.md`）看组件、配置与规则明细。外置质量工具（crapper / mutator / dryer）的安装与接线见 [PREREQUISITES.md](PREREQUISITES.md) 与 `code-quality` 插件。
+插件清单以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为唯一真相源；在 Claude Code 里用 `/plugin` 浏览、安装，或直接读插件 README（自研 `plugins/<name>/README.md`，收录 `external_plugins/<name>/README.md`）看组件、配置与规则明细。外置质量工具（crapper / mutator / dryer）的安装与接线见 `code-quality` 插件。
 
 ## 架构理念
 

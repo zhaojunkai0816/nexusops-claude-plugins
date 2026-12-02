@@ -263,7 +263,7 @@ check_official() {
 echo "总检根：$ROOT"
 
 py="$(find_python)" || {
-  echo "✖ python 不可用——先按 PREREQUISITES.md 安装 Python 3.11+" >&2
+  echo "✖ python 不可用——先安装 Python 3.11+" >&2
   exit 1
 }
 run "$py" scripts/precommit-check.py

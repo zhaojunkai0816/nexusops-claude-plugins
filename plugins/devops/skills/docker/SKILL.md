@@ -8,7 +8,7 @@ user-invocable: false
 
 > 范围：本地 Docker 资产的规范与模板。references 按场景分子目录，规范与模板索引分文件。部署脚本见 `devops:deploy`。
 
-> 前置检查：运行任何 docker 命令前先 `command -v docker`，缺失就按根 `PREREQUISITES.md`『CLI 型插件前置检查』节与『部署与数据库』节给安装指引（Docker Desktop / Engine），不静默跳过、不伪造结果。
+> 前置检查：运行任何 docker 命令前先 `command -v docker`，缺失就给安装指引（Docker Desktop / Engine），不静默跳过、不伪造结果。
 
 > 新项目从零容器化先判栈：
 

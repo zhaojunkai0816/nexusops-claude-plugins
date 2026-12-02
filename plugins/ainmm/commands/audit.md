@@ -30,7 +30,7 @@ nexusops-knowledge docs drift -f json   # 保鲜
 nexusops-knowledge audit --root <项目根> --format json
 ```
 
-nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）；脚本 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI）。
+nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）；脚本 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI）。
 
 ## 阶段 2 · 六维审计
 

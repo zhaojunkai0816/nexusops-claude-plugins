@@ -52,7 +52,7 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
 - `hooks/`：**Git 门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——`nexusops-host` 调 **`nexusops-plugins` 引擎**，按域分两次调用：
   - ①凭据 `commit [--push] --only security-credential-`（`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交；`security-credential-*` 确定性高危模式 + 占位符豁免 + 项目级 `commit.credentials.allow_paths` 文件豁免，豁免命中在 stderr 输出审计行）。
   - ②推送策略 `push --command "<git push …>"`（`push-protected-branch` 禁止直接推送受保护分支，默认 `master`/`main`，项目级 `push.protected_branches` 覆盖）。
-  - 命中 → `permissionDecision: deny` + 规则 ID 与文件:行。安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。
+  - 命中 → `permissionDecision: deny` + 规则 ID 与文件:行；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。
   - 静态扫描只代表已扫范围证据——无命中不等于无泄露，已入库历史需另行轮换；受保护分支权威门仍是远端分支保护与合并请求。
 - **SessionStart 健康探测**：会话启动探测 nexusops-host / Node 是否就绪——缺失时一次性提示「Git 门禁空转」（additionalContext，非阻塞），避免误以为提交/推送有检查。
 

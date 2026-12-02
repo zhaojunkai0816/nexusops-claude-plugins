@@ -57,7 +57,7 @@ function main() {
   }
   const checks = runDoctor()
   if (checks === undefined) {
-    emit('环境体检未执行：nexusops-insight 不可用。按 PREREQUISITES.md 安装团队 CLI 后重开会话。')
+    emit('环境体检未执行：nexusops-insight 不可用。安装团队 CLI 后重开会话。')
     return
   }
   const missing = checks.filter((check) => check && check.status === 'missing')
@@ -70,7 +70,9 @@ function main() {
     .filter((message) => message !== '')
     .join('；')
   const suffix = missing.length > MAX_ITEMS ? `…共 ${missing.length} 项` : ''
-  emit(`本机存在 ${missing.length} 个环境问题：${detail}${suffix}。安装清单见 PREREQUISITES.md。`)
+  emit(
+    `本机存在 ${missing.length} 个环境问题：${detail}${suffix}。运行 /project-workspace 或 nexusops-insight doctor env 查看安装项。`,
+  )
 }
 
 try {

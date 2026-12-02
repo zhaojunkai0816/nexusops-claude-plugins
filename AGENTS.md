@@ -15,7 +15,7 @@ nexusops-plugins/
 └── .githooks/                         # 提交硬门
 ```
 
-- clone 后一次 `bash scripts/setup.sh`（装依赖 + `core.hooksPath .githooks` + 环境体检）。
+- clone 后跑一次 `/project-workspace`（或 `bash scripts/setup.sh`：装依赖 + `core.hooksPath .githooks` + 环境体检）。
 - `docs/` 下 superpowers / ui-ux-pro-max / vercel-* 与 `docs/references/claude-*|cursor-*` 是第三方本地参考，gitignore。`.claude/plans/`、`.claude/todo/` 是 gitignore 过程产物，禁入库；todo 文件名 `YYYYMMDD-<kebab-slug>.md`。
 
 ## 本地记忆
@@ -57,7 +57,7 @@ nexusops-plugins/
 
 | 任务 | 入口 |
 | --- | --- |
-| 装机 | `bash scripts/setup.sh` |
+| 装机 | `/project-workspace`（或 `bash scripts/setup.sh`） |
 | lint / 格式化 | `bash scripts/self-lint.sh` |
 | 全量总检 | `bash scripts/verify.sh` |
 | 测试 | `bash scripts/test.sh`（`--node` / `--python`） |

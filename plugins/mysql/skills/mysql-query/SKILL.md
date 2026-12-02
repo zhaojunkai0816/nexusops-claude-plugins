@@ -11,7 +11,7 @@ allowed-tools: Bash
 ## 前置检查（先做）
 
 ```bash
-command -v mysql || command -v mariadb || echo "缺少 MySQL client，按 PREREQUISITES.md §6 安装"
+command -v mysql || command -v mariadb || echo "缺少 MySQL client，先安装 mysql-client（brew install mysql-client / apt install default-mysql-client）"
 ```
 
 没装就先把安装指引给用户（macOS `brew install mysql-client`；Debian/Ubuntu `apt install default-mysql-client`），不要静默跳过或伪造结果。

@@ -33,7 +33,6 @@
 ```
 <项目根>
 ├── AGENTS.md          # 地图（~100-200 行）：概览/技术栈/目录/约定/禁止事项/AI 边界（唯一项目指令真相源，不配 CLAUDE.md）
-├── PREREQUISITES.md   # 环境预装清单：通用基线/栈运行时/依赖服务/插件 CLI/project.local.yaml KEY 索引/一键体检（团队共享入库）
 ├── project.example.yaml  # 机器私有信息入库模板（仓外参考仓/工具路径 KEY）
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
@@ -41,6 +40,7 @@
 │   ├── README.md      # 知识库唯一入口：目录表 + 知识地图 + 目录约定 + 全局约定；子目录不另设 README
 │   └── <按需创建的知识目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；标准目录清单与创建方式见 `ainmm:ainmm-knowledge` 的结构装配内容>
 ├── .claude/
+│   ├── commands/      # 项目级手动入口（project-workspace：成员工作空间初始化）
 │   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态选装）
 │   ├── pitfalls/      # 完整陷阱清单（按栈分文件）
 │   └── memory/        # 记忆正文（一条一文件，gitignore 本地）
@@ -69,7 +69,7 @@
 | **孤儿文档** | 无任何引用、语义孤立 | 原地 | 标记孤儿，建议人工看后删/归档 |
 | **重复文档** | 与其他文档语义重叠 | —— | 合并（保留信息全的一份，另一份加指向） |
 
-> 判定用语义：读文档内容判断是「知识」还是「过程产物」，不只看文件名/位置。**标准根载体不是散文档**：`README.md` / `AGENTS.md` / `TODO.md` / `PREREQUISITES.md` / `project.example.yaml` / `project.local.yaml` 按各自职责就地保留，不迁进 `docs/`（`PREREQUISITES.md` 是环境预装清单，不是知识库内容）。
+> 判定用语义：读文档内容判断是「知识」还是「过程产物」，不只看文件名/位置。**标准载体不是散文档**：`README.md` / `AGENTS.md` / `TODO.md` / `project.example.yaml` / `project.local.yaml` / `.claude/commands/project-workspace.md` 按各自职责就地保留，不迁进 `docs/`（`project-workspace` 是工作空间初始化命令，不是知识库内容）。
 
 ### B. 上下文收敛判定（README / CLAUDE.md / AGENTS.md 职责）
 
@@ -100,7 +100,7 @@
 | `.claude/rules/versioning.md`（版本模块，选装） | 存在性 | 用户确认启用版本模块才补建（信号作推荐，骨架 `project:version-management`）；未确认不装 |
 | `AGENTS.md` 落点约定（需求流形态） | 「目录结构」段有无敏捷形态补丁 | 确认含需求流才补落点约定（补丁见 `ainmm:ainmm-knowledge`；**不产 `.claude/rules/docs-convention.md`**，存量该文件提议迁移合并后删除）；未确认不落 |
 | `project.example.yaml` + `project.local.yaml` | 存在性 | 缺则按 `ainmm:ainmm-norms` 的 references/context-template.md「`project.local.yaml` 骨架」节补（KEY 机器私有信息收口 + `.gitignore` 补 `project.local.yaml`）；已有只补缺失 KEY |
-| `PREREQUISITES.md`（环境预装清单） | 存在性 | 项目有源码/外部依赖而缺失 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「PREREQUISITES.md 骨架」节补（版本从构建/锁文件提取，插件 CLI 按实际启用列，不套全家桶）；纯文档仓可无；已有只补缺失节/行 |
+| `.claude/commands/project-workspace.md`（工作空间初始化命令） | 存在性 | 项目有源码/外部依赖而缺失 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「project-workspace 命令骨架」节补（版本从构建/锁文件提取，插件 CLI 按实际启用列，不套全家桶）；纯文档仓可无；已有只补缺失步骤 |
 | `.claude/pitfalls/` | `<stack>-pitfalls.md` | 以 `ainmm:ainmm-norms` 的 references/pitfalls-layout.md 为结构约定 + `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿为骨架补建（检测到的栈） |
 | Gate0 版本门禁（选装） | `scripts/version-gate.sh` 薄入口（按发版模式改 `MODE=freeze\|bump`，Maven 置 `POM_SYNC=1`；规则实现在 `nexusops-plugins version check`，CLI ≥ 0.12.0）+ pre-commit 接入 | 用户确认启用版本模块才落地（薄入口在 `project:version-management`） |
 | Gate0 署名校验 + 溯源 | `scripts/check-ai-signature.sh` + commit-msg 接入（post-commit 台账可选） | 落地（与版本无关，默认装；脚本在 `ainmm:ainmm-norms`） |
@@ -132,7 +132,7 @@
 | 收敛 | README.md | 只留项目入口，地图知识移 AGENTS.md | 中 |
 | 归位 | 散落记忆 | .claude/memory/ + MEMORY.md 索引 | 中 |
 | 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:ainmm-init` 步骤 3/8-9，版本模块经用户确认选装；观测台账 hook 自动落全局 `~/.nexusops/observation/`，无需脚手架） | 低 |
-| 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:ainmm-init` 步骤 5，按项目栈裁剪） | 低 |
+| 补建 | —— | `.claude/commands/project-workspace.md`（工作空间初始化命令，同 `ainmm:ainmm-init` 步骤 5，按项目栈裁剪） | 低 |
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```
 
@@ -140,7 +140,7 @@
 
 - 逐项确认后执行（可批量确认：低风险项一起，中高风险逐项——策略按 E 表）。
 - **移动不删除**：老文档是资产，只移动/合并/标记，不删；目标路径已存在则不覆盖（合并前给方案）。
-- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:ainmm-init` 步骤 3（装配决策）/5（PREREQUISITES）/8-10 逻辑补建（已有则跳过，同 `ainmm:ainmm-init` 原则）。
+- 机制补建：按步骤 2 D 表判定，缺失项按 `ainmm:ainmm-init` 步骤 3（装配决策）/5（project-workspace）/8-10 逻辑补建（已有则跳过，同 `ainmm:ainmm-init` 原则）。
 
 ## 5. 验证 + 自检（重组是否有效）
 
@@ -155,7 +155,7 @@
 - [ ] 未移动任何源码文件。
 - [ ] docs/ 有 README 索引、分层正确；AGENTS.md 是唯一项目指令地图（CLAUDE.md 已合并退役删除/本就不存在）。
 - [ ] memory 归位（根 MEMORY.md + .claude/memory/ 正文 + frontmatter 齐 + 索引对账）。
-- [ ] 缺失机制已补建（rules 基础四件 + pitfalls；versioning 与版本门禁按形态判定；有源码/外部依赖的仓补 `PREREQUISITES.md`），已有机制未覆盖。
+- [ ] 缺失机制已补建（rules 基础四件 + pitfalls；versioning 与版本门禁按形态判定；有源码/外部依赖的仓补 `project-workspace` 命令），已有机制未覆盖。
 - [ ] 跑 ainmm:ainmm-guide 评估对比重组前后（D1 应提升），证明重组有效。
 
 ## 红线

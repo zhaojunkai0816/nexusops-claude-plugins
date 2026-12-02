@@ -39,7 +39,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 | 层 | 检查 | 缺失处理 |
 | --- | --- | --- |
-| 接口负载 | `command -v k6` 或 `docker run --rm grafana/k6 version` | 记 `SKIP(工具缺失)` + 安装方向（`PREREQUISITES.md`） |
+| 接口负载 | `command -v k6` 或 `docker run --rm grafana/k6 version` | 记 `SKIP(工具缺失)` + 安装方向（`brew install k6`） |
 | 前端指标 | `node` + `npx @lhci/cli --version` 或项目 devDeps；本机 Chrome | 记 `SKIP`；不拿单次截图冒充 |
 | Java 基准 | `java` / `mvn`；JMH 依赖；可选 async-profiler / arthas | 记 `SKIP` 或改用已有基准 |
 | Python 剖析 | `uv` / `python`；可选 py-spy | 记 `SKIP` |

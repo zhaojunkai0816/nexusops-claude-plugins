@@ -22,7 +22,7 @@ skill 教 agent 用标准客户端命令：
 command -v mysql || command -v mariadb || echo "缺少 MySQL client"
 ```
 
-没装先按 [PREREQUISITES.md](../../PREREQUISITES.md) §6 安装，不静默跳过。
+没装先装 MySQL 客户端（`brew install mysql-client` / `apt install default-mysql-client`），不静默跳过。
 
 ## 配置（机器私有，只用一个文件）
 

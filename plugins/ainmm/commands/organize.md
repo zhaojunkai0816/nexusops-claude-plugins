@@ -47,7 +47,7 @@ nexusops-knowledge docs drift -f json   # 保鲜
 nexusops-knowledge audit --root <项目根> --format json
 ```
 
-nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
+nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
 
 **覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
 

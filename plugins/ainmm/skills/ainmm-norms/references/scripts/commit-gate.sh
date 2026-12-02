@@ -2,7 +2,7 @@
 # 提交门禁薄入口（pre-commit）：规则实现在 nexusops-plugins CLI（`commit` 单一命令）。
 # 缺省跑「凭据 security-credential-* + 提交纪律 commit-*」（扫暂存区）——敏感信息禁令的 staged-diff 面由 security-credential-* 兜底，
 # 注释行一并命中；提交信息面由 commit-msg 的 check-ai-signature.sh（`commit --message-file`）覆盖。
-# CLI 缺失时如实提示并放行（不因工具缺失卡住提交；按 PREREQUISITES.md 安装）。
+# CLI 缺失时如实提示并放行（不因工具缺失卡住提交；安装团队 CLI 后重试）。
 #
 # 接入方式：
 #   前端（husky 管理）：.husky/pre-commit 加 `bash scripts/commit-gate.sh`
@@ -12,7 +12,7 @@
 set -uo pipefail
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if ! command -v "$bin" >/dev/null 2>&1; then
-  echo "⚠ nexusops-plugins CLI 不可用，提交门禁已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+  echo "⚠ nexusops-plugins CLI 不可用，提交门禁已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
   exit 0
 fi
 

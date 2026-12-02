@@ -66,7 +66,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 - 密钥：`gitleaks detect --no-banner`（或 `gitleaks dir .`）。
 - SAST：`semgrep --config auto`（按语言/规则集）。
 - 依赖/容器：`trivy fs .` / `trivy image <image>`；生态原生 `npm audit` / `pip-audit` / `mvn dependency-check:check`。
-- 工具缺失 → 记 `SKIP(未验: 工具缺失)`，不静默跳过、不伪造结果；安装指引见 `PREREQUISITES.md` §8.1 可选工具。
+- 工具缺失 → 记 `SKIP(未验: 工具缺失)`，不静默跳过、不伪造结果；安装方向：gitleaks / semgrep / trivy 按各自官方文档安装。
 
 ## 第 5 步：汇总与报告
 

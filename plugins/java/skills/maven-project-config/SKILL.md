@@ -18,7 +18,7 @@ argument-hint: "[项目根路径，如：.]"
 | 件 | 跟项目走的判据 | 不跟项目走的表现 |
 | --- | --- | --- |
 | Maven 版本 | 仓内有 mvnw + `.mvn/wrapper/`，distributionUrl 锁版本 | 文档写「装 Maven 3.9.x」，脚本裸调 mvn |
-| 构建前置校验 | enforcer 在构建链上验 Maven / JDK 版本 | 版本只写在 PREREQUISITES 文字里 |
+| 构建前置校验 | enforcer 在构建链上验 Maven / JDK 版本 | 版本只写在项目文档里 |
 | settings / 凭据 | 仓内只有占位模板，真实凭据在本机或 CI | settings.xml / 镜像 URL 想进仓 |
 | checkstyle 配置 | 仓根两件套与插件正典零漂移 | 手工拷贝，无漂移检查 |
 | sibling 仓消费 | 一条脚本命令装好 sibling 依赖 | 文档写「cd ../base && mvn install」 |

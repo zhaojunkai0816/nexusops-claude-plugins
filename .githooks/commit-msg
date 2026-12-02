@@ -4,8 +4,8 @@
 # signature-unknown-identity（WARN）只提醒疑似编造的人类身份，不阻断。
 # 溯源：配置启用且有会话环境时追加一行 Provenance-Session（provenance append；
 # 旧版 CLI 无此命令时静默跳过）；溯源失败静默，不阻塞提交。
-# 署名校验是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
-# 装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）。
+# 署名校验是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 scripts/setup.sh）。
+# 装机：git config core.hooksPath .githooks。
 set -uo pipefail
 
 die() {
@@ -16,7 +16,7 @@ die() {
 msg_file="${1:?用法: commit-msg <commit-msg 文件>}"
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 command -v "$bin" >/dev/null 2>&1 ||
-  die "nexusops CLI 未安装，提交检查无法执行——必须先装：npm install -g @nexusops/plugins-cli（或设 NEXUSOPS_RULES_BIN），见 PREREQUISITES.md"
+  die "nexusops CLI 未安装，提交检查无法执行——必须先装：npm install -g @nexusops/plugins-cli（或设 NEXUSOPS_RULES_BIN），跑 scripts/setup.sh 检查环境"
 "$bin" commit --message-file "$msg_file" || exit 1
 node plugins/ainmm/hooks/scripts/provenance.mjs append --message-file "$msg_file" >/dev/null 2>&1 || true
 exit 0

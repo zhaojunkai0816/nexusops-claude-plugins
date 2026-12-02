@@ -35,7 +35,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 | 类别 | 位置 | 性质 | update 怎么维护 |
 | --- | --- | --- | --- |
-| **消费者项目上下文** | 项目根 `AGENTS.md`/`MEMORY.md`/`PREREQUISITES.md`/`docs`、项目 `.claude/memory/` | 项目自己真实在用 | 漂移检测 + 修正 |
+| **消费者项目上下文** | 项目根 `AGENTS.md`/`MEMORY.md`/`docs`、项目 `.claude/memory/`、`.claude/commands/project-workspace.md` | 项目自己真实在用 | 漂移检测 + 修正 |
 | **消费者项目机制 rules** | 项目 `.claude/rules/`（verification-gates/collaboration-contract/known-bad-patterns 红线精选 + versioning 按形态选装）+ `.claude/pitfalls/`（各栈完整陷阱清单） | 项目自己真实在用 | 增量同步：加新/移除过时/合并重复，**修改前用户确认**（rules + pitfalls 都是项目真相源） |
 | **ainmm 插件自带 reference** | `plugins/ainmm/skills/*/SKILL.md` + 各 skill `references/`（含编排入口 update/eval）+ README | 跨项目方法论骨架+常见技术栈范例 | 一致性自动修 + 语义只标记 |
 
@@ -163,7 +163,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ### 1.5.2 子项目 README 对账
 
 - **子项目 README 对账**：`web/README.md` / `autotest/README.md` 等子项目 README 的「开发规范 / 详见」段——指向已退役载体（如 `CLAUDE.md`）、旧 skill 名、旧组件库名 → 列清单改现行载体；相对链接按子包根解析，指向不存在的文件即断链。
-- **版本与栈对账**：README 写的环境要求 / 技术栈版本 ↔ `package.json` / 锁文件 / 构建文件 / `PREREQUISITES.md`——如 README 写 Node 18 但锁文件与清单已是 24，改现状，不保留过期下限。
+- **版本与栈对账**：README 写的环境要求 / 技术栈版本 ↔ `package.json` / 锁文件 / 构建文件 / `.claude/commands/project-workspace.md` 的基线行——如 README 写 Node 18 但锁文件与命令已是 24，改现状，不保留过期下限。
 
 ### 1.5.3 需求资产单源对账
 
@@ -236,18 +236,19 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **修正**：用扫到的当前现状修正 AGENTS.md 过时段落，保持"地图而非手册"体量（~100-200 行）。
 - **AGENTS.md 墓碑句**：描述已删/已迁机制的段落与注记（「已退役 / 已迁移 / 原 X」式）→ 删句改写为现状（判据与豁免同 docs 节「墓碑句清理」；模板条款见 `ainmm:ainmm-norms` 的 references/context-template.md「上下文保鲜」段）。
 
-## 1.10 prerequisites
+## 1.10 workspace
 
-- 项目根 `PREREQUISITES.md` 是否存在（有源码/外部依赖的项目应有；纯文档仓可无 → 不算漂移）。
-- **栈运行时对账**：pom.xml / package.json / pyproject.toml / go.mod / lock 文件的版本 ↔ 清单 §2（语言与工程栈）——新增栈、版本升级/降级 → 提议改对应行（用户确认后落盘）。
-- **依赖服务对账**：compose / deploy 文件新增或移除服务 ↔ 清单 §6（部署与数据库）→ 提议增删行；远端服务保持「远端」标注。
-- **插件 CLI 对账**：项目启用的 CLI 型插件/能力（mysql / docker / playwright-cli / antd / chrome-devtools / CRG）↔ 清单 §1；CRG 接入状态变化（新增/移除）→ 同步 §4（`uv`/`uvx` + `code-review-graph` + pyyaml）。安装命令与插件库根 `PREREQUISITES.md` 对应节对账，插件升级后命令变了 → 提议刷新。
-- **提交守卫 CLI 对账**：`nexusops-plugins` 版本下限与规则 ID 统一按 §1.16 退役契约对账处理；清单 §1 缺该行或下限过旧 → 按 §1.16 提议补/改。
-- **规则预设对账**：`project.yaml` / `project.local.yaml` 的顶层 `nexusops.preset` ↔ 清单 §1 预设行；旧的 `nexusops.rules.preset` 写法迁到顶层。用 `nexusops-plugins list -f json` 校验可解析，失败按清单安装步骤提示，不静默当未配置。
-- **project.local.yaml KEY 对账**：`project.example.yaml` 的 KEY ↔ 清单 §0 的 KEY 索引 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进清单）。
-- **AGENTS.md 指针对账**：AGENTS.md「本地开发」段应有一行「环境预装与一键体检：见 `PREREQUISITES.md`」（缺 → 机械补）。
-- **旧项目补建**：项目有源码/外部依赖但无 `PREREQUISITES.md` → 按 `ainmm:ainmm-norms` 的 `references/context-template.md`「PREREQUISITES.md 骨架」节生成（同 `ainmm:ainmm-init` 步骤 5，按项目实际裁剪，用户确认后落盘）。
-- **修正**：只补缺失/改过时行，不整文件覆盖；清单不写机器私有值、不臆造版本。
+- 项目 `.claude/commands/project-workspace.md` 是否存在（有源码/外部依赖的项目应有；纯文档仓可无 → 不算漂移）。
+- **旧载体迁移**：项目根存在 `PREREQUISITES.md` → 把仍有效的环境/版本/服务/KEY 信息迁进 `project-workspace` 命令（同 `ainmm:ainmm-init` 步骤 5），删除旧文件，AGENTS.md 指针改指命令；用户确认后执行。
+- **栈运行时对账**：pom.xml / package.json / pyproject.toml / go.mod / lock 文件的版本 ↔ 命令「读项目基线」与「能力清单」——新增栈、版本升级/降级 → 提议改对应行（用户确认后落盘）。
+- **依赖服务对账**：compose / deploy 文件新增或移除服务 ↔ 命令的能力清单 → 提议增删行；远端服务保持「远端」标注。
+- **插件 CLI 对账**：项目启用的 CLI 型插件/能力（mysql / docker / playwright-cli / antd / chrome-devtools / CRG）↔ 命令的能力清单；CRG 接入状态变化（新增/移除）→ 同步命令里的检查项。安装命令由各插件 skill / README 自持，不与项目命令重复；插件升级后安装命令变了 → 提议刷新对应 skill / README。
+- **提交守卫 CLI 对账**：`nexusops-plugins` 版本下限与规则 ID 统一按 §1.16 退役契约对账处理；命令的能力清单缺该行或下限过旧 → 按 §1.16 提议补/改。
+- **规则预设对账**：`project.yaml` / `project.local.yaml` 的顶层 `nexusops.preset` ↔ 命令的能力清单预设行；旧的 `nexusops.rules.preset` 写法迁到顶层。用 `nexusops-plugins list -f json` 校验可解析，失败按命令的安装提示处理，不静默当未配置。
+- **project.local.yaml KEY 对账**：`project.example.yaml` 的 KEY ↔ 命令「读项目基线」的机器私有值行 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，**禁**把实际值写进命令）。
+- **AGENTS.md 指针对账**：AGENTS.md「本地开发」段应有一行「环境预装与一键体检：运行 `/project-workspace`」（缺 → 机械补）。
+- **旧项目补建**：项目有源码/外部依赖但无 `project-workspace` 命令 → 按 `ainmm:ainmm-norms` 的 `references/context-template.md`「project-workspace 命令骨架」节生成（同 `ainmm:ainmm-init` 步骤 5，按项目实际裁剪，用户确认后落盘）。
+- **修正**：只补缺失/改过时步骤，不整文件覆盖；命令不写机器私有值、不臆造版本。
 
 ## 1.11 claude
 
@@ -326,7 +327,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 处置：现行文档改现状或删；规划稿可延后；ADR / 评审快照 / 交付卡不改。
 - **规则 ID 对账**：跑 `nexusops-plugins list` 拿当前 ID；扫 `project.yaml` 的 `nexusops.exemptions.ignore[].rule`、`.claude/rules/` 与 hook 参数。
   - `nexusops-plugins explain <ID>` 返回不存在 → 退役 ID 或死引用；删死豁免，改引现行 ID。
-- **CLI 版本下限对账**：`nexusops-plugins --version` ↔ 项目 `PREREQUISITES.md` §1 的版本下限。
+- **CLI 版本下限对账**：`nexusops-plugins --version` ↔ 项目 `.claude/commands/project-workspace.md` 能力清单里的版本下限。
   - 能力探测：`nexusops-plugins explain signature-unknown-identity`、`nexusops-plugins config nexusops.rules.provenance -f json`（允许空对象）；任一不可用即 CLI 过旧，旧规则可能仍在执行。
   - 清单缺 `nexusops-plugins` 行或下限低于插件当前要求 → 提议补/改（用户确认）。
 - **输出**：列「旧口径命中文件 / 退役规则 ID / CLI 版本差」三类清单，处置项逐条确认。

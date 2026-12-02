@@ -1686,7 +1686,7 @@ def check_r16_git_hooks():
             (
                 "repo-git-hooks-active",
                 "core.hooksPath 未设——本仓提交门禁未挂载；"
-                "装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）",
+                "装机：git config core.hooksPath .githooks（或跑 scripts/setup.sh）",
             )
         )
 
@@ -1742,7 +1742,7 @@ def check_r23_context_carrier():
         problems.append(
             (
                 "repo-context-carrier",
-                "缺 nexusops-insight CLI（需 ≥ 0.2.0，含 harness 命令）——按 PREREQUISITES.md 安装",
+                "缺 nexusops-insight CLI（需 ≥ 0.2.0，含 harness 命令）——安装团队 CLI",
             )
         )
         return

@@ -1,6 +1,6 @@
 # 知识库结构与文档落点
 
-落点真相源是项目 `AGENTS.md`「目录结构」段与 `docs/README.md` 知识地图；本文件只保留项目形态判定，目录清单与模板由 CLI 维护。
+读项目 `AGENTS.md`「目录结构」段与 `docs/README.md` 知识地图，再按项目形态判定落点。目录清单与模板由 CLI 维护。
 
 ## 创建动作
 
@@ -47,7 +47,9 @@ nexusops-knowledge docs new <type> --slug <kebab>
 
 - 单仓：`docs/` 在仓根。
 - 多模块形态两变体（判定口径 = 模块是否独立 git 仓）：
-  - multi 工作区（根 git + sibling 独立 git 子仓）：知识库集中 workspace 根 `docs/`。跨模块知识（产品域 / 端到端链路 / 模块契约 / 跨模块决策 / 共享基建）在工作区根；模块仓默认不建，确有独有复杂度经用户确认后按需薄建。
+  - multi 工作区（根 git + sibling 独立 git 子仓）：知识库集中 workspace 根 `docs/`。
+    - 跨模块知识（产品域 / 端到端链路 / 模块契约 / 跨模块决策 / 共享基建）在工作区根。
+    - 模块仓默认不建，确有独有复杂度经用户确认后按需薄建。
   - monorepo（单 git 仓多模块）：知识库集中仓根 `docs/`，模块目录默认不建 docs/。
     - 信号（JS 生态）：`pnpm-workspace.yaml`、根 package.json `workspaces`、lerna·turbo.json。
     - 信号（多模块构建）：根 pom.xml 多 `<modules>`、`go.work`、apps·packages·services 目录各含构建文件。
@@ -85,9 +87,13 @@ monorepo 模块级 AGENTS.md 薄版（经确认、确有独有复杂度的模块
 
 ## 不进知识库的归置
 
-- 执行用任务清单：「写个 todo / 任务清单 / 开发顺序 / 排期」→ 仓库根 `TODO.md`（勾选制，干完删或归 git 历史）；与 specId 绑定的批次任务 → `.claude/specs/<specId>/`；会话未完成工作 → `.claude/todo/<YYYYMMDD>-<slug>.md`。
-- 环境预装清单：外部依赖（工具链版本 / CLI / 依赖服务 / 一键体检）→ 仓库根 `PREREQUISITES.md`；机器私有值仍在 `project.local.yaml`。
-- 标准根载体 `README.md` / `AGENTS.md` / `TODO.md` / `PREREQUISITES.md` / `project.*.yaml` 按职责就地保留，不迁进 `docs/`。
+- 执行用任务清单：「写个 todo / 任务清单 / 开发顺序 / 排期」→ 仓库根 `TODO.md`（勾选制，干完删或归 git 历史）。
+  - 与 specId 绑定的批次任务 → `.claude/specs/<specId>/`。
+  - 会话未完成工作 → `.claude/todo/<YYYYMMDD>-<slug>.md`。
+- 环境预装与工作空间初始化 → 项目 `.claude/commands/project-workspace.md`（`/project-workspace` 手动触发）。
+  - 范围：外部依赖体检、依赖安装、git hooks、插件补齐。
+  - 机器私有值仍在 `project.local.yaml`。
+- 标准根载体 `README.md` / `AGENTS.md` / `TODO.md` / `project.*.yaml` 按职责就地保留，不迁进 `docs/`。
 
 ## 存量迁移
 

@@ -86,7 +86,7 @@ user-invocable: false
 - `docs/README.md`：目录表。
 - `MEMORY.md`：空索引。
 - `project.local.yaml(.example)`。
-- `PREREQUISITES.md`。
+- `.claude/commands/project-workspace.md`（工作空间初始化命令）。
 
 模板见 [context-template.md](references/context-template.md)。
 

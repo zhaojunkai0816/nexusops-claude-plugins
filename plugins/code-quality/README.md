@@ -16,7 +16,7 @@
 
 ## 依赖
 
-- 度量命令面由公共 CLI `nexusops-insight` 提供：`metrics doctor / install / gate`、`logs clean`（随团队分发，缺失见根 `PREREQUISITES.md`）。
+- 度量命令面由公共 CLI `nexusops-insight` 提供：`metrics doctor / install / gate`、`logs clean`（随团队 CLI 分发）。
 - 三库机器级安装到 `~/.nexusops/tools`，mutator 必须与 crapper 同级；项目 `.gitignore` 加 `.metrics/`。
 
 ## 安装

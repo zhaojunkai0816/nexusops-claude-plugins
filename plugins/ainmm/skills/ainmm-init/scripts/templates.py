@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ainmm-init 模板资产：列出 / 复制骨架 / 校验占位符残留（确定性验收，替代凭记忆重打骨架）。
 
-模板存于本插件 skills/ainmm-init/references/templates/*.tmpl（AGENTS.md / PREREQUISITES.md /
+模板存于本插件 skills/ainmm-init/references/templates/*.tmpl（AGENTS.md / project-workspace.md /
 project.example.yaml）。生成类任务一律先 copy 再填占位符，最后 check 确认无 `<...>` 残留。
 
 用法：

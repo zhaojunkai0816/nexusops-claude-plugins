@@ -18,7 +18,7 @@ user-invocable: false
 
 工程骨架与工具齐备性检查以本节为安装布局真相源，消费侧不复制安装内容。
 
-前置：`command -v nexusops-insight`（缺失见 PREREQUISITES 的 nexusops-insight 行）。
+前置：`command -v nexusops-insight`（缺失时给安装指引，随团队 CLI 分发）。
 
 机器级安装（一次装、多项目复用），三库同级放一个目录。默认用户级目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）：
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ainmm-init 产物结构校验：AGENTS.md 必填节 + 行数，PREREQUISITES.md 节号完整性。
+"""ainmm-init 产物结构校验：AGENTS.md 必填节 + 行数，project-workspace 命令节完整性。
 
 生成类产物先经 templates.py copy 落骨架、填占位符，再用本脚本确认结构与体量。
 占位符判据与 templates.py 一致：尖括号内 1-60 字（剥 HTML 注释后匹配）。
 
 用法：
   python3 validate.py agents <AGENTS.md> [--min-lines 100] [--max-lines 200]
-  python3 validate.py prerequisites <PREREQUISITES.md>
+  python3 validate.py workspace <project-workspace.md>
 退出码：0 通过 / 1 有 ERROR（残留占位符、缺必填节、行数超上限）/ 2 用法或读取错误。
 """
 
@@ -27,8 +27,17 @@ AGENTS_SECTIONS = (
     "## 提交规范",
     "## 禁止事项",
 )
-# PREREQUISITES.md 节号固定 §0-§11；未用到的节写「无」，不删节。
-PREREQ_SECTIONS = tuple("## %d." % i for i in range(12))
+# project-workspace 命令步骤固定 1-7；未用到的步骤写「无」或保留检查，不删步骤。
+WORKSPACE_SECTIONS = (
+    "## 1. 读项目基线",
+    "## 2. 环境体检",
+    "## 3. 能力清单与安装",
+    "## 4. 项目依赖",
+    "## 5. 插件补齐",
+    "## 6. git hooks",
+    "## 7. 收尾复核",
+)
+WORKSPACE_FRONTMATTER = ("description:", "allowed-tools:")
 
 
 def _read(path):
@@ -75,13 +84,19 @@ def cmd_agents(path, min_lines, max_lines):
     return 0
 
 
-def cmd_prereq(path):
-    """校验 PREREQUISITES.md：§0-§11 节号齐、占位符无残留。"""
+def cmd_workspace(path):
+    """校验 project-workspace 命令：步骤 1-7 齐、frontmatter 键齐、占位符无残留。"""
     body = _read(path)
     errors = []
-    missing = _missing_sections(body, PREREQ_SECTIONS)
+    if not body.startswith("---"):
+        errors.append("缺 frontmatter（文件须以 --- 开头）")
+    front = body.split("---", 2)[1] if body.startswith("---") else ""
+    missing_keys = [k for k in WORKSPACE_FRONTMATTER if k not in front]
+    if missing_keys:
+        errors.append("frontmatter 缺键：%s" % " / ".join(missing_keys))
+    missing = _missing_sections(body, WORKSPACE_SECTIONS)
     if missing:
-        errors.append("缺节号：%s（未用到的节写「无」，不删节）" % " / ".join(missing))
+        errors.append("缺步骤：%s（未用到的步骤写「无」，不删步骤）" % " / ".join(missing))
     hits = _placeholders(body)
     if hits:
         errors.append("仍有 %d 处占位符未填：%s" % (len(hits), " / ".join(hits[:20])))
@@ -89,25 +104,25 @@ def cmd_prereq(path):
         sys.stderr.write("ERROR %s\n" % err)
     if errors:
         return 1
-    print("PREREQUISITES.md 通过：§0-§11 齐，无占位符残留")
+    print("project-workspace 通过：步骤 1-7 齐，frontmatter 键齐，无占位符残留")
     return 0
 
 
 def main(argv):
-    """解析子命令并分派到 agents / prerequisites。"""
+    """解析子命令并分派到 agents / workspace。"""
     ap = argparse.ArgumentParser(prog="validate.py", description="ainmm-init 产物结构校验")
     sub = ap.add_subparsers(dest="kind", required=True)
     ag = sub.add_parser("agents", help="校验 AGENTS.md 必填节与行数")
     ag.add_argument("path")
     ag.add_argument("--min-lines", type=int, default=100, help="行数目标下限（低于只提示）")
     ag.add_argument("--max-lines", type=int, default=200, help="行数硬上限（超过退 1）")
-    pr = sub.add_parser("prerequisites", help="校验 PREREQUISITES.md 节号")
-    pr.add_argument("path")
+    ws = sub.add_parser("workspace", help="校验 project-workspace 命令步骤")
+    ws.add_argument("path")
     ns = ap.parse_args(argv)
     try:
         if ns.kind == "agents":
             return cmd_agents(ns.path, ns.min_lines, ns.max_lines)
-        return cmd_prereq(ns.path)
+        return cmd_workspace(ns.path)
     except OSError as e:
         sys.stderr.write("读取失败：%s\n" % e)
         return 2

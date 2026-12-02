@@ -79,7 +79,7 @@ git status --short
 nexusops-knowledge scan --format json --only <carriers> --older-than <days>
 ```
 
-- nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，含 `scan` 命令）。
+- nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `scan` 命令）。
 - 脚本只读，输出每个条目的 `action`（keep / review / merge / distill / delete / blocked）、`reason`、证据（status / inbound_refs / age_days / checkboxes / tracked / stale_refs）。
 - **事实以脚本为准**：不手算引用数、年龄、勾选数；脚本缺失/失败如实报，不回退到猜测。
 
