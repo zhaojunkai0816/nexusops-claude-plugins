@@ -84,7 +84,7 @@ if command -v node >/dev/null 2>&1; then
     missing "node 版本过旧（当前 $(node --version)，需要 ≥ 24）——用 nvm / fnm 升级"
   fi
 else
-  missing "node 不可用——安装 Node.js ≥ 24（见 PREREQUISITES.md）"
+  missing "node 不可用——安装 Node.js ≥ 24（nvm / fnm / 官网）"
 fi
 
 # npm
@@ -123,7 +123,7 @@ rules_bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if command -v "$rules_bin" >/dev/null 2>&1 || [ -x "$rules_bin" ]; then
   ok "nexusops-plugins 可用"
 else
-  missing "nexusops-plugins 不可用——按 PREREQUISITES.md 安装 nexusops-plugins（或设 NEXUSOPS_RULES_BIN）"
+  missing "nexusops-plugins 不可用——安装团队 CLI nexusops-plugins（或设 NEXUSOPS_RULES_BIN）"
 fi
 
 # nexusops-host
@@ -131,14 +131,14 @@ host_bin="${NEXUSOPS_HOST_BIN:-nexusops-host}"
 if command -v "$host_bin" >/dev/null 2>&1 || [ -x "$host_bin" ]; then
   ok "nexusops-host 可用"
 else
-  missing "nexusops-host 不可用——按 PREREQUISITES.md 安装 nexusops-host（或设 NEXUSOPS_HOST_BIN）"
+  missing "nexusops-host 不可用——安装团队 CLI nexusops-host（或设 NEXUSOPS_HOST_BIN）"
 fi
 
 # nexusops-insight
 if command -v nexusops-insight >/dev/null 2>&1; then
   ok "nexusops-insight 可用"
 else
-  missing "nexusops-insight 不可用——按 PREREQUISITES.md 安装 nexusops-insight"
+  missing "nexusops-insight 不可用——安装团队 CLI nexusops-insight"
 fi
 
 # uv 或 ruff（self-lint 二选一）

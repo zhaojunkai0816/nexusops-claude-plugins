@@ -5,7 +5,7 @@
 #   MODE=freeze  （唯一标准）Unreleased 累积 + 发布点统一发版——普通提交禁带版本字段变更（发版提交 --no-verify 过）
 #   持续部署服务（发布=deploy，版本只作记录）可不接本门禁
 #   POM_SYNC=1   Maven 字面版本布局（根有 pom.xml）——追加多模块一致性检查
-# CLI 缺失时如实提示并放行（不因工具缺失卡住提交；按 PREREQUISITES.md 安装）。
+# CLI 缺失时如实提示并放行（不因工具缺失卡住提交；安装团队 CLI 后重试）。
 #
 # 接入方式：
 #   前端（husky 管理）：.husky/pre-commit 加 `bash scripts/version-gate.sh`
@@ -16,7 +16,7 @@ MODE="${VERSION_GATE_MODE:-freeze}"
 POM_SYNC="${VERSION_GATE_POM_SYNC:-0}"
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if ! command -v "$bin" >/dev/null 2>&1; then
-  echo "⚠ nexusops-plugins CLI 不可用，版本门禁已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+  echo "⚠ nexusops-plugins CLI 不可用，版本门禁已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
   exit 0
 fi
 args=(version check --mode "$MODE")

@@ -29,7 +29,7 @@ brew install multica-ai/tap/multica
 curl -fsSL https://raw.githubusercontent.com/multica-ai/multica/main/scripts/install.sh | bash
 ```
 
-首次连接：`multica setup`；自托管：`multica setup self-host`。完整依赖登记在 [PREREQUISITES.md](../../PREREQUISITES.md)。
+首次连接：`multica setup`；自托管：`multica setup self-host`。安装：`brew install multica-ai/tap/multica` 或官方 install.sh。
 
 ## 安装
 

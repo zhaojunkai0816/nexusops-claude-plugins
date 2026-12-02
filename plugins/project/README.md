@@ -8,7 +8,7 @@
 
 标准与模板收在 **[skills/project-scaffold/references/](skills/project-scaffold/references/)**（[standards/](skills/project-scaffold/references/standards/) 八份栈与部件标准 + [templates/](skills/project-scaffold/references/templates/) 五份工具链模板）——团队标准是插件的资产。两个手动入口 + 一个 skill：
 
-- `/project:new`（项目初始化）—— 一步完成「工程骨架 + AI 上下文」：新项目先按 `project:project-scaffold`「一、新建」确认部件/技术栈/版本基线 → 落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟 → 质量度量检查；再加载 `ainmm:ainmm-init`（ainmm 插件）建 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules（可选模块由入口确认后传入）。已有代码项目跳过骨架、只建上下文。
+- `/project:new`（项目初始化）—— 一步完成「工程骨架 + AI 上下文」：新项目先按 `project:project-scaffold`「一、新建」确认部件/技术栈/版本基线 → 落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟 → 质量度量检查；再加载 `ainmm:ainmm-init`（ainmm 插件）建 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / `.claude/commands/project-workspace.md` / 机制 rules（可选模块由入口确认后传入）。已有代码项目跳过骨架、只建上下文。
 - `/project:migrate`（存量对账与迁移）—— 存量项目按标准对表：缺项补齐、版本漂移迁移（按「四、版本基线迁移矩阵」，含 black+isort+flake8 → uv+ruff 工具链迁移）、注释门与 lint 圈范围补齐、质量度量 CLI 检查，冒烟复验出对账报告。
 - `project-scaffold`（内部 skill，`user-invocable: false`）—— 新建标准与流程（「一、新建」）；「二、对账」+「四、版本基线迁移矩阵」由 `/project:migrate` 手动触发（`/ainmm:update` 骨架漂移时也按需引用）。
 

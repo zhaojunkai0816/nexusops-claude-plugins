@@ -7,7 +7,7 @@
 # ② CRG 兼容：core.hooksPath=.githooks 时 git 不再读 .git/hooks/，这里显式转发
 #    .git/hooks/post-commit（CRG setup 装的图谱更新实体），装了才跑。
 # 全部 observe 级：任何失败静默 exit 0，不阻塞提交。
-# 装机：git config core.hooksPath .githooks（见 PREREQUISITES.md）。
+# 装机：git config core.hooksPath .githooks（或跑 scripts/setup.sh）。
 set -uo pipefail
 
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"

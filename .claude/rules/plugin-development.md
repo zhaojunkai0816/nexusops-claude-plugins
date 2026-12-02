@@ -17,13 +17,13 @@
 
 - **marketplace 注册（机器级）**：`~/.claude/settings.json` 的 `extraKnownMarketplaces`，或项目 `.claude/settings.json`（随项目共享，信任后注册）。
 - **插件启用（项目级）**：`.claude/settings.json` 的 `enabledPlugins`，按项目栈裁剪、不全家桶。**带 hook 的插件（hook 型/mod 型）必须项目级启用**——用户级全局启用会让 hook 在所有项目的每次编辑/Bash/Stop 触发，静默 exit 0 不等于零成本；唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。用户级想彻底关闭须显式 `false`（删条目回到 `defaultEnabled: true`），项目级 `true` 覆盖用户级 `false`。
-- **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随 `PREREQUISITES.md` 交付。
+- **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随项目 `/project-workspace` 命令交付。
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
 
 ## 三、提交规范
 
 - **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交）；收录插件不手工发版。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
-- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：
+- 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `scripts/setup.sh`）：
   - pre-commit 跑 `nexusops-plugins commit`（commit / signature / security-credential 规则组）。
   - `commit-scope-guard.py` 跨会话提交污染拦截：暂存文件最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行，显式连带 `NEXUSOPS_ALLOW_CROSS_SESSION=1`（裁定见 [`adr-20261128-commit-scope-guard.md`](../../docs/decisions/adr-20261128-commit-scope-guard.md)）。
   - `repo-lint.py`（repo-* 规则组）+ `scripts/self-lint.sh`（eslint / prettier / ruff）。
@@ -46,7 +46,7 @@
 - [ ] 动过 `docs/` 知识文档：跑 `nexusops-knowledge docs check`（ERROR 零命中）。
   - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
-- [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。
+- [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进项目 `/project-workspace` 命令；用户级仅 `ainmm`。
 - [ ] 改 marketplace description 时保持一句话说明（≤150 字）；插件清单以 `.claude-plugin/marketplace.json` 为准，不再维护根 README 插件表格（见 `known-bad-patterns.md` 反模式十七）。
 - [ ] 插件产出物落点按 [`artifact-locations.md`](artifact-locations.md)：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本同一提交，收录插件不涉及）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；改动 push 后提醒用户重启 Claude Code 生效。

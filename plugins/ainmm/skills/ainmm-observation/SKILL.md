@@ -104,7 +104,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | 漏触发 §3 | 补触发词；写法见 `plugin-dev:skill-design` |
 | 过度触发 §4 | 收紧边界段；should-not-trigger 查询集测 |
 | 死 skill §2 | 先排除近期才装、场景少见；合并下线需用户确认 |
-| §5E 反复失败命令 | 修环境或前置检查进 PREREQUISITES |
+| §5E 反复失败命令 | 修环境或把前置检查写进项目 `/project-workspace` 命令 |
 | §5E 工具异常 | 核对使用姿势或环境 |
 | §5E 固化线索 | 走 `ainmm:ainmm-self-improving` 升维判据 |
 | §4B disputed | failure ≥2 且 success=0 且跨 ≥2 会话 → `/ainmm:update` 降权或停用 |

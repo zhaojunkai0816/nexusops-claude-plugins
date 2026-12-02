@@ -7,7 +7,7 @@
 # 四步任一失败 exit 1；工具缺失同样 exit 1 并给装机指引（硬门，不降级放行）。
 # 用法：bash scripts/self-lint.sh          全量（手动 / 全仓报告）
 #       bash scripts/self-lint.sh --staged  只查本次暂存 .mjs（pre-commit 用，输出与提交成正比）
-# 装机：仓库根 npm install（eslint/prettier devDeps）+ uv（uvx 拉 ruff，版本 pin 见下）+ Node ≥ 24，见 PREREQUISITES.md。
+# 装机：仓库根 npm install（eslint/prettier devDeps）+ uv（uvx 拉 ruff，版本 pin 见下）+ Node ≥ 24，跑 scripts/setup.sh。
 set -uo pipefail
 
 die() {
@@ -23,14 +23,14 @@ if [ ! -x "$eslint_bin" ]; then
   eslint_bin="$(command -v eslint || true)"
 fi
 [ -n "$eslint_bin" ] ||
-  die "eslint 未安装——先在仓库根 npm install（devDeps 见 package.json），见 PREREQUISITES.md"
+  die "eslint 未安装——先在仓库根 npm install（devDeps 见 package.json），或跑 scripts/setup.sh"
 
 prettier_bin="$root/node_modules/.bin/prettier"
 if [ ! -x "$prettier_bin" ]; then
   prettier_bin="$(command -v prettier || true)"
 fi
 [ -n "$prettier_bin" ] ||
-  die "prettier 未安装——先在仓库根 npm install（devDeps 见 package.json），见 PREREQUISITES.md"
+  die "prettier 未安装——先在仓库根 npm install（devDeps 见 package.json），或跑 scripts/setup.sh"
 
 mjs_targets=()
 if [ "${1:-}" = "--staged" ]; then
@@ -63,7 +63,7 @@ elif [ -x "$HOME/.local/bin/uvx" ]; then
 elif [ -x "$HOME/.cargo/bin/uvx" ]; then
   ruff_cmd=("$HOME/.cargo/bin/uvx" "ruff@${RUFF_PIN}")
 else
-  die "ruff 不可用——安装 uv（https://docs.astral.sh/uv/）后 uvx 自动拉 ruff@${RUFF_PIN}，见 PREREQUISITES.md"
+  die "ruff 不可用——安装 uv（https://docs.astral.sh/uv/）后 uvx 自动拉 ruff@${RUFF_PIN}"
 fi
 (cd "$root" && "${ruff_cmd[@]}" check . && "${ruff_cmd[@]}" format --check .) || exit 1
 
@@ -72,9 +72,9 @@ fi
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
 [ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-plugins 2>/dev/null || true)"
 [ -n "$rules_bin" ] ||
-  die "nexusops-plugins 不可用——先装团队 CLI（≥ 0.2.0，含 md 命令），见 PREREQUISITES.md"
+  die "nexusops-plugins 不可用——先装团队 CLI（≥ 0.2.0，含 md 命令）"
 "$rules_bin" md --help >/dev/null 2>&1 ||
-  die "nexusops-plugins 版本过旧——需 ≥ 0.2.0（含 md 命令），见 PREREQUISITES.md"
+  die "nexusops-plugins 版本过旧——需 ≥ 0.2.0（含 md 命令），升级团队 CLI"
 md_targets="plugins docs README.md"
 [ -f AGENTS.md ] && md_targets="$md_targets AGENTS.md"
 [ -f MEMORY.md ] && md_targets="$md_targets MEMORY.md"

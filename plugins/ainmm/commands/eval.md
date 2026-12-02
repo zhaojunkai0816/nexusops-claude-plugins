@@ -82,7 +82,7 @@ mkdir -p .claude/reports/ainmm/eval/<name> && claude plugin eval <插件名或�
 nexusops-insight eval .claude/reports/ainmm/eval/<name>/<时间戳>.json
 ```
 
-`nexusops-insight` 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.2.0，含 `eval` 命令）。
+`nexusops-insight` 不可用时按团队 CLI 分发安装（需 ≥ 0.2.0，含 `eval` 命令）。
 
 - **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：五根信号交叉——成本超线（`metrics.always_loaded` 总量与单文件居前）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄、**载体卫生**（4.5 扫描：逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿）。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
 

@@ -86,8 +86,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-command -v claude >/dev/null 2>&1 || die "claude CLI 不可用——先安装 / 升级 Claude Code，见 PREREQUISITES.md"
-command -v jq >/dev/null 2>&1 || die "jq 未安装——brew install jq，见 PREREQUISITES.md"
+command -v claude >/dev/null 2>&1 || die "claude CLI 不可用——先安装 / 升级 Claude Code"
+command -v jq >/dev/null 2>&1 || die "jq 未安装——brew install jq"
 
 if [ "$refresh" -eq 1 ]; then
   printf '▶ 刷新 marketplace %s … ' "$MARKETPLACE"

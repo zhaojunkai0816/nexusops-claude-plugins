@@ -20,7 +20,7 @@ user-invocable: false
 ## 输入与前置
 
 - AC / 业务规则 `R<n>` / 字段约束表 / story 契约中的结果锚点。
-- `command -v nexusops-autotest`：缺失时按项目 `PREREQUISITES.md` 安装，不静默跳过 AC 核对与变异门。
+- `command -v nexusops-autotest`：缺失时给安装命令（随团队 CLI 分发），不静默跳过 AC 核对与变异门。
 - 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
 - 核心 skill：
   - `autotest:autotest-loop`（分层判据）

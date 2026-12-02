@@ -15,7 +15,7 @@
   diff    --item NAME --dir DIR [--source SRC] [--json]
   update  --item NAME --dir DIR [--source SRC] [--prune] [--json]
 
-依赖：Python 3.11+ + PyYAML（根 PREREQUISITES.md 已登记）。
+依赖：Python 3.11+ + PyYAML（环境检查交 `/project-workspace`）。
 模板仓 template.yaml 必须声明 version（semver）：渲染写入 .scaffold.json，diff/update 报告版本漂移。
 模板目录里的 .git / __pycache__ / .venv / node_modules 等本机缓存默认不渲染。
 渲染失败一律非零退出——不降级为凭记忆生成。
@@ -39,7 +39,7 @@ from pathlib import Path
 try:
     import yaml
 except ImportError:  # pragma: no cover - 环境缺失时给明确指引
-    sys.stderr.write("scaffold: 需要 PyYAML（pip install pyyaml），见项目 PREREQUISITES.md\n")
+    sys.stderr.write("scaffold: 需要 PyYAML（pip install pyyaml）；环境体检运行 `/project-workspace`\n")
     sys.exit(3)
 
 PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")

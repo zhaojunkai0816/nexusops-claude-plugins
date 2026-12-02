@@ -12,7 +12,7 @@ AI 的代码产出能力在快速增长，但团队端到端交付效率并未�
 
 ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
-1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（本地记忆索引，gitignore）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单：工具链/CLI/依赖服务/一键体检）——让 AI 认识项目。
+1. **上下文骨架**：`AGENTS.md`（地图）+ `docs/`（手册容器）+ `MEMORY.md`（本地记忆索引，gitignore）+ `project.local.yaml(.example)`（机器私有信息收口）+ `.claude/commands/project-workspace.md`（成员工作空间初始化命令：环境体检/依赖/hooks/插件）——让 AI 认识项目。
 2. **协作机制 rules + 陷阱三层**：`.claude/rules/` 下 `verification-gates`/`collaboration-contract`/`known-bad-patterns`（红线精选+索引，自动加载）——让 AI 行为可预测、产出可验证、契约清晰；完整陷阱清单下沉 `.claude/pitfalls/<stack>-pitfalls.md`（按需读，不占常驻上下文）。
 
 `/project:new` **探索代码库提取填实**这些（不是留空占位符），由 `/project:new` 加载 `ainmm:ainmm-init` 执行；`update` 演进后增量同步漂移、结构散乱时做结构重组；`ainmm-guide` / `ainmm-norms` / `ainmm-self-improving` / `ainmm-observation` / `ainmm-init` 五个 skill 给评估/提升/规范/Self-Improving 学习闭环/观测/上下文初始化方法论。
@@ -28,7 +28,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | 入口 command（手动触发） | `/ainmm:organize` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
 | 入口 command（手动触发） | `/ainmm:audit` | 知识库只诊断体检：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；供 `/ainmm:organize` 按表修复。 |
 | 入口 command（手动触发） | `/ainmm:curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认。 |
-| skill | `ainmm:ainmm-init` | AI 上下文初始化方法论（hidden，由 `/project:new` 主会话直接加载执行）：TodoWrite 跟踪进度，扫现状 → AskUserQuestion 收齐可选模块 / 覆盖策略 / 插件子集 → 按决策生成 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / PREREQUISITES.md / 机制 rules 与可选模块（步骤 1-12：扫描 → 装配决策 → 私有信息收口 → PREREQUISITES → AGENTS.md → docs → 机制 rules → 门禁 → 观测清理 → CRG → 验证输出）。 |
+| skill | `ainmm:ainmm-init` | AI 上下文初始化方法论（hidden，由 `/project:new` 主会话直接加载执行）：TodoWrite 跟踪进度，扫现状 → AskUserQuestion 收齐可选模块 / 覆盖策略 / 插件子集 → 按决策生成 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / project-workspace 命令 / 机制 rules 与可选模块（步骤 1-12：扫描 → 装配决策 → 私有信息收口 → project-workspace → AGENTS.md → docs → 机制 rules → 门禁 → 观测清理 → CRG → 验证输出）。 |
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、上下文分层与载体卫生；`/project:new` 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
@@ -73,7 +73,7 @@ nexusops-observability report                  # 读全局台账；只看某项�
 
 - 台账与明细库都在全局 `~/.nexusops/observation/`（目录 700 / 文件 600），不进任何 git、不上传。
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
-- `nexusops-observability` 属 CLI 仓 `@nexusops/plugins-observability`（安装见根 `PREREQUISITES.md`）。
+- `nexusops-observability` 属 CLI 仓 `@nexusops/plugins-observability`（随团队 CLI 分发安装）。
 
 **知识库检索**：`docs/README.md` 只做目录表与知识地图路由，具体文件用 `rg` 搜文件名或 frontmatter `title` / `description`；不落盘逐文件索引。
 

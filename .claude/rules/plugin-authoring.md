@@ -68,7 +68,7 @@ paths:
 
 ### CLI 型与选型判据（工具能力，默认形态）
 - 插件提供的是「连某工具/服务读写」的能力（MySQL/Docker/浏览器/组件知识）→ **skill 指令直接调标准 CLI，不写包装脚本**（`mysql` / `docker` / `curl` / `antd` / `chrome-devtools` AI 本来就会用），**不注册常驻 MCP server**。
-- **前置检查（硬约束）**：skill 运行前先 `command -v <tool>`；缺失就把安装命令给用户（集中登记在根 `PREREQUISITES.md`），不静默跳过、不伪造结果。
+- **前置检查（硬约束）**：skill 运行前先 `command -v <tool>`；缺失就把安装命令给用户（安装命令写在插件 skill / README 内联，项目侧环境体检交 `/project-workspace`），不静默跳过、不伪造结果。
 - **零常驻进程**：agent 经 Bash 按需调用；连接信息从项目配置载体读取（见 [`plugin-config.md`](plugin-config.md)），不进仓库。
 - **MCP 例外只有项目级 opt-in**：CRG 图谱读取端经项目 `.mcp.json` 按需配置（`.mcp.json.example` 用标准命令 `uvx`，不写绝对路径）；**禁**插件级 `.mcp.json` / `plugin.json` `mcpServers` 给每个会话强拉常驻进程。
 - 需要 MCP 形态的用户按上游文档自行在项目 `.mcp.json` 配置，插件 README 指路，不代配。
@@ -122,7 +122,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默（详见失败静默节）；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放项目配置载体（见 [`plugin-config.md`](plugin-config.md)）、文档占位符；配置缺失/disabled 静默退出。
 - [ ] 命令/agent 的用户可见输出契约：第一句用结果语言；评审枚举（`approve` / `request_changes` / `block`、`critical` / `important` / `suggestion`、`PASS` / `CONDITIONAL_PASS` / `FAIL`、`PROVEN` / `NOT PROVEN`）必须翻成人话，枚举只留技术结论字段（反模式二十四）。
-- [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（登记 `PREREQUISITES.md`）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
+- [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（安装命令写在插件 skill / README 内联）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
 - [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配；规则文档与索引在 CLI 仓；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。

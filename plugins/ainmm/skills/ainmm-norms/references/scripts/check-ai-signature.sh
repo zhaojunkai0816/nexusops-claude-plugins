@@ -83,7 +83,7 @@ fi
 
 msg_file="${1:?用法: check-ai-signature.sh <commit-msg 文件> | --post-commit}"
 if ! command -v "$bin" >/dev/null 2>&1; then
-  echo "⚠ nexusops-plugins CLI 不可用，提交检查已跳过（按 PREREQUISITES.md 安装，或设 NEXUSOPS_RULES_BIN）" >&2
+  echo "⚠ nexusops-plugins CLI 不可用，提交检查已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
   exit 0
 fi
 "$bin" commit --message-file "$msg_file" || exit 1

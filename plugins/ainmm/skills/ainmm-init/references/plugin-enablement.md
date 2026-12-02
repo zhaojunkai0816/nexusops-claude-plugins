@@ -53,7 +53,7 @@
 | 项目 settings | python3 最小 merge 写 `.claude/settings.json`：补 `extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）与 `enabledPlugins` 子集；round-trip 失败还原不落盘，已有条目只补不改，`permissions.allow` 不动（CRG 白名单由步骤 11 补） |
 | worktree 基线 | git 项目同一 merge 补 `"worktree": { "baseRef": "head" }`；缺则补、已有不覆盖；从当前本地分支最新提交派生 |
 | 安装 | 读本机 `~/.claude/plugins/installed_plugins.json`；缺失由主会话 `claude plugin install <id>@nexusops-plugins --scope project` 补装，scope=user 或已装跳过，失败如实提示、重启生效 |
-| 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `ainmm` 才能跑本 skill，命令进步骤 5 的 §0 |
+| 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `ainmm` 才能跑本 skill，安装命令进步骤 5 的「插件补齐」 |
 | 其他 | ZCode 在「设置 → 插件」里启用；MCP 仍按需 `.mcp.json` 不强制全队 |
 
 完成判据：四项落盘或如实注明跳过原因（`project.example.yaml` / `project.local.yaml` / `.gitignore` 行 / `settings.json`）。

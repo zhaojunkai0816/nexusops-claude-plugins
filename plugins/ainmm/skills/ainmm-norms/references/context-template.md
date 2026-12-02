@@ -44,12 +44,12 @@
 
 > `project.local.yaml` 本体按实情填实，不进 git（项目 `.gitignore` 补 `project.local.yaml`）。已存在则只补缺失 KEY，不覆盖；不依赖 Claude Code/ZCode 的 settings 注入。
 
-## PREREQUISITES.md 骨架（项目根，环境预装清单）
+## project-workspace 命令骨架
 
-项目自己的外部依赖真相源：CLI 型 skill / 脚本运行前先 `command -v <tool>`，缺失按本文件安装，不静默跳过、不伪造结果。团队共享、入库；不写机器私有值（路径/账号/凭据 → `project.local.yaml`）。
+替代静态环境清单：新成员 clone 后跑 `/project-workspace`，按项目基线检查环境、装依赖、装 git hooks、补齐插件，最后复核。团队共享、入库；不写机器私有值（路径/账号/凭据 → `project.local.yaml`）。
 
-> 可复制模板：`ainmm:ainmm-init` 的 `references/templates/PREREQUISITES.md.tmpl`。
+> 可复制模板：`ainmm:ainmm-init` 的 `references/templates/project-workspace.md.tmpl`。
 
-> 生成判定（哪些节留、每行填什么）在命令正文，不在本骨架重复。纯文档仓：第 0/10/11 节保留，第 1-9 节写「无」；无某类依赖的节写「无」不删节（保持节号稳定，update 好对账，插件 skill 引用的 `§1/§6/§9` 也才指得准）。
+> 生成判定（能力清单列哪些、每步填什么）在 `ainmm:ainmm-init` 步骤 5，不在本骨架重复。纯文档仓：能力清单与依赖写「无」，步骤不删（保持结构稳定，update 好对账）。外部工具的安装命令由各插件 skill / README 自持，命令只做项目侧体检与编排。
 
 > 本文件是纯模板骨架，不含生成判定。判定与方法（docs 结构选型 / 陷阱分层 / 装配流程）在本 skill 其余 reference 与命令正文。

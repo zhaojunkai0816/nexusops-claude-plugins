@@ -32,13 +32,13 @@
 /project:new
 ```
 
-`/project:new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `PREREQUISITES.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/project:new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
 ### 1.1 检查前置
 
-先跑一遍，缺什么补什么（完整版本与安装命令以 [PREREQUISITES.md](PREREQUISITES.md) 为准）：
+先跑一遍，缺什么补什么（完整版本与安装命令以团队 CLI 分发说明为准；项目初始化后由 `/project-workspace` 统一体检）：
 
 | 项 | 检查命令 | 不满足怎么办 |
 | --- | --- | --- |
@@ -49,7 +49,7 @@
 | nexusops-host（宿主适配） | `command -v nexusops-host` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-host-<版本>.tgz` |
 | nexusops-insight（质量度量 / 日志 / 体检） | `command -v nexusops-insight` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-insight-<版本>.tgz` |
 | nexusops-autotest（测试追溯 / 变异门） | `command -v nexusops-autotest` | 取团队制品库的 tarball：`npm install -g ./nexusops-plugins-autotest-<版本>.tgz` |
-| 规则预设（技术栈规则） | `nexusops-plugins list -f json` | 解包预设 tarball 到 `~/.nexusops/preset`（步骤见 PREREQUISITES §1 规则预设安装） |
+| 规则预设（技术栈规则） | `nexusops-plugins list -f json` | 解包预设 tarball 到 `~/.nexusops/preset`（步骤见 `/project-workspace` 的规则预设节） |
 | uv | `uv --version` | 按 uv 官方文档安装；CRG 与 Python 工具链要用 |
 | python3 + pyyaml | `python3 -c "import yaml"` | `pip install pyyaml`（图谱配置解析要用） |
 
@@ -205,7 +205,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 /project:new
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、PREREQUISITES），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:update` 的结构重组模式收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:update` 的结构重组模式收敛。
 
 ### 3.2 从需求做到交付
 
@@ -349,7 +349,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 /ainmm:update      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / PREREQUISITES；存量项目的骨架漂移与上下文漂移统一走 `/ainmm:update`。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/ainmm:update`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -579,6 +579,6 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 ## 相关文档
 
 - [README.md](README.md) —— 插件总表与架构理念
-- [PREREQUISITES.md](PREREQUISITES.md) —— 外部依赖与安装命令
+- [project-workspace](.claude/commands/project-workspace.md) —— 本仓开发环境体检与初始化
 - [插件安装与升级排错](docs/troubleshooting/plugin-install-update.md) —— CLI 坑与症状速查
 - [.claude/rules/plugin-development.md](.claude/rules/plugin-development.md) —— 清单同步、启用与发版纪律

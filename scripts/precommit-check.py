@@ -38,7 +38,7 @@ def main() -> int:
 
     docs_tool = knowledge_bin()
     if docs_tool is None:
-        print("缺 nexusops-knowledge CLI（需 ≥ 0.1.0，含 docs 命令）——按 PREREQUISITES.md 安装", file=sys.stderr)
+        print("缺 nexusops-knowledge CLI（需 ≥ 0.1.0，含 docs 命令）——安装团队 CLI", file=sys.stderr)
         failed.append("docs 规范检查")
     else:
         check = subprocess.run([docs_tool, "docs", "check"], cwd=ROOT)

@@ -74,7 +74,7 @@ run() {
 
 run_node() {
   command -v node >/dev/null 2>&1 || {
-    echo "✖ node 不可用——先按 PREREQUISITES.md 安装 Node.js ≥ 24" >&2
+    echo "✖ node 不可用——先安装 Node.js ≥ 24" >&2
     fail=1
     return
   }
@@ -88,7 +88,7 @@ run_node() {
 run_python() {
   local py
   py="$(find_python)" || {
-    echo "✖ python 不可用——先按 PREREQUISITES.md 安装 Python 3.11+（python3 / python / py 任一）" >&2
+    echo "✖ python 不可用——先安装 Python 3.11+（python3 / python / py 任一）" >&2
     fail=1
     return
   }

@@ -1,6 +1,6 @@
 ---
 name: ainmm-init
-description: "AI 上下文初始化方法论：项目冷启动扫描真实信息，生成 AGENTS.md 地图、docs/ 骨架、MEMORY.md、环境预装清单与机器私有信息收口，装配协作机制 rules 与提交门禁，可选装版本模块 / 知识库结构 / CRG 接入。当用户要「初始化 AI 上下文、新项目冷启动、生成 AGENTS.md、建项目上下文与知识库、老项目上车」时使用。"
+description: "AI 上下文初始化方法论：项目冷启动扫描真实信息，生成 AGENTS.md 地图、docs/ 骨架、MEMORY.md、project-workspace 工作空间初始化命令与机器私有信息收口，装配协作机制 rules 与提交门禁，可选装版本模块 / 知识库结构 / CRG 接入。当用户要「初始化 AI 上下文、新项目冷启动、生成 AGENTS.md、建项目上下文与知识库、老项目上车」时使用。"
 user-invocable: false
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
 ---
@@ -34,7 +34,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 | 2 | 扫项目现状 | 五类证据 | 五类各有证据；扫不到如实记录 | — |
 | 3 | 装配决策 | 装配方案 | 五项各有确认或「待确认」 | [详情](references/assembly-decisions.md) |
 | 4 | 收口私有信息与插件启用 | 配置文件与 settings | 四项落盘或注明跳过 | [详情](references/plugin-enablement.md) |
-| 5 | 生成 PREREQUISITES.md | 文件 | 两校验退出 0 | [模板](references/templates/PREREQUISITES.md.tmpl) |
+| 5 | 生成 project-workspace 命令 | `.claude/commands/project-workspace.md` | 两校验退出 0 | [模板](references/templates/project-workspace.md.tmpl) |
 | 6 | 生成 AGENTS.md | 文件 | 两校验退出 0；三问答全 | [模板](references/templates/AGENTS.md.tmpl) |
 | 7 | 生成 docs 骨架 | `docs/README.md` | 存在；无目录 README | `nexusops-knowledge docs new` |
 | 8 | 生成 MEMORY.md 与机制 rules | 文件 | `memory check` 退出 0；装配要求文件齐 | [详情](references/rules-generation.md) |
@@ -50,11 +50,11 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" list
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy <模板> <目标> [--force]
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" check <目标>
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" agents AGENTS.md
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" prerequisites PREREQUISITES.md
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace .claude/commands/project-workspace.md
 ```
 
 - 模板目录：`references/templates/`。
-- 模板：`AGENTS.md`、`PREREQUISITES.md`、`project.example.yaml`、`known-bad-patterns.md`。
+- 模板：`AGENTS.md`、`project-workspace.md`、`project.example.yaml`、`known-bad-patterns.md`。
 - MEMORY.md 空索引用 `nexusops-knowledge memory init`，不读模板。
 - 完成判据：`templates.py check` 与 `validate.py` 退出 0。行数超上限退 1，低于目标只提示。
 
@@ -69,6 +69,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" prerequisi
 - 目录结构：项目根关键目录 + 一句话用途。
 - 已有上下文产物：
   - `AGENTS.md`、`docs/`、`MEMORY.md`。
+  - `.claude/commands/project-workspace.md`。
   - `.claude/rules/` 基础机制文件。
   - `project.(local|example).yaml`、`.mcp.json(.example)`、`.gitignore` 排除行。
 - 本地开发与部署：`scripts/`、`deploy/*.sh`、README 起服务命令、端口、健康路径、网关。
@@ -118,18 +119,23 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" prerequisi
   - `project.example.yaml`、`project.local.yaml`、`.gitignore` 行、`settings.json`。
 - 机制细节见 [plugin-enablement.md](references/plugin-enablement.md)。
 
-## 5. 生成 PREREQUISITES.md
+## 5. 生成 project-workspace 命令
 
-copy 模板 → 填实 → `templates.py check` + `validate.py prerequisites`。
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy project-workspace.md.tmpl .claude/commands/project-workspace.md
+```
 
+填实 → `templates.py check` + `validate.py workspace`。
+
+- 目标：`.claude/commands/project-workspace.md`，成员 clone 后跑 `/project-workspace` 初始化本机工作空间。
 - 填充来源：步骤 2 栈与版本、步骤 3 方案、步骤 4 KEY。
-- 只写实际用到。
-- 未用节写「无」，不删节。
-- 纯文档仓保留 §0 / §10 / §11，其余写「无」。
-- KEY 索引只列 KEY 与用途，不列值。
+- 只写实际用到：能力清单只列本项目启用的 CLI / 服务，不套全家桶。
+- 未用到的步骤写「无」，不删步骤（保持结构稳定，`/ainmm:update` 好对账）。
+- 纯文档仓保留读基线 / 体检 / 收尾，能力清单与依赖写「无」。
+- 机器私有值只引用 KEY，不写值。
 - 幂等：已存在只补缺。
 - 用户确认覆盖才重生成。
-- 不复用插件库根 `PREREQUISITES.md`，不写插件库路径。
+- 不复用插件库自身的命令，不写插件库路径。
 - 完成判据：两命令退出 0。
 
 ## 6. 生成 AGENTS.md（100-200 行，地图）
@@ -232,7 +238,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 
 ## 12. 验证与输出
 
-1. 跑 `validate.py agents` 与 `validate.py prerequisites`，退出 0。
+1. 跑 `validate.py agents` 与 `validate.py workspace`，退出 0。
 2. 读 AGENTS.md 自答三问；答不全补对应段。
 3. 输出顺序：结论 → 文件清单 → 装配方案 → 下一步精确命令。
    - 默认 `/ainmm:ainmm-guide`。

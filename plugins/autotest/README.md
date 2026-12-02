@@ -36,7 +36,7 @@
 
 - `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `pytest`，规则由项目 `nexusops.preset` 自动加载）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
 - 轮次收尾复查未提交改动：B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复。
-- 安装见根 [PREREQUISITES.md](../../PREREQUISITES.md)；`nexusops-host` 缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
+- `nexusops-host` 随团队 CLI 分发（Node 24+）；缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
 - **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `code-quality:quality-metrics`（L3）**。
 - 规则总表 `nexusops-plugins list`。
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（会话内一次、不阻断；playwright 栈不启用）。
