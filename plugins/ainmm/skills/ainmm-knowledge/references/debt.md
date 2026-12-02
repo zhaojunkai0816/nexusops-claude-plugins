@@ -97,7 +97,7 @@
 
 ## 技术债详情文件模板
 
-登记详情文件 = 用 `knowledge-scaffold.py template debt docs/debt/<按命名规则>.md` 生成骨架，再按占位符填空。骨架唯一真相源（[debt-template.md](debt-template.md)），不凭记忆重打（文头字段与四节结构由 `docs check` 消费，重打漂移即拦）。
+登记详情文件 = 读 [debt-template.md](debt-template.md) 落盘到 `docs/debt/<按命名规则>.md`，再按占位符填空。骨架唯一真相源（[debt-template.md](debt-template.md)），不凭记忆重打（文头字段与四节结构由 `docs check` 消费，重打漂移即拦）。
 
 ### 命名
 

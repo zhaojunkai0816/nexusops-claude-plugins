@@ -382,6 +382,7 @@ def _counts_text(entries):
 VENDOR_DOC_PREFIXES = (
     "docs/references/claude/",
     "docs/references/claude-plugins-official/",
+    "docs/references/cursor-plugins-official/",
     "docs/superpowers/",
     "docs/ui-ux-pro-max/",
     "docs/ui-ux-pro-max-skill/",
@@ -717,6 +718,9 @@ def prose_files(plugins):
             continue
         for rel_path, full in md_files(plugin):
             if is_vendored_file(rel_path, plugin) or rel_path in PROSE_FILE_SKIP:
+                continue
+            # CHANGELOG 由 release 脚本从提交信息生成，属 append-only 历史，不适用正文规则
+            if rel_path.endswith("/CHANGELOG.md"):
                 continue
             if "/evals/" in rel_path:
                 continue
@@ -1283,6 +1287,9 @@ def check_r7_r8_words(plugins):
             continue
         for rel_path, full in md_files(plugin):
             if is_vendored_file(rel_path, plugin):
+                continue
+            # CHANGELOG 是生成的提交历史，来源归属句按历史事实保留
+            if rel_path.endswith("/CHANGELOG.md"):
                 continue
             # 反模式十二：来源归属句只允许放插件 README（外部开源借鉴只在 README 署名），
             # skill 面（SKILL.md/references/agents/commands）一律拦截；README 豁免。

@@ -2,7 +2,7 @@
 
 跨项目通用。规范结构是目标态，不以项目既有布局为默认：旧项目的散落文档、自造目录只作「迁移来源」，迁进规范目录并统一命名。例外两项：「仓库即知识库」（产物本体是文档的仓，治理对象是根结构）与「外部 wiki/文档站」（仓内只留入口指针，不复制正文）。
 
-初始化只建 `docs/` 与 `docs/README.md`（唯一入口）；各知识目录按需创建——有真实知识要落时再建，不预建空目录、不另设目录 README。根 README 与 ADR / 技术债骨架由 `knowledge-scaffold.py` 产出，不凭记忆重打。
+初始化只建 `docs/` 与 `docs/README.md`（唯一入口）；各知识目录按需创建——有真实知识要落时再建，不预建空目录、不另设目录 README。根 README 骨架见本文件「docs/README.md 骨架」节，ADR / 技术债骨架见各自模板文件，不凭记忆重打。
 
 需求流目录（`requirements/` / `spec/` / `backlog/`）同属结构装配，本 skill 只定义落点与目录形态。文档内容规约（story / AC / 字段约束 / spec 内容 / D 编号 / 文头 schema）的唯一真相源是 `product-design:product-design-method` 的 `requirements-lifecycle`。
 
@@ -43,17 +43,14 @@
 
 ## 第二步：建根 + 按需建目录
 
-初始化与按需创建都用脚本，确定性落盘：
+初始化只建根，按「docs/README.md 骨架」节落盘：
 
 ```bash
-# 建 docs/ 与 docs/README.md（幂等，已存在跳过）
-python3 <插件>/scripts/knowledge-scaffold.py init
+# 建 docs/ 与 docs/README.md（按骨架节落盘，已存在跳过）
+mkdir -p docs
 
-# 有真实知识要落时，按需建某个目录与其 README
-python3 <插件>/scripts/knowledge-scaffold.py add decisions
-
-# 列出标准目录与一句话定位
-python3 <插件>/scripts/knowledge-scaffold.py list
+# 有真实知识要落时建目录并写首篇文档（不建空目录、不建目录 README）
+mkdir -p docs/decisions
 ```
 
 - 目录名与 `nexusops-knowledge docs check` 的标准知识组一致，不自造顶层目录。
@@ -182,11 +179,10 @@ python3 <插件>/scripts/knowledge-scaffold.py list
 
 ## 创建动作（初始化 / 按需 / 结构重组）
 
-- 初始化：`knowledge-scaffold.py init` 建 `docs/` + `docs/README.md`（唯一入口），不建子目录。
-- 按需：有真实知识要落时 `knowledge-scaffold.py add <类型>` 建目录，不建目录 README。
-  - 目录已存在跳过，不覆盖。
+- 初始化：建 `docs/README.md`（唯一入口，按「docs/README.md 骨架」节落盘），不建子目录。
+- 按需：有真实知识要落时直接建目录并写首篇文档，不预建空目录、不建目录 README。
   - 目录定位统一在根 README，不另设逐目录手册。
-- 根 README 的目录表由脚本按标准目录生成，不手改单目录规范。
+- 根 README 的目录表按本文件「标准知识目录」节生成，项目只列已建目录与按需说明。
 - 知识地图段随根 README 一起产出，给 AI 确定性阅读路径（写法见 [content.md](content.md)「知识地图」节）。
 - AGENTS.md「目录结构」段写 `docs/` 一行指针，按需列已建目录。
   - 多模块形态增补「仓库布局」表（见「落位」节）。monorepo 另按需生成模块级 `<module>/AGENTS.md` 薄版（模板见「落位」节）。

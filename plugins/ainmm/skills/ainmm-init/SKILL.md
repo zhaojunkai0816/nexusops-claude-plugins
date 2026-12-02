@@ -252,19 +252,12 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 初始化只建根，目录按需创建（创建动作见 `ainmm:ainmm-knowledge` 结构 reference「创建动作」节）：
 
-```bash
-# 建 docs/ 与 docs/README.md（幂等；已存在跳过）
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-scaffold.py" init
-
-# 本次有可归位的真实知识时，按归属建对应目录（不建空目录）
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-scaffold.py" add decisions
-```
-
-- `docs/README.md` 由脚本产出（目录表 + 索引 + 知识地图 + 跨目录约定），是知识库唯一入口，不凭记忆重打。
+- 建 `docs/README.md`：按 `ainmm:ainmm-knowledge` 结构 reference「docs/README.md 骨架」节落盘，已存在跳过。
+- 本次有可归位的真实知识时，建对应目录并写首篇文档（不建空目录、不建目录 README）。
+- `docs/README.md` 是知识库唯一入口，不凭记忆重打。
 - 建议 `project.yaml` 配 `nexusops.knowledge.enabled: true`。
 - 索引用缺省 `files` 模式（逐文件列举），不依赖目录 README。
-- 目录按需创建，不建目录 README。目录定位统一在根 README。
-- 目录已存在跳过，不覆盖。
+- 目录定位统一在根 README。
 - 多模块形态建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块不建（用户确认薄建个别模块除外）。
 - 需求流目录：落点约定 = 步骤 6 AGENTS.md「目录结构」段补丁（真相源唯一），未确认不落补丁。
 - 业务规则 / 决策只从人工确认的来源沉淀，不从代码反向生成现状文档（规约见 `ainmm:ainmm-knowledge`「存量系统：不反向生成文档」节）。

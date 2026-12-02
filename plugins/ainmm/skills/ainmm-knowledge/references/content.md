@@ -147,7 +147,7 @@
 
 ### ADR（decisions/）
 
-- 新建 ADR：用 `knowledge-scaffold.py template adr <路径>` 生成骨架再填空。
+- 新建 ADR：读 [adr-template.md](adr-template.md) 落盘再填空。
 - 骨架唯一真相源（文头 + 背景 / 备选 / 结论 / 后果），不凭记忆重打。
 - 文件名 `adr-YYYYMMDD-<slug>.md` 日期制、不编号：删篇不重排、不留空洞（编号制删一篇要全体重编号）。
 - 优先记录：历史决策与「看起来奇怪但动不得」的兼容逻辑，AI 最容易误判为「该重构」的部分。

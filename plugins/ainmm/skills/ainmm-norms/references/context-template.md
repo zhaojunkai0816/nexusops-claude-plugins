@@ -19,7 +19,7 @@
 
 ## docs/ README 骨架
 
-`docs/README.md` 是知识库唯一入口（目录表 + 索引 + 知识地图 + 跨目录约定），由 `knowledge-scaffold.py init` 产出；知识目录按需 `add`，不另设目录 README。结构与骨架说明见 `ainmm:ainmm-knowledge` 结构 reference。
+`docs/README.md` 是知识库唯一入口（目录表 + 索引 + 知识地图 + 跨目录约定），骨架见 `ainmm:ainmm-knowledge` 结构 reference 的「docs/README.md 骨架」节；知识目录按需创建，不另设目录 README。
 
 ## MEMORY.md 骨架（根，空索引，本地记忆）
 

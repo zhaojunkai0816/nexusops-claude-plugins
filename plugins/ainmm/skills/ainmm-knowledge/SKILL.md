@@ -20,10 +20,8 @@ user-invocable: false
 
 ## 模板与脚手架
 
-- 建根：`knowledge-scaffold.py init` 建 `docs/` 与唯一入口 `docs/README.md`。
-- 建目录：`knowledge-scaffold.py add <类型>` 按需建目录，不建目录 README。
-- 生成文件：`knowledge-scaffold.py template adr <路径>` 与 `template debt <路径>`。
-- 骨架真相源：根 README 由脚本产出，不凭记忆重打。目录定位统一在根 README。
+- 根 README 骨架：[structure.md](references/structure.md)「docs/README.md 骨架」节，按其落盘 `docs/README.md`，不凭记忆重打。目录定位统一在根 README。
+- 按需目录：有真实知识要落时直接建目录并写首篇文档，不预建空目录、不建目录 README。
 - 文件模板 ADR：[adr-template.md](references/adr-template.md)。
 - 文件模板债务：[debt-template.md](references/debt-template.md)。
 
@@ -34,7 +32,6 @@ user-invocable: false
 - 命令编排：`/ainmm:organize` 整理、`/ainmm:audit` 体检、`/ainmm:curate` 治理，都编排本 skill 的判定。
 - 语义复核由子代理读正文 + 一跳引用，不替代确定性检查。
 - 确定性工具（插件 `scripts/`，`${CLAUDE_PLUGIN_ROOT}` 定位）：
-  - `knowledge-scaffold.py`：建 docs 根、按需目录、ADR 与债务骨架。
   - `nexusops-knowledge docs`：目录索引生成（index）/ 规范检查（check）/ 保鲜漂移（drift）。
   - `nexusops-knowledge audit`：审计指标。
   - `nexusops-knowledge freshness`：对象轴新鲜度。
