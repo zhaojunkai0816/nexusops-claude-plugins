@@ -61,7 +61,9 @@ ignore 命中在收尾汇总「已豁免 N 条」，未知规则 / 非法条目�
 上游内容跳过文案类检查；有 target 字段（数据收录形态）时仅 target 目录为上游内容，
 插件层自研 skill 照常检查。hooks.json / upstream.json / 目录结构等装配检查对所有插件生效。
 
-用法：python3 scripts/repo-lint.py
+用法：python3 scripts/repo-lint.py [--changed|--verbose]
+  --changed  只详述命中暂存文件的 WARN（pre-commit 用；ERROR 仍全量拦截）
+  --verbose  WARN 逐条详述、附命中上下文（全仓报告用；默认只给每规则计数）
 退出码：0 全绿（W 仅提示）；1 任一 ERROR 拦截命中。
 """
 
@@ -247,7 +249,8 @@ SKILL_WIRING_EXEMPT = (
 # 条目：- rule: <repo 全拼 ID>（接受旧 R 编码）/ paths: [glob]（可选）/ reason（可选）。
 IGNORE_KEYS = {"rule", "paths", "reason"}
 MESSAGE_PATH = re.compile(
-    r"(?<![\w./-])((?:plugins|docs|scripts|\.claude|\.githooks)/[A-Za-z0-9_./\-]+|README\.md|AGENTS\.md)"
+    r"(?<![\w./-])((?:plugins|external_plugins|docs|scripts|\.claude|\.githooks)/[A-Za-z0-9_./\-]+"
+    r"|README\.md|AGENTS\.md|MEMORY\.md)"
 )
 
 
@@ -365,6 +368,33 @@ def _message_path(message):
     return match.group(1).rstrip(".,:;）)]/").removeprefix("./")
 
 
+def _changed_files():
+    """暂存区文件清单（--changed 模式）；取不到返回空集，不阻塞。"""
+    try:
+        proc = subprocess.run(
+            ["git", "diff", "--cached", "--name-only", "-z"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    return {name for name in proc.stdout.split("\0") if name}
+
+
+def _warning_in_scope(message, changed):
+    """WARN 是否命中本次提交：能定位到暂存文件才详述；无归属条目不详述。"""
+    path = _message_path(message)
+    if path is not None:
+        return path in changed
+    match = re.match(r"^\[([a-z0-9-]+)(?::[^\]]+)?\]", message)
+    if match is None:
+        return True  # 配置/基础设施类全局告警，保留
+    plugin = match.group(1)
+    return any(f.startswith(f"plugins/{plugin}/") or f.startswith(f"external_plugins/{plugin}/") for f in changed)
+
+
 def _split_ignored(entries):
     """按 ignore 条目拆分「保留 / 已豁免」两组（rule + 路径）。"""
     if not IGNORE_ENTRIES:
@@ -457,6 +487,11 @@ def cn_number(token):
 problems = []  # (rule, message) ERROR 拦截
 warnings = []  # (rule, message) WARN 提醒
 
+# 输出分层：pre-commit 只详述本次提交命中（--changed），全仓报告用 --verbose；
+# 默认只给每规则计数——门禁输出应与本次改动成正比，不是与仓库存量成正比。
+CHANGED_ONLY = "--changed" in sys.argv[1:]
+VERBOSE = "--verbose" in sys.argv[1:]
+
 
 RULE_LABELS = {
     "repo-skill-size": "SKILL.md 行数",
@@ -521,6 +556,16 @@ def print_grouped(entries, marker):
         for message in by_rule[rule]:
             print(f"    - {message}")
         print()
+
+
+def print_warning_counts(entries):
+    """WARN 默认视图：每规则一行计数；逐条明细按需 --verbose。"""
+    by_rule = {}
+    for rule, _message in entries:
+        by_rule[rule] = by_rule.get(rule, 0) + 1
+    for rule in sorted(by_rule):
+        print(f"    - {rule}×{by_rule[rule]}（{RULE_LABELS.get(rule, '')}）")
+    print()
 
 
 def line_count(path):
@@ -1835,8 +1880,21 @@ def main():
     if exempted:
         print(f"ℹ️  已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
     if warnings:
-        print(f"⚠️  WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
-        print_grouped(warnings, "⚠️ ")
+        if CHANGED_ONLY:
+            changed = _changed_files()
+            scoped = [(rule, message) for rule, message in warnings if _warning_in_scope(message, changed)]
+            if scoped:
+                print(f"⚠️  本次提交命中 {len(scoped)} 条提醒（仅提示、不阻塞）\n")
+                print_grouped(scoped, "⚠️ ")
+            rest = len(warnings) - len(scoped)
+            if rest:
+                print(f"… 另有 {rest} 条存量提醒未命中本次提交（全量见 bash scripts/verify.sh）\n")
+        elif VERBOSE:
+            print(f"⚠️  WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
+            print_grouped(warnings, "⚠️ ")
+        else:
+            print(f"⚠️  WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；明细用 --verbose）")
+            print_warning_counts(warnings)
     if problems:
         print_grouped(problems, "❌ ")
 

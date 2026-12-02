@@ -4,7 +4,9 @@
 # 四道检查：① nexusops-plugins commit（security-credential 凭据组 + commit 提交纪律组，扫暂存区）
 # ② commit-scope-guard.py（跨会话提交污染拦截：暂存文件的最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行）
 # ③ repo-lint.py（repo-* 仓库自检红线，含 repo-process-artifact / repo-git-hooks-active / repo-hook-log-sync）
+#    --changed：WARN 只详述命中本次暂存文件的条目，存量提醒不重放（全量报告归 scripts/verify.sh）
 # ④ self-lint.sh（L2 工具链：eslint + prettier --check + ruff check/format --check）
+#    --staged：eslint / prettier 只查本次暂存 .mjs，不重放存量告警
 # 红线：本仓门禁是硬门——工具缺失直接拦提交并给安装指引，不降级放行（装机见 PREREQUISITES.md）。
 # 装机：git config core.hooksPath .githooks + 仓库根 npm install（见 PREREQUISITES.md）。
 set -uo pipefail
@@ -33,7 +35,7 @@ done
 # ② 跨会话提交污染拦截（裁定与边界见 docs/decisions/adr-20261128-commit-scope-guard.md）
 "$py" "$root/scripts/commit-scope-guard.py" || exit 1
 
-"$py" "$root/scripts/repo-lint.py" || exit 1
+"$py" "$root/scripts/repo-lint.py" --changed || exit 1
 
-# ④ L2 工具链：eslint + prettier --check + ruff（工具缺失/格式漂移均拦）
-bash "$root/scripts/self-lint.sh" || exit 1
+# ④ L2 工具链：eslint + prettier --check + ruff（工具缺失/格式漂移均拦）；--staged 只查本次暂存 .mjs
+bash "$root/scripts/self-lint.sh" --staged || exit 1

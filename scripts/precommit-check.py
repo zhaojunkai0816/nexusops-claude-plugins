@@ -44,7 +44,7 @@ def main() -> int:
         if check.returncode != 0:
             failed.append("docs 规范检查")
 
-    repo_lint = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "repo-lint.py")], cwd=ROOT)
+    repo_lint = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "repo-lint.py"), "--verbose"], cwd=ROOT)
     if repo_lint.returncode != 0:
         failed.append("仓库自检")
 
