@@ -73,4 +73,7 @@ color: green
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：合规 verdict/不符合项→`SUMMARY.md`；需整改项→`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 合规 verdict/不符合项→`SUMMARY.md`
+- 需整改项→`DECISIONS.md`

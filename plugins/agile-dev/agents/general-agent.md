@@ -75,4 +75,7 @@ agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 ski
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：工作结果与证据→主会话；按需落 `SUMMARY.md`/`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 工作结果与证据→主会话
+- 按需落 `SUMMARY.md`/`DECISIONS.md`

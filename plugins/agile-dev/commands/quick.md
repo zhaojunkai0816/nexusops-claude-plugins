@@ -1,5 +1,5 @@
 ---
-description: "轻量直做入口（手动触发）。主会话不派角色 agent，自己按「架构 → 实现 → 测试」三节点直线执行小改动：每节点用 Skill 工具加载对应栈方法论 skill，架构节点只出 3–5 行轻量方案不产 spec，实现节点主会话直接改码并逐批跑 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派 code-reviewer 独立审查（触达文档时并派 docs-reviewer）后最小提交。当改动不大（约 ≤10 文件、单栈、不新增接口契约/表结构）、只想在主会话直接做完、不需要需求设计链时使用。"
+description: "轻量直做入口：小改动在主会话按架构 → 实现 → 测试三节点直线执行，不派角色 agent，逐批跑门控后最小提交。当改动约 ≤10 文件、单栈、不新增接口契约 / 表结构，想直接在主会话做完、不走需求设计链时使用。"
 argument-hint: '<要改什么，如：给订单列表加导出按钮>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
@@ -43,7 +43,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 加载项目上下文（存在则读、缺失跳过）。
 - repo_root 速查看项目 `.claude/code-review-graph.yaml`（`repo_root`/`repos` 字段，仓外参考仓看 `project.local.yaml` 的 KEY）。缺项如实标「项目未 init，建议 /project:new」、不凭记忆、不阻塞。
 - Bash 跑 `git status` + `git diff --stat` + `git log --oneline -5`，确认工作区现状，避免覆盖未提交改动。
-- 栈判定（项目根特征）后加载 `agile-dev:stack-loading-map`，拿本栈的节点加载表。
+- 栈判定（项目根特征）后读 [agile-delivery-flow · stack-loading-map](../skills/agile-delivery-flow/references/stack-loading-map.md)，拿本栈的节点加载表。
 - 结构性问题（实现在哪/谁调用/影响面）先用 CRG 图谱：ToolSearch 载入工具、显式传 `repo_root`；仅调用报错才回退 Grep 并注明原因。
 
 ## 2. 架构节点（轻量，不产 spec）

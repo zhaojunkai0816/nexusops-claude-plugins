@@ -185,4 +185,8 @@ story 契约、交付设计与知识产出里引用项目内文件（代码/知�
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：PLAN→`PLAN.md`；交付设计→`DESIGN.md`（过程）；长期契约→`docs/spec/story-*.md` + 基线；三者不重复。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- PLAN→`PLAN.md`
+- 交付设计→`DESIGN.md`（过程）
+- 长期契约→`docs/spec/story-*.md` + 基线（三者不重复）

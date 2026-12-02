@@ -48,7 +48,10 @@ memory: project
 
 ### L3 量化信号（diff 触及可度量源码必载）
 
-- `code-quality:quality-metrics` —— 先按该 skill 第一节探测三库，缺任一即报缺失并停止给结论；齐备则跑 `code-quality:quality-metrics 的质量硬门（nexusops-insight metrics gate）`（CRAP < 10 / 重复 < 0.8；核心逻辑 `--mutation` 幸存 0），门不过直接 block。`crapper --changed` 的 CRAP 高分函数进深审队列、`mutator` 幸存者佐证测试维度（断言薄弱）、`dryer` 重复候选佐证可维护性。纯文档 / 配置 diff 跳过本节。
+- `code-quality:quality-metrics` —— 先按该 skill 第一节探测三库，缺任一即报缺失并停止给结论。
+  - 三库齐备则跑质量硬门（`nexusops-insight metrics gate`）：CRAP < 10 / 重复 < 0.8，核心逻辑 `--mutation` 幸存 0；门不过直接 block。
+  - `crapper --changed` 的 CRAP 高分函数进深审队列；`mutator` 幸存者佐证测试维度（断言薄弱）；`dryer` 重复候选佐证可维护性。
+  - 纯文档 / 配置 diff 跳过本节。
 
 ### L4 测试质量判据（diff 含测试文件必读）
 
@@ -61,7 +64,11 @@ memory: project
 
 #### Java 专项
 
-- `java:ddd-code-style`—— Java diff 架构合规审查对照：分层依赖方向、infra repo 四件套完备（继承链：Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在）、包结构白名单（无层名段、聚合挂应用根包）、web→biz 签名口径（Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct）。涉 Java 后端改动时加载。
+- `java:ddd-code-style` —— Java diff 架构合规审查对照，涉 Java 后端改动时加载：
+  - 分层依赖方向。
+  - infra repo 四件套完备：继承链 Mapper extends BaseMapper / Service extends IService / Impl extends ServiceImpl，非仅文件存在。
+  - 包结构白名单：无层名段、聚合挂应用根包。
+  - web→biz 签名口径：Request 未跨层、实体写传 Entity、controller 无手写 builder 组装、Po↔Entity 默认 MapStruct。
 - `java:java-api-doc`—— Java 接口层 diff（Controller / Request/Vo）文档注解审查对照：该标没标（Controller @Tag/@Operation、Request/Vo 类与字段 @Schema）、description 缺 null 语义/取值边界、description 混入需求 ID/链接（OpenAPI 是调用方面向，需求锚点应留 javadoc）、改字段未同步改注解（文档说谎比没文档更糟）。涉 Java 接口层改动时加载。
 - `java:java-coding-style`—— Java 注释审查对照：格式类 C1–C10 由项目 Checkstyle 机械门兜底（不重复报），评审只查语义项 S1–S8。diff 含 Java 注释改动时加载（按改动面触发，不看「注释多不多」）；ORM 注解同文（`@TableName` / `@TableField` / `@TableId`）由 `java-orm-doc-*` 机检投影，评审复核增量是否留下。
   - diff 注释是否自包含（需求 ID 是否来自登记索引且内容在前、有无孤立 AC/章节号、有无「二轮/拍板/待确认」过程语言代替机制说明）、ADR/INV 编号是否单独承载信息、是否复述代码 / 签名的零价值注释（含 `@param` 只复述参数名、web 层与 `@Schema` / `@Operation` 同文）、共享契约模块注释是否外溢域知识（条文见其 `references/java-comment-standard.md` 与 `references/java-code-style.md`）。
@@ -120,7 +127,15 @@ memory: project
 
 「N 个 finding：critical x / important y / suggestion z；pre-existing w 条单列」——零 finding 明说 **nothing to fix**，不凑数。
 
-总体结论（技术字段 approve / request_changes / block；给用户的摘要用结果语言：可以合并 / 先修完再合并 / 现在不能合并）+ 按严重度分级的问题清单（critical 必须 / important 应修 / suggestion 可选）+ pre-existing 单列清单（不在本次 diff 范围的问题，不计入返工清单）+ 多角色审查报告 markdown + 置信度，末尾附规范自查。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法；同类问题按类合并——类定义 + 「全量实例都改」指令，不逐行点名。
+报告按以下顺序给：
+
+- **总体结论**：技术字段 approve / request_changes / block；给用户的摘要用结果语言（可以合并 / 先修完再合并 / 现在不能合并）。
+- **问题清单**：按严重度分级（critical 必须 / important 应修 / suggestion 可选）。
+  - 每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径）、证据、改法。
+  - 同类问题按类合并：给类定义 + 「全量实例都改」指令，不逐行点名。
+- **pre-existing 单列清单**：不在本次 diff 范围的问题，不计入返工清单。
+- **多角色审查报告** markdown + 置信度。
+- 末尾附规范自查。
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
@@ -140,4 +155,8 @@ memory: project
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：审查 verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`；SUMMARY 对账按同一 skill 的 `references/delivery-workspace.md`「SUMMARY 不偷渡」。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 审查 verdict/问题→`SUMMARY.md`
+- 需整改项→`DECISIONS.md`
+- SUMMARY 对账按同一 skill 的 `references/delivery-workspace.md`「SUMMARY 不偷渡」

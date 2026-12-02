@@ -27,7 +27,7 @@ omitClaudeMd: true
 
 ### 覆盖审计（静态截图的天然盲区）
 
-截图只能证明页面态，弹窗/确认/Toast/下拉/未保存离开拦截只在操作后出现，不触发就不存在。评审对象必须附**交互面清单**（页面态 + 全部瞬态浮层）与每个浮层的截图或规格；缺关键瞬态态时**不默认通过**——问题清单标「未覆盖（需补料）」，判定最高只到 CONDITIONAL_PASS。有代码访问时主动取证：Grep `window.confirm|window.alert|window.prompt` 与确认弹窗实现，命中原生弹窗直接列高。
+静态截图只证明页面态，瞬态浮层不触发即无从验证。评审对象必须附**交互面清单**（页面态 + 全部瞬态浮层）与每个浮层的截图或规格；缺关键瞬态态时**不默认通过**——问题清单标「未覆盖（需补料）」，判定最高只到 CONDITIONAL_PASS。有代码访问时主动取证：Grep `window.confirm|window.alert|window.prompt` 与确认弹窗实现，命中原生弹窗直接列高。
 
 **有 feature 的 `ui-states.json` 时按契约审计**：逐状态核对是否实现（锚点/条件/期望）、逐流转核对路径（关闭方式、取消去向、跨页跳转）、逐项核对 coverage 与实现一致；缺契约中的状态或流转，按「未覆盖」列问题并降判定。
 
@@ -171,4 +171,7 @@ ui 角色 agent 属 project-context 角色 agent（非通用方法论 skill）�
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：verdict/问题→`SUMMARY.md`；需整改项→`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- verdict/问题→`SUMMARY.md`
+- 需整改项→`DECISIONS.md`

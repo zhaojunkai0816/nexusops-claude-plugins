@@ -113,7 +113,7 @@
 1. 派工：单元范围 + 上游产出随任务下发，自包含指「任务 + 路径 + 定位」自包含。
    - 上游产出 = 总体方案对应节 + 需规对应 story + 本单元 `TEST-DESIGN.md`（触达 UI/E2E/BDD 面时必带）。
    - 均传落盘路径与对应节定位，developer 自行 Read，不整段内联进 prompt，主会话上下文不自担全文。
-   - 随单附命中 skill 清单：主会话写 PLAN 时按 `agile-dev:stack-loading-map` 预判（核心必载 + 按需触发项，skill 名 + 触发条目定位），developer 按清单加载不各自重判，清单判错修 PLAN 后重发。
+   - 随单附命中 skill 清单：主会话写 PLAN 时按 [stack-loading-map.md](stack-loading-map.md) 预判（核心必载 + 按需触发项，skill 名 + 触发条目定位），developer 按清单加载不各自重判，清单判错修 PLAN 后重发。
    - 同波并行时一次消息发多个 Agent 调用，每个 prompt 显式给改动文件清单（`files_scope`）与「只改这些文件」边界，并禁止仓库级格式化/代码生成/依赖安装（会越界改他人文件）。
    - 并行派发带原生 `isolation: "worktree"`，prompt 声明三条：
      - 从基线提交起，只在自家分支提交且带 `Unit: <单元号>` trailer，完成后回报分支名与终止 commit。

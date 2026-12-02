@@ -17,7 +17,7 @@
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链；门控同 design；任务拆细粒度单元、按依赖波次推进（契约先行，写集不相交即多 worktree 并行）、逐个过门、过门即最小提交，纪律见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
 | [/agile-dev:ui](commands/ui.md) | 主会话（设计负责人） | 默认先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document），再读项目设计系统与页面现状，调度 `uiux-designer` 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）；重设计时用 impeccable critique/audit 取证，有设计稿/截图时走 `uiux-reviewer` 独立评审并返工一轮；不写代码 |
-| [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [stack-loading-map](skills/stack-loading-map/SKILL.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
+| [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [agile-delivery-flow · stack-loading-map](skills/agile-delivery-flow/references/stack-loading-map.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排

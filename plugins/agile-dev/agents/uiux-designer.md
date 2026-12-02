@@ -146,4 +146,7 @@ color: magenta
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：设计规格→`DESIGN.md`/docs；有卡时 scope/refs 摘要→`INTENT.md`（主会话写）。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 设计规格→`DESIGN.md`/docs
+- 有卡时 scope/refs 摘要→`INTENT.md`（主会话写）

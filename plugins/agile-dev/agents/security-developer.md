@@ -40,4 +40,7 @@ color: red
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：代码/测试改动→仓库；安全实现证据→`SUMMARY.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 代码/测试改动→仓库
+- 安全实现证据→`SUMMARY.md`

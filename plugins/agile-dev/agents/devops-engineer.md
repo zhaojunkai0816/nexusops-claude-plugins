@@ -62,4 +62,7 @@ color: yellow
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：部署/健康→`SUMMARY.md`；异常处置→`DECISIONS.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 部署/健康→`SUMMARY.md`
+- 异常处置→`DECISIONS.md`

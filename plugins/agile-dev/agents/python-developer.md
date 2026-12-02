@@ -94,4 +94,8 @@ color: green
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：代码/测试改动→仓库；产出/测试结果→`attachments/`；提交→`SUMMARY.md`。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 代码/测试改动→仓库
+- 产出/测试结果→`attachments/`
+- 提交→`SUMMARY.md`

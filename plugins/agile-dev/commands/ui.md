@@ -1,5 +1,5 @@
 ---
-description: "UI 设计入口（手动触发）。主会话当设计负责人：先问用户是否跑 impeccable bootstrap 设计上下文（PRODUCT.md / DESIGN.md，缺则调 init/document），再读项目设计系统与页面现状，调度 agile-dev:uiux-designer 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层与确认/响应式/状态机/文案/a11y）；重设计既有界面时用 impeccable critique/audit 取证；有设计稿/截图时再调 agile-dev:uiux-reviewer 独立评审并返工一轮。不写代码、不定义业务需求。当要设计/重设计页面或组件、出线框与设计规格、把现有界面推大胆时使用。"
+description: "UI 设计入口：读项目设计系统与页面现状，调度 agile-dev:uiux-designer 产出可落地设计规格（线框/令牌/组件/浮层/状态/文案/a11y），有设计稿/截图时调 agile-dev:uiux-reviewer 独立评审。当要设计/重设计页面或组件、出线框与设计规格、把现有界面推大胆时使用。"
 argument-hint: '<页面/组件/流程或设计目标，如：重设计结算页>'
 allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQuestion
 ---

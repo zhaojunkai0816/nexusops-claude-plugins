@@ -6,13 +6,12 @@ user-invocable: false
 
 # 交付流执行纪律
 
-> 一次交付从建工作空间到收尾，五个纪律点按阶段生效。本 skill 给流程与判定阈值；每个纪律点的完整操作细节在 `references/`，在对应决策点按需读，不一上来全读。
-
 ## 流程总览
 
 - 起跑 / 续接：交付工作空间与状态文件 → [delivery-workspace.md](references/delivery-workspace.md)
 - 拆分：大批量拆分与并行波次 → [batch-splitting.md](references/batch-splitting.md)
-- 编码 / 测试：受影响测试作用域 → [affected-test-scope.md](references/affected-test-scope.md)
+- 编码 / 测试：按节点 × 栈加载 skill → [stack-loading-map.md](references/stack-loading-map.md)
+- 测试作用域：受影响集判定 → [affected-test-scope.md](references/affected-test-scope.md)
 - 全程：上下文预算 → [context-budget.md](references/context-budget.md)
 - 过门：敏感单元二次确认自审 → [self-audit-gate.md](references/self-audit-gate.md)
 - 收尾：学习事件候选，见本文『收尾学习事件』节
@@ -32,6 +31,7 @@ user-invocable: false
 - SUMMARY 不偷渡：它是证据索引不是结论自证。
   - 每条结论带证据指针，测试计数从结果文件重算，diff 对照 PLAN 范围。
   - 无证据或范围外未列 → `INTENT.status` 不得 `done`。
+- 禁把「对话里说过」当唯一状态源，进度与结论以状态文件为准。
 - 过程文件永久保留。
 - 交付提交带 `Task: <deliveryId>` trailer，代码与交付目录可反查。
 - 结构由 PostToolUse hook 机检（命名 / INTENT 文头 / 必备文件 / 附件忽略 / 反向引用）。
@@ -89,6 +89,7 @@ user-invocable: false
 - 证据格式：命令 + 作用域 + 命中原因 + 结果，只说「测试全绿」不合格。
 - 长日志：落 `.claude/logs/gate/<delivery>-<unit>.log`，会话只留失败摘要与路径。
   - 不把全量日志贴进证据或上下文。
+- 不为看输出重复跑同一 Gate，需要时读已落日志与上次证据。
 - 各栈受影响集命令与红线 → [references/affected-test-scope.md](references/affected-test-scope.md)。
 
 ## 四、上下文预算（先省，后压）
@@ -137,27 +138,12 @@ user-invocable: false
   - 确认者必须与原审查者相同，不替代原门。
 - 记录格式与完整边界 → [references/self-audit-gate.md](references/self-audit-gate.md)。
 
-## 六、跨阶段红线
+## 六、加载纪律
 
-- 禁进度只口头汇报、不回写状态文件。
-- 禁把「对话里说过」当唯一状态源。
-- 禁多单元攒一个大 diff 一次评审一次提交。
-- 禁无触发条件跑全量构建 + 全量测试。
-- 禁把 `SKIP` / 未跑门控当 PASS 推进后续单元，或用「其余正常 / 同上 / 全部完成」聚合结论代替逐行判定。
-- 禁把全量测试 / 构建日志整段拉进上下文或贴进 Gate 证据。
-- 禁为看输出重复跑同一 Gate。
-- 禁敏感单元未做二次确认就宣称交付。
+- 未加载细则时按本 skill 的阈值执行，阈值不足以判定再读对应 reference，不凭记忆。
+- 开工读 [agent-common-protocol.md](references/agent-common-protocol.md)，角色 agent 公共协议以该页为准。
 
-## 七、加载纪律
-
-1. 起跑先按『交付工作空间』节建 / 读状态文件，续接以状态文件为唯一进度源。
-2. 大批量判据命中 → 读 batch-splitting。并行性分析不设大批量门槛，拆出 ≥2 个写集不相交单元即读并行纪律。
-3. 每次跑 Gate3 / Gate4 / Gate6 → 按 affected-test-scope 定作用域。
-4. 长任务、大范围探索、上下文过半 → 按 context-budget 收敛。
-5. 单元命中敏感路径八类 → 按 self-audit-gate 追加确认。
-6. 未加载细则时按本 skill 的阈值执行，阈值不足以判定再读对应 reference，不凭记忆。
-
-## 八、收尾学习事件（调用方要求时）
+## 七、收尾学习事件（调用方要求时）
 
 - 派工时要求角色在报告末附学习事件候选（五类 + 重复操作识别）。
   - 五类：correction / refuted / verified / insufficient / outdated。
@@ -166,7 +152,7 @@ user-invocable: false
 - 角色不内置固定末节，未要求不写。
 - 主会话把各角色候选与自己的第一手观察合并判定，无命中显式记「本轮无沉淀项」。
 
-## 九、模板与角色公共协议
+## 八、模板与角色公共协议
 
 - 建交付卡 → [intent.md](references/templates/intent.md)
 - 写交付摘要 → [delivery-summary.md](references/templates/delivery-summary.md)

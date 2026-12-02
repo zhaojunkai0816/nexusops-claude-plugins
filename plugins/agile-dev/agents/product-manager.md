@@ -91,4 +91,7 @@ color: cyan
 
 ## 交付状态
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：需求正文→`docs/requirements/`；scope/refs 摘要→`INTENT.md`（主会话写）。
+公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+
+- 需求正文→`docs/requirements/`
+- scope/refs 摘要→`INTENT.md`（主会话写）
