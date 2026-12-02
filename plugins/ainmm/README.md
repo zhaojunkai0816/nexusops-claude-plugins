@@ -24,7 +24,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | 类型 | 入口 | 作用 |
 | --- | --- | --- |
 | 入口 command（手动触发） | `/ainmm:update` | 上下文增量同步 + 结构重组：memory / rules / docs / AGENTS.md / 观测台账 / 插件 reference 的漂移对账，含跨载体重复去重；老项目结构散乱时走结构重组模式（扫全貌 → 动作表 → 确认后收敛）；点名一类即聚焦，说「只看报告」不写盘。 |
-| 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `scripts/harness-hygiene.py` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
+| 入口 command（手动触发） | `/ainmm:eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `nexusops-insight harness` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
 | 入口 command（手动触发） | `/ainmm:organize` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
 | 入口 command（手动触发） | `/ainmm:audit` | 知识库只诊断体检：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；供 `/ainmm:organize` 按表修复。 |
 | 入口 command（手动触发） | `/ainmm:curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/debt/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认。 |
@@ -130,7 +130,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 项目台账 `.claude/logs/observation/`）。
 
-报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 载体卫生扫描 `scripts/harness-hygiene.py`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
+报告侧：确定性报告 `scripts/obs-report.py`（口径钉死可复现，模型只解释）+ 载体卫生扫描 `nexusops-insight harness`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
 
 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集脚本 [scripts/obs-capture.py](scripts/obs-capture.py)、意图分桶表 [scripts/obs-domains.json](scripts/obs-domains.json)。
 

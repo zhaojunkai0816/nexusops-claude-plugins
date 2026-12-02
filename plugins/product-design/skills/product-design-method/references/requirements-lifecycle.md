@@ -151,7 +151,7 @@ requirements/
     - 上收基线：story 级决策上收时保持原 ID、只换定义位置、不改域前缀。必须换前缀时同批原子重映射（旧号标废弃不复用）。
     - 引用方式：代码 / 测试引用决策用 D 编号、引用产品行为用 AC/R，禁引章节号（`§2.3`）。跨域 / 架构级取舍仍走 ADR。决策行固定为 `| 编号 | 结论 | 理由与被否备选 | 关联 |`，供脚本提取，ID 不再抄进 frontmatter。
 - 自包含与单源：story 交付设计的核心链路自包含（读者不必追 3 个以上链接）；共享呈现/契约允许一跳引用 feature 基线，基线必须给节锚点。共享内容只在基线写一次，story spec 重抄 = 双源违规。
-- 机械样板不进基线：覆盖矩阵说明、基线文头格式、机械契约说明（如「以 Controller 为准」）等跨 feature 通用样板放 `docs/spec/README.md`，各基线只留一行指针。同一段样板在 ≥3 个基线出现 = 双源违规，`harness-hygiene` 的 `spec-duplicate`（`baseline-boilerplate`）会报。
+- 机械样板不进基线：覆盖矩阵说明、基线文头格式、机械契约说明（如「以 Controller 为准」）等跨 feature 通用样板放 `docs/spec/README.md`，各基线只留一行指针。同一段样板在 ≥3 个基线出现 = 双源违规，`nexusops-insight harness` 的 `spec-duplicate`（`baseline-boilerplate`）会报。
 - 与 story 协同（单向 spec → story）：story 交付设计文头 `**对应需规**` 相对链接 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`，引用基线写同目录 `[_baseline.md](_baseline.md)`；基线的 `**对应需规**` 挂需规 feature 与所覆盖 story。story 不反向挂 spec 链接（需求文档不感知其详细设计归属）。需求变改 `requirements/`、呈现细节变改 `spec/`（共享部分只改基线）、技术方案变改 story 交付设计，互不影响。
 
 ## 六、architecture/ 定位

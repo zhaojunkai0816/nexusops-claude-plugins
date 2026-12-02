@@ -105,7 +105,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **过时检测**：判每条是否仍指向项目现状存在的东西——靠 **Grep 当前代码**核对（如 rule 提到某类名，Grep 项目确认该类还在；rule 提到某命令，确认构建配置还在用），**不读 rules 内容当通用知识**。疑似过时项标出让用户确认移除。
 - **政策反转对账**：规则内容仍写已退役口径（如旧署名禁令、旧版本模型）不走本节，统一按 §1.16 退役契约对账处理——Grep 代码证不了政策，别把「引用还在」当「规定还对」。
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
-- **重复检测**：先跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> --format json` 拿确定性清单（逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿 / 路径噪音），再按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 判读并提议：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则可加 `paths`；提交 / 凭据 / 发版 / 安全保持常驻。清单交用户确认后落盘。
+- **重复检测**：先跑 `nexusops-insight harness --root <项目根> --format json` 拿确定性清单（逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿 / 路径噪音），再按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 判读并提议：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则可加 `paths`；提交 / 凭据 / 发版 / 安全保持常驻。清单交用户确认后落盘。
 - **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
 - **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `ainmm:ainmm-init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 - **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `project:version-management` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-plugins version plan`（发版推导）。
@@ -167,7 +167,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ### 1.5.3 需求资产单源对账
 
-`docs/requirements/`、`docs/spec/` 存在时，跑 `harness-hygiene.py` 的 `requirements-duplicate` / `spec-duplicate` 拿确定性清单，按两层单源收敛：
+`docs/requirements/`、`docs/spec/` 存在时，跑 `nexusops-insight harness` 的 `requirements-duplicate` / `spec-duplicate` 拿确定性清单，按两层单源收敛：
 
 - `_index.md` ↔ `_feature.md` / story 重复：按项目模型收敛——无 `_feature.md` 时 feature 级规则只留 epic `_index.md`；有 `_feature.md` 时 `_index.md` 只留索引/状态/指针、规则留 `_feature.md`；story 一律引用，不重抄。
 - `_baseline.md` ↔ story 重复：共享内容只留基线，story 改引用基线节锚点；机械样板（覆盖矩阵说明 / 基线文头 / 机械契约说明）移到 `docs/spec/README.md`，基线只留一行指针。

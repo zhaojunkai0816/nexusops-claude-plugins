@@ -39,7 +39,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 ## 1. 发现式盘点与成本（确定性，先做；以项目实际存在的文件为准，不假设任何布局）
 
 - 扫项目实际存在的上下文承载文件，分四面：
-  - **Claude 常驻面**（每会话无条件进上下文）：AGENTS.md 与 CLAUDE.md（**并存即标「双真相源重复」**——同内容两份是纯成本）、无 `paths` 的 `.claude/rules/*.md`。逐文件字符/行数与总量以 `harness-hygiene.py` 的 `metrics.always_loaded` 为准，不手算。
+  - **Claude 常驻面**（每会话无条件进上下文）：AGENTS.md 与 CLAUDE.md（**并存即标「双真相源重复」**——同内容两份是纯成本）、无 `paths` 的 `.claude/rules/*.md`。逐文件字符/行数与总量以 `nexusops-insight harness` 的 `metrics.always_loaded` 为准，不手算。
   - **Claude 条件面**（命中文件才进上下文）：带 `paths` 的 `.claude/rules/*.md`，按触发路径列出；不计入常驻成本，但计入维护面。
   - **Claude 按需面**（触发才进上下文）：`.claude/skills/*/SKILL.md`（行数 + description 长度 + references 体量）。
   - **跨工具面**（存在才列；不进 Claude 会话成本账，但占维护成本）：`.cursor/rules/`、`.windsurfrules`、`.clinerules`、`.github/copilot-instructions.md`、`.zcode/` 等——与 Claude 面内容重复的标「多工具重复维护」。
@@ -78,17 +78,17 @@ mkdir -p .claude/reports/ainmm/eval/<name> && claude plugin eval <插件名或�
 - 汇总（数字只出自脚本，不手算）：
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/eval-report.py" .claude/reports/ainmm/eval/<name>/<时间戳>.json
+nexusops-insight eval .claude/reports/ainmm/eval/<name>/<时间戳>.json
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/eval-report.py`。
+`nexusops-insight` 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.2.0，含 `eval` 命令）。
 
 - **项目 rules / AGENTS.md 段（代理信号，无真 A/B）**：五根信号交叉——成本超线（`metrics.always_loaded` 总量与单文件居前）、陈旧（步骤 2）、**违反复发**（`.claude/memory/` 的 correction/refuted 事件同类问题复发 = 规则没生效，措辞或删）、零证据长库龄、**载体卫生**（4.5 扫描：逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿）。**高嫌疑**（成本高 + 零证据 + 无复发数据可查）→ 提议**临时下线对照**：下线窗口内同类 correction/返工率对比，样本 <20 会话不下结论——提议-确认后由用户安排窗口，不自动动文件。
 
 ## 4.5 载体卫生扫描（确定性，必跑）
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/harness-hygiene.py" --root <项目根> [--format json] [--only <规则ID,...>]
+nexusops-insight harness --root <项目根> [--format json] [--only <规则ID,...>]
 ```
 
 命中类型与读法：
@@ -152,8 +152,8 @@ rules 按代理信号给同款分级：
 
 ## 红线
 
-- **不手算指标**：Δ 与汇总数字只出自 eval CLI JSON 与 eval-report.py；模型只解释。
+- **不手算指标**：Δ 与汇总数字只出自 eval CLI JSON 与 `nexusops-insight eval`；模型只解释。
 - **处置提议-确认**：不自动改任何 harness 文件——每条建议标依据 + 需用户确认。
 - **不伪造**：跑批失败 / partial / 无用例 / 无数据维度如实标注；样本不足不下结论。
-- **载体卫生扫描必跑**：`harness-hygiene.py` 的命中逐条进报告，不手判、不漏跑；命中只作代理信号，不替代 Δ。
+- **载体卫生扫描必跑**：`nexusops-insight harness` 的命中逐条进报告，不手判、不漏跑；命中只作代理信号，不替代 Δ。
 - **rules 无真 A/B 是机制边界**：如实标代理信号，不拿代理信号冒充 Δ。

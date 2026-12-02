@@ -117,10 +117,10 @@
 
 验收四测：
 
-1. 成本：`/context` 或 `harness-hygiene.py` 的常驻预算指标。
+1. 成本：`/context` 或 `nexusops-insight harness` 的常驻预算指标。
 2. 到达：只看常驻层，能否回答并定位到正确载体。
 3. 漂移：改一次事实需要改几处，目标为 1。
-4. 机检：`harness-hygiene.py` 与 `repo-lint` 的相关规则零命中。
+4. 机检：`nexusops-insight harness` 与 `repo-lint` 的相关规则零命中。
 
 ## 十、Checklist
 

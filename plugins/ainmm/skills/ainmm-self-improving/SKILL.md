@@ -151,7 +151,7 @@ user-invocable: false
 
 ### 写入检查
 
-写入检查（落 memory 前的确定性近重复检查，fail-open）：新条目落盘前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/memory-write-check.py" --root <项目根> --text "<新条目正文>"`，与既有条目相似度 ≥0.85 → 不追加平行副本，合并改写进旧条目，或确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。检查零 LLM、写入即检、只警告不硬拒（防灌爆）。「该不该沉淀」的语义判断归 §3 沉淀判据，两者互补不互替。
+写入检查（落 memory 前的确定性近重复检查，fail-open）：新条目落盘前跑 `nexusops-insight memory-check --root <项目根> --text "<新条目正文>"`，与既有条目相似度 ≥0.85 → 不追加平行副本，合并改写进旧条目，或确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。检查零 LLM、写入即检、只警告不硬拒（防灌爆）。「该不该沉淀」的语义判断归 §3 沉淀判据，两者互补不互替。
 
 ### 两型升维
 

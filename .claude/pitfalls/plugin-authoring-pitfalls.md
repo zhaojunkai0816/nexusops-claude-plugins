@@ -1065,7 +1065,7 @@ where=guardian
 
 一句话：**删掉这句话/这条路径/这个日期后，读者仍能通过指针到达同一事实 → 它就是重复或噪音，删。** 文件内没有指针机制——同一规则第二次出现且不带新阈值/落点 → 直接删副本，不留「再强调一次」的豁免。清单三问：条目是产物断言还是过程复述？正文有没有内联验证时机？skill 的失败模式是不是合理化跳步？——形态一占「产物断言 + 无内联」、形态二占「纪律类 + todo 机制」；都不占的清单删。
 
-机检：`plugins/ainmm/scripts/harness-hygiene.py`（`/ainmm:eval` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
+机检：`nexusops-insight harness`（`/ainmm:eval` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
 
 ## 二十六、living 文档只写现状（墓碑句 / 填充标签 / 跨插件样板段）
 

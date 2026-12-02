@@ -31,7 +31,7 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-prose-structure    正文块 ≤300 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式十九；拆小节→子列表→段落）
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
-                          （调用 ainmm harness-hygiene 的 always-loaded-near-duplicate；载体分层见
+                          （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
                           ainmm:ainmm-norms 的 references/context-layering.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 ainmm:ainmm-norms 的
                           references/retired-contracts.md 改现行口径；ADR / CHANGELOG 等历史载体豁免
@@ -68,6 +68,7 @@ ignore 命中在收尾汇总「已豁免 N 条」，未知规则 / 非法条目�
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -1676,14 +1677,19 @@ def check_r28_host_launcher_sync(plugins):
 
 
 def check_r23_context_carrier():
-    """常驻层语义近重复：调用 ainmm harness-hygiene 的 always-loaded-near-duplicate。"""
-    script = os.path.join(PLUGINS, "ainmm", "scripts", "harness-hygiene.py")
-    if not os.path.isfile(script):
-        problems.append(("repo-context-carrier", f"缺扫描脚本：{script}"))
+    """常驻层语义近重复：调用 nexusops-insight harness 的 always-loaded-near-duplicate。"""
+    bin_path = os.environ.get("NEXUSOPS_INSIGHT_BIN") or shutil.which("nexusops-insight")
+    if not bin_path:
+        problems.append(
+            (
+                "repo-context-carrier",
+                "缺 nexusops-insight CLI（需 ≥ 0.2.0，含 harness 命令）——按 PREREQUISITES.md 安装",
+            )
+        )
         return
     try:
         proc = subprocess.run(
-            [sys.executable, script, "--root", ROOT, "--format", "json", "--only", "always-loaded-near-duplicate"],
+            [bin_path, "harness", "--root", ROOT, "--format", "json", "--only", "always-loaded-near-duplicate"],
             capture_output=True,
             text=True,
             timeout=60,
