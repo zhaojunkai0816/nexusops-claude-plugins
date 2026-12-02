@@ -21,9 +21,6 @@ paths:
 | 契约 | 响应结构与 OpenAPI 一致 | 应用实例（可无 DB） |
 | 外部 | 第三方 HTTP 客户端适配 | respx 打桩 |
 
-- 核心业务规则必须有单元测试，跨层行为用集成测试。
-- 禁所有测试都起完整应用连真库。
-
 ## 二、fixture 分层
 
 ```python
@@ -112,8 +109,7 @@ async def test_create_user_returns_201(client: AsyncClient):
     assert "password" not in body
 ```
 
-- 断言响应契约（状态码、字段、错误 code），不只断言 200。
-- 负向用例必写缺字段 422、未认证 401、无权限 403、不存在 404、冲突 409。
+- 负向覆盖 422 / 401 / 403 / 404 / 409。
 - 用 `dependency_overrides` 替换认证/DB 依赖，不 mock 整个路由。
 
 ## 六、外部依赖打桩
@@ -150,11 +146,8 @@ async def test_fetch_profile_handles_timeout(client):
 
 ## 九、覆盖率与断言质量
 
-- `pytest --cov=src --cov-report=term-missing`，看未覆盖分支而不是只看百分比。
 - 无断言、镜像断言（把实现又写一遍）、只断言不抛异常都算无效测试。
-- 每个测试至少一个行为断言。
 - 新增代码用 `diff-cover` 看增量覆盖率。
-- 核心业务分支必须有覆盖。
 - 变异测试（`mutator` 等）作为抽查手段，不要求全绿。
 
 ## 十、契约测试（可选）

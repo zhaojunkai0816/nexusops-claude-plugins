@@ -12,12 +12,10 @@ paths:
 
 > 关联：命名与注释见 `java:java-coding-style`，响应侧脱敏与字段加密见 `java:java-sensitive-data`，异常抛出与两层错误响应见 `java:java-error-handling`。
 
-## 一、门面与依赖：只用 SLF4J
+## 一、门面与依赖
 
-- 一律用 `@Slf4j` 注入 `log`，或 `LoggerFactory.getLogger(...)` 拿 `org.slf4j.Logger`。
-- 禁直接 import 日志实现类：`ch.qos.logback.*`、`org.apache.logging.log4j.*`。
-- 不另引日志库：`spring-boot-starter-logging` 已带 slf4j-api 加 logback，日志基建经 starter-aop 引入。
-- 禁在业务模块 pom 显式加 `logback-classic`、`log4j-slf4j-impl`、`slf4j-simple` 等冲突依赖。
+- 禁 import 实现类（`ch.qos.logback.*`、`org.apache.logging.log4j.*`）。
+- 禁另引冲突日志库（`logback-classic`、`log4j-slf4j-impl`、`slf4j-simple`）。
 
 ## 二、日志分级：ERROR / WARN / INFO
 
@@ -77,9 +75,7 @@ DEBUG、TRACE 生产关闭，仅本地或排障经 `logging.level.<包>=DEBUG` �
 
 业务信息至少 INFO 或 DEBUG，禁落 TRACE。
 
-## 四、占位符与异常打印
-
-- 用 `{}` 占位符传参，禁字符串拼接。
+## 四、异常打印
 
 ### 异常作为最后一个参数
 
@@ -152,7 +148,6 @@ public ApiResult<Void> resetPassword(ResetPasswordRequest request) { ... }
 
 - 日志脱敏由项目脱敏基建 `LogDesensitizer` 完成：字段名匹配加正则匹配。
 - `@OperateLog`、`@AuditLog` 自动调用脱敏。
-- 手写日志的敏感信息禁明文：密码、token、身份证号、手机号、银行卡号。
 - 三种处理：不记、走脱敏基建、只记掩码（`phone=138****1234`）。
 - 禁把整个 Request、Response 实体 `toString()` 进日志，易夹带敏感字段。
 - 改用 `@OperateLog`（已脱敏），或只记关键字段。

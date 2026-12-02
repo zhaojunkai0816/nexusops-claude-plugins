@@ -11,18 +11,21 @@ user-invocable: false
 | 场景 | 入口 | 执行 |
 | --- | --- | --- |
 | 新建项目 | `/project:new` | 「一、新建」 |
-| 存量对账与迁移 | `/project:migrate` | 「二、对账」与迁移矩阵 |
+| 存量对账与迁移 | `/project:migrate` | 「二、对账」与 migration/ |
 | 项目上下文初始化 | 先 `/project:new` | 再走 `ainmm:ainmm-init` |
 
-迁移矩阵全文见 [references/migration-matrix.md](references/migration-matrix.md)。
+迁移矩阵按技术栈拆分见 [references/migration/](references/migration/)，只读当前栈。
 
 幂等执行：已绿的项跳过，跑多次结果一致。
 
 # 一、新建：按预设落骨架
 
+新建不读 migration/ 下文件。
+
 ## 初始化约束：只搭骨架，禁业务代码
 
-交付能让项目跑起来并接住后续开发的地基。业务功能一律交 `/agile-dev:director`。
+本 skill 只做项目标准与骨架，不做业务实现，不碰应用架构设计。
+只交付能跑起来的地基。业务功能交 `/agile-dev:director`。
 
 允许落：
 
@@ -145,6 +148,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   - `evidence-model`
   - `diagramming:diagram-format-selection`
 - 初始化阶段无业务代码，按目标态蓝图建模，节点 `state=proposed/target`。
+- 模块划分与架构建模按项目现状判断，不套模板。
 - 出 L1 系统上下文 + L2 容器/模块视图，图源按 `diagramming:diagram-format-selection` 选型落盘。
 - 按 `ainmm:ainmm-knowledge` 组三 `architecture/` 落盘，内容最低集按 `architecture:explore`。
   - 技术标准引用本 skill references 不重写，业务全景撑领域划分/边界/横切决策。
@@ -208,7 +212,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   - pytest 栈未圈范围且项目有 .py → info 提示。
 - 读对应 reference 的版本表 + 必配清单 + Checklist，逐项 diff。
 - 基准为 [references/standards/](references/standards/) 八份标准。
-- 版本漂移 → 必读 [references/migration-matrix.md](references/migration-matrix.md) 对应栈。
+- 版本、命令、红线照抄，不自行替换。
+- 版本漂移 → 必读 [references/migration/](references/migration/) 下当前栈文件。
+- 未涉版本漂移不加载 migration/ 下文件。
+- 只改单栈时只读对应栈节。
 - 按四类处置：
   - 缺：标准「必配」项在项目里找不到，含依赖、配置文件、骨架目录。列出，用户确认后按 reference 补齐。
   - 漂：同一项存在但与基线不同。
@@ -337,20 +344,27 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - Python：dependency-baseline / pyproject-template / legacy-black-migration。
 - Go：golangci-config / makefile-template。
 
-# 四、版本基线迁移矩阵
+# 四、版本基线迁移（按栈）
 
-基线真相源是 [references/standards/](references/standards/) 与 [references/templates/](references/templates/)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
+版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
-全文见 [references/migration-matrix.md](references/migration-matrix.md)。按漂移栈读对应节：
+按漂移栈读对应文件：
 
-| 漂移栈 | 读哪一节 |
+| 漂移栈 | 读哪份 |
 | --- | --- |
-| Python | 迁移：Python |
-| Java | 迁移：Java |
-| Go | 迁移：Go |
-| 前端 | 迁移：前端（react / vue / vanilla） |
-| autotest | 迁移：autotest |
-| 镜像与部署 | 迁移：镜像与部署 |
+| Python | [python.md][py] |
+| Java | [java.md][java] |
+| Go | [go.md][go] |
+| 前端 | [frontend.md][fe] |
+| autotest | [autotest.md][at] |
+| 镜像与部署 | [images.md][img] |
+
+[py]: references/migration/python.md
+[java]: references/migration/java.md
+[go]: references/migration/go.md
+[fe]: references/migration/frontend.md
+[at]: references/migration/autotest.md
+[img]: references/migration/images.md
 
 # 五、红线
 
