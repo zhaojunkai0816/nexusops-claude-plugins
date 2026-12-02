@@ -52,7 +52,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 
 ## 3. 使用证据（观测台账）
 
-- 项目 skills：grep 台账 `skill-prompt`/`skill`/`skill-read` 行（`ainmm:ainmm-self-improving` §7 固化效果对账同款口径）——用过几次、哪些零触发。
+- 项目 skills：grep 台账 `skill-prompt`/`skill`/`skill-read` 行，口径同 `/ainmm:update` 的「self-improving 学习沉淀效果回写」节。看用过几次、哪些零触发。
 - 项目 rules：**无使用信号**（自动加载没有触发事件）——如实标「只有成本证据，效果靠代理信号」。
 - 台账缺该维度数据 → 标「无数据」，不推断。
 

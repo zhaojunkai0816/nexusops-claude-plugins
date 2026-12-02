@@ -23,14 +23,16 @@ user-invocable: true
 
 #### 细则与证据
 
-1. 读评分细则（先加载，不凭记忆）：
-   - [process-areas.md](references/process-areas.md)：PA1-PA5 过程域定义。
-   - [ml-definitions.md](references/ml-definitions.md)：ML1-ML5 等级定义。
-   - [scoring-rubric.md](references/scoring-rubric.md)：D1-D5 评分细则，评分主依据。
-   - [level-thresholds.md](references/level-thresholds.md)：等级阈值映射与判定算法。
+1. 读评分细则（不凭记忆）：
+   - 评分前必读：
+     - [scoring-rubric.md](references/scoring-rubric.md)：D1-D5 评分细则，评分主依据。
+     - [level-thresholds.md](references/level-thresholds.md)：等级阈值映射与判定算法。
+   - 按需读：
+     - [ml-definitions.md](references/ml-definitions.md)：定级时读，ML1-ML5 等级定义与关键过程域。
+     - [process-areas.md](references/process-areas.md)：找短板时读，PA1-PA5 过程域定义。
 
 2. 扫仓库现状收集证据：用 Glob/Grep/Read 扫下列证据源，语义判断，不硬匹配文件名。
-   > `.claude/rules/`、`CLAUDE.md` 等仅作 D1 证据扫描，判断「有无」；不消费其规则内容（本插件不读项目本地 rules 取知识）。
+   > `.claude/rules/`、`CLAUDE.md` 等仅作 D1 证据扫描，判断「有无」，不消费其规则内容。
    - D1 上下文工程：`AGENTS.md`、`README.md`、`docs/`、`CLAUDE.md`、`.claude/rules/`。
      - 记忆类：`MEMORY.md`、`.claude/memory/`。
    - D2 能力封装：`skills/*/SKILL.md`、项目与已装插件封装的 agent + skill、协议桥或网关配置。
@@ -57,6 +59,13 @@ user-invocable: true
 
 6. 落盘：评估结果写 `.claude/reports/ainmm/assess/ainmm-report.md`（项目内报告根，gitignore）。用户未要求落盘则只输出。
 
+### 评估反模式
+
+- 无仓库证据不加分：凭印象给分会让等级虚高，复评无法复现。
+- 按语义判不按文件名匹配：空壳同名文件仍算达标，缺文件但有等价机制也算。
+- `.claude/rules/` 只判有无：读其规则内容取知识会污染通用方法论，只作 D1 证据扫描。
+- 存量问题无基线且无 backlog 不算该 Gate 达标：没有基线分不清新旧，没有 backlog 无法证明收敛。
+
 ## 评估输出格式
 
 ```markdown
@@ -67,16 +76,23 @@ user-invocable: true
 **ML<等级> <等级中文名>**（总分 <D1+D2+D3+D4+D5>）
 
 ## 雷达图（五维度）
+D1 上下文工程  ████████░░ 16/20
+D2 能力封装    ██████░░░░ 12/20
+D3 验证回路    ███████░░░ 14/20
+D4 协作契约    ████░░░░░░  8/20
+D5 自进化      █████░░░░░ 10/20
+
+## 评分明细
 | 维度 | 得分 | 满分 | 评分档 | 证据 |
 | --- | --- | --- | --- | --- |
 | D1 上下文工程 | <分> | 20 | <档> | <见到的文件/配置> |
 | ... | | | | |
 | **总分** | **<总分>** | 100 | | |
 
-（ASCII 雷达图：五维度分数可视化）
-
 ## 等级判定依据 / 最弱维度（短板） / 下一步（当前级 → 下一级）
 ```
+
+雷达图固定 10 格、每格 2 分，`█` 为得分、`░` 为余量，按实际得分替换样例。
 
 要细看时：每个维度的证据展开列具体文件/行。
 

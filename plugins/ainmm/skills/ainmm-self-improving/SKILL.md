@@ -1,14 +1,10 @@
 ---
 name: ainmm-self-improving
-description: "AINMM Self-Improving 持续学习闭环：任务收尾按五类学习事件（verified/refuted/insufficient/correction/outdated）提取沉淀、落既有载体零新载体、稳定模式两型升维（知识 ≥3 次进 rules / 重复操作 ≥3 次固化 skill·hook）、update 效果回写。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/任务收尾做回写/问某次试错值不值得记」时使用。"
+description: "任务收尾沉淀经验与踩坑（用户纠正、被驳回路径、反直觉结论）、把重复操作升级为 skill/hook、回写经验效果时使用。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/任务收尾做回写/问某次试错值不值得记」时使用。"
 user-invocable: false
 ---
 
 # ainmm-self-improving —— Self-Improving 持续学习闭环
-
-任务收尾按五类学习事件提取沉淀、识别重复多步操作，落项目既有知识载体，稳定模式两型升维，`/ainmm:update` 效果回写。
-
-项目侧机制由 `/project:new` 生成的 collaboration-contract 骨架与 AGENTS.md「记忆」段携带（SOP ② 注入 / ⑧ 提取钩子），沉淀载体约束见「架构」节。
 
 ## 架构（零新知识载体 + 操作固化能力载体）
 
@@ -16,11 +12,6 @@ user-invocable: false
 
 - 知识载体：
   - `.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）。
-    - 新建走 `nexusops-knowledge memory new`，参数：
-      ```bash
-      nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>
-      ```
-    - 自动补索引，校验走 `memory check`。
   - `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/project:new` 产的三层体系之一）。
   - 落 memory 前先过团队知识分流判据（见项目 AGENTS.md「记忆」段）。
   - 团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
@@ -31,6 +22,12 @@ user-invocable: false
 - 提取入口：协作契约 SOP ⑧ 回写（`ainmm:ainmm-norms` 的 collaboration-contract.md）。
 - 注入入口：SOP ② 状态恢复，项目 `.claude/skills/` 既有固化能力优先复用。
 - 回写入口：`/ainmm:update` 对账三态 + 两型升维建议 + 固化效果对账。
+
+memory 新建（自动补索引，校验走 `memory check`）：
+
+```bash
+nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>
+```
 
 ## 何时用
 
@@ -50,7 +47,7 @@ user-invocable: false
 项目知识库（memory / known-bad-patterns / pitfalls / AGENTS / gates）
   ＋ 能力载体（项目 .claude/skills/ 与 hooks——重复操作 ≥3 次固化，§5 操作型升维）
       │  代码变化 → CRG 图谱增量更新（既有 post-commit hook，不重复造）
-      │  知识变化 → /ainmm:update 效果回写（§7 三态 + 固化效果对账）
+      │  知识变化 → /ainmm:update 效果回写（三态 + 固化效果对账，§7 只提示）
       ▼
 下次任务 SOP ② 按任务关键词注入已有沉淀（含已排除路径/用户纠正）
 ```
@@ -99,8 +96,6 @@ user-invocable: false
 - todo 条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办记录格式」节（§3.2）执行。
 
 ## 3. 沉淀判据（agent 自判，宁缺毋滥）
-
-沉淀的成本不在写，在下次 recall 时的信噪比，防腐化第一道在入口。
 
 必沉淀（不判断直接记）：
 
@@ -160,7 +155,7 @@ user-invocable: false
 
 ### 两型升维
 
-两型升维（固化纪律）：同类沉淀第 3 次出现才固化，一次不固化，稳定才固化（从大量轨迹提取出稳定模式，才沉淀为经验实体）。
+同类沉淀第 3 次出现才固化，一次不固化，稳定才固化。
 
 | 升维型 | 判据 | 固化目标 |
 | --- | --- | --- |
@@ -209,17 +204,9 @@ user-invocable: false
 - 匹配纪律：条目边界与当前任务不符 → 不使用（§4 的边界就是为这一步写的）。
 - 命中后发现不适用 → 记 correction/outdated，进 §7 效果回写。
 
-## 7. 效果回写（/ainmm:update 对账三态）
+## 7. 效果回写（`/ainmm:update` 执行）
 
-沉淀不是写完就结束，update 对账按三态处理：
-
-- 更新（有效）：引用的 file:line/命令/路径仍成立、边界仍准 → 保留。
-- 降权（存疑）：命中后发现不适用/被再次纠正 → 标注存疑并修订边界，不是直接删，失败本身是知识。
-- 停用（过时）：引用的代码/命令/路径已变 → 以现状为准修正或删除（项目记忆约定）。
-
-另两项对账：同类沉淀 ≥3 次未升维 → 两型升维建议（知识型进 rules / 操作型固化 skill·hook，用户确认后落盘，见 §5），索引↔正文对账（既有）。
-
-固化效果对账（升维出的 skill）：全局观测台账 `~/.nexusops/observation/events.log` 的 `skill` 事件采集所有 Skill 工具触发（含项目级 skill，不按插件过滤），对账时 grep 台账拿「固化后用没用」的客观证据。固化后同类任务仍次次手写不走 skill → description 边界没写好（修 description 触发边界）或流程其实不稳（降级回 memory 条目）。hook 型固化（无人受益/误报频发）靠 update 人工对账修正。固化不是终点，效果闭环。
+本 skill 收尾只提示效果回写，不执行对账。三态（更新/降权/停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:update` 按「self-improving（学习沉淀效果回写）」节执行。
 
 ## 8. 反模式（正反成对）
 
@@ -246,19 +233,3 @@ user-invocable: false
 - 反例：两步小操作也建 skill，确定性检查（grep 级模式匹配）固化成 skill 而不是 hook。
 - 错因：skill 一旦触发全程在上下文，固化载体膨胀比 memory 更贵（memory 只在 recall 时进）。
 - 正例：≥3 次跨会话 + 可指令化才固化，按选型表匹配特征，语义流程进 skill、确定性检查进 hook。
-
-## 自检（任务收尾提取学习事件时）
-
-- [ ] 用户纠正全部提取（correction 一律沉淀，type: feedback）。
-- [ ] 被排除路径/被驳回结论带失败原因（refuted 全量）。
-- [ ] 证据不足的记了「下次先查什么」（insufficient 只记取证线索，不记猜测）。
-- [ ] 每条沉淀有来源、有边界（description 适用/不适用）、有绝对日期。
-- [ ] 不沉淀清单过了（进度进 todo、能查到的不记、五问答不上的不记）。
-- [ ] 发现知识过时没有手改，提示跑 `/ainmm:update`。
-- [ ] 重复操作过了识别：固定 ≥3 步、跨会话重复的流程已记步骤清单 + 计数。
-- [ ] 固化候选查过重：项目 `.claude/skills/` 与插件库既有 skill 已覆盖的直接用。
-- [ ] 根 `MEMORY.md` 索引已加对应行。
-
-## 与 ainmm 其他能力的衔接
-
-- ainmm-guide 评估：学习闭环活跃度（memory/known-bad-patterns 更新 + 已固化 skill·hooks 痕迹）是 D5 自进化的证据。

@@ -8,8 +8,6 @@ user-invocable: true
 
 > Windows 提示：`nexusops-observability` 是 Node CLI，需 Node ≥ 24 在 PATH 上。
 
-对全局观测台账跑确定性报告，解释结果并给反馈建议，驱动 skill 体系数据化演进。
-
 ## 流程
 
 1. 跑报告脚本（一切数字出自脚本，不凭记忆、不手算）：
@@ -37,8 +35,9 @@ user-invocable: true
 3. 解释补写 §7 反馈建议：
 
    - 结合 §1-§6 给可执行建议，处置方向见「反馈回路」「description 调优准则」两节。
-   - 每条建议标注依据的指标行。
-   - 标「样本不足」的行不下结论。
+   - 每条建议写「指标行 → 现象 → 处置」三格。
+   - 处置限四类：调 description / 合并下线 / 分级调整 / 指路 `/ainmm:eval`。
+   - 完成判据：每条建议可回指一行指标，「样本不足」行无结论，`--out` 时 §7 与报告同文件。
 
 4. 落盘：`--out` 已写则把 §7 补进文件，否则全份写入 `.claude/reports/ainmm/observation/skill-usage-<YYYY-MM>.md`（项目内报告根，整根 gitignore）。用户未要求落盘则只在对话输出。
 
@@ -77,18 +76,21 @@ user-invocable: true
 
 | 指标 | 定义 | 数据来源 | 判读口径 |
 | --- | --- | --- | --- |
-| 消费总览（§1） | 三类消费形态各自次数与参与会话数 + agent offer/启动分母表 | skill-prompt/skill、skill-read、agent-spawn/agent、agent-offer 行 | 频率是背景板，价值在与其他指标交叉判读 |
+| 消费总览（§1） | 三类形态次数 + 参与会话数 + agent offer/启动分母表 | skill-prompt / skill-read / agent 事件行 | 频率是背景板，价值在交叉判读 |
 | 死 skill（§2） | 窗口内插件快照并集中各插件 skill 清单，零触发且零直读者 | session-start plugins= 快照 | 装了才算，先排除「近期才装/场景少见」，合并下线需用户确认 |
 | 漏触发候选（§3） | prompt 命中领域意图（dom 分桶），该领域 skill 零触发零直读 | prompt 的 dom= × skill/skill-read 行 | 意图 + 相关类型编辑 + 零触发才是重嫌疑，只意图命中可能只是随口一问 |
 | 过度触发候选（§4） | skill 触发的会话里，既无该领域意图命中也无该领域扩展名编辑（双无） | skill 行 × dom= × edit-post 扩展名 | 双无 = 边界太宽信号，指向 description 边界段缺失 |
 | Token 成本（§5） | 每 turn token（in/out/cache 读写）按归属、模型、会话聚合 | mod turn 行 | 成本大头定位与编排开销评估，仅 mod 会话在分母 |
 | 上下文水位（§5） | 会话峰值 = max(turn 行 ctx=)（1.17.0 起采集） | mod turn 行 ctx= 字段 | 45%~55% 经验警戒线（非硬阈值），超线是「该开会话/该压缩」候选信号 |
-| Harness 常驻成本（§5C） | r: 常驻资产累计暴露，s: 项目 skills 潜在体积 | session-start harness= 键（1.47.0 起） | 高暴露 + 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选 |
+| Harness 常驻成本（§5C） | r: 常驻资产累计暴露，s: 项目 skills 潜在体积 | session-start harness= 键（1.47.0 起） | 高暴露 + 零使用 + update 陈旧 → 抽检候选 |
 | 产出归因（§5D，1.48.0+） | 会话产出 = head 快照对区间的 commit | session-start/stop/task 行 head= | 回答「token 烧出了哪些 commit」，区间含同期其他会话 commit |
-| 工具失败与模式候选（§5E，1.48.0+） | 工具 err= 聚合 + nexusops-observability distill 三类候选（判据见报告 §5E 口径） | err= 字段 + distill-<日期>.md | 错误重复基线（调优前后可对比），候选不自动落盘 |
+| 工具失败与模式候选（§5E，1.48.0+） | 工具 err= 聚合 + distill 三类候选 | err= 字段 + distill-<日期>.md | 错误重复基线（调优前后可对比），候选不自动落盘 |
 
 ### 指标细则
 
+- 消费总览：三类消费形态各自次数与参与会话数、agent offer/启动分母表。
+- Harness 常驻成本：高暴露 + 零使用证据 + update 陈旧 → `/ainmm:eval` 高嫌疑抽检候选。
+- 工具失败与模式候选：`nexusops-observability distill` 三类候选，判据见报告 §5E 口径。
 - 意图分桶表内置在 `nexusops-observability`：domain → {skill 前缀, 关键词, 相关扩展名}。
 - ASCII 关键词词边界匹配（java 不误命中 javascript、story 不误命中 history），中文子串匹配。
 - 分桶表扩充插件库时同步维护，宁可漏报不可误报。
@@ -152,9 +154,9 @@ nexusops-observability report [--since YYYY-MM-DD] [--until ...] [--min-sample 2
 - §6 口径备忘（含 mod 优先快照兜底去重）。
 - §7 反馈建议（模型解释：调 description / 合并下线 / 分级调整 / 成本与水位超线定位 / 高暴露资产指路 `/ainmm:eval`）。
 
-注入预算（压行降级）：每段清单行数上限 `--budget`（默认 30，0 = 全量）。超限条目压一行保留线索（名称逗号连排或条数提示），防止长清单（死 skill 可达数百行）撑爆消费方上下文，要看全量清单传 `--budget 0`。
+评审旁路指标（rounds-to-pass / 误报率 / 判例分级）落 `.claude/specs/<specId>/check_reports/`，由交付链消费。
 
-原则：敢于摊开数据。漏触发多、死 skill 多、过度触发，这些「不健康」指标比「用了多少次」更有价值，月度复盘的 90% 价值在问题里。
+注入预算（压行降级）：每段清单行数上限 `--budget`（默认 30，0 = 全量）。超限条目压一行保留线索（名称逗号连排或条数提示），防止长清单（死 skill 可达数百行）撑爆消费方上下文，要看全量清单传 `--budget 0`。
 
 ## 3. 反馈回路
 
@@ -178,11 +180,9 @@ nexusops-observability report [--since YYYY-MM-DD] [--until ...] [--min-sample 2
 
 ## 4. description 调优准则（只写正向触发）
 
-skill description 是「70% 的工作」：难的不是内容，是让 agent 在正确场景想到用它。
+description 写法见 `plugin-dev:skill-design`「description 写法」节，本 skill 只管用台账数据校验。
 
-- description 只写能力 + 正向触发。
-- 不写「不要用于」否定边界，不写「归 X / 查 X」归属路由，边界内容（不做什么、换哪个入口）放正文。
-- 台账 §3/§4 指标是数据校验：§3 持续高企才考虑放宽触发词。
+- §3 持续高企才放宽触发词，§4 双无才收紧边界段。
 - 误触发用 should-not-trigger 查询集测，测出再改描述或加 `disable-model-invocation`。
 
 ## 5. 反模式分级（P0 / P1 / P2）
@@ -193,18 +193,4 @@ skill description 是「70% 的工作」：难的不是内容，是让 agent 在
 - P1（提醒不强拦：该注意但不致命）→ 完整清单（按需读）。
 - P2（仅 review 时建议：风格/倾向）→ review 检查项。
 
-分级过严会让开发者觉得「用 skill 比手写还累」，落地率下降；分级后使用率回升。范式是给人用的，不是给人受罪的，分级粒度随观测报告微调。
-
-## 自检（观测报告交付前）
-
-- [ ] 一切数字出自 nexusops-observability report（未手算），窗口与样本底线如实标注。
-- [ ] 标「样本不足」的行没有下结论。
-- [ ] 报告未输出 prompt 明文/代码内容，只出聚合指标 + 文件路径。
-- [ ] 不归因个人（只讲机制/指标），漏触发/过度触发表述为候选信号。
-
-## 与 ainmm 其他能力的衔接
-
-- 观测闭环（hook 采集 + 全局台账 + 确定性报告 + 反馈调优）是 D5 自进化 12-16 分 / ML4 量化级的证据，评估分支据此打分。
-- 评审质量旁路指标（评审轮次 rounds-to-pass / 误报率 / 判例分级）出自各项目 check_reports 判例记录。
-- 判例记录落 `.claude/specs/<specId>/check_reports/`，由 /agile-dev:director 返工闭环落盘。
-- 旁路指标不进观测台账、nexusops-observability report 不统计，要分析按判例记录单独汇总，别在台账/报告里找。
+分级粒度随观测报告微调。

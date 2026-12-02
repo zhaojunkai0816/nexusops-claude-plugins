@@ -7,7 +7,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 # ainmm-init —— AI 上下文初始化
 
-`/project:new` 主会话加载本 skill。骨架由入口先执行 `project:project-scaffold` 的「一、新建」落成；已有构建文件或源码目录的项目跳过骨架，本 skill 不搭骨架。Windows 上 `python3` 按 `python3 → python → py` 择一执行。
+前置：
+- 新项目先由 `project:project-scaffold`「一、新建」落骨架。已有构建文件或源码目录的项目跳过骨架。
+- Windows 上 `python3` 按 `python3 → python → py` 择一执行。
 
 ## 模式与交互
 
@@ -23,18 +25,23 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 - 决策缺项记「待确认」并在报告列出，不中断其他步骤。
 - 开工用 TodoWrite 建步骤清单，进入置 in_progress、完成置 completed。
 
+每步一次只读该步引用的一份，不预载。
+
 ## 1. 读模板与校验脚本
 
 - Read `ainmm:ainmm-norms` 的 `references/context-template.md`（结构与装配判定说明）。
 - MEMORY.md 空索引由 `nexusops-knowledge memory init` 生成，不读模板。
-- 生成类产物一律 copy 模板再填，不凭记忆重打骨架：
 
-| 产物 | 模板 |
-| --- | --- |
-| `AGENTS.md` | [AGENTS.md.tmpl](references/templates/AGENTS.md.tmpl) |
-| `PREREQUISITES.md` | [PREREQUISITES.md.tmpl](references/templates/PREREQUISITES.md.tmpl) |
-| `project.example.yaml` | [project.example.yaml.tmpl](references/templates/project.example.yaml.tmpl) |
-| `.claude/rules/known-bad-patterns.md` | [known-bad-patterns.md.tmpl](references/templates/known-bad-patterns.md.tmpl) |
+生成类产物一律 copy 模板再填，不凭记忆重打骨架：
+
+- `AGENTS.md`
+  - [AGENTS.md.tmpl](references/templates/AGENTS.md.tmpl)
+- `PREREQUISITES.md`
+  - [PREREQUISITES.md.tmpl](references/templates/PREREQUISITES.md.tmpl)
+- `project.example.yaml`
+  - [project.example.yaml.tmpl](references/templates/project.example.yaml.tmpl)
+- `.claude/rules/known-bad-patterns.md`
+  - [known-bad-patterns.md.tmpl](references/templates/known-bad-patterns.md.tmpl)
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" list
@@ -48,18 +55,29 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" prerequisi
 
 ## 2. 扫项目现状
 
-用 Glob / Grep / Read / Bash 按下表收集：
+用 Glob / Grep / Read / Bash 按下列证据源收集：
 
-| 扫什么 | 从哪扫 | 记什么 |
-| --- | --- | --- |
-| 技术栈与版本 | Java `pom.xml` / `build.gradle`；前端 `package.json`；Go `go.mod`；Python `requirements.txt` / `pyproject.toml`；Makefile / Taskfile | 栈名 + 版本 |
-| 目录结构 | 项目根关键目录 | 目录 + 一句话用途（只列 AI 不知道会写错的） |
-| 已有上下文产物 | `AGENTS.md`、`docs/`、`MEMORY.md`、`.claude/rules/` 基础机制文件、`project.local.yaml` / `project.example.yaml`、`.mcp.json(.example)`、`.gitignore` 排除行 | 存在性清单（versioning 存在性留给步骤 3 判定） |
-| 本地开发与部署 | `scripts/`、`deploy/*.sh`、README 起服务命令 | 端口、健康路径、网关入口 |
-| 构建与测试命令 | Maven `<modules>`；前端 `package.json` `scripts`；Go `go build` / `go test`；pytest markers（`pyproject.toml` / `pytest.ini`） | 真实命令 |
+- 技术栈与版本（记栈名 + 版本）：
+  - Java：`pom.xml` / `build.gradle`
+  - 前端：`package.json`
+  - Go：`go.mod`
+  - Python：`requirements.txt` / `pyproject.toml`
+  - 任务入口：`Makefile` / `Taskfile`
+- 目录结构：项目根关键目录，记目录 + 一句话用途（只列 AI 不知道会写错的）。
+- 已有上下文产物（记存在性清单，versioning 存在性留给步骤 3 判定）：
+  - `AGENTS.md`、`docs/`、`MEMORY.md`
+  - `.claude/rules/` 基础机制文件
+  - `project.local.yaml` / `project.example.yaml`
+  - `.mcp.json(.example)`、`.gitignore` 排除行
+- 本地开发与部署：`scripts/`、`deploy/*.sh`、README 起服务命令，记端口、健康路径、网关入口。
+- 构建与测试命令（记真实命令）：
+  - Maven：`<modules>`
+  - 前端：`package.json` 的 `scripts`
+  - Go：`go build` / `go test`
+  - pytest markers：`pyproject.toml` / `pytest.ini`
 
 完成判据：
-- 五行各有证据。
+- 五类各有证据。
 - 扫不到的如实记录，不编技术栈、命令、约定、依赖版本。
 
 ## 3. 装配决策（AskUserQuestion 收齐 → 装配方案）
@@ -92,15 +110,12 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" prerequisi
 - 机器私有与插件配置机制详见 [references/plugin-enablement.md](references/plugin-enablement.md)。
 
 插件按栈裁剪，默认不全家桶：
-
-| 扫到的栈 | 启用插件 |
-| --- | --- |
-| Java | `java`、`jacoco`、`autotest`、`db` |
-| Go | `go`、`autotest`、`db` |
-| React / Vue / FastAPI | `react` / `vue` / `python` |
-| 交付链常用 | `code-review`、`agile-dev`、`code-review-graph` |
-| 纯方法论按需 | `tdd`、`debug`、`performance` |
-| 恒选 | `ainmm`（唯一可用户级常开的跨项目观测基础设施） |
+- Java：`java`、`jacoco`、`autotest`、`db`
+- Go：`go`、`autotest`、`db`
+- React / Vue / FastAPI：`react` / `vue` / `python`
+- 交付链常用：`code-review`、`agile-dev`、`code-review-graph`
+- 纯方法论按需：`tdd`、`debug`、`performance`
+- 恒选：`ainmm`（唯一可用户级常开的跨项目观测基础设施）
 
 - 带 hook 的插件一律项目级启用：用户级全局开会让 hook 在所有项目的每次编辑、Bash、Stop 触发。
 - 完成判据：四项落盘或注明跳过原因。
@@ -115,7 +130,7 @@ copy 模板（步骤 1）→ 按填充来源逐节填实 → `templates.py check
 - 纯文档仓保留 §0 / §10 / §11，其余写「无」。
 - KEY 索引只列 KEY 与用途，不列值。
 - 幂等：已存在只补缺失节 / 行，用户明确要求覆盖并确认后才重生成。
-- 与插件库根 `PREREQUISITES.md` 分工：那份是插件库自身外部依赖清单，不引用、不复用全文、不写插件库路径。
+- 不复用插件库根的 `PREREQUISITES.md`，不写插件库路径。
 
 完成判据：`templates.py check` 与 `validate.py prerequisites` 退出 0。
 
@@ -167,15 +182,15 @@ copy 模板（已存在用 `--force`）→ 按段填实 → `templates.py check`
 
 ### 机制 rules（缺才生成）
 
-| 文件 | 来源 / 动作 |
-| --- | --- |
-| `context-layering.md` | `ainmm:ainmm-norms` 的 `references/context-layering.md` |
-| `verification-gates.md` | 底稿 `references/verification-gates.md`，按栈填 Gate1-4 |
-| `versioning.md` | 仅 Q2 启用；骨架 `project:version-management` 的 `references/versioning.md`（开发期冻结 + 功能点记录 + 发布点写版本） |
-| `known-bad-patterns.md` | `known-bad-patterns.md.tmpl` copy → 每栈 3-5 条 → check |
-| `.claude/pitfalls/<stack>-pitfalls.md` | cp `references/pitfalls/` 底稿 + Grep 项目特化 |
-| `collaboration-contract.md` | 整文件 cp `ainmm:ainmm-norms` 的 `references/collaboration-contract.md` |
-| 代码探索 | 落 AGENTS.md「代码探索」段（步骤 6），不落 rules |
+- `context-layering.md`：`ainmm:ainmm-norms` 的 `references/context-layering.md`
+- `verification-gates.md`：底稿 `references/verification-gates.md`，按栈填 Gate1-4
+- `versioning.md`：仅 Q2 启用，骨架取 `project:version-management` 的 `references/versioning.md`
+  - 开发期冻结 + 功能点记录 + 发布点写版本
+- `known-bad-patterns.md`：`known-bad-patterns.md.tmpl` copy → 每栈 3-5 条 → check
+- `.claude/pitfalls/<stack>-pitfalls.md`：cp `references/pitfalls/` 底稿 + Grep 项目特化
+- `collaboration-contract.md`：
+  - 整文件 cp `ainmm:ainmm-norms` 的 `references/collaboration-contract.md`
+- 代码探索：落 AGENTS.md「代码探索」段（步骤 6），不落 rules
 
 填实细节（命令提取、P0/P1/P2、项目专属确认）见 [references/rules-generation.md](references/rules-generation.md)。
 
@@ -257,21 +272,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 
 ## 何时读 reference
 
-| 要做什么 | 读哪 |
-| --- | --- |
-| AGENTS / docs / MEMORY / project.local.yaml / PREREQUISITES 骨架 | `references/templates/*.tmpl` + `ainmm:ainmm-norms` 的 `references/context-template.md` |
-| 机械校验（占位符 / 必填节 / 行数） | 本 skill `scripts/templates.py` 与 `scripts/validate.py` |
-| Q1/Q2/Q3 信号与推荐 | [references/assembly-decisions.md](references/assembly-decisions.md) |
-| KEY 命名 / 落盘 / 插件 settings / worktree / 安装 | [references/plugin-enablement.md](references/plugin-enablement.md) |
-| 机制 rules 与红线填实 | [references/rules-generation.md](references/rules-generation.md) |
-| CRG 四件套细节 | [references/crg-integration.md](references/crg-integration.md) |
-| 旧观测脚手架清理 | [references/observation-cleanup.md](references/observation-cleanup.md) |
-| MEMORY 空索引骨架 | `nexusops-knowledge memory init` |
-| 知识目录清单 / 按需创建 / 创建动作 | `nexusops-knowledge docs new` + `ainmm:ainmm-knowledge` 结构 reference |
-| 知识内容方法论 | `ainmm:ainmm-knowledge` |
-| 审计与深度契约 | `ainmm:ainmm-knowledge` 的 `audit.md` |
-| 陷阱三层结构约定 | `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md` |
-| 代码探索方法论与 AGENTS.md 代码探索段骨架 | `ainmm:ainmm-norms` 的 `references/code-exploration.md` + `code-review-graph:code-review-graph` skill |
-| 门禁底稿（门序 / 判定口径 / 受影响集表 / 全量触发条件） | 本 skill 的 `references/verification-gates.md` |
-| 版本模块方法论（Q2 启用后才引用） | `project:version-management` |
-| 观测台账机制明细 | `ainmm:ainmm-observation` skill 与 `nexusops-observability` |
+- 知识内容方法论：`ainmm:ainmm-knowledge`
+- 审计与深度契约：`ainmm:ainmm-knowledge` 的 `audit.md`
+- 陷阱三层结构约定：`ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`
+- 代码探索方法论：`ainmm:ainmm-norms` 的 `references/code-exploration.md`
+- 代码探索工具：`code-review-graph:code-review-graph`
+- 观测台账机制明细：`ainmm:ainmm-observation` 与 `nexusops-observability`

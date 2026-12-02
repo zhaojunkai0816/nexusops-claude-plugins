@@ -1,19 +1,17 @@
 ---
 name: ainmm-knowledge
-description: "项目知识库建设与整理：结构落点、内容写法、保鲜审计、检索协议、todo 与 memory 载体。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/知识怎么查/按目录路由查文档/todo 怎么写/memory 怎么写/待办记哪/记忆存哪」时使用。"
+description: "项目知识库建设与整理方法论。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/知识怎么查/按目录路由查文档/todo 怎么写/memory 怎么写/待办记哪/记忆存哪」时使用。"
 user-invocable: false
 ---
 
 # ainmm-knowledge —— 项目知识库建设与整理
 
-项目落点的真相源是项目 `AGENTS.md`「目录结构」段与 `docs/README.md`；本 skill 只保留不能 CLI 化的语义判定。
-
 ## 开工顺序
 
-1. 定位：读 `AGENTS.md` 目录段 / `docs/README.md` 知识地图，再用 `rg` 搜文件名或 frontmatter `description`。
-2. 新建：`nexusops-knowledge docs new <type>`（不带 type 列出类型与落点）。文件名、文头、必备小节由 CLI 生成，不手写。
-3. 校验：`nexusops-knowledge docs check [--type <type>]`；ERROR 清零再交付。
-4. 保鲜：`nexusops-knowledge docs drift`（协议挂载文档）、`nexusops-knowledge freshness`（对象轴）、`nexusops-knowledge audit`（深度与指标）。
+1. 定位：落点真相源是 `AGENTS.md` 目录段 / `docs/README.md` 知识地图。读它再用 `rg` 搜文件名或 frontmatter `description`，命中即停。
+2. 新建：`nexusops-knowledge docs new <type>`（不带 type 列出类型与落点）。文件名、文头、必备小节由 CLI 生成，不手写。退出 0 即完成。
+3. 校验：`nexusops-knowledge docs check [--type <type>]`。ERROR 清零再交付。
+4. 保鲜：`nexusops-knowledge docs drift`（协议挂载文档）、`nexusops-knowledge freshness`（对象轴）、`nexusops-knowledge audit`（深度与指标）。按需各跑一条，命中项处理完即停。
 
 ## 会话载体
 
@@ -30,11 +28,11 @@ user-invocable: false
 
 ## 语义判定
 
-| 场景 | reference |
-| --- | --- |
-| 审计 / 整理 / 补全：审计六维、深度契约、整理动作 | [audit.md](references/audit.md) |
-| 写正文：什么该写、怎么写、回源 | [content.md](references/content.md) |
-| 项目结构：多模块落位、需求流目录、AGENTS 目录段 | [structure.md](references/structure.md) |
+| 场景 | reference | 何时跳过 |
+| --- | --- | --- |
+| 审计 / 整理 / 补全：审计六维、深度契约、整理动作 | [audit.md](references/audit.md) | 只新建 / 落点核验 |
+| 写正文：什么该写、怎么写、回源 | [content.md](references/content.md) | 不写正文 |
+| 项目结构：多模块落位、需求流目录、AGENTS 目录段 | [structure.md](references/structure.md) | 单模块既有落点 |
 
 ## 硬约束
 

@@ -1,12 +1,10 @@
 ---
 name: ainmm-norms
-description: "AINMM 协作规范方法论：协作契约与置信度路由、Gate0-6 验证门、memory 存放与机器私有信息收口、陷阱清单三层结构、代码探索方式选型、AGENTS.md/docs/MEMORY 骨架模板。当用户要「协作流程、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。"
+description: "AINMM 协作规范方法论。当用户要「协作流程、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。"
 user-invocable: false
 ---
 
 # ainmm-norms —— AINMM 协作规范方法论
-
-跨项目通用的协作规范方法论。本 skill 的 references 也是 `/project:new` 生成项目机制 rules（`.claude/rules/`）的方法论骨架：initialize 以这里为底、往里填项目实情。
 
 ## 协作契约（Design by Contract）
 
@@ -39,7 +37,9 @@ user-invocable: false
 
 ## 代码探索（CRG 优先）
 
-结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）先查 CRG 图谱再 Grep（token 中位省 ~65x）；非代码文本仍 Grep。硬约束、判定表与降级链见 [references/code-exploration.md](references/code-exploration.md)，不在此复制。
+- 结构性代码问题先查 CRG 图谱再 Grep（token 中位省 ~65x）：找定义 / 调用链 / 影响面 / 执行路径 / 测试覆盖 / 跨仓找码。
+- 非代码文本仍 Grep。
+- 硬约束、判定表与降级链见 [references/code-exploration.md](references/code-exploration.md)，不在此复制。
 
 项目侧不产 `.claude/rules/code-exploration.md`：原则/硬约束浓缩进 AGENTS.md「代码探索」段；repo_root 实际值在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`（机器私有，不入 git）。CRG 工具参数/工作流/FAQ 细节在 `code-review-graph:code-review-graph` skill，亦不在此复制。
 
@@ -63,11 +63,9 @@ user-invocable: false
 
 模板不含生成判定与装配方法论（判定在 `ainmm:ainmm-init` / `/ainmm:update` 结构重组正文，知识目录装配在 `ainmm:ainmm-knowledge`），在 [references/context-template.md](references/context-template.md)。
 
-## 版本管理（正交模块，非本 skill 核心）
+## 版本管理（正交模块）
 
-版本方法与 Gate0 版本门禁是非全员正交模块，独立于本 skill，见 `project:version-management`（提交规范 + 版本纪律 + 功能点变更记录三层一体）。
-
-发版推导 `nexusops-plugins version plan`。Gate0 `nexusops-plugins version check` 管 freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh。
+版本方法与 Gate0 门禁见 `project:version-management`（提交规范 + 版本纪律 + 功能点变更记录三层一体）。退役契约对账由 `/ainmm:update` 消费 [references/retired-contracts.md](references/retired-contracts.md)。
 
 本 skill 保留与版本无关的两件默认装，脚本在 [references/scripts/check-ai-signature.sh](references/scripts/check-ai-signature.sh) / [references/scripts/commit-gate.sh](references/scripts/commit-gate.sh)：
 
@@ -85,16 +83,4 @@ AI 容易写错的高频陷阱清单，编码/审查时对照避坑。项目侧�
 ## 规范红线
 
 - 不凭记忆，以 reference 原文为准。
-- 项目专属内容（部署/主题/架构）不在本 skill，agent 运行时 Grep 项目代码现状判断（不读项目本地 `.claude/rules/`，符合公共插件自包含原则）。
-
-## 何时读 reference
-
-本 skill 给规范骨架，执行对应分支时按需读以下 reference，不在此复制：
-
-- 协作契约全文：[references/collaboration-contract.md](references/collaboration-contract.md)。
-- 上下文分层与载体卫生：[references/context-layering.md](references/context-layering.md)。
-- 门禁底稿：`ainmm:ainmm-init` 的 `references/verification-gates.md`（门序、判定口径与各栈命令形态）。
-- 陷阱三层结构：[references/pitfalls-layout.md](references/pitfalls-layout.md)。
-- 代码探索规范与项目侧承载：[references/code-exploration.md](references/code-exploration.md)。
-- 上下文骨架模板集：[references/context-template.md](references/context-template.md)。
-- 退役契约登记表：[references/retired-contracts.md](references/retired-contracts.md)。
+- 项目专属内容（部署/主题/架构）不在本 skill，agent 运行时 Grep 项目代码现状判断（不读项目本地 `.claude/rules/`）。

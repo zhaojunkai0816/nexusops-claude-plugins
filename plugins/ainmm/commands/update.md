@@ -84,7 +84,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ## 1.2 self-improving（学习沉淀效果回写）
 
-沉淀不是写完就结束——学习类条目（memory 学习事件 + rules/pitfalls 反例）按三态对账。判据见本插件 `ainmm:ainmm-self-improving` skill 的 [SKILL.md](../skills/ainmm-self-improving/SKILL.md) §7，**不在此复制**。
+沉淀不是写完就结束——学习类条目（memory 学习事件 + rules/pitfalls 反例）按三态对账。判据见本节；学习事件的定义见 `ainmm:ainmm-self-improving` 的「1. 学习事件类型学」节。
 
 **漂移检测**：
 - **停用（过时）**：条目引用的 `file:line`/命令/路径已变（Grep 当前代码核对）→ 以现状为准修正或删除，同步索引。
