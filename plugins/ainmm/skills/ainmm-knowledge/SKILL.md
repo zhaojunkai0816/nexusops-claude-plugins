@@ -8,10 +8,28 @@ user-invocable: false
 
 ## 开工顺序
 
-1. 定位：落点真相源是 `AGENTS.md` 目录段 / `docs/README.md` 知识地图。读它再用 `rg` 搜文件名或 frontmatter `description`，命中即停。
-2. 新建：`nexusops-knowledge docs new <type>`（不带 type 列出类型与落点）。文件名、文头、必备小节由 CLI 生成，不手写。退出 0 即完成。
-3. 校验：`nexusops-knowledge docs check [--type <type>]`。ERROR 清零再交付。
-4. 保鲜：`nexusops-knowledge docs drift`（协议挂载文档）、`nexusops-knowledge freshness`（对象轴）、`nexusops-knowledge audit`（深度与指标）。按需各跑一条，命中项处理完即停。
+前置：`command -v nexusops-knowledge` 缺失时停，安装 `npm i -g @nexusops/plugins-knowledge`（Node 24+），不伪造结果。
+
+```bash
+nexusops-knowledge docs new <type>            # 不带 type 列出类型与落点
+nexusops-knowledge docs check [--type <type>] # ERROR 清零再交付
+nexusops-knowledge docs drift                 # 协议挂载文档
+nexusops-knowledge freshness                  # 对象轴
+nexusops-knowledge audit                      # 深度与指标
+```
+
+1. 定位：读 `AGENTS.md` 目录段或 `docs/README.md` 知识地图。
+   - 两处都缺 → 先跑 `docs new readme` 建根。
+   - 用 `rg` 搜文件名或 frontmatter `description`，命中即停。
+2. 新建：跑 `docs new`。文件名、文头、必备小节由 CLI 生成，不手写。退出 0 即完成。
+3. 校验：跑 `docs check`。ERROR 清零再交付。
+   - ERROR 分派：结构 / 命名类查 structure.md，内容类查 content.md，深度 / 保鲜类查 audit.md。
+4. 保鲜：按信号选一条，命中项处理完即停。
+   - 有 `source_files` / `anchor_commit` → `docs drift`。
+   - 无协议文档或 `.claude/memory/` → `freshness`。
+   - 查深度与正文指标 → `audit`。
+
+交付物：用户给场景，得到落点、正文骨架或审计记分卡。
 
 ## 会话载体
 

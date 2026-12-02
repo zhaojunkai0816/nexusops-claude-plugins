@@ -4,232 +4,191 @@ description: "任务收尾沉淀经验与踩坑（用户纠正、被驳回路径
 user-invocable: false
 ---
 
-# ainmm-self-improving —— Self-Improving 持续学习闭环
+# ainmm-self-improving
 
-## 架构（零新知识载体 + 操作固化能力载体）
+## 收尾流程
 
-知识沉淀的形态就是既有载体的条目，不建案例库、不加新知识文档类型、不在项目新建 rules 文件，操作固化走平台既有能力载体：
+收尾六步（对应协作契约 SOP ⑧）：
 
-- 知识载体：
-  - `.claude/memory/<name>.md` + 根 `MEMORY.md` 索引（本地个人工作记忆）。
-  - `.claude/rules/known-bad-patterns.md` 反例条目（团队真相源，`/project:new` 产的三层体系之一）。
-  - 落 memory 前先过团队知识分流判据（见项目 AGENTS.md「记忆」段）。
-  - 团队级判例/约定优先落 rules/pitfalls/docs，memory 收个人工作态与时序细节。
-- 能力载体：
-  - 项目 `.claude/skills/<name>/SKILL.md` 与 `.claude/settings.json` hooks。
-  - 固化条件：重复操作 ≥3 次跨会话、用户确认后落盘。
-  - command/agent 是用户主动建的编排层，不在升维路由内（插件编排入口一律 skill 形态）。
-- 提取入口：协作契约 SOP ⑧ 回写（`ainmm:ainmm-norms` 的 collaboration-contract.md）。
-- 注入入口：SOP ② 状态恢复，项目 `.claude/skills/` 既有固化能力优先复用。
-- 回写入口：`/ainmm:update` 对账三态 + 两型升维建议 + 固化效果对账。
+| 步 | 动作 | 完成判据 |
+| --- | --- | --- |
+| 1 | 按五类清单过会话 | 五类各判有 / 无，有则带齐必带内容 |
+| 2 | 过沉淀判据黑白名单 | 每条候选答得上五问之一 |
+| 3 | 补元数据三件套 | 无证据结论已删，边界能匹配 |
+| 4 | 按落点路由写盘 | 团队级内容在 rules / pitfalls / docs |
+| 5 | 跑近重复检查 | 无 ≥0.85 平行副本，或已合并改写 |
+| 6 | 报 outcome | 失败给一句话原因；工具缺失跳过并说明 |
 
-memory 新建（自动补索引，校验走 `memory check`）：
+中途被打断或上下文压缩前，未提取完的学习事件落 `.claude/todo/<YYYYMMDD>-<slug>.md`，条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办记录格式」（§3.2）。下次会话续提，事件不随会话蒸发。
+
+## 知识载体
+
+只落既有载体。不建案例库、不加新知识文档类型、不在项目新建 rules 文件。
+
+| 载体 | 用途 |
+| --- | --- |
+| `.claude/memory/` + `MEMORY.md` | 本地个人工作记忆 |
+| `known-bad-patterns.md` | 团队反例真相源 |
+| rules / pitfalls / docs | 团队级判例与约定，优先于 memory |
+| 项目 skills / hooks | 操作固化能力载体 |
+
+落点：`.claude/skills/<name>/SKILL.md`、`.claude/settings.json`。
+
+新建 memory：
 
 ```bash
 nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>
 ```
 
-## 何时用
+- 落 memory 前先过团队知识分流判据，见项目 AGENTS.md「记忆」段。
+- command / agent 是用户主动建的编排层，不进升维路由。
+- 提取入口：协作契约 SOP ⑧ 回写。注入入口：SOP ② 状态恢复。
+- 回写入口：`/ainmm:update` 对账三态 + 两型升维建议 + 固化效果对账。
 
-- 任务收尾（SOP ⑧）提取学习事件 + 识别重复操作。
-- 用户说「沉淀一下 / 这次的教训记一下 / 用户纠正了什么 / 这个流程每次都手写」。
-- `/ainmm:update` 做沉淀效果回写对账与固化提议。
+与 observation 分工：
 
-## 前置：闭环全景与两环分工
-
-```
-任务执行（SOP ①-⑦，过程产物可回放：假设表/审查记录/驳回对话）
-      │  收尾 SOP ⑧ 按学习事件清单提取（§1 五类）
-      ▼
-沉淀判据自判（§3 宁缺毋滥）→ 元数据补齐（§4 来源/边界/时间）
-      │  落点路由（§5）
-      ▼
-项目知识库（memory / known-bad-patterns / pitfalls / AGENTS / gates）
-  ＋ 能力载体（项目 .claude/skills/ 与 hooks——重复操作 ≥3 次固化，§5 操作型升维）
-      │  代码变化 → CRG 图谱增量更新（既有 post-commit hook，不重复造）
-      │  知识变化 → /ainmm:update 效果回写（三态 + 固化效果对账，§7 只提示）
-      ▼
-下次任务 SOP ② 按任务关键词注入已有沉淀（含已排除路径/用户纠正）
-```
-
-与 observation 飞轮的分工（两环并行不混）：
-
-| | Self-Improving（本 skill） | observation 飞轮 |
+| | Self-Improving | observation |
 | --- | --- | --- |
-| 沉淀对象 | 项目业务知识（经验/陷阱/纠正） | 插件库 skill 体系（description/分级/取舍） |
-| 视角 | 项目视角，知识进项目 git | 维护视角，数据进全局 `~/.nexusops/observation/` 台账 |
-| 执行入口 | SOP ⑧ 提取 + `/ainmm:update` 回写 | `ainmm:ainmm-observation` 报告 |
+| 沉淀对象 | 项目业务知识（经验 / 陷阱 / 纠正） | 插件库 skill 体系（description / 分级 / 取舍） |
+| 视角 | 项目视角，知识进项目 git | 维护视角，数据进 `~/.nexusops/observation/` |
+| 入口 | SOP ⑧ 提取 + `/ainmm:update` 回写 | `ainmm:ainmm-observation` 报告 |
 
-## 1. 学习事件类型学（五类）
+## 捕获时机
 
-任务收尾时按五类清单过一遍会话，逐类识别：
+- 过程中不边做边写。假设表（`debug:debug-method` 假设评分制）、审查 block 记录、用户驳回对话本身就是可回放的原始记录。
+- 收尾在 SOP ⑧ 一次性结构化提取，产出新记忆条目 / 反例条目 / todo。
+- 提取时同过重复操作，判据见「沉淀判据」的操作型三条。
+- outcome 与提取并行，漏报可容忍。只报本会话真用过且能判断效果的知识，采集中在收尾。
+
+```bash
+nexusops-observability outcome <success|failure> --skills "<逗号分隔全名>" --memo "<一句话原因>"
+```
+
+- 结果只认 success / failure，失败的一句话原因最有价值，是负例反哺原料。
+- 采集免闸门。`command -v nexusops-observability` 为空时跳过并说明依赖未安装，不阻塞收尾。
+- 观测被关闭时静默跳过，不报错。
+
+## 五类学习事件
 
 | 类型 | 什么算 | 必带内容 |
 | --- | --- | --- |
-| verified 已验证的判断 | 假设被证据确认、方案被 Gate/测试证实、根因结论成立 | 结论 + 证据 |
-| refuted 被排除/被驳回 | 假设证伪的路径、结论被用户驳回、review block | 失败原因（错因/驳回理由） |
+| verified 已验证判断 | 假设被证据确认、方案被 Gate / 测试证实、根因结论成立 | 结论 + 证据 |
+| refuted 被排除 / 驳回 | 假设证伪的路径、结论被用户驳回、review block | 失败原因（错因 / 驳回理由） |
 | insufficient 证据不足 | 本次没查实、差什么证据 | 取证线索（下次先查什么） |
-| correction 用户纠正 | 用户改了 AI 的方向/产出/偏好 | 用户纠正要点 + 正确做法 |
-| outdated 知识过时 | 发现 memory/rules/AGENTS 与代码现状不符 | 哪条过时 + 现状是什么 |
+| correction 用户纠正 | 用户改了 AI 的方向 / 产出 / 偏好 | 纠正要点 + 正确做法 |
+| outdated 知识过时 | memory / rules / AGENTS 与代码现状不符 | 哪条过时 + 现状是什么 |
 
-## 2. 捕获时机（轻量，不打断执行流）
+## 沉淀判据
 
-- 过程中不边做边写：假设表（`debug:debug-method` 假设评分制）、审查 block 记录、用户驳回对话本身就是可回放的原始记录。
-- 收尾在 SOP ⑧ 一次性结构化提取：按 §1 五类清单过会话，产出新记忆条目 / 反例条目 / todo。
-- 提取时同时过一遍重复操作清单：本次哪些操作是固定 ≥3 步、每次同序、上次会话也做过的（操作型沉淀入口，判据与固化见 §3/§5）。
-- 收尾报 outcome（与提取并行，漏报可容忍）：本会话实际用过且能判断效果的知识（skill / memory 条目 / rules 引用），跑一次观测采集自报成败。
+| 判定 | 条件 |
+| --- | --- |
+| 必记 | correction；refuted；试错成本高的绕路；反直觉结论 |
+| 记 | 可复用，且有边界条件 |
+| 不记 | 一次性进度；顺手可查；未验证猜测 |
 
-  ```bash
-  nexusops-observability outcome <success|failure> --skills "<逗号分隔全名>" --memo "<一句话原因>"
-  ```
+- 必记项直接写，不判断。
+- 不记项：进度进 todo，insufficient 只记取证线索。
 
-  `command -v nexusops-observability` 为空时跳过自报并说明依赖未安装（不影响任务收尾）。
+五问自检：这条沉淀回答了「任务怎么做 / 工具怎么用 / 出错怎么办 / 结果可靠吗 / 什么场景适用」之一吗？都答不上不沉淀。
 
-  outcome 纪律：
+操作型判据，三条都满足才固化：
 
-  - 结果只认双值，只在收尾报（任务中途判不了成败），只报真用过的。
-  - 失败的一句话原因最有价值（负例反哺原料）。
-  - 采集免闸门（遥测非落盘知识），观测被关闭时静默跳过不报错。
+- 可复用：固定 ≥3 步、每次同序、跨会话还会做。单会话内重复不算，可能只是本次任务长。
+- 可指令化：能写成步骤清单。写不清表示流程还不稳定，不记不固化。
+- 查重：项目 `.claude/skills/` 与插件库既有 skill 未覆盖。已有覆盖就直接用，并提议改其边界，不重复造。
 
-- 中途打断/上下文压缩前：学习事件清单随未完成工作落 `.claude/todo/<YYYYMMDD>-<slug>.md`。
-- todo 文件名日期在前、slug 内容语义，下次会话可续提，学习事件不随会话蒸发。
-- todo 条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办记录格式」节（§3.2）执行。
+## 元数据三件套
 
-## 3. 沉淀判据（agent 自判，宁缺毋滥）
+- 有来源：证据写进正文，测试结果 / 日志 / trace / 用户原话 / Git commit 都行。无证据不沉淀。
+- 有边界：description 写清适用与不适用场景。边界不清宁可不用，也不用错。
+- 有版本：相对日期转绝对。修订更新不叠加，一条一事实，重复即合并。
 
-必沉淀（不判断直接记）：
+与项目记忆约定既有 frontmatter 兼容，不新增字段。
 
-- 用户纠正（correction 全量）。
-- 被驳回/被排除的路径（refuted 全量，不记下次重走一遍弯路）。
-- 绕了大弯才发现的（试错成本高，不记下次再付一遍）。
-- 反直觉的（「看起来该 X 其实要 Y」，不记下次还会踩）。
-
-值得沉淀（自判，两条都满足才记）：
-
-- 可复用：别的任务/别的会话也会遇到。
-- 有边界条件：能写清什么条件下成立（无边界的一次性结论不记）。
-
-不沉淀（防垃圾场）：
-
-- 一次性的任务进度（进 `.claude/todo/<YYYYMMDD>-<slug>.md`，日期在前，不进 memory）。
-- 顺手就能查到的（README/代码里明摆着的）。
-- 未验证的猜测（insufficient 只记取证线索，不记猜测本身）。
-
-五问自检，能回答其一才值得沉淀：这条沉淀回答了「任务怎么做 / 工具怎么用 / 出错怎么办 / 结果可靠吗 / 什么场景适用」中的哪个？一个都答不上 → 不沉淀。
-
-操作型判据（重复操作，三条都满足才记）：
-
-- 可复用：固定 ≥3 步、每次同序、跨会话还会做（单会话内的重复不算，可能只是本次任务长）。
-- 可指令化：能写成步骤清单，写不清 = 流程还不稳定，不记不固化。
-- 先查重：项目 `.claude/skills/` 与插件库既有 skill 未覆盖（已有覆盖的直接用 + 提议改其边界，不重复造）。
-
-## 4. 元数据纪律（有来源、有边界、有版本）
-
-每条沉淀三件套（与项目记忆约定既有 frontmatter 兼容，不新增字段）：
-
-- 有来源：证据是什么（测试结果/日志/trace/用户原话/Git commit）写进正文，无证据的结论不沉淀。
-- 有边界：description 写清适用场景与不适用场景，不匹配则不使用（§6 注入时按边界匹配，边界不清宁可不用也不用错）。
-- 有版本：相对日期转绝对（项目记忆约定），条目修订时更新而非叠加（一条一事实，发现重复即合并）。
-
-## 5. 落点路由
-
-按「架构」节的零新知识载体约束，逐事件落位：
-
-### 事件落点
+## 落点路由
 
 | 事件类型 | 落点 | 形态 |
 | --- | --- | --- |
-| verified 可复用判断 | memory（type: project / reference） | 结论 + 证据 + 边界 |
-| verified 踩坑类 | 双写：memory + known-bad-patterns（既有约定） | 时序进 memory，结构化提炼进红线 |
-| refuted | known-bad-patterns 反例条目或 memory | memory 侧 type: feedback，现象 → 错因 |
-| insufficient | memory（description 写清「下次先查什么」） | 取证线索 |
-| correction | memory（type: feedback） | 既有 Why + How to apply 格式 |
-| outdated | 不落盘，提示跑 `/ainmm:update` | 对账走 update 提议-确认 |
-| 操作型（重复多步流程） | memory（type: project） | 步骤清单 + 出现计数，≥3 次升维固化 |
+| verified 可复用判断 | memory（project / reference） | 结论 + 证据 + 边界 |
+| verified 踩坑类 | memory + known-bad-patterns | 时序进 memory，提炼进红线 |
+| refuted | known-bad-patterns 或 memory | 现象 → 错因 |
+| insufficient | memory | description 写「下次先查什么」 |
+| correction | memory（feedback） | Why + How to apply |
+| outdated | 不落盘，提示 `/ainmm:update` | update 修正或删除 |
+| 操作型重复流程 | memory（project） | 步骤清单 + 出现计数 |
 
-> 落点纪律：correction/refuted 中含团队级判例/约定的部分必须落团队载体（known-bad-patterns/pitfalls/rules/docs），否则换机器即丢，分流判据见项目 AGENTS.md「记忆」段。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿（迁移草稿，人在插件仓库发版）。该栈无底稿时先建文件再收录，单条不成清单。
+落点纪律：correction / refuted 中含团队级判例与约定的部分必须落团队载体（known-bad-patterns / pitfalls / rules / docs），否则换机器即丢。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿。该栈无底稿时先建文件再收录，单条不成清单。人在插件仓库发版。
 
-### 写入检查
+写入检查：新条目落盘前跑确定性近重复检查，fail-open：
 
-写入检查（落 memory 前的确定性近重复检查，fail-open）：新条目落盘前跑 `nexusops-insight memory-check --root <项目根> --text "<新条目正文>"`，与既有条目相似度 ≥0.85 → 不追加平行副本，合并改写进旧条目，或确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。检查零 LLM、写入即检、只警告不硬拒（防灌爆）。「该不该沉淀」的语义判断归 §3 沉淀判据，两者互补不互替。
+```bash
+nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
+```
 
-### 两型升维
+相似度 ≥0.85 时不追加平行副本：合并改写进旧条目；确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。检查零 LLM、写入即检、只警告不硬拒。「该不该沉淀」的语义判断归沉淀判据，两者互补不互替。
 
-同类沉淀第 3 次出现才固化，一次不固化，稳定才固化。
+## 两型升维
 
-| 升维型 | 判据 | 固化目标 |
-| --- | --- | --- |
-| 知识型 | 同类学习事件 ≥3 次 | rules 自动加载层 |
-| 操作型 | 同类重复操作 ≥3 次跨会话 | 能力载体（下表选型） |
+同类沉淀第 3 次出现才固化。一次不固化，稳定才固化。
 
-- 知识型落 rules 自动加载层：known-bad-patterns 红线 / verification-gates 检查项。
+| 升维型 | 固化目标 |
+| --- | --- |
+| 知识型 | rules 自动加载层（红线 / 检查项） |
+| 操作型 | 能力载体，按下表选型 |
 
-### 固化纪律
+### 操作型固化选型
 
-操作型固化选型（`/ainmm:update` 对账时提议、用户确认后落盘）：
+`/ainmm:update` 对账时提议，用户确认后落盘。
 
 | 操作特征 | 固化载体 | 落点 |
 | --- | --- | --- |
-| 人工按步骤执行、需人确认/回退的流程（发版/数据订正/权限/交接） | SOP | `docs/sop/<流程>.md` |
+| 人工按步骤、需确认 / 回退的流程 | SOP | `docs/sop/<流程>.md` |
 | 每次靠语义理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` |
-| 确定性模式匹配/脚本可做（lint 级检查、通知） | hook | 项目 `.claude/settings.json` |
+| 确定性匹配 / 脚本可做 | hook | 项目 `.claude/settings.json` |
 
-- SOP 形成判据与生命周期以 `ainmm:ainmm-knowledge` 方法论 SOP 节为准。
-- hook 遵守静默红线：失败不报错不阻塞。
+- 人工流程例：发版 / 数据订正 / 权限 / 交接。
+- SOP 形成判据与生命周期以 `ainmm:ainmm-knowledge` 的 SOP 节为准。
 - 人执行的重复流程先落 SOP：高风险首次执行前写，其余第 2 次前补。
-- 跨会话 ≥3 次且可指令化再固化 skill/hook，SOP 瘦身为「何时调 skill + 人工确认点」。
-- command / agent 不进升维路由（用户主动建的编排层，见「架构」节），self-improving 只自动提议 skill / hook。
-- 通用性路由：判定跨项目通用（不依赖本项目业务名/结构）→ 提议进 nexusops-plugins 插件库，skill 形态为主。
+- 跨会话 ≥3 次且可指令化再固化 skill / hook，SOP 瘦身为「何时调 skill + 人工确认点」。
+- hook 遵守静默红线：失败不报错、不阻塞。
+- 通用性路由：判定跨项目通用（不依赖本项目业务名 / 结构）→ 提议进 nexusops-plugins 插件库，skill 形态为主。
 - 只提议 + 迁移草稿，人在插件仓库走 plugin-dev 流程发版。
+- 固化产物质量：description 写能力句 + 正向触发词，SKILL.md < 500 行，细节移 references。
 - 两环衔接：项目环发现模式 → 插件库沉淀 → observation 台账验证使用。
-- 固化产物质量底线：description 能力句 + 正向触发词（不写否定边界与归属路由），SKILL.md < 500 行、细节移 references。
-- 两区制生效（草稿 → 转正）：升维固化的项目 skill 落盘先带 `disable-model-invocation: true`。
-- 草稿区：用户 `/` 可显式调，Claude 不自动加载，未验证的方法论不自动触发。
-- 转正：同类任务再出现 1–2 次验证流程稳定 → `/ainmm:update` 对账时提议转正（去 flag，用户确认）。
-- hook 型固化以「先手动接一次验证无误报」为草稿等价物，再进 settings.json。
-- 固化后处置：原 memory 条目改指向（description 改「流程已固化为 skill x」，正文保留步骤与计数），不删历史。
 
-### 负样本与过时事实
+### 两区制（草稿 → 转正）
 
-与项目记忆约定「不保留已知错误的旧 memory」的兼容性：
+- 草稿：升维固化的项目 skill 落盘先带 `disable-model-invocation: true`。
+- 草稿区用户 `/` 可显式调，Claude 不自动加载，未验证的方法论不自动触发。
+- 转正：同类任务再出现 1–2 次验证流程稳定后，`/ainmm:update` 对账时提议去 flag，用户确认。
+- hook 等价物：先手动接一次验证无误报，再进 settings.json。
+- 固化后处置：原 memory 条目 description 改「流程已固化为 skill x」，正文保留步骤与计数，不删历史。
 
-- 负样本（refuted）沉淀的是错因的结构化知识（时间点上的失败原因 + 反例形态），不是过时的事实陈述。
-- 过时事实（outdated：曾经对、现在错）不保留，走 update 以现状为准修正或删除（项目记忆约定）。
-- 判别一句话：内容是「这个做法的错因」→ 保留（反例），内容是「这个信息已经变了」→ 删（过时）。
-
-## 6. 注入（下次任务消费）
+## 注入
 
 - SOP ② 状态恢复：按任务关键词查根 `MEMORY.md` 索引 + 已加载的 rules。
-- 注入含已排除路径（refuted）与用户纠正（correction），同类问题不重走已证伪的弯路。
-- 匹配纪律：条目边界与当前任务不符 → 不使用（§4 的边界就是为这一步写的）。
-- 命中后发现不适用 → 记 correction/outdated，进 §7 效果回写。
+- 项目 `.claude/skills/` 既有固化能力优先复用。
+- 注入含 refuted 与 correction，同类问题不重走已证伪的弯路。
+- 条目边界与当前任务不符 → 不使用。边界就是为这一步写的。
+- 命中后发现不适用 → 记 correction / outdated，进效果回写。
 
-## 7. 效果回写（`/ainmm:update` 执行）
+## 效果回写
 
-本 skill 收尾只提示效果回写，不执行对账。三态（更新/降权/停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:update` 按「self-improving（学习沉淀效果回写）」节执行。
+本 skill 收尾只提示，不执行对账。三态（更新 / 降权 / 停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:update` 按「self-improving（学习沉淀效果回写）」节执行。
 
-## 8. 反模式（正反成对）
+## 负样本与过时事实
 
-反模式一：什么都沉淀（把 memory 当流水账）
+- 负样本（refuted）沉淀错因的结构化知识：时间点上的失败原因 + 反例形态，不是过时的事实陈述。
+- 过时事实（outdated：曾经对、现在错）不保留，走 update 以现状为准修正或删除。
+- 判别一句话：内容是「这个做法的错因」→ 保留。
+- 内容是「这个信息已经变了」→ 删。
 
-- 反例：每次任务结束把过程叙述全写进 memory，索引膨胀，下次 recall 全是噪音。
-- 错因：信噪比成本，垃圾场比空库更糟。
-- 正例：按 §3 判据过滤，进度进 todo、猜测不记、能查到的不记、五问答不上的不记。
+## 反模式
 
-反模式二：把「保留负样本」做成「保留过时事实」
-
-- 反例：发现 memory 里写的端口已变，在旁边追加「注意：新端口是 X」，新旧两段并存。
-- 错因：半对半错的信息比一条错的更误导。
-- 正例：过时事实走 update 修正/删除，负样本只沉淀错因的结构化反例（known-bad-patterns 反例条目）。
-
-反模式三：收尾不提取（终点式回写的老毛病）
-
-- 反例：任务交付只交结论，假设表/被驳回方案随会话蒸发，下次同类问题从头再试。
-- 错因：不提取等于没学。
-- 正例：SOP ⑧ 按五类清单过一遍，correction/refuted 全量、verified 按判据、outdated 转 update。
-
-反模式四：什么都固化（skill 膨胀）
-
-- 反例：两步小操作也建 skill，确定性检查（grep 级模式匹配）固化成 skill 而不是 hook。
-- 错因：skill 一旦触发全程在上下文，固化载体膨胀比 memory 更贵（memory 只在 recall 时进）。
-- 正例：≥3 次跨会话 + 可指令化才固化，按选型表匹配特征，语义流程进 skill、确定性检查进 hook。
+| 反模式 | 反例 | 正例 | 错因 |
+| --- | --- | --- | --- |
+| 保留过时事实 | 端口已变，旁边追加新端口，新旧并存 | 走 update 修正或删除 | 半对半错比一条错更误导 |
+| 收尾不提取 | 只交结论，假设表随会话蒸发 | 五类清单过一遍，correction / refuted 全量 | 不提取等于没学 |
+| 未验证就固化 | 一次成功就建 skill | 进草稿区，再验证 1–2 次 | 样本不足会固化偶然路径 |
+| 团队判例只写 memory | 用户纠正口径只记 memory | 落 rules / pitfalls / docs | 换机器即丢，团队不可见 |
+| 猜测当结论 | 没查实就写「结论是 X」 | 写「下次先查 Y」并标 insufficient | 猜测会被下次会话当事实注入 |

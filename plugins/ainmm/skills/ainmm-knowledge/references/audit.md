@@ -27,9 +27,11 @@
 
 ### 漂移检测
 
-- 协议挂载文档：`nexusops-knowledge docs drift` 读 `source_files` + `anchor_commit` 做两级比对（直接命中 + 图谱波及弱信号）。
+- 协议挂载文档：`nexusops-knowledge docs drift` 读 `source_files` + `anchor_commit`。
+  - 两级比对：直接命中 + 图谱波及弱信号。
   - 消费：项目上下文对账与架构健康检查的时效性检查。
-  - 排除：vendor 快照 / 第三方资料目录用 `--exclude` 跳过；项目级默认排除配 `project.yaml` 的 `nexusops.knowledge.freshness.exclude`。
+  - 排除：vendor 快照 / 第三方资料目录用 `--exclude` 跳过。
+  - 项目级默认排除配 `project.yaml` 的 `nexusops.knowledge.freshness.exclude`。
 - 对象轴新鲜度：`nexusops-knowledge freshness` 补无协议文档与 `.claude/memory/`。
   - 引用源文件最后 git 提交晚于条目日期（默认 +1 天缓冲）→ `possibly_stale`。
   - 判据不可得（未跟踪 / 无日期锚点 / 未检出关联源）如实 `unknown`，不猜。
@@ -63,7 +65,8 @@
 | `decisions/` | 背景、备选与否决理由、结论、后果 / 兼容原因 | 只有结论；记录任务 / 计划 |
 
 - 数据架构：ER / 约束 / 索引推导按 `architecture/` 契约核；字段 / 列结构与 DDL 以模型代码 / 迁移脚本为唯一真相源。
-- 需求流文档（`requirements/` / `spec/` / `backlog/`）：只判结构 / 格式 / 保鲜 / 过程泄漏，内容深度不在本契约内；契约归 `product-design:product-design-method` 的 `requirements-lifecycle`。
+- 需求流文档（`requirements/` / `spec/` / `backlog/`）：只判结构 / 格式 / 保鲜 / 过程泄漏。
+  - 内容深度不在本契约内，契约归 `product-design:product-design-method` 的 `requirements-lifecycle`。
 - 业务 why 代码里没有 → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
 - 豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约。
 

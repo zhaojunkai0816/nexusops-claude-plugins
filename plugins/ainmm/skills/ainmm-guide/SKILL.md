@@ -1,7 +1,7 @@
 ---
 name: ainmm-guide
 description: "AINMM AI Native 成熟度评估与提升：五维度（上下文工程/能力封装/验证回路/协作契约/自进化）评分定级 ML1-ML5、短板定位与逐级提升路径。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/补短板/演进路径」时使用。"
-user-invocable: true
+user-invocable: false
 ---
 
 # ainmm-guide —— AINMM 成熟度评估与提升
@@ -21,17 +21,7 @@ user-invocable: true
 
 ### 流程
 
-#### 细则与证据
-
-1. 读评分细则（不凭记忆）：
-   - 评分前必读：
-     - [scoring-rubric.md](references/scoring-rubric.md)：D1-D5 评分细则，评分主依据。
-     - [level-thresholds.md](references/level-thresholds.md)：等级阈值映射与判定算法。
-   - 按需读：
-     - [ml-definitions.md](references/ml-definitions.md)：定级时读，ML1-ML5 等级定义与关键过程域。
-     - [process-areas.md](references/process-areas.md)：找短板时读，PA1-PA5 过程域定义。
-
-2. 扫仓库现状收集证据：用 Glob/Grep/Read 扫下列证据源，语义判断，不硬匹配文件名。
+1. 扫仓库现状收集证据：用 Glob/Grep/Read 扫下列证据源，语义判断，不硬匹配文件名。
    > `.claude/rules/`、`CLAUDE.md` 等仅作 D1 证据扫描，判断「有无」，不消费其规则内容。
    - D1 上下文工程：`AGENTS.md`、`README.md`、`docs/`、`CLAUDE.md`、`.claude/rules/`。
      - 记忆类：`MEMORY.md`、`.claude/memory/`。
@@ -44,20 +34,20 @@ user-invocable: true
      - 全局观测台账 `~/.nexusops/observation/events.log`。
      - 报告目录 `.claude/reports/ainmm/observation/`，跑法见 `ainmm:ainmm-observation`。
 
-#### 打分与定级
-
-3. 五维度打分（每维度 0-20）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维度定档。
+2. 五维度打分（每维 0-20）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维定档。
    - 每分档必须有仓库证据（见到的文件、配置、指标），无证据不加分。
+   - 扫不到任何上下文（空仓 / 新项目）→ 判「低于 ML1」，给最小下一步（建 AGENTS.md），不交空报告。
 
-4. 定级（两个条件 AND）：按 [level-thresholds.md](references/level-thresholds.md) 从 ML5 往下逐级检查，取都满足的最高等级。
+3. 定级（两个条件 AND）：按 [level-thresholds.md](references/level-thresholds.md) 从 ML5 往下逐级检查。
+   - 取都满足的最高等级。
    - 各维度得分 ≥ 该等级阈值（「—」维度免判）。
    - 该等级关键过程域 SG 全达成，明细查 [ml-definitions.md](references/ml-definitions.md)。
 
-#### 短板与落盘
+4. 找短板 + 下一步：最弱维度 = 得分最低的 PA，PA 定义查 [process-areas.md](references/process-areas.md)。
+   - 并列时优先取未达下一级阈值的，均达标取编号最小并注明并列。
+   - 下一步转提升分支出详细路径。
 
-5. 找短板 + 下一步：最弱维度 = 得分最低的 PA（并列时优先取未达下一级阈值的，均达标取编号最小并注明并列），下一步转提升分支出详细路径。
-
-6. 落盘：评估结果写 `.claude/reports/ainmm/assess/ainmm-report.md`（项目内报告根，gitignore）。用户未要求落盘则只输出。
+5. 落盘：评估结果写 `.claude/reports/ainmm/assess/ainmm-report.md`（项目内报告根，gitignore）。用户未要求落盘则只输出。
 
 ### 评估反模式
 
@@ -89,10 +79,17 @@ D5 自进化      █████░░░░░ 10/20
 | ... | | | | |
 | **总分** | **<总分>** | 100 | | |
 
-## 等级判定依据 / 最弱维度（短板） / 下一步（当前级 → 下一级）
+## 等级判定依据
+<依据>
+
+## 最弱维度（短板）
+<PA 与得分>
+
+## 下一步（当前级 → 下一级）
+<核心行动>
 ```
 
-雷达图固定 10 格、每格 2 分，`█` 为得分、`░` 为余量，按实际得分替换样例。
+雷达图固定 10 格、每格 2 分，`█` 为得分、`░` 为余量。实心格数 = 得分 / 2 四舍五入，按实际得分替换样例。
 
 要细看时：每个维度的证据展开列具体文件/行。
 
@@ -110,7 +107,8 @@ D5 自进化      █████░░░░░ 10/20
 
 #### 定路径与重点
 
-3. 读对应提升路径段：读 [paths.md](references/paths.md) 里当前级 → 下一级那一段，只读这一段（ML1 起点、ML1→ML2、ML2→ML3、ML3→ML4、ML4→ML5）。
+3. 读对应提升路径段：读 [paths.md](references/paths.md) 当前级 → 下一级那一段，只读这一段。
+   - 段名：ML1 起点、ML1→ML2、ML2→ML3、ML3→ML4、ML4→ML5。
    - 同时读 [ml-definitions.md](references/ml-definitions.md) 拿目标级的关键过程域 SG/SP。
 4. 结合短板就近补强：若评估报告在，读其最弱维度（PA），在目标级 ML 定义里找该 PA 的 SP 作为本次重点。
    - 就近补强，不回退到低级别已做过的步骤。
@@ -123,9 +121,10 @@ D5 自进化      █████░░░░░ 10/20
      - 该 skill 禁自动加载：直接读其 references，或用户要求时用。
    - 涉及契约（→ML3）→ `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC、置信度路由、SOP 写法。
    - 涉及踩坑沉淀 → `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿给清单范例。
-     - 通用协作陷阱读 `ainmm:ainmm-norms` 的 general。
+     - 通用协作陷阱读 `ainmm:ainmm-init` 的 `references/pitfalls/general.md`。
    - 涉及 memory 机制 → 看项目 `AGENTS.md`「记忆」段给存放约定。
-   - 涉及知识库建设 → `ainmm:ainmm-knowledge`（结构）、`ainmm:ainmm-knowledge`（内容）。
+   - 涉及知识库建设 → `ainmm:ainmm-knowledge`：结构查 references/structure.md。
+     - 内容查 `ainmm:ainmm-knowledge` 的 references/content.md。
 
 #### 输出与落盘
 

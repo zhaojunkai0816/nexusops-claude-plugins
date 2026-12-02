@@ -1,11 +1,12 @@
 # 知识文档内容方法论
 
-跨项目通用。知识只写不可推导的语义、决策与规则；能直接读源的现状不写成文档。
+知识只写不可推导的语义、决策与规则；能直接读源的现状不写成文档。
 
 ## 核心原则
 
 - 准入三判据：长期有效 / 代码表达不了 / 唯一真相源。三条不全过就不写。
-- 能导出就不手写：端点 / 参数 / 字段 / 错误码、表列字典、索引与 DDL、依赖树、配置键、模块树都能从代码 / 构建文件 / OpenAPI / CRG 导出，要清单直接查源。
+- 能导出就不手写：端点 / 参数 / 字段 / 错误码、表列字典、索引与 DDL、依赖树、配置键、模块树都能从代码 / 构建文件 / OpenAPI / CRG 导出。
+  - 要清单直接查源，不写替代文档。
 - 断言带证据：结构性断言标 `file:line`，链路 / 时序配 mermaid，推断与未知显式标 `assumed` / `inferred` / `unknown`。
 - AI 产出不当事实：AI 起草、未人工确认的知识文档标「AI 初稿待人工确认」；业务规则不凭代码臆断，回源查已确认知识。
 - 确认态保护：缺 `confirmed` = AI 初稿未确认；有 `confirmed` 的文档禁直接覆盖，只给 diff 待人批。
@@ -23,7 +24,11 @@
 | `.claude/pitfalls/` | 踩坑模式（反例 → 正例 → 成因） | 业务事实 |
 | `.claude/specs/` / `.claude/delivery/` | 过程产物与交付状态 | 长期知识（不进 docs/） |
 
-- 决策 → `decisions/`；业务规则 → `domain/`；契约语义 → `services/`；字段级 schema / 端点清单 → 直接读代码 / OpenAPI；过程态 → 工作空间或 TODO。
+- 决策 → `decisions/`。
+- 业务规则 → `domain/`。
+- 契约语义 → `services/`。
+- 字段级 schema / 端点清单 → 直接读代码 / OpenAPI。
+- 过程态 → 工作空间或 TODO。
 - 经验记忆与团队知识两条链并行：会话学习落 memory / pitfalls，业务知识直接落 docs。
 
 ## 2. 沉淀判断三问
@@ -43,12 +48,17 @@
 - 不建更新日志：log.md / history 不做，git 历史已覆盖演进轨迹。
 - 只记责任、不全量署名：作者 / 时间 / 决策人不写，git blame 与 `git log` 回答。
 - 站点文件引用用相对链接：行内代码只给标识符 / 命令 / 目录，包住真实文件路径 = 不可跳转。
-- 引用只指长期载体：指向 `decisions/` ADR 或 `docs/` 长期文档，不引用 `.claude/specs/`、`.claude/todo/` 等 gitignore 过程产物。
+- 引用只指长期载体：指向 `decisions/` ADR 或 `docs/` 长期文档。
+  - 不引用 `.claude/specs/`、`.claude/todo/` 等 gitignore 过程产物。
 
 ### 文头元数据（frontmatter）
 
-- 三键信封：`name` / `description` / `metadata`；结构化字段全写 YAML frontmatter，blockquote 只放装不下的叙述性溯源。
-- `name` 等于文件名去 `.md`；`description` 单行 ≤160 字；`metadata.type` 与目录一致；`metadata.originSessionId` 必填，运行 `nexusops-host session-id` 取真实值，禁照抄存量文头。
+- 三键信封：`name` / `description` / `metadata`。
+- 结构化字段全写 YAML frontmatter，blockquote 只放装不下的叙述性溯源。
+- `name` 等于文件名去 `.md`。
+- `description` 单行 ≤160 字。
+- `metadata.type` 与目录一致。
+- `metadata.originSessionId` 必填，运行 `nexusops-host session-id` 取真实值，禁照抄存量文头。
 - 保鲜协议：`source_files` 声明依赖面，`anchor_commit` 记录最近一次人工确认时的 HEAD；两者配对，缺一即 `docs check` 提示。
 - 确认动作 = 改正文 + 刷新 `confirmed` 与 `anchor_commit`；`confirmed` 日期是确认时点，不是创建时点。
 - 过期即删，取代才标废：过时文档默认直接删（git 兜底）；被取代且仍有存活引用时标 `deprecated` 并注明取代者，到期复核后删除。
@@ -81,7 +91,8 @@ SOP 三门槛（同时满足才写）：
 
 形成入口与升级：
 
-- 高风险流程（发版 / 回滚 / 扩容 / 数据订正 / 权限变更）在首次执行前写 SOP（`draft`），首次实跑后回填 `last_verified` 转 `confirmed`。
+- 高风险流程（发版 / 回滚 / 扩容 / 数据订正 / 权限变更）在首次执行前写 SOP（`draft`）。
+- 首次实跑后回填 `last_verified` 转 `confirmed`。
 - 其余流程在第 2 次执行前，用第 1 次的实际记录（命令 / 顺序 / 坑 / 确认点）回填。
 - 同一根因在 `troubleshooting/` 第 2 次复现且处置步骤稳定 → 抽 `sop/<流程>.md`。
 - 流程可脚本化后，脚本是步骤真相源；SOP 只留运行命令、人工确认点、失败回退，不双写脚本步骤。
