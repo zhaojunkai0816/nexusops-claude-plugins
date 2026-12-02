@@ -9,7 +9,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 把一个 feature 拆成若干 `story-*.md`：每个 story 是独立可交付的用户故事 + AC + 业务规则。这是需求文档体系 epic-feature-story 三层中的 story 层。
 
-> 文档体系规约（story vs spec 边界 / 命名 / 产品视角 / 卡片风格 / 红线）见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md，本 skill 只给拆分流程与模板，不重复规约。
+> 文档体系规约（story vs 契约 vs 交付设计边界 / 命名 / 产品视角 / 卡片风格 / 红线）见同插件 `product-design:product-design-method` 的 references/requirements-lifecycle.md，本 skill 只给拆分流程与模板，不重复规约。
 
 ## 定位（在三层体系中）
 
@@ -18,7 +18,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 - story 层（本 skill 产）：`requirements/epic-<name>/feature-<name>/story-*.md`
   - 用户故事 + AC + 业务规则 + 依赖
 
-> 判据：本 skill 产 story 级（讲"做什么"），不是 epic 级、不是 spec 级。story 只写功能与约束值，字段呈现/交互细节移 `spec/`，不塞回 story（红线）。
+> 判据：本 skill 产 story 级（讲"做什么"），不是 epic 级、不是契约/交付设计级。story 只写功能与约束值，字段呈现/交互细节移交付设计或共享基线，不塞回 story（红线）。
 
 ## 工作方式
 
@@ -137,8 +137,8 @@ metadata:
 - 必产校验：无字段约束表、约束行缺「值 / 理由 / 越界 AC」任一列 → 返工
 - 编号用同一 R 空间：字段约束与不变量共用连续 `R<n>` 序号，不新增前缀
 - 一条 AC 可承接多行约束，字段多时约束行变多而 AC 数量不膨胀
-- 单源：取值只在这里定义，`spec/` 字段卡片只写呈现并引用 `R<n>`，不重抄取值
-  - 取值写进 `spec/` 不写 story 同样返工（单源在 story）
+- 单源：取值只在这里定义，交付设计 / 基线字段卡片只写呈现并引用 `R<n>`，不重抄取值
+  - 取值写进交付设计 / 契约不写 story 同样返工（单源在 story）
 
 ### ID 规则
 
@@ -176,11 +176,11 @@ story 的稳定 ID 写在 `metadata.id`。AC / R 标签一律带 story ID 前缀
 - 有值有理由：约束可判定（不写「合理长度」「必要字段」），业务理由写清定的依据（「通知唯一通道」「打印联行长限制」）
 - 互补不复述：AC 验用户可观察行为，R 只写 AC 表达不了的产品级约束（AC 已覆盖的用「见 acx」引用）
 - 可承接：每条 R 要么有 AC 印证，要么注明「内部不变式 / 不可直接验收」，两者皆无视为漏 AC
-  - 内部不变式仅限领域不变量（如「至少保留一名管理员」），数据形状 / 接口字段 / 序列化口径不算，归 `spec/` / 契约 / `architecture/`
+  - 内部不变式仅限领域不变量（如「至少保留一名管理员」），数据形状 / 接口字段 / 序列化口径不算，归交付设计 / 契约 / `architecture/`
 - 产品级：只收业务拍板的值（必填与否、长度上限、唯一性、格式、取值范围、默认值、枚举取值），即换个人来定、业务方会反对的那些
   - 不收实现口径：数据更新策略（「只更新非空字段」）、存储 / 序列化口径（「统一为多值」）、操作顺序（「先删明细再删主单」）、并发策略、单号生成机制
   - 不收呈现工艺：校验时序（哪层先校验）、trim 实现方式、DB 类型、字符集、错误文案措辞、控件选型
-  - 实现口径与呈现工艺归 `spec/` / `architecture/`，产品侧只写用户可观察结果（如「未修改的字段保持原值」）
+  - 实现口径与呈现工艺归交付设计 / 契约 / `architecture/`，产品侧只写用户可观察结果（如「未修改的字段保持原值」）
 - 单一事实源：同一约束只在一处（AC 或 R）定义，另一处引用
 
 ## 第四步：INVEST 校验
@@ -219,7 +219,7 @@ requirements/
 - 拆分说明：拆完后给一行拆分轴 + 独立交付块清单，写进 epic `_index.md` 的 feature 段或评审材料
   - 拆分说明不进 story 文件，供评审对照粒度，不靠体感
 - 拆分 / 重编号影响面：AC/R/D ID 是跨文档与代码的追溯锚点
-  - 拆分 story 或重编 AC/R/D 后，同批列出并更新引用方（spec、测试、映射表、epic 索引），避免 ID 悬空
+  - 拆分 story 或重编 AC/R/D 后，同批列出并更新引用方（story 契约 / 交付设计、测试、映射表、epic 索引），避免 ID 悬空
   - D 随决策内容走，拆分 / 合并不重编（story 级 D 上收基线保持原号，不改成域前缀）
 
 ## 红线

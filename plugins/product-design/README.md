@@ -4,7 +4,7 @@
 
 | Skill | 用途 | 可 / 调 |
 | --- | --- | --- |
-| `product-design-method` | 需求优先级决策 / 产品视角 spec 产出（用户故事+Given-When-Then AC+业务规则与字段约束表+非目标）/ 独立会话质检 / 文档体系分流（+ requirements-lifecycle / cases-e2e 两个 reference） | 否（方法论，Claude 自动加载） |
+| `product-design-method` | 需求优先级决策 / 产品视角需求规格产出（用户故事+Given-When-Then AC+业务规则与字段约束表+非目标）/ 独立会话质检 / 文档体系分流（+ requirements-lifecycle / cases-e2e 两个 reference） | 否（方法论，Claude 自动加载） |
 | `pm-prd` | 写 epic `_index.md`（实操） | 是 |
 | `pm-story-split` | 拆 `story-*.md`（纵向切片 + 粒度判据，对齐三层体系） | 是 |
 | `pm-brainstorm` | 需求脑暴 | 是 |

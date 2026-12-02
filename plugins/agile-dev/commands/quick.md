@@ -10,7 +10,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 不跑产品链
 
-不调度 product-manager / product-reviewer，不产需规，不跑 spec-compliance-reviewer 合规门（无 spec 可对照）。
+不调度 product-manager / product-reviewer，不产需规，不跑 spec-compliance-reviewer 合规门（无定稿需规/交付设计可对照）。
 
 ## 交付流纪律
 
@@ -48,7 +48,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 2. 架构节点（轻量，不产 spec）
 
-- 已有定稿 spec / 需求文档 → Read 按它；没有 → 用 CRG 影响面 + 项目现有代码约定推方案。
+- 已有定稿需规 / story 契约 / 交付设计 → Read 按它；没有 → 用 CRG 影响面 + 项目现有代码约定推方案。
 - 按加载表加载本栈架构节点 skill（如 `java:ddd-code-style`、`react:react-coding-method`）。
 - 产出 **3–5 行方案**，会话内给用户：改动文件/模块｜接口契约变化（有/无）｜数据模型变化（有/无）｜风险与待确认点。方案明确即继续实现，不额外等确认；出现方向性分歧或高风险项才停下问。
 - 只有涉接口契约或 DB 变更才落 `.claude/specs/<slug>/PLAN.md`；其余不落盘。
@@ -76,7 +76,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`；跑**受影响用例**，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）。
   - 全量只在交付基线/公共契约/影响面不可判时跑；作用域与命令见 [agile-delivery-flow · affected-test-scope](../skills/agile-delivery-flow/references/affected-test-scope.md)。
 - Gate3 受影响集全绿才算过。
-- 改动命中热点路径或存在性能目标时，在交付说明列出「待专项验证」项并指向 spec 性能节（无 spec 时写清目标 + 数据量/并发 + 场景）。
+- 改动命中热点路径或存在性能目标时，在交付说明列出「待专项验证」项并指向交付设计性能节（无交付设计时写清目标 + 数据量/并发 + 场景）。
 - **长日志与大量输出落盘引用**：测试/构建命令输出落 `.claude/logs/gate/`，只读失败行与末尾摘要，Gate 证据带日志路径；大文件按 `offset` / `limit` 分段读（口径见 [../skills/agile-delivery-flow/references/context-budget.md](../skills/agile-delivery-flow/references/context-budget.md)）。
 - **UI 验证大结果落盘引用，不整段读入会话**：页面截图/DOM 快照/长日志存文件、会话只记结论与路径；同页多轮核对复用已有截图做对比，不反复重抓（反复抓取撑大上下文会挤占主任务进度，读不完还容易丢刚拿到的失败信息）。
 - 不改测试熟练度之外的东西：测试只覆盖本次改动，不顺手重构无关代码。

@@ -1,6 +1,6 @@
 # AC 样例变异门（条件门）
 
-> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story spec 有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-autotest ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
+> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story 契约有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-autotest ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
 
 ## 它回答什么
 
@@ -64,7 +64,7 @@
 - `values` 只放字符串，数字/布尔也写成字符串（`"100"` / `"true"`）。
 - 每个触发的 AC 至少一组样例，输入值与期望值都放 `values`。
 - `mutation` 缺省 `value`。
-- `mutation: result` 时 `anchor` 必填，对应 story spec 结果锚点编号（`A-<n>`）。
+- `mutation: result` 时 `anchor` 必填，对应 story 契约结果锚点编号（`A-<n>`）。
 - 每条结果锚点至少一组结果样例。
 - `closure_break` 基线固定 `"none"`，破坏令牌由项目 runner 定义（如 `code_corrupted` / `file_truncated` / `db_stale` / `db_missing` / `ack_rejected` / `readback_stale`）。
 - runner 必须读取 `closure_break` 并施加对应破坏，再断言原产物。忽略该字段 = 结果变异必然 survived。
@@ -136,7 +136,7 @@ nexusops-autotest ac-mutation \
 
 | 指标 | 定义 | 回答 |
 | --- | --- | --- |
-| 变异覆盖率 | 有结果变异样例的锚点数 ÷ 应做结果变异的锚点数（story spec 中非「无结果锚点」的条目） | 该验的结果有没有设计变异 |
+| 变异覆盖率 | 有结果变异样例的锚点数 ÷ 应做结果变异的锚点数（story 契约中非「无结果锚点」的条目） | 该验的结果有没有设计变异 |
 | 变异检出率 | 被杀死变异 ÷ 已执行变异（两类分列再合计，等价变异豁免单列不计入分母） | 断言能不能真的抓住结果被破坏 |
 
 - 覆盖率低 → 设计缺口，回设计侧补结果变异样例，不得交付。

@@ -28,7 +28,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
   - spec-compliance-reviewer FAIL 与 code-reviewer block 返工重审（两段式：先合规后质量；纯基建/配置类单点任务仅 code-reviewer 单段自检，无需求可对照不派合规门）。
   - qa Gate4 不绿不交付。
   - **触发 Gate6（业务规则/字段约束/状态机/金额权限类）时样例变异有 survived/error 未处置不交付**（触发判据、产物契约与 runner 契约见 `autotest:test-design`；纯 UI/文档/配置/基建记 `SKIP(不触发: 理由)`）。
-  - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读 spec 与证据、重复未改动结论，结论变化即作废；见 `../skills/agile-delivery-flow/references/self-audit-gate.md`），未确认按门控不完整返工。
+  - **敏感路径八类单元在门 PASS 后追加二次确认自审**（同一审查者重读基准与证据、重复未改动结论，结论变化即作废；见 `../skills/agile-delivery-flow/references/self-audit-gate.md`），未确认按门控不完整返工。
   - **测试作用域**：Gate3/Gate4/Gate6 默认只跑受影响集（改动对应测试 + 被改符号的调用方测试）——作用域判定、各栈命令与全量触发条件见 `../skills/agile-delivery-flow/references/affected-test-scope.md`；全量只在交付基线/公共契约/影响面不可判/CI 跑，返工只重跑失败 + 受影响用例，禁止每次小修/返工 `mvn verify` + `npm build` + 三栈全量重跑。
   - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 可继续可提交但不算 PASS；`SKIP(未验: 原因)` 不提交、停下问用户、依赖单元 blocked；两种 SKIP 均在汇总显式列出。
 - **最小提交把关**：技术链每单元（大批量）或每批（单 story 大改动）过门后由主会话 git commit（不 push，push 由用户决定——并行单元分支提交后本地 merge 即可见，链路内零 push）——门没过不提交、不攒大提交；大批量纪律详见 `../skills/agile-delivery-flow/references/batch-splitting.md`
@@ -74,17 +74,18 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
    - **交付工作空间**：读 `../skills/agile-delivery-flow/references/delivery-workspace.md`，按 specId/任务标识定位已有 `.claude/delivery/*/INTENT.md`；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（内容按状态文件表写），已有则复用，不重复建；确保项目 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）。过程文件永久保留，不删除。
    - **状态恢复**：已有交付目录时先读 `INTENT.status` 与 `PLAN/DESIGN/SUMMARY` 是否存在，判断进度（未开始 / 方案中 / 执行中 / 待收尾 / 已完成），开工简报用一行报「当前：<id> · <status> · 已有文件」，再继续；`status=done` 但缺 `SUMMARY.md` 时提示补收尾。
 2. 前置校验（需规未过评审先调 product-reviewer 补审）。
-3. architect（技术方案，story 交付设计与 feature 共享基线两层）：
-   - story 交付设计每 story 必产：范围边界 + 核心链路自包含 + 复杂链路配图 + 分层落位 + 技术债 + 验收锚点。
-   - 核心链路带结果锚点：产物与消费方 | 证据类型 | 关联 AC/R | 可破坏点；展示链写「无结果锚点」。
-   - 同 feature ≥2 story 共享非平凡呈现/交互/契约设计时产 feature 基线，story spec 引用不重抄。
+3. architect（技术方案：story 契约 + feature 共享基线 + 交付设计）：
+   - story 契约每 story 必产（落 `docs/spec/`）：范围边界 + 结果锚点 + 技术决策 D 表 + 技术债索引 + 验收锚点；禁写实现叙事。
+   - 结果锚点：产物与消费方 | 证据类型 | 关联 AC/R | 可破坏点；展示链写「无结果锚点」。
+   - 交付设计 `DESIGN.md`（代码交付必产）：核心链路叙述 + 复杂链路图/状态表 + 分层落位 + 组件/接口契约/Props + 文件落位 + API/数据模型细节 + 性能目标与热点路径；实现后以代码/DDL/OpenAPI 为准。
+   - 同 feature ≥2 story 共享非平凡呈现/交互/契约设计时产 feature 基线，story 契约引用不重抄。
    - 域级关键链路出 flows 设计稿落 `docs/flows/`，必含性能目标与热点路径节。
    - 待确认点/遗留风险由主会话按「决策与风险处理」处置、记 `.claude/delivery/<id>/DECISIONS.md`、不进 docs/。
-   - **PLAN 必写 / DESIGN 按需**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）；有契约/表结构/链路设计时另写 `DESIGN.md`（内容按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
+   - **PLAN 与 DESIGN 必写**：architect 返回后，主会话必写 `PLAN.md`（单元拆分/顺序/文件范围/验收标准/风险；小交付 3–5 行）与 `DESIGN.md`（实现设计，内容按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 状态文件表写）；两文件不重复——DESIGN 不写单元顺序/文件范围/验收标准，长期约束回 story 契约。实现后 DESIGN 以代码/DDL/OpenAPI 为准。
    - **审查结论落 SUMMARY / 整改项落 DECISIONS**：产品/合规/代码/QA/安全/UX/部署 verdict 落 `SUMMARY.md`，需整改或拍板的发现落 `DECISIONS.md`，所有 agent 产出/测试结果落 `attachments/`；不单独为每份审查建报告文件。
 4. **测试设计门**：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 调 qa-designer 按 `autotest:test-design` 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码。
    - 主会话跑 AC 覆盖核对（`nexusops-autotest ac`）+ 按 skill 六节结构核无静默遗漏。
-   - **story spec 的每条结果锚点必须映射到证据断言与断言层；锚点无映射 → 不上编码**（上抛设计/需求侧补）。
+   - **story 契约的每条结果锚点必须映射到证据断言与断言层；锚点无映射 → 不上编码**（上抛设计/需求侧补）。
    - 不可验 AC / 未定义交互态上抛需求侧，不带病进编码。
    - 纯后端 API/UNIT 类 story 不前置，记「不触发：覆盖率反推」。
    - **UI 状态契约门**：UI story 同批要求 feature 的 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json` 已产并通过 `加载 `ui:ui-states`，按其校验命令执行 validate`；契约缺失/失败不进编码。
@@ -92,7 +93,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ### 编码与评审（步骤 5–8）
 
 5. java/python/go/react/vue-developer（后端按项目栈选 java/python/go-developer，前端按 architect 分工定栈，可并行；每批跑各自栈 Gate + 性能影响评估——**并行波次下构建型 Gate 改由主会话串行跑**，避免同栈抢输出目录，见 `../skills/agile-delivery-flow/references/batch-splitting.md`）。
-6. spec-compliance-reviewer（合规门：投喂 story 交付设计 + 其引用的 feature 基线节）→ code-reviewer（质量门）。
+6. spec-compliance-reviewer（合规门：投喂 story 契约 + 交付设计 `DESIGN.md` + 其引用的 feature 基线节）→ code-reviewer（质量门）。
 7. **UI 视觉门**：
    - **环境就绪预检（先于一切截图比对，防假绿）**：渲染地址端口可达、登录态就绪、截图工具可用，且核渲染的是本单元改动后代码（版本/构建标记对得上——环境不对时截图比的是旧包，「全绿」比「全红」更可怕）；任一不过先修环境，修不了停下报缺项，不带病验收，也不把环境问题记成视觉 FAIL。
    - 先过机器门：`pnpm tokens:check`（令牌生成物零漂移）+ 设计红线 lint（`pnpm lint` 内含：禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库），机检不过先返工。
@@ -113,7 +114,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ## 执行流程：端到端与单点路由（步骤 3）
 
 - 端到端全新交付 → 两段连跑：
-  - 主会话当 PO（design 流程）→ product-reviewer → architect（技术方案，要求同技术链——story 交付设计每 story 必产 + 同 feature 多 story 共享非平凡设计时产 feature 基线 + flows 设计稿 + 待确认落工作空间）。
+  - 主会话当 PO（design 流程）→ product-reviewer → architect（技术方案，要求同技术链——story 契约每 story 必产 + 交付设计 `DESIGN.md` + 同 feature 多 story 共享非平凡设计时产 feature 基线 + flows 设计稿 + 待确认落工作空间）。
   - 测试设计（触达 UI/E2E/BDD 面时同技术链，qa-designer 产 TEST-DESIGN.md）→ developer → spec-compliance-reviewer → code-reviewer → 过门提交 → devops-engineer（确认后）。
   - qa-designer（验收模式对照设计 + Gate4；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试时同技术链接补测棒）。
 - 单点任务 → 直调对应单一角色：
@@ -145,7 +146,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
      ```
 
    - Gate6 结果处置：survived → 回 developer/auto-tester 补断言或改表驱动（只重跑受影响变异）；error → 修 runner/环境，修不了记 `SKIP(未验: 原因)`，不算 PASS；等价变异留证据后豁免。
-   - **敏感路径八类单元**：每道门 PASS 后向同一审查者发二次确认请求（附原产物/原 verdict/证据路径，要求重读 spec 与证据、逐条追溯后重复未改动结论），结论变化或新发现 → 原 PASS 作废返工重审，`TASKS.md` 记 `self-audit: confirmed|changed`；补测棒 Gate4 不绿 → auto-tester 对照设计意图自修重验，同 3 轮上限。
+   - **敏感路径八类单元**：每道门 PASS 后向同一审查者发二次确认请求（附原产物/原 verdict/证据路径，要求重读基准与证据、逐条追溯后重复未改动结论），结论变化或新发现 → 原 PASS 作废返工重审，`TASKS.md` 记 `self-audit: confirmed|changed`；补测棒 Gate4 不绿 → auto-tester 对照设计意图自修重验，同 3 轮上限。
    - **任一 Gate 因工具/前置不可用未执行**：记 `SKIP(替代补验: <手段>)`（如 CRG 不可用→人工审 diff）或 `SKIP(未验: <原因>)`，不得记 PASS；`SKIP(未验)` 不提交、单元保持 wip 并停下问用户，依赖它的后续单元 blocked；两种 SKIP 最终交付汇总单列。
 6. **部署确认**（不可逆操作）：按「你的职责·不可逆操作确认」执行；未确认则跳过部署并在交付汇总标注 pending。
 
@@ -156,20 +157,21 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 项目机制 rules（verification-gates / collaboration-contract）已读；缺失已如实标待确认
 - **需求基线门已过**——技术链单元已定位到 `docs/requirements/**/story-*.md` 且过 product-reviewer（或本次补审 PASS）；无基线已走产品链补产，或以 `SKIP(不触发: 纯工程/配置/设计工艺单点，无业务需求)` 显式记账并经用户确认；未用 todo / TASKS.md / interface-contract / 设计稿顶替需规
 - 走过的每棒门控 verdict 齐全（product-reviewer / architect / 测试设计门 / spec-compliance-reviewer / code-reviewer / 含 UI 视觉变更单元的 agile-dev:uiux-reviewer 视觉门 / qa），FAIL/block 都处理过；`SKIP` 项都写清了替代补验或未验、没有把 SKIP 当 PASS，`SKIP(未验)` 未推进后续单元并已停下问用户
-- spec 双层纪律已循——每 story 有 story 交付设计（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
-- 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `TEST-DESIGN.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story spec 的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
+- 契约与交付设计纪律已循——每 story 有 story 契约（`docs/spec/epic-<kebab>/feature-<kebab>/story-<标识>.md`，镜像 requirements、禁平铺、无实现叙事）；代码交付有 `DESIGN.md`（实现切片 / 分层落位 / 组件契约 / 文件落位 / 性能热点）；feature 基线按需（同 feature ≥2 story 共享非平凡呈现/交互/契约设计，固定名 `_baseline.md`）且引用链完整、共享内容无重抄、偏离有 story 决策与「基线待同步」标注
+- 测试设计已处置：触达 UI/E2E/BDD 验收面或含交互/状态流转/表单字段的 story 有 `TEST-DESIGN.md`（按 `autotest:test-design` 六节齐全、无静默遗漏），纯后端不触发的已记理由；**story 契约的每条结果锚点都在设计里映射到证据断言与断言层，无映射项已上抛**；设计上抛项已处置并记 `.claude/delivery/<id>/DECISIONS.md`；验收模式已对照设计核验而非重新枚举；feature 触达 UI/E2E 的验收定稿已聚合业务链路覆盖矩阵落 feature 基线（每 story 有行、`非用户可见` 记账、逐行机检结论已核、无测试路径入档）
 - 大批量任务（命中拆分判据）拆分纪律已循——单元计划落盘、`TASKS.md` 状态逐单元回写（状态/提交 sha/门控/证据路径/返工轮次）、按依赖波次推进（契约先行、同波写集已核不相交、构建 Gate 与提交串行、无 scope 外改动混入提交）、每波过门后已做波级一致性检查、逐单元过门、每单元最小提交齐、测试随批闭合，无一锅端大 diff；**并行单元完工自审节已逐单元核验（无缺节放行）、merge 冲突均按喂回流程处置或按护栏上抛、并行提交带 `Unit:` trailer**；多单元交付的接缝验证已做（跨单元消费链路真实跑通，UI 含刷新/冷启动整页重开），单单元记「不涉及」
 - 测试作用域已循——Gate3/Gate4/Gate6 证据写明受影响集与命中原因（或全量触发条件）；返工只重跑失败 + 受影响用例；无「小修跑全量构建 + 三栈全量测试」
 - 性能交接已记——带性能目标或热点路径的 story 在交付汇总列出「待专项验证」项并指向 spec 性能节；未把性能目标标成已验收
 - Gate6 已处置——触发时 `ac-examples.json` 与 runner 命令已产、变异证据带命令/哈希/killed/survived/error 计数；**有结果锚点时结果变异覆盖率与检出率已算并分报**（覆盖率 = 有变异的锚点 / 应变异锚点；检出率 = 被杀死变异 / 已执行变异，等价变异豁免留证据）；survived 已返工补断言、error 已修或记 `SKIP(未验)`；不触发已记 `SKIP(不触发: 理由)`
 - 部署已征得确认才放行；未确认则标 pending，未冒充已部署
-- 敏感路径改动（八类：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更 migration、CI/发布配置、依赖升级、删改既有公共 API）已停下等用户拍板，未默认放行；**二次确认自审已做**——同一审查者重读 spec 与证据后重复未改动结论，`TASKS.md` 记 `self-audit: confirmed|changed`；changed 已按新结论返工重审，未把未确认当 PASS
+- 敏感路径改动（八类：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更 migration、CI/发布配置、依赖升级、删改既有公共 API）已停下等用户拍板，未默认放行；**二次确认自审已做**——同一审查者重读基准与证据后重复未改动结论，`TASKS.md` 记 `self-audit: confirmed|changed`；changed 已按新结论返工重审，未把未确认当 PASS
 - 知识沉淀判断已做（`ainmm:ainmm-self-improving` 五类学习事件 + 重复操作识别，见步骤 8；未 init 已如实标注、不冒充已沉淀）
 - 知识库审查已做（本轮 `docs/` 改动或沉淀项已过 `agile-dev:docs-reviewer` 独立审查，block 项修复重审；无项显式记「无知识库审查项」）
 - 现场清理已做（调试/试验废弃物清点、列单征用户确认后才清理；git worktree/临时分支清点，已合并或废弃的确认无未提交改动后移除，有未提交改动的等用户决定；无废弃物也显式记「无清理项」，不静默跳过）
 - 文档结构已过门（技术链产出的需规/spec/知识文档：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号；有 `docs/` 时 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）` 零 ERROR）
-- 产物退役仪式已做（技术链收尾）：过程态出 docs / **台账对账**——已拍板折归属载体后补一句结论、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——按知识产出对账表逐项核（domain / flows / services / architecture / decisions / sop / troubleshooting / debt，每项「已落」或「无 + 原因」），锁在 spec/单体里的搬移归位、排期沉淀承诺不认。
+- 产物退役仪式已做（技术链收尾）：过程态出 docs / **台账对账**——已拍板折归属载体后补一句结论、未决出 backlog / flows 设计稿校准 / 契约与取舍理由蒸馏 / 知识库正向对账——按知识产出对账表逐项核（domain / flows / services / architecture / decisions / sop / troubleshooting / debt，每项「已落」或「无 + 原因」），锁在 story 契约/单体里的搬移归位、排期沉淀承诺不认。
   - **测试设计退役**——manual/n-a 归 story AC、真实残余缺口入 `docs/debt/`、覆盖率数据入 coverage.db，`TEST-DESIGN.md` 本身是过程产物不搬 docs、不另建测试用例文档库。
+  - **story 契约保鲜**——实现落地后只留范围边界 / 结果锚点 / D 表 / 技术债索引 / 验收锚点；实现叙事退交付设计、以代码/DDL/OpenAPI 为准，不把实现细节补回契约。
   - **feature 基线瘦身**——实现落地后字段级契约镜像换指针为代码/OpenAPI/迁移脚本、迁移保真清单回归绿即删，长期只留决策表 + 覆盖矩阵 + 文案表；无涉及也显式记行，不静默跳过。
 - 子代理返回的待确认点/遗留风险已逐条处置并记 `.claude/delivery/<id>/DECISIONS.md`（能自主定的已直接定并记理由/回退）；确实需要用户拍板且未解决的项已停下问用户、未宣称交付；确认的技术债已登记 `docs/debt/`（有台账时：详情文件，固定小节齐全），临时实现均有代码标记 + 详情文件、无账项未过门
 - 拿不准的点全在待确认点里，无臆造

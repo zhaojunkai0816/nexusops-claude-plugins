@@ -19,7 +19,7 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 - story 层（`/product-design:pm-story-split` 产）
   - 落点：`requirements/epic-<name>/feature-<name>/story-*.md`，用户故事 + AC + 业务规则
 
-> 判据：本 skill 产 epic 级（一个业务大块的规划），不是 feature 级、不是 story 级。单份大 PRD 是老式写法，不用于三层体系；功能级详细设计归 story + spec，不塞回 epic。
+> 判据：本 skill 产 epic 级（一个业务大块的规划），不是 feature 级、不是 story 级。单份大 PRD 是老式写法，不用于三层体系；功能级详细设计归 story 契约 + 交付设计，不塞回 epic。
 
 ## 工作方式
 
@@ -55,7 +55,7 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 - feature 名 english-kebab、`feature-` 前缀、不带序号（实现顺序写进 `_index.md`，不进文件夹名）
 - feature 粒度：一个 feature 下通常 2-8 个 story
 - 边界按业务对象划：feature = 一个业务对象（或其一组高内聚操作）+ 一致的隔离维度 + 一个用户目标
-  - 共用接口 / 共用表 / 同一个页面是技术事实，不是合并 feature 的理由，归 spec
+  - 共用接口 / 共用表 / 同一个页面是技术事实，不是合并 feature 的理由，归交付设计或共享基线
 - 体量均衡：feature 内 story 体量应大致同量级
   - 单 story 显著大于其余 story 之和 → 回看 feature 划分或回 `/product-design:pm-story-split` 拆分
 

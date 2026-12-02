@@ -58,7 +58,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 > bootstrap 经用户同意后由主会话自动执行，不需要用户手动跑 `/impeccable`；`init` 的产品访谈与 `document` 的写盘由主会话执行（agile-dev:uiux-designer 无 Bash/Write，不越权）。
 
 - **令牌真相落点**：令牌值写项目根 `design-tokens.json`（标准见 `ui:design-system`）；`DESIGN.md` 只留视觉母题 / 方向 / `preset:` 锚与叙述，**不复制令牌值**。impeccable `document` / 预设卡产生的 token frontmatter 由主会话一次性转写进 JSON，此后以 JSON 为准。
-- **交互状态真相落点**：契约与 feature spec 同目录——`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`，入库、随迭代走；spec 尚未定稿时先落 `.claude/specs/<slug>/ui-states.json` 草稿，定稿时移入 `docs/spec`，不留第二份。标准与 13 项 coverage 见 `ui:ui-states`。
+- **交互状态真相落点**：契约与 feature 基线同目录——`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`，入库、随迭代走；feature 基线尚未定稿时先落 `.claude/specs/<slug>/ui-states.json` 草稿，定稿时移入 `docs/spec`，不留第二份。标准与 13 项 coverage 见 `ui:ui-states`。
 
 ## 3. 定范围与落盘
 
@@ -101,7 +101,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - `agile-dev:uiux-designer` 产出含视觉母题 + 交互面清单 + 浮层/确认规格（不只是页面静态态）
 - 可执行约束清单已给：每条硬约束有执行方式（lintable / testable / review-only），lintable 已给规则意图；不存在「只有文档没有门」的硬约束
 - 令牌已落到根 `design-tokens.json`（或如实标注项目未接入并给 `/ainmm:update` 下一步），DESIGN.md 无令牌值副本
-- UI 状态契约已落：13 项 coverage 逐项 covered 或 n-a + 理由，`加载 `ui:ui-states`，按其校验命令执行 validate --states <路径>` 通过；有 feature spec 时位于 `docs/spec/.../feature-<x>/ui-states.json`，草稿才在 `.claude/specs`
+- UI 状态契约已落：13 项 coverage 逐项 covered 或 n-a + 理由，`加载 `ui:ui-states`，按其校验命令执行 validate --states <路径>` 通过；有 feature 基线时位于 `docs/spec/.../feature-<x>/ui-states.json`，草稿才在 `.claude/specs`
 - 用了 impeccable 时，其结论已标为输入/补充，未替代设计规格
 - 有设计稿/截图时，`agile-dev:uiux-reviewer` 已实际识图，问题已处置或列待确认；视觉评审已按 `ui:ui-design` 过 P0 七条，P0 零命中或问题已处置并附证据路径
 - 没有写代码、没有臆造业务规则

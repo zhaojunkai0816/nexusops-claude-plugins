@@ -85,9 +85,9 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - **粒度与分工自查**：
   - AC 一条一个可判定结果、一条一个 Given 分支（同一结果的自然多 UI 效果不拆）；**每条 R 一个可独立失败的谓词**（多约束混写已拆；同一谓词的多组边界值不算多条）。
   - 业务规则与 AC 互补不复述、同一约束单处定义、每条 R 有 AC 承接或注明不可验收。
-  - **涉及输入/数据写入/状态流转的 story 有字段约束表**（一行一个约束维度，值 + 业务理由 + 越界 AC），约束取值单源在 story、`spec/` 只引用 R 编号；含输入的 story 至少一条边界 AC；story 不写状态字段，待确认只在 epic `_index.md` 单源。
+  - **涉及输入/数据写入/状态流转的 story 有字段约束表**（一行一个约束维度，值 + 业务理由 + 越界 AC），约束取值单源在 story、story 契约 / 交付设计只引用 R 编号；含输入的 story 至少一条边界 AC；story 不写状态字段，待确认只在 epic `_index.md` 单源。
   - **story 粒度**：逐 feature 列拆分轴与独立交付块，一条 story 一个用户目标、一个可独立交付交互域（整页/整模块迁移按交互域拆），单 story AC 数 ≥ 兄弟中位数 2 倍或 >20 须给不拆理由，业务对象/隔离维度不同 → 新建 feature 不硬挂（判据见 `product-design:pm-story-split` 与 cases-e2e 判例六）。
-  - **AC/R 拆分影响面**：拆分或重编号时列出 spec / 测试 / 映射表等引用方并同批更新。
+  - **AC/R 拆分影响面**：拆分或重编号时列出 story 契约 / 交付设计 / 测试 / 映射表等引用方并同批更新。
 - 三层归属（归哪个 epic/feature；归属不清标注待确认，不臆造）+ 优先级建议（价值/紧迫度/依赖）
 - **单 story 小需求同样落三层**（epic `_index.md` 可最简）——禁默认回退单文件形态；单文件出口只有无文档库 fallback（见步骤 5）
 
@@ -115,7 +115,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 回写本次交付的 `.claude/delivery/<id>/INTENT.md`：补 `refs.story` / `refs.spec`（定稿需规路径）；交付目录只引用，不复制需规正文
 - 产品评审 verdict/阻断项回主会话；进入交付时 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`；不单独落审查报告文件
 
-> 呈现详设（spec design）不在本命令 产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 agile-dev:uiux-designer、留 `.claude/specs/`。本命令 只到产品侧需规定稿。
+> 呈现详设（story 契约 / 交付设计）不在本命令产——跨 story 稳定的呈现规格归技术链 architect 的 feature 共享基线（令牌级进项目 `design-tokens.json`，母题/方向进 `DESIGN.md`），单次实现细节归交付设计 `.claude/delivery/<id>/DESIGN.md`，设计探索稿 / 单次 UI 设计稿归 `/agile-dev:ui` 的 agile-dev:uiux-designer、留 `.claude/specs/`。本命令只到产品侧需规定稿。
 
 ### 6. 知识沉淀判断（收尾固定步骤，未做不算交付）
 

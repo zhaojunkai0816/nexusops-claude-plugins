@@ -21,9 +21,9 @@ user-invocable: false
 
 单个 PM 动作实操直接调对应 pm-* skill；本 skill 管方法论、边界判据与独立质检。
 
-## 二、产品视角 spec 产出（核心）
+## 二、产品视角需求规格产出（核心）
 
-spec 是产品设计规格，从产品 / 用户视角写，禁掺代码实现。必含结构：
+需求规格（story）是产品设计文档，从产品 / 用户视角写，禁掺代码实现。必含结构：
 
 ### 必含结构
 
@@ -61,12 +61,17 @@ spec 是产品设计规格，从产品 / 用户视角写，禁掺代码实现。
 - `spec/`：详细设计两层，目录镜像 requirements、禁平铺，约束取值单源在 story
 - `architecture/`：系统架构与 HLD（跨多个 epic / feature）
 
-## 五、story vs spec 边界
+## 五、story vs 契约 vs 交付设计边界
 
-- story 讲"做什么"（用户故事、AC、业务规则与字段约束取值），spec 分两层讲"怎么做 + 怎么呈现"
-- story 交付设计每 story 必产，feature 基线 ≥2 story 共享非平凡设计时建，实现细节进 spec、不塞回 story
-- 技术决策带 D 编号：story 级 `<STORY-ID>-D<n>`、域级 `<DOMAIN>-D<n>`
-- D 编号、上收与引用细则唯一主人：requirements-lifecycle「spec/ 目录、命名与内容」节
+- story 讲「做什么」：用户故事、AC、业务规则与字段约束取值。
+- story 契约讲长期约束：范围边界、结果锚点、D 决策、技术债索引。
+- 交付设计 `DESIGN.md` 讲本次实现：核心链路、分层落位、组件契约、文件落位。
+- story 契约每 story 必产，进 `docs/spec/`。
+- 交付设计随交付落 `.claude/delivery/<id>/DESIGN.md`，实现后以代码/DDL/OpenAPI 为准。
+- feature 基线 ≥2 story 共享非平凡设计时建。
+- 技术决策带 D 编号：story 级 `<STORY-ID>-D<n>`、域级 `<DOMAIN>-D<n>`。
+- D 定义在 story 契约或基线，不进交付设计。
+- D 编号与上收细则见 requirements-lifecycle「spec/ 目录、命名与内容」节。
 
 ## 六、产出工作流（pm- 系列 skill）
 
@@ -85,5 +90,5 @@ spec 是产品设计规格，从产品 / 用户视角写，禁掺代码实现。
 
 本 skill 给方法论，具体规范查同插件 reference，不凭记忆、以 reference 原文为准：
 
-- 文档体系分流：[requirements-lifecycle.md](references/requirements-lifecycle.md) 管「放哪 / 命名 / 流转 / 视角」
+- [requirements-lifecycle.md](references/requirements-lifecycle.md)：放哪 / 命名 / 流转 / 视角。
 - 产品视角判例：[cases-e2e.md](references/cases-e2e.md) 管正反判例（产品视角 vs 技术设计边界、spec 常见错误）

@@ -187,15 +187,16 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 - **标识符对账**（真相源是 `product-design:product-design-method` 的 requirements-lifecycle 第十二节，不在此复制规则）：story 文头缺 `id:` 或非 `<域>-<NNN>` 形态；正文出现裸序号（`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号）；ADR 文头缺同串 ID（`id: ADR-YYYYMMDD-<slug>` 或 `**ID**：…`）→ **列清单提议渐进迁移**，不自动改（语义层；存量迁移不强制一次改完，迁移前保持原样）。
   - 代码注释 / 测试用例 / OpenAPI 侧的 ID 引用不归 update（编码与审查门负责），update 只在文档侧定义缺失时列清单。
-- **字段约束表对账**（真相源 requirements-lifecycle §二 / §十，不在此复制规则）：`planned` / `in_progress` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或 `spec/` 字段卡片重抄了必填 / 长度 / 唯一 / 默认值 → **列清单提议补表或改为引用 `R<n>`**（语义层，用户确认）。补表取值必须产品侧确认，**不从代码反向抄**；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。`implemented` 的 epic 默认不动。
-- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `product-design:product-design-method` 的 `requirements-lifecycle`，不在此复制规则；先跑 `nexusops-knowledge docs check --rule docs-spec-metadata --rule docs-spec-decision-id` 做确定性初筛）：`待实现` / `实现中` epic 的 story 交付设计与 feature 基线，以下即漂移：
-  - 一次拍板一条 D（逐条实现规则也编号即泛滥）、非平凡技术决策缺 `D` 编号、同一决策在 story spec 与基线双源定义、引用编号在 docs 侧无定义处、域内 D 编号撞号（各 feature 从 1 重编，同域出现多个 `<DOMAIN>-D1`）、或两层间搬移后被改了号 → **列清单提议补编号 / 改成引用 / 全量重映射**（语义层，用户确认）。
-  - **spec 文头对账**：`layer` 缺失或与文件形态不一致、`sources` 不含对应 story（story 层）/ 不足 2 个共享 story（feature 层）、`domain` 缺失导致域级 D 无法对账、决策未用固定四列表行（脚本无法提取）→ 提示补。
+- **字段约束表对账**（真相源 requirements-lifecycle §二 / §十，不在此复制规则）：`planned` / `in_progress` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或交付设计 / 基线字段卡片重抄了必填 / 长度 / 唯一 / 默认值 → **列清单提议补表或改为引用 `R<n>`**（语义层，用户确认）。补表取值必须产品侧确认，**不从代码反向抄**；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。`implemented` 的 epic 默认不动。
+- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `product-design:product-design-method` 的 `requirements-lifecycle`，不在此复制规则；先跑 `nexusops-knowledge docs check --rule docs-spec-metadata --rule docs-spec-decision-id` 做确定性初筛）：`待实现` / `实现中` epic 的 story 契约与 feature 基线，以下即漂移：
+  - 一次拍板一条 D（逐条实现规则也编号即泛滥）、非平凡技术决策缺 `D` 编号、同一决策在 story 契约与基线双源定义、引用编号在 docs 侧无定义处、域内 D 编号撞号（各 feature 从 1 重编，同域出现多个 `<DOMAIN>-D1`）、或两层间搬移后被改了号 → **列清单提议补编号 / 改成引用 / 全量重映射**（语义层，用户确认）。
+  - **story 契约含实现叙事**（核心链路叙述 / Props / 文件落位 / 时序图 / API 细节）→ 列清单提议移当前交付 `DESIGN.md`，契约只留范围边界 / 结果锚点 / D 表 / 债索引（语义层，用户确认）。
+  - **story 契约文头对账**：`layer` 缺失或与文件形态不一致、`sources` 不含对应 story（story 层）/ 不足 2 个共享 story（feature 层）、`domain` 缺失导致域级 D 无法对账、决策未用固定四列表行（脚本无法提取）→ 提示补。
   - 代码 / 测试侧引用章节号（`§n.n`）或裸短号（`D-005`，未带 story/域前缀）或指向 `.claude/` 本地过程文件 → 只列清单提示（处置归编码与审查门，update 不改代码）。`implemented` 的 epic 默认不动。
 - **spec 目录镜像对账**（真相源 requirements-lifecycle §一 / §五 / §十；跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`）：`docs/spec/` 根下平铺、只按 feature 一层分组、目录名非 `epic-<kebab>/feature-<kebab>/`、文件名非 `story-*.md` / `_baseline.md`、story 缺同名需规或 `sources` 缺镜像路径、基线缺镜像 feature 目录 → **列清单提议迁移**。
   - 纯路径迁移不受「已实现 epic 默认不动」限制，文内相对链接（需规、基线、story 互链）同批修正。
 - **合并 spec 拆分**：一个平铺 spec 覆盖多个 feature（标题/正文出现多个 `feature-*`）→ 按 feature 拆成各自 `_baseline.md`，共享内容只留一处引用。
-- **单 story 基线**：feature 只有 1 个 story 时，feature 级呈现设计并入该 story spec，不建 `_baseline.md`（基线只在 ≥2 story 共享非平凡设计时建）。
+- **单 story 基线**：feature 只有 1 个 story 时，feature 级稳定呈现并入该 story 契约（实现细节进交付设计），不建 `_baseline.md`（基线只在 ≥2 story 共享非平凡设计时建）。
 - **墓碑句清理**（真相源 = 项目 AGENTS.md「上下文保鲜」段；跑 `nexusops-knowledge docs check --rule docs-tombstone --rule docs-deprecated-word` 做确定性初筛）：living 文档（AGENTS.md / docs/ / README / rules）描述本仓自身演进史而非现状——「已退役 / 已删除 / 已迁移 /（原 X）」式注记 → **直接删句或改写为现状**。
   - 判据：删掉该句后文档仍完整描述现状 → 它是墓碑，没有任何受众——记得旧状态的人有 git，不记得的人被墓碑困惑；合法历史只进 git / `docs/decisions/` ADR / docs 文末状态段。
   - 豁免：ADR 记录裁定取代关系、状态节历史记录、README 来源节归属、外部世界弃用知识（Jackson/Python/Vue 等弃用事实是专家内容，保留）。「已废弃 / 已迁移 / deprecated」宽词命中 → 逐条自查再删留，不全删。
@@ -387,8 +388,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - **对象轴新鲜度已跑**（`nexusops-knowledge freshness`）：possibly_stale / unknown 分组已列出、命中项提示人工复核未自动改写。
   - **做了语义评审时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec `sources` 与镜像路径对应、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单。
-  - **字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）。
-  - **spec 决策 ID 对账已列清单**（缺 D 编号 / story spec 与基线双源定义 / 域内撞号 / 章节号或裸短号引用 / 引用悬空 / 搬移改号；spec 文头 layer/sources/domain 与决策表格式）。
+  - **字段约束表对账已列清单**（涉输入 story 缺表 / 交付设计或基线重抄取值，取值未从代码抄）。
+  - **spec 决策 ID 对账已列清单**（缺 D 编号 / story 契约与基线双源定义 / 域内撞号 / 章节号或裸短号引用 / 引用悬空 / 搬移改号；story 契约文头 layer/sources/domain 与决策表格式）。
   - 文件名日期标签已处理；`.claude/todo/` 命名、`specs/pending.md` 旧形态、根 `TODO.md` AGENTS.md 行已对账；`decisions/` 边界误放已列清单。
 - [ ] agents：AGENTS.md 过时段已修正、与当前代码一致；禁止事项只留项目特有红线 + rules 指针，跨载体重复杂条目已列为去重项。
 - [ ] claude：项目指令单真相源 = AGENTS.md（CLAUDE.md 已删 / 已收敛为 @AGENTS.md 导入 + 专属段 / 本就不存在，三者任一）。

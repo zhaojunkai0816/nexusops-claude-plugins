@@ -30,7 +30,7 @@
 | `INTENT.md` | 有卡时 | 主会话 | 主会话 | 目标、范围、非目标、约束、敏感路径、决策权；文头 title/status/epic/feature/risk/task/refs | 需求正文；工作计划 |
 | `PLAN.md` | 代码交付时 | 主会话（基于架构的单元/方案） | 主会话 | 单元拆分（每单元带需求出处与类型）、优先级、依赖顺序、文件范围、验收标准、风险 | API 字段/表结构/链路细节；长期语义 |
 | `TASKS.md` | 大批量/多单元 | 主会话 | 主会话 | 单元执行状态、提交 sha、门控 verdict、证据路径、返工轮次、隔离与会话（列与状态语义见 [batch-splitting.md](batch-splitting.md)） | 单元拆分/文件范围/验收标准（→ PLAN）；进度另造清单 |
-| `DESIGN.md` | 按需 | 架构 / 设计角色 | 主会话 | 过程设计：API 契约、表结构、迁移、核心链路、失败分支；长期设计链接到 `docs/` | 单元拆分/顺序/文件范围/验收标准（→ PLAN）；长期语义/决策（→ docs/ADR） |
+| `DESIGN.md` | 代码交付时 | 架构 / 设计角色 | 主会话 | 交付设计：核心链路叙述、复杂链路图/状态表、分层落位、组件/接口契约、Props、文件落位、API 契约、表结构、迁移、性能热点；实现后以代码/DDL/OpenAPI 为准 | 单元拆分/顺序/文件范围/验收标准（→ PLAN）；长期语义/决策（→ `docs/spec` story 契约 / 基线 / ADR） |
 | `DECISIONS.md` | 按需 | 主会话收账（审查 verdict/发现 / 用户拍板） | 主会话 | 自主决定、用户拍板、被拒方案、待确认、遗留风险、需整改的审查发现、已蒸馏链接 | DESIGN 的设计细节；审查报告全文 |
 | `SUMMARY.md` | 代码交付时 | 主会话汇总（证据来自 `attachments/` + DECISIONS） | 主会话 | 结果、提交、各门 verdict、测试计数、覆盖与变异覆盖率/检出率、偏离与未做；每条结论/数字带证据指针 | 设计正文；决策正文；审查报告全文；测试日志全文 |
 | `TODO.md` | 按需 | 主会话 | 主会话 | 后续迭代、维护监控、技术债、待复核 SKIP、触发条件 | 长期 backlog 正文；重复 DECISIONS 的待确认项 |
@@ -104,14 +104,15 @@ refs:
 - 并行隔离：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件。
   - `TASKS.md` 只记 `隔离` 与 `会话` 标识，合并后的主分支 sha 回写「提交 sha」列（纪律见 [batch-splitting.md](batch-splitting.md)）。
 - DESIGN vs DECISIONS：DESIGN 管设计成什么样，DECISIONS 管裁定依据、被否方案、审查要求改什么。
+- story 契约 vs DESIGN：story 契约管长期事实（范围 / 结果锚点 / D 决策 / 债索引），DESIGN 管本次实现（链路 / 落位 / 契约 / 文件）；实现细节不回写契约，长期事实不塞 DESIGN。
 - 决策台账单一：同一任务只写一个台账，有卡 `.claude/delivery/<id>/DECISIONS.md`，无卡 `.claude/specs/DECISIONS.md`。
 - SUMMARY 只写结果：引用 DECISIONS 与本地证据的结论，不重抄正文，也不写附件路径。
 - TODO 只写动作：待确认/取舍留在 DECISIONS，TODO 只放还没做什么。
 
 ## 五、设计落点
 
-- 过程设计（API 契约、表结构、迁移、核心链路）落 `DESIGN.md`，实现后以代码 / DDL / OpenAPI 为准。
-- 长期设计（架构蓝图、领域模型、UI 规格、契约语义）落 `docs/` 对应载体。`DESIGN.md` 只写过程设计并链接 docs，不复制。
+- 交付设计（核心链路、失败分支、分层落位、组件/接口契约、Props、文件落位、API 契约、表结构、迁移、性能热点）落 `DESIGN.md`，实现后以代码 / DDL / OpenAPI 为准。
+- 长期契约（story 契约的范围边界 / 结果锚点 / D 决策 / 债索引；feature 基线的共享呈现；架构蓝图、领域模型、UI 规格、契约语义）落 `docs/` 对应载体。`DESIGN.md` 只写过程设计并链接 docs，不复制；D 决策定义在 story 契约或基线，DESIGN 只引用。
 - `DESIGN.md` 默认单文件。特别大时在文件内分节，或另建 `design/` 子目录。
 - 设计由架构 / 设计角色产出，主会话落盘。角色 agent 不直接写 `.claude/delivery/`。
 

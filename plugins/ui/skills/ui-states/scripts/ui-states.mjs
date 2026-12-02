@@ -160,7 +160,7 @@ function validateHeader(doc, baseDir, errors) {
     }
   }
   if (!isNonEmptyString(doc.source)) {
-    errors.push('source: 必填（feature spec 或代表性需求 story 路径）')
+    errors.push('source: 必填（feature 基线或代表性需求 story 路径）')
   } else if (isAbsolute(doc.source)) {
     errors.push('source: 必须用相对路径，禁止绝对路径')
   } else {

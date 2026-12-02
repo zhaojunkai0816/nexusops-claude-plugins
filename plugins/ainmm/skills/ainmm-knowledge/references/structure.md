@@ -31,8 +31,9 @@ nexusops-knowledge docs new <type> --slug <kebab>
   - `docs/` —— 项目文档库（详见 docs/README.md）。
     - **敏捷需求流形态**（跑敏捷需求流技术链的项目）：
       - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规
-      - `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— story 交付设计
+      - `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— story 契约（范围边界 / 结果锚点 / D 决策 / 债索引）
       - `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md` —— feature 共享基线（按需）
+      - `.claude/delivery/<id>/DESIGN.md` —— 交付设计（过程产物，实现后以代码/DDL/OpenAPI 为准）
       - `docs/flows/<链路名>.md` —— 域级关键链路
       - `docs/backlog/` —— 需求池（未确认要做）
       - 工程产物落 `.claude/specs/<specId>/`；项目级任务清单 → 根 `TODO.md`

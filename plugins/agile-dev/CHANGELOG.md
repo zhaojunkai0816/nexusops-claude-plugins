@@ -2,6 +2,12 @@
 
 `agile-dev` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 4.3.0 - 2026-12-02
+
+### 变更
+
+- 拆分 story 契约与交付设计，实现叙事移 DESIGN.md
+
 ## 4.2.0 - 2026-12-02
 
 ### 新增

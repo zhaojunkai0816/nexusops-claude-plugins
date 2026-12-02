@@ -6,8 +6,8 @@ user-invocable: false
 
 # ui-states —— UI 状态契约
 
-> 契约是 feature 交付设计的机器可读伴生文件，一个 feature 一份 `ui-states.json`。
-> 定稿与 feature spec 同目录：`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。
+> 契约是 feature 契约的机器可读伴生文件，一个 feature 一份 `ui-states.json`。
+> 定稿与 feature 基线同目录：`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。
 > spec 未定稿时先落 `.claude/specs/<specId>/ui-states.json` 草稿，定稿移入 `docs/spec`，不留第二份。
 > 契约是状态清单的唯一结构化载体，spec 状态表与 TEST-DESIGN 状态矩阵只引用 screen/state ID，不复制。
 
