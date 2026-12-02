@@ -341,12 +341,6 @@
       "version": "2.0.1"
     },
     {
-      "name": "markdown",
-      "source": "./plugins/markdown",
-      "description": "Markdown 语法层格式化器与质量门：默认 8 条确定性 safe-fix（行尾空格/EOF 换行/连续空行/标题空格与空行/引用空格/fence 风格与间距，代码块全程保护）+ 写作质量 lint（标题层级/段落长度）；--check 当门禁、--fix 一键修复、--exclude 隔离第三方快照，与 skills 插件内容层机检分工语法层。零依赖 Node CLI。",
-      "version": "0.1.0"
-    },
-    {
       "name": "project",
       "source": "./plugins/project",
       "description": "项目初始化标准与版本管理：/project:new 一步落工程骨架 + 加载 ainmm:ainmm-init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/CHANGELOG/发版门禁。只定 What，编码 How 归各栈插件",

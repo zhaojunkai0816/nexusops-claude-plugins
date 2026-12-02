@@ -113,13 +113,13 @@ description: "Skill 内容与格式双轨审查手术：E/A/R 三分类与八项
 
 ## 三、格式收敛（机检闭环）
 
-机检四命令，基线与复验各跑一遍。三机检在本插件 `scripts/` 下（本仓开发用 `plugins/plugin-dev/scripts/` 全路径，消费项目按插件安装目录解析）；md 语法层引擎属 `markdown:md-format` 插件（已装则纳入，未装此步跳过）：
+机检四命令，基线与复验各跑一遍。三机检在本插件 `scripts/` 下（本仓开发用 `plugins/plugin-dev/scripts/` 全路径，消费项目按插件安装目录解析）；md 语法层用团队 CLI `nexusops-plugins md --check`（CLI ≥ 0.2.0；不可用则跳过此步）：
 
 ```bash
 python3 <plugin-dir>/scripts/prose-style-check.py plugins/<name>
 python3 <plugin-dir>/scripts/skill-dup-check.py plugins/<name>
 python3 <plugin-dir>/scripts/skill-vocab-check.py plugins/<name>
-node <markdown-plugin-dir>/scripts/md-format.mjs --check plugins/<name>
+nexusops-plugins md --check plugins/<name>
 ```
 
 判定与豁免：
@@ -177,7 +177,7 @@ node <markdown-plugin-dir>/scripts/md-format.mjs --check plugins/<name>
 | 侧 | 标准 |
 | --- | --- |
 | 内容 | skill-judge 复评：硬门过、加权等级 ≥ B、E 占比 > 70%、对照基线有提升 |
-| 格式 | prose-style 零 ERROR（表格单格 WARN 允许）、dup 零 WARN、vocab 零 WARN、md-format 零待修、宿主 lint 本插件零提醒 |
+| 格式 | prose-style 零 ERROR（表格单格 WARN 允许）、dup 零 WARN、vocab 零 WARN、`nexusops-plugins md --check` 零待修、宿主 lint 本插件零提醒 |
 | 语义 | 逐段对照：阈值、裁定、命令、落点、引用未漂移 |
 
 两条轨各自有闭环数字：内容侧复评达标，格式侧门禁全绿。机检通过不等于合格，内容侧按「模型已经会的全删」手术。

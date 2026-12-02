@@ -34,5 +34,5 @@ esac
 
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 cd "$root" 2>/dev/null || exit 0
-exec "$dir/ainmm-hook.sh" ../../scripts/knowledge-docs.py index >/dev/null 2>&1 || true
+"$dir/ainmm-hook.sh" ../../scripts/knowledge-docs.py index >/dev/null 2>&1 || true
 exit 0

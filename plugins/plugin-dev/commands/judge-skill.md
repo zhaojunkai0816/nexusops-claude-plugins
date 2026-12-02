@@ -23,7 +23,7 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 ```
 
 - 记录每项 ERROR / WARN 数为基线。
-- `markdown:md-format` 引擎已装则对其 `--check` 一并记数字，未装跳过此步。
+- md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0）；CLI 不可用则跳过此步并在报告标注。
 - 确定对象包含哪些 SKILL.md（单 skill 或插件全量），作为阶段二的评审清单。
 
 ## 阶段二 · 内容轨（skill-judge 单评）
@@ -41,7 +41,7 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 | 侧 | 过线标准 |
 | --- | --- |
 | 内容 | 硬门过、加权等级 ≥ B、E 占比 > 70% |
-| 格式 | 三机检零 ERROR（表格单格 WARN 允许）、md-format 零待修 |
+| 格式 | 三机检零 ERROR（表格单格 WARN 允许）、`nexusops-plugins md --check` 零待修 |
 
 报告随后给：
 

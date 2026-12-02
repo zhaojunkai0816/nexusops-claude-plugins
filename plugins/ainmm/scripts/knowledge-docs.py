@@ -2367,7 +2367,8 @@ def cmd_index(args: argparse.Namespace) -> int:
     if drifted:
         try:
             for _rel, path, rewritten in drifted:
-                path.write_text(rewritten, encoding="utf-8", newline="\n")
+                with path.open("w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(rewritten)
         except OSError as exc:
             print(f"docs index：写回索引失败：{exc}", file=sys.stderr)
             return 1

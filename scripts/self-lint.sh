@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# self-lint.sh —— 本仓格式与通用 lint 硬门（eslint → prettier --check → ruff check + ruff format --check → md-format --check）。
+# self-lint.sh —— 本仓格式与通用 lint 硬门（eslint → prettier --check → ruff check + ruff format --check → nexusops-plugins md --check）。
 #
 # 本仓吃自己的狗粮：.mjs 走 eslint（recommended + jsdoc 注释门）+ prettier，
 # .py 走 ruff（E/F + pydocstyle D，口径与 python:python-quality-gates 的消费项目基线一致），
-# .md 走 markdown 插件的 md-format --check（语法层：空白/标题/列表/引用/fence，内容层归 skills 三脚本与 repo-lint）。
+# .md 走 nexusops-plugins md --check（语法层：空白/标题/列表/引用/fence，内容层归 skills 三脚本与 repo-lint）。
 # 四步任一失败 exit 1；工具缺失同样 exit 1 并给装机指引（硬门，不降级放行）。
 # 装机：仓库根 npm install（eslint/prettier devDeps）+ uv（uvx 拉 ruff，版本 pin 见下）+ Node ≥ 24，见 PREREQUISITES.md。
 set -uo pipefail
@@ -44,10 +44,16 @@ else
 fi
 (cd "$root" && "${ruff_cmd[@]}" check . && "${ruff_cmd[@]}" format --check .) || exit 1
 
-# 4) md-format：md 语法层门禁（markdown 插件引擎，--check 只查不改；第三方快照与收录插件自动隔离）
+# 4) md：md 语法层门禁（nexusops-plugins md，--check 只查不改；第三方快照与收录插件自动隔离）
 # gitignore 的根文件（MEMORY.md）在 worktree 里不存在——只检查在场的路径
+rules_bin="${NEXUSOPS_RULES_BIN:-}"
+[ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-plugins 2>/dev/null || true)"
+[ -n "$rules_bin" ] ||
+  die "nexusops-plugins 不可用——先装团队 CLI（≥ 0.2.0，含 md 命令），见 PREREQUISITES.md"
+"$rules_bin" md --help >/dev/null 2>&1 ||
+  die "nexusops-plugins 版本过旧——需 ≥ 0.2.0（含 md 命令），见 PREREQUISITES.md"
 md_targets="plugins docs README.md"
 [ -f AGENTS.md ] && md_targets="$md_targets AGENTS.md"
 [ -f MEMORY.md ] && md_targets="$md_targets MEMORY.md"
 # shellcheck disable=SC2086
-(cd "$root" && node plugins/markdown/scripts/md-format.mjs --check $md_targets --exclude docs/references) || exit 1
+(cd "$root" && "$rules_bin" md --check $md_targets --exclude docs/references) || exit 1

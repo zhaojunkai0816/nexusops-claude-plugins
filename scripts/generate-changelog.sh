@@ -85,7 +85,7 @@ gen_one() {
         }
         if (t == "feat") c = 1; else if (t == "fix") c = 2; else if (t == "docs") c = 3; else c = 4
         gsub(/[(（][0-9]+(\.[0-9]+){1,2}[)）]$/, "", text)
-        gsub(/[ \t]+$/, "", text)  # 历史提交消息带尾随空格会漏进条目，过不了 md-format（0.8.4 两例）
+        gsub(/[ \t]+$/, "", text)  # 历史提交消息带尾随空格会漏进条目，过不了 md 门禁（0.8.4 两例）
         pn++; pcat[pn] = c; ptext[pn] = text
       }
       if (sha in bump) {
