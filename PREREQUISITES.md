@@ -57,7 +57,7 @@ skill 运行前先执行「检查」列；缺失就按「安装」列引导，�
 | **chrome-devtools** | `command -v chrome-devtools` | `npm install -g chrome-devtools-mcp` | 无（需本机 Chrome） |
 | **code-review-graph** | `command -v code-review-graph \|\| uvx code-review-graph --version` | `uv tool install code-review-graph`（建议 `UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin`；无 uv 用 `pip install --user code-review-graph`） | 项目 `.claude/code-review-graph.yaml` |
 | **playwright-cli** | `command -v playwright-cli` | `npm install -g @playwright/cli@latest`（Node ≥ 18） | 无；首次 `npx playwright install chromium` |
-| **nexusops-plugins**（公共 CLI：lint / md / commit / push / version / explain / list / capabilities / env / config；人工 / CI 规则执行与 ainmm·guardian 的 config/env 依赖） | `command -v nexusops-plugins`（旧名 `nexusops-rules`） | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`md` 命令需 ≥ 0.2.0 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）。能力探测用 `nexusops-plugins capabilities -f json`。 |
+| **nexusops-plugins**（公共 CLI：lint / md / commit / push / version / explain / list / capabilities / env / config；人工 / CI 规则执行与 ainmm·guardian 的 config/env 依赖） | `command -v nexusops-plugins` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_RULES_BIN` 可指定可执行文件绝对路径；`md` 命令需 ≥ 0.2.0 | 技术栈规则由项目 `project.yaml` 的 `nexusops.preset` 声明，CLI 自动加载（预设仓 `nexusops-claude-plugins-preset`）。能力探测用 `nexusops-plugins capabilities -f json`。 |
 | **nexusops-host**（宿主适配：Claude Code / ZCode hook 的 lint / commit / doctor / session-id / signal） | `command -v nexusops-host` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_HOST_BIN` 可指定可执行文件绝对路径 | 插件 hook 经它执行；`hooks/profile.json` 提供 label / failureEnv / companion，栈规则仍由 `project.yaml` 的 `nexusops.preset` 提供。`project.local.yaml` 配 `<栈>_LINT_FAILURE_MODE` / `SECURITY_GIT_GATE_FAILURE_MODE` / `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 默认 / strict）。 |
 | **nexusops-insight**（只读观测与诊断：质量度量 `metrics` / 日志 `logs` / 体检 `doctor` / 载体卫生 `harness` / eval 汇总 `eval` / memory 检查 `memory-check`） | `command -v nexusops-insight` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`harness` / `eval` / `memory-check` 需 ≥ 0.2.0 | `nexusops-insight metrics doctor` 检查三库；`metrics install` 从团队镜像补齐；`metrics gate` 判定质量硬门；`doctor env` 做环境体检；`harness` 做载体卫生扫描。 |
 | **nexusops-knowledge**（知识库引擎：`docs index/check/drift` / `audit` / `scan` / `freshness`） | `command -v nexusops-knowledge` | 团队分发构建产物（vendored / 私有制品库；Node ≥ 24）；`NEXUSOPS_KNOWLEDGE_BIN` 可指定可执行文件绝对路径 | ainmm 知识库三入口、update 漂移对账与 docs 索引 hook 消费；`docs check` 的 `docs-*` 规则与 `nexusops.exemptions` 共读；`docs index --check` 拦索引漂移。 |
@@ -95,7 +95,7 @@ tar -xzf nexusops-plugins-preset-<版本>.tgz -C "$HOME/.nexusops/preset" --stri
 | Java 后端 | JDK 25 + Maven 3.9+ | java、jacoco、agile-dev java-developer、/project:new |
 | Python 后端 | Python 3.13 + uv（uv 管 ruff / mypy / pytest） | python、autotest、/project:new |
 | Go 后端 | Go 1.26+（项目 `go.mod` 为准）+ 可选 staticcheck / golangci-lint / govulncheck | go、autotest、/ainmm:update 对账 |
-| 前端 | Node 24 + pnpm | react、vue、antd、modern-web-app、ui、web、/project:new |
+| 前端 | Node 24 + pnpm | react、vue、antd、ui、web、/project:new |
 | 容器 | Docker + Docker Compose | devops、jacoco Docker 档、k6 Docker 兜底 |
 
 > 性能取证可选工具：JMH 作为项目测试依赖引入，async-profiler / arthas 用于 JVM 取证，py-spy 用于 Python 在线采样，Go pprof 内置；前端 Lighthouse CI / size-limit 装项目 devDeps。

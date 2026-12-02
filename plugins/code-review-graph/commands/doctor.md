@@ -12,7 +12,7 @@ allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
 
 **交互约定**：收尾按最优先 ❌ 汇一句「下一步精确命令」（修复命令可直接粘贴）,全绿则说明无需动作。
 
-> 本插件已停 daemon、改用 git post-commit hook 触发图谱更新。诊断项相应调整:不再查 daemon/watcher,改查 git hook 是否装到各仓库;另加第⑤项查 MCP 读取端(高频踩坑)。
+> 图谱更新由 git post-commit hook 触发。诊断检查 git hook 是否装到各仓库,另含第⑤项 MCP 读取端(高频踩坑)。
 
 ## FAQ 速查(先看常见坑,再跑下面五项)
 

@@ -15,7 +15,7 @@
 
 ## 协作流程
 
-偏航检测与协作契约条目归 [collaboration-contract.md](collaboration-contract.md)（项目侧 `.claude/rules/collaboration-contract.md`，自动加载），本文件不重复：两处同时加载时同一条会过两次上下文。
+偏航检测与协作契约条目归项目侧 `.claude/rules/collaboration-contract.md`（自动加载），本文件不重复：两处同时加载时同一条会过两次上下文。
 
 ## Claude Code workflow
 

@@ -149,8 +149,8 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 
 - **项目级启用**：本插件带 PostToolUse lint hook，用户级全局开会在所有项目触发；项目 `.claude/settings.json` 的 `true` 只声明启用，每台机器仍需 `--scope project` 安装一次。
 - 更新：`/plugin marketplace update` 后重启会话。
-- CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.0.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
-- CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）；旧名 `nexusops-jacoco` 与 `JACOCO_BIN` 环境变量不再支持。
+- CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.4.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
+- CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）。
 - AC 追溯与变异门执行器是公共 CLI `nexusops-autotest`（`command -v nexusops-autotest` 自检；缺失时测试设计 / Gate6 显式报安装指引，不静默放行）。
 
 ## 目录结构
@@ -158,7 +158,7 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 ```text
 plugins/autotest/
 ├── bin/nexusops-autotest-loop-cli   # CLI 入口（bash 包装，全部 skill 共用）
-├── lib/nexusops-autotest-loop-cli.jar  # vendored fat jar 2.0.0（更新见 lib/README.md）
+├── lib/nexusops-autotest-loop-cli.jar  # vendored fat jar 2.4.0（更新见 lib/README.md）
 ├── lib/README.md
 ├── hooks/
 │   ├── hooks.json                   # PostToolUse / Stop lint hook 注册

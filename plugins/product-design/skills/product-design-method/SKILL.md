@@ -85,5 +85,5 @@ spec 是产品设计规格，从产品 / 用户视角写，禁掺代码实现。
 
 本 skill 给方法论，具体规范查同插件 reference，不凭记忆、以 reference 原文为准：
 
-- 文档体系分流：[requirements-lifecycle.md](requirements-lifecycle.md) 管「放哪 / 命名 / 流转 / 视角」
-- 产品视角判例：[cases-e2e.md](cases-e2e.md) 管正反判例（产品视角 vs 技术设计边界、spec 常见错误）
+- 文档体系分流：[requirements-lifecycle.md](references/requirements-lifecycle.md) 管「放哪 / 命名 / 流转 / 视角」
+- 产品视角判例：[cases-e2e.md](references/cases-e2e.md) 管正反判例（产品视角 vs 技术设计边界、spec 常见错误）

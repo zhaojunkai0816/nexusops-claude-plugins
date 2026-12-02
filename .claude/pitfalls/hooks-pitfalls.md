@@ -157,7 +157,7 @@ printf '%s' "$payload" | "$node_bin" adapter.mjs
 **反例**
 
 ```python
-# obs-distill.py
+# nexusops-observability distill
 if now - last < 3600:
     return
 ```

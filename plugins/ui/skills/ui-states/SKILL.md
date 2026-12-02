@@ -14,8 +14,8 @@ user-invocable: false
 ## 一、文件与校验
 
 - 字段与方法论全文：[references/ui-states.md](references/ui-states.md)。
-- Schema（枚举 / 字段名 / ID 规则唯一来源）：[ui-states.schema.json](../schemas/ui-states.schema.json)。
-- 示例：[examples/ui-states.example.json](../examples/ui-states.example.json)。
+- Schema（枚举 / 字段名 / ID 规则唯一来源）：[ui-states.schema.json](schemas/ui-states.schema.json)。
+- 示例：[examples/ui-states.example.json](examples/ui-states.example.json)。
 - 校验命令（`${CLAUDE_PLUGIN_ROOT}` 指 ui 插件根）：
   ```bash
   node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" validate --states <契约路径>

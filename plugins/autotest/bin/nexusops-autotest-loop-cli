@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# nexusops-autotest-loop-cli — autotest 插件内置 CLI（vendored fat jar；前身命令名 nexusops-jacoco）
+# nexusops-autotest-loop-cli — autotest 插件内置 CLI（vendored fat jar）
 # 相对路径（.exec / classfiles / --db）相对调用方 cwd。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 JAR="$ROOT/lib/nexusops-autotest-loop-cli.jar"
 if [ ! -f "$JAR" ]; then
-  echo "nexusops-autotest-loop-cli: 缺少 $JAR（请从 nexusops-jacoco-cli 仓构建并拷入 lib/）" >&2
+  echo "nexusops-autotest-loop-cli: 缺少 $JAR（请从 nexusops-autotest-loop-cli 仓构建并拷入 lib/）" >&2
   exit 1
 fi
 if ! command -v java >/dev/null 2>&1; then
