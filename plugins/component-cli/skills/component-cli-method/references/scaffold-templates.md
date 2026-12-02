@@ -1,6 +1,6 @@
 # 最小骨架模板
 
-本文件给可复制的骨架，**由人按自己的组件库适配**，不是开箱即用的完整实现。每段只保留结构与关键分支，省去参数校验、日志、边界处理。
+可复制骨架，按自己的组件库适配。每段只保留结构与关键分支，省去参数校验、日志、边界处理。
 
 ## 一、`package.json` 脚本
 
@@ -153,7 +153,7 @@ export function detectVersion(flagVersion?: string): VersionInfo {
 }
 ```
 
-`fallback` 不要写死常量——运行时探测打包数据里的最高 major（见 [data-contract.md](data-contract.md)）。
+`fallback` 不要写死常量。运行时探测打包数据里的最高 major（见 [data-contract.md](data-contract.md)）。
 
 ## 四、`src/data/loader.ts`
 
@@ -306,6 +306,6 @@ function writeManagedBlock(file: string, body: string) {
 ## 十、适配提示
 
 - 把 `<lib>` / `<scope>` / `<latest>` 换成你的组件库信息。
-- 骨架不含版本快照解析、缓存、回填、fuzzy match、分析命令——按 [data-contract.md](data-contract.md) / [command-surface.md](command-surface.md) 补。
+- 骨架不含版本快照解析、缓存、回填、fuzzy match、分析命令，按 [data-contract.md](data-contract.md) / [command-surface.md](command-surface.md) 补。
 - 先让 `list/info/doc/demo` 跑通，再加 token/semantic/changelog 与分析命令。
 - 不要在模板里保留任何真实凭据/内部地址。

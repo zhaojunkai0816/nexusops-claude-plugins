@@ -1,89 +1,91 @@
 ---
 name: component-cli-method
-description: "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI（知识面决策 → 数据契约 → 抽取管线 → 运行时数据层 → 查询/诊断命令 → skill/MCP/setup 接入 → 校验与发布），覆盖多版本快照、props/示例/token/语义槽/变更日志抽取、JSON 输出契约、错误码与退出码、抽取校验门、同步 fail-closed、测试无副作用。当用户要「给组件库做个 CLI、把自定义组件封装成命令行工具、让 agent 查自己组件库的 API、组件库知识库/MCP、组件 props 查询、组件库文档自动化、组件库 lint/usage/迁移工具、component library CLI」，或提到 component CLI、组件知识 CLI、component knowledge、组件库 MCP 时使用。"
+description: "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI。当用户要「给组件库做个 CLI、把自定义组件封装成命令行工具、让 agent 查自己组件库的 API、组件库知识库/MCP、组件 props 查询、组件库 lint/usage/迁移工具」，或提到 component CLI、组件知识 CLI、component knowledge、组件库 MCP 时使用。"
 user-invocable: false
 ---
 
-# component-cli-method —— 组件库知识 CLI 构建方法论
+# component-cli-method：组件库知识 CLI 构建方法论
 
-本 skill 给「把自研组件库封装成 agent 可查询的离线 CLI」的完整方法。产出不是脚手架生成器，而是一条**知识管线**：
-
-```
-组件库源码/文档 → 抽取器 → 校验门 → 版本化 JSON 快照 → CLI 查询/诊断 → skill / MCP 接入
-```
-
-目标：agent 写组件代码前，能毫秒级查到**准确的 props、可运行示例、token、语义槽、版本差异**，不再凭记忆猜 API。
-
-## 〇、先校准四个判断
-
-1. **知识 CLI 优先于脚手架 CLI**。让 agent「查得准」比「生成得快」收益高一个量级；脚手架生成器会过时、会覆盖用户意图，而知识查询是只读、可组合、可审计的。先做查询，生成类命令后置。
-2. **数据必须派生，不能手写**。CLI 只负责读打包好的 JSON；JSON 必须由源码/文档抽取器生成。手写数据 = 双份真相源，下一次组件变更就漂移。数据源里没有的东西，停下来讨论，不要内联硬编码。
-3. **JSON 是 agent 契约，text/markdown 是人的视图**。所有命令都要有 `--format json`，结构稳定、可解析、stdout 不被通知/日志污染；错误走 stderr。
-4. **版本是一等公民**。组件库会升级，API 会废弃。查询必须能定位到「用户项目实际用的版本」，而不是永远返回 latest。多版本快照是默认设计，不是后期补丁。
-
-## 一、五个决策点（动手前定死）
+## 一、五个决策点
 
 | 决策 | 默认答案 | 判据 |
 | --- | --- | --- |
-| 知识面优先级 | 先 `list/info/doc/demo`，再 `token/semantic/changelog`，最后 `usage/lint/doctor/migrate` | 前四个直接提升写码准确率；后几个依赖前四个的数据质量 |
-| 数据源 | **props 用 TS 类型（权威）+ 文档用 Markdown（可读）+ 示例用 Storybook/示例目录**；只有文档没有类型时退化为 Markdown 表 | 类型不会和实现漂移；文档表好读但易过期。二者能合并就合并 |
-| 版本策略 | 每个 minor/发布标签存一份快照 + `versions.json` 索引；只维护 latest major 时也要保留版本字段 | 组件库有多 major 或频繁 breaking 时快照；单版本库至少按 release 存，支持「两个月前那版」 |
+| 知识面优先级 | 先 `list/info/doc/demo`，再 `token/semantic/changelog`，最后 `usage/lint/doctor/migrate` | 前四个直接提升写码准确率，后几个依赖前四个的数据质量 |
+| 数据源 | props 用 TS 类型（权威），文档用 Markdown（可读），示例用 Storybook/示例目录；只有文档没有类型时退化为 Markdown 表 | 类型不会和实现漂移；文档表好读但易过期。能合并就合并 |
+| 版本策略 | 每个 minor/发布标签存一份快照 + `versions.json` 索引；单版本库也保留版本字段 | 组件库有多 major 或频繁 breaking 时快照；单版本库至少按 release 存，支持「两个月前那版」 |
 | 交付形态 | CLI + skill 是底线；IDE 原生体验加 MCP；新手引导加 `setup` 命令 | agent 通过 shell 就能用 CLI；MCP 消除 shell 解析成本；setup 降低接入摩擦 |
 | 命令命名 | 包名 `@scope/<lib>-cli`，命令 `lib`；CLI 自身版本用 `-V/--cli-version`，库版本用 `--version` | 两个 version 语义必须分开，否则用户和 agent 都会误用 |
 
-**不要做的事**：不要先写 18 个命令再补数据；不要为「看起来完整」硬造 token/semantic；不要把组件库的业务组件名写进通用工具逻辑。
+禁：
 
-## 二、六阶段路线（每阶段有验收门）
+- 先写一批命令再补数据。
+- 为看起来完整硬造 token/semantic。
+- 把业务组件名写进通用工具逻辑。
 
-从零搭实现骨架时**必读** [scaffold-templates.md](references/scaffold-templates.md)（types/loader/command/extractor/MCP/setup 最小骨架）；只补某一环细节时不要加载。
+## 二、六阶段路线
 
-## Phase 0：数据契约
+### Phase 0：数据契约
 
-先定 `types.ts`，它是抽取器和 CLI 之间唯一的契约。最小契约：
+先定 `types.ts`，它是抽取器与 CLI 之间唯一契约。完整字段见 [data-contract.md](references/data-contract.md)。
 
-- `MetadataStore { version, majorVersion, components[], globalTokens?, changelog? }`
-- `ComponentData { name, nameZh?, category, description, descriptionZh?, whenToUse?, props[], demos?, tokens?, semanticStructure?, faq?, subComponents?, subComponentProps?, doc?, docZh? }`
-- `PropData { name, type, default, description?, descriptionZh?, since?, deprecated?, required? }`
-- `DemoData { name, title, titleZh?, description, descriptionZh?, code }`
-- `TokenData { name, type, default?, description?, descriptionZh? }`
+- 双语用成对字段（`description` / `descriptionZh`），只写一个 `localize(en, zh, lang)` helper。
+- schema 跨版本稳定，才能做跨版本 diff。
+- props 按 name 去重，首条优先。
 
-硬规则：双语用**成对字段**（`description` / `descriptionZh`），只写一个 `localize(en, zh, lang)` helper；schema 跨版本保持稳定，才能做跨版本 diff；props 按 name 去重（首条优先）。完整字段语义与快照模型见 [data-contract.md](references/data-contract.md)。
+从零搭骨架时读 [scaffold-templates.md](references/scaffold-templates.md)（types/loader/command/extractor/MCP/setup 最小骨架）。只补某一环细节时不读。
 
-**验收门**：契约能表达你计划提供的每个知识面；抽出 3 个真实组件的手工样本，字段填满、双语不缺、子组件能区分。
+验收门：契约能表达计划提供的每个知识面。抽 3 个真实组件手工样本，字段填满、双语齐全、子组件可区分。
 
-## Phase 1：抽取管线
+### Phase 1：抽取管线
 
-一个数据类型一个抽取器，纯函数式：`extractXxx(sourceDir, component) => data`。主流程只做编排、校验、写文件。
+一个数据类型一个抽取器，纯函数：`extractXxx(sourceDir, component) => data`。主流程只做编排、校验、写文件。
 
-抽取顺序：发现组件 → props → demos → tokens → semantic → FAQ → changelog → 全局校验。关键点：
+抽取顺序：发现组件 → props → demos → tokens → semantic → FAQ → changelog → 全局校验。
 
-- **组件发现**用目录 + 文档 frontmatter，跳过 `_` 开头、非组件目录、overview 页。
-- **props** 从 API 表或 TS 类型抽取；必须处理转义竖线、HTML 实体、markdown 转义残留、`<Badge>` 版本标记、`{#anchor}`、`~~deprecated~~`、`Component.Sub` 子组件分节。主组件 section 的识别要有明确的命名启发式（精确/后缀/斜杠/单复数），识别不了时回退首列并打警告。
-- **示例**从示例目录/Storybook 抽取，只收被文档引用的、非 debug 的；代码原样保存，不要格式化改写。
-- **token** 从 token 元数据/主题文件抽；构建产物缺失时从已发布包获取，目标版本明确要求 token 时缺失必须**报错退出**，不能静默产出空 token。
-- **semantic** 从语义槽定义/类型抽；抽不到就不产出，不要猜。
-- **changelog** 按版本标题、日期、组件分组、变更类型解析；缩进决定归属，顶层条目才重新判定组件。
-- **校验门**：有 API 文档但 props 为空 → 抽取失败退出；props 尾部反斜杠、HTML 实体、转义残留 → 数据校验失败；`versions.json` 指向不存在的快照 → 失败。
+- 组件发现：目录 + 文档 frontmatter，跳过 `_` 开头、非组件目录、overview 页。
+- props：从 API 表或 TS 类型抽取。
+  - 处理转义竖线、HTML 实体、markdown 转义残留。
+  - 剥离 `<Badge>` 版本标记与 `{#anchor}`。
+  - `~~deprecated~~` 记为 deprecated，`Component.Sub` 归子组件。
+  - 主组件 section 识别用命名启发式（精确/后缀/斜杠/单复数），识别不了回退首列并警告。
+- 示例：从示例目录/Storybook 抽取，只收被文档引用、非 debug 的。
+  - 代码原样保存，不格式化改写。
+- token：从 token 元数据/主题文件抽。
+  - 构建产物缺失时从已发布包获取。
+  - 目标版本明确要求 token 时，缺失必须报错退出，不静默产空。
+- semantic：从语义槽定义/类型抽。抽不到就不产出，不猜。
+- changelog：按版本标题、日期、组件分组、变更类型解析。
+  - 缩进决定归属，顶层条目才重新判定组件。
+- 校验门：
+  - 有 API 文档但 props 为空，抽取失败退出。
+  - props 尾部反斜杠、HTML 实体、转义残留，数据校验失败。
+  - `versions.json` 指向不存在的快照，失败。
 
-抽取细节、每类边界与同步自动化见 [extraction-pipeline.md](references/extraction-pipeline.md)；不同数据源（Markdown/TS/Storybook/token/changeset）的适配见 [source-adapters.md](references/source-adapters.md)。
+抽取边界见 [extraction-pipeline.md](references/extraction-pipeline.md)。不同数据源适配见 [source-adapters.md](references/source-adapters.md)。同步自动化流水线见 [quality-and-release.md](references/quality-and-release.md) 的 CI 同步流水线。
 
-**验收门**：全量抽取零校验错误；抽 5 个组件与源码/文档人工比对一致；数据文件能通过 `validate-data` 类脚本。
+验收门：全量抽取零校验错误。抽 5 个组件与源码/文档人工比对一致。数据文件通过 `validate-data` 类脚本。
 
-## Phase 2：运行时数据层
+### Phase 2：运行时数据层
 
-三个模块，职责分明：
+三个模块：
 
-1. **版本解析**：`detectVersion(flag?)` 返回 `{ version, majorVersion, source }`。顺序：`--version` > `node_modules/<lib>/package.json` > 项目 `package.json` 依赖 > 打包的最新快照。semver 先 `parse` 再 `coerce`（保留 prerelease），非法值告警后继续自动探测。
-2. **快照加载**：`loadMetadata(major)` 加载主快照；`loadMetadataForVersion(semver)` 按 `versions.json` 解析：精确 minor → 最近的更早 minor → 该 major 最新。加载即去重 props；缓存要有上限（如 32 条），防止 agent 长会话爆内存。
-3. **组件解析**：`findComponent` 大小写不敏感；找不到时用 Levenshtein 给建议（距离 ≤3，首字母相同优先打破平局）。
+1. 版本解析：`detectVersion(flag?)` 返回 `{ version, majorVersion, source }`。
+   - 顺序：`--version` > `node_modules/<lib>/package.json` > 项目 `package.json` 依赖 > 打包的最新快照。
+   - semver 先 `parse` 再 `coerce`（保留 prerelease），非法值告警后继续探测。
+2. 快照加载：`loadMetadata(major)` 加载主快照。`loadMetadataForVersion(semver)` 按 `versions.json` 解析：精确 minor → 最近的更早 minor → 该 major 最新。
+   - 加载即去重 props。
+   - 缓存设上限（如 32 条），防长会话爆内存。
+3. 组件解析：`findComponent` 大小写不敏感。找不到用 Levenshtein 给建议（距离 ≤3，首字母相同优先）。
 
-运行时回填只允许**描述**从主快照回落；**props 和子组件 props 绝不跨版本回填**——历史快照的 API 只能来自它自己的文档/类型。数据文件损坏时告警并返回空 store，不要让 CLI 崩溃。
+回填只允许描述从主快照回落。props 和子组件 props 绝不跨版本回填，历史快照 API 只来自它自己的文档/类型。
 
-**验收门**：给定项目依赖版本能命中正确快照；拼错组件名有建议；损坏 JSON 不崩溃；缓存不会无限增长。
+数据文件损坏时告警并返回空 store，不让 CLI 崩溃。
 
-## Phase 3：命令面
+验收门：给定依赖版本命中正确快照。拼错组件名有建议。损坏 JSON 不崩溃。缓存不无限增长。
 
-按四族组织，不要平铺：
+### Phase 3：命令面
+
+按四族组织，不平铺：
 
 | 族 | 命令 | 作用 |
 | --- | --- | --- |
@@ -94,96 +96,78 @@ user-invocable: false
 
 全局约定（所有命令一致）：
 
-- `--format json|text|markdown`（默认 text，agent 一律用 json）
-- `--version <v>` 目标组件库版本；`-V/--cli-version` 打印 CLI 自身版本
-- `--lang en|zh`；`--detail` 展开额外字段（description/since/deprecated/faq）
-- 退出码 `0` 成功 / `1` 用户错误 / `2` 系统错误
-- 错误形状 `{ error: true, code, message, suggestion? }`，走 stderr；正常数据只走 stdout
-- 错误码常量集中管理；错误信息必须可行动（给出建议，不给堆栈）
+- `--format json|text|markdown`（默认 text，agent 一律用 json）。
+- `--version <v>` 指目标组件库版本。
+- `-V/--cli-version` 打印 CLI 自身版本。
+- `--lang en|zh`。
+- `--detail` 展开额外字段（description/since/deprecated/faq）。
+- 退出码 `0` 成功 / `1` 用户错误 / `2` 系统错误。
+- 错误形状 `{ error: true, code, message, suggestion? }`，走 stderr。
+- 正常数据只走 stdout。
+- 错误码集中管理，错误信息给可行动建议，不给堆栈。
 
-命令实现模式：读全局 opts → `detectVersion()` → 加载元数据 → 查数据 → `output()` 或 `printError()`。分析类命令用 AST（不要用正则解析 JSX/TSX），解析失败的文件进 `skippedFiles` 并标记 `partial: true`，不能静默丢弃。
+命令实现：读全局 opts → `detectVersion()` → 加载元数据 → 查数据 → `output()` 或 `printError()`。分析类命令用 AST，不用正则解析 JSX/TSX。解析失败的文件进 `skippedFiles` 并标 `partial: true`，不静默丢弃。
 
 完整命令语义、lint 规则分类、doctor 检查项、migrate 安全边界见 [command-surface.md](references/command-surface.md)。
 
-**验收门**：每个知识命令有 JSON/ text 两种输出且 JSON 可 `jq` 解析；错误路径有 code+suggestion；分析命令能报告跳过文件；`--diff`/`--staged` 只查改动范围。
+验收门：每个知识命令有 json/text 两种输出，JSON 可 `jq` 解析。错误路径有 code+suggestion。分析命令报告跳过文件。`--diff`/`--staged` 只查改动范围。
 
-## Phase 4：Agent 接入
+### Phase 4：Agent 接入
 
-三层接入，逐层加值：
+三层接入：
 
-1. **Skill 文件**：教 agent *何时*用哪条命令、*不要*凭记忆写 API。只写触发条件与工作流，不复制 CLI 的完整文档；建议 `allowed-tools` 只放本 CLI 命令。首次使用检查安装，缺失则引导安装。
-2. **MCP server**：`<cli> mcp` 启动 stdio server，工具与知识命令 1:1 映射（list/info/doc/demo/token/semantic/changelog），每个工具给 `readOnlyHint: true`、`destructiveHint: false`、`idempotentHint: true`、`openWorldHint: false`；`--version`/`--lang` 在启动时解析一次；错误结果标 `isError`。可加 1–2 个 prompt（专家工作流 / 页面生成器）。
-3. **`setup` 命令**：幂等写入各客户端配置。
-    - Claude：`.mcp.json` + `.claude/skills/` + `CLAUDE.md` 托管块。
-    - Cursor：`.cursor/mcp.json` + `.agents/skills/` + `AGENTS.md`。
-    - VS Code：`.vscode/mcp.json`，server key 是 `servers`。
-    - Codex：skill + `AGENTS.md`。
-    - GitHub Actions：工作流。
-    - 合并时保留已有 server；支持 `--dry-run`、`--check`、`--mode mcp|skill|both|ci`；托管块用起止标记，重复执行不重复追加。
+1. Skill 文件：教 agent 何时用哪条命令、不要凭记忆写 API。只写触发条件与工作流，不复制 CLI 文档。`allowed-tools` 只放本 CLI 命令。首次使用检查安装。
+2. MCP server：`<cli> mcp` 启动 stdio server，工具与知识命令 1:1 映射。
+   - 每个工具标 `readOnlyHint: true`、`destructiveHint: false`。
+   - 同时标 `idempotentHint: true`、`openWorldHint: false`。
+   - `--version`/`--lang` 启动时解析一次。
+   - 错误结果标 `isError`。
+3. setup 命令：幂等写入各客户端配置。
+   - Claude：`.mcp.json` + `.claude/skills/` + `CLAUDE.md` 托管块。
+   - Cursor：`.cursor/mcp.json` + `.agents/skills/` + `AGENTS.md`。
+   - VS Code：`.vscode/mcp.json`，server key 是 `servers`。
+   - Codex：skill + `AGENTS.md`。
+   - GitHub Actions：工作流。
+   - 合并时保留已有 server，支持 `--dry-run`、`--check`、`--mode mcp|skill|both|ci`。
+   - 托管块用起止标记，重复执行不重复追加。
 
-skill 写法、MCP 工具定义、setup 客户端矩阵与幂等细节见 [agent-integration.md](references/agent-integration.md)。
+skill 写法、MCP 工具定义、setup 客户端矩阵见 [agent-integration.md](references/agent-integration.md)。
 
-**验收门**：新项目 `setup --dry-run` 输出可读、实际写入幂等、`--check` 能指出漂移；MCP 启动后工具可列出且返回 JSON；skill 能在「写组件前」被触发。
+验收门：`setup --dry-run` 输出可读，实际写入幂等，`--check` 指出漂移。MCP 工具可列出且返回 JSON。skill 在写组件前触发。
 
-## Phase 5：质量门与发布
+### Phase 5：质量门与发布
 
-- **抽取校验**在 CI 每次同步时跑；有 API 无 props、格式污染、索引悬空 → 失败退出。
-- **同步自动化**：按发布标签 checkout → 抽取 → 校验 → 更新 `versions.json` → 提交；任何一步失败都 fail-closed，不允许半套数据发布。
-- **测试分层**：抽取器单测、命令单测、e2e 跑构建后的 dist、快照测试。e2e 前必须 build。
-- **测试无副作用**：网络、GitHub API、`gh` CLI、临时目录外文件系统全部 mock；mock 默认实现必须安全（`vi.fn(() => false)`，不能 `vi.fn(真实函数)`）；注意 `restoreAllMocks()` 会回落到默认实现。
-- **发布纪律**：CHANGELOG + 测试 + 发布 + tag + release；release notes 与 CHANGELOG 逐字一致，禁用自动生成。
-- **版本对齐**：决定 CLI 版本跟组件库版本走，还是独立版本；跟走时每次同步 bump，不跟走时在 README 写清兼容矩阵。
-- **spec 纪律**：任何命令/flag/输出格式变更后同步更新 spec，spec 是合规对照基准。
+- 抽取校验：CI 每次同步时跑。有 API 无 props、格式污染、索引悬空都失败退出。
+- 同步自动化：按发布标签 checkout → 抽取 → 校验 → 更新 `versions.json` → 提交。任一步失败 fail-closed，不发布半套数据。
+- 测试分层：抽取器单测、命令单测、e2e 跑构建后 dist、快照测试。e2e 前必须 build。
+- 测试无副作用：网络、GitHub API、`gh` CLI、临时目录外文件系统全部 mock。
+- mock 默认实现必须安全（`vi.fn(() => false)`，不能 `vi.fn(真实函数)`）。`restoreAllMocks()` 会回落到默认实现。
+- 发布纪律：CHANGELOG + 测试 + 发布 + tag + release。release notes 与 CHANGELOG 逐字一致，禁自动生成。
+- 版本对齐：决定 CLI 版本跟组件库版本走还是独立版本。跟走时每次同步 bump，不跟走时 README 写兼容矩阵。
+- spec 纪律：命令/flag/输出格式变更后同步更新 spec，spec 是合规对照基准。
 
 详细门禁、测试矩阵、发布清单见 [quality-and-release.md](references/quality-and-release.md)。
 
-**验收门**：CI 能从零跑通抽取→校验→测试；发布产物不含明文凭据；坏数据能让流水线红，而不是带病发布。
+验收门：CI 从零跑通抽取→校验→测试。发布产物不含明文凭据。坏数据让流水线红。
 
 ## 三、陷阱分级
 
 | 级别 | 陷阱 | 正确做法 |
 | --- | --- | --- |
-| **P0** | 手写/硬编码知识数据 | 只从源抽取；源里没有就停下来讨论 |
-| **P0** | 假设只有一个版本 | 所有查询先 `detectVersion()`，尊重 `--version` |
-| **P0** | props 跨版本回填 | 历史 props 只来自该快照；只有描述可回落 |
-| **P0** | 更新提示/调试输出混进 stdout | 通知走 stderr；JSON 输出零装饰 |
-| **P0** | 失败仍 exit 0 / 把堆栈抛给用户 | 0/1/2 退出码 + 错误码 + 可行动建议 |
-| **P0** | 用正则解析 JSX/TSX | AST（oxc-parser/TypeScript API） |
-| **P0** | 抽取失败静默产空 props | 抽取门显式失败 |
-| **P1** | `--version` 同时表示 CLI 和库版本 | `-V/--cli-version` 分离 |
-| **P1** | 缓存无上限 | LRU/上限（如 32 条） |
-| **P1** | 拼错组件名无建议 | Levenshtein 建议 |
-| **P1** | 只给 text 输出 | 所有命令 `--format json` |
-| **P1** | 解析失败文件静默丢弃 | `skippedFiles` + `partial: true` |
-| **P1** | setup 覆盖已有配置/重复追加 | 合并 + 托管块 + 幂等 |
-| **P1** | 手改已生成的数据文件 | 改抽取器后重跑，数据文件只读 |
-| **P2** | 过度装饰终端 banner/logo | 先保证数据与契约；装饰后置 |
-| **P2** | 双语只覆盖一半 | 先保证英文完整，中文按需补齐 |
-| **P2** | 默认输出全量详情 | 精简默认 + `--detail` |
-
-## 四、验收清单
-
-- [ ] 数据契约已定，双语成对字段 + `localize` helper；跨版本 schema 稳定。
-- [ ] 抽取器按数据类型拆分，纯函数、可单测；数据全部从源派生。
-- [ ] 抽取门：空 props、格式污染、索引悬空都会让流水线失败。
-- [ ] 版本解析覆盖 flag/node_modules/package.json/fallback；快照解析有精确→更早→latest 三级。
-- [ ] 知识命令至少 `list/info/doc/demo` 可用，JSON 可 `jq` 解析。
-- [ ] 错误形状、错误码、退出码统一；错误有 suggestion。
-- [ ] 分析命令用 AST；跳过文件进 `skippedFiles` 并标记 `partial`。
-- [ ] skill 教「何时用、别猜 API」；MCP 工具与命令 1:1；setup 幂等且有 `--check`。
-- [ ] 测试分层齐全；e2e 跑构建后 dist；测试无真实副作用。
-- [ ] CI 能跑通抽取→校验→测试；发布清单齐全；spec 与实现同步。
-
-## 五、Reference 索引（按需读）
-
-| 文件 | 何时读 |
-| --- | --- |
-| [data-contract.md](references/data-contract.md) | 定 schema、版本快照、运行时加载/回填/缓存时 |
-| [extraction-pipeline.md](references/extraction-pipeline.md) | 写抽取器、校验门、同步自动化、打包压缩时 |
-| [command-surface.md](references/command-surface.md) | 设计命令、输出格式、错误码、分析类命令时 |
-| [agent-integration.md](references/agent-integration.md) | 写 skill 文件、MCP server、setup 命令时 |
-| [source-adapters.md](references/source-adapters.md) | 决定从 Markdown/TS/Storybook/token/changeset 哪取数据时 |
-| [quality-and-release.md](references/quality-and-release.md) | 测试、CI 同步、发布、版本对齐时 |
-| [scaffold-templates.md](references/scaffold-templates.md) | 需要最小骨架（types/loader/command/extractor/MCP/setup）时 |
-
-成熟输出契约可直接参照仓库内已收录的 `antd:antd`（`antd info Button --format json` 的形态、`antd lint` 的 issues/skippedFiles 结构），但**方法论与数据契约以本 skill 为准**，不要照抄它的多版本复杂度——按你的组件库实际版本策略裁剪。
+| P0 | 手写/硬编码知识数据 | 只从源抽取，源里没有就停下来讨论 |
+| P0 | 假设只有一个版本 | 所有查询先 `detectVersion()`，尊重 `--version` |
+| P0 | props 跨版本回填 | 历史 props 只来自该快照，只有描述可回落 |
+| P0 | 更新提示/调试输出混进 stdout | 通知走 stderr，JSON 输出零装饰 |
+| P0 | 失败仍 exit 0 / 把堆栈抛给用户 | 0/1/2 退出码 + 错误码 + 可行动建议 |
+| P0 | 用正则解析 JSX/TSX | AST（oxc-parser/TypeScript API） |
+| P0 | 抽取失败静默产空 props | 抽取门显式失败 |
+| P1 | `--version` 同时表示 CLI 和库版本 | `-V/--cli-version` 分离 |
+| P1 | 缓存无上限 | LRU/上限（如 32 条） |
+| P1 | 拼错组件名无建议 | Levenshtein 建议 |
+| P1 | 只给 text 输出 | 所有命令 `--format json` |
+| P1 | 解析失败文件静默丢弃 | `skippedFiles` + `partial: true` |
+| P1 | setup 覆盖已有配置/重复追加 | 合并 + 托管块 + 幂等 |
+| P1 | 手改已生成的数据文件 | 改抽取器后重跑，数据文件只读 |
+| P2 | 过度装饰终端 banner/logo | 先保证数据与契约，装饰后置 |
+| P2 | 双语只覆盖一半 | 先保证英文完整，中文按需补齐 |
+| P2 | 默认输出全量详情 | 精简默认 + `--detail` |

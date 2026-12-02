@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.18.3",
+      "version": "1.18.4",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -132,7 +132,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.16.0"
+      "version": "1.16.1"
     },
     {
       "name": "performance",
@@ -180,7 +180,7 @@
       "name": "db",
       "source": "./plugins/db",
       "description": "数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "relevance": {
         "topic": "数据库设计",
         "signals": {
@@ -338,7 +338,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill 与插件工程一体插件：skill 设计、静态评审与内容手术，加插件结构、command/agent/hook 工程与校验入口。管 skill 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "3.0.0"
+      "version": "3.0.1"
     },
     {
       "name": "project",
@@ -363,7 +363,7 @@
       "name": "component-cli",
       "source": "./plugins/component-cli",
       "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
-      "version": "0.2.4"
+      "version": "0.2.5"
     },
     {
       "name": "guardian",

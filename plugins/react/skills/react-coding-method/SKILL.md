@@ -1,6 +1,6 @@
 ---
 name: react-coding-method
-description: "React 前端编码通用方法论：目录组织（pages/ 页面 + 顶层共享）、复杂交互组件实现、状态管理、就近 API、分批编码 + Gate1-3 验证（含注释门）、踩坑返工流程。当用户要「写 React 组件、组织前端代码目录、pages 目录、表单/表格/弹窗交互组件、状态管理、API 放哪、前端分批编码、前端 Gate、React 踩坑」，或提到 React 编码、前端方法论、组件拆分、就近原则、组件可测试性（data-testid）时使用。本 skill 只给框架级方法论；样式体系（Tailwind/CSS Modules/styled-components）、UI 组件库（antd/MUI/shadcn）、构建框架（Umi/Next.js/Vite）、表格组件、设计 token 等项目特化技术选型由 agent 运行时 Grep 项目现状按既有模式写，不假设项目用某套。"
+description: "React 前端编码通用方法论。当用户要「写 React 组件、组织前端目录、表单/表格/弹窗交互、状态管理、分批编码、前端 Gate」或提到 React 编码、组件拆分、data-testid 时使用。"
 user-invocable: false
 paths:
   - "**/*.tsx"
@@ -9,13 +9,13 @@ paths:
   - "**/*.js"
 ---
 
-# react-coding-method —— React 前端编码方法论
+# React 前端编码方法论
 
-本 skill 只给**框架级通用方法论**。项目特化的技术选型（UI 组件库、样式方案、构建框架、表格组件、设计 token、主题策略）各项目不同——agent 运行时 Grep 项目现有代码确认既有模式，按项目现状写，不假设项目用某套，不读项目本地 rules 文件。
+项目特化选型（UI 组件库、样式方案、构建框架、表格组件、设计 token）按项目现状 Grep 确认，不假设某套。不读项目本地 rules 文件。
 
-## 一、目录组织（pages/ 页面 + 顶层共享）
+## 一、目录组织
 
-页面统一放 `pages/`，跨页面共享的代码放顶层基础设施目录。一个业务域一个页面目录，域内专属的组件/API/类型/hook 就近放。
+页面统一放 `pages/`，跨页面共享代码放顶层基础设施目录。一个业务域一个页面目录，域内专属组件/API/类型/hook 就近放。
 
 ```
 src/
@@ -29,69 +29,97 @@ src/
         └── types.ts          # 仅本域使用的类型
 ```
 
-- 判定口诀：**只有本业务域用 → 留 `pages/<domain>/` 内；≥2 个业务域共用 → 提顶层共享目录。** 复用是事后确认的，不预判「以后可能复用」而提前放公共。
-- **依赖方向单向（机器门）**：页面域只引「本域 + 顶层共享」，顶层共享禁引 `pages/`，页面域之间不互相 import，需要共享就提升到顶层——`eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 机械强制（基线配置见 [`references/react-lint-baseline.md`](references/react-lint-baseline.md)）。
-- 目录结构、命名约定按项目既有模式（Grep 项目 `src/` 现状）；Umi `src/pages/`、Next `app/`、Nuxt `pages/` 等文件路由框架沿用其路由目录，域名目录就地组织，不另建并行体系。
+- 只有本业务域用 → 留 `pages/<domain>/` 内。
+- ≥2 个业务域共用 → 提顶层共享目录。
+- 复用事后确认，不预判「以后可能复用」提前放公共。
+- 依赖方向单向：页面域只引本域 + 顶层共享。
+- 顶层共享禁引 `pages/`。页面域之间不互相 import，需要共享提升到顶层。
+- 分层方向由 `eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 强制。
+- 基线配置见 [`references/react-lint-baseline.md`](references/react-lint-baseline.md)。
+- 目录结构、命名按项目既有模式（Grep `src/` 现状）。
+- 文件路由框架沿用其路由目录：Umi `src/pages/`、Next `app/`、Nuxt `pages/`，域名目录就地组织，不另建并行体系。
 
 ## 二、复杂交互组件
 
-- **组件库先选型**：项目已定 antd / MUI / shadcn/ui 等按既有；**未确定 → shadcn/ui**。**禁止手搓基础控件**（按钮/输入框/下拉/弹窗/表格/Toast/日期选择），库缺组件先用 Radix primitives 组合，仍缺再自研并在注释记录理由；组件库只选一套，不混用。
-- **表单**：受控/非受控选择、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）。组件库的表单 API（如 antd Form / react-hook-form）按项目既有用法。
-- **表格**：列宽/固定列/横滚的取舍照项目现有列表页的既有写法办，不假设项目用某表格库。
-- **弹窗/抽屉**：打开/关闭状态、数据回填、未保存离开二次确认。**二次确认/破坏性操作/离开拦截一律用组件库 Dialog/AlertDialog**（shadcn `AlertDialog`；antd `Modal.confirm` 经 `<App>` bridge）；**禁 `window.confirm/alert/prompt`**——原生弹窗不可主题化、与设计系统割裂，且按钮文案不可定制。
-- **可测试性锚点（data-testid，强制标准）**：业务组件的**可交互元素一律加 `data-testid`**（按钮、表单控件、表格行、弹窗及其操作按钮、链接、自定义交互控件），命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随——UI 自动化经 `getByTestId` 依赖它做稳定定位，缺锚点测试只能退化用脆弱选择器。**存量缺失即债**：改到哪个组件就补全哪个（改到即迁），新增代码不留缺失。组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
-- **状态流转**：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
+- 组件库先选型：项目已定 antd / MUI / shadcn/ui 等按既有。
+- 未确定 → shadcn/ui。
+- 禁手搓基础控件（按钮/输入框/下拉/弹窗/表格/Toast/日期选择）。
+- 库缺组件先用 Radix primitives 组合，仍缺再自研并在注释记录理由。
+- 组件库只选一套，不混用。
+- 表单：受控/非受控、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）按组件库既有用法。
+- 表格：列宽/固定列/横滚照项目现有列表页写法，不假设某表格库。
+- 弹窗/抽屉：覆盖打开/关闭、数据回填、未保存离开二次确认。
+- 二次确认/破坏性操作/离开拦截用组件库 Dialog/AlertDialog。
+- shadcn 用 `AlertDialog`，antd 用 `Modal.confirm`（经 `<App>` bridge）。
+- 禁 `window.confirm/alert/prompt`（不可主题化、与设计系统割裂、按钮文案不可定制）。
+- 可交互元素一律加 `data-testid`：按钮、表单控件、表格行、弹窗及其操作按钮、链接、自定义交互控件。
+- 命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随。
+- UI 自动化经 `getByTestId` 依赖它稳定定位，缺锚点只能用脆弱选择器。
+- 存量缺失即债：改到哪个组件补全哪个，新增代码不留缺失。
+- 组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` 的「选器优先级」节。
+- 状态流转：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
 ## 三、状态管理
 
-按项目既有用法选方案：跨页状态提升到全局（store/context/model），页面内状态就近。不硬塞某套状态管理库。
+按项目既有用法选方案。跨页状态提升到全局（store/context/model），页面内状态就近。不硬塞某套状态管理库。
 
-- 判定口诀：**这个状态谁用？只本页 → 就近；跨页 → 提升。** 状态就近优先，提升是例外。
+- 只本页用 → 就近。
+- 跨页 → 提升到全局。
+- 状态就近优先，提升是例外。
 
-## 四、就近 API（colocation）
+## 四、就近 API
 
-页面/组件专属 API 就近放置（与它的唯一消费者放一起），跨域复用才提升到公共 `services/`。
+页面/组件专属 API 就近放置，与唯一消费者放一起。跨域复用才提升到公共 `services/`。
 
-- 1 个消费者 → 放对应目录；≥2 个 → 提公共。
-- 不一开始就放公共，避免过早抽象（复用是事后确认的）。
+- 1 个消费者 → 放对应目录。
+- ≥2 个 → 提公共。
+- 不一开始就放公共，复用事后确认。
 - 具体目录/文件名（`api.ts`+`types.ts` 还是单文件）按项目既有约定。
 
 ## 五、分批编码 + Gate
 
-每批改完跑 Gate，绿了再下一批，不攒着：
+每批改完跑 Gate，绿了再下一批，不攒着。任一 Gate 红即返工当前批。
 
-1. **Gate1**：类型检查 + lint（项目对应命令，如 `pnpm type-check` + `pnpm lint`，只查改动面）
-2. **Gate2**：若项目有 code-review-graph MCP，`detect_changes` 风险打分；否则人工审 diff
-3. **Gate3 单测**：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过；全量只在交付基线/公共契约/影响面不可判时跑，内环不跑 `pnpm build`
-4. **注释门（交付前自查）**：导出函数/hook/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制，评审只查语义）；非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）有「为什么」注释；无复述代码的零价值注释；需求追踪号用「内容 + 完整 ID」尾注（禁裸 `AC5` / `§4.1` / 过程语言；测试文件用例名/注释同适用）
-5. **性能影响评估（每批必做，不可跳过）**：见本节末。
-
-任一 Gate 红即返工当前批——攒着改到最后一起验证，定位成本指数级上升。
+1. Gate1 类型检查 + lint（`pnpm type-check` + `pnpm lint` 等，只查改动面）。
+2. Gate2 项目有 code-review-graph MCP 时 `detect_changes` 风险打分。否则人工审 diff。
+3. Gate3 单测只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过。全量只在交付基线/公共契约/影响面不可判时跑，内环不跑 `pnpm build`。
+4. 注释门（交付前自查）：
+   - 导出函数/hook/组件 props+emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 强制）。
+   - 非直觉机制（单飞/去重/竞态/幂等/防御兜底/时序依赖）加原因注释。
+   - 无复述代码的零价值注释。
+   - 需求追踪号用「内容 + 完整 ID」尾注，禁裸 `AC5` / `§4.1` / 过程语言，测试用例名同适用。
+5. 性能影响评估（每批必做）。
 
 ### 性能影响评估（每批必做）
 
-性能不是「页面卡了才管」的可选项。每批改动都必须回答四问并留结论，不允许「没想过」：
+每批改动回答四问并留结论，不允许「没想过」：
 
-1. **重渲染放大**：这次改动会不会让高频交互（输入/滚动/拖拽/hover）触发整棵子树重渲染？props/context value 是否每次渲染都换新引用？
-2. **列表与数据规模**：渲染的列表会到千条级吗？有无一次拉全量、缺分页、缺虚拟滚动、后端返回字段全量落地？
-3. **请求瀑布**：有无父子组件串行取数、循环内请求、可并行却 await 串行、重复请求未去重/缓存？
-4. **包体积**：是否引入大依赖/整包引入组件库/未按需引入/未路由懒加载？
+1. 重渲染放大：改动会不会让高频交互（输入/滚动/拖拽/hover）触发整棵子树重渲染。props/context value 是否每次渲染换新引用。
+2. 列表与数据规模：列表会到千条级吗。有无一次拉全量、缺分页、缺虚拟滚动、后端字段全量落地。
+3. 请求瀑布：有无父子组件串行取数、循环内请求、可并行却 await 串行、重复请求未去重/缓存。
+4. 包体积：是否引入大依赖/整包引入组件库/未按需引入/未路由懒加载。
 
 结论三态写进本批输出：`性能影响：无（理由） / 有（已按 X 处理） / 待确认（原因 + 待测点）`。
 
-- 判定为「有」→ 加载 `vercel-react-best-practices:react-best-practices` 按影响分级逐条对照；若未装，按通用性能方法处理并如实标注。
-- 批内无法定论 → 列入待确认点，交付时给出验证方式（Lighthouse CI / bundle / React Profiler 见 `web:web-performance-testing`），不得默认无影响。
-- **评估必做 ≠ 微优化必做**：判定不是热点的，不撒 `useMemo`/`memo`（无度量支撑的微优化徒增复杂度）；但「不做」是评估后的结论，不是跳过评估的理由。
+- 判定为「有」→ 加载 `vercel-react-best-practices:react-best-practices` 按影响分级对照。
+- 未装则按通用性能方法处理并标注。
+- 批内无法定论 → 列入待确认点，不默认无影响。
+- 验证方式：Lighthouse CI / bundle / React Profiler 见 `web:web-performance-testing`。
+- 评估必做不等于微优化必做：判定不是热点的，不撒 `useMemo`/`memo`。不做是评估后的结论，不是跳过评估的理由。
 
-> 项目真实 Gate 命令以项目 rules 为准（自动加载）；缺失按 `ainmm:ainmm-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（页面查看工具分工见该底稿「前端可视化验证」节）。
+> 项目真实 Gate 命令以项目 rules 为准。缺失按 `ainmm:ainmm-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（分工见该底稿「前端可视化验证」节）。
 
-## 六、踩坑返工（团队硬规则）
+## 六、踩坑返工
 
-命中即记、即修：
+命中即记、即修。
 
-- **Snowflake ID 禁 `Number()`**：后端 Long 雪花 id 超 JS `Number.MAX_SAFE_INTEGER`（2^53），前端 `Number()` 截断后 id 不匹配——用 string 接收/比较。
-- **样式不硬编码（硬标准）**：颜色/间距一律走语义 token（`src/styles/tokens.css` 等）或组件库变量，禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（项目主题/暗色切换失效）。**语义 token 层是项目标准**：新项目先建 token 层再写组件（`/project:new` 前端形态含此项），存量项目改到即迁；具体 token 文件位置按项目现状。
+- Snowflake ID 禁 `Number()`：后端 Long 雪花 id 超 JS `Number.MAX_SAFE_INTEGER`（2^53）。
+- `Number()` 截断后 id 不匹配，用 string 接收/比较。
+- 样式不硬编码：颜色/间距走语义 token（`src/styles/tokens.css` 等）或组件库变量。
+- 禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（主题/暗色切换失效）。
+- 语义 token 层是项目标准：新项目先建 token 层再写组件（`/project:new` 前端形态含此项）。
+- 存量项目改到即迁，token 文件位置按项目现状。
 
 ## 七、提交规范
 
-遵循项目 `AGENTS.md`/`CLAUDE.md`（若有）：commit message 中文 + conventional-commits、子仓库操作 `git -C <repo>`；提交前确认本批已过 Gate3 受影响单测 + 注释门。
+遵循项目 `AGENTS.md` / `CLAUDE.md`（若有）。commit message 中文 + conventional-commits，子仓库操作 `git -C <repo>`。提交前确认本批已过 Gate3 受影响单测 + 注释门。

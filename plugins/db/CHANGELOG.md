@@ -2,6 +2,13 @@
 
 `db` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.5.2 - 2026-12-02
+
+### 变更
+
+- 全仓 md 语法层修复，self-lint 接入 md-format 门禁第四步（第三方快照隔离）
+- 内容精简落地 + 判据沉淀 skill
+
 ## 1.5.1 - 2026-11-28
 
 ### 修复
@@ -68,4 +75,4 @@
 
 ### 新增
 
-- 新增数据库设计与迁移插件
+- 新增数据库设计与迁移插件（0.1.0）

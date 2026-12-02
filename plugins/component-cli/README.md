@@ -27,9 +27,9 @@
 
 **不适用**：
 
-- 只是查 antd/第三方库的现成 API——装本仓库的 `antd` 插件直接用。
-- 想生成业务页面/代码——本方法论聚焦「查得准」，生成类能力应建立在知识面之上。
-- 组件视觉设计、设计系统审美——查前端设计类 skill。
+- 只是查 antd/第三方库的现成 API，装本仓库的 `antd` 插件直接用。
+- 想生成业务页面/代码，本方法论聚焦「查得准」，生成类能力应建立在知识面之上。
+- 组件视觉设计、设计系统审美，查前端设计类 skill。
 
 ## 方法论骨架
 
@@ -68,8 +68,8 @@ skill 会自动加载（`user-invocable: false`，方法论类），按阶段给
 
 ## 与 `antd` 插件分工
 
-- **本插件**：教「怎么给**自研**组件库做知识 CLI」——数据契约、抽取、命令、接入、质量门。
-- **`antd` 插件**：收录官方 `@ant-design/cli` 的现成能力——查 antd 的 props/示例/token/迁移/诊断。
+- **本插件**：教「怎么给**自研**组件库做知识 CLI」，覆盖数据契约、抽取、命令、接入、质量门。
+- **`antd` 插件**：收录官方 `@ant-design/cli` 的现成能力，查 antd 的 props/示例/token/迁移/诊断。
 
 如果你要做的 CLI 面向的是「包装 antd 的公司组件库」，两个插件可以一起用：`antd:antd` 提供底层组件知识，本插件提供自研库的抽取与封装方法。
 
@@ -82,21 +82,3 @@ skill 会自动加载（`user-invocable: false`，方法论类），按阶段给
 - 本插件是**纯方法论**，不提供可执行脚手架、不写业务代码、不绑定任何具体组件库。
 - 数据契约与命令约定是通用建议，按你的组件库实际版本策略、数据源和团队习惯裁剪。
 - 不在插件里写死项目名、内部包名、绝对路径或真实凭据。
-
-## 目录
-
-```
-component-cli/
-├── .claude-plugin/plugin.json
-├── README.md
-└── skills/component-cli-method/
-    ├── SKILL.md
-    └── references/
-        ├── data-contract.md
-        ├── extraction-pipeline.md
-        ├── command-surface.md
-        ├── agent-integration.md
-        ├── source-adapters.md
-        ├── quality-and-release.md
-        └── scaffold-templates.md
-```

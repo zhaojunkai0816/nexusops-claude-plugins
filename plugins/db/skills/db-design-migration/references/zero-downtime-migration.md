@@ -1,7 +1,6 @@
 # 零停机迁移详解
 
-> db-design-migration SKILL.md 三的展开。示例以 PostgreSQL 为主，MySQL 差异逐处注明。
-> 适用边界：本参考纪律适用于「**有迁移工具 / 有存量数据**」的演进场景——全新空库初建不适用（一个 DDL 文件直接建库，不预铺版本化迁移体系，见 [schema-deliverables.md](schema-deliverables.md)）。
+> 示例以 PostgreSQL 为主，MySQL 差异逐处注明。
 
 ## 铁律：Expand-Contract 两版上线
 
@@ -13,7 +12,7 @@
 └─ 新旧代码都能跑
 ```
 
-**为什么**：一次发版里「改列 + 新代码」同时上，滚动发布期间旧实例还在跑——旧代码写不进新约束、新代码读不到旧列，必挂。破坏性操作（DROP COLUMN / SET NOT NULL / 改类型）只能在「没有代码再用旧形态」之后。
+一次发版同时上改列与新代码，滚动发布期旧实例仍在跑：旧代码写不进新约束，新代码读不到旧列，必挂。破坏性操作（DROP COLUMN / SET NOT NULL / 改类型）只能在旧代码全下线后做。
 
 ### 典型三阶段（加派生列例）
 
@@ -56,7 +55,7 @@ ALTER TABLE t VALIDATE CONSTRAINT chk_c;
 -- 4. 版本 N+1（无代码写 NULL 后）再正式 SET NOT NULL
 ```
 
-> MySQL 无 NOT VALID 分离——online DDL 的 `MODIFY ... NOT NULL` 8.0 支持 INPLACE；大表建议用默认值 + 应用层校验先行，NOT NULL 延后。
+> MySQL 无 NOT VALID 分离。online DDL 的 `MODIFY ... NOT NULL` 8.0 支持 INPLACE。大表建议用默认值加应用层校验先行，NOT NULL 延后。
 
 ## Blue-Green 双写换表（改类型/改主键/大重构）
 
@@ -81,7 +80,7 @@ CREATE TRIGGER trg AFTER INSERT OR UPDATE ON orders
 -- 5. 切读（应用配置切到 v2）→ 观察 → 切写 → 版本 N+1 删旧表与触发器
 ```
 
-要点：切读切写**分两步**、各留观察期；核对不过绝不切；回滚 = 配置切回旧表（旧表此时仍是主写或可一键追平）。
+要点：切读切写分两步、各留观察期。核对不过绝不切。回滚即配置切回旧表，旧表此时仍是主写或可一键追平。
 
 ## 迁移配套（每次必须带）
 
@@ -113,7 +112,7 @@ psql -d $DB -f "migrations/${V}.down.sql"
 psql -d $DB -c "DELETE FROM schema_migrations WHERE version='$V';"
 ```
 
-> 回滚只能回 **Contract 类**（加错列/索引，drop 回去）；**回填/双写改数据**的迁移回滚 = 从备份恢复——所以备份先行、回填可重跑（幂等）、双写期不删旧。
+> 回滚只能回 Contract 类（加错列、索引，drop 回去）。回填或双写改数据的迁移回滚等于从备份恢复，所以备份先行、回填可重跑（幂等）、双写期不删旧。
 
 ## 大表操作速查
 

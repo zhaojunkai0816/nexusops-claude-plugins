@@ -1,13 +1,13 @@
 # 安全审查
 
-OWASP 导向的安全信号与最小反例。**分级口径统一用 SKILL.md 第八节**（critical / important / suggestion）：可直接利用的漏洞 → critical（block）；防御纵深、加固类 → important；最佳实践 → suggestion。
+OWASP 导向的安全信号与最小反例。分级口径统一用 SKILL.md 第八节（critical / important / suggestion）：可直接利用的漏洞判 critical（block），防御纵深与加固类判 important，最佳实践判 suggestion。
 
 ## 认证与授权
 
-- [ ] 密码哈希用 bcrypt / argon2（❌ 见下方密码学节）
-- [ ] **每个新端点都过授权检查**——新加的接口最容易漏
+- [ ] 密码哈希用 bcrypt / argon2（反例见下方密码学节）
+- [ ] **每个新端点都过授权检查**，新加的接口最容易漏
 - [ ] 最小权限；无权限提升路径（普通角色能摸到管理操作）
-- [ ] **IDOR**（水平越权）：改一下 id 参数能看别人的资源吗——最常漏的一类
+- [ ] **IDOR**（水平越权）：改一下 id 参数能看别人的资源吗？最常漏的一类
 - [ ] 会话 token 密码学随机、有超时；敏感操作要求 MFA
 - [ ] 登录失败锁定 / 防爆破
 
@@ -174,4 +174,4 @@ const hash = await bcrypt.hash(password, 12);
 ## 日志与审计
 
 - [ ] 认证事件、权限变更落审计日志
-- [ ] 日志注入：用户输入含换行/控制字符能伪造日志行——入库前转义
+- [ ] 日志注入：用户输入含换行/控制字符能伪造日志行，入库前转义

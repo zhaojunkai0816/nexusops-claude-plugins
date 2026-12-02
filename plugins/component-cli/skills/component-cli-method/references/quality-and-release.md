@@ -1,7 +1,5 @@
 # 质量门与发布
 
-本文件是 Phase 5 的实现细节：让坏数据在流水线里变红，而不是带病发布；让测试不产生真实副作用；让版本与数据同步可追溯。
-
 ## 一、三道门
 
 ```
@@ -62,8 +60,8 @@
 
 **mock 默认值的坑**：
 
-- ❌ `vi.fn(realFunction)`：默认实现就是真实函数，`restoreAllMocks()` 后仍会执行。
-- ✅ `vi.fn(() => false)`：默认安全。
+- 反例 `vi.fn(realFunction)`：默认实现就是真实函数，`restoreAllMocks()` 后仍会执行。
+- 正例 `vi.fn(() => false)`：默认安全。
 - 注意 `vi.restoreAllMocks()` 会回落到 mock 的默认实现，不是「什么都不做」。
 
 测试里不得创建真实 GitHub issue、不得发布、不得改全局配置。

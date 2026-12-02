@@ -1,10 +1,10 @@
 # Python 后端审查信号（FastAPI / SQLAlchemy）
 
-按 diff 触达面选读，不预防性通读。每条给「扫什么 / 为什么 / 怎么判」。
+按 diff 触达面选读，不预防性通读。每条给「扫什么 / 错因 / 怎么判」。
 
 ## P0 必须拦截
 
-| 信号 | 扫什么 | 为什么 / 判据 |
+| 信号 | 扫什么 | 错因 / 判据 |
 | --- | --- | --- |
 | **async 里同步阻塞** | `async def` 内出现 `requests` / `time.sleep` / 同步 DB session / 大文件同步读写 / CPU 密集直跑 | 单事件循环被一个请求卡死，全 worker 排队；同时看是否用 `anyio.to_thread.run_sync` 包装 |
 | **外部调用无 timeout** | `httpx.AsyncClient(` / `requests.` / DB / Redis client 创建处 | 一个慢依赖拖死全服务；timeout 必须显式且分 connect/read |
@@ -17,7 +17,7 @@
 
 ## P1 应修
 
-| 信号 | 扫什么 | 为什么 |
+| 信号 | 扫什么 | 错因 |
 | --- | --- | --- |
 | **错误结构不统一** | service 抛 `HTTPException` / 返回 `None` 表失败 / 零散 `{"error": ...}` | 错误码不稳定，前端无法分支；应统一 `AppError` + 全局 handler |
 | **响应模型缺失** | 路由无 `response_model` / 返回 ORM 对象 | OpenAPI 契约失效、敏感字段可能泄漏 |

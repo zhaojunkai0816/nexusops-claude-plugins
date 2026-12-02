@@ -1,7 +1,5 @@
 # Agent 接入：skill / MCP / setup
 
-本文件是 Phase 4（agent 接入）的实现细节。CLI 能查只是基础；让 agent **想到用、用得对、装得上**，才是知识 CLI 的价值兑现。
-
 ## 一、三层接入
 
 | 层 | 形态 | 解决 | 何时做 |
@@ -9,8 +7,6 @@
 | skill | `skills/<name>/SKILL.md` | agent 知道「何时查、查哪条、别凭记忆」 | 与 CLI 同步首发 |
 | MCP | `<cli> mcp` stdio server | IDE 原生调用，省掉 shell 解析 | 有 IDE 用户时 |
 | setup | `<cli> setup` | 一键写入客户端配置/技能/工作流 | 对外分发时 |
-
-三层不是重复：skill 管「时机与纪律」，MCP 管「调用通道」，setup 管「安装摩擦」。
 
 ## 二、Skill 文件
 
@@ -59,7 +55,7 @@ allowed-tools:
 
 - 只写触发条件与工作流，不总结 CLI 内部实现。
 - 每个场景给 2–5 条命令，不要把所有 flag 列一遍。
-- 明确「不要凭记忆写 API」——这是 skill 存在的核心理由。
+- 明确「不要凭记忆写 API」。
 - 双语：如果组件库有中文用户，skill 可以给中文说明，但命令与参数保持英文。
 
 ## 三、MCP server
@@ -117,8 +113,8 @@ function toMcpResult(data: unknown) {
 
 1–2 个即可：
 
-- `<lib>-expert`：专家工作流——先查再写、别重复调用、按版本查。
-- `<lib>-page-generator`：页面生成——先拉相关组件的 info/demo/token，再写代码。
+- `<lib>-expert`：专家工作流，先查再写、别重复调用、按版本查。
+- `<lib>-page-generator`：页面生成，先拉相关组件的 info/demo/token，再写代码。
 
 prompt 文本要短，引用工具名，不要复制整份 skill。
 
@@ -149,7 +145,7 @@ prompt 文本要短，引用工具名，不要复制整份 skill。
 
 ### 幂等规则
 
-1. 读现有配置；JSON 解析失败时不要覆盖——报错退出或让用户确认。
+1. 读现有配置。JSON 解析失败时不要覆盖，报错退出或让用户确认。
 2. 合并 `mcpServers`/`servers`：只增/替换本库条目，保留其他 server。
 3. 指令文件用托管块：
 

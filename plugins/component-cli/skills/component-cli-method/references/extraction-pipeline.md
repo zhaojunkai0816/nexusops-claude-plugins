@@ -1,7 +1,5 @@
 # 抽取管线
 
-本文件是 Phase 1（抽取）的实现细节：一个数据类型一个抽取器，主流程只做编排、校验、写文件。核心纪律：**数据从源派生，抽取失败显式失败，历史快照只信自己**。
-
 ## 一、主流程
 
 ```
@@ -49,7 +47,7 @@ function extractProps(sourceDir: string, componentDir: string, componentName: st
 
 ## 三、props 抽取
 
-## 来源选择
+### 来源选择
 
 | 来源 | 何时用 | 优点 | 风险 |
 | --- | --- | --- | --- |
@@ -59,7 +57,7 @@ function extractProps(sourceDir: string, componentDir: string, componentName: st
 
 TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown 表为主。
 
-## markdown 表解析
+### markdown 表解析
 
 1. 定位 `## API`，一直到终止章节（`Design Token` / `FAQ` / `Note` / `Examples` / `When To Use` / `Best Practices` / `Semantic DOM`）之前。
 2. 按 `##` 切块，再按 `###` 切小节；无 `###` 的内容归属当前 `##`。
@@ -69,12 +67,12 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
    - default：`Default` / `默认值`
    - description：`Description` / `说明` / `描述`
    - version：`Version` / `版本`
-4. 表头识别不到 name 列时回退首列，并打警告——不要静默产空 props。
+4. 表头识别不到 name 列时回退首列并打警告，不要静默产空 props。
 5. 单元格清洗顺序：保护 `\|` → 去首尾 `|` → split → 还原 `|` → 解 `\[ \] \< \>` → 解 HTML 实体 `&lt; &gt; &amp;`。
 6. 名称列处理 `~~name~~` → `deprecated: true`（括号里若有版本号可记为废弃版本）。
 7. 版本列非空 → `since`；默认值空 → `"-"`。
 
-## 主组件 vs 子组件
+### 主组件 vs 子组件
 
 `###` 小节标签可能是：
 
@@ -83,7 +81,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 判定顺序：精确匹配 → 去后缀（props/api/options/config/ref/methods/types）后匹配 → 前缀匹配（≥4 字符）→ 单复数 → 斜杠首段 → `common API`。不匹配的归入 `subComponentProps`，键为 `Parent.Label`（标签已含点则原样）。
 
-## 常见坑
+### 常见坑
 
 - 转义竖线：`` `primary` \| `dashed` `` 是联合类型，不是列分隔。
 - HTML 实体：老文档里的 `&lt;T&gt;`、`&amp;`。
@@ -94,18 +92,18 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 ## 四、示例抽取
 
-## 来源
+### 来源
 
 - 示例目录：`demo/*.tsx` + 同名 `.md`（`## zh-CN` / `## en-US` 分段）。
 - Storybook：CSF stories（`export const Basic = {...}`）和 `argTypes`。
 
-## 规则
+### 规则
 
 1. 只收被组件文档引用的示例（如 `<code src="./demo/basic.tsx">Basic</code>`）；未被引用的内部示例跳过。
 2. 跳过 debug 示例（文档标记 `debug` 属性）。
 3. 标题从文档引用标签取，中英文分别取；缺失用文件名。
 4. 描述从同名 `.md` 的中英文 section 取。
-5. 代码原样保存，**不要格式化、不要转译、不要删 import**——agent 需要可直接复制的代码。
+5. 代码原样保存，**不要格式化、不要转译、不要删 import**。agent 需要可直接复制的代码。
 6. 旧版 embedded markdown 示例（代码块在 `.md` 里）单独适配，不要和新格式混在一个分支里。
 
 **边界**：示例文件名要稳定；重命名会改变 `demo` 命令的查询 key。建议把文件名当公开 API 对待。
@@ -123,7 +121,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 - 组件级 token 放 `component.tokens`；全局放 `store.globalTokens`。
 - `default` 缺失可留空，但 `type` 要尽量有。
 - 构建产物缺失时，从**对应版本的已发布包**获取，不能用别的版本顶替。
-- 如果目标 major 明确要求 token（如主题系统从该版本开始），缺失必须**抛错**，不能产空数组——否则 `token` 命令静默失效。
+- 如果目标 major 明确要求 token（如主题系统从该版本开始），缺失必须**抛错**，不能产空数组，否则 `token` 命令静默失效。
 
 ## 六、semantic 抽取
 
@@ -183,35 +181,14 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 校验脚本要支持 `--quiet`（只打汇总），方便 CI；退出码非 0 即阻断发布。
 
-## 十、同步自动化
-
-推荐流水线（按发布标签或定时）：
-
-1. 拉取组件库发布标签（`git ls-remote --tags` 或私有 registry API）。
-2. 每个 major 找最新稳定标签；排除预发布。
-3. checkout 标签 → 抽取主快照。
-4. 每个 minor 系列找最高补丁 → 抽取快照（已存在则跳过）。
-5. 更新 `versions.json`；只在新快照存在时写入。
-6. 清理未被索引引用的旧快照。
-7. 跑数据校验；失败则整体失败，不提交半套数据。
-8. 数据有变更 → 提交；版本变更 → 发版。
-
-**fail-closed 清单**：
-
-- 拉不到任何标签 → 失败，不发布。
-- `versions.json` 解析失败 → 失败，不覆盖。
-- 快照抽取失败 → 失败，不更新索引。
-- token 必需但缺失 → 失败。
-- registry/网络错误 → 失败；只有明确的「包/版本不存在」才可视为未发布。
-
-## 十一、打包与体积
+## 十、打包与体积
 
 - 仓库里存**可读的纯 JSON**，方便 review diff。
 - 发布前压缩（gzip）可把体积降一个量级；`prepack` 压缩、`postpack` 还原；loader 同时支持 `.json` 和 `.json.gz`。
 - 不要把压缩包提交进 git；压缩只发生在发布产物里。
 - 大文件按 major 拆分，不要一个巨型 JSON 让 agent 每次查询都全量加载。
 
-## 十二、新增一个抽取器的检查清单
+## 十一、新增一个抽取器的检查清单
 
 - [ ] 输入只有源目录/组件元数据，输出只有该类型数据。
 - [ ] 有单测覆盖正常样本 + 3 个边界样本（转义、缺失、旧格式）。

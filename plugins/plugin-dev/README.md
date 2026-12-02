@@ -6,9 +6,9 @@ Agent Skill 与插件工程一体插件：**skill 怎么设计与评**（skill-d
 
 | 组件 | 管什么 | 形态与可见性 |
 | --- | --- | --- |
-| `plugin-dev:skill-design` | skill 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词与边界纪律（不写否定边界/归属路由） / TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
+| `plugin-dev:skill-design` | skill 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词与边界纪律（不写否定边界/归属路由） / 写作编排（操作手册体：祈使句、黑白名单、模板资产化、元内容与级联收敛）/ TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
 | `plugin-dev:skill-judge` | skill 静态质量评审：触发元数据硬门（不过门=可能永远不会被触发，等级封顶）+ 8 维加权锚点评分；deep 多视角与 compare 两两对比 opt-in | 评审工具，`/plugin-dev:skill-judge` 可显式调，质检场景 Claude 也自动加载 |
-| `plugin-dev:skill-refine` | 内容与格式双轨审查手术：E/A/R 三分类 + 八项手术（description 瘦身/API 禁列举/目录复述删除/解释纪律/复述收束/必读回正文/判例瘦身/机制解释删除）+ 机检闭环与验收数字 | 手术操作规范，`/plugin-dev:skill-refine` 可显式调 |
+| `plugin-dev:skill-refine` | 内容与格式双轨审查手术：E/A/R 三分类 + 内容手术清单（description 瘦身/API 禁列举/元内容删除/解释纪律/复述收束/级联收敛/判例瘦身/机制解释删除/写作编排）+ 机检闭环与验收数字 | 手术操作规范，`/plugin-dev:skill-refine` 可显式调 |
 | `plugin-dev:plugin-structure` | 插件工程方法论：组件形态选型 / 目录骨架与发现 / plugin.json 口径 / command 调用与交互纪律 / agent 触发写法 / hook 协议、失败静默与跨平台兼容 / 校验排障 | 方法论，`user-invocable: false` |
 | `/plugin-dev:judge-skill` | 双轨验收打分编排：三机检基线 + skill-judge 单评（批量派子代理）+ 验收数字汇总，产等级与下一步 | 手动入口 command，`/plugin-dev:judge-skill <对象>` |
 | `/plugin-dev:create-plugin` | 端到端创建引导：需求理解 → 形态与组件规划（判据表）→ 澄清 → 骨架 → 实现 → 校验 → 实测 | 手动入口 command |
@@ -48,7 +48,7 @@ plugins/plugin-dev/
 └── skills/
     ├── skill-design/               # 设计方法论（references：规范对照/TDD 与评测/模式与编排）
     ├── skill-judge/                # 静态评审（references：多视角/对比协议）
-    ├── skill-refine/               # 双轨审查手术（内容八项手术 + 格式机检闭环）
+    ├── skill-refine/               # 双轨审查手术（内容手术清单 + 格式机检闭环）
     └── plugin-structure/           # 插件工程：形态/结构/manifest/command/agent/hook/校验
 ```
 

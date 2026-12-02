@@ -1,10 +1,6 @@
-# react-lint-baseline —— React 项目 ESLint 分层边界 + 参数基线
+# React 项目 ESLint 分层边界 + 参数基线
 
-> Gate1 `pnpm lint` 的机器基线（项目已有配置以项目为准，缺配置的按此追加）。三件事机械强制：
-> **分层方向**（`eslint-plugin-boundaries`：pages/ 页面域 + 顶层共享，SKILL §一口诀的机器投影）、
-> **参数上限**（核心规则 `max-params`：>4 收拢参数对象——AI 补丁式加参是膨胀主因，口径同
-> `tdd:tdd-method` refactoring-triggers）、**循环依赖**（`import/no-cycle`）。样式 / 组件库 / 构建框架
-> 等项目特化选型不在本文件（SKILL §一：agent Grep 项目现状，不假设）。
+Gate1 `pnpm lint` 的机器基线。项目已有配置以项目为准，缺配置的按此追加。强制三件事：分层方向（`eslint-plugin-boundaries`）、参数上限（`max-params` >4 收拢参数对象，口径同 `tdd:tdd-method` refactoring-triggers）、循环依赖（`import/no-cycle`）。
 
 ## eslint.config.mjs 追加（flat config）
 
@@ -38,7 +34,7 @@ import boundaries from 'eslint-plugin-boundaries'
       {
         default: 'disallow',
         message:
-          '${file.type}(${file.domain}) 禁止依赖 ${dependency.type}(${dependency.domain})——跨域共享先提顶层（SKILL §一判定口诀）',
+          '${file.type}(${file.domain}) 禁止依赖 ${dependency.type}(${dependency.domain})——跨域共享先提顶层（SKILL 目录组织节）',
         rules: [
           { from: 'domain', allow: ['shared', 'same'] },
           { from: 'shared', allow: ['shared'] },
@@ -54,15 +50,14 @@ import boundaries from 'eslint-plugin-boundaries'
 }
 ```
 
-- `eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`）；`import/no-cycle`
-  来自 `eslint-plugin-import`（多数脚手架已带，没有则 `pnpm add -D eslint-plugin-import`）；
-- `allow: ['same']` 指捕获域相同的实例（页面域只可引自己域）；文件路由框架（Next `app/` 等）把
-  `domain` pattern 对齐路由目录、`router` 类型对应路由清单文件；
-- 违规修复方向：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢
-  参数对象；环 → 拆下沉公共依赖。
+- `eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`）。
+- `import/no-cycle` 来自 `eslint-plugin-import`，多数脚手架已带，没有则 `pnpm add -D eslint-plugin-import`。
+- `allow: ['same']` 指捕获域相同的实例（页面域只可引自己域）。
+- 文件路由框架（Next `app/` 等）把 `domain` pattern 对齐路由目录，`router` 类型对应路由清单文件。
+- 违规修复方向：跨域互引 → 提顶层共享。共享层引页面 → 被引部分下沉共享层。参数 >4 → 收拢参数对象。环 → 拆下沉公共依赖。
 
 ## Gate 接线
 
-- 配置落好后无新增命令——Gate1 `pnpm lint` 一并跑，零错才算过；Gate2「组织自检」的依赖方向项由本基线机器兜底；
-- 项目真实 Gate 命令优先（`/project:new` 可填实），项目未定义则
-  按本文件通用配置执行，不凭记忆臆造。
+- 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑，零错才算过。
+- Gate2「组织自检」的依赖方向项由本基线机器兜底。
+- 项目真实 Gate 命令优先（`/project:new` 可填实）。项目未定义则按本文件通用配置执行，不凭记忆臆造。

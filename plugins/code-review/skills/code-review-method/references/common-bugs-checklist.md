@@ -1,6 +1,6 @@
 # 通用缺陷速查
 
-语言无关的通用缺陷 + 各栈高危模式。每条是**判别信号**，不是教程——命中信号再按证据四要素报告（见 SKILL.md 第七节）。资源清理类问题的代码示例在 [performance-review-guide.md](performance-review-guide.md) 内存节；SQL 注入防护在 [security-review-guide.md](security-review-guide.md)。
+语言无关的通用缺陷 + 各栈高危模式。每条是判别信号，不是教程。命中信号再按证据四要素报告（见 SKILL.md 第七节）。资源清理类代码示例见 [performance-review-guide.md](performance-review-guide.md) 内存节，SQL 注入防护见 [security-review-guide.md](security-review-guide.md)。
 
 ## 通用
 
@@ -17,7 +17,7 @@
 
 - [ ] 空 catch 吞异常（连日志都没有）
 - [ ] 泛 `catch (Exception)` 掩盖具体错误类型
-- [ ] 错误不向上传播——吞掉继续跑，脏状态向下游扩散
+- [ ] 错误不向上传播：吞掉继续跑，脏状态向下游扩散
 - [ ] 有资源分配无 finally / RAII / `with` 清理
 
 ### 资源生命周期
@@ -30,7 +30,7 @@
 ## TypeScript / JavaScript
 
 - [ ] `==` 代替 `===`（隐式类型转换）
-- [ ] `any` 逃逸类型系统——用具体类型，或 `unknown` + 类型守卫
+- [ ] `any` 逃逸类型系统，用具体类型，或 `unknown` + 类型守卫
 - [ ] async 调用漏 `await`（Promise 被丢弃，异常静默丢失）
 - [ ] `await` 无 try/catch（unhandled rejection）
 - [ ] 回调里 `this` 丢失（该用箭头函数或 `bind`）
@@ -218,7 +218,7 @@
 ## SQL（正确性类；性能类见 performance）
 
 - [ ] `= NULL` 而非 `IS NULL`（查不出行 / 漏行）
-- [ ] 跨库 collation 差异：MySQL 默认大小写不敏感、Postgres 敏感——比较语义与索引行为都受影响
+- [ ] 跨库 collation 差异：MySQL 默认大小写不敏感、Postgres 敏感，比较语义与索引行为都受影响
 - [ ] 时间语义：naive 时间戳、server-local `NOW()`、DST 边界
 - [ ] 相关多步写操作缺事务（半成功状态）
 - [ ] 字符串拼接查询（注入）→ [security-review-guide.md](security-review-guide.md)

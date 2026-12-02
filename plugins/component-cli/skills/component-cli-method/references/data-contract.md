@@ -1,7 +1,5 @@
 # 数据契约与运行时数据层
 
-本文件是 Phase 0（契约）与 Phase 2（运行时）的实现细节。目标：抽取器、CLI、MCP 三方共用一份稳定 schema；版本解析与回填规则不漂移。
-
 ## 一、核心类型
 
 ```ts
@@ -79,14 +77,6 @@ export interface MetadataStore {
 }
 ```
 
-**为什么这些字段**：
-
-- `props` 的 `type/default` 必填而非可选：agent 最常问的就是「类型是什么、默认值是什么」，缺了就等于没查到。
-- `deprecated` 用 `boolean | string`：既表达「是否废弃」，也表达「从哪个版本废弃」，lint 才能给出可行动建议。
-- `subComponentProps` 单独放：`Form.Item` 的 props 不能混进 `Form`，否则 agent 会把子组件属性写到父组件上。
-- `doc` 保存全文：`doc` 命令一次返回完整参考，避免 agent 多次往返。
-- `since` 存在 prop 级：支持按版本判断「这个属性当时有没有」。
-
 ## 二、双语规则
 
 - 所有面向人的文本都用**成对字段**：`description` / `descriptionZh`、`title` / `titleZh`、`whenToUse` / `whenToUseZh`。
@@ -152,12 +142,12 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 
 历史快照可能缺描述或 props。规则：
 
-| 字段 | 能否从主快照回落 | 原因 |
+| 字段 | 能否从主快照回落 | 说明 |
 | --- | --- | --- |
-| `description` / `descriptionZh` | ✅ | 描述是稳定文案，不随 minor 变 |
-| `props` | ❌ | API 随版本变化，跨版本回填会给出错误答案 |
-| `subComponentProps` | ❌ | 同上 |
-| `doc` / `demos` / `tokens` / `semantic` | ❌ | 都属于版本敏感内容 |
+| `description` / `descriptionZh` | 可 | 描述是稳定文案，不随 minor 变 |
+| `props` | 否 | API 随版本变化，跨版本回填会给出错误答案 |
+| `subComponentProps` | 否 | 同上 |
+| `doc` / `demos` / `tokens` / `semantic` | 否 | 都属于版本敏感内容 |
 
 如果历史快照 props 为空但自身带 `doc`，可以从**该快照自己的 doc** 解析回填（运行时解析 markdown API 表），这是允许的，因为它仍来自同一版本。回填时在副本上操作，不要修改缓存中的原对象。
 
@@ -215,7 +205,7 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 }
 ```
 
-错误只写 stderr；stdout 永远只放成功数据。
+错误只写 stderr。stdout 永远只放成功数据。
 
 ## 六、Schema 演进规则
 
@@ -224,7 +214,7 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 3. **子组件用点号限定名**（`Form.Item`），不要拆成独立顶层组件。
 4. **`category` 用稳定英文键**，中文另放 `categoryZh`；不要把展示文案当分组键。
 5. **`default` 缺失统一写 `"-"`**，不要用空串/null 混用；agent 解析时行为一致。
-6. **代码/类型字段保留原始 markdown 形式**（如 `` `primary` | `dashed` ``），不要为了好看去掉反引号——下游按需渲染。
+6. **代码/类型字段保留原始 markdown 形式**（如 `` `primary` | `dashed` ``），不要为了好看去掉反引号，下游按需渲染。
 
 ## 七、数据层验收
 
