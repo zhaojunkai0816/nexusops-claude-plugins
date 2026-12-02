@@ -1083,7 +1083,7 @@ where=guardian
 
 - skill description 的归属指针不再合法（反模式八）；分工清单只放 README 一处。
 - README 的「不归本插件」分工清单合法，但只放 README 一处。
-- 迁移指令（旧版文件怎么处理）、外部世界弃用知识（Spring Boot starter 改名、`@Deprecated`）、ADR / CHANGELOG / topics 状态段合法。
+- 迁移指令（旧版文件怎么处理）、外部世界弃用知识（Spring Boot starter 改名、`@Deprecated`）、ADR / topics 状态段合法。
 - 「不设大批量门槛」这类当前规则删了会变义，保留。
 
 ### 判据

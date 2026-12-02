@@ -1,24 +1,30 @@
-# CHANGELOG 生成（提交历史 → 用户看得懂的发布说明）
+# 功能点变更记录与发布说明（产品特性 → 用户语言）
 
-> 记录层方法论。本文件只管「怎么把提交翻译成用户语言」。
+> 记录层方法论：开发期按功能点登记产品特性，发版时把功能点与提交分组翻译成用户看得懂的发布说明。
 
 - 自动化位次：有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md)「前端 monorepo 落地」节）。
 - 其余项目由 AI 跑 `nexusops-plugins version plan` 取分组原料后翻译（半自动，禁手写编造）。
 - 本文件的方法同样用于周报月报汇总、应用商店文案等变体场景。
-- 信号来源：分类矩阵（type → CHANGELOG 归列）在 [commit-convention.md](commit-convention.md)，版本号决策在 [versioning.md](versioning.md)。
+- 信号来源：分类矩阵（type → 发布说明归列）在 [commit-convention.md](commit-convention.md)，版本号决策在 [versioning.md](versioning.md)。
+
+## 记录边界与载体
+
+- 只记产品特性/行为变化：用户或下游能感知的新增、改变、修复、移除才记；内部重构、测试、构建、依赖升级、注释清理不记（内部 release notes 变体可放宽）。
+- 一个发布单元一份 CHANGELOG：同版本同部署的模块共用一份，跨模块改动只记一次；独立发布的单元才拆。
+- 开发期按功能点记，不按提交记：功能点闭环时在 `## [Unreleased]` 记一条（不写版本号）；同一功能的多笔实现提交合成一条。
 
 把 git 提交历史变成用户看得懂的发布说明。核心价值不在罗列提交，在翻译：`feat(order): 引入乐观锁重试` 对用户是「下单更稳了，偶尔的失败会自动重试」。
 
 ## 流程
 
-1. 定范围：按用户指定取提交区间（日期区间 / 最近 N 条 / `<ref>..HEAD`）。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界）。版本模块项目直接跑 `nexusops-plugins version plan [--base <ref>]`：它按 type 矩阵算 next version 并输出 CHANGELOG 分组原料，省掉手工分类。
+1. 定范围：按用户指定取提交区间（日期区间 / 最近 N 条 / `<ref>..HEAD`）。没指定就问（默认从上一个版本到 HEAD：以上一次发版提交 `chore(release): vX.Y.Z` 为界）。版本模块项目直接跑 `nexusops-plugins version plan [--base <ref>]`：它按 type 矩阵算 next version、给发版建议并输出发布说明分组原料，省掉手工分类。
 
    ```bash
    nexusops-plugins version plan                        # 缺省基线：最近 chore(release) 发版提交
    git log --no-merges <上次发版提交>..HEAD --pretty=format:"%h %s"   # 无 CLI 时手工取（或按日期 --since）
    ```
 
-2. 分类：按 [commit-convention.md](commit-convention.md) 矩阵的「CHANGELOG 归类」列分组（✨ 新功能 / 🐛 修复 / ⚡ 优化 / 💥 破坏性变更置顶）。非规范提交按语义归类（看 diff 概要，猜不了归「其他改进」或不列）。
+2. 分类：按 [commit-convention.md](commit-convention.md) 矩阵的「发布说明归类」列分组（✨ 新功能 / 🐛 修复 / ⚡ 优化 / 💥 破坏性变更置顶）。非规范提交按语义归类（看 diff 概要，猜不了归「其他改进」或不列）。
 
 3. 翻译成用户语言，每条过三问：
    - 这个改动用户感知到什么？（不是「重构了支付模块」而是「支付加载更快了」）
@@ -50,7 +56,7 @@
 
 ## 纪律
 
-- 开发期登记 `## [Unreleased]`：变更发生时就记入 Unreleased（不写版本号），发版时整体归位为版本节，条目仍以提交历史为上游，不凭记忆编造。
+- 开发期登记 `## [Unreleased]`：功能点闭环时记入（不写版本号），不按提交记；发版时用 `version plan` 的提交清单核对有没有漏记产品可见改动，再整体归位为版本节，不凭记忆编造。
 - AI 生成，禁手写：AI 跑 `nexusops-plugins version plan` 取分组提交，再按下列规则翻译成用户语言，禁编造、禁事后补条目。
 - 不编造：每条说明必须能对应到具体 commit（hash 可查），找不到用户可感收益的改动宁可不列。
 - 不泄密：内部代号、未发布功能、安全细节（如漏洞原理）、内部系统名不进 changelog。
@@ -65,6 +71,8 @@
 
 ## 验证清单
 
+- [ ] 只列产品特性/行为变化，内部重构/测试/构建/依赖已过滤
+- [ ] 同一改动没有在多个模块 CHANGELOG 重复
 - [ ] 范围明确（起止发版提交/日期），无越界提交混入
 - [ ] 破坏性变更置顶且有迁移提示
 - [ ] 每条是用户语言，无类名/模式名/内部代号

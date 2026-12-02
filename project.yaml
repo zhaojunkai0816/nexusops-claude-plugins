@@ -59,15 +59,6 @@ nexusops:
         paths:
           - docs/references/cursor-plugins-official/**
         reason: 官方/第三方文档快照
-      # 插件 CHANGELOG 是 git 历史原文（append-only），按提交原文记录，不按 living 文档标准改写
-      - rule: repo-prose-structure
-        paths:
-          - plugins/**/CHANGELOG.md
-        reason: 历史提交原文记录（长提交/嵌套括号属历史原貌）
-      - rule: repo-source-attribution
-        paths:
-          - plugins/**/CHANGELOG.md
-        reason: 历史提交含当时代归属表述，改写即篡改历史
     repo_lint:
       # repo-uncertain-wording / repo-skill-bare-reference / repo-skill-reverse-reference 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
       allow:

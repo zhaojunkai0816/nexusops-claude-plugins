@@ -23,7 +23,8 @@
 
 - 骨架 = `project:version-management` 的 `references/versioning.md`。
 - 填项目现状：当前版本号、模块结构、发版方式 / 脚本路径、是否 0.y.z-SNAPSHOT、多模块版本布局（`${revision}` 锁步还是字面）。
-- 发版形态四类：产品库、持续部署服务、前端 monorepo、存量手工。
+- 发版形态四类：产品库、持续部署服务、前端 monorepo、无发版脚本。
+- 版本纪律按现行标准生成：开发期冻结 + 功能点记录 + 发布点写版本；Gate0 固定 `MODE=freeze`。
 - 已有版本规范跳过；未启用不生成。
 
 ## 红线与陷阱

@@ -107,9 +107,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **新增检测**：探索代码库发现新踩坑/新约定未被 rules/pitfalls 覆盖（如新增了技术栈、新出现的陷阱模式），整理成候选条目，**与用户确认后新增**（陷阱尤其需要：随代码演进出新陷阱；新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`，若是致命红线才同时提进 `.claude/rules/known-bad-patterns.md`）。
 - **重复检测**：先跑 `nexusops-insight harness --root <项目根> --format json` 拿确定性清单（逐字 / 近重复 / 概念簇 / 跨 skill / 孤儿 / 路径噪音），再按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 判读并提议：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则可加 `paths`；提交 / 凭据 / 发版 / 安全保持常驻。清单交用户确认后落盘。
 - **体量分层对账**：`.claude/rules/*.md` 会话**全量自动加载**——单文件目标 ≤150 行（`known-bad-patterns.md` 硬上限 150）。超限或明显堆料 → 提议把完整陷阱/判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选 + 索引与触发句（分层规则见 `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md`，不在此复制）；用户确认后执行。
-- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 提议补装版本模块（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `ainmm:ainmm-init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
-- **版本规范内容升级（历史机制）**：已装 `.claude/rules/versioning.md` 的项目，Grep 规则内容判断是否仍是旧「人决定」模型——出现「AI 禁改版本字段 / 人只拍板何时发 / AI 不单独发版」或缺少「AI 直接决定 / version plan / 存量模式」→ 标为内容过期，**提议按 `project:version-management` 最新骨架改写版本纪律段与 AI 纪律段**（保留项目填实现状：当前版本号/模块布局/发版命令；补「发版模式」字段），用户确认后落盘。旧模型项目同时提示切到 `nexusops-plugins version plan`（发版推导）。
-- **发版模式对账（历史机制）**：已装版本模块的项目看 `scripts/version-gate.sh` 的 `MODE`——可集中发版（有流水线，或无脚本但采用 Unreleased 累积 + 发布点统一发版）→ `MODE=freeze`；仅纯手工逐笔交付（每笔改动必须立即独立发版）→ `MODE=bump`。装错（可集中发版却 bump，版本号会变成提交计数器）→ 提议改 `MODE=freeze`；纯手工逐笔却 freeze → 改 `MODE=bump`；Maven 字面布局补 `POM_SYNC=1`。两向都要用户确认。
+- **形态漂移**（版本模块）：无 `.claude/rules/versioning.md` 但项目出现版本化交付信号（新增 `CHANGELOG.md` / 已有发版提交 `chore(release): vX.Y.Z` / deploy 发版流水线 / 多模块版本依赖）→ 按 freeze 标准补装（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `ainmm:ainmm-init` 2.5）；已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
+- **版本规范标准升级（一次改对）**：已装 `.claude/rules/versioning.md` 的项目，按现行标准一次核完并整体落盘（列清单 → 一次确认，不逐项来回）：
+  - rule 改写为「开发期冻结 + 功能点记录 + 发布点写版本」，删「每提交 bump / 每笔改动登记 / 纯手工逐笔交付用 bump」旧口径；保留项目填实现状（当前版本号/模块布局/发版命令）。
+  - `scripts/version-gate.sh` 的 `MODE` 固定 `freeze`；Maven 字面布局补 `POM_SYNC=1`。
+  - CHANGELOG 按发布单元合并，旧版本段保留为历史；Unreleased 改成功能点记录，内部重构/测试/构建条目移出。
 - **协作契约形态对账**：项目 `.claude/rules/collaboration-contract.md` ↔ `ainmm:ainmm-norms` 的 references/collaboration-contract.md 最新模板——缺新增条目（如「委派型任务：待确认点决策收账」§3.1）→ 提议补行（用户确认后落盘；只补缺失条目，不改项目特化内容——项目版是运行时真相源，模板只作补丁比对，不整体替换）。
 - **所有加减改动修改前与用户确认**——update 提议，用户认可才落盘；不自动改、不臆造。
 

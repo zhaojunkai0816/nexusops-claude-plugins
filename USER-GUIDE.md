@@ -488,7 +488,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 ## 9. 维护者备忘
 
 - 默认分支 `master`，日常开发在 `dev`；开发完合 `master`，**两个分支都要 push**。
-- 发版即一次提交：`git add` 内容后跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<信息>"`，自动 bump、同步 marketplace、生成 CHANGELOG。
+- 发版即一次提交：`git add` 内容后跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<信息>"`，自动 bump、同步 marketplace、提交。
 - 只有 `version` 变化消费方才能收到更新；改内容不 bump = 白推。
 - 收录的第三方插件不手工改内容，用 `python3 scripts/upstream.py update <插件名>` 同步。
 - 本机即时调试：把 `extraKnownMarketplaces` 临时改成 `file` 源指向本仓 `marketplace.json`，不用 push。

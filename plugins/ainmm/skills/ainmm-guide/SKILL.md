@@ -103,7 +103,7 @@ user-invocable: true
 
 5. 按转型主动拉规范细节（不被动等问）：
    - 涉及 Gate 升级 → `ainmm:ainmm-init` 的 `references/verification-gates.md`（门禁底稿）。
-   - 涉及版本管理 → `project:version-management` 给提交规范、版本纪律、CHANGELOG 生成。
+   - 涉及版本管理 → `project:version-management` 给提交规范、版本纪律、功能点变更记录与发布说明。
      - 该 skill 禁自动加载：直接读其 references，或用户要求时用。
    - 涉及契约（→ML3）→ `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC、置信度路由、SOP 写法。
    - 涉及踩坑沉淀 → `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿给清单范例。

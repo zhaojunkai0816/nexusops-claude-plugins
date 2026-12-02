@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 单提交发版：内容改动 + plugin.json/marketplace.json 版本 + CHANGELOG.md 落在同一个提交
+# 单提交发版：内容改动 + plugin.json/marketplace.json 版本落在同一个提交
 #
 # 用法:
 #   git add <内容改动>
 #   bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"
 #   bash scripts/release.sh --dry-run --patch <插件...> --message "<提交信息>"   # 只看计划
 #
-# 前置: 内容改动已 git add；插件清单与 CHANGELOG 无未提交改动；收录插件（有 upstream.json）不手工发版。
-# 流程: 写版本号 → 内容 + 清单一次提交 → 生成 CHANGELOG → amend 进同一提交。
+# 前置: 内容改动已 git add；插件清单无未提交改动；收录插件（有 upstream.json）不手工发版。
+# 流程: 写版本号 → 内容 + 清单一次提交。
 # 出参: 单提交 sha；stdout 打印各插件旧→新版本。
 # 退出码: 0 成功；1 参数/前置/校验失败。
 set -euo pipefail
@@ -55,7 +55,6 @@ marketplace=".claude-plugin/marketplace.json"
 [ -f "$marketplace" ] || die "找不到 $marketplace"
 
 declare -a manifest_paths=()
-declare -a changelog_paths=()
 declare -a plans=()
 declare -a new_versions=()
 
@@ -80,7 +79,6 @@ for p in "${plugins[@]}"; do
   plans+=("$p $old_v -> $new_v")
   new_versions+=("$new_v")
   manifest_paths+=("$pj")
-  changelog_paths+=("plugins/$p/CHANGELOG.md")
 done
 
 echo "发版计划（${bump_type}）："
@@ -90,10 +88,10 @@ if [ "$dry_run" = 1 ]; then
   exit 0
 fi
 
-# 清单与 CHANGELOG 必须干净，失败回滚时才不会误伤用户改动
-if ! git diff --quiet -- "$marketplace" "${manifest_paths[@]}" "${changelog_paths[@]}" ||
-  ! git diff --cached --quiet -- "$marketplace" "${manifest_paths[@]}" "${changelog_paths[@]}"; then
-  die "插件清单或 CHANGELOG 有未提交改动，先处理再发版"
+# 清单必须干净，失败回滚时才不会误伤用户改动
+if ! git diff --quiet -- "$marketplace" "${manifest_paths[@]}" ||
+  ! git diff --cached --quiet -- "$marketplace" "${manifest_paths[@]}"; then
+  die "插件清单有未提交改动，先处理再发版"
 fi
 
 # 内容改动必须已暂存：release.sh 把内容与版本打进同一个提交
@@ -124,19 +122,11 @@ fi
 
 git add "$marketplace" "${manifest_paths[@]}"
 
-# 先提交内容 + 清单；生成 CHANGELOG 后再 amend 进同一提交
+# 内容 + 清单一次提交
 if ! git commit -F - <<< "$message"; then
   restore_manifests
   die "提交失败（多半是 pre-commit 门），清单已回滚；修好后重跑"
 fi
-
-if ! bash scripts/generate-changelog.sh "${plugins[@]}"; then
-  git checkout HEAD -- "${changelog_paths[@]}" 2>/dev/null || true
-  die "CHANGELOG 生成失败；版本提交已存在，修好后手动 git add CHANGELOG 并 git commit --amend --no-edit"
-fi
-
-git add "${changelog_paths[@]}"
-git commit --amend --no-edit >/dev/null
 
 echo
 echo "发版完成：$(git log -1 --format='%h %s')"

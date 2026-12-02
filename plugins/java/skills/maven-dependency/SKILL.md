@@ -91,7 +91,7 @@ python3 <skill目录>/scripts/dependency_audit.py --repo-root . \
 
 ## 判例（正反对照）
 
-正例：新增一个仅本仓两个模块用的库，版本属性 + dM 进分组 pom → 模块两处引无版本 → `dependency:tree` 确认解析到目标版本、无 conflict 行 → 全量编译 + 受影响单测 → 对应单元 CHANGELOG 记一条，体检报告 R1 / R2 不新增。
+正例：新增一个仅本仓两个模块用的库，版本属性 + dM 进分组 pom → 模块两处引无版本 → `dependency:tree` 确认解析到目标版本、无 conflict 行 → 全量编译 + 受影响单测 → 对应单元的功能点变更记录记一条（仅下游可感知时），体检报告 R1 / R2 不新增。
 
 反例：
 

@@ -22,7 +22,7 @@
 
 ## 三、提交规范
 
-- **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本 + `CHANGELOG.md` 同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交/生成 CHANGELOG 并 amend）；收录插件不手工发版；`CHANGELOG.md` 不手写。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
+- **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交）；收录插件不手工发版。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `PREREQUISITES.md`）：
   - pre-commit 跑 `nexusops-plugins commit`（commit / signature / security-credential 规则组）。
   - `commit-scope-guard.py` 跨会话提交污染拦截：暂存文件最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行，显式连带 `NEXUSOPS_ALLOW_CROSS_SESSION=1`（裁定见 [`adr-20261128-commit-scope-guard.md`](../../docs/decisions/adr-20261128-commit-scope-guard.md)）。
@@ -48,5 +48,5 @@
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
 - [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。
 - [ ] 改 marketplace description 时保持一句话说明（≤150 字）；插件清单以 `.claude-plugin/marketplace.json` 为准，不再维护根 README 插件表格（见 `known-bad-patterns.md` 反模式十七）。
-- [ ] 插件产出物落点按 [`artifact-locations.md`](artifact-locations.md)：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本 + CHANGELOG 同一提交，收录插件不涉及）。
+- [ ] 插件产出物落点按 [`artifact-locations.md`](artifact-locations.md)：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本同一提交，收录插件不涉及）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；改动 push 后提醒用户重启 Claude Code 生效。

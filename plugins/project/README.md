@@ -16,7 +16,7 @@
 
 ## version-management
 
-版本管理方法论：提交规范（Conventional Commits）→ 版本纪律（SemVer / AI 时代版本模型）→ CHANGELOG，含 Gate0 版本门禁。非全员、`disable-model-invocation: true`，用户 `/project:version-management` 显式调；项目初始化 / 结构重组在用户确认启用版本模块后加载。与「版本基线」（依赖 / JDK / 框架版本，`/project:new` / `project-scaffold` 管）是两件事。
+版本管理方法论：提交规范（Conventional Commits）→ 版本纪律（SemVer / AI 时代版本模型）→ 功能点变更记录与发布说明，含发版建议与 Gate0 版本门禁。非全员、`disable-model-invocation: true`，用户 `/project:version-management` 显式调；项目初始化 / 结构重组在用户确认启用版本模块后加载。与「版本基线」（依赖 / JDK / 框架版本，`/project:new` / `project-scaffold` 管）是两件事。
 
 skill references（`project-scaffold`）：
 

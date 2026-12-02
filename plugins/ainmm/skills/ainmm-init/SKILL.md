@@ -171,7 +171,7 @@ copy 模板（已存在用 `--force`）→ 按段填实 → `templates.py check`
 | --- | --- |
 | `context-layering.md` | `ainmm:ainmm-norms` 的 `references/context-layering.md` |
 | `verification-gates.md` | 底稿 `references/verification-gates.md`，按栈填 Gate1-4 |
-| `versioning.md` | 仅 Q2 启用；骨架 `project:version-management` 的 `references/versioning.md` |
+| `versioning.md` | 仅 Q2 启用；骨架 `project:version-management` 的 `references/versioning.md`（开发期冻结 + 功能点记录 + 发布点写版本） |
 | `known-bad-patterns.md` | `known-bad-patterns.md.tmpl` copy → 每栈 3-5 条 → check |
 | `.claude/pitfalls/<stack>-pitfalls.md` | cp `references/pitfalls/` 底稿 + Grep 项目特化 |
 | `collaboration-contract.md` | 整文件 cp `ainmm:ainmm-norms` 的 `references/collaboration-contract.md` |
@@ -194,7 +194,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 - 脚本落三个门禁脚本到 `scripts/`：`commit-gate.sh` / `check-ai-signature.sh` / `provenance.mjs`。
 - 脚本把门禁脚本接入三个转发 hook：`pre-commit` / `commit-msg` / `post-commit`。
   - 模板在 [references/templates/githooks/](references/templates/githooks/)。
-- Q2 启用版本模块：先把 `version-gate.sh` 拷到项目 `scripts/`（源 `project:version-management`）。
+- Q2 启用：拷 `version-gate.sh` 到 `scripts/`（源 `project:version-management`，固定 `freeze`）。
   - 脚本检测到即自动接进 pre-commit。
 - husky 项目传 `--husky <子包>/.husky`。
 - 幂等：已有项目脚本默认不覆盖（`--force` 覆盖），转发 hook 可重跑刷新。

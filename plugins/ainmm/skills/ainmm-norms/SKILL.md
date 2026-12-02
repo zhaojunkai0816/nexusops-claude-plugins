@@ -65,7 +65,7 @@ user-invocable: false
 
 ## 版本管理（正交模块，非本 skill 核心）
 
-版本方法与 Gate0 版本门禁是非全员正交模块，独立于本 skill，见 `project:version-management`（提交规范 + 版本纪律 + CHANGELOG 生成三层一体）。
+版本方法与 Gate0 版本门禁是非全员正交模块，独立于本 skill，见 `project:version-management`（提交规范 + 版本纪律 + 功能点变更记录三层一体）。
 
 发版推导 `nexusops-plugins version plan`。Gate0 `nexusops-plugins version check` 管 freeze / bump 存在性 / pom 同步，项目 hook 薄入口 version-gate.sh。
 

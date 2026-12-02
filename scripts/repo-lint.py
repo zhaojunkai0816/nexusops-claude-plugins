@@ -34,7 +34,7 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
                           ainmm:ainmm-norms 的 references/context-layering.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 ainmm:ainmm-norms 的
-                          references/retired-contracts.md 改现行口径；ADR / CHANGELOG 等历史载体豁免
+                          references/retired-contracts.md 改现行口径；ADR 等历史载体豁免
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -525,7 +525,7 @@ RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
     "repo-prose-structure": "拆分顺序：拆小节 → 拆子列表 → 拆段落；边界分工写 description",
     "repo-prose-layout": "启发式：列举改列表、小节拆细、深层列表改子节、伪标题改 ###",
-    "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR / CHANGELOG 属历史不改",
+    "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR 属历史不改",
 }
 
 
@@ -784,9 +784,6 @@ def prose_files(plugins):
             continue
         for rel_path, full in md_files(plugin):
             if is_vendored_file(rel_path, plugin) or rel_path in PROSE_FILE_SKIP:
-                continue
-            # CHANGELOG 由 release 脚本从提交信息生成，属 append-only 历史，不适用正文规则
-            if rel_path.endswith("/CHANGELOG.md"):
                 continue
             if "/evals/" in rel_path:
                 continue
@@ -1344,9 +1341,6 @@ def check_r7_r8_words(plugins):
         for rel_path, full in md_files(plugin):
             if is_vendored_file(rel_path, plugin):
                 continue
-            # CHANGELOG 是生成的提交历史，来源归属句按历史事实保留
-            if rel_path.endswith("/CHANGELOG.md"):
-                continue
             # 反模式十二：来源归属句只允许放插件 README（外部开源借鉴只在 README 署名），
             # skill 面（SKILL.md/references/agents/commands）一律拦截；README 豁免。
             is_plugin_readme = rel_path == f"{plugin_dirname(plugin)}/{plugin}/README.md"
@@ -1826,8 +1820,6 @@ def check_r24_stale_policy(plugins):
 
     for rel_path, full in targets:
         if rel_path in RETIRED_SKIP_FILES or rel_path.startswith(RETIRED_SKIP_PREFIXES):
-            continue
-        if rel_path.endswith("CHANGELOG.md"):
             continue
         for lineno, line in enumerate(read_text(full).splitlines(), 1):
             hit = next((signature for signature in signatures if signature in line), None)
