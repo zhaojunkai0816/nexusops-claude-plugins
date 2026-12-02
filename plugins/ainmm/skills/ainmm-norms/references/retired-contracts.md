@@ -54,7 +54,7 @@
 ## 项目级观测脚手架
 
 - 旧口径：项目 `.claude/observation/scripts/obs-capture.sh` 自采集，settings hooks 旧扁平格式。
-- 现行口径：插件级 hook 采集到项目台账 `.claude/logs/observation/events.log`（整根 gitignore，不进 git）。
+- 现行口径：插件级 hook 采集到全局台账 `~/.claude/observation/events.log`（不进 git）。
 - 检测点：`.claude/settings.json` hooks 条目、`.claude/observation/` 目录。
 - 处置：移除旧 hooks 条目，修嵌套格式；旧目录只提示归档，不自动删。
 

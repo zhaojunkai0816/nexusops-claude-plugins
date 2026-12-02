@@ -31,7 +31,6 @@ const flush = async () => {
  * spawnDeny/toolDeny 是闭包开关（on 不能在首调 $ 后再注册）：deny=true 底层改答 mod 主动
  * 拒收形状 {deny}；isError=true 改答权限拒绝形状（2026-10-22 headless spike 实测：
  * { ref, isError: true, result: 'Error: …', text: '…' }，证据 /tmp/lifeguard-spike/out/toolcall.jsonl）。
- * stats 是 obs-report.py --summary-json 的桩应答（快捷入口概览行），测试中途可翻转。
  */
 type DenySwitch = { deny?: boolean; isError?: boolean }
 
@@ -48,11 +47,6 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   const runs: string[][] = []
   const commands: string[] = []
   const paneOpens: { id: string; focus?: boolean }[] = []
-  const stats = {
-    code: 0,
-    body: JSON.stringify({ sessions: 5, skill_prompts: 7, tok_in: 120000, tok_out: 34000 }),
-    err: '',
-  }
   /** turn.step 桩应答的 usage（null = 中断零响应；测试中途可翻转） */
   const stepUsage = { value: USAGE as typeof USAGE | null }
   on('session.id', () => ({ value: sid }))
@@ -71,18 +65,14 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   on('process.run', (_$, e) => {
     const [program, script, flag, ...rest] = e.argv
     if (String(script) === '--version') {
-      // 解释器探测桩:仅 python3 应答可用 → resolvePython 跨平台稳定解析出 python3(探测不记入 runs)
-      return { value: { exitCode: program === 'python3' ? 0 : 1, stdout: '', stderr: '' } }
+      // 解释器探测桩:仅 node 应答可用 → resolveNode 跨平台稳定解析出 node(探测不记入 runs)
+      return { value: { exitCode: program === 'node' ? 0 : 1, stdout: '', stderr: '' } }
     }
     runs.push(e.argv)
-    if (program === 'python3' && String(script).endsWith('obs-capture.py') && flag === '--append') {
+    if (program === 'node' && String(script).endsWith('obs-bridge.mjs') && flag === '--append') {
       expect(e.init?.timeoutMs, 'append 带超时兜底').toBe(APPEND_TIMEOUT_MS)
       appends.push(rest)
       return { value: { exitCode: 0, stdout: '', stderr: '' } }
-    }
-    if (program === 'python3' && String(script).endsWith('obs-report.py')) {
-      expect(e.init?.timeoutMs).toBe(APPEND_TIMEOUT_MS)
-      return { value: { exitCode: stats.code, stdout: stats.body, stderr: stats.err } }
     }
     return { value: { exitCode: 1, stdout: '', stderr: '' } }
   })
@@ -106,7 +96,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   on('tool.call', () =>
     toolDeny.deny ? { deny: 'refused' } : toolDeny.isError ? PERMISSION_DENIED : { result: 'ran' },
   ) // tool.call 底层自答（任务 marker 测试驱动用）
-  return { appends, runs, commands, paneOpens, stats, stepUsage }
+  return { appends, runs, commands, paneOpens, stepUsage }
 }
 
 /** skill.prompt 驱动入参（带 v2.1.299+ 来源字段——本地 d.ts 未收录，断言收窄） */
@@ -365,13 +355,13 @@ describe('register 事件流', () => {
     ])
   })
 
-  test('append 走单写入口：python3 + 插件内 obs-capture.py --append', async ($, on) => {
+  test('append 走单写入口：node + 插件内 obs-bridge.mjs --append', async ($, on) => {
     const { runs } = wire(on, 'sess-append')
     await $.skill.prompt(skillEvent({}))
     await flush()
     const argv = runs[0] ?? []
-    expect(argv[0]).toBe('python3')
-    expect(String(argv[1])).toContain('obs-capture.py')
+    expect(argv[0]).toBe('node')
+    expect(String(argv[1])).toContain('obs-bridge.mjs')
     expect(argv[2]).toBe('--append')
   })
 })

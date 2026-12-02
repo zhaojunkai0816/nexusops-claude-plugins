@@ -8,7 +8,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -35,6 +35,13 @@
             "shell": "bash",
             "onFailure": "continue",
             "statusMessage": "记忆保鲜检查…"
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" obs-doctor.mjs",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue"
           }
         ]
       }
@@ -45,7 +52,7 @@
           {
             "type": "command",
             "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -58,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 2,
             "shell": "bash",
             "onFailure": "continue"
@@ -72,7 +79,7 @@
           {
             "type": "command",
             "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -86,7 +93,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -100,7 +107,7 @@
           {
             "type": "command",
             "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -126,7 +133,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"
@@ -155,7 +162,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" ../../scripts/obs-capture.py",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue"

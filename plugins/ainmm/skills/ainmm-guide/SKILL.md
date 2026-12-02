@@ -39,7 +39,7 @@ user-invocable: true
      - 外加 ArchUnit 或 code-review-graph 约束、测试配置、known-bad-patterns 是否挂 Gate。
    - D4 协作契约：协作契约文档、AGENTS.md 或 CLAUDE.md 里的 SOP、置信度路由、偏航检测信号。
    - D5 自进化：`MEMORY.md`、known-bad-patterns 更新活跃度、观测飞轮、指标监控、跨项目复用证据。
-     - 项目观测台账 `.claude/logs/observation/events.log`。
+     - 全局观测台账 `~/.claude/observation/events.log`。
      - 报告目录 `.claude/reports/ainmm/observation/`，跑法见 `ainmm:ainmm-observation`。
 
 #### 打分与定级

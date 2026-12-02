@@ -28,7 +28,7 @@
 - **多模块形态**：multi 工作区/monorepo 的知识库集中根 docs/，模块按需薄建。
 - **版本模块**：经用户确认选装，信号只作推荐，方法论见 `project:version-management`。
 - **署名校验 + 溯源**：默认装。
-- **观测**：观测台账由 hook 自动落项目 `.claude/logs/observation/`（整根 gitignore），无需脚手架预建。
+- **观测**：观测台账由 hook 自动落全局 `~/.claude/observation/`（不进 git），无需脚手架预建。
 
 ```
 <项目根>
@@ -54,7 +54,7 @@
 - **文档分布**：根目录/模块目录散落的 `.md` 文件（哪些是知识文档该进 docs/、哪些是临时/过程产物该留原处）。
 - **上下文**：根有无 `AGENTS.md`、`CLAUDE.md`、`README.md`；三者各自承载什么（职责是否混淆——README 是否塞满了 AGENTS.md 该有的地图知识、CLAUDE.md 是否与 AGENTS.md 重复）。
 - **memory**：根 `MEMORY.md`、`.claude/memory/`、散落在别处的记忆文件。
-- **机制**：`.claude/rules/`（机制文件存在性：verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态）、`.claude/pitfalls/`（观测台账 hook 自动落 `.claude/logs/observation/`，无需脚手架检查）。
+- **机制**：`.claude/rules/`（机制文件存在性：verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态）、`.claude/pitfalls/`（观测台账 hook 自动落全局 `~/.claude/observation/`，无需脚手架检查）。
 - **git 状态**：是否干净（重组动作能否被 git 跟踪、好回滚）。
 
 ## 2. 识别重组点（问题清单，按 A-E 逐类判定）
@@ -131,7 +131,7 @@
 | 移动 | xxx.md / yyy.md | docs/requirements/ 或 docs/architecture/ | 低 |
 | 收敛 | README.md | 只留项目入口，地图知识移 AGENTS.md | 中 |
 | 归位 | 散落记忆 | .claude/memory/ + MEMORY.md 索引 | 中 |
-| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:ainmm-init` 步骤 3/8-9，版本模块经用户确认选装；观测台账 hook 自动落 `.claude/logs/observation/`，无需脚手架） | 低 |
+| 补建 | —— | .claude/rules/ + pitfalls/（同 `ainmm:ainmm-init` 步骤 3/8-9，版本模块经用户确认选装；观测台账 hook 自动落全局 `~/.claude/observation/`，无需脚手架） | 低 |
 | 补建 | —— | PREREQUISITES.md（环境预装清单，同 `ainmm:ainmm-init` 步骤 5，按项目栈裁剪） | 低 |
 | 标记 | 孤儿文档 | 不动，标孤儿 | 中 |
 ```

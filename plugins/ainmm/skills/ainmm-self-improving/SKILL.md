@@ -55,7 +55,7 @@ user-invocable: false
 | | Self-Improving（本 skill） | observation 飞轮 |
 | --- | --- | --- |
 | 沉淀对象 | 项目业务知识（经验/陷阱/纠正） | 插件库 skill 体系（description/分级/取舍） |
-| 视角 | 项目视角，知识进项目 git | 维护视角，数据进项目 `.claude/logs/observation/` 台账 |
+| 视角 | 项目视角，知识进项目 git | 维护视角，数据进全局 `~/.claude/observation/` 台账 |
 | 执行入口 | SOP ⑧ 提取 + `/ainmm:update` 回写 | `ainmm:ainmm-observation` 报告 |
 
 ## 1. 学习事件类型学（五类）
@@ -78,10 +78,10 @@ user-invocable: false
 - 收尾报 outcome（与提取并行，漏报可容忍）：本会话实际用过且能判断效果的知识（skill / memory 条目 / rules 引用），跑一次观测采集自报成败。
 
   ```bash
-  python3 "${CLAUDE_PLUGIN_ROOT}/scripts/obs-capture.py" outcome <success|failure> --skills "<逗号分隔全名>" --memo "<一句话原因>"
+  nexusops-obs outcome <success|failure> --skills "<逗号分隔全名>" --memo "<一句话原因>"
   ```
 
-  `${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/scripts/obs-capture.py`。
+  `command -v nexusops-obs` 为空时跳过自报并说明依赖未安装（不影响任务收尾）。
 
   outcome 纪律：
 
@@ -214,7 +214,7 @@ user-invocable: false
 
 另两项对账：同类沉淀 ≥3 次未升维 → 两型升维建议（知识型进 rules / 操作型固化 skill·hook，用户确认后落盘，见 §5），索引↔正文对账（既有）。
 
-固化效果对账（升维出的 skill）：项目观测台账 `.claude/logs/observation/events.log` 的 `skill` 事件采集所有 Skill 工具触发（含项目级 skill，不按插件过滤），对账时 grep 台账拿「固化后用没用」的客观证据。固化后同类任务仍次次手写不走 skill → description 边界没写好（修 description 触发边界）或流程其实不稳（降级回 memory 条目）。hook 型固化（无人受益/误报频发）靠 update 人工对账修正。固化不是终点，效果闭环。
+固化效果对账（升维出的 skill）：全局观测台账 `~/.claude/observation/events.log` 的 `skill` 事件采集所有 Skill 工具触发（含项目级 skill，不按插件过滤），对账时 grep 台账拿「固化后用没用」的客观证据。固化后同类任务仍次次手写不走 skill → description 边界没写好（修 description 触发边界）或流程其实不稳（降级回 memory 条目）。hook 型固化（无人受益/误报频发）靠 update 人工对账修正。固化不是终点，效果闭环。
 
 ## 8. 反模式（正反成对）
 

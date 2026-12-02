@@ -1,4 +1,4 @@
-// knowledge-reminder.test.mjs —— 知识沉淀候选提醒测试（项目级候选文件、项目归属过滤、同日一次去重、静默兜底）。
+// knowledge-reminder.test.mjs —— 知识沉淀候选提醒测试（全局候选文件、项目归属过滤、同日一次去重、静默兜底）。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -24,9 +24,14 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-/** 项目 cwd 的当日 distill 文件路径（项目级 .claude/logs/observation）。 */
+/** 临时项目对应的全局观测目录（NEXUSOPS_OBS_HOME 隔离）。 */
+function globalFor(root) {
+  return join(root, 'obs-global')
+}
+
+/** 全局观测目录的当日 distill 文件路径。 */
 function distillPath(root) {
-  const dir = join(root, '.claude', 'logs', 'observation')
+  const dir = globalFor(root)
   mkdirSync(dir, { recursive: true })
   return join(dir, `distill-${today()}.md`)
 }
@@ -35,12 +40,12 @@ function writeDistill(root, lines) {
   writeFileSync(distillPath(root), `${lines.join('\n')}\n`)
 }
 
-/** 以 cwd=root 跑脚本（payload.cwd 决定读取哪个项目的观测目录）。 */
+/** 以 cwd=root 跑脚本（payload.cwd 决定项目归属，NEXUSOPS_OBS_HOME 决定读哪个全局候选文件）。 */
 function run(root, cwd = root) {
   return spawnSync(process.execPath, [SCRIPT], {
     input: JSON.stringify({ hook_event_name: 'Stop', session_id: 'sid', cwd }),
     encoding: 'utf8',
-    env: process.env,
+    env: { ...process.env, NEXUSOPS_OBS_HOME: globalFor(root) },
   })
 }
 

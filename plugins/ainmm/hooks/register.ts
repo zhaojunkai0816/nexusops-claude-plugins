@@ -2,7 +2,7 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 
 // —— 观测采集升级（ainmm 的 mod 组件，与 settings hook 快照并存）——
 //
-// settings hook（obs-capture.py stdin 模式）只能看到工具调用快照，三类信号它拿不到，
+// settings hook（nexusops-obs capture stdin 模式）只能看到工具调用快照，三类信号它拿不到，
 // mod 在进程内补采（纯 observe：next(e) 直通 + .catch fail-open，全程静默）：
 //   1. skill.prompt —— skill 真实展开（Skill 工具调用、自动加载、命令展开都经过这里），
 //      附来源与插件名（src=/plugin= 字段需 Claude Code v2.1.299+，旧版运行时读不到记 -）。
@@ -29,27 +29,25 @@ import type { Engine, On, PluginOptions } from 'claude-code'
 //      无 end 超时任务由报告侧标 auto-closed）。
 //
 // 台账写入口不变：$.fs.write 是整文件替换（非 append 且有 4MiB 上限）——一律
-// $.process.run 起 obs-capture.py --append（python 侧统一做轮转/权限/开关，单写入口）。
-// 双记去重放报告侧：同会话有 skill-prompt/agent-spawn 时 obs-report.py 只认 mod 行
-// （「mod 事件优先、快照兜底」，见 obs-report.py 口径备忘）。
+// $.process.run 起 obs-bridge.mjs → nexusops-obs capture --append（CLI 侧统一做轮转/权限/开关，单写入口）。
+// 双记去重放报告侧：同会话有 skill-prompt/agent-spawn 时 nexusops-obs report 只认 mod 行
+// （「mod 事件优先、快照兜底」，见报告 §6 口径备忘）。
 
-/** 单条台账 append 的进程超时（ms）：python 只做一次写，给足冷启动余量 */
+/** 单条台账 append 的进程超时（ms）：CLI 只做一次写，给足冷启动余量 */
 export const APPEND_TIMEOUT_MS = 10_000
 
-// —— python 解释器探测（Windows 无 python3 常名，仅 python/py；解释器解析链 + 进程级缓存）——
+// —— Node 解释器探测（mod 无 process 全局，经 PATH 解析；进程级缓存）——
 
-/** 候选统一 python3 → python → py：macOS/Linux 首个即中；Windows 上 python3 spawn 失败
- *  （ENOENT，mod 运行时无 process 全局，不判平台）自然落到 python/py。
- *  WindowsApps 的 python 商店 stub --version 退出码非 0，探测同样跳过，无须特判。 */
-const PY_CANDIDATES: readonly string[] = ['python3', 'python', 'py']
+/** 候选 node → node.exe：macOS/Linux 首个即中；Windows 上 node 解析失败自然落到 node.exe。 */
+const NODE_CANDIDATES: readonly string[] = ['node', 'node.exe']
 
-let pyProbe: Promise<string | null> | undefined
+let nodeProbe: Promise<string | null> | undefined
 
-/** 探测 PATH 上可用的 python 解释器（进程级缓存含 in-flight；全缺返回 null，调用方静默跳过——失败静默红线）。
- *  settings hook 侧的 obs-capture.sh 同链解析，两处语义一致。 */
-export function resolvePython($: Engine): Promise<string | null> {
-  pyProbe ??= (async () => {
-    for (const cand of PY_CANDIDATES) {
+/** 探测 PATH 上可用的 Node（进程级缓存含 in-flight；全缺返回 null，调用方静默跳过——失败静默红线）。
+ *  settings hook 侧的 obs-hook.sh 直接 exec CLI，两处写入口语义一致。 */
+export function resolveNode($: Engine): Promise<string | null> {
+  nodeProbe ??= (async () => {
+    for (const cand of NODE_CANDIDATES) {
       const ok = await $.process
         .run([cand, '--version'], { timeoutMs: 3_000 })
         .then(r => r.exitCode === 0)
@@ -58,7 +56,7 @@ export function resolvePython($: Engine): Promise<string | null> {
     }
     return null
   })()
-  return pyProbe
+  return nodeProbe
 }
 
 /** agentId→类型映射条数上限（长会话/多子代理防无限增长，超出丢最旧） */
@@ -391,20 +389,20 @@ export function register(on: On, options: PluginOptions | undefined) {
 
 // —— 台账写入（$ 只出现在模块顶层函数里——validate 硬约束）——
 
-/** 追加一行台账（fire-and-forget；解释器经 resolvePython 解析链定位，探测失败/全缺静默跳过，绝不阻塞事件链） */
+/** 追加一行台账（fire-and-forget；Node 经 resolveNode 解析链定位，探测失败/全缺静默跳过，绝不阻塞事件链） */
 function append($: Engine, etype: string, sid: string, cwd: string, parts: readonly string[]): void {
-  void resolvePython($)
-    .then(py => {
-      if (py === null) return undefined
+  void resolveNode($)
+    .then(node => {
+      if (node === null) return undefined
       return $.process.run(
-        [py, `${$.plugin.root}/scripts/obs-capture.py`, '--append', etype, sid, cwd, ...parts],
+        [node, `${$.plugin.root}/hooks/scripts/obs-bridge.mjs`, '--append', etype, sid, cwd, ...parts],
         { timeoutMs: APPEND_TIMEOUT_MS },
       )
     })
     .catch(() => {}) // 静默红线：写失败不弹错
 }
 
-/** 取会话标识 [sid, cwd]；失败按空串记（python 侧照样成行） */
+/** 取会话标识 [sid, cwd]；失败按空串记（CLI 侧照样成行） */
 async function contextOf($: Engine): Promise<[string, string]> {
   const sid = await $.session.id().catch(() => '')
   const cwd = await $.session.cwd().catch(() => '')

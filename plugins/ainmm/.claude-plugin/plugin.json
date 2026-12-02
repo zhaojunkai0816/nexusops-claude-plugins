@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ainmm",
-  "version": "6.2.0",
+  "version": "6.3.0",
   "description": "AI Native 上下文演进与项目知识库：/ainmm:update 漂移对账与结构重组 + /ainmm:eval harness 效果评估 + 知识库三入口 /ainmm:organize 整理、/ainmm:audit 体检、/ainmm:curate 生命周期治理；ainmm-init 上下文初始化（/project:new 加载）+ 协作规范/学习/观测/知识库方法论 skill 集",
   "userConfig": {
     "AINMM_OBS_ENABLED": {
       "type": "boolean",
       "title": "观测采集开关",
-      "description": "项目级观测采集（.claude/logs/observation 台账）总开关，默认开；关闭后不再记录 skill 使用事件"
+      "description": "全局观测采集（~/.claude/observation 台账）总开关，默认开；关闭后不再记录 skill 使用事件"
     },
     "AINMM_OBS_FULL": {
       "type": "boolean",

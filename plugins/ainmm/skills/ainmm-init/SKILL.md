@@ -355,7 +355,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 
 ## 10. 观测脚手架清理
 
-采集已由插件级 hook 接管，台账落当前项目 `.claude/logs/observation/`（整根 gitignore）；本 skill 不往项目装任何观测脚手架。
+采集已由插件级 hook 接管，台账落全局 `~/.claude/observation/`（不进 git）；本 skill 不往项目装任何观测脚手架。
 唯一动作：清理旧版（≤0.10）项目级脚手架：
 
 1. 读项目 `.claude/settings.json`（无则零动作）。
@@ -364,11 +364,11 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
    - python3 读现有 → 删观测条目 → 保留其余 → 写回。
    - `json.loads` round-trip 校验，失败还原不落盘。
 4. 旧版 `.claude/observation/` 目录不删不动，提示用户可自行归档或删除。
-5. 全新项目零动作，输出说明「观测已由插件 hook 采集到项目 `.claude/logs/observation/`」。
+5. 全新项目零动作，输出说明「观测已由插件 hook 采集到全局 `~/.claude/observation/`」。
 
 > settings.json 的 hooks 条目必须是 `{"matcher", "hooks": […]}` 嵌套结构。
 > 扁平旧格式（`"hook"` 单数键）会让整个 settings.json 解析失败连累 permissions，检测到先修复为嵌套再移除（用户确认后改）。
-> 采集架构与台账格式见 `ainmm:ainmm-observation` 与 `scripts/obs-capture.py` 文件头。
+> 采集架构与台账格式见 `ainmm:ainmm-observation` 与 `nexusops-obs`（CLI 仓 `@nexusops/plugins-observability`）。
 
 完成判据：无旧条目或已确认清理；输出说明采集现状。
 
@@ -453,4 +453,4 @@ agent 自理，不拿「请自己跑命令」打发用户：
 | 门禁底稿（门序 / 判定口径 / 受影响集表 / 全量触发条件） | 本 skill 的 `references/verification-gates.md` |
 | collaboration-contract / known-bad-patterns 骨架 | `ainmm:ainmm-norms` skill 的 references |
 | 版本模块方法论（Q2 启用后才引用） | `project:version-management` |
-| 观测台账机制明细 | `ainmm:ainmm-observation` skill 与 `scripts/obs-capture.py` 文件头 |
+| 观测台账机制明细 | `ainmm:ainmm-observation` skill 与 `nexusops-obs` |

@@ -27,7 +27,7 @@ const flush = async () => {
 
 /**
  * 模拟会话：hooks.json 装载的 lifeguard 会先装配 register.ts 的观测采集，桩要喂饱两者——
- * register.ts 需要 session.id/cwd、process.run（obs-capture）；lifeguard 需要 session.usage、
+ * register.ts 需要 session.id/cwd、process.run（obs 采集）；lifeguard 需要 session.usage、
  * ui.status/toast、session.measure/compact。桩全部在首调 $ 前注册；运行中翻转用闭包状态。
  * sid 每条测试唯一：会话哨兵对表发现 sid 变化即清零状态——测试隔离与哨兵行为同点验证。
  */
