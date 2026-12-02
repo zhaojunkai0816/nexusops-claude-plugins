@@ -1,6 +1,6 @@
 ---
 name: go-cli-worker
-description: "Go CLI 与后台 worker / daemon 编写规范，覆盖命令结构、配置、退出码、信号停机、重试与幂等、定时与批处理任务。当用户要「写 Go CLI、cobra 怎么用、Go daemon、Go worker、后台任务、cron 定时任务、优雅退出、重试退避、单实例锁、backfill 命令」或提到 Go CLI / 后台服务时使用。"
+description: "Go CLI 与后台 worker / daemon 编写规范。当用户要「写 Go CLI、cobra 怎么用、Go daemon、Go worker、后台任务、cron 定时任务、优雅退出、重试退避、单实例锁、backfill 命令」或提到 Go CLI / 后台服务时使用。"
 user-invocable: false
 paths:
   - "**/cmd/**"
@@ -11,7 +11,7 @@ paths:
 
 # go-cli-worker —— CLI 与后台 worker / daemon
 
-本 skill 定 CLI 与后台 worker / daemon 的结构与生命周期纪律。并发细节归 `go:go-concurrency`，数据访问归 `go:go-data-access`。
+先分流两类任务：一次性命令原型（跑完即退）按 §一–§四、§九 走；常驻 worker / daemon / cron（长跑）按 §五–§八 走（§二配置优先级、§四信号处理两族通用）。两族生命周期不同，各走各的章节，不合成一段通用清单。
 
 ## 一、CLI 结构
 
@@ -22,6 +22,8 @@ paths:
 - 全局 flag（`--config`、`--verbose`、`--json`）挂根命令。
 - 命令用 `RunE` 返回 error，由根命令统一转退出码并打印，不在每个命令里 `os.Exit`。
 - 结果写 stdout（支持 `--json`），日志写 stderr，脚本可安全管道 stdout。
+
+> 搭新 CLI 或重构命令树时读 [`references/cli-template.md`](references/cli-template.md)（目录与 main / root / 子命令 / 配置合并 / 输出模板）；只改单个子命令不预载。worker / daemon 模板不在此预载。
 
 ## 二、配置优先级
 
@@ -75,6 +77,8 @@ func Execute() int {
 - 健康自检：daemon 提供 `status` 子命令或本地 socket 探活，状态文件写 PID、启动时间、版本。
 - 退出清理：连接、临时文件、子进程、锁文件在 `defer` 或 Stop 中释放。
 
+> 写 worker / daemon、消息消费、cron 或 backfill 时读 [`references/worker-patterns.md`](references/worker-patterns.md)（入口、消费循环、退避、outbox、锁、cron、backfill 模板）；只改单个处理函数不预载。CLI 骨架不在此预载。
+
 ## 六、重试与退避
 
 - 只重试可重试错误：网络超时、429、5xx、死锁/序列化冲突。
@@ -107,16 +111,3 @@ func Execute() int {
 - 限流：批间 sleep、并发上限，避免拖垮数据库。
 - 进度与对账：日志输出已处理、剩余、失败，结束时给汇总并可抽样校验。
 - 不把 backfill 逻辑塞进常驻 worker 的启动路径。
-
-> CLI 骨架见 [`references/cli-template.md`](references/cli-template.md)；worker / daemon / outbox / retry 模板见 [`references/worker-patterns.md`](references/worker-patterns.md)，搭 CLI 或后台服务时读。
-
-## 十、产出前自查
-
-- [ ] 凭据走环境变量或系统密钥链，不落配置文件。
-- [ ] 退出码稳定，错误写 stderr，结果写 stdout。
-- [ ] 信号处理覆盖长任务，二次信号强制退出。
-- [ ] daemon 有单实例锁、状态文件、日志落盘、退出清理。
-- [ ] 重试只针对可重试错误，有退避、抖动、上限与 ctx。
-- [ ] 消费与任务幂等，outbox 与 DLQ 按需接入。
-- [ ] cron 时区显式，分布式下防重叠。
-- [ ] backfill 可 dry-run、可重入、有限流与进度。

@@ -58,7 +58,5 @@ internal/scheduler/      # cron/周期任务
 ## 四、反例
 
 - `internal/common/`、`utils/`、`helpers/` 全家桶：职责不清，最后什么都能往里塞。
-- handler 里直接 `pgxpool.Query`：事务边界失控，测试要造真库。
 - service 返回 `*http.Request` 或 `http.ResponseWriter`：业务与传输层耦合。
-- 循环 import 用「抽一个 shared 包」解：根因是职责切错，不是缺公共层。
 - 所有接口都放 `internal/contract/`：接口应由消费方就近声明。

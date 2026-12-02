@@ -8,32 +8,21 @@ paths:
 
 # java-api-doc —— 接口文档规范（springdoc / OpenAPI3）
 
-> 边界：REST 契约怎么设计（URL / 方法语义 / 分页 / 错误码）见 `java:java-api-design`，本 skill 只管文档怎么出。
-> 栈约定：统一 springdoc-openapi 3.x + `springdoc-openapi-starter-webmvc-ui`，注解用 `io.swagger.v3` 的 `@Tag` / `@Operation` / `@Schema`；存量 Boot 3 项目迁移时一并切 springdoc，不新增、不延续其他接口文档 starter。
-
-> agent 运行时 Grep pom 确认实际栈（springfox 2.x 老项目见一的红线，老项目里的旧文档组件随迁移删除），没配文档基建时按 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 模板自建。
-
-> 关联：
->
-> - 默认 OpenAPI Bean 装配守卫见 `java:java-autoconfigure`
-> - @Schema 描述不泄敏感样例见 `java:java-sensitive-data`
-> - 统一响应包装与错误码见 `java:java-error-handling`
+REST 契约怎么设计（URL / 方法语义 / 分页 / 错误码）见 `java:java-api-design`，本 skill 只管文档怎么出。先 Grep pom 确认实际栈：没配文档基建时按 [`references/java-api-doc-templates.md`](references/java-api-doc-templates.md) 自建，已有基建跳过模板、只对齐下面的注解纪律与配置项。
 
 ## 一、栈与版本红线
 
-- Boot 4 / springdoc 3.x 线（唯一基线）：引 `springdoc-openapi-starter-webmvc-ui`（3.2.0，父 pom 统一管）。
-  - 文档注解来自 `io.swagger.core.v3:swagger-annotations-jakarta`，由 springdoc 传递引入，子模块不写注解版本号。
-  - UI 地址 `/swagger-ui/index.html`，JSON 契约 `/v3/api-docs`。
-- 禁 springdoc 2.x 上 Boot 4。
-  - springdoc 2.x 是 Boot 3 线，Boot 4 下报 `NoSuchMethodError` / `NoClassDefFoundError`。
-- 禁旧接口文档 starter 上 Boot 4。
-  - 旧接口文档组件无 Boot 4 版本，Boot 4 项目不要再引。
-  - 存量项目迁移时一并删除。
-- 禁混 springfox 2.x 系：`@Api` / `@ApiOperation` / `@ApiModel` / `@EnableSwagger2` 是旧注解。
-  - Boot 3 / 4 下 springfox 停止维护起不来（同 javax→jakarta 断层）。
-  - 新代码一律 `@Tag` / `@Operation` / `@Schema`。
-  - 接手 Boot 2 老项目认得出老栈、按老栈延续，不在老项目里新混 OpenAPI3 注解。
-  - 两套并存时文档扫描器只认一套，另一套是死代码。
+- 唯一基线：Boot 4 + springdoc 3.x，引 `springdoc-openapi-starter-webmvc-ui`（3.2.0，父 pom 统一管）。
+- 注解来自 `io.swagger.core.v3:swagger-annotations-jakarta`，springdoc 传递引入，子模块不写注解版本号。
+- UI 地址 `/swagger-ui/index.html`，JSON 契约 `/v3/api-docs`。
+- 禁 springdoc 2.x 上 Boot 4：2.x 是 Boot 3 线，报 `NoSuchMethodError` / `NoClassDefFoundError`。
+- 禁旧接口文档 starter 上 Boot 4：无 Boot 4 版本，存量项目迁移时一并删除。
+- 禁混 springfox 2.x 系（`@Api` / `@ApiOperation` / `@ApiModel` / `@EnableSwagger2`）。
+- springfox 在 Boot 3 / 4 下停止维护起不来，同 javax→jakarta 断层。
+- 新代码一律 `@Tag` / `@Operation` / `@Schema`，不新混两套注解。
+- 接手 Boot 2 老项目认得出老栈、按老栈延续，不在老项目里新混 OpenAPI3 注解。
+- 两套并存时文档扫描器只认一套，另一套是死代码。
+- 存量 Boot 3 项目升级时一并切 springdoc，不新增、不延续其他接口文档 starter。
 
 ## 二、注解纪律：文档是给调用方看的
 
@@ -53,7 +42,7 @@ paths:
 ## 三、配置与收口
 
 - 默认 OpenAPI Bean 由 base 类 starter 提供（标题聚合 spring.application.name + profile）。
-  - `@ConditionalOnMissingBean(OpenAPI.class)` 留下游覆盖点。
+  - `@ConditionalOnMissingBean(OpenAPI.class)` 留下游覆盖点，装配守卫见 `java:java-autoconfigure`。
   - 项目要自定义 Info / SecurityScheme 时自己声明 OpenAPI Bean 即盖掉默认。
   - 禁每个业务项目各写一份全量 SwaggerConfig。
 - `springdoc.packages-to-scan` 扫业务包：不配会把第三方 starter 的端点一并扫进文档。
@@ -94,13 +83,6 @@ paths:
 
 写 / 改接口、review Controller 前逐条勾：
 
-- [ ] 栈没混：统一 springdoc 3.x，无其他接口文档 starter 依赖。
-- [ ] 无 springfox 残留（@Api / @ApiOperation / @ApiModel / @EnableSwagger2）。
-- [ ] Controller 类标 @Tag（中文业务域），接口方法标 @Operation（summary 是业务语义，非方法名）。
-- [ ] Request / Vo 类与字段标了 @Schema，null 语义与取值边界写进了 description。
-- [ ] 内部端点标了 @Hidden，没逐方法堆 @ApiResponse。
-- [ ] packages-to-scan 配了业务包。
-- [ ] 生产 profile 关了 api-docs + swagger-ui 双开关。
-- [ ] 需登录态调试的接口有 Bearer SecurityScheme（或按项目现状说明为何不配）。
-- [ ] 改字段同步改了文档注解，@Schema 里没有真实敏感样例值。
-- [ ] @Schema / @Parameter / @Operation 描述无需求 ID 与链接（除非团队显式要求纯文本尾注）。
+- [ ] 依赖树无 springdoc 2.x、旧 starter、springfox 残留（`mvn dependency:tree` 命中即返工）。
+- [ ] 生产 profile 的 `springdoc.api-docs.enabled` 与 `springdoc.swagger-ui.enabled` 均关闭。
+- [ ] 改动字段的 diff 里 `@Schema` / `@Operation` 已同步，示例值无真实敏感数据。

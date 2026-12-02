@@ -1,12 +1,12 @@
 ---
 name: lucide-icons
-description: "Search, download, and customize Lucide icons (1000+ SVG icons). Generates SVG files and typed React components with color/size/stroke-width customization. Use when the user needs icons in UI code — searching icon names, downloading SVG/React icon components, customizing icon color/size/stroke-width. Not for: projects whose icon system already exists (antd Icon / element-icons / project iconfont) — follow the existing source; one-off inline SVG tweaks; emoji used deliberately as text content.。"
+description: "Search, download, and customize Lucide icons (1000+ SVG icons). Generates SVG files and typed React components with color/size/stroke-width customization. Use when the user needs icons in UI code: searching icon names, downloading SVG or React icon components, customizing icon color/size/stroke-width."
 allowed-tools: Bash(node *)
 ---
 
-# Lucide Icons Skill
+# Lucide Icons
 
-Search, download, and customize Lucide icons — a consistent stroke-based icon library with 1000+ icons.
+Search, download, and customize icons from Lucide, a consistent stroke-based library with 1000+ icons.
 
 ## Invocation
 
@@ -18,12 +18,12 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/lucide-icons/scripts/lucide.js" <command>
 
 Before first use, install dependencies: `cd "${CLAUDE_PLUGIN_ROOT}/skills/lucide-icons/scripts" && npm install`. Optional offline support: `npm install lucide-static`.
 
-## NEVER
+## Hard rules
 
-- **NEVER mix icon systems in one project** — if the project already uses antd Icon / element-icons / its own iconfont, use that source; a second icon library forks the visual language and bloats the bundle.
-- **NEVER hand-copy SVG paths when the package can generate the component** — generated React components carry typed props, aria handling, and stay regenerable; hand-copied `<svg>` drifts from the library.
-- **NEVER hardcode colors when `currentColor` fits** — the default inherits from CSS; bake a literal color only when the design explicitly requires it.
-- **NEVER use emojis as UI icons** — emoji rendering varies per platform and can't take stroke/size/color customization.
+- Reuse the project's existing icon source; a second library bloats the bundle.
+- Generate components with the CLI instead of hand-copying SVG paths.
+- Use `currentColor` so CSS drives appearance; bake a literal color only when required.
+- Do not use emojis as UI icons; they cannot take stroke, size, or color.
 
 ## Commands
 
@@ -43,23 +43,25 @@ lucide refresh                # force metadata cache update
 
 `download` options: `-o/--output <dir>` (default: cwd) · `-f/--format svg|react|svg,react` (default `svg`) · `-c/--color <color>` · `-s/--size <px>` · `-w/--stroke-width <n>` · `--overwrite` · `--json`.
 
-## SVG or React component?
+## Choosing the output format
 
-- **React/TSX project** → `--format react`: emits a typed functional component (size/color/strokeWidth props, className/style, aria-label, onClick) — composes with the project's component tree.
-- **Non-React context** (plain HTML, templates, other frameworks) → `--format svg`: 24x24 viewBox, stroke-based, `currentColor` so CSS controls appearance.
+- React/TSX → `--format react`: typed component with size/color/strokeWidth props.
+- Other stacks → `--format svg`: 24x24 viewBox, stroke-based, `currentColor`.
 
-Color accepts any CSS value: named, hex, rgb(), hsl(), `var(--css-variable)` (use variables when the icon must follow a theme). Size and stroke-width are numbers (defaults 24 / 2).
+The React output also takes className/style, aria-label, and onClick, so it composes with the project's component tree. The SVG output lets CSS control appearance.
+
+Color accepts any CSS value: named, hex, rgb(), hsl(), `var(--css-variable)`. Use variables when the icon must follow a theme. Size and stroke-width are numbers (defaults 24 / 2).
 
 ## Data sources and caching
 
-Data source fallback order: **lucide-static** (npm package — fastest, offline) → **GitHub Raw Content** (no rate limit, no auth) → **GitHub API** (fallback for listing). Icon metadata is cached in the skill's `cache/` directory (TTL 24h); `lucide refresh` forces an update.
+Data source fallback order: `lucide-static` (npm package, fastest, offline) → GitHub Raw Content (no rate limit, no auth) → GitHub API (fallback for listing). Icon metadata is cached in the skill's `cache/` directory (TTL 24h); `lucide refresh` forces an update.
 
 Error handling: unknown icon suggests similar names; existing file prompts `--overwrite`; network failure falls back to cache or the local package.
 
 ## Troubleshooting
 
-- **"Cannot find module"** → dependencies not installed; run the `npm install` under Invocation.
-- **GitHub rate limiting** → install `lucide-static` for local icon access.
-- **Outdated icon list** → `lucide refresh`.
+- "Cannot find module" → run the npm install under Invocation.
+- GitHub rate limiting → install `lucide-static` for local icon access.
+- Outdated icon list → run `lucide refresh`.
 
 Icons are fetched from the official [Lucide repository](https://github.com/lucide-icons/lucide).

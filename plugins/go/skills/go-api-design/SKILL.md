@@ -1,6 +1,6 @@
 ---
 name: go-api-design
-description: "Go HTTP 接口契约设计的团队约定：从路由分层到长连接的对外契约面。当用户要「设计 Go 接口、写 HTTP handler、Chi 路由怎么组织、Go 错误响应、Go 分页、Go 幂等、Go 中间件、Go WebSocket、Go 优雅停机、Go OpenAPI」或提到 Go REST 接口契约时使用。"
+description: "Go HTTP 接口契约设计与中间件纪律。当用户要「设计 Go 接口、写 HTTP handler、Chi 路由怎么组织、Go 错误响应、Go 分页、Go 幂等、Go 中间件、Go WebSocket、Go 优雅停机、Go OpenAPI」或提到 Go REST 接口契约时使用。"
 user-invocable: false
 paths:
   - "**/handler/**"
@@ -21,16 +21,16 @@ paths:
 - handler 不直接碰 SQL、不写业务分支。
 - 路由表集中在 `router.go`，handler 挂在构造函数注入的依赖对象上。
 
+设计新接口或评审契约前，逐项过 [`references/http-contract.md`](references/http-contract.md) 的检查表；只改单个 handler 时按正文，不预载。
+
 ## 二、请求与响应 DTO
 
-- 请求、响应各用独立 struct，标签 `json:"..."`。
-- 禁把数据库生成类型（sqlc row、ORM model）直接当响应体。
+- 请求、响应各用独立 struct，字段带 `json` 标签。
+- 禁把 sqlc row、ORM model 直接当响应体。
 - 请求校验在 handler：必填、格式、长度、枚举先过再进 service，错误返回字段级信息。
-- 响应显式构造，不用 `json.Marshal(map[string]any)` 拼响应。
-- 可选字段用指针或 `omitempty`，语义写进契约文档。
-- 时间统一 RFC3339 UTC 字符串。
-- ID 用字符串传输，不把内部整数主键泄漏成契约。
-- 要区分「字段不存在」与「值为 null」时用指针，并在文档写明语义。
+- 响应显式构造，不用 `json.Marshal(map[string]any)` 拼。
+- 可选字段用指针或 `omitempty`，契约写清「缺省」与「值为 null」的语义。
+- 时间用 RFC3339 UTC 字符串，ID 用字符串传输，内部整数主键不进契约。
 
 ## 三、错误结构
 
@@ -45,6 +45,8 @@ paths:
 - 禁把 SQL 与内部错误原文返回给客户端。
 - 错误映射集中：service 返回 typed error，handler 一处映射到状态码与 code，不逐 handler 手写 switch。
 - 响应头与错误体都带 `request_id`，方便对日志。
+
+搭统一错误结构与 service 映射时，取 [`references/templates.md`](references/templates.md) 二（`writeError` 与 `writeServiceError` 模板）；只对齐一个错误码时按正文。
 
 ## 四、分页与列表
 
@@ -75,6 +77,7 @@ paths:
 
 常见顺序（外到内）：`RequestID → RealIP → Logger → Recoverer → Timeout → CORS → Auth → RateLimit → Handler`。
 
+- 顺序即语义：Recoverer 必须包住会 panic 的内层，Auth 在 RateLimit 前才能按用户维度限流。
 - Recoverer 把 panic 转 500 并记含 stack 日志，不让进程挂。
 - RequestID 入口生成或透传，进日志与响应头。
 - Timeout 用 `http.TimeoutHandler` 或 `context.WithTimeout`，防慢请求占满连接。
@@ -117,6 +120,8 @@ _ = srv.Shutdown(shutdownCtx)
 - `Shutdown` 等待在途请求，超时后 `Close` 强制断开。
 - 后台任务、数据库连接、消息消费者按同一 ctx 收口。
 
+写启动与停机入口时，取 [`references/templates.md`](references/templates.md) 五（完整 `run` 函数与启动错误回传）；只调超时常量时按正文。
+
 ## 十、OpenAPI（可选）
 
 - 项目已有 OpenAPI 生成（swag、ogen、手写）时跟随既有方式。
@@ -125,14 +130,11 @@ _ = srv.Shutdown(shutdownCtx)
 - 改 DTO 必须同步更新注解与文档。
 - 生成物入库或 CI 校验二选一，不双轨。
 
-> 详细契约检查表与模板见 [`references/http-contract.md`](references/http-contract.md) 与 [`references/templates.md`](references/templates.md)，设计新接口或评审契约时读。
-
 ## 十一、产出前自查
 
 - [ ] 请求与响应 DTO 独立于 DB 类型，时间、ID、可选字段语义明确。
 - [ ] 错误结构统一，状态码与业务 code 稳定，内部错误不外泄。
 - [ ] 列表有分页与 limit 上限，游标不透明。
 - [ ] 写操作有幂等或乐观锁，重复删除语义明确。
-- [ ] 中间件顺序合理，panic 有 recover，超时、CORS、认证、限流齐全。
+- [ ] 中间件顺序合理，panic 有 recover，四类超时与优雅停机到位。
 - [ ] 长连接有读写分离、心跳、背压与清理。
-- [ ] 服务有四类超时与优雅停机。

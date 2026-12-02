@@ -24,11 +24,18 @@ command -v mysql || command -v mariadb || echo "缺少 MySQL client"
 
 没装先装 MySQL 客户端（`brew install mysql-client` / `apt install default-mysql-client`），不静默跳过。
 
-## 配置（机器私有，只用一个文件）
+## 配置（`project.yaml` 共享 + `project.local.yaml` 私有）
 
-项目根 `project.local.yaml`（KEY=value，gitignore）是唯一配置文件：`MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE`；执行前 `source project.local.yaml`。
+连接键放 `nexusops.env`：`MYSQL_HOST` / `MYSQL_PORT` / `MYSQL_USER` / `MYSQL_PASSWORD` / `MYSQL_DATABASE`。团队共享值写 `project.yaml`，机器私有值与密码写 `project.local.yaml`（gitignore，同键覆盖）。
 
-密码经 `MYSQL_PWD` 传给客户端，**不进命令行、不进项目文件、不进插件仓库**。不需要 `~/.my.cnf`；高级项（SSL/超时/字符集）也写进 `project.local.yaml` 或 mysql 命令参数。
+执行前用 CLI 展开，不手工解析 YAML：
+
+```bash
+set -a; eval "$(nexusops-plugins env)"; set +a
+nexusops-plugins config env.MYSQL_HOST   # 单键读取
+```
+
+密码经 `MYSQL_PWD` 传给客户端，**不进命令行、不进项目文件、不进插件仓库**。不需要 `~/.my.cnf`；高级项（SSL/超时/字符集）也写成 `nexusops.env` 键或 mysql 命令参数。
 
 ## 安全建议
 
@@ -40,7 +47,7 @@ command -v mysql || command -v mariadb || echo "缺少 MySQL client"
 | --- | --- |
 | 客户端 | MySQL client / MariaDB client（`mysql` 或 `mariadb`） |
 | 生态参考 | <https://dev.mysql.com/doc/refman/8.0/en/mysql.html> |
-| 配置 | 项目根 `project.local.yaml`（唯一配置文件，gitignore） |
+| 配置 | `project.yaml`（共享）+ `project.local.yaml`（机器私有），经 `nexusops-plugins` CLI 读取 |
 
 ## 分工
 

@@ -1,14 +1,12 @@
 ---
 name: java-coding-style
-description: "Java 后端编码方法论：DDD 四层职责边界、分批编码 Gate 门禁、base 依赖、jakarta 迁移与踩坑返工。当用户要「写 Java 后端代码、DDD 分层怎么分、分批编码、Gate1-3 验证、嵌套过深、if-else 太多、Javadoc 注释规范、注释门、Checkstyle、Spring Boot 4 编码」，或提到四层架构、控制流重构时使用。"
+description: "Java 后端编码方法论：DDD 四层职责边界、分批编码 Gate 门禁、base 依赖、控制流与踩坑对照。当用户要「写 Java 后端代码、DDD 分层怎么分、分批编码、Gate1-3 验证、嵌套过深、if-else 太多、Javadoc 注释规范、注释门、Checkstyle」，或提到四层架构、控制流重构时使用。"
 user-invocable: false
 paths:
   - "**/*.java"
 ---
 
-# java-coding-style —— Java 后端编码方法论
-
-规则细节在同插件其他 skill 与本 skill 的 references，自包含、不读项目本地文件。
+# Java 后端编码方法论
 
 两条默认强制标准（写任何新 Java 代码即适用，先于下述流程，不随项目配置开关）：
 

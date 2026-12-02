@@ -1,6 +1,6 @@
 ---
 name: go-error-handling
-description: "Go 错误处理规范：从 %w 包装到边界映射的全链纪律（sentinel 与 typed error、日志去重、panic/recover）。当用户要「Go 错误处理、error 怎么包装、%w、errors.Is、errors.As、自定义错误、panic recover、Go 错误响应映射」或提到 Go 错误设计时使用。"
+description: "Go 错误处理规范：%w 包装、sentinel 与 typed error、errors.Is/As 判定、日志去重、panic/recover 与边界错误映射。当用户要「Go 错误处理、error 怎么包装、%w、errors.Is、errors.As、自定义错误、panic recover、Go 错误响应映射」或提到 Go 错误设计时使用。"
 user-invocable: false
 paths:
   - "**/*.go"
@@ -23,31 +23,18 @@ paths:
 - 同一层不包装两次，每层加一次上下文足够。
 - `%v` 只用于不再判定的场景，且明确接受断链。
 - 错误消息小写、无标点：`fmt.Errorf("open config: %w", err)`。
+- 禁吞错：每条错误要么返回要么处理，不用 `_` 丢弃。
 
 ## 三、sentinel 与 typed error
 
-```go
-var (
-    ErrNotFound       = errors.New("not found")
-    ErrConflict       = errors.New("conflict")
-    ErrInvalidInput   = errors.New("invalid input")
-    ErrVersionConflict = errors.New("version conflict")
-)
-
-type ValidationError struct {
-    Field   string
-    Message string
-}
-
-func (e *ValidationError) Error() string {
-    return e.Field + ": " + e.Message
-}
-```
-
-- 只需判定类别用 sentinel，要携带字段详情用 typed error。
+- 只需判定类别用 sentinel（`ErrNotFound`、`ErrConflict`）。
+- 要携带字段详情用 typed error（`ValidationError{Field, Message}`）。
+- typed error 实现 `Unwrap() error` 指向对应 sentinel，让 `errors.Is` 与 `errors.As` 都成立。
 - 业务错误定义在 service 包，handler 用 `errors.Is/As` 映射。
 - 禁字符串比较：`err.Error() == "not found"` 文案一改就失效。
 - 对外稳定机器码与内部 sentinel 分离，内部改名不影响契约。
+
+建/改错误体系必读 [`references/templates.md`](references/templates.md)，内含 sentinel/typed 模板、`Unwrap`、映射函数与 recover 模板。只判已有 sentinel 时看本节，不预载。
 
 ## 四、判定
 
@@ -112,14 +99,3 @@ gRPC 映射：
 
 - 映射集中在一处（`writeServiceError`、`toStatus`），不逐 handler 重复 switch。
 - 内部错误对外统一 `internal error` 加 request_id，细节进日志。
-
-> sentinel、typed error、映射函数、recover 模板见 [`references/templates.md`](references/templates.md)，写错误体系时读。
-
-## 八、产出前自查
-
-- [ ] 每条错误要么返回要么处理，无 `_` 吞错。
-- [ ] service 不写用户文案、不重复 log。
-- [ ] 边界只记录一次，5xx 带 request_id，敏感字段已脱敏。
-- [ ] `context.Canceled` 不当 500。
-- [ ] 入口 goroutine、HTTP、gRPC 都有 recover。
-- [ ] HTTP 与 gRPC 映射集中且覆盖主要类别。

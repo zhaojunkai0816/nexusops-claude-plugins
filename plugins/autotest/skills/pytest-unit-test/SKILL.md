@@ -7,15 +7,27 @@ paths:
 
 # pytest-unit-test —— 基础设施单测 + 覆盖率
 
-## 范围：unit_tests 测什么 / 不测什么
-
-| 测 | 不测 |
-| --- | --- |
-| `utils/` 等基础设施包纯逻辑：断言辅助 / fake / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染 | API 接口测试（→ `autotest:pytest-api-autotest`） |
-| API 客户端纯函数：结果解析 / 是否重试 / token 刷新 / 脱敏 | 业务流程测试（`tests/bdd/`，查 `autotest:pytest-bdd`） |
-| 通用 model 的语义（如结果对象的字段语义） | 需要真后端的链路（AO/Service 联网） |
+## 范围：unit_tests 与 tests/ 的分流
 
 判定标准：能在进程内 import + 调用、不依赖真后端 → 单测。需要 HTTP / 后端 → API 测试。
+
+| 维度 | unit_tests | tests/（API/flow） |
+| --- | --- | --- |
+| 被测内容 | utils 纯逻辑 / 客户端纯函数 / model 语义 | 接口 / 业务流程 / 真后端链路 |
+| 进程内 import | 是 | 否 |
+| 依赖后端 | 否 | 是 |
+| session 级 fixture | 不触发（tests/ 外） | 触发（登录鉴权） |
+| Allure 分层 | suite / sub_suite | Epic / Feature / Story |
+| marker | unit | api / flow |
+| 覆盖率 | 有意义（进程内） | 无意义（外进程后端） |
+
+`unit_tests/` 覆盖三类纯逻辑：
+
+- `utils/` 基础设施包：断言辅助 / fake / 文件工具 / 重试 / 异常类 / 上下文 / 模板渲染。
+- API 客户端纯函数：结果解析 / 是否重试 / token 刷新 / 脱敏。
+- 通用 model 的语义（如结果对象字段语义）。
+
+不测项转交：接口 → `autotest:pytest-api-autotest`，业务流程（`tests/bdd/`）→ `autotest:pytest-bdd`，真后端（AO/Service 联网）不进单测。
 
 > `unit_tests/` 在 `tests/` 之外，不触发 `tests/conftest.py` 的 session 级 fixture（如登录鉴权），可独立快速跑（`pytest unit_tests/`）。
 > 根 `conftest.py` 的 `env_config` 是懒加载：单测不请求它、也不挂 `requires` 时，不会读取 `config/environments.yaml` 与环境密钥，单测保持零环境依赖。
@@ -64,16 +76,6 @@ def test_unique_int_code_length():
     assert isinstance(code, str) and len(code) == 8 and code.isdigit()
 ```
 
-## 与 api / flow 测试差异
-
-| 维度 | unit_tests | tests/（API） |
-| --- | --- | --- |
-| 依赖后端 | 否 | 是（session 级 fixture 登录） |
-| 触发 session fixture | 否（在 tests/ 外） | 是 |
-| Allure 分层 | suite/sub_suite | Epic/Feature/Story |
-| marker | unit | api/flow 等 |
-| 覆盖率意义 | 是（进程内，真实） | 否（打外进程后端，无意义） |
-
 ## 测试工具链（强制 uv + ruff）
 
 团队统一 uv + ruff + pytest：
@@ -108,13 +110,10 @@ uv run pytest unit_tests/ --cov --cov-fail-under=80
 
 > `--cov` 不加进 `addopts` 常驻，只在需要覆盖率时显式传。
 
-## Checklist
+## 产物门
 
-- [ ] 文件 `test_<module>.py` 镜像被测模块，放 `unit_tests/`。
-- [ ] 纯逻辑、不联网、不触发 session 级 fixture。
-- [ ] 异常路径用 `pytest.raises(match=...)`，契约回归独立算期望值。
-- [ ] Allure 用 suite/sub_suite + 中文 title，无 api/flow marker。
-- [ ] 覆盖率只在 `unit_tests/` 开 `--cov`。
+- [ ] `unit_tests/` 下有镜像被测模块的 `test_<module>.py`。
+- [ ] `uv run pytest unit_tests/ --cov` 通过，覆盖率满足对应模块阈值。
 
 ## 落地方式
 

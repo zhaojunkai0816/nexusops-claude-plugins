@@ -1,6 +1,6 @@
 ---
 name: python-coding-method
-description: "Python FastAPI 后端编码方法论：把类型优先、边界模型化、依赖单向等编码纪律落进 FastAPI 项目结构与分批 Gate。当用户要「写 Python 后端、实现 FastAPI 接口、分层怎么放、FastAPI 项目结构、Python 代码怎么写、分批编码」或提到 Python 服务端编码时使用。"
+description: "Python FastAPI 后端编码方法论。当用户要「写 Python 后端、实现 FastAPI 接口、Python 代码怎么写、FastAPI 项目结构、分层怎么放、分批编码、每批 Gate」或提到 Python 服务端编码时使用。"
 user-invocable: false
 paths:
   - "**/*.py"
@@ -8,18 +8,9 @@ paths:
 
 # python-coding-method —— Python 后端编码方法论
 
-Python 编码纪律不是把 Java 分层照搬过来，而是用类型 + 边界 + 工具把动态语言的自由度关进笼子。工具链工程标准归 `project:project-scaffold`（门禁判定以项目 rules 为准），接口建模归 `python:python-api-design`，数据访问归 `python:python-data-access`。
+## 一、开工前：确认项目形态
 
-## 一、四条编码原则
-
-1. 类型先写：函数签名、公开类属性、边界返回值先定类型再写实现。`mypy --strict` 是门禁，不是可选检查。
-2. 边界模型化：外部数据（HTTP body、query、环境变量、消息、第三方返回值）一律先过 pydantic 模型再进业务层。禁裸 dict 跨层：dict 一旦进 service，字段名就没有任何保证。
-3. 依赖方向单向：api → service → repository → models。Python 没有包可见性，靠目录结构 + `import-linter` 强制（分层契约配置见 `project:project-scaffold` 工程标准）。
-4. 显式优于隐式：不用 `**kwargs` 透传业务参数、不用全局可变状态、不靠 import 副作用初始化。看不懂数据从哪来，就是设计问题。
-
-## 二、先确认项目现状（FastAPI）
-
-本插件规范面向 FastAPI。开工前先 Grep 确认项目形态，项目现状是唯一真相：
+先 Grep 项目现状，项目现状是唯一真相：
 
 ```bash
 grep -E "fastapi|uvicorn|starlette" pyproject.toml uv.lock poetry.lock 2>/dev/null
@@ -27,13 +18,26 @@ ls src app 2>/dev/null
 test -f alembic.ini && echo "alembic"
 ```
 
-- FastAPI / Starlette 同构项目 → 落位口径见 [`fastapi-layout.md`](references/fastapi-layout.md)。
-- 项目已有明确分层（命名不同也算）→ 按项目现状，不按本方法论改结构。
-- 非 FastAPI 项目（Django / Flask 等）→ 规范不适用，按项目既有约定执行并如实标「当前栈不在 python 插件覆盖范围」，不硬套模板。
+按结果分支：
 
-## 三、分批编码 + 每批 Gate
+- FastAPI / Starlette 同构 → 按落位口径写。
+- 已有明确分层（命名不同也算）→ 按项目现状，不按本方法论改结构。
+- 非 FastAPI（Django / Flask 等）→ 按项目既有约定，如实标「当前栈不在 python 插件覆盖范围」，不硬套模板。
 
-按「可独立验证的最小批次」写，不要一次写完整个 story：
+完成判据：确认了框架与现有分层，产出未套用假设模板。
+
+落位、目录或分层边界不确定时，必读 [`references/fastapi-layout.md`](references/fastapi-layout.md)。仅在既有层内写业务函数不加载。
+
+兜底：
+
+- 项目有 AGENTS.md / `.claude/rules/` → 按项目实例化 Gate 命令、分层目录名、既有异常基类，门禁判定以项目 rules 为准。
+- 上述约定缺失 → 按本方法论执行，不凭记忆、不阻塞。
+- 新增代码跟随现有目录与命名，不借机重构，确需偏离先在方案里说明。
+- 结构性问题 → 先查 code-review-graph 图谱（显式传 `repo_root`），配置 / 依赖类事实 Grep / Read。
+
+## 二、分批编码 + 每批 Gate
+
+按可独立验证的最小批次写，不一次写完整个 story。
 
 | 批次 | 典型内容 | 批次 Gate |
 | --- | --- | --- |
@@ -43,7 +47,13 @@ test -f alembic.ini && echo "alembic"
 | 外部集成 | HTTP/缓存/消息客户端 | Gate1 + Gate3（respx 打桩） |
 | 胶水 | 依赖注入装配、启动配置 | Gate1 |
 
-每批跑完再进下一批，红了当场修，不攒到最后。核心业务逻辑按 `tdd:tdd-method` test-first（先失败测试 → 最小实现 → 重构），纯 CRUD/胶水可 code-first 但必须补测试证据。
+按改动定位首个批次：路由与模型 → 边界层。业务规则 → 业务层。表结构 → 数据层。外部调用 → 外部集成。装配 → 胶水。
+
+边界层接口契约（请求/响应模型、错误映射）见 `python:python-api-design`。
+
+完成判据：本批 Gate 全绿再进下一批，红了当场修，不攒到最后。
+
+核心业务逻辑按 `tdd:tdd-method` test-first：先失败测试 → 最小实现 → 重构。纯 CRUD / 胶水可 code-first，但必须补测试证据。
 
 ### 性能影响评估（每批必做）
 
@@ -57,44 +67,44 @@ test -f alembic.ini && echo "alembic"
 
 - 判定为「有」→ 数据访问面加载 `python:python-data-access`，并发面加载 `python:python-async-runtime`。
 - 批内无法定论 → 列入待确认点，交付时给验证方式，不得默认无影响。
-- 待确认点的验证方式：接口负载压测见 `performance:performance-testing`。
+- 待确认点的接口负载压测见 `performance:performance-testing`。
 - profiling / 内存取证类见 `python:python-performance-testing`。
-- 评估必做不等于微优化必做：判定不是热点的不做过度优化，可读性优先。
+- 评估必做不等于微优化必做：非热点不做过度优化，可读性优先。
 - 「不做」是评估后的结论，不是跳过评估的理由。
 
-## 四、业务层的写法
+## 三、编码纪律
+
+- 类型是门禁：公开函数签名、类属性、边界返回值先定类型，`mypy --strict` 通过。
+- 边界模型化：外部数据（body / query / 环境变量 / 消息 / 第三方返回）先过 pydantic。
+- 禁裸 dict 跨层：dict 进 service 后字段名无任何保证。
+- 依赖方向单向：api → service → repository → models，`import-linter` 强制（命令 `lint-imports`）。
+- 分层契约配置见 `project:project-scaffold`（Python 无包可见性）。
+- 显式胜隐式：禁 `**kwargs` 透传业务参数、禁全局可变状态、禁 import 副作用初始化。
+- 可变默认参数用 `None` 哨兵或 `default_factory`，不用可变对象做默认值。
+- 时间统一 timezone-aware，禁 naive `datetime`。
+
+## 四、业务层写法
 
 - service 收业务规则，不直接碰 HTTP 对象（`Request` / `Response` 不进 service）。
-- repository 收 SQL/ORM，返回 pydantic 模型或明确的领域对象，不返回会话外的惰性对象（避免 `DetachedInstanceError`）。
+- repository 收 SQL / ORM，返回 pydantic 模型或明确的领域对象，不返回会话外的惰性对象（避免 `DetachedInstanceError`）。
 - 函数短、参数少：超过 5 个参数用 pydantic 模型或 dataclass 聚合，不用位置参数硬堆。
 - 异常有语义：业务失败抛带错误码的项目自定义异常，不返回 `None` / 裸 `False`（错误结构见 `python:python-api-design`）。
-- 纯函数优先：能写成纯函数的逻辑不挂到类上，需要状态才用类。
-- 不吞异常：`except Exception: pass` 是红线，捕获后要么处理、要么加日志再抛、要么收窄到具体异常类型。
+- 纯函数优先：能写成纯函数的不挂到类上，需要状态才用类。
+- 不吞异常：`except Exception: pass` 是红线，吞掉后故障会延迟到下个不相关位置才暴露。
+- 捕获后必须处理：加日志再抛，或收窄到具体异常类型。
 
-## 五、注释与文档字符串（含需求追踪）
+## 五、注释与 docstring（需求追踪）
 
-- 公开函数 / 类写 docstring，机器强制：ruff `D` 随 `ruff check` 跑，模块 / 类 / 公开函数与方法必须有。
-  - docstring 一句话说明「做什么 + 边界」，实现细节不写。
-  - 中文兼容配置见 `project:project-scaffold` 工程标准。
-- 需求追踪号：非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注。
-  - 示例：`"""未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。"""`
-  - ID 写全带域前缀，不写裸 `AC5` / `§4.1`，不写 URL / 链接。
-  - 禁「二轮 / 拍板 / 待确认」过程语言。
+- 公开函数 / 类写 docstring，ruff `D` 随 `ruff check` 跑，模块 / 类 / 公开函数与方法必须有。
+- docstring 一句话说明「做什么 + 边界」，不写实现细节。
+- 中文兼容配置见 `project:project-scaffold` 工程标准。
+- 非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注。
+- 需求 ID 写全带域前缀，不写裸 `AC5` / `§4.1`，不写 URL / 链接。
+- 禁「二轮 / 拍板 / 待确认」过程语言。
 - 测试文件同样适用：用例 docstring / 模块 docstring 写清对应 AC，写法见 `python:python-testing`。
 
-## 六、与项目约定的关系
+示例：
 
-- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（Gate 真实命令、分层目录名、既有异常基类），缺失按本方法论执行，不凭记忆、不阻塞。
-- 项目已有模式优先：新增代码跟随现有目录与命名，不借机重构，确需偏离先在方案里说明。
-- 结构性问题先查 code-review-graph 图谱（显式传 `repo_root`），配置/依赖类事实 Grep/Read。
-
-## 七、产出前自查
-
-- [ ] 框架与目录按项目现状 Grep 确认，未套用假设的模板。
-- [ ] 所有入口/出口/配置有 pydantic 模型，无裸 dict 跨层。
-- [ ] 公开函数与类属性有类型注解，`mypy --strict` 通过。
-- [ ] 业务失败抛带错误码的异常，未用 `None`/`False` 表达。
-- [ ] 无裸 `except`、无可变默认参数、无 naive datetime、无循环内 IO。
-- [ ] 每批性能影响评估已留结论（无 / 有已处理 / 待确认），判定为有的已按对应规范处理。
-- [ ] 核心逻辑有红-绿证据，每批 Gate1 证据齐全。
-- [ ] 分层方向未被违反（`lint-imports` 通过）。
+```python
+"""未读不可删：先读后删，未读副本删除拒绝（NOTIF-INV11）。"""
+```

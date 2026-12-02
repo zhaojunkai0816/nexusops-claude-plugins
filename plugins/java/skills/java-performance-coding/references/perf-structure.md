@@ -17,7 +17,7 @@
 
 - 反例：同一段转换 / 校验 / 组装逻辑 copy 在多个方法里各自演化。
 - 正例：提公共方法 / 工具类，调用方收敛到一处。
-- 边界：P04 是同一次执行内的重复调用，P11 是跨处复制的重复逻辑。
+- 边界：P04 是同一次执行内的重复调用，P11 是跨处复制的重复逻辑。提取重构完整手法见 `java:java-coding-style` 的 references/control-flow。
 
 ## 分支与集合选型
 
@@ -66,6 +66,7 @@
 - 反例：`if (!(!a.isValid() && !b.isReady()) || !(c.isEnabled()))`。
 - 正例：德摩根展开成正判断；复杂条件提取命名布尔变量 `boolean allReady = a.isValid() && b.isReady();`。
 - 踩坑：多重否定 review 时难判对错，这条先保正确性，顺带减判断次数。
+- 关联：条件重构完整手法见 `java:java-coding-style` 的 references/control-flow。
 
 ### P21 嵌套不超过 3 层
 

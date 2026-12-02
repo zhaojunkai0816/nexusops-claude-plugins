@@ -1,6 +1,6 @@
 ---
 name: react-coding-method
-description: "React 前端编码通用方法论。当用户要「写 React 组件、组织前端目录、表单/表格/弹窗交互、状态管理、分批编码、前端 Gate」或提到 React 编码、组件拆分、data-testid 时使用。"
+description: "本 skill 用于 React 前端编码：写 React 组件、改 hooks 与状态流转、拆分组件、组织 pages/ 目录、表单/表格/弹窗交互、分批编码跑前端 Gate、补 data-testid 锚点。当用户要写或改 React 组件、调整组件结构或状态管理时使用。"
 user-invocable: false
 paths:
   - "**/*.tsx"
@@ -11,9 +11,16 @@ paths:
 
 # React 前端编码方法论
 
-项目特化选型（UI 组件库、样式方案、构建框架、表格组件、设计 token）按项目现状 Grep 确认，不假设某套。不读项目本地 rules 文件。
+## 一、组件库判定（编码前先定）
 
-## 一、目录组织
+组件库、样式方案、构建框架、表格组件、设计 token 按项目现状 Grep 确认，不假设某套。按序判定，定了再写代码：
+
+1. 组件库：项目已定 antd / MUI / shadcn/ui 等 → 按既有，只选一套，不混用。
+2. 项目未定 → shadcn/ui。
+3. 基础控件（按钮/输入框/下拉/弹窗/表格/Toast/日期选择）库内有就用，禁手搓。
+4. 库缺组件 → 先用 Radix primitives 组合，仍缺再自研并在注释记录理由。
+
+## 二、目录组织
 
 页面统一放 `pages/`，跨页面共享代码放顶层基础设施目录。一个业务域一个页面目录，域内专属组件/API/类型/hook 就近放。
 
@@ -35,17 +42,13 @@ src/
 - 依赖方向单向：页面域只引本域 + 顶层共享。
 - 顶层共享禁引 `pages/`。页面域之间不互相 import，需要共享提升到顶层。
 - 分层方向由 `eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 强制。
-- 基线配置见 [`references/react-lint-baseline.md`](references/react-lint-baseline.md)。
+- 落分层边界 + 参数上限的 lint 基线时必读 [`react-lint-baseline`](references/react-lint-baseline.md)。
+- 只写组件、不动 lint 配置时跳过该 reference。
 - 目录结构、命名按项目既有模式（Grep `src/` 现状）。
 - 文件路由框架沿用其路由目录：Umi `src/pages/`、Next `app/`、Nuxt `pages/`，域名目录就地组织，不另建并行体系。
 
-## 二、复杂交互组件
+## 三、复杂交互组件
 
-- 组件库先选型：项目已定 antd / MUI / shadcn/ui 等按既有。
-- 未确定 → shadcn/ui。
-- 禁手搓基础控件（按钮/输入框/下拉/弹窗/表格/Toast/日期选择）。
-- 库缺组件先用 Radix primitives 组合，仍缺再自研并在注释记录理由。
-- 组件库只选一套，不混用。
 - 表单：受控/非受控、校验时机（提交时 vs 实时）、提交防重复（loading 态禁用按钮）按组件库既有用法。
 - 表格：列宽/固定列/横滚照项目现有列表页写法，不假设某表格库。
 - 弹窗/抽屉：覆盖打开/关闭、数据回填、未保存离开二次确认。
@@ -59,24 +62,21 @@ src/
 - 组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` 的「选器优先级」节。
 - 状态流转：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
-## 三、状态管理
+## 四、状态管理
 
-按项目既有用法选方案。跨页状态提升到全局（store/context/model），页面内状态就近。不硬塞某套状态管理库。
+按项目既有用法选方案，不硬塞某套状态管理库。
 
-- 只本页用 → 就近。
-- 跨页 → 提升到全局。
-- 状态就近优先，提升是例外。
+- 页面内状态就近，提升到全局是例外。
+- 跨页状态提升到全局（store/context/model）。
 
-## 四、就近 API
+## 五、就近 API
 
-页面/组件专属 API 就近放置，与唯一消费者放一起。跨域复用才提升到公共 `services/`。
-
-- 1 个消费者 → 放对应目录。
-- ≥2 个 → 提公共。
+- 页面/组件专属 API 与唯一消费者就近放。
+- 1 个消费者放对应目录，≥2 个提公共 `services/`。
 - 不一开始就放公共，复用事后确认。
 - 具体目录/文件名（`api.ts`+`types.ts` 还是单文件）按项目既有约定。
 
-## 五、分批编码 + Gate
+## 六、分批编码 + Gate
 
 每批改完跑 Gate，绿了再下一批，不攒着。任一 Gate 红即返工当前批。
 
@@ -109,7 +109,7 @@ src/
 
 > 项目真实 Gate 命令以项目 rules 为准。缺失按 `ainmm:ainmm-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（分工见该底稿「前端可视化验证」节）。
 
-## 六、踩坑返工
+## 七、踩坑返工
 
 命中即记、即修。
 
@@ -120,6 +120,6 @@ src/
 - 语义 token 层是项目标准：新项目先建 token 层再写组件（`/project:new` 前端形态含此项）。
 - 存量项目改到即迁，token 文件位置按项目现状。
 
-## 七、提交规范
+## 八、提交规范
 
 遵循项目 `AGENTS.md` / `CLAUDE.md`（若有）。commit message 中文 + conventional-commits，子仓库操作 `git -C <repo>`。提交前确认本批已过 Gate3 受影响单测 + 注释门。

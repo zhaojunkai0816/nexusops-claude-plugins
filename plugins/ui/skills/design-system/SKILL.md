@@ -1,64 +1,69 @@
 ---
 name: design-system
-description: "前端设计系统标准：根 design-tokens.json 单一真相 + 生成物漂移门 + 设计红线 eslint。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。"
+description: "前端设计系统标准：设计令牌单一真相（根 design-tokens.json）、生成物漂移门、设计红线 eslint。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。"
 user-invocable: false
 ---
 
 # design-system —— 前端设计系统标准
 
-> 真相源 = 项目根 `design-tokens.json`。代码消费生成物；`DESIGN.md` 只写视觉母题 / 方向 / preset 理由，不复制令牌值。
+## 一、接入设计令牌（四步）
 
-> 本 skill 只管「令牌与红线怎么落地」。
->
-> - 审美方向与风格选型：`frontend-design:frontend-design` / `ui-ux-pro-max:ui-ux-pro-max` / `ui-style-presets:style-presets`
-> - 设计规格与视觉评审：不归本 skill
-> - 项目初始化/对账：项目流程加载本 skill 的前端部件流程
-
-## 一、设计令牌落地（四步）
-
-1. 建根 `design-tokens.json`，值来自 DESIGN.md / 预设卡。
-   - 顶层键：preset / colors / typography / rounded / spacing / components 等。
-   - 完整结构与示例见 [references/design-tokens.md](references/design-tokens.md)。
-2. 拷脚本：`${CLAUDE_PLUGIN_ROOT}/skills/design-system/scripts/design-tokens.mjs` → 项目 `scripts/design-tokens.mjs`。
-   - 项目自包含，CI 不依赖插件安装。
+1. 在项目根建 `design-tokens.json`，作为令牌唯一真相源。
+   - 名称用 kebab-case 语义名（`primary` / `on-primary` / `canvas`），不用色值名（如 `blue-500`）。
+   - 主题切换只换 JSON 值再重新生成，语义名让组件引用保持不动。
+   - 按 colors / typography / rounded / spacing / components 分层。
+   - 组件用 `{colors.primary}` 这类跨键引用基础令牌，不重复写裸值。
+   - `DESIGN.md` 只留视觉母题 / 方向 / preset 锚，不复制令牌值。
+   - 结构与必填键在决策点读 [references/design-tokens.md](references/design-tokens.md)。
+2. 拷脚本到项目 `scripts/design-tokens.mjs`。
+   - 源：`${CLAUDE_PLUGIN_ROOT}/skills/design-system/scripts/design-tokens.mjs`。
+   - 拷进项目后自包含，CI 不依赖插件安装。
    - `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位。
-   - Glob 模式：`**/ui/skills/design-system/scripts/design-tokens.mjs`。
-3. 加 npm scripts：
+   - 模式：`**/ui/skills/design-system/scripts/design-tokens.mjs`。
+3. 在 `package.json` 加两个脚本。
    ```json
    "tokens:generate": "node scripts/design-tokens.mjs generate --tokens design-tokens.json --out src/styles/generated",
    "tokens:check": "node scripts/design-tokens.mjs check --tokens design-tokens.json --out src/styles/generated"
    ```
-4. 生成并接 CSS：`pnpm tokens:generate` 产出 CSS 主题变量 + TS 常量，全局 CSS 手写令牌块换成 import。
-   - Gate1 跑 `pnpm tokens:check`，漂移即 exit 1。
+4. 跑 `node scripts/design-tokens.mjs validate --tokens design-tokens.json`，失败先修 JSON。
+   - 再跑 `pnpm tokens:generate`，产出 CSS 主题变量与 TS 常量。
+   - 全局 CSS 的手写令牌块换成 import 生成物。
+   - 生成物入库，clone 后无需先生成，CI 只跑 check 不写盘。
+   - Gate1 跑 `pnpm tokens:check`，生成物与 JSON 不一致即 exit 1。
+   - 改令牌唯一流程：改 JSON → `pnpm tokens:generate` → 跟进受影响组件 → JSON 与生成物一起提交。
 
-## 二、设计红线（可机器判定的进 eslint）
+## 二、设计红线进 eslint
 
-设计约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落成项目 `eslint.design-rules.mjs` 的 error，只写文档等于没有门。
+设计约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落项目 `eslint.design-rules.mjs` 的 error，只写文档等于没有门。
 
-约束分类表、React flat config / Vue 模板适配片段、门禁接线见 [references/design-lint.md](references/design-lint.md)。
+- 禁组件 / 样式 / `DESIGN.md` 出现令牌裸值。裸值绕过漂移门，主题切换时漏改。
+- 禁非选定组件库、禁绕过项目图标层。混用两套库会带来不一致的 props、a11y 与主题行为。
+- 禁原生 `confirm/alert/prompt` 与整页跳转。原生交互破坏组件库的焦点管理与路由状态。
+- 规则接入 `eslint.config.js`，命中即 Gate1 红。误报改选择器作用域，不用 eslint-disable 绕过。
+
+约束分类表、React flat config / Vue 模板适配片段、门禁接线在决策点读 [references/design-lint.md](references/design-lint.md)。
 
 ## 三、存量迁移
 
-- 无根 `design-tokens.json` 而 DESIGN.md 有令牌 frontmatter：
-  - 令牌值进 JSON，搬法见 [references/design-tokens.md](references/design-tokens.md)。
-  - DESIGN.md 只留叙述 / `preset:` 锚。
-- 脚本：拷 `scripts/design-tokens.mjs` 到项目 `scripts/`。
-  - 已存在则与插件现行版本逐字比对，不同默认覆盖（纯机械件）。
-- 生成物：生成 `src/styles/generated/`，全局 CSS 手写令牌块换 import。
-  - `package.json` 加 `tokens:generate` / `tokens:check`。
-- 设计红线：项目无 `eslint.design-rules.mjs` 时按 [design-lint](references/design-lint.md) 落规则。
-  - 规则接入 `eslint.config.js`。
-  - 存量违规按「改到即迁」处理，不为存量一次性开 eslint-disable。
-- prettier 唯一性：同目录同时存在 `.prettierrc` 与 `prettier.config.mjs`。
-  - `.prettierrc` 优先，Tailwind 插件静默失效。
-  - 确认后删 `.prettierrc`。
+- 有 DESIGN.md 令牌 frontmatter、无根 JSON：把令牌值搬进 JSON，DESIGN.md 只留叙述与 `preset:` 锚。
+- 搬法读 [references/design-tokens.md](references/design-tokens.md)。
+- 已有组件库：不重复造基础组件，令牌与红线对齐现有库。
+- 没有设计系统也没有 DESIGN.md 令牌：从现有组件反推。
+  - Grep className / 内联样式 / 主题文件，取实际色值与字号。
+  - 先落最小 colors + typography，再逐步补全。
+- 无主题切换需求：单主题也走 JSON 单一真相，不把值写死在组件里。
+- 项目 `scripts/design-tokens.mjs` 已存在：与插件现行版本逐字比对，不同默认覆盖，它是机械件。
+- 项目无 `eslint.design-rules.mjs` 时落项目规则。
+- 规则形态读 [references/design-lint.md](references/design-lint.md)。
+- 规则接入 `eslint.config.js`。
+- 存量违规按「改到即迁」处理，不为存量一次性开 eslint-disable。
+- prettier 唯一性：同目录同时有 `.prettierrc` 与 `prettier.config.mjs`。
+  - `.prettierrc` 优先，Tailwind 插件静默失效，确认后删 `.prettierrc`。
 - 存量迁移逐页回归，不一次全量替换。
 
-## 四、Checklist
+## 四、异常与降级
 
-- [ ] 根 `design-tokens.json` 存在。
-- [ ] `node scripts/design-tokens.mjs validate --tokens design-tokens.json` 校验通过。
-- [ ] `scripts/design-tokens.mjs` 已拷，`pnpm tokens:check` 零漂移。
-- [ ] `src/styles/generated/` 已生成，全局 CSS 用 import 不用手写令牌块。
-- [ ] `eslint.design-rules.mjs` 已接入 `eslint.config.js`，设计红线零命中（或存量已登记「改到即迁」）。
-- [ ] `DESIGN.md` 无令牌值副本，只有视觉母题 / 方向 / preset 锚。
+- `validate` 失败：按报错修 JSON 后再生成，不带着非法结构往下走。
+- `tokens:check` exit 1：先重跑 `pnpm tokens:generate`。仍红说明有人手改生成物或漏提交 JSON 变更。
+- Monorepo：根 JSON 唯一，每个前端各自生成到自己的 `src/styles/generated/`，Gate1 各跑一次 check。
+- 生成物手改会被下次生成覆盖且 check 必红，改令牌只走 JSON。

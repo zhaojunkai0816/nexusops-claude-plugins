@@ -14,6 +14,8 @@ HTTP 契约归 `go:go-api-design`。
 
 ## 一、proto 契约
 
+设计或评审 proto 前必读 [`references/proto-contract.md`](references/proto-contract.md)（proto 骨架 + 兼容变更表）；只改 handler、不动 proto 时不预载。
+
 - 包名带版本：`package issue.v1;` 配 `option go_package = ".../issue/v1;issuev1";`。
 - 版本目录 `proto/issue/v1/issue.proto`。
 - 字段编号只增不改，已发布字段的编号、类型、语义都不可改。
@@ -28,11 +30,11 @@ HTTP 契约归 `go:go-api-design`。
 
 ## 二、代码生成
 
-- buf 优先：`buf.yaml` + `buf.gen.yaml` 统一 lint、breaking change 检查与生成。
-- `buf lint` / `buf breaking --against '.git#branch=main'` 进 CI。
-- 项目已用 protoc 则跟随，生成命令写进 Makefile 或 `go generate`，版本 pin。
-- 生成目录（`gen/` / `api/gen/`）禁手改，只由生成器写。
-- CI 用 `git diff --exit-code` 拦漂移。
+- 基线用 buf：`buf.yaml` + `buf.gen.yaml` 统一 lint、breaking 检查与生成。
+- 项目已用 protoc 则跟随，不混两套。
+- `buf lint` 与 `buf breaking --against '.git#branch=main'` 进 CI。
+- 生成目录（`gen/` / `api/gen/`）禁手改，CI 用 `git diff --exit-code` 拦漂移。
+- 生成命令写进 Makefile 或 `go generate`，版本 pin。
 - `protoc-gen-go` / `protoc-gen-go-grpc` 版本与 `google.golang.org/grpc` 匹配，不写 `latest`。
 
 ## 三、服务端
@@ -58,6 +60,8 @@ HTTP 契约归 `go:go-api-design`。
 - 不在每个方法里手写 switch。
 - 客户端用 `status.Code(err)` / `status.Convert(err).Details()` 判定，不比较 message。
 
+建或改错误映射体系时必读 [`references/proto-contract.md`](references/proto-contract.md) 的服务端错误映射与拦截器模板；单个 handler 按已有 switch 返回时不预载。
+
 ## 五、超时与流式
 
 - 每次调用带 `context.WithTimeout`。
@@ -74,15 +78,3 @@ HTTP 契约归 `go:go-api-design`。
 - HTTP 契约与 proto 同源，不手写两套 DTO。
 - 网关层只做协议转换与鉴权透传，业务逻辑仍在 gRPC service。
 - 生成物与 proto 一起版本化，改 proto 后重新生成并跑契约测试。
-
-> 字段兼容、buf 配置与错误映射模板见 [`references/proto-contract.md`](references/proto-contract.md)，设计或评审 proto 时读。
-
-## 七、产出前自查
-
-- [ ] proto 包名带版本，`go_package` 明确。
-- [ ] 字段编号只增不改，删除字段已 `reserved`。
-- [ ] 枚举有 0 值，新增值兼容旧客户端。
-- [ ] 生成物禁手改，CI 拦漂移，插件版本 pin。
-- [ ] 服务端实现 Unimplemented 嵌入，依赖注入。
-- [ ] 错误统一 `status` + `codes`，内部错误不外泄。
-- [ ] 每次调用有 deadline，流式有退出与背压。

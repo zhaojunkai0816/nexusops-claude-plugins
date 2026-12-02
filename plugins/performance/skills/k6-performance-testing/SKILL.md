@@ -1,16 +1,12 @@
 ---
 name: k6-performance-testing
-description: "k6 性能测试专项方法论：executor 选型（开环 constant-arrival-rate / 闭环 ramping-vus）、通用场景模式库（只读列表/详情/登录鉴权/写操作数据准备与清理/混合链路/数据驱动/上传下载/尖峰限流/长稳）、thresholds 门禁与自定义指标、tags/groups 聚合、setup/teardown/handleSummary 生命周期、SharedArray 与 open 数据、Docker 与 CI 运行、常见陷阱。当用户要「写 k6 压测脚本、k6 场景怎么写、k6 executor、k6 thresholds、k6 参数化/数据文件、k6 接 CI、k6 脚本调优、k6 常见坑」时使用。"
+description: "k6 压测脚本编写专项。当用户要写 k6 压测脚本、配 k6 executor（开环/闭环选型）、写 k6 thresholds 门禁、做数据参数化、接 CI 或做基线对比，或提到 k6 场景怎么写、k6 常见坑时使用。"
 user-invocable: false
 ---
 
-# k6-performance-testing —— k6 场景怎么写、怎么跑、怎么判
+# k6 压测脚本编写
 
-本 skill 是 k6 实现专项：executor 选型、场景模式、断言与门禁、数据与生命周期、运行与 CI、常见陷阱。
-
-「测什么场景、什么算过、报告怎么写」归 `performance:performance-testing`（场景分层、三要素纪律、判定口径、报告模板）。前端指标归 `web:web-performance-testing`。两者配合：先按通用方法论定问题与目标，再用本 skill 落 k6 脚本。
-
-一条硬前提：k6 脚本进 git、可重复执行。阈值来自性能目标或基线，不拍脑袋。
+写 k6 压测脚本前先定问题与目标：场景分层、判定口径、报告模板归 `performance:performance-testing`，前端指标归 `web:web-performance-testing`。
 
 ## 一、场景组织
 
@@ -45,19 +41,7 @@ user-invocable: false
 
 ## 三、通用场景模式库
 
-场景模式是跨项目通用的，按被测接口的读写性质与用户行为套用。完整代码骨架与要点见 [references/scenario-patterns.md](references/scenario-patterns.md)：
-
-| 模式 | 典型 executor | 关键点 |
-| --- | --- | --- |
-| 只读列表查询 | `ramping-vus` / `constant-arrival-rate` | 分页参数随机化；`tags.name` 聚合；断言业务码与列表结构 |
-| 详情查询 | 同上 | URL 含 ID 但 tag 固定；ID 从数据池随机取 |
-| 登录鉴权 | setup 或 per-VU | token 全 VU 共享 vs 每 VU 独立（服务端限流/会话隔离时用后者） |
-| 写操作 | 闭环/开环均可 | 独立数据前缀；创建→校验→清理；写放大与幂等要确认 |
-| 混合链路 | 多 scenario 或 `group` | 按业务比例分配权重；链路内传递上下文（如创建后查详情） |
-| 数据驱动 | 任意 | `SharedArray` 共享数据，`open()` 仅限 init 阶段 |
-| 文件上传/下载 | 任意 | 上传 `http.file()`，下载开 `discardResponseBodies` |
-| 尖峰/限流验证 | `ramping-arrival-rate` | 秒级拉升再回落；看限流/降级是否生效、恢复是否雪崩 |
-| 长稳（soak） | `constant-arrival-rate` | 恒定负载数小时；看内存/连接/句柄趋势与延迟漂移 |
+按被测接口的读写性质与用户行为选模式：只读列表/详情用 `ramping-vus` 或 `constant-arrival-rate`，写操作与混合链路按业务比例分 `scenarios`，尖峰/限流验证用 `ramping-arrival-rate`，长稳用 `constant-arrival-rate`。落具体场景代码时读 [references/scenario-patterns.md](references/scenario-patterns.md)（十种模式的代码骨架与要点）；只改 executor 参数、不套场景骨架时不加载。
 
 ## 四、断言与门禁
 

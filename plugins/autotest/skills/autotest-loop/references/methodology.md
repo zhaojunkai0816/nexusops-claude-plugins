@@ -37,7 +37,7 @@
 | 看全局 | `nexusops-autotest-loop-cli report <exec> --classfiles <dir> --format json` |
 | 涨跌 | `nexusops-autotest-loop-cli diff <before> <after> --db …` |
 
-## 一轮循环（检查清单）
+## 一轮循环的轮型口径与 live 纪律
 
 ### 三口径与 label 前缀（勿混账）
 
@@ -53,18 +53,6 @@ live 快照只能证明「这条操作路径没碰到」，不能证明「永远
 - 候选入台账、不带删除建议，删除走人工判定（候选清单是线索不是结论）
 - 候选清单允许为空：实测先例（单页应用一次人工会话快照，istanbul-lib-coverage 与 monocart 双库互证四维数字）中零覆盖文件全部归因为「无后端不可达」，候选为空但归因逐条有
 - 防退化：快照「拉了不清零」是采集件验收项（隔时两次拉取，语句计数零缩减、文件集不减）
-
-### 检查清单
-
-```text
-[ ] 1. 同源产物：跑测 → 得到 .exec + 对应 classes
-[ ] 2. analyze --top N（默认排除 mismatch）
-[ ] 3. suggest → 打开源码看 linesMissed / 分支（勿只信空洞 suggestions）
-[ ] 4. 按 ROI 排队：高 missed、低改动成本、可测路径优先
-[ ] 5. 写/改自动化（单测或 API），提交
-[ ] 6. 再跑 → 新 .exec → store before/after + diff，看 DELTA
-[ ] 7. 失配类：同源重 store，不据此乱补测
-```
 
 ## ROI（四区分级）
 

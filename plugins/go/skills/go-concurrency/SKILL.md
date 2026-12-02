@@ -1,6 +1,6 @@
 ---
 name: go-concurrency
-description: "Go 并发与生命周期纪律：goroutine 所有权、并发结构收口与优雅停机的规则。当用户要「写 Go 并发、goroutine 泄漏、context 取消、errgroup、channel 怎么用、worker pool、Go 竞态、go test -race、Go 优雅停机、Go 信号处理」或提到 Go 并发正确性时使用。"
+description: "Go 并发与生命周期纪律。当用户要「写 Go 并发、goroutine 泄漏、context 取消、errgroup、channel 怎么用、worker pool、Go 竞态、go test -race、Go 优雅停机、Go 信号处理」或提到 Go 并发正确性时使用。"
 user-invocable: false
 paths:
   - "**/*.go"
@@ -8,21 +8,21 @@ paths:
 
 # go-concurrency —— Go 并发与生命周期
 
-Go 并发的主线是所有权：谁创建 goroutine，谁负责让它退出并等它结束。并发结构与收口归本 skill，业务写法归 `go:go-coding-method`。
+## 一、所有权与三条铁律
 
-## 一、三条铁律
+谁创建 goroutine，谁负责让它退出并等它结束。
 
-1. 每个 goroutine 有退出条件：`ctx.Done()`、channel 关闭、任务队列耗尽，三者至少其一。
-2. 每个 goroutine 有等待方式：`errgroup.Wait()`、`sync.WaitGroup.Wait()`、`<-done`，起了不等就是泄漏。
-3. 并发写共享状态必须有同步：mutex、channel、atomic 三选一，map 并发写直接 fatal。
+1. 每个 goroutine 有退出条件：`ctx.Done()`、channel 关闭、任务队列耗尽，至少其一。
+2. 每个 goroutine 有等待方式：`errgroup.Wait()`、`sync.WaitGroup.Wait()`、`<-done`。起了不等就是泄漏。
+3. 并发写共享状态必须同步：mutex、channel、atomic 三选一。map 并发写直接 fatal。
 
 ## 二、context
 
-- 入口创建：`signal.NotifyContext` 或请求 `r.Context()`，一路传到 IO 边界。
-- 不存 struct：`ctx` 是第一个参数，不放进依赖对象。
-- `WithTimeout`、`WithCancel` 的 cancel 必须 `defer cancel()`，即使提前返回。
-- 下游调用前检查 `ctx.Err()`，不要对着已取消的 ctx 继续做重活。
-- 不得用 `context.Background()` 替换调用方 ctx，只有最外层 `main` 或明确的独立后台任务可以新建。
+- 入口用 `signal.NotifyContext` 或 `r.Context()` 创建，传到 IO 边界。
+- `ctx` 是第一个参数，不存 struct。
+- `WithTimeout`、`WithCancel` 必须 `defer cancel()`，提前返回也执行。
+- 调用前检查 `ctx.Err()`，不对已取消的 ctx 做重活。
+- 只有 `main` 或独立的明确后台任务可新建 `context.Background()`。
 
 ## 三、errgroup
 
@@ -43,17 +43,20 @@ if err := g.Wait(); err != nil {
 }
 ```
 
-- `SetLimit` 是背压的第一道闸，无界 `g.Go` 在大量任务时创建海量 goroutine。
+- `SetLimit(n)` 按下游容量给，是在途 goroutine 的硬顶，也是背压第一道闸。
 - 子任务必须响应 ctx 取消，不可取消的阻塞调用是设计缺陷。
-- 需要收集全部结果而非首错时，用 channel + WaitGroup，并在每个结果里带错误。
+- 需要收集全部结果而非首错时，用 channel + WaitGroup，每个结果里带错误。
+- 需要单飞、限流、并发安全缓存、原子计数或排查泄漏时读 [`references/patterns.md`](references/patterns.md)。
+  - 只用基础 errgroup 或 worker pool 时不加载。
 
 ## 四、channel
 
-- 方向：生产者关闭 channel，消费者不关，`chan<-`、`<-chan` 表达方向。
-- 缓冲：有界缓冲用于削峰，无界缓冲等于把内存当队列，迟早 OOM。
-- select：永远带 `ctx.Done()` 分支，避免永久阻塞。
-- 不要用 channel 传大对象：传指针或 ID，数据走共享存储。
-- 不要用 channel 做锁：互斥用 `sync.Mutex`，channel 用于传递所有权或事件。
+- 关闭责任只归发送方。
+- 用 `chan<-`、`<-chan` 表达方向。
+- 有界缓冲削峰。无界缓冲等于把内存当队列，迟早 OOM。
+- `select` 永远带 `ctx.Done()` 分支，避免永久阻塞。
+- 传指针或 ID，不传大对象。
+- 不用 channel 做锁。互斥用 `sync.Mutex`。
 
 ## 五、worker pool 与背压
 
@@ -93,14 +96,14 @@ func runPool(ctx context.Context, jobs <-chan Job, workers int) error {
 }
 ```
 
-- 生产端在队列满时要阻塞或降级，不能无限入队。
-- worker 数由配置给，按下游容量定，不是越多越快。
-- 关闭顺序：停止生产 → 关闭 jobs → worker 退出 → 等 WaitGroup。
+- 生产端在队列满时要阻塞或降级，不能无限入队。无限入队把背压换成内存增长。
+- worker 数由配置给，按下游容量定，不是越多越快。过多并发打爆下游并加剧调度抖动。
+- 关闭顺序：停生产 → 关 jobs → 等 worker → 关 errCh → 读。
 
 ## 六、定时器与泄漏
 
-- `time.Tick` 不可停止 → 用 `time.NewTicker` + `defer ticker.Stop()`。
-- `context.WithTimeout` 不 cancel 会泄漏 timer → `defer cancel()`。
+- `time.Tick` 不可停止，用 `time.NewTicker` + `defer ticker.Stop()`。
+- `context.WithTimeout` 不 cancel 会泄漏 timer，`defer cancel()`。
 - 每个长生命周期 goroutine 在退出时释放其持有的 ticker、timer、订阅、连接。
 - `httptest.Server`、`grpc.Server`、`sql.DB`、`pgxpool.Pool` 在测试与进程退出时关闭。
 
@@ -112,7 +115,7 @@ go build -race ./...
 ```
 
 - 涉及并发的包 Gate 必须带 `-race`，CI 至少一次全量 `-race`。
-- `-race` 只在 CGO 可用时生效，交叉编译、`CGO_ENABLED=0` 环境另设 job。
+- `-race` 依赖 CGO 竞态运行时。`CGO_ENABLED=0` 与交叉编译的构建另设开 CGO 的 job。
 - 竞态报告是真 bug，不要用 sleep、重试掩盖。
 
 ## 八、优雅停机
@@ -134,13 +137,11 @@ if err := g.Wait(); err != nil && !errors.Is(err, context.Canceled) {
 - `http.Server.Shutdown` 给超时，超时后 `Close`。
 - 后台任务把 `ctx.Done()` 作为唯一退出信号，不用全局 flag 轮询。
 
-> 更多模式（单飞、限流、并发安全的缓存、原子计数）见 [`references/patterns.md`](references/patterns.md)，设计并发结构时读。
+## 九、反模式
 
-## 九、产出前自查
-
-- [ ] 每个 goroutine 有明确退出条件与等待方式。
-- [ ] `ctx` 贯穿到所有阻塞调用，cancel 已 defer。
-- [ ] channel 有界、有方向、由生产者关闭。
-- [ ] ticker、timer、订阅、连接在退出时释放。
-- [ ] 涉及并发的包跑过 `-race`。
-- [ ] 停机顺序正确，在途请求与后台任务都收口。
+- 无界 `g.Go`：万级任务瞬间起万级 goroutine，内存与调度一起失控。
+- 关闭顺序反了：生产端还在发送就关 jobs，worker 还在发送就关 errCh，都会 `send on closed channel` panic 并丢错误。
+- `-race` 在 `CGO_ENABLED=0` 或交叉编译下跑：检测器未编入，跑出来的「通过」是假阴性。
+- 关闭接收方 channel：仍在发送的生产者 panic。
+- 锁内做 IO：临界区被 IO 占住，所有竞争者排队，吞吐塌陷。把 IO 移到锁外。
+- 复制含 mutex 的 struct：副本各持一把锁，原锁保护不到共享状态。按指针传递。

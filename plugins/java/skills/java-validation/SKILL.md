@@ -1,6 +1,6 @@
 ---
 name: java-validation
-description: "Java 校验注解使用规范。web 层入参校验优先用项目校验注解包（若有）+ jakarta 内置注解，禁手写防御性正则/枚举校验。当用户要「给 Request/Vo/QO 字段加校验、用 jakarta validation、@Valid/@EnumValue/@Phone/@IdCard、校验注解怎么选、null 放行、分组校验」，或提到校验注解、参数校验、ValidationGroups 时使用。"
+description: "Java 校验注解使用规范。当用户要「给 Request/Vo/QO 字段加校验、用 jakarta validation、@Valid/@EnumValue/@Phone/@IdCard、校验注解怎么选、null 放行、分组校验」，或提到校验注解、参数校验、ValidationGroups 时使用。"
 user-invocable: false
 paths:
   - "**/*.java"
@@ -8,20 +8,17 @@ paths:
 
 # Java 校验注解使用规范（jakarta validation + 项目校验注解包）
 
-> 项目有校验注解包（手机号 / 身份证 / 枚举 / 密码等语义注解，agent 运行时 Grep 项目现状确认）→ web 层入参校验优先用包注解；无包 → 直接用 jakarta 内置注解（`@Pattern` / `@Size` / `@Email` 等）+ 枚举 `fromCode` 兜底。两态共同红线：禁手写防御性正则 / 枚举校验。
-
-> 关联规则：
->
-> - 命名注释见 `java:java-coding-style` 的 references/java-code-style
-> - 校验失败如何返回 400（`MethodArgumentNotValidException` / `BindException` 双路转换）见 `java:java-error-handling`
+项目有校验注解包（手机号 / 身份证 / 枚举 / 密码等语义注解，Grep 确认）就用包注解。无包用 jakarta 内置注解（`@Pattern` / `@Size` / `@Email` 等）+ 枚举 `fromCode` 兜底。两种都禁手写防御性正则 / 枚举校验。校验失败返 400 的双路转换（`MethodArgumentNotValidException` / `BindException`）见 `java:java-error-handling`。命名注释见 `java:java-coding-style` 的 `references/java-code-style`。
 
 ## 一、适用范围：仅 web 层入参
 
 | 层 | 用 jakarta validation | 说明 |
 | --- | --- | --- |
-| web（Request / Vo / QO） | 用，本规范 | Controller 方法参数标 `@Valid`，触发字段注解校验，失败由全局异常处理器返 400（码见项目异常处理器现状，Grep `@RestControllerAdvice`） |
+| web（Request / Vo / QO） | 用，本规范 | Controller 方法参数标 `@Valid` |
 | domain / biz | 不用 | 领域校验走业务代码（抛业务异常），不经 jakarta validation |
 | infra | 不用 | 仓储层不校验入参 |
+
+校验失败由全局异常处理器返 400（码见项目异常处理器现状，Grep `@RestControllerAdvice`）。
 
 > 项目校验注解包一般经项目 web 基建引入，web 层自动可用，无需各自改 pom。
 
@@ -90,10 +87,6 @@ private Long id;
 
 ## Checklist（新增 / 改动 Request 字段时）
 
-- [ ] 先查项目校验注解包速查表，有语义注解就用（手机号 / 身份证 / 枚举 / 密码 / 性别 / URL / 日期等）。
-- [ ] 枚举入参一律标 `@EnumValue`（若有，不管枚举有无 `@JsonCreator`）。
-- [ ] 必填另叠 `@NotNull` / `@NotBlank`，格式注解不兼任必填（null 放行原则）。
-- [ ] 集合元素级联用 `List<@Valid T>`，只标外层不校验元素。
-- [ ] Controller 方法参数标 `@Valid`，未在类级标 `@Validated`。
-- [ ] 分组级联到嵌套对象时加了 `@ConvertGroup`。
-- [ ] 没有手写防御性正则 / 手写枚举 contains 校验。
+- [ ] 枚举入参字段已标 `@EnumValue`（无论枚举有无 `@JsonCreator`）。
+- [ ] 集合字段已写 `List<@Valid T>` 元素级联。
+- [ ] 嵌套对象按分组校验处已标 `@ConvertGroup`。

@@ -28,61 +28,63 @@ paths:
 
 ## 三、36 条索引（P01–P36，按三个 reference 分组）
 
+按组加载，无需全读。本组动手前读对应 reference。
+
 ### 计算与执行路径
 
-参考 [perf-cpu.md](references/perf-cpu.md)。
+本组动手前读 [perf-cpu.md](references/perf-cpu.md)。
 
 | 码 | 纪律 |
 | --- | --- |
-| P01 | 参数 / 局部 / 返回类型与数据源头一致，减少类型转换 |
-| P03 | 循环内字符串拼接用 StringBuilder（禁 `+=` / `+` 拼变量） |
-| P05 | 多条件拆分快速失败，廉价条件在前短路、昂贵条件最后 |
-| P06 | 高频遍历选连续内存结构（数组 / ArrayList），链式结构换掉 |
-| P07 | 高并发热点用普通 for，慎用 forEach/Lambda/Stream/parallelStream |
-| P08 | 高频字符串分割解析改为启动时解析一次存结构 |
-| P09 | 日期格式器静态常量复用（SimpleDateFormat 还线程不安全） |
-| P10 | 异常只用于异常，禁用 try-catch 控制业务流程 |
+| P01 | 类型与数据源头一致，减少转换 |
+| P05 | 多条件拆分快速失败，廉价条件在前 |
+| P06 | 高频遍历选连续内存结构 |
+| P07 | 热点循环用普通 for，慎用流式 API |
+| P08 | 高频分割解析启动时做一次 |
+| P09 | 日期格式器静态常量复用 |
 | P27 | 循环不变的计算 / 调用提到循环外 |
-| P29 | 高频路径拦截类异常复用预定义实例 |
+| P29 | 高频拦截类异常复用预定义实例 |
 | P30 | 预期内失败不打全堆栈，异常才带 e |
-| P32 | 2^n 乘除取模用位运算（语义清晰处 + 注释） |
-| P33 | Pattern 预编译 `static final`，禁每次 `Pattern.compile` / `matches()` |
-| P35 | equals 常量前置（`"X".equals(var)`，null 安全） |
+| P32 | 2^n 乘除取模用位运算（语义清晰处加注释） |
+| P33 | Pattern 预编译为 `static final` |
+
+模型已知基础纪律 P03（StringBuilder 拼接）、P10（异常不控流程）、P35（equals 常量前置）细节见 [perf-cpu.md](references/perf-cpu.md)。
 
 ### 对象与内存
 
-参考 [perf-memory.md](references/perf-memory.md)。
+本组动手前读 [perf-memory.md](references/perf-memory.md)。
 
 | 码 | 纪律 |
 | --- | --- |
-| P14 | 避免不必要的对象创建（不变对象提常量、无状态逻辑静态化） |
-| P16 | 减少字段为 null（DB 非空约束 + 默认值，边界归一化一次） |
-| P22 | 无实例状态的方法用 static，常量用 static final |
-| P23 | 单字符标记用 char、二进制用 byte[]，别用 String |
-| P24 | 已知规模就预估集合容量（HashMap 按 n/0.75+1） |
-| P25 | 大集合 / 静态缓存及时清空、有上限，防无限增长 |
-| P26 | 只读集合返回不可变形态（List.of / unmodifiable） |
-| P28 | 包装类比较用 equals（-128~127 缓存陷阱）；高频计数用基本类型 |
-| P34 | 字段按宽度降序声明（long→int→short→byte→引用），减对齐填充 |
+| P16 | 减少字段为 null（DB 非空约束 + 默认值） |
+| P22 | 无状态方法用 static，常量用 static final |
+| P23 | 单字符标记用 char，二进制用 byte[] |
+| P24 | 已知规模就预估集合容量 |
+| P25 | 大集合 / 静态缓存及时清空、设上限 |
+| P26 | 只读集合返回不可变形态 |
+| P28 | 包装类比较用 equals，高频计数用基本类型 |
+| P34 | 字段按宽度降序声明，减对齐填充 |
+
+模型已知基础纪律 P14（避免不必要对象创建）细节见 [perf-memory.md](references/perf-memory.md)。
 
 ### 数据结构与接口形态
 
-参考 [perf-structure.md](references/perf-structure.md)。
+本组动手前读 [perf-structure.md](references/perf-structure.md)。
 
 | 码 | 纪律 |
 | --- | --- |
-| P02 | 越简单越好，小数据量不上注册表 / 策略工厂 |
-| P04 | 相同数据的重复调用一次取出存局部变量 |
-| P11 | 重复逻辑提取公共方法（跨处复制版 P04；提取重构详见 `java:java-coding-style` 的 references/control-flow） |
-| P12 | 链式 equals 判断换 `Set.contains` |
-| P13 | 多层 if-else 查找换 Map / EnumMap 注册 |
-| P15 | 枚举 key 用 EnumMap，原始类型密集避免装箱集合 |
-| P17 | 只取 key 用 keySet，key+value 用 entrySet（禁 keySet+get 反查） |
-| P18 | JSON 字符串别层层透传，边界反序列化一次传强类型对象 |
-| P19 | 「无结果」返回空对象 / emptyList，别 null 出参逼调用方判空 |
-| P20 | 多重否定展开为正判断，复杂条件提命名布尔变量（条件重构详见 `java:java-coding-style` 的 references/control-flow） |
-| P21 | 嵌套 ≤3 层，卫语句提前返回（嵌套预算与卫语句详见 `java:java-coding-style` 的 references/control-flow） |
-| P31 | try 只包真正可能抛的最小语句段 |
+| P02 | 越简单越好，小数据量不上注册表 |
+| P04 | 相同数据重复调用一次取出 |
+| P11 | 重复逻辑提取公共方法 |
+| P12 | 链式 equals 判断换 Set.contains |
+| P13 | 多层 if-else 查找换 Map / EnumMap |
+| P15 | 枚举 key 用 EnumMap，密集计算避装箱 |
+| P17 | 只取 key 用 keySet，key+value 用 entrySet |
+| P18 | JSON 字符串别层层透传 |
+| P19 | 「无结果」返回空对象 / emptyList |
+| P20 | 多重否定展开为正判断，复杂条件提命名变量 |
+| P21 | 嵌套 ≤3 层，卫语句提前返回 |
+| P31 | try 只包最小可能抛语句段 |
 | P36 | 循环内逐条 DB / 远程调用改批量 |
 
 ## 四、lint 联动（ERROR 拦截，落盘 .java 自动触发）
@@ -91,6 +93,6 @@ paths:
 | --- | --- | --- |
 | `java-pattern-compile-static` | 循环体内 `Pattern.compile`（每轮重编译） | P33 |
 | `java-simple-date-format` | 字段声明处的 `new SimpleDateFormat`（并发复用线程不安全） | P09 |
-| `java-loop-string-concat` | for/while 循环体内字符串拼接（`+= "…"` / `= x + "…"`） | P03 |
+| `java-loop-string-concat` | for/while 循环体内 `+=` / `+` 拼接变量 | P03 |
 
 ERROR 档命中即拦；合法形态由检测作用域豁免（预编译只查循环内、日期格式器只查字段级），修复口径见对应条目。

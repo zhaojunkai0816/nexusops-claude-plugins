@@ -1,12 +1,12 @@
 ---
 name: quality-metrics
-description: "测试有效性与代码质量度量 CLI 工具族（crapper / mutator / dryer）使用方法论：CRAP 风险排序、变异测试幸存者定位、结构重复检测。当用户要「CRAP 分、风险排序、哪些函数复杂又没测到、变异测试、mutation、测试有没有真断言、断言薄弱、幸存变异体、重复代码检测、dryer、质量度量」时使用。三库是质量硬门必需依赖，未装即停并引导安装。"
+description: "测试有效性与代码质量度量 CLI 工具族（crapper / mutator / dryer）：CRAP 风险排序、变异测试幸存者定位、结构重复检测。当用户要「CRAP 分、风险排序、哪些函数复杂又没测到、变异测试、mutation、测试有没有真断言、断言薄弱、幸存变异体、重复代码检测、dryer、质量度量」时使用。"
 user-invocable: false
 ---
 
 # quality-metrics —— 质量度量 CLI 工具族
 
-> 定位：质量硬门 + 度量信号。给 `autotest:autotest-loop` 的补测排队叠风险权重，给 `tdd:tdd-method` 的变异检查提供工具落地，给 `code-review:code-review-method` 的审查分诊供数据信号。三个工具都是 Uncle Bob（Robert C. Martin）开源 CLI（BSD-0-Clause），一套六语言：Java / TypeScript(含 JS) / Go / Rust / Python / Clojure。三库是硬门必需依赖：未装即停并报缺失，不降级人工判读、不伪造通过。
+三工具覆盖 Java / TypeScript(含 JS) / Go / Rust / Python / Clojure。
 
 | 工具 | 管什么 | 一句话价值 |
 | --- | --- | --- |
@@ -14,9 +14,7 @@ user-invocable: false
 | mutator | 变异测试（改算符/常量看测试杀不杀） | 定位测试全绿但断言不住的函数（幸存变异体） |
 | dryer | 结构重复检测（Jaccard 指纹，剥掉命名/字面量） | 零成本（不跑测试）的重复代码候选，佐证抽提/合并判断 |
 
-## 一、安装布局（安装真相源）
-
-工程骨架与工具齐备性检查以本节为安装布局真相源，消费侧不复制安装内容。
+## 一、安装布局
 
 前置：`command -v nexusops-insight`（缺失时给安装指引，随团队 CLI 分发）。
 
@@ -78,16 +76,34 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 
 ## 二、调用速查（cwd = 目标项目根；`--root <path>` 可显式指定）
 
-| 场景 | 命令 | 产物 / 退出码 |
-| --- | --- | --- |
-| 全量风险分 | `"$TOOLS_DIR/crapper/crapper"` | 表格（最差在前）+ `.metrics/crap.edn` |
-| 只看本次改动 | `crapper --changed` | git 增改文件的风险分，补测/审查最小入口 |
-| 差分覆盖率 | `crapper --use-existing-coverage` | 用磁盘已有报告，不重跑测试 |
-| 只算复杂度 | `crapper --no-coverage` | 覆盖率命令缺失时该语言记 0% 并继续 |
-| 变异位点侦察（不跑测试） | `"$TOOLS_DIR/mutator/mutator" --scan <file\|dir>` | 列出变异位点，先看规模再决定跑不跑 |
-| 变异测试（单文件起步） | `mutator <file>` | exit 0 全杀 / 2 基线测试挂 / 3 有幸存 |
-| 重复候选（`--changed` 只看改动） | `"$TOOLS_DIR/dryer/dryer"` | score ≥ 0.82（默认阈值）的候选对 + `.metrics/dry.edn` |
-| 质量硬门 | `nexusops-insight metrics gate [--mutation]` | 按 `.metrics/` 快照判定，exit 0 过 / 1 不过 |
+crapper（风险分）：
+
+```bash
+"$TOOLS_DIR/crapper/crapper"                          # 全量：表格（最差在前）+ .metrics/crap.edn
+"$TOOLS_DIR/crapper/crapper" --changed                # 只看本次改动：补测/审查最小入口
+"$TOOLS_DIR/crapper/crapper" --use-existing-coverage  # 用磁盘已有报告，不重跑测试
+"$TOOLS_DIR/crapper/crapper" --no-coverage            # 覆盖率命令缺失时该语言记 0% 并继续
+```
+
+mutator（变异）：
+
+```bash
+"$TOOLS_DIR/mutator/mutator" --scan <file|dir>  # 位点侦察，先看规模再决定跑不跑
+"$TOOLS_DIR/mutator/mutator" <file>             # exit 0 全杀 / 2 基线测试挂 / 3 有幸存
+```
+
+dryer（重复，不跑测试）：
+
+```bash
+"$TOOLS_DIR/dryer/dryer"            # score ≥ 0.82（默认阈值）候选对 + .metrics/dry.edn
+"$TOOLS_DIR/dryer/dryer" --changed  # 只看改动文件
+```
+
+硬门：
+
+```bash
+nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 0 过 / 1 不过
+```
 
 - 开销纪律：mutator 每个变异体跑一次测试，靠多 worker 并行与差分续跑降成本。
   - 差分续跑：幸存者与改动函数自动重测。
@@ -95,7 +111,7 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
   - dryer 不跑测试，可随意跑。
 - 覆盖率口径：crapper/mutator 的 Java 覆盖率走 JaCoCo（INSTRUCTION），TS/Python/Rust 走 LCOV。
   - 与 jacoco 插件、autotest-loop 的产物同源，`--use-existing-coverage` 可直接消费磁盘已有报告。
-- 语言级判定细则（各语言计什么分支、变异什么算符、覆盖命令）不复制进本 skill，查上游仓库 README。
+- 语言级判定细则（各语言计什么分支、变异什么算符、覆盖命令）查上游仓库 README。
 
 ## 三、分数解读与行动映射
 
@@ -113,9 +129,7 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 
 ## 四、质量度量硬门
 
-> 本节是度量阈值门（CRAP / 重复 / 变异），与交付链的验证门无关。源码变异也不等于 AC 样例变异。
-
-度量结果是硬门，不是仅供参考的信号：
+度量结果是硬门，不是仅供参考的信号。它与交付链验证门分开，只判 CRAP / 重复 / 变异。源码变异不等于 AC 样例变异，见第五节。
 
 | 门 | 阈值 | 判定 |
 | --- | --- | --- |
@@ -137,19 +151,13 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 
 | 类型 | 破坏对象 | 执行 | 版本化资产 | 运行产物 |
 | --- | --- | --- | --- | --- |
-| 源码变异 | 生产代码（算符 / 常量） | `mutator` CLI | 作用域配置 + 等价变异豁免台账 | `.metrics/mutate/*.edn`（gitignore） |
-| 测试资产变异 | AC 样例值 + 结果产物 | `nexusops-autotest ac-mutation` | `tests/mutation/examples/<specId>.json` + `tests/mutation/runner/test_ac_mutation.py` | `.claude/specs/<specId>/mutation/`（gitignore） |
+| 源码变异 | 生产代码（算符 / 常量） | `mutator` CLI | 作用域配置 + 等价变异豁免台账 | `.metrics/mutate/*.edn` |
+| 测试资产变异 | AC 样例值 + 结果产物 | `nexusops-autotest ac-mutation` | 样例 + runner 脚本 | `.claude/specs/<specId>/mutation/` |
 
+- 表中运行产物都 gitignore，不入库。
 - 源码变异不持久化变异体，入库的是可复现三件套（scope、阈值、等价变异豁免），快照按当前代码由 CI 重建，历史趋势看 CI artifacts。
-- 测试资产变异持久化样例与 runner：样例是数据，不被 pytest 收集。
-  - runner 是唯一通用适配器，默认套件跑基线必须绿，变异作业独立 CI job。
-- 目录固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆。
-  - 作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
-
-## Checklist（跑度量时）
-
-- [ ] cwd 在目标项目根（或显式 `--root`），`.metrics/` 已在项目 gitignore。
-- [ ] crapper 先 `--changed` 锁范围，全量只在轮次收尾跑。
-- [ ] mutator 只跑核心逻辑，先 `--scan` 看位点规模。
-- [ ] 幸存变异体定性后才行动，重复候选人工确认后才动代码。
-- [ ] 三库齐备，未装即停纪律已执行：报缺失并停，不降级、不伪造、不假装跑过。
+- 测试资产落点固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆：
+  - 样例：`tests/mutation/examples/<specId>.json`，是数据，不被 pytest 收集。
+  - runner：`tests/mutation/runner/test_ac_mutation.py`，是唯一通用适配器。
+- 默认套件跑基线必须绿，变异作业独立 CI job。
+- 作用域是 specId，同一份样例可跨 API / UI / UNIT 层。

@@ -1,15 +1,10 @@
 ---
 name: c4-modeling
-description: "C4 / Structurizr DSL 建模基础。当用户要「C4 模型、系统上下文图、容器图、组件图、Structurizr DSL、workspace.dsl、系统全景图」，或要把架构证据转成可维护的 C4 语义源时使用。输出 Structurizr DSL 源文件落盘，视图按需导出。"
+description: "C4 / Structurizr DSL 建模。当用户要「C4 模型、系统上下文图、容器图、组件图、Structurizr DSL、workspace.dsl、系统全景图」，或要长期维护系统全景、边界与容器划分、把架构证据转成可维护的 C4 语义源时使用。"
 user-invocable: false
 ---
 
 # c4-modeling —— C4 / Structurizr DSL 基础
-
-## 何时使用
-
-- 需要长期维护的系统全景、边界与容器划分。
-- `architecture:system-modeling`、`architecture:stakeholder-views` 需要 C4 视图时。
 
 ## 共享门
 
@@ -25,31 +20,26 @@ user-invocable: false
 2. 证据与状态：节点带 `current/target/proposed/unknown`，推断关系标 `inferred`。
 3. C4 层级 ID 前缀：`actor.customer`、`system.order-platform`、`container.order-api`、`component.payment-client`。
 
-稳定 ID 与一图一问的共享判定见共享门 [../../references/architecture-contract.md](../../references/architecture-contract.md)「核心原则」节。
-
 ## Structurizr DSL 骨架
 
-写 DSL 前必读 [references/c4model-examples.md](references/c4model-examples.md)（L1–L4 各级视图完整示例与常见陷阱），按需对照，不凭记忆写。
-
 ```text
-workspace "系统名" "一句话说明" {
+workspace "<系统名>" "<一句话说明>" {
     model {
-        customer = person "客户" "下单与查询订单"
-        orderSystem = softwareSystem "订单平台" "接收订单、编排支付与履约"
+        actor = person "<角色>" "<职责>"
+        sys = softwareSystem "<系统>" "<职责>"
+        api = container sys "<容器>" "<技术>" "<职责>"
+        db = container sys "<数据库>" "<技术>" "<职责>"
 
-        orderApi = container orderSystem "订单 API" "Java / Spring Boot" "处理订单请求"
-        orderDb = container orderSystem "订单库" "PostgreSQL" "订单与状态"
-
-        customer -> orderApi "下单/查询" "HTTPS"
-        orderApi -> orderDb "读写订单" "SQL"
+        actor -> api "<交互>" "<协议>"
+        api -> db "读写" "SQL"
     }
 
     views {
-        systemContext orderSystem "context" {
+        systemContext sys "context" {
             include *
             autolayout lr
         }
-        container orderSystem "containers" {
+        container sys "containers" {
             include *
             autolayout tb
         }
@@ -60,24 +50,37 @@ workspace "系统名" "一句话说明" {
 规则：
 
 - `workspace` → `model` → `views` 三层结构固定。
-- 节点先声明再引用。
-- 边两端必须存在。
 - 视图用 `include *` 或显式包含。
 - 不导出空视图。
 - 不写与证据不符的容器与组件。
 - 未知区域用说明文字或单独 unknown 节点表达。
 - DSL 是源文件，落盘。
 
+需要各级视图完整示例时展开 [references/c4model-examples.md](references/c4model-examples.md)。只画上下文与容器视图时对照骨架即可，不必读。不凭记忆写 DSL。
+
 ## 视图选择
 
-| 视图 | 回答什么 | 何时画 |
+| 视图 | 何时画 |
+| --- | --- |
+| System landscape | 多系统/平台级，先看全局 |
+| System context | 默认第一张 |
+| Container | 需要解释运行时结构时 |
+| Component | 关键容器需要下钻时 |
+| Dynamic | 需要看某场景交互时，配合 `architecture:flow-mapping` |
+| Deployment | 交给 `architecture:deployment-topology` |
+
+## 常见陷阱
+
+| 陷阱 | 后果 | 修正 |
 | --- | --- | --- |
-| System landscape | 一组系统如何构成更大图景 | 多系统/平台级 |
-| System context | 谁在用、外部依赖、边界 | 默认第一张 |
-| Container | 系统由哪些可部署单元组成 | 解释运行时结构 |
-| Component | 某容器内部怎么分 | 关键容器需要下钻时 |
-| Dynamic | 某场景下容器/组件如何交互 | 配合 `architecture:flow-mapping` |
-| Deployment | 容器部署到哪些环境/节点 | 交给 `architecture:deployment-topology` |
+| 上下文图里出现数据库/队列 | 层级混乱 | 移到 container 视图 |
+| 容器图里画类/函数 | 过度细化 | 交给 CRG/代码 |
+| 节点没有声明就引用 | DSL 解析失败 | 先声明再连边 |
+| 视图 `include *` 但模型为空 | 空图 | 先建模型 |
+| 边没有标签 | 读者不知关系 | 标 calls/reads/publishes 等 |
+| 目标态与现状混用 | 误导 | `state` 标注或分 workspace |
+| 推断关系没有标记 | 图比正文确定 | 标签加 `(inferred)`/说明 |
+| 一个 workspace 塞所有系统 | 图不可读 | 按系统/平台拆分或分视图 |
 
 ## 产物
 

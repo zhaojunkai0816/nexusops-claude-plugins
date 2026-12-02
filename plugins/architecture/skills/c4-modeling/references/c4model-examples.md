@@ -1,4 +1,4 @@
-# C4 / Structurizr DSL 示例与陷阱
+# C4 / Structurizr DSL 各级视图示例
 
 ## 1. System context
 
@@ -26,8 +26,6 @@ workspace "订单平台" "接受订单并编排支付与履约" {
 }
 ```
 
-要点：系统是一个盒子，只画人、外部系统与边界。
-
 ## 2. Container
 
 ```text
@@ -51,8 +49,6 @@ model {
 }
 ```
 
-要点：容器是可独立部署或独立拥有的单元，标技术选型与职责。
-
 ## 3. Component
 
 ```text
@@ -72,8 +68,6 @@ model {
     service -> client "调用"
 }
 ```
-
-要点：只给需要解释的关键容器画组件，不追求全覆盖。
 
 ## 4. Dynamic（配合 flow-mapping）
 
@@ -100,18 +94,3 @@ deployment orderSystem "prod" "Production" {
     }
 }
 ```
-
-要点：部署视图由 `deployment-topology` 统一定义，C4 只提供语法。
-
-## 常见陷阱
-
-| 陷阱 | 后果 | 修正 |
-| --- | --- | --- |
-| 上下文图里出现数据库/队列 | 层级混乱 | 移到 container 视图 |
-| 容器图里画类/函数 | 过度细化 | 交给 CRG/代码 |
-| 节点没有声明就引用 | DSL 解析失败 | 先声明再连边 |
-| 视图 `include *` 但模型为空 | 空图 | 先建模型 |
-| 边没有标签 | 读者不知关系 | 标 calls/reads/publishes 等 |
-| 目标态与现状混用 | 误导 | `state` 标注或分 workspace |
-| 推断关系没有标记 | 图比正文确定 | 标签加 `(inferred)`/说明 |
-| 一个 workspace 塞所有系统 | 图不可读 | 按系统/平台拆分或分视图 |

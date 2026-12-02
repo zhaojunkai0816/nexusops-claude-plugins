@@ -1,23 +1,12 @@
 ---
 name: performance-testing
-description: "接口/服务性能测试通用方法论：性能测试项目结构（独立压测仓标准形态）、性能测试理论（指标口径/开环闭环负载模型/Little's Law/容量拐点）、场景分层（smoke/load/stress/spike/soak）、环境与数据三要素纪律、判定口径、基线与退化门、报告与产物组织。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线、性能测试项目结构、性能测试理论、负载模型」时使用。"
+description: "接口/服务压测与负载测试方法论：场景分层、压测仓结构、环境数据纪律、判定口径与基线。当用户要「压测、负载测试、并发测试、QPS/P95 验证、容量评估、找性能拐点、长时间稳定性测试、建性能基线」时使用。"
 user-invocable: false
 ---
 
 # performance-testing —— 接口/服务负载测试与通用判定
 
-本 skill 管负载测试怎么跑、什么算过、基线怎么留。栈专项取证不在这里，按触达面加载对应 skill：
-
-| 要测什么 | 用哪个 skill | 工具 |
-| --- | --- | --- |
-| 接口 / 服务负载、容量、稳定性（方法论与判定） | 本 skill | 场景分层 / 三要素 / 判定 / 报告 |
-| k6 脚本怎么写（executor、场景模式、thresholds、参数化） | `performance:k6-performance-testing` | k6 |
-| Java 热点方法微基准、JVM 运行时取证 | `java:java-performance-testing` | JMH / async-profiler / arthas |
-| Python 函数/协程 profiling、内存 | `python:python-performance-testing` | cProfile / py-spy / tracemalloc |
-| 前端加载与运行时指标 | `web:web-performance-testing` | Lighthouse CI / bundle / Profiler |
-| SQL 执行计划、索引命中、慢查询 | `db:db-performance-testing` | EXPLAIN / 慢查询日志 |
-
-一条硬前提：任何性能结论必须带环境 + 数据量 + 场景三要素。缺一项的数字不可比，不能写进结论、也不能当基线。
+栈专项取证不在本 skill，按触达面加载 `performance:k6-performance-testing`（k6 脚本）、`java:java-performance-testing`（JMH / JVM）、`python:python-performance-testing`（profiling）、`web:web-performance-testing`（前端指标）、`db:db-performance-testing`（SQL 执行计划）。
 
 ## 一、场景分层（先定问什么）
 
@@ -58,19 +47,6 @@ user-invocable: false
 ## 三、性能测试理论（指标与负载模型）
 
 > 指标口径、负载模型与容量推算见 [references/performance-theory.md](references/performance-theory.md)。设计负载模型、做容量评估、解释异常指标时读；按既有场景分层跑 smoke/load、套判定口径出结论时不必读。
-
-- 四个基本量：并发（同时处理请求数）、吞吐（RPS/QPS）、延迟（响应时间）、错误率。四者互相约束，单个数字没有意义。
-- 看分位数不看平均：报告必须写清分位口径。
-  - P95/P99 反映尾延迟，平均值会被少数极慢请求淹没。
-- 开环 vs 闭环：对外服务按到达率建模，固定到达率更接近真实外部流量。
-  - 固定 VU + 思考时间（闭环）会因服务变慢而降低发压速率，掩盖排队（coordinated omission）。
-- Little's Law：并发 ≈ 吞吐 × 平均驻留时间。用来校验数字自洽、由目标 QPS 与可接受延迟反推所需并发。
-- 容量拐点：吞吐不再随负载增长、延迟非线性上升、错误率突增的那一级。
-- 容量上限取拐点前一级，并留安全水位。
-- 饱和度：CPU/内存/IO/连接池/线程池/GC 任一打满都是瓶颈信号。
-- 瓶颈定位用利用率、饱和度、错误三轴（USE）。
-- 可比性：环境、数据量、脚本、参数任一变化都不可直接比较。
-- 基线对比要固定其余变量。
 
 ## 四、k6 实现与场景模式
 
@@ -145,7 +121,7 @@ user-invocable: false
 
 - k6 未安装、环境起不来、测试数据造不出 → 如实标「未做性能验证」+ 原因 + 建议，不拿本机空跑、mock 数据或估算值冒充压测结果。
 - 压出瓶颈 → 交编码层优化（各栈性能 coding skill）或架构决策。
-- 需要定位到具体方法/SQL/渲染点时，按上文路由表加载对应栈的专项 skill 取证。
+- 需要定位到具体方法/SQL/渲染点时，按触达面加载对应栈的专项 skill 取证。
 - 压测影响了共享环境或他人 → 立即停止并说明，不隐瞒。
 
 ## 红线

@@ -6,52 +6,74 @@ user-invocable: false
 
 # a11y —— WCAG 审查执行清单
 
-本 skill 是 a11y 审查的可执行检查清单（独立可用）：先按 POUR 四原则逐条核 WCAG 2.2 A/AA，再做读屏关键路径走查，最后按严重度分级出缺陷。完整逐条清单见 references，审查时必须打开对照，不凭记忆。
-
 ## 一、审查流程
 
-1. 自动检查打底：chrome-devtools MCP 的 a11y 审查/lighthouse 由主会话代跑（覆盖约 30-50% 问题），结果随 prompt 投喂给你。agent 工具集不含 MCP 工具，自己调不到。主会话未投喂则跳过本步，直接从人工核开始（初筛覆盖损失如实注明）。
-2. POUR 逐条人工核：打开 [wcag-aa-checklist.md](references/wcag-aa-checklist.md)，按 Perceivable → Operable → Understandable → Robust 顺序逐条核，每条记录 过/不过/不适用。
-3. 键盘走查：纯键盘过一遍主路径（Tab/Shift+Tab/Enter/Space/Esc/方向键），确认焦点可达、顺序合理、指示可见、模态陷阱、无死角。
-4. 读屏走查：按 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 的脚本走关键路径（本机有什么读屏用什么，macOS 用 VoiceOver），核页面加载播报、地标/标题导航、表单标签与错误、动态更新播报。
-5. 分级出报告：按下面分级给每条缺陷定级，附 WCAG 条款号 + good/bad 对照改法。
+1. 自动检查打底：主会话代跑 chrome-devtools MCP a11y / lighthouse（覆盖约 30-50% 问题），结果随 prompt 投喂。agent 工具集不含 MCP，自己调不到。
+2. 逐条人工核：打开 [wcag-aa-checklist.md](references/wcag-aa-checklist.md)，按 POUR 四原则（可感知 / 可操作 / 可理解 / 健壮）逐条标 过 / 不过 / 不适用。AA 为基准线，AAA 抽查。
+3. 键盘走查：纯键盘走主路径（Tab / Shift+Tab / Enter / Space / Esc / 方向键），查焦点可达、顺序合理、指示可见、模态陷阱、无死角。
+4. 读屏走查：按 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 走关键路径（macOS 用 VoiceOver），查加载播报、地标与标题导航、表单标签与错误、动态更新播报。
+5. 分级出报告：每条缺陷定级，附 WCAG 条款号 + good/bad 对照改法。没有 MCP / 浏览器工具时按第五节补。
 
-## 二、缺陷分级
+## 二、判定阈值（不过即缺陷）
 
-- Critical（block）：读屏或键盘用户完全不可用。
+- 对比度：正文 ≥4.5:1，大字（18pt+ / 14pt bold）≥3:1，UI 组件与图形 ≥3:1。
+- 焦点：可聚焦元素焦点指示可见且 ≥3:1，`tabindex` 只用 0 / -1，不被粘性头/底栏遮挡。
+- 标签：表单控件有 label，必填有标注，错误关联字段且可被读屏获取。
+- 动态内容：状态更新走 live region（role=status / alert），不抢焦点，模态关闭归还焦点。
+- 缩放与重排：文本放大 200% 不丢内容，320px 宽单列重排无双向滚动。
+- 图片：功能性图片 alt 描述信息而非图片本身，装饰图 `alt=""`。
+
+## 三、缺陷分级（按能否完成核心任务）
+
+- Critical（block）：读屏或键盘用户对该功能完全不可用。
   - 功能性图片无替代文本
   - 交互元素键盘不可达
   - 表单无 label
   - 键盘陷阱
   - 自动播放媒体无控制
-- Serious（request_changes）：特定群体严重受阻。
+- Serious（request_changes）：特定群体严重受阻，但有绕行或部分可用。
   - 对比度不足
   - 无 skip link
   - 自定义组件不可访问
   - 页面无标题
   - 焦点指示不可见
-- Moderate（suggestion）：体验差但有绕过路径。
+- Moderate（suggestion）：体验差但有完整绕过路径。
   - 缺 lang 属性
   - 链接文本不明
   - 缺地标
   - 标题层级跳级
-
-## 三、核心原则速查（POUR）
-
-| 原则 | 问的问题 | 代表条款 |
-| --- | --- | --- |
-| Perceivable 可感知 | 内容能被感知吗？ | 1.1.1 非文本替代 / 1.3.1 信息与关系 / 1.4.3 对比度 |
-| Operable 可操作 | 界面能被操作吗？ | 2.1.1 键盘 / 2.4.7 焦点可见 / 2.4.1 绕过区块 |
-| Understandable 可理解 | 内容能被理解吗？ | 3.3.1 错误标识 / 3.3.2 标签或说明 / 3.2.3 一致导航 |
-| Robust 健壮 | 辅助技术可用吗？ | 4.1.2 名称/角色/值 / 4.1.3 状态消息 |
+- 判级口径：核心任务完全做不了 → Critical，能做但障碍大 → Serious，能随手绕开 → Moderate。
 
 ## 四、审查纪律
 
-- 语义 HTML 优先：原生标签能解决的绝不上 ARIA（no ARIA better than bad ARIA），每个自定义 role 都要自查原生元素能否替代。
-- 自动检查 ≠ 通过：自动工具抓不全焦点顺序、读屏体验、语义合理性，键盘+读屏走查是必做项。
+- 语义 HTML 优先：原生标签能解决的绝不上 ARIA（no ARIA better than bad ARIA）。
+- 自动检查 ≠ 通过：自动工具抓不全焦点顺序、读屏体验、语义合理性，键盘与读屏走查必做。
 - 不只走 happy path：错误态、加载态、空态、模态、动态更新都要过，读屏问题一半在动态内容。
-- 改法可执行：每条缺陷给到「改哪个元素、用什么标签/属性/结构」的粒度，优先复用项目既有 a11y 封装（Grep 过的 focus trap / aria 组件）。
+- 改法可执行：每条给到「改哪个元素、用什么标签/属性/结构」的粒度，优先复用项目既有 a11y 封装（Grep focus trap / aria 组件）。
+- 组件级 ARIA 写法与行为要求见 [读屏走查手册](references/screen-reader-walkthrough.md)「常见组件模式」。
+  - 覆盖模态、live region、标签页、图标按钮。
 
-## 五、常见组件改法索引
+## 五、无浏览器工具兜底
 
-详见 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 「常见组件模式」：模态（role=dialog + 焦点陷阱 + 关闭还焦）、live region（role=status polite / role=alert assertive）、标签页（tablist/tab/tabpanel + 方向键导航）、图标按钮（aria-label + svg aria-hidden）。
+主会话未投喂自动检查时按下面各条补齐，覆盖损失如实注明：
+
+- 静态检查：
+  - Grep `<img>` 查缺 alt，`<input>` / `<select>` 查缺 label。
+  - Grep `div` / `span` 绑的 `onClick`，查缺键盘处理。
+  - Grep CSS 的 `outline: none`，查缺焦点样式。
+- 键盘走查：手跑流程第 3 步，不依赖任何工具。
+- 对比度计算：用命令算，不靠肉眼。自动化扫页面：
+
+  ```bash
+  npx @axe-core/cli <url>
+  npx pa11y <url>
+  ```
+
+  单组颜色算比值，参数按「前景色 背景色」替换：
+
+  ```bash
+  node -e 'const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};const L=h=>{const n=parseInt(h.slice(1),16);return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};const a=L(process.argv[1]),b=L(process.argv[2]);console.log(((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2))' '#111111' '#ffffff'
+  ```
+
+- 读屏：本机读屏（macOS VoiceOver，Cmd + F5）直接走流程第 4 步。
+- 无读屏时用浏览器 DevTools 的 Accessibility 树（免 MCP）核 name / role / state。

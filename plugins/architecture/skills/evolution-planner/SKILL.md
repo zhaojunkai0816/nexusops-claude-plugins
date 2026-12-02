@@ -6,22 +6,11 @@ user-invocable: false
 
 # evolution-planner —— 架构演进规划
 
-回答：架构应该怎么改、往哪改。目标态差距与架构决策放在同一个治理对话里。
-
 ## 共享门
 
-若尚未加载，先读：
+证据与置信度口径按 [架构契约](../../references/architecture-contract.md)，证据格式按 [证据模型](../../references/evidence-model.md)，图格式与交付用 `diagramming:diagram-format-selection`。
 
-- [../../references/architecture-contract.md](../../references/architecture-contract.md)
-- [../../references/evidence-model.md](../../references/evidence-model.md)
-- 图格式与交付：`diagramming:diagram-format-selection`
-
-场景 references 按工作流步骤条件触发加载，不必全读。
-
-- 图用 `diagramming:graphviz-diagrams`。
-- 目标态 C4 用 `architecture:c4-modeling`。
-- 风险输入用 `architecture:risk-review`。
-- 低证据遗留系统先走 `architecture:legacy-discovery`。
+按需选工具：画图用 `diagramming:graphviz-diagrams`，目标态 C4 用 `architecture:c4-modeling`，风险输入用 `architecture:risk-review`，低证据遗留系统先走 `architecture:legacy-discovery`。
 
 ## 工作流
 
@@ -30,12 +19,12 @@ user-invocable: false
 2. 定义目标态：业务目标、质量属性、约束（预算、时间、合规、团队）。
    - 目标态节点标 `target` / `proposed`。
 3. 做差距分析：按下方维度表逐面列差距，每项给证据与影响。
-   - 做第 3–5 步前必读 [目标态差距配方](references/target-state-gap-recipes.md)（差距表模板、目标态定义、候选路线对比）。
+   - 差距表模板、目标态定义与候选路线对比见 [目标态差距配方](references/target-state-gap-recipes.md)。
 4. 生成候选路线：至少两条（渐进、重构、替换），每条给范围、成本、风险、回滚。
 5. 切片与排序：按「价值 / 风险 / 依赖 / 可逆性」排序，每片可独立交付、可验证、可回滚。
 6. 记录决策：每个关键取舍一行，结论 + 理由 + 被否备选 + 后果。
-   - 长期决策建议落项目 ADR。
-   - 记录前必读 [架构决策记录配方](references/architecture-decision-recipes.md)（最小结构、类型去向、ADR 模板、反模式）。
+   - 记录前读 [架构决策记录配方](references/architecture-decision-recipes.md)（决策类型去向、ADR 模板、反模式）。
+   - 长期决策落项目 ADR。
 7. 出路线图：阶段 → 切片 → 里程碑 → 验证点，不写死日期，写顺序与依赖。
 8. 交付：差距表 + 路线图 + 决策记录 + 风险与未知项。
 
@@ -58,33 +47,45 @@ user-invocable: false
 - 每片可验证：有明确成功判据与回滚条件。
 - 每片可逆：优先可回滚的小步，不做一次性大爆炸。
 - 按依赖排序，共享契约与数据迁移优先解决。
-- 不把「重写整个系统」当作一个切片。
-- 不先做「最简单的十件事」，可能不触达真正瓶颈。
+- 不把「重写整个系统」当作一个切片：一次性大爆炸无法用单切片验证，失败没有回滚点。
+- 不先做「最简单的十件事」：轻松项不触达真正瓶颈，做完仍停在原地。
 
 ## 决策记录
 
-一行一项，自包含：
+一行一项，最小结构：
 
+```text
+决策：<一句话结论>
+背景：<约束/问题/证据>
+选项：A / B / C
+选择：<哪个>
+理由：<为什么>
+被否：<为什么否掉其他选项>
+后果：<正面/负面/需要跟进的事>
 ```
+
+示例：
+
+```text
 决策：支付域从订单库拆出独立库
 理由：订单写入峰值影响支付查询延迟；目标 P95 < 100ms
 被否：同库分表（跨域耦合仍在，扩容受限）
 后果：需要双写/迁移窗口与一致性校验；回滚需保留旧读路径
 ```
 
-值得长期记的决策落 `docs/decisions/adr-YYYYMMDD-<slug>.md`（项目有该惯例时），本 skill 只给候选与内容，不擅自建目录。
+长期决策落 `docs/decisions/adr-YYYYMMDD-<slug>.md`（项目有该惯例时）。本 skill 只给候选与内容，不擅自建目录。
 
 ## 规则
 
-现状基线的证据门槛与目标态标注按共享门 [../../references/architecture-contract.md](../../references/architecture-contract.md)「证据与置信度」节执行。
+现状基线的证据门槛与目标态标注按共享门 [架构契约](../../references/architecture-contract.md)「证据与置信度」节执行。
 
 - 允许分阶段临时实现，不允许无账。
   - 路线里的临时态与兼容绕行标 `temporary`。
   - 登记项目 `docs/debt/`：`debt-<域>-<3位序号>`、维护成本、偿还触发与判据。
   - 临时态与目标态分开写。
   - 项目无 `debt/` 时在决策记录里给同一组字段，并提示建台账。
-- 不承诺无法验证的收益，每个收益给验证方式。
-- 不替用户拍板业务优先级，给选项与后果，需拍板项显式列出。
+- 不承诺无法验证的收益，每个收益给验证方式：不可验证的收益落地后无法对账，会变成空头承诺。
+- 不替用户拍板业务优先级，给选项与后果，需拍板项显式列出：优先级是业务方取舍，规划者代拍会让路线脱离真实约束。
 - 不越界执行：本 skill 出计划，编码、部署归交付链角色。
 
 ## 产物
@@ -94,10 +95,3 @@ user-invocable: false
 - `evolution-roadmap.md`：阶段、切片、依赖、验证点、风险。
 - `decision-records.md` 或 ADR 候选：结论、理由、被否备选、后果。
 - 引用项目内文件用相对项目根路径。
-
-## 自查
-
-- [ ] 至少两条候选路线，含成本、风险、回滚。
-- [ ] 每个切片可独立交付、可验证、可回滚。
-- [ ] 关键决策有理由与被否备选。
-- [ ] 需用户拍板的项已显式列出。

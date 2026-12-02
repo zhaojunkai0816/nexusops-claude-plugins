@@ -6,8 +6,6 @@ user-invocable: false
 
 # architecture-health —— 架构产物健康
 
-回答：这些架构产物可信吗？还能维护吗？本 skill 可独立调用，也可被其他场景 skill 当校验环节调用。
-
 ## 共享门
 
 若尚未加载，先读：
@@ -28,36 +26,37 @@ user-invocable: false
 | 溯源性 | 每个断言能否追到证据 | 节点没有 sourceRefs |
 | 确定性 | 图是否比正文更确定 | 未知项被画成确认 |
 | 可维护性 | 源文件是否可 diff/再生 | 只有 PNG，没有源文件 |
-| 时效性 | 产物日期与最近代码变更；保鲜协议文档跑漂移检测（`ainmm:ainmm-knowledge`） | 图半年未更新，服务已重构 |
+| 时效性 | 产物日期 vs 最近变更，保鲜文档跑漂移 | 图半年未更新，服务已重构 |
 | 唯一性 | 同一事实是否多处重复 | 图/文档/spec 三处各说一套 |
+
+保鲜协议文档的漂移检测按 `ainmm:ainmm-knowledge` 执行。
 
 ## 工作流
 
-1. 定检查范围：哪些产物（模型/图/报告/ADR），对应哪些代码/配置范围。
-2. 建对照表：产物断言 ↔ 证据路径 ↔ 当前状态（一致/过期/缺失/无法验证）。
+1. 定检查范围：列出要检查的产物（模型/图/报告/ADR），对应哪些代码/配置范围。
+2. 建对照表：产物断言对齐证据路径与当前状态（一致/过期/缺失/无法验证）。
 3. 跑机械检查：文件存在性、sourceRefs 可解析、图源语法、引用链接、命名稳定性。做本步前必读 [references/consistency-validation-recipes.md](references/consistency-validation-recipes.md)（逐条校验规则与报告格式）。
+   按项目实际可用工具执行：
+
+   ```bash
+   # 图源文件存在与引用链接（示例，按实际路径调整）
+   find docs/architecture -name '*.dot' -o -name '*.dsl' -o -name '*.mmd'
+
+   # DOT 语法（已装 graphviz 时）
+   dot -Tcanon docs/architecture/system-model.dot > /dev/null
+
+   # Structurizr DSL 校验（已装 CLI 时）
+   structurizr-cli validate -w docs/architecture/workspace.dsl
+
+   # 最近代码变更 vs 架构产物更新时间
+   git log --oneline --since='90 days ago' -- src/ services/ | head
+   ```
+
+   完成判据：每条检查有命中/未命中记录。机械检查通过不等于语义正确，必须继续第 4 步，不得凭命令全过交付健康结论。
 4. 做语义检查：技术栈、模块边界、所有权、外部依赖、部署拓扑是否仍成立。
 5. 出过期清单：按「断言 → 期望 → 实际 → 证据 → 建议动作」列。
 6. 给维护建议：更新/删除/合并/拆分/再生，能自动再生的给命令，不能的给人工步骤。必读 [references/living-architecture-recipes.md](references/living-architecture-recipes.md)（更新触发器、所有权、再生与 diff、过期归档）。
 7. 交付：健康报告 + 过期清单 + 可重复检查命令。
-
-## 机械检查建议（按项目实际可用工具）
-
-```bash
-# 图源文件存在与引用链接（示例，按实际路径调整）
-find docs/architecture -name '*.dot' -o -name '*.dsl' -o -name '*.mmd'
-
-# DOT 语法（已装 graphviz 时）
-dot -Tcanon docs/architecture/system-model.dot > /dev/null
-
-# Structurizr DSL 校验（已装 CLI 时）
-structurizr-cli validate -w docs/architecture/workspace.dsl
-
-# 最近代码变更 vs 架构产物更新时间
-git log --oneline --since='90 days ago' -- src/ services/ | head
-```
-
-机械检查只证明「文件存在/语法正确」，不证明「语义正确」。语义一致性必须对照代码/配置/ADR。
 
 ## 过期判定
 
@@ -69,19 +68,29 @@ git log --oneline --since='90 days ago' -- src/ services/ | head
 
 ## 规则
 
-- 不为了「健康」而掩盖未知，未知项照实列。
-- 不重复报同一问题，按类合并。
-- 不擅自改产物：本 skill 只检查并建议，更新归对应场景 skill 或调用方。
-- 引用项目内文件用相对项目根路径。
+1. 机械检查通过不等于语义正确（主线红线）。
+   - 命令只证明文件存在与语法正确。
+   - 技术栈、边界、所有权冲突必须对照代码/配置/ADR。
+   - 跳过语义检查会把过期图带上「检查通过」的背书交给读者。
+2. 不保留「已知过期」的产物挂主目录。
+   - 已知过期就更新、删除或归档到明确位置。
+   - 挂在主目录会被当现状读，比没有这份产物更误导。
+3. 不为了「健康」掩盖未知，未知项照实列。
+   - 证据不可得标「待验证」，不判过期也不判一致。
+   - 把未知洗成确认，后续决策会建立在假事实上。
+4. 不擅自改产物，只检查并建议。
+   - 更新归对应场景 skill 或调用方。
+   - 边查边改会让报告的「当前状态」失去基线，也变成自己审自己。
+5. 删除/重命名产物时同步修正引用链接。
+   - 指向不存在文件比没有链接更糟。
+   - 读者追到断链后不再信任架构目录。
+6. 不重复报同一问题，按类合并。
+   - 同一根因的多条重复会淹没真正的高优先级项。
+   - 过期清单失去排序价值，整改顺序被噪声带偏。
 
 ## 产物
 
 - `architecture-health-report.md`：范围、检查维度、对照表、过期清单、维护建议、可重复命令、未知项。
 - `architecture-diff.md`（按需）：两次版本之间的节点/边/边界变化。
 - 维护建议按「立即 / 短期 / 长期」排序。
-
-## 自查
-
-- [ ] 过期/缺失/无法验证/一致四态区分。
-- [ ] 没有擅自修改产物。
-- [ ] 给出了可重复执行的检查命令。
+- 产物中引用项目内文件用相对项目根路径。
