@@ -108,7 +108,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 
 对 `docs/` 全部文档统一：
 
-- frontmatter 标准键：`name` / `description` / `metadata.type` / `metadata.status` / `originSessionId`（`nexusops session-id` 取真实值，禁照抄存量）/ `confirmed` / `source_files` / `anchor_commit`（按文档类型取舍）。
+- frontmatter 标准键：`name` / `description` / `metadata.type` / `metadata.status` / `originSessionId`（`nexusops-host session-id` 取真实值，禁照抄存量）/ `confirmed` / `source_files` / `anchor_commit`（按文档类型取舍）。
 - blockquote 只放 frontmatter 装不下的叙述性溯源；同一字段不两处重复。
 - 站内文件引用一律 markdown 相对链接；`file:line` 文本 + 目标指文件。
 - docs/README 维护目录表 + `## 索引` 生成段 + 知识地图 + 跨目录约定，不逐目录建 README。

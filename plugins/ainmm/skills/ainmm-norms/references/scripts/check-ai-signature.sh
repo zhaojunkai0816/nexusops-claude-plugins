@@ -4,7 +4,8 @@
 # Provenance-Session（provenance append）；signature-unknown-identity（WARN）对未知
 # Co-Authored-By 身份提醒确认，不阻断。
 # 溯源：项目 project.yaml 的 rules.provenance.enabled: true 时，追加一行
-# Provenance-Session（旧版 CLI 无此命令时静默跳过）；溯源失败静默不阻塞提交。
+# Provenance-Session；溯源由 ainmm 插件的 provenance.mjs 处理（定位不到插件
+# 根时静默跳过）；溯源失败静默不阻塞提交。
 # 规则实现（身份清单唯一维护点）在 nexusops-plugins CLI。
 # 本脚本只是 commit-msg 钩子的薄入口：CLI 缺失时如实提示并放行（不因工具缺失卡住提交）。
 #
@@ -18,9 +19,17 @@
 set -uo pipefail
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 
+# 定位 ainmm 插件的 provenance 脚本；插件根或 node 不可用时返回非零（调用方静默跳过）。
+provenance_script() {
+  [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] || return 1
+  [ -f "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/provenance.mjs" ] || return 1
+  command -v node >/dev/null 2>&1 || return 1
+  printf '%s' "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/provenance.mjs"
+}
+
 if [ "${1:-}" = "--post-commit" ]; then
-  command -v "$bin" >/dev/null 2>&1 || exit 0
-  detect="$(command "$bin" provenance detect 2>/dev/null)" || exit 0
+  prov="$(provenance_script)" || exit 0
+  detect="$(node "$prov" detect 2>/dev/null)" || exit 0
   [ -n "$detect" ] || exit 0
   python_bin=""
   for candidate in python3 python py; do
@@ -72,5 +81,5 @@ if ! command -v "$bin" >/dev/null 2>&1; then
   exit 0
 fi
 "$bin" commit --message-file "$msg_file" || exit 1
-"$bin" provenance append --message-file "$msg_file" >/dev/null 2>&1 || true
+prov="$(provenance_script)" && node "$prov" append --message-file "$msg_file" >/dev/null 2>&1 || true
 exit 0

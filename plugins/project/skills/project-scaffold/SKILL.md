@@ -345,7 +345,7 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
   - `failOnViolation=true`、`includeTestSourceDirectory=true`。
   - 配置存在但与插件基线不一致（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖。
     - 配置是拷贝件，禁手改 XML。
-    - `doctor gate` 的 `java-comment-baseline` 机检旧基线，补齐后 `mvn validate` 零违规。
+    - 补齐后 `mvn validate` 零违规。
 - 冒烟：`mvn compile` → 启动 → `/actuator/health` 200。
 
 ## 迁移：Go（references/standards/go.md）
@@ -475,11 +475,11 @@ Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对
 - [ ] 补齐是合并式落盘，未覆盖项目自有内容。
 - [ ] 冒烟复验过（各部件 Checklist 项），证据在报告里。
 - [ ] 质量度量 CLI 检查已过（三库齐 + mutator 与 crapper 同级 + `.metrics/` 已 gitignore），缺任一即停。
-- [ ] lint 圈范围已对账：`lint.scan_paths` 已配，`doctor lint` missing 清零（未接可跳过）。
+- [ ] lint 圈范围已对账：`nexusops.rules.lint.scan_paths` 已配，`nexusops-plugins lint --changed` 冒烟通过（未接可跳过）。
 - [ ] 版本漂移已按「版本基线迁移矩阵」处置：迁移项执行并冒烟，确需保留的偏离写理由 + 复评期限。
 - [ ] 模板化项目：收录条目 `diff` 已看，`update` 只覆盖未改文件，项目骨架未重渲染。
 - [ ] Java 注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖）。
-- [ ] `doctor gate` 的 `java-comment-baseline` 通过，pom 绑 `validate`，`mvn validate` 零违规。
+- [ ] Java 注释门已补齐：`checkstyle-comments.xml` 落根且与插件现行基线一致（旧 `@author` / `@date` 校验配置已覆盖），pom 绑 `validate`，`mvn validate` 零违规。
 - [ ] 前端部件注释门已补齐：`eslint-plugin-jsdoc` 已配 + `pnpm lint` 零错。
 - [ ] 前端设计令牌已对账：根 `design-tokens.json` 存在、生成物 `pnpm tokens:check` 零漂移、DESIGN.md 无令牌值副本。
 - [ ] 前端设计红线已对账：`eslint.design-rules.mjs` 已落并接入，规则零命中或存量按「改到即迁」登记。

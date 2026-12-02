@@ -147,6 +147,10 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
   6. 已有 `project.local.yaml` → 只补缺失 KEY 不覆盖。
 - 旧 KEY `DOC_AUTHOR` → 删除该 KEY 与生成物引用。
 - KEY 清单写入装配方案回显（用户可改，改模板同步）。
+- **规则预设声明（使用技术栈规则时）**：
+  - 项目内 vendored：预设解包到项目目录（如 `.nexusops/preset`），`project.yaml` 顶层写 `nexusops.preset: .nexusops/preset`，该目录按项目实际决定入库或 gitignore。
+  - 机器级：预设解包到 `~/.nexusops/preset/<version>`，`project.local.yaml` 写 `nexusops.preset: <绝对路径>`。
+  - 校验：`nexusops-plugins list -f json` 能加载预设才算完成；失败如实告知安装步骤，不静默当未配置。
 - 旧载体（`workspace.local`、`workspace.example`、`settings.local.json`）由 `/ainmm:update` 迁移。
 
 ### 插件启用（项目级，按栈裁剪，默认不全家桶）

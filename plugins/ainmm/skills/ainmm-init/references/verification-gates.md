@@ -147,6 +147,14 @@ Gate1 / Gate3 按检测到的栈取对应行，再扫项目构建与测试配置
 | 迁移 | Python | `uv run alembic check` / `alembic upgrade head` | 模型与迁移零漂移 |
 | 迁移 | 各栈 | 项目迁移命令（Java/Flyway、Go 迁移入口按项目） | 全绿 |
 
+## Gate 6 — AC 样例变异（条件门）
+
+- 触发条件与样例 / runner 契约见 `autotest:test-design`；`ac-examples.json` 与 `tests/mutation/runner/` 是触发 story 的必产产物。
+- 执行：`nexusops-autotest ac-mutation`（runner 读 `AC_EXAMPLES_FILE` / `AC_MUTATION_CASE_ID`）。
+- 通过标准：两类变异全 killed 且无 error；survived 逐条补断言返工，**不得合并**。
+- CI：配成 required job，路径过滤含 `tests/mutation/**` 与触发 story 的变更。
+- 分层：本门管需求级断言；核心逻辑源码变异走 `code-quality` 的 `mutator`（幸存 0），两层互补。
+
 ## 默认改动后的最小验证集
 
 - 纯后端：Gate0（pre-commit 自动）→ Gate1 → Gate2（`detect_changes` + 分层自检）→ 触及逻辑则 Gate3（受影响集，不全量）
@@ -154,5 +162,5 @@ Gate1 / Gate3 按检测到的栈取对应行，再扫项目构建与测试配置
 - 跨端 / 接口变更：补 Gate4（受影响用例/marker/spec）
 - 全量构建与全量测试属交付基线/发版/CI，不在每批内环与每次返工跑
 - 性能验证按发布/里程碑节奏由性能专项执行，交付说明列出「待专项验证」项与依据
-- 命中 AC 样例变异触发条件：补 Gate6（表驱动 + runner，全 killed 且无 error 才算过；survived 返工补断言）
+- 命中 AC 样例变异触发条件：补 Gate6（表驱动 + runner，全 killed 且无 error 才算过；survived 不允许合并）
 - 改项目 base（若有）：先 `install` base，再验依赖它的服务；普通服务间依赖按模块增量编译覆盖，不重装

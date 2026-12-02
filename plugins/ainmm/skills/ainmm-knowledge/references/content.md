@@ -102,7 +102,7 @@
   metadata:
     type: <domain|architecture|service|ui|sop|troubleshooting|topic|...>
     status: <固定英文枚举，按类型>
-    originSessionId: <nexusops session-id 输出>
+    originSessionId: <nexusops-host session-id 输出>
     confirmed: YYYY-MM-DD
     source_files:          # 本文依赖的代码/配置（相对项目根；纯叙述性文档可省）
       - <path>
@@ -112,7 +112,7 @@
   > 来源: <方案/复盘/口头约定+人>
   ```
 
-  - 会话 ID：运行 `nexusops session-id`（CLI ≥ 3.1.0）取真实值，禁照抄存量文头，取不到向用户要。
+  - 会话 ID：运行 `nexusops-host session-id` 取真实值，禁照抄存量文头，取不到向用户要。
   - 不建更新日志：log.md / history 不做，git 历史已覆盖演进轨迹。
   - 保鲜协议：`source_files` + `anchor_commit` 声明依赖面与确认锚点，供漂移检测比对。
   - 漂移检测见 [audit.md](audit.md)。

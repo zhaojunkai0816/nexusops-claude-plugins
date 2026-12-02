@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // provenance.mjs —— 提交溯源：会话键检测与 Provenance-Session trailer 注入。
 //
-// 配置读 project.yaml 的 nexusops.rules.provenance（enabled / tool_env_map）；
+// 配置读 project.yaml 的 nexusops.rules.provenance（enabled / tool_env_map），
+// 统一交 nexusops-plugins CLI 解析（`config nexusops.rules.provenance -f json`）。
 // append 幂等注入一行会话键（commit-msg 接线），detect 输出工具检测行（post-commit 接线）。
-// 零依赖：内置最小 YAML 子集解析（只读 provenance 分节），不写任何状态文件。
+// 不写任何状态文件；CLI 不可用 / 配置缺失一律 fail-open 为关闭。
+import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
 
 const DEFAULT_TOOL_ENV_CHAIN = [
   ['zcode', 'ZCODE_SESSION_ID'],
@@ -16,77 +17,24 @@ const DEFAULT_TOOL_ENV_CHAIN = [
 const SESSION_LINE = /^provenance-session:/i
 const TRAILER_LINE = /^[A-Za-z][A-Za-z0-9-]*:(\s|$)/
 
-/** 最小 YAML 子集解析（嵌套 map + 标量/内联数组），足够读 provenance 分节。 */
-function parseYamlSubset(text) {
-  const root = {}
-  const stack = [{ indent: -1, node: root }]
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim()
-    if (line === '' || line.startsWith('#')) continue
-    const indent = raw.length - raw.trimStart().length
-    const index = line.indexOf(':')
-    if (index < 0) continue
-    const key = line.slice(0, index).trim()
-    const rest = line.slice(index + 1).trim()
-    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop()
-    const parent = stack[stack.length - 1].node
-    if (rest === '') {
-      const child = {}
-      parent[key] = child
-      stack.push({ indent, node: child })
-    } else {
-      parent[key] = parseScalar(rest)
-    }
-  }
-  return root
-}
-
-/** 标量：引号去壳 / true/false / 数字 / 内联数组。 */
-function parseScalar(raw) {
-  const value = raw.replace(/\s+#.*$/, '').trim()
-  if (value === 'true') return true
-  if (value === 'false') return false
-  if (value === 'null' || value === '~') return null
-  if (/^\[.*\]$/.test(value)) {
-    return value
-      .slice(1, -1)
-      .split(',')
-      .map((item) => item.trim())
-      .filter(Boolean)
-      .map((item) => item.replace(/^['"]|['"]$/g, ''))
-  }
-  return value.replace(/^['"]|['"]$/g, '')
-}
-
-/** 向上找 project.yaml。 */
-function findProjectYaml(start) {
-  let dir = start
-  for (let depth = 0; depth < 9; depth += 1) {
-    const candidate = join(dir, 'project.yaml')
-    try {
-      readFileSync(candidate)
-      return candidate
-    } catch {
-      // 继续向上
-    }
-    const parent = dirname(dir)
-    if (parent === dir) break
-    dir = parent
-  }
-  return undefined
-}
-
-/** 读 provenance 配置（缺失 / 格式错 fail-open 为关闭）。 */
+/** 读 provenance 配置：交 CLI 解析项目配置；缺失 / 格式错 fail-open 为关闭。 */
 function readSettings() {
-  const path = findProjectYaml(process.cwd())
-  if (path === undefined) return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
-  let config
+  const bin = process.env.NEXUSOPS_RULES_BIN || 'nexusops-plugins'
+  const result = spawnSync(bin, ['config', 'nexusops.rules.provenance', '--format', 'json'], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    timeout: 3000,
+    shell: process.platform === 'win32',
+  })
+  if (result.status !== 0 || typeof result.stdout !== 'string' || result.stdout.trim() === '') {
+    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
+  }
+  let prov
   try {
-    config = parseYamlSubset(readFileSync(path, 'utf8'))
+    prov = JSON.parse(result.stdout)
   } catch {
     return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
   }
-  const prov = config?.nexusops?.rules?.provenance
   if (prov === null || typeof prov !== 'object' || Array.isArray(prov)) {
     return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
   }

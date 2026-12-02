@@ -86,11 +86,14 @@ autotest/
     │       ├── api/              单接口用例（正/负/批量/边界）
     │       ├── scenario/         业务流程用例（pytest 编排）
     │       └── ui/               UI 轮用例（PO 模式）
-    └── bdd/
+    ├── bdd/
         ├── features/         唯一 Gherkin 池（业务语言、形态无关）
         ├── scenario/         接口驱动 runner（api + scenario 标）
         ├── e2e/              页面驱动 runner（ui + e2e 标，默认不跑）
         └── steps/            步骤实现：common / api / ui + loader（注入 runner 命名空间）
+    └── mutation/             AC 样例变异门（触发 story 必产）
+        ├── examples/         样例数据（<specId>.json，版本化测试资产）
+        └── runner/           test_ac_mutation.py（模板来自 autotest:test-design）
 ```
 
 - epic/feature/story 目录名与需求文档（requirements）同名对齐，Allure 的 Epic/Feature/Story 标签取自同名常量（纪律查 `autotest:pytest-api-autotest` 的 allure-rules reference）。
@@ -204,6 +207,15 @@ indent_size = 4
 - 单环境项目不建 `environments.yaml`，继续走 `APP_API_BASE_URL` 回退。
 - 完整规则（YAML 模板、`utils/env_config.py` 代码、conftest 装配、报告环境标识、CI 跑法、迁移与红线）查 `autotest:pytest-api-autotest` 的 environment-config reference。
 
+## 七、AC 样例变异门（触发 story 必产）
+
+- 触发条件：story 的 AC 可举出具体输入/期望样例，或测试需要结果锚点时，按 `autotest:test-design` 产 `ac-examples.json` 与 runner。
+- 骨架初始化落 `tests/mutation/examples/`（`.gitkeep`）与 `tests/mutation/runner/test_ac_mutation.py`；runner 模板从 `autotest:test-design` 的 `assets/test_ac_mutation.py` 拷贝，不自行重写。
+- 执行：`nexusops-autotest ac-mutation`（runner 读 `AC_EXAMPLES_FILE` / `AC_MUTATION_CASE_ID`）。
+- 合并门：两类变异全 killed 且无 error；survived 逐条补断言返工，不得合并。
+- CI：配 required job，路径过滤 `tests/mutation/**` 与触发 story 的变更；命令与本地一致。
+- 分层：本门管需求级断言；核心逻辑源码变异走 `code-quality` 的 `mutator`（幸存 0）。
+
 ## Checklist
 
 - [ ] uv 管理：pyproject.toml + uv.lock 进 git（模板项目在渲染后首次 `uv sync` 生成 lock 并提交；poetry/pip 存量项目已列迁移项，未固化旧形态）。
@@ -219,3 +231,4 @@ indent_size = 4
 - [ ] 注释门齐：ruff `D` 已开（`convention = "google"` + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] `uv run pre-commit install` 已装钩子，`uv run pre-commit run --all-files` 全绿。
 - [ ] tests/ 已有 test_health.py 冒烟例；后端没起时跑 pytest = SKIPPED 全绿 exit 0。
+- [ ] `tests/mutation/examples/` 与 `tests/mutation/runner/` 已建，runner 来自 `autotest:test-design` 模板；CI 配 `nexusops-autotest ac-mutation` required job（survived 不允许合并）。

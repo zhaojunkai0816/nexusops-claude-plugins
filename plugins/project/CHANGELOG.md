@@ -2,6 +2,17 @@
 
 `project` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 3.2.0 - 2026-12-02
+
+### 新增
+
+- 预设分发与消费模板迁移，补 AC 变异门骨架
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- feat(insight)!: code-quality 改调 nexusops-insight，删除 vendored metrics-cli
+
 ## 3.1.2 - 2026-11-30
 
 ### 变更
@@ -352,4 +363,4 @@
 
 ### 新增
 
-- 新增 project 插件——团队项目初始化标准 skill new
+- 新增 project 插件——团队项目初始化标准 skill new（1.0.0）

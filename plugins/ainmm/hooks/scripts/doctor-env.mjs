@@ -99,11 +99,11 @@ function mcpAbsoluteCommands(content) {
 const checks = []
 
 // 必需二进制
-const cli = findOnPath('nexusops') ?? findOnPath('nexusops-plugins')
+const cli = findOnPath('nexusops-plugins')
 if (cli === undefined) {
   checks.push({
     status: 'missing',
-    message: 'nexusops CLI 不在 PATH（npm i -g @nexusops/plugins-cli）',
+    message: 'nexusops-plugins 不在 PATH（按 PREREQUISITES.md 安装团队构建产物）',
   })
 }
 for (const name of ['git', 'node']) {

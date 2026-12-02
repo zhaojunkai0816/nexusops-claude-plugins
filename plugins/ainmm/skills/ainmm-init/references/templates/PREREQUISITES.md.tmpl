@@ -26,6 +26,7 @@
 
 | 插件 / 能力 | 检查 | 安装（macOS / 通用） | 配置 |
 | --- | --- | --- | --- |
+| nexusops 规则预设（技术栈规则） | `nexusops-plugins config nexusops.preset` 有值且 `nexusops-plugins list -f json` 可解析 | 按插件库根 `PREREQUISITES.md` §1 安装预设：预设仓 `npm pack` 产物解包到 `~/.nexusops/preset/<version>`，或 vendored 到项目内 | 项目内路径写 `project.yaml` 的 `nexusops.preset`；机器绝对路径写 `project.local.yaml` |
 | <mysql / docker / antd / chrome-devtools / playwright-cli / code-review-graph> | `command -v <tool>` | <安装命令> | <`project.local.yaml` 的 KEY 或项目 yaml> |
 
 ## 2. 语言与工程栈（项目基线）
@@ -42,7 +43,7 @@
 
 ## 3. 质量度量工具族（crapper / mutator / dryer，质量硬门必需）
 
-> 按插件库根 `PREREQUISITES.md` §3 安装，或跑 `nexusops-rules metrics install`（缺任一即停，不降级）。
+> 按插件库根 `PREREQUISITES.md` §3 安装，或跑 `nexusops-insight metrics install`（缺任一即停，不降级）。
 
 - 工具目录：默认 `~/.nexusops/tools`（`QUALITY_TOOLS_DIR` / `NEXUSOPS_HOME` 覆盖）
 - 探测：`TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"; for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t ok" || echo "$t missing"; done`
