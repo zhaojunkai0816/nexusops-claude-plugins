@@ -6,10 +6,16 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { fileURLToPath } from 'node:url'
 
-/** 知识库索引检查脚本（随插件分发；新 CLI 无 docs 命令）。 */
-const DOCS_TOOL = fileURLToPath(new URL('../../scripts/knowledge-docs.py', import.meta.url))
+/**
+ * 知识库 CLI（nexusops-knowledge；可被 NEXUSOPS_KNOWLEDGE_BIN 覆盖）。
+ *
+ * @returns 可执行文件路径或命令名。
+ */
+function knowledgeBin() {
+  const explicit = String(process.env.NEXUSOPS_KNOWLEDGE_BIN || '').trim()
+  return explicit === '' ? 'nexusops-knowledge' : explicit
+}
 
 function readPayload() {
   try {
@@ -85,26 +91,11 @@ function checkMemory(root) {
   return issues
 }
 
-/** Python 解释器解析链（逐个 --version 探测，跳过 WindowsApps 商店 stub）。 */
-function pythonBin() {
-  for (const cand of ['python3', 'python', 'py']) {
-    try {
-      const r = spawnSync(cand, ['--version'], { encoding: 'utf8', timeout: 2000 })
-      if (!r.error && r.status === 0) return cand
-    } catch {
-      /* 试下一个 */
-    }
-  }
-  return undefined
-}
-
+/** 检查 docs 索引是否漂移（CLI 缺失 / 异常静默跳过）。 */
 function checkDocsIndex(root) {
   if (!existsSync(join(root, 'docs', 'README.md'))) return []
-  if (!existsSync(DOCS_TOOL)) return []
-  const py = pythonBin()
-  if (py === undefined) return []
   try {
-    const r = spawnSync(py, [DOCS_TOOL, 'index', '--check'], {
+    const r = spawnSync(knowledgeBin(), ['docs', 'index', '--check'], {
       cwd: root,
       encoding: 'utf8',
       timeout: 5000,

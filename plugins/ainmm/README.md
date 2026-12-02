@@ -43,7 +43,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 指令加载遥测 | InstructionsLoaded 记录规则加载详情。 |
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
-| hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `knowledge-docs.py index` 幂等刷新 README 索引段（失败静默，Python 缺失跳过）。 |
+| hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `nexusops-knowledge docs index` 幂等刷新 README 索引段（失败静默，CLI 缺失跳过）。 |
 | mod | 观测采集·进程内补采层 | skill 展开 / agent 启动 / token / 任务台账，落项目 `.claude/logs/observation/`。 |
 | mod | 会话水位监控 | 上下文水位常亮状态行 + 85% 将满预警（默认按 1M 窗口算）。 |
 
@@ -75,9 +75,9 @@ python3 plugins/ainmm/scripts/obs-report.py   # 读当前项目 .claude/logs/obs
 - 台账与明细库都在项目 `.claude/logs/observation/`（目录 700 / 文件 600），不进任何 git、不上传。
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
 
-**索引派生化**：`knowledge-docs.py index` 生成 docs 目录索引（插件内 Python 实现）。
+**索引派生化**：`nexusops-knowledge docs index` 生成 docs 目录索引（团队 CLI `nexusops-knowledge`）。
 
-- `knowledge-docs.py index` 重写 `docs/README.md` 的 `## 索引` 段（缺省 `files` 模式逐文件列举）。
+- `nexusops-knowledge docs index` 重写 `docs/README.md` 的 `## 索引` 段（缺省 `files` 模式逐文件列举）。
 - `--check` 提交前查漂移；`docs/README.md` 是唯一索引入口，不逐目录建 README。
 - 项目专属文案配 `project.yaml` 的 `nexusops.knowledge`（旧 `ainmm` 兼容）。
 

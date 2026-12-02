@@ -4,6 +4,14 @@
 
 本插件由 project-rules 演进而来，早期版本段包含其时期记录。
 
+## 6.2.0 - 2026-12-02
+
+### 变更
+
+- refactor(markdown)!: 引擎下沉 nexusops-plugins md，删除 markdown 插件
+- harness / eval / memory 检查下沉 nexusops-insight
+- 知识库引擎下沉 nexusops-knowledge
+
 ## 6.1.2 - 2026-12-02
 
 ### 变更

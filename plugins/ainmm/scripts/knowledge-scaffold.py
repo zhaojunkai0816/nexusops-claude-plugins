@@ -21,7 +21,7 @@ from pathlib import Path
 # ADR / 债务模板的真相源在本 skill 的 references（脚本只负责落盘，不重打格式）。
 REF_DIR = Path(__file__).resolve().parent.parent / "skills" / "ainmm-knowledge" / "references"
 
-# 标准知识目录：目录名 → 放什么 + 什么时候建。目录名与 knowledge-docs.py check 的标准知识组一致。
+# 标准知识目录：目录名 → 放什么 + 什么时候建。目录名与 nexusops-knowledge docs check 的标准知识组一致。
 TYPES: dict[str, dict[str, str]] = {
     "domain": {"purpose": "业务概念与元语消歧、业务规则与不变式、状态流转", "signal": "业务名词密集、DDD 分层"},
     "flows": {
@@ -83,7 +83,7 @@ ROOT_README_TEMPLATE = """\
 - **命名与文头**：文件名=内容语义（日期前缀例外：ADR/debt）；文头用 YAML frontmatter 补元数据。
 - **站内引用**：仓库内文件用 markdown 相对链接，禁行内代码包真实路径。
 - **保鲜与清理**：过期即删（git 兜底）；被取代且仍有存活引用的，注明取代者并保留到复核，到期删除；living 文档禁墓碑句。
-- **索引**：文档增删后跑 `knowledge-docs.py index` 同步 `## 索引` 段，`--check` 拦漂移。
+- **索引**：文档增删后跑 `nexusops-knowledge docs index` 同步 `## 索引` 段，`--check` 拦漂移。
 """
 
 # 文件模板：类型 → references 下的模板文件名（骨架真相源，脚本只落盘）。
@@ -115,7 +115,7 @@ def cmd_init(docs_root: str, force: bool) -> int:
         return 0
     _write(readme, ROOT_README_TEMPLATE.format(catalog=_catalog()))
     sys.stdout.write("已建知识库根：%s\n" % readme)
-    sys.stdout.write("下一步：有知识要落时用 add <类型> 建目录；写文档后跑 knowledge-docs.py index 刷新索引。\n")
+    sys.stdout.write("下一步：有知识要落时用 add <类型> 建目录；写文档后跑 nexusops-knowledge docs index 刷新索引。\n")
     return 0
 
 

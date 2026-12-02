@@ -78,7 +78,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **索引↔正文对账**：
   - 孤儿正文：`.claude/memory/` 有文件但根 `MEMORY.md` 索引无对应行 → 标记补索引或删正文。
   - 悬空索引：根 `MEMORY.md` 指向不存在的 `.claude/memory/<name>.md` → 标记删索引行或补正文。
-- **过时 memory**：memory 是 point-in-time 观察，引用 `file:line` / 运行时行为前先核对当前代码；对象轴走 `doc-freshness.py`（确定性，`${CLAUDE_PLUGIN_ROOT}/scripts/doc-freshness.py`——条目引用源文件在条目落定后改过即 possibly_stale，memory 为 gitignore 例外显式纳入），命中项先核对当前代码再处置：过时则修正或删除（不保留"已知错误"的历史 memory），同步根 `MEMORY.md` 索引。
+- **过时 memory**：memory 是 point-in-time 观察，引用 `file:line` / 运行时行为前先核对当前代码；对象轴走 `nexusops-knowledge freshness`（确定性——条目引用源文件在条目落定后改过即 possibly_stale，memory 为 gitignore 例外显式纳入），命中项先核对当前代码再处置：过时则修正或删除（不保留"已知错误"的历史 memory），同步根 `MEMORY.md` 索引。
 
 **修正动作**：补 frontmatter、修正/合并/删孤儿、位置漂移迁移、索引对账、`.gitignore` 补行、团队知识误入迁移（确认后）。
 
@@ -138,7 +138,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - 有无孤儿（无引用的孤立文档）、有无 `docs/README.md` 索引。
 - 补 `docs/README.md` 索引骨架（引用 `ainmm:ainmm-norms` 的 `references/context-template.md` 的 docs/README.md 段，**不复制**）。
 - **docs/README 职责对账**：`docs/README.md` 是唯一入口，只写定位/使用方式、目录表、生成索引、知识地图、跨目录全局约定；发现逐文件手抄清单、单目录手册、状态跟踪 → 收敛到生成索引或详情文件，不逐目录建 README。
-  - `## 索引` 段由 `knowledge-docs.py index` 重生成（缺省 `files` 模式逐文件列举）。
+  - `## 索引` 段由 `nexusops-knowledge docs index` 重生成（缺省 `files` 模式逐文件列举）。
 
 ### 1.5.1 文档落点与知识结构对账
 
@@ -146,8 +146,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **文档落点对账**：AGENTS.md「目录结构」段的目录清单与 `docs/` 实际结构对账——新增目录但 AGENTS.md 没更新、或 AGENTS.md 列的目录在 `docs/` 不存在 → 漂移，用扫到的实际结构更新 AGENTS.md 对应段（机械同步，可自动修）。需求流组的落点约定（requirements/spec/backlog 各放什么，AGENTS.md「目录结构」段敏捷形态补丁）额外对 epic/feature 对账。
   - **知识目录漂移**：新出现某类知识目录（需求流 `docs/requirements/` 等 / 业务知识 `docs/domain/` `docs/decisions/` 等）→ 项目形态在长出新知识域，提议补齐对应知识结构（按规范结构对账，偏差项提议迁移 `/ainmm:update` 的结构重组模式，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁）；代码已有 `debt-` 标记或架构评审/质量度量持续产债务而项目无 `docs/debt/` → 提议补技术债台账。
   - **术语表提议**：`docs/domain/` 已有多篇业务文档但无 `glossary.md` → 提议建术语表（懒填充不预填；每词条一小节——定义段 + 「别这么用」清单；规约见 `ainmm:ainmm-knowledge` 结构 reference 的 `domain/` 目录说明，audit 免深度契约）。
-  - **知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；挂保鲜协议（frontmatter `source_files`/`anchor_commit`）的文档跑 `knowledge-docs.py drift --format json`（项目根执行）拿确定性清单（直接命中/间接影响/锚点问题/未纳管），命中 → 提示人工复核，确认态保护照旧不自动改写（协议与工具见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节）。
-  - **未挂协议**的知识文档 → 提示纳管（补 source_files/anchor_commit）；对象轴新鲜度跑 `doc-freshness.py`（确定性，`${CLAUDE_PLUGIN_ROOT}/scripts/doc-freshness.py`）——引用源文件最后 git 提交晚于条目日期（+1 天缓冲）即 possibly_stale，gitignore 参考目录自动剔除，判据不可得如实标 unknown 不猜；命中提示人工复核，不自动改写（口径见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节）。
+  - **知识保鲜对账**（已确认业务知识目录）：docs/README 知识地图与实际目录一致性；挂保鲜协议（frontmatter `source_files`/`anchor_commit`）的文档跑 `nexusops-knowledge docs drift --format json`（项目根执行）拿确定性清单（直接命中/间接影响/锚点问题/未纳管），命中 → 提示人工复核，确认态保护照旧不自动改写（协议与工具见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节）。
+  - **未挂协议**的知识文档 → 提示纳管（补 source_files/anchor_commit）；对象轴新鲜度跑 `nexusops-knowledge freshness`（确定性）——引用源文件最后 git 提交晚于条目日期（+1 天缓冲）即 possibly_stale，gitignore 参考目录自动剔除，判据不可得如实标 unknown 不猜；命中提示人工复核，不自动改写（口径见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节）。
   - **技术债台账对账**（存在 `docs/debt/`）：复审日期已过的 open/接受条目 → 提示复审；标 repaid/已关闭仍留详情文件或索引行且无验证证据 → 提示核验后删。
   - 代码级条目索引行与 `debt-` 代码标记不一对一（有行无标记/有标记无行）→ 提示补登或删标记；索引行与详情文件不一对一（有行无详情/有详情无索引）→ 提示补链或删文件。
   - 条目只有一句话/编号、缺固定小节（成因与取舍/影响/偿还/证据）→ 提示补全；近期有架构评审/质量度量产出而台账长期未动 → 提示同步捕获（判据见 `ainmm:ainmm-knowledge` 的「保鲜」节）。
@@ -182,7 +182,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
   - 来源/关联指向 `.claude/specs/`、`.claude/todo/`、`.claude/plans/` 等 gitignore 过程产物 → 提示改指 ADR / `docs/` 长期文档（读者 clone 后不可见，链接即死链）。
   - `状态: deprecated` 的文档仍被 `docs/README.md` 索引或别的文档当有效引用 → 提示复核（改废弃指针 / 移出索引 / 人工确认删除），**不自动删**。
   - `docs/flows/*.md` 缺文头「校准状态」（`设计稿`｜`已校准（<日期>）`）→ 提示补；`docs/spec/**/story-*.md` 缺反向 story 链接 → 提示补。
-  - `docs/spec/` 根下平铺、只按 `feature-<kebab>/` 一层分组或任一非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移（story 同名，`feature-*.md` 改 `_baseline.md`，判据见 requirements-lifecycle §五/§十；跑 `knowledge-docs.py check --rule docs-spec-mirror-layout`）。
+  - `docs/spec/` 根下平铺、只按 `feature-<kebab>/` 一层分组或任一非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移（story 同名，`feature-*.md` 改 `_baseline.md`，判据见 requirements-lifecycle §五/§十；跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`）。
   - epic `_index.md` 的 `metadata.status` 缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按 `planned / in_progress / implemented` 归一（按代码实际判，判据见 `product-design:product-design-method` 的 requirements-lifecycle 第七节）。
 
 ## 1.7 docs：文头、标识符与 spec 对账
@@ -190,15 +190,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **标识符对账**（真相源是 `product-design:product-design-method` 的 requirements-lifecycle 第十二节，不在此复制规则）：story 文头缺 `id:` 或非 `<域>-<NNN>` 形态；正文出现裸序号（`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号）；ADR 文头缺同串 ID（`id: ADR-YYYYMMDD-<slug>` 或 `**ID**：…`）→ **列清单提议渐进迁移**，不自动改（语义层；存量迁移不强制一次改完，迁移前保持原样）。
   - 代码注释 / 测试用例 / OpenAPI 侧的 ID 引用不归 update（编码与审查门负责），update 只在文档侧定义缺失时列清单。
 - **字段约束表对账**（真相源 requirements-lifecycle §二 / §十，不在此复制规则）：`planned` / `in_progress` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或 `spec/` 字段卡片重抄了必填 / 长度 / 唯一 / 默认值 → **列清单提议补表或改为引用 `R<n>`**（语义层，用户确认）。补表取值必须产品侧确认，**不从代码反向抄**；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。`implemented` 的 epic 默认不动。
-- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `product-design:product-design-method` 的 `requirements-lifecycle`，不在此复制规则；先跑 `knowledge-docs.py check --rule docs-spec-metadata --rule docs-spec-decision-id` 做确定性初筛）：`待实现` / `实现中` epic 的 story 交付设计与 feature 基线，以下即漂移：
+- **spec 决策 ID 对账**（真相源 requirements-lifecycle §五 / §十二 / §十三 + `product-design:product-design-method` 的 `requirements-lifecycle`，不在此复制规则；先跑 `nexusops-knowledge docs check --rule docs-spec-metadata --rule docs-spec-decision-id` 做确定性初筛）：`待实现` / `实现中` epic 的 story 交付设计与 feature 基线，以下即漂移：
   - 一次拍板一条 D（逐条实现规则也编号即泛滥）、非平凡技术决策缺 `D` 编号、同一决策在 story spec 与基线双源定义、引用编号在 docs 侧无定义处、域内 D 编号撞号（各 feature 从 1 重编，同域出现多个 `<DOMAIN>-D1`）、或两层间搬移后被改了号 → **列清单提议补编号 / 改成引用 / 全量重映射**（语义层，用户确认）。
   - **spec 文头对账**：`layer` 缺失或与文件形态不一致、`sources` 不含对应 story（story 层）/ 不足 2 个共享 story（feature 层）、`domain` 缺失导致域级 D 无法对账、决策未用固定四列表行（脚本无法提取）→ 提示补。
   - 代码 / 测试侧引用章节号（`§n.n`）或裸短号（`D-005`，未带 story/域前缀）或指向 `.claude/` 本地过程文件 → 只列清单提示（处置归编码与审查门，update 不改代码）。`implemented` 的 epic 默认不动。
-- **spec 目录镜像对账**（真相源 requirements-lifecycle §一 / §五 / §十；跑 `knowledge-docs.py check --rule docs-spec-mirror-layout`）：`docs/spec/` 根下平铺、只按 feature 一层分组、目录名非 `epic-<kebab>/feature-<kebab>/`、文件名非 `story-*.md` / `_baseline.md`、story 缺同名需规或 `sources` 缺镜像路径、基线缺镜像 feature 目录 → **列清单提议迁移**。
+- **spec 目录镜像对账**（真相源 requirements-lifecycle §一 / §五 / §十；跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`）：`docs/spec/` 根下平铺、只按 feature 一层分组、目录名非 `epic-<kebab>/feature-<kebab>/`、文件名非 `story-*.md` / `_baseline.md`、story 缺同名需规或 `sources` 缺镜像路径、基线缺镜像 feature 目录 → **列清单提议迁移**。
   - 纯路径迁移不受「已实现 epic 默认不动」限制，文内相对链接（需规、基线、story 互链）同批修正。
 - **合并 spec 拆分**：一个平铺 spec 覆盖多个 feature（标题/正文出现多个 `feature-*`）→ 按 feature 拆成各自 `_baseline.md`，共享内容只留一处引用。
 - **单 story 基线**：feature 只有 1 个 story 时，feature 级呈现设计并入该 story spec，不建 `_baseline.md`（基线只在 ≥2 story 共享非平凡设计时建）。
-- **墓碑句清理**（真相源 = 项目 AGENTS.md「上下文保鲜」段；跑 `knowledge-docs.py check --rule docs-tombstone --rule docs-deprecated-word` 做确定性初筛）：living 文档（AGENTS.md / docs/ / README / rules）描述本仓自身演进史而非现状——「已退役 / 已删除 / 已迁移 /（原 X）」式注记 → **直接删句或改写为现状**。
+- **墓碑句清理**（真相源 = 项目 AGENTS.md「上下文保鲜」段；跑 `nexusops-knowledge docs check --rule docs-tombstone --rule docs-deprecated-word` 做确定性初筛）：living 文档（AGENTS.md / docs/ / README / rules）描述本仓自身演进史而非现状——「已退役 / 已删除 / 已迁移 /（原 X）」式注记 → **直接删句或改写为现状**。
   - 判据：删掉该句后文档仍完整描述现状 → 它是墓碑，没有任何受众——记得旧状态的人有 git，不记得的人被墓碑困惑；合法历史只进 git / `docs/decisions/` ADR / docs 文末状态段。
   - 豁免：ADR 记录裁定取代关系、状态节历史记录、README 来源节归属、外部世界弃用知识（Jackson/Python/Vue 等弃用事实是专家内容，保留）。「已废弃 / 已迁移 / deprecated」宽词命中 → 逐条自查再删留，不全删。
 
@@ -384,7 +384,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - [ ] self-improving：学习沉淀三态对账（停用/降权）与升维建议均已列清单用户确认。
 - [ ] rules：过时项移除/新陷阱新增/重复合并，每项都已用户确认落盘；版本模块形态漂移与历史机制升级已对账（补装/退场/旧「人决定」规范改写/发版模式门禁切换均经确认）；协作契约缺新增条目已对账；体量分层已对账（单文件超 150 行已提议下沉 `.claude/pitfalls/`）；**verification-gates 测试作用域对账**：Gate3/Gate4 缺受影响集命令或全量触发条件时，列「建议人工确认」补（不自动改语义）。
 - [ ] 可执行运维入口：常用操作有脚本入口、AGENTS.md/rules 无裸命令序列、Gate 引用的脚本存在；缺脚本项已列漂移（用户拒绝生成的不标完成）。
-- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）；技术债台账复审/关闭证据/`debt-` 代码标记对账已提示（有 `debt/` 时）；**对象轴新鲜度已跑**（doc-freshness.py）：possibly_stale / unknown 分组已列出、命中项提示人工复核未自动改写；**做了语义评审时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
+- [ ] docs：有 `README.md` 索引、无孤儿（或已标记）、AGENTS.md 目录段与实际结构对账（或已修）、文档形态漂移已对账；过期 `.gitkeep` 已清（空目录/ignore-only 的占位按判据保留）。
+  - 技术债台账复审/关闭证据/`debt-` 代码标记对账已提示（有 `debt/` 时）。
+  - **对象轴新鲜度已跑**（`nexusops-knowledge freshness`）：possibly_stale / unknown 分组已列出、命中项提示人工复核未自动改写。
+  - **做了语义评审时**：变更文档已与引用方/ADR/rules 做一跳对照，矛盾/过期/双真相源/越界 findings 已列清单且未自动改。
 - [ ] 文头/标识符：文头元数据行、deprecated 引用、flows 校准状态、spec `sources` 与镜像路径对应、epic 状态词已提示；story ID / 裸编号 / ADR 短号已列渐进迁移清单。
   - **字段约束表对账已列清单**（涉输入 story 缺表 / spec 重抄取值，取值未从代码抄）。
   - **spec 决策 ID 对账已列清单**（缺 D 编号 / story spec 与基线双源定义 / 域内撞号 / 章节号或裸短号引用 / 引用悬空 / 搬移改号；spec 文头 layer/sources/domain 与决策表格式）。

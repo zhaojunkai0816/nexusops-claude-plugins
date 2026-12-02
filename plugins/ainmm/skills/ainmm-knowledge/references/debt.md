@@ -43,7 +43,7 @@
 
 ## 3. 台账格式
 
-索引在 `docs/README.md` 的 `## 索引` 段：由 `knowledge-docs.py index` 从详情文件文头生成（`title` + `description`），禁手改；每笔债务有详情记录（默认单笔一文件，骨架见本文「技术债详情文件模板」节）。
+索引在 `docs/README.md` 的 `## 索引` 段：由 `nexusops-knowledge docs index` 从详情文件文头生成（`title` + `description`），禁手改；每笔债务有详情记录（默认单笔一文件，骨架见本文「技术债详情文件模板」节）。
 
 - 条目不收一句话：成因与取舍、影响、偿还（建议、成功判据、回退、触发、承接）、证据都在详情文件展开。条目用多级标题不用表格，表格只用于真正的多方案对比。
 - 条目多时按域拆：`debt/<域>.md`，一条债一个二级标题 + 固定小节，根 README 索引仍逐条链到对应详情文件。
@@ -56,7 +56,7 @@
 
 - 索引一行一条：长文本进详情文件，索引行只做检索入口（文件 + 一句话范围）。标题取详情文件首个 H1（有 `title` 时优先），描述取 `description`。
   - ID、类型、证据、维护成本、偿还策略、偿还进度、状态、复审日期都在详情文件，不抄进索引。抄进去的活数据必腐。
-- 机检：`knowledge-docs.py index --check` 比对索引漂移，根索引收录全部债务详情文件。
+- 机检：`nexusops-knowledge docs index --check` 比对索引漂移，根索引收录全部债务详情文件。
   - 详情文头 `name` / `description` / `metadata.type: debt` 由 `docs check` 的 `docs-header-schema` 校验。
 - 类型口径：同架构评审的债务分类（设计、代码、测试、文档、依赖、运维、数据）。
 

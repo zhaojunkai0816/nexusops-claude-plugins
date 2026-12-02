@@ -49,7 +49,7 @@
 
 ## 十、产文档引用项目内文件用可跳转相对链接（P0）
 
-引用仓库内已存在文件一律 markdown 相对链接——链接目标相对当前文档解析（markdown 语义），链接文本可保留项目根相对路径（如 ``[`docs/spec/x.md`](../spec/x.md)``），禁绝对路径；行内代码只给代码标识符/接口名/命令/目录，包住真实文件路径 = 不可跳转 = 不合格。仓库外/环境专属路径、不存在的示例占位不受限。产文档的 agent/command 必须显式写明这条（`knowledge-docs.py check` 的 `docs-file-link` 拦截）。
+引用仓库内已存在文件一律 markdown 相对链接——链接目标相对当前文档解析（markdown 语义），链接文本可保留项目根相对路径（如 ``[`docs/spec/x.md`](../spec/x.md)``），禁绝对路径；行内代码只给代码标识符/接口名/命令/目录，包住真实文件路径 = 不可跳转 = 不合格。仓库外/环境专属路径、不存在的示例占位不受限。产文档的 agent/command 必须显式写明这条（`nexusops-knowledge docs check` 的 `docs-file-link` 拦截）。
 
 ## 十一、新 skill 落地要接线（P0）
 

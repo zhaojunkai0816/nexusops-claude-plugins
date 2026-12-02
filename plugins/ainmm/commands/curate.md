@@ -65,9 +65,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ## 0. 预检（不阻塞）
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" check
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" drift --report-unmanaged
+nexusops-knowledge docs index --check
+nexusops-knowledge docs check
+nexusops-knowledge docs drift --report-unmanaged
 人工核对 AI 上下文载体（AGENTS.md / docs / MEMORY.md）
 git status --short
 ```
@@ -78,10 +78,10 @@ git status --short
 ## 1. 确定性扫描
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carriers> --older-than <days>
+nexusops-knowledge scan --format json --only <carriers> --older-than <days>
 ```
 
-- `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/clean-scan.py`。
+- nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，含 `scan` 命令）。
 - 脚本只读，输出每个条目的 `action`（keep / review / merge / distill / delete / blocked）、`reason`、证据（status / inbound_refs / age_days / checkboxes / tracked / stale_refs）。
 - **事实以脚本为准**：不手算引用数、年龄、勾选数；脚本缺失/失败如实报，不回退到猜测。
 
@@ -106,13 +106,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/clean-scan.py" --format json --only <carr
   - 同族决策合并进 `adr-YYYYMMDD-<族>.md`，每个决策保留 `D<n>`、原始日期、原文件名与完整正文；
   - 旧文件删除前，族谱决策索引必须已有旧文件名指针；
   - 更新所有引用旧文件名的文档（含 `docs/README.md` 索引）。
-- 索引同步：`knowledge-docs.py index`（docs 自动索引）、`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
+- 索引同步：`nexusops-knowledge docs index`（docs 自动索引）、`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
 - **不自动 commit**：输出建议提交信息，由用户决定提交时机。
 
 ## 5. 复验与收尾
 
 - 重跑 `docs index --check` 与 `docs check`；B 命中 >0 立即停下报告，不带着坏链收尾。
-- 重跑 `clean-scan.py --only <已处理>`，列出剩余 `review` / `blocked`。
+- 重跑 `nexusops-knowledge scan --only <已处理>`，列出剩余 `review` / `blocked`。
 - 输出：删了什么 / 归位了什么 / 蒸馏到哪 / 阻塞项缺哪条 / 下一步精确命令。
 
 ## 输出格式

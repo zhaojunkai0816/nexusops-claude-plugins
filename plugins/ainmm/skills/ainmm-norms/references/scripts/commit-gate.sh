@@ -17,20 +17,14 @@ if ! command -v "$bin" >/dev/null 2>&1; then
 fi
 
 # docs 索引漂移兜底：会话内的自动刷新由 ainmm 插件 PostToolUse hook 负责，
-# 这里拦删除（rm 不触发 hook）与人手改两类盲区。仅当 ainmm 插件根可定位
-# （CLAUDE_PLUGIN_ROOT）且项目有 docs/README.md 生成段时生效；无知识库 /
-# 无索引段一律放行（--check 对无索引段 exit 0）。
-docs_tool="${CLAUDE_PLUGIN_ROOT:-}/scripts/knowledge-docs.py"
-if [ -f "docs/README.md" ] && [ -f "$docs_tool" ]; then
-  python_bin=""
-  for candidate in python3 python py; do
-    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" --version >/dev/null 2>&1; then
-      python_bin="$candidate"
-      break
-    fi
-  done
-  if [ -n "$python_bin" ] && ! "$python_bin" "$docs_tool" index --check >/dev/null 2>&1; then
-    echo "✗ docs/README.md 索引与文档不一致：先跑 $python_bin \"$docs_tool\" index 刷新，再提交" >&2
+# 这里拦删除（rm 不触发 hook）与人手改两类盲区。仅当 nexusops-knowledge CLI 可用
+# 且项目有 docs/README.md 生成段时生效；无知识库 / 无索引段一律放行
+# （--check 对无索引段 exit 0）。
+knowledge_bin="${NEXUSOPS_KNOWLEDGE_BIN:-}"
+[ -n "$knowledge_bin" ] || knowledge_bin="$(command -v nexusops-knowledge 2>/dev/null || true)"
+if [ -f "docs/README.md" ] && [ -n "$knowledge_bin" ]; then
+  if ! "$knowledge_bin" docs index --check >/dev/null 2>&1; then
+    echo "✗ docs/README.md 索引与文档不一致：先跑 nexusops-knowledge docs index 刷新，再提交" >&2
     exit 1
   fi
 fi

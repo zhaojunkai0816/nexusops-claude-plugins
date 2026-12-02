@@ -35,9 +35,9 @@ user-invocable: false
 - 语义复核由子代理读正文 + 一跳引用，不替代确定性检查。
 - 确定性工具（插件 `scripts/`，`${CLAUDE_PLUGIN_ROOT}` 定位）：
   - `knowledge-scaffold.py`：建 docs 根、按需目录、ADR 与债务骨架。
-  - `knowledge-docs.py`：目录索引生成（index）/ 规范检查（check）/ 保鲜漂移（drift）。
-  - `knowledge-audit.py`：审计指标。
-  - `doc-freshness.py`：对象轴新鲜度。
-  - `clean-scan.py`：生命周期扫描。
+  - `nexusops-knowledge docs`：目录索引生成（index）/ 规范检查（check）/ 保鲜漂移（drift）。
+  - `nexusops-knowledge audit`：审计指标。
+  - `nexusops-knowledge freshness`：对象轴新鲜度。
+  - `nexusops-knowledge scan`：生命周期扫描。
   - `job-ledger.py`：整理 / curate 续跑账本。
 - 配置：`nexusops.knowledge` 段 schema 见 `project.example.yaml`，读取见 `/ainmm:organize`。

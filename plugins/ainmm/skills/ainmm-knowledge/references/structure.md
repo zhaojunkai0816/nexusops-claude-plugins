@@ -56,7 +56,7 @@ python3 <插件>/scripts/knowledge-scaffold.py add decisions
 python3 <插件>/scripts/knowledge-scaffold.py list
 ```
 
-- 目录名与 `knowledge-docs.py check` 的标准知识组一致，不自造顶层目录。
+- 目录名与 `nexusops-knowledge docs check` 的标准知识组一致，不自造顶层目录。
 - 证据指向标准目录没覆盖的形态（CLI+SDK 双产物、数据平台、monorepo 前端包等）→ 用标准目录承载，必要时在目录内加子目录，不加顶层目录。
 - 需求流目录（`requirements/` / `spec/` / `backlog/`）只在用户确认要跑需求流时建，不因扫到 DDD 自动建。
 - 多模块形态：知识库集中根 `docs/`（multi = workspace 根、monorepo = 仓根），模块目录默认不建，见「落位」节。
@@ -229,9 +229,9 @@ python3 <插件>/scripts/knowledge-scaffold.py list
 - **准入三判据**：长期有效 / 代码表达不了 / 唯一真相源。
 - **载体分流**：决策→decisions/、业务规则→domain/、契约语义→services/、字段级 schema/端点清单→直接读代码/OpenAPI（不写、不生成）、过程态→工作空间或 TODO。
 - **命名与文头**：文件名=内容语义（日期前缀例外：ADR/debt）；文头按文档类型补元数据。
-- **保鲜与清理**：过期即删（git 兜底）；被取代且仍有存活引用的，注明取代者并保留到复核，到期删除。文档增删后跑 `knowledge-docs.py index` 同步 `## 索引` 段，`--check` 拦漂移。
+- **保鲜与清理**：过期即删（git 兜底）；被取代且仍有存活引用的，注明取代者并保留到复核，到期删除。文档增删后跑 `nexusops-knowledge docs index` 同步 `## 索引` 段，`--check` 拦漂移。
 - "AI 不知道就会写错"的进 AGENTS.md，"只是写不够好"的进本目录；living 文档禁墓碑句。
 ```
 
 - 目录表随标准目录清单维护，不逐目录建 README。
-- `## 索引` 段由 `knowledge-docs.py index` 从文头/标题生成，`--check` 拦漂移。
+- `## 索引` 段由 `nexusops-knowledge docs index` 从文头/标题生成，`--check` 拦漂移。

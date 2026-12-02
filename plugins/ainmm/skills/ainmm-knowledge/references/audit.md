@@ -28,7 +28,7 @@
 ### 漂移检测
 
 - 漂移检测（保鲜协议工具端）：
-  - 工具：`knowledge-docs.py drift`（独立 CLI ≥ 0.14.0）。
+  - 工具：`nexusops-knowledge docs drift`（独立 CLI ≥ 0.14.0）。
   - 读 `source_files` + `anchor_commit` 做两级比对：直接命中 + 图谱波及弱信号。
   - 口径：比对机制、出参与退出码以 `nexusops-plugins explain` 与 CLI 仓协议文档为准。
   - 消费：项目上下文对账与架构健康检查的时效性检查消费其输出。
@@ -38,21 +38,21 @@
 漂移检测调用（项目根执行）：
 
 ```bash
-knowledge-docs.py drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]
+nexusops-knowledge docs drift [--docs-root docs] [--base <ref>] [--exclude <glob> ...] [--report-unmanaged] [--format json]
 ```
 
 - 对象轴新鲜度（无协议文档与 memory）：
-  - 工具：[doc-freshness.py](../../../scripts/doc-freshness.py)（确定性）。
+  - 工具：`nexusops-knowledge freshness`（确定性）。
   - 引用源文件最后 git 提交晚于条目日期（默认 +1 天缓冲吸收当天噪声）→ `possibly_stale`。
   - 判据不可得（未跟踪 / 无日期锚点 / 未检出关联源）如实 `unknown`，不猜。
   - 分工：协议挂载文档走 `docs drift` 两级比对，本脚本补无协议文档与 `.claude/memory/` 的对象轴。
   - 源文件新鲜度只认 git 提交时间，mtime 禁用（clone 场景全量假阳性）。
   - gitignore 忽略项自动剔除，memory 显式纳入例外。
 
-对象轴调用（项目根执行，脚本随插件分发，`${CLAUDE_PLUGIN_ROOT}/scripts/` 定位）：
+对象轴调用（项目根执行；CLI 不可用时按 `PREREQUISITES.md` 安装，需 ≥ 0.1.0）：
 
 ```bash
-python3 scripts/doc-freshness.py [--no-memory] [--buffer-days 1] [--format text|json] [--budget 30]
+nexusops-knowledge freshness [--no-memory] [--buffer-days 1] [--format text|json] [--budget 30]
 ```
 
 分组列举行数 `--budget` 控制（0 = 全量）。
@@ -64,7 +64,7 @@ python3 scripts/doc-freshness.py [--no-memory] [--buffer-days 1] [--format text|
 - 时效对账（项目上下文对账执行）：
   - 知识地图 ↔ 实际目录一致性。
   - 协议挂载文档 `confirmed` 久远走 `docs drift`。
-  - 无协议文档与 memory 的对象轴由 `doc-freshness.py` 出确定性清单（`possibly_stale` / `unknown` 分组）。
+  - 无协议文档与 memory 的对象轴由 `nexusops-knowledge freshness` 出确定性清单（`possibly_stale` / `unknown` 分组）。
   - 文头元数据行缺失 / 不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示。
   - 命中一律提示人工复核，不自动改写。
 - 下沉与上浮：
@@ -96,20 +96,20 @@ python3 scripts/doc-freshness.py [--no-memory] [--buffer-days 1] [--format text|
 
 业务 why 代码里没有 → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
 
-豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`knowledge-audit.py` 的 `doc_type` 独立判 `glossary`）；载体规约见 [structure.md](structure.md)「标准知识目录」的 `domain/` 条目。
+豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约（`nexusops-knowledge audit` 的 `doc_type` 独立判 `glossary`）；载体规约见 [structure.md](structure.md)「标准知识目录」的 `domain/` 条目。
 
 ## 3. 审计六维
 
-`/ainmm:audit` 与 `/ainmm:organize` 的验收基准。确定性信号用 `knowledge-docs.py check` / `docs drift` / [knowledge-audit.py](../../../scripts/knowledge-audit.py)，语义复核由子代理读正文 + 一跳引用。
+`/ainmm:audit` 与 `/ainmm:organize` 的验收基准。确定性信号用 `nexusops-knowledge docs check` / `docs drift` / `nexusops-knowledge audit`，语义复核由子代理读正文 + 一跳引用。
 
 | 维度 | 判定 | 确定性证据 |
 | --- | --- | --- |
 | 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [structure.md](structure.md) |
 | 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
-| 深度 | 「知识文档深度契约」节契约逐项核 | `knowledge-audit.py` 的 `required_sections` / `depth_score` + 语义复核 |
-| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `knowledge-audit.py` 的 `prose` 指标 |
-| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `knowledge-docs.py drift` |
-| 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `knowledge-audit.py` + `docs check` |
+| 深度 | 「知识文档深度契约」节契约逐项核 | `nexusops-knowledge audit` 的 `required_sections` / `depth_score` + 语义复核 |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `nexusops-knowledge audit` 的 `prose` 指标 |
+| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-knowledge docs drift` |
+| 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `nexusops-knowledge audit` + `docs check` |
 
 ## 4. 整理动作
 

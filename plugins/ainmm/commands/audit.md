@@ -25,13 +25,13 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 ## 阶段 1 · 确定性检查（只读）
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" check -f json   # 结构 / 文头 / 链接 / 墓碑
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check   # 索引漂移
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" drift -f json   # 保鲜
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --format json
+nexusops-knowledge docs check -f json   # 结构 / 文头 / 链接 / 墓碑
+nexusops-knowledge docs index --check   # 索引漂移
+nexusops-knowledge docs drift -f json   # 保鲜
+nexusops-knowledge audit --root <项目根> --format json
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/knowledge-audit.py`；脚本 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI）。
+nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）；脚本 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI）。
 
 ## 阶段 2 · 六维审计
 

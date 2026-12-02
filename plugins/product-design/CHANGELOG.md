@@ -2,6 +2,13 @@
 
 `product-design` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.10.0 - 2026-12-02
+
+### 变更
+
+- harness / eval / memory 检查下沉 nexusops-insight
+- 知识库引擎下沉 nexusops-knowledge
+
 ## 1.9.14 - 2026-12-02
 
 ### 修复

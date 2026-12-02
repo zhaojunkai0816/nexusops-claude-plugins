@@ -24,7 +24,7 @@ nexusops:
     scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
-  # ② 规则豁免：knowledge-docs.py check 与 scripts/repo-lint.py 共读同一份
+  # ② 规则豁免：nexusops-knowledge docs check 与 scripts/repo-lint.py 共读同一份
   exemptions:
     # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check / repo-lint 各自消费本域规则）。
     # 例：

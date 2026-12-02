@@ -42,13 +42,13 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 确定性检查复用，不重造：
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" check -f json   # 结构/文头/链接/墓碑
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check   # 索引漂移
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" drift -f json   # 保鲜
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --format json
+nexusops-knowledge docs check -f json   # 结构/文头/链接/墓碑
+nexusops-knowledge docs index --check   # 索引漂移
+nexusops-knowledge docs drift -f json   # 保鲜
+nexusops-knowledge audit --root <项目根> --format json
 ```
 
-`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/ainmm/scripts/knowledge-audit.py`。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
+nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
 
 **覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
 
@@ -68,7 +68,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 | 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + Read `ainmm:ainmm-knowledge` |
 | 覆盖 | 模块/服务/表/域/链路/UI/基础设施/运维/SOP 是否有对应文档；covered / thin / missing | CRG + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 按文档类型深度契约逐项核（权威表见 `ainmm:ainmm-knowledge` 第 2 节） | 脚本指标 + 语义复核 |
-| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（块 >300 字 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + 脚本（`knowledge-audit.py` 的 prose 指标） |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（块 >300 字 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + 脚本（`nexusops-knowledge audit` 的 prose 指标） |
 | 保鲜 | `source_files`/`anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `docs drift` |
 | 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | 脚本 + `docs check` |
 
@@ -113,8 +113,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-audit.py" --root <项目根> --
 - 站内文件引用一律 markdown 相对链接；`file:line` 文本 + 目标指文件。
 - docs/README 维护目录表 + `## 索引` 生成段 + 知识地图 + 跨目录约定，不逐目录建 README。
 - 根 `docs/README.md`：知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定。
-- 索引统一跑 `knowledge-docs.py index` 重生成。
-- 正文结构：长块按「拆小节 → 拆子列表 → 拆段落」拆分；标题短句化、不跳级；列举即列表；嵌套全角括号清零。命中用 `knowledge-audit.py` 的 prose 指标定位。
+- 索引统一跑 `nexusops-knowledge docs index` 重生成。
+- 正文结构：长块按「拆小节 → 拆子列表 → 拆段落」拆分；标题短句化、不跳级；列举即列表；嵌套全角括号清零。命中用 `nexusops-knowledge audit` 的 prose 指标定位。
 
 `confirmed` 文档：格式改动同样只给 unified diff，逐篇批准后落盘并刷新 `confirmed` + `anchor_commit`。
 
@@ -186,7 +186,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 | 保鲜 | 纳管文档有 `source_files` + `anchor_commit`；`docs drift` 无未处理命中（例外在报告注明） |
 | 过程泄漏 | 零 `.claude/specs|todo|plans|reports` 引用；零本机绝对路径；零墓碑句 |
 | 索引 | `docs index --check` 通过；docs/README 目录表 + 知识地图与实际目录一致 |
-| 规范 | `knowledge-docs.py check` 零 ERROR；WARN 逐条复核并在报告说明保留理由 |
+| 规范 | `nexusops-knowledge docs check` 零 ERROR；WARN 逐条复核并在报告说明保留理由 |
 
 ## 阶段 7 · 收尾
 

@@ -2,6 +2,13 @@
 
 `refactor` 插件的版本变更记录，版本号与 [`plugin.json`](.claude-plugin/plugin.json) / [`marketplace.json`](../../.claude-plugin/marketplace.json) 同步；由 [`scripts/generate-changelog.sh`](../../scripts/generate-changelog.sh) 基于 git 历史生成，发版 bump 后重跑更新。
 
+## 1.1.0 - 2026-12-02
+
+### 变更
+
+- refactor!: 规则包下沉预设仓，hook 改通用 lint 命令
+- 知识库引擎下沉 nexusops-knowledge
+
 ## 1.0.0 - 2026-11-30
 
 ### 变更

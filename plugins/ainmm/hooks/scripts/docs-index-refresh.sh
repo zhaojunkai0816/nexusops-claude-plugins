@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # docs-index-refresh.sh —— 知识库索引自动刷新（PostToolUse，Edit|Write）。
-# 写 / 改 <项目>/docs/ 下 markdown 后自动跑 knowledge-docs.py index 幂等刷新 README 索引段，
+# 写 / 改 <项目>/docs/ 下 markdown 后自动跑 nexusops-knowledge docs index 幂等刷新 README 索引段，
 # 把「删/增文档后记得跑 index」从纪律句变机制。失败一律静默 exit 0（hook 红线，不阻塞 Claude）。
 #
 # 覆盖边界：删除走 Bash rm，本 hook 捕不到——提交点兜底在项目 git hook 的索引漂移检查。
@@ -32,7 +32,9 @@ case "$file_path" in
   *) exit 0 ;;
 esac
 
-dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 cd "$root" 2>/dev/null || exit 0
-"$dir/ainmm-hook.sh" ../../scripts/knowledge-docs.py index >/dev/null 2>&1 || true
+knowledge_bin="${NEXUSOPS_KNOWLEDGE_BIN:-}"
+[ -n "$knowledge_bin" ] || knowledge_bin="$(command -v nexusops-knowledge 2>/dev/null || true)"
+[ -n "$knowledge_bin" ] || exit 0
+"$knowledge_bin" docs index >/dev/null 2>&1 || true
 exit 0

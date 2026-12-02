@@ -39,14 +39,14 @@ omitClaudeMd: true
 
 ### 四、结构与格式
 
-- 跑 `ainmm:ainmm-knowledge 的知识库检查（knowledge-docs.py check）`：ERROR 必须为零；有 `docs/README.md` 生成段时跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/knowledge-docs.py" index --check`。
+- 跑 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`：ERROR 必须为零；有 `docs/README.md` 生成段时跑 `nexusops-knowledge docs index --check`。
 - 正文可读性：单块 ≤300 字、列举即列表、标题不跳级、标题不承载正文、禁嵌套全角括号。
 - 目录 README 两段式：目录手册 + `## 索引` 生成段；索引与实际文件一致。
 - 墓碑句与变更史注记。
 
 ### 五、深度契约
 
-- 按文档类型对照 `ainmm:ainmm-knowledge` 的 knowledge-audit 第 2 节逐项核：architecture / flows / services / domain / sop / troubleshooting / ui / decisions / debt。
+- 按文档类型对照 `ainmm:ainmm-knowledge` 的「审计」节逐项核：architecture / flows / services / domain / sop / troubleshooting / ui / decisions / debt。
 - 只有分层图没失败路径、只有名词解释没 why、只有步骤没判据 → 判 thin。
 
 ### 六、交付对账

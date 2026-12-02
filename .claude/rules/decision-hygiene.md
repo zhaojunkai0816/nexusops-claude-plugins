@@ -33,7 +33,7 @@
 
 ## 索引同步
 
-硬约束：删除 ADR 后跑 `python3 plugins/ainmm/scripts/knowledge-docs.py index` 同步 `docs/README.md` 生成索引（禁手改标记段）——索引指向不存在的文件比没有索引更糟。
+硬约束：删除 ADR 后跑 `nexusops-knowledge docs index` 同步 `docs/README.md` 生成索引（禁手改标记段）——索引指向不存在的文件比没有索引更糟。
 
 ## 检查时机
 
@@ -44,7 +44,7 @@
 
 - **禁**保留「已知过时」的决策挂置（本仓库选直接删，不选标废留置；deprecated 标记只用于「已确认过时但仍有历史参考价值」的人工保留场景，默认不用）。
 - **禁**living 文档写墓碑句——删/迁对象时同步删光全部引用句，不写「已退役/已迁移/（原 X）」式变更史注记（演进史只进 git / ADR / 状态段 / 插件 CHANGELOG）。
-- **禁**删后不改对应索引（`docs/README.md` 生成段跑 `knowledge-docs.py index` 重生成）。
+- **禁**删后不改对应索引（`docs/README.md` 生成段跑 `nexusops-knowledge docs index` 重生成）。
 - **禁**把裁定档案只写记忆不落 ADR——团队级「为什么」进 `docs/decisions/`（分流见 `docs/domain/content-carriers.md`）。
 - **禁** tracked 文档（ADR / docs / README）的来源与关联指向 `.claude/todo/`、`.claude/specs/`、`.claude/plans/` 等 gitignore 过程产物——读者 clone 后看不到；改指 ADR / `docs/` 长期文档。
 
@@ -53,6 +53,6 @@
 - [ ] 判定走过时/无用标准，被取代的旧 ADR 已删并双向同步。
 - [ ] 新裁定落 ADR 时先过准入门槛：够格写全文；同族加 `D<n>`；纯约定进 rules/README 不新建文件。
 - [ ] 合并/降级删除旧 ADR 前，族谱或 rules/README 已有存活指针，旧文件名进族谱索引，git 保留全文。
-- [ ] 删除后 `docs/README.md` 生成段跑 `python3 plugins/ainmm/scripts/knowledge-docs.py index`。
+- [ ] 删除后 `docs/README.md` 生成段跑 `nexusops-knowledge docs index`。
 - [ ] tracked 文档的来源/关联只指长期载体（ADR / docs/），无 gitignore 过程产物路径。
 - [ ] 删/迁对象时引用句全删，改动过的文档无墓碑句。
