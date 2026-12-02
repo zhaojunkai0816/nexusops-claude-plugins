@@ -7,7 +7,7 @@ tokens.css / USAGE.md / 组件预览。上游包不保证含 DESIGN.md，目录�
 上游同步（scripts/upstream.py update ui-style-families）后必跑本脚本刷新目录表；
 本文件是生成物，勿手改。
 
-用法：python3 plugins/ui-style-families/scripts/gen_catalog.py
+用法：python3 external_plugins/ui-style-families/scripts/gen_catalog.py
 """
 
 import json
@@ -73,7 +73,7 @@ def main():
     lines = [
         "# 风格族目录",
         "",
-        "> 生成物，勿手改——由 `plugins/ui-style-families/scripts/gen_catalog.py` 从 `presets/*/manifest.json` 生成；",
+        "> 生成物，勿手改——由 `external_plugins/ui-style-families/scripts/gen_catalog.py` 从 `presets/*/manifest.json` 生成；",
         "> 上游同步后重跑刷新。选族命中后读该族包的 USAGE.md、design-tokens.json 与 tokens.css。",
         "",
         "| 族名（presets/<名>/） | 名称 | 类别 | 气质摘要 |",

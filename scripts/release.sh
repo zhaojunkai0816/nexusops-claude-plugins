@@ -60,9 +60,9 @@ declare -a plans=()
 declare -a new_versions=()
 
 for p in "${plugins[@]}"; do
+  [ ! -f "external_plugins/$p/upstream.json" ] || die "$p 是收录插件（external_plugins/），版本跟上游，不手工发版"
   pj="plugins/$p/.claude-plugin/plugin.json"
   [ -f "$pj" ] || die "插件不存在或缺少 plugin.json：$p"
-  [ ! -f "plugins/$p/upstream.json" ] || die "$p 是收录插件，版本跟上游，不手工发版"
 
   old_v=$(jq -r '.version' "$pj")
   mp_v=$(jq -r --arg n "$p" '.plugins[] | select(.name == $n) | .version' "$marketplace")

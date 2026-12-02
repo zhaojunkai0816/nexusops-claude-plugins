@@ -264,55 +264,55 @@
     },
     {
       "name": "ui-ux-pro-max",
-      "source": "./plugins/ui-ux-pro-max",
+      "source": "./external_plugins/ui-ux-pro-max",
       "description": "UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策；前端编码规范归 react",
       "version": "0.2.0"
     },
     {
       "name": "frontend-design",
-      "source": "./plugins/frontend-design",
+      "source": "./external_plugins/frontend-design",
       "description": "前端设计美学 skill：先定大胆美学方向再动手——有性格的字体/主色+锐利强调色/CSS-only 动效/破格构图，避千篇一律 AI 味审美。管「UI 怎么做得有设计感」；设计知识库归 ui-ux-pro-max，编码规范归 react",
       "version": "0.1.0"
     },
     {
       "name": "ui-style-presets",
-      "source": "./plugins/ui-style-presets",
+      "source": "./external_plugins/ui-style-presets",
       "description": "产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 ui 插件",
       "version": "0.1.1"
     },
     {
       "name": "ui-style-families",
-      "source": "./plugins/ui-style-families",
+      "source": "./external_plugins/ui-style-families",
       "description": "7 套风格族设计系统包（agentic/application/artistic/bento/bold/brutalism/glassmorphism）+ 选族灌注 skill：按产品气质选族，令牌灌进项目 design-tokens.json。品牌风格卡归 ui-style-presets；审美方向归 frontend-design",
       "version": "0.1.0"
     },
     {
       "name": "impeccable",
-      "source": "./plugins/impeccable",
+      "source": "./external_plugins/impeccable",
       "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 62 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/独立评审归 ui 插件",
       "version": "4.8.4"
     },
     {
       "name": "antd",
-      "source": "./plugins/antd",
+      "source": "./external_plugins/antd",
       "description": "antd 组件知识 CLI：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react",
       "version": "0.2.0"
     },
     {
       "name": "vercel-composition-patterns",
-      "source": "./plugins/vercel-composition-patterns",
+      "source": "./external_plugins/vercel-composition-patterns",
       "description": "React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices",
       "version": "0.1.0"
     },
     {
       "name": "vercel-react-best-practices",
-      "source": "./plugins/vercel-react-best-practices",
+      "source": "./external_plugins/vercel-react-best-practices",
       "description": "React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」；组件组合归 vercel-composition-patterns",
       "version": "0.1.0"
     },
     {
       "name": "playwright-cli",
-      "source": "./plugins/playwright-cli",
+      "source": "./external_plugins/playwright-cli",
       "description": "Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」；写测试方法论归 autotest",
       "version": "0.1.0"
     },
@@ -330,7 +330,7 @@
     },
     {
       "name": "chrome-devtools-mcp",
-      "source": "./plugins/chrome-devtools-mcp",
+      "source": "./external_plugins/chrome-devtools-mcp",
       "description": "Chrome DevTools CLI + 7 个调试 skill：浏览器自动化、网络/性能/内存/a11y 深度取证。默认不启用；需要时在项目级 .mcp.json 按需配置 MCP，或直接用 chrome-devtools CLI",
       "version": "1.9.1"
     },

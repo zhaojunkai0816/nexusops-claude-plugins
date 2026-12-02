@@ -1,13 +1,14 @@
 ---
 paths:
   - "plugins/**"
+  - "external_plugins/**"
   - "marketplace.json"
   - ".claude-plugin/**"
 ---
 
 # 插件编写规范（形态 / 收录 / 静默）
 
-> 编写期规则，按 `plugins/**` 等路径条件加载。
+> 编写期规则，按 `plugins/**` / `external_plugins/**` 等路径条件加载。
 >
 > - 仓库级规则：[`plugin-development.md`](plugin-development.md)
 > - 配置载体：[`plugin-config.md`](plugin-config.md)
@@ -78,7 +79,7 @@ paths:
 - **禁**插件自带常驻 MCP server（唯一例外：项目级 opt-in 的 CRG 读取端）；**禁**npm 包式结构（package.json/rollup 那是 MCP server 型；mod 型只配纯 tsconfig.json 供编辑器检查）。
 
 ## 二、第三方开源 skill 收录
-- **一个第三方 skill = 一个独立插件**（`plugins/<上游skill名>/`），**禁**塞进既有自研插件；`skills/` 内**禁混装自研内容**（上游同步整目录替换会冲掉）。
+- **一个第三方 skill = 一个独立插件**（`external_plugins/<上游skill名>/`），**禁**塞进既有自研插件；`skills/` 内**禁混装自研内容**（上游同步整目录替换会冲掉）。
 - **例外**：同仓库 skill 家族**全家收录**用 `skills_root: true` + `upstream_path` 指向含全部 skill 的目录（上游新增自动带上）；只收个别仍一插件一 skill。
 - **数据收录形态**：上游是**非 skill** 的数据/资产库（如风格卡库）时，`target` 字段声明插件内落点目录（如 `presets/`）——update 只整目录替换该处，自研 skill/README 在插件层不受影响；配套 `exclude`（glob 剔除无用文件）与 `flatten_files`（子目录单文件上提为 `<子目录名>.<扩展名>`）同为声明的机械变换，update/diff 两侧对称应用。其余红线（原样/禁手改/署名）同样适用。裁定见 `docs/decisions/adr-20261117-vendor-governance.md`。
 - **收录 = 整目录原样拷贝，内容禁改**（SKILL.md 正文/references/data/脚本逻辑：禁改写、删减、翻译、顺手优化）。

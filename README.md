@@ -5,14 +5,14 @@ NexusOps 团队的 Claude Code 插件 marketplace（插件清单以 [`.claude-pl
 **怎么读这份文档**：
 
 - 第一次用 / 新人上手 → [使用手册](USER-GUIDE.md)：安装、选装、场景配方、排错
-- 找插件 → 在 Claude Code 里用 `/plugin` 浏览，或直接看 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；组件、配置与规则明细在 `plugins/<name>/README.md`
+- 找插件 → 在 Claude Code 里用 `/plugin` 浏览，或直接看 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；组件、配置与规则明细在插件 README（自研 `plugins/<name>/README.md`，收录 `external_plugins/<name>/README.md`）
 - 装与更新 → [安装](#安装) / [更新](#更新)；项目级一次配齐见 [启用全部插件](#启用全部插件项目级样板)
 - 预装外部依赖 → [预装能力清单](PREREQUISITES.md)：语言栈 / CLI 工具检查与安装 / 浏览器 / 体检命令
 - 理解设计 → [架构理念](#架构理念)
 
 ## 插件清单
 
-插件清单以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为唯一真相源；在 Claude Code 里用 `/plugin` 浏览、安装，或直接读 `plugins/<name>/README.md` 看组件、配置与规则明细。外置质量工具（crapper / mutator / dryer）的安装与接线见 [PREREQUISITES.md](PREREQUISITES.md) 与 `code-quality` 插件。
+插件清单以 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) 为唯一真相源；在 Claude Code 里用 `/plugin` 浏览、安装，或直接读插件 README（自研 `plugins/<name>/README.md`，收录 `external_plugins/<name>/README.md`）看组件、配置与规则明细。外置质量工具（crapper / mutator / dryer）的安装与接线见 [PREREQUISITES.md](PREREQUISITES.md) 与 `code-quality` 插件。
 
 ## 架构理念
 
@@ -136,9 +136,10 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 nexusops-plugins/
 ├── .claude-plugin/marketplace.json    # marketplace 清单
 ├── docs/                              # 项目知识库（docs/README.md 知识地图）：domain 概念 / decisions 设计裁定 ADR / references 参考资料 / topics 主题 / troubleshooting 排错
-└── plugins/<plugin-name>/             # 每个插件一个子目录
-    ├── .claude-plugin/plugin.json
-    └── hooks/ 或 skills/...
+├── plugins/<plugin-name>/             # 自研插件，每个插件一个子目录
+│   ├── .claude-plugin/plugin.json
+│   └── hooks/ 或 skills/...
+└── external_plugins/<plugin-name>/    # 第三方收录插件（有 upstream.json，整目录原样同步）
 ```
 
-新增插件：在 `plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项；插件清单不在根 README 重复维护。
+新增插件：自研在 `plugins/`、第三方收录在 `external_plugins/` 下建子目录 + 在 `marketplace.json` 的 `plugins[]` 加一项；插件清单不在根 README 重复维护。

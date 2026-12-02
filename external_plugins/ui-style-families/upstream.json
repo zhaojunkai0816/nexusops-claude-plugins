@@ -1,0 +1,27 @@
+{
+  "name": "ui-style-families",
+  "upstream_url": "https://github.com/nexu-io/open-design",
+  "upstream_repo": "nexu-io/open-design",
+  "upstream_ref": "main",
+  "upstream_path": "design-systems",
+  "target": "presets",
+  "license": "Apache-2.0",
+  "vendored_sha": "16fad1c4d81a50fc75d5b4084b41b35c13852e79",
+  "vendored_date": "2026-11-23",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": ["LICENSE"],
+  "include": [
+    "agentic/**",
+    "application/**",
+    "artistic/**",
+    "bento/**",
+    "bold/**",
+    "brutalism/**",
+    "glassmorphism/**",
+    "LICENSE"
+  ],
+  "exclude": [],
+  "flatten_files": [],
+  "replacements": [],
+  "notes": "数据收录形态（target，非 skill）：从 open-design 设计系统大目录里只收 7 套风格族（agentic/application/artistic/bento/bold/brutalism/glassmorphism），品牌系统继续用 ui-style-presets 的 84 张卡。include 白名单只保留这 7 个目录与 LICENSE，其余品牌/风格目录、_schema 与 README 全部裁掉；保留每个族的完整目录（DESIGN.md / design-tokens.json / tokens.css / USAGE.md / components 预览），不拍平。update 只整目录替换 presets/，自研 skills/style-families/ 与 README 不受影响；更新后跑 python3 external_plugins/ui-style-families/scripts/gen_catalog.py 刷新族目录。"
+}

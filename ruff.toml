@@ -13,15 +13,7 @@ exclude = [
   "node_modules",
   ".git",
   "docs",
-  "plugins/antd",
-  "plugins/chrome-devtools-mcp",
-  "plugins/frontend-design",
-  "plugins/impeccable",
-  "plugins/playwright-cli",
-  "plugins/ui-style-presets",
-  "plugins/ui-ux-pro-max",
-  "plugins/vercel-composition-patterns",
-  "plugins/vercel-react-best-practices",
+  "external_plugins",
 ]
 
 [lint]

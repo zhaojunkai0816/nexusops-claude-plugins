@@ -7,7 +7,8 @@ nexusops-plugins/
 ├── .claude-plugin/marketplace.json    # 插件注册清单
 ├── .claude/rules/*.md                 # 会话自动加载的硬约束
 ├── .claude/pitfalls/*.md              # 完整判例（按需读，不自动加载）
-├── plugins/<name>/                    # 每插件一目录（.claude-plugin/plugin.json + 组件）
+├── plugins/<name>/                    # 自研插件，每插件一目录（.claude-plugin/plugin.json + 组件）
+├── external_plugins/<name>/           # 第三方收录插件（有 upstream.json，整目录原样同步）
 ├── docs/                              # 项目知识库（知识地图见 docs/README.md）
 ├── MEMORY.md                          # 本地记忆索引（正文 .claude/memory/）
 ├── scripts/                           # 开发入口：setup / test / verify / release / update-plugins

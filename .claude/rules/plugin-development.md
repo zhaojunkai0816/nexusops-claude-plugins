@@ -2,14 +2,14 @@
 
 > 本仓库新增/改动插件时遵守的硬约束。
 >
-> - 编写期规则：[`plugin-authoring.md`](plugin-authoring.md)（按 `plugins/**` 等路径条件加载）
+> - 编写期规则：[`plugin-authoring.md`](plugin-authoring.md)（按 `plugins/**`、`external_plugins/**` 等路径条件加载）
 > - 结构标准：`plugin-dev:plugin-structure`
 > - 机制与裁定史：`docs/topics/20261021-plugin-development-notes.md`
 > - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
 
 ## 一、清单同步（marketplace + 插件目录）
 
-- **新增插件**：`plugins/<name>/` 子目录 + `marketplace.json` 的 `plugins[]` 加项（`name`/`source`/`description`/`version`），两处同步；根 README 不再维护插件列表。
+- **新增插件**：自研放 `plugins/<name>/`，第三方收录放 `external_plugins/<name>/`（带 `upstream.json`）；同时在 `marketplace.json` 的 `plugins[]` 加项（`name`/`source`/`description`/`version`），两处同步；根 README 不再维护插件列表。
 - **删插件**：删目录必须同步删 marketplace 注册项 + README 条目（僵尸条目指向不存在的 source，加载报错）。
 - `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处）；**插件名 kebab-case**，唯一、小写连字符。
 
@@ -34,12 +34,12 @@
 ## 四、红线（清单 / 生效 / 提交）
 
 - 配置与凭据红线（真实值、用户级自造配置、committed `.mcp.json` / 模板绝对路径或明文）见 [`plugin-config.md`](plugin-config.md) 红线与禁止项。
-- **禁**删 `plugins/<name>/` 不同步清 marketplace 注册项。
+- **禁**删插件目录（`plugins/<name>/` 或 `external_plugins/<name>/`）不同步清 marketplace 注册项。
 - **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；唯一例外 `ainmm`（跨项目观测采集）。
 
 ## 五、Checklist（提交前）
 
-- [ ] 插件在 `plugins/<name>/` 下，kebab-case；两处同步（目录 / marketplace.json）。
+- [ ] 自研插件在 `plugins/<name>/`、收录插件在 `external_plugins/<name>/`，kebab-case；两处同步（目录 / marketplace.json）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py` + `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook 日志走 CLI（插件侧无 hook-log 副本）、`nexusops-host.sh` 复制件与 java canonical 逐字同步后提交。
 - [ ] 新写/大改的 skill 过 `plugins/plugin-dev/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。

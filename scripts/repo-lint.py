@@ -74,6 +74,23 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUGINS = os.path.join(ROOT, "plugins")
+# 第三方收录插件（有 upstream.json）独立放 external_plugins/，与自研插件物理隔离
+EXTERNAL_PLUGINS = os.path.join(ROOT, "external_plugins")
+PLUGIN_ROOTS = (PLUGINS, EXTERNAL_PLUGINS)
+
+
+def plugin_root(plugin):
+    """插件目录所属根（plugins/ 或 external_plugins/）；未知插件回退 plugins/。"""
+    for root in PLUGIN_ROOTS:
+        if os.path.isdir(os.path.join(root, plugin)):
+            return root
+    return PLUGINS
+
+
+def plugin_dirname(plugin):
+    """插件目录相对仓库根的路径前缀（如 external_plugins/antd）。"""
+    return os.path.relpath(plugin_root(plugin), ROOT).replace(os.sep, "/")
+
 
 # 误报收口**内置默认**：相对仓库根的路径 → 允许的命中子串（命中行含任一子串即跳过）。
 # 真相源：仓库根 project.yaml 的 nexusops.exemptions.repo_lint.allow（载体规范见 .claude/rules/plugin-config.md）。
@@ -512,15 +529,20 @@ def line_count(path):
 
 
 def plugin_dirs():
-    """列出带 plugin.json 的插件目录名（排序）。"""
-    return sorted(
-        d for d in os.listdir(PLUGINS) if os.path.isfile(os.path.join(PLUGINS, d, ".claude-plugin", "plugin.json"))
-    )
+    """列出两个插件根下带 plugin.json 的插件目录名（排序去重）。"""
+    names = set()
+    for root in PLUGIN_ROOTS:
+        if not os.path.isdir(root):
+            continue
+        names.update(
+            d for d in os.listdir(root) if os.path.isfile(os.path.join(root, d, ".claude-plugin", "plugin.json"))
+        )
+    return sorted(names)
 
 
 def upstream_meta(plugin):
     """读插件 upstream.json；缺失返回 None，JSON 损坏记 repo-upstream-manifest 并返回空字典。"""
-    path = os.path.join(PLUGINS, plugin, "upstream.json")
+    path = os.path.join(plugin_root(plugin), plugin, "upstream.json")
     if not os.path.isfile(path):
         return None
     try:
@@ -541,16 +563,17 @@ def is_vendored_file(rel_path, plugin):
     meta = upstream_meta(plugin)
     if meta is None:
         return False
-    if rel_path.startswith(f"plugins/{plugin}/{meta.get('target', '')}/") and meta.get("target"):
+    prefix = f"{plugin_dirname(plugin)}/{plugin}"
+    if rel_path.startswith(f"{prefix}/{meta.get('target', '')}/") and meta.get("target"):
         return True
-    if not meta.get("target") and rel_path.startswith(f"plugins/{plugin}/skills/"):
+    if not meta.get("target") and rel_path.startswith(f"{prefix}/skills/"):
         return True
     return False
 
 
 def md_files(plugin):
     """遍历插件内全部 .md 文件，产出（仓库相对路径, 绝对路径）。"""
-    root = os.path.join(PLUGINS, plugin)
+    root = os.path.join(plugin_root(plugin), plugin)
     for dirpath, _dirnames, filenames in os.walk(root):
         for name in filenames:
             if name.endswith(".md"):
@@ -560,7 +583,7 @@ def md_files(plugin):
 
 def skill_md_files(plugin):
     """插件内全部 SKILL.md（500 行红线只查本体；references/ 是细节下沉位，不限行数）。"""
-    root = os.path.join(PLUGINS, plugin, "skills")
+    root = os.path.join(plugin_root(plugin), plugin, "skills")
     for dirpath, _dirnames, filenames in os.walk(root):
         if "SKILL.md" in filenames:
             full = os.path.join(dirpath, "SKILL.md")
@@ -791,13 +814,13 @@ def check_r20_command_boundary_matrix(plugins):
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
-        cmd_dir = os.path.join(PLUGINS, plugin, "commands")
+        cmd_dir = os.path.join(plugin_root(plugin), plugin, "commands")
         if not os.path.isdir(cmd_dir):
             continue
         for name in sorted(os.listdir(cmd_dir)):
             if not name.endswith(".md"):
                 continue
-            rel_path = f"plugins/{plugin}/commands/{name}"
+            rel_path = f"{plugin_dirname(plugin)}/{plugin}/commands/{name}"
             if is_vendored_file(rel_path, plugin):
                 continue
             for idx, line in enumerate(read_text(os.path.join(cmd_dir, name)).splitlines(), 1):
@@ -890,7 +913,7 @@ def check_r22_user_facing_copy(plugins):
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
-        hooks_dir = os.path.join(PLUGINS, plugin, "hooks")
+        hooks_dir = os.path.join(plugin_root(plugin), plugin, "hooks")
         if not os.path.isdir(hooks_dir):
             continue
         for dirpath, _dirnames, filenames in os.walk(hooks_dir):
@@ -928,7 +951,7 @@ def check_r25_user_facing_verdict(plugins):
         if not self_authored_plugin(plugin):
             continue
         for sub in ("commands", "agents", "skills"):
-            base = os.path.join(PLUGINS, plugin, sub)
+            base = os.path.join(plugin_root(plugin), plugin, sub)
             if not os.path.isdir(base):
                 continue
             for dirpath, _dirnames, filenames in os.walk(base):
@@ -1054,7 +1077,7 @@ def agent_registry():
     """收集全仓 agent 名称集合。"""
     names = set()
     for plugin in plugin_dirs():
-        agents_dir = os.path.join(PLUGINS, plugin, "agents")
+        agents_dir = os.path.join(plugin_root(plugin), plugin, "agents")
         if os.path.isdir(agents_dir):
             names.update(f[: -len(".md")] for f in os.listdir(agents_dir) if f.endswith(".md"))
     return names
@@ -1064,7 +1087,7 @@ def skill_registry(plugins):
     """Skill 名 → 所属插件（跨插件引用校验用）。"""
     registry = {}
     for plugin in plugins:
-        skills_dir = os.path.join(PLUGINS, plugin, "skills")
+        skills_dir = os.path.join(plugin_root(plugin), plugin, "skills")
         if os.path.isdir(skills_dir):
             for name in os.listdir(skills_dir):
                 if os.path.isdir(os.path.join(skills_dir, name)):
@@ -1077,11 +1100,11 @@ def component_registry(plugins):
     registry = {}
     for plugin in plugins:
         names = set()
-        skills_dir = os.path.join(PLUGINS, plugin, "skills")
+        skills_dir = os.path.join(plugin_root(plugin), plugin, "skills")
         if os.path.isdir(skills_dir):
             names.update(name for name in os.listdir(skills_dir) if os.path.isdir(os.path.join(skills_dir, name)))
         for sub in ("agents", "commands"):
-            base = os.path.join(PLUGINS, plugin, sub)
+            base = os.path.join(plugin_root(plugin), plugin, sub)
             if not os.path.isdir(base):
                 continue
             names.update(name[:-3] for name in os.listdir(base) if name.endswith(".md"))
@@ -1097,9 +1120,9 @@ def check_r4_r9_r10_references(plugins):
         if not self_authored_plugin(plugin):
             continue
         search_dirs = [
-            os.path.join(PLUGINS, plugin, "skills"),
-            os.path.join(PLUGINS, plugin, "agents"),
-            os.path.join(PLUGINS, plugin, "commands"),
+            os.path.join(plugin_root(plugin), plugin, "skills"),
+            os.path.join(plugin_root(plugin), plugin, "agents"),
+            os.path.join(plugin_root(plugin), plugin, "commands"),
         ]
         for base in search_dirs:
             if not os.path.isdir(base):
@@ -1162,7 +1185,7 @@ def check_r18_component_reference_target(plugins):
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
-        for dirpath, _dirnames, filenames in os.walk(os.path.join(PLUGINS, plugin)):
+        for dirpath, _dirnames, filenames in os.walk(os.path.join(plugin_root(plugin), plugin)):
             for name in filenames:
                 if not name.endswith(".md"):
                     continue
@@ -1184,7 +1207,8 @@ def check_r18_component_reference_target(plugins):
                                 "repo-component-reference-target",
                                 f"{rel_path}:{lineno} 引用 `{target_plugin}:{component}` "
                                 f"但 {target_plugin} 无此组件——改引用目标或补组件"
-                                f"（组件清单见 plugins/{target_plugin}/ 的 skills|agents|commands）",
+                                f"（组件清单见 {plugin_dirname(target_plugin)}/"
+                                f"{target_plugin}/ 的 skills|agents|commands）",
                             )
                         )
 
@@ -1192,7 +1216,7 @@ def check_r18_component_reference_target(plugins):
 def check_r5_hooks(plugins):
     """repo-hooks-assembly：hooks.json 装配（shell=bash / onFailure=continue / 引号 / PowerShell 覆盖）。"""
     for plugin in plugins:
-        path = os.path.join(PLUGINS, plugin, "hooks", "hooks.json")
+        path = os.path.join(plugin_root(plugin), plugin, "hooks", "hooks.json")
         if not os.path.isfile(path):
             continue
         try:
@@ -1280,7 +1304,7 @@ def check_r7_r8_words(plugins):
                 continue
             # 反模式十二：来源归属句只允许放插件 README（外部开源借鉴只在 README 署名），
             # skill 面（SKILL.md/references/agents/commands）一律拦截；README 豁免。
-            is_plugin_readme = rel_path == f"plugins/{plugin}/README.md"
+            is_plugin_readme = rel_path == f"{plugin_dirname(plugin)}/{plugin}/README.md"
             for lineno, line in enumerate(read_text(full).splitlines(), 1):
                 hit = attribution_re.search(line)
                 if hit and not is_plugin_readme:
@@ -1355,7 +1379,7 @@ def hidden_skills(plugins):
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
-        skills_dir = os.path.join(PLUGINS, plugin, "skills")
+        skills_dir = os.path.join(plugin_root(plugin), plugin, "skills")
         if not os.path.isdir(skills_dir):
             continue
         for name in sorted(os.listdir(skills_dir)):
@@ -1372,7 +1396,7 @@ def check_r12_skill_wiring(plugins):
     corpus = []
     for plugin in plugins:
         for sub in ("agents", "commands", "skills"):
-            base = os.path.join(PLUGINS, plugin, sub)
+            base = os.path.join(plugin_root(plugin), plugin, sub)
             if not os.path.isdir(base):
                 continue
             for dirpath, _dirnames, filenames in os.walk(base):
@@ -1402,7 +1426,7 @@ def check_r12_skill_wiring(plugins):
             rf"|skills/{re.escape(name)}(?:/|`|\b)"
             rf"|(?<![\w-]){re.escape(name)}(?![\w-])"
         )
-        own_dir = f"plugins/{plugin}/skills/{name}/"
+        own_dir = f"{plugin_dirname(plugin)}/{plugin}/skills/{name}/"
         if any(not rel_path.startswith(own_dir) and pattern.search(text) for rel_path, text in corpus):
             continue
         warnings.append(
@@ -1420,11 +1444,11 @@ def check_r13_tombstones(plugins):
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
-        readme = os.path.join(PLUGINS, plugin, "README.md")
+        readme = os.path.join(plugin_root(plugin), plugin, "README.md")
         if os.path.isfile(readme):
-            targets.append((f"plugins/{plugin}/README.md", readme, plugin, "root"))
+            targets.append((f"{plugin_dirname(plugin)}/{plugin}/README.md", readme, plugin, "root"))
         for sub in ("skills", "commands", "agents"):
-            directory = os.path.join(PLUGINS, plugin, sub)
+            directory = os.path.join(plugin_root(plugin), plugin, sub)
             if not os.path.isdir(directory):
                 continue
             for dirpath, _dirnames, filenames in os.walk(directory):
@@ -1434,9 +1458,11 @@ def check_r13_tombstones(plugins):
                     full = os.path.join(dirpath, name)
                     rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
                     targets.append((rel_path, full, plugin, sub))
-        manifest = os.path.join(PLUGINS, plugin, ".claude-plugin", "plugin.json")
+        manifest = os.path.join(plugin_root(plugin), plugin, ".claude-plugin", "plugin.json")
         if os.path.isfile(manifest):
-            targets.append((f"plugins/{plugin}/.claude-plugin/plugin.json", manifest, plugin, "manifest"))
+            targets.append(
+                (f"{plugin_dirname(plugin)}/{plugin}/.claude-plugin/plugin.json", manifest, plugin, "manifest")
+            )
     for name in ("AGENTS.md", "README.md", "MEMORY.md"):
         full = os.path.join(ROOT, name)
         if os.path.isfile(full):
@@ -1525,7 +1551,7 @@ def check_r14_agent_tool_decl(plugins):
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
-        agents_dir = os.path.join(PLUGINS, plugin, "agents")
+        agents_dir = os.path.join(plugin_root(plugin), plugin, "agents")
         if not os.path.isdir(agents_dir):
             continue
         for name in sorted(os.listdir(agents_dir)):
@@ -1549,7 +1575,7 @@ def check_r14_agent_tool_decl(plugins):
                 warnings.append(
                     (
                         "repo-agent-readonly-tools",
-                        f"plugins/{plugin}/agents/{name} 正文自称只读/不落码但 frontmatter "
+                        f"{plugin_dirname(plugin)}/{plugin}/agents/{name} 正文自称只读/不落码但 frontmatter "
                         "未声明 tools/disallowedTools——只读约束疑似未落工具层（提示词约束高负荷会漂移）",
                     )
                 )
@@ -1628,7 +1654,7 @@ def check_r16_git_hooks():
 
 def check_r17_hook_log_guardian_only(plugins):
     """hook-log.mjs 只允许 guardian 持有（状态锁 / 原子写）；其余插件写日志统一走 nexusops-host。"""
-    canonical = os.path.join(PLUGINS, HOOK_LOG_CANONICAL, HOOK_LOG_REL)
+    canonical = os.path.join(plugin_root(HOOK_LOG_CANONICAL), HOOK_LOG_CANONICAL, HOOK_LOG_REL)
     if not os.path.isfile(canonical):
         problems.append(
             ("repo-hook-log-guardian-only", f"[{HOOK_LOG_CANONICAL}] {HOOK_LOG_REL} 缺失（状态锁 / 原子写依赖它）")
@@ -1637,7 +1663,7 @@ def check_r17_hook_log_guardian_only(plugins):
     for plugin in plugins:
         if plugin == HOOK_LOG_CANONICAL:
             continue
-        if os.path.isfile(os.path.join(PLUGINS, plugin, HOOK_LOG_REL)):
+        if os.path.isfile(os.path.join(plugin_root(plugin), plugin, HOOK_LOG_REL)):
             problems.append(
                 (
                     "repo-hook-log-guardian-only",
@@ -1648,7 +1674,7 @@ def check_r17_hook_log_guardian_only(plugins):
 
 def check_r28_host_launcher_sync(plugins):
     """nexusops-host.sh 通用 launcher 复制件 ↔ java canonical 逐字一致（防改一处漂六处）。"""
-    canonical = os.path.join(PLUGINS, HOST_LAUNCHER_CANONICAL, HOST_LAUNCHER_REL)
+    canonical = os.path.join(plugin_root(HOST_LAUNCHER_CANONICAL), HOST_LAUNCHER_CANONICAL, HOST_LAUNCHER_REL)
     if not os.path.isfile(canonical):
         problems.append(("repo-host-launcher-sync", f"[{HOST_LAUNCHER_CANONICAL}] canonical {HOST_LAUNCHER_REL} 缺失"))
         return
@@ -1657,7 +1683,7 @@ def check_r28_host_launcher_sync(plugins):
     for plugin in plugins:
         if plugin == HOST_LAUNCHER_CANONICAL:
             continue
-        path = os.path.join(PLUGINS, plugin, HOST_LAUNCHER_REL)
+        path = os.path.join(plugin_root(plugin), plugin, HOST_LAUNCHER_REL)
         if not os.path.isfile(path):
             continue  # 未采用本 launcher 的插件不适用
         with open(path, "rb") as fh:
@@ -1728,9 +1754,9 @@ def check_r24_stale_policy(plugins):
             if is_vendored_file(rel_path, plugin):
                 continue
             targets.append((rel_path, full))
-        manifest = os.path.join(PLUGINS, plugin, ".claude-plugin", "plugin.json")
+        manifest = os.path.join(plugin_root(plugin), plugin, ".claude-plugin", "plugin.json")
         if os.path.isfile(manifest):
-            targets.append((f"plugins/{plugin}/.claude-plugin/plugin.json", manifest))
+            targets.append((f"{plugin_dirname(plugin)}/{plugin}/.claude-plugin/plugin.json", manifest))
     marketplace = os.path.join(ROOT, ".claude-plugin", "marketplace.json")
     if os.path.isfile(marketplace):
         targets.append((".claude-plugin/marketplace.json", marketplace))

@@ -80,7 +80,7 @@ quick 路径/未装本插件的项目：DESIGN.md 已带全量令牌，照常生
 
 ```bash
 python3 scripts/upstream.py update ui-style-presets                          # 整目录替换 presets/ + 回填 sha
-python3 plugins/ui-style-presets/scripts/gen_catalog.py                      # 刷新选卡目录表（update 后必跑）
+python3 external_plugins/ui-style-presets/scripts/gen_catalog.py                      # 刷新选卡目录表（update 后必跑）
 python3 scripts/upstream.py diff ui-style-presets && python3 scripts/upstream.py check ui-style-presets
 ```
 

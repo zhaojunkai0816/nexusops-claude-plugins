@@ -5,7 +5,7 @@
 ## 结构
 
 ```
-plugins/ui-style-presets/
+external_plugins/ui-style-presets/
 ├── presets/                            # 上游收录数据（update 只整目录替换这里，禁手改）
 │   ├── <预设名>.md                     # 84 张风格卡，文件名即预设名（linear.app.md / vercel.md …）
 │   │                                   #   frontmatter 令牌 + 固定章节（同 DESIGN.md 官方规范）
@@ -31,7 +31,7 @@ plugins/ui-style-presets/
 
 ```bash
 python3 scripts/upstream.py update ui-style-presets      # 拉上游替换 presets/ + 回填 sha
-python3 plugins/ui-style-presets/scripts/gen_catalog.py  # update 后必跑，刷新选卡目录表
+python3 external_plugins/ui-style-presets/scripts/gen_catalog.py  # update 后必跑，刷新选卡目录表
 python3 scripts/upstream.py diff ui-style-presets        # 核对零手改
 ```
 

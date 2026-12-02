@@ -41,6 +41,7 @@ plugins/lucide-icons/skills/lucide-icons/cache/
 .plugins-cache.json
 # plugin eval 运行产物(官方约定不进 git)
 plugins/*/evals/results/
+external_plugins/*/evals/results/
 # 插件产出物报告根(报告/评估/演练结果,本地数据不进 git;
 # 约定见 .claude/rules/artifact-locations.md)
 .claude/reports/

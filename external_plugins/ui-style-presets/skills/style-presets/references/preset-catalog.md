@@ -1,6 +1,6 @@
 # 预设卡目录（84 品牌）
 
-> 生成物，勿手改——由 `plugins/ui-style-presets/scripts/gen_catalog.py` 从 `presets/*.md` frontmatter 生成；
+> 生成物，勿手改——由 `external_plugins/ui-style-presets/scripts/gen_catalog.py` 从 `presets/*.md` frontmatter 生成；
 > 上游同步后重跑刷新。摘要为 description 首句（截断），选卡命中后读对应卡的完整文件；
 > 在线预览为上游 getdesign.md 的规律链接（收录侧已剔除其占位桩），仅人看参考用。
 

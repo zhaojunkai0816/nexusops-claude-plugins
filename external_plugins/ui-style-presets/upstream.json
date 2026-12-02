@@ -1,0 +1,23 @@
+{
+  "name": "ui-style-presets",
+  "upstream_url": "https://github.com/VoltAgent/awesome-design-md",
+  "upstream_repo": "VoltAgent/awesome-design-md",
+  "upstream_ref": "main",
+  "upstream_path": "design-md",
+  "target": "presets",
+  "license": "MIT",
+  "vendored_sha": "c7c1bada4eda972236d124e06ee58df129a9266b",
+  "vendored_date": "2026-11-14",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "exclude": [
+    "*/README.md"
+  ],
+  "flatten_files": [
+    "DESIGN.md"
+  ],
+  "replacements": [],
+  "notes": "数据收录形态（target 字段，非 skill）：84 品牌风格 DESIGN.md 卡。update 只整目录替换 presets/，插件层 skills/style-presets/（自研选卡灌注 skill）与 README 不受影响。exclude 剔除上游每品牌的外链占位桩 README.md（纯 getdesign.md 指路、零内容且误导；在线预览链接由 gen_catalog.py 按规律 getdesign.md/<名>/design-md 生成进目录表）。flatten_files 把 <品牌>/DESIGN.md 上提为 presets/<品牌>.md（预设名即文件名）。更新后必跑 python3 external_plugins/ui-style-presets/scripts/gen_catalog.py 刷新选卡目录。上游卡 frontmatter 存在拼写瑕疵（如 Stripi/Supabaze），禁修——原样收录。"
+}

@@ -2,7 +2,7 @@
 # 生成/更新自研插件的 CHANGELOG.md —— 基于 git 历史与 plugin.json 版本轨迹重建各版本变更清单
 #
 # 用法: bash scripts/generate-changelog.sh [插件名 ...]
-#       缺省 = 全部自研插件（plugins/ 下无 upstream.json 的目录）；收录插件跳过（版本跟上游）
+#       缺省 = 全部自研插件（plugins/ 下目录）；收录插件在 external_plugins/，跳过（版本跟上游）
 # 出参: plugins/<name>/CHANGELOG.md 整文件重写；stdout 逐插件汇总「版本段数 / 条目数」
 # 退出码: 0 成功；1 环境或参数问题（jq/git 缺失、插件目录不存在）
 #
@@ -140,7 +140,11 @@ main() {
   if [ $# -gt 0 ]; then
     local p
     for p in "$@"; do
-      [ -d "plugins/$p" ] || { echo "插件目录不存在: plugins/$p" >&2; exit 1; }
+      if [ -f "external_plugins/$p/upstream.json" ]; then
+        echo "跳过 $p: 收录插件（external_plugins/），版本跟上游" >&2
+        continue
+      fi
+      [ -d "plugins/$p" ] || { echo "自研插件目录不存在: plugins/$p" >&2; exit 1; }
       targets+=("$p")
     done
   else
@@ -152,7 +156,7 @@ main() {
   local p total=0
   for p in "${targets[@]}"; do
     if [ -f "plugins/$p/upstream.json" ]; then
-      echo "跳过 $p: 收录插件，版本跟上游"
+      echo "跳过 $p: 收录插件（external_plugins/），版本跟上游"
       continue
     fi
     gen_one "$p"

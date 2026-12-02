@@ -8,18 +8,8 @@ import js from '@eslint/js'
 import jsdoc from 'eslint-plugin-jsdoc'
 import globals from 'globals'
 
-/** 第三方收录插件目录（与各插件的 upstream 清单对应，内容禁改 → 不进机检）。 */
-const VENDORED = [
-  'plugins/antd/**',
-  'plugins/chrome-devtools-mcp/**',
-  'plugins/frontend-design/**',
-  'plugins/impeccable/**',
-  'plugins/playwright-cli/**',
-  'plugins/ui-style-presets/**',
-  'plugins/ui-ux-pro-max/**',
-  'plugins/vercel-composition-patterns/**',
-  'plugins/vercel-react-best-practices/**',
-]
+/** 第三方收录插件目录（external_plugins/ 整根收录，内容禁改 → 不进机检）。 */
+const VENDORED = ['external_plugins/**']
 
 /** 导出函数的 AST 形态：注释门只强制导出面（内部辅助函数不强制补样板注释）。 */
 const EXPORTED_FUNCTION_CONTEXTS = [

@@ -32,5 +32,5 @@ Claude 在需要「按产品气质选风格族」「brutalist 风/玻璃拟态/b
 
 - 来源：`nexu-io/open-design` 的 `design-systems/` 目录，`include` 白名单只保留 7 个族目录与 LICENSE，其余品牌/风格目录、`_schema`、README 全部裁掉。
 - 同步：`python3 scripts/upstream.py update ui-style-families`（整目录替换 `presets/`，不碰自研 skill 与本 README）。
-- 更新后必跑 `python3 plugins/ui-style-families/scripts/gen_catalog.py` 刷新族目录。
+- 更新后必跑 `python3 external_plugins/ui-style-families/scripts/gen_catalog.py` 刷新族目录。
 - 许可：Apache-2.0，`presets/LICENSE` 随目录保留；风格族是视觉参考，不声称与任何品牌有关联。

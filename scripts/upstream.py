@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""上游同步工具：管理 plugins/ 下带 upstream.json 的第三方收录插件。
+"""上游同步工具：管理 external_plugins/ 下带 upstream.json 的第三方收录插件。
 
 每个第三方收录插件目录放一个 upstream.json，回答"这插件的代码抄自哪个上游仓库
 哪个子目录、哪次提交"，并声明唯一的本地适配（路径改写规则），例如：
@@ -61,16 +61,16 @@ import urllib.request
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PLUGINS_DIR = REPO_ROOT / "plugins"
+EXTERNAL_PLUGINS_DIR = REPO_ROOT / "external_plugins"
 API_TIMEOUT = 15
 CLONE_TIMEOUT = 300
 
 
 def discover(names=None):
-    """收集 plugins/*/upstream.json，可按插件名过滤。返回 (插件目录, 元数据) 列表。"""
+    """收集 external_plugins/*/upstream.json，可按插件名过滤。返回 (插件目录, 元数据) 列表。"""
     names = set(names) if names else None
     found = []
-    for meta_path in sorted(PLUGINS_DIR.glob("*/upstream.json")):
+    for meta_path in sorted(EXTERNAL_PLUGINS_DIR.glob("*/upstream.json")):
         plugin_dir = meta_path.parent
         with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
@@ -145,7 +145,7 @@ def cmd_list():
             )
         )
     if not rows:
-        print("（plugins/ 下还没有带 upstream.json 的收录插件）")
+        print("（external_plugins/ 下还没有带 upstream.json 的收录插件）")
         return
     print(f"{'插件':<18}{'版本':<10}{'上游仓库':<40}{'上游子目录':<32}{'收录日期':<12}{'收录SHA':<10}")
     for r in rows:
