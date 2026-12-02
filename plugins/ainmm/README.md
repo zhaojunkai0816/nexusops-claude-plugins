@@ -119,6 +119,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 - [pitfalls-layout.md](skills/ainmm-norms/references/pitfalls-layout.md) —— 陷阱三层结构约定（rules/ 红线索引 + `.claude/pitfalls/` 全集 + P0/P1/P2 分级）
 - [retired-contracts.md](skills/ainmm-norms/references/retired-contracts.md) —— 退役契约登记表（旧政策/机制 → 现行口径与检测签名；上下文增量同步对账与 repo-lint 共读）
 - [scripts/check-ai-signature.sh](skills/ainmm-norms/references/scripts/check-ai-signature.sh) —— 署名与会话 id 注入（commit-msg；默认装）
+- [hooks/scripts/provenance.mjs](hooks/scripts/provenance.mjs) —— 会话溯源（commit-msg 注入 `Provenance-Session` / post-commit 检测；随门禁安装器落项目 `scripts/`）
 - 陷阱底稿自带（[skills/ainmm-init/references/pitfalls/](skills/ainmm-init/references/pitfalls/)，init seed 项目侧）：java（Spring Boot / MyBatis-Plus）/ react（React / antd / Tailwind）/ vue（Vue / Element Plus）/ pytest / general（commit / workflow）；python / go 无底稿，项目侧由项目发现填实
 
 ## 知识库与观测参考

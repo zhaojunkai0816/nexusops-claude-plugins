@@ -2,9 +2,11 @@
 """ainmm-init Git hook 安装器：把门禁脚本落到项目 scripts/、薄转发 hook 装进 .git/hooks（或 husky）。
 
 设计：hook 接线维护在本 skill 的 templates/githooks/*.tmpl（薄转发，几行），门禁逻辑本体是
-ainmm-norms/references/scripts 下的 commit-gate.sh / check-ai-signature.sh（模板，随插件分发）。
-本脚本复制模板 + 渲染转发 hook + chmod，替代手工接线。跨平台（Windows/macOS/Linux）：纯 Python，
-文件 LF，chmod 失败不报错（Windows Git Bash 下 sh 仍可执行）。
+ainmm-norms/references/scripts 下的 commit-gate.sh / check-ai-signature.sh，以及插件
+hooks/scripts 下的 provenance.mjs（会话溯源；随本脚本一并落项目 scripts/，供 check-ai-signature.sh
+按同目录解析——git hook 环境不注入 CLAUDE_PLUGIN_ROOT）。本脚本复制模板 + 渲染转发 hook + chmod，
+替代手工接线。跨平台（Windows/macOS/Linux）：纯 Python，文件 LF，chmod 失败不报错
+（Windows Git Bash 下 sh 仍可执行）。
 
 用法：
   python3 install-git-hooks.py [--project ROOT] [--husky DIR] [--with-crg] [--force] [--dry-run]
@@ -18,9 +20,11 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 NORMS_SCRIPTS = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "ainmm-norms", "references", "scripts"))
+PLUGIN_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 GITHOOKS_TPL = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "templates", "githooks"))
 GENERATED_MARK = "生成自 ainmm-init"
 GATE_SCRIPTS = ("commit-gate.sh", "check-ai-signature.sh")
+EXTRA_SCRIPTS = ((os.path.join(PLUGIN_ROOT, "hooks", "scripts", "provenance.mjs"), "provenance.mjs"),)
 
 
 def _run(args):
@@ -64,19 +68,23 @@ def _write_exec(path, body, dry_run):
         pass  # Windows 上 chmod 受限，Git Bash 下 sh 仍可执行
 
 
-def _copy_gate(src_name, project_scripts, force, dry_run):
-    """复制门禁脚本模板到项目 scripts/（已存在且未 force 跳过）。返回 True=写入/已就位。"""
-    src = os.path.join(NORMS_SCRIPTS, src_name)
+def _copy_script(src, name, project_scripts, force, dry_run):
+    """复制脚本到项目 scripts/（已存在且未 force 跳过）。返回 True=写入/已就位。"""
     if not os.path.isfile(src):
-        print("  ✖ 门禁模板缺失：%s" % src)
+        print("  ✖ 门禁脚本缺失：%s" % src)
         return False
-    dst = os.path.join(project_scripts, src_name)
+    dst = os.path.join(project_scripts, name)
     if os.path.exists(dst) and not force:
         print("  - 跳过已有脚本（--force 覆盖）：%s" % dst)
         return True
     _write_exec(dst, _read(src), dry_run)
     print("  + 门禁脚本：%s" % dst)
     return True
+
+
+def _copy_gate(src_name, project_scripts, force, dry_run):
+    """复制门禁脚本模板到项目 scripts/（已存在且未 force 跳过）。返回 True=写入/已就位。"""
+    return _copy_script(os.path.join(NORMS_SCRIPTS, src_name), src_name, project_scripts, force, dry_run)
 
 
 def _render_hook(tpl_name, hook_dir, extra, force, dry_run):
@@ -122,6 +130,8 @@ def main(argv):
     ok = True
     for name in GATE_SCRIPTS:
         ok = _copy_gate(name, project_scripts, ns.force, ns.dry_run) and ok
+    for src, name in EXTRA_SCRIPTS:
+        ok = _copy_script(src, name, project_scripts, ns.force, ns.dry_run) and ok
 
     has_version = os.path.isfile(os.path.join(project_scripts, "version-gate.sh"))
     if has_version:

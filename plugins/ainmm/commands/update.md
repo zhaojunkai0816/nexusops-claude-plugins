@@ -325,7 +325,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - **规则 ID 对账**：跑 `nexusops-plugins list` 拿当前 ID；扫 `project.yaml` 的 `nexusops.exemptions.ignore[].rule`、`.claude/rules/` 与 hook 参数。
   - `nexusops-plugins explain <ID>` 返回不存在 → 退役 ID 或死引用；删死豁免，改引现行 ID。
 - **CLI 版本下限对账**：`nexusops-plugins --version` ↔ 项目 `PREREQUISITES.md` §1 的版本下限。
-  - 能力探测：`nexusops-plugins explain signature-unknown-identity`、`node "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/provenance.mjs" detect`（允许空输出）；任一不可用即 CLI 过旧，旧规则可能仍在执行。
+  - 能力探测：`nexusops-plugins explain signature-unknown-identity`、`nexusops-plugins config nexusops.rules.provenance -f json`（允许空对象）；任一不可用即 CLI 过旧，旧规则可能仍在执行。
   - 清单缺 `nexusops-plugins` 行或下限低于插件当前要求 → 提议补/改（用户确认）。
 - **输出**：列「旧口径命中文件 / 退役规则 ID / CLI 版本差」三类清单，处置项逐条确认。
 

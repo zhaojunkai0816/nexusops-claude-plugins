@@ -339,6 +339,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 
 - 复制 `commit-gate.sh`（pre-commit）到项目 `scripts/`。
 - 复制 `check-ai-signature.sh`（commit-msg / post-commit）到项目 `scripts/`。
+- 复制 `provenance.mjs` 到项目 `scripts/`（会话溯源；check-ai-signature.sh 按同目录解析）。
 - 接三个转发 hook：`pre-commit` / `commit-msg` / `post-commit`。
 - hook 目录：`.git/hooks`、`core.hooksPath` 或 husky。
 - commit-msg 注入 AI 署名与会话 id。
