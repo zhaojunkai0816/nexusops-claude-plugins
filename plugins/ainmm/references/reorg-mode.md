@@ -38,7 +38,7 @@
 ├── MEMORY.md          # 本地记忆索引（gitignore 不进仓；一行一条，指向 .claude/memory/<name>.md）
 ├── README.md          # 项目入口：给人和工具看的快速上手，不承担地图职责
 ├── docs/
-│   ├── README.md      # 知识库唯一入口：目录表 + 生成索引 + 知识地图 + 全局约定；子目录不另设 README
+│   ├── README.md      # 知识库唯一入口：目录表 + 知识地图 + 目录约定 + 全局约定；子目录不另设 README
 │   └── <按需创建的知识目录：需求流 requirements/spec/backlog；业务知识 domain/flows/services/decisions 等；标准目录清单与创建方式见 `ainmm:ainmm-knowledge` 的结构装配内容>
 ├── .claude/
 │   ├── rules/         # 机制 rules（verification-gates/collaboration-contract/known-bad-patterns + versioning 按形态选装）

@@ -108,7 +108,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——一律完整 `插件名:skill名`；已收录同源用自家版；未收录外部 skill 只作可选增强，MANDATORY 依赖先收录再引用。
 - **禁**frontmatter 列表用内联数组。
 - **禁**插件文案写来源归属句——「提炼自 XX」整句删（项目名与「团队实践」泛化都不要，删除不是换词）；项目文档锚点、条件逻辑绑定项目专属库名同禁（锚点指自家插件/skill，团队 base 库用泛称）；外部开源/官方文档借鉴只在 README 保留引用（尊重开源）；环境配置示例不受限（known-bad-patterns 反模式十二）。
-- **禁**文档索引层堆料——根 README 插件列表与 marketplace.json description 只写一句话说明（是什么 → 管什么 → 分工边界，≤150 字），组件/配置/规则明细沉插件 README；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表不用表格（known-bad-patterns 反模式十七）。
+- **禁**文档索引层堆料——marketplace.json description 只写一句话说明（是什么 → 管什么 → 分工边界，≤150 字），组件/配置/规则明细沉插件 README；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表不用表格（known-bad-patterns 反模式十七）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
 
 ## 六、Checklist（编写时）

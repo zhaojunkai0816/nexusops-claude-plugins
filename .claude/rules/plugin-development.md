@@ -9,7 +9,7 @@
 
 ## 一、清单同步（marketplace + 插件目录）
 
-- **新增插件**：`plugins/<name>/` 子目录 + `marketplace.json` 的 `plugins[]` 加项（`name`/`source`/`description`/`version`）+ 根 README 插件列表，三处同步。
+- **新增插件**：`plugins/<name>/` 子目录 + `marketplace.json` 的 `plugins[]` 加项（`name`/`source`/`description`/`version`），两处同步；根 README 不再维护插件列表。
 - **删插件**：删目录必须同步删 marketplace 注册项 + README 条目（僵尸条目指向不存在的 source，加载报错）。
 - `plugin.json` 与 `marketplace.json` 对应项的 `name`/`version`/`description` **逐字一致**（改一处必同步另一处）；**插件名 kebab-case**，唯一、小写连字符。
 
@@ -39,14 +39,14 @@
 
 ## 五、Checklist（提交前）
 
-- [ ] 插件在 `plugins/<name>/` 下，kebab-case；三处同步（目录 / marketplace.json / 根 README）。
+- [ ] 插件在 `plugins/<name>/` 下，kebab-case；两处同步（目录 / marketplace.json）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py` + `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook 日志走 CLI（插件侧无 hook-log 副本）、`nexusops-host.sh` 复制件与 java canonical 逐字同步后提交。
 - [ ] 新写/大改的 skill 过 `plugins/plugin-dev/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。
-- [ ] 动过 `docs/` 知识文档：跑 `nexusops-knowledge docs index --check` 与 `nexusops-knowledge docs check`（ERROR 零命中）。
+- [ ] 动过 `docs/` 知识文档：跑 `nexusops-knowledge docs check`（ERROR 零命中）。
   - `docs-*` 规则组版本门槛：基础规则需 CLI ≥ 2.1.0、docs-file-link 需 ≥ 2.3.0、docs-story-status-field / docs-story-constraint-table 需 ≥ 2.8.0、docs-spec-metadata / docs-spec-decision-id 需 ≥ 2.11.0、docs-spec-mirror-layout 需 ≥ 2.12.0、docs-tombstone / docs-deprecated-word 需 ≥ 2.14.0、docs-header-schema 等需 ≥ 2.16.0。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
 - [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进 `PREREQUISITES.md`；用户级仅 `ainmm`。
-- [ ] 改根 README 插件列表 / marketplace description 时保持一句话说明（≤150 字）；根 README 表格只做索引不塞明细（见 `known-bad-patterns.md` 反模式十七）。
+- [ ] 改 marketplace description 时保持一句话说明（≤150 字）；插件清单以 `.claude-plugin/marketplace.json` 为准，不再维护根 README 插件表格（见 `known-bad-patterns.md` 反模式十七）。
 - [ ] 插件产出物落点按 [`artifact-locations.md`](artifact-locations.md)：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本 + CHANGELOG 同一提交，收录插件不涉及）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；改动 push 后提醒用户重启 Claude Code 生效。

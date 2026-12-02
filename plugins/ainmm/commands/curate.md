@@ -65,7 +65,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ## 0. 预检（不阻塞）
 
 ```bash
-nexusops-knowledge docs index --check
 nexusops-knowledge docs check
 nexusops-knowledge docs drift --report-unmanaged
 人工核对 AI 上下文载体（AGENTS.md / docs / MEMORY.md）
@@ -100,18 +99,18 @@ nexusops-knowledge scan --format json --only <carriers> --older-than <days>
 
 ## 4. 落盘
 
-- `delete`：tracked 文档删除后同步索引与相对链接；gitignored 过程产物先蒸馏再删。
+- `delete`：tracked 文档删除后同步相对链接；gitignored 过程产物先蒸馏再删。
 - `relocate`：移到归属载体；跨模块真相进根 docs，单模块内部进模块 README；不新建第二份真相。
 - ADR 族谱合并：
   - 同族决策合并进 `adr-YYYYMMDD-<族>.md`，每个决策保留 `D<n>`、原始日期、原文件名与完整正文；
   - 旧文件删除前，族谱决策索引必须已有旧文件名指针；
-  - 更新所有引用旧文件名的文档（含 `docs/README.md` 索引）。
-- 索引同步：`nexusops-knowledge docs index`（docs 自动索引）、`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
+  - 更新所有引用旧文件名的文档。
+- 台账同步：`MEMORY.md`（memory 索引）、`docs/requirements/README.md`（状态总览）。
 - **不自动 commit**：输出建议提交信息，由用户决定提交时机。
 
 ## 5. 复验与收尾
 
-- 重跑 `docs index --check` 与 `docs check`；B 命中 >0 立即停下报告，不带着坏链收尾。
+- 重跑 `docs check`；B 命中 >0 立即停下报告，不带着坏链收尾。
 - 重跑 `nexusops-knowledge scan --only <已处理>`，列出剩余 `review` / `blocked`。
 - 输出：删了什么 / 归位了什么 / 蒸馏到哪 / 阻塞项缺哪条 / 下一步精确命令。
 
@@ -137,7 +136,7 @@ nexusops-knowledge scan --format json --only <carriers> --older-than <days>
 - **ADR 不按年龄删**：只删被完整取代/机制不存在的，或按族谱合并/降级的；合并前族谱索引必须有旧文件名指针。
 - **需求不按年龄删**：系统还在就保留；只有系统消失/被替代才删 epic。
 - **gitignored 过程产物先蒸馏后删**：todo/plans/specs 没有 git 兜底；未蒸馏不删。
-- **tracked 文档删除与索引/链接同步同批完成**：不留孤儿索引行、不留死链。
+- **tracked 文档删除与链接同步同批完成**：不留死链。
 - **保护集**：`.claude/rules/`、`AGENTS.md`、`README`、现行 ADR、存活需求、活模块 README、第三方 `docs/references/`——只精简不删除。
 - **不建清理台账**：git log + ADR 就是台账，避免制造新的存量。
 - **不自动 commit**：清理是高风险动作，提交由用户确认。

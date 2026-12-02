@@ -31,20 +31,16 @@
 - 合法历史只有四个 append-only 的家：git 提交、`docs/decisions/` ADR、`docs/topics/` 文末状态段、自研插件 `CHANGELOG.md`（`scripts/generate-changelog.sh` 生成）；living 文档只写现状。
 - 边界（功能性内容，不是墓碑）：对外部世界的弃用知识（`datetime.utcnow()` 3.12 弃用、Vue 2 `/deep/` 废弃、WCAG 4.1.1 移除）、面向消费项目的迁移操作指令（update 清理旧 MCP 条目）、领域语义（软删除数据的「已删除」）。
 
-## 索引同步
-
-硬约束：删除 ADR 后跑 `nexusops-knowledge docs index` 同步 `docs/README.md` 生成索引（禁手改标记段）——索引指向不存在的文件比没有索引更糟。
-
 ## 检查时机
 
-- 动 `docs/decisions/` 或发版提交时，顺手过一遍索引 ↔ 文件一致性。
+- 动 `docs/decisions/` 或发版提交时，顺手核对引用它的文档链接是否仍有效。
 - 引用 ADR 里的 `file:line` / 运行时行为断言前，先核对当前代码（ADR 是 point-in-time 观察）。
 
 ## 红线
 
 - **禁**保留「已知过时」的决策挂置（本仓库选直接删，不选标废留置；deprecated 标记只用于「已确认过时但仍有历史参考价值」的人工保留场景，默认不用）。
 - **禁**living 文档写墓碑句——删/迁对象时同步删光全部引用句，不写「已退役/已迁移/（原 X）」式变更史注记（演进史只进 git / ADR / 状态段 / 插件 CHANGELOG）。
-- **禁**删后不改对应索引（`docs/README.md` 生成段跑 `nexusops-knowledge docs index` 重生成）。
+- **禁**删后不修正引用它的文档链接（死链比没有引用更糟）。
 - **禁**把裁定档案只写记忆不落 ADR——团队级「为什么」进 `docs/decisions/`（分流见 `docs/domain/content-carriers.md`）。
 - **禁** tracked 文档（ADR / docs / README）的来源与关联指向 `.claude/todo/`、`.claude/specs/`、`.claude/plans/` 等 gitignore 过程产物——读者 clone 后看不到；改指 ADR / `docs/` 长期文档。
 
@@ -53,6 +49,6 @@
 - [ ] 判定走过时/无用标准，被取代的旧 ADR 已删并双向同步。
 - [ ] 新裁定落 ADR 时先过准入门槛：够格写全文；同族加 `D<n>`；纯约定进 rules/README 不新建文件。
 - [ ] 合并/降级删除旧 ADR 前，族谱或 rules/README 已有存活指针，旧文件名进族谱索引，git 保留全文。
-- [ ] 删除后 `docs/README.md` 生成段跑 `nexusops-knowledge docs index`。
+- [ ] 删除后修正引用它的文档链接，无死链。
 - [ ] tracked 文档的来源/关联只指长期载体（ADR / docs/），无 gitignore 过程产物路径。
 - [ ] 删/迁对象时引用句全删，改动过的文档无墓碑句。

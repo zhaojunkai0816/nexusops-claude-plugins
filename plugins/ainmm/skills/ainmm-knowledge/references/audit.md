@@ -70,7 +70,7 @@ nexusops-knowledge freshness [--no-memory] [--buffer-days 1] [--format text|json
 - 下沉与上浮：
   - 某类知识 ≥3 次被引用 / 踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）。
   - AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
-- 技术债台账：按 [debt.md](debt.md) 对账，复审到期、偿还证据、代码标记 ↔ 索引行 ↔ 详情文件一对一。
+- 技术债台账：按 [debt.md](debt.md) 对账，复审到期、偿还证据、代码标记 ↔ 详情文件一对一。
 
 ## 2. 知识文档深度契约
 
@@ -85,8 +85,8 @@ nexusops-knowledge freshness [--no-memory] [--buffer-days 1] [--format text|json
 | `sop/` | 前置条件、步骤（命令 + 确认点）、完成判据、异常 / 回退、`owner` / `last_verified` | 只有步骤列表；超期未复核；步骤与脚本双写 |
 | `troubleshooting/` | 环境 / 版本、现象、原始错误（脱敏原文）、根因、处理、复验 | 只有结论无原始错误；无复验；同根因第 2 次复现仍未抽 SOP |
 | `ui/` | 页面 / 路由、交互流程、状态（loading/empty/error）、组件与视觉令牌、a11y | 只有截图 / 线框 |
-| 目录 `README.md` | §1 目录手册 + §2 `## 索引` 生成段 | 一句话占位；无索引段；§1 写文件清单 |
-| 根 `docs/README.md` | 知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定 | 逐文件枚举；状态跟踪；单目录规范 |
+| 目录 `README.md` | 目录手册：放什么 / 不放什么 / 命名 / 文头 / 生命周期 | 逐文件清单；状态跟踪 |
+| 根 `docs/README.md` | 知识库怎么用 + 目录表 + 知识地图 + 跨目录全局约定 | 逐文件枚举；状态跟踪；单目录规范 |
 | `decisions/` | 背景、备选与否决理由、结论、后果 / 兼容原因 | 只有结论；记录任务 / 计划 |
 | `debt/` | 成因与取舍、影响、偿还（建议 / 判据 / 回退 / 触发 / 承接）、证据 | 一句话 / 编号；无偿还方案 |
 
@@ -107,7 +107,7 @@ nexusops-knowledge freshness [--no-memory] [--buffer-days 1] [--format text|json
 | 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + [structure.md](structure.md) |
 | 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 「知识文档深度契约」节契约逐项核 | `nexusops-knowledge audit` 的 `required_sections` / `depth_score` + 语义复核 |
-| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `nexusops-knowledge audit` 的 `prose` 指标 |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构（长块 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + `nexusops-knowledge audit` 的 `prose` 指标 |
 | 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-knowledge docs drift` |
 | 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `nexusops-knowledge audit` + `docs check` |
 
@@ -115,7 +115,7 @@ nexusops-knowledge freshness [--no-memory] [--buffer-days 1] [--format text|json
 
 | 动作 | 用途 | 执行约束 |
 | --- | --- | --- |
-| `normalize-header` | frontmatter / 保鲜字段 / 链接 / docs/README 规范化 | 全量执行；`confirmed` 文档只给 diff |
+| `normalize-header` | frontmatter / 保鲜字段 / 链接 / docs/README 目录表与知识地图规范化 | 全量执行；`confirmed` 文档只给 diff |
 | `replace-process-ref` | 过程产物引用改为长期载体（ADR/docs）或就地蒸馏结论 | 过程产物结论已由长期载体接管时删引用；否则先蒸馏 |
 | `move` | 错位文档归位 | `git mv` 保历史；同批修相对链接 |
 | `merge` / `split` | 重复合并 / 超大拆分 | 保留信息全的一份；拆分后 README 总览 + 每域一文件 |

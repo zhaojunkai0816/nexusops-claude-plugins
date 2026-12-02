@@ -599,7 +599,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 
 **文档分层，索引层只做索引**：
 
-- `marketplace.json` / 根 README 插件列表：**一句话说明**（是什么 → 管什么 → 分工边界，≤150 字），点插件名跳插件 README 看明细。
+- `marketplace.json`：**一句话说明**（是什么 → 管什么 → 分工边界，≤150 字），点插件名跳插件 README 看明细。
 - **插件 README**：组件清单/配置格式/规则明细/安装——明细的承载层。
 - **SKILL.md / references**：方法论正文。
 
@@ -1072,7 +1072,7 @@ where=guardian
 ### 反例一：相对旧状态的否定句（墓碑句）
 
 - ❌「性能测试执行者（performance 插件，交付链外独立可调）」——性能验证从 Gate5 移出后，用「链外」描述新位置。
-- ❌ ADR：「敏捷团队装配面不引入 debug/incident；交付链不内建」——用否定句记录决策，frontmatter description 又被 `docs index` 复制进索引。
+- ❌ ADR：「敏捷团队装配面不引入 debug/incident；交付链不内建」——用否定句记录决策，frontmatter description 读起来像反向清单。
 - ❌「initialize 不再装 `.claude/observation/` 脚手架」「原 changelog 能力并入的括注」「全文已抽成真模板，不再内联代码块」。
 - ✅「性能测试执行者（`@performance:performance-tester`）」；「敏捷交付链的装配面由交付角色与栈/域 skill 组成；调试与事故响应方法论由独立插件按用户直接调用提供」；「模板在 `nexusops-template-library`」。
 

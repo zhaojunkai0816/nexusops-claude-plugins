@@ -59,7 +59,7 @@ user-invocable: false
 
 ## 上下文骨架模板（AGENTS.md / docs/ / MEMORY.md）
 
-`/project:new` 生成上下文骨架时用：AGENTS.md ~100-200 行地图 + docs/README 索引 + MEMORY.md 空索引（本地记忆）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单）的纯模板。
+`/project:new` 生成上下文骨架时用：AGENTS.md ~100-200 行地图 + docs/README 目录表与知识地图 + MEMORY.md 空索引（本地记忆）+ `project.local.yaml(.example)`（机器私有信息收口）+ `PREREQUISITES.md`（环境预装清单）的纯模板。
 
 模板不含生成判定与装配方法论（判定在 `ainmm:ainmm-init` / `/ainmm:update` 结构重组正文，知识目录装配在 `ainmm:ainmm-knowledge`），在 [references/context-template.md](references/context-template.md)。
 

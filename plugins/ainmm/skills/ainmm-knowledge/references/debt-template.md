@@ -1,6 +1,6 @@
 ---
 name: debt-<YYYYMMDD>-<域>-<3位序号>-<slug>
-description: "<一句话维护成本，单行 ≤160 字，索引生成取它>"
+description: "<一句话维护成本，单行 ≤160 字，检索取它>"
 metadata:
   type: debt
   originSessionId: <会话 ID>

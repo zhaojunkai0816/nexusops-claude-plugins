@@ -1,6 +1,6 @@
 ---
 name: ainmm-knowledge
-description: "项目知识库建设与整理：结构与落点（建 docs 根/按需建目录/迁移/需求流落点/AGENTS.md 目录段）、内容写法（沉淀判断/载体分流/正文结构/知识地图/SOP/ADR/回源）、保鲜审计（漂移/深度契约/审计六维/验收）、技术债台账、检索协议。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/技术债台账/债务编号与偿还/知识怎么查/按索引查文档」时使用。"
+description: "项目知识库建设与整理：结构与落点（建 docs 根/按需建目录/迁移/需求流落点/AGENTS.md 目录段）、内容写法（沉淀判断/载体分流/正文结构/知识地图/SOP/ADR/回源）、保鲜审计（漂移/深度契约/审计六维/验收）、技术债台账、检索协议。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/技术债台账/债务编号与偿还/知识怎么查/按目录路由查文档」时使用。"
 user-invocable: false
 ---
 
@@ -16,7 +16,7 @@ user-invocable: false
 | 内容写法 | 什么该沉淀、载体分流、正文结构与可读性、知识地图、SOP/ADR/契约写法、回源 | [content.md](references/content.md) |
 | 保鲜与审计 | 过期与漂移、深度契约、审计六维、验收记分卡 | [audit.md](references/audit.md) |
 | 技术债台账 | 准入判据、编号与代码标记、详情 + 索引、偿还闭环、复审 | [debt.md](references/debt.md) |
-| 检索协议 | 按意图定位目录、沿索引收敛、一跳读源 | [retrieval.md](references/retrieval.md) |
+| 检索协议 | 按意图定位目录、`rg` 检索、一跳读源 | [retrieval.md](references/retrieval.md) |
 
 ## 模板与脚手架
 
@@ -32,7 +32,7 @@ user-invocable: false
 - 命令编排：`/ainmm:organize` 整理、`/ainmm:audit` 体检、`/ainmm:curate` 治理，都编排本 skill 的判定。
 - 语义复核由子代理读正文 + 一跳引用，不替代确定性检查。
 - 确定性工具（插件 `scripts/`，`${CLAUDE_PLUGIN_ROOT}` 定位）：
-  - `nexusops-knowledge docs`：目录索引生成（index）/ 规范检查（check）/ 保鲜漂移（drift）。
+  - `nexusops-knowledge docs`：规范检查（check）/ 保鲜漂移（drift）。
   - `nexusops-knowledge audit`：审计指标。
   - `nexusops-knowledge freshness`：对象轴新鲜度。
   - `nexusops-knowledge scan`：生命周期扫描。

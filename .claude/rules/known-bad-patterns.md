@@ -81,9 +81,9 @@ Vue `views/`、React/TS `pages/`、Umi/Next/Nuxt 路由目录；页面域私有�
 
 ## 十七、文档索引层不堆料（P0）
 
-根 README 插件列表 / marketplace 与 plugin.json description：一句话说明（是什么 → 管什么 → 分工边界，≤150 字）；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表；明细沉插件 README，表格只放不腐烂事实。
+marketplace 与 plugin.json description：一句话说明（是什么 → 管什么 → 分工边界，≤150 字）；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表；明细沉插件 README，表格只放不腐烂事实。
 
-- 插件 README 只描述本插件，不链接其他插件文件；跨插件分工一句话，索引在仓库根 README / marketplace。
+- 插件 README 只描述本插件，不链接其他插件文件；跨插件分工一句话，索引在 marketplace。
 
 ## 十八、插件内容只放执行事实，不放讨论（P0）
 

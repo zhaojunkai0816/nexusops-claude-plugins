@@ -191,7 +191,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ### 2.3 为什么不建议全装
 
-每个启用插件的 skill 名称和描述都会常驻上下文（每轮对话都在）。本市场 44 个插件、几十个 skill，全开不是零成本。
+每个启用插件的 skill 名称和描述都会常驻上下文（每轮对话都在）。本市场 40+ 个插件、几十个 skill，全开不是零成本。
 
 - 先按项目栈启用，无关的栈不装。
 - 想量化：`claude plugin details <plugin>` 看 always-on token 估算。
@@ -574,7 +574,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | --- | --- |
 | security | 安全编码清单、前端反调试、`/audit`、`/pentest` |
 
-> 完整一句话说明与分工边界见 [README 插件列表](README.md#插件列表)；每个插件的组件清单、配置与规则明细在其目录下的 `README.md`。
+> 完整一句话说明与分工边界见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；每个插件的组件清单、配置与规则明细在其目录下的 `README.md`。
 
 ## 相关文档
 

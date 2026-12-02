@@ -13,7 +13,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 ## 不做（转交）
 
 - 文档生命周期去留（该不该留、该归谁）→ 人工决定（本命令只标 `delete-candidate`）
-- 纯机械增量漂移（索引/链接/规则过时）→ 项目上下文对账
+- 纯机械增量漂移（链接 / 规则过时）→ 项目上下文对账
 - 老项目整体结构重组 → 项目结构重组
 
 ## 模式（按用户意图路由，不解析开关）
@@ -43,7 +43,6 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 ```bash
 nexusops-knowledge docs check -f json   # 结构/文头/链接/墓碑
-nexusops-knowledge docs index --check   # 索引漂移
 nexusops-knowledge docs drift -f json   # 保鲜
 nexusops-knowledge audit --root <项目根> --format json
 ```
@@ -68,7 +67,7 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
 | 结构 | 规范目录/命名/落位；自造目录、错位文件、spec 镜像、ADR/debt 命名 | `docs check` + Read `ainmm:ainmm-knowledge` |
 | 覆盖 | 模块/服务/表/域/链路/UI/基础设施/运维/SOP 是否有对应文档；covered / thin / missing | CRG + 代码扫描 + `documents[]` 目标计划 |
 | 深度 | 按文档类型深度契约逐项核（权威表见 `ainmm:ainmm-knowledge` 第 2 节） | 脚本指标 + 语义复核 |
-| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与索引段、正文结构（块 >300 字 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + 脚本（`nexusops-knowledge audit` 的 prose 指标） |
+| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构（块 >300 字 / 嵌套括号 / 标题跳级 / 超长小节） | `docs check` + 脚本（`nexusops-knowledge audit` 的 prose 指标） |
 | 保鲜 | `source_files`/`anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `docs drift` |
 | 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | 脚本 + `docs check` |
 
@@ -83,8 +82,8 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
   "actions": [
     {
       "id": "K-001",
-      "action": "normalize-header|replace-process-ref|move|merge|split|generate|rewrite|expand|index|delete-candidate",
-      "target": "docs/domain/README.md",
+      "action": "normalize-header|replace-process-ref|move|merge|split|generate|rewrite|expand|delete-candidate",
+      "target": "docs/domain/<domain>.md",
       "doc_type": "domain",
       "severity": "P0|P1|P2",
       "reason": "一句话",
@@ -111,9 +110,9 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
 - frontmatter 标准键：`name` / `description` / `metadata.type` / `metadata.status` / `originSessionId`（`nexusops-host session-id` 取真实值，禁照抄存量）/ `confirmed` / `source_files` / `anchor_commit`（按文档类型取舍）。
 - blockquote 只放 frontmatter 装不下的叙述性溯源；同一字段不两处重复。
 - 站内文件引用一律 markdown 相对链接；`file:line` 文本 + 目标指文件。
-- docs/README 维护目录表 + `## 索引` 生成段 + 知识地图 + 跨目录约定，不逐目录建 README。
-- 根 `docs/README.md`：知识库怎么用 + 目录索引 + 知识地图 + 跨目录全局约定。
-- 索引统一跑 `nexusops-knowledge docs index` 重生成。
+- docs/README 维护目录表 + 知识地图 + 跨目录约定，不逐目录建 README。
+- 根 `docs/README.md`：知识库怎么用 + 目录表 + 知识地图 + 跨目录全局约定；不列逐文件清单。
+- 找具体文件用 `rg` 搜文件名或 frontmatter `title` / `description`，不维护生成索引。
 - 正文结构：长块按「拆小节 → 拆子列表 → 拆段落」拆分；标题短句化、不跳级；列举即列表；嵌套全角括号清零。命中用 `nexusops-knowledge audit` 的 prose 指标定位。
 
 `confirmed` 文档：格式改动同样只给 unified diff，逐篇批准后落盘并刷新 `confirmed` + `anchor_commit`。
@@ -128,7 +127,7 @@ nexusops-knowledge 不可用时按 `PREREQUISITES.md` 安装（需 ≥ 0.1.0，�
 - 单文件 >500 行或单目录 >10 文件 → 按「总览 + 每域一文件」拆分。
 - 缺失目录/主题文档 → `generate`；派生清单（端点/字段/列/依赖）不生成文档，直接读代码/DDL/OpenAPI/CRG。
 - 自造顶层目录 → 归拢进规范目录，不保留平行结构。
-- 移动用 `git mv` 保历史；移动后同批修正文内相对链接与索引。
+- 移动用 `git mv` 保历史；移动后同批修正文内相对链接。
 
 ## 阶段 5 · 深度补全（子代理直派）
 
@@ -157,7 +156,7 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 或 unified diff；不写盘。
 ```
 
-主会话统一落盘（避免后台 agent Write 权限被拒）；每批落盘后跑 `docs check` + `docs index --check` + `docs drift`，回归即修。业务 why 代码里没有 → 标 `unknown` 并在报告列「待人工补充」，不编造。
+主会话统一落盘（避免后台 agent Write 权限被拒）；每批落盘后跑 `docs check` + `docs drift`，回归即修。业务 why 代码里没有 → 标 `unknown` 并在报告列「待人工补充」，不编造。
 
 ### 子代理路由表
 
@@ -180,12 +179,12 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 | 维度 | 通过标准 |
 | --- | --- |
-| 格式 | `docs check` 的 docs-* ERROR 零命中；全部文档 frontmatter/保鲜字段符合标准；docs/README 目录表与索引段齐全；正文块 ≤300 字、标题不跳级 |
+| 格式 | `docs check` 的 docs-* ERROR 零命中；全部文档 frontmatter/保鲜字段符合标准；docs/README 目录表与知识地图齐全；正文块 ≤300 字、标题不跳级 |
 | 分组 | 无规范外顶层目录；无错位文档；重复文档已合并；超大文档已拆分；应有目录/主题文档不缺 |
 | 深度 | 每篇应存在的文档满足深度契约（必含小节齐全、结构性断言带证据、链路/架构有图）；`depth_score` ≥ `audit.depth_threshold`（默认 0.7） |
 | 保鲜 | 纳管文档有 `source_files` + `anchor_commit`；`docs drift` 无未处理命中（例外在报告注明） |
 | 过程泄漏 | 零 `.claude/specs|todo|plans|reports` 引用；零本机绝对路径；零墓碑句 |
-| 索引 | `docs index --check` 通过；docs/README 目录表 + 知识地图与实际目录一致 |
+| 目录 | docs/README 目录表 + 知识地图与实际目录一致 |
 | 规范 | `nexusops-knowledge docs check` 零 ERROR；WARN 逐条复核并在报告说明保留理由 |
 
 ## 阶段 7 · 收尾

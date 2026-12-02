@@ -39,11 +39,10 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | hook | 模式提炼器 | Stop 时经 `nexusops-observability distill` 统计失败/重复操作/工具异常候选，只产候选不改规则。 |
 | hook | 过期 `.gitkeep` 清理 | SessionStart 清理已有文档目录的残留占位。 |
 | hook | 环境体检 | SessionStart 体检二进制、机器私有载体与 `.gitignore`，全绿静默。 |
-| hook | 记忆保鲜 | SessionStart 检查 MEMORY 断链/孤儿/frontmatter/索引漂移，有漂移提示 update。 |
+| hook | 记忆保鲜 | SessionStart 检查 MEMORY 断链/孤儿/frontmatter，有漂移提示 update。 |
 | hook | 指令加载遥测 | InstructionsLoaded 记录规则加载详情。 |
 | hook | 会话结束遥测 | SessionEnd 记录结束原因与 head。 |
 | hook | 知识沉淀提醒 | Stop 读当日候选，提示运行 self-improving。 |
-| hook | 知识库索引刷新 | PostToolUse 写/改 `docs/` 下 markdown 后自动跑 `nexusops-knowledge docs index` 幂等刷新 README 索引段（失败静默，CLI 缺失跳过）。 |
 | mod | 观测采集·进程内补采层 | skill 展开 / agent 启动 / token / 任务台账，经 `nexusops-observability capture --append` 落全局台账。 |
 | mod | 会话水位监控 | 上下文水位常亮状态行 + 85% 将满预警（默认按 1M 窗口算）。 |
 
@@ -76,10 +75,9 @@ nexusops-observability report                  # 读全局台账；只看某项�
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
 - `nexusops-observability` 属 CLI 仓 `@nexusops/plugins-observability`（安装见根 `PREREQUISITES.md`）。
 
-**索引派生化**：`nexusops-knowledge docs index` 生成 docs 目录索引（团队 CLI `nexusops-knowledge`）。
+**知识库检索**：`docs/README.md` 只做目录表与知识地图路由，具体文件用 `rg` 搜文件名或 frontmatter `title` / `description`；不落盘逐文件索引。
 
-- `nexusops-knowledge docs index` 重写 `docs/README.md` 的 `## 索引` 段（缺省 `files` 模式逐文件列举）。
-- `--check` 提交前查漂移；`docs/README.md` 是唯一索引入口，不逐目录建 README。
+- `nexusops-knowledge docs check` 校验结构 / 文头 / 链接；`docs drift` 查保鲜。
 - 项目专属文案配 `project.yaml` 的 `nexusops.knowledge`（旧 `ainmm` 兼容）。
 
 ## AINMM 模型速览

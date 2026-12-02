@@ -1,21 +1,11 @@
 #!/usr/bin/env node
-// memory-fresh.mjs —— 记忆与索引保鲜探测（SessionStart，Claude Code / ZCode 共用）。
+// memory-fresh.mjs —— 记忆保鲜探测（SessionStart，Claude Code / ZCode 共用）。
 //
-// 检查 MEMORY.md 链接断链、.claude/memory 孤儿条目、frontmatter 缺失与 docs 索引漂移；
+// 检查 MEMORY.md 链接断链、.claude/memory 孤儿条目与 frontmatter 缺失；
 // 24h 节流，问题注入一行 additionalContext。任何异常静默 exit 0（失败静默红线）。
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-
-/**
- * 知识库 CLI（nexusops-knowledge；可被 NEXUSOPS_KNOWLEDGE_BIN 覆盖）。
- *
- * @returns 可执行文件路径或命令名。
- */
-function knowledgeBin() {
-  const explicit = String(process.env.NEXUSOPS_KNOWLEDGE_BIN || '').trim()
-  return explicit === '' ? 'nexusops-knowledge' : explicit
-}
 
 function readPayload() {
   try {
@@ -91,28 +81,12 @@ function checkMemory(root) {
   return issues
 }
 
-/** 检查 docs 索引是否漂移（CLI 缺失 / 异常静默跳过）。 */
-function checkDocsIndex(root) {
-  if (!existsSync(join(root, 'docs', 'README.md'))) return []
-  try {
-    const r = spawnSync(knowledgeBin(), ['docs', 'index', '--check'], {
-      cwd: root,
-      encoding: 'utf8',
-      timeout: 5000,
-    })
-    if (r.error || r.status === null || r.status === 0) return []
-    return ['docs 索引与文件不一致']
-  } catch {
-    return []
-  }
-}
-
 function main() {
   const payload = readPayload()
   const root = rootOf(payload)
   const state = stateFile(root)
   if (fresh(state, 24)) return
-  const issues = [...checkMemory(root), ...checkDocsIndex(root)]
+  const issues = checkMemory(root)
   try {
     mkdirSync(join(root, '.claude', 'logs', 'hook', 'state'), { recursive: true })
     writeFileSync(

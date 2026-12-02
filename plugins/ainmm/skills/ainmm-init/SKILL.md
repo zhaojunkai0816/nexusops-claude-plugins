@@ -256,7 +256,6 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 - 本次有可归位的真实知识时，建对应目录并写首篇文档（不建空目录、不建目录 README）。
 - `docs/README.md` 是知识库唯一入口，不凭记忆重打。
 - 建议 `project.yaml` 配 `nexusops.knowledge.enabled: true`。
-- 索引用缺省 `files` 模式（逐文件列举），不依赖目录 README。
 - 目录定位统一在根 README。
 - 多模块形态建在根 `docs/`（multi = workspace 根、monorepo = 仓根），模块不建（用户确认薄建个别模块除外）。
 - 需求流目录：落点约定 = 步骤 6 AGENTS.md「目录结构」段补丁（真相源唯一），未确认不落补丁。

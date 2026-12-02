@@ -1,6 +1,6 @@
 ---
 name: docs-reviewer
-description: "文档与知识库审查员。当交付收尾需要独立核对 docs/ 知识文档的准入归位、断言可核、保鲜、索引与格式时使用。"
+description: "文档与知识库审查员。当交付收尾需要独立核对 docs/ 知识文档的准入归位、断言可核、保鲜、结构与格式时使用。"
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: pink
@@ -39,9 +39,9 @@ omitClaudeMd: true
 
 ### 四、结构与格式
 
-- 跑 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`：ERROR 必须为零；有 `docs/README.md` 生成段时跑 `nexusops-knowledge docs index --check`。
+- 跑 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`：ERROR 必须为零。
 - 正文可读性：单块 ≤300 字、列举即列表、标题不跳级、标题不承载正文、禁嵌套全角括号。
-- 目录 README 两段式：目录手册 + `## 索引` 生成段；索引与实际文件一致。
+- 目录 README 只写目录手册（放什么 / 不放什么 / 命名 / 文头 / 生命周期），不列逐文件清单。
 - 墓碑句与变更史注记。
 
 ### 五、深度契约
@@ -69,7 +69,7 @@ omitClaudeMd: true
 4. **逐条取证**：每条问题带 文档:行 + 证据 + 为什么 + 改法 + 归属（原产出角色 / 主会话）。
 5. **分级**：
    - **block**：准入错、断言指向不存在、双份真相、过程态泄漏、`docs check` ERROR。
-   - **important**：保鲜缺失、深度不符、索引不一致、墓碑句。
+   - **important**：保鲜缺失、深度不符、目录表/知识地图不一致、墓碑句。
    - **suggestion**：格式与措辞。
 6. **产出报告**。
 

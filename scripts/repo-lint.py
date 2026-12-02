@@ -2,7 +2,7 @@
 """本仓库自检——.claude/rules/ 可确定性判定红线的机器投影（供 precommit-check.py 总检调用）。
 
 ERROR 拦截（确定性，机器可判，命中 exit 1）：
-  repo-readme-sync        README 插件列表 ↔ 磁盘插件目录双向同步（三处同步的第三处）
+  repo-hooks-assembly      hooks.json 装配与脚本路径/事件/静默约束
   repo-skill-size         自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
   repo-skill-reference-linked  自研 skill 的 references/ 文件必须从 SKILL.md 链达（反模式十四；
                          孤儿 reference = 必读内容没人点开；收录插件内容禁改，跳过）
@@ -141,7 +141,6 @@ CONFIG_FILE = os.path.join(ROOT, "project.yaml")
 
 # 规则 ID 兼容：旧短码 → 现行全拼 ID（ignore 条目与输出归一；旧配置继续可用）。
 LEGACY_RULE_IDS = {
-    "R1": "repo-readme-sync",
     "R2": "repo-skill-size",
     "R3": "repo-rules-size",
     "R4": "repo-skill-agent-pointer",
@@ -443,7 +442,6 @@ warnings = []  # (rule, message) WARN 提醒
 
 
 RULE_LABELS = {
-    "repo-readme-sync": "README 插件列表同步",
     "repo-skill-size": "SKILL.md 行数",
     "repo-skill-reference-linked": "reference 未从 SKILL.md 链达",
     "repo-rules-size": "rules 行数",
@@ -958,17 +956,6 @@ def check_r25_user_facing_verdict(plugins):
                                 "——写「可以合并 / 先修完再合并 / 现在不能合并」等结果语言（反模式二十四）",
                             )
                         )
-
-
-def check_r1_readme_sync(plugins):
-    """repo-readme-sync：README 插件列表 ↔ 磁盘插件目录双向同步。"""
-    readme = read_text(os.path.join(ROOT, "README.md"))
-    referenced = set(re.findall(r"plugins/([a-z0-9-]+)/", readme))
-    on_disk = set(plugins)
-    for name in sorted(on_disk - referenced):
-        problems.append(("repo-readme-sync", f"插件 plugins/{name}/ 未出现在 README 插件列表"))
-    for name in sorted(referenced - on_disk):
-        problems.append(("repo-readme-sync", f"README 引用 plugins/{name}/ 但磁盘无此插件"))
 
 
 def check_r2_skill_lines(plugins):
@@ -1787,7 +1774,6 @@ def main():
     """跑全部 repo 规则组检查并输出分组结果；ERROR 命中退出码 1，否则 0。"""
     global problems, warnings
     plugins = plugin_dirs()
-    check_r1_readme_sync(plugins)
     check_r2_skill_lines(plugins)
     check_r3_rules_lines()
     check_r4_r9_r10_references(plugins)

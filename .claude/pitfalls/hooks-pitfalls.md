@@ -3,7 +3,7 @@
 > 本文件是 hook 开发的**完整判例层**：每条给反例 → 为什么错 → 正例 → 边界，正反成对。
 > **不自动加载**（放 `.claude/pitfalls/` 而非 `.claude/rules/`）：写/改 hook、判断某条边界时按需 Read。
 > 条目编号 `H01`–`H29` 稳定；仓库内引用「H01」即指这里。
-> 每个 hook 的作用、触发、实现与边界见 [docs/hooks/](../../docs/hooks/README.md)。
+> 每个 hook 的阶段与执行路径见 [docs/hooks/hook-lifecycle.md](../../docs/hooks/hook-lifecycle.md)。
 
 ## 一、触发与过滤
 

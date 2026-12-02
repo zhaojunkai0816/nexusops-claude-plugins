@@ -27,7 +27,7 @@ nexusops-plugins/
 - **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（含知识库建设与整理）。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘；观测交 `ainmm:ainmm-observation`。
 
-插件全表见根 README；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。
+插件全表见 `.claude-plugin/marketplace.json`；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。
 
 ## 插件形态
 
