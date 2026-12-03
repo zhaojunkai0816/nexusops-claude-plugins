@@ -13,6 +13,7 @@
 #   bash scripts/update-plugins.sh --project <path>   # 只更新指定项目下的 project/local 安装
 #   bash scripts/update-plugins.sh --dry-run          # 只打印更新计划，不执行
 #
+# 项目目录已删除的失效安装记录：直接摘除 installed_plugins.json 对应条目（dry-run 只提示）。
 # 退出码：0 全部成功（已是最新也算成功）；1 存在更新失败或环境缺失（claude / jq 不可用）。
 set -uo pipefail
 
@@ -25,7 +26,7 @@ dry=0
 refresh=1
 
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -41,6 +42,34 @@ contains() {
     [ "$item" = "$needle" ] && return 0
   done
   return 1
+}
+
+# 已安装插件的记录文件：项目目录被删后 CLI 无法在该目录定位 project/local 安装，
+# `claude plugin uninstall` 用不了，只能直接精确摘除对应记录。
+INSTALLED_JSON="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/plugins/installed_plugins.json"
+
+# prune_stale_record <id> <scope> <projectPath>
+# 从 installed_plugins.json 摘除一条（同 id + scope + projectPath）安装记录，原子替换写回。
+# 返回 0 = 记录已不存在或清理成功；1 = 清理失败（文件不可写 / jq 解析失败）。
+prune_stale_record() {
+  local id=$1 scope=$2 project=$3 out
+  [ -f "$INSTALLED_JSON" ] || return 0
+  out=$(mktemp "${INSTALLED_JSON}.XXXXXX" 2>/dev/null) || return 1
+  if ! jq --arg id "$id" --arg scope "$scope" --arg pp "$project" '
+        .plugins |=
+          (if has($id) then
+             .[$id] |= [ .[] | select((.scope // "") != $scope or ((.projectPath // "") != $pp)) ]
+             | if (.[$id] | length) == 0 then del(.[$id]) else . end
+           else . end)
+      ' "$INSTALLED_JSON" >"$out" 2>/dev/null; then
+    rm -f "$out"
+    return 1
+  fi
+  if ! mv -f "$out" "$INSTALLED_JSON" 2>/dev/null; then
+    rm -f "$out"
+    return 1
+  fi
+  return 0
 }
 
 while [ $# -gt 0 ]; do
@@ -104,6 +133,7 @@ trap 'rm -rf "$tmp"' EXIT
 : >"$tmp/seen"
 : >"$tmp/plan"
 : >"$tmp/skipped"
+: >"$tmp/pruned"
 
 claude plugin list --json >"$tmp/list.json" 2>/dev/null || die "读取已安装插件失败：claude plugin list"
 jq -r --arg mk "$MARKETPLACE" '
@@ -141,23 +171,31 @@ while IFS=$'\x1f' read -r id scope project version; do
   fi
   if [ -n "$project" ] && [ ! -d "$project" ]; then
     # 变量后紧跟多字节字符必须花括号定界（${project}；）——bash 3.2 会把 UTF-8 首字节吞进变量名报 unbound
-    printf '%s\x1f%s\x1f%s\n' "$id" "$scope" "项目目录不存在：${project}；若 marketplace 已无此插件，手删 ~/.claude/plugins/installed_plugins.json 中 ${id} 条目" >>"$tmp/skipped"
+    if [ "$dry" -eq 1 ]; then
+      printf '%s\x1f%s\x1f%s\n' "$id" "$scope" "项目目录不存在：${project}（dry-run，将清理残留安装记录）" >>"$tmp/skipped"
+    elif prune_stale_record "$id" "$scope" "$project"; then
+      printf '%s\x1f%s\x1f%s\n' "$id" "$scope" "$project" >>"$tmp/pruned"
+    else
+      printf '%s\x1f%s\x1f%s\n' "$id" "$scope" "项目目录不存在：${project}；自动清理失败，手删 ~/.claude/plugins/installed_plugins.json 中 ${id}（projectPath 为 ${project}）条目" >>"$tmp/skipped"
+    fi
     continue
   fi
   printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "${project:-"~user"}" "$id" "$scope" "$project" "$version" >>"$tmp/plan"
 done <"$tmp/entries.tsv"
 
-if [ ! -s "$tmp/plan" ] && [ ! -s "$tmp/skipped" ]; then
+if [ ! -s "$tmp/plan" ] && [ ! -s "$tmp/skipped" ] && [ ! -s "$tmp/pruned" ]; then
   echo "没有匹配的已安装插件（marketplace: $MARKETPLACE）"
   exit 0
 fi
 
 LC_ALL=C sort -t $'\x1f' -k1,1 -k2,2 "$tmp/plan" >"$tmp/plan.sorted"
 total=$(wc -l <"$tmp/plan.sorted" | tr -d ' ')
-if [ "$dry" -eq 1 ]; then
-  echo "计划更新 $total 处安装（dry-run，不执行）："
-else
-  echo "执行更新 $total 处安装："
+if [ "$total" -gt 0 ]; then
+  if [ "$dry" -eq 1 ]; then
+    echo "计划更新 $total 处安装（dry-run，不执行）："
+  else
+    echo "执行更新 $total 处安装："
+  fi
 fi
 
 updated=0
@@ -227,6 +265,16 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
   fi
 done <"$tmp/plan.sorted"
 
+pruned_count=0
+if [ -s "$tmp/pruned" ]; then
+  echo ""
+  echo "清理失效安装记录（项目目录已不存在）："
+  while IFS=$'\x1f' read -r id scope project; do
+    pruned_count=$((pruned_count + 1))
+    printf '  ✔  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
+  done <"$tmp/pruned"
+fi
+
 if [ "$dry" -eq 1 ]; then
   if [ -s "$tmp/skipped" ]; then
     echo ""
@@ -249,7 +297,7 @@ if [ -s "$tmp/skipped" ]; then
 fi
 
 echo ""
-echo "合计：更新 $updated · 已最新 $uptodate · 失效 $stale · 失败 $failed · 跳过 $skipped"
+echo "合计：更新 $updated · 已最新 $uptodate · 失效 $((stale + pruned_count)) · 失败 $failed · 跳过 $skipped"
 if [ "$updated" -gt 0 ]; then
   echo "⚠ 改动需重启 Claude Code 才生效"
 fi
