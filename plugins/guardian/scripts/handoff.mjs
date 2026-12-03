@@ -106,7 +106,7 @@ function audit(root, delivery, entry) {
     mkdirSync(dir, { recursive: true })
     appendFileSync(
       join(dir, 'events.jsonl'),
-      `${JSON.stringify({ ts: new Date().toISOString(), ...entry })}\n`,
+      `${JSON.stringify({ timestamp: new Date().toISOString(), ...entry })}\n`,
     )
   } catch {
     /* 审计失败不影响交接（工具脚本仍从 stdout/stderr 报结论） */
@@ -294,9 +294,9 @@ function cmdValidate(file) {
   }
   audit(v.root, v.meta.delivery, {
     event: 'validate',
-    id: v.meta.id,
-    generation: Number.parseInt(v.meta.generation, 10),
-    status: v.meta.status,
+    handoff_id: v.meta.id,
+    handoff_generation: Number.parseInt(v.meta.generation, 10),
+    handoff_status: v.meta.status,
   })
   process.stdout.write(`handoff 校验通过：${v.abs}（第 ${v.meta.generation} 代）\n`)
   return 0
@@ -306,14 +306,23 @@ function cmdSpawn(file, force) {
   const v = validate(file)
   if (!v.ok) {
     printErrors(v.errors)
-    audit(projectRoot(), '', { event: 'blocked', file: basename(resolve(file)), errors: v.errors })
+    audit(projectRoot(), '', {
+      event: 'blocked',
+      handoff_file: basename(resolve(file)),
+      validation_errors: v.errors,
+    })
     return 2
   }
   const { abs, meta, root } = v
   const generation = Number.parseInt(meta.generation, 10)
   if (meta.status !== 'active') {
     printErrors([`status=${meta.status}，只有 active 交接可拉起`])
-    audit(root, meta.delivery, { event: 'blocked', id: meta.id, generation, reason: 'not-active' })
+    audit(root, meta.delivery, {
+      event: 'blocked',
+      handoff_id: meta.id,
+      handoff_generation: generation,
+      reason: 'not-active',
+    })
     return 2
   }
   const maxGenerations = Number.parseInt(envStr('HANDOFF_MAX_GENERATIONS', '5'), 10) || 5
@@ -321,8 +330,8 @@ function cmdSpawn(file, force) {
     printErrors([`已达代数上限 ${maxGenerations}（第 ${generation} 代），停止自动拉起`])
     audit(root, meta.delivery, {
       event: 'blocked',
-      id: meta.id,
-      generation,
+      handoff_id: meta.id,
+      handoff_generation: generation,
       reason: 'max-generations',
     })
     return 2
@@ -332,8 +341,8 @@ function cmdSpawn(file, force) {
     printErrors(['HANDOFF_AUTOSPAWN=0 已关闭自动拉起（需要拉起时加 --force）'])
     audit(root, meta.delivery, {
       event: 'blocked',
-      id: meta.id,
-      generation,
+      handoff_id: meta.id,
+      handoff_generation: generation,
       reason: 'autospawn-off',
     })
     return 2
@@ -343,7 +352,12 @@ function cmdSpawn(file, force) {
     printErrors([
       `第 ${previous.generation} → ${generation} 代 commit 无变化（${meta.commit}），判空转停止`,
     ])
-    audit(root, meta.delivery, { event: 'blocked', id: meta.id, generation, reason: 'no-progress' })
+    audit(root, meta.delivery, {
+      event: 'blocked',
+      handoff_id: meta.id,
+      handoff_generation: generation,
+      reason: 'no-progress',
+    })
     return 2
   }
 
@@ -353,17 +367,18 @@ function cmdSpawn(file, force) {
   const claimTtlMs = (Number.parseInt(envStr('HANDOFF_CLAIM_TTL', '1440'), 10) || 1440) * 60 * 1000
   if (!force) {
     const existing = readClaim(handoffDir, handoffName)
-    const live = existing && Date.now() - Date.parse(String(existing.at || '')) <= claimTtlMs
+    const live =
+      existing && Date.now() - Date.parse(String(existing.claimed_at || '')) <= claimTtlMs
     if (live) {
       printErrors([
-        `交接已被会话 ${existing.by} 认领（${existing.at}）；先确认它是否还在推进，确定要接管用 --force`,
+        `交接已被会话 ${existing.claimed_by_session_id} 认领（${existing.claimed_at}）；先确认它是否还在推进，确定要接管用 --force`,
       ])
       audit(root, meta.delivery, {
         event: 'blocked',
-        id: meta.id,
-        generation,
+        handoff_id: meta.id,
+        handoff_generation: generation,
         reason: 'claimed',
-        by: existing.by,
+        claimed_by_session_id: existing.claimed_by_session_id,
       })
       return 2
     }
@@ -388,13 +403,15 @@ function cmdSpawn(file, force) {
     ttlMs: claimTtlMs,
   })
   if (claim.result === 'other') {
-    printErrors([`交接刚被会话 ${claim.claim.by} 认领（${claim.claim.at}）；确定要接管用 --force`])
+    printErrors([
+      `交接刚被会话 ${claim.claim.claimed_by_session_id} 认领（${claim.claim.claimed_at}）；确定要接管用 --force`,
+    ])
     audit(root, meta.delivery, {
       event: 'blocked',
-      id: meta.id,
-      generation,
+      handoff_id: meta.id,
+      handoff_generation: generation,
       reason: 'claimed',
-      by: claim.claim.by,
+      claimed_by_session_id: claim.claim.claimed_by_session_id,
     })
     return 2
   }
@@ -442,21 +459,25 @@ function cmdSpawn(file, force) {
   } catch (err) {
     releaseClaim(handoffDir, handoffName) // 拉起失败回滚预认领，避免留下死认领
     printErrors([`拉起会话失败：${err.message}`])
-    audit(root, meta.delivery, { event: 'blocked', id: meta.id, generation, reason: 'spawn-error' })
+    audit(root, meta.delivery, {
+      event: 'blocked',
+      handoff_id: meta.id,
+      handoff_generation: generation,
+      reason: 'spawn-error',
+    })
     return 1
   }
   audit(root, meta.delivery, {
     event: 'spawn',
-    id: meta.id,
-    generation,
-    handoff: handoffName,
-    parent: parentSession,
-    child: sessionId,
-    session: sessionId,
-    claim: claim.result,
-    cwd: root,
-    mode: envStr('HANDOFF_PERMISSION_MODE', 'acceptEdits'),
-    budget: budget || null,
+    handoff_id: meta.id,
+    handoff_generation: generation,
+    handoff_file: handoffName,
+    parent_session_id: parentSession,
+    child_session_id: sessionId,
+    claim_status: claim.result,
+    working_directory: root,
+    permission_mode: envStr('HANDOFF_PERMISSION_MODE', 'acceptEdits'),
+    max_budget_usd: budget || null,
   })
   process.stdout.write(
     `handoff 已拉起：第 ${generation} 代 · 父会话 ${parentSession || '?'} → 子会话 ${sessionId}\n` +
@@ -475,7 +496,7 @@ function cmdStatus(workspace) {
   for (const it of items.slice().reverse()) {
     const claim = readClaim(dir, basename(it.file))
     const claimText = claim
-      ? `${claim.by}@${claim.at}${claim.parent ? ` parent=${claim.parent}` : ''}${claim.source ? ` src=${claim.source}` : ''}`
+      ? `${claim.claimed_by_session_id}@${claim.claimed_at}${claim.parent_session_id ? ` parent_session_id=${claim.parent_session_id}` : ''}${claim.claim_source ? ` claim_source=${claim.claim_source}` : ''}`
       : 'none'
     process.stdout.write(
       `gen ${it.generation}\t${it.meta.status || '?'}\t${it.meta.id || '?'}\t${it.file}\tclaim=${claimText}\n`,
@@ -495,11 +516,11 @@ function cmdLineage(workspace) {
   for (const it of items) {
     const claim = readClaim(dir, basename(it.file))
     const from = it.meta.from || '?'
-    const to = claim ? claim.by : '未认领'
+    const to = claim ? claim.claimed_by_session_id : '未认领'
     const via = claim
-      ? claim.source === 'spawn' && claim.parent
-        ? `（由 ${claim.parent} 拉起）`
-        : `（${claim.source}）`
+      ? claim.claim_source === 'spawn' && claim.parent_session_id
+        ? `（由 ${claim.parent_session_id} 拉起）`
+        : `（${claim.claim_source}）`
       : ''
     process.stdout.write(
       `gen ${it.generation}\t${it.meta.status || '?'}\t${from} → ${basename(it.file)} → ${to}${via}\n`,
@@ -519,9 +540,9 @@ function cmdRelease(file) {
   const removed = releaseClaim(dirname(abs), basename(abs))
   audit(root, parsed?.meta?.delivery, {
     event: 'release',
-    file: basename(abs),
-    id: parsed?.meta?.id,
-    removed,
+    handoff_file: basename(abs),
+    handoff_id: parsed?.meta?.id,
+    claim_removed: removed,
   })
   process.stdout.write(removed ? `认领已释放：${abs}\n` : `该交接没有认领：${abs}\n`)
   return 0

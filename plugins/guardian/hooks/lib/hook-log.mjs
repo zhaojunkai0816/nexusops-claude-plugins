@@ -1,11 +1,11 @@
 // hook-log.mjs —— hook 观测日志库 + 跨进程状态锁（guardian 专用，零依赖）。
 //
 // 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——会话流水 + errors.jsonl 异常留痕；
-// 流水按「会话 × hook」分文件（sessions/<session_id>/<plugin>-<hook>.jsonl），每行带 sid 便于跨文件关联；
-// mask 归一化（落盘前脱敏）、size 轮转（>5MB 原子改名 .1 保留 1 代）、开关与目录重定向；
-// 跨进程短锁（acquireLock / releaseLock / withLock）串行化同一状态文件的读-改-写。
+// 流水按「会话 × hook」分文件（sessions/<session_id>/<plugin>-<hook>.jsonl），每行带 session_id 便于跨文件关联；
+// 日志文本保留原文（只压缩空白与截断），失败签名分组另做归一化；size 轮转（>5MB 原子改名 .1 保留 1 代）、
+// 开关与目录重定向；跨进程短锁（acquireLock / releaseLock / withLock）串行化同一状态文件的读-改-写。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
-// GUARDIAN_LOG=off 全关。日志目录 gitignore，落盘文本一律先 mask（防凭据/路径泄漏）。
+// GUARDIAN_LOG=off 全关。日志目录 gitignore，目录 700、文件 600（本地可读，不外泄）。
 // 边界：其他插件不复制本库——写日志走 `nexusops-host`（lint / commit / signal 内置日志写入），
 // 机检 repo-hook-log-guardian-only 拦截插件侧副本。
 import {
@@ -21,30 +21,45 @@ import {
 } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { describeEvent } from './log-labels.mjs'
 
 const ROTATE_BYTES = 5 * 1024 * 1024
 // 跨进程短锁：临界区只做一次读-改-写（毫秒级），持有超过 1s 视为进程异常退出遗留。
 const LOCK_STALE_MS = 1000
 const LOCK_POLL_MS = 5
 
-// ── mask 归一化（顺序敏感：先剥引号串再匹配路径，否则 sed 's/a/b/g' 会拆出三段假路径致签名虚高）──
-const MASK_HEX = /\b[0-9a-fA-F]{8,}\b/g
-const MASK_HOST = /\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g
-const MASK_STR = /'[^']*'|"[^"]*"/g
-const MASK_PATH = /(?<![\w])[.~]?[\w.-]*(?:\/[\w.-]+)+\/?|(?:[\w-]+\.[A-Za-z0-9]{1,5})\b/g
-const MASK_NUM = /\b\d+(?:\.\d+)?\b/g
+// ── 失败签名归一化（仅用于分组去重，不用于日志展示；顺序敏感：先剥引号串再匹配路径）──
+const SIG_HEX = /\b[0-9a-fA-F]{8,}\b/g
+const SIG_HOST = /\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b/g
+const SIG_QUOTED = /'[^']*'|"[^"]*"/g
+const SIG_PATH = /(?<![\w])[.~]?[\w.-]*(?:\/[\w.-]+)+\/?|(?:[\w-]+\.[A-Za-z0-9]{1,5})\b/g
+const SIG_NUM = /\b\d+(?:\.\d+)?\b/g
 
 /**
- * 归一化文本（hex/host/引号串/路径/数字折叠为占位符 + 空白压缩），cap 截断防日志膨胀。
+ * 失败签名归一化：把易变片段（hex / 主机端口 / 引号串 / 路径 / 数字）折叠为占位符，
+ * 让「同一操作换皮重试」落到同一计数键。只用于 state 的分组键，日志里写原文。
  * @param {string|undefined} text - 待归一化原文（nullish 按空串处理）。
  * @param {number} [cap=500] - 截断上限（字符数）。
- * @returns {string} 归一化后文本，超 cap 截断尾加省略号。
+ * @returns {string} 归一化后的签名键，超 cap 截断尾加省略号。
  */
-export function mask(text, cap = 500) {
+export function normalizeFailureSignature(text, cap = 500) {
   let t = String(text ?? '')
-  t = t.replace(MASK_HEX, '<id>').replace(MASK_HOST, '<host>').replace(MASK_STR, '<s>')
-  t = t.replace(MASK_PATH, '<path>').replace(MASK_NUM, '<n>')
+  t = t.replace(SIG_HEX, '<id>').replace(SIG_HOST, '<host>').replace(SIG_QUOTED, '<s>')
+  t = t.replace(SIG_PATH, '<path>').replace(SIG_NUM, '<n>')
   t = t.replace(/\s+/g, ' ').trim()
+  return t.length > cap ? `${t.slice(0, cap)}…` : t
+}
+
+/**
+ * 日志文本裁剪：只压缩空白与截断，保留原文（路径、数字、命令原样落盘）。
+ * @param {string|undefined} text - 原文（nullish 按空串处理）。
+ * @param {number} [cap=500] - 截断上限（字符数）。
+ * @returns {string} 单行文本，超 cap 截断尾加省略号。
+ */
+export function clip(text, cap = 500) {
+  const t = String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
   return t.length > cap ? `${t.slice(0, cap)}…` : t
 }
 
@@ -103,26 +118,32 @@ function logEnabled() {
   )
 }
 
-/** 本地可读时间 YYYY-MM-DD HH:mm:ss（本地时区；同格式字典序仍可排序）。 */
+/** 本地可读时间 YYYY-MM-DDTHH:mm:ss+HH:MM（带时区偏移，跨机器可对齐、字典序可排序）。 */
 function formatTs() {
   const d = new Date()
   const pad = (n) => String(n).padStart(2, '0')
+  const offset = -d.getTimezoneOffset()
+  const sign = offset >= 0 ? '+' : '-'
+  const abs = Math.abs(offset)
   return (
     `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
-    ` ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+    `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` +
+    `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`
   )
 }
 
 function appendJsonl(dir, name, obj) {
   try {
     const file = join(dir, name)
-    mkdirSync(dirname(file), { recursive: true })
+    mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
     try {
       if (statSync(file).size > ROTATE_BYTES) renameSync(file, `${file}.1`)
     } catch {
       /* 首写不存在 → 直接追加 */
     }
-    appendFileSync(file, `${JSON.stringify({ ts: formatTs(), ...obj })}\n`)
+    appendFileSync(file, `${JSON.stringify({ timestamp: formatTs(), ...obj })}\n`, {
+      mode: 0o600,
+    })
   } catch {
     /* 日志失败不影响 hook（fail-open 红线） */
   }
@@ -135,7 +156,9 @@ function appendJsonl(dir, name, obj) {
  * @returns {string} 只含 [A-Za-z0-9-] 的会话标识，最长 64。
  */
 function sidOf(payload, entry) {
-  const raw = String(payload?.session_id || payload?.sessionId || entry?.sid || '')
+  const raw = String(
+    payload?.session_id || payload?.sessionId || entry?.session_id || entry?.sid || '',
+  )
     .replace(/[^A-Za-z0-9-]/g, '')
     .slice(0, 64)
   return raw || 'unknown'
@@ -159,25 +182,30 @@ function filePart(value) {
  */
 export function logEvent(rootDir, entry, payload) {
   if (!logEnabled()) return
-  const sid = sidOf(payload, entry)
+  const session_id = sidOf(payload, entry)
   const name = `${filePart(entry.plugin)}-${filePart(entry.hook)}.jsonl`
-  appendJsonl(resolveLogDir(rootDir), join('sessions', sid, name), { sid, ...entry })
+  const summary = entry.summary || describeEvent(entry)
+  appendJsonl(resolveLogDir(rootDir), join('sessions', session_id, name), {
+    session_id,
+    ...entry,
+    ...(summary ? { summary } : {}),
+  })
 }
 
 /**
  * 异常留痕一行（fail-open 吞掉的异常在此留痕；测试以 errors.jsonl 增量为元检查目标）。
  * @param {string} rootDir - hook 执行根目录。
- * @param {string} where - 异常发生位置标识（适配器/函数名）。
- * @param {Error|string} err - 异常对象或文本（落盘前过 mask）。
+ * @param {string} source - 异常发生位置标识（适配器/函数名）。
+ * @param {Error|string} err - 异常对象或文本（原文落盘，只截断）。
  * @param {object} [payload] - hook stdin JSON（用于取 session_id）。
  * @returns {void}
  */
-export function logError(rootDir, where, err, payload) {
+export function logError(rootDir, source, err, payload) {
   if (!logEnabled()) return
   appendJsonl(resolveLogDir(rootDir), 'errors.jsonl', {
-    sid: sidOf(payload),
-    where,
-    error: mask(String(err?.stack || err?.message || err), 500),
+    session_id: sidOf(payload),
+    error_source: source,
+    error_message: clip(String(err?.stack || err?.message || err), 500),
   })
 }
 
@@ -205,8 +233,8 @@ export function readJsonAtomic(file) {
 export function writeJsonAtomic(file, obj) {
   const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`
   try {
-    mkdirSync(join(file, '..'), { recursive: true })
-    writeFileSync(tmp, JSON.stringify(obj))
+    mkdirSync(join(file, '..'), { recursive: true, mode: 0o700 })
+    writeFileSync(tmp, JSON.stringify(obj), { mode: 0o600 })
     renameSync(tmp, file)
     return true
   } catch {

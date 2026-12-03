@@ -37,13 +37,13 @@ function rootOf(payload) {
 }
 
 function stateFile(root) {
-  return join(root, '.claude', 'logs', 'hook', 'state', 'memory-fresh.json')
+  return join(root, '.claude', 'logs', 'hook', 'state', 'ainmm-memory-fresh.json')
 }
 
 function fresh(file, hours) {
   try {
     const st = JSON.parse(readFileSync(file, 'utf8'))
-    return Date.now() - Date.parse(st.updatedAt) < hours * 3600 * 1000
+    return Date.now() - Date.parse(st.updated_at || st.updatedAt) < hours * 3600 * 1000
   } catch {
     return false
   }
@@ -88,10 +88,14 @@ function main() {
   if (fresh(state, 24)) return
   const issues = checkMemory(root)
   try {
-    mkdirSync(join(root, '.claude', 'logs', 'hook', 'state'), { recursive: true })
+    mkdirSync(join(root, '.claude', 'logs', 'hook', 'state'), {
+      recursive: true,
+      mode: 0o700,
+    })
     writeFileSync(
       state,
-      JSON.stringify({ updatedAt: new Date().toISOString(), issues: issues.length }),
+      JSON.stringify({ updated_at: new Date().toISOString(), issue_count: issues.length }),
+      { mode: 0o600 },
     )
   } catch {
     /* 状态写失败不影响本次提示 */

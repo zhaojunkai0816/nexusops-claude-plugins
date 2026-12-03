@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
 import { freshLogDir, runHook, watch, assertNoEngineErrors } from './harness.mjs'
-import { acquireLock, mask, releaseLock, withLock } from '../lib/hook-log.mjs'
+import { acquireLock, normalizeFailureSignature, releaseLock, withLock } from '../lib/hook-log.mjs'
 
 const GUARD = new URL('../scripts/guardian.mjs', import.meta.url).pathname
 const dirs = []
@@ -68,19 +68,21 @@ const budgetPayload = (root, file, extra = {}) => ({
   ...extra,
 })
 
-// ── mask 归一化：顺序敏感（stop-line 踩坑收编：先剥引号串再匹配路径）─────────────────────────
-test('mask：sed 换皮重试折叠为同签名', () => {
-  const a = mask(`sed -i 's/return 401/return 200/g' src/api/v2/orders.py`)
-  const b = mask(`sed -i 's/status_code=401/status_code=200/g' src/api/v2/orders.py`)
+// ── 失败签名归一化：顺序敏感（stop-line 踩坑收编：先剥引号串再匹配路径）─────────────────────────
+test('失败签名：sed 换皮重试折叠为同签名', () => {
+  const a = normalizeFailureSignature(`sed -i 's/return 401/return 200/g' src/api/v2/orders.py`)
+  const b = normalizeFailureSignature(
+    `sed -i 's/status_code=401/status_code=200/g' src/api/v2/orders.py`,
+  )
   ok(a.includes('<s>'), `引号串应折叠：${a}`)
   ok(a.includes('<path>'), `路径应折叠：${a}`)
   ok(!a.includes('401'), `数字应折叠：${a}`)
   strictEqual(a, b, '不同替换文本的 sed 应折叠为同签名')
 })
-test('mask：主机端口漂移折叠为同签名', () => {
+test('失败签名：主机端口漂移折叠为同签名', () => {
   strictEqual(
-    mask('E: connection refused 127.0.0.1:5432'),
-    mask('E: connection refused 10.0.0.12:5433'),
+    normalizeFailureSignature('E: connection refused 127.0.0.1:5432'),
+    normalizeFailureSignature('E: connection refused 10.0.0.12:5433'),
   )
 })
 
@@ -338,7 +340,7 @@ test('budget 记录的编辑文件进入会话文件改动记录', () => {
     GUARDIAN_LOG_DIR: dir,
   })
   const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
-  ok(st.changedFiles.includes('src/a.ts'), JSON.stringify(st.changedFiles))
+  ok(st.changed_files.includes('src/a.ts'), JSON.stringify(st.changed_files))
   cleanupRoot(root)
 })
 test('NotebookEdit 的 notebook_path 进入会话文件改动记录', () => {
@@ -357,7 +359,7 @@ test('NotebookEdit 的 notebook_path 进入会话文件改动记录', () => {
     { GUARDIAN_LOG_DIR: dir },
   )
   const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
-  ok(st.changedFiles.includes('nb.ipynb'), JSON.stringify(st.changedFiles))
+  ok(st.changed_files.includes('nb.ipynb'), JSON.stringify(st.changed_files))
   cleanupRoot(root)
 })
 test('postok 把 Bash 改动并入会话文件改动记录（去重、跳过 scratch）', () => {
@@ -382,11 +384,11 @@ test('postok 把 Bash 改动并入会话文件改动记录（去重、跳过 scr
   )
   const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
   strictEqual(
-    st.changedFiles.filter((f) => f === 'src/a.ts').length,
+    st.changed_files.filter((f) => f === 'src/a.ts').length,
     1,
-    JSON.stringify(st.changedFiles),
+    JSON.stringify(st.changed_files),
   )
-  ok(!st.changedFiles.some((f) => f.includes('/tmp/')), 'scratch 不应进改动记录')
+  ok(!st.changed_files.some((f) => f.includes('/tmp/')), 'scratch 不应进改动记录')
   cleanupRoot(root)
 })
 test('UserPromptSubmit 清预算但不丢会话文件改动记录', () => {
@@ -401,8 +403,8 @@ test('UserPromptSubmit 清预算但不丢会话文件改动记录', () => {
     env,
   )
   const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
-  strictEqual(st.files.length, 0, '预算表应清零')
-  ok(st.changedFiles.includes('keep.ts'), '文件改动记录应保留')
+  strictEqual(st.budget_files.length, 0, '预算表应清零')
+  ok(st.changed_files.includes('keep.ts'), '文件改动记录应保留')
   cleanupRoot(root)
 })
 
@@ -416,9 +418,9 @@ test('budget 追加跨会话文件改动流', () => {
     .trim()
     .split('\n')
   const entry = JSON.parse(lines.at(-1))
-  strictEqual(entry.sessionId, sid('x'))
-  strictEqual(entry.path, 'src/a.ts')
-  ok(entry.ts)
+  strictEqual(entry.session_id, sid('x'))
+  strictEqual(entry.file_path, 'src/a.ts')
+  ok(entry.timestamp)
   cleanupRoot(root)
 })
 test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
@@ -427,7 +429,7 @@ test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
   mkdirSync(join(dir, 'state'), { recursive: true })
   writeFileSync(
     join(dir, 'state', 'file-changes.jsonl'),
-    `${JSON.stringify({ ts: new Date().toISOString(), sessionId: 'other-session', path: 'src/a.ts', tool: 'Edit' })}\n`,
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
   )
   const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
@@ -443,8 +445,8 @@ test('写冲突：同会话或超过 10 分钟不提示', () => {
   const old = new Date(Date.now() - 20 * 60 * 1000).toISOString()
   writeFileSync(
     join(dir, 'state', 'file-changes.jsonl'),
-    `${JSON.stringify({ ts: new Date().toISOString(), sessionId: sid('x'), path: 'src/a.ts', tool: 'Edit' })}\n` +
-      `${JSON.stringify({ ts: old, sessionId: 'other-session', path: 'src/a.ts', tool: 'Edit' })}\n`,
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: sid('x'), file_path: 'src/a.ts', tool: 'Edit' })}\n` +
+      `${JSON.stringify({ timestamp: old, session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
   )
   const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
@@ -508,8 +510,8 @@ test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
     env,
   )
   const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
-  strictEqual(Object.keys(st.sigs).length, 0)
-  strictEqual(st.files.length, 0)
+  strictEqual(Object.keys(st.failure_signatures).length, 0)
+  strictEqual(st.budget_files.length, 0)
   cleanupRoot(root)
 })
 test('垃圾 stdin 静默放行（失败静默红线）', () => {
@@ -649,7 +651,7 @@ test('流水按会话×hook 分文件且带 sid', () => {
   const p = join(dir, 'sessions', 'sid-x', 'guardian-loop-sentinel.jsonl')
   ok(existsSync(p), `应写 ${p}`)
   const line = JSON.parse(readFileSync(p, 'utf8').trim().split('\n').pop())
-  strictEqual(line.sid, 'sid-x')
+  strictEqual(line.session_id, 'sid-x')
   strictEqual(line.plugin, 'guardian')
 })
 
@@ -781,7 +783,7 @@ test('上下文水位：无配置时默认按 1M 窗口', () => {
   )
   strictEqual(r.stdout, '', '默认 1M 下 19 万 token 不应触发')
   const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
-  ok(log.includes('"windowSource":"default"'), '应记为默认窗口')
+  ok(log.includes('"context_window_source":"default"'), '应记为默认窗口')
 })
 test('上下文水位：网关改写模型名时按 GUARDIAN_MODEL_WINDOWS 映射窗口', () => {
   const dir = setup()
@@ -807,7 +809,7 @@ test('上下文水位：网关改写模型名时按 GUARDIAN_MODEL_WINDOWS 映�
   strictEqual(r.stdout, '', '映射为 1M 时 19 万 token 不应触发')
   const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
   ok(log.includes('"model":"deepseek-v4.1-flash"'), '日志应记录实际模型名')
-  ok(log.includes('"windowSource":"model-map"'), '日志应记录窗口来源')
+  ok(log.includes('"context_window_source":"model-map"'), '日志应记录窗口来源')
 })
 test('上下文水位：内置窗口表直接识别网关别名（deepseek-v4.1-flash → 1M）', () => {
   const dir = setup()
@@ -832,7 +834,7 @@ test('上下文水位：内置窗口表直接识别网关别名（deepseek-v4.1-
   )
   strictEqual(r.stdout, '', '内置表按 1M 计，19 万 token 不应触发')
   const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
-  ok(log.includes('"windowSource":"model-table"'), '应记为内置表命中')
+  ok(log.includes('"context_window_source":"model-table"'), '应记为内置表命中')
 })
 test('上下文水位：模型名被改写时按别名环境变量的 [1M] 兜底', () => {
   const dir = setup()
@@ -857,7 +859,7 @@ test('上下文水位：模型名被改写时按别名环境变量的 [1M] 兜�
   )
   strictEqual(r.stdout, '', '别名带 [1M] 时同 token 量不应触发')
   const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
-  ok(log.includes('"windowSource":"env-alias"'), '应记为别名推断')
+  ok(log.includes('"context_window_source":"env-alias"'), '应记为别名推断')
 })
 test('上下文水位：分母对齐官方 auto-compact 窗口', () => {
   const dir = setup()
@@ -1027,7 +1029,7 @@ test('SessionStart：交接已被他会话认领时降级提示，同一会话�
   )
 })
 
-test('SessionStart：spawn 后继日志记录 parentSession、原交接作者与血缘文案', () => {
+test('SessionStart：spawn 后继日志记录 parent_session_id、原交接作者与血缘文案', () => {
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-lineage-'))
   dirs.push(proj)
@@ -1050,8 +1052,8 @@ test('SessionStart：spawn 后继日志记录 parentSession、原交接作者与
     join(dir, 'sessions', 'sid-child', 'guardian-handoff-guard.jsonl'),
     'utf8',
   )
-  ok(log.includes('"parentSession":"sid-parent"'), log)
-  ok(log.includes('"handoffFrom":"s1"'), log)
+  ok(log.includes('"parent_session_id":"sid-parent"'), log)
+  ok(log.includes('"handoff_from_session_id":"s1"'), log)
 })
 
 test('SessionStart：认领过期由新会话接管并留痕', () => {

@@ -294,11 +294,11 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
 
   const events = readFileSync(join(root, '.claude/logs/handoff/d1/events.jsonl'), 'utf8')
   ok(events.includes('"event":"spawn"'), events)
-  ok(events.includes('"parent":"sid-parent"'), events)
-  ok(events.includes('"child":"'), events)
+  ok(events.includes('"parent_session_id":"sid-parent"'), events)
+  ok(events.includes('"child_session_id":"'), events)
   const claim = readClaimFile(file)
-  strictEqual(claim.parent, 'sid-parent')
-  strictEqual(claim.source, 'spawn')
+  strictEqual(claim.parent_session_id, 'sid-parent')
+  strictEqual(claim.claim_source, 'spawn')
   const sessions = readdirSync(join(root, '.claude/logs/handoff/d1/sessions'))
   strictEqual(sessions.length, 1)
 })
@@ -426,7 +426,7 @@ test('spawn：过期认领可接管', () => {
     HANDOFF_STUB_OUT: out,
   })
   strictEqual(r.code, 0, r.stderr)
-  strictEqual(readClaimFile(file).source, 'spawn')
+  strictEqual(readClaimFile(file).claim_source, 'spawn')
 })
 
 test('spawn --force：接管已认领交接', () => {
@@ -441,8 +441,8 @@ test('spawn --force：接管已认领交接', () => {
   })
   strictEqual(r.code, 0, r.stderr)
   const claim = readClaimFile(file)
-  ok(claim.by !== 'sid-a', JSON.stringify(claim))
-  strictEqual(claim.source, 'spawn')
+  ok(claim.claimed_by_session_id !== 'sid-a', JSON.stringify(claim))
+  strictEqual(claim.claim_source, 'spawn')
 })
 
 test('release：释放认领后可拉起', () => {

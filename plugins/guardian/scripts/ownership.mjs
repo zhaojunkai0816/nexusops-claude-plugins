@@ -42,17 +42,26 @@ export function claimPath(handoffDir, name) {
 }
 
 /**
- * 读认领记录；缺失或损坏返回 null。
+ * 读认领记录；缺失或损坏返回 null。旧短字段自动映射为全称。
  * @param {string} handoffDir - `.claude/handoff` 目录。
  * @param {string} name - 交接文件名。
- * @returns {{handoff: string, by: string, at: string, generation?: string|number, source?: string, file: string}|null} 认领记录。
+ * @returns {{handoff_file: string, claimed_by_session_id: string, claimed_at: string, handoff_generation?: string|number, claim_source?: string, parent_session_id?: string, claim_file: string}|null} 认领记录。
  */
 export function readClaim(handoffDir, name) {
   try {
     const file = claimPath(handoffDir, name)
     const c = JSON.parse(readFileSync(file, 'utf8'))
-    if (!c || typeof c !== 'object' || !c.by) return null
-    return { ...c, file }
+    const claimedBy = c?.claimed_by_session_id || c?.by
+    if (!c || typeof c !== 'object' || !claimedBy) return null
+    return {
+      handoff_file: c.handoff_file || c.handoff || name,
+      claimed_by_session_id: claimedBy,
+      claimed_at: c.claimed_at || c.at || '',
+      handoff_generation: c.handoff_generation ?? c.generation ?? '',
+      claim_source: c.claim_source || c.source || 'session',
+      parent_session_id: c.parent_session_id || c.parent || '',
+      claim_file: file,
+    }
   } catch {
     return null
   }
@@ -63,7 +72,7 @@ export function readClaim(handoffDir, name) {
  * @param {string} handoffDir - `.claude/handoff` 目录。
  * @param {string} name - 交接文件名。
  * @param {{by: string, generation?: string|number, source?: string, parent?: string, ttlMs?: number, now?: number}} opts - 认领会话、拉起方与 TTL。
- * @returns {{result: 'mine'|'other'|'takeover', claim: {handoff: string, by: string, at: string, generation?: string|number, source?: string, parent?: string, file: string}}} 认领结果。
+ * @returns {{result: 'mine'|'other'|'takeover', claim: {handoff_file: string, claimed_by_session_id: string, claimed_at: string, handoff_generation?: string|number, claim_source?: string, parent_session_id?: string, claim_file: string}}} 认领结果。
  */
 export function claimHandoff(handoffDir, name, opts) {
   const {
@@ -78,12 +87,12 @@ export function claimHandoff(handoffDir, name, opts) {
   const dir = claimsDir(handoffDir)
   const file = claimPath(handoffDir, name)
   const record = {
-    handoff: name,
-    by,
-    at: new Date(now).toISOString(),
-    generation,
-    source,
-    parent,
+    handoff_file: name,
+    claimed_by_session_id: by,
+    claimed_at: new Date(now).toISOString(),
+    handoff_generation: generation,
+    claim_source: source,
+    parent_session_id: parent,
   }
   try {
     mkdirSync(dir, { recursive: true })
@@ -93,7 +102,7 @@ export function claimHandoff(handoffDir, name, opts) {
     } finally {
       closeSync(fd)
     }
-    return { result: 'mine', claim: { ...record, file } }
+    return { result: 'mine', claim: { ...record, claim_file: file } }
   } catch (err) {
     if (err?.code !== 'EEXIST') throw err
   }
@@ -101,22 +110,22 @@ export function claimHandoff(handoffDir, name, opts) {
   if (!existing) {
     // 认领文件损坏：按无主处理并覆盖（比卡住交接更安全）
     writeJsonAtomic(file, record)
-    return { result: 'takeover', claim: { ...record, file } }
+    return { result: 'takeover', claim: { ...record, claim_file: file } }
   }
-  if (existing.by === by) {
+  if (existing.claimed_by_session_id === by) {
     const renewed = {
       ...record,
-      generation: generation || existing.generation || '',
-      source: existing.source || source,
-      parent: parent || existing.parent || '',
+      handoff_generation: generation || existing.handoff_generation || '',
+      claim_source: existing.claim_source || source,
+      parent_session_id: parent || existing.parent_session_id || '',
     }
     writeJsonAtomic(file, renewed)
-    return { result: 'mine', claim: { ...renewed, file } }
+    return { result: 'mine', claim: { ...renewed, claim_file: file } }
   }
-  const age = now - Date.parse(String(existing.at || ''))
+  const age = now - Date.parse(String(existing.claimed_at || ''))
   if (!Number.isFinite(age) || age > ttlMs) {
     writeJsonAtomic(file, record)
-    return { result: 'takeover', claim: { ...record, file } }
+    return { result: 'takeover', claim: { ...record, claim_file: file } }
   }
   return { result: 'other', claim: existing }
 }

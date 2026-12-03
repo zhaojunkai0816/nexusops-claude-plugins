@@ -72,7 +72,7 @@ try {
     process.exit(0)
   }
   const sessionLog = readSessionEvents()
-  const events = [...readJsonl('hooks.jsonl'), ...sessionLog.lines] // hooks.jsonl 为旧版单文件兼容读取
+  const events = sessionLog.lines
   const errors = readJsonl('errors.jsonl')
   const out = []
   out.push(`guardian 状态 —— ${dir}`)
@@ -80,13 +80,23 @@ try {
     `日志采集：${String(process.env.GUARDIAN_LOG || 'on') === 'off' ? '已关闭' : '开启'}  运行记录 ${events.length} 行（${sessionLog.sessions} 会话 × ${sessionLog.files} 文件）  异常记录 ${errors.length} 行`,
   )
 
-  // 失败签名 top（按最近连败计数）
+  // 失败签名 top（按最近连败计数；兼容历史 sig / count 字段）
   const sigs = events
-    .filter((e) => e.hook === 'loop-sentinel' && e.action === 'warn' && e.sig)
+    .filter(
+      (e) =>
+        e.hook === 'loop-sentinel' &&
+        e.action === 'warn' &&
+        (e.failure_command || e.failure_error || e.sig),
+    )
     .slice(-10)
   if (sigs.length > 0) {
     out.push('\n最近反复失败提醒（新→旧）：')
-    for (const e of sigs.reverse()) out.push(`  [${fmt(e.ts)}] 连续失败 ${e.count} 次  ${e.sig}`)
+    for (const e of sigs.reverse()) {
+      const what = e.failure_command ? `${e.failure_command} → ${e.failure_error || ''}` : e.sig
+      out.push(
+        `  [${fmt(e.timestamp || e.ts)}] 连续失败 ${e.failure_count ?? e.count ?? '?'} 次  ${what}`,
+      )
+    }
   } else {
     out.push('\n反复失败：暂无提醒记录')
   }
@@ -96,9 +106,12 @@ try {
   const lastBudget = budgets[budgets.length - 1]
   if (lastBudget) {
     const actionLabel =
-      { warn: '提醒', deny: '拦截', block: '拦截' }[lastBudget.action] ?? lastBudget.action
+      { count: '计数放行', remind: '提醒', deny: '拦截', 'handoff-write': '写交接文件' }[
+        lastBudget.action
+      ] ?? lastBudget.action
+    const budgetCount = lastBudget.file_count ?? lastBudget.count ?? '?'
     out.push(
-      `\n本次会话改动：最近 ${lastBudget.count}/${MAX_FILES} 个项目内文件（最后动作 ${actionLabel}，${fmt(lastBudget.ts)}）`,
+      `\n本次会话改动：最近 ${budgetCount}/${MAX_FILES} 个项目内文件（最后动作 ${actionLabel}，${fmt(lastBudget.timestamp || lastBudget.ts)}）`,
     )
   } else {
     out.push(`\n本次会话改动：本目录暂无记录（上限 ${MAX_FILES} 个文件）`)
@@ -115,8 +128,8 @@ try {
         let sigs2 = 0
         try {
           const st = JSON.parse(readFileSync(p, 'utf8'))
-          files = (st.files || []).length
-          sigs2 = Object.keys(st.sigs || {}).length
+          files = (st.budget_files || st.files || []).length
+          sigs2 = Object.keys(st.failure_signatures || st.sigs || {}).length
         } catch {
           /* 跳过损坏状态 */
         }
@@ -180,7 +193,7 @@ try {
       `压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
   )
   for (const h of actives) {
-    const claimText = h.claim ? ` · 已由会话 ${h.claim.by} 认领` : ' · 未认领'
+    const claimText = h.claim ? ` · 已由会话 ${h.claim.claimed_by_session_id} 认领` : ' · 未认领'
     out.push(
       `  待续接：${h.f}（第 ${h.gen} 代）${claimText}——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
     )
@@ -194,10 +207,12 @@ try {
     out.push('\n交接链（原会话 → 交接文件 → 接手会话）：')
     for (const h of chain) {
       const via =
-        h.claim.source === 'spawn' && h.claim.parent
-          ? `（由 ${h.claim.parent} 拉起）`
-          : `（${h.claim.source || 'session'}）`
-      out.push(`  第 ${h.gen} 代：${h.from || '?'} → ${h.f} → ${h.claim.by}${via}`)
+        h.claim.claim_source === 'spawn' && h.claim.parent_session_id
+          ? `（由 ${h.claim.parent_session_id} 拉起）`
+          : `（${h.claim.claim_source || 'session'}）`
+      out.push(
+        `  第 ${h.gen} 代：${h.from || '?'} → ${h.f} → ${h.claim.claimed_by_session_id}${via}`,
+      )
     }
   }
 
@@ -217,10 +232,14 @@ try {
   // 异常留痕明细（最近 5 条）
   if (errors.length > 0) {
     out.push('\n异常记录（被静默吞掉的引擎异常，最近 5 条）：')
-    for (const e of errors.slice(-5)) out.push(`  [${fmt(e.ts)}] ${e.where}: ${e.error}`)
+    for (const e of errors.slice(-5))
+      out.push(
+        `  [${fmt(e.timestamp || e.ts)}] ${e.error_source || e.where}: ${e.error_message || e.error}`,
+      )
     out.push('  ↑ 有记录请排查对应 hook；测试套件会把新增异常记录视为失败')
   }
 
+  out.push('\n逐条时间线：/guardian:logs（默认最近一次会话，可指定会话）')
   console.log(out.join('\n'))
   process.exit(0)
 } catch (err) {

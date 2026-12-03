@@ -45,9 +45,10 @@ import { basename, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
   acquireLock,
+  clip,
   logError,
   logEvent,
-  mask,
+  normalizeFailureSignature,
   readJsonAtomic,
   releaseLock,
   rootDirOf,
@@ -155,32 +156,69 @@ function fileChangesFile() {
   return join(stateDir(), 'file-changes.jsonl')
 }
 
+/**
+ * 上下文水位状态：内存用短名，落盘用全称（旧文件读取兼容）。
+ * @param {object|null} ctx 内存态。
+ * @returns {object|null} 落盘态。
+ */
+function contextToPersisted(ctx) {
+  if (!ctx) return null
+  return {
+    context_percent: ctx.pct ?? 0,
+    model: ctx.model || '',
+    context_window_tokens: ctx.window ?? 0,
+    context_window_source: ctx.windowSource || '',
+    warned: Boolean(ctx.warned),
+    handoff: Boolean(ctx.handoff),
+    compact_blocked: Boolean(ctx.compactBlocked),
+  }
+}
+
+/**
+ * 上下文水位状态：全称落盘态转内存短名（兼容旧文件）。
+ * @param {object|null} raw 落盘态。
+ * @returns {object|null} 内存态。
+ */
+function contextFromPersisted(raw) {
+  if (!raw) return null
+  return {
+    pct: Number.isFinite(raw.context_percent) ? raw.context_percent : Number(raw.pct) || 0,
+    model: raw.model || '',
+    window: raw.context_window_tokens ?? raw.window ?? 0,
+    windowSource: raw.context_window_source || raw.windowSource || '',
+    warned: Boolean(raw.warned),
+    handoff: Boolean(raw.handoff),
+    compactBlocked: Boolean(raw.compact_blocked ?? raw.compactBlocked),
+  }
+}
+
 function loadState() {
   const file = stateFile()
   if (!file) return null
   const st = readJsonAtomic(file) || {}
-  if (!st.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) {
+  const updatedAt = st.updated_at || st.updatedAt
+  if (!updatedAt || Date.now() - Date.parse(updatedAt) > STATE_TTL_MS) {
     return { file, sigs: {}, files: [], changedFiles: [], lastPrompt: '', ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
   }
   return {
     file,
-    sigs: st.sigs || {},
-    files: st.files || [],
-    changedFiles: st.changedFiles || [],
-    lastPrompt: st.lastPrompt || '',
-    ctx: st.ctx || null,
+    sigs: st.failure_signatures || st.sigs || {},
+    files: st.budget_files || st.files || [],
+    changedFiles: st.changed_files || st.changedFiles || [],
+    lastPrompt: st.last_prompt || st.lastPrompt || '',
+    ctx: contextFromPersisted(st.context || st.ctx),
   }
 }
 
 function saveState(st) {
   if (!st?.file) return
   writeJsonAtomic(st.file, {
-    updatedAt: new Date().toISOString(),
-    sigs: st.sigs,
-    files: st.files,
-    changedFiles: st.changedFiles || [],
-    lastPrompt: st.lastPrompt || '',
-    ctx: st.ctx || null,
+    updated_at: new Date().toISOString(),
+    failure_signatures: st.sigs,
+    budget_files: st.files,
+    changed_files: st.changedFiles || [],
+    last_prompt: st.lastPrompt || '',
+    context: contextToPersisted(st.ctx),
   })
 }
 
@@ -243,9 +281,14 @@ const FILE_CHANGES_KEEP = 1000
  */
 function appendFileChange(rel, tool) {
   try {
-    mkdirSync(stateDir(), { recursive: true })
-    const entry = { ts: new Date().toISOString(), sessionId: sid, path: rel, tool }
-    appendFileSync(fileChangesFile(), `${JSON.stringify(entry)}\n`)
+    mkdirSync(stateDir(), { recursive: true, mode: 0o700 })
+    const entry = {
+      timestamp: new Date().toISOString(),
+      session_id: sid,
+      file_path: rel,
+      tool,
+    }
+    appendFileSync(fileChangesFile(), `${JSON.stringify(entry)}\n`, { mode: 0o600 })
   } catch {
     /* 共享改动流写失败不影响主流程 */
   }
@@ -254,7 +297,7 @@ function appendFileChange(rel, tool) {
 /**
  * 查 10 分钟内其他会话对同一文件的改动。
  * @param {string} rel - 项目内相对路径。
- * @returns {{sessionId: string, path: string, ts: string, minutes: number}|null} 最近冲突；无冲突返回 null。
+ * @returns {{session_id: string, file_path: string, timestamp: string, minutes: number}|null} 最近冲突；无冲突返回 null。
  */
 function recentConflict(rel) {
   const file = fileChangesFile()
@@ -270,20 +313,25 @@ function recentConflict(rel) {
       } catch {
         continue
       }
-      if (!entry || entry.sessionId === sid || entry.path !== rel) continue
-      const ts = Date.parse(entry.ts)
+      const entrySession = entry?.session_id || entry?.sessionId
+      const entryPath = entry?.file_path || entry?.path
+      const entryTime = entry?.timestamp || entry?.ts
+      if (!entry || entrySession === sid || entryPath !== rel) continue
+      const ts = Date.parse(entryTime)
       if (!Number.isFinite(ts) || now - ts > CONFLICT_WINDOW_MS) continue
-      if (!latest || ts > Date.parse(latest.ts)) latest = entry
+      if (!latest || ts > Date.parse(latest.timestamp || latest.ts)) {
+        latest = { session_id: entrySession, file_path: entryPath, timestamp: entryTime }
+      }
     }
   } catch {
     return null
   }
   if (!latest) return null
   return {
-    sessionId: latest.sessionId,
-    path: latest.path,
-    ts: latest.ts,
-    minutes: Math.max(0, Math.round((now - Date.parse(latest.ts)) / 60000)),
+    session_id: latest.session_id,
+    file_path: latest.file_path,
+    timestamp: latest.timestamp,
+    minutes: Math.max(0, Math.round((now - Date.parse(latest.timestamp)) / 60000)),
   }
 }
 
@@ -311,24 +359,29 @@ function pruneFileChanges() {
 function writeCatchup(st) {
   if (!st || !sid) return
   writeJsonAtomic(catchupFile(), {
-    updatedAt: new Date().toISOString(),
-    sessionId: sid,
-    lastPrompt: st.lastPrompt || '',
-    changedFiles: (st.changedFiles || []).slice(-50),
-    budgetFiles: (st.files || []).length,
+    updated_at: new Date().toISOString(),
+    session_id: sid,
+    last_prompt: st.lastPrompt || '',
+    changed_files: (st.changedFiles || []).slice(-50),
+    budget_file_count: (st.files || []).length,
   })
 }
 
 /**
  * 读跨会话接续摘要；24h 外视为过期。
- * @returns {{updatedAt: string, sessionId: string, lastPrompt: string, changedFiles: string[]}|null} 接续摘要；缺失/过期返回 null。
+ * @returns {{updated_at: string, session_id: string, last_prompt: string, changed_files: string[], budget_file_count: number}|null} 接续摘要；缺失/过期返回 null。
  */
 function readCatchup() {
   const st = readJsonAtomic(catchupFile())
-  if (!st?.updatedAt || Date.now() - Date.parse(st.updatedAt) > STATE_TTL_MS) return null
+  const updatedAt = st?.updated_at || st?.updatedAt
+  if (!updatedAt || Date.now() - Date.parse(updatedAt) > STATE_TTL_MS) return null
+  const changed = st.changed_files || st.changedFiles || st.changed
   return {
-    ...st,
-    changedFiles: Array.isArray(st.changedFiles || st.changed) ? st.changedFiles || st.changed : [],
+    updated_at: updatedAt,
+    session_id: st.session_id || st.sessionId || '',
+    last_prompt: st.last_prompt || st.lastPrompt || '',
+    changed_files: Array.isArray(changed) ? changed : [],
+    budget_file_count: st.budget_file_count ?? st.budgetFiles ?? 0,
   }
 }
 
@@ -347,18 +400,18 @@ function gitDirtyCount() {
 
 /**
  * 把接续摘要格式化为 SessionStart 注入文本（≤6 行）。
- * @param {{updatedAt: string, sessionId: string, lastPrompt: string, changedFiles: string[]}} st - 接续摘要。
+ * @param {{updated_at: string, session_id: string, last_prompt: string, changed_files: string[]}} st - 接续摘要。
  * @returns {string} 注入文本。
  */
 function formatCatchup(st) {
-  const files = st.changedFiles.slice(-5)
-  const more = st.changedFiles.length - files.length
-  const when = String(st.updatedAt).replace('T', ' ').slice(0, 16)
-  const sid8 = String(st.sessionId || '').slice(0, 8)
+  const files = st.changed_files.slice(-5)
+  const more = st.changed_files.length - files.length
+  const when = String(st.updated_at).replace('T', ' ').slice(0, 16)
+  const sid8 = String(st.session_id || '').slice(0, 8)
   const lines = [
     `上次会话留下的状态（${when}${sid8 ? `，会话 ${sid8}` : ''}）：`,
-    `- 最后指令：${st.lastPrompt || '（未记录）'}`,
-    `- 改动 ${st.changedFiles.length} 文件：${files.length ? files.join(', ') : '（无）'}${more > 0 ? ` 等 ${more} 个` : ''}`,
+    `- 最后指令：${st.last_prompt || '（未记录）'}`,
+    `- 改动 ${st.changed_files.length} 文件：${files.length ? files.join(', ') : '（无）'}${more > 0 ? ` 等 ${more} 个` : ''}`,
   ]
   const dirty = gitDirtyCount()
   if (dirty !== null) lines.push(`- 当前未提交：${dirty} 项（继续前先看 git status）`)
@@ -415,21 +468,31 @@ function classifyError(text) {
   return null
 }
 
-// ── 失败签名条目：cmd + err 双掩码键（cmd 相同的换皮重试折叠为同一条；err 变化视为新指纹）──────
-function failureEntry(st, cmdSig, errSig) {
+// ── 失败签名条目：cmd + err 双归一化键（cmd 相同的换皮重试折叠为同一条；err 变化视为新指纹）──────
+function failureEntry(st, cmdSig, errSig, display) {
   const key = `${cmdSig}|${errSig}`
   const now = new Date().toISOString()
   let entry = st.sigs[key]
   if (!entry) {
-    entry = { cmd: cmdSig, err: errSig, count: 0, warned: 0, lastTs: now }
+    entry = {
+      command_signature: cmdSig,
+      error_signature: errSig,
+      failure_count: 0,
+      warned_count: 0,
+      last_seen_at: now,
+      display_text: display,
+    }
     st.sigs[key] = entry
   }
-  entry.count += 1
-  entry.lastTs = now
+  entry.failure_count += 1
+  entry.last_seen_at = now
+  entry.display_text = display // 只用于日志/提醒展示，不参与分组键
   // 环形淘汰：超过 SIG_RING 条时删最旧
   const keys = Object.keys(st.sigs)
   if (keys.length > SIG_RING) {
-    keys.sort((a, b) => String(st.sigs[a].lastTs).localeCompare(String(st.sigs[b].lastTs)))
+    keys.sort((a, b) =>
+      String(st.sigs[a].last_seen_at).localeCompare(String(st.sigs[b].last_seen_at)),
+    )
     for (const k of keys.slice(0, keys.length - SIG_RING)) delete st.sigs[k]
   }
   return entry
@@ -647,9 +710,9 @@ function leaseGate(key) {
         plugin: 'guardian',
         hook: 'workspace-lease',
         event: 'PreToolUse',
-        key,
+        workspace_key: key,
         action: `lease-${out.result}`,
-        fence: out.lease.fence,
+        lease_fence: out.lease.fence,
       },
       payload,
     )
@@ -668,9 +731,9 @@ function leaseGate(key) {
       plugin: 'guardian',
       hook: 'workspace-lease',
       event: 'PreToolUse',
-      key,
+      workspace_key: key,
       action: 'lease-conflict',
-      fence: out.lease.fence,
+      lease_fence: out.lease.fence,
     },
     payload,
   )
@@ -756,8 +819,9 @@ try {
       {
         plugin: 'guardian',
         hook: 'adapter',
-        event: inputEvent,
-        mode,
+        received_event: inputEvent,
+        expected_event: expectedEvent,
+        subcommand: mode,
         action: 'event-mismatch',
       },
       payload,
@@ -772,23 +836,27 @@ try {
     if (!errText.trim()) process.exit(0)
     const st = loadState()
     if (!st) process.exit(0)
-    const cmdSig = mask(payload.tool_input?.command || '', 300)
-    const errSig = mask(errText, 300)
-    const entry = failureEntry(st, cmdSig, errSig)
+    const commandRaw = String(payload.tool_input?.command || '')
+    const commandKey = normalizeFailureSignature(commandRaw, 300)
+    const errorKey = normalizeFailureSignature(errText, 300)
+    const display = clip(`${clip(commandRaw, 300)} → ${clip(errText, 300)}`, 300)
+    const entry = failureEntry(st, commandKey, errorKey, display)
     // 首因提示只在签名首次出现时给一次；重复交给连败哨兵
-    const triage = entry.count === 1 ? classifyError(errText) : null
+    const triage = entry.failure_count === 1 ? classifyError(errText) : null
     // 提醒节流：阈值命中一次、2× 阈值再提一次，单签名最多 2 次（先落盘再输出，ctx 内部会 exit）
     const shouldWarn =
-      (entry.count === LOOP_THRESHOLD || entry.count === LOOP_THRESHOLD * 2) && entry.warned < 2
-    if (shouldWarn) entry.warned += 1
+      (entry.failure_count === LOOP_THRESHOLD || entry.failure_count === LOOP_THRESHOLD * 2) &&
+      entry.warned_count < 2
+    if (shouldWarn) entry.warned_count += 1
     logEvent(
       root,
       {
         plugin: 'guardian',
         hook: 'loop-sentinel',
         event: 'PostToolUseFailure',
-        sig: mask(`${cmdSig} → ${errSig}`, 120),
-        count: entry.count,
+        failure_command: clip(commandRaw, 300),
+        failure_error: clip(errText, 300),
+        failure_count: entry.failure_count,
         action: shouldWarn ? 'warn' : 'count',
       },
       payload,
@@ -800,8 +868,10 @@ try {
           plugin: 'guardian',
           hook: 'error-triage',
           event: 'PostToolUseFailure',
-          cause: triage.cause,
-          count: entry.count,
+          failure_cause: triage.cause,
+          failure_count: entry.failure_count,
+          failure_command: clip(commandRaw, 300),
+          failure_error: clip(errText, 300),
           action: 'triage',
         },
         payload,
@@ -809,11 +879,10 @@ try {
     }
     saveState(st)
     if (shouldWarn) {
-      const sigShow = mask(`${cmdSig} → ${errSig}`, 160)
       ctx(
         'PostToolUseFailure',
-        `同一个操作已经连续失败 ${entry.count} 次。\n` +
-          `失败的调用：${sigShow}\n` +
+        `同一个操作已经连续失败 ${entry.failure_count} 次。\n` +
+          `失败的调用：${clip(display, 160)}\n` +
           `先停下同向重试：用一两句写下「已验证什么 / 已排除什么」，再给出与上次不同的下一步具体动作；` +
           `若继续没有收益，把发现汇总交回用户。只停下不交接，等于把问题原样丢给下一个人。`,
       )
@@ -840,11 +909,11 @@ try {
         if (addChangedFile(st, c.rel)) added += 1
       }
     }
-    const cmdSig = mask(payload.tool_input?.command || '', 300)
+    const commandKey = normalizeFailureSignature(payload.tool_input?.command || '', 300)
     let cleared = 0
-    if (cmdSig) {
+    if (commandKey) {
       for (const [key, entry] of Object.entries(st.sigs)) {
-        if (entry.cmd === cmdSig) {
+        if (entry.command_signature === commandKey) {
           delete st.sigs[key]
           cleared += 1
         }
@@ -857,7 +926,7 @@ try {
           plugin: 'guardian',
           hook: 'loop-sentinel',
           event: 'PostToolUse',
-          cleared,
+          cleared_signature_count: cleared,
           action: 'clear',
         },
         payload,
@@ -870,8 +939,8 @@ try {
           plugin: 'guardian',
           hook: 'file-changes',
           event: 'PostToolUse',
-          added,
-          total: st.changedFiles.length,
+          added_file_count: added,
+          total_changed_files: st.changedFiles.length,
           action: 'add',
         },
         payload,
@@ -900,7 +969,7 @@ try {
           plugin: 'guardian',
           hook: 'file-budget',
           event: 'PreToolUse',
-          file: mask(rel, 120),
+          file_path: clip(rel, 120),
           action: 'handoff-write',
         },
         payload,
@@ -938,8 +1007,9 @@ try {
           plugin: 'guardian',
           hook: 'file-budget',
           event: 'PreToolUse',
-          file: mask(rel, 120),
-          count,
+          file_path: clip(rel, 120),
+          file_count: count,
+          max_files: MAX_FILES,
           action: 'count',
         },
         payload,
@@ -965,8 +1035,9 @@ try {
           plugin: 'guardian',
           hook: 'file-budget',
           event: 'PreToolUse',
-          file: mask(rel, 120),
-          count,
+          file_path: clip(rel, 120),
+          file_count: count,
+          max_files: MAX_FILES,
           action: 'remind',
         },
         payload,
@@ -980,8 +1051,9 @@ try {
         plugin: 'guardian',
         hook: 'file-budget',
         event: 'PreToolUse',
-        file: mask(rel, 120),
-        count,
+        file_path: clip(rel, 120),
+        file_count: count,
+        max_files: MAX_FILES,
         action: 'deny',
       },
       payload,
@@ -1015,8 +1087,8 @@ try {
           plugin: 'guardian',
           hook: 'guardian',
           event: 'UserPromptSubmit',
-          sigs: Object.keys(st.sigs).length,
-          files: st.files.length,
+          failure_signature_count: Object.keys(st.sigs).length,
+          budget_file_count: st.files.length,
           action: 'reset',
         },
         payload,
@@ -1078,12 +1150,12 @@ try {
         saveState(st)
       }
       if (st) {
-        const worst = Object.values(st.sigs).sort((a, b) => b.count - a.count)[0]
+        const worst = Object.values(st.sigs).sort((a, b) => b.failure_count - a.failure_count)[0]
         if (st.files.length > 0 || st.changedFiles.length > 0 || worst) {
           const parts = []
           if (worst)
             parts.push(
-              `同一操作最多失败 ${worst.count} 次（${mask(`${worst.cmd} → ${worst.err}`, 80)}）`,
+              `同一操作最多失败 ${worst.failure_count} 次（${clip(worst.display_text || `${worst.command_signature} → ${worst.error_signature}`, 120)}）`,
             )
           if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
           if (st.changedFiles.length > 0) parts.push(`会话改动 ${st.changedFiles.length} 文件`)
@@ -1113,10 +1185,10 @@ try {
             })
           : null
         const handoffFrom = active.meta.from || ''
-        const parentSession = claim?.claim.parent || ''
+        const parentSession = claim?.claim.parent_session_id || ''
         if (claim?.result === 'other') {
           sessionParts.push(
-            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}），但已被会话 ${claim.claim.by} 于 ${fmtStamp(claim.claim.at)} 认领。\n` +
+            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}），但已被会话 ${claim.claim.claimed_by_session_id} 于 ${fmtStamp(claim.claim.claimed_at)} 认领。\n` +
               `先确认那个会话是否还在推进；若它已经结束，运行 \`${handoffReleaseCmd(active.name)}\` 接管（或等待认领过期）。`,
           )
           logEvent(
@@ -1125,11 +1197,11 @@ try {
               plugin: 'guardian',
               hook: 'handoff-guard',
               event: 'SessionStart',
-              file: mask(active.name, 120),
-              generation: gen,
-              handoffFrom,
-              claimedBy: mask(claim.claim.by, 60),
-              parentSession: parentSession ? mask(parentSession, 60) : '',
+              handoff_file: clip(active.name, 120),
+              handoff_generation: gen,
+              handoff_from_session_id: handoffFrom,
+              claimed_by_session_id: clip(claim.claim.claimed_by_session_id, 60),
+              parent_session_id: parentSession ? clip(parentSession, 60) : '',
               action: 'handoff-claimed-elsewhere',
             },
             payload,
@@ -1138,7 +1210,7 @@ try {
           const takeover =
             claim?.result === 'takeover' ? '（上一个会话的认领已过期，本会话已接管）' : ''
           const spawnedBy =
-            claim?.claim.source === 'spawn' && parentSession
+            claim?.claim.claim_source === 'spawn' && parentSession
               ? `（由会话 ${parentSession} 拉起）`
               : ''
           sessionParts.push(
@@ -1151,11 +1223,11 @@ try {
               plugin: 'guardian',
               hook: 'handoff-guard',
               event: 'SessionStart',
-              file: mask(active.name, 120),
-              generation: gen,
-              handoffFrom,
-              parentSession: parentSession ? mask(parentSession, 60) : '',
-              claim: claim?.result || 'unclaimed',
+              handoff_file: clip(active.name, 120),
+              handoff_generation: gen,
+              handoff_from_session_id: handoffFrom,
+              parent_session_id: parentSession ? clip(parentSession, 60) : '',
+              claim_status: claim?.result || 'unclaimed',
               action: claim?.result === 'takeover' ? 'handoff-claim-takeover' : 'handoff-resume',
             },
             payload,
@@ -1310,11 +1382,11 @@ try {
         plugin: 'guardian',
         hook: 'context-meter',
         event: 'Stop',
-        tokens,
+        context_tokens: tokens,
         model: usage.model,
-        window: windowTokens,
-        windowSource,
-        pct,
+        context_window_tokens: windowTokens,
+        context_window_source: windowSource,
+        context_percent: pct,
         action,
       },
       payload,

@@ -4,22 +4,22 @@
 
 ## 事件装配（hooks/hooks.json）
 
-| 事件 | matcher | mode | 行为 |
-| --- | --- | --- | --- |
-| `PreToolUse` | `Edit\|Write\|NotebookEdit` | budget | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入文件改动记录；交付/规格工作空间先过租约闸门（见「工作空间租约」） |
-| `PostToolUse` | `Bash` | postok | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录 |
-| `PostToolUseFailure` | `Bash` | failure | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截） |
-| `UserPromptSubmit` | — | prompt | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留） |
-| `SessionStart` | — | session | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
-| `Stop` | — | context | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`） |
-| `PreCompact` | — | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代 |
-| `SessionEnd` | — | end | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算） |
+| 事件                 | matcher                     | mode       | 行为                                                                                                                                                                                            |
+| -------------------- | --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | budget     | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入文件改动记录；交付/规格工作空间先过租约闸门（见「工作空间租约」）             |
+| `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
+| `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
+| `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留）                                                                                                                  |
+| `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
+| `Stop`               | —                           | context    | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`）                                                |
+| `PreCompact`         | —                           | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
+| `SessionEnd`         | —                           | end        | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算）                                                                                                                                            |
 
 ## 哨兵与水位
 
 ### 失败循环哨兵（WARN 档）
 
-失败签名 = `mask(命令) + mask(错误文本)` 双掩码键：hex、主机端口、引号串、路径、数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
+失败签名 = `normalizeFailureSignature(命令) + normalizeFailureSignature(错误文本)` 双归一化键：hex、主机端口、引号串、路径、数字折叠为占位符（顺序敏感：先剥引号串再匹配路径，否则 `sed 's/a/b/g'` 会拆出假路径）。归一化只用于连败分组，日志里写原始命令与错误，方便人读。换皮重试（改返回值不改根因、换端口重连）折叠为同签名累计；提醒在阈值与 2× 阈值各一次，单签名最多 2 次；同命令成功即清零。签名归一化是启发式，按反模式九只提醒不拦截。
 
 ### 首因提示（首次，WARN）
 
@@ -70,7 +70,7 @@
 
 认领（消费确认）：`.claude/handoff/.claims/<交接文件名>.json` 记录谁接手、由谁拉起（`by` / `source` / `parent`），`HANDOFF_CLAIM_TTL`（分钟，默认 1440）过期后可被接管；`handoff.sh release <file>` 手动释放。认领解决「自动拉起 + 人工会话重复认领同一交接」与双后继问题；交接文件里的 `to` 只是人读备注。
 
-血缘追溯：`handoff.sh lineage` 按代际输出「原会话 → 交接文件 → 接手会话」链；spawn 审计（`events.jsonl`）记录 `parent` / `child` / `handoff` / `generation`，认领侧车记 `parent`，后继会话的 SessionStart 日志记 `handoffFrom` / `parentSession`，三处可互相印证谁拉起了谁。
+血缘追溯：`handoff.sh lineage` 按代际输出「原会话 → 交接文件 → 接手会话」链；spawn 审计（`events.jsonl`）记录 `parent_session_id` / `child_session_id` / `handoff_file` / `handoff_generation`，认领侧车记 `parent_session_id`，后继会话的 SessionStart 日志记 `handoff_from_session_id` / `parent_session_id`，三处可互相印证谁拉起了谁。
 
 定位上，guardian 只做传感器 + 注入：发现中断、认领交接、把接手指路交给新会话；诊断与执行由接手会话读交接、git 与日志后自己判断，方向不明或要人拍板就标 `status: blocked` 停手。不在 hook 里跑诊断子进程或合并管线，合并走项目正常提交与 Gate。
 
@@ -95,7 +95,7 @@
   6. 代理别名（`ANTHROPIC_*_MODEL` / `CLAUDE_CODE_SUBAGENT_MODEL`）里的 `[1M]`
   7. 兜底 1M（默认）
 - 窗口校准：再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小，水位相对「实际会被压缩的点」而非名义满窗口；`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义未叠加，调过该值的项目以 `/context` 实测为准。
-- 网关别名：transcript 的 `message.model` 被网关改写成上游别名时，靠内置表、项目映射或别名环境变量兜底；水位日志落 `model` / `windowSource` 便于对账。
+- 网关别名：transcript 的 `message.model` 被网关改写成上游别名时，靠内置表、项目映射或别名环境变量兜底；水位日志落 `model` / `context_window_source` 便于对账。
 - 提醒：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入水位提醒。
 - 硬门：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」。
 - 硬门放行：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。
@@ -105,42 +105,47 @@
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
-- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（java/react/vue/autotest 的 lint-post / lint-stop、security / agile-dev 的 commit-gate、guardian 哨兵），一行一决策 `ts/sid/plugin/hook/action` + 摘要字段（file/cmd 已 mask，提交信息原文不落盘）；旧版单文件 `hooks.jsonl` 只读兼容。
-  - guardian `context-meter` 事件另带 `model` / `window` / `windowSource`（窗口分母来源对账）。
-  - action 取值：lint `pass/red/warn/block/infra`；gate `deny/remind/pass/infra`；guardian `count/warn/clear/reset/deny/remind/observe/handoff/handoff-hold/handoff-write/handoff-resume/handoff-claimed-elsewhere/handoff-claim-takeover/block/no-usage/lease-acquire/lease-renew/lease-takeover/lease-conflict`。
-- `errors.jsonl`：fail-open 吞掉的引擎异常留痕（带 sid；hook 对 Claude 静默，这里可查）。
-- `state/guardian-<session_id>.json`：会话状态（失败签名表 + 预算文件表 + 上下文水位 `ctx`），水位含 `model` / `window` / `windowSource`；原子写，24h TTL。
+- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（各栈 lint-post / lint-stop、提交门、guardian 哨兵），一行一决策。
+  - 公共字段 `timestamp` / `session_id` / `plugin` / `hook` / `event` / `action` / `summary`。
+  - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
+- `errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
+- `state/guardian-<session_id>.json`：会话状态（`failure_signatures` + `budget_files` + `context`），原子写，24h TTL。
+- 查看：`/guardian:logs`（默认最近一次会话，按时间合并并翻译动作）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
-- 落盘文本一律先 mask + 截断；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
+- 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
 ## 配置
 
 配置来自 `project.yaml` / `project.local.yaml` 的 `nexusops.env`，由 `nexusops-plugins env` 注入；缺失时全走默认。
 
-| 键 | 默认 | 语义 |
-| --- | --- | --- |
-| `GUARDIAN_LOOP_THRESHOLD` | 3 | 同签名连败提醒阈值 |
-| `GUARDIAN_MAX_FILES` | 20 | 单会话项目内 distinct 文件预算 |
-| `GUARDIAN_BUDGET_MODE` | deny | 超预算 `deny` / `remind` |
-| `GUARDIAN_LOG` | on | 观测日志开关（off 时哨兵照常工作，只是不落盘） |
-| `GUARDIAN_LOG_DIR` | `<项目根>/.claude/logs/hook` | 日志根重定向 |
-| `GUARDIAN_CONTEXT_MODE` | handoff | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底） |
-| `GUARDIAN_CONTEXT_WARN` | 60 | 水位提醒阈值（%） |
-| `GUARDIAN_CONTEXT_HANDOFF` | 70 | 交接硬门阈值（%） |
-| `GUARDIAN_CONTEXT_WINDOW` | 按模型 | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
-| `GUARDIAN_MODEL_WINDOWS` | 空 | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时 |
-| `HANDOFF_AUTOSPAWN` | 1 | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭 |
-| `HANDOFF_CLAIM_TTL` | 1440 | 交接认领有效期（分钟）；过期后新会话可接管 |
-| `GUARDIAN_LEASE_MODE` | remind | 工作空间被其他会话持有时：`remind` / `deny` / `off` |
-| `GUARDIAN_LEASE_TTL` | 30 | 工作空间租约有效期（分钟）；持有会话每次写入续租 |
-| `HANDOFF_MAX_GENERATIONS` | 5 | 代数上限，超过拒绝拉起 |
-| `HANDOFF_MAX_BUDGET_USD` | off | 单代后继会话预算上限（美元，`--max-budget-usd`）；默认不设上限，设数字才封顶 |
-| `HANDOFF_PERMISSION_MODE` | acceptEdits | 拉起权限档 |
-| `HANDOFF_CLAUDE_BIN` | claude | CLI 路径（测试可替换） |
+| 键                         | 默认                         | 语义                                                                                                                                                       |
+| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GUARDIAN_LOOP_THRESHOLD`  | 3                            | 同签名连败提醒阈值                                                                                                                                         |
+| `GUARDIAN_MAX_FILES`       | 20                           | 单会话项目内 distinct 文件预算                                                                                                                             |
+| `GUARDIAN_BUDGET_MODE`     | deny                         | 超预算 `deny` / `remind`                                                                                                                                   |
+| `GUARDIAN_LOG`             | on                           | 观测日志开关（off 时哨兵照常工作，只是不落盘）                                                                                                             |
+| `GUARDIAN_LOG_DIR`         | `<项目根>/.claude/logs/hook` | 日志根重定向                                                                                                                                               |
+| `GUARDIAN_CONTEXT_MODE`    | handoff                      | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底）                                                                                              |
+| `GUARDIAN_CONTEXT_WARN`    | 60                           | 水位提醒阈值（%）                                                                                                                                          |
+| `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
+| `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
+| `GUARDIAN_MODEL_WINDOWS`   | 空                           | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时  |
+| `HANDOFF_AUTOSPAWN`        | 1                            | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭                                                                                  |
+| `HANDOFF_CLAIM_TTL`        | 1440                         | 交接认领有效期（分钟）；过期后新会话可接管                                                                                                                 |
+| `GUARDIAN_LEASE_MODE`      | remind                       | 工作空间被其他会话持有时：`remind` / `deny` / `off`                                                                                                        |
+| `GUARDIAN_LEASE_TTL`       | 30                           | 工作空间租约有效期（分钟）；持有会话每次写入续租                                                                                                           |
+| `HANDOFF_MAX_GENERATIONS`  | 5                            | 代数上限，超过拒绝拉起                                                                                                                                     |
+| `HANDOFF_MAX_BUDGET_USD`   | off                          | 单代后继会话预算上限（美元，`--max-budget-usd`）；默认不设上限，设数字才封顶                                                                               |
+| `HANDOFF_PERMISSION_MODE`  | acceptEdits                  | 拉起权限档                                                                                                                                                 |
+| `HANDOFF_CLAUDE_BIN`       | claude                       | CLI 路径（测试可替换）                                                                                                                                     |
 
 ## /guardian:status
 
 查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与血缘链、工作空间租约、异常留痕明细、日志路径与开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
+
+## /guardian:logs
+
+逐条时间线（只读，用户手动调用）：`scripts/log.mjs` 把同一会话的多个 hook 流水按时间合并，翻译动作并输出中文摘要；`--session` 指定会话、`--hook` 只看某类、`--list` 列会话、`--json` 输出机器可读。退出码 0 正常 / 1 会话不存在或读取失败。
 
 ## /guardian:handoff
 
