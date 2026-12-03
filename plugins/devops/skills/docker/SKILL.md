@@ -39,6 +39,7 @@ user-invocable: false
 - 过渡态兜底值必须带架构后缀全称、禁裸 tag（拉错架构走 QEMU 静默降级，`platform does not match` 警告即停）。
 - 给异构架构出包 `buildx --platform`，多平台必须 `--push` 不能 `--load`（docker-images.md『镜像源与架构』节）。
 - 新项目选镜像先查本机 `docker images`，命中 pin 版直接引用全称零拉取（docker-images.md『本地已有镜像优先』节）。
+- 存疑镜像用 `docker image inspect --format '{{.Architecture}}'` 核对架构。
 
 ### Dockerfile 硬约定
 
@@ -60,19 +61,3 @@ user-invocable: false
 - healthcheck 全覆盖，写法跟镜像能力走（compose/compose.md『healthcheck 与依赖顺序』节）。
 - rocketmq 镜像无 nc/curl，healthcheck 必须 bash /dev/tcp。
 - 敏感项 `${VAR:?msg}` 强制显式，禁 `${VAR:-弱默认}` 静默兜底。
-
-## 验证清单
-
-- [ ] 镜像全部 pin 版本、源统一（`REGISTRY` 前缀，无 Docker Hub 裸名）、无 `# syntax=` 指令
-- [ ] 架构敏感镜像变量守卫注入或带后缀兜底（docker-images.md）
-- [ ] 双架构核对：`.env` 无 `*_IMAGE` 行
-- [ ] 异构出包走 `buildx --platform`（多平台 `--push`）
-- [ ] 存疑镜像 `docker image inspect --format '{{.Architecture}}'` 验证
-- [ ] Java Dockerfile（java/dockerfile.md）：宿主构建只 COPY 且 .dockerignore 配套
-- [ ] UID 1001 + 语法匹配，挂载点预建 chown，TZ/HEALTHCHECK/EXPOSE 齐全
-- [ ] exec 收信号，JVM 生产硬编码、dev 走 JAVA_OPTS
-- [ ] 前端：进镜像模式明确、SPA try_files、剥前缀方式不混用（nginx/deploy.md）
-- [ ] nginx：resolver 127.0.0.11、underscores_in_headers、client_max_body_size
-- [ ] host-gateway 核对（Linux 部署机必查）
-- [ ] compose：分层拆文件、name=网络名、服务互访用别名（compose/compose.md）
-- [ ] healthcheck 与 memswap 成对，变量兜底/强制分明

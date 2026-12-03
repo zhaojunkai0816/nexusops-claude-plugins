@@ -6,8 +6,7 @@ user-invocable: false
 
 # deploy —— 本地 Docker 部署脚本规范
 
-> 范围：驱动 compose/镜像构建的本地部署 bash 脚本。compose 与 Dockerfile 见 `devops:docker`。
-> 写新部署脚本、改架构解析/回滚/清理流程前必读 [`references/deploy-script-templates.md`](references/deploy-script-templates.md)（脚本结构索引、变量与硬约定全文）。只调参跑既有脚本时不必读。可渲染全文在模板库 `deploy` 条目。
+> 驱动 compose/镜像构建的本地部署 bash 脚本；compose 与 Dockerfile 见 `devops:docker`。写新脚本、改架构解析/回滚/清理流程前读 [`references/deploy-script-templates.md`](references/deploy-script-templates.md)（脚本结构索引、变量与硬约定全文），只调参跑既有脚本不必读。可渲染全文在模板库 `deploy` 条目。
 
 ## 一、结构：公共库 + 薄壳
 
@@ -102,22 +101,3 @@ user-invocable: false
 - `-h` 打印头注释（`sed -n '2,20p' "$0"`），头注释写全「做什么/前置/用法」。结束打印访问地址与健康检查 URL。
 - docker run 必须带 `--restart unless-stopped`（容器退出/宿主重启自动拉起）。
 - 脚本内 curl 带 `--max-time` 兜底超时。
-
-## 红线
-
-- 禁多服务脚本整段复制粘贴（公共逻辑进 lib，薄壳只放差异变量与回调）。
-- 入口脚本必须 `set -euo pipefail`，lib 内禁止（被 source 串改调用方）。
-- 禁 compose/docker 命令字符串拼接（用 bash 数组）。
-- 禁可选变量（JAVA_OPTS 等直传 compose 的）不兜底：空串会冲掉镜像内默认值。
-- 禁 wait_healthy 无超时上限、或容器退出后还傻等（退出即 dump 日志 die）。
-- 禁部署失败不回滚（先记 prev_ref，失败重起旧版本，无候选明说人工介入）。
-- 禁 `docker rm -f $(docker ps -q)` 一把梭删容器。
-- 禁 `docker run` 不带 `--restart`。
-- 禁关键清理（network rm）失败 `|| true` 静默吞：须 disconnect + 重试后显式 die。
-- 禁 --build-only 路径上建 docker 网络（裸网络无 label 毒化 compose up）。
-- 禁并行构建 Maven 多服务（target 竞争互相污染），须顺序构建 + 日志前缀 + 失败聚合。
-- 禁 curl 不带 `--max-time`（有界轮询循环内可酌情）。
-- 禁 `.env` 配架构敏感 `*_IMAGE` 行（手填 plain tag = 拉错架构走 QEMU 静默降级）。
-- 镜像行由脚本注入 + compose `${VAR:?}` 守卫配套。
-- 禁给异构架构出包裸 `docker build`（只产宿主架构），须 `buildx --platform`。
-- 多平台禁 `--load`，必须 `--push`。

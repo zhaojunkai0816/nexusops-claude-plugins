@@ -77,7 +77,7 @@
       "name": "devops",
       "source": "./plugins/devops",
       "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
-      "version": "1.4.4",
+      "version": "1.4.5",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -174,7 +174,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装，缺失即停）。落码修复归 agile-dev:security-developer",
-      "version": "1.15.7"
+      "version": "1.15.8"
     },
     {
       "name": "db",
@@ -201,7 +201,7 @@
       "name": "diagramming",
       "source": "./plugins/diagramming",
       "description": "通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture",
-      "version": "0.2.3"
+      "version": "0.2.4"
     },
     {
       "name": "incident",
