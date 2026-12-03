@@ -91,13 +91,21 @@ paths:
 - **署名尊重上游**：`plugin.json` 的 `author` 署上游作者（附 URL），**禁**署自己/团队；LICENSE 随目录保留。
 - **分工写清楚**：插件 README + plugin.json description 写明管什么、与哪些自研插件分工。
 
-## 三、失败静默（硬约束）
+## 三、上下文注入预算（hook / skill / agent）
+hook 的 `additionalContext`、skill 正文、agent 汇报共用同一上下文窗口，注入量直接决定注意力与账单。先截断、再落盘、最后才摘要：
+
+- hook 单次注入 ≤ 20 行 / 2000 字符，只放结论与下一步；超限内容落 `.claude/logs/<来源>/`，注入只留路径与摘要。
+- 同一事实一次会话只完整注入一次；重复触发只补一行状态，不整段重发。
+- skill / command 读长日志、截图、DOM 快照只带回结论与文件路径，不整段贴入会话。
+- 工具输出先截断：长结果只留头尾几行 + 总数，全文落文件按需再读；截断长度按工具定，不一律切 20 行。
+
+## 四、失败静默（硬约束）
 hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + stderr 重定向 `/dev/null`；配置/凭据缺失、命令失败、超时一律静默 exit 0；curl 加 `--max-time`。
 
-## 四、配置载体
+## 五、配置载体
 配置载体（`project.yaml` / `project.local.yaml` / `project.example.yaml`）与解析责任见 [`plugin-config.md`](plugin-config.md)（真相源），此处不复述字段与语义。
 
-## 五、红线（编写期）
+## 六、红线（编写期）
 - **禁**插件自带常驻 MCP server（插件级 `.mcp.json` / `plugin.json` `mcpServers`）——每个会话一个子进程会拖垮机器；工具能力一律 CLI 型（skill + `scripts/`）。唯一例外：CRG 图谱读取端，经项目 `.mcp.json` 按需 opt-in。
 - **禁**hook command 写死绝对路径（用 `${CLAUDE_PLUGIN_ROOT}`）。
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
@@ -112,7 +120,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**文档索引层堆料——marketplace.json description 只写一句话说明（是什么 → 管什么 → 分工边界，≤150 字），组件/配置/规则明细沉插件 README；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表不用表格（known-bad-patterns 反模式十七）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
 
-## 六、Checklist（编写时）
+## 七、Checklist（编写时）
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。

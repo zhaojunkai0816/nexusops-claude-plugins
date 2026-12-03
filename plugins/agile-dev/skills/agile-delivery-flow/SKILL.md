@@ -104,6 +104,8 @@ user-invocable: false
 
 - 长输出命令统一落文件，先看失败行再看末尾摘要。
 - 短输出一眼能看完时不落文件。
+- 多步只读取证（批量 Grep / Read、日志统计、跨文件比对）合成一条命令流水或临时脚本一次跑完，只回结论与出处。
+- 写文件仍逐处 Edit，禁脚本批量改。
 - 同一任务不反复全文读同一大文件。
 - 图谱查询默认 `detail_level=minimal`。
 - 详细操作、交接写点与红线 → [references/context-budget.md](references/context-budget.md)。
