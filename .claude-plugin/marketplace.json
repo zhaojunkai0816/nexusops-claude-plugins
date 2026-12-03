@@ -225,6 +225,12 @@
       }
     },
     {
+      "name": "dashboard",
+      "source": "./plugins/dashboard",
+      "description": "项目驾驶舱入口：/dashboard 启动并打开 NexusOps 驾驶舱网页（总览、覆盖率、Hooks 门禁流水、观测台账），服务随会话退出；依赖 nexusops-dashboard 命令",
+      "version": "0.1.0"
+    },
+    {
       "name": "python",
       "source": "./plugins/python",
       "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",

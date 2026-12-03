@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "dashboard",
+  "version": "0.1.0",
+  "description": "项目驾驶舱入口：/dashboard 启动并打开 NexusOps 驾驶舱网页（总览、覆盖率、Hooks 门禁流水、观测台账），服务随会话退出；依赖 nexusops-dashboard 命令",
+  "userConfig": {
+    "DASHBOARD_BIN": {
+      "type": "string",
+      "title": "驾驶舱命令",
+      "description": "nexusops-dashboard 可执行文件；缺省从 PATH 查找",
+      "default": "nexusops-dashboard"
+    },
+    "DASHBOARD_PORT": {
+      "type": "number",
+      "title": "驾驶舱端口",
+      "description": "驾驶舱监听端口，默认 7319",
+      "default": 7319
+    }
+  },
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

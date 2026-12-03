@@ -27,6 +27,7 @@ nexusops-plugins/
 - **基础设施（hook 型）**：`code-review-graph`（增量图谱 + 提交更新日志）、`guardian`（失败循环哨兵 + 文件预算 + 自交接 + hook 日志）。
 - **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（含知识库建设与整理）。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘；观测交 `ainmm:ainmm-observation`。
+- **项目入口（mod 型）**：`dashboard`——`/dashboard` 启动并打开 NexusOps 项目驾驶舱（覆盖率台账 UI），服务随会话退出。
 
 插件全表见 `.claude-plugin/marketplace.json`；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。
 
