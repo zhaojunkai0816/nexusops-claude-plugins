@@ -77,7 +77,7 @@ nexusops-plugins/
 
 ## 发版与提交
 
-- 提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；AI 署名与会话 id 自动注入，不剥除。
+- 提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；commit-msg 机写 AI 署名（`Co-Authored-By`）与会话 id（`Provenance-Session`），不剥除。
 - 单提交发版：`git add` 内容后跑 `scripts/release.sh`（自动 bump + 同步 marketplace + 提交）。全量 / 里程碑升版只覆盖自研插件，收录插件版本跟上游走。
 
 ## 代码访问

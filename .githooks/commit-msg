@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# commit-msg —— 提交署名校验 + 溯源会话键注入。
+# commit-msg —— 提交署名校验 + AI 署名/溯源会话键注入。
 # 署名政策（ADR-20261121）：工具自署的原生 AI 署名放行（溯源显示层）；
 # signature-unknown-identity（WARN）只提醒疑似编造的人类身份，不阻断。
 # 溯源：配置启用且有会话环境时追加一行 Provenance-Session（provenance append；

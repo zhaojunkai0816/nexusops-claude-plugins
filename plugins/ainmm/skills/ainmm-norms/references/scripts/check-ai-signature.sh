@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # 提交署名 + 会话 id 注入（commit-msg 钩子薄入口）。
-# 署名（插件仓 ADR-20261121）：AI 署名随宿主注入（Co-Authored-By），本钩子注入会话 id
-# Provenance-Session（provenance append）；signature-unknown-identity（WARN）对未知
+# 署名（插件仓 ADR-20261121）：AI 会话提交必须带工具署名（Co-Authored-By），由本钩子
+# 机写（provenance append，不依赖宿主注入）；signature-unknown-identity（WARN）对未知
 # Co-Authored-By 身份提醒确认，不阻断。
 # 溯源：项目 project.yaml 的 rules.provenance.enabled: true 时，追加一行
-# Provenance-Session；溯源由与本脚本同目录的 provenance.mjs 处理（安装器随门禁脚本
-# 一并落 scripts/；定位不到时静默跳过）；溯源失败静默不阻塞提交。
+# Provenance-Session；署名与会话键都由与本脚本同目录的 provenance.mjs 处理（安装器随
+# 门禁脚本一并落 scripts/；定位不到时静默跳过）；失败静默不阻塞提交。
 # 规则实现（身份清单唯一维护点）在 nexusops-plugins CLI。
 # 本脚本只是 commit-msg 钩子的薄入口：CLI 缺失时如实提示并放行（不因工具缺失卡住提交）。
 #
