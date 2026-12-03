@@ -10,7 +10,7 @@ YYYY-MM-DD-<label>-suggest.json
 YYYY-MM-DD-<label>-diff.json   # 有 before/after 时
 ```
 
-`<label>` 与 `config.yaml` 的 `label`（或本轮 `--label`）一致，勿含 `/`。
+`<label>` 与 `project.yaml` 分节 `autotest_loop.label`（或本轮 `--label`）一致，勿含 `/`。
 
 ## 约定
 

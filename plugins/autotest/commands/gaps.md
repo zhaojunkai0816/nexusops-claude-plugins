@@ -29,7 +29,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
    - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。
    - Java 覆盖率采集：`command -v mvn` / `java`。
    - 前端单测/覆盖率：`command -v pnpm` / `node`。
-   - 覆盖率闭环：`nexusops-autotest-loop-cli`（autotest 插件 `bin/` 启用后在 PATH；缺则按 autotest 插件安装说明处理）。
+   - 覆盖率闭环：`command -v nexusops-autotest-loop-cli`（缺则报 `npm i -g nexusops-autotest-loop-cli`，不静默跳过）。
    - UI 运行时快照：`nexusops-fe-coverage-agent`（独立仓采集件；未接则 UI 轮标「无实时快照」，不伪造）。
 4. **autotest 插件是否可用**：需要加载 `autotest:autotest-loop` 等 skill；不可用 → 报 `/plugin install autotest@nexusops-plugins --scope project`，停止补测（不凭通用记忆替代）。
 
@@ -42,16 +42,16 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 ## 2. 准备工作区与基线
 
 - **先加载 `autotest:autotest-loop`**（机制必循，用 Skill 工具加载；不凭记忆）；按它 SKILL.md 的「脚本路径解析」节解析 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS`，后续只用解析出的变量，不猜安装缓存路径。
-- 项目根无完整 `.autotest-loop/` → 按 `autotest:autotest-loop` 的 First 节用其 `init-autotest-loop.sh` 初始化（不要只建空目录），随即按本仓实际改 `config.yaml`（exec / classfiles / label / db）。
-- 已有工作区 → 读 `config.yaml` 与 `process.md` 上一轮结论，沿用它的 label 与路径，不重置台账；CLI flag 细节以 `autotest:autotest-loop-cli` 为准。
+- 项目根无完整 `.autotest-loop/` → 按 `autotest:autotest-loop` 的 First 节用其 `init-autotest-loop.sh` 初始化（不要只建空目录），随即在项目根 `project.yaml`（机器私有路径进 `project.local.yaml`）配 `nexusops.autotest_loop` 分节（exec / classfiles / label / db，相对路径按项目根解析）。
+- 已有工作区 → 读 `project.yaml` 分节与 `process.md` 上一轮结论，沿用它的 label 与路径，不重置台账；CLI flag 细节以 `autotest:autotest-loop-cli` 为准。
 - 定本轮 label（三链前缀勿混账）：后端单元 `unit-<id>`、接口 `autotest-<id>`、UI 运行时 `live-<id>`。
 - **loop 数据序列（本轮必跑，不是可选）**：
 
 ```bash
-"$LOOP_SCRIPTS/init-autotest-loop.sh" <项目根>          # 仅首次
-"$LOOP_SCRIPTS/cli-from-config.sh" store
-"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 9999
-"$LOOP_SCRIPTS/cli-from-config.sh" archive suggest --top 5
+"$LOOP_SCRIPTS/init-autotest-loop.sh" <项目根>   # 仅首次
+nexusops-autotest-loop-cli store                 # 缺项按 project.yaml 分节注入
+nexusops-autotest-loop-cli archive analyze --top 9999
+nexusops-autotest-loop-cli archive suggest --top 5
 ```
 
 > 覆盖率暂时采不到时，`store/analyze` 可跳过并在产出标明原因，但 `suggest` 的弱信号也要结合第 4 步三路缺口一起看，不能只靠覆盖率一条腿。

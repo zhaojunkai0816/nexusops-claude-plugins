@@ -26,11 +26,10 @@ copy_if_missing() {
 }
 
 copy_if_missing "$SCAFFOLD/README.md" "$DEST/README.md"
-copy_if_missing "$SCAFFOLD/config.yaml" "$DEST/config.yaml"
 copy_if_missing "$SCAFFOLD/process.md" "$DEST/process.md"
 copy_if_missing "$SCAFFOLD/rounds/README.md" "$DEST/rounds/README.md"
 
 echo ""
 echo "OK: $DEST"
-echo "下一步：编辑 $DEST/config.yaml 填本仓 exec / classfiles / label"
-echo "命令：$SCRIPT_DIR/cli-from-config.sh store|analyze|suggest …"
+echo "下一步：在项目根 project.yaml 配 nexusops.autotest_loop 分节（exec / classfiles / label / db）"
+echo "命令：nexusops-autotest-loop-cli store|analyze|suggest（配置按分节自动注入）"

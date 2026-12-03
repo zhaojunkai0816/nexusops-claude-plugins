@@ -1,6 +1,6 @@
 ---
 name: autotest-loop-cli
-description: "本 skill 用于操作本地 nexusops-autotest-loop-cli 覆盖率 CLI / MCP。当用户要跑覆盖率 CLI、看覆盖率缺口、生成覆盖率报告、把覆盖率入台账、开 report serve 驾驶舱，或提到 nexusops-autotest-loop-cli / coverage.db / suggest tests 时使用。"
+description: "本 skill 用于操作本地 nexusops-autotest-loop-cli 覆盖率 CLI / MCP。当用户要跑覆盖率 CLI、看覆盖率缺口、生成覆盖率报告、把覆盖率入台账、开驾驶舱看板，或提到 nexusops-autotest-loop-cli / coverage.db / suggest tests 时使用。"
 user-invocable: false
 ---
 
@@ -11,7 +11,7 @@ user-invocable: false
 - In：覆盖率文件双源自动识别，report / store / analyze / suggest / diff / trend
 - In：Java JaCoCo `.exec` + `classfiles`（单元 / 运行时 / jar / Docker 采集法 → jacoco:jacoco）
 - In：前端 istanbul JSON（vitest / E2E / live 快照，配 `--source-root`）
-- In：`report serve` 驾驶舱，只读 127.0.0.1:7319
+- In：驾驶舱 `nexusops-ui serve`，只读 127.0.0.1:7319（项目级驾驶舱 coverage 模块）
 - In：项目维度 `--project`，缺省 git 仓名推导
 - In：store 默认排除实体类词表 [dto, vo, entity, po]，`--no-default-exclude` 关闭
 - In：istanbul 采集件 nexusops-fe-coverage-agent，默认排除不适用
@@ -22,33 +22,38 @@ user-invocable: false
 
 ## 执行 CLI（裸命令优先）
 
-插件启用即把插件根 `bin/` 挂上 Bash PATH，直接裸命令。内置 CLI 与 skill 版本绑定。
+命令来源三级定位（`AUTOTEST_LOOP_BIN` > `project.yaml` 的 `nexusops.autotest_loop.jar` > 包内置 jars/）；裸命令不可用（旧会话 / 插件未安装未启用）时用 npm 全局包兜底，缺什么补什么，不静默跳过：
 
 ```bash
-nexusops-autotest-loop-cli --version
+nexusops-autotest-loop-cli --version        # 前置检查；不可用则给安装指引
+npm i -g nexusops-autotest-loop-cli         # 兜底安装（全局包，PATH 常驻）
 ```
 
-裸命令不可用（旧会话 / PATH 未含插件 bin/）才降级手动解析插件根（本 SKILL.md 上两级目录，不猜安装缓存目录）：
+需 JRE 8+（Java 核）。插件根 `bin/` 挂 PATH 仅在「插件已安装且已启用、新会话或 `/reload-plugins` 后」生效，claude.ai / Cowork 不安装带顶层 `bin/` 的插件。不以它为唯一依赖：前置检查不过就给安装命令。
 
-```bash
-AUTOTEST_PLUGIN="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"
-"$AUTOTEST_PLUGIN/bin/nexusops-autotest-loop-cli" --version
+配置真相源是项目根 `project.yaml` / `project.local.yaml` 的 `nexusops.autotest_loop` 分节（深合并、相对路径按项目根解析），由 CLI 统一读取，不在插件里解析 YAML：
+
+```yaml
+nexusops:
+  autotest_loop:
+    enabled: true            # false 时参数全透传
+    db: .autotest-loop/coverage.db
+    label: unit-01
+    exec: target/site/jacoco/jacoco.exec
+    classfiles:
+      - target/classes
+    project: myapp           # 缺省按 git 仓名推导
+    jar: /path/to/jar        # 机器私有覆盖，写 project.local.yaml
 ```
 
-需 JRE 8+。备选全局安装 `npm i -g nexusops-autotest-loop-cli`，会与插件 jar 漂移，默认不用。
-
-台账路径四级解析链（CLI ≥2.5.0，所有带 `--db` 的命令共用）：`--db` 显式 > `$AUTOTEST_LOOP_DB` > cwd 既有 `.autotest-loop/coverage.db` > 全局缺省 `~/.autotest-loop/coverage.db`。
-
-- 全局缺省是多项目共库 SSOT，store 成功行前打印 `ledger: <路径>` 显性落库位置。
-- 目录脚手架与 `config.yaml` → autotest:autotest-loop（`scripts/init-autotest-loop.sh`）。
-- 闭环以 CLI 为准，MCP 可选。
+解析链（所有带 `--db` 的命令共用）：`--db` 显式 > `$AUTOTEST_LOOP_DB` > 分节 db > cwd 既有 `.autotest-loop/coverage.db` > 全局缺省 `~/.autotest-loop/coverage.db`。`config` 子命令打印生效配置（排障入口）。目录脚手架与 process.md → autotest:autotest-loop。
 
 ## 命令表（优先 `--format json`）
 
 | Goal | CLI | MCP（可选） |
 | --- | --- | --- |
 | One-shot | `report <exec\|json> [--source-root]` | `report_coverage` |
-| Dashboard | `report serve [--port 7319]` | — |
+| Dashboard | `nexusops-ui serve [--port 7319]`（项目级驾驶舱） | — |
 | Persist | `store`（或 `cli-from-config.sh store`） | `store_coverage` |
 | Hotspots | `analyze --by-exec … --top 10`（或 `--label <id>`） | `analyze_coverage` |
 | Suggest | `suggest … --top 10 --format md\|json` | `suggest_tests` |
@@ -72,7 +77,8 @@ nexusops-autotest-loop-cli analyze --by-exec target/site/jacoco/jacoco.exec --cl
 nexusops-autotest-loop-cli suggest --by-exec target/site/jacoco/jacoco.exec --classfiles target/classes --top 10 --format md
 nexusops-autotest-loop-cli diff unit-01 unit-02 --format json
 nexusops-autotest-loop-cli trend --last 10 --format json
-nexusops-autotest-loop-cli report serve --port 7319
+# 驾驶舱（项目级，TS 服务；经 @nexusops/plugins-ui 分发）
+nexusops-ui serve --port 7319
 ```
 
 ## 全参数
@@ -80,7 +86,6 @@ nexusops-autotest-loop-cli report serve --port 7319
 ```bash
 report <exec> --classfiles <dir> [--format table|json|csv] [--exclude <glob>] [--include-mismatch] [--min-rate 0..1]
 report coverage-final.json [--source-root <dir>] [--format table|json|csv] [--min-rate 0..1]
-report serve [--db <path>] [--port 7319]
 
 store <exec> --classfiles <dir> --label <id> [--db <path>] [--project <name>] [--fail-on-existing]
 store coverage-final.json [--source-root <dir>] --label <id> [--db <path>] [--project <name>] [--fail-on-existing]
@@ -126,7 +131,7 @@ trend [--db <path>] [--prefix] [--pattern] [--last N] --format json
 
 ## 看板 / 项目维度 / 默认排除 / label
 
-- 驾驶舱 `report serve` 只读，主机 127.0.0.1，默认端口 7319。
+- 驾驶舱 `nexusops-ui serve` 项目级只读（127.0.0.1，默认端口 7319），覆盖 coverage 模块，后期挂 hook 审计、观测台账等模块。
 - 项目=租户域 IA：首页跨项目总览、单轮明细包路径过滤、趋势。
 - 项目先归属后使用：首轮 store 即注册，`--project <名>` 缺省从当前 git 仓名推导。
 - `unassigned` 是保留字（拒绝作项目名）且为独立分组，unassigned 轮与项目轮 diff 互拒。

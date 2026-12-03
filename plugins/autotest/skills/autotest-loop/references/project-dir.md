@@ -2,7 +2,7 @@
 
 对齐 `.code-review-graph`：工具状态落在被测仓根下的隐藏目录。
 
-> 下文 `$AUTOTEST_PLUGIN` = autotest 插件根（CLI 与脚本所在插件）；`$LOOP_SCRIPTS` = `$AUTOTEST_PLUGIN/skills/autotest-loop/scripts`。解析命令见 skill autotest-loop 的 SKILL.md「脚本路径解析」节。
+> 下文 `$AUTOTEST_PLUGIN` = autotest 插件根；`$LOOP_SCRIPTS` = `$AUTOTEST_PLUGIN/skills/autotest-loop/scripts`。解析命令见 skill autotest-loop 的 SKILL.md「脚本路径解析」节。
 
 ## 完整布局（初始化必齐）
 
@@ -14,24 +14,27 @@ Skill autotest-loop 首次进仓或手动：
 
 | 路径 | 用途 | 提交？ |
 | --- | --- | --- |
-| `config.yaml` | 钉死本仓 `exec` / `classfiles` / `label` / `db` | 建议提交 |
 | `coverage.db` | store 默认库 | 不提交 |
 | `process.md` | 人读轮次台账 | 可选 |
 | `rounds/*.json` | analyze/suggest/diff 快照 | 默认忽略 |
 | `rounds/README.md` | 命名约定 | 提交 |
 | `README.md` | 目录说明 | 提交 |
 
-## config.yaml
+## 配置（project.yaml，唯一真相源）
+
+路径钉死在项目根 `project.yaml` / `project.local.yaml` 的 `nexusops.autotest_loop` 分节（相对路径按项目根解析，字段与解析链见 `autotest:autotest-loop-cli`）：
 
 ```yaml
-db: .autotest-loop/coverage.db
-label: unit-merged
-exec: path/to/jacoco.exec
-classfiles:
-  - path/to/module/target/classes
+nexusops:
+  autotest_loop:
+    db: .autotest-loop/coverage.db
+    label: unit-merged
+    exec: target/site/jacoco/jacoco.exec
+    classfiles:
+      - target/classes
 ```
 
-路径相对被测仓根。skill 的 `scripts/cli-from-config.sh` 读此文件拼 CLI，`nexusops-autotest-loop-cli` 本体可不读。
+CLI 裸命令按分节自动注入缺项；旧仓存量 `.autotest-loop/config.yaml` + `cli-from-config.sh` 兼容保留（旧 config 的 db 字段等价于显式 `--db`）。
 
 ## rounds/
 
@@ -40,22 +43,19 @@ YYYY-MM-DD-<label>-analyze.json
 YYYY-MM-DD-<label>-suggest.json
 ```
 
-用 `cli-from-config.sh archive analyze|suggest` 写入。
+用 `nexusops-autotest-loop-cli archive analyze|suggest`（或 `cli-from-config.sh archive`）写入。
 
 ## 命令
 
 ```bash
-# 推荐：走 config
-"$LOOP_SCRIPTS/cli-from-config.sh" store
-"$LOOP_SCRIPTS/cli-from-config.sh" archive analyze --top 10
+# 推荐：裸命令，配置按 project.yaml 分节注入
+nexusops-autotest-loop-cli store
+nexusops-autotest-loop-cli archive analyze --top 10
 
-# 或直接 CLI
-"$AUTOTEST_PLUGIN/bin/nexusops-autotest-loop-cli" store <exec> --classfiles <dir> --label <id>
-# 缺省走四级解析链（CLI ≥2.5.0）：cwd 既有 ./.autotest-loop/coverage.db 优先，
-# 否则全局 ~/.autotest-loop/coverage.db。config.yaml 的 db 字段即显式 --db
-# （cli-from-config.sh 恒带 --db，闭环恒钉工作区台账，不受解析链影响）。
+# 显式参数（一次性直析）
+nexusops-autotest-loop-cli store <exec> --classfiles <dir> --label <id>
 ```
 
-MCP 可选，闭环不依赖。
+db 未配置时走解析链：`--db` > `$AUTOTEST_LOOP_DB` > 分节 db > cwd 既有 `.autotest-loop/coverage.db` > 全局缺省。
 
-旧默认 `.nexusops-autotest-loop-cli/coverage.db` 已废弃，可 `mv` 到 `.autotest-loop/` 或 `--db` 显式指向。CLI ≥2.5.0 起新项目裸调 CLI 的轮次缺省落全局台账（`~/.autotest-loop/coverage.db`），要钉工作区就用 config.yaml + cli-from-config.sh（或手动 `--db`）。
+MCP 可选，闭环不依赖。

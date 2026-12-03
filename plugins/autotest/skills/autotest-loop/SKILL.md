@@ -28,16 +28,27 @@ LOOP_SCRIPTS="$AUTOTEST_PLUGIN/skills/autotest-loop/scripts"
 ```text
 .autotest-loop/
   README.md
-  config.yaml      # 必填 exec / classfiles / label / db
   process.md
   rounds/README.md
-  coverage.db      # store 后出现；gitignore（CLI ≥2.5.0 裸调 CLI 缺省落全局
-                   #   ~/.autotest-loop/coverage.db；闭环经 config.yaml db 恒钉工作区）
+  coverage.db      # store 后出现；gitignore（闭环 db 经 project.yaml 分节恒钉工作区，
+                   #   不配置则 CLI 走 cwd 既有 → 全局缺省链）
 ```
 
-立刻改 `config.yaml`，钉死本仓相对路径（由当前仓自行填写，本 skill 不提供样例路径）。
+立刻在项目根 `project.yaml`（团队共享）或 `project.local.yaml`（机器私有路径）配 `nexusops.autotest_loop` 分节，钉死本仓相对路径（由当前仓自行填写，本 skill 不提供样例路径）：
 
-目录布局与配置字段读 [references/project-dir.md](references/project-dir.md)。
+```yaml
+nexusops:
+  autotest_loop:
+    db: .autotest-loop/coverage.db
+    label: unit-01
+    exec: target/site/jacoco/jacoco.exec
+    classfiles:
+      - target/classes
+```
+
+CLI 裸命令按此分节自动注入（旧仓的 `.autotest-loop/config.yaml` + `cli-from-config.sh` 兼容保留）。
+
+目录布局读 [references/project-dir.md](references/project-dir.md)。
 
 如何挂 agent / 单元·运行时·jar·Docker 出 `.exec` → `jacoco:jacoco`。
 

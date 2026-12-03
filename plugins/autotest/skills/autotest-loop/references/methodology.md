@@ -21,7 +21,7 @@
 
 ## 工具
 
-- CLI（默认、够用）：autotest 插件 `$AUTOTEST_PLUGIN/bin/nexusops-autotest-loop-cli`，本 skill `$LOOP_SCRIPTS/cli-from-config.sh`（`$LOOP_SCRIPTS` = `$AUTOTEST_PLUGIN/skills/autotest-loop/scripts`）
+- CLI（默认、够用）：全局命令 `nexusops-autotest-loop-cli`（配置按 project.yaml 分节注入），本 skill `$LOOP_SCRIPTS/cli-from-config.sh`（`$LOOP_SCRIPTS` = `$AUTOTEST_PLUGIN/skills/autotest-loop/scripts`）
   - 插件根解析命令见 SKILL.md「脚本路径解析」节
 - MCP：可选，不是闭环条件
 - 硬约束：`.exec` 与 `classfiles` 必须同一次构建
@@ -43,7 +43,7 @@
 
 单元轮 label 前缀 `unit-<id>`、接口轮 `autotest-<id>`、UI 运行时轮 `live-<id>`，勿混同一分析 label（单元产物与长驻进程 dump 混账 = 台账污染）。轮型定义、口径价值与补测动作见 SKILL.md「三链驱动」节，此处不重复。
 
-- 工作区 `config.yaml` 保持其默认档位语义（如接口轮档 4），另一轮型用 `AUTOTEST_LOOP_LABEL` / `AUTOTEST_LOOP_EXEC` 环境变量覆盖，不改 config 默认值。
+- 工作区 `project.yaml` 的 `autotest_loop` 分节保持其默认档位语义（如接口轮档 4），另一轮型用 `AUTOTEST_LOOP_LABEL` / `AUTOTEST_LOOP_EXEC` 环境变量覆盖，不改分节默认值。
 
 ### live 快照的死代码候选纪律（UI 运行时轮特有）
 

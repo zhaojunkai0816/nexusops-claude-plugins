@@ -30,6 +30,12 @@ nexusops-insight doctor env --bin <工具清单，逗号分隔>
 nexusops-insight metrics doctor   # 用到质量硬门时
 ```
 
+覆盖率闭环项目（启用 autotest 插件并做补测）加查：
+
+```bash
+command -v nexusops-autotest-loop-cli   # 缺失：npm i -g nexusops-autotest-loop-cli（JRE 8+）
+```
+
 ## 3. 能力清单与安装
 
 只列本项目实际用到的能力，不套全家桶。逐项检查，缺失时给出安装命令：

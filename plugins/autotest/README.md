@@ -111,21 +111,21 @@
 - **UI 运行时轮（`live-<id>`）**：部署页人工操作/E2E 实时快照，采集件为独立仓 nexusops-fe-coverage-agent（CDP 拉取 / 页内 beacon 静默上报 → collector 聚合）；快照语义 = 操作路径覆盖（无断言强度），不设质量阈值。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
-**覆盖率驾驶舱**由 CLI 自带网页版提供：`nexusops-autotest-loop-cli report serve`（只读 127.0.0.1:7319，项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势，2.1.0 起）。
+**覆盖率驾驶舱**由项目级驾驶舱提供：`nexusops-ui serve`（只读 127.0.0.1:7319，coverage 模块：项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势；后期挂 hook 审计、观测台账等模块）。
 
 ## 4. autotest-loop-cli
 
 本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。
 
-- **驾驶舱看板**：`report serve`，只读 127.0.0.1:7319，项目=租户域 IA。
-- **插件启用即挂 PATH**：`bin/` 挂上 Bash PATH，裸命令直接用（需 JRE 8+）。
+- **驾驶舱看板**：`nexusops-ui serve`，只读 127.0.0.1:7319，项目=租户域 IA。
+- **配置走项目配置文件**：`project.yaml` 的 `nexusops.autotest_loop` 分节钉 exec / classfiles / label / db，CLI 裸命令自动注入（`AUTOTEST_LOOP_*` 环境变量可覆盖）；需 JRE 8+。
 - **2.4.0**：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
 
 ```bash
 nexusops-autotest-loop-cli --version
 nexusops-autotest-loop-cli analyze --by-exec <exec> --classfiles <dir> --top 10 --format json
 nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓根> --label live-01 --project gab   # 前端 istanbul JSON 自动识别；首轮 store 即注册项目
-nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
+nexusops-ui serve   # 覆盖率驾驶舱看板（项目级驾驶舱 coverage 模块）
 ```
 
 命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` SKILL.md（单文件自包含，含「命令全参数」节）。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
@@ -149,17 +149,14 @@ nexusops-autotest-loop-cli report serve   # 覆盖率驾驶舱看板
 
 - **项目级启用**：本插件带 PostToolUse lint hook，用户级全局开会在所有项目触发；项目 `.claude/settings.json` 的 `true` 只声明启用，每台机器仍需 `--scope project` 安装一次。
 - 更新：`/plugin marketplace update` 后重启会话。
-- CLI 经插件 `bin/` 挂 PATH，与 skill 版本绑定（避免全局 npm 包漂移）；内置 `lib/nexusops-autotest-loop-cli.jar` 为 2.4.0 vendored fat jar，更新方法见 [lib/README.md](lib/README.md)。
-- CLI 命令统一 `nexusops-autotest-loop-cli`（插件内置 bin 优先，PATH 次之）。
+- 覆盖率 CLI 走全局 npm 包一条渠道：`npm i -g nexusops-autotest-loop-cli`（jar 随包分发；`AUTOTEST_LOOP_BIN` / `project.yaml` 分节可覆盖 jar 路径）；每台机器装一次，`/project-workspace` 环境体检核在位。
+- CLI 命令统一 `nexusops-autotest-loop-cli`（裸命令优先，缺失按 skill 装机指引补装）。
 - AC 追溯与变异门执行器是公共 CLI `nexusops-autotest`（`command -v nexusops-autotest` 自检；缺失时测试设计 / Gate6 显式报安装指引，不静默放行）。
 
 ## 目录结构
 
 ```text
 plugins/autotest/
-├── bin/nexusops-autotest-loop-cli   # CLI 入口（bash 包装，全部 skill 共用）
-├── lib/nexusops-autotest-loop-cli.jar  # vendored fat jar 2.4.0（更新见 lib/README.md）
-├── lib/README.md
 ├── hooks/
 │   ├── hooks.json                   # PostToolUse / Stop lint hook 注册
 │   └── scripts/                     # 通用宿主 launcher nexusops-host.sh（协议互译在 nexusops-host）+ test-signal.sh（测试摘要入口，调 nexusops-host signal）

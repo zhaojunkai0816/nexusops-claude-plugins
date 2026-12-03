@@ -7,7 +7,7 @@
 
 ### YYYY-MM-DD · label=`…`
 
-- exec / classfiles：见 `config.yaml`（或本轮覆盖路径）
+- exec / classfiles：见 `project.yaml` 分节 `autotest_loop`（或本轮覆盖路径）
 - store label：…
 - Top 缺口：（类 / 方法 / missed 行概要）
 - 本轮动作：（写了哪些测试 / 判定死代码）
