@@ -15,7 +15,7 @@ user-invocable: false
 | 新写一个 skill | 一~五 顺序读；要重流程评测再读六 |
 | 触发不好（不触发/误触发/触发率低） | 二 |
 | 设计调用形态 / 参数与交互 | 二（调用形态） |
-| skill 膨胀要精简 | 四；改存量 skill 按 [refine-playbook.md](references/refine-playbook.md) 手术 |
+| skill 膨胀要精简 | 四 |
 | 选设计模式/组合 | 七 |
 | 要测试/验证 skill | 八（构建期压测手法在五） |
 
@@ -201,7 +201,7 @@ skill 是给模型的操作手册，不是给人的说明文。
 - 级联不预载：禁「必读/先读」整段。reference 在决策点写「何时读/何时跳过」，一次触发按需展开一个。
 - 死内容直接删：安装说明、基线版本号、公共库 API 用法与收益枚举、模型已知的教科书因果。
 
-改存量 skill：按 [refine-playbook.md](references/refine-playbook.md) 的手术清单逐项过。正反判例与官方对照见 [writing-style.md](references/writing-style.md)。
+正反判例与官方对照见 [writing-style.md](references/writing-style.md)。
 
 ## 五、TDD 式构建循环
 
@@ -279,7 +279,6 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 - [build-and-eval.md](references/build-and-eval.md)：构建与评测
   - 上半：TDD 式构建（压力场景、借口-现实对照、四类型测试策略、Anthropic 最佳实践）。
   - 下半：评测驱动（六阶段闭环、三角色评估链、数据管道、六条局限与适用判据）。
-- [refine-playbook.md](references/refine-playbook.md)：存量手术清单（E/A/R、内容手术、可读性、红线）。
 - [writing-style.md](references/writing-style.md)：团队写作风格（S1-S5 硬规则、官方三实践、四类反模式、验收）。
 - [patterns-and-orchestration.md](references/patterns-and-orchestration.md)：设计模式与编排
   - 上半：五种设计模式（骨架示例、选型与组合）。

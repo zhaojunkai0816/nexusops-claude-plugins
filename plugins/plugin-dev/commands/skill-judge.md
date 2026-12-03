@@ -6,7 +6,7 @@ allowed-tools: ["Read", "Grep", "Glob", "Bash", "TodoWrite", "Skill", "Agent"]
 
 # skill 双轨验收打分
 
-对指定 skill（或插件下全部 skill）跑内容 + 格式双轨验收：三机检基线 → skill-judge 单评 → 验收数字汇总 → 下一步精确命令。评分与验收数字在 `plugin-dev:skill-judge`，手术清单在 `plugin-dev:skill-design` 的 `references/refine-playbook.md`，本命令只做编排。
+对指定 skill（或插件下全部 skill）跑内容 + 格式双轨验收：三机检基线 → skill-judge 单评 → 验收数字汇总 → 下一步精确命令。评分与验收数字在 `plugin-dev:skill-judge`，手术清单在 `/plugin-dev:skill-optimize`，本命令只做编排。
 
 **开工**：TodoWrite 建三阶段任务（机检 → 评分 → 汇总），进入置 in_progress、完成置 completed。
 
@@ -48,5 +48,5 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 - 每 skill 的等级与最重的一条改进（人话，不裸报枚举）。
 - 机检数字对照基线的变化。
 - **收尾下一步精确命令**（可直接粘贴 + 一行理由）：
-  - 有不过项 → 按 `plugin-dev:skill-design` 的 `references/refine-playbook.md` 改后复评（重跑本命令）。
+  - 有不过项 → 按 `/plugin-dev:skill-optimize` 改后复评（重跑本命令）。
   - 全过 → 发版或收录的下一步命令。

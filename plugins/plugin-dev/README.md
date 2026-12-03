@@ -1,15 +1,17 @@
 # plugin-dev
 
-Agent Skill 与插件工程一体插件：**skill 怎么设计与评**（skill-design / skill-judge）+ **插件怎么造**（plugin-structure）+ 入口与校验（create-plugin / judge-skill / plugin-validator）。同一受众（skill 与插件作者），设计、评审、手术、工程结构一个真相源。
+Agent Skill 与插件工程一体插件：**skill 怎么设计与评**（skill-design / skill-optimize / skill-judge 方法论与命令）+ **插件怎么造**（plugin-structure）+ 创建与校验入口（create-plugin 命令 / plugin-validator agent）。同一受众（skill 与插件作者），设计、手术、评审、工程结构一个真相源。
 
 ## 它是什么
 
 | 组件 | 管什么 | 形态与可见性 |
 | --- | --- | --- |
 | `plugin-dev:skill-design` | skill 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词与边界纪律（不写否定边界/归属路由） / 写作编排（操作手册体：祈使句、黑白名单、模板资产化、元内容与级联收敛）/ TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
-| `plugin-dev:skill-judge` | skill 静态质量评审：触发元数据硬门（不过门=可能永远不会被触发，等级封顶）+ 8 维加权锚点评分；deep 多视角与 compare 两两对比 opt-in；机检闭环与验收数字 | 评审工具，`/plugin-dev:skill-judge` 可显式调，质检场景 Claude 也自动加载 |
+| `plugin-dev:skill-judge` | skill 静态质量评审：触发元数据硬门（不过门=可能永远不会被触发，等级封顶）+ 8 维加权锚点评分；deep 多视角与 compare 两两对比 opt-in；机检闭环与验收数字 | 评审方法论，`user-invocable: false`，质检场景 Claude 自动加载 |
 | `plugin-dev:plugin-structure` | 插件工程方法论：组件形态选型 / 目录骨架与发现 / plugin.json 口径 / command 调用与交互纪律 / agent 触发写法 / hook 协议、失败静默与跨平台兼容 / 校验排障 | 方法论，`user-invocable: false` |
-| `/plugin-dev:judge-skill` | 双轨验收打分编排：三机检基线 + skill-judge 单评（批量派子代理）+ 验收数字汇总，产等级与下一步 | 手动入口 command，`/plugin-dev:judge-skill <对象>` |
+| `/plugin-dev:skill-design` | 从零设计并编写 skill 的编排：定位取证 → 设计澄清 → 编写 SKILL.md 与 references → 三机检复验，产改动清单与下一步 | 手动入口 command，`/plugin-dev:skill-design <对象>` |
+| `/plugin-dev:skill-optimize` | 存量 skill 优化手术编排：基线机检 → 按手术清单逐项改 → 复验数字，产改动清单与下一步 | 手动入口 command，`/plugin-dev:skill-optimize <对象>` |
+| `/plugin-dev:skill-judge` | 双轨验收打分编排：三机检基线 + skill-judge 单评（批量派子代理）+ 验收数字汇总，产等级与下一步 | 手动入口 command，`/plugin-dev:skill-judge <对象>` |
 | `/plugin-dev:create-plugin` | 端到端创建引导：需求理解 → 形态与组件规划（判据表）→ 澄清 → 骨架 → 实现 → 校验 → 实测 | 手动入口 command |
 | `plugin-dev:plugin-validator` | 插件校验执行者：manifest/结构/组件/安全全量检查，对齐 `claude plugin validate` 与仓库级机检 | agent |
 
@@ -39,13 +41,15 @@ plugins/plugin-dev/
 │   └── plugin-validator.md         # 插件校验执行者
 ├── commands/
 │   ├── create-plugin.md            # 端到端创建引导（手动入口）
-│   └── judge-skill.md              # 双轨验收打分（手动入口）
+│   ├── skill-design.md             # skill 从零设计与编写（手动入口）
+│   ├── skill-optimize.md           # 存量 skill 优化手术（手动入口）
+│   └── skill-judge.md              # 双轨验收打分（手动入口）
 ├── scripts/
 │   ├── prose-style-check.py        # SKILL.md 质量机检（随插件分发，消费项目可用）
 │   ├── skill-dup-check.py
 │   └── skill-vocab-check.py
 └── skills/
-    ├── skill-design/               # 设计方法论 + 存量手术清单（references：规范对照/TDD 与评测/模式与编排/refine-playbook）
+    ├── skill-design/               # 设计方法论（references：规范对照/TDD 与评测/模式与编排/写作风格）
     ├── skill-judge/                # 静态评审 + 机检验收（references：多视角/对比协议）
     └── plugin-structure/           # 插件工程：形态/结构/manifest/command/agent/hook/校验
 ```

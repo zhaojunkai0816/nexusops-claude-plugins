@@ -1,6 +1,7 @@
 ---
 name: skill-judge
 description: "Agent Skill 静态质量评审：触发元数据硬门（不过门=可能永远不会被触发，等级封顶）+ 8 维加权锚点评分（领域知识密度/执行引导/反模式/工作流完整性/渐进披露/自由度校准/范围聚焦/写作质量），产等级与改进清单；结论级场景可选 deep 多视角评审与 compare 两两对比。当用户要「评估 skill 质量、评审/审查 SKILL.md、给 skill 打分、这个 skill 及格吗、对比两个 skill 选哪个、skill 体检、改进这个 skill」，或写完/改完 skill 要质检、收录或上线外部 skill 前评估时使用。"
+user-invocable: false
 ---
 
 # skill-judge —— Agent Skill 静态质量评审
@@ -15,7 +16,7 @@ description: "Agent Skill 静态质量评审：触发元数据硬门（不过门
 | 结论级场景：新 skill 发版前 / 外部 skill 收录选型前 / 下线合并决策在即且无观测与 eval Δ 可交叉 | deep 多视角 | 先读 [references/multi-perspective.md](references/multi-perspective.md) |
 | 同域两个 skill 二选一 / 同族合并取舍 | compare 对比 | 先读 [references/compare.md](references/compare.md) |
 
-用户没说模式就按单评执行；deep 与 compare 都是 opt-in（多视角 ≈ N 倍 token，不默认跑）。评审产出的改进清单要动手改 → 按 `plugin-dev:skill-design` 的 [refine-playbook.md](../skill-design/references/refine-playbook.md) 逐项手术。
+用户没说模式就按单评执行；deep 与 compare 都是 opt-in（多视角 ≈ N 倍 token，不默认跑）。评审产出的改进清单即后续手术项。
 
 ## 一、评审前提：心智校准
 
@@ -241,7 +242,7 @@ nexusops-plugins md --check plugins/<name>
 - 格式：prose 零 ERROR（表格单格 WARN 允许），dup / vocab 零 WARN，md --check 零待修，宿主 lint 本插件零提醒。
 - 语义：逐段对照，阈值、裁定、命令、落点、引用未漂移。
 
-机检通过不等于合格：内容侧按「模型已经会的全删」判。格式存量数字只是入场线索，格式已净的 skill 照样做内容复评。references 与 SKILL.md 同标准：三机检默认只扫 SKILL.md，reference 人工按同口径收敛。改进清单要动手改，按 `plugin-dev:skill-design` 的 [refine-playbook.md](../skill-design/references/refine-playbook.md) 逐项手术。
+机检通过不等于合格：内容侧按「模型已经会的全删」判。格式存量数字只是入场线索，格式已净的 skill 照样做内容复评。references 与 SKILL.md 同标准：三机检默认只扫 SKILL.md，reference 人工按同口径收敛。改进清单即后续手术项。
 
 ## 四、评审流程（五步）
 
