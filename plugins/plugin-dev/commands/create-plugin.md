@@ -67,7 +67,7 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 
 - **skill**：加载 `plugin-dev:skill-design`。description 第三人称正向触发前置、不写工作流总结；正文祈使句写给模型、只写模型不知道的程序性知识；条件性内容才进 references/；写完用 `plugin-dev:skill-judge` 过一遍静态评审。
 - **command**：读 `plugin-dev:plugin-structure` 第四节。调用形态 = 命令 + 一段描述（禁 --flag 语法）；argument-hint 写人话示例；多阶段命令带 TodoWrite；正文只写本命令。
-- **agent**：读 `plugin-dev:plugin-structure` 第五节。description 触发条件前置 2-4 场景；system prompt 含职责/流程/输出格式；工具最小权限，审查质检类收写工具。
+- **agent**：读 `plugin-dev:plugin-structure` 第五节，设计与写法加载 `plugin-dev:agent-design`。description 触发条件前置 2-4 场景；system prompt 含职责/流程/输出格式；工具最小权限，审查质检类收写工具。
 - **hook**：读 `plugin-dev:plugin-structure` 第六节。确定性检查 command 型优先；失败静默 exit 0；`${CLAUDE_PLUGIN_ROOT}` 引路径；脚本跨平台口径（解释器解析链、无 GNU 专属）。
 
 每个组件完成即更新 TodoWrite。
@@ -77,8 +77,9 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 1. 派 `plugin-dev:plugin-validator` agent 全量校验（结构/清单/组件/安全）。
 2. 必改项当场修；建议项列给用户决定。
 3. skill 组件补静态评审（skill-judge 硬门 + 仓库若有 SKILL.md 机检脚本则跑，零 ERROR）。
-4. `claude plugin validate <插件目录>` 收尾确认。
-5. 报告结论并问用户：现在修，还是先进实测。
+4. agent 组件跑 `agent-check.py`，零 ERROR；触发与任务试派按 `plugin-dev:agent-design` 第八节。
+5. `claude plugin validate <插件目录>` 收尾确认。
+6. 报告结论并问用户：现在修，还是先进实测。
 
 ## 阶段 7 · 实测
 

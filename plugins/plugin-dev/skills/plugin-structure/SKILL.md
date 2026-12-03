@@ -1,12 +1,12 @@
 ---
 name: plugin-structure
-description: "Claude Code 插件工程方法论：组件形态选型（command/skill/agent/hook/CLI）、目录骨架与 manifest、${CLAUDE_PLUGIN_ROOT} 可移植引用、command 调用与交互纪律、agent 触发写法、hook 失败静默与跨平台兼容、校验排障。当用户要「建插件、搭插件骨架、写 plugin.json、写 command/agent/hook、组件不加载、hook 不触发、插件发版前自检」或提到插件结构、manifest、auto-discovery、CLAUDE_PLUGIN_ROOT、matcher、exit 2 时使用。"
+description: "Claude Code 插件工程方法论：组件形态选型（command/skill/agent/hook/CLI）、目录骨架与 manifest、${CLAUDE_PLUGIN_ROOT} 可移植引用、command 调用与交互纪律、agent 结构与字段约束、hook 失败静默与跨平台兼容、校验排障。当用户要「建插件、搭插件骨架、写 plugin.json、写 command/agent/hook、组件不加载、hook 不触发、插件发版前自检」或提到插件结构、manifest、auto-discovery、CLAUDE_PLUGIN_ROOT、matcher、exit 2 时使用。"
 user-invocable: false
 ---
 
 # plugin-structure —— 插件工程方法论
 
-搭插件、写四类组件、过校验的团队口径。skill 本体的写法查 `plugin-dev:skill-design`，质量评分查 `plugin-dev:skill-judge`。官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
+搭插件、写四类组件、过校验的团队口径。skill 本体的写法查 `plugin-dev:skill-design`，质量评分查 `plugin-dev:skill-judge`，agent 设计与优化查 `plugin-dev:agent-design`。官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
 
 ## 场景路由（按需跳读）
 
@@ -14,7 +14,7 @@ user-invocable: false
 | --- | --- |
 | 从零搭一个插件 | 一 → 三顺序读 |
 | 写命令 / 收参数 / 弹窗交互 | 四 |
-| 写子代理 / 调触发 | 五 |
+| 写子代理 / 调触发 | 五（设计方法论查 `plugin-dev:agent-design`） |
 | 写 hook / 跨平台兼容 | 六 |
 | 组件不加载 / 发版前自检 | 二、七 |
 
@@ -144,9 +144,9 @@ frontmatter 团队口径：
 
 ## 五、agent
 
-agent 是独立上下文的执行者：按自己的 system prompt 干完活、返回结果，不做门控与调度。
+agent 是独立上下文的执行者：按自己的 system prompt 干完活、返回结果，不做门控与调度。设计判据、description 写法、system prompt 结构、frontmatter 字段口径、评审与优化一律查 `plugin-dev:agent-design`。本节只留插件工程侧的结构约束。
 
-frontmatter：
+最小骨架：
 
 ```yaml
 ---
@@ -154,32 +154,20 @@ name: code-reviewer
 description: 代码审查执行者。当用户要「审查这段代码、过一遍变更、合并前把关」或提到 code review、变更审查时使用。Use AFTER 实现完成、测试通过。
 model: inherit
 color: blue
-tools: ["Read", "Grep", "Glob"]
-disallowedTools: ["Write", "Edit"]
+tools: Read, Grep, Glob
+disallowedTools: Write, Edit
 ---
 ```
 
-| 字段 | 口径 |
-| --- | --- |
-| `name` | 小写字母数字连字符，3-50 字符；描述角色不描述泛称 |
-| `description` | 调度依据；触发条件前置，写 2-4 个典型场景 |
-| `model` | 缺省 `inherit`，确需特定能力才指定 |
-| `tools` / `disallowedTools` | 最小权限；审查质检类用 disallowedTools 收写工具，不靠提示词自觉 |
+硬规则：
 
-description 只写正向触发：不写否定边界，不写归属路由，不总结工作流。顺序前置用 `Use AFTER …`。
-
-system prompt 正文包含职责、流程、输出格式三件，第二人称写，目标 500-3000 字符：
-
-- 输出给字段级契约，主会话要程序化消费返回值。
-- 评审枚举翻成人话，技术结论字段保留。
-- 项目专属信息不写死，让 agent 运行时 Grep 或 Read 现状。
-- 方法论引用完整 `插件名:skill名`。
-
-校验：
-
-- name 合规。
-- 用 description 的触发说法试派一次，再用不相干说法试误触发。
-- 给典型任务跑通流程、输出契约与边界情形。
+- 必填 `name` 与 `description`，其余字段按需给。
+- `name` kebab-case、3 至 50 字符、与文件名一致、不含冒号。
+- 插件子代理忽略 `permissionMode`、`hooks`、`mcpServers`、`initialPrompt`，写了不生效也不报错。
+- 只读约束落工具层，不靠提示词自觉。
+- 方法论引用完整 `插件名:skill名`，不写裸名。
+- 校验用 `claude plugin validate` 过结构。
+- 触发与任务试派按 `plugin-dev:agent-design` 第八节。
 
 ## 六、hook
 
