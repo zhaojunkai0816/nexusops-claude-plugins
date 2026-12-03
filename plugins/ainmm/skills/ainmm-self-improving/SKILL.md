@@ -134,6 +134,25 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 
 落点纪律：correction / refuted 中含团队级判例与约定的部分必须落团队载体（known-bad-patterns / pitfalls / rules / docs），否则换机器即丢。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿。该栈无底稿时先建文件再收录，单条不成清单。人在插件仓库发版。
 
+### 纠正落在哪一层
+
+同一纠正先判「缺在哪一层」，再定改哪个载体；层判不准就落 memory 记一句下次先查什么，不硬塞：
+
+| 缺的层 | 典型现象 | 改哪里 |
+| --- | --- | --- |
+| description | 该用的 skill 没加载，或不该用的被加载 | skill description 触发词 / 边界 |
+| skill-body | 流程步骤、顺序、判据错 | SKILL.md 正文 |
+| reference | 某栈 / 某场景的条件性细节错 | references/ 对应文件 |
+| rule | 团队约束、偏好、红线没被遵守 | rules / known-bad-patterns |
+| scripts | 工具用法、命令、环境前置错 | scripts/ 或前置检查 |
+| knowledge | 领域术语、事实、决策错 | reference / docs / 知识库 |
+| 一次性执行 | 本次参数 / 路径错，换个任务不复现 | 不沉淀，记 todo 或 outcome |
+
+- 一条纠正只改一层；同一现象跨两层才拆两条。
+- 从「正确做法缺在哪个位置」反推层，不从错误现象猜。
+- 摩擦上报的 `--layer` 用同一套层名，保持观测与落点同口径。
+- 层判不准 → memory 记一句下次先查什么，复现后再判（宁缺毋滥）。
+
 写入检查：新条目落盘前跑确定性近重复检查，fail-open：
 
 ```bash
