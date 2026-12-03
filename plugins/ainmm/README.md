@@ -71,6 +71,15 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 nexusops-observability report                  # 读全局台账；只看某项目加 --project <项目根>
 ```
 
+原始流水（人读时间线）：
+
+```bash
+nexusops-observability show --last 100            # 聚合台账：时间 / 事件 / 会话 / 工作目录 / 载荷
+nexusops-observability show --detail --last 20    # 明细库：含 prompt 明文与完整工具输入
+```
+
+字段统一用全称：`timestamp` / `event` / `session_id` / `working_directory`；明细额外 `tool_name` / `tool_input` / `error` / `response`。旧版位置格式与新 `key=value` 前缀都由 `show` 兼容读取。
+
 - 台账与明细库都在全局 `~/.nexusops/observation/`（目录 700 / 文件 600），不进任何 git、不上传。
 - 报告落 `.claude/reports/ainmm/observation/`（项目内报告根）。
 - `nexusops-observability` 属 CLI 仓 `@nexusops/plugins-observability`（随团队 CLI 分发安装）。
