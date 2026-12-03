@@ -68,7 +68,7 @@
 
 ### 交付设计（`DESIGN.md`）：讲「这次怎么实现」
 
-- 落交付工作空间 `.claude/delivery/<id>/DESIGN.md`，过程产物，不进 `docs/spec`。
+- 落调用方指定的工作空间 `DESIGN.md`，过程产物，不进 `docs/spec`。
 - 装实现叙事：核心链路（先什么后什么 / 失败怎样 / 并发怎么兜）、复杂链路时序图/状态表、分层落位、组件/接口契约、Props、文件落位、API/数据模型设计期细节、性能目标与热点评估。
 - 实现后以代码 / DDL / OpenAPI 为准；交付期之外不把它当长期基准。
 
@@ -153,12 +153,12 @@ requirements/
 - 何时建：
   - story 契约每 story 必产。story 进入技术设计时随 spec 落盘，是合规门的长期基准。
   - feature 共享基线按需。仅当同 feature 有 ≥2 个 story 共享非平凡呈现/交互/契约设计时建；共享内容一两行能说完则不建，直接留在 story 契约或全局架构篇，不塞空壳。
-  - 交付设计 `DESIGN.md`：代码交付必产，落 `.claude/delivery/<id>/`；交付期内是实现与合规核对的实现基准，交付后以代码/DDL/OpenAPI 为准。
+  - 交付设计 `DESIGN.md`：代码交付必产，落调用方指定的工作空间；交付期内是实现与合规核对的实现基准，交付后以代码/DDL/OpenAPI 为准。
 - 内容：
   - story 契约：范围边界（做什么 / 明确不做什么）、结果锚点（产物与消费方 / 证据类型 / 关联 AC/R / 可破坏点）、技术决策 D 表、技术债与临时实现索引、验收锚点索引、对 feature 基线的引用与偏离。禁写实现叙事（核心链路叙述、组件/接口契约、Props、文件落位、时序图/状态表、API/数据模型细节、性能热点评估）。
   - feature 共享基线：跨 story 稳定的呈现/交互结构、共享状态机、共享契约与模型指针、跨 story 技术决策；不装 story 级落位与单 story 决策。
   - 交付设计：核心链路叙述、复杂链路图/状态表、分层落位、组件/接口契约、Props、文件落位、API/数据模型设计期细节、性能目标与热点评估；可引用知识库，不重抄长期契约。
-  - 字段呈现卡片引用 story 的 `R<n>`，不重抄必填/长度等取值；跨 story 稳定的呈现规格进基线，单次实现细节进交付设计，探索稿 / 单次设计稿留 `.claude/specs/<specId>/` 过程产物。
+  - 字段呈现卡片引用 story 的 `R<n>`，不重抄必填/长度等取值；跨 story 稳定的呈现规格进基线，单次实现细节进交付设计，探索稿 / 单次设计稿留调用方指定的工作空间。
   ### 技术决策
 
 - 技术决策带编号（代码追溯锚）：
@@ -380,7 +380,7 @@ metadata:
 - 状态落点：story 文头必写 `metadata.status`（四态其一），feature 不写 `status`；epic `status` 是各 story 汇总值，汇总口径见「生命周期与状态流转」节。
 - ID 全小写：story `id`、`id_prefix`、`domain`、决策 ID（如 `pde-005-d2`）一律小写；ADR 的规范 ID 就是 `name`（`adr-YYYYMMDD-<slug>`），不另写 `id`。
 - 不写作者/日期/决策人：git 回答提交人、时间与拍板人；只保留 `metadata.owner`（运维责任）。
-- spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 契约不写「呈现详设附录节」；跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），单次实现细节进交付 `DESIGN.md`，探索稿 / 单次设计稿留 `.claude/specs/<specId>/`。
+- spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 契约不写「呈现详设附录节」；跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），单次实现细节进交付 `DESIGN.md`，探索稿 / 单次设计稿留调用方指定的工作空间。
 - 决策定义格式固定：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story 契约与基线同形），供 `grep` / 脚本提取。不把决策 ID 再列进 frontmatter（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
 - 机器检查：`ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。

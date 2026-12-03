@@ -26,7 +26,7 @@
 - 样例：`tests/mutation/examples/<specId>.json`。
 - 通用 runner：`tests/mutation/runner/test_ac_mutation.py`（模板见本 skill [`assets/test_ac_mutation.py`](../assets/test_ac_mutation.py)）。
 - 目录固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆。作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
-- `TEST-DESIGN.md` 与变异工作目录留 `.claude/specs/<specId>/mutation/`（过程产物，不入库）。
+- `TEST-DESIGN.md` 与变异工作目录落调用方指定位置（过程产物，不入库）。
 
 ```json
 {
@@ -70,7 +70,7 @@
 - runner 必须读取 `closure_break` 并施加对应破坏，再断言原产物。忽略该字段 = 结果变异必然 survived。
 - 样例值集中表驱动，禁止散落在测试体里的魔法值。测试从 `AC_EXAMPLES_FILE` 读取当前样例。
 - `id` 稳定（`EX-<序号>`），`ac` 用 story 的 AC 标识，`layer` 取 `API` / `UNIT` / `UI`。
-- 样例文件与 runner 是仓库资产：评审、回滚、CI 复用同一份。`.claude/specs/` 只放设计与工作目录。
+- 样例文件与 runner 是仓库资产：评审、回滚、CI 复用同一份。过程设计/工作目录落调用方指定位置。
 
 ## 2. Runner 契约
 
@@ -99,7 +99,7 @@ nexusops-autotest ac-mutation \
   --runner "<测试设计给出的 runner 命令>" \
   --implementation-path "tests/mutation/**" \
   --mutation-level hard --workers 4 --timeout 600 \
-  --work-dir .claude/specs/<specId>/mutation
+  --work-dir .ac-mutation
 ```
 
 - 执行器是公共 CLI `nexusops-autotest`（Node ≥ 24），与 `nexusops-plugins` / `nexusops-host` 一起安装；缺失即报安装指引，不静默放行。

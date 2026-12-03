@@ -14,12 +14,13 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - 开跑预告人工决策点与量级：门控三态、部署先确认、返工 3 轮上限、大批量单元数与波次。
 - 收尾给下一步精确命令（可直接粘贴 + 一行理由）。
 - `$ARGUMENTS` 按自由文本理解；缺关键项用 AskUserQuestion 问。
+- 交付卡唯一落点 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`；`.claude/specs/` 只读旧兼容，不新建、不写入。
 
 ## 步骤表
 
-| # | 动作 | 产物 | 完成判据 | 按需读 |
+| # | 动作 | 产物 | 完成判据 | 读 |
 | --- | --- | --- | --- | --- |
-| 1 | 读任务 + 状态恢复 | 当前交付状态 | 已完成单元提交 sha 可达；wip 单元定 done 或返工 | [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md) |
+| 1 | 读任务 + 状态恢复 | 当前交付状态 | 已完成单元提交 sha 可达；wip 单元定 done 或返工 | 必读 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)，开工先报落点 |
 | 2 | 读项目 rules | Gate / 契约 / 红线 | 缺项标待确认，不阻塞 | — |
 | 3 | 定性路由 | 链路选择 / 单元计划 | 需求基线三态 + 大批量判据 | [batch-splitting.md](../skills/agile-delivery-flow/references/batch-splitting.md) |
 | 4 | 产品 / 设计 | 需规、PLAN、DESIGN、story 契约、feature 基线、flows | product-reviewer PASS；PLAN 与 DESIGN 已写 | /agile-dev:design 流程 |
@@ -34,7 +35,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ### 状态恢复
 
 - 任务带 specId：按 `.claude/delivery/*/INTENT.md` 的 `task:` 定位交付目录，读 `TASKS.md`。
-- 无匹配：Glob `.claude/delivery/*/TASKS.md`；旧 `.claude/specs/*/TASKS.md` 仅作迁移兼容。
+- 无匹配：Glob `.claude/delivery/*/TASKS.md`；旧 `.claude/specs/*/TASKS.md` 只读旧任务，不再新建。
 - 有未完成单元：跳过 done，从首个非 done 续接；不重跑已过门单元。
 - 核对已完成单元的提交 sha 可从当前分支到达；不到的报缺口，不臆造完成。
 - `wip(uncertain)` 单元先核 `git log` / `git status`，定 done 或返工。
@@ -115,7 +116,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 测试设计门
 
-- 触达 UI / E2E / BDD 或含交互 / 状态 / 表单字段的 story：调 qa-designer 产 `.claude/specs/<specId>/TEST-DESIGN.md`，不落码。
+- 触达 UI / E2E / BDD 或含交互 / 状态 / 表单字段的 story：调 qa-designer 产 `.claude/delivery/<id>/TEST-DESIGN.md`，不落码。
 - 主会话跑 AC 覆盖核对（`nexusops-autotest ac`）+ 按 skill 六节结构核。
 - story 契约每条结果锚点必须映射到证据断言与断言层；无映射不上编码。
 - 不可验 AC / 未定义交互态上抛需求侧，不带病进编码。
@@ -133,6 +134,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - `TASKS.md` 与主分支提交只由主会话写。
 - merge 冲突喂回原单元 developer；3 条护栏命中即停下问用户：共享契约冲突、敏感八类冲突、2 轮未解。
 - 派工任务书按 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) 填写；并行单元追加「完工自审」「worktree 纪律」两节。
+- 任务书 `# 交付卡` 填当前卡路径，`# 期望产出` 写具体落点（设计草稿 `design/`、证据 `attachments/`、TEST-DESIGN 卡根）。
 
 ## 评审与门控
 
@@ -166,7 +168,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 ### Gate6 执行
 
 ```bash
-nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/specs/<specId>/mutation
+nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/delivery/<id>/attachments/mutation
 ```
 
 - survived：回 developer / auto-tester 补断言或改表驱动，只重跑受影响变异。

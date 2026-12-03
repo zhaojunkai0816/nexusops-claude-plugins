@@ -54,7 +54,7 @@ allowed-tools: Read, Glob, Grep, Bash, TodoWrite, AskUserQuestion
 
 - 项目 skills：grep 台账 `skill-prompt`/`skill`/`skill-read` 行，口径同 `/ainmm:update` 的「self-improving 学习沉淀效果回写」节。看用过几次、哪些零触发。
 - 项目 rules：**无使用信号**（自动加载没有触发事件）——如实标「只有成本证据，效果靠代理信号」。
-- 评审旁路指标：rounds-to-pass、误报率、判例分级落 `.claude/specs/<specId>/check_reports/`，由交付链消费。
+- 评审旁路指标：rounds-to-pass、误报率、判例分级落调用方指定位置，由交付链消费。
 - 台账缺该维度数据 → 标「无数据」，不推断。
 
 ## 4. 效果证据（能跑两臂的跑两臂）

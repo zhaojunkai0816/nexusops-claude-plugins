@@ -18,24 +18,23 @@ user-invocable: false
 
 ## 一、交付工作空间（状态在文件，不靠会话记忆）
 
-- 一交付一目录：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`，时间戳字典序 = 时间序。
+- 一交付一目录：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`，时间戳字典序 = 时间序；`.claude/specs/` 只读旧兼容，不新建、不写入，旧任务续接仍可读旧 `TASKS.md`。
 - 状态文件：
   - `INTENT.md`：有卡必备。
   - `PLAN.md` / `SUMMARY.md`：代码交付必备。仅需求设计路径 PLAN 只写一行、不写 SUMMARY。
   - `TASKS.md`：大批量必备。
+  - `PRODUCT.md` / `TEST-DESIGN.md`：无 docs 需求库 / 测试设计门触发时。
   - `DESIGN.md` / `DECISIONS.md` / `TODO.md`：按需。
-- 决策台账单一：有卡 `DECISIONS.md`，无卡 `.claude/specs/DECISIONS.md`，同一任务只写一处。
+- 设计草稿（`UI-DESIGN.md`、`ui-states.json`、线框）落 `design/`，证据落 `attachments/`；决策台账有卡 `DECISIONS.md`，无卡不建全局台账，需要留档先建轻量卡。
 - 审查与证据落点：
   - verdict 落 `SUMMARY.md`，需整改/需拍板项落 `DECISIONS.md`。
   - 所有 agent 产出与测试结果落 `attachments/`（gitignore、不入 git）。
 - SUMMARY 不偷渡：它是证据索引不是结论自证。
   - 每条结论带证据指针，测试计数从结果文件重算，diff 对照 PLAN 范围。
   - 无证据或范围外未列 → `INTENT.status` 不得 `done`。
-- 禁把「对话里说过」当唯一状态源，进度与结论以状态文件为准。
-- 过程文件永久保留。
+- 禁把「对话里说过」当唯一状态源，进度与结论以状态文件为准；过程文件永久保留。
 - 交付提交带 `Task: <deliveryId>` trailer，代码与交付目录可反查。
-- 结构由 PostToolUse hook 机检（命名 / INTENT 文头 / 必备文件 / 附件忽略 / 反向引用）。
-- 提交后核对 `Task` trailer 与交付卡的对应，命中按反馈修正。
+- 结构由 PostToolUse hook 机检（命名 / INTENT 文头 / 必备文件 / 附件忽略 / 反向引用）；提交后核对 `Task` trailer 与交付卡的对应，命中按反馈修正。
 - 职责表、文头模板、不重复规则 → [references/delivery-workspace.md](references/delivery-workspace.md)。
 
 ## 二、大批量拆分与并行波次

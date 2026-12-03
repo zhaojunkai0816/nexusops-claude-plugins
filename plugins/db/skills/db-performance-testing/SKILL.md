@@ -89,5 +89,5 @@ MySQL 8：
 
 - 单条查询目标按业务定：核心链路 < 50ms，普通查询 < 200ms。超过要能解释数据量、排序或聚合。
 - 结论四要素：SQL、执行计划关键行（type/key/rows/Extra 或 Scan/Buffers）、数据量、实测耗时。
-- 过程产物落 `.claude/specs/<specId>/performance/`，索引设计结论进项目数据模型文档。
+- 过程产物交调用方落盘，索引设计结论进项目数据模型文档。
 - 并发与吞吐结论交 k6（`performance:performance-testing`），不从单条 SQL 推断。

@@ -33,10 +33,10 @@ nexusops-knowledge docs new <type> --slug <kebab>
       - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规
       - `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— story 契约（范围边界 / 结果锚点 / D 决策 / 债索引）
       - `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md` —— feature 共享基线（按需）
-      - `.claude/delivery/<id>/DESIGN.md` —— 交付设计（过程产物，实现后以代码/DDL/OpenAPI 为准）
+      - 调用方指定的工作空间 `DESIGN.md` —— 交付设计（过程产物，实现后以代码/DDL/OpenAPI 为准）
       - `docs/flows/<链路名>.md` —— 域级关键链路
       - `docs/backlog/` —— 需求池（未确认要做）
-      - 工程产物落 `.claude/specs/<specId>/`；项目级任务清单 → 根 `TODO.md`
+      - 工程流程产物落调用方指定的工作空间；项目级任务清单 → 根 `TODO.md`
       - 内容规约见 `product-design:product-design-method` 的 `requirements-lifecycle`
       - <扫项目现状填实际 epic/feature 清单；空项目写「暂无，按规约新建」>
   ```
@@ -88,7 +88,7 @@ monorepo 模块级 AGENTS.md 薄版（经确认、确有独有复杂度的模块
 ## 不进知识库的归置
 
 - 执行用任务清单：「写个 todo / 任务清单 / 开发顺序 / 排期」→ 仓库根 `TODO.md`（勾选制，干完删或归 git 历史）。
-  - 与 specId 绑定的批次任务 → `.claude/specs/<specId>/`。
+  - 与 specId 绑定的批次任务 → 调用方指定的工作空间。
   - 会话未完成工作 → `.claude/todo/<YYYYMMDD>-<slug>.md`。
 - 环境预装与工作空间初始化 → 项目 `.claude/commands/project-workspace.md`（`/project-workspace` 手动触发）。
   - 范围：外部依赖体检、依赖安装、git hooks、插件补齐。

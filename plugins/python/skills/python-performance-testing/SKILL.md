@@ -104,7 +104,7 @@ def _count(conn, cursor, statement, parameters, context, executemany):
 
 - 结论四要素：热点位置（函数/协程/查询）、调用次数、单次耗时、占比，缺一不成立。
 - 优化前后用同一输入、同一数据量、同一环境对比，只报「感觉快了」不算。
-- 结论落 `.claude/specs/<specId>/performance/`。
+- 结论交调用方落盘。
 - 稳定结论进项目架构/容量文档。
 - 端到端负载与基线对比 → `performance:performance-testing` 的 k6 场景。
 

@@ -5,7 +5,12 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { checkCommit, checkDeliveryFile, checkDocsFile } from '../scripts/delivery-guard.mjs'
+import {
+  checkCommit,
+  checkDeliveryFile,
+  checkDocsFile,
+  checkSpecsFile,
+} from '../scripts/delivery-guard.mjs'
 
 const CARD = '20261202153000-demo'
 
@@ -88,10 +93,39 @@ test('交付卡根目录拒绝额外文件', () => {
   const root = makeProject()
   try {
     const issues = checkDeliveryFile(
-      join(root, '.claude', 'delivery', CARD, 'TEST-DESIGN.md'),
+      join(root, '.claude', 'delivery', CARD, 'ui-states.json'),
       root,
     )
     assert.match(issues.join('\n'), /根目录只放/)
+  } finally {
+    cleanup(root)
+  }
+})
+
+test('PRODUCT 与 TEST-DESIGN 允许在卡根目录', () => {
+  const root = makeProject()
+  try {
+    for (const name of ['PRODUCT.md', 'TEST-DESIGN.md']) {
+      assert.deepEqual(checkDeliveryFile(join(root, '.claude', 'delivery', CARD, name), root), [])
+    }
+    mkdirSync(join(root, '.claude', 'delivery', CARD, 'design'), { recursive: true })
+    assert.deepEqual(
+      checkDeliveryFile(join(root, '.claude', 'delivery', CARD, 'design', 'ui-states.json'), root),
+      [],
+    )
+  } finally {
+    cleanup(root)
+  }
+})
+
+test('写入 specs 会提示只读旧兼容', () => {
+  const root = makeProject()
+  try {
+    const file = join(root, '.claude', 'specs', 'demo', 'PLAN.md')
+    mkdirSync(join(root, '.claude', 'specs', 'demo'), { recursive: true })
+    writeFileSync(file, '# PLAN\n')
+    assert.match(checkSpecsFile(file).join('\n'), /只读/)
+    assert.deepEqual(checkSpecsFile(join(root, '.claude', 'delivery', CARD, 'PLAN.md')), [])
   } finally {
     cleanup(root)
   }

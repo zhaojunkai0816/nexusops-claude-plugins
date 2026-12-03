@@ -1,6 +1,6 @@
 # INTENT.md 模板
 
-> `agile-delivery-flow` 交付工作空间模板。入口建卡时复制本文件，填占位符，不增删固定节。状态语义见 [delivery-workspace.md](../delivery-workspace.md)。
+> `agile-delivery-flow` 交付工作空间模板。落点固定 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`；`.claude/specs/` 只读旧兼容。入口建卡时复制本文件，填占位符，不增删固定节。状态语义见 [delivery-workspace.md](../delivery-workspace.md)。
 
 ```markdown
 ---

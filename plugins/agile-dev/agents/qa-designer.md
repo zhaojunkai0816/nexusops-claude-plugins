@@ -23,7 +23,7 @@ color: green
   - 不可验 AC / 未定义交互态在设计期上抛需求侧，不带病进编码。
   - AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言全部按 skill 规则执行，不凭记忆。
   - UI 状态契约门（项目机制）：story 有 UI/交互面时，必须先有 feature 契约 `docs/spec/.../feature-<x>/ui-states.json`。
-    - 无 feature 契约时可用工作空间草稿 `.claude/specs/<specId>/ui-states.json`。
+    - 无 feature 契约时可用任务书指定工作空间的 `ui-states.json` 草稿。
     - 运行 `加载 ui:ui-states，按其校验命令执行 validate --states <path>` 通过。
     - 契约缺失或失败不进编码。
     - 核对契约 coverage 与交互面清单一致，不适用项理由是否成立。
@@ -106,7 +106,7 @@ color: green
 
 1. 读 AC + 方案。取用户/主会话提供的 AC、需求说明、相关代码位置。
    - 模式由调用方明示（设计模式 / 验收模式 / 覆盖核对）。
-   - 验收模式先读 `.claude/specs/<specId>/TEST-DESIGN.md` 作为核验基准。
+   - 验收模式先读任务书指定工作空间的 `TEST-DESIGN.md` 作为核验基准。
 2. 找既有测试与结构。优先查 code-review-graph 图谱。
 
 #### 图谱查询
@@ -158,7 +158,7 @@ color: green
      - gap 行如实留缺口、不硬造。
      - 对应 feature 下每个 story 都有行（AC 前缀或 story ID 均可）。
      - 矩阵随 feature 基线落 `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md`（主会话落盘，你只交全文）。
-     - `TEST-DESIGN.md` 仍留工作空间不搬 docs，manual/n-a 归 story AC、残余缺口入 debt。
+     - `TEST-DESIGN.md` 仍留任务书指定的工作空间、不搬 docs，manual/n-a 归 story AC、残余缺口入 debt。
 
 ## 产出前自查门
 
@@ -189,7 +189,7 @@ color: green
 
 ## 输出
 
-设计模式：`TEST-DESIGN.md` 全文，交调用方落盘 `.claude/specs/<specId>/TEST-DESIGN.md`。
+设计模式：`TEST-DESIGN.md` 全文，交调用方落盘（落点见任务书 `# 交付卡`）。
 
 - 结构按 `autotest:test-design` 的六节（AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言）。
 - 另附 UI 状态契约校验结果与缺口、待确认点、置信度。
@@ -224,6 +224,6 @@ color: green
 
 公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。产出映射：
 
-- 测试设计→工作空间
+- 测试设计→任务书指定工作空间的 `TEST-DESIGN.md`
 - verdict/计数→`SUMMARY.md`
 - 产出/原始结果→`attachments/`

@@ -60,9 +60,9 @@
   - 每单元过门即最小提交（主会话 commit 不 push）、进度与提交 sha 逐单元回写 `TASKS.md`（跨会话续接）、测试随批闭合不留欠账。
   - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：
-  - 需规落项目文档库 `docs/requirements/`；story 契约（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留 `.claude/specs/`）；交付设计 `DESIGN.md` 落交付卡，实现后以代码/DDL/OpenAPI 为准。
+  - 需规落项目文档库 `docs/requirements/`；story 契约（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留交付卡 `design/`）；交付设计 `DESIGN.md` 落交付卡，实现后以代码/DDL/OpenAPI 为准。
   - 架构知识产物（领域模型/契约语义/数据架构决策）同批落项目地图声明的归属载体（domain/services/architecture 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物；存量 .claude/rules/docs-convention.md 兼容读取）；字段级契约/列结构与 DDL 直接读代码/OpenAPI/模型代码/迁移脚本，不写入知识库。
-  - 执行进度 `TASKS.md`（随交付卡入库，唯一进度状态源）与单元计划 `PLAN.md` 同在交付卡目录；TEST-DESIGN / review patch 等过程产物落 `.claude/specs/<specId>/`。
+  - 执行进度 `TASKS.md`（随交付卡入库，唯一进度状态源）与单元计划 `PLAN.md` 同在交付卡目录；`TEST-DESIGN.md` 落交付卡根目录，review patch 等证据落 `attachments/`。
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md`/`DESIGN.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）。
   - `DESIGN.md` 装实现设计，长期事实回 story 契约；`DECISIONS/TODO` 按需。规约见 [agile-delivery-flow · delivery-workspace](skills/agile-delivery-flow/references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
   - **交付反查**：代码提交带 `Task: <deliveryId>` trailer，`git log --all --grep` 可从代码反查交付目录。
@@ -71,7 +71,7 @@
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）。
   - 返回协议：待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」给，缺决策要素退回重报。
   - 处置：能自主决定的直接定并记「结论+理由+回退」；需用户拍板的汇总问清。
-  - 落点：一行一条记交付卡 `.claude/delivery/<id>/DECISIONS.md`；无交付卡记 `.claude/specs/DECISIONS.md`。
+  - 落点：一行一条记交付卡 `.claude/delivery/<id>/DECISIONS.md`；无卡不建全局台账，需要留档先建轻量卡。
   - 汇总：列「自主 N / 待你确认 M / 遗留 K」；**M 只计确实必须用户拍的项，其余主会话自主定、不阻塞**；M>0 时停下等拍板、不宣称交付。
 
 ## 自交接与并行隔离
@@ -100,7 +100,7 @@
 PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/nexusops-host.sh` → **`nexusops-plugins` 引擎** `commit --only commit-,signature-`）：`git commit` 前核对确定性交付纪律。
 
 1. `debt-<域>-<3位序号>` 标记须在 `docs/debt/` 有对应详情文件。
-2. `.claude/specs|plans|todo/` 过程产物不入库。
+2. `.claude/specs|plans|todo/` 旧兼容与过程产物不入库；交付卡 tracked，`attachments/` 由 .gitignore 排除。
 3. `project.local.yaml` / `*.local` / `.env*` / `.mcp.json`（`.example` 豁免）机器私有配置不入库。
 4. 署名身份核对（`signature-*`；AI 署名与会话 id 自动注入，不剥除）。
 5. `target|dist|build|node_modules|__pycache/` 段仅提醒。
@@ -114,7 +114,8 @@ PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-gu
 
 - 交付卡目录名必须是 14 位时间戳（可带 `-<slug>`）；卡内文件先有 `INTENT.md`。
 - `INTENT.md` 文头必须有 `title` 与 `status`（active/blocked/done），其余键缺失只提示。
-- 卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO 与 `attachments/`、`design/`；过程产物放 `attachments/` 或 `.claude/specs/<id>/`。
+- 卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO/PRODUCT/TEST-DESIGN 与 `attachments/`、`design/`；设计草稿放 `design/`，证据放 `attachments/`；`.claude/specs/` 只读旧兼容。
+- 写入 `.claude/specs/` 会提示只读旧兼容，新产物落交付卡。
 - 写 `SUMMARY.md` 前必须有 `PLAN.md`；写 `attachments/` 前项目 `.gitignore` 必须已排除它。
 - `docs/` 不得引用具体交付卡（只允许交付卡单向引用 docs）。
 - 提交改了交付卡却缺 `Task: <id>` trailer，或 trailer 指向不存在的卡，会提示补正。

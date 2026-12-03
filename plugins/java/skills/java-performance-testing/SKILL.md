@@ -89,7 +89,7 @@ profiler stop --format html
 ## 五、判定与产物
 
 - 火焰图 / arthas：给出「热点方法 + 调用次数 + 单次耗时 + 占比」四要素，缺一不成立。
-- 结论落 `.claude/specs/<specId>/performance/`。
+- 结论交调用方落盘。
 - 稳定结论（长期热点、容量瓶颈）进项目架构 / 容量文档。
 
 ## 红线

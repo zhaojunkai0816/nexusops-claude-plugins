@@ -63,14 +63,14 @@ bootstrap 由主会话执行。`agile-dev:uiux-designer` 无 Bash / Write，不�
 | 资产 | 位置 |
 | --- | --- |
 | 令牌 | 项目根 `design-tokens.json`；`DESIGN.md` 不复制值 |
-| 状态契约 | `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`；草稿在 `.claude/specs/<slug>/ui-states.json` |
+| 状态契约 | `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`；草稿在 `.claude/delivery/<id>/design/ui-states.json` |
 | 可执行约束 | 硬约束逐条标 `lintable` / `testable` / `review-only` |
 
 ## 定范围与落点
 
 - 明确新建、重设计或单点改造；列出影响页面、组件、流程；记录有无设计稿 / 截图。
 - 只出规格，不写代码。
-- 落点按项目 `AGENTS.md`「文档落点」；无约定默认会话内交付，用户要求落盘写 `.claude/specs/<slug>/UI-DESIGN.md`。
+- 落点按项目 `AGENTS.md`「文档落点」；无约定默认会话内交付，用户要求落盘写 `.claude/delivery/<id>/design/UI-DESIGN.md`（无卡先建轻量卡）。
 - 设计系统产物三件：令牌、状态契约、可执行约束清单。落点见「真相落点」表。只产 prose 不算完成。
 
 ## 派 designer
@@ -122,7 +122,7 @@ bootstrap 由主会话执行。`agile-dev:uiux-designer` 无 Bash / Write，不�
 - 待确认点逐条：问题、为什么需要决策、建议含推荐、回退。
 - 有交付工作空间：UI 设计稿与评审结论路径补进 `INTENT.md` 或 `DESIGN.md`。
   - verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
-- 无卡：评审结论与整改项记 `.claude/specs/DECISIONS.md`，随交付汇总告知。
+- 无卡：评审结论与整改项需要留档时建轻量交付卡记 `DECISIONS.md`，随交付汇总告知；不写 `.claude/specs/`。
 - 下一步：
   - 落码用 `/agile-dev:director` 或对应 developer。
   - 补需求用 `/agile-dev:design`。

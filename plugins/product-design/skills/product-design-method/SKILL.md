@@ -67,7 +67,7 @@ user-invocable: false
 - story 契约讲长期约束：范围边界、结果锚点、D 决策、技术债索引。
 - 交付设计 `DESIGN.md` 讲本次实现：核心链路、分层落位、组件契约、文件落位。
 - story 契约每 story 必产，进 `docs/spec/`。
-- 交付设计随交付落 `.claude/delivery/<id>/DESIGN.md`，实现后以代码/DDL/OpenAPI 为准。
+- 交付设计随交付落调用方指定的工作空间 `DESIGN.md`，实现后以代码/DDL/OpenAPI 为准。
 - feature 基线 ≥2 story 共享非平凡设计时建。
 - 技术决策带 D 编号：story 级 `<STORY-ID>-D<n>`、域级 `<DOMAIN>-D<n>`。
 - D 定义在 story 契约或基线，不进交付设计。

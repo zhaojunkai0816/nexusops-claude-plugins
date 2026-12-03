@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // delivery-guard.mjs —— 交付工作空间守卫（PostToolUse，Claude Code / ZCode 共用）。
 //
-// 三条检查：交付卡写盘后的结构与文头（命名 / INTENT / 根目录白名单 / 附件忽略 / SUMMARY 前置 PLAN）、
-// docs 写盘后的反向引用（docs 不得引用具体交付卡）、提交后的 Task trailer 与交付卡对应关系。
+// 四条检查：交付卡写盘后的结构与文头（命名 / INTENT / 根目录白名单 / 附件忽略 / SUMMARY 前置 PLAN）、
+// docs 写盘后的反向引用（docs 不得引用具体交付卡）、specs 写盘提示（旧兼容只读）、
+// 提交后的 Task trailer 与交付卡对应关系。
 // 命中输出 exit 2 + stderr（ZCode 降级 additionalContext + exit 0）；任何内部异常静默 exit 0。
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
@@ -18,6 +19,8 @@ const CARD_FILES = new Set([
   'DESIGN.md',
   'DECISIONS.md',
   'TODO.md',
+  'PRODUCT.md',
+  'TEST-DESIGN.md',
 ])
 const CARD_DIRS = new Set(['attachments', 'design'])
 const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
@@ -114,12 +117,12 @@ export function checkDeliveryFile(filePath, projectRoot) {
   if (!rest.includes('/')) {
     if (!CARD_FILES.has(top)) {
       issues.push(
-        `交付卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO：${top} 不受支持。设计并进 DESIGN.md，过程产物放 attachments/ 或 .claude/specs/<id>/。`,
+        `交付卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO/PRODUCT/TEST-DESIGN：${top} 不受支持。设计草稿放 design/，证据放 attachments/。`,
       )
     }
   } else if (!CARD_DIRS.has(top)) {
     issues.push(
-      `交付卡里只允许 attachments/ 与 design/ 子目录：${top}/ 不受支持。过程产物放 attachments/ 或 .claude/specs/<id>/。`,
+      `交付卡里只允许 attachments/ 与 design/ 子目录：${top}/ 不受支持。设计草稿放 design/，证据放 attachments/。`,
     )
   }
   if (base !== 'INTENT.md' && !existsSync(join(cardDir, 'INTENT.md'))) {
@@ -183,6 +186,19 @@ export function checkDocsFile(filePath) {
   if (!refs.length) return []
   return [
     `知识库文档不能反向引用交付卡：${path}。删掉指向 ${refs[0]} 的引用，把结论直接写进文档；交付卡可以单向引用 docs。`,
+  ]
+}
+
+/**
+ * 检查写入旧兼容工作空间 `.claude/specs/`。新交付产物一律落交付卡，specs 只读旧任务。
+ * @param {string} filePath 被写入的文件绝对路径。
+ * @returns {string[]} 人类可读的问题列表；空数组表示通过。
+ */
+export function checkSpecsFile(filePath) {
+  const path = normalizePath(filePath)
+  if (!/(?:^|\/)\.claude\/specs\//.test(path)) return []
+  return [
+    `旧兼容工作空间 .claude/specs/ 只读：${path}。新交付产物落 .claude/delivery/<id>/（状态文件在卡根，设计草稿放 design/，证据放 attachments/）；确需改旧任务时在 DECISIONS 记原因。`,
   ]
 }
 
@@ -271,6 +287,8 @@ function main() {
       issues = checkDeliveryFile(absolute, cwd)
     } else if (/(?:^|\/)docs\//.test(absolute)) {
       issues = checkDocsFile(absolute)
+    } else if (/(?:^|\/)\.claude\/specs\//.test(absolute)) {
+      issues = checkSpecsFile(absolute)
     }
   }
   if (issues.length) emit(issues)

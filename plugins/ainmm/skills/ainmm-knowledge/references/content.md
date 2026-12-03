@@ -22,7 +22,7 @@
 | 模块 `docs/` | 模块内知识：独有设计 / 内部机制 | 跨模块契约（放工作区，互链） |
 | `MEMORY.md` + `.claude/memory/` | 会话经验：用户纠正 / 验证过的判断 / 工作偏好 | 团队真相（该进 docs 的别塞 memory） |
 | `.claude/pitfalls/` | 踩坑模式（反例 → 正例 → 成因） | 业务事实 |
-| `.claude/specs/` / `.claude/delivery/` | 过程产物与交付状态 | 长期知识（不进 docs/） |
+| 项目工作空间（调用方指定） | 过程产物与交付状态 | 长期知识（不进 docs/） |
 
 - 决策 → `decisions/`。
 - 业务规则 → `domain/`。

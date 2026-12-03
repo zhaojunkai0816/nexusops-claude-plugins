@@ -17,7 +17,7 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 - 与 feature 基线同目录：`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。
 - 一个 feature 一份，同一 feature 下多个 story 共享。
 - story 文档只引用 screen / state ID。
-- feature 基线尚未建立时先落 `.claude/specs/<specId>/ui-states.json` 草稿，feature 基线定稿时移入 `docs/spec`，不留第二份。
+- feature 基线尚未建立时先落调用方指定位置草稿，feature 基线定稿时移入 `docs/spec`，不留第二份。
 - screen 太多（>8 个）或文件 >300 行，再按 screen 组拆子文件，不要一上来就拆。
 
 ## 二、schema 与版本

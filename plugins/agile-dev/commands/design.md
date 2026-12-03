@@ -119,7 +119,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - epic 层：`docs/requirements/epic-<english-kebab>/_index.md`。新建写全稿，既有写增量段。
 - feature 层：建 `feature-<english-kebab>/` 子目录。
 - story 层：`docs/requirements/epic-<name>/feature-<name>/story-<语义标识>.md`。
-- 无文档库：fallback `.claude/specs/<id>/SPEC.md` 并说明。
+- 无文档库：建轻量交付卡，需求稿落 `.claude/delivery/<id>/PRODUCT.md`，技术设计落 `DESIGN.md`，并说明。
 - 引用项目内文件用 markdown 相对链接。
 - 禁绝对路径。
 - 可读性：块 ≤300 字、列举即列表、标题不跳级、禁嵌套全角括号。

@@ -152,7 +152,7 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
 | 类型 | 破坏对象 | 执行 | 版本化资产 | 运行产物 |
 | --- | --- | --- | --- | --- |
 | 源码变异 | 生产代码（算符 / 常量） | `mutator` CLI | 作用域配置 + 等价变异豁免台账 | `.metrics/mutate/*.edn` |
-| 测试资产变异 | AC 样例值 + 结果产物 | `nexusops-autotest ac-mutation` | 样例 + runner 脚本 | `.claude/specs/<specId>/mutation/` |
+| 测试资产变异 | AC 样例值 + 结果产物 | `nexusops-autotest ac-mutation` | 样例 + runner 脚本 | 调用方指定 |
 
 - 表中运行产物都 gitignore，不入库。
 - 源码变异不持久化变异体，入库的是可复现三件套（scope、阈值、等价变异豁免），快照按当前代码由 CI 重建，历史趋势看 CI artifacts。

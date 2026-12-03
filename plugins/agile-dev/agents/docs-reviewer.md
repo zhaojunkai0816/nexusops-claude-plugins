@@ -30,7 +30,7 @@ omitClaudeMd: true
 - 不满足的列出来并指出去处。
 - 载体分流：决策 → `decisions/`，业务规则 → `domain/`。
 - 契约语义 → `services/`，任务清单 → 仓库根 `TODO.md`。
-- 过程态 → 工作空间。
+- 过程态 → 调用方指定的工作空间。
 - 过程态零残留：批次计划、待确认处置、调研基线。
 - 无 `.claude/specs|todo|plans|reports` 引用。
 - 文件名是内容语义，无里程碑、版本、日期标签。

@@ -51,7 +51,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 已有定稿需规 / story 契约 / 交付设计 → Read 按它；没有 → 用 CRG 影响面 + 项目现有代码约定推方案。
 - 按加载表加载本栈架构节点 skill（如 `java:ddd-code-style`、`react:react-coding-method`）。
 - 产出 **3–5 行方案**，会话内给用户：改动文件/模块｜接口契约变化（有/无）｜数据模型变化（有/无）｜风险与待确认点。方案明确即继续实现，不额外等确认；出现方向性分歧或高风险项才停下问。
-- 只有涉接口契约或 DB 变更才落 `.claude/specs/<slug>/PLAN.md`；其余不落盘。
+- 只有涉接口契约或 DB 变更才建轻量交付卡并落 `INTENT.md` + `PLAN.md`；其余不落盘。
 - 方案阶段发现命中「新增契约 / 迁移 / 多模块」→ 停，建议 `/agile-dev:director`。
 
 ## 3. 实现节点
@@ -65,7 +65,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - Gate3 单测 —— **只跑受影响集**（改动对应测试 + 被改符号的调用方测试），全绿才算过；作用域判定与全量触发条件见 [../skills/agile-delivery-flow/references/affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。没触发条件不许跑全量
 - **门控三态**：`PASS` / `FAIL(原因)` / `SKIP(原因)`——`SKIP(替代补验: 手段)` 已做等价检查、可继续但不算 PASS；`SKIP(未验: 原因)` 无替代、不提交，停下问用户；`SKIP(不适用: 原因)` 仅用于该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。所有 SKIP 汇总显式列出。
 - 触达 UI 视觉/交互的批次，按 ui:ui-design 过 P0 七条并渲染真实页面检查；P0 零命中再进收尾审查，截图与未跑项记入交付说明。
-- 触达 UI 交互状态（弹窗/提交/空态/权限/跳转）的改动，按 ui:ui-states 产状态清单并 `validate`，放 `.claude/specs/<slug>/ui-states.json`；纯样式/文案微调免。
+- 触达 UI 交互状态（弹窗/提交/空态/权限/跳转）的改动，按 ui:ui-states 产状态清单并 `validate`，落轻量交付卡 `design/ui-states.json`；纯样式/文案微调免。
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
 - 临时实现/兼容绕行允许，但**不允许无账**：现场留 `debt-<域>-<3位序号>: <维护成本>` 标记，项目有 `docs/debt/` 台账时按模板建详情文件（`debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`，固定小节：成因与取舍 / 影响 / 偿还方案即建议/成功判据/回退/触发/承接 / 证据）——只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）；无台账则在收尾审查报告列出，提示补建——不做「小改动」豁免。
 
@@ -134,7 +134,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - **交付工作空间**：满足建卡门槛（改契约/表结构、跨模块、大批量等）时，按 `../skills/agile-delivery-flow/references/delivery-workspace.md` 找已有目录（复用并报一句当前状态）；无则建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` + `INTENT.md`（按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/intent.md` 填）+ `PLAN.md`（3–5 行）。
   - 收尾写 `SUMMARY.md`，按 `${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/delivery-summary.md` 填；代码审查 verdict→`SUMMARY.md`、需整改项→`DECISIONS.md`、agent 产出/测试结果→`attachments/`。
   - 确保 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）；过程文件永久保留，不删除。
-  - 未满足门槛时只写 ainmm 任务台账、不建目录；决策与风险记 `.claude/specs/DECISIONS.md` 并随交付汇总告知。
+  - 未满足门槛时只写 ainmm 任务台账、不建目录；决策与风险需要留档时建轻量交付卡，不写 `.claude/specs/`。
 - **汇总前先重验事实**：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致；确认不了的删掉该项，不写「应该/大概」。
 - **汇总交付**：改动清单（文件 + 摘要）｜各节点的验证结果（含测试范围与全量触发条件）｜**没做或跳过的**（每条写替代补验/未验/不适用 + 原因；无则「无」）｜文档同步结果（更新文件 / 「无文档同步项」）｜决策与风险（自主决定 N 项 / 待你确认 M 项 / 遗留风险 K 项）｜沉淀结果（落点 / 「本轮无沉淀项」）｜现场清理（清单 / 「无清理项」）｜审查结论｜待确认点。**有待确认项或存在未验证的降级交付时明确「停在这里等你拍板」**，不说已交付。
 
