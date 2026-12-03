@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // provenance.mjs —— 提交溯源：会话键检测与 Provenance-Session trailer 注入。
 //
-// 配置读 project.yaml 的 nexusops.rules.provenance（enabled / tool_env_map），
+// 配置读 project.yaml 的 nexusops.rules.provenance（enabled / tool_env_map / tool_signature_map），
 // 统一交 nexusops-plugins CLI 解析（`config nexusops.rules.provenance -f json`）。
 // append 幂等注入工具署名与会话键（commit-msg 接线），detect 输出工具检测行（post-commit 接线）。
 // 不写任何状态文件；CLI 不可用 / 配置缺失一律 fail-open 为关闭。
@@ -16,10 +16,7 @@ const DEFAULT_TOOL_ENV_CHAIN = [
 ]
 const SESSION_LINE = /^provenance-session:/i
 const TRAILER_LINE = /^[A-Za-z][A-Za-z0-9-]*:(\s|$)/
-// AI 会话提交必须带工具署名；未收录的工具不注入，交给宿主原生署名。
-const ATTRIBUTION_BY_TOOL = {
-  'claude-code': 'Claude Code <noreply@anthropic.com>',
-}
+const CO_AUTHOR_LINE = /^co-authored-by:/i
 
 /** 读 provenance 配置：交 CLI 解析项目配置；缺失 / 格式错 fail-open 为关闭。 */
 function readSettings() {
@@ -31,23 +28,32 @@ function readSettings() {
     shell: process.platform === 'win32',
   })
   if (result.status !== 0 || typeof result.stdout !== 'string' || result.stdout.trim() === '') {
-    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
+    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN, signatures: {} }
   }
   let prov
   try {
     prov = JSON.parse(result.stdout)
   } catch {
-    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
+    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN, signatures: {} }
   }
   if (prov === null || typeof prov !== 'object' || Array.isArray(prov)) {
-    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN }
+    return { enabled: false, chain: DEFAULT_TOOL_ENV_CHAIN, signatures: {} }
   }
   const map = prov.tool_env_map
   const chain =
     map !== null && typeof map === 'object' && !Array.isArray(map)
       ? Object.entries(map).filter(([, value]) => typeof value === 'string')
       : DEFAULT_TOOL_ENV_CHAIN
-  return { enabled: prov.enabled === true, chain }
+  const signatureMap = prov.tool_signature_map
+  const signatures =
+    signatureMap !== null && typeof signatureMap === 'object' && !Array.isArray(signatureMap)
+      ? Object.fromEntries(
+          Object.entries(signatureMap).filter(
+            ([, value]) => typeof value === 'string' && value.trim() !== '',
+          ),
+        )
+      : {}
+  return { enabled: prov.enabled === true, chain, signatures }
 }
 
 /** 按检测链取工具与会话。 */
@@ -95,13 +101,24 @@ function appendSessionTrailer(content, sessionId) {
   )
 }
 
-/** 幂等注入 AI 工具署名；未知工具不注入。 */
-function appendAttribution(content, tool) {
-  const identity = ATTRIBUTION_BY_TOOL[tool]
-  if (identity === undefined) return content
-  const line = `Co-Authored-By: ${identity}`
-  const normalized = line.toLowerCase()
-  return appendTrailer(content, line, (candidate) => candidate.trim().toLowerCase() === normalized)
+/**
+ * 宿主未署名时按配置兜底注入工具署名。
+ * 消息里已有任一 `Co-Authored-By` 即视为宿主已注入，不再追加；身份映射来自项目配置。
+ * @param {string} content - 提交信息原文。
+ * @param {string} tool - 检测到的工具标识。
+ * @param {Record<string, string>} signatures - 工具 → 署名身份映射。
+ * @returns {string} 注入后的提交信息。
+ */
+function appendAttribution(content, tool, signatures) {
+  if (content.split(/\r?\n/).some((line) => CO_AUTHOR_LINE.test(line))) return content
+  const identity = signatures[tool]
+  if (typeof identity !== 'string' || identity.trim() === '') return content
+  const line = `Co-Authored-By: ${identity.trim()}`
+  return appendTrailer(
+    content,
+    line,
+    (candidate) => candidate.trim().toLowerCase() === line.toLowerCase(),
+  )
 }
 
 const argv = process.argv.slice(2)
@@ -131,7 +148,7 @@ if (command === 'append') {
   if (result.sessionId === null) process.exit(0)
   try {
     let content = readFileSync(file, 'utf8')
-    content = appendAttribution(content, result.tool)
+    content = appendAttribution(content, result.tool, settings.signatures)
     if (settings.enabled) content = appendSessionTrailer(content, result.sessionId)
     writeFileSync(file, content)
   } catch {

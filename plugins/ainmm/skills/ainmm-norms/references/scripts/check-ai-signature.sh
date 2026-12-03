@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 提交署名 + 会话 id 注入（commit-msg 钩子薄入口）。
-# 署名（插件仓 ADR-20261121）：AI 会话提交必须带工具署名（Co-Authored-By），由本钩子
-# 机写（provenance append，不依赖宿主注入）；signature-unknown-identity（WARN）对未知
-# Co-Authored-By 身份提醒确认，不阻断。
+# 署名（插件仓 ADR-20261121）：多数宿主会自行注入 Co-Authored-By；消息里没有署名时，
+# 本钩子按 project.yaml 的 tool_signature_map 兜底机写；signature-unknown-identity（WARN）
+# 对未知 Co-Authored-By 身份提醒确认，不阻断。
 # 溯源：项目 project.yaml 的 rules.provenance.enabled: true 时，追加一行
 # Provenance-Session；署名与会话键都由与本脚本同目录的 provenance.mjs 处理（安装器随
 # 门禁脚本一并落 scripts/；定位不到时静默跳过）；失败静默不阻塞提交。
