@@ -79,7 +79,7 @@
 | 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR 命名 | `docs check` + [structure.md](structure.md) |
 | 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + 目标计划 |
 | 深度 | 「知识文档深度契约」节契约逐项核 | `nexusops-knowledge audit` 的 `required_sections` / `depth_score` + 语义复核 |
-| 格式 | frontmatter schema、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构 | `docs check` + `nexusops-knowledge audit` 的 `prose` 指标 |
+| 格式 | frontmatter schema（入口 `docs/README.md` 与目录 README 免）、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构 | `docs check` + `nexusops-knowledge audit` 的 `prose` 指标 |
 | 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-knowledge docs drift` |
 | 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `nexusops-knowledge audit` + `docs check` |
 
@@ -87,7 +87,7 @@
 
 | 动作 | 用途 | 执行约束 |
 | --- | --- | --- |
-| `normalize-header` | frontmatter / 保鲜字段 / 链接 / docs/README 目录表与知识地图规范化 | 全量执行；`confirmed` 文档只给 diff |
+| `normalize-header` | frontmatter / 保鲜字段 / 链接 / docs/README 目录表与知识地图规范化；入口 README 只规范正文与目录表，不补文头 | 全量执行；`confirmed` 文档只给 diff |
 | `replace-process-ref` | 过程产物引用改为长期载体（ADR/docs）或就地蒸馏结论 | 过程产物结论已由长期载体接管时删引用；否则先蒸馏 |
 | `move` | 错位文档归位 | `git mv` 保历史；同批修相对链接 |
 | `merge` / `split` | 重复合并 / 超大拆分 | 保留信息全的一份；拆分后 README 总览 + 每域一文件 |

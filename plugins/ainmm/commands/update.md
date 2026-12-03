@@ -178,7 +178,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - 标记孤儿，不删第三方参考目录。
 - **结构合规对账**：`docs/` 出现规范外顶层自造目录/错位文件/非规范命名 → 列迁移清单提议归拢进规范目录（本命令的结构重组模式执行），用户确认后迁移；不沿用自造结构做增量治理。
 - **知识文档文头对账**（建议级，只提示不拦）：
-  - 文头元数据（三键信封：`name`/`description`/`metadata`；`metadata` 按类型带 `type`/`status`/`originSessionId`/`confirmed`，`sop/` 另必填 `owner` 与 `last_verified`；状态用固定英文枚举）缺失或不完整 → 提示补（通用字段规约「可选但推荐」，ADR 决策人 / sop 负责人为必填，判据见 `ainmm:ainmm-knowledge` 的文头元数据节，不在此复制；同一字段 frontmatter 与 blockquote 两处重复 → 提示去重）。
+  - 文头元数据（三键信封：`name`/`description`/`metadata`；`metadata` 按类型带 `type`/`status`/`originSessionId`/`confirmed`，`sop/` 另必填 `owner` 与 `last_verified`；状态用固定英文枚举）缺失或不完整 → 提示补。
+    - 对象是 `docs/` 下知识文档；根 `docs/README.md` 与目录 README 是导航载体，不写文头。
+    - 通用字段规约「可选但推荐」，ADR 决策人 / sop 负责人为必填，判据见 `ainmm:ainmm-knowledge` 的文头元数据节，不在此复制；同一字段 frontmatter 与 blockquote 两处重复 → 提示去重。
   - 来源/关联指向 `.claude/specs/`、`.claude/todo/`、`.claude/plans/` 等 gitignore 过程产物 → 提示改指 ADR / `docs/` 长期文档（读者 clone 后不可见，链接即死链）。
   - `状态: deprecated` 的文档仍被 `docs/README.md` 目录表/知识地图或别的文档当有效引用 → 提示复核（改废弃指针 / 移出目录表 / 人工确认删除），**不自动删**。
   - `docs/flows/*.md` 缺文头「校准状态」（`设计稿`｜`已校准（<日期>）`）→ 提示补；`docs/spec/**/story-*.md` 缺反向 story 链接 → 提示补。

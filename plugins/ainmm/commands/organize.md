@@ -15,6 +15,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 - 文档生命周期去留（该不该留、该归谁）→ 人工决定（本命令只标 `delete-candidate`）
 - 纯机械增量漂移（链接 / 规则过时）→ 项目上下文对账
 - 老项目整体结构重组 → 项目结构重组
+- 根 `README.md` 门面正文与 `AGENTS.md` 地图正文的整篇重写 → 不在本命令；只机械同步 `AGENTS.md` 目录结构段与根 README 的仓库组成行。用户点名要改时先确认职责边界，别把项目门面压成指针索引。
 
 ## 模式（按用户意图路由，不解析开关）
 
@@ -105,7 +106,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 阶段 3 · 格式规范化（全量，不只修命中的）
 
-对 `docs/` 全部文档统一：
+对 `docs/` 下的知识文档统一；根 `docs/README.md` 与目录 README 是导航载体，不写 frontmatter（直接 `#` 标题开头，不补 `name` / `description` / `originSessionId`）：
 
 - frontmatter 标准键：`name` / `description` / `metadata.type` / `metadata.status` / `originSessionId`（`nexusops-host session-id` 取真实值，禁照抄存量）/ `confirmed` / `source_files` / `anchor_commit`（按文档类型取舍）。
 - blockquote 只放 frontmatter 装不下的叙述性溯源；同一字段不两处重复。
@@ -170,13 +171,20 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 ## 阶段 6 · 复核与迭代
 
-跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。同步 AGENTS.md「目录结构」段（移动改变了顶层结构时机械对账）、`docs/README.md` 知识地图。
+跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。
+
+收尾同步（只做机械对账，不重写正文）：
+
+- `AGENTS.md`「目录结构」段：移动改变了顶层结构时对账。
+- `docs/README.md` 知识地图：与实际目录一致。
+- 根 `README.md`：仓库组成变化时只同步「仓库里有什么」一行，门面正文不重写。
+- 根 `CLAUDE.md` 存在 → 按 `ainmm:update` 的合并退役口径处理（独有内容并入 `AGENTS.md`、Claude Code 专属移 `.claude/rules/`）后删除，不新建。
 
 ### 验收记分卡（Definition of Done）
 
 | 维度 | 通过标准 |
 | --- | --- |
-| 格式 | `docs check` 的 docs-* ERROR 零命中；全部文档 frontmatter/保鲜字段符合标准；docs/README 目录表与知识地图齐全；正文块 ≤300 字、标题不跳级 |
+| 格式 | `docs check` 的 docs-* ERROR 零命中；知识文档 frontmatter/保鲜字段符合标准（入口 README 免文头）；docs/README 目录表与知识地图齐全；正文块 ≤300 字、标题不跳级 |
 | 分组 | 无规范外顶层目录；无错位文档；重复文档已合并；超大文档已拆分；应有目录/主题文档不缺 |
 | 深度 | 每篇应存在的文档满足深度契约（必含小节齐全、结构性断言带证据、链路/架构有图）；`depth_score` ≥ `audit.depth_threshold`（默认 0.7） |
 | 保鲜 | 纳管文档有 `source_files` + `anchor_commit`；`docs drift` 无未处理命中（例外在报告注明） |
@@ -217,4 +225,5 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 - AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（spec/需规用 `metadata.status`，不标此句）；业务规则语义（为什么）不凭代码臆断，留白人工补。
 - 架构内容禁绕过 `architecture:explore` 裸写——无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
 - 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对链接，禁绝对路径。
+- 入口 README（`docs/README.md`、目录 README）不写 frontmatter；根 `README.md` 是项目门面、`AGENTS.md` 是地图，只同步目录行，禁整篇重写成指针索引。
 - 删除/归档不执行（交人工核对存活副本 / 证据）；移动用 `git mv`；不自动提交。

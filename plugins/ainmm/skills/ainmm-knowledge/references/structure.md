@@ -94,6 +94,7 @@ monorepo 模块级 AGENTS.md 薄版（经确认、确有独有复杂度的模块
   - 范围：外部依赖体检、依赖安装、git hooks、插件补齐。
   - 机器私有值仍在 `project.local.yaml`。
 - 标准根载体 `README.md` / `AGENTS.md` / `TODO.md` / `project.*.yaml` 按职责就地保留，不迁进 `docs/`。
+  - 根 `README.md` 是项目门面：讲「是什么 / 怎么开始 / 仓库组成 / 关键命令」，不是知识库索引；派生清单（skill 表、状态表）用一行源命令指针，不整篇改成目录表。
 
 ## 存量迁移
 

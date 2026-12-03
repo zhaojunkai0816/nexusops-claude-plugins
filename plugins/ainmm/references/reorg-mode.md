@@ -88,7 +88,7 @@
 - **正文位置**：`.claude/memory/<name>.md`（散落在根/全局/其他目录 → 归位）。
 - **gitignore**：`.gitignore` 缺 `.claude/memory/` 与 `MEMORY.md` 两行 → 补（机械项）；误被 git 跟踪 → `git rm --cached` 提议（用户确认）。
 - **团队知识误入 memory**：三判据命中的条目 → 列迁移清单（搬归属载体，memory 留指针或删，用户确认）。
-- **frontmatter**：正文缺 name/description/metadata.type 任一 → 补。
+- **frontmatter**：正文缺 name/description/metadata.type 任一 → 补（根 `docs/README.md` 与目录 README 是导航载体，不写文头，免检）。
 - **索引↔正文对账**：孤儿正文（有正文无索引行）/ 悬空索引（有索引无正文）→ 对账修正。
 - **过时 memory**：引用 file:line/运行时行为前先核对当前代码，过时则修正或删除，同步索引。
 

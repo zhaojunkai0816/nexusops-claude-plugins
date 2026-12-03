@@ -53,6 +53,7 @@
 
 ### 文头元数据（frontmatter）
 
+- 适用范围：`docs/` 下的知识文档。知识库入口 `docs/README.md` 与目录 README 是导航载体，不是检索目标，不写 frontmatter，直接以 `#` 标题开头（`nexusops-knowledge docs new readme` 即如此生成）。
 - 三键信封：`name` / `description` / `metadata`。
 - 结构化字段全写 YAML frontmatter，blockquote 只放装不下的叙述性溯源。
 - `name` 等于文件名去 `.md`。
