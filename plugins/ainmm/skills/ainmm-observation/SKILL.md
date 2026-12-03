@@ -127,6 +127,15 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 调优后同步版本、push、重启生效。
 - 下个窗口验证：§3 该领域零触发会话数应下降。
 
+## 跨项目摩擦回流
+
+判跨项目重复时，按项目各跑一次 `nexusops-observability report --project <项目根>`，比对 §4C 的层/skill：
+
+1. 同一 (layer, skill) 在 ≥2 个项目出现 → 插件改进候选。
+2. 候选按 `ainmm:ainmm-self-improving` 的 D1-D5 门判：D2 不过留项目载体，D2 过才提议进插件库。
+3. 提议只给证据（项目数 / 条数 / 一行 memo 样例）、目标载体、建议改法；不改插件库、不自动提 PR。
+4. 维护者在插件仓走 `plugin-dev` 流程发版；回流后下个窗口看该层密度是否下降。
+
 ## 红线与局限
 
 - 只出聚合指标与文件路径，不输出 prompt 明文或代码内容。
