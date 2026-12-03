@@ -104,7 +104,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**mod 阻塞事件链——observe 型 `next(e)` 直通；拦截/改写型 `.catch` fail-open。
 - **禁**npm 包式结构。
 - **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（command）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 ainmm-norms 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
-- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 不可被模型自动或经 Skill 工具程序化调用）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。
+- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 不可被模型自动或经 Skill 工具程序化调用）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。**例外**：`project:version-management` 是选装版本模块的 references 载体（ainmm init/update 在用户确认启用后直接 Read），保留 `disable-model-invocation: true` 以不进常驻上下文，不算纯手动入口。
 - **禁**skill（含 references）反向引用消费它的 agent/插件命令——引用方向单向 agent → skill；分工说明只放插件 README / plugin.json description（例外：跨插件协作契约 reference 与观测事实陈述）。
 - **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——一律完整 `插件名:skill名`；已收录同源用自家版；未收录外部 skill 只作可选增强，MANDATORY 依赖先收录再引用。
 - **禁**frontmatter 列表用内联数组。
