@@ -35,6 +35,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 
 - 快照 / 意图覆盖率低：声明「本窗 §2-§4 可信度受限」，不硬凑结论。
 - mod 覆盖率低：声明「§5 样本薄、跨口径不可环比」。
+- §4C 无数据：旧版 CLI 无 `friction` 子命令或 self-improving 未上报，如实标注，不影响 §1-§4。
 - 覆盖率随新数据积累自然回升。
 
 ### 补写反馈
@@ -67,6 +68,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | 产出归因 §5D | head 快照区间 commit | session-start/stop/task head= | 回答 token 烧出哪些 commit |
 | 工具失败 §5E | err 聚合 + distill 候选 | err= + distill 文件 | 错误重复基线，候选不自动落盘 |
 | outcome §4B | 收尾自报 success/failure | skill 事件 | disputed 判据见反馈回路 |
+| 纠正密度 §4C | friction 条数 / 会话，按资产层与类型分布 | friction 行 | 先看层分布；跨项目重复的层/skill 是插件改进候选；会话 <20 只作线索 |
 
 口径细则：
 
@@ -98,6 +100,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | §5D | 会话产出归因 |
 | §5E | 工具失败与模式候选 |
 | §4B | outcome 信号 |
+| §4C | 纠正密度（摩擦事件，按资产层/类型/关联 skill） |
 | §6 | 口径备忘 |
 | §7 | 反馈建议，模型补写 |
 
@@ -116,6 +119,8 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | §5E 工具异常 | 核对使用姿势或环境 |
 | §5E 固化线索 | 走 `ainmm:ainmm-self-improving` 升维判据 |
 | §4B disputed | failure ≥2 且 success=0 且跨 ≥2 会话 → `/ainmm:update` 降权或停用 |
+| §4C 高频资产层 | description 多 → 补触发词；skill-body 多 → 改流程；reference/rule 多 → 补知识；scripts 多 → 修前置检查 |
+| §4C 跨项目重复 | 同一层/skill 在 ≥2 个项目出现 → 插件改进候选，按载体晋升门决定去向 |
 | 反模式分级 | P0 进 rules 红线、P1 完整清单、P2 review 建议 |
 
 - observe 只列清单，不自动改。

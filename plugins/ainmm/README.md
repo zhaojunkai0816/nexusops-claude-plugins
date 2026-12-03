@@ -32,7 +32,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | skill | `ainmm:ainmm-guide` | 成熟度评估（五维打分 → ML1-ML5 + 短板）与逐级提升路径。 |
 | skill | `ainmm:ainmm-norms` | 协作规范方法论：协作契约、memory 存放、Gate0-6、陷阱三层、代码探索、上下文分层与载体卫生；`/project:new` 生成项目机制 rules 的骨架。 |
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
-| skill | `ainmm:ainmm-observation` | 自进化观测：对观测台账出维护视角报告（消费总览/死 skill/漏触发/过度触发），驱动 description 调优。 |
+| skill | `ainmm:ainmm-observation` | 自进化观测：对观测台账出维护视角报告（消费总览/死 skill/漏触发/过度触发/纠正密度），驱动 description 调优与插件改进候选。 |
 | skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计三份，按任务读）：结构与落点、内容写法、保鲜审计、todo / memory 载体。 |
 | hook | 观测采集·快照层 | 经 `nexusops-observability capture` 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写全局台账。 |
 | hook | 全记录明细库 | 全局台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
@@ -129,7 +129,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 观测方法论（自进化闭环）见 [skills/ainmm-observation/SKILL.md](skills/ainmm-observation/SKILL.md)（单文件自包含）—— 插件库维护视角指标（消费总览/死 skill/漏触发候选/过度触发候选，样本底线 20）+ 插件级 hook 采集（三类消费形态 + 意图分桶 + 插件快照 → 全局台账 `~/.nexusops/observation/`）。
 
-报告侧：确定性报告 `nexusops-observability report`（CLI 仓 `@nexusops/plugins-observability`，口径钉死可复现，模型只解释）+ 载体卫生扫描 `nexusops-insight harness`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
+报告侧：确定性报告 `nexusops-observability report`（CLI 仓 `@nexusops/plugins-observability`，口径钉死可复现，模型只解释；含 §4C 纠正密度——摩擦条数/会话、按资产层与类型分布）+ 载体卫生扫描 `nexusops-insight harness`（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）。
 
 反馈调优 + description 边界声明 + 反模式分级 + v0.13 指标验尸教训。采集与意图分桶表内置在 `nexusops-observability`。
 

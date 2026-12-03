@@ -17,7 +17,7 @@ user-invocable: false
 | 3 | 补元数据三件套 | 无证据结论已删，边界能匹配 |
 | 4 | 按落点路由写盘 | 团队级内容在 rules / pitfalls / docs |
 | 5 | 跑近重复检查 | 无 ≥0.85 平行副本，或已合并改写 |
-| 6 | 报 outcome | 失败给一句话原因；工具缺失跳过并说明 |
+| 6 | 报 outcome + 摩擦事件 | 失败给一句话原因；纠正/驳回逐条上报；工具缺失跳过并说明 |
 
 中途被打断或上下文压缩前，未提取完的学习事件落 `.claude/todo/<YYYYMMDD>-<slug>.md`，条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办记录格式」（§3.2）。下次会话续提，事件不随会话蒸发。
 
@@ -67,6 +67,21 @@ nexusops-observability outcome <success|failure> --skills "<逗号分隔全名>"
 - 结果只认 success / failure，失败的一句话原因最有价值，是负例反哺原料。
 - 采集免闸门。`command -v nexusops-observability` 为空时跳过并说明依赖未安装，不阻塞收尾。
 - 观测被关闭时静默跳过，不报错。
+
+### 摩擦上报
+
+每条 correction / refuted 收尾时上报一条摩擦事件，供观测报告算「纠正密度」（条数 / 会话）：
+
+```bash
+nexusops-observability friction --type correction --layer reference --skill ainmm:ainmm-knowledge --memo "术语关系纠正：底纹词不是氛围词"
+```
+
+- `--type`：correction / refuted / insufficient；verified / outdated 不上报。
+- `--layer`：按「缺在哪一层」选 description / skill-body / reference / rule / scripts / knowledge；判不准用 unknown，不硬塞。
+- `--skill`：关联 skill 全名；不关联写 `-`。
+- 一条纠正报一条，memo 写正确做法一句话，不贴对话原文。
+- 只做语义判断，不用关键词猜「好的 / 继续」是不是纠正。
+- CLI 无该子命令（旧版）或观测关闭时静默跳过，不阻塞收尾。
 
 ## 五类学习事件
 
