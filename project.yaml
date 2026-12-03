@@ -102,6 +102,9 @@ nexusops:
           - deprecated
         plugins/ainmm/skills/ainmm-norms/references/general.md:
           - 已弃用
+        # 外部世界弃用知识：旧名只是 deprecated 别名，非本仓演进史
+        plugins/ainmm/skills/ainmm-init/references/pitfalls/java-pitfalls.md:
+          - deprecated
         plugins/autotest/skills/autotest-loop/references/project-dir.md:
           - 已废弃
         plugins/component-cli/skills/component-cli-method/SKILL.md:

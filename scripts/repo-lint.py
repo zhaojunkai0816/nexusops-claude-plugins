@@ -47,7 +47,10 @@ WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）�
   repo-agent-readonly-tools  agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
                           未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
                           全量工具是各插件 README 在案设计，不含只读表述即不命中）
-  repo-prose-layout       正文排版启发式：段落内联枚举、小节体量、列表深度、伪标题（检测确定、是否该拆需判断）
+  repo-prose-layout       正文排版启发式：段落内联枚举、小节段落体量、列表深度、伪标题
+                          （检测确定、是否该拆需判断；小节体量只计段落/引用块，列表项按行数与
+                          单条长度约束，不按条数算块。本脚本面向全部 living 文档从宽；新写/大改
+                          SKILL.md 的从严口径见 plugin-dev 的 prose-style-check，两套阈值是分工）
   repo-user-facing-copy   hooks 字符串字面量里的用户可见文本含内部代号（档位 / 脚本名 / 团队缩写；
                           反模式二十四。字符串字面量提取是启发式——多行模板拼接可能漏检，误报用 allow 收口）
   repo-user-facing-verdict 命令/agent/skill 的摘要契约行出现评审枚举却没有结果语言翻译（反模式二十四；
@@ -157,6 +160,7 @@ DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli-method"], ["skil
 
 # 配置载体：仓库根 project.yaml 的 nexusops.exemptions（repo_lint 结构化豁免 + ignore 统一豁免）。
 CONFIG_FILE = os.path.join(ROOT, "project.yaml")
+CONFIG_WARNINGS = []  # 配置未加载 / 解析失败——如实报告，不静默降级为无配置
 
 # 规则 ID 兼容：旧短码 → 现行全拼 ID（ignore 条目与输出归一；旧配置继续可用）。
 LEGACY_RULE_IDS = {
@@ -197,15 +201,22 @@ def canonical_rule_id(rule):
 
 
 def _load_project_nexusops():
-    """读 project.yaml 顶层 nexusops 节点；缺失 / 语法错 / 缺 pyyaml 回退空。"""
+    """读 project.yaml 顶层 nexusops 节点；缺 pyyaml / 语法错记入 CONFIG_WARNINGS，不静默。"""
     try:
-        import yaml  # 延迟导入：pyyaml 缺失时静默回退内置默认，不阻塞
+        import yaml  # 延迟导入：不装 PyYAML 时仍可跑，但必须报告配置未加载
     except Exception:
+        CONFIG_WARNINGS.append(
+            "PyYAML 未安装——project.yaml 未加载，exemptions 与规则配置不生效；"
+            "安装：python3 -m pip install pyyaml（或跑 bash scripts/setup.sh）"
+        )
         return {}
     try:
         with open(CONFIG_FILE, encoding="utf-8") as handle:
             data = yaml.safe_load(handle)
-    except Exception:
+    except FileNotFoundError:
+        return {}
+    except Exception as exc:
+        CONFIG_WARNINGS.append(f"project.yaml 解析失败（{exc}）——exemptions 与规则配置未生效")
         return {}
     node = data.get("nexusops") if isinstance(data, dict) else None
     return node if isinstance(node, dict) else {}
@@ -524,7 +535,7 @@ RULE_LABELS = {
 RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
     "repo-prose-structure": "拆分顺序：拆小节 → 拆子列表 → 拆段落；边界分工写 description",
-    "repo-prose-layout": "启发式：列举改列表、小节拆细、深层列表改子节、伪标题改 ###",
+    "repo-prose-layout": "启发式：列举改列表、小节段落拆细、深层列表改子节、伪标题改 ###",
     "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR 属历史不改",
 }
 
@@ -643,7 +654,7 @@ def allowed(rel_path, line):
 # repo-prose-* 正文可读性（标准：.claude/rules/known-bad-patterns.md 反模式十九/二十）
 PROSE_BLOCK_MAX = 300
 PROSE_HEADING_MAX = 50
-PROSE_SECTION_BLOCKS = 20
+PROSE_SECTION_PARAS = 20
 PROSE_SECTION_LINES = 150
 PROSE_LIST_DEPTH = 3
 PROSE_DOCS_SKIP = (
@@ -885,7 +896,7 @@ def check_r20_command_boundary_matrix(plugins):
 
 
 def check_r21_prose_layout(plugins):
-    """repo-prose-layout：段落内联枚举、小节体量、列表深度、伪标题（WARN 启发式）。"""
+    """repo-prose-layout：段落内联枚举、小节段落体量、列表深度、伪标题（WARN 启发式）。"""
     for rel_path, full in prose_files(plugins):
         try:
             text = read_text(full)
@@ -913,10 +924,10 @@ def check_r21_prose_layout(plugins):
         boundaries = [(line, level) for line, level, _title in headings] + [(total_lines + 1, 0)]
         owners = []
         cursor = -1
-        for start, _kind, _body in blocks:
+        for start, kind, _body in blocks:
             while cursor + 1 < len(headings) and headings[cursor + 1][0] < start:
                 cursor += 1
-            owners.append(cursor)
+            owners.append((cursor, kind))
         for index, (line_no, level, _title) in enumerate(headings):
             if level not in (2, 3):
                 continue
@@ -925,12 +936,16 @@ def check_r21_prose_layout(plugins):
                 boundaries[-1][0],
             )
             has_children = any(lv > level for line, lv in boundaries[index + 1 :] if line_no < line < end_line)
-            direct_blocks = sum(1 for owner in owners if owner == index)
-            if direct_blocks > PROSE_SECTION_BLOCKS or (not has_children and end_line - line_no > PROSE_SECTION_LINES):
+            # 只计段落/引用块：列表项按行数与单条长度约束，长规则清单不算正文墙
+            direct_paras = sum(1 for owner, kind in owners if owner == index and kind != "item")
+            over_paras = direct_paras > PROSE_SECTION_PARAS
+            over_lines = not has_children and end_line - line_no > PROSE_SECTION_LINES
+            if over_paras or over_lines:
+                action = "拆子节" if over_paras else "拆文件"
                 warnings.append(
                     (
                         "repo-prose-layout",
-                        f"{rel_path}:{line_no} 小节 {direct_blocks} 直属块/{end_line - line_no} 行——拆子节或拆文件",
+                        f"{rel_path}:{line_no} 小节 {direct_paras} 直属段落/{end_line - line_no} 行——{action}",
                     )
                 )
         streak = []
@@ -1837,6 +1852,10 @@ def main():
     """跑全部 repo 规则组检查并输出分组结果；ERROR 命中退出码 1，否则 0。"""
     global problems, warnings
     plugins = plugin_dirs()
+    for message in CONFIG_WARNINGS:
+        print(f"⚠️  配置：{message}")
+    if CONFIG_WARNINGS:
+        print()
     check_r2_skill_lines(plugins)
     check_r3_rules_lines()
     check_r4_r9_r10_references(plugins)
