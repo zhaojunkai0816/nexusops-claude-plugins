@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // status.mjs —— /guardian:status 看板数据源（用户手动调用，不挂在 hook 事件上）。
 //
-// 读 .claude/logs/hook/ 出汇总：最近失败签名 top、文件预算占用、hook 运行流水规模、异常留痕、开关状态。
+// 读 .claude/logs/hook/ 出守卫状态：最近失败签名 top、文件预算占用、活跃会话、交接与租约、开关状态。
 // 只读不写；日志缺失如实输出「暂无记录」；任何异常打错误信息并 exit 1（工具脚本如实报错，非 hook）。
+// hook 流水与异常留痕的人读查看在驾驶舱 hooks 页，本脚本不重复承担。
 // 用法：node status.mjs（无参数；GUARDIAN_LOG_DIR 重定向与 hook 侧同链）。
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -28,17 +29,11 @@ function readFileJsonl(p) {
   return lines
 }
 
-function readJsonl(name) {
-  return [...readFileJsonl(join(dir, `${name}.1`)), ...readFileJsonl(join(dir, name))]
-}
-
-/** 读 sessions/<sid>/<plugin>-<hook>.jsonl（含 .1 轮转），返回事件与文件/会话计数。 */
+/** 读 sessions/<sid>/<plugin>-<hook>.jsonl（含 .1 轮转），返回全部事件行。 */
 function readSessionEvents() {
   const sessionsDir = join(dir, 'sessions')
-  if (!existsSync(sessionsDir)) return { lines: [], files: 0, sessions: 0 }
+  if (!existsSync(sessionsDir)) return []
   const lines = []
-  let files = 0
-  let sessions = 0
   for (const sidDir of readdirSync(sessionsDir)) {
     const sd = join(sessionsDir, sidDir)
     let names
@@ -47,15 +42,13 @@ function readSessionEvents() {
     } catch {
       continue
     }
-    sessions += 1
     for (const f of names) {
       if (!f.endsWith('.jsonl') && !f.endsWith('.jsonl.1')) continue
-      files += 1
       lines.push(...readFileJsonl(join(sd, f)))
     }
   }
   lines.sort((a, b) => String(a.ts).localeCompare(String(b.ts)))
-  return { lines, files, sessions }
+  return lines
 }
 
 function fmt(ts) {
@@ -71,14 +64,10 @@ try {
     )
     process.exit(0)
   }
-  const sessionLog = readSessionEvents()
-  const events = sessionLog.lines
-  const errors = readJsonl('errors.jsonl')
+  const events = readSessionEvents()
   const out = []
   out.push(`guardian 状态 —— ${dir}`)
-  out.push(
-    `日志采集：${String(process.env.GUARDIAN_LOG || 'on') === 'off' ? '已关闭' : '开启'}  运行记录 ${events.length} 行（${sessionLog.sessions} 会话 × ${sessionLog.files} 文件）  异常记录 ${errors.length} 行`,
-  )
+  out.push(`日志采集：${String(process.env.GUARDIAN_LOG || 'on') === 'off' ? '已关闭' : '开启'}`)
 
   // 失败签名 top（按最近连败计数；兼容历史 sig / count 字段）
   const sigs = events
@@ -229,17 +218,7 @@ try {
     }
   }
 
-  // 异常留痕明细（最近 5 条）
-  if (errors.length > 0) {
-    out.push('\n异常记录（被静默吞掉的引擎异常，最近 5 条）：')
-    for (const e of errors.slice(-5))
-      out.push(
-        `  [${fmt(e.timestamp || e.ts)}] ${e.error_source || e.where}: ${e.error_message || e.error}`,
-      )
-    out.push('  ↑ 有记录请排查对应 hook；测试套件会把新增异常记录视为失败')
-  }
-
-  out.push('\n逐条时间线：/guardian:logs（默认最近一次会话，可指定会话）')
+  // 异常留痕明细与逐条时间线在驾驶舱 hooks 页查看，此处不再重复输出
   console.log(out.join('\n'))
   process.exit(0)
 } catch (err) {

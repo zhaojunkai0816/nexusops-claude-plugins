@@ -110,7 +110,7 @@
   - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
 - `errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
 - `state/guardian-<session_id>.json`：会话状态（`failure_signatures` + `budget_files` + `context`），原子写，24h TTL。
-- 查看：`/guardian:logs`（默认最近一次会话，按时间合并并翻译动作）。
+- 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
@@ -141,11 +141,7 @@
 
 ## /guardian:status
 
-查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与血缘链、工作空间租约、异常留痕明细、日志路径与开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
-
-## /guardian:logs
-
-逐条时间线（只读，用户手动调用）：`scripts/log.mjs` 把同一会话的多个 hook 流水按时间合并，翻译动作并输出中文摘要；`--session` 指定会话、`--hook` 只看某类、`--list` 列会话、`--json` 输出机器可读。退出码 0 正常 / 1 会话不存在或读取失败。
+查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与血缘链、工作空间租约、日志采集开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
 
 ## /guardian:handoff
 

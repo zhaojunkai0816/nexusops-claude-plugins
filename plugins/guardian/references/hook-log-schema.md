@@ -1,6 +1,6 @@
 # hook 日志字段与动作
 
-> 适用项目级 `.claude/logs/hook/`。guardian 写入端与 `/guardian:logs` 查看器共用本表；host CLI 写入的 lint / commit 记录由查看器按同名规则归一。
+> 适用项目级 `.claude/logs/hook/`。guardian 与 host CLI 写入端共用本表，驾驶舱 hooks 页按同名规则归一展示。
 
 ## 一、目录布局
 
@@ -144,10 +144,4 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 
 ## 八、查看
 
-```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/log.mjs" --last 200
-```
-
-- `--session <id>` 指定会话；`--list` 列出全部会话。
-- `--hook <name>` 只看某一类；`--json` 输出归一化 JSONL。
-- 默认展示最近一次会话，按时间合并并翻译动作。
+hook 流水在驾驶舱查看：`/dashboard` 启动项目驾驶舱，开「Hooks / 门禁流水」页（事件列表、会话、时间范围、分级汇总）。

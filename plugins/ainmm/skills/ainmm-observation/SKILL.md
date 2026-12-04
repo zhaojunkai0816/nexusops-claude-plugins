@@ -153,7 +153,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 台账运维：
   - 超 10MB 原子并入 `events-YYYYMM.log`。
   - 明细库 `detail-YYYYMM.jsonl`。
-  - 人读时间线：`nexusops-observability show --last 100`；`--detail` 看 prompt / 工具输入明细。
+  - 人读查看：驾驶舱「观测台账」页（`/dashboard` 启动）；终端不设人读时间线。
   - 字段全称：`timestamp` / `event` / `session_id` / `working_directory`；明细额外 `tool_name` / `tool_input` / `error` / `response`。
   - 开关 `AINMM_OBS_ENABLED` / `AINMM_OBS_FULL` / `AINMM_OBS_TRACK_READS`。
   - 解释器按 python3 → python → py 解析。
