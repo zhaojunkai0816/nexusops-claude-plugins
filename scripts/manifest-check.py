@@ -7,6 +7,10 @@
   3. 磁盘无漏注册插件（有 plugin.json 但 marketplace 未注册）
   4. 已用 userConfig 的插件，描述不得再声称凭据放 ~/.claude/.env（描述过期即报）
 
+另有一条不阻塞提醒（不影响退出码）：
+  正文把别的插件的 skill 写成必载 / MANDATORY，该插件却不在本插件 dependencies 里——
+  消费项目按清单安装时必载 skill 缺失，角色按「失败静默」降级成通用方法。行内写明「已装」「可选」的不算。
+
 用法：python3 scripts/manifest-check.py   （仓库根执行）
 退出码：0 全部一致；1 有问题（输出明细）。
 
@@ -14,14 +18,55 @@
 react 条目）造成 react 版本漂移两版，此脚本就是发版后提交前的机械复验。
 """
 
+import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARKETPLACE = os.path.join(ROOT, ".claude-plugin", "marketplace.json")
 # 自研插件在 plugins/，第三方收录插件（有 upstream.json）在 external_plugins/
 PLUGIN_ROOTS = ("plugins", "external_plugins")
+MANDATORY_RE = re.compile(r"必载|MANDATORY")
+OPTIONAL_MARK_RE = re.compile(r"已装|未装|可选")
+SKILL_REF_RE = re.compile(r"(?<![A-Za-z0-9_/.:\-])([a-z][a-z0-9-]*):([a-z][a-z0-9-]*)(?![\w*])")
+# 与插件名同形但不是 skill 引用的记号（Go 指令、Maven goal 前缀）
+NON_SKILL_TOKENS = {"go:embed", "go:generate", "jacoco:check", "jacoco:report", "jacoco:prepare-agent"}
+PLUGIN_TEXT_GLOBS = ("agents/**/*.md", "commands/**/*.md", "skills/**/*.md")
+
+
+def skill_names_by_plugin(root_name: str) -> dict:
+    """按插件名索引 skills/ 下的 SKILL.md 所在目录名。"""
+    names: dict = {}
+    for skill_md in glob.glob(os.path.join(ROOT, root_name, "*", "skills", "**", "SKILL.md"), recursive=True):
+        parts = os.path.relpath(skill_md, os.path.join(ROOT, root_name)).replace(os.sep, "/").split("/")
+        names.setdefault(parts[0], set()).add(parts[2])
+    return names
+
+
+def mandatory_dep_hints(name: str, root_name: str, pj: dict, skills: dict) -> list:
+    """找出正文写成必载、所属插件却未声明依赖的 skill，返回提示行。"""
+    declared = {item if isinstance(item, str) else item.get("name") for item in pj.get("dependencies", [])}
+    hints = {}
+    for pattern in PLUGIN_TEXT_GLOBS:
+        for path in sorted(glob.glob(os.path.join(ROOT, root_name, name, pattern), recursive=True)):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    lines = f.read().splitlines()
+            except OSError:
+                continue
+            rel = os.path.relpath(path, os.path.join(ROOT, root_name, name))
+            for lineno, line in enumerate(lines, 1):
+                if not MANDATORY_RE.search(line) or OPTIONAL_MARK_RE.search(line):
+                    continue
+                for match in SKILL_REF_RE.finditer(line):
+                    plugin, skill = match.group(1), match.group(2)
+                    if plugin == name or match.group(0) in NON_SKILL_TOKENS:
+                        continue
+                    if skill in skills.get(plugin, set()) and plugin not in declared:
+                        hints.setdefault(f"{plugin}:{skill}", f"{rel}:{lineno}")
+    return [f"[{name}] 必载 skill「{ref}」所属插件未进 dependencies（{where}）" for ref, where in sorted(hints.items())]
 
 
 def main() -> int:
@@ -87,6 +132,16 @@ def main() -> int:
             print(f"  - {p}")
         return 1
     print(f"✅ {len(on_disk)} 个插件 plugin.json ↔ marketplace.json 逐字一致，无僵尸/漏注册条目")
+    hints = []
+    for root_name in PLUGIN_ROOTS:
+        skills = skill_names_by_plugin(root_name)
+        for d, (pj, owner) in sorted(on_disk.items()):
+            if owner == root_name and not os.path.isfile(os.path.join(ROOT, root_name, d, "upstream.json")):
+                hints += mandatory_dep_hints(d, root_name, pj, skills)
+    if hints:
+        print(f"⚠️ {len(hints)} 条提醒（必载 skill 所属插件未进 dependencies，不阻塞）：")
+        for h in hints:
+            print(f"  - {h}")
     return 0
 
 

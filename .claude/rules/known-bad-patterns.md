@@ -2,7 +2,7 @@
 
 > **常驻红线层**（会话自动加载）：只放写/改插件时「照着做」的判定句，目标 ≤150 行；与 `plugin-development.md` / `plugin-authoring.md` 互补。**完整判例**（反例 → 为什么错 → 正例 → 边界，正反成对）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载，写/改 skill·agent·插件文档或判边界时先 Read）。
 
-> Hook 专属反模式（H01–H29）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)。**条目编号稳定**：仓库内多文档按「反模式 N」跨文件引用，改编号须全仓同步。
+> Hook 专属反模式（H01–H30）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)。**条目编号稳定**：仓库内多文档按「反模式 N」跨文件引用，改编号须全仓同步。
 
 ## 一、通用方法论 skill 自包含（P0）
 
