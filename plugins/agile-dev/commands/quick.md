@@ -156,6 +156,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 对账按 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)「SUMMARY 不偷渡」：claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围。
 - 除非用户明说「1–3 个文件的琐碎改动不用审」，否则默认派：这是本链唯一保留的独立会话门，用来对抗自查的确认偏差。
 - code-reviewer 判 block → 返工，改完重跑 Gate 再送审；不提交。
+- 返回先核必备项：结论、带证据的问题清单、规范自查。缺规范自查记 `unverified` 并在汇总列出，缺结论或证据退回重报。
 - 本轮改动触达 `docs/` 时并派 `agile-dev:docs-reviewer`（可与 code-reviewer 同轮并行）。
 - 传改动文档清单 + 本轮沉淀项，block 项返工后重审。
 - 无 `docs/` 改动不派，按 5.1 记「无文档同步项」。
