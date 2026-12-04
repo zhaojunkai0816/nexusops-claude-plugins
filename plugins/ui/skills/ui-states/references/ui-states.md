@@ -8,16 +8,11 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 > 契约是 feature 契约的机器可读伴生文件：按 screen 列出状态、触发条件、期望界面、节点锚点与流转，并用固定清单强制逐项表态。
 > 它解决的是「agent 只写 happy path」：状态不是想起来才写，而是按清单填空、编码前校验。
 
-> 一个 feature 一份，文件内按 `screens[]` 组织。
-> story 只引用 screen / state ID，不各自维护状态图。
 > 字段 schema 见 [ui-states.schema.json](../schemas/ui-states.schema.json)，示例见 [ui-states.example.json](../examples/ui-states.example.json)。
 
-## 一、位置与命名
+## 一、组织与拆分
 
-- 与 feature 基线同目录：`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。
 - 一个 feature 一份，同一 feature 下多个 story 共享。
-- story 文档只引用 screen / state ID。
-- feature 基线尚未建立时先落调用方指定位置草稿，feature 基线定稿时移入 `docs/spec`，不留第二份。
 - screen 太多（>8 个）或文件 >300 行，再按 screen 组拆子文件，不要一上来就拆。
 
 ## 二、schema 与版本
@@ -25,8 +20,6 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 - 顶层字段：`schemaVersion` / `feature` / `stories`（可选）/ `source` / `screens`。
 - `schemaVersion` 当前为 `1`。
 - 字段、枚举、必填项以 schema 为唯一来源。
-- 脚本运行时读取 schema 的枚举与字段名，不在代码里另抄一份。
-- 测试校验 schema 与运行时一致。
 - 破坏性变更（删字段、改枚举、增加必填 coverage 项）必须升 `schemaVersion` 并保留旧 schema。
 - 可选字段新增不升版本。
 - `$schema` 可选，填写 `urn:nexusops:ui-states:v1` 供编辑器识别。
@@ -55,6 +48,7 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 - `n-a` 理由要写具体原因，不写「不涉及」三个字。
 - 校验只保证非空，评审会看质量。
 - `responsive-overflow` 不限定 kind，但要求状态里写清断点与降级方式。
+- 单次会话的临时交互不直接写成通用状态，按 feature 确认后写入。
 
 ## 四、跨字段校验
 
@@ -116,12 +110,3 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --s
 - partial / offline / conflict / session-expired
 - 异步超时与竞态
 - 取消后恢复原状态
-
-## 红线
-
-- 禁把状态只写进 spec 散文而不落契约，编码前没有清单就等于没定义。
-- 禁每个 story 各建一份状态图，一个 feature 一份，story 引用 screen/state ID。
-- 禁缺项默认通过：每个 screen 13 项必须逐项 `covered` 或 `n-a` + 理由。
-- 禁 `covered` 指向语义不符的状态（如 `loading` 指向 `error` 状态）。
-- 禁契约与 spec / test-design 各写一份状态表，契约是状态清单的唯一结构化载体，其余引用它。
-- 禁把单次会话的临时交互直接写成通用状态，按 feature 确认后写入。

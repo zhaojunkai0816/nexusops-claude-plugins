@@ -53,7 +53,7 @@ omitClaudeMd: true
 
 ### 渲染 audit 与 P0 底线
 
-按 `ui:ui-design` skill 的 `references/design-craft.md` 执行。
+按 `ui:ui-design` skill 正文执行（P0 七条、渲染 audit 回路、must-fix 判定）。
 
 - 对真实渲染（playwright-cli / chrome-devtools）过 P0 七条。
 - 跑 `pnpm tokens:check`、设计红线 lint，有契约时 `pnpm ui:check`。
@@ -163,7 +163,6 @@ omitClaudeMd: true
 | `impeccable:impeccable` | 视觉评审默认加载（本 marketplace 已收录） | critique 评分结构与 audit 的 P0-P3 分级，作五维检查结构补充 |
 
 - `ui:a11y` 审查按它的流程跑：自动检查打底 → POUR 逐条人工核（打开其 wcag-aa-checklist 对照，不凭记忆）→ 键盘走查 → 读屏走查。
-- `ui:ui-design` 加载后读其 `references/design-craft.md`。
 - `impeccable`：有代码 / 可访问目标时自动跑 `audit` 作机械预筛，引擎不可用则跳过并标注。
 - `impeccable`：五维权重、PASS / CONDITIONAL_PASS / FAIL 判定与原生弹窗红线仍按本 agent，不照搬其分数或结论。
 - 加载纪律：对应模式的核心 skill 已装未加载不开始。
@@ -198,7 +197,7 @@ omitClaudeMd: true
 
 ### 视觉模式执行顺序
 
-1. 读 `ui:ui-design` 的 `references/design-craft.md`。
+1. 读 `ui:ui-design`（P0 七条与渲染 audit 回路在正文）。
 2. 定场景：走查 / 验收 / 还原度 / 竞品·多设备。
 3. 覆盖审计：核对交互面清单与 `ui-states.json` 契约，检查浮层与状态是否都覆盖。有代码访问则 Grep 原生弹窗。
 4. 渲染 audit：P0 七条 + 机检 + 基线。

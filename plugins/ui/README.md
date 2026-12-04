@@ -6,7 +6,7 @@ UI 设计方法论与资产插件：设计工艺/规格 + 设计系统 + UI 状�
 
 | Skill | 管什么 |
 | --- | --- |
-| `ui-design`（hidden） | 设计工艺与设计规格方法：规格结构、P0 anti-slop 七条、交互面清单、浮层/响应式/状态机/UX 文案、设计交接 |
+| `ui-design`（hidden） | 设计工艺与设计规格方法：规格结构、P0 anti-slop 七条、交互面清单、浮层/响应式/状态机/UX 文案、设计交接、渲染 audit 验收回路 |
 | `design-system`（hidden） | 根 `design-tokens.json` 单一真相 + 生成物漂移门（`design-tokens.mjs`）+ 设计红线 eslint（组件库/令牌外色值/原生弹窗/整页跳转/图标来源） |
 | `ui-states`（hidden） | per-feature UI 状态契约：`ui-states.json` 格式、13 项 coverage、schema、示例、校验器 |
 | `a11y`（hidden） | WCAG 2.2 A/AA 审查清单 + 读屏走查 + 缺陷三级分级 + 常见组件改法 |
@@ -30,8 +30,7 @@ ui/
 ├── .claude-plugin/plugin.json
 ├── skills/
 │   ├── ui-design/
-│   │   ├── SKILL.md
-│   │   └── references/design-craft.md
+│   │   └── SKILL.md
 │   ├── design-system/
 │   │   ├── SKILL.md
 │   │   ├── references/design-tokens.md / design-lint.md
