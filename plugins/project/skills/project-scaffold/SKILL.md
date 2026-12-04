@@ -134,31 +134,13 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 ### 步骤 4：冒烟验证
 
-- Java 后端：`mvn validate`（注释门）+ `mvn compile` + 起 health 接口。
-- Python 后端：`uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`。
-- 前端：`pnpm dev` 打开页面。
-- autotest：`uv sync`（首次生成并提交 `uv.lock`）+ `uv run ruff check .`。
-  - `uv run pytest --collect-only`。
-  - 后端没起时 conftest 探测 skip 全绿（exit 0）。
-  - `uv run pre-commit run --all-files` 全绿。
-- 渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留。
-  - 再按渲染内容跑对应冒烟：栈用 `--stack`，条目用 `--item`。
+按「公共检查 · 冒烟验证」逐部件跑。渲染过的项目先按「公共检查 · 残留扫描」扫残留再冒烟。
 
 完成判据：各部件冒烟全过，无残留占位符。
 
 ### 步骤 5：质量度量 CLI 检查
 
-必做，机器级一次装多项目复用。
-
-- 跑 `nexusops-insight metrics doctor`。
-- 检查默认目录 `~/.nexusops/tools`，`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
-- 确认 `crapper/`、`dryer/`、`mutator/` 三库齐备，mutator 与 crapper 同级。
-- 确认项目 `.gitignore` 含 `.metrics/`。
-- `[缺失]` 跑 `nexusops-insight metrics install` 补齐。
-- insight 不可用才手工 clone。
-- 网络不通即报阻塞，不继续初始化。
-- 三库是质量硬门必需依赖，不降级、不跳过。
-- 布局与调用细节以 `code-quality:quality-metrics` 为准。
+按「公共检查 · 质量度量 CLI」执行，必做。
 
 完成判据：doctor 无 `[缺失]`。
 
@@ -254,7 +236,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
     - 形态/换栈偏移（pip vs uv、antd vs element-plus、换 DB）只识别，本 skill 不实施。
     - 偏移项指路 architect 或 `/agile-dev:director`。
   - 按需：标准标注「按需」的项没配（如 openpyxl 或 POI），跳过不报或一行带过。
-- Python 工具链不设「保留偏离」，必须迁移到 uv + ruff。执行闸门见「五、红线」。
+- Python 工具链不设「保留偏离」，必须迁移到 uv + ruff。执行闸门见「六、红线」。
 
 完成判据：四类处置逐项有结论。
 
@@ -279,29 +261,13 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 ### 步骤 5：冒烟复验
 
-对齐 reference 各自 Checklist 的冒烟项，补齐后必须复验，不只改文件。
-
-- 后端 Java：`mvn compile`。
-- 后端 Python：`uv sync` + `ruff check` + `mypy src` + `/health`。
-- 前端：`pnpm dev` / `pnpm test` 空跑。
-- autotest：后端没起时 SKIPPED 全绿。
-- 镜像：compose 起 health 200。
+按「公共检查 · 冒烟验证」逐部件复验补齐项，不只改文件。
 
 完成判据：各部件冒烟项全过，证据写进报告。
 
 ### 步骤 6：质量度量 CLI 检查
 
-必做，机器级。
-
-- 跑 `nexusops-insight metrics doctor`。
-- 检查默认目录 `~/.nexusops/tools`，`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录。
-- 确认 `crapper/`、`dryer/`、`mutator/` 三库齐备，mutator 与 crapper 同级。
-- 确认项目 `.gitignore` 含 `.metrics/`。
-- `[缺失]` 跑 `nexusops-insight metrics install` 补齐。
-- insight 不可用才手工 clone。
-- 网络不通即报阻塞，不继续对账。
-- 三库是质量硬门必需依赖，不降级、不跳过。
-- 已装齐则跳过（幂等）。
+按「公共检查 · 质量度量 CLI」执行；已装齐则跳过（幂等）。
 
 完成判据：doctor 无 `[缺失]`。
 
@@ -330,54 +296,63 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 完成判据：四类计数、证据、回退行齐备。
 
-## 三、标准速查
+## 三、公共检查（新建与对账共用）
 
-后端：
+### 冒烟验证
 
-- Java：[standards/java.md](references/standards/java.md)
-  - JDK 25 + Boot 4.1 + MyBatis-Plus 3.5(boot4) + MapStruct。
-  - PostgreSQL 18 + Flyway 12 + springdoc 3。
+按部件跑对应冒烟，落盘/补齐后必须复验，不只改文件：
+
+- Java 后端：`mvn validate`（注释门）+ `mvn compile` + 起 health 接口。
+- Python 后端：`uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`。
+- 前端：`pnpm dev` 打开页面。对账复验可加 `pnpm test` 空跑。
+- autotest：`uv sync`（首次生成并提交 `uv.lock`）+ `uv run ruff check .`。
+  - `uv run pytest --collect-only`。后端没起时 conftest 探测 skip 全绿（exit 0）。
+  - `uv run pre-commit run --all-files` 全绿。
+- 镜像：compose 起 health 200。
+
+### 残留扫描
+
+- 渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留，再按渲染内容跑对应冒烟（栈用 `--stack`，条目用 `--item`）。
+
+### 质量度量 CLI
+
+必做，机器级一次装多项目复用：
+
+- 跑 `nexusops-insight metrics doctor`。
+- 检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）。
+- 确认 `crapper/`、`dryer/`、`mutator/` 三库齐备，mutator 与 crapper 同级。
+- 确认项目 `.gitignore` 含 `.metrics/`。
+- `[缺失]` 跑 `nexusops-insight metrics install` 补齐。insight 不可用才手工 clone。
+- 网络不通即报阻塞，不继续。三库是质量硬门必需依赖，不降级、不跳过。
+- 布局与调用细节以 `code-quality:quality-metrics` 为准。已装齐则跳过（幂等）。
+
+## 四、标准速查
+
+每栈的版本基线、必配清单与 Checklist 以对应 standards 文件为唯一真相源，此处只做导航：
+
+- 后端 Java：[standards/java.md](references/standards/java.md)
   - DDD 五模块 + Checkstyle 注释门（C1–C10）。
-- Python：[standards/python.md](references/standards/python.md)
-  - Python 3.13 + uv + FastAPI + pydantic v2 + SQLAlchemy 2.0 + Alembic。
-  - ruff/mypy strict，api/service/repository/models/clients 分层 + ruff `D` docstring 门。
-- Go：[standards/go.md](references/standards/go.md)
-  - Go 1.26 + net/http（+Chi 按需）+ sqlc/pgx + slog + Prometheus + 标准库 testing。
-  - cmd/internal/pkg 骨架 + gofmt/vet/-race。
-  - Go 骨架不由模板库渲染，按 reference 与 `go:` skill 手工搭建。
-
-前端：
-
-- React：[standards/react.md](references/standards/react.md)
-  - Node 24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4 + vitest 5。
-  - UI 库未确定默认 shadcn/ui（禁手搓）+ eslint-plugin-jsdoc 注释门。
-- Vue：[standards/vue.md](references/standards/vue.md)
-  - Node 24 + pnpm + Vite 8 + Vue 3.5 + TS 6 + vue-router 5 + pinia 4。
-  - element-plus + Tailwind 4 + vitest 5。
-  - UI 库未确定默认 element-plus（禁手搓）+ eslint-plugin-jsdoc 注释门。
-- 纯静态：[standards/vanilla.md](references/standards/vanilla.md)
-  - Node 24 + pnpm + Vite 8 + TS 6 + Tailwind 4 + 原生 DOM/Web Components + vitest。
+- 后端 Python：[standards/python.md](references/standards/python.md)
+  - uv + FastAPI 分层 + ruff/mypy strict + ruff `D` docstring 门。
+- 后端 Go：[standards/go.md](references/standards/go.md)
+  - net/http + sqlc/pgx + slog。骨架不由模板库渲染，按 reference 与 `go:` skill 手工搭建。
+- 前端 React：[standards/react.md](references/standards/react.md)
+  - UI 库未确定默认 shadcn/ui，禁手搓 + eslint-plugin-jsdoc 注释门。
+- 前端 Vue：[standards/vue.md](references/standards/vue.md)
+  - UI 库未确定默认 element-plus，禁手搓 + eslint-plugin-jsdoc 注释门。
+- 前端纯静态：[standards/vanilla.md](references/standards/vanilla.md)
   - 不用 React/Vue + eslint-plugin-jsdoc 注释门。
 - 设计系统：`ui:design-system`
-  - 根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint。
-  - 前端部件必做。
-
-测试与部署：
-
+  - 根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint。前端部件必做。
 - autotest：[standards/autotest.md](references/standards/autotest.md)
-  - py3.13 + uv 管包（强制）+ pytest 9 + allure-pytest + pytest-bdd + DB 驱动。
-  - AO 骨架：BaseAO / ApiReply / 断言族 / DB 只读断言 / poll / Fake。
-  - BaseFactory / BasePage / Model 基类，业务不落。
-  - BDD 集中装配 + pre-commit ruff 门禁（行宽单处配置）。
+  - AO 骨架 + BDD 集中装配 + pre-commit ruff 门禁。
 - 镜像：[standards/images.md](references/standards/images.md)
-  - temurin 25-jre 非 root + 宿主构建只 COPY + compose + PG 18。
+  - temurin 非 root + 宿主构建只 COPY + compose。
+- 工具链模板：[references/templates/](references/templates/)
+  - Python：dependency-baseline / pyproject-template / legacy-black-migration。
+  - Go：golangci-config / makefile-template。
 
-工具链模板：[references/templates/](references/templates/)
-
-- Python：dependency-baseline / pyproject-template / legacy-black-migration。
-- Go：golangci-config / makefile-template。
-
-## 四、版本基线迁移（按栈）
+## 五、版本基线迁移（按栈）
 
 版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
@@ -399,44 +374,40 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 [at]: references/migration/autotest.md
 [img]: references/migration/images.md
 
-## 五、红线
+## 六、红线
 
-- 禁初始化阶段实现业务代码。只落骨架、必配基础组件与健康检查。
-- 禁技术栈/部件未经用户确认就动工。React/Vue/纯前端、UI 组件库、DB 选型必须先问。
-- 禁跳过 AskUserQuestion 确认版本基线。整个版本基线逐项确认后才可编码/落盘。
-- 禁搭骨架时把必配项降为「按需补」。各 reference 的「必配」清单是硬要求。
-- 禁现场漂移版本基线。项目确需偏离先向用户确认并记入项目 README/AGENTS.md。
+- 禁初始化阶段实现业务代码：只落骨架、必配基础组件与健康检查，判据见「一、新建」的初始化约束。
+- 禁未经用户确认就动工：后端栈、前端框架、UI 组件库、DB 选型必须先问。
+- 禁跳过版本基线逐项确认：全表确认后才可编码/落盘，禁默认暗落。
+- 禁搭骨架时把必配项降为「按需补」：各 reference 的「必配」清单是硬要求。
+- 禁现场漂移版本基线：项目确需偏离先向用户确认并记入项目 README/AGENTS.md。
   - 基线本身要改则改本插件发版。
-- 禁 Python 项目用 poetry / pip / black / isort / flake8。工具链固定 uv + ruff。
+- 禁 Python 项目用 poetry / pip / black / isort / flake8，工具链固定 uv + ruff。
   - 存量项目必须迁移，不提供「保留偏离」选项，向用户明确列为必做项。
   - 迁移执行按 [legacy-black-migration.md](references/templates/legacy-black-migration.md)。
   - 配置模板见 [pyproject-template.md](references/templates/pyproject-template.md)。
   - 迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
-- 禁把各栈编码方法论复制进本 skill。真相源在各栈 skill，本 skill 单向引用。
-- 禁现场改注释门规则。`checkstyle-comments.xml` 只从 `java:java-coding-style` 原样拷贝。
-  - 规则要变先改插件发版。
-- 禁关注释门。Java Checkstyle、前端 `eslint-plugin-jsdoc`、Python ruff `D` 一律开，违规即 Gate1 红。
+- 禁把各栈编码方法论复制进本 skill：真相源在各栈 skill，本 skill 单向引用。
+- 禁注释门放水：
+  - Java Checkstyle、前端 `eslint-plugin-jsdoc`、Python ruff `D` 一律开，违规即 Gate1 红。
   - 确需放宽按规则精确 ignore，不关整族、不加 skip。
-- 禁设计令牌只写在 DESIGN.md 或手写进 CSS。
-  - 值只在根 `design-tokens.json` 与生成物里，生成物禁手改。
+  - 禁现场改注释门规则：`checkstyle-comments.xml` 只从 `java:java-coding-style` 原样拷贝，规则要变先改插件发版。
+  - 禁 Java 注释门设保留偏离：所有 Java 项目必须接 Checkstyle 注释门，配置原样拷贝。
+- 禁设计约束只写文档不落机器可查载体：
+  - 设计令牌值只在根 `design-tokens.json` 与生成物里，生成物禁手改。禁只写在 DESIGN.md 或手写进 CSS。
   - 存量项目对账时必须迁到根 `design-tokens.json`。
-- 禁设计红线只写文档不落 eslint。
   - 可机器判定的设计约束必须进项目 `eslint.design-rules.mjs`，Gate1 强制。
-- 禁未经用户确认动存量。版本漂移默认按基线迁移，确认范围后执行。
+- 禁未经用户确认动存量：版本漂移默认按基线迁移，确认范围后执行。
   - 确需保留必须写理由 + owner + 复评期限，无期限不得保留。
-  - 记入项目 README/AGENTS.md。
-- 禁迁移与业务改动混提交。每项版本迁移单独提交，迁移失败可整体回退。
-- 禁只改一处版本。同一版本散布多处时逐处同步，漏一处即混搭。
+  - 保留偏离记入项目 README/AGENTS.md。
+- 禁迁移与业务改动混提交：每项版本迁移单独提交，迁移失败可整体回退。
+- 禁只改一处版本：同一版本散布多处时逐处同步，漏一处即混搭。
   - 多处指 pom、pyproject、package.json、pre-commit、Dockerfile、compose、.env、部署脚本。
-- 禁换栈迁移的实施。组件库/DB/包管理形态大迁移只识别 + 指路，不越界改存量代码。
-  - 唯一例外：Python 工具链迁移（poetry/pip/black/isort/flake8 → uv + ruff），先向用户确认范围。
-  - 迁移本身是强制项。
-- 禁盲覆盖项目已有配置。合并式补齐，不动项目自有内容。
-- 禁补齐后不冒烟就报完成。每个部件按其 Checklist 复验。
-- 禁 Java 注释门设保留偏离。所有 Java 项目必须接 Checkstyle 注释门。
-  - 配置原样拷贝，规则真相源在 `java:java-coding-style`。
+- 禁换栈迁移的实施：组件库/DB/包管理形态大迁移只识别 + 指路，不越界改存量代码。唯一例外是 Python 工具链迁移（先向用户确认范围，迁移本身是强制项）。
+- 禁盲覆盖项目已有配置：合并式补齐，不动项目自有内容。
+- 禁补齐后不冒烟就报完成：每个部件按「公共检查 · 冒烟验证」复验。
 
-## 六、验收
+## 七、验收
 
 逐栈验收项：
 

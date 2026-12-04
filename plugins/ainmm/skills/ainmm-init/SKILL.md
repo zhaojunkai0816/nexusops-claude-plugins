@@ -259,17 +259,16 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 ## 红线
 
 - 搭骨架只给新项目：project 插件不可用就停下，不静默跳过。
-  - 骨架只含基础设施、必配组件与健康检查，禁业务代码。
+  - 骨架边界按 `project:project-scaffold` 的初始化约束执行（只落骨架，禁业务代码）。
 - CRG 接入只补缺不覆盖，register 纯增量，不动其他项目仓库。
-- 不臆造、失败不阻塞：扫不到留占位符。
-- 不编栈、命令、约定、陷阱、版本。
+- 不臆造：不编栈、命令、约定、陷阱、版本。
+- 失败不阻塞：扫不到留占位符。
 - 生成物禁机器私有信息：不写本机绝对路径与真实人名，一律引用 KEY。
 - 机器私有文件本体不进 git。
 - 不碰既有 rules / pitfalls。
 - 用户确认覆盖才重生成。
 - 不碰业务源码：只建文档骨架、机制 rules、常用操作脚本入口。
-- 常用操作先落 `scripts/` 薄入口。
-- AGENTS.md 与 rules 只写入口。
+- 常用操作先落 `scripts/` 薄入口，AGENTS.md 与 rules 只写入口。
 - 缺脚本标待确认，不拿裸命令兜底。
 
 ## reference 决策表

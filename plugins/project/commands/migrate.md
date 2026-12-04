@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 # /project:migrate —— 存量项目工程标准对账与迁移
 
-把存量项目对齐团队工程标准的手动入口。流程、判定与交互纪律全在 `project:project-scaffold`：加载该 skill，按其「二、对账」执行；涉及版本 / 工具链迁移按「四、版本基线迁移矩阵」，本命令不复述流程。
+把存量项目对齐团队工程标准的手动入口。流程、判定与交互纪律全在 `project:project-scaffold`：加载该 skill，按其「二、对账」执行；涉及版本 / 工具链迁移按「五、版本基线迁移矩阵」，本命令不复述流程。
 
 - 开跑用 TodoWrite 按 skill「二、对账」的步骤建任务清单。
   - 步骤：确认范围 → 扫现状 → 逐项对表 → 确认后补齐 → 冒烟复验 → 质量度量 CLI → lint 圈范围 → 报告。

@@ -1,0 +1,58 @@
+# update · 项目地图与全局物料对账
+
+> `/ainmm:ainmm-update` 的分类对账明细。管：AGENTS.md、CLAUDE.md 退役、路径漂移、可执行运维入口、项目骨架漂移。触发：用户点名 agents / AGENTS / 路径 / 骨架；未点名全量同步时同读。
+
+## agents（AGENTS.md 对账）
+
+### 存在性与一致性
+
+- 根 `AGENTS.md` 是否存在。
+- 技术栈/版本：pom.xml / package.json 等与 AGENTS.md 写的一致，不一致即漂移。
+- 目录结构：与当前代码现状一致（Grep/Read 核对）。
+
+### 结构段对账
+
+- 工作树隔离段：git 项目应含该段。缺 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「工作树隔离」段机械补，分支名取 `git branch --show-current`；非 git 项目不补。项目 `.claude/settings.json` 缺 `worktree.baseRef: head` → 机械补（已有不覆盖）。
+- monorepo 模块清单：「仓库布局」表行 ↔ 实际模块目录。
+  - 新模块目录未入表 → 补行（机械同步，可自动修）；表列模块已删 → 提议清行（用户确认）。
+  - 新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 `ainmm:ainmm-init`）；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量。
+
+### 去重对账
+
+- 禁止事项载体：AGENTS.md「禁止事项」只应留项目特有红线 + 一行指向项目规则的指针。发现通用红线在 AGENTS.md 重复 → 提议删副本，只留一处。不做「两边对得上」式同步：两处都自动加载，双写就是双份上下文。
+- 载体重复：同一规范事实（版本号/命令/约束）同时出现在 AGENTS.md 与 rules/docs → 按载体分工去重（AGENTS.md 管事实与地图，rules 管机制约束，docs 管细节），只留一处，其他改指针。
+  - 判据：删掉其中一处后仍能通过指针到达 → 那处就是重复。
+
+### 修正
+
+- 用扫到的当前现状修正 AGENTS.md 过时段落，保持「地图而非手册」体量（~100-200 行）。
+- 墓碑句：描述已删/已迁机制的段落与注记（「已退役 / 已迁移 / 原 X」式）→ 删句改写为现状。判据与豁免同 update-docs.md「墓碑句清理」，模板条款见 references/context-template.md「上下文保鲜」段。
+
+## claude（CLAUDE.md 退役对账）
+
+- 根 `CLAUDE.md` 默认不应存在：`AGENTS.md` 是唯一项目指令真相源。Claude Code ≥v2.1.277 在无 CLAUDE.md 时自动直读 AGENTS.md；`~/.claude/CLAUDE.md` 与 `.claude/rules/` 不参与抢占、照常并行加载（机制 rules 体系不受影响）。
+- `CLAUDE.md` 存在即漂移 → 合并退役（用户确认后执行）：
+  - 与 AGENTS.md 重复的内容 → 随文件删除。
+  - 独有的通用内容 → 并入 AGENTS.md 对应段（地图体量守 ~100-200 行）。
+  - 独有的 Claude Code 专属指令 → 移 `.claude/rules/<主题>.md`（Claude Code 特有机制位，其他工具不读）。
+  - 删除 CLAUDE.md：不保留任何形态（@导入版、指向版都不建；旧「markdown 链接指向版」本就从未生效：链接启动时不展开进上下文）。
+- 不新建 CLAUDE.md。
+- 陷阱：
+  - `CLAUDE.local.md` 也会抢占 AGENTS.md 直读：个人本地注记场景建议把「项目说明」设置改为 `claude-md-and-agents-md`（两者兼得），别顺手建 CLAUDE.local.md。
+  - 直读形态的 AGENTS.md 不触发规则加载遥测；一般无感。
+
+## 路径漂移（跨 memory / docs / AGENTS.md）
+
+- 文档正文引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径，换机器即死链）→ Grep 扫描列清单，机械改写为相对项目根（自动修，改前列清单）。
+- 仓外参考仓等机器私有信息 → 收口 `project.local.yaml`（`nexusops.env` 分节，gitignore；模板 `project.example.yaml`），正文改引 KEY。
+- 豁免（不入库文件或传参实情，本来就该绝对）：`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、`project.local.yaml` 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置。
+
+## 可执行运维入口对账
+
+- 扫 AGENTS.md「本地开发」与 `.claude/rules/verification-gates.md`：常用操作写成裸命令序列（`mvn` / `pnpm` / `uv run` / `pytest` / `docker compose` 等）或只写「记得先 clean」式口头约定 → 列漂移，提议改为脚本入口。
+- Gate1/3/4 引用的 `scripts/*.sh` 不存在 → 补薄脚本或改引用；已有自定义脚本只引用、不覆盖。
+- 缺入口时先落 `scripts/<动词>.sh`（起服务/构建/检查/测试），Java 构建脚本内置坏桩防护；用户拒绝生成则保留漂移项，不标同步完成。
+
+## 项目骨架漂移（条件）
+
+- 项目有构建文件 / `.scaffold.json` / 前端部件，但骨架与团队标准漂移（依赖 / 脚本 / 配置缺失或落后）→ 按 `project:project-scaffold` 的「二、对账」节对账，三分类处置（缺 → 补 / 漂 → 问 / 按需 → 跳），确认后补齐；不覆盖项目自有配置。

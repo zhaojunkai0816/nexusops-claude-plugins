@@ -1,7 +1,16 @@
 ---
 description: 对存量 skill 做优化手术的手动入口：基线机检 → 分析报告（每项发现内涵优化方法）→ 用户确认 → 逐项手术 → 复验数字 → 下一步命令
 argument-hint: <skill 目录、SKILL.md 或插件名，如：plugins/java/skills/junit>
-allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "AskUserQuestion", "Skill"]
+allowed-tools:
+  - Read
+  - Write
+  - Edit
+  - Grep
+  - Glob
+  - Bash
+  - TodoWrite
+  - AskUserQuestion
+  - Skill
 ---
 
 # skill 优化手术
@@ -75,7 +84,7 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 7. reference 拆合：高频小份（<100 行 × 引用 ≥3 处）并回正文；相邻场景小文件对合并；服务 ≥3 互不相干工作流的按消费者拆；插件根单消费者文件下沉。判据查 skill-design「九 · reference 层拆合」。
 8. 判例瘦身：几十行 Good/Bad 对改对照表加紧凑判例，带判别信息。
 9. 机制解释删除：不留 why 段落。一行踩坑标签留 skill，其余归 git/ADR。
-10. 结构重组：策略、分类、触发器表格化。单节直属段落块超 20 拆子节。单职责自查。
+10. 结构重组：策略、分类、触发器表格化。单节直属段落块超 20 拆子节。单职责自查。搬迁下沉不照抄来源结构：先立目标文件的小节骨架再灌内容，平铺 bullet 堆落位即拆层级。
 11. 写作编排：祈使句动词开头。复合句拆行。判据写黑白名单。生成类任务资产化。每步带完成判据。
 
 ### 可读性铁律（电报体）
