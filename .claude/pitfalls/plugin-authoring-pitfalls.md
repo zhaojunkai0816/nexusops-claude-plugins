@@ -486,7 +486,7 @@ tdd-method 把 GREEN 三策略表、RED 失败三分类、临时实现交接规�
 #### 边界
 
 - 大文件（>200 行）被高频引用不适用本条——那是变体 B（决策点触发写法问题）。
-- 条件性真实的小文件（opt-in 模式才读，如 skill-judge 的 compare / multi-perspective）不并。
+- 条件性真实的小文件（仅 opt-in 模式才读的协议文件）不并。
 
 ---
 

@@ -4,20 +4,16 @@
 
 ## 组件
 
-| Skill | 用途 |
-| --- | --- |
-| [`diagram-format-selection`](skills/diagram-format-selection/SKILL.md) | 图类型 → 格式选型路由（可手动 `/diagramming:diagram-format-selection`） |
-| [`graphviz-diagrams`](skills/graphviz-diagrams/SKILL.md) | Graphviz DOT：稠密依赖、影响、部署、血缘、多分支流程图 |
-| [`mermaid-diagrams`](skills/mermaid-diagrams/SKILL.md) | Mermaid：Markdown 原生的流程/时序/状态/ER/时间线/旅程小图 |
-| [`drawio-delivery`](skills/drawio-delivery/SKILL.md) | 可选 Draw.io / diagrams.net 可编辑交付（仅明确要求时） |
+单一方法 skill [`diagram-method`](skills/diagram-method/SKILL.md):
 
-共享参考在 [`references/`](references/)：格式选型矩阵、交付配方、可读性与布局。
+- 正文:图类型选型矩阵与决策规则、规模阈值、格式工作流分派、可读性与布局、交付铁律、产物前自查。
+- `references/`:格式视图工作流(mermaid / graphviz / drawio)、场景配方(mermaid-scenarios / graphviz-scenarios)、渲染命令与降级矩阵(delivery-recipes)。
 
 ## 边界
 
 - **数据图表 / 仪表盘 / 统计可视化** → dataviz（不在本插件）；本插件管软件/系统/流程类图。
 - **UI 线框 / 视觉设计 / 设计系统** → product-design、ui-ux-pro-max、frontend-design；本插件不做界面设计。
-- **C4 / 架构语义建模 / 证据模型** → architecture 插件（`architecture:c4-modeling` 等）；本插件只提供格式与交付。
+- **C4 / 架构语义建模 / 证据模型** → architecture 插件（`architecture:architecture-method` 等）；本插件只提供格式与交付。
 - **代码结构图谱 / 调用关系查询** → code-review-graph；本插件消费其结果出图，不重复解析代码。
 
 ## 交付方式

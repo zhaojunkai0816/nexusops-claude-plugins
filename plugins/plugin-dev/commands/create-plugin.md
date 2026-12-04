@@ -8,9 +8,9 @@ allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "A
 
 引导用户从零创建一个高质量 Claude Code 插件：需求理解 → 形态与组件规划 → 关键澄清 → 骨架落位 → 组件实现 → 校验 → 实测 → 收尾。全程 TodoWrite 跟进度。
 
-**开工先做两件事**：用 TodoWrite 按下面八个阶段建任务清单（进入置 in_progress、完成置 completed）；向用户预告需要拍板的决策点（阶段 2 组件表、阶段 3 澄清问题、阶段 6 修复与否）。
+开工先做两件事：用 TodoWrite 按下面八个阶段建任务清单（进入置 in_progress、完成置 completed）；向用户预告需要拍板的决策点（阶段 2 组件表、阶段 3 澄清问题、阶段 6 修复与否）。
 
-**初始需求**：$ARGUMENTS
+初始需求：$ARGUMENTS
 
 方法论细节不在本命令展开，按阶段指示加载 `plugin-dev` 插件对应 skill。
 
@@ -65,10 +65,23 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 
 按组件类型动手，统一加载 `plugin-dev:plugin-structure` 的对应节；硬口径如下：
 
-- **skill**：加载 `plugin-dev:skill-design`。description 第三人称正向触发前置、不写工作流总结；正文祈使句写给模型、只写模型不知道的程序性知识；条件性内容才进 references/；写完用 `plugin-dev:skill-judge` 过一遍静态评审。
-- **command**：读 `plugin-dev:plugin-structure` 第四节。调用形态 = 命令 + 一段描述（禁 --flag 语法）；argument-hint 写人话示例；多阶段命令带 TodoWrite；正文只写本命令。
-- **agent**：读 `plugin-dev:plugin-structure` 第五节，设计与写法加载 `plugin-dev:agent-design`。description 触发条件前置 2-4 场景；system prompt 含职责/流程/输出格式；工具最小权限，审查质检类收写工具。
-- **hook**：读 `plugin-dev:plugin-structure` 第六节。确定性检查 command 型优先；失败静默 exit 0；`${CLAUDE_PLUGIN_ROOT}` 引路径；脚本跨平台口径（解释器解析链、无 GNU 专属）。
+- **skill**：加载 `plugin-dev:skill-design`。
+  - description 第三人称正向触发前置、不写工作流总结。
+  - 正文祈使句写给模型、只写模型不知道的程序性知识。
+  - 条件性内容才进 references/。
+  - 写完跑三机检（prose-style / skill-dup / skill-vocab）零 ERROR。
+- **command**：读 `plugin-dev:plugin-structure` 第四节。
+  - 调用形态 = 命令 + 一段描述（禁 --flag 语法）。
+  - argument-hint 写人话示例；多阶段命令带 TodoWrite。
+  - 正文只写本命令。
+- **agent**：读 `plugin-dev:plugin-structure` 第五节，设计与写法加载 `plugin-dev:agent-design`。
+  - description 触发条件前置 2-4 场景。
+  - system prompt 含职责/流程/输出格式。
+  - 工具最小权限，审查质检类收写工具。
+- **hook**：读 `plugin-dev:plugin-structure` 第六节。
+  - 确定性检查 command 型优先；失败静默 exit 0。
+  - `${CLAUDE_PLUGIN_ROOT}` 引路径。
+  - 脚本跨平台口径（解释器解析链、无 GNU 专属）。
 
 每个组件完成即更新 TodoWrite。
 
@@ -76,7 +89,7 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 
 1. 派 `plugin-dev:plugin-validator` agent 全量校验（结构/清单/组件/安全）。
 2. 必改项当场修；建议项列给用户决定。
-3. skill 组件补静态评审（skill-judge 硬门 + 仓库若有 SKILL.md 机检脚本则跑，零 ERROR）。
+3. skill 组件补机检（三机检零 ERROR，references 与 SKILL.md 同口径人工收敛）。
 4. agent 组件跑 `agent-check.py`，零 ERROR；触发与任务试派按 `plugin-dev:agent-design` 第八节。
 5. `claude plugin validate <插件目录>` 收尾确认。
 6. 报告结论并问用户：现在修，还是先进实测。
@@ -95,4 +108,4 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 - README 完整性：总览 / 装机 / 用法 / 与相邻插件的分工边界；hook 插件写明开关方式。
 - 要进 marketplace 的：清单 `plugins[]` 加项，description 与 plugin.json 逐字一致。
 - TodoWrite 全部 completed；总结产出清单。
-- **收尾必给下一步精确命令**（可直接粘贴 + 一行理由），如本地实测命令或发版命令。
+- 收尾必给下一步精确命令（可直接粘贴 + 一行理由），如本地实测命令或发版命令。

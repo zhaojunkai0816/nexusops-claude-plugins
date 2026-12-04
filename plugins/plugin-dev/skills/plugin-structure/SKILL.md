@@ -6,7 +6,7 @@ user-invocable: false
 
 # plugin-structure —— 插件工程方法论
 
-搭插件、写四类组件、过校验的团队口径。skill 本体的写法查 `plugin-dev:skill-design`，质量评分查 `plugin-dev:skill-judge`，agent 设计与优化查 `plugin-dev:agent-design`。官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
+搭插件、写四类组件、过校验的团队口径。skill 本体的写法查 `plugin-dev:skill-design`，存量手术查 `/plugin-dev:skill-optimize`，agent 设计与优化查 `plugin-dev:agent-design`。官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
 
 ## 场景路由（按需跳读）
 

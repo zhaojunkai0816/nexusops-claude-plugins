@@ -1,16 +1,16 @@
 ---
-description: 对存量 skill 做优化手术的手动入口：基线机检 → 按手术清单逐项改 → 复验数字 → 下一步命令
+description: 对存量 skill 做优化手术的手动入口：基线机检 → 分析报告（每项发现内涵优化方法）→ 用户确认 → 逐项手术 → 复验数字 → 下一步命令
 argument-hint: <skill 目录、SKILL.md 或插件名，如：plugins/java/skills/junit>
 allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "AskUserQuestion", "Skill"]
 ---
 
 # skill 优化手术
 
-对存量 skill 按手术清单逐项优化：定位与基线 → 范围确认 → 逐项手术 → 三机检复验 → 下一步精确命令。清单在本命令「手术清单」节，写法判据在 `plugin-dev:skill-design`，评分与验收在 `plugin-dev:skill-judge`。
+对存量 skill 做优化：定位与基线 → 分析报告（每项发现配优化方法）→ 用户确认 → 逐项手术 → 三机检复验 → 下一步精确命令。手术清单在本命令，写法与拆分判据在 `plugin-dev:skill-design`。未经用户确认不动手改。
 
 ## 开工前
 
-- TodoWrite 建四阶段任务（基线 → 范围 → 手术 → 复验），进入置 in_progress、完成置 completed。
+- TodoWrite 建五阶段任务（基线 → 分析 → 确认 → 手术 → 复验），进入置 in_progress、完成置 completed。
 - 向用户预告需要拍板的决策点：手术范围、是否连带相邻文件、删除类改动。
 - 对象按 $ARGUMENTS 自由文本理解（skill 目录 / SKILL.md / 插件名皆可）。
 - 缺项用 AskUserQuestion 问一句：优化哪个 skill 或插件。
@@ -31,12 +31,29 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 
 - 记录每项 ERROR / WARN 数为基线，作为复验对照。
 
-## 阶段二 · 范围确认
+## 阶段二 · 分析报告（内涵优化方法）
 
-- 按「手术清单」把问题逐条列出（内容增删、description、排版、结构、reference 收敛）。
-- AskUserQuestion 确认（单次 ≤4 题）：只修目标 skill，还是连带 references 与相邻 skill；删除类改动逐项拍板。
-- 能从清单与项目现状定死的直接执行，开工时报一句「我按 X 处理」。
-- 需要写法判据时加载 `plugin-dev:skill-design` 对应节。
+产出一份分析报告，先给用户看、确认后才动文件。每项发现必须配优化方法，不让用户在零信息下拍板：
+
+| 发现要素 | 写什么 |
+| --- | --- |
+| 症状 | 问题一句话 + 原文行号证据 |
+| 优化方法 | 动手术清单哪一条、怎么动（删/压/并/迁）、预期效果 |
+| 风险 | 语义漂移风险与保守选项；拿不准的标「建议保留」 |
+
+报告检查面按序过：
+
+1. 拆分边界：按 `plugin-dev:skill-design`「九、skill 拆分判据」判该不该是一个 skill。拆错了先报合并/拆分建议，排版手术靠后。
+2. 内容：E/A/R 三分类逐段扫（R 冗余候选删、A 激活压一行、E 保留）。
+3. description：工作流总结、否定边界、归属路由、触发词堆积。
+4. 结构：元内容信封、复述收束、孤儿 references、必读内容藏 reference。
+5. 排版：三机检基线 ERROR / WARN 逐条给修法。
+
+## 阶段三 · 用户确认
+
+- AskUserQuestion 逐项确认（单次 ≤4 题，超了分批）：按报告逐项拍板做/不做。
+- 删除类改动逐项拍板，不打包在「优化」里顺手删。
+- 用户认可范围后开手术；未确认项保持原样并在收尾列出。
 
 ## 手术清单
 
@@ -74,20 +91,21 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 - 收录插件整目录禁碰，第三方文档快照不格式化。
 - 引用仓库内文件用可跳转相对链接。skill 引用用完整「插件名:skill名」。
 
-## 阶段三 · 逐项手术
+## 阶段四 · 逐项手术
 
-- 按上面「手术清单」逐项改，逐文件 Read 后 Edit，禁脚本批量替换。
+- 按确认过的范围逐项改，逐文件 Read 后 Edit，禁脚本批量替换。
 - 语义、阈值、裁定、落点逐处人工判断，不因「精简」误删。
 - 保守处理拿不准的内容：保留并在收尾列为待确认，不静默删除。
 - 每完成一项更新 TodoWrite。
 
-## 阶段四 · 机检复验
+## 阶段五 · 机检复验
 
 - 重跑三机检，对照基线报告数字。
 - 有 ERROR 当场修到零；WARN 按「大改顺手收」处理。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。
-- 要评分与验收数字：按 `plugin-dev:skill-judge` 单评流程，或交给 `/plugin-dev:skill-judge`。
+
+边界注记：机检与静态分析度量文档质量，不等于运行时效果。发版级结论需 `claude plugin eval` 两臂消融（with 挂载 vs without 裸跑的 Δ）；静态结论与 Δ 冲突时以 Δ 为准。
 
 ## 收尾
 
-报告第一句给结论（已优化 / 修后可过 / 还有 ERROR），随后给改动清单、机检前后数字与**下一步精确命令**（可直接粘贴 + 一行理由），如复评或发版命令。
+报告第一句给结论（已优化 / 修后可过 / 还有 ERROR），随后给改动清单、机检前后数字与**下一步精确命令**（可直接粘贴 + 一行理由），如发版命令。

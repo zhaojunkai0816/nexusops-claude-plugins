@@ -48,6 +48,7 @@ paths:
 - **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏。
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`；项目规范指针只用 `context-layering.md` 的 canonical 条件句。
 - 正文对 Claude 写指令（祈使句），不写给用户。
+- **skill 共享契约层（插件根 `references/`）**：出现插件级契约层先过 `plugin-dev:skill-design` 九拆分判据——大多数 skill 共读同一契约 = 切分过碎，该合成一个方法 skill（契约内联正文），不建契约层；确属少数 skill 共享的口径文件放插件根 `references/`，skill 内以 `../../references/<文件>` 引用；**单消费者文件禁上浮**——只被一个 skill 消费的配方放该 skill 自己的 `references/`（判据：数消费面，<2 即下沉）。
 
 ### command 型（手动入口，首选）
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。**调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
@@ -133,6 +134,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（安装命令写在插件 skill / README 内联）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
 - [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配；规则文档与索引在 CLI 仓；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。
+- [ ] 插件根 `references/` 只放 ≥2 个 skill 共读的契约 / 口径文件与命令随分发参考；单消费者配方在 owning skill 自己的 `references/` 内（见一节 skill 共享契约层）。
 - [ ] 收录插件（有 upstream.json）：`vendored_sha` path 级；`upstream.py diff <name>` 零差异 + `check <name>` 已是最新；author 署上游 + LICENSE 保留；上游有更新先 `update` 再 bump。
 - [ ] 插件文案无项目名关联（来源归属/项目文档锚点/项目专属库名——见 `known-bad-patterns.md` 反模式十二）；插件内容无暂缓/不确定/预研表述（讨论落 `docs/topics/`——见反模式十八）。
 - [ ] 守 `.claude/rules/` 体量：单文件目标 ≤150 行（常驻自动加载）；超出把完整反例/判例/清单下沉 `.claude/pitfalls/`，rules 留红线 + 索引——下沉的是条件性明细，不是必读操作步骤（反模式十四判据：条件性不是行数）。

@@ -8,9 +8,9 @@ allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "A
 
 从零设计并编写一个 Agent Skill：定位取证 → 设计决策与澄清 → 编写 → 三机检复验 → 下一步精确命令。方法论在 `plugin-dev:skill-design`，本命令只做编排。
 
-**开工**：TodoWrite 建四阶段任务（定位 → 设计 → 编写 → 复验），进入置 in_progress、完成置 completed。向用户预告需要拍板的决策点（触发场景、设计模式、调用形态、references 范围）。
+开工：TodoWrite 建四阶段任务（定位 → 设计 → 编写 → 复验），进入置 in_progress、完成置 completed。向用户预告需要拍板的决策点（触发场景、设计模式、调用形态、references 范围）。
 
-**对象**：$ARGUMENTS 按自由文本理解，是一段「要什么 skill」的描述或新 skill 的落点。存量 skill 的优化手术不在本命令 → `/plugin-dev:skill-optimize`。缺项用 AskUserQuestion 问一句：要写一个什么样的 skill。
+对象：$ARGUMENTS 按自由文本理解，是一段「要什么 skill」的描述或新 skill 的落点。存量 skill 的优化手术不在本命令 → `/plugin-dev:skill-optimize`。缺项用 AskUserQuestion 问一句：要写一个什么样的 skill。
 
 ## 阶段一 · 定位与取证
 
@@ -21,7 +21,7 @@ allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "A
 
 ## 阶段二 · 设计决策与澄清
 
-加载 `plugin-dev:skill-design`，按其场景路由读一至五与七；要写 frontmatter 扩展字段读 `references/spec-and-loading.md`，多 agent 编排读 `references/patterns-and-orchestration.md` 下半。
+加载 `plugin-dev:skill-design`，按其场景路由读一至五与七，拆分拿不准读九；要写 frontmatter 扩展字段读 `references/spec-and-loading.md`，多 agent 编排读 `references/patterns-and-orchestration.md` 下半。
 
 只问用户拍板的项（AskUserQuestion，单次 ≤4 题）：
 
@@ -51,7 +51,7 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 
 - 有 ERROR 当场修到零；WARN 按「新写顺手收」处理。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。
-- 要评分与验收数字：按 `plugin-dev:skill-judge` 单评流程，或交给 `/plugin-dev:skill-judge`。
+- 运行时效果验证按 `claude plugin eval` 两臂消融，静态机检不替代 Δ。
 
 ## 收尾
 

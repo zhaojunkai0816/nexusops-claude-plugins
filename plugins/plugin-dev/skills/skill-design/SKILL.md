@@ -12,11 +12,12 @@ user-invocable: false
 
 | 场景 | 读哪节 |
 | --- | --- |
-| 新写一个 skill | 一~五 顺序读；要重流程评测再读六 |
+| 新写一个 skill | 一~五 顺序读，拆分拿不准读九；要重流程评测再读六 |
 | 触发不好（不触发/误触发/触发率低） | 二 |
 | 设计调用形态 / 参数与交互 | 二（调用形态） |
 | skill 膨胀要精简 | 四 |
 | 选设计模式/组合 | 七 |
+| 判断该一个 skill 还是拆多个 | 九 |
 | 要测试/验证 skill | 八（构建期压测手法在五） |
 
 ## 一、三条核心认知
@@ -256,6 +257,8 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 - 复杂多步任务 → Pipeline
 - **不确定 → 从 Tool Wrapper 开始**
 
+结构模式参照（行数 × 特征，选型时的体量预期）：Mindset ~50（思维>技法，强 NEVER，高自由）· Navigation ~30（极薄正文路由到子文件，多子场景）· Philosophy ~150（两步：理念→表达）· Process ~200（分期工作流+检查点）· Tool ~300（决策树+代码示例，低自由，精确格式操作）。
+
 常用组合：Pipeline+Reviewer（生成后自动质检）、Generator+Inversion（先收集再填模板）、Inversion+Pipeline（先澄清再进流水线）。五模式骨架示例查 [patterns-and-orchestration.md](references/patterns-and-orchestration.md)（上半）。
 
 设计目标为多 agent 协作交付链（一个协调者 + 多个专职 agent）时 Pipeline 不够 → **必读** [patterns-and-orchestration.md](references/patterns-and-orchestration.md) 下半过八项清单（角色表 / 拆分判据 / 粒度三边界 / 交接协议 / 门禁表 / 失败处理 / 权限边界 / 迁移步骤，两类上下文成本先分清）。单 skill 场景不要加载下半。
@@ -272,6 +275,21 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 | 参考资料型 | API 文档、命令参考 | 信息可发现性、常见用例覆盖度 |
 
 纪律执行型要最严格的测试（压力 + 借口反驳）。参考资料型主要测可发现性。详表查 [build-and-eval.md](references/build-and-eval.md)。
+
+## 九、skill 拆分判据
+
+切分轴是「用户要解决的问题」，不是「产出视图或输出格式」：
+
+- 同一问题、不同视图/输出 → 一个 skill + references。视图是 references/ 文件，不是 skill。
+- 不同问题、共享基础纪律 → 每问题一个 skill，共享纪律做成命名的基础 skill（hub-satellite，如 `java:java-coding-style`）。
+
+判定问句（命中任一 = 拆分过碎，该合）：
+
+- 两个 skill 需要第三者路由吗？路由 skill 的 description 覆盖全部卫星触发词，说明它们是同一个问题。
+- 两个 skill 的触发词互为子集、在 skill 列表里竞争同一句话吗？
+- 出现插件级共享契约被大多数 skill 共读吗？契约膨胀是切错的缓冲垫：方法论本体挤不进壳才上浮。
+
+实证判例：architecture 11 个场景 skill 共读一份契约 + explore 路由器覆盖全部触发词 → 合成一个 `architecture:architecture-method`；diagramming 4 个 skill 共读 3 份契约 → 合成 `diagramming:diagram-method`。视图降为 references/ 文件，选择表留正文做决策点分发。
 
 ## 附：本 skill 的 references
 
