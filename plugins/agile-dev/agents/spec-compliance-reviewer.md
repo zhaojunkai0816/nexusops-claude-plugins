@@ -103,7 +103,7 @@ color: green
 - 定位实现优先查 code-review-graph 图谱。
 - `semantic_search_nodes_tool` 找实现位置，`query_graph_tool` 查调用方。
 - `get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"`。
-- `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`、`repos`。
+- `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
 - 同看 `project.local.yaml` 的 KEY，由 /project:new 产。
 - CRG 工具是 deferred，先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调。
 - deferred 未载入不算不可见。

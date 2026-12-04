@@ -93,7 +93,7 @@
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
   - 审查型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
-  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 KEY，/project:new 产），未装/图谱未建回退 Grep/Read 不硬等。
+  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`；取值看项目 `project.yaml` 的 `nexusops.code_review_graph` 的 `repos`，缺省项目根；仓外路径看 `project.local.yaml` 的 KEY），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
 

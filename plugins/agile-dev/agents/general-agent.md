@@ -57,7 +57,7 @@ agile-dev 的兜底执行者，提供通用执行能力：大代码库搜索、�
 - 结构性代码问题先用 code-review-graph MCP 工具查图谱。
 - 结构性问题包括找定义、调用或引用关系、影响面、执行路径、模块划分。
 - 调用方式：`get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"` 默认。
-- `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`、`repos`。
+- `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
 - 同看 `project.local.yaml` 的 KEY，由 /project:new 产。
 - 工具手册按需加载 `code-review-graph:code-review-graph` skill。
 - 图谱答不了的走 Grep、Glob 多渠道广搜：非代码文本、配置值、文档。

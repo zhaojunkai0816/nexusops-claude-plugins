@@ -266,7 +266,7 @@ color: blue
 - 跑 `git log --oneline -10` 看近期改动。
 - 图谱调用用 `get_architecture_overview_tool`、`query_graph_tool`。
 - `get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"`。
-- `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`、`repos`。
+- `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
 - 同看 `project.local.yaml` 的 KEY，由 /project:new 产。
 - CRG 工具是 deferred，先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调。
 - deferred 未载入不算不可见。

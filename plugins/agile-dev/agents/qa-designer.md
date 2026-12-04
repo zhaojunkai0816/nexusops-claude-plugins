@@ -113,7 +113,7 @@ color: green
 
    - `query_graph_tool` 的 tests_for 查测试覆盖，`semantic_search_nodes_tool` 找既有测试。
    - `get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"`。
-   - `repo_root` 看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos`。
+   - `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
    - 也看 `project.local.yaml` 的 KEY，/project:new 产。
    - CRG 工具是 deferred，先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调。
    - 仅调用报错（权限被拒/图谱未建）才回退 Grep 项目既有测试并在产出注明原因，不硬等。
