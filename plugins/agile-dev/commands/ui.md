@@ -127,4 +127,4 @@ bootstrap 由主会话执行。`agile-dev:uiux-designer` 无 Bash / Write，不�
 - 下一步：
   - 落码用 `/agile-dev:director` 或对应 developer。
   - 补需求用 `/agile-dev:design`。
-  - 设计令牌或红线未接先跑 `/ainmm:update`。
+  - 设计令牌或红线未接先跑 `/ainmm:ainmm-update`。

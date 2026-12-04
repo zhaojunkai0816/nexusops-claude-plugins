@@ -1,8 +1,5 @@
 # 协作契约（Design by Contract + 置信度路由 + SOP + 偏航检测）
 
-> 单人项目语境：用户即「组织」，`CLAUDE.md` 的强声明驱动 AI 每次任务套本契约（AINMM D4 协作契约）。
-> 与项目 `verification-gates` rule 配合：后置断言挂 Gate（判定与命令见项目 `.claude/rules/verification-gates.md`，会话自动加载）。
-
 ## 1. 契约式设计（Design by Contract）
 
 每个任务都是一份契约，三件套缺一不可：

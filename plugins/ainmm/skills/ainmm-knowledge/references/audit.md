@@ -7,7 +7,7 @@
 - 全库或局部知识库体检：结构、覆盖、深度、格式、保鲜、过程泄漏六维。
 - 判断文档是否过期（自身年龄轴 + 引用对象轴）、是否达到深度契约。
 - 为整理动作分级排序（P0/P1/P2），给出可执行的验收记分卡。
-- 直接入口：`/ainmm:audit`（只诊断，不改文档）。
+- 直接入口：`/ainmm:knowledge-audit`（只诊断，不改文档）。
 
 ## 核心原则
 
@@ -72,7 +72,7 @@
 
 ## 3. 审计六维
 
-`/ainmm:audit` 与 `/ainmm:organize` 的验收基准。确定性信号用 `nexusops-knowledge docs check` / `docs drift` / `nexusops-knowledge audit`，语义复核由子代理读正文 + 一跳引用。
+`/ainmm:knowledge-audit` 与 `/ainmm:knowledge-organize` 的验收基准。确定性信号用 `nexusops-knowledge docs check` / `docs drift` / `nexusops-knowledge audit`，语义复核由子代理读正文 + 一跳引用。
 
 | 维度 | 判定 | 确定性证据 |
 | --- | --- | --- |

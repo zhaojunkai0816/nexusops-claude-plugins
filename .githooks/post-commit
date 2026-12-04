@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # post-commit —— 链式收尾：① 溯源台账 ② 转发 CRG 图谱更新。
 # ① 提交溯源：一行一 commit 追加进 .claude/logs/provenance/commits.jsonl。工具检测交
-#    plugins/ainmm/hooks/scripts/provenance.mjs detect（bash 不解析配置，红线）；JSON 拼装交 python 解释器
+#    plugins/ainmm/skills/ainmm-norms/references/scripts/provenance.mjs detect（bash 不解析配置，红线）；JSON 拼装交 python 解释器
 #    解析链（Windows 兼容，逐个 --version 探测跳过商店 stub）。配置门槛
 #    （rules.provenance.enabled）在 CLI 侧判定——detect 无输出即未启用，直接跳过。
 # ② CRG 兼容：core.hooksPath=.githooks 时 git 不再读 .git/hooks/，这里显式转发
@@ -12,7 +12,7 @@ set -uo pipefail
 
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if command -v "$bin" >/dev/null 2>&1; then
-  detect="$(node plugins/ainmm/hooks/scripts/provenance.mjs detect 2>/dev/null)" || detect=""
+  detect="$(node plugins/ainmm/skills/ainmm-norms/references/scripts/provenance.mjs detect 2>/dev/null)" || detect=""
   if [ -n "$detect" ]; then
     python_bin=""
     for candidate in python3 python py; do

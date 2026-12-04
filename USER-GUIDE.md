@@ -205,7 +205,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 /project:new
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:update` 的结构重组模式收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:ainmm-update` 按类别增量对账收敛。
 
 ### 3.2 从需求做到交付
 
@@ -334,10 +334,10 @@ claude plugin update ainmm@nexusops-plugins -s project
 ### 3.15 维护项目知识库
 
 ```text
-/ainmm:update      # 代码演进后，把文档 / rules / memory 对齐
-/ainmm:curate       # 文档生命周期清理（默认只出方案）
-/ainmm:organize   # 知识库审计 + 整理到规范态
-/ainmm:eval        # 评估 AGENTS.md / rules / skill 到底有没有用
+/ainmm:ainmm-update      # 代码演进后，把文档 / rules / memory 对齐
+/ainmm:knowledge-curate       # 文档生命周期清理（默认只出方案）
+/ainmm:knowledge-organize   # 知识库审计 + 整理到规范态
+/ainmm:ainmm-eval        # 评估 AGENTS.md / rules / skill 到底有没有用
 ```
 
 ### 3.16 新项目初始化
@@ -346,10 +346,10 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ```text
 /project:new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
-/ainmm:update      # 存量项目骨架漂移 / 上下文漂移对账
+/ainmm:ainmm-update      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/ainmm:update`。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/ainmm:ainmm-update`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -362,11 +362,11 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
 | `/project:new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
-| `/ainmm:update` | 上下文增量同步与结构重组 | 代码/文档漂移；老项目结构散乱 |
-| `/ainmm:curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
-| `/ainmm:organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
+| `/ainmm:ainmm-update` | 上下文增量同步 | 代码/文档漂移；老项目结构散乱 |
+| `/ainmm:knowledge-curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
+| `/ainmm:knowledge-organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
-| `/ainmm:eval` | harness 效果评估 | rules / skill 该不该留、有没有用 |
+| `/ainmm:ainmm-eval` | harness 效果评估 | rules / skill 该不该留、有没有用 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
 | `/code-review-graph:setup` | 首次建图 | 项目还没接代码图谱 |
 | `/code-review-graph:doctor` | 图谱诊断 | 图谱过期、查不到结果 |

@@ -57,10 +57,10 @@
 （…同上…；协作流程偏航不重复，见 collaboration-contract.md）
 
 ## 完整清单索引（按需读）
-- [`.claude/pitfalls/java-pitfalls.md`](../pitfalls/java-pitfalls.md) —— Java/Spring Boot/MyBatis-Plus 完整陷阱
-- [`.claude/pitfalls/react-pitfalls.md`](../pitfalls/react-pitfalls.md) —— React/antd/Tailwind 完整陷阱
-- [`.claude/pitfalls/pytest-pitfalls.md`](../pitfalls/pytest-pitfalls.md) —— pytest 完整陷阱
-- [`.claude/pitfalls/general-pitfalls.md`](../pitfalls/general-pitfalls.md) —— commit/workflow 完整陷阱（协作偏航见 collaboration-contract.md）
+- `.claude/pitfalls/java-pitfalls.md` —— Java/Spring Boot/MyBatis-Plus 完整陷阱
+- `.claude/pitfalls/react-pitfalls.md` —— React/antd/Tailwind 完整陷阱
+- `.claude/pitfalls/pytest-pitfalls.md` —— pytest 完整陷阱
+- `.claude/pitfalls/general-pitfalls.md` —— commit/workflow 完整陷阱（协作偏航见 collaboration-contract.md）
 ```
 
 ### 第 2 层 · `.claude/pitfalls/<stack>-pitfalls.md`

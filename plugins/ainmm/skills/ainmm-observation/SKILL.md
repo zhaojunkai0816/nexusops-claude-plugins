@@ -43,7 +43,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 3. 补写 §7 反馈建议：
 
 - 每条写「指标行 → 现象 → 处置」三格。
-- 处置限四类：调 description、合并下线、分级调整、指路 `/ainmm:eval`。
+- 处置限四类：调 description、合并下线、分级调整、指路 `/ainmm:ainmm-eval`。
 - 样本不足行不给结论。
 - 完成判据：每条可回指一行指标。
 - `--out` 时 §7 与报告同文件。
@@ -118,7 +118,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | §5E 反复失败命令 | 修环境或把前置检查写进项目 `/project-workspace` 命令 |
 | §5E 工具异常 | 核对使用姿势或环境 |
 | §5E 固化线索 | 走 `ainmm:ainmm-self-improving` 升维判据 |
-| §4B disputed | failure ≥2 且 success=0 且跨 ≥2 会话 → `/ainmm:update` 降权或停用 |
+| §4B disputed | failure ≥2 且 success=0 且跨 ≥2 会话 → `/ainmm:ainmm-update` 降权或停用 |
 | §4C 高频资产层 | description 多 → 补触发词；skill-body 多 → 改流程；reference/rule 多 → 补知识；scripts 多 → 修前置检查 |
 | §4C 跨项目重复 | 同一层/skill 在 ≥2 个项目出现 → 插件改进候选，按载体晋升门决定去向 |
 | 反模式分级 | P0 进 rules 红线、P1 完整清单、P2 review 建议 |
@@ -133,8 +133,8 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 
 1. 同一 (layer, skill) 在 ≥2 个项目出现 → 插件改进候选。
 2. 候选按 `ainmm:ainmm-self-improving` 的 D1-D5 门判：D2 不过留项目载体，D2 过才提议进插件库。
-3. 提议只给证据（项目数 / 条数 / 一行 memo 样例）、目标载体、建议改法；不改插件库、不自动提 PR。
-4. 维护者在插件仓走 `plugin-dev` 流程发版；回流后下个窗口看该层密度是否下降。
+3. 提议只给证据（项目数 / 条数 / 一行 memo 样例）、目标载体、建议改法。不改插件库、不自动提 PR。
+4. 维护者在插件仓走 `plugin-dev` 流程发版。回流后下个窗口看该层密度是否下降。
 
 ## 红线与局限
 
@@ -153,7 +153,8 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 台账运维：
   - 超 10MB 原子并入 `events-YYYYMM.log`。
   - 明细库 `detail-YYYYMM.jsonl`。
-  - 人读查看：驾驶舱「观测台账」页（`/dashboard` 启动）；终端不设人读时间线。
-  - 字段全称：`timestamp` / `event` / `session_id` / `working_directory`；明细额外 `tool_name` / `tool_input` / `error` / `response`。
+  - 人读查看：驾驶舱「观测台账」页（`/dashboard` 启动）。终端不设人读时间线。
+  - 字段全称：`timestamp` / `event` / `session_id` / `working_directory`。
+  - 明细额外 `tool_name` / `tool_input` / `error` / `response`。
   - 开关 `AINMM_OBS_ENABLED` / `AINMM_OBS_FULL` / `AINMM_OBS_TRACK_READS`。
   - 解释器按 python3 → python → py 解析。

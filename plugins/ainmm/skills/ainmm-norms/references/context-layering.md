@@ -1,15 +1,11 @@
 # 上下文分层与载体卫生
 
-> 项目 harness 的载体分层判据：同一条事实写到哪个载体、何时进入上下文、跨载体副本怎么处理。
-
-> 适用：AGENTS.md / `.claude/rules/` / skills / commands / agents / docs / pitfalls / memory / README。
-
 ## 一、加载机制
 
 | 载体 | 何时进上下文 | 进入内容 | 备注 |
 | --- | --- | --- | --- |
-| `AGENTS.md` / `CLAUDE.md` | 每会话启动 | 全文 | 工作目录及以上；子目录按需；两者并存时按设置抢占 |
-| rules（无 `paths`） | 每会话启动 | 全文 | 与 `CLAUDE.md` 同优先级 |
+| `AGENTS.md` | 每会话启动 | 全文 | 工作目录及以上；子目录按需 |
+| rules（无 `paths`） | 每会话启动 | 全文 | 与 `AGENTS.md` 同优先级 |
 | rules（有 `paths`） | Read / Write / Edit 命中匹配文件时 | 全文 | 启动不加载；`cat` / `head` 等算读取的 Bash 也触发 |
 | skill | 每请求名字 + `description`；调用或相关时正文 | 描述常驻，正文与 reference 按需 | `description` 占 1% 列表预算 |
 | subagent | 列表含 `description`；spawn 时系统提示 | 描述常驻，系统提示按需 | 自定义 agent 继承 AGENTS + rules；Explore / Plan 不继承 |
@@ -129,4 +125,4 @@
 - [ ] 跨域副本有投影声明，正典唯一。
 - [ ] 执行 skill 的项目规范只用 canonical 条件句。
 - [ ] 场景规则用 `paths`，提交 / 凭据 / 发版 / 安全保持常驻。
-- [ ] 改了载体结构后跑 `/ainmm:eval` 的载体卫生扫描与 `/ainmm:update` 对账。
+- [ ] 改了载体结构后跑 `/ainmm:ainmm-eval` 的载体卫生扫描与 `/ainmm:ainmm-update` 对账。

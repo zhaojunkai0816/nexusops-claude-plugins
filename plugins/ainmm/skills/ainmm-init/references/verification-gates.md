@@ -1,6 +1,6 @@
 # Verification Gates（验证门禁底稿）
 
-> 项目门禁唯一底稿：门禁有哪些、执行顺序、每道门判什么。`/project:new` 与 `/ainmm:update` 按检测到的栈把本稿填实为项目 `.claude/rules/verification-gates.md`（会话自动加载）——项目真实命令、模块名、覆盖率基线由 init 扫描填实，工具链模板按栈配 `project:project-scaffold` 的 references。插件 skill 不复制本稿，编码时以项目版为准；项目未 init 时按「各栈命令形态速查」的通用形态执行、不凭记忆臆造。
+> 项目门禁唯一底稿：门禁有哪些、执行顺序、每道门判什么。`/project:new` 与 `/ainmm:ainmm-update` 按检测到的栈把本稿填实为项目 `.claude/rules/verification-gates.md`（会话自动加载）——项目真实命令、模块名、覆盖率基线由 init 扫描填实，工具链模板按栈配 `project:project-scaffold` 的 references。插件 skill 不复制本稿，编码时以项目版为准；项目未 init 时按「各栈命令形态速查」的通用形态执行、不凭记忆臆造。
 
 ## 术语与门序（执行顺序）
 
@@ -113,6 +113,9 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 - 差分复用：examples 内容哈希 + 测试实现哈希；默认 hard 级，单 story ≤50 个变异，只跑受影响用例。
 - 执行器：`autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`；触发、schema 与 runner 契约见 `autotest:test-design` 的 `references/ac-example-mutation.md`。
 - 不替代 Gate4，也不替代源码质量度量（CRAP/变异/DRY 归 `code-quality:quality-metrics`）。
+- 执行：`nexusops-autotest ac-mutation`（runner 读 `AC_EXAMPLES_FILE` / `AC_MUTATION_CASE_ID`）。
+- CI：配成 required job，路径过滤含 `tests/mutation/**` 与触发 story 的变更。
+- 分层：本门管需求级断言；核心逻辑源码变异走 `code-quality` 的 `mutator`（幸存 0），两层互补。
 
 ## 各栈命令形态速查（init 填实用）
 
@@ -146,14 +149,6 @@ Gate1 / Gate3 按检测到的栈取对应行，再扫项目构建与测试配置
 | 生成物漂移 | Go | `go generate ./...` 后 `git diff --exit-code` | 生成物零漂移 |
 | 迁移 | Python | `uv run alembic check` / `alembic upgrade head` | 模型与迁移零漂移 |
 | 迁移 | 各栈 | 项目迁移命令（Java/Flyway、Go 迁移入口按项目） | 全绿 |
-
-## Gate 6 — AC 样例变异（条件门）
-
-- 触发条件与样例 / runner 契约见 `autotest:test-design`；`ac-examples.json` 与 `tests/mutation/runner/` 是触发 story 的必产产物。
-- 执行：`nexusops-autotest ac-mutation`（runner 读 `AC_EXAMPLES_FILE` / `AC_MUTATION_CASE_ID`）。
-- 通过标准：两类变异全 killed 且无 error；survived 逐条补断言返工，**不得合并**。
-- CI：配成 required job，路径过滤含 `tests/mutation/**` 与触发 story 的变更。
-- 分层：本门管需求级断言；核心逻辑源码变异走 `code-quality` 的 `mutator`（幸存 0），两层互补。
 
 ## 默认改动后的最小验证集
 

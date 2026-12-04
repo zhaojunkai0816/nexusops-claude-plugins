@@ -26,24 +26,16 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 每步只读该步引用的一份，不预载。
 
-## 步骤表
+## 阶段划分
 
-| # | 动作 | 产物 | 完成判据 | 按需读 |
-| --- | --- | --- | --- | --- |
-| 1 | 读模板与校验脚本 | 模板清单 | `templates.py list` 退出 0 | — |
-| 2 | 扫项目现状 | 五类证据 | 五类各有证据；扫不到如实记录 | — |
-| 3 | 装配决策 | 装配方案 | 五项各有确认或「待确认」 | [详情](references/assembly-decisions.md) |
-| 4 | 收口私有信息与插件启用 | 配置文件与 settings | 四项落盘或注明跳过 | [详情](references/plugin-enablement.md) |
-| 5 | 生成 project-workspace 命令 | `.claude/commands/project-workspace.md` | 两校验退出 0 | [模板](references/templates/project-workspace.md.tmpl) |
-| 6 | 生成 AGENTS.md | 文件 | 两校验退出 0；三问答全 | [模板](references/templates/AGENTS.md.tmpl) |
-| 7 | 生成 docs 骨架 | `docs/README.md` | 存在；无目录 README | `nexusops-knowledge docs new` |
-| 8 | 生成 MEMORY.md 与机制 rules | 文件 | `memory check` 退出 0；装配要求文件齐 | [详情](references/rules-generation.md) |
-| 9 | 装 Gate0 git hooks | hook | `--dry-run` 无待写项；三转发 hook 在位 | `install-git-hooks.py` |
-| 10 | 观测脚手架清理 | 说明 | 无旧条目或已确认清理 | [详情](references/observation-cleanup.md) |
-| 11 | CRG 接入（Q3） | 四件 | 四件验证通过或注明跳过 | [详情](references/crg-integration.md) |
-| 12 | 验证与输出 | 报告 | 三问答全；下一步命令可粘贴 | — |
+- 阶段一 扫描与决策（步骤 1-4）。
+- 阶段二 上下文骨架（步骤 5-8）。
+- 阶段三 门禁与接入（步骤 9-11）。
+- 阶段四 验证与输出（步骤 12）。
 
-## 1. 读模板与脚本
+## 阶段一 · 扫描与决策
+
+### 步骤 1：读模板与脚本
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" list
@@ -58,7 +50,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
 - MEMORY.md 空索引用 `nexusops-knowledge memory init`，不读模板。
 - 完成判据：`templates.py check` 与 `validate.py` 退出 0。行数超上限退 1，低于目标只提示。
 
-## 2. 扫项目现状
+### 步骤 2：扫项目现状
 
 - 技术栈与版本：
   - Java：`pom.xml` / `build.gradle`。
@@ -81,7 +73,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
 
 扫不到的保留 `<按项目实际填>`。不编技术栈、命令、约定、依赖版本。
 
-## 3. 装配决策
+### 步骤 3：装配决策
 
 | 决策 | 默认 | 何时读 reference |
 | --- | --- | --- |
@@ -91,11 +83,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
 | 覆盖策略 | 未确认只补缺失 | 已有产物 |
 | 插件子集 | 按栈裁剪，恒选 `ainmm` | 写 settings |
 
+- 按需读 [assembly-decisions.md](references/assembly-decisions.md)（Q1 / Q2 / Q3 信号与推荐）。
+
 - AskUserQuestion 一次收齐五项，结果写「装配方案」：装什么、跳过什么、依据。
 - 用户未确认的分支不加载、不引用。
 - 完成判据：五项各有确认结果或「待确认」。
 
-## 4. 机器私有与插件启用
+### 步骤 4：机器私有与插件启用
 
 | 载体 | 放什么 | 入库 |
 | --- | --- | --- |
@@ -107,10 +101,14 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
 | --- | --- |
 | Java | `java`、`jacoco`、`autotest`、`db` |
 | Go | `go`、`autotest`、`db` |
-| React / Vue / FastAPI | `react` / `vue` / `python` |
-| 交付链 | `code-review`、`agile-dev`、`code-review-graph` |
+| React | `react`、`web`、`ui`、`code-quality` |
+| Vue | `vue`、`web`、`ui`、`code-quality` |
+| FastAPI | `python`、`autotest`、`code-quality` |
+| 交付链 | `code-review`、`agile-dev`、`code-review-graph`、`architecture`、`diagramming` |
 | 纯方法论 | `tdd`、`debug`、`performance` |
 | 恒选 | `ainmm` |
+
+- 前端部件必选 `ui`（设计系统）。架构篇条件步用 `architecture` / `diagramming`，缺失时交接标注待补，不阻塞初始化。
 
 - 生成物引用 KEY，禁写实际值。
 - 带 hook 的插件一律项目级启用。
@@ -119,7 +117,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
   - `project.example.yaml`、`project.local.yaml`、`.gitignore` 行、`settings.json`。
 - 机制细节见 [plugin-enablement.md](references/plugin-enablement.md)。
 
-## 5. 生成 project-workspace 命令
+## 阶段二 · 上下文骨架
+
+### 步骤 5：生成 project-workspace 命令
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy project-workspace.md.tmpl .claude/commands/project-workspace.md
@@ -130,7 +130,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy proj
 - 目标：`.claude/commands/project-workspace.md`，成员 clone 后跑 `/project-workspace` 初始化本机工作空间。
 - 填充来源：步骤 2 栈与版本、步骤 3 方案、步骤 4 KEY。
 - 只写实际用到：能力清单只列本项目启用的 CLI / 服务，不套全家桶。
-- 未用到的步骤写「无」，不删步骤（保持结构稳定，`/ainmm:update` 好对账）。
+- 未用到的步骤写「无」，不删步骤（保持结构稳定，`/ainmm:ainmm-update` 好对账）。
 - 纯文档仓保留读基线 / 体检 / 收尾，能力清单与依赖写「无」。
 - 机器私有值只引用 KEY，不写值。
 - 幂等：已存在只补缺。
@@ -138,7 +138,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy proj
 - 不复用插件库自身的命令，不写插件库路径。
 - 完成判据：两命令退出 0。
 
-## 6. 生成 AGENTS.md（100-200 行，地图）
+### 步骤 6：生成 AGENTS.md（100-200 行，地图）
 
 copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模板已带骨架，只处理条件补丁：
 
@@ -161,7 +161,7 @@ copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模�
 - 完成判据：两校验退出 0。
 - 读文件自答三问全答上。
 
-## 7. 生成 docs 骨架
+### 步骤 7：生成 docs 骨架
 
 - 建 `docs/README.md`：`nexusops-knowledge docs new readme`。
 - 已存在跳过。
@@ -172,11 +172,11 @@ copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模�
 - 模块不建（用户确认薄建除外）。
 - 需求流目录真相源在步骤 6 的 AGENTS.md 补丁。
 - 业务规则 / 决策只从人工确认来源沉淀，不反向生成。
-- 既有布局偏差列迁移清单交 `/ainmm:update`。
+- 既有布局偏差列迁移清单交 `/ainmm:ainmm-update`。
 - 不另建 docs-convention.md。
 - 完成判据：`docs/README.md` 存在，本次要建的目录已建，无目录 README。
 
-## 8. 生成 MEMORY.md 与机制 rules
+### 步骤 8：生成 MEMORY.md 与机制 rules
 
 MEMORY：
 
@@ -200,7 +200,9 @@ MEMORY：
 
 完成判据：装配方案要求的文件逐一存在，已有机制文件与陷阱清单未被覆盖。
 
-## 9. 装 Gate0 git hooks
+## 阶段三 · 门禁与接入
+
+### 步骤 9：装 Gate0 git hooks
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky] [--with-crg] [--force] [--dry-run]
@@ -219,7 +221,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 - 三转发 hook 在位。
 - 未启用版本则 pre-commit 无版本行。
 
-## 10. 观测脚手架清理
+### 步骤 10：观测脚手架清理
 
 采集由插件级 hook 接管，台账落全局 `~/.nexusops/observation/`，不进 git。本 skill 不装任何观测脚手架。
 
@@ -227,7 +229,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 - 旧版（≤0.10）清理见 [observation-cleanup.md](references/observation-cleanup.md)。
 - 完成判据：无旧条目或已确认清理。
 
-## 11. CRG 接入（Q3）
+### 步骤 11：CRG 接入（Q3）
 
 四件：图谱 + git hook、MCP 配置 + 权限白名单、AGENTS.md 代码探索段、验证。
 
@@ -236,13 +238,15 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 - repo_root 真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`。
 - 完成判据：四件逐一验证通过，或按装配方案注明跳过依据。
 
-## 12. 验证与输出
+## 阶段四 · 验证与输出
+
+### 步骤 12：验证与输出
 
 1. 跑 `validate.py agents` 与 `validate.py workspace`，退出 0。
 2. 读 AGENTS.md 自答三问；答不全补对应段。
 3. 输出顺序：结论 → 文件清单 → 装配方案 → 下一步精确命令。
    - 默认 `/ainmm:ainmm-guide`。
-   - 物料漂移 `/ainmm:update`。
+   - 物料漂移 `/ainmm:ainmm-update`。
    - 数据积累 `ainmm:ainmm-observation`。
    - 跑需求流的项目按 AGENTS.md「目录结构」段落点。
 4. 用户可见文本不出现 ML 等级、规则 ID、脚本名、环境变量，换成结果语言。

@@ -2,8 +2,8 @@
 """ainmm-init Git hook 安装器：把门禁脚本落到项目 scripts/、薄转发 hook 装进 .git/hooks（或 husky）。
 
 设计：hook 接线维护在本 skill 的 templates/githooks/*.tmpl（薄转发，几行），门禁逻辑本体是
-ainmm-norms/references/scripts 下的 commit-gate.sh / check-ai-signature.sh，以及插件
-hooks/scripts 下的 provenance.mjs（会话溯源；随本脚本一并落项目 scripts/，供 check-ai-signature.sh
+ainmm-norms/references/scripts 下的 commit-gate.sh / check-ai-signature.sh / provenance.mjs；
+provenance.mjs 随本脚本一并落项目 scripts/，供 check-ai-signature.sh
 按同目录解析——git hook 环境不注入 CLAUDE_PLUGIN_ROOT）。本脚本复制模板 + 渲染转发 hook + chmod，
 替代手工接线。跨平台（Windows/macOS/Linux）：纯 Python，文件 LF，chmod 失败不报错
 （Windows Git Bash 下 sh 仍可执行）。
@@ -20,11 +20,10 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 NORMS_SCRIPTS = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "ainmm-norms", "references", "scripts"))
-PLUGIN_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 GITHOOKS_TPL = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "templates", "githooks"))
 GENERATED_MARK = "生成自 ainmm-init"
 GATE_SCRIPTS = ("commit-gate.sh", "check-ai-signature.sh")
-EXTRA_SCRIPTS = ((os.path.join(PLUGIN_ROOT, "hooks", "scripts", "provenance.mjs"), "provenance.mjs"),)
+EXTRA_SCRIPTS = ((os.path.join(NORMS_SCRIPTS, "provenance.mjs"), "provenance.mjs"),)
 
 
 def _run(args):

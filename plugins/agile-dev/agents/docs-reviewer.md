@@ -91,7 +91,7 @@ omitClaudeMd: true
 - spec 合规 → spec-compliance-reviewer。
 - 需规质量 → product-reviewer。
 - UI 还原 → agile-dev:uiux-reviewer。
-- 知识整理、重写、补产 → `/ainmm:organize`。
+- 知识整理、重写、补产 → `/ainmm:knowledge-organize`。
 - 文档去留与删除 → 人工核对存活副本或证据后处置。
 
 ## 工作流程

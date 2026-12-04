@@ -18,11 +18,11 @@ user-invocable: false
 
 幂等执行：已绿的项跳过，跑多次结果一致。
 
-# 一、新建：按预设落骨架
+## 一、新建：按预设落骨架
 
 新建不读 migration/ 下文件。
 
-## 初始化约束：只搭骨架，禁业务代码
+### 初始化约束：只搭骨架，禁业务代码
 
 本 skill 只做项目标准与骨架，不做业务实现，不碰应用架构设计。
 只交付能跑起来的地基。业务功能交 `/agile-dev:director`。
@@ -45,7 +45,7 @@ user-invocable: false
 - 冒烟只验编译/启动/健康检查/测试空跑，不验业务功能。
 - 初始化结束时业务目录为空是正确状态。
 
-## 步骤 1：确认部件与技术栈
+### 步骤 1：确认部件与技术栈
 
 用 AskUserQuestion 问清两项，禁纯文本问、禁瞎猜：
 
@@ -56,7 +56,7 @@ user-invocable: false
 
 完成判据：两项均有用户确认答案。
 
-## 步骤 2：确认版本基线
+### 步骤 2：确认版本基线
 
 - 读对应 reference 的版本基线。
 - 用 AskUserQuestion 逐项呈现完整版本表。
@@ -67,12 +67,14 @@ user-invocable: false
 
 完成判据：版本表逐项确认，无默认暗落。
 
-## 步骤 3：落骨架
+### 步骤 3：落骨架
 
-### 模板渲染
+#### 模板渲染
 
 Java 后端与部署/autotest 部件走模板渲染，其余栈按 reference 对表。
 
+- 渲染前先确认 `python3 -c "import yaml"` 可用。
+  - 缺失即停下，给 `pip install pyyaml` 或 `uv pip install pyyaml` 指引，不静默失败。
 - Java 后端先跑 `--dry-run`，看文件树、变量替换表与模板版本。
 - 渲染输出含 `project@X.Y.Z`。
 
@@ -93,7 +95,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   --project-name <name> --out <项目根>
 ```
 
-### 模板源与版本
+#### 模板源与版本
 
 - 模板版本：渲染输出与 `.scaffold.json` 记录 `sources.<project|templates>.version`。
 - 收尾把模板版本写进交接报告（`project@X.Y.Z` / `templates@X.Y.Z`），供 `diff/update` 对照。
@@ -106,10 +108,11 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/project/scripts/scaffold.py`。
 - 拉不到源或渲染失败即停下如实报错，禁凭记忆手敲模板。
 
-### 非模板栈与前端
+#### 非模板栈与前端
 
 - Python / React / Vue / vanilla：模板库未收录，按对应 reference 逐项对表落骨架。
 - 前端设计系统（前端部件必做）：
+  - 先确认 `ui:design-system` 可用。不可用即停下，提示在项目 `.claude/settings.json` 启用 `ui` 插件后重跑，不静默跳过。
   - 加载 `ui:design-system`，按其「设计令牌落地」落根 `design-tokens.json` 与拷贝脚本。
   - 生成 `src/styles/generated/`，令牌值来自 DESIGN.md / 预设卡，DESIGN.md 不复制值。
   - 按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。
@@ -117,7 +120,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：文件树匹配 reference 必配清单，无业务代码。
 
-## 步骤 4：冒烟验证
+### 步骤 4：冒烟验证
 
 - Java 后端：`mvn validate`（注释门）+ `mvn compile` + 起 health 接口。
 - Python 后端：`uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`。
@@ -131,7 +134,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：各部件冒烟全过，无残留占位符。
 
-## 步骤 5：质量度量 CLI 检查
+### 步骤 5：质量度量 CLI 检查
 
 必做，机器级一次装多项目复用。
 
@@ -147,7 +150,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：doctor 无 `[缺失]`。
 
-## 步骤 6：全局架构篇（条件步，料齐即产）
+### 步骤 6：全局架构篇（条件步，料齐即产）
 
 - 扫项目已有业务文档：PRD、backlog、原型、需求文档。
 - 有业务文档 → 加载 `architecture:architecture-method`（正文即架构契约与证据模型）：
@@ -156,7 +159,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - 初始化阶段无业务代码，按目标态蓝图建模，节点 `state=proposed/target`。
 - 模块划分与架构建模按项目现状判断，不套模板。
 - 出 L1 系统上下文 + L2 容器/模块视图，图源由 `diagramming:diagram-method` 选型落盘。
-- 按 `ainmm:ainmm-knowledge` 组三 `architecture/` 落盘。
+- 按 `ainmm:ainmm-knowledge` 的结构 reference 落 `architecture/`。
 - 内容最低集按 `architecture:architecture-method`。
   - 技术标准引用本 skill references 不重写，业务全景撑领域划分/边界/横切决策。
   - 目录未建则首篇落盘即建。
@@ -169,17 +172,17 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：有业务文档则架构篇落盘，无则交接语标注待补。
 
-## 步骤 7：交接
+### 步骤 7：交接
 
 - 编码加载对应栈 skill。
-- AI 上下文（AGENTS.md/rules/CRG）跑 `/project:new`。
+- 上下文初始化交 `ainmm:ainmm-init`。从 `/project:new` 进入时入口已执行，不重复。
 - 后续交付走 `/agile-dev:director`。
 
 完成判据：交接报告含栈 skill、上下文入口与后续交付入口。
 
-# 二、对账：按预设补齐存量
+## 二、对账：按预设补齐存量
 
-## 步骤 1：确认对账范围
+### 步骤 1：确认对账范围
 
 问清这次对哪些部件（后端 / 前端 / autotest / 镜像部署，或全部），并先确认栈。
 
@@ -189,7 +192,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：对账部件与栈均有确认结果。
 
-## 步骤 2：扫现状
+### 步骤 2：扫现状
 
 逐部件读项目实际配置。
 
@@ -208,9 +211,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：各部件配置已读，栈证据齐。
 
-## 步骤 3：逐项对表
+### 步骤 3：逐项对表
 
-### 人工核对
+#### 人工核对
 
 - 人工核对注释门配置（无 CLI 规则时按 standards 对应节逐项看）。
   - Java：两件 XML + pom 绑定 + 旧基线 `@author` / `@date`。
@@ -220,7 +223,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   - 解析失败 / 非法条目 / 圈定路径不存在 → missing。
   - pytest 栈未圈范围且项目有 .py → info 提示。
 
-### 对表与迁移
+#### 对表与迁移
 
 - 读对应 reference 的版本表 + 必配清单 + Checklist，逐项 diff。
 - 基准为 [references/standards/](references/standards/) 八份标准。
@@ -229,7 +232,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - 未涉版本漂移不加载 migration/ 下文件。
 - 只改单栈时只读对应栈节。
 
-### 四类处置
+#### 四类处置
 
 - 按四类处置：
   - 缺：标准「必配」项在项目里找不到，含依赖、配置文件、骨架目录。列出，用户确认后按 reference 补齐。
@@ -243,7 +246,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：四类处置逐项有结论。
 
-## 步骤 4：确认后补齐
+### 步骤 4：确认后补齐
 
 - 缺项按 reference 落依赖 + 配置 + 骨架目录，逐项标注「补了什么、怎么验证」。
 - 动存量文件前先读原文件，合并式补齐，不整体替换。
@@ -259,7 +262,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：补齐项均带验证方式，存量文件未被整体覆盖。
 
-## 步骤 5：冒烟复验
+### 步骤 5：冒烟复验
 
 对齐 reference 各自 Checklist 的冒烟项，补齐后必须复验，不只改文件。
 
@@ -271,7 +274,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：各部件冒烟项全过，证据写进报告。
 
-## 步骤 6：质量度量 CLI 检查
+### 步骤 6：质量度量 CLI 检查
 
 必做，机器级。
 
@@ -287,7 +290,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：doctor 无 `[缺失]`。
 
-## 步骤 7：lint 圈范围对账（条件步，机器级）
+### 步骤 7：lint 圈范围对账（条件步，机器级）
 
 - 项目接规则 lint（hook / launcher / 手动全量）时，在项目根 `project.yaml` 配 lint 圈范围。
   - 配置键：`nexusops.rules.lint.scan_paths`，按栈圈定生效目录。
@@ -295,13 +298,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - pytest 栈必圈：接口测试专项，不圈则全仓 .py 进检查面。
 - 条目相对 `project.yaml` 所在目录即项目根解析，前缀包含判定，findUp 最近配置优先。
 - 其余栈按工程布局按需。
-- 语义详见 rules-cli `docs/api/protocol.md`「lint 项目级圈范围」。
+- 语义按 `nexusops-plugins lint` 的项目级圈范围说明执行。
 - 补齐后按 standards 清单人工复核 missing 清零。
 - 项目不接 lint 或无对应栈源码可跳过（幂等）。
 
 完成判据：missing 清零或明确跳过理由。
 
-## 步骤 8：报告
+### 步骤 8：报告
 
 对账报告必含：
 
@@ -312,7 +315,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 完成判据：四类计数、证据、回退行齐备。
 
-# 三、标准速查
+## 三、标准速查
 
 后端：
 
@@ -359,7 +362,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - Python：dependency-baseline / pyproject-template / legacy-black-migration。
 - Go：golangci-config / makefile-template。
 
-# 四、版本基线迁移（按栈）
+## 四、版本基线迁移（按栈）
 
 版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
@@ -381,7 +384,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 [at]: references/migration/autotest.md
 [img]: references/migration/images.md
 
-# 五、红线
+## 五、红线
 
 - 禁初始化阶段实现业务代码。只落骨架、必配基础组件与健康检查。
 - 禁技术栈/部件未经用户确认就动工。React/Vue/纯前端、UI 组件库、DB 选型必须先问。
@@ -418,7 +421,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 - 禁 Java 注释门设保留偏离。所有 Java 项目必须接 Checkstyle 注释门。
   - 配置原样拷贝，规则真相源在 `java:java-coding-style`。
 
-# 六、验收
+## 六、验收
 
 逐栈验收项：
 

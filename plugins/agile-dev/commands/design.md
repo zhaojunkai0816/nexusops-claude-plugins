@@ -38,7 +38,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 - 读根 `AGENTS.md`「目录结构」段的「文档落点」。
 - 缺失跳过，不凭记忆。
-- 存量 `docs-convention.md` / `docs/ainmm-docs-contents.md` 检测到也读，并提示 `/ainmm:update` 迁移。
+- 存量 `docs-convention.md` / `docs/ainmm-docs-contents.md` 检测到也读，并提示 `/ainmm:ainmm-update` 迁移。
 
 ## 交付工作空间
 

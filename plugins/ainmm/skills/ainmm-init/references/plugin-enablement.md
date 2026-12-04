@@ -13,11 +13,11 @@
 - 连接信息用应用实际变量名（`DATABASE_URL`、`APP_TIMEZONE`）或服务限定名（`MYSQL_*`）。
 - 按归属加限定词，避开通用名（`HOST` / `PORT` / `USER` / `PATH` / `HOME` / `SHELL` / `TZ`）。
 - bash 需要时 `nexusops-plugins env` 输出 `KEY=value` 供 eval。
-- 载体规范见插件库 `.claude/rules/plugin-config.md`。
+- 机器私有值只进 `project.local.yaml`（gitignore）；团队共享配置进 `project.yaml`（入库）。
 
 ### 落盘
 
-1. 产 `project.example.yaml`（copy 模板）：KEY 集随项目变，不整文件 cp。
+1. 产 `project.example.yaml`（copy 完整分节模板）：机器私有 KEY 集随项目变，追加在 `nexusops.env`，不整文件重写。
 2. 骨架按 `ainmm:ainmm-norms` 的 `references/context-template.md`「project.local.yaml 骨架」节。
 3. `nexusops.env` 只放 KEY + 空值 / 占位符，禁真实值。
 4. 产 `project.local.yaml`，按实情填实，扫不到的 KEY 留空待用户填。
@@ -42,7 +42,7 @@
   - `nexusops-plugins list -f json` 能加载预设才算完成。
   - 失败如实告知安装步骤，不静默当未配置。
 
-旧载体（`workspace.local`、`workspace.example`、`settings.local.json`）由 `/ainmm:update` 迁移。
+旧载体（`workspace.local`、`workspace.example`、`settings.local.json`）由 `/ainmm:ainmm-update` 迁移。
 
 ## 插件启用（项目级，按栈裁剪，默认不全家桶）
 

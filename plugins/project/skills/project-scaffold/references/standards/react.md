@@ -54,7 +54,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 - 初始化必须问清用哪个组件库，用户未确定 → 默认 shadcn/ui，已确定 antd / MUI / 自有库 → 按用户选择，不自作主张替换。
 - 禁止手搓基础组件：按钮、输入框、下拉、弹窗、表格、Toast、日期选择等，不允许用裸 `div` + CSS 自行拼一套。库缺的组件先用 Radix primitives 组合，仍缺再自研，并在代码注释记录理由。
 - shadcn/ui（源码级组件，不是依赖包）：`pnpm dlx shadcn@latest init` 生成 `components.json`，`pnpm dlx shadcn@latest add <component>` 按需加入；代码落在 `src/components/ui/`，允许按项目需要修改（这是它的设计，不视为改上游）。
-- shadcn/ui 前置：Tailwind 4 + `@` alias + `cn()`（`clsx` + `tailwind-merge`）；图标用 `lucide-react`。组件库只选一套，不与 antd 混用。
+- shadcn/ui 前置：Tailwind 4 + `@` alias + `cn()`（`clsx` + `tailwind-merge`）；图标用 `lucide-react`。组件库只选一套，不与另一套混用。
 - antd 形态：日期用自带 dayjs（不引 moment）；Tailwind preflight 与 antd 样式冲突时用 `@layer` 归位，不全局覆盖 antd 类。
 
 ### 工程配置
@@ -62,7 +62,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 - `vite.config.ts`：react 插件 + tailwindcss 插件（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - Tailwind 4：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
 - 设计令牌（必配）：根 `design-tokens.json` 是唯一真相；按 `ui:design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
-- 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入，禁 antd、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate1）强制。
+- 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入，禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate1）强制。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack react` 兜底，与项目 eslint 并行。
 - `project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库，读取用 `nexusops-plugins config rules.css_prefix`）配 `css_prefix: <命名空间>`，scoped css 类前缀，lint R07 B 档校验，缺失即拦（旧 `.claude/react.yaml` 迁移期回退）。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
@@ -190,7 +190,7 @@ export default [
 - [ ] `eslint-plugin-react` 已配（recommended + jsx-runtime），`react/prop-types` 关闭。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
 - [ ] 设计令牌：根 `design-tokens.json` 存在，`scripts/design-tokens.mjs` 已拷，`src/styles/generated/` 已生成且 `pnpm tokens:check` 零漂移；DESIGN.md 无令牌值副本。
-- [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入 `eslint.config.js`；禁 antd / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
+- [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入 `eslint.config.js`；禁非选定组件库 / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
 - [ ] `project.yaml` 已配 `nexusops.rules.css_prefix`（随项目提交）。
 - [ ] vitest + testing-library + jsdom 配好，`pnpm test` 空跑绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。

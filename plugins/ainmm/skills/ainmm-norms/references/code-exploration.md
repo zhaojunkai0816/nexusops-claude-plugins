@@ -51,4 +51,4 @@
 - AGENTS.md「代码探索」段（接入时生成）：原则一句话 + 硬约束三句（含 deferred 先 ToolSearch 载入再调）+ 降级链一句话 + 手册指针，浓缩自本文件，判定表不复述（骨架见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段）。
 - repo_root 速查表真相源 = `.claude/code-review-graph.yaml`（`repo_root`/`repos` 字段，机器私有实情，gitignore）+ `project.local.yaml` 里 `REPO_<仓库名大写>` KEY（仓外参考仓/基座仓）。查哪个仓传哪个路径，两处合起来就是全表。
 
-存量迁移：旧版产物 `.claude/rules/code-exploration.md` 由 `/ainmm:update` 的 crg 类提议迁移（速查表并进 yaml、原则并进 AGENTS.md 段后删除文件，`.gitignore` 对应行一并清），用户确认后执行。
+存量迁移：旧版产物 `.claude/rules/code-exploration.md` 由 `/ainmm:ainmm-update` 的 crg 类提议迁移（速查表并进 yaml、原则并进 AGENTS.md 段后删除文件，`.gitignore` 对应行一并清），用户确认后执行。

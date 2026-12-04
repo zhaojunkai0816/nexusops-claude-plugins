@@ -43,7 +43,7 @@ nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类�
 - 落 memory 前先过团队知识分流判据，见项目 AGENTS.md「记忆」段。
 - command / agent 是用户主动建的编排层，不进升维路由。
 - 提取入口：协作契约 SOP ⑧ 回写。注入入口：SOP ② 状态恢复。
-- 回写入口：`/ainmm:update` 对账三态 + 两型升维建议 + 固化效果对账。
+- 回写入口：`/ainmm:ainmm-update` 对账三态 + 两型升维建议 + 固化效果对账。
 
 与 observation 分工：
 
@@ -51,7 +51,7 @@ nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类�
 | --- | --- | --- |
 | 沉淀对象 | 项目业务知识（经验 / 陷阱 / 纠正） | 插件库 skill 体系（description / 分级 / 取舍） |
 | 视角 | 项目视角，知识进项目 git | 维护视角，数据进 `~/.nexusops/observation/` |
-| 入口 | SOP ⑧ 提取 + `/ainmm:update` 回写 | `ainmm:ainmm-observation` 报告 |
+| 入口 | SOP ⑧ 提取 + `/ainmm:ainmm-update` 回写 | `ainmm:ainmm-observation` 报告 |
 
 ## 捕获时机
 
@@ -76,9 +76,11 @@ nexusops-observability outcome <success|failure> --skills "<逗号分隔全名>"
 nexusops-observability friction --type correction --layer reference --skill ainmm:ainmm-knowledge --memo "术语关系纠正：底纹词不是氛围词"
 ```
 
-- `--type`：correction / refuted / insufficient；verified / outdated 不上报。
-- `--layer`：按「缺在哪一层」选 description / skill-body / reference / rule / scripts / knowledge；判不准用 unknown，不硬塞。
-- `--skill`：关联 skill 全名；不关联写 `-`。
+- `--type`：correction / refuted / insufficient。
+  - verified / outdated 不上报。
+- `--layer`：按「缺在哪一层」选 description / skill-body / reference / rule / scripts / knowledge。
+  - 判不准用 unknown，不硬塞。
+- `--skill`：关联 skill 全名。不关联写 `-`。
 - 一条纠正报一条，memo 写正确做法一句话，不贴对话原文。
 - 只做语义判断，不用关键词猜「好的 / 继续」是不是纠正。
 - CLI 无该子命令（旧版）或观测关闭时静默跳过，不阻塞收尾。
@@ -118,7 +120,7 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 
 | 门 | 一句话判定 |
 | --- | --- |
-| D1 决策性 | 是「为什么选 A 不选 B」的决策，不是「系统有什么」的事实陈述 |
+| D1 决策性 | 是「选 A 而非 B」的决策，不是「系统有什么」的事实陈述 |
 | D2 跨项目成立 | 换项目 / 人 / 迭代仍成立；只对本项目成立的进项目载体，不进插件库 |
 | D3 非代码可推 | 代码 / 配置读不出，是隐性规则、陷阱、约定 |
 | D4 非重复 | 既有载体无同义条目；有则合并改写，不新建 |
@@ -154,7 +156,7 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 | refuted | known-bad-patterns 或 memory | 现象 → 错因 |
 | insufficient | memory | description 写「下次先查什么」 |
 | correction | memory（feedback） | Why + How to apply |
-| outdated | 不落盘，提示 `/ainmm:update` | update 修正或删除 |
+| outdated | 不落盘，提示 `/ainmm:ainmm-update` | update 修正或删除 |
 | 操作型重复流程 | memory（project） | 步骤清单 + 出现计数 |
 
 落点纪律：correction / refuted 中含团队级判例与约定的部分必须落团队载体（known-bad-patterns / pitfalls / rules / docs），否则换机器即丢。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿。该栈无底稿时先建文件再收录，单条不成清单。人在插件仓库发版。
@@ -173,7 +175,7 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 | knowledge | 领域术语、事实、决策错 | reference / docs / 知识库 |
 | 一次性执行 | 本次参数 / 路径错，换个任务不复现 | 不沉淀，记 todo 或 outcome |
 
-- 一条纠正只改一层；同一现象跨两层才拆两条。
+- 一条纠正只改一层。同一现象跨两层才拆两条。
 - 从「正确做法缺在哪个位置」反推层，不从错误现象猜。
 - 摩擦上报的 `--layer` 用同一套层名，保持观测与落点同口径。
 - 层判不准 → memory 记一句下次先查什么，复现后再判（宁缺毋滥）。
@@ -188,14 +190,14 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 ## 高风险评审门
 
-高风险载体（新增或修改常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或 description 触发边界、插件库 pitfalls 底稿）落盘前，必须过一个独立评审子代理——写的人不评自己的人。
+高风险载体（新增或修改常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或 description 触发边界、插件库 pitfalls 底稿）落盘前，必须过一个独立评审子代理：写的人不评自己的人。
 
-- 评审只给：草稿正文、目标载体、D 门矩阵；不给写作者的推理与结论。
-- 评审只回：通过 / 不通过 + 一句话理由；不通过就改稿或留 todo，不自我盖章。
+- 评审只给：草稿正文、目标载体、D 门矩阵。不给写作者的推理与结论。
+- 评审只回：通过 / 不通过 + 一句话理由。不通过就改稿或留 todo，不自我盖章。
 - 低风险载体（memory / todo / outcome / 一次性报告）不设门。
 - 子代理不可用（工具缺失 / 环境不允许）→ 如实说明并留 todo，不跳过门直接落盘。
 - 改稿后再评仍是独立上下文，不复用写作者会话。
-- 评审提示词骨架：你是独立评审者。只按 D1-D5 审这份草稿，目标载体是 <载体>；输出通过 / 不通过 + 一句话理由，不改稿。
+- 评审提示词骨架：你是独立评审者。只按 D1-D5 审这份草稿，目标载体是 <载体>。输出通过 / 不通过 + 一句话理由，不改稿。
 
 ## 两型升维
 
@@ -208,7 +210,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 ### 操作型固化选型
 
-`/ainmm:update` 对账时提议，用户确认后落盘。
+`/ainmm:ainmm-update` 对账时提议，用户确认后落盘。
 
 | 操作特征 | 固化载体 | 落点 |
 | --- | --- | --- |
@@ -230,7 +232,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 - 草稿：升维固化的项目 skill 落盘先带 `disable-model-invocation: true`。
 - 草稿区用户 `/` 可显式调，Claude 不自动加载，未验证的方法论不自动触发。
-- 转正：同类任务再出现 1–2 次验证流程稳定后，`/ainmm:update` 对账时提议去 flag，用户确认。
+- 转正：同类任务再出现 1–2 次验证流程稳定后，`/ainmm:ainmm-update` 对账时提议去 flag，用户确认。
 - hook 等价物：先手动接一次验证无误报，再进 settings.json。
 - 固化后处置：原 memory 条目 description 改「流程已固化为 skill x」，正文保留步骤与计数，不删历史。
 
@@ -244,7 +246,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 ## 效果回写
 
-本 skill 收尾只提示，不执行对账。三态（更新 / 降权 / 停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:update` 按「self-improving（学习沉淀效果回写）」节执行。
+本 skill 收尾只提示，不执行对账。三态（更新 / 降权 / 停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:ainmm-update` 按「self-improving（学习沉淀效果回写）」节执行。
 
 ## 负样本与过时事实
 

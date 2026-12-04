@@ -135,6 +135,10 @@ class GuardIntegrationTest(unittest.TestCase):
             mine = self._run(repo, sid)
             self.assertEqual(mine.returncode, 0, mine.stderr)
 
+            deliberate = self._run(repo, "dddddddd-1111-2222-3333-444444444444", allow="1")
+            self.assertEqual(deliberate.returncode, 0, deliberate.stderr)
+            self.assertIn("显式放行", deliberate.stderr)
+
             # 归因被后续写入覆盖（生成文件场景）：旧会话事件之后文件被 bash/CLI 再生 → 放行
             (repo / "src_a.py").write_text("regenerated", encoding="utf-8")
             stale = self._run(repo, sid)
@@ -142,10 +146,6 @@ class GuardIntegrationTest(unittest.TestCase):
 
             human = self._run(repo, None)
             self.assertEqual(human.returncode, 0, human.stderr)
-
-            deliberate = self._run(repo, "dddddddd-1111-2222-3333-444444444444", allow="1")
-            self.assertEqual(deliberate.returncode, 0, deliberate.stderr)
-            self.assertIn("显式放行", deliberate.stderr)
 
 
 if __name__ == "__main__":

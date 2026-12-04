@@ -57,6 +57,6 @@
 - 落 AGENTS.md「代码探索」段（步骤 6）。
 - repo_root 实际值是机器私有信息，真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`。
 - 方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。
-- 存量 `.claude/rules/code-exploration.md` 由 `/ainmm:update` 提议迁移。
+- 存量 `.claude/rules/code-exploration.md` 由 `/ainmm:ainmm-update` 提议迁移。
 
 完成判据：装配方案要求的文件逐一存在；已有机制文件与陷阱清单未被覆盖。

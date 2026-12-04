@@ -126,7 +126,7 @@ requirements/
 - feature 层单源（模型二选一）：
   - 两层模型（默认）：不建 `_feature.md`；feature 描述与 feature 级业务规则只在所属 epic 的 `_index.md` 对应小节写一次，story 引用该小节，不重抄。
   - 三层模型（项目显式采用时）：`_feature.md` 是 feature 级真相源；`_index.md` 只放 feature ID / 名称 / 状态 / 指针，不重抄规则正文；story 引用 `_feature.md`，不重抄。
-  - 一个项目只选一种；`/project:new` 按项目现状检测并沿用，`/ainmm:update` 不做强制迁移，只按所选模型查重并收敛重复。
+  - 一个项目只选一种；`/project:new` 按项目现状检测并沿用，`/ainmm:ainmm-update` 不做强制迁移，只按所选模型查重并收敛重复。
 
 实现顺序写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），不编码进文件夹名。
 
