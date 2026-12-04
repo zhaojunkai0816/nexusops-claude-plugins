@@ -116,7 +116,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 
 ## 测试设计门
 
-- 触达 UI / E2E / BDD 或含交互 / 状态 / 表单字段的 story：调 qa-designer 产 `.claude/delivery/<id>/TEST-DESIGN.md`，不落码。
+- 触达 UI / E2E / BDD 或含交互 / 状态 / 表单字段的 story：调 qa-designer 产 TEST-DESIGN，不落码。
+- `TEST-DESIGN.md` 落 `.claude/delivery/<id>/TEST-DESIGN.md`。
 - 主会话跑 AC 覆盖核对（`nexusops-autotest ac`）+ 按 skill 六节结构核。
 - story 契约每条结果锚点必须映射到证据断言与断言层；无映射不上编码。
 - 不可验 AC / 未定义交互态上抛需求侧，不带病进编码。
@@ -128,7 +129,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, ToolSearch, mcp__cod
 - architect 单元划分后做写集相交分析（Grep / CRG 核触达面）。
 - ≥2 个独立单元且写集不重叠 → 依赖波次 + worktree 并行。
 - 先行波：契约 / 数据模型 / 共享基建 / feature 共享基线，串行先做并提交基线。
-- 同波 developer 用 Agent 原生 `isolation: "worktree"`，从基线提交起，只在自家分支提交，带 `Unit: <单元号>` trailer，同波 ≤3。
+- 同波 developer 用 Agent 原生 `isolation: "worktree"`，从基线提交起，只在自家分支提交。
+- 提交带 `Unit: <单元号>` trailer；同波 ≤3。
 - 评审与测试设计（只读）同波并行。
 - 构建 Gate 在各工作树串行跑；按依赖序串行 merge。
 - `TASKS.md` 与主分支提交只由主会话写。
@@ -195,7 +197,8 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 
 ## 收尾
 
-- 学习沉淀：加载 `ainmm:ainmm-self-improving`；汇总各角色学习事件候选 + 主会话第一手观察；按五类事件 + 重复操作判定；有则落既有载体，无则记「本轮无沉淀项」。
+- 学习沉淀：加载 `ainmm:ainmm-self-improving`，汇总各角色学习事件候选 + 主会话第一手观察。
+- 按五类事件 + 重复操作判定：有则落既有载体，无则记「本轮无沉淀项」。
 - 知识库审查：本轮 `docs/` 有改动或声明沉淀项 → 派 `agile-dev:docs-reviewer`；block 修复后重审；无则记「无知识库审查项」。
 - 退役仪式：
   - 台账对账：已拍板项补结论，未决出 backlog。
@@ -235,7 +238,8 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 
 ### 续接
 
-- 大批量续接：提示「下个会话用 `/agile-dev:director 继续 <taskId>`，先读 `.claude/delivery/<id>/TASKS.md`」，不承诺 `--resume`。
+- 大批量续接：提示「下个会话用 `/agile-dev:director 继续 <taskId>`，先读 `.claude/delivery/<id>/TASKS.md`」。
+- 不承诺 `--resume`。
 - M>0 时明确「停在这里等你拍板」，不说已交付。
 
 ### 工作空间回写
@@ -272,5 +276,4 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 - INTENT 模板：[intent.md](../skills/agile-delivery-flow/references/templates/intent.md)
 - 决策条目模板：[decisions.md](../skills/agile-delivery-flow/references/templates/decisions.md)
 - 测试作用域：[affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)
-- 中断交接：`/guardian:handoff`
 - 中断交接：`/guardian:handoff`

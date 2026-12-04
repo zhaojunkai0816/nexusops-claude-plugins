@@ -37,7 +37,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 ## 文档落点
 
 - 读根 `AGENTS.md`「目录结构」段的「文档落点」。
-- 缺失跳过，不凭记忆。存量 `docs-convention.md` / `docs/ainmm-docs-contents.md` 检测到也读，并提示 `/ainmm:update` 迁移。
+- 缺失跳过，不凭记忆。
+- 存量 `docs-convention.md` / `docs/ainmm-docs-contents.md` 检测到也读，并提示 `/ainmm:update` 迁移。
 
 ## 交付工作空间
 
@@ -52,7 +53,8 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 - 默认 1-2 个，按复杂度。多方案先问用户。
 - 任务书按 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md)。
 - 传需求议题、文档落点、三层产出要求。
-- 三层产出：epic `_index` 草案、feature 划分、各 story 草案。模板用 `product-design:pm-prd` / `product-design:pm-story-split`，PM 自载。
+- 三层产出：epic `_index` 草案、feature 划分、各 story 草案。
+- 模板用 `product-design:pm-prd` / `product-design:pm-story-split`，PM 自载。
 - 既有 feature 增量先读兄弟 story 与拆分轴。
 - 独立上下文、互不共享。各出主方案、备选思路、建议归属、待确认点。
 - todolist 可分组，每组一个 PM 并行。
@@ -61,7 +63,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 | 职责 | 动作 |
 | --- | --- |
-| 调度 | 按复杂度派 1-2 个 PM；多方案或一批 todolist 分组，同批一次消息并行 |
+| 调度 | 按复杂度派 1-2 个 PM，多方案或分组同批并行 |
 | 汇总 | 合并去重、择优；多方案按业务价值、成本、风险取舍 |
 | 优先级 | 按业务价值、紧迫度、依赖排序；多需求时加载 `product-design:pm-prioritize` |
 | 归属 | 按内容推断 epic/feature；不清就问用户，不臆造 |
@@ -151,5 +153,7 @@ allowed-tools: Agent, Skill, Read, Write, Grep, Glob, Bash, TodoWrite, AskUserQu
 
 - 角色：`agile-dev:product-manager`、`agile-dev:product-reviewer`
 - 调研：`agile-dev:general-agent`；只调研，不产出需求文档。
-- 方法论：`product-design:product-design-method`、`product-design:pm-prioritize`、`product-design:pm-prd`、`product-design:pm-story-split`
+- 方法论：`product-design:product-design-method`
+- 按需：`product-design:pm-prioritize`
+- 模板：`product-design:pm-prd`、`product-design:pm-story-split`
 - 下一步：`/agile-dev:director <specId>`

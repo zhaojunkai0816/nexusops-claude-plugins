@@ -70,7 +70,8 @@ bootstrap 由主会话执行。`agile-dev:uiux-designer` 无 Bash / Write，不�
 
 - 明确新建、重设计或单点改造；列出影响页面、组件、流程；记录有无设计稿 / 截图。
 - 只出规格，不写代码。
-- 落点按项目 `AGENTS.md`「文档落点」；无约定默认会话内交付，用户要求落盘写 `.claude/delivery/<id>/design/UI-DESIGN.md`（无卡先建轻量卡）。
+- 落点按项目 `AGENTS.md`「文档落点」。
+- 无约定默认会话内交付；用户要求落盘写 `.claude/delivery/<id>/design/UI-DESIGN.md`，无卡先建轻量卡。
 - 设计系统产物三件：令牌、状态契约、可执行约束清单。落点见「真相落点」表。只产 prose 不算完成。
 
 ## 派 designer
