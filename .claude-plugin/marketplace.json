@@ -9,7 +9,7 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "2.0.1"
+      "version": "3.0.0"
     },
     {
       "name": "mysql",

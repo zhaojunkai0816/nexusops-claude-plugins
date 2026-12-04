@@ -37,14 +37,17 @@
    ```
 
    要求 `uvx` 在 PATH。GUI 应用启动时若 PATH 不含 `~/.local/bin`，把**本机** `.mcp.json`（gitignore）的 command 临时改成绝对路径即可，不要提交。已有条目（无论形状）不覆盖，只校验 command 不是机器私有绝对路径（是则提示改本地）。merge 用 python3 `json` 读改写回 + round-trip 校验；文件不存在则新建。
+   - 改完须重载会话才生效。
+   - `.claude/settings.json` 的 `permissions.allow` 追加 `"mcp__code-review-graph"`（server 级一条放行全部图谱工具）。缺这步 subagent（后台/并行）调 CRG 的权限提示无法交互确认会被拒，agent 试一次就回退 Grep/Read，图谱形同虚设。
 3. **register + build**（两步独立，缺一不可；register 只写注册表不建图，空库必须 build——update 建不了空图）：多仓工作区（sibling 多 git 仓）**每仓都做**；图谱各自在 `<子仓>/.code-review-graph/graph.db`。
 
    ```bash
    code-review-graph register <仓库绝对路径>            # 或 uvx code-review-graph register ...
    code-review-graph build --repo <仓库绝对路径>         # Java 多模块 1-3 分钟，React/Python 秒级
    ```
-4. **装 git post-commit hook**（此后提交即自动增量更新，团队不用 daemon/PostToolUse）：
-   - 跑插件安装器：与本 skill 同插件，本 skill 目录**上两级**即插件根，`bash <插件根>/hooks/scripts/install-git-hooks.sh --yes`（幂等，读项目 `.claude/code-review-graph.yaml` 逐仓装；用户手动入口 `/code-review-graph:setup`）。
+4. **写配置 + 装 git post-commit hook**（此后提交即自动增量更新，团队不用 daemon/PostToolUse）：
+   - 项目根 `project.yaml` 的 `nexusops.code_review_graph` 补 `enabled: true`；多仓加 `repos` 目录名列表，仓库不在项目根下才写 `repo_root` / `workspace_root`（绝对路径放 `project.local.yaml`）。
+   - 跑插件安装器：与本 skill 同插件，本 skill 目录**上两级**即插件根，`bash <插件根>/hooks/scripts/install-git-hooks.sh --yes`（幂等，经 CLI 读配置逐仓装；用户手动入口 `/code-review-graph:setup`）。
    - 拿不到安装器 → 直接拷 hook 脚本：`<插件根>/hooks/scripts/crg-git-post-commit.sh` 拷到各仓 `.git/hooks/post-commit` 并 `chmod +x`。
 5. **验证**（全过才算接入成功）：每仓 `list_graph_stats_tool(repo_root=<绝对路径>)` 节点 >0、语言正确；`.mcp.json` 是本次新加的 → 提醒用户**重开会话/重载 MCP**（配置不热生效）。末尾给用户一张表：每仓路径/文件数/节点数/语言 + hook 状态。
 
@@ -112,4 +115,4 @@ MCP server 还注册了 5 个 prompt 模板（客户端支持 MCP prompts 时可
 
 - **图谱更新**：git post-commit hook（`update --skip-flows`），不用 daemon/watch、不装编辑器 PostToolUse hook——理由与时点语义见插件 README。
 - **不跑 `code-review-graph install`**：它写的东西（`.claude/settings.json` hooks + 4 个英文 skill + pre-commit 风险摘要 hook）与我们的机制重复；MCP 配置由 agent 接入自理第 2 步最小 merge。存量清理见 [cli-and-faq.md](cli-and-faq.md) FAQ Q5。
-- **多仓工作区**：`.mcp.json` cwd 是工作区根，serve 默认连根空库——一切查询显式传 `repo_root=<子仓绝对路径>`（取值看项目 `.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 与 `project.local.yaml` 的 `env` KEY，由 /project:new 生成）。
+- **多仓工作区**：`.mcp.json` cwd 是工作区根，serve 默认连根空库——一切查询显式传 `repo_root=<子仓绝对路径>`（取值看 `project.yaml` 的 `nexusops.code_review_graph.repos` 与 `workspace_root`，缺省项目根；仓外路径看 `project.local.yaml` 的 `env` KEY）。

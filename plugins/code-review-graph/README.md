@@ -41,7 +41,7 @@ git commit <某子仓库> → post-commit hook
 
 ### `/code-review-graph:setup` —— 首次接入一键建图
 
-读项目 `.claude/code-review-graph.yaml`，对每个子仓库执行 `register` + `build`，再装 git post-commit hook（调 `install-git-hooks.sh`）+ 项目 `.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 调用免弹窗——缺这步 agent 试一次被拒就回退 Grep/Read），验证图谱非空 / hook 已装 / 白名单已加。新项目第一次用 CRG 跑这个，避免漏步导致图谱空覆盖。假设全部仓库都没建图，全量 build。
+读项目 `project.yaml` 的 `nexusops.code_review_graph` 分节，对每个子仓库执行 `register` + `build`，再装 git post-commit hook（调 `install-git-hooks.sh`）+ 项目 `.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 调用免弹窗——缺这步 agent 试一次被拒就回退 Grep/Read），验证图谱非空 / hook 已装 / 白名单已加。新项目第一次用 CRG 跑这个，避免漏步导致图谱空覆盖。假设全部仓库都没建图，全量 build。
 
 ### `/code-review-graph:doctor` —— 一键诊断
 
@@ -51,49 +51,19 @@ git commit <某子仓库> → post-commit hook
 
 ## 配置
 
-在项目根建 `.claude/code-review-graph.yaml`（不进 git）：
+配置进项目根 `project.yaml` 的 `nexusops.code_review_graph`（团队共享，入库）；仓库路径需覆盖时放 `project.local.yaml` 同结构分节（机器私有，gitignore）。字段 schema 见仓库根 [`project.example.yaml`](../../project.example.yaml)，此处只写解释方式：
 
-### 多仓库模式（工作区含多个 sibling 仓库）
+- `enabled: true` 才装 hook；缺省 / `false` 静默跳过。
+- `repos` 非空即多仓模式（子仓库目录名列表）；为空即单仓模式。
+- `workspace_root` / `repo_root` 缺省取 `project.yaml` 所在目录，只在仓库不在项目根下时覆盖（绝对路径属机器私有，放 `project.local.yaml`）。
 
-```yaml
-enabled: true
-mode: multi
-workspace_root: /path/to/workspace
-repos:
-  - repo-a
-  - repo-b
-  - repo-c
-```
-
-git hook 装到各子仓库的 `.git/hooks/post-commit`（跑 `install-git-hooks.sh`），提交哪个仓库就对该仓库 `code-review-graph update --skip-flows`（cwd 自动检测，不需 `--repo`）。
-
-### 单仓库模式
-
-```yaml
-enabled: true
-mode: single
-repo_root: /path/to/your/repo
-```
-
-git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图谱。
-
-## 字段说明
-
-| 字段 | 适用模式 | 说明 |
-| --- | --- | --- |
-| `enabled` | 两者 | `true` 启用，缺省/`false` 静默退出 |
-| `mode` | — | `single` 或 `multi` |
-| `workspace_root` | multi | repos 子目录的父路径 |
-| `repos` | multi | 子目录名列表（YAML 多行列表） |
-| `repo_root` | single | 唯一仓库根路径 |
-
-> 配置用纯 YAML（非 frontmatter），Python `pyyaml` 解析。比 bash sed/awk 解析 YAML 稳，避免多行列表缩进坑。配置文件不进 git（项目 `.gitignore` 排除 `.claude/code-review-graph.yaml`）。
+解析由 `nexusops-plugins` CLI 统一负责（深合并 `project.local.yaml`），安装器与两个 command 都用 `nexusops-plugins config code_review_graph -f json` 读取，插件不各自解析 YAML。
 
 ## 前置依赖
 
 - 已安装 `code-review-graph`（在 PATH，`which code-review-graph` 可查）。用 uv 安装时建议统一到用户级目录：`UV_TOOL_DIR=~/.nexusops/tools/uv UV_TOOL_BIN_DIR=~/.nexusops/bin uv tool install code-review-graph`（`~/.nexusops/bin` 需在 PATH）；`uvx` 直跑仍可用。
 - 多仓库模式：各子仓库已 `code-review-graph register` + `build`。本插件用 git hook 触发更新，不依赖 daemon。
-- 单仓库模式：`repo_root` 已 register + build。
+- 单仓库模式：仓库根（缺省 `project.yaml` 所在目录）已 register + build。
 
 ## 安装
 
@@ -104,7 +74,7 @@ git hook 装到 `repo_root/.git/hooks/post-commit`，提交即更新该仓库图
 bash <plugin路径>/hooks/scripts/install-git-hooks.sh
 ```
 
-安装器读 `.claude/code-review-graph.yaml`，列出将装的仓库清单等 y/n 确认后，把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行权限。幂等——重复跑覆盖为最新版本，只碰配置内仓库，不动其他项目。`/code-review-graph:setup` 调用时传 `--yes` 跳过确认（非交互场景）。
+安装器读 `project.yaml` 的 `nexusops.code_review_graph`（经 CLI），列出将装的仓库清单等 y/n 确认后，把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行权限。幂等——重复跑覆盖为最新版本，只碰配置内仓库，不动其他项目。`/code-review-graph:setup` 调用时传 `--yes` 跳过确认（非交互场景）。
 
 ## MCP 工具使用（写入端 vs 读取端分离）
 
@@ -195,7 +165,7 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 
 1. `code-review-graph register <path> --alias <name>`（写注册表）
 2. `cd <path> && code-review-graph build`（建图）
-3. 把仓库加进 `.claude/code-review-graph.yaml` 的 `repos` 列表，重跑 `install-git-hooks.sh` 装 hook
+3. 把仓库加进 `project.yaml` 的 `nexusops.code_review_graph.repos`，重跑 `install-git-hooks.sh` 装 hook
 
 或直接跑 `/code-review-graph:setup`（假设全部仓库都没建图，全量 build）；已接入工作区加仓走手册 skill「接入自理」工作流（register + build + 写进配置）。
 
@@ -208,7 +178,7 @@ query_graph_tool(repo_root="/path/to/your/repo", ...)         ← 追调用链
 ## 设计要点
 
 - **git hook 触发，不用 daemon**：提交即更新本仓库图谱，时点明确；不依赖 daemon 轮询（漏检/误报），也不依赖 PostToolUse hook（宿主注入不可控）。
-- **配置与代码分离**：仓库列表在 `.claude/code-review-graph.yaml`（项目根、纯 YAML、不进 git），安装器只读配置不存配置。
+- **配置与代码分离**：仓库列表在 `project.yaml` 的 `nexusops.code_review_graph`（团队共享入库），安装器只读配置不存配置。
 - **失败静默**：CLI 不在 PATH / update 报错都不阻塞 git commit（hook 失败不应影响提交）。
 - **自动检测仓库**：git hook 执行时 cwd = 仓库根，`update --skip-flows` 不带 `--repo` 自动认到当前仓库，脚本无需感知仓库身份。
 - **未提交改动不进图谱**：git hook 只在 commit 触发。查图谱前想反映未提交改动，手动 `code-review-graph update --repo <path>`。

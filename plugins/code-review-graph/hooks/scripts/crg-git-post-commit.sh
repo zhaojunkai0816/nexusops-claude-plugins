@@ -12,7 +12,7 @@
 #   (整根 gitignore),记 ok/fail/timeout/cli-missing 与耗时——图谱是否随提交更新、
 #   有没有超时,靠这份日志查。日志失败同样静默,不影响提交。
 #
-# 安装:见 install-git-hooks.sh(读 .claude/code-review-graph.yaml 批量装到各仓库)。
+# 安装:见 install-git-hooks.sh(读 project.yaml 的 nexusops.code_review_graph 批量装到各仓库)。
 
 set -uo pipefail
 

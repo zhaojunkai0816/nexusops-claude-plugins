@@ -1,7 +1,7 @@
 ---
 description: "CRG 一键诊断 —— 查 配置/注册/图谱/git hook/MCP 读取端 五项健康,指出缺哪步怎么修。"
 argument-hint: "无参数，自动读当前项目配置"
-allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
+allowed-tools: Bash(code-review-graph *) Bash(nexusops-plugins *) Bash(test *) Bash(ls *) TodoWrite
 ---
 
 # CRG 诊断
@@ -30,15 +30,16 @@ allowed-tools: Bash(code-review-graph *) Bash(test *) Bash(ls *) TodoWrite
 
 ## ① 项目配置是否就绪
 
-读当前项目 `.claude/code-review-graph.yaml`(纯 YAML)。逐项判:
+```bash
+nexusops-plugins config code_review_graph -f json
+```
 
-- 文件存在?缺 → ❌ 给 multi 模式模板,让用户建。
+- 命令失败或分节缺失 → ❌ 让用户在 `project.yaml` 加 `nexusops.code_review_graph`（`enabled: true`；多仓再加 `repos`）。
 - `enabled: true`?否 → ❌ 让用户改 true。
-- `mode` 是 `single`/`multi` 之一?
-- `multi` 模式:`workspace_root` 非空 + `repos` 列表非空?
-- `single` 模式:`repo_root` 非空?
+- `repos` 非空 → 多仓模式，`workspace_root` 缺省 = `project.yaml` 所在目录。
+- `repos` 为空 → 单仓模式，`repo_root` 缺省 = `project.yaml` 所在目录。
 
-输出配置摘要(mode / workspace_root / repos 数量)。
+输出配置摘要（模式 / 仓库数 / 各仓库路径）。
 
 ## ② 配置的子仓库是否都注册
 

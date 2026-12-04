@@ -1,7 +1,7 @@
 ---
 description: "首次接入 code-review-graph —— 读项目配置,对子仓库 register+build,装 git post-commit hook,一键建图。"
-argument-hint: "无参数，自动读 .claude/code-review-graph.yaml"
-allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *) Bash(python *) Bash(py *) TodoWrite
+argument-hint: "无参数，自动读 project.yaml 的 nexusops.code_review_graph"
+allowed-tools: Bash(code-review-graph *) Bash(nexusops-plugins *) Bash(which *) Bash(bash *) Bash(cp *) Bash(chmod *) Bash(python3 *) Bash(python *) Bash(py *) TodoWrite
 ---
 
 # CRG 首次接入
@@ -20,23 +20,33 @@ allowed-tools: Bash(code-review-graph *) Bash(which *) Bash(bash *) Bash(cp *) B
 2. **CLI 子命令与 MCP 工具名不一致**:CLI 是 `repos`(不是 `list-repos`),`build`/`update`/`status` 都用 `--repo <path>` 传仓库路径(不吃位置参数)。
 3. **本插件用 git post-commit hook 触发图谱更新,不用 daemon**——提交哪个仓库就 update 哪个仓库(cwd 自动检测)。
 4. `register` 是纯增量加法,不会动其他项目的已注册仓库。
-5. 配置文件 `.claude/code-review-graph.yaml` 是纯 YAML(非 frontmatter),Python pyyaml 解析,不进 git。
+5. 配置在项目根 `project.yaml` 的 `nexusops.code_review_graph` 分节，解析由 `nexusops-plugins` CLI 负责（深合并 `project.local.yaml`），本命令不直接读 YAML。
 
 ## 执行流程
 
 ## ① 读配置
 
-读当前项目 `.claude/code-review-graph.yaml`。若不存在 → 告诉用户先建配置(给 multi 模式模板),终止。
+```bash
+nexusops-plugins config code_review_graph -f json
+```
 
-解析出:
-- `enabled`(必须 true)
-- `mode`(`single` 或 `multi`)
-- `single` 模式:`repo_root`
-- `multi` 模式:`workspace_root` + `repos` 列表(子目录名)
+- 命令失败（分节不存在）→ 告诉用户在 `project.yaml` 加一节再重跑，终止：
+
+```yaml
+nexusops:
+  code_review_graph:
+    enabled: true
+    repos: [<子仓库目录名>, ...]   # 单仓项目可省略，默认项目根
+```
+
+- `enabled` 不为 true → 让用户改 true，终止。
+- 解析出：
+  - `repos` 非空 → 多仓模式；`workspace_root` 缺省 = `project.yaml` 所在目录（即当前项目根）。
+  - `repos` 为空 → 单仓模式；`repo_root` 缺省 = `project.yaml` 所在目录。
 
 ## ② 注册 + 建图
 
-对 `multi` 模式的每个子仓库(或 `single` 的唯一仓库),路径拼成 `<workspace_root>/<repo_name>`:
+对多仓模式的每个子仓库（或单仓的唯一仓库根），多仓路径拼成 `<workspace_root>/<repo_name>`：
 
 ```bash
 # 1. 注册到全局注册表(纯增量,不动其他项目仓库)
@@ -56,7 +66,7 @@ code-review-graph build --repo <path>
 bash "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/install-git-hooks.sh" --yes
 ```
 
-安装器读 `.claude/code-review-graph.yaml`,列出将装的仓库清单(`--yes` 跳过交互确认,供 /code-review-graph:setup 非交互调用),把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行。幂等——已装的覆盖为最新版,只碰配置内仓库,不动其他项目。
+安装器读 `project.yaml` 的 `nexusops.code_review_graph`（经 CLI）,列出将装的仓库清单(`--yes` 跳过交互确认,供 /code-review-graph:setup 非交互调用),把 `crg-git-post-commit.sh` 拷到每个配置仓库的 `.git/hooks/post-commit` 并赋可执行。幂等——已装的覆盖为最新版,只碰配置内仓库,不动其他项目。
 
 > 手动跑安装器(不通过 /code-review-graph:setup)时去掉 `--yes`,会列清单等 y/n 确认后再装。
 

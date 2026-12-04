@@ -2,7 +2,7 @@
 
 > 插件可配置行为**全部项目级**、**工具中立**，统一收口到仓库根三文件：`project.yaml`（团队共享，入库）· `project.local.yaml`（机器私有，gitignore）· `project.example.yaml`（入库模板），顶层键统一 `nexusops:` 按消费方分节。
 
-> **工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、CRG 的 `.claude/code-review-graph.yaml`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-plugin-form-and-config.md`](../../docs/decisions/adr-20261117-plugin-form-and-config.md)。
+> **工具原生 / 外部服务载体不纳入**（MCP 的 `.mcp.json`、数据库连接等由各自工具管）。不用 frontmatter、不用 bash sed/awk 解析 YAML。裁定背景见 [`docs/decisions/adr-20261117-plugin-form-and-config.md`](../../docs/decisions/adr-20261117-plugin-form-and-config.md)。
 
 ## 一、载体选型（项目级、跨工具）
 
@@ -12,7 +12,7 @@
 | 机器私有值（CLI 绝对路径 / 仓库路径 / 本机开关覆盖） | `project.local.yaml`（gitignore） | 同上；深合并覆盖 `project.yaml` |
 | 模板 | `project.example.yaml`（入库） | 只放占位符 / 空值 |
 | MCP 配置（工具原生） | `.mcp.json` / `.mcp.json.example` | Claude Code / ZCode 原生，**不纳入统一** |
-| 工具自管配置 | 各工具自己的文件（CRG `.claude/code-review-graph.yaml`、数据库连接等） | 工具自己读，**不纳入统一** |
+| 工具自管配置 | 各工具自己的文件（数据库连接等） | 工具自己读，**不纳入统一** |
 
 - **统一单文件**：我们自己的配置不再散在 `.claude/<plugin>.yaml` / `project.local`（KEY=value）/ 插件私有环境变量里——全部进 `project.yaml`（共享）与 `project.local.yaml`（机器私有）。
 - **顶层键 `nexusops` 固定**，分节键固定：
@@ -23,6 +23,7 @@
   - `knowledge`：知识库索引与保鲜（旧 `ainmm` 分节兼容）
   - `refactor`：refactor 插件 scope / commands / baseline
   - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`）
+  - `code_review_graph`：CRG 写入端（`enabled` / `repos`；读取端 MCP 配置仍归项目 `.mcp.json`）
   - `env`：机器私有 KEY→value 展平，供 hook `eval`
 - 新增消费方按此模式扩展。
 - **不建用户级自造配置文件**：`~/.claude/nexusops.*` 等一律不建；用户级只留 Claude Code 官方 `~/.claude/settings.json`。
@@ -37,6 +38,7 @@
   - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
   - `knowledge`：enabled / index / freshness.exclude（旧 `ainmm` 分节兼容）
   - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`；`tests` 指向测试报告）
+  - `code_review_graph`：CRG 写入端（`enabled` / `repos` 目录名列表 / 路径覆盖；缺省仓库根 = `project.yaml` 所在目录，绝对路径放 `project.local.yaml`）
   - `env`：机器私有 KEY→value
 - 规则豁免唯一载体：`nexusops-knowledge docs check`、`nexusops-plugins lint` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。统一入口优先用 `exemptions.ignore`（`rule` + `paths` + `reason`），各消费方只消费本域规则（nexusops-knowledge docs check 消费 `docs-*`，nexusops-plugins 消费栈规则 `java-*` 等，repo-lint 消费 `repo-*`），异域条目静默跳过。
 
@@ -81,6 +83,6 @@
 - [ ] 模板 `project.example.yaml` 入库只放占位符；`.gitignore` 排除 `project.local.yaml`。
 - [ ] 解析交 `nexusops-plugins` CLI；hook 不 `source` / 不 sed 解析 YAML；shell 取值用 `nexusops-plugins env`。
 - [ ] 规则豁免进 `nexusops.exemptions`（优先 `ignore`：规则 ID + 路径 glob + reason），CLI 与 repo-lint 共读同一份，无硬编码。
-- [ ] MCP / CRG / 数据库等工具原生载体不纳入统一，保持各自文件。
+- [ ] MCP / 数据库等工具原生载体不纳入统一，保持各自文件。
 - [ ] 分节含 `enabled`，缺省 / `false` 静默跳过；缺失不阻塞；hook 失败静默见 [`plugin-authoring.md`](plugin-authoring.md)。
 - [ ] README 写清载体格式 + 字段语义 + 依赖（nexusops-plugins CLI）。

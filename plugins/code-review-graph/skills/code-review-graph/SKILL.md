@@ -1,6 +1,6 @@
 ---
 name: code-review-graph
-description: "CRG知识图谱完整使用手册：30 个 MCP 图谱工具 + CLI 的选型、参数、硬约束与六大工作流（探索代码库/调试排障/变更审查/PR 审查/安全重构/架构健康）。当用户要「探索代码/理解代码库结构/找定义/找调用链/影响面分析/变更审查拿上下文/安全重构/找死代码/架构概览/跨仓搜代码/建图谱」，或提到 CRG、code-review-graph、代码图谱、mcp__code-review-graph__ 工具时使用。"
+description: "本 skill 用于查 code-review-graph 代码图谱（MCP 工具 + CLI）：探索代码库、找定义与调用链、影响面分析、变更与 PR 审查、安全重构、建图排障。当用户要探索代码/理解代码库结构/找调用链/影响面分析/变更审查/安全重构/找死代码/架构概览/跨仓搜代码/建图谱，或提到 CRG、code-review-graph、代码图谱、mcp__code-review-graph__ 工具时使用。"
 user-invocable: false
 ---
 
@@ -10,11 +10,11 @@ user-invocable: false
 
 CRG 把代码库解析成结构图谱（节点=文件/类/函数/类型/测试，边=调用/导入/继承/包含/测试覆盖），存在各仓库 `.code-review-graph/graph.db`（SQLite）。查图谱拿结构上下文比通读源码省 token（官方基准中位 ~65x），且能回答 Grep 答不了的问题（谁调用我、改动波及谁、入口到这里的执行路径）。
 
-本手册覆盖 MCP 工具 30 个 + CLI。细节按需读 reference，不一次全载：
+本手册覆盖 MCP 工具 30 个 + CLI，细节按需读 reference：
 
-- 全部工具参数/返回/陷阱：[references/mcp-tools.md](references/mcp-tools.md)
-- 六大工作流详版 + MCP Prompts 模板 + token 预算策略：[references/workflows.md](references/workflows.md)
-- CLI 命令参考 + FAQ：[references/cli-and-faq.md](references/cli-and-faq.md)
+- 调工具前查完整参数、返回与陷阱：[references/mcp-tools.md](references/mcp-tools.md)
+- 按场景走完整流程（步骤组合与输出格式）：[references/workflows.md](references/workflows.md)
+- CLI 用法、FAQ、版本差异：[references/cli-and-faq.md](references/cli-and-faq.md)
 
 ## 硬约束（P0，每次查图谱前对照）
 
@@ -41,14 +41,14 @@ CRG 把代码库解析成结构图谱（节点=文件/类/函数/类型/测试�
 | 理解执行路径（入口→…→这里） | `get_flow_tool`（先 `list_flows_tool` 找流） | `traverse_graph_tool`（自由 BFS/DFS，带 token 预算） |
 | 理解架构 / 模块划分 | `get_architecture_overview_tool` | `list_communities_tool` + `get_community_tool` |
 | 架构风险体检 | `get_hub_nodes_tool`（热点）/ `get_bridge_nodes_tool`（桥） | `get_surprising_connections_tool`、`get_knowledge_gaps_tool`、`get_suggested_questions_tool` |
-| 重构（改名/死代码/建议） | `refactor_tool`（rename/dead_code/suggest）→ `apply_refactor_tool`（可 dry_run） | `find_large_functions_tool`（拆分候选） |
-| 跨仓库搜代码 | `cross_repo_search_tool`（全注册表联合搜，结果带 repo 标注；`repos` 参数可限定） | `list_repos_tool`（先看注册了哪些仓） |
+| 重构（改名/死代码/建议） | `refactor_tool`（rename / dead_code / suggest） | `apply_refactor_tool`（改名前 dry_run 预览）、`find_large_functions_tool`（拆分候选） |
+| 跨仓库搜代码 | `cross_repo_search_tool`（全注册表联合搜，可 `repos` 限定） | `list_repos_tool`（先看注册了哪些仓） |
 | 生成/读架构 wiki | `generate_wiki_tool` / `get_wiki_page_tool` | CLI `wiki` |
 | 建图 / 刷新 / 重跑后处理 | `build_or_update_graph_tool` | `run_postprocess_tool`、`embed_graph_tool`（语义索引） |
 
 ## 六大工作流（精简版，详版见 references/workflows.md）
 
-1. 建图维护：`list_graph_stats_tool` 看现状 → 空图 `build_or_update_graph_tool(full_rebuild=True)` → 再查 stats 验证节点/边/语言。首次接入（含装 CLI/配 .mcp.json/装 hook）按上文「接入自理」全流程走，详版见 workflows.md 工作流一。
+1. 建图维护：`list_graph_stats_tool` 看现状 → 空图 `build_or_update_graph_tool(full_rebuild=True)` → 再查 stats 验证节点/边/语言。首次接入按 [references/workflows.md](references/workflows.md) 工作流一执行。
 2. 探索代码库：`get_minimal_context_tool` → `get_architecture_overview_tool`（minimal）→ `list_communities_tool` 找模块 → `semantic_search_nodes_tool` 定位符号 → `query_graph_tool` 追关系。先广后窄。
 3. 调试排障：`get_minimal_context_tool(task=症状)` → `semantic_search_nodes_tool` 找相关代码 → `query_graph_tool` 双向追调用链 → `get_flow_tool` 找触发路径（入口=bug 触发点）→ `detect_changes_tool(base=...)` 查近期是否改动引入 → `get_impact_radius_tool` 评估修复波及。
 4. 变更审查（delta）：`get_minimal_context_tool` → `detect_changes_tool`（风险分+测试缺口）→ 高风险函数逐个 `tests_for` 核覆盖 → 不清楚波及再 `get_impact_radius_tool` → 按高/中/低风险分组输出发现。
@@ -69,37 +69,21 @@ MCP 是 agent 的读取端。CLI 另有三类用途：
 
 ## 接入自理（检测到未接入时，agent 主动补全，不是甩给用户）
 
-检测信号任一命中：MCP 工具不可见（`.mcp.json` 无 CRG 条目）、CLI 不在 PATH、`list_graph_stats_tool` 报无图或 0 节点。命中先 AskUserQuestion 问用户「要不要我接入 CRG 代码图谱」（一句话说明收益与将做的事），用户确认后自理全流程，不拿「请自己跑 /code-review-graph:setup」打发：
+检测信号任一命中：MCP 工具不可见（`.mcp.json` 无 CRG 条目）、CLI 不在 PATH、`list_graph_stats_tool` 报无图或 0 节点。
 
-1. CLI 未装 → 自行安装：`uv tool install code-review-graph`（无 uv 则 `pip install --user code-review-graph`），装完 `which code-review-graph` 确认。
-2. `.mcp.json` 无条目 → 自行最小 merge：只加 `mcpServers.code-review-graph`，不动其他条目。command 直接用 `uvx`（Claude Code / ZCode 都按 PATH 解析，不写绝对路径、不写 wrapper）。
-   - GUI 应用若 PATH 不含 `~/.local/bin`，把本机 `.mcp.json` 的 command 临时改绝对路径（本地文件 gitignore）。
-   - 同时同步 `.mcp.json.example` 样板进 git 并确认 `.gitignore` 排除 `.mcp.json`。
-   - 改完 MCP 配置须重载会话才生效。
-   - `.claude/settings.json` 的 `permissions.allow` 追加 `"mcp__code-review-graph"`。
-   - python3 最小 merge，server 级一条放行全部图谱工具。
-   - 缺这步时 subagent（后台/并行）调 CRG 的权限提示无法交互确认会被拒，agent 试一次就回退 Grep/Read，图谱形同虚设。
-3. register + build 各仓（两步独立，register 只写注册表不建图，空库必须 build，update 建不了空图）。`code-review-graph register <path>` → `code-review-graph build --repo <path>`，多仓工作区每仓都做。
-4. git post-commit hook：跑插件安装器 `bash <插件根>/hooks/scripts/install-git-hooks.sh --yes`（幂等，读项目 `.claude/code-review-graph.yaml` 逐仓装，插件根 = 本 skill 目录上两级）。拿不到安装器则手动写 hook 脚本（内容见 [references/workflows.md](references/workflows.md) 附录）。用户手动入口为 `/code-review-graph:setup`。
-5. 验证：`list_graph_stats_tool(repo_root=<绝对路径>)` 节点 >0、语言正确。MCP 配置是新加的提醒用户重开会话。
+命中先 AskUserQuestion 问用户「要不要我接入 CRG 代码图谱」并说明收益，确认后按 [references/workflows.md](references/workflows.md) 工作流一执行五步自理：装 CLI → 配 `.mcp.json` 与权限白名单 → register + build → 写 `nexusops.code_review_graph` 配置并装 git hook → 验证。
 
-用户不确认 → 降级：Grep/Read 正常干活，不再纠缠。
+不拿「请自己跑 /code-review-graph:setup」打发；用户不确认 → Grep/Read 正常干活，不再纠缠。
 
 ## 排障速查
 
 - 返回源码片段但 0 nodes → 没传 `repo_root`（硬约束 1）。
 - 传了 repo_root 仍 0 节点，逐项查：
-  - 该仓没 build（register 过 ≠ 建过图，回接入自理第 3 步）。
+  - 该仓没 build（register 过 ≠ 建过图，见 [工作流一](references/workflows.md) 第 3 步）。
   - MCP server 缓存旧连接，重开会话。
   - 路径写错，确认 `<path>/.code-review-graph/graph.db` 存在且 >0 字节。
-- MCP 0 工具且无报错 → `.mcp.json` 的 command 不是绝对路径（接入自理第 2 步）。
+- MCP 0 工具且无报错 → `.mcp.json` 的 command 不是绝对路径（[工作流一](references/workflows.md) 第 2 步）。
 - agent 一律走 Grep/Read 不查图谱，逐项查：
-  - 权限白名单缺 `mcp__code-review-graph`（接入自理第 2 步）。
+  - 权限白名单缺 `mcp__code-review-graph`（[工作流一](references/workflows.md) 第 2 步）。
   - 工具 deferred 未载入（硬约束 8）。
 - 更多排障（解析/锁/图损坏/embeddings） → [references/cli-and-faq.md](references/cli-and-faq.md)。
-
-## 何时读 reference
-
-- 要某工具的完整参数、返回与陷阱（调用前查） → [references/mcp-tools.md](references/mcp-tools.md)。
-- 要按场景走完整流程（步骤组合与输出格式） → [references/workflows.md](references/workflows.md)。
-- 要 CLI 用法、FAQ、版本差异 → [references/cli-and-faq.md](references/cli-and-faq.md)。

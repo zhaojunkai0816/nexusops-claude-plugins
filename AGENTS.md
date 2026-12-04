@@ -83,4 +83,4 @@ nexusops-plugins/
 
 ## 代码访问
 
-理解 / 查找代码优先用 CRG MCP（`mcp__code-review-graph__*`，显式传 `repo_root`）；MCP 未接入用 `code-review-graph` CLI 读同一图谱。`repo_root` 见 `.claude/code-review-graph.yaml` 与 `project.local.yaml`。
+理解 / 查找代码优先用 CRG MCP（`mcp__code-review-graph__*`，显式传 `repo_root`）；MCP 未接入用 `code-review-graph` CLI 读同一图谱。`repo_root` 见 `project.yaml` 的 `nexusops.code_review_graph`（缺省项目根）与 `project.local.yaml`。

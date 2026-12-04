@@ -84,7 +84,14 @@ nexusops:
     #     source_root: .
     #   tests: [reports/junit.xml]
 
-  # ⑥ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
+  # ⑥ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
+  code_review_graph:
+    enabled: false                # true 才装 post-commit hook、提交即增量更新图谱
+    # repos: [repo-a, repo-b]     # 多仓工作区：子仓库目录名列表；省略 = 单仓
+    # workspace_root: ""          # 多仓父路径；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
+    # repo_root: ""               # 单仓仓库路径覆盖；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
+
+  # ⑦ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-plugins
