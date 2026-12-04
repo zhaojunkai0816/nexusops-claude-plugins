@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+"""command（手动入口）frontmatter 与正文机检。
+
+判据出处（规范真相源，本脚本只做机械复验）：
+  plugins/plugin-dev/skills/command-design/SKILL.md
+  .claude/rules/plugin-authoring.md command 型节
+  .claude/rules/known-bad-patterns.md 反模式八 / 十八 / 二十 / 二十七
+  排版四律口径与 plugins/plugin-dev/scripts/prose-style-check.py 对齐
+
+frontmatter：
+  - 缺 description → ERROR；description 含否定边界词 / 归属路由 → ERROR；步骤字样 → WARN
+  - argument-hint 含 --flag 开关语法 → ERROR；缺失 → WARN（可选字段，建议给）
+  - allowed-tools 缺失或为空 → WARN
+  - command 写 name 字段 → ERROR（文件名即命令名，该字段不生效）
+  - 未知字段 → WARN（宿主静默忽略）
+
+正文（排版四律 ERROR，结构启发式 WARN）：
+  - 文件名非 kebab-case → ERROR；commands/ 子目录文件 → ERROR（会解析成命名空间命令）
+  - 正文句中破折号「——」焊接分句（标题分隔符、代码块内容除外）→ ERROR
+  - 视觉符号当逻辑指令（emoji 与对错勾叉，代码块与「」内豁免）→ ERROR
+  - 讨论语汇（暂缓 / 待定 / 预研等）→ ERROR
+  - 二级标题编号重复 → ERROR（小节骨架连续编号）；标题跳级 → WARN
+  - 列表项 > 90 字（按可读文本计：链接只计链接文字，行内代码与粗体标记不计）→ ERROR
+  - 粗体 > 10 处/百正文行 → ERROR；表格单格 > 40 字 → WARN
+  - 墓碑句（已退役 / 已迁移式变更史注记）→ WARN（机器判别是启发式）
+  - 编排体量（正文 > 120 行）缺 TodoWrite 进度跟踪或缺「下一步」收尾 → WARN
+  - 正文 > 300 行、硬编码绝对路径 → WARN
+  - 跨入口边界矩阵、全角分号、段落体量等启发式规则归 repo-lint（repo-command-boundary-matrix 等），本脚本不重复实现
+
+用法：python3 plugins/plugin-dev/scripts/command-check.py [command.md 或目录 ...]
+  不传参数：在本仓扫全部自研插件的 commands/*.md（收录插件跳过）。
+  传参数：只查指定 command 文件或目录。
+  存量口径：不要求一次清零，按「新写 / 大改顺手收」对目标文件跑。
+退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。
+"""
+
+import glob
+import os
+import re
+import sys
+from typing import Dict, List, Optional, Tuple
+
+NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
+DESC_MAX = 1024
+NEGATIVE_WORDS = [
+    "不用于",
+    "不要用于",
+    "禁止用于",
+    "不适用于",
+    "不要在",
+    "不要用来",
+    "严禁用于",
+]
+ROUTE_RES = [re.compile(r"归\s*\S{1,16}管"), re.compile(r"由\s*\S{1,16}负责")]
+WORKFLOW_RE = re.compile(r"第[一二三四五六七八九十1-9]步|Step\s*[1-9]", re.IGNORECASE)
+ABS_PATH_RE = re.compile(r"(?<![\w.])/(?:Users|home|tmp|var|opt)/|(?<![\w])[A-Za-z]:[\\/]")
+KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$")
+KNOWN_KEYS = {"description", "argument-hint", "allowed-tools", "model"}
+TOMBSTONE_RE = re.compile(r"已(退役|删除|迁移|并入|下线|废弃)")
+DISCUSSION_WORDS = ["暂缓", "待定", "待实测", "预研", "待讨论", "TBD"]
+DASH = "——"
+# 视觉符号：U+2600-27BF（对错勾叉与警示符）与 U+1F300-1FAFF emoji 区段。
+SYMBOL_RE = re.compile("[☀-➿\U0001f300-\U0001faff]")
+LIST_RE = re.compile(r"^([-*]|\d+[.])\s")
+HEADING_RE = re.compile(r"^#{1,6}\s")
+ORCHESTRATE_LINES = 120
+BODY_MAX_LINES = 300
+LIST_ITEM_MAX = 90
+BOLD_PER_100 = 10
+TABLE_CELL_MAX = 40
+
+FENCE_RE = re.compile(r"^(```|~~~)")
+QUOTE_SPAN_RE = re.compile(r"「[^」]*」")
+
+
+def find_plugins_dir() -> Optional[str]:
+    """从脚本位置向上找本仓根（含 plugins/ 子目录）；本仓外使用返回 None。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    for _ in range(8):
+        if os.path.isdir(os.path.join(d, "plugins")):
+            return os.path.join(d, "plugins")
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    return None
+
+
+def split_frontmatter(text: str) -> Tuple[str, str]:
+    """按首尾 `---` 切出 frontmatter 与正文；无 frontmatter 时返回空串与原正文。"""
+    text = text.lstrip("﻿")
+    if not text.startswith("---"):
+        return "", text
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        return "", text
+    return parts[1], parts[2]
+
+
+def strip_quotes(value: str) -> str:
+    """去掉 YAML 单双引号包裹。"""
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def parse_scalar(value: str):
+    """把单行 YAML 标量解析为字符串或列表（兼容内联数组与逗号串）。"""
+    value = value.strip()
+    if value.startswith("[") and value.endswith("]"):
+        inner = value[1:-1].strip()
+        if not inner:
+            return []
+        return [strip_quotes(x) for x in inner.split(",") if x.strip()]
+    return strip_quotes(value)
+
+
+def parse_frontmatter(frontmatter: str) -> Dict[str, object]:
+    """轻量解析顶层 YAML 键；只支持标量、内联数组、短横线列表与折叠块。"""
+    data: Dict[str, object] = {}
+    current: Optional[str] = None
+    fold = False
+    for raw in frontmatter.splitlines():
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        stripped = raw.lstrip()
+        indented = len(stripped) != len(raw)
+        if not indented:
+            match = KEY_RE.match(stripped)
+            if match:
+                current = match.group(1)
+                value = match.group(2).strip()
+                if value in {">", "|", ">-", "|-"}:
+                    data[current] = ""
+                    fold = True
+                else:
+                    data[current] = [] if not value else parse_scalar(value)
+                    fold = False
+                continue
+        if current and fold and indented:
+            data[current] = f"{data.get(current, '')} {stripped}".strip()
+            continue
+        if current and stripped.startswith("- "):
+            if not isinstance(data.get(current), list):
+                data[current] = []
+            data[current].append(strip_quotes(stripped[2:]))
+    return data
+
+
+def as_list(data: Dict[str, object], key: str) -> List[str]:
+    """取字段为字符串列表；逗号分隔字符串与内联数组都归一为列表。"""
+    value = data.get(key)
+    if isinstance(value, list):
+        return [str(x).strip() for x in value if str(x).strip()]
+    if isinstance(value, str):
+        return [x.strip() for x in value.split(",") if x.strip()]
+    return []
+
+
+def prose_lines_with_lineno(body: str, start_lineno: int) -> List[Tuple[int, str]]:
+    """返回（文件行号, 行文本）列表；剔掉围栏代码块，保留标题行。"""
+    pairs: List[Tuple[int, str]] = []
+    in_fence = False
+    for offset, line in enumerate(body.splitlines(), start_lineno):
+        if re.match(r"^(```|~~~)", line.strip()):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        pairs.append((offset, line))
+    return pairs
+
+
+def visible_len(line: str) -> int:
+    """列表项可读文本长度：链接只计文字，行内代码内容与粗体标记不计（代码是整块 token）。"""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
+    text = re.sub(r"`[^`]*`", "", text)
+    text = text.replace("**", "")
+    return len(text)
+
+
+def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List[str]) -> None:
+    """检查 frontmatter 三字段口径与无效字段。"""
+    desc = str(data.get("description", "")).strip()
+    if not desc:
+        errors.append("缺少 description")
+    else:
+        if len(desc) > DESC_MAX:
+            warnings.append(f"description {len(desc)} 字符（团队提醒上限 {DESC_MAX}）")
+        for word in NEGATIVE_WORDS:
+            if word in desc:
+                errors.append(f"description 含否定边界词「{word}」")
+        for route in ROUTE_RES:
+            match = route.search(desc)
+            if match:
+                errors.append(f"description 疑似归属路由「{match.group(0)}」")
+        if WORKFLOW_RE.search(desc):
+            warnings.append("description 疑似写了工作流步骤（用户读菜单只需要能力与场景）")
+
+    hint = str(data.get("argument-hint", "")).strip()
+    if not hint:
+        warnings.append("缺 argument-hint（可选字段，建议给人话示例）")
+    elif re.search(r"(?<!\S)--[a-zA-Z]", hint):
+        errors.append("argument-hint 含开关语法（调用形态是命令 + 一段描述，禁 --flag）")
+
+    tools = as_list(data, "allowed-tools")
+    if not tools:
+        warnings.append("allowed-tools 缺失或为空（建议按最小权限显式声明）")
+
+    if "name" in data:
+        errors.append("command 写了 name 字段（文件名即命令名，该字段不生效）")
+    for key in data:
+        if key not in KNOWN_KEYS:
+            warnings.append(f"未知字段「{key}」（宿主静默忽略）")
+
+
+def check_body(path: str, body: str, start_lineno: int, errors: List[str], warnings: List[str]) -> None:
+    """检查正文：命名、目录、排版四律、语汇、编号、编排件与体量。"""
+    stem = os.path.splitext(os.path.basename(path))[0]
+    if not NAME_RE.match(stem):
+        errors.append(f"文件名「{stem}」非 kebab-case")
+    normalized = path.replace(os.sep, "/")
+    if re.search(r"/commands/.+/.+\.md$", normalized):
+        errors.append("commands/ 子目录文件会被解析成命名空间命令；随命令分发的参考文件放插件根 references/")
+
+    pairs = prose_lines_with_lineno(body, start_lineno)
+    n_lines = len([line for _, line in pairs if line.strip()])
+
+    for lineno, line in pairs:
+        stripped = QUOTE_SPAN_RE.sub("", line)
+        if HEADING_RE.match(line.strip()):
+            continue
+        if DASH in stripped:
+            errors.append(f"{lineno} 行正文用破折号焊接分句（拆句或改冒号句号）")
+        hit = SYMBOL_RE.search(stripped)
+        if hit:
+            errors.append(f"{lineno} 行正文用视觉符号当逻辑指令（改文字词）")
+    for word in DISCUSSION_WORDS:
+        if word in body:
+            errors.append(f"正文含讨论语汇「{word}」（只写执行事实）")
+    if TOMBSTONE_RE.search(body):
+        warnings.append("正文疑似墓碑句（已退役 / 已迁移式变更史注记；现状文档删句，演进归 git 与 ADR）")
+
+    numbers: List[int] = []
+    prev_level = 0
+    for lineno, line in pairs:
+        stripped = line.strip()
+        if not HEADING_RE.match(stripped):
+            continue
+        level = len(stripped) - len(stripped.lstrip("#"))
+        if level > prev_level + 1:
+            warnings.append(f"{lineno} 行标题跳级（H{prev_level} 到 H{level}）")
+        prev_level = level
+        if level != 2:
+            continue
+        num_match = re.match(r"^(\d+)[.、]", stripped.lstrip("#").strip())
+        if num_match:
+            num = int(num_match.group(1))
+            if num in numbers:
+                errors.append(f"{lineno} 行二级标题编号 {num} 重复（小节骨架连续编号）")
+            numbers.append(num)
+
+    if n_lines > ORCHESTRATE_LINES:
+        if "TodoWrite" not in body:
+            warnings.append("编排体量正文未提 TodoWrite 进度跟踪（多阶段开工按阶段建清单）")
+        if "下一步" not in body:
+            warnings.append("编排体量正文未提「下一步」收尾（给可粘贴的精确命令 + 一行理由）")
+    if n_lines > BODY_MAX_LINES:
+        warnings.append(f"正文 {n_lines} 行（超 {BODY_MAX_LINES}，先看能否拆 skill 或收 references）")
+
+    visible_items = [
+        lineno for lineno, line in pairs if LIST_RE.match(line.strip()) and visible_len(line.strip()) > LIST_ITEM_MAX
+    ]
+    if visible_items:
+        errors.append(f"{len(visible_items)} 条列表项超 {LIST_ITEM_MAX} 字（首行 {visible_items[0]}；拆子项）")
+
+    bold_count = sum(len(re.findall(r"\*\*[^*]+\*\*", line)) for _, line in pairs)
+    if n_lines and bold_count * 100 > BOLD_PER_100 * n_lines:
+        errors.append(f"粗体 {bold_count} 处 / {n_lines} 行（超 {BOLD_PER_100} 处/百行，到处加粗等于没加粗）")
+
+    for lineno, line in pairs:
+        stripped = line.strip()
+        if stripped.startswith("|") and stripped.endswith("|"):
+            for cell in stripped.strip("|").split("|"):
+                if len(cell.strip()) > TABLE_CELL_MAX:
+                    warnings.append(f"{lineno} 行表格单格超 {TABLE_CELL_MAX} 字（只装短语）")
+                    break
+
+    for lineno, line in pairs:
+        if ABS_PATH_RE.search(line):
+            warnings.append(f"{lineno} 行疑似硬编码绝对路径")
+            break
+
+
+def check_command(path: str) -> Tuple[List[str], List[str]]:
+    """检查单个 command 文件，返回（ERROR 列表, WARN 列表）。"""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    frontmatter, body = split_frontmatter(text)
+    errors: List[str] = []
+    warnings: List[str] = []
+    if not frontmatter:
+        errors.append("缺 frontmatter（--- 包裹的 description 等字段）")
+    else:
+        check_frontmatter(parse_frontmatter(frontmatter), errors, warnings)
+    # 正文首字符所在文件行号：数正文前的换行再补一（split 后正文从第二个 --- 行中间开始）。
+    start_lineno = text[: len(text) - len(body)].count("\n") + 1
+    check_body(path, body, start_lineno, errors, warnings)
+    return errors, warnings
+
+
+def is_external_plugin(path: str) -> bool:
+    """收录插件整目录不检。"""
+    normalized = path.replace(os.sep, "/")
+    return "/external_plugins/" in normalized
+
+
+def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
+    """收集待检文件：无参数扫本仓自研插件 commands/*.md；有参数按文件或目录收集。"""
+    if not args:
+        if not plugins_dir:
+            return []
+        targets = []
+        for plugin_dir in sorted(glob.glob(os.path.join(plugins_dir, "*"))):
+            if is_external_plugin(plugin_dir) or os.path.isfile(plugin_dir):
+                continue
+            targets.extend(sorted(glob.glob(os.path.join(plugin_dir, "commands", "*.md"))))
+        return targets
+
+    targets = []
+    for arg in args:
+        path = os.path.abspath(arg)
+        if os.path.isfile(path) and path.endswith(".md"):
+            targets.append(path)
+        elif os.path.isdir(path):
+            found = sorted(glob.glob(os.path.join(path, "commands", "*.md")))
+            if not found:
+                found = sorted(glob.glob(os.path.join(path, "**", "commands", "*.md"), recursive=True))
+            if not found and os.path.basename(path.rstrip(os.sep)) == "commands":
+                found = sorted(glob.glob(os.path.join(path, "*.md")))
+            if found:
+                targets.extend(found)
+            else:
+                print(f"跳过（目录下无 commands/*.md）：{arg}")
+        else:
+            print(f"跳过（非 command 文件或目录）：{arg}")
+    return list(dict.fromkeys(targets))
+
+
+def report(path: str, errors: List[str], warnings: List[str]) -> None:
+    """输出单文件检查结果。"""
+    rel = os.path.relpath(path)
+    if errors:
+        print(f"❌ {rel}")
+    elif warnings:
+        print(f"⚠️  {rel}")
+    else:
+        print(f"✅ {rel}")
+    for error in errors:
+        print(f"    ERROR {error}")
+    for warning in warnings:
+        print(f"    WARN  {warning}")
+
+
+def main() -> int:
+    """跑 command 机检；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    plugins_dir = find_plugins_dir()
+    targets = [t for t in collect_targets(sys.argv[1:], plugins_dir) if not is_external_plugin(t)]
+    if not targets:
+        print("未找到待检 command（本仓外使用请传 command 文件或目录）")
+        return 1
+    total_err = 0
+    total_warn = 0
+    for path in targets:
+        errors, warnings = check_command(path)
+        report(path, errors, warnings)
+        total_err += len(errors)
+        total_warn += len(warnings)
+    if total_err:
+        print(f"\n❌ {len(targets)} 个 command：{total_err} ERROR / {total_warn} WARN")
+        return 1
+    print(f"\n✅ {len(targets)} 个 command 无 ERROR（{total_warn} 处 WARN）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
