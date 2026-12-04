@@ -57,10 +57,12 @@ nexusops:
       - rule: repo-prose-structure
         paths:
           - docs/references/cursor-plugins-official/**
+          - docs/references/qoder-forge-team/**
         reason: 官方/第三方文档快照
       - rule: repo-prose-layout
         paths:
           - docs/references/cursor-plugins-official/**
+          - docs/references/qoder-forge-team/**
         reason: 官方/第三方文档快照
     repo_lint:
       # repo-uncertain-wording / repo-skill-bare-reference / repo-skill-reverse-reference 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
