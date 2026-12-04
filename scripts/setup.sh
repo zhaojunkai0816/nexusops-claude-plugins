@@ -188,6 +188,20 @@ if [ "$check_only" -eq 0 ]; then
     else
       missing "git config core.hooksPath 失败——确认在 git 仓库内"
     fi
+
+    echo
+    echo "▶ git 同步配置（pull.rebase / rebase.autoStash / fetch.prune，已有值不动）"
+    for kv in pull.rebase=true rebase.autoStash=true fetch.prune=true; do
+      key="${kv%%=*}"
+      if [ -n "$(git config --get "$key" 2>/dev/null || true)" ]; then
+        ok "$key 已配置，未改动"
+      elif git config "$key" "${kv#*=}"; then
+        ok "$key=${kv#*=}（项目级）"
+      else
+        missing "$key 写入失败——手动补：git config $key ${kv#*=}"
+      fi
+    done
+    ok "pre-push 同步检查已随 .githooks 挂载生效（push 前远端有新提交会拦截提示）"
   fi
 fi
 

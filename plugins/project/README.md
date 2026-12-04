@@ -67,6 +67,15 @@ skill references（`project-scaffold`）：
 - autotest 条目走 uv + ruff + pytest：`uv.lock` 在渲染后的项目首次 `uv sync` 生成并提交；BDD 集中在 `tests/bdd/`（features 池 + scenario/e2e 双驱动 + steps 分层 + loader），不再散落 feature 目录。
 - 收录条目靠 `.scaffold.json`（ref + 模板版本 + 逐文件 hash）做 `diff` / `update`，只覆盖未改动文件。
 
+## git 门禁装配
+
+[scripts/git-gate.sh](scripts/git-gate.sh)（幂等装配器）+ [scripts/pre-push](scripts/pre-push)（同步检查 hook 本体，零依赖自包含）。`/project:new` 落骨架时全栈必做，`/project:migrate` 对表补装。
+
+- 装 pre-push 同步检查：push 前远端有新提交即拦，提示 `git pull --rebase`。
+- 设项目级 `pull.rebase` / `rebase.autoStash` / `fetch.prune`（已有值不动）。
+- hooks 落点尊重存量：已设 `core.hooksPath` 用现有路径，`.git/hooks` 已有自定义 hook 就地装。
+- 已有自定义 pre-push 不覆盖，提示人工比对合并。
+
 ## 设计系统（前端）
 
 前端设计令牌与设计红线归 `ui:design-system`：根 `design-tokens.json` 单一真相 + `scripts/design-tokens.mjs` 生成 / 漂移门 + `eslint.design-rules.mjs` 设计红线。`/project:new` 的前端部件流程加载该 skill，本插件不维护副本。

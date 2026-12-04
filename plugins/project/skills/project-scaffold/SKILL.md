@@ -118,7 +118,19 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   - 按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。
 - 按初始化约束只落骨架与必配基础组件，不写业务代码。
 
-完成判据：文件树匹配 reference 必配清单，无业务代码。
+#### git 门禁装配
+
+全栈必做，幂等：
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
+```
+
+- 装 pre-push 同步检查：push 前远端有新提交即拦，提示 `git pull --rebase`。
+- 设项目级 `pull.rebase` / `rebase.autoStash` / `fetch.prune`。
+- 逐行核输出：已有自定义 pre-push 或已有同名配置时装配器跳过并提示，不覆盖、不重装。
+
+完成判据：文件树匹配 reference 必配清单，无业务代码；git 门禁装配完成且无装配失败提示。
 
 ### 步骤 4：冒烟验证
 
@@ -259,6 +271,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
   - `diff` 输出含模板版本（`recorded_version` → `source_version`），版本漂移写入对账报告。
   - `removed-upstream`（上游已删除的条目文件）默认保留。清理须带 `--prune` 并确认文件未被项目改动。
 - 无 `.scaffold.json` 的存量项目走逐项对账，不做模板 diff。
+- git 门禁对表与补装：项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>`。
+  - 输出「已就位 / 已配置」即绿。
+  - 「⚠ 未覆盖」说明项目有自定义 pre-push，列入报告交用户决策。
 
 完成判据：补齐项均带验证方式，存量文件未被整体覆盖。
 
