@@ -272,9 +272,7 @@ color: blue
 - deferred 未载入不算不可见。
 - 仅调用报错（权限被拒、图谱未建）才回退 Grep，并在产出注明原因，不硬等。
 - 读 `docs/architecture/` 全局架构篇作架构约束。
-- 缺失则先加载 `architecture:architecture-method` 按其 global-architecture 视图补产。
-- 补产含架构契约 + L1/L2 视图 + 证据模型。
-- 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 组三。
+- 缺失则先补产，方法与最低集按「架构一致性」节补产规则。
 - 料齐即产：技术骨架已定 + 业务全景可得（PRD、backlog、原型、需规）。
 - 再出本需规 spec。
 - 现状边界、模块、所有权不清时，按 `architecture:architecture-method` 的 system-modeling 视图先出证据模型。
