@@ -45,7 +45,7 @@
 
 ## self-improving 学习沉淀对账
 
-学习类条目（memory 学习事件 + rules/pitfalls 反例）按三态对账。学习事件的定义见 `ainmm:ainmm-self-improving` 的「学习事件类型学」节。
+学习类条目（memory 学习事件 + rules/pitfalls 反例）按三态对账。学习事件的定义见 `ainmm:ainmm-self-improving` 的「五类学习事件」节。
 
 ### 三态处置
 

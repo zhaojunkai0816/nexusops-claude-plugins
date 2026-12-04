@@ -16,7 +16,7 @@
 - 图谱已建：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节。缺 → 该仓没 build，`register` 过不等于建过图。
 - hook 已装：每仓 `.git/hooks/post-commit` 存在且可执行。
 - MCP 条目：`.mcp.json` 有 `mcpServers.code-review-graph` 且 command 是 `uvx`（本机绝对路径不提交，`.mcp.json.example` 必须写 `uvx`）；`.gitignore` 排除 `.mcp.json`。
-- AGENTS.md「代码探索」段在位：接入项目应含该段。缺 → 机械补，模板见 `ainmm:ainmm-norms` 的 references/context-template.md「代码探索」段；yaml 的 `repo_root`/`repos` 与实际仓清单一致，新仓入配置后 yaml 补行，仓外参考仓路径在 `project.local.yaml` 的 KEY。
+- AGENTS.md「代码探索」段在位：接入项目应含该段。缺 → 机械补，模板见 `ainmm:ainmm-init` 的 references/templates/AGENTS.md.tmpl「代码探索」段；yaml 的 `repo_root`/`repos` 与实际仓清单一致，新仓入配置后 yaml 补行，仓外参考仓路径在 `project.local.yaml` 的 KEY。
 
 ### 修正动作
 
