@@ -402,7 +402,7 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
 - 退出码：0 正常 / 2 冲突需人工裁决
 ````
 
-（实例：`java:flyway-consolidate` 的 `scripts/classify_migrations.py`、`scripts/touch_map.py`、`scripts/replay_verify.py`——文档三行，逻辑全在文件里。）
+（实例：`java:flyway-consolidate` 的 `scripts/classify_migrations.py`、`scripts/table_migration_map.py`、`scripts/replay_verify.py`——文档三行，逻辑全在文件里。）
 
 ### 边界
 

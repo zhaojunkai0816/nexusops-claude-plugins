@@ -53,7 +53,7 @@ grep -rniE '\b(drop|truncate)\s+table|delete\s+from|delimiter|\$\$|create\s+(or\
 4. 表归属摸底（脚本）：
 
 ```bash
-python3 <skill目录>/scripts/touch_map.py src/main/resources/db/migration
+python3 <skill目录>/scripts/table_migration_map.py src/main/resources/db/migration
 ```
 
 - 出参：每行 `表名: N 个文件 -> 文件1, 文件2`（按表名排序，跳过 Repeatable）。

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Flyway 迁移目录表归属摸底：表 -> 被哪些迁移文件碰过（跳过 Repeatable）。
 
-用法: python3 touch_map.py [迁移目录]
+用法: python3 table_migration_map.py [迁移目录]
       目录缺省 src/main/resources/db/migration。
 
 出参: 每行 `表名: N 个文件 -> 文件1, 文件2`，按表名排序。速览底账——
