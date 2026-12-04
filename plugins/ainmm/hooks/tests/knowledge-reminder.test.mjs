@@ -41,9 +41,9 @@ function writeDistill(root, lines) {
 }
 
 /** 以 cwd=root 跑脚本（payload.cwd 决定项目归属，NEXUSOPS_OBSERVABILITY_HOME 决定读哪个全局候选文件）。 */
-function run(root, cwd = root) {
+function run(root, cwd = root, extra = {}) {
   return spawnSync(process.execPath, [SCRIPT], {
-    input: JSON.stringify({ hook_event_name: 'Stop', session_id: 'sid', cwd }),
+    input: JSON.stringify({ hook_event_name: 'Stop', session_id: 'sid', cwd, ...extra }),
     encoding: 'utf8',
     env: { ...process.env, NEXUSOPS_OBSERVABILITY_HOME: globalFor(root) },
   })
@@ -57,10 +57,21 @@ test('只数当前项目的候选，其他路径候选不计入', () => {
     '- [工具异常率] `mcp__x` err 4/5——使用姿势或环境异常候选',
   ])
   const r = run(root)
-  ok(
-    JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('2 条经验'),
-    '本项目 + 无路径维度 = 2 条',
+  const out = JSON.parse(r.stdout)
+  ok(out.systemMessage.includes('2 条经验'), '本项目 + 无路径维度 = 2 条')
+  strictEqual(
+    out.hookSpecificOutput,
+    undefined,
+    'Stop 被动提醒不输出 additionalContext，避免强制续跑',
   )
+})
+
+test('stop_hook_active 为 true 时直接静默（防循环）', () => {
+  const root = mkProject()
+  writeDistill(root, [`- [反复失败] ${root} · \`lint\` ×3`])
+  const r = run(root, root, { stop_hook_active: true })
+  strictEqual(r.status, 0)
+  strictEqual(r.stdout, '')
 })
 
 test('当前项目无候选则静默', () => {
@@ -77,16 +88,13 @@ test('仓库根/子包同源候选双向计入', () => {
   // 当前项目是候选路径的父目录（候选发生在子包）
   const root = mkProject()
   writeDistill(root, [`- [反复失败] ${root}/cli · \`lint\` ×3（最近 11-21）——环境/前置问题候选`])
-  ok(
-    JSON.parse(run(root).stdout).hookSpecificOutput.additionalContext.includes('1 条经验'),
-    '父目录视角计入子包候选',
-  )
+  ok(JSON.parse(run(root).stdout).systemMessage.includes('1 条经验'), '父目录视角计入子包候选')
   // 当前项目是候选路径的子目录（候选发生在仓库根）：distill 落在子目录 cwd 的观测目录
   const root2 = mkProject()
   const sub = join(root2, 'cli')
   writeDistill(sub, [`- [反复失败] ${root2} · \`lint\` ×3（最近 11-21）——环境/前置问题候选`])
   ok(
-    JSON.parse(run(sub, sub).stdout).hookSpecificOutput.additionalContext.includes('1 条经验'),
+    JSON.parse(run(sub, sub).stdout).systemMessage.includes('1 条经验'),
     '子目录视角计入仓库根候选',
   )
 })
@@ -94,7 +102,7 @@ test('仓库根/子包同源候选双向计入', () => {
 test('同一天最多提醒一次（内容变化不再重发）', () => {
   const root = mkProject()
   writeDistill(root, [`- [反复失败] ${root} · \`lint\` ×3`])
-  ok(JSON.parse(run(root).stdout).hookSpecificOutput.additionalContext.includes('1 条经验'))
+  ok(JSON.parse(run(root).stdout).systemMessage.includes('1 条经验'))
   writeDistill(root, [
     `- [反复失败] ${root} · \`lint\` ×3`,
     `- [固化线索] ${root} · \`git status\` ×6`,

@@ -5,6 +5,11 @@
 # nexusops-observability distill。CLI 缺失 / 任何失败静默 exit 0（失败静默红线）。
 set -uo pipefail
 
+obs_flag="${CLAUDE_PLUGIN_OPTION_AINMM_OBS_ENABLED:-${AINMM_OBS_ENABLED:-}}"
+case "$obs_flag" in
+  false|FALSE|False|0) exit 0 ;;
+esac
+
 obs_dir="${NEXUSOPS_OBSERVABILITY_HOME:-$HOME/.nexusops/observation}"
 obs_state="$obs_dir/.distill-state"
 if [ -n "${HOME:-}" ] && [ -f "$obs_state" ] &&

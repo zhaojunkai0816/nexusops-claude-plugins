@@ -16,8 +16,8 @@
 - 既有布局不是遵循对象：自造目录 / 散落文件列迁移清单（确认后交 `/ainmm:ainmm-update` 的 docs 结构对账归拢）。
 - 外部 wiki / 文档站只留入口指针不复制。
 - 「仓库即知识库」按产物形态例外。
-- 无既有载体 → 初始化只建根：步骤 7 跑 `init` 建 `docs/` + README，不预建子目录。
-- 目录按需创建：有真实知识要落时再 `add <类型>`。本次扫到已有可归位的知识（散落文档、既有 ADR），按归属 `add` 对应目录并迁入，不建空目录。
+- 无既有载体 → 初始化只建根：步骤 7 跑 `nexusops-knowledge docs new readme` 建 `docs/` + README，不预建子目录。
+- 目录按需创建：有真实知识要落时再跑 `nexusops-knowledge docs new <type> --slug <kebab>`。本次扫到已有可归位的知识（散落文档、既有 ADR），按归属新建对应目录并迁入，不建空目录。
 - 需求流目录只在用户确认要跑需求流时建。
   - 信号：已有 `docs/requirements/` 等需求目录。
   - 或用户明说要跑 `/agile-dev:design` / `/agile-dev:director`。
@@ -47,7 +47,7 @@
 
 | 信号 | 推荐 |
 | --- | --- |
-| 信号全绿（`.claude/code-review-graph.yaml` + `.mcp.json` 条目 + `graph.db` >0 字节） | 「已就绪」：只补 AGENTS.md 代码探索段 + 步骤 11 对账 |
+| 信号全绿（`project.yaml` 的 `nexusops.code_review_graph.enabled` + `.mcp.json` 条目 + `graph.db` >0 字节） | 「已就绪」：只补 AGENTS.md 代码探索段 + 步骤 11 对账 |
 | 有源码仓 | 置首推荐「接入」，附一句收益（结构化查调用链 / 影响面，token 中位省 ~65x）→ 步骤 6 写段 + 步骤 11 落地 |
 | 纯文档 / 无源码仓 | 「不接入」，两处都跳过 |
 

@@ -1,6 +1,6 @@
 # ML1-ML5 成熟度等级定义
 
-> ML1 是 ML2 的基础，逐级递进。评的是 AI 参与的深度与工程化程度，不是「是否引入 AI」。各等级阈值见 [level-thresholds.md](level-thresholds.md)，本文件只给等级定义与 SG/SP。
+> ML1 是 ML2 的基础，逐级递进。评的是 AI 参与的深度与工程化程度，不是「是否引入 AI」。各等级阈值见 [scoring-rubric.md](scoring-rubric.md)，本文件只给等级定义与 SG/SP。
 
 ## ML1 已感知级（Aware）
 

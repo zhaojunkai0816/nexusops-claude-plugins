@@ -23,7 +23,10 @@ nexusops-knowledge audit                      # 深度与指标
    - 用 `rg` 搜文件名或 frontmatter `description`，命中即停。
 2. 新建：跑 `docs new`。文件名、文头、必备小节由 CLI 生成，不手写。退出 0 即完成。
 3. 校验：跑 `docs check`。ERROR 清零再交付。
-   - ERROR 分派：结构 / 命名类查 structure.md，内容类查 content.md，深度 / 保鲜类查 audit.md。
+   - ERROR 分派：
+     - 结构 / 命名类查 [structure.md](references/structure.md)。
+     - 内容写法类查 [content.md](references/content.md)。
+     - 深度 / 保鲜类查 [audit.md](references/audit.md)。
 4. 保鲜：按信号选一条，命中项处理完即停。
    - 有 `source_files` / `anchor_commit` → `docs drift`。
    - 无协议文档或 `.claude/memory/` → `freshness`。
@@ -43,6 +46,21 @@ nexusops-knowledge audit                      # 深度与指标
     memory new --slug <kebab> --description <摘要> --type <user|feedback|project|reference>
     ```
   - `memory check` 校验文头与索引一致性。
+
+## 准入与分流速查
+
+写入前过准入三判据（三条全过才写，否则不建文档）：长期有效、代码无法直接表达、唯一真相源。
+
+| 知识形态 | 落点 |
+| --- | --- |
+| 拍板裁定（背景 + 被否备选） | `docs/decisions/`（ADR） |
+| 业务规则 / 领域术语 / 状态机 | `docs/domain/` |
+| 对外契约语义与服务边界 | `docs/services/` |
+| 端到端链路与交互流程 | `docs/flows/` |
+| 运维操作步骤 / 故障排查 | `docs/sop/` 或 `docs/troubleshooting/` |
+| 踩坑模式（反例 → 正例 → 错因） | `.claude/pitfalls/` |
+| 会话级经验与偏好（本地不入库） | `MEMORY.md` + `.claude/memory/` |
+| 过程态 / 待办清单 | 项目工作空间或 `.claude/todo/` |
 
 ## 语义判定
 

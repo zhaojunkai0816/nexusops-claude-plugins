@@ -6,24 +6,25 @@
 
 ### 适用前提
 
-`.claude/code-review-graph.yaml` 存在（已接入）或 `ainmm:ainmm-init` 步骤 11 的 CRG 信号命中（如 `.mcp.json` 有条目）。两者皆无则跳过：未接入项目只在有图谱诉求时提议接入，不主动推销。
+项目 `project.yaml` 的 `nexusops.code_review_graph.enabled` 为 true（已接入）或 `ainmm:ainmm-init` 步骤 11 的 CRG 信号命中（如 `.mcp.json` 有条目）。两者皆无则跳过：未接入项目只在有图谱诉求时提议接入，不主动推销。
 
 ### 五面对账
 
-- yaml ↔ 工作区：`.claude/code-review-graph.yaml` 的 `repos`/`repo_root` ↔ 实际 sibling git 仓清单。
+- 配置 ↔ 工作区：`nexusops.code_review_graph` 的 `repos` ↔ 实际 sibling git 仓清单。
   - 多出新 sibling 仓未入配置 → 提议补（确认）；配置里的仓目录已不存在 → 提议移除（确认）。
-  - 形态对账：单 git 仓（含 monorepo）应 `single`（repo_root=仓根，不按模块拆库）；根非 git 仓 + sibling 独立子仓才 `multi`。配置形态与实际布局不符 → 提议改（确认）。
+  - 形态对账：单 git 仓（含 monorepo）不写 `repos`（仓库根 = `project.yaml` 所在目录）；根非 git 仓 + sibling 独立子仓才写 `repos`。配置形态与实际布局不符 → 提议改（确认）。
 - 图谱已建：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节。缺 → 该仓没 build，`register` 过不等于建过图。
 - hook 已装：每仓 `.git/hooks/post-commit` 存在且可执行。
 - MCP 条目：`.mcp.json` 有 `mcpServers.code-review-graph` 且 command 是 `uvx`（本机绝对路径不提交，`.mcp.json.example` 必须写 `uvx`）；`.gitignore` 排除 `.mcp.json`。
-- AGENTS.md「代码探索」段在位：接入项目应含该段。缺 → 机械补，模板见 `ainmm:ainmm-init` 的 references/templates/AGENTS.md.tmpl「代码探索」段；yaml 的 `repo_root`/`repos` 与实际仓清单一致，新仓入配置后 yaml 补行，仓外参考仓路径在 `project.local.yaml` 的 KEY。
+- AGENTS.md「代码探索」段在位：接入项目应含该段。缺 → 机械补，模板见 `ainmm:ainmm-init` 的 references/templates/AGENTS.md.tmpl「代码探索」段；`repos` 与实际仓清单一致，新仓入配置后补行，仓外参考仓路径在 `project.local.yaml` 的 KEY。
 
 ### 修正动作
 
 - 注册/建图/hook 类漂移 → 按 `code-review-graph:code-review-graph` skill「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（已就绪仓会全量重 build）。
-- yaml / `.mcp.json` / example / AGENTS.md 段的补改 → 用户确认后落盘（沿 rules 确认红线）。
-- AGENTS.md 代码探索段与 yaml 速查机械同步可自动修。
-- 存量 `.claude/rules/code-exploration.md`（旧版产物）→ 提议迁移：repo_root 速查并进 yaml、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），确认后执行。
+- project.yaml / `.mcp.json` / example / AGENTS.md 段的补改 → 用户确认后落盘（沿 rules 确认红线）。
+- AGENTS.md 代码探索段与 `nexusops.code_review_graph` 速查机械同步可自动修。
+- 旧载体 `.claude/code-review-graph.yaml` → 内容并进 `project.yaml` 的 `nexusops.code_review_graph`（删 `mode`，`repos` 非空即多仓；绝对路径移 `project.local.yaml`），删旧文件并清 `.gitignore` 行，确认后执行。
+- 存量 `.claude/rules/code-exploration.md`（旧版产物）→ 提议迁移：repo_root 速查并进 `nexusops.code_review_graph`、原则并进 AGENTS.md 段后删除文件（`.gitignore` 对应行一并清），确认后执行。
 
 ## observation 观测台账
 

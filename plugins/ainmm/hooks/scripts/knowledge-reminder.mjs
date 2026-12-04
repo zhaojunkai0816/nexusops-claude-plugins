@@ -58,6 +58,7 @@ function projectRoot(dir) {
 
 function main() {
   const payload = readPayload()
+  if (payload.stop_hook_active) return
   const cwd = projectRoot(normPath(payload.cwd) || normPath(process.cwd()))
   const obsDir = process.env.NEXUSOPS_OBSERVABILITY_HOME
     ? normPath(process.env.NEXUSOPS_OBSERVABILITY_HOME)
@@ -86,14 +87,9 @@ function main() {
   }
   const textOut =
     `今天有 ${count} 条经验值得记下来。` + `运行 /ainmm:ainmm-self-improving 查看并确认是否入册。`
-  process.stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: payload.hook_event_name || 'Stop',
-        additionalContext: textOut,
-      },
-    }),
-  )
+  // Stop 侧被动提醒用 systemMessage（仅向用户展示，不触发对话续跑）；
+  // hookSpecificOutput.additionalContext 在 Stop 会强制唤醒 Claude 再跑一轮。
+  process.stdout.write(`${JSON.stringify({ systemMessage: textOut })}\n`)
 }
 
 try {

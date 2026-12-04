@@ -1,7 +1,8 @@
 ---
 name: ainmm-self-improving
-description: "任务收尾沉淀经验与踩坑（用户纠正、被驳回路径、反直觉结论）、把重复操作升级为 skill/hook、回写经验效果时使用。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/任务收尾做回写/问某次试错值不值得记」时使用。"
-user-invocable: false
+description: "任务收尾沉淀经验与踩坑（用户纠正、被驳回路径、反直觉结论）、把重复操作升级为 skill/hook 并回写经验效果。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/任务收尾做回写/问某次试错值不值得记」时使用。"
+user-invocable: true
+argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 ---
 
 # ainmm-self-improving
@@ -132,7 +133,7 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 | SKILL.md 正文 | D2 + D3 + D5 |
 | references | D2 + D3 |
 | memory | D5 + 有来源（个人工作记忆，允许项目局部） |
-| docs / ADR | D1 + D2 + D5（ADR 细则另见 `decision-hygiene`） |
+| docs / ADR | D1 + D2 + D5（细则见 `decision-hygiene`） |
 | todo / outcome | 不设门，执行状态不是知识 |
 
 - D2 不过 → 落项目 rules 或 memory，不提议进 `nexusops-plugins`。
@@ -190,14 +191,14 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 ## 高风险评审门
 
-高风险载体（新增或修改常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或 description 触发边界、插件库 pitfalls 底稿）落盘前，必须过一个独立评审子代理：写的人不评自己的人。
+高风险载体（新增或修改常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或 description 触发边界、插件库 pitfalls 底稿）落盘前，必须派发独立盲审子代理 `ainmm:gate-reviewer`（`omitClaudeMd: true` 且只读）：写的人不评自己的人。
 
-- 评审只给：草稿正文、目标载体、D 门矩阵。不给写作者的推理与结论。
-- 评审只回：通过 / 不通过 + 一句话理由。不通过就改稿或留 todo，不自我盖章。
+- 委派输入只给：草稿正文、目标载体类型、目标载体路径。不给写作者的推理与结论。
+- 评审返回 `PASS` 才落盘。
+- 评审返回 `FAIL` 或 `BLOCKED` 就改稿或留 todo，不自我盖章。
 - 低风险载体（memory / todo / outcome / 一次性报告）不设门。
 - 子代理不可用（工具缺失 / 环境不允许）→ 如实说明并留 todo，不跳过门直接落盘。
-- 改稿后再评仍是独立上下文，不复用写作者会话。
-- 评审提示词骨架：你是独立评审者。只按 D1-D5 审这份草稿，目标载体是 <载体>。输出通过 / 不通过 + 一句话理由，不改稿。
+- 改稿后再评重新派发 `ainmm:gate-reviewer`，不复用写作者会话。
 
 ## 两型升维
 

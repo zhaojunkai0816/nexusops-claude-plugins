@@ -1,6 +1,6 @@
 # AGENTS.md / docs/ / MEMORY.md 上下文模板
 
-> initialize skill 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
+> `ainmm:ainmm-init` 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
 > 载体分层：AGENTS.md 只写地图与「AI 不知道就会写错」的事实。机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，why 与长尾在 `docs/`，同一事实只留一处，其他载体写指针、不复述值。完整判据见 `ainmm:ainmm-norms` 的 `references/context-layering.md`。
 
 ## AGENTS.md 骨架（~100-200 行，地图而非手册）

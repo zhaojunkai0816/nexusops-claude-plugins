@@ -3,7 +3,7 @@
 ## 安装
 
 ```bash
-/plugin install ainmm --marketplace zhaojunkai/nexusops-plugins
+/plugin install ainmm@nexusops-plugins
 ```
 
 > **借鉴 AINMM 框架，来源：https://mp.weixin.qq.com/s/VBbr0jqHSQQn1W-iwRuG8g**
@@ -40,6 +40,8 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | skill | `ainmm:ainmm-self-improving` | Self-Improving 学习闭环：五类学习事件提取、落既有载体、稳定模式两型升维与效果回写。 |
 | skill | `ainmm:ainmm-observation` | 自进化观测：对观测台账出维护视角报告（消费总览/死 skill/漏触发/过度触发/纠正密度），驱动 description 调优与插件改进候选。 |
 | skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计三份，按任务读）：结构与落点、内容写法、保鲜审计、todo / memory 载体。 |
+| agent | `ainmm:knowledge-author` | 知识文档只读作者：由 `/ainmm:knowledge-organize` 阶段 5 并行派发，工具层禁写、预加载 `ainmm:ainmm-knowledge`，按深度契约产出草稿或 diff，交主会话统一落盘。 |
+| agent | `ainmm:gate-reviewer` | 高风险知识载体独立盲审员：由 `ainmm:ainmm-self-improving` 派发，`omitClaudeMd: true` 且只读，按 D1-D5 晋升门核查仓库证据并给出通过/不通过裁决。 |
 | hook | 观测采集·快照层 | 经 `nexusops-observability capture` 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写全局台账。 |
 | hook | 全记录明细库 | 全局台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
 | hook | 模式提炼器 | Stop 时经 `nexusops-observability distill` 统计失败/重复操作/工具异常候选，只产候选不改规则。 |
@@ -113,8 +115,7 @@ nexusops-observability report                  # 读全局台账；只看某项�
 详细定义见 [skills/ainmm-guide/references/](skills/ainmm-guide/references/)（评估 + 提升）：
 - [process-areas.md](skills/ainmm-guide/references/process-areas.md) —— PA1-PA5 五大过程域
 - [ml-definitions.md](skills/ainmm-guide/references/ml-definitions.md) —— ML1-ML5 等级定义
-- [scoring-rubric.md](skills/ainmm-guide/references/scoring-rubric.md) —— D1-D5 五维度评分细则
-- [level-thresholds.md](skills/ainmm-guide/references/level-thresholds.md) —— 等级↔雷达图阈值映射
+- [scoring-rubric.md](skills/ainmm-guide/references/scoring-rubric.md) —— D1-D5 五维度评分细则与等级↔雷达图阈值映射
 - [paths.md](skills/ainmm-guide/references/paths.md) —— ML1→ML5 逐级提升路径
 
 协作规范全文见 [skills/ainmm-norms/references/](skills/ainmm-norms/references/)（`ainmm:ainmm-norms` skill，全员，Claude 相关时自动加载）：

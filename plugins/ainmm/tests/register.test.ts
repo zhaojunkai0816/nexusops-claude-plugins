@@ -1,4 +1,11 @@
-import type { On } from 'claude-code'
+import type {
+  AgentOfferInput,
+  AgentSpawnInput,
+  On,
+  ProcessRunResult,
+  TurnCompleteInput,
+  TurnStepResult,
+} from 'claude-code'
 import { describe, expect, test, tier } from 'claude-code/testing'
 
 import {
@@ -21,9 +28,20 @@ import {
 tier('user')
 
 /** 冲刷 fire-and-forget 记账的微任务链（mod 侧 void 异步，不占事件链延迟） */
+const schedule = (globalThis as unknown as { setTimeout: (cb: () => void, ms: number) => void })
+  .setTimeout
 const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise<void>(resolve => setTimeout(resolve, 0))
+  for (let i = 0; i < 5; i++) await new Promise<void>((resolve) => schedule(resolve, 0))
 }
+
+const proc = (exitCode: number): ProcessRunResult =>
+  ({
+    exitCode,
+    stdout: '',
+    stderr: '',
+    timedOut: false,
+    killed: false,
+  }) as unknown as ProcessRunResult
 
 /**
  * 接一个模拟会话：session.id/cwd、process.run 打桩 + 四类事件底层自答（须在首调 $ 前注册）。
@@ -36,8 +54,8 @@ type DenySwitch = { deny?: boolean; isError?: boolean }
 
 /** 权限拒绝的真实形状（spike 实测；spawn 侧未实测，测试按同款构造） */
 const PERMISSION_DENIED = {
-  ref: {},
-  isError: true,
+  ref: 1,
+  isError: true as const,
   result: 'Error: needs approval',
   text: 'Error: needs approval',
 }
@@ -54,7 +72,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
   on('session.start', () => ({ cwd: '/work/app' })) // 测试环境无引擎实现，底层自答
   on('command.register', (_$, e) => {
     commands.push(e.name)
-    return { value: undefined }
+    return { value: { command: e.name } }
   })
   on('command.run', () => ({ text: '' }))
   on('ui.open', (_$, e) => {
@@ -66,19 +84,21 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
     const [program, script, flag, ...rest] = e.argv
     if (String(script) === '--version') {
       // 解释器探测桩:仅 node 应答可用 → resolveNode 跨平台稳定解析出 node(探测不记入 runs)
-      return { value: { exitCode: program === 'node' ? 0 : 1, stdout: '', stderr: '' } }
+      return { value: proc(program === 'node' ? 0 : 1) }
     }
-    runs.push(e.argv)
+    runs.push([...e.argv])
     if (program === 'node' && String(script).endsWith('obs-bridge.mjs') && flag === '--append') {
       expect(e.init?.timeoutMs, 'append 带超时兜底').toBe(APPEND_TIMEOUT_MS)
       appends.push(rest)
-      return { value: { exitCode: 0, stdout: '', stderr: '' } }
+      return { value: proc(0) }
     }
-    return { value: { exitCode: 1, stdout: '', stderr: '' } }
+    return { value: proc(1) }
   })
   on('skill.prompt', (_$, e) => ({ text: e.text }))
   on('agent.offer', () => ({ isOffered: true }))
-  on('agent.spawn', () => (spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' })) // spawn 桩引擎只认 { model } / { deny }（isError 形状不可表达，见台账 describe 尾注）
+  on('agent.spawn', () =>
+    spawnDeny.deny ? { deny: 'refused' } : { model: 'claude-opus-5', agentId: 'agent-1' },
+  ) // spawn 桩引擎只认 { model } / { deny }（isError 形状不可表达，见台账 describe 尾注）
   on('turn.complete', () => ({ text: '' }))
   // turn.step 是流式事件，stub 须为异步生成器（test.md：yield 流片段，return 整请求结果）
   on('turn.step', async function* (_$, e) {
@@ -91,7 +111,7 @@ function wire(on: On, sid = 'sess-0001', spawnDeny: DenySwitch = {}, toolDeny: D
       toolUses: [],
       stopReason: 'end_turn',
       usage: stepUsage.value,
-    }
+    } as unknown as TurnStepResult
   })
   on('tool.call', () =>
     toolDeny.deny ? { deny: 'refused' } : toolDeny.isError ? PERMISSION_DENIED : { result: 'ran' },
@@ -111,26 +131,28 @@ const USAGE: TurnUsageLike = {
   model: 'claude-opus-5',
 }
 
-const TURN = (over: Record<string, unknown> = {}) => ({
-  answer: 'done',
-  durationMs: 5300,
-  isAborted: false,
-  turnId: 'turn-1',
-  reason: 'answer',
-  ...over,
-})
+const TURN = (over: Record<string, unknown> = {}): TurnCompleteInput =>
+  ({
+    answer: 'done',
+    durationMs: 5300,
+    isAborted: false,
+    turnId: 'turn-1',
+    reason: 'answer',
+    ...over,
+  }) as TurnCompleteInput
 
-const SPAWN = (over: Record<string, unknown> = {}) => ({
-  tool_use_id: 'tu-1',
-  prompt: '审查这段代码',
-  description: '代码审查',
-  subagentType: 'agile-dev:code-reviewer',
-  provider: { plugin: 'engine', tier: 'core' },
-  parentModel: 'claude-opus-5',
-  background: false,
-  fork: false,
-  ...over,
-})
+const SPAWN = (over: Record<string, unknown> = {}): AgentSpawnInput =>
+  ({
+    tool_use_id: 'tu-1',
+    prompt: '审查这段代码',
+    description: '代码审查',
+    subagentType: 'agile-dev:code-reviewer',
+    provider: { plugin: 'engine', tier: 'core' as const },
+    parentModel: 'claude-opus-5',
+    background: false,
+    fork: false,
+    ...over,
+  }) as AgentSpawnInput
 
 /** 会话起跑事件（session.start 驱动——顺带复位任务台账活跃状态，模块级状态跨测试不复位） */
 const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
@@ -334,20 +356,24 @@ describe('register 事件流', () => {
     await readAll(driveStep())
     await $.turn.complete(TURN({ usage: USAGE }))
     await flush()
-    const turns = appends.filter(a => a[0] === 'turn')
+    const turns = appends.filter((a) => a[0] === 'turn')
     expect(turns).toHaveLength(4)
     expect(turns[0]).toContain('ctx=47000') // 1200 + 45000 + 800
     expect(turns[1]).toContain('ctx=47000')
-    expect(turns[2]?.some(p => p.startsWith('ctx='))).toBe(false)
-    expect(turns[3]?.some(p => p.startsWith('ctx='))).toBe(false)
+    expect(turns[2]?.some((p) => p.startsWith('ctx='))).toBe(false)
+    expect(turns[3]?.some((p) => p.startsWith('ctx='))).toBe(false)
   })
 
   test('agent.offer：同会话同类型去重，跨类型各记一次', async ($, on) => {
     const { appends } = wire(on, 'sess-offer')
-    const OFFER = { description: '', source: 'plugin', provider: { plugin: 'engine', tier: 'core' } }
-    await $.agent.offer({ agent: 'Explore', ...OFFER })
-    await $.agent.offer({ agent: 'Explore', ...OFFER })
-    await $.agent.offer({ agent: 'Plan', ...OFFER })
+    const OFFER = {
+      description: '',
+      source: 'plugin',
+      provider: { plugin: 'engine', tier: 'core' as const },
+    }
+    await $.agent.offer({ agent: 'Explore', ...OFFER } as AgentOfferInput)
+    await $.agent.offer({ agent: 'Explore', ...OFFER } as AgentOfferInput)
+    await $.agent.offer({ agent: 'Plan', ...OFFER } as AgentOfferInput)
     await flush()
     expect(appends).toEqual([
       ['agent-offer', 'sess-offer', '/work/app', 'Explore', 'src=plugin'],
@@ -412,7 +438,10 @@ describe('项目任务台账（1.11.0）', () => {
   test('marker start：落 task-start（含 sid_full 回查线索）并置活跃，后续 turn 行带 task=', async ($, on) => {
     const { appends } = wire(on, 'sessmk01')
     await $.session.start(START)
-    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register start epic-x/s1 实现登录"' })
+    await $.tool.call({
+      tool: 'Bash',
+      command: 'echo "ainmm-task-register start epic-x/s1 实现登录"',
+    })
     await $.turn.complete(TURN({ usage: USAGE }))
     await flush()
     expect(appends).toEqual([
@@ -450,10 +479,10 @@ describe('项目任务台账（1.11.0）', () => {
     await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register end t-a"' })
     await $.turn.complete(TURN({ usage: USAGE }))
     await flush()
-    const turns = appends.filter(a => a[0] === 'turn')
+    const turns = appends.filter((a) => a[0] === 'turn')
     expect(turns[0]?.at(-1)).toBe('task=t-a') // end 的是别的 id：活跃仍在
-    expect(turns[1]?.some(p => p.startsWith('task='))).toBe(false) // end 活跃 id：清空，turn 无归账键
-    expect(appends.filter(a => a[0] === 'task-end')).toEqual([
+    expect(turns[1]?.some((p) => p.startsWith('task='))).toBe(false) // end 活跃 id：清空，turn 无归账键
+    expect(appends.filter((a) => a[0] === 'task-end')).toEqual([
       ['task-end', 'sessmk02', '/work/app', 'task=t-other', 'src=delivery'],
       ['task-end', 'sessmk02', '/work/app', 'task=t-a', 'src=delivery'],
     ])
@@ -466,8 +495,8 @@ describe('项目任务台账（1.11.0）', () => {
     await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start t-new 新任务' })
     await $.turn.complete(TURN({ usage: USAGE }))
     await flush()
-    expect(appends.filter(a => a[0] === 'task-start')).toHaveLength(2)
-    const turn = appends.find(a => a[0] === 'turn')
+    expect(appends.filter((a) => a[0] === 'task-start')).toHaveLength(2)
+    const turn = appends.find((a) => a[0] === 'turn')
     expect(turn?.at(-1)).toBe('task=t-new')
   })
 
@@ -505,7 +534,7 @@ describe('项目任务台账（1.11.0）', () => {
     await $.tool.call({ tool: 'Bash', command: 'ainmm-task-register start spec-1 交付任务' }) // 显式接管
     await $.turn.complete(TURN({ usage: USAGE })) // 改归显式
     await flush()
-    const starts = appends.filter(a => a[0] === 'task-start')
+    const starts = appends.filter((a) => a[0] === 'task-start')
     expect(starts).toEqual([
       [
         'task-start',
@@ -526,7 +555,7 @@ describe('项目任务台账（1.11.0）', () => {
         'sid_full=sessfb01',
       ],
     ])
-    const turns = appends.filter(a => a[0] === 'turn')
+    const turns = appends.filter((a) => a[0] === 'turn')
     expect(turns[0]?.at(-1)).toBe('task=auto-sessfb01')
     expect(turns[1]?.at(-1)).toBe('task=spec-1')
   })
@@ -540,8 +569,8 @@ describe('项目任务台账（1.11.0）', () => {
     toolDeny.deny = false
     await $.turn.complete(TURN({ usage: USAGE })) // 活跃任务未被置位：turn 无归账键
     await flush()
-    expect(appends.filter(a => a[0] === 'task-start')).toEqual([])
-    expect(appends.filter(a => a[0] === 'turn')).toEqual([
+    expect(appends.filter((a) => a[0] === 'task-start')).toEqual([])
+    expect(appends.filter((a) => a[0] === 'turn')).toEqual([
       [
         'turn',
         'sessmk05',
@@ -571,11 +600,14 @@ describe('项目任务台账（1.11.0）', () => {
     const toolDeny: DenySwitch = { isError: true }
     const { appends } = wire(on, 'sessmk06', {}, toolDeny)
     await $.session.start(START)
-    await $.tool.call({ tool: 'Bash', command: 'echo "ainmm-task-register start t-iserr 被拒任务"' })
+    await $.tool.call({
+      tool: 'Bash',
+      command: 'echo "ainmm-task-register start t-iserr 被拒任务"',
+    })
     await $.turn.complete(TURN({ usage: USAGE })) // 活跃任务未被置位：turn 无归账键
     await flush()
-    expect(appends.filter(a => a[0] === 'task-start')).toEqual([])
-    expect(appends.filter(a => a[0] === 'turn')).toEqual([
+    expect(appends.filter((a) => a[0] === 'task-start')).toEqual([])
+    expect(appends.filter((a) => a[0] === 'turn')).toEqual([
       [
         'turn',
         'sessmk06',
@@ -605,7 +637,7 @@ describe('项目任务台账（1.11.0）', () => {
     spawnDeny.deny = true
     await $.agent.spawn(SPAWN({})) // deny → 不兜底
     await flush()
-    expect(appends.filter(a => a[0] === 'task-start')).toEqual([
+    expect(appends.filter((a) => a[0] === 'task-start')).toEqual([
       [
         'task-start',
         'sessfb02',
@@ -616,6 +648,36 @@ describe('项目任务台账（1.11.0）', () => {
         'sid_full=sessfb02',
       ],
     ])
-    expect(appends.filter(a => a[0] === 'agent-spawn')).toHaveLength(1) // 仅首个成功 spawn 记启动
+    expect(appends.filter((a) => a[0] === 'agent-spawn')).toHaveLength(1) // 仅首个成功 spawn 记启动
+  })
+
+  test('PowerShell marker start/end 与 Bash 同口径归账（Windows 兼容）', async ($, on) => {
+    const { appends } = wire(on, 'sessps01')
+    await $.session.start(START)
+    await $.tool.call({
+      tool: 'PowerShell',
+      command: 'Write-Output "ainmm-task-register start spec-ps Windows任务"',
+    })
+    await $.turn.complete(TURN({ usage: USAGE }))
+    await $.tool.call({
+      tool: 'PowerShell',
+      command: 'Write-Output "ainmm-task-register end spec-ps"',
+    })
+    await flush()
+    expect(appends.filter((a) => a[0] === 'task-start')).toEqual([
+      [
+        'task-start',
+        'sessps01',
+        '/work/app',
+        'task=spec-ps',
+        'desc=Windows任务',
+        'src=delivery',
+        'sid_full=sessps01',
+      ],
+    ])
+    expect(appends.find((a) => a[0] === 'turn')).toContain('task=spec-ps')
+    expect(appends.filter((a) => a[0] === 'task-end')).toEqual([
+      ['task-end', 'sessps01', '/work/app', 'task=spec-ps', 'src=delivery'],
+    ])
   })
 })

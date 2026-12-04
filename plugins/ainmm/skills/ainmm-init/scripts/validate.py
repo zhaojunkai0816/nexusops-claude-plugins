@@ -15,7 +15,10 @@ import re
 import sys
 
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
+_FENCED = re.compile(r"```.*?```|~~~.*?~~~", re.S)
+_INLINE_CODE = re.compile(r"`[^`\n]+`")
 _PLACEHOLDER = re.compile(r"<[^<>\n]{1,60}>")
+_ALLOWED_MANUAL = {"<按项目实际填>"}
 
 # AGENTS.md 必填节；条件段（代码探索 / 工作树隔离）允许删除，不列入必填。
 AGENTS_SECTIONS = (
@@ -46,9 +49,18 @@ def _read(path):
         return f.read()
 
 
+def _scan_placeholders(body):
+    """返回 (未填占位符列表, 合法待补齐终态计数)；已剥 HTML 注释与代码段。"""
+    cleaned = _INLINE_CODE.sub("", _FENCED.sub("", _COMMENT.sub("", body)))
+    hits = _PLACEHOLDER.findall(cleaned)
+    unresolved = [h for h in hits if h not in _ALLOWED_MANUAL]
+    return unresolved, len(hits) - len(unresolved)
+
+
 def _placeholders(body):
-    """返回正文里未填的占位符列表（已剥 HTML 注释）。"""
-    return _PLACEHOLDER.findall(_COMMENT.sub("", body))
+    """返回正文里未填的占位符列表（已剥 HTML 注释与代码段，排除合法待补齐终态）。"""
+    unresolved, _ = _scan_placeholders(body)
+    return unresolved
 
 
 def _line_count(body):

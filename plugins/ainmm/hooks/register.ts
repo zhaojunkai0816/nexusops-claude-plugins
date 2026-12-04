@@ -1,4 +1,4 @@
-import type { Engine, On, PluginOptions } from 'claude-code'
+import type { EngineInterface, On, PluginOptions } from 'claude-code'
 
 // —— 观测采集升级（ainmm 的 mod 组件，与 settings hook 快照并存）——
 //
@@ -45,12 +45,12 @@ let nodeProbe: Promise<string | null> | undefined
 
 /** 探测 PATH 上可用的 Node（进程级缓存含 in-flight；全缺返回 null，调用方静默跳过——失败静默红线）。
  *  settings hook 侧的 obs-hook.sh 直接 exec CLI，两处写入口语义一致。 */
-export function resolveNode($: Engine): Promise<string | null> {
+export function resolveNode($: EngineInterface): Promise<string | null> {
   nodeProbe ??= (async () => {
     for (const cand of NODE_CANDIDATES) {
       const ok = await $.process
         .run([cand, '--version'], { timeoutMs: 3_000 })
-        .then(r => r.exitCode === 0)
+        .then((r: { exitCode: number }) => r.exitCode === 0)
         .catch(() => false)
       if (ok) return cand
     }
@@ -151,7 +151,10 @@ export function rememberCtx(
 }
 
 /** 取走某 agent 的末次响应 ctx（turn.complete 消费即清；无记录返回 undefined，如实缺） */
-export function consumeCtx(ctxs: Map<string, number>, agentId: string | undefined): number | undefined {
+export function consumeCtx(
+  ctxs: Map<string, number>,
+  agentId: string | undefined,
+): number | undefined {
   const key = agentId ?? '-'
   const v = ctxs.get(key)
   ctxs.delete(key)
@@ -201,9 +204,13 @@ export type TaskMarker = { action: 'start' | 'end'; taskId: string; desc: string
  * start 须有 taskId + 非空描述；end 须恰好一个 taskId；未知动作/缺参/多参一律拒。
  */
 export function parseTaskMarker(command: string): TaskMarker | null {
-  const line = command.split('\n').find(l => l.includes(TASK_MARKER))
+  const line = command.split('\n').find((l) => l.includes(TASK_MARKER))
   if (line === undefined) return null
-  const tokens = line.slice(line.indexOf(TASK_MARKER) + TASK_MARKER.length).trim().split(/\s+/).filter(t => t !== '')
+  const tokens = line
+    .slice(line.indexOf(TASK_MARKER) + TASK_MARKER.length)
+    .trim()
+    .split(/\s+/)
+    .filter((t) => t !== '')
   /** 剥首尾包裹引号（echo "..." / echo '...' 的壳落在 token 首尾；taskId 等取值不含引号） */
   const unq = (t: string): string => t.replace(/^["']+/, '').replace(/["']+$/, '')
   const action = unq(tokens[0] ?? '')
@@ -265,7 +272,11 @@ const offered = new Map<string, Set<string>>()
 let activeTask: { taskId: string; desc: string; src: string } | null = null
 
 /** 登记 agentId→类型映射（容量超限丢最旧） */
-function rememberAgent(types: Map<string, string>, agentId: string | undefined, type: string): void {
+function rememberAgent(
+  types: Map<string, string>,
+  agentId: string | undefined,
+  type: string,
+): void {
   if (agentId === undefined || agentId === '') return
   if (types.size >= AGENT_MAP_CAP && !types.has(agentId)) {
     const oldest = types.keys().next().value
@@ -303,7 +314,7 @@ export function register(on: On, options: PluginOptions | undefined) {
     const result = await next(e)
     if (enabled && !resultNotRun(result)) {
       rememberAgent(agentTypes, result.agentId, e.subagentType)
-      void recordSpawn($, e.subagentType, result.model)
+      void recordSpawn($, e.subagentType, result.model ?? '-')
       if (activeTask === null) {
         try {
           const sid = await $.session.id().catch(() => '')
@@ -347,32 +358,19 @@ export function register(on: On, options: PluginOptions | undefined) {
     return yield* next(_e)
   })
 
-  // 项目任务显式注册（1.11.0）：交付链命令 echo 的 marker 经 Bash 到达，解析后代发
-  // task-start/task-end（mod 持有真实 sid/cwd/sid_full，命令本身零副作用、转录可审计）。
-  // observe：next 直通在后；未执行判定（deny/权限拒绝 isError，形状见 resultNotRun doc 与
-  // spike 证据）——被拒的命令没执行，marker 不产生任何副作用；解析失败静默忽略（脏 marker
-  // 不产生脏账）；整体 try/catch fail-open。
+  // 项目任务显式注册（1.11.0）：交付链命令 echo 的 marker 经 Bash 或 PowerShell 到达，
+  // 解析后代发 task-start/task-end（mod 持有真实 sid/cwd/sid_full，命令本身零副作用、
+  // 转录可审计）。observe：next 直通在后；未执行判定（deny/权限拒绝 isError）——被拒的命令
+  // 没执行，marker 不产生任何副作用；解析失败静默忽略；整体 try/catch fail-open。
   on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
     const result = await next(e)
-    try {
-      if (enabled && !resultNotRun(result)) {
-        const cmd = commandOf(e)
-        if (cmd !== undefined && cmd.includes(TASK_MARKER)) {
-          const m = parseTaskMarker(cmd)
-          if (m?.action === 'start') {
-            // 新 start 覆盖旧活跃 = 旧任务隐式被取代（报告侧按同 sid 后续 start 推导 superseded）
-            activeTask = { taskId: m.taskId, desc: m.desc, src: 'delivery' }
-            void recordTaskStart($, m.taskId, m.desc, 'delivery')
-          } else if (m?.action === 'end') {
-            if (activeTask !== null && activeTask.taskId === m.taskId) activeTask = null
-            void recordTaskEnd($, m.taskId)
-          }
-          // m === null（格式不对）：静默忽略，零 emit 零副作用
-        }
-      }
-    } catch {
-      // 静默红线：marker 处理失败不影响 Bash 执行
-    }
+    handleTaskMarker($, enabled, e, result)
+    return result
+  }).catch(async (_$, _e, next) => next(_e))
+
+  on('tool.call', { tool: 'PowerShell' }, async ($, e, next) => {
+    const result = await next(e)
+    handleTaskMarker($, enabled, e, result)
     return result
   }).catch(async (_$, _e, next) => next(_e))
 
@@ -390,12 +388,26 @@ export function register(on: On, options: PluginOptions | undefined) {
 // —— 台账写入（$ 只出现在模块顶层函数里——validate 硬约束）——
 
 /** 追加一行台账（fire-and-forget；Node 经 resolveNode 解析链定位，探测失败/全缺静默跳过，绝不阻塞事件链） */
-function append($: Engine, etype: string, sid: string, cwd: string, parts: readonly string[]): void {
+function append(
+  $: EngineInterface,
+  etype: string,
+  sid: string,
+  cwd: string,
+  parts: readonly string[],
+): void {
   void resolveNode($)
-    .then(node => {
+    .then((node) => {
       if (node === null) return undefined
       return $.process.run(
-        [node, `${$.plugin.root}/hooks/scripts/obs-bridge.mjs`, '--append', etype, sid, cwd, ...parts],
+        [
+          node,
+          `${$.plugin.root}/hooks/scripts/obs-bridge.mjs`,
+          '--append',
+          etype,
+          sid,
+          cwd,
+          ...parts,
+        ],
         { timeoutMs: APPEND_TIMEOUT_MS },
       )
     })
@@ -403,7 +415,7 @@ function append($: Engine, etype: string, sid: string, cwd: string, parts: reado
 }
 
 /** 取会话标识 [sid, cwd]；失败按空串记（CLI 侧照样成行） */
-async function contextOf($: Engine): Promise<[string, string]> {
+async function contextOf($: EngineInterface): Promise<[string, string]> {
   const sid = await $.session.id().catch(() => '')
   const cwd = await $.session.cwd().catch(() => '')
   return [sid, cwd]
@@ -411,7 +423,7 @@ async function contextOf($: Engine): Promise<[string, string]> {
 
 /** skill.prompt 记账 */
 async function recordSkill(
-  $: Engine,
+  $: EngineInterface,
   skill: string,
   source: string | undefined,
   pluginName: string | undefined,
@@ -429,7 +441,7 @@ async function recordSkill(
 }
 
 /** agent.spawn 记账 */
-async function recordSpawn($: Engine, subagentType: string, model: string): Promise<void> {
+async function recordSpawn($: EngineInterface, subagentType: string, model: string): Promise<void> {
   try {
     const [sid, cwd] = await contextOf($)
     append($, 'agent-spawn', sid, cwd, [subagentType, `model=${model}`])
@@ -439,7 +451,11 @@ async function recordSpawn($: Engine, subagentType: string, model: string): Prom
 }
 
 /** agent.offer 记账（会话内同类型只记一次） */
-async function recordOffer($: Engine, type: string, source: string | undefined): Promise<void> {
+async function recordOffer(
+  $: EngineInterface,
+  type: string,
+  source: string | undefined,
+): Promise<void> {
   try {
     const [sid, cwd] = await contextOf($)
     if (sid !== '' && !offerFirstTime(offered, sid, type)) return
@@ -451,7 +467,7 @@ async function recordOffer($: Engine, type: string, source: string | undefined):
 
 /** turn.complete 记账；归账键与水位 ctx 都在 await 前先读（防后续事件改写状态），无则不加 */
 async function recordTurn(
-  $: Engine,
+  $: EngineInterface,
   durationMs: number,
   usage: TurnUsageLike,
   agentId: string | undefined,
@@ -468,9 +484,28 @@ async function recordTurn(
   }
 }
 
+/** 解析 Bash / PowerShell 命令里的任务 marker 并更新活跃任务（静默 fail-open）。 */
+function handleTaskMarker($: EngineInterface, enabled: boolean, e: unknown, result: unknown): void {
+  try {
+    if (!enabled || resultNotRun(result)) return
+    const cmd = commandOf(e)
+    if (cmd === undefined || !cmd.includes(TASK_MARKER)) return
+    const m = parseTaskMarker(cmd)
+    if (m?.action === 'start') {
+      activeTask = { taskId: m.taskId, desc: m.desc, src: 'delivery' }
+      void recordTaskStart($, m.taskId, m.desc, 'delivery')
+    } else if (m?.action === 'end') {
+      if (activeTask !== null && activeTask.taskId === m.taskId) activeTask = null
+      void recordTaskEnd($, m.taskId)
+    }
+  } catch {
+    // 静默红线：marker 处理失败不影响命令执行
+  }
+}
+
 /** 任务开始记账（显式 marker 或兜底；sid_full 用完整会话 id，报告侧精确回查、8 位兜底前缀） */
 async function recordTaskStart(
-  $: Engine,
+  $: EngineInterface,
   task: string,
   desc: string,
   src: string,
@@ -489,7 +524,7 @@ async function recordTaskStart(
 }
 
 /** 任务结项记账（显式 marker） */
-async function recordTaskEnd($: Engine, task: string): Promise<void> {
+async function recordTaskEnd($: EngineInterface, task: string): Promise<void> {
   try {
     const [sid, cwd] = await contextOf($)
     append($, 'task-end', sid, cwd, [`task=${task}`, 'src=delivery'])

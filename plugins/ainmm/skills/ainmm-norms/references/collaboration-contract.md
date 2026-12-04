@@ -28,13 +28,13 @@ AI 对每个任务 / 子步骤自评置信度，按下表分流（阈值可随�
 | 阶段 | 做什么 | 完成判据 |
 | --- | --- | --- |
 | ① 目标收敛 | 复述需求 → 成功标准 → 约束 | 前置断言写清（用户确认或 AI 复述） |
-| ② 状态恢复 | 加载项目上下文与 rules（本地记忆 + 项目特化；缺项如实说明不凭记忆）+ `git log` 核现状+ 按任务关键词查已有学习沉淀（含已排除路径/用户纠正，Self-Improving 注入，见 `ainmm:ainmm-self-improving` skill §6）+ 项目 `.claude/skills/` 既有固化能力（存在则优先复用，不重写已固化流程） | 知道当前分支、已改了什么、相关约束、项目真实 Gate 命令、同类问题的已排除路径与已固化流程 |
+| ② 状态恢复 | 加载项目上下文与 rules（本地记忆 + 项目特化；缺项如实说明不凭记忆）+ `git log` 核现状+ 按任务关键词查已有学习沉淀（含已排除路径/用户纠正，Self-Improving 注入，见 `ainmm:ainmm-self-improving` skill「注入」节）+ 项目 `.claude/skills/` 既有固化能力（存在则优先复用，不重写已固化流程） | 知道当前分支、已改了什么、相关约束、项目真实 Gate 命令、同类问题的已排除路径与已固化流程 |
 | ③ 上下文装配 | code-review-graph 探影响面（先于 Grep/Read） | 知道改动爆炸半径、相关调用链 |
 | ④ 任务分块 | 拆成可独立验证的单元 | 每块有独立成功标准 |
 | ⑤ 链路设计 | 定改动文件 + 验证方式（跑哪个 Gate） | 改动清单 + 验证清单 |
 | ⑥ 执行前校准 | 复述「将做什么」+ 置信度自评 | 自评达标才执行 |
 | ⑦ 外部验证 | 跑默认最小集：编译/架构/单测/集成，性能与样例变异按条件门补充（= 后置断言） | 证据齐（编译/测试/截图） |
-| ⑧ 回写 | 按 Self-Improving 学习事件清单提取（verified/refuted/insufficient/correction/outdated 五类：correction 与 refuted 全量、verified 按判据，判据与落点见 `ainmm:ainmm-self-improving` skill）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程 → 操作型沉淀，固化判据见同 skill §5）+ 踩坑进 known-bad-patterns / 架构变更进 AGENTS / 未完成工作进 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前） | 学习事件沉淀到位（纠正/排除全量），知识沉淀到位，重复操作已识别 |
+| ⑧ 回写 | 按 Self-Improving 学习事件清单提取（verified/refuted/insufficient/correction/outdated 五类：correction 与 refuted 全量、verified 按判据，判据与落点见 `ainmm:ainmm-self-improving` skill）+ 重复操作识别（固定 ≥3 步、跨会话重复的流程 → 操作型沉淀，固化判据见同 skill「两型升维」节）+ 踩坑进 known-bad-patterns / 架构变更进 AGENTS / 未完成工作进 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前） | 学习事件沉淀到位（纠正/排除全量），知识沉淀到位，重复操作已识别 |
 
 > 轻量允许：小改动（typo / 单行）可压缩 ②-⑥，但 ①（目标）、⑦（验证）、⑧（回写）不可省。
 

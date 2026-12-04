@@ -2,7 +2,7 @@
 name: ainmm-init
 description: "AI 上下文初始化方法论：项目冷启动扫描真实信息，生成 AGENTS.md 地图、docs/ 骨架、MEMORY.md、project-workspace 工作空间初始化命令与机器私有信息收口，装配协作机制 rules 与提交门禁，可选装版本模块 / 知识库结构 / CRG 接入。当用户要「初始化 AI 上下文、新项目冷启动、生成 AGENTS.md、建项目上下文与知识库、老项目上车」时使用。"
 user-invocable: false
-allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*), Bash(python ${CLAUDE_SKILL_DIR}/scripts/*), Bash(py ${CLAUDE_SKILL_DIR}/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins *), Bash(git *), TodoWrite, AskUserQuestion, Skill
 ---
 
 # ainmm-init
@@ -38,15 +38,16 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 ### 步骤 1：读模板与脚本
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" list
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy <模板> <目标> [--force]
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" check <目标>
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" agents AGENTS.md
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace .claude/commands/project-workspace.md
+python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" list
+python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" copy <模板> <目标> [--force]
+python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" check <目标>
+python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" agents AGENTS.md
+python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" workspace .claude/commands/project-workspace.md
 ```
 
-- 模板目录：`references/templates/`。
-- 模板：`AGENTS.md`、`project-workspace.md`、`project.example.yaml`、`known-bad-patterns.md`。
+- 模板目录：`references/templates/`（`copy` 兼容省略 `.tmpl`）：
+  - `AGENTS.md.tmpl`、`project-workspace.md.tmpl`。
+  - `project.example.yaml.tmpl`、`known-bad-patterns.md.tmpl`。
 - MEMORY.md 空索引用 `nexusops-knowledge memory init`，不读模板。
 - 完成判据：`templates.py check` 与 `validate.py` 退出 0。行数超上限退 1，低于目标只提示。
 
@@ -104,7 +105,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
 | React | `react`、`web`、`ui`、`code-quality` |
 | Vue | `vue`、`web`、`ui`、`code-quality` |
 | FastAPI | `python`、`autotest`、`code-quality` |
-| 交付链 | `code-review`、`agile-dev`、`code-review-graph`、`architecture`、`diagramming` |
+| 交付链 | `code-review`、`agile-dev`、`code-review-graph` |
+| 架构与图 | `architecture`、`diagramming` |
 | 纯方法论 | `tdd`、`debug`、`performance` |
 | 恒选 | `ainmm` |
 
@@ -122,7 +124,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/validate.py" workspace 
 ### 步骤 5：生成 project-workspace 命令
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/templates.py" copy project-workspace.md.tmpl .claude/commands/project-workspace.md
+python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" copy project-workspace.md.tmpl .claude/commands/project-workspace.md
 ```
 
 填实 → `templates.py check` + `validate.py workspace`。
@@ -185,16 +187,16 @@ MEMORY：
 - 新记忆：`nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>`。
 - 校验 `nexusops-knowledge memory check`。
 
-机制 rules（缺才生成）：
+机制 rules（缺才生成；`ainmm-norms` 即 `ainmm:ainmm-norms` 的 `references/`）：
 
 | 文件 | 来源 |
 | --- | --- |
-| `context-layering.md` | `ainmm:ainmm-norms` 的 `references/context-layering.md` |
-| `verification-gates.md` | 本 skill 的 `references/verification-gates.md`，按栈填 Gate1-4 |
-| `versioning.md` | 仅 Q2；`project:version-management` 的 `references/versioning.md` |
-| `known-bad-patterns.md` | `known-bad-patterns.md.tmpl` copy → 每栈 3-5 条 → check |
-| `.claude/pitfalls/<stack>-pitfalls.md` | cp `references/pitfalls/` 底稿 + Grep 项目特化 |
-| `collaboration-contract.md` | 整文件 cp `ainmm:ainmm-norms` 的 `references/collaboration-contract.md` |
+| `context-layering.md` | `ainmm-norms` 的 `context-layering.md` |
+| `verification-gates.md` | 本 skill `verification-gates.md` 按栈填 |
+| `versioning.md` | 仅 Q2，读 `project:version-management` |
+| `known-bad-patterns.md` | 模板 copy 后每栈 3-5 条再 check |
+| `.claude/pitfalls/<stack>-pitfalls.md` | cp `pitfalls/` 底稿加 Grep 特化 |
+| `collaboration-contract.md` | 整文件 cp `collaboration-contract.md` |
 
 代码探索落 AGENTS.md 段，不落 rules。填实细节见 [rules-generation.md](references/rules-generation.md)。
 
@@ -205,7 +207,7 @@ MEMORY：
 ### 步骤 9：装 Gate0 git hooks
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky] [--with-crg] [--force] [--dry-run]
+python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky] [--with-crg] [--force] [--dry-run]
 ```
 
 - 落 `scripts/`：`commit-gate.sh`、`check-ai-signature.sh`、`provenance.mjs`。
@@ -226,7 +228,10 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 采集由插件级 hook 接管，台账落全局 `~/.nexusops/observation/`，不进 git。本 skill 不装任何观测脚手架。
 
 - 全新项目零动作，输出说明采集现状。
-- 旧版（≤0.10）清理见 [observation-cleanup.md](references/observation-cleanup.md)。
+- 旧版（≤0.10）清理：读 `.claude/settings.json` 扫 `.claude/observation/scripts/obs-capture.sh` 条目。
+  - 若存在扁平旧格式（`"hook"` 单数键），先确认修成嵌套结构再移除，避免解析失败连累 permissions。
+  - 确认后用 python3 移除观测条目并做 `json.loads` round-trip 校验，失败还原不落盘。
+  - 旧 `.claude/observation/` 目录不自动删，提示用户自行归档或删除。
 - 完成判据：无旧条目或已确认清理。
 
 ### 步骤 11：CRG 接入（Q3）
@@ -234,8 +239,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 四件：图谱 + git hook、MCP 配置 + 权限白名单、AGENTS.md 代码探索段、验证。
 
 - 细节见 [crg-integration.md](references/crg-integration.md)。
-- 配置不进 git。
-- repo_root 真相源在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`。
+- 共享配置进 `project.yaml` 入 git。
+- 机器私有路径覆盖放 `project.local.yaml`。
+- `repo_root` 真相源在 `project.yaml` 的 `code_review_graph` 节与 `project.local.yaml`。
 - 完成判据：四件逐一验证通过，或按装配方案注明跳过依据。
 
 ## 阶段四 · 验证与输出
@@ -275,9 +281,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ainmm-init/scripts/install-git-hooks.py" -
 
 | 要做什么 | 读哪 |
 | --- | --- |
-| 陷阱三层结构约定 | `ainmm:ainmm-norms` 的 `references/pitfalls-layout.md` |
-| 代码探索方法论 | `ainmm:ainmm-norms` 的 `references/code-exploration.md` |
+| 陷阱三层结构约定 | `ainmm:ainmm-norms` `pitfalls-layout` |
+| 代码探索方法论 | `ainmm:ainmm-norms` `code-exploration` |
 | 代码探索工具 | `code-review-graph:code-review-graph` |
-| 观测台账机制 | `ainmm:ainmm-observation` 与 `nexusops-observability` |
+| 观测台账机制 | `ainmm:ainmm-observation` 与观测 CLI |
 | 知识内容方法论 | `ainmm:ainmm-knowledge` |
 | 审计与深度契约 | `ainmm:ainmm-knowledge` 的 `audit.md` |

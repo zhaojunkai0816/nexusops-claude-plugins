@@ -45,9 +45,9 @@
 
 ## 后端红线（Java/Spring Boot）
 ### javax → jakarta
-- ❌ `import javax.validation.constraints.NotNull;`
-- ✅ `import jakarta.validation.constraints.NotNull;`
-- **为什么**：Spring Boot 3 切 jakarta，`javax.*` 不存在编译报错。
+- 反例：`import javax.validation.constraints.NotNull;`
+- 正解：`import jakarta.validation.constraints.NotNull;`
+- 错因：Spring Boot 3 切 jakarta，`javax.*` 不存在编译报错。
 （…每栈最多 5 条最常踩的…）
 
 ## 前端红线（React/antd/Tailwind）
@@ -90,7 +90,7 @@
 
 rules/known-bad-patterns.md 自动加载时，Claude 看到头部「完整清单在 .claude/pitfalls/，涉该栈时主动读」+ 索引段。编码/审查涉及某栈（如写 Java 后端代码），Claude 按索引主动 Read `.claude/pitfalls/java-pitfalls.md` 对照避坑。这个"触发"靠 rules 版的索引句 + agent 的栈判断。
 
-## initialize 生成判定
+## ainmm-init 生成判定
 
 - `.claude/rules/known-bad-patterns.md` 不存在 → 生成红线精选 + 索引版（~100 行）。
 - `.claude/pitfalls/` 不存在 → 建目录 + 按检测到的栈生成各栈完整清单文件。

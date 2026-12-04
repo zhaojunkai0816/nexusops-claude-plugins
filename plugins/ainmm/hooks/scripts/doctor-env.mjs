@@ -6,21 +6,50 @@
 // 映射成一行 additionalContext。全绿静默；CLI 缺失 / 超时 / 输出不可解析 / 任何异常一律静默
 // exit 0（失败静默红线，不阻塞会话启动）；AINMM_DOCTOR_ENV_ENABLED=0 由 shell 侧关闭。
 import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 
 /** 摘要最多展示的缺失项条数（超出折叠为总数）。 */
 const MAX_ITEMS = 5
 
-/** 项目根：宿主注入变量优先。 */
-const ROOT = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
+/** CLI 不可用提示节流（毫秒）：同一项目 24h 内只提示一次。 */
+const THROTTLE_MS = 24 * 3600 * 1000
+
+/**
+ * 读 stdin 的 hook 载荷。
+ * @returns {Record<string, unknown>} 载荷对象；解析失败返回空对象。
+ */
+function readPayload() {
+  try {
+    return JSON.parse(readFileSync(0, 'utf8') || '{}')
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * 解析项目根：stdin payload.cwd 优先，其次宿主环境变量与进程 cwd。
+ * @param {Record<string, unknown>} payload hook 载荷。
+ * @returns {string} 项目根路径。
+ */
+function rootOf(payload) {
+  return (
+    String(payload.cwd || '').trim() ||
+    process.env.CLAUDE_PROJECT_DIR ||
+    process.env.ZCODE_PROJECT_DIR ||
+    process.cwd()
+  )
+}
 
 /**
  * 调 `nexusops-insight doctor env --format json` 取检查清单。
- * @returns 检查项数组；CLI 缺失 / 超时 / 输出不可解析返回 undefined。
+ * @param {string} root 项目根路径。
+ * @returns {Array<Record<string, unknown>> | undefined} 检查项数组；不可用返回 undefined。
  */
-function runDoctor() {
+function runDoctor(root) {
   const bin = String(process.env.NEXUSOPS_INSIGHT_BIN || '').trim() || 'nexusops-insight'
   const result = spawnSync(bin, ['doctor', 'env', '--format', 'json'], {
-    cwd: ROOT,
+    cwd: root,
     encoding: 'utf8',
     timeout: 5000,
     shell: process.platform === 'win32',
@@ -37,8 +66,30 @@ function runDoctor() {
 }
 
 /**
+ * CLI 不可用 24h 节流：未过节流期返回 false；允许提示则写入时间戳并返回 true。
+ * @param {string} root 项目根路径。
+ * @returns {boolean} 是否应发出提示。
+ */
+function shouldNotifyUnavailable(root) {
+  const state = join(root, '.claude', 'logs', 'hook', 'state', 'doctor-env-cli.json')
+  try {
+    const parsed = JSON.parse(readFileSync(state, 'utf8'))
+    if (Date.now() - Date.parse(parsed.at) < THROTTLE_MS) return false
+  } catch {
+    // 无状态或损坏：继续提示
+  }
+  try {
+    if (!existsSync(dirname(state))) mkdirSync(dirname(state), { recursive: true })
+    writeFileSync(state, JSON.stringify({ at: new Date().toISOString() }))
+  } catch {
+    // 状态写失败仍提示
+  }
+  return true
+}
+
+/**
  * 输出 SessionStart additionalContext。
- * @param context 注入文本。
+ * @param {string} context 注入文本。
  */
 function emit(context) {
   process.stdout.write(
@@ -55,9 +106,13 @@ function main() {
   if (disabled) {
     return
   }
-  const checks = runDoctor()
+  const payload = readPayload()
+  const root = rootOf(payload)
+  const checks = runDoctor(root)
   if (checks === undefined) {
-    emit('环境体检未执行：nexusops-insight 不可用。安装团队 CLI 后重开会话。')
+    if (shouldNotifyUnavailable(root)) {
+      emit('环境体检未执行：nexusops-insight 不可用。安装团队 CLI 后重开会话。')
+    }
     return
   }
   const missing = checks.filter((check) => check && check.status === 'missing')

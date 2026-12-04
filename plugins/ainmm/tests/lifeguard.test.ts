@@ -1,4 +1,12 @@
-import type { On } from 'claude-code'
+import type {
+  On,
+  ProcessRunResult,
+  SessionContextUsage,
+  SessionMeasureInput,
+  SessionUsage,
+  TurnCompleteInput,
+  UsageUnit,
+} from 'claude-code'
 import { describe, expect, test, tier } from 'claude-code/testing'
 
 import {
@@ -21,9 +29,26 @@ import {
 tier('user')
 
 /** 冲刷 fire-and-forget 的微任务链（turn.complete 里 void 异步，不占事件链延迟） */
+const schedule = (globalThis as unknown as { setTimeout: (cb: () => void, ms: number) => void })
+  .setTimeout
 const flush = async () => {
-  for (let i = 0; i < 5; i++) await new Promise<void>(resolve => setTimeout(resolve, 0))
+  for (let i = 0; i < 5; i++) await new Promise<void>((resolve) => schedule(resolve, 0))
 }
+
+const okProc = (exitCode = 0): ProcessRunResult =>
+  ({
+    exitCode,
+    stdout: '',
+    stderr: '',
+    timedOut: false,
+    killed: false,
+  }) as unknown as ProcessRunResult
+
+const measure = (context: Partial<SessionContextUsage>): SessionMeasureInput => ({
+  changed: ['context'] as UsageUnit[],
+  rateLimits: [],
+  context: context as SessionContextUsage,
+})
 
 /**
  * 模拟会话：hooks.json 装载的 lifeguard 会先装配 register.ts 的观测采集，桩要喂饱两者——
@@ -37,19 +62,21 @@ function wire(on: On) {
   const statuses: (string | undefined)[] = []
   const toasts: string[] = []
   const uiFails = { on: false }
-  const usageRef = {
+  const usageRef: { value: SessionUsage } = {
     value: {
+      startedAt: 0,
       context: { window: DEFAULT_WINDOW_TOKENS },
-      rateLimits: [] as unknown[],
+      rateLimits: [],
       cost: { usd: 0 },
-    },
+    } as SessionUsage,
   }
-  const usageSummaryRef = {
+  const usageSummaryRef: { value: SessionUsage } = {
     value: {
+      startedAt: 0,
       context: { window: DEFAULT_WINDOW_TOKENS },
-      rateLimits: [] as unknown[],
+      rateLimits: [],
       cost: { usd: 0 },
-    },
+    } as SessionUsage,
   }
   on('session.id', () => ({ value: sidRef.value }))
   on('session.cwd', () => ({ value: '/work/app' }))
@@ -70,14 +97,16 @@ function wire(on: On) {
         ? usageSummaryRef.value
         : usageRef.value,
   }))
-  on('session.measure', (_$, e) => ({ changed: [...((e as { changed?: string[] }).changed ?? [])] }))
+  on('session.measure', (_$, e) => ({
+    changed: [...((e as { changed?: UsageUnit[] }).changed ?? [])],
+  }))
   on('session.compact', () => ({ skip: 'stub' }))
   on('process.run', (_$, e) => {
     const argv = (e as { argv: readonly string[] }).argv
     if (String(argv[1]) === '--version') {
-      return { value: { exitCode: argv[0] === 'python3' ? 0 : 1, stdout: '', stderr: '' } }
+      return { value: okProc(argv[0] === 'python3' ? 0 : 1) }
     }
-    return { value: { exitCode: 0, stdout: '', stderr: '' } }
+    return { value: okProc(0) }
   })
   on('skill.prompt', (_$, e) => ({ text: e.text }))
   on('agent.offer', () => ({ isOffered: true }))
@@ -87,27 +116,32 @@ function wire(on: On) {
 }
 
 /** 1M 窗口下按百分比造 usage 读数（tokens = pct × 10000） */
-const usageAt = (pct: number, window = DEFAULT_WINDOW_TOKENS) => ({
-  context: { tokens: Math.round((pct / 100) * window), window, percent: pct },
-  rateLimits: [] as unknown[],
-  cost: { usd: 0 },
-})
+const usageAt = (pct: number, window = DEFAULT_WINDOW_TOKENS): SessionUsage =>
+  ({
+    startedAt: 0,
+    context: { tokens: Math.round((pct / 100) * window), window, percent: pct },
+    rateLimits: [],
+    cost: { usd: 0 },
+  }) as SessionUsage
 
 /** summary 读数（refreshCompactLine 走 breakdown:summary 时回答） */
-const summaryAt = (compactLine: number, window = DEFAULT_WINDOW_TOKENS) => ({
-  context: { window, breakdown: { autoCompactThreshold: compactLine } },
-  rateLimits: [] as unknown[],
-  cost: { usd: 0 },
-})
+const summaryAt = (compactLine: number, window = DEFAULT_WINDOW_TOKENS): SessionUsage =>
+  ({
+    startedAt: 0,
+    context: { window, breakdown: { autoCompactThreshold: compactLine } },
+    rateLimits: [],
+    cost: { usd: 0 },
+  }) as unknown as SessionUsage
 
-const TURN = (over: Record<string, unknown> = {}) => ({
-  answer: 'done',
-  durationMs: 5300,
-  isAborted: false,
-  turnId: 't',
-  reason: 'answer',
-  ...over,
-})
+const TURN = (over: Record<string, unknown> = {}): TurnCompleteInput =>
+  ({
+    answer: 'done',
+    durationMs: 5300,
+    isAborted: false,
+    turnId: 't',
+    reason: 'answer',
+    ...over,
+  }) as TurnCompleteInput
 
 /** 压缩事件驱动入参（引擎约束：压缩至少留一条消息） */
 const COMPACT = {
@@ -171,9 +205,9 @@ describe('lifeguard 纯函数', () => {
     ).toBe('上下文 400k/1M（40%）')
     expect(meterLineOf({ percent: 40, turnsLeft: undefined })).toBe('上下文 40%')
     expect(meterLineOf({ percent: 75, turnsLeft: undefined })).toBe('⚠ 上下文 75%')
-    expect(
-      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: 3 }),
-    ).toBe('上下文 870k/1M（87%） · 预计还剩约 3 轮')
+    expect(meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: 3 })).toBe(
+      '上下文 870k/1M（87%） · 预计还剩约 3 轮',
+    )
     expect(
       meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: undefined }),
     ).toBe('上下文 870k/1M（87%） · 上下文将满')
@@ -183,40 +217,37 @@ describe('lifeguard 纯函数', () => {
 describe('session.measure 驱动水位状态行', () => {
   test('安全 / 警示 / 临终三档', async ($, on) => {
     const { statuses } = wire(on)
-    await $.session.measure({ changed: ['context'], context: { tokens: 400_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 400_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
-    await $.session.measure({ changed: ['context'], context: { tokens: 750_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 750_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(statuses.at(-1)).toBe('⚠ 上下文 750k/1M（75%）')
-    await $.session.measure({ changed: ['context'], context: { tokens: 900_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 900_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(statuses.at(-1)).toBe('上下文 900k/1M（90%） · 上下文将满')
   })
 
   test('运行时 window / percent 忽略，固定按 1M 算', async ($, on) => {
     const { statuses } = wire(on)
-    await $.session.measure({
-      changed: ['context'],
-      context: { tokens: 100_000, window: 200_000, percent: 50 },
-    })
+    await $.session.measure(measure({ tokens: 100_000, window: 200_000, percent: 50 }))
     expect(statuses.at(-1)).toBe('上下文 100k/1M（10%）')
-    await $.session.measure({ changed: ['context'], context: { tokens: 400_000 } })
+    await $.session.measure(measure({ tokens: 400_000 }))
     expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
   })
 
   test('85% 跨越一次 toast；同周期不重弹', async ($, on) => {
     const { statuses, toasts } = wire(on)
-    await $.session.measure({ changed: ['context'], context: { tokens: 870_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 870_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(toasts).toHaveLength(1)
     expect(toasts[0]).toContain('上下文快满了（87%）')
-    await $.session.measure({ changed: ['context'], context: { tokens: 920_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 920_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(toasts).toHaveLength(1)
-    expect(statuses.every(s => s !== undefined)).toBe(true) // 常亮语义：从不传 undefined 清行
+    expect(statuses.every((s) => s !== undefined)).toBe(true) // 常亮语义：从不传 undefined 清行
   })
 
   test('回落超 10 个百分点后允许再警', async ($, on) => {
     const { toasts } = wire(on)
-    await $.session.measure({ changed: ['context'], context: { tokens: 870_000, window: DEFAULT_WINDOW_TOKENS } })
-    await $.session.measure({ changed: ['context'], context: { tokens: 750_000, window: DEFAULT_WINDOW_TOKENS } }) // 回落 12
-    await $.session.measure({ changed: ['context'], context: { tokens: 880_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 870_000, window: DEFAULT_WINDOW_TOKENS }))
+    await $.session.measure(measure({ tokens: 750_000, window: DEFAULT_WINDOW_TOKENS })) // 回落 12
+    await $.session.measure(measure({ tokens: 880_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(toasts).toHaveLength(2)
     expect(FALLBACK_POINTS).toBe(10)
   })
@@ -227,8 +258,13 @@ describe('session.measure 驱动水位状态行', () => {
     await $.turn.complete(TURN())
     await flush()
     expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
-    usageRef.value = { context: { window: DEFAULT_WINDOW_TOKENS }, rateLimits: [], cost: { usd: 0 } }
-    await $.session.measure({ changed: ['context'], context: {} })
+    usageRef.value = {
+      startedAt: 0,
+      context: { window: DEFAULT_WINDOW_TOKENS },
+      rateLimits: [],
+      cost: { usd: 0 },
+    } as SessionUsage
+    await $.session.measure(measure({}))
     expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
   })
 })
@@ -245,10 +281,11 @@ describe('turn.complete 兜底与压缩周期', () => {
   test('turn.complete 同样忽略运行时 window / percent，固定按 1M 算', async ($, on) => {
     const { statuses, usageRef } = wire(on)
     usageRef.value = {
+      startedAt: 0,
       context: { tokens: 100_000, window: 200_000, percent: 50 },
       rateLimits: [],
       cost: { usd: 0 },
-    }
+    } as SessionUsage
     await $.turn.complete(TURN())
     await flush()
     expect(statuses.at(-1)).toBe('上下文 100k/1M（10%）')
@@ -256,10 +293,10 @@ describe('turn.complete 兜底与压缩周期', () => {
 
   test('session.compact 重置预警周期：压缩后再次越线可再警', async ($, on) => {
     const { toasts } = wire(on)
-    await $.session.measure({ changed: ['context'], context: { tokens: 870_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 870_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(toasts).toHaveLength(1)
     await $.session.compact(COMPACT)
-    await $.session.measure({ changed: ['context'], context: { tokens: 880_000, window: DEFAULT_WINDOW_TOKENS } })
+    await $.session.measure(measure({ tokens: 880_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(toasts).toHaveLength(2)
   })
 
@@ -267,7 +304,7 @@ describe('turn.complete 兜底与压缩周期', () => {
     const { uiFails } = wire(on)
     uiFails.on = true
     await expect(
-      $.session.measure({ changed: ['context'], context: { tokens: 900_000, window: DEFAULT_WINDOW_TOKENS } }),
+      $.session.measure(measure({ tokens: 900_000, window: DEFAULT_WINDOW_TOKENS })),
     ).resolves.toBeDefined()
     await expect($.turn.complete(TURN())).resolves.toBeDefined()
   })

@@ -26,14 +26,14 @@ function stub(payload) {
   return file
 }
 
-function run(bin, extraEnv = {}) {
+function run(bin, extraEnv = {}, cwd = dirs[0]) {
   return spawnSync(process.execPath, [SCRIPT], {
-    input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'sid', cwd: dirs[0] }),
+    input: JSON.stringify({ hook_event_name: 'SessionStart', session_id: 'sid', cwd }),
     encoding: 'utf8',
     env: {
       ...process.env,
       NEXUSOPS_INSIGHT_BIN: bin,
-      CLAUDE_PROJECT_DIR: dirs[0],
+      CLAUDE_PROJECT_DIR: cwd,
       ...extraEnv,
     },
   })
@@ -76,12 +76,18 @@ test('超过 5 项折叠为总数', () => {
   ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('…共 7 项'))
 })
 
-test('CLI 不可用 / 输出不可解析：静默提示一次', () => {
-  const broken = run(stub('not-json'))
+test('CLI 不可用 / 输出不可解析：24h 内静默提示一次', () => {
+  const proj1 = setup()
+  const broken = run(stub('not-json'), {}, proj1)
   strictEqual(broken.status, 0)
   ok(broken.stdout.includes('环境体检未执行'), broken.stdout)
 
-  const missing = run(join(dirs[0] ?? tmpdir(), 'no-such-insight'))
+  const second = run(stub('not-json'), {}, proj1)
+  strictEqual(second.status, 0)
+  strictEqual(second.stdout, '', '同一项目 24h 内不重复提示')
+
+  const proj2 = setup()
+  const missing = run(join(proj2, 'no-such-insight'), {}, proj2)
   strictEqual(missing.status, 0)
   ok(missing.stdout.includes('环境体检未执行'), missing.stdout)
 })

@@ -1,4 +1,4 @@
-import type { Engine, On, PluginOptions } from 'claude-code'
+import type { EngineInterface, On, PluginOptions } from 'claude-code'
 
 import { register as registerObservation } from './register'
 
@@ -12,7 +12,7 @@ import { register as registerObservation } from './register'
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
 //
 // 数据：session.measure 每轮推送为主驱动（免轮询），turn.complete 兜底；压缩点重置预警周期
-// 并计入序列基线。总开关关 → 零 UI。
+// 并计入序列基线（水位监控常开、无独立开关）。
 //
 // 本文件是 hooks.json 唯一 modules 入口：先原样装配观测采集（./register），再装配水位监控。
 // 会话复位走事件首发哨兵（ensureSameSession）——官方规则每插件 session.start 无 matcher
@@ -168,17 +168,18 @@ type LifeguardStore = {
 
 const LIFEGUARD_STORE = Symbol.for('ainmm.lifeguard.store')
 
-const S = ((globalThis as { [LIFEGUARD_STORE]?: LifeguardStore })[LIFEGUARD_STORE] ??=
-  ((globalThis as { [LIFEGUARD_STORE]?: LifeguardStore })[LIFEGUARD_STORE] = {
-    knownSid: undefined,
-    turnTokens: [],
-    compactMarks: [],
-    lastPercent: undefined,
-    lastTokens: undefined,
-    compactLine: undefined,
-    warned: false,
-    warnPeak: 0,
-  }) as LifeguardStore)
+const S = ((globalThis as { [LIFEGUARD_STORE]?: LifeguardStore })[LIFEGUARD_STORE] ??= ((
+  globalThis as { [LIFEGUARD_STORE]?: LifeguardStore }
+)[LIFEGUARD_STORE] = {
+  knownSid: undefined,
+  turnTokens: [],
+  compactMarks: [],
+  lastPercent: undefined,
+  lastTokens: undefined,
+  compactLine: undefined,
+  warned: false,
+  warnPeak: 0,
+}) as LifeguardStore)
 
 function resetSessionState(): void {
   S.turnTokens.length = 0
@@ -196,7 +197,7 @@ function resetSessionState(): void {
  * （已被观测采集占用），事件首发对表语义等价且测试可驱动。
  * sid 拿不到（空串，瞬态失败）按同会话处理——宁可不清不可误清（静默红线）。
  */
-async function ensureSameSession($: Engine): Promise<void> {
+async function ensureSameSession($: EngineInterface): Promise<void> {
   const sid = await $.session.id().catch(() => '')
   if (sid === '') return
   if (S.knownSid !== undefined && sid !== S.knownSid) resetSessionState()
@@ -208,7 +209,7 @@ async function ensureSameSession($: Engine): Promise<void> {
  * 档位推进（回落迟滞）→ 状态行常亮（undefined 才清行，健康也常亮）→ 85% 跨越一次 toast。
  * 无已知水位（数据缺失）保持上一状态直接返回——不弹错不阻塞。
  */
-function applyWaterState($: Engine): void {
+function applyWaterState($: EngineInterface): void {
   try {
     const pct = S.lastPercent
     if (pct === undefined || !Number.isFinite(pct)) return
@@ -223,7 +224,9 @@ function applyWaterState($: Engine): void {
     const tier = tierOf(pct)
     const series = seriesSinceCompact(S.turnTokens, S.compactMarks)
     const turnsLeft =
-      tier === 'critical' ? estimateTurnsLeft(series, S.compactLine ?? DEFAULT_WINDOW_TOKENS) : undefined
+      tier === 'critical'
+        ? estimateTurnsLeft(series, S.compactLine ?? DEFAULT_WINDOW_TOKENS)
+        : undefined
     $.ui.status(
       meterLineOf({
         percent: pct,
@@ -243,7 +246,7 @@ function applyWaterState($: Engine): void {
 }
 
 /** session.measure 载荷 → 水位状态（免轮询主驱动；不碰逐轮序列——序列归 turn.complete） */
-function applyMeasure($: Engine, e: unknown): void {
+function applyMeasure($: EngineInterface, e: unknown): void {
   try {
     const ctx = (e as { context?: unknown }).context
     if (ctx === null || typeof ctx !== 'object') return
@@ -259,7 +262,7 @@ function applyMeasure($: Engine, e: unknown): void {
 }
 
 /** 压缩线刷新（summary 口径本地估算不发包）：autoCompactThreshold 严格对齐，缺失按窗口兜底 */
-async function refreshCompactLine($: Engine): Promise<void> {
+async function refreshCompactLine($: EngineInterface): Promise<void> {
   try {
     const u = await $.session.usage({ breakdown: 'summary' }).catch(() => undefined)
     const bd = (u as { context?: { breakdown?: { autoCompactThreshold?: unknown } } | undefined })
@@ -276,7 +279,7 @@ async function refreshCompactLine($: Engine): Promise<void> {
  * usage() 取主口径读数 → 逐轮序列入账 → 压缩线刷新 → 水位推进。
  * usage 拿不到（瞬态失败）保持上一状态静默返回。
  */
-async function refreshAfterTurn($: Engine): Promise<void> {
+async function refreshAfterTurn($: EngineInterface): Promise<void> {
   try {
     await ensureSameSession($)
     const u = await $.session.usage().catch(() => undefined)
@@ -307,7 +310,7 @@ function applyCompact(): void {
 
 /**
  * 注册水位监控的 hook：全部 observe——next(e) 直通、.catch fail-open、全程 try/catch 静默；
- * 总开关关时零 UI。单模块装载：先装配既有观测采集（./register 原样复用），再装配本引擎。
+ * 单模块装载：先装配既有观测采集（./register 原样复用），再装配本引擎。
  * 会话复位走事件首发哨兵（ensureSameSession），不占 session.start——官方规则该事件无 matcher
  * 每插件只能注册一次；session.measure / turn.complete / session.compact 用 matcher-ful 声明
  * 与观测采集多路共存。

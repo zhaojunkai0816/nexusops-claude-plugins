@@ -1,7 +1,8 @@
 ---
 name: ainmm-guide
 description: "AINMM AI Native 成熟度评估与提升：五维度（上下文工程/能力封装/验证回路/协作契约/自进化）评分定级 ML1-ML5、短板定位与逐级提升路径。当用户要「评估 AI Native 成熟度/打分/定级/看短板/雷达图/提升成熟度/补短板/演进路径」时使用。"
-user-invocable: false
+user-invocable: true
+argument-hint: "<评估或提升目标，如：评估当前成熟度 / ML2 升 ML3；可省略>"
 ---
 
 # ainmm-guide —— AINMM 成熟度评估与提升
@@ -23,7 +24,7 @@ user-invocable: false
 
 #### 收集证据
 
-1. 扫仓库现状收集证据：用 Glob/Grep/Read 扫下列证据源，语义判断，不硬匹配文件名。
+1. 扫仓库现状收集证据：优先派发内置只读 `Explore` 子代理按下列五维证据源盘点（天然不加载 `CLAUDE.md`，可避免已加载的 `.claude/rules/` 内容干扰客观评分），无子代理环境则用 Glob/Grep/Read 语义扫描，不硬匹配文件名。
    > `.claude/rules/`、`CLAUDE.md` 等仅作 D1 证据扫描，判断「有无」，不消费其规则内容。
    - D1 上下文工程：`AGENTS.md`、`README.md`、`docs/`、`CLAUDE.md`、`.claude/rules/`。
      - 记忆类：`MEMORY.md`、`.claude/memory/`。
@@ -38,11 +39,11 @@ user-invocable: false
 
 #### 打分与定级
 
-2. 五维度打分（每维 0-20）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维定档。
+2. 五维度打分（每维 0-20，仅取 0/4/8/12/16/20 离散档）：按 [scoring-rubric.md](references/scoring-rubric.md) 逐维定档。
    - 每分档必须有仓库证据（见到的文件、配置、指标），无证据不加分。
    - 扫不到任何上下文（空仓 / 新项目）→ 判「低于 ML1」，给最小下一步（建 AGENTS.md），不交空报告。
 
-3. 定级（两个条件 AND）：按 [level-thresholds.md](references/level-thresholds.md) 从 ML5 往下逐级检查。
+3. 定级（两个条件 AND）：按 [scoring-rubric.md](references/scoring-rubric.md) 阈值映射表从 ML5 往下逐级检查。
    - 取都满足的最高等级。
    - 各维度得分 ≥ 该等级阈值（「—」维度免判）。
    - 该等级关键过程域 SG 全达成，明细查 [ml-definitions.md](references/ml-definitions.md)。
@@ -74,9 +75,9 @@ user-invocable: false
 ## 雷达图（五维度）
 D1 上下文工程  ████████░░ 16/20
 D2 能力封装    ██████░░░░ 12/20
-D3 验证回路    ███████░░░ 14/20
+D3 验证回路    ██████░░░░ 12/20
 D4 协作契约    ████░░░░░░  8/20
-D5 自进化      █████░░░░░ 10/20
+D5 自进化      ████░░░░░░  8/20
 
 ## 评分明细
 | 维度 | 得分 | 满分 | 评分档 | 证据 |

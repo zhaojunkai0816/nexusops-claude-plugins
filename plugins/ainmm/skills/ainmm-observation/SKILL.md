@@ -2,6 +2,7 @@
 name: ainmm-observation
 description: "AINMM 自进化观测：对全局观测台账出维护视角报告与调优建议。当用户要「自进化观测、月度观测报告、skill 使用频率、死 skill、漏触发、过度触发、调 skill description、数据驱动优化 skill、AI Coding 工程化复盘」时使用。"
 user-invocable: true
+argument-hint: "<观测范围，如：上月报告 / 只看当前项目；可省略>"
 ---
 
 # ainmm-observation
@@ -118,11 +119,12 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | §5E 反复失败命令 | 修环境或把前置检查写进项目 `/project-workspace` 命令 |
 | §5E 工具异常 | 核对使用姿势或环境 |
 | §5E 固化线索 | 走 `ainmm:ainmm-self-improving` 升维判据 |
-| §4B disputed | failure ≥2 且 success=0 且跨 ≥2 会话 → `/ainmm:ainmm-update` 降权或停用 |
-| §4C 高频资产层 | description 多 → 补触发词；skill-body 多 → 改流程；reference/rule 多 → 补知识；scripts 多 → 修前置检查 |
+| §4B disputed | 跨 ≥2 会话全败且 ≥2 次，交 update 处置 |
+| §4C 高频资产层 | 按层定向补触发词、流程、知识或前置检查 |
 | §4C 跨项目重复 | 同一层/skill 在 ≥2 个项目出现 → 插件改进候选，按载体晋升门决定去向 |
 | 反模式分级 | P0 进 rules 红线、P1 完整清单、P2 review 建议 |
 
+- §4C 按层映射：description 补触发词，skill-body 改流程，reference/rule 补知识，scripts 修前置检查。
 - observe 只列清单，不自动改。
 - 调优后同步版本、push、重启生效。
 - 下个窗口验证：§3 该领域零触发会话数应下降。
@@ -146,7 +148,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 漏触发与过度触发是候选信号，不是定罪。
 - 不手算指标：数字只出自 `nexusops-observability report`，模型只解释。
 - 已知局限写进 §0：
-  - 子代理 hook 未验证。
+  - 子代理内部 hook 随会话触发，mod 补采按 agentId 归型（老版无 mod 时仅靠快照兜底）。
   - 意图分桶是关键词近似。
   - mod 事件仅 Claude Code ≥v2.1.287。
   - err 判定是尽力解析。

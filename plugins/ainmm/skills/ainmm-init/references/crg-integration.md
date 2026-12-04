@@ -4,16 +4,14 @@
 
 目标四件齐备：写入端（图谱 + git hook）+ 读取端（MCP 配置 + 权限白名单）+ AGENTS.md「代码探索」段（步骤 6 已落）+ 验证。agent 自理，不拿「请自己跑命令」打发用户。
 
-## 写入端：`.claude/code-review-graph.yaml`
+## 写入端：`project.yaml` 的 `nexusops.code_review_graph`
 
-- 不存在则按步骤 3 判定的布局生成。
-  - multi 写 `enabled` / `mode` / `workspace_root` / `repos`。
-  - single 写 `enabled` / `mode` / `repo_root`。
-  - monorepo → single，repo_root = 仓根不拆库。
-- 字段语义与模板见 `code-review-graph` 插件 README「配置」节。
-- 配置不进 git。
-- `repo_root` / `workspace_root` 写实际绝对路径。
-- 仓外路径扫不到 → 提示用户填 `project.local.yaml` KEY 后再补，不臆造路径。
+- 分节不存在则按步骤 3 判定的布局补（团队共享，入库）。
+  - 单仓：只写 `enabled: true`；仓库不在项目根下才写 `repo_root`（绝对路径放 `project.local.yaml`）。
+  - 多仓：写 `enabled: true` + `repos`（子仓库目录名）；父路径不是项目根才写 `workspace_root`。
+  - monorepo → 单仓，仓库根 = `project.yaml` 所在目录，不按模块拆库。
+- 字段 schema 见仓库根 `project.example.yaml`；解释方式见 `code-review-graph` 插件 README「配置」节。
+- 仓外路径扫不到 → 提示用户填 `project.local.yaml` 后再补，不臆造路径。
 - 已存在只对账提示差异（sibling 仓可提议补进 `repos`，确认后改）。
 
 ## 读取端：`.mcp.json` + `.mcp.json.example`

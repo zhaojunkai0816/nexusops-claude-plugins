@@ -1,7 +1,8 @@
 ---
-description: "知识库文档生命周期治理入口（手动触发，文档生命周期：保留 / 归位 / 蒸馏 / 删除 / 归档）——按载体半衰期治理 decisions/topics/backlog/requirements/memory/todo：归位优先于删除，删除前必须有存活副本或事实不成立证据；默认只出方案不动文件，删除前分批确认。当用户要「治理知识库存量/清理 docs/清理 ADR/合并决策/删过时文档/清 memory/清 todo/清 backlog/文档太多/上下文太多/GC/整理知识库存量」时使用。"
+description: "知识库文档生命周期治理（手动触发）：按载体半衰期对 docs/memory/todo 做保留、归位、蒸馏、删除或归档，默认只出方案"
 argument-hint: "<治理范围，如：只治理 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
+disable-model-invocation: true
 ---
 
 # /ainmm:knowledge-curate —— 文档生命周期治理（GC）
@@ -39,7 +40,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 | `docs/backlog/` | 未确认想法 | 未否决 + 仍有价值 | 消费即销账；超期复评 |
 | `.claude/memory/` | 会话经验缓存 | 活跃 pending 或未沉淀 | 已解决/已沉淀 → 删 + 索引同步 |
 | `.claude/todo/`、`.claude/plans/` | 过程产物 | 仍有未完成项 | 完成 → 先蒸馏，再删 |
-| `.claude/rules/` / `AGENTS.md` / `README` / 模块 README | living 现状说明 | 永远保留 | 只精简/改写，不删 |
+| rules / AGENTS / 根与模块 README | living 现状说明 | 永远保留 | 只精简/改写，不删 |
 
 核心区分：
 
@@ -69,10 +70,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 ```bash
 nexusops-knowledge docs check
 nexusops-knowledge docs drift --report-unmanaged
-人工核对 AI 上下文载体（AGENTS.md / docs / MEMORY.md）
 git status --short
 ```
 
+- 人工核对 AI 上下文载体（`AGENTS.md` / `docs/` / `MEMORY.md`）现状。
 - CLI 缺失或命令失败：如实记录，继续用扫描脚本，不阻塞。
 - `git status` / `git ls-files` 判断目标是 tracked 还是 gitignored：决定“删除有 git 兜底”还是“必须先蒸馏”。
 

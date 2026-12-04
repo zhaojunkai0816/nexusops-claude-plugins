@@ -1,7 +1,8 @@
 ---
-description: "知识库体检入口（手动触发）——只诊断不改：跑确定性检查（结构 / 保鲜 / 正文指标）→ 审计六维 → 输出分级动作表与验收记分卡，可选语义复核。当用户要「知识库体检、审计 docs、文档过期、深度不够、格式乱、知识库打分、只看看不改」时使用。"
+description: "知识库只读体检入口（手动触发）：确定性检查 + 六维审计 + 分级动作表与验收记分卡，只诊断不改"
 argument-hint: "<体检范围，如：全库 / docs/domain>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
+disable-model-invocation: true
 ---
 
 # /ainmm:knowledge-audit —— 知识库体检（只诊断）
@@ -9,6 +10,13 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 > Windows 提示：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
 
 进度跟踪：开工先用 TodoWrite 按阶段建任务清单：preflight → deterministic → semantic → report，进入置 in_progress、完成置 completed。
+
+## 输入解析（不设参数语法）
+
+把 `$ARGUMENTS` 当自由文本理解，不解析开关：
+
+- 范围：用户指定目录或文档（如 `docs/domain`）就只审计该范围；未指定按全库体检。
+- 语义复核：用户明确要求时开启阶段 3；默认关闭。
 
 ## 不做（转交）
 
@@ -34,16 +42,16 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 阶段 2 · 六维审计
 
-按 `ainmm:ainmm-knowledge` 第 3 节六维逐项核（结构 / 覆盖 / 深度 / 格式 / 保鲜 / 过程泄漏），判定标准与证据表以该 skill 为准，不在此复制。
+按 `ainmm:ainmm-knowledge` 的 `references/audit.md` 审计六维逐项核（结构 / 覆盖 / 深度 / 格式 / 保鲜 / 过程泄漏），判定标准与证据表以该 skill 为准，不在此复制。
 
 - 覆盖分析：用 CRG 取模块/链路清单，对照 `docs/services/`、`docs/flows/`。
   - 端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。
   - CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
-- 深度契约：按 `ainmm:ainmm-knowledge` 第 2 节逐文档类型核。
+- 深度契约：按 `ainmm:ainmm-knowledge` 的 `references/content.md` 深度契约逐文档类型核。
 
 ## 阶段 3 · 语义复核（可选）
 
-默认关。用户要求或变更面大时提议，跑前报预估量；逐篇读正文 + 一跳引用，只报四类：矛盾、过期、双真相源、越界；`confirmed` 文档只读不写。
+默认关。用户要求或变更面大时提议，跑前报预估文档数；通过只读内置 `Explore` 子代理按每批 3–5 篇并行核查（避免正文淹没主会话上下文），逐篇读正文 + 一跳引用，只报四类：矛盾、过期、双真相源、越界（每条返回 `path:line`、类别、证据与建议动作）；`confirmed` 文档只读不写。
 
 ## 阶段 4 · 报告
 

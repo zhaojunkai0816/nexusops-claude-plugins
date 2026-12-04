@@ -1,7 +1,8 @@
 ---
-description: "项目 harness 效果评估（手动触发）：盘点 AGENTS.md / rules / 项目 skills / 挂载插件的成本与证据，skills 跑两臂真 Δ，rules 用代理信号，出保留 / 修 description / 精简 / 下线建议；只提议不自动改。当用户要「评估 harness、skill 有没有用、该不该下线、上下文成本优化、跑 eval」时使用。"
+description: "项目 harness 效果评估（手动触发）：盘点上下文与技能成本证据，skills 跑两臂对照、rules 看代理信号，只提议不自动改"
 argument-hint: "<评估范围，如：只评 skills；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /ainmm:ainmm-eval —— 项目 harness 效果评估（有没有用）
@@ -111,7 +112,7 @@ nexusops-insight harness --root <项目根> [--format json] [--only <规则ID,..
 命中类型与读法：
 
 - `always-loaded-duplicate`：同一行在 AGENTS.md 与 rules（或两个 rules）逐字重复：纯常驻成本，按载体分工删一处改指针。
-- `always-loaded-near-duplicate`：归一化后近似重复的长行（改写式复述）：同样删一处改指针；两条都保留说明其中一条是投影，按 [`context-layering.md`](../skills/ainmm-norms/references/context-layering.md) 声明 canonical。
+- `always-loaded-near-duplicate`：归一化后近似重复的长行（改写式复述）：同样删一处改指针；两条都保留说明其中一条是投影，按 `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-norms/references/context-layering.md`（[context-layering.md](../skills/ainmm-norms/references/context-layering.md)）声明 canonical。
 - `always-loaded-concept-duplicate`：同一概念簇（发版 / 静默 / 配置载体 / 产出落点）在多个常驻文件各有实质段落：先确认是否同域复述；是则收敛到唯一载体。
 - `cross-skill-duplicate`：同一长行出现在 ≥3 个 skill / command / agent：跨角色样板段，优先抽到共享 reference 或改成指针；canonical 项目规范指针句豁免。
 - `pointer-orphan`：`docs/` 知识文档没有从 AGENTS / rules / README / docs 索引可达的入链：常驻层指针缺失，补一行入口或确认该文档该删。

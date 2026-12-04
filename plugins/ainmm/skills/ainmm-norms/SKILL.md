@@ -29,7 +29,7 @@ user-invocable: false
 
 | 项 | 约定 |
 | --- | --- |
-| 索引 | `MEMORY.md` + `.claude/memory/`，均 gitignore |
+| 索引 | `MEMORY.md` + `.claude/memory/`，不入库 |
 | 写入位置 | 项目 `AGENTS.md`「记忆」段，不另产 rules |
 | 团队知识 | rules / pitfalls / docs，不进 memory |
 | 机器私有 | `project.local.yaml` |
@@ -57,11 +57,13 @@ user-invocable: false
 | --- | --- |
 | 结构性代码问题 | 先查 CRG 图谱：定义、调用链、影响面、执行路径、测试覆盖、跨仓找码 |
 | 非代码文本 | Grep |
-| CRG 不可用 | 按 [code-exploration.md](references/code-exploration.md) 降级链 |
+| CRG 不可用 | 走降级链（见下方） |
 
+- 降级链细节见 [code-exploration.md](references/code-exploration.md)。
 - 项目侧不产 `.claude/rules/code-exploration.md`。
 - 原则与硬约束进 AGENTS.md「代码探索」段。
-- `repo_root` 实际值在 `.claude/code-review-graph.yaml` 与 `project.local.yaml`，不入 git。
+- `repo_root` 共享配置放 `project.yaml` 的 `nexusops.code_review_graph`（缺省项目根）。
+- 绝对路径覆盖放 `project.local.yaml`，不入 git。
 - CRG 工具参数与工作流见 `code-review-graph:code-review-graph`。
 
 ## 载体分工
@@ -94,10 +96,11 @@ user-invocable: false
 
 版本方法与 Gate0 见 `project:version-management`。退役契约对账由 `/ainmm:ainmm-update` 消费 [retired-contracts.md](references/retired-contracts.md)。
 
-本 skill 保留两件默认装：
+本 skill 保留三件默认装：
 
-- 署名与会话 id 注入：`check-ai-signature.sh`（commit-msg）。
-- 提交门禁：`commit-gate.sh`（pre-commit 调 `nexusops-plugins commit`）。
+- 署名校验：[check-ai-signature.sh](references/scripts/check-ai-signature.sh)（commit-msg）。
+- 提交门禁：[commit-gate.sh](references/scripts/commit-gate.sh)（pre-commit）。
+- 会话溯源：[provenance.mjs](references/scripts/provenance.mjs)（commit-msg / post-commit）。
 
 ## 陷阱三层
 

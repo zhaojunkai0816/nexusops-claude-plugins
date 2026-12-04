@@ -1,4 +1,5 @@
 {
+  "description": "ainmm 观测采集、环境与记忆保鲜体检、过期占位清理、知识沉淀提醒与会话水位监控",
   "modules": [
     "./lifeguard.ts"
   ],
@@ -8,6 +9,7 @@
         "hooks": [
           {
             "type": "command",
+            "async": true,
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
@@ -15,6 +17,7 @@
           },
           {
             "type": "command",
+            "async": true,
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" prune-gitkeep.mjs",
             "timeout": 10,
             "shell": "bash",
@@ -66,6 +69,7 @@
         "hooks": [
           {
             "type": "command",
+            "async": true,
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
@@ -93,6 +97,7 @@
         "hooks": [
           {
             "type": "command",
+            "async": true,
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",
@@ -122,6 +127,7 @@
         "hooks": [
           {
             "type": "command",
+            "async": true,
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
             "timeout": 10,
             "shell": "bash",

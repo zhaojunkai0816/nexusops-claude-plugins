@@ -45,7 +45,7 @@
 
 - 文档正文引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径，换机器即死链）→ Grep 扫描列清单，机械改写为相对项目根（自动修，改前列清单）。
 - 仓外参考仓等机器私有信息 → 收口 `project.local.yaml`（`nexusops.env` 分节，gitignore；模板 `project.example.yaml`），正文改引 KEY。
-- 豁免（不入库文件或传参实情，本来就该绝对）：`.mcp.json` command 的 `uvx`、`.claude/code-review-graph.yaml` 的 repo_root、`project.local.yaml` 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置。
+- 豁免（不入库文件或传参实情，本来就该绝对）：`.mcp.json` command 的 `uvx`、`project.local.yaml` 里的 CRG 路径覆盖、`project.local.yaml` 本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置。
 
 ## 可执行运维入口对账
 

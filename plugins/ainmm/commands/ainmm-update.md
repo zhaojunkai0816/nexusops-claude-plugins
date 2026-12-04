@@ -1,7 +1,8 @@
 ---
-description: "AINMM 上下文增量同步（手动触发）：把漂移、过时、散乱的上下文物料幂等对齐，覆盖 memory / rules / docs / AGENTS.md / CRG / 退役契约 / 学习沉淀回写。当用户要「更新上下文/同步 memory/整理 rules/整理文档/老项目上车」时使用。"
+description: "AINMM 上下文增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / CRG / 退役契约与学习沉淀"
 argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
-allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
+allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /ainmm:ainmm-update —— 上下文增量同步
@@ -13,7 +14,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ## 开工约定
 
 - 进度跟踪：用 TodoWrite 按「第 0 步 → 扫现状 → 列清单 → 修正 → 输出」建任务清单，进入置 in_progress、完成置 completed。
-- 交互约定：开跑先预告人工决策点（rules/pitfalls 语义修改前必经用户确认、第 0 步机械迁移直接落盘、MCP 条目移除先列清单确认）；收尾必给「下一步精确命令」（默认 `/ainmm:ainmm-eval`：update 只管保鲜，评效果交给它），可直接粘贴 + 一行理由。
+- 交互约定：开跑先预告人工决策点（第 0 步机械迁移直接落盘；MCP 删项与 rules/pitfalls 语义修改前必经用户确认）。
+  - 收尾必给「下一步精确命令」（默认 `/ainmm:ainmm-eval`：update 只管保鲜，评效果交给它），可直接粘贴 + 一行理由。
 
 ## 输入解析（不设参数语法）
 
@@ -33,8 +35,10 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 ## 三类文件区分（不互搬）
 
 - 消费者项目上下文：项目根 `AGENTS.md` / `MEMORY.md` / `docs`、项目 `.claude/memory/`、`.claude/commands/project-workspace.md`。项目自己真实在用，update 做漂移检测 + 修正。
-- 消费者项目机制 rules：项目 `.claude/rules/`（verification-gates / collaboration-contract / known-bad-patterns 红线精选 + versioning 按形态选装）与 `.claude/pitfalls/`。update 增量同步加新 / 移除过时 / 合并重复，修改前用户确认。
-- ainmm 插件自带 reference：`plugins/ainmm/skills/*/SKILL.md` + 各 skill `references/` + README，跨项目方法论骨架与栈范例。update 只做一致性修复 + 语义标记，见「插件自身 reference」节。
+- 消费者项目机制 rules：项目 `.claude/rules/`（三份基础机制规则 + 选装 `versioning`）与 `.claude/pitfalls/`。
+  - 增量同步加新、移除过时与合并重复，每项修改前先经用户确认。
+- ainmm 插件自带 reference：`plugins/ainmm/skills/*/SKILL.md` 与各 skill `references/` + README，属跨项目方法论骨架。
+  - 归插件仓维护，不在消费项目修改，见「插件自身 reference」节。
 - 红线：插件 reference 不复制全文当项目 rules；项目 rules 不被 update 自动改语义。
 
 ## 第 0 步：强制迁移（每次必跑）
@@ -54,25 +58,28 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ### 旧机器私有配置收口 project.local.yaml
 
-- 迁移来源：项目根旧 `workspace.local` / `workspace.example` / `workspace.local.example` / 旧 `project.local.yaml`（KEY=value）；旧 `.claude/settings.local.json` 的 `env` 里的约定 KEY（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）。
+- 迁移来源：项目根旧 `workspace.local` / `workspace.example` / `workspace.local.example` / 旧 `project.local`（无 `.yaml` 后缀的 KEY=value）。
+  - 另含旧 `.claude/settings.local.json` 的 `env` 约定 KEY（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）。
 - 解析后合并进 `project.local.yaml` 的 `nexusops.env`：已有 KEY 不覆盖，冲突列清单。
 - 带组织前缀的生成 KEY 去前缀改名：`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，同步改生成物里的引用。
 - `DOC_AUTHOR`（含带前缀变体）不再使用 → 从两份 yaml 删除并清理生成物引用。
 - 工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留。
-- 删除 `workspace.*` 与旧 `project.local.yaml`；`.claude/settings.local.json` 只保留它自己的权限条目（移除我们塞进去的 env）；`.gitignore` 补 `project.local.yaml`。
+- 删除旧 `workspace.*` 与旧 `project.local`（无 `.yaml` 后缀），保留新 `project.local.yaml`。
+  - `.claude/settings.local.json` 只留权限条目（移除写入的 env）；`.gitignore` 补 `project.local.yaml`。
 
 ### 生成与刷新模板
 
 - `project.example.yaml`（完整分节模板，`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置。
 - 旧 `.claude/nexusops-plugins.yaml` / `.claude/ainmm-knowledge.yaml` → 分别迁 `project.yaml` 的 `nexusops.rules` / `nexusops.knowledge` 后删旧文件。
 - `.gitignore` 排除 `project.local.yaml`、`.mcp.json`。
-- MCP 本地 ↔ 模板对账：本地 `.mcp.json`（gitignore）的 server 名与 command 形态 ↔ `.mcp.json.example`。example 只放标准命令与占位符（禁真实凭据/绝对路径）；本地多出的 server 团队需要则补占位符版，不需要则保持省略并在 README 说明。
+- MCP 本地 ↔ 模板对账：比对 `.mcp.json`（gitignore）与 `.mcp.json.example` 的 server 名和 command 形态。
+  - example 只放标准命令与占位符（禁真实凭据/绝对路径）；本地多出且团队需要则补占位符版，否则省略并在 README 说明。
 
 ### 文档引用迁移
 
-- AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local.yaml` 机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`。
+- AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local`（无 `.yaml` 后缀）机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`。
 - `.claude/settings.local.json` 的 env 引用改为 `project.local.yaml`。
-- 绝对路径引用按 [update-project-map.md](../references/update-project-map.md) 的「路径漂移」节改相对或 KEY。
+- 绝对路径引用按 `${CLAUDE_PLUGIN_ROOT}/references/update-project-map.md`（[update-project-map.md](../references/update-project-map.md)）的「路径漂移」节改相对或 KEY。
 
 ### 第 0 步输出
 
@@ -80,15 +87,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 
 ## 扫现状：按类别读分类明细
 
-分类明细在本插件 `references/` 下，每份只承载一类工作流。用户点名类别就读对应份；未点名全量同步则逐份读。只看报告时扫完即止，进入「列漂移清单」。
+分类明细位于 `${CLAUDE_PLUGIN_ROOT}/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/references/update-*.md`），每份只承载一类工作流。用户点名类别就读对应份；未点名全量同步则逐份读。只看报告时扫完即止，进入「列漂移清单」。
 
 | 类别 | 读哪份 | 管什么 |
 | --- | --- | --- |
-| memory / 学习沉淀 | [update-memory.md](../references/update-memory.md) | memory 位置与索引对账、学习沉淀三态回写 |
-| rules | [update-rules.md](../references/update-rules.md) | rules 增量同步；其「退役契约对账」节每次必跑 |
-| docs | [update-docs.md](../references/update-docs.md) | 结构落点、保鲜、文头与 spec、过程产物、语义评审 |
-| crg / observation / workspace | [update-integrations.md](../references/update-integrations.md) | CRG 接入五面对账、观测台账、project-workspace 命令 |
-| agents / claude / 路径 / 运维入口 / 骨架 | [update-project-map.md](../references/update-project-map.md) | AGENTS.md 对账、CLAUDE.md 退役、路径漂移、脚本入口、骨架漂移 |
+| memory / 学习沉淀 | [update-memory.md](../references/update-memory.md) | memory 索引与位置、学习沉淀回写 |
+| rules | [update-rules.md](../references/update-rules.md) | rules 增量同步与退役契约（必跑） |
+| docs | [update-docs.md](../references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
+| crg / 观测 / workspace | [update-integrations.md](../references/update-integrations.md) | CRG 五面、观测台账、workspace 命令 |
+| agents / 路径 / 骨架 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维与骨架 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
 ## 插件自身 reference（plugin-refs）
@@ -127,8 +134,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
 - 强制迁移以机械项为主，直接落盘并列清单；机械项不适用「rules 修改需确认」。MCP 条目移除先列清单并确认，删除前备份。
 - 用户要只看报告时先给报告，不写盘。
 - **改项目 `.claude/rules/` 前必须用户确认**：可加新 / 移除过时 / 合并重复，每项确认才落盘，不自动改、不臆造。rules 是项目自定真相源，update 只提议。
-- 不改插件 reference 的规范语义：只修机械一致性（链接/表格/标注/体量提示），语义漂移列清单人工定。
+- 不修改已安装插件缓存；发现插件文档与实际行为不符只记改进候选，交插件仓处理。
 - 不改源码：只维护上下文物料。
-- 语义评审只提议不自动改：findings 全列清单交用户确认。业务意图回源已确认知识（`confirmed`），不从代码反推。不做多跳引用遍历（知识层只认声明式一跳，结构查询归 CRG）。
+- 语义评审只提议不自动改，findings 全列清单交用户确认。
+  - 业务意图回源已确认知识（`confirmed`），不从代码反推；不做多跳引用遍历（只认一跳，结构查询归 CRG）。
 - **不删第三方 docs/ 目录**（`.gitignore` 排除的）。
 - 失败不阻塞：扫不到就跳过、留建议，不报错中断。
