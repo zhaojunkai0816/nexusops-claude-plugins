@@ -25,7 +25,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 - **既有测试资产**：测试框架、套件位置、能跑哪些
 - **project.local.yaml 现状**：有无本体/模板（`project.local.yaml` / `project.example.yaml`）、已有哪些 `REPO_*` KEY、`.gitignore` 有无 `project.local.yaml` 或 `*.local` 规则
 - **敏感路径信号**：支付/资金、鉴权/权限、文件上传、外部调用、DB migration、CI/发布——作保护路径候选
-- **CRG 现状**：`.claude/code-review-graph.yaml` 是否在、图谱建没建（只记录，接入归 code-review-graph 插件自理）
+- **CRG 现状**：`project.yaml` 的 `nexusops.code_review_graph` 有没有开、图谱建没建（只记录，接入归 code-review-graph 插件自理）
 - **项目自有规范与 skill**：项目 `AGENTS.md` 有无「关键编码约定/禁止事项/文档落点」段、`.claude/rules/` 机制文件清单、`.claude/pitfalls/<栈>-pitfalls.md` 有无、`.claude/skills/` 下项目自建 skill 清单（读其 description 记触达面）——这些是 executor/architect 装配的项目特化真相源（项目特化优先于栈通用），装配方案里逐项声明接入
 - **既有基线/事实记载**：根 README 原始仓段、docs/ 里有无基线提交记载、有无散落的事实文件（如历史遗留的根级 BASELINE.md）
 
