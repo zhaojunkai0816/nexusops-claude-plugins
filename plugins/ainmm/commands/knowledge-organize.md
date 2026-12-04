@@ -4,39 +4,40 @@ argument-hint: "<整理范围或单文档动作，如：全库整理 / 改写 do
 allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
 ---
 
-# /ainmm:organize —— 知识库整理（一条命令到规范态）
+# /ainmm:knowledge-organize —— 知识库整理（一条命令到规范态）
 
-> **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
+> Windows 提示：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
 
-**进度跟踪**：开工先用 TodoWrite 按阶段建任务清单——preflight → audit → confirm → normalize → regroup → deepen → verify → iterate → report，进入置 in_progress、完成置 completed，用户全程看得到进度。
+进度跟踪：开工先用 TodoWrite 按阶段建任务清单：preflight → audit → confirm → normalize → regroup → deepen → verify → iterate → report，进入置 in_progress、完成置 completed，用户全程看得到进度。
 
 ## 不做（转交）
 
 - 文档生命周期去留（该不该留、该归谁）→ 人工决定（本命令只标 `delete-candidate`）
 - 纯机械增量漂移（链接 / 规则过时）→ 项目上下文对账
-- 老项目整体结构重组 → 项目结构重组
+- 老项目整体结构重组 → `/ainmm:ainmm-update` 的 docs 结构对账
 - 根 `README.md` 门面正文与 `AGENTS.md` 地图正文的整篇重写 → 不在本命令；只机械同步 `AGENTS.md` 目录结构段与根 README 的仓库组成行。用户点名要改时先确认职责边界，别把项目门面压成指针索引。
 
 ## 模式（按用户意图路由，不解析开关）
 
-- **默认（没特别说）**：全流程——audit → 一次确认 → refactor（全量）→ verify → 不达标迭代（最多 `refactor.max_rounds` 轮，默认 2）→ 验收记分卡。
-- **只看诊断**（「先看报告/只审计」）：只读诊断 + 动作表，不改 docs。
-- **按既有动作表执行**（「按上次报告执行」/ 指定报告目录）：读该报告的 `actions.json` 执行。
-- **单文档干预**（「改写某篇」/ 说 `generate|modify|append|rewrite` + 目标）：走本文末「单文档模式」。
-- **只写配置**（「只写配置/先初始化配置」）：只把 `nexusops.knowledge` 配置片段写入项目 `project.yaml`（经确认），不跑整理。
-- **不用再问、全做**（用户明确说）：跳过确认按全部执行。
+- 默认（没特别说）：全流程：audit → 一次确认 → refactor（全量）→ verify → 不达标迭代（最多 `refactor.max_rounds` 轮，默认 2）→ 验收记分卡。
+- 只看诊断（「先看报告/只审计」）：只读诊断 + 动作表，不改 docs。
+- 按既有动作表执行（「按上次报告执行」/ 指定报告目录）：读该报告的 `actions.json` 执行。
+- 单文档干预（「改写某篇」/ 说 `generate|modify|append|rewrite` + 目标）：走本文末「单文档模式」。
+- 只写配置（「只写配置/先初始化配置」）：只把 `nexusops.knowledge` 配置片段写入项目 `project.yaml`（经确认），不跑整理。
+- 不用再问、全做（用户明确说）：跳过确认按全部执行。
 
 ## 阶段 0 · 预检
 
-- 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`；schema 见本仓库 [project.example.yaml](../../../project.example.yaml)）。缺失 = 内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑（手动入口不因自动消费开关被静默跳过）。
+- 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`；schema 见项目根 `project.example.yaml`）。缺失 = 内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑（手动入口不因自动消费开关被静默跳过）。
 - `git status` 检查工作区；不干净时建议先提交/开分支（重构要可回滚）。
-- **方法论可用性**：知识方法论在单一 skill `ainmm:ainmm-knowledge`（references 分结构 / 内容 / 审计三份，按当前阶段读对应 reference）。
+- 方法论可用性：知识方法论在单一 skill `ainmm:ainmm-knowledge`（references 分结构 / 内容 / 审计三份，按当前阶段读对应 reference）。
   - 不可用时直接 Read 对应 reference（`${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/ainmm-knowledge/references/*.md`）。
   - 跨插件方法论（`architecture:architecture-method` 等）按路由 Skill 加载。
-  - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，**不静默假装用了**。
-- **CRG 可用性**：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
+  - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，不静默假装用了。
+- CRG 可用性：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
-- **续跑检测**：目标报告目录已有 `job.json` 且未完成项 > 0（`"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" summary --file <目录>/job.json`）→ AskUserQuestion 问「续跑（从 pending 继续，跳过已完成）还是重来」——重来须先删旧账本；续跑不重跑 done 项、不重复写盘。
+- 续跑检测：目标报告目录已有 `progress.json` 且未完成项 > 0（`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" summary --file <目录>/progress.json`）→ AskUserQuestion 问续跑还是重来。
+  - 重来须先删旧进度文件；续跑不重做 done 项、不重复写盘。
 
 ## 阶段 1 · 审计（只读）
 
@@ -50,15 +51,15 @@ nexusops-knowledge audit --root <项目根> --format json
 
 nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `docs` / `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` + `freshness.exclude` 读取后传入（配置解析交 CLI，脚本不解析 YAML）。
 
-**覆盖分析**：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
+覆盖分析：用 CRG（`get_minimal_context_tool` / `list_communities_tool` / `list_flows_tool`）取模块/链路清单，对照 `docs/services/` 契约语义、`docs/flows/`；端点/字段/列字典/模块树以代码/OpenAPI/迁移脚本/CRG 为准，不算文档缺口。CRG 不可用则扫 Controller/Facade、migration、路由/页面、deploy/compose、MQ/定时任务等代码信号。
 
-**语义评审**（默认关；用户要求或变更面大时提议做，跑前报预估量）：逐篇读正文 + 一跳引用，只报四类——矛盾、过期、双真相源、越界；`confirmed` 文档只给 diff。
+语义评审（默认关；用户要求或变更面大时提议做，跑前报预估量）：逐篇读正文 + 一跳引用，只报四类：矛盾、过期、双真相源、越界；`confirmed` 文档只给 diff。
 
-**产出** `.claude/reports/knowledge/audit-<YYYYMMDD>/`：
+产出 `.claude/reports/ainmm/knowledge/audit-<YYYYMMDD>/`：
 
 - `audit.md`：六维摘要 + 逐项证据（`file:line`）+ 评分
 - `actions.json`：动作表（schema 见下）
-- `job.json`：可续跑账本——`"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" init --file <报告目录>/job.json --id <YYYYMMDD>-<slug> --kind knowledge-refactor --baseline "$(git rev-parse --short HEAD)" --item <动作id>（逐个）`，项 ID 与 `actions.json` 的动作 id 一一对应
+- `progress.json`：可续跑进度：`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" init --file <报告目录>/progress.json --id <YYYYMMDD>-<slug> --kind knowledge-refactor --baseline "$(git rev-parse --short HEAD)" --item <动作id>（逐个）`，项 ID 与 `actions.json` 的动作 id 一一对应
 - 配置缺失时附可粘贴的 `nexusops.knowledge` 片段
 
 ### 审计六维
@@ -100,9 +101,9 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 阶段 2 · 一次确认
 
-汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` **一次**问范围：**全部整理（推荐）** / 仅 P0 / 选目录 / 先看报告。用户明确说「不用问了，全做」时跳过确认按全部执行。不逐条骚扰。
+汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` 一次问范围：全部整理（推荐） / 仅 P0 / 选目录 / 先看报告。用户明确说「不用问了，全做」时跳过确认按全部执行。不逐条骚扰。
 
-**阶段 3–5 逐项过账**（`"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py"`，`--file <报告目录>/job.json` 下同）：每个动作执行前 `item --file … claim <动作id>`、落盘且回归通过后 `complete <动作id>`、失败 `fail <动作id> --reason "<一句话>"`（**不中断其余，继续下一项**）、范围外确认不做 `skip <动作id> --reason`。中断后重入走阶段 0 的续跑检测，重放只做未完成项。
+阶段 3–5 逐项记录进度（`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py"`，`--file <报告目录>/progress.json` 下同）：每个动作执行前 `start <动作id>`、落盘且回归通过后 `complete <动作id>`、失败 `fail <动作id> --reason "<一句话>"`（不中断其余，继续下一项）、范围外确认不做 `skip <动作id> --reason`。中断后重入走阶段 0 的续跑检测，重放只做未完成项。
 
 ## 阶段 3 · 格式规范化（全量，不只修命中的）
 
@@ -123,7 +124,9 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 按 `nexusops-knowledge docs new` 的类型清单与项目 `docs/README.md` 对账目标结构：
 
 - 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
-- **存量 `data-model/`**：数据架构设计（ER / 约束 / 索引推导 / 取舍）并入 `architecture/<子系统>/`；字段字典 / DDL 直接读模型代码 / 迁移脚本，不迁移清单；清空后删目录。数据架构新产出同样落 `architecture/`，不重建独立目录。
+- 存量 `data-model/`：数据架构设计（ER / 约束 / 索引推导 / 取舍）并入 `architecture/<子系统>/`。
+  - 字段字典 / DDL 直接读模型代码 / 迁移脚本，不迁移清单；清空后删目录。
+  - 数据架构新产出同样落 `architecture/`，不重建独立目录。
 - 重复/语义重叠文档合并（保留信息全的一份，另一份加指向）。
 - 单文件 >500 行或单目录 >10 文件 → 按「总览 + 每域一文件」拆分。
 - 缺失目录/主题文档 → `generate`；派生清单（端点/字段/列/依赖）不生成文档，直接读代码/DDL/OpenAPI/CRG。
@@ -132,7 +135,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 阶段 5 · 深度补全（子代理直派）
 
-按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `general-purpose` 子代理并行。**不使用外部编排角色 agent**——architect 的前置是过审需规，反向补知识文档会越界拒绝；方法论由子代理按路由表加载。
+按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `general-purpose` 子代理并行。不使用外部编排角色 agent：architect 的前置是过审需规，反向补知识文档会越界拒绝；方法论由子代理按路由表加载。
 
 - `<methodology-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/content.md`
 - `<layout-file>` = `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/structure.md`
@@ -171,14 +174,14 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 ## 阶段 6 · 复核与迭代
 
-跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。
+跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。
 
 收尾同步（只做机械对账，不重写正文）：
 
 - `AGENTS.md`「目录结构」段：移动改变了顶层结构时对账。
 - `docs/README.md` 知识地图：与实际目录一致。
 - 根 `README.md`：仓库组成变化时只同步「仓库里有什么」一行，门面正文不重写。
-- 根 `CLAUDE.md` 存在 → 按 `ainmm:update` 的合并退役口径处理（独有内容并入 `AGENTS.md`、Claude Code 专属移 `.claude/rules/`）后删除，不新建。
+- 根 `CLAUDE.md` 存在 → 按 `ainmm:ainmm-update` 的合并退役口径处理（独有内容并入 `AGENTS.md`、Claude Code 专属移 `.claude/rules/`）后删除，不新建。
 
 ### 验收记分卡（Definition of Done）
 
@@ -194,9 +197,9 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 
 ## 阶段 7 · 收尾
 
-**对用户怎么说**：先说结论（知识库整理到什么程度、主要改了什么），再给报告路径与验收记分卡，最后列残留项与下一步精确命令；用户可见文本不出现内部代号（脚本名、内部枚举），报告文件里可以保留。
+对用户怎么说：先说结论（知识库整理到什么程度、主要改了什么），再给报告路径与验收记分卡，最后列残留项与下一步精确命令；用户可见文本不出现内部代号（脚本名、内部枚举），报告文件里可以保留。
 
-- 报告落 `.claude/reports/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令；附账本摘要（`"${CLAUDE_PLUGIN_ROOT}/scripts/job-ledger.py" summary`——done/failed/skipped 计数与降级记录），收尾 `phase --set report` 关账。
+- 报告落 `.claude/reports/ainmm/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令；附进度摘要（`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" summary`：done/failed/skipped 计数与失败记录），收尾 `phase report`。
 - 删除/归档动作不在本命令执行：标 `delete-candidate`，由人工核对存活副本 / 证据后处置（归位优先）。
 - 改动不自动提交；提示在分支上 review 后提交。
 
@@ -208,22 +211,22 @@ unknown/assumed；业务 why 不凭代码臆断；正文块 ≤300 字、列举�
 - `index` / `freshness.exclude` / `audit.exclude` / `audit.depth_threshold`
 - `refactor.max_rounds` / `refactor.batch_size`
 
-字段语义与默认值见项目根 `project.example.yaml`（schema 真相源），本命令只解释消费方式。无配置 → 内置默认，不阻塞；全流程确认时可选写入 `enabled: true` + `index.root_mode: directories`。**改配置后需重新触发整理才生效。**
+字段语义与默认值见项目根 `project.example.yaml`（schema 真相源），本命令只解释消费方式。无配置 → 内置默认，不阻塞；全流程确认时可选写入 `enabled: true` + `index.root_mode: directories`。改配置后需重新触发整理才生效。
 
 ## 单文档模式（generate / modify / append / rewrite）
 
 - `generate`：产新知识页草稿（只写不可推导的语义/决策/规则；派生清单不生成）；落点按既有轴。
 - `modify` 局部修订 · `append` 追加节 · `rewrite` 整页重写。
-- 目标 frontmatter 有 `confirmed` → 降级为**修订建议模式**（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
+- 目标 frontmatter 有 `confirmed` → 降级为修订建议模式（只产 diff，不直接写盘）；无 `confirmed` → 可直接写。
 - 写法对照 `ainmm:ainmm-knowledge`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注。
-- **外部参考文件**（设计稿/API 文档等，用户提供时）：作输入，引用其结论时标来源，不整篇搬运。
+- 外部参考文件（设计稿/API 文档等，用户提供时）：作输入，引用其结论时标来源，不整篇搬运。
 
 ## 红线
 
-- 有 `confirmed` 的文档禁直接覆盖——propose diff 是唯一通路（确认态保护）。
+- 有 `confirmed` 的文档禁直接覆盖：propose diff 是唯一通路（确认态保护）。
 - 方法论加载失败要显式降级并标注「低置信 / 未加载方法论」，不静默假装；跨插件 skill 不可用时用代码证据兜底。
 - AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（spec/需规用 `metadata.status`，不标此句）；业务规则语义（为什么）不凭代码臆断，留白人工补。
-- 架构内容禁绕过 `architecture:architecture-method` 裸写——无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
+- 架构内容禁绕过 `architecture:architecture-method` 裸写：无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
 - 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对链接，禁绝对路径。
 - 入口 README（`docs/README.md`、目录 README）不写 frontmatter；根 `README.md` 是项目门面、`AGENTS.md` 是地图，只同步目录行，禁整篇重写成指针索引。
 - 删除/归档不执行（交人工核对存活副本 / 证据）；移动用 `git mv`；不自动提交。
