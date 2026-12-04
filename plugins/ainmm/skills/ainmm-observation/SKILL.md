@@ -148,7 +148,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 漏触发与过度触发是候选信号，不是定罪。
 - 不手算指标：数字只出自 `nexusops-observability report`，模型只解释。
 - 已知局限写进 §0：
-  - 子代理内部 hook 随会话触发，mod 补采按 agentId 归型（老版无 mod 时仅靠快照兜底）。
+  - 子代理 hook 未验证。
   - 意图分桶是关键词近似。
   - mod 事件仅 Claude Code ≥v2.1.287。
   - err 判定是尽力解析。
