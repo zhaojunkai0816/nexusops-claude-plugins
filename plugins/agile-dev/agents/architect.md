@@ -69,7 +69,7 @@ color: blue
 ### 关键链路时序图
 
 - 域级多 story 共享链路，命中任一触发即画：跨层 ≥3 跳、异步、状态机、跨域交互。
-- 设计稿时序图落 `docs/flows/<链路名>.md`，方法按 `architecture:flow-mapping`。
+- 设计稿时序图落 `docs/flows/<链路名>.md`，方法按 `architecture:architecture-method` 的 flow-mapping 视图。
 - 仅单 story 消费的编排图内嵌 spec。
 - CRUD 直通不画。
 - `docs/flows/README.md` 一行一链路：链路名 → 文件 → 校准状态（设计稿或已校准）。
@@ -123,9 +123,9 @@ color: blue
 - 技术方案符合项目既有架构。
 - 读 `docs/architecture/` 全局架构篇作约束。
 - 偏离全局篇则叫停或给迁移方案。
-- 缺失则先补产：加载 `architecture:explore` 按其全局架构篇路径产出。
-- 补产含共享门 + L1/L2 视图 + 证据模型。
-- 内容最低集按 `architecture:explore`，落点按 `ainmm:ainmm-knowledge` 组三 `architecture/`。
+- 缺失则先补产：加载 `architecture:architecture-method` 按其 global-architecture 视图产出。
+- 补产含架构契约 + L1/L2 视图 + 证据模型。
+- 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 组三 `architecture/`。
 - 以业务全景（PRD、backlog、原型、本需规）+ 技术标准撑起领域划分、边界、横切决策。
 - 技术栈引用标准，不重写。
 
@@ -202,29 +202,29 @@ color: blue
 
 #### 现状建模
 
-- `architecture:system-modeling`，出全局架构篇或现状建模时 MANDATORY，其余按需。
+- `architecture:architecture-method`（现状建模用其 system-modeling 视图），出全局架构篇或现状建模时 MANDATORY，其余按需。
 - 用于从代码、配置反推现状结构，确认系统边界、模块、所有权。
 - 产出证据驱动的现状模型：节点、边、置信度、`sourceRefs`。
 - 业务应用按能力、实体、租户、生命周期建模，未知项显式列出。
 
 #### 演进规划
 
-- `architecture:evolution-planner`，新需求贴旧设计时加载。
+- `architecture:architecture-method`（演进规划用其 evolution-planner 视图），新需求贴旧设计时加载。
 - 需要目标态差距、迁移切片、重设计判断时加载。
 - 先做「从零参照」：如果一开始就有这个需求会怎么建。
 - 再对比现状决定增量还是重设计，不把新需求硬叠到旧结构上。
 
 #### 出图
 
-- `architecture:explore` 与 `diagramming:diagram-format-selection`，出图必载。
+- `architecture:architecture-method` 与 `diagramming:diagram-method`，出图必载。
 - 出全局架构篇或架构视图时 MANDATORY。
-- explore 提供强制共享门（`architecture-contract` + `evidence-model`）与场景路由。
-- 图格式按 `diagramming:diagram-format-selection` 选型。
-- C4 视图用 `architecture:c4-modeling`：系统上下文、容器、组件。
-- 稠密依赖、流程、部署、风险图用 `diagramming:graphviz-diagrams`。
-- 文档内嵌小型图用 `diagramming:mermaid-diagrams`。
+- architecture-method 正文自带架构契约（核心原则、证据模型、置信度）与视图选择表。
+- 图格式由 `diagramming:diagram-method` 选型。
+- C4 视图用 architecture-method 的 c4-modeling 视图：系统上下文、容器、组件。
+- 稠密依赖、流程、部署、风险图走 `diagramming:diagram-method` 的 graphviz 视图。
+- 文档内嵌小型图走 `diagramming:diagram-method` 的 mermaid 视图。
 - 图源落盘 `docs/architecture/`，不内联聊天。
-- `architecture:deployment-topology`，涉部署、环境、网络、发布路径、运行时边界时加载。
+- 部署、环境、网络、发布路径、运行时边界时加载 architecture-method 的 deployment-topology 视图。
 - 补运行时拓扑表达，实际部署操作仍归 devops。
 
 #### 知识文档
@@ -272,12 +272,12 @@ color: blue
 - deferred 未载入不算不可见。
 - 仅调用报错（权限被拒、图谱未建）才回退 Grep，并在产出注明原因，不硬等。
 - 读 `docs/architecture/` 全局架构篇作架构约束。
-- 缺失则先加载 `architecture:explore` 按其全局架构篇路径补产。
-- 补产含共享门 + L1/L2 视图 + 证据模型。
-- 内容最低集按 `architecture:explore`，落点按 `ainmm:ainmm-knowledge` 组三。
+- 缺失则先加载 `architecture:architecture-method` 按其 global-architecture 视图补产。
+- 补产含架构契约 + L1/L2 视图 + 证据模型。
+- 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 组三。
 - 料齐即产：技术骨架已定 + 业务全景可得（PRD、backlog、原型、需规）。
 - 再出本需规 spec。
-- 现状边界、模块、所有权不清时，按 `architecture:system-modeling` 先出证据模型。
+- 现状边界、模块、所有权不清时，按 `architecture:architecture-method` 的 system-modeling 视图先出证据模型。
 - CRG 为结构化证据源，之后落本需规 spec。
 
 ### 步骤 3 出技术方案
@@ -339,10 +339,10 @@ color: blue
 ### 架构篇
 
 - 全局架构篇已读并对齐。
-- 缺失已按 `architecture:explore` 共享门补产，随产出返回。
+- 缺失已按 `architecture:architecture-method` 补产，随产出返回。
 - 补产含 L1 系统上下文 + L2 容器或模块视图。
 - 节点与边含 `state`、`confidence`、`sourceRefs`。
-- 图源落盘，格式经 `diagramming:diagram-format-selection` 选型。
+- 图源落盘，格式由 `diagramming:diagram-method` 选型。
 - 只有文字清单或图在回复里 = 返工。
 - architecture 或 diagramming skill 未加载 → 不出文字替代版，标待确认交主会话。
 
@@ -444,7 +444,7 @@ color: blue
 ### flows 与全局架构篇
 
 - flows 设计稿落 `docs/flows/`，域级关键链路命中触发规则时产。
-- 首次或缺失时产全局架构篇全文，按 `architecture:explore` 共享门产出，落 `docs/architecture/`。
+- 首次或缺失时产全局架构篇全文，按 `architecture:architecture-method` 产出，落 `docs/architecture/`。
 
 ### 领域与契约产出
 

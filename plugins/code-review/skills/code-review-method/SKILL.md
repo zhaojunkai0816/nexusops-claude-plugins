@@ -108,14 +108,14 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 [go-backend]: references/go-backend-review.md
 
-系统级架构风险查 `architecture:risk-review`。Python 与 Go 清单按 P0/P1/P2 排序。
+系统级架构风险查 `architecture:architecture-method`。Python 与 Go 清单按 P0/P1/P2 排序。
 
 ### 可维护性高频信号
 
 - 命名表意、复杂度、魔法数。
 - 重复（同模式 ≥3 处即一类）。
 - 新增前未先减：能删/复用的旧结构没处理就叠新抽象。
-- 新需求与旧设计冲突：先做「从零会怎么建」的参照（`architecture:evolution-planner`），再决定增量还是重设计。
+- 新需求与旧设计冲突：先做「从零会怎么建」的参照（`architecture:architecture-method`），再决定增量还是重设计。
 - 同一决定存在多处。
 - 行为变了注释/文档没跟着。
 - 注释复述代码或零价值，过程语言代替机制说明。

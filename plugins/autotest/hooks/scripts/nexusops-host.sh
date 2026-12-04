@@ -40,7 +40,7 @@ fi
 # 输出一次会话起点提示（仅 doctor / doctor-bin 缺依赖时）
 emit_doctor() {
   local label="$1" detail="$2"
-  local msg="${label} 代码检查未启用：本机缺少或无法运行 nexusops-host / node，本次会话会跳过${detail}。安装 nexusops-host（Node 24+，随团队 CLI 分发）后自动恢复。"
+  local msg="${label} 代码检查未启用：当前会话找不到 nexusops-host 或 node，本次会话跳过${detail}。若已安装，重开终端或重启 IDE 让 PATH 生效后自动恢复；未安装则先装 nexusops-host（Node 24+，随团队 CLI 分发）。"
   local esc
   esc=${msg//\\/\\\\}
   esc=${esc//\"/\\\"}
