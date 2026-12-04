@@ -1,6 +1,6 @@
 # Allure 报告规范（硬约束）
 
-> 操作（装饰器速查、生成查看）查 `autotest:pytest-api-autotest` 的「三、Allure 装饰与报告」节。
+> 操作（装饰器速查、生成查看）查 SKILL.md「三、Allure 装饰与报告」节。
 > 基建类名约定：下文 `allure_utils` / `apply_common_allure_labels` / `attach_json` 等为项目 allure 工具，agent 运行时 Grep 项目现有 allure 工具确认，按等价基建替换，不假设项目有某个工具。
 > 关联：测试目录组织与四层边界见 [structure-rules.md](structure-rules.md)。
 

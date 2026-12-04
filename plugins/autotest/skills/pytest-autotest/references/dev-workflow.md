@@ -2,7 +2,7 @@
 
 规则硬约束（四层边界 / 断言纪律 / Allure 规范 / 建模规范）在各规则篇（文内决策点已链接），本文件只讲流程与模板。设计用例的需求侧 / 实现侧双入口在「二」合流。
 
-> 其他场景：审查测试代码走本 skill 审查形态（[architecture-review.md](architecture-review.md)），BDD 流程测试走 `autotest:pytest-bdd`，utils 单测走 `autotest:pytest-unit-test`。
+> 其他场景：审查测试代码走本 skill 审查形态（[architecture-review.md](architecture-review.md)），BDD 流程测试走 [bdd.md](bdd.md)，utils 单测走 `autotest:pytest-unit-test`。
 
 ## 项目硬约定（搭之前必读，按项目实际确认）
 
@@ -173,7 +173,7 @@ class UserService:
         return data
 ```
 
-> Service 注入 `AO`+`Factory`（禁直持 `api_client`、禁持 Fake、禁手搓 Request），只用硬断言，返回业务数据不抛包装类。断言纪律见 [assertion-rules.md](./assertion-rules.md)。
+> Service 注入 `AO`+`Factory`（禁直持 `api_client`、禁持 Fake、禁手搓 Request），只用硬断言，返回业务数据不抛包装类。断言纪律见 [assertion-rules.md](assertion-rules.md)。
 
 四件套建好后，在项目测试 conftest 加 session 级 fixture，用例才能注入：
 
@@ -255,7 +255,7 @@ Controller → Service → 抛业务异常（如有 `BizException(CommonResultCo
 
 ### 6. 负向用例绕过 Service 直调 AO
 
-正向走 Service，负向必须直调 AO：Service 内部硬断言成功，负向若走 Service 会被它先挡掉。拿到失败响应后用 `check_failed` + `check_msg_contains`。完整断言纪律见 [assertion-rules.md](./assertion-rules.md) 规则四。
+正向走 Service，负向必须直调 AO：Service 内部硬断言成功，负向若走 Service 会被它先挡掉。拿到失败响应后用 `check_failed` + `check_msg_contains`。完整断言纪律见 [assertion-rules.md](assertion-rules.md) 规则四。
 
 ### 经验捷径表（信号 → 决策）
 

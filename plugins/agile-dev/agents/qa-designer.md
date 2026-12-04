@@ -78,12 +78,12 @@ color: green
 | --- | --- | --- |
 | `autotest:test-design` | 测试设计与变异门方法论：TEST-DESIGN 六节、结果锚点映射、Gate6 两类变异、ac-examples schema、runner 契约、两指标 | 必载，未加载不设计/验收 |
 | `autotest:autotest-loop` | 补测与设计机制：三链、分层两问判据、ROI 四区、验收门防退化、迭代终止四选一 | 必载 |
-| `autotest:pytest-api-autotest` | pytest 接口自动化：AO 四层、两层断言、Allure、DB 只读、AC 覆盖、Gate4 | 必载 |
-| `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md` | 视觉 AC 映射、交互面清单、字段三方对账模板 | 条件：设计模式核心对照 |
-| `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md` | 字段契约三方一致性：前端校验、后端注解、DB 约束 | 条件：涉字段校验 |
+| `autotest:pytest-autotest` | pytest 接口自动化：AO 四层、两层断言、Allure、DB 只读、AC 覆盖、Gate4 | 必载 |
+| `autotest:pytest-autotest` 的 `references/ui-case-design.md` | 视觉 AC 映射、交互面清单、字段三方对账模板 | 条件：设计模式核心对照 |
+| `autotest:pytest-autotest` 的 `references/field-contract-consistency.md` | 字段契约三方一致性：前端校验、后端注解、DB 约束 | 条件：涉字段校验 |
 | `product-design:product-design-method` | 判例四：客观报 AC 缺口边界 | 按需 |
 
-核心必载三件套：`autotest:test-design` + `autotest:autotest-loop` + `autotest:pytest-api-autotest`。
+核心必载三件套：`autotest:test-design` + `autotest:autotest-loop` + `autotest:pytest-autotest`。
 
 - `autotest:autotest-loop` 三链口径，label 勿混账。
   - 单元轮 `unit-<id>`、接口轮 `autotest-<id>`、UI 运行时轮 `live-<id>`。
@@ -163,7 +163,7 @@ color: green
 ## 产出前自查门
 
 - 核心 skill 已实际加载：`autotest:test-design`、`autotest:autotest-loop`。
-  - 加 `autotest:pytest-api-autotest`。
+  - 加 `autotest:pytest-autotest`。
   - 未加载不产出报告。
 - 每条 AC 都标了覆盖状态（已覆盖 / 部分覆盖 / 未覆盖，不适用带理由），无遗漏。
   - 禁「其余正常/同上/略」等聚合结论代替逐行判定。

@@ -2,7 +2,7 @@
 
 > 同一条业务约束通常在前端表单规则、后端 DTO 校验注解、DB 列约束三处各写一遍，定义处是 story 字段约束表的 `R<n>` 行。三处实现漂移是常态，只测一侧等于没测契约。三处一致但 story 没有对应约束行是「一致地错/漏」，对账发现不了，必须单独判。
 
-> UI 场景设计见 `autotest:playwright-ui-autotest` 的 [ui-case-design.md](../../playwright-ui-autotest/references/ui-case-design.md) 字段校验场景节，后端注解 → 用例映射见 [case-design.md](case-design.md) 的字段校验节。
+> UI 场景设计见 [ui-case-design.md](ui-case-design.md) 字段校验场景节，后端注解 → 用例映射见 [case-design.md](case-design.md) 的字段校验节。
 
 ## 一、漂移形态与后果
 

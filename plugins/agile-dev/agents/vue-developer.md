@@ -63,7 +63,7 @@ color: cyan
 | `vue:vue-performance` | 性能：v-if vs v-show、computed 拆分、虚拟滚动、路由懒加载/异步组件、shallowRef、防抖节流 | 条件：性能影响评估为「有」必载，判定为「无」也留评估结论 |
 | `vue:vue-test` | Vue 组件测试：Vitest + @vue/test-utils、stubs/emitted 断言、jsdom 坑 | 条件：写 Vue 组件测试批次，与 tdd 配合，Vue 写法以此为准 |
 | `web:web-unit-test` | 前端组件/单元测试通用：分层判定、断言纪律、mock 边界、覆盖率、AC 追溯 | 条件：写组件/单元测试批次，与 vue:vue-test 一起加载 |
-| `autotest:playwright-ui-autotest` | Playwright UI 自动化：场景设计、工程结构、落码 | 条件：项目用 Playwright 跑 UI 测试 |
+| `autotest:pytest-autotest` | Playwright UI 自动化：场景设计、工程结构、落码 | 条件：项目用 Playwright 跑 UI 测试 |
 | `tdd:tdd-method` | TDD 红-绿-重构，Gate3 先失败后实现 | 条件：写测试批次 |
 | `devops:docker` | Docker 资产：镜像源（国内 ddn-k8s/arm64 后缀/pin 版本/本地已有镜像优先）、前端 nginx、compose | 条件：写改前端 Dockerfile、nginx、compose，纯组件不加载 |
 | `security:frontend-anti-tamper` | 前端反调试/反爬：决策树、探测器选型、误伤控制 | 按需：涉禁 F12、防 DevTools、防爬 |

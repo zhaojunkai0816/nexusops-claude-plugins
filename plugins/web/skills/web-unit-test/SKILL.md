@@ -16,7 +16,7 @@ user-invocable: false
 | hooks / composables / store 逻辑 | 单元测试 | `renderHook` / `withSetup` |
 | 组件渲染与交互（表单、列表、开关、错误态） | 组件测试 | Testing Library + jsdom |
 | 多组件协作 + 真实路由 | 组件集成 / E2E | 少量集成测试或 Playwright |
-| 页面流程、跨页导航、真实接口、权限 | E2E | `autotest:playwright-ui-autotest` |
+| 页面流程、跨页导航、真实接口、权限 | E2E | `autotest:pytest-autotest` |
 | 视觉/布局/响应式 | 视觉回归 / 人工 | Playwright 截图或人工验收 |
 
 - 断言能脱离真实浏览器 + 真后端成立 → 组件/单元测试。
@@ -40,7 +40,7 @@ it.each([
 ```
 
 - 表单 schema 是纯逻辑：边界矩阵（min-1/min/max/max+1、多字节、精度）优先在 schema 单测穷举。
-- schema 单测不替代 UI 绑定测试（错误消息挂到字段）和后端校验，字段契约见 `autotest:pytest-api-autotest`。
+- schema 单测不替代 UI 绑定测试（错误消息挂到字段）和后端校验，字段契约见 `autotest:pytest-autotest`。
 
 ### 范式二：hook / composable
 
@@ -177,7 +177,7 @@ export default defineConfig({
 - 测试目录跟随项目现状（`tests/unit/` 或与被测同级 `*.spec.ts`）。
 - 无约定时与被测模块同目录，便于镜像查找。
 - 自定义组件或 UI 库吞 `data-testid` 时先查透传，不改 `querySelector` 绕过。
-- 自愈选器与视觉回归归 `autotest:playwright-ui-autotest`，单测不复制。
+- 自愈选器与视觉回归归 `autotest:pytest-autotest`，单测不复制。
 
 ## 九、Flaky 用例分类
 

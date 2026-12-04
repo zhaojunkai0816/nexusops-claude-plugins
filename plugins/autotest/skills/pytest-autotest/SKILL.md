@@ -1,25 +1,27 @@
 ---
-name: pytest-api-autotest
-description: "pytest 接口测试方法论与工程落地：AO 四层、两层断言、用例设计、AC 覆盖、接口/E2E 验证、多环境配置、架构审查与工具链（uv + ruff）。当用户要「pytest 接口自动化、DB 只读断言、从需求/story 写接口测试、字段校验对账、前后端与数据库约束一致性、接口/E2E 自动化、搭分层骨架、新建测试模块、审查测试代码架构、多环境跑测试」时使用。"
+name: pytest-autotest
+description: "pytest 自动化测试方法论与工程落地：接口用例（AO 四层、两层断言、Allure 分层、DB 只读、用例双入口、字段对账矩阵、多环境与账号池、能力门控）、BDD 业务流程剧本（Gherkin、tests/bdd/ 大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）与 UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层、E2E 运行口径）。当用户要「pytest 接口自动化、写业务流程测试、加 .feature 测试、审批或全生命周期场景、设计 UI 测试场景、写 Playwright/E2E 测试、选选择器、flaky 排查、page object、DB 只读断言、从需求/story 写接口测试、字段校验对账、搭分层骨架、审查测试代码架构、多环境跑测试」，或提到 pytest-bdd/Gherkin/Playwright/E2E/page object 时使用。"
 user-invocable: false
 paths:
   - "**/*.py"
+  - "**/*.feature"
+  - "**/*.spec.ts"
 ---
 
-# pytest-api-autotest —— pytest 接口测试一体
+# pytest-autotest —— pytest 接口、剧本与 UI 测试一体
 
-自包含、不读项目本地规则文件、不凭记忆；决策骨架在下方六节，细节以「按形态路由」表指向的 references 为单一真相源。
+自包含、不读项目本地规则文件、不凭记忆；决策骨架在下方各节，细节以「按形态路由」表指向的 references 为单一真相源。
 
 ## 按形态路由
 
 | 你要做什么 | 走哪 | 读什么 |
 | --- | --- | --- |
 | 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读） |
+| 写多步骤业务流程/审批流/全生命周期剧本 | BDD 形态 | [bdd.md](references/bdd.md)（适用边界先行，过不了边界走 pytest 编排） |
+| 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui.md](references/ui.md)（端到端主线 + 选器/断言/隔离/自愈） |
 | 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状清单） |
 | 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
 | 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
-
-## 决策骨架（六节速览，细节以上表 references 为准）
 
 ## 一、AO 四层落地
 
@@ -95,13 +97,28 @@ paths:
 - AC 逐条核对 covered / gaps / redundant，全覆盖不强行造、有缺口不瞒。
 - 校验注解对账复核：带 jakarta 注解的接口都有对账矩阵，每条 covered / n-a / skip 有着落，矩阵与实际用例对得上，无静默遗漏。
 
+## 形态分派（BDD / UI）
+
+接口用例之外有两种形态，按场景判定进哪个视图。
+
+流程剧本（BDD）：
+
+- 判定问句：这条场景讲不讲得出一个业务故事（作为谁、为某目的、做某事、得到某业务结果）？
+- 讲得出且 PM 会想读 → 读 [bdd.md](references/bdd.md)，全进 `tests/bdd/`。
+- 讲不出、本质是「N 种输入 × 断言」（负向越权矩阵、断言密集、数据驱动）→ pytest 编排，归 `feature_*/api/`。
+
+UI 自动化：
+
+- 页面流程、选器、视觉 AC、E2E 运行口径 → 读 [ui.md](references/ui.md)。
+- 页面级真 e2e 进 `tests/bdd/e2e/`，与 BDD 共享 features 池。
+
 ## References（按触发读，不全文预读）
 
-「按形态路由」表已覆盖开发 / 审查 / 红线 / 多环境入口；路由表未覆盖、按动作触发的两篇：
+「按形态路由」表已覆盖开发 / BDD / 审查 / 红线 / 多环境入口；路由表未覆盖、按动作触发的：
 
 - 建断言层时读 [assets/assert_utils.py](assets/assert_utils.py)。
 - 模板含硬 `require_*` + 软 `check_*` 与点分字段/列表断言。
 - 复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
-- 产字段对账矩阵时读 [field-contract-consistency.md](references/field-contract-consistency.md)。
+- 字段对账矩阵见 [field-contract-consistency.md](references/field-contract-consistency.md)。
 - 该篇覆盖前端规则 × 后端注解 × DB 约束对账、判定处置与边界口径。
 - 只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。

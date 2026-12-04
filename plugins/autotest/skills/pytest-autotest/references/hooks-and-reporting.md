@@ -15,7 +15,7 @@
 | `pytest_bdd_step_func_lookup_error(..., exception)` | 步骤文本找不到定义 | 缺 step 的报告化（比裸报错友好） |
 
 - 参数里的 `feature` / `scenario` / `step` 是解析对象：`.name`、`.tags`、`.keyword`、`.line_number` 可用，按 tag/名字做逻辑不用解析 nodeid 字符串。
-- 团队现状：`@smoke` → Allure severity 映射走 pytest 原生 `pytest_collection_modifyitems`（tag 已自动变 mark），需要时在 `tests/bdd/conftest.py` 加。根 conftest 已有 api/ui 路径自动打标 hook 的，两个 hook 各写各的职责不混写，打标口径见 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」marker 节：
+- 团队现状：`@smoke` → Allure severity 映射走 pytest 原生 `pytest_collection_modifyitems`（tag 已自动变 mark），需要时在 `tests/bdd/conftest.py` 加。根 conftest 已有 api/ui 路径自动打标 hook 的，两个 hook 各写各的职责不混写，打标口径见 [structure-rules.md](structure-rules.md)「三」marker 节：
 
 ```python
 def pytest_collection_modifyitems(items):
@@ -62,7 +62,7 @@ pytest -v --gherkin-terminal-reporter
 
 ## conftest 放哪
 
-- BDD 全域 hook/marker 逻辑 → `tests/bdd/conftest.py`（steps 收编 import、`scenario_context`、severity 映射都在这里，分工见 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」conftest 分层）。
+- BDD 全域 hook/marker 逻辑 → `tests/bdd/conftest.py`（steps 收编 import、`scenario_context`、severity 映射都在这里，分工见 [structure-rules.md](structure-rules.md)「三」conftest 分层）。
 - 只影响单个 feature 的 hook → 该 feature 子目录 conftest（按需）。
 - api/ui 目录路径自动打标 hook → 项目根 conftest（跨 api/ui 轮全量生效）。
 - 全局报告类（cucumberjson 配置在 CLI/ini）不受 conftest 影响。

@@ -46,7 +46,7 @@
 | 基础设施层 | 中 | 文件解析/类型映射/分页工具/拦截器/仓储契约 | 纯逻辑直测（便宜区）；方言依赖行为走真库容器（见下） | 否（真库容器集成单列） |
 | 协议/入口层 | 精而不多 | 见入口层节 | 纯单测 + standalone 帧测试，禁全量容器启动 | 否 |
 | 前端逻辑层 | 中 | 组件逻辑 / hooks / composables / 请求拦截器 / 校验 schema | vitest + jsdom + testing-library（`web:web-unit-test`） | — |
-| 前端页面层 | 精而不多 | 页面流程、跨页导航、真实接口、权限 | Playwright E2E（`autotest:playwright-ui-autotest`） | 是（真栈） |
+| 前端页面层 | 精而不多 | 页面流程、跨页导航、真实接口、权限 | Playwright E2E（`autotest:pytest-autotest` 的 ui.md 视图） | 是（真栈） |
 | 前端视觉层 | 按 AC | 布局 / 响应式 / 品牌视觉 / 动效 | 截图回归 + 人工验收（AC 逐条映射） | — |
 | 接口自动化 | 全集行为 | 真栈接口契约、统一响应、业务流程、UI | pytest AO + Playwright，真栈 | 是（必须） |
 
@@ -101,23 +101,23 @@
 ├─ 组件内部逻辑、hooks/composables、工具函数、表单 schema、请求拦截器
 │   └─ 组件/单元测试（vitest + jsdom + testing-library；`web:web-unit-test`）
 ├─ 页面流程、跨页导航、真实接口、权限、空/加载/错误态
-│   └─ Playwright E2E（真浏览器 + 真后端；`autotest:playwright-ui-autotest`）
+│   └─ Playwright E2E（真浏览器 + 真后端；`autotest:pytest-autotest`）
 ├─ 视觉呈现、布局、响应式、浮层行为、a11y
 │   └─ E2E 语义断言 / 截图回归 / 显式人工验收（视觉 AC 逐条映射，不虚标）
 └─ 字段约束（必填/长度/格式/精度）
     └─ 三层各有职责：schema 单测穷举边界 → UI 测前端拦截与错误挂载 → API 测后端拒绝
-       （三方一致性对账见 `autotest:pytest-api-autotest` 的 field-contract-consistency.md）
+       （三方一致性对账见 `autotest:pytest-autotest` 的 field-contract-consistency.md）
 ```
 
 - 组件单测不替代 E2E：jsdom 无真实布局、无真栈契约，跨页流程必须 E2E。
 - E2E 不替代组件单测：用 E2E 验组件内部边界既慢又脆，能脱离真栈成立的断言下沉到 vitest。
 - UI 负向不替代 API 负向：前端校验可绕过，后端拒绝必须由接口用例证明。
-- 视觉 AC 不能只靠「页面能打开」：每条视觉 AC 映射到具体断言或显式 manual（见 `autotest:playwright-ui-autotest` 的 ui-case-design「AC 分层」节）。
+- 视觉 AC 不能只靠「页面能打开」：每条视觉 AC 映射到具体断言或显式 manual（见 `autotest:pytest-autotest` 的 `references/ui-case-design.md`「AC 分层」节）。
 
 ## 4. 与覆盖率闭环（autotest-loop）的关系
 
 - 补测轮判层：缺口落在哪一层 → 按「两问判据」决策树定补测手段 → 四区分级排优先级（见 [methodology.md](methodology.md)「ROI」节）
-- 接口用例扩充按 AC 走（`autotest:pytest-api-autotest`），入口层契约补全走本文件「入口层」节
+- 接口用例扩充按 AC 走（`autotest:pytest-autotest`），入口层契约补全走本文件「入口层」节
 - 期望去重：这条期望在下层单测或接口自动化里没有重复（见「落地 Checklist」节）
 
 ## 5. 落地 Checklist

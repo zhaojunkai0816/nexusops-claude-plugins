@@ -1,6 +1,6 @@
 # UI 多环境配置（baseURL / 账号池 / 登录态 / 能力门控 / 受保护环境）
 
-> 配置载体与八段模型总纲见 [environment-config.md](../../pytest-api-autotest/references/environment-config.md)，本文件只写 UI 差异。
+> 配置载体与八段模型总纲见 [environment-config.md](environment-config.md)，本文件只写 UI 差异。
 
 ## 一、环境模型（web 段）
 

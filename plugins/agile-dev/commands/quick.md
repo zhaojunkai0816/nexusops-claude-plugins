@@ -87,9 +87,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动：先枚举交互面再落码。
-- 枚举按 `autotest:playwright-ui-autotest` 的 `ui-case-design.md` §二，清单在会话内给，不产设计文档。
+- 枚举按 `autotest:pytest-autotest` 的 `ui-case-design.md` §二，清单在会话内给，不产设计文档。
 - 纯展示/文案/样式微调免。
-- 改接口 → `autotest:pytest-api-autotest`；改 UI → `autotest:playwright-ui-autotest`。
+- 改接口 → `autotest:pytest-autotest`；改 UI → `autotest:pytest-autotest`。
 - 跑受影响用例，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）。
   - 全量只在交付基线/公共契约/影响面不可判时跑；作用域与命令见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。
 - Gate3 受影响集全绿才算过。

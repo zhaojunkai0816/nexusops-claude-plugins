@@ -42,4 +42,4 @@
 
 每条带：文件:行 + 断言原文 + 它抓不住什么破坏 + 改法（换独立推导的期望值 / 改测可观测行为 / 补回归用例）。同类合并报类，给「类定义 + 全量实例都改」。
 
-范围外转交：前端测试层次错位（组件逻辑用 E2E 验、组件单测冒充跨页流程）转 `web:web-unit-test`，字段约束三方一致性转 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`。
+范围外转交：前端测试层次错位（组件逻辑用 E2E 验、组件单测冒充跨页流程）转 `web:web-unit-test`，字段约束三方一致性转 `autotest:pytest-autotest` 的 `references/field-contract-consistency.md`。

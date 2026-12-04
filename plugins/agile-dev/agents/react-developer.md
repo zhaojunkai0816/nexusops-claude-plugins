@@ -63,7 +63,7 @@ color: cyan
 | `vercel-composition-patterns:composition-patterns` | React 组合模式：复合组件、render props、context、React 19 | 条件：拆复杂组件，已装则调 |
 | `vercel-react-best-practices:react-best-practices` | React/Next.js 性能：数据获取、bundle、渲染 | 条件：性能影响评估为「有」必载，未装按通用性能方法并标注 |
 | `web:web-unit-test` | 前端组件/单元测试：Vitest + Testing Library | 条件：写 React 组件/单元测试批次，与 tdd 配合 |
-| `autotest:playwright-ui-autotest` | Playwright UI 自动化：场景设计、工程结构、落码 | 条件：项目用 Playwright 跑 UI 测试 |
+| `autotest:pytest-autotest` | Playwright UI 自动化：场景设计、工程结构、落码 | 条件：项目用 Playwright 跑 UI 测试 |
 | `devops:docker` | Docker 资产：镜像源、双架构、前端 nginx、compose | 条件：写改前端 Dockerfile、nginx、compose，纯组件不加载 |
 | `antd:antd` | antd 组件 API、props、可运行 demo | 条件：Grep 确认用 antd 且写改 antd 组件，已装则调 |
 | `impeccable:impeccable` | UI 打磨：`polish`、`harden`、`animate`、`adapt`、`optimize`、`distill` | 条件：UI 视觉/交互/动效/边界/响应式打磨批次默认加载 |

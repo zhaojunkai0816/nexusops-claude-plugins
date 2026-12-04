@@ -53,7 +53,7 @@ paths:
 - UI 自动化经 `getByTestId` 依赖它稳定定位，缺锚点只能退化用脆弱选择器。
 - 存量缺失即债，改到哪个组件补哪个。
 - 新增代码不留缺失。
-- 组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` §一。
+- 组件库吞 testid 的透传坑见 `autotest:pytest-autotest` §一。
 
 SFC 区块/script 组织顺序、命名约定、ESLint 基线、注释三层粒度查 `vue:vue-standards`。
 

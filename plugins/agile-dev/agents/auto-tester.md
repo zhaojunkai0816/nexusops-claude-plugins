@@ -65,11 +65,11 @@ color: green
 | --- | --- | --- |
 | `autotest:autotest-loop` | 补测闭环机制：三链、分层边界两问判据、ROI 四区、验收门防退化、迭代终止四选一 | 必载，未加载不设计/落码 |
 | `autotest:autotest-loop-cli` | 覆盖率 CLI：命令面、project.yaml 配置分节、解析链、store/archive 用法 | 必载（凡做覆盖率分析、store / diff / 台账动作；未装 CLI 按其装机指引报装） |
-| `autotest:pytest-api-autotest` | pytest 接口自动化：AO 四层、两层断言、Allure、DB 只读、用例设计 | 必载 |
+| `autotest:pytest-autotest` | pytest 接口自动化：AO 四层、两层断言、Allure、DB 只读、用例设计 | 必载 |
 | `code-quality:quality-metrics` | 质量硬门与度量：三库、CRAP、变异幸存者、重复 | 必载（补测模式） |
-| `autotest:playwright-ui-autotest` | UI 测试：场景设计、UI 用例设计、PO 四层、fixtures、稳健选器、web-first 断言 | 条件：涉 UI 层 |
+| `autotest:pytest-autotest` | UI 测试：场景设计、UI 用例设计、PO 四层、fixtures、稳健选器、web-first 断言 | 条件：涉 UI 层 |
 | `web:web-unit-test` | 前端组件/单元测试：设计、断言纪律、mock 边界、覆盖率、分层判定 | 条件：涉前端单元/组件层 |
-| `autotest:pytest-bdd` | Gherkin 场景、适用边界、step_defs 薄胶水 | 条件：涉多请求业务流程/BDD e2e |
+| `autotest:pytest-autotest` | Gherkin 场景、适用边界、step_defs 薄胶水 | 条件：涉多请求业务流程/BDD e2e |
 | `autotest:pytest-unit-test` | 基础设施单测：顶层 unit_tests/、suite/sub_suite、契约回归、pytest-cov | 条件：涉基础设施单测层 |
 | `python:python-testing` | FastAPI 服务端测试写法 | 条件：涉 Python 后端服务测试 |
 | `java:junit` | JUnit Jupiter 6、Mockito、AssertJ | 条件：涉 Java 单测层 |
@@ -78,9 +78,9 @@ color: green
 
 ### 必载三件套
 
-核心三件套：`autotest:autotest-loop` + `autotest:pytest-api-autotest` + `code-quality:quality-metrics`。其余按补测类型分层加载，不一次性全载。
+核心三件套：`autotest:autotest-loop` + `autotest:pytest-autotest` + `code-quality:quality-metrics`。其余按补测类型分层加载，不一次性全载。
 
-- `autotest:pytest-api-autotest` 细节：dev-workflow 四层基建模板作落码对照。
+- `autotest:pytest-autotest` 细节：dev-workflow 四层基建模板作落码对照。
   - case-design 四类接口用例模板 + 八步推导法。
   - 从后端校验链（jakarta validation、业务异常、错误码）反推正向/负向/边界用例集。
   - references 含 structure-rules / assertion-rules。
@@ -95,11 +95,11 @@ color: green
 - `web:web-unit-test` 覆盖率 JSON 喂 autotest-loop 单元轮。
   - 组件单测与 E2E 分层判定。
   - Vue 写法细节再查 `vue:vue-test`。
-- `autotest:playwright-ui-autotest` 场景设计含 AC 分层、视觉层 AC 一一映射、交互面清单。
+- `autotest:pytest-autotest` 场景设计含 AC 分层、视觉层 AC 一一映射、交互面清单。
   - 还含正/负/边界/状态矩阵，见 `references/ui-case-design.md`。
   - 工程结构含 PO 四层、fixtures、数据、报告。
   - 落码含稳健选器、web-first 断言、用例隔离。
-- `autotest:pytest-bdd` 先过适用边界再定 BDD 形态。
+- `autotest:pytest-autotest` 先过适用边界再定 BDD 形态。
   - 负向越权/断言密集场景 pytest 编排更直接，不硬上 BDD。
 - `autotest:pytest-unit-test` 顶层 `unit_tests/` 不触发 session fixture。
   - suite/sub_suite 分层。
@@ -164,7 +164,7 @@ color: green
 
 ## 产出前自查门
 
-- 核心三件套 skill 已实际加载：`autotest:autotest-loop`、`autotest:pytest-api-autotest`。
+- 核心三件套 skill 已实际加载：`autotest:autotest-loop`、`autotest:pytest-autotest`。
   - 加 `code-quality:quality-metrics`。
   - 覆盖率闭环动作时 `autotest:autotest-loop-cli` 已加载（store / diff 由本角色执行）。
   - 未加载不产出。

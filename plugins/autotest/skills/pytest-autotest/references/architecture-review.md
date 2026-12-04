@@ -1,6 +1,6 @@
 # architecture-review —— AO 四层架构合规审查（审查形态）
 
-按表逐项审查（信号 → 验证 → 失败症状），模板照 [dev-workflow.md](dev-workflow.md) 抄，规则红线详见 [structure-rules.md](./structure-rules.md)「一」。
+按表逐项审查（信号 → 验证 → 失败症状），模板照 [dev-workflow.md](dev-workflow.md) 抄，规则红线详见 [structure-rules.md](structure-rules.md)「一」。
 
 ## 分级约定
 
@@ -12,7 +12,7 @@
 
 1. 定位层：先判断被审文件属于 Model / AO / Factory / Service / Fixture 哪一层（看目录）。
 2. 逐项过清单：按各层表逐条验证，记录命中的级别。
-3. 查反模式：逐条对照 [structure-rules.md](./structure-rules.md)「一」的跨层红线表。
+3. 查反模式：逐条对照 [structure-rules.md](structure-rules.md)「一」的跨层红线表。
 4. 跨层一致性：依赖方向、命名、Allure 标签是否贯通。
 
 ## Model 层审查
@@ -97,11 +97,11 @@
 
 | 失败类别 | 修法参照 |
 | --- | --- |
-| 任何 P0 跨层红线 | 对照 [structure-rules.md](./structure-rules.md)「一」对应红线条目的「说明」列改 |
+| 任何 P0 跨层红线 | 对照 [structure-rules.md](structure-rules.md)「一」对应红线条目的「说明」列改 |
 | Model 层不合规 | 按 [dev-workflow.md](dev-workflow.md)「步骤 2」模板重写（继承基类、Field 约定、docstring） |
 | AO / Factory / Service 结构不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 4 / 步骤 5」模板重写 |
 | fixture 装配不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 5」fixture 三件套补齐 |
-| 断言纪律不对 | 对照 [assertion-rules.md](./assertion-rules.md) 规则一/规则四 |
+| 断言纪律不对 | 对照 [assertion-rules.md](assertion-rules.md) 规则一/规则四 |
 | Allure 标签不对 | 按 [dev-workflow.md](dev-workflow.md)「三、Allure 装饰与报告」速查表补 |
 
 ## 输出格式建议
@@ -128,5 +128,5 @@
 - [ ] Allure：分层正确、Title+Severity+id 齐全、attach 走工具（若有）。
 - [ ] 环境（多环境项目）：地址 / 账号 / 数据域从 `env_config` 派生，未知 / 受保护环境 fail fast。
 - [ ] 写操作与 DB 断言有 `requires` 门控，凭据不进 YAML。
-- [ ] 环境与配置纪律见 [environment-config.md](./environment-config.md)。
+- [ ] 环境与配置纪律见 [environment-config.md](environment-config.md)。
 - [ ] 对账：带校验注解的接口有「注解 → 用例」矩阵，无静默遗漏（P1，见「用例集对账审查」）。

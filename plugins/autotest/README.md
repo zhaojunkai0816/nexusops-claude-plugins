@@ -14,14 +14,13 @@
 
 ## 五块能力
 
-## 1. pytest 接口测试（AO 四层 + lint hook）
+## 1. pytest 自动化测试（AO 四层 + lint hook）
 
-**方法论与实操 skill**（`pytest-api-autotest` 是 hidden 接口测试一体 skill——总纲 + 开发全流程 + 架构审查三合一，规则硬约束单一真相源在它的 references）：
+**方法论与实操 skill**（`pytest-autotest` 是 hidden pytest 测试一体 skill——接口总纲 + 开发全流程 + 架构审查 + BDD 流程剧本 + UI 自动化，规则硬约束单一真相源在它的 references）：
 
 | Skill | 用途 |
 | --- | --- |
-| `pytest-api-autotest` | 接口测试一体（三合一）：方法论总纲 + 开发全流程 + 架构合规审查 + 多环境配置；references 9 份（规则/开发/审查三类），按需读。 |
-| `pytest-bdd` | pytest-bdd（Gherkin）业务流程测试：适用边界判定、`tests/bdd/` 唯一大本营（features 单一 Gherkin 池 + steps 层级×业务域共享 + scenario/e2e 双 runner）、tag 自动变 mark、marker 五件套（smoke/scenario/e2e/api/ui，e2e 默认屏蔽）+ `requires` 能力门控、scenario_context 跨步骤状态；references 4 份源码蒸馏 |
+| `pytest-autotest` | pytest 测试一体（五合一）：接口方法论总纲 + 开发全流程 + 架构合规审查 + 多环境配置 + BDD 流程剧本（适用边界判定、`tests/bdd/` 唯一大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）+ UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层）；references 18 份按需读。 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
 **多环境**：
@@ -30,7 +29,7 @@
 - 八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验。
 - 环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip。
 - 受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。
-- 完整规则见 `pytest-api-autotest` 的 environment-config reference。
+- 完整规则见 `pytest-autotest` 的 references/environment-config.md。
 
 **PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则）：
 
@@ -64,9 +63,9 @@
 
 消费侧圈范围：pytest 栈定位是接口测试专项，建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.pytest` 圈定测试工程目录（全仓扫时杂散 .py 会进检查面，规则自带 tests/services 目录段 scope 兜底）；手动全量加 `--respect-gitignore`（按 .gitignore 过滤构建产物噪声），圈范围配置失效跑 `nexusops-plugins lint --changed` 看命中范围是否符合预期。
 
-## 2. Playwright UI 自动化一体
+## 2. Playwright UI 自动化
 
-`playwright-ui-autotest` + `with_server.py`：`playwright-ui-autotest`（Claude 写/设计 UI 测试场景自动加载）已扩为**场景设计 → 用例落码 → 工程化**一体：
+`pytest-autotest` 的 ui.md 视图 + `with_server.py`：UI 测试（写/设计场景自动加载）已扩为**场景设计 → 用例落码 → 工程化**一体：
 
 - **场景设计**（`references/ui-case-design.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
 - **字段契约三方一致性**（`references/field-contract-consistency.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失，UI 负向与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
@@ -81,7 +80,7 @@
 - `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `playwright`，规则由项目 `nexusops.preset` 自动加载）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
 - Stop 复查只拦 ERROR。
 - `nexusops-host` 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。
-- 规范真相源在 `playwright-ui-autotest` §一（选器优先级 role > label > test-id > css + 禁用清单）。
+- 规范真相源在 `pytest-autotest` 的 ui.md §一（选器优先级 role > label > test-id > css + 禁用清单）。
 - 规则总表 `nexusops-plugins list`。
 
 | 规则 ID | 规则 | 档 |
@@ -160,12 +159,10 @@ plugins/autotest/
 ├── hooks/
 │   ├── hooks.json                   # PostToolUse / Stop lint hook 注册
 │   └── scripts/                     # 通用宿主 launcher nexusops-host.sh（协议互译在 nexusops-host）+ test-signal.sh（测试摘要入口，调 nexusops-host signal）
-├── scripts/with_server.py           # 本地多服务器编排（playwright-ui-autotest 配套）
+├── scripts/with_server.py           # 本地多服务器编排（pytest-autotest ui.md 视图配套）
 └── skills/
-    ├── pytest-api-autotest/         # 接口测试一体：总纲+开发+审查+多环境（references 9 份：structure/assertion/allure/pitfalls/environment/field-contract-consistency + workflow/case-design/review；assets/env_config.py 加载器 + assert_utils.py 断言层模板）
-    ├── pytest-bdd/                  # Gherkin 业务流程测试（references 4 份）
+    ├── pytest-autotest/             # pytest 测试一体：接口+开发+审查+多环境+BDD 剧本+UI 自动化（references 18 份：workflow/case-design/review/allure/structure/assertion/environment/field-contract/ui-case-design/ui-structure/ui-environment/local-app-verification/gherkin-syntax/hooks/scenario-binding/step-definitions + bdd.md 与 ui.md 两视图；assets/env_config.py + assert_utils.py）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
-    ├── playwright-ui-autotest/      # UI 测试一体（references 5 份：ui-case-design 场景设计+视觉 AC 映射 / ui-structure-rules 工程结构 / ui-environment-config 多环境 / local-app-verification 本地联调；field-contract-consistency 在 pytest-api-autotest 下）
     ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
     ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
     └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md；assets/test_ac_mutation.py runner 模板）

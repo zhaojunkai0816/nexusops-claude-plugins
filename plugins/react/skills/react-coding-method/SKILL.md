@@ -59,7 +59,7 @@ src/
 - 命名 `<域>-<元素>`（如 `order-list-row` / `order-submit-btn`），项目已有约定则跟随。
 - UI 自动化经 `getByTestId` 依赖它稳定定位，缺锚点只能用脆弱选择器。
 - 存量缺失即债：改到哪个组件补全哪个，新增代码不留缺失。
-- 组件库吞 testid 的透传坑见 `autotest:playwright-ui-autotest` 的「选器优先级」节。
+- 组件库吞 testid 的透传坑见 `autotest:pytest-autotest` 的「选器优先级」节。
 - 状态流转：状态机思维，覆盖所有 AC 场景（每个状态 + 允许的转移）。
 
 ## 四、状态管理

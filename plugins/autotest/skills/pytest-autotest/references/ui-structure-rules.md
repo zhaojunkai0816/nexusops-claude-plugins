@@ -26,7 +26,7 @@ tests/e2e/
 - 用例目录镜像需求层级（epic / feature），与后端 `tests/epic_*/feature_*/` 同构。
 - 项目已有 E2E 目录则跟随现状，不另起一套。
 - 单元/组件测试不混放（归 `web:web-unit-test` 的 vitest 目录）。
-- Python 栈（pytest-playwright）复用后端 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
+- Python 栈（pytest-playwright）复用后端 [structure-rules.md](structure-rules.md)「三」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
 
 ## 二、Page Object 四层（语义与实现分离）
 

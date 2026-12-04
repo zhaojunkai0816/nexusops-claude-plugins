@@ -24,9 +24,9 @@ user-invocable: false
 - 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
 - 核心 skill：
   - `autotest:autotest-loop`（分层判据）
-  - `autotest:pytest-api-autotest`（断言与接口用例）
-  - `autotest:playwright-ui-autotest` 的 `references/ui-case-design.md`（视觉 AC / 交互面 / 字段三方）
-  - 涉字段校验加载 `autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md`
+  - `autotest:pytest-autotest`（断言与接口用例 + BDD 剧本 + UI 自动化）
+  - `autotest:pytest-autotest` 的 `references/ui-case-design.md`（视觉 AC / 交互面 / 字段三方）
+  - 涉字段校验加载 `autotest:pytest-autotest` 的 `references/field-contract-consistency.md`
 
 ## TEST-DESIGN.md 结构
 

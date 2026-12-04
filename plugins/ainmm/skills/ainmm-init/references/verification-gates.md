@@ -68,11 +68,11 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试 + 强
 
 ## Gate 4 — 集成 / 端到端
 
-需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。若项目有网关，网关是唯一入口：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。命令形态见 `autotest:pytest-api-autotest`。作用域同样受影响优先：接口按受影响用例/marker，UI 按受影响 spec。全量回归只在交付基线/公共契约/影响面不可判时跑，证据写触发条件。
+需要后端服务在跑（按项目实际用 compose/启动脚本起全栈）。若项目有网关，网关是唯一入口：测试、调试、前端一律走网关端口，禁止直连后端服务端口（绕过网关 = 越权，可伪造可信头）。命令形态见 `autotest:pytest-autotest`。作用域同样受影响优先：接口按受影响用例/marker，UI 按受影响 spec。全量回归只在交付基线/公共契约/影响面不可判时跑，证据写触发条件。
 
 ## 前端可视化验证（交互确认）
 
-涉及交互 / 样式的前端改动补本节：需要前端 `dev` 起 + 后端在跑。起服务的编排（单/多服务器启停 + 端口就绪等待）用 `autotest:playwright-ui-autotest` 的 `scripts/with_server.py`（先 `--help` 当黑盒用）；验证时先等 `networkidle` 再查 DOM。优先用浏览器工具走真实交互（项目内 `/playwright-cli`、Playwright MCP / chrome-devtools MCP，按项目实际可用工具），确认：
+涉及交互 / 样式的前端改动补本节：需要前端 `dev` 起 + 后端在跑。起服务的编排（单/多服务器启停 + 端口就绪等待）用 `autotest:pytest-autotest` 的 `scripts/with_server.py`（先 `--help` 当黑盒用）；验证时先等 `networkidle` 再查 DOM。优先用浏览器工具走真实交互（项目内 `/playwright-cli`、Playwright MCP / chrome-devtools MCP，按项目实际可用工具），确认：
 
 - 主题切换无样式塌陷（多主题 / 暗色项目重点看组件库变量链是否跟随，如 EP 的 `--el-*`）
 - 表格宽屏填满不滚、窄屏横滚且首末列固定（按项目表格组件实际）

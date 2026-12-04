@@ -5,7 +5,7 @@ description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管�
 
 # 自动化测试（autotest）初始化标准
 
-> project:project-scaffold 的 autotest 部件 reference。只定必配清单与骨架；AO 四层职责/两层断言/Allure 装饰纪律查 `autotest:pytest-api-autotest`（方法论总纲），BDD 落位查 `autotest:pytest-bdd`（实操流程）。
+> project:project-scaffold 的 autotest 部件 reference。只定必配清单与骨架；AO 四层职责/两层断言/Allure 装饰纪律查 `autotest:pytest-autotest`（方法论总纲），BDD 落位查 `autotest:pytest-autotest`（实操流程）。
 
 > 必配清单是硬要求，只有标注「按需」的可省。
 
@@ -96,7 +96,7 @@ autotest/
         └── runner/           test_ac_mutation.py（模板来自 autotest:test-design）
 ```
 
-- epic/feature/story 目录名与需求文档（requirements）同名对齐，Allure 的 Epic/Feature/Story 标签取自同名常量（纪律查 `autotest:pytest-api-autotest` 的 allure-rules reference）。
+- epic/feature/story 目录名与需求文档（requirements）同名对齐，Allure 的 Epic/Feature/Story 标签取自同名常量（纪律查 `autotest:pytest-autotest` 的 allure-rules reference）。
 - BDD 集中一家：`tests/bdd/features/` 是唯一 Gherkin 池，`scenario/` 与 `e2e/` 是两种 runner，同一 feature 可双驱动。步骤实现按 `steps/{common,api,ui}/` 分层，新增步骤模块在 runner 顶部经 `load_steps()` 注入（必须在 `@scenario` 之前）。
 - 初始化边界：只落目录骨架、工具类（api_client / api_reply / assert_utils / db_assert_utils / poll / allure / env_config / fake）、conftest 装配、BaseAO/HealthAO、BaseFactory、BasePage、Model 基类、BDD loader 与健康冒烟。
   - `services/` 保持空目录（`.gitkeep`），业务 AO / Service / Model / 页面 / 用例不落。
@@ -109,7 +109,7 @@ autotest/
 - 环境配置：多环境项目由 `utils/env_config.py` 从 `config/environments.yaml` 解析（`TEST_ENV` 缺省 YAML `default`，再缺省 `local`；`--env` 可覆盖）。
   - `env_config` fixture 懒加载，`base_url` 从 `env_config.http.base_url` 派生。
   - 单环境项目无 `environments.yaml` 时回退 `APP_API_BASE_URL`（缺省 `http://localhost:8080`，对齐后端 SERVER_PORT）。
-  - 完整纪律查 `autotest:pytest-api-autotest` 的 environment-config reference。
+  - 完整纪律查 `autotest:pytest-autotest` 的 environment-config reference。
 - 能力门控：`requires(name)` 标记 + autouse fixture，环境缺能力自动 skip（`write_ops` / `db_assertions` / `e2e` 等）；禁写 `if env == ...`。
 - 受保护环境（如 prod）：缺 `ALLOW_PROTECTED_ENV=1` 启动即 exit 2；未知环境 / 缺密钥 / 缺 `base_url` 同样 fail fast，不静默回退。
 - `.env.example` 进 git（占位值）、`.env*` 与 `config/environments.*.local.yaml` 进 `.gitignore`；缺必需密钥启动即报错，不用空值续跑。
@@ -205,7 +205,7 @@ indent_size = 4
 - 隔离：每环境独立数据前缀 / 租户 / 账号池 / DB，测试库与开发 / 生产物理隔离；造数带前缀、清理只清本前缀。
 - 受保护环境：只读 DB + `write_ops: false` + `e2e: false` + 专用只读账号；`ALLOW_PROTECTED_ENV=1` 才启动，CI 人工审批。
 - 单环境项目不建 `environments.yaml`，继续走 `APP_API_BASE_URL` 回退。
-- 完整规则（YAML 模板、`utils/env_config.py` 代码、conftest 装配、报告环境标识、CI 跑法、迁移与红线）查 `autotest:pytest-api-autotest` 的 environment-config reference。
+- 完整规则（YAML 模板、`utils/env_config.py` 代码、conftest 装配、报告环境标识、CI 跑法、迁移与红线）查 `autotest:pytest-autotest` 的 environment-config reference。
 
 ## 七、AC 样例变异门（触发 story 必产）
 

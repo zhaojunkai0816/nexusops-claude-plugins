@@ -65,7 +65,7 @@ loop 靠 label 前缀分账三种轮型，勿混同一分析 label（混账 = �
 | UI 运行时轮 | `live-<id>` | 部署页人工操作/E2E 实时快照 | 哪些代码没被真实操作碰到 | 缺口先归因再补 |
 
 - 单元轮来源：`mvn test` exec / vitest istanbul JSON。
-- 接口轮来源：容器 JVM agent，接口用例扩充走 `autotest:pytest-api-autotest`。
+- 接口轮来源：容器 JVM agent，接口用例扩充走 `autotest:pytest-autotest`。
 - UI 运行时轮来源：istanbul 快照，采集件 nexusops-fe-coverage-agent。
 - UI 运行时轮用途：缺口发现、死代码候选、回归圈定。
 - 三种轮型共用下方 One round 骨架，仅 exec 来源与 label 不同。
@@ -77,11 +77,11 @@ UI 运行时轮缺口先归因再补：
 | 缺口归因 | 补测动作 |
 | --- | --- |
 | 组件逻辑 / hooks | `web:web-unit-test` |
-| 页面流程分支 | `autotest:playwright-ui-autotest` |
+| 页面流程分支 | `autotest:pytest-autotest` 的 ui.md 视图 |
 | 视觉呈现 | 截图/人工验收 |
 | 无入口不可达 | 死代码候选入台账 |
 
-页面流程分支的用例设计读 [ui-case-design.md](../playwright-ui-autotest/references/ui-case-design.md)「补 UI 场景」节。
+页面流程分支的用例设计读 `autotest:pytest-autotest` 的 `references/ui-case-design.md`「补 UI 场景」节。
 
 死代码候选纪律读 [references/methodology.md](references/methodology.md)「live 快照」节。
 

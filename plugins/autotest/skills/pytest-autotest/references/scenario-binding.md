@@ -23,7 +23,7 @@
   - 新建 steps 模块必须同步在 conftest 加 import（`from steps.api.auth_steps import *`），漏了场景报 `StepDefinitionNotFoundError`。
 - star-import 能收编的前提：注入名非下划线开头且 steps 模块不定义 `__all__`（定义了会截断 star-import，注入名导不出去）。
 - 历史 step_defs 免前缀模式（step_defs 含绑定与定义一体，pytest 不默认收集）配 `python_files = ["test_*.py", "*/step_defs/*.py"]`（pattern 含分隔符按全路径匹配，pytest `fnmatch_ex` 语义）。维护存量项目时保留，新工程不用。
-- 各目录放 `__init__.py`（包化，同 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」）：防同层级目录同名模块冲突 + steps 作为包被 import。
+- 各目录放 `__init__.py`（包化，同 [structure-rules.md](structure-rules.md)「三」）：防同层级目录同名模块冲突 + steps 作为包被 import。
 - 自查：`pytest --collect-only -q` 应列出场景名，没列出 = 绑定/收集断了（见文末排障）。
 
 ## feature 文件路径解析（三层，就近覆盖）

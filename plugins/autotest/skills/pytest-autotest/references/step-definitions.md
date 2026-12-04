@@ -54,7 +54,7 @@ session 级 fixture 只求值一次并缓存，登录不会每场景重复跑。
 
 ## conftest 共享 step
 
-step 是 fixture，直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义，适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`，见 [structure-rules.md](../../pytest-api-autotest/references/structure-rules.md)「三」conftest 分层），直写通用步骤与收编 import 共存。conftest 里的 step 也占名字空间，文本起业务语义名防撞。
+step 是 fixture，直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义，适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`，见 [structure-rules.md](structure-rules.md)「三」conftest 分层），直写通用步骤与收编 import 共存。conftest 里的 step 也占名字空间，文本起业务语义名防撞。
 
 ## 程序化生成 step（批量）
 

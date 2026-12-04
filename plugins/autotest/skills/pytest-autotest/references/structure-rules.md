@@ -132,7 +132,7 @@ Factory → Fake + Model
 
 ## 三、测试目录组织（tests/ 镜像 requirements + marker 体系）
 
-> 本节是目录结构与 marker 体系的唯一真相源，`autotest:pytest-bdd` 只留 BDD 写法细节。Allure 标签同名纪律见 [allure-rules.md](allure-rules.md) 规则一。
+> 本节是目录结构与 marker 体系的唯一真相源，BDD 写法细节见 [bdd.md](bdd.md)。Allure 标签同名纪律见 [allure-rules.md](allure-rules.md) 规则一。
 
 ### 目录结构：story 级两轮（api/ui）+ BDD 唯一大本营（bdd/）
 
@@ -207,7 +207,7 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.ui)
 ```
 
-- Gherkin tag 自动（scenario / smoke）：feature 顶部 `@scenario` → 全场景挂 scenario 标，`@smoke` → smoke 标（机制见 `autotest:pytest-bdd` skill）。
+- Gherkin tag 自动（scenario / smoke）：feature 顶部 `@scenario` → 全场景挂 scenario 标，`@smoke` → smoke 标（机制见 [bdd.md](bdd.md)）。
 - runner pytestmark 自报形态：scenario runner 挂 `[pytest.mark.api, pytest.mark.scenario, ...allure]`，e2e runner 挂 `[pytest.mark.ui, pytest.mark.e2e, ...allure]`。
 - runner 的形态标与 Gherkin tag 自动打的 scenario 标同件不冲突。
 
@@ -252,7 +252,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 - session 级共享（登录令牌、客户端）放根 conftest，禁止在 epic/feature conftest 重复定义 session 级登录（污染共享令牌）。
 - 多环境解析（`TEST_ENV` → `config/environments.yaml`）唯一收口在 `utils/env_config.py`，根 conftest 只装配 `env_config` / `base_url` fixture 与能力门控，epic/feature conftest 不重复解析环境，规则见 [environment-config.md](environment-config.md)。
 - 多后端客户端由根 conftest 统一注入各 AO。
-- steps 收编：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 `autotest:pytest-bdd` skill），runner 测试要看见就得进可见域。
+- steps 收编：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 [bdd.md](bdd.md)），runner 测试要看见就得进可见域。
   - `tests/bdd/conftest.py` 里 star-import 全部 steps 模块（`from steps.api.auth_steps import *`），对 `bdd/` 子树全场景可见。
   - 新建 steps 模块必须同步加 import，漏了即 `StepDefinitionNotFoundError`。
   - steps 模块禁定义 `__all__`（截断 star-import）。

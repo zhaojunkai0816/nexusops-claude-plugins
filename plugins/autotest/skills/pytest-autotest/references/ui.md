@@ -1,18 +1,10 @@
----
-name: playwright-ui-autotest
-description: "Playwright UI 自动化测试方法论。当用户要「设计 UI 测试场景、写 Playwright/E2E 测试、必填/长度/格式边界测 UI、选选择器、web-first 断言、用例隔离、flaky 排查、page object、多环境 UI 测试、本地起前后端服务验证页面」时使用。"
-user-invocable: false
----
-
-# playwright-ui-autotest —— Playwright UI 自动化一体
-
-## 端到端主线
+# UI 自动化视图（Playwright）
 
 从 story 到覆盖回填，每步给交接物。只写用例时跳过第 1~4 步，从第 5 步落码。
 
 1. 读 story，逐条 AC 标层（UI / E2E），视觉与交互类 AC 拆成可观察断言。交接：AC 分层表。
 2. 扫交互面（页面态 × 角色 × 数据态 × 操作 × 浮层），逐项标 covered / gap / manual / n-a。交接：交互面清单。
-3. 字段三方对账（前端规则 × 后端注解 × DB 约束），逐字段判定一致。交接：字段矩阵。
+3. 字段三方对账（前端规则 × 后端注解 × DB 约束），逐字段判定一致。交接：字段矩阵。方法与处置见 [field-contract-consistency.md](field-contract-consistency.md)。
 4. 出场景矩阵：输入 AC，输出正向、负向、边界、状态、权限、空载错误、并发防重、导航回退各一行。交接：矩阵表。
 5. 用例落码：输入矩阵行，输出 spec 路径与用例名，标题写全 AC ID。交接：spec 文件。
 6. 搭工程结构：PO 四层（Page / Flow / Factory / API），locator 只在 Page。交接：目录骨架。
@@ -20,20 +12,20 @@ user-invocable: false
 8. 运行：只跑受影响 spec，发版与联调才全量 e2e。交接：运行结果与退出码。
 9. 失败归三类（选器失效 / 断言失败 / 环境问题），分别走自愈、报缺陷、报环境。交接：三类标签。
 10. 选器失效走自愈三层，候选待人工复核，不静默改。交接：旧到新候选单。
-11. 覆盖回填：AC 矩阵、交互面清单、字段矩阵三表交叉，缺口进补测队列。交接：覆盖核对表。
+11. 跨步骤页面流程进 `tests/bdd/e2e/`，剧本写法见 [bdd.md](bdd.md)。
 
 ## 按任务读
 
 - 写或改用例：按 §一 到 §七 落码。
-- 设计 UI 场景：读 [ui-case-design.md](references/ui-case-design.md) 全文。
-- 只写用例：不加载 [ui-case-design.md](references/ui-case-design.md) 全文，按矩阵行直接落码。
-- 视觉 AC 映射断言：读 [ui-case-design.md](references/ui-case-design.md)「视觉层 AC」节。
-- 字段三方对账：读 [对账参考](../pytest-api-autotest/references/field-contract-consistency.md)。
-- 搭或改用例工程：读 [ui-structure-rules.md](references/ui-structure-rules.md)。
-- 多环境与受保护环境：读 [ui-environment-config.md](references/ui-environment-config.md)。
-- 起本地前后端服务联调：读 [local-app-verification.md](references/local-app-verification.md)。
+- 设计 UI 场景：读 [ui-case-design.md](ui-case-design.md) 全文。
+- 只写用例：不加载 [ui-case-design.md](ui-case-design.md) 全文，按矩阵行直接落码。
+- 视觉 AC 映射断言：读 [ui-case-design.md](ui-case-design.md)「视觉层 AC」节。
+- 字段三方对账：读 [field-contract-consistency.md](field-contract-consistency.md)。
+- 搭或改用例工程：读 [ui-structure-rules.md](ui-structure-rules.md)。
+- 多环境与受保护环境：读 [ui-environment-config.md](ui-environment-config.md)。
+- 起本地前后端服务联调：读 [local-app-verification.md](local-app-verification.md)。
 - 按覆盖率补 UI 用例：走 `autotest:autotest-loop` 的 UI 运行时轮。
-- 覆盖率缺口归因：读 [ui-case-design.md](references/ui-case-design.md) 第五节。
+- 覆盖率缺口归因：读 [ui-case-design.md](ui-case-design.md) 第五节。
 
 ## 一、选器优先级
 
@@ -145,7 +137,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 | --- | --- | --- | --- |
 | 组件/单元 | 组件逻辑、hooks、utils | vitest + jsdom | `web:web-unit-test` |
 | 组件集成 | 多组件协作 + mock 网络 | testing-library / CT | 视项目栈 |
-| E2E | 真栈页面流程、权限 | Playwright 浏览器 | 本 skill |
+| E2E | 真栈页面流程、权限 | Playwright 浏览器 | 本视图 |
 
 - 组件单测的 Vue 细节查 `vue:vue-test`。
 - 组件集成形式：少量 testing-library + Playwright Component Testing。
@@ -161,7 +153,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 - 登录凭据走账号池，`storageState` 按环境分文件，不跨环境复用。
 - 页面 E2E 由能力门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag）。
 - 受保护环境禁跑写真实业务数据的 E2E。
-- 完整规则见 [ui-environment-config.md](references/ui-environment-config.md)。
+- 完整规则见 [ui-environment-config.md](ui-environment-config.md)。
 
 落点：
 
@@ -169,16 +161,16 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 - JS 侧用例落 `tests/e2e/<epic>/<feature>/*.spec.ts`。
 - 页面级真 e2e（从 UI 出发、依赖完整前后端栈）落 `tests/bdd/e2e/` runner，pytestmark 为 ui + e2e。
 - 默认 `-m "not e2e"` 屏蔽，发版或联调窗口显式 `-m e2e` 跑。
-- 其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池，写法见 `autotest:pytest-bdd`。
+- 其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池，剧本写法见 [bdd.md](bdd.md)。
 
-Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在同插件 [structure-rules.md](../pytest-api-autotest/references/structure-rules.md)「三」，路径打标样板同节。JS 侧结构见 [ui-structure-rules.md](references/ui-structure-rules.md)。
+Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [structure-rules.md](structure-rules.md)「三」，路径打标样板同节。JS 侧结构见 [ui-structure-rules.md](ui-structure-rules.md)。
 
 ## 十、本地应用验证
 
-起本地前后端服务做联调或可视化验证时，读 [local-app-verification.md](references/local-app-verification.md)：
+起本地前后端服务做联调或可视化验证时，读 [local-app-verification.md](local-app-verification.md)：
 
-- 多服务器编排用本插件 `scripts/with_server.py`，插件根取本 SKILL.md 上两级目录。
-- `PLUGIN_ROOT="$(cd "$(dirname "<本 SKILL.md 绝对路径>")/../.." && pwd)"`
+- 多服务器编排用本插件 `scripts/with_server.py`。
+- `PLUGIN_ROOT` 取 ui.md 上三级目录：`$(cd "$(dirname "<ui.md 绝对路径>")/../../.." && pwd)`。
 - 侦察-行动模式，`networkidle` 前勿查 DOM。
 - 脚本当黑盒用：先 `--help`，不读源码防上下文污染。
 

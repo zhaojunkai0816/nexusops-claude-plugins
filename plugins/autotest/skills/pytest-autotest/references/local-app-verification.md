@@ -4,7 +4,7 @@
 
 ## 一、服务器生命周期（scripts/with_server.py）
 
-本插件自带编排脚本 `<插件根>/scripts/with_server.py`。插件根解析：本 reference 位于 `<插件根>/skills/playwright-ui-autotest/references/`，插件根即其上三级目录，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`。脚本起一个或多个服务，等端口就绪，跑你的命令，结束后统一清理。先 `--help` 再用，脚本当黑盒调不读源码（防上下文污染）。
+本插件自带编排脚本 `<插件根>/scripts/with_server.py`。插件根解析：本 reference 位于 `<插件根>/skills/pytest-autotest/references/`，插件根即其上三级目录，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`。脚本起一个或多个服务，等端口就绪，跑你的命令，结束后统一清理。先 `--help` 再用，脚本当黑盒调不读源码（防上下文污染）。
 
 ```bash
 # 单服务：前端 dev server（Windows 无 python3 常名时用 python/py）

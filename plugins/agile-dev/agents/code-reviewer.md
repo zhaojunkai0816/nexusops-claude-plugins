@@ -60,7 +60,7 @@ memory: project
 ### L5 栈规范对照（按 diff 触达面）
 
 - 前端测试层次：`web:web-unit-test` —— 组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
-- 字段契约：`autotest:pytest-api-autotest` 的 `references/field-contract-consistency.md` —— diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
+- 字段契约：`autotest:pytest-autotest` 的 `references/field-contract-consistency.md` —— diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
 
 #### Java 专项
 

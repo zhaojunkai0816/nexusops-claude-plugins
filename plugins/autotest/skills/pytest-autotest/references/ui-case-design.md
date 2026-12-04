@@ -105,7 +105,7 @@
 
 ## 四、字段校验场景（前端 / 后端 / DB 三方一致 × story 约束依据）
 
-前端表单规则、后端校验注解、DB 约束是同一条业务约束的三个载体，定义处是 story 字段约束表（`R<n>` 行）。写 UI 字段用例前先做三方对账，方法与处置见 [field-contract-consistency.md](../../pytest-api-autotest/references/field-contract-consistency.md)。
+前端表单规则、后端校验注解、DB 约束是同一条业务约束的三个载体，定义处是 story 字段约束表（`R<n>` 行）。写 UI 字段用例前先做三方对账，方法与处置见 [field-contract-consistency.md](field-contract-consistency.md)。
 
 UI 侧场景规则：
 
