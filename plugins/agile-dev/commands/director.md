@@ -206,7 +206,7 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
   - 知识库正向对账：以下逐项「已落」或「无 + 原因」。
     - domain / flows / services / architecture。
     - decisions / sop / troubleshooting / debt。
-  - 测试设计退役：manual 与 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 coverage.db。`TEST-DESIGN.md` 不搬 docs。
+  - 测试设计退役：manual 与 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
   - story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退交付设计。
   - feature 基线瘦身：字段级契约换指针，迁移保真清单回归绿即删，长期只留决策表 + 覆盖矩阵 + 文案表。
 - 现场清理：清点 worktree 与临时分支。已合并或废弃且无未提交改动的移除，其余等用户决定。无则记「无清理项」。
