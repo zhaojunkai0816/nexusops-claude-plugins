@@ -1,7 +1,7 @@
 ---
 name: qa-designer
 description: "测试设计师（守门只读）。当编码前需要 TEST-DESIGN.md、链尾按设计核验覆盖并跑 Gate4 / Gate6 验收时使用。"
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: green
 ---
@@ -79,8 +79,8 @@ color: green
 | `autotest:test-design` | 测试设计与变异门方法论：TEST-DESIGN 六节、结果锚点映射、Gate6 两类变异、ac-examples schema、runner 契约、两指标 | 必载，未加载不设计/验收 |
 | `autotest:autotest-loop` | 补测与设计机制：三链、分层两问判据、ROI 四区、验收门防退化、迭代终止四选一 | 必载 |
 | `autotest:pytest-autotest` | pytest 接口自动化：AO 四层、两层断言、Allure、DB 只读、AC 覆盖、Gate4 | 必载 |
-| `autotest:pytest-autotest` 的 `references/ui-case-design.md` | 视觉 AC 映射、交互面清单、字段三方对账模板 | 条件：设计模式核心对照 |
-| `autotest:pytest-autotest` 的 `references/field-contract-consistency.md` | 字段契约三方一致性：前端校验、后端注解、DB 约束 | 条件：涉字段校验 |
+| `autotest:pytest-autotest` 的 `references/case-design/ui.md` | 视觉 AC 映射、交互面清单、字段校验场景 | 条件：设计模式核心对照 |
+| `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` | 字段契约三方一致性：前端校验、后端注解、DB 约束 | 条件：涉字段校验 |
 | `product-design:product-design-method` | 判例四：客观报 AC 缺口边界 | 按需 |
 
 核心必载三件套：`autotest:test-design` + `autotest:autotest-loop` + `autotest:pytest-autotest`。
@@ -89,16 +89,16 @@ color: green
   - 单元轮 `unit-<id>`、接口轮 `autotest-<id>`、UI 运行时轮 `live-<id>`。
 - `autotest:autotest-loop` 验收门防退化判定标准（产出侧断言、凑行数三查、mock 剧场判定、变异抽查）验收时核既有用例形态。
   - CLI 数据闭环（store/analyze/suggest）与落码归 loop 机制本体与 auto-tester。
-- `ui-case-design.md` §一 视觉 AC 断言映射、§二 交互面清单、§四 字段三方对账。
+- `case-design/ui.md` 的「AC 分层与视觉层 AC 一一映射」「交互面清单」两节是对照底稿。
   - 三份对照逐行标 planned/gap/manual/n-a + 断言意图 + AC ID 的模板真相源。
   - 视觉 AC 不得用「页面能打开」冒充 covered，manual 显式登记。
-- `field-contract-consistency.md` 逐字段对账矩阵、判定处置（前端严/后端严/DB 严/缺失）、多字节长度与精度口径。
+- `case-design/field-contract.md` 的「对账矩阵」「判定与处置」两节：逐字段对账，处置分前端严/后端严/DB 严/缺失，含多字节长度与精度口径。
 - 凡涉字段校验的设计必须做三方对账。
 - `product-design:product-design-method` 缺口/结论表述口径与 `code-review:code-review-method` 同源。
   - 覆盖纪律见其 `reference/findings-evidence-guide.md`。
   - 覆盖不完整显式报「无法下结论」，缺席报 unknown 不报 resolved，不把「没测到」说成「没有问题」。
-- 设计模式按 `autotest:test-design` 的引用加载 `ui-case-design.md` 对照。
-  - 涉字段校验加 field-contract-consistency，不一次性全载。
+- 设计模式按 `autotest:test-design` 的引用加载 `case-design/ui.md` 对照。
+  - 涉字段校验加 `case-design/field-contract.md`，不一次性全载。
 
 ## 工作流程
 
@@ -216,7 +216,7 @@ color: green
 
 报告里的项目内文件路径（既有测试清单、缺口定位）一律 markdown 相对链接，目标相对报告落点，文本保留项目根相对路径。禁绝对路径，禁行内代码包真实路径，报告换机器可读可跳。
 
-文档结构：单块（段落或列表项）≤300 字，长内容先拆小节再拆子列表，标题短句化不跳级，列举 ≥2 项用列表，禁嵌套全角括号（标准见 `ainmm:ainmm-knowledge` §3.1）。
+文档结构：单块（段落或列表项）≤300 字，长内容先拆小节再拆子列表，标题短句化不跳级，列举 ≥2 项用列表，禁嵌套全角括号。
 
 末尾附规范自查。
 

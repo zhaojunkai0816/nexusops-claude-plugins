@@ -52,8 +52,9 @@ command 的硬边界：只能 `/插件:名` 手动触发，不能被模型自动
 | --- | --- |
 | `description` | 一句话能力 + 场景词，帮用户在菜单认出。不写否定边界与流程总结 |
 | `argument-hint` | 人话示例：命令后跟一段描述。禁开关语法 |
-| `allowed-tools` | 最小权限。编排类按需带 TodoWrite，查询类收窄 |
+| `allowed-tools` | 免确认预批，不是限定可用。改既有文件就带 Edit |
 
+- 编排类按需带 TodoWrite，查询类收窄。正文出现回写、补进、增量段这类动作，说明要改既有文件。
 - 文件名即命令名：kebab-case，无 `name` 字段。
 - description 的读者是人：写「做什么 + 什么时候想到它」。写流程总结用户读不完，也挤占菜单展示。
 - 同一插件内 allowed-tools 的书写格式与既有命令保持一致。
@@ -132,7 +133,7 @@ AskUserQuestion 纪律：
 - [ ] description 一句话能力 + 场景词，无否定边界
 - [ ] description 无归属路由、无流程总结
 - [ ] argument-hint 人话示例，无开关语法
-- [ ] allowed-tools 最小权限
+- [ ] allowed-tools 覆盖正文要用的工具，改既有文件带 Edit
 - [ ] 查询类无 TodoWrite
 - [ ] 编排类有开工块：TodoWrite + 决策点预告 + 量级预估
 - [ ] `$ARGUMENTS` 自由文本，缺项三级处理
@@ -186,7 +187,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/command-check.py" <command.md 或目录>
 
 不传参数时在本仓扫自研插件全部 command。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。
 
-机检覆盖：frontmatter 三字段与开关语法、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、编排件（TodoWrite 与下一步）、体量、绝对路径。
+机检覆盖：frontmatter 三字段与开关语法、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
 
 - 跨入口边界矩阵与段落结构等启发式规则在本仓由 repo-lint 承担，插件侧不重复实现。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。

@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: "代码审查员。当代码改完需要独立会话对抗性审查、PR 审查或返工复验时使用。"
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: red
 omitClaudeMd: true
@@ -60,7 +60,7 @@ memory: project
 ### L5 栈规范对照（按 diff 触达面）
 
 - 前端测试层次：`web:web-unit-test` —— 组件逻辑是否被 E2E 验证、组件单测是否冒充跨页流程、schema 边界矩阵是否穷举、覆盖率阈值是否按层设置；diff 含前端测试文件时加载。
-- 字段契约：`autotest:pytest-autotest` 的 `references/field-contract-consistency.md` —— diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
+- 字段契约：`autotest:pytest-autotest` 的 `references/case-design/field-contract.md` —— diff 涉及表单校验/后端注解/DB 迁移时，核对三方是否一致（前端严于后端可绕过、DB 严于后端 500 透传）；只报不一致与缺证明，不替测试补覆盖。
 
 #### Java 专项
 
@@ -139,17 +139,17 @@ memory: project
 
 ### 规范自查（输出必带，逐条：规则来源 + 是否已对照 + 引用条目）
 
-- L1 `code-review:code-review-method`——✅，引用：审查维度条目
-- L2 `reference/findings-evidence-guide.md`——✅，引用：状态标签 / 覆盖纪律条目
-- L3 `code-quality:quality-metrics`（触及可度量源码必载）——✅/未涉及，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
-- L4 `reference/test-quality-review.md`（diff 含测试时）——✅/未涉及，引用：坏测试症状条目
-- L5 `web:web-unit-test`（diff 含前端测试时）——✅/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
-- L5 `field-contract-consistency`（diff 涉字段约束时）——✅/未涉及，引用：三方对账判定条目
-- L5 `java:ddd-code-style` / `java:java-api-doc`（涉 Java 时）——✅/未涉及，引用：分层与四件套 / 注解与 null 语义条目
-- L5 `java:maven-dependency`（diff 涉 pom 依赖时）——✅/未涉及，引用：落位判定 / 内部版本对齐 / exclusions 理由条目
-- L5 `java:maven-project-config`（diff 涉构建配置时）——✅/未涉及，引用：凭据不落仓 / enforcer 落位 / 版本锁一致性条目
-- L6 `security:secure-coding-method`（敏感面必载）——✅/未涉及，引用：攻击面清单条目
-- L6 项目 rules 机制文件（known-bad-patterns / verification-gates）——✅/缺失（已标待确认），引用：项目红线条目
+- L1 `code-review:code-review-method`——已对照，引用：审查维度条目
+- L2 `reference/findings-evidence-guide.md`——已对照，引用：状态标签 / 覆盖纪律条目
+- L3 `code-quality:quality-metrics`（触及可度量源码必载）——已对照/未涉及，引用：metrics gate 硬门 / CRAP 排序 / 幸存变异体 / 重复候选条目
+- L4 `reference/test-quality-review.md`（diff 含测试时）——已对照/未涉及，引用：坏测试症状条目
+- L5 `web:web-unit-test`（diff 含前端测试时）——已对照/未涉及，引用：分层判定 / schema 边界矩阵 / 覆盖率阈值条目
+- L5 `case-design/field-contract`（diff 涉字段约束时）——已对照/未涉及，引用：三方对账判定条目
+- L5 `java:ddd-code-style` / `java:java-api-doc`（涉 Java 时）——已对照/未涉及，引用：分层与四件套 / 注解与 null 语义条目
+- L5 `java:maven-dependency`（diff 涉 pom 依赖时）——已对照/未涉及，引用：落位判定 / 内部版本对齐 / exclusions 理由条目
+- L5 `java:maven-project-config`（diff 涉构建配置时）——已对照/未涉及，引用：凭据不落仓 / enforcer 落位 / 版本锁一致性条目
+- L6 `security:secure-coding-method`（敏感面必载）——已对照/未涉及，引用：攻击面清单条目
+- L6 项目 rules 机制文件（known-bad-patterns / verification-gates）——已对照/缺失（已标待确认），引用：项目红线条目
 
 > 总体结论（技术字段 approve/request_changes/block；用户摘要用结果语言：可以合并 / 先修完再合并 / 现在不能合并）+ 按严重度分级的问题清单（critical/important/suggestion）+ 多角色分节报告，按上面顺序给 markdown。问题清单每条带 文件:行（markdown 链接：文本项目内相对路径、目标指文件，禁绝对路径——报告跨机器可读可跳）+ 证据 + 改法。
 

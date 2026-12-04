@@ -1,10 +1,11 @@
-// delivery-guard.test.mjs —— delivery-guard 守卫的单元测试。
+// delivery-guard.test.mjs —— delivery-guard 守卫的单元测试与包装器端到端测试。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   checkCommit,
   checkDeliveryFile,
@@ -213,6 +214,60 @@ test('Task trailer 指向不存在的交付卡会提示', { skip: !gitReady }, (
     git(root, ['add', '.'])
     git(root, ['commit', '-m', 'feat: demo\n\nTask: 20261202153000-missing'])
     assert.match(checkCommit(root).join('\n'), /不存在的交付卡/)
+  } finally {
+    cleanup(root)
+  }
+})
+
+// 包装器端到端：预检分支必须覆盖引擎里的每一类检查，否则规则在真实 hook 链路上静默失效。
+const bashReady = (() => {
+  try {
+    return spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0
+  } catch {
+    return false
+  }
+})()
+
+function runWrapper(mode, payload) {
+  const wrapper = fileURLToPath(new URL('../scripts/delivery-guard.sh', import.meta.url))
+  const env = { ...process.env }
+  delete env.ZCODE_PLUGIN_ID
+  delete env.ZCODE_PLUGIN_ROOT
+  delete env.ZCODE_PROJECT_DIR
+  return spawnSync('bash', [wrapper, mode], {
+    input: JSON.stringify(payload),
+    encoding: 'utf8',
+    env,
+  })
+}
+
+test('包装器预检放行 specs 写盘，提示只读旧兼容', { skip: !bashReady }, () => {
+  const root = makeProject()
+  try {
+    const result = runWrapper('file', {
+      hook_event_name: 'PostToolUse',
+      cwd: root,
+      tool_name: 'Write',
+      tool_input: { file_path: join(root, '.claude', 'specs', 'demo', 'x.md'), content: '' },
+    })
+    assert.equal(result.status, 2, result.stderr)
+    assert.match(result.stderr, /只读/)
+  } finally {
+    cleanup(root)
+  }
+})
+
+test('包装器预检对无关路径静默退出', { skip: !bashReady }, () => {
+  const root = makeProject()
+  try {
+    const result = runWrapper('file', {
+      hook_event_name: 'PostToolUse',
+      cwd: root,
+      tool_name: 'Write',
+      tool_input: { file_path: join(root, 'src', 'a.js'), content: 'export default 1' },
+    })
+    assert.equal(result.status, 0)
+    assert.equal(result.stderr, '')
   } finally {
     cleanup(root)
   }

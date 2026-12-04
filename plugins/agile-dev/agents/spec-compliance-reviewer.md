@@ -1,7 +1,7 @@
 ---
 name: spec-compliance-reviewer
 description: "需求合规审查员（合规门）。当编码完成后需要核对实现是否恰好等于定稿需规、story 契约与交付设计时使用。"
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: green
 ---

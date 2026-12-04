@@ -50,8 +50,8 @@
 
 - 作用域先于命令：Gate3/Gate4 默认只跑受影响集，全量触发条件见 [affected-test-scope.md](affected-test-scope.md)。
 - 核心必载：`tdd:tdd-method`（实现节点已载沿用）与测试设计变异门 `autotest:test-design`。
-- 接口 / UI 自动化与补测闭环按 description 选 `autotest:pytest-autotest` / `autotest:pytest-autotest` / `autotest:autotest-loop`。
-- 字段契约对账：前端校验 × 后端注解 × DB 约束三方一致，见 `autotest:pytest-autotest` 的 field-contract-consistency。
+- 接口与 UI 自动化选 `autotest:pytest-autotest`，补测闭环选 `autotest:autotest-loop`。
+- 字段契约对账：前端校验 × 后端注解 × DB 约束三方一致，见 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md`。
 - 可访问性 `ui:a11y`（UI 改动需 WCAG 核查时，可选）。
 
 ## 六、加载纪律

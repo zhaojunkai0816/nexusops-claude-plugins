@@ -15,12 +15,18 @@ frontmatter：
   - tools 与 disallowedTools 重复条目 → WARN（重复条目会被移除）
   - tools 为空、model / memory / omitClaudeMd 取值异常 → ERROR
   - memory 自动启用 Read/Write/Edit，正文声称只读时 → WARN
+  - 正文声称只读但 disallowedTools 未禁 Agent → WARN（审查者可经子代理改文件）
 
 正文：
   - 缺职责 / 流程 / 输出 / 边界类文字 → WARN（system prompt 结构三件套）
   - 正文 <500 或 >3000 字符 → WARN（复杂角色可超，先看是否该拆）
   - 正文声称只读 / 不落码但未声明 tools 或 disallowedTools → WARN
   - 硬编码绝对路径 → WARN
+
+跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：
+  - `插件:skill` 在本仓找不到对应 skill / agent / command → ERROR
+  - 同行 `插件:skill` 后跟的 reference 文件在本仓不存在 → ERROR；只在别的插件下有 → WARN
+  - 同行文件或 skill 之后出现 §N → WARN（跨文件节号脆引用，反模式二十二）
 
 用法：python3 plugins/plugin-dev/scripts/agent-check.py [agent.md 或目录 ...]
   不传参数：在本仓扫全部自研插件的 agents/*.md（收录插件跳过）。
@@ -33,6 +39,9 @@ import os
 import re
 import sys
 from typing import Dict, List, Optional, Tuple
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xref  # noqa: E402
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 DESC_MAX = 1024
@@ -246,6 +255,8 @@ def check_tools(data: Dict[str, object], body: str, errors: List[str], warnings:
     claim_lines = [line for line in body.splitlines() if READONLY_CLAIM.search(line) and not re.search(r"归\s*`", line)]
     if claim_lines and "tools" not in data and "disallowedTools" not in data:
         warnings.append("正文声称只读 / 不落码但未声明 tools 或 disallowedTools（只读约束疑似未落工具层）")
+    if claim_lines and disallowed and not any(tool.split("(")[0].strip() == "Agent" for tool in disallowed):
+        warnings.append("正文声称只读但 disallowedTools 未禁 Agent（审查者可经子代理改文件）")
     if claim_lines and str(data.get("memory", "")).strip():
         warnings.append("正文声称只读但启用了 memory（memory 会自动启用 Read/Write/Edit 管记忆文件）")
 
@@ -287,6 +298,7 @@ def check_agent(path: str) -> Tuple[List[str], List[str]]:
         errors.append("正文为空，缺少 system prompt")
     else:
         check_body(body, warnings)
+        xref.check_xref(path, body, errors, warnings)
     return errors, warnings
 
 

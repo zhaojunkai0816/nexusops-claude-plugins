@@ -29,7 +29,7 @@ agile-dev 的兜底执行者，提供通用执行能力：大代码库搜索、�
 
 - 涉及的专职方法论 skill 按需加载，用到哪个加载哪个。
 - 范围含 `java:*`、`python:*`、`react:*`、`vue:*`、`autotest:*`。
-- 另含 `devops:*`、`code-review:*`、`a11y:*`、`security:*` 等。
+- 另含 `devops:*`、`code-review:*`、`security:*`、`ui:a11y` 等。
 - `product-design:product-design-method`（按需）。
 - references 含 requirements-lifecycle：spec 命名与内容规约。
 - references 含 cases-e2e：产品视角判例。

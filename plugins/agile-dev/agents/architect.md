@@ -1,7 +1,7 @@
 ---
 name: architect
 description: "架构师。当定稿需规进入开发、需要技术方案 / 接口契约 / 数据模型或技术取舍拍板时使用。"
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: blue
 ---
@@ -32,7 +32,7 @@ color: blue
 - 交付期「契约 + 交付设计」合起来自包含。
 - 实现后以代码、DDL、OpenAPI 为准。
 - 产出规约见 `product-design:product-design-method`。
-- 具体条目见其 `requirements-lifecycle` §5「spec/ 目录、命名与内容」。
+- 具体条目见其 `requirements-lifecycle` 的「spec/ 目录、命名与内容」节。
 
 | 产物 | 落点 | 装什么 |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ color: blue
 - 偏离全局篇则叫停或给迁移方案。
 - 缺失则先补产：加载 `architecture:architecture-method` 按其 system-modeling 视图的「全局架构篇」节产出。
 - 补产含架构契约 + L1/L2 视图 + 证据模型。
-- 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 组三 `architecture/`。
+- 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 的知识分流矩阵落 `architecture/`。
 - 以业务全景（PRD、backlog、原型、本需规）+ 技术标准撑起领域划分、边界、横切决策。
 - 技术栈引用标准，不重写。
 
@@ -230,13 +230,13 @@ color: blue
 #### 知识文档
 
 - `ainmm:ainmm-knowledge`，出领域模型或业务知识文档时对照。
-- 其「结构化知识组织」节：总览 + 每域一文件。
+- 其 `references/content.md`「拆分阈值」节：总览 + 每域一文件。
 - 业务不变式带编号，定义唯一在 domain/，供其他文档引用。
-- 产物形态与知识库准入对照两份 reference。
-- 对照 `product-design:product-design-method` 的 `requirements-lifecycle` §2–5。
-- 对照 `ainmm:ainmm-knowledge` 载体分流节。
+- 产物形态与知识库准入对照其 `references/content.md` 与 `references/structure.md`。
+- 对照 `product-design:product-design-method` 的 `requirements-lifecycle`，从「story vs 契约 vs 交付设计」到「spec/ 目录、命名与内容」各节。
+- 对照 `ainmm:ainmm-knowledge` 的「知识分流矩阵」节。
 - 知识文档挂保鲜协议 frontmatter：`source_files`、`anchor_commit`。
-- 见 `ainmm:ainmm-knowledge`「文头元数据」节。
+- 见 `ainmm:ainmm-knowledge` 的「文头元数据」节。
 - `confirmed` 日期由人工确认时补。
 - 结构性断言带 `file:line`，结构类内容配 mermaid。
 - 模块级非显然约束（禁令、兼容性、装配陷阱）归项目 rules 或 ADR，不建模块文档目录。
@@ -288,7 +288,7 @@ color: blue
 - 同 feature ≥2 story 共享非平凡呈现、交互、契约设计才建。
 - 共享内容一两行能说完则不建。
 - story 契约引用基线节锚点，只写增量与偏离。
-- 含领域模型（业务实体、不变式、状态机）时，产出组织按 `ainmm:ainmm-knowledge` 结构化知识组织节。
+- 含领域模型（业务实体、不变式、状态机）时，产出组织按 `ainmm:ainmm-knowledge` 的 `references/content.md`「拆分阈值」节。
 - 按业务域拆分：domain/ 总览 + 每域一文件。
 - 业务不变式带编号，定义唯一在 domain/，供其他文档引用，不重抄。
 
@@ -468,15 +468,15 @@ color: blue
 - 单块 ≤300 字，长内容先拆小节再拆子列表。
 - 标题短句化，不跳级。
 - 列举 ≥2 项用列表。
-- 禁嵌套全角括号，标准见 `ainmm:ainmm-knowledge` §3.1。
+- 禁嵌套全角括号。
 
 ### 载体分流
 
 - 各知识产物独立成文，随返回交主会话落盘。
 - 不把技术决策、业务规则、字段级 schema、批次计划塞进 story 契约、交付设计或全局篇。
 - 「本文件已承担 XX 职责、后续补产」式收纳不成立。
-- 分流判据见 `ainmm:ainmm-knowledge`「载体分流」节。
-- 另见 `product-design:product-design-method` 的 `requirements-lifecycle` §2–3。
+- 分流判据见 `ainmm:ainmm-knowledge` 的「知识分流矩阵」节。
+- 另见 `product-design:product-design-method` 的 `requirements-lifecycle`「story vs 契约 vs 交付设计」「requirements/ 三层结构与命名」两节。
 
 | 产物 | 落点 |
 | --- | --- |

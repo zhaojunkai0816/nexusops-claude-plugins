@@ -132,7 +132,7 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.16.3"
+      "version": "1.16.4"
     },
     {
       "name": "performance",
@@ -162,7 +162,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.4.15"
+      "version": "4.4.16"
     },
     {
       "name": "debug",
@@ -344,7 +344,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill、Agent 与插件工程一体插件：skill 设计/优化，agent 设计与优化，加插件结构、command/hook 工程与校验入口。管 skill、agent 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "6.0.3"
+      "version": "6.0.4"
     },
     {
       "name": "project",

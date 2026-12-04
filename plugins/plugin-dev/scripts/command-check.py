@@ -11,6 +11,7 @@ frontmatter：
   - 缺 description → ERROR；description 含否定边界词 / 归属路由 → ERROR；步骤字样 → WARN
   - argument-hint 含 --flag 开关语法 → ERROR；缺失 → WARN（可选字段，建议给）
   - allowed-tools 缺失或为空 → WARN
+  - 正文要改既有文件（回写 / 补进 / 增量段）但 allowed-tools 未预批 Edit → WARN（官方语义是免确认预批，不是限定可用）
   - command 写 name 字段 → ERROR（文件名即命令名，该字段不生效）
   - 未知字段 → WARN（宿主静默忽略）
 
@@ -27,6 +28,11 @@ frontmatter：
   - 正文 > 300 行、硬编码绝对路径 → WARN
   - 跨入口边界矩阵、全角分号、段落体量等启发式规则归 repo-lint（repo-command-boundary-matrix 等），本脚本不重复实现
 
+跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：
+  - `插件:skill` 在本仓找不到对应 skill / agent / command → ERROR
+  - 同行 `插件:skill` 后跟的 reference 文件在本仓不存在 → ERROR；只在别的插件下有 → WARN
+  - 同行文件或 skill 之后出现 §N → WARN（跨文件节号脆引用，反模式二十二）
+
 用法：python3 plugins/plugin-dev/scripts/command-check.py [command.md 或目录 ...]
   不传参数：在本仓扫全部自研插件的 commands/*.md（收录插件跳过）。
   传参数：只查指定 command 文件或目录。
@@ -39,6 +45,9 @@ import os
 import re
 import sys
 from typing import Dict, List, Optional, Tuple
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import xref  # noqa: E402
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 DESC_MAX = 1024
@@ -71,6 +80,8 @@ TABLE_CELL_MAX = 40
 
 FENCE_RE = re.compile(r"^(```|~~~)")
 QUOTE_SPAN_RE = re.compile(r"「[^」]*」")
+# 正文出现这些动作说明命令要改既有文件，allowed-tools 应预批 Edit
+EDIT_NEED_RE = re.compile(r"回写|补进|增量段|改 `INTENT|更新既有|修改既有|改写既有")
 
 
 def find_plugins_dir() -> Optional[str]:
@@ -303,10 +314,14 @@ def check_command(path: str) -> Tuple[List[str], List[str]]:
     if not frontmatter:
         errors.append("缺 frontmatter（--- 包裹的 description 等字段）")
     else:
-        check_frontmatter(parse_frontmatter(frontmatter), errors, warnings)
+        data = parse_frontmatter(frontmatter)
+        check_frontmatter(data, errors, warnings)
+        if EDIT_NEED_RE.search(body) and "Edit" not in as_list(data, "allowed-tools"):
+            warnings.append("正文要改既有文件，allowed-tools 未预批 Edit（官方语义是免确认预批，不是限定可用）")
     # 正文首字符所在文件行号：数正文前的换行再补一（split 后正文从第二个 --- 行中间开始）。
     start_lineno = text[: len(text) - len(body)].count("\n") + 1
     check_body(path, body, start_lineno, errors, warnings)
+    xref.check_xref(path, body, errors, warnings)
     return errors, warnings
 
 

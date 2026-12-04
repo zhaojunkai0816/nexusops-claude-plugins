@@ -1,7 +1,7 @@
 ---
 name: uiux-reviewer
 description: "UI / UX 评审员。当需要对截图 / 设计稿做视觉与还原度评审、或做 WCAG a11y 深审时使用。"
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: purple
 omitClaudeMd: true
@@ -56,7 +56,7 @@ omitClaudeMd: true
 按 `ui:ui-design` skill 正文执行（P0 七条、渲染 audit 回路、must-fix 判定）。
 
 - 对真实渲染（playwright-cli / chrome-devtools）过 P0 七条。
-- 跑 `pnpm tokens:check`、设计红线 lint，有契约时 `pnpm ui:check`。
+- 跑 `pnpm tokens:check`、设计红线 lint，有契约时按 `ui:ui-states` 跑 `validate --states <契约路径>`。
 - 已装 impeccable 时跑 audit / detect。
 - 重设计先留基线。
 - P0 任一命中即 FAIL，must-fix 0 才能 PASS。
@@ -155,10 +155,10 @@ omitClaudeMd: true
 
 | skill | 何时加载 | 管什么 |
 | --- | --- | --- |
-| `ui-ux-pro-max:ui-ux-pro-max` | 视觉评审必载 | UX 准则库，含可访问性条目 |
+| `ui-ux-pro-max:ui-ux-pro-max` | 视觉评审已装必载 | UX 准则库，含可访问性条目 |
 | `ui:a11y` | a11y 深审必载 | WCAG 2.2 A/AA 逐条清单（POUR 组织，good/bad 对照）+ 读屏走查脚本 + 缺陷分级 + 常见组件改法 |
 | `chrome-devtools-mcp:a11y-debugging` | a11y 深审对照，已装则载 | web.dev a11y 准则 |
-| `frontend-design:frontend-design` | 视觉评审必载 | 设计主张 / 审美方向对照 |
+| `frontend-design:frontend-design` | 视觉评审已装必载 | 设计主张 / 审美方向对照 |
 | `ui:ui-design` | 视觉评审必读 | P0 七条 anti-slop 底线、渲染 audit 回路、must-fix 0 判定与证据要求 |
 | `impeccable:impeccable` | 视觉评审默认加载（本 marketplace 已收录） | critique 评分结构与 audit 的 P0-P3 分级，作五维检查结构补充 |
 

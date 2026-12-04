@@ -85,7 +85,7 @@ omitClaudeMd: true
 | 三层结构完整 | requirements 需规未按 epic-feature-story 三层组织，或 story 脱离 pm-story-split 模板裸写，缺失即 FAIL |
 | story / feature 粒度 | 判据同第一层，判定必须带证据（独立交付块清单 + 兄弟 story 对照），禁只凭体感说「太大」 |
 
-三层结构缺失判 FAIL，依据 requirements-lifecycle §四 / §十三 与红线「story 只能由 `/pm-story-split` 产出」。无文档库时的 fallback 单文件形态不适用此项。
+三层结构缺失判 FAIL，依据 requirements-lifecycle 的「requirements/ 三层结构与命名」「需求文档文头 schema」两节与红线「story 只能由 `product-design:pm-story-split` 产出」。无文档库时的 fallback 单文件形态不适用此项。
 
 story / feature 粒度判据见 cases-e2e 判例六。
 

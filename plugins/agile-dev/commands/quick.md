@@ -80,16 +80,16 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 临时实现/兼容绕行允许，但不允许无账：现场留 `debt-<域>-<3位序号>: <维护成本>` 标记。
 - 项目有 `docs/debt/` 台账时按模板建详情文件：`debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`。
   - 固定小节：成因与取舍、影响、偿还方案（建议）、成功判据、回退、触发与承接、证据。
-  - 只留一句话或一个编号的条目不收（格式见 `ainmm:ainmm-norms` 协作契约 §3.2）。
+  - 只留一句话或一个编号的条目不收。
 - 无台账则在收尾审查报告列出，提示补建，不做「小改动」豁免。
 
 ## 4. 测试节点
 
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动：先枚举交互面再落码。
-- 枚举按 `autotest:pytest-autotest` 的 `ui-case-design.md` §二，清单在会话内给，不产设计文档。
+- 枚举按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「交互面清单」节，清单在会话内给，不产设计文档。
 - 纯展示/文案/样式微调免。
-- 改接口 → `autotest:pytest-autotest`；改 UI → `autotest:pytest-autotest`。
+- 改接口或改 UI → `autotest:pytest-autotest`。
 - 跑受影响用例，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）。
   - 全量只在交付基线/公共契约/影响面不可判时跑；作用域与命令见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。
 - Gate3 受影响集全绿才算过。
@@ -128,7 +128,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 有则落项目既有载体：项目 memory、known-bad-patterns、带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`。
 - 无则记「本轮无沉淀项」。
 - skill 未装 / 加载被拒如实标待确认，不冒充已加载。
-- 项目 `.claude/rules/collaboration-contract.md` 的 SOP ⑧ 有特化约定则从之。
+- 项目 `.claude/rules/collaboration-contract.md` 对收尾回写有特化约定则从之。
 - 约定存在则读；缺失如实标「项目未 init，建议 /project:new」，不阻塞。
 
 ### 5.4 现场清理

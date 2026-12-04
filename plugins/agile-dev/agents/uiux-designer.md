@@ -106,8 +106,8 @@ color: magenta
 
 | skill | 何时加载 | 管什么 |
 | --- | --- | --- |
-| `ui-ux-pro-max:ui-ux-pro-max` | 核心必载 | UI/UX 设计智能库（84 风格 / 192 配色 / 74 字体对 / 98 UX 准则 / 动效 / 图表，跨 22 个栈），设计决策参考 |
-| `frontend-design:frontend-design` | 核心必载 | 视觉方向 / 排版 / 有审美主张的设计，避免模板化默认 |
+| `ui-ux-pro-max:ui-ux-pro-max` | 已装必载 | UI/UX 设计智能库（84 风格 / 192 配色 / 74 字体对 / 98 UX 准则 / 动效 / 图表，跨 22 个栈），设计决策参考 |
+| `frontend-design:frontend-design` | 已装必载 | 视觉方向 / 排版 / 有审美主张的设计，避免模板化默认 |
 | `impeccable:impeccable` | UI 设计 / 重设计默认加载（本 marketplace 已收录） | 设计方向推进 / 收敛方法库 |
 | `ui-ux-pro-max:design-system` | 出令牌 / 组件规格时 | 三层设计令牌架构（primitive→semantic→component）+ 组件规格 |
 | `ui-ux-pro-max:ui-styling` | 参考视觉样式方向时 | shadcn/ui + Tailwind 美观可访问 UI 样式方向，不写实现代码 |
@@ -133,7 +133,7 @@ color: magenta
 
 ### 加载策略
 
-- 核心必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`。
+- 已装必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`。
 - `impeccable` 在 UI 设计 / 重设计任务默认加载，其他场景按需。
 - `design-system`、`ui-styling`、`design` 按需。
 - `style-presets` 在 DESIGN.md 已锚卡或用户点名风格时必载。

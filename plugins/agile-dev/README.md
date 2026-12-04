@@ -1,12 +1,18 @@
 # agile-dev
 
-敏捷团队角色 agent 集。18 个交付角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演（agent 嵌套调度子代理不可用），不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
+敏捷团队角色 agent 集。18 个交付角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演，调度与落盘集中在主会话、过程对用户可见。不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
 
 ## 这是什么
 
 一组敏捷开发角色 agent。当只需要单个角色做事——临时让 PM 脑暴个需求、让 product-reviewer 评审下需求文档、让 uiux-designer 出个线框、让 java-developer / python-developer / go-developer 写个接口、让 code-reviewer 看段 diff、让 devops-engineer 验服务健康——直接 `@agile-dev:<role>` 调，不必拉起一整条流水线。
 
-每个 agent 跑在独立会话里，产出自然 markdown。不知道该调哪个角色、或想把任务一站式从需求做到交付时，`/agile-dev:director` 让主会话当总监判任务性质选派角色、编排完整链路（agent 嵌套调度子代理当前不可用，编排一律在主会话层）。
+每个 agent 跑在独立会话里，产出自然 markdown。不知道该调哪个角色、或想把任务一站式从需求做到交付时，`/agile-dev:director` 让主会话当总监判任务性质选派角色、编排完整链路（调度与落盘一律在主会话层，角色只做自己那一棒）。
+
+## 安装与前置
+
+- 安装：`claude plugin install agile-dev@nexusops-plugins --scope project`，项目级启用（本插件带 hook，不在用户级全局开）。依赖插件随安装带入。
+- 项目初始化：`/project:new` 实例化项目 rules（Gate 命令、踩坑对照、协作契约），agent 运行时读项目版。
+- 团队 CLI（随团队 CLI 分发）：`nexusops-plugins`（提交门与栈规则）、`nexusops-knowledge`（docs check）、`nexusops-autotest`（AC 覆盖核对与变异门）、`nexusops-insight`（质量硬门）。质量三库 crapper / dryer / mutator 缺失时，评审与补测停止给结论。
 
 ## 交付入口（command 编排不用 workflow）
 
@@ -89,10 +95,11 @@
   - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在任务书要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
-  - 项目 collaboration-contract SOP ⑧ 有特化约定则从之，未 init 标注建议 `/project:new`、不阻塞。
+  - 项目 collaboration-contract 对收尾回写有特化约定则从之，未 init 标注建议 `/project:new`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
-  - 审查型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer）`disallowedTools` 只禁 Edit/Write（只读红线硬约束），其余含全部 MCP 继承——qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
+  - 审查型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / uiux-reviewer）`disallowedTools` 禁 Edit、Write、NotebookEdit、Agent，其余含全部 MCP 继承。Bash 仍在，不改文件靠正文纪律约束，越权写由评审与提交门兜底；qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
+  - 允许列表型（devops-engineer / product-manager / product-reviewer / security-developer / uiux-designer）只给 `tools` 列出的工具，不含 MCP。
   - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`；取值看项目 `project.yaml` 的 `nexusops.code_review_graph` 的 `repos`，缺省项目根；仓外路径看 `project.local.yaml` 的 KEY），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
@@ -106,7 +113,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/nexusop
 5. `target|dist|build|node_modules|__pycache/` 段仅提醒。
 
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 缺失按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
-- **SessionStart 健康探测**：会话启动探测 nexusops-plugins CLI / Node 是否就绪——缺失时一次性提示「提交纪律门空转」（additionalContext，非阻塞）。
+- **SessionStart 健康探测**：会话启动探测 nexusops-plugins CLI / Node 是否就绪——缺失时提示「提交纪律门空转」（additionalContext，非阻塞；会话启动与续接时各出现一次）。
 
 ## 交付工作空间守卫（hook）
 
@@ -176,7 +183,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 ## 角色分工边界
 
 - **general-agent 是兜底不是抢活**：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定——调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/Python/Go/React/Vue 业务代码/要落测试码），如实指路，不硬扛；专职开发代理（java/python/go/react/vue-developer、auto-tester 补测落码）之外没有匹配的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
-- **总监是总入口、design 是需求设计直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链——门控语义与 design 一致，编排全在主会话层——agent 嵌套调度子代理当前不可用，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
+- **总监是总入口、design 是需求设计直跳**：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链：门控语义与 design 一致，编排全在主会话层，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
 - **主会话当 PO 管、PM 写、reviewer 审**：/agile-dev:design 里主会话扮演 PO——管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
 - **architect 纯做架构**：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化——技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
 - **设计工艺归 uiux-designer**：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。**浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面**，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
@@ -213,7 +220,8 @@ uiux-designer / uiux-reviewer / react-developer / vue-developer 引用的 `ui-ux
 
 uiux-reviewer（a11y 深审模式）引用的 `ui:a11y`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（Chrome DevTools CLI + 调试 skill；插件默认不启用，需要 MCP 形态时项目级 `.mcp.json` 自配）也都是本 marketplace 内已收录插件（`/plugin install ui@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。
 
-核心方法论全部在仓内（`product-design:` / `react:` / `java:` / `python:` / `autotest:` / `code-review:` / `tdd:` / `ui:` / `chrome-devtools-mcp:` + `ui-ux-pro-max` 全家收录），本插件不硬依赖任何插件。
+- 必载方法论所在的插件已在 `plugin.json` 的 `dependencies` 声明（各栈、autotest、code-quality、code-review、tdd、product-design、ui、devops、security、ainmm、architecture、diagramming、db），随安装带入。
+- 其余被引用的 skill（ui-ux-pro-max、frontend-design、impeccable、vercel-*、antd、lucide-icons、chrome-devtools-mcp、incident、performance、web、code-review-graph）本 marketplace 均已收录，按条件加载、未装如实标注。
 
 ## agent 读项目 rules
 

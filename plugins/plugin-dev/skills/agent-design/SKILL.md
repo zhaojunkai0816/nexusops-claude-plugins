@@ -112,6 +112,11 @@ description: 先读 diff，再按清单逐项检查，最后输出报告。不�
 - `tools` 允许列表全部无法解析时，子代理启动失败。
 - `tools` 写 `Bash(git push *)` 这类说明符仍会移除整个 Bash。要拦单条命令，走项目 `permissions.deny`。
 - `disallowedTools` 与 `tools` 重复的条目会被移除。两个字段都写时，先算拒绝再算允许。
+- 需要保留 MCP 又要最小权限时，允许列表可以写整台服务器通配 `mcp__<server>__*`。服务器名含双下划线时写全名加 `__*`。
+- 审查型走拒绝列表时连 Agent 一起禁，理由两条：
+  - 只禁 Edit / Write 挡不住写入，Bash 能改文件。
+  - Agent 能派一个有全部工具的子代理。
+- Bash 留着时，正文写明审查不改文件。
 - `skills` 注入的是全文，不是描述。只有每轮都要用的方法论才预加载，其余让 agent 按需调用。
 - `skills` 预加载拿不到 `disable-model-invocation: true` 的 skill。
 - `memory` 会自动启用 Read、Write、Edit 管记忆文件。只读审查角色要么不设 memory，要么接受这个写面。
@@ -180,7 +185,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/agent-check.py" <agent.md 或目录>
 
 不传参数时在本仓扫自研插件全部 agent。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。
 
-机检覆盖：frontmatter 必填与命名、description 否定边界与流程总结、正文结构关键词、工具重叠、只读声明与工具面、插件忽略字段、未知字段、正文长度。
+机检覆盖：frontmatter 必填与命名、description 否定边界与流程总结、正文结构关键词、工具重叠、只读声明与工具面、只读未禁 Agent、插件忽略字段、未知字段、正文长度、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
 
 试派：
 

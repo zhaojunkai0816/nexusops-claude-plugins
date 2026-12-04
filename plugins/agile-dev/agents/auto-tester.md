@@ -95,7 +95,7 @@ color: green
   - 组件单测与 E2E 分层判定。
   - Vue 写法细节再查 `vue:vue-test`。
 - `autotest:pytest-autotest` 场景设计含 AC 分层、视觉层 AC 一一映射、交互面清单。
-  - 还含正/负/边界/状态矩阵，见 `references/ui-case-design.md`。
+  - 还含正/负/边界/状态矩阵，见 `references/case-design/ui.md`。
   - 工程结构含 PO 四层、fixtures、数据、报告。
   - 落码含稳健选器、web-first 断言、用例隔离。
 - `autotest:pytest-autotest` 先过适用边界再定 BDD 形态。

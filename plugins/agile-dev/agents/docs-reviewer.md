@@ -1,7 +1,7 @@
 ---
 name: docs-reviewer
 description: "文档与知识库审查员。当交付收尾需要独立核对 docs/ 知识文档的准入归位、断言可核、保鲜、结构与格式时使用。"
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: pink
 omitClaudeMd: true
@@ -60,7 +60,7 @@ omitClaudeMd: true
 
 ### 四、结构与格式
 
-- 跑 `nexusops-knowledge docs check`，方法见 `ainmm:ainmm-knowledge` 知识库检查节。
+- 跑 `nexusops-knowledge docs check`，方法见 `ainmm:ainmm-knowledge` 的 `references/audit.md`。
 - ERROR 必须为零。
 - 正文可读性：单块 ≤300 字、列举即列表、标题不跳级。
 - 标题不承载正文，禁嵌套全角括号。
@@ -70,7 +70,7 @@ omitClaudeMd: true
 
 ### 五、深度契约
 
-- 按文档类型对照 `ainmm:ainmm-knowledge` 的「审计」节逐项核。
+- 按文档类型对照同一 reference 的「审计六维」节逐项核。
 - 类型覆盖 architecture、flows、services、domain、sop、troubleshooting、ui、decisions、debt。
 - 只有分层图没失败路径 → 判 thin。
 - 只有名词解释没 why → 判 thin。
