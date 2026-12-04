@@ -16,10 +16,10 @@ paths:
 
 | 你要做什么 | 走哪 | 读什么 |
 | --- | --- | --- |
-| 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md)（全流程+模板）+ [case-design.md](references/case-design.md)（按接口类型选读） |
-| 写多步骤业务流程/审批流/全生命周期剧本 | BDD 形态 | [bdd.md](references/bdd.md)（适用边界先行，过不了边界走 pytest 编排） |
-| 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui.md](references/ui.md)（端到端主线 + 选器/断言/隔离/自愈） |
-| 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md)（signal → 验证 → 失败症状清单） |
+| 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md) + [case-design.md](references/case-design.md) |
+| 写多步骤业务流程/审批流/全生命周期剧本 | BDD 形态 | [bdd.md](references/bdd.md) + [bdd-mechanics.md](references/bdd-mechanics.md) |
+| 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui.md](references/ui.md) |
+| 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md) |
 | 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
 | 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
 

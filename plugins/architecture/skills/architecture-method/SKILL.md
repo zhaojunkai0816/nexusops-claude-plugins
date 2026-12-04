@@ -34,7 +34,7 @@ user-invocable: true
 - 怎么向高管/产品/业务/运维/安全解释架构? → [stakeholder-views.md](references/stakeholder-views.md)
 - 架构文档/图是否过期?和代码/ADR 是否一致? → [architecture-health.md](references/architecture-health.md)
 - C4 模型、Structurizr DSL、workspace.dsl? → [c4-modeling.md](references/c4-modeling.md)
-- 落/更新全局架构篇或子系统蓝图? → [global-architecture.md](references/global-architecture.md)
+- 落/更新全局架构篇或子系统蓝图? → [system-modeling.md](references/system-modeling.md) 的「全局架构篇」节
 
 图格式与渲染交付统一走 `diagramming` 插件,不在这里展开:
 

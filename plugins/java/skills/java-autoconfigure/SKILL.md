@@ -141,7 +141,7 @@ public RedissonClient redissonClient(LockProperties properties) { ... }
 - pom 收窄：只引能力必需的 artifact，可选后端 SDK（云存储各家 SDK）标 optional / provided 不拽入。
 - 消费方用哪个显式引哪个。
 - 传递进来的第三方内部依赖（如 x-file-storage 带 hutool-core）不构成「项目可用 hutool」。
-  - 本库代码仍禁 import（见 java-coding-style 的 references/util-selection）。
+  - 本库代码仍禁 import（见 java-coding-style 的 java-code-style「工具类选用约定」节）。
 
 ## 八、可测性
 

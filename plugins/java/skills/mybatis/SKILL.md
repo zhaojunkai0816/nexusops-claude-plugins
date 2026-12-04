@@ -13,7 +13,7 @@ paths:
 > 关联：
 >
 > - Po↔Entity 转换与 MapStruct 陷阱见 `java:mapstruct`
-> - 枚举 code 边界见 java-coding-style 的 references/enum-convention
+> - 枚举 code 边界见 java-coding-style 的 java-code-style「业务枚举设计约定」节
 > - 应用层防护（分布式锁、幂等，与 DB 乐观锁构成三层防线）见 `java:java-concurrency-guard`
 > - 敏感字段加密 TypeHandler 与盲索引见 `java:java-sensitive-data`
 

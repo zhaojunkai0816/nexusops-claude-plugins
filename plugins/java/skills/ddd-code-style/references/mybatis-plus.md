@@ -6,7 +6,7 @@ description: MyBatis-Plus 在 DDD infra 层的落地：repo 四件套结构、�
 # MyBatis-Plus 在 DDD infra 层落地
 
 > 何时读：写或 review infra 层 DAO、搭 repo 四件套、生成代码验收时。与架构无关的 MP 能力（审计填充、JSON 列、全局装配、分页基础设施、版本迁移）见 `java:mybatis`。
-> 关联：DDD 四层职责边界见 [ddd-code-style 主文](../SKILL.md)（本 reference 是其 infra 层的展开）；枚举 code 边界转换见 java-coding-style 的 references/enum-convention；MapStruct ordinal 陷阱见 `java:mapstruct` skill。
+> 关联：DDD 四层职责边界见 [ddd-code-style 主文](../SKILL.md)（本 reference 是其 infra 层的展开）；枚举 code 边界转换见 java-coding-style 的 java-code-style「业务枚举设计约定」节；MapStruct ordinal 陷阱见 `java:mapstruct` skill。
 
 ## 一、repo 四件套结构
 
@@ -105,7 +105,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 - Converter 默认 MapStruct（`@Mapper(componentModel = "spring")`，特殊加工写 default 方法）。
   - 不因「字段少」「有 JSON 解析」退回 `@Component` 加手写 setter。
   - 手写 Converter 仅在 MapStruct 无法表达时例外，且必须在类 Javadoc 写明原因。
-  - 枚举字段走 code 边界转换（见 java-coding-style 的 references/enum-convention；MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
+  - 枚举字段走 code 边界转换（见 java-coding-style 的 java-code-style「业务枚举设计约定」节；MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
 
 ## 四、跨表联查（JOIN）归层
 

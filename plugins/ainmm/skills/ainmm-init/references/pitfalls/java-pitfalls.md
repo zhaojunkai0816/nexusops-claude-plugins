@@ -97,7 +97,7 @@
 ### 业务枚举必须 code+label
 
 - 反例：`public enum Status { ACTIVE, INACTIVE }` 裸枚举，DB / JSON 存 `name()`。
-- 踩坑：`name()` 耦合代码标识，重命名即灾难。结构与边界转换见 `java:java-coding-style` 的 enum-convention。
+- 踩坑：`name()` 耦合代码标识，重命名即灾难。结构与边界转换见 `java:java-coding-style` 的 java-code-style「业务枚举设计约定」节。
 
 ### 业务代码不做数据清理
 
@@ -173,7 +173,7 @@ private static final String NAMESPACE = "acl";
 ### 禁用 hutool
 
 - 反例：`import cn.hutool.core.util.StrUtil;`，或 pom 引 `hutool-all`。
-- 踩坑：引入即拉入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。替身与选用优先级见 `java:java-coding-style` 的 util-selection。
+- 踩坑：引入即拉入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。替身与选用优先级见 `java:java-coding-style` 的 java-code-style「工具类选用约定」节。
 
 ## MQ
 

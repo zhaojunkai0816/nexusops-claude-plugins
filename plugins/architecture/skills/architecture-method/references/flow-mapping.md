@@ -31,11 +31,132 @@
 | 状态迁移 | 状态、事件、守卫条件、副作用、非法转换 |
 | 用户旅程 | 用户步骤 → 前端路由 → API → 后端行为;UI 证据与后端证据分开 |
 
-按流动种类加载对应配方,做哪类读哪份,不必全读:
+按流动种类读对应节,做哪类读哪节,不必全读:
 
-- 业务动作 / 用户旅程 → [business-flow-recipes.md](business-flow-recipes.md)
-- 服务调用 / 事件消息 → [service-call-recipes.md](service-call-recipes.md)
-- 数据流 / 血缘 → [data-flow-recipes.md](data-flow-recipes.md)
+- 业务动作 / 用户旅程 → 本文「业务动作与用户旅程」节
+- 服务调用 / 事件消息 → 本文「服务调用与事件消息」节
+- 数据流 / 血缘 → 本文「数据流与血缘」节
+
+## 业务动作与用户旅程
+
+一条业务流 = 触发 → 步骤（参与者/系统动作）→ 结果；分支 = 成功/失败/补偿。
+
+```dot
+digraph business_flow {
+  rankdir=TB;
+  graph [fontname="Helvetica"];
+  node  [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  edge  [fontname="Helvetica", fontsize=10];
+
+  start    [label="客户提交订单", shape=ellipse, fillcolor="#FFF4E5"];
+  validate [label="校验库存与价格"];
+  reserve  [label="预占库存"];
+  pay      [label="发起支付"];
+  confirm  [label="确认订单"];
+  fail     [label="失败：释放库存", style="dashed"];
+  done     [label="订单完成", shape=ellipse, fillcolor="#E8F5E9"];
+
+  start -> validate -> reserve -> pay -> confirm -> done;
+  validate -> fail [label="校验失败"];
+  pay -> fail [label="支付失败/超时"];
+}
+```
+
+规则:
+
+- 每个业务步骤标「谁执行、在哪执行、写什么数据」。
+- 补偿/回滚路径显式画，不藏在文字里。
+
+与需求/AC 的关系:业务流应能对应到需求/AC；在摘要中给 story/AC 引用（若项目有），不把需求文档复制进架构产物。
+
+## 服务调用与事件消息
+
+时序图（Mermaid，适合中小链路）：
+
+```mermaid
+sequenceDiagram
+    participant C as 客户端
+    participant A as 订单 API
+    participant P as 支付服务
+    participant Q as 支付网关
+    C->>A: 创建订单
+    A->>P: 发起支付 (sync)
+    P->>Q: 扣款 (HTTPS, timeout 3s)
+    alt 成功
+        Q-->>P: 成功
+        P-->>A: 已支付
+        A-->>C: 订单已创建
+    else 超时/失败
+        Q-->>P: 失败/超时
+        P-->>A: 失败
+        A-->>C: 支付失败，订单待处理
+    end
+```
+
+DOT 调用图（适合稠密/多分支）：
+
+```dot
+digraph calls {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  edge [fontname="Helvetica", fontsize=10];
+
+  api      [label="订单 API"];
+  payment  [label="支付服务"];
+  gateway  [label="支付网关", style="dashed"];
+  queue    [label="支付结果队列", shape=cylinder];
+
+  api -> payment [label="calls (sync, HTTP)"];
+  payment -> gateway [label="calls (HTTPS, 3s)"];
+  gateway -> queue [label="publishes", style=dashed];
+  queue -> api [label="subscribes (async)"];
+}
+```
+
+常见错误:
+
+- 把异步投递画成同步调用。
+- 忽略重试导致的重复消费。
+- 不标超时，读者误以为无限等待。
+- 把客户端缓存命中当服务端能力。
+
+## 数据流与血缘
+
+数据对象 → 转换/处理 → 存储 → 消费方；标敏感度、保留期、所有者。
+
+```dot
+digraph lineage {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  edge [fontname="Helvetica", fontsize=10];
+
+  source [label="订单事件", shape=note];
+  ingest [label="摄取服务"];
+  raw    [label="原始事件存储", shape=cylinder];
+  clean  [label="清洗/聚合"];
+  mart   [label="订单宽表", shape=cylinder];
+  bi     [label="BI 报表", shape=box, style="dashed"];
+  api    [label="订单查询 API"];
+
+  source -> ingest [label="publishes"];
+  ingest -> raw [label="writes"];
+  raw -> clean [label="reads"];
+  clean -> mart [label="writes"];
+  mart -> bi [label="reads"];
+  mart -> api [label="reads"];
+}
+```
+
+标注:
+
+- 数据对象与字段级敏感度（PII、支付、凭据）。
+- 所有者与保留期。
+- 转换逻辑：清洗、聚合、脱敏、加密。
+- 批处理窗口/延迟要求。
+- 数据质量校验与失败处理。
+- 跨租户/跨信任边界的数据移动。
+
+规则:不把 ETL 图与业务流混画，需要时分开。
 
 ## 规则
 

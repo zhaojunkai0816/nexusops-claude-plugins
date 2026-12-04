@@ -43,7 +43,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 - **先加载 `autotest:autotest-loop`**（机制必循，用 Skill 工具加载；不凭记忆）；按它 SKILL.md 的「脚本路径解析」节解析 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS`，后续只用解析出的变量，不猜安装缓存路径。
 - 项目根无完整 `.autotest-loop/` → 按 `autotest:autotest-loop` 的 First 节用其 `init-autotest-loop.sh` 初始化（不要只建空目录），随即在项目根 `project.yaml`（机器私有路径进 `project.local.yaml`）配 `nexusops.autotest_loop` 分节（exec / classfiles / label / db，相对路径按项目根解析）。
-- 已有工作区 → 读 `project.yaml` 分节与 `process.md` 上一轮结论，沿用它的 label 与路径，不重置台账；CLI flag 细节以 `autotest:autotest-loop-cli` 为准。
+- 已有工作区 → 读 `project.yaml` 分节与 `process.md` 上一轮结论，沿用它的 label 与路径，不重置台账；CLI flag 细节以 `autotest:autotest-loop` 的「CLI 命令面」节为准。
 - 定本轮 label（三链前缀勿混账）：后端单元 `unit-<id>`、接口 `autotest-<id>`、UI 运行时 `live-<id>`。
 - **loop 数据序列（本轮必跑，不是可选）**：
 
@@ -91,7 +91,7 @@ nexusops-autotest-loop-cli archive suggest --top 5
 | 后端单元 / 工具纯逻辑 | `autotest:pytest-unit-test` | 顶层 `unit_tests/`、suite/sub_suite、契约回归独立算期望、`pytest-cov` |
 | 前端组件 / hooks / schema | `web:web-unit-test` | 先穷举 schema 边界（min-1/min/max/max+1、多字节、精度）再测绑定；覆盖率阈值按层；Vue 细节再查 `vue:vue-test` |
 | 接口 / 业务行为 | `autotest:pytest-autotest` | 双入口（AC 映射 / 八步推导）；`case-design.md` 四类模板；字段契约三方对账；负向直调 AO |
-| UI / E2E 页面流程 | `autotest:pytest-autotest` 的 ui.md 视图 | `ui-case-design.md` 场景矩阵 + 视觉 AC 一一映射；`ui-structure-rules.md` PO 四层与数据隔离；`ui-environment-config.md` 多环境 |
+| UI / E2E 页面流程 | `autotest:pytest-autotest` 的 ui.md 视图 | `ui-case-design.md` 场景矩阵 + 视觉 AC 一一映射；`ui.md` 工程结构节的 PO 四层与数据隔离；`environment-config.md` 的 UI 环境差异节 |
 | BDD 多请求流程 | `autotest:pytest-autotest` 的 bdd.md 视图 | 先过适用边界，steps 薄胶水，e2e 默认屏蔽 |
 | 视觉呈现 | `ui-case-design.md` §一 + 截图基线 | 语义断言优先；截图回归遮罩动态区；主观/像素级显式 manual |
 
@@ -106,7 +106,7 @@ nexusops-autotest-loop-cli archive suggest --top 5
 
 - 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`，全量只在交付基线/公共契约/影响面不可判时）与 Gate4（接口/后端在跑，按受影响用例/marker）；前端跑受影响 vitest 用例与对应 E2E spec。命令以项目真实 Gate 命令为准。
 - 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 **3 轮上限**，仍红停下问用户，不放宽断言掩盖。
-- **防退化门**（按 `autotest:autotest-loop` §4.4 逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
+- **防退化门**（按 `autotest:autotest-loop` 的 `references/methodology.md`「验收门防退化」节逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
 - 覆盖率验收：再跑一次采集 → `store` → `diff` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。
 - 每轮在 `.autotest-loop/process.md` 记一节：目标、缺口、判层、ROI 排队、落码清单、Gate 结果、覆盖率 DELTA、残余缺口与豁免理由。
 

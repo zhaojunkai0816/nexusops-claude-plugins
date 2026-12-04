@@ -10,6 +10,78 @@
 
 机器可查的注释门（C1–C10）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本文件讲语义与追踪号纪律（S1–S8）。
 
+## 业务枚举设计约定（数字 code + 边界转换）
+
+> 通用（去项目特化）：具体枚举 code 取值不在本节，按项目实际。
+
+业务枚举（有持久化 / 跨层传输语义的，如状态 / 类型 / 级别）用**数字 code**，不用 `name()` / `ordinal()`。
+
+结构：
+
+```java
+public enum OrderStatus {
+    PENDING(1, "待支付"), PAID(2, "已支付"), SHIPPED(3, "已发货"),
+    COMPLETED(4, "已完成"), CANCELLED(5, "已取消");
+    private final int code;
+    private final String label;
+    OrderStatus(int code, String label) { this.code = code; this.label = label; }
+    public int getCode() { return code; }
+    public String getLabel() { return label; }
+    public static OrderStatus fromCode(Integer code) { /* null 语义由调用方定 */ }
+}
+```
+
+- `code` + `label` 双字段 + `getCode()` / `getLabel()` + `fromCode(Integer)`（静态工厂）。
+- `fromCode` 的 null 语义由调用方决定：查询入参 null → 不过滤（返回 null）；DB 解析 null → 兜底默认值。
+
+反向禁用（必须 code + label）：
+
+- 反例：`public enum Status { ACTIVE, INACTIVE }` 裸枚举，DB / JSON 存 `name()`；用 `ordinal()` 持久化或传输。
+- 正例：必须带 `code` + `label`，DB / JSON 用 code，前端展示用 label。
+- 踩坑：`name()` 耦合代码标识，重命名即灾难（DB 存的 `ACTIVE` 改名后对不上）；`ordinal()` 依赖声明顺序，重排即错。
+
+边界转换约定（核心）：
+
+| 边界 | 入 / 出 | 用什么 |
+| --- | --- | --- |
+| DB（PO 枚举列） | 存 `Integer` | Repository 存取走 `getCode()` / `fromCode()`，**禁 `.name()`** |
+| web Request 枚举字段 | `Integer` 入参 | `Integer` + `@EnumValue(enumClass = X.class)`（反射读 `getCode()`，详见 java-validation skill） |
+| web Vo 枚举字段 | `Integer` 出参 | Converter 显式 `getCode()`（见 `java:mapstruct` skill 的 enum↔Integer 段，禁依赖默认 ordinal） |
+| 代码内部（domain ↔ domain） | 枚举引用直传 | 不经转换 |
+
+判定：进 DB / 出 API / 进测试断言都取 code，代码内部传枚举引用本身。
+
+> 枚举经 MapStruct 跨层映射（domain↔Vo / Entity↔Po）的 ordinal 陷阱 + default method 写法，见 `java:mapstruct` skill。
+
+## 工具类选用约定（优先成熟实现，非必要不自造）
+
+> 通用（去项目特化）：项目具体 util 名单不在本节，agent 运行时 Grep 项目现状。
+
+选用优先级。新增工具能力前，按优先级查现成的，找到就不自建：
+
+| 优先级 | 包 | 典型场景 |
+| --- | --- | --- |
+| 1 | JDK `java.util` / `java.time` / `java.util.stream` | 集合 / 时间 / 流操作 |
+| 2 | Spring `org.springframework.util.*` | `CollectionUtils.isEmpty`、`StringUtils` |
+| 3 | Apache Commons（`commons-lang3` / `commons-collections4`） | `StringUtils`（更全）、集合工具 |
+| 4 | 项目已有（base / util 包） | 项目聚合工具 |
+
+何时可自建。仅项目特定业务模型 / 格式约定 / facade 聚合才自建：
+
+- 业务格式约定（traceId 生成规则、标准日期格式常量）。
+- facade 聚合（封装第三方库如 EasyExcel / yauaa 的统一入口）。
+- 业务模型工具（项目特有的 JSONB / 扩展属性解析）。
+
+纯重复的（与社区库 1:1）迁移删除。
+
+反向禁用：
+
+- 反例：引入大而全的工具包（如 hutool）做字符串 / 集合判空。
+- 正例：字符串判空 / trim 用 `org.apache.commons.lang3.StringUtils`（`isBlank` / `isNotBlank` / `trim`，null-safe）；集合判空用 `org.springframework.util.CollectionUtils.isEmpty`（commons-lang3 只有数组版 `ArrayUtils`，集合判空走 Spring 零新增依赖）。
+- 踩坑：大而全工具包引入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。
+- 反例：跨服务 / 跨模块抄一份逐字相同的通用工具，公共包改了下游不跟，维护面翻倍。
+- 正例：通用工具先 Grep 公共包 / base 有无同名，有就用、别自建。
+
 ## 注释的追踪号（需求溯源怎么进代码）
 
 追踪号是「指针」不是「说明」，注释必须自包含，删掉编号后信息不能变少。

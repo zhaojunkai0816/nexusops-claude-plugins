@@ -79,6 +79,5 @@ Gate 命令以项目实际为准（项目 rules 自动加载）：Grep 项目构
 
 - 控制流结构与分支密度：[`references/control-flow.md`](references/control-flow.md)。
   - lint hook 嵌套与 else-if 命中时必读。
-- 枚举设计：[`references/enum-convention.md`](references/enum-convention.md)，新建业务枚举时读。
-- 工具类选用：[`references/util-selection.md`](references/util-selection.md)，新增工具依赖时读。
+- 枚举设计、工具类选用：[references/java-code-style.md](references/java-code-style.md)，新建枚举或工具依赖时读。
 - MQ 消费者禁抛业务异常：见 `java:java-logging`（解析 / 校验失败 try-catch 跳过并记 WARN）。

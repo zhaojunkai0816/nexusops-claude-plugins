@@ -16,13 +16,13 @@
 
 ## 按任务读
 
-- 写或改用例：按 §一 到 §七 落码。
+- 写或改用例：按「一」到「七」落码。
 - 设计 UI 场景：读 [ui-case-design.md](ui-case-design.md) 全文。
 - 只写用例：不加载 [ui-case-design.md](ui-case-design.md) 全文，按矩阵行直接落码。
 - 视觉 AC 映射断言：读 [ui-case-design.md](ui-case-design.md)「视觉层 AC」节。
 - 字段三方对账：读 [field-contract-consistency.md](field-contract-consistency.md)。
-- 搭或改用例工程：读 [ui-structure-rules.md](ui-structure-rules.md)。
-- 多环境与受保护环境：读 [ui-environment-config.md](ui-environment-config.md)。
+- 搭或改用例工程：读本文「八、工程结构」节。
+- 多环境与受保护环境：读 [environment-config.md](environment-config.md)。
 - 起本地前后端服务联调：读 [local-app-verification.md](local-app-verification.md)。
 - 按覆盖率补 UI 用例：走 `autotest:autotest-loop` 的 UI 运行时轮。
 - 覆盖率缺口归因：读 [ui-case-design.md](ui-case-design.md) 第五节。
@@ -34,6 +34,8 @@
 - 业务组件可交互元素强制带 `data-testid`，前端编码硬标准见 `react:react-coding-method`、`vue:vue-coding-method`。
 - 命名 `<domain>-<element>`（如 `order-list-row`），用例里用 `getByTestId('order-list-row')`。
 - 禁写 `locator('[data-testid="…"]')` 裸属性选择器：绕过 `testIdAttribute` 配置与转义，改属性名时要全仓搜。
+- 组件库吞 `data-testid` 时用稳定 `id` / `name`（见下方组件库透传坑）。
+- 缺锚点即补：交互元素缺 `data-testid` 是前端债，落码时直接补到组件上（改到即迁），不为测试塞无用 class。
 
 禁用的脆弱定位（DOM 一变即失效）：
 
@@ -65,7 +67,7 @@ lint 拦截：上述脆弱定位器由 `nexusops-plugins` CLI playwright 栈 lin
 ## 三、用例隔离
 
 - 每条用例独立 `BrowserContext`（`test.use({ storageState: ... })` 或新建 context），不共享登录态与 cookie。
-- 用例间数据隔离：每条自建自清，不依赖前一条副作用，写法见 ui-structure-rules.md。
+- 用例间数据隔离：每条自建自清，不依赖前一条副作用，写法见本文「八、工程结构」的 Fixtures 与隔离。
 - 登录页用例必须 fresh context：显式 `test.use({ storageState: undefined })`。
 - 带预登录态或共享 storageState 访问 `/login` 可能表单不就绪或行为异常。
 
@@ -100,7 +102,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 
 每条失败用例归入三类之一，驱动后续动作：
 
-- 选器失效（DOM 结构变 / 选器脆性）：走 §七 自愈路径，重跑。
+- 选器失效（DOM 结构变 / 选器脆性）：走「七、自愈优先」路径，重跑。
 - 断言失败（实际行为与预期不符）：报缺陷，不擅自放宽断言。
 - 环境问题（服务未起 / 网络 / 超时）：报环境，标记重跑。
 
@@ -112,7 +114,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 
 - page object 与用例引用目标一律用业务语义名（如 `搜索输入框`、`提交订单按钮`），用例正文不散落裸 locator。
 - locator 实现集中在 page object 元素区一处定义，DOM 变了只改实现一处。
-- 每个语义名按 §一 优先级选当前最优实现，修选器即替换实现，不碰断言与流程。
+- 每个语义名按「一、选器优先级」选当前最优实现，修选器即替换实现，不碰断言与流程。
 
 ### 修：失败先自愈，治愈必复核
 
@@ -131,18 +133,117 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 
 边界：自愈只管「目标还在、找法失效」。重定位找不到合理候选即目标本身没了，按断言失败或产品变更报缺陷，不自愈。自愈不是重试，不靠重跑掩盖失败，每次自愈留「旧 → 新」痕迹待复核。
 
-## 八、三层分工（组件单测 / 组件集成 / E2E）
+## 八、工程结构
 
-| 层 | 验证对象 | 手段 | 归属 |
-| --- | --- | --- | --- |
-| 组件/单元 | 组件逻辑、hooks、utils | vitest + jsdom | `web:web-unit-test` |
-| 组件集成 | 多组件协作 + mock 网络 | testing-library / CT | 视项目栈 |
-| E2E | 真栈页面流程、权限 | Playwright 浏览器 | 本视图 |
+### 目录组织（跟项目框架约定，无约定用默认骨架）
 
-- 组件单测的 Vue 细节查 `vue:vue-test`。
-- 组件集成形式：少量 testing-library + Playwright Component Testing。
-- 判据：断言能否脱离真实浏览器与真后端成立？能则组件单测，必须真栈才成立则 E2E。
-- 不用 E2E 验组件内部逻辑，慢且脆。不用组件单测冒充跨页流程。
+```text
+tests/e2e/
+├── pages/                  # Page Object：locator + 页面动作
+│   ├── login.page.ts
+│   └── order-list.page.ts
+├── flows/                  # Flow Object：跨页面业务步骤
+│   └── create-order.flow.ts
+├── fixtures/               # 自定义 fixture：auth / data / cleanup
+│   └── index.ts
+├── data/                   # Factory：测试数据构建（纯函数）
+│   └── order.factory.ts
+├── api/                    # API 客户端：用接口准备数据（不经 UI）
+│   └── order.api.ts
+├── <epic>/<feature>/       # 用例按需求层级镜像
+│   └── order-create.spec.ts
+└── setup/                  # global setup / storageState
+    └── auth.setup.ts
+```
+
+- 用例目录镜像需求层级（epic / feature），与后端 `tests/epic_*/feature_*/` 同构。
+- 项目已有 E2E 目录则跟随现状，不另起一套。
+- 单元/组件测试不混放（归 `web:web-unit-test` 的 vitest 目录）。
+- Python 栈（pytest-playwright）复用后端 [structure-rules.md](structure-rules.md)「三」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
+
+### Page Object 四层（语义与实现分离）
+
+| 层 | 职责 | 禁止 |
+| --- | --- | --- |
+| Page | 页面语义 locator（只读属性）+ 页面级动作（`fillSearch` / `submit`） | 断言业务规则、跨页流程 |
+| Flow | 跨页面/跨组件业务步骤编排（登录 → 建单 → 校验） | 裸 locator、直接 `page` 操作 |
+| Factory | 纯数据构建，合法基线 + 覆盖参数，无副作用 | 网络、浏览器、读写文件 |
+| API | 用接口准备/清理数据（不走 UI） | 用于「测 UI」，API 只做前置与后置 |
+
+- locator 集中在 Page 层，用例正文只消费语义名（`orderPage.searchInput`）。
+- DOM 变了只改 Page 一处，用例与断言不动（自愈前提，见「七、自愈优先」）。
+- Factory 基线 + 篡改：`buildOrder({ status: 'paid' })` 默认全合法，只传要变的字段。
+- 数据准备走 API 不走 UI，用 UI 造前置数据会把「造数据失败」混进「被测流程失败」。
+- 纯 UI 流程（如注册链路）例外，需在用例注释说明。
+- 清理放 fixture teardown，用例内 `try/finally` 兜底，不依赖全局种子数据。
+
+### Fixtures 与隔离
+
+- 登录态：`auth.setup.ts` 登录一次生成 `storageState`，按角色分文件（`storageState.admin.json` / `user.json`），用例按角色 `test.use({ storageState })`。
+- 登录页用例显式 `storageState: undefined`（fresh context）。
+- 数据隔离：每条用例自建自清，唯一值带时间戳/随机后缀防并行撞车，不依赖前一条用例副作用。
+- 清理：数据清理 fixture 统一 teardown，失败也执行，清理失败只告警不掩盖用例结果。
+- 并行：用例无隐式顺序，`workers` / 分片配置在 `playwright.config.ts`，不靠 `--workers=1` 苟且。
+- 角色矩阵：权限类用例按角色参数化（管理员 / 普通用户 / 未登录），storageState 对号入座。
+
+### Playwright 配置基线
+
+```ts
+// playwright.config.ts —— 形态按项目现状，以下为必含项
+export default defineConfig({
+  testDir: './tests/e2e',
+  use: {
+    baseURL: process.env.E2E_BASE_URL,        // 禁写死域名；按环境注入
+    trace: 'retain-on-failure',               // 失败留证
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    actionTimeout: 15_000,
+  },
+  retries: process.env.CI ? 1 : 0,            // 仅环境类 flaky；断言失败不重试
+  reporter: [['html', { open: 'never' }], ['junit', { outputFile: 'reports/junit.xml' }]],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', use: { ...devices['iPhone 13'] } },   // 有响应式 AC 才开
+  ],
+})
+```
+
+- `baseURL` 只从环境注入，用例一律相对路径 `page.goto('/orders')`，多环境见 [environment-config.md](environment-config.md)。
+- 重试只给环境类，断言/选器失败要修根因（见「四、稳定性策略」）。
+- 报告三件套：HTML 报告 + JUnit XML（CI 消费）+ 失败 trace/screenshot/video。
+- 产物路径进 `.gitignore`，CI 作 artifact 上传。
+- sharding：大量用例用 `--shard=i/N` 水平拆分，不靠单机堆超时。
+
+### 网络策略（mock 边界）
+
+- 不 mock 自己的后端：mock 掉被测后端 = 测了个页面壳。
+- 允许 mock / 拦截的场景：第三方服务（支付、地图、短信）、故障注入（500/超时/慢响应验错误态）、跨环境不可达依赖。
+- 等待网络用 `waitForResponse`，不用固定 sleep。
+- 断言以 UI 终态为准，不以响应体为准。
+- 接口造数走 `api/` 层真实调用（非 mock），失败时用例如实报环境问题。
+
+### Tag / 分层运行
+
+| tag / marker | 用途 | 默认 |
+| --- | --- | --- |
+| `@smoke` | 核心链路冒烟 | PR 必跑 |
+| `@e2e` | 完整前后端栈的页面流程 | 默认屏蔽，发版/联调窗口跑 |
+| `@ui` | UI 层用例（PO 动作） | 按批次跑 |
+| `@requires:e2e` | 依赖真栈能力门控 | 能力缺失自动 skip |
+| `@flaky-env` | 已知环境类不稳定 | 允许重试，需登记原因 |
+
+- 受保护环境禁跑写真实业务数据的 E2E（见 [environment-config.md](environment-config.md)）。
+- tag 与 AC 层标注一致。
+
+### Checklist（搭/改用例工程时）
+
+- [ ] 目录镜像 epic/feature，PO/Flow/Factory/API 四层齐，locator 只在 Page。
+- [ ] 数据自建自清、唯一后缀、不依赖前例副作用；前置数据走 API。
+- [ ] 登录态按角色 storageState，登录页 fresh context。
+- [ ] baseURL 环境注入、用例相对路径；无写死域名。
+- [ ] trace / screenshot / video 失败留证，HTML + JUnit 报告进 CI artifact。
+- [ ] 不 mock 自有后端；错误态用故障注入。
+- [ ] tag/marker 分层，e2e 默认屏蔽，受保护环境禁写。
 
 ## 九、运行口径与落点
 
@@ -153,7 +254,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 - 登录凭据走账号池，`storageState` 按环境分文件，不跨环境复用。
 - 页面 E2E 由能力门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag）。
 - 受保护环境禁跑写真实业务数据的 E2E。
-- 完整规则见 [ui-environment-config.md](ui-environment-config.md)。
+- 完整规则见 [environment-config.md](environment-config.md)。
 
 落点：
 
@@ -163,7 +264,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 - 默认 `-m "not e2e"` 屏蔽，发版或联调窗口显式 `-m e2e` 跑。
 - 其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池，剧本写法见 [bdd.md](bdd.md)。
 
-Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [structure-rules.md](structure-rules.md)「三」，路径打标样板同节。JS 侧结构见 [ui-structure-rules.md](ui-structure-rules.md)。
+Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [structure-rules.md](structure-rules.md)「三」，路径打标样板同节。JS 侧结构见本文「八、工程结构」。
 
 ## 十、本地应用验证
 

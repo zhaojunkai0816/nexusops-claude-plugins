@@ -7,7 +7,7 @@
 单一方法 skill [`diagram-method`](skills/diagram-method/SKILL.md):
 
 - 正文:图类型选型矩阵与决策规则、规模阈值、格式工作流分派、可读性与布局、交付铁律、产物前自查。
-- `references/`:格式视图工作流(mermaid / graphviz / drawio)、场景配方(mermaid-scenarios / graphviz-scenarios)、渲染命令与降级矩阵(delivery-recipes)。
+- `references/`:格式视图工作流(mermaid / graphviz / drawio，各含场景模板)、渲染命令与降级矩阵(delivery-recipes)。
 
 ## 边界
 

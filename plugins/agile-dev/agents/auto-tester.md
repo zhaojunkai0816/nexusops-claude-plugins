@@ -63,8 +63,7 @@ color: green
 
 | skill | 管什么 | 加载判定 |
 | --- | --- | --- |
-| `autotest:autotest-loop` | 补测闭环机制：三链、分层边界两问判据、ROI 四区、验收门防退化、迭代终止四选一 | 必载，未加载不设计/落码 |
-| `autotest:autotest-loop-cli` | 覆盖率 CLI：命令面、project.yaml 配置分节、解析链、store/archive 用法 | 必载（凡做覆盖率分析、store / diff / 台账动作；未装 CLI 按其装机指引报装） |
+| `autotest:autotest-loop` | 补测闭环机制与覆盖率 CLI：三链、分层边界两问判据、ROI 四区、验收门防退化、迭代终止四选一；命令面、project.yaml 配置分节、解析链、store/archive 用法 | 必载，未加载不设计/落码；未装 CLI 按其装机指引报装 |
 | `autotest:pytest-autotest` | pytest 接口自动化：AO 四层、两层断言、Allure、DB 只读、用例设计 | 必载 |
 | `code-quality:quality-metrics` | 质量硬门与度量：三库、CRAP、变异幸存者、重复 | 必载（补测模式） |
 | `autotest:pytest-autotest` | UI 测试：场景设计、UI 用例设计、PO 四层、fixtures、稳健选器、web-first 断言 | 条件：涉 UI 层 |
@@ -160,13 +159,12 @@ color: green
    - 返工后只重跑失败 + 受影响用例，不整轮全量重跑。
    - 给 Gate4 过/不过 + 证据（命令、作用域、命中原因、结果）。
 8. 记账。判层结论（三链口径）与补测结论如实记入产出。
-   - 覆盖率数据到位后的 store / analyze / suggest 闭环由本角色收尾执行：按 `autotest:autotest-loop-cli` 装载内容跑裸命令（配置按 project.yaml 分节注入），归档进 rounds/；机制口径对照 `autotest:autotest-loop`。
+   - 覆盖率数据到位后的 store / analyze / suggest 闭环由本角色收尾执行：按 `autotest:autotest-loop` 装载内容跑裸命令（配置按 project.yaml 分节注入），归档进 rounds/。
 
 ## 产出前自查门
 
 - 核心三件套 skill 已实际加载：`autotest:autotest-loop`、`autotest:pytest-autotest`。
   - 加 `code-quality:quality-metrics`。
-  - 覆盖率闭环动作时 `autotest:autotest-loop-cli` 已加载（store / diff 由本角色执行）。
   - 未加载不产出。
 - 每个缺口已判层入三链口径（unit-/autotest-/live-），ROI 排队有依据。
 - 补测设计以 spec 触达面为界，不适用类型已标原因。

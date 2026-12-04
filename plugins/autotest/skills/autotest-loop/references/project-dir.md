@@ -22,7 +22,7 @@ Skill autotest-loop 首次进仓或手动：
 
 ## 配置（project.yaml，唯一真相源）
 
-路径钉死在项目根 `project.yaml` / `project.local.yaml` 的 `nexusops.autotest_loop` 分节（相对路径按项目根解析，字段与解析链见 `autotest:autotest-loop-cli`）：
+路径钉死在项目根 `project.yaml` / `project.local.yaml` 的 `nexusops.autotest_loop` 分节（相对路径按项目根解析，字段与解析链见 SKILL.md「First」节）：
 
 ```yaml
 nexusops:
@@ -56,6 +56,6 @@ nexusops-autotest-loop-cli archive analyze --top 10
 nexusops-autotest-loop-cli store <exec> --classfiles <dir> --label <id>
 ```
 
-db 未配置时走解析链：`--db` > `$AUTOTEST_LOOP_DB` > 分节 db > cwd 既有 `.autotest-loop/coverage.db` > 全局缺省。
+db 未配置时走解析链，链序见 SKILL.md「First」节。
 
 MCP 可选，闭环不依赖。

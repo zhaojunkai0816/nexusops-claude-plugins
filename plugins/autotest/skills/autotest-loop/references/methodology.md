@@ -26,7 +26,7 @@
 - MCP：可选，不是闭环条件
 - 硬约束：`.exec` 与 `classfiles` 必须同一次构建
 
-命令速查（细节 → `autotest:autotest-loop-cli`）：
+命令速查（全集与全参数见 SKILL.md「CLI 命令面」节）：
 
 | 目的 | 命令 |
 | --- | --- |

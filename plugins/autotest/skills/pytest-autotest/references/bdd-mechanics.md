@@ -1,6 +1,6 @@
-# 场景绑定与收集机制
+# BDD 绑定与 step 机制
 
-> 场景怎么绑定成测试、feature 文件去哪找、缺的代码怎么生成。绑定不上或场景没跑时读。
+场景怎么绑定成测试、feature 文件去哪找、step 怎么定义与解析、缺的代码怎么生成。绑定不上、场景没跑或写带参 step 时读。
 
 ## 两种绑定方式
 
@@ -43,6 +43,83 @@
 - `pytest --generate-missing --feature <目录> <测试目录>`：增量生成，只列没绑定到测试的场景与没定义的 step，给出可直接粘贴的代码，顺带校验 feature 语法与步骤顺序错误（Given/When/Then 排错会报）。
   - 存量 feature 加了新场景后跑它补齐。
 - `pytest-bdd migrate <path>`：老写法迁移到新写法，历史项目从 4.x/5.x 升上来时用，团队新项目不需要。
+
+## step 定义机制
+
+核心心智模型：step 定义就是 pytest fixture，`@given/@when/@then` 把函数注册成 fixture，场景执行时按步骤文本找到它注入调用。
+
+- step fixture 注册进定义模块 globals（`pytestbdd_stepdef_*` 名，注入机制见「收集前提」）。
+- 可见性规则照常生效：定义模块 → 所在目录 conftest → 上级 conftest → 插件。
+- 同一步骤文本多处定义时按 fixture 作用域就近覆盖（子目录 conftest 的 step 覆盖上层同名同文本 step）。
+
+四个装饰器：
+
+- `@given` / `@when` / `@then`：限定类型，feature 里 `And`/`But`/`*` 跟随的类型也按此匹配。
+- `@step`（通用）：不限定类型，三种关键字都能触发，同一步骤文本在不同场景里有时是前置有时是验证时用。
+- 叠装饰器 = 别名，同一函数多个名字，各自独立触发：
+
+```python
+@given("已有预算")
+@given("预算已存在")
+def _budget_exists(budget_service):
+    budget_service.create()
+```
+
+## parser 选型与参数解析
+
+- string（默认）：`==` 全等匹配固定文本，绝大多数步骤用它，标点/引号/空格逐字一致。
+- `parsers.parse('"{name}"')`：占位模板提取参数，占位名必须与函数参数名一致，团队默认给带 1~2 个参数的步骤用。
+- `parsers.cfparse`：parse 超集，参数是列表或可选时用（`{tags:Type+}` 1..N、`{tags:Type*}` 0..N、`{tag:Type?}` 0..1，结果为 list）。
+- `parsers.re(r'(?P<id>\d+)')`：正则 fullmatch，named groups 作参数名，文本结构 parse 表达不了时用。
+- converters（所有 parser 通用）：parser 提取后二次加工，如 `converters={"id": int, "val": empty_to_none}`，Examples 空单元格转 `None`、字符串转枚举都靠它。
+- 同一文本被多个 parser 匹配 → 取作用域最近的那个，别造歧义模板。
+- 匹配失败报 `StepDefinitionNotFoundError`（含 feature 文件与行号）。
+
+## target_fixture：把步骤返回值暴露为 fixture
+
+- `@given(..., target_fixture="x")` 把步骤返回值注入为 fixture `x`，后续步骤按名依赖，仅在该场景内生效（覆盖同名普通 fixture）。
+- 官方范式是 given 造实体、when 造动作结果、then 消费断言，全程 fixture 链无全局 context。
+- 与团队约定的分工：单步产出给紧邻步骤用（如 when 的响应给 then 断）可用 target_fixture，跨多步共享读写统一 `scenario_context`，两种风格不混用于同一状态。
+
+## 复用既有 fixture 作 step（空壳 step）
+
+普通 pytest fixture 无需改造成步骤，写个空壳 step 声明依赖即可让它被场景触发：
+
+```python
+@pytest.fixture(scope="session")
+def admin_session(): ...          # 单测时代就在用的 fixture
+
+@given("已用超管建立会话登录")
+def _admin_logged_in(admin_session):   # 函数体空——只负责触发 fixture 求值
+    pass
+```
+
+session 级 fixture 只求值一次并缓存，登录不会每场景重复跑。
+
+## conftest 共享 step
+
+step 是 fixture，直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义，适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`，见 [structure-rules.md](structure-rules.md)「三」conftest 分层），直写通用步骤与收编 import 共存。conftest 里的 step 也占名字空间，文本起业务语义名防撞。
+
+## 程序化生成 step（批量）
+
+给模型字段批量造步骤时，用工厂函数 + `stacklevel` 参数把生成的 step 注入正确的模块：
+
+```python
+def generate_user_steps(fixture_name="user", stacklevel=1):
+    stacklevel += 1
+    @given(f"已有用户 {fixture_name}", target_fixture=fixture_name, stacklevel=stacklevel)
+    def _(request):
+        return request.getfixturevalue(fixture_name)
+
+generate_user_steps("user")
+generate_user_steps("second_user")
+```
+
+`stacklevel` 告诉装饰器注入到调用者的调用者模块（工厂函数场景防注入错层），配 pytest-factoryboy 自动 fixture 时尤其实用。
+
+## 内置默认 step
+
+`given/when/then` 各内置一条 `trace` 步骤（`Given trace` → `pytest.set_trace()` 进 pdb 调试），排障时在 feature 里临时插一行即可断点。
 
 ## 排障：场景没被执行
 

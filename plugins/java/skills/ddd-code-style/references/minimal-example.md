@@ -108,7 +108,7 @@ public interface TaskRequestConverter {
 public class TaskVo {
     private Long id;
     private String title;
-    private Integer status;              // 枚举 code 出接口（见 java:java-coding-style 的 references/enum-convention）
+    private Integer status;              // 枚举 code 出接口（见 java:java-coding-style 的 java-code-style「业务枚举设计约定」节）
     private LocalDateTime createdAt;
 }
 ```

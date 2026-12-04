@@ -26,6 +26,6 @@
 | 能力 | 归属 |
 | --- | --- |
 | 补测闭环（循环 / ROI / `.autotest-loop/` 工作区） | `autotest:autotest-loop` |
-| CLI 用法（report / store / analyze / suggest / diff / trend） | `autotest:autotest-loop-cli` |
+| CLI 用法（report / store / analyze / suggest / diff / trend） | `autotest:autotest-loop` |
 
 分析端 CLI（`nexusops-autotest-loop-cli`）随 autotest 插件分发并挂 PATH；本插件只产出 `.exec`，拿到数据后的 store / 分析 / 补测一律走 autotest 插件。

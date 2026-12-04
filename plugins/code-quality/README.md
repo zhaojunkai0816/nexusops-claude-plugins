@@ -10,7 +10,7 @@
 
 ## 边界
 
-- **覆盖率采集**：`jacoco:jacoco`（采集专项）；补测闭环 / ROI 排队：`autotest:autotest-loop` / `autotest:autotest-loop-cli`。
+- **覆盖率采集**：`jacoco:jacoco`（采集专项）；补测闭环 / ROI 排队 / 覆盖率 CLI：`autotest:autotest-loop`。
 - **diff 审查方法论**：`code-review:code-review-method`；变异检查纪律：`tdd:tdd-method`。
 - **交付门控编排**：`agile-dev`（本插件只提供度量方法与 gate 调用，不做流程调度）。
 

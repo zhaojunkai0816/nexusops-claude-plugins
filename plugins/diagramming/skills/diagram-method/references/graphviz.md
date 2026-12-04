@@ -11,7 +11,7 @@
 - 格式拿不准或怀疑 DOT 不合适 → [../SKILL.md](../SKILL.md)「图类型选型」。
 - 节点超过约 25、需要布局/分簇调优 → [../SKILL.md](../SKILL.md)「可读性与布局」。
 - 需要导出 SVG/PNG 或工具缺失 → [delivery-recipes.md](delivery-recipes.md)。
-- 首次出某类场景图(依赖/影响/部署/血缘/风险)或踩到语法坑 → [graphviz-scenarios.md](graphviz-scenarios.md)。
+- 首次出某类场景图(依赖/影响/部署/血缘/风险) → 读本文「场景模板」节。
 
 一屏内、无分簇、格式已定的简单小图:以上都不必读,直接按下方核心规则出图。
 
@@ -53,6 +53,88 @@ digraph dependencies {
 }
 ```
 
+## 场景模板
+
+依赖图：
+
+```dot
+digraph deps {
+  rankdir=TB;
+  graph [fontname="Helvetica", nodesep=0.4, ranksep=0.6];
+  node  [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  edge  [fontname="Helvetica", fontsize=10];
+  subgraph cluster_a { label="域 A"; a1 [label="服务 A1"]; a2 [label="服务 A2"]; }
+  subgraph cluster_b { label="域 B"; b1 [label="服务 B1"]; }
+  a1 -> a2 [label="calls"];
+  a1 -> b1 [label="calls (HTTP)"];
+  b1 -> a2 [label="depends-on", style=dashed];
+}
+```
+
+业务流：
+
+```dot
+digraph flow {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  edge [fontname="Helvetica", fontsize=10];
+  start [label="提交", shape=ellipse, fillcolor="#FFF4E5"];
+  ok    [label="完成", shape=ellipse, fillcolor="#E8F5E9"];
+  fail  [label="失败/补偿", style="dashed"];
+  start -> step1 [label="请求"];
+  step1 -> step2 [label="成功"];
+  step2 -> ok;
+  step1 -> fail [label="校验失败"];
+  step2 -> fail [label="超时/失败"];
+}
+```
+
+部署拓扑：
+
+```dot
+digraph deploy {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  subgraph cluster_env { label="prod"; lb [label="LB"]; api [label="API"]; db [label="DB", shape=cylinder]; }
+  ext [label="外部网关", style="dashed"];
+  lb -> api [label="HTTPS"];
+  api -> db [label="SQL"];
+  api -> ext [label="HTTPS"];
+}
+```
+
+风险/债务地图：
+
+```dot
+digraph risk {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  api [label="订单 API", color="#C62828", penwidth=2];
+  db  [label="订单库", shape=cylinder, color="#EF6C00", penwidth=2];
+  legacy [label="遗留批处理", style="dashed", color="#C62828"];
+  api -> db [label="高风险：共享库"];
+  legacy -> db [label="隐藏写入"];
+}
+```
+
+用颜色/线宽表达风险等级，图例说明。不要用颜色表达未定义的语义。
+
+数据血缘：
+
+```dot
+digraph lineage {
+  rankdir=TB;
+  node [shape=box, style="rounded,filled", fillcolor="#F5F7FA"];
+  src [label="订单事件", shape=note];
+  raw [label="原始存储", shape=cylinder];
+  mart [label="宽表", shape=cylinder];
+  bi [label="BI"];
+  src -> raw [label="writes"];
+  raw -> mart [label="transform"];
+  mart -> bi [label="reads"];
+}
+```
+
 ## 可读性决策
 
 | 情况 | 做法 |
@@ -60,9 +142,11 @@ digraph dependencies {
 | 节点 > 25 | 按域拆图 + 索引图 |
 | 关系 > 60 | 分簇 + 过滤(只画跨域边 / 只画某类边) |
 | 图很长很宽 | 先 `rankdir=TB`,再调 `nodesep` / `ranksep` |
-| 标签太长 | 节点用短名,详情放说明文档 |
+| 短线性链 | 可用 `rankdir=LR`,宽度可控 |
+| 标签太长 | 节点用短名,详情放说明文档；必要时 `\n` 换行 |
 | 需要强调路径 | 用 `color` / `penwidth` 高亮,不新增语义 |
 | 推断关系 | `style=dashed`,标签标 `inferred` |
+| 未知区域 | 单独 cluster 或节点标 `unknown` |
 
 ## 语法陷阱
 
@@ -70,6 +154,7 @@ digraph dependencies {
 - 节点/子图 ID 含空格或特殊字符时加双引号。
 - `subgraph cluster_*` 名称以 `cluster` 开头才会渲染成框。
 - HTML-like label 用 `<...>`,注意闭合与转义。
+- 属性列表用 `[key=value, key2=value2]`。
 - 交付前若已装 graphviz,跑 `dot -Tcanon file.dot > /dev/null` 做语法检查。
 
 ## 产物

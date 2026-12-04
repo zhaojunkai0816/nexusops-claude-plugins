@@ -123,7 +123,7 @@ color: blue
 - 技术方案符合项目既有架构。
 - 读 `docs/architecture/` 全局架构篇作约束。
 - 偏离全局篇则叫停或给迁移方案。
-- 缺失则先补产：加载 `architecture:architecture-method` 按其 global-architecture 视图产出。
+- 缺失则先补产：加载 `architecture:architecture-method` 按其 system-modeling 视图的「全局架构篇」节产出。
 - 补产含架构契约 + L1/L2 视图 + 证据模型。
 - 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 组三 `architecture/`。
 - 以业务全景（PRD、backlog、原型、本需规）+ 技术标准撑起领域划分、边界、横切决策。

@@ -7,7 +7,7 @@ Java 后端编码规范 skill 集 + PostToolUse 红线 lint hook（规则由 `ne
 ### skill 清单
 
 - **skills/**：每种能力一个 skill——
-  - ddd-code-style / java-coding-style（+ java-code-style / java-comment-standard / checkstyle-comments / enum-convention / util-selection / control-flow reference）。
+  - ddd-code-style / java-coding-style（+ java-code-style / java-comment-standard / checkstyle-comments / control-flow reference）。
   - java-performance-coding（高并发 / 低 CPU 编码纪律 36 条，+ perf-cpu / perf-memory / perf-structure reference，来源见下「来源」节）。
   - java-performance-testing（性能量化取证：JMH 微基准 / async-profiler 火焰图 / arthas 在线诊断 / GC 与线程 dump；接口负载压测归 performance:performance-testing）。
   - java-validation / java-logging / java-error-handling（+ error-infrastructure / global-exception-handler 模板 reference）。

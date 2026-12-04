@@ -1,6 +1,6 @@
 # autotest 插件
 
-自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环 + autotest-loop-cli 本地覆盖率 CLI** 五块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
+自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环与本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
 
 > **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `project:project-scaffold` 工程标准为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
 
@@ -12,7 +12,7 @@
 
 本入口只做编排；方法论、场景模板、断言纪律与分层判据全在下面各 skill。
 
-## 五块能力
+## 四块能力
 
 ## 1. pytest 自动化测试（AO 四层 + lint hook）
 
@@ -20,7 +20,7 @@
 
 | Skill | 用途 |
 | --- | --- |
-| `pytest-autotest` | pytest 测试一体（五合一）：接口方法论总纲 + 开发全流程 + 架构合规审查 + 多环境配置 + BDD 流程剧本（适用边界判定、`tests/bdd/` 唯一大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）+ UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层）；references 18 份按需读。 |
+| `pytest-autotest` | pytest 测试一体（五合一）：接口方法论总纲 + 开发全流程 + 架构合规审查 + 多环境配置 + BDD 流程剧本（适用边界判定、`tests/bdd/` 唯一大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）+ UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层）；references 14 份按需读。 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
 
 **多环境**：
@@ -69,8 +69,8 @@
 
 - **场景设计**（`references/ui-case-design.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
 - **字段契约三方一致性**（`references/field-contract-consistency.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失，UI 负向与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
-- **工程结构**（`references/ui-structure-rules.md`）：目录镜像需求层级、Page/Flow/Factory/API 四层、fixtures 与数据隔离、network mock 边界、并行分片、trace/screenshot/video 报告留存。
-- **多环境**（`references/ui-environment-config.md`）：baseURL 注入、账号池与 storageState 按环境隔离、能力门控、受保护环境禁写。
+- **工程结构**（`references/ui.md` 的「八、工程结构」节）：目录镜像需求层级、Page/Flow/Factory/API 四层、fixtures 与数据隔离、network mock 边界、并行分片、trace/screenshot/video 报告留存。
+- **多环境**（`references/environment-config.md` 的「十三、UI / E2E 环境差异」节）：baseURL 注入、账号池与 storageState 按环境隔离、能力门控、受保护环境禁写。
 - **落码方法论**：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / flaky 排查 / 失败分类 / 选器失效自愈 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。
@@ -96,7 +96,7 @@
 - 消费侧圈范围：建议项目根配 `project.yaml` 的 `nexusops.rules.lint.scan_paths.playwright` 圈定 e2e 目录收窄检查面。
 - 手动全量：`nexusops-plugins lint <路径>`（台账随预设仓 `docs/rules/playwright/locator-discipline.md`）。
 
-## 3. autotest-loop 补测闭环
+## 3. autotest-loop 补测闭环与覆盖率 CLI
 
 覆盖率驱动的自动化补测循环：看缺口 → 按优先级写/改自动化测试 → 再跑再量。
 
@@ -105,31 +105,28 @@
 → 翻源码按 ROI 排队补测（看 linesMissed）→ 再跑 → store → diff 验收（类级 DELTA）→ process.md 记一轮
 ```
 
-- **`.autotest-loop/` 工作区**（被测仓根，对齐 `.code-review-graph` 模式）：`config.yaml`（钉死 exec/classfiles/label/db，建议提交）+ `process.md`（轮次台账）+ `rounds/*.json`（analyze/suggest 归档，gitignore）+ `coverage.db`（默认库，gitignore）。首次进仓 `scripts/init-autotest-loop.sh` 脚手架初始化，不要只建空目录。
+- **`.autotest-loop/` 工作区**（被测仓根，对齐 `.code-review-graph` 模式）：`process.md`（轮次台账）+ `rounds/*.json`（analyze/suggest 归档，gitignore）+ `coverage.db`（默认库，gitignore）。首次进仓 `scripts/init-autotest-loop.sh` 脚手架初始化，不要只建空目录。
 - **ROI 简规**：未覆盖行多 / 公共路径 / 改一处踩一片优先；防御分支、生成代码、死代码延后；成效看类/方法 missed↓（diff），不盯全局行%。
 - **UI 运行时轮（`live-<id>`）**：部署页人工操作/E2E 实时快照，采集件为独立仓 nexusops-fe-coverage-agent（CDP 拉取 / 页内 beacon 静默上报 → collector 聚合）；快照语义 = 操作路径覆盖（无断言强度），不设质量阈值。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
 **覆盖率驾驶舱**由项目级驾驶舱提供：`nexusops-ui serve`（只读 127.0.0.1:7319，coverage 模块：项目=租户域 IA + 首页跨项目总览 + 单轮明细包路径过滤 + 趋势；后期挂 hook 审计、观测台账等模块）。
 
-## 4. autotest-loop-cli
+**本地覆盖率 CLI** `nexusops-autotest-loop-cli`（全局 npm 包一条渠道，需 JRE 8+）：**双源自动识别**。
 
-本地覆盖率 CLI / 可选 MCP：**双源自动识别**——JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`（默认 `.autotest-loop/coverage.db`）。
+- JaCoCo `.exec`（Java）+ istanbul JSON（前端 vitest / E2E / live 快照，配 `--source-root`）→ report / store / analyze / suggest / diff / trend，落 SQLite `coverage.db`。
+- 配置走 `project.yaml` 的 `nexusops.autotest_loop` 分节（钉 exec / classfiles / label / db，`AUTOTEST_LOOP_*` 环境变量可覆盖），CLI 裸命令自动注入。
 
-- **驾驶舱看板**：`nexusops-ui serve`，只读 127.0.0.1:7319，项目=租户域 IA。
-- **配置走项目配置文件**：`project.yaml` 的 `nexusops.autotest_loop` 分节钉 exec / classfiles / label / db，CLI 裸命令自动注入（`AUTOTEST_LOOP_*` 环境变量可覆盖）；需 JRE 8+。
-- **2.4.0**：**项目归属先定**（`--project`，缺省 git 仓名推导，首轮 store 即注册——勿落 unassigned，跨项目 diff 拒绝）、Java store 默认排除实体类、跨源同标识写入拒绝、history 带 PROJECT/SOURCE 列。
+项目归属先定（`--project`，缺省 git 仓名推导，首轮 store 即注册）、Java store 默认排除实体类、跨源/跨项目 diff 拒绝等防护，与命令全集（report/store/history/show/analyze/suggest/diff/trend）、全参数、可选 MCP 见 `autotest:autotest-loop` SKILL.md「CLI 命令面」与 Rules。`suggest` 只做结构化推断不生成代码，永远打开源码看 missed 行再动手。
 
 ```bash
 nexusops-autotest-loop-cli --version
 nexusops-autotest-loop-cli analyze --by-exec <exec> --classfiles <dir> --top 10 --format json
-nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓根> --label live-01 --project gab   # 前端 istanbul JSON 自动识别；首轮 store 即注册项目
+nexusops-autotest-loop-cli store coverage/coverage-final.json --source-root <仓根> --label live-01 --project myapp   # 前端 istanbul JSON 自动识别；首轮 store 即注册项目
 nexusops-ui serve   # 覆盖率驾驶舱看板（项目级驾驶舱 coverage 模块）
 ```
 
-命令全集（report/store/history/show/analyze/suggest/diff/trend）与可选 MCP 见 `autotest:autotest-loop-cli` SKILL.md（单文件自包含，含「命令全参数」节）。`suggest` 只做结构化推断不生成代码——永远打开源码看 missed 行再动手。
-
-## 5. test-design 测试设计与变异门
+## 4. test-design 测试设计与变异门
 
 编码前产测试设计、验收时做变异验证的方法论唯一真相源（skill：`test-design`）：
 
@@ -161,10 +158,9 @@ plugins/autotest/
 │   └── scripts/                     # 通用宿主 launcher nexusops-host.sh（协议互译在 nexusops-host）+ test-signal.sh（测试摘要入口，调 nexusops-host signal）
 ├── scripts/with_server.py           # 本地多服务器编排（pytest-autotest ui.md 视图配套）
 └── skills/
-    ├── pytest-autotest/             # pytest 测试一体：接口+开发+审查+多环境+BDD 剧本+UI 自动化（references 18 份：workflow/case-design/review/allure/structure/assertion/environment/field-contract/ui-case-design/ui-structure/ui-environment/local-app-verification/gherkin-syntax/hooks/scenario-binding/step-definitions + bdd.md 与 ui.md 两视图；assets/env_config.py + assert_utils.py）
+    ├── pytest-autotest/             # pytest 测试一体：接口+开发+审查+多环境+BDD 剧本+UI 自动化（references 14 份：workflow/case-design/review/allure/structure/assertion/environment/field-contract/ui-case-design/ui/local-app-verification/hooks + bdd.md/bdd-mechanics.md 两件 + assets/env_config.py + assert_utils.py）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
-    ├── autotest-loop/               # 补测闭环（scripts + references + assets 脚手架）
-    ├── autotest-loop-cli/           # CLI 用法（SKILL.md 单文件自包含）
+    ├── autotest-loop/               # 补测闭环与覆盖率 CLI（scripts + references + assets 脚手架）
     └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md；assets/test_ac_mutation.py runner 模板）
 ```
 
@@ -173,7 +169,7 @@ plugins/autotest/
 | 能力 | 归属 |
 | --- | --- |
 | 覆盖率**采集**（maven/javaagent/jar/Docker 四档出 `.exec`、Maven HTML、ratchet 门禁） | `jacoco:jacoco`（采集专项插件） |
-| 覆盖率**分析/补测**（闭环 / CLI / 网页驾驶舱） | 本插件（`autotest:autotest-loop` / `autotest:autotest-loop-cli`） |
+| 覆盖率**分析/补测**（闭环 / CLI / 网页驾驶舱） | 本插件（`autotest:autotest-loop`） |
 | 接口测试 / UI 测试 / BDD / 后端基础设施单测 | 本插件 |
 | 前端组件/单元测试方法论（Vitest + Testing Library） | `web:web-unit-test`（Vue 细节 `vue:vue-test`） |
 
