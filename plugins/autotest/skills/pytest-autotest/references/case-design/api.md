@@ -1,6 +1,6 @@
 # 用例设计指引（按接口类型：写操作 · 状态切换 · 查询 · 字段校验）
 
-> 八步推导法（见 [dev-workflow.md](dev-workflow.md)）定下用例集后，按当前接口类型选读本文件对应节；负向直调 AO、动态 message 用 contains、自建自清三条纪律全文通用。
+> 八步推导法（见 [dev-workflow.md](../dev-workflow.md)）定下用例集后，按当前接口类型选读本文件对应节；负向直调 AO、动态 message 用 contains、自建自清三条纪律全文通用。
 
 ## 前置：用例与需求追踪（ID 纪律）
 
@@ -78,7 +78,7 @@ def test_create_username_invalid(self, user_ao, user_factory, desc, username):
 
 - 正向 → Service（隐式硬断言）+ 终态查询断言。
 - 负向 → 直调 AO + `check_failed(code)` + `check_msg_contains`（动态 message 禁精确等）。
-- 落库终态（软删/审计字段）→ DB 只读断言（见 [assertion-rules.md](assertion-rules.md) 的 DB 只读断言节）。
+- 落库终态（软删/审计字段）→ DB 只读断言（见 [assertion-rules.md](../assertion-rules.md) 的 DB 只读断言节）。
 
 ## 写操作反例
 
@@ -143,7 +143,7 @@ def test_disable_batch_only_first(self, user_service, user_ao, user_factory):
 | --- | --- |
 | 详情/列表接口返回 status | API 断言（`check_field_equals(path, "status", 0)`），首选 |
 | 切换接口返回体不含新状态 | 切换后再查详情断终态（两步） |
-| status 与软删/审计字段联动（禁用同时 `deleted=1`？） | DB 只读断言（见 [assertion-rules.md](assertion-rules.md) 的 DB 只读断言节） |
+| status 与软删/审计字段联动（禁用同时 `deleted=1`？） | DB 只读断言（见 [assertion-rules.md](../assertion-rules.md) 的 DB 只读断言节） |
 | 怀疑「响应说成功但库里没改」 | DB 断言兜底验证（API 不可信场景） |
 
 ## 数据清理
@@ -231,7 +231,7 @@ def test_filter_keyword(self, user_ao, desc, keyword, expect_hit):
 
 ## 标量接口（`data` 是 bool / int / str）
 
-- 直接用项目响应包装类泛型 `ApiResult[T]`（如 `ApiResult[bool]`），禁为标量造空 `XxxResponse`（见 [structure-rules.md](structure-rules.md) 的 Request/Response 分离命名规则）。
+- 直接用项目响应包装类泛型 `ApiResult[T]`（如 `ApiResult[bool]`），禁为标量造空 `XxxResponse`（见 [architecture.md](../architecture.md) 的 Request/Response 分离命名规则）。
 - 断言直接断值：`check_field_equals(result, "data", True)`。
 
 ## 数据预置策略
@@ -309,12 +309,12 @@ def test_create_field_invalid(self, user_ao, user_factory, desc, field, value, c
 ```
 
 - 对账不依赖 AC：AC 是业务行为视角，注解是实现契约，真相源在后端 DTO，story 没提也照样扫（八步法第 2 步）。
-- 禁静默遗漏：矩阵里不允许「没扫到」状态，扫了没测就写 skip/n-a 及理由。连矩阵都没有 = 字段校验没做（审查按 P1 拦，见 [architecture-review.md](architecture-review.md) 的用例集对账审查节）。
+- 禁静默遗漏：矩阵里不允许「没扫到」状态，扫了没测就写 skip/n-a 及理由。连矩阵都没有 = 字段校验没做（审查按 P1 拦，见 [architecture.md](../architecture.md) 的用例集对账审查节）。
 - 矛盾上抛：注解约束与 story 业务规则冲突（如 `@Size(max=20)` vs 产品说 50）时上抛调用方/需求侧裁决回写 story，不私改期望值。
 
 ## 三方一致性（前端规则 × 后端注解 × DB 约束）
 
-注解对账只覆盖后端一侧。同一条约束还写在前端表单规则和 DB DDL 里，三处漂移会导致「UI 拦得住但 API 可绕」「DB 报 500 透传」等契约风险。做字段用例前先跑三方对账（前端规则 / 后端注解 / DB 约束，逐字段判定一致 / 前端严 / 后端严 / DB 严 / 缺失），矩阵模板、边界口径与处置见 [field-contract-consistency.md](field-contract-consistency.md)。UI 负向用例不能替代后端负向用例，前端可绕过，反之亦然。
+注解对账只覆盖后端一侧。同一条约束还写在前端表单规则和 DB DDL 里，三处漂移会导致「UI 拦得住但 API 可绕」「DB 报 500 透传」等契约风险。做字段用例前先跑三方对账（前端规则 / 后端注解 / DB 约束，逐字段判定一致 / 前端严 / 后端严 / DB 严 / 缺失），矩阵模板、边界口径与处置见 [field-contract.md](field-contract.md)。UI 负向用例不能替代后端负向用例，前端可绕过，反之亦然。
 
 ## 后端无校验的字段：skip 策略
 
@@ -341,7 +341,7 @@ def test_create_nickname_invalid(self): ...
 
 后端同一 Request 多组必填（新增组 / 修改组）时：
 
-- 测试侧 Model 按「私有基类 + 分组子类」建模（见 [structure-rules.md](structure-rules.md) 的校验分组规则）。
+- 测试侧 Model 按「私有基类 + 分组子类」建模（见 [architecture.md](../architecture.md) 的校验分组规则）。
 - 用例按组分类：每组一套必填缺失参数化（只测该组声明的必填字段，别跨组）。
 
 ## 字段校验反例

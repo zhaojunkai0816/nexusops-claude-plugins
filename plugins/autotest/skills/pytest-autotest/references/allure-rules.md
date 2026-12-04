@@ -2,7 +2,7 @@
 
 > 操作（装饰器速查、生成查看）查 SKILL.md「三、Allure 装饰与报告」节。
 > 基建类名约定：下文 `allure_utils` / `apply_common_allure_labels` / `attach_json` 等为项目 allure 工具，agent 运行时 Grep 项目现有 allure 工具确认，按等价基建替换，不假设项目有某个工具。
-> 关联：测试目录组织与四层边界见 [structure-rules.md](structure-rules.md)。
+> 关联：测试目录组织与四层边界见 [architecture.md](architecture.md)。
 
 ## 核心原则
 
@@ -12,7 +12,7 @@
 
 ## 规则一：分层标签禁混用
 
-> Epic / Feature / Story 取自 requirements 文档同名（epic / feature / story 的中文名），与测试目录三者同名，见 [structure-rules.md](structure-rules.md)「三」。
+> Epic / Feature / Story 取自 requirements 文档同名（epic / feature / story 的中文名），与测试目录三者同名，见 [architecture.md](architecture.md)「三」。
 
 | 测试类型 | 用 | 位置 |
 | --- | --- | --- |

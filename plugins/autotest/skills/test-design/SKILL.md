@@ -25,8 +25,8 @@ user-invocable: false
 - 核心 skill：
   - `autotest:autotest-loop`（分层判据）
   - `autotest:pytest-autotest`（断言与接口用例 + BDD 剧本 + UI 自动化）
-  - `autotest:pytest-autotest` 的 `references/ui-case-design.md`（视觉 AC / 交互面 / 字段三方）
-  - 涉字段校验加载 `autotest:pytest-autotest` 的 `references/field-contract-consistency.md`
+  - `autotest:pytest-autotest` 的 `references/case-design/ui.md`（视觉 AC / 交互面 / 字段三方）
+  - 涉字段校验加载 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md`
 
 ## TEST-DESIGN.md 结构
 

@@ -4,7 +4,7 @@
 
 不用 frontmatter，不用 bash sed/awk 解析 YAML。
 
-> 关联：目录与 conftest 分层见 [structure-rules.md](structure-rules.md) 的「conftest 分层」节，报告标识见 [allure-rules.md](allure-rules.md) 规则七。
+> 关联：目录与 conftest 分层见 [architecture.md](architecture.md) 的「conftest 分层」节，报告标识见 [allure-rules.md](allure-rules.md) 规则七。
 
 ## 一、先分清什么随环境变（配置分层）
 
@@ -292,7 +292,7 @@ markers =
 - 账号池：`auth.accounts` 按角色（admin / member / readonly…）配置，登录 fixture 按 `auth.strategy` 实现并暴露 `account("role")`，禁在用例里写死账号密码。
 - 基线数据：只读用例依赖的存量 ID 放 `data.baseline`（如 `project_id`），禁散落魔法值。
 - 跨环境禁止共享数据库、租户、账号、登录态，`storageState` 按环境分文件。
-- 沿用既有纪律：前置数据自建自清，不依赖库内存量（见 [case-design.md](case-design.md)）。前缀化是多环境下的额外保险，不是替代。
+- 沿用既有纪律：前置数据自建自清，不依赖库内存量（见 [case-design/api.md](case-design/api.md)）。前缀化是多环境下的额外保险，不是替代。
 
 ## 九、受保护环境安全护栏
 

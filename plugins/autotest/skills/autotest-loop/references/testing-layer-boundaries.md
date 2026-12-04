@@ -106,17 +106,17 @@
 │   └─ E2E 语义断言 / 截图回归 / 显式人工验收（视觉 AC 逐条映射，不虚标）
 └─ 字段约束（必填/长度/格式/精度）
     └─ 三层各有职责：schema 单测穷举边界 → UI 测前端拦截与错误挂载 → API 测后端拒绝
-       （三方一致性对账见 `autotest:pytest-autotest` 的 field-contract-consistency.md）
+       （三方一致性对账见 `autotest:pytest-autotest` 的 case-design/field-contract.md）
 ```
 
 - 组件单测不替代 E2E：jsdom 无真实布局、无真栈契约，跨页流程必须 E2E。
 - E2E 不替代组件单测：用 E2E 验组件内部边界既慢又脆，能脱离真栈成立的断言下沉到 vitest。
 - UI 负向不替代 API 负向：前端校验可绕过，后端拒绝必须由接口用例证明。
-- 视觉 AC 不能只靠「页面能打开」：每条视觉 AC 映射到具体断言或显式 manual（见 `autotest:pytest-autotest` 的 `references/ui-case-design.md`「AC 分层」节）。
+- 视觉 AC 不能只靠「页面能打开」：每条视觉 AC 映射到具体断言或显式 manual（见 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「AC 分层」节）。
 
 ## 4. 与覆盖率闭环（autotest-loop）的关系
 
-- 补测轮判层：缺口落在哪一层 → 按「两问判据」决策树定补测手段 → 四区分级排优先级（见 [methodology.md](methodology.md)「ROI」节）
+- 补测轮判层：缺口落在哪一层 → 按「两问判据」决策树定补测手段 → 四区分级排优先级（见 [SKILL.md](../SKILL.md)「ROI 四区分级」节）
 - 接口用例扩充按 AC 走（`autotest:pytest-autotest`），入口层契约补全走本文件「入口层」节
 - 期望去重：这条期望在下层单测或接口自动化里没有重复（见「落地 Checklist」节）
 

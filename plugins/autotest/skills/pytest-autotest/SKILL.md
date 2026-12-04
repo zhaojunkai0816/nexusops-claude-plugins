@@ -16,11 +16,11 @@ paths:
 
 | 你要做什么 | 走哪 | 读什么 |
 | --- | --- | --- |
-| 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md) + [case-design.md](references/case-design.md) |
-| 写多步骤业务流程/审批流/全生命周期剧本 | BDD 形态 | [bdd.md](references/bdd.md) + [bdd-mechanics.md](references/bdd-mechanics.md) |
-| 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui.md](references/ui.md) |
-| 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture-review.md](references/architecture-review.md) |
-| 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [structure-rules.md](references/structure-rules.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
+| 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md) + [case-design/api.md](references/case-design/api.md) |
+| 写多步骤业务流程/审批流/全生命周期剧本 | BDD 形态 | [bdd.md](references/bdd.md) |
+| 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui-runtime.md](references/ui-runtime.md) + [case-design/ui.md](references/case-design/ui.md) |
+| 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture.md](references/architecture.md) |
+| 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [architecture.md](references/architecture.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
 | 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
 
 ## 一、AO 四层落地
@@ -78,7 +78,8 @@ paths:
 - 用例名 / Allure 标题写全 AC ID（`<STORY-ID>-AC<n>`），供 `nexusops-autotest ac` 核对层级覆盖。
 - 实现侧（存量补测）：从后端校验链路（校验注解 + 业务异常 + 错误码）反推用例集。
 - 字段校验对账（硬性，两入口共同底线）：带 jakarta 校验注解的接口必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态）。
-- 矩阵模板见 [case-design.md](references/case-design.md) 的字段校验节，真相源是后端 DTO 注解，AC 没提也照样扫。
+- 矩阵模板见 [case-design/api.md](references/case-design/api.md) 的字段校验节。
+- 真相源是后端 DTO 注解，AC 没提也照样扫。
 - 对账禁静默遗漏，连矩阵都没有 = 字段校验没做。
 - 复用既有 AO/Service/Model，不重复造。
 
@@ -109,7 +110,7 @@ paths:
 
 UI 自动化：
 
-- 页面流程、选器、视觉 AC、E2E 运行口径 → 读 [ui.md](references/ui.md)。
+- 页面流程、选器、视觉 AC、E2E 运行口径 → 读 [ui-runtime.md](references/ui-runtime.md)。
 - 页面级真 e2e 进 `tests/bdd/e2e/`，与 BDD 共享 features 池。
 
 ## References（按触发读，不全文预读）
@@ -119,6 +120,6 @@ UI 自动化：
 - 建断言层时读 [assets/assert_utils.py](assets/assert_utils.py)。
 - 模板含硬 `require_*` + 软 `check_*` 与点分字段/列表断言。
 - 复制到项目断言层后按项目信封适配（成功码 / 字段名 / HTTP 客户端），用例与 Service 只消费。
-- 字段对账矩阵见 [field-contract-consistency.md](references/field-contract-consistency.md)。
+- 字段对账矩阵见 [case-design/field-contract.md](references/case-design/field-contract.md)。
 - 该篇覆盖前端规则 × 后端注解 × DB 约束对账、判定处置与边界口径。
 - 只跑/看测试结果、不写用例不改结构不查红线时，References 一律不用读。

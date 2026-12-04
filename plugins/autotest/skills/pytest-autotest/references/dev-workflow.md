@@ -2,7 +2,7 @@
 
 规则硬约束（四层边界 / 断言纪律 / Allure 规范 / 建模规范）在各规则篇（文内决策点已链接），本文件只讲流程与模板。设计用例的需求侧 / 实现侧双入口在「二」合流。
 
-> 其他场景：审查测试代码走本 skill 审查形态（[architecture-review.md](architecture-review.md)），BDD 流程测试走 [bdd.md](bdd.md)，utils 单测走 `autotest:pytest-unit-test`。
+> 其他场景：审查测试代码走本 skill 审查形态（[architecture.md](architecture.md)），BDD 流程测试走 [bdd.md](bdd.md)，utils 单测走 `autotest:pytest-unit-test`。
 
 ## 项目硬约定（搭之前必读，按项目实际确认）
 
@@ -32,7 +32,7 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 | Factory | `data/factories/<backend>/<name>_factory.py` | 纯数据构建，注入项目 Fake |
 | Service | `services/<name>_service.py` | 编排 AO+Factory+context+断言（无基类） |
 
-> 目录路径为通用示例，按项目实际目录结构替换。四层职责边界与跨层红线见 [structure-rules.md](structure-rules.md) 的「AO 四层边界」节。
+> 目录路径为通用示例，按项目实际目录结构替换。四层职责边界与跨层红线见 [architecture.md](architecture.md) 的「AO 四层边界」节。
 
 ### 步骤 0：先定环境，再冒烟（确认接口能通）
 
@@ -59,7 +59,7 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 
 ### 步骤 2：建 Model
 
-建模硬约束（不照搬实体、Field 约定、分组）见 [structure-rules.md](structure-rules.md) 的「Model 层建模规范」节。模板（`models/user.py` 节选，示例，按项目实际替换）：
+建模硬约束（不照搬实体、Field 约定、分组）见 [architecture.md](architecture.md) 的「Model 层建模规范」节。模板（`models/user.py` 节选，示例，按项目实际替换）：
 
 ```python
 from typing import Optional
@@ -141,7 +141,7 @@ class UserFactory(BaseFactory):
         )
 ```
 
-> AO 禁业务逻辑、context、裸 `model_dump()`，Factory 禁网络、副作用、context。完整红线见 [structure-rules.md](structure-rules.md) 的「AO 四层边界」节。
+> AO 禁业务逻辑、context、裸 `model_dump()`，Factory 禁网络、副作用、context。完整红线见 [architecture.md](architecture.md) 的「AO 四层边界」节。
 
 ### 步骤 5：建 Service + Fixture 装配
 
@@ -216,7 +216,7 @@ def user_service(user_ao, user_factory):
 
 1. 读 story 的 AC（Given-When-Then），逐条转业务场景用例：Given=前置数据（Service 建）、When=接口动作、Then=业务终态断言（断言纪律见 [assertion-rules.md](assertion-rules.md)）。
 2. 字段校验对账（硬性，AC 映射完不是终点）：凡 Request DTO 带 jakarta 校验注解的接口，必跑八步推导法第 1-2 步扫后端注解，产「注解 → 用例」对账矩阵，真相源是后端 DTO 注解，story 没提也照样扫，禁静默遗漏。
-   - 矩阵 covered / n-a / skip 三态，模板见 [case-design.md](case-design.md) 的「校验注解对账矩阵」节。
+   - 矩阵 covered / n-a / skip 三态，模板见 [case-design/api.md](case-design/api.md) 的「校验注解对账矩阵」节。
    - AC 写不清的实现细节（错误码、校验分支、边界值、批量语义）记待补清单，交第 2-4 步从后端实现确认。
 3. 后端未就绪：四层基建照「一」先行，用例可先写、按项目约定标注待联调（如 `skip` 标「待后端就绪」）。后端就绪后跑步骤 0 冒烟校准，出入回写 spec。
 4. 测试发现 AC 之外的必要场景禁私造 AC：用例注释挂对应业务规则/需求条目号，确实无出处就如实标「超 AC 补强」，交需求侧裁决是否回写 story。
@@ -281,10 +281,10 @@ Controller → Service → 抛业务异常（如有 `BizException(CommonResultCo
 
 | 接口类型 | 指引 | 要点 |
 | --- | --- | --- |
-| 写操作（新增/修改/删除） | [case-design.md](case-design.md)「写操作」 | 字段参数化指向、重复/不存在、批量契约、乐观锁 |
-| 状态切换（启用/禁用） | [case-design.md](case-design.md)「状态切换」 | `selectByIds.get(0)` 陷阱、幂等、前置状态 |
-| 查询（分页/列表/详情/标量） | [case-design.md](case-design.md)「查询」 | 断结构不断 code、`total ≥1/==0`、分页边界、标量 `ApiResult[T]` |
-| 字段校验（金额/日期/枚举/必填） | [case-design.md](case-design.md)「字段校验」 | 基线+篡改+双向断言、注解→用例映射、无校验 skip |
+| 写操作（新增/修改/删除） | [case-design/api.md](case-design/api.md)「写操作」 | 字段参数化指向、重复/不存在、批量契约、乐观锁 |
+| 状态切换（启用/禁用） | [case-design/api.md](case-design/api.md)「状态切换」 | `selectByIds.get(0)` 陷阱、幂等、前置状态 |
+| 查询（分页/列表/详情/标量） | [case-design/api.md](case-design/api.md)「查询」 | 断结构不断 code、`total ≥1/==0`、分页边界、标量 `ApiResult[T]` |
+| 字段校验（金额/日期/枚举/必填） | [case-design/api.md](case-design/api.md)「字段校验」 | 基线+篡改+双向断言、注解→用例映射、无校验 skip |
 
 ## 三、Allure 装饰与报告
 
@@ -392,6 +392,6 @@ allure generate allure-results -o pytest-allure-report --clean && open pytest-al
 - [ ] AO 纯 HTTP 无逻辑（继承项目 AO 基类若有），Factory 注入项目 Fake、`build_*` 纯函数。
 - [ ] Service 注入 AO+Factory、硬断言后返回业务数据，项目测试 conftest 加了 3 个 session fixture（懒导入）。
 - [ ] 用例按八步法覆盖正/负/批量/边界，负向直调 AO，无校验字段 skip 不硬凑。
-- [ ] 带 jakarta 注解的接口必带对账矩阵：每条注解 covered / n-a 有着落，无注解字段进 skip 记录，无静默遗漏（见 [case-design.md](case-design.md) 的「校验注解对账矩阵」节）。
+- [ ] 带 jakarta 注解的接口必带对账矩阵：每条注解 covered / n-a 有着落，无注解字段进 skip 记录，无静默遗漏（见 [case-design/api.md](case-design/api.md) 的「校验注解对账矩阵」节）。
 - [ ] Allure 用 Epic/Feature/Story（模块级常量）+ Title + Severity + id，参数化 title 无 `{...}` 字面量，多请求用例按业务动作拆 step，APIClient 留痕收口请求级 step。
 - [ ] `py_compile` 与 `--collect-only` 通过、真机跑通、报告分层正确。

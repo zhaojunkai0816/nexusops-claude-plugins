@@ -20,7 +20,7 @@ Gherkin 只服务非技术人员可读的验收标准，有业务叙事的正向
 
 ## 目录与命名（bdd/ 唯一大本营）
 
-改 tests/ 目录镜像、marker 五件套或 conftest 分层时，读 [structure-rules.md](structure-rules.md)「三」。
+改 tests/ 目录镜像、marker 五件套或 conftest 分层时，读 [architecture.md](architecture.md)「三」。
 
 BDD 全部进 `tests/bdd/`：
 
@@ -30,10 +30,10 @@ BDD 全部进 `tests/bdd/`：
   - `common/` 放数据与 DB 等形态无关步骤，`api/` 走 AO 或 Service，`ui/` 走 pages 目录的 PO。
 - `scenario/` 接口驱动 runner：`test_<流程>.py` 与 feature 同名 1:1 绑定，pytestmark 为 api + scenario。
 - `e2e/` 页面驱动 runner：从 UI 出发依赖完整前后端栈，pytestmark 为 ui + e2e。
-- 默认 `-m "not e2e"` 屏蔽 e2e（addopts 样板见 structure-rules「三」）。
+- 默认 `-m "not e2e"` 屏蔽 e2e（addopts 样板见 architecture.md「三」）。
 - `bdd/conftest.py`：收编 steps 并收口 `scenario_context`。
 
-历史项目已有别的叫法或布局（`tests/flow/`、feature 内 `scenario/` 子目录、`step_defs/` 免前缀模式、`flow_context`）则遵循项目现状：先看项目已有 BDD 产物的目录与命名再动手，不把旧项目硬迁新约。新工程一律 bdd/ 大本营。维护历史 `step_defs/` 免前缀模式时读 [bdd-mechanics.md](bdd-mechanics.md)。
+历史项目已有别的叫法或布局（`tests/flow/`、feature 内 `scenario/` 子目录、`step_defs/` 免前缀模式、`flow_context`）则遵循项目现状：先看项目已有 BDD 产物的目录与命名再动手，不把旧项目硬迁新约。新工程一律 bdd/ 大本营。维护历史 `step_defs/` 免前缀模式时读本篇「BDD 绑定与 step 机制」节。
 
 ### 绑定命名铁律（runner 与 feature 同名 1:1）
 
@@ -54,9 +54,9 @@ scenarios("../features/<流程>.feature")        ← runner 模块顶部绑定�
 - steps 模块禁定义 `__all__`，star-import 被截断后注入名导不出去。
 - 剧本顶部 `@scenario` / `@smoke` tag 自动变 pytest mark，steps 与 runner 不必再手挂这两个 mark；形态标（api/ui/e2e）走 runner 的 pytestmark，不进剧本。
 - `@smoke` 到 Allure severity 的映射走 conftest 的 `pytest_collection_modifyitems`，用 `get_closest_marker("smoke")` 判定，比 nodeid 字符串匹配稳。
-- 写带参 step 或选 parser、写 conftest hook 或接 CI 报告、场景没收集或绑不上时，读 [bdd-mechanics.md](bdd-mechanics.md) 与 [hooks-and-reporting.md](hooks-and-reporting.md)。
+- 写带参 step 或选 parser、写 conftest hook 或接 CI 报告、场景没收集或绑不上时，读本篇「BDD 绑定与 step 机制」「hooks 与报告」节。
 
-reference 按节点按需展开，不整包预读：只改 steps 不读 hooks-and-reporting，只跑 scenario 不读 e2e。
+reference 按节点按需展开，不整包预读：只改 steps 不读 hooks 与报告，只跑 scenario 不读 e2e。
 
 ## feature 文件写法（4 要素）
 
@@ -103,7 +103,7 @@ pytest-bdd 实现的是 Gherkin 官方规范的子集加若干扩展，写 featu
 - `<var>` 模板只在 Scenario Outline 内解析，普通 Scenario 里是字面文本。
 - 每行 Examples 生成一个参数化用例（底层即 pytest parametrize，id 为各列值拼接）。
 - 参数可嵌进 Docstring 与 Datatable，表内/文档字符串内同样替换，复杂配置类场景不用拼字符串。
-- 空单元格默认是 `""`，要 `None` 得在 step 定义配 converters（见 [bdd-mechanics.md](bdd-mechanics.md)「parser 选型与参数解析」）。
+- 空单元格默认是 `""`，要 `None` 得在 step 定义配 converters（见 本篇「parser 选型与参数解析」节）。
 - 多 Examples 表可各自打 tag，按 tag 过滤时只跑对应表（tag→mark 机制）。
 - 已移除（6.0 起，别写）：Feature 级 Examples、竖排 Example 表、Outline 与 pytest `parametrize` 组合。
 
@@ -146,7 +146,7 @@ Then 创建请求的载荷应为:
 - 过滤即标准 pytest 表达式：`pytest -m "scenario and smoke"`、`-m "not slow"`。
 - tag 名必须是合法 Python 标识符（字母/下划线开头），否则 mark 挂不上。
 - `--strict-markers` 模式下所有 tag 都要在 pytest 配置 `markers` 注册（团队默认注册 `scenario`/`smoke`）。
-- tag→mark 的转换可被 `pytest_bdd_apply_tag` hook 接管（如 `@todo` → skip，见 [hooks-and-reporting.md](hooks-and-reporting.md)）。
+- tag→mark 的转换可被 `pytest_bdd_apply_tag` hook 接管（如 `@todo` → skip，见 本篇「hooks 与报告」节）。
 
 ### 多语言（`# language:`）
 
@@ -270,3 +270,210 @@ pytestmark = [
 
 - [ ] `pytest --collect-only -q` 能收集到场景。
 - [ ] `-m smoke` / `-m e2e` 过滤符合预期。
+
+## BDD 绑定与 step 机制
+
+场景怎么绑定成测试、feature 文件去哪找、step 怎么定义与解析、缺的代码怎么生成。绑定不上、场景没跑或写带参 step 时读。
+
+### 两种绑定方式
+
+| 方式 | 写法 | 何时用 |
+| --- | --- | --- |
+| `@scenario` 手动 | `@scenario("x.feature", "场景名")` 装饰 test 函数 | 要自定义测试函数名/加文档/单独 skip 的少数场景 |
+| `scenarios()` 批量 | 模块顶部 `scenarios("../features/x.feature")` | 团队默认，一个 runner 模块绑一个 feature 文件 |
+
+- `scenarios()` 把找到的每个场景注入调用模块，生成 `test_<场景名转合法标识>` 函数，调用模块即 runner（`tests/bdd/scenario|e2e/test_*.py`），天然被 pytest 收集。
+- 参数可以是文件或目录（递归绑定目录下全部 feature）。
+- 团队不用目录绑定：命名铁律要求 runner 与 feature 1:1 可追溯，读别人代码会遇到。
+- 手动优先：先写 `@scenario` 再调 `scenarios()`，已手动绑定的场景不会被批量重复绑定。
+- 手动绑定不要与 pytest `parametrize` 组合做参数化，参数化场景走 Scenario Outline（官方已拒绝 outline+parametrize 组合的写法）。
+
+### 收集前提（runner 默认收集，steps 经 conftest 收编）
+
+- 新结构 runner 即测试模块（`tests/bdd/scenario/`、`tests/bdd/e2e/` 下 `test_*.py`），pytest 默认收集，无需 `python_files` 扩展。
+- `steps/` 模块无 test 函数、不收集：step fixture 注册在定义模块 globals，必须经 `tests/bdd/conftest.py` star-import 进 conftest globals 才对 `bdd/` 子树全场景可见。
+  - 机制：`@given` 等装饰器把 fixture 以 `pytestbdd_stepdef_*` 名注入定义模块。
+  - 新建 steps 模块必须同步在 conftest 加 import（`from steps.api.auth_steps import *`），漏了场景报 `StepDefinitionNotFoundError`。
+- star-import 能收编的前提：注入名非下划线开头且 steps 模块不定义 `__all__`（定义了会截断 star-import，注入名导不出去）。
+- 历史 step_defs 免前缀模式（step_defs 含绑定与定义一体，pytest 不默认收集）配 `python_files = ["test_*.py", "*/step_defs/*.py"]`（pattern 含分隔符按全路径匹配，pytest `fnmatch_ex` 语义）。维护存量项目时保留，新工程不用。
+- 各目录放 `__init__.py`（包化，同 [architecture.md](architecture.md)「三」）：防同层级目录同名模块冲突 + steps 作为包被 import。
+- 自查：`pytest --collect-only -q` 应列出场景名，没列出 = 绑定/收集断了（见文末排障）。
+
+### feature 文件路径解析（三层，就近覆盖）
+
+1. 默认相对 runner 模块所在目录：`scenarios("../features/x.feature")`（团队默认写法，`scenario/` 与 `e2e/` 两层 runner 都指向同一 `bdd/features/` 池）。
+2. ini 全局：`bdd_features_base_dir = tests/bdd/features`（相对 pytest rootdir），runner 里可写 `scenarios("x.feature")` 免 `../`。团队默认仍用相对路径（不依赖 rootdir 位置，runner 目录挪动不破）。
+3. 单场景覆盖：`@scenario("x.feature", "名", features_base_dir="./local-features/")`，个别场景的 feature 放特殊位置时。
+
+省重复路径的惯用法（手动绑定多场景时）：`scenario = partial(pytest_bdd.scenario, "/path/to/x.feature")`，之后每个绑定只写场景名。
+
+### 代码生成（三件工具）
+
+- `pytest-bdd generate <feature 文件...> > tests/bdd/scenario/test_<流程>.py`：从 feature 生成全套骨架（场景绑定加全部 step 空定义）打印到 stdout，重定向落盘。
+  - 新写一个 feature 后先跑它：绑定留在 runner，生成的 step 空定义按「层级 × 业务域」挪进 `steps/` 对应模块再填实现。
+  - generate 产物是绑定与步骤一体的旧形态，人工分拣一次即可。
+  - 比手敲 step 文本快且不会打错字，步骤文本 byte 一致性的坑直接消掉。
+- `pytest --generate-missing --feature <目录> <测试目录>`：增量生成，只列没绑定到测试的场景与没定义的 step，给出可直接粘贴的代码，顺带校验 feature 语法与步骤顺序错误（Given/When/Then 排错会报）。
+  - 存量 feature 加了新场景后跑它补齐。
+- `pytest-bdd migrate <path>`：老写法迁移到新写法，历史项目从 4.x/5.x 升上来时用，团队新项目不需要。
+
+### step 定义机制
+
+核心心智模型：step 定义就是 pytest fixture，`@given/@when/@then` 把函数注册成 fixture，场景执行时按步骤文本找到它注入调用。
+
+- step fixture 注册进定义模块 globals（`pytestbdd_stepdef_*` 名，注入机制见「收集前提」）。
+- 可见性规则照常生效：定义模块 → 所在目录 conftest → 上级 conftest → 插件。
+- 同一步骤文本多处定义时按 fixture 作用域就近覆盖（子目录 conftest 的 step 覆盖上层同名同文本 step）。
+
+四个装饰器：
+
+- `@given` / `@when` / `@then`：限定类型，feature 里 `And`/`But`/`*` 跟随的类型也按此匹配。
+- `@step`（通用）：不限定类型，三种关键字都能触发，同一步骤文本在不同场景里有时是前置有时是验证时用。
+- 叠装饰器 = 别名，同一函数多个名字，各自独立触发：
+
+```python
+@given("已有预算")
+@given("预算已存在")
+def _budget_exists(budget_service):
+    budget_service.create()
+```
+
+### parser 选型与参数解析
+
+- string（默认）：`==` 全等匹配固定文本，绝大多数步骤用它，标点/引号/空格逐字一致。
+- `parsers.parse('"{name}"')`：占位模板提取参数，占位名必须与函数参数名一致，团队默认给带 1~2 个参数的步骤用。
+- `parsers.cfparse`：parse 超集，参数是列表或可选时用（`{tags:Type+}` 1..N、`{tags:Type*}` 0..N、`{tag:Type?}` 0..1，结果为 list）。
+- `parsers.re(r'(?P<id>\d+)')`：正则 fullmatch，named groups 作参数名，文本结构 parse 表达不了时用。
+- converters（所有 parser 通用）：parser 提取后二次加工，如 `converters={"id": int, "val": empty_to_none}`，Examples 空单元格转 `None`、字符串转枚举都靠它。
+- 同一文本被多个 parser 匹配 → 取作用域最近的那个，别造歧义模板。
+- 匹配失败报 `StepDefinitionNotFoundError`（含 feature 文件与行号）。
+
+### target_fixture：把步骤返回值暴露为 fixture
+
+- `@given(..., target_fixture="x")` 把步骤返回值注入为 fixture `x`，后续步骤按名依赖，仅在该场景内生效（覆盖同名普通 fixture）。
+- 官方范式是 given 造实体、when 造动作结果、then 消费断言，全程 fixture 链无全局 context。
+- 与团队约定的分工：单步产出给紧邻步骤用（如 when 的响应给 then 断）可用 target_fixture，跨多步共享读写统一 `scenario_context`，两种风格不混用于同一状态。
+
+### 复用既有 fixture 作 step（空壳 step）
+
+普通 pytest fixture 无需改造成步骤，写个空壳 step 声明依赖即可让它被场景触发：
+
+```python
+@pytest.fixture(scope="session")
+def admin_session(): ...          # 单测时代就在用的 fixture
+
+@given("已用超管建立会话登录")
+def _admin_logged_in(admin_session):   # 函数体空——只负责触发 fixture 求值
+    pass
+```
+
+session 级 fixture 只求值一次并缓存，登录不会每场景重复跑。
+
+### conftest 共享 step
+
+step 是 fixture，直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义，适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`，见 [architecture.md](architecture.md)「三」conftest 分层），直写通用步骤与收编 import 共存。conftest 里的 step 也占名字空间，文本起业务语义名防撞。
+
+### 程序化生成 step（批量）
+
+给模型字段批量造步骤时，用工厂函数 + `stacklevel` 参数把生成的 step 注入正确的模块：
+
+```python
+def generate_user_steps(fixture_name="user", stacklevel=1):
+    stacklevel += 1
+    @given(f"已有用户 {fixture_name}", target_fixture=fixture_name, stacklevel=stacklevel)
+    def _(request):
+        return request.getfixturevalue(fixture_name)
+
+generate_user_steps("user")
+generate_user_steps("second_user")
+```
+
+`stacklevel` 告诉装饰器注入到调用者的调用者模块（工厂函数场景防注入错层），配 pytest-factoryboy 自动 fixture 时尤其实用。
+
+### 内置默认 step
+
+`given/when/then` 各内置一条 `trace` 步骤（`Given trace` → `pytest.set_trace()` 进 pdb 调试），排障时在 feature 里临时插一行即可断点。
+
+### 排障：场景没被执行
+
+按顺序查：
+
+1. `pytest --collect-only -q` 里有没有场景名？没有 →
+   - runner 文件不在收集范围（`test_*.py` 前缀掉了，历史 step_defs 项目查 `*/step_defs/*.py` 配置）。
+   - `scenarios()` 的相对路径不对（相对 runner 文件算，`../features/` 是不是指错了层）。
+   - 场景名与 feature 里 `Scenario:` 后的文本不一致（手动绑定时）。
+2. 收集到了但报 `StepDefinitionNotFoundError` →
+   - 步骤文本与 step 定义不一致（string parser 是 `==` 全等，标点/空格/引号逐字对）。
+   - 定义它的 steps 模块没进 `bdd/conftest.py` star-import（新工程最常见）。
+   - 同文本步骤在别的 steps 模块重复定义，收编时被覆盖。
+3. 收集报 import error → 同层级目录同名模块冲突（补 `__init__.py`）。
+
+## hooks 与报告
+
+> 写 conftest 做定制（severity 映射、跳过策略、自动留痕）或接 CI 报告时读。
+
+### 场景/步骤级 hooks（写在 conftest.py）
+
+| hook | 触发时机 | 典型用途 |
+| --- | --- | --- |
+| `pytest_bdd_before_scenario(request, feature, scenario)` | 场景执行前 | 场景级初始化、按 scenario.tags 分流 |
+| `pytest_bdd_after_scenario(request, feature, scenario)` | 场景结束后（步骤失败也调） | 场景级清理/留痕 |
+| `pytest_bdd_before_step(request, feature, scenario, step, step_func)` | step 函数执行前（参数求值前） | 记录步骤开始 |
+| `pytest_bdd_before_step_call(..., step_func_args)` | step 参数求值后、调用前 | 审计入参 |
+| `pytest_bdd_after_step(...)` | step 成功后 | 步骤级留痕 |
+| `pytest_bdd_step_error(..., exception)` | step 抛异常 | 失败上下文收集 |
+| `pytest_bdd_step_func_lookup_error(..., exception)` | 步骤文本找不到定义 | 缺 step 的报告化（比裸报错友好） |
+
+- 参数里的 `feature` / `scenario` / `step` 是解析对象：`.name`、`.tags`、`.keyword`、`.line_number` 可用，按 tag/名字做逻辑不用解析 nodeid 字符串。
+- 团队现状：`@smoke` → Allure severity 映射走 pytest 原生 `pytest_collection_modifyitems`（tag 已自动变 mark），需要时在 `tests/bdd/conftest.py` 加。根 conftest 已有 api/ui 路径自动打标 hook 的，两个 hook 各写各的职责不混写，打标口径见 [architecture.md](architecture.md)「三」marker 节：
+
+```python
+def pytest_collection_modifyitems(items):
+    for item in items:
+        if item.get_closest_marker("smoke"):
+            item.add_marker(allure.severity(allure.severity_level.CRITICAL))
+```
+
+### tag → mark 的接管：`pytest_bdd_apply_tag`
+
+默认实现是 tag 名 → `pytest.mark.<tag>`。conftest 里实现同名 hook 并 return True 即接管特定 tag：
+
+```python
+def pytest_bdd_apply_tag(tag, function):
+    if tag == "todo":
+        pytest.mark.skip(reason="Not implemented yet")(function)
+        return True          # 已处理，不再走默认
+    return None              # 其余 tag 走默认 mark
+```
+
+团队用法示例：feature 里标 `@todo` 的场景自动 skip（写了剧本但后端接口未就绪，CI 不红）。
+
+### step 级自动留痕（可选，默认不做）
+
+`pytest_bdd_before_step` / `after_step` 里可挂 `allure.attach`（步骤名、耗时）。团队默认不挂：项目 APIClient 已自动 attach 每个请求/响应报文，BDD 层再 attach 是重复留痕，需要步骤时间线时再加。
+
+### Cucumber JSON 报告（CI 集成）
+
+```bash
+pytest --cucumberjson=reports/cucumber.json     # 别名 --cucumber-json
+```
+
+- 输出 Cucumber 标准 JSON，Scenario Outline 按行展开为多场景。
+- 对接 Jenkins cucumber 报告插件或其他吃 Cucumber JSON 的平台用。
+- 团队日常看 Allure，只在 CI 需要标准格式时开。
+
+### Gherkin 终端输出
+
+```bash
+pytest -v --gherkin-terminal-reporter
+```
+
+终端按 feature/scenario 层级展示（`-v` 或 `-vv` 配合），比默认的 test 函数名可读，演示/排查「跑了哪些剧本」时用。
+
+### conftest 放哪
+
+- BDD 全域 hook/marker 逻辑 → `tests/bdd/conftest.py`（steps 收编 import、`scenario_context`、severity 映射都在这里，分工见 [architecture.md](architecture.md)「三」conftest 分层）。
+- 只影响单个 feature 的 hook → 该 feature 子目录 conftest（按需）。
+- api/ui 目录路径自动打标 hook → 项目根 conftest（跨 api/ui 轮全量生效）。
+- 全局报告类（cucumberjson 配置在 CLI/ini）不受 conftest 影响。
+- session 级 fixture 只在根 conftest 定义，BDD 目录 conftest 只放 BDD 专属逻辑。

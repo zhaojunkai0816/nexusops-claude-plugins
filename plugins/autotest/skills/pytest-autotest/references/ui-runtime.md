@@ -4,7 +4,7 @@
 
 1. 读 story，逐条 AC 标层（UI / E2E），视觉与交互类 AC 拆成可观察断言。交接：AC 分层表。
 2. 扫交互面（页面态 × 角色 × 数据态 × 操作 × 浮层），逐项标 covered / gap / manual / n-a。交接：交互面清单。
-3. 字段三方对账（前端规则 × 后端注解 × DB 约束），逐字段判定一致。交接：字段矩阵。方法与处置见 [field-contract-consistency.md](field-contract-consistency.md)。
+3. 字段三方对账（前端规则 × 后端注解 × DB 约束），逐字段判定一致。交接：字段矩阵。方法与处置见 [case-design/field-contract.md](case-design/field-contract.md)。
 4. 出场景矩阵：输入 AC，输出正向、负向、边界、状态、权限、空载错误、并发防重、导航回退各一行。交接：矩阵表。
 5. 用例落码：输入矩阵行，输出 spec 路径与用例名，标题写全 AC ID。交接：spec 文件。
 6. 搭工程结构：PO 四层（Page / Flow / Factory / API），locator 只在 Page。交接：目录骨架。
@@ -17,15 +17,15 @@
 ## 按任务读
 
 - 写或改用例：按「一」到「七」落码。
-- 设计 UI 场景：读 [ui-case-design.md](ui-case-design.md) 全文。
-- 只写用例：不加载 [ui-case-design.md](ui-case-design.md) 全文，按矩阵行直接落码。
-- 视觉 AC 映射断言：读 [ui-case-design.md](ui-case-design.md)「视觉层 AC」节。
-- 字段三方对账：读 [field-contract-consistency.md](field-contract-consistency.md)。
+- 设计 UI 场景：读 [case-design/ui.md](case-design/ui.md) 全文。
+- 只写用例：不加载 [case-design/ui.md](case-design/ui.md) 全文，按矩阵行直接落码。
+- 视觉 AC 映射断言：读 [case-design/ui.md](case-design/ui.md)「视觉层 AC」节。
+- 字段三方对账：读 [case-design/field-contract.md](case-design/field-contract.md)。
 - 搭或改用例工程：读本文「八、工程结构」节。
 - 多环境与受保护环境：读 [environment-config.md](environment-config.md)。
-- 起本地前后端服务联调：读 [local-app-verification.md](local-app-verification.md)。
+- 起本地前后端服务联调：读本篇「本地应用验证」节。
 - 按覆盖率补 UI 用例：走 `autotest:autotest-loop` 的 UI 运行时轮。
-- 覆盖率缺口归因：读 [ui-case-design.md](ui-case-design.md) 第五节。
+- 覆盖率缺口归因：读 [case-design/ui.md](case-design/ui.md) 第五节。
 
 ## 一、选器优先级
 
@@ -159,7 +159,7 @@ tests/e2e/
 - 用例目录镜像需求层级（epic / feature），与后端 `tests/epic_*/feature_*/` 同构。
 - 项目已有 E2E 目录则跟随现状，不另起一套。
 - 单元/组件测试不混放（归 `web:web-unit-test` 的 vitest 目录）。
-- Python 栈（pytest-playwright）复用后端 [structure-rules.md](structure-rules.md)「三」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
+- Python 栈（pytest-playwright）复用后端 [architecture.md](architecture.md)「三」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
 
 ### Page Object 四层（语义与实现分离）
 
@@ -264,16 +264,7 @@ export default defineConfig({
 - 默认 `-m "not e2e"` 屏蔽，发版或联调窗口显式 `-m e2e` 跑。
 - 其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池，剧本写法见 [bdd.md](bdd.md)。
 
-Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [structure-rules.md](structure-rules.md)「三」，路径打标样板同节。JS 侧结构见本文「八、工程结构」。
-
-## 十、本地应用验证
-
-起本地前后端服务做联调或可视化验证时，读 [local-app-verification.md](local-app-verification.md)：
-
-- 多服务器编排用本插件 `scripts/with_server.py`。
-- `PLUGIN_ROOT` 取 ui.md 上三级目录：`$(cd "$(dirname "<ui.md 绝对路径>")/../../.." && pwd)`。
-- 侦察-行动模式，`networkidle` 前勿查 DOM。
-- 脚本当黑盒用：先 `--help`，不读源码防上下文污染。
+Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [architecture.md](architecture.md)「三」，路径打标样板同节。JS 侧结构见本文「八、工程结构」。
 
 ## 需求追溯
 
@@ -284,3 +275,80 @@ Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源�
 - 组件库选器偏好（antd / MUI / 自研组件的选器习惯、testid 是否透传）：Grep 项目现有 page object 与用例。
 - test-id 命名约定、page object 四层结构（Page / Flow / Factory / API）：Grep 项目现有 UI 测试目录结构。
 - 业务页面路由与登录态管理：Grep 项目 globalSetup 与 storageState 配置。
+
+## 本地应用验证（服务器编排 + 侦察-行动）
+
+> 要起本地服务看真实页面或跑自动化时读：多服务器生命周期、侦察-行动模式、networkidle 陷阱。
+
+### 一、服务器生命周期（scripts/with_server.py）
+
+本插件自带编排脚本 `<插件根>/scripts/with_server.py`。插件根解析：本 reference 位于 `<插件根>/skills/pytest-autotest/references/`，插件根即其上三级目录，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`。脚本起一个或多个服务，等端口就绪，跑你的命令，结束后统一清理。先 `--help` 再用，脚本当黑盒调不读源码（防上下文污染）。
+
+```bash
+# 单服务：前端 dev server（Windows 无 python3 常名时用 python/py）
+python3 "$PLUGIN_ROOT/scripts/with_server.py" --server "npm run dev" --port 5173 -- python3 verify.py
+
+# 前后端双服务（后端 3000 + 前端 5173）
+python3 "$PLUGIN_ROOT/scripts/with_server.py" \
+  --server "mvn spring-boot:run" --port 8080 \
+  --server "pnpm dev" --port 5173 \
+  -- python3 verify.py
+```
+
+要点：
+
+- `--server`/`--port` 成对可重复，顺序对应。每服务默认 30s 就绪超时（`--timeout` 调）。
+- 验证脚本里只写 Playwright 逻辑，服务器启停由编排脚本管，脚本结束时自动 terminate。
+- 服务起不来（端口等待超时）先排查命令本身：单独跑 `--server` 的命令看报错，再回到编排。
+
+### 二、侦察-行动模式（reconnaissance-then-action）
+
+对不熟悉的页面，先侦察后操作，不盲写选器：
+
+```
+1. 打开页面 + 等就绪（见三）
+2. 侦察：整页截图 + page.content() / locator('button').all() 列交互元素
+3. 从侦察结果定选器（对照 SKILL 选器优先级）
+4. 用确定的选器执行动作
+```
+
+> 盲写的选器十有八九对不上真实 DOM（组件库包装、异步渲染都会改变结构），先截图看一眼再动手。
+
+### 三、networkidle 陷阱（动态应用必守）
+
+动态应用（React/Vue SPA）JS 渲染是异步的，没等 networkidle 就查 DOM，查到的是空壳：
+
+```python
+page.goto('http://localhost:5173')
+page.wait_for_load_state('networkidle')   # 先等 JS 执行完
+# 之后才能截图 / 查 DOM / 定选器
+```
+
+静态 HTML（file:// 直开）不需要 networkidle，直接读文件定选器即可。
+
+> networkidle 一直不达（长连接/轮询页面）：改用 `wait_for_selector` 等关键元素出现，或 `wait_for_load_state('domcontentloaded')` + 元素级等待。
+
+### 四、验证脚本骨架
+
+```python
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)   # 自动化用 headless；人要看的验证用 headless=False
+    page = browser.new_page()
+    page.goto('http://localhost:5173')            # 服务已由 with_server.py 起好
+    page.wait_for_load_state('networkidle')
+    page.screenshot(path='inspect.png', full_page=True)   # 侦察（相对 cwd，避免 /tmp 在 Windows 下不可用）
+    # ... 按 SKILL 选器/断言方法论执行验证
+    browser.close()
+```
+
+### 五、何时用哪条路（决策树）
+
+```
+验证目标页面是静态 HTML？
+├─ 是 → 读 HTML 文件定选器，file:// 直开跑 Playwright
+└─ 否（动态应用）→ 服务已在跑？
+    ├─ 否 → with_server.py 起服务（前端 dev / 前后端双起）
+    └─ 是 → 直接侦察-行动
+```

@@ -1,5 +1,5 @@
 ---
-description: 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop store/analyze/suggest → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并记 process.md。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
+description: 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop status/next/round → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并更新 summary。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
 argument-hint: "<补测范围，如：订单模块；可省略，默认全仓>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
@@ -29,7 +29,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
    - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。
    - Java 覆盖率采集：`command -v mvn` / `java`。
    - 前端单测/覆盖率：`command -v pnpm` / `node`。
-   - 覆盖率闭环：`command -v nexusops-autotest-loop-cli`（缺则报 `npm i -g nexusops-autotest-loop-cli`，不静默跳过）。
+   - 覆盖率闭环：`command -v nexusops-autotest-loop-cli`（缺则报 `npm i -g @nexusops/plugins-autotest-loop`，不静默跳过）。
    - UI 运行时快照：`nexusops-fe-coverage-agent`（独立仓采集件；未接则 UI 轮标「无实时快照」，不伪造）。
 4. **autotest 插件是否可用**：需要加载 `autotest:autotest-loop` 等 skill；不可用 → 报 `/plugin install autotest@nexusops-plugins --scope project`，停止补测（不凭通用记忆替代）。
 
@@ -37,24 +37,25 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 - 扫测试目录与现有测试资产：后端 `tests/`、`unit_tests/`、`tests/e2e/`（pytest / pytest-playwright）；前端 vitest 目录、Playwright E2E 目录；项目既有 page object / fixture / factory 结构（**复用现状，不另起一套**）。
 - 从构建配置提取**真实命令**：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目真实 Gate3/Gate4 命令优先。
-- 记录目标范围：从用户话里取目标模块或路径；没说就按整个仓（有 `.autotest-loop/config.yaml` 时以其 `exec`/`classfiles` 指向为准）。范围有歧义（多个模块候选）→ AskUserQuestion 问。
+- 记录目标范围：从用户话里取目标模块或路径；没说就按整个仓（`nexusops-autotest-loop-cli config` 输出 `unit` / `auto` 的采集范围）。
 
 ## 2. 准备工作区与基线
 
-- **先加载 `autotest:autotest-loop`**（机制必循，用 Skill 工具加载；不凭记忆）；按它 SKILL.md 的「脚本路径解析」节解析 `$AUTOTEST_PLUGIN` / `$LOOP_SCRIPTS`，后续只用解析出的变量，不猜安装缓存路径。
-- 项目根无完整 `.autotest-loop/` → 按 `autotest:autotest-loop` 的 First 节用其 `init-autotest-loop.sh` 初始化（不要只建空目录），随即在项目根 `project.yaml`（机器私有路径进 `project.local.yaml`）配 `nexusops.autotest_loop` 分节（exec / classfiles / label / db，相对路径按项目根解析）。
-- 已有工作区 → 读 `project.yaml` 分节与 `process.md` 上一轮结论，沿用它的 label 与路径，不重置台账；CLI flag 细节以 `autotest:autotest-loop` 的「CLI 命令面」节为准。
-- 定本轮 label（三链前缀勿混账）：后端单元 `unit-<id>`、接口 `autotest-<id>`、UI 运行时 `live-<id>`。
+- **先加载 `autotest:autotest-loop`**（机制必循，用 Skill 工具加载；不凭记忆）。
+- 项目根无 `.autotest-loop/summary.json` → 跑 `nexusops-autotest-loop-cli init`；配置缺项看 `config` 输出的 `kinds`，在项目根 `project.yaml`（机器私有路径进 `project.local.yaml`）补 `nexusops.autotest_loop` 的 `unit` / `auto` 采集块。
+- 已有工作区 → `nexusops-autotest-loop-cli status` 看当前四格与 `stale` 标记，`next` 看上一轮待办；不重置 summary。
+- 定本轮口径：`kind` 取 `unit` / `auto`，`source` 取 `java` / `web`；前后端分开算，不混账。
 - **loop 数据序列（本轮必跑，不是可选）**：
 
 ```bash
-"$LOOP_SCRIPTS/init-autotest-loop.sh" <项目根>   # 仅首次
-nexusops-autotest-loop-cli store                 # 缺项按 project.yaml 分节注入
-nexusops-autotest-loop-cli archive analyze --top 9999
-nexusops-autotest-loop-cli archive suggest --top 5
+nexusops-autotest-loop-cli config
+nexusops-autotest-loop-cli init
+nexusops-autotest-loop-cli status
+nexusops-autotest-loop-cli next --top 10
+nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同时出前后端
 ```
 
-> 覆盖率暂时采不到时，`store/analyze` 可跳过并在产出标明原因，但 `suggest` 的弱信号也要结合第 4 步三路缺口一起看，不能只靠覆盖率一条腿。
+> 覆盖率暂时采不到时，`round` 可跳过并在产出标明原因，但 `suggest` 的弱信号也要结合第 4 步三路缺口一起看，不能只靠覆盖率一条腿。
 
 ## 3. 采集覆盖率（按链，能采的采、采不到的如实标）
 
@@ -73,9 +74,9 @@ nexusops-autotest-loop-cli archive suggest --top 5
 
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
-1. **AC 分层与视觉 AC**：跑 `nexusops-autotest ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/ui-case-design.md` §一 映射到具体断言；无法自动化的显式标 manual。
-2. **字段契约三方一致性**：按 `autotest:pytest-autotest` 的 `references/field-contract-consistency.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。**UI 负向用例必须与 API 直调负向成对**，前端可绕过不能当后端已验证。
-3. **交互面与场景矩阵**：按 `ui-case-design.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
+1. **AC 分层与视觉 AC**：跑 `nexusops-autotest ac`（CLI 可用时）拿机器清单；逐条 AC 确认对应层用例（API / UI / E2E / UNIT），**UI/E2E 型 AC 不得只被 API 用例覆盖**。视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/case-design/ui.md` §一 映射到具体断言；无法自动化的显式标 manual。
+2. **字段契约三方一致性**：按 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。**UI 负向用例必须与 API 直调负向成对**，前端可绕过不能当后端已验证。
+3. **交互面与场景矩阵**：按 `case-design/ui.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
 
 ## 5. 判层与排队
 
@@ -90,10 +91,10 @@ nexusops-autotest-loop-cli archive suggest --top 5
 | --- | --- | --- |
 | 后端单元 / 工具纯逻辑 | `autotest:pytest-unit-test` | 顶层 `unit_tests/`、suite/sub_suite、契约回归独立算期望、`pytest-cov` |
 | 前端组件 / hooks / schema | `web:web-unit-test` | 先穷举 schema 边界（min-1/min/max/max+1、多字节、精度）再测绑定；覆盖率阈值按层；Vue 细节再查 `vue:vue-test` |
-| 接口 / 业务行为 | `autotest:pytest-autotest` | 双入口（AC 映射 / 八步推导）；`case-design.md` 四类模板；字段契约三方对账；负向直调 AO |
-| UI / E2E 页面流程 | `autotest:pytest-autotest` 的 ui.md 视图 | `ui-case-design.md` 场景矩阵 + 视觉 AC 一一映射；`ui.md` 工程结构节的 PO 四层与数据隔离；`environment-config.md` 的 UI 环境差异节 |
+| 接口 / 业务行为 | `autotest:pytest-autotest` | 双入口（AC 映射 / 八步推导）；`case-design/api.md` 四类模板；字段契约三方对账；负向直调 AO |
+| UI / E2E 页面流程 | `autotest:pytest-autotest` 的 ui.md 视图 | `case-design/ui.md` 场景矩阵 + 视觉 AC 一一映射；`ui.md` 工程结构节的 PO 四层与数据隔离；`environment-config.md` 的 UI 环境差异节 |
 | BDD 多请求流程 | `autotest:pytest-autotest` 的 bdd.md 视图 | 先过适用边界，steps 薄胶水，e2e 默认屏蔽 |
-| 视觉呈现 | `ui-case-design.md` §一 + 截图基线 | 语义断言优先；截图回归遮罩动态区；主观/像素级显式 manual |
+| 视觉呈现 | `case-design/ui.md` §一 + 截图基线 | 语义断言优先；截图回归遮罩动态区；主观/像素级显式 manual |
 
 落码纪律：
 
@@ -106,9 +107,9 @@ nexusops-autotest-loop-cli archive suggest --top 5
 
 - 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`，全量只在交付基线/公共契约/影响面不可判时）与 Gate4（接口/后端在跑，按受影响用例/marker）；前端跑受影响 vitest 用例与对应 E2E spec。命令以项目真实 Gate 命令为准。
 - 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 **3 轮上限**，仍红停下问用户，不放宽断言掩盖。
-- **防退化门**（按 `autotest:autotest-loop` 的 `references/methodology.md`「验收门防退化」节逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
-- 覆盖率验收：再跑一次采集 → `store` → `diff` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。
-- 每轮在 `.autotest-loop/process.md` 记一节：目标、缺口、判层、ROI 排队、落码清单、Gate 结果、覆盖率 DELTA、残余缺口与豁免理由。
+- **防退化门**（按 `autotest:autotest-loop` SKILL.md「验收门防退化」节逐条自查）：每测试至少一个产出侧断言、无 mock 剧场、无凑行数形态、断言与实现不同源、AC 可追溯；资金/状态机/安全语义类做变异抽查。
+- 覆盖率验收：再跑一次采集 → `round` → `diff --kind <unit|auto> --source <java|web> --last 2` 看类级/文件级 DELTA，不只看全局百分比；同源失配先重测不据此补测。
+- 每轮用 `nexusops-autotest-loop-cli status` / `next` 复盘 summary：目标、缺口、判层、ROI 排队、落码清单、Gate 结果、覆盖率 DELTA、残余缺口与豁免理由；`next` 保留为下一轮待办。
 
 ## 8. 迭代与终止
 
@@ -145,11 +146,11 @@ nexusops-autotest-loop-cli archive suggest --top 5
 
 - [ ] 项目上下文与真实 Gate 命令已读；缺失已标待确认。
 - [ ] 依赖探测完成，缺失工具已报名字与安装方向。
-- [ ] `.autotest-loop/` 已初始化/config 已钉路径；label 三链不混账。
-- [ ] 能采的覆盖率已采集；采不到的写明原因，未伪造。
+- [ ] `nexusops-autotest-loop-cli init` 已跑，`config` 无缺项；kind / source 口径不混账。
+- [ ] 能采的覆盖率已采集；采不到的写明原因，未伪造；`status` 的 `stale` 已核。
 - [ ] 三路缺口盘点完成：AC 分层 + 视觉 AC 映射、字段三方对账、交互面清单。
 - [ ] 每个缺口已判层并进 ROI 队列；超出本轮范围已记残余。
 - [ ] 按层加载了对应 skill，先设计后落码，用例写全 AC ID。
 - [ ] Gate3/Gate4 实跑、失败已分类、防退化门已过。
-- [ ] 覆盖率 DELTA 已验证；process.md 已记本轮。
+- [ ] 覆盖率 DELTA 已验证；summary 的 `current` / `next` 已更新。
 - [ ] 残余缺口与 manual 项显式列出；未默认提交。

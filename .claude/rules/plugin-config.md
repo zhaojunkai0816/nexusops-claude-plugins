@@ -15,17 +15,28 @@
 | 工具自管配置 | 各工具自己的文件（CRG `.claude/code-review-graph.yaml`、数据库连接等） | 工具自己读，**不纳入统一** |
 
 - **统一单文件**：我们自己的配置不再散在 `.claude/<plugin>.yaml` / `project.local`（KEY=value）/ 插件私有环境变量里——全部进 `project.yaml`（共享）与 `project.local.yaml`（机器私有）。
-- **顶层键 `nexusops` 固定**，分节键固定：`preset`（规则预设引用；目录或包名，`false` / 省略 = 不加载技术栈规则）/ `rules`（CLI 运行，含 `css_prefix`）/ `exemptions`（nexusops-knowledge docs 与 repo-lint 共读）/ `knowledge`（知识库索引与保鲜；旧 `ainmm` 分节兼容）/ `refactor`（refactor 插件 scope·commands·baseline）/ `env`（机器私有 KEY→value 展平，供 hook `eval`）。新增消费方按此模式扩展。
+- **顶层键 `nexusops` 固定**，分节键固定：
+  - `project`：跨插件共享项目名（`name` 缺省 git 仓名）
+  - `preset`：规则预设引用（目录或包名，`false` / 省略 = 不加载技术栈规则）
+  - `rules`：CLI 运行配置（含 `css_prefix`）
+  - `exemptions`：nexusops-knowledge docs 与 repo-lint 共读
+  - `knowledge`：知识库索引与保鲜（旧 `ainmm` 分节兼容）
+  - `refactor`：refactor 插件 scope / commands / baseline
+  - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`）
+  - `env`：机器私有 KEY→value 展平，供 hook `eval`
+- 新增消费方按此模式扩展。
 - **不建用户级自造配置文件**：`~/.claude/nexusops.*` 等一律不建；用户级只留 Claude Code 官方 `~/.claude/settings.json`。
 
 ## 二、`project.yaml`（团队共享，入库）
 
 - 纯 YAML、无 `---` 包裹；键名 snake_case（与既有 CLI 配置键一致）；数组深合并时**整体替换、不拼接**。
 - 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：
+  - `project`：跨插件共享项目信息（`name`；空 = git 仓名）
   - `preset`：规则预设引用（目录或包名；`false` / 省略 = 不加载技术栈规则）
   - `rules`：lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac
   - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
   - `knowledge`：enabled / index / freshness.exclude（旧 `ainmm` 分节兼容）
+  - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`；`tests` 指向测试报告）
   - `env`：机器私有 KEY→value
 - 规则豁免唯一载体：`nexusops-knowledge docs check`、`nexusops-plugins lint` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。统一入口优先用 `exemptions.ignore`（`rule` + `paths` + `reason`），各消费方只消费本域规则（nexusops-knowledge docs check 消费 `docs-*`，nexusops-plugins 消费栈规则 `java-*` 等，repo-lint 消费 `repo-*`），异域条目静默跳过。
 
