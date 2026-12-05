@@ -28,6 +28,7 @@ nexusops:
           - docs/references/claude-mods/**
           - docs/references/claude-plugins-official/**
           - docs/references/cursor-plugins-official/**
+          - docs/references/qoder-forge-team/**
           - docs/references/zcode-plugins/**
           - docs/superpowers/**
           - docs/ui-ux-pro-max/**
@@ -41,6 +42,7 @@ nexusops:
           - docs/references/claude-mods/**
           - docs/references/claude-plugins-official/**
           - docs/references/cursor-plugins-official/**
+          - docs/references/qoder-forge-team/**
           - docs/references/zcode-plugins/**
           - docs/superpowers/**
           - docs/ui-ux-pro-max/**

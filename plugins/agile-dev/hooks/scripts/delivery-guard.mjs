@@ -23,8 +23,9 @@ const CARD_FILES = new Set([
   'TEST-DESIGN.md',
 ])
 const CARD_DIRS = new Set(['attachments', 'design'])
-const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
-const INTENT_ADVISORY = ['epic', 'feature', 'risk', 'task', 'refs']
+// INTENT 文头校验口径；canonical 在 templates/intent.md，tests 有对账用例防漂移。
+export const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
+export const INTENT_ADVISORY = ['epic', 'feature', 'risk', 'task', 'refs']
 const ATTACHMENTS_IGNORE = /(^|\n)\s*\.claude\/delivery\/\*\*\/attachments\/?\s*(\n|$)/
 const TASK_TRAILER = /^Task:\s*(\S+)\s*$/m
 const DELIVERY_CARD_REF =

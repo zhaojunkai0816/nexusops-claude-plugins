@@ -22,6 +22,9 @@ frontmatter：
   - 正文 <500 或 >3000 字符 → WARN（复杂角色可超，先看是否该拆）
   - 正文声称只读 / 不落码但未声明 tools 或 disallowedTools → WARN
   - 硬编码绝对路径 → WARN
+  - 配置取值指引句（「看/读/速查 … project.yaml〈键〉」）→ ERROR
+    （角色 agent 不携带配置载体取值说明：取值真相源在项目 AGENTS.md / project.yaml，
+     agent 正文只写动作纪律；owner 插件与 ainmm 生成端文档不受此限——本检查只扫 agents/）
 
 跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：
   - `插件:skill` 在本仓找不到对应 skill / agent / command → ERROR
@@ -58,6 +61,9 @@ ROUTE_RES = [re.compile(r"归\s*\S{1,16}管"), re.compile(r"由\s*\S{1,16}负责
 WORKFLOW_RE = re.compile(r"第[一二三四五六七八九十1-9]步|Step\s*[1-9]", re.IGNORECASE)
 READONLY_CLAIM = re.compile("不落码|只返回内容|只返回文本|交调用方落盘|不落任何码|不修改任何文件")
 ABS_PATH_RE = re.compile(r"(?<![\w.])/(?:Users|home|tmp|var|opt)/|(?<![\w])[A-Za-z]:[\\/]")
+# 配置取值指引句：取值动词（看/读/速查）+ 近邻 project(.local).yaml 载体名。
+# agent 不携带配置取值说明——真相源在项目 AGENTS.md / project.yaml（本仓 2026-12 收敛裁定）。
+CONFIG_POINTER_RE = re.compile(r"(?:看|读|速查)(?:项目)?[^。\n]{0,8}project(?:\.local)?\.yaml")
 KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*):\s*(.*)$")
 FM_RE = re.compile(r"^---\s*$")
 
@@ -261,8 +267,8 @@ def check_tools(data: Dict[str, object], body: str, errors: List[str], warnings:
         warnings.append("正文声称只读但启用了 memory（memory 会自动启用 Read/Write/Edit 管记忆文件）")
 
 
-def check_body(body: str, warnings: List[str]) -> None:
-    """检查 system prompt 结构关键词、体量与硬编码路径。"""
+def check_body(body: str, errors: List[str], warnings: List[str]) -> None:
+    """检查 system prompt 结构关键词、体量、硬编码路径与配置取值指引句。"""
     length = len(body)
     if length < 500:
         warnings.append(f"正文 {length} 字符（目标 500-3000，可能缺少流程或输出契约）")
@@ -279,6 +285,11 @@ def check_body(body: str, warnings: List[str]) -> None:
             warnings.append(f"正文未见「{label}」类结构，核对 system prompt 是否完整")
     if ABS_PATH_RE.search(body):
         warnings.append("正文含硬编码绝对路径，改用相对路径或运行时取证")
+    match = CONFIG_POINTER_RE.search(body)
+    if match:
+        errors.append(
+            f"配置取值指引句「…{match.group(0)}…」（取值真相源在项目 AGENTS.md / project.yaml，agent 只写动作纪律）"
+        )
 
 
 def check_agent(path: str) -> Tuple[List[str], List[str]]:
@@ -297,7 +308,7 @@ def check_agent(path: str) -> Tuple[List[str], List[str]]:
     if not body.strip():
         errors.append("正文为空，缺少 system prompt")
     else:
-        check_body(body, warnings)
+        check_body(body, errors, warnings)
         xref.check_xref(path, body, errors, warnings)
     return errors, warnings
 

@@ -198,6 +198,8 @@ test('同命令成功清零失败计数（postok）', () => {
 })
 test('压缩重注入：compact 注状态摘要，startup 静默', () => {
   const dir = setup()
+  // cwd 用隔离项目根：真实仓库根可能存在 active 交接，SessionStart 扫交接会污染静默断言
+  const root = freshRoot()
   const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }
   for (let i = 0; i < 3; i++)
     runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
@@ -207,7 +209,7 @@ test('压缩重注入：compact 注状态摘要，startup 静默', () => {
     {
       hook_event_name: 'SessionStart',
       session_id: sid('x'),
-      cwd: process.cwd(),
+      cwd: root,
       source: 'compact',
     },
     env,
@@ -224,12 +226,13 @@ test('压缩重注入：compact 注状态摘要，startup 静默', () => {
     {
       hook_event_name: 'SessionStart',
       session_id: sid('x'),
-      cwd: process.cwd(),
+      cwd: root,
       source: 'startup',
     },
     env,
   )
   strictEqual(startup.stdout, '')
+  cleanupRoot(root)
 })
 
 // ── 文件预算守卫 ─────────────────────────────────────────────────────────────

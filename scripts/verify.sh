@@ -239,7 +239,8 @@ check_official() {
   local name
   if [ "$scope" = "changed" ]; then
     while IFS= read -r name; do
-      [ -n "$name" ] && plugins+=("$name")
+      # master..HEAD 的删除提交会留下已不存在的插件路径，跳过（无目录无从校验）
+      [ -n "$name" ] && [ -d "plugins/$name" ] && plugins+=("$name")
     done < <(list_changed)
   else
     while IFS= read -r name; do
