@@ -166,6 +166,7 @@ copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模�
 ### 步骤 7：生成 docs 骨架
 
 - 建 `docs/README.md`：`nexusops-knowledge docs new readme`。
+- README 只保留 CLI 骨架的目录表 / 知识地图 / 跨目录约定：禁手加「现有文档」「索引」等逐文件清单，新文档靠 `rg` 检索。
 - 已存在跳过。
 - 有真实知识：`nexusops-knowledge docs new <type> --slug <kebab>` 建目录 + 首篇。
 - 不建空目录、不建目录 README。
@@ -176,7 +177,7 @@ copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模�
 - 业务规则 / 决策只从人工确认来源沉淀，不反向生成。
 - 既有布局偏差列迁移清单交 `/ainmm:ainmm-update`。
 - 不另建 docs-convention.md。
-- 完成判据：`docs/README.md` 存在，本次要建的目录已建，无目录 README。
+- 完成判据：`docs/README.md` 存在且无逐文件清单，本次要建的目录已建，无目录 README。
 
 ### 步骤 8：生成 MEMORY.md 与机制 rules
 

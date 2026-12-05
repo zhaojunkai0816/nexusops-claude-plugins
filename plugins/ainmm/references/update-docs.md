@@ -14,7 +14,7 @@
 
 - `docs/README.md` 是唯一入口：只写定位/使用方式、目录表、知识地图、跨目录全局约定。
 - 发现逐文件手抄清单、生成索引段、单目录手册、状态跟踪 → 删除或收敛到详情文件，不逐目录建 README。
-- 生成索引清理：根 `docs/README.md` 或目录 README 存在 `## 索引` 生成段 → 展示条目后删除；`requirements/README.md` 的状态台账不删。
+- 生成索引清理：根 `docs/README.md` 或目录 README 存在 `## 索引` / `## 现有文档` 等逐文件清单段 → 展示条目后删除；`requirements/README.md` 的状态台账不删。
 
 ## 落点与知识结构
 
