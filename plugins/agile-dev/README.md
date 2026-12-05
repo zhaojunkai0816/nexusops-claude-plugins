@@ -8,11 +8,26 @@
 
 每个 agent 跑在独立会话里，产出自然 markdown。不知道该调哪个角色、或想把任务一站式从需求做到交付时，`/agile-dev:director` 让主会话当总监判任务性质选派角色、编排完整链路（调度与落盘一律在主会话层，角色只做自己那一棒）。
 
+## 适用范围
+
+- 走交付链：多角色协作、跨会话续接、要留盘上状态与门控证据的交付。入口按体量选，判据见各入口 command 的适用判据。
+- 不走交付链：纯问答、单文件级微调、只查某段代码怎么写，直接做或单调对应栈 skill。
+- 只要一个角色做事：`@agile-dev:<role>` 直接调，不必拉起整条流水线。
+
 ## 安装与前置
 
 - 安装：`claude plugin install agile-dev@nexusops-plugins --scope project`，项目级启用（本插件带 hook，不在用户级全局开）。依赖插件随安装带入。
 - 项目初始化：`/project:new` 实例化项目 rules（Gate 命令、踩坑对照、协作契约），agent 运行时读项目版。
 - 团队 CLI（随团队 CLI 分发）：`nexusops-plugins`（提交门与栈规则）、`nexusops-knowledge`（docs check）、`nexusops-autotest`（AC 覆盖核对与变异门）、`nexusops-insight`（质量硬门）。质量三库 crapper / dryer / mutator 缺失时，评审与补测停止给结论。
+
+## 排障
+
+- 入口或角色不出现：确认项目 `.claude/settings.json` 的 `enabledPlugins` 启用了 `agile-dev`，装完重开会话。
+- 角色的规范自查标「未加载」：必载方法论所在插件没装齐，按 skill 名的插件前缀补装（`claude plugin install <插件>@nexusops-plugins --scope project`）；补装前该角色按通用方法执行，并把缺的 skill 列为待确认点。
+- 评审或补测因质量三库缺失停止给结论：按 `code-quality:quality-metrics` 装 crapper / dryer / mutator 后重审；这一轮记 `SKIP(未验)`，不算 PASS。
+- 会话启动提示「提交纪律门空转」：`nexusops-plugins` CLI 或 Node 没就绪，装好 CLI 后重开会话。
+- 写交付卡后收到结构提示：按提示改目录名、补 `INTENT.md` 文头或 `.gitignore` 行。提示不拦写盘，但不过门不提交。
+- 角色报「项目未 init」：跑 `/project:new` 实例化项目 rules；缺失期间角色标待确认、不凭记忆。
 
 ## 交付入口（command 编排不用 workflow）
 
@@ -98,8 +113,9 @@
   - 项目 collaboration-contract 对收尾回写有特化约定则从之，未 init 标注建议 `/project:new`、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
-  - 审查型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / uiux-reviewer）`disallowedTools` 禁 Edit、Write、NotebookEdit、Agent，其余含全部 MCP 继承。Bash 仍在，不改文件靠正文纪律约束，越权写由评审与提交门兜底；qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
-  - 允许列表型（devops-engineer / product-manager / product-reviewer / security-developer / uiux-designer）只给 `tools` 列出的工具，不含 MCP。
+  - 不写文件型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / uiux-reviewer）`disallowedTools` 禁 Edit、Write、NotebookEdit、Agent，其余含全部 MCP 继承。Bash 仍在，不改文件靠正文纪律约束，越权写由评审与提交门兜底；architect 的方案与 qa-designer 的测试设计、验收产出全文交主会话落盘，不落码。
+  - 允许列表型（devops-engineer / product-manager / product-reviewer / security-developer / uiux-designer）只给 `tools` 列出的工具，不含 MCP。devops-engineer 与 security-developer 带写文件与 Bash（要落部署脚本、自验编译与测试），其余三个只读。
+  - `omitClaudeMd` 与 `memory`：独立对抗评审型（code-reviewer / docs-reviewer / product-reviewer / uiux-reviewer）设 `omitClaudeMd: true` 避开项目上下文锚定，需要的规则由委派提示与项目 rules 文件补齐。角色 agent 均不设 `memory`，每个角色跑独立会话。
   - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `AGENTS.md` 代码探索段，缺省项目根），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）

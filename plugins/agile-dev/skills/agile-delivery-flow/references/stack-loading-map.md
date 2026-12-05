@@ -19,8 +19,10 @@
 核心必载：
 
 - `code-review-graph:code-review-graph`：找定义 / 调用关系 / 影响面时加载。CRG 工具是 deferred，先 ToolSearch 载入再调，显式传 `repo_root`。
-- `tdd:tdd-method`：实现节点按批次加载。核心逻辑 / 修 bug 必 test-first，胶水 / CRUD / 样式可 code-first。
-- `code-quality:quality-metrics`：交付前质量硬门，阈值 CRAP < 10 / 重复 < 0.8 / `--mutation` 幸存 0，命令 ≥ 2.2.0。先生成 `.metrics/` 快照再跑 gate，不过即返工。
+
+质量硬门（审查与补测角色执行，developer 不单跑）：
+
+- `code-quality:quality-metrics`：code-reviewer 质量门与 auto-tester 补测门跑，三库缺任一即停、不降级。阈值 CRAP < 10 / 重复 < 0.8 / `--mutation` 幸存 0，命令 ≥ 2.2.0；先生成 `.metrics/` 快照再跑 gate，不过即返工。
 
 ## 三、节点 × 栈核心必载
 
@@ -37,7 +39,7 @@
 - 数据库落地批次 → 对应栈数据访问 skill。
 - 并发 / 异步 / 共享状态 → 对应栈并发 skill。
 - 日志 / 追踪 / 指标改动 → 对应栈可观测 skill。
-- 写 / 改测试批次 → 对应栈 testing skill。
+- 写 / 改测试批次 → `tdd:tdd-method`（分层与红-绿-重构纪律）+ 对应栈 testing skill（测试写法）。
 - 性能影响评估判定为「有」→ 对应栈性能 coding skill。
 - 认证 / 授权 / 输入处理 / 文件上传 / 外部调用 → `security:secure-coding-method`。
 - 前端反调试 / 反爬 → `security:frontend-anti-tamper`。

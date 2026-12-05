@@ -81,9 +81,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 按加载表加载本栈测试 skill，补足单测：新增/改动的核心逻辑必须有测试；纯文案/配置批次注明「该批无单测意义」。
 - 触达 UI 交互面（表单/浮层/权限可见性/空加载错误态/导航回退）的改动：先枚举交互面再落码。
-- 枚举按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「交互面清单」节，清单在会话内给，不产设计文档。
-- 纯展示/文案/样式微调免。
-- 改接口或改 UI → `autotest:pytest-autotest`。
+  - 枚举按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「交互面清单」节，清单在会话内给，不产设计文档。
+  - 纯展示/文案/样式微调免。
+- 改接口或改 UI 的测试 → 加载 `autotest:pytest-autotest`。
 - 跑受影响用例，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）。
   - 全量只在交付基线/公共契约/影响面不可判时跑；作用域与命令见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。
 - Gate3 受影响集全绿才算过。
@@ -145,7 +145,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### 5.6 独立审查
 
 - 用 Agent 工具调 `agile-dev:code-reviewer`。
-- 传任务描述 + `git diff` + 改动清单 + 期望「分级结论（block / 建议 / nit）」。
+- 传任务描述 + `git diff` + 改动清单；结论口径用 code-reviewer 自己的契约，不另设分级。
 - 建了交付卡时附 `SUMMARY.md` + 证据路径。
 - 对账按 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)「SUMMARY 不偷渡」：claims ↔ 证据、测试计数 ↔ 结果文件、diff ↔ PLAN 范围。
 - 除非用户明说「1–3 个文件的琐碎改动不用审」，否则默认派：这是本链唯一保留的独立会话门，用来对抗自查的确认偏差。
@@ -159,7 +159,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 **对用户怎么说**：先说结论（做了什么、结果如何），再说可复核的证据（路径/命令），再列没做或跳过的项与原因，最后列需要你拍板的事。用户可见文本不出现内部代号（Gate 编号、规则 ID、脚本名、环境变量、内部枚举）。评审结论翻成结果语言（可以合并 / 先修完再合并 / 现在不能合并，通过 / 退回 / 待确认）。产物文件里可以保留。
 
-- PASS → 主会话最小 `git commit`，不 push，conventional commits 中文，无 AI 署名。
+- PASS → 主会话最小 `git commit`，不 push，conventional commits 中文；署名与会话 id 由宿主或提交钩子注入，不手写、不剥除。
 - 建卡时提交信息带 `Task: <deliveryId>` trailer。
 - 确认提交真实落地（`git log -1` 可见）才算完成，未落地如实报失败，不记完成。
 - 交付工作空间：满足建卡门槛（改契约/表结构、跨模块、大批量等）时先找已有卡目录，复用并报一句当前状态。

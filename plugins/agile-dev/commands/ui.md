@@ -52,7 +52,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 全新无 UI | `document` 不适用，跳过 |
 | 有 `preset:` | 沿用，用户点名换风格才重选 |
 | 缺锚 | 选预设卡、风格族或方向法，令牌落点见真相落点表 |
-| 插件未装 | 要求安装，不静默降级 |
+| 插件未装 | 跳过并如实标注，回退 Grep 既有令牌；交付说明列补装命令 |
 | 重设计 | 跑 `critique` / `audit` 取 P0-P3 |
 | 引擎不可用 | 跳过，回退 Grep，交付标注 |
 

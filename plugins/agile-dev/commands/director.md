@@ -23,7 +23,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 1 | 读任务 + 状态恢复 | 当前交付状态 | 已完成单元提交 sha 可达；wip 单元定 done 或返工 | 必读 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)，开工先报落点 |
 | 2 | 读项目 rules | Gate / 契约 / 红线 | 缺项标待确认，不阻塞 | — |
 | 3 | 定性路由 | 链路选择 / 单元计划 | 需求基线三态 + 大批量判据 | [batch-splitting.md](../skills/agile-delivery-flow/references/batch-splitting.md) |
-| 4 | 产品 / 设计 | 需规、PLAN、DESIGN、story 契约、feature 基线、flows | product-reviewer PASS；PLAN 与 DESIGN 已写 | /agile-dev:design 流程 |
+| 4 | 产品 / 设计 | 需规、PLAN、DESIGN、story 契约、feature 基线、flows | product-reviewer PASS；PLAN 与 DESIGN 已写 | [design.md](design.md)「派 PM」至「落盘」节 |
 | 5 | 测试设计门 | `TEST-DESIGN.md` | AC 覆盖零遗漏；结果锚点有断言 | `autotest:test-design` |
 | 6 | 派开发 | 代码 | 每单元 Gate 绿 | [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) |
 | 7 | 评审 | verdict | 合规与质量两段 PASS；UI 视觉门 PASS | — |
@@ -85,9 +85,11 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 看 diff | code-reviewer |
 | 核实现符合 spec | spec-compliance-reviewer |
 | 核覆盖 | qa-designer |
-| 写码 | java / python / react / vue-developer |
+| 写码 | java、python、go、react、vue-developer |
+| 安全编码 / 修漏洞 | security-developer |
 | 部署 | devops-engineer（先确认） |
 | 补测试 | auto-tester |
+| 审 docs 知识文档 | docs-reviewer |
 | 调研 / 搜索 / 多步执行 | general-agent（最后兜底） |
 
 - 业务逻辑改动：developer 后接 spec-compliance-reviewer + code-reviewer 两段自检。
@@ -97,7 +99,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 产品与设计
 
 - 端到端：主会话当 PO 调 product-manager 脑暴，汇总定稿 → product-reviewer。
-- 需求直跳：`/agile-dev:design` 流程。
+- 需求直跳：按 [design.md](design.md) 的流程执行。
 - 技术方案：
   - story 契约：范围边界、结果锚点、技术决策 D 表、技术债索引、验收锚点；禁写实现叙事。
   - 交付设计 `DESIGN.md`。

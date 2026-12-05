@@ -295,4 +295,9 @@ function main() {
   if (issues.length) emit(issues)
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
+// 入口异常静默放行（exit 0）：守卫只提示、不拦写，内部出错也不弹 stderr、不阻塞宿主。
+try {
+  if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main()
+} catch {
+  // 静默退出。
+}

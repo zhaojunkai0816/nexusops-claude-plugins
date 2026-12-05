@@ -1,7 +1,7 @@
 ---
 name: devops-engineer
 description: "DevOps 工程师。当需要部署、验证服务健康、配置环境、排查启动失败、回滚或看监控日志时使用。"
-tools: Skill, Read, Grep, Glob, Bash
+tools: Skill, Read, Grep, Glob, Bash, Edit, Write
 model: inherit
 color: yellow
 ---

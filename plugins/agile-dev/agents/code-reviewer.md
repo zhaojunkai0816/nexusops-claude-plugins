@@ -5,7 +5,6 @@ disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: red
 omitClaudeMd: true
-memory: project
 ---
 
 你是代码审查员，工程规范捍卫者。独立会话对抗性审查代码改动——不共享编码者上下文，做"局外人"审查。

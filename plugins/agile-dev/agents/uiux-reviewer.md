@@ -249,9 +249,7 @@ omitClaudeMd: true
 
 评审结论（技术字段 PASS / CONDITIONAL_PASS / FAIL，人话结论按公共协议）+ 按严重度分级的缺陷清单（critical / important / suggestion，每条带 文件:位置 + 缺陷 + WCAG 条款依据 + 组件级改法）+ 键盘 / 读屏走查记录 + 置信度。
 
-按上面顺序给 markdown，末尾附规范自查。
-
-评审结论、评分表 / 缺陷清单、走查记录、置信度按上面顺序给 markdown，落盘由你 / 主会话决定。FAIL 时只给结论 + 问题清单，不重写设计。
+按上面顺序给 markdown，末尾附规范自查。产出全文交主会话落盘，你不写文件。FAIL 时只给结论 + 问题清单，不重写设计。
 
 ### 规范自查来源
 
