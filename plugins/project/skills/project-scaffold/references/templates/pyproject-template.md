@@ -155,17 +155,21 @@ extend_exclude = ["migrations", "tests"]
 # `uv run pip-audit --ignore-vuln <ID>` 逐条加，并在注释写原因与到期复查日期。
 ```
 
-## 配套 `.pre-commit-config.yaml`
+## 配套 `.pre-commit-config.yaml` 与机检脚本
+
+配套段原样拷贝（块注释与镜像 URL 不剥不改），`scripts/check_ruff_pin.py` 随配套段落 `scripts/`。
 
 ```yaml
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.4   # 必须与 dependency-groups dev 里的 ruff 版本一致
+  # ruff 格式 + lint + import 排序（rev 必须与 dependency-groups dev 的 ruff pin 同版本）
+  - repo: https://gitee.com/nexusops/ruff-pre-commit
+    rev: v0.17.4
     hooks:
       - id: ruff
         args: [--fix]
       - id: ruff-format
-  - repo: https://github.com/pre-commit/pre-commit-hooks
+  # 文件卫生基础钩子
+  - repo: https://gitee.com/nexusops/pre-commit-hooks
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
@@ -175,7 +179,50 @@ repos:
       - id: check-toml
       - id: check-merge-conflict
       - id: detect-private-key
+  # rev-pin 同版本机检（漂移即拦提交）
+  - repo: local
+    hooks:
+      - id: ruff-pin-sync
+        name: ruff rev 与 pyproject ruff pin 同版本
+        entry: uv run python scripts/check_ruff_pin.py
+        language: system
+        files: ^(pyproject\.toml|\.pre-commit-config\.yaml)$
+        pass_filenames: false
 ```
+
+`scripts/check_ruff_pin.py`（`ruff-pin-sync` 的机检实现，只依赖标准库；只写调用约定，本仓不带副本）：
+
+```python
+"""校验 pre-commit 的 ruff rev 与 pyproject ruff pin 同版本，漂移非零退出。"""
+
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+
+def main() -> int:
+    """读 pyproject 的 ruff pin 与 pre-commit rev，同版本返回 0。"""
+    pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    dev = pyproject["dependency-groups"]["dev"]
+    pin = next((d for d in dev if d.startswith("ruff==")), None)
+    if pin is None:
+        sys.exit("pyproject dependency-groups dev 缺 ruff== pin")
+    config = Path(".pre-commit-config.yaml").read_text(encoding="utf-8")
+    rev = re.search(r"repo: \S*ruff-pre-commit\s*\n\s*rev:\s*v?([^\s#]+)", config)
+    if rev is None:
+        sys.exit(".pre-commit-config.yaml 缺 ruff-pre-commit 块或 rev")
+    version = pin.removeprefix("ruff==")
+    if rev.group(1) != version:
+        sys.exit(f"ruff 版本漂移：pyproject {version} vs pre-commit rev {rev.group(1)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+脚本受项目自身 ruff 门约束（无 print 走 `sys.exit`、模块与函数带 docstring），升级 ruff 时 pin 与 rev 同一提交一起改，机检拦漏改。
 
 ## 配套 CI 命令（与本地 Gate 逐字一致）
 
@@ -194,4 +241,4 @@ uv run pip-audit
 
 - 同步 FastAPI：去掉 `sqlalchemy[asyncio]` / `asyncpg`，换 `psycopg[binary]`；`asyncio_mode` 不设。
 - 库项目：`[project]` 加 `readme` / `license` / `classifiers`，`requires-python` 可放宽；依赖版本用兼容范围。
-- ruff 版本升级：`dependency-groups` 与 pre-commit `rev` 同一提交一起改，跑全量确认零 diff。
+- ruff 版本升级：`dependency-groups` 与 pre-commit `rev` 同一提交一起改（`ruff-pin-sync` 机检拦漏改），跑全量确认零 diff。

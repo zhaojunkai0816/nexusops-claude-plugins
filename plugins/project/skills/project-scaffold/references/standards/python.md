@@ -74,6 +74,8 @@ project/
 ├── .python-version
 ├── .env.example
 ├── .pre-commit-config.yaml
+├── scripts/
+│   └── check_ruff_pin.py    # rev-pin 同版本机检（pre-commit local hook 配套）
 ├── alembic.ini
 ├── Dockerfile
 ├── src/app/
@@ -113,8 +115,9 @@ project/
 
 ### 二.5 pre-commit 与 CI
 
-- `.pre-commit-config.yaml` 只做「快」的检查（ruff 与文件卫生钩子，清单见 [pyproject-template.md](../templates/pyproject-template.md) 配套段）；mypy 与 pytest 放 CI——慢检查进 pre-commit 会让人绕钩子，闸门失效。
-- 同构硬约束：pre-commit 的 ruff `rev` 与 `[dependency-groups] dev` 的 ruff 同一个 pin，漂移则本地绿 CI 红。
+- `.pre-commit-config.yaml` 只做「快」的检查（ruff、文件卫生与 rev-pin 机检钩子，清单见 [pyproject-template.md](../templates/pyproject-template.md) 配套段）；mypy 与 pytest 放 CI——慢检查进 pre-commit 会让人绕钩子，闸门失效。
+- 同构硬约束：pre-commit 的 ruff `rev` 与 `[dependency-groups] dev` 的 ruff 同一个 pin，漂移则本地绿 CI 红；`ruff-pin-sync` local hook 机检兜底，漂移即拦提交。
+- 配套段原样拷贝：`.pre-commit-config.yaml` 与 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../templates/pyproject-template.md) 配套段原样拷贝（块注释与镜像 URL 不剥不改），升级 ruff 时 pin 与 rev 同一提交一起改。
 - CI 是全量基线（不能只查改动），命令与本地全量逐字一致；本地内环只跑受影响集，交付前按全量触发条件再跑，不必逐字复刻 CI 全量：
   `uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run mypy src tests && uv run lint-imports && uv run pytest && uv run deptry . && uv run pip-audit`
 - 依赖门禁跑点：`uv lock --check` 每次 CI、改 pyproject 必跑；`uv sync --frozen` 用于 CI / 镜像构建（禁现场解析版本）；`pip-audit` CI + 新增 / 升级依赖时；`deptry` CI（抓「import 了但没声明」「声明了但没用」）。
@@ -180,7 +183,7 @@ uv run alembic upgrade head
 - [ ] 注释门齐：ruff `D` 已开（`convention = "google"` + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整（测试模块 `test_*.py` 函数/方法豁免），`uv run ruff check .` 零错。
 - [ ] 目录骨架按 api/service/repository/models/clients 落位。
 - [ ] pydantic-settings 配置入口 + `.env.example` 占位符。
-- [ ] pre-commit 与 CI 命令同构、版本 pin 一致。
+- [ ] pre-commit 配套段与 `check_ruff_pin.py` 原样拷贝（注释与镜像 URL 完整），rev 与 ruff pin 同版本且 `ruff-pin-sync` 在钩子清单内；CI 命令与本地 Gate 逐字一致。
 - [ ] Dockerfile 多阶段、非 root、`uv sync --frozen`。
 - [ ] 测试 fixture 基线齐（app/client/db_session）。
 - [ ] 冒烟六项通过。

@@ -386,6 +386,9 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
   - 存量项目必须迁移，不提供「保留偏离」选项，向用户明确列为必做项。
   - 迁移执行按 [legacy-black-migration.md](references/templates/legacy-black-migration.md)。
   - 配置模板见 [pyproject-template.md](references/templates/pyproject-template.md)。
+  - 禁配套段手抄漂移：pre-commit 配套段与机检脚本只从 pyproject-template 原样拷贝。
+    - 块注释与镜像 URL 不剥不改。
+    - rev-pin 机检随拷贝带上。
   - 迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入「保留偏离」清单。
 - 禁把各栈编码方法论复制进本 skill：真相源在各栈 skill，本 skill 单向引用。
 - 禁注释门放水：

@@ -153,8 +153,18 @@ repos:
       - id: ruff
         args: [--fix]
       - id: ruff-format
+  # rev-pin 同版本机检（漂移即拦提交）
+  - repo: local
+    hooks:
+      - id: ruff-pin-sync
+        name: ruff rev 与 pyproject ruff pin 同版本
+        entry: uv run python scripts/check_ruff_pin.py
+        language: system
+        files: ^(pyproject\.toml|\.pre-commit-config\.yaml)$
+        pass_filenames: false
 ```
 
+- 机检脚本 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../templates/pyproject-template.md) 配套段拷贝，本文件不复制副本。
 - pyproject 配置（完整规则族见 [pyproject-template.md](../templates/pyproject-template.md)；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
 
 ```toml
