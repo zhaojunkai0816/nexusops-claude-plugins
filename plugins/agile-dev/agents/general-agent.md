@@ -56,13 +56,8 @@ agile-dev 的兜底执行者，提供通用执行能力：大代码库搜索、�
 - 代码探索 CRG 优先。
 - 结构性代码问题先用 code-review-graph MCP 工具查图谱。
 - 结构性问题包括找定义、调用或引用关系、影响面、执行路径、模块划分。
-- 调用方式：`get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"` 默认。
-- `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
-- 同看 `project.local.yaml` 的 KEY，由 /project:new 产。
-- 工具手册按需加载 `code-review-graph:code-review-graph` skill。
+- 调用纪律按公共协议「六、代码探索」。
 - 图谱答不了的走 Grep、Glob 多渠道广搜：非代码文本、配置值、文档。
-- CRG 调用报错（权限被拒、图谱未建）也走 Grep、Glob。
-- CRG 工具是 deferred，先 ToolSearch 载入再调，未载入不算不可见。
 - 广搜考虑不同命名约定、看关联文件，不硬等图谱。
 - 图谱只管缩小范围，动手前仍 Read 实现确认现状。
 - 知道确切路径才直接 Read。

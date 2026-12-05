@@ -35,10 +35,10 @@
 ## 代码探索（CRG 知识图谱）
 
 - 本<项目/工作区，multi 写工作区名 + 子仓清单；monorepo 写仓根>已接入 code-review-graph 知识图谱：结构性代码问题（找定义/调用链/影响面/执行路径/测试覆盖/跨仓找码）**先查 CRG MCP 工具**（`mcp__code-review-graph__*`）再 Grep，token 中位省 ~65x。
-- **硬约束**：① 任何 CRG 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；取值速查：`.claude/code-review-graph.yaml` 的 `repo_root`/`repos` 字段 + `project.local.yaml` 里 `REPO_<仓库名大写>` KEY——机器私有路径不入库）；② `get_minimal_context` 先行、`detail_level="minimal"` 默认；③ 图谱只含**已提交**改动，查图前想反映未提交改动先手动 update。
+- **硬约束**：① 任何 CRG 工具显式传 `repo_root=<仓库绝对路径>`（多仓工作区不传必 0 节点；取值速查：`project.yaml` 的 `nexusops.code_review_graph` 的 `repos` 列表（缺省项目根）+ `project.local.yaml` 里 `REPO_<仓库名大写>` KEY——机器私有路径不入库）；② `get_minimal_context` 先行、`detail_level="minimal"` 默认；③ 图谱只含**已提交**改动，查图前想反映未提交改动先手动 update。
 - CRG 工具通常是 deferred——先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调；调用报错才回退 Grep/Read 并显式告知用户（不静默降级）。图谱随 git commit 自动增量更新（post-commit hook），无需手动维护；完整用法（30 工具/工作流/FAQ）见 `code-review-graph:code-review-graph` skill。
 
-> 本段为条件段：未接入 CRG 则整段删除，不留空标题。**不另产 `.claude/rules/code-exploration.md`**——方法论在 `code-review-graph:code-review-graph` skill（落 rules 属复述），repo_root 实际值是机器私有信息（yaml 与 `project.local.yaml` 都不进 git）。
+> 本段为条件段：未接入 CRG 则整段删除，不留空标题。**不另产 `.claude/rules/code-exploration.md`**——方法论在 `code-review-graph:code-review-graph` skill（落 rules 属复述），repo_root 实际值是机器私有信息（`project.local.yaml` 不进 git）。
 
 ## 本地开发
 

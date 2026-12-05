@@ -53,3 +53,11 @@
   - 项目未 init 时建议先跑 `/project:new`。
 - 机制规则以项目 rules 为唯一运行时真相源。
   - 机制规则指 Gate 命令、踩坑对照。
+
+## 六、代码探索
+
+- 结构性代码问题（找定义 / 调用链 / 影响面 / 测试覆盖）先查 CRG 图谱：`get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"` 默认。
+- `repo_root` 取值读项目 `AGENTS.md`「代码探索」段；缺省项目根，多仓工作区不传必 0 节点。
+- CRG 工具是 deferred：先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，未载入不算不可见。
+- 仅调用报错（权限被拒、图谱未建）才回退 Grep / Read，产出注明原因，不硬等。
+- 图谱只含已提交改动；完整工具手册按需加载 `code-review-graph:code-review-graph`。

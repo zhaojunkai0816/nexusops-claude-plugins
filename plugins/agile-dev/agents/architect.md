@@ -264,13 +264,7 @@ color: blue
 
 - 结构性问题先查 code-review-graph 图谱，再 Grep 相关模块，不空想方案。
 - 跑 `git log --oneline -10` 看近期改动。
-- 图谱调用用 `get_architecture_overview_tool`、`query_graph_tool`。
-- `get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"`。
-- `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
-- 同看 `project.local.yaml` 的 KEY，由 /project:new 产。
-- CRG 工具是 deferred，先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调。
-- deferred 未载入不算不可见。
-- 仅调用报错（权限被拒、图谱未建）才回退 Grep，并在产出注明原因，不硬等。
+- 图谱调用用 `get_architecture_overview_tool`、`query_graph_tool`，其余调用纪律按公共协议「六、代码探索」。
 - 读 `docs/architecture/` 全局架构篇作架构约束。
 - 缺失则先补产，方法与最低集按「架构一致性」节补产规则。
 - 料齐即产：技术骨架已定 + 业务全景可得（PRD、backlog、原型、需规）。

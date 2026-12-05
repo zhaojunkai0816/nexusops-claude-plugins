@@ -41,8 +41,6 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 1. 摸现状
 
 - 加载项目上下文（存在则读、缺失跳过）。
-- repo_root 速查看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
-- 仓外参考仓看 `project.local.yaml` 的 KEY。
 - 缺项如实标「项目未 init，建议 /project:new」，不凭记忆、不阻塞。
 - Bash 跑 `git status` + `git diff --stat` + `git log --oneline -5`，确认工作区现状，避免覆盖未提交改动。
 - 栈判定（项目根特征）后读 [agile-delivery-flow · stack-loading-map](../skills/agile-delivery-flow/references/stack-loading-map.md)，拿本栈的节点加载表。
@@ -68,11 +66,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - Gate2 风险打分：优先 CRG `detect_changes`，不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`。
   - Gate3 单测：只跑受影响集（改动对应测试 + 被改符号的调用方测试），全绿才算过。
   - 作用域判定与全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)，没触发条件不许跑全量。
-- 门控三态：`PASS` / `FAIL(原因)` / `SKIP(原因)`。
-  - `SKIP(替代补验: 手段)`：已做等价检查，可继续但不算 PASS。
-  - `SKIP(未验: 原因)`：无替代，不提交，停下问用户。
-  - `SKIP(不适用: 原因)`：该门对本批改动本就不适用（纯文案/配置批次无单测意义），不算降级。
-  - 所有 SKIP 汇总显式列出。
+- 门控三态与 SKIP 三档见 [agile-delivery-flow · 门控三态](../skills/agile-delivery-flow/SKILL.md)；`SKIP` 不等于通过、不计入已过门，所有 SKIP 在汇总显式列出。
 - 触达 UI 视觉/交互的批次，按 ui:ui-design 过 P0 七条并渲染真实页面检查；P0 零命中再进收尾审查，截图与未跑项记入交付说明。
 - 触达 UI 交互状态（弹窗/提交/空态/权限/跳转）的改动：按 ui:ui-states 产状态清单并 `validate`。
 - 清单落轻量交付卡 `design/ui-states.json`；纯样式/文案微调免。

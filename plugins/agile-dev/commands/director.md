@@ -153,10 +153,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 测试作用域 | Gate3/4/6 默认受影响集；全量仅交付基线 / 公共契约 / 影响面不可判 / CI；返工只重跑失败 + 受影响 |
 | 三态 | `PASS` / `FAIL(原因)` / `SKIP(原因)` |
 
-- `SKIP(替代补验: 手段)` 可继续可提交，不算 PASS。
-- `SKIP(未验: 原因)` 不提交、停下问用户、依赖单元 blocked。
-- 两种 SKIP 均在汇总显式列出。
-- 敏感八类：支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改既有公共 API。
+- 三态与 SKIP 三档定义见 `agile-delivery-flow` 门控三态条；所有 SKIP 在汇总显式列出。
+- 敏感八类清单见 `agile-delivery-flow` 的 self-audit-gate 触发节。
 - 合规门按单元判，不按交付整体判：
   - 改用户可观察行为或命中敏感八类的单元必须过门。行为指接口契约、数据语义、权限、实体生命周期、页面流程。
   - 基准依次取定稿需规 story、story 契约与交付设计、用户确认过的实现范围。

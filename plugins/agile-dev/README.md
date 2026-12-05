@@ -57,7 +57,7 @@
   - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`，样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。
-- **敏感单元二次确认自审**：敏感路径八类（支付/资金、鉴权/权限、文件上传、外部系统调用、DB migration、CI/发布配置、依赖升级、删改公共 API）单元过门后，主会话向同一审查者发第二次确认请求——重读基准与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`；规则见 [agile-delivery-flow · self-audit-gate](skills/agile-delivery-flow/references/self-audit-gate.md)。
+- **敏感单元二次确认自审**：敏感路径八类（清单见 [agile-delivery-flow · self-audit-gate](skills/agile-delivery-flow/references/self-audit-gate.md)）单元过门后，主会话向同一审查者发第二次确认请求——重读基准与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`。
 
 ## 大批量与落盘纪律
 
@@ -100,7 +100,7 @@
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
   - 审查型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / uiux-reviewer）`disallowedTools` 禁 Edit、Write、NotebookEdit、Agent，其余含全部 MCP 继承。Bash 仍在，不改文件靠正文纪律约束，越权写由评审与提交门兜底；qa-designer 的测试设计与验收产出全文交主会话落盘，不落码。
   - 允许列表型（devops-engineer / product-manager / product-reviewer / security-developer / uiux-designer）只给 `tools` 列出的工具，不含 MCP。
-  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`；取值看项目 `project.yaml` 的 `nexusops.code_review_graph` 的 `repos`，缺省项目根；仓外路径看 `project.local.yaml` 的 KEY），未装/图谱未建回退 Grep/Read 不硬等。
+  - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `AGENTS.md` 代码探索段，缺省项目根），未装/图谱未建回退 Grep/Read 不硬等。
 
 ## 提交纪律门禁（hook）
 

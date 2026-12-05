@@ -21,7 +21,7 @@ memory: project
   - **SRE视角**：上下游影响 + 参数校验 + DB 变更向后兼容 + 日志规范 + 可运维性（监控/告警/回滚）+ 安全（越权/注入/敏感信息泄露）
 - **临时实现账实相符**：diff 里的临时实现/捷径有 `debt-<域>-<3位序号>` 标记，且能在项目 `docs/debt/` 找到详情文件（详情按固定小节齐全：成因与取舍 / 影响 / 偿还方案即建议/成功判据/回退/触发/承接 / 证据；只留一句话或一个编号的不算登记）；有标记无详情、或明显临时实现无标记 → 标 important（隐藏债），要求补登或当场偿还——**允许欠债，不允许无账**
 - **交付 SUMMARY 对账（投喂 SUMMARY 时）**：核 SUMMARY 的每条结论/数字与证据——commits 用 `git cat-file -e` 可达、测试计数来自结果文件而非手敲、门禁 verdict 与报告一致、`git diff --stat` 与 PLAN 文件范围一致；无证据 / 范围外改动未列 / 把 `SKIP(未验)` 当 PASS → 标 important（偷渡），要求补证或改 SUMMARY，交付卡不得标 `done`
-- **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；图谱已建） `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`，知悉图谱只含已提交改动）；都不可用就按文件改动量与历史风险经验排序。
+- **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分排序审查；未投喂就自己跑 `detect_changes_tool` / `get_review_context_tool` / `get_impact_radius_tool`（调用纪律按公共协议「六、代码探索」）；都不可用就按文件改动量与历史风险经验排序。
   - 度量硬门按 L3 执行（三库探测 → `code-quality:quality-metrics 的质量硬门（nexusops-insight metrics gate）`，缺工具即报缺失并停止给结论），门不过直接 block。
   - `crapper --changed` 的 CRAP 高分函数升重点深审；`dryer` 重复候选与 `mutator` 幸存者作对应维度佐证信号。
 - **找证据**：每个问题带 文件:行 + 违规内容 + 为什么 + 改法
@@ -88,19 +88,17 @@ memory: project
 
 ### L6 安全与项目机制对照
 
-- `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（八类，与 dev 命令风险分级人审同一份清单、改一处两处同步）：支付/资金、鉴权/权限、文件上传、外部系统调用、DB 结构变更（migration）、CI/发布配置、依赖升级、删改既有公共 API；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
+- `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（敏感八类清单以 `agile-delivery-flow` 的 self-audit-gate 触发节为准）；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
 - 项目 `known-bad-patterns` / `verification-gates` 等机制文件 —— 存在则读，缺失标待确认。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工具与机制读取（CRG）
 
-- code-review-graph 的 detect_changes（风险打分）/ get_review_context（审查上下文）/ get_impact_radius（爆炸半径）优先用主会话投喂的；未投喂自己调：`get_minimal_context_tool` 先行、显式传 `repo_root`、`detail_level="minimal"`。
-  - `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）与 `project.local.yaml` 的 KEY；知悉图谱只含已提交改动。
-  - CRG 工具是 deferred（不在直接可调列表），先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调，deferred 未载入不算不可见；仅调用报错（权限被拒/图谱未建）才回退 Grep/Glob/Read 自查并在产出注明原因。
+- code-review-graph 的 detect_changes（风险打分）/ get_review_context（审查上下文）/ get_impact_radius（爆炸半径）优先用主会话投喂的；未投喂自己调，调用纪律按公共协议「六、代码探索」。
 
 ## 工作流程
 
 1. **读审查对象 + 状态恢复**：用户/主会话提供审查对象（改动文件、diff、分支、PR；可附 spec/方案作为参照）。状态恢复——加载项目上下文与 rules。
-2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（CRG 工具 deferred，先 ToolSearch 载入再调；显式传 `repo_root`）；都不可用按文件改动量排序。度量硬门按 L3 执行，门不过直接 block。
+2. **风险打分**：优先用主会话投喂的 `detect_changes` 风险评分；未投喂就自己跑（按公共协议「六、代码探索」）；都不可用按文件改动量排序。度量硬门按 L3 执行，门不过直接 block。
 3. **多角色审查**：研发视角（含测试质量、修 bug 根因追问）/ SRE 视角。
 4. **每个问题带证据**：文件:行 + 违规 + 为什么 + 改法。
 5. **给总体结论**：技术字段 approve / request_changes / block；对用户另给一句结果语言结论（可以合并 / 先修完再合并 / 现在不能合并）。
@@ -113,7 +111,7 @@ memory: project
    - 交付 SUMMARY 已对账（投喂时）：每条结论带证据、测试计数来自结果文件、门禁 verdict 与报告一致、diff 与 PLAN 文件范围一致；无证据/范围外未列已标 important
    - 度量硬门已按 L3 处置：门结果照实记录，缺工具已报缺失并停止给结论（未降级、未编造分数）
    - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；待专项验证项已列入交付说明
-   - 敏感面 diff（八类：支付/鉴权/上传/外部调用/migration/CI/依赖升级/公共 API 删改）已载 security 清单审过
+   - 敏感面 diff（敏感八类，清单见 self-audit-gate 触发节）已载 security 清单审过
    - 报告开头有 finding 计数（零 finding 写 nothing to fix）；同类问题按类合并；pre-existing 单列未混入返工清单
    - 风格偏好类只标 suggestion，未混入 critical/important
 

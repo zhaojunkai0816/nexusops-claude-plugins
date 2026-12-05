@@ -81,11 +81,7 @@ color: green
 - 跑 `git log --oneline -10` + `git diff --stat`，确认当前分支已改内容，避免冲突。
 - 确认项目 DDD 分层约定、ORM、基类。
 - 结构性问题先查 code-review-graph 图谱，配置 / 依赖类事实用 Grep / Read。
-- 图谱调用：`get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"`。
-- `repo_root` 读项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
-- 也读 `project.local.yaml` 的 KEY，由 `/project:new` 生成。
-- CRG 工具是 deferred，先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调。
-- 仅调用报错（权限被拒 / 图谱未建）才回退 Grep，并在产出注明原因，不硬等。
+- 图谱调用纪律按公共协议「六、代码探索」。
 
 ### 步骤 3：分批分层 TDD 编码与 Gate
 
@@ -95,7 +91,7 @@ color: green
 - 修 bug 先写复现测试再改。
 - Gate1：mvn 编译。项目接入注释门时 `validate` 阶段 Checkstyle 违规即红。
 - Gate2：优先用主会话投喂的 detect_changes 评分。
-- Gate2 未投喂就自己跑。CRG 工具先 ToolSearch 载入，显式传 `repo_root`，知悉图谱只含已提交改动。
+- Gate2 未投喂就自己跑，调用纪律按公共协议「六、代码探索」。
 - Gate2 两者都不可用就人工审 diff。
 - Gate3：`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`。
 - Gate3 只跑受影响单测，不跑全量 `mvn test` / `mvn verify`。

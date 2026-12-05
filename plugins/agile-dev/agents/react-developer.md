@@ -103,11 +103,7 @@ color: cyan
    - 组件在哪、谁引用、页面组织等结构性问题，先查 code-review-graph 图谱。
    - 配置/依赖类事实走 Grep/Read。
    - Grep 确认项目 UI 库、样式方案、状态库、构建框架，按既有模式落地。
-   - 图谱调用：`get_minimal_context_tool` 先行，显式传 `repo_root`，`detail_level="minimal"`。
-   - `repo_root` 看项目 `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表，缺省项目根）。
-   - 也看 `project.local.yaml` 的 KEY，/project:new 产。
-   - CRG 工具是 deferred，先 ToolSearch 载入 `select:mcp__code-review-graph__<工具名>` 再调。
-   - 仅调用报错（权限被拒/图谱未建）才回退 Grep，并在产出注明原因，不硬等。
+   - 图谱调用纪律按公共协议「六、代码探索」。
 
 ### 编码与验证
 
@@ -123,7 +119,7 @@ color: cyan
    - 只查改动面。
    - 令牌或设计红线红先返工。
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分。
-   - 未投喂就自己跑，CRG deferred，先 ToolSearch 载入再调，显式传 `repo_root`，图谱只含已提交改动。
+   - 未投喂就自己跑，调用纪律按公共协议「六、代码探索」。
    - 都不可用就人工审 diff。
    - Gate3 受影响单测全绿：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`。
    - 受影响集与全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
