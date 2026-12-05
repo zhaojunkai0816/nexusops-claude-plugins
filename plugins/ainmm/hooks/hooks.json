@@ -1,5 +1,5 @@
 {
-  "description": "ainmm 观测采集、环境与记忆保鲜体检、过期占位清理、知识沉淀提醒与会话水位监控",
+  "description": "ainmm 观测采集、环境与记忆保鲜体检、过期占位清理与会话水位监控",
   "modules": [
     "./lifeguard.ts"
   ],
@@ -110,14 +110,6 @@
             "timeout": 60,
             "shell": "bash",
             "onFailure": "continue"
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/ainmm-hook.sh\" knowledge-reminder.mjs",
-            "timeout": 5,
-            "shell": "bash",
-            "onFailure": "continue",
-            "statusMessage": "知识沉淀候选检查…"
           }
         ]
       }

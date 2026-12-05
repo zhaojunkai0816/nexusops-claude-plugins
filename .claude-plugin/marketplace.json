@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：/ainmm:ainmm-update 漂移对账 + /ainmm:ainmm-eval harness 效果评估 + 知识库三入口 /ainmm:knowledge-organize 整理、/ainmm:knowledge-audit 体检、/ainmm:knowledge-curate 生命周期治理；ainmm-init 上下文初始化 + 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "6.9.3"
+      "version": "6.10.0"
     },
     {
       "name": "autotest",
@@ -375,7 +375,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "会话运行时守护与接续：守失败循环、文件预算、上下文水位三个失控面，超限强制交接续做（认领、租约、血缘），/guardian:handoff 手动交接与续做提示词，/guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.8.1"
+      "version": "1.9.0"
     },
     {
       "name": "multica",

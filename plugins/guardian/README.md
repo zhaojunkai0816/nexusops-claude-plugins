@@ -37,7 +37,7 @@
 
 ### 跨会话文件改动流（写冲突提示）
 
-`.claude/logs/hook/state/file-changes.jsonl` 每行一条 `{ts, sessionId, path, tool}`，由 `Edit` / `Write` / `NotebookEdit` 与 Bash 成功改动追加。`PreToolUse` 编辑前查 10 分钟窗口内其他会话对同一文件的记录，命中则在 `additionalContext` 提示「先用 git diff 确认再覆盖」，默认不拦截。
+`.claude/logs/hook/guardian-file-changes.jsonl` 每行一条 `{timestamp, session_id, file_path, tool}`，由 `Edit` / `Write` / `NotebookEdit` 与 Bash 成功改动追加。`PreToolUse` 编辑前查 10 分钟窗口内其他会话对同一文件的记录，命中则在 `additionalContext` 提示「先用 git diff 确认再覆盖」，默认不拦截。
 
 - 只记路径与时间，不记内容；gitignore。
 - 追加写，超过 256KB 时 SessionStart 保留最近 1000 行。
@@ -45,7 +45,7 @@
 
 ### 跨会话接续摘要（catchup）
 
-`Stop` 把最近一次用户指令、改动记录（≤50 条）写入 `state/catchup.json`；下一次 `SessionStart`（非 `clear`）注入 ≤6 行摘要：最后指令、改动文件、当前未提交条目数。24h 过期，`compact` 与 `clear` 不注入。
+`Stop` 把最近一次用户指令、改动记录（≤50 条）写入 `guardian-last-session-summary.json`；下一次 `SessionStart`（非 `clear`）注入 ≤6 行摘要：最后指令、改动文件、当前未提交条目数（含会话 id 前 8 位）。24h 过期，`compact` 与 `clear` 不注入。
 
 摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](references/handoff-template.md)。
 
@@ -81,7 +81,7 @@
 - 首次写入获取租约，后续写入续租；`GUARDIAN_LEASE_TTL`（分钟，默认 30）内有效。
 - 其他存活会话持有时按 `GUARDIAN_LEASE_MODE` 处置：`remind`（默认，放行 + 提醒持有人说与接管方式）/ `deny`（拒绝写入）/ `off`（跳过）。
 - 过期接管时 fence +1；旧会话的迟到写入会拿到冲突提醒，提示执行权已转交。
-- 手动出口：`scripts/lease.sh status` 看占用，`lease.sh release delivery:<id>` 释放；租约存 `<日志根>/state/leases.json`。
+- 手动出口：`scripts/lease.sh status` 看占用，`lease.sh release delivery:<id>` 释放；租约存 `<日志根>/guardian-lease-state.json`。
 
 ### 上下文水位（Stop）
 
@@ -105,12 +105,12 @@
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
-- `sessions/<session_id>/<plugin>-<hook>.jsonl`：按「会话 × hook」分文件的运行流水（各栈 lint-post / lint-stop、提交门、guardian 哨兵），一行一决策。
+- `sessions/<YYYYMMDDHHMMSS>/<生产者>.jsonl`：按「会话 × 生产者」聚合的运行流水（目录名 = 会话首写时间到秒；`guardian.jsonl` 收哨兵与门禁、`host.jsonl` 收各栈 lint / 提交门），一行一决策，行内 `plugin` / `hook` 字段区分。
   - 公共字段 `timestamp` / `session_id` / `plugin` / `hook` / `event` / `action` / `summary`。
   - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
-- `errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
-- `state/guardian-<session_id>.json`：会话状态（`failure_signatures` + `budget_files` + `context`），原子写，24h TTL。
-- 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）。
+- `guardian-hook-errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
+- `sessions/<时间戳>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `budget_files` + `context`），原子写，24h TTL。
+- 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）；`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照水位状态行尾缀的会话 id 前 8 位定位）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 

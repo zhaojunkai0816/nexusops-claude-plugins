@@ -76,7 +76,7 @@ test('超过 5 项折叠为总数', () => {
   ok(JSON.parse(r.stdout).hookSpecificOutput.additionalContext.includes('…共 7 项'))
 })
 
-test('CLI 不可用 / 输出不可解析：24h 内静默提示一次', () => {
+test('CLI 不可用 / 输出不可解析：每次会话直注提示', () => {
   const proj1 = setup()
   const broken = run(stub('not-json'), {}, proj1)
   strictEqual(broken.status, 0)
@@ -84,7 +84,7 @@ test('CLI 不可用 / 输出不可解析：24h 内静默提示一次', () => {
 
   const second = run(stub('not-json'), {}, proj1)
   strictEqual(second.status, 0)
-  strictEqual(second.stdout, '', '同一项目 24h 内不重复提示')
+  ok(second.stdout.includes('环境体检未执行'), second.stdout)
 
   const proj2 = setup()
   const missing = run(join(proj2, 'no-such-insight'), {}, proj2)

@@ -4,16 +4,20 @@
 
 ## 一、目录布局
 
-| 路径                                          | 内容                 |
-| --------------------------------------------- | -------------------- |
-| `sessions/<session_id>/<plugin>-<hook>.jsonl` | 会话流水，一行一决策 |
-| `errors.jsonl`                                | hook 引擎异常留痕    |
-| `state/guardian-<session_id>.json`            | 守卫会话状态         |
-| `state/catchup.json`                          | 跨会话接续摘要       |
-| `state/file-changes.jsonl`                    | 跨会话文件改动流     |
-| `state/ainmm-memory-fresh.json`               | 记忆保鲜检查结果     |
+| 路径                                          | 内容                                                                 |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| `sessions/<YYYYMMDDHHMMSS>/<生产者>.jsonl` | 会话聚合流水，一行一决策（`guardian.jsonl` 收哨兵与门禁、`host.jsonl` 收 lint / 提交门，行内 `plugin` / `hook` 字段区分） |
+| `sessions/<时间戳>/guardian-state.json`       | 守卫会话状态（24h TTL）                                              |
+| `guardian-last-session-summary.json`          | 跨会话接续摘要（24h 过期）                                           |
+| `guardian-file-changes.jsonl`                 | 跨会话文件改动流                                                     |
+| `guardian-lease-state.json`                   | 工作空间租约表                                                       |
+| `guardian-hook-errors.jsonl`                  | hook 引擎异常留痕                                                    |
 
-目录 700、文件 600；单文件超过 5MB 轮转为 `.1`；SessionStart 清理超过 14 天的会话流水与超过 24 小时的状态。
+目录名 = 会话首写时间（本地，精确到秒），同日多会话按名可排序；目录归属按内容认领（状态或流水的 `session_id`），仅同秒撞名时追加 `-<sid8>` 消歧。过渡期读端兼容上一版布局（`state/` 目录与 `errors.jsonl` 旧名），SessionStart 一次性迁移。
+
+命名与字段规范：状态 / 流水文件名 `<插件>-<hook 或域>-<语义后缀>`（`-summary` / `-state` / 流水 `.jsonl`）；状态 json 键用常用英文名词（`description` / `time` / `issues` / `updated_at`），禁动词键与生造缩写；**提醒类 hook 不落控制状态文件**——提醒跟着问题状态走（每会话直注、修好即静默）。
+
+目录 700、文件 600；单文件超过 5MB 轮转为 `.1`；SessionStart 清理超过 14 天的会话流水与超过 24 小时的会话状态。
 
 ## 二、公共字段
 
@@ -77,22 +81,23 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 
 ## 五、守卫状态
 
-`state/guardian-<session_id>.json`：
+`sessions/<时间戳>/guardian-state.json`：
 
 | 字段                 | 含义                                                                                                                                      |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `updated_at`         | 最后写入时间，超过 24 小时视为过期                                                                                                        |
+| `session_id`         | 本会话标识（目录归属按内容认领的依据）                                                                                                    |
 | `failure_signatures` | 失败签名表，键为归一化签名，值含 `failure_count` / `warned_count` / `display_text` / `last_seen_at`                                       |
 | `budget_files`       | 本会话已计预算的项目内相对路径                                                                                                            |
 | `changed_files`      | 本会话改动过的项目内相对路径                                                                                                              |
 | `last_prompt`        | 最后一条用户指令的前 200 字符                                                                                                             |
 | `context`            | 上下文水位，含 `context_percent` / `model` / `context_window_tokens` / `context_window_source` / `warned` / `handoff` / `compact_blocked` |
 
-`state/catchup.json`：`updated_at` / `session_id` / `last_prompt` / `changed_files` / `budget_file_count`。
+`guardian-last-session-summary.json`：`updated_at` / `session_id` / `last_prompt` / `changed_files` / `budget_file_count`。
 
-`state/file-changes.jsonl`：一行一次改动，字段 `timestamp` / `session_id` / `file_path` / `tool`。
+`guardian-file-changes.jsonl`：一行一次改动，字段 `timestamp` / `session_id` / `file_path` / `tool`。
 
-`state/ainmm-memory-fresh.json`：`updated_at` / `issue_count`。
+`guardian-lease-state.json`：键为租约键（`delivery:<id>` / `spec:<id>`），值含 `by`（持有会话）/ `since` / `renewed` / `fence`（代数，过期接管 +1）。
 
 ## 六、交接审计
 

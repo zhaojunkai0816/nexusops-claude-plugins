@@ -33,12 +33,17 @@ export function runHook(script, args, payload, env = {}) {
 }
 
 function errLines(dir) {
-  try {
-    const t = readFileSync(join(dir, 'errors.jsonl'), 'utf8').trim()
-    return t ? t.split('\n').length : 0
-  } catch {
-    return 0
+  // 新布局 guardian-hook-errors.jsonl；旧布局 errors.jsonl（过渡期两者都查）
+  let n = 0
+  for (const name of ['guardian-hook-errors.jsonl', 'errors.jsonl']) {
+    try {
+      const t = readFileSync(join(dir, name), 'utf8').trim()
+      n += t ? t.split('\n').length : 0
+    } catch {
+      /* 文件不存在：0 行 */
+    }
   }
+  return n
 }
 
 /** 注册用例日志目录；套件收尾统一元检查（有引擎异常留痕即整轮 FAIL）。 */
@@ -52,7 +57,7 @@ export function assertNoEngineErrors() {
     strictEqual(
       errLines(dir),
       0,
-      `errors.jsonl 在 ${dir} 有新增——fail-open 吞掉的异常留痕，应修实现而非放松该检查`,
+      `guardian-hook-errors.jsonl 在 ${dir} 有新增——fail-open 吞掉的异常留痕，应修实现而非放松该检查`,
     )
   }
 }

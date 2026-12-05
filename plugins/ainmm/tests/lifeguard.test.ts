@@ -124,6 +124,9 @@ const usageAt = (pct: number, window = DEFAULT_WINDOW_TOKENS): SessionUsage =>
     cost: { usd: 0 },
   }) as SessionUsage
 
+/** 状态行常驻尾缀：会话 id 前 8 位（meterLineOf 输出对齐会话流水目录名） */
+const sid8Of = (sidRef: { value: string }): string => ` · ${sidRef.value.slice(0, 8)}`
+
 /** summary 读数（refreshCompactLine 走 breakdown:summary 时回答） */
 const summaryAt = (compactLine: number, window = DEFAULT_WINDOW_TOKENS): SessionUsage =>
   ({
@@ -211,26 +214,35 @@ describe('lifeguard 纯函数', () => {
     expect(
       meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: undefined }),
     ).toBe('上下文 870k/1M（87%） · 上下文将满')
+    expect(meterLineOf({ percent: 40, turnsLeft: undefined, sid8: 'a028e98e' })).toBe(
+      '上下文 40% · a028e98e',
+    )
+    expect(
+      meterLineOf({ percent: 75, turnsLeft: undefined, sid8: 'a028e98e' }),
+    ).toBe('⚠ 上下文 75% · a028e98e')
+    expect(
+      meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: 3, sid8: 'a028e98e' }),
+    ).toBe('上下文 870k/1M（87%） · 预计还剩约 3 轮 · a028e98e')
   })
 })
 
 describe('session.measure 驱动水位状态行', () => {
   test('安全 / 警示 / 临终三档', async ($, on) => {
-    const { statuses } = wire(on)
+    const { statuses, sidRef } = wire(on)
     await $.session.measure(measure({ tokens: 400_000, window: DEFAULT_WINDOW_TOKENS }))
-    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
     await $.session.measure(measure({ tokens: 750_000, window: DEFAULT_WINDOW_TOKENS }))
-    expect(statuses.at(-1)).toBe('⚠ 上下文 750k/1M（75%）')
+    expect(statuses.at(-1)).toBe(`⚠ 上下文 750k/1M（75%）${sid8Of(sidRef)}`)
     await $.session.measure(measure({ tokens: 900_000, window: DEFAULT_WINDOW_TOKENS }))
-    expect(statuses.at(-1)).toBe('上下文 900k/1M（90%） · 上下文将满')
+    expect(statuses.at(-1)).toBe(`上下文 900k/1M（90%） · 上下文将满${sid8Of(sidRef)}`)
   })
 
   test('运行时 window / percent 忽略，固定按 1M 算', async ($, on) => {
-    const { statuses } = wire(on)
+    const { statuses, sidRef } = wire(on)
     await $.session.measure(measure({ tokens: 100_000, window: 200_000, percent: 50 }))
-    expect(statuses.at(-1)).toBe('上下文 100k/1M（10%）')
+    expect(statuses.at(-1)).toBe(`上下文 100k/1M（10%）${sid8Of(sidRef)}`)
     await $.session.measure(measure({ tokens: 400_000 }))
-    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
   })
 
   test('85% 跨越一次 toast；同周期不重弹', async ($, on) => {
@@ -253,11 +265,11 @@ describe('session.measure 驱动水位状态行', () => {
   })
 
   test('无水位数据保持上一已知状态，不清行不弹错', async ($, on) => {
-    const { statuses, usageRef } = wire(on)
+    const { statuses, usageRef, sidRef } = wire(on)
     usageRef.value = usageAt(40)
     await $.turn.complete(TURN())
     await flush()
-    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
     usageRef.value = {
       startedAt: 0,
       context: { window: DEFAULT_WINDOW_TOKENS },
@@ -265,21 +277,21 @@ describe('session.measure 驱动水位状态行', () => {
       cost: { usd: 0 },
     } as SessionUsage
     await $.session.measure(measure({}))
-    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
   })
 })
 
 describe('turn.complete 兜底与压缩周期', () => {
   test('turn.complete 用 usage() 兜底驱动状态行', async ($, on) => {
-    const { statuses, usageRef } = wire(on)
+    const { statuses, usageRef, sidRef } = wire(on)
     usageRef.value = usageAt(40)
     await $.turn.complete(TURN())
     await flush()
-    expect(statuses.at(-1)).toBe('上下文 400k/1M（40%）')
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
   })
 
   test('turn.complete 同样忽略运行时 window / percent，固定按 1M 算', async ($, on) => {
-    const { statuses, usageRef } = wire(on)
+    const { statuses, usageRef, sidRef } = wire(on)
     usageRef.value = {
       startedAt: 0,
       context: { tokens: 100_000, window: 200_000, percent: 50 },
@@ -288,7 +300,7 @@ describe('turn.complete 兜底与压缩周期', () => {
     } as SessionUsage
     await $.turn.complete(TURN())
     await flush()
-    expect(statuses.at(-1)).toBe('上下文 100k/1M（10%）')
+    expect(statuses.at(-1)).toBe(`上下文 100k/1M（10%）${sid8Of(sidRef)}`)
   })
 
   test('session.compact 重置预警周期：压缩后再次越线可再警', async ($, on) => {

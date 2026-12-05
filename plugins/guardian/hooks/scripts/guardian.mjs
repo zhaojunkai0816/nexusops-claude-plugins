@@ -41,7 +41,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
   acquireLock,
@@ -51,7 +51,9 @@ import {
   normalizeFailureSignature,
   readJsonAtomic,
   releaseLock,
+  resolveLogDir,
   rootDirOf,
+  sessionDirOf,
   writeJsonAtomic,
 } from '../lib/hook-log.mjs'
 import { acquireLease, claimHandoff, pruneClaims, workspaceKey } from '../../scripts/ownership.mjs'
@@ -134,26 +136,30 @@ const ALIAS_MODEL_ENV = [
 ]
 const LARGE_WINDOW_MARKER = /\[1m\]|[-_/]1m\b/i
 
-/** 状态目录（GUARDIAN_LOG_DIR 可重定向，测试与诊断用）。 */
-function stateDir() {
-  const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
-  return override ? join(override, 'state') : join(root, '.claude', 'logs', 'hook', 'state')
+/** 日志根（GUARDIAN_LOG_DIR 可重定向，测试与诊断用）。 */
+function logDir() {
+  return resolveLogDir(root)
 }
 
-/** 会话状态文件路径；无 sid 返回 null（无键不守卫，静默放行）。 */
+/** 会话状态文件路径：sessions/<YYYYMMDDHHMMSS>/guardian-state.json；无 sid 返回 null（无键不守卫，静默放行）。 */
 function stateFile() {
   if (!sid) return null
-  return join(stateDir(), `guardian-${sid}.json`)
+  return join(sessionDirOf(root, sid), 'guardian-state.json')
 }
 
-/** 跨会话接续文件：Stop 写最近一次会话摘要，SessionStart 读。 */
+/** 跨会话接续摘要：Stop 写最近一次会话收尾，SessionStart 读。 */
 function catchupFile() {
-  return join(stateDir(), 'catchup.json')
+  return join(logDir(), 'guardian-last-session-summary.json')
+}
+
+/** 旧布局接续摘要（读端兜底 + 迁移源，过渡期后随清理消亡）。 */
+function legacyCatchupFile() {
+  return join(logDir(), 'state', 'catchup.json')
 }
 
 /** 跨会话文件改动流：每次改动追加一行，写冲突检测读 10 分钟窗口。 */
 function fileChangesFile() {
-  return join(stateDir(), 'file-changes.jsonl')
+  return join(logDir(), 'guardian-file-changes.jsonl')
 }
 
 /**
@@ -195,8 +201,13 @@ function contextFromPersisted(raw) {
 function loadState() {
   const file = stateFile()
   if (!file) return null
-  const st = readJsonAtomic(file) || {}
-  const updatedAt = st.updated_at || st.updatedAt
+  let st = readJsonAtomic(file)
+  if (!st) {
+    // 旧布局兜底：迁移尚未跑到的会话先读 state/guardian-<sid>.json（session 模式会搬走）
+    const legacy = readJsonAtomic(join(logDir(), 'state', `guardian-${sid}.json`))
+    if (legacy) st = legacy
+  }
+  const updatedAt = st?.updated_at || st?.updatedAt || ''
   if (!updatedAt || Date.now() - Date.parse(updatedAt) > STATE_TTL_MS) {
     return { file, sigs: {}, files: [], changedFiles: [], lastPrompt: '', ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
   }
@@ -214,6 +225,7 @@ function saveState(st) {
   if (!st?.file) return
   writeJsonAtomic(st.file, {
     updated_at: new Date().toISOString(),
+    session_id: sid,
     failure_signatures: st.sigs,
     budget_files: st.files,
     changed_files: st.changedFiles || [],
@@ -281,7 +293,7 @@ const FILE_CHANGES_KEEP = 1000
  */
 function appendFileChange(rel, tool) {
   try {
-    mkdirSync(stateDir(), { recursive: true, mode: 0o700 })
+    mkdirSync(dirname(fileChangesFile()), { recursive: true, mode: 0o700 })
     const entry = {
       timestamp: new Date().toISOString(),
       session_id: sid,
@@ -372,7 +384,8 @@ function writeCatchup(st) {
  * @returns {{updated_at: string, session_id: string, last_prompt: string, changed_files: string[], budget_file_count: number}|null} 接续摘要；缺失/过期返回 null。
  */
 function readCatchup() {
-  const st = readJsonAtomic(catchupFile())
+  let st = readJsonAtomic(catchupFile())
+  if (!st) st = readJsonAtomic(legacyCatchupFile()) || {} // 旧布局兜底（迁移前的首次 SessionStart）
   const updatedAt = st?.updated_at || st?.updatedAt
   if (!updatedAt || Date.now() - Date.parse(updatedAt) > STATE_TTL_MS) return null
   const changed = st.changed_files || st.changedFiles || st.changed
@@ -699,7 +712,7 @@ function leaseGate(key) {
   if (LEASE_MODE === 'off') return { denied: false, note: '' }
   let out
   try {
-    out = acquireLease(stateDir(), key, { by: sid, ttlMs: LEASE_TTL_MS })
+    out = acquireLease(logDir(), key, { by: sid, ttlMs: LEASE_TTL_MS })
   } catch {
     return { denied: false, note: '' } // 租约存储不可用：fail-open，退回原有预算守卫
   }
@@ -1101,22 +1114,46 @@ try {
   }
 
   if (mode === 'session') {
-    // 清理：超 TTL 的会话状态、超保留期的轮转日志（幂等，竞态由 try/catch 兜底）
-    const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
-    const dir = override || join(root, '.claude', 'logs', 'hook')
+    // 旧布局一次性迁移：接续摘要与本会话守卫状态搬新位（读端另有兜底，搬迁只为清干净旧文件）
     try {
-      const stateDir = override ? join(override, 'state') : join(dir, 'state')
-      if (existsSync(stateDir)) {
-        for (const f of readdirSync(stateDir)) {
-          const p = join(stateDir, f)
-          if (Date.now() - statSync(p).mtimeMs > PRUNE_STATE_MS) rmSync(p, { force: true })
+      const legacyDir = join(logDir(), 'state')
+      const oldCatchup = join(legacyDir, 'catchup.json')
+      if (!existsSync(catchupFile()) && existsSync(oldCatchup))
+        renameSync(oldCatchup, catchupFile())
+      const newState = stateFile()
+      if (newState && sid) {
+        const oldState = join(legacyDir, `guardian-${sid}.json`)
+        if (!existsSync(newState) && existsSync(oldState)) {
+          mkdirSync(dirname(newState), { recursive: true, mode: 0o700 })
+          renameSync(oldState, newState)
         }
       }
-      for (const name of ['errors.jsonl.1']) {
+      const oldLeases = join(legacyDir, 'leases.json')
+      const newLeases = join(logDir(), 'guardian-lease-state.json')
+      if (!existsSync(newLeases) && existsSync(oldLeases)) renameSync(oldLeases, newLeases)
+    } catch {
+      /* 迁移失败静默：读端兜底仍生效 */
+    }
+    // 清理：超 TTL 的旧状态目录残留、超保留期的轮转日志与会话流水（幂等，竞态由 try/catch 兜底）
+    const dir = logDir()
+    try {
+      const legacyStateDir = join(dir, 'state')
+      if (existsSync(legacyStateDir)) {
+        for (const f of readdirSync(legacyStateDir)) {
+          const p = join(legacyStateDir, f)
+          if (Date.now() - statSync(p).mtimeMs > PRUNE_STATE_MS) rmSync(p, { force: true })
+        }
+        try {
+          rmSync(legacyStateDir) // 已清空才移除（非空抛错走 catch，未过期文件下轮再清）
+        } catch {
+          /* 还有未过期旧文件：下次再试 */
+        }
+      }
+      for (const name of ['guardian-hook-errors.jsonl.1', 'errors.jsonl.1']) {
         const p = join(dir, name)
         if (existsSync(p) && Date.now() - statSync(p).mtimeMs > PRUNE_LOG_MS) unlinkSync(p)
       }
-      // 会话×hook 流水：删超保留期文件，清空后的会话目录一并移除
+      // 会话流水：删超保留期文件，清空后的会话目录一并移除（旧裸 sid 目录同样按 mtime 淘汰）
       const sessionsDir = join(dir, 'sessions')
       if (existsSync(sessionsDir)) {
         for (const sidDir of readdirSync(sessionsDir)) {
@@ -1367,9 +1404,13 @@ try {
     } else if (pct >= CONTEXT_WARN && !prev.warned) {
       prev.warned = true
       action = 'warn'
+      const sessHint =
+        sid && !process.env.GUARDIAN_LOG_DIR
+          ? `本会话 ${sid.slice(0, 8)}，流水在 .claude/logs/hook/sessions/${basename(sessionDirOf(root, sid))}/。`
+          : ''
       text =
         `上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
-        `到 ${CONTEXT_HANDOFF}% 未写交接会被要求先交接，先把关键结论落盘。`
+        `到 ${CONTEXT_HANDOFF}% 未写交接会被要求先交接，先把关键结论落盘。${sessHint}`
     }
     prev.pct = pct
     prev.model = usage.model

@@ -1,7 +1,15 @@
-// guardian.test.mjs —— guardian 哨兵引擎测试（stdin 模拟 + 协议断言 + errors.jsonl 元检查）。
+// guardian.test.mjs —— guardian 哨兵引擎测试（stdin 模拟 + 协议断言 + 异常留痕元检查）。
 import { test, after } from 'node:test'
 import { strictEqual, ok, doesNotThrow } from 'node:assert'
-import { existsSync, mkdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir, homedir } from 'node:os'
@@ -50,6 +58,47 @@ function mkHomeProject(prefix) {
 }
 
 const sid = (n) => `sid-${n}`
+
+/** 新布局会话目录：sessions/<时间戳>，按目录内容（状态/流水的 session_id）认领；无命中返回 null。 */
+function sessDir(root, sidValue) {
+  let names
+  try {
+    names = readdirSync(join(root, 'sessions')).sort().reverse()
+  } catch {
+    return null
+  }
+  const needle = `"session_id":"${sidValue}"`
+  for (const name of names) {
+    const d = join(root, 'sessions', name)
+    try {
+      const st = JSON.parse(readFileSync(join(d, 'guardian-state.json'), 'utf8'))
+      if ((st.session_id || '') === sidValue) return d
+    } catch {
+      /* 无状态文件：看流水 */
+    }
+    try {
+      if (readFileSync(join(d, 'guardian.jsonl'), 'utf8').includes(needle)) return d
+    } catch {
+      /* 无流水：下一目录 */
+    }
+  }
+  return null
+}
+
+/** 会话状态文件路径（sessions/<...>/guardian-state.json）；文件不存在返回 null。 */
+function statePath(dir, sidValue) {
+  const d = sessDir(dir, sidValue)
+  const p = d ? join(d, 'guardian-state.json') : null
+  return p && existsSync(p) ? p : null
+}
+
+/** 会话聚合流水路径（sessions/<...>/guardian.jsonl）；文件不存在返回 null。 */
+function streamPath(dir, sidValue) {
+  const d = sessDir(dir, sidValue)
+  const p = d ? join(d, 'guardian.jsonl') : null
+  return p && existsSync(p) ? p : null
+}
+
 const failPayload = (command, error, extra = {}) => ({
   hook_event_name: 'PostToolUseFailure',
   session_id: sid('x'),
@@ -145,7 +194,7 @@ test('is_interrupt 不计入失败', () => {
   runHook(GUARD, ['failure'], failPayload('npm test', 'boom', { is_interrupt: true }), {
     GUARDIAN_LOG_DIR: dir,
   })
-  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '中断不应建状态')
+  ok(statePath(dir, sid('x')) === null, '中断不应建状态')
 })
 test('首因提示：首次失败命中常见模式', () => {
   const dir = setup()
@@ -318,7 +367,7 @@ test('项目根外文件不计数', () => {
     const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
     strictEqual(r.stdout, '', '根外文件不应触发预算')
   }
-  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '根外文件不应建预算状态')
+  ok(statePath(dir, sid('x')) === null, '根外文件不应建预算状态')
   cleanupRoot(root)
 })
 test('重编辑同一文件不增长预算', () => {
@@ -342,7 +391,7 @@ test('budget 记录的编辑文件进入会话文件改动记录', () => {
   runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
-  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
   ok(st.changed_files.includes('src/a.ts'), JSON.stringify(st.changed_files))
   cleanupRoot(root)
 })
@@ -361,7 +410,7 @@ test('NotebookEdit 的 notebook_path 进入会话文件改动记录', () => {
     },
     { GUARDIAN_LOG_DIR: dir },
   )
-  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
   ok(st.changed_files.includes('nb.ipynb'), JSON.stringify(st.changed_files))
   cleanupRoot(root)
 })
@@ -385,7 +434,7 @@ test('postok 把 Bash 改动并入会话文件改动记录（去重、跳过 scr
     },
     { GUARDIAN_LOG_DIR: dir },
   )
-  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
   strictEqual(
     st.changed_files.filter((f) => f === 'src/a.ts').length,
     1,
@@ -405,7 +454,7 @@ test('UserPromptSubmit 清预算但不丢会话文件改动记录', () => {
     { hook_event_name: 'UserPromptSubmit', session_id: sid('x'), cwd: root, prompt: '继续' },
     env,
   )
-  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
   strictEqual(st.budget_files.length, 0, '预算表应清零')
   ok(st.changed_files.includes('keep.ts'), '文件改动记录应保留')
   cleanupRoot(root)
@@ -417,9 +466,7 @@ test('budget 追加跨会话文件改动流', () => {
   runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
-  const lines = readFileSync(join(dir, 'state', 'file-changes.jsonl'), 'utf8')
-    .trim()
-    .split('\n')
+  const lines = readFileSync(join(dir, 'guardian-file-changes.jsonl'), 'utf8').trim().split('\n')
   const entry = JSON.parse(lines.at(-1))
   strictEqual(entry.session_id, sid('x'))
   strictEqual(entry.file_path, 'src/a.ts')
@@ -429,9 +476,8 @@ test('budget 追加跨会话文件改动流', () => {
 test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
   const dir = setup()
   const root = freshRoot()
-  mkdirSync(join(dir, 'state'), { recursive: true })
   writeFileSync(
-    join(dir, 'state', 'file-changes.jsonl'),
+    join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
   )
   const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
@@ -444,10 +490,9 @@ test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
 test('写冲突：同会话或超过 10 分钟不提示', () => {
   const dir = setup()
   const root = freshRoot()
-  mkdirSync(join(dir, 'state'), { recursive: true })
   const old = new Date(Date.now() - 20 * 60 * 1000).toISOString()
   writeFileSync(
-    join(dir, 'state', 'file-changes.jsonl'),
+    join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: sid('x'), file_path: 'src/a.ts', tool: 'Edit' })}\n` +
       `${JSON.stringify({ timestamp: old, session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
   )
@@ -512,7 +557,7 @@ test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
     },
     env,
   )
-  const st = JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8'))
+  const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
   strictEqual(Object.keys(st.failure_signatures).length, 0)
   strictEqual(st.budget_files.length, 0)
   cleanupRoot(root)
@@ -543,9 +588,9 @@ test('配置事件与 stdin 事件错配：静默丢弃并留痕，不写状态'
   )
   strictEqual(r.code, 0)
   strictEqual(r.stdout, '')
-  const line = readFileSync(join(dir, 'sessions', sid('x'), 'guardian-adapter.jsonl'), 'utf8')
+  const line = readFileSync(streamPath(dir, sid('x')), 'utf8')
   ok(line.includes('event-mismatch'), line)
-  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json')), '错配事件不应触碰状态')
+  ok(statePath(dir, sid('x')) === null, '错配事件不应触碰状态')
 })
 test('状态更新后锁文件已释放（process.exit 也不遗留）', () => {
   const dir = setup()
@@ -553,7 +598,7 @@ test('状态更新后锁文件已释放（process.exit 也不遗留）', () => {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_LOOP_THRESHOLD: '3',
   })
-  ok(!existsSync(join(dir, 'state', 'guardian-sid-x.json.lock')), '锁文件应已清理')
+  ok(!existsSync(`${statePath(dir, sid('x'))}.lock`), '锁文件应已清理')
 })
 
 // ── 跨进程状态锁 ─────────────────────────────────────────────────────────────
@@ -608,10 +653,10 @@ test('GUARDIAN_LOG=off 不落盘，哨兵照常工作', () => {
   for (let i = 0; i < 3; i++)
     out = runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), env).stdout
   ok(out.includes('连续失败 3 次'), '关日志不关哨兵')
-  ok(!existsSync(join(dir, 'sessions')), 'off 模式不应写流水')
-  ok(!existsSync(join(dir, 'errors.jsonl')), 'off 模式不应写异常留痕')
+  ok(streamPath(dir, sid('x')) === null, 'off 模式不应写流水')
+  ok(!existsSync(join(dir, 'guardian-hook-errors.jsonl')), 'off 模式不应写异常留痕')
 })
-test('session 清理：超 TTL 状态删除、近期保留、旧会话流水删除', () => {
+test('session 清理：超 TTL 旧状态删除、近期保留、旧会话流水删除', () => {
   const dir = setup()
   const stateDir = join(dir, 'state')
   mkdirSync(stateDir, { recursive: true })
@@ -625,8 +670,8 @@ test('session 清理：超 TTL 状态删除、近期保留、旧会话流水删�
   const newSessionDir = join(dir, 'sessions', 'new-sid')
   mkdirSync(oldSessionDir, { recursive: true })
   mkdirSync(newSessionDir, { recursive: true })
-  const oldSessionLog = join(oldSessionDir, 'guardian-file-budget.jsonl')
-  const newSessionLog = join(newSessionDir, 'guardian-file-budget.jsonl')
+  const oldSessionLog = join(oldSessionDir, 'guardian.jsonl')
+  const newSessionLog = join(newSessionDir, 'guardian.jsonl')
   writeFileSync(oldSessionLog, '{}')
   writeFileSync(newSessionLog, '{}')
   const fortnight = new Date(Date.now() - 15 * 24 * 3600 * 1000)
@@ -638,24 +683,25 @@ test('session 清理：超 TTL 状态删除、近期保留、旧会话流水删�
     { GUARDIAN_LOG_DIR: dir },
   )
   strictEqual(r.code, 0)
-  ok(!existsSync(oldFile), '超 24h 状态应删除')
-  ok(existsSync(newFile), '近期状态保留')
+  ok(!existsSync(oldFile), '超 24h 旧状态应删除')
+  ok(existsSync(newFile), '近期旧状态保留（未清空前 state 目录不整体移除）')
   ok(!existsSync(oldSessionLog), '超 14d 会话流水应删除')
   ok(!existsSync(oldSessionDir), '清空后的会话目录应移除')
   ok(existsSync(newSessionLog), '近期会话流水保留')
 })
 
-test('流水按会话×hook 分文件且带 sid', () => {
+test('流水按会话聚合单文件且带 sid', () => {
   const dir = setup()
   runHook(GUARD, ['failure'], failPayload('npm test', 'boom'), {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_LOOP_THRESHOLD: '9',
   })
-  const p = join(dir, 'sessions', 'sid-x', 'guardian-loop-sentinel.jsonl')
+  const p = streamPath(dir, sid('x'))
   ok(existsSync(p), `应写 ${p}`)
   const line = JSON.parse(readFileSync(p, 'utf8').trim().split('\n').pop())
   strictEqual(line.session_id, 'sid-x')
   strictEqual(line.plugin, 'guardian')
+  strictEqual(line.hook, 'loop-sentinel')
 })
 
 // 状态文件原子可解析（写路径不产出半个 JSON）
@@ -663,7 +709,7 @@ test('状态文件始终为合法 JSON', () => {
   const dir = setup()
   const env = { GUARDIAN_LOG_DIR: dir }
   runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
-  doesNotThrow(() => JSON.parse(readFileSync(join(dir, 'state', 'guardian-sid-x.json'), 'utf8')))
+  doesNotThrow(() => JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8')))
 })
 
 // ── 上下文水位（Stop）──────────────────────────────────────────────────────────
@@ -785,7 +831,7 @@ test('上下文水位：无配置时默认按 1M 窗口', () => {
     env,
   )
   strictEqual(r.stdout, '', '默认 1M 下 19 万 token 不应触发')
-  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, sid('c')), 'utf8')
   ok(log.includes('"context_window_source":"default"'), '应记为默认窗口')
 })
 test('上下文水位：网关改写模型名时按 GUARDIAN_MODEL_WINDOWS 映射窗口', () => {
@@ -810,7 +856,7 @@ test('上下文水位：网关改写模型名时按 GUARDIAN_MODEL_WINDOWS 映�
     env,
   )
   strictEqual(r.stdout, '', '映射为 1M 时 19 万 token 不应触发')
-  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, sid('c')), 'utf8')
   ok(log.includes('"model":"deepseek-v4.1-flash"'), '日志应记录实际模型名')
   ok(log.includes('"context_window_source":"model-map"'), '日志应记录窗口来源')
 })
@@ -836,7 +882,7 @@ test('上下文水位：内置窗口表直接识别网关别名（deepseek-v4.1-
     env,
   )
   strictEqual(r.stdout, '', '内置表按 1M 计，19 万 token 不应触发')
-  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, sid('c')), 'utf8')
   ok(log.includes('"context_window_source":"model-table"'), '应记为内置表命中')
 })
 test('上下文水位：模型名被改写时按别名环境变量的 [1M] 兜底', () => {
@@ -861,7 +907,7 @@ test('上下文水位：模型名被改写时按别名环境变量的 [1M] 兜�
     env,
   )
   strictEqual(r.stdout, '', '别名带 [1M] 时同 token 量不应触发')
-  const log = readFileSync(join(dir, 'sessions', sid('c'), 'guardian-context-meter.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, sid('c')), 'utf8')
   ok(log.includes('"context_window_source":"env-alias"'), '应记为别名推断')
 })
 test('上下文水位：分母对齐官方 auto-compact 窗口', () => {
@@ -966,7 +1012,7 @@ test('SessionStart：发现 active 交接注入接手指路', () => {
   ok(text.includes('handoff-261123000001-t1.md'), r.stdout)
   ok(text.includes('What is ruled out'), r.stdout)
   ok(text.includes('status: blocked'), '接手指路应给出方向不明就 blocked 的停手规则')
-  const log = readFileSync(join(dir, 'sessions', 'sid-s', 'guardian-handoff-guard.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, 'sid-s'), 'utf8')
   ok(log.includes('handoff-resume'), `应留痕 handoff-resume：${log}`)
 })
 test('activeHandoff：多个 active 交接取字典序最新（时间戳序）', () => {
@@ -1051,10 +1097,7 @@ test('SessionStart：spawn 后继日志记录 parent_session_id、原交接作�
   )
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
   ok(text.includes('由会话 sid-parent 拉起'), text)
-  const log = readFileSync(
-    join(dir, 'sessions', 'sid-child', 'guardian-handoff-guard.jsonl'),
-    'utf8',
-  )
+  const log = readFileSync(streamPath(dir, 'sid-child'), 'utf8')
   ok(log.includes('"parent_session_id":"sid-parent"'), log)
   ok(log.includes('"handoff_from_session_id":"s1"'), log)
 })
@@ -1077,7 +1120,7 @@ test('SessionStart：认领过期由新会话接管并留痕', () => {
   )
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
   ok(text.includes('认领已过期'), text)
-  const log = readFileSync(join(dir, 'sessions', 'sid-new', 'guardian-handoff-guard.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, 'sid-new'), 'utf8')
   ok(log.includes('handoff-claim-takeover'), log)
 })
 
@@ -1106,7 +1149,7 @@ test('budget：交接目录文件豁免并留痕 handoff-write', () => {
   const r = runHook(GUARD, ['budget'], budgetPayload(proj, file), { GUARDIAN_LOG_DIR: dir })
   strictEqual(r.code, 0)
   strictEqual(r.stdout, '', '交接文件不应触发预算')
-  const log = readFileSync(join(dir, 'sessions', 'sid-x', 'guardian-file-budget.jsonl'), 'utf8')
+  const log = readFileSync(streamPath(dir, 'sid-x'), 'utf8')
   ok(log.includes('handoff-write'), `应留痕 handoff-write：${log}`)
 })
 
@@ -1142,7 +1185,7 @@ test('lease：他人持有时提醒，同会话续租不换代', () => {
   const text = JSON.parse(b.stdout).hookSpecificOutput.additionalContext
   ok(text.includes('另一个会话写入'), text)
   ok(text.includes('sid-a'), text)
-  const leases = JSON.parse(readFileSync(join(dir, 'state', 'leases.json'), 'utf8'))
+  const leases = JSON.parse(readFileSync(join(dir, 'guardian-lease-state.json'), 'utf8'))
   strictEqual(leases['delivery:d1'].fence, 1, '续租不应递增 fence')
   strictEqual(leases['delivery:d1'].by, sid('a'))
 })
@@ -1182,10 +1225,9 @@ test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', ()
   const proj = mkHomeProject('.guardian-lease-takeover-')
   dirs.push(proj)
   const file = deliveryFile(proj)
-  mkdirSync(join(dir, 'state'), { recursive: true })
   const old = new Date(Date.now() - 60 * 60 * 1000).toISOString()
   writeFileSync(
-    join(dir, 'state', 'leases.json'),
+    join(dir, 'guardian-lease-state.json'),
     JSON.stringify({
       'delivery:d1': { by: 'sid-old', since: old, renewed: old, fence: 3 },
     }),
@@ -1197,7 +1239,7 @@ test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', ()
     pcEnv(dir),
   )
   strictEqual(b.stdout, '', '过期接管应直接放行')
-  let leases = JSON.parse(readFileSync(join(dir, 'state', 'leases.json'), 'utf8'))
+  let leases = JSON.parse(readFileSync(join(dir, 'guardian-lease-state.json'), 'utf8'))
   strictEqual(leases['delivery:d1'].by, sid('b'))
   strictEqual(leases['delivery:d1'].fence, 4, '接管应递增 fence')
   const late = runHook(

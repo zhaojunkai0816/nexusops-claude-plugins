@@ -1,4 +1,4 @@
-// memory-fresh.test.mjs —— 记忆保鲜探测测试（断链 / 孤儿 / 节流 / 干净项目）。
+// memory-fresh.test.mjs —— 记忆保鲜探测测试（断链 / 孤儿 / 每会话直注 / 干净项目）。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -42,15 +42,14 @@ test('断链与孤儿注入一行提示', () => {
   ok(text.includes('孤儿'), text)
 })
 
-test('24h 节流：第二次静默', () => {
+test('同项目每次运行都直注（无状态）', () => {
   const root = setup()
-  writeFileSync(join(root, 'MEMORY.md'), '- [A](.claude/memory/a.md)\n')
-  writeFileSync(join(root, '.claude', 'memory', 'a.md'), front)
-  const first = run(root)
-  strictEqual(first.stdout, '')
   writeFileSync(join(root, 'MEMORY.md'), '- [A](.claude/memory/missing.md)\n')
+  const first = run(root)
+  strictEqual(first.status, 0)
+  ok(first.stdout.includes('断链'), first.stdout)
   const second = run(root)
-  strictEqual(second.stdout, '', '24h 内不应重复探测')
+  ok(second.stdout.includes('断链'), '不落状态：每次运行都提示')
 })
 
 test('干净项目静默', () => {

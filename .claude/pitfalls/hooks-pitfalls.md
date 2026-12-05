@@ -671,6 +671,34 @@ README 每条声称的 hook 行为配一条经过包装器的用例：喂 payloa
 
 - 预检扫整个 payload 时，Write 的 `content` 也会被匹配，命中关键词会白起一次引擎。这是性能问题不是正确性问题，热路径再收窄到 `tool_input.file_path`。
 
+### H31 为提醒去重自造控制状态文件
+
+**反例**
+
+四个「防重复提醒」hook 各自把节流戳写成独立状态文件，三处散落、字段残缺：
+
+```json
+{"updated_at":"2026-12-05T14:25:58.935Z","issue_count":0}
+{"at":"2026-12-05T10:02:11.000Z"}
+```
+
+文件名 `ainmm-memory-fresh.json`（藏在 `state/` 二层）、`doctor-env-cli.json`、`obs-cli.json`、隐藏点文件 `.knowledge-reminder-state`（还落在别人的来源目录 `logs/observation/`）——打开任何一个都看不出是谁写的、干啥用、删了会怎样；时间字段三套写法（`updated_at` / `at` / `ts`）；schema 文档漏登一半。
+
+**为什么错**
+
+- 控制状态（「我今天弹过没」）不是日志，混进 `logs/` 日志目录语义错位；人打开完全不可读，维护者要翻代码才知道用途。
+- 同一信息跨文件重复（时间戳三套写法）、死字段（写不读的 `issue_count`）只增漂移面。
+- 为了 nudge 造载体是给噪音配基建：提醒真正该跟的是问题状态——问题在就每会话直注，修好即静默，天然零状态。
+
+**正例**
+
+提醒类 hook 不落任何控制状态文件，直接按问题现状直注（与 doctor-env 缺失项注入同模式）；确需持久状态（跨会话摘要、租约、改动流）才落文件，命名与字段按规范：`<插件>-<hook 或域>-<语义后缀>`（`-summary` / `-state` / 流水 `.jsonl`），键用常用英文名词（`description` / `time` / `issues` / `updated_at`），同一信息只存一处，全量登记进 hook-log-schema。
+
+**边界**
+
+- 确实每轮都触发（如 Stop 事件）的注入需要去重时，优先改触发面（挪到 SessionStart）或按会话目录内容去重，不新建顶层状态文件。
+- 跨进程读-改-写状态用 guardian 的 `withLock`（hook-log 库），不各造原子写。
+
 ## 通用红线复用
 
 以下约束已在 rules 层，不在此重复：

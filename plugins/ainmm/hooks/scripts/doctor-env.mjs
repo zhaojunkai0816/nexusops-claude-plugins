@@ -3,17 +3,14 @@
 //
 // 确定性检查全在 `nexusops-insight doctor env`（git / node / CLI / Node 版本 / 机器私有载体 /
 // .gitignore / 模板 / mcp 示例）；本文件只做协议互译：调 CLI 取 JSON，把 status=missing 的项
-// 映射成一行 additionalContext。全绿静默；CLI 缺失 / 超时 / 输出不可解析 / 任何异常一律静默
-// exit 0（失败静默红线，不阻塞会话启动）；AINMM_DOCTOR_ENV_ENABLED=0 由 shell 侧关闭。
+// 映射成一行 additionalContext。CLI 缺失同样每会话直注提示、修好即静默，不落任何状态文件；
+// 超时 / 输出不可解析 / 任何异常一律静默 exit 0（失败静默红线，不阻塞会话启动）；
+// AINMM_DOCTOR_ENV_ENABLED=0 由 shell 侧关闭。
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 /** 摘要最多展示的缺失项条数（超出折叠为总数）。 */
 const MAX_ITEMS = 5
-
-/** CLI 不可用提示节流（毫秒）：同一项目 24h 内只提示一次。 */
-const THROTTLE_MS = 24 * 3600 * 1000
 
 /**
  * 读 stdin 的 hook 载荷。
@@ -66,28 +63,6 @@ function runDoctor(root) {
 }
 
 /**
- * CLI 不可用 24h 节流：未过节流期返回 false；允许提示则写入时间戳并返回 true。
- * @param {string} root 项目根路径。
- * @returns {boolean} 是否应发出提示。
- */
-function shouldNotifyUnavailable(root) {
-  const state = join(root, '.claude', 'logs', 'hook', 'state', 'doctor-env-cli.json')
-  try {
-    const parsed = JSON.parse(readFileSync(state, 'utf8'))
-    if (Date.now() - Date.parse(parsed.at) < THROTTLE_MS) return false
-  } catch {
-    // 无状态或损坏：继续提示
-  }
-  try {
-    if (!existsSync(dirname(state))) mkdirSync(dirname(state), { recursive: true })
-    writeFileSync(state, JSON.stringify({ at: new Date().toISOString() }))
-  } catch {
-    // 状态写失败仍提示
-  }
-  return true
-}
-
-/**
  * 输出 SessionStart additionalContext。
  * @param {string} context 注入文本。
  */
@@ -110,9 +85,7 @@ function main() {
   const root = rootOf(payload)
   const checks = runDoctor(root)
   if (checks === undefined) {
-    if (shouldNotifyUnavailable(root)) {
-      emit('环境体检未执行：nexusops-insight 不可用。安装团队 CLI 后重开会话。')
-    }
+    emit('环境体检未执行：nexusops-insight 不可用。安装团队 CLI 后重开会话。')
     return
   }
   const missing = checks.filter((check) => check && check.status === 'missing')

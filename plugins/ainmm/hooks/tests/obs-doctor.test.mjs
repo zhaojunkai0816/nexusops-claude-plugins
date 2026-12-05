@@ -1,4 +1,4 @@
-// obs-doctor.test.mjs —— 观测依赖探测：缺失提示一次、24h 节流、就绪静默。
+// obs-doctor.test.mjs —— 观测依赖探测：缺失直注、就绪静默、开关关闭静默。
 import { test, after } from 'node:test'
 import { strictEqual, ok } from 'node:assert'
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -33,7 +33,7 @@ function run(root, bin) {
   })
 }
 
-test('CLI 缺失时提示一次，24h 内不重复', () => {
+test('CLI 缺失时每次运行都直注（无状态）', () => {
   const root = mkProject()
   const missing = join(root, 'no-such-obs')
   const first = run(root, missing)
@@ -44,7 +44,12 @@ test('CLI 缺失时提示一次，24h 内不重复', () => {
     ),
   )
   const second = run(root, missing)
-  strictEqual(second.stdout, '', '24h 节流内不再提示')
+  ok(
+    JSON.parse(second.stdout).hookSpecificOutput.additionalContext.includes(
+      'nexusops-observability',
+    ),
+    '不落状态：同一项目每次运行都提示',
+  )
 })
 
 test('CLI 就绪时静默', () => {

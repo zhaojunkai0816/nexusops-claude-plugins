@@ -13,7 +13,8 @@
 
 ## 二、项目日志 `.claude/logs/`
 
-- 项目级运行日志/观测流水 → `.claude/logs/<来源>/`（现有 `hook/`：`sessions/<sid>/<plugin>-<hook>.jsonl` / `errors.jsonl` / `state/`）。
+- 项目级运行日志/观测流水 → `.claude/logs/<来源>/`（现有 `hook/`：`sessions/<YYYYMMDDHHMMSS>/<生产者>.jsonl` 会话聚合流水、`guardian-last-session-summary.json` / `guardian-lease-state.json` / `guardian-file-changes.jsonl` / `guardian-hook-errors.jsonl`；会话产物全收 `sessions/<时间戳>/` 一个目录，目录名 = 会话首写时间到秒）。
+- hook 状态文件命名 `<插件>-<hook 或域>-<语义后缀>`（`-summary` / `-state`；流水用 `.jsonl`）；键用常用英文名词（`description` / `time` / `issues` / `updated_at`），禁动词键与生造缩写；**提醒类 hook 不落控制状态文件**——提醒跟问题状态走（每会话直注、修好即静默），确需持久状态才落文件。
 - 新增写日志的 hook 一律走 CLI（`nexusops-host` 的 lint / commit / signal 内置日志写入，`GUARDIAN_LOG_DIR` 可重定向日志根）；插件侧禁携带 hook-log 库副本（`repo-hook-log-guardian-only` 机检，库仅 guardian 持有，用于状态锁 / 原子写）。
 - 日志整根 gitignore（`.claude/logs/`）。
 

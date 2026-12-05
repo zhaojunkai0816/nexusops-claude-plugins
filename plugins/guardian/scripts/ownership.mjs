@@ -185,14 +185,14 @@ export function workspaceKey(rel) {
   return null
 }
 
-/** 租约存储文件路径。 */
+/** 租约存储文件路径（日志根顶层，命名按状态文件规范）。 */
 function leasesFile(stateDir) {
-  return join(stateDir, 'leases.json')
+  return join(stateDir, 'guardian-lease-state.json')
 }
 
 /**
  * 读全部租约。
- * @param {string} stateDir - 日志根的 state 目录。
+ * @param {string} stateDir - 日志根目录。
  * @returns {Record<string, {by: string, since: string, renewed: string, fence: number}>} 租约表。
  */
 export function readLeases(stateDir) {
@@ -219,7 +219,7 @@ function leaseExpired(lease, ttlMs, now) {
 }
 
 function withLeaseLock(stateDir, fn) {
-  const lockPath = join(stateDir, 'leases.json.lock')
+  const lockPath = `${leasesFile(stateDir)}.lock`
   const fd = acquireLock(lockPath, 200)
   try {
     return fn()
@@ -230,7 +230,7 @@ function withLeaseLock(stateDir, fn) {
 
 /**
  * 获取或续租工作空间租约；过期接管时 fence +1。
- * @param {string} stateDir - 日志根的 state 目录。
+ * @param {string} stateDir - 日志根目录。
  * @param {string} key - `delivery:<id>` / `spec:<id>`。
  * @param {{by: string, ttlMs?: number, now?: number}} opts - 持有会话与 TTL。
  * @returns {{result: 'acquired'|'renewed'|'takeover'|'conflict', lease: {by: string, since: string, renewed: string, fence: number}}} 租约结果。

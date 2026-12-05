@@ -1,7 +1,7 @@
 // hook-log.mjs —— hook 观测日志库 + 跨进程状态锁（guardian 专用，零依赖）。
 //
-// 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——会话流水 + errors.jsonl 异常留痕；
-// 流水按「会话 × hook」分文件（sessions/<session_id>/<plugin>-<hook>.jsonl），每行带 session_id 便于跨文件关联；
+// 职责：项目级 `.claude/logs/hook/` 的 JSONL 追加写——会话流水 + guardian-hook-errors.jsonl 异常留痕；
+// 流水按「会话 × 生产者」聚合（sessions/<YYYYMMDDHHMMSS>/<plugin>.jsonl），每行带 plugin/hook/session_id 字段区分；
 // 日志文本保留原文（只压缩空白与截断），失败签名分组另做归一化；size 轮转（>5MB 原子改名 .1 保留 1 代）、
 // 开关与目录重定向；跨进程短锁（acquireLock / releaseLock / withLock）串行化同一状态文件的读-改-写。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
@@ -14,6 +14,7 @@ import {
   mkdirSync,
   openSync,
   readFileSync,
+  readdirSync,
   renameSync,
   statSync,
   unlinkSync,
@@ -132,6 +133,87 @@ function formatTs() {
   )
 }
 
+/** 本地时间戳 YYYYMMDDHHMMSS（会话目录名，日期与时间不加分隔，精确到秒保证同日多会话按名可排序）。 */
+function localStamp() {
+  const d = new Date()
+  const pad = (n) => String(n).padStart(2, '0')
+  return (
+    `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}` +
+    `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+  )
+}
+
+/**
+ * 会话产物目录：sessions/<YYYYMMDDHHMMSS>（时间戳到秒，同日多会话按名可排序）。
+ * 归属按内容认领：目录内状态或流水的 session_id 与当前会话一致即复用（并行 hook 跨进程同会话
+ * 必落同一目录）；仅当候选时间戳目录已被其他会话占用时才追加 `-<sid8>` 消歧。
+ * 只算路径不建目录，落盘由 appendJsonl / writeJsonAtomic 各自 mkdir。
+ * @param {string} rootDir - hook 执行根目录。
+ * @param {string} sid - 会话标识（sidOf 结果或完整 session_id）。
+ * @returns {string} 会话目录绝对路径。
+ */
+/** 进程内已裁定的会话目录（一次 hook 进程只裁定一次，同进程内状态/流水必落同一目录）。 */
+const _sessionDirMemo = new Map()
+
+export function sessionDirOf(rootDir, sid) {
+  const sidClean = String(sid || '').replace(/[^A-Za-z0-9-]/g, '')
+  const sessions = join(resolveLogDir(rootDir), 'sessions')
+  const memoKey = `${sessions}|${sidClean}`
+  const memoed = _sessionDirMemo.get(memoKey)
+  if (memoed) return memoed
+  let names = []
+  try {
+    names = readdirSync(sessions, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort()
+      .reverse()
+  } catch {
+    /* sessions 不存在（首写）：直接用当前时间戳 */
+  }
+  const needle = `"session_id":"${sidClean}"`
+  let picked = null
+  for (const name of names) {
+    const d = join(sessions, name)
+    if (dirOwnedBy(d, sidClean, needle)) {
+      picked = d
+      break
+    }
+  }
+  if (!picked) {
+    let name = localStamp()
+    while (names.includes(name) && !dirOwnedBy(join(sessions, name), sidClean, needle)) {
+      // 候选时间戳已被其他会话占用：追加 sid8 消歧（同秒双会话的兜底，常态不出现）
+      name = names.includes(`${name}-${sidClean.slice(0, 8)}`)
+        ? `${name}-${sidClean.slice(0, 8)}-2`
+        : `${name}-${sidClean.slice(0, 8)}`
+    }
+    picked = join(sessions, name)
+  }
+  _sessionDirMemo.set(memoKey, picked)
+  return picked
+}
+
+/** 目录归属判定：状态文件的 session_id 或流水行内的 session_id 与当前会话一致。 */
+function dirOwnedBy(dir, sidClean, needle) {
+  if (!sidClean) return false
+  try {
+    const st = readJsonAtomic(join(dir, 'guardian-state.json'))
+    if (st) return String(st.session_id || '') === sidClean
+  } catch {
+    /* 无状态文件：看流水 */
+  }
+  try {
+    const names = readdirSync(dir)
+    if (!names.includes('guardian.jsonl')) return false
+    const buf = readFileSync(join(dir, 'guardian.jsonl'))
+    const tail = buf.length > 8192 ? buf.slice(-8192).toString('utf8') : buf.toString('utf8')
+    return tail.includes(needle)
+  } catch {
+    return false
+  }
+}
+
 function appendJsonl(dir, name, obj) {
   try {
     const file = join(dir, name)
@@ -174,7 +256,8 @@ function filePart(value) {
 }
 
 /**
- * 会话流水一行（写 sessions/<session_id>/<plugin>-<hook>.jsonl；调用方给摘要字段，禁止塞全文输出）。
+ * 会话流水一行（写 sessions/<YYYYMMDD>-<sid8>/<plugin>.jsonl 聚合流水；调用方给摘要字段，禁止塞全文输出。
+ * 同生产者所有 hook 事件进同一文件，行内 hook 字段区分）。
  * @param {string} rootDir - hook 执行根目录。
  * @param {object} entry - 摘要字段对象（逐字段原样落 JSONL）。
  * @param {object} [payload] - hook stdin JSON（用于取 session_id；缺失记 unknown）。
@@ -183,9 +266,8 @@ function filePart(value) {
 export function logEvent(rootDir, entry, payload) {
   if (!logEnabled()) return
   const session_id = sidOf(payload, entry)
-  const name = `${filePart(entry.plugin)}-${filePart(entry.hook)}.jsonl`
   const summary = entry.summary || describeEvent(entry)
-  appendJsonl(resolveLogDir(rootDir), join('sessions', session_id, name), {
+  appendJsonl(sessionDirOf(rootDir, session_id), `${filePart(entry.plugin)}.jsonl`, {
     session_id,
     ...entry,
     ...(summary ? { summary } : {}),
@@ -193,7 +275,7 @@ export function logEvent(rootDir, entry, payload) {
 }
 
 /**
- * 异常留痕一行（fail-open 吞掉的异常在此留痕；测试以 errors.jsonl 增量为元检查目标）。
+ * 异常留痕一行（fail-open 吞掉的异常在此留痕；测试以 guardian-hook-errors.jsonl 增量为元检查目标）。
  * @param {string} rootDir - hook 执行根目录。
  * @param {string} source - 异常发生位置标识（适配器/函数名）。
  * @param {Error|string} err - 异常对象或文本（原文落盘，只截断）。
@@ -202,7 +284,7 @@ export function logEvent(rootDir, entry, payload) {
  */
 export function logError(rootDir, source, err, payload) {
   if (!logEnabled()) return
-  appendJsonl(resolveLogDir(rootDir), 'errors.jsonl', {
+  appendJsonl(resolveLogDir(rootDir), 'guardian-hook-errors.jsonl', {
     session_id: sidOf(payload),
     error_source: source,
     error_message: clip(String(err?.stack || err?.message || err), 500),

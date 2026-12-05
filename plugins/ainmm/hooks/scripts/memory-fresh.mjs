@@ -2,8 +2,8 @@
 // memory-fresh.mjs —— 记忆保鲜探测（SessionStart，Claude Code / ZCode 共用）。
 //
 // 检查 MEMORY.md 链接断链、.claude/memory 孤儿条目与 frontmatter 缺失；
-// 24h 节流，问题注入一行 additionalContext。任何异常静默 exit 0（失败静默红线）。
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+// 有问题每会话直注一行、修好即静默，不落任何状态文件。任何异常静默 exit 0（失败静默红线）。
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
@@ -34,19 +34,6 @@ function rootOf(payload) {
   const raw =
     payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
   return projectRoot(raw)
-}
-
-function stateFile(root) {
-  return join(root, '.claude', 'logs', 'hook', 'state', 'ainmm-memory-fresh.json')
-}
-
-function fresh(file, hours) {
-  try {
-    const st = JSON.parse(readFileSync(file, 'utf8'))
-    return Date.now() - Date.parse(st.updated_at || st.updatedAt) < hours * 3600 * 1000
-  } catch {
-    return false
-  }
 }
 
 function memoryLinks(text) {
@@ -84,22 +71,7 @@ function checkMemory(root) {
 function main() {
   const payload = readPayload()
   const root = rootOf(payload)
-  const state = stateFile(root)
-  if (fresh(state, 24)) return
   const issues = checkMemory(root)
-  try {
-    mkdirSync(join(root, '.claude', 'logs', 'hook', 'state'), {
-      recursive: true,
-      mode: 0o700,
-    })
-    writeFileSync(
-      state,
-      JSON.stringify({ updated_at: new Date().toISOString(), issue_count: issues.length }),
-      { mode: 0o600 },
-    )
-  } catch {
-    /* 状态写失败不影响本次提示 */
-  }
   if (issues.length === 0) return
   const detail = issues.slice(0, 3).join('；')
   const more = issues.length > 3 ? ` 等 ${issues.length} 处` : ''

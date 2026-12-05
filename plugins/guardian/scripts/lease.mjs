@@ -11,7 +11,7 @@ import { readLeases, releaseLease } from './ownership.mjs'
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
 const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
-const stateDir = override ? join(override, 'state') : join(root, '.claude', 'logs', 'hook', 'state')
+const stateDir = override || join(root, '.claude', 'logs', 'hook')
 const ttlMin = Number.parseInt(String(process.env.GUARDIAN_LEASE_TTL || ''), 10) || 30
 const ttlMs = ttlMin * 60 * 1000
 

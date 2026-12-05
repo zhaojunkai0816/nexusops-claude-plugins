@@ -5,9 +5,10 @@ import { register as registerObservation } from './register'
 // —— 会话水位监控（context-lifeguard；hooks.json 单模块装载的宿主入口）——
 //
 // 只做两件事，全部 observe（next(e) 直通 + .catch fail-open + 全程 try/catch，零阻塞零 stderr）：
-//   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%）`、
-//      警示 `⚠ 上下文 740k/1M（74%）`、临终 `上下文 870k/1M（87%） · 预计还剩约 5 轮`
+//   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%）· a028e98e`、
+//      警示 `⚠ 上下文 740k/1M（74%）· a028e98e`、临终 `上下文 870k/1M（87%）· 预计还剩约 5 轮`
 //      （估算样本不足改「上下文将满」）。健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
+//      尾缀常驻会话 id 前 8 位，对齐 .claude/logs/hook/sessions/<日期>-<sid8>/ 目录名方便定位。
 //   2. 85% 将满预警：跨越一次 toast，剩余轮数 = 压缩线余量 ÷ 近 5 轮平均增量向下取整；
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
 //
@@ -120,15 +121,16 @@ export function fullWarningText(percent: number, turnsLeft: number | undefined):
 }
 
 /**
- * 状态行文案：安全 `上下文 420k/1M（42%）`、警示加 ⚠（status 样式属性 d.ts 未提供，
+ * 状态行文案：安全 `上下文 420k/1M（42%）· a028e98e`、警示加 ⚠（status 样式属性 d.ts 未提供，
  * 文案标记兜底）、临终 `上下文 870k/1M（87%） · 预计还剩约 5 轮`（无估算改「上下文将满」）。
- * token 读数缺失时退回纯百分比 `上下文 42%`。
+ * token 读数缺失时退回纯百分比 `上下文 42%`。尾缀常驻会话 id 前 8 位（用户定位会话流水用）。
  */
 export function meterLineOf(input: {
   percent: number
   tokens?: number | undefined
   window?: number | undefined
   turnsLeft: number | undefined
+  sid8?: string | undefined
 }): string {
   const pct = Math.round(input.percent)
   const tier = tierOf(pct)
@@ -136,13 +138,16 @@ export function meterLineOf(input: {
     input.tokens !== undefined && input.window !== undefined && input.window > 0
       ? `${fmtTokens(input.tokens)}/${fmtTokens(input.window)}（${pct}%）`
       : `${pct}%`
+  const sidPart = input.sid8 ? ` · ${input.sid8}` : ''
   if (tier === 'critical') {
-    return input.turnsLeft !== undefined
-      ? `上下文 ${sizePart} · 预计还剩约 ${input.turnsLeft} 轮`
-      : `上下文 ${sizePart} · 上下文将满`
+    return (
+      (input.turnsLeft !== undefined
+        ? `上下文 ${sizePart} · 预计还剩约 ${input.turnsLeft} 轮`
+        : `上下文 ${sizePart} · 上下文将满`) + sidPart
+    )
   }
-  if (tier === 'warn') return `⚠ 上下文 ${sizePart}`
-  return `上下文 ${sizePart}`
+  if (tier === 'warn') return `⚠ 上下文 ${sizePart}${sidPart}`
+  return `上下文 ${sizePart}${sidPart}`
 }
 
 // —— 模块级状态（会话级；会话切换哨兵清零）——
@@ -233,6 +238,7 @@ function applyWaterState($: EngineInterface): void {
         tokens: S.lastTokens,
         window: DEFAULT_WINDOW_TOKENS,
         turnsLeft,
+        sid8: S.knownSid ? S.knownSid.slice(0, 8) : undefined,
       }),
     )
     if (tier === 'critical' && !S.warned) {

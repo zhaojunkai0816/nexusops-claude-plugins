@@ -29,7 +29,7 @@ function readFileJsonl(p) {
   return lines
 }
 
-/** 读 sessions/<sid>/<plugin>-<hook>.jsonl（含 .1 轮转），返回全部事件行。 */
+/** 读 sessions/<YYYYMMDD>-<sid8>/<生产者>.jsonl（含 .1 轮转），返回全部事件行。 */
 function readSessionEvents() {
   const sessionsDir = join(dir, 'sessions')
   if (!existsSync(sessionsDir)) return []
@@ -47,7 +47,7 @@ function readSessionEvents() {
       lines.push(...readFileJsonl(join(sd, f)))
     }
   }
-  lines.sort((a, b) => String(a.ts).localeCompare(String(b.ts)))
+  lines.sort((a, b) => String(a.timestamp || a.ts).localeCompare(String(b.timestamp || b.ts)))
   return lines
 }
 
@@ -106,29 +106,29 @@ try {
     out.push(`\n本次会话改动：本目录暂无记录（上限 ${MAX_FILES} 个文件）`)
   }
 
-  // 活跃会话状态
-  const stateDir = override ? join(override, 'state') : join(dir, 'state')
-  if (existsSync(stateDir)) {
-    const states = readdirSync(stateDir)
-      .filter((f) => f.startsWith('guardian-') && f.endsWith('.json'))
-      .map((f) => {
-        const p = join(stateDir, f)
-        let files = 0
-        let sigs2 = 0
-        try {
-          const st = JSON.parse(readFileSync(p, 'utf8'))
-          files = (st.budget_files || st.files || []).length
-          sigs2 = Object.keys(st.failure_signatures || st.sigs || {}).length
-        } catch {
-          /* 跳过损坏状态 */
-        }
-        return { f, files, sigs2, mtime: statSync(p).mtimeMs }
-      })
-      .sort((a, b) => b.mtime - a.mtime)
+  // 活跃会话状态（sessions/<日期>-<sid8>/guardian-state.json）
+  const sessionsDir = join(dir, 'sessions')
+  if (existsSync(sessionsDir)) {
+    const states = []
+    for (const sidDir of readdirSync(sessionsDir)) {
+      const statePath = join(sessionsDir, sidDir, 'guardian-state.json')
+      if (!existsSync(statePath)) continue
+      let files = 0
+      let sigs2 = 0
+      try {
+        const st = JSON.parse(readFileSync(statePath, 'utf8'))
+        files = (st.budget_files || st.files || []).length
+        sigs2 = Object.keys(st.failure_signatures || st.sigs || {}).length
+      } catch {
+        /* 跳过损坏状态 */
+      }
+      states.push({ dir: sidDir, files, sigs2, mtime: statSync(statePath).mtimeMs })
+    }
+    states.sort((a, b) => b.mtime - a.mtime)
     if (states.length > 0) {
       out.push(`\n活跃会话 ${states.length} 个（最近 3 个）：`)
       for (const s of states.slice(0, 3))
-        out.push(`  ${s.f}  反复失败签名 ${s.sigs2} 组 / 已改文件 ${s.files}`)
+        out.push(`  ${s.dir}  反复失败签名 ${s.sigs2} 组 / 已改文件 ${s.files}`)
     }
   }
 
@@ -206,7 +206,7 @@ try {
   }
 
   // 交付/规格工作空间租约（他人持有时新会话写入会收到提醒或拒绝）
-  const leases = readLeases(join(dir, 'state'))
+  const leases = readLeases(dir)
   const leaseKeys = Object.keys(leases).sort()
   if (leaseKeys.length > 0) {
     out.push(`\n工作空间租约 ${leaseKeys.length} 个：`)
