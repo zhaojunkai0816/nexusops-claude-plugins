@@ -208,6 +208,8 @@ skill 是给模型的操作手册，不是给人的说明文。
 
 正反判例与官方对照见 [writing-style.md](references/writing-style.md)。
 
+表达工艺（判据四要素、因果与修辞判界、AI 味校准、好段落语料对照）在 `plugin-dev:content-craft`：写作时对照一轮，评审时按其 rubric。
+
 ## 五、TDD 式构建循环
 
 把 TDD 的红-绿-重构搬到 skill 上，**测试用例 = 压力场景 + 子代理，生产代码 = SKILL.md**：

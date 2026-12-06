@@ -60,6 +60,7 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 4. description：工作流总结、否定边界、归属路由、触发词堆积。
 5. 正文结构：元内容信封、复述收束。
 6. 排版：三机检基线 ERROR / WARN 逐条给修法。
+7. 表达工艺：按 `plugin-dev:content-craft` 的 review-rubric 逐问对照（默认产物 / 删句 / 四要素 / 完成判定），发现配优化方法，重写对照其 corpus。
 
 ## 阶段三 · 用户确认
 
