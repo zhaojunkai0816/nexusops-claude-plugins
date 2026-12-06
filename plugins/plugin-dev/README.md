@@ -78,7 +78,7 @@ Python 3 标准库实现，零依赖；判据与阈值是脚本内置的团队�
 
 | 脚本 | 管什么 | 调用 |
 | --- | --- | --- |
-| `prose-style-check.py` | SKILL.md 排版四律（只对新写/大改从严）：破折号焊接 = 0、粗体 ≤10/百正文行、列表项 ≤90 字、表格单格 ≤40 字（WARN） | `python3 prose-style-check.py [SKILL.md ...]` |
+| `prose-style-check.py` | SKILL.md 排版四律（只对新写/大改从严）：破折号焊接 = 0、粗体 ≤10/百正文行、列表项 ≤120 字、伪列表提醒（WARN）、表格单格 ≤40 字（WARN） | `python3 prose-style-check.py [SKILL.md ...]` |
 | `skill-dup-check.py` | SKILL.md ↔ references 连续 ≥3 行逐字重复（ERROR）、散点重复 ≥8 行（WARN） | `python3 skill-dup-check.py [SKILL.md 或目录 ...]` |
 | `skill-vocab-check.py` | description 硬门（>1024 字符 / 否定边界词 / 归属路由 → ERROR；步骤字样 → WARN）+ 正文讨论语汇扫描 | `python3 skill-vocab-check.py [SKILL.md 或目录 ...]` |
 | `agent-check.py` | agent frontmatter（命名/描述/忽略字段/工具重叠）与正文结构（职责/流程/输出/边界、体量、硬编码路径）：ERROR 见脚本头 | `python3 agent-check.py [agent.md 或目录 ...]` |
