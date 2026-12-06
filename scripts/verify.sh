@@ -226,9 +226,9 @@ check_component_rules() {
       continue
     fi
     echo
-    echo "▶ $py $script（--changed 口径）"
+    echo "▶ $py $script"
     if ! "$py" "$script" "${targets[@]}"; then
-      echo "✖ 失败：$checker（ERROR 明细见上）" >&2
+      echo "✖ 失败 ${checker}：ERROR 明细见上" >&2
       fail=1
     fi
   done
