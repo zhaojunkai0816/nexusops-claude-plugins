@@ -1,7 +1,8 @@
 ---
 description: 从需求到交付引导创建一个完整 Claude Code 插件：形态规划、组件实现、校验、实测
 argument-hint: <插件要解决什么，如：给团队做一个 Docker 部署入口插件>
-allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "AskUserQuestion", "Skill", "Agent"]
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill, Agent
+disable-model-invocation: true
 ---
 
 # 插件创建引导

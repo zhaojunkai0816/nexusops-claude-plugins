@@ -2,6 +2,7 @@
 description: "CRG 一键诊断 —— 查 配置/注册/图谱/git hook/MCP 读取端 五项健康,指出缺哪步怎么修。"
 argument-hint: "无参数，自动读当前项目配置"
 allowed-tools: Bash(code-review-graph *) Bash(nexusops-plugins *) Bash(test *) Bash(ls *) TodoWrite
+disable-model-invocation: true
 ---
 
 # CRG 诊断

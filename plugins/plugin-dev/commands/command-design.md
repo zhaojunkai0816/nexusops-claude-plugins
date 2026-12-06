@@ -1,7 +1,8 @@
 ---
 description: 从零设计并编写 command 手动入口：形态判据 → 设计澄清 → 写 frontmatter 与正文 → 机检与走查 → 下一步命令
 argument-hint: <要什么命令入口，如：一个触发全量检查的手动入口>
-allowed-tools: ["Read", "Write", "Edit", "Grep", "Glob", "Bash", "TodoWrite", "AskUserQuestion", "Skill"]
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
+disable-model-invocation: true
 ---
 
 # command 设计

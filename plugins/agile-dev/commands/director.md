@@ -2,6 +2,7 @@
 description: "智能调度总入口：判任务性质选派 agile-dev 角色 agent、编排完整交付链（需求→设计→编码→评审→测试→部署），大批量任务自动拆分并按依赖波次并行。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。"
 argument-hint: '<任务描述，如：把结算页改成新版设计并补测试>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /agile-dev:director

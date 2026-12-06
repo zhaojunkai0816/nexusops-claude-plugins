@@ -2,6 +2,7 @@
 description: "轻量直做入口：小改动在主会话按架构 → 实现 → 测试三节点直线执行，不派角色 agent，逐批跑门控后最小提交。当改动约 ≤10 文件、单栈、不新增接口契约 / 表结构，想直接在主会话做完、不走需求设计链时使用。"
 argument-hint: '<要改什么，如：给订单列表加导出按钮>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /agile-dev:quick —— 轻量直做（主会话亲自执行）

@@ -2,6 +2,7 @@
 description: "性能分析公共入口（手动触发，覆盖前端 / 后端接口 / 语言运行时 / 数据库）。主会话当分析负责人：探测技术栈与性能依据 → 盘点现有性能资产（压测场景/基线/Lighthouse/基准/剖析/APM）→ 按层派只读分析员取证 → 汇总分层瓶颈、跨层链路与可信度 → 出优化方向与待验证测试计划。只分析不改码、不跑负载压测。当用户要「分析性能、性能诊断、找性能瓶颈、前端性能分析、后端性能分析、Java/Python/Go 性能分析、慢接口排查、火焰图、性能优化方向」时使用。"
 argument-hint: "<分析范围，如：订单模块 / 首页；可省略，默认全仓>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /performance:analyze —— 性能分析

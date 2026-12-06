@@ -2,6 +2,7 @@
 description: "多角度并行代码审查入口。当用户要「审查代码、review diff、合并前把关、多角度审查、出审查报告」时使用。"
 argument-hint: "<审查目标，如：dev 分支未合并的改动；可省略，默认未提交改动>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion, ToolSearch, mcp__code-review-graph
+disable-model-invocation: true
 ---
 
 # /code-review:review 多角度并行代码审查

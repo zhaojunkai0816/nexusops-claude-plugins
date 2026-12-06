@@ -2,6 +2,7 @@
 description: 需求设计入口：从需求想法或议题产出 epic-feature-story 三层定稿需规。当用户要「需求设计、写需规、需求拆解定稿、epic/feature/story 拆分」或提到需求文档、需求评审时使用。
 argument-hint: "<需求描述或标识，如：做认证管理，覆盖登录/个人资料>"
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /agile-dev:design

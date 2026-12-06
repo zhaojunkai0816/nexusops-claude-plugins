@@ -14,8 +14,8 @@ Agent Skill、Agent 与插件工程一体插件：同一受众（skill、agent�
 | --- | --- | --- |
 | `plugin-dev:skill-design` | skill 设计方法论：两层规范对照（agentskills.io 基线 × Claude Code 扩展）/ 三层渐进加载 / description 触发词与边界纪律（不写否定边界/归属路由） / 拆分判据（一个问题还是一个 skill） / 写作编排（操作手册体：祈使句、黑白名单、模板资产化、元内容与级联收敛）/ TDD 式构建（RED 基线→最小 skill→堵合理化借口）/ 评测驱动迭代 / 五种设计模式选型 | 方法论，`user-invocable: false`，Claude 写/改 skill 时自动加载 |
 | `plugin-dev:agent-design` | 单 agent 设计与优化方法论：角色拆分判据 / description 调度写法 / system prompt 结构 / 插件 frontmatter 字段口径 / 输出契约与返回纪律 / 静态评审清单 / 优化手术 | 方法论，`user-invocable: false`，Claude 写/改 agent 时自动加载 |
-| `plugin-dev:command-design` | command 手动入口设计与优化方法论：command 与 skill 硬边界 / frontmatter 三字段口径 / 调用形态（命令 + 一段描述）/ 交互三件套与 AskUserQuestion 纪律 / 步骤表与门控三态 / 输出契约 / 静态评审清单 / 优化手术 | 方法论，`user-invocable: false`，Claude 写/改 command 时自动加载 |
-| `plugin-dev:plugin-structure` | 插件工程方法论：组件形态选型 / 目录骨架与发现 / plugin.json 口径 / command 调用与交互纪律 / agent 结构与字段约束 / hook 协议、失败静默与跨平台兼容 / 校验排障 | 方法论，`user-invocable: false` |
+| `plugin-dev:command-design` | command 手动入口设计与优化方法论：command 与 skill 硬边界 / frontmatter 字段口径（含 `disable-model-invocation`）/ 调用形态（命令 + 一段描述）/ 交互三件套与 AskUserQuestion 纪律 / 步骤表与门控三态 / 输出契约 / 静态评审清单 / 优化手术 | 方法论，`user-invocable: false`，Claude 写/改 command 时自动加载 |
+| `plugin-dev:plugin-structure` | 插件工程方法论：组件形态选型 / 目录骨架与发现 / plugin.json 口径 / command 调用与交互纪律 / agent 结构与字段约束 / hook 协议、失败静默与跨平台兼容 / 校验排障 / 对标官方评估 | 方法论，`user-invocable: false` |
 | `/plugin-dev:skill-design` | 从零设计并编写 skill 的编排：定位取证 → 设计澄清 → 编写 SKILL.md 与 references → 三机检复验，产改动清单与下一步 | 手动入口 command，`/plugin-dev:skill-design <对象>` |
 | `/plugin-dev:skill-optimize` | 存量 skill 优化手术编排：基线机检 → 分析报告（每项发现内涵优化方法）→ 用户确认 → 逐项手术 → 复验数字，产改动清单与下一步 | 手动入口 command，`/plugin-dev:skill-optimize <对象>` |
 | `/plugin-dev:agent-design` | 子代理从零设计与编写编排：形态判据 → 设计澄清 → 写 frontmatter 与 system prompt → 机检与试派，产改动清单与下一步 | 手动入口 command，`/plugin-dev:agent-design <对象>` |

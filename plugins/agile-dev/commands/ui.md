@@ -2,6 +2,7 @@
 description: "UI 设计入口：从页面/组件/流程目标产出可落地设计规格（线框、令牌、组件/浮层、状态、文案、a11y），有设计稿时可做独立评审。当用户要「UI 设计、页面重设计、出线框与设计规格、设计系统接入」时使用。"
 argument-hint: '<页面/组件/流程或设计目标，如：重设计结算页>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /agile-dev:ui

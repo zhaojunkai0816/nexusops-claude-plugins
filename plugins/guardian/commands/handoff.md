@@ -2,6 +2,7 @@
 description: "中断或换会话前快速生成交接笔记，并给出新会话可直接粘贴的续做提示词。"
 argument-hint: "<一句话说明当前任务或停下原因，可省略>"
 allowed-tools: Bash, Read, Edit
+disable-model-invocation: true
 ---
 
 # 生成交接笔记

@@ -2,6 +2,7 @@
 description: "项目安全审查入口（手动触发）。主会话当审查负责人：确定范围与重点 → 读项目上下文与安全约定 → 盘点攻击面（框架/入口/认证/数据/外部调用/上传/配置/依赖/CI）→ 按 secure-coding-method 攻击面清单逐面取证 → 可选跑 gitleaks/semgrep/trivy/npm audit/pip-audit（缺失记 SKIP）→ 汇总分级发现（file:line + 证据 + 修复建议）与覆盖声明 → 落报告。不跑攻击性渗透、不改代码。当用户要「审查项目安全、安全审计、上线前安全检查、依赖漏洞、配置基线、密钥泄漏、权限模型检查」时使用。"
 argument-hint: "<审查范围，如：src/api；可省略，默认全仓>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /security:audit —— 项目安全审查

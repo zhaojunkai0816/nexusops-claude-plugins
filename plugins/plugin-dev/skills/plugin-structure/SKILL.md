@@ -16,6 +16,7 @@ user-invocable: false
 | 写命令 / 收参数 / 弹窗交互 | 四 |
 | 写子代理 / 调触发 | 五（设计方法论查 `plugin-dev:agent-design`） |
 | 写 hook / 跨平台兼容 | 六 |
+| 对照官方实践做全插件评估 | 八（流程细读 [benchmark-eval.md](references/benchmark-eval.md)） |
 | 组件不加载 / 发版前自检 | 二、七 |
 
 ## 一、形态选型
@@ -33,7 +34,7 @@ user-invocable: false
 
 - 纯手动入口一律 command，不新增 `disable-model-invocation` 的入口 skill。
 - 方法论、模块、规范一律 skill。
-- command 不能被模型自动或经 Skill 工具程序化调用。
+- command frontmatter 必带 `disable-model-invocation: true`，带键后仅 `/` 触发、不进模型 Skill 列表。
 - 插件禁自带常驻 MCP server。工具能力用 CLI 型，唯一例外是项目级 opt-in 的图谱读取端。
 - 两类能力兼有的场景拆两件：skill 承载方法论，command 做薄入口。
 
@@ -113,6 +114,7 @@ frontmatter 团队口径：
 | `description` | 一句话能力，给 `/help` 与命令列表用；不写路由与边界矩阵 |
 | `argument-hint` | 只写「命令后跟一段什么」的人话示例；禁 `--flag` 选项清单 |
 | `allowed-tools` | 按需收窄；Bash 用前缀白名单；多阶段命令加 TodoWrite |
+| `disable-model-invocation` | 手动入口必带 `true`：缺键命令进模型 Skill 列表、可被自动调用；带键后仅 `/` 触发 |
 | `model` | 缺省继承会话；重分析任务才显式指定 |
 
 ### 调用与交互
@@ -230,6 +232,21 @@ exit 码语义：
 
 结构化输出：门禁用 `hookSpecificOutput.permissionDecision`，改参数用 `updatedInput`，注入上下文用 `hookSpecificOutput.additionalContext`。跨工具时 PostToolUse 没有 exit 2 反馈语义，红线提醒一律降级为 `additionalContext` 加 exit 0。
 
+Stop hook 三种效果，共用循环保护：
+
+- `decision: block` 阻止停止，模型必须继续。
+- `hookSpecificOutput.additionalContext` 不阻止停止，但会唤醒模型多跑一轮响应。
+- `systemMessage` 只显示给人，不唤醒模型。
+
+用 `additionalContext` 必须先判 `stop_hook_active`，为真直接静默退出。
+
+同步与异步：
+
+- 纯写日志与清理类注册设 `"async": true`，立即放行不阻塞事件。
+- 要给人看消息或当下注入上下文的保持同步：异步输出不显示给用户，下一轮才到模型。
+
+`plugin.json` 的 `userConfig` 每项写 `default`，hook 进程经 `CLAUDE_PLUGIN_OPTION_<KEY>`（键名大写）读取。
+
 ### 失败静默
 
 失败静默是硬约束，任何失败一律 exit 0：
@@ -247,6 +264,8 @@ main "$@" || exit 0
 
 - 兜底层包住全函数，stderr 重定向，网络调用加 `--max-time`。
 - 配置缺失或 `enabled: false` 直接退出。
+- 常驻观测类 hook 先读开关再干活：关闭即首行短路退出，不起子进程。
+- 诊断类提示加节流，不每次会话重复弹。
 
 ### 跨平台与调试
 
@@ -275,3 +294,15 @@ main "$@" || exit 0
 - README 与 LICENSE 齐备。
 - 借鉴的上游出处写在 README。
 - 跨平台扫一遍：无硬编码绝对路径、无 bash 4+ 专属语法、无 CRLF。
+
+## 八、对标官方评估
+
+自研插件对照官方实践做全插件评估、修复与沉淀，完整流程读 [benchmark-eval.md](references/benchmark-eval.md)。骨架：
+
+1. 基线：先跑全部机检记数字，不改文件。
+2. 三层对照：官方技能快照给检查面，现行文档给字段语义，实际发布物给基线数字。冲突以现行文档与发布物为准。
+3. 逐组件三桶分类：优势保持。有意差异先查 ADR 与提交历史再定性。真缺口按 P0 直接错、P1 结构契约漂移、P2 体验排版分级。
+4. 先报告后动手：每条发现带位置、依据、影响、修法。待拍板项列清，授权与裁定回写。
+5. 修复三阶段（P0 → 架构 → 排版），每阶段跑同一套机检对比基线。
+6. 沉淀三问：每个发现问本体 skill 判据、机检、rules 与 pitfalls 三处各要不要动。机检先全仓试跑标定误报面再落地。
+7. 发版后自查一遍，另列运行期实测清单；静态全绿不等于修对。

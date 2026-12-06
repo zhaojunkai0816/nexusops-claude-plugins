@@ -17,7 +17,7 @@ user-invocable: false
 | 场景 | 读哪节 |
 | --- | --- |
 | 判断该不该写成 command | 一 |
-| 写 frontmatter 三字段 | 二 |
+| 写 frontmatter 字段 | 二 |
 | 设计调用形态与交互 | 三 |
 | 组织正文结构 | 四 |
 | 设计输出与收尾契约 | 五 |
@@ -27,7 +27,7 @@ user-invocable: false
 
 ## 一、形态判据
 
-command 的硬边界：只能 `/插件:名` 手动触发，不能被模型自动或经 Skill 工具调用。这条边界决定全部设计：
+command 的硬边界：frontmatter 必带 `disable-model-invocation: true`，带键后从模型侧移除，只能 `/插件:名` 手动触发；缺键的命令默认进模型 Skill 列表，可被模型自动调用。这条边界决定全部设计：
 
 - description 不承载模型调度，是用户在 `/` 菜单里选型的依据。
 - 正文不会被模型「想起来」：用户不敲命令，它不存在。需要模型自动加载的方法论必须做成 skill。
@@ -46,13 +46,14 @@ command 的硬边界：只能 `/插件:名` 手动触发，不能被模型自动
 - 新开入口前先查插件内既有入口能否扩展，不造平行入口。
 - 调用方是 agent 或别的流程时，载体是 skill，不是 command。
 
-## 二、frontmatter 三字段
+## 二、frontmatter 字段口径
 
 | 字段 | 口径 |
 | --- | --- |
 | `description` | 一句话能力 + 场景词，帮用户在菜单认出。不写否定边界与流程总结 |
 | `argument-hint` | 人话示例：命令后跟一段描述。禁开关语法 |
 | `allowed-tools` | 免确认预批，不是限定可用。改既有文件就带 Edit |
+| `disable-model-invocation` | 手动入口必带 `true`：缺键命令可被模型自动调，带键后仅 `/` 触发 |
 
 - 编排类按需带 TodoWrite，查询类收窄。正文出现回写、补进、增量段这类动作，说明要改既有文件。
 - 文件名即命令名：kebab-case，无 `name` 字段。
@@ -134,6 +135,7 @@ AskUserQuestion 纪律：
 - [ ] description 无归属路由、无流程总结
 - [ ] argument-hint 人话示例，无开关语法
 - [ ] allowed-tools 覆盖正文要用的工具，改既有文件带 Edit
+- [ ] frontmatter 带 `disable-model-invocation: true`
 - [ ] 查询类无 TodoWrite
 - [ ] 编排类有开工块：TodoWrite + 决策点预告 + 量级预估
 - [ ] `$ARGUMENTS` 自由文本，缺项三级处理
@@ -187,7 +189,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/command-check.py" <command.md 或目录>
 
 不传参数时在本仓扫自研插件全部 command。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。
 
-机检覆盖：frontmatter 三字段与开关语法、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
+机检覆盖：frontmatter 字段与开关语法、缺 `disable-model-invocation` 预批、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
 
 - 跨入口边界矩阵与段落结构等启发式规则在本仓由 repo-lint 承担，插件侧不重复实现。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。

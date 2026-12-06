@@ -11,6 +11,7 @@ allowed-tools:
   - TodoWrite
   - AskUserQuestion
   - Skill
+disable-model-invocation: true
 ---
 
 # skill 优化手术
@@ -53,7 +54,9 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 报告检查面按序过：
 
 1. 拆分边界：按 `plugin-dev:skill-design`「九、skill 拆分判据」判该不该是一个 skill。拆错了先报合并/拆分建议，排版手术靠后。
-2. reference 结构：消费阶段一采集的行数与引用次数，按 `plugin-dev:skill-design`「九 · reference 层拆合」出拆合候选：孤儿文件、必读回迁、高频小份并回正文、相邻小文件对合并、按消费者拆分、单消费者下沉。拆合建议先报，排版手术靠后。
+2. reference 结构：按阶段一采集的行数与引用次数，对照 `plugin-dev:skill-design`「九 · reference 层拆合」出拆合候选。
+   - 候选类型：孤儿文件、必读回迁、高频小份并回正文、相邻小文件对合并、按消费者拆分、单消费者下沉。
+   - 拆合建议先报，排版手术靠后。
 3. 内容：E/A/R 三分类逐段扫（R 冗余候选删、A 激活压一行、E 保留）。
 4. description：工作流总结、否定边界、归属路由、触发词堆积。
 5. 正文结构：元内容信封、复述收束。
@@ -81,7 +84,11 @@ python3 <plugin-dir>/scripts/skill-vocab-check.py <对象>
 4. 解释纪律与死内容：留推不出的踩坑因果。删可推导解释、安装说明、基线版本号、教科书段、论证句、口号。
 5. 复述收束：同一规则全文一份。正文已给禁令的红线节删。Checklist 只留产物验证或最易跳的闸门。
 6. 必读回正文与级联收敛：判定标准、阈值、模板留 SKILL.md。references 只放条件性细节。禁「必读/先读」预载。
-7. reference 拆合：高频小份（<100 行 × 引用 ≥3 处）并回正文；相邻场景小文件对合并；服务 ≥3 互不相干工作流的按消费者拆；插件根单消费者文件下沉。判据查 skill-design「九 · reference 层拆合」。
+7. reference 拆合，判据查 skill-design「九 · reference 层拆合」：
+   - 高频小份（<100 行 × 引用 ≥3 处）并回正文。
+   - 相邻场景小文件对合并。
+   - 服务 ≥3 互不相干工作流的按消费者拆。
+   - 插件根单消费者文件下沉。
 8. 判例瘦身：几十行 Good/Bad 对改对照表加紧凑判例，带判别信息。
 9. 机制解释删除：不留 why 段落。一行踩坑标签留 skill，其余归 git/ADR。
 10. 结构重组：策略、分类、触发器表格化。单节直属段落块超 20 拆子节。单职责自查。搬迁下沉不照抄来源结构：先立目标文件的小节骨架再灌内容，平铺 bullet 堆落位即拆层级。
