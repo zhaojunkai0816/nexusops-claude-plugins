@@ -7,19 +7,19 @@ disable-model-invocation: true
 
 # /refactor:status —— 进度查询（只读）
 
-纯读状态文件，不动任何东西。状态在文件不在会话——本命令是断点续跑的入口指南。
+纯读状态文件，不动任何东西。状态在文件不在会话：本命令是断点续跑的入口指南。
 
 ## 执行
 
 1. 定位 `<工作区根>/.claude/refactor/<name>/`：工作名从用户话里取；没说且只有一个工作区就用它；多个并存 → 列全部供选择（AskUserQuestion）。不存在 → 列 `.claude/refactor/` 下全部 `<name>/` 供选择，仍无 → 如实报「该工作区没有进行中的重构」，指向 `/refactor:start`
 2. 逐文件读并按下面格式汇总（文件缺失如实标「未产」，不臆造）：
-   - **INTENT.md** → 轨、范围、必须保真的行为、out-of-scope
-   - **产物清单** → ASSESSMENT / BUSINESS_RULES / PLAN / UNITS / BASELINE / VERIFICATION 各自在不在（在 = 对应阶段有产出）
-   - **BUSINESS_RULES.md** → 门①状态：待人工确认 N 条 / 已确认 / 已修正 / 已否决各几条
-   - **UNITS.md** → 单元台账表照录（单元/状态/判定/提交/轮次）
-   - **VERIFICATION.md** → 判定汇总行照录（PROVEN x / PARTLY y / NOT z）+ 生成日期
-   - **DECISIONS.md** → 待用户确认 M 条（列出来）/ 自主 / 遗留
-3. **下一步精确命令**：按阶段推进语义给一条可直接粘贴的命令——
+   - INTENT.md → 轨、范围、必须保真的行为、out-of-scope
+   - 产物清单 → ASSESSMENT / BUSINESS_RULES / PLAN / UNITS / BASELINE / VERIFICATION 各自在不在（在 = 对应阶段有产出）
+   - BUSINESS_RULES.md → 门①状态：待人工确认 N 条 / 已确认 / 已修正 / 已否决各几条
+   - UNITS.md → 单元台账表照录（单元/状态/判定/提交/轮次）
+   - VERIFICATION.md → 判定汇总行照录（PROVEN x / PARTLY y / NOT z）+ 生成日期
+   - DECISIONS.md → 待用户确认 M 条（列出来）/ 自主 / 遗留
+3. 下一步精确命令：按阶段推进语义给一条可直接粘贴的命令：
    - 无 INTENT → `/refactor:start <目标>`
    - 有 INTENT 无 BUSINESS_RULES → `/refactor:start 继续从盘点开始`（start 自动续跑到规则提取）
    - 门①留白 → 「P0 规则待确认 N 条，见 BUSINESS_RULES.md」→ `/refactor:start 继续过规则门`
@@ -30,6 +30,6 @@ disable-model-invocation: true
 
 ## 输出
 
-**对用户怎么说**：先说结论（做到哪了、下一步是什么、有没有卡住的地方），再给证据路径；用户可见文本不出现内部代号（枚举值 / 脚本名 / 环境变量），判定翻成结果语言（行为保持不变 / 还不能证明），需要指代时换成结果语言。
+对用户怎么说：先说结论（做到哪了、下一步是什么、有没有卡住的地方），再给证据路径；用户可见文本不出现内部代号（枚举值 / 脚本名 / 环境变量），判定翻成结果语言（行为保持不变 / 还不能证明），需要指代时换成结果语言。
 
-进度汇总 markdown：轨与阶段进度（一行一阶段：✅/⏳/未开始）+ 单元台账表 + 人工确认门状态 + 待你确认清单 + 下一步命令。只读，不改任何文件。
+进度汇总 markdown：轨与阶段进度（一行一阶段：完成/进行中/未开始）+ 单元台账表 + 人工确认门状态 + 待你确认清单 + 下一步命令。只读，不改任何文件。

@@ -9,7 +9,7 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "3.0.1"
+      "version": "3.0.2"
     },
     {
       "name": "mysql",
@@ -104,7 +104,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 测试一体（接口/BDD 剧本/UI 自动化）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "5.0.1"
+      "version": "5.0.2"
     },
     {
       "name": "code-quality",
@@ -132,13 +132,13 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.16.5"
+      "version": "1.16.6"
     },
     {
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库；/performance:test 跑 k6 负载、Lighthouse、基准与执行计划并判定达标。编码优化归各栈插件",
-      "version": "0.5.6"
+      "version": "0.5.7"
     },
     {
       "name": "tdd",
@@ -150,7 +150,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "1.1.4"
+      "version": "1.1.5"
     },
     {
       "name": "product-design",
@@ -174,7 +174,7 @@
       "name": "security",
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装，缺失即停）。落码修复归 agile-dev:security-developer",
-      "version": "1.15.10"
+      "version": "1.15.11"
     },
     {
       "name": "db",
