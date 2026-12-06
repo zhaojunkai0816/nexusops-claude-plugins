@@ -1,6 +1,6 @@
 ---
 name: ainmm-observation
-description: "AINMM 自进化观测：对全局观测台账出维护视角报告与调优建议。当用户要「自进化观测、月度观测报告、skill 使用频率、死 skill、漏触发、过度触发、调 skill description、数据驱动优化 skill、AI Coding 工程化复盘」时使用。"
+description: "用户要「出自进化观测报告、看月度观测、查 skill 使用频率、找死 skill、查漏触发或过度触发、调 skill description、做 AI Coding 工程化复盘」或提到观测台账时加载。对全局观测台账出维护视角报告与调优建议。"
 user-invocable: true
 argument-hint: "<观测范围，如：上月报告 / 只看当前项目；可省略>"
 ---
@@ -159,4 +159,3 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
   - 字段全称：`timestamp` / `event` / `session_id` / `working_directory`。
   - 明细额外 `tool_name` / `tool_input` / `error` / `response`。
   - 开关 `AINMM_OBS_ENABLED` / `AINMM_OBS_FULL` / `AINMM_OBS_TRACK_READS`。
-  - 解释器按 python3 → python → py 解析。

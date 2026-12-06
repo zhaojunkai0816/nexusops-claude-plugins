@@ -1,6 +1,6 @@
 ---
 name: content-craft
-description: "插件内容（skill / agent / command 正文）的表达规范：定义什么是能一次执行对的好判据、点名 AI 生成的文字默认脸、附好段落语料。写或改插件内容、评审或优化内容质量、判断内容像默认产物时按本规范对照。"
+description: "用户要「写或改插件正文、评审内容质量、优化表达、判断文字像不像 AI 默认产物、给判据补因果或完成态」时加载。插件内容（skill / agent / command 正文）的表达规范。"
 user-invocable: false
 ---
 

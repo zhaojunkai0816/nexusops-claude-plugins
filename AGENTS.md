@@ -42,7 +42,7 @@ nexusops-plugins/
 | CLI 型 | skill 直调标准 CLI，不写包装脚本、不注册常驻 MCP |
 | agent | `agents/*.md`，入口编排内聚合执行者 |
 
-手动入口一律 command 形态（默认进模型 Skill 列表；禁带 `disable-model-invocation`，实测该键连用户 `/` 菜单一并藏掉）；需被 agent / 流程加载的方法论用 skill。
+手动入口一律 command 形态（默认进模型 Skill 列表；禁带 `disable-model-invocation`，实测该键连用户 `/` 菜单一并藏掉）；需被 agent / 流程加载的方法论用 skill，内容自闭环的可同时留 `/` 显式调（双角色，配 `argument-hint`）。
 
 ## Skill 设计三原则
 

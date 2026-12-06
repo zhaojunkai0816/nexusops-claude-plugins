@@ -1,6 +1,6 @@
 ---
 name: plugin-structure
-description: "Claude Code 插件工程方法论：组件形态选型（command/skill/agent/hook/CLI）、目录骨架与 manifest、${CLAUDE_PLUGIN_ROOT} 可移植引用、command 调用与交互纪律、agent 结构与字段约束、hook 失败静默与跨平台兼容、校验排障。当用户要「建插件、搭插件骨架、写 plugin.json、写 command/agent/hook、组件不加载、hook 不触发、插件发版前自检」或提到插件结构、manifest、auto-discovery、CLAUDE_PLUGIN_ROOT、matcher、exit 2 时使用。"
+description: "用户要「建插件、搭插件骨架、写 plugin.json、写 hook、排查组件不加载、排查 hook 不触发、插件发版前自检」或提到插件结构、manifest、auto-discovery、CLAUDE_PLUGIN_ROOT、matcher、exit 2 时加载。Claude Code 插件工程方法论。"
 user-invocable: false
 ---
 
@@ -13,7 +13,7 @@ user-invocable: false
 | 场景 | 读哪节 |
 | --- | --- |
 | 从零搭一个插件 | 一 → 三顺序读 |
-| 写命令 / 收参数 / 弹窗交互 | 四 |
+| 写命令 / 收参数 / 弹窗交互 | `plugin-dev:command-design` |
 | 写子代理 / 调触发 | 五（设计方法论查 `plugin-dev:agent-design`） |
 | 写 hook / 跨平台兼容 | 六 |
 | 对照官方实践做全插件评估 | 八（流程细读 [benchmark-eval.md](references/benchmark-eval.md)） |
@@ -33,6 +33,7 @@ user-invocable: false
 | 进程内事件处理或界面呈现 | mod 型（仅 Claude Code） |
 
 - 纯手动入口一律 command，不新增 `disable-model-invocation` 的入口 skill。
+- 内容自闭环的方法论 skill 可双角色：既被模型自动加载，也留默认可 `/` 调并配 `argument-hint`，不另造薄 command。
 - 方法论、模块、规范一律 skill。
 - command frontmatter 禁带 `disable-model-invocation`：官方口径「只禁模型」，实测 v2.1.332 连用户 `/` 菜单一并藏掉；command 默认进模型 Skill 列表。
 - 插件禁自带常驻 MCP server。工具能力用 CLI 型，唯一例外是项目级 opt-in 的图谱读取端。
@@ -103,35 +104,7 @@ user-invocable: false
 
 ## 四、command
 
-command 是用户敲 `/插件:命令名` 手动触发的 Markdown 指令文件。正文写给 Claude，写祈使句，不写用户向话术。
-
-### frontmatter
-
-frontmatter 团队口径：
-
-| 字段 | 口径 |
-| --- | --- |
-| `description` | 一句话能力，给 `/help` 与命令列表用；不写路由与边界矩阵 |
-| `argument-hint` | 只写「命令后跟一段什么」的人话示例；禁 `--flag` 选项清单 |
-| `allowed-tools` | 按需收窄；Bash 用前缀白名单；多阶段命令加 TodoWrite |
-| `disable-model-invocation` | 禁带：实测 v2.1.332 连用户 `/` 菜单一并藏掉，命令无法调用 |
-| `model` | 缺省继承会话；重分析任务才显式指定 |
-
-### 调用与交互
-
-调用形态是「命令 + 一段描述」：
-
-- `$ARGUMENTS` 当自由文本理解，从用户话里提取目标、范围、约束。
-- 禁设计 `--flag` 语法。位置参数只用于天然离散的 PR 号、文件路径。
-- 缺信息先分析再问：能按项目现状取默认的，取默认并在开工时报一句。
-- 用户拍板的选项用 AskUserQuestion 弹窗，单次 ≤4 题，超了分批。
-- 整份命令正文单职责，只写本命令。
-- 正文不写跨入口职责矩阵，需要转交时只写一句重定向命令。
-- 分工写 description 一句加插件 README 一处。
-- 多阶段命令开头用 TodoWrite 按阶段建任务，进入置 in_progress、完成置 completed。
-- 编排类命令开跑先预告人工决策点。
-- 重操作报预估量与耗时。
-- 收尾必给「下一步精确命令」，可直接粘贴并附一行理由。
+command 是用户敲 `/插件:命令名` 手动触发的 Markdown 指令文件。正文写给 Claude，写祈使句，不写用户向话术。形态判据、frontmatter 字段口径、调用形态与交互纪律、正文结构与评审清单一律查 `plugin-dev:command-design`，本节只留工程侧的上下文注入约束。
 
 ### 上下文注入
 

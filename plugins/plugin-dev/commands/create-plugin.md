@@ -10,7 +10,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 开工先做两件事：用 TodoWrite 按下面八个阶段建任务清单（进入置 in_progress、完成置 completed）；向用户预告需要拍板的决策点（阶段 2 组件表、阶段 3 澄清问题、阶段 6 修复与否）。
 
-初始需求：$ARGUMENTS
+从 $ARGUMENTS 读初始需求，提取目标、范围、约束。
 
 方法论细节不在本命令展开，按阶段指示加载 `plugin-dev` 插件对应 skill。
 
@@ -21,16 +21,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 阶段 2 · 形态与组件规划
 
-加载 `plugin-dev:plugin-structure`（读「形态选型」「目录骨架」节），把需求拆成组件。**每个能力先过形态判据再定组件类型**：
-
-| 能力特征 | 形态 |
-| --- | --- |
-| 用户敲 `/` 手动触发 | command |
-| 模型按语义自动加载的方法论/规范 | skill |
-| 编排中可并行的自主执行角色 | agent |
-| 事件驱动的自动检查/注入 | hook |
-| 连外部工具/服务 | skill 直调标准 CLI，不建 MCP 组件 |
-| 插件级配置模板 | 不建；配置归项目本地配置载体，凭据禁入库 |
+加载 `plugin-dev:plugin-structure`（读「形态选型」「目录骨架」节），每个能力先过形态判据表再定组件类型，判据不在此复制。另加一条：插件级配置模板不建，配置归项目本地配置载体，凭据禁入库。
 
 产出组件表并向用户确认（AskUserQuestion）：
 
@@ -66,11 +57,12 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 按组件类型动手，统一加载 `plugin-dev:plugin-structure` 的对应节；硬口径如下：
 
 - **skill**：加载 `plugin-dev:skill-design`。
-  - description 第三人称正向触发前置、不写工作流总结。
+  - description 祈使语气、正向触发前置、能力至多一句、不写工作流总结。
   - 正文祈使句写给模型、只写模型不知道的程序性知识。
   - 条件性内容才进 references/。
+  - 判据句对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
   - 写完跑三机检（prose-style / skill-dup / skill-vocab）零 ERROR。
-- **command**：读 `plugin-dev:plugin-structure` 第四节。
+- **command**：加载 `plugin-dev:command-design`；工程侧的上下文注入约束读 `plugin-dev:plugin-structure` 第四节。
   - 调用形态 = 命令 + 一段描述（禁 --flag 语法）。
   - argument-hint 写人话示例；多阶段命令带 TodoWrite。
   - 正文只写本命令。
@@ -90,9 +82,10 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 1. 派 `plugin-dev:plugin-validator` agent 全量校验（结构/清单/组件/安全）。
 2. 必改项当场修；建议项列给用户决定。
 3. skill 组件补机检（三机检零 ERROR，references 与 SKILL.md 同口径人工收敛）。
-4. agent 组件跑 `agent-check.py`，零 ERROR；触发与任务试派按 `plugin-dev:agent-design` 第八节。
-5. `claude plugin validate <插件目录>` 收尾确认。
-6. 报告结论并问用户：现在修，还是先进实测。
+4. command 组件跑 `command-check.py`，零 ERROR；走查按 `plugin-dev:command-design` 第八节。
+5. agent 组件跑 `agent-check.py`，零 ERROR；触发与任务试派按 `plugin-dev:agent-design` 第八节。
+6. `claude plugin validate <插件目录>` 收尾确认。
+7. 报告结论并问用户：现在修，还是先进实测。
 
 ## 阶段 7 · 实测
 

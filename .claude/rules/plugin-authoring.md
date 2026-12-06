@@ -45,7 +45,7 @@ paths:
   - `description`：写法以 [`known-bad-patterns.md`](known-bad-patterns.md) 反模式八 / 十九为准（触发词前置、不写工作流总结、不写否定边界与归属路由；正文只保留执行/安全约束）。
   - `argument-hint`（可选；只写「命令后跟一段什么描述」的人话示例，如 `<需求描述，如：做认证管理>`；**禁**写开关语法/选项清单——调用是「命令 + 一段描述」，选项由模型分析后经 AskUserQuestion 问）
   - `allowed-tools`
-- **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏。
+- **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏；内容自闭环的方法论 skill 可双角色（既被模型自动加载，也留默认可 `/` 调并配 `argument-hint`），不另造薄 command。
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`；项目规范指针只用 `context-layering.md` 的 canonical 条件句。
 - 正文对 Claude 写指令（祈使句），不写给用户。
 - **skill 共享契约层（插件根 `references/`）**：出现插件级契约层先过 `plugin-dev:skill-design` 九拆分判据——大多数 skill 共读同一契约 = 切分过碎，该合成一个方法 skill（契约内联正文），不建契约层；确属少数 skill 共享的口径文件放插件根 `references/`，skill 内以 `../../references/<文件>` 引用；**单消费者文件禁上浮**——只被一个 skill 消费的配方放该 skill 自己的 `references/`（判据：数消费面，<2 即下沉）。

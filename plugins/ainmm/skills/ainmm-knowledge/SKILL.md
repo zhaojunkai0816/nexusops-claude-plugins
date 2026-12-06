@@ -1,6 +1,6 @@
 ---
 name: ainmm-knowledge
-description: "项目知识库建设与整理方法论。当用户要「设计 docs 目录/知识库结构/建知识库/docs 迁移/知识库落位/写知识文档/什么该写 docs/知识放哪/SOP 怎么写/知识库审计/文档过期/保鲜/漂移/知识怎么查/按目录路由查文档/todo 怎么写/memory 怎么写/待办记哪/记忆存哪」时使用。"
+description: "用户要「设计 docs 目录、建知识库、做 docs 迁移、写知识文档、定知识放哪、写 SOP 文档、审计知识库或查文档过期、查知识怎么找、写 memory 条目、写 todo」或提到知识漂移、知识保鲜时加载。项目知识库建设与整理方法论。"
 user-invocable: false
 ---
 

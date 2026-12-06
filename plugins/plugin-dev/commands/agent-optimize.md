@@ -10,7 +10,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 ## 开工前
 
-- TodoWrite 建四阶段任务（基线 → 范围 → 手术 → 复验），进入置 in_progress、完成置 completed。
+- TodoWrite 建五阶段任务（基线 → 分析 → 确认 → 手术 → 复验），进入置 in_progress、完成置 completed。
 - 向用户预告需要拍板的决策点：手术范围、是否连带相邻 agent 与 skill、删除类改动。
 - 对象按 $ARGUMENTS 自由文本理解（agent 文件 / 插件名皆可）。
 - 缺项用 AskUserQuestion 问一句：优化哪个 agent 或插件。
@@ -31,11 +31,14 @@ python3 <plugin-dir>/scripts/agent-check.py <对象>
 - 有真实派发记录或输出样本就一并收集，没有就向用户要一个典型任务。
 - 症状归类：不触发、误触发、输出漂移、越权、返回过长、提示词膨胀。
 
-## 阶段二 · 范围确认
+## 阶段二 · 分析报告与确认
 
-- 按「手术清单」把问题逐条列出，按影响排序。
-- AskUserQuestion 确认（单次 ≤4 题）：只修目标 agent，还是连带相邻 agent 与 skill；删除类改动逐项拍板。
-- 能从清单与项目现状定死的直接执行，开工时报一句「我按 X 处理」。
+产出一份分析报告，先给用户看、确认后才动文件。每项发现必须配优化方法，不让用户在零信息下拍板：
+
+- 按「手术清单」的「顺序」把问题归成七类，按影响排序。
+- 每项发现三栏：症状（原文行号证据）/ 优化方法（动手术清单哪一条、怎么动）/ 风险（语义漂移与保守选项，拿不准标「建议保留」）。
+- AskUserQuestion 确认（单次 ≤4 题，超了分批）：按报告逐项拍板做 / 不做；只修目标 agent，还是连带相邻 agent 与 skill；删除类改动逐项拍板。
+- 用户认可范围后开手术；未确认项保持原样并在收尾列出。
 - 需要写法判据时加载 `plugin-dev:agent-design` 第六、七节。
 
 ## 手术清单

@@ -8,9 +8,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 从零设计并编写一个子代理：定位取证 → 设计决策与澄清 → 编写 → 机检与试派 → 下一步精确命令。方法论在 `plugin-dev:agent-design`，本命令只做编排。
 
-**开工**：TodoWrite 建四阶段任务（定位 → 设计 → 编写 → 复验），进入置 in_progress、完成置 completed。向用户预告需要拍板的决策点（触发场景、角色边界、工具面、输出契约）。
+开工：TodoWrite 建四阶段任务（定位 → 设计 → 编写 → 复验），进入置 in_progress、完成置 completed。向用户预告需要拍板的决策点（触发场景、角色边界、工具面、输出契约）。
 
-**对象**：$ARGUMENTS 按自由文本理解，是一段「要什么 agent」的描述或新 agent 的落点。存量 agent 的优化手术不在本命令 → `/plugin-dev:agent-optimize`。缺项用 AskUserQuestion 问一句：要写一个承担什么职责的 agent。
+对象：$ARGUMENTS 按自由文本理解，是一段「要什么 agent」的描述或新 agent 的落点。存量 agent 的优化手术不在本命令 → `/plugin-dev:agent-optimize`。缺项用 AskUserQuestion 问一句：要写一个承担什么职责的 agent。
 
 ## 阶段一 · 定位与取证
 
@@ -51,6 +51,7 @@ system prompt：
 - 项目专属信息不写死，让 agent 运行时 Grep 或 Read。
 - 方法论引用完整 `插件名:skill名`。
 - 大块产物落盘，返回路径与摘要。
+- 判据句写完对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
 
 每完成一处更新 TodoWrite。
 

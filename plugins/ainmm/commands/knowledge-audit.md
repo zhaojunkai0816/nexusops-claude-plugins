@@ -20,12 +20,12 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 ## 不做（转交）
 
 - 要把问题改掉 → `/ainmm:knowledge-organize`
-- 纯增量漂移 → 项目上下文对账
+- 纯增量漂移 → `/ainmm:ainmm-update`
 
 ## 阶段 0 · 预检
 
 - 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI / 旧项目回退 `config ainmm`）。缺失 = 内置默认，不阻塞。
-- 方法论加载（MANDATORY）：加载一次 `ainmm:ainmm-knowledge`，未加载不开始；结构判定读其 `references/structure.md`，写法判定读其 `references/content.md`。加载失败 → 如实标「未加载方法论，按通用方法执行」，不静默冒充。
+- 方法论加载：先加载一次 `ainmm:ainmm-knowledge`；结构判定读其 `references/structure.md`，写法判定读其 `references/content.md`。Skill 工具不可用时直接 Read 对应 reference（`${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/`）；reference 也读不到才如实标「未加载方法论，按通用方法执行」，不静默冒充。
 - CRG 可用性：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
 

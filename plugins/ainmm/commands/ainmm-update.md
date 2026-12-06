@@ -42,6 +42,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 ## 第 0 步：强制迁移（每次必跑）
 
+先跑探针，全部零命中时输出「无需迁移」并进入下一步，不逐小节扫：
+
+- `.mcp.json*` 没有退役 server 名，CRG command 为 `uvx`。
+- 项目根没有 `workspace.*`、旧 `project.local`、`.claude/nexusops-plugins.yaml`、`.claude/ainmm-knowledge.yaml`；`.claude/settings.local.json` 无 `env` 段。
+- AGENTS.md / docs / rules / pitfalls 没有旧载体引用；`.gitignore` 已排除 `project.local.yaml` 与 `.mcp.json`。
+- `project.example.yaml` 与 `.mcp.json.example` 在位。
+
 用户说「只看不动」时本步只报告不写盘。
 
 ### 退役 MCP 条目
@@ -60,6 +67,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 - 迁移来源：项目根旧 `workspace.local` / `workspace.example` / `workspace.local.example` / 旧 `project.local`（无 `.yaml` 后缀的 KEY=value）。
   - 另含旧 `.claude/settings.local.json` 的 `env` 约定 KEY（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）。
 - 解析后合并进 `project.local.yaml` 的 `nexusops.env`：已有 KEY 不覆盖，冲突列清单。
+  - 删除旧文件前过两道门：旧文件每个非空 KEY 在 `project.local.yaml` 有对应行（冲突项除外），且文件可解析；任一不过停下报告，不删源文件。通过后先把旧文件拷为 `<旧文件>.bak` 再删。
 - 带组织前缀的生成 KEY 去前缀改名：`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，同步改生成物里的引用。
 - `DOC_AUTHOR`（含带前缀变体）不再使用 → 从两份 yaml 删除并清理生成物引用。
 - 工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留。

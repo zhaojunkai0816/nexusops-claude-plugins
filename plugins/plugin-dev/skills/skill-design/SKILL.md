@@ -1,6 +1,6 @@
 ---
 name: skill-design
-description: "Agent Skill 设计方法论：SKILL.md 规范与三层渐进加载、description 触发写法与边界纪律、写作编排（祈使句/黑白名单/模板资产化/元内容与级联收敛）、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁与防膨胀纪律。当用户要「写 skill、设计 skill、新建或改进 SKILL.md、description 怎么写、skill 不触发/误触发、精简 skill、skill 太啰嗦、skill 怎么测试验证、选哪种设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、评测工具链时使用。"
+description: "用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 description、排查 skill 不触发/误触发、精简 skill、测试 skill、选设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、评测工具链时加载。Agent Skill 设计方法论。"
 user-invocable: false
 ---
 
@@ -14,7 +14,7 @@ user-invocable: false
 | --- | --- |
 | 新写一个 skill | 一~五 顺序读，拆分拿不准读九；要重流程评测再读六 |
 | 触发不好（不触发/误触发/触发率低） | 二 |
-| 设计调用形态 / 参数与交互 | 二（调用形态） |
+| 设计调用形态 / 参数与交互 | `plugin-dev:command-design` 第三节 |
 | skill 膨胀要精简 | 四 |
 | 选设计模式/组合 | 七 |
 | 判断该一个 skill 还是拆多个；reference 该合还是拆 | 九 |
@@ -56,8 +56,8 @@ description 决定 skill 能否被想到、被正确加载。要点：
    （只有触发条件 → agent 会读正文）
 ```
 
-- 祈使语气 + 聚焦用户意图，不写 skill 内部机制。「当用户要…/或提到…」把用户会自然说的关键词放进去。
-- description 只写能力 + 正向触发。
+- 祈使语气：用户要「…」或提到 … 时加载。聚焦用户意图，不写 skill 内部机制，把用户会自然说的关键词放进去。
+- 正向触发在前，能力至多一句概括，不铺目录式内容清单；触发短语 ≤10、关键词 ≤8。
 - 不写「不要用于」否定边界，也不写「归 X / 查 X」归属路由。
 - 正文只保留执行/安全约束。
   - 跨 skill 引用只保留两类：顺序/前置状态（`Use AFTER …`）与必须换入口的语义区分（指向具体命令）。
@@ -105,18 +105,7 @@ description 的成本是全量常驻的：每轮会话所有 skill 的 name + de
 
 ### 调用形态：命令 + 一段描述（不设参数语法）
 
-调用入口的形态是「命令/点名 + 一段自由描述」，不是「命令 + 一堆开关」。设计时按这条走：
-
-- `$ARGUMENTS` 当自由文本理解：从用户话里提取目标、范围、约束。
-- 禁设计 `--flag` 参数语法（用户记不住，写提示也劝退）。
-- `argument-hint` 只放人话示例：写「命令后跟一段什么描述 + 一个例子」。
-  - 如 `"<需求描述，如：做认证管理，覆盖登录/个人资料>"`。
-  - 不写开关清单、字段枚举、模式列表。
-- 缺信息先分析再问：能按项目现状/最佳实践取默认的，取默认并在开工时报一句「我按 X 处理」。
-  - 只有真正属于用户拍板的才问：范围裁剪、删除确认、轨道/风格选择、授权依据。
-- 要问就用 AskUserQuestion：选择题用弹窗，不用聊天文本。
-- 单次最多 4 题，超了分多次连续问，不把选项压缩成参数。
-- 问之前先取证：扫项目、查现状、列出候选与推荐（建议 A 与备选 B 各自理由），不让用户在零信息下做选择题。
+调用入口的形态是「命令/点名 + 一段自由描述」，不是「命令 + 一堆开关」。`$ARGUMENTS` 当自由文本理解，禁设计 `--flag` 参数语法（用户记不住，写提示也劝退）。`argument-hint` 写法、缺项处理与 AskUserQuestion 纪律一律查 `plugin-dev:command-design` 第三节，本节不复述。
 
 ## 三、构建三原则
 

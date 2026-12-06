@@ -1,16 +1,7 @@
 ---
 description: 对存量 skill 做优化手术的手动入口：基线机检 → 分析报告（每项发现内涵优化方法）→ 用户确认 → 逐项手术 → 复验数字 → 下一步命令
 argument-hint: <skill 目录、SKILL.md 或插件名，如：plugins/java/skills/junit>
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - Bash
-  - TodoWrite
-  - AskUserQuestion
-  - Skill
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
 ---
 
 # skill 优化手术

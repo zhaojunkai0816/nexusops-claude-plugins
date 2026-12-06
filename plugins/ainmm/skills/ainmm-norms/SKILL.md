@@ -1,6 +1,6 @@
 ---
 name: ainmm-norms
-description: "AINMM 协作规范方法论。当用户要「协作流程、置信度路由、SOP、memory 怎么存、project.local.yaml、Gate 验证门、陷阱清单、代码探索方式怎么选、AGENTS.md 怎么写」时使用。"
+description: "用户要「定协作流程、定置信度路由、写协作 SOP、定 memory 存放约定、配 project.local.yaml、定 Gate 验证门、定陷阱清单分层、选代码探索方式、写 AGENTS.md 骨架」时加载。AINMM 协作规范方法论。"
 user-invocable: false
 ---
 
@@ -12,7 +12,7 @@ user-invocable: false
 
 1. 前置断言：复述目标与可验证成功标准。
 2. 置信度路由：按表决定自动、标记、暂停或拒绝。
-3. 8 阶段 SOP：目标 → 状态 → 上下文 → 分块 → 链路 → 校准 → 验证 → 回写。每阶段完成判据见 [collaboration-contract.md](references/collaboration-contract.md) 的 §3。委派型待确认点收账与待办格式见同文 §3.1 / §3.2。
+3. 8 阶段 SOP：目标 → 状态 → 上下文 → 分块 → 链路 → 校准 → 验证 → 回写。每阶段完成判据见 [collaboration-contract.md](references/collaboration-contract.md) 的「8 阶段协作 SOP」节。委派型待确认点收账与待办格式见同文「待确认点决策收账」「待办记录格式」节。
 4. 后置断言：用 Gate 证据，不用「我觉得对了」。
 
 | 置信度 | 动作 |

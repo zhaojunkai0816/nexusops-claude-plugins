@@ -97,8 +97,8 @@
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 上下文演进与项目知识库：/ainmm:ainmm-update 漂移对账 + /ainmm:ainmm-eval harness 效果评估 + 知识库三入口 /ainmm:knowledge-organize 整理、/ainmm:knowledge-audit 体检、/ainmm:knowledge-curate 生命周期治理；ainmm-init 上下文初始化 + 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "6.10.2"
+      "description": "AI Native 上下文演进与项目知识库：ainmm-update 漂移对账、ainmm-eval 效果评估，knowledge 三入口管知识库整理、体检与生命周期治理；附上下文初始化、协作规范、学习沉淀、观测与知识库方法论 skill",
+      "version": "6.10.3"
     },
     {
       "name": "autotest",
@@ -344,7 +344,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill、Agent 与插件工程一体插件：skill 设计/优化，agent 设计与优化，加插件结构、command/hook 工程与校验入口。管 skill、agent 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "6.2.2"
+      "version": "6.2.3"
     },
     {
       "name": "project",

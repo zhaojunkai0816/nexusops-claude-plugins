@@ -1,6 +1,6 @@
 ---
 name: agent-design
-description: "单 agent 设计与优化方法论：角色拆分判据、description 调度写法、system prompt 结构、插件 frontmatter 字段口径、输出契约与返回纪律、质量评审清单与优化手术。当用户要「写 agent、设计 subagent、新建或改进 agent、agent 不触发/误触发、agent 输出不稳、agent 工具权限怎么给、agent 太啰嗦、评审 agent、优化 agent」或提到 subagent frontmatter、system prompt、disallowedTools、omitClaudeMd、agent memory 时使用。"
+description: "用户要「写 agent、设计 subagent、新建或改进 agent、排查 agent 不触发/误触发、修 agent 输出不稳、定 agent 工具权限、精简 agent 提示词、评审 agent、优化 agent」或提到 subagent frontmatter、system prompt、disallowedTools、omitClaudeMd、agent memory 时加载。单 agent 设计与优化方法论。"
 user-invocable: false
 ---
 
@@ -161,9 +161,10 @@ description: 先读 diff，再按清单逐项检查，最后输出报告。不�
 1. 取基线：跑 agent-check 机检，记录一次真实派发与一次真实任务输出。
 2. 归类问题：不触发、误触发、输出漂移、越权、返回过长、提示词膨胀。
 3. 排序：不触发最先修，其次输出契约与权限，最后文风。
-4. 逐项改：一次只改一类问题，保留其余行为。禁整篇重写。
-5. 复验：重跑机检，重做双向试派与真实任务。
-6. 交付：列改动项、前后差异、剩余风险。
+4. 出分析报告并经用户确认：每项发现写症状（原文行号）、优化方法、风险；未确认不动文件。
+5. 逐项改：一次只改一类问题，保留其余行为。禁整篇重写。
+6. 复验：重跑机检，重做双向试派与真实任务。
+7. 交付：列改动项、前后差异、剩余风险。
 
 常见症状与手术：
 

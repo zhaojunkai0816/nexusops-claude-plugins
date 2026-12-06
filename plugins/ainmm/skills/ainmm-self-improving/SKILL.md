@@ -1,6 +1,6 @@
 ---
 name: ainmm-self-improving
-description: "任务收尾沉淀经验与踩坑（用户纠正、被驳回路径、反直觉结论）、把重复操作升级为 skill/hook 并回写经验效果。当用户要「沉淀经验/记一下这次的教训/踩坑要不要记下来/用户纠正了什么记住/经验回写/重复操作固化成 skill/这个流程每次都手写要不要沉淀成工具/Self-Improving/任务收尾做回写/问某次试错值不值得记」时使用。"
+description: "用户要「沉淀经验、记本次教训、判踩坑要不要记、记住用户纠正、把重复操作固化成 skill、判某次试错值不值得记、做任务收尾回写」或提到 Self-Improving 时加载。任务收尾沉淀经验与踩坑的方法论。"
 user-invocable: true
 argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 ---
@@ -20,7 +20,7 @@ argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 | 5 | 跑近重复检查 | 无 ≥0.85 平行副本，或已合并改写 |
 | 6 | 报 outcome + 摩擦事件 | 失败给一句话原因；纠正/驳回逐条上报；工具缺失跳过并说明 |
 
-中途被打断或上下文压缩前，未提取完的学习事件落 `.claude/todo/<YYYYMMDD>-<slug>.md`，条目格式按 `ainmm:ainmm-norms` collaboration-contract「待办记录格式」（§3.2）。下次会话续提，事件不随会话蒸发。
+中途被打断或上下文压缩前，未提取完的学习事件落 `.claude/todo/<YYYYMMDD>-<slug>.md`，条目格式按 `ainmm:ainmm-norms` 的 collaboration-contract「待办记录格式」节。下次会话续提，事件不随会话蒸发。
 
 ## 知识载体
 

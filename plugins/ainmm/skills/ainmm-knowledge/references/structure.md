@@ -24,7 +24,7 @@ nexusops-knowledge docs new <type> --slug <kebab>
 - 落点约定真相源：装配时把 AGENTS.md「目录结构」段补丁落盘（agile-dev 各角色读它拿落点），不另产 rules 薄索引。
 - 目录形态：spec 目录镜像 requirements（逐字一致，禁在 `docs/spec/` 根下平铺）。
   - story 文件名 `story-<简短标识>.md`，与需规 story 同名。feature 共享基线固定 `_baseline.md`。
-  - 命名细则与内容规约归 `product-design:product-design-method` 的 `requirements-lifecycle` §4–5。
+  - 命名细则与内容规约归 `product-design:product-design-method` 的 `requirements-lifecycle`「requirements/ 三层结构与命名」「spec/ 目录、命名与内容」两节。
 - AGENTS.md 目录段补丁（本组装配时追加）：
 
   ```markdown

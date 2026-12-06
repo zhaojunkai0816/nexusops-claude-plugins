@@ -1,8 +1,8 @@
 ---
 name: ainmm-init
-description: "AI 上下文初始化方法论：项目冷启动扫描真实信息，生成 AGENTS.md 地图、docs/ 骨架、MEMORY.md、project-workspace 工作空间初始化命令与机器私有信息收口，装配协作机制 rules 与提交门禁，可选装版本模块 / 知识库结构 / CRG 接入。当用户要「初始化 AI 上下文、新项目冷启动、生成 AGENTS.md、建项目上下文与知识库、老项目上车」时使用。"
+description: "用户要「初始化 AI 上下文、新项目冷启动、生成 AGENTS.md、建项目上下文、老项目上车」时加载。AI 上下文初始化方法论。"
 user-invocable: false
-allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*), Bash(python ${CLAUDE_SKILL_DIR}/scripts/*), Bash(py ${CLAUDE_SKILL_DIR}/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins *), Bash(git *), TodoWrite, AskUserQuestion, Skill
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*), Bash(python ${CLAUDE_SKILL_DIR}/scripts/*), Bash(py ${CLAUDE_SKILL_DIR}/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins *), Bash(git branch *), Bash(git rev-parse *), Bash(git status *), Bash(git ls-files *), TodoWrite, AskUserQuestion, Skill
 ---
 
 # ainmm-init
@@ -160,8 +160,7 @@ copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模�
   - 机器私有路径引用 KEY。
   - 扫不到保留 `<按项目实际填>`，不臆造。
   - 已有 AGENTS.md：用户确认覆盖才重生成。否则跳过，docs / MEMORY / rules 照建。
-- 完成判据：两校验退出 0。
-- 读文件自答三问全答上。
+- 完成判据：两校验退出 0；读文件自答三问全答上。
 
 ### 步骤 7：生成 docs 骨架
 
@@ -217,12 +216,11 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
 - Q2 启用：拷 `version-gate.sh` 到 `scripts/`。
   - 源 `project:version-management`，固定 `freeze`。
   - 脚本自动接 pre-commit。
-- husky 项目传 `--husky <子包>/.husky`。
+- husky 项目传 `--husky <子包>/.husky`，相对路径按项目根解析。
+- hooks 目录不在项目内（全局或上层 `core.hooksPath`）或项目不是 git 仓时，安装器退出 2：停下如实报告，不绕过，不在项目外写 hook。
 - 幂等：已有项目脚本不覆盖（`--force` 覆盖），转发 hook 可重跑。
 - 退出码：0 成功 / 1 部分跳过 / 2 用法或前置错误。
-- 完成判据：`--dry-run` 无待写项。
-- 三转发 hook 在位。
-- 未启用版本则 pre-commit 无版本行。
+- 完成判据：`--dry-run` 无待写项；三转发 hook 在位；未启用版本则 pre-commit 无版本行。
 
 ### 步骤 10：观测脚手架清理
 
@@ -256,7 +254,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
    - 物料漂移 `/ainmm:ainmm-update`。
    - 数据积累 `ainmm:ainmm-observation`。
    - 跑需求流的项目按 AGENTS.md「目录结构」段落点。
-4. 用户可见文本不出现 ML 等级、规则 ID、脚本名、环境变量，换成结果语言。
+   - 用户可见文本不出现 ML 等级、规则 ID、脚本名、环境变量，换成结果语言。
 
 完成判据：
 - 三问答全。

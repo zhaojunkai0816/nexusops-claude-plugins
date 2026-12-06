@@ -13,7 +13,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 ## 不做（转交）
 
 - 文档生命周期去留（该不该留、该归谁）→ 人工决定（本命令只标 `delete-candidate`）
-- 纯机械增量漂移（链接 / 规则过时）→ 项目上下文对账
+- 纯机械增量漂移（链接 / 规则过时）→ `/ainmm:ainmm-update`
 - 老项目整体结构重组 → `/ainmm:ainmm-update` 的 docs 结构对账
 - 根 `README.md` 门面正文与 `AGENTS.md` 地图正文的整篇重写 → 不在本命令；只机械同步 `AGENTS.md` 目录结构段与根 README 的仓库组成行。用户点名要改时先确认职责边界，别把项目门面压成指针索引。
 
@@ -38,7 +38,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
   - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，不静默假装用了。
 - CRG 可用性：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
-- 续跑检测：目标报告目录已有 `progress.json` 且未完成项 > 0（`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" summary --file <目录>/progress.json`）→ AskUserQuestion 问续跑还是重来。
+- 续跑检测：目标报告目录已有 `progress.json` 且未完成项 > 0（`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" summary --file <目录>/progress.json`）→ AskUserQuestion 问续跑还是重来。
   - 重来须先删旧进度文件；续跑不重做 done 项、不重复写盘。
 
 ## 阶段 1 · 审计（只读）
@@ -61,21 +61,14 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 - `audit.md`：六维摘要 + 逐项证据（`file:line`）+ 评分
 - `actions.json`：动作表（schema 见下）
-- `progress.json`：可续跑进度：`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" init --file <报告目录>/progress.json --id <YYYYMMDD>-<slug> --kind knowledge-refactor --baseline "$(git rev-parse --short HEAD)" --item <动作id>（逐个）`，项 ID 与 `actions.json` 的动作 id 一一对应
+- `progress.json`：可续跑进度：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" init --file <报告目录>/progress.json --id <YYYYMMDD>-<slug> --kind knowledge-refactor --baseline "$(git rev-parse --short HEAD)" --item <动作id>（逐个）`，项 ID 与 `actions.json` 的动作 id 一一对应
 - 配置缺失时附可粘贴的 `nexusops.knowledge` 片段
 
 ### 审计六维
 
-| 维度 | 判定 | 证据 |
-| --- | --- | --- |
-| 结构 | 规范目录、命名、落位与 spec 镜像 | `docs check` + `ainmm:ainmm-knowledge` |
-| 覆盖 | 各域文档覆盖态（covered/thin/missing） | CRG + 代码扫描 + `documents[]` 计划 |
-| 深度 | 按文档类型深度契约核对（见 content.md） | 脚本指标 + 语义复核 |
-| 格式 | 文头、保鲜字段、相对链接、目录与排版 | `docs check` + `audit` prose 指标 |
-| 保鲜 | `source_files`/`anchor_commit` 与未纳管 | `docs drift` |
-| 过程泄漏 | 过程产物引用、绝对路径、墓碑句 | 脚本 + `docs check` |
+按 `ainmm:ainmm-knowledge` 的 `references/audit.md` 审计六维逐项核（结构 / 覆盖 / 深度 / 格式 / 保鲜 / 过程泄漏），判定标准与证据表以该 skill 为准，不在此复制。深度契约读其 `references/content.md`。
 
-- 格式排版基线：正文块 ≤300 字、无嵌套全角括号、标题不跳级、无超长小节；过程产物指 `.claude/specs|todo|plans|reports`。
+- 格式排版基线：正文块 ≤500 字、无嵌套全角括号、标题不跳级、无超长小节；过程产物指 `.claude/specs|todo|plans|reports`。
 
 ### 动作表 schema（`actions.json`）
 
@@ -107,7 +100,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 汇总：P0/P1/P2 数量、按目录分布、预计子代理数/批次/耗时、是否写配置。用 `AskUserQuestion` 一次问范围：全部整理（推荐） / 仅 P0 / 选目录 / 先看报告。用户明确说「不用问了，全做」时跳过确认按全部执行。不逐条骚扰。
 
-阶段 3–5 逐项记录进度（`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py"`，`--file <报告目录>/progress.json` 下同）：每个动作执行前 `start <动作id>`、落盘且回归通过后 `complete <动作id>`、失败 `fail <动作id> --reason "<一句话>"`（不中断其余，继续下一项）、范围外确认不做 `skip <动作id> --reason`。中断后重入走阶段 0 的续跑检测，重放只做未完成项。
+阶段 3–5 逐项记录进度（`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py"`，`--file <报告目录>/progress.json` 下同）：每个动作执行前 `start <动作id>`、落盘且回归通过后 `complete <动作id>`、失败 `fail <动作id> --reason "<一句话>"`（不中断其余，继续下一项）、范围外确认不做 `skip <动作id> --reason`。中断后重入走阶段 0 的续跑检测，重放只做未完成项。
 
 ## 阶段 3 · 格式规范化（全量，不只修命中的）
 
@@ -171,7 +164,7 @@ findings: <审计发现>
 
 ## 阶段 6 · 复核与迭代
 
-跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。
+跑验收记分卡。未达标且轮次 < `refactor.max_rounds` → 只针对剩余缺口再走一次阶段 4–5（缺口清单 = `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" pending` 的 failed / pending 项）；仍不达标 → 如实列残留项与原因，不硬凑。
 
 收尾同步（只做机械对账，不重写正文）：
 
@@ -192,13 +185,13 @@ findings: <审计发现>
 | 目录 | `docs/README` 目录表与知识地图一致 |
 | 规范 | `docs check` 零 ERROR，WARN 均复核记理由 |
 
-- 验收明细：入口 README 免文头；正文块 ≤300 字、标题不跳级；`depth_score` 阈值取 `audit.depth_threshold`（默认 0.7）；`docs drift` 例外须在报告注明。
+- 验收明细：入口 README 免文头；正文块 ≤500 字、标题不跳级；`depth_score` 阈值取 `audit.depth_threshold`（默认 0.7）；`docs drift` 例外须在报告注明。
 
 ## 阶段 7 · 收尾
 
 对用户怎么说：先说结论（知识库整理到什么程度、主要改了什么），再给报告路径与验收记分卡，最后列残留项与下一步精确命令；用户可见文本不出现内部代号（脚本名、内部枚举），报告文件里可以保留。
 
-- 报告落 `.claude/reports/ainmm/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令；附进度摘要（`"${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" summary`：done/failed/skipped 计数与失败记录），收尾 `phase report`。
+- 报告落 `.claude/reports/ainmm/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令；附进度摘要（`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/progress.py" summary`：done/failed/skipped 计数与失败记录），收尾 `phase report`。
 - 删除/归档动作不在本命令执行：标 `delete-candidate`，由人工核对存活副本 / 证据后处置（归位优先）。
 - 改动不自动提交；提示在分支上 review 后提交。
 

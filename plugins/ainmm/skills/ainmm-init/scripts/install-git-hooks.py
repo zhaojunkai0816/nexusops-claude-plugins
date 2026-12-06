@@ -35,16 +35,25 @@ def _run(args):
 
 
 def _git_root(project):
-    """项目 git 根（非 git 仓回退 project 本身）。"""
-    return _run(["git", "-C", project, "rev-parse", "--show-toplevel"]) or os.path.abspath(project)
+    """项目 git 根；非 git 仓返回空串（调用方按前置错误退出）。"""
+    return _run(["git", "-C", project, "rev-parse", "--show-toplevel"])
 
 
 def _hooks_dir(root):
     """Hook 安装目录：优先 git core.hooksPath，否则 <root>/.git/hooks。"""
     hp = _run(["git", "-C", root, "config", "--get", "core.hooksPath"])
     if hp:
-        return hp if os.path.isabs(hp) else os.path.join(root, hp)
+        return os.path.abspath(hp if os.path.isabs(hp) else os.path.join(root, hp))
     return os.path.join(root, ".git", "hooks")
+
+
+def _inside(root, path):
+    """判断 path 是否落在 root 内（解析符号链接后比较；跨盘符视为不在内）。"""
+    root_real = os.path.realpath(root)
+    try:
+        return os.path.commonpath([root_real, os.path.realpath(path)]) == root_real
+    except ValueError:
+        return False
 
 
 def _read(path):
@@ -120,8 +129,22 @@ def main(argv):
     ns = ap.parse_args(argv)
 
     root = _git_root(ns.project)
+    if not root:
+        print("✖ 前置错误：%s 不是 git 仓库或路径不存在，无处安装 git hook。" % ns.project)
+        return 2
     project_scripts = os.path.join(root, "scripts")
-    hook_dir = os.path.abspath(ns.husky) if ns.husky else _hooks_dir(root)
+    if ns.husky:
+        # --husky 相对路径按项目根解析，不按进程 cwd（调用方 cwd 不一定是项目根）
+        hook_dir = ns.husky if os.path.isabs(ns.husky) else os.path.join(root, ns.husky)
+    else:
+        hook_dir = _hooks_dir(root)
+        if not _inside(root, hook_dir):
+            print("✖ 前置错误：hooks 目录不在项目内：%s" % hook_dir)
+            print(
+                "  core.hooksPath 来自全局或上层配置。在本项目执行 "
+                "git config --local core.hooksPath <项目内目录>，或传 --husky <目录>；本工具不向项目外写 hook。"
+            )
+            return 2
     print("项目根：%s" % root)
     print("门禁脚本：%s" % project_scripts)
     print("hook 目录：%s" % hook_dir)

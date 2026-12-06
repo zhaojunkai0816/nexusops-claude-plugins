@@ -1,6 +1,6 @@
 ---
 name: knowledge-author
-description: "知识文档只读起草与重写执行者。当需要按知识库深度契约与域方法论取证并产出完整 markdown 草稿或 unified diff 时使用，常由 /ainmm:knowledge-organize 阶段 5 按域并行派发。"
+description: "知识文档只读起草与重写执行者。当需要按知识库深度契约与域方法论取证并产出完整 markdown 草稿或 unified diff 时使用，常由 /ainmm:knowledge-organize 的深度补全阶段按域并行派发。"
 tools: Skill, Read, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
@@ -36,7 +36,7 @@ skills:
 1. 读取既有文档（若存在）并接收 `notes` 写作引导；先判定 `confirmed` 状态。
 2. 若提供了 `route` 且可用，用 `Skill` 加载对应域方法论；加载失败时降级为已预加载的 `ainmm:ainmm-knowledge` 加代码证据，并在返回摘要标记降级。
 3. 优先用 CRG 工具（显式传 `repo_root`）取模块、调用链与边界证据；CRG 不可用时改用 `Grep` / `Glob` / `Read` 取证，每条结构性断言记录 `file:line`。
-4. 按 `ainmm:ainmm-knowledge` 的深度契约、文头三键规范与正文排版要求起草内容（块 ≤300 字、列举用列表、站内文件用相对链接、链路与架构配 mermaid 图、禁引用 `.claude/specs|todo|plans|reports`）。
+4. 按 `ainmm:ainmm-knowledge` 的深度契约、文头三键规范与正文排版要求起草内容（块 ≤500 字、列举用列表、站内文件用相对链接、链路与架构配 mermaid 图、禁引用 `.claude/specs|todo|plans|reports`）。
 5. 落笔前自查：无派生清单搬运、无绝对路径、无墓碑句；`confirmed=true` 时仅产出 unified diff，否则产出含 frontmatter 的完整 markdown。
 
 # 输出契约

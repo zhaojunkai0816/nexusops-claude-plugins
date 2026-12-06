@@ -8,9 +8,9 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 
 从零设计并编写一个 command 手动入口：定位取证 → 设计决策与澄清 → 编写 → 机检与走查 → 下一步精确命令。方法论在 `plugin-dev:command-design`，本命令只做编排。
 
-**开工**：TodoWrite 建四阶段任务（定位 → 设计 → 编写 → 复验），进入置 in_progress、完成置 completed。向用户预告需要拍板的决策点（触发场景、编排还是查询、工具面、交互三件套范围）。
+开工：TodoWrite 建四阶段任务（定位 → 设计 → 编写 → 复验），进入置 in_progress、完成置 completed。向用户预告需要拍板的决策点（触发场景、编排还是查询、工具面、交互三件套范围）。
 
-**对象**：$ARGUMENTS 按自由文本理解，是一段「要什么入口」的描述或新 command 的落点。存量 command 的优化手术不在本命令 → `/plugin-dev:command-optimize`。缺项用 AskUserQuestion 问一句：要写一个承担什么动作的手动入口。
+对象：$ARGUMENTS 按自由文本理解，是一段「要什么入口」的描述或新 command 的落点。存量 command 的优化手术不在本命令 → `/plugin-dev:command-optimize`。缺项用 AskUserQuestion 问一句：要写一个承担什么动作的手动入口。
 
 ## 阶段一 · 定位与取证
 
@@ -47,6 +47,7 @@ frontmatter：
 - 每步带完成判据；门控三态与返工上限写死。
 - 重定向句只有「不做（转交）」，不写跨入口矩阵。
 - 参考文件放插件根 `references/`，不进 `commands/` 子目录。
+- 判据句与交互文案写完对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
 
 每完成一处更新 TodoWrite。
 
