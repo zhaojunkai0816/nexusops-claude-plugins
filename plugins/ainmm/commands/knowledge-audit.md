@@ -2,7 +2,6 @@
 description: "知识库只读体检入口（手动触发）：确定性检查 + 六维审计 + 分级动作表与验收记分卡，只诊断不改"
 argument-hint: "<体检范围，如：全库 / docs/domain>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
-disable-model-invocation: true
 ---
 
 # /ainmm:knowledge-audit —— 知识库体检（只诊断）

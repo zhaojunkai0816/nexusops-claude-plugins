@@ -2,7 +2,6 @@
 description: 从零设计并编写 Agent Skill 的手动入口：定位与设计澄清 → 按方法论写 SKILL.md 与 references → 三机检复验 → 下一步命令
 argument-hint: <想写的 skill 场景或落点，如：写一个 Docker 部署 skill 或 plugins/java/skills/junit>
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
-disable-model-invocation: true
 ---
 
 # skill 设计

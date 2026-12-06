@@ -27,10 +27,10 @@ user-invocable: false
 
 ## 一、形态判据
 
-command 的硬边界：frontmatter 必带 `disable-model-invocation: true`，带键后从模型侧移除，只能 `/插件:名` 手动触发；缺键的命令默认进模型 Skill 列表，可被模型自动调用。这条边界决定全部设计：
+command 的硬边界：`/插件:名` 手动触发，正文只有被调用才进上下文。description 默认进模型 Skill 列表、可被模型经 Skill 工具调用；禁用 `disable-model-invocation` 藏：官方口径「只禁模型」，实测 v2.1.332 插件命令带键连用户 `/` 菜单一并消失。这条现实决定全部设计：
 
-- description 不承载模型调度，是用户在 `/` 菜单里选型的依据。
-- 正文不会被模型「想起来」：用户不敲命令，它不存在。需要模型自动加载的方法论必须做成 skill。
+- description 两头可见：用户拿它选型，模型拿它调度。触发词写法照 skill-design，误触发靠评测治理。
+- 正文不调用不进上下文：用户不敲命令，它不存在。需要模型按语义自动加载的方法论必须做成 skill。
 - 编排 command 是主会话的流程剧本：触发后模型照正文推进，用户全程可见。
 
 | 任务特征 | 形态 |
@@ -53,7 +53,7 @@ command 的硬边界：frontmatter 必带 `disable-model-invocation: true`，带
 | `description` | 一句话能力 + 场景词，帮用户在菜单认出。不写否定边界与流程总结 |
 | `argument-hint` | 人话示例：命令后跟一段描述。禁开关语法 |
 | `allowed-tools` | 免确认预批，不是限定可用。改既有文件就带 Edit |
-| `disable-model-invocation` | 手动入口必带 `true`：缺键命令可被模型自动调，带键后仅 `/` 触发 |
+| `disable-model-invocation` | 禁带：实测 v2.1.332 连用户 `/` 菜单一并藏掉，命令无法调用 |
 
 - 编排类按需带 TodoWrite，查询类收窄。正文出现回写、补进、增量段这类动作，说明要改既有文件。
 - 文件名即命令名：kebab-case，无 `name` 字段。
@@ -135,7 +135,7 @@ AskUserQuestion 纪律：
 - [ ] description 无归属路由、无流程总结
 - [ ] argument-hint 人话示例，无开关语法
 - [ ] allowed-tools 覆盖正文要用的工具，改既有文件带 Edit
-- [ ] frontmatter 带 `disable-model-invocation: true`
+- [ ] frontmatter 不带 `disable-model-invocation`
 - [ ] 查询类无 TodoWrite
 - [ ] 编排类有开工块：TodoWrite + 决策点预告 + 量级预估
 - [ ] `$ARGUMENTS` 自由文本，缺项三级处理
@@ -189,7 +189,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/command-check.py" <command.md 或目录>
 
 不传参数时在本仓扫自研插件全部 command。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。
 
-机检覆盖：frontmatter 字段与开关语法、缺 `disable-model-invocation` 预批、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、伪列表提醒、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
+机检覆盖：frontmatter 字段与开关语法、带 `disable-model-invocation`（实测连用户菜单藏掉，禁带）、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、伪列表提醒、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
 
 - 跨入口边界矩阵与段落结构等启发式规则在本仓由 repo-lint 承担，插件侧不重复实现（例外：伪列表对向检由 command-check 提醒）。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。

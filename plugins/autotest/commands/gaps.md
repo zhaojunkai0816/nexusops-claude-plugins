@@ -2,7 +2,6 @@
 description: 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop status/next/round → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并更新 summary。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
 argument-hint: "<补测范围，如：订单模块；可省略，默认全仓>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
-disable-model-invocation: true
 ---
 
 # /autotest:gaps —— 自动化测试补全

@@ -34,7 +34,7 @@ user-invocable: false
 
 - 纯手动入口一律 command，不新增 `disable-model-invocation` 的入口 skill。
 - 方法论、模块、规范一律 skill。
-- command frontmatter 必带 `disable-model-invocation: true`，带键后仅 `/` 触发、不进模型 Skill 列表。
+- command frontmatter 禁带 `disable-model-invocation`：官方口径「只禁模型」，实测 v2.1.332 连用户 `/` 菜单一并藏掉；command 默认进模型 Skill 列表。
 - 插件禁自带常驻 MCP server。工具能力用 CLI 型，唯一例外是项目级 opt-in 的图谱读取端。
 - 两类能力兼有的场景拆两件：skill 承载方法论，command 做薄入口。
 
@@ -114,7 +114,7 @@ frontmatter 团队口径：
 | `description` | 一句话能力，给 `/help` 与命令列表用；不写路由与边界矩阵 |
 | `argument-hint` | 只写「命令后跟一段什么」的人话示例；禁 `--flag` 选项清单 |
 | `allowed-tools` | 按需收窄；Bash 用前缀白名单；多阶段命令加 TodoWrite |
-| `disable-model-invocation` | 手动入口必带 `true`：缺键命令进模型 Skill 列表、可被自动调用；带键后仅 `/` 触发 |
+| `disable-model-invocation` | 禁带：实测 v2.1.332 连用户 `/` 菜单一并藏掉，命令无法调用 |
 | `model` | 缺省继承会话；重分析任务才显式指定 |
 
 ### 调用与交互

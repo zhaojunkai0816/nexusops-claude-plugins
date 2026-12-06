@@ -11,7 +11,6 @@ allowed-tools:
   - TodoWrite
   - AskUserQuestion
   - Skill
-disable-model-invocation: true
 ---
 
 # skill 优化手术

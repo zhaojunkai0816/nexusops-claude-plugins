@@ -2,7 +2,6 @@
 description: "AINMM 上下文增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / CRG / 退役契约与学习沉淀"
 argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
-disable-model-invocation: true
 ---
 
 # /ainmm:ainmm-update —— 上下文增量同步

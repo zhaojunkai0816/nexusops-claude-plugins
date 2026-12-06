@@ -12,7 +12,7 @@ frontmatter：
   - argument-hint 含 --flag 开关语法 → ERROR；缺失 → WARN（可选字段，建议给）
   - allowed-tools 缺失或为空 → WARN
   - 正文要改既有文件（回写 / 补进 / 增量段）但 allowed-tools 未预批 Edit → WARN（官方语义是免确认预批，不是限定可用）
-  - 缺 `disable-model-invocation: true` → ERROR（手动入口必带；缺键命令默认进模型 Skill 列表，可被模型自动调用）
+  - 带 `disable-model-invocation: true` → ERROR（实测该键连用户 `/` 菜单一并藏掉，手动命令加了用户就调不了）
   - command 写 name 字段 → ERROR（文件名即命令名，该字段不生效）
   - 未知字段 → WARN（宿主静默忽略）
 
@@ -221,8 +221,8 @@ def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List
         warnings.append("allowed-tools 缺失或为空（建议按最小权限显式声明）")
 
     dmi = data.get("disable-model-invocation")
-    if dmi is not True and str(dmi).lower() != "true":
-        errors.append("手动入口必带 disable-model-invocation: true（缺键命令可被模型自动调用）")
+    if dmi is True or str(dmi).lower() == "true":
+        errors.append("禁带 disable-model-invocation（实测该键连用户 / 菜单一并藏掉，手动命令加了用户就调不了）")
 
     if "name" in data:
         errors.append("command 写了 name 字段（文件名即命令名，该字段不生效）")

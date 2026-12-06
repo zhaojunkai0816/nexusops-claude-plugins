@@ -2,7 +2,6 @@
 description: "知识库整理入口（手动触发）：审计六维 → 一次确认 → 格式规范化、分组归位、按域补全与复核验收，保留单文档干预"
 argument-hint: "<整理范围或单文档动作，如：全库整理 / 改写 docs/domain/order.md>"
 allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion, TodoWrite, ToolSearch, mcp__code-review-graph
-disable-model-invocation: true
 ---
 
 # /ainmm:knowledge-organize —— 知识库整理（一条命令到规范态）

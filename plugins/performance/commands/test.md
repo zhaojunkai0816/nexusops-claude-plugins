@@ -2,7 +2,6 @@
 description: "性能测试执行公共入口（手动触发，覆盖前端指标 / 接口负载 / 语言级基准 / 数据库查询）。主会话当测试负责人：确认目标与授权 → 预检工具与环境 → 按层组测试矩阵（k6 smoke/load/stress/spike/soak、Lighthouse/bundle、JMH/pprof/cProfile/benchstat、EXPLAIN）→ 委派 performance-tester 跑负载、主会话跑前端与语言级取证 → 按目标或基线判定 → 出三要素报告。不许压生产、不伪造数据、不改业务代码。当用户要「跑性能测试、压测、负载测试、并发测试、QPS/P95 验证、容量评估、性能基线、前端 Lighthouse 门、bundle 体积门、JMH 基准、pprof、性能回归」时使用。"
 argument-hint: "<测试范围，如：订单接口 / 首页；可省略，默认按分析报告与 spec 热点>"
 allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion
-disable-model-invocation: true
 ---
 
 # /performance:test —— 性能测试

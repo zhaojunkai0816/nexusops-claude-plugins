@@ -2,7 +2,6 @@
 description: "guardian 守卫看板：失败循环提醒、文件预算占用、活跃会话、交接与租约状态汇总。"
 argument-hint: "无参数（说「重置」可清状态）"
 allowed-tools: Bash, Read
-disable-model-invocation: true
 ---
 
 # guardian 看板

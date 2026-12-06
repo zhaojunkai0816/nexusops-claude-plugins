@@ -2,7 +2,6 @@
 description: 从零设计并编写子代理的手动入口：形态判据 → 设计澄清 → 写 frontmatter 与 system prompt → 机检与试派 → 下一步命令
 argument-hint: <agent 名称或职责描述，如：代码审查员>
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
-disable-model-invocation: true
 ---
 
 # agent 设计

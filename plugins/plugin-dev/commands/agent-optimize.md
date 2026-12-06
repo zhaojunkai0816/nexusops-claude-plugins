@@ -2,7 +2,6 @@
 description: 对存量子代理做优化手术的手动入口：基线机检 → 按手术清单逐项改 → 复验数字 → 下一步命令
 argument-hint: <agent 文件或插件名，如：plugins/agile-dev/agents/code-reviewer.md>
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
-disable-model-invocation: true
 ---
 
 # agent 优化手术

@@ -2,7 +2,6 @@
 description: "项目 harness 效果评估（手动触发）：盘点上下文与技能成本证据，skills 跑两臂对照、rules 看代理信号，只提议不自动改"
 argument-hint: "<评估范围，如：只评 skills；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, TodoWrite, AskUserQuestion
-disable-model-invocation: true
 ---
 
 # /ainmm:ainmm-eval —— 项目 harness 效果评估（有没有用）

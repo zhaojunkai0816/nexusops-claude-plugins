@@ -2,7 +2,6 @@
 description: 项目初始化（手动触发）——新项目落工程骨架 + 建 AI 上下文与协作规范；已有项目只建上下文。骨架按 project:project-scaffold，上下文直接加载 ainmm:ainmm-init 执行；入口负责用户确认与门控。只初始化，不写业务代码。
 argument-hint: '<项目名或一段说明，如：新建一个 Java + React 电商项目；已有项目可加一句「只建上下文」>'
 allowed-tools: Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion
-disable-model-invocation: true
 ---
 
 # /project:new —— 项目初始化（骨架 + 上下文）

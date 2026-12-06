@@ -2,7 +2,6 @@
 description: 存量项目工程标准对账与迁移（手动入口）：按 project-scaffold 的 references 标准扫项目现状，缺项补齐、版本漂移迁移、注释门与 lint 圈范围补齐、质量度量 CLI 检查，冒烟复验出对账报告。当用户要「存量项目对表标准、补齐配置、配置体检、版本落后要不要升、工具链迁移（black 换 ruff 等）、老项目上车对骨架、质量门补齐」时使用。
 argument-hint: <对账范围，如：全部部件 / 仅后端 Python / 仅前端>
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, Skill
-disable-model-invocation: true
 ---
 
 # /project:migrate —— 存量项目工程标准对账与迁移

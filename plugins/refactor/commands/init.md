@@ -2,7 +2,6 @@
 description: "项目级重构规范初始化（手动触发，每项目一次）。扫项目现状生成三件套：.claude/rules/refactoring.md（重构机制 rule：行为保真红线/老仓只读/基线协议/提交纪律）、project.local.yaml 的 `nexusops.refactor` 分节（机器可读真实值：scope/commands/baseline 策略，不进 git）、project.local.yaml 老仓路径 KEY 收口（REPO_<仓库名大写> 命名、不加组织/品牌前缀、只补缺不覆盖、未配置回退 ../<仓库名>）；可选决策 AskUserQuestion 强问（基线策略/保护路径/P0 行为域/老仓清单）不自动判定；遵守产物载体三问判据——不建根级事实文件，长期事实并项目既有载体，存量散落文件只出合并建议不代做；已有产物跳过，用户明确要求重来并确认后才重生成；不碰代码不臆造扫不到留占位。当用户要「初始化重构规范/配 refactor 项目配置/收口老仓路径/配重构基线」时使用。"
 argument-hint: "无参数；已有产物默认跳过，说「重来」才重生成"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
-disable-model-invocation: true
 ---
 
 # /refactor:init —— 项目级重构规范初始化

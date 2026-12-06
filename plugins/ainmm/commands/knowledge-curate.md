@@ -2,7 +2,6 @@
 description: "知识库文档生命周期治理（手动触发）：按载体半衰期对 docs/memory/todo 做保留、归位、蒸馏、删除或归档，默认只出方案"
 argument-hint: "<治理范围，如：只治理 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
-disable-model-invocation: true
 ---
 
 # /ainmm:knowledge-curate —— 文档生命周期治理（GC）
