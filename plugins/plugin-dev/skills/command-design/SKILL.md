@@ -147,7 +147,7 @@ AskUserQuestion 纪律：
 - [ ] 输出人话第一句，用户可见文本零内部代号
 - [ ] 无墓碑句、无变更史注记
 - [ ] 无 emoji 与视觉符号当逻辑指令
-- [ ] 单块 ≤300 字、列表项 ≤90 字
+- [ ] 单块 ≤300 字、列表项 ≤120 字、无伪列表
 - [ ] 标题不跳级、编号不重复
 
 ## 七、优化手术
@@ -189,9 +189,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/command-check.py" <command.md 或目录>
 
 不传参数时在本仓扫自研插件全部 command。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。
 
-机检覆盖：frontmatter 字段与开关语法、缺 `disable-model-invocation` 预批、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
+机检覆盖：frontmatter 字段与开关语法、缺 `disable-model-invocation` 预批、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、伪列表提醒、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
 
-- 跨入口边界矩阵与段落结构等启发式规则在本仓由 repo-lint 承担，插件侧不重复实现。
+- 跨入口边界矩阵与段落结构等启发式规则在本仓由 repo-lint 承担，插件侧不重复实现（例外：伪列表对向检由 command-check 提醒）。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。
 - 插件发版前跑 `claude plugin validate <插件目录>`。
 

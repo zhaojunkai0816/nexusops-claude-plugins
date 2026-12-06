@@ -3,12 +3,12 @@
 
 判据出处（规范真相源，本脚本只做机械复验）：
   .claude/rules/known-bad-patterns.md 二十「md 排版四律」+ 二十七「AI 读物禁视觉符号」
-  skills 插件 skill-judge D8 / skill-design 四（完整判据与官方语料基线）
+  skill-design 四（完整判据与官方语料基线）
 
 四律口径：
   1. 正文句中破折号焊接 = 0（ERROR）——拆句/拆 bullet/换冒号句号；标题分隔符、代码块内容除外
   2. 粗体 ≤10 处/百正文行（ERROR）——过饱和即无强调（官方基线：superpowers 9、cip-design 1）
-  3. 列表项 ≤90 字（ERROR）——超长拆子项；一行一事
+  3. 列表项 ≤120 字（ERROR）——超长拆子项；一行一事（技术句带路径与命令，长度基线高于散文）
   4. 表格单格只装短语（WARN）——单格 >40 字视为塞句子
 作用域：本脚本只对新写/大改 SKILL.md 从严；全仓 living 文档由 repo-lint / docs check 以更宽口径
 检查（段落 ≥150 字且 ≥3 分号才提示列表化）。两套阈值是分工，不是同一阈值的两个数字。
@@ -21,6 +21,11 @@
   6b. 列表项含全角分号（ERROR，行内代码与「」引号内不计）——一条列表项一件事，
       分号串第二条规则就拆成下一条
   7. 标题序号 〇 / 0（ERROR）——序号从一始；前置内容写「前置：」，不造第 0 节
+伪列表对向检测（判据出处 pitfalls 二十「拆完仍是同一决策点就合并」，不单向拆）：
+  9. 无序列表疑似装连贯句（WARN，启发式）——同一连续列表段 ≥2 项命中：项尾接续
+     标点（，、）收尾或项首顺序连接词（然后 / 其次 / 第 N 步…）开头，疑似连贯句被
+     拆成碎条，并回段落或改有序列表。有序列表豁免；单项命中多为巧合不报；
+     词表不可穷举故只提醒不拦（反模式九）；判据见 skill-design 四。
 checklist 纪律（反模式二十五：收尾闸门挑最易跳环节，不全文复述）：
   10. Checklist 项含节引用「第 X 节 / 条」（ERROR）——勾选项必须自包含，读者不回翻正文
   8. SKILL.md 与 references/*.md 正文含「为什么」或「原因：」（ERROR）——机制解释删掉，
@@ -62,17 +67,24 @@ def find_plugins_dir() -> Optional[str]:
     return None
 
 
-# 四律阈值（与 skill-judge D8 / skill-design 四保持同值；改动须同步三处）
+# 四律阈值（与 skill-design 四·排版四律同值；同步面：command-check 常量、skill-design 四、
+# known-bad-patterns 二十、plugin-dev README 机检表）
 BOLD_PER_100 = 10
-LI_MAX_CHARS = 90
+LI_MAX_CHARS = 120
 CELL_MAX_CHARS = 40
+# 伪列表信号（启发式 → WARN）：项尾接续标点疑似句子被斩断（「；」多为独立条目的
+# 分隔标点，不查）；项首顺序连接词疑似顺序语义。同一连续列表段 ≥2 项命中才报。
+SOUP_TAIL_CHARS = "，、"
+SOUP_HEAD_RE = re.compile(
+    r"^(然后|接着|随后|继而|而后|此后|首先|其次|最后|否则|并且|而且|写完后|完成后|跑完后|第[一二三四五六七八九十0-9]+步|[且则才])"
+)
 
 
 def parse_sections(text: str) -> dict:
     """把 md 文本拆成正文/标题/代码块行，返回四律统计所需指标。
 
     只统计实际占上下文的行：代码块内行排除，空行排除；标题行单独存放
-    （破折号豁免，但粗体计数包含标题——与 D8 可实现口径一致）。
+    （破折号豁免，但粗体计数包含标题）。
     """
     body = []
     titles = []
@@ -104,7 +116,7 @@ def semicolon_enum_errors(text: str) -> List[str]:
     """第 6 检：正文段落含 ≥2 个全角分号 = 分号串内联枚举，改列表（反模式二十）。
 
     段落块 = 连续的正文散文行（空行、标题、列表项、表格行、代码块行断块）；
-    列表项的分号不查（一行一事归第 3 检的 90 字上限管）。
+    列表项的分号不查（一行一事归第 3 检的 120 字上限管）。
     """
     errors: List[str] = []
     block: List[str] = []
@@ -193,6 +205,45 @@ def list_item_semicolon_errors(text: str) -> List[str]:
     return errors
 
 
+def pseudo_list_warnings(text: str) -> List[str]:
+    """第 9 检（WARN）：伪列表对向检测——连贯句疑似被拆成列表碎条（启发式不拦）。
+
+    判定需语义理解、信号词表不可穷举，强拦必误报，故只提醒（反模式九）。
+    只查无序列表（有序列表的顺序词冗余但语义自洽）；项尾口径 = 条目可读文本
+    末字符（「」引号内与行内代码不计）。同一连续列表段 ≥2 项命中才报：
+    单项命中多为巧合（如字段名「最后更新时间」）。
+    """
+    warnings: List[str] = []
+    run_hits: List[str] = []
+    in_fence = False
+
+    def flush() -> None:
+        if len(run_hits) >= 2:
+            warnings.append(f"疑似伪列表 {len(run_hits)} 项（首处 {run_hits[0]}；连贯句并回段落或改有序列表）")
+        run_hits.clear()
+
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("```"):
+            flush()
+            in_fence = not in_fence
+            continue
+        if in_fence or not LI_RE.match(line):
+            flush()
+            continue
+        body = QUOTE_SPAN_RE.sub("", line)
+        body = body.replace("**", "")
+        body = re.sub(r"^\s*[-*]\s+", "", body).strip()
+        if not body:
+            continue
+        if body[-1] in SOUP_TAIL_CHARS:
+            run_hits.append("项尾接续标点")
+        elif SOUP_HEAD_RE.match(body):
+            run_hits.append("项首顺序连接词")
+    flush()
+    return warnings
+
+
 def checklist_ref_errors(text: str) -> List[str]:
     """第 10 检：Checklist 项含「第 X 节 / 条」引用——勾选项必须自包含。"""
     errors: List[str] = []
@@ -225,6 +276,7 @@ def check_file(path: str) -> Tuple[List[str], List[str]]:
     errors.extend(zero_numbering_errors(text))
     errors.extend(explanation_errors(text))
     errors.extend(checklist_ref_errors(text))
+    warnings.extend(pseudo_list_warnings(text))
     n = m["body_count"]
     if n and m["bold"] / (n / 100) > BOLD_PER_100:
         errors.append(f"粗体 {m['bold']} 处 / {n} 正文行（>{BOLD_PER_100}/百行，过饱和）")

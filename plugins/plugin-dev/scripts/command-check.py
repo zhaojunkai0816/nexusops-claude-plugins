@@ -22,8 +22,10 @@ frontmatter：
   - 视觉符号当逻辑指令（emoji 与对错勾叉，代码块与「」内豁免）→ ERROR
   - 讨论语汇（暂缓 / 待定 / 预研等）→ ERROR
   - 二级标题编号重复 → ERROR（小节骨架连续编号）；标题跳级 → WARN
-  - 列表项 > 90 字（按可读文本计：链接只计链接文字，行内代码与粗体标记不计）→ ERROR
+  - 列表项 > 120 字（按可读文本计：链接只计链接文字，行内代码与粗体标记不计）→ ERROR
   - 粗体 > 10 处/百正文行 → ERROR；表格单格 > 40 字 → WARN
+  - 伪列表对向：同一连续列表段 ≥2 项疑似连贯句碎片（项尾接续标点或项首顺序连接词）
+    → WARN，启发式（并回段落或改有序列表；有序列表豁免；判据见 skill-design 四·排版四律）
   - 墓碑句（已退役 / 已迁移式变更史注记）→ WARN（机器判别是启发式）
   - 编排体量（正文 > 120 行）缺 TodoWrite 进度跟踪或缺「下一步」收尾 → WARN
   - 正文 > 300 行、硬编码绝对路径 → WARN
@@ -75,9 +77,15 @@ LIST_RE = re.compile(r"^([-*]|\d+[.])\s")
 HEADING_RE = re.compile(r"^#{1,6}\s")
 ORCHESTRATE_LINES = 120
 BODY_MAX_LINES = 300
-LIST_ITEM_MAX = 90
+LIST_ITEM_MAX = 120
 BOLD_PER_100 = 10
 TABLE_CELL_MAX = 40
+# 伪列表信号（启发式 → WARN）：项尾接续标点疑似句子被斩断（「；」多为独立条目的
+# 分隔标点，不查）；项首顺序连接词疑似顺序语义。同一连续列表段 ≥2 项命中才报。
+SOUP_TAIL_CHARS = "，、"
+SOUP_HEAD_RE = re.compile(
+    r"^(然后|接着|随后|继而|而后|此后|首先|其次|最后|否则|并且|而且|写完后|完成后|跑完后|第[一二三四五六七八九十0-9]+步|[且则才])"
+)
 
 FENCE_RE = re.compile(r"^(```|~~~)")
 QUOTE_SPAN_RE = re.compile(r"「[^」]*」")
@@ -290,6 +298,7 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
     ]
     if visible_items:
         errors.append(f"{len(visible_items)} 条列表项超 {LIST_ITEM_MAX} 字（首行 {visible_items[0]}；拆子项）")
+    pseudo_list_warnings(pairs, warnings)
 
     bold_count = sum(len(re.findall(r"\*\*[^*]+\*\*", line)) for _, line in pairs)
     if n_lines and bold_count * 100 > BOLD_PER_100 * n_lines:
@@ -307,6 +316,38 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
         if ABS_PATH_RE.search(line):
             warnings.append(f"{lineno} 行疑似硬编码绝对路径")
             break
+
+
+def pseudo_list_warnings(pairs: List[Tuple[int, str]], warnings: List[str]) -> None:
+    """伪列表对向检测（WARN）：连贯句疑似被拆成列表碎条（启发式不拦）。
+
+    判定需语义理解、信号词表不可穷举，强拦必误报，故只提醒（反模式九）。
+    只查无序列表（有序列表的顺序词冗余但语义自洽）；项尾口径 = 条目可读文本
+    末字符（「」引号内与行内代码不计）。同一连续列表段 ≥2 项命中才报：
+    单项命中多为巧合（如字段名「最后更新时间」）。
+    """
+    hits: List[Tuple[int, str]] = []
+
+    def flush() -> None:
+        if len(hits) >= 2:
+            warnings.append(f"伪列表 {len(hits)} 项（首处 {hits[0][0]} 行 {hits[0][1]}；连贯句并回段落或改有序列表）")
+        hits.clear()
+
+    for lineno, line in pairs:
+        text = line.strip()
+        if not text.startswith(("-", "*")):
+            flush()
+            continue
+        body = QUOTE_SPAN_RE.sub("", text).replace("**", "")
+        body = re.sub(r"`[^`\n]*`", "", body)
+        body = re.sub(r"^[-*]\s+", "", body).strip()
+        if not body:
+            continue
+        if body[-1] in SOUP_TAIL_CHARS:
+            hits.append((lineno, "项尾接续标点"))
+        elif SOUP_HEAD_RE.match(body):
+            hits.append((lineno, "项首顺序连接词"))
+    flush()
 
 
 def check_command(path: str) -> Tuple[List[str], List[str]]:
