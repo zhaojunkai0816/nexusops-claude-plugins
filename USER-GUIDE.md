@@ -170,7 +170,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 | Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
 | Python / FastAPI | python、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
 | Go 后端 | go、autotest、db、devops、code-review、agile-dev、ainmm、code-review-graph |
-| React 前端 | react、web、ui、antd、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm |
+| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm |
 | Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、ainmm |
 | 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、impeccable、lucide-icons |
 | 纯文档 / 知识库 | ainmm；按需加 tdd、debug、architecture、diagramming |
@@ -184,7 +184,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 | 角色 | 主要用 |
 | --- | --- |
 | 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + ainmm + knowledge |
-| 前端开发 | react/vue + web + a11y + antd + autotest + code-review + agile-dev |
+| 前端开发 | react/vue + web + a11y + antd + shadcn + autotest + code-review + agile-dev |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
 | 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + ui |
 | 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + ainmm |
@@ -247,6 +247,7 @@ claude plugin update ainmm@nexusops-plugins -s project
     "ui-style-families@nexusops-plugins": true,
     "impeccable@nexusops-plugins": true,
     "antd@nexusops-plugins": true,
+    "shadcn@nexusops-plugins": true,
     "vercel-composition-patterns@nexusops-plugins": true,
     "vercel-react-best-practices@nexusops-plugins": true,
     "playwright-cli@nexusops-plugins": true,
@@ -610,6 +611,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | vue | Vue 3 方法论 + 规范 / Pinia / 性能 / 测试专项 |
 | web | 跨框架前端公共层：组件测试、前端性能量化 |
 | antd | antd 组件知识 CLI：API / 示例 / 迁移 / 诊断 |
+| shadcn | shadcn/ui 官方 skill：读项目配置查装组迁组件、主题预设、注册表 |
 | vercel-composition-patterns | React 组件组合模式与 API 设计 |
 | vercel-react-best-practices | React / Next.js 性能优化 70 条 |
 
