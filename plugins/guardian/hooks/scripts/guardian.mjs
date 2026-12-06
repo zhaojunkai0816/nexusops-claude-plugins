@@ -9,7 +9,8 @@
 //   failure (PostToolUseFailure Bash) 失败签名归一化 → 连败计数 ≥ GUARDIAN_LOOP_THRESHOLD → W 提醒
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）；记录最后指令
-//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
+//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要与并发活跃
+//                                     会话提醒（其他会话活性窗口内触发过 hook 即算活跃，防并行改动互覆）；清理过期产物；
 //                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
 //                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
 //   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，
@@ -62,6 +63,9 @@ const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const PRUNE_STATE_MS = 24 * 60 * 60 * 1000
 const PRUNE_LOG_MS = 14 * 24 * 60 * 60 * 1000
 const SIG_RING = 8 // 失败签名环形容量（超容淘汰最旧签名）
+// 并发活性窗口：其他会话的 guardian-state.json 在此窗口内更新过即视为近期活跃（SessionStart 注入提醒）
+const ACTIVE_SESSION_TTL_MS =
+  (Number.parseInt(String(process.env.GUARDIAN_ACTIVE_MIN || ''), 10) || 15) * 60 * 1000
 
 /** 读 stdin 全文 JSON（解析失败按空对象，静默放行）。 */
 function readPayload() {
@@ -429,6 +433,36 @@ function formatCatchup(st) {
   const dirty = gitDirtyCount()
   if (dirty !== null) lines.push(`- 当前未提交：${dirty} 项（继续前先看 git status）`)
   return lines.join('\n')
+}
+
+/**
+ * 扫描并发活跃会话：其他会话的 guardian-state.json 在活性窗口内更新过即算活跃
+ * （每个 hook 触发都会刷新 updated_at——会话哪怕还没写文件，只要在调工具就能被看见）。
+ * 自身会话跳过；同会话多目录取最新；状态缺失或损坏按无此会话处理（fail-open）。
+ * @returns {{sid: string, minutes: number}[]} 活跃会话，最近活动的在前。
+ */
+function scanActiveSessions() {
+  const sessionsDir = join(logDir(), 'sessions')
+  const now = Date.now()
+  const freshest = new Map()
+  let names
+  try {
+    names = readdirSync(sessionsDir)
+  } catch {
+    return [] // sessions 不存在（首会话）= 无并发
+  }
+  for (const name of names) {
+    const st = readJsonAtomic(join(sessionsDir, name, 'guardian-state.json'))
+    const at = Date.parse(String(st?.updated_at || ''))
+    const other = String(st?.session_id || '')
+    if (!other || other === sid || !Number.isFinite(at) || now - at > ACTIVE_SESSION_TTL_MS)
+      continue
+    const prev = freshest.get(other)
+    if (!prev || prev.at < at) freshest.set(other, { at })
+  }
+  return [...freshest.entries()]
+    .map(([key, v]) => ({ sid: key, minutes: Math.max(1, Math.round((now - v.at) / 60000)) }))
+    .sort((a, b) => a.minutes - b.minutes)
 }
 
 // ── 首因提示：常见失败模式 → 一行原因与下一步（只提示首次出现，重复交给连败哨兵）──
@@ -1202,6 +1236,29 @@ try {
     } else if (source !== 'clear') {
       const prev = readCatchup()
       if (prev) sessionParts.push(formatCatchup(prev))
+      // 并发活性：其他会话近期在本仓活动时提醒（开工检测只看 git diff 会漏掉还没写文件的会话）
+      const actives = scanActiveSessions()
+      if (actives.length > 0) {
+        const shown = actives
+          .slice(0, 3)
+          .map((a) => `会话 ${a.sid.slice(0, 8)}（${a.minutes} 分钟前活动）`)
+          .join('、')
+        sessionParts.push(
+          `检测到 ${actives.length} 个会话近期在本仓活动（${shown}${actives.length > 3 ? ' 等' : ''}）。` +
+            `并行改动可能互相覆盖：改文件前先看 git status 里的未提交改动，与它们有交集或拿不准就开独立 worktree（wt/<slug> 分支）做，主工作区留给对方。`,
+        )
+        logEvent(
+          root,
+          {
+            plugin: 'guardian',
+            hook: 'session-guard',
+            event: 'SessionStart',
+            active_session_count: actives.length,
+            action: 'active-sessions-detected',
+          },
+          payload,
+        )
+      }
     }
     // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕。
     // 认领（消费确认）：首个会话持有认领；其他存活会话降级为一行提示；过期可接管。

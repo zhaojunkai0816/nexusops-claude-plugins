@@ -10,7 +10,7 @@
 | `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
 | `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
 | `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留）                                                                                                                  |
-| `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
+| `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要与并发活跃会话提醒（见「并发活性提醒」）；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
 | `Stop`               | —                           | context    | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`）                                                |
 | `PreCompact`         | —                           | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
 | `SessionEnd`         | —                           | end        | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算）                                                                                                                                            |
@@ -48,6 +48,10 @@
 `Stop` 把最近一次用户指令、改动记录（≤50 条）写入 `guardian-last-session-summary.json`；下一次 `SessionStart`（非 `clear`）注入 ≤6 行摘要：最后指令、改动文件、当前未提交条目数（含会话 id 前 8 位）。24h 过期，`compact` 与 `clear` 不注入。
 
 摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](references/handoff-template.md)。
+
+### 并发活性提醒（SessionStart，WARN 档）
+
+并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。`SessionStart`（startup/resume）扫描其他会话的状态文件，`GUARDIAN_ACTIVE_MIN`（分钟，默认 15）内更新过的即注入「检测到 N 个会话近期在本仓活动」，提醒改文件前先查 git status 交集、拿不准走独立 worktree。只提醒不拦（并发判断是语义决策）；自身会话跳过，与写冲突提示（编辑期同文件）、提交门（跨会话暂存拦截）分层互补。
 
 ### 会话自交接（handoff）
 
@@ -129,6 +133,7 @@
 | `GUARDIAN_CONTEXT_WARN`    | 60                           | 水位提醒阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
+| `GUARDIAN_ACTIVE_MIN`      | 15                           | 并发活性窗口（分钟）：其他会话状态文件窗口内更新过 → SessionStart 注入并发提醒                                                                              |
 | `GUARDIAN_MODEL_WINDOWS`   | 空                           | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时  |
 | `HANDOFF_AUTOSPAWN`        | 1                            | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭                                                                                  |
 | `HANDOFF_CLAIM_TTL`        | 1440                         | 交接认领有效期（分钟）；过期后新会话可接管                                                                                                                 |

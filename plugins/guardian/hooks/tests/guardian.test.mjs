@@ -537,6 +537,45 @@ test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
   ok(text.includes('src/a.ts'), text)
   cleanupRoot(root)
 })
+test('SessionStart：并发活跃会话注入提醒，自身与超窗会话不报', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_CONTEXT_MODE: 'off' }
+  const now = Date.now()
+  const mkState = (name, session, ageMin) => {
+    const d = join(dir, 'sessions', name)
+    mkdirSync(d, { recursive: true })
+    writeFileSync(
+      join(d, 'guardian-state.json'),
+      JSON.stringify({
+        updated_at: new Date(now - ageMin * 60000).toISOString(),
+        session_id: session,
+        failure_signatures: {},
+        budget_files: [],
+        changed_files: [],
+        last_prompt: '',
+        context: null,
+      }),
+    )
+  }
+  mkState('20261206000001', 'aaaa-concurrent', 2)
+  mkState('20261206000002', 'bbbb-concurrent', 3)
+  mkState('20261206000003', sid('y'), 1) // 自身会话：不报
+  mkState('20261206000004', 'cccc-stale', 40) // 超活性窗口：不报
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('y'), cwd: root, source: 'startup' },
+    env,
+  )
+  strictEqual(r.code, 0)
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('近期在本仓活动'), text)
+  ok(text.includes('aaaa-con'), text)
+  ok(text.includes('bbbb-con'), text)
+  ok(!text.includes('cccc-stal'), text)
+  cleanupRoot(root)
+})
 
 // ── 人介入重置 / 清理 / 静默红线 ──────────────────────────────────────────────
 test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
