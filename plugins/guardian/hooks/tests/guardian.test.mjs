@@ -473,7 +473,24 @@ test('budget 追加跨会话文件改动流', () => {
   ok(entry.timestamp)
   cleanupRoot(root)
 })
-test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
+test('并发改动硬门：其他会话窗口内改过文件时 deny 并指路 worktree', () => {
+  const dir = setup()
+  const root = freshRoot()
+  writeFileSync(
+    join(dir, 'guardian-file-changes.jsonl'),
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
+  )
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout).hookSpecificOutput
+  strictEqual(out.permissionDecision, 'deny')
+  ok(out.permissionDecisionReason.includes('并行改动'), out.permissionDecisionReason)
+  ok(out.permissionDecisionReason.includes('EnterWorktree'), out.permissionDecisionReason)
+  cleanupRoot(root)
+})
+test('并发改动硬门：deny reason 点名同文件冲突', () => {
   const dir = setup()
   const root = freshRoot()
   writeFileSync(
@@ -483,8 +500,8 @@ test('写冲突：其他会话 10 分钟内改过同文件时提示', () => {
   const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
-  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('被另一个会话改过'), text)
+  const reason = JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason
+  ok(reason.includes('分钟前刚被它改过'), reason)
   cleanupRoot(root)
 })
 test('写冲突：同会话或超过 10 分钟不提示', () => {
@@ -537,10 +554,10 @@ test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
   ok(text.includes('src/a.ts'), text)
   cleanupRoot(root)
 })
-test('SessionStart：并发活跃会话注入提醒，自身与超窗会话不报', () => {
+test('并发改动硬门：其他会话活跃（还没写文件）也 deny，超窗不拦', () => {
   const dir = setup()
   const root = freshRoot()
-  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_CONTEXT_MODE: 'off' }
+  const env = { GUARDIAN_LOG_DIR: dir }
   const now = Date.now()
   const mkState = (name, session, ageMin) => {
     const d = join(dir, 'sessions', name)
@@ -558,22 +575,111 @@ test('SessionStart：并发活跃会话注入提醒，自身与超窗会话不�
       }),
     )
   }
-  mkState('20261206000001', 'aaaa-concurrent', 2)
-  mkState('20261206000002', 'bbbb-concurrent', 3)
-  mkState('20261206000003', sid('y'), 1) // 自身会话：不报
-  mkState('20261206000004', 'cccc-stale', 40) // 超活性窗口：不报
+  mkState('20261206000001', 'aaaa-planning', 2) // 接了任务还在读代码：git diff 看不见的阶段
+  mkState('20261206000002', 'cccc-stale', 40) // 超窗口：不算并发
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  const out = JSON.parse(r.stdout).hookSpecificOutput
+  strictEqual(out.permissionDecision, 'deny')
+  ok(out.permissionDecisionReason.includes('aaaa-pla'), out.permissionDecisionReason)
+  ok(!out.permissionDecisionReason.includes('cccc-sta'), out.permissionDecisionReason)
+  cleanupRoot(root)
+})
+test('并发改动硬门：只有自身会话活动时不拦', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir }
+  const d = join(dir, 'sessions', '20261206000003')
+  mkdirSync(d, { recursive: true })
+  writeFileSync(
+    join(d, 'guardian-state.json'),
+    JSON.stringify({
+      updated_at: new Date().toISOString(),
+      session_id: sid('x'),
+      failure_signatures: {},
+      budget_files: [],
+      changed_files: [],
+      last_prompt: '',
+      context: null,
+    }),
+  )
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  strictEqual(r.stdout, '')
+  cleanupRoot(root)
+})
+test('并发改动硬门：worktree 内路径豁免', () => {
+  const dir = setup()
+  const root = freshRoot()
+  writeFileSync(
+    join(dir, 'guardian-file-changes.jsonl'),
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
+  )
   const r = runHook(
     GUARD,
-    ['session'],
-    { hook_event_name: 'SessionStart', session_id: sid('y'), cwd: root, source: 'startup' },
+    ['budget'],
+    budgetPayload(root, join(root, '.claude/worktrees/wt-demo/src/a.ts')),
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  strictEqual(r.stdout, '')
+  cleanupRoot(root)
+})
+test('并发改动硬门：remind 档只提醒不拦', () => {
+  const dir = setup()
+  const root = freshRoot()
+  writeFileSync(
+    join(dir, 'guardian-file-changes.jsonl'),
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
+  )
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_CONCURRENCY_MODE: 'remind',
+  })
+  const out = JSON.parse(r.stdout).hookSpecificOutput
+  ok(out.additionalContext.includes('并行改动'), out.additionalContext)
+  ok(out.permissionDecision !== 'deny')
+  cleanupRoot(root)
+})
+test('并发改动硬门：off 档静默', () => {
+  const dir = setup()
+  const root = freshRoot()
+  writeFileSync(
+    join(dir, 'guardian-file-changes.jsonl'),
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
+  )
+  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_CONCURRENCY_MODE: 'off',
+  })
+  strictEqual(r.stdout, '')
+  cleanupRoot(root)
+})
+test('并发改动硬门：回一条用户消息后重新授权放行', () => {
+  const dir = setup()
+  const root = freshRoot()
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_CONTEXT_MODE: 'off' }
+  const d = join(dir, 'sessions', '20261206000001')
+  mkdirSync(d, { recursive: true })
+  writeFileSync(
+    join(d, 'guardian-state.json'),
+    JSON.stringify({
+      updated_at: new Date().toISOString(),
+      session_id: 'aaaa-planning',
+      failure_signatures: {},
+      budget_files: [],
+      changed_files: [],
+      last_prompt: '',
+      context: null,
+    }),
+  )
+  const blocked = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  strictEqual(JSON.parse(blocked.stdout).hookSpecificOutput.permissionDecision, 'deny')
+  runHook(
+    GUARD,
+    ['prompt'],
+    { hook_event_name: 'UserPromptSubmit', session_id: sid('x'), cwd: root, prompt: '对方结束了' },
     env,
   )
-  strictEqual(r.code, 0)
-  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('近期在本仓活动'), text)
-  ok(text.includes('aaaa-con'), text)
-  ok(text.includes('bbbb-con'), text)
-  ok(!text.includes('cccc-stal'), text)
+  const allowed = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  strictEqual(allowed.stdout, '')
   cleanupRoot(root)
 })
 
@@ -1256,7 +1362,8 @@ test('lease：off 档跳过判定', () => {
   })
   strictEqual(b.code, 0)
   ok(!b.stdout.includes('release delivery:d1'), `off 档不应给租约接管提示：${b.stdout}`)
-  ok(!b.stdout.includes('permissionDecision'), 'off 档不应拒绝写入')
+  // 并发改动硬门独立于 lease 档位（a 刚写过 → b 命中并发 deny 是另一维度的合法行为）；
+  // 这里只验证 off 档不出租约接管文案，并发门有自己的档位开关。
 })
 
 test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', () => {

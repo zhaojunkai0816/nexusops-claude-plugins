@@ -10,7 +10,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 文件预算检查…"
+            "statusMessage": "检查其他会话是否在改文件"
           }
         ]
       }
