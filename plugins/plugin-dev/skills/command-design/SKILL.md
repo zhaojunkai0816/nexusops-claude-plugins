@@ -118,7 +118,7 @@ AskUserQuestion 纪律：
   - 禁跨入口能力矩阵：列别的命令能干什么没有触发保护，只有漂移成本。
   - 路由表只放编排入口：判性质选链路是编排 command 的本职。
 - 二级标题连续编号，一节一个骨架位，编号不重复。
-- 判据句的表达质量查 `plugin-dev:content-craft`（四要素、完成判定、AI 味校准、语料对照）。
+- 正文的层级、句子和判据的写法查 `plugin-dev:plugin-writing-style`（标题分层、列表不嵌套、四要素、完成标准、一句后果、删留判界）。
 
 ## 五、输出契约与上下文预算
 
@@ -193,7 +193,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/command-check.py" <command.md 或目录>
 
 不传参数时在本仓扫自研插件全部 command。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。
 
-机检覆盖：frontmatter 字段与开关语法、带 `disable-model-invocation`（实测连用户菜单藏掉，禁带）、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、列表项长度、粗体密度、表格单格、伪列表提醒、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。
+机检覆盖：frontmatter 字段与开关语法、带 `disable-model-invocation`（实测连用户菜单藏掉，禁带）、name 无效字段、破折号焊接、视觉符号、讨论语汇、墓碑句提醒、标题编号重复与跳级、粗体密度、表格单格、伪列表提醒、编排件（TodoWrite 与下一步）、体量、绝对路径、改既有文件缺 Edit 预批、跨插件引用可解析（`插件:skill`、reference 文件、节号脆引用）。列表项长度和分号串联是语感判据，不机检。
 
 - 跨入口边界矩阵与段落结构等启发式规则在本仓由 repo-lint 承担，插件侧不重复实现（例外：伪列表对向检由 command-check 提醒）。
 - md 语法层：`nexusops-plugins md --check <对象>`（CLI ≥ 0.2.0），不可用则跳过并在报告标注。

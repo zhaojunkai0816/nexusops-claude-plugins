@@ -47,7 +47,7 @@ frontmatter：
 - 每步带完成判据；门控三态与返工上限写死。
 - 重定向句只有「不做（转交）」，不写跨入口矩阵。
 - 参考文件放插件根 `references/`，不进 `commands/` 子目录。
-- 判据句与交互文案写完对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
+- 正文写完按 `plugin-dev:plugin-writing-style` 对照一轮，再用删句测试收尾。
 
 每完成一处更新 TodoWrite。
 

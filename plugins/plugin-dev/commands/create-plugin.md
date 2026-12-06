@@ -60,7 +60,7 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
   - description 祈使语气、正向触发前置、能力至多一句、不写工作流总结。
   - 正文祈使句写给模型、只写模型不知道的程序性知识。
   - 条件性内容才进 references/。
-  - 判据句对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
+  - 正文写完按 `plugin-dev:plugin-writing-style` 对照一轮，再用删句测试收尾。
   - 写完跑三机检（prose-style / skill-dup / skill-vocab）零 ERROR。
 - **command**：加载 `plugin-dev:command-design`；工程侧的上下文注入约束读 `plugin-dev:plugin-structure` 第四节。
   - 调用形态 = 命令 + 一段描述（禁 --flag 语法）。

@@ -51,7 +51,7 @@ system prompt：
 - 项目专属信息不写死，让 agent 运行时 Grep 或 Read。
 - 方法论引用完整 `插件名:skill名`。
 - 大块产物落盘，返回路径与摘要。
-- 判据句写完对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
+- system prompt 写完按 `plugin-dev:plugin-writing-style` 对照一轮，再用删句测试收尾。
 
 每完成一处更新 TodoWrite。
 

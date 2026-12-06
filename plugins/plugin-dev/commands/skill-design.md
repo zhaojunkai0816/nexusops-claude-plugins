@@ -36,7 +36,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion, 
 - 产出 SKILL.md，必要时加 references。
   - description 祈使语气、正向触发前置、能力至多一句、不写工作流总结。
   - 正文祈使句，只写模型不知道的程序性知识。
-  - 判据句写完对照 `plugin-dev:content-craft` 的判据规范五条与删句测试。
+  - 正文写完按 `plugin-dev:plugin-writing-style` 对照一轮，再用删句测试收尾。
   - 必读判定标准与模板留 SKILL.md 本体；条件性内容才进 references，并在决策点写触发与反触发。
 - 每完成一处更新 TodoWrite。
 

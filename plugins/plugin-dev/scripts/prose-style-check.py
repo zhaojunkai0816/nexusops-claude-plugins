@@ -3,12 +3,12 @@
 
 判据出处（规范真相源，本脚本只做机械复验）：
   .claude/rules/known-bad-patterns.md 二十「正文可读性」+ 二十七「AI 读物禁视觉符号」
-  skill-design 四（排版四律与碎片律完整判据）
+  plugin-writing-style（层级与列表判据在「结构与层级」，排版口径在「机检兜底的硬口径」）
 
 机检边界（ADR-20261206-style-check-boundary：语感标准不机检硬拦）：
   本脚本只拦「合规改写无损信息」的字符级 / 结构级事实；凡是拆结构才合规的
   语感判据（分号是否枚举、列表项多长算长、两项并列是否列表化）一律不机检，
-  由 skill-design 方法论承载（四律 ④ 碎片律）与 skill 评审承载。
+  由 plugin-writing-style 的「列表的拆和并」与 skill 评审承载。
 
 保留条款：
   1. 正文句中破折号焊接 = 0（ERROR）——换冒号句号即合规，改写无损；标题分隔符、代码块内容除外
@@ -61,8 +61,8 @@ def find_plugins_dir() -> Optional[str]:
     return None
 
 
-# 阈值（与 skill-design 四·排版四律同值；同步面：command-check 常量、skill-design 四、
-# known-bad-patterns 二十、plugin-dev README 机检表）
+# 阈值（与 plugin-writing-style「机检兜底的硬口径」同值；同步面：command-check 常量、
+# plugin-writing-style「机检兜底的硬口径」、known-bad-patterns 二十、plugin-dev README 机检表）
 BOLD_PER_100 = 10
 CELL_MAX_CHARS = 40
 # 伪列表信号（启发式 → WARN）：项尾接续标点疑似句子被斩断（「；」多为独立条目的

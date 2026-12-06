@@ -24,12 +24,12 @@ frontmatter：
   - 二级标题编号重复 → ERROR（小节骨架连续编号）；标题跳级 → WARN
   - 粗体 > 10 处/百正文行 → ERROR；表格单格 > 40 字 → WARN
   - 伪列表对向：同一连续列表段 ≥2 项疑似连贯句碎片（项尾接续标点或项首顺序连接词）
-    → WARN，启发式（并回段落或改有序列表；有序列表豁免；判据见 skill-design 四·排版四律）
+    → WARN，启发式（并回段落或改有序列表；有序列表豁免；判据见 plugin-writing-style 的「列表的拆和并」）
   - 墓碑句（已退役 / 已迁移式变更史注记）→ WARN（机器判别是启发式）
   - 编排体量（正文 > 120 行）缺 TodoWrite 进度跟踪或缺「下一步」收尾 → WARN
   - 正文 > 300 行、硬编码绝对路径 → WARN
   - 列表项长度、分号串联等语感判据不机检（拆结构才合规的标准不硬拦，
-    ADR-20261206-style-check-boundary；判据归 skill-design 四·碎片律）
+    ADR-20261206-style-check-boundary；判据归 plugin-writing-style 的「列表的拆和并」）
   - 跨入口边界矩阵、全角分号、段落体量等启发式规则归 repo-lint（repo-command-boundary-matrix 等），本脚本不重复实现
 
 跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：

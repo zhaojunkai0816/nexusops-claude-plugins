@@ -51,7 +51,7 @@ python3 <plugin-dir>/scripts/agent-check.py <对象>
 4. 越权：工具面过宽，或 memory 自动启用了写工具。
 5. 返回过长：大块产物没有落盘，整段回流主会话。
 6. 提示词膨胀：条件性知识堆在正文，或一个角色干多件事。
-7. 表达工艺：判据缺四要素或完成判定、命中文字病校准表（`plugin-dev:content-craft`）。
+7. 写法：列表套列表、判据缺四要素或完成标准、句子缺成分或用斜杠并列（`plugin-dev:plugin-writing-style`）。
 
 ### 内容手术
 
@@ -63,7 +63,7 @@ python3 <plugin-dir>/scripts/agent-check.py <对象>
 6. 大块产物改为落盘，回复只带路径与摘要。
 7. 条件性知识移进 skill，正文只留必读流程与判定标准。
 8. 职责超过一句能说清的范围时拆角色，不靠加长提示词硬压。
-9. 表达工艺：按 `plugin-dev:content-craft` 规范对照：四要素补齐、每个动作补完成判定、校准表命中即改，重写对照其语料。
+9. 写法：按 `plugin-dev:plugin-writing-style` 逐条改：第三层列表提成小节、四要素补齐、每个动作补完成标准、易错的规则补一句后果、句子补全成分；重写时对照它的 examples.md。
 
 ### 红线
 
