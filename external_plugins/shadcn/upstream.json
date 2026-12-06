@@ -1,0 +1,16 @@
+{
+  "name": "shadcn",
+  "upstream_url": "https://github.com/shadcn-ui/ui",
+  "upstream_repo": "shadcn-ui/ui",
+  "upstream_ref": "main",
+  "upstream_path": "skills/shadcn",
+  "license": "MIT",
+  "vendored_sha": "05e734641b76aec67a1bed32b0ef9fee28a02047",
+  "vendored_date": "2026-12-06",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE.md"
+  ],
+  "replacements": [],
+  "notes": "原样收录官方 skill 零适配（frontmatter 可见性不自动套用本仓库约定，2026-10-14 约定）。官方文档：Skills https://ui.shadcn.com/docs/skills ；CLI https://ui.shadcn.com/docs/cli 。skill 经项目包管理器直调 shadcn CLI（npx/pnpm dlx/bunx 按项目 packageManager 选，CLI 4.x 需 Node ≥ 20.18.1）；上游高频演进，有新版走 scripts/upstream.py update shadcn。插件层不注册 MCP（skill 内 mcp.md 只是接入知识，需要时项目 .mcp.json 自配）。"
+}

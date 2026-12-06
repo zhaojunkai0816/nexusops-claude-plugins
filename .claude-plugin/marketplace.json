@@ -305,6 +305,12 @@
       "version": "0.2.0"
     },
     {
+      "name": "shadcn",
+      "source": "./external_plugins/shadcn",
+      "description": "shadcn/ui 官方 skill：读 components.json 注入项目上下文（框架/底座/图标库/已装组件），直调 shadcn CLI 查装组迁组件、查文档与注册表、做主题定制与 preset 应用。管 shadcn 组件操作；样式方法论归 ui-ux-pro-max，React 编码归 react",
+      "version": "0.1.0"
+    },
+    {
       "name": "vercel-composition-patterns",
       "source": "./external_plugins/vercel-composition-patterns",
       "description": "React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices",
