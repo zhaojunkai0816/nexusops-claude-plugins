@@ -486,7 +486,7 @@ test('并发改动硬门：其他会话窗口内改过文件时 deny 并指路 w
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout).hookSpecificOutput
   strictEqual(out.permissionDecision, 'deny')
-  ok(out.permissionDecisionReason.includes('并行改动'), out.permissionDecisionReason)
+  ok(out.permissionDecisionReason.includes('正在本仓写文件'), out.permissionDecisionReason)
   ok(out.permissionDecisionReason.includes('EnterWorktree'), out.permissionDecisionReason)
   cleanupRoot(root)
 })
@@ -554,7 +554,7 @@ test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
   ok(text.includes('src/a.ts'), text)
   cleanupRoot(root)
 })
-test('并发改动硬门：其他会话活跃（还没写文件）也 deny，超窗不拦', () => {
+test('并发改动硬门：纯活动零写入只提醒不拦，超窗不提', () => {
   const dir = setup()
   const root = freshRoot()
   const env = { GUARDIAN_LOG_DIR: dir }
@@ -575,13 +575,17 @@ test('并发改动硬门：其他会话活跃（还没写文件）也 deny，超
       }),
     )
   }
-  mkState('20261206000001', 'aaaa-planning', 2) // 接了任务还在读代码：git diff 看不见的阶段
+  mkState('20261206000001', 'aaaa-planning', 2) // 接了任务还在读代码：接住规划期可见性，但只提醒
   mkState('20261206000002', 'cccc-stale', 40) // 超窗口：不算并发
   const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
   const out = JSON.parse(r.stdout).hookSpecificOutput
-  strictEqual(out.permissionDecision, 'deny')
-  ok(out.permissionDecisionReason.includes('aaaa-pla'), out.permissionDecisionReason)
-  ok(!out.permissionDecisionReason.includes('cccc-sta'), out.permissionDecisionReason)
+  ok(out.additionalContext.includes('近期在本仓活动'), out.additionalContext)
+  ok(out.additionalContext.includes('aaaa-pla'), out.additionalContext)
+  ok(!out.additionalContext.includes('cccc-sta'), out.additionalContext)
+  ok(out.permissionDecision !== 'deny')
+  // 同源窗口内第二次写不再重复提醒
+  const r2 = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/b.ts')), env)
+  strictEqual(r2.stdout, '')
   cleanupRoot(root)
 })
 test('并发改动硬门：只有自身会话活动时不拦', () => {
@@ -634,7 +638,7 @@ test('并发改动硬门：remind 档只提醒不拦', () => {
     GUARDIAN_CONCURRENCY_MODE: 'remind',
   })
   const out = JSON.parse(r.stdout).hookSpecificOutput
-  ok(out.additionalContext.includes('并行改动'), out.additionalContext)
+  ok(out.additionalContext.includes('正在本仓写文件'), out.additionalContext)
   ok(out.permissionDecision !== 'deny')
   cleanupRoot(root)
 })
@@ -669,6 +673,11 @@ test('并发改动硬门：回一条用户消息后重新授权放行', () => {
       last_prompt: '',
       context: null,
     }),
+  )
+  // 写入证据（改动流）：纯活动只提醒，有写入才 deny
+  writeFileSync(
+    join(dir, 'guardian-file-changes.jsonl'),
+    `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'aaaa-planning', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
   )
   const blocked = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
   strictEqual(JSON.parse(blocked.stdout).hookSpecificOutput.permissionDecision, 'deny')
