@@ -9,7 +9,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "security 门禁健康探测…"
+            "statusMessage": "检查安全扫描工具是否可用"
           }
         ]
       }
@@ -25,7 +25,7 @@
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "security 正在扫描暂存凭据…"
+            "statusMessage": "扫描提交内容里的明文密码和密钥"
           }
         ]
       },
@@ -39,7 +39,7 @@
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "security 正在扫描暂存凭据…"
+            "statusMessage": "扫描提交内容里的明文密码和密钥"
           }
         ]
       }
