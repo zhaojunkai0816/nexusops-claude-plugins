@@ -72,7 +72,7 @@
   - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`，样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。
-- **敏感单元二次确认自审**：敏感路径八类（清单见 [agile-delivery-flow · self-audit-gate](skills/agile-delivery-flow/references/self-audit-gate.md)）单元过门后，主会话向同一审查者发第二次确认请求——重读基准与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`。
+- **敏感单元二次确认自审**：敏感路径八类（清单见 [agile-delivery-flow · 敏感单元自审](skills/agile-delivery-flow/SKILL.md)）单元过门后，主会话向同一审查者发第二次确认请求——重读基准与证据、逐条追溯后重复未改动结论；结论变化或新发现即作废返工。`TASKS.md` 记 `self-audit: confirmed|changed`。
 
 ## 大批量与落盘纪律
 
@@ -87,7 +87,7 @@
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md`/`DESIGN.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）。
   - `DESIGN.md` 装实现设计，长期事实回 story 契约；`DECISIONS/TODO` 按需。规约见 [agile-delivery-flow · delivery-workspace](skills/agile-delivery-flow/references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
   - **交付反查**：代码提交带 `Task: <deliveryId>` trailer，`git log --all --grep` 可从代码反查交付目录。
-- **长任务上下文预算**：测试/构建长日志落 `.claude/logs/gate/`、只把失败摘要与路径带进会话；大范围搜索/多文件归纳派 `general-agent` 并只收结论；阶段状态以盘上产物为准。口径见 [agile-delivery-flow · context-budget](skills/agile-delivery-flow/references/context-budget.md)。
+- **长任务上下文预算**：测试/构建长日志落 `.claude/logs/gate/`、只把失败摘要与路径带进会话；大范围搜索/多文件归纳派 `general-agent` 并只收结论；阶段状态以盘上产物为准。口径见 [agile-delivery-flow · 上下文预算](skills/agile-delivery-flow/SKILL.md)。
 - **quick 收尾固定步骤**：文档同步（改动触达的接口/用法/配置文档同批更新，落点读根 AGENTS.md「文档落点」约定；需规漂移不在 quick 改，列待确认走 director）→ 决策与风险（自主决定 / 待确认 / 遗留风险，M>0 不宣称交付）→ 知识沉淀 → 现场清理 → 自检 → code-reviewer 独立审查 → 最小提交；任一步未做不算交付。
 - **决策与风险台账（交付链固定动作）**：子代理只报待确认点/遗留风险，**决策由主会话做**（默认自主决策，但要求可见；敏感/不可逆项必须问）。
   - 返回协议：待确认点/遗留风险按「问题｜为什么需要决策｜建议（含推荐）｜回退」给，缺决策要素退回重报。

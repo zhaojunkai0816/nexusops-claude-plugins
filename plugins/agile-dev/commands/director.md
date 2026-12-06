@@ -28,7 +28,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 6 | 派开发 | 代码 | 每单元 Gate 绿 | [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) |
 | 7 | 评审 | verdict | 合规与质量两段 PASS；UI 视觉门 PASS | — |
 | 8 | 过门提交 | commit | 门没过不提交；不 push | — |
-| 9 | 部署 + 验收 | 验收报告 | 部署经确认；Gate4 绿；接缝验证完成 | [self-audit-gate.md](../skills/agile-delivery-flow/references/self-audit-gate.md) |
+| 9 | 部署 + 验收 | 验收报告 | 部署经确认；Gate4 绿；接缝验证完成 | [agile-delivery-flow · 敏感单元自审](../skills/agile-delivery-flow/SKILL.md) |
 | 10 | 收尾 | 沉淀 / 清理 / SUMMARY | 固定动作全做，无项记「无」 | [delivery-summary.md](../skills/agile-delivery-flow/references/templates/delivery-summary.md) |
 | 11 | 汇总 | 交付报告 | 事实重验；下一步命令可粘贴 | — |
 
@@ -156,7 +156,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 三态 | `PASS` / `FAIL(原因)` / `SKIP(原因)` |
 
 - 三态与 SKIP 三档定义见 `agile-delivery-flow` 门控三态条；所有 SKIP 在汇总显式列出。
-- 敏感八类清单见 `agile-delivery-flow` 的 self-audit-gate 触发节。
+- 敏感八类清单见 `agile-delivery-flow` 的「敏感单元二次确认自审」触发节。
 - 合规门按单元判，不按交付整体判：
   - 改用户可观察行为或命中敏感八类的单元必须过门。行为指接口契约、数据语义、权限、实体生命周期、页面流程。
   - 基准依次取定稿需规 story、story 契约与交付设计、用户确认过的实现范围。

@@ -87,7 +87,7 @@ omitClaudeMd: true
 
 ### L6 安全与项目机制对照
 
-- `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（敏感八类清单以 `agile-delivery-flow` 的 self-audit-gate 触发节为准）；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
+- `security:secure-coding-method` —— 安全审计对照：按其攻击面防御清单逐面核，该插件管「写」、你取其清单作审查对照。**diff 涉敏感面必载必审**（敏感八类清单以 `agile-delivery-flow` 的「敏感单元二次确认自审」触发节为准）；其余改动按需（SRE 视角涉安全项——越权/注入/敏感信息泄露——时加载）。
 - 项目 `known-bad-patterns` / `verification-gates` 等机制文件 —— 存在则读，缺失标待确认。agile-dev 角色 agent 属 project-context 角色 agent（非通用方法论 skill），见 known-bad-patterns 反模式一例外条款。
 
 ## 工具与机制读取（CRG）
@@ -110,7 +110,7 @@ omitClaudeMd: true
    - 交付 SUMMARY 已对账（投喂时）：每条结论带证据、测试计数来自结果文件、门禁 verdict 与报告一致、diff 与 PLAN 文件范围一致；无证据/范围外未列已标 important
    - 度量硬门已按 L3 处置：门结果照实记录，缺工具已报缺失并停止给结论（未降级、未编造分数）
    - 性能维度已审：diff 命中请求路径/循环/大数据量/首屏/批量时给出明确结论（无影响理由 / 有影响已处理证据 / 待确认项）；待专项验证项已列入交付说明
-   - 敏感面 diff（敏感八类，清单见 self-audit-gate 触发节）已载 security 清单审过
+   - 敏感面 diff（敏感八类，清单见 `agile-delivery-flow` 敏感单元自审触发节）已载 security 清单审过
    - 报告开头有 finding 计数（零 finding 写 nothing to fix）；同类问题按类合并；pre-existing 单列未混入返工清单
    - 风格偏好类只标 suggestion，未混入 critical/important
 

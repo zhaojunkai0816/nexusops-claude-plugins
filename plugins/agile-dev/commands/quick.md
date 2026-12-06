@@ -89,7 +89,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - Gate3 受影响集全绿才算过。
 - 改动命中热点路径或存在性能目标时，在交付说明列出「待专项验证」项并指向交付设计性能节（无交付设计时写清目标 + 数据量/并发 + 场景）。
 - 长日志与大量输出落盘引用：测试/构建命令输出落 `.claude/logs/gate/`，只读失败行与末尾摘要，Gate 证据带日志路径。
-- 大文件按 `offset` / `limit` 分段读（口径见 [context-budget.md](../skills/agile-delivery-flow/references/context-budget.md)）。
+- 大文件按 `offset` / `limit` 分段读（口径见 [agile-delivery-flow · 读文件先定位再取段](../skills/agile-delivery-flow/SKILL.md)）。
 - UI 验证大结果落盘引用，不整段读入会话：页面截图/DOM 快照/长日志存文件，会话只记结论与路径。
 - 同页多轮核对复用已有截图做对比，不反复重抓（反复抓取撑大上下文会挤占主任务进度，读不完还容易丢刚拿到的失败信息）。
 - 不改测试熟练度之外的东西：测试只覆盖本次改动，不顺手重构无关代码。

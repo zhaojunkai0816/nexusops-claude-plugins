@@ -92,7 +92,7 @@ Gate3 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 bas
 
 长日志是 Gate 阶段最容易撑爆上下文的东西。原则：命令输出落文件，会话只留失败摘要与路径，需要细节再按需读。
 
-- 长输出命令（测试/构建/E2E）按 [context-budget.md](context-budget.md) 的「命令输出：落文件，只回摘要」形态跑。短输出一眼能看完时不落文件，别为形式而形式。
+- 长输出命令（测试/构建/E2E）按 [SKILL.md](../SKILL.md) 的「命令输出落文件」形态跑。短输出一眼能看完时不落文件，别为形式而形式。
 - 日志落 `.claude/logs/gate/`（项目日志根，gitignore），文件名带交付 id 与单元号，返工复用同名文件或按轮次加后缀。缺失时提醒项目补 `.claude/logs/` 排除项。
 - Gate 证据只写「命令 + 作用域 + 命中原因 + 失败摘要或通过计数 + 日志路径」，如 `Gate3 FAIL：... → 2 failed（详见 .claude/logs/gate/<id>-<unit>.log）`。
   - 不把全量日志贴进证据。
