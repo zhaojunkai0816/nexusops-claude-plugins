@@ -90,7 +90,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 > `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
 
 > 私库走 SSH，需本机已配 codeup 的 SSH key。
-> 用户级 `~/.claude/settings.json` 里把带 hook 的插件显式置 `false`（删条目回到 `defaultEnabled`，默认仍是启用）；项目级 `true` 覆盖用户级 `false`。
+> 用户级 `~/.claude/settings.json` 不声明即不启用（启用只认 `enabledPlugins` 显式 `true`，缺省回落随 CLI 版本浮动，不赌缺省）；项目级 `true` 覆盖用户级 `false`。
 
 ### 上下文成本控制（消费侧瘦身）
 
