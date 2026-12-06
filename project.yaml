@@ -75,8 +75,6 @@ nexusops:
         plugins/project/skills/project-scaffold/SKILL.md:
           - 暂缓该部件
           - deprecated
-        plugins/ainmm/commands/initialize.md:
-          - "见 `code-review-graph`"
         # 同插件 skill 派发自家只读盲审子代理，非反向引用
         plugins/ainmm/skills/ainmm-self-improving/SKILL.md:
           - "ainmm:gate-reviewer"

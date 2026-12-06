@@ -7,6 +7,7 @@
 #   3. scripts/test.sh              Node + Python 测试
 #   4. claude plugin validate       自研插件（收录插件有 upstream.json 的跳过）
 #      自研 mod 型另跑 claude plugin test
+#   5. plugin-dev 组件机检           agent-check + command-check（--changed 口径；全量口径待存量排版 ERROR 清零后放开）
 #
 # 用法:
 #   bash scripts/verify.sh                 全量自研插件
@@ -31,6 +32,7 @@ usage() {
   --base <ref>      --changed 的比较基线
   --strict          官方校验带 --strict（警告也失败）
   --skip-official   跳过 claude plugin validate / test
+  --changed 口径附带跑 agent-check / command-check（只门变更插件的 agents 与 commands 目录）
   -h, --help        看用法
 
 退出码: 0 全绿；1 任一失败；2 用法错误。
@@ -200,6 +202,38 @@ list_changed() {
     done
 }
 
+check_component_rules() {
+  local checker script name
+  local -a targets=()
+  if [ "$scope" = "changed" ]; then
+    while IFS= read -r name; do
+      [ -n "$name" ] && [ -d "plugins/$name" ] || continue
+      [ -d "plugins/$name/agents" ] && targets+=("plugins/$name/agents")
+      [ -d "plugins/$name/commands" ] && targets+=("plugins/$name/commands")
+    done < <(list_changed)
+    [ "${#targets[@]}" -gt 0 ] || {
+      echo
+      echo "没有 agents / commands 目录变更，跳过组件机检"
+      return 0
+    }
+  fi
+
+  for checker in agent-check command-check; do
+    script="plugins/plugin-dev/scripts/$checker.py"
+    if [ ! -f "$script" ]; then
+      echo "✖ 组件机检脚本缺失：$script" >&2
+      fail=1
+      continue
+    fi
+    echo
+    echo "▶ $py $script（--changed 口径）"
+    if ! "$py" "$script" "${targets[@]}"; then
+      echo "✖ 失败：$checker（ERROR 明细见上）" >&2
+      fail=1
+    fi
+  done
+}
+
 validate_one() {
   local name="$1"
   local -a args=(plugin validate "plugins/$name")
@@ -271,6 +305,9 @@ run "$py" scripts/precommit-check.py
 run bash scripts/test.sh
 run check_script_syntax
 run check_script_portability
+if [ "$scope" = "changed" ]; then
+  check_component_rules
+fi
 check_official
 
 echo

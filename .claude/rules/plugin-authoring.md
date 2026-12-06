@@ -51,7 +51,9 @@ paths:
 - **skill 共享契约层（插件根 `references/`）**：出现插件级契约层先过 `plugin-dev:skill-design` 九拆分判据——大多数 skill 共读同一契约 = 切分过碎，该合成一个方法 skill（契约内联正文），不建契约层；确属少数 skill 共享的口径文件放插件根 `references/`，skill 内以 `../../references/<文件>` 引用；**单消费者文件禁上浮**——只被一个 skill 消费的配方放该 skill 自己的 `references/`（判据：数消费面，<2 即下沉）。
 
 ### command 型（手动入口，首选）
-- `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。仅 `/插件:名` 手动触发；command 不能被 Claude 自动或经 Skill 工具程序化调用——这是它与 skill 的硬边界。**调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
+- `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`/`disable-model-invocation`；文件名即命令名，无 `name`）。
+- **手动入口必带 `disable-model-invocation: true`**：缺键命令默认进模型 Skill 列表、可被自动调用；带键后仅 `/插件:名` 手动触发，与 skill 的硬边界由此成立。
+- **调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
 - **手动入口一律 command 形态**：agile-dev design/ui/director/quick · project new · ainmm update/eval/organize/audit/curate · autotest gaps · CRG setup/doctor · security pentest/audit。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm:ainmm-knowledge / agile-dev:agile-delivery-flow 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
 - **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/20261117-command-ux-notes.md`。
@@ -113,7 +115,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**mod 阻塞事件链——observe 型 `next(e)` 直通；拦截/改写型 `.catch` fail-open。
 - **禁**npm 包式结构。
 - **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（command）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 ainmm-norms 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
-- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 不可被模型自动或经 Skill 工具程序化调用）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。**例外**：`project:version-management` 是选装版本模块的 references 载体（ainmm init/update 在用户确认启用后直接 Read），保留 `disable-model-invocation: true` 以不进常驻上下文，不算纯手动入口。
+- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 必带 `disable-model-invocation: true` 后才仅 `/` 触发，见一节 command 型）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。**例外**：`project:version-management` 是选装版本模块的 references 载体（ainmm init/update 在用户确认启用后直接 Read），保留 `disable-model-invocation: true` 以不进常驻上下文，不算纯手动入口。
 - **禁**skill（含 references）反向引用消费它的 agent/插件命令——引用方向单向 agent → skill；分工说明只放插件 README / plugin.json description（例外：跨插件协作契约 reference 与观测事实陈述）。
 - **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——一律完整 `插件名:skill名`；已收录同源用自家版；未收录外部 skill 只作可选增强，MANDATORY 依赖先收录再引用。
 - **禁**frontmatter 列表用内联数组。
@@ -126,7 +128,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
 - [ ] 正文过可读性机检：`python3 scripts/repo-lint.py` 的 repo-prose-structure / repo-command-boundary-matrix 零 ERROR、repo-prose-layout 零 WARN（块 ≤300 字、标题不跳级、command 无边界矩阵——反模式二十/二十一）。
-- [ ] 纯手动入口用 command 形态（`commands/<name>.md`）；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
+- [ ] 纯手动入口用 command 形态（`commands/<name>.md`）且带 `disable-model-invocation: true`；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
 - [ ] lint 规则档位：确定性标准一律 **ERROR 拦截**；WARN 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默（详见失败静默节）；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放项目配置载体（见 [`plugin-config.md`](plugin-config.md)）、文档占位符；配置缺失/disabled 静默退出。
