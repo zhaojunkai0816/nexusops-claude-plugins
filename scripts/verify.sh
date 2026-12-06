@@ -7,7 +7,7 @@
 #   3. scripts/test.sh              Node + Python 测试
 #   4. claude plugin validate       自研插件（收录插件有 upstream.json 的跳过）
 #      自研 mod 型另跑 claude plugin test
-#   5. plugin-dev 组件机检           agent-check + command-check（--changed 口径；全量口径待存量排版 ERROR 清零后放开）
+#   5. plugin-dev 组件机检           agent-check + command-check（--changed 只门变更插件；全量口径全仓扫）
 #
 # 用法:
 #   bash scripts/verify.sh                 全量自研插件
@@ -32,7 +32,7 @@ usage() {
   --base <ref>      --changed 的比较基线
   --strict          官方校验带 --strict（警告也失败）
   --skip-official   跳过 claude plugin validate / test
-  --changed 口径附带跑 agent-check / command-check（只门变更插件的 agents 与 commands 目录）
+  agent-check / command-check：--changed 只门变更插件的 agents 与 commands 目录，全量口径全仓扫
   -h, --help        看用法
 
 退出码: 0 全绿；1 任一失败；2 用法错误。
@@ -305,9 +305,7 @@ run "$py" scripts/precommit-check.py
 run bash scripts/test.sh
 run check_script_syntax
 run check_script_portability
-if [ "$scope" = "changed" ]; then
-  check_component_rules
-fi
+check_component_rules
 check_official
 
 echo

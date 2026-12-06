@@ -6,17 +6,17 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 # /performance:test —— 性能测试
 
-> 本命令跑在主会话：你当**测试负责人**，接口负载由 `performance:performance-tester` 在独立会话执行；你负责目标与授权、矩阵编排、前端与语言级取证、判定与报告。**只测不改业务代码**。
+> 本命令跑在主会话：你当测试负责人，接口负载由 `performance:performance-tester` 在独立会话执行；你负责目标与授权、矩阵编排、前端与语言级取证、判定与报告。只测不改业务代码。
 
-**进度跟踪**：开工先用 TodoWrite 按下方各步建任务清单——进入某步置 in_progress、完成置 completed。
+**进度跟踪**：开工先用 TodoWrite 按下方各步建任务清单，进入某步置 in_progress、完成置 completed。
 
 **交互约定**：开工先报预估量与耗时（负载场景、Lighthouse 次数、基准/剖析轮次）；目标或环境不确定先 AskUserQuestion；收尾必给「下一步精确命令」。
 
 ## 定位与边界
 
-- **做**：按层执行性能测量并判定——接口负载、前端指标门、语言级基准/剖析、数据库执行计划；建基线、做退化对比、出三要素报告。
-- **不做**：只做诊断找瓶颈（归 `/performance:analyze`）；改业务代码优化（归各栈开发角色）；功能测试补全（归 `/autotest:gaps`）；未授权压生产。
-- **公共入口**：四层可按范围选测；用户只点名一层时明确其余层「本轮未测 + 原因」，不默认通过。
+- 做：按层执行性能测量并判定，覆盖接口负载、前端指标门、语言级基准/剖析、数据库执行计划；建基线、做退化对比、出三要素报告。
+- 不做：只做诊断找瓶颈（归 `/performance:analyze`）；改业务代码优化（归各栈开发角色）；功能测试补全（归 `/autotest:gaps`）；未授权压生产。
+- 公共入口：四层可按范围选测；用户只点名一层时明确其余层「本轮未测 + 原因」，不默认通过。
 
 ## 第 0 步：目标与授权
 
@@ -30,8 +30,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 用 Skill 工具加载：
 
-- `performance:performance-testing` —— 场景分层、三要素、判定口径、报告模板。
-- `performance:k6-performance-testing` —— 接口负载的 executor、阈值、运行与基线对比。
+- `performance:performance-testing`：场景分层、三要素、判定口径、报告模板。
+- `performance:k6-performance-testing`：接口负载的 executor、阈值、运行与基线对比。
 
 前端与语言级专项 skill 在执行对应层时加载，不提前堆。
 
@@ -64,11 +64,11 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 ## 第 4 步：执行
 
-- **接口负载**：用 Agent 工具调 `performance:performance-tester`。任务书含压测仓/场景、目标与阈值、环境与数据三要素、场景类型与时长、期望产出（summary JSON 路径 + k6 退出码 + 三要素）。它只改压测仓，不改业务代码。
-- **前端指标**：主会话加载 `web:web-performance-testing`，按项目实际框架补 `vue:vue-performance` 或 `vercel-react-best-practices:react-best-practices`；跑 Lighthouse 3 次取中位数、bundle 体积，记录构建版本、设备/网络档位。
-- **语言运行时**：主会话加载 `java:java-performance-testing` / `python:python-performance-testing` / `go:go-performance-testing`；优先跑项目已有基准；需要新增基准时只写测试作用域（Java `src/test/java`、Python `benchmarks/`、Go `*_test.go` + build tag），不碰业务代码。
-- **数据库**：主会话加载 `db:db-performance-testing`；用代表性数据跑 EXPLAIN/慢查询，只读账号。
-- **其他语言**：按该语言标准 profiler/benchmark 取证；无专项 skill 时标明工具与限制。
+- 接口负载：用 Agent 工具调 `performance:performance-tester`。任务书含压测仓/场景、目标与阈值、环境与数据三要素、场景类型与时长、期望产出（summary JSON 路径 + k6 退出码 + 三要素）。它只改压测仓，不改业务代码。
+- 前端指标：主会话加载 `web:web-performance-testing`，按项目实际框架补 `vue:vue-performance` 或 `vercel-react-best-practices:react-best-practices`；跑 Lighthouse 3 次取中位数、bundle 体积，记录构建版本、设备/网络档位。
+- 语言运行时：主会话加载 `java:java-performance-testing` / `python:python-performance-testing` / `go:go-performance-testing`；优先跑项目已有基准；需要新增基准时只写测试作用域（Java `src/test/java`、Python `benchmarks/`、Go `*_test.go` + build tag），不碰业务代码。
+- 数据库：主会话加载 `db:db-performance-testing`；用代表性数据跑 EXPLAIN/慢查询，只读账号。
+- 其他语言：按该语言标准 profiler/benchmark 取证；无专项 skill 时标明工具与限制。
 
 每层执行后立刻记三要素与原始产物路径，不事后补。
 
@@ -102,9 +102,9 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 ## 红线
 
-- **禁**未授权压生产、压共享环境不打招呼。
-- **禁**伪造数据、拿估算或空跑冒充实测。
-- **禁**结论缺环境、数据量、场景三要素。
-- **禁**无目标无基线就宣告「性能通过」。
-- **禁**只测一层就代表整体通过。
-- **禁**为跑测试改业务代码。
+- 禁未授权压生产、压共享环境不打招呼。
+- 禁伪造数据、拿估算或空跑冒充实测。
+- 禁结论缺环境、数据量、场景三要素。
+- 禁无目标无基线就宣告「性能通过」。
+- 禁只测一层就代表整体通过。
+- 禁为跑测试改业务代码。

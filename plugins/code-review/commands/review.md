@@ -74,8 +74,9 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 1. 归并：同一位置或同一根因被多角度命中合并一条，严重度取最高，标注命中角度。两角度结论冲突（一个 confirmed 一个 refuted）主会话亲自复核该条再定。
 2. 分级排序：critical（立即修）→ important（继续前修）→ suggestion（记下后修）。pre-existing 单列不计入本次返工。
-3. 整体结论：任一角度 block 则 block。有 important 未修且无 block 则 request_changes。否则 approve。任一角度未覆盖则整体最多 request_changes，禁 approve（「没扫到」不是「没有」）。
-4. 静态迹象不冒充 confirmed，needs-runtime 不假装已验证。
+3. 整体结论：任一角度 block 则 block。有 important 未修且无 block 则 request_changes。否则 approve。
+4. 任一角度未覆盖则整体最多 request_changes，禁 approve（「没扫到」不是「没有」）。
+5. 静态迹象不冒充 confirmed，needs-runtime 不假装已验证。
 
 ## 第 5 步：报告落盘与汇总
 
