@@ -167,15 +167,17 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 | 项目类型 | 建议插件 |
 | --- | --- |
-| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、ainmm、knowledge、code-review-graph |
-| Python / FastAPI | python、autotest、db、code-review、agile-dev、ainmm、knowledge、code-review-graph |
-| Go 后端 | go、autotest、db、devops、code-review、agile-dev、ainmm、knowledge、code-review-graph |
-| React 前端 | react、web、a11y、antd、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm、knowledge、code-review-graph |
-| Vue 前端 | vue、web、a11y、autotest、code-review、agile-dev、ainmm、knowledge、code-review-graph |
+| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
+| Python / FastAPI | python、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
+| Go 后端 | go、autotest、db、devops、code-review、agile-dev、ainmm、code-review-graph |
+| React 前端 | react、web、ui、antd、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm |
+| Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、ainmm |
 | 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、impeccable、lucide-icons |
-| 纯文档 / 知识库 | ainmm、knowledge；按需加 tdd、debug、architecture、diagramming |
+| 纯文档 / 知识库 | ainmm；按需加 tdd、debug、architecture、diagramming |
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
+
+> 知识库建设与整理的能力在 ainmm 插件内（ainmm-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 
@@ -184,8 +186,8 @@ claude plugin update ainmm@nexusops-plugins -s project
 | 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + ainmm + knowledge |
 | 前端开发 | react/vue + web + a11y + antd + autotest + code-review + agile-dev |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
-| 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + a11y |
-| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + ainmm + knowledge |
+| 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + ui |
+| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + ainmm |
 | 产品 | product-design + agile-dev（design 入口）+ ainmm |
 | 全员底座 | ainmm + code-review + guardian |
 
@@ -196,6 +198,75 @@ claude plugin update ainmm@nexusops-plugins -s project
 - 先按项目栈启用，无关的栈不装。
 - 想量化：`claude plugin details <plugin>` 看 always-on token 估算。
 - 偶尔用又不想常驻的，直接在 `/plugin` 里关掉整块（见 [第 6 章](#6-上下文成本怎么控制)）。
+
+### 2.4 常用全家桶（复制即用）
+
+全栈交付平台类项目、不想逐个挑：把这段整份抄进项目根 `.claude/settings.json`，再走一遍装机。
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "nexusops-plugins": {
+      "source": {
+        "source": "git",
+        "url": "git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git",
+        "ref": "dev"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ainmm@nexusops-plugins": true,
+    "java@nexusops-plugins": true,
+    "python@nexusops-plugins": true,
+    "go@nexusops-plugins": true,
+    "react@nexusops-plugins": true,
+    "vue@nexusops-plugins": true,
+    "web@nexusops-plugins": true,
+    "jacoco@nexusops-plugins": true,
+    "autotest@nexusops-plugins": true,
+    "db@nexusops-plugins": true,
+    "mysql@nexusops-plugins": true,
+    "ui@nexusops-plugins": true,
+    "code-quality@nexusops-plugins": true,
+    "code-review@nexusops-plugins": true,
+    "performance@nexusops-plugins": true,
+    "agile-dev@nexusops-plugins": true,
+    "architecture@nexusops-plugins": true,
+    "diagramming@nexusops-plugins": true,
+    "code-review-graph@nexusops-plugins": true,
+    "devops@nexusops-plugins": true,
+    "security@nexusops-plugins": true,
+    "tdd@nexusops-plugins": true,
+    "product-design@nexusops-plugins": true,
+    "project@nexusops-plugins": true,
+    "guardian@nexusops-plugins": true,
+    "webapp-testing@nexusops-plugins": true,
+    "ui-ux-pro-max@nexusops-plugins": true,
+    "frontend-design@nexusops-plugins": true,
+    "ui-style-presets@nexusops-plugins": true,
+    "ui-style-families@nexusops-plugins": true,
+    "impeccable@nexusops-plugins": true,
+    "antd@nexusops-plugins": true,
+    "vercel-composition-patterns@nexusops-plugins": true,
+    "vercel-react-best-practices@nexusops-plugins": true,
+    "playwright-cli@nexusops-plugins": true,
+    "lucide-icons@nexusops-plugins": true
+  }
+}
+```
+
+装机三步（settings.json 已含市场注册，放在项目里随仓库共享）：
+
+```text
+/plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
+/plugin install ainmm@nexusops-plugins --scope project
+/plugin install project@nexusops-plugins --scope project
+/project:new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
+```
+
+- 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
+- 按栈裁剪：不做前端删 react / vue / web / ui 系；不用 MySQL 删 mysql；plugin-dev 是插件开发专用，消费项目不配。
+- `true` 只是启用声明，新机器仍要 install 一次（见 [1.4](#14-让项目记住推荐)）；装完重启 Claude Code。
 
 ## 3. 日常怎么用（场景配方）
 
@@ -353,7 +424,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ## 4. 命令速查
 
-全部 25 个手动命令，按插件分组。没列出的能力都是 skill——直接描述任务就会触发。
+手动命令按插件分组；数量随版本增长，以 `/` 菜单为准。没列出的能力都是 skill——直接描述任务就会触发。
 
 | 命令 | 一句话 | 典型场景 |
 | --- | --- | --- |
@@ -376,10 +447,14 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/refactor:start` | 重构主入口 | 存量重构专项 |
 | `/refactor:verify` | 独立验证 | 重构结果复核（建议新会话） |
 | `/refactor:status` | 重构进度 | 看阶段与单元台账 |
+| `/refactor:specs` | 存量逆向需规 | 从代码整理出需求文档 |
+| `/project:migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
+| `/performance:analyze` | 分层性能诊断 | 慢接口、页面卡顿、找瓶颈 |
+| `/performance:test` | 压测与负载 | 容量评估、性能基线 |
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/project:new` 是 command，方法论在 skill）。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/project:new` 是 command，方法论在 skill）。插件作者专用的 `/plugin-dev:*` 入口不在本表，见 plugin-dev 插件 README。
 
 ## 5. 配置放在哪
 
@@ -494,7 +569,9 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 - 本机即时调试：把 `extraKnownMarketplaces` 临时改成 `file` 源指向本仓 `marketplace.json`，不用 push。
 - 提交前总检：`bash scripts/verify.sh`；单插件校验：`claude plugin validate plugins/<name>`。
 
-## 附录：42 个插件全表
+## 附录：插件全表
+
+> 与 [marketplace.json](.claude-plugin/marketplace.json) 对账收录；数量与一句话说明以它为准，本表做分类速览。
 
 ### 基础设施与平台
 
@@ -502,6 +579,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | --- | --- |
 | code-review-graph | 代码知识图谱：提交增量更新、影响面 / 调用链查询 |
 | guardian | 过程守卫：失败循环、文件预算、上下文水位、交接、hook 观测 |
+| dashboard | 项目驾驶舱：`/dashboard` 启动本地网页（总览、覆盖率、门禁流水、观测） |
 | multica | Multica 平台操作契约与接入建模 |
 
 ### 交付编排与通用方法论
@@ -509,8 +587,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 插件 | 管什么 |
 | --- | --- |
 | agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
-| ainmm | 上下文初始化 / 对账 / 清理 / 重组 / eval |
-| knowledge | 知识库建设与整理：结构装配 / 内容写法 / 保鲜审计 / todo 与 memory 载体 |
+| ainmm | 上下文初始化 / 对账 / 清理 / 重组 / eval（含知识库建设与整理 skill） |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
 | tdd | 红-绿-重构循环与遗留代码补测 |
@@ -520,7 +597,6 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | architecture | 架构建模：C4、依赖影响、演进规划、风险评审 |
 | diagramming | 图格式选型与交付：Mermaid / DOT / PlantUML / Structurizr |
 | project | 团队项目初始化标准与模板渲染 |
-| skills | Agent Skill 设计方法论与静态质量评审 |
 | component-cli | 把自研组件库封装成 agent 可查询的离线 CLI |
 
 ### 技术栈
@@ -551,16 +627,17 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | --- | --- |
 | autotest | pytest 接口测试 + Playwright UI 测试 + 补测闭环 + 质量硬门 |
 | jacoco | JaCoCo 四档覆盖率采集与 ratchet 门禁 |
+| code-quality | 代码质量度量硬门：CRAP 风险分、变异幸存者、结构重复（crapper / mutator / dryer） |
 | webapp-testing | 「帮我测一下这个网页」六步交互实测引导 |
 | playwright-cli | 用命令直接驱动浏览器干活，快照落文件 |
 | performance | 性能验证通用层 + k6 场景与阈值 |
-| a11y | WCAG 2.2 全量清单、读屏走查、缺陷分级 |
 | chrome-devtools-mcp | Chrome DevTools 深度取证（默认不启用） |
 
 ### 设计
 
 | 插件 | 管什么 |
 | --- | --- |
+| ui | UI 设计方法论与资产：设计工艺 / 规格、设计系统（tokens / 红线）、UI 状态契约、a11y 清单与读屏走查 |
 | ui-ux-pro-max | 可搜索的设计知识库：风格、配色、字体、UX 准则 |
 | frontend-design | 大胆美学方向：字体、主色、动效、破格构图 |
 | ui-style-presets | 84 个品牌风格卡，按气质选卡并灌注令牌 |
@@ -573,6 +650,12 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 插件 | 管什么 |
 | --- | --- |
 | security | 安全编码清单、前端反调试、`/audit`、`/pentest` |
+
+### 开发插件
+
+| 插件 | 管什么 |
+| --- | --- |
+| plugin-dev | Agent Skill / Agent / 插件工程一体：设计、优化、校验（开发插件专用，消费项目不装） |
 
 > 完整一句话说明与分工边界见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；每个插件的组件清单、配置与规则明细在其目录下的 `README.md`。
 
