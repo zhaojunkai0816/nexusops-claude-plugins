@@ -9,7 +9,7 @@
       "name": "code-review-graph",
       "source": "./plugins/code-review-graph",
       "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "3.0.1"
+      "version": "3.0.0"
     },
     {
       "name": "mysql",
@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.36.12",
+      "version": "1.36.13",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -47,7 +47,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.18.7",
+      "version": "1.18.8",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -65,7 +65,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.18.6"
+      "version": "1.18.7"
     },
     {
       "name": "web",
@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：/ainmm:ainmm-update 漂移对账 + /ainmm:ainmm-eval harness 效果评估 + 知识库三入口 /ainmm:knowledge-organize 整理、/ainmm:knowledge-audit 体检、/ainmm:knowledge-curate 生命周期治理；ainmm-init 上下文初始化 + 协作规范/学习/观测/知识库方法论 skill 集",
-      "version": "6.10.0"
+      "version": "6.10.1"
     },
     {
       "name": "autotest",
@@ -132,13 +132,13 @@
       "name": "code-review",
       "source": "./plugins/code-review",
       "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。由 agile-dev 开发 agent 加载",
-      "version": "1.16.5"
+      "version": "1.16.4"
     },
     {
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库；/performance:test 跑 k6 负载、Lighthouse、基准与执行计划并判定达标。编码优化归各栈插件",
-      "version": "0.5.6"
+      "version": "0.5.5"
     },
     {
       "name": "tdd",
@@ -150,7 +150,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "1.1.4"
+      "version": "1.1.3"
     },
     {
       "name": "product-design",
@@ -344,13 +344,13 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill、Agent 与插件工程一体插件：skill 设计/优化，agent 设计与优化，加插件结构、command/hook 工程与校验入口。管 skill、agent 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "6.0.6"
+      "version": "6.0.5"
     },
     {
       "name": "project",
       "source": "./plugins/project",
       "description": "项目初始化标准与版本管理：/project:new 一步落工程骨架 + 加载 ainmm:ainmm-init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/功能点变更记录/发版建议与门禁。只定项目初始化标准与版本管理。",
-      "version": "3.3.3",
+      "version": "3.3.2",
       "relevance": {
         "topic": "项目初始化",
         "signals": {
@@ -375,7 +375,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "会话运行时守护与接续：守失败循环、文件预算、上下文水位三个失控面，超限强制交接续做（认领、租约、血缘），/guardian:handoff 手动交接与续做提示词，/guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.9.2"
+      "version": "1.9.3"
     },
     {
       "name": "multica",

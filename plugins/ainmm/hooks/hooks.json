@@ -29,7 +29,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "环境体检（doctor env）…"
+            "statusMessage": "检查运行环境是否就绪"
           },
           {
             "type": "command",
@@ -37,7 +37,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "记忆保鲜检查…"
+            "statusMessage": "检查记忆和文档是否过期"
           },
           {
             "type": "command",

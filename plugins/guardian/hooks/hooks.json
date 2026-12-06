@@ -10,7 +10,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 文件预算检查…"
+            "statusMessage": "检查其他会话是否在改文件"
           }
         ]
       }
@@ -25,7 +25,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 失败计数对账…"
+            "statusMessage": "命令跑成功，清掉失败计数"
           }
         ]
       }
@@ -40,7 +40,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 失败签名计数…"
+            "statusMessage": "记录失败，防死循环重试"
           }
         ]
       }
@@ -54,7 +54,7 @@
             "timeout": 5,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 人介入重置…"
+            "statusMessage": "收到新指令，重置守卫计数"
           }
         ]
       }
@@ -68,7 +68,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 状态对账与清理…"
+            "statusMessage": "清理上次会话的过期状态"
           }
         ]
       }
@@ -82,7 +82,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 上下文水位检查…"
+            "statusMessage": "检查对话占用，快满先提醒"
           }
         ]
       }
@@ -96,7 +96,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 交接兜底检查…"
+            "statusMessage": "压缩前检查有没有写交接"
           }
         ]
       }
@@ -110,7 +110,7 @@
             "timeout": 2,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "guardian 会话收尾…"
+            "statusMessage": "保存会话摘要，供下次接续"
           }
         ]
       }

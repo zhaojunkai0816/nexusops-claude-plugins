@@ -73,8 +73,9 @@ nexusops-plugins/
 ### 工作树隔离（未提交改动与本任务文件重叠时）
 
 - 开工前 `git diff --cached --name-only` + `git diff --name-only` 取未提交文件，与计划改动求交集；未跟踪不算。无交集在主工作区做。
-- 有交集 → 从当前分支最新本地提交派生 worktree（分支 `wt/<slug>`），改动 / 验证 / 提交都在工作树分支；主工作区未提交改动不 add、不提交、不覆盖。
+- 有交集 → 从当前分支最新本地提交派生 worktree（分支 `wt/<本次任务短名>`，如 `wt/guardian-concurrency`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支；主工作区未提交改动不 add、不提交、不覆盖。
 - 收尾：提交后确认干净（残留停下清点，不 `--force`）→ 能立即合回就 `git merge --no-ff wt/<slug>`，否则在 `.claude/todo/<日期>-merge-pending.md` 记一行；开工先扫 merge-pending 与 `git branch --list 'wt/*'`，冲突停下报告，不擅自 stash、不覆盖未提交改动。
+- 清理（合并后必做，不留僵尸 worktree）：分支已合回主分支 → `git worktree remove <路径>` + `git branch -d wt/<slug>`；挂 merge-pending 未合回的先保留 worktree（还要用），其交接合并完成后同样执行这两步清掉。
 
 ## 发版与提交
 

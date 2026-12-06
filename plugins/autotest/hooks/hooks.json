@@ -9,7 +9,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "autotest lint 门禁健康探测…"
+            "statusMessage": "检查 autotest 检查工具是否可用"
           }
         ]
       }
@@ -24,7 +24,7 @@
             "timeout": 15,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "pytest lint 正在检查改动…"
+            "statusMessage": "检查代码是否符合 pytest 规范"
           },
           {
             "type": "command",
@@ -32,7 +32,7 @@
             "timeout": 15,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "playwright lint 正在检查改动…"
+            "statusMessage": "检查代码是否符合 playwright 规范"
           }
         ]
       },
@@ -45,7 +45,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "解析测试结果…"
+            "statusMessage": "解析测试结果"
           }
         ]
       }
@@ -59,7 +59,7 @@
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "pytest lint 正在复查本轮改动…"
+            "statusMessage": "复查改动是否符合 pytest 规范"
           },
           {
             "type": "command",
@@ -67,7 +67,7 @@
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "playwright lint 正在复查本轮改动…"
+            "statusMessage": "复查改动是否符合 playwright 规范"
           }
         ]
       }

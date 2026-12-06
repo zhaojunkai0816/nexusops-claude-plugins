@@ -9,7 +9,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "agile-dev 门禁健康探测…"
+            "statusMessage": "检查审查工具是否可用"
           }
         ]
       }
@@ -24,7 +24,7 @@
             "timeout": 10,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "agile-dev 正在检查交付卡结构…"
+            "statusMessage": "检查交付卡格式是否完整"
           }
         ]
       },
@@ -37,7 +37,7 @@
             "timeout": 15,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "agile-dev 正在核对交付反查…"
+            "statusMessage": "核对交付卡与文档的引用方向"
           }
         ]
       }
@@ -53,7 +53,7 @@
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "agile-dev 正在检查提交纪律…"
+            "statusMessage": "检查提交是否符合团队规范"
           }
         ]
       },
@@ -67,7 +67,7 @@
             "timeout": 30,
             "shell": "bash",
             "onFailure": "continue",
-            "statusMessage": "agile-dev 正在检查提交纪律…"
+            "statusMessage": "检查提交是否符合团队规范"
           }
         ]
       }

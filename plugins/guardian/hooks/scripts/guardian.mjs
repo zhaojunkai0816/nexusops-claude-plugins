@@ -4,13 +4,14 @@
 // 两个哨兵 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
 //   budget  (PreToolUse Edit|Write)   文件预算：项目根内 distinct 文件超 GUARDIAN_MAX_FILES → deny
 //                                     （确定性计数 B 档；GUARDIAN_BUDGET_MODE=remind 降提醒档）；
-//                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）
+//                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）；
+//                                     并发改动硬门：其他会话窗口内有活动 → deny 逼转 worktree
+//                                     （GUARDIAN_CONCURRENCY_MODE=deny|remind|off，worktree 内路径豁免）
 //   postok  (PostToolUse Bash 成功)   同命令签名成功 → 清该签名失败计数（修好了就清零）
 //   failure (PostToolUseFailure Bash) 失败签名归一化 → 连败计数 ≥ GUARDIAN_LOOP_THRESHOLD → W 提醒
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）；记录最后指令
-//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要与并发活跃
-//                                     会话提醒（其他会话活性窗口内触发过 hook 即算活跃，防并行改动互覆）；清理过期产物；
+//   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
 //                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
 //                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
 //   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，
@@ -63,9 +64,6 @@ const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const PRUNE_STATE_MS = 24 * 60 * 60 * 1000
 const PRUNE_LOG_MS = 14 * 24 * 60 * 60 * 1000
 const SIG_RING = 8 // 失败签名环形容量（超容淘汰最旧签名）
-// 并发活性窗口：其他会话的 guardian-state.json 在此窗口内更新过即视为近期活跃（SessionStart 注入提醒）
-const ACTIVE_SESSION_TTL_MS =
-  (Number.parseInt(String(process.env.GUARDIAN_ACTIVE_MIN || ''), 10) || 15) * 60 * 1000
 
 /** 读 stdin 全文 JSON（解析失败按空对象，静默放行）。 */
 function readPayload() {
@@ -110,6 +108,16 @@ const LEASE_MODE = (() => {
     .trim()
     .toLowerCase()
   return m === 'deny' || m === 'off' ? m : 'remind'
+})()
+// 并发改动硬门：其他会话窗口内有活动（hook 留痕或文件改动流）时拦写入，逼转独立 worktree；
+// deny（默认，拦到转 worktree 或用户回消息确认）/ remind（只提醒）/ off。
+// 窗口取宽松值即可：误报的代价只是白开一棵 worktree，漏检才是害（GUARDIAN_ACTIVE_MIN）。
+const CONCURRENT_WINDOW_MS = intEnv('GUARDIAN_ACTIVE_MIN', 10) * 60 * 1000
+const CONCURRENCY_MODE = (() => {
+  const m = String(process.env.GUARDIAN_CONCURRENCY_MODE || 'deny')
+    .trim()
+    .toLowerCase()
+  return m === 'remind' || m === 'off' ? m : 'deny'
 })()
 // PreCompact 溢出让路线：上次已知水位 ≥ 此值的自动压缩视为溢出恢复型，直接放行（拦了会白丢一轮请求）
 const OVERFLOW_RELEASE_PCT = 95
@@ -213,7 +221,15 @@ function loadState() {
   }
   const updatedAt = st?.updated_at || st?.updatedAt || ''
   if (!updatedAt || Date.now() - Date.parse(updatedAt) > STATE_TTL_MS) {
-    return { file, sigs: {}, files: [], changedFiles: [], lastPrompt: '', ctx: null } // 超 TTL 视为新会话（隔天续跑不继承旧计数）
+    return {
+      file,
+      sigs: {},
+      files: [],
+      changedFiles: [],
+      lastPrompt: '',
+      ackedSessions: [],
+      ctx: null,
+    } // 超 TTL 视为新会话（隔天续跑不继承旧计数与并发确认表）
   }
   return {
     file,
@@ -221,6 +237,11 @@ function loadState() {
     files: st.budget_files || st.files || [],
     changedFiles: st.changed_files || st.changedFiles || [],
     lastPrompt: st.last_prompt || st.lastPrompt || '',
+    ackedSessions: Array.isArray(st.concurrency_acked_sessions)
+      ? st.concurrency_acked_sessions
+      : Array.isArray(st.ackedSessions)
+        ? st.ackedSessions
+        : [],
     ctx: contextFromPersisted(st.context || st.ctx),
   }
 }
@@ -234,6 +255,7 @@ function saveState(st) {
     budget_files: st.files,
     changed_files: st.changedFiles || [],
     last_prompt: st.lastPrompt || '',
+    concurrency_acked_sessions: st.ackedSessions || [],
     context: contextToPersisted(st.ctx),
   })
 }
@@ -351,6 +373,64 @@ function recentConflict(rel) {
   }
 }
 
+/**
+ * 扫描并发改动的其他会话，合并两个信号源——
+ * ① 各会话 guardian-state.json 在并发窗口内更新过（hook 触发持续刷新 updated_at，
+ *    覆盖「接了任务还在读代码、没写文件」的会话）；② 共享改动流窗口内出现过
+ *    其他会话的改动记录（确实在写）。git diff 覆盖不了的正是①，②补的是确定在写的证据。
+ * 同会话取最新活动；自身会话与用户已确认放行（acked）的会话不返回。
+ * @param {string[]} acked - 用户已确认放行的会话 id 列表（本会话 state 持久化）。
+ * @returns {{sid: string, minutes: number}[]} 并发会话，最近活动的在前。
+ */
+function detectConcurrentSessions(acked) {
+  const now = Date.now()
+  const freshest = new Map()
+  const seen = (key, at) => {
+    const prev = freshest.get(key)
+    if (!prev || prev.at < at) freshest.set(key, { at })
+  }
+  // ① 活性状态：每个 hook 触发都刷新本会话状态文件的 updated_at
+  let names
+  try {
+    names = readdirSync(join(logDir(), 'sessions'))
+  } catch {
+    /* sessions 不存在（首会话）：只看改动流 */
+  }
+  for (const name of names || []) {
+    const st = readJsonAtomic(join(logDir(), 'sessions', name, 'guardian-state.json'))
+    const at = Date.parse(String(st?.updated_at || ''))
+    const other = String(st?.session_id || '')
+    if (!other || other === sid || !Number.isFinite(at) || now - at > CONCURRENT_WINDOW_MS) continue
+    seen(other, at)
+  }
+  // ② 共享改动流：其他会话改过任何项目内文件
+  try {
+    const file = fileChangesFile()
+    if (existsSync(file)) {
+      for (const raw of readFileSync(file, 'utf8').split('\n')) {
+        if (!raw.trim()) continue
+        let entry
+        try {
+          entry = JSON.parse(raw)
+        } catch {
+          continue
+        }
+        const entrySession = entry?.session_id || entry?.sessionId
+        const ts = Date.parse(String(entry?.timestamp || entry?.ts || ''))
+        if (!entrySession || entrySession === sid || !Number.isFinite(ts)) continue
+        if (now - ts > CONCURRENT_WINDOW_MS) continue
+        seen(entrySession, ts)
+      }
+    }
+  } catch {
+    /* 改动流读失败：只看活性状态 */
+  }
+  return [...freshest.entries()]
+    .filter(([key]) => !(acked || []).includes(key))
+    .map(([key, v]) => ({ sid: key, minutes: Math.max(1, Math.round((now - v.at) / 60000)) }))
+    .sort((a, b) => a.minutes - b.minutes)
+}
+
 /** 共享改动流超过阈值时保留最近 N 行（SessionStart 调用，best-effort）。 */
 function pruneFileChanges() {
   const file = fileChangesFile()
@@ -433,36 +513,6 @@ function formatCatchup(st) {
   const dirty = gitDirtyCount()
   if (dirty !== null) lines.push(`- 当前未提交：${dirty} 项（继续前先看 git status）`)
   return lines.join('\n')
-}
-
-/**
- * 扫描并发活跃会话：其他会话的 guardian-state.json 在活性窗口内更新过即算活跃
- * （每个 hook 触发都会刷新 updated_at——会话哪怕还没写文件，只要在调工具就能被看见）。
- * 自身会话跳过；同会话多目录取最新；状态缺失或损坏按无此会话处理（fail-open）。
- * @returns {{sid: string, minutes: number}[]} 活跃会话，最近活动的在前。
- */
-function scanActiveSessions() {
-  const sessionsDir = join(logDir(), 'sessions')
-  const now = Date.now()
-  const freshest = new Map()
-  let names
-  try {
-    names = readdirSync(sessionsDir)
-  } catch {
-    return [] // sessions 不存在（首会话）= 无并发
-  }
-  for (const name of names) {
-    const st = readJsonAtomic(join(sessionsDir, name, 'guardian-state.json'))
-    const at = Date.parse(String(st?.updated_at || ''))
-    const other = String(st?.session_id || '')
-    if (!other || other === sid || !Number.isFinite(at) || now - at > ACTIVE_SESSION_TTL_MS)
-      continue
-    const prev = freshest.get(other)
-    if (!prev || prev.at < at) freshest.set(other, { at })
-  }
-  return [...freshest.entries()]
-    .map(([key, v]) => ({ sid: key, minutes: Math.max(1, Math.round((now - v.at) / 60000)) }))
-    .sort((a, b) => a.minutes - b.minutes)
 }
 
 // ── 首因提示：常见失败模式 → 一行原因与下一步（只提示首次出现，重复交给连败哨兵）──
@@ -1034,6 +1084,53 @@ try {
     }
     const st = loadState()
     if (!st) process.exit(0)
+    // 并发改动硬门：其他会话窗口内有活动时按 GUARDIAN_CONCURRENCY_MODE 处置。
+    // worktree 内路径豁免——已隔离进 worktree 的会话继续干活不再被拦（EnterWorktree 与
+    // 手动 git worktree add 到 .claude/worktrees/ 两条路都在此前缀下）。
+    // 租约冲突（leaseNote 非空）时跳过：工作空间级冲突 lease 已给精确处置（等对方/接管），不重复拦。
+    if (CONCURRENCY_MODE !== 'off' && !leaseNote && !rel.startsWith('.claude/worktrees/')) {
+      const concurrent = detectConcurrentSessions(st.ackedSessions)
+      if (concurrent.length > 0) {
+        const sameFile = recentConflict(rel)
+        const listText = concurrent
+          .slice(0, 3)
+          .map((c) => `会话 ${c.sid.slice(0, 8)}（${c.minutes} 分钟前活动）`)
+          .join('、')
+        const text =
+          `检测到 ${concurrent.length} 个会话正在本仓并行改动（${listText}）。` +
+          `先转入独立 worktree 再改：用 EnterWorktree 工具，name 传 wt/<本次任务短名>（如 wt/fix-login）；` +
+          `没有这个工具就手动 git worktree add -b wt/<本次任务短名>。已有未提交改动一并带过去，主工作区留给对方。` +
+          (sameFile && concurrent.some((c) => c.sid === sameFile.session_id)
+            ? `\n且 ${rel} ${sameFile.minutes} 分钟前刚被它改过。`
+            : '') +
+          `如果对方其实已经结束，回一条用户消息即可放行。`
+        logEvent(
+          root,
+          {
+            plugin: 'guardian',
+            hook: 'file-budget',
+            event: 'PreToolUse',
+            file_path: clip(rel, 120),
+            concurrent_session_count: concurrent.length,
+            action: CONCURRENCY_MODE === 'deny' ? 'concurrent-deny' : 'concurrent-remind',
+          },
+          payload,
+        )
+        if (CONCURRENCY_MODE === 'deny') {
+          process.stdout.write(
+            JSON.stringify({
+              hookSpecificOutput: {
+                hookEventName: 'PreToolUse',
+                permissionDecision: 'deny',
+                permissionDecisionReason: text,
+              },
+            }),
+          )
+          process.exit(0)
+        }
+        ctx('PreToolUse', text) // remind 档：只提醒，继续走预算流程
+      }
+    }
     const conflict = recentConflict(rel)
     const conflictText = [
       conflict
@@ -1126,6 +1223,15 @@ try {
       .trim()
       .slice(0, 200)
     if (prompt) st.lastPrompt = prompt
+    // 并发确认：人回消息 = 对此刻在场的并发会话知情放行（并发门 deny 文案承诺的重新授权出口）。
+    // 只放行已确认的源；新会话出现仍会触发新的拦截。
+    const ackedBefore = st.ackedSessions.length
+    if (CONCURRENCY_MODE !== 'off') {
+      for (const c of detectConcurrentSessions([])) {
+        if (!st.ackedSessions.includes(c.sid)) st.ackedSessions.push(c.sid)
+      }
+      if (st.ackedSessions.length > 20) st.ackedSessions = st.ackedSessions.slice(-20)
+    }
     const dirty = Object.keys(st.sigs).length > 0 || st.files.length > 0
     if (dirty) {
       logEvent(
@@ -1143,7 +1249,7 @@ try {
       st.sigs = {}
       st.files = []
     }
-    if (dirty || prompt) saveState(st)
+    if (dirty || prompt || st.ackedSessions.length !== ackedBefore) saveState(st)
     process.exit(0)
   }
 
@@ -1236,29 +1342,6 @@ try {
     } else if (source !== 'clear') {
       const prev = readCatchup()
       if (prev) sessionParts.push(formatCatchup(prev))
-      // 并发活性：其他会话近期在本仓活动时提醒（开工检测只看 git diff 会漏掉还没写文件的会话）
-      const actives = scanActiveSessions()
-      if (actives.length > 0) {
-        const shown = actives
-          .slice(0, 3)
-          .map((a) => `会话 ${a.sid.slice(0, 8)}（${a.minutes} 分钟前活动）`)
-          .join('、')
-        sessionParts.push(
-          `检测到 ${actives.length} 个会话近期在本仓活动（${shown}${actives.length > 3 ? ' 等' : ''}）。` +
-            `并行改动可能互相覆盖：改文件前先看 git status 里的未提交改动，与它们有交集或拿不准就开独立 worktree（wt/<slug> 分支）做，主工作区留给对方。`,
-        )
-        logEvent(
-          root,
-          {
-            plugin: 'guardian',
-            hook: 'session-guard',
-            event: 'SessionStart',
-            active_session_count: actives.length,
-            action: 'active-sessions-detected',
-          },
-          payload,
-        )
-      }
     }
     // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕。
     // 认领（消费确认）：首个会话持有认领；其他存活会话降级为一行提示；过期可接管。
