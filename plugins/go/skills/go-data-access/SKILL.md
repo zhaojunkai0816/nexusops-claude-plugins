@@ -43,12 +43,10 @@ grep -n "pgxpool.New\|sql.Open\|gorm.Open" -r internal cmd | head
 
 - 事务在 service 层开，一个业务用例一个事务。
 - handler 不开事务，store 不自行嵌套。
-- `defer tx.Rollback()`，成功后 `Commit`。
-- 提交后的 `Rollback` 返回 `pgx.ErrTxClosed`，可忽略。
+- `defer tx.Rollback()`，成功后 `Commit`；提交后的 `Rollback` 返回 `pgx.ErrTxClosed`，可忽略。
 - 事务内用 `q.WithTx(tx)`，不混用 pool 查询。
 - 多表原子写放同一事务，不靠「先写再补偿」糊。
-- 事务内禁 HTTP/RPC/文件 IO。
-- 外部数据先取好再开事务。
+- 事务内禁 HTTP/RPC/文件 IO，外部数据先取好再开事务。
 - 隔离级别默认 read committed。
 - 防丢失更新用乐观锁或 `SELECT ... FOR UPDATE`，写清理由。
 
@@ -75,8 +73,7 @@ func (s *IssueService) Close(ctx context.Context, id string) error {
 ## 五、查询纪律
 
 - 关联数据用 join 或 `WHERE id = ANY($1)` 批量查，不在循环单查（N+1）。
-- 分页优先游标：`(created_at, id) < ($1, $2) ORDER BY ... LIMIT $3`。
-- offset 分页只用于小数据。
+- 分页优先游标：`(created_at, id) < ($1, $2) ORDER BY ... LIMIT $3`；offset 分页只用于小数据。
 - 批量写用 `CopyFrom` 或多值 `INSERT`，禁循环单插。
 - 只取需要的列，宽表不 `SELECT *`。
 - 查询条件与排序字段要有索引。
@@ -88,20 +85,15 @@ func (s *IssueService) Close(ctx context.Context, id string) error {
 
 - JSON 列用 `json.RawMessage` 或生成的自定义类型。
 - 禁在 SQL 里拼 JSON 字符串。
-- 数组与枚举用数据库原生类型或明确编码。
-- 禁逗号分隔字符串模拟数组。
+- 数组与枚举用数据库原生类型或明确编码，禁逗号分隔字符串模拟数组。
 - 时间统一 `timestamptz` + UTC，跨时区业务不用 `timestamp`。
-- 金额用 `numeric` 或最小货币单位整数。
-- 禁 float 存金额。
+- 金额用 `numeric` 或最小货币单位整数，禁 float 存金额。
 
 ## 七、并发控制
 
-- 乐观锁表带 `version` 列。
-- 更新 `WHERE id=$1 AND version=$2`，影响行数 0 即冲突返回 409。
-- 软删除用 `deleted_at` 或 `deleted` 标记，所有查询默认过滤。
-- 唯一索引包含删除维度，或用部分索引。
-- 防重靠数据库唯一约束，不只靠应用层先查再插。
-- 唯一冲突错误映射 409。
+- 乐观锁表带 `version` 列，更新 `WHERE id=$1 AND version=$2`，影响行数 0 即冲突返回 409。
+- 软删除用 `deleted_at` 或 `deleted` 标记，所有查询默认过滤；唯一索引包含删除维度，或用部分索引。
+- 防重靠数据库唯一约束，不只靠应用层先查再插；唯一冲突错误映射 409。
 - 幂等写入用 `ON CONFLICT DO NOTHING/UPDATE` + 幂等键，覆盖重试与重复投递。
 
 ## 八、SQL 注入与权限
@@ -110,8 +102,7 @@ func (s *IssueService) Close(ctx context.Context, id string) error {
 - 动态排序字段用白名单映射，不拼用户输入。
 - 应用账号只拿需要的表权限。
 - 迁移账号与应用账号分离（项目支持时）。
-- 查询必须带 `workspace_id` / `tenant_id` 过滤。
-- 过滤值从认证上下文取，不信任请求体。
+- 查询必须带 `workspace_id` / `tenant_id` 过滤，过滤值从认证上下文取，不信任请求体。
 - 敏感列加密脱敏按项目安全规范。
 - 日志不打印 SQL 参数中的敏感值。
 
@@ -122,8 +113,7 @@ func (s *IssueService) Close(ctx context.Context, id string) error {
 - down 必须真实可回滚，禁空文件。
 - 破坏性变更走 expand-contract：加新列/新表 → 双写/回填 → 切读 → 删旧。
 - 大表禁直接改类型或加 NOT NULL。
-- PostgreSQL 大表用 `CREATE INDEX CONCURRENTLY`，单独成文件、不在事务。
-- 失败留下的 INVALID 索引，重试前先清理。
+- PostgreSQL 大表用 `CREATE INDEX CONCURRENTLY`，单独成文件、不在事务；失败留下的 INVALID 索引，重试前先清理。
 - PG 11+ 加列带默认值安全，改默认值与改类型仍要评估锁。
 - 改迁移跑项目迁移测试（如 `go test ./cmd/migrate ./internal/migrations`）。
 - 新迁移编号取当前最大 +1。

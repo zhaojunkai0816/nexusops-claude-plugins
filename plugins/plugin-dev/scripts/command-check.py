@@ -22,13 +22,14 @@ frontmatter：
   - 视觉符号当逻辑指令（emoji 与对错勾叉，代码块与「」内豁免）→ ERROR
   - 讨论语汇（暂缓 / 待定 / 预研等）→ ERROR
   - 二级标题编号重复 → ERROR（小节骨架连续编号）；标题跳级 → WARN
-  - 列表项 > 120 字（按可读文本计：链接只计链接文字，行内代码与粗体标记不计）→ ERROR
   - 粗体 > 10 处/百正文行 → ERROR；表格单格 > 40 字 → WARN
   - 伪列表对向：同一连续列表段 ≥2 项疑似连贯句碎片（项尾接续标点或项首顺序连接词）
     → WARN，启发式（并回段落或改有序列表；有序列表豁免；判据见 skill-design 四·排版四律）
   - 墓碑句（已退役 / 已迁移式变更史注记）→ WARN（机器判别是启发式）
   - 编排体量（正文 > 120 行）缺 TodoWrite 进度跟踪或缺「下一步」收尾 → WARN
   - 正文 > 300 行、硬编码绝对路径 → WARN
+  - 列表项长度、分号串联等语感判据不机检（拆结构才合规的标准不硬拦，
+    ADR-20261206-style-check-boundary；判据归 skill-design 四·碎片律）
   - 跨入口边界矩阵、全角分号、段落体量等启发式规则归 repo-lint（repo-command-boundary-matrix 等），本脚本不重复实现
 
 跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：
@@ -77,7 +78,6 @@ LIST_RE = re.compile(r"^([-*]|\d+[.])\s")
 HEADING_RE = re.compile(r"^#{1,6}\s")
 ORCHESTRATE_LINES = 120
 BODY_MAX_LINES = 300
-LIST_ITEM_MAX = 120
 BOLD_PER_100 = 10
 TABLE_CELL_MAX = 40
 # 伪列表信号（启发式 → WARN）：项尾接续标点疑似句子被斩断（「；」多为独立条目的
@@ -192,14 +192,6 @@ def prose_lines_with_lineno(body: str, start_lineno: int) -> List[Tuple[int, str
     return pairs
 
 
-def visible_len(line: str) -> int:
-    """列表项可读文本长度：链接只计文字，行内代码内容与粗体标记不计（代码是整块 token）。"""
-    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", line)
-    text = re.sub(r"`[^`]*`", "", text)
-    text = text.replace("**", "")
-    return len(text)
-
-
 def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List[str]) -> None:
     """检查 frontmatter 三字段口径与无效字段。"""
     desc = str(data.get("description", "")).strip()
@@ -293,11 +285,6 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
     if n_lines > BODY_MAX_LINES:
         warnings.append(f"正文 {n_lines} 行（超 {BODY_MAX_LINES}，先看能否拆 skill 或收 references）")
 
-    visible_items = [
-        lineno for lineno, line in pairs if LIST_RE.match(line.strip()) and visible_len(line.strip()) > LIST_ITEM_MAX
-    ]
-    if visible_items:
-        errors.append(f"{len(visible_items)} 条列表项超 {LIST_ITEM_MAX} 字（首行 {visible_items[0]}；拆子项）")
     pseudo_list_warnings(pairs, warnings)
 
     bold_count = sum(len(re.findall(r"\*\*[^*]+\*\*", line)) for _, line in pairs)

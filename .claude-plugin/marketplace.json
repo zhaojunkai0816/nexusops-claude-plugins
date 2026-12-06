@@ -251,7 +251,7 @@
       "name": "go",
       "source": "./plugins/go",
       "description": "Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker。由 agile-dev:go-developer 加载",
-      "version": "0.3.3",
+      "version": "0.4.0",
       "relevance": {
         "topic": "Go 服务端 / gRPC / CLI / worker",
         "signals": {
@@ -344,7 +344,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill、Agent 与插件工程一体插件：skill 设计/优化，agent 设计与优化，加插件结构、command/hook 工程与校验入口。管 skill、agent 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "6.0.7"
+      "version": "6.1.0"
     },
     {
       "name": "project",
@@ -381,7 +381,7 @@
       "name": "multica",
       "source": "./plugins/multica",
       "description": "Multica 平台双 skill：平台操作契约 + 按用户需求采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位与续跑、集成踩坑）",
-      "version": "0.2.3"
+      "version": "0.3.0"
     }
   ]
 }

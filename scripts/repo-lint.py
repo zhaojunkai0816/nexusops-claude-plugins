@@ -28,7 +28,8 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-component-reference-target  插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）；只校验
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
-  repo-prose-structure    正文块 ≤300 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式十九；拆小节→子列表→段落）
+  repo-prose-structure    正文块 ≤500 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式二十；
+                          拆小节或精简，禁为过检拆碎列表——语感判据归 skill-design 碎片律）
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
@@ -47,10 +48,10 @@ WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）�
   repo-agent-readonly-tools  agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
                           未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
                           全量工具是各插件 README 在案设计，不含只读表述即不命中）
-  repo-prose-layout       正文排版启发式：段落内联枚举、小节段落体量、列表深度、伪标题
-                          （检测确定、是否该拆需判断；小节体量只计段落/引用块，列表项按行数与
-                          单条长度约束，不按条数算块。本脚本面向全部 living 文档从宽；新写/大改
-                          SKILL.md 的从严口径见 plugin-dev 的 prose-style-check，两套阈值是分工）
+  repo-prose-layout       正文排版启发式：小节段落体量、列表深度、伪标题
+                          （检测确定、是否该拆需判断；小节体量只计段落/引用块，列表项按行数
+                          管体量。分号枚举、列表项长度等语感判据不机检——语感归 skill-design
+                          方法论，见 docs/decisions/adr-20261206-style-check-boundary.md）
   repo-user-facing-copy   hooks 字符串字面量里的用户可见文本含内部代号（档位 / 脚本名 / 团队缩写；
                           反模式二十四。字符串字面量提取是启发式——多行模板拼接可能漏检，误报用 allow 收口）
   repo-user-facing-verdict 命令/agent/skill 的摘要契约行出现评审枚举却没有结果语言翻译（反模式二十四；
@@ -534,8 +535,8 @@ RULE_LABELS = {
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
 RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
-    "repo-prose-structure": "拆分顺序：拆小节 → 拆子列表 → 拆段落；边界分工写 description",
-    "repo-prose-layout": "启发式：列举改列表、小节段落拆细、深层列表改子节、伪标题改 ###",
+    "repo-prose-structure": "超限拆小节或精简；禁为过检拆碎列表（语感归 skill-design 碎片律）",
+    "repo-prose-layout": "启发式：小节段落拆细、深层列表改子节、伪标题改 ###；是否该拆需语义判断",
     "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR 属历史不改",
 }
 
@@ -652,7 +653,7 @@ def allowed(rel_path, line):
 
 
 # repo-prose-* 正文可读性（标准：.claude/rules/known-bad-patterns.md 反模式十九/二十）
-PROSE_BLOCK_MAX = 300
+PROSE_BLOCK_MAX = 500
 PROSE_HEADING_MAX = 50
 PROSE_SECTION_PARAS = 20
 PROSE_SECTION_LINES = 150
@@ -665,7 +666,6 @@ PROSE_DOCS_SKIP = (
 PROSE_FILE_SKIP = set()
 LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
-CIRCLED_RE = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩]")
 
 
 def _block_length(text):
@@ -834,7 +834,7 @@ def check_r19_prose_structure(plugins):
                     (
                         "repo-prose-structure",
                         f"{rel_path}:{start} 正文块 {length} 字 > {PROSE_BLOCK_MAX}"
-                        "（先拆小节，再拆子列表，最后拆段落）",
+                        "（拆小节或精简；禁为过检把连贯内容拆碎）",
                     )
                 )
         reported = set()
@@ -845,7 +845,7 @@ def check_r19_prose_structure(plugins):
             problems.append(
                 (
                     "repo-prose-structure",
-                    f"{rel_path}:{line_no} 嵌套全角括号（深度 {depth}）——条件分叉改子列表",
+                    f"{rel_path}:{line_no} 嵌套全角括号（深度 {depth}）——改写句子：逗号/冒号/拆句承接，不用列表",
                 )
             )
         prev_level = None
@@ -910,16 +910,6 @@ def check_r21_prose_layout(plugins):
                     f"{rel_path} 列表嵌套 {max_depth} 级 > {PROSE_LIST_DEPTH}——改用子节",
                 )
             )
-        for start, kind, body in blocks:
-            if kind == "item" or _block_length(body) < 150:
-                continue
-            if body.count("；") >= 3 or len(CIRCLED_RE.findall(body)) >= 2:
-                warnings.append(
-                    (
-                        "repo-prose-layout",
-                        f"{rel_path}:{start} 段落内联枚举——改无序/有序列表",
-                    )
-                )
         total_lines = len(text.splitlines())
         boundaries = [(line, level) for line, level, _title in headings] + [(total_lines + 1, 0)]
         owners = []

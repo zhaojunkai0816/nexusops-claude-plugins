@@ -127,9 +127,9 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。
 - [ ] `claude plugin validate plugins/<name>` 通过（manifest schema/组件路径/严格对象未知键/保留名/hooks 变量引号；与 manifest-check.py 互补；CI 用 `--strict`）。
 - [ ] mod 型：`claude plugin test` 全绿 + README 版本基线；observe 型 `next(e)` 直通 + `.catch` fail-open；遥测 hook 带 `{ to: 'collector' }` matcher。
-- [ ] 正文过可读性机检：`python3 scripts/repo-lint.py` 的 repo-prose-structure / repo-command-boundary-matrix 零 ERROR、repo-prose-layout 零 WARN（块 ≤300 字、标题不跳级、command 无边界矩阵——反模式二十/二十一）。
+- [ ] 正文过可读性机检：`python3 scripts/repo-lint.py` 的 repo-prose-structure / repo-command-boundary-matrix 零 ERROR、repo-prose-layout 零 WARN（块 ≤500 字、标题不跳级、command 无边界矩阵——反模式二十/二十一）。
 - [ ] 纯手动入口用 command 形态（`commands/<name>.md`）且带 `disable-model-invocation: true`；需要模型/流程加载的方法论与模块用 skill；skill 可见性按判据设 `user-invocable`；skill 不反向引用消费方；skill 引用完整 `插件名:skill名`、已收录同源用自家版。
-- [ ] lint 规则档位：确定性标准一律 **ERROR 拦截**；WARN 只给「检测本身是启发式、强拦必误报」的规则，误报用作用域/AST/项目配置解决，不靠降档（见 `known-bad-patterns.md` 反模式九）。
+- [ ] lint 规则档位按标准性质判定：字符级/结构级事实（合规改写无损）一律 **ERROR 拦截**；语感标准（即使有可数 proxy）WARN 或不机检，判据交方法论承载（见 `known-bad-patterns.md` 反模式九）。
 - [ ] 新 skill 交付链接线：消费 agent 装配清单（必载/按需+触发判定）+ 纪律类审查门对照；工具/直驱型豁免（见 `known-bad-patterns.md` 反模式十一）。
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默（详见失败静默节）；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放项目配置载体（见 [`plugin-config.md`](plugin-config.md)）、文档占位符；配置缺失/disabled 静默退出。
 - [ ] hook 包装器预检分支与引擎检查一一对应；README 每条 hook 行为有一条经过包装器的用例（喂 payload 给 `.sh`，断言退出码），见 hooks-pitfalls H30。
