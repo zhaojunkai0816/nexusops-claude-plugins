@@ -6,7 +6,7 @@
 
 | 事件                 | matcher                     | mode       | 行为                                                                                                                                                                                            |
 | -------------------- | --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | budget     | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入文件改动记录；交付/规格工作空间先过租约闸门（见「工作空间租约」）；并发改动硬门：其他会话窗口内有活动 → deny 逼转 worktree（见「并发改动硬门」） |
+| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | budget     | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入文件改动记录；交付/规格工作空间先过租约闸门（见「工作空间租约」）；并发改动硬门：其他会话窗口内写过文件 → deny 逼转 worktree，纯活动只提醒（见「并发改动硬门」） |
 | `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
 | `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
 | `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留）；并发会话知情放行（在场并发源记入确认表）                                                                        |
@@ -49,16 +49,21 @@
 
 摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](references/handoff-template.md)。
 
-### 并发改动硬门（PreToolUse，ERROR 档，默认 deny）
+### 并发改动硬门（PreToolUse，按证据分级）
 
-并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。budget hook 在**每次写文件前**重新检测（持续检测，不是开工时点采样）：合并两个信号源——其他会话状态文件在 `GUARDIAN_ACTIVE_MIN`（分钟，默认 10）内更新过、共享改动流窗口内出现过其他会话的改动记录。
+并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。budget hook 在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置：
 
-命中即按 `GUARDIAN_CONCURRENCY_MODE` 处置：`deny`（默认）拒绝本次写入，reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优先，没有就手动 git worktree add，分支名 wt/<本次任务短名>，未提交改动一并带过去）」；`remind` 只注入同文案；`off` 跳过。窗口取宽松值即可——误报的代价只是白开一棵 worktree，漏检才是害。
+| 证据（`GUARDIAN_ACTIVE_MIN` 窗口内，默认 10 分钟） | 处置 |
+| --- | --- |
+| 其他会话**写过文件**（改动流有记录） | `GUARDIAN_CONCURRENCY_MODE=deny`（默认）拒绝写入，reason 列出对方在改的文件路径；`remind` 同文案只提醒；`off` 跳过 |
+| 其他会话**只有活动痕迹、零写入**（可能是重启残留、早已收工或纯读） | 一次性提醒（同源窗口内不重复）：git status 看交集，有交集再转 worktree，无关可忽略 |
 
-- **持续拦**：deny 后继续写主工作区会持续被拦，直到转 worktree 或用户回一条消息（= 对在场并发会话知情放行，只放行已确认的源，新会话出现仍拦）。
+deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优先，没有就手动 git worktree add，分支名 wt/<本次任务短名>，未提交改动一并带过去）」；对方已结束则回一条用户消息即放行（只放行已确认的源，新会话出现仍拦）。窗口取宽松值即可——纯活动的误报代价只是一条可忽略的提醒，写文件才是真证据。
+
+- **持续拦**：deny 后继续写主工作区会持续被拦，直到转 worktree 或用户回一条消息。
 - **worktree 内路径豁免**：`.claude/worktrees/` 下的写入不再触发（已隔离的会话自由干活）。
 - **租约冲突让位**：交付/规格工作空间冲突由租约闸门给精确处置，并发门不重复拦。
-- 自身会话跳过；超窗会话不算并发；分层上与编辑期同文件提示、提交期跨会话暂存拦截互补。
+- 自身会话跳过；分层上与编辑期同文件提示、提交期跨会话暂存拦截互补。
 
 ### 会话自交接（handoff）
 
@@ -140,8 +145,8 @@
 | `GUARDIAN_CONTEXT_WARN`    | 60                           | 水位提醒阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
-| `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门：`deny`（拦到转 worktree 或用户确认）/ `remind` / `off`                                                                                      |
-| `GUARDIAN_ACTIVE_MIN`      | 10                           | 并发窗口（分钟）：其他会话状态/改动流窗口内有活动即视为并行改动中（宽松值即可，误报代价只是白开一棵 worktree）                                              |
+| `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门：`deny`（写过文件才拦，拦到转 worktree 或用户确认）/ `remind` / `off`                                                                        |
+| `GUARDIAN_ACTIVE_MIN`      | 10                           | 并发窗口（分钟）：写过文件 → deny，纯活动痕迹 → 一次性提醒（宽松值即可，纯活动误报只是一条提醒）                                                          |
 | `GUARDIAN_MODEL_WINDOWS`   | 空                           | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时  |
 | `HANDOFF_AUTOSPAWN`        | 1                            | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭                                                                                  |
 | `HANDOFF_CLAIM_TTL`        | 1440                         | 交接认领有效期（分钟）；过期后新会话可接管                                                                                                                 |

@@ -228,6 +228,7 @@ function loadState() {
       changedFiles: [],
       lastPrompt: '',
       ackedSessions: [],
+      remindedSessions: [],
       ctx: null,
     } // 超 TTL 视为新会话（隔天续跑不继承旧计数与并发确认表）
   }
@@ -241,6 +242,11 @@ function loadState() {
       ? st.concurrency_acked_sessions
       : Array.isArray(st.ackedSessions)
         ? st.ackedSessions
+        : [],
+    remindedSessions: Array.isArray(st.concurrency_reminded_sessions)
+      ? st.concurrency_reminded_sessions
+      : Array.isArray(st.remindedSessions)
+        ? st.remindedSessions
         : [],
     ctx: contextFromPersisted(st.context || st.ctx),
   }
@@ -256,6 +262,7 @@ function saveState(st) {
     changed_files: st.changedFiles || [],
     last_prompt: st.lastPrompt || '',
     concurrency_acked_sessions: st.ackedSessions || [],
+    concurrency_reminded_sessions: st.remindedSessions || [],
     context: contextToPersisted(st.ctx),
   })
 }
@@ -374,20 +381,29 @@ function recentConflict(rel) {
 }
 
 /**
- * 扫描并发改动的其他会话，合并两个信号源——
- * ① 各会话 guardian-state.json 在并发窗口内更新过（hook 触发持续刷新 updated_at，
- *    覆盖「接了任务还在读代码、没写文件」的会话）；② 共享改动流窗口内出现过
- *    其他会话的改动记录（确实在写）。git diff 覆盖不了的正是①，②补的是确定在写的证据。
- * 同会话取最新活动；自身会话与用户已确认放行（acked）的会话不返回。
+ * 扫描并发改动的其他会话，区分两档证据——
+ * ① 各会话 guardian-state.json 在并发窗口内更新过（hook 触发持续刷新 updated_at）：
+ *    只说明「有活动」，可能是重启残留、早已收工或纯读会话 → 只够提醒，不够拦截；
+ * ② 共享改动流窗口内出现过其他会话的改动记录：确定在写 → 才够 deny。
+ * 同会话取最新活动与写入证据；自身会话与用户已确认放行（acked）的会话不返回。
  * @param {string[]} acked - 用户已确认放行的会话 id 列表（本会话 state 持久化）。
- * @returns {{sid: string, minutes: number}[]} 并发会话，最近活动的在前。
+ * @returns {{sid: string, minutes: number, wrote: boolean, files: {path: string, minutes: number}[]}[]} 并发会话，最近活动的在前；files 为该会话窗口内最近写入（≤3 条，新的在前）。
  */
 function detectConcurrentSessions(acked) {
   const now = Date.now()
   const freshest = new Map()
-  const seen = (key, at) => {
+  const seen = (key, at, wrote, filePath) => {
     const prev = freshest.get(key)
-    if (!prev || prev.at < at) freshest.set(key, { at })
+    const files = prev?.files || []
+    if (filePath)
+      files.unshift({ path: filePath, minutes: Math.max(1, Math.round((now - at) / 60000)) })
+    if (!prev || prev.at < at)
+      freshest.set(key, {
+        at,
+        wrote: prev?.wrote || false || Boolean(wrote),
+        files: files.slice(0, 3),
+      })
+    else if (filePath) freshest.set(key, { ...prev, wrote: true, files: files.slice(0, 3) })
   }
   // ① 活性状态：每个 hook 触发都刷新本会话状态文件的 updated_at
   let names
@@ -401,7 +417,7 @@ function detectConcurrentSessions(acked) {
     const at = Date.parse(String(st?.updated_at || ''))
     const other = String(st?.session_id || '')
     if (!other || other === sid || !Number.isFinite(at) || now - at > CONCURRENT_WINDOW_MS) continue
-    seen(other, at)
+    seen(other, at, false)
   }
   // ② 共享改动流：其他会话改过任何项目内文件
   try {
@@ -419,7 +435,7 @@ function detectConcurrentSessions(acked) {
         const ts = Date.parse(String(entry?.timestamp || entry?.ts || ''))
         if (!entrySession || entrySession === sid || !Number.isFinite(ts)) continue
         if (now - ts > CONCURRENT_WINDOW_MS) continue
-        seen(entrySession, ts)
+        seen(entrySession, ts, true, String(entry?.file_path || entry?.path || ''))
       }
     }
   } catch {
@@ -427,7 +443,12 @@ function detectConcurrentSessions(acked) {
   }
   return [...freshest.entries()]
     .filter(([key]) => !(acked || []).includes(key))
-    .map(([key, v]) => ({ sid: key, minutes: Math.max(1, Math.round((now - v.at) / 60000)) }))
+    .map(([key, v]) => ({
+      sid: key,
+      minutes: Math.max(1, Math.round((now - v.at) / 60000)),
+      wrote: v.wrote,
+      files: v.files,
+    }))
     .sort((a, b) => a.minutes - b.minutes)
 }
 
@@ -1077,6 +1098,7 @@ try {
     // 交付/规格工作空间租约：他人持有且未过期时按 GUARDIAN_LEASE_MODE 提醒或拒绝
     const leaseKey = workspaceKey(rel)
     let leaseNote = ''
+    let concurrencyNote = ''
     if (leaseKey) {
       const gate = leaseGate(leaseKey)
       if (gate.denied) process.exit(0)
@@ -1090,17 +1112,23 @@ try {
     // 租约冲突（leaseNote 非空）时跳过：工作空间级冲突 lease 已给精确处置（等对方/接管），不重复拦。
     if (CONCURRENCY_MODE !== 'off' && !leaseNote && !rel.startsWith('.claude/worktrees/')) {
       const concurrent = detectConcurrentSessions(st.ackedSessions)
-      if (concurrent.length > 0) {
+      // 证据分级：窗口内真的写过文件（writers）才够 deny；纯活动痕迹（重启残留/收工/纯读）只提醒一次。
+      // 并发文案统一并进流程尾部的 conflictText 输出点（ctx 内部会 exit，在 saveState 前调用会截断记账）
+      const writers = concurrent.filter((c) => c.wrote)
+      if (writers.length > 0) {
         const sameFile = recentConflict(rel)
-        const listText = concurrent
+        const evidence = writers
           .slice(0, 3)
-          .map((c) => `会话 ${c.sid.slice(0, 8)}（${c.minutes} 分钟前活动）`)
-          .join('、')
-        const text =
-          `检测到 ${concurrent.length} 个会话正在本仓并行改动（${listText}）。` +
+          .map((c) => {
+            const files = c.files.map((f) => f.path).join('、') || '（路径未记录）'
+            return `- 会话 ${c.sid.slice(0, 8)} ${c.minutes} 分钟前在改：${files}`
+          })
+          .join('\n')
+        concurrencyNote =
+          `检测到 ${writers.length} 个会话正在本仓写文件：\n${evidence}\n` +
           `先转入独立 worktree 再改：用 EnterWorktree 工具，name 传 wt/<本次任务短名>（如 wt/fix-login）；` +
           `没有这个工具就手动 git worktree add -b wt/<本次任务短名>。已有未提交改动一并带过去，主工作区留给对方。` +
-          (sameFile && concurrent.some((c) => c.sid === sameFile.session_id)
+          (sameFile && writers.some((c) => c.sid === sameFile.session_id)
             ? `\n且 ${rel} ${sameFile.minutes} 分钟前刚被它改过。`
             : '') +
           `如果对方其实已经结束，回一条用户消息即可放行。`
@@ -1111,7 +1139,7 @@ try {
             hook: 'file-budget',
             event: 'PreToolUse',
             file_path: clip(rel, 120),
-            concurrent_session_count: concurrent.length,
+            concurrent_session_count: writers.length,
             action: CONCURRENCY_MODE === 'deny' ? 'concurrent-deny' : 'concurrent-remind',
           },
           payload,
@@ -1122,13 +1150,52 @@ try {
               hookSpecificOutput: {
                 hookEventName: 'PreToolUse',
                 permissionDecision: 'deny',
-                permissionDecisionReason: text,
+                permissionDecisionReason: concurrencyNote,
               },
             }),
           )
           process.exit(0)
         }
-        ctx('PreToolUse', text) // remind 档：只提醒，继续走预算流程
+      } else if (concurrent.length > 0) {
+        // 纯活动、零写入：一次性提醒（同源窗口内不重复），不拦截
+        const remindedAt = new Map(
+          (st.remindedSessions || []).map((r) => [r.sid, Date.parse(r.at)]),
+        )
+        const toRemind = concurrent.filter(
+          (c) =>
+            !Number.isFinite(remindedAt.get(c.sid)) ||
+            Date.now() - remindedAt.get(c.sid) > CONCURRENT_WINDOW_MS,
+        )
+        if (toRemind.length > 0) {
+          const listText = toRemind
+            .slice(0, 3)
+            .map((c) => `会话 ${c.sid.slice(0, 8)}（${c.minutes} 分钟前活动）`)
+            .join('、')
+          const iso = new Date().toISOString()
+          for (const c of toRemind) {
+            st.remindedSessions = [
+              ...(st.remindedSessions || []).filter((r) => r.sid !== c.sid),
+              { sid: c.sid, at: iso },
+            ]
+          }
+          if (st.remindedSessions.length > 20) st.remindedSessions = st.remindedSessions.slice(-20)
+          concurrencyNote =
+            `有 ${toRemind.length} 个会话近期在本仓活动（可能已结束或只是在看代码）：${listText}。` +
+            `写入前先 git status 看未提交改动是否与你要改的文件有交集；` +
+            `有交集或对方确实在改，先转独立 worktree（EnterWorktree 工具，name 传 wt/<本次任务短名>）；无关可忽略这条提醒。`
+          logEvent(
+            root,
+            {
+              plugin: 'guardian',
+              hook: 'file-budget',
+              event: 'PreToolUse',
+              file_path: clip(rel, 120),
+              concurrent_session_count: toRemind.length,
+              action: 'concurrent-activity-remind',
+            },
+            payload,
+          )
+        }
       }
     }
     const conflict = recentConflict(rel)
@@ -1137,6 +1204,7 @@ try {
         ? `注意：${rel} 在 ${conflict.minutes} 分钟前被另一个会话改过；覆盖前先用 git diff 确认。`
         : '',
       leaseNote,
+      concurrencyNote,
     ]
       .filter(Boolean)
       .join('\n')
