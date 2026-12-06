@@ -395,8 +395,14 @@ function detectConcurrentSessions(acked) {
   const seen = (key, at, wrote, filePath) => {
     const prev = freshest.get(key)
     const files = prev?.files || []
-    if (filePath) files.unshift({ path: filePath, minutes: Math.max(1, Math.round((now - at) / 60000)) })
-    if (!prev || prev.at < at) freshest.set(key, { at, wrote: (prev?.wrote || false) || Boolean(wrote), files: files.slice(0, 3) })
+    if (filePath)
+      files.unshift({ path: filePath, minutes: Math.max(1, Math.round((now - at) / 60000)) })
+    if (!prev || prev.at < at)
+      freshest.set(key, {
+        at,
+        wrote: prev?.wrote || false || Boolean(wrote),
+        files: files.slice(0, 3),
+      })
     else if (filePath) freshest.set(key, { ...prev, wrote: true, files: files.slice(0, 3) })
   }
   // ① 活性状态：每个 hook 触发都刷新本会话状态文件的 updated_at
@@ -437,7 +443,12 @@ function detectConcurrentSessions(acked) {
   }
   return [...freshest.entries()]
     .filter(([key]) => !(acked || []).includes(key))
-    .map(([key, v]) => ({ sid: key, minutes: Math.max(1, Math.round((now - v.at) / 60000)), wrote: v.wrote, files: v.files }))
+    .map(([key, v]) => ({
+      sid: key,
+      minutes: Math.max(1, Math.round((now - v.at) / 60000)),
+      wrote: v.wrote,
+      files: v.files,
+    }))
     .sort((a, b) => a.minutes - b.minutes)
 }
 
@@ -1151,7 +1162,9 @@ try {
           (st.remindedSessions || []).map((r) => [r.sid, Date.parse(r.at)]),
         )
         const toRemind = concurrent.filter(
-          (c) => !Number.isFinite(remindedAt.get(c.sid)) || Date.now() - remindedAt.get(c.sid) > CONCURRENT_WINDOW_MS,
+          (c) =>
+            !Number.isFinite(remindedAt.get(c.sid)) ||
+            Date.now() - remindedAt.get(c.sid) > CONCURRENT_WINDOW_MS,
         )
         if (toRemind.length > 0) {
           const listText = toRemind
@@ -1165,8 +1178,7 @@ try {
               { sid: c.sid, at: iso },
             ]
           }
-          if (st.remindedSessions.length > 20)
-            st.remindedSessions = st.remindedSessions.slice(-20)
+          if (st.remindedSessions.length > 20) st.remindedSessions = st.remindedSessions.slice(-20)
           concurrencyNote =
             `有 ${toRemind.length} 个会话近期在本仓活动（可能已结束或只是在看代码）：${listText}。` +
             `写入前先 git status 看未提交改动是否与你要改的文件有交集；` +
