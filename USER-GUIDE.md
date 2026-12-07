@@ -579,7 +579,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 插件 | 管什么 |
 | --- | --- |
 | code-review-graph | 代码知识图谱：提交增量更新、影响面 / 调用链查询 |
-| guardian | 过程守卫：失败循环、文件预算、上下文水位、交接、hook 观测 |
+| guardian | 过程守卫：失败循环、并发写冲突、上下文水位、交接、hook 观测 |
 | dashboard | 项目驾驶舱：`/dashboard` 启动本地网页（总览、覆盖率、门禁流水、观测） |
 | multica | Multica 平台操作契约与接入建模 |
 

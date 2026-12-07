@@ -896,7 +896,7 @@ guardian 失败循环提醒（W，非阻塞）：同一失败已连续 3 次。
 ### 反例二：把环境变量直接甩给用户
 
 ```text
-② project.local.yaml 调大 GUARDIAN_MAX_FILES；③ GUARDIAN_BUDGET_MODE=remind 降为提醒档。
+② project.local.yaml 调大 RETRY_LIMIT；③ RETRY_ALERT_MODE=quiet 降为提醒档。
 ```
 
 **为什么错**：用户要的是「怎么让这个提示别再出现」，不是变量名清单。
@@ -904,10 +904,10 @@ guardian 失败循环提醒（W，非阻塞）：同一失败已连续 3 次。
 **正例**：
 
 ```text
-可选：回一条消息重新授权；在 project.local.yaml 把上限调大；或先分批提交已改文件。
+可选：回一条消息让本会话继续；在 project.local.yaml 把上限调大；或先分批提交已改文件。
 ```
 
-**边界**：当这条文本是给模型执行时，变量名保留在动作句里（「在 project.local.yaml 把上限调大（GUARDIAN_MAX_FILES）」），不要单独裸列。
+**边界**：当这条文本是给模型执行时，变量名保留在动作句里（「在 project.local.yaml 把上限调大（RETRY_LIMIT）」），不要单独裸列。
 
 ### 反例三：工具输出用团队黑话当标题
 

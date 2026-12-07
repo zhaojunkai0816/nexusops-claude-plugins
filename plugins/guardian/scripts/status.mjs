@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // status.mjs —— /guardian:status 看板数据源（用户手动调用，不挂在 hook 事件上）。
 //
-// 读 .claude/logs/hook/ 出守卫状态：最近失败签名 top、文件预算占用、活跃会话、交接与租约、开关状态。
+// 读 .claude/logs/hook/ 出守卫状态：最近失败签名 top、改动流、活跃会话、交接与租约、开关状态。
 // 只读不写；日志缺失如实输出「暂无记录」；任何异常打错误信息并 exit 1（工具脚本如实报错，非 hook）。
 // hook 流水与异常留痕的人读查看在驾驶舱 hooks 页，本脚本不重复承担。
 // 用法：node status.mjs（无参数；GUARDIAN_LOG_DIR 重定向与 hook 侧同链）。
@@ -12,7 +12,6 @@ import { readClaim, readLeases } from './ownership.mjs'
 const root = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
 const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
 const dir = override || join(root, '.claude', 'logs', 'hook')
-const MAX_FILES = Number.parseInt(String(process.env.GUARDIAN_MAX_FILES || ''), 10) || 20
 
 function readFileJsonl(p) {
   const lines = []
@@ -90,20 +89,13 @@ try {
     out.push('\n反复失败：暂无提醒记录')
   }
 
-  // 文件预算（取最近一条 budget 事件 + 活跃会话状态）
-  const budgets = events.filter((e) => e.hook === 'file-budget')
-  const lastBudget = budgets[budgets.length - 1]
-  if (lastBudget) {
-    const actionLabel =
-      { count: '计数放行', remind: '提醒', deny: '拦截', 'handoff-write': '写交接文件' }[
-        lastBudget.action
-      ] ?? lastBudget.action
-    const budgetCount = lastBudget.file_count ?? lastBudget.count ?? '?'
-    out.push(
-      `\n本次会话改动：最近 ${budgetCount}/${MAX_FILES} 个项目内文件（最后动作 ${actionLabel}，${fmt(lastBudget.timestamp || lastBudget.ts)}）`,
-    )
+  // 跨会话改动流（并发硬门的数据源；明细看 guardian-file-changes.jsonl）
+  const changes = readFileJsonl(join(dir, 'guardian-file-changes.jsonl'))
+  if (changes.length > 0) {
+    const last = changes[changes.length - 1]
+    out.push(`\n改动流：累计 ${changes.length} 条写入（最近 ${fmt(last.timestamp || last.ts)}）`)
   } else {
-    out.push(`\n本次会话改动：本目录暂无记录（上限 ${MAX_FILES} 个文件）`)
+    out.push('\n改动流：暂无记录')
   }
 
   // 活跃会话状态（sessions/<日期>-<sid8>/guardian-state.json）
@@ -117,7 +109,7 @@ try {
       let sigs2 = 0
       try {
         const st = JSON.parse(readFileSync(statePath, 'utf8'))
-        files = (st.budget_files || st.files || []).length
+        files = (st.changed_files || st.changedFiles || []).length
         sigs2 = Object.keys(st.failure_signatures || st.sigs || {}).length
       } catch {
         /* 跳过损坏状态 */

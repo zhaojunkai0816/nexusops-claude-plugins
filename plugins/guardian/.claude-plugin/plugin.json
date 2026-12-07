@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "guardian",
-  "version": "1.9.5",
-  "description": "会话运行时守护与接续：守失败循环、文件预算、上下文水位三个失控面，超限强制交接续做（认领、租约、血缘），/guardian:handoff 手动交接与续做提示词，/guardian:status 看板。Claude Code / ZCode 共用",
+  "version": "1.10.0",
+  "description": "会话运行时守护与接续：守失败循环、并发写冲突、上下文水位三个失控面，超限强制交接续做（认领、租约、血缘），/guardian:handoff 手动交接与续做提示词，/guardian:status 看板。Claude Code / ZCode 共用",
   "author": {
     "name": "zhaojunkai"
   }

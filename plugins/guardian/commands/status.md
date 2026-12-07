@@ -1,5 +1,5 @@
 ---
-description: "guardian 守卫看板：失败循环提醒、文件预算占用、活跃会话、交接与租约状态汇总。"
+description: "guardian 守卫看板：失败循环提醒、改动流、活跃会话、交接与租约状态汇总。"
 argument-hint: "无参数（说「重置」可清状态）"
 allowed-tools: Bash, Read
 ---
@@ -12,15 +12,14 @@ allowed-tools: Bash, Read
 node "${CLAUDE_PLUGIN_ROOT}/scripts/status.mjs"
 ```
 
-- 出参：纯文本看板（失败签名 top、文件预算占用、活跃会话状态、交接与租约、日志采集开关）。
+- 出参：纯文本看板（失败签名 top、改动流、活跃会话状态、交接与租约、日志采集开关）。
 - 退出码：0 正常；1 读取失败（如实展示报错，排查日志目录权限/磁盘）。
 
 向用户呈现时：
 
 1. 先给一句结论（有没有异常、最需要关注什么），再引用脚本输出；失败签名原文照抄（已脱敏）。
 2. 同一失败反复出现 → 提示根因未除，建议按「已验证 / 已排除 / 下一步」小结后再继续。
-3. 文件预算接近上限 → 提示：回一条消息即可重新授权清零；或在 `project.local.yaml` 把上限调大。
-4. 有待续接的交接 → 列出文件路径，提示用户：可新开会话（guardian 会自动指路），或手动 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <交接文件>` 拉起后继会话。
+3. 有待续接的交接 → 列出文件路径，提示用户：可新开会话（guardian 会自动指路），或手动 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <交接文件>` 拉起后继会话。
 
 hook 运行流水与异常留痕在驾驶舱看：`/dashboard` 启动项目驾驶舱，开「Hooks / 门禁流水」页。
 

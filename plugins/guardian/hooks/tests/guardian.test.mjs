@@ -108,7 +108,7 @@ const failPayload = (command, error, extra = {}) => ({
   error,
   ...extra,
 })
-const budgetPayload = (root, file, extra = {}) => ({
+const writePayload = (root, file, extra = {}) => ({
   hook_event_name: 'PreToolUse',
   session_id: sid('x'),
   cwd: root,
@@ -284,7 +284,7 @@ test('压缩重注入：compact 注状态摘要，startup 静默', () => {
   cleanupRoot(root)
 })
 
-// ── 文件预算守卫 ─────────────────────────────────────────────────────────────
+// ── 写前检查与改动记录 ───────────────────────────────────────────────────────
 // 假项目根不能放 tmp：/tmp 与 /var/folders 是引擎的 scratch 豁免前缀（真实项目根也不在那）。
 // node_modules 已 gitignore 且非 scratch，测试残留随 rmSync 清理。
 function freshRoot() {
@@ -295,100 +295,55 @@ function freshRoot() {
 function cleanupRoot(root) {
   rmSync(root, { recursive: true, force: true })
 }
-function budgetRun(dir, n, extraEnv = {}) {
-  const root = freshRoot()
-  const results = []
-  for (let i = 1; i <= n; i++) {
-    results.push(
-      runHook(GUARD, ['budget'], budgetPayload(root, join(root, `src/file${i}.ts`)), {
-        GUARDIAN_LOG_DIR: dir,
-        ...extraEnv,
-      }),
-    )
-  }
-  return { root, results }
-}
-test('预算内放行，超限 deny（默认 deny 档）', () => {
-  const dir = setup()
-  const { root, results } = budgetRun(dir, 4, { GUARDIAN_MAX_FILES: '3' })
-  cleanupRoot(root)
-  for (let i = 0; i < 3; i++) {
-    strictEqual(results[i].code, 0)
-    strictEqual(results[i].stdout, '', `第 ${i + 1} 个文件应放行`)
-  }
-  strictEqual(results[3].code, 0)
-  const out = JSON.parse(results[3].stdout)
-  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
-  ok(out.hookSpecificOutput.permissionDecisionReason.includes('4/3'), 'reason 应含计数')
-  ok(out.hookSpecificOutput.permissionDecisionReason.includes('重新授权'), 'reason 应含出路')
-})
-test('remind 档：超限走 additionalContext 不 deny', () => {
-  const dir = setup()
-  const { root, results } = budgetRun(dir, 3, {
-    GUARDIAN_MAX_FILES: '2',
-    GUARDIAN_BUDGET_MODE: 'remind',
-  })
-  cleanupRoot(root)
-  strictEqual(results[2].code, 0)
-  const out = JSON.parse(results[2].stdout)
-  ok(
-    out.hookSpecificOutput.additionalContext.includes('超过上限'),
-    out.hookSpecificOutput.additionalContext,
-  )
-  ok(!out.hookSpecificOutput.permissionDecision, 'remind 档不应 deny')
-})
-test('scratch 豁免：/tmp 与 HANDOFF*.md 不占预算', () => {
+test('scratch 与交接文件不进改动记录', () => {
   const dir = setup()
   const root = freshRoot()
-  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '2' }
-  for (const f of [join(root, 'a.ts'), join(root, 'b.ts')]) {
-    const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
-    strictEqual(r.stdout, '')
-  }
+  const env = { GUARDIAN_LOG_DIR: dir }
   for (const f of [
     '/tmp/scratch/x.js',
     join(root, 'HANDOFF-loop.md'),
     join(root, 'handoff-loop.md'),
     join(root, '.claude/logs/hook/hooks.jsonl'),
   ]) {
-    const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
+    const r = runHook(GUARD, ['prewrite'], writePayload(root, f), env)
     strictEqual(r.code, 0)
-    strictEqual(r.stdout, '', `scratch 文件应豁免：${f}`)
+    strictEqual(r.stdout, '', `scratch/交接文件应豁免：${f}`)
   }
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'c.ts')), env)
+  ok(statePath(dir, sid('x')) === null, 'scratch 写入不应建状态')
   cleanupRoot(root)
-  ok(r.stdout.includes('deny'), '第 3 个真实文件仍应超限（scratch 未占预算）')
 })
-test('项目根外文件不计数', () => {
+test('项目根外文件不进改动记录', () => {
   const dir = setup()
   const root = freshRoot()
-  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '1' }
+  const env = { GUARDIAN_LOG_DIR: dir }
   for (const f of ['/elsewhere/repo/a.js', '/elsewhere/repo/b.js']) {
-    const r = runHook(GUARD, ['budget'], budgetPayload(root, f), env)
-    strictEqual(r.stdout, '', '根外文件不应触发预算')
+    const r = runHook(GUARD, ['prewrite'], writePayload(root, f), env)
+    strictEqual(r.stdout, '', '根外文件不应建状态')
   }
-  ok(statePath(dir, sid('x')) === null, '根外文件不应建预算状态')
+  ok(statePath(dir, sid('x')) === null, '根外文件不应建状态')
   cleanupRoot(root)
 })
-test('重编辑同一文件不增长预算', () => {
+test('重编辑同一文件在改动记录中只记一次', () => {
   const dir = setup()
   const root = freshRoot()
-  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '1' }
+  const env = { GUARDIAN_LOG_DIR: dir }
   const f = join(root, 'only.ts')
-  strictEqual(runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout, '')
+  strictEqual(runHook(GUARD, ['prewrite'], writePayload(root, f), env).stdout, '')
   strictEqual(
-    runHook(GUARD, ['budget'], budgetPayload(root, f), env).stdout,
+    runHook(GUARD, ['prewrite'], writePayload(root, f), env).stdout,
     '',
     '同文件重编辑应放行',
   )
+  const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
+  strictEqual(st.changed_files.length, 1, JSON.stringify(st.changed_files))
   cleanupRoot(root)
 })
 
 // ── 会话文件改动记录 ─────────────────────────────────────────────────────────────
-test('budget 记录的编辑文件进入会话文件改动记录', () => {
+test('prewrite 记录的编辑文件进入会话文件改动记录', () => {
   const dir = setup()
   const root = freshRoot()
-  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
   const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
@@ -400,7 +355,7 @@ test('NotebookEdit 的 notebook_path 进入会话文件改动记录', () => {
   const root = freshRoot()
   runHook(
     GUARD,
-    ['budget'],
+    ['prewrite'],
     {
       hook_event_name: 'PreToolUse',
       session_id: sid('x'),
@@ -443,11 +398,11 @@ test('postok 把 Bash 改动并入会话文件改动记录（去重、跳过 scr
   ok(!st.changed_files.some((f) => f.includes('/tmp/')), 'scratch 不应进改动记录')
   cleanupRoot(root)
 })
-test('UserPromptSubmit 清预算但不丢会话文件改动记录', () => {
+test('UserPromptSubmit 不清会话文件改动记录', () => {
   const dir = setup()
   const root = freshRoot()
-  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_MAX_FILES: '2' }
-  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'keep.ts')), env)
+  const env = { GUARDIAN_LOG_DIR: dir }
+  runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'keep.ts')), env)
   runHook(
     GUARD,
     ['prompt'],
@@ -455,15 +410,14 @@ test('UserPromptSubmit 清预算但不丢会话文件改动记录', () => {
     env,
   )
   const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
-  strictEqual(st.budget_files.length, 0, '预算表应清零')
   ok(st.changed_files.includes('keep.ts'), '文件改动记录应保留')
   cleanupRoot(root)
 })
 
-test('budget 追加跨会话文件改动流', () => {
+test('prewrite 追加跨会话文件改动流', () => {
   const dir = setup()
   const root = freshRoot()
-  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
   const lines = readFileSync(join(dir, 'guardian-file-changes.jsonl'), 'utf8').trim().split('\n')
@@ -480,7 +434,7 @@ test('并发改动硬门：其他会话窗口内改过文件时 deny 并指路 w
     join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
   )
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
   strictEqual(r.code, 0)
@@ -497,7 +451,7 @@ test('并发改动硬门：deny reason 点名同文件冲突', () => {
     join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
   )
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
   const reason = JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason
@@ -513,7 +467,7 @@ test('写冲突：同会话或超过 10 分钟不提示', () => {
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: sid('x'), file_path: 'src/a.ts', tool: 'Edit' })}\n` +
       `${JSON.stringify({ timestamp: old, session_id: 'other-session', file_path: 'src/a.ts', tool: 'Edit' })}\n`,
   )
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
   })
   strictEqual(r.stdout, '')
@@ -534,7 +488,7 @@ test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
     },
     env,
   )
-  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), env)
   runHook(
     GUARD,
     ['context'],
@@ -568,7 +522,6 @@ test('并发改动硬门：纯活动零写入只提醒不拦，超窗不提', ()
         updated_at: new Date(now - ageMin * 60000).toISOString(),
         session_id: session,
         failure_signatures: {},
-        budget_files: [],
         changed_files: [],
         last_prompt: '',
         context: null,
@@ -577,14 +530,14 @@ test('并发改动硬门：纯活动零写入只提醒不拦，超窗不提', ()
   }
   mkState('20261206000001', 'aaaa-planning', 2) // 接了任务还在读代码：接住规划期可见性，但只提醒
   mkState('20261206000002', 'cccc-stale', 40) // 超窗口：不算并发
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), env)
   const out = JSON.parse(r.stdout).hookSpecificOutput
   ok(out.additionalContext.includes('近期在本仓活动'), out.additionalContext)
   ok(out.additionalContext.includes('aaaa-pla'), out.additionalContext)
   ok(!out.additionalContext.includes('cccc-sta'), out.additionalContext)
   ok(out.permissionDecision !== 'deny')
   // 同源窗口内第二次写不再重复提醒
-  const r2 = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/b.ts')), env)
+  const r2 = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/b.ts')), env)
   strictEqual(r2.stdout, '')
   cleanupRoot(root)
 })
@@ -600,13 +553,12 @@ test('并发改动硬门：只有自身会话活动时不拦', () => {
       updated_at: new Date().toISOString(),
       session_id: sid('x'),
       failure_signatures: {},
-      budget_files: [],
       changed_files: [],
       last_prompt: '',
       context: null,
     }),
   )
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), env)
   strictEqual(r.stdout, '')
   cleanupRoot(root)
 })
@@ -619,8 +571,8 @@ test('并发改动硬门：worktree 内路径豁免', () => {
   )
   const r = runHook(
     GUARD,
-    ['budget'],
-    budgetPayload(root, join(root, '.claude/worktrees/wt-demo/src/a.ts')),
+    ['prewrite'],
+    writePayload(root, join(root, '.claude/worktrees/wt-demo/src/a.ts')),
     { GUARDIAN_LOG_DIR: dir },
   )
   strictEqual(r.stdout, '')
@@ -633,7 +585,7 @@ test('并发改动硬门：remind 档只提醒不拦', () => {
     join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
   )
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_CONCURRENCY_MODE: 'remind',
   })
@@ -649,7 +601,7 @@ test('并发改动硬门：off 档静默', () => {
     join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'other-session', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
   )
-  const r = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), {
+  const r = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_CONCURRENCY_MODE: 'off',
   })
@@ -668,7 +620,6 @@ test('并发改动硬门：回一条用户消息后重新授权放行', () => {
       updated_at: new Date().toISOString(),
       session_id: 'aaaa-planning',
       failure_signatures: {},
-      budget_files: [],
       changed_files: [],
       last_prompt: '',
       context: null,
@@ -679,7 +630,7 @@ test('并发改动硬门：回一条用户消息后重新授权放行', () => {
     join(dir, 'guardian-file-changes.jsonl'),
     `${JSON.stringify({ timestamp: new Date().toISOString(), session_id: 'aaaa-planning', file_path: 'src/other.ts', tool: 'Edit' })}\n`,
   )
-  const blocked = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  const blocked = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), env)
   strictEqual(JSON.parse(blocked.stdout).hookSpecificOutput.permissionDecision, 'deny')
   runHook(
     GUARD,
@@ -687,19 +638,19 @@ test('并发改动硬门：回一条用户消息后重新授权放行', () => {
     { hook_event_name: 'UserPromptSubmit', session_id: sid('x'), cwd: root, prompt: '对方结束了' },
     env,
   )
-  const allowed = runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'src/a.ts')), env)
+  const allowed = runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'src/a.ts')), env)
   strictEqual(allowed.stdout, '')
   cleanupRoot(root)
 })
 
 // ── 人介入重置 / 清理 / 静默红线 ──────────────────────────────────────────────
-test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
+test('UserPromptSubmit 清失败计数，改动记录保留', () => {
   const dir = setup()
   const root = freshRoot()
-  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3', GUARDIAN_MAX_FILES: '2' }
+  const env = { GUARDIAN_LOG_DIR: dir, GUARDIAN_LOOP_THRESHOLD: '3' }
   for (let i = 0; i < 2; i++)
     runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1\nx'), env)
-  runHook(GUARD, ['budget'], budgetPayload(root, join(root, 'f1.ts')), env)
+  runHook(GUARD, ['prewrite'], writePayload(root, join(root, 'f1.ts')), env)
   runHook(
     GUARD,
     ['prompt'],
@@ -713,7 +664,7 @@ test('UserPromptSubmit 双清（失败计数 + 预算文件表）', () => {
   )
   const st = JSON.parse(readFileSync(statePath(dir, sid('x')), 'utf8'))
   strictEqual(Object.keys(st.failure_signatures).length, 0)
-  strictEqual(st.budget_files.length, 0)
+  ok(st.changed_files.includes('f1.ts'), '文件改动记录应保留')
   cleanupRoot(root)
 })
 test('垃圾 stdin 静默放行（失败静默红线）', () => {
@@ -1294,15 +1245,15 @@ test('SessionStart：清理不再 active 的交接认领', () => {
   strictEqual(existsSync(claim), false, 'done 交接的认领应被清理')
 })
 
-// ── PreToolUse：交接文件豁免预算 + 留痕 ─────────────────────────────────────────────────────
-test('budget：交接目录文件豁免并留痕 handoff-write', () => {
+// ── PreToolUse：交接文件豁免 + 留痕 ─────────────────────────────────────────────────────
+test('prewrite：交接目录文件豁免并留痕 handoff-write', () => {
   const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-budget-ho-'))
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-handoff-write-'))
   dirs.push(proj)
   const file = join(proj, '.claude', 'handoff', 'handoff-new.md')
-  const r = runHook(GUARD, ['budget'], budgetPayload(proj, file), { GUARDIAN_LOG_DIR: dir })
+  const r = runHook(GUARD, ['prewrite'], writePayload(proj, file), { GUARDIAN_LOG_DIR: dir })
   strictEqual(r.code, 0)
-  strictEqual(r.stdout, '', '交接文件不应触发预算')
+  strictEqual(r.stdout, '', '交接文件不应进改动记录')
   const log = readFileSync(streamPath(dir, 'sid-x'), 'utf8')
   ok(log.includes('handoff-write'), `应留痕 handoff-write：${log}`)
 })
@@ -1317,23 +1268,23 @@ test('lease：他人持有时提醒，同会话续租不换代', () => {
   const file = deliveryFile(proj)
   const a = runHook(
     GUARD,
-    ['budget'],
-    budgetPayload(proj, file, { session_id: sid('a') }),
+    ['prewrite'],
+    writePayload(proj, file, { session_id: sid('a') }),
     pcEnv(dir),
   )
   strictEqual(a.code, 0)
   strictEqual(a.stdout, '', '首次写入不应提醒')
   const again = runHook(
     GUARD,
-    ['budget'],
-    budgetPayload(proj, file, { session_id: sid('a') }),
+    ['prewrite'],
+    writePayload(proj, file, { session_id: sid('a') }),
     pcEnv(dir),
   )
   strictEqual(again.stdout, '', '同一会话续租不应提醒')
   const b = runHook(
     GUARD,
-    ['budget'],
-    budgetPayload(proj, file, { session_id: sid('b') }),
+    ['prewrite'],
+    writePayload(proj, file, { session_id: sid('b') }),
     pcEnv(dir),
   )
   const text = JSON.parse(b.stdout).hookSpecificOutput.additionalContext
@@ -1349,8 +1300,8 @@ test('lease：deny 档拒绝他人写入', () => {
   const proj = mkHomeProject('.guardian-lease-deny-')
   dirs.push(proj)
   const file = deliveryFile(proj)
-  runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('a') }), pcEnv(dir))
-  const b = runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('b') }), {
+  runHook(GUARD, ['prewrite'], writePayload(proj, file, { session_id: sid('a') }), pcEnv(dir))
+  const b = runHook(GUARD, ['prewrite'], writePayload(proj, file, { session_id: sid('b') }), {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_LEASE_MODE: 'deny',
   })
@@ -1364,8 +1315,8 @@ test('lease：off 档跳过判定', () => {
   const proj = mkHomeProject('.guardian-lease-off-')
   dirs.push(proj)
   const file = deliveryFile(proj)
-  runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('a') }), pcEnv(dir))
-  const b = runHook(GUARD, ['budget'], budgetPayload(proj, file, { session_id: sid('b') }), {
+  runHook(GUARD, ['prewrite'], writePayload(proj, file, { session_id: sid('a') }), pcEnv(dir))
+  const b = runHook(GUARD, ['prewrite'], writePayload(proj, file, { session_id: sid('b') }), {
     GUARDIAN_LOG_DIR: dir,
     GUARDIAN_LEASE_MODE: 'off',
   })
@@ -1389,8 +1340,8 @@ test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', ()
   )
   const b = runHook(
     GUARD,
-    ['budget'],
-    budgetPayload(proj, file, { session_id: sid('b') }),
+    ['prewrite'],
+    writePayload(proj, file, { session_id: sid('b') }),
     pcEnv(dir),
   )
   strictEqual(b.stdout, '', '过期接管应直接放行')
@@ -1399,8 +1350,8 @@ test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', ()
   strictEqual(leases['delivery:d1'].fence, 4, '接管应递增 fence')
   const late = runHook(
     GUARD,
-    ['budget'],
-    budgetPayload(proj, file, { session_id: 'sid-old' }),
+    ['prewrite'],
+    writePayload(proj, file, { session_id: 'sid-old' }),
     pcEnv(dir),
   )
   ok(JSON.parse(late.stdout).hookSpecificOutput.additionalContext.includes('另一个会话写入'))

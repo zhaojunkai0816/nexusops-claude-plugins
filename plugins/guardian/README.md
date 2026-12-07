@@ -1,15 +1,15 @@
 # guardian
 
-会话运行时守护与接续插件（hook 型，Claude Code / ZCode 共用）：守「失败循环止损」「改动范围预算」「上下文水位」三个失控面，失控的出路是交接续做，hook 运行全程可观测；守护与接续都从模型自觉挪到 harness 控制面，判定只做确定性计数，语义判断归模型。
+会话运行时守护与接续插件（hook 型，Claude Code / ZCode 共用）：守「失败循环止损」「并发写冲突」「上下文水位」三个失控面，失控的出路是交接续做，hook 运行全程可观测；守护与接续都从模型自觉挪到 harness 控制面，判定只做确定性计数，语义判断归模型。
 
 ## 事件装配（hooks/hooks.json）
 
 | 事件                 | matcher                     | mode       | 行为                                                                                                                                                                                            |
 | -------------------- | --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | budget     | 文件预算：项目根内 distinct 文件超 `GUARDIAN_MAX_FILES` → deny（`GUARDIAN_BUDGET_MODE=remind` 降提醒档）；同时记入文件改动记录；交付/规格工作空间先过租约闸门（见「工作空间租约」）；并发改动硬门：其他会话窗口内写过文件 → deny 逼转 worktree，纯活动只提醒（见「并发改动硬门」） |
+| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | prewrite   | 写前检查：并发改动硬门——其他会话窗口内写过文件 → deny 逼转 worktree，纯活动只提醒（见「并发改动硬门」）；交付/规格工作空间先过租约闸门（见「工作空间租约」）；同时记入文件改动记录与跨会话改动流、交接文件落盘留痕 |
 | `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
 | `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
-| `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权；文件改动记录保留）；并发会话知情放行（在场并发源记入确认表）                                                                        |
+| `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 并发会话知情放行（并发门 deny 的重新授权出口；文件改动记录保留，在场并发源记入确认表）                                                                                    |
 | `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
 | `Stop`               | —                           | context    | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`）                                                |
 | `PreCompact`         | —                           | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
@@ -25,13 +25,9 @@
 
 同一失败签名首次出现时，按常见模式给一行「原因 + 下一步」：命令未找到、权限不足、路径不存在、依赖缺失、连接拒绝、端口占用、超时、磁盘/内存不足、语法错误。命中才提示，第二次起交给连败哨兵，避免重复刷屏。
 
-### 文件预算守卫（ERROR 档，默认 deny）
-
-只计项目根内 distinct 文件（重编辑同一文件不增长、根外文件不计数，多仓工作不受扰）；scratch 豁免：`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`.claude/handoff/` 与 `handoff*.md`（大小写不敏感；临时文件与交接文件是工作材料不是改动范围）。超预算 deny 的 reason 附三条出路：回一条用户消息即重新授权清零 / `project.local.yaml` 调大 `GUARDIAN_MAX_FILES` / `GUARDIAN_BUDGET_MODE=remind`。
-
 ### 会话文件改动记录
 
-`state.changedFiles` 记录本会话改过的项目内文件：`Edit` / `Write` / `NotebookEdit` 在预算检查时写入，Bash 的成功改动经 `bashEditDiff.changedFiles` 并入。记录去重、上限 200 条，`UserPromptSubmit` 只清预算表不清改动记录。
+`state.changedFiles` 记录本会话改过的项目内文件：`Edit` / `Write` / `NotebookEdit` 在写前检查时写入，Bash 的成功改动经 `bashEditDiff.changedFiles` 并入。记录去重、上限 200 条，`UserPromptSubmit` 不清改动记录。范围只收项目根内文件；`/tmp` 系临时目录、`$TMPDIR`、`.claude/logs/`、`.claude/handoff/` 与 `handoff*.md`（大小写不敏感）豁免——临时文件与交接文件是工作材料不是改动范围。
 
 改动记录供后续 catch-up、写冲突检测与会话收尾复用；`bashEditDiff` 是尽力而为（v2.1.269+，可能截断或遗漏），不作为审计依据。
 
@@ -51,7 +47,7 @@
 
 ### 并发改动硬门（PreToolUse，按证据分级）
 
-并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。budget hook 在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置：
+并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。写前检查 hook 在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置：
 
 | 证据（`GUARDIAN_ACTIVE_MIN` 窗口内，默认 10 分钟） | 处置 |
 | --- | --- |
@@ -67,14 +63,14 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 ### 会话自交接（handoff）
 
-任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore + 预算豁免），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
+任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore，写入自动留痕），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
 
 正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写成自己的总结。用户也可用 `/guardian:handoff` 主动生成交接并拿到续做提示词；hook 只负责在水位/压缩时注入「该写交接了」的指令。
 
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
 1. 水位注入（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。
-2. 落盘观测（PreToolUse，`handoff-write`）：交接文件写入时豁免预算并留痕。
+2. 落盘观测（PreToolUse，`handoff-write`）：交接文件写入时留痕（不进改动记录）。
 3. 认领与接手指路（SessionStart）：
    - 首个会话认领交接并注入路径与摘要（`handoff-resume`）
    - 交接已被存活会话认领时降级为一行提示（`handoff-claimed-elsewhere`）
@@ -125,7 +121,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
   - 公共字段 `timestamp` / `session_id` / `plugin` / `hook` / `event` / `action` / `summary`。
   - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
 - `guardian-hook-errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
-- `sessions/<时间戳>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `budget_files` + `context`），原子写，24h TTL。
+- `sessions/<时间戳>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `changed_files` + `context`），原子写，24h TTL。
 - 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）；`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照水位状态行尾缀的会话 id 前 8 位定位）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
@@ -137,8 +133,6 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 | 键                         | 默认                         | 语义                                                                                                                                                       |
 | -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GUARDIAN_LOOP_THRESHOLD`  | 3                            | 同签名连败提醒阈值                                                                                                                                         |
-| `GUARDIAN_MAX_FILES`       | 20                           | 单会话项目内 distinct 文件预算                                                                                                                             |
-| `GUARDIAN_BUDGET_MODE`     | deny                         | 超预算 `deny` / `remind`                                                                                                                                   |
 | `GUARDIAN_LOG`             | on                           | 观测日志开关（off 时哨兵照常工作，只是不落盘）                                                                                                             |
 | `GUARDIAN_LOG_DIR`         | `<项目根>/.claude/logs/hook` | 日志根重定向                                                                                                                                               |
 | `GUARDIAN_CONTEXT_MODE`    | handoff                      | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底）                                                                                              |
@@ -159,7 +153,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 ## /guardian:status
 
-查询看板（只读，用户手动调用）：失败循环提醒记录、文件预算占用、活跃会话状态、交接认领与血缘链、工作空间租约、日志采集开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
+查询看板（只读，用户手动调用）：失败循环提醒记录、改动流、活跃会话状态、交接认领与血缘链、工作空间租约、日志采集开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
 
 ## /guardian:handoff
 

@@ -37,10 +37,10 @@
 
 | hook              | action                      | 含义                               | 主要字段                                                                                 |
 | ----------------- | --------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| `file-budget`     | `count`                     | 文件计数未超预算                   | `file_path` / `file_count` / `max_files`                                                 |
-| `file-budget`     | `remind`                    | 超预算但配置为只提醒               | 同上                                                                                     |
-| `file-budget`     | `deny`                      | 超预算拦截                         | 同上                                                                                     |
-| `file-budget`     | `handoff-write`             | 写交接文件，豁免预算               | `file_path`                                                                              |
+| `write-guard`     | `handoff-write`             | 写交接文件，不进改动记录           | `file_path`                                                                              |
+| `write-guard`     | `concurrent-deny`           | 其他会话正在写，拦截               | `file_path` / `concurrent_session_count`                                                 |
+| `write-guard`     | `concurrent-remind`         | 其他会话正在写，只提醒             | 同上                                                                                     |
+| `write-guard`     | `concurrent-activity-remind`| 其他会话有活动零写入，一次性提醒   | 同上                                                                                     |
 | `workspace-lease` | `lease-acquired`            | 取得工作空间租约                   | `workspace_key` / `lease_fence`                                                          |
 | `workspace-lease` | `lease-renewed`             | 续租                               | 同上                                                                                     |
 | `workspace-lease` | `lease-takeover`            | 接管过期租约                       | 同上                                                                                     |
@@ -50,7 +50,7 @@
 | `loop-sentinel`   | `clear`                     | 同命令成功，清零失败计数           | `cleared_signature_count`                                                                |
 | `error-triage`    | `triage`                    | 首次失败的首因分类                 | `failure_cause` / `failure_count`                                                        |
 | `file-changes`    | `add`                       | 记录会话改动文件                   | `added_file_count` / `total_changed_files`                                               |
-| `guardian`        | `reset`                     | 用户发消息，重置失败计数与文件预算 | `failure_signature_count` / `budget_file_count`                                          |
+| `guardian`        | `reset`                     | 用户发消息，重置失败计数           | `failure_signature_count`                                                                |
 | `adapter`         | `event-mismatch`            | 宿主事件与子命令不匹配，丢弃       | `received_event` / `expected_event` / `subcommand`                                       |
 | `handoff-guard`   | `handoff-resume`            | 发现交接，本会话接手               | `handoff_file` / `handoff_generation` / `handoff_from_session_id`                        |
 | `handoff-guard`   | `handoff-claimed-elsewhere` | 交接已被其他会话认领               | `claimed_by_session_id`                                                                  |
@@ -88,12 +88,11 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | `updated_at`         | 最后写入时间，超过 24 小时视为过期                                                                                                        |
 | `session_id`         | 本会话标识（目录归属按内容认领的依据）                                                                                                    |
 | `failure_signatures` | 失败签名表，键为归一化签名，值含 `failure_count` / `warned_count` / `display_text` / `last_seen_at`                                       |
-| `budget_files`       | 本会话已计预算的项目内相对路径                                                                                                            |
 | `changed_files`      | 本会话改动过的项目内相对路径                                                                                                              |
 | `last_prompt`        | 最后一条用户指令的前 200 字符                                                                                                             |
 | `context`            | 上下文水位，含 `context_percent` / `model` / `context_window_tokens` / `context_window_source` / `warned` / `handoff` / `compact_blocked` |
 
-`guardian-last-session-summary.json`：`updated_at` / `session_id` / `last_prompt` / `changed_files` / `budget_file_count`。
+`guardian-last-session-summary.json`：`updated_at` / `session_id` / `last_prompt` / `changed_files`。
 
 `guardian-file-changes.jsonl`：一行一次改动，字段 `timestamp` / `session_id` / `file_path` / `tool`。
 
@@ -129,10 +128,8 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | `sid`                                   | `session_id`                        |
 | `file`                                  | `file_path`                         |
 | `sig`                                   | `failure_command` + `failure_error` |
-| `count`（file-budget）                  | `file_count`                        |
 | `count`（loop-sentinel / error-triage） | `failure_count`                     |
 | `sigs`                                  | `failure_signature_count`           |
-| `files`                                 | `budget_file_count`                 |
 | `pct`                                   | `context_percent`                   |
 | `tokens`                                | `context_tokens`                    |
 | `window`                                | `context_window_tokens`             |

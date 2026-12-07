@@ -6,10 +6,10 @@
 
 /** action 短标签（`<hook>/<action>` → 中文），查看器与文档共用。 */
 export const ACTION_LABELS = {
-  'file-budget/count': '文件计数放行',
-  'file-budget/remind': '文件预算超限提醒',
-  'file-budget/deny': '文件预算超限拦截',
-  'file-budget/handoff-write': '写入交接文件',
+  'write-guard/handoff-write': '写入交接文件',
+  'write-guard/concurrent-deny': '并发写冲突拦截',
+  'write-guard/concurrent-remind': '并发写冲突提醒',
+  'write-guard/concurrent-activity-remind': '并发活动提醒',
   'workspace-lease/lease-acquired': '取得工作空间租约',
   'workspace-lease/lease-renewed': '续租',
   'workspace-lease/lease-takeover': '接管过期租约',
@@ -72,10 +72,6 @@ export function normalizeEntry(entry) {
   out.error_message = pick(entry.error_message, entry.error)
 
   switch (entry.hook) {
-    case 'file-budget':
-      out.file_count = pick(entry.file_count, entry.count)
-      out.max_files = entry.max_files
-      break
     case 'workspace-lease':
       out.workspace_key = pick(entry.workspace_key, entry.key)
       out.lease_fence = pick(entry.lease_fence, entry.fence)
@@ -100,7 +96,6 @@ export function normalizeEntry(entry) {
       break
     case 'guardian':
       out.failure_signature_count = pick(entry.failure_signature_count, entry.sigs)
-      out.budget_file_count = pick(entry.budget_file_count, entry.files)
       break
     case 'adapter':
       out.subcommand = pick(entry.subcommand, entry.mode)
@@ -153,15 +148,6 @@ export function describeEvent(entry) {
   const text = (value) => String(value ?? '').trim()
 
   switch (e.hook) {
-    case 'file-budget':
-      if (action === 'handoff-write') return `写入交接文件：${text(e.file_path)}`
-      if (action === 'count')
-        return `文件计数 ${count(e.file_count)}/${count(e.max_files)}：${text(e.file_path)}`
-      if (action === 'remind')
-        return `文件预算超限（${count(e.file_count)}/${count(e.max_files)}），提醒：${text(e.file_path)}`
-      if (action === 'deny')
-        return `文件预算超限（${count(e.file_count)}/${count(e.max_files)}），拦截：${text(e.file_path)}`
-      return ''
     case 'workspace-lease':
       return `工作空间 ${text(e.workspace_key)}：${ACTION_LABELS[`workspace-lease/${action}`] || action}（fence ${count(e.lease_fence)}）`
     case 'loop-sentinel':
@@ -174,7 +160,7 @@ export function describeEvent(entry) {
     case 'file-changes':
       return `记录 ${count(e.added_file_count)} 个改动文件，累计 ${count(e.total_changed_files)} 个`
     case 'guardian':
-      return `人工介入重置：失败签名 ${count(e.failure_signature_count)} 组 / 预算文件 ${count(e.budget_file_count)} 个`
+      return `人工介入重置：失败签名 ${count(e.failure_signature_count)} 组`
     case 'adapter':
       return `事件不匹配：收到 ${text(e.received_event)}，子命令 ${text(e.subcommand)}（已丢弃）`
     case 'handoff-guard':

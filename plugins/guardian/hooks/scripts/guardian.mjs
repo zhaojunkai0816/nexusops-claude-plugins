@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 // guardian.mjs —— guardian 过程守卫引擎（Claude Code / ZCode 共用）。
 //
-// 两个哨兵 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
-//   budget  (PreToolUse Edit|Write)   文件预算：项目根内 distinct 文件超 GUARDIAN_MAX_FILES → deny
-//                                     （确定性计数 B 档；GUARDIAN_BUDGET_MODE=remind 降提醒档）；
+// 哨兵与写前门禁 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
+//   prewrite (PreToolUse Edit|Write)   写前检查：并发改动硬门——其他会话窗口内写过文件 → deny 逼转 worktree
+//                                     （GUARDIAN_CONCURRENCY_MODE=deny|remind|off，worktree 内路径豁免，纯活动只提醒）；
 //                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）；
-//                                     并发改动硬门：其他会话窗口内有活动 → deny 逼转 worktree
-//                                     （GUARDIAN_CONCURRENCY_MODE=deny|remind|off，worktree 内路径豁免）
+//                                     同时记会话文件改动记录与跨会话改动流（并发检测数据源）、交接文件落盘留痕
 //   postok  (PostToolUse Bash 成功)   同命令签名成功 → 清该签名失败计数（修好了就清零）
 //   failure (PostToolUseFailure Bash) 失败签名归一化 → 连败计数 ≥ GUARDIAN_LOOP_THRESHOLD → W 提醒
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
-//   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 预算文件表清空（= 对范围的重新授权）；记录最后指令
+//   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 并发会话知情确认（并发门 deny 的重新授权出口）；记录最后指令
 //   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
 //                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
 //                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
@@ -25,7 +24,7 @@
 //
 // 状态与日志落 <项目根>/.claude/logs/hook/（gitignore；GUARDIAN_LOG_DIR 可重定向；GUARDIAN_LOG=off 全关）。
 // 红线：引擎自身任何异常静默 exit 0（失败静默）；命中规则的提醒/拦截是 hook 在正常工作。
-// 用法：node guardian.mjs budget|postok|failure|prompt|session|context|precompact|end（由 hooks 启动器调用）。
+// 用法：node guardian.mjs prewrite|postok|failure|prompt|session|context|precompact|end（由 hooks 启动器调用）。
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -84,13 +83,6 @@ function intEnv(name, fallback) {
   return Number.isFinite(n) && n > 0 ? n : fallback
 }
 const LOOP_THRESHOLD = intEnv('GUARDIAN_LOOP_THRESHOLD', 3)
-const MAX_FILES = intEnv('GUARDIAN_MAX_FILES', 20)
-const BUDGET_MODE =
-  String(process.env.GUARDIAN_BUDGET_MODE || 'deny')
-    .trim()
-    .toLowerCase() === 'remind'
-    ? 'remind'
-    : 'deny'
 const CONTEXT_MODE = (() => {
   const m = String(process.env.GUARDIAN_CONTEXT_MODE || 'handoff')
     .trim()
@@ -224,7 +216,6 @@ function loadState() {
     return {
       file,
       sigs: {},
-      files: [],
       changedFiles: [],
       lastPrompt: '',
       ackedSessions: [],
@@ -235,7 +226,6 @@ function loadState() {
   return {
     file,
     sigs: st.failure_signatures || st.sigs || {},
-    files: st.budget_files || st.files || [],
     changedFiles: st.changed_files || st.changedFiles || [],
     lastPrompt: st.last_prompt || st.lastPrompt || '',
     ackedSessions: Array.isArray(st.concurrency_acked_sessions)
@@ -258,7 +248,6 @@ function saveState(st) {
     updated_at: new Date().toISOString(),
     session_id: sid,
     failure_signatures: st.sigs,
-    budget_files: st.files,
     changed_files: st.changedFiles || [],
     last_prompt: st.lastPrompt || '',
     concurrency_acked_sessions: st.ackedSessions || [],
@@ -471,7 +460,7 @@ function pruneFileChanges() {
 
 /**
  * Stop 时写跨会话接续摘要（最近指令 + 改动记录）。
- * @param {{changedFiles?: string[], files?: string[], lastPrompt?: string}} st - 会话状态。
+ * @param {{changedFiles?: string[], lastPrompt?: string}} st - 会话状态。
  */
 function writeCatchup(st) {
   if (!st || !sid) return
@@ -480,13 +469,12 @@ function writeCatchup(st) {
     session_id: sid,
     last_prompt: st.lastPrompt || '',
     changed_files: (st.changedFiles || []).slice(-50),
-    budget_file_count: (st.files || []).length,
   })
 }
 
 /**
  * 读跨会话接续摘要；24h 外视为过期。
- * @returns {{updated_at: string, session_id: string, last_prompt: string, changed_files: string[], budget_file_count: number}|null} 接续摘要；缺失/过期返回 null。
+ * @returns {{updated_at: string, session_id: string, last_prompt: string, changed_files: string[]}|null} 接续摘要；缺失/过期返回 null。
  */
 function readCatchup() {
   let st = readJsonAtomic(catchupFile())
@@ -499,7 +487,6 @@ function readCatchup() {
     session_id: st.session_id || st.sessionId || '',
     last_prompt: st.last_prompt || st.lastPrompt || '',
     changed_files: Array.isArray(changed) ? changed : [],
-    budget_file_count: st.budget_file_count ?? st.budgetFiles ?? 0,
   }
 }
 
@@ -890,7 +877,7 @@ function backgroundTaskNames(bt) {
 const MODE_EVENTS = {
   failure: 'PostToolUseFailure',
   postok: 'PostToolUse',
-  budget: 'PreToolUse',
+  prewrite: 'PreToolUse',
   prompt: 'UserPromptSubmit',
   session: 'SessionStart',
   context: 'Stop',
@@ -901,7 +888,7 @@ const MODE_EVENTS = {
 const STATE_LOCK_MODES = new Set([
   'failure',
   'postok',
-  'budget',
+  'prewrite',
   'prompt',
   'context',
   'end',
@@ -1068,7 +1055,7 @@ try {
     process.exit(0)
   }
 
-  if (mode === 'budget') {
+  if (mode === 'prewrite') {
     if (!sid) process.exit(0)
     const file = String(
       payload.tool_input?.file_path ||
@@ -1085,7 +1072,7 @@ try {
         root,
         {
           plugin: 'guardian',
-          hook: 'file-budget',
+          hook: 'write-guard',
           event: 'PreToolUse',
           file_path: clip(rel, 120),
           action: 'handoff-write',
@@ -1136,7 +1123,7 @@ try {
           root,
           {
             plugin: 'guardian',
-            hook: 'file-budget',
+            hook: 'write-guard',
             event: 'PreToolUse',
             file_path: clip(rel, 120),
             concurrent_session_count: writers.length,
@@ -1187,7 +1174,7 @@ try {
             root,
             {
               plugin: 'guardian',
-              hook: 'file-budget',
+              hook: 'write-guard',
               event: 'PreToolUse',
               file_path: clip(rel, 120),
               concurrent_session_count: toRemind.length,
@@ -1209,77 +1196,9 @@ try {
       .filter(Boolean)
       .join('\n')
     addChangedFile(st, rel)
-    if (!st.files.includes(rel)) st.files.push(rel)
-    const count = st.files.length
-    if (count <= MAX_FILES) {
-      appendFileChange(rel, payload.tool_name || 'Edit')
-      logEvent(
-        root,
-        {
-          plugin: 'guardian',
-          hook: 'file-budget',
-          event: 'PreToolUse',
-          file_path: clip(rel, 120),
-          file_count: count,
-          max_files: MAX_FILES,
-          action: 'count',
-        },
-        payload,
-      )
-      saveState(st)
-      if (conflictText) ctx('PreToolUse', conflictText)
-      process.exit(0)
-    }
-    const list = st.files
-      .slice(-15)
-      .map((f) => `- ${f}`)
-      .join('\n')
-    const head = `这次改动会让本会话改过的文件超过上限（${count}/${MAX_FILES}）。\n最近改动：\n${list}\n`
-    const ways =
-      `可选做法：① 回一条用户消息，即视为重新授权，预算自动清零；` +
-      `② 在 project.local.yaml 把上限调大（GUARDIAN_MAX_FILES）；③ 设 GUARDIAN_BUDGET_MODE=remind 改为只提醒。\n` +
-      `若确实属于同一个任务的连续交付，先分批提交已改文件再继续。`
-    if (BUDGET_MODE === 'remind') {
-      appendFileChange(rel, payload.tool_name || 'Edit')
-      logEvent(
-        root,
-        {
-          plugin: 'guardian',
-          hook: 'file-budget',
-          event: 'PreToolUse',
-          file_path: clip(rel, 120),
-          file_count: count,
-          max_files: MAX_FILES,
-          action: 'remind',
-        },
-        payload,
-      )
-      saveState(st)
-      ctx('PreToolUse', `${head}${ways}${conflictText ? `\n${conflictText}` : ''}`)
-    }
-    logEvent(
-      root,
-      {
-        plugin: 'guardian',
-        hook: 'file-budget',
-        event: 'PreToolUse',
-        file_path: clip(rel, 120),
-        file_count: count,
-        max_files: MAX_FILES,
-        action: 'deny',
-      },
-      payload,
-    )
+    appendFileChange(rel, payload.tool_name || 'Edit')
     saveState(st)
-    process.stdout.write(
-      JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: 'PreToolUse',
-          permissionDecision: 'deny',
-          permissionDecisionReason: `${head}${ways}${conflictText ? `\n${conflictText}` : ''}`,
-        },
-      }),
-    )
+    if (conflictText) ctx('PreToolUse', conflictText)
     process.exit(0)
   }
 
@@ -1300,7 +1219,7 @@ try {
       }
       if (st.ackedSessions.length > 20) st.ackedSessions = st.ackedSessions.slice(-20)
     }
-    const dirty = Object.keys(st.sigs).length > 0 || st.files.length > 0
+    const dirty = Object.keys(st.sigs).length > 0
     if (dirty) {
       logEvent(
         root,
@@ -1309,13 +1228,11 @@ try {
           hook: 'guardian',
           event: 'UserPromptSubmit',
           failure_signature_count: Object.keys(st.sigs).length,
-          budget_file_count: st.files.length,
           action: 'reset',
         },
         payload,
       )
       st.sigs = {}
-      st.files = []
     }
     if (dirty || prompt || st.ackedSessions.length !== ackedBefore) saveState(st)
     process.exit(0)
@@ -1396,13 +1313,12 @@ try {
       }
       if (st) {
         const worst = Object.values(st.sigs).sort((a, b) => b.failure_count - a.failure_count)[0]
-        if (st.files.length > 0 || st.changedFiles.length > 0 || worst) {
+        if (st.changedFiles.length > 0 || worst) {
           const parts = []
           if (worst)
             parts.push(
               `同一操作最多失败 ${worst.failure_count} 次（${clip(worst.display_text || `${worst.command_signature} → ${worst.error_signature}`, 120)}）`,
             )
-          if (st.files.length > 0) parts.push(`文件预算 ${st.files.length}/${MAX_FILES}`)
           if (st.changedFiles.length > 0) parts.push(`会话改动 ${st.changedFiles.length} 文件`)
           sessionParts.push(`上下文压缩前保留的状态：${parts.join('；')}。`)
         }
