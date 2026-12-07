@@ -1,6 +1,6 @@
 # update · 接入与工作空间对账
 
-> `/ainmm:ainmm-update` 的分类对账明细。管：CRG 接入、观测台账、project-workspace 命令。触发：用户点名 crg / 观测 / workspace；未点名全量同步时同读。
+> `/ainmm:ainmm-update` 的分类对账明细。管：project.yaml 配置分节、CRG 接入、观测台账、project-workspace 命令。触发：用户点名 crg / 观测 / workspace / 配置；未点名全量同步时同读。
 
 ## crg 接入对账
 
@@ -62,6 +62,18 @@
   - 溯源配置对账：`check-ai-signature.sh` 已装但 `project.yaml` 缺 `nexusops.rules.provenance.enabled: true` → 提议开启（团队共享配置）；post-commit 缺 `check-ai-signature.sh --post-commit` → 提议补（本地台账）。用户明确不要溯源 → 写显式 `enabled: false` 并在 README 说明，不留隐式缺省。
   - 分工边界：这些项目脚本管「人的提交」；模型侧提交纪律（AI 署名/凭据等）由已装插件 hook 零安装兜住，缺项目脚本不等于模型侧裸奔，不重复装配。
 
+## project.yaml 配置分节对账
+
+`ainmm-init` 生成 `project.yaml` 并落必落键；早期项目常见整节缺失，hook 静默失效（提交不带会话 id、栈规则 0 加载都不报错）。全量同步必查。
+
+- 必落键：`nexusops.project.name`、`nexusops.rules.provenance.enabled`、`nexusops.rules.push.protected_branches`、`nexusops.knowledge.enabled`。
+  - 用 `nexusops-plugins config <键>` 逐个探测；缺键提议补（团队共享配置，确认后落盘）。
+- 提交溯源：`scripts/check-ai-signature.sh` 已装但开关未开 → 提议 `enabled: true`；用户明确不要 → 写 `enabled: false` 留显式记录，不留隐式缺省。
+- 分支保护：`git branch` 有 `master` / `main` 主干但键缺失 → 提议补主干名；纯本地仓写空数组。
+- 规则预设：有技术栈且启用栈插件但 `nexusops.preset` 未声明 → 跑 `nexusops-plugins list -f json`，只出内置 commit / version 规则即栈规则未加载，提议开启并给机器级解包或项目内 vendored 指引。
+  - 已声明但加载失败（CLI 退 2）→ 如实报安装步骤，不静默当未配置、不删配置降级。
+- 修正原则：只补缺失键，不覆盖已有值；动团队共享配置前用户确认（沿 rules 确认红线）。
+
 ## workspace 命令对账
 
 ### 存在性与旧载体
@@ -76,7 +88,7 @@
 - 依赖服务：compose / deploy 文件新增或移除服务 ↔ 命令的能力清单 → 提议增删行；远端服务保持「远端」标注。
 - 插件 CLI：项目启用的 CLI 型插件/能力（mysql / docker / playwright-cli / antd / chrome-devtools / CRG）↔ 命令的能力清单；CRG 接入状态变化 → 同步命令里的检查项。安装命令由各插件 skill/README 自持，不与项目命令重复；插件升级后安装命令变了 → 提议刷新对应 skill/README。
 - 提交守卫 CLI：`nexusops-plugins` 版本下限与规则 ID 统一按 update-rules.md「退役契约对账」处理；命令能力清单缺该行或下限过旧 → 按该节提议补/改。
-- 规则预设：`project.yaml` / `project.local.yaml` 的顶层 `nexusops.preset` ↔ 命令的能力清单预设行；旧的 `nexusops.rules.preset` 写法迁到顶层。用 `nexusops-plugins list -f json` 校验可解析，失败按命令的安装提示处理，不静默当未配置。
+- 规则预设：`project.yaml` / `project.local.yaml` 的顶层 `nexusops.preset` ↔ 命令的能力清单预设行；旧的 `nexusops.rules.preset` 写法迁到顶层。声明、安装与加载校验见「project.yaml 配置分节对账」。
 - KEY 清单：`project.example.yaml` 的 KEY ↔ 命令「读项目基线」的机器私有值行 → 补缺失 KEY、删已退役 KEY（只列 KEY 与用途，禁把实际值写进命令）。
 
 ### 指针与修正原则

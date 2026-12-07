@@ -101,7 +101,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 | memory / 学习沉淀 | [update-memory.md](../references/update-memory.md) | memory 索引与位置、学习沉淀回写 |
 | rules | [update-rules.md](../references/update-rules.md) | rules 增量同步与退役契约（必跑） |
 | docs | [update-docs.md](../references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
-| crg / 观测 / workspace | [update-integrations.md](../references/update-integrations.md) | CRG 五面、观测台账、workspace 命令 |
+| crg / 观测 / workspace / 配置 | [update-integrations.md](../references/update-integrations.md) | CRG 五面、观测台账、project.yaml 配置分节、workspace 命令 |
 | agents / 路径 / 骨架 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维与骨架 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
