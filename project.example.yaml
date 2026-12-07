@@ -69,10 +69,10 @@ nexusops:
     enabled: false                # true 才注入采集配置
     # unit:                       # 单元测试覆盖率
     #   java:
-    #     exec: target/site/jacoco/jacoco.exec
+    #     exec: target/site/jacoco/jacoco.exec   # 单文件或列表；多模块列列表合并
     #     classfiles: [target/classes]
     #   web:
-    #     exec: coverage/coverage-final.json
+    #     exec: coverage/coverage-final.json     # istanbul JSON 仅单文件
     #     source_root: .
     #   tests: [target/surefire-reports/*.xml]   # JUnit XML / vitest JSON
     # auto:                       # 自动化测试覆盖率；一次跑测可同时出前后端
