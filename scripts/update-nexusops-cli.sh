@@ -6,7 +6,7 @@
 #   bash scripts/update-nexusops-cli.sh --check    # 只看计划，不安装不卸载
 #
 # 前置: npm（registry 指向团队私有源）与 volta（全局包宿主）。
-# 出参: 每包一行状态 + 汇总。
+# 出参: 每包进度与结果各一行 + 汇总。
 # 退出码: 0 全部就绪；1 有安装/卸载/查询失败。
 set -euo pipefail
 
@@ -62,12 +62,15 @@ for pkg in "${PKGS[@]}"; do
   if [ -z "$cur" ]; then
     if [ "$check_only" = 1 ]; then
       echo "$pkg  未安装 → 将新装 $latest"
-    elif out=$(npm install -g "$pkg@latest" 2>&1); then
-      echo "$pkg  新装 $latest"
-      fresh=$((fresh + 1))
     else
-      echo "$pkg  新装失败：$(printf '%s' "$out" | tail -1)"
-      failed=$((failed + 1))
+      echo "$pkg  新装 $latest  安装中…"
+      if out=$(npm install -g "$pkg@latest" 2>&1); then
+        echo "$pkg  新装 $latest  完成"
+        fresh=$((fresh + 1))
+      else
+        echo "$pkg  新装失败：$(printf '%s' "$out" | tail -1)"
+        failed=$((failed + 1))
+      fi
     fi
   elif [ "$cur" = "$latest" ]; then
     echo "$pkg  $cur  已最新"
@@ -75,12 +78,15 @@ for pkg in "${PKGS[@]}"; do
   else
     if [ "$check_only" = 1 ]; then
       echo "$pkg  $cur → 将升到 $latest"
-    elif out=$(npm install -g "$pkg@latest" 2>&1); then
-      echo "$pkg  $cur → $latest  已更新"
-      updated=$((updated + 1))
     else
-      echo "$pkg  $cur → $latest 更新失败：$(printf '%s' "$out" | tail -1)"
-      failed=$((failed + 1))
+      echo "$pkg  $cur → $latest  安装中…"
+      if out=$(npm install -g "$pkg@latest" 2>&1); then
+        echo "$pkg  $cur → $latest  已更新"
+        updated=$((updated + 1))
+      else
+        echo "$pkg  $cur → $latest 更新失败：$(printf '%s' "$out" | tail -1)"
+        failed=$((failed + 1))
+      fi
     fi
   fi
 done
@@ -98,12 +104,15 @@ else
     ver=$(installed_version "$name")
     if [ "$check_only" = 1 ]; then
       echo "$name@$ver  将卸载（不在现行清单）"
-    elif out=$(volta uninstall "$name" 2>&1); then
-      echo "$name@$ver  已卸载（不在现行清单）"
-      swept=$((swept + 1))
     else
-      echo "$name@$ver  卸载失败：$(printf '%s' "$out" | tail -1)"
-      failed=$((failed + 1))
+      echo "$name@$ver  卸载中…"
+      if out=$(volta uninstall "$name" 2>&1); then
+        echo "$name@$ver  已卸载（不在现行清单）"
+        swept=$((swept + 1))
+      else
+        echo "$name@$ver  卸载失败：$(printf '%s' "$out" | tail -1)"
+        failed=$((failed + 1))
+      fi
     fi
   done <<EOF
 $sweepable
