@@ -3,6 +3,9 @@
 # 规则豁免由 scripts/repo-lint.py 与 nexusops-knowledge docs check 共读同一份。
 
 nexusops:
+  # code-review-graph 写入端：提交后增量更新图谱（读取端 MCP 配置在项目 .mcp.json）
+  code_review_graph:
+    enabled: true
   # 提交溯源（ADR-20261121）：commit-msg 注入 Provenance-Session + post-commit 写本地台账
   # .claude/logs/provenance/commits.jsonl；tool_env_map 缺省用内置链（Claude Code / ZCode / Cursor）
   # tool_signature_map：宿主未注入 Co-Authored-By 时的兜底署名（工具 → "Name <email>"）
