@@ -49,6 +49,7 @@ nexusops:
 
 - `unit` / `auto` 两类。
 - 每类下 `java` / `web` 可选，配了才采。
+- `exec` 是单文件或列表：多模块各产一份 `.exec` 时列列表，CLI 合并执行数据一次采集；istanbul JSON 只支持单文件。
 - 一次 `round auto` 可同时产出前后端两份覆盖率，落同一轮。
 - `tests` 可选，指向 JUnit XML / vitest JSON，用于统计用例数。
 
