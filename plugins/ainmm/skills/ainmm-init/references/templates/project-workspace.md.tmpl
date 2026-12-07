@@ -46,6 +46,16 @@ command -v nexusops-autotest-loop-cli   # 缺失：npm i -g @nexusops/plugins-au
 
 用户不装时记「跳过」并说明影响；不伪造结果。
 
+启用规则预设（`project.local.yaml` 或 `project.yaml` 声明了 `nexusops.preset`）时：
+
+```bash
+nexusops-plugins config nexusops.preset
+nexusops-plugins list -f json
+```
+
+- 机器级预设目录缺失：取团队预设包解包到 `~/.nexusops/preset`，`project.local.yaml` 写绝对路径（不入库）。
+- 能加载出栈规则才算就绪；加载失败如实报，不删配置降级（CLI 对已声明但加载失败 fail-closed）。
+
 ## 4. 项目依赖
 
 按项目实际执行其一或多项：

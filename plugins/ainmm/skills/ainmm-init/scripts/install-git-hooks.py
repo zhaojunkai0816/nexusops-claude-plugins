@@ -5,7 +5,8 @@
 ainmm-norms/references/scripts 下的 commit-gate.sh / check-ai-signature.sh / provenance.mjs；
 provenance.mjs 随本脚本一并落项目 scripts/，供 check-ai-signature.sh
 按同目录解析——git hook 环境不注入 CLAUDE_PLUGIN_ROOT）。本脚本复制模板 + 渲染转发 hook + chmod，
-替代手工接线。跨平台（Windows/macOS/Linux）：纯 Python，文件 LF，chmod 失败不报错
+替代手工接线。装完自检 project.yaml 的 provenance 开关：脚本装了但配置没开时打印提示（不失败）。
+跨平台（Windows/macOS/Linux）：纯 Python，文件 LF，chmod 失败不报错
 （Windows Git Bash 下 sh 仍可执行）。
 
 用法：
@@ -60,6 +61,24 @@ def _read(path):
     """读文本（LF 归一）。"""
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+
+def _provenance_enabled(root):
+    """读项目 provenance 开关：True / False；CLI 不可用返回 None（不误报）。"""
+    bin_name = os.environ.get("NEXUSOPS_RULES_BIN", "nexusops-plugins")
+    try:
+        result = subprocess.run(
+            [bin_name, "config", "nexusops.rules.provenance.enabled"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return False
+    return result.stdout.strip() == "true"
 
 
 def _write_exec(path, body, dry_run):
@@ -168,6 +187,12 @@ def main(argv):
     ok = _render_hook("pre-commit", hook_dir, pre_extra, ns.force, ns.dry_run) and ok
     ok = _render_hook("commit-msg", hook_dir, "", ns.force, ns.dry_run) and ok
     ok = _render_hook("post-commit", hook_dir, post_extra, ns.force, ns.dry_run) and ok
+
+    if _provenance_enabled(root) is False:
+        print(
+            "提示：溯源脚本已装但 project.yaml 未开 rules.provenance.enabled，"
+            "提交不会带 Provenance-Session；补上该键后生效。"
+        )
 
     print("完成：门禁脚本 + pre-commit / commit-msg / post-commit 转发 hook。")
     return 0 if ok else 1

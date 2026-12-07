@@ -29,7 +29,16 @@
 - 旧 KEY `DOC_AUTHOR` → 删除该 KEY 与生成物引用。
 - KEY 清单写入装配方案回显（用户可改，改模板同步）。
 
-### 规则预设声明（使用技术栈规则时）
+### project.yaml 落盘（团队共享配置）
+
+钩子只读 `project.yaml`，示例模板不参与运行。只产模板不产配置，抄漏一节 hook 就静默失效。
+
+- 缺则 copy `project.example.yaml.tmpl` 后按装配方案填实；已存在只补缺键，不覆盖已有值。
+- 必落键：`project.name`、`rules.provenance.enabled`、`rules.push.protected_branches`、`knowledge.enabled`。
+- 按方案补：`preset`、`rules.lint.scan_paths`、`code_review_graph.enabled`、`autotest_loop`。
+- 完成自检：`validate.py config <项目根>` 退 0（CLI 不可用时跳过并提示）。
+
+### 规则预设声明（步骤 3 的 Q6 确认启用后执行）
 
 - 项目内 vendored：
   - 预设解包到项目目录（如 `.nexusops/preset`）。
@@ -56,4 +65,4 @@
 | 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `ainmm` 才能跑本 skill，安装命令进步骤 5 的「插件补齐」 |
 | 其他 | ZCode 在「设置 → 插件」里启用；MCP 仍按需 `.mcp.json` 不强制全队 |
 
-完成判据：四项落盘或如实注明跳过原因（`project.example.yaml` / `project.local.yaml` / `.gitignore` 行 / `settings.json`）。
+完成判据：五项落盘或如实注明跳过原因（`project.yaml` / `project.example.yaml` / `project.local.yaml` / `.gitignore` 行 / `settings.json`），`validate.py config` 退 0。

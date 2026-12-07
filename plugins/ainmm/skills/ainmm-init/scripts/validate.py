@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""ainmm-init 产物结构校验：AGENTS.md 必填节 + 行数，project-workspace 命令节完整性。
+"""ainmm-init 产物结构校验：AGENTS.md、project-workspace 命令与 project.yaml 必落键。
 
 生成类产物先经 templates.py copy 落骨架、填占位符，再用本脚本确认结构与体量。
 占位符判据与 templates.py 一致：尖括号内 1-60 字（剥 HTML 注释后匹配）。
+project.yaml 校验经 nexusops-plugins CLI 解析，脚本不自行读 YAML。
 
 用法：
   python3 validate.py agents <AGENTS.md> [--min-lines 100] [--max-lines 200]
   python3 validate.py workspace <project-workspace.md>
-退出码：0 通过 / 1 有 ERROR（残留占位符、缺必填节、行数超上限）/ 2 用法或读取错误。
+  python3 validate.py config <项目根>
+退出码：0 通过 / 1 有 ERROR（残留占位符、缺必填节、行数超上限、缺配置键）/ 2 用法或读取错误。
 """
 
 import argparse
+import os
 import re
+import subprocess
 import sys
 
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
@@ -41,6 +45,13 @@ WORKSPACE_SECTIONS = (
     "## 7. 收尾复核",
 )
 WORKSPACE_FRONTMATTER = ("description:", "allowed-tools:")
+# project.yaml 必落键：缺键 = 对应 hook / 插件静默失效（如 provenance 缺键提交不带会话 id）。
+CONFIG_REQUIRED = (
+    "nexusops.project.name",
+    "nexusops.rules.provenance.enabled",
+    "nexusops.rules.push.protected_branches",
+    "nexusops.knowledge.enabled",
+)
 
 
 def _read(path):
@@ -120,8 +131,48 @@ def cmd_workspace(path):
     return 0
 
 
+def _cli_config(root, key):
+    """经 nexusops-plugins 取配置值：返回 (状态, 值)；状态 ok / missing / cli-missing。"""
+    bin_name = os.environ.get("NEXUSOPS_RULES_BIN", "nexusops-plugins")
+    try:
+        result = subprocess.run(
+            [bin_name, "config", key],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except OSError:
+        return "cli-missing", ""
+    except subprocess.SubprocessError:
+        return "missing", ""
+    if result.returncode == 0:
+        return "ok", result.stdout.strip()
+    return "missing", (result.stderr or "").strip()
+
+
+def cmd_config(root):
+    """校验 project.yaml 必落键存在（解析交 CLI，脚本不读 YAML）。"""
+    errors = []
+    for key in CONFIG_REQUIRED:
+        status, value = _cli_config(root, key)
+        if status == "cli-missing":
+            print("提示：nexusops-plugins 不可用，跳过 project.yaml 配置校验（装团队 CLI 后重跑）")
+            return 0
+        if status == "ok":
+            print("OK %s = %s" % (key, value))
+        else:
+            errors.append("缺配置：%s（在 project.yaml 补该键）" % key)
+    for err in errors:
+        sys.stderr.write("ERROR %s\n" % err)
+    if errors:
+        return 1
+    print("project.yaml 通过：必落键齐")
+    return 0
+
+
 def main(argv):
-    """解析子命令并分派到 agents / workspace。"""
+    """解析子命令并分派到 agents / workspace / config。"""
     ap = argparse.ArgumentParser(prog="validate.py", description="ainmm-init 产物结构校验")
     sub = ap.add_subparsers(dest="kind", required=True)
     ag = sub.add_parser("agents", help="校验 AGENTS.md 必填节与行数")
@@ -130,10 +181,14 @@ def main(argv):
     ag.add_argument("--max-lines", type=int, default=200, help="行数硬上限（超过退 1）")
     ws = sub.add_parser("workspace", help="校验 project-workspace 命令步骤")
     ws.add_argument("path")
+    cf = sub.add_parser("config", help="校验 project.yaml 必落键")
+    cf.add_argument("root", nargs="?", default=".", help="项目根（默认当前目录）")
     ns = ap.parse_args(argv)
     try:
         if ns.kind == "agents":
             return cmd_agents(ns.path, ns.min_lines, ns.max_lines)
+        if ns.kind == "config":
+            return cmd_config(ns.root)
         return cmd_workspace(ns.path)
     except OSError as e:
         sys.stderr.write("读取失败：%s\n" % e)

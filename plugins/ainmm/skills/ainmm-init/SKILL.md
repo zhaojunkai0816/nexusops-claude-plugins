@@ -43,6 +43,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" copy <模板> <目标> [--for
 python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" check <目标>
 python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" agents AGENTS.md
 python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" workspace .claude/commands/project-workspace.md
+python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" config .
 ```
 
 - 模板目录：`references/templates/`（`copy` 兼容省略 `.tmpl`）：
@@ -81,14 +82,18 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" workspace .claude/commands/pro
 | Q1 知识库 | 只建根 `docs/` + README | 有既有知识载体、需求流、多模块 |
 | Q2 版本模块 | 纯文档 / 无下游不启用 | 有发版产物、多模块 Maven、容器 CI |
 | Q3 CRG | 有源码仓推荐接入 | 判布局、已就绪对账 |
+| Q4 提交溯源 | 推荐开 | 纯人工 / 不接 AI 的仓可关 |
+| Q5 分支保护 | 按当前主干默认受保护 | 无远端或纯本地仓置空 |
+| Q6 规则预设 | 有技术栈且启用栈插件时推荐开 | 纯文档仓关 |
 | 覆盖策略 | 未确认只补缺失 | 已有产物 |
 | 插件子集 | 按栈裁剪，恒选 `ainmm` | 写 settings |
 
-- 按需读 [assembly-decisions.md](references/assembly-decisions.md)（Q1 / Q2 / Q3 信号与推荐）。
+- 按需读 [assembly-decisions.md](references/assembly-decisions.md)（Q1-Q6 信号与推荐）。
 
-- AskUserQuestion 一次收齐五项，结果写「装配方案」：装什么、跳过什么、依据。
+- AskUserQuestion 分两批收齐八项（单次 ≤4 题），结果写「装配方案」：装什么、跳过什么、依据。
+- Q4-Q6 是配置落盘的必答项，缺失记「待确认」，不按模板默认静默关闭。
 - 用户未确认的分支不加载、不引用。
-- 完成判据：五项各有确认结果或「待确认」。
+- 完成判据：八项各有确认结果或「待确认」。
 
 ### 步骤 4：机器私有与插件启用
 
@@ -112,11 +117,20 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" workspace .claude/commands/pro
 
 - 前端部件必选 `ui`（设计系统）。架构篇条件步用 `architecture` / `diagramming`，缺失时交接标注待补，不阻塞初始化。
 
+### 生成 project.yaml（团队共享配置）
+
+钩子只读 `project.yaml`，示例模板不参与运行；只产模板不产配置，抄漏一节 hook 就静默失效。
+
+- 缺则 `templates.py copy project.example.yaml.tmpl project.yaml` 后按装配方案填实；已存在只补缺键，不覆盖已有值。
+- 必落键：`project.name`、`rules.provenance.enabled`、`rules.push.protected_branches`、`knowledge.enabled`。
+- Q4 开：`rules.provenance.enabled: true`，同配 `tool_signature_map`（宿主未署名时兜底）。
+- Q5：`rules.push.protected_branches` 按实况写；无远端写空数组，不省略键。
+- Q6 开：先装预设并验证 `nexusops-plugins list -f json` 能加载，再写 `nexusops.preset`：机器级路径写 `project.local.yaml`，vendored 写 `project.yaml` 相对路径。
+- 按装配方案补 `rules.lint.scan_paths`、`code_review_graph.enabled`、`autotest_loop`。
+
 - 生成物引用 KEY，禁写实际值。
-- 带 hook 的插件一律项目级启用。
-- 用户级全局会让 hook 在全项目触发。
-- 完成判据：四项落盘或注明跳过。
-  - `project.example.yaml`、`project.local.yaml`、`.gitignore` 行、`settings.json`。
+- 带 hook 的插件一律项目级启用；用户级全局会让 hook 在全项目触发。
+- 完成判据：五项落盘或注明跳过（`project.yaml`、`project.example.yaml`、`project.local.yaml`、`.gitignore` 行、`settings.json`），且 `validate.py config <项目根>` 退 0。
 - 机制细节见 [plugin-enablement.md](references/plugin-enablement.md)。
 
 ## 阶段二 · 上下文骨架
@@ -212,6 +226,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
 
 - 落 `scripts/`：`commit-gate.sh`、`check-ai-signature.sh`、`provenance.mjs`。
 - 接 `pre-commit` / `commit-msg` / `post-commit`。
+- 安装器自检溯源开关：`project.yaml` 未开 `rules.provenance.enabled` 时打印提示；脚本装了不配开关等于不生效，把提示如实转述给用户。
 - 模板在 [githooks/](references/templates/githooks/)。
 - Q2 启用：拷 `version-gate.sh` 到 `scripts/`。
   - 源 `project:version-management`，固定 `freeze`。
@@ -247,7 +262,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
 
 ### 步骤 12：验证与输出
 
-1. 跑 `validate.py agents` 与 `validate.py workspace`，退出 0。
+1. 跑 `validate.py agents`、`validate.py workspace`、`validate.py config`，均退 0。
 2. 读 AGENTS.md 自答三问；答不全补对应段。
 3. 输出顺序：结论 → 文件清单 → 装配方案 → 下一步精确命令。
    - 默认 `/ainmm:ainmm-guide`。

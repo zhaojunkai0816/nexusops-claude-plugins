@@ -1,6 +1,6 @@
-# 装配决策信号（Q1 / Q2 / Q3）
+# 装配决策信号（Q1-Q6）
 
-> SKILL.md 步骤 3 读本文件：按步骤 2 证据判断 Q1 知识库 / Q2 版本模块 / Q3 CRG 的候选与推荐，再回主流程用 AskUserQuestion 确认。用户已明确的项不重复问；未确认的分支不加载、不引用。
+> SKILL.md 步骤 3 读本文件：按步骤 2 证据判断 Q1 知识库 / Q2 版本模块 / Q3 CRG / Q4 提交溯源 / Q5 分支保护 / Q6 规则预设的候选与推荐，再回主流程用 AskUserQuestion 确认。用户已明确的项不重复问；未确认的分支不加载、不引用。
 
 ## 通用布局信号
 
@@ -56,5 +56,30 @@
   - CLI 未装不是「不接入」理由，确认后 agent 自装。
 - workspace 之外的协作仓：代码 import 基座包名、文档提及 → 路径收 `project.local.yaml` 的 KEY。
 - 后续 agent 遇图谱需求时按 `code-review-graph:code-review-graph` skill 的「接入自理」再问用户。
+
+## Q4 提交溯源
+
+- 概览信号：仓库有 Claude Code / ZCode / Cursor 提交记录、启用带 hook 的插件、团队要求提交可追溯到会话。
+- 有上述信号：推荐开（`rules.provenance.enabled: true` + `tool_signature_map` 兜底署名）。
+- 纯人工、不接 AI 的仓：可关。
+- 无会话环境时脚本自动跳过，不写空行；开关不开则提交不带 `Provenance-Session`，无任何报错。
+- 装完自检：`nexusops-plugins config nexusops.rules.provenance` 能返回 `enabled: true` 才算落盘。
+
+## Q5 分支保护
+
+- 信号：`git branch` 有 `master` / `main` 主干；CI 或团队约定禁直推。
+- 推荐：把主干写进 `rules.push.protected_branches`，AI 直推会被安全 hook 拒绝。
+- 无远端 / 纯本地仓：写空数组 `[]`，保留键不省略（缺键 = 未配置，与「明确不保护」语义不同）。
+
+## Q6 规则预设
+
+- 信号：步骤 2 扫到技术栈且有对应栈插件（java / react / vue / python / pytest / playwright）。
+- 推荐开：规则包由团队预设仓 `nexusops-claude-plugins-preset` 分发，`project.yaml` 或 `project.local.yaml` 的 `nexusops.preset` 声明后 CLI 自动加载。
+- 纯文档仓：关。
+- 分发二选一：
+  - 机器级：预设解包到 `~/.nexusops/preset`，`project.local.yaml` 写绝对路径（不入库）。
+  - 项目内 vendored：预设解包到项目目录，`project.yaml` 写相对项目根路径（按项目决定入库或 gitignore）。
+- 声明前必须验证：`nexusops-plugins list -f json` 能加载出栈规则。
+- CLI 对「已声明但加载失败」fail-closed（退 2），装不好不要写半截配置；装不了记「待确认」。
 
 > 结构不是一次定死：已初始化项目 docs 结构变化（开始跑需求、从纯文档变应用）由 `/ainmm:ainmm-update` 做 docs 结构漂移对账提示重选（用户确认后才落盘）。
