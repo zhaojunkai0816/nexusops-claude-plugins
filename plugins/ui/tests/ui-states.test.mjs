@@ -236,6 +236,54 @@ test('data-driven states are reachable without incoming transitions', () => {
   assert.deepEqual(errorsOf(doc, dir), [])
 })
 
+test('ac references on states and transitions pass validation', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].states[0].ac = ['exec-009-AC1']
+  doc.screens[0].transitions[0].ac = ['exec-009-AC2']
+  assert.deepEqual(errorsOf(doc, dir), [])
+  assert.equal(summarizeStates(doc).acRefs, 2)
+})
+
+test('ac id must use <story>-AC<n> format', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].states[0].ac = ['exec-009-ac1']
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('AC 编号须为')))
+})
+
+test('duplicate ac in one state is rejected', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].states[0].ac = ['exec-009-AC1', 'exec-009-AC1']
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('重复 AC exec-009-AC1')))
+})
+
+test('ac story prefix must belong to stories', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].states[0].ac = ['iam-002-AC6']
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('story iam-002 不在顶层 stories 中')))
+})
+
+test('ac id inside expected is rejected', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].states[0].expected = '展示单行入口（exec-009-AC1）'
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('应写入 ac 字段')))
+})
+
+test('ac id inside annotation and coverage reason is rejected', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].annotations[0].text = '仅活动期间出现（exec-009-AC1）'
+  doc.screens[0].coverage.find((row) => row.item === 'error').reason =
+    '本需求无错误态（exec-009-AC2）'
+  const errors = errorsOf(doc, dir)
+  assert.ok(errors.some((error) => error.includes('annotations[0].text')))
+  assert.ok(errors.some((error) => error.includes('coverage[3].reason')))
+})
+
 test('transition to missing state is rejected', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()

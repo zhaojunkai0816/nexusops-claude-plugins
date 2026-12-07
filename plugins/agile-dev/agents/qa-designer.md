@@ -120,6 +120,7 @@ color: green
    - 无映射项上抛，不落码。
    - UI 状态契约收口（项目机制）：UI story 先核对 `ui-states.json` 是否存在并通过 `validate`。
      - 契约的 13 项 coverage 与交互面清单逐项对账，状态/流转转成用例并回指状态 ID。
+     - 状态/流转的 `ac` 用于 AC 层矩阵映射，未挂 `ac` 的状态按 story AC 文案核对。
      - 契约缺状态或 n-a 理由不成立，列规范歧义上抛，不自行补语义。
    - Gate6 样例：触发时按 skill 产 `ac-examples.json` 与 runner 命令。
      - 样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。

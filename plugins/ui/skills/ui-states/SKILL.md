@@ -10,6 +10,7 @@ user-invocable: false
 > 定稿与 feature 基线同目录：`docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。
 > spec 未定稿时先落调用方指定位置草稿，定稿移入 `docs/spec`，不留第二份。
 > 契约是状态清单的唯一结构化载体，spec 状态表与 TEST-DESIGN 状态矩阵只引用 screen/state ID，不复制。
+> 状态与流转用可选 `ac` 数组挂 AC 溯源，`expected` 只写界面行为，不写 AC 编号。
 
 ## 一、文件与校验
 

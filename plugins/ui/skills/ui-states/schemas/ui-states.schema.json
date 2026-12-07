@@ -47,6 +47,11 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "acRef": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-AC[0-9]+$",
+      "description": "Acceptance-criterion reference, e.g. iam-002-AC6."
+    },
     "stateKind": {
       "enum": [
         "default",
@@ -73,6 +78,12 @@
         "anchor": { "$ref": "#/$defs/nonEmpty" },
         "condition": { "$ref": "#/$defs/nonEmpty" },
         "expected": { "$ref": "#/$defs/nonEmpty" },
+        "ac": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/acRef" },
+          "uniqueItems": true,
+          "description": "Optional AC traceability for this state; expected must not repeat AC IDs."
+        },
         "kind": { "$ref": "#/$defs/stateKind" },
         "entry": { "type": "boolean" }
       }
@@ -88,7 +99,13 @@
         "toScreen": { "$ref": "#/$defs/id" },
         "toState": { "$ref": "#/$defs/id" },
         "effect": { "$ref": "#/$defs/nonEmpty" },
-        "guard": { "$ref": "#/$defs/nonEmpty" }
+        "guard": { "$ref": "#/$defs/nonEmpty" },
+        "ac": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/acRef" },
+          "uniqueItems": true,
+          "description": "Optional AC traceability for this transition; effect must not repeat AC IDs."
+        }
       },
       "oneOf": [
         {

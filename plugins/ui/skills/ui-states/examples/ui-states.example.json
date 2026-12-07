@@ -16,6 +16,7 @@
           "anchor": "CheckoutPage > CouponCard",
           "condition": "商品未设置优惠",
           "expected": "展示单行优惠入口，点击打开二次确认",
+          "ac": ["order-003-AC1"],
           "entry": true
         },
         {
@@ -58,7 +59,7 @@
         { "from": "default", "on": "click-coupon", "to": "confirm", "effect": "打开确认弹窗" },
         { "from": "confirm", "on": "cancel", "to": "default", "effect": "关闭弹窗，不提交" },
         { "from": "confirm", "on": "submit", "to": "submitting", "effect": "提交优惠选择" },
-        { "from": "submitting", "on": "success", "to": "default", "effect": "关闭弹窗并刷新结算" }
+        { "from": "submitting", "on": "success", "to": "default", "effect": "关闭弹窗并刷新结算", "ac": ["order-003-AC2"] }
       ],
       "coverage": [
         { "item": "loading", "status": "covered", "state": "loading" },

@@ -22,6 +22,7 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 - 字段、枚举、必填项以 schema 为唯一来源。
 - 破坏性变更（删字段、改枚举、增加必填 coverage 项）必须升 `schemaVersion` 并保留旧 schema。
 - 可选字段新增不升版本。
+- `state` / `transition` 可选 `ac`：AC 编号数组（`<story>-AC<n>`），承载验收标准溯源；格式与归属校验见第四节。
 - `$schema` 可选，填写 `urn:nexusops:ui-states:v1` 供编辑器识别。
 - CLI 以本地 schema 为准。
 
@@ -62,6 +63,8 @@ description: 每个 feature 的 UI 状态契约标准：文件位置与命名、
 - screen `route` 不得重复。
 - `changeScope.locked` 不得重复。
 - `annotations` 只校验非空，DOM 存在性由评审确认。
+- `ac` 编号须匹配 `<story>-AC<n>`（大写 AC，如 `iam-002-AC6`），数组内不重复，story 前缀属于顶层 `stories`（缺 `stories` 时跳过归属校验）。
+- AC 编号只写进 `ac`：`expected` / `condition` / `effect` / `guard` / coverage `reason` / annotation `text` 里出现编号即校验失败，描述只写行为与理由。
 - 顶部 `stories` 可选，用于追溯哪些 story 消费/更新本契约。
 - 重复 story ID 报错。
 
@@ -74,8 +77,8 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" validate --s
 node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
 ```
 
-- `validate`：结构 / schemaVersion / source / 引用 / 可达性 / coverage 完整性 / coverage-kind 一致性。
-- `report`：feature、screen、状态、流转、story 数、coverage 数量与状态类型分布。
+- `validate`：结构 / schemaVersion / source / 引用 / AC 编号与归属 / 可达性 / coverage 完整性 / coverage-kind 一致性。
+- `report`：feature、screen、状态、流转、story 数、AC 引用数、coverage 数量与状态类型分布。
 - `--json`：机器可读输出。
 - 退出码：0 通过、1 校验失败、2 用法错误、3 读取 / 解析失败。
 

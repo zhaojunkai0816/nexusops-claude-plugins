@@ -6,8 +6,8 @@
  * 状态流转，并用固定 coverage 清单强制逐项表态（covered / n-a + 理由），防止 agent 只写
  * happy path。一个 feature 一份，文件内按 screens[] 组织；story 引用 screen/state ID。
  *
- * 本脚本只做机械动作：结构校验 → 引用校验（source 文件、状态、跨页目标）→ 可达性检查
- * → coverage 完整性检查。Schema 见 ../schemas/ui-states.schema.json。
+ * 本脚本只做机械动作：结构校验 → 引用校验（source 文件、状态、跨页目标、AC 编号）→
+ * 可达性检查 → coverage 完整性检查。Schema 见 ../schemas/ui-states.schema.json。
  *
  * 用法：
  *   node skills/ui-states/scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
@@ -74,6 +74,10 @@ export const DATA_STATE_KINDS = new Set([
 ])
 const COVERAGE_SET = new Set(COVERAGE_ITEMS)
 const ID_NAME = new RegExp(DEFS.id?.pattern ?? '^[a-z0-9]+(?:-[a-z0-9]+)*$')
+/** AC 引用格式（如 iam-002-AC6）；schema 是唯一来源。 */
+const AC_REF = new RegExp(DEFS.acRef?.pattern ?? '^[a-z0-9]+(?:-[a-z0-9]+)*-AC[0-9]+$')
+/** 描述字段里出现的 AC 编号（去掉 schema 锚点后扫描）。 */
+const AC_MENTION = new RegExp(AC_REF.source.replace(/^\^/, '').replace(/\$$/, ''), 'g')
 /** 入口状态允许的 kind；缺省按 default 处理。 */
 const ENTRY_KINDS = new Set(['default', 'success', 'open'])
 /** coverage 项与状态 kind 的语义对应；responsive-overflow 不限定 kind。 */
@@ -111,6 +115,60 @@ function isPlainObject(value) {
  */
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim() !== ''
+}
+
+/**
+ * 校验 state / transition 的 ac 数组：编号格式、去重、story 前缀归属。
+ * @param {unknown} value - ac 字段值。
+ * @param {string} path - 错误信息里的字段路径。
+ * @param {Set<string>|null} storyIds - 顶层 stories 集合；缺失时不校验前缀。
+ * @param {string[]} errors - 错误收集数组。
+ * @returns {void}
+ */
+function validateAcField(value, path, storyIds, errors) {
+  if (value === undefined) {
+    return
+  }
+  if (!Array.isArray(value)) {
+    errors.push(`${path}: 必须是数组`)
+    return
+  }
+  const seen = new Set()
+  value.forEach((ref, index) => {
+    const spot = `${path}[${index}]`
+    if (!isNonEmptyString(ref)) {
+      errors.push(`${spot}: 必须是非空 AC 编号`)
+      return
+    }
+    if (!AC_REF.test(ref)) {
+      errors.push(`${spot}: AC 编号须为 <story>-AC<n>（如 iam-002-AC6），当前 ${ref}`)
+      return
+    }
+    if (seen.has(ref)) {
+      errors.push(`${spot}: 重复 AC ${ref}`)
+    }
+    seen.add(ref)
+    const story = ref.slice(0, ref.lastIndexOf('-AC'))
+    if (storyIds && !storyIds.has(story)) {
+      errors.push(`${spot}: story ${story} 不在顶层 stories 中`)
+    }
+  })
+}
+
+/**
+ * 扫描描述字段：AC 编号只能出现在 ac 字段，混进正文即报错。
+ * @param {unknown} text - 描述字段值。
+ * @param {string} path - 错误信息里的字段路径。
+ * @param {string[]} errors - 错误收集数组。
+ * @returns {void}
+ */
+function rejectAcMentions(text, path, errors) {
+  if (typeof text !== 'string') {
+    return
+  }
+  for (const hit of new Set(text.match(AC_MENTION) ?? [])) {
+    errors.push(`${path}: AC 编号 ${hit} 应写入 ac 字段，不混在描述里`)
+  }
 }
 
 /**
@@ -179,10 +237,11 @@ function validateHeader(doc, baseDir, errors) {
  * @param {object} screen - 页面对象。
  * @param {string} path - 错误信息里的字段路径前缀。
  * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → kind）映射。
+ * @param {Set<string>|null} storyIds - 顶层 stories 集合；用于校验 ac 归属。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
  */
-function validateScreen(screen, path, stateIndex, errors) {
+function validateScreen(screen, path, stateIndex, storyIds, errors) {
   if (!isPlainObject(screen)) {
     errors.push(`${path}: 必须是对象`)
     return
@@ -201,7 +260,7 @@ function validateScreen(screen, path, stateIndex, errors) {
     }
   }
   validateChangeScope(screen.changeScope, `${path}.changeScope`, errors)
-  const stateKinds = validateStateList(screen.states, `${path}.states`, errors)
+  const stateKinds = validateStateList(screen.states, `${path}.states`, storyIds, errors)
   if (isNonEmptyString(screen.id)) {
     stateIndex.set(screen.id, stateKinds)
   }
@@ -213,10 +272,11 @@ function validateScreen(screen, path, stateIndex, errors) {
  * 校验状态数组，返回状态 ID → kind 的映射。
  * @param {unknown} states - 状态数组。
  * @param {string} path - 错误信息里的字段路径前缀。
+ * @param {Set<string>|null} storyIds - 顶层 stories 集合；用于校验 ac 归属。
  * @param {string[]} errors - 错误收集数组。
  * @returns {Map<string, string>} 状态 ID 到 kind 的映射。
  */
-function validateStateList(states, path, errors) {
+function validateStateList(states, path, storyIds, errors) {
   const stateKinds = new Map()
   if (!Array.isArray(states) || states.length === 0) {
     errors.push(`${path}: 必须是非空数组`)
@@ -246,6 +306,9 @@ function validateStateList(states, path, errors) {
         errors.push(`${spot}.${key}: 必填`)
       }
     }
+    rejectAcMentions(state.condition, `${spot}.condition`, errors)
+    rejectAcMentions(state.expected, `${spot}.expected`, errors)
+    validateAcField(state.ac, `${spot}.ac`, storyIds, errors)
     if (state.kind !== undefined && !STATE_KINDS.has(state.kind)) {
       errors.push(`${spot}.kind: 只支持 ${[...STATE_KINDS].join('|')}`)
     }
@@ -330,6 +393,8 @@ function validateCoverage(coverage, path, stateKinds, errors) {
     } else {
       if (!isNonEmptyString(row.reason)) {
         errors.push(`${spot}.reason: n-a 必须给不适用理由`)
+      } else {
+        rejectAcMentions(row.reason, `${spot}.reason`, errors)
       }
       if (row.state !== undefined) {
         errors.push(`${spot}.state: n-a 不应带 state`)
@@ -411,6 +476,7 @@ function validateAnnotations(annotations, path, errors) {
         errors.push(`${spot}.${key}: 必填`)
       }
     }
+    rejectAcMentions(annotation.text, `${spot}.text`, errors)
   })
 }
 
@@ -419,10 +485,11 @@ function validateAnnotations(annotations, path, errors) {
  * @param {object} screen - 页面对象。
  * @param {string} path - 错误信息里的字段路径前缀。
  * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → kind）映射。
+ * @param {Set<string>|null} storyIds - 顶层 stories 集合；用于校验 ac 归属。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
  */
-function validateTransitions(screen, path, stateIndex, errors) {
+function validateTransitions(screen, path, stateIndex, storyIds, errors) {
   const transitions = screen.transitions
   if (transitions === undefined) {
     return
@@ -455,6 +522,9 @@ function validateTransitions(screen, path, stateIndex, errors) {
         errors.push(`${spot}.${key}: 必须是非空字符串`)
       }
     }
+    rejectAcMentions(transition.effect, `${spot}.effect`, errors)
+    rejectAcMentions(transition.guard, `${spot}.guard`, errors)
+    validateAcField(transition.ac, `${spot}.ac`, storyIds, errors)
     if (isNonEmptyString(transition.from) && !localIds.has(transition.from)) {
       errors.push(`${spot}.from: 状态不存在 ${transition.from}`)
     }
@@ -559,6 +629,11 @@ export function validateStates(doc, options = {}) {
     errors.push(`schemaVersion 必须是 ${SCHEMA_VERSION}`)
   }
   validateHeader(doc, baseDir, errors)
+  const storyIds =
+    Array.isArray(doc.stories) &&
+    doc.stories.every((story) => isNonEmptyString(story) && ID_NAME.test(story))
+      ? new Set(doc.stories)
+      : null
   if (!Array.isArray(doc.screens) || doc.screens.length === 0) {
     errors.push('screens 必须是非空数组')
     return errors
@@ -581,11 +656,11 @@ export function validateStates(doc, options = {}) {
         routes.set(screen.route, path)
       }
     }
-    validateScreen(screen, path, stateIndex, errors)
+    validateScreen(screen, path, stateIndex, storyIds, errors)
   })
   doc.screens.forEach((screen, index) => {
     if (isPlainObject(screen) && isNonEmptyString(screen.id)) {
-      validateTransitions(screen, `screens[${index}]`, stateIndex, errors)
+      validateTransitions(screen, `screens[${index}]`, stateIndex, storyIds, errors)
     }
   })
   return errors
@@ -602,6 +677,7 @@ export function summarizeStates(doc) {
   let stateCount = 0
   let transitionCount = 0
   let annotationCount = 0
+  let acRefs = 0
   let covered = 0
   let notApplicable = 0
   const rows = screens.map((screen) => {
@@ -615,6 +691,10 @@ export function summarizeStates(doc) {
     for (const state of states) {
       const kind = isPlainObject(state) && isNonEmptyString(state.kind) ? state.kind : 'default'
       kinds[kind] = (kinds[kind] ?? 0) + 1
+      if (Array.isArray(state?.ac)) acRefs += state.ac.length
+    }
+    for (const transition of transitions) {
+      if (Array.isArray(transition?.ac)) acRefs += transition.ac.length
     }
     for (const row of coverage) {
       if (row?.status === 'covered') covered += 1
@@ -636,6 +716,7 @@ export function summarizeStates(doc) {
     states: stateCount,
     transitions: transitionCount,
     annotations: annotationCount,
+    acRefs,
     coverage: { covered, 'n-a': notApplicable },
     kinds,
     rows,
@@ -709,7 +790,7 @@ function requireValue(argv, index, flag) {
  */
 function renderReport(summary) {
   const lines = [
-    `ui-states: feature ${summary.feature ?? '?'} / ${summary.screens} 个页面 / ${summary.states} 个状态 / ${summary.transitions} 条流转 / ${summary.annotations} 条批注 / ${summary.stories} 个 story`,
+    `ui-states: feature ${summary.feature ?? '?'} / ${summary.screens} 个页面 / ${summary.states} 个状态 / ${summary.transitions} 条流转 / ${summary.annotations} 条批注 / ${summary.stories} 个 story / ${summary.acRefs} 条 AC 引用`,
     `coverage：covered ${summary.coverage.covered}，n-a ${summary.coverage['n-a']}`,
   ]
   for (const row of summary.rows) {
