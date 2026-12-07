@@ -169,7 +169,7 @@
 机械项，用户确认后执行：
 
 - `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
-- `.claude/specs/<specId>/pending.md` 旧形态 → 有对应交付卡的读入并入 `.claude/delivery/<id>/DECISIONS.md` 后删除；无对应卡保持只读兼容，不新建。
+- `.claude/specs/<specId>/pending.md` 旧形态 → 有对应交付卡的读入并入 `.claude/delivery/<id>/DECISIONS.md` 后删除；无对应卡的旧文件保持原样，不新建。
 - `.claude/specs/decisions.md`（旧小写名）→ 条目并入对应交付卡 `DECISIONS.md`（同一任务只留一处），同步正文引用；无对应卡不改名、不新建。
 - `.claude/specs/<specId>/TASKS.md` 有对应交付卡 → 迁入卡内并同步引用；卡内旧小写 `tasks.md` → 改名 `TASKS.md`。
 - `.claude/specs/<specId>/` 其余旧小写固定名（`test-design.md`/`spec.md`/`plan.md`/`ui-design.md`）→ 同目录改名大写，同步引用；`ui-states.json`/`ac-examples.json` 是数据文件不改。

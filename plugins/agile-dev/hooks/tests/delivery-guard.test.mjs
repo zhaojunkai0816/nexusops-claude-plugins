@@ -12,7 +12,6 @@ import {
   checkCommit,
   checkDeliveryFile,
   checkDocsFile,
-  checkSpecsFile,
 } from '../scripts/delivery-guard.mjs'
 
 const CARD = '20261202153000-demo'
@@ -116,19 +115,6 @@ test('PRODUCT 与 TEST-DESIGN 允许在卡根目录', () => {
       checkDeliveryFile(join(root, '.claude', 'delivery', CARD, 'design', 'ui-states.json'), root),
       [],
     )
-  } finally {
-    cleanup(root)
-  }
-})
-
-test('写入 specs 会提示只读旧兼容', () => {
-  const root = makeProject()
-  try {
-    const file = join(root, '.claude', 'specs', 'demo', 'PLAN.md')
-    mkdirSync(join(root, '.claude', 'specs', 'demo'), { recursive: true })
-    writeFileSync(file, '# PLAN\n')
-    assert.match(checkSpecsFile(file).join('\n'), /只读/)
-    assert.deepEqual(checkSpecsFile(join(root, '.claude', 'delivery', CARD, 'PLAN.md')), [])
   } finally {
     cleanup(root)
   }
@@ -242,22 +228,6 @@ function runWrapper(mode, payload) {
     env,
   })
 }
-
-test('包装器预检放行 specs 写盘，提示只读旧兼容', { skip: !bashReady }, () => {
-  const root = makeProject()
-  try {
-    const result = runWrapper('file', {
-      hook_event_name: 'PostToolUse',
-      cwd: root,
-      tool_name: 'Write',
-      tool_input: { file_path: join(root, '.claude', 'specs', 'demo', 'x.md'), content: '' },
-    })
-    assert.equal(result.status, 2, result.stderr)
-    assert.match(result.stderr, /只读/)
-  } finally {
-    cleanup(root)
-  }
-})
 
 test('包装器预检对无关路径静默退出', { skip: !bashReady }, () => {
   const root = makeProject()

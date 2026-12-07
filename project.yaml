@@ -155,8 +155,8 @@ nexusops:
         # 事故响应/复盘方法论由用户直接调用、Claude 按任务自动加载，不属交付链装配面（ADR-20261123）
         - [incident, incident-response]
 
-  # ② 知识库 freshness（原 .claude/ainmm-knowledge.yaml，nexusops-knowledge docs 读取）
-  ainmm:
+  # ② 知识库 freshness（nexusops-knowledge docs 读取）
+  knowledge:
     enabled: true
     freshness:
       exclude:

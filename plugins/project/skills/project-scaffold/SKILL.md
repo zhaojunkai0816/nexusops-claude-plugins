@@ -275,7 +275,6 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 - 项目接规则 lint（hook / launcher / 手动全量）时，在项目根 `project.yaml` 配 lint 圈范围。
   - 配置键：`nexusops.rules.lint.scan_paths`，按栈圈定生效目录。
-  - 旧 `.claude/nexusops-plugins.yaml` 迁移期兼容。
 - pytest 栈必圈：接口测试专项，不圈则全仓 .py 进检查面。
 - 条目相对 `project.yaml` 所在目录即项目根解析，前缀包含判定，findUp 最近配置优先。
 - 其余栈按工程布局按需。

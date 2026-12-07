@@ -172,16 +172,14 @@ export function pruneClaims(handoffDir, activeNames) {
 }
 
 /**
- * 由项目内相对路径推导工作空间租约键；不在交付/规格工作空间内返回 null。
+ * 由项目内相对路径推导工作空间租约键；不在交付工作空间内返回 null。
  * @param {string} rel - 项目内相对路径（正斜杠）。
- * @returns {string|null} `delivery:<id>` / `spec:<id>` 或 null。
+ * @returns {string|null} `delivery:<id>` 或 null。
  */
 export function workspaceKey(rel) {
   const p = String(rel || '').replaceAll('\\', '/')
-  let m = /^\.claude\/delivery\/([^/]+)\//.exec(p)
+  const m = /^\.claude\/delivery\/([^/]+)\//.exec(p)
   if (m) return `delivery:${m[1]}`
-  m = /^\.claude\/specs\/([^/]+)\//.exec(p)
-  if (m) return `spec:${m[1]}`
   return null
 }
 
@@ -231,7 +229,7 @@ function withLeaseLock(stateDir, fn) {
 /**
  * 获取或续租工作空间租约；过期接管时 fence +1。
  * @param {string} stateDir - 日志根目录。
- * @param {string} key - `delivery:<id>` / `spec:<id>`。
+ * @param {string} key - `delivery:<id>`。
  * @param {{by: string, ttlMs?: number, now?: number}} opts - 持有会话与 TTL。
  * @returns {{result: 'acquired'|'renewed'|'takeover'|'conflict', lease: {by: string, since: string, renewed: string, fence: number}}} 租约结果。
  */
@@ -267,7 +265,7 @@ export function acquireLease(stateDir, key, opts) {
 /**
  * 释放工作空间租约（手动出口）。
  * @param {string} stateDir - 日志根的 state 目录。
- * @param {string} key - `delivery:<id>` / `spec:<id>`。
+ * @param {string} key - `delivery:<id>`。
  * @returns {boolean} 确有租约被删除时 true。
  */
 export function releaseLease(stateDir, key) {

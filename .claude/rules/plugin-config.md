@@ -20,7 +20,7 @@
   - `preset`：规则预设引用（目录或包名，`false` / 省略 = 不加载技术栈规则）
   - `rules`：CLI 运行配置（含 `css_prefix`）
   - `exemptions`：nexusops-knowledge docs 与 repo-lint 共读
-  - `knowledge`：知识库索引与保鲜（旧 `ainmm` 分节兼容）
+  - `knowledge`：知识库索引与保鲜
   - `refactor`：refactor 插件 scope / commands / baseline
   - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`）
   - `code_review_graph`：CRG 写入端（`enabled` / `repos`；读取端 MCP 配置仍归项目 `.mcp.json`）
@@ -36,7 +36,7 @@
   - `preset`：规则预设引用（目录或包名；`false` / 省略 = 不加载技术栈规则）
   - `rules`：lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac
   - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
-  - `knowledge`：enabled / index / freshness.exclude（旧 `ainmm` 分节兼容）
+  - `knowledge`：enabled / index / freshness.exclude
   - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`；`tests` 指向测试报告）
   - `code_review_graph`：CRG 写入端（`enabled` / `repos` 目录名列表 / 路径覆盖；缺省仓库根 = `project.yaml` 所在目录，绝对路径放 `project.local.yaml`）
   - `env`：机器私有 KEY→value
@@ -65,7 +65,6 @@
 ## 六、前置依赖
 
 - 解析：`nexusops-plugins` CLI（Node ≥ 24），无额外依赖。
-- 迁移期兼容：尚未迁移的插件在改造前仍读旧载体（`.claude/<tool>.yaml` / `project.local`），新插件一律按本规范；迁移路径见 ADR。
 
 ## 红线
 

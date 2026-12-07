@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // delivery-guard.mjs —— 交付工作空间守卫（PostToolUse，Claude Code / ZCode 共用）。
 //
-// 四条检查：交付卡写盘后的结构与文头（命名 / INTENT / 根目录白名单 / 附件忽略 / SUMMARY 前置 PLAN）、
-// docs 写盘后的反向引用（docs 不得引用具体交付卡）、specs 写盘提示（旧兼容只读）、
+// 三项检查：交付卡写盘后的结构与文头（命名 / INTENT / 根目录白名单 / 附件忽略 / SUMMARY 前置 PLAN）、
+// docs 写盘后的反向引用（docs 不得引用具体交付卡）、
 // 提交后的 Task trailer 与交付卡对应关系。
 // 命中输出 exit 2 + stderr（ZCode 降级 additionalContext + exit 0）；任何内部异常静默 exit 0。
 import { existsSync, readFileSync } from 'node:fs'
@@ -191,19 +191,6 @@ export function checkDocsFile(filePath) {
 }
 
 /**
- * 检查写入旧兼容工作空间 `.claude/specs/`。新交付产物一律落交付卡，specs 只读旧任务。
- * @param {string} filePath 被写入的文件绝对路径。
- * @returns {string[]} 人类可读的问题列表；空数组表示通过。
- */
-export function checkSpecsFile(filePath) {
-  const path = normalizePath(filePath)
-  if (!/(?:^|\/)\.claude\/specs\//.test(path)) return []
-  return [
-    `旧兼容工作空间 .claude/specs/ 只读：${path}。新交付产物落 .claude/delivery/<id>/（状态文件在卡根，设计草稿放 design/，证据放 attachments/）；确需改旧任务时在 DECISIONS 记原因。`,
-  ]
-}
-
-/**
  * 检查最近一次提交的 Task trailer 与交付卡是否对应。
  * @param {string} cwd 提交时的工作目录。
  * @returns {string[]} 人类可读的问题列表；空数组表示通过。
@@ -288,8 +275,6 @@ function main() {
       issues = checkDeliveryFile(absolute, cwd)
     } else if (/(?:^|\/)docs\//.test(absolute)) {
       issues = checkDocsFile(absolute)
-    } else if (/(?:^|\/)\.claude\/specs\//.test(absolute)) {
-      issues = checkSpecsFile(absolute)
     }
   }
   if (issues.length) emit(issues)

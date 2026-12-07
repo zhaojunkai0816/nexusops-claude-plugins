@@ -96,7 +96,7 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 
 `guardian-file-changes.jsonl`：一行一次改动，字段 `timestamp` / `session_id` / `file_path` / `tool`。
 
-`guardian-lease-state.json`：键为租约键（`delivery:<id>` / `spec:<id>`），值含 `by`（持有会话）/ `since` / `renewed` / `fence`（代数，过期接管 +1）。
+`guardian-lease-state.json`：键为租约键（`delivery:<id>`），值含 `by`（持有会话）/ `since` / `renewed` / `fence`（代数，过期接管 +1）。
 
 ## 六、交接审计
 

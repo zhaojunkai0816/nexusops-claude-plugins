@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// lease.mjs —— 交付/规格工作空间租约查看与释放（guardian；用户手动调用，不挂在 hook 事件上）。
+// lease.mjs —— 交付工作空间租约查看与释放（guardian；用户手动调用，不挂在 hook 事件上）。
 //
 // 子命令：
 //   status            列租约：键、持有会话、最近写入、fence、是否过期
-//   release <key>     释放租约（delivery:<id> / spec:<id>）
+//   release <key>     释放租约（delivery:<id>）
 // 退出码：0 成功；2 参数不对或键不存在；1 意外异常。
 // 配置（nexusops.env，启动器已注入）：GUARDIAN_LEASE_TTL（分钟，默认 30）。
 import { join } from 'node:path'
@@ -40,8 +40,8 @@ function cmdStatus() {
 }
 
 function cmdRelease(key) {
-  if (!/^(delivery|spec):[^/\\]+$/.test(String(key || ''))) {
-    process.stderr.write('lease: 键须为 delivery:<id> 或 spec:<id>\n')
+  if (!/^delivery:[^/\\]+$/.test(String(key || ''))) {
+    process.stderr.write('lease: 键须为 delivery:<id>\n')
     return 2
   }
   const removed = releaseLease(stateDir, key)
@@ -55,7 +55,7 @@ try {
   if (cmd === 'status') code = cmdStatus()
   else if (cmd === 'release') code = target ? cmdRelease(target) : 2
   else {
-    process.stderr.write('用法：lease.sh status | release <delivery:<id>|spec:<id>>\n')
+    process.stderr.write('用法：lease.sh status | release <delivery:<id>>\n')
     code = 2
   }
   process.exit(code)

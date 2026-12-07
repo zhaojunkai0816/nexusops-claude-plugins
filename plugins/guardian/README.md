@@ -88,7 +88,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 ### 工作空间租约（并发写保护）
 
-交付工作空间 `.claude/delivery/<id>/` 与旧兼容工作空间 `.claude/specs/<id>/` 的写入带租约与 Fencing：
+交付工作空间 `.claude/delivery/<id>/` 的写入带租约与 Fencing：
 
 - 首次写入获取租约，后续写入续租；`GUARDIAN_LEASE_TTL`（分钟，默认 30）内有效。
 - 其他存活会话持有时按 `GUARDIAN_LEASE_MODE` 处置：`remind`（默认，放行 + 提醒持有人说与接管方式）/ `deny`（拒绝写入）/ `off`（跳过）。

@@ -123,7 +123,7 @@ bootstrap 由主会话执行。`agile-dev:uiux-designer` 无 Bash / Write，不�
 - 待确认点逐条：问题、为什么需要决策、建议含推荐、回退。
 - 有交付工作空间：UI 设计稿与评审结论路径补进 `INTENT.md` 或 `DESIGN.md`。
   - verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
-- 无卡：评审结论与整改项需要留档时建轻量交付卡记 `DECISIONS.md`，随交付汇总告知；不写 `.claude/specs/`。
+- 无卡：评审结论与整改项需要留档时建轻量交付卡记 `DECISIONS.md`，随交付汇总告知。
 - 下一步：
   - 落码用 `/agile-dev:director` 或对应 developer。
   - 补需求用 `/agile-dev:design`。

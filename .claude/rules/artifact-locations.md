@@ -25,8 +25,7 @@
 
 ## 四、不纳入统一的目录
 
-- **交付工作空间（敏捷交付链）**：消费项目内 `.claude/delivery/<交付 id>/`（agile-dev 入口创建，tracked；`.claude/delivery/**/attachments/` gitignore）——交付过程状态不是报告，不落项目根；状态文件在卡根，设计草稿在 `design/`，证据在 `attachments/`。
-- **旧任务工作空间（敏捷交付链只读兼容）**：`.claude/specs/<specId>/` 在敏捷交付链中只读旧任务，不新建、不写入；其他插件的流程产物落调用方指定位置，不写死 specs 或 delivery。`refactor` / `autotest-loop` 仍是各自流程目录。
+- **交付工作空间（敏捷交付链）**：消费项目内 `.claude/delivery/<交付 id>/`（agile-dev 入口创建，tracked；`.claude/delivery/**/attachments/` gitignore）——交付过程状态不是报告，不落项目根；状态文件在卡根，设计草稿在 `design/`，证据在 `attachments/`。其他插件的流程产物落调用方指定位置，不写死 delivery 路径；`refactor` / `autotest-loop` 仍是各自流程目录。
   - 交付卡单向引用 `docs/`，`docs/` 不反向引用交付卡（agile-dev PostToolUse hook 机检）；规约见 [`plugins/agile-dev/skills/agile-delivery-flow/references/delivery-workspace.md`](../../plugins/agile-dev/skills/agile-delivery-flow/references/delivery-workspace.md)。
 - **工具原生载体**：`.code-review-graph/`、`.metrics/`、`.playwright-cli/`、`.impeccable/`，以及机器级 `~/.nexusops/logs`、`~/.code-review-graph/logs`、`~/.autotest-loop/`——各工具自管，插件不代改路径。
 - **观测台账**：全局 `~/.nexusops/observation/`——ainmm 观测采集与明细库（按 cwd 区分项目，`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖），不进任何 git；观测报告落 `.claude/reports/ainmm/observation/`（报告根，见一节）。
@@ -36,7 +35,7 @@
 - 写报告：路径用 `.claude/reports/<插件>/…`，command / skill / README 写同一条；**禁**新造 `.claude/<插件>/` 报告目录。
 - 写项目日志：路径用 `.claude/logs/<来源>/`，经 CLI 写入（`nexusops-host` 内置日志；插件侧不带库副本）。
 - 写交接文件：路径用 `.claude/handoff/`，模板见 `guardian:handoff-template`。
-- 写敏捷交付过程产物：路径用 `.claude/delivery/<交付 id>/`（状态文件卡根、设计草稿 `design/`、证据 `attachments/`）；`.claude/specs/` 只读旧兼容，不在其中新建。通用 methodology skill 的落点写「调用方指定」，不写死。
+- 写敏捷交付过程产物：路径用 `.claude/delivery/<交付 id>/`（状态文件卡根、设计草稿 `design/`、证据 `attachments/`）。通用 methodology skill 的落点写「调用方指定」，不写死。
 - 工具原生数据：保持工具默认路径，不搬进 `.claude/`。
 
 ## Checklist（新增/改动产出物时）

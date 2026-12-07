@@ -64,7 +64,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 - 设计令牌（必配）：根 `design-tokens.json` 是唯一真相；按 `ui:design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
 - 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入，禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate1）强制。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack react` 兜底，与项目 eslint 并行。
-- `project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库，读取用 `nexusops-plugins config rules.css_prefix`）配 `css_prefix: <命名空间>`，scoped css 类前缀，lint R07 B 档校验，缺失即拦（旧 `.claude/react.yaml` 迁移期回退）。
+- `project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库，读取用 `nexusops-plugins config rules.css_prefix`）配 `css_prefix: <命名空间>`，scoped css 类前缀，lint R07 B 档校验，缺失即拦。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
 - prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先于 `prettier.config.mjs`，Tailwind 插件会静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。

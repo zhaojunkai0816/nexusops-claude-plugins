@@ -8,7 +8,7 @@
 .claude/settings.json
 .claude/settings.local.json
 # 机器私有配置：project.local.yaml 本体(含路径/凭据)，模板 project.example.yaml 入库
-# (project.local / *.local 为迁移期旧载体，保留排除)
+# (project.local / *.local 一并排除，防误提交机器私有文件)
 project.local.yaml
 project.local
 *.local

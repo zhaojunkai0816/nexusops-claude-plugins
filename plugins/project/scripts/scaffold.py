@@ -161,7 +161,7 @@ def _parse_key_value(raw: str, flag: str) -> tuple[str, str]:
 
 
 def _read_project_local(start: Path) -> dict[str, str]:
-    """从当前目录向上找机器私有配置：优先 project.local.yaml 的 nexusops.env，回退旧 project.local（KEY=value）。"""
+    """从当前目录向上找 project.local.yaml 的 nexusops.env（机器私有配置）。"""
     for base in [start, *start.parents]:
         yaml_candidate = base / "project.local.yaml"
         if yaml_candidate.is_file():
@@ -173,22 +173,6 @@ def _read_project_local(start: Path) -> dict[str, str]:
             if not isinstance(env, dict):
                 return {}
             return {str(key): str(value) for key, value in env.items() if isinstance(value, (str, int, float, bool))}
-        legacy = base / "project.local"
-        if legacy.is_file():
-            values: dict[str, str] = {}
-            try:
-                for line in legacy.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line or line.startswith("#") or "=" not in line:
-                        continue
-                    key, value = line.split("=", 1)
-                    value = value.strip()
-                    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                        value = value[1:-1]
-                    values[key.strip()] = value
-            except OSError:
-                pass
-            return values
     return {}
 
 

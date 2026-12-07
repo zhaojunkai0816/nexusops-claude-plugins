@@ -19,7 +19,6 @@ user-invocable: false
 ## 一、交付工作空间（状态在文件，不靠会话记忆）
 
 - 一交付一目录：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`，时间戳字典序 = 时间序。
-  - `.claude/specs/` 只读旧兼容，不新建、不写入，旧任务续接仍可读旧 `TASKS.md`。
 - 状态文件：
   - `INTENT.md`：有卡必备。
   - `PLAN.md` / `SUMMARY.md`：代码交付必备。仅需求设计路径 PLAN 只写一行、不写 SUMMARY。

@@ -14,7 +14,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 开跑预告人工决策点与量级：门控三态、部署先确认、返工 3 轮上限、大批量单元数与波次。
 - 收尾给下一步精确命令（可直接粘贴 + 一行理由）。
 - `$ARGUMENTS` 按自由文本理解；缺关键项用 AskUserQuestion 问。
-- 交付卡唯一落点 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`；`.claude/specs/` 只读旧兼容，不新建、不写入。
+- 交付卡唯一落点 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。
 
 ## 步骤表
 
@@ -35,7 +35,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### 状态恢复
 
 - 任务带 specId：按 `.claude/delivery/*/INTENT.md` 的 `task:` 定位交付目录，读 `TASKS.md`。
-- 无匹配：Glob `.claude/delivery/*/TASKS.md`；旧 `.claude/specs/*/TASKS.md` 只读旧任务，不再新建。
+- 无匹配：Glob `.claude/delivery/*/TASKS.md`。
 - 有未完成单元：跳过 done，从首个非 done 续接；不重跑已过门单元。
 - 核对已完成单元的提交 sha 可从当前分支到达；不到的报缺口，不臆造完成。
 - `wip(uncertain)` 单元先核 `git log` / `git status`，定 done 或返工。

@@ -797,7 +797,7 @@ function handoffReleaseCmd(name) {
 /**
  * 工作空间租约闸门：他人持有时按 GUARDIAN_LEASE_MODE 提醒或拒绝。
  * remind 档不在这里输出（避免 ctx 提前 exit 跳过预算计数），把文案交给调用方合并。
- * @param {string} key - `delivery:<id>` / `spec:<id>`。
+ * @param {string} key - `delivery:<id>`。
  * @returns {{denied: boolean, note: string}} 是否拒绝写入与合并进提醒的文案。
  */
 function leaseGate(key) {

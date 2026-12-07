@@ -7,7 +7,6 @@
 
 - 一交付一文件夹：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`，文件夹直接位于 `.claude/delivery/` 下。
   - 时间戳连续无分隔，字典序 = 时间序。
-  - `.claude/specs/` 只读旧兼容：不新建、不写入；旧任务状态恢复仍可读旧 `TASKS.md`。
 - 状态文件：
   - `INTENT.md`：有交付卡时必备。
   - `PLAN.md` / `SUMMARY.md`：代码交付路径必备。仅需求设计时 PLAN 写一行、SUMMARY 不写。
@@ -41,7 +40,7 @@
 | `TODO.md` | 按需 | 主会话 | 主会话 | 后续迭代、维护监控、技术债、待复核 SKIP、触发条件 | 长期 backlog 正文；重复 DECISIONS 的待确认项 |
 
 - 必备判定：仅需求设计路径 `PLAN.md` 写一行「仅需求设计，不进入实现」，不写 `SUMMARY.md`。
-  - 轻量改动未达建卡门槛不建目录；决策与风险需要落盘时建轻量交付卡，不写 `.claude/specs/`。
+  - 轻量改动未达建卡门槛不建目录；决策与风险需要落盘时建轻量交付卡。
 - 元数据：`INTENT.md` 放 title/status/epic/feature/risk/task/refs，`SUMMARY.md` 放 commits。不重复写 folder ID、路径、日期。
 - 按需判定：DESIGN 只在有契约/表结构/链路设计时创建，DECISIONS 只在有拍板/整改项/被拒方案时创建，TODO 只在有剩余项时创建。
 
@@ -134,8 +133,6 @@ git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 
 - 交付提交必须带 `Task: <deliveryId>` trailer（交付编排入口的提交步骤内置），否则代码与交付目录断链。
 - 交付目录单向引用 docs，docs 不反向引用 delivery。
-- 交付目录不链接 `.claude/specs/`，需要共享证据走 CI artifacts。
-- `.claude/specs/` 只读旧兼容；新交付不新建、不写入。
 - 项目 `.gitignore` 必须有 `.claude/delivery/**/attachments/`，首次建交付目录时由入口补行。
 
 ## 七、状态恢复与落盘归属
@@ -153,7 +150,7 @@ git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 
 - 目录名必须是 14 位时间戳（可带 `-<slug>`）；卡内任意文件写入前必须有 `INTENT.md`。
 - `INTENT.md` 文头必须有 `title` 与 `status`（active/blocked/done）；其余键缺失只提示。
-- 卡根目录只允许状态文件与 `attachments/`、`design/`；设计草稿放 `design/`，证据放 `attachments/`。`.claude/specs/` 只读旧兼容。
+- 卡根目录只允许状态文件与 `attachments/`、`design/`；设计草稿放 `design/`，证据放 `attachments/`。
 - 写 `SUMMARY.md` 前必须有 `PLAN.md`；写 `attachments/` 前项目 `.gitignore` 必须已排除它。
 - `docs/` 不得引用具体交付卡；交付卡可以单向引用 docs。
 - 提交改了交付卡却缺 `Task: <id>` trailer，或 trailer 指向不存在的卡，会提示补正。

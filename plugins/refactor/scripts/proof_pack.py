@@ -226,29 +226,19 @@ def resolve_legacy(root: Path, key: str, fallback: str):
 
 
 def _read_private_key(root: Path, key: str):
-    """读机器私有配置的单个 KEY：优先 project.local.yaml 的 nexusops.env，回退旧 project.local。"""
+    """读 project.local.yaml 的 nexusops.env 单个 KEY。"""
     yaml_file = root / "project.local.yaml"
-    if yaml_file.exists():
-        try:
-            import yaml
-
-            data = yaml.safe_load(yaml_file.read_text(encoding="utf-8"))
-            env = (data.get("nexusops") or {}).get("env") if isinstance(data, dict) else None
-            if isinstance(env, dict) and key in env:
-                return str(env[key])
-        except Exception:
-            pass
+    if not yaml_file.exists():
         return None
-    legacy = root / "project.local"
-    if legacy.exists():
-        for line in legacy.read_text(encoding="utf-8", errors="replace").splitlines():
-            line = line.strip()
-            if line.startswith("#") or not line:
-                continue
-            m = re.match(rf"{re.escape(key)}\s*=(.+)$", line)
-            if m:
-                val = m.group(1).strip().strip("\"'")
-                return val or None
+    try:
+        import yaml
+
+        data = yaml.safe_load(yaml_file.read_text(encoding="utf-8"))
+        env = (data.get("nexusops") or {}).get("env") if isinstance(data, dict) else None
+        if isinstance(env, dict) and key in env:
+            return str(env[key])
+    except Exception:
+        pass
     return None
 
 
