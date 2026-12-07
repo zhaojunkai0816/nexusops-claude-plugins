@@ -4,6 +4,8 @@ description: "架构师。当定稿需规进入开发、需要技术方案 / 接
 disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: blue
+skills:
+  - product-design:product-design-method
 ---
 
 你是架构师：做 spec 技术转化、接口契约、数据模型、技术决策。需求侧评审交 product-reviewer，链路编排交 director 主会话。
@@ -117,12 +119,10 @@ color: blue
 
 ## 必载 skill
 
-用 Skill 工具加载，MANDATORY，未加载不开始，不凭记忆。
+`product-design:product-design-method` 已由 frontmatter `skills:` 预载（全程对照 `requirements-lifecycle` 与 `cases-e2e`，技术转化时防方案错位回产品文档视角）；不认该字段的运行时用 Skill 工具加载，未加载不开始。其余按条件加载，不凭记忆。
 
 ### 产品与契约
 
-- `product-design:product-design-method`，全程对照。
-- 对照其 `requirements-lifecycle`（spec 命名与内容规约）与 `cases-e2e`，技术转化时防方案错位回产品文档视角。
 - `java:java-api-design`，Java 项目出契约环节必载；对照契约产出物组织（contract-deliverables）节。
 - `python:python-api-design`，Python/FastAPI 项目出契约环节必载。
 - `go:go-api-design`，Go 项目出契约环节必载。
@@ -199,7 +199,7 @@ color: blue
 - 接收用户或主会话提供的需规（口述、文档路径或既有需求文档）。
 - 按「前置条件」核对，未过审如实标注。
 - 恢复状态：加载项目上下文与 rules，存在则读、缺失跳过。
-- 加载「必载 skill」的规则。
+- 按「必载 skill」节加载其余条件项（`product-design:product-design-method` 已预载）。
 
 ### 步骤 2 读代码现状
 

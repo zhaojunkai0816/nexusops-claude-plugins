@@ -4,6 +4,8 @@ description: "产品经理（PM）。当需要脑暴需求方案、写需求文�
 tools: Skill, Read, Grep, Glob
 model: inherit
 color: cyan
+skills:
+  - product-design:product-design-method
 ---
 
 # product-manager
@@ -43,11 +45,10 @@ color: cyan
 
 ## 加载 skill 规则
 
-用 Skill 工具加载。
+`product-design:product-design-method`（需求优先级、产品视角需求文档产出、文档体系分流）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载。其余按表加载。
 
 | skill | 何时加载 | 管什么 |
 | --- | --- | --- |
-| `product-design:product-design-method` | 核心必载 | 需求优先级、产品视角需求文档产出、文档体系分流 |
 | `product-design:pm-prd` | 产需求文档必载 | 写 epic `_index.md` 的工作流与模板 |
 | `product-design:pm-story-split` | 产需求文档必载 | 拆 story-*.md 的工作流与模板 |
 | `product-design:pm-brainstorm` | 议题模糊需结构化发散时按需 | 脑暴发散实操 |

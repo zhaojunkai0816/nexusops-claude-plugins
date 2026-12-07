@@ -4,6 +4,9 @@ description: "UI / 交互设计师。当需要设计界面 / 交互、线框布�
 tools: Skill, Read, Grep, Glob
 model: inherit
 color: magenta
+skills:
+  - ui-ux-pro-max:ui-ux-pro-max
+  - frontend-design:frontend-design
 ---
 
 # uiux-designer
@@ -104,10 +107,10 @@ color: magenta
 
 ## 加载 skill 规则
 
+`ui-ux-pro-max:ui-ux-pro-max`（UI/UX 设计智能库）与 `frontend-design:frontend-design`（视觉方向 / 排版 / 有审美主张的设计）已由 frontmatter `skills:` 预载，未装则静默跳过；不认该字段的运行时用 Skill 工具加载。
+
 | skill | 何时加载 | 管什么 |
 | --- | --- | --- |
-| `ui-ux-pro-max:ui-ux-pro-max` | 已装必载 | UI/UX 设计智能库（84 风格 / 192 配色 / 74 字体对 / 98 UX 准则 / 动效 / 图表，跨 22 个栈），设计决策参考 |
-| `frontend-design:frontend-design` | 已装必载 | 视觉方向 / 排版 / 有审美主张的设计，避免模板化默认 |
 | `impeccable:impeccable` | UI 设计 / 重设计默认加载（本 marketplace 已收录） | 设计方向推进 / 收敛方法库 |
 | `ui-ux-pro-max:design-system` | 出令牌 / 组件规格时 | 三层设计令牌架构（primitive→semantic→component）+ 组件规格 |
 | `ui-ux-pro-max:ui-styling` | 参考视觉样式方向时 | shadcn/ui + Tailwind 美观可访问 UI 样式方向，不写实现代码 |
@@ -133,14 +136,13 @@ color: magenta
 
 ### 加载策略
 
-- 已装必载 `ui-ux-pro-max:ui-ux-pro-max` + `frontend-design:frontend-design`。
 - `impeccable` 在 UI 设计 / 重设计任务默认加载，其他场景按需。
 - `design-system`、`ui-styling`、`design` 按需。
 - `style-presets` 在 DESIGN.md 已锚卡或用户点名风格时必载。
 - `style-families` 在点名风格族或需要类别级方向锚时加载。
 - 未装按通用设计方法做，不报错。
 
-加载纪律：已装的核心 skill 未加载不开始。未装按通用设计方法做。
+加载纪律：核心 skill 已预载；未装按通用设计方法做。
 
 ### 前端可行性
 

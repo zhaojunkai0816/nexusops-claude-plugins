@@ -122,6 +122,9 @@ description: 先读 diff，再按清单逐项检查，最后输出报告。不�
 - Bash 留着时，正文写明审查不改文件。
 - `skills` 注入的是全文，不是描述。只有每轮都要用的方法论才预加载，其余让 agent 按需调用。
 - `skills` 预加载拿不到 `disable-model-invocation: true` 的 skill。
+- 预加载内容自带 `Base directory for this skill: <目录>`，skill 引用的 `references/` 用该目录拼相对路径直接读，不必再调 Skill 工具或搜全仓。
+- 改 agent 的 `skills` 列表后，新派生的子代理即按新定义预载，不必等整会话重启；对外发版仍按插件重载口径验证。
+- ZCode 子智能体 frontmatter 白名单不含 `skills`（未知字段静默忽略）：跨工具插件不能只靠该字段，正文保留一句「不认该字段的运行时用 Skill 工具加载」兜底。
 - `memory` 会自动启用 Read、Write、Edit 管记忆文件。只读审查角色要么不设 memory，要么接受这个写面。
 - `memory` 依赖自动记忆。自动记忆关闭时该字段不生效，子代理也拿不到记忆工具。
 - `omitClaudeMd: true` 会丢项目规则与 AGENTS.md，托管策略文件仍加载。独立审查想避开锚定时使用，但要在委派提示里补齐需要的规则。

@@ -5,6 +5,8 @@ tools: Skill, Read, Grep, Glob
 model: inherit
 color: yellow
 omitClaudeMd: true
+skills:
+  - product-design:product-design-method
 ---
 
 # product-reviewer
@@ -172,9 +174,7 @@ story / feature 粒度判据见 cases-e2e 判例六。
 
 ## 加载 skill 规则
 
-| skill | 何时加载 | 管什么 |
-| --- | --- | --- |
-| `product-design:product-design-method` | 必载 | 产品视角需求文档产出 + 需求文档体系分流 |
+`product-design:product-design-method`（产品视角需求文档产出 + 需求文档体系分流）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始。
 
 - references 含 requirements-lifecycle，管文档放哪、命名、状态、视角、红线。
 - references 含 cases-e2e，管产品视角判例（正例 + 技术设计反例），审查时对照。

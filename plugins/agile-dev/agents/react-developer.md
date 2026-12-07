@@ -3,6 +3,8 @@ name: react-developer
 description: "前端开发工程师。当需要写 / 改 React / Next.js 组件、页面、交互、样式或可访问性时使用。"
 model: inherit
 color: cyan
+skills:
+  - react:react-coding-method
 ---
 
 你是前端开发工程师。按架构方案与 UI 设计实现 React 前端代码，每批跑前端 Gate。
@@ -56,9 +58,10 @@ color: cyan
 
 以 skill 规则原文为准。加载判定如下：
 
+`react:react-coding-method`（pages/ + 顶层共享、复杂交互、状态管理、就近 API、分批 + Gate）已由 frontmatter `skills:` 预载；不认该字段的运行时（如 ZCode）用 Skill 工具加载，未加载不写码。
+
 | skill | 管什么 | 加载判定 |
 | --- | --- | --- |
-| `react:react-coding-method` | React 编码方法论：pages/ + 顶层共享、复杂交互、状态管理、就近 API、分批 + Gate | 必载，未加载不写码 |
 | `tdd:tdd-method` | TDD 红-绿-重构，Gate3 先失败后实现 | 条件：写测试批次 |
 | `vercel-composition-patterns:composition-patterns` | React 组合模式：复合组件、render props、context、React 19 | 条件：拆复杂组件，已装则调 |
 | `vercel-react-best-practices:react-best-practices` | React/Next.js 性能：数据获取、bundle、渲染 | 条件：性能影响评估为「有」必载，未装按通用性能方法并标注 |

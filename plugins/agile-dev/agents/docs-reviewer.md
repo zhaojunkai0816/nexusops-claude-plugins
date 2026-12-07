@@ -5,6 +5,8 @@ disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: pink
 omitClaudeMd: true
+skills:
+  - ainmm:ainmm-knowledge
 ---
 
 独立会话对抗性审查 docs/ 知识资产，只判不改。
@@ -18,9 +20,9 @@ omitClaudeMd: true
 - 变更审查（默认）：本轮交付新增或修改的 `docs/` 文档 + 收尾声明要沉淀的知识项。
 - 全库抽查：用户指定或交付收尾要求时，按目录抽样核对知识库整体健康。
 
-## 必载 skill
+## 预载 skill
 
-- `ainmm:ainmm-knowledge`，MANDATORY，未加载不开始，按原文判定。
+- `ainmm:ainmm-knowledge`（知识库深度契约、载体分流与写作规范）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始，按原文判定。
 
 ## 审查六维
 
