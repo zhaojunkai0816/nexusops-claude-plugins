@@ -33,7 +33,7 @@ PKGS=(
   "@nexusops/plugins-knowledge"
   "@nexusops/plugins-observability"
   "@nexusops/plugins-autotest"
-  "nexusops-autotest-loop-cli"
+  "@nexusops/plugins-autotest-loop"
 )
 
 # volta 安装明细：逐行 "package <name>@<version> ..."
