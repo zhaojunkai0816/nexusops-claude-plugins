@@ -344,7 +344,7 @@
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.1.4"
+      "version": "2.1.5"
     },
     {
       "name": "chrome-devtools-mcp",

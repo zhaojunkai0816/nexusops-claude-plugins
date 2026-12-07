@@ -74,8 +74,10 @@ export const DATA_STATE_KINDS = new Set([
 ])
 const COVERAGE_SET = new Set(COVERAGE_ITEMS)
 const ID_NAME = new RegExp(DEFS.id?.pattern ?? '^[a-z0-9]+(?:-[a-z0-9]+)*$')
-/** AC 引用格式（如 iam-002-AC6）；schema 是唯一来源。 */
-const AC_REF = new RegExp(DEFS.acRef?.pattern ?? '^[a-z0-9]+(?:-[a-z0-9]+)*-AC[0-9]+$')
+/** AC 引用格式（如 iam-002-ac6 / iam-002-AC6）；schema 是唯一来源。 */
+const AC_REF = new RegExp(DEFS.acRef?.pattern ?? '^[a-z0-9]+(?:-[a-z0-9]+)*-[Aa][Cc][0-9]+$')
+/** AC 编号结尾（用于取 story 前缀）。 */
+const AC_SUFFIX = /-[Aa][Cc][0-9]+$/
 /** 描述字段里出现的 AC 编号（去掉 schema 锚点后扫描）。 */
 const AC_MENTION = new RegExp(AC_REF.source.replace(/^\^/, '').replace(/\$$/, ''), 'g')
 /** 入口状态允许的 kind；缺省按 default 处理。 */
@@ -141,14 +143,15 @@ function validateAcField(value, path, storyIds, errors) {
       return
     }
     if (!AC_REF.test(ref)) {
-      errors.push(`${spot}: AC 编号须为 <story>-AC<n>（如 iam-002-AC6），当前 ${ref}`)
+      errors.push(`${spot}: AC 编号须为 <story>-ac<n>（如 iam-002-ac6），当前 ${ref}`)
       return
     }
-    if (seen.has(ref)) {
+    const key = ref.toLowerCase()
+    if (seen.has(key)) {
       errors.push(`${spot}: 重复 AC ${ref}`)
     }
-    seen.add(ref)
-    const story = ref.slice(0, ref.lastIndexOf('-AC'))
+    seen.add(key)
+    const story = ref.replace(AC_SUFFIX, '')
     if (storyIds && !storyIds.has(story)) {
       errors.push(`${spot}: story ${story} 不在顶层 stories 中`)
     }

@@ -49,8 +49,8 @@
     },
     "acRef": {
       "type": "string",
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-AC[0-9]+$",
-      "description": "Acceptance-criterion reference, e.g. iam-002-AC6."
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-[Aa][Cc][0-9]+$",
+      "description": "Acceptance-criterion reference, e.g. iam-002-ac6 or iam-002-AC6 (AC marker is case-insensitive)."
     },
     "stateKind": {
       "enum": [

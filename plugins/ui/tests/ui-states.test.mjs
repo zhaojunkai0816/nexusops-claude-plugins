@@ -239,37 +239,37 @@ test('data-driven states are reachable without incoming transitions', () => {
 test('ac references on states and transitions pass validation', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].states[0].ac = ['exec-009-AC1']
+  doc.screens[0].states[0].ac = ['exec-009-ac1']
   doc.screens[0].transitions[0].ac = ['exec-009-AC2']
   assert.deepEqual(errorsOf(doc, dir), [])
   assert.equal(summarizeStates(doc).acRefs, 2)
 })
 
-test('ac id must use <story>-AC<n> format', () => {
+test('ac id must use <story>-ac<n> format', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].states[0].ac = ['exec-009-ac1']
+  doc.screens[0].states[0].ac = ['exec-009-ac']
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('AC 编号须为')))
 })
 
-test('duplicate ac in one state is rejected', () => {
+test('duplicate ac is rejected case-insensitively', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].states[0].ac = ['exec-009-AC1', 'exec-009-AC1']
-  assert.ok(errorsOf(doc, dir).some((error) => error.includes('重复 AC exec-009-AC1')))
+  doc.screens[0].states[0].ac = ['exec-009-AC1', 'exec-009-ac1']
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('重复 AC exec-009-ac1')))
 })
 
 test('ac story prefix must belong to stories', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].states[0].ac = ['iam-002-AC6']
+  doc.screens[0].states[0].ac = ['iam-002-ac6']
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('story iam-002 不在顶层 stories 中')))
 })
 
 test('ac id inside expected is rejected', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].states[0].expected = '展示单行入口（exec-009-AC1）'
+  doc.screens[0].states[0].expected = '展示单行入口（exec-009-ac1）'
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('应写入 ac 字段')))
 })
 
