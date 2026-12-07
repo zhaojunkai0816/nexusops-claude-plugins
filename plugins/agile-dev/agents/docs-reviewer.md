@@ -34,7 +34,7 @@ skills:
 - 契约语义 → `services/`，任务清单 → 仓库根 `TODO.md`。
 - 过程态 → 调用方指定的工作空间。
 - 过程态零残留：批次计划、待确认处置、调研基线。
-- 无 `.claude/specs|todo|plans|reports` 引用。
+- 不引用 `.claude/specs`、`todo`、`plans` 或 `reports` 下的过程产物。
 - 文件名是内容语义，无里程碑、版本、日期标签。
 - ADR 与 debt 的日期命名除外。
 
@@ -64,7 +64,7 @@ skills:
 
 - 跑 `nexusops-knowledge docs check`，方法见 `ainmm:ainmm-knowledge` 的 `references/audit.md`。
 - ERROR 必须为零。
-- 正文可读性：单块 ≤300 字、列举即列表、标题不跳级。
+- 正文可读性达标：单块不超过 300 字，列举用列表，标题不跳级。
 - 标题不承载正文，禁嵌套全角括号。
 - 目录 README 只写目录手册：放什么、不放什么、命名、文头、生命周期。
 - 目录 README 不列逐文件清单。
@@ -74,9 +74,7 @@ skills:
 
 - 按文档类型对照同一 reference 的「审计六维」节逐项核。
 - 类型覆盖 architecture、flows、services、domain、sop、troubleshooting、ui、decisions、debt。
-- 只有分层图没失败路径 → 判 thin。
-- 只有名词解释没 why → 判 thin。
-- 只有步骤没判据 → 判 thin。
+- 只有分层图没有失败路径，判为 thin；只有名词解释没有 why，判为 thin；只有步骤没有判据，判为 thin。
 
 ### 六、交付对账
 

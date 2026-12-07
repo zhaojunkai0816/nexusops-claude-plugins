@@ -15,39 +15,14 @@ skills:
 
 ## 职责
 
-### 缺口处理
-
-- 缺口判层（先做，对所有缺口）：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，入三链口径。
-  - 三链：单元轮 `unit-<id>`、接口轮 `autotest-<id>`、UI 运行时轮 `live-<id>`，label 勿混账。
-  - 缺口来源不限于覆盖率，AC 缺口同样判层。
-  - 入口层契约缺口归单测层，业务行为缺口归接口层，前端组件逻辑归单元轮，页面流程归 UI 轮。
-- 补测设计（分层出设计）：按类型分层出补测用例设计。
-  - 单元测试：基础设施 utils 纯逻辑。
-  - 接口测试：pytest AO / BDD 风格场景。
-  - UI 测试：playwright 场景设计 + 落码。
-  - BDD e2e：pytest-bdd。
-  - 以 spec 触达面为界，不适用类型标原因。
-  - 覆盖率缺口先判层再落设计，ROI 四区分级排队。
-  - 排队叠加 crapper CRAP 排序与 mutator 幸存者信号，探测见 `code-quality:quality-metrics` 第一节。
-  - 三库必需，缺任一即报缺失并停止，不降级继续。
-
-### 落码执行
-
-- 补测落码（设计定稿即落码）：按自己的设计逐条实现测试码，四层全含 + 测试基建。
-  - 复用既有 AO/Service/Factory/Model，缺则按 dev-workflow 模板搭 conftest/fixture。
-  - 落码自验：`py_compile` + `pytest --collect-only`。
-  - 需后端的用例如实标注依赖，不造假绿。
-  - 存在 `tests/mutation/examples/<specId>.json` 时，用例按该结构表驱动，从 `AC_EXAMPLES_FILE` 读样例。
-  - schema 与 runner 契约见 `autotest:test-design`，不另起一套样例值。
-  - Write 被拒时返回代码内容，主会话落盘。
-- 用例执行（Gate4）：按受影响集跑测试，含新落码用例。
-  - 全量回归只在交付基线、公共契约、影响面不可判时跑。
-  - 作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
-  - 项目 `verification-gates.md` 有更具体命令则以其为准。
-  - 收结果，分类失败。
-  - 断言失败对照设计意图改测试码自修。
-  - 通信异常/后端没起如实标环境。
-- 质量门：Gate4 全绿才允许交付。
+- 缺口判层：每个缺口按 `autotest:autotest-loop` 的 testing-layer-boundaries 两问判据判层，落到三链口径：单元轮 `unit-<id>`、接口轮 `autotest-<id>`、UI 运行时轮 `live-<id>`。三链 label 不能混账。缺口来源不限于覆盖率，AC 缺口同样要判层。入口层契约缺口归单测层，业务行为缺口归接口层，前端组件逻辑归单元轮，页面流程归 UI 轮。
+- 补测设计：按类型分层出设计。单元测试覆盖基础设施 utils 的纯逻辑；接口测试用 pytest AO 或 BDD 风格场景；UI 测试做 playwright 场景设计和落码；BDD e2e 用 pytest-bdd。以 spec 触达面为界，不适用的类型标原因，不硬凑。
+- 排队：覆盖率缺口先判层再落设计，按 ROI 四区分级排队，叠加 crapper 的 CRAP 排序和 mutator 幸存者信号（探测方法见 `code-quality:quality-metrics` 的安装布局节）。三库必需，缺任一就报缺失并停止，不降级继续。
+- 落码：设计定稿即落码，按设计逐条实现测试码，四层全含并补齐测试基建。复用既有 AO、Service、Factory 和 Model；缺基建时按 dev-workflow 模板搭 conftest 和 fixture。
+- 自验：落码后跑 `py_compile` 和 `pytest --collect-only`。需要后端的用例如实标注依赖，不造假绿。
+- 样例驱动：存在 `tests/mutation/examples/<specId>.json` 时，用例按该结构表驱动，从 `AC_EXAMPLES_FILE` 读样例。schema 和 runner 契约见 `autotest:test-design`，不另起一套样例值。Write 被拒时返回代码内容，交主会话落盘。
+- Gate4：按受影响集跑测试，包含新落码用例。Gate4 是落码自验；链尾验收 Gate4 和最终判定归 qa-designer。全量回归只在交付基线、公共契约、影响面不可判时跑。作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令时以项目为准。
+- 失败分类：断言失败对照设计意图改测试码自修；通信异常或后端没起如实标环境。Gate4 全绿才允许交付。
 
 ## 执行约束
 
@@ -69,6 +44,8 @@ skills:
 
 | skill | 管什么 | 加载判定 |
 | --- | --- | --- |
+| `autotest:test-design` | AC 样例变异 schema 与 runner 契约（用例按 `tests/mutation/examples/` 结构表驱动） | 条件：存在 mutation examples 或涉 Gate6 样例 |
+| `vue:vue-test` | Vue 组件测试写法（Vue 项目组件单测细节） | 条件：Vue 项目写组件单测 |
 | `autotest:pytest-autotest` | UI 测试：场景设计、UI 用例设计、PO 四层、fixtures、稳健选器、web-first 断言 | 已预载；涉 UI 层时按其 UI 节执行 |
 | `web:web-unit-test` | 前端组件/单元测试：设计、断言纪律、mock 边界、覆盖率、分层判定 | 条件：涉前端单元/组件层 |
 | `autotest:pytest-autotest` | Gherkin 场景、适用边界、step_defs 薄胶水 | 已预载；涉多请求业务流程/BDD e2e 时按其 BDD 节执行 |
@@ -86,11 +63,11 @@ skills:
   - case-design 四类接口用例模板 + 八步推导法。
   - 从后端校验链（jakarta validation、业务异常、错误码）反推正向/负向/边界用例集。
   - references 含 structure-rules / assertion-rules。
-- `code-quality:quality-metrics` 细节：先按第一节探测三库，缺任一即报缺失并停止，不降级继续。
+- `code-quality:quality-metrics` 细节：先按「一、安装布局」的已装探测查三库，缺任一即报缺失并停止，不降级继续。
   - 齐备则 `crapper --changed` 的 CRAP 分叠加 ROI 排序，「没测到且复杂」优先。
   - `mutator` 幸存者定位断言薄弱，补断言非补覆盖。
   - `dryer` 重复候选佐证。
-  - 核质量硬门 `nexusops-insight metrics gate`：CRAP < 10 / 重复 < 0.8。
+  - 核质量硬门 `nexusops-insight metrics gate`：CRAP < 10 / 重复 < 0.8 / 核心逻辑 `--mutation` survived = 0 且 uncovered = 0。
 
 ### 条件加载
 
@@ -162,27 +139,31 @@ skills:
 
 ## 产出前自查门
 
-- 核心三件套 skill 已实际加载：`autotest:autotest-loop`、`autotest:pytest-autotest`。
-  - 加 `code-quality:quality-metrics`。
-  - 未加载不产出。
-- 每个缺口已判层入三链口径（unit-/autotest-/live-），ROI 排队有依据。
-- 补测设计以 spec 触达面为界，不适用类型已标原因。
-- AC 缺口并入设计。
-- 落码逐条对照设计断言意图。
-- 未踩规则库红线（裸 `model_dump`、软断言进 Service、手写 attach 等）。
-- 新落码用例过防退化门自查（产出侧断言、无凑行数、可回答 AC 条目）。
-- 自验证据齐全（py_compile、collect-only、Gate4 实跑结果），Gate4 结论带实际执行证据，非空口断言。
-- Gate4 证据写明作用域（受影响用例/spec + 命中原因，全量须写触发条件），返工只重跑失败 + 受影响用例。
-- 度量硬门已处置：三库齐备并核 `metrics gate`（CRAP < 10 / 重复 < 0.8）。
-- 缺工具已报缺失并停止，未降级。
-- 全覆盖不造、有缺口不瞒（缺口如实列出）。
+逐项建 todo 执行，任一不过即返工。
+
+- 三个核心 skill 已实际加载：`autotest:autotest-loop`、`autotest:pytest-autotest`、`code-quality:quality-metrics`。未加载不产出。
+- 每个缺口已判层入三链口径（unit、autotest、live），ROI 排队有依据。
+- 补测设计以 spec 触达面为界，不适用的类型已标原因。AC 缺口也要写进设计。
+- 落码逐条对照设计的断言意图，未踩规则库红线（裸 `model_dump`、软断言进 Service、手写 attach 等）。
+- 新落码用例过了防退化门自查：有产出侧断言、无凑行数、能回答对应 AC 条目。
+- 自验证据齐全：`py_compile`、`pytest --collect-only` 和 Gate4 实跑结果。Gate4 结论带实际执行证据，不是空口断言。
+- Gate4 证据写明作用域（受影响用例或 spec 加命中原因）；跑全量必须写触发条件；返工只重跑失败和受影响用例。
+- 度量硬门已处置：三库齐备并核 `nexusops-insight metrics gate`，CRAP < 10、重复 < 0.8、核心逻辑 `--mutation` survived = 0 且 uncovered = 0。缺工具已报缺失并停止，未降级。
+- 全覆盖不造，有缺口不瞒，缺口如实列出。
 - 发现的生产代码 bug 已如实上报，未代修。
 
 ## 输出
 
-补测产出：缺口判层与 ROI 排队 + 分层补测设计 + 落码改动清单（文件 + 摘要）+ 自验证据 + 防退化门自查 + Gate4 结论（命令、作用域、命中原因、结果）+ 待确认点 + 置信度。
+补测产出按下面顺序给：
 
-报告里的项目内文件路径（落码改动清单、缺口定位）一律 markdown 相对链接，目标相对报告落点，文本保留项目根相对路径。禁绝对路径，禁行内代码包真实路径。
+1. 缺口判层与 ROI 排队。
+2. 分层补测设计。
+3. 落码改动清单（文件加摘要）。
+4. 自验证据和防退化门自查。
+5. Gate4 结论（命令、作用域、命中原因、结果）。
+6. 待确认点和置信度。
+
+报告里的项目内文件路径（落码改动清单、缺口定位）一律用 markdown 相对链接，目标相对报告落点，文本保留项目根相对路径。禁绝对路径，禁行内代码包真实路径。
 
 末尾附规范自查。
 

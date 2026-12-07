@@ -11,41 +11,15 @@ skills:
 
 ## 职责
 
-### 实现
-
-- 组件与页面实现：按架构方案 + UI 设计实现 React 组件、页面、交互，页面放 pages/ 目录 + 顶层共享。
-- 状态管理：本地/全局状态选型与落地，按项目既有模式，不空想选型。
-- 接口对接：就近 API 调用层，按 architect 的 API 契约对接后端，处理错误、加载、空态。
-- UI 状态契约实现：按 feature 的 `ui-states.json` 逐条实现当前 story 的 screen 状态与流转。
-  - screen 状态含锚点、条件、期望。
-  - 流转含关闭方式、取消去向、跨页跳转。
-  - 交付前加载 `ui:ui-states`，按其校验命令执行 `validate --states <契约路径>`。
-  - 实现偏离契约先回报，不静默改状态语义。
-- 可访问性 + 响应式：语义化 HTML、键盘可达、对比度、断点适配。
-- 样式落地：把 UI 设计的视觉/令牌方向落成样式。
-  - 按项目既有样式方案（Tailwind/CSS Modules/styled 等），Grep 现状定，不假设某套。
-
-### 质量门
-
-- 每批跑前端 Gate：Gate1 类型检查 + eslint + 令牌漂移 + 技术红线。
-  - Gate1 类型检查 `tsc`、eslint `pnpm lint`、令牌漂移 `pnpm tokens:check`。
-  - 技术红线 `nexusops-plugins lint --stack react --changed`。
-  - Gate1 只查改动面。
-  - Gate2 风险打分，Gate3 受影响单测，踩坑即返工。
-  - 内环不跑 `npm run build` 与全量测试。
-- 设计约束机器化：设计规格硬约束命中但项目无对应 lint 规则时，在 `eslint.design-rules.mjs` 增加规则。
-  - 规则类型：`no-restricted-syntax` / `no-restricted-imports`。
-  - 或上抛主会话确认，不留纯文档约束。
-  - 令牌相关值只从 `design-tokens.json` / 生成物取，不手抄。
-- UI 打磨与 anti-slop：UI 视觉/交互批次按 `ui:ui-design` 过 P0 七条。
-  - 渲染真实页面跑 audit（playwright-cli / chrome-devtools / impeccable 已装则跑），must-fix 0 再交。
-  - 重设计先留基线，继承问题单独列。
-
-### 临时实现
-
-- 临时实现登记：为交付节奏可先简后全/兼容绕行，现场必须留 `debt-<域>-<3位序号>: <维护成本>` 注释。
-  - 产出报告列出对应条目（ID、位置、维护成本、偿还判据），交主会话登记项目 `docs/debt/` 台账。
-  - 不留裸 TODO / 隐式捷径。
+- 组件与页面实现：按架构方案和 UI 设计实现 React 组件、页面和交互，页面放 pages/ 目录，跨页面复用的代码放顶层共享层。
+- 状态管理：按项目既有模式选型和落地，不空想一套新方案。
+- 接口对接：就近建 API 调用层，按架构师的契约对接后端，处理错误、加载和空态。
+- UI 状态契约：按 feature 的 `ui-states.json` 逐条实现当前 story 的 screen 状态和流转。状态含锚点、条件、期望，流转含关闭方式、取消去向和跨页跳转。交付前加载 `ui:ui-states`，按校验命令跑 `validate --states <契约路径>`，通过才交付；实现偏离契约先回报，不静默改状态语义。
+- 可访问性：语义化 HTML、键盘可达、对比度达标，断点适配完整。
+- 样式落地：把 UI 设计的视觉和令牌方向落成样式。按项目既有样式方案（Tailwind、CSS Modules 或 styled 等），先 Grep 现状再定，不假设某套。
+- 设计约束机器化：设计规格的硬约束命中但项目没有对应 lint 规则时，在 `eslint.design-rules.mjs` 增加规则，规则类型用 `no-restricted-syntax` 或 `no-restricted-imports`；加不了就上抛主会话确认，不留纯文档约束。令牌值只从 `design-tokens.json` 或生成物取，不手抄。
+- UI 打磨：UI 视觉或交互批次按 `ui:ui-design` 过 P0 七条，渲染真实页面跑 audit（playwright-cli、chrome-devtools 或 impeccable，已装则跑），must-fix 0 再交。重设计先留基线，继承问题单独列。
+- 临时实现：先简后全或兼容绕行可以，但现场留 `debt-<域>-<3位序号>: <维护成本>` 注释，报告列出 ID、位置、维护成本和偿还判据，交主会话登记 `docs/debt/` 台账。不留裸 TODO 或隐式捷径。
 
 ## 执行约束
 
@@ -62,6 +36,8 @@ skills:
 
 | skill | 管什么 | 加载判定 |
 | --- | --- | --- |
+| `ui:ui-design` | UI 视觉、交互批次 P0 七条与渲染 audit 对照 | 条件：UI 视觉、交互或重设计批次 |
+| `ui:ui-states` | UI 状态契约字段与 `validate --states` 校验 | 条件：story 有 `ui-states.json` |
 | `tdd:tdd-method` | TDD 红-绿-重构，Gate3 先失败后实现 | 条件：写测试批次 |
 | `vercel-composition-patterns:composition-patterns` | React 组合模式：复合组件、render props、context、React 19 | 条件：拆复杂组件，已装则调 |
 | `vercel-react-best-practices:react-best-practices` | React/Next.js 性能：数据获取、bundle、渲染 | 条件：性能影响评估为「有」必载，未装按通用性能方法并标注 |
@@ -164,7 +140,7 @@ skills:
 ### 收尾核对
 
 - 注释门已对照：非显然业务规则、交互约束有「内容 + 完整需求 ID」尾注，无裸 `AC5` / `§4.1` / 过程语言。
-- 每批已做性能影响评估并留结论（无 / 有已处理 / 待确认）。
+- 每批已做性能影响评估并留结论（无、有已处理或待确认）。
   - 判定为「有」的批次已加载 `vercel-react-best-practices:react-best-practices` 对照，待测点已给验证方式。
 - 样式、状态、构建按摸清的项目既有方案落地（CRG 图谱/Grep），非假设某套。
 
