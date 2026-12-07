@@ -45,6 +45,7 @@ flatten_files 声明"拍平的文件名"：收录目录的直接子目录里同�
     update name...|--all  拉上游整目录替换 + 重放 replacements + 刷新 upstream.json
     diff [name ...]       核对内容 ?= 上游 + 已声明改写（查未登记手改，有差异 exit 1）
     通用选项：--no-mirror 绕过镜像直连克隆
+    环境变量：NEXUSOPS_UPSTREAM_CLONE_TIMEOUT 覆盖克隆超时秒数（默认 300，大仓镜像慢时调大）
 """
 
 import argparse
@@ -63,7 +64,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 EXTERNAL_PLUGINS_DIR = REPO_ROOT / "external_plugins"
 API_TIMEOUT = 15
-CLONE_TIMEOUT = 300
+CLONE_TIMEOUT = int(os.environ.get("NEXUSOPS_UPSTREAM_CLONE_TIMEOUT", "300"))
 
 
 def discover(names=None):
