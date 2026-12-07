@@ -612,6 +612,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | web | 跨框架前端公共层：组件测试、前端性能量化 |
 | antd | antd 组件知识 CLI：API / 示例 / 迁移 / 诊断 |
 | shadcn | shadcn/ui 官方 skill：读项目配置查装组迁组件、主题预设、注册表 |
+| migrate-radix-to-base | radix 底座迁 Base UI 迁移执行 skill（存量 radix 项目迁移期启用，迁完可关） |
 | vercel-composition-patterns | React 组件组合模式与 API 设计 |
 | vercel-react-best-practices | React / Next.js 性能优化 70 条 |
 

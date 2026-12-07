@@ -311,6 +311,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "migrate-radix-to-base",
+      "source": "./external_plugins/migrate-radix-to-base",
+      "description": "shadcn/ui 官方迁移 skill：Radix UI 底座整体迁 Base UI——CLI golden-pair 三方合并重放项目定制、组件级 props/class 对照表、干净树逐组件迁移铁律。管 radix→base 迁移执行；组件日常操作归 shadcn 插件",
+      "version": "0.1.0"
+    },
+    {
       "name": "vercel-composition-patterns",
       "source": "./external_plugins/vercel-composition-patterns",
       "description": "React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」；性能优化归 vercel-react-best-practices",
