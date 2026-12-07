@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'claude-code/testing'
-import { binOf, commandSpec, openDashboard, portOf } from '../hooks/register'
+import { DEFAULT_PORT, commandSpec, openDashboard, portCandidates } from '../hooks/register'
 import type { DashboardEngine } from '../hooks/register'
 
 const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
@@ -13,29 +13,22 @@ const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/a
  */
 function engineStub(
   run: (argv: readonly string[]) => Promise<{ exitCode: number; stdout: string; stderr: string }>,
-  spawn: () => AsyncIterable<unknown> = () => {
+  spawn: (argv: readonly string[]) => AsyncIterable<unknown> = () => {
     throw new Error('spawn unavailable')
   },
 ): DashboardEngine {
   return {
-    process: { run, spawn },
+    process: { run, spawn: (request) => spawn(request.argv) },
     clock: { sleep: async () => {} },
   } as unknown as DashboardEngine
 }
 
-describe('配置解析', () => {
-  test('binOf：缺省命令名；字符串覆盖；空白回落', () => {
-    expect(binOf(undefined)).toBe('nexusops-dashboard')
-    expect(binOf({ DASHBOARD_BIN: '/opt/bin/dash' })).toBe('/opt/bin/dash')
-    expect(binOf({ DASHBOARD_BIN: '   ' })).toBe('nexusops-dashboard')
-  })
-
-  test('portOf：缺省 7319；数字/字符串覆盖；非法回落', () => {
-    expect(portOf(undefined)).toBe(7319)
-    expect(portOf({ DASHBOARD_PORT: 8080 })).toBe(8080)
-    expect(portOf({ DASHBOARD_PORT: '8081' })).toBe(8081)
-    expect(portOf({ DASHBOARD_PORT: 0 })).toBe(7319)
-    expect(portOf({ DASHBOARD_PORT: 'abc' })).toBe(7319)
+describe('端口候选', () => {
+  test('从默认端口起连续 10 个候选', () => {
+    const ports = portCandidates()
+    expect(ports[0]).toBe(DEFAULT_PORT)
+    expect(ports).toHaveLength(10)
+    expect(ports[9]).toBe(DEFAULT_PORT + 9)
   })
 })
 
@@ -53,13 +46,9 @@ describe('/dashboard 命令', () => {
   })
 
   test('驾驶舱已在运行时直接打开并回报地址', async () => {
-    const $ = engineStub(async (argv) => ({
-      exitCode: argv[1] === 'open' ? 0 : 1,
-      stdout: '',
-      stderr: '',
-    }))
-    await expect(openDashboard($, 'nexusops-dashboard', 7319)).resolves.toContain(
-      'http://127.0.0.1:7319',
+    const $ = engineStub(async () => ({ exitCode: 0, stdout: '', stderr: '' }))
+    await expect(openDashboard($, 'nexusops-dashboard')).resolves.toContain(
+      `http://127.0.0.1:${DEFAULT_PORT}`,
     )
   })
 
@@ -67,21 +56,21 @@ describe('/dashboard 命令', () => {
     const $ = engineStub(async () => {
       throw new Error('ENOENT')
     })
-    await expect(openDashboard($, 'nexusops-dashboard', 7319)).resolves.toContain('npm link')
+    await expect(openDashboard($, 'nexusops-dashboard')).resolves.toContain('npm link')
   })
 
   test('未运行且启动失败时给出排查方向', async () => {
     const $ = engineStub(async () => ({ exitCode: 3, stdout: '', stderr: '' }))
-    await expect(openDashboard($, 'nexusops-dashboard', 7319)).resolves.toContain('启动失败')
+    await expect(openDashboard($, 'nexusops-dashboard')).resolves.toContain('启动失败')
   })
 
   test('启动成功后轮询到运行状态即回报地址', async () => {
-    let openCalls = 0
+    let statusCalls = 0
     const $ = engineStub(
       async (argv) => {
-        if (argv[1] === 'open') {
-          openCalls += 1
-          return { exitCode: 3, stdout: '', stderr: '' }
+        if (argv[1] === 'status') {
+          statusCalls += 1
+          return { exitCode: statusCalls === 1 ? 3 : 0, stdout: '', stderr: '' }
         }
         return { exitCode: 0, stdout: '', stderr: '' }
       },
@@ -89,9 +78,37 @@ describe('/dashboard 命令', () => {
         return { code: 0, signal: null }
       },
     )
-    await expect(openDashboard($, 'nexusops-dashboard', 7321)).resolves.toContain(
-      'http://127.0.0.1:7321',
+    await expect(openDashboard($, 'nexusops-dashboard')).resolves.toContain(
+      `http://127.0.0.1:${DEFAULT_PORT}`,
     )
-    expect(openCalls).toBe(1)
+    expect(statusCalls).toBe(2)
+  })
+
+  test('默认端口被占用时自动顺延到下一个候选端口', async () => {
+    const spawned: string[] = []
+    const statusCounts = new Map<string, number>()
+    const $ = engineStub(
+      async (argv) => {
+        if (argv[1] !== 'status') return { exitCode: 0, stdout: '', stderr: '' }
+        const port = argv[3] as string
+        const count = (statusCounts.get(port) ?? 0) + 1
+        statusCounts.set(port, count)
+        // 默认端口始终不可用；下一个端口启动后就绪
+        const ready = port === String(DEFAULT_PORT + 1) && count >= 2
+        return { exitCode: ready ? 0 : 3, stdout: '', stderr: '' }
+      },
+      async function* (argv) {
+        spawned.push(argv.join(' '))
+        if (argv.includes(String(DEFAULT_PORT))) {
+          yield { stream: 'stderr', text: `端口 ${DEFAULT_PORT} 已被占用，换个端口重试` }
+          return { code: 1, signal: null }
+        }
+        return { code: 0, signal: null }
+      },
+    )
+    await expect(openDashboard($, 'nexusops-dashboard')).resolves.toContain(
+      `http://127.0.0.1:${DEFAULT_PORT + 1}`,
+    )
+    expect(spawned).toHaveLength(2)
   })
 })

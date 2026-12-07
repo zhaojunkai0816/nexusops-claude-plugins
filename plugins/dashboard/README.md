@@ -10,7 +10,8 @@
 
 执行后：
 
-- 驾驶舱未运行 → 后台启动 `nexusops-dashboard serve`，监听 `127.0.0.1:7319`，用系统浏览器打开。
+- 驾驶舱未运行 → 后台启动 `nexusops-dashboard serve`，监听 `127.0.0.1:27319`，用系统浏览器打开。
+- 端口被占用 → 自动顺延到相邻候选端口（27319–27328），不需要手动配置；全部占满才回报失败。
 - 已在运行 → 直接复用并打开页面（多会话、重复执行不打架）。
 - 服务随 Claude Code 会话结束而退出，不留守后台进程。
 
@@ -28,14 +29,7 @@ cd nexusops-plugins-cli/packages/dashboard && npm link
 npm i -g @nexusops/dashboard
 ```
 
-## 配置
-
-在 `/config` 的插件配置里可覆盖：
-
-| 键 | 默认 | 说明 |
-| --- | --- | --- |
-| `DASHBOARD_BIN` | `nexusops-dashboard` | 驾驶舱可执行文件；命令不在 PATH 时写绝对路径 |
-| `DASHBOARD_PORT` | `7319` | 监听端口；端口被占用时换一个 |
+端口默认 `27319`（IANA 未分配段，避开 Linux / macOS 临时端口），被占用时自动顺延，无配置项。
 
 ## 版本基线
 

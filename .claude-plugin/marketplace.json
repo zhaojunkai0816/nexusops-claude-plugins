@@ -228,7 +228,7 @@
       "name": "dashboard",
       "source": "./plugins/dashboard",
       "description": "项目驾驶舱入口：/dashboard 启动并打开 NexusOps 驾驶舱网页（总览、覆盖率、Hooks 门禁流水、观测台账），服务随会话退出；依赖 nexusops-dashboard 命令",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "name": "python",

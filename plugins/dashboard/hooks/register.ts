@@ -1,4 +1,4 @@
-import type { On, PluginOptions } from 'claude-code'
+import type { On } from 'claude-code'
 
 /** 命令返回结构（与 `$.process.run` 的结果同形）。 */
 export interface ProcessResult {
@@ -27,59 +27,40 @@ export interface DashboardEngine {
  * `/dashboard` 入口：启动（或复用）NexusOps 项目驾驶舱服务，并用系统浏览器打开。
  *
  * - 服务由 mod 会话托管：`$.process.spawn` 的子进程随模块卸载结束，不留守后台。
- * - 已在该端口运行时直接复用（多会话 / 重复执行不打架）。
+ * - 默认端口被占用时自动顺延到相邻候选端口，不需要用户配置。
+ * - 已在候选端口运行的服务直接复用（多会话 / 重复执行不打架）。
  * - 浏览器拉起交给 `nexusops-dashboard open`（CLI 侧按平台处理 open / start / xdg-open）。
  * - 失败不阻塞会话：命令返回一句人话结论与下一步。
  */
 
-/** 默认驾驶舱命令。 */
+/** 默认驾驶舱命令（固定走 PATH）。 */
 const DEFAULT_BIN = 'nexusops-dashboard'
 
-/** 默认监听端口。 */
-const DEFAULT_PORT = 7319
+/** 默认监听端口：IANA 未分配段，避开 Linux 临时端口（32768+）与 macOS 临时端口（49152+）。 */
+export const DEFAULT_PORT = 27319
+
+/** 端口候选数：从默认端口起连续探测，冲突自动顺延。 */
+const PORT_CANDIDATE_COUNT = 10
 
 /** 启动后轮询就绪的间隔与次数。 */
 const READY_POLL_MS = 250
 const READY_POLL_COUNT = 24
 
-/** 单次命令超时（open/status 只做本机探测，留足冷启动余量）。 */
+/** 单次命令超时（status/open 只做本机探测，留足冷启动余量）。 */
 const PROCESS_TIMEOUT_MS = 3_000
 
-/** 命令返回结构（与 `$.process.run` 的结果同形）。 */
-export interface ProcessResult {
-  exitCode: number
-  stdout: string
-  stderr: string
-}
-
 /**
- * 驾驶舱命令：userConfig 覆盖优先，缺省从 PATH 找 `nexusops-dashboard`。
+ * 按顺序探测的端口候选：默认端口起连续 N 个。
  *
- * @param options 插件选项
- * @returns 可执行文件或命令名
+ * @returns 候选端口列表
  */
-export function binOf(options?: PluginOptions): string {
-  const value = options?.DASHBOARD_BIN
-  return typeof value === 'string' && value.trim() !== '' ? value.trim() : DEFAULT_BIN
-}
-
-/**
- * 驾驶舱端口：userConfig 覆盖优先，非法值回落默认。
- *
- * @param options 插件选项
- * @returns 1-65535 的整数端口
- */
-export function portOf(options?: PluginOptions): number {
-  const raw = options?.DASHBOARD_PORT
-  const value = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN
-  return Number.isInteger(value) && value >= 1 && value <= 65535 ? value : DEFAULT_PORT
+export function portCandidates(): number[] {
+  return Array.from({ length: PORT_CANDIDATE_COUNT }, (_, index) => DEFAULT_PORT + index)
 }
 
 /**
  * 注册 `/dashboard` 命令（与引擎自带命令同名时静默让位）。
  *
- * @param command 命令名
- * @param description 命令描述
  * @returns 命令规格
  */
 export function commandSpec(): { name: string; description: string } {
@@ -150,30 +131,23 @@ function drain(stream: AsyncIterable<unknown>): {
   }
 }
 
+/** 单端口启动结果：占用则换下一个候选，否则带一句面向用户的结论。 */
+type StartOutcome = { kind: 'busy' } | { kind: 'done'; text: string }
+
 /**
- * 打开驾驶舱：已运行则复用并打开，未运行则启动后打开。
+ * 在指定端口启动服务并轮询就绪。
  *
  * @param $ 引擎接口
  * @param bin 可执行文件
  * @param port 监听端口
- * @returns 面向用户的一句话结论
+ * @returns 端口被占用返回 `busy`，否则返回面向用户的结论
  */
-export async function openDashboard($: DashboardEngine, bin: string, port: number): Promise<string> {
+async function startOn(
+  $: DashboardEngine,
+  bin: string,
+  port: number,
+): Promise<StartOutcome> {
   const url = `http://127.0.0.1:${port}`
-  const opened = await runDashboard($, bin, ['open', '--port', String(port)])
-
-  if (opened === null) {
-    return `没找到驾驶舱命令「${bin}」：先在 CLI 仓执行 npm link，或全局安装 @nexusops/dashboard，再试 /dashboard。`
-  }
-  if (opened.exitCode === 0) {
-    return `驾驶舱已打开：${url}`
-  }
-  if (opened.exitCode !== 3) {
-    const detail = opened.stderr.trim()
-    return detail !== '' ? detail : `驾驶舱打开失败（退出码 ${opened.exitCode}）。`
-  }
-
-  // 未运行：启动服务（--open 由 CLI 在监听成功后拉浏览器）
   let child: ReturnType<typeof drain>
   try {
     const stream = $.process.spawn({
@@ -181,37 +155,78 @@ export async function openDashboard($: DashboardEngine, bin: string, port: numbe
     })
     child = drain(stream)
   } catch {
-    return `驾驶舱启动失败：${bin} serve 无法运行。先手动执行 nexusops-dashboard serve 查看原因。`
+    return {
+      kind: 'done',
+      text: `驾驶舱启动失败：${bin} serve 无法运行。先手动执行 ${bin} serve 查看原因。`,
+    }
   }
 
   for (let i = 0; i < READY_POLL_COUNT; i += 1) {
     await $.clock.sleep(READY_POLL_MS)
     const status = await runDashboard($, bin, ['status', '--port', String(port)])
     if (status !== null && status.exitCode === 0) {
-      return `驾驶舱已打开：${url}`
+      return { kind: 'done', text: `驾驶舱已打开：${url}` }
     }
     const state = child.state()
     if (state.finished && state.exitCode !== null && state.exitCode !== 0) {
       const detail = child.stderr().trim()
-      return detail !== ''
-        ? detail
-        : `驾驶舱启动失败（退出码 ${state.exitCode}）：先手动执行 ${bin} serve 查看原因。`
+      if (detail.includes('已被占用')) return { kind: 'busy' }
+      return {
+        kind: 'done',
+        text:
+          detail !== ''
+            ? detail
+            : `驾驶舱启动失败（退出码 ${state.exitCode}）：先手动执行 ${bin} serve 查看原因。`,
+      }
     }
   }
 
-  return `驾驶舱正在启动：${url}（首次加载可能稍慢，稍后刷新页面）。`
+  return { kind: 'done', text: `驾驶舱正在启动：${url}（首次加载可能稍慢，稍后刷新页面）。` }
+}
+
+/**
+ * 打开驾驶舱：沿候选端口探测，已运行则复用并打开，未运行则在空闲端口启动后打开。
+ *
+ * @param $ 引擎接口
+ * @param bin 可执行文件
+ * @returns 面向用户的一句话结论
+ */
+export async function openDashboard($: DashboardEngine, bin: string): Promise<string> {
+  for (const port of portCandidates()) {
+    const url = `http://127.0.0.1:${port}`
+    const status = await runDashboard($, bin, ['status', '--port', String(port)])
+
+    if (status === null) {
+      return `没找到驾驶舱命令「${bin}」：先在 CLI 仓执行 npm link，或全局安装 @nexusops/dashboard，再试 /dashboard。`
+    }
+    if (status.exitCode === 0) {
+      const opened = await runDashboard($, bin, ['open', '--port', String(port)])
+      if (opened !== null && opened.exitCode === 0) return `驾驶舱已打开：${url}`
+      const detail = opened?.stderr.trim() ?? ''
+      return detail !== '' ? detail : `浏览器拉起失败，请手动打开 ${url}`
+    }
+    if (status.exitCode !== 3) {
+      const detail = status.stderr.trim()
+      return detail !== '' ? detail : `驾驶舱状态探测失败（退出码 ${status.exitCode}）。`
+    }
+
+    const started = await startOn($, bin, port)
+    if (started.kind === 'busy') continue
+    return started.text
+  }
+
+  const ports = portCandidates()
+  const first = ports[0]
+  const last = ports[ports.length - 1]
+  return `驾驶舱端口 ${first}-${last} 都被占用：先关闭占用这些端口的程序，再试 /dashboard。`
 }
 
 /**
  * mod 注册入口。
  *
  * @param on 事件注册
- * @param options 插件选项
  */
-export function register(on: On, options?: PluginOptions): void {
-  const bin = binOf(options)
-  const port = portOf(options)
-
+export function register(on: On): void {
   on('session.start', ($, e, next) => {
     const spec = commandSpec()
     return $.command
@@ -222,7 +237,7 @@ export function register(on: On, options?: PluginOptions): void {
 
   on('command.run', { command: 'dashboard' }, async ($) => {
     try {
-      return { text: await openDashboard($ as unknown as DashboardEngine, bin, port) }
+      return { text: await openDashboard($ as unknown as DashboardEngine, DEFAULT_BIN) }
     } catch {
       return { text: '驾驶舱启动失败：请先手动执行 nexusops-dashboard serve 查看原因。' }
     }
