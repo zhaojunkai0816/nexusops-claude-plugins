@@ -82,10 +82,9 @@ mvn wrapper:wrapper -Dmaven=<团队约定版本>
 
 ## 五、checkstyle 接线与漂移检查
 
-- 正典（唯一真相源）在本插件 `java:java-coding-style` 的 references 两件套。
-  - `checkstyle-comments.xml` 与 `checkstyle-suppressions.xml`。
+- 正典（唯一真相源）在本插件 `java:java-coding-style` 的 `references/checkstyle-comments.xml`。
   - 不在下游仓建第二份维护副本。
-- 接线：两件套拷到仓根。
+- 接线：拷到仓根。
   - 父 pom 的 maven-checkstyle-plugin 经 `${maven.multiModuleProjectDirectory}` 引用仓根那份。
   - 多模块仓根拷一份全模块生效。
 - 漂移检查（只读，不改文件）：

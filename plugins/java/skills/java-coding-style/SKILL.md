@@ -10,7 +10,7 @@ paths:
 
 两条默认强制标准（写任何新 Java 代码即适用，先于下述流程，不随项目配置开关）：
 
-1. 注释门：public 类型、方法、字段带 Javadoc（方法含 `@param` / `@return`；类型不写 `@author` / `@date`，归属与日期交给 git）。这是写代码的默认行为，项目 Checkstyle 与 Gate1 只是机检兜底，不是「项目没接门就可以不写」的开关。全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)。
+1. 注释门：public 类型、方法、字段带 Javadoc（类型不写 `@author` / `@date`，归属与日期交给 git）；`@param` / `@return` 按需写：有签名看不出的信息（格式 / 值域 / 单位 / 可空性）才写，缺标签放行、写了须非空且参数名对齐。这是写代码的默认行为，项目 Checkstyle 与 Gate1 只是机检兜底；注释的内容质量（S1–S8：讲 why 不讲 what、不复述签名、不与 `@Schema` 重复）由 code-review 门与评审承担。全量口径见 [`references/java-comment-standard.md`](references/java-comment-standard.md)。
 2. 接口文档铁律：web 层 Request / Vo 类与字段必标 `@Schema(description=...)`（null 语义与取值边界写进描述），Controller 方法标 `@Operation` 摘要。未标 = 缺陷，不是风格选择，写法见 `java:java-api-doc`。
 
 ## 一、DDD 四层落地

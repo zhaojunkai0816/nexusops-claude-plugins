@@ -8,7 +8,7 @@
 - 集合复数：`tenants`、`members`，禁 `tenantList`、`memberArrayList`。
 - 枚举类型字段必须逐项注释，说明每个数据项用途；错误码枚举的项注释只写码值语义 / 默认用户文案 / 归属段，禁写 story / ADR / 领域内部决策（形态见 `java:java-error-handling`）。
 
-机器可查的注释门（C1–C10）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本文件讲语义与追踪号纪律（S1–S8）。
+机器可查的注释门（C1–C10）与 Maven 接入见 [`java-comment-standard.md`](java-comment-standard.md)；本文件讲语义与追踪号纪律（S1–S8）。C 门只保「有没有、格式对不对」，注释内容质量（S1–S8）由 code-review 门与评审承担。
 
 ## 业务枚举设计约定（数字 code + 边界转换）
 
@@ -114,7 +114,7 @@ public enum OrderStatus {
 
 ## @param / @return 描述纪律（不与签名互译）
 
-`@param` / `@return` 是机器门 C10 强制项，但描述不得只复述参数名 / 类型（S4）。描述写签名看不出来的信息：格式、值域、单位、可空性及空值语义。
+`@param` / `@return` 不再由 C10 强制覆盖全部参数（缺标签放行）；写则必须有增量，描述不得只复述参数名 / 类型（S4 / S7）。描述写签名看不出来的信息：格式、值域、单位、可空性及空值语义。机器只查「写了的是否非空、参数名对齐」（C9），增量判断归 code-review 门与评审。
 
 - 反例：`@param name 名称`、`@param code 编码`，删掉描述读者一点不亏，纯属过门。
 - 正例：参数有约束就写进描述：
@@ -150,7 +150,7 @@ web 层 DTO 字段已用 `@Schema(description=...)` 表达语义，字段级 jav
 private String code;
 ```
 
-- Controller 正例形态：javadoc 首句写 summary 放不下的语义（如「修改计划。仅未审批单可改，主表字段不动只更新明细」），summary 保持调用方视角短语；`@param` / `@return` 照常保留。
+- Controller 正例形态：javadoc 首句写 summary 放不下的语义（如「修改计划。仅未审批单可改，主表字段不动只更新明细」），summary 保持调用方视角短语；`@param` / `@return` 有格式 / 值域 / 可空性等增量时写。
 - 类级 javadoc 保留：说明 DTO 职责与设计意图（如「状态变更走 /status 接口，本接口不 set status 以免绕过状态机」），不与 `@Schema` 重复。
 - 判定：字段 / 方法 javadoc 删掉后信息一点不少（都在文档注解里）则删；删掉会丢约束取舍则留。
 

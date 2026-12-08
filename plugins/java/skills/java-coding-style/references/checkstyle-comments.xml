@@ -2,67 +2,42 @@
 <!DOCTYPE module PUBLIC
         "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
         "https://checkstyle.org/dtds/configuration_1_3.dtd">
-<!--
-  Java 注释门。规则条文、语义纪律与 Maven 接入见
-  references/java-comment-standard.md。
-
-  C1     类型声明：必须有 Javadoc（不要求 @author / @date）
-  C2     方法 / 构造器：全部要求 Javadoc；@Override、测试生命周期注解、
-         trivial accessor（get·is 前缀且无参、set 前缀且单参）豁免
-  C3-C4  public 字段与枚举常量
-  C5     禁单行 Javadoc（含纯文字单行）
-  C6     禁行尾注释
-  C7-C9  Javadoc 内容：摘句成句、块标签前空行、标签描述非空
-  C10    public / protected 方法的 Javadoc 必须含 @param / @return
-
-  测试源码分级豁免：C10 由 checkstyle-suppressions.xml 按 src/test/java
-  路径豁免；C2 测试生命周期注解方法（@Test 等，方法名即规格）由下方
-  allowedAnnotations 豁免，helper/fixture 仍要求一句话说明；C1 类级 Javadoc
-  与 C5-C9 格式纪律测试仍查。条文与理由见 java-comment-standard.md。
--->
+<!-- Java 注释门。规则条文、语义纪律与 Maven 接入见 java-comment-standard.md。 -->
 <module name="Checker">
     <property name="charset" value="UTF-8"/>
     <property name="fileExtensions" value="java"/>
 
-    <!-- 测试源码分级豁免（C10 @param、@return）；文件缺失时按未豁免全量执行 -->
-    <module name="SuppressionFilter">
-        <property name="file" value="${config_loc}/checkstyle-suppressions.xml"/>
-        <property name="optional" value="true"/>
-    </module>
-
     <module name="TreeWalker">
-        <!-- C1 -->
+        <!-- C1 类型声明必须有 Javadoc（不要求 @author / @date） -->
         <module name="MissingJavadocType">
             <property name="scope" value="package"/>
         </module>
 
-        <!-- C2（测试生命周期注解方法豁免——方法名即规格，helper/fixture 仍要一句话说明） -->
+        <!-- C2 方法与构造器要有 Javadoc；@Override、测试生命周期注解、trivial accessor 豁免 -->
         <module name="MissingJavadocMethod">
             <property name="scope" value="private"/>
             <property name="allowedAnnotations" value="Override,Test,Before,After,BeforeClass,AfterClass,BeforeEach,AfterEach,BeforeAll,AfterAll,ParameterizedTest,RepeatedTest"/>
         </module>
 
-        <!-- C2 豁免：trivial accessor——get/is 前缀且 0 参 = 读字段、set 前缀且 1 参 = 写字段。
-             方法名即语义，强制注释只会产出复述签名的零增量文本；带真实逻辑的 accessor
-             门禁不拦，评审按 S4 对照（条文见 java-comment-standard.md 第一节）。 -->
+        <!-- C2 豁免 trivial accessor：get/is 无参、set 单参 -->
         <module name="SuppressionXpathSingleFilter">
             <property name="checks" value="MissingJavadocMethod"/>
             <property name="query" value="(//METHOD_DEF[(starts-with(./IDENT/@text, 'get') or starts-with(./IDENT/@text, 'is')) and count(./PARAMETERS//PARAMETER_DEF) = 0]) | (//METHOD_DEF[starts-with(./IDENT/@text, 'set') and count(./PARAMETERS//PARAMETER_DEF) = 1])"/>
         </module>
 
-        <!-- C10 public / protected 方法的 Javadoc 必须含 @param / @return -->
+        <!-- C10 @param / @return 按需写，缺标签放行；写了须参数名对齐、描述非空 -->
         <module name="JavadocMethod">
             <property name="accessModifiers" value="public,protected"/>
-            <property name="allowMissingParamTags" value="false"/>
-            <property name="allowMissingReturnTag" value="false"/>
+            <property name="allowMissingParamTags" value="true"/>
+            <property name="allowMissingReturnTag" value="true"/>
         </module>
 
-        <!-- C3-C4 -->
+        <!-- C3-C4 public 字段与枚举常量必须有 Javadoc -->
         <module name="JavadocVariable">
             <property name="accessModifiers" value="public"/>
         </module>
 
-        <!-- C5 -->
+        <!-- C5 禁单行 Javadoc -->
         <module name="SingleLineJavadoc"/>
         <module name="RegexpSinglelineJava">
             <property name="format" value="^\s*/\*\*.*\*/\s*$"/>
@@ -70,10 +45,10 @@
             <property name="ignoreComments" value="false"/>
         </module>
 
-        <!-- C6 -->
+        <!-- C6 禁行尾注释 -->
         <module name="TrailingComment"/>
 
-        <!-- C7-C9 -->
+        <!-- C7-C9 摘句成句、标签前空行、标签描述非空 -->
         <module name="SummaryJavadoc">
             <property name="period" value="。"/>
         </module>

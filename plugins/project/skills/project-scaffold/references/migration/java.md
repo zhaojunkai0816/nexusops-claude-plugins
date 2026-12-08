@@ -39,9 +39,8 @@
   - `x-file-storage` 无 Boot 4 starter。
   - 改 `spring-cloud-aws-starter-s3` 或官方 SDK 在 infra 层包 `FileStorageService`。
   - 这是换栈级迁移，只识别并指路 architect / `/agile-dev:director`，本 skill 不直接实施。
-- 注释门（必补，不设保留偏离）：缺两件 checkstyle XML 或 pom 未绑 `validate` 时补齐。
-  - 两件指 `checkstyle-comments.xml` / `checkstyle-suppressions.xml`。
-  - 从 `java:java-coding-style` 的 `references/` 原样拷贝（同目录）。
+- 注释门（必补，不设保留偏离）：缺 `checkstyle-comments.xml` 或 pom 未绑 `validate` 时补齐。
+  - 从 `java:java-coding-style` 的 `references/` 原样拷贝。
   - 绑插件：Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0（绑法见 `standards/java.md` 三）。
   - `failOnViolation=true`、`includeTestSourceDirectory=true`。
   - 配置存在但与插件基线不一致（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖。

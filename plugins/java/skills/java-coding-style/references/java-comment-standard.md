@@ -16,7 +16,7 @@
 | C7 | Javadoc 首句成句，以「。」结尾 | `SummaryJavadoc` |
 | C8 | 块标签（`@param` / `@return` 等）前空一行 | `RequireEmptyLineBeforeBlockTagGroup` |
 | C9 | 块标签描述非空 | `NonEmptyAtclauseDescription` |
-| C10 | public / protected 方法的 Javadoc 必须含 `@param`（有参数时）与 `@return`（非 void 时） | `JavadocMethod` |
+| C10 | `@param` / `@return` 按需写、不强制覆盖全部参数 / 返回；写了则参数名对齐、描述非空（描述是否真有增量归 S7 评审，机检只查「写了的是否合规」） | `JavadocMethod` |
 
 C2 豁免（按名字形态与注解判定）：
 
@@ -27,8 +27,8 @@ C2 豁免（按名字形态与注解判定）：
 补充口径：
 
 - 类型 Javadoc 不写 `@author` / `@date`，归属与创建日期由 git 历史承担，注释只写这个类型负责什么。
-- 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，禁止为过门写空话（过 C 门不免除 S4）。
-- 测试源码分级豁免（`includeTestSourceDirectory=true` + `checkstyle-suppressions.xml`）：豁免仪式项 C10 与 C2 的测试生命周期方法；保留 C1 类级 Javadoc 与 C5–C9 格式纪律，helper / fixture 仍要求一句话说明。测试方法 javadoc 可选，写了就必须有方法名之外的增量（钉住的行为 / 需求编号），纯复述测试名按 S4 处理。
+- 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，禁止为过门写空话（过 C 门不免除 S4）。C10 不强制标签正是为堵这条：强制每个 public 方法都写 `@param`/`@return` 只会量产复述参数名的零增量文本（`@param usercode 登录账号`），机检无法区分「自解释」与「需解释」，增量判断交 S7 评审与 code-review 门。
+- 测试源码分级豁免：C2 的测试生命周期方法（`@Test` 等）经 `allowedAnnotations` 豁免，helper / fixture 仍要求一句话说明；保留 C1 类级 Javadoc 与 C5–C9 格式纪律。测试方法 javadoc 可选，写了就必须有方法名之外的增量（钉住的行为 / 需求编号），纯复述测试名按 S4 处理。
 
 ## 二、语义项（S1–S8，评审门）
 
@@ -49,7 +49,7 @@ C2 豁免（按名字形态与注解判定）：
 
 ## 四、接入（Maven）
 
-1. 把 [`checkstyle-comments.xml`](checkstyle-comments.xml) 与 [`checkstyle-suppressions.xml`](checkstyle-suppressions.xml) 拷到项目构建根同一目录（`configLocation` 指向前者；filter 经 `${config_loc}` 取后者，文件缺失时按未豁免全量执行）。
+1. 把 [`checkstyle-comments.xml`](checkstyle-comments.xml) 拷到项目构建根（`configLocation` 指向它）。
 2. 父 pom 加插件，绑 `validate` 阶段，`failOnViolation=true`：
 
 ```xml
@@ -71,7 +71,6 @@ C2 豁免（按名字形态与注解判定）：
         <failOnViolation>true</failOnViolation>
         <violationSeverity>warning</violationSeverity>
         <linkXRef>false</linkXRef>
-        <propertyExpansion>config_loc=${maven.multiModuleProjectDirectory}</propertyExpansion>
     </configuration>
     <executions>
         <execution>
@@ -84,8 +83,6 @@ C2 豁免（按名字形态与注解判定）：
     </executions>
 </plugin>
 ```
-
-必须配 `propertyExpansion`（上方 `config_loc=${maven.multiModuleProjectDirectory}`）：maven-checkstyle-plugin 3.6.0 在 `configLocation` 用文件路径时不自动注入 `config_loc`，不配会报 `Property ${config_loc} has not been set`。
 
 3. Gate1（`mvn compile`）即含注释门；违规按 Gate 红处理，当批返工。
 4. 执行层级：编辑时 java 插件 hook 即时提示（正则 / AST 级；ORM 注释机检需 `nexusops-plugins` CLI ≥ 8.5.0）；构建时 Checkstyle（AST 级，权威门禁）；评审时 S1–S8 + code-review。
