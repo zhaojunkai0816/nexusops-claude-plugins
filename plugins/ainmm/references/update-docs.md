@@ -44,7 +44,7 @@
 
 已确认业务知识目录执行；协议与工具见 `ainmm:ainmm-knowledge` 的「保鲜与废弃」节：
 
-- docs/README 知识地图与实际目录一致性。
+- docs/README 知识地图死链：知识地图是目标路由图，目录按需建，**未建目录不是漂移**；只查条目指向已建目录 / 文件时的死链，不把未建目录报为问题。
 - 挂保鲜协议（frontmatter `source_files`/`anchor_commit`）的文档跑 `nexusops-knowledge docs drift --format json`（项目根执行）。命中直接命中/间接影响/锚点问题/未纳管 → 提示人工复核；确认态保护，不自动改写。
 - 未挂协议的知识文档 → 提示纳管（补 `source_files`/`anchor_commit`）。
 - 对象轴新鲜度跑 `nexusops-knowledge freshness`（确定性）：引用源文件最后 git 提交晚于条目日期（+1 天缓冲）即 possibly_stale；gitignore 参考目录自动剔除；判据不可得如实标 unknown 不猜。命中提示人工复核，不自动改写。
