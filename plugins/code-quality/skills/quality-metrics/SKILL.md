@@ -6,7 +6,7 @@ user-invocable: false
 
 # quality-metrics —— 质量度量 CLI 工具族
 
-三工具覆盖 Java / TypeScript(含 JS) / Go / Rust / Python / Clojure。
+三工具覆盖 Java / TypeScript(含 JS) / Go / Rust / Python / Clojure / Swift。
 
 | 工具 | 管什么 | 一句话价值 |
 | --- | --- | --- |
@@ -21,10 +21,10 @@ user-invocable: false
 机器级安装（一次装、多项目复用），三库同级放一个目录。默认用户级目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录）：
 
 ```bash
-nexusops-insight metrics install   # 缺啥装啥，已装跳过
+nexusops-insight metrics install --repo-base https://gh-proxy.com/https://github.com/unclebob   # 缺啥装啥，已装跳过；上游直连
 ```
 
-- 装到 `~/.nexusops/tools/{crapper,dryer,mutator}`：团队 gitee 镜像，`--repo-base` 可换源。
+- 装到 `~/.nexusops/tools/{crapper,dryer,mutator}`：上游 unclebob 仓经 gh-proxy 直连拉取，`--repo-base` 可换源；代理偶发断连，失败重跑即可。
 - `--tools-dir` / `QUALITY_TOOLS_DIR` 可覆盖安装目录。
 - 安装日志追加 `~/.nexusops/logs/metrics-install.log`。
 - 日志清理跑 `nexusops-insight logs clean`，默认保留 30 天。
@@ -32,9 +32,9 @@ nexusops-insight metrics install   # 缺啥装啥，已装跳过
 
 ```bash
 TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"   # 缺省 ~/.nexusops/tools
-git clone https://gitee.com/nexusops/crapper   "$TOOLS_DIR/crapper"   # 团队镜像；上游 github.com/unclebob/crapper
-git clone https://gitee.com/nexusops/dryer     "$TOOLS_DIR/dryer"
-git clone https://gitee.com/nexusops/mutator   "$TOOLS_DIR/mutator"   # 必须与 crapper 同级
+git clone https://gh-proxy.com/https://github.com/unclebob/crapper   "$TOOLS_DIR/crapper"
+git clone https://gh-proxy.com/https://github.com/unclebob/dryer     "$TOOLS_DIR/dryer"
+git clone https://gh-proxy.com/https://github.com/unclebob/mutator   "$TOOLS_DIR/mutator"   # 必须与 crapper 同级
 ```
 
 ### 已装探测与缺失处理
@@ -47,7 +47,7 @@ nexusops-insight metrics doctor   # 三库 + mutator/crapper 同级 + .metrics/ 
 nexusops-insight metrics gate     # 质量硬门：读 .metrics/ 快照按阈值判定
 ```
 
-- `metrics doctor` 任一 `[缺失]` → 跑 `nexusops-insight metrics install` 补齐后重跑，不用人工判读代替。
+- `metrics doctor` 任一 `[缺失]` → 跑上方安装命令补齐后重跑，不用人工判读代替。
 - 报告 `[INFO]` 只是覆盖率/快照提示，不阻塞。
 - CLI 未安装时手工核对：
 
@@ -56,7 +56,7 @@ TOOLS_DIR="${QUALITY_TOOLS_DIR:-$HOME/.nexusops/tools}"
 for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t installed" || echo "$t missing"; done
 ```
 
-- `missing` → 跑 `nexusops-insight metrics install` 自动安装。
+- `missing` → 跑上方安装命令自动安装。
 - `nexusops-insight` 不可用才手工 clone（上方命令），不临时 `pip install`。网络不通即报阻塞，不跑门、不伪造通过。
 
 ### 运行时依赖与解析包
