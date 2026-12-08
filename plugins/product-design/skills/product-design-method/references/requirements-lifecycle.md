@@ -171,7 +171,7 @@ requirements/
 
 - 自包含与单源：交付期的「story 契约 + 交付设计」合起来自包含（实现细节查 DESIGN，长期约束查契约，读者不必追 3 个以上链接）；story 契约本身不重复实现叙事。共享呈现/契约允许一跳引用 feature 基线，基线必须给节锚点。共享内容只在基线写一次，story 契约或交付设计重抄 = 双源违规。
 - 机械样板不进基线：覆盖矩阵说明、基线文头格式、机械契约说明（如「以 Controller 为准」）等跨 feature 通用样板放 `docs/spec/README.md`，各基线只留一行指针。同一段样板在 ≥3 个基线出现 = 双源违规，`nexusops-insight harness` 的 `spec-duplicate`（`baseline-boilerplate`）会报。
-- 与 story 协同（单向 spec → story）：story 契约文头 `**对应需规**` 相对链接 `../../../requirements/epic-<kebab>/feature-<kebab>/story-x.md`，引用基线写同目录 `[_baseline.md](_baseline.md)`；基线的 `**对应需规**` 挂需规 feature 与所覆盖 story。story 不反向挂 spec 链接（需求文档不感知其详细设计归属）。需求变改 `requirements/`、长期呈现/共享约束变改 spec 契约或基线、单次实现变改交付设计，互不影响。
+- 与 story 协同（单向 spec → story）：对应需规由文头 `sources` 承载（机器校验，见「需求文档文头 schema」节），基线由同目录固定名 `_baseline.md` 表达——正文不写「需规真相源 / 对应需规」指针句，与文头双写必漂移。story 不反向挂 spec 链接（需求文档不感知其详细设计归属）。需求变改 `requirements/`、长期呈现/共享约束变改 spec 契约或基线、单次实现变改交付设计，互不影响。
 
 ## 六、architecture/ 定位
 
@@ -380,7 +380,7 @@ metadata:
 - 状态落点：story 文头必写 `metadata.status`（四态其一），feature 不写 `status`；epic `status` 是各 story 汇总值，汇总口径见「生命周期与状态流转」节。
 - ID 全小写：story `id`、`id_prefix`、`domain`、决策 ID（如 `pde-005-d2`）一律小写；ADR 的规范 ID 就是 `name`（`adr-YYYYMMDD-<slug>`），不另写 `id`。
 - 不写作者/日期/决策人：git 回答提交人、时间与拍板人；只保留 `metadata.owner`（运维责任）。
-- spec 的 `sources` 是可机器校验的需求文档路径列表；正文可保留 `## 对应需规` 链接区供人阅读，但不再重复 `status` / `trace` / `migration` 等 scalar 元数据。story 契约不写「呈现详设附录节」；跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），单次实现细节进交付 `DESIGN.md`，探索稿 / 单次设计稿留调用方指定的工作空间。
+- spec 的 `sources` 是对应需规的唯一载体（机器校验）；正文不重复 `sources` 指针，也不重复 `status` / `trace` / `migration` 等 scalar 元数据。story 契约不写「呈现详设附录节」；跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），单次实现细节进交付 `DESIGN.md`，探索稿 / 单次设计稿留调用方指定的工作空间。
 - 决策定义格式固定：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story 契约与基线同形），供 `grep` / 脚本提取。不把决策 ID 再列进 frontmatter（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
 - 机器检查：`ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。
