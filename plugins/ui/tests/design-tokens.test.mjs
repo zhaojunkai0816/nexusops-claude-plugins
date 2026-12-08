@@ -163,3 +163,42 @@ test('main returns usage error for unknown flag', () => {
 test('main returns io error for missing token file', () => {
   assert.equal(main(['validate', '--tokens', '/definitely/not/here.json']), 3)
 })
+
+test('validate accepts colorsDark aligned with colors and rejects misalignment', () => {
+  const tokens = baseTokens()
+  tokens.colorsDark = {
+    primary: '#3a3f7a',
+    'primary-hover': '#565db8',
+    canvas: '#0b0b10',
+    'on-primary': '#f5f5ff',
+    tint: 'rgba(58,63,122,0.16)',
+  }
+  assert.deepEqual(validateTokens(tokens), [])
+
+  const missing = baseTokens()
+  missing.colorsDark = { primary: '#3a3f7a' }
+  assert.ok(
+    validateTokens(missing).some((e) => e.includes('colorsDark 缺少暗色值')),
+    '缺键应报错',
+  )
+
+  const extra = baseTokens()
+  extra.colorsDark = { ...tokens.colorsDark, bogus: '#000000' }
+  assert.ok(
+    validateTokens(extra).some((e) => e.includes('colorsDark 多余的键')),
+    '多键应报错',
+  )
+})
+
+test('renderCss appends .dark override block when colorsDark present', () => {
+  const tokens = baseTokens()
+  tokens.colorsDark = {
+    primary: '#3a3f7a',
+    'primary-hover': '#565db8',
+    canvas: '#0b0b10',
+    'on-primary': '#f5f5ff',
+    tint: 'rgba(58,63,122,0.16)',
+  }
+  assert.match(renderCss(tokens, 'tailwind'), /\.dark \{/)
+  assert.doesNotMatch(renderCss({ ...tokens, colorsDark: undefined }), /\.dark \{/)
+})
