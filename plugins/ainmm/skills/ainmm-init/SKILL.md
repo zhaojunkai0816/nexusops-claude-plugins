@@ -205,14 +205,13 @@ MEMORY：
 
 | 文件 | 来源 |
 | --- | --- |
-| `context-layering.md` | `ainmm-norms` 的 `context-layering.md` |
 | `verification-gates.md` | 本 skill `verification-gates.md` 按栈填 |
 | `versioning.md` | 仅 Q2，读 `project:version-management` |
 | `known-bad-patterns.md` | 模板 copy 后每栈 3-5 条再 check |
 | `.claude/pitfalls/<stack>-pitfalls.md` | cp `pitfalls/` 底稿加 Grep 特化 |
 | `collaboration-contract.md` | 整文件 cp `collaboration-contract.md` |
 
-代码探索落 AGENTS.md 段，不落 rules。填实细节见 [rules-generation.md](references/rules-generation.md)。
+载体分层边界（什么放 AGENTS / rules / pitfalls / docs）只由 AGENTS.md 模板的「上下文分层」段承载，不生成项目侧 `context-layering.md` 副本；完整方法论按需加载 `ainmm:ainmm-norms`。代码探索落 AGENTS.md 段，不落 rules。填实细节见 [rules-generation.md](references/rules-generation.md)。
 
 完成判据：装配方案要求的文件逐一存在，已有机制文件与陷阱清单未被覆盖。
 

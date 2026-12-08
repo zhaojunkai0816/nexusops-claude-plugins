@@ -1,6 +1,8 @@
 # Verification Gates（验证门禁底稿）
 
 > 项目门禁唯一底稿：门禁有哪些、执行顺序、每道门判什么。`/project:new` 与 `/ainmm:ainmm-update` 按检测到的栈把本稿填实为项目 `.claude/rules/verification-gates.md`（会话自动加载）——项目真实命令、模块名、覆盖率基线由 init 扫描填实，工具链模板按栈配 `project:project-scaffold` 的 references。插件 skill 不复制本稿，编码时以项目版为准；项目未 init 时按「各栈命令形态速查」的通用形态执行、不凭记忆臆造。
+>
+> 生成项目版时：填实后删掉模板素材（各栈命令形态速查、未启用版本模块的条目、工具分工表、通用示例清单），不留 init 期状态横幅；成品只留本项目判定与真实入口。
 
 ## 术语与门序（执行顺序）
 

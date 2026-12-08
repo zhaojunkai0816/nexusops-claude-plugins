@@ -2,10 +2,11 @@
 
 > SKILL.md 步骤 8 读本文件：机制 rules、红线精选、陷阱清单的来源与填实步骤。主流程只保留 MEMORY.md 命令与文件/来源对照表。
 
-## context-layering.md
+## 载体分层边界（不生成项目侧副本）
 
-- 按 `ainmm:ainmm-norms` 的 `references/context-layering.md` 落。
-- 判定句进 rules，完整判例进 pitfalls，AGENTS 只留指针。
+- 不生成 `.claude/rules/context-layering.md`：它是插件侧维护 AI 上下文的方法论，项目不消费。
+- 载体边界（什么放 AGENTS / rules / pitfalls / docs、同域唯一、条件加载）由 AGENTS.md 模板的「上下文分层」段承载，步骤 6 生成时保留该段。
+- 需要完整判据时按需加载 `ainmm:ainmm-norms` 的 `references/context-layering.md`，不复制进项目。
 - 场景规则可加 `paths`（如模块专属红线），提交、凭据、发版、安全保持常驻。
 
 ## verification-gates.md
@@ -16,6 +17,8 @@
   2. 扫构建与测试配置（`pom.xml`、`pyproject.toml`、`go.mod`、`package.json`、Taskfile、Makefile、pytest 配置）提取真实命令填进 Gate1-4。
   3. 命令一律落脚本入口（`bash scripts/check.sh` / `build.sh` / `test.sh <受影响参数>` / `dev.sh`）。
   4. 缺脚本先补薄脚本（Java 构建脚本内置坏桩防护）。
+  5. 填实后删掉模板素材：各栈命令形态速查、未启用版本模块的 ①② 条目与表格行、工具分工表、通用示例清单；成品只留本项目判定与真实入口。
+  6. 不留 init 期状态横幅（如「代码骨架未落库」）；现状漂移由 `/ainmm:ainmm-update` 对账。
 - 真实命令留在脚本里，不写进 rules。
 - 工具链模板按栈配 `project:project-scaffold` 的 references。
 
