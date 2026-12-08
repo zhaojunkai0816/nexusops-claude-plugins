@@ -26,12 +26,12 @@ paths:
 
 | 注解 | 校什么 | 用法 |
 | --- | --- | --- |
-| @EnumValue | 枚举入参合法性（Integer / String code 自适应，反射读 `getCode()`，回退 `name()`） | `@EnumValue(enumClass = WorkspaceStatus.class) Integer status` |
-| @Password | 密码强度（四档 NONE / WEAK / MEDIUM / STRONG，可覆盖长度） | `@Password(strength=STRONG)` |
+| @EnumValue | 枚举入参合法性（Integer / String code 自适应，反射读 `getCode()`，回退 `name()`） | `@EnumValue(WorkspaceStatus.class) Integer status` |
+| @Password | 密码强度（四档 NONE / WEAK / MEDIUM / STRONG，可覆盖长度） | `@Password(PasswordStrength.STRONG)` |
 | @Phone | 中国大陆手机号 | `@Phone String phone` |
 | @Gender | 性别 Integer 0/1/2 | `@Gender Integer gender` |
 | @IdCard | 18 位身份证号（GB 11643：行政区划码 + 生日 + 校验码） | `@IdCard String idCard` |
-| @Url | URL + 协议白名单（默认 http / https） | `@Url(schemes={"https"})` |
+| @Url | URL + 协议白名单（默认 http / https） | `@Url(protocols={"https"})` |
 | @DateTime | 日期字符串格式（STRICT 解析，拒非法日期） | `@DateTime("uuuu-MM-dd")` |
 | @NoSpaces | 禁含空白字符（username / code 等） | `@NoSpaces String username` |
 | @LongRange | 数值区间（比 `@Min`+`@Max` 直观） | `@LongRange(min=1, max=100)` |
@@ -49,10 +49,10 @@ paths:
 - `@EnumValue` 的失败消息会列出合法值集合，比 Jackson 的反序列化报错更友好（统一 400 + 10001 + 字段错误）。
 
 ```java
-@EnumValue(enumClass = WorkspaceStatus.class)
+@EnumValue(WorkspaceStatus.class)
 private Integer status;
 
-@EnumValue(enumClass = WorkitemStatusEnum.class)
+@EnumValue(WorkitemStatusEnum.class)
 private String type;
 ```
 

@@ -45,7 +45,7 @@ public enum OrderStatus {
 | 边界 | 入 / 出 | 用什么 |
 | --- | --- | --- |
 | DB（PO 枚举列） | 存 `Integer` | Repository 存取走 `getCode()` / `fromCode()`，**禁 `.name()`** |
-| web Request 枚举字段 | `Integer` 入参 | `Integer` + `@EnumValue(enumClass = X.class)`（反射读 `getCode()`，详见 java-validation skill） |
+| web Request 枚举字段 | `Integer` 入参 | `Integer` + `@EnumValue(X.class)`（反射读 `getCode()`，详见 java-validation skill） |
 | web Vo 枚举字段 | `Integer` 出参 | Converter 显式 `getCode()`（见 `java:mapstruct` skill 的 enum↔Integer 段，禁依赖默认 ordinal） |
 | 代码内部（domain ↔ domain） | 枚举引用直传 | 不经转换 |
 
