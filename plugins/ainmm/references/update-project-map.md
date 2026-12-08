@@ -1,6 +1,6 @@
 # update · 项目地图与全局物料对账
 
-> `/ainmm:ainmm-update` 的分类对账明细。管：AGENTS.md、CLAUDE.md 退役、路径漂移、可执行运维入口、项目骨架漂移。触发：用户点名 agents / AGENTS / 路径 / 骨架；未点名全量同步时同读。
+> `/ainmm:ainmm-update` 的分类对账明细。管：AGENTS.md、CLAUDE.md 退役、路径漂移、可执行运维入口与脚本必要性、项目骨架漂移。触发：用户点名 agents / AGENTS / 路径 / 脚本 / 骨架；未点名全量同步时同读。
 
 ## agents（AGENTS.md 对账）
 
@@ -52,6 +52,19 @@
 - 扫 AGENTS.md「本地开发」与 `.claude/rules/verification-gates.md`：常用操作写成裸命令序列（`mvn` / `pnpm` / `uv run` / `pytest` / `docker compose` 等）或只写「记得先 clean」式口头约定 → 列漂移，提议改为脚本入口。
 - Gate1/3/4 引用的 `scripts/*.sh` 不存在 → 补薄脚本或改引用；已有自定义脚本只引用、不覆盖。
 - 缺入口时先落 `scripts/<动词>.sh`（起服务/构建/检查/测试），Java 构建脚本内置坏桩防护；用户拒绝生成则保留漂移项，不标同步完成。
+
+## 脚本必要性对账
+
+「可执行运维入口对账」只查「该有而缺」，存量脚本还要反向查「是否都还需要」，否则零引用脚本越积越多。
+
+- 扫项目根 `scripts/`（及 AGENTS.md「本地开发」段声明的其他脚本目录），逐个收集文件名。
+- 引用面核对：AGENTS.md、`.claude/rules/verification-gates.md`、`.git/hooks` / `core.hooksPath`、CI 配置（`.github/workflows/`、`.gitlab-ci.yml` 等）、`package.json` scripts、`Makefile`、`docs/` SOP、其他脚本内部调用。
+  - 任一处命中即视为在用，保留。
+- 零引用 → 列孤儿清单（路径 + 最后修改时间 + 推测用途），确认后删；不自动删，脚本可能由人工或外部调度直接调用。判不准标 open item 不动。
+- 重复或纯薄包装（同一操作多份脚本、已被 Gate 脚本完全覆盖）→ 提议合并/删除，确认后执行，引用一并改。
+- 实现已退役机制的脚本（旧观测采集、旧版本门禁等）→ 连引用清理项一起列，确认后删。
+- 模板重拷脚本（`version-gate.sh` / `commit-gate.sh` / `check-ai-signature.sh`）归 [update-integrations.md](update-integrations.md) 的「版本与提交门禁脚本」节模板比对，不在本类判必要性。
+- 只查项目自有脚本，不扫依赖目录与第三方目录。
 
 ## 项目骨架漂移（条件）
 

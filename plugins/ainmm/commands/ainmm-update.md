@@ -1,5 +1,5 @@
 ---
-description: "AINMM 上下文增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / CRG / 退役契约与学习沉淀"
+description: "AINMM 上下文增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / 运维脚本 / CRG / 退役契约与学习沉淀"
 argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
@@ -102,7 +102,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 | rules | [update-rules.md](../references/update-rules.md) | rules 增量同步与退役契约（必跑） |
 | docs | [update-docs.md](../references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
 | crg / 观测 / workspace / 配置 | [update-integrations.md](../references/update-integrations.md) | CRG 五面、观测台账、project.yaml 配置分节、workspace 命令 |
-| agents / 路径 / 骨架 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维与骨架 |
+| agents / 路径 / 脚本 / 骨架 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维入口与脚本必要性、骨架 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
 ## 插件自身 reference（plugin-refs）

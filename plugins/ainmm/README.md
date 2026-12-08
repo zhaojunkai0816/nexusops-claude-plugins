@@ -29,7 +29,7 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 | 类型 | 入口 | 作用 |
 | --- | --- | --- |
-| 入口 command（手动触发） | `/ainmm:ainmm-update` | 上下文增量同步：memory / rules / docs / AGENTS.md / 观测台账的漂移对账，含跨载体重复去重；点名一类即聚焦，说「只看报告」不写盘。 |
+| 入口 command（手动触发） | `/ainmm:ainmm-update` | 上下文增量同步：memory / rules / docs / AGENTS.md / 运维脚本 / 观测台账的漂移对账，含跨载体重复去重；点名一类即聚焦，说「只看报告」不写盘。 |
 | 入口 command（手动触发） | `/ainmm:ainmm-eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `nexusops-insight harness` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
 | 入口 command（手动触发） | `/ainmm:knowledge-organize` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
 | 入口 command（手动触发） | `/ainmm:knowledge-audit` | 知识库只诊断体检：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；供 `/ainmm:knowledge-organize` 按表修复。 |
