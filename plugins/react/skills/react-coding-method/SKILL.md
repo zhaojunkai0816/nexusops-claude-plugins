@@ -24,6 +24,8 @@ paths:
 
 页面统一放 `pages/`，跨页面共享代码放顶层基础设施目录。一个业务域一个页面目录，域内专属组件/API/类型/hook 就近放。
 
+- 项目是 pnpm workspace（根有 `pnpm-workspace.yaml`）→ 先加载 `web:web-workspace` 按其裁定执行（安装 / 依赖方向 / Gate 圈范围），包内部目录仍按本节。
+
 ```
 src/
 ├── api/ · components/ · hooks/ · layouts/ · router/ · stores/ · styles/ · types/ · utils/   # 顶层共享层
