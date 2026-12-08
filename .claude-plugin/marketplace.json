@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进与项目知识库：ainmm-update 漂移对账、ainmm-eval 效果评估，knowledge 三入口管知识库整理、体检与生命周期治理；附上下文初始化、协作规范、学习沉淀、观测与知识库方法论 skill",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "autotest",
@@ -162,7 +162,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.4.29"
+      "version": "4.4.30"
     },
     {
       "name": "debug",
