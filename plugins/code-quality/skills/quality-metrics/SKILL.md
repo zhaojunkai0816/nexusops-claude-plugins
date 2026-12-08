@@ -111,6 +111,8 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
   - dryer 不跑测试，可随意跑。
 - 覆盖率口径：crapper/mutator 的 Java 覆盖率走 JaCoCo（INSTRUCTION），TS/Python/Rust 走 LCOV。
   - 与 jacoco 插件、autotest-loop 的产物同源，`--use-existing-coverage` 可直接消费磁盘已有报告。
+  - 覆盖发现是固定深度：Java 只认相对 `--root` 的 `target/`、`*/target/`、`*/*/target/` 三档。模块树深于两层（分组目录 `<group>/<module>`、同仓多栈）从仓库根跑会静默读 0%、CRAP 全线假高，且不报错。对策是以模块聚合目录为 root 分根/分栈各跑一次、合并结果再判门，令 root 到叶子模块的层数 ≤ 2。
+  - TS 覆盖只解析 LCOV，分母即命中报告的文件；不在覆盖 include 内的 source package / 未进 vitest 覆盖的源码会被按 0% 计入并抬 CRAP，用 `--source-root` 收口到覆盖范围。
 - 语言级判定细则（各语言计什么分支、变异什么算符、覆盖命令）查上游仓库 README。
 
 ## 三、分数解读与行动映射
