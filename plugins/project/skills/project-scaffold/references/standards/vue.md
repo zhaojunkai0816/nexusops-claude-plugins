@@ -70,6 +70,19 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 - `index.html` + `public/` + `src/` 起步（main.ts / App.vue / router 入口 / stores / 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local / auto-imports.d.ts、components.d.ts（unplugin 生成物）。
 
+### 契约生成接线（带 OpenAPI 后端的全栈项目必配；纯前端跳过）
+
+- 仓库根 `openapi.json` 快照是前后端契约唯一交付真相（快照导出与门接线查 [java.md](java.md)）；本包只接消费端。
+- devDependencies 加 `openapi-typescript`（^7），scripts 加两条（scripts 工作目录在包根，快照在仓库根，包更深时相对路径跟着调）：
+
+```json
+"openapi:gen": "openapi-typescript ../openapi.json -o src/api/schema.gen.ts",
+"openapi:check": "mkdir -p node_modules/.cache && openapi-typescript ../openapi.json -o node_modules/.cache/schema.check.ts && diff src/api/schema.gen.ts node_modules/.cache/schema.check.ts"
+```
+
+- 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate1）加契约过期门步骤跑 `openapi:check`。
+- 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `vue:vue-coding-method`「就近 API」节。
+
 格式基线（照抄即用，全仓唯一一份，子目录不另立）：
 
 ```js
@@ -201,4 +214,5 @@ export default [
 - [ ] 设计令牌：根 `design-tokens.json` 存在，`scripts/design-tokens.mjs` 已拷，`src/styles/generated/` 已生成且 `pnpm tokens:check` 零漂移；DESIGN.md 无令牌值副本。
 - [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入；禁非选定组件库 / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
 - [ ] vitest + @vue/test-utils + jsdom 配好，`pnpm test` 空跑绿。
+- [ ] 契约生成接线（全栈项目）：`openapi:gen` 出 `src/api/schema.gen.ts` 且契约过期门绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。

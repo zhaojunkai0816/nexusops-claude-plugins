@@ -103,6 +103,12 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 - **PostgreSQL**；Flyway 脚本在 `<app>-infra/src/main/resources/db/migration/`，初始化只落基础设施基线 `V1__init_schema.sql`（扩展/公共 schema，**不建业务表**）；业务表由需求开发期新增 `V<n+1>`，不预置业务种子。
 - 迁移只增不改：已合入的 `V<n>` 禁修改，变更新增 `V<n+1>`。
 
+## 七、契约快照接线（全栈项目必配，纯后端跳过）
+
+- 仓库根 `openapi.json` 快照是前后端契约唯一交付真相：薄脚本 `scripts/openapi-export.sh` 拉运行中服务 `/v3/api-docs`（pretty + `ensure_ascii=false`）落盘入库；前端消费端接线查 [react.md](react.md) / [vue.md](vue.md)。
+- 门双检：项目检查薄入口加「生成物 vs 快照」契约过期门（离线可跑）；链路冒烟门加「快照 vs 活服务」对账步（复用运行中服务前置）。
+- 纪律：接口落地即重导出 + 前端重生成，快照、生成物与后端改动同一提交。
+
 ## Checklist
 
 - [ ] Boot starter-parent 4.1.2，版本集中根 pom properties。
@@ -112,4 +118,5 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 - [ ] web 模块 webmvc/validation/aspectj/actuator + prometheus 指标 + health 探活 + springdoc。
 - [ ] 按需依赖不预铺：表内项用到才引、才进 properties。
 - [ ] db/migration 起步 V1 基础设施基线（无业务表、无业务种子）。
+- [ ] 契约快照接线（全栈项目）：导出脚本在位、根 `openapi.json` 入库、检查门 + 冒烟门对账绿。
 - [ ] `mvn compile` 过 + 启动 health 200。
