@@ -54,7 +54,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 10. 落盘：
     - 需规三层 → 项目文档库 requirements 载体（epic `_index.md` + feature 目录 + story 文件，命名与文头 schema 按项目文档体系约定）
     - delta story 同树落盘
-    - 技术债落项目 debt 载体（带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）
+    - 技术债落项目 debt 载体（有 `docs/debt/` 时跑 `nexusops-knowledge docs new debt` 建详情，带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）
     - 落盘内容引用项目内文件用 markdown 相对链接
     - 跑 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中；CLI 未装如实报，不阻塞）
 11. 收尾：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定（素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactor-method` 收尾学习事件节；有则落项目既有载体，无则显式记「本轮无沉淀项」）。
