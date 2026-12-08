@@ -250,7 +250,7 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 ### 工作空间回写
 
 - `SUMMARY.md` 写结果、提交、门禁、测试、偏离。
-- 有剩余项才建 `TODO.md`。
+- 有剩余项才建 `.claude/delivery/<id>/TODO.md`：本批全部剩余动作（含跨批 / 跨仓）都落这里，同一动作只写一处；不建根 `TODO.md`。
 - `INTENT.status` 改 `done` / `blocked`。
 - 过程文件永久保留。
 

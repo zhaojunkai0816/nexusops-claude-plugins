@@ -36,7 +36,7 @@ nexusops-knowledge docs new <type> --slug <kebab>
       - 调用方指定的工作空间 `DESIGN.md` —— 交付设计（过程产物，实现后以代码/DDL/OpenAPI 为准）
       - `docs/flows/<链路名>.md` —— 域级关键链路
       - `docs/backlog/` —— 需求池（未确认要做）
-      - 工程流程产物落调用方指定的工作空间；项目级任务清单 → 根 `TODO.md`
+      - 工程流程产物与任务清单落调用方指定的工作空间（交付卡 `TODO.md`）；无卡会话任务 → `.claude/todo/`
       - 内容规约见 `product-design:product-design-method` 的 `requirements-lifecycle`
       - <扫项目现状填实际 epic/feature 清单；空项目写「暂无，按规约新建」>
   ```
@@ -87,13 +87,12 @@ monorepo 模块级 AGENTS.md 薄版（经确认、确有独有复杂度的模块
 
 ## 不进知识库的归置
 
-- 执行用任务清单：「写个 todo / 任务清单 / 开发顺序 / 排期」→ 仓库根 `TODO.md`（勾选制，干完删或归 git 历史）。
-  - 与 specId 绑定的批次任务 → 调用方指定的工作空间。
-  - 会话未完成工作 → `.claude/todo/<YYYYMMDD>-<slug>.md`。
+- 执行用任务清单：「写个 todo / 任务清单 / 开发顺序 / 排期」→ 有交付卡写卡内 `TODO.md`；无卡写 `.claude/todo/<YYYYMMDD>-<slug>.md`（勾选制，干完删）。
+  - 不建根 `TODO.md`；批次产生的全部剩余动作（含跨批 / 跨仓）都落卡内 `TODO.md`。
 - 环境预装与工作空间初始化 → 项目 `.claude/commands/project-workspace.md`（`/project-workspace` 手动触发）。
   - 范围：外部依赖体检、依赖安装、git hooks、插件补齐。
   - 机器私有值仍在 `project.local.yaml`。
-- 标准根载体 `README.md` / `AGENTS.md` / `TODO.md` / `project.*.yaml` 按职责就地保留，不迁进 `docs/`。
+- 标准根载体 `README.md` / `AGENTS.md` / `project.*.yaml` 按职责就地保留，不迁进 `docs/`。
   - 根 `README.md` 是项目门面：讲「是什么 / 怎么开始 / 仓库组成 / 关键命令」，不是知识库索引；派生清单（skill 表、状态表）用一行源命令指针，不整篇改成目录表。
 
 ## 存量迁移

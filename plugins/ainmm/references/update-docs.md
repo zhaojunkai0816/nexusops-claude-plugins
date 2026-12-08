@@ -57,7 +57,7 @@
 - topic 缺日期前缀：`docs/topics/*.md` → 改 `YYYYMMDD-<slug>.md`（日期取 frontmatter `confirmed`/`date`，缺则取 git 首次提交日），同步 `name` 与引用链接。
 - `design/` 退役迁移：机制/子系统详设 → `docs/architecture/<子系统>/<主题>.md`；前端呈现物 → `docs/ui/`；数字/序号前缀文件名改内容语义命名；清空后删目录，AGENTS.md 目录段与 docs/README 目录表同步。
 - `ops/`、`infrastructure/` 退役迁移：拓扑/中间件/发布机制设计 → `docs/architecture/`；操作步骤 → `docs/sop/<流程>.md`；选型理由 → `docs/decisions/`；配置键/默认值表 → 删除读源；故障记录 → `docs/troubleshooting/`；清空后删目录并同步索引。
-- 执行清单误放：知识目录里的任务清单/开发顺序/排期文档 → 迁仓库根 `TODO.md`，对应链接同步移除。
+- 执行清单误放：知识目录里的任务清单/开发顺序/排期文档 → 有对应交付卡的迁卡内 `TODO.md`，无卡迁 `.claude/todo/<YYYYMMDD>-<slug>.md`，对应链接同步移除。
 
 ### 派生镜像瘦身
 
@@ -168,19 +168,19 @@
 
 机械项，用户确认后执行：
 
-- `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前）→ 提议改名；已完成/过期的会话 todo → 提示删或并入根 `TODO.md`。
+- `.claude/todo/` 文件非 `<YYYYMMDD>-<slug>.md`（日期在前）→ 提议改名；已完成/过期的会话 todo → 提示删；仍有后续动作的并入对应交付卡 `TODO.md`。
 - `.claude/specs/<specId>/pending.md` 旧形态 → 有对应交付卡的读入并入 `.claude/delivery/<id>/DECISIONS.md` 后删除；无对应卡的旧文件保持原样，不新建。
 - `.claude/specs/decisions.md`（旧小写名）→ 条目并入对应交付卡 `DECISIONS.md`（同一任务只留一处），同步正文引用；无对应卡不改名、不新建。
 - `.claude/specs/<specId>/TASKS.md` 有对应交付卡 → 迁入卡内并同步引用；卡内旧小写 `tasks.md` → 改名 `TASKS.md`。
 - `.claude/specs/<specId>/` 其余旧小写固定名（`test-design.md`/`spec.md`/`plan.md`/`ui-design.md`）→ 同目录改名大写，同步引用；`ui-states.json`/`ac-examples.json` 是数据文件不改。
 - `.claude/specs/DECISIONS.md` 与卡内 `DECISIONS.md` 的历史「待你确认」未决条目 → 汇总提给用户，不自动删；已拍板未折进归属载体 → 提示核对。
-- 根 `TODO.md` 存在但 AGENTS.md「目录结构」段没列 → 机械补一行。
+- 根 `TODO.md` 存在 → 提议迁入对应交付卡 `TODO.md`（无卡迁 `.claude/todo/`）后删除，清 AGENTS.md 目录段引用。
 
 ### decisions 边界
 
 `docs/decisions/` 只收写得出背景 + 被否备选的已拍板裁定。误放项列清单提议迁移：
 
-- 任务清单/开发计划 → 根 `TODO.md`。
+- 任务清单/开发计划 → 交付卡 `TODO.md` 或 `.claude/todo/`；不建根 `TODO.md`。
 - 状态跟踪 → 删或折进结论。
 - 业务规则 → `docs/domain/`。
 

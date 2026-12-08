@@ -120,7 +120,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 按 `nexusops-knowledge docs new` 的类型清单与项目 `docs/README.md` 对账目标结构：
 
-- 错位文档移动：执行计划/任务清单 → 根 `TODO.md` 或 `backlog/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
+- 错位文档移动：执行计划/任务清单 → 交付卡 `TODO.md` 或 `.claude/todo/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
 - 存量 `data-model/`：数据架构设计（ER / 约束 / 索引推导 / 取舍）并入 `architecture/<子系统>/`。
   - 字段字典 / DDL 直接读模型代码 / 迁移脚本，不迁移清单；清空后删目录。
   - 数据架构新产出同样落 `architecture/`，不重建独立目录。
