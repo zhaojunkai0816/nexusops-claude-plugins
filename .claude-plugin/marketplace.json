@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.37.0",
+      "version": "1.37.1",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -156,7 +156,7 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.11.7"
+      "version": "1.11.8"
     },
     {
       "name": "agile-dev",
@@ -180,7 +180,7 @@
       "name": "db",
       "source": "./plugins/db",
       "description": "数据库方法论双 skill：schema 设计（选型/索引/多租户）+ 零停机迁移（Expand-Contract/回滚）+ SQL 性能取证（EXPLAIN 判读/慢查询）。补 agile-dev:architect 数据层深度，方案导向不直接执行",
-      "version": "1.5.5",
+      "version": "1.5.6",
       "relevance": {
         "topic": "数据库设计",
         "signals": {
@@ -195,7 +195,7 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "name": "diagramming",

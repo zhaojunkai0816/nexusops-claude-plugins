@@ -159,6 +159,7 @@ user-invocable: true
 - 链路/时序类说明文档配 mermaid 图源。
 - 推断与未知显式标注(`assumed`/`inferred`/`unknown`),不混进已确认叙述。
 - 落点读项目根 `AGENTS.md`「目录结构」段。默认 `docs/architecture/`(现状模型/视图/全局架构篇)与 `docs/flows/`(运行时链路)。
+- 新建文档先跑 `nexusops-knowledge docs new architecture|flow --slug <kebab>` 建骨架(文头与固定小节),再按视图方法填内容。
 - 项目无 `docs/` 知识库时落调用方指定的工作空间。过程态(待确认点、调研基线、批次计划)不进 `docs/`。
 - 带保鲜协议字段(`source_files`/`anchor_commit`)的知识文档挂 frontmatter。
   - 字段语义按 `ainmm:ainmm-knowledge` 文头元数据节。

@@ -182,7 +182,7 @@ agent-readiness 检查。评估「agent 能否在这个仓库安全工作」时�
 
 ## 全局架构篇
 
-要落/更新 `docs/architecture/` 全局架构篇或子系统蓝图时读本节。路由与场景选择归 SKILL.md 视图选择表，本节给全局篇的执行细节：场景组合、最小视图、证据要求、图源落点与交付自查。
+要落/更新 `docs/architecture/` 全局架构篇或子系统蓝图时读本节。路由与场景选择归 SKILL.md 视图选择表，本节给全局篇的执行细节：场景组合、最小视图、证据要求、图源落点与交付自查。落盘时先跑 `nexusops-knowledge docs new architecture --slug <kebab>` 建骨架（边界 / 视图 / 关键决策 / 失败模式 / 部署），本节方法填内容。
 
 1. 选场景：有代码现状按本文出证据模型。
    - 项目初始化或无代码的目标态按 [c4-modeling.md](c4-modeling.md) 建模，节点 `state` 标 `proposed` / `target`。

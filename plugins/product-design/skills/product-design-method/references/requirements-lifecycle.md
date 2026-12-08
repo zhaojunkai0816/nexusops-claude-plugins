@@ -12,6 +12,7 @@
   - 方案可变：有雏形但方案随时可能推翻重做。
   - 可能不做：暂存备查、未必落地。
 - 结构：自由（一句话 idea / 半成品草稿 / 待讨论草稿均可），不强求 epic-feature-story。
+- 落盘：跑 `nexusops-knowledge docs new backlog --slug <kebab>` 建骨架（背景 / 价值 / 代价 / 触发条件），再按成熟度填；未成型的 idea 留会话草稿，不落知识库。
 - 去向：确认要做时，迁入 `requirements/`（标 `planned`），用 pm 技能写规格。
 - 与 requirements 的分界：分界线是「是否已确认要做」，不是「是否已动手开发」。确认要做（哪怕还没动手）就进 `requirements/` 标 `planned`，未确认 / 方案飘忽 / 可能不做就留 `backlog/`。
 
@@ -348,6 +349,7 @@ requirements 的 epic _index.md · status: implemented
 | INV | `docs/domain/<域>.md` 不变量小节 | `**order-inv6** ...` |
 | ADR | `docs/decisions/adr-...md` 文头 | `name: adr-YYYYMMDD-<slug>`（就是 ID） |
 
+- `docs/domain/<域>.md` 跑 `nexusops-knowledge docs new domain --slug <域>` 建骨架（术语 / 不变式 / 规则 / 反例），INV 编号写进「不变式」节。
 - 大小写、分隔符、域前缀必须与代码引用逐字一致；禁短号、裸序号、`§章节号`（如 `ADR-0007`、裸 `INV-06`、`AC5`、`§4.1`）。
 - 验收：`grep -rn "<ID>" docs <code-root>` 必须同时命中定义处与引用处；只命中代码 = 文档没定义，只命中文档 = 代码没关联。
 
