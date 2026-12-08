@@ -44,7 +44,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 先跑探针，全部零命中时输出「无需迁移」并进入下一步，不逐小节扫：
 
-- `.mcp.json*` 没有退役 server 名，CRG command 为 `uvx`。
+- `.mcp.json*` 没有退役 server 名，CRG command 为 `uvx` 且 args 含 `serve`。
 - 项目根没有 `workspace.*`、旧 `project.local`、`.claude/nexusops-plugins.yaml`、`.claude/ainmm-knowledge.yaml`；`.claude/settings.local.json` 无 `env` 段。
 - AGENTS.md / docs / rules / pitfalls 没有旧载体引用；`.gitignore` 已排除 `project.local.yaml` 与 `.mcp.json`。
 - `project.example.yaml` 与 `.mcp.json.example` 在位。
@@ -59,7 +59,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 ### CRG command 去绝对路径
 
-- `mcpServers.code-review-graph.command` 改为 `uvx`。
+- `mcpServers.code-review-graph.command` 改为 `uvx`；args 缺 `serve` 时补成 `["code-review-graph","serve"]`（`mcp` 别名一并改）。
 - 本机 `.mcp.json` 若必须用绝对路径，保持本地不提交；`.mcp.json.example` 必须写 `uvx`。
 
 ### 旧机器私有配置收口 project.local.yaml

@@ -18,9 +18,10 @@
 
 - python3 最小 merge + round-trip 校验。
 - 仅缺 `mcpServers.code-review-graph` 条目时添加。
+- 条目固定为 `{"command":"uvx","args":["code-review-graph","serve"],"type":"stdio"}`——`args` 必须含 `serve` 子命令，缺了 CLI 只打印帮助、MCP 握手失败。
 - command 用 `uvx`，不写绝对路径。
 - GUI PATH 不含 `~/.local/bin` → 只改本机 `.mcp.json` 为绝对路径。
-- 已有条目只校验 command 是 `uvx` 或绝对路径。
+- 已有条目校验 command 是 `uvx` 或绝对路径，且 args 含 `serve`；缺则补（`mcp` 别名能起服务但不标准，一并改 `serve`）。
 - example 样板同步进 git。
 - `.gitignore` 排除 `.mcp.json`（缺则补）。
 

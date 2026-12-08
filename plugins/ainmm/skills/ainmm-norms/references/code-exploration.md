@@ -38,7 +38,7 @@
 
 用户确认后 agent 自理接入：
 - 自装 CLI。
-- 最小 merge `.mcp.json`+`.mcp.json.example`：command 用 `uvx`（要求它在 PATH，GUI spawn 的 PATH 不含 `~/.local/bin` 时改本机 `.mcp.json` 为绝对路径）。
+- 最小 merge `.mcp.json`+`.mcp.json.example`：`{"command":"uvx","args":["code-review-graph","serve"],"type":"stdio"}`，`args` 必须含 `serve`（缺了 CLI 只打印帮助、连不上）；command 用 `uvx`，要求它在 PATH，GUI spawn 的 PATH 不含 `~/.local/bin` 时改本机 `.mcp.json` 为绝对路径。
 - `.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 免弹窗）。
 - register+build、装 git post-commit hook。
 
