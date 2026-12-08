@@ -76,8 +76,6 @@ metadata:
   id: {domain}-{nnn}  # 全小写稳定 ID：域前缀 + 域内序号，分配后不重排不复用（编号规则见 requirements-lifecycle「需求与决策标识符」节）
   status: planned  # planned / in_progress / blocked / implemented
   originSessionId: {运行 nexusops-host session-id 取真实会话 ID}
-  epic: epic-{name}
-  feature: feature-{name}
 ---
 # story-{简短标识}：{中文名}
 
@@ -144,9 +142,8 @@ metadata:
 - `id`：全小写，如 `order-003`。
 - `status`：`planned / in_progress / blocked / implemented`。
 - `originSessionId`。
-- `epic`、`feature`。
 
-完整 schema 见 `requirements-lifecycle`「需求文档文头 schema」节。
+完整 schema 见 `requirements-lifecycle`「需求文档文头 schema」节；epic / feature 归属由目录路径表达，不进文头。
 
 ### 第 5 步：质量评估
 
@@ -225,7 +222,7 @@ requirements/
 
 1. story 不反向挂 spec 链接：依赖链接是 spec → story 单向（story 间 / feature 间依赖用 `[xxx](xxx.md)` 链接，不用纯文本）。
 2. 不手写 epic：epic 由 `/product-design:pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
-3. 文头缺必填字段或标签裸编号 → 返工：`metadata` 缺 `type` / `id` / `status` / `epic` / `feature` 任一，或 AC / R 标签仍是裸 `AC1` / `R1`。
+3. 文头缺必填字段或标签裸编号 → 返工：`metadata` 缺 `type` / `id` / `status` 任一，或 AC / R 标签仍是裸 `AC1` / `R1`。
 
 ## 输入不足处理
 

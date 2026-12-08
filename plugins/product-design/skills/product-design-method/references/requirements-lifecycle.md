@@ -128,7 +128,7 @@ requirements/
   - 三层模型（项目显式采用时）：`_feature.md` 是 feature 级真相源；`_index.md` 只放 feature ID / 名称 / 状态 / 指针，不重抄规则正文；story 引用 `_feature.md`，不重抄。
   - 一个项目只选一种；`/project:new` 按项目现状检测并沿用，`/ainmm:ainmm-update` 不做强制迁移，只按所选模型查重并收敛重复。
 
-实现顺序写在 epic `_index.md` 里（用一个 ordered 列表或「实现顺序」小节列出 feature 的推进次序），不编码进文件夹名。
+实现顺序写在 epic `_index.md` 的「实现顺序」小节：ordered 列表一项一行、一项只挂一个链接（feature 级；feature 内 story 有先后时直接列 story 级），先后关系用列表序号表达，禁列表项内 → 串联多个链接；批次/补充说明放列表后的独立行。不编码进文件夹名。
 
 ## 五、spec/ 目录、命名与内容
 

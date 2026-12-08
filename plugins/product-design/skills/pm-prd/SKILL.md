@@ -123,9 +123,10 @@ metadata:
 
 ## 4. 实现顺序
 <!-- ordered 列表，不编码进文件夹名；顺序可调整不必重命名目录 -->
+<!-- 一项一行、一项只挂一个链接；先后关系用列表序号表达，禁项内 → 串联；批次/补充说明放列表后的独立行 -->
 
-1. feature-{name1} —— {为什么先做}
-2. feature-{name2} —— {依赖 name1}
+1. [feature-{name1}](feature-{name1}/) —— {为什么先做}
+2. [feature-{name2}](feature-{name2}/) —— {依赖 name1}
 3. ...
 
 ## 5. 依赖
@@ -147,6 +148,7 @@ metadata:
 - epic 级业务规则按需在「epic 边界」后加「业务规则（epic 级）」节，编号 `<域>-BR<n>`。
 - story 级 AC / R 由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
 - 没有跨 story 规则时省略业务规则整节。
+- 实现顺序有序列表一项一行、一项只挂一个链接；feature 内 story 有先后时直接列 story 级项；批次/补充说明放列表后的独立行，禁列表项内 → 串联多个链接。
 
 ### 第四步：终态核对
 
@@ -154,6 +156,7 @@ metadata:
 
 - epic 级规则编号为 `<域>-BR<n>`，不带裸 `BR-1`。
 - story 概要只列一行，不写 AC / 字段约束（归 `/product-design:pm-story-split`）。
+- 实现顺序每项只挂一个链接，无 → 串联；批次/补充说明在列表后的独立行。
 
 ## 落盘
 
