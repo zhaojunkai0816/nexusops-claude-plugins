@@ -106,7 +106,7 @@ refs:
 - 长任务执行记录进交接：收尾或交接时，把跑长 Gate、后台子代理、长测试的执行记录写进交接的 `## Executions` 节。
   - 记执行 id / 命令 / running|done|unknown / 产物路径 / consumed|pending，接手会话按实际状态核对，不一律重跑。
 - 并行隔离：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件。
-  - `TASKS.md` 只记 `隔离` 与 `会话` 标识，合并后的主分支 sha 回写「提交 sha」列（纪律见 [batch-splitting.md](batch-splitting.md)）。
+  - `TASKS.md` 只记 `隔离` 与 `会话` 标识，合入后的主分支 sha 回写「提交 sha」列（纪律见 [batch-splitting.md](batch-splitting.md)）。
 - DESIGN vs DECISIONS：DESIGN 管设计成什么样，DECISIONS 管裁定依据、被否方案、审查要求改什么。
 - story 契约 vs DESIGN：story 契约管长期事实（范围 / 结果锚点 / D 决策 / 债索引），DESIGN 管本次实现（链路 / 落位 / 契约 / 文件）；实现细节不回写契约，长期事实不塞 DESIGN。
 - 决策台账单一：同一任务只写一个台账，有卡 `.claude/delivery/<id>/DECISIONS.md`；无卡不建全局台账，需要留档先建轻量卡。

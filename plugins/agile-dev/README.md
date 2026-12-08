@@ -99,9 +99,9 @@
 
 - **交接**：任务中断、失败循环不过，或 guardian 上下文水位到交接阈值时写交接文件续做。机制本体（模板、校验/拉起脚本、水位硬门、压缩兜底、观测看板）在 guardian 插件——模板写法与止损见 guardian README 的交接模板节，交接文件统一落项目 `.claude/handoff/`；`HANDOFF_*` 配置键见 guardian README 配置表。
 - **交接保留原话**：交接正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写；模板见 guardian 插件的交接模板。
-- **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线提交起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序串行 merge；链路内零 push（同一仓库的 worktree 共享对象库，本地直合），交付最终 push 由用户决定（纪律见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)）。
-  - **完工自审门（并行单元）**：developer 先自审再报——重读任务与 spec/测试设计节，逐条把需求/AC 追溯到实现与验证证据，报告固定含「完工自审」节；缺节或与明细矛盾退回重报，自审节在才 merge。
-  - **冲突喂回**：merge 冲突归该单元 developer 解决——原 worktree 重放到基线形状（结构以基线为准），重跑受影响集 Gate 再 merge；共享契约文件冲突、敏感路径冲突、2 轮未解才上抛用户。
+- **并行隔离**：并行单元用 Agent 原生 `isolation: "worktree"`（禁手工 `git worktree add`），从基线提交起、只在自家分支提交且带 `Unit: <单元号>` trailer；主会话在单元工作树串行跑构建 Gate、按依赖序 rebase 重放后 `git merge --ff-only` 合入（禁 merge 提交）；链路内零 push（同一仓库的 worktree 共享对象库，本地 rebase 重放后直合），交付最终 push 由用户决定（纪律见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)）。
+  - **完工自审门（并行单元）**：developer 先自审再报——重读任务与 spec/测试设计节，逐条把需求/AC 追溯到实现与验证证据，报告固定含「完工自审」节；缺节或与明细矛盾退回重报，自审节在才合入。
+  - **冲突喂回**：rebase 冲突归该单元 developer 解决——原 worktree 按基线形状 rebase 重放（结构以基线为准），重跑受影响集 Gate 再 fast-forward 合入；共享契约文件冲突、敏感路径冲突、2 轮未解才上抛用户。
 - 并行完工自审与冲突归属纪律参考开源项目 [swarm-forge](https://github.com/unclebob/swarm-forge) 的 handoff 协议设计。
 
 ## 收尾沉淀与工具访问

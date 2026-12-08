@@ -73,10 +73,11 @@ user-invocable: false
 - 完工自审门（并行单元）：先自审再报。
   - 重读任务与 spec / 测试设计节，逐条把需求 / AC 追溯到实现与证据。
   - 报告固定含「完工自审」节，缺节或与明细矛盾退回重报。
-  - 自审节在才 merge。
+  - 自审节在才合入。
 - 过门即最小提交：显式 `git add <本单元文件清单>`（禁 `git add -A`），一个单元至少一个提交。
   - 提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
-- 冲突归该单元 developer 解决（重放到基线形状），共享契约 / 敏感路径 / 2 轮未解才上抛用户。
+- 冲突归该单元 developer 解决（在自家 worktree 按基线形状 rebase 重放）；共享契约 / 敏感路径 / 2 轮未解才上抛用户。
+- 合入用 rebase + fast-forward，禁 merge 提交。
 - 完整拆分、优先级、并行、冲突与汇报纪律 → [references/batch-splitting.md](references/batch-splitting.md)。
 
 ## 三、受影响测试作用域（默认不全量）

@@ -70,7 +70,8 @@
 - 基线可见前提（派发前确认）：并行工作树默认从「远端默认分支的最新状态」（`origin/HEAD`）起步，看不到本地还没 push 的提交，基线提交就在其中，缺了它并行单元等于拿旧代码开工。
   - 项目 `.claude/settings.json` 须设 `"worktree": { "baseRef": "head" }`（工作树改为从当前分支的最新本地提交起步，基线自然带上）。
   - 派发前先核这个配置，缺则先补配置或改串行，不带着错基线开工。
-- 零 push 闭环：同一仓库的所有 worktree 共享 `.git` 对象库，本地提交彼此立刻可见。单元分支提交后主会话本地直接 `git merge`，链路内不需要任何 push。
+- 零 push 闭环：同一仓库的所有 worktree 共享 `.git` 对象库，本地提交彼此立刻可见。单元分支提交后主会话本地 rebase 重放、fast-forward 合入，链路内不需要任何 push。
+  - 单元分支是本地私有分支（不 push、无人基于它开发），合入一律 rebase + `git merge --ff-only`，禁 `git merge` / `--no-ff`（无价值 merge 提交只污染历史与回退）。
   - 单元分支不 push，交付最终 push 由用户决定。
 - worktree 纪律（派工 prompt 写明）：
   - 只在自家 worktree 与自家分支干活、只在自家分支提交（供评审与合并），不碰主分支。
@@ -84,15 +85,15 @@
 - 完工自审门（并行单元专用）：developer 编码与 Gate 完成后先自审再报。重读任务 payload 与引用的 spec / `TEST-DESIGN.md` 节，逐条把需求/AC 追溯到实现与验证证据，覆盖边界、失败路径与负向要求。
   - 发现问题先修再报（工具全绿 ≠ 任务完成）。
   - 报告固定含「完工自审」节：需求→证据逐条对照 + 已修项 + 未决项。缺节或自审结论与报告明细矛盾即契约违约，退回重报。
-  - merge 前置 = 自审节在 + 测试设计 + 两段评审 PASS + Gate 绿，缺一不 merge。
-- 构建型 Gate 由主会话在各单元工作树内串行跑，过门后按依赖序串行 `git merge`。
+  - 合入前置 = 自审节在 + 测试设计 + 两段评审 PASS + Gate 绿，缺一不合入。
+- 构建型 Gate 由主会话在各单元工作树内串行跑，过门后按依赖序 rebase 重放、`git merge --ff-only` 合入。
 
 ### 冲突喂回与上抛
 
-- 冲突喂回（冲突归该单元 developer 解决）：merge 冲突时主会话把冲突文件清单与对方分支定位喂回该单元 developer，原 worktree 继续、不重建。
+- 冲突喂回（冲突归该单元 developer 解决）：rebase 冲突时主会话把冲突文件清单与目标基线定位喂回该单元 developer，原 worktree 继续、不重建。
   - 主会话不顺手代解，最懂改动的是原单元 developer。
-  - 解决方式：把自家改动重放到新基线形状上（结构以基线为准，不为省事采纳分支侧布局），`git add` 冲突文件并提交。
-  - 主会话重跑受影响集 Gate（见 [affected-test-scope.md](affected-test-scope.md)）后再 merge，`TASKS.md` 该行返工轮次 +1。
+  - 解决方式：在自家 worktree 按基线形状解冲突（`git add` 后 `git rebase --continue`，结构以基线为准，不为省事采纳分支侧布局）。
+  - 解完重放后主会话重跑受影响集 Gate（见 [affected-test-scope.md](affected-test-scope.md)），再 `git merge --ff-only` 合入，`TASKS.md` 该行返工轮次 +1。
   - 上抛护栏（停下问用户）：共享契约文件（公共契约/路由表/类型索引/包清单/迁移目录）冲突、敏感路径八类单元冲突、2 轮未解。
 
 ## 四、逐单元执行（波次驱动）
@@ -135,9 +136,10 @@
 5. 过门即最小提交：测试设计 + 两门 + Gate 均为 PASS 或 `SKIP(替代补验/不适用)` 后，由主会话串行 commit。
    - 显式 `git add <本单元文件清单>`，禁 `git add -A`（防把同波其他单元的未过门改动卷进来）。
    - 并行单元：agent 先在自己 worktree 分支提交（带 `Unit:` trailer）。
-     - 主会话核报告含「完工自审」节后在该工作树跑 Gate，评审通过后按依赖序 `git merge --no-ff <branch>` 到主分支。
+     - 主会话核报告含「完工自审」节后在该工作树跑 Gate，评审通过后在单元工作树 `git rebase <主分支>` 重放本单元提交，再 `git merge --ff-only <branch>` 到主分支（零 merge 提交）。
+     - rebase 无冲突（写集不相交的常态）时内容不变，评审与 Gate 结论沿用；重放若改动生产代码则重跑受影响集。
      - 冲突按本文『并行隔离』节的冲突喂回流程处置（喂回原单元 developer，非即停）。
-     - `TASKS.md` 记合并后的主分支 sha。合并后删单元分支（`git branch -d <branch>`），分支只保留到 merge 完成。
+     - `TASKS.md` 记合入后的主分支 sha。合入后删单元分支（`git branch -d <branch>`），分支只保留到合入完成。
    - 一个单元至少一个提交，按拓扑序。message 用 conventional-commits 中文（`feat(<范围>): <单元一句话>`），不 push（push 由用户决定）。
    - 确认提交真实落地（`git log -1` 能看到该提交）才回写 `TASKS.md` 该行（状态 / 提交 sha / 门控 verdict / 证据路径 / 返工轮次）。
    - 提交结果不确定（命令超时、hook 失败、sha 无法确认）时该单元记 `wip(uncertain)`，不写 sha、不推进后续波次。
@@ -170,16 +172,17 @@
 - 未核写集不相交就并行开发（冲突后返工面翻倍）
 - 并行阶段跑构建型 Gate / 仓库级格式化 / 依赖安装（抢输出目录、越界改他人文件）
 - 并行单元不用原生 worktree 隔离、不从基线提交起步、或并行阶段跑构建 Gate（隔离与 Gate 串行是安全前提）
-- 并行单元报告缺「完工自审」节或自审结论与报告明细矛盾仍推进 merge（自审门是 merge 前置）
+- 并行单元报告缺「完工自审」节或自审结论与报告明细矛盾仍推进合入（自审门是合入前置）
 - 跨 worktree 互看：并行 agent 查看 / diff / checkout 其他单元的分支或工作树（串味与越界之源）
 - agent 写 `TASKS.md` 或向主分支提交（并行单元只允许在自家 worktree 分支提交，状态回写与合并由主会话单写）
+- 单元分支用 `git merge` / `--no-ff` 合入主分支（产生无价值 merge 提交，破坏线性历史；合入一律 rebase + fast-forward）
 
 ### 全量、提交与测试纪律
 
 - 每单元 / 每次小修 / 每轮返工跑全量构建 + 全量测试（`mvn verify`、`mvn clean`、`npm run build`、整仓 UI 回归）。全量触发条件见 [affected-test-scope.md](affected-test-scope.md) 红线
 - 返工几行却重建 worktree / 全量重编重装依赖
 - 同波多单元 `git add -A` 一把提交（未过门改动混入、回退失效）
-- merge 冲突由主会话顺手代解（冲突归该单元 developer 解决，三条护栏命中才上抛用户）
+- rebase 冲突由主会话顺手代解（冲突归该单元 developer 解决，三条护栏命中才上抛用户）
 - 冲突重放采纳分支侧布局省事（结构以基线为准，重放不迁就）
 - 门没过先冲下一单元（返工面越滚越大）
 - 测试欠账攒到最后（测不全就是交付半成品）

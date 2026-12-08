@@ -134,9 +134,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 同波 developer 用 Agent 原生 `isolation: "worktree"`，从基线提交起，只在自家分支提交。
 - 提交带 `Unit: <单元号>` trailer；同波 ≤3。
 - 评审与测试设计（只读）同波并行。
-- 构建 Gate 在各工作树串行跑；按依赖序串行 merge。
+- 构建 Gate 在各工作树串行跑；按依赖序 rebase 重放后 `git merge --ff-only` 合入（禁 merge 提交）。
 - `TASKS.md` 与主分支提交只由主会话写。
-- merge 冲突喂回原单元 developer；3 条护栏命中即停下问用户：共享契约冲突、敏感八类冲突、2 轮未解。
+- rebase 冲突喂回原单元 developer；3 条护栏命中即停下问用户：共享契约冲突、敏感八类冲突、2 轮未解。
 - 派工任务书按 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) 填写；并行单元追加「完工自审」「worktree 纪律」两节。
 - 任务书 `# 交付卡` 填当前卡路径，`# 期望产出` 写具体落点（设计草稿 `design/`、证据 `attachments/`、TEST-DESIGN 卡根）。
 
@@ -185,7 +185,7 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 ## 提交与部署
 
 - 每单元或每批过门后，主会话 `git commit`，门没过不提交、不攒大提交。
-- 不 push；push 由用户决定；并行单元本地 merge 即可见。
+- 不 push；push 由用户决定；并行单元本地提交经共享对象库即可见，合入用 rebase + fast-forward。
 - 提交信息带 `Task: <deliveryId>` trailer；并行单元带 `Unit: <单元号>`。
 - 部署 / 发布先出方案：部署什么、去哪环境、影响面、回滚方式；用户确认后才调 devops-engineer。
 - 未确认：跳过部署，汇总标 pending。
