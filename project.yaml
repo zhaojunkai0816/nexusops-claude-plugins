@@ -58,6 +58,17 @@ nexusops:
           - docs/topics/qoder-repo-wiki-benchmark.md
           - docs/topics/java-boot4-migration-readiness.md
         reason: 外部技术知识中的弃用表述
+      # 存量文档未按新骨架（概念 / 术语 / 设计探索类，非模板形态）；只豁免已存在文件，新增文档不豁免
+      - rule: docs-domain-sections
+        paths:
+          - docs/domain/content-carriers.md
+          - docs/domain/glossary.md
+          - docs/domain/plugin-forms-and-visibility.md
+        reason: 存量概念 / 术语文档，非 domain 模板形态
+      - rule: docs-backlog-sections
+        paths:
+          - docs/backlog/hook-opportunity-designs.md
+        reason: 存量设计探索稿，非 backlog 候选模板
       # 仓库自检同规则域（repo-*）对同一批第三方快照的豁免
       - rule: repo-prose-structure
         paths:
