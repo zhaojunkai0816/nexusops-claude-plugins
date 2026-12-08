@@ -11,7 +11,7 @@ nexusops:
     name: ""                      # 项目名；空 = 按 git 仓名推导。autotest-loop / dashboard 等共读
 
   # ① 规则预设 + nexusops-plugins CLI 运行配置
-  preset: ""                      # 规则预设：预设目录（项目内相对路径）或包名；空 / false / 省略 = 不加载技术栈规则；机器私有绝对路径放 project.local.yaml
+  preset: ""                      # 规则预设：预设名（机器级 ~/.nexusops/preset 按名解析，NEXUSOPS_PRESET_HOME 可覆盖）、预设目录（项目内相对路径）或包名；空 / false / 省略 = 不加载技术栈规则；机器私有绝对路径放 project.local.yaml
   rules:
     overrides: {}                 # 逐条调档：规则 ID → off / warn / error，如 {java-collection-list-suffix: warn}
     provenance:

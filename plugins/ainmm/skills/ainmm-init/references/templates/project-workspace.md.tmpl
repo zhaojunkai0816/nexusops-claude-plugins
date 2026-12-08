@@ -53,7 +53,7 @@ nexusops-plugins config nexusops.preset
 nexusops-plugins list -f json
 ```
 
-- 机器级预设目录缺失：取团队预设包解包到 `~/.nexusops/preset`，`project.local.yaml` 写绝对路径（不入库）。
+- 预设加载失败：取团队预设包解包到机器级 `~/.nexusops/preset`（单套扁平，`preset.json` 在目录根），`project.yaml` 写预设名 `nexusops.preset: nexusops`；一次解包多项目复用。
 - 能加载出栈规则才算就绪；加载失败如实报，不删配置降级（CLI 对已声明但加载失败 fail-closed）。
 
 ## 4. 项目依赖

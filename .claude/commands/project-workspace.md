@@ -69,7 +69,7 @@ mkdir -p "$HOME/.nexusops/preset"
 tar -xzf nexusops-plugins-preset-<版本>.tgz -C "$HOME/.nexusops/preset" --strip-components=1
 ```
 
-机器路径写 `project.local.yaml` 的 `nexusops.preset`；项目内 vendored 写 `project.yaml`。
+机器级目录就位后 `project.yaml` 写预设名 `nexusops.preset: nexusops`；项目内 vendored 写相对路径，目录不在缺省位置时 `project.local.yaml` 写绝对路径。
 
 ## 5. 本机插件启用
 

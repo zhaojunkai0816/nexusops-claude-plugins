@@ -17,7 +17,7 @@
 - **统一单文件**：我们自己的配置不再散在 `.claude/<plugin>.yaml` / `project.local`（KEY=value）/ 插件私有环境变量里——全部进 `project.yaml`（共享）与 `project.local.yaml`（机器私有）。
 - **顶层键 `nexusops` 固定**，分节键固定：
   - `project`：跨插件共享项目名（`name` 缺省 git 仓名）
-  - `preset`：规则预设引用（目录或包名，`false` / 省略 = 不加载技术栈规则）
+  - `preset`：规则预设引用（预设名优先：机器级 `~/.nexusops/preset` 一份多项目复用；目录、包名备用。`false` / 省略 = 不加载技术栈规则）
   - `rules`：CLI 运行配置（含 `css_prefix`）
   - `exemptions`：nexusops-knowledge docs 与 repo-lint 共读
   - `knowledge`：知识库索引与保鲜
@@ -33,7 +33,7 @@
 - 纯 YAML、无 `---` 包裹；键名 snake_case（与既有 CLI 配置键一致）；数组深合并时**整体替换、不拼接**。
 - 完整分节结构见仓库根 [`project.example.yaml`](../../project.example.yaml)：
   - `project`：跨插件共享项目信息（`name`；空 = git 仓名）
-  - `preset`：规则预设引用（目录或包名；`false` / 省略 = 不加载技术栈规则）
+  - `preset`：规则预设引用（预设名优先，目录、包名备用；`false` / 省略 = 不加载技术栈规则）
   - `rules`：lint.scan_paths / commit.credentials.allow_paths / push.protected_branches / ac
   - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
   - `knowledge`：enabled / index / freshness.exclude

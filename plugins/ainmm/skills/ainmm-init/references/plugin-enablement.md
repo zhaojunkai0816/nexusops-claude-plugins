@@ -40,13 +40,14 @@
 
 ### 规则预设声明（步骤 3 的 Q6 确认启用后执行）
 
-- 项目内 vendored：
+- 预设名（推荐）：
+  - 预设解包到机器级 `~/.nexusops/preset`（单套扁平，`preset.json` 在目录根）。
+  - `project.yaml` 顶层写 `nexusops.preset: nexusops`（预设名 = manifest `name`）。
+  - 一次解包多项目复用；`NEXUSOPS_PRESET_HOME` 可覆盖搜索目录。
+- 项目内 vendored（按项目 pin 版本用）：
   - 预设解包到项目目录（如 `.nexusops/preset`）。
   - `project.yaml` 顶层写 `nexusops.preset: .nexusops/preset`。
   - 该目录按项目实际决定入库或 gitignore。
-- 机器级：
-  - 预设解包到 `~/.nexusops/preset/<version>`。
-  - `project.local.yaml` 写 `nexusops.preset: <绝对路径>`。
 - 校验：
   - `nexusops-plugins list -f json` 能加载预设才算完成。
   - 失败如实告知安装步骤，不静默当未配置。

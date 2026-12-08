@@ -76,9 +76,10 @@
 - 信号：步骤 2 扫到技术栈且有对应栈插件（java / react / vue / python / pytest / playwright）。
 - 推荐开：规则包由团队预设仓 `nexusops-claude-plugins-preset` 分发，`project.yaml` 或 `project.local.yaml` 的 `nexusops.preset` 声明后 CLI 自动加载。
 - 纯文档仓：关。
-- 分发二选一：
-  - 机器级：预设解包到 `~/.nexusops/preset`，`project.local.yaml` 写绝对路径（不入库）。
-  - 项目内 vendored：预设解包到项目目录，`project.yaml` 写相对项目根路径（按项目决定入库或 gitignore）。
+- 分发三选一（预设名优先）：
+  - 预设名：预设解包到机器级 `~/.nexusops/preset`（单套扁平），`project.yaml` 写 `nexusops.preset: nexusops`；一次解包多项目复用。
+  - 项目内 vendored：预设解包到项目目录，`project.yaml` 写相对项目根路径（按项目 pin 版本时用；入库或 gitignore 按项目定）。
+  - 机器私有覆盖：机器级目录不在缺省位置时，`project.local.yaml` 写绝对路径。
 - 声明前必须验证：`nexusops-plugins list -f json` 能加载出栈规则。
 - CLI 对「已声明但加载失败」fail-closed（退 2），装不好不要写半截配置；装不了记「待确认」。
 
