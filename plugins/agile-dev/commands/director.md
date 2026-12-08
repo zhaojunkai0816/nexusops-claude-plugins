@@ -278,7 +278,7 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 - 能自主决定 → 直接定，记一行到 `DECISIONS.md`。
 - 需要用户拍板 → 一次汇总问清；敏感 / 不可逆项必须问。
 - 遗留风险 → 记一行，汇总告知。
-- 技术债：有 `docs/debt/` 时建详情文件（成因与取舍 / 影响 / 偿还方案 / 证据）；无台账只记 `DECISIONS.md`；允许欠债，不允许无账。
+- 技术债：有 `docs/debt/` 时跑 `nexusops-knowledge docs new debt --slug <kebab> --domain <域>` 建详情文件（文头与固定小节由 CLI 生成，不手写）；无台账只记 `DECISIONS.md`；允许欠债，不允许无账。
 - 有未解决且必须用户拍板的事项 → 不宣称交付；汇总单列「待你确认」并说明为什么必须你定。
 
 ## 模板与参考

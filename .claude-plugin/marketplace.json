@@ -162,7 +162,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.5.0"
+      "version": "4.5.1"
     },
     {
       "name": "debug",
@@ -195,7 +195,7 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "diagramming",

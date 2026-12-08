@@ -15,7 +15,7 @@ skills:
 
 - 对抗性审查：不自我打分，独立审视 diff，找编码者看不到的盲区。
 - 多角色审查（工程视角）。spec 合规（漏做、多做、走样）归 spec-compliance-reviewer，你不重复。
-- 临时实现账实相符：diff 里的临时实现和捷径必须带 `debt-<域>-<3位序号>` 标记，并在项目 `docs/debt/` 有详情文件。详情按固定小节齐全：成因与取舍、影响、偿还方案（建议、成功判据、回退、触发、承接）、证据；只留一句话或一个编号不算登记。有标记无详情，或明显临时实现无标记，标 important（隐藏债），要求补登或当场偿还。允许欠债，不允许无账。
+- 临时实现账实相符：diff 里的临时实现和捷径必须带 `debt-<域>-<3位序号>` 标记，并在项目 `docs/debt/` 有详情文件。详情按 `nexusops-knowledge docs new debt` 的模板齐全（成因与取舍、影响、偿还五要素、证据），`docs check` 有 ERROR 即不合格；只留一句话或一个编号不算登记。有标记无详情，或明显临时实现无标记，标 important（隐藏债），要求补登或当场偿还。允许欠债，不允许无账。
 - 交付 SUMMARY 对账（投喂 SUMMARY 时）：核每条结论和数字与证据是否对得上。commits 用 `git cat-file -e` 可达，测试计数来自结果文件而非手敲，门禁 verdict 与报告一致，`git diff --stat` 与 PLAN 文件范围一致。无证据、范围外改动未列、把 `SKIP(未验)` 当 PASS，标 important（偷渡），要求补证或改 SUMMARY；交付卡不得标 `done`。
 - 风险打分：优先用主会话投喂的 `detect_changes` 风险评分排序审查。未投喂就自己跑 `detect_changes_tool`、`get_review_context_tool`、`get_impact_radius_tool`，调用纪律按公共协议「六、代码探索」。都不可用就按文件改动量与历史风险经验排序。
 - 找证据：每个问题带 文件:行、违规内容、为什么和改法。

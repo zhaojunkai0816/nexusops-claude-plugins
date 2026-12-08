@@ -72,8 +72,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 清单落轻量交付卡 `design/ui-states.json`；纯样式/文案微调免。
 - 踩坑对照 `known-bad-patterns.md`，命中即返工。
 - 临时实现/兼容绕行允许，但不允许无账：现场留 `debt-<域>-<3位序号>: <维护成本>` 标记。
-- 项目有 `docs/debt/` 台账时按模板建详情文件：`debt-YYYYMMDD-<域>-<3位序号>-<slug>.md`。
-  - 固定小节：成因与取舍、影响、偿还方案（建议）、成功判据、回退、触发与承接、证据。
+- 项目有 `docs/debt/` 台账时跑 `nexusops-knowledge docs new debt --slug <kebab> --domain <域>` 建详情文件；文件名、文头、固定小节由 CLI 生成，不手写。
   - 只留一句话或一个编号的条目不收。
 - 无台账则在收尾审查报告列出，提示补建，不做「小改动」豁免。
 
