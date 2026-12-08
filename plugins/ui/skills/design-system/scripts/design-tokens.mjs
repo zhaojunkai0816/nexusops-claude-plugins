@@ -35,6 +35,7 @@ const TOP_LEVEL = new Set([
   'description',
   'preset',
   'colors',
+  'colorsDark',
   'typography',
   'rounded',
   'spacing',
@@ -91,9 +92,40 @@ export function validateTokens(tokens) {
   for (const group of ['colors', 'rounded', 'spacing']) {
     validateSimpleGroup(tokens, group, errors, group === 'colors')
   }
+  validateColorsDark(tokens, errors)
   validateTypography(tokens, errors)
   validateComponents(tokens, errors)
   return errors
+}
+
+/**
+ * 校验 colorsDark 暗色变体分组：值形态与 colors 一致，且键集必须与 colors 完全对齐。
+ * 键不对齐（缺漏或多余）会让暗色切换出现漏变体或死键，直接判错。
+ * @param {object} tokens - 令牌对象。
+ * @param {string[]} errors - 错误收集数组。
+ * @returns {void}
+ */
+function validateColorsDark(tokens, errors) {
+  if (tokens.colorsDark === undefined) {
+    return
+  }
+  if (!isPlainObject(tokens.colorsDark)) {
+    errors.push('colorsDark 必须是对象')
+    return
+  }
+  validateSimpleGroup(tokens, 'colorsDark', errors, true)
+  const base = Object.keys(tokens.colors ?? {})
+  const dark = Object.keys(tokens.colorsDark)
+  for (const key of base) {
+    if (!dark.includes(key)) {
+      errors.push(`colorsDark 缺少暗色值: ${key}`)
+    }
+  }
+  for (const key of dark) {
+    if (!base.includes(key)) {
+      errors.push(`colorsDark 多余的键（colors 不存在）: ${key}`)
+    }
+  }
 }
 
 /**
@@ -218,6 +250,9 @@ function kebab(key) {
 
 /**
  * 生成 CSS 主题变量（Tailwind 4 `@theme` 或纯 CSS `:root`）。
+ *
+ * 输入含 colorsDark 时，主块之后追加 `.dark` 覆盖块（仅颜色）：主题切换由运行时
+ * 在 html 上挂 .dark class 完成，工具类引用的 `var(--color-*)` 在该作用域内自动改写。
  * @param {object} tokens - 已校验的令牌对象。
  * @param {string} [format] - `tailwind`（默认）或 `css`。
  * @returns {string} CSS 文本。
@@ -253,6 +288,13 @@ export function renderCss(tokens, format = 'tailwind') {
     }
   }
   lines.push('}')
+  if (isPlainObject(tokens.colorsDark) && Object.keys(tokens.colorsDark).length > 0) {
+    lines.push('.dark {')
+    for (const [name, value] of Object.entries(tokens.colorsDark)) {
+      lines.push(`  --color-${name}: ${value};`)
+    }
+    lines.push('}')
+  }
   return `${lines.join('\n')}\n`
 }
 
@@ -281,6 +323,8 @@ function resolveComponents(tokens) {
 export function renderTs(tokens) {
   const payload = {
     colors: tokens.colors ?? {},
+    // colorsDark 仅在输入声明时进入产物，保持无变体输入的生成物向后逐字节兼容
+    ...(tokens.colorsDark !== undefined ? { colorsDark: tokens.colorsDark } : {}),
     typography: tokens.typography ?? {},
     rounded: tokens.rounded ?? {},
     spacing: tokens.spacing ?? {},
