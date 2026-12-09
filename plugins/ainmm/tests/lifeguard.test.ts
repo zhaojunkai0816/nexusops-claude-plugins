@@ -152,6 +152,9 @@ const COMPACT = {
   messages: [{ role: 'user' as const, text: '压缩前', toolUses: [] }],
 }
 
+/** 会话起跑事件驱动入参（session.start 画初始水位行） */
+const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
+
 describe('lifeguard 纯函数', () => {
   test('fmtTokens：k / M 缩写', () => {
     expect(fmtTokens(10_000)).toBe('10k')
@@ -278,6 +281,29 @@ describe('session.measure 驱动水位状态行', () => {
     } as SessionUsage
     await $.session.measure(measure({}))
     expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
+  })
+})
+
+describe('session.start 初始水位行', () => {
+  test('新会话开局画 0%，首个 measure 覆盖为真实值', async ($, on) => {
+    const { statuses, sidRef } = wire(on)
+    await $.session.start(START)
+    expect(statuses.at(-1)).toBe(`上下文 0/1M（0%）${sid8Of(sidRef)}`)
+    await $.session.measure(measure({ tokens: 400_000, window: DEFAULT_WINDOW_TOKENS }))
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
+  })
+
+  test('进程带历史读数启动（--resume）：开局画真实值', async ($, on) => {
+    const { statuses, usageRef, sidRef } = wire(on)
+    usageRef.value = usageAt(40)
+    await $.session.start(START)
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
+  })
+
+  test('无 UI 会话（status 抛错）：fail-open 不阻塞 session.start', async ($, on) => {
+    const { uiFails } = wire(on)
+    uiFails.on = true
+    await expect($.session.start(START)).resolves.toBeDefined()
   })
 })
 

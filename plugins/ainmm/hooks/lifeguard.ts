@@ -8,6 +8,8 @@ import { register as registerObservation } from './register'
 //   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%）· a028e98e`、
 //      警示 `⚠ 上下文 740k/1M（74%）· a028e98e`、临终 `上下文 870k/1M（87%）· 预计还剩约 5 轮`
 //      （估算样本不足改「上下文将满」）。健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
+//      会话起点（session.start）先画一行：新会话 0/1M（0%），进程带 --resume 启动时
+//      usage 有历史读数就画真实值——打开会话即见，不等首轮。
 //      尾缀常驻会话 id 前 8 位，对齐 .claude/logs/hook/sessions/<日期>-<sid8>/ 目录名方便定位。
 //   2. 85% 将满预警：跨越一次 toast，剩余轮数 = 压缩线余量 ÷ 近 5 轮平均增量向下取整；
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
@@ -317,12 +319,30 @@ function applyCompact(): void {
 /**
  * 注册水位监控的 hook：全部 observe——next(e) 直通、.catch fail-open、全程 try/catch 静默；
  * 单模块装载：先装配既有观测采集（./register 原样复用），再装配本引擎。
- * 会话复位走事件首发哨兵（ensureSameSession），不占 session.start——官方规则该事件无 matcher
- * 每插件只能注册一次；session.measure / turn.complete / session.compact 用 matcher-ful 声明
- * 与观测采集多路共存。
+ * 会话起点由 matcher-ful session.start 画初始行（新会话 0%，resume 有读数画真实值），
+ * 会话复位仍走事件首发哨兵（ensureSameSession）；session.start / measure / turn.complete /
+ * session.compact 均用 matcher-ful 声明，与观测采集多路共存。
  */
 export function register(on: On, options: PluginOptions | undefined) {
   registerObservation(on, options)
+
+  // 会话起点：先画一行初始水位。引擎在首个请求前没有 tokens 读数（usage() 缺失字段不补 0）——
+  // 新会话按 0 画（尚未产生请求），进程带 --resume 启动时 usage 有历史读数就画真实值；
+  // 首个 measure / turn 到达后覆盖。matcher-ful 声明（cwd 是 SessionStartInput 必有字段）
+  // 与观测采集的无 matcher 注册共存（同 register.ts 备案）。
+  on('session.start', { cwd: /.*/ }, async ($, e, next) => {
+    const result = await next(e)
+    try {
+      await ensureSameSession($)
+      const u = await $.session.usage().catch(() => undefined)
+      S.lastTokens = numOf(u?.context.tokens) ?? 0
+      S.lastPercent = percentOf(S.lastTokens, DEFAULT_WINDOW_TOKENS)
+      applyWaterState($)
+    } catch {
+      // 静默红线：开局画行失败不阻塞会话
+    }
+    return result
+  }).catch(async (_$, _e, next) => next(_e))
 
   // 轮次收尾兜底：measure 缺席的老运行时/丢推的轮次照常走表（fire-and-forget）。
   // 子代理轮（带 agentId）不计——「水位」按主循环会话口径。
