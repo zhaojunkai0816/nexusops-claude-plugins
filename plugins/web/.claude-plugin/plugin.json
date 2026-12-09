@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "web",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）+ 多包 workspace 编码纪律。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
   "author": {
     "name": "zhaojunkai"

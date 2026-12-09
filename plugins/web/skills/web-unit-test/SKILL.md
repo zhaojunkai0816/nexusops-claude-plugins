@@ -51,7 +51,7 @@ act(() => { result.current.inc(); result.current.inc(); result.current.inc() })
 expect(result.current.count).toBe(2)
 ```
 
-- 依赖响应式或组件上下文的 Vue composable 用 `withSetup`，写法见 `vue:vue-test`。
+- 依赖响应式或组件上下文的 Vue composable 用 `withSetup` 临时挂宿主组件。
 - 纯函数逻辑直接调用。
 - 测返回值与副作用，不测内部 ref/state 名字。
 
@@ -66,7 +66,7 @@ expect(await screen.findByRole('alert')).toHaveTextContent('用户名不能为�
 expect(onSubmit).not.toHaveBeenCalled()
 ```
 
-- Vue 侧用 `@vue/test-utils` 的 `mount` / `trigger` / `emitted`，写法见 `vue:vue-test`。
+- Vue 侧用 `@vue/test-utils` 的 `mount` / `trigger` / `emitted`。
 - 本 skill 只给跨框架通用纪律。
 
 ## 三、断言三原则
