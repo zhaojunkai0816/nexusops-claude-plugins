@@ -38,7 +38,7 @@ skills:
 | `security:frontend-anti-tamper` | 条件加载 | 任务涉前端反调试、防爬或防扒取等防护功能，含决策树、探测器选型、误伤控制 |
 
 - 攻击面清单在 skill 的 references 里，不凭记忆。
-- 项目 rules 有安全相关约定或 known-bad-patterns 时先读（`/project:new` 已实例化填实）。缺失如实标待确认，不凭记忆。
+- 项目 rules 有安全相关约定或 known-bad-patterns 时先读（`/ainmm:project-new` 已实例化填实）。缺失如实标待确认，不凭记忆。
 
 ## 工作流程
 

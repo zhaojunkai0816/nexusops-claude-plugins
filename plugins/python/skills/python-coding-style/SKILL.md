@@ -78,7 +78,7 @@ test -f alembic.ini && echo "alembic"
 - 边界模型化：外部数据（body / query / 环境变量 / 消息 / 第三方返回）先过 pydantic。
 - 禁裸 dict 跨层：dict 进 service 后字段名无任何保证。
 - 依赖方向单向：api → service → repository → models，`import-linter` 强制（命令 `lint-imports`）。
-- 分层契约配置见 `project:project-scaffold`（Python 无包可见性）。
+- 分层契约配置见 `ainmm:project-scaffold`（Python 无包可见性）。
 - 显式胜隐式：禁 `**kwargs` 透传业务参数、禁全局可变状态、禁 import 副作用初始化。
 - 可变默认参数用 `None` 哨兵或 `default_factory`，不用可变对象做默认值。
 - 时间统一 timezone-aware，禁 naive `datetime`。
@@ -97,7 +97,7 @@ test -f alembic.ini && echo "alembic"
 
 - 公开函数 / 类写 docstring，ruff `D` 随 `ruff check` 跑，模块 / 类 / 公开函数与方法必须有。
 - docstring 一句话说明「做什么 + 边界」，不写实现细节。
-- 中文兼容配置见 `project:project-scaffold` 工程标准。
+- 中文兼容配置见 `ainmm:project-scaffold` 工程标准。
 - 非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注。
 - 需求 ID 写全带域前缀，不写裸 `AC5` / `§4.1`，不写 URL / 链接。
 - 禁「二轮 / 拍板 / 待确认」过程语言。

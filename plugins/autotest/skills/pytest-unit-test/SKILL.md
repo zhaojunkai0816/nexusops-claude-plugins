@@ -83,7 +83,7 @@ def test_unique_int_code_length():
 - 测试命令一律 `uv run pytest unit_tests/`，测试依赖放 `[dependency-groups] dev`。
 - 禁新项目用 poetry / pip / black / isort / flake8。
 - 存量项目必须迁移到 uv + ruff，迁移完成前可临时 `poetry run pytest` / `pytest`，列为阻塞项，不得作为终态。
-  - 配置模板与存量迁移步骤见 `project:project-scaffold` 工程标准（pyproject 模板 + black 迁移指引）。
+  - 配置模板与存量迁移步骤见 `ainmm:project-scaffold` 工程标准（pyproject 模板 + black 迁移指引）。
 
 ## pytest-cov 覆盖率集成
 

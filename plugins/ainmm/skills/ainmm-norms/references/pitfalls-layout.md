@@ -1,6 +1,6 @@
 # 陷阱清单三层结构约定（项目侧）
 
-> 本文件是 `/project:new` 生成项目侧陷阱产物时的结构约定：拆三层，rules/ 只留红线索引（会话全量自动加载，常驻省 token），完整清单下沉 `.claude/pitfalls/`（按需读，不占常驻），P0/P1/P2 分级定落点。nexusops 实测全集全量加载 24 文件 / 2732 行 / 231KB，rules/ 放不下全集。
+> 本文件是 `/ainmm:project-new` 生成项目侧陷阱产物时的结构约定：拆三层，rules/ 只留红线索引（会话全量自动加载，常驻省 token），完整清单下沉 `.claude/pitfalls/`（按需读，不占常驻），P0/P1/P2 分级定落点。nexusops 实测全集全量加载 24 文件 / 2732 行 / 231KB，rules/ 放不下全集。
 
 ## 反模式分级（P0 / P1 / P2，借鉴淘天 AI Coding 文章）
 
@@ -16,10 +16,10 @@
 
 ## 条目准入与升维（付费制）
 
-条目只收踩过的，不按栈凑百科；seed 出的项目侧文件首行加 `投影：canonical=ainmm:ainmm-init references/pitfalls/<栈>-pitfalls.md`，本地只改项目特化条目，改正典走底稿。
+条目只收踩过的，不按栈凑百科；seed 出的项目侧文件首行加 `投影：canonical=ainmm:harness-init references/pitfalls/<栈>-pitfalls.md`，本地只改项目特化条目，改正典走底稿。
 
 - 准入三问占其一：近版本生态断层（模型训练数据不可靠，如 Boot 4 starter 换名）；团队裁定（禁 hutool、Snowflake 序列化 String）；项目侧实测 AI 复发 ≥2 次（评审驳回 / 返工有现场）。
-- 升维：第 1 次踩坑落项目侧栈文件；同类复发 ≥2 次且跨项目通用 → 提议升 ainmm-init 底稿（迁移草稿，人在插件仓库发版）；高频致命且 ≥3 次 → 升第 1 层红线精选。
+- 升维：第 1 次踩坑落项目侧栈文件；同类复发 ≥2 次且跨项目通用 → 提议升 harness-init 底稿（迁移草稿，人在插件仓库发版）；高频致命且 ≥3 次 → 升第 1 层红线精选。
 - 淘汰：断层条目训练数据追平或跨 2 个大版本后删；无复发记录的条目深审从严复判。
 - 没踩过的不写；底稿清空即删文件，不留空壳（python / go 已无底稿）。
 
@@ -71,7 +71,7 @@
 
 内容 = 该栈完整陷阱清单：
 
-- 通用骨架：`ainmm:ainmm-init` 的 [references/pitfalls/](../../ainmm-init/references/pitfalls/) 底稿（java / react / vue / pytest / general），无底稿的栈（python / go 等）由项目发现填实，不预写教科书。
+- 通用骨架：`ainmm:harness-init` 的 [references/pitfalls/](../../harness-init/references/pitfalls/) 底稿（java / react / vue / pytest / general），无底稿的栈（python / go 等）由项目发现填实，不预写教科书。
 - 项目特化填实：Grep 项目代码库发现项目专属陷阱（项目特有的类/包/约定/已知债），整理进对应栈文件，「反例 → 正例 → 错因」结构。
 - 新增项目专属陷阱前与用户确认（不臆造）。
 
@@ -90,7 +90,7 @@
 
 rules/known-bad-patterns.md 自动加载时，Claude 看到头部「完整清单在 .claude/pitfalls/，涉该栈时主动读」+ 索引段。编码/审查涉及某栈（如写 Java 后端代码），Claude 按索引主动 Read `.claude/pitfalls/java-pitfalls.md` 对照避坑。这个"触发"靠 rules 版的索引句 + agent 的栈判断。
 
-## ainmm-init 生成判定
+## harness-init 生成判定
 
 - `.claude/rules/known-bad-patterns.md` 不存在 → 生成红线精选 + 索引版（~100 行）。
 - `.claude/pitfalls/` 不存在 → 建目录 + 按检测到的栈生成各栈完整清单文件。

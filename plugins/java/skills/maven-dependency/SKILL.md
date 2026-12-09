@@ -12,7 +12,7 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 
 边界（各归各处，本 skill 不越界）：
 
-- 自身模块版本的 freeze / bump → `project:version-management` 与项目 versioning 规则。
+- 自身模块版本的 freeze / bump → `ainmm:version-management` 与项目 versioning 规则。
 - 红线拦截 → lint CLI 仓的规则流程。
 - 漏洞审查 → `security:audit`。
 - 框架级升版 → `refactor:refactoring` 的 uplift 轨。

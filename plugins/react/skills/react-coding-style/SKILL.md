@@ -110,7 +110,7 @@ src/
 - 验证方式：Lighthouse CI / bundle / React Profiler 见 `web:web-performance-testing`。
 - 评估必做不等于微优化必做：判定不是热点的，不撒 `useMemo`/`memo`。不做是评估后的结论，不是跳过评估的理由。
 
-> 项目真实 Gate 命令以项目 rules 为准。缺失按 `ainmm:ainmm-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（分工见该底稿「前端可视化验证」节）。
+> 项目真实 Gate 命令以项目 rules 为准。缺失按 `ainmm:harness-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（分工见该底稿「前端可视化验证」节）。
 
 ## 七、踩坑返工
 
@@ -120,7 +120,7 @@ src/
 - `Number()` 截断后 id 不匹配，用 string 接收/比较。
 - 样式不硬编码：颜色/间距走语义 token（`src/styles/tokens.css` 等）或组件库变量。
 - 禁原生色阶/任意值色/裸 `style={{color:'#xxx'}}`（主题/暗色切换失效）。
-- 语义 token 层是项目标准：新项目先建 token 层再写组件（`/project:new` 前端形态含此项）。
+- 语义 token 层是项目标准：新项目先建 token 层再写组件（`/ainmm:project-new` 前端形态含此项）。
 - 存量项目改到即迁，token 文件位置按项目现状。
 
 ## 八、提交规范

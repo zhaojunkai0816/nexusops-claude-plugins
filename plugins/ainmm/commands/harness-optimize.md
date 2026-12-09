@@ -36,7 +36,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, TodoWrite, AskUserQue
 
 ## 前置检查（缺失如实报，不静默降级）
 
-1. 项目存在 harness 资产（发现式，以项目现状为准）：AGENTS.md / CLAUDE.md / `.claude/rules` / `.claude/skills` / `.claude/commands` / `.claude/agents` / `docs/` / `.claude/settings.json` 任一存在。全无 → 如实报「无 harness 可优化」，建议 `/project:new`。
+1. 项目存在 harness 资产（发现式，以项目现状为准）：AGENTS.md / CLAUDE.md / `.claude/rules` / `.claude/skills` / `.claude/commands` / `.claude/agents` / `docs/` / `.claude/settings.json` 任一存在。全无 → 如实报「无 harness 可优化」，建议 `/ainmm:project-new`。
 2. 探测 `nexusops-insight` 与 `nexusops-knowledge`；缺失时对应确定性检查标「CLI 未装」，静态审查照做。
 3. 探测全局观测台账 `~/.nexusops/observation/events.log`；没有 → 使用维度标「无数据」。
 4. 报规模预期：要扫的资产文件数、文档数与报告规模；用户可缩小范围。

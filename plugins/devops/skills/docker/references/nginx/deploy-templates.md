@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `nginx-web` | `Dockerfile.web`（宿主构建 dist 只 COPY）、`nginx.conf`（SPA + `/api` 剥前缀反代） | `deploy/` |
 
-渲染由 `/project:new` 执行（条目 `nginx-web`）；变量见下表。
+渲染由 `/ainmm:project-new` 执行（条目 `nginx-web`）；变量见下表。
 
 ## 二、变量
 

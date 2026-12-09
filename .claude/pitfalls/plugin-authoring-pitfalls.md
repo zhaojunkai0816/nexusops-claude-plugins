@@ -72,18 +72,18 @@ agent/command 引用 skill 时：
 
 **读项目 verification-gates 的合规判例**（2026-11-17 skill 全量评审立的边界，2026-11-17 评审中两批代理判定冲突后统一）：通用方法论 skill 读项目 `.claude/rules/verification-gates.md` 拿真实 Gate 命令，**同时满足以下两条才合规，任一不满足即本反模式**：
 
-1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 `ainmm:ainmm-init` 门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
+1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 `ainmm:harness-init` 门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
 2. **自述自洽**：skill 自身声明了「自包含 / 不读项目本地文件」的，正文不得再写读项目 rules 的路径——声明与行为矛盾本身即违规。实例：java-coding-style 一处声明自包含、另一处写读 verification-gates.md → 判违规整改；react / vue / python 同类写法因有通用兜底且无自相矛盾的声明 → 判合规。
 
 ### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
 
-agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/project:new` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:project-new` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `ainmm:ainmm-init` 的 references，known-bad-patterns / collaboration-contract 骨架在 `ainmm:ainmm-norms` 的 references——都是 `/project:new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/project:new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `ainmm:harness-init` 的 references，known-bad-patterns / collaboration-contract 骨架在 `ainmm:ainmm-norms` 的 references——都是 `/ainmm:project-new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:project-new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
 > 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
 
@@ -323,7 +323,7 @@ skill description 的触发词只管**主会话自动触发**；角色 agent 是
 - **生产端**：哪个角色 agent 干这活？把 skill 加进它的必载/按需清单（带触发判定：什么批次加载，如「凡落接口层即载，不等用户提『文档』」）。
 - **审查端**：纪律类 skill 对应的审查门（code-reviewer 等）加对照条目——开发端漏了审查端要能拦住（两道门独立，别指望一道）。
 - **中继可达**：自包含方法论 skill 经核心 skill 的规则来源索引中继也算接线（如 java-coding-style 规则来源列全插件专项），但中继 ≤ 一跳，别指望三级传递。
-- **判定要不要接**：工具型/直驱型不接——用户主动调的（/project:new）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
+- **判定要不要接**：工具型/直驱型不接——用户主动调的（/ainmm:project-new）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
 
 ---
 
@@ -544,7 +544,7 @@ src/features/<domain>/{pages,components,api.ts,types.ts}
 - **两套域划分**：文件路由框架下路由目录本身就是页面边界，再建平行的 `src/features/` 树，路由与实现脱节，改一个业务要跨两棵树找。
 - **共享无处安放**：自造体系常把共享挤进 feature 内部或另开 `shared/`；而生态惯例本来就是「页面目录 + 顶层共享层（components/api/hooks/stores/utils）」——顶层共享目录是常规，不是缺陷。
 - **目录组织是项目特化**：通用 skill 只该给判定原则（页面放哪、共享何时提升），不能一刀切规定目录名；名字按生态/框架/项目现状定。
-- 实证：`/project:new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
+- 实证：`/ainmm:project-new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
 
 ### 正例
 
@@ -1112,7 +1112,7 @@ where=guardian
 
 ### 反例三：同一事实复制进 N 个 agent/skill（跨插件样板段）
 
-- ❌ 10 个 agile-dev agent 各自复制同一段：「`/project:new` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
+- ❌ 10 个 agile-dev agent 各自复制同一段：「`/ainmm:project-new` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
 - ❌ 同一「怎么加载 ainmm-norms」的解释同时出现在 agent 正文与 ainmm README。
 - ✅ 装载规则只在 `plugins/agile-dev/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
 

@@ -123,12 +123,12 @@ D5 自进化      ████░░░░░░  8/20
 #### 按转型拉规范
 
 5. 按转型主动拉规范细节（不被动等问）：
-   - 涉及 Gate 升级 → `ainmm:ainmm-init` 的 `references/verification-gates.md`（门禁底稿）。
-   - 涉及版本管理 → `project:version-management` 给提交规范、版本纪律、功能点变更记录与发布说明。
+   - 涉及 Gate 升级 → `ainmm:harness-init` 的 `references/verification-gates.md`（门禁底稿）。
+   - 涉及版本管理 → `ainmm:version-management` 给提交规范、版本纪律、功能点变更记录与发布说明。
      - 该 skill 禁自动加载：直接读其 references，或用户要求时用。
    - 涉及契约（→ML3）→ `ainmm:ainmm-norms` 的 collaboration-contract 给 DbC、置信度路由、SOP 写法。
-   - 涉及踩坑沉淀 → `ainmm:ainmm-init` 的 `references/pitfalls/` 底稿给清单范例。
-     - 通用协作陷阱读 `ainmm:ainmm-init` 的 `references/pitfalls/general.md`。
+   - 涉及踩坑沉淀 → `ainmm:harness-init` 的 `references/pitfalls/` 底稿给清单范例。
+     - 通用协作陷阱读 `ainmm:harness-init` 的 `references/pitfalls/general.md`。
    - 涉及 memory 机制 → 看项目 `AGENTS.md`「记忆」段给存放约定。
    - 涉及知识库建设 → `ainmm:ainmm-knowledge`：结构查 references/structure.md。
      - 内容查 `ainmm:ainmm-knowledge` 的 references/content.md。

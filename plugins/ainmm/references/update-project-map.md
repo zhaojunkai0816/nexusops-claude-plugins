@@ -15,7 +15,7 @@
 - 工作树隔离段：git 项目应含该段。缺 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「工作树隔离」段机械补，分支名取 `git branch --show-current`；非 git 项目不补。项目 `.claude/settings.json` 缺 `worktree.baseRef: head` → 机械补（已有不覆盖）。
 - monorepo 模块清单：「仓库布局」表行 ↔ 实际模块目录。
   - 新模块目录未入表 → 补行（机械同步，可自动修）；表列模块已删 → 提议清行（用户确认）。
-  - 新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 `ainmm:ainmm-init`）；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量。
+  - 新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 `ainmm:harness-init`）；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量。
 
 ### 去重对账
 
@@ -81,4 +81,4 @@
 
 ## 项目骨架漂移（条件）
 
-- 项目有构建文件 / `.scaffold.json` / 前端部件，但骨架与团队标准漂移（依赖 / 脚本 / 配置缺失或落后）→ 按 `project:project-scaffold` 的「二、对账」节对账，三分类处置（缺 → 补 / 漂 → 问 / 按需 → 跳），确认后补齐；不覆盖项目自有配置。
+- 项目有构建文件 / `.scaffold.json` / 前端部件，但骨架与团队标准漂移（依赖 / 脚本 / 配置缺失或落后）→ 按 `ainmm:project-scaffold` 的「二、对账」节对账，三分类处置（缺 → 补 / 漂 → 问 / 按需 → 跳），确认后补齐；不覆盖项目自有配置。

@@ -1,5 +1,0 @@
-#!/bin/sh
-# 生成自 ainmm-init（install-git-hooks.py）——改接线改模板，勿手改生成物。
-root="$(git rev-parse --show-toplevel)"
-bash "$root/scripts/commit-gate.sh" || exit $?
-{{PRE_COMMIT_EXTRA}}

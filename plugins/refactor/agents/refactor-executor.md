@@ -38,7 +38,7 @@ memory: project
   - 项目 `AGENTS.md`「关键编码约定」与「禁止事项」段——项目栈特化约定（版本/库选型/依赖方向/注释门）是更具体的真相源，与栈 skill 冲突时**从项目**
   - 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行：verification-gates 拿真实 Gate 命令（多栈各自跑）、known-bad-patterns 拿红线精选（完整清单按需读 `.claude/pitfalls/<栈>-pitfalls.md`）；缺失按本方法论执行，不凭记忆、不阻塞。
   - 项目自有 skill（`.claude/skills/` 下项目自建的）——按其 description 与单元触达面加载（存在则用，项目自己沉淀的工艺优先）
-  - 均缺失如实标待确认（项目未 init 建议 `/project:new`），不阻塞、不凭记忆
+  - 均缺失如实标待确认（项目未 init 建议 `/ainmm:project-new`），不阻塞、不凭记忆
 
 **加载纪律**：未加载不开始；多栈单元各栈 skill 都要载；未装/被拒 → 如实标注按通用方法执行，列为待确认点。
 

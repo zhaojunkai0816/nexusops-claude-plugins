@@ -24,7 +24,7 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 
 ## 技术基线
 
-Python 3.13 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-settings · SQLAlchemy 2.0 + Alembic · asyncpg/psycopg 3 · httpx · pytest。**工具链强制 uv + ruff + pytest**（禁新项目 poetry/pip/black/isort/flake8，存量必须迁移）；工具链配置标准（pyproject 模板、依赖准入、存量迁移）由 `/project:new` 按工程标准落骨架与对账。
+Python 3.13 · uv · ruff · mypy strict · FastAPI · pydantic v2 + pydantic-settings · SQLAlchemy 2.0 + Alembic · asyncpg/psycopg 3 · httpx · pytest。**工具链强制 uv + ruff + pytest**（禁新项目 poetry/pip/black/isort/flake8，存量必须迁移）；工具链配置标准（pyproject 模板、依赖准入、存量迁移）由 `/ainmm:project-new` 按工程标准落骨架与对账。
 
 ## 为什么没有 lint hook
 

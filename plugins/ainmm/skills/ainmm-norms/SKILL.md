@@ -48,7 +48,7 @@ user-invocable: false
 
 - 性能验证由 `performance` 插件按发布 / 里程碑执行。
 - 判定口径与命令以项目 `.claude/rules/verification-gates.md` 为准。
-- 底稿在 `ainmm:ainmm-init` 的 `references/verification-gates.md`。
+- 底稿在 `ainmm:harness-init` 的 `references/verification-gates.md`。
 - 项目侧命令走 `scripts/` 脚本入口，规则只写入口。
 
 ## 代码探索
@@ -82,7 +82,7 @@ user-invocable: false
 
 ## 上下文骨架
 
-`/project:new` 用以下模板：
+`/ainmm:project-new` 用以下模板：
 
 - AGENTS.md：100-200 行地图。
 - `docs/README.md`：目录表。
@@ -94,7 +94,7 @@ user-invocable: false
 
 ## 版本管理
 
-版本方法与 Gate0 见 `project:version-management`。退役契约对账由 `/ainmm:harness-update` 消费 [retired-contracts.md](references/retired-contracts.md)。
+版本方法与 Gate0 见 `ainmm:version-management`。退役契约对账由 `/ainmm:harness-update` 消费 [retired-contracts.md](references/retired-contracts.md)。
 
 本 skill 保留三件默认装：
 
@@ -108,7 +108,7 @@ user-invocable: false
 | --- | --- | --- |
 | 红线精选与索引 | `.claude/rules/known-bad-patterns.md` | 自动 |
 | 完整清单 | `.claude/pitfalls/<stack>-pitfalls.md` | 按需 |
-| 底稿 | `ainmm-init/references/pitfalls/` | init 自 seed |
+| 底稿 | `harness-init/references/pitfalls/` | init 自 seed |
 
 三层结构约定见 [pitfalls-layout.md](references/pitfalls-layout.md)。python / go 无底稿，项目侧发现后填实。
 

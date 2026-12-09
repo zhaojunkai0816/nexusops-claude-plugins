@@ -44,4 +44,4 @@ nexusops-plugins lint <file.vue|.ts|.css | dir>
 
 - **react 插件**：React 栈编码方法论 + lint（`.tsx/.ts/.css`）——本插件管 Vue 栈（`.vue/.ts/.css`）；`.ts` 重叠按项目启用哪套插件定，不双装混用。
 - **ui-ux-pro-max**：UI/UX 设计知识查询——设计归它，Vue 编码归本插件。
-- **antd 插件（对照组）**：ant-design 官方 CLI 收录（离线知识快照，纯 CLI、不注册常驻 MCP）。**Element Plus 无官方对等物（无官方 CLI/MCP，社区 element-plus-mcp 等非官方、LLM 组件生成器性质非知识快照），故不做 EP 独立收录插件**——EP 高频陷阱（按需导入/ElMessage 上下文/暗色 css-vars/value-format/.el- 定制）进 ainmm-init 底稿 vue-pitfalls「Element Plus」节；API 写不准查官方文档站。演进路径：EP 官方日后出 CLI/MCP，按 antd 同模式收录。
+- **antd 插件（对照组）**：ant-design 官方 CLI 收录（离线知识快照，纯 CLI、不注册常驻 MCP）。**Element Plus 无官方对等物（无官方 CLI/MCP，社区 element-plus-mcp 等非官方、LLM 组件生成器性质非知识快照），故不做 EP 独立收录插件**——EP 高频陷阱（按需导入/ElMessage 上下文/暗色 css-vars/value-format/.el- 定制）进 harness-init 底稿 vue-pitfalls「Element Plus」节；API 写不准查官方文档站。演进路径：EP 官方日后出 CLI/MCP，按 antd 同模式收录。

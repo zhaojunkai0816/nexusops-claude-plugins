@@ -8,7 +8,7 @@
 
 - 通用方法论 skill（java/react/pytest/playwright/code-review/product-design 等）**不读项目本地 `.claude/rules/`**：规则进自己 reference 或引用自家其他插件 skill；项目专属靠 agent 运行时 Grep/Read 代码现状。
 - **对照数据 ≠ 方法论外包**：把项目文件当输入数据读（REVIEW.md、Grep 项目现状）不违反。判据：拿掉项目文件后 skill 还能独立给出完整方法论吗——能就对；不能（只剩流程）就错。
-- **例外（agile-dev 编排入口/agent）**：可读项目 `.claude/rules/`（verification-gates / known-bad-patterns / collaboration-contract）拿机制实例化——存在则读、缺失如实标待确认（建议先 `/project:new`）、不凭记忆、不阻塞；只读项目版、**不加载 `ainmm:ainmm-norms` 骨架**（防双份真相源）。
+- **例外（agile-dev 编排入口/agent）**：可读项目 `.claude/rules/`（verification-gates / known-bad-patterns / collaboration-contract）拿机制实例化——存在则读、缺失如实标待确认（建议先 `/ainmm:project-new`）、不凭记忆、不阻塞；只读项目版、**不加载 `ainmm:ainmm-norms` 骨架**（防双份真相源）。
 - **引用方向单向 agent → skill**：skill（含 references）不反向点名消费它的 agent/command；分工说明只放插件 README / plugin.json description，description 不写归属路由（反模式八）。同插件 command↔skill 装配接线可一句带过（同版本同发版，不构成跨插件耦合）。
 - **引用用完整 `插件名:skill名`**：禁裸插件名；本 marketplace 已收录同源插件的用自家版；未收录外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用。
 

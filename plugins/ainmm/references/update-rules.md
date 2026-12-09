@@ -36,7 +36,7 @@ rules 是项目自定真相源：update 可以加减，但每项修改前必须�
 
 ### 版本模块形态漂移
 
-- 无 `.claude/rules/versioning.md` 但项目出现版本化交付信号 → 按 freeze 标准补装（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `ainmm:ainmm-init` 步骤 8 机制 rules 的 versioning 行）。
+- 无 `.claude/rules/versioning.md` 但项目出现版本化交付信号 → 按 freeze 标准补装（rule + `version-gate.sh` 薄入口 + pre-commit 版本行，判定同 `ainmm:harness-init` 步骤 8 机制 rules 的 versioning 行）。
 - 交付信号：新增 `CHANGELOG.md`、已有发版提交 `chore(release): vX.Y.Z`、deploy 发版流水线、多模块版本依赖。
 - 已装但项目停发版/纯文档化 → 提议退场。两向都要用户确认。
 

@@ -86,7 +86,7 @@ nexusops:
         plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
           - 语义待定
           - 风险待定
-        plugins/project/skills/project-scaffold/SKILL.md:
+        plugins/ainmm/skills/project-scaffold/SKILL.md:
           - 暂缓该部件
           - deprecated
         # 同插件 skill 派发自家只读盲审子代理，非反向引用

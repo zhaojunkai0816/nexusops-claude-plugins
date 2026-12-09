@@ -160,7 +160,7 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 | outdated | 不落盘，提示 `/ainmm:harness-update` | update 修正或删除 |
 | 操作型重复流程 | memory（project） | 步骤清单 + 出现计数 |
 
-落点纪律：correction / refuted 中含团队级判例与约定的部分必须落团队载体（known-bad-patterns / pitfalls / rules / docs），否则换机器即丢。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿。该栈无底稿时先建文件再收录，单条不成清单。人在插件仓库发版。
+落点纪律：correction / refuted 中含团队级判例与约定的部分必须落团队载体（known-bad-patterns / pitfalls / rules / docs），否则换机器即丢。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:harness-init` 的 `references/pitfalls/` 对应栈底稿。该栈无底稿时先建文件再收录，单条不成清单。人在插件仓库发版。
 
 ### 纠正落在哪一层
 

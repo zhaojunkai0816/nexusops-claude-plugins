@@ -1,0 +1,5 @@
+#!/bin/sh
+# 生成自 harness-init（install-git-hooks.py）——改接线改模板，勿手改生成物。
+root="$(git rev-parse --show-toplevel)"
+bash "$root/scripts/check-ai-signature.sh" --post-commit
+{{POST_COMMIT_EXTRA}}

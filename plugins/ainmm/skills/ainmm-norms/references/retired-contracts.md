@@ -49,7 +49,7 @@
 - 旧口径：AI 禁改版本字段，人只拍板何时发，AI 不单独发版。
 - 现行口径：AI 跑 `nexusops-plugins version plan` 推导并发起发版，人只确认 major 与 publish/deploy；开发期 Unreleased 累积。
 - 检测点：`.claude/rules/versioning.md` 的版本纪律段与 AI 纪律段、`scripts/version-gate.sh` 的 `MODE`。
-- 处置：按 `project:version-management` 最新骨架改写，保留项目现状值。
+- 处置：按 `ainmm:version-management` 最新骨架改写，保留项目现状值。
 
 ## 项目级观测脚手架
 

@@ -116,5 +116,5 @@ go test -run 'TestIssue' ./internal/handler # 受影响用例
 - 覆盖率看关键路径，不追 100%。
 - 无断言的执行也算覆盖，行覆盖率不证明行为正确。
 - 新增代码看 diff 覆盖更有约束力，优于总量。
-- 覆盖率 ratchet 配置归 `project:project-scaffold` 工程标准。
+- 覆盖率 ratchet 配置归 `ainmm:project-scaffold` 工程标准。
 - 覆盖率命令见 [`references/patterns.md`](references/patterns.md) 的覆盖率节。

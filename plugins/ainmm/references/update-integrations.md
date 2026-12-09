@@ -6,7 +6,7 @@
 
 ### 适用前提
 
-项目 `project.yaml` 的 `nexusops.code_review_graph.enabled` 为 true（已接入）或 `ainmm:ainmm-init` 步骤 11 的 CRG 信号命中（如 `.mcp.json` 有条目）。两者皆无则跳过：未接入项目只在有图谱诉求时提议接入，不主动推销。
+项目 `project.yaml` 的 `nexusops.code_review_graph.enabled` 为 true（已接入）或 `ainmm:harness-init` 步骤 11 的 CRG 信号命中（如 `.mcp.json` 有条目）。两者皆无则跳过：未接入项目只在有图谱诉求时提议接入，不主动推销。
 
 ### 五面对账
 
@@ -16,7 +16,7 @@
 - 图谱已建：每仓 `<repo>/.code-review-graph/graph.db` 存在且 >0 字节。缺 → 该仓没 build，`register` 过不等于建过图。
 - hook 已装：每仓 `.git/hooks/post-commit` 存在且可执行。
 - MCP 条目：`.mcp.json` 有 `mcpServers.code-review-graph`，command 是 `uvx`，且 args 含 `serve` 子命令（缺了 MCP 连不上；`mcp` 别名一并改 `serve`）；本机绝对路径不提交，`.mcp.json.example` 必须写 `uvx`；`.gitignore` 排除 `.mcp.json`。
-- AGENTS.md「代码探索」段在位：接入项目应含该段。缺 → 机械补，模板见 `ainmm:ainmm-init` 的 references/templates/AGENTS.md.tmpl「代码探索」段；`repos` 与实际仓清单一致，新仓入配置后补行，仓外参考仓路径在 `project.local.yaml` 的 KEY。
+- AGENTS.md「代码探索」段在位：接入项目应含该段。缺 → 机械补，模板见 `ainmm:harness-init` 的 references/templates/AGENTS.md.tmpl「代码探索」段；`repos` 与实际仓清单一致，新仓入配置后补行，仓外参考仓路径在 `project.local.yaml` 的 KEY。
 
 ### 修正动作
 
@@ -51,7 +51,7 @@
 ### 版本与提交门禁脚本
 
 - Gate0 版本门禁（仅已启用版本模块的项目；未启用跳过，没装不是漂移）：
-  - `scripts/version-gate.sh` 缺失 → 提示从 `project:version-management` 补拷。
+  - `scripts/version-gate.sh` 缺失 → 提示从 `ainmm:version-management` 补拷。
   - `MODE` 与项目发版模式不符 → 提议改写（freeze ↔ bump，改写口径见 update-rules.md「版本规范标准升级」）；Maven 字面布局 → `POM_SYNC=1`。
   - 脚本与 ainmm 模板比对，模板变了 → 提示重拷（确认后覆盖）。
 - 提交门禁与署名校验（默认装，与版本模块无关，始终对账）：`scripts/commit-gate.sh` / `scripts/check-ai-signature.sh` 与 ainmm 模板逐字比对，模板变了 → 提示重拷（确认后覆盖）。
@@ -64,7 +64,7 @@
 
 ## project.yaml 配置分节对账
 
-`ainmm-init` 生成 `project.yaml` 并落必落键；早期项目常见整节缺失，hook 静默失效（提交不带会话 id、栈规则 0 加载都不报错）。全量同步必查。
+`harness-init` 生成 `project.yaml` 并落必落键；早期项目常见整节缺失，hook 静默失效（提交不带会话 id、栈规则 0 加载都不报错）。全量同步必查。
 
 - 必落键：`nexusops.project.name`、`nexusops.rules.provenance.enabled`、`nexusops.rules.push.protected_branches`、`nexusops.knowledge.enabled`。
   - 用 `nexusops-plugins config <键>` 逐个探测；缺键提议补（团队共享配置，确认后落盘）。
@@ -79,8 +79,8 @@
 ### 存在性与旧载体
 
 - 存在性：项目 `.claude/commands/project-workspace.md`。有源码/外部依赖的项目应有；纯文档仓可无，不算漂移。
-- 旧载体迁移：项目根存在 `PREREQUISITES.md` → 把仍有效的环境/版本/服务/KEY 信息迁进 `project-workspace` 命令（同 `ainmm:ainmm-init` 步骤 5），删除旧文件，AGENTS.md 指针改指命令。确认后执行。
-- 旧项目补建：项目有源码/外部依赖但无该命令 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「project-workspace 命令骨架」节生成（同 `ainmm:ainmm-init` 步骤 5，按项目实际裁剪），确认后落盘。
+- 旧载体迁移：项目根存在 `PREREQUISITES.md` → 把仍有效的环境/版本/服务/KEY 信息迁进 `project-workspace` 命令（同 `ainmm:harness-init` 步骤 5），删除旧文件，AGENTS.md 指针改指命令。确认后执行。
+- 旧项目补建：项目有源码/外部依赖但无该命令 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「project-workspace 命令骨架」节生成（同 `ainmm:harness-init` 步骤 5，按项目实际裁剪），确认后落盘。
 
 ### 基线与能力清单对账
 

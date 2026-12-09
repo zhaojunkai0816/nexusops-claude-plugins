@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 > Windows 提示：文中 `python3` 命令按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
-项目演进后，harness 物料（memory / rules / docs / AGENTS.md / 项目 skills、commands、agents）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/project:new`）。
+项目演进后，harness 物料（memory / rules / docs / AGENTS.md / 项目 skills、commands、agents）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/ainmm:project-new`）。
 
 ## 开工约定
 
@@ -27,7 +27,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 ## 不做（转交）
 
-- 首次冷启动建上下文骨架 → `/project:new`；本命令只做已初始化项目的增量同步。
+- 首次冷启动建上下文骨架 → `/ainmm:project-new`；本命令只做已初始化项目的增量同步。
 - 文档生命周期治理 → `/ainmm:knowledge-curate`。
 - harness 质量审查与分级优化 → `/ainmm:harness-optimize`。
 

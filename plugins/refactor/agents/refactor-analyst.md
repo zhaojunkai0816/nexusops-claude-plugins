@@ -33,7 +33,7 @@ memory: project
 ## 必须遵守的约束（用 Skill 工具加载，MANDATORY——未加载不开始）
 
 - `refactor:refactoring` —— 方法论本体：三轨判型、状态文件体系、盘点在八阶段中的位置与产出要求
-- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿红线；缺失标「项目未 init，建议先跑 /project:new」，不凭记忆、不阻塞）。
+- 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿红线；缺失标「项目未 init，建议先跑 /ainmm:project-new」，不凭记忆、不阻塞）。
 
 **加载纪律**：未加载不开始；结论要能指出依据出处（skill 名 + 条目）；未装/加载被拒 → 如实标注按通用方法执行，列为待确认点。
 

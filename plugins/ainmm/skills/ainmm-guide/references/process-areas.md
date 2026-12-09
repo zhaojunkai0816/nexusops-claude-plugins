@@ -36,7 +36,7 @@
 - 建立 MEMORY.md，记录踩坑经验（问题→根因→解法）。
 - 上下文覆盖核心业务领域，AI 能理解业务语境。
 
-> 落地参考：项目 `AGENTS.md`「记忆」段（`/project:new` 生成）即 PA1 的工程实现。
+> 落地参考：项目 `AGENTS.md`「记忆」段（`/ainmm:project-new` 生成）即 PA1 的工程实现。
 
 ---
 
@@ -76,7 +76,7 @@
 - 验证门禁指标（通过率、平均修复时间）被监控。
 - Critic Agent 运行（AI 审 AI + 橡皮图章检测）。
 
-> 落地参考：`ainmm:ainmm-init` 的 [verification-gates.md](../../ainmm-init/references/verification-gates.md)（门序与判定口径）即 PA3 的工程实现。
+> 落地参考：`ainmm:harness-init` 的 [verification-gates.md](../../harness-init/references/verification-gates.md)（门序与判定口径）即 PA3 的工程实现。
 
 ---
 

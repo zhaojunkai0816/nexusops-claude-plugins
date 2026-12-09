@@ -12,7 +12,7 @@
 
 ## 说明
 
-- **与 agile-dev 的衔接**：`/agile-dev:design` 调度 product-manager / product-reviewer，文档格式约定（epic `_index.md` / `feature-<name>/story-*.md` / Given-When-Then AC）与本插件一致；落盘位置由项目根 `AGENTS.md`「目录结构」段「文档落点」约定（/project:new 敏捷需求流形态产物；存量 `.claude/rules/docs-convention.md` 兼容读取）决定，本 skill 只管文档形态。
+- **与 agile-dev 的衔接**：`/agile-dev:design` 调度 product-manager / product-reviewer，文档格式约定（epic `_index.md` / `feature-<name>/story-*.md` / Given-When-Then AC）与本插件一致；落盘位置由项目根 `AGENTS.md`「目录结构」段「文档落点」约定（/ainmm:project-new 敏捷需求流形态产物；存量 `.claude/rules/docs-convention.md` 兼容读取）决定，本 skill 只管文档形态。
 - **自包含**：判例库（cases-e2e.md）正反例全文内嵌，不读项目本地 rules、不外链项目样本。
 
 ## 安装

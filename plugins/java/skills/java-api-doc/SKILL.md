@@ -63,7 +63,7 @@ REST 契约怎么设计（URL / 方法语义 / 分页 / 错误码）见 `java:ja
   - 样例值会进文档页与 JSON 契约（见 `java:java-sensitive-data`）。
 - Long 雪花 ID 转 String 是 Jackson 序列化层的事（全局配置 / `@JsonSerialize`），别在文档注解上做序列化补偿。
   - 序列化约定见 `java:java-api-design`。
-  - Boot 4 默认 Jackson 3，自定义序列化器迁移见 `project:project-scaffold`。
+  - Boot 4 默认 Jackson 3，自定义序列化器迁移见 `ainmm:project-scaffold`。
 
 ## 五、需求追踪号与 OpenAPI（没有文档站点时）
 
