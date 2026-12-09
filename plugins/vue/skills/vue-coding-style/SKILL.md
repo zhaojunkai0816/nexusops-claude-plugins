@@ -84,16 +84,11 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 ### 组件库选型
 
-- 按项目既有库（Grep 确认），未定用 element-plus。
-- 只选一套，不混用。
-- 禁手搓基础控件：按钮、输入框、下拉、弹窗、表格、Toast、日期选择。手搓的控件在无障碍、主题和手感上都对不齐组件库，后续维护成本翻倍。
-- 库内能组合就不自研；仍缺再自研，并在注释记录理由。
-- 表单 API 按项目既有用法。
+- 按项目现状 Grep 确认组件库，不假设某套；表单 API 按项目既有用法。
 
 ### 响应性与通信
 
 - reactive 禁直接解构，用 `toRefs()` 或 `ref`。
-- props 解构依赖 Vue 3.5+ 编译器；低版本用 `props.x` 访问，按 `package.json` 判版本。
 - 派生值用 computed，不 watch 后赋值存 ref。
 - 副作用用 watch。
 - 通信 props down / emits up；深层共享用 provide/inject 或状态库，禁逐层透传。
@@ -118,7 +113,7 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 - 命名 `<域>-<元素>`，例如 `order-list-row`、`order-submit-btn`；项目已有约定则跟随。
 - UI 自动化经 `getByTestId` 依赖它稳定定位；缺锚点只能退化用脆弱选择器。
 - 存量缺失即债，改到哪个组件补哪个；新增代码不留缺失。
-- 组件库吞 testid 的透传坑见 `autotest:pytest-autotest` 第一节。
+- 组件库吞 testid 时按 `autotest:pytest-autotest` 的「选器优先级」处理。
 
 ## 六、状态管理
 
@@ -147,7 +142,6 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 ## 九、样式与 lint
 
-- 子组件或组件库样式用 `:deep(.el-table__row)` 只做定向覆盖；主题级定制走组件库 css 变量。
 - 颜色、间距走项目设计 token 或组件库变量，禁裸 `style="color:#xxx"` 硬编码。
 - lint 关键规则、prettier 与分层边界以项目配置为准；本 skill 管编码判据，不复制配置。
 - 新项目按基线起步，已有配置以项目为准。
@@ -212,5 +206,3 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 - 禁裸数组声明 props/emits，例如 `defineProps(['title'])`。丢类型后 TS 查不出漏传与错传。
 - 禁 `/deep/` 与 `>>>`。Vue 3 编译器不再支持，存量遗留静默失效。
 - 禁把跨域组件复制进两个 `views/` 域。两份实现漂移，改一处漏一处。
-- 禁逐次追加参数消 lint。补丁堆叠膨胀，超过 4 个收拢为参数对象。
-- Snowflake ID 禁 `Number()`。后端 Long 雪花 id 超 `Number.MAX_SAFE_INTEGER`，截断后 id 不匹配；用 string 接收、比较。

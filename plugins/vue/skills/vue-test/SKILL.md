@@ -36,7 +36,6 @@ it('触发 update 事件', async () => {
 
 - 交互、改 props、改 store 后先 `await nextTick()` 再断言 DOM。不 await 拿到的是旧 DOM。
 - 事件用 `wrapper.emitted()` 断言事件名与 payload，不监听 DOM 自定义事件字符串。
-- 禁 `wrapper.vm.$.setupState` 摸内部实例结构。需触达内部逻辑时用 `defineExpose` 显式暴露。
 - 断言经 DOM、`emitted()`、props 交互；测行为不测实现。
 
 ## 三、store 与 composable
