@@ -1,14 +1,15 @@
 ---
-name: harness-init
-description: "用户要「初始化 AI 上下文、已有项目上车、生成 AGENTS.md、建项目上下文、补机制 rules、老项目对表上下文」时加载。已有项目的 harness 初始化方法论。"
-user-invocable: false
-allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/*), Bash(python ${CLAUDE_SKILL_DIR}/scripts/*), Bash(py ${CLAUDE_SKILL_DIR}/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins *), Bash(git branch *), Bash(git rev-parse *), Bash(git status *), Bash(git ls-files *), TodoWrite, AskUserQuestion, Skill
+description: 已有项目的 harness 初始化（手动触发）：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate0 与 CRG。方法论加载 ainmm:project-harness；新项目先走 /ainmm:project-new（骨架 + 本流程）。
+argument-hint: '<初始化范围，如：只建上下文 / 老项目上车 / 只扫描看方案>'
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/*), Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/*), Bash(py ${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins *), Bash(git branch *), Bash(git rev-parse *), Bash(git status *), Bash(git ls-files *), TodoWrite, AskUserQuestion, Skill
 ---
 
-# harness-init
+# /ainmm:harness-init —— 已有项目 harness 初始化
+
+加载 `ainmm:project-harness`（MANDATORY）按其方法论执行本流程；新项目先跑 `/ainmm:project-new`（骨架 + 本流程）。本节是执行步骤，方法论（门禁/规则填实/陷阱/模板口径）在 `ainmm:project-harness`。
 
 前置：
-- 新项目先用 `ainmm:project-scaffold` 的「一、新建」搭骨架。已有构建文件或源码目录跳过。
+- 新项目骨架归 `/ainmm:project-new`；已有构建文件或源码目录跳过骨架。
 - Windows 的 `python3` 按 `python3 → python → py` 择一。
 
 模式：
@@ -38,15 +39,15 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_SKILL_DIR}/s
 ### 步骤 1：读模板与脚本
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" list
-python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" copy <模板> <目标> [--force]
-python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" check <目标>
-python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" agents AGENTS.md
-python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" workspace .claude/commands/project-workspace.md
-python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" config .
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/templates.py" list
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/templates.py" copy <模板> <目标> [--force]
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/templates.py" check <目标>
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" agents AGENTS.md
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" workspace .claude/commands/project-workspace.md
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" config .
 ```
 
-- 模板目录：`references/templates/`（`copy` 兼容省略 `.tmpl`）：
+- 模板目录：`${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/templates/`（`copy` 兼容省略 `.tmpl`）：
   - `AGENTS.md.tmpl`、`project-workspace.md.tmpl`。
   - `project.example.yaml.tmpl`、`known-bad-patterns.md.tmpl`。
 - MEMORY.md 空索引用 `nexusops-knowledge memory init`，不读模板。
@@ -88,7 +89,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" config .
 | 覆盖策略 | 未确认只补缺失 | 已有产物 |
 | 插件子集 | 按栈裁剪，恒选 `ainmm` | 写 settings |
 
-- 按需读 [assembly-decisions.md](references/assembly-decisions.md)（Q1-Q6 信号与推荐）。
+- 按需读 [assembly-decisions.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/assembly-decisions.md)（Q1-Q6 信号与推荐）。
 
 - AskUserQuestion 分两批收齐八项（单次 ≤4 题），结果写「装配方案」：装什么、跳过什么、依据。
 - Q4-Q6 是配置落盘的必答项，缺失记「待确认」，不按模板默认静默关闭。
@@ -131,14 +132,14 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/validate.py" config .
 - 生成物引用 KEY，禁写实际值。
 - 带 hook 的插件一律项目级启用；用户级全局会让 hook 在全项目触发。
 - 完成判据：五项落盘或注明跳过（`project.yaml`、`project.example.yaml`、`project.local.yaml`、`.gitignore` 行、`settings.json`），且 `validate.py config <项目根>` 退 0。
-- 机制细节见 [plugin-enablement.md](references/plugin-enablement.md)。
+- 机制细节见 [plugin-enablement.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/plugin-enablement.md)。
 
 ## 阶段二 · 上下文骨架
 
 ### 步骤 5：生成 project-workspace 命令
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" copy project-workspace.md.tmpl .claude/commands/project-workspace.md
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/templates.py" copy project-workspace.md.tmpl .claude/commands/project-workspace.md
 ```
 
 填实 → `templates.py check` + `validate.py workspace`。
@@ -205,13 +206,13 @@ MEMORY：
 
 | 文件 | 来源 |
 | --- | --- |
-| `verification-gates.md` | 本 skill `verification-gates.md` 按栈填 |
+| `verification-gates.md` | `ainmm:project-harness` 的 `references/verification-gates.md` 按栈填 |
 | `versioning.md` | 仅 Q2，读 `ainmm:version-management` |
 | `known-bad-patterns.md` | 模板 copy 后每栈 3-5 条再 check |
 | `.claude/pitfalls/<stack>-pitfalls.md` | cp `pitfalls/` 底稿加 Grep 特化 |
 | `collaboration-contract.md` | 整文件 cp `collaboration-contract.md` |
 
-载体分层边界（什么放 AGENTS / rules / pitfalls / docs）只由 AGENTS.md 模板的「上下文分层」段承载，不生成项目侧 `context-layering.md` 副本；完整方法论按需加载 `ainmm:ainmm-norms`。代码探索落 AGENTS.md 段，不落 rules。填实细节见 [rules-generation.md](references/rules-generation.md)。
+载体分层边界（什么放 AGENTS / rules / pitfalls / docs）只由 AGENTS.md 模板的「上下文分层」段承载，不生成项目侧 `context-layering.md` 副本；完整方法论按需加载 `ainmm:ainmm-norms`。代码探索落 AGENTS.md 段，不落 rules。填实细节见 [rules-generation.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/rules-generation.md)。
 
 完成判据：装配方案要求的文件逐一存在，已有机制文件与陷阱清单未被覆盖。
 
@@ -220,13 +221,13 @@ MEMORY：
 ### 步骤 9：装 Gate0 git hooks
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky] [--with-crg] [--force] [--dry-run]
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky] [--with-crg] [--force] [--dry-run]
 ```
 
 - 落 `scripts/`：`commit-gate.sh`、`check-ai-signature.sh`、`provenance.mjs`。
 - 接 `pre-commit` / `commit-msg` / `post-commit`。
 - 安装器自检溯源开关：`project.yaml` 未开 `rules.provenance.enabled` 时打印提示；脚本装了不配开关等于不生效，把提示如实转述给用户。
-- 模板在 [githooks/](references/templates/githooks/)。
+- 模板在 [githooks/](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/templates/githooks/)。
 - Q2 启用：拷 `version-gate.sh` 到 `scripts/`。
   - 源 `ainmm:version-management`，固定 `freeze`。
   - 脚本自动接 pre-commit。
@@ -238,7 +239,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
 
 ### 步骤 10：观测脚手架清理
 
-采集由插件级 hook 接管，台账落全局 `~/.nexusops/observation/`，不进 git。本 skill 不装任何观测脚手架。
+采集由插件级 hook 接管，台账落全局 `~/.nexusops/observation/`，不进 git。本流程不装任何观测脚手架。
 
 - 全新项目零动作，输出说明采集现状。
 - 旧版（≤0.10）清理：读 `.claude/settings.json` 扫 `.claude/observation/scripts/obs-capture.sh` 条目。
@@ -251,7 +252,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
 
 四件：图谱 + git hook、MCP 配置 + 权限白名单、AGENTS.md 代码探索段、验证。
 
-- 细节见 [crg-integration.md](references/crg-integration.md)。
+- 细节见 [crg-integration.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/crg-integration.md)。
 - 共享配置进 `project.yaml` 入 git。
 - 机器私有路径覆盖放 `project.local.yaml`。
 - `repo_root` 真相源在 `project.yaml` 的 `code_review_graph` 节与 `project.local.yaml`。

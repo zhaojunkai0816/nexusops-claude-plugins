@@ -2,7 +2,7 @@
 
 > `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在跑 Gate3/Gate4/Gate6 或返工收敛时链入。
 > 跑 Gate3 / Gate4 前先定作用域：默认只跑本次改动影响到的用例。全量是例外，必须有触发条件并写进证据。
-> 本页只管「跑哪些」；「跑什么命令、什么算过」以项目真实 Gate 命令为准（会话自动加载；项目未定义时按 `ainmm:harness-init` 门禁底稿的通用形态）。
+> 本页只管「跑哪些」；「跑什么命令、什么算过」以项目真实 Gate 命令为准（会话自动加载；项目未定义时按 `ainmm:project-harness` 门禁底稿的通用形态）。
 
 违反本页的典型症状：
 

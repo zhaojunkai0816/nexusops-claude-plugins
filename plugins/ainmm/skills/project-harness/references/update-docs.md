@@ -151,7 +151,7 @@
 
 真相源是项目 AGENTS.md「上下文保鲜」段；先跑 `nexusops-knowledge docs check --rule docs-tombstone --rule docs-deprecated-word` 初筛：
 
-- living 文档（AGENTS.md / docs/ / README / rules）出现「已退役 / 已删除 / 已迁移 /（原 X）」式演进史注记 → 删句或改写为现状。
+- living 文档（AGENTS.md / docs/ / README / rules）出现描述本仓内部机制增删 / 迁移的演进史注记 → 删句或改写为现状。
 - 判据：删掉该句后文档仍完整描述现状 → 它是墓碑，直接删。合法历史只进 git / `docs/decisions/` ADR / docs 文末状态段。
 - 豁免：ADR 记录裁定取代关系、状态节历史记录、README 来源节归属、外部世界弃用知识。
 - 「已废弃/已迁移/deprecated」宽词命中 → 逐条自查再删留，不全删。

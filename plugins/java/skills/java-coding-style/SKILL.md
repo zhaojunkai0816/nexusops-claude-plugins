@@ -147,7 +147,7 @@ private String code;
    - 返工只重跑失败与受影响用例。
 4. 性能影响评估：每批必做，见下节。
 
-Gate 命令以项目实际为准（项目 rules 自动加载）：Grep 项目构建脚本 / AGENTS.md 拿真实命令，拿不到就用 `ainmm:harness-init` 门禁底稿的通用形态，不凭记忆臆造。
+Gate 命令以项目实际为准（项目 rules 自动加载）：Grep 项目构建脚本 / AGENTS.md 拿真实命令，拿不到就用 `ainmm:project-harness` 门禁底稿的通用形态，不凭记忆臆造。
 
 ## 六、性能影响评估（每批必做）
 

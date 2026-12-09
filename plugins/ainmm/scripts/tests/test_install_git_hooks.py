@@ -16,9 +16,9 @@ import unittest
 from pathlib import Path
 
 AINMM = Path(__file__).resolve().parents[2]
-INIT_SCRIPTS = AINMM / "skills" / "harness-init" / "scripts"
+INIT_SCRIPTS = AINMM / "skills" / "project-harness" / "scripts"
 INSTALLER = INIT_SCRIPTS / "install-git-hooks.py"
-PRE_COMMIT_TMPL = AINMM / "skills" / "harness-init" / "references" / "templates" / "githooks" / "pre-commit.tmpl"
+PRE_COMMIT_TMPL = AINMM / "skills" / "project-harness" / "references" / "templates" / "githooks" / "pre-commit.tmpl"
 VERSION_GATE_LINE = 'bash "$root/scripts/version-gate.sh"'
 NO_VERSION_GATE_LINE = "# version 门禁未启用（项目未装 version-gate.sh）"
 

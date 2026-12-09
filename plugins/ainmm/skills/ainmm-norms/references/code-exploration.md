@@ -48,7 +48,7 @@
 
 项目侧不产 `.claude/rules/code-exploration.md`：方法论在本 skill 与手册 skill（落 rules 属复述，占常驻上下文），repo_root 速查表的实际值多为机器私有路径（仓名可共享，绝对路径不该进 git）。承载两处：
 
-- AGENTS.md「代码探索」段（接入时生成）：原则一句话 + 硬约束三句（含 deferred 先 ToolSearch 载入再调）+ 降级链一句话 + 手册指针，浓缩自本文件，判定表不复述（骨架见 `ainmm:harness-init` 的 references/templates/AGENTS.md.tmpl「代码探索」段）。
+- AGENTS.md「代码探索」段（接入时生成）：原则一句话 + 硬约束三句（含 deferred 先 ToolSearch 载入再调）+ 降级链一句话 + 手册指针，浓缩自本文件，判定表不复述（骨架见 `ainmm:project-harness` 的 references/templates/AGENTS.md.tmpl「代码探索」段）。
 - repo_root 速查表真相源 = `project.yaml` 的 `nexusops.code_review_graph`（`repos` 列表；缺省项目根）+ `project.local.yaml` 里的 `repo_root` / `workspace_root` 覆盖与 `REPO_<仓库名大写>` KEY（仓外参考仓/基座仓）。查哪个仓传哪个路径，两处合起来就是全表。
 
 存量迁移：旧版产物 `.claude/rules/code-exploration.md` 由 `/ainmm:harness-update` 的 crg 类提议迁移（速查表并进 `nexusops.code_review_graph`、原则并进 AGENTS.md 段后删除文件，`.gitignore` 对应行一并清），用户确认后执行。

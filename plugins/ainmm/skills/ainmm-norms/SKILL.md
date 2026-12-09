@@ -48,7 +48,7 @@ user-invocable: false
 
 - 性能验证由 `performance` 插件按发布 / 里程碑执行。
 - 判定口径与命令以项目 `.claude/rules/verification-gates.md` 为准。
-- 底稿在 `ainmm:harness-init` 的 `references/verification-gates.md`。
+- 底稿在 `ainmm:project-harness` 的 `references/verification-gates.md`。
 - 项目侧命令走 `scripts/` 脚本入口，规则只写入口。
 
 ## 代码探索

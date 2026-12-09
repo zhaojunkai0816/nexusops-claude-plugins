@@ -10,6 +10,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 项目演进后，harness 物料（memory / rules / docs / AGENTS.md / 项目 skills、commands、agents）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/ainmm:project-new`）。
 
+方法论加载 `ainmm:project-harness`（MANDATORY）：门禁 / rules 填实 / 陷阱 / 模板 / 同步口径以该 skill 为准，本命令只做执行与对账编排。
+
 ## 开工约定
 
 - 进度跟踪：用 TodoWrite 按「第 0 步 → 扫现状 → 列清单 → 修正 → 输出」建任务清单，进入置 in_progress、完成置 completed。
@@ -86,7 +88,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 - AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local`（无 `.yaml` 后缀）机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`。
 - `.claude/settings.local.json` 的 env 引用改为 `project.local.yaml`。
-- 绝对路径引用按 `${CLAUDE_PLUGIN_ROOT}/references/update-project-map.md`（[update-project-map.md](../references/update-project-map.md)）的「路径漂移」节改相对或 KEY。
+- 绝对路径引用按 `${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-project-map.md`（[update-project-map.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-project-map.md)）的「路径漂移」节改相对或 KEY。
 
 ### 第 0 步输出
 
@@ -94,15 +96,15 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 ## 扫现状：按类别读分类明细
 
-分类明细位于 `${CLAUDE_PLUGIN_ROOT}/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/references/update-*.md`），每份只承载一类工作流。用户点名类别就读对应份；未点名全量同步则逐份读。只看报告时扫完即止，进入「列漂移清单」。
+分类明细位于 `${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/project-harness/references/update-*.md`），每份只承载一类工作流。用户点名类别就读对应份；未点名全量同步则逐份读。只看报告时扫完即止，进入「列漂移清单」。
 
 | 类别 | 读哪份 | 管什么 |
 | --- | --- | --- |
-| memory / 学习沉淀 | [update-memory.md](../references/update-memory.md) | memory 索引与位置、学习沉淀回写 |
-| rules | [update-rules.md](../references/update-rules.md) | rules 增量同步与退役契约（必跑） |
-| docs | [update-docs.md](../references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
-| crg / 观测 / workspace / 配置 | [update-integrations.md](../references/update-integrations.md) | CRG 五面、观测台账、project.yaml 配置分节、workspace 命令 |
-| agents / 路径 / 脚本 / 骨架 / 项目组件 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维入口与脚本必要性、骨架、项目 skills / commands / agents 的机械漂移 |
+| memory / 学习沉淀 | [update-memory.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-memory.md) | memory 索引与位置、学习沉淀回写 |
+| rules | [update-rules.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-rules.md) | rules 增量同步与退役契约（必跑） |
+| docs | [update-docs.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
+| crg / 观测 / workspace / 配置 | [update-integrations.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-integrations.md) | CRG 五面、观测台账、project.yaml 配置分节、workspace 命令 |
+| agents / 路径 / 脚本 / 骨架 / 项目组件 | [update-project-map.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-project-map.md) | AGENTS/CLAUDE、路径、运维入口与脚本必要性、骨架、项目 skills / commands / agents 的机械漂移 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
 ## 插件自身 reference（plugin-refs）

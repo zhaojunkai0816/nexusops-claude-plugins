@@ -16,7 +16,7 @@
 
 ## 条目准入与升维（付费制）
 
-条目只收踩过的，不按栈凑百科；seed 出的项目侧文件首行加 `投影：canonical=ainmm:harness-init references/pitfalls/<栈>-pitfalls.md`，本地只改项目特化条目，改正典走底稿。
+条目只收踩过的，不按栈凑百科；seed 出的项目侧文件首行加 `投影：canonical=ainmm:project-harness references/pitfalls/<栈>-pitfalls.md`，本地只改项目特化条目，改正典走底稿。
 
 - 准入三问占其一：近版本生态断层（模型训练数据不可靠，如 Boot 4 starter 换名）；团队裁定（禁 hutool、Snowflake 序列化 String）；项目侧实测 AI 复发 ≥2 次（评审驳回 / 返工有现场）。
 - 升维：第 1 次踩坑落项目侧栈文件；同类复发 ≥2 次且跨项目通用 → 提议升 harness-init 底稿（迁移草稿，人在插件仓库发版）；高频致命且 ≥3 次 → 升第 1 层红线精选。
@@ -71,7 +71,7 @@
 
 内容 = 该栈完整陷阱清单：
 
-- 通用骨架：`ainmm:harness-init` 的 [references/pitfalls/](../../harness-init/references/pitfalls/) 底稿（java / react / vue / pytest / general），无底稿的栈（python / go 等）由项目发现填实，不预写教科书。
+- 通用骨架：`ainmm:project-harness` 的 [references/pitfalls/](../../harness-init/references/pitfalls/) 底稿（java / react / vue / pytest / general），无底稿的栈（python / go 等）由项目发现填实，不预写教科书。
 - 项目特化填实：Grep 项目代码库发现项目专属陷阱（项目特有的类/包/约定/已知债），整理进对应栈文件，「反例 → 正例 → 错因」结构。
 - 新增项目专属陷阱前与用户确认（不臆造）。
 

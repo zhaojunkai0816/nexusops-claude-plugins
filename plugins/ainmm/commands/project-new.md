@@ -1,5 +1,5 @@
 ---
-description: 项目初始化（手动触发）——新项目落工程骨架 + 建 AI 上下文与协作规范；已有项目只建上下文。骨架按 ainmm:project-scaffold，上下文直接加载 ainmm:harness-init 执行；入口负责用户确认与门控。只初始化，不写业务代码。
+description: 项目初始化（手动触发）——新项目落工程骨架 + 建 AI 上下文与协作规范；已有项目只建上下文。骨架按 ainmm:project-scaffold，上下文直接加载 ainmm:project-harness 执行；入口负责用户确认与门控。只初始化，不写业务代码。
 argument-hint: '<项目名或一段说明，如：新建一个 Java + React 电商项目；已有项目可加一句「只建上下文」>'
 allowed-tools: Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQuestion
 ---
@@ -19,9 +19,11 @@ allowed-tools: Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQue
 - 已有项目：AskUserQuestion 问「是否仍按新建重建骨架」（默认否）；否 → 跳过，只建上下文。
 - 只要骨架、不建上下文 → 明确告知可只用 `ainmm:project-scaffold`「一、新建」；本命令默认两者都做。
 
-## 3. 上下文：加载 `ainmm:harness-init`
+## 3. 上下文：加载 `ainmm:project-harness`
 
-- 用 Skill 工具加载 `ainmm:harness-init`（MANDATORY），传项目根 + 新/旧项目 + 骨架是否已落 + 用户原始描述。
+- 已有项目也可直接跑 `/ainmm:harness-init`（与本命令上下文阶段同款流程，免骨架判定）。
+
+- 用 Skill 工具加载 `ainmm:project-harness`（MANDATORY），传项目根 + 新/旧项目 + 骨架是否已落 + 用户原始描述。
   - 扫描、AskUserQuestion 收决策、按决策落盘都由该 skill 在主会话完成（入口不代替它提问）。
 - 用户明确「只扫描 / 先看方案」→ 让 skill 按「扫描模式」只出装配方案，不写盘。
 - 返回「待确认」项 → 主会话问清后让 skill 按「执行模式」补跑；仍缺的列为遗留，不阻塞其余产物。

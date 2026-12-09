@@ -10,6 +10,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, TodoWrite, AskUserQue
 
 项目 harness 的优化入口。harness 指项目里一切影响 AI 协作的资产：常驻上下文（AGENTS.md / rules / memory）、按需组件（skills / commands / agents）、知识文档、hooks 与设置、MCP 与观测集成；项目自己的 skill / command / agent 是其中一部分。本命令把全部资产盘一遍、审一遍，给分级优化方案，用户确认后落地。效果判定只用成本、使用证据与静态审查，不跑两臂对照。
 
+方法论加载 `ainmm:project-harness`（MANDATORY）：审查口径、门禁与组件规范以该 skill 为准，本命令只做执行编排。
+
 建议先跑 `/ainmm:harness-update` 清掉机械漂移，再跑本命令评质量。
 
 进度跟踪：开工先用 TodoWrite 按各阶段建任务清单，进入置 in_progress，完成置 completed。

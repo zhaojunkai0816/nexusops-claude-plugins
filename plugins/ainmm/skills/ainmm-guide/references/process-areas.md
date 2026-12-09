@@ -76,7 +76,7 @@
 - 验证门禁指标（通过率、平均修复时间）被监控。
 - Critic Agent 运行（AI 审 AI + 橡皮图章检测）。
 
-> 落地参考：`ainmm:harness-init` 的 [verification-gates.md](../../harness-init/references/verification-gates.md)（门序与判定口径）即 PA3 的工程实现。
+> 落地参考：`ainmm:project-harness` 的 [verification-gates.md](../../harness-init/references/verification-gates.md)（门序与判定口径）即 PA3 的工程实现。
 
 ---
 

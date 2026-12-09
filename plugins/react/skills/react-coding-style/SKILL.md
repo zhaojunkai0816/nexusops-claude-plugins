@@ -110,7 +110,7 @@ src/
 - 验证方式：Lighthouse CI / bundle / React Profiler 见 `web:web-performance-testing`。
 - 评估必做不等于微优化必做：判定不是热点的，不撒 `useMemo`/`memo`。不做是评估后的结论，不是跳过评估的理由。
 
-> 项目真实 Gate 命令以项目 rules 为准。缺失按 `ainmm:harness-init` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（分工见该底稿「前端可视化验证」节）。
+> 项目真实 Gate 命令以项目 rules 为准。缺失按 `ainmm:project-harness` 门禁底稿的通用命令形态执行，不凭记忆臆造。涉及交互/样式的改动补可视化验证（分工见该底稿「前端可视化验证」节）。
 
 ## 七、踩坑返工
 

@@ -12,7 +12,7 @@ user-invocable: false
 | --- | --- | --- |
 | 新建项目 | `/ainmm:project-new` | 「一、新建」 |
 | 存量对账与迁移 | `/ainmm:project-migrate` | 「二、对账」与 migration/ |
-| 项目上下文初始化 | 先 `/ainmm:project-new` | 再走 `ainmm:harness-init` |
+| 项目上下文初始化 | 先 `/ainmm:project-new` | 再走 `ainmm:project-harness` |
 
 迁移矩阵按技术栈拆分见 [references/migration/](references/migration/)，只读当前栈。
 
@@ -169,7 +169,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 ### 步骤 7：交接
 
 - 编码加载对应栈 skill。
-- 上下文初始化交 `ainmm:harness-init`。从 `/ainmm:project-new` 进入时入口已执行，不重复。
+- 上下文初始化交 `ainmm:project-harness`。从 `/ainmm:project-new` 进入时入口已执行，不重复。
 - 后续交付走 `/agile-dev:director`。
 
 完成判据：交接报告含栈 skill、上下文入口与后续交付入口。

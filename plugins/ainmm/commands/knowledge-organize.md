@@ -170,7 +170,7 @@ findings: <审计发现>
 - `AGENTS.md`「目录结构」段：移动改变了顶层结构时对账。
 - `docs/README.md` 知识地图：与实际目录一致。
 - 根 `README.md`：仓库组成变化时只同步「仓库里有什么」一行，门面正文不重写。
-- 根 `CLAUDE.md` 存在 → 按 `/ainmm:harness-update`（`${CLAUDE_PLUGIN_ROOT}/references/update-project-map.md`）的合并退役口径处理（独有内容并入 `AGENTS.md`、Claude Code 专属移 `.claude/rules/`）后删除，不新建。
+- 根 `CLAUDE.md` 存在 → 按 `/ainmm:harness-update`（`${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-project-map.md`）的合并退役口径处理（独有内容并入 `AGENTS.md`、Claude Code 专属移 `.claude/rules/`）后删除，不新建。
 
 ### 验收记分卡（Definition of Done）
 

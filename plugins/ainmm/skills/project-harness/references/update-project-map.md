@@ -15,7 +15,7 @@
 - 工作树隔离段：git 项目应含该段。缺 → 按 `ainmm:ainmm-norms` 的 references/context-template.md「工作树隔离」段机械补，分支名取 `git branch --show-current`；非 git 项目不补。项目 `.claude/settings.json` 缺 `worktree.baseRef: head` → 机械补（已有不覆盖）。
 - monorepo 模块清单：「仓库布局」表行 ↔ 实际模块目录。
   - 新模块目录未入表 → 补行（机械同步，可自动修）；表列模块已删 → 提议清行（用户确认）。
-  - 新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 `ainmm:harness-init`）；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量。
+  - 新模块确有独有复杂度 → 问是否补建模块级 `<module>/AGENTS.md`（默认不建，同 `ainmm:project-harness`）；已存在模块 AGENTS.md 的技术栈/命令漂移按本节同法修，保持 ~30-60 行薄版体量。
 
 ### 去重对账
 

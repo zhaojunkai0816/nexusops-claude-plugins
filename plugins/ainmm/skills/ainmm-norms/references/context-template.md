@@ -1,11 +1,11 @@
 # AGENTS.md / docs/ / MEMORY.md 上下文模板
 
-> `ainmm:harness-init` 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
+> `ainmm:project-harness` 生成 ML1 起点骨架时参照。占位符 `<...>` 标注"按项目实际填"，不臆造；扫到真实信息则替换占位符。
 > 载体分层：AGENTS.md 只写地图与「AI 不知道就会写错」的事实。机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，why 与长尾在 `docs/`，同一事实只留一处，其他载体写指针、不复述值。完整判据见 `ainmm:ainmm-norms` 的 `references/context-layering.md`。
 
 ## AGENTS.md 骨架（~100-200 行，地图而非手册）
 
-> 可复制模板：`ainmm:harness-init` 的 `references/templates/AGENTS.md.tmpl`（按项目填实占位符）。
+> 可复制模板：`ainmm:project-harness` 的 `references/templates/AGENTS.md.tmpl`（按项目填实占位符）。
 
 > 工作树隔离段：git 项目保留；非 git 项目整段删除。`<发起时所在分支>` 按 `git branch --show-current` 填实（如 dev/main），不臆造。
 
@@ -40,7 +40,7 @@
 
 `project.example.yaml`（入库模板）：
 
-> 可复制模板：`ainmm:harness-init` 的 `references/templates/project.example.yaml.tmpl`（只放占位符）。
+> 可复制模板：`ainmm:project-harness` 的 `references/templates/project.example.yaml.tmpl`（只放占位符）。
 
 > `project.local.yaml` 本体按实情填实，不进 git（项目 `.gitignore` 补 `project.local.yaml`）。已存在则只补缺失 KEY，不覆盖；不依赖 Claude Code/ZCode 的 settings 注入。
 
@@ -48,8 +48,8 @@
 
 替代静态环境清单：新成员 clone 后跑 `/project-workspace`，按项目基线检查环境、装依赖、装 git hooks、补齐插件，最后复核。团队共享、入库；不写机器私有值（路径/账号/凭据 → `project.local.yaml`）。
 
-> 可复制模板：`ainmm:harness-init` 的 `references/templates/project-workspace.md.tmpl`。
+> 可复制模板：`ainmm:project-harness` 的 `references/templates/project-workspace.md.tmpl`。
 
-> 生成判定（能力清单列哪些、每步填什么）在 `ainmm:harness-init` 步骤 5，不在本骨架重复。纯文档仓：能力清单与依赖写「无」，步骤不删（保持结构稳定，update 好对账）。外部工具的安装命令由各插件 skill / README 自持，命令只做项目侧体检与编排。
+> 生成判定（能力清单列哪些、每步填什么）在 `ainmm:project-harness` 步骤 5，不在本骨架重复。纯文档仓：能力清单与依赖写「无」，步骤不删（保持结构稳定，update 好对账）。外部工具的安装命令由各插件 skill / README 自持，命令只做项目侧体检与编排。
 
 > 本文件是纯模板骨架，不含生成判定。判定与方法（docs 结构选型 / 陷阱分层 / 装配流程）在本 skill 其余 reference 与命令正文。
