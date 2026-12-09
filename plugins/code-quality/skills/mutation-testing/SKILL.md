@@ -53,6 +53,8 @@ scripts/mutation.sh            # 可选聚合入口
 - `project.yaml` 的 `nexusops.mutation` 只做开关和索引：`source.backend` / `source.web` / `ac.examples` / `ac.runner`；引擎细节写原生配置，不重复阈值。
 - 原始快照与工作目录不入库：`.metrics/`、`.ac-mutation/`、框架缓存文件 gitignore。
 - 执行入口可选 `scripts/mutation.sh`，子命令 `source changed` / `source module <name>` / `source web` / `ac <specId>` / `gate`。
+- 执行脚本从本 skill 的 `assets/` 拷贝：`mutation.sh` / `mutation_scope.py` / `mutation_gate.py`，不自行重写；运行日志写 `.claude/logs/mutation/<timestamp>.log`，记录命令、模块、结果与报告路径。
+- 豁免台账按 `class#method|line|mutator|reason|reviewer|date` 逐行登记；`mutation_gate.py` 读 `source.backend.exemptions`，命中 survivor 计入 exempted，gate 输出理由。
 
 ## 工作流
 
@@ -83,7 +85,8 @@ scripts/mutation.sh            # 可选聚合入口
 
 ## References
 
-- [java-pit.md](references/java-pit.md)：PIT 配置、JUnit 5 插件、增量历史、改动范围。
-- [web-stryker.md](references/web-stryker.md)：Stryker 配置、Vitest 版本、`.vue` 边界。
+- [java-pit.md](references/java-pit.md)：PIT 配置、JUnit 5 插件、Java 25 class、改动范围。
+- [web-stryker.md](references/web-stryker.md)：Stryker 配置、Vitest 版本、pnpm 插件声明、`.vue` 边界。
 - [python-mutation.md](references/python-mutation.md)：mutmut / cosmic-ray / 自有 mutator 的 Python 用法。
 - [ci-and-governance.md](references/ci-and-governance.md)：脚本入口、CI 作业、阈值、豁免、报告落点。
+- [assets/mutation.sh](assets/mutation.sh)、[assets/mutation_scope.py](assets/mutation_scope.py)、[assets/mutation_gate.py](assets/mutation_gate.py)：项目 `scripts/` 的拷贝源。

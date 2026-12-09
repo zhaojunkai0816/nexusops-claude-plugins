@@ -3,6 +3,7 @@
 ## 版本与插件
 
 - PIT `1.30.2`；JUnit 5 需要 `pitest-junit5-plugin` `1.2.3`。
+- PIT 1.30.x 内置 ASM 9.11，支持 Java 25 class（v69）；1.19.x 内置 ASM 9.7.1，会在 Java 25 报 `Unsupported class file major version 69`。
 - Maven 插件配置放聚合 pom 或模块 pom：
 
 ```xml

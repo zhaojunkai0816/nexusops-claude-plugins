@@ -45,9 +45,13 @@ code-quality/
     │   └── SKILL.md
     └── mutation-testing/
         ├── SKILL.md
-        └── references/
-            ├── java-pit.md
-            ├── web-stryker.md
-            ├── python-mutation.md
-            └── ci-and-governance.md
+        ├── references/
+        │   ├── java-pit.md
+        │   ├── web-stryker.md
+        │   ├── python-mutation.md
+        │   └── ci-and-governance.md
+        └── assets/
+            ├── mutation.sh
+            ├── mutation_scope.py
+            └── mutation_gate.py
 ```

@@ -109,6 +109,37 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 - 门双检：项目检查薄入口加「生成物 vs 快照」契约过期门（离线可跑）；链路冒烟门加「快照 vs 活服务」对账步（复用运行中服务前置）。
 - 纪律：接口落地即重导出 + 前端重生成，快照、生成物与后端改动同一提交。
 
+## 八、变异测试（按需）
+
+- 引擎：PIT **1.30.2** + `pitest-junit5-plugin` **1.2.3**；1.30.x 内置 ASM 9.11，支持 Java 25 class（1.19.x 会在 major 69 报 `Unsupported class file major version`）。
+- 根 pom 只声明插件、不绑生命周期，按需跑 `org.pitest:pitest-maven:mutationCoverage`：
+
+```xml
+<plugin>
+    <groupId>org.pitest</groupId>
+    <artifactId>pitest-maven</artifactId>
+    <version>1.30.2</version>
+    <dependencies>
+        <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>1.2.3</version>
+        </dependency>
+    </dependencies>
+    <configuration>
+        <threads>4</threads>
+        <timeoutFactor>2.0</timeoutFactor>
+        <outputFormats>
+            <outputFormat>HTML</outputFormat>
+            <outputFormat>XML</outputFormat>
+        </outputFormats>
+    </configuration>
+</plugin>
+```
+
+- 变更范围由脚本按 git diff 收窄 `targetClasses`；排除 DTO / 枚举 / `@Configuration` / MapStruct 生成物 / 迁移脚本 / 启动类。
+- 执行脚本从 `code-quality:mutation-testing` 的 `assets/` 拷贝到 `scripts/`，不自行重写；运行日志 `.claude/logs/mutation/`，豁免台账 `scripts/mutation-exemptions.env`。
+
 ## Checklist
 
 - [ ] Boot starter-parent 4.1.2，版本集中根 pom properties。

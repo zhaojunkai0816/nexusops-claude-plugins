@@ -235,6 +235,22 @@ import boundaries from 'eslint-plugin-boundaries'
 - 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
 - 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
 
+## 七、变异测试（按需）
+
+- 引擎：StrykerJS **10.1.1** + `@stryker-mutator/vitest-runner` **10.1.1**；Vitest 必须 >= 2。
+- pnpm 严格依赖布局下，`stryker.config.json` 必须显式声明 `plugins`，否则 Stryker 报 `Cannot find TestRunner plugin "vitest"`。
+- 只跑纯逻辑模块；展示组件、`.tsx` 渲染分支不跑。
+- 配置与脚本从 `code-quality:mutation-testing` 的 `references/web-stryker.md` 与 `assets/` 拷贝；`pnpm test:mutation` 入口，报告落 `reports/mutation/` 并 gitignore。
+
+```json
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["src/{api,lib,utils,stores}/**/*.ts", "!**/*.test.ts"],
+  "thresholds": { "high": 80, "low": 60, "break": 50 }
+}
+```
+
 ## Checklist
 
 - [ ] Node ≥24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4，版本对表无漂移。

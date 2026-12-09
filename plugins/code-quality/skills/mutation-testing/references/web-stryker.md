@@ -5,6 +5,7 @@
 - `@stryker-mutator/core` `10.1.1`。
 - Vitest runner：`@stryker-mutator/vitest-runner` `10.1.1`，要求 `vitest >= 2.0.0`。
 - Vitest 0.34.x 不兼容；Vue 2 + vue-cli 项目先升级 Vitest 再上 Stryker。
+- pnpm 严格依赖布局下，`stryker.config.json` 必须显式声明 `plugins`；否则 Stryker 报 `Cannot find TestRunner plugin "vitest"`。
 
 ## 配置
 
@@ -13,7 +14,8 @@
 ```json
 {
   "testRunner": "vitest",
-  "mutate": ["src/{api,lib,utils,stores}/**/*.{ts,tsx}"],
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["src/{api,lib,utils,stores}/**/*.ts", "!**/*.test.ts", "!**/*.gen.ts"],
   "reporters": ["html", "json", "clear-text"],
   "thresholds": { "high": 80, "low": 60, "break": 50 },
   "concurrency": 4,
