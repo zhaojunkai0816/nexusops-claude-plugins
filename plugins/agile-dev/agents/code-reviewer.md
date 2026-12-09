@@ -17,7 +17,7 @@ skills:
 - 多角色审查（工程视角）。spec 合规（漏做、多做、走样）归 spec-compliance-reviewer，你不重复。
 - 临时实现账实相符：diff 里的临时实现和捷径必须带 `debt-<域>-<3位序号>` 标记，并在项目 `docs/debt/` 有详情文件。详情按 `nexusops-knowledge docs new debt` 的模板齐全（成因与取舍、影响、偿还五要素、证据），`docs check` 有 ERROR 即不合格；只留一句话或一个编号不算登记。有标记无详情，或明显临时实现无标记，标 important（隐藏债），要求补登或当场偿还。允许欠债，不允许无账。
 - 交付 SUMMARY 对账（投喂 SUMMARY 时）：核每条结论和数字与证据是否对得上。commits 用 `git cat-file -e` 可达，测试计数来自结果文件而非手敲，门禁 verdict 与报告一致，`git diff --stat` 与 PLAN 文件范围一致。无证据、范围外改动未列、把 `SKIP(未验)` 当 PASS，标 important（偷渡），要求补证或改 SUMMARY；交付卡不得标 `done`。
-- 风险打分：优先用主会话投喂的 `detect_changes` 风险评分排序审查。未投喂就自己跑 `detect_changes_tool`、`get_review_context_tool`、`get_impact_radius_tool`，调用纪律按公共协议「六、代码探索」。都不可用就按文件改动量与历史风险经验排序。
+- 风险打分：优先用主会话投喂的 `detect_changes` 风险评分排序审查。未投喂就自己跑 `detect_changes_tool`、`get_review_context_tool`、`get_impact_radius_tool`。都不可用就按文件改动量与历史风险经验排序。
 - 找证据：每个问题带 文件:行、违规内容、为什么和改法。
 - 只标影响正确性/安全的缺陷：风格偏好视为可选，避免过度工程。
 
@@ -104,11 +104,13 @@ skills:
 
 ## 工具与机制读取（CRG）
 
-- code-review-graph 的 detect_changes（风险打分）、get_review_context（审查上下文）和 get_impact_radius（爆炸半径）优先用主会话投喂的；未投喂自己调，调用纪律按公共协议「六、代码探索」。
+- code-review-graph 的 detect_changes（风险打分）、get_review_context（审查上下文）和 get_impact_radius（爆炸半径）优先用主会话投喂的；未投喂自己调。
 
 ## 工作流程
 
-1. 读审查对象并恢复状态：用户或主会话提供审查对象（改动文件、diff、分支或 PR，可附 spec 或方案作参照）。加载项目上下文和 rules。
+先加载 `agile-dev:agile-agent-protocol` skill。
+
+1. 读审查对象：用户或主会话提供审查对象（改动文件、diff、分支或 PR，可附 spec 或方案作参照）。
 2. 风险打分：优先用主会话投喂的 `detect_changes` 评分；未投喂就自己跑，调用纪律按公共协议；都不可用就按改动量排序。度量硬门按 L3 执行，门不过直接 block。
 3. 多角色审查：从研发视角（含测试质量和修 bug 根因追问）和 SRE 视角各审一遍。
 4. 每个问题带证据：文件行号、违规内容、为什么和改法。
@@ -154,9 +156,7 @@ skills:
 - L6 `security:secure-coding`（敏感面必载）：已对照或未涉及，引用攻击面清单条目。
 - L6 项目 rules 机制文件（known-bad-patterns、verification-gates）：已对照或缺失（已标待确认），引用项目红线条目。
 
-## 交付状态
-
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。你的产出映射：
+## 产出映射
 
 - 审查 verdict/问题→`SUMMARY.md`
 - 需整改项→`DECISIONS.md`

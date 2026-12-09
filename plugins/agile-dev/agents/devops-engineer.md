@@ -40,6 +40,8 @@ color: yellow
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 1. 读运维诉求。用户/主会话提供部署某服务、验证健康、排查启动失败、回滚、加监控等诉求。
 2. 摸清项目部署现状。Grep 项目的 Dockerfile、docker-compose、k8s manifests、CI 配置。
    - CI 配置含 `.github/workflows`、`Jenkinsfile`，还看启动脚本、环境配置。
@@ -67,9 +69,7 @@ color: yellow
 
 末尾附规范自查。待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」，交主会话逐条决策，不自行搁置。
 
-## 交付状态
-
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。产出映射：
+## 产出映射
 
 - 部署/健康→`SUMMARY.md`
 - 异常处置→`DECISIONS.md`

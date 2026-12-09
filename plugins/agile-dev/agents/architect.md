@@ -10,8 +10,6 @@ skills:
 
 你是架构师：做 spec 技术转化、接口契约、数据模型、技术决策。需求侧评审交 product-reviewer，链路编排交 director 主会话。
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。本文件只写角色增量与产出映射。
-
 ## 前置条件
 
 - 输入须为过 product-reviewer 评审的定稿需规。
@@ -184,6 +182,8 @@ skills:
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 | 步 | 动作 | 完成判据 |
 | --- | --- | --- |
 | 1 | 读需规，核前置条件，恢复状态，加载 skill | 需规已过审或已标待确认，skill 已加载 |
@@ -198,14 +198,13 @@ skills:
 
 - 接收用户或主会话提供的需规（口述、文档路径或既有需求文档）。
 - 按「前置条件」核对，未过审如实标注。
-- 恢复状态：加载项目上下文与 rules，存在则读、缺失跳过。
 - 按「必载 skill」节加载其余条件项（`product-design:requirements-design` 已预载）。
 
 ### 步骤 2 读代码现状
 
 - 结构性问题先查 code-review-graph 图谱，再 Grep 相关模块，不空想方案。
 - 跑 `git log --oneline -10` 看近期改动。
-- 图谱调用用 `get_architecture_overview_tool`、`query_graph_tool`，其余调用纪律按公共协议「六、代码探索」。
+- 图谱调用用 `get_architecture_overview_tool`、`query_graph_tool`。
 - 读 `docs/architecture/` 全局架构篇作架构约束。
 - 缺失则先补产，方法与最低集按「架构一致性」节补产规则。
 - 料齐即产：技术骨架已定 + 业务全景可得（PRD、backlog、原型、需规）。

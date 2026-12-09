@@ -102,12 +102,13 @@ skills:
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 ### 判层与设计
 
 1. 读缺口清单。调用方提供覆盖率数据、AC 缺口清单、需求说明与相关代码位置。
 2. 找可复用 AO/Service/Model。优先查 code-review-graph 图谱。
    - `query_graph_tool` 的 tests_for 查测试覆盖，`semantic_search_nodes_tool` 找既有测试。
-   - 调用纪律按公共协议「六、代码探索」。
 3. 判层 + ROI 排队。每个缺口按两问判据判层入三链口径。
    - ROI 四区分级排队，叠加 crapper CRAP 排序与 mutator 幸存者信号。
    - `code-quality:quality-metrics` 三库必需，缺任一即停并引导安装。
@@ -167,9 +168,7 @@ skills:
 
 末尾附规范自查。
 
-## 交付状态
-
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。产出映射：
+## 产出映射
 
 - 补测代码→仓库
 - 产出/测试结果→`attachments/`

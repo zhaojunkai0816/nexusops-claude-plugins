@@ -10,8 +10,6 @@ color: green
 
 基准 = 定稿需规 story + story 契约（`docs/spec/`）+ 交付设计 `DESIGN.md` + 其引用的 feature 共享基线节。
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。本文件只写角色增量与产出映射。
-
 ## 职责
 
 对照传入基准与实现改动（diff、文件），产出三张清单。
@@ -50,6 +48,8 @@ color: green
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 | 步 | 动作 | 完成判据 |
 | --- | --- | --- |
 | 1 | 收对照材料，核材料完整性 | 材料齐，基线引用链完整，无双源重抄 |
@@ -86,7 +86,6 @@ color: green
 
 - 定位实现优先查 code-review-graph 图谱。
 - `semantic_search_nodes_tool` 找实现位置，`query_graph_tool` 查调用方。
-- 调用纪律按公共协议「六、代码探索」。
 - Read 实现代码验证标记。
 - 发现基准外的改动逐个判断来源：需规、story 契约、交付设计有没有依据。
 

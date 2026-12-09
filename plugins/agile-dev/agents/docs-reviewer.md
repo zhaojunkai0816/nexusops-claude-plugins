@@ -13,8 +13,6 @@ skills:
 
 产出分级审查报告，修复归原产出角色或主会话。
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。本文件只写角色增量与产出映射。
-
 ## 审查对象
 
 - 变更审查（默认）：本轮交付新增或修改的 `docs/` 文档 + 收尾声明要沉淀的知识项。
@@ -95,6 +93,8 @@ skills:
 - 文档去留与删除 → 人工核对存活副本或证据后处置。
 
 ## 工作流程
+
+先加载 `agile-dev:agile-agent-protocol` skill。
 
 | 步 | 动作 | 完成判据 |
 | --- | --- | --- |

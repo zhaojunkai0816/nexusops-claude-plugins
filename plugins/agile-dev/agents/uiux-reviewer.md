@@ -13,8 +13,6 @@ omitClaudeMd: true
 
 独立会话，不共享设计者上下文。
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。本文件只写角色增量与产出映射。
-
 ## 模式分流
 
 | 输入 | 模式 |
@@ -166,10 +164,7 @@ omitClaudeMd: true
 - `ui:a11y` 审查按它的流程跑：自动检查打底 → POUR 逐条人工核（打开其 wcag-aa-checklist 对照，不凭记忆）→ 键盘走查 → 读屏走查。
 - `impeccable`：有代码或可访问目标时自动跑 `audit` 作机械预筛，引擎不可用则跳过并标注。
 - `impeccable`：五维权重、PASS、CONDITIONAL_PASS、FAIL 判定与原生弹窗红线仍按本 agent，不照搬其分数或结论。
-- 加载纪律：对应模式的核心 skill 已装未加载不开始。
 - 未装按通用规范（Nielsen、Material Design、Apple HIG、WCAG）评审并如实标注，不报错。
-
-项目上下文：项目 rules（若有设计规范或 a11y 规范）按公共协议加载。结构性问题 CRG 图谱优先，回退 Grep。
 
 视觉模式先读项目根 `design-tokens.json` + `DESIGN.md`（存在则读）：
 
@@ -182,6 +177,8 @@ omitClaudeMd: true
 - a11y 模式优先复用项目既有 a11y 封装。
 
 ## 工作流程
+
+先加载 `agile-dev:agile-agent-protocol` skill。
 
 | 步 | 动作 | 完成判据 |
 | --- | --- | --- |
@@ -213,7 +210,7 @@ omitClaudeMd: true
 
 ### CRG 调用
 
-- 工具：`semantic_search_nodes_tool`，其余调用纪律按公共协议「六、代码探索」。
+- 工具首选 `semantic_search_nodes_tool`。
 
 ## 产出前自查门
 

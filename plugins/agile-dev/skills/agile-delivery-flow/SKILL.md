@@ -207,7 +207,7 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 ## 六、加载纪律
 
 - 未加载细则时按本 skill 的阈值执行，阈值不足以判定再读对应 reference，不凭记忆。
-- 开工读 [agent-common-protocol.md](references/agent-common-protocol.md)，角色 agent 公共协议以该页为准。
+- 角色 agent 公共协议由 `agile-dev:agile-agent-protocol` skill 承载，角色开工加载。
 
 ## 七、收尾学习事件（调用方要求时）
 
@@ -224,6 +224,6 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 写交付摘要 → [delivery-summary.md](references/templates/delivery-summary.md)
 - 派工任务书 → [task-brief.md](references/templates/task-brief.md)
 - 决策与风险条目 → [decisions.md](references/templates/decisions.md)
-- 角色 agent 公共协议 → [agent-common-protocol.md](references/agent-common-protocol.md)
+- 角色 agent 公共协议 → `agile-dev:agile-agent-protocol` skill
 
 复制模板，填占位符，不增删固定节。

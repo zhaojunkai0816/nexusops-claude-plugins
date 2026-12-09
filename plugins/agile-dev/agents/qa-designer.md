@@ -64,6 +64,8 @@ skills:
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 ### 核对与设计
 
 1. 读 AC + 方案。取用户/主会话提供的 AC、需求说明、相关代码位置。
@@ -71,7 +73,7 @@ skills:
    - 验收模式先读任务书指定工作空间的 `TEST-DESIGN.md` 作为核验基准。
 2. 找既有测试与结构。优先查 code-review-graph 图谱。
    - `query_graph_tool` 的 tests_for 查测试覆盖，`semantic_search_nodes_tool` 找既有测试。
-   - 调用纪律按公共协议「六、代码探索」，回退 Grep 项目既有测试并在产出注明原因。
+   - 回退 Grep 项目既有测试并在产出注明原因。
 
 #### 三路对账
 
@@ -159,9 +161,7 @@ skills:
 
 末尾附规范自查。
 
-## 交付状态
-
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。产出映射：
+## 产出映射
 
 - 测试设计→任务书指定工作空间的 `TEST-DESIGN.md`
 - verdict/计数→`SUMMARY.md`

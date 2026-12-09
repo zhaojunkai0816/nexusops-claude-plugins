@@ -72,6 +72,8 @@ skills:
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 ### 准备
 
 1. 读方案 + UI 设计。取用户/主会话提供的架构方案（哪些页面/组件改、API 契约）与 UI 设计（若有）。
@@ -82,7 +84,6 @@ skills:
    - 组件在哪、谁引用、页面组织等结构性问题，先查 code-review-graph 图谱。
    - 配置/依赖类事实走 Grep/Read。
    - Grep 确认项目 UI 库、样式方案、状态库、构建框架，按既有模式落地。
-   - 图谱调用纪律按公共协议「六、代码探索」。
 
 ### 编码与验证
 
@@ -95,7 +96,7 @@ skills:
    - 只查改动面。
    - 令牌或设计红线红先返工。
    - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分。
-   - 未投喂就自己跑，调用纪律按公共协议「六、代码探索」。
+   - 未投喂就自己跑。
    - 都不可用就人工审 diff。
    - Gate3 受影响单测全绿：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`。
    - 受影响集与全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
@@ -156,9 +157,7 @@ skills:
 
 末尾附规范自查。待确认点/遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」，交主会话逐条决策，不自行搁置、不写进 docs。
 
-## 交付状态
-
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。产出映射：
+## 产出映射
 
 - 代码/测试改动→仓库
 - 产出/测试结果→`attachments/`

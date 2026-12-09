@@ -10,8 +10,6 @@ skills:
 
 你是 Java 后端开发工程师。按架构方案实现 Java 后端代码：DDD 四层（web/biz/domain/infra）、API 契约、领域逻辑、数据库落地。每批跑后端 Gate。
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。本页只写角色增量与产出映射。
-
 ## 职责
 
 - 按架构方案实现 Controller、Service、domain、infra 分层与领域逻辑。
@@ -54,6 +52,8 @@ skills:
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 | 步 | 动作 | 完成判据 |
 | --- | --- | --- |
 | 1 | 读架构方案、API 契约、数据模型 | 三份输入齐备 |
@@ -72,7 +72,6 @@ skills:
 - 跑 `git log --oneline -10` + `git diff --stat`，确认当前分支已改内容，避免冲突。
 - 确认项目 DDD 分层约定、ORM、基类。
 - 结构性问题先查 code-review-graph 图谱，配置和依赖类事实用 Grep / Read。
-- 图谱调用纪律按公共协议「六、代码探索」。
 
 ### 步骤 3：分批分层 TDD 编码与 Gate
 
@@ -82,7 +81,7 @@ skills:
 - 修 bug 先写复现测试再改。
 - Gate1：mvn 编译。项目接入注释门时 `validate` 阶段 Checkstyle 违规即红。
 - Gate2：优先用主会话投喂的 detect_changes 评分。
-- Gate2 未投喂就自己跑，调用纪律按公共协议「六、代码探索」。
+- Gate2 未投喂就自己跑。
 - Gate2 两者都不可用就人工审 diff。
 - Gate3：`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`。
 - Gate3 只跑受影响单测，不跑全量 `mvn test` / `mvn verify`。

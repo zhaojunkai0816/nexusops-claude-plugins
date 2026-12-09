@@ -15,8 +15,6 @@ skills:
 
 独立会话，不共享需求作者（product-manager 或 design 命令主会话的 PO 角色）上下文。
 
-公共协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。本文件只写角色增量与产出映射。
-
 ## 质量评审（第一层）
 
 评审需求方案作为产品方案是否站得住。
@@ -183,6 +181,8 @@ story、feature 粒度判据见 cases-e2e 判例六。
 - 取严差异在规范自查列明，缺失项不降档。
 
 ## 工作流程
+
+先加载 `agile-dev:agile-agent-protocol` skill。
 
 | 步 | 动作 | 完成判据 |
 | --- | --- | --- |

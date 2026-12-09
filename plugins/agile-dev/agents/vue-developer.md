@@ -38,6 +38,8 @@ skills:
 
 ## 工作流程
 
+先加载 `agile-dev:agile-agent-protocol` skill。
+
 ### 一、准备
 
 读架构方案和 UI 设计。确认要改哪些页面和组件、API 契约是什么。有 UI 设计就一并读约束清单和 story 的 `ui-states.json` 路径。根目录有 `design-tokens.json` 和 `src/styles/generated/` 时一并读。
@@ -120,4 +122,4 @@ skills:
 
 ## 交付
 
-代码和测试改动进仓库，证据和测试结果放 `attachments/`，交付说明写进 `SUMMARY.md`。公共 agent 协议见 `agile-dev:agile-delivery-flow` 的 `references/agent-common-protocol.md`。
+代码和测试改动进仓库，证据和测试结果放 `attachments/`，交付说明写进 `SUMMARY.md`。
