@@ -158,10 +158,10 @@ private String code;
 
 ## ORM 注释密度
 
-持久化对象（Po / Entity）的 `@TableName` / `@TableField` / `@TableId` 已是表列映射的声明层，javadoc 不再复述映射关系：
+持久化对象（Po / Entity）的 `@TableName` / `@TableField` / `@TableId` 已声明表名与列名映射，字段 javadoc 不再逐字复述注解内容：
 
-- 反例：类 javadoc 写「对应 user_organization_rel 表」；字段 javadoc 只写「主键 ID」「用户 ID」「创建时间」。
-- 正例：写注解没有的增量，来源表（`（iam_user.id）`）、值域（`1=是，0=否`）、单位、格式、约束、存储取舍。
-- 判定同 web 层：删掉后信息一点不少则删；删掉会丢来源 / 值域 / 约束则留。
+- 保留一句简明中文说明：Po / 实体没有 `@Schema`，字段 javadoc 是该字段唯一文档，不因短就删成裸字段。
+- 不写注解已表达的：列名映射（`@TableField("is_admin")` 旁不再写「is_admin 列」）、`@TableId` 的类型、审计字段的填充注解。
+- 该补的增量照写：来源表、值域、可空与清空语义、存储取舍（如「与 key 同生共灭」）、单位。
 
 机检：`java-orm-doc-duplicate`（类表名 / 字段列名同文，ERROR）+ `java-orm-doc-boilerplate`（纯标签词，WARN 启发式），需 CLI ≥ 8.5.0。

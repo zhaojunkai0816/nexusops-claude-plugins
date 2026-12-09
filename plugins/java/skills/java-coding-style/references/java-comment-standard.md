@@ -41,7 +41,7 @@ C2 豁免（按名字形态与注解判定）：
 | S5 | web 层 DTO 字段与 Controller 已有 `@Schema` / `@Operation` 表达语义的，Javadoc 不重复抄，同文即删 | [`java-code-style.md`](java-code-style.md)「web 层注释密度」 |
 | S6 | 注释语言中文（专有名词保留英文），面向改代码的人 | review |
 | S7 | `@param` / `@return` 描述不得只复述参数名 / 类型；有格式 / 值域 / 单位 / 可空性时必须写进描述 | [`java-code-style.md`](java-code-style.md)「@param / @return 描述纪律」 |
-| S8 | ORM 注解已表达的表名 / 列名映射，Javadoc 不重复写；只写增量（来源表 / 值域 / 约束） | [`java-code-style.md`](java-code-style.md)「ORM 注释密度」+ 机检 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` |
+| S8 | ORM 注解已表达的表名 / 列名映射，Javadoc 不重复写；字段保留一句简明说明（Po / 实体无 `@Schema`，属唯一文档），不因短就删成裸字段 | [`java-code-style.md`](java-code-style.md)「ORM 注释密度」+ 机检 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` |
 
 ## 三、采纳
 
