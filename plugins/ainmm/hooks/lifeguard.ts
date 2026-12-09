@@ -1,6 +1,7 @@
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 
-import { register as registerObservation } from './register'
+import { register as registerObservation, ctxOfUsage } from './register'
+import type { TurnUsageLike } from './register'
 
 // —— 会话水位监控（context-lifeguard；hooks.json 单模块装载的宿主入口）——
 //
@@ -9,7 +10,8 @@ import { register as registerObservation } from './register'
 //      警示 `⚠ 上下文 740k/1M（74%）· a028e98e`、临终 `上下文 870k/1M（87%）· 预计还剩约 5 轮`
 //      （估算样本不足改「上下文将满」）。健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
 //      会话起点（session.start）先画一行：新会话 0/1M（0%），进程带 --resume 启动时
-//      usage 有历史读数就画真实值——打开会话即见，不等首轮。
+//      usage 有历史读数就画真实值；轮内每个请求完成（turn.step）即刷新，不等轮末。
+//      即：打开会话就有，长轮次期间跟着涨，不是「发新消息才变」。
 //      尾缀常驻会话 id 前 8 位，对齐 .claude/logs/hook/sessions/<日期>-<sid8>/ 目录名方便定位。
 //   2. 85% 将满预警：跨越一次 toast，剩余轮数 = 压缩线余量 ÷ 近 5 轮平均增量向下取整；
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
@@ -320,8 +322,9 @@ function applyCompact(): void {
  * 注册水位监控的 hook：全部 observe——next(e) 直通、.catch fail-open、全程 try/catch 静默；
  * 单模块装载：先装配既有观测采集（./register 原样复用），再装配本引擎。
  * 会话起点由 matcher-ful session.start 画初始行（新会话 0%，resume 有读数画真实值），
- * 会话复位仍走事件首发哨兵（ensureSameSession）；session.start / measure / turn.complete /
- * session.compact 均用 matcher-ful 声明，与观测采集多路共存。
+ * 会话复位仍走事件首发哨兵（ensureSameSession）；turn.step 轮内实时推进，
+ * turn.complete / session.measure 兜底，session.compact 处理压缩点；
+ * 各事件均用 matcher-ful 声明，与观测采集多路共存。
  */
 export function register(on: On, options: PluginOptions | undefined) {
   registerObservation(on, options)
@@ -335,14 +338,46 @@ export function register(on: On, options: PluginOptions | undefined) {
     try {
       await ensureSameSession($)
       const u = await $.session.usage().catch(() => undefined)
-      S.lastTokens = numOf(u?.context.tokens) ?? 0
-      S.lastPercent = percentOf(S.lastTokens, DEFAULT_WINDOW_TOKENS)
+      const tokens = numOf(u?.context.tokens)
+      if (tokens !== undefined) {
+        S.lastTokens = tokens
+        S.lastPercent = percentOf(tokens, DEFAULT_WINDOW_TOKENS)
+      } else if (S.lastPercent === undefined) {
+        // 新会话、首个请求前引擎没有读数：按 0 画。已有上一已知读数（mod 重载）则保持，不回落 0。
+        S.lastTokens = 0
+        S.lastPercent = 0
+      }
       applyWaterState($)
     } catch {
       // 静默红线：开局画行失败不阻塞会话
     }
     return result
   }).catch(async (_$, _e, next) => next(_e))
+
+  // 轮内实时水位：每个请求完成即按该响应 usage 推进——in+cache_r+cache_w ≈ 当前上下文，
+  // 长轮次期间状态行也跟着涨，不必等 turn.complete。子代理步（带 agentId）不计。
+  // matcher-ful 与观测采集的无 matcher turn.step 共存。
+  on('turn.step', { turnId: /.*/ }, async function* ($, e, next) {
+    const result = yield* next(e)
+    try {
+      await ensureSameSession($)
+      if (e.agentId === undefined) {
+        const usage = (result as { usage?: TurnUsageLike | null } | undefined)?.usage
+        if (usage !== null && usage !== undefined && typeof usage.input_tokens === 'number') {
+          const ctx = ctxOfUsage(usage)
+          S.lastTokens = ctx
+          const pct = percentOf(ctx, DEFAULT_WINDOW_TOKENS)
+          if (pct !== undefined) S.lastPercent = pct
+          applyWaterState($)
+        }
+      }
+    } catch {
+      // 静默红线：单步推进失败不阻塞流
+    }
+    return result
+  }).catch(async function* (_$, _e, next) {
+    return yield* next(_e)
+  })
 
   // 轮次收尾兜底：measure 缺席的老运行时/丢推的轮次照常走表（fire-and-forget）。
   // 子代理轮（带 agentId）不计——「水位」按主循环会话口径。

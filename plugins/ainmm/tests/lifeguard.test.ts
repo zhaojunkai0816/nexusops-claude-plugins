@@ -5,6 +5,7 @@ import type {
   SessionMeasureInput,
   SessionUsage,
   TurnCompleteInput,
+  TurnStepResult,
   UsageUnit,
 } from 'claude-code'
 import { describe, expect, test, tier } from 'claude-code/testing'
@@ -78,6 +79,22 @@ function wire(on: On) {
       cost: { usd: 0 },
     } as SessionUsage,
   }
+  /** turn.step 桩应答的 usage（in+cache_r+cache_w 即该响应的上下文；null = 零响应） */
+  const stepUsage = {
+    value: {
+      input_tokens: 100_000,
+      output_tokens: 10,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+      model: 'deepseek',
+    } as {
+      input_tokens: number
+      output_tokens: number
+      cache_read_input_tokens: number
+      cache_creation_input_tokens: number
+      model: string
+    } | null,
+  }
   on('session.id', () => ({ value: sidRef.value }))
   on('session.cwd', () => ({ value: '/work/app' }))
   on('session.start', () => ({ cwd: '/work/app' })) // register.ts 的 session.start hook 底层自答
@@ -112,7 +129,20 @@ function wire(on: On) {
   on('agent.offer', () => ({ isOffered: true }))
   on('agent.spawn', () => ({ model: 'claude-opus-5', agentId: 'agent-1' }))
   on('turn.complete', () => ({ text: '' }))
-  return { sidRef, statuses, toasts, uiFails, usageRef, usageSummaryRef }
+  // turn.step 是流式事件，stub 须为异步生成器（yield 流片段，return 整请求结果）
+  on('turn.step', async function* (_$, e) {
+    yield { kind: 'text', index: 0, text: 'ok' }
+    const x = e as { turnId?: unknown; index?: unknown }
+    return {
+      turnId: x.turnId,
+      index: x.index,
+      answer: 'ok',
+      toolUses: [],
+      stopReason: 'end_turn',
+      usage: stepUsage.value,
+    } as unknown as TurnStepResult
+  })
+  return { sidRef, statuses, toasts, uiFails, usageRef, usageSummaryRef, stepUsage }
 }
 
 /** 1M 窗口下按百分比造 usage 读数（tokens = pct × 10000） */
@@ -298,6 +328,47 @@ describe('session.start 初始水位行', () => {
     usageRef.value = usageAt(40)
     await $.session.start(START)
     expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
+  })
+
+  test('mod 重载且 usage 暂无读数：保持上一已知值，不回落 0', async ($, on) => {
+    const { statuses, usageRef, sidRef } = wire(on)
+    await $.session.measure(measure({ tokens: 400_000, window: DEFAULT_WINDOW_TOKENS }))
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
+    usageRef.value = {
+      startedAt: 0,
+      context: { window: DEFAULT_WINDOW_TOKENS },
+      rateLimits: [],
+      cost: { usd: 0 },
+    } as SessionUsage
+    await $.session.start(START)
+    expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sid8Of(sidRef)}`)
+  })
+
+  test('轮内 turn.step 即刷新，不等轮末', async ($, on) => {
+    const { statuses, sidRef, stepUsage } = wire(on)
+    await $.session.start(START)
+    const readAll = async (s: ReturnType<typeof $.turn.step>) => {
+      let r = await s.next()
+      while (r.done !== true) r = await s.next()
+    }
+    stepUsage.value = {
+      input_tokens: 300_000,
+      output_tokens: 5,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+      model: 'm',
+    }
+    await readAll($.turn.step({ turnId: 't', index: 0, model: 'm', messageCount: 1 }))
+    expect(statuses.at(-1)).toBe(`上下文 300k/1M（30%）${sid8Of(sidRef)}`)
+    stepUsage.value = {
+      input_tokens: 500_000,
+      output_tokens: 5,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+      model: 'm',
+    }
+    await readAll($.turn.step({ turnId: 't', index: 1, model: 'm', messageCount: 2 }))
+    expect(statuses.at(-1)).toBe(`上下文 500k/1M（50%）${sid8Of(sidRef)}`)
   })
 
   test('无 UI 会话（status 抛错）：fail-open 不阻塞 session.start', async ($, on) => {
