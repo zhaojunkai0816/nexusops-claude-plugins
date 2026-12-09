@@ -144,9 +144,9 @@ function localStamp() {
 }
 
 /**
- * 会话产物目录：sessions/<YYYYMMDDHHMMSS>（时间戳到秒，同日多会话按名可排序）。
- * 归属按内容认领：目录内状态或流水的 session_id 与当前会话一致即复用（并行 hook 跨进程同会话
- * 必落同一目录）；仅当候选时间戳目录已被其他会话占用时才追加 `-<sid8>` 消歧。
+ * 会话产物目录：sessions/<YYYYMMDDHHMMSS>-<session_id>（时间戳到秒在前、完整会话标识在后，同名可
+ * 排序且一眼认出归属）。归属按内容认领：目录内状态或流水的 session_id 与当前会话一致即复用（并行
+ * hook 跨进程同会话必落同一目录）；已存在同名后缀目录（内容尚未落盘）优先复用，避免同会话生多目录。
  * 只算路径不建目录，落盘由 appendJsonl / writeJsonAtomic 各自 mkdir。
  * @param {string} rootDir - hook 执行根目录。
  * @param {string} sid - 会话标识（sidOf 结果或完整 session_id）。
@@ -157,6 +157,7 @@ const _sessionDirMemo = new Map()
 
 export function sessionDirOf(rootDir, sid) {
   const sidClean = String(sid || '').replace(/[^A-Za-z0-9-]/g, '')
+  const sidKey = sidClean || 'unknown'
   const sessions = join(resolveLogDir(rootDir), 'sessions')
   const memoKey = `${sessions}|${sidClean}`
   const memoed = _sessionDirMemo.get(memoKey)
@@ -169,7 +170,7 @@ export function sessionDirOf(rootDir, sid) {
       .sort()
       .reverse()
   } catch {
-    /* sessions 不存在（首写）：直接用当前时间戳 */
+    /* sessions 不存在（首写）：直接用当前时间戳 + 完整会话标识 */
   }
   const needle = `"session_id":"${sidClean}"`
   let picked = null
@@ -180,15 +181,13 @@ export function sessionDirOf(rootDir, sid) {
       break
     }
   }
+  if (!picked && sidClean) {
+    // 已有目录名以本会话 id 结尾（内容尚未落盘的同会话目录）：直接复用，免同会话生多目录
+    const hit = names.find((name) => name.endsWith(`-${sidClean}`))
+    if (hit) picked = join(sessions, hit)
+  }
   if (!picked) {
-    let name = localStamp()
-    while (names.includes(name) && !dirOwnedBy(join(sessions, name), sidClean, needle)) {
-      // 候选时间戳已被其他会话占用：追加 sid8 消歧（同秒双会话的兜底，常态不出现）
-      name = names.includes(`${name}-${sidClean.slice(0, 8)}`)
-        ? `${name}-${sidClean.slice(0, 8)}-2`
-        : `${name}-${sidClean.slice(0, 8)}`
-    }
-    picked = join(sessions, name)
+    picked = join(sessions, `${localStamp()}-${sidKey}`)
   }
   _sessionDirMemo.set(memoKey, picked)
   return picked
@@ -256,7 +255,7 @@ function filePart(value) {
 }
 
 /**
- * 会话流水一行（写 sessions/<YYYYMMDD>-<sid8>/<plugin>.jsonl 聚合流水；调用方给摘要字段，禁止塞全文输出。
+ * 会话流水一行（写 sessions/<YYYYMMDDHHMMSS>-<session_id>/<plugin>.jsonl 聚合流水；调用方给摘要字段，禁止塞全文输出。
  * 同生产者所有 hook 事件进同一文件，行内 hook 字段区分）。
  * @param {string} rootDir - hook 执行根目录。
  * @param {object} entry - 摘要字段对象（逐字段原样落 JSONL）。

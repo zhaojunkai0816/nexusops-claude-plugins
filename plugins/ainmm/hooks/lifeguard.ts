@@ -12,7 +12,7 @@ import type { TurnUsageLike } from './register'
 //      会话起点（session.start）先画一行：新会话 0/1M（0%），进程带 --resume 启动时
 //      usage 有历史读数就画真实值；轮内每个请求完成（turn.step）即刷新，不等轮末。
 //      即：打开会话就有，长轮次期间跟着涨，不是「发新消息才变」。
-//      尾缀常驻会话 id 前 8 位，对齐 .claude/logs/hook/sessions/<日期>-<sid8>/ 目录名方便定位。
+//      尾缀常驻会话 id 前 8 位（状态行从简），目录名 .claude/logs/hook/sessions/<时间戳>-<完整session_id>/ 用全拼，前 8 位足以对上。
 //   2. 85% 将满预警：跨越一次 toast，剩余轮数 = 压缩线余量 ÷ 近 5 轮平均增量向下取整；
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
 //

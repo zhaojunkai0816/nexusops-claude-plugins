@@ -28,7 +28,7 @@ function readFileJsonl(p) {
   return lines
 }
 
-/** 读 sessions/<YYYYMMDD>-<sid8>/<生产者>.jsonl（含 .1 轮转），返回全部事件行。 */
+/** 读 sessions/<YYYYMMDDHHMMSS>-<session_id>/<生产者>.jsonl（含 .1 轮转），返回全部事件行。 */
 function readSessionEvents() {
   const sessionsDir = join(dir, 'sessions')
   if (!existsSync(sessionsDir)) return []
@@ -98,7 +98,7 @@ try {
     out.push('\n改动流：暂无记录')
   }
 
-  // 活跃会话状态（sessions/<日期>-<sid8>/guardian-state.json）
+  // 活跃会话状态（sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json）
   const sessionsDir = join(dir, 'sessions')
   if (existsSync(sessionsDir)) {
     const states = []

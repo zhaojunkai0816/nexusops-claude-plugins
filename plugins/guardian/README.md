@@ -117,11 +117,11 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
 
-- `sessions/<YYYYMMDDHHMMSS>/<生产者>.jsonl`：按「会话 × 生产者」聚合的运行流水（目录名 = 会话首写时间到秒；`guardian.jsonl` 收哨兵与门禁、`host.jsonl` 收各栈 lint / 提交门），一行一决策，行内 `plugin` / `hook` 字段区分。
+- `sessions/<YYYYMMDDHHMMSS>-<session_id>/<生产者>.jsonl`：按「会话 × 生产者」聚合的运行流水（目录名 = 会话首写时间到秒 + 完整会话标识；`guardian.jsonl` 收哨兵与门禁、`host.jsonl` 收各栈 lint / 提交门），一行一决策，行内 `plugin` / `hook` 字段区分。
   - 公共字段 `timestamp` / `session_id` / `plugin` / `hook` / `event` / `action` / `summary`。
   - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
 - `guardian-hook-errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
-- `sessions/<时间戳>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `changed_files` + `context`），原子写，24h TTL。
+- `sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `changed_files` + `context`），原子写，24h TTL。
 - 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）；`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照水位状态行尾缀的会话 id 前 8 位定位）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。

@@ -50,5 +50,5 @@
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
 - [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进项目 `/project-workspace` 命令；用户级仅 `ainmm`。
 - [ ] 改 marketplace description 时保持一句话说明（≤150 字）；插件清单以 `.claude-plugin/marketplace.json` 为准，不再维护根 README 插件表格（见 `known-bad-patterns.md` 反模式十七）。
-- [ ] 插件产出物落点按 [`artifact-locations.md`](artifact-locations.md)：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本同一提交，收录插件不涉及）。
+- [ ] 插件产出物落点：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本同一提交，收录插件不涉及）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；改动 push 后提醒用户重启 Claude Code 生效。

@@ -135,6 +135,20 @@ test('失败签名：主机端口漂移折叠为同签名', () => {
   )
 })
 
+// ── 会话目录命名：时间戳在前、完整会话标识在后（<YYYYMMDDHHMMSS>-<session_id>）─────
+test('会话目录名 = 时间戳-完整 session_id', () => {
+  const dir = setup()
+  const r = runHook(GUARD, ['failure'], failPayload('npm test', 'Exit code 1'), {
+    GUARDIAN_LOG_DIR: dir,
+  })
+  strictEqual(r.code, 0)
+  const names = readdirSync(join(dir, 'sessions'))
+  ok(
+    names.some((n) => /^\d{14}-sid-x$/.test(n)),
+    `会话目录应为 <时间戳>-<session_id>：${names.join(', ')}`,
+  )
+})
+
 // ── 失败循环哨兵 ─────────────────────────────────────────────────────────────
 test('连败低于阈值不提醒', () => {
   const dir = setup()

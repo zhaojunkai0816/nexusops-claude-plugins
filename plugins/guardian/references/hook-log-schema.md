@@ -6,14 +6,14 @@
 
 | 路径                                          | 内容                                                                 |
 | --------------------------------------------- | -------------------------------------------------------------------- |
-| `sessions/<YYYYMMDDHHMMSS>/<生产者>.jsonl` | 会话聚合流水，一行一决策（`guardian.jsonl` 收哨兵与门禁、`host.jsonl` 收 lint / 提交门，行内 `plugin` / `hook` 字段区分） |
-| `sessions/<时间戳>/guardian-state.json`       | 守卫会话状态（24h TTL）                                              |
+| `sessions/<YYYYMMDDHHMMSS>-<session_id>/<生产者>.jsonl` | 会话聚合流水，一行一决策（`guardian.jsonl` 收哨兵与门禁、`host.jsonl` 收 lint / 提交门，行内 `plugin` / `hook` 字段区分） |
+| `sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json`       | 守卫会话状态（24h TTL）                                              |
 | `guardian-last-session-summary.json`          | 跨会话接续摘要（24h 过期）                                           |
 | `guardian-file-changes.jsonl`                 | 跨会话文件改动流                                                     |
 | `guardian-lease-state.json`                   | 工作空间租约表                                                       |
 | `guardian-hook-errors.jsonl`                  | hook 引擎异常留痕                                                    |
 
-目录名 = 会话首写时间（本地，精确到秒），同日多会话按名可排序；目录归属按内容认领（状态或流水的 `session_id`），仅同秒撞名时追加 `-<sid8>` 消歧。过渡期读端兼容上一版布局（`state/` 目录与 `errors.jsonl` 旧名），SessionStart 一次性迁移。
+目录名 = 会话首写时间（本地，精确到秒）+ `-<session_id>`（完整会话标识），同名可按时间排序且一眼认出归属；目录归属按内容认领（状态或流水的 `session_id`），完整会话标识唯一故无须消歧后缀。过渡期读端兼容上一版布局（`state/` 目录与 `errors.jsonl` 旧名），SessionStart 一次性迁移。
 
 命名与字段规范：状态 / 流水文件名 `<插件>-<hook 或域>-<语义后缀>`（`-summary` / `-state` / 流水 `.jsonl`）；状态 json 键用常用英文名词（`description` / `time` / `issues` / `updated_at`），禁动词键与生造缩写；**提醒类 hook 不落控制状态文件**——提醒跟着问题状态走（每会话直注、修好即静默）。
 
@@ -81,7 +81,7 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 
 ## 五、守卫状态
 
-`sessions/<时间戳>/guardian-state.json`：
+`sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json`：
 
 | 字段                 | 含义                                                                                                                                      |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
