@@ -138,7 +138,7 @@
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库；/performance:test 跑 k6 负载、Lighthouse、基准与执行计划并判定达标。编码优化归各栈插件",
-      "version": "0.5.7"
+      "version": "0.5.8"
     },
     {
       "name": "tdd",
@@ -162,7 +162,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.5.6"
+      "version": "4.5.7"
     },
     {
       "name": "debug",
@@ -344,7 +344,7 @@
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.1.5"
+      "version": "2.1.6"
     },
     {
       "name": "chrome-devtools-mcp",

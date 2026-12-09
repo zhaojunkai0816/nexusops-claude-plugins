@@ -1,8 +1,3 @@
----
-name: ui-states
-description: 每个 feature 的 UI 状态契约标准：文件位置与命名、schema 版本、13 项 coverage 清单、校验规则、CLI 用法，以及设计 / 测试设计 / 开发 / 评审 / QA 的产消分工。
----
-
 # UI 状态契约（per-feature）
 
 > 契约是 feature 契约的机器可读伴生文件：按 screen 列出状态、触发条件、期望界面、节点锚点与流转，并用固定清单强制逐项表态。

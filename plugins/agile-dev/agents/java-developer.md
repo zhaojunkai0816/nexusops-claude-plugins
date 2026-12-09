@@ -41,7 +41,7 @@ skills:
 | `java:java-api-design` | 条件加载 | 新增或修改 Controller 接口 |
 | `java:java-api-doc` | 条件加载 | 写或改 Controller、Request 和 Vo，凡落接口层即载，不等用户提「文档 / swagger」 |
 | `java:mybatis` | 条件加载 | 数据库落地批次 |
-| `java:java-performance-coding` | 条件加载 | 性能影响评估判定为「有」 |
+| `java:java-coding-style` 的性能编码纪律 | 条件加载 | 性能影响评估判定为「有」 |
 | `java:maven-dependency` | 条件加载 | pom.xml 依赖新增、变更、删除 |
 | `java:maven-project-config` | 条件加载 | Maven 配置对齐 / wrapper / enforcer / 构建环境故障 |
 | `security:secure-coding` | 条件加载 | 写认证、授权、输入处理、文件上传、敏感数据、外部调用 |
@@ -115,7 +115,7 @@ skills:
 - 全量测试须写触发条件。跳过单测的批次已注明「该批无单测意义」。
 - 未在每批跑 `mvn verify` / `clean` / 全量测试。
 - 每批已做性能影响评估并留结论：无、有已处理或待确认。
-- 判定为「有」的批次已加载 `java:java-performance-coding` 对照，待测点已给验证方式。
+- 判定为「有」的批次已对照 `java-coding-style` 的性能编码纪律，待测点已给验证方式。
 
 ### 分层与依赖
 
@@ -139,7 +139,7 @@ skills:
 - 需求追踪号只用登记索引里的可解析 ID 作尾注，内容在前，限粒度。
 - 无轮次、拍板等过程痕迹。ADR / INV 编号只作尾注且附决策内容。
 - 注释门已过：项目接入 Checkstyle 时 Gate1 零违规。
-- 未接入 Checkstyle 时按 `java:java-coding-style` 的 `references/java-comment-standard.md` 自查。
+- 未接入 Checkstyle 时按 `java:java-coding-style` 的「三、注释规范」自查。
 - 对照 C1–C12。
 - C1–C12 覆盖类型、方法、字段 Javadoc、`@param` / `@return`、`@throws`、禁单行 Javadoc、禁行尾注释、禁空注释与裸 TODO。
 - 不写 `@author` / `@date`。
@@ -165,7 +165,7 @@ skills:
 格式按公共协议。引用来源：
 
 - `java:java-coding-style`：命名约定、业务枚举、工具类、注释规范。
-  - java-comment-standard 注释门 C1–C12 与 Maven 接入。
+  - 注释门 C1–C12 见其「三、注释规范」，Maven 接入见项目脚手架。
 - `java:ddd-architecture`：web 到 biz 签名口径 / repo 四件套 / base 包规则等条目。
 - `java:java-api-doc`（接口层批次）：@Tag / @Operation / @Schema 标注纪律、null 语义进 description 等条目。
 - `java:java-error-handling`（错误码、异常批次）：码表按限界上下文拆枚举、共享码表注释边界、内部技术分诊码不入表等条目。

@@ -1,8 +1,3 @@
----
-name: design-lint
-description: 设计红线 lint 基线：把可机器判定的设计约束落成项目 eslint error（组件库 / 令牌外色值 / 原生弹窗 / 整页跳转 / 图标来源），审美判断留评审。
----
-
 # 设计红线 lint 基线
 
 > 设计规格里的硬约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落成项目 eslint error；只写进 `DESIGN.md` 或 `known-bad-patterns.md` 等于没有门。

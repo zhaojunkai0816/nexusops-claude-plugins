@@ -1,8 +1,3 @@
----
-name: design-tokens
-description: 设计令牌单一真相标准：design-tokens.json 结构、校验与生成（CSS 主题变量 + TS 常量）、生成物漂移门、DESIGN.md 分工与存量迁移。
----
-
 # 设计令牌单一真相
 
 > 真相源 = 项目根 `design-tokens.json`。代码消费生成物；`DESIGN.md` 只写视觉母题 / 方向 / preset 理由，不复制令牌值。

@@ -93,7 +93,7 @@
 - 本插件两个入口管**跨层诊断与量化验证**：`/performance:analyze` 定位前端、接口、语言运行时、数据库的瓶颈；`/performance:test` 执行对应层测试并判定。k6 场景实现细节归 `k6-performance-testing`，通用判定与报告归 `performance-testing`。
 - 前端指标（Lighthouse CI / bundle / Web Vitals / Profiler）的方法论归 `web:web-performance-testing`，由两个入口按层调用；判定口径与产物落点仍以 `performance:performance-testing` 为真相源。
 - 栈内取证（JMH/JVM、Python profiling、Go pprof、SQL 执行计划）在对应栈插件，由两个入口按层加载。
-- 编码层怎么写才快归各栈性能 coding skill：`java:java-performance-coding` / `vue:vue-performance` / `vercel-react-best-practices:react-best-practices` / `python:python-data-access`（N+1/分页）等。
+- 编码层怎么写才快归各栈性能 coding skill：`java:java-coding-style`（性能编码纪律）/ `vue:vue-performance` / `vercel-react-best-practices:react-best-practices` / `python:python-data-access`（N+1/分页）等。
 - 浏览器底层调试归 `chrome-devtools-mcp`；JVM 调优/GC 参数与架构级扩容不归本插件。
 
 ## 依赖
