@@ -624,7 +624,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 ### 反例
 
 ```markdown
-# plugins/project/references/java.md
+# plugins/ainmm/skills/project-scaffold/references/standards/java.md
 ## 五、大版本迁移预研（暂缓，生态就绪再动）
 > 结论：当前基线留在旧版本……但部分按需依赖未跟上，迁移需专项排期。
 - 待生态就绪再动

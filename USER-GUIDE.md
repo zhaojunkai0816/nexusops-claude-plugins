@@ -29,10 +29,10 @@
 重启 Claude Code，在项目根目录敲：
 
 ```text
-/project:new
+/ainmm:project-new
 ```
 
-`/project:new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/ainmm:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
@@ -119,7 +119,7 @@
 两点必须知道：
 
 - `true` 只代表**启用**，不会自动下载。新机器上每个插件仍需 `/plugin install` 一次。
-- 第一次装 `ainmm` + `project` 后跑 `/project:new`，它会按声明自动补装缺的插件（已装的跳过）。
+- 第一次装 `ainmm` 后跑 `/ainmm:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
 
 ### 1.5 验证装好了
 
@@ -261,8 +261,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 ```text
 /plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
 /plugin install ainmm@nexusops-plugins --scope project
-/plugin install project@nexusops-plugins --scope project
-/project:new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
+/ainmm:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
 ```
 
 - 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
@@ -274,7 +273,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 ### 3.1 第一次接入一个项目
 
 ```text
-/project:new
+/ainmm:project-new
 ```
 
 会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:harness-update` 按类别增量对账收敛。
@@ -414,10 +413,10 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ### 3.16 新项目初始化
 
-`/project:new` 是 `project` 插件的项目初始化入口：新项目一步搭工程骨架 + 建 AI 上下文与协作规范；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
+`/ainmm:project-new` 是 `ainmm` 插件的项目初始化入口：新项目一步搭工程骨架（`ainmm:project-scaffold`）+ 建 AI 上下文与协作规范（`ainmm:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
-/project:new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
+/ainmm:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
 /ainmm:harness-update      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
@@ -433,7 +432,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/agile-dev:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
 | `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
-| `/project:new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
+| `/ainmm:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
 | `/ainmm:harness-update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
 | `/ainmm:knowledge-curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
 | `/ainmm:knowledge-organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
@@ -449,13 +448,13 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/refactor:verify` | 独立验证 | 重构结果复核（建议新会话） |
 | `/refactor:status` | 重构进度 | 看阶段与单元台账 |
 | `/refactor:specs` | 存量逆向需规 | 从代码整理出需求文档 |
-| `/project:migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
+| `/ainmm:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
 | `/performance:analyze` | 分层性能诊断 | 慢接口、页面卡顿、找瓶颈 |
 | `/performance:test` | 压测与负载 | 容量评估、性能基线 |
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/project:new` 是 command，方法论在 skill）。插件作者专用的 `/plugin-dev:*` 入口不在本表，见 plugin-dev 插件 README。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/ainmm:project-new` 是 command，方法论在 `ainmm:project-scaffold` / `ainmm:project-harness` skill）。插件作者专用的 `/plugin-dev:*` 入口不在本表，见 plugin-dev 插件 README。
 
 ## 5. 配置放在哪
 
