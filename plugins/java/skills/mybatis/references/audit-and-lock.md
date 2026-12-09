@@ -100,7 +100,7 @@ private Integer deleted;
 - 未登录用户：createdBy/updatedBy 填 null（不抛异常），deleted/recordVer/时间照填。
 - 禁业务代码手动 set 审计字段（MetaObjectHandler 统一）。
 
-## Checklist
+## 验证清单
 
 - [ ] PO fill 注解字段与 strictFill 声明一一对应（不一致静默不生效）。
 - [ ] 雪花 ID 出参序列化为 String（JS 精度）。

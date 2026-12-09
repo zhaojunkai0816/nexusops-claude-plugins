@@ -35,7 +35,7 @@ web 模块引 starter（版本号交给父 pom，不重复写）：
 
 ## 二、OpenAPI Bean（base 类 starter 默认 Bean 口径）
 
-公共库/starter 收口时照此口径（装配规范与条件守卫铁律见 `java:java-autoconfigure`）：
+公共库和 starter 收口时照此口径：
 
 ```java
 @Slf4j
@@ -66,7 +66,7 @@ public class SwaggerConfig {
 
 要点：
 
-- 两个条件守卫缺一不可：`@ConditionalOnProperty` 管环境开关（生产关文档即不装配），`@ConditionalOnMissingBean` 管下游覆盖点（多重守卫见 `java:java-autoconfigure`）。
+- 两个条件守卫缺一不可：`@ConditionalOnProperty` 管环境开关，生产关文档即不装配；`@ConditionalOnMissingBean` 管下游覆盖点。
 - 可加 `@PostConstruct` 打印访问地址（`/swagger-ui/index.html`），`log.debug` 级别。
 
 ## 三、下游定制：Bearer SecurityScheme（联调免手贴 token）

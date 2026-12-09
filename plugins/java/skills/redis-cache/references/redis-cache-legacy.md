@@ -1,6 +1,6 @@
 # Redis 缓存 × Boot 3 / Jackson 2 历史写法对照
 
-> 仅维护 Boot 3 / Jackson 2 存量项目时读；新项目与升级一律按 SKILL.md 第五节基线（Boot 4 / Jackson 3）。两代差异的根因是 Jackson 3 换代（`tools.jackson` 命名空间、mapper 不可变、java.time / Optional 内建），不是 Redis 侧变化。
+> 仅维护 Boot 3 / Jackson 2 存量项目时读；新项目与升级一律按基线（Boot 4 / Jackson 3）。两代差异的根因是 Jackson 3 换代（`tools.jackson` 命名空间、mapper 不可变、java.time / Optional 内建），不是 Redis 侧变化。
 
 ## 双代对照
 
@@ -12,7 +12,7 @@
 | 多态白名单配置 | `JsonMapper.builder().activateDefaultTyping(...)` | `objectMapper.activateDefaultTyping(...)` 直接调 |
 | 非 web 库 Jackson 定制器 | `JsonMapperBuilderCustomizer` | `Jackson2ObjectMapperBuilderCustomizer` |
 
-安全口径两代完全一致：多态 NON_FINAL + `PolymorphicTypeValidator` 白名单缺一不可（RCE 防线，见 SKILL.md 五）。
+安全口径两代完全一致：多态 NON_FINAL + `PolymorphicTypeValidator` 白名单缺一不可（RCE 防线）。
 
 ## 存量模板段（Jackson 2 形态，仅 Boot 3 项目对照用）
 

@@ -1,6 +1,6 @@
 # 防护四件套自建模板（锁 / 幂等 / 限流 / 熔断）
 
-> 项目没有等价防护基建（Grep `@DistributedLock`/`@Idempotent` 等无命中）时按本模板自建：注解 + 切面 + 共用 SpEL 解析。装配注册（imports/开关/条件守卫）见 `java:java-autoconfigure`，此处只给防护本体。类名/包名按项目改。
+> 项目没有等价防护基建（Grep `@DistributedLock`、`@Idempotent` 等无命中）时，按本模板自建，内容是注解、切面和共用的 SpEL 解析。装配注册（imports、开关、条件守卫）不在本文件，本文件只给防护本体。类名和包名按项目改。
 
 ## 〇、共用 SpEL key 解析器（带缓存）
 

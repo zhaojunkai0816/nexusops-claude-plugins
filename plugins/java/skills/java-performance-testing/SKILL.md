@@ -4,15 +4,15 @@ description: "Java 性能量化取证：JMH 微基准（预热/死码消除/黑�
 user-invocable: false
 ---
 
-# java-performance-testing —— Java 性能怎么取证
+# Java 性能怎么取证
 
-接口负载与容量用 k6（`performance:performance-testing`），编码层纪律用 `java:java-performance-coding`。
+接口负载和容量用 k6 从外部测（加载 `performance:performance-testing`）；这个 skill 只做 JVM 内的微基准与取证。
 
 ## 一、JMH 微基准（纯计算方法）
 
-- 何时用：集合 / 序列化 / 映射 / 加密 / 纯算法选型，不涉及 HTTP、DB、网络、Spring 上下文。
-- 何时不用：能通过接口测的，一律用 k6 从外部测。JMH 测的是方法级常数成本，不替代端到端延迟。
-- 禁手写 `System.nanoTime()` 循环当基准：JIT 消除结果未被消费的计算、不预热测的是解释执行，数字失真。
+JMH 适合集合、序列化、映射、加密、纯算法这类不涉及 HTTP、DB、网络和 Spring 上下文的选型。能通过接口测的一律用 k6 从外部测，JMH 测的是方法级常数成本，不替代端到端延迟。
+
+禁手写 `System.nanoTime()` 循环当基准。JIT 会消除结果没被消费的计算，不预热测的是解释执行，数字都会失真。
 
 ```java
 @BenchmarkMode(Mode.Throughput)
@@ -39,13 +39,11 @@ public class OrderMapperBenchmark {
 }
 ```
 
-- 用 JMH Maven / Gradle 插件打 fat jar 跑，或 `mvn package` 后 `java -jar benchmarks.jar`。
-- 结果看 `Score ± Error`：只有置信区间下限也拉开时才认定有差异。
-- 记录 JDK 版本、CPU、堆参数，换机器数字不可比。
+用 JMH 的 Maven 或 Gradle 插件打 fat jar 跑，或者 `mvn package` 后 `java -jar benchmarks.jar`。结果看 `Score ± Error`，只有置信区间下限也拉开时才认定有差异。记录 JDK 版本、CPU、堆参数，换机器数字不可比。
 
-## 二、async-profiler（CPU / 分配火焰图）
+## 二、async-profiler（CPU 与分配火焰图）
 
-何时用：接口慢但不知道慢在哪、CPU 高但方法级 trace 看不出、怀疑频繁分配 / GC 压力。
+接口慢但不知道慢在哪、CPU 高但方法级 trace 看不出、怀疑频繁分配或 GC 压力时，用 async-profiler。
 
 ```bash
 # CPU 火焰图（生产慎用，采样开销低但需授权）
@@ -55,9 +53,9 @@ asprof -d 30 -f cpu.html <pid>
 asprof -e alloc -d 30 -f alloc.html <pid>
 ```
 
-- 火焰图看平台而非单个尖峰：宽而平的栈是主要成本，窄尖峰多是采样噪声。
-- 分配火焰图定位大对象 / 高频短命对象，对应 `java:java-performance-coding` 的「少创建」纪律。
-- 线上使用需授权并确认采样开销，容器内注意 `--cgroup` / 权限。
+- 火焰图看平台而不是单个尖峰：宽而平的栈是主要成本，窄尖峰多是采样噪声。
+- 分配火焰图用来定位大对象和高频短命对象，对应性能编码里的「少创建」纪律。
+- 线上使用要先授权并确认采样开销，容器内注意 `--cgroup` 和权限。
 
 ## 三、arthas 在线诊断
 
@@ -73,29 +71,26 @@ profiler start --event cpu
 profiler stop --format html
 ```
 
-- `trace` 只适合低频调用。
-- 高频方法用 `monitor` 或采样，别把线上打挂。
-- 先看调用次数 × 单次耗时，判断是「单次慢」还是「调用太多次」：后者是 N+1 / 循环内远程调用的信号。
+- `trace` 只适合低频调用。高频方法改用 `monitor` 或采样，别把线上打挂。
+- 先看调用次数乘单次耗时，判断是「单次慢」还是「调用太多次」。后者是 N+1 或循环内远程调用的信号。
 - 用完立即 `stop`，不长期挂着。
 
 ## 四、GC 与线程
 
-- GC 日志：看 Full GC 频率 / 停顿、晋升速率、老年代增长。频繁 Full GC 先找分配源头（通常不是调参数能解）。
-- 堆 dump：`jmap -dump:live,format=b,file=heap.hprof <pid>`，用 MAT 看支配树与大对象。
-- 线程 dump：`jstack <pid>` 连续抓 3 次（间隔数秒），同一线程栈持续停在同一点才是热点，单次只是当下快照。
-- 线程池：看活跃线程数、队列长度、拒绝次数。
-  - 队列堆积 + CPU 不高 = 下游 / 锁等待，不是加线程能解。
+- GC 日志看 Full GC 频率和停顿、晋升速率、老年代增长。频繁 Full GC 先找分配源头，通常不是调参数能解。
+- 堆 dump 用 `jmap -dump:live,format=b,file=heap.hprof <pid>`，再用 MAT 看支配树和大对象。
+- 线程 dump 用 `jstack <pid>` 连续抓三次（间隔数秒）。同一线程栈持续停在同一点才是热点，单次只是当下快照。
+- 线程池看活跃线程数、队列长度、拒绝次数。队列堆积而 CPU 不高，说明是下游或锁等待，不是加线程能解。
 
 ## 五、判定与产物
 
-- 火焰图 / arthas：给出「热点方法 + 调用次数 + 单次耗时 + 占比」四要素，缺一不成立。
-- 结论交调用方落盘。
-- 稳定结论（长期热点、容量瓶颈）进项目架构 / 容量文档。
+- 火焰图和 arthas 都要给出「热点方法、调用次数、单次耗时、占比」四要素，缺一不成立。
+- 结论交调用方落盘。稳定结论（长期热点、容量瓶颈）进项目架构或容量文档。
 
 ## 红线
 
 - 禁手写 `nanoTime` 循环当基准。
 - 禁未预热、单次运行就下性能结论。
-- 禁线上 profiler / trace 不打招呼、不限时长。
-- 禁拿不同机器 / 不同 JDK / 不同堆参数的 JMH 数字直接比较。
-- 禁把「加线程 / 调大堆」当性能结论，先给证据定位瓶颈。
+- 禁线上 profiler 或 trace 不打招呼、不限时长。
+- 禁拿不同机器、不同 JDK、不同堆参数的 JMH 数字直接比较。
+- 禁把「加线程、调大堆」当性能结论，先给证据定位瓶颈。

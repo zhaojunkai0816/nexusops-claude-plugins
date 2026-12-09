@@ -6,35 +6,26 @@ paths:
   - "**/*.java"
 ---
 
-# java-error-handling —— 错误响应与异常体系
+# 错误响应与异常体系
 
-> 基建类名约定：`ApiResult` / `ResultCode` / `CommonResultCode` / `BizException` / `SystemException` / `ParameterException` / `GlobalExceptionHandler` 等为团队 base 库的类名，其他项目按等价基建替换。
+> 基建类名约定：`ApiResult`、`ResultCode`、`CommonResultCode`、`BizException`、`SystemException`、`ParameterException`、`GlobalExceptionHandler` 是团队 base 库的类名，其他项目按等价基建替换。
 
-> agent 运行时 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认。
-> 项目没有等价基建时，读 [`references/error-infrastructure.md`](references/error-infrastructure.md) 自建后全项目统一复用。
-> 已有等价基建时不要加载该 reference，只按本 skill 判断码段与分层。
+> agent 运行时先 Grep 项目现状（`@RestControllerAdvice`、`ApiResult|Result<`、`BizException`）确认。
+> 项目没有等价基建时，读 [`references/error-infrastructure.md`](references/error-infrastructure.md) 自建后全项目统一复用；已有等价基建时不要加载该 reference，只按本 skill 判断码段和分层。
 
-> 关联：
->
-> - REST 契约层（资源建模 / 方法语义 / 分页）见 `java:java-api-design`
-> - 校验注解怎么标见 `java:java-validation`（校验失败→400 的转换在本 skill）
-> - 异常怎么打日志见 `java:java-logging`
-> - 防护拦截类错误码（幂等 / 限流 / 熔断，皆业务级 200）见 `java:java-concurrency-guard`
-
-## 一、两层机制：HTTP 状态码 vs 响应体 code（核心设计决策）
+## 一、两层机制：HTTP 状态码和响应体 code
 
 两类问题用两层机制表达，不要混用：
 
 | 层 | 承载 | 语义 |
 | --- | --- | --- |
-| HTTP 状态码 | 传输 / 协议层 | 通信 / 系统层是否成功 |
-| 响应体 `code` | 业务层 | HTTP 200 下业务执行结论 |
+| HTTP 状态码 | 传输、协议层 | 通信或系统层是否成功 |
+| 响应体 `code` | 业务层 | HTTP 200 下业务执行的结论 |
 
-- HTTP 层取值：200 成功、400 参数坏、401 未认证、403 无权限、404 不存在、500 服务器错。
-- 业务层取值：`code:20002` 被业务规则拒绝、`code:20010` 空间不存在。
-- 业务失败由页面按 `code` 提示与交互。
-- 通信 / 系统级由前端请求层（axios 拦截器类）统一弹提示，页面不重复兜底。
-- 判定：用户改一改输入就能过的失败是业务级（200+code），其余（请求本身坏、系统坏）走 4xx / 5xx。
+- HTTP 层取值：200 成功，400 参数坏，401 未认证，403 无权限，404 不存在，500 服务器错。
+- 业务层取值举例：`code:20002` 表示被业务规则拒绝，`code:20010` 表示空间不存在。
+- 业务失败由页面按 `code` 提示和交互；通信或系统级失败由前端请求层（axios 拦截器这类）统一弹提示，页面不重复兜底。
+- 判断方法：用户改一改输入就能过的失败是业务级（200 加 code），其余（请求本身坏、系统坏）走 4xx 或 5xx。
 
 正例：
 
@@ -58,42 +49,37 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 
 ## 二、统一响应体：ApiResult 模式
 
-- 结构：`{code, message, data}` 三字段，全 API 统一。`code = 0` 是唯一成功码，非 0 即失败。
-- 只走静态工厂：`ApiResult.success(data)` / `ApiResult.fail(ResultCode)`，不散落手拼数字与文案的构造。
-- `message` 可直显用户：中文文案与 `code` 绑定在错误码枚举里定义一次。
-  - 动态内容（「订单 123 不存在」）由抛出方覆盖 message，`code` 保持稳定。
+- 结构是 `{code, message, data}` 三个字段，全 API 统一。`code = 0` 是唯一成功码，非 0 即失败。
+- 只走静态工厂：`ApiResult.success(data)` 和 `ApiResult.fail(ResultCode)`，不散落手拼数字和文案的构造。
+- `message` 可以直接展示给用户。中文文案和 `code` 绑定在错误码枚举里，只定义一次。动态内容（「订单 123 不存在」）由抛出方覆盖 message，`code` 保持稳定。
 - 前端靠 `code` 分支，不 parse `message`。
-- 字段级校验错误（JSR-303）用 `data` 携带 `{字段名 → 错误消息}` map，不把字段错误拼进 message。
+- 字段级校验错误（JSR-303）用 `data` 携带 `{字段名 → 错误消息}` 的 map，不把字段错误拼进 message。
 
 ## 三、异常三分层：业务代码抛什么
 
-按失败性质选异常类型。HTTP 与 body code 映射见第五节唯一总表。
+按失败性质选异常类型，HTTP 和 body code 的映射见第五节唯一总表。
 
-- BizException：业务规则不通过（预期内失败）。
-  - 状态机非法转移、前置条件不满足、幂等 / 限流拦截。
-- ParameterException：非 JSR-303 覆盖的参数不合法（语义级参数错误）。
-- SystemException：基础设施故障。
-  - DB、文件存储、模板渲染失败，包装底层异常抛出。
-- 认证类异常（TokenExpiredException 族）：令牌过期 / 无效 / 吊销。
+- BizException：业务规则不通过，属于预期内失败，例如状态机非法转移、前置条件不满足、幂等或限流拦截。
+- ParameterException：非 JSR-303 覆盖的参数不合法，属于语义级参数错误。
+- SystemException：基础设施故障，例如 DB、文件存储、模板渲染失败，包装底层异常抛出。
+- 认证类异常（TokenExpiredException 族）：令牌过期、无效、吊销。
 
-基类 `AbstractBaseException` 三个设计要点（自建时照办，模板见 reference）：
+基类 `AbstractBaseException` 有三个设计要点，自建时照办（模板见 reference）：
 
-1. 继承 `RuntimeException`（非受检，不污染 throws 列表）。
-2. `code` 存 `int` 不存枚举（构造期取码，跨序列化与日志输出不耦合枚举类型）。
-3. code+message 收敛进异常：全局处理器只须 `getCode()` / `getMessage()` 组装响应，业务层抛异常即抛响应。
+1. 继承 `RuntimeException`，属于非受检异常，不污染 throws 列表。
+2. `code` 存 `int` 不存枚举，构造期取码，跨序列化和日志输出都不耦合枚举类型。
+3. code 和 message 收敛进异常：全局处理器只须 `getCode()` 和 `getMessage()` 组装响应，业务层抛异常就等于抛响应。
 
-核心纪律（AI 最易犯）：
+核心纪律，这是 AI 最易犯的几条：
 
-- Controller / Service 不手写 `return ApiResult.fail(...)`，不 catch 转 fail，统一走全局处理器收口。
-- 不裸抛 `RuntimeException` / `IllegalArgumentException` 表达业务失败，一律抛项目异常体系。
-  - 裸抛落 500 兜底，前端无法按业务分支。
-- 失败一律抛异常，不用返回值魔法值（null / -1 / Boolean）。调用方要分支的失败同样抛，靠 code 区分。
+- Controller 和 Service 不手写 `return ApiResult.fail(...)`，也不 catch 转 fail，统一走全局处理器收口。
+- 不裸抛 `RuntimeException` 或 `IllegalArgumentException` 表达业务失败，一律抛项目异常体系。裸抛会落 500 兜底，前端无法按业务分支。
+- 失败一律抛异常，不用返回值魔法值（null、-1、Boolean）。调用方要分支的失败同样抛，靠 code 区分。
 
 ## 四、错误码分段：码表怎么长
 
-- `ResultCode` 接口 + 锚点枚举：`getCode()` / `getMessage()` 把数字 code 与中文文案绑定在同一枚举项。
-  - 业务层抛异常只传枚举，禁在多处散落硬编码数字码 + 文案（新增码漏改文案的根源）。
-- 分段规则（每段预留容量，扩展不撞码）：
+- 用 `ResultCode` 接口加锚点枚举：`getCode()`、`getMessage()` 把数字 code 和中文文案绑定在同一个枚举项上。业务层只传枚举，禁在多处散落硬编码数字码和文案，那是新增码漏改文案的根源。
+- 分段规则每段预留容量，扩展不撞码：
 
 | 段 | 语义 | 锚点码 |
 | --- | --- | --- |
@@ -104,23 +90,17 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 | 30000–39999 | 系统基础设施 | `DB_OPERATION_FAILURE(30002)` |
 | 90000–99999 | 未知兜底 | `UNKNOWN_ERROR(90000)` |
 
-- 领域子段：一个领域一个百位段（如 20010–20019 工作空间、20040–20049 文件），同域错误聚在一起，跨领域不撞码。
-- 码表组织按限界上下文拆枚举（多域应用，硬规则）：一个业务域一个枚举，均 `implements ResultCode`。
-  - 枚举放公共基础模块的按域子包或该域模块，确保所有层可见。
-  - 禁全应用一个枚举收编所有域（单文件合并热点、域间无编译边界）。
-  - 单域小应用才允许只用一个锚点枚举（`CommonResultCode`）。
-  - 拆多枚举时必须配一个全量唯一性测试（扫描全部 `ResultCode` 实现，断言码值不重复、格式合法）。
-- 共享码表只放契约信息：枚举项注释只写「码值语义 + 默认用户文案 + 归属段 / 前端动作」。
-  - 禁写 story / ADR / 内部不变量 / 领域决策。
-- 内部技术分诊码禁塞进 API 码表：第三方投递失败、存储异常分诊、重试分类这类不对前端返回的失败不是前端契约。
-  - 这类失败用内部异常类型 / 日志事件 / 常量表达。
-- 禁预占未落地功能的码值：编址靠分段容量，域落地时才加码（占位项会让前端误以为该码已生效）。
-- 专用码优先，兜底码不滥用：`GENERIC_BUSINESS_REJECTED` 只给无专用码的临时场景，长期兜底会掩盖具体原因。
-- 业务唯一性冲突走业务码 + 200（「编码已存在」用户可改），别落 SQL 约束违反的 500：那是系统兜底不是业务语义。
+- 领域子段按域分配：一个领域一个百位段（比如 20010–20019 工作空间、20040–20049 文件），同域错误聚在一起，跨领域不撞码。
+- 多域应用按限界上下文拆枚举，这是硬规则：一个业务域一个枚举，都 `implements ResultCode`。枚举放公共基础模块的按域子包或该域模块，确保所有层可见。禁全应用一个枚举收编所有域（单文件合并热点、域间无编译边界）。单域小应用才允许只用一个锚点枚举（`CommonResultCode`）。拆多枚举时必须配一个全量唯一性测试，扫描全部 `ResultCode` 实现，断言码值不重复、格式合法。
+- 共享码表只放契约信息：枚举项注释只写码值语义、默认用户文案、归属段和前端动作，禁写 story、ADR、内部不变量或领域决策。
+- 内部技术分诊码禁塞进 API 码表。第三方投递失败、存储异常分诊、重试分类这类不对前端返回的失败不是前端契约，用内部异常类型、日志事件或常量表达。
+- 禁预占未落地功能的码值。编址靠分段容量，域落地时才加码；占位项会让前端误以为该码已生效。
+- 专用码优先，兜底码不滥用。`GENERIC_BUSINESS_REJECTED` 只给没有专用码的临时场景，长期兜底会掩盖具体原因。
+- 业务唯一性冲突走业务码加 200（「编码已存在」用户可改），别落 SQL 约束违反的 500，那是系统兜底不是业务语义。
 
 ## 五、全局异常处理器：@RestControllerAdvice
 
-一个 `@RestControllerAdvice` 类收口全部异常到响应的转换，映射总表：
+用一个 `@RestControllerAdvice` 类把全部异常到响应的转换收口，映射总表：
 
 | 异常 | HTTP | body code | 备注 |
 | --- | --- | --- | --- |
@@ -137,18 +117,15 @@ DB 操作失败、文件存储不可达、未预期运行时异常            �
 | SystemException | 500 | 异常自带系统码 | ERROR + 异常对象 |
 | RuntimeException → Exception | 500 | `UNKNOWN_ERROR` | 兜底两级，堆栈只写日志 |
 
-- 500 类响应绝不向客户端泄露堆栈 / SQL / 类名：统一通用文案，详情进日志（带 traceId，见 `java:java-logging`）。
-- 日志级别按 `java:java-logging` 的分级速查表。
-- 要写 / 改 `GlobalExceptionHandler`：读模板全文。
-- 模板：[`global-exception-handler.md`](references/global-exception-handler.md)
-- 只判断码段与分层时不要加载该 reference。
+- 500 类响应绝不向客户端泄露堆栈、SQL 或类名：统一通用文案，详情带 traceId 进日志。
+- 日志级别按日志规范的分级速查表。
+- 要写或改 `GlobalExceptionHandler` 时读模板全文 [`global-exception-handler.md`](references/global-exception-handler.md)；只判断码段和分层时不要加载该 reference。
 
-## 六、高频坑（异常部署错一层就没人接）
+## 六、高频坑
 
 ### 1. 过滤器抛的异常到不了 @ControllerAdvice
 
-过滤器（如 JWT 校验的 `OncePerRequestFilter`）抛出的异常到不了 `@RestControllerAdvice`，冒泡成 Spring Boot 默认 500。
-在过滤器内自行 try-catch，委托 AuthenticationEntryPoint 或手写响应：
+过滤器（比如 JWT 校验的 `OncePerRequestFilter`）抛出的异常到不了 `@RestControllerAdvice`，会冒泡成 Spring Boot 默认 500。要在过滤器内自行 try-catch，委托 AuthenticationEntryPoint 或手写响应：
 
 ```java
 // JwtTokenFilter.doFilterInternal —— 认证失败在这里就写掉，不能往外抛
@@ -160,23 +137,17 @@ try {
 }
 ```
 
-判定：写任何 Filter / Interceptor 里的可失败逻辑时问一句「这里抛了谁接」，接不到就就地处理。
+判断方法：写任何 Filter 或 Interceptor 里的可失败逻辑时，问一句「这里抛了谁接」，接不到就就地处理。
 
-### 2. 认证三码辨析 + 先子类后父类
+### 2. 认证三码辨析，catch 先子类后父类
 
-认证三码语义不同，前端动作不同：
+认证三码语义不同，前端动作也不同：过期 11002 可以刷新重试；无效 11003 清凭证直接跳登录；吊销 11004 提示已在别处登录。
 
-- 过期 11002：可刷新重试。
-- 无效 11003：清凭证直接跳登录。
-- 吊销 11004：提示已在别处登录。
-- JWT 库（如 auth0）的 `TokenExpiredException` 是 `JWTVerificationException` 的子类。
-  - catch 时必须先子类后父类，否则过期被误判成无效，前端错误地放弃刷新。
+JWT 库（比如 auth0）的 `TokenExpiredException` 是 `JWTVerificationException` 的子类。catch 时必须先子类后父类，否则过期会被误判成无效，前端错误地放弃刷新。
 
 ### 3. 沿异常链 cause 查找，别只看最内层
 
-第三方库异常往往多层包装，项目令牌异常内层还套着 auth0 异常。
-识别项目异常时沿 cause 链向上找第一个项目内异常类型。
-只看最内层或最外层都会误判：
+第三方库异常往往多层包装，项目令牌异常内层还套着 auth0 异常。识别项目异常时要沿 cause 链向上找第一个项目内异常类型，只看最内层或最外层都会误判：
 
 ```java
 Throwable t = exception;
@@ -186,38 +157,29 @@ while (t != null) {
 }
 ```
 
-### 4. 异步/线程池任务内的异常不传播
+### 4. 异步或线程池任务里的异常不传播
 
-`@Async`、`CompletableFuture`、自建线程池里抛的异常不会传播到提交方，也不会进全局处理器，静默吞掉。
-
-- 任务体内必须自行 try-catch 记日志（ERROR + traceId，上下文透传见 java:java-logging 的 MdcTaskDecorator）。
-- 要回传结果语义的用返回值 / Future 的异常通道，不靠抛。
+`@Async`、`CompletableFuture`、自建线程池里抛的异常，不会传播到提交方，也不会进全局处理器，会被静默吞掉。任务体内必须自行 try-catch 记日志（ERROR 加 traceId，上下文用 MdcTaskDecorator 透传）。要回传结果语义的，用返回值或 Future 的异常通道，不靠抛。
 
 ### 5. 兜底 handler 的存在不是免死金牌
 
-新异常语义该是 400 / 401 时，加专属 `@ExceptionHandler`。
-漏加会落 RuntimeException 兜底变 500。
-新增通信 / 系统级异常时同步加 handler（见七）。
+新异常语义该是 400 或 401 时，要加专属 `@ExceptionHandler`。漏加会落 RuntimeException 兜底变 500。新增通信或系统级异常时，同步加 handler，见第七节。
 
-## 七、新增错误类型的改动路径（三条路只走一条）
+## 七、新增错误类型的改动路径
 
-1. 新业务错误码（最常见）：该域的 `XxxResultCode` 枚举加项。
-   - 落在本域子段，单域小应用才用锚点枚举。
-   - 业务代码抛 `BizException(新码)`，自动 200+code。
-   - 不动处理器。
-2. 新通信 / 系统级异常：`GlobalExceptionHandler` 加 `@ExceptionHandler`。
-   - 按语义返 400 / 401 / 403 / 404 / 500。
-   - body 用 `ApiResult.fail(...)`。
-3. 前端有文案映射的码（认证码段）：同步前端请求层的码→文案 / 动作映射。
-   - 不同步时前端只能直显 message。
+三条路只走一条：
 
-- 输入输出示范：业务代码抛 `BizException(GENERIC_BUSINESS_REJECTED)` → HTTP 200 `{code:20002}`。
+1. 新业务错误码（最常见）：在该域的 `XxxResultCode` 枚举加项，落在本域子段，单域小应用才用锚点枚举。业务代码抛 `BizException(新码)`，自动 200 加 code，不动处理器。
+2. 新通信或系统级异常：在 `GlobalExceptionHandler` 加 `@ExceptionHandler`，按语义返 400、401、403、404 或 500，body 用 `ApiResult.fail(...)`。
+3. 前端有文案映射的码（认证码段）：同步前端请求层的码到文案、动作映射。不同步时前端只能直显 message。
+
+- 输入输出示范：业务代码抛 `BizException(GENERIC_BUSINESS_REJECTED)`，得到 HTTP 200 `{code:20002}`。
 - 同一错误只走一条路径：加了业务码就别再加 handler，反之亦然。
 - 改动后跑一遍六-1 的判定：新错误从哪里抛出、谁接、落到哪个 HTTP 码，说得出链路才算改完。
 
 ## 验证清单
 
-抛异常 / 加错误码 / 改处理器前逐条勾：
+抛异常、加错误码或改处理器前逐条勾：
 
 - [ ] 该失败是业务级（200+code）还是通信 / 系统级（4xx/5xx）已判定，不混用。
 - [ ] 业务代码抛项目异常体系：不裸抛 RuntimeException、不手写 return fail、不 catch 转 fail。

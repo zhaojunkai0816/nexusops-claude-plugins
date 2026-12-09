@@ -1,6 +1,6 @@
 # 自动装配模板（自建指南）
 
-> 类名 / 包名按项目替换，结构照办；写法选型与判据见 SKILL.md。
+> 类名 / 包名按项目替换，结构照办。
 
 ## 〇、模块骨架总览
 
@@ -226,7 +226,7 @@ public class NexusopsFileStorageAutoConfiguration {
 }
 ```
 
-starter 有版本耦合 / 传递冲突时改裸库自装配（判据见 SKILL.md 七）。
+starter 有版本耦合 / 传递冲突时改裸库自装配：引裸库、自己写 AutoConfiguration，pom 只引能力必需的 artifact。
 
 ## 七、惰性装配（按配置键触发，与第三方装配条件对齐）
 

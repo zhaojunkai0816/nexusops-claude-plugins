@@ -6,7 +6,7 @@ description: MyBatis-Plus 在 DDD infra 层的落地：repo 四件套结构、�
 # MyBatis-Plus 在 DDD infra 层落地
 
 > 何时读：写或 review infra 层 DAO、搭 repo 四件套、生成代码验收时。与架构无关的 MP 能力（审计填充、JSON 列、全局装配、分页基础设施、版本迁移）见 `java:mybatis`。
-> 关联：DDD 四层职责边界见 [ddd-architecture 主文](../SKILL.md)（本 reference 是其 infra 层的展开）；枚举 code 边界转换见 `java:java-coding-style` 的 `references/enum-design.md`；MapStruct ordinal 陷阱见 `java:mapstruct` skill。
+> 关联：枚举 code 边界转换见 `java:java-coding-style` 的 `references/enum-design.md`。
 
 ## 一、repo 四件套结构
 
@@ -101,11 +101,11 @@ public class XxxRepositoryImpl implements XxxRepository {
 
 - Po（持久化对象，对应表）与 domain Entity 分离：RepositoryImpl 经 Converter（`XxxPoEntityConverter`）转换，对外暴露 Entity。
 - 后缀统一 `Po`（`TaskPo`、`TestPlanPo`），不写 `PO`（家族约定，全仓一致）。
-- 禁 Po 漏到 domain、biz、web 层：Po 是 infra 实现细节，不外泄（见 ddd-architecture 主文 infra 职责）。
+- 禁 Po 漏到 domain、biz、web 层：Po 是 infra 实现细节，不外泄。
 - Converter 默认 MapStruct（`@Mapper(componentModel = "spring")`，特殊加工写 default 方法）。
   - 不因「字段少」「有 JSON 解析」退回 `@Component` 加手写 setter。
   - 手写 Converter 仅在 MapStruct 无法表达时例外，且必须在类 Javadoc 写明原因。
-  - 枚举字段走 code 边界转换（见 `java:java-coding-style` 的 `references/enum-design.md`；MapStruct `enum→Integer` ordinal 陷阱见 `java:mapstruct` skill）。
+  - 枚举字段走 code 边界转换，见 `java:java-coding-style` 的 `references/enum-design.md`。
 
 ## 四、跨表联查（JOIN）归层
 
@@ -127,7 +127,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 - 禁 RepositoryImpl 手写 SQL 字符串、拼 JDBC：走 wrapper 或 IService。
 - 禁一个 RepositoryImpl 操作多个聚合的 Po：一聚合一 repo 四件套。
 
-## Checklist
+## 验证清单
 
 - [ ] repo 四件套继承链完整，非空心。
 - [ ] 一聚合一 repo，无跨聚合 RepositoryImpl。

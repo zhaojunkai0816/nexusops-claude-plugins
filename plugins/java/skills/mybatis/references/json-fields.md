@@ -112,7 +112,7 @@ public class XxxPo {
 | 读 null、空白构造空 Map | 返回 null（实体保持 null） |
 | 把 Jackson 异常抛上层 | 转抛 SQLException |
 
-## Checklist
+## 验证清单
 
 - [ ] JSON 列 PO 已配 `@TableName(autoResultMap = true)`。
 - [ ] mybatis-core 为 3.5.x（泛型 BaseTypeHandler，3.0.x 不可用）。

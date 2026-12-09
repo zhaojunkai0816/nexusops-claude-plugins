@@ -5,8 +5,8 @@ description: DDD 四层最小完整示例：一个聚合（task）走通 web/biz
 
 # 最小示例：一个聚合走通四层（task）
 
-> 搭多模块骨架、新聚合落包、审生成结果时，按第一节目录树逐包对齐，生成后过第六节核对清单；类代码按需抄形态（薄 Controller、接口加 impl、IService 四件套）。
-> 聚合名 `task`、包名 `com.example.app`、模块名 `<app>-xxx` 是占位，换成实际业务的即可。
+> 搭多模块骨架、新聚合落包、审生成结果时，按第一节目录树逐包对齐，生成后过第六节的核对清单。类代码按需抄形态：Controller 要薄，接口和实现分开，infra 用 IService 四件套。
+> 聚合名 `task`、包名 `com.example.app`、模块名 `<app>-xxx` 都是占位，换成实际业务即可。
 
 ## 一、目录树（多模块全貌）
 

@@ -1,6 +1,6 @@
 # Redis 缓存自建模板（序列化配置 / 统一入口 / read-through）
 
-> 项目没有等价基建（Grep `RedisTemplate` 封装/`RedisCacheOperations` 无命中）时按本模板自建。装配注册（条件守卫/imports/开关）见 `java:java-autoconfigure`。类名/包名按项目改。
+> 项目没有等价基建（Grep `RedisTemplate` 封装、`RedisCacheOperations` 无命中）时，按本模板自建。装配注册（条件守卫、imports、开关）不在本文件。类名和包名按项目改。
 
 ## 一、模块骨架
 

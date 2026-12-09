@@ -133,7 +133,7 @@ while (all.size() < total) {
 - 分批页大小用常量（如 500），不要与查询页共用。
 - 导出处限制总量（超限抛业务异常），防全量拉取打爆内存。
 
-## Checklist
+## 验证清单
 
 - [ ] count、exists 不复用带 ORDER BY 的 wrapper（PG 严格模式报错）。
 - [ ] 导出分批复用 page 方法，且有总量上限。

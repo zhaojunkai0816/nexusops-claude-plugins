@@ -6,33 +6,29 @@ paths:
   - "**/*.java"
 ---
 
-# java-performance-coding —— 高并发 / 低 CPU 编码纪律（36 条）
+# 高并发、低 CPU 编码纪律（36 条）
 
 ## 一、三条总纲
 
-1. 类型转换、对象分配、异常构造每次真实付费，高频路径统一类型、少分配、异常不控流程。
-2. 循环体与请求入口的每个不变计算、每次拼接解析都被调用量放大 N 倍。
-3. 数据结构、查找结构、调用形态（批量 vs 逐条）选对，常数级收益零维护成本。
+1. 类型转换、对象分配、异常构造每次都要真实付费。高频路径上要统一类型、少分配，不要用异常控制流程。
+2. 循环体和请求入口里的每个不变计算、每次拼接解析，都会被调用量放大 N 倍。
+3. 数据结构、查找结构、调用形态（批量还是逐条）选对了，就是常数级收益、零维护成本。
 
-## 二、适用判据（评估必做，微优化看判定）
+## 二、适用判据：评估必做，微优化看判定
 
-性能影响评估是每批编码的必做项（三问与结论三态见 `java:java-coding-style` 的「性能影响评估」节）。本 skill 36 条是判定为热点后再套用的微观纪律：
+性能影响评估是每批编码的必做项。这 36 条是判定为热点之后才套用的微观纪律：
 
-- 套用：评估结论为「有」的核心链路 / 高频接口 / 大数据量循环 / 大对象高频创建。
-- 编码时顺手做对，review 时逐组对照。
-- 不套用：评估结论为「无」的低频后台任务、一次性脚本、初始化逻辑。
-  - 这类代码可读性优先，不为微优化牺牲可读性（位运算、字段排序这类技巧尤其如此）。
-  - 「不套用」是评估后的结论，不是跳过评估。
-- 顺序：已有性能问题先测量（arthas / profile / 慢日志）定位热点再改。
-  - 本清单是「写时做对」与「review 对照」两用，不是「到处套」。
+- 套用：评估结论为「有」的核心链路、高频接口、大数据量循环、大对象高频创建。编码时顺手做对，review 时逐组对照。
+- 不套用：评估结论为「无」的低频后台任务、一次性脚本、初始化逻辑。这类代码可读性优先，不为微优化牺牲可读性，位运算、字段排序这类技巧尤其如此。「不套用」是评估后的结论，不是跳过评估。
+- 顺序：已有性能问题先测量（arthas、profile、慢日志）定位热点，再改。这份清单是「写时做对」和「review 对照」两用，不是「到处套」。
 
 ## 三、36 条索引（P01–P36，按三个 reference 分组）
 
-按组加载，无需全读。本组动手前读对应 reference。
+按组加载，不用全读。动手做哪一组，先读对应的 reference。
 
 ### 计算与执行路径
 
-本组动手前读 [perf-cpu.md](references/perf-cpu.md)。
+动手前读 [perf-cpu.md](references/perf-cpu.md)。
 
 | 码 | 纪律 |
 | --- | --- |
@@ -48,11 +44,11 @@ paths:
 | P32 | 2^n 乘除取模用位运算（语义清晰处加注释） |
 | P33 | Pattern 预编译为 `static final` |
 
-模型已知基础纪律 P03（StringBuilder 拼接）、P10（异常不控流程）、P35（equals 常量前置）细节见 [perf-cpu.md](references/perf-cpu.md)。
+模型已知的基础纪律 P03（StringBuilder 拼接）、P10（异常不控流程）、P35（equals 常量前置）细节见 [perf-cpu.md](references/perf-cpu.md)。
 
 ### 对象与内存
 
-本组动手前读 [perf-memory.md](references/perf-memory.md)。
+动手前读 [perf-memory.md](references/perf-memory.md)。
 
 | 码 | 纪律 |
 | --- | --- |
@@ -65,11 +61,11 @@ paths:
 | P28 | 包装类比较用 equals，高频计数用基本类型 |
 | P34 | 字段按宽度降序声明，减对齐填充 |
 
-模型已知基础纪律 P14（避免不必要对象创建）细节见 [perf-memory.md](references/perf-memory.md)。
+模型已知的基础纪律 P14（避免不必要对象创建）细节见 [perf-memory.md](references/perf-memory.md)。
 
 ### 数据结构与接口形态
 
-本组动手前读 [perf-structure.md](references/perf-structure.md)。
+动手前读 [perf-structure.md](references/perf-structure.md)。
 
 | 码 | 纪律 |
 | --- | --- |
@@ -83,7 +79,7 @@ paths:
 | P18 | JSON 字符串别层层透传 |
 | P19 | 「无结果」返回空对象 / emptyList |
 | P20 | 多重否定展开为正判断，复杂条件提命名变量 |
-| P21 | 嵌套 ≤3 层，卫语句提前返回 |
+| P21 | 嵌套不超过 3 层，卫语句提前返回 |
 | P31 | try 只包最小可能抛语句段 |
 | P36 | 循环内逐条 DB / 远程调用改批量 |
 
@@ -91,8 +87,8 @@ paths:
 
 | 规则 ID | 检出 | 对应条目 |
 | --- | --- | --- |
-| `java-pattern-compile-static` | 循环体内 `Pattern.compile`（每轮重编译） | P33 |
-| `java-simple-date-format` | 字段声明处的 `new SimpleDateFormat`（并发复用线程不安全） | P09 |
+| `java-pattern-compile-static` | 循环体内 `Pattern.compile`，每轮重编译 | P33 |
+| `java-simple-date-format` | 字段声明处的 `new SimpleDateFormat`，并发复用线程不安全 | P09 |
 | `java-loop-string-concat` | for/while 循环体内 `+=` / `+` 拼接变量 | P03 |
 
-ERROR 档命中即拦；合法形态由检测作用域豁免（预编译只查循环内、日期格式器只查字段级），修复口径见对应条目。
+ERROR 档命中即拦。合法形态由检测作用域豁免：预编译只查循环内，日期格式器只查字段级。修复口径见对应条目。

@@ -1,6 +1,6 @@
 # enforcer 规则选型
 
-> 条件加载：选 enforcer 规则集时读。落位判定树见 SKILL.md 第三节。
+> 条件加载：选 enforcer 规则集时读。落位：入团队父 pom 的 pluginManagement + plugins（只入 pluginManagement 不生效）；无团队父 pom 时多模块仓各分组 pom 分别加，纯聚合根 pom 不传给子模块。
 
 ## 必备两条
 

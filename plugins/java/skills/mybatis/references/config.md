@@ -62,7 +62,7 @@ public class MybatisPlusConfig {
 | 乐观锁 | `@Version` 字段 + `OptimisticLockerInnerInterceptor` | updateById/update 自动加 `AND record_ver = ?`，成功自增 |
 | 审计填充 | PO `@TableField(fill=...)` + MetaObjectHandler 字段名一一对应 | insert/update 自动回填审计列 |
 
-## Checklist
+## 验证清单
 
 - [ ] `mybatis-plus-jsqlparser` 已单独引入（缺了分页报找不到类）。
 - [ ] 插件链乐观锁在前、分页最后，分页显式传 DbType（PostgreSQL）。

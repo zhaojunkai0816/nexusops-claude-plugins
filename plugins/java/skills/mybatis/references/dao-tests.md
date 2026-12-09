@@ -150,7 +150,7 @@ class ExtAttrsTypeHandlerTest {
 
 覆盖：写入侧（非空 Map→JSON、空 Map/null→setNull）、读取侧（按列名/列下标/CallableStatement、null/空串/空白→null、非法 JSON→SQLException）。
 
-## Checklist
+## 验证清单
 
 - [ ] PageUtil 单测期望值独立计算（不复用被测内部逻辑）。
 - [ ] MetaObjectHandler 单测启动时注册 TableInfo。
