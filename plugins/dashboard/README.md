@@ -22,12 +22,14 @@
 `nexusops-dashboard` 命令需在 `PATH` 上：
 
 ```bash
-# CLI 仓开发态
-cd nexusops-plugins-cli/packages/dashboard && npm link
-
-# 或安装团队私有包
+# 安装团队私有包（推荐；包内自带构建好的前端，装好即用）
 npm i -g @nexusops/dashboard
+
+# CLI 仓开发态（源码改动后需在 packages/dashboard 跑 npm run build）
+cd nexusops-plugins-cli/packages/dashboard && npm link
 ```
+
+安装包内已含前端构建产物，不需要再跑 `npm run build`；只有在本仓改前端源码时才需要构建。
 
 端口默认 `27319`（IANA 未分配段，避开 Linux / macOS 临时端口），被占用时自动顺延，无配置项。
 
