@@ -2,7 +2,7 @@
 #
 # 复制为 project.yaml 填团队共享配置（入库）；机器私有值另建 project.local.yaml
 # （同结构，gitignore，读取时深合并覆盖 project.yaml）。
-# 顶层键固定 nexusops，按消费方分节：project / preset / rules / exemptions / knowledge / refactor / autotest_loop / env。
+# 顶层键固定 nexusops，按消费方分节：project / preset / rules / exemptions / knowledge / refactor / autotest_loop / mutation / env。
 # 解析统一由 nexusops-plugins CLI 负责（bash hook 不解析 YAML）。规范见 .claude/rules/plugin-config.md。
 
 nexusops:
@@ -84,14 +84,27 @@ nexusops:
     #     source_root: .
     #   tests: [reports/junit.xml]
 
-  # ⑥ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
+  # ⑥ 变异测试：源码变异 + AC 样例变异（/code-quality:mutation 与 scripts/mutation.sh 消费）
+  mutation:
+    enabled: false                # true 才启用变异作业
+    # source:                     # 源码变异
+    #   engine: auto              # auto / pit / stryker / mutmut / cosmic-ray / mutator
+    #   scope: []                 # 模块或目录，如 [server/platform/platform-infrastructure]
+    #   exclude: []               # 排除 glob，如 [**/dto/**, **/*Po.java, **/generated/**]
+    #   floor: 0                  # 模块级变异分数下限（0-100；0 = 未设）
+    #   exemptions: []            # 等价变异体豁免台账路径，如 [docs/debt/mutation-exemptions.md]
+    # ac:
+    #   examples: mutation/ac/examples   # AC 样例目录（默认）
+    #   runner: ""                       # runner 命令，如 "uv run pytest -q mutation/ac/runner/test_ac_mutation.py"
+
+  # ⑦ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
   code_review_graph:
     enabled: false                # true 才装 post-commit hook、提交即增量更新图谱
     # repos: [repo-a, repo-b]     # 多仓工作区：子仓库目录名列表；省略 = 单仓
     # workspace_root: ""          # 多仓父路径；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
     # repo_root: ""               # 单仓仓库路径覆盖；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
 
-  # ⑦ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
+  # ⑧ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-plugins

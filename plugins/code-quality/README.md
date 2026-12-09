@@ -1,16 +1,24 @@
 # code-quality —— 代码质量度量硬门
 
-代码质量度量硬门插件：CRAP 风险分、变异测试、结构重复检测（Uncle Bob 三库 crapper / mutator / dryer 外置 CLI），给交付门禁、补测排队与代码审查提供度量信号。
+代码质量度量硬门插件：CRAP 风险分、源码变异与 AC 样例变异、结构重复检测，给交付门禁、补测排队与代码审查提供度量信号。
 
 ## skill
 
 | Skill | 管什么 |
 | --- | --- |
 | `quality-metrics`（hidden） | 三库安装布局（真相源）、调用速查、分数解读与行动映射；硬门阈值 CRAP < 10 / 重复 < 0.8 / 变异幸存 0；`.metrics/` 快照与 `nexusops-insight metrics gate` |
+| `mutation-testing`（hidden） | 变异两层与框架路由：Java PIT、前端 Stryker、Python mutmut/cosmic-ray、AC 样例走 `nexusops-autotest ac-mutation`；`mutator` 做跨栈统一快照与兜底 |
+
+## command
+
+| Command | 管什么 |
+| --- | --- |
+| `/code-quality:mutation` | 按改动范围、模块或 AC 样例跑变异，分诊 killed / survived / error |
 
 ## 边界
 
 - **覆盖率采集**：`jacoco:jacoco`（采集专项）；补测闭环 / ROI 排队 / 覆盖率 CLI：`autotest:autotest-loop`。
+- **AC 样例变异方法论**：`autotest:test-design`（schema、runner 契约、判定与返工）。
 - **diff 审查方法论**：`code-review:code-review`；变异检查纪律：`tdd:tdd`。
 - **交付门控编排**：`agile-dev`（本插件只提供度量方法与 gate 调用，不做流程调度）。
 
@@ -30,7 +38,16 @@
 ```text
 code-quality/
 ├── .claude-plugin/plugin.json
+├── commands/
+│   └── mutation.md
 └── skills/
-    └── quality-metrics/
-        └── SKILL.md
+    ├── quality-metrics/
+    │   └── SKILL.md
+    └── mutation-testing/
+        ├── SKILL.md
+        └── references/
+            ├── java-pit.md
+            ├── web-stryker.md
+            ├── python-mutation.md
+            └── ci-and-governance.md
 ```

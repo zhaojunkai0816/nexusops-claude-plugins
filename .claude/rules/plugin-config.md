@@ -23,6 +23,7 @@
   - `knowledge`：知识库索引与保鲜
   - `refactor`：refactor 插件 scope / commands / baseline
   - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`）
+  - `mutation`：变异测试（源码变异引擎 / 范围 / 阈值 / 豁免 + AC 样例路径）
   - `code_review_graph`：CRG 写入端（`enabled` / `repos`；读取端 MCP 配置仍归项目 `.mcp.json`）
   - `env`：机器私有 KEY→value 展平，供 hook `eval`
 - 新增消费方按此模式扩展。
@@ -38,6 +39,7 @@
   - `exemptions`：`ignore` 统一豁免（规则 ID + 路径 glob）；`docs` / `repo_lint` 两组结构化豁免（tombstone.exempt_headings / skip_commands、repo_lint.allow / skill_wiring_exempt）
   - `knowledge`：enabled / index / freshness.exclude
   - `autotest_loop`：覆盖率闭环采集（`unit` / `auto`，各挂 `java` / `web`；`tests` 指向测试报告）
+  - `mutation`：变异测试（`source.engine` / `source.scope` / `source.exclude` / `source.floor` / `source.exemptions` + `ac.examples` / `ac.runner`）
   - `code_review_graph`：CRG 写入端（`enabled` / `repos` 目录名列表 / 路径覆盖；缺省仓库根 = `project.yaml` 所在目录，绝对路径放 `project.local.yaml`）
   - `env`：机器私有 KEY→value
 - 规则豁免唯一载体：`nexusops-knowledge docs check`、`nexusops-plugins lint` 与 `scripts/repo-lint.py` 读**同一份** `nexusops.exemptions`，**禁**两套写法或硬编码在实现里。统一入口优先用 `exemptions.ignore`（`rule` + `paths` + `reason`），各消费方只消费本域规则（nexusops-knowledge docs check 消费 `docs-*`，nexusops-plugins 消费栈规则 `java-*` 等，repo-lint 消费 `repo-*`），异域条目静默跳过。

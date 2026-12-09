@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-quality",
-  "version": "1.0.11",
-  "description": "代码质量度量硬门：CRAP 风险分 / 变异测试 / 结构重复检测（crapper/mutator/dryer 外置 CLI，三库必需）+ `.metrics/` 快照与 metrics gate 调用；diff 审查方法归 code-review，补测闭环归 autotest",
+  "version": "1.1.0",
+  "description": "代码质量度量硬门：CRAP 风险分 / 源码变异与 AC 样例变异 / 结构重复检测；变异按栈路由 PIT / Stryker / mutmut / cosmic-ray，mutator 做跨栈统一快照；diff 审查归 code-review，补测闭环归 autotest",
   "author": {
     "name": "zhaojunkai"
   }

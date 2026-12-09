@@ -153,13 +153,14 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
 
 | 类型 | 破坏对象 | 执行 | 版本化资产 | 运行产物 |
 | --- | --- | --- | --- | --- |
-| 源码变异 | 生产代码（算符 / 常量） | `mutator` CLI | 作用域配置 + 等价变异豁免台账 | `.metrics/mutate/*.edn` |
+| 源码变异 | 生产代码（算符 / 常量） | 框架路由：Java PIT / 前端 Stryker / Python mutmut 或 cosmic-ray；`mutator` 做跨栈统一快照与兜底 | 作用域配置 + 阈值 + 等价变异豁免台账 | 框架原生报告；`mutator` 写 `.metrics/mutate/*.edn` |
 | 测试资产变异 | AC 样例值 + 结果产物 | `nexusops-autotest ac-mutation` | 样例 + runner 脚本 | 调用方指定 |
 
+- 源码变异的引擎选型、框架配置与 CI 接法见 `code-quality:mutation-testing` skill；本 skill 只保留 `mutator` 的统一快照与 `metrics gate` 用法。
 - 表中运行产物都 gitignore，不入库。
 - 源码变异不持久化变异体，入库的是可复现三件套（scope、阈值、等价变异豁免），快照按当前代码由 CI 重建，历史趋势看 CI artifacts。
-- 测试资产落点固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆：
-  - 样例：`tests/mutation/examples/<specId>.json`，是数据，不被 pytest 收集。
-  - runner：`tests/mutation/runner/test_ac_mutation.py`，是唯一通用适配器。
+- 测试资产落点固定 `mutation/ac/{examples,runner}`，不按 feature / 层拆：
+  - 样例：`mutation/ac/examples/<specId>.json`，是数据，不被 pytest 收集。
+  - runner：`mutation/ac/runner/test_ac_mutation.py`，是唯一通用适配器。
 - 默认套件跑基线必须绿，变异作业独立 CI job。
 - 作用域是 specId，同一份样例可跨 API / UI / UNIT 层。

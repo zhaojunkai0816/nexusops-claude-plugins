@@ -132,7 +132,7 @@ nexusops-autotest-loop-cli diff --kind auto --source java --last 2
 
 - **test-design.md 六节**：AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言；每行状态 + 断言意图 + AC ID。
 - **结果锚点**：核心链路的产物与消费方、证据类型、可破坏点由设计侧给出；本 skill 映射到证据断言与原产物读取方式。
-- **AC 样例变异门两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
+- **AC 样例变异门两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `mutation/ac/examples/`，runner 落 `mutation/ac/runner/`。
 - **两个指标**：变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），分开报、不合并。
 - **执行器**：`nexusops-autotest ac|scenario|ac-mutation`（公共 CLI，随团队 CLI 安装）；runner 模板在本 skill [`assets/test_ac_mutation.py`](skills/test-design/assets/test_ac_mutation.py)。默认测试套件只跑基准样例，变异跑批是独立 CI meta-test。
 - 源码变异（mutator）仍归 `code-quality:quality-metrics`；本 skill 只管测试资产变异。

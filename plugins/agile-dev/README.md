@@ -68,7 +68,7 @@
 ## 测试与评审门纪律
 
 - **测试按受影响集跑**：Gate3/Gate4/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [agile-delivery-flow · affected-test-scope](skills/agile-delivery-flow/references/affected-test-scope.md)。
-- **变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机、涉及金额/计费/权限/审批流转，或 story 契约有结果锚点时，qa-designer 按 `autotest:test-design` 设计 `ac-examples.json` 与 runner 命令（样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`，按 `AC_EXAMPLES_FILE` 表驱动）。
+- **变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机、涉及金额/计费/权限/审批流转，或 story 契约有结果锚点时，qa-designer 按 `autotest:test-design` 设计 `ac-examples.json` 与 runner 命令（样例落 `mutation/ac/examples/`，runner 落 `mutation/ac/runner/`，按 `AC_EXAMPLES_FILE` 表驱动）。
   - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`，样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
   - 触发判据、schema、runner 契约与判定见 `autotest:test-design`（方法论唯一真相源）。

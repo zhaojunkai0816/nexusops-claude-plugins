@@ -85,7 +85,7 @@ skills:
      - 状态/流转的 `ac` 用于 AC 层矩阵映射，未挂 `ac` 的状态按 story AC 文案核对。
      - 契约缺状态或 n-a 理由不成立，列规范歧义上抛，不自行补语义。
    - Gate6 样例：触发时按 skill 产 `ac-examples.json` 与 runner 命令。
-     - 样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
+     - 样例落 `mutation/ac/examples/`，runner 落 `mutation/ac/runner/`。
      - 本环节只交内容，不落测试码、不跑 Gate4；Gate4 在验收模式执行。
 
 ### 验收与矩阵
@@ -137,7 +137,7 @@ skills:
 
 设计模式交 `TEST-DESIGN.md` 全文，调用方落盘（落点见任务书 `# 交付卡`）。全文按 `autotest:test-design` 的六节组织：AC 层矩阵、结果锚点证据映射、交互面清单、字段三方对账、状态转移矩阵、文案断言。另附 UI 状态契约校验结果和缺口、待确认点、置信度。
 
-命中 Gate6 时，另附 `ac-examples.json` 全文和 runner 命令。样例交 developer 落到 `tests/mutation/examples/<specId>.json`，版本化进 CI。
+命中 Gate6 时，另附 `ac-examples.json` 全文和 runner 命令。样例交 developer 落到 `mutation/ac/examples/<specId>.json`，版本化进 CI。
 
 ### 验收报告
 
