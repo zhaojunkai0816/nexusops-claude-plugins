@@ -111,8 +111,8 @@ DEFAULT_ALLOW = {
     # 工具名提及（非 skill 引用）：CRG CLI 可用性探测
     "plugins/ainmm/commands/initialize.md": ["见 `code-review-graph`"],
     # 跨插件协作契约（漏洞交接修复 + 复验闭环例外）
-    "plugins/security/skills/pentest-method/SKILL.md": ["agile-dev:security-developer"],
-    "plugins/security/skills/pentest-method/references/web-vuln-testing.md": ["agile-dev:security-developer"],
+    "plugins/security/skills/pentest-techniques/SKILL.md": ["agile-dev:security-developer"],
+    "plugins/security/skills/pentest-techniques/references/web-vuln-testing.md": ["agile-dev:security-developer"],
     # 保鲜/反模式规范定义文件：判据本身要写墓碑句字面量（规则文本，非演进史）
     ".claude/rules/decision-hygiene.md": ["（原", "原插件已删除"],
     ".claude/rules/known-bad-patterns.md": ["（原"],
@@ -157,7 +157,7 @@ DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
     "变更记录",
 ]
 DEFAULT_TOMBSTONE_SKIP_COMMANDS = ["ainmm"]
-DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli-method"], ["skills", "skill-design"]]
+DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli"], ["skills", "skill-design"]]
 
 # 配置载体：仓库根 project.yaml 的 nexusops.exemptions（repo_lint 结构化豁免 + ignore 统一豁免）。
 CONFIG_FILE = os.path.join(ROOT, "project.yaml")

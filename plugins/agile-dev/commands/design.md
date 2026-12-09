@@ -29,7 +29,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 1 | 读文档落点 | 落点约定 | AGENTS.md 目录段已读；缺失跳过不臆造 | — |
 | 2 | 建交付工作空间 | `INTENT.md` | 目录、INTENT、.gitignore 齐 | [intent.md](../skills/agile-delivery-flow/references/templates/intent.md) |
 | 3 | 派 PM 脑暴 | 1-2 份需求方案 | 每份含主方案、备选、归属、待确认 | [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) |
-| 4 | PO 汇总定稿 | epic/feature/story 三层 | 产品红线扫过；粒度自查过 | `product-design:product-design-method` |
+| 4 | PO 汇总定稿 | epic/feature/story 三层 | 产品红线扫过；粒度自查过 | `product-design:requirements-design` |
 | 5 | product-reviewer 评审 | verdict | PASS 或 CONDITIONAL；FAIL 最多 2 轮 | — |
 | 6 | 落盘 | `docs/requirements/...` | 相对链接、可读性、docs check 0 | — |
 | 7 | 学习沉淀与输出 | 报告 | 沉淀项或无；下一步命令可粘贴 | `ainmm:ainmm-self-improving` |
@@ -152,7 +152,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 - 角色：`agile-dev:product-manager`、`agile-dev:product-reviewer`
 - 调研：`agile-dev:general-agent`；只调研，不产出需求文档。
-- 方法论：`product-design:product-design-method`
+- 方法论：`product-design:requirements-design`
 - 按需：`product-design:pm-prioritize`
 - 模板：`product-design:pm-prd`、`product-design:pm-story-split`
 - 下一步：`/agile-dev:director <specId>`

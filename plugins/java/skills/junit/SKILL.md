@@ -107,7 +107,7 @@ class TagDomainServiceImplTest {
 
 症状：mock 普通具体类整批 Error（非 Failure），报 `Could not modify all classes [..., class java.lang.Object]`；mock 接口不失败。环境问题：测试 JVM 高于 Mockito 适配版本，与被测代码无关。
 
-首选解法（治本）：被 mock 的依赖走接口。biz 间、biz→domain 依赖一律接口（DDD port.in / port.out），架构依据见 `java:ddd-code-style`。
+首选解法（治本）：被 mock 的依赖走接口。biz 间、biz→domain 依赖一律接口（DDD port.in / port.out），架构依据见 `java:ddd-architecture`。
 
 兜底解法（治标）：被 mock 的依赖暂时是具体类无法改接口时，跑测试前显式切到与编译目标一致的 JDK（基线 25）：
 
@@ -135,4 +135,4 @@ mvn -q -Dtest=<TestClass> test
 ## 相关
 
 - 覆盖率：`jacoco` 插件
-- Java 风格（测试类命名 / 注释同生产代码）：`java:java-coding-style` 的 references/java-code-style
+- Java 风格（测试类命名 / 注释同生产代码）：`java:java-coding-style`「命名约定」「注释规范」节

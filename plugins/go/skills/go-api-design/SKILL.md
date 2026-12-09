@@ -10,7 +10,7 @@ paths:
 
 # go-api-design —— Go HTTP 接口契约
 
-本 skill 定契约形态与中间件纪律。业务逻辑归 `go:go-coding-method`，数据访问归 `go:go-data-access`。
+本 skill 定契约形态与中间件纪律。业务逻辑归 `go:go-coding-style`，数据访问归 `go:go-data-access`。
 
 ## 一、路由与分层
 

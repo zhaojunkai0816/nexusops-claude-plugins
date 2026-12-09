@@ -34,7 +34,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 - `git status` 检查工作区；不干净时建议先提交/开分支（重构要可回滚）。
 - 方法论可用性：知识方法论在单一 skill `ainmm:ainmm-knowledge`（references 分结构 / 内容 / 审计三份，按当前阶段读对应 reference）。
   - 不可用时直接 Read 对应 reference（`${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/ainmm-knowledge/references/*.md`）。
-  - 跨插件方法论（`architecture:architecture-method` 等）按路由 Skill 加载。
+  - 跨插件方法论（`architecture:architecture` 等）按路由 Skill 加载。
   - 方法论不可用 → 该域降级为 Read 本插件 methodology + 代码证据，报告标「低置信 / 未加载方法论」，不静默假装用了。
 - CRG 可用性：可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep/Glob 并显式告知。
 - 确保 `.claude/reports/.gitignore` 存在（`*` + `!.gitignore`）。
@@ -86,7 +86,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
       "severity": "P0|P1|P2",
       "reason": "一句话",
       "evidence": ["file:line 或命令输出摘要"],
-      "route": "architecture:architecture-method",
+      "route": "architecture:architecture",
       "confirmed": false,
       "depends_on": [],
       "verification": "docs check 零命中 / 深度契约逐项核"
@@ -151,7 +151,7 @@ findings: <审计发现>
 
 | 文档域 | 域方法论（含可选增强） | 证据来源 |
 | --- | --- | --- |
-| `architecture/**`、`flows/**` | `architecture:architecture-method` | 代码、CRG、ADR、需求 |
+| `architecture/**`、`flows/**` | `architecture:architecture` | 代码、CRG、ADR、需求 |
 | `services/**` | `ainmm-knowledge` + 架构方法论 | Controller/Facade、OpenAPI、代码 |
 | `domain/**` | `ainmm-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
@@ -159,7 +159,7 @@ findings: <审计发现>
 | `requirements/**`、`spec/**`、`backlog/**` | 只审格式与过程泄漏，不改内容 | — |
 | `decisions/**` | `ainmm-knowledge` ADR 节 + 架构法 | git 历史、代码、既有 ADR |
 
-- 路由增强：`architecture/flows` 画图加 `diagramming:diagram-method`；`services` 与 `domain`/`decisions` 若 `architecture:architecture-method` 可用则加其补边界与证据模型（`services` 只产契约语义，不抄端点/字段清单）；`ui` 深查设计系统加 `ui-ux-pro-max:design-system`。
+- 路由增强：`architecture/flows` 画图加 `diagramming:diagramming`；`services` 与 `domain`/`decisions` 若 `architecture:architecture` 可用则加其补边界与证据模型（`services` 只产契约语义，不抄端点/字段清单）；`ui` 深查设计系统加 `ui-ux-pro-max:design-system`。
 
 ## 阶段 6 · 复核与迭代
 
@@ -217,7 +217,7 @@ findings: <审计发现>
 - 有 `confirmed` 的文档禁直接覆盖：propose diff 是唯一通路（确认态保护）。
 - 方法论加载失败要显式降级并标注「低置信 / 未加载方法论」，不静默假装；跨插件 skill 不可用时用代码证据兜底。
 - AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（spec/需规用 `metadata.status`，不标此句）；业务规则语义（为什么）不凭代码臆断，留白人工补。
-- 架构内容禁绕过 `architecture:architecture-method` 裸写：无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
+- 架构内容禁绕过 `architecture:architecture` 裸写：无证据模型（`state` / `confidence` / `sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
 - 过程态（待确认点/批次计划）不进 docs/；引用项目内文件一律相对链接，禁绝对路径。
 - 入口 README（`docs/README.md`、目录 README）不写 frontmatter；根 `README.md` 是项目门面、`AGENTS.md` 是地图，只同步目录行，禁整篇重写成指针索引。
 - 删除/归档不执行（交人工核对存活副本 / 证据）；移动用 `git mv`；不自动提交。

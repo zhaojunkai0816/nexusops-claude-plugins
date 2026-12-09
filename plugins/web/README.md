@@ -13,7 +13,7 @@
 ## 分工边界
 
 - **本插件**：跨框架前端公共知识——测试怎么写（方法论）、性能怎么取证（量化验证）、多包 workspace 工程裁定。
-- **框架写法细节**：Vue 生态 `vue:vue-test`（@vue/test-utils mount/stubs/emitted）/ `vue:vue-performance`；React 编码层性能 `vercel-react-best-practices:react-best-practices`；框架编码方法论 `react:react-coding-method` / `vue:vue-coding-method`。
+- **框架写法细节**：Vue 生态 `vue:vue-test`（@vue/test-utils mount/stubs/emitted）/ `vue:vue-performance`；React 编码层性能 `vercel-react-best-practices:react-best-practices`；框架编码方法论 `react:react-coding-style` / `vue:vue-coding-style`。
 - **测试执行与闭环**：`autotest` 插件——pytest 接口/单测、Playwright UI 自动化（含 Python pytest-playwright）、autotest-loop 覆盖率补测闭环、质量度量。
 - **跨栈性能**：`performance` 插件——负载测试方法论与 k6 专项；前端性能的判定口径与产物落点仍以 `performance:performance-testing` 为真相源。
 - **设计系统与 UI 设计**：`ui` 插件——设计令牌/设计红线、UI 设计规格、UI 状态契约、a11y 审查。

@@ -7,13 +7,12 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
 ## 组成
 
 - **skills/**：vue skill 矩阵——
-  - `vue-coding-method`：主方法论（注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）。
-  - `vue-standards`：编码规范（SFC 结构/命名/目录骨架/路由组织/ESLint/注释），含 lint-baseline 边界基线（`eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 机械强制依赖方向与参数上限）。
+  - `vue-coding-style`：主方法论（目录落位 / SFC 结构 / 命名 / 依赖方向 / 路由 / lint / 注释三层，含 lint-baseline 边界基线；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）。
   - `vue-state-management`：Pinia setup store/storeToRefs/$patch/Vuex 存量迁移。
   - `vue-performance`：v-if vs v-show/computed 拆分/虚拟滚动/懒加载/shallowRef。
   - `vue-test`：Vitest + @vue/test-utils。
 - 语义类规范（组合式 API 写法、组件拆分、状态选型、目录组织 views/ + 共享层……）靠 skill。
-- **每批性能影响评估（硬约束）**：`vue-coding-method` 的「性能影响评估」节——渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载四问必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。量化验证（Lighthouse CI / bundle / Vue DevTools）查 `web:web-performance-testing`。
+- **每批性能影响评估（硬约束）**：`vue-coding-style` 的「性能影响评估」节——渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载四问必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。量化验证（Lighthouse CI / bundle / Vue DevTools）查 `web:web-performance-testing`。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint vue vue ts,js,tsx,jsx,vue,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 

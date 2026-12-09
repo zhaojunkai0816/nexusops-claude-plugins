@@ -15,7 +15,7 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 - 自身模块版本的 freeze / bump → `project:version-management` 与项目 versioning 规则。
 - 红线拦截 → lint CLI 仓的规则流程。
 - 漏洞审查 → `security:audit`。
-- 框架级升版 → `refactor:refactor-method` 的 uplift 轨。
+- 框架级升版 → `refactor:refactoring` 的 uplift 轨。
 
 本 skill 只做依赖口径与收敛。
 

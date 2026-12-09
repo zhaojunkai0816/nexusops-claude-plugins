@@ -177,6 +177,6 @@ plugins/autotest/
 
 - 跑起来交互实测出报告归 `webapp-testing:webapp-testing`
 - 浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`
-- TDD 流程纪律归 `tdd:tdd-method`
+- TDD 流程纪律归 `tdd:tdd`
 - 前端性能量化验证归 `web:web-performance-testing`
 - 自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `project:project-scaffold`

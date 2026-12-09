@@ -77,7 +77,7 @@ expect(onSubmit).not.toHaveBeenCalled()
 - 快照非主断言：`toMatchSnapshot` 只做稳定结构回归，更新必须人工确认。
 - 文案断言用 `toHaveTextContent` 包含匹配，不精确等动态整句。
 - 异步断言用 `findBy*` / `waitFor`，不用固定 `setTimeout`。
-- 红-绿-重构与断言强度查 `tdd:tdd-method`。
+- 红-绿-重构与断言强度查 `tdd:tdd`。
 
 ## 四、Mock 边界
 

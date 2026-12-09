@@ -250,7 +250,7 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 - 两个 skill 的触发词互为子集、在 skill 列表里竞争同一句话吗？
 - 出现插件级共享契约被大多数 skill 共读吗？契约膨胀是切错的缓冲垫：方法论本体挤不进壳才上浮。
 
-实证判例：architecture 11 个场景 skill 共读一份契约 + explore 路由器覆盖全部触发词 → 合成一个 `architecture:architecture-method`；diagramming 4 个 skill 共读 3 份契约 → 合成 `diagramming:diagram-method`。视图降为 references/ 文件，选择表留正文做决策点分发。
+实证判例：architecture 11 个场景 skill 共读一份契约 + explore 路由器覆盖全部触发词 → 合成一个 `architecture:architecture`；diagramming 4 个 skill 共读 3 份契约 → 合成 `diagramming:diagramming`。视图降为 references/ 文件，选择表留正文做决策点分发。
 
 ### reference 层拆合
 

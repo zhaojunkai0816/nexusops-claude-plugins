@@ -147,14 +147,14 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 ### 步骤 6：全局架构篇（条件步，料齐即产）
 
 - 扫项目已有业务文档：PRD、backlog、原型、需求文档。
-- 有业务文档 → 加载 `architecture:architecture-method`（正文即架构契约与证据模型）：
+- 有业务文档 → 加载 `architecture:architecture`（正文即架构契约与证据模型）：
   - 建模走其 system-modeling 视图
-  - `diagramming:diagram-method`
+  - `diagramming:diagramming`
 - 初始化阶段无业务代码，按目标态蓝图建模，节点 `state=proposed/target`。
 - 模块划分与架构建模按项目现状判断，不套模板。
-- 出 L1 系统上下文 + L2 容器/模块视图，图源由 `diagramming:diagram-method` 选型落盘。
+- 出 L1 系统上下文 + L2 容器/模块视图，图源由 `diagramming:diagramming` 选型落盘。
 - 按 `ainmm:ainmm-knowledge` 的结构 reference 落 `architecture/`。
-- 内容最低集按 `architecture:architecture-method`。
+- 内容最低集按 `architecture:architecture`。
   - 技术标准引用本 skill references 不重写，业务全景撑领域划分/边界/横切决策。
   - 目录未建则首篇落盘即建。
 - architecture / diagramming 未装或加载失败：

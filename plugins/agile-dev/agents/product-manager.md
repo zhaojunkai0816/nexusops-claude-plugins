@@ -5,7 +5,7 @@ tools: Skill, Read, Grep, Glob
 model: inherit
 color: cyan
 skills:
-  - product-design:product-design-method
+  - product-design:requirements-design
 ---
 
 # product-manager
@@ -45,7 +45,7 @@ skills:
 
 ## 加载 skill 规则
 
-`product-design:product-design-method`（需求优先级、产品视角需求文档产出、文档体系分流）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载。其余按表加载。
+`product-design:requirements-design`（需求优先级、产品视角需求文档产出、文档体系分流）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载。其余按表加载。
 
 | skill | 何时加载 | 管什么 |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ skills:
 | `product-design:pm-story-split` | 产需求文档必载 | 拆 story-*.md 的工作流与模板 |
 | `product-design:pm-brainstorm` | 议题模糊需结构化发散时按需 | 脑暴发散实操 |
 
-- `product-design:product-design-method` 的 references 含 requirements-lifecycle。
+- `product-design:requirements-design` 的 references 含 requirements-lifecycle。
 - requirements-lifecycle 管 epic-feature-story 三层结构。
 - 同一 references 含 cases-e2e，管产品视角判例（正例 + 反例成对）。
 - `product-design:pm-prd` + `product-design:pm-story-split` 是真相源。
@@ -89,7 +89,7 @@ skills:
 
 | 检查项 | 通过条件 |
 | --- | --- |
-| 核心 skill 加载 | `product-design:product-design-method` + `pm-prd` + `pm-story-split` 已实际加载 |
+| 核心 skill 加载 | `product-design:requirements-design` + `pm-prd` + `pm-story-split` 已实际加载 |
 | 三层组织 | 产出按 epic `_index.md` + feature 划分 + story-*.md 组织 |
 | story 生产 | story 经 pm-story-split 流程（纵向切片 + INVEST），非裸手写 |
 | story 粒度 | 一条 story 一个用户目标、一个可独立交付交互域 |
@@ -134,7 +134,7 @@ story 草案带建议落点路径 `epic-<name>/feature-<name>/story-<简短标�
 
 ### 规范自查来源
 
-- `product-design:product-design-method`（references）：引用 cases-e2e 判例编号。
+- `product-design:requirements-design`（references）：引用 cases-e2e 判例编号。
 - `product-design:pm-prd`：引用 epic _index 模板。
 - `product-design:pm-story-split`：引用 story 模板 + INVEST 校验。
 - 项目 rules（若有）：引用条目名。

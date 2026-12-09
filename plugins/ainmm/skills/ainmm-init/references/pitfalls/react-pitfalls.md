@@ -1,6 +1,6 @@
 # React / 前端陷阱清单
 
-> 关联：前端编码方法论（pages/ 页面目录 / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-method` SKILL 正文。
+> 关联：前端编码方法论（pages/ 页面目录 / 复杂交互组件 / 状态管理 / 就近 API / 分批编码 + Gate）见 `react:react-coding-style` SKILL 正文。
 
 ## 组件库
 
@@ -22,7 +22,7 @@
 
 - 反例：`bg-blue-500` / `text-[#fff]` / `style={{ color: '#1677ff' }}` / `.css` 里 `#xxxxxx`
 - 正例：语义 token：`bg-primary` / `text-fg` / `border-line` / `rounded-lg`
-- **为什么**：色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。详见 `react:react-coding-method`。
+- **为什么**：色值必须经 ConfigProvider 扩 antd seed，Tailwind 只负责 `var(--ant-*, 兜底)` 绑定。详见 `react:react-coding-style`。
 
 ### 布局尺寸少硬编码 px,优先走 token(WARN 提醒档,不强制)
 
@@ -40,7 +40,7 @@
 
 - 反例：`.nx-table-host { }` / `--dt-body-h: 320px;`（缩写前缀，难检索、易撞名）
 - 正例：`.<项目前缀>-table-host { }` / `--<项目前缀>-table-body-h: 320px;`（示例按项目实际前缀全拼，如 `myapp-`）
-- **为什么**：产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。详见 `react:react-coding-method`。
+- **为什么**：产品级命名空间，全拼便于全局检索、避免与 antd/Tailwind 类名相撞。组件角色用单段（`table` 不叠成 `<项目前缀>-table`）。详见 `react:react-coding-style`。
 
 ## antd
 

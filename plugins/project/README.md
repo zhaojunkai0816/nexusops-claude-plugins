@@ -82,6 +82,6 @@ skill references（`project-scaffold`）：
 
 ## 与其他插件的分工
 
-- **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
+- **只定标准，不写方法论**：分层与包结构查 `java:ddd-architecture`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
 - **与 ainmm 分工**：本插件管**工程骨架 + 项目初始化入口**（`/project:new` 串 `project-scaffold` + 加载 `ainmm:ainmm-init`）；ainmm 管**AI 上下文初始化方法论**（`ainmm:ainmm-init`）、演进后的**漂移对账与结构重组**（`/ainmm:harness-update`）与 **harness 质量审查与分级优化**（`/ainmm:harness-optimize`）。
 - 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

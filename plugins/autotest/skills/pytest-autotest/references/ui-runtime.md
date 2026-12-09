@@ -31,7 +31,7 @@
 
 优先级 role（`getByRole`）→ label（`getByLabel` / `getByText`）→ test-id（`getByTestId`）→ css 兜底（`locator('.cls')`）。
 
-- 业务组件可交互元素强制带 `data-testid`，前端编码硬标准见 `react:react-coding-method`、`vue:vue-coding-method`。
+- 业务组件可交互元素强制带 `data-testid`，前端编码硬标准见 `react:react-coding-style`、`vue:vue-coding-style`。
 - 命名 `<domain>-<element>`（如 `order-list-row`），用例里用 `getByTestId('order-list-row')`。
 - 禁写 `locator('[data-testid="…"]')` 裸属性选择器：绕过 `testIdAttribute` 配置与转义，改属性名时要全仓搜。
 - 组件库吞 `data-testid` 时用稳定 `id` / `name`（见下方组件库透传坑）。

@@ -79,7 +79,7 @@
 
 ### 第 3 层 · 栈规范 `.claude/rules/<stack>-*.md`
 
-命名/分层/注释等「每次编码都要无意识遵守」的硬约束留 rules/（如 `java-code-style.md`、`react-code-organization.md`）。这些和陷阱清单的边界：
+命名/分层/注释等「每次编码都要无意识遵守」的硬约束留 rules/（如各栈 `*-coding-style` skill 的命名 / 分层 / 注释节）。这些和陷阱清单的边界：
 
 - 栈规范：「该怎么写」的正面约束（命名、分层、注释格式），高频，留 rules/ 自动加载。
 - 陷阱清单：「不该怎么写 + 错因」的反面避坑，偶尔查，下沉 pitfalls/。

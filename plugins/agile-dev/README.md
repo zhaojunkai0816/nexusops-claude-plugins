@@ -159,7 +159,7 @@ PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-gu
 | [go-developer](agents/go-developer.md) | 后端开发工程师（Go） | `@agile-dev:go-developer` | HTTP/gRPC 服务 + CLI + worker/daemon：包边界、context、错误、并发、sqlc/pgx、可观测、优雅停机，每批跑 Go Gate + 性能影响评估 |
 | [react-developer](agents/react-developer.md) | 前端开发工程师 | `@agile-dev:react-developer` | React 组件/页面/交互/状态/样式 + 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
 | [vue-developer](agents/vue-developer.md) | 前端开发工程师（Vue） | `@agile-dev:vue-developer` | Vue 3 组合式 API 组件/页面/交互 + 状态管理（Pinia）+ 可访问性 + 响应式，每批跑前端 Gate + 性能影响评估 |
-| [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding-method 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
+| [security-developer](agents/security-developer.md) | 安全开发工程师 | `@agile-dev:security-developer` | 敏感能力安全实现/加固、漏洞修复——按 security:secure-coding 攻击面防御清单逐面落地；安全测试/渗透发现的问题由它修 |
 | [spec-compliance-reviewer](agents/spec-compliance-reviewer.md) | 需求合规审查员 | `@agile-dev:spec-compliance-reviewer` | 对照需规 + story 契约 + 交付设计独立审实现「恰好等于基准」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 编码层性能纪律核对（性能敏感 diff 必须留下结论；量化验证归性能专项）。两段式评审第二段（工程质量） |
 | [docs-reviewer](agents/docs-reviewer.md) | 文档与知识库审查员 | `@agile-dev:docs-reviewer` | 独立会话只读审查 `docs/` 知识文档：准入与归位、断言可核（`file:line`）、保鲜元数据、索引与格式、深度契约、交付沉淀对账。交付收尾 `docs/` 有改动时派，block 项必改。`disallowedTools` 禁 Edit/Write。 |
@@ -204,7 +204,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **设计工艺归 uiux-designer**：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。**浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面**，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
 - **uiux-designer 产、uiux-reviewer 审**：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审——视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `ui:a11y` 清单执行）。
 - **安全分工（写码在敏捷，核验/渗透在 security）**：
-  - 写安全代码/修漏洞归 agile-dev:security-developer（必载 `security:secure-coding-method` 防御清单）。
+  - 写安全代码/修漏洞归 agile-dev:security-developer（必载 `security:secure-coding` 防御清单）。
   - 例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）归 security:verifier。
   - 攻击性渗透/红队/完整复验归 security:pentester（授权三要素门槛）——发现的问题都交 security-developer 修，轻量回归归 security:verifier、完整复验归 security:pentester。
   - code-reviewer 审查取 security 防御清单作对照、不落码。

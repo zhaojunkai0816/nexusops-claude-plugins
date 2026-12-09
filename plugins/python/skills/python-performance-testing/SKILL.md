@@ -6,7 +6,7 @@ user-invocable: false
 
 # python-performance-testing —— Python 性能怎么取证
 
-本 skill 管函数 / 协程 / 内存 / 查询次数级的取证。接口负载与容量用 k6（`performance:performance-testing`），编码层纪律用 `python:python-coding-method` 及其数据访问 / 异步 skill。
+本 skill 管函数 / 协程 / 内存 / 查询次数级的取证。接口负载与容量用 k6（`performance:performance-testing`），编码层纪律用 `python:python-coding-style` 及其数据访问 / 异步 skill。
 
 ## 一、先分流：CPU、等待还是查询多
 

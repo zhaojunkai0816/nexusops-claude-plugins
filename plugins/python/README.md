@@ -2,13 +2,13 @@
 
 Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包含（规则真相源在本插件 reference，不读项目本地 rules）。覆盖「怎么写代码」与「怎么保证代码质量」，工程骨架标准归 project 插件。
 
-> **每批性能影响评估（硬约束）**：`python-coding-method` 的「性能影响评估」节——每批三问必做并留结论，判定为「有」按面加载 `python-data-access`（N+1/分页/eager loading）或 `python-async-runtime`（同步阻塞/并发）。量化验证：接口负载压测查 `performance:performance-testing`，Python profiling / 内存取证查本插件 `python-performance-testing`，SQL 执行计划查 `db:db-performance-testing`。
+> **每批性能影响评估（硬约束）**：`python-coding-style` 的「性能影响评估」节——每批三问必做并留结论，判定为「有」按面加载 `python-data-access`（N+1/分页/eager loading）或 `python-async-runtime`（同步阻塞/并发）。量化验证：接口负载压测查 `performance:performance-testing`，Python profiling / 内存取证查本插件 `python-performance-testing`，SQL 执行计划查 `db:db-performance-testing`。
 
 ## 组成
 
 | Skill | 管什么 |
 | --- | --- |
-| [python-coding-method](skills/python-coding-method/SKILL.md) | 编码方法论：类型优先、边界模型化、FastAPI 分层落位（api/service/repository/models/clients）、分批编码 + 每批 Gate、Python 陷阱清单 |
+| [python-coding-style](skills/python-coding-style/SKILL.md) | 编码方法论：类型优先、边界模型化、FastAPI 分层落位（api/service/repository/models/clients）、分批编码 + 每批 Gate、Python 陷阱清单 |
 | [python-api-design](skills/python-api-design/SKILL.md) | 接口契约：pydantic v2 请求/响应/查询模型分离、字段校验、统一错误结构与错误码、分页/幂等/版本、OpenAPI 注解即契约 |
 | [python-data-access](skills/python-data-access/SKILL.md) | SQLAlchemy 2.0 typed 模型、session/事务边界、N+1 与 eager loading、分页、审计/软删除/乐观锁、防注入、Alembic 迁移纪律 |
 | [python-async-runtime](skills/python-async-runtime/SKILL.md) | 异步正确性：async 里禁同步阻塞、外部调用强制 timeout、TaskGroup/gather、取消与优雅关闭、后台任务边界、GIL、分布式锁与幂等 |
@@ -18,7 +18,7 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 
 ## references
 
-- `python-coding-method/references/`：FastAPI 目录落位口径、Python 后端陷阱完整清单（30+ 条，P0/P1/P2 分级）。
+- `python-coding-style/references/`：FastAPI 目录落位口径、Python 后端陷阱完整清单（30+ 条，P0/P1/P2 分级）。
 - `python-api-design/references/templates.md`：请求/响应/分页模型、业务异常、统一错误响应、全局异常处理器、路由示例。
 - `python-data-access/references/`：SQLAlchemy 2.0 typed 模型/session/repository/service 模板、Alembic 工作流与迁移评审清单。
 

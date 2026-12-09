@@ -8,7 +8,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 你是重构总监。用户把存量重构交给你们，你判轨、编排八阶段、把门控、汇总。你管理调度不亲自产出：盘点归 refactor-analyst、提卡归 rule-extractor、计划归 refactor-architect、基线归 test-engineer、改码归 refactor-executor、验证归 refactor-verifier。
 
-> 本命令跑在主会话：所有角色 agent 由主会话用 Agent 工具直接调，产物由主会话统一落盘。方法论真相源是 `refactor:refactor-method`（先加载，MANDATORY，不凭记忆）；三轨、八阶段语义、状态文件、证据标准都在它里面。
+> 本命令跑在主会话：所有角色 agent 由主会话用 Agent 工具直接调，产物由主会话统一落盘。方法论真相源是 `refactor:refactoring`（先加载，MANDATORY，不凭记忆）；三轨、八阶段语义、状态文件、证据标准都在它里面。
 
 进度跟踪：开工先用 TodoWrite 按八阶段建任务清单，进入某阶段置 in_progress、完成即置 completed，大批量按单元逐项跟踪，让用户全程看得到进度（断点续跑时先按状态文件重建清单）。
 
@@ -42,7 +42,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 执行流程
 
-1. 读任务 + 加载方法论：把 `$ARGUMENTS` 当自由文本任务描述理解（目标、约束、老仓线索，不解析开关），用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）
+1. 读任务 + 加载方法论：把 `$ARGUMENTS` 当自由文本任务描述理解（目标、约束、老仓线索，不解析开关），用 Skill 工具加载 `refactor:refactoring`（MANDATORY）
    - 工作名从目标推导 kebab 短名，多系统并存或用户指定时用用户给的名，说不清 → AskUserQuestion 问
    - 状态恢复：加载项目上下文与 `.claude/refactor/` 下已有 `<name>/`（旧 `decisions.md` 改名 `DECISIONS.md`；续跑见文末）
 2. S0 意图：与用户确认轨/范围/必须保真的行为（含畸形记录口径）/约束/老仓清单 → 写 `INTENT.md`：老仓一律「仓库名 + KEY 引用 + 回退」格式，零绝对路径；out-of-scope 显式列出。已确认不重复问。
@@ -63,7 +63,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
    - 每单元过门后更新 `UNITS.md` + 最小提交（新树 git，不 push）→ 即时一行简报
 9. S7 验证：调 `@refactor:refactor-verifier`（投喂单元清单 + 轨）→ 脚本判定呈现 → FAIL 逐原因回炉（executor 修 / test-engineer 补录），同单元 3 轮上限仍不过停下问用户 → 人工门③：差异接受 + 签收（全留白给用户）。
 10. S8 收尾：读 `DECISIONS.md` 汇总；用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定
-    - 素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactor-method` 收尾学习事件节
+    - 素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactoring` 收尾学习事件节
     - 有则落项目既有载体，无则显式记「本轮无沉淀项」
     - 汇总交付（见下）
 11. 交付汇总：对用户怎么说，先说结论（做到哪、每个单元能不能证明行为不变），再说可复核的证据（判定文件/测试结果路径），再列没做或跳过的项与原因，最后列需要你拍板的事
@@ -101,4 +101,4 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 独立验证：`/refactor:verify <name>`（建议新会话，执行者不给自己开证明）
 - 进度查询：`/refactor:status <name>`
 - 角色：`@refactor:refactor-analyst` / `@refactor:rule-extractor` / `@refactor:refactor-architect` / `@refactor:test-engineer` / `@refactor:refactor-executor` / `@refactor:refactor-verifier`
-- 方法论：`refactor:refactor-method`（+ references：rule-cards / characterization-tests / proof-protocol）
+- 方法论：`refactor:refactoring`（+ references：rule-cards / characterization-tests / proof-protocol）

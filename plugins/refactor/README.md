@@ -18,7 +18,7 @@
 | agent | [@refactor:test-engineer](agents/test-engineer.md) | 测试工程师：特征化测试/金丝雀/比对用例录制/证据账本（只写测试与 evidence） |
 | agent | [@refactor:refactor-executor](agents/refactor-executor.md) | 重构执行者：唯一动生产代码的角色，只写新树，逐单元过门最小提交 |
 | agent | [@refactor:refactor-verifier](agents/refactor-verifier.md) | 独立验证者：重推导证据、跑脚本、呈现判定原文（只读，不软化不改判） |
-| skill | refactor:refactor-method | 证明优先重构方法论（user-invocable: false，agent/流程加载） |
+| skill | refactor:refactoring | 证明优先重构方法论（user-invocable: false，agent/流程加载） |
 | scripts | resolve_legacy.sh / trace_rules.py / proof_pack.py | 确定性工具：老仓路径解析 / 规则↔测试追踪 / 判定计算（见下） |
 
 ## 三轨

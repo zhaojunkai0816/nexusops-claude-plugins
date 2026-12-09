@@ -8,7 +8,7 @@ allowed-tools: Agent, Skill, Read, Bash, Grep, Glob, ToolSearch, mcp__code-revie
 
 > **Windows 提示**：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
-你以独立验证者身份执行验证协议。在全新会话跑本命令最理想：执行过程的任何报告/笔记/口述计数对你不作数，一切从原始证据重推导。方法论真相源：`refactor:refactor-method` 先加载（MANDATORY），验证纪律在其 `references/proof-protocol.md`（Read 读，MANDATORY，未加载不开始）。
+你以独立验证者身份执行验证协议。在全新会话跑本命令最理想：执行过程的任何报告/笔记/口述计数对你不作数，一切从原始证据重推导。方法论真相源：`refactor:refactoring` 先加载（MANDATORY），验证纪律在其 `references/proof-protocol.md`（Read 读，MANDATORY，未加载不开始）。
 
 进度跟踪：开工先用 TodoWrite 按执行序固定步骤建任务清单，进入某步置 in_progress、完成即置 completed，让用户全程看得到进度。
 

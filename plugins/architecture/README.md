@@ -4,7 +4,7 @@
 
 ## 组件
 
-单一方法 skill [`architecture-method`](skills/architecture-method/SKILL.md):
+单一方法 skill [`architecture`](skills/architecture/SKILL.md):
 
 - 正文:架构契约(核心原则、视角层级、证据模型、置信度分档、图表确定性、产物前自查)+ 视图选择表 + 通用工作流 + 产物形态与落点。
 - `references/`:10 个视图方法文件(现状建模 / 流程映射 / 依赖影响 / 部署拓扑 / 演进规划 / 风险评审 / 遗留系统 / 干系人视图 / 架构健康 / C4)、全局架构篇配方、按步骤条件触发的配方文件。
@@ -22,15 +22,15 @@
 
 ## 图格式与交付（依赖 diagramming 插件）
 
-- 图类型选型、DOT/Mermaid/PlantUML/Draw.io 语法与布局、源文件落盘与可选渲染，统一走 `diagramming` 插件的 `diagramming:diagram-method`（选型、可读性、落盘与渲染一体）。
+- 图类型选型、DOT/Mermaid/PlantUML/Draw.io 语法与布局、源文件落盘与可选渲染，统一走 `diagramming` 插件的 `diagramming:diagramming`（选型、可读性、落盘与渲染一体）。
 - 本插件只定义架构产物（现状模型/视图/证据索引/评审/计划）的命名与落点；图源仍必须落盘，渲染工具缺失只降级、不阻塞。
-- C4/Structurizr DSL 的语义建模仍在本插件（`architecture-method` 的 c4-modeling 视图）；`diagramming` 负责格式与交付，不定义架构语义。
+- C4/Structurizr DSL 的语义建模仍在本插件（`architecture` 的 c4-modeling 视图）；`diagramming` 负责格式与交付，不定义架构语义。
 
 ## 分工边界
 
 - 图格式选型、布局可读性、源文件落盘与渲染交付 → `diagramming` 插件；本插件只定义架构语义与产物。
 - 结构化证据数据（调用、依赖、影响半径、执行流、社区划分）→ `code-review-graph:code-review-graph` 的图谱工具；本插件消费这些数据做架构表达。
-- 代码级审查（diff 正确性/安全/性能）→ `code-review:code-review-method`；系统级架构风险展开用 `architecture-method` 的 risk-review 视图。
+- 代码级审查（diff 正确性/安全/性能）→ `code-review:code-review`；系统级架构风险展开用 `architecture` 的 risk-review 视图。
 - 技术 spec、API 契约、数据模型设计 → `agile-dev:architect` 与 `db` / `java` / `python` 插件；本插件补现状理解与架构视图表达。
 - 技术债条目、证据与整改建议由本插件产出；台账载体由项目自定，不在本插件规定。
 - 本插件管「架构怎么被理解、表达、评审、演进」，不直接改业务代码、不执行部署。

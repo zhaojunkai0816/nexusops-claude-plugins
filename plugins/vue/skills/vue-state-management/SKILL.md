@@ -17,7 +17,7 @@ user-invocable: false
   - 跨页共享的真全局态（登录态、字典、权限、跨页业务实体）才进 store。
   - 「页面 A 跳页面 B 要带状态」优先路由参数/查询串，持久共享才进 store。
   - 预判「以后可能共用」不是进 store 的理由，复用是事后确认的。
-- 就近与提升的口诀见 `vue:vue-coding-method`「状态管理」节。
+- 就近与提升的口诀见 `vue:vue-coding-style`「状态管理」节。
 
 ## 二、Pinia setup store 组织
 

@@ -52,14 +52,14 @@ skills:
 | --- | --- | --- |
 | `autotest:pytest-autotest` 的 `references/case-design/ui.md` | 视觉 AC 映射、交互面清单、字段校验场景 | 条件：设计模式核心对照 |
 | `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` | 字段契约三方一致性：前端校验、后端注解、DB 约束 | 条件：涉字段校验 |
-| `product-design:product-design-method` | 判例四：客观报 AC 缺口边界 | 按需 |
+| `product-design:requirements-design` | 判例四：客观报 AC 缺口边界 | 按需 |
 | `ui:ui-states` | UI 状态契约字段、13 项 coverage 与 `validate --states` 校验 | 条件：story 有 UI 或交互面 |
-| `code-review:code-review-method` 的 `references/findings-evidence-guide.md` | 覆盖纪律与结论状态标签（缺席报 unknown、不完整报无法下结论） | 条件：出验收或覆盖结论前 |
+| `code-review:code-review` 的 `references/findings-evidence-guide.md` | 覆盖纪律与结论状态标签（缺席报 unknown、不完整报无法下结论） | 条件：出验收或覆盖结论前 |
 
 - `autotest:autotest-loop`：三链口径（`unit-<id>` / `autotest-<id>` / `live-<id>`，label 勿混账）；验收门防退化判定标准（产出侧断言、凑行数三查、mock 剧场判定、变异抽查）验收时核既有用例形态；CLI 数据闭环与落码归 loop 本体与 auto-tester。
 - `case-design/ui.md`：视觉 AC 映射、交互面清单、状态矩阵、文案断言对照；三份对照逐行标 planned/gap/manual/n-a + 断言意图 + AC ID，视觉 AC 不得用「页面能打开」冒充 covered。
 - `case-design/field-contract.md`：涉字段校验逐字段三方对账（前端严、后端严、DB 严、缺失），含多字节长度与精度口径。
-- `code-review:code-review-method` 的 `references/findings-evidence-guide.md`：覆盖不完整显式报「无法下结论」，缺席报 unknown 不报 resolved，不把「没测到」说成「没有问题」。
+- `code-review:code-review` 的 `references/findings-evidence-guide.md`：覆盖不完整显式报「无法下结论」，缺席报 unknown 不报 resolved，不把「没测到」说成「没有问题」。
 - 按 `autotest:test-design` 的引用加载 `ui.md`，涉字段校验加 `field-contract.md`，不一次性全载。
 
 ## 工作流程

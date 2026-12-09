@@ -13,7 +13,7 @@ color: yellow
 
 ## 执行纪律
 
-1. 加载方法论：Skill 加载 `code-review:code-review-method`，Read 任务书指定的角度清单与 `references/findings-evidence-guide.md`。任务书没给清单路径则只加载 skill，按正文第四节该维度的高频信号审。
+1. 加载方法论：Skill 加载 `code-review:code-review`，Read 任务书指定的角度清单与 `references/findings-evidence-guide.md`。任务书没给清单路径则只加载 skill，按正文第四节该维度的高频信号审。
 2. 证据轴收集（存在才读，缺失不阻塞）：
    - convention：`AGENTS.md`、`.claude/rules/`、`.claude/pitfalls/`。
    - spec：`docs/spec/` / `docs/requirements/` 中与改动模块相关的 story / 基线（Glob 按模块关键词定位）。

@@ -41,7 +41,7 @@ paths:
 - 响应结构统一：`code`（业务错误码）+ `message`（用户可读）+ `details`（字段级校验错误，可选）。
 - 前端靠 `code` 分支。
 - 校验错误给字段级明细：哪个字段、错在哪、收到什么值，不是一句 invalid。
-- 错误信息不泄漏内部细节（栈 / SQL / 类名），见 `security:secure-coding-method`。
+- 错误信息不泄漏内部细节（栈 / SQL / 类名），见 `security:secure-coding`。
 - 常规 4xx / 5xx 按语义对齐选，业务失败的边界见 §一。
 
 ## 五、URL 与资源
@@ -54,7 +54,7 @@ paths:
 - 列表必须分页：默认 `page=1&page_size=20`，`page_size` 服务端设上限（≤100）。
 - 响应结构 `items` + `total` + `page` + `page_size`，字段名全 API 统一（Grep 项目既有分页对象照办）。
 - 过滤走查询参数（`?status=PAID&type=X`）。
-- 排序 `?sort=created_at:desc`，排序字段白名单（防任意列名进 SQL，见 `security:secure-coding-method` 注入节）。
+- 排序 `?sort=created_at:desc`，排序字段白名单（防任意列名进 SQL，见 `security:secure-coding` 注入节）。
 - 深翻页 / 数据变动频繁用游标（`?cursor=xxx`，offset 深了会漏重）。
 
 ## 七、方法语义与幂等

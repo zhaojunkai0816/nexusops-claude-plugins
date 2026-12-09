@@ -28,8 +28,8 @@
 
 | 节点 | Java | Python | Go | React | Vue |
 | --- | --- | --- | --- | --- | --- |
-| 架构 | `java:ddd-code-style` | `python:python-coding-method` | `go:go-coding-method` | `react:react-coding-method` | `vue:vue-coding-method` |
-| 实现 | `java:java-coding-style` + `java:ddd-code-style` | `python:python-coding-method` | `go:go-coding-method` | `react:react-coding-method` | `vue:vue-coding-method` |
+| 架构 | `java:ddd-architecture` | `python:python-coding-style` | `go:go-coding-style` | `react:react-coding-style` | `vue:vue-coding-style` |
+| 实现 | `java:java-coding-style` + `java:ddd-architecture` | `python:python-coding-style` | `go:go-coding-style` | `react:react-coding-style` | `vue:vue-coding-style` |
 
 架构节点只定落位 / 契约 / 数据模型，不产正式 spec。Python 实现仅覆盖 FastAPI，Django/Flask 如实标注不覆盖、按项目既有约定实现。
 
@@ -39,9 +39,9 @@
 - 数据库落地批次 → 对应栈数据访问 skill。
 - 并发 / 异步 / 共享状态 → 对应栈并发 skill。
 - 日志 / 追踪 / 指标改动 → 对应栈可观测 skill。
-- 写 / 改测试批次 → `tdd:tdd-method`（分层与红-绿-重构纪律）+ 对应栈 testing skill（测试写法）。
+- 写 / 改测试批次 → `tdd:tdd`（分层与红-绿-重构纪律）+ 对应栈 testing skill（测试写法）。
 - 性能影响评估判定为「有」→ 对应栈性能 coding skill。
-- 认证 / 授权 / 输入处理 / 文件上传 / 外部调用 → `security:secure-coding-method`。
+- 认证 / 授权 / 输入处理 / 文件上传 / 外部调用 → `security:secure-coding`。
 - 前端反调试 / 反爬 → `security:frontend-anti-tamper`。
 - 写 / 改容器资产 → `devops:docker`。
 - React 拆复杂组件 → `vercel-composition-patterns:composition-patterns`，用 antd → `antd:antd`，需图标 → `lucide-icons:lucide-icons`。
@@ -51,7 +51,7 @@
 ## 五、测试节点
 
 - 作用域先于命令：Gate3/Gate4 默认只跑受影响集，全量触发条件见 [affected-test-scope.md](affected-test-scope.md)。
-- 核心必载：`tdd:tdd-method`（实现节点已载沿用）与测试设计变异门 `autotest:test-design`。
+- 核心必载：`tdd:tdd`（实现节点已载沿用）与测试设计变异门 `autotest:test-design`。
 - 接口与 UI 自动化选 `autotest:pytest-autotest`，补测闭环选 `autotest:autotest-loop`。
 - 字段契约对账：前端校验 × 后端注解 × DB 约束三方一致，见 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md`。
 - 可访问性 `ui:a11y`（UI 改动需 WCAG 核查时，可选）。

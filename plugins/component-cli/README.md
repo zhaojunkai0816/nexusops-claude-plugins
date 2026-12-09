@@ -43,17 +43,17 @@
 | Phase 4 agent 接入 | skill / MCP / setup | skill 会触发、MCP 工具可列出、setup 幂等 |
 | Phase 5 质量门与发布 | 抽取门 / 数据门 / 命令门 / 发布门 | CI 全绿、坏数据阻断发布 |
 
-完整方法见 [skills/component-cli-method/SKILL.md](skills/component-cli-method/SKILL.md)；实现细节按阶段读 `references/`：
+完整方法见 [skills/component-cli/SKILL.md](skills/component-cli/SKILL.md)；实现细节按阶段读 `references/`：
 
 | 文件 | 内容 |
 | --- | --- |
-| [data-contract.md](skills/component-cli-method/references/data-contract.md) | 数据契约、双语、版本快照、加载/回填/缓存 |
-| [extraction-pipeline.md](skills/component-cli-method/references/extraction-pipeline.md) | 组件发现、props/示例/token/语义槽/changelog 抽取、校验、同步 |
-| [command-surface.md](skills/component-cli-method/references/command-surface.md) | 命令分族、全局参数、输出/错误/退出码、分析命令 |
-| [agent-integration.md](skills/component-cli-method/references/agent-integration.md) | skill 写法、MCP server、setup 客户端矩阵与幂等 |
-| [source-adapters.md](skills/component-cli-method/references/source-adapters.md) | Markdown / TS 类型 / Storybook / token / changelog 源适配 |
-| [quality-and-release.md](skills/component-cli-method/references/quality-and-release.md) | 测试分层、无副作用、CI 同步、发布清单、版本对齐 |
-| [scaffold-templates.md](skills/component-cli-method/references/scaffold-templates.md) | 最小骨架模板（types/loader/command/extractor/MCP/setup） |
+| [data-contract.md](skills/component-cli/references/data-contract.md) | 数据契约、双语、版本快照、加载/回填/缓存 |
+| [extraction-pipeline.md](skills/component-cli/references/extraction-pipeline.md) | 组件发现、props/示例/token/语义槽/changelog 抽取、校验、同步 |
+| [command-surface.md](skills/component-cli/references/command-surface.md) | 命令分族、全局参数、输出/错误/退出码、分析命令 |
+| [agent-integration.md](skills/component-cli/references/agent-integration.md) | skill 写法、MCP server、setup 客户端矩阵与幂等 |
+| [source-adapters.md](skills/component-cli/references/source-adapters.md) | Markdown / TS 类型 / Storybook / token / changelog 源适配 |
+| [quality-and-release.md](skills/component-cli/references/quality-and-release.md) | 测试分层、无副作用、CI 同步、发布清单、版本对齐 |
+| [scaffold-templates.md](skills/component-cli/references/scaffold-templates.md) | 最小骨架模板（types/loader/command/extractor/MCP/setup） |
 
 ## 怎么用
 

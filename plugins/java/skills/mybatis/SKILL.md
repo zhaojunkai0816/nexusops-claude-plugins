@@ -8,12 +8,12 @@ paths:
 
 # mybatis —— MyBatis / MyBatis-Plus DAO 层纪律
 
-> DDD 分层下的 infra 组织与归层（repo 四件套、IService 收口、联查契约）见 `java:ddd-code-style` 的 references/mybatis-plus。
+> DDD 分层下的 infra 组织与归层（repo 四件套、IService 收口、联查契约）见 `java:ddd-architecture` 的 references/mybatis-plus。
 
 > 关联：
 >
 > - Po↔Entity 转换与 MapStruct 陷阱见 `java:mapstruct`
-> - 枚举 code 边界见 java-coding-style 的 java-code-style「业务枚举设计约定」节
+> - 枚举 code 边界见 `java:java-coding-style` 的 `references/enum-design.md`
 > - 应用层防护（分布式锁、幂等，与 DB 乐观锁构成三层防线）见 `java:java-concurrency-guard`
 > - 敏感字段加密 TypeHandler 与盲索引见 `java:java-sensitive-data`
 

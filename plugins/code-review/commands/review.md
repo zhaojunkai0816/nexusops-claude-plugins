@@ -6,7 +6,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 # /code-review:review 多角度并行代码审查
 
-按 `code-review:code-review-method` 执行。本命令只做定范围、分诊角度、派发、合并，不复制信号清单。全程只读，不改代码、不改配置、不跑破坏性命令、不修问题，修复在审查结束后另行进行。
+按 `code-review:code-review` 执行。本命令只做定范围、分诊角度、派发、合并，不复制信号清单。全程只读，不改代码、不改配置、不跑破坏性命令、不修问题，修复在审查结束后另行进行。
 
 进度跟踪：开工用 TodoWrite 按五步建任务清单（定范围、分诊、派发、合并、报告），进入置 in_progress、完成置 completed，全程可见。
 
@@ -23,14 +23,14 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 先取影响面（可选增强）：项目接了 code-review-graph MCP 就跑 `detect_changes` / `get_impact_radius`（ToolSearch 载入、显式传 `repo_root`）。没接用文件路径与改动量人工判，降级不阻塞。
 
-| 角度 | 任务书配的清单（前缀 `${CLAUDE_PLUGIN_ROOT}/skills/code-review-method/`） | 派发条件 |
+| 角度 | 任务书配的清单（前缀 `${CLAUDE_PLUGIN_ROOT}/skills/code-review/`） | 派发条件 |
 | --- | --- | --- |
 | 正确性与缺陷 | `references/common-bugs-checklist.md`（按栈只读对应节） | 常驻 |
 | 安全 | `references/security-review-guide.md` | 常驻 |
 | 性能 | `references/performance-review-guide.md` | 常驻 |
 | 架构与兼容 | `references/architecture-review-guide.md` | 常驻 |
 | 可维护性 | `references/code-quality-universal.md` | 常驻 |
-| 测试充分性 | CRG `tests_for` 找覆盖缺口；`tdd:tdd-method` 已装则载 | 含逻辑/行为改动时 |
+| 测试充分性 | CRG `tests_for` 找覆盖缺口；`tdd:tdd` 已装则载 | 含逻辑/行为改动时 |
 | Python 后端专项 | `references/python-backend-review.md` | diff 触达 Python 后端时加挂 |
 | Go 后端专项 | `references/go-backend-review.md` | diff 触达 Go 后端时加挂 |
 
@@ -51,8 +51,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 角度：<角度名>（该角度最该盯的重点信号一两句）
 范围：BASE <sha> .. HEAD <sha>，或「工作区未提交改动」；diff 与文件清单自取：git diff <range> -- <paths>
 清单（Read）：
-- ${CLAUDE_PLUGIN_ROOT}/skills/code-review-method/references/<角度清单>.md
-- ${CLAUDE_PLUGIN_ROOT}/skills/code-review-method/references/findings-evidence-guide.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/<角度清单>.md
+- ${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/findings-evidence-guide.md
 栈节：<按 diff 栈别指定：前端读 common-bugs 的 React/Vue 节，后端读对应语言节>
 证据轴（确定性收集，存在才读，缺失不阻塞）：
 - convention：AGENTS.md、.claude/rules/、.claude/pitfalls/

@@ -114,7 +114,7 @@ Must Have 占比压到总需求 60% 以内，超线先把边缘需求降为 Shou
 
 高优先级需求进入 `requirements/` 时，走 `/product-design:pm-prd` 建 epic `_index.md`，再走 `/product-design:pm-story-split` 拆 story-*.md。
 
-落到 `backlog/` 还是 `requirements/` 拿不准时，读 `product-design:product-design-method` 的 references/requirements-lifecycle.md，不拿不准不加载。
+落到 `backlog/` 还是 `requirements/` 拿不准时，读 `product-design:requirements-design` 的 references/requirements-lifecycle.md，不拿不准不加载。
 
 ## 红线
 

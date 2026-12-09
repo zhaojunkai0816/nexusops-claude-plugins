@@ -10,7 +10,7 @@ Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通�
 
 | Skill | 管什么 |
 | --- | --- |
-| [go-coding-method](skills/go-coding-method/SKILL.md) | 编码方法论：简单优先、显式错误、context 贯穿、包边界与接口归属、服务/CLI/worker 形态确认、分批编码 + 每批 Gate、性能影响评估、注释与需求追踪、陷阱对照 |
+| [go-coding-style](skills/go-coding-style/SKILL.md) | 编码方法论：简单优先、显式错误、context 贯穿、包边界与接口归属、服务/CLI/worker 形态确认、分批编码 + 每批 Gate、性能影响评估、注释与需求追踪、陷阱对照 |
 
 按需加载：
 

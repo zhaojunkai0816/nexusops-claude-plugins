@@ -10,9 +10,9 @@ paths:
 
 > 关联：
 >
-> - DDD 四层与 Converter 放哪层见 `java:ddd-code-style`
-> - 枚举 code 边界转换见 `java:java-coding-style` 的 java-code-style「业务枚举设计约定」节
-> - infra 层 Po↔Entity 见 `java:ddd-code-style` 的 references/mybatis-plus
+> - DDD 四层与 Converter 放哪层见 `java:ddd-architecture`
+> - 枚举 code 边界转换见 `java:java-coding-style` 的 `references/enum-design.md`
+> - infra 层 Po↔Entity 见 `java:ddd-architecture` 的 references/mybatis-plus
 
 ## 一、两场景：web Converter vs infra Converter
 

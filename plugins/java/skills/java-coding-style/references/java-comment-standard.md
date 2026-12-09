@@ -1,6 +1,6 @@
 # Java 注释标准（机器门禁）
 
-> 分工：本文件定义可机检的注释存在性与格式（C1–C10）及接入方式；[`java-code-style.md`](java-code-style.md) 定义语义与追踪号纪律（S1–S8）。机器门只回答「有没有、格式对不对」，不回答「写得好不好」。
+> 分工：本文件定义可机检的注释存在性与格式（C1–C10）及接入方式；主文 [`SKILL.md`](../SKILL.md)「三、注释规范」定义语义与追踪号纪律（S1–S8）。机器门只回答「有没有、格式对不对」，不回答「写得好不好」。
 > 边界：`@Tag` / `@Operation` / `@Schema` 是 OpenAPI 文档注解不是 Javadoc，不在本标准内，写法见 `java:java-api-doc`。
 
 ## 一、强制项（C1–C10，构建期自动拦）
@@ -34,14 +34,14 @@ C2 豁免（按名字形态与注解判定）：
 
 | 编号 | 规则 | 落点 |
 | --- | --- | --- |
-| S1 | 注释自包含：删掉追踪号后信息不减少 | [`java-code-style.md`](java-code-style.md)「注释的追踪号」 |
+| S1 | 注释自包含：删掉追踪号后信息不减少 | [`SKILL.md`](../SKILL.md)「注释的追踪号」 |
 | S2 | 需求 / ADR / 不变量编号只作尾注，内容在前，ID 必须可解析 | 同上 |
 | S3 | 禁过程痕迹（轮次 / 拍板 / 待确认 / 评审编号） | 同上 |
 | S4 | 禁复述代码的零价值注释；关键链路写因果与约束 | code-review 门 |
-| S5 | web 层 DTO 字段与 Controller 已有 `@Schema` / `@Operation` 表达语义的，Javadoc 不重复抄，同文即删 | [`java-code-style.md`](java-code-style.md)「web 层注释密度」 |
+| S5 | web 层 DTO 字段与 Controller 已有 `@Schema` / `@Operation` 表达语义的，Javadoc 不重复抄，同文即删 | [`SKILL.md`](../SKILL.md)「web 层注释密度」 |
 | S6 | 注释语言中文（专有名词保留英文），面向改代码的人 | review |
-| S7 | `@param` / `@return` 描述不得只复述参数名 / 类型；有格式 / 值域 / 单位 / 可空性时必须写进描述 | [`java-code-style.md`](java-code-style.md)「@param / @return 描述纪律」 |
-| S8 | ORM 注解已表达的表名 / 列名映射，Javadoc 不重复写；字段保留一句简明说明（Po / 实体无 `@Schema`，属唯一文档），不因短就删成裸字段 | [`java-code-style.md`](java-code-style.md)「ORM 注释密度」+ 机检 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` |
+| S7 | `@param` / `@return` 描述不得只复述参数名 / 类型；有格式 / 值域 / 单位 / 可空性时必须写进描述 | [`SKILL.md`](../SKILL.md)「@param / @return 描述纪律」 |
+| S8 | ORM 注解已表达的表名 / 列名映射，Javadoc 不重复写；字段保留一句简明说明（Po / 实体无 `@Schema`，属唯一文档），不因短就删成裸字段 | [`SKILL.md`](../SKILL.md)「ORM 注释密度」+ 机检 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` |
 
 ## 三、采纳
 

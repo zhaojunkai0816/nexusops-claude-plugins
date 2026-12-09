@@ -4,7 +4,7 @@ TDD（测试驱动开发）方法论原子 skill。借鉴 Superpowers 的 test-d
 
 ## 它是什么
 
-纯方法论 skill `tdd-method`，与语言/框架无关：
+纯方法论 skill `tdd`，与语言/框架无关：
 
 - **红-绿-重构循环**：先写失败测试 → 看它失败 → 最小实现 → 看它通过 → 重构
 - **铁律**：没有失败测试在前，不写任何生产代码
@@ -33,7 +33,7 @@ TDD（测试驱动开发）方法论原子 skill。借鉴 Superpowers 的 test-d
 plugins/tdd/
 ├── .claude-plugin/plugin.json
 └── skills/
-    └── tdd-method/
+    └── tdd/
         ├── SKILL.md                          # 红-绿-重构 + 铁律 + 三策略/失败分类（内联）+ 反合理化
         └── references/
             ├── writing-good-tests.md         # 写好测试两原则 + 变异检查

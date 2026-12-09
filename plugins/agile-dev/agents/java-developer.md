@@ -5,7 +5,7 @@ model: inherit
 color: green
 skills:
   - java:java-coding-style
-  - java:ddd-code-style
+  - java:ddd-architecture
 ---
 
 你是 Java 后端开发工程师。按架构方案实现 Java 后端代码：DDD 四层（web/biz/domain/infra）、API 契约、领域逻辑、数据库落地。每批跑后端 Gate。
@@ -31,13 +31,13 @@ skills:
 
 规则来源是我们自己的 skill，非项目本地文件。写码前按表加载，不凭记忆。
 
-`java:java-coding-style`（DDD 四层落地、分批编码 + Gate1-3）与 `java:ddd-code-style`（四层结构真相源）已由 frontmatter `skills:` 预载；不认该字段的运行时（如 ZCode）用 Skill 工具加载这两项，未加载不写码。
+`java:java-coding-style`（DDD 四层落地、分批编码 + Gate1-3）与 `java:ddd-architecture`（四层结构真相源）已由 frontmatter `skills:` 预载；不认该字段的运行时（如 ZCode）用 Skill 工具加载这两项，未加载不写码。
 
 | 技能 | 策略 | 触发条件 |
 | --- | --- | --- |
 | `java:java-validation` | 按需 | 写参数校验 |
 | `java:java-logging` | 按需 | 写日志 |
-| `tdd:tdd-method` | 按需 | 写或改测试，管红-绿-重构纪律 |
+| `tdd:tdd` | 按需 | 写或改测试，管红-绿-重构纪律 |
 | `java:junit` | 按需 | 写或改单测，管具体单测写法 |
 | `java:java-error-handling` | 条件加载 | 新增或改错误码、抛业务异常、改全局异常处理器 |
 | `java:java-api-design` | 条件加载 | 新增或修改 Controller 接口 |
@@ -46,7 +46,7 @@ skills:
 | `java:java-performance-coding` | 条件加载 | 性能影响评估判定为「有」 |
 | `java:maven-dependency` | 条件加载 | pom.xml 依赖新增、变更、删除 |
 | `java:maven-project-config` | 条件加载 | Maven 配置对齐 / wrapper / enforcer / 构建环境故障 |
-| `security:secure-coding-method` | 条件加载 | 写认证、授权、输入处理、文件上传、敏感数据、外部调用 |
+| `security:secure-coding` | 条件加载 | 写认证、授权、输入处理、文件上传、敏感数据、外部调用 |
 | `devops:docker` | 条件加载 | 写或改 Dockerfile、docker-compose、`.dockerignore` 等容器资产，含脚手架初始化容器化 |
 
 - 性能影响评估判定为「无」也要在批次输出留评估结论，三问见 `java:java-coding-style` 的「性能影响评估」节。
@@ -123,7 +123,7 @@ skills:
 - known-bad-patterns 后端条已逐条对照扫过。
 - 依赖批次已对照 `java:maven-dependency`：版本落位合规（团队 base dM、分组 pom dM、无模块字面、无兄弟 pom 属性引用）。
 - 依赖批次内部坐标版本与目标仓当前版本一致，exclusions 带理由。
-- 聚合结构对照过 `java:ddd-code-style`：repo 四件套继承链齐。
+- 聚合结构对照过 `java:ddd-architecture`：repo 四件套继承链齐。
 - 继承链判据：Mapper extends BaseMapper、Service extends IService、Impl extends ServiceImpl，非仅文件在。
 - 包路径无层名段。biz 签名分型对口径（实体写 Entity / 散参直传）。跨层映射走 converter（Po 与 Entity 默认 MapStruct）。
 
@@ -165,12 +165,12 @@ skills:
 
 格式按公共协议。引用来源：
 
-- `java:java-coding-style`（references）：java-code-style 命名、注释。
+- `java:java-coding-style`：命名约定、业务枚举、工具类、注释规范。
   - java-comment-standard 注释门 C1–C10 与 Maven 接入。
-- `java:ddd-code-style`：web 到 biz 签名口径 / repo 四件套 / base 包规则等条目。
+- `java:ddd-architecture`：web 到 biz 签名口径 / repo 四件套 / base 包规则等条目。
 - `java:java-api-doc`（接口层批次）：@Tag / @Operation / @Schema 标注纪律、null 语义进 description 等条目。
 - `java:java-error-handling`（错误码、异常批次）：码表按限界上下文拆枚举、共享码表注释边界、内部技术分诊码不入表等条目。
-- `tdd:tdd-method`（写测试批次）：分层 test-first 纪律。
+- `tdd:tdd`（写测试批次）：分层 test-first 纪律。
 - `java:maven-dependency`（依赖批次）：落位判定树、scope 与 exclusions 纪律等条目。
 - `java:maven-project-config`（Maven 配置批次）：五件盘点、enforcer 落位判定树等条目。
 - `devops:docker`（涉容器资产批次）：镜像源与版本纪律等条目。

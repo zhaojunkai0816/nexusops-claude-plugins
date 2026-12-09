@@ -92,9 +92,9 @@ nexusops:
         # 同插件 skill 派发自家只读盲审子代理，非反向引用
         plugins/ainmm/skills/ainmm-self-improving/SKILL.md:
           - "ainmm:gate-reviewer"
-        plugins/security/skills/pentest-method/SKILL.md:
+        plugins/security/skills/pentest-techniques/SKILL.md:
           - "agile-dev:security-developer"
-        plugins/security/skills/pentest-method/references/web-vuln-testing.md:
+        plugins/security/skills/pentest-techniques/references/web-vuln-testing.md:
           - "agile-dev:security-developer"
         .claude/rules/decision-hygiene.md:
           - （原
@@ -126,16 +126,16 @@ nexusops:
           - deprecated
         plugins/autotest/skills/autotest-loop/references/project-dir.md:
           - 已废弃
-        plugins/component-cli/skills/component-cli-method/SKILL.md:
+        plugins/component-cli/skills/component-cli/SKILL.md:
           - deprecated
-        plugins/component-cli/skills/component-cli-method/references/source-adapters.md:
+        plugins/component-cli/skills/component-cli/references/source-adapters.md:
           - deprecated
-        plugins/component-cli/skills/component-cli-method/references/data-contract.md:
+        plugins/component-cli/skills/component-cli/references/data-contract.md:
           - deprecated
-        plugins/component-cli/skills/component-cli-method/references/command-surface.md:
+        plugins/component-cli/skills/component-cli/references/command-surface.md:
           - deprecated
           - 已废弃
-        plugins/component-cli/skills/component-cli-method/references/extraction-pipeline.md:
+        plugins/component-cli/skills/component-cli/references/extraction-pipeline.md:
           - deprecated
         plugins/java/skills/java-coding-style/references/java-pitfalls.md:
           - deprecated
@@ -144,8 +144,6 @@ nexusops:
           - Deprecated
         plugins/mysql/skills/mysql-query/SKILL.md:
           - 不再使用
-        plugins/vue/skills/vue-standards/SKILL.md:
-          - 已废弃
         AGENTS.md:
           - deprecated
       # repo-tombstone 墓碑句豁免节标题 + 跳过命令目录
@@ -164,7 +162,7 @@ nexusops:
           - ainmm
       # repo-skill-wiring-orphan 直驱型/工具型方法论 skill 装配豁免
       skill_wiring_exempt:
-        - [component-cli, component-cli-method]
+        - [component-cli, component-cli]
         - [skills, skill-design]
         # 事故响应/复盘方法论由用户直接调用、Claude 按任务自动加载，不属交付链装配面（ADR-20261123）
         - [incident, incident-response]

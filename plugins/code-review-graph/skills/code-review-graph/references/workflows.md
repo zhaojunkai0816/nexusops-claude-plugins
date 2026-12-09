@@ -79,7 +79,7 @@
 4. `get_flow_tool`（先 `list_flows_tool` 搜流名）拿触达路径——**入口就是 bug 被触发的地方**。
 5. `detect_changes_tool(base="HEAD~N" 或 "origin/main")` 查近期改动是否引入（改动时间线 vs 症状出现时间）。
 6. 拟修复前 `get_impact_radius_tool(changed_files=[<嫌疑文件>])` 评估改动波及面。
-7. 定位后 **Read 实现与其测试**再动手；排障全流程方法论（严重度分轴/六步排查）用 `debug:debug-method`，本工作流只管图谱导航部分。
+7. 定位后 **Read 实现与其测试**再动手；排障全流程方法论（严重度分轴/六步排查）用 `debug:debugging`，本工作流只管图谱导航部分。
 
 ## 工作流四：变更审查（review-delta，未提交/最近改动）
 
@@ -89,7 +89,7 @@
 4. 高风险函数逐个 `query_graph_tool(pattern="tests_for", target=<函数>)` 核测试覆盖。
 5. 输出按高/中/低风险分组：改了什么、影响要点、测试覆盖状态、建议修复 + 合并建议。给未测改动建议具体测试用例。
 
-完整审查方法论（对抗性独立会话/精确 diff/双视角）用 `code-review:code-review-method`；本工作流是它「拿上下文」环节的图谱执行。
+完整审查方法论（对抗性独立会话/精确 diff/双视角）用 `code-review:code-review`；本工作流是它「拿上下文」环节的图谱执行。
 
 ## 工作流五：PR/分支审查（review-pr）
 

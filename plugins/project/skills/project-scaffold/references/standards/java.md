@@ -5,7 +5,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 
 # 后端 Java 初始化标准
 
-> project:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-code-style`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码——初始化禁业务代码），编码规范查 `java:java-coding-style`。
+> project:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-architecture`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码——初始化禁业务代码），编码规范查 `java:java-coding-style`。
 
 ## 一、版本基线
 
@@ -96,7 +96,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 └── <app>-web/              依赖 biz + domain + infrastructure（启动模块）
 ```
 
-模块内包结构与 pom 依赖方向（**infra → domain**，不是 domain → infra）查 `java:ddd-code-style`。
+模块内包结构与 pom 依赖方向（**infra → domain**，不是 domain → infra）查 `java:ddd-architecture`。
 
 ## 六、数据库迁移
 

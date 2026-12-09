@@ -5,7 +5,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 
 # React 前端初始化标准
 
-> project:project-scaffold 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定栈与配置清单；组件写法/目录组织查 `react:react-coding-method`「目录组织」节。
+> project:project-scaffold 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定栈与配置清单；组件写法/目录组织查 `react:react-coding-style`「目录组织」节。
 
 ## 一、版本基线
 
@@ -83,7 +83,7 @@ description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React
 ```
 
 - 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate1）加契约过期门步骤跑 `openapi:check`。
-- 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `react:react-coding-method`「就近 API」节。
+- 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `react:react-coding-style`「就近 API」节。
 
 格式基线（照抄即用，全仓唯一一份，子目录不另立）：
 
@@ -181,7 +181,7 @@ export default [
 
 ## 四、目录骨架
 
-初始化必须落出页面目录 + 顶层共享层（细节与命名查 `react:react-coding-method`「目录组织」节）：
+初始化必须落出页面目录 + 顶层共享层（细节与命名查 `react:react-coding-style`「目录组织」节）：
 
 - 页面 → `src/pages/<domain>/<Page>.tsx`；域内专属的组件/API/类型/hook 就近放 `src/pages/<domain>/`。
 - 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/hooks/`、`src/stores/`、`src/utils/`、`src/types/`。

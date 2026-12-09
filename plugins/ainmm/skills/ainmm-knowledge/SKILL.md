@@ -75,5 +75,5 @@ nexusops-knowledge audit                      # 深度与指标
 - 只写代码 / DDL / OpenAPI / CRG 推导不出的内容。要清单直接读源，不写、不生成替代文档。
 - 断言带证据：结构性断言标 `file:line`，链路配 mermaid，推断显式标 `assumed` / `inferred` / `unknown`。
 - `confirmed` 文档只给 diff，不直接覆盖。过期即删（git 兜底），不写墓碑句。
-- 需求流文档（story / AC / 字段约束 / spec）的内容规约归 `product-design:product-design-method`。
+- 需求流文档（story / AC / 字段约束 / spec）的内容规约归 `product-design:requirements-design`。
 - 需求流规约细节见其 `requirements-lifecycle` 节。本 skill 只管落点与格式校验。

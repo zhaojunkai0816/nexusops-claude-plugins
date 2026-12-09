@@ -49,7 +49,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 2. 架构节点（轻量，不产 spec）
 
 - 已有定稿需规 / story 契约 / 交付设计 → Read 按它；没有 → 用 CRG 影响面 + 项目现有代码约定推方案。
-- 按加载表加载本栈架构节点 skill（如 `java:ddd-code-style`、`react:react-coding-method`）。
+- 按加载表加载本栈架构节点 skill（如 `java:ddd-architecture`、`react:react-coding-style`）。
 - 产出 3–5 行方案，会话内给用户：改动文件/模块、接口契约变化（有/无）、数据模型变化（有/无）、风险与待确认点。方案明确即继续实现，不额外等确认。
 - 出现方向性分歧或高风险项才停下问。
 - 只有涉接口契约或 DB 变更才建轻量交付卡并落 `INTENT.md` + `PLAN.md`；其余不落盘。
@@ -58,7 +58,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 3. 实现节点
 
 - 按加载表加载本栈**核心必载** skill；未加载不开始写码。按需 skill 命中触发才加载，不一次性全载。
-- 分批编码：核心逻辑/修 bug 按 `tdd:tdd-method` test-first（红-绿-重构）；样式/胶水/CRUD 可 code-first 事后补测试。
+- 分批编码：核心逻辑/修 bug 按 `tdd:tdd` test-first（红-绿-重构）；样式/胶水/CRUD 可 code-first 事后补测试。
 - 主会话直接用 Edit/Write 改码。
 - 每批跑 Gate：
   - Gate1 编译/lint：命令取项目 `verification-gates.md`，缺失时用栈 skill 给的默认命令。

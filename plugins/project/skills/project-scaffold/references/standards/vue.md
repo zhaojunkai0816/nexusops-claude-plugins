@@ -5,7 +5,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 
 # Vue 前端初始化标准
 
-> project:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-method`（目录骨架细节查 `vue:vue-standards`「目录骨架」节）。
+> project:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-style`（目录骨架细节查 `vue:vue-coding-style`「一、目录与落位」节）。
 
 ## 一、版本基线
 
@@ -81,7 +81,7 @@ description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5
 ```
 
 - 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate1）加契约过期门步骤跑 `openapi:check`。
-- 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `vue:vue-coding-method`「就近 API」节。
+- 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `vue:vue-coding-style`「就近 API」节。
 
 格式基线（照抄即用，全仓唯一一份，子目录不另立）：
 
@@ -191,7 +191,7 @@ export default [
 
 ## 四、目录骨架
 
-初始化必须落出页面目录 + 顶层共享层（细节与命名查 `vue:vue-standards`「目录骨架」节）：
+初始化必须落出页面目录 + 顶层共享层（细节与命名查 `vue:vue-coding-style`「一、目录与落位」节）：
 
 - 页面 → `src/views/<domain>/<Page>.vue`；域内专属的组件/API/类型/composable 就近放 `src/views/<domain>/`。
 - 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/composables/`、`src/stores/`、`src/utils/`、`src/types/`。

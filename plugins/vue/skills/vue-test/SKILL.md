@@ -111,11 +111,11 @@ global: { plugins: [createRouter({ history: createMemoryHistory(), routes })] }
 
 - 前端 Gate3（单测批次）跑受影响用例：`vitest related --run <改动文件>` 或指定测试文件。
 - 全量 `vitest run` 只在交付基线、CI 跑。
-- 红-绿证据与批次纪律按 `tdd:tdd-method`。
+- 红-绿证据与批次纪律按 `tdd:tdd`。
 - 命令形态与项目特化以项目真实 Gate 命令为准，未定义按通用形态执行。
 
 ## 八、用例与需求追踪
 
 - `describe` / `it` 标题或用例上方注释写完整需求 ID，如 `it('未读不可删（ORDER-003-AC5）', ...)`。
-  - 需求 ID 写法（禁裸 `AC5`、`§4.1`、过程语言）见 `vue:vue-standards`「注释三层粒度」节。
+  - 需求 ID 写法（禁裸 `AC5`、`§4.1`、过程语言）见 `vue:vue-coding-style`「十、注释三层与必覆盖对象」节。
 - 组件测试与 AC 的对应关系从用例标题、注释的 ID 汇总生成，不手维护第二份。

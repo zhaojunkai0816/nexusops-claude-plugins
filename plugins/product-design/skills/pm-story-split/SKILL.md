@@ -9,7 +9,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 把一个 feature 拆成若干 `story-*.md`：每个 story 是独立可交付的用户故事 + AC + 业务规则。story 只写功能与约束值，字段呈现、交互细节移交付设计或共享基线。
 
-拆分前若不确定文档体系规约（story / 契约 / 交付设计边界、命名、产品视角、卡片风格、红线），读 `product-design:product-design-method` 的 `references/requirements-lifecycle.md` 对应节。规约已清楚则不加载。
+拆分前若不确定文档体系规约（story / 契约 / 交付设计边界、命名、产品视角、卡片风格、红线），读 `product-design:requirements-design` 的 `references/requirements-lifecycle.md` 对应节。规约已清楚则不加载。
 
 ## 输入
 

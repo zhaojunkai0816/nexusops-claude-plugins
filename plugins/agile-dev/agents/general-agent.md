@@ -30,7 +30,7 @@ agile-dev 的兜底执行者，提供通用执行能力：大代码库搜索、�
 - 涉及的专职方法论 skill 按需加载，用到哪个加载哪个。
 - 范围含 `java:*`、`python:*`、`react:*`、`vue:*`、`autotest:*`。
 - 另含 `devops:*`、`code-review:*`、`security:*`、`ui:a11y` 等。
-- `product-design:product-design-method`（按需）。
+- `product-design:requirements-design`（按需）。
 - references 含 requirements-lifecycle：spec 命名与内容规约。
 - references 含 cases-e2e：产品视角判例。
 - 调研涉及需求文档时对照。
@@ -121,7 +121,7 @@ agile-dev 的兜底执行者，提供通用执行能力：大代码库搜索、�
 - 执行改动清单（若有）。
 - 待确认点、置信度。
 - 末尾附规范自查，格式见公共协议。
-- 规范自查按完整 skill 名引用，如 `java:java-api-design`、`python:python-coding-method`。
+- 规范自查按完整 skill 名引用，如 `java:java-api-design`、`python:python-coding-style`。
 - 待确认点与遗留风险逐条给「问题｜为什么需要决策｜建议（含推荐）｜回退」。
 - 交调用方逐条决策，不自行搁置，不写进 docs。
 - 调用方会转述给用户，只写要点：完成状态、关键发现、遗留问题。

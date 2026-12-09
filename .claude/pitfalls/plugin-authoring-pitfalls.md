@@ -68,7 +68,7 @@ agent/command 引用 skill 时：
 
 通用 skill 不读项目本地 rules 文件，靠 **agent 运行时 Grep/Read 看项目代码现状**解决。例：某项目有特殊的错误响应包装类，agent 不读 `.claude/rules/java-error-response-convention.md`，而是 Grep 项目里现有的响应包装类/全局异常处理器，按项目既有模式写。skill 给通用方法论，agent 负责把通用方法论落到具体项目现状。
 
-**对照数据 ≠ 方法论外包**（2026-10-20 补，判 code-review:code-review-method 读 REVIEW.md 时立的边界）：通用 skill 把项目既有文件当**输入数据**消费不属本反模式——如审查时读项目根 `REVIEW.md`、Grep known-bad-patterns 现状（存在则读、缺失按通用方法论跑、审查后写回）。判据：**拿掉项目文件后 skill 还能不能独立给出完整方法论**——能（方法论与清单自包含，项目文件只是审查对象/对照物，同 AGENTS.md「存在则读」模式）就是对照数据；不能（skill 只给流程、规范内容依赖项目文件）就是方法论外包，打击的是后者。
+**对照数据 ≠ 方法论外包**（2026-10-20 补，判 code-review:code-review 读 REVIEW.md 时立的边界）：通用 skill 把项目既有文件当**输入数据**消费不属本反模式——如审查时读项目根 `REVIEW.md`、Grep known-bad-patterns 现状（存在则读、缺失按通用方法论跑、审查后写回）。判据：**拿掉项目文件后 skill 还能不能独立给出完整方法论**——能（方法论与清单自包含，项目文件只是审查对象/对照物，同 AGENTS.md「存在则读」模式）就是对照数据；不能（skill 只给流程、规范内容依赖项目文件）就是方法论外包，打击的是后者。
 
 **读项目 verification-gates 的合规判例**（2026-11-17 skill 全量评审立的边界，2026-11-17 评审中两批代理判定冲突后统一）：通用方法论 skill 读项目 `.claude/rules/verification-gates.md` 拿真实 Gate 命令，**同时满足以下两条才合规，任一不满足即本反模式**：
 
@@ -125,7 +125,7 @@ const specId = args.specId  // 从参数传入，不硬编码
 
 ### 正例
 
-两边都留，各用命名空间。交付链用 `agile-dev:code-reviewer`；通用独立审查走 `code-review:code-review-method` skill（该插件纯方法论、刻意不带 agent）——别把「删一个」当成解冲突手段。
+两边都留，各用命名空间。交付链用 `agile-dev:code-reviewer`；通用独立审查走 `code-review:code-review` skill（该插件纯方法论、刻意不带 agent）——别把「删一个」当成解冲突手段。
 
 ## 四、交付链用 workflow 脚本编排（本仓库已放弃 workflow 形态）
 
@@ -213,7 +213,7 @@ hook 绝对静默；诊断逻辑移到独立 command（用户主动调时才输�
 ### 反例
 
 ```yaml
-description: Go 并发与生命周期纪律：……当用户要「写 Go 并发、goroutine 泄漏、context 取消」时使用。不要用于：数据访问事务（查 go:go-data-access）、HTTP 中间件与路由（查 go:go-api-design）、通用编码规范（查 go:go-coding-method）、性能压测（查 go:go-performance-testing）。
+description: Go 并发与生命周期纪律：……当用户要「写 Go 并发、goroutine 泄漏、context 取消」时使用。不要用于：数据访问事务（查 go:go-data-access）、HTTP 中间件与路由（查 go:go-api-design）、通用编码规范（查 go:go-coding-style）、性能压测（查 go:go-performance-testing）。
 ```
 
 ### 为什么错
@@ -471,7 +471,7 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
 
 #### 反例
 
-tdd-method 把 GREEN 三策略表、RED 失败三分类、临时实现交接规则、判例拆进 `references/green-strategies.md`——**66 行小文件被正文引用 4 次**（「选用判据见 green-strategies 一」「失败三分类判定见 green-strategies 四」「临时实现见 green-strategies 三」），每次红绿循环都可能要跳这个文件：主场景高频内容被当成了条件性内容。
+tdd 把 GREEN 三策略表、RED 失败三分类、临时实现交接规则、判例拆进 `references/green-strategies.md`——**66 行小文件被正文引用 4 次**（「选用判据见 green-strategies 一」「失败三分类判定见 green-strategies 四」「临时实现见 green-strategies 三」），每次红绿循环都可能要跳这个文件：主场景高频内容被当成了条件性内容。
 
 #### 为什么错
 
@@ -583,7 +583,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 ```markdown
 | 插件 | agent | skills / references |
 | --- | --- | --- |
-| [java](plugins/java/) | （规范 skill + lint hook） | ddd-code-style（+ mybatis-plus ref）+ java-coding-style（+ …ref——控制流结构与分支密度：三轴复杂度预算（嵌套深度/圈复杂度/重复模式）+ 五手法（卫语句/提取降维/表驱动…））+ java-autoconfigure（…装配姿势三档（默认/惰性/@Enable）…）（……一格 2000+ 字，整份组件清单塞进一个表格 cell） |
+| [java](plugins/java/) | （规范 skill + lint hook） | ddd-architecture（+ mybatis-plus ref）+ java-coding-style（+ …ref——控制流结构与分支密度：三轴复杂度预算（嵌套深度/圈复杂度/重复模式）+ 五手法（卫语句/提取降维/表驱动…））+ java-autoconfigure（…装配姿势三档（默认/惰性/@Enable）…）（……一格 2000+ 字，整份组件清单塞进一个表格 cell） |
 | [agile-dev](plugins/agile-dev/) | **交付命令**：/director（智能调度总入口：…升格全链门控——agent 嵌套调度子代理不可用…）/ /design（…质量五维含业务规则四查+规范质检…）…（一行塞一整条流水线说明，表格当文章写） |
 ```
 
@@ -1035,7 +1035,7 @@ where=guardian
 - ❌ 一个表格单元格塞 1000 字实现细节，整行无法扫读。
 - ✅ 表格只做索引（一句话 + 链接），明细下沉小节或 `references/`。
 
-### 反例六：SKILL.md 内同一规则换词重述（tdd-method 判例）
+### 反例六：SKILL.md 内同一规则换词重述（tdd 判例）
 
 - ❌「删就是删」写五遍：铁律节「别留作参考、别改一对测试」→ 常见合理化表「留着当参考」→ 红旗节「以上全部 = 删代码重来」→ 验证清单「勾不全？跳了 TDD，从头来」→ 最终规则块把铁律原文再贴一次。
 - ❌ 红旗节三条全是别处子集：「测试一跑就过」RED 验证节已说，「说不出为什么失败」失败三分类已覆盖，「以后再加测试」合理化表首行。

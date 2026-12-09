@@ -97,7 +97,7 @@
 ### 业务枚举必须 code+label
 
 - 反例：`public enum Status { ACTIVE, INACTIVE }` 裸枚举，DB / JSON 存 `name()`。
-- 踩坑：`name()` 耦合代码标识，重命名即灾难。结构与边界转换见 `java:java-coding-style` 的 java-code-style「业务枚举设计约定」节。
+- 踩坑：`name()` 耦合代码标识，重命名即灾难。结构与边界转换见 `java:java-coding-style` 的 `references/enum-design.md`。
 
 ### 业务代码不做数据清理
 
@@ -119,7 +119,7 @@
 private static final String NAMESPACE = "acl";
 ```
 
-- 踩坑：仓内强惯例；单行 `/** xxx */` 在字段上最易被误用。命名注释详见 `java:java-coding-style` 的 java-code-style。
+- 踩坑：仓内强惯例；单行 `/** xxx */` 在字段上最易被误用。命名注释详见 `java:java-coding-style`「命名约定」「注释规范」节。
 - 扫描边界（grep 统计时排除，勿误改）：
   - javadoc `<pre>` 示例块内的 `//`：文档示例代码，非真实注释。
   - 字符串字面量内的 `//`：不是注释。
@@ -146,13 +146,13 @@ private static final String NAMESPACE = "acl";
 
 - 反例：底层模块（base / foundation）引用上层模块（common / business）的类。
 - 正例：跨层调用迁调用方到上层侧，底层不依赖上层、保持无业务语义。
-- 踩坑：Maven 模块依赖单向，反向引用循环依赖、编译失败。DDD 分层详见 `java:ddd-code-style`。
+- 踩坑：Maven 模块依赖单向，反向引用循环依赖、编译失败。DDD 分层详见 `java:ddd-architecture`。
 
 ### DDD 四层 pom 照抄调用链（domain→infra 成环，P0）
 
 - 反例：多模块 pom 照调用链写 `web→biz→domain→infra`（domain 依赖 infra、infra 零依赖）。
 - 正例：编译依赖 web→biz→domain、infra→domain（infra 实现 domain 的 Repository 接口必须依赖它）；web 启动模块依赖 biz+domain+infra 组装；domain 零兄弟依赖。
-- 踩坑：「domain 调 infra」是运行时经接口的调用方向，不是编译依赖方向。完整正误对照见 `java:ddd-code-style` 的 references/module-dependency.md。
+- 踩坑：「domain 调 infra」是运行时经接口的调用方向，不是编译依赖方向。完整正误对照见 `java:ddd-architecture` 的 references/module-dependency.md。
 
 ## Spring / WebFlux / 网关
 
@@ -173,7 +173,7 @@ private static final String NAMESPACE = "acl";
 ### 禁用 hutool
 
 - 反例：`import cn.hutool.core.util.StrUtil;`，或 pom 引 `hutool-all`。
-- 踩坑：引入即拉入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。替身与选用优先级见 `java:java-coding-style` 的 java-code-style「工具类选用约定」节。
+- 踩坑：引入即拉入 JWT / 加密 / HTTP 等无关能力，违背工具最小化。替身与选用优先级见 `java:java-coding-style` 的 `references/tool-selection.md`。
 
 ## MQ
 

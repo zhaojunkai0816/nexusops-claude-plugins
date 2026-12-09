@@ -1,6 +1,6 @@
 # Go 服务端工程标准
 
-> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 `go:` 插件，本文件单向引用不复制。完整模板查 [makefile-template.md](../templates/makefile-template.md) 与 [golangci-config.md](../templates/golangci-config.md)、`go:go-coding-method` 的 `references/service-layout.md`。
+> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 `go:` 插件，本文件单向引用不复制。完整模板查 [makefile-template.md](../templates/makefile-template.md) 与 [golangci-config.md](../templates/golangci-config.md)、`go:go-coding-style` 的 `references/service-layout.md`。
 
 ## 一、版本基线
 
@@ -137,7 +137,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 2. 落 `go.mod` + 目录骨架 + `Makefile` + `Dockerfile` + `.env.example`。
 3. 落 health/readiness + slog + 基础配置。
 4. 跑冒烟：`make check` + 起服务探 `/healthz` + `docker build`。
-5. 指路：编码加载 `go:go-coding-method`（门禁命令以项目 rules 为准）；AI 上下文跑 `/project:new`；交付走 `/agile-dev:director`。
+5. 指路：编码加载 `go:go-coding-style`（门禁命令以项目 rules 为准）；AI 上下文跑 `/project:new`；交付走 `/agile-dev:director`。
 
 ## 四、对账 Checklist（存量项目）
 

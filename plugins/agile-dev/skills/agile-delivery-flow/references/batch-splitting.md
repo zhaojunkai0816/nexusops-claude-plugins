@@ -120,7 +120,7 @@
 
 ### 编码与评审
 
-2. 编码：按 `tdd:tdd-method` 分层走。并行阶段只做编码 + 只读检查，构建型 Gate 不在并行阶段跑（同栈 build/test 会抢 `target/`、`node_modules`、coverage 目录与端口）。
+2. 编码：按 `tdd:tdd` 分层走。并行阶段只做编码 + 只读检查，构建型 Gate 不在并行阶段跑（同栈 build/test 会抢 `target/`、`node_modules`、coverage 目录与端口）。
 3. 两段式评审：各单元返回后并行派评审，每单元先合规评审、再质量评审，只审本单元 diff。
    - 评审 diff 落盘：`git diff -- <本单元文件清单>` 重定向到 `.claude/delivery/<交付 id>/attachments/单元<序号>-review.patch`。
    - 投喂 patch 路径，评审方自行 Read（主会话上下文零 diff 回流），不让评审扫工作树全量，避免同波未过门改动串味。

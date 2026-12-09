@@ -2,11 +2,11 @@
 
 安全插件：安全方法论 skill + 授权渗透/红队演练执行入口与 agent。
 
-secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:security-developer）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-method 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
+secure-coding 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:security-developer）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-techniques 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
 
 ## skills：防御与反调试
 
-- `skills/secure-coding-method/`（`user-invocable: false`，写敏感代码时 Claude 自动加载）
+- `skills/secure-coding/`（`user-invocable: false`，写敏感代码时 Claude 自动加载）
   - **SKILL.md**：核心纪律（不信任输入/默认拒绝/最小权限/不泄漏/纵深防御）+ 攻击面索引 + CSRF 五路防御 + 验证清单
   - `references/attack-surface-checklist.md`：注入（参数化唯一解）/ 输出编码 / SSRF allowlist / 文件上传穿越 / 安全头与 Cookie 三属性 / CSRF / 错误与日志防泄漏——每节 Good/Bad 判例
   - `references/auth-patterns.md`：密码哈希（bcrypt/Argon2）/ JWT（算法白名单、短寿命刷新）/ OAuth PKCE / 会话管理 / 授权与 IDOR / 限流
@@ -18,11 +18,11 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
 
 ## skills：渗透与红队
 
-- `skills/pentest-method/`（`user-invocable: false`，渗透任务时 Claude 自动加载；**仅限已获书面授权的目标**）
+- `skills/pentest-techniques/`（`user-invocable: false`，渗透任务时 Claude 自动加载；**仅限已获书面授权的目标**）
   - **SKILL.md**：纯方法论——授权三要素门槛（授权/scope/ROE，P0 缺一停工）+ 技术面索引（参考模型，非执行门控）+ 最小影响纪律 + 证据纪律（observed/derived/inferred/claimed）+ 报告前验证清单；不定义演练流程
   - `references/recon-and-enumeration.md`：被动侦察（证书透明度/注册主体反查/dorking/泄漏扫描/指纹）与主动枚举（端口/子域/目录/JS 挖接口/OpenAPI）手法与工具基线
   - `references/external-recon.md`：全链路外网资产测绘流水线（subfinder → dnsx → naabu → httpx → katana）、FOFA 可选降级、PD httpx 身份核对
-  - `references/web-vuln-testing.md`：七面验证清单（认证会话/注入/XSS/越权/SSRF/文件上传/配置）——每面探针手法、成立判据、误报排除、取证分寸；与 secure-coding-method 的 attack-surface-checklist 攻防对照
+  - `references/web-vuln-testing.md`：七面验证清单（认证会话/注入/XSS/越权/SSRF/文件上传/配置）——每面探针手法、成立判据、误报排除、取证分寸；与 secure-coding 的 attack-surface-checklist 攻防对照
   - `references/internal-penetration.md`：已确认网段内的内网测绘、凭据攻击、横向移动与停止条件
   - `references/tunnels-and-access.md`：隧道/访问建立与验证（target-side vs self-only）、WebShell 使用边界、清理口径
   - `references/report-template.md`：报告结构 + 漏洞条目模板（证据等级/来源/局限性/真实 vs 推断构造）+ 定级判据 + 未解决项 + 可信度声明 + 复测纪律
@@ -58,13 +58,13 @@ secure-coding-method 素材源自 CodeBuddy 官方外部市场 `backend-api-secu
 
 ## 分工边界
 
-- 写安全代码 / 修漏洞 → 方法论在本插件 secure-coding-method（落码执行角色归 agile-dev:security-developer，必载本 skill）
+- 写安全代码 / 修漏洞 → 方法论在本插件 secure-coding（落码执行角色归 agile-dev:security-developer，必载本 skill）
 - 前端反调试 / 防爬 / 防代码扒取防护设计 → 本插件 frontend-anti-tamper（方法论，不含执行 agent）
 - 项目级静态安全审查 / 安全审计 / 上线前安全检查 / 依赖与配置基线 → `/security:audit`（不攻击、不改码）
-- 全链路红队化渗透演练（外网 → 打点 → 隧道 → 内网）→ `/security:pentest`（red-pentest 固定流程 + pentest-method 技术手法 + pentester agent 执行；授权+scope+ROE 齐备才开工，核心工具链必装）
-- 单点渗透/技术手法/修复后完整复验 → 本插件 pentest-method + pentester agent 独立调
+- 全链路红队化渗透演练（外网 → 打点 → 隧道 → 内网）→ `/security:pentest`（red-pentest 固定流程 + pentest-techniques 技术手法 + pentester agent 执行；授权+scope+ROE 齐备才开工，核心工具链必装）
+- 单点渗透/技术手法/修复后完整复验 → 本插件 pentest-techniques + pentester agent 独立调
 - 例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）→ 本插件 verifier agent
-- Web 漏洞类（XSS/CSRF/CSP/SSRF）→ secure-coding-method（防御视角）+ pentest-method（验证视角），不归 frontend-anti-tamper
+- Web 漏洞类（XSS/CSRF/CSP/SSRF）→ secure-coding（防御视角）+ pentest-techniques（验证视角），不归 frontend-anti-tamper
 - 代码 diff 级安全审查 → code-review / security-review 流程（发现的问题可交回 agile-dev:security-developer 修）
 - 爬虫开发 / 绕过第三方站点防护 / 未授权目标测试 → 不支持（前两者非授权安全能力，后者越界）
 - 基础设施安全（网络/容器/密钥服务）→ agile-dev:devops-engineer

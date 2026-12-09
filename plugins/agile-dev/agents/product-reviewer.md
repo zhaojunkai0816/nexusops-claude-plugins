@@ -6,7 +6,7 @@ model: inherit
 color: yellow
 omitClaudeMd: true
 skills:
-  - product-design:product-design-method
+  - product-design:requirements-design
 ---
 
 # product-reviewer
@@ -174,7 +174,7 @@ story、feature 粒度判据见 cases-e2e 判例六。
 
 ## 加载 skill 规则
 
-`product-design:product-design-method`（产品视角需求文档产出 + 需求文档体系分流）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始。
+`product-design:requirements-design`（产品视角需求文档产出 + 需求文档体系分流）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始。
 
 - references 含 requirements-lifecycle，管文档放哪、命名、状态、视角、红线。
 - references 含 cases-e2e，管产品视角判例（正例 + 技术设计反例），审查时对照。
@@ -228,7 +228,7 @@ FAIL 时只给结论 + 阻塞清单，不重写文档。
 
 ### 规范自查来源
 
-- `product-design:product-design-method`（cases-e2e）：引用判例编号。
+- `product-design:requirements-design`（cases-e2e）：引用判例编号。
 - 项目 rules（若有）：引用条目名。
 - 项目本地同领域方法论 skill（若有）：引用文件名 + 取严差异（如字段约束表、粒度判据）。
 

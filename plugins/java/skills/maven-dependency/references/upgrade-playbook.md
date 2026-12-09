@@ -9,7 +9,7 @@
 | patch | 同 minor 内修订 | 直接升，跑测试 |
 | minor | 次版本，向下兼容新增 | 直接升，读 release notes 的弃用项 |
 | major | 主版本，破坏兼容 | 先评估四步，再决定是否分批 |
-| 框架级 | Spring Boot / Cloud / JDK 大版本线 | 出口 `refactor:refactor-method` uplift 轨 |
+| 框架级 | Spring Boot / Cloud / JDK 大版本线 | 出口 `refactor:refactoring` uplift 轨 |
 
 典型测试库、日志库、工具库的 patch/minor 可直接升。ORM、序列化、安全认证类即使 minor 也按 major 对待（行为面宽）。
 
@@ -42,4 +42,4 @@
 
 - 一个批次只升一个依赖族（同一生态的多个构件算一个族），不与功能改动混提交。
 - 每批留证据：前后树快照、编译结果、测试清单与结果，进批次报告或 CHANGELOG。
-- 升级评估发现需要大量代码重写（超出 pom 收敛），如实报告并建议转 `refactor:refactor-method` 的 transform 轨，不硬塞进升级批次。
+- 升级评估发现需要大量代码重写（超出 pom 收敛），如实报告并建议转 `refactor:refactoring` 的 transform 轨，不硬塞进升级批次。

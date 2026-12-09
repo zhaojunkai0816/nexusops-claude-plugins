@@ -66,7 +66,7 @@
 
 - 数据架构：ER / 约束 / 索引推导按 `architecture/` 契约核；字段 / 列结构与 DDL 以模型代码 / 迁移脚本为唯一真相源。
 - 需求流文档（`requirements/` / `spec/` / `backlog/`）：只判结构 / 格式 / 保鲜 / 过程泄漏。
-  - 内容深度不在本契约内，契约归 `product-design:product-design-method` 的 `requirements-lifecycle`。
+  - 内容深度不在本契约内，契约归 `product-design:requirements-design` 的 `requirements-lifecycle`。
 - 业务 why 代码里没有 → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
 - 豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约。
 

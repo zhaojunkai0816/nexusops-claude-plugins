@@ -24,7 +24,7 @@ nexusops-knowledge docs new <type> --slug <kebab>
 - 落点约定真相源：装配时把 AGENTS.md「目录结构」段补丁落盘（agile-dev 各角色读它拿落点），不另产 rules 薄索引。
 - 目录形态：spec 目录镜像 requirements（逐字一致，禁在 `docs/spec/` 根下平铺）。
   - story 文件名 `story-<简短标识>.md`，与需规 story 同名。feature 共享基线固定 `_baseline.md`。
-  - 命名细则与内容规约归 `product-design:product-design-method` 的 `requirements-lifecycle`「requirements/ 三层结构与命名」「spec/ 目录、命名与内容」两节。
+  - 命名细则与内容规约归 `product-design:requirements-design` 的 `requirements-lifecycle`「requirements/ 三层结构与命名」「spec/ 目录、命名与内容」两节。
 - AGENTS.md 目录段补丁（本组装配时追加）：
 
   ```markdown
@@ -37,7 +37,7 @@ nexusops-knowledge docs new <type> --slug <kebab>
       - `docs/flows/<链路名>.md` —— 域级关键链路
       - `docs/backlog/` —— 需求池（未确认要做）
       - 工程流程产物与任务清单落调用方指定的工作空间（交付卡 `TODO.md`）；无卡会话任务 → `.claude/todo/`
-      - 内容规约见 `product-design:product-design-method` 的 `requirements-lifecycle`
+      - 内容规约见 `product-design:requirements-design` 的 `requirements-lifecycle`
       - <扫项目现状填实际 epic/feature 清单；空项目写「暂无，按规约新建」>
   ```
 

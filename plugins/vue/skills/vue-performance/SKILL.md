@@ -46,7 +46,7 @@ user-invocable: false
 
 ## 三、加载优化
 
-- 路由懒加载页面级必做，动态 import 按 chunk 分包（写法基线同 `vue:vue-standards`「路由组织」节）。
+- 路由懒加载页面级必做，动态 import 按 chunk 分包（写法基线同 `vue:vue-coding-style`「八、路由组织」节）。
   - `component: () => import('@/views/order/OrderList.vue')`
   - 禁静态 import 进路由表，全部页面会打进首屏 bundle。
   - 校验：`vite build` 后看 chunk 划分，rollup-plugin-visualizer 分析包体。

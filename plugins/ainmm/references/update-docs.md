@@ -109,7 +109,7 @@
 - `状态: deprecated` 仍被目录表/知识地图或别的文档当有效引用 → 提示复核（改废弃指针 / 移出目录表 / 人工确认删除），不自动删。
 - `docs/flows/*.md` 缺文头「校准状态」（`设计稿` 或 `已校准（<日期>）`）→ 提示补。
 - `docs/spec/**/story-*.md` 缺反向 story 链接 → 提示补。
-- `docs/spec/` 根平铺、只按 `feature-<kebab>/` 一层分组或非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移，跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`（判据见 `product-design:product-design-method` 的 requirements-lifecycle 第五、十节）。
+- `docs/spec/` 根平铺、只按 `feature-<kebab>/` 一层分组或非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移，跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`（判据见 `product-design:requirements-design` 的 requirements-lifecycle 第五、十节）。
 - epic `_index.md` 的 `metadata.status` 缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按 `planned / in_progress / implemented` 归一，按代码实际判（判据见 requirements-lifecycle 第七节）。
 
 ## 标识符与 spec 对账

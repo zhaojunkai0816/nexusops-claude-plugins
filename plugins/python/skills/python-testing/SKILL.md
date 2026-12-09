@@ -10,7 +10,7 @@ paths:
 
 # python-testing —— Python 后端测试
 
-测试驱动纪律查 `tdd:tdd-method`，接口自动化框架（AO 四层、Allure、BDD）查 `autotest:pytest-autotest`。
+测试驱动纪律查 `tdd:tdd`，接口自动化框架（AO 四层、Allure、BDD）查 `autotest:pytest-autotest`。
 
 ## 一、测试分层
 

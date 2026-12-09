@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "project",
-  "version": "3.4.1",
+  "version": "3.4.2",
   "description": "项目初始化标准与版本管理：/project:new 一步落工程骨架 + 加载 ainmm:ainmm-init 建 AI 上下文与协作规范；version-management 管 SemVer/提交规范/功能点变更记录/发版建议与门禁。只定项目初始化标准与版本管理。",
   "dependencies": [
     "ainmm"

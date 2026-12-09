@@ -53,7 +53,7 @@ skills:
 | `python:python-testing` | FastAPI 服务端测试写法 | 条件：涉 Python 后端服务测试 |
 | `java:junit` | JUnit Jupiter 6、Mockito、AssertJ | 条件：涉 Java 单测层 |
 | `go:go-testing` | Go 测试：标准库、表驱动、httptest、fixtures、DB 回滚、fake、golden | 条件：涉 Go 后端测试 |
-| `product-design:product-design-method` | 产品视角判例：cases-e2e.md 判例四，客观报缺口边界 | 按需 |
+| `product-design:requirements-design` | 产品视角判例：cases-e2e.md 判例四，客观报缺口边界 | 按需 |
 
 ### 核心三件套
 
@@ -94,11 +94,11 @@ skills:
 - `go:go-testing` 细节：标准库 testing、表驱动、httptest、testutil fixtures。
   - DB 事务回滚/隔离库、共享库并行断言口径、fake 优先、golden。
   - `-race`/`-count=1`、集成 build tag。
-  - 与 `go:go-coding-method` 的包边界配合：测试与被测代码同包或 `_test` 包按项目现状。
+  - 与 `go:go-coding-style` 的包边界配合：测试与被测代码同包或 `_test` 包按项目现状。
 
 #### 缺口口径
 
-- `product-design:product-design-method` 判例四：客观报缺口边界，全覆盖不造、有缺口不瞒，缺口处置对照。
+- `product-design:requirements-design` 判例四：客观报缺口边界，全覆盖不造、有缺口不瞒，缺口处置对照。
 
 ## 工作流程
 

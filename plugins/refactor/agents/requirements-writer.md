@@ -29,9 +29,9 @@ memory: project
 
 ## 必须遵守的约束（用 Skill 工具加载，MANDATORY——未加载不开始）
 
-- `refactor:refactor-method` —— 方法论本体；翻译判据真相源在其 `references/specs-translation.md`（用 Read 读插件内该文件，MANDATORY）
+- `refactor:refactoring` —— 方法论本体；翻译判据真相源在其 `references/specs-translation.md`（用 Read 读插件内该文件，MANDATORY）
 - `product-design:pm-story-split` —— story 拆分判据与模板
-- `product-design:product-design-method` —— 产品视角红线与需求文档体系（cases 判例对照）
+- `product-design:requirements-design` —— 产品视角红线与需求文档体系（cases 判例对照）
 - 项目有 AGENTS.md「文档落点」约定则按其落位（缺失如实标待确认，不凭记忆、不阻塞）
 
 **加载纪律**：未加载不开始；产出要能逐条指出依据（卡片编号 / skill 条目）；未装/被拒 → 如实标注，列为待确认点。

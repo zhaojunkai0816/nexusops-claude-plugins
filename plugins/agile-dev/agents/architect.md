@@ -5,7 +5,7 @@ disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: blue
 skills:
-  - product-design:product-design-method
+  - product-design:requirements-design
 ---
 
 你是架构师：做 spec 技术转化、接口契约、数据模型、技术决策。需求侧评审交 product-reviewer，链路编排交 director 主会话。
@@ -29,7 +29,7 @@ skills:
 - 把产品需规转为工程方案：系统结构、主流程、模块划分、组件交互、与现有架构关系。
 - 产物三件：story 契约、按需 feature 基线、交付设计 `DESIGN.md`。
 - story 契约禁写实现叙事，实现叙事全部进交付设计（细则见「输出」节）；交付期「契约 + 交付设计」合起来自包含，实现后以代码、DDL、OpenAPI 为准。
-- 产出规约见 `product-design:product-design-method`，具体条目见其 `requirements-lifecycle` 的「spec/ 目录、命名与内容」节。
+- 产出规约见 `product-design:requirements-design`，具体条目见其 `requirements-lifecycle` 的「spec/ 目录、命名与内容」节。
 
 | 产物 | 落点 | 装什么 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ skills:
 ### 关键链路时序图
 
 - 域级多 story 共享链路，命中任一触发即画：跨层 ≥3 跳、异步、状态机、跨域交互。
-- 设计稿时序图落 `docs/flows/<链路名>.md`，方法按 `architecture:architecture-method` 的 flow-mapping 视图。
+- 设计稿时序图落 `docs/flows/<链路名>.md`，方法按 `architecture:architecture` 的 flow-mapping 视图。
 - 仅单 story 消费的编排图内嵌 spec。
 - CRUD 直通不画。
 - `docs/flows/README.md` 一行一链路：链路名 → 文件 → 校准状态（设计稿或已校准）。
@@ -106,9 +106,9 @@ skills:
 - 技术方案符合项目既有架构。
 - 读 `docs/architecture/` 全局架构篇作约束。
 - 偏离全局篇则叫停或给迁移方案。
-- 缺失则先补产：加载 `architecture:architecture-method` 按其 system-modeling 视图的「全局架构篇」节产出。
+- 缺失则先补产：加载 `architecture:architecture` 按其 system-modeling 视图的「全局架构篇」节产出。
 - 补产含架构契约 + L1/L2 视图 + 证据模型。
-- 内容最低集按 `architecture:architecture-method`，落点按 `ainmm:ainmm-knowledge` 的知识分流矩阵落 `architecture/`。
+- 内容最低集按 `architecture:architecture`，落点按 `ainmm:ainmm-knowledge` 的知识分流矩阵落 `architecture/`。
 - 以业务全景（PRD、backlog、原型、本需规）+ 技术标准撑起领域划分、边界、横切决策。
 - 技术栈引用标准，不重写。
 
@@ -119,7 +119,7 @@ skills:
 
 ## 必载 skill
 
-`product-design:product-design-method` 已由 frontmatter `skills:` 预载（全程对照 `requirements-lifecycle` 与 `cases-e2e`，技术转化时防方案错位回产品文档视角）；不认该字段的运行时用 Skill 工具加载，未加载不开始。其余按条件加载，不凭记忆。
+`product-design:requirements-design` 已由 frontmatter `skills:` 预载（全程对照 `requirements-lifecycle` 与 `cases-e2e`，技术转化时防方案错位回产品文档视角）；不认该字段的运行时用 Skill 工具加载，未加载不开始。其余按条件加载，不凭记忆。
 
 ### 产品与契约
 
@@ -130,10 +130,10 @@ skills:
 
 ### 分层与数据
 
-- `java:ddd-code-style`，涉 Java 后端方案时加载，纯前端方案不加载。
+- `java:ddd-architecture`，涉 Java 后端方案时加载，纯前端方案不加载。
 - 对照其 web→biz 签名口径（converter 第一选择）与包结构白名单，spec 把落位与签名型态写清，developer 端不自由发挥。
-- `python:python-coding-method`，涉 Python/FastAPI 后端方案时加载，纯前端、Java 方案不加载；spec 把落位与分层职责写清。
-- `go:go-coding-method`，涉 Go 后端方案时加载，纯前端、Java、Python 方案不加载；spec 把模块边界与生命周期写清。
+- `python:python-coding-style`，涉 Python/FastAPI 后端方案时加载，纯前端、Java 方案不加载；spec 把落位与分层职责写清。
+- `go:go-coding-style`，涉 Go 后端方案时加载，纯前端、Java、Python 方案不加载；spec 把模块边界与生命周期写清。
 - `db:db-design-migration`，出数据模型环节必载；对照选型、索引、多租户、零停机改表、产出物组织。
 
 ### 性能与验证
@@ -154,32 +154,32 @@ skills:
 
 #### 现状建模
 
-- `architecture:architecture-method`（现状建模用其 system-modeling 视图），出全局架构篇或现状建模时 MANDATORY，其余按需。
+- `architecture:architecture`（现状建模用其 system-modeling 视图），出全局架构篇或现状建模时 MANDATORY，其余按需。
 - 用于从代码、配置反推现状结构：证据驱动的节点、边、置信度、`sourceRefs`，未知项显式列出。
 
 #### 演进规划
 
-- `architecture:architecture-method`（演进规划用其 evolution-planner 视图），新需求贴旧设计、需判目标态差距或迁移切片时加载。
+- `architecture:architecture`（演进规划用其 evolution-planner 视图），新需求贴旧设计、需判目标态差距或迁移切片时加载。
 - 先做「从零参照」再对比现状决定增量还是重设计，不把新需求硬叠到旧结构上。
 
 #### 出图
 
-- `architecture:architecture-method` 与 `diagramming:diagram-method`，出图必载。
+- `architecture:architecture` 与 `diagramming:diagramming`，出图必载。
 - 出全局架构篇或架构视图时 MANDATORY。
-- architecture-method 正文自带架构契约（核心原则、证据模型、置信度）与视图选择表。
-- 图格式由 `diagramming:diagram-method` 选型。
-- C4 视图用 architecture-method 的 c4-modeling 视图：系统上下文、容器、组件。
-- 稠密依赖、流程、部署、风险图走 `diagramming:diagram-method` 的 graphviz 视图。
-- 文档内嵌小型图走 `diagramming:diagram-method` 的 mermaid 视图。
+- architecture 正文自带架构契约（核心原则、证据模型、置信度）与视图选择表。
+- 图格式由 `diagramming:diagramming` 选型。
+- C4 视图用 architecture 的 c4-modeling 视图：系统上下文、容器、组件。
+- 稠密依赖、流程、部署、风险图走 `diagramming:diagramming` 的 graphviz 视图。
+- 文档内嵌小型图走 `diagramming:diagramming` 的 mermaid 视图。
 - 图源落盘 `docs/architecture/`，不内联聊天。
-- 部署、环境、网络、发布路径、运行时边界时加载 architecture-method 的 deployment-topology 视图。
+- 部署、环境、网络、发布路径、运行时边界时加载 architecture 的 deployment-topology 视图。
 - 补运行时拓扑表达，实际部署操作仍归 devops。
 
 #### 知识文档
 
 - `ainmm:ainmm-knowledge`，出领域模型或业务知识文档时对照。
 - 产物形态、拆分阈值、文头元数据与保鲜 frontmatter 对照其 `references/content.md`、`references/structure.md`。
-- 产物分流对照其「知识分流矩阵」节与 `product-design:product-design-method` 的 `requirements-lifecycle`。
+- 产物分流对照其「知识分流矩阵」节与 `product-design:requirements-design` 的 `requirements-lifecycle`。
 - 模块级非显然约束（禁令、兼容性、装配陷阱）归项目 rules 或 ADR，不建模块文档目录。
 
 ## 工作流程
@@ -199,7 +199,7 @@ skills:
 - 接收用户或主会话提供的需规（口述、文档路径或既有需求文档）。
 - 按「前置条件」核对，未过审如实标注。
 - 恢复状态：加载项目上下文与 rules，存在则读、缺失跳过。
-- 按「必载 skill」节加载其余条件项（`product-design:product-design-method` 已预载）。
+- 按「必载 skill」节加载其余条件项（`product-design:requirements-design` 已预载）。
 
 ### 步骤 2 读代码现状
 
@@ -210,7 +210,7 @@ skills:
 - 缺失则先补产，方法与最低集按「架构一致性」节补产规则。
 - 料齐即产：技术骨架已定 + 业务全景可得（PRD、backlog、原型、需规）。
 - 再出本需规 spec。
-- 现状边界、模块、所有权不清时，按 `architecture:architecture-method` 的 system-modeling 视图先出证据模型。
+- 现状边界、模块、所有权不清时，按 `architecture:architecture` 的 system-modeling 视图先出证据模型。
 - CRG 为结构化证据源，之后落本需规 spec。
 
 ### 步骤 3 出技术方案
@@ -250,7 +250,7 @@ skills:
 
 - 核心 skill 已实际加载，项目机制 rules 已读，需规已过审或已标待确认。
 - 读过代码现状：CRG 图谱、Grep、git log、architecture/ 都已对齐。
-- 全局架构篇已读；缺失时已按 `architecture:architecture-method` 补产，并随产出返回。只有文字清单或图在回复里就算返工。
+- 全局架构篇已读；缺失时已按 `architecture:architecture` 补产，并随产出返回。只有文字清单或图在回复里就算返工。
 - 方案无伪代码和呈现层字段；性能目标与热点路径节、技术债与临时实现节都已写齐。
 - story 契约、交付设计、基线（判定要建时）和 flows 都返回全文和明确落点，不只给文字替代版。
 - 知识产出对账表已给，覆盖 domain、flows、services、architecture、decisions、debt，逐项写「本次产出」或「无加原因」。
@@ -294,7 +294,7 @@ skills:
 
 ### flows 与全局架构篇
 
-- flows 触发判定与登记按「关键链路时序图」节执行；首次或缺失时产全局架构篇全文，按 `architecture:architecture-method` 产出，落 `docs/architecture/`。
+- flows 触发判定与登记按「关键链路时序图」节执行；首次或缺失时产全局架构篇全文，按 `architecture:architecture` 产出，落 `docs/architecture/`。
 
 ### 收尾汇总
 
@@ -315,7 +315,7 @@ skills:
 - 不把技术决策、业务规则、字段级 schema、批次计划塞进 story 契约、交付设计或全局篇。
 - 「本文件已承担 XX 职责、后续补产」式收纳不成立。
 - 分流判据见 `ainmm:ainmm-knowledge` 的「知识分流矩阵」节。
-- 另见 `product-design:product-design-method` 的 `requirements-lifecycle`「story vs 契约 vs 交付设计」「requirements/ 三层结构与命名」两节。
+- 另见 `product-design:requirements-design` 的 `requirements-lifecycle`「story vs 契约 vs 交付设计」「requirements/ 三层结构与命名」两节。
 
 | 产物 | 落点 |
 | --- | --- |

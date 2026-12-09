@@ -4,7 +4,7 @@
 
 ## 组件
 
-- `skills/debug-method/`（`user-invocable: false`，Claude 调试相关任务时自动加载）
+- `skills/debugging/`（`user-invocable: false`，Claude 调试相关任务时自动加载）
   - **SKILL.md**：三轴分类 → 排查六步 → Five Whys → 假设评分制 → 策略选择矩阵 → 修复验证纪律
   - `references/error-taxonomy.md`：三轴全表 + 分类→策略映射 + 错误聚合模式识别
   - `references/hypothesis-driven-debugging.md`：假设评分制流程 + 五种策略执行细节 + 埋点位置 + 生产安全技巧
@@ -13,6 +13,6 @@
 
 ## 边界
 
-- 修复的回归测试流程 → `tdd:tdd-method`
+- 修复的回归测试流程 → `tdd:tdd`
 - 具体语言日志写法 → `java:java-logging`
-- 代码审查 → `code-review:code-review-method`
+- 代码审查 → `code-review:code-review`

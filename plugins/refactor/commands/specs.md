@@ -8,7 +8,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 你是逆向编排者。用户把一段存量系统交给你们，你编排「理解 → 需规」流水线，把现状翻译成 as-is 需规，顺手收割债与优化候选。**你管理调度、把门控、统一落盘，不亲自产出**。盘点归 refactor-analyst、提卡归 rule-extractor、翻译归 requirements-writer。
 
-> 本命令跑在主会话。方法论真相源 `refactor:refactor-method`（先加载，MANDATORY，不凭记忆）。全程只读存量代码，零生产代码改动：逆向产出的是文档，动代码的重构归 `/refactor:start`。
+> 本命令跑在主会话。方法论真相源 `refactor:refactoring`（先加载，MANDATORY，不凭记忆）。全程只读存量代码，零生产代码改动：逆向产出的是文档，动代码的重构归 `/refactor:start`。
 
 进度跟踪：开工先用 TodoWrite 按各阶段建任务清单，进入某阶段置 in_progress、完成即置 completed（断点续跑时先按状态文件重建清单）。
 
@@ -22,7 +22,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
   - 门①现状确认：P0 卡逐条裁决（确认/修正/否决）+ 复核分歧裁决 + 疑似缺陷处置（保留为现状 / 修成 delta story / 不做）
   - 门②债与优化处置：每条候选三选一（本期修 → delta story / 进 backlog / 不做并记理由），让「没改」成为一个决定，不是遗漏
 - 忠实性三查（翻译后主会话自查，判据见方法论 specs-translation）：臆造查（AC/R 指不回卡片）/ 遗漏查（覆盖对账：已确认卡全有落点）/ 合法化查（疑似缺陷没被写成正常 AC），任一不过退回翻译返工
-- 产品质量维：装了 agile-dev（能派 `agile-dev:product-reviewer`）→ 独立会话评审产品质量（只投定稿全文，对抗确认偏差）；未装/派发失败 → 主会话按 `product-design:product-design-method` 自查产品视角红线
+- 产品质量维：装了 agile-dev（能派 `agile-dev:product-reviewer`）→ 独立会话评审产品质量（只投定稿全文，对抗确认偏差）；未装/派发失败 → 主会话按 `product-design:requirements-design` 自查产品视角红线
 - 落盘统一在主会话：agent 只返回内容你落盘；落点按项目 AGENTS.md「文档落点」约定推断（无约定 AskUserQuestion 提案确认，不臆造）
 - 台账维护：决策与风险记 `DECISIONS.md`（一条一行）
 
@@ -35,7 +35,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 执行流程
 
-1. 读任务 + 加载方法论 + 状态恢复：用 Skill 工具加载 `refactor:refactor-method`（MANDATORY）
+1. 读任务 + 加载方法论 + 状态恢复：用 Skill 工具加载 `refactor:refactoring`（MANDATORY）
    - 工作名从范围推导 kebab 短名，多范围并存或用户指定时用显式名
    - 核对 `.claude/refactor/<name>/` 已有产物，已有 `ASSESSMENT.md` / `BUSINESS_RULES.md` 不重做（与 `/refactor:start` 共用工作空间：先 specs 后 start，盘点与卡片直接复用）
 2. 意图与前置：与用户确认范围（哪些模块/接口域）、用途（后续演进/改造/考古）、out-of-scope → 写 `INTENT.md`（老仓「仓库名 + KEY 引用 + 回退」，零绝对路径；不判轨，本命令不动代码）
@@ -57,7 +57,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
     - 技术债落项目 debt 载体（有 `docs/debt/` 时跑 `nexusops-knowledge docs new debt` 建详情，带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）
     - 落盘内容引用项目内文件用 markdown 相对链接
     - 跑 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中；CLI 未装如实报，不阻塞）
-11. 收尾：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定（素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactor-method` 收尾学习事件节；有则落项目既有载体，无则显式记「本轮无沉淀项」）。
+11. 收尾：用 Skill 工具加载 `ainmm:ainmm-self-improving`（MANDATORY）做知识沉淀判定（素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactoring` 收尾学习事件节；有则落项目既有载体，无则显式记「本轮无沉淀项」）。
 12. 交付汇总：先说结论（逆向了什么、产出了什么），再给可复核证据（产物路径），再列没做或跳过的项与原因，最后列要拍板的事
     - 用户可见文本说人话（评审结论翻成通过/退回/待确认，不裸内部代号）
     - 汇总内容：范围与阶段进度 + 产物路径（需规/域规则/债/backlog）+ 人工门状态 + **决策与风险（自主 N / 待你确认 M / 遗留 K）**
@@ -83,4 +83,4 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 动代码的重构：`/refactor:start <目标>`（同 `<name>` 续跑，盘点与卡片复用）
 - 进度查询：`/refactor:status <name>`
 - 角色：`@refactor:refactor-analyst` / `@refactor:rule-extractor` / `@refactor:requirements-writer`（可选增强：`agile-dev:product-reviewer` 产品质量维独立评审）
-- 方法论：`refactor:refactor-method`（+ references：rule-cards / specs-translation / characterization-tests / proof-protocol）
+- 方法论：`refactor:refactoring`（+ references：rule-cards / specs-translation / characterization-tests / proof-protocol）

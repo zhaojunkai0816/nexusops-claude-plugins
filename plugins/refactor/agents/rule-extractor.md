@@ -27,7 +27,7 @@ memory: project
 
 ## 必须遵守的约束（用 Skill 工具加载，MANDATORY——未加载不开始）
 
-- `refactor:refactor-method` —— 方法论本体；提卡/复核的格式与纪律真相源在其 `references/rule-cards.md`（用 Read 读插件内该文件，MANDATORY）
+- `refactor:refactoring` —— 方法论本体；提卡/复核的格式与纪律真相源在其 `references/rule-cards.md`（用 Read 读插件内该文件，MANDATORY）
 - 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（缺失如实标待确认，不凭记忆、不阻塞）。
 
 **加载纪律**：未加载不开始；卡片内容要能追溯到引证代码，复核结论要能指出依据条目；未装/被拒 → 如实标注，列为待确认点。

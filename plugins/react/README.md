@@ -4,11 +4,11 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 
 ## 组成
 
-- **skills/**：react-coding-method（+ react-lint-baseline reference）。
+- **skills/**：react-coding-style（+ react-lint-baseline reference）。
 - 注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制。
 - 分层方向（pages/ 域间互引、共享层反向引页面）与参数上限由 `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 在 Gate1 机械强制（基线见 react-lint-baseline）。
 - 语义类规范（组件拆分、状态选型、性能、目录组织 pages/ + 共享层……）靠 skill。
-- **每批性能影响评估（硬约束）**：四问必做并留结论，细则见 react-coding-method；判定为「有」加载 `vercel-react-best-practices:react-best-practices`，量化验证查 `web:web-performance-testing`。
+- **每批性能影响评估（硬约束）**：四问必做并留结论，细则见 react-coding-style；判定为「有」加载 `vercel-react-best-practices:react-best-practices`，量化验证查 `web:web-performance-testing`。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint react react ts,tsx,js,jsx,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 

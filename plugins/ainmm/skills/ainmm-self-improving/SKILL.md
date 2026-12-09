@@ -56,7 +56,7 @@ nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类�
 
 ## 捕获时机
 
-- 过程中不边做边写。假设表（`debug:debug-method` 假设评分制）、审查 block 记录、用户驳回对话本身就是可回放的原始记录。
+- 过程中不边做边写。假设表（`debug:debugging` 假设评分制）、审查 block 记录、用户驳回对话本身就是可回放的原始记录。
 - 收尾在 SOP ⑧ 一次性结构化提取，产出新记忆条目 / 反例条目 / todo。
 - 提取时同过重复操作，判据见「沉淀判据」的操作型三条。
 - outcome 与提取并行，漏报可容忍。只报本会话真用过且能判断效果的知识，采集中在收尾。

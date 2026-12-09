@@ -12,8 +12,8 @@ paths:
 >
 > - 日志注入 `@Slf4j` 见同插件 `java:java-logging`
 > - 对象映射用 MapStruct 见 `java:mapstruct`（别用 Lombok 做转换）
-> - DDD 四层见 `java:ddd-code-style`
-> - web DTO 注释密度见 `java:java-coding-style` 的 references/java-code-style
+> - DDD 四层见 `java:ddd-architecture`
+> - web DTO 注释密度见 `java:java-coding-style`「web 层注释密度」节
 
 ## 一、核心纪律与团队裁定
 
@@ -92,7 +92,7 @@ public class AccountPo {
 }
 ```
 
-> MyBatis 的纯 PO（无关联懒加载）用 `@Data` 一般没事，有关联对象字段时同上。拿不准按 infra 层惯例（见 `java:ddd-code-style` 的 references/mybatis-plus）。
+> MyBatis 的纯 PO（无关联懒加载）用 `@Data` 一般没事，有关联对象字段时同上。拿不准按 infra 层惯例（见 `java:ddd-architecture` 的 references/mybatis-plus）。
 
 ### 坑三：@SneakyThrows 吞受检异常
 

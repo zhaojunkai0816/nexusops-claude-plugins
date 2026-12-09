@@ -8,7 +8,7 @@ paths:
 
 # Java 校验注解使用规范（jakarta validation + 项目校验注解包）
 
-项目有校验注解包（手机号 / 身份证 / 枚举 / 密码等语义注解，Grep 确认）就用包注解。无包用 jakarta 内置注解（`@Pattern` / `@Size` / `@Email` 等）+ 枚举 `fromCode` 兜底。两种都禁手写防御性正则 / 枚举校验。校验失败返 400 的双路转换（`MethodArgumentNotValidException` / `BindException`）见 `java:java-error-handling`。命名注释见 `java:java-coding-style` 的 `references/java-code-style`。
+项目有校验注解包（手机号 / 身份证 / 枚举 / 密码等语义注解，Grep 确认）就用包注解。无包用 jakarta 内置注解（`@Pattern` / `@Size` / `@Email` 等）+ 枚举 `fromCode` 兜底。两种都禁手写防御性正则 / 枚举校验。校验失败返 400 的双路转换（`MethodArgumentNotValidException` / `BindException`）见 `java:java-error-handling`。命名注释见 `java:java-coding-style`「命名约定」「注释规范」节。
 
 ## 一、适用范围：仅 web 层入参
 
