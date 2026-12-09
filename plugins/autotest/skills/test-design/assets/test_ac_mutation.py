@@ -1,4 +1,4 @@
-"""AC 样例变异门 runner 模板（复制到 mutation/ac/runner/test_ac_mutation.py）。
+"""AC 样例变异门 runner 模板（复制到 tests/mutation/runner/test_ac_mutation.py）。
 
 契约（详见 autotest:test-design 的 references/ac-example-mutation.md）：
 - `AC_EXAMPLES_FILE` 指向当前变异后的 examples JSON。

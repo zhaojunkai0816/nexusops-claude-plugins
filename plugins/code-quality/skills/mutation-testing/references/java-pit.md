@@ -2,19 +2,19 @@
 
 ## 版本与插件
 
-- PIT `1.19.1`；JUnit 5 需要 `pitest-junit5-plugin` `1.2.2`。
+- PIT `1.30.2`；JUnit 5 需要 `pitest-junit5-plugin` `1.2.3`。
 - Maven 插件配置放聚合 pom 或模块 pom：
 
 ```xml
 <plugin>
   <groupId>org.pitest</groupId>
   <artifactId>pitest-maven</artifactId>
-  <version>1.19.1</version>
+  <version>1.30.2</version>
   <dependencies>
     <dependency>
       <groupId>org.pitest</groupId>
       <artifactId>pitest-junit5-plugin</artifactId>
-      <version>1.2.2</version>
+      <version>1.2.3</version>
     </dependency>
   </dependencies>
 </plugin>
@@ -25,7 +25,6 @@
 ```bash
 mvn -f <aggregate-pom> -pl <module> \
   org.pitest:pitest-maven:mutationCoverage \
-  -DwithHistory=true \
   -Dthreads=4 \
   -DtimeoutFactor=2.0 \
   -DtargetClasses='<package>.*' \
@@ -34,7 +33,7 @@ mvn -f <aggregate-pom> -pl <module> \
   -DmutationThreshold=<floor>
 ```
 
-- `withHistory` 第一次全量，之后只跑改动类；history 文件放 `target/`，CI 按分支缓存。
+- PIT 1.30.x 免费版不内置 history；changed-only 用 `targetClasses` 收窄，夜间按模块全量或分批跑。需要 history 时接单独的 history 插件。
 - `targetClasses` / `targetTests` 由 `scripts/mutation.sh` 从 git diff 或 `project.yaml` 生成。
 - `mutationThreshold` 让 Maven 非零退出，CI 不用另写解析。
 - 覆盖率不是前置；PIT 自己决定可变异位点。需要排除时用 `excludedClasses` / `excludedTestClasses`。

@@ -27,8 +27,8 @@ bash scripts/mutation.sh gate
 
 ## 入库与不入库
 
-- 入库：`mutation/ac/`、`scripts/mutation.sh`、`project.yaml` 的 `nexusops.mutation`、`docs/debt/` 豁免台账。
-- 不入库：`.metrics/`、`.ac-mutation/`、`target/pit-reports/`、`reports/mutation/`、`cr.sqlite`、history/incremental 文件。
+- 入库：自动化测试工程的 `tests/mutation/`（AC 样例 + runner）、`scripts/mutation.sh`、`project.yaml` 的 `nexusops.mutation`、栈原生变异配置（`pom.xml` / `stryker.config.json` / `pyproject.toml`）、`docs/debt/` 豁免台账。
+- 不入库：`.metrics/`、`.ac-mutation/`、`target/pit-reports/`、`reports/mutation/`、`cr.sqlite`、框架缓存文件。
 
 ## 阈值与豁免
 

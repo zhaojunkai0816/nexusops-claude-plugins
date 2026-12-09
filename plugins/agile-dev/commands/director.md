@@ -175,7 +175,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### Gate6 执行
 
 ```bash
-nexusops-autotest ac-mutation --examples mutation/ac/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "mutation/ac/**" --work-dir .claude/delivery/<id>/attachments/mutation
+nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/delivery/<id>/attachments/mutation
 ```
 
 - survived：回 developer / auto-tester 补断言或改表驱动，只重跑受影响变异。

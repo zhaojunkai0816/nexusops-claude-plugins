@@ -23,9 +23,9 @@
 
 在本 skill 的 `TEST-DESIGN.md` 同批设计 `ac-examples.json`，样例与 runner 是版本化测试资产，随代码库走、进 CI：
 
-- 样例：`mutation/ac/examples/<specId>.json`。
-- 通用 runner：`mutation/ac/runner/test_ac_mutation.py`（模板见本 skill [`assets/test_ac_mutation.py`](../assets/test_ac_mutation.py)）。
-- 目录固定 `mutation/ac/{examples,runner}`，不按 feature / 层拆。作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
+- 样例：`tests/mutation/examples/<specId>.json`。
+- 通用 runner：`tests/mutation/runner/test_ac_mutation.py`（模板见本 skill [`assets/test_ac_mutation.py`](../assets/test_ac_mutation.py)）。
+- 目录固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆。作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
 - `TEST-DESIGN.md` 与变异工作目录落调用方指定位置（过程产物，不入库）。
 
 ```json
@@ -78,7 +78,7 @@
 
 ```bash
 # 示例：pytest 读取 AC_EXAMPLES_FILE 参数化执行
-pytest -q mutation/ac/runner/test_ac_mutation.py
+pytest -q tests/mutation/runner/test_ac_mutation.py
 ```
 
 - 环境变量 `AC_EXAMPLES_FILE` 指向当前变异后的 examples JSON。
@@ -95,9 +95,9 @@ pytest -q mutation/ac/runner/test_ac_mutation.py
 
 ```bash
 nexusops-autotest ac-mutation \
-  --examples mutation/ac/examples/<specId>.json \
+  --examples tests/mutation/examples/<specId>.json \
   --runner "<测试设计给出的 runner 命令>" \
-  --implementation-path "mutation/ac/**" \
+  --implementation-path "tests/mutation/**" \
   --mutation-level hard --workers 4 --timeout 600 \
   --work-dir .ac-mutation
 ```

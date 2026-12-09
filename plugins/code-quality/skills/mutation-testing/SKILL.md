@@ -32,20 +32,27 @@ user-invocable: false
 
 ## 项目落点
 
+源码变异和 AC 样例变异是两层，落点不同：
+
 ```text
-project/
-├── mutation/
-│   └── ac/
-│       ├── examples/<specId>.json
-│       └── runner/...
-├── scripts/mutation.sh
-└── .metrics/                 # gitignore
+server/
+  pom.xml                      # 源码变异：PIT
+web/
+  stryker.config.json          # 源码变异：Stryker
+autotest/                      # 自动化测试工程
+  tests/
+    mutation/
+      ├── examples/<specId>.json
+      └── runner/...
+scripts/mutation.sh            # 可选聚合入口
+.metrics/                      # gitignore
 ```
 
-- `mutation/ac` 是版本化测试资产，入库。
-- 源码变异的引擎、范围、阈值、排除项、豁免台账进 `project.yaml` 的 `nexusops.mutation`；schema 以仓库根 `project.example.yaml` 为准。
-- 原始快照与工作目录不入库：`.metrics/`、`.ac-mutation/`、框架 history/cache 文件 gitignore。
-- 执行入口固定 `scripts/mutation.sh`，子命令 `source changed` / `source module <name>` / `ac <specId>` / `gate`。
+- 源码变异跟栈的构建配置走：`server/pom.xml`（PIT）、`web/stryker.config.json`（Stryker）、Python 的 `pyproject.toml`（mutmut/cosmic-ray）。
+- AC 样例变异跟自动化测试走：`autotest/tests/mutation/{examples,runner}`；没有独立自动化工程时放该栈的验收测试根。
+- `project.yaml` 的 `nexusops.mutation` 只做开关和索引：`source.backend` / `source.web` / `ac.examples` / `ac.runner`；引擎细节写原生配置，不重复阈值。
+- 原始快照与工作目录不入库：`.metrics/`、`.ac-mutation/`、框架缓存文件 gitignore。
+- 执行入口可选 `scripts/mutation.sh`，子命令 `source changed` / `source module <name>` / `source web` / `ac <specId>` / `gate`。
 
 ## 工作流
 

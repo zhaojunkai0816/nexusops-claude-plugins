@@ -15,15 +15,15 @@ nexusops-plugins config nexusops.mutation
 ```
 
 - 分节缺失或 `enabled: false`：如实说明「项目未启用变异测试」，给出在 `project.yaml` 补 `nexusops.mutation` 的示例，不推断、不跑批。
-- 读到 `engine`、`scope`、`floor`、`exclude`、`runner`、`ac.examples` 后按配置执行。
+- 读到 `source.backend.engine` / `source.backend.scope` / `source.backend.floor` / `source.web.engine` / `ac.examples` / `ac.runner` 后按配置执行。
 - 项目根有 `scripts/mutation.sh` 时优先调脚本，不重复实现范围计算。
 
 ## 2. 定目标
 
 把用户的一段描述归到三类之一：
 
-- 源码变异：调 `scripts/mutation.sh source changed|module <name>|all`。
-- AC 样例变异：调 `nexusops-autotest ac-mutation`，样例与 runner 从 `mutation/ac/` 读。
+- 源码变异：调 `scripts/mutation.sh source changed|module <name>|all|web`。
+- AC 样例变异：调 `nexusops-autotest ac-mutation`，样例与 runner 从自动化测试工程的 `tests/mutation/` 读（如 `autotest/tests/mutation/`）。
 - 不确定：先问用户要源码变异还是 AC 样例变异，不默认猜。
 
 AC 样例的 schema、runner 契约与判定由 `autotest:test-design` 负责；本命令只调 CLI，不改 schema、不重写 runner。
@@ -57,9 +57,9 @@ AC 样例变异：
 
 ```bash
 nexusops-autotest ac-mutation \
-  --examples mutation/ac/examples/<specId>.json \
+  --examples autotest/tests/mutation/examples/<specId>.json \
   --runner "<runner 命令>" \
-  --implementation-path "mutation/ac/" \
+  --implementation-path "autotest/tests/mutation/**" \
   --mutation-level hard --workers 4 --timeout 600 \
   --work-dir .ac-mutation
 ```

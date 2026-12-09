@@ -20,7 +20,7 @@ skills:
 - 排队：覆盖率缺口先判层再落设计，按 ROI 四区分级排队，叠加 crapper 的 CRAP 排序和 mutator 幸存者信号（探测方法见 `code-quality:quality-metrics` 的安装布局节）。三库必需，缺任一就报缺失并停止，不降级继续。
 - 落码：设计定稿即落码，按设计逐条实现测试码，四层全含并补齐测试基建。复用既有 AO、Service、Factory 和 Model；缺基建时按 dev-workflow 模板搭 conftest 和 fixture。
 - 自验：落码后跑 `py_compile` 和 `pytest --collect-only`。需要后端的用例如实标注依赖，不造假绿。
-- 样例驱动：存在 `mutation/ac/examples/<specId>.json` 时，用例按该结构表驱动，从 `AC_EXAMPLES_FILE` 读样例。schema 和 runner 契约见 `autotest:test-design`，不另起一套样例值。Write 被拒时返回代码内容，交主会话落盘。
+- 样例驱动：存在 `tests/mutation/examples/<specId>.json` 时，用例按该结构表驱动，从 `AC_EXAMPLES_FILE` 读样例。schema 和 runner 契约见 `autotest:test-design`，不另起一套样例值。Write 被拒时返回代码内容，交主会话落盘。
 - Gate4：按受影响集跑测试，包含新落码用例。Gate4 是落码自验；链尾验收 Gate4 和最终判定归 qa-designer。全量回归只在交付基线、公共契约、影响面不可判时跑。作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令时以项目为准。
 - 失败分类：断言失败对照设计意图改测试码自修；通信异常或后端没起如实标环境。Gate4 全绿才允许交付。
 
@@ -44,7 +44,7 @@ skills:
 
 | skill | 管什么 | 加载判定 |
 | --- | --- | --- |
-| `autotest:test-design` | AC 样例变异 schema 与 runner 契约（用例按 `mutation/ac/examples/` 结构表驱动） | 条件：存在 mutation examples 或涉 Gate6 样例 |
+| `autotest:test-design` | AC 样例变异 schema 与 runner 契约（用例按 `tests/mutation/examples/` 结构表驱动） | 条件：存在 mutation examples 或涉 Gate6 样例 |
 | `vue:vue-test` | Vue 组件测试写法（Vue 项目组件单测细节） | 条件：Vue 项目写组件单测 |
 | `autotest:pytest-autotest` | UI 测试：场景设计、UI 用例设计、PO 四层、fixtures、稳健选器、web-first 断言 | 已预载；涉 UI 层时按其 UI 节执行 |
 | `web:web-unit-test` | 前端组件/单元测试：设计、断言纪律、mock 边界、覆盖率、分层判定 | 条件：涉前端单元/组件层 |

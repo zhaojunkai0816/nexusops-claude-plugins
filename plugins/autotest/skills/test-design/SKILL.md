@@ -13,8 +13,8 @@ user-invocable: false
 | 产物 | 落点 | 是否入库 |
 | --- | --- | --- |
 | `TEST-DESIGN.md` | 调用方指定位置 | 由调用方决定 |
-| `ac-examples.json` | `mutation/ac/examples/<specId>.json` | 是（版本化测试资产） |
-| 通用 runner | `mutation/ac/runner/test_ac_mutation.py`（模板见 [`assets/test_ac_mutation.py`](assets/test_ac_mutation.py)） | 是 |
+| `ac-examples.json` | `tests/mutation/examples/<specId>.json` | 是（版本化测试资产） |
+| 通用 runner | `tests/mutation/runner/test_ac_mutation.py`（模板见 [`assets/test_ac_mutation.py`](assets/test_ac_mutation.py)） | 是 |
 | 变异工作目录 | 调用方指定（CLI 缺省 `.ac-mutation`） | 否（过程产物） |
 
 ## 输入与前置

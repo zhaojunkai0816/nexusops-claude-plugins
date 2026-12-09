@@ -84,18 +84,21 @@ nexusops:
     #     source_root: .
     #   tests: [reports/junit.xml]
 
-  # ⑥ 变异测试：源码变异 + AC 样例变异（/code-quality:mutation 与 scripts/mutation.sh 消费）
+  # ⑥ 变异测试：源码变异（栈原生配置）+ AC 样例变异（自动化测试工程 tests/mutation）
   mutation:
     enabled: false                # true 才启用变异作业
-    # source:                     # 源码变异
-    #   engine: auto              # auto / pit / stryker / mutmut / cosmic-ray / mutator
-    #   scope: []                 # 模块或目录，如 [server/platform/platform-infrastructure]
-    #   exclude: []               # 排除 glob，如 [**/dto/**, **/*Po.java, **/generated/**]
-    #   floor: 0                  # 模块级变异分数下限（0-100；0 = 未设）
-    #   exemptions: []            # 等价变异体豁免台账路径，如 [docs/debt/mutation-exemptions.md]
-    # ac:
-    #   examples: mutation/ac/examples   # AC 样例目录（默认）
-    #   runner: ""                       # runner 命令，如 "uv run pytest -q mutation/ac/runner/test_ac_mutation.py"
+    # source:                     # 源码变异；引擎配置优先写栈原生文件（pom.xml / stryker.config.json / pyproject.toml）
+    #   backend:
+    #     engine: auto            # auto / pit
+    #     scope: []               # 模块或目录，如 [server/platform/platform-infrastructure]
+    #     exclude: []             # 排除 glob，如 [**/dto/**, **/*Po.java, **/generated/**]
+    #     floor: 0                # 模块级变异分数下限（0-100；0 = 未设）
+    #     exemptions: []          # 等价变异体豁免台账路径，如 [docs/debt/mutation-exemptions.md]
+    #   web:
+    #     engine: auto            # auto / stryker
+    # ac:                         # AC 样例变异；路径相对项目根（自动化测试工程通常为 autotest/）
+    #   examples: autotest/tests/mutation/examples
+    #   runner: ""
 
   # ⑦ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
   code_review_graph:
