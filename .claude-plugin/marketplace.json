@@ -234,7 +234,7 @@
       "name": "python",
       "source": "./plugins/python",
       "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈，由 agile-dev:python-developer 加载",
-      "version": "2.10.0",
+      "version": "2.10.1",
       "relevance": {
         "topic": "Python 服务端（FastAPI）",
         "signals": {

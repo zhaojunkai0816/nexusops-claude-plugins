@@ -137,7 +137,7 @@ async def test_fetch_profile_handles_timeout(client):
 
 ## 八、异步测试
 
-- `pytest-asyncio` 用 `asyncio_mode = "auto"`（配置见 `ainmm:project-scaffold` 工程标准）。
+- `pytest-asyncio` 在 pyproject 配 `asyncio_mode = "auto"`。
 - 不在测试里 `asyncio.run()` 套已有事件循环。
 - `pytest-asyncio >= 0.24` 才支持 `loop_scope`。
 - session 级 async fixture 必须显式声明 `loop_scope="session"`，否则拿到不同事件循环。
@@ -158,7 +158,7 @@ async def test_fetch_profile_handles_timeout(client):
 
 ## 十一、工具链
 
-工具链基线 uv + ruff + pytest，配置以 `ainmm:project-scaffold` 的 pyproject 模板为准。
+工具链基线 uv + ruff + pytest，配置按项目 pyproject 落。
 
 ```bash
 uv run pytest                     # 全量
@@ -169,10 +169,10 @@ uv run pytest --cov=src --cov-report=term-missing
 
 - 测试依赖放 `[dependency-groups] dev`，清单以 pyproject 模板为准。
 - 测试特有依赖：respx、polyfactory、time-machine、asgi-lifespan。
-- uv 是强制基线，存量 poetry / pip 项目按 `ainmm:project-scaffold` 迁移。
+- uv 是强制基线，存量 poetry / pip 项目迁到 uv。
 - 迁移完成前 `poetry run pytest` 列为阻塞项，不作终态。
 - CI 与本地跑同一条命令：`uv sync --frozen && uv run pytest`。
-- 测试目录开 `PT` 规则，配 per-file-ignores（片段见 `ainmm:project-scaffold`）。
+- 测试目录开 `PT` 规则，按测试目录配 per-file-ignores。
 - `S105` / `S106` 的假密码、假 token 是固定装置，只做 per-file 豁免。
 - 禁为测试全局 ignore `PT` / `S101`，生产代码的 `assert` 仍要拦。
 

@@ -40,7 +40,7 @@ src/app/
 - 一个业务域一个 router 文件，`APIRouter(prefix="/users", tags=["users"])`，在 `api/v1/__init__.py` 汇总挂载。
 - 每个端点必须声明 `response_model`（或返回类型注解），否则 OpenAPI 里响应是 `any`，契约失效。
 - 路径参数/查询参数用 FastAPI 类型标注（`Annotated[int, Path(gt=0)]`），不手写解析。
-- 状态码显式：创建 `201`、删除 `204`、业务失败用统一错误结构（见 `python:python-api-design`）。
+- 状态码显式：创建 `201`、删除 `204`、业务失败用统一错误结构（加载 `python:python-api-design` 看错误结构与状态码划分）。
 - 路由函数保持薄：解析 → 调 service → 返回，超过 15 行考虑下沉。
 
 ## 四、依赖注入
@@ -60,7 +60,7 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 - 用 `lifespan`（`@asynccontextmanager`）管理连接池、HTTP 客户端、缓存客户端，不在 import 时建连接（测试/多 worker 会炸）。
 - 中间件只做横切：trace_id、访问日志、异常兜底、CORS，业务逻辑不进中间件。
-- 全局异常处理器集中注册，见 `python:python-api-design` 的错误结构模板。
+- 全局异常处理器集中注册，不让每个端点各写一遍兜底。
 
 ## 六、配置
 
