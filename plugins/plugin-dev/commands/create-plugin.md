@@ -82,8 +82,8 @@ MCP 行默认写「不建」：需要外部服务时 skill 直调 CLI；确属 M
 1. 派 `plugin-dev:plugin-validator` agent 全量校验（结构/清单/组件/安全）。
 2. 必改项当场修；建议项列给用户决定。
 3. skill 组件补机检（三机检零 ERROR，references 与 SKILL.md 同口径人工收敛）。
-4. command 组件跑 `command-check.py`，零 ERROR；走查按 `plugin-dev:command-design` 第八节。
-5. agent 组件跑 `agent-check.py`，零 ERROR；触发与任务试派按 `plugin-dev:agent-design` 第八节。
+4. command 组件跑 `command-check.py`，零 ERROR；走查按 `plugin-dev:command-design` 第七节。
+5. agent 组件跑 `agent-check.py`，零 ERROR；触发与任务试派按 `plugin-dev:agent-design` 第七节。
 6. `claude plugin validate <插件目录>` 收尾确认。
 7. 报告结论并问用户：现在修，还是先进实测。
 

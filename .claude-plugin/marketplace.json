@@ -356,7 +356,7 @@
       "name": "plugin-dev",
       "source": "./plugins/plugin-dev",
       "description": "Agent Skill、Agent 与插件工程一体插件：skill 设计/优化，agent 设计与优化，加插件结构、command/hook 工程与校验入口。管 skill、agent 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "6.2.7"
+      "version": "6.2.8"
     },
     {
       "name": "component-cli",

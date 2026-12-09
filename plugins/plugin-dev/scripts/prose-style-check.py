@@ -3,7 +3,7 @@
 
 判据出处（规范真相源，本脚本只做机械复验）：
   .claude/rules/known-bad-patterns.md 二十「正文可读性」+ 二十七「AI 读物禁视觉符号」
-  plugin-writing-style（层级与列表判据在「结构与层级」，排版口径在「机检兜底的硬口径」）
+  plugin-writing-style（标题格式与列表判据在「结构与层级」，排版口径在「机检兜底的硬口径」）
 
 机检边界（ADR-20261206-style-check-boundary：语感标准不机检硬拦）：
   本脚本只拦「合规改写无损信息」的字符级 / 结构级事实；凡是拆结构才合规的

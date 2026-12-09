@@ -4,20 +4,11 @@ description: "用户要「建插件、搭插件骨架、写 plugin.json、写 ho
 user-invocable: false
 ---
 
-# plugin-structure —— 插件工程方法论
+# 插件工程方法论
 
-搭插件、写四类组件、过校验的团队口径。skill 本体的写法查 `plugin-dev:skill-design`，存量手术查 `/plugin-dev:skill-optimize`，agent 设计与优化查 `plugin-dev:agent-design`。官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
+官方字段全表与协议细节以官方文档为准（索引 https://code.claude.com/docs/llms.txt），这里只写团队差异与高频坑。
 
-## 场景路由（按需跳读）
-
-| 场景 | 读哪节 |
-| --- | --- |
-| 从零搭一个插件 | 一 → 三顺序读 |
-| 写命令 / 收参数 / 弹窗交互 | `plugin-dev:command-design` |
-| 写子代理 / 调触发 | 五（设计方法论查 `plugin-dev:agent-design`） |
-| 写 hook / 跨平台兼容 | 六 |
-| 对照官方实践做全插件评估 | 八（流程细读 [benchmark-eval.md](references/benchmark-eval.md)） |
-| 组件不加载 / 发版前自检 | 二、七 |
+第八节对照官方评估的流程细则见 [benchmark-eval.md](references/benchmark-eval.md)。
 
 ## 一、形态选型
 
@@ -104,7 +95,9 @@ user-invocable: false
 
 ## 四、command
 
-command 是用户敲 `/插件:命令名` 手动触发的 Markdown 指令文件。正文写给 Claude，写祈使句，不写用户向话术。形态判据、frontmatter 字段口径、调用形态与交互纪律、正文结构与评审清单一律查 `plugin-dev:command-design`，本节只留工程侧的上下文注入约束。
+command 是用户敲 `/插件:命令名` 手动触发的 Markdown 指令文件。正文写给 Claude，写祈使句，不写用户向话术。本节只留工程侧的上下文注入约束。
+
+- 插件命令清单保持小：同类操作按阶段合并成一个入口，组件类型用路径或描述判断；不为每类组件造平行命令。
 
 ### 上下文注入
 
@@ -119,7 +112,7 @@ command 是用户敲 `/插件:命令名` 手动触发的 Markdown 指令文件�
 
 ## 五、agent
 
-agent 是独立上下文的执行者：按自己的 system prompt 干完活、返回结果，不做门控与调度。设计判据、description 写法、system prompt 结构、frontmatter 字段口径、评审与优化一律查 `plugin-dev:agent-design`。本节只留插件工程侧的结构约束。
+agent 是独立上下文的执行者：按自己的 system prompt 干完活、返回结果，不做门控与调度。本节只留插件工程侧的结构约束。
 
 最小骨架：
 
@@ -142,7 +135,7 @@ disallowedTools: Write, Edit
 - 只读约束落工具层，不靠提示词自觉。
 - 方法论引用完整 `插件名:skill名`，不写裸名。
 - 校验用 `claude plugin validate` 过结构。
-- 触发与任务试派按 `plugin-dev:agent-design` 第八节。
+- 写 agent 时验证触发：典型说法命中，不相干说法不命中。
 
 ## 六、hook
 

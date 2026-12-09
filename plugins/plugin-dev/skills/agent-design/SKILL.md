@@ -1,25 +1,10 @@
 ---
 name: agent-design
-description: "用户要「写 agent、设计 subagent、新建或改进 agent、排查 agent 不触发/误触发、修 agent 输出不稳、定 agent 工具权限、精简 agent 提示词、评审 agent、优化 agent」或提到 subagent frontmatter、system prompt、disallowedTools、omitClaudeMd、agent memory 时加载。单 agent 设计与优化方法论。"
+description: "用户要「写 agent、设计 subagent、新建或改进 agent、排查 agent 不触发/误触发、修 agent 输出不稳、定 agent 工具权限、评审 agent」或提到 subagent frontmatter、system prompt、disallowedTools、omitClaudeMd、agent memory 时加载。单 agent 设计方法论。"
 user-invocable: false
 ---
 
-# agent-design：单 Agent 设计与优化方法论
-
-本 skill 只管一个子代理的设计、评审与优化。多角色协作链查 `plugin-dev:skill-design` 的 `references/patterns-and-orchestration.md` 下半。插件目录、发现机制与 hook 查 `plugin-dev:plugin-structure`。
-
-## 场景路由
-
-| 场景 | 读哪节 |
-| --- | --- |
-| 判断该不该开 agent | 一 |
-| 写 description 让主会话正确调度 | 二 |
-| 写 system prompt 正文 | 三 |
-| 配 frontmatter 字段 | 四 |
-| 设计输出与返回方式 | 五 |
-| 评审一个 agent | 六 |
-| 优化存量 agent | 七 |
-| 跑机检与试派 | 八 |
+# 单 Agent 设计方法论
 
 ## 一、形态判据
 
@@ -89,7 +74,14 @@ description: 先读 diff，再按清单逐项检查，最后输出报告。不�
 - 方法论引用完整 `插件名:skill名`，不写裸名。
 - 简单角色控制在 500 至 3000 字符。复杂角色超出时，先看能否拆角色，或把条件性知识移进 skill。
 - 禁形容词式要求。写「输出字段 X，取值枚举 A/B/C」，不写「认真检查」。
-- 正文的层级、句子和判据的写法查 `plugin-dev:plugin-writing-style`（标题分层、列表不嵌套、四要素、完成标准、一句后果、删留判界）。
+- 正文用第二人称完整句子；标题分层、列表不嵌套、判据四要素、完成标准、一句后果。
+
+### 官方结构与反模式
+
+- 按官方 agent 结构写：角色段、Core Responsibilities、Process、Quality Standards、Output Format、Edge Cases。角色段用一段完整句子；职责、流程和质量标准用完整句子列表。
+- 禁标签加清单（`Gate1：...`）、无主句（`只查改动面。`）、斜杠加号焊接（`读方案 + UI 设计`）。条件、例外和完成标准写进主句。
+- 禁十几行的 skill 加载大表。加载条件写成短段落条件句，例如「写组件测试时加载 X，同时加载 Y 补通用层」。
+- 自查门只写可观测的产物状态，不复述流程步骤。
 
 ## 四、frontmatter 字段口径
 
@@ -106,7 +98,7 @@ description: 先读 diff，再按清单逐项检查，最后输出报告。不�
 | `memory` | `user` / `project` / `local`，默认 project |
 | `omitClaudeMd` | `true` 时不加载 CLAUDE.md 与 AGENTS.md |
 
-执行类字段（`maxTurns`、`autoCompactWindow`、`effort`、`background`、`isolation`、`color`、`experimental`）按官方文档按需给，默认不设。
+执行类字段（`maxTurns`、`effort`、`background` 等）按官方文档按需给，默认不设。
 
 插件子代理会忽略 `permissionMode`、`hooks`、`mcpServers`、`initialPrompt`。写了也不生效，且不报错。权限边界改用 `tools` / `disallowedTools`，hook 放插件级 `hooks/hooks.json`。
 
@@ -159,30 +151,7 @@ description: 先读 diff，再按清单逐项检查，最后输出报告。不�
 - [ ] `memory` 与 `omitClaudeMd` 的取舍写明
 - [ ] 正文长度有依据，条件性知识在 skill 不在提示词
 
-## 七、优化手术
-
-1. 取基线：跑 agent-check 机检，记录一次真实派发与一次真实任务输出。
-2. 归类问题：不触发、误触发、输出漂移、越权、返回过长、提示词膨胀。
-3. 排序：不触发最先修，其次输出契约与权限，最后文风。
-4. 出分析报告并经用户确认：每项发现写症状（原文行号）、优化方法、风险；未确认不动文件。
-5. 逐项改：一次只改一类问题，保留其余行为。禁整篇重写。
-6. 复验：重跑机检，重做双向试派与真实任务。
-7. 交付：列改动项、前后差异、剩余风险。
-
-常见症状与手术：
-
-| 症状 | 手术 |
-| --- | --- |
-| 不触发 | description 前置场景词，补对象与动作 |
-| 误触发 | 收窄场景，删泛化能力词，不写否定句 |
-| 输出格式漂移 | 输出契约字段化，加状态码与示例 |
-| 越权写文件 | `tools` 或 `disallowedTools` 收紧 |
-| 记忆导致写面变大 | 去掉 memory 或接受记忆写入 |
-| 返回一大段 | 大块产物落盘，契约改为路径加摘要 |
-| 提示词过长 | 条件性知识移 skill，或拆角色 |
-| 独立审查被锚定 | 不读实现，必要时 `omitClaudeMd: true` |
-
-## 八、机检与试派
+## 七、机检与试派
 
 机检：
 

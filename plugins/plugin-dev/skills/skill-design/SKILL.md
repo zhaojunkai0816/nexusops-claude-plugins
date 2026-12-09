@@ -1,38 +1,18 @@
 ---
 name: skill-design
-description: "用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 description、排查 skill 不触发/误触发、精简 skill、测试 skill、选设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、评测工具链时加载。Agent Skill 设计方法论。"
+description: "用户要「写 skill、设计 skill、新建或改进 SKILL.md、写 description、排查 skill 不触发/误触发、测试 skill、选设计模式」或提到渐进式加载、Tool Wrapper、Generator、Reviewer、Inversion、Pipeline、agent skill 规范、评测工具链时加载。Agent Skill 设计方法论。"
 user-invocable: false
 ---
 
-# skill-design —— Agent Skill 设计方法论
-
-本 skill 给「设计、编写、改进 Agent Skill」的通用方法论：规范速览、description 写法、TDD 式构建、评测驱动迭代、五种设计模式选型、简洁纪律。插件工程结构（plugin.json、目录骨架、发现机制）查姊妹 skill `plugin-dev:plugin-structure`。
-
-## 场景路由（按需跳读）
-
-| 场景 | 读哪节 |
-| --- | --- |
-| 新写一个 skill | 一~五 顺序读，拆分拿不准读九；要重流程评测再读六 |
-| 触发不好（不触发/误触发/触发率低） | 二 |
-| 设计调用形态 / 参数与交互 | `plugin-dev:command-design` 第三节 |
-| skill 膨胀要精简 | 四 |
-| 选设计模式/组合 | 七 |
-| 判断该一个 skill 还是拆多个；reference 该合还是拆 | 九 |
-| 要测试/验证 skill | 八（构建期压测手法在五） |
+# Agent Skill 设计方法论
 
 ## 一、三条核心认知
 
 动手前先校准心智模型：
 
-1. Skill 不是 Prompt：Skill 是围绕任务、工具、流程和输出边界的结构化行为设计，不是一段更长的话术。写好它的关键在理解规范、掌握构建方法、选对设计模式，不在堆措辞。
-2. 渐进式加载是核心机制，Skill 靠三层加载解决上下文膨胀：
-   - L1 只装 name+description（会话启动，每 skill 约 50–150 tokens，随描述长度）。
-   - L2 装正文（激活时，建议 <5000 tokens）。
-   - L3 装资源文件（指令引用时按需）。
-   - 装 20 个 skill 初始约 1000–3000 tokens。
-   - description 是 L1 的全部信息：写好 description 比写好正文更重要。
-3. 触发是模型驱动，无关键词硬匹配：agent 启动时只看到所有 skill 的 name+description，自主判断当前任务是否匹配。
-   - description 写得含糊，skill 形同虚设。写得过宽，则过度触发。
+1. Skill 不是 Prompt：它是围绕任务、工具、流程和输出边界的结构化行为设计，堆更长的措辞不是办法。
+2. 三层渐进加载解决上下文膨胀：L1 只装 name+description，L2 装正文，L3 按需装资源文件。description 是 L1 的全部信息，写好它比写好正文更重要。
+3. 触发是模型驱动，无关键词硬匹配：agent 启动时只看到所有 skill 的 name+description，自主判断是否匹配。description 含糊则形同虚设，过宽则过度触发。
 
 注意规范是两层的：agentskills.io 开放规范（跨 Agent 可移植基线，33+ 产品采纳）+ Claude Code 扩展（调用控制 / `context: fork` / 动态上下文注入）。写作基线取交集（name 小写连字符=目录名、description ≤1024 字符），平台增强字段按需叠加且不承载核心行为：跨工具分发时扩展字段不生效。
 
@@ -105,7 +85,7 @@ description 的成本是全量常驻的：每轮会话所有 skill 的 name + de
 
 ### 调用形态：命令 + 一段描述（不设参数语法）
 
-调用入口的形态是「命令/点名 + 一段自由描述」，不是「命令 + 一堆开关」。`$ARGUMENTS` 当自由文本理解，禁设计 `--flag` 参数语法（用户记不住，写提示也劝退）。`argument-hint` 写法、缺项处理与 AskUserQuestion 纪律一律查 `plugin-dev:command-design` 第三节，本节不复述。
+调用入口的形态是「命令/点名 + 一段自由描述」，不是「命令 + 一堆开关」。`$ARGUMENTS` 当自由文本理解，禁设计 `--flag` 参数语法。`argument-hint` 写人话示例，缺项用 AskUserQuestion 问。
 
 ## 三、构建三原则
 
@@ -132,6 +112,7 @@ description 的成本是全量常驻的：每轮会话所有 skill 的 name + de
      不会，或长上下文/压力下会漂移 → 保留。
   2. 这是团队与模型默认行为不同的裁定吗？（分层判据、错误分类口径、默认值选型）→ 核心保留，这是 skill 的存在理由。
   3. 删掉这段模型的执行会变吗？不变 → 删。
+- 短不等于可删：非显然判断、后果句和团队裁定留着；只有教科书解释才删。
 
 ### 四类处置
 
@@ -150,13 +131,12 @@ description 的成本是全量常驻的：每轮会话所有 skill 的 name + de
 - reference 只放部分场景才需要的扩展。
   - 每个 reference 链接在决策点写清触发与反触发，`references/` 不能有孤儿文件；不写无条件的「必读」清单。
   - 模型照流程走完不点开，必读内容等于被藏起来。
-- 正文的层级和排版（标题怎么分、列表用几层、加粗和代码块、单块体量）、句子和判据怎么写、什么该删什么该留，按 `plugin-dev:plugin-writing-style`：写作时对照一轮，评审时按它的评审对照顺序。
+- 跨 skill 引用只允许三类：决策点加载（明确写「加载 X」）、顺序交接、边界排除。禁裸「见 X」；禁 reference 回指自身 SKILL.md；栈 skill 不反向引用编排或项目 skill。引用方向保持单向：hub 指向卫星，卫星只留一句边界。
+- 正文的层级和排版按写作规则自查：标题分层、列表不嵌套、判据四要素、完成标准、一句后果、删留判界。
 
 ### 边界与自由度
 
 - 边界只写正文：不做什么、换哪个入口放 SKILL.md 正文。
-- description 不写否定边界与归属路由。
-- command 正文只留「不做（转交）」一句，不写其他命令的能力矩阵。command 只能手动触发，边界表没有触发保护。
 - 自由度三档，按任务性质选：
 
 | 自由度 | 适用场景 | 例子 |
@@ -241,6 +221,7 @@ REFACTOR   agent 找到新的合理化借口？逐条添加明确反驳，保持
 
 切分轴是「用户要解决的问题」，不是「产出视图或输出格式」：
 
+- 行数不是拆分轴。合并先看用户问题与加载频率：每次写该类代码都会用到的核心判据进 hub；条件触发或独立问题独立成 skill。<40 行只作复核提示，不自动合并。
 - 同一问题、不同视图/输出 → 一个 skill + references。视图是 references/ 文件，不是 skill。
 - 不同问题、共享基础纪律 → 每问题一个 skill，共享纪律做成命名的基础 skill（hub-satellite，如 `java:java-coding-style`）。
 
