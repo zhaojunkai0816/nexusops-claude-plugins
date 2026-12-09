@@ -1,8 +1,3 @@
----
-name: java
-description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Plus + MapStruct + PostgreSQL + Flyway + springdoc 版本基线、必配/按需依赖清单、DDD 五模块骨架、Flyway 迁移结构。
----
-
 # 后端 Java 初始化标准
 
 > ainmm:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-architecture`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码——初始化禁业务代码），编码规范查 `java:java-coding-style`。
@@ -54,14 +49,45 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 - **common 模块**：`commons-lang3`（BOM 管版本）。
 - **infra 模块**：MyBatis-Plus 两件套 + PG 驱动 + Flyway 两件套（迁移脚本在 infra classpath）。
 - **domain 模块**：零框架依赖（纯接口/实体/枚举/dto）。
-- **MapStruct**：用到对象转换的模块引 `mapstruct` + `mapstruct-processor`（processor 置 provided；与 Lombok 共存时按 mapstruct 官方 binding 配置，查 `java:mapstruct`）。
+- **MapStruct**：用到对象转换的模块引 `mapstruct` + `mapstruct-processor`（processor 置 provided；与 Lombok 共存时按 mapstruct 官方 binding 配置，查 `java:java-coding-style` 的 `references/mapstruct.md`）。
 - **单测**：`h2`（test，PG 兼容模式跑 repo 层测试）；写法查 `java:junit`。
 
 ## 三、注释门（必配，构建期强制）
 
-- 根目录落 `checkstyle-comments.xml`：从 `java:java-coding-style` 的 `references/` 原样拷贝，禁现场改规则；C1–C12 条文、测试分级豁免与 S1–S8 语义项见同 skill 的 `references/java-comment-standard.md`。配置是插件基线拷贝件，基线更新后用现行文件覆盖旧文件；存量旧注释不强制批量删，随重构自然淘汰。
-  - 旧基线机检：`人工核对注释门配置（项目脚手架标准）` 的 `java-comment-baseline`（CLI ≥ 8.4.0）报 `authorFormat` / `WriteTag @date` 等旧配置，命中即用现行文件覆盖。
-- 根 pom 绑 `maven-checkstyle-plugin` 3.6.0 到 `validate` 阶段：`configLocation` 指根配置、`includeTestSourceDirectory=true`、`failOnViolation=true`、`violationSeverity=warning`；完整 pom 片段照 `java:java-coding-style` 的 `references/java-comment-standard.md` 四、接入。
+- 根目录落 `checkstyle-comments.xml`：从本 skill 的 [`checkstyle-comments.xml`](checkstyle-comments.xml) 原样拷贝（正典随本标准维护，禁现场改规则）；基线更新后用现行文件覆盖旧文件，存量旧注释随重构自然淘汰。注释规则 C1–C12 与语义 S1–S8 见 `java:java-coding-style` 的注释规范。
+  - 旧基线机检：`java-comment-baseline`（CLI ≥ 8.4.0）报 `authorFormat` / `WriteTag @date` 等旧配置，命中即用现行文件覆盖。
+- 根 pom 绑 `maven-checkstyle-plugin` 3.6.0 到 `validate` 阶段：
+
+```xml
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-checkstyle-plugin</artifactId>
+    <version>3.6.0</version>
+    <dependencies>
+        <dependency>
+            <groupId>com.puppycrawl.tools</groupId>
+            <artifactId>checkstyle</artifactId>
+            <version>14.4.0</version>
+        </dependency>
+    </dependencies>
+    <configuration>
+        <configLocation>${maven.multiModuleProjectDirectory}/checkstyle-comments.xml</configLocation>
+        <includeTestSourceDirectory>true</includeTestSourceDirectory>
+        <consoleOutput>true</consoleOutput>
+        <failOnViolation>true</failOnViolation>
+        <violationSeverity>warning</violationSeverity>
+        <linkXRef>false</linkXRef>
+    </configuration>
+    <executions>
+        <execution>
+            <id>checkstyle</id>
+            <phase>validate</phase>
+            <goals><goal>check</goal></goals>
+        </execution>
+    </executions>
+</plugin>
+```
+
 - 通过标准：`mvn validate` / `mvn compile` 注释门零违规（测试源码经 `allowedAnnotations` 豁免生命周期方法，保留类级 Javadoc 与格式纪律）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。
 
 ## 四、按需依赖（用到才引）

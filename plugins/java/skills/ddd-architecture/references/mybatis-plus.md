@@ -1,8 +1,3 @@
----
-name: mybatis-plus
-description: MyBatis-Plus 在 DDD infra 层的落地：repo 四件套结构、空心判定、RepositoryImpl 注入 IService 不直接用 Mapper、Po↔Entity 转换、跨表联查归层、LambdaQueryWrapper 要点。
----
-
 # MyBatis-Plus 在 DDD infra 层落地
 
 > 何时读：写或 review infra 层 DAO、搭 repo 四件套、生成代码验收时。与架构无关的 MP 能力（审计填充、JSON 列、全局装配、分页基础设施、版本迁移）见 `java:mybatis`。

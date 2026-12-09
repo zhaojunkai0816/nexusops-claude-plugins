@@ -238,3 +238,30 @@ public class StrongEncryptTypeHandler extends EncryptTypeHandler {
 @Encrypt(keyId = "strong")
 private String idCard;
 ```
+
+## 常见坑与正反例
+
+### 内存态被改成掩码
+
+- 反例：查询后把 phone 字段 set 成 `138****5678` 再返回，缓存、equals、二次写库全被污染。
+- 正例：内存始终明文，脱敏只在 Jackson 序列化那一刻，原对象不动。
+
+### 对加密列做唯一索引或等值查询
+
+- 反例：加密列上建唯一索引或 `WHERE phone = #{phone}`，随机 IV 使每次密文不同，比较必然不等、唯一约束必冲突。
+- 正例：另存盲索引列，`WHERE phone_blind_index = ?` 精确查，唯一约束建在盲索引列上。
+
+### XML 手写 SQL 绕过加密
+
+- 反例：`<if test="phone != null">AND phone = #{phone}</if>`，`#{}` 不带 typeHandler，直接写明文。
+- 正例：`AND phone_blind_index = #{phone, typeHandler=...BlindIndexTypeHandler}`，或改用 `LambdaQueryWrapper`。
+
+### 脱敏当访问控制
+
+- 反例：无权看手机号的接口，Vo 里仍放 phone 只返回掩码。
+- 正例：无权看的字段根本不放进 Vo，脱敏只管展示层打码。
+
+### 线程级开关泄漏 ThreadLocal
+
+- 反例：手动 `DesensitizeContext.setX(true)` 后忘清，线程池复用污染下一个请求。
+- 正例：走 `runWithout(块)` API，内部 try-finally 清理。

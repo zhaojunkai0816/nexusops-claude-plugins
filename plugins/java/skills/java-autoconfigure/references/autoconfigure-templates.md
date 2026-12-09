@@ -262,3 +262,41 @@ public @interface EnableSso { }
 @ConditionalOnProperty(name = "nexusops.auth.sso.enable", havingValue = "true")  // 缺省 false：显式开
 public class SsoConfiguration { }
 ```
+
+## 九、条件守卫正反例与踩坑
+
+### 只守类在、不守 Bean 在
+
+反例：`@ConditionalOnClass(RocketMQTemplate.class)` 就装配引用 `RocketMQTemplate` 的 Bean。
+后果：纯消费者服务有 jar 无 Bean（rocketmq 配了 `producer.group` 才装配 `RocketMQTemplate`），装配时依赖的 Bean 不存在，启动失败。
+正例：叠 `@ConditionalOnClass` 加 `@ConditionalOnBean` 加 `@ConditionalOnProperty`，类在、Bean 在、开关开三前提都满足才装配。
+
+### 装配级硬依赖标 optional
+
+反例：`@Bean` 方法签名或字段直接用某个类型，却把该依赖标 `optional`。
+后果：下游经传递拿不到这个 jar，运行期 `ClassNotFoundException`，编译期看不出来。
+正例：硬依赖不标 optional；只有「缺了不崩」的（文档注解、可选指标）才标 optional，并配 `@ConditionalOnClass` 或 `ObjectProvider` 兜底。
+
+### 装配类用 @Configuration
+
+反例：`@Configuration public class XxxAutoConfiguration`。
+后果：`@Configuration` 走 CGLIB 代理，也不是 auto-config 注册入口，`AutoConfiguration.imports` 认的是 `@AutoConfiguration`。
+正例：装配类用 `@AutoConfiguration`；纯 `@Import` 触发的入口配置才用 `@Configuration(proxyBeanMethods = false)`。
+
+### 注册走 spring.factories
+
+反例：把装配类写进 `META-INF/spring.factories` 的 `EnableAutoConfiguration`。
+后果：Boot 3/4 不读这里做自动装配，写了不生效；spring.factories 只剩 `EnvironmentPostProcessor` 这类非装配入口在用。
+正例：写 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`。
+
+### 提供的 Bean 不标 @ConditionalOnMissingBean
+
+反例：库里的 `@Bean` 不给覆盖点。
+后果：下游想换实现，只能改库源码或排除整个装配，无法局部替换。
+正例：每个提供的 Bean 标 `@ConditionalOnMissingBean`；只有不允许覆盖的硬 Bean（切面主链路）例外，并在 javadoc 写明缘由。
+
+### 踩坑：装配顺序与销毁钩
+
+反例：`AutoConfiguration.imports` 里把使用客户端的装配类排在提供客户端的装配类前面；资源型 Bean 不写 `destroyMethod`。
+后果：前者装配时客户端 Bean 还没注册，引用不到；后者连接、线程池不释放，泄漏。
+正例：被依赖的装配类在前；资源型 Bean 声明 `destroyMethod`（如客户端 `shutdown`）。

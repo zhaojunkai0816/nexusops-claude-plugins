@@ -1,6 +1,6 @@
 ---
 name: maven-project-config
-description: "Maven 配置项目化（克隆即用）。当用户要「Maven 配置跟项目走、新克隆的仓库开箱能构建、加 Maven wrapper、加/修 enforcer 锁 Maven 与 JDK 版本、settings/镜像/私仓凭据放哪、checkstyle 配置漂移检查、本地消费 sibling 基础仓脚本化、构建脚本裸调 mvn 想收口」时使用。"
+description: "Maven 配置项目化。当用户加 Maven wrapper、用 enforcer 锁 Maven 与 JDK 版本、配 settings/镜像/私仓，或想让新克隆开箱能构建时加载。"
 argument-hint: "[项目根路径，如：.]"
 ---
 
@@ -61,7 +61,7 @@ mvn wrapper:wrapper -Dmaven=<团队约定版本>
 
 ## 五、checkstyle 接线与漂移检查
 
-- 正典（唯一真相源）在本插件的 `java:java-coding-style` 的 `references/checkstyle-comments.xml`，不在下游仓建第二份维护副本。
+- 正典（唯一真相源）在 `ainmm:project-scaffold` 的 `references/standards/checkstyle-comments.xml`，不在下游仓建第二份维护副本。
 - 接线时拷到仓根，父 pom 的 maven-checkstyle-plugin 经 `${maven.multiModuleProjectDirectory}` 引用仓根那份，多模块仓根拷一份全模块生效。
 - 漂移检查只读不改文件：
 

@@ -1,6 +1,6 @@
 ---
 name: ddd-architecture
-description: "Java 后端 DDD 四层分层落地与归层决策：四层职责边界、包结构白名单、biz 签名收实体还是散参、多模块 pom 依赖方向。当用户要「这段代码放哪层、Controller/Service/Repository 怎么分、包结构怎么搭、Request/Vo/DTO/Client 放哪层、biz 能不能建 model 包、对象映射要不要走 converter、domain 依赖 infra 编译不过、domain 能不能写多表 join」，或提到 DDD 分层、四层架构、web/biz/domain/infra、归层、包结构、模块依赖成环、Entity 后缀 时使用。"
+description: "Java DDD 四层分层落地。当用户问代码放哪层、Controller/Service/Repository 怎么分、包结构怎么搭、biz 签名收实体还是散参、模块依赖成环时加载。"
 user-invocable: false
 paths:
   - "**/*.java"
@@ -96,9 +96,9 @@ domain 按需加 `event`、`strategy` 子包。infra 的 `repo/` 内含 po、map
 
 ### 模块级横切
 
-- 纯 web 消费的（ApiResult、全局异常处理器、TraceId 过滤器）放 web 模块级包。
-- 多层消费的（BizException、ErrorCode、PageResult）放公共基础模块。公共基础模块优先用公司既有的 common、core jar，没有就自建 `<app>-common`，业务模块都依赖它。
-- 禁放 web：domain 抛 BizException 会反向依赖。
+- 纯 web 消费的（统一响应体、全局异常处理器、TraceId 过滤器）放 web 模块级包。
+- 多层消费的（业务异常、错误码、分页对象）放公共基础模块。公共基础模块优先用公司既有的 common、core jar，没有就自建 `<app>-common`，业务模块都依赖它。
+- 禁放 web：domain 抛业务异常会反向依赖。
 - 禁塞 domain、common：横切不是领域内容。
 - 多层消费的判据：domain 要抛它，或者签名要用它。
 
@@ -134,7 +134,7 @@ domain 按需加 `event`、`strategy` 子包。infra 的 `repo/` 内含 po、map
 ### web 层
 
 - Controller 要薄：接请求、`@Valid` 校验、调 biz、组装响应。完成标准是一行业务判断都没有。
-- 入参用 `XxxRequest`、`XxxVo`、`XxxQO`，标 `@Valid` 加 `@EnumValue`。
+- 入参用 `XxxRequest`、`XxxVo`、`XxxQO`，标 `@Valid` 校验。
 - 出参是统一响应体加 `XxxVo`，经 Converter 从 domain 转换。
 - Converter 放 web 层，用 MapStruct，不污染 domain：`XxxRequestConverter` 做 Request 转 Entity，`XxxVoConverter` 做 Entity 与 Vo 互转。禁 controller 手写 builder、setter 组装 Entity。
 
@@ -181,7 +181,7 @@ web 的 `XxxPageRequest` 只做收参和校验，controller 拆散参传 biz。�
 
 ### 返回侧：用 biz、domain 侧类型
 
-读模型配 `PageResult<T>`：biz 平铺读模型（`XxxListItem`、`XxxDetail`、`XxxItemDto`），或 domain `dto/` 的 `XxxResponseDto`。web 层经 converter 转 Vo，禁返回 web Vo。
+读模型配自建分页对象（如 `PageResult<T>`）：biz 平铺读模型（`XxxListItem`、`XxxDetail`、`XxxItemDto`），或 domain `dto/` 的 `XxxResponseDto`。web 层经 converter 转 Vo，禁返回 web Vo。
 
 ```java
 // 正例（签名形态基准）

@@ -1,8 +1,3 @@
----
-name: vanilla
-description: 纯前端（无框架）项目初始化标准：Node 24 + pnpm + Vite 8 + TypeScript 6 + Tailwind CSS 4，多页面 HTML 入口、原生 DOM/Web Components、ESLint flat + Prettier、Vitest + @testing-library/dom + jsdom；不引入 React/Vue 等框架。
----
-
 # 纯前端（无框架）初始化标准
 
 > ainmm:project-scaffold 的前端部件 reference（无框架形态；React 见 [react.md](react.md)，Vue 见 [vue.md](vue.md)）。只定栈与配置清单；原生 DOM/Web Components 写法按本文件「原生开发纪律」节执行。

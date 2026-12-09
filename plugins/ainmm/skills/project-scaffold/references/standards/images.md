@@ -1,8 +1,3 @@
----
-name: images
-description: 镜像与运行时初始化基线：temurin 25-jre 国内源 + 宿主构建只 COPY + 非 root 运行 + compose 编排 + PG 18。Dockerfile/compose 完整规范与全文模板查 devops 插件，本 reference 只定初始化时的选型基线。
----
-
 # 镜像与部署初始化基线
 
 > ainmm:project-scaffold 的镜像部件 reference。只定初始化时选什么；Dockerfile 写法细则、compose 编排规范、deploy 脚本模板查 `devops:docker` 与 `devops:deploy`（全文模板在那里，此处不重复）。

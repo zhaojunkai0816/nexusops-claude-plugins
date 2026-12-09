@@ -32,7 +32,7 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载",
-      "version": "1.38.2",
+      "version": "1.39.0",
       "relevance": {
         "topic": "Java 后端",
         "signals": {
@@ -98,7 +98,7 @@
       "name": "ainmm",
       "source": "./plugins/ainmm",
       "description": "AI Native 上下文演进 + 项目初始化与版本管理：project-new 落工程骨架并建上下文、harness-update/optimize 漂移对账与分级优化、version-management 管 SemVer/提交/发版；knowledge 三入口管知识库治理，附协作规范/学习沉淀/观测方法论",
-      "version": "7.0.5"
+      "version": "7.1.0"
     },
     {
       "name": "autotest",

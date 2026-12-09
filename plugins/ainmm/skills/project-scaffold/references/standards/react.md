@@ -1,8 +1,3 @@
----
-name: react
-description: React 前端项目初始化标准：Node 24 + pnpm + Vite 8 + React 19 + TypeScript 6 + Tailwind CSS 4 技术栈、UI 组件库选型（未确定默认 shadcn/ui，禁手搓基础组件；antd 6 可选）、工程配置清单（eslint flat/prettier/tsconfig/vite）、vitest 测试基建、scripts 约定。
----
-
 # React 前端初始化标准
 
 > ainmm:project-scaffold 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定栈与配置清单；组件写法/目录组织查 `react:react-coding-style`「目录组织」节。

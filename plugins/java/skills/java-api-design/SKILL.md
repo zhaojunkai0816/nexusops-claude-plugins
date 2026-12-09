@@ -1,6 +1,6 @@
 ---
 name: java-api-design
-description: "REST API 设计与契约产出物组织（Java 后端）。当用户要「设计 REST 接口、定义 API 契约、URL 怎么定、用 GET 还是 POST、分页怎么传、错误码怎么设计、接口幂等、自定义请求头命名、API 版本升级、契约文档组织」，或出技术方案里的 API 契约、review 接口设计时使用。"
+description: "REST 接口设计与契约产出物组织。当用户设计 REST 接口、定 URL 与方法、分页、错误码、幂等、接口版本或组织契约文档时加载。"
 user-invocable: false
 paths:
   - "**/*.java"

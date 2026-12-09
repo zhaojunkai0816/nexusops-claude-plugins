@@ -31,10 +31,10 @@ public enum OrderStatus {
 | 边界 | 入 / 出 | 用什么 |
 | --- | --- | --- |
 | DB（PO 枚举列） | 存 `Integer` | Repository 存取走 `getCode()` / `fromCode()`，**禁 `.name()`** |
-| web Request 枚举字段 | `Integer` 入参 | `Integer` + `@EnumValue`（反射读 code，见 java-validation） |
-| web Vo 枚举字段 | `Integer` 出参 | Converter 显式 `getCode()`（见 `java:mapstruct`，禁 ordinal） |
+| web Request 枚举字段 | `Integer` 入参 | `Integer` 加校验器读 `getCode()`（见 `java:java-validation`） |
+| web Vo 枚举字段 | `Integer` 出参 | Converter 显式 `getCode()`（见 [`mapstruct.md`](mapstruct.md)，禁 ordinal） |
 | 代码内部（domain ↔ domain） | 枚举引用直传 | 不经转换 |
 
 判定：进 DB / 出 API / 进测试断言都取 code，代码内部传枚举引用本身。
 
-> 枚举经 MapStruct 跨层映射（domain↔Vo / Entity↔Po）的 ordinal 陷阱 + default method 写法，见 `java:mapstruct` skill。
+> 枚举经 MapStruct 跨层映射（domain↔Vo / Entity↔Po）的 ordinal 陷阱 + default method 写法，见 [`mapstruct.md`](mapstruct.md) 第三节。

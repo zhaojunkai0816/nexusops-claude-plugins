@@ -1,8 +1,3 @@
----
-name: autotest
-description: pytest 自动化测试项目初始化标准：Python 3.13 + uv 管包（强制，poetry/pip 存量必须迁移）+ pytest 9 必配依赖清单（allure-pytest/pytest-bdd/DB 驱动/faker）、pytest.ini 模板（含 scenario marker）、AO 骨架与通用工具类（ApiReply / 断言族 / DB 只读断言 / 轮询 / Fake / BaseAO / BaseFactory / BasePage / BDD loader）、conftest 装配要点、pre-commit 提交门禁（ruff 格式化+lint，单一行宽配置）。工具链强制：Python 测试项目统一 uv + ruff + pytest，禁新项目 poetry/pip/black/isort/flake8，存量项目必须按 legacy-black-migration.md 的迁移指引切到 uv + ruff。
----
-
 # 自动化测试（autotest）初始化标准
 
 > ainmm:project-scaffold 的 autotest 部件 reference。只定必配清单与骨架；AO 四层职责/两层断言/Allure 装饰纪律查 `autotest:pytest-autotest`（方法论总纲），BDD 落位查 `autotest:pytest-autotest`（实操流程）。

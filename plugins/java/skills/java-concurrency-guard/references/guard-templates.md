@@ -238,3 +238,35 @@ public class CircuitBreakerAspect {
     }
 }
 ```
+
+## 常见坑与正反例
+
+### AOP 自调用失效
+
+- 反例：同类里 `this.method()` 调用带防护注解的方法，不走 Spring 代理，注解全部失效。
+- 正例：防护方法从外部 Bean 调入，或自注入代理；注解不生效先查调用路径。
+
+### SpEL key 丢了业务维度
+
+- 反例：`key = "'order'"` 忘了 `+ #orderId`，所有请求共用一把锁或一个 token，结果全局串行或全局只能提交一次。
+- 正例：`key = "'order:' + #orderId"`，key 含业务维度。
+
+### key 维度太粗
+
+- 反例：`'deduct:'` 不带商品 id，不同商品互相卡住。
+- 正例：`'deduct:' + #skuId`，维度和被保护的资源一致。
+
+### 拿防护注解当事务边界
+
+- 反例：以为加了锁或幂等就不用 `@Transactional`，方法内多步 DB 操作非原子。
+- 正例：锁和幂等不等于事务，多步 DB 操作该加 `@Transactional` 照加。
+
+### 三层防线缺一层
+
+- 反例：只有应用层锁，并发窗口或新代码漏加锁时直接覆盖写。
+- 正例：应用层锁负责互斥、业务层幂等负责防重、DB 层乐观锁 `@Version` 兜底，关键资源三层都齐。
+
+### 测试 mock 编译报错
+
+- 反例：`RBucket<String>` 泛型不协变，`when(...).thenReturn(...)` 直接编译报错。
+- 正例：改用 `doReturn(...).when(bucket).trySet(...)`。

@@ -1,6 +1,6 @@
 # 全局异常处理器与特殊链路模板
 
-> 配合 [`error-infrastructure.md`](error-infrastructure.md) 的异常族使用；示例类名为团队 base 库风格，其他项目替换为等价基建。
+> 配合 [`error-infrastructure.md`](error-infrastructure.md) 的异常族使用；示例类名为示意，按项目替换。
 
 ## 一、GlobalExceptionHandler 完整模板
 
@@ -247,3 +247,30 @@ public void asyncExport(Long taskId) {
 ```
 
 需要向提交方回传失败语义时走 Future 异常通道（`CompletableFuture<T>` 抛出后 `join()/get()` 处 rethrow），提交方再决定抛业务异常还是补偿，不在任务里一抛了之。
+
+## 常见坑与正反例
+
+### 过滤器抛的异常到不了 @RestControllerAdvice
+
+- 反例：JWT 过滤器里直接抛 TokenExpiredException，冒泡成 Spring Boot 默认 500。
+- 正例：过滤器内就地 try-catch，委托 AuthenticationEntryPoint 写 401 加业务码，不往外抛。
+
+### 认证三码 catch 顺序错
+
+- 反例：先 catch JWTVerificationException 父类，过期被当成无效，前端放弃刷新。
+- 正例：先子类 TokenExpiredException 后父类，过期可刷新、无效清凭证、吊销提示别处登录。
+
+### 只看最内层 cause 误判
+
+- 反例：只看最外层或最内层异常类型，漏掉中间层的项目业务异常。
+- 正例：沿 cause 链向上找第一个项目内异常类型。
+
+### 异步任务异常被静默吞
+
+- 反例：`@Async` 方法里抛异常不捕获，提交方和全局处理器都感知不到。
+- 正例：任务体内 try-catch 记 ERROR 加 traceId，失败状态回写；要回传语义走 Future 通道。
+
+### 新异常漏加 handler 落 500
+
+- 反例：新通信异常语义该是 400 或 401，却没加 @ExceptionHandler，落 RuntimeException 兜底变 500。
+- 正例：新增通信或系统级异常同步加专属 handler；业务码走业务异常自动 200 加 code。

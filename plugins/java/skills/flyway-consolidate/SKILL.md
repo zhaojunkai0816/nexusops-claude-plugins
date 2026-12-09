@@ -1,6 +1,6 @@
 ---
 name: flyway-consolidate
-description: "Flyway 迁移文件整合（上线前按业务域收敛）。当用户要「整理/合并/收敛/重构 Flyway 迁移脚本、db/migration 下 SQL 迁移文件太多不好维护、上线前精简迁移历史、把几十个 V*.sql 合并、按业务域划分迁移脚本、该建几个 SQL 文件、迁移文件去重整合」，或提到 Flyway 迁移目录堆积、开发期迁移脚本清理时使用（Liquibase 同构目录同理适用）。"
+description: "Flyway 迁移文件整合。当用户合并、收敛或重构 Flyway 迁移脚本、上线前精简 V*.sql 历史、按业务域划分迁移文件时加载。"
 argument-hint: "[迁移目录路径，如：src/main/resources/db/migration]"
 ---
 

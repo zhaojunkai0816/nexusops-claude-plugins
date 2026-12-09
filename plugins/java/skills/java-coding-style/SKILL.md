@@ -1,6 +1,6 @@
 ---
 name: java-coding-style
-description: "Java 后端编码方法论：命名约定、注释与追踪号、业务枚举 code、工具类选用、DDD 四层边界、分批编码 Gate 门禁、base 依赖、控制流与踩坑对照。当用户要「写 Java 后端代码、命名怎么起、枚举 code 怎么设计、工具类选哪个、Javadoc 注释怎么写、DDD 分层怎么分、分批编码、Gate1-3 验证、嵌套过深、if-else 太多、Checkstyle」，或提到四层架构、控制流重构时使用。"
+description: "Java 后端团队编码纪律。当用户写或评审 Java 后端代码、起命名、写注释、加 getter/setter/builder、用 Lombok 或 MapStruct、做 DDD 分层或分批编码时加载。"
 user-invocable: false
 paths:
   - "**/*.java"
@@ -25,10 +25,33 @@ paths:
 
 - 业务枚举：有持久化或跨层语义的枚举用数字 code 加 label，禁 `name()`、`ordinal()`。结构、反向禁用和 DB/API 边界转换细则见 [`references/enum-design.md`](references/enum-design.md)。
 - 工具类：新增工具能力前，按 JDK、Spring、Commons、项目 base 的顺序查现成，找到就不自建。优先级表、可自建边界和反例见 [`references/tool-selection.md`](references/tool-selection.md)。
+- 对象样板：DTO、VO、Entity 出现重复 getter/setter、全参构造、builder、toString、日志字段，一律用 Lombok 注解（`@Data` / `@Builder` / `@RequiredArgsConstructor` / `@Slf4j`），禁手写样板。依赖注入固定 `@RequiredArgsConstructor`；Hibernate `@Entity` 禁 `@Data`（懒加载 equals 会炸）；`@Builder` 必配无参 + 全参构造。细则与避坑见 [`references/lombok.md`](references/lombok.md)。
+- 跨层映射：web 层 domain↔Vo、infra 层 Entity↔Po 之间一律用 MapStruct，禁手写转换循环或逐字段 set。`enum→Integer` 默认调 `ordinal()` 会静默错数据，出参必须写 `getCode()` expression、入参用 default method 调 `fromCode`。陷阱与写法见 [`references/mapstruct.md`](references/mapstruct.md)。
 
 ## 三、注释规范
 
-机器可查的注释门（C1–C12）和 Maven 接入见 [`references/java-comment-standard.md`](references/java-comment-standard.md)；这一节讲语义和追踪号纪律（S1–S8）。C 门只保「有没有、格式对不对」，注释内容质量由 code-review 门和评审承担。
+注释是最高标准：先把机器门守住，再谈内容质量。
+
+机器门（C1–C12，构建期 Checkstyle 强制）：
+
+| 编号 | 规则 |
+| --- | --- |
+| C1 | 类、接口、枚举、record、注解必须有 Javadoc |
+| C2 | 方法与构造器必须有 Javadoc |
+| C3 | public 字段必须有 Javadoc |
+| C4 | 枚举常量逐个有 Javadoc |
+| C5 | 禁单行 Javadoc，`/**` 与 `*/` 各占一行 |
+| C6 | 禁行尾注释，`//` 另起一行写在语句上方 |
+| C7 | Javadoc 首句成句，以「。」结尾 |
+| C8 | 块标签前空一行 |
+| C9 | 块标签描述非空 |
+| C10 | `@param` / `@return` 按需写，写了则参数名对齐、描述非空 |
+| C11 | 方法体显式 `throw` 的异常写 `@throws` 触发条件 |
+| C12 | 禁空注释、空块注释与裸 `TODO` / `FIXME` / `XXX` |
+
+C2 豁免：`@Override`、测试生命周期方法、trivial accessor（get/is/set 纯读写）、Lombok 生成成员。
+
+机器门由项目根 `checkstyle-comments.xml` 落地（项目脚手架配置，Editor hook 与构建 `validate` 双查，违规即红）。C 门只保「有没有、格式对不对」，内容质量由下面的 S1–S8 语义纪律和 code-review 承担。
 
 ### 注释里的追踪号
 
@@ -92,7 +115,7 @@ web 层 DTO 字段已经用 `@Schema(description=...)` 表达语义，字段级 
  * 空间编码。组织内唯一，常作 URL 标识；
  * 禁含空白字符，防空格致 URL / 匹配异常。
  */
-@NoSpaces
+@Pattern(regexp = "^\\S+$")
 @Size(max = 50)
 @Schema(description = "空间编码")
 private String code;
@@ -129,12 +152,13 @@ private String code;
 - 编译依赖方向是 web → biz → domain，外加 infra → domain，因为 infra 实现 domain 接口必须依赖它。
 - 禁 domain → infra，多模块下会成环，编译不过。
 - 归层判断：换掉 HTTP 协议这段逻辑还在，就归 biz 或 domain；不在就归 web。
+- 包结构白名单、归层决策树、DTO 落位、模块依赖与各层代码模式，见 `java:ddd-architecture` 的完整分层规范。
 
 ## 五、分批编码与 Gate
 
 每批改完就跑 Gate，绿了再下一批，不攒着；任一 Gate 红就返工当前批。
 
-1. Gate1 编译：`mvn -pl <改动模块> -am compile`（或项目对应命令）通过。内环只做增量编译，不 `clean`、不 `package`、不 `verify`。项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即 Gate1 红。门禁配置见 [`references/java-comment-standard.md`](references/java-comment-standard.md)。
+1. Gate1 编译：`mvn -pl <改动模块> -am compile`（或项目对应命令）通过。内环只做增量编译，不 `clean`、不 `package`、不 `verify`。项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即 Gate1 红。门禁配置由项目根 `checkstyle-comments.xml` 承担（项目脚手架提供）。
 2. Gate2 风险打分：项目有 code-review-graph MCP 时跑 `detect_changes`，没有就人工审 diff 自评。顺带对照顶部铁律二：本批新增或改动的 web 层 Request、Vo 已标 `@Schema`，Controller 已标 `@Operation`。
 3. Gate3 单测：受影响单测通过（`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`），不是全量。全量只在交付基线、公共契约、影响面不可判或 CI 时跑，并写触发条件。返工只重跑失败与受影响用例。
 4. 性能影响评估：每批必做，见下一节。
@@ -151,7 +175,17 @@ Gate 命令以项目实际为准：Grep 项目构建脚本或 AGENTS.md 拿真�
 
 结论三态写进本批输出：`性能影响：无（理由）`、`有（已按 X 处理）`、`待确认（原因 + 待测点）`。
 
-- 判定「有」时，逐条对照性能编码的 36 条纪律。
+判定为热点时逐条落实。以下是任何时候编码都该顺手做对的核心规范，不是可选项：
+
+- 循环内禁逐条 DB 或远程调用，改批量；超大批量分批（每批几百）。N+1 是最高发的性能坑。
+- 循环不变的计算、解析、格式化提出循环外；正则 `Pattern`、日期 `DateTimeFormatter` 用 `static final`，循环内 `Pattern.compile` 和字段级 `new SimpleDateFormat` 有 lint 拦。
+- 查找用 Map 或 EnumMap；只取 key 用 keySet、key 和 value 都用 entrySet；一串 equals 判断换 `Set.contains`。
+- 异常只用于真正的意外路径，不用异常控制流程；预期内失败只打 message 加业务标识，不打全堆栈。
+- 类型与数据源头一致，少做无谓转换；高频路径少分配对象。
+- 查询无结果时集合返回 `emptyList`、对象返回空实例，别 `return null` 把判空转嫁给调用方。
+- 已知规模的大集合预估容量；长驻集合和本地缓存设上限并淘汰。
+
+细节技巧、正反例，以及只在热点才值得的微优化（位运算、字段宽度排序、对象池等）见 [references/performance.md](references/performance.md)。
 - 涉及缓存、DAO、表结构时按对应方法论对照，表结构设计加载 `db:db-design-migration`。
 - 批内无法定论，就列入待确认点，交付时给出验证方式，不得默认无影响：接口负载压测加载 `performance:performance-testing`，Java 微基准与 JVM 取证用 `java-performance-testing`。
 - 评估必做不等于微优化必做：判定不是热点的微优化不做，可读性优先。「不做」是评估结论，不是跳过评估的理由。
@@ -167,5 +201,5 @@ Gate 命令以项目实际为准：Grep 项目构建脚本或 AGENTS.md 拿真�
 命中即记、即修。各 reference 的加载时机：
 
 - 控制流结构与分支密度，读 [`references/control-flow.md`](references/control-flow.md)。lint hook 命中嵌套或 else-if 时必读。
-- 注释门机检矩阵与 Maven 接入，读 [`references/java-comment-standard.md`](references/java-comment-standard.md)。
+- 注释门机器规则见本节 C1–C12；构建配置由项目根 `checkstyle-comments.xml` 承担（项目脚手架提供）。
 - MQ 消费者禁抛业务异常：解析或校验失败时 try-catch 跳过并记 WARN。

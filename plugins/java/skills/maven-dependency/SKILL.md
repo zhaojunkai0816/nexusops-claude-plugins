@@ -1,6 +1,6 @@
 ---
 name: maven-dependency
-description: "Maven 依赖全生命周期治理。当用户要「新增/删除/升级依赖、依赖版本该放哪、BOM/dependencyManagement 收敛统一版本、加第三方库选 scope、依赖冲突排查、版本收敛、多版本混引清理、依赖健康巡检/体检、升级第三方库评估影响面」，或 pom 依赖混乱想整理时使用。"
+description: "Maven 依赖治理。当用户新增、升级或删除依赖、定版本落位、BOM 收敛、选 scope、排查冲突或做依赖体检时加载。"
 argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / 升级 jjwt]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: junit
-description: "给后端 Java 写 JUnit（Jupiter）单元测试（Boot 4.1 默认 JUnit 6）。当用户要「给 DomainService/BizService 写单测/测 Java 服务/加单元测试/JUnit6/JUnit5/Mockito/AssertJ/单测怎么写」，或提到 *ServiceImplTest.java、@ExtendWith(MockitoExtension、@InjectMocks、@Nested、@DisplayName、assertThat、assertThatThrownBy 时使用。"
+description: "给后端 Java 写 JUnit 单元测试。当用户写 DomainService/BizService 单测、用 Mockito 或 AssertJ、加 JUnit 测试时加载。"
 user-invocable: false
 paths:
   - "**/*.java"

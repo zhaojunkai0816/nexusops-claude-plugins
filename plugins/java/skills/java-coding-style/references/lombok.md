@@ -1,11 +1,3 @@
----
-name: lombok
-description: "Lombok 注解规范：出现重复样板（getter/setter/构造/equals/toString/builder/log）先想 Lombok 注解，别手写。当用户要「写 Java 实体/DTO/VO、加 getter setter、加构造器、写 builder、写 toString equals、加日志字段」，或提到 Lombok、样板代码、@Data、@Builder、@RequiredArgsConstructor、构造注入、@Slf4j 时使用。"
-user-invocable: false
-paths:
-  - "**/*.java"
----
-
 # Lombok 注解规范
 
 ## 一、核心纪律与团队裁定

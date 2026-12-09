@@ -1,8 +1,3 @@
----
-name: module-dependency
-description: DDD 四层 Maven 多模块依赖方向正误对照：调用方向 ≠ 编译依赖方向，infra 依赖 domain（依赖倒置），domain 不依赖兄弟业务模块；含 pom 正误示例、成环根因、模块内代码落位。多模块后端搭 pom / 排查「Repository 接口在 domain、实现在 infra 编译不过」时读。
----
-
 # DDD 四层 Maven 多模块依赖方向
 
 > 单模块包分层时，只要「domain 不 import infra」就够了。Maven 多模块（每层一个 module）时，pom 的依赖方向必须单独想清楚：在 domain 和 infra 之间，「调用方向」和「编译依赖方向」是相反的。

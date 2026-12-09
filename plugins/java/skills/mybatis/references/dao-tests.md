@@ -155,3 +155,9 @@ class ExtAttrsTypeHandlerTest {
 - [ ] PageUtil 单测期望值独立计算（不复用被测内部逻辑）。
 - [ ] MetaObjectHandler 单测启动时注册 TableInfo。
 - [ ] TypeHandler 单测 mock JDBC 三件套。
+
+## 四、踩坑与正反例
+
+- 反例：分页工具单测复用被测的 `calculatePages` 算期望值。后果：测试与被测共享逻辑、自我印证，测不出错。正例：期望值手算。
+- 反例：审计填充器测试的实体不带 `@TableName`/`@TableField(fill)`。后果：strictFill 依赖 TableInfo 元数据，测不出真实行为。正例：实体带注解并在 `@BeforeAll` 注册 TableInfo。
+- 反例：TypeHandler 测试起真实 DB。后果：慢且不稳。正例：mock JDBC 三件套，断言 setString/setNull 与解析结果。

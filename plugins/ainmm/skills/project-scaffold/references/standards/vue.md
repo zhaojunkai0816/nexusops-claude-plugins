@@ -1,8 +1,3 @@
----
-name: vue
-description: Vue 前端项目初始化标准：Node 24 + pnpm + Vite 8 + Vue 3.5 + TypeScript 6 + vue-router 5 + pinia 4 + element-plus + Tailwind CSS 技术栈、工程配置清单（eslint flat/prettier/tsconfig/vite/按需自动导入）、vitest 测试基建、scripts 约定。
----
-
 # Vue 前端初始化标准
 
 > ainmm:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-style`（目录骨架细节查 `vue:vue-coding-style`「一、目录与落位」节）。

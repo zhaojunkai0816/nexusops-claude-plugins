@@ -130,7 +130,7 @@ private static final String NAMESPACE = "acl";
 
 - 反例：`catch` 里写 `// 继续尝试下一个格式`（变量名 `ignored` 已自明）；`@param name 名称`；javadoc 首句只是方法名中文直译；类 javadoc 写「对应 xxx 表」；字段 javadoc 只写「主键 ID」。
 - 正例：注释写代码看不出来的信息。空 catch 靠变量名自明不写注释，确要写就写兜底契约；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义；ORM 字段只写来源表、值域、约束。
-- 踩坑：门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 `java:java-coding-style` 的 java-comment-standard）。
+- 踩坑：门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 `java:java-coding-style` 的「三、注释规范」）。
 
 ## 序列化约定
 

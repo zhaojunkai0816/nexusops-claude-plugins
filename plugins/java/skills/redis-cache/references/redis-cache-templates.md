@@ -218,3 +218,25 @@ public class RedisScriptExecutor {
     }
 }
 ```
+
+## 六、踩坑与正反例
+
+序列化：
+
+- 反例：用 `JdkSerializationRedisSerializer` 存 value。后果：二进制不可读、跨语言不兼容、反序列化 gadget chain 可 RCE。正例：key 用 `StringRedisSerializer`，value 用 JSON（`GenericJacksonJsonRedisSerializer`）。
+- 反例：只开 `DefaultTyping.NON_FINAL` 不配白名单，或只配白名单不开 NON_FINAL。后果：前者任意 `@class` 触发 gadget chain（RCE），后者类型信息丢失、`Set` 还原不回 `HashSet`。正例：NON_FINAL 加 `PolymorphicTypeValidator` 白名单两者齐全。
+- 反例：缓存复用 Web 层全局 `ObjectMapper`。后果：多态配置写入 `@class` 污染 API 响应序列化。正例：缓存用独立的 `JsonMapper.builder().activateDefaultTyping(...)` 实例。
+
+一致性：
+
+- 反例：先删缓存再更新 DB。后果：并发窗口里另一个请求回源读到旧值并回填，脏缓存长期滞留。正例：先更新 DB 再删缓存，删失败靠短 TTL 兜底。
+- 反例：更新 DB 后不删缓存、只等 TTL 过期。后果：用户改完仍看到旧值。正例：更新类操作顺手删相关缓存。
+
+TTL 与穿透：
+
+- 反例：写缓存不带 TTL，或负缓存 TTL 和正缓存一样长。后果：内存打爆；实体重建后长时间按「查无」返回。正例：正负缓存分离，负缓存短 TTL（如 5 分钟）。
+- 反例：集合回源为空时返回 null 并缓存 null。后果：和负缓存标记混用，判断逻辑必乱。正例：空集合按正缓存语义缓存空集合，null 只作负缓存标记。
+
+防击穿：
+
+- 反例：所有 key 回源都加分布式锁。后果：非热点 key 白付锁开销，QPS 高时锁竞争反成瓶颈。正例：只对热点 key 回源加锁，其余直接回源。

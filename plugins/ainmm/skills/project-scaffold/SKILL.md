@@ -393,7 +393,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 - 禁注释门放水：
   - Java Checkstyle、前端 `eslint-plugin-jsdoc`、Python ruff `D` 一律开，违规即 Gate1 红。
   - 确需放宽按规则精确 ignore，不关整族、不加 skip。
-  - 禁现场改注释门规则：`checkstyle-comments.xml` 只从 `java:java-coding-style` 原样拷贝，规则要变先改插件发版。
+  - 禁现场改注释门规则：`checkstyle-comments.xml` 从本插件 `references/standards/checkstyle-comments.xml` 原样拷贝，规则要变先改插件发版。
   - 禁 Java 注释门设保留偏离：所有 Java 项目必须接 Checkstyle 注释门，配置原样拷贝。
 - 禁设计约束只写文档不落机器可查载体：
   - 设计令牌值只在根 `design-tokens.json` 与生成物里，生成物禁手改。禁只写在 DESIGN.md 或手写进 CSS。

@@ -1,11 +1,3 @@
----
-name: mapstruct
-description: "MapStruct 对象映射规范（web 层 domain↔Vo / infra 层 Entity↔Po 双场景 Converter，enum 映射与编译病桩排查）。当用户要「写 Converter/MapStruct 映射、domain 转 Vo、Entity 转 Po、enum 映射 Integer、@Mapping expression、MapStruct 编译报错、Converter bean 找不到、mapstruct-processor、generated-sources」，或提到 MapStruct、@Mapper、@Mapping、Converter、ordinal、ecj 病桩 时使用。"
-user-invocable: false
-paths:
-  - "**/*.java"
----
-
 # MapStruct 对象映射规范
 
 ## 一、web Converter 与 infra Converter 两类

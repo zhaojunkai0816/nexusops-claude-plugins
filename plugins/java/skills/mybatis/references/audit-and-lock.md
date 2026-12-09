@@ -104,3 +104,10 @@ private Integer deleted;
 
 - [ ] PO fill 注解字段与 strictFill 声明一一对应（不一致静默不生效）。
 - [ ] 雪花 ID 出参序列化为 String（JS 精度）。
+
+## 五、踩坑与正反例
+
+- 反例：业务代码手动 `set(createdBy, ...)`。后果：与 MetaObjectHandler 双写，口径不一致。正例：全部交给处理器自动填充。
+- 反例：PO `@TableField(fill=...)` 的 Java 字段名与 strictFill 声明的字段名不一致。后果：strictFill 找不到 TableInfo 元数据，静默不填充。正例：字段名逐字对应。
+- 反例：乐观锁更新走自定义 SQL，绕开 `updateById`/`update`。后果：不经乐观锁插件，不加 `AND record_ver = ?`，防不住并发覆盖。正例：更新路径走 `updateById`、`update`。
+- 反例：软删除表用物理 `delete`。后果：丢历史、破坏 `@TableLogic` 语义。正例：`removeById`/`delete(wrapper)` 由 `@TableLogic` 转软删。

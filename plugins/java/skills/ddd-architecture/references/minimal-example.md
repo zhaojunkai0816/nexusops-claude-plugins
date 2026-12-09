@@ -1,8 +1,3 @@
----
-name: minimal-example
-description: DDD 四层最小完整示例：一个聚合（task）走通 web/biz/domain/infrastructure 的目录树 + 14 个骨架类代码 + 生成高发包错位对照表。搭多模块骨架、新聚合落包、校验生成结果时逐包对齐用。
----
-
 # 最小示例：一个聚合走通四层（task）
 
 > 搭多模块骨架、新聚合落包、审生成结果时，按第一节目录树逐包对齐，生成后过第六节的核对清单。类代码按需抄形态：Controller 要薄，接口和实现分开，infra 用 IService 四件套。

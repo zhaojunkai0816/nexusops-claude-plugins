@@ -137,3 +137,9 @@ while (all.size() < total) {
 
 - [ ] count、exists 不复用带 ORDER BY 的 wrapper（PG 严格模式报错）。
 - [ ] 导出分批复用 page 方法，且有总量上限。
+
+## 六、踩坑与正反例
+
+- 反例：Controller、Repository 各自判断 pageNum/pageSize 的 null 与上限。后果：口径不一致，某处漏判断导致超大 pageSize 打爆 DB。正例：参数归一化统一收口在分页工具。
+- 反例：手算总页数。后果：整除边界易错（25/10 应为 3 页）。正例：分页对象构造时自动算 pages。
+- 反例：count、exists 复用带 ORDER BY 的 wrapper。后果：PostgreSQL 严格模式报错。正例：ORDER BY 只在返回行的 page/list 处追加。
