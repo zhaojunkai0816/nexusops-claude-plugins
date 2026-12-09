@@ -141,8 +141,8 @@ skills:
 - 无轮次、拍板等过程痕迹。ADR / INV 编号只作尾注且附决策内容。
 - 注释门已过：项目接入 Checkstyle 时 Gate1 零违规。
 - 未接入 Checkstyle 时按 `java:java-coding-style` 的 `references/java-comment-standard.md` 自查。
-- 对照 C1–C10。
-- C1–C10 覆盖类型、方法、字段 Javadoc、`@param` / `@return`、禁单行 Javadoc、禁行尾注释。
+- 对照 C1–C12。
+- C1–C12 覆盖类型、方法、字段 Javadoc、`@param` / `@return`、`@throws`、禁单行 Javadoc、禁行尾注释、禁空注释与裸 TODO。
 - 不写 `@author` / `@date`。
 
 ### 交付边界
@@ -166,7 +166,7 @@ skills:
 格式按公共协议。引用来源：
 
 - `java:java-coding-style`：命名约定、业务枚举、工具类、注释规范。
-  - java-comment-standard 注释门 C1–C10 与 Maven 接入。
+  - java-comment-standard 注释门 C1–C12 与 Maven 接入。
 - `java:ddd-architecture`：web 到 biz 签名口径 / repo 四件套 / base 包规则等条目。
 - `java:java-api-doc`（接口层批次）：@Tag / @Operation / @Schema 标注纪律、null 语义进 description 等条目。
 - `java:java-error-handling`（错误码、异常批次）：码表按限界上下文拆枚举、共享码表注释边界、内部技术分诊码不入表等条目。

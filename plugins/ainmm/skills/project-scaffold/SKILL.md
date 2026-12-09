@@ -330,7 +330,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 每栈的版本基线、必配清单与 Checklist 以对应 standards 文件为唯一真相源，此处只做导航：
 
 - 后端 Java：[standards/java.md](references/standards/java.md)
-  - DDD 五模块 + Checkstyle 注释门（C1–C10）。
+  - DDD 五模块 + Checkstyle 注释门（C1–C12）。
 - 后端 Python：[standards/python.md](references/standards/python.md)
   - uv + FastAPI 分层 + ruff/mypy strict + ruff `D` docstring 门。
 - 后端 Go：[standards/go.md](references/standards/go.md)

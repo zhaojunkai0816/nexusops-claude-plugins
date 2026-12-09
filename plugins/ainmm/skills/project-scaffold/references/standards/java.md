@@ -59,7 +59,7 @@ description: 后端 Java 项目初始化标准：Java 25 + Boot 4.1 + MyBatis-Pl
 
 ## 三、注释门（必配，构建期强制）
 
-- 根目录落 `checkstyle-comments.xml`：从 `java:java-coding-style` 的 `references/` 原样拷贝，禁现场改规则；C1–C10 条文、测试分级豁免与 S1–S8 语义项见同 skill 的 `references/java-comment-standard.md`。配置是插件基线拷贝件，基线更新后用现行文件覆盖旧文件；存量旧注释不强制批量删，随重构自然淘汰。
+- 根目录落 `checkstyle-comments.xml`：从 `java:java-coding-style` 的 `references/` 原样拷贝，禁现场改规则；C1–C12 条文、测试分级豁免与 S1–S8 语义项见同 skill 的 `references/java-comment-standard.md`。配置是插件基线拷贝件，基线更新后用现行文件覆盖旧文件；存量旧注释不强制批量删，随重构自然淘汰。
   - 旧基线机检：`人工核对注释门配置（项目脚手架标准）` 的 `java-comment-baseline`（CLI ≥ 8.4.0）报 `authorFormat` / `WriteTag @date` 等旧配置，命中即用现行文件覆盖。
 - 根 pom 绑 `maven-checkstyle-plugin` 3.6.0 到 `validate` 阶段：`configLocation` 指根配置、`includeTestSourceDirectory=true`、`failOnViolation=true`、`violationSeverity=warning`；完整 pom 片段照 `java:java-coding-style` 的 `references/java-comment-standard.md` 四、接入。
 - 通过标准：`mvn validate` / `mvn compile` 注释门零违规（测试源码经 `allowedAnnotations` 豁免生命周期方法，保留类级 Javadoc 与格式纪律）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。

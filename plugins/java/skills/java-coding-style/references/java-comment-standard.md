@@ -1,9 +1,9 @@
 # Java 注释标准（机器门禁）
 
-> 分工：本文件定义可机检的注释存在性与格式（C1–C10）及接入方式；主文 [`SKILL.md`](../SKILL.md)「三、注释规范」定义语义与追踪号纪律（S1–S8）。机器门只回答「有没有、格式对不对」，不回答「写得好不好」。
+> 分工：本文件定义可机检的注释存在性与格式（C1–C12）及接入方式；主文 [`SKILL.md`](../SKILL.md)「三、注释规范」定义语义与追踪号纪律（S1–S8）。机器门只回答「有没有、格式对不对」，不回答「写得好不好」。
 > 边界：`@Tag` / `@Operation` / `@Schema` 是 OpenAPI 文档注解不是 Javadoc，不在本标准内，写法见 `java:java-api-doc`。
 
-## 一、强制项（C1–C10，构建期自动拦）
+## 一、强制项（C1–C12，构建期自动拦）
 
 | 编号 | 规则 | 检查模块 |
 | --- | --- | --- |
@@ -17,6 +17,8 @@
 | C8 | 块标签（`@param` / `@return` 等）前空一行 | `RequireEmptyLineBeforeBlockTagGroup` |
 | C9 | 块标签描述非空 | `NonEmptyAtclauseDescription` |
 | C10 | `@param` / `@return` 按需写、不强制覆盖全部参数 / 返回；写了则参数名对齐、描述非空（描述是否真有增量归 S7 评审，机检只查「写了的是否合规」） | `JavadocMethod` |
+| C11 | 方法体显式 `throw` 的异常（含 unchecked）必须有 `@throws`，描述触发条件；不想写就别显式抛 | `JavadocMethod`（`validateThrows=true`） |
+| C12 | 禁空行注释、空块注释与裸 `TODO` / `FIXME` / `XXX` | `RegexpSinglelineJava` |
 
 C2 豁免（按名字形态与注解判定）：
 
@@ -29,6 +31,8 @@ C2 豁免（按名字形态与注解判定）：
 - 类型 Javadoc 不写 `@author` / `@date`，归属与创建日期由 git 历史承担，注释只写这个类型负责什么。
 - 方法 Javadoc 写「做什么 + 边界」，不复述签名；私有方法一句话即可，禁止为过门写空话（过 C 门不免除 S4）。C10 不强制标签正是为堵这条：强制每个 public 方法都写 `@param`/`@return` 只会量产复述参数名的零增量文本（`@param usercode 登录账号`），机检无法区分「自解释」与「需解释」，增量判断交 S7 评审与 code-review 门。
 - 测试源码分级豁免：C2 的测试生命周期方法（`@Test` 等）经 `allowedAnnotations` 豁免，helper / fixture 仍要求一句话说明；保留 C1 类级 Javadoc 与 C5–C9 格式纪律。测试方法 javadoc 可选，写了就必须有方法名之外的增量（钉住的行为 / 需求编号），纯复述测试名按 S4 处理。
+- C11 只查方法体里显式 `throw` 的异常；调用链传播的异常不要求逐层补 `@throws`。参数校验类异常（`IllegalArgumentException` / `IllegalStateException`）只要显式抛出，同样写清触发条件。
+- C12 只拦「空」与「裸占位」：`//` 后没有内容、`/* */` 空块、`TODO` / `FIXME` / `XXX` 后没有描述。带内容的 TODO 合法，不要求删除。正则是行级、不解析文本块；文本块内恰好只有 `//` 或 `// TODO` 的行会被误报，确认是文本内容后按规则 ID 加豁免。
 
 ## 二、语义项（S1–S8，评审门）
 
@@ -43,9 +47,11 @@ C2 豁免（按名字形态与注解判定）：
 | S7 | `@param` / `@return` 描述不得只复述参数名 / 类型；有格式 / 值域 / 单位 / 可空性时必须写进描述 | [`SKILL.md`](../SKILL.md)「@param / @return 描述纪律」 |
 | S8 | ORM 注解已表达的表名 / 列名映射，Javadoc 不重复写；字段保留一句简明说明（Po / 实体无 `@Schema`，属唯一文档），不因短就删成裸字段 | [`SKILL.md`](../SKILL.md)「ORM 注释密度」+ 机检 `java-orm-doc-duplicate` / `java-orm-doc-boilerplate` |
 
+> 不进本构建门：被注释掉的代码、复述代码的注释、注释 / javadoc 行数。Checkstyle 没有可靠模块（正则对文本块误报、行数无对应检查），前两项归 code-review 审查（S4），行数类按需留 CLI 启发式 WARN。
+
 ## 三、采纳
 
-所有项目（新项目与存量项目重构）一律按本文件全量接入，不设降级档、不做 baseline / ratchet：C1–C10 与 S1–S8 全量执行，测试源码按第一节分级豁免。存量项目随重构把注释补齐，未通过即构建红。
+所有项目（新项目与存量项目重构）一律按本文件全量接入，不设降级档、不做 baseline / ratchet：C1–C12 与 S1–S8 全量执行，测试源码按第一节分级豁免。存量项目随重构把注释补齐，未通过即构建红。
 
 ## 四、接入（Maven）
 
