@@ -1,6 +1,6 @@
 # update · 项目地图与全局物料对账
 
-> `/ainmm:ainmm-update` 的分类对账明细。管：AGENTS.md、CLAUDE.md 退役、路径漂移、可执行运维入口与脚本必要性、项目骨架漂移。触发：用户点名 agents / AGENTS / 路径 / 脚本 / 骨架；未点名全量同步时同读。
+> `/ainmm:harness-update` 的分类对账明细。管：AGENTS.md、CLAUDE.md 退役、路径漂移、可执行运维入口与脚本必要性、项目组件（skills / commands / agents）机械漂移、项目骨架漂移。触发：用户点名 agents / AGENTS / 路径 / 脚本 / 骨架 / 组件；未点名全量同步时同读。
 
 ## agents（AGENTS.md 对账）
 
@@ -67,6 +67,17 @@
 - 实现已退役机制的脚本（旧观测采集、旧版本门禁等）→ 连引用清理项一起列，确认后删。
 - 模板重拷脚本（`version-gate.sh` / `commit-gate.sh` / `check-ai-signature.sh`）归 [update-integrations.md](update-integrations.md) 的「版本与提交门禁脚本」节模板比对，不在本类判必要性。
 - 只查项目自有脚本，不扫依赖目录与第三方目录。
+
+## 项目组件（skills / commands / agents）
+
+项目自己的 `.claude/skills/` / `.claude/commands/` / `.claude/agents/` 是 harness 的一部分。本类只做机械漂移对账，质量审查与分级优化交 `/ainmm:harness-optimize`。
+
+- 存在性：三类目录存在才查；目录为空或不存在不报错。
+- frontmatter 完整性：skill 要有 `name` 与 `description`；command 要有 `description`（`argument-hint` / `allowed-tools` 缺失列为建议）；agent 要有 `name` 与 `description`。缺字段机械补空模板并标注，不替用户编造语义。
+- 引用接线：组件正文里的 `插件:skill` / `插件:agent` / `插件:command` 指到不存在的组件 → 列清单；agent frontmatter 的 `skills:` 预载项不存在 → 列清单。
+- reference 可达：skill 从 SKILL.md 链达的 `references/` 文件不存在 → 列清单；孤儿 reference 只标记，不删。
+- 清单一致：项目 README / AGENTS.md 列了组件但文件不存在（或反之）→ 改清单或补文件，先列后改。
+- 质量判据（description 触发、职责拆分、正文结构、效果证据）不在本类判，交 `/ainmm:harness-optimize`。
 
 ## 项目骨架漂移（条件）
 

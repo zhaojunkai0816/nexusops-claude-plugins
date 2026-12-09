@@ -52,7 +52,7 @@
   - `nexusops-plugins list -f json` 能加载预设才算完成。
   - 失败如实告知安装步骤，不静默当未配置。
 
-旧载体（`workspace.local`、`workspace.example`、`settings.local.json`）由 `/ainmm:ainmm-update` 迁移。
+旧载体（`workspace.local`、`workspace.example`、`settings.local.json`）由 `/ainmm:harness-update` 迁移。
 
 ## 插件启用（项目级，按栈裁剪，默认不全家桶）
 

@@ -28,5 +28,5 @@ allowed-tools: Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQue
 
 ## 4. 汇总
 
-- 给报告：骨架结果 + 上下文文件清单（生成 / 跳过）+ 装配方案 + 待确认 / 遗留 + 下一步（`/ainmm:ainmm-update`、`/agile-dev:director`）。
+- 给报告：骨架结果 + 上下文文件清单（生成 / 跳过）+ 装配方案 + 待确认 / 遗留 + 下一步（`/ainmm:harness-update`、`/agile-dev:director`）。
 - 边界：骨架只含基础设施 / 必配基础组件 / 健康检查，禁业务代码；上下文不覆盖既有 AGENTS.md / docs / rules（决策授权覆盖除外）；不碰业务源码。

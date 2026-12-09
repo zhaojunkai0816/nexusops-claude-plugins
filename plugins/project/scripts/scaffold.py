@@ -789,7 +789,7 @@ def _load_manifest(directory: Path) -> dict:
     if not path.is_file():
         raise ScaffoldError(
             f"未找到 {MANIFEST}：{directory}。"
-            "存量项目请走 /ainmm:ainmm-update 对账，scaffold update 只服务模板初始化的项目",
+            "存量项目请走 /ainmm:harness-update 对账，scaffold update 只服务模板初始化的项目",
             2,
         )
     try:

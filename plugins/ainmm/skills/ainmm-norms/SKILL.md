@@ -94,7 +94,7 @@ user-invocable: false
 
 ## 版本管理
 
-版本方法与 Gate0 见 `project:version-management`。退役契约对账由 `/ainmm:ainmm-update` 消费 [retired-contracts.md](references/retired-contracts.md)。
+版本方法与 Gate0 见 `project:version-management`。退役契约对账由 `/ainmm:harness-update` 消费 [retired-contracts.md](references/retired-contracts.md)。
 
 本 skill 保留三件默认装：
 

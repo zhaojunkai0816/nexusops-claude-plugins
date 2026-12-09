@@ -18,7 +18,7 @@ color: yellow
    - convention：`AGENTS.md`、`.claude/rules/`、`.claude/pitfalls/`。
    - spec：`docs/spec/` / `docs/requirements/` 中与改动模块相关的 story / 基线（Glob 按模块关键词定位）。
    - module_knowledge：`docs/` 与 `.claude/memory/` 中该模块历史知识（Grep 命中才读，≤3 篇）。
-   - 每条 finding 的错因标注依据轴。与条款冲突且代码是对的按 refuted 处理，并提示 `/ainmm:ainmm-update` 对账。
+   - 每条 finding 的错因标注依据轴。与条款冲突且代码是对的按 refuted 处理，并提示 `/ainmm:harness-update` 对账。
 3. 只审任务书范围：范围外发现标 pre-existing 单列或一句附注，不展开、不扩范围。
 4. 深挖三步：影响正确性/安全的可疑项过「有罪推定 → 全栈调用链 → 自我辩论」再定论。风格类直接 Minor 不深挖。能跑就跑，可运行验证（跑相关测试、写最小复现）比推演硬，验证过直接定性。
 5. 同类按类报：同一模式散落多处合并为一条（类定义 + 抽样实例位置 + 「全量实例都改」），不逐行点名。

@@ -15,9 +15,9 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 ## 不做（转交）
 
-- 发现漂移时不要顺手改语义：条目交 `/ainmm:ainmm-update`，本命令只做生命周期动作。
-- 老项目整体结构收敛 → `/ainmm:ainmm-update` 的 docs 结构对账
-- harness 效果评估 → `/ainmm:ainmm-eval`
+- 发现漂移时不要顺手改语义：条目交 `/ainmm:harness-update`，本命令只做生命周期动作。
+- 老项目整体结构收敛 → `/ainmm:harness-update` 的 docs 结构对账
+- harness 质量审查与分级优化 → `/ainmm:harness-optimize`
 - 新增或改写知识内容 → `/ainmm:knowledge-organize`
 
 ## 输入解析（不设参数语法）
@@ -144,4 +144,4 @@ nexusops-knowledge scan --format json --only <carriers> --older-than <days>
 - 保护集：`.claude/rules/`、`AGENTS.md`、`README`、现行 ADR、存活需求、活模块 README、第三方 `docs/references/`：只精简不删除。
 - 不建清理台账：git log + ADR 就是台账，避免制造新的存量。
 - 不自动 commit：清理是高风险动作，提交由用户确认。
-- 不改源码、不改规则语义：本命令只维护上下文物料；规则修改走用户确认与 `/ainmm:ainmm-update`。
+- 不改源码、不改规则语义：本命令只维护上下文物料；规则修改走用户确认与 `/ainmm:harness-update`。

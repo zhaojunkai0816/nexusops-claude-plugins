@@ -50,7 +50,7 @@
   - 依赖声明只在 `[project.dependencies]` / `[dependency-groups]`，由 `uv.lock` 锁死，禁手改 lock、禁 `pip install` 改环境后不落 pyproject。
   - 测试 / 开发依赖用 dependency-groups 不进生产依赖，工具配置全部 pin 在 `[dependency-groups] dev`（CI 与本地装同一份）。
 - `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`；完整规则清单、per-file-ignores 与中文项目豁免以 [pyproject-template.md](../templates/pyproject-template.md) 为准，规则按「能稳定抓真问题」选，不追求数量。
-  - 注释门（必配）：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制，模块 / 类 / 公开函数与方法必须有 docstring，不设保留偏离；存量缺失按 `/ainmm:ainmm-update` 强制补齐，未补齐即不合规。
+  - 注释门（必配）：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制，模块 / 类 / 公开函数与方法必须有 docstring，不设保留偏离；存量缺失按 `/ainmm:harness-update` 强制补齐，未补齐即不合规。
     - 中文兼容 ignore `["E501", "RUF001", "RUF002", "RUF003", "D400", "D415", "D105", "D107"]`，`__init__.py` 豁免 `D104`。
     - 测试模块 `test_*.py` 豁免 `D102`/`D103`（测试函数名即规格），`conftest.py` 与 helper 模块不豁免。
   - ANN（全量注解）不默认开：mypy strict 已覆盖类型，ANN 噪音大。

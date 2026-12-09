@@ -29,8 +29,8 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 | 类型 | 入口 | 作用 |
 | --- | --- | --- |
-| 入口 command（手动触发） | `/ainmm:ainmm-update` | 上下文增量同步：memory / rules / docs / AGENTS.md / 运维脚本 / 观测台账的漂移对账，含跨载体重复去重；点名一类即聚焦，说「只看报告」不写盘。 |
-| 入口 command（手动触发） | `/ainmm:ainmm-eval` | harness 效果评估：项目 skills 跑两臂真 Δ，rules/AGENTS.md 用成本×使用×陈旧×违反复发的代理信号，出保留/精简/下线建议；含 `nexusops-insight harness` 载体卫生扫描（常驻预算 / 逐字与近重复 / 概念簇 / 规则路径 / 加载过程复述 / 跨 skill 重复 / 指针孤儿 / 需求与 spec 资产重复 / 正文日期 / 巨型单元格 / 摘要重复）；只提议不自动改。 |
+| 入口 command（手动触发） | `/ainmm:harness-update` | harness 增量同步：memory / rules / docs / AGENTS.md / 项目 skills、commands、agents / 运维脚本 / 观测台账的漂移对账，含跨载体重复去重；点名一类即聚焦，说「只看报告」不写盘。 |
+| 入口 command（手动触发） | `/ainmm:harness-optimize` | harness 优化：盘点全部 harness 资产（常驻上下文 / skills / commands / agents / docs / hooks / 集成），静态质量审查 + 成本与使用证据，分方向审查（常驻上下文 / 知识面 / 自建组件）后由主会话汇合方案，出保留 / 修 / 精简 / 合并 / 下线分级方案，用户确认后落地；不跑两臂评测，子代理只写报告。 |
 | 入口 command（手动触发） | `/ainmm:knowledge-organize` | 知识库整理到规范态：全库审计六维 → 一次确认 → 格式规范化 + 分组归位 + 按域补全 → 复核迭代 → 验收记分卡；支持只看诊断、按既有动作表执行、单文档 generate/modify/append/rewrite。 |
 | 入口 command（手动触发） | `/ainmm:knowledge-audit` | 知识库只诊断体检：确定性检查 + 审计六维 + 分级动作表与验收记分卡，可选语义复核；供 `/ainmm:knowledge-organize` 按表修复。 |
 | 入口 command（手动触发） | `/ainmm:knowledge-curate` | 文档生命周期治理（GC）：按载体半衰期治理 decisions/topics/backlog/requirements/memory/todo——保留 / 归位 / 蒸馏 / 删除 / 归档，默认只出方案、删除前分批确认。 |
@@ -42,6 +42,10 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 | skill | `ainmm:ainmm-knowledge` | 知识库建设与整理（单 skill，references 分结构 / 内容 / 审计三份，按任务读）：结构与落点、内容写法、保鲜审计、todo / memory 载体。 |
 | agent | `ainmm:knowledge-author` | 知识文档只读作者：由 `/ainmm:knowledge-organize` 阶段 5 并行派发，工具层禁写、预加载 `ainmm:ainmm-knowledge`，按深度契约产出草稿或 diff，交主会话统一落盘。 |
 | agent | `ainmm:gate-reviewer` | 高风险知识载体独立盲审员：由 `ainmm:ainmm-self-improving` 派发，`omitClaudeMd: true` 且只读，按 D1-D5 晋升门核查仓库证据并给出通过/不通过裁决。 |
+| agent | `ainmm:harness-scanner` | harness 资产盘点员：扫常驻上下文、skills、commands、agents、docs 与集成面，产资产清单、成本榜、使用证据与确定性检查 JSON，供 `/ainmm:harness-optimize` 第一阶段调用。 |
+| agent | `ainmm:harness-context-auditor` | 常驻上下文与配置面审查员：查 AGENTS.md、rules、memory、hooks 与 settings 的重复、陈旧、路径噪音、墓碑句与断链，供 `/ainmm:harness-optimize` 第二阶段调用。 |
+| agent | `ainmm:harness-knowledge-auditor` | 知识库与文档面审查员：查 docs 的结构、入链可达、孤儿文档、死链、文头三键、墓碑句、保鲜与需求 / spec 重复，供 `/ainmm:harness-optimize` 第二阶段调用。 |
+| agent | `ainmm:harness-component-auditor` | 项目组件审查员：查自建 skill、command、agent 的触发、职责、结构、引用接线与重复，标出与挂载插件能力重叠的候选，供 `/ainmm:harness-optimize` 第二阶段调用。 |
 | hook | 观测采集·快照层 | 经 `nexusops-observability capture` 采集 skill/references/agent 消费 + 全工具操作 + prompt 意图 + 会话快照，写全局台账。 |
 | hook | 全记录明细库 | 全局台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
 | hook | 模式提炼器 | Stop 时经 `nexusops-observability distill` 统计失败/重复操作/工具异常候选，只产候选不改规则。 |
@@ -55,10 +59,10 @@ ainmm 的作用是**帮项目建立这套 AI Native 机制**。机制两层：
 
 **入口分工**：
 
-- `update` 增量同步（已初始化项目演进后漂移）。
-- `eval` harness 效果评估（update 姊妹：管挂载有没有用，两臂 Δ + 代理信号，建议 update 后跑）。
-- 均为 command（仅 `/` 手动触发，Claude 不自动调）。冷启动初始化归 `/project:new`；知识库整理/治理（`/ainmm:knowledge-organize` / `/ainmm:knowledge-audit` / `/ainmm:knowledge-curate`）在本插件；补测入口 `/autotest:gaps` 在 autotest 插件。
-- `update` ↔ `eval` 是保鲜对账 → 效果体检（update 免费高频直接回写，eval 昂贵低频只提议不落盘，不合并）。
+- `harness-update` 增量同步（已初始化项目演进后漂移）。
+- `harness-optimize` harness 质量优化（update 姊妹：管资产该不该留、有没有用，静态审查 + 成本与使用证据，建议 update 后跑）。
+- 均为 command 入口（用户 `/` 手动触发；模型侧也可能按 description 调度）。冷启动初始化归 `/project:new`；知识库整理/治理（`/ainmm:knowledge-organize` / `/ainmm:knowledge-audit` / `/ainmm:knowledge-curate`）在本插件；补测入口 `/autotest:gaps` 在 autotest 插件。
+- `harness-update` ↔ `harness-optimize` 是保鲜对账 → 质量优化（update 免费高频直接回写，optimize 低频只提议后确认，不合并）。
 
 ## 上手：任务台账与 token 视图
 
@@ -144,11 +148,11 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 ## 设计取舍
 
 - **可选模块经用户确认才装，不强装全家桶**：版本规范（versioning rule + Gate0 版本门禁）与知识库结构（需求流 requirements/spec/backlog + AGENTS.md 落点约定补丁；业务知识 domain/flows/services/decisions 等）是**可选模块**；知识库方法论在本插件（`ainmm:ainmm-knowledge` skill），update 按需引用。
-  - `/project:new` 与 `/ainmm:ainmm-update` **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），初始化只建 `docs/` 根与 README、知识目录按需创建（标准目录名不可自造），**最终由用户确认**（见 `ainmm:ainmm-init` 步骤 3 装配决策）；确认需要才读对应 skill 的 references 落地，未确认不装。
+  - `/project:new` 与 `/ainmm:harness-update` **先盘既有布局与规范偏差**（wiki/散文档/独立文档仓/仓库即知识库；既有布局迁移，不沿用自造结构），初始化只建 `docs/` 根与 README、知识目录按需创建（标准目录名不可自造），**最终由用户确认**（见 `ainmm:ainmm-init` 步骤 3 装配决策）；确认需要才读对应 skill 的 references 落地，未确认不装。
   - 门禁底稿自带（[skills/ainmm-init/references/verification-gates.md](skills/ainmm-init/references/verification-gates.md)，init seed 项目侧）——门序、判定口径与各栈命令形态速查；项目真实命令由 `/project:new` 填实到项目 `.claude/rules/verification-gates.md`（会话自动加载），项目侧命令一律走 `scripts/` 脚本入口
   - 版本模块（`project:version-management`）为 `disable-model-invocation: true` **禁自动加载**（用户 `/project:version-management` 可显式调）——不因用户随口提版本相关词被 Claude 自动加载进上下文；本插件入口在用户确认后直接 Read 其 references。
   - 知识库 skill（`ainmm:ainmm-knowledge`）已放开模型调用（description 收窄触发面），本插件命令在确认后按域 Skill 加载或直接 Read 其 references。
-  - 形态不是一次定死——`/ainmm:ainmm-update` 做形态漂移对账（项目开始发版/开始跑需求/长出新知识域 → 提示补装，用户确认后落地）。
+  - 形态不是一次定死——`/ainmm:harness-update` 做形态漂移对账（项目开始发版/开始跑需求/长出新知识域 → 提示补装，用户确认后落地）。
   - 知识库装配**规范优先**：既有布局迁移进规范结构（不自造顶层目录、不改规范目录名），初始化只建 `docs/` 根与 README、目录按需创建；多模块形态（multi 工作区/monorepo）知识库集中根 docs/，模块（含 monorepo 模块级 AGENTS.md）不经确认不建。
 - **`/project:new` 探索填实，不复制空模板**：机制 rules 由 `/project:new` 扫项目代码库提取真实技术栈/命令/陷阱填实（如检测 Spring Boot 3 → 写 javax→jakarta 陷阱；扫 pom.xml → 填真实 mvn 命令），扫不到才留 `<按项目实际填>` 占位符。不是留空模板让用户自己填。陷阱走三层：`.claude/rules/known-bad-patterns.md` 放红线精选+索引（~100 行，自动加载），`.claude/pitfalls/<stack>-pitfalls.md` 放完整清单（按需读）。
 - **纯 skill 语义评估，不做 bash 评分脚本**：五维度打分是语义判断（D1 得 8 还是 16 取决于"信息分级是否清晰"），不是文件名 grep。skill 型评估让等效上下文文档（README 写了项目概览也算）照样计分。
@@ -165,12 +169,12 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
 
 ## 与需求开发工作流的协作
 
-要跑需求流的项目（`ainmm:ainmm-init` 步骤 3 确认需要需求流目录）先 `/project:new`（空项目/已有项目建上下文）或 `/ainmm:ainmm-update` 做增量对账（老项目有散乱内容）初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环；未确认需求流的项目不建需求骨架：
+要跑需求流的项目（`ainmm:ainmm-init` 步骤 3 确认需要需求流目录）先 `/project:new`（空项目/已有项目建上下文）或 `/ainmm:harness-update` 做增量对账（老项目有散乱内容）初始化上下文骨架 + 机制 rules，后续需求开发工作流跑需求时各 agent 会读这些文档恢复上下文（AINMM SOP ② 状态恢复），形成闭环；未确认需求流的项目不建需求骨架：
 
 ```
 /project:new 新项目，连骨架一起搭 → 一步搭骨架（栈/版本基线确认 + 冒烟 + 质量度量）+ 建上下文
 /project:new → 已有代码项目：跳过骨架，仅生成 AGENTS.md / docs/ / MEMORY.md + 填实机制 rules（ML1 起点骨架）
-/ainmm:ainmm-update → 老项目：按类别增量对账（docs 结构 / memory / rules / AGENTS.md）
+/ainmm:harness-update → 老项目：按类别增量对账（docs 结构 / memory / rules / AGENTS.md）
         ↓
 /ainmm:ainmm-guide(评估)  → 扫这些文档给 D1 分 + ML 等级 + 短板
         ↓
@@ -180,7 +184,7 @@ Self-Improving 学习闭环方法论见 [skills/ainmm-self-improving/SKILL.md](s
         ↓
 /autotest:gaps      → 覆盖率与缺口驱动补全自动化测试（三路缺口盘点 + 分层补测 + Gate 验收）
         ↓
-/ainmm:ainmm-update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
+/ainmm:harness-update        → 演进后增量同步漂移的上下文 + rules + 插件 reference
 ```
 
 **关键区分**：执行 agent 加载项目上下文与 rules（`/project:new` 已填实），**项目版规则是唯一运行时真相源**。

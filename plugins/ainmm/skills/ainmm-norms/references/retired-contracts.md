@@ -2,7 +2,7 @@
 
 > 旧契约 → 现行口径的单一登记表。每次 ADR 反转政策或机制退役，往本表加一条；旧签名只在本表与迁移指令中出现，不在 living 文档复述。
 >
-> 消费者：上下文增量同步入口（`/ainmm:ainmm-update`）的退役契约对账（扫消费项目）；本仓 `repo-lint.py` 的 `repo-stale-policy` 规则（读取 `repo-retired-signatures` 标记段）。
+> 消费者：上下文增量同步入口（`/ainmm:harness-update`）的退役契约对账（扫消费项目）；本仓 `repo-lint.py` 的 `repo-stale-policy` 规则（读取 `repo-retired-signatures` 标记段）。
 
 ## 用法
 

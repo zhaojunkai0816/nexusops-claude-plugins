@@ -751,8 +751,8 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 | 入口 | 管什么 | 不管什么 |
 | --- | --- | --- |
 | `/ainmm:knowledge-organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
-| `/ainmm:ainmm-update` | 增量漂移、索引、链接…… | 内容深度重写 |
-| `/ainmm:ainmm-update` | 老项目一次性结构收敛…… | 单篇内容深度 |
+| `/ainmm:harness-update` | 增量漂移、索引、链接…… | 内容深度重写 |
+| `/ainmm:harness-update` | 老项目一次性结构收敛…… | 单篇内容深度 |
 | `/ainmm:knowledge-curate` | 该不该留、该归谁…… | 新增/改写内容 |
 ```
 
@@ -771,7 +771,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 ## 不做（转交）
 
 - 生命周期去留（该不该留、该归谁）→ `/ainmm:knowledge-curate`
-- 纯机械增量漂移（索引/链接）→ `/ainmm:ainmm-update`
+- 纯机械增量漂移（索引/链接）→ `/ainmm:harness-update`
 ```
 
 - 正文只留**可执行的重定向句**，一行一个去向。
@@ -1065,7 +1065,7 @@ where=guardian
 
 一句话：**删掉这句话/这条路径/这个日期后，读者仍能通过指针到达同一事实 → 它就是重复或噪音，删。** 文件内没有指针机制——同一规则第二次出现且不带新阈值/落点 → 直接删副本，不留「再强调一次」的豁免。清单三问：条目是产物断言还是过程复述？正文有没有内联验证时机？skill 的失败模式是不是合理化跳步？——形态一占「产物断言 + 无内联」、形态二占「纪律类 + todo 机制」；都不占的清单删。
 
-机检：`nexusops-insight harness`（`/ainmm:ainmm-eval` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
+机检：`nexusops-insight harness`（`/ainmm:harness-optimize` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
 
 ## 二十六、living 文档只写现状（墓碑句 / 填充标签 / 跨插件样板段）
 

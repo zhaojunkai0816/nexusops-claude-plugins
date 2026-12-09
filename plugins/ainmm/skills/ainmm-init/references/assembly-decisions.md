@@ -13,7 +13,7 @@
 ## Q1 知识库
 
 - 先盘点既有知识载体与规范结构的偏差（形态与处置见 `ainmm:ainmm-knowledge` 结构 reference「存量迁移」节）。
-- 既有布局不是遵循对象：自造目录 / 散落文件列迁移清单（确认后交 `/ainmm:ainmm-update` 的 docs 结构对账归拢）。
+- 既有布局不是遵循对象：自造目录 / 散落文件列迁移清单（确认后交 `/ainmm:harness-update` 的 docs 结构对账归拢）。
 - 外部 wiki / 文档站只留入口指针不复制。
 - 「仓库即知识库」按产物形态例外。
 - 无既有载体 → 初始化只建根：步骤 7 跑 `nexusops-knowledge docs new readme` 建 `docs/` + README，不预建子目录。
@@ -83,4 +83,4 @@
 - 声明前必须验证：`nexusops-plugins list -f json` 能加载出栈规则。
 - CLI 对「已声明但加载失败」fail-closed（退 2），装不好不要写半截配置；装不了记「待确认」。
 
-> 结构不是一次定死：已初始化项目 docs 结构变化（开始跑需求、从纯文档变应用）由 `/ainmm:ainmm-update` 做 docs 结构漂移对账提示重选（用户确认后才落盘）。
+> 结构不是一次定死：已初始化项目 docs 结构变化（开始跑需求、从纯文档变应用）由 `/ainmm:harness-update` 做 docs 结构漂移对账提示重选（用户确认后才落盘）。

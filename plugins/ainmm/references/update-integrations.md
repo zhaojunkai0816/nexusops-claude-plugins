@@ -1,6 +1,6 @@
 # update · 接入与工作空间对账
 
-> `/ainmm:ainmm-update` 的分类对账明细。管：project.yaml 配置分节、CRG 接入、观测台账、project-workspace 命令。触发：用户点名 crg / 观测 / workspace / 配置；未点名全量同步时同读。
+> `/ainmm:harness-update` 的分类对账明细。管：project.yaml 配置分节、CRG 接入、观测台账、project-workspace 命令。触发：用户点名 crg / 观测 / workspace / 配置；未点名全量同步时同读。
 
 ## crg 接入对账
 

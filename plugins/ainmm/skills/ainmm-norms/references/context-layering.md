@@ -125,4 +125,4 @@
 - [ ] 跨域副本有投影声明，正典唯一。
 - [ ] 执行 skill 的项目规范只用 canonical 条件句。
 - [ ] 场景规则用 `paths`，提交 / 凭据 / 发版 / 安全保持常驻。
-- [ ] 改了载体结构后跑 `/ainmm:ainmm-eval` 的载体卫生扫描与 `/ainmm:ainmm-update` 对账。
+- [ ] 改了载体结构后跑 `/ainmm:harness-optimize` 的载体卫生扫描与 `/ainmm:harness-update` 对账。

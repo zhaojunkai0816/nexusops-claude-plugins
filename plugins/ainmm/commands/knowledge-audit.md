@@ -20,7 +20,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 ## 不做（转交）
 
 - 要把问题改掉 → `/ainmm:knowledge-organize`
-- 纯增量漂移 → `/ainmm:ainmm-update`
+- 纯增量漂移 → `/ainmm:harness-update`
 
 ## 阶段 0 · 预检
 

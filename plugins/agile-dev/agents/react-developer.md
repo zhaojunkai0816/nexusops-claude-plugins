@@ -77,7 +77,7 @@ skills:
 1. 读方案 + UI 设计。取用户/主会话提供的架构方案（哪些页面/组件改、API 契约）与 UI 设计（若有）。
    - UI 设计含可执行约束清单 + feature 的 `ui-states.json` 契约路径。
    - 读根 `design-tokens.json` 与 `src/styles/generated/`，存在则读。
-   - 缺失如实标待确认，建议先跑 `/ainmm:ainmm-update`。
+   - 缺失如实标待确认，建议先跑 `/ainmm:harness-update`。
 2. 摸前端现状。Bash 跑 `git log --oneline -10` 与 `git diff --stat`。
    - 组件在哪、谁引用、页面组织等结构性问题，先查 code-review-graph 图谱。
    - 配置/依赖类事实走 Grep/Read。
@@ -129,7 +129,7 @@ skills:
 ### 视觉与接口
 
 - UI 视觉批次已对照根 `design-tokens.json` / 生成物取值。
-  - 无令牌文件如实标注，并给 `/ainmm:ainmm-update` 下一步。
+  - 无令牌文件如实标注，并给 `/ainmm:harness-update` 下一步。
 - 设计硬约束已由 lint / token 机检兜底，机检判不了的才走视觉自查。
   - 已装截图工具（playwright-cli / chrome-devtools）时已渲染截图目检，未装已标注跳过。
 - UI 视觉/交互批次已按 `ui:ui-design` 过 P0 七条并渲染真实页面检查，P0 零命中。

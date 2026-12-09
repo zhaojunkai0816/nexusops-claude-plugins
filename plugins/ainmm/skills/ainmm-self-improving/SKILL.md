@@ -44,7 +44,7 @@ nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类�
 - 落 memory 前先过团队知识分流判据，见项目 AGENTS.md「记忆」段。
 - command / agent 是用户主动建的编排层，不进升维路由。
 - 提取入口：协作契约 SOP ⑧ 回写。注入入口：SOP ② 状态恢复。
-- 回写入口：`/ainmm:ainmm-update` 对账三态 + 两型升维建议 + 固化效果对账。
+- 回写入口：`/ainmm:harness-update` 对账三态 + 两型升维建议 + 固化效果对账。
 
 与 observation 分工：
 
@@ -52,7 +52,7 @@ nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类�
 | --- | --- | --- |
 | 沉淀对象 | 项目业务知识（经验 / 陷阱 / 纠正） | 插件库 skill 体系（description / 分级 / 取舍） |
 | 视角 | 项目视角，知识进项目 git | 维护视角，数据进 `~/.nexusops/observation/` |
-| 入口 | SOP ⑧ 提取 + `/ainmm:ainmm-update` 回写 | `ainmm:ainmm-observation` 报告 |
+| 入口 | SOP ⑧ 提取 + `/ainmm:harness-update` 回写 | `ainmm:ainmm-observation` 报告 |
 
 ## 捕获时机
 
@@ -157,7 +157,7 @@ nexusops-observability friction --type correction --layer reference --skill ainm
 | refuted | known-bad-patterns 或 memory | 现象 → 错因 |
 | insufficient | memory | description 写「下次先查什么」 |
 | correction | memory（feedback） | Why + How to apply |
-| outdated | 不落盘，提示 `/ainmm:ainmm-update` | update 修正或删除 |
+| outdated | 不落盘，提示 `/ainmm:harness-update` | update 修正或删除 |
 | 操作型重复流程 | memory（project） | 步骤清单 + 出现计数 |
 
 落点纪律：correction / refuted 中含团队级判例与约定的部分必须落团队载体（known-bad-patterns / pitfalls / rules / docs），否则换机器即丢。编码陷阱跨项目通用且同类复发 ≥2 次 → 提议升 `ainmm:ainmm-init` 的 `references/pitfalls/` 对应栈底稿。该栈无底稿时先建文件再收录，单条不成清单。人在插件仓库发版。
@@ -211,7 +211,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 ### 操作型固化选型
 
-`/ainmm:ainmm-update` 对账时提议，用户确认后落盘。
+`/ainmm:harness-update` 对账时提议，用户确认后落盘。
 
 | 操作特征 | 固化载体 | 落点 |
 | --- | --- | --- |
@@ -233,7 +233,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 - 草稿：升维固化的项目 skill 落盘先带 `disable-model-invocation: true`。
 - 草稿区用户 `/` 可显式调，Claude 不自动加载，未验证的方法论不自动触发。
-- 转正：同类任务再出现 1–2 次验证流程稳定后，`/ainmm:ainmm-update` 对账时提议去 flag，用户确认。
+- 转正：同类任务再出现 1–2 次验证流程稳定后，`/ainmm:harness-update` 对账时提议去 flag，用户确认。
 - hook 等价物：先手动接一次验证无误报，再进 settings.json。
 - 固化后处置：原 memory 条目 description 改「流程已固化为 skill x」，正文保留步骤与计数，不删历史。
 
@@ -247,7 +247,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 ## 效果回写
 
-本 skill 收尾只提示，不执行对账。三态（更新 / 降权 / 停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:ainmm-update` 按「self-improving（学习沉淀效果回写）」节执行。
+本 skill 收尾只提示，不执行对账。三态（更新 / 降权 / 停用）与固化效果对账（grep `~/.nexusops/observation/events.log` 的 `skill` 事件）由 `/ainmm:harness-update` 按「self-improving（学习沉淀效果回写）」节执行。
 
 ## 负样本与过时事实
 

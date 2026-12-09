@@ -75,7 +75,7 @@ function main() {
   if (issues.length === 0) return
   const detail = issues.slice(0, 3).join('；')
   const more = issues.length > 3 ? ` 等 ${issues.length} 处` : ''
-  const text = `项目记忆有 ${issues.length} 处过时：${detail}${more}。运行 /ainmm:ainmm-update 同步。`
+  const text = `项目记忆有 ${issues.length} 处过时：${detail}${more}。运行 /ainmm:harness-update 同步。`
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text },

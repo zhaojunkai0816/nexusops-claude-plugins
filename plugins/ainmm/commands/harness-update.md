@@ -1,20 +1,20 @@
 ---
-description: "AINMM 上下文增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / 运维脚本 / CRG / 退役契约与学习沉淀"
+description: "项目 harness 增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / skills / commands / agents / 运维脚本 / CRG / 退役契约与学习沉淀"
 argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
 
-# /ainmm:ainmm-update —— 上下文增量同步
+# /ainmm:harness-update —— harness 增量同步
 
 > Windows 提示：文中 `python3` 命令按 `python3 → python → py` 择一执行（Windows 无 `python3` 常名）。
 
-项目演进后，上下文物料（memory / rules / docs / AGENTS.md）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/project:new`）。
+项目演进后，harness 物料（memory / rules / docs / AGENTS.md / 项目 skills、commands、agents）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/project:new`）。
 
 ## 开工约定
 
 - 进度跟踪：用 TodoWrite 按「第 0 步 → 扫现状 → 列清单 → 修正 → 输出」建任务清单，进入置 in_progress、完成置 completed。
 - 交互约定：开跑先预告人工决策点（第 0 步机械迁移直接落盘；MCP 删项与 rules/pitfalls 语义修改前必经用户确认）。
-  - 收尾必给「下一步精确命令」（默认 `/ainmm:ainmm-eval`：update 只管保鲜，评效果交给它），可直接粘贴 + 一行理由。
+  - 收尾必给「下一步精确命令」（默认 `/ainmm:harness-optimize`：update 只管保鲜，质量审查与分级优化交给它），可直接粘贴 + 一行理由。
 
 ## 输入解析（不设参数语法）
 
@@ -29,11 +29,11 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 - 首次冷启动建上下文骨架 → `/project:new`；本命令只做已初始化项目的增量同步。
 - 文档生命周期治理 → `/ainmm:knowledge-curate`。
-- harness 效果评估 → `/ainmm:ainmm-eval`。
+- harness 质量审查与分级优化 → `/ainmm:harness-optimize`。
 
 ## 三类文件区分（不互搬）
 
-- 消费者项目上下文：项目根 `AGENTS.md` / `MEMORY.md` / `docs`、项目 `.claude/memory/`、`.claude/commands/project-workspace.md`。项目自己真实在用，update 做漂移检测 + 修正。
+- 消费者项目上下文：项目根 `AGENTS.md` / `MEMORY.md` / `docs`、项目 `.claude/memory/` / `.claude/skills/` / `.claude/commands/` / `.claude/agents/`、`.claude/commands/project-workspace.md`。项目自己真实在用，update 做漂移检测 + 修正。
 - 消费者项目机制 rules：项目 `.claude/rules/`（三份基础机制规则 + 选装 `versioning`）与 `.claude/pitfalls/`。
   - 增量同步加新、移除过时与合并重复，每项修改前先经用户确认。
 - ainmm 插件自带 reference：`plugins/ainmm/skills/*/SKILL.md` 与各 skill `references/` + README，属跨项目方法论骨架。
@@ -102,7 +102,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 | rules | [update-rules.md](../references/update-rules.md) | rules 增量同步与退役契约（必跑） |
 | docs | [update-docs.md](../references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
 | crg / 观测 / workspace / 配置 | [update-integrations.md](../references/update-integrations.md) | CRG 五面、观测台账、project.yaml 配置分节、workspace 命令 |
-| agents / 路径 / 脚本 / 骨架 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维入口与脚本必要性、骨架 |
+| agents / 路径 / 脚本 / 骨架 / 项目组件 | [update-project-map.md](../references/update-project-map.md) | AGENTS/CLAUDE、路径、运维入口与脚本必要性、骨架、项目 skills / commands / agents 的机械漂移 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
 ## 插件自身 reference（plugin-refs）

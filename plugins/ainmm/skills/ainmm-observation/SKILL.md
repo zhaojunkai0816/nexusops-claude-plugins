@@ -44,7 +44,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 3. 补写 §7 反馈建议：
 
 - 每条写「指标行 → 现象 → 处置」三格。
-- 处置限四类：调 description、合并下线、分级调整、指路 `/ainmm:ainmm-eval`。
+- 处置限四类：调 description、合并下线、分级调整、指路 `/ainmm:harness-optimize`。
 - 样本不足行不给结论。
 - 完成判据：每条可回指一行指标。
 - `--out` 时 §7 与报告同文件。

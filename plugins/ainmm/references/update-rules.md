@@ -1,6 +1,6 @@
 # update · rules 与退役契约对账
 
-> `/ainmm:ainmm-update` 的分类对账明细。管：`.claude/rules/` 增量同步、退役契约与规则 ID / CLI 版本下限。触发：用户点名 rules / 规则；退役契约对账每次必跑。下述本插件 reference 文件位于 `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-norms/references/`（不可用时 Glob 定位 `**/ainmm/skills/ainmm-norms/references/*.md`）。
+> `/ainmm:harness-update` 的分类对账明细。管：`.claude/rules/` 增量同步、退役契约与规则 ID / CLI 版本下限。触发：用户点名 rules / 规则；退役契约对账每次必跑。下述本插件 reference 文件位于 `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-norms/references/`（不可用时 Glob 定位 `**/ainmm/skills/ainmm-norms/references/*.md`）。
 
 ## rules 增量同步
 

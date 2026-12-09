@@ -146,7 +146,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/templates.py" copy project-workspace.md.tmp
 - 目标：`.claude/commands/project-workspace.md`，成员 clone 后跑 `/project-workspace` 初始化本机工作空间。
 - 填充来源：步骤 2 栈与版本、步骤 3 方案、步骤 4 KEY。
 - 只写实际用到：能力清单只列本项目启用的 CLI / 服务，不套全家桶。
-- 未用到的步骤写「无」，不删步骤（保持结构稳定，`/ainmm:ainmm-update` 好对账）。
+- 未用到的步骤写「无」，不删步骤（保持结构稳定，`/ainmm:harness-update` 好对账）。
 - 纯文档仓保留读基线 / 体检 / 收尾，能力清单与依赖写「无」。
 - 机器私有值只引用 KEY，不写值。
 - 幂等：已存在只补缺。
@@ -188,7 +188,7 @@ copy 模板 → 按段填 → `templates.py check` + `validate.py agents`。模�
 - 模块不建（用户确认薄建除外）。
 - 需求流目录真相源在步骤 6 的 AGENTS.md 补丁。
 - 业务规则 / 决策只从人工确认来源沉淀，不反向生成。
-- 既有布局偏差列迁移清单交 `/ainmm:ainmm-update`。
+- 既有布局偏差列迁移清单交 `/ainmm:harness-update`。
 - 不另建 docs-convention.md。
 - 完成判据：`docs/README.md` 存在且无逐文件清单，本次要建的目录已建，无目录 README。
 
@@ -265,7 +265,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/install-git-hooks.py" --project <项目根>
 2. 读 AGENTS.md 自答三问；答不全补对应段。
 3. 输出顺序：结论 → 文件清单 → 装配方案 → 下一步精确命令。
    - 默认 `/ainmm:ainmm-guide`。
-   - 物料漂移 `/ainmm:ainmm-update`。
+   - 物料漂移 `/ainmm:harness-update`。
    - 数据积累 `ainmm:ainmm-observation`。
    - 跑需求流的项目按 AGENTS.md「目录结构」段落点。
    - 用户可见文本不出现 ML 等级、规则 ID、脚本名、环境变量，换成结果语言。

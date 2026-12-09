@@ -16,7 +16,7 @@
 
 - `/project:new`（项目初始化）—— 一步完成「工程骨架 + AI 上下文」：新项目先按 `project:project-scaffold`「一、新建」确认部件/技术栈/版本基线 → 落骨架（只落骨架/必配基础组件/健康检查，禁业务代码）→ 冒烟 → 质量度量检查；再加载 `ainmm:ainmm-init`（ainmm 插件）建 AGENTS.md / docs/ / MEMORY.md / project.local.yaml / `.claude/commands/project-workspace.md` / 机制 rules（可选模块由入口确认后传入）。已有代码项目跳过骨架、只建上下文。
 - `/project:migrate`（存量对账与迁移）—— 存量项目按标准对表：缺项补齐、版本漂移迁移（按「四、版本基线迁移矩阵」，含 black+isort+flake8 → uv+ruff 工具链迁移）、注释门与 lint 圈范围补齐、质量度量 CLI 检查，冒烟复验出对账报告。
-- `project-scaffold`（内部 skill，`user-invocable: false`）—— 新建标准与流程（「一、新建」）；「二、对账」+「四、版本基线迁移矩阵」由 `/project:migrate` 手动触发（`/ainmm:ainmm-update` 骨架漂移时也按需引用）。
+- `project-scaffold`（内部 skill，`user-invocable: false`）—— 新建标准与流程（「一、新建」）；「二、对账」+「四、版本基线迁移矩阵」由 `/project:migrate` 手动触发（`/ainmm:harness-update` 骨架漂移时也按需引用）。
 
 > AI 上下文初始化能力归 ainmm：`ainmm:ainmm-init`（hidden 方法论 skill，由 `/project:new` 主会话直接加载执行）；`/project:new` 只负责判定、用户确认与门控。
 
@@ -83,5 +83,5 @@ skill references（`project-scaffold`）：
 ## 与其他插件的分工
 
 - **只定标准，不写方法论**：分层与包结构查 `java:ddd-code-style`（其 minimal-example 是骨架对齐基准）、AO 四层与 Allure 纪律查 `autotest:pytest-autotest`、Dockerfile/compose 全文模板查 `devops:docker` / `devops:deploy`——本插件单向引用，不复制内容。
-- **与 ainmm 分工**：本插件管**工程骨架 + 项目初始化入口**（`/project:new` 串 `project-scaffold` + 加载 `ainmm:ainmm-init`）；ainmm 管**AI 上下文初始化方法论**（`ainmm:ainmm-init`）、演进后的**漂移对账与结构重组**（`/ainmm:ainmm-update`）与 **harness 效果评估**（`/ainmm:ainmm-eval`）。
+- **与 ainmm 分工**：本插件管**工程骨架 + 项目初始化入口**（`/project:new` 串 `project-scaffold` + 加载 `ainmm:ainmm-init`）；ainmm 管**AI 上下文初始化方法论**（`ainmm:ainmm-init`）、演进后的**漂移对账与结构重组**（`/ainmm:harness-update`）与 **harness 质量审查与分级优化**（`/ainmm:harness-optimize`）。
 - 版本基线演进：升级窗口到了改本插件 reference 发版，不在单个项目现场漂移。

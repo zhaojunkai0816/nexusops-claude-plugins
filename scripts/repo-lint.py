@@ -466,7 +466,7 @@ RETIRED_SKIP_PREFIXES = (
 )
 RETIRED_SKIP_FILES = {
     RETIRED_CONTRACTS_REL,
-    "plugins/ainmm/commands/ainmm-update.md",
+    "plugins/ainmm/commands/harness-update.md",
 }
 
 # repo-process-artifact 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令

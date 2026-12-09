@@ -1,6 +1,6 @@
 # update · memory 与学习沉淀对账
 
-> `/ainmm:ainmm-update` 的分类对账明细。管：memory 位置与索引对账、学习沉淀三态回写。触发：用户点名 memory / 记忆 / 学习沉淀；未点名全量同步时同读。
+> `/ainmm:harness-update` 的分类对账明细。管：memory 位置与索引对账、学习沉淀三态回写。触发：用户点名 memory / 记忆 / 学习沉淀；未点名全量同步时同读。
 
 ## memory 位置约定
 
@@ -67,7 +67,7 @@
   - 同类任务验证有效 → 提议转正（去 flag，用户确认后进生效区）。
   - 草稿期零调用零需要 → 提议撤回（降级回 memory 条目，不占 skill 位）。
 - outcome 存疑候选：观测台账 outcome 事件（self-improving 收尾自报，1.70.0+）按 disputed 判据（failure ≥2 且 success=0 且跨 ≥2 会话）命中 → 并入三态对账清单（observe 只列清单，报告侧见 `ainmm:ainmm-observation` §4B）。
-- 效果体检指路：高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议跑 `/ainmm:ainmm-eval`。本命令不做效果实验，只管保鲜对账。
+- 效果体检指路：高成本零证据的 harness 资产（rules 常驻字节大 / 项目 skill 长期零触发）→ 建议跑 `/ainmm:harness-optimize`。本命令不做效果实验，只管保鲜对账。
 
 ## self-improving 修正动作
 

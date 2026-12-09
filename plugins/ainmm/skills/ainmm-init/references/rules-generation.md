@@ -18,7 +18,7 @@
   3. 命令一律落脚本入口（`bash scripts/check.sh` / `build.sh` / `test.sh <受影响参数>` / `dev.sh`）。
   4. 缺脚本先补薄脚本（Java 构建脚本内置坏桩防护）。
   5. 填实后删掉模板素材：各栈命令形态速查、未启用版本模块的 ①② 条目与表格行、工具分工表、通用示例清单；成品只留本项目判定与真实入口。
-  6. 不留 init 期状态横幅（如「代码骨架未落库」）；现状漂移由 `/ainmm:ainmm-update` 对账。
+  6. 不留 init 期状态横幅（如「代码骨架未落库」）；现状漂移由 `/ainmm:harness-update` 对账。
 - 真实命令留在脚本里，不写进 rules。
 - 工具链模板按栈配 `project:project-scaffold` 的 references。
 
@@ -60,6 +60,6 @@
 - 落 AGENTS.md「代码探索」段（步骤 6）。
 - repo_root 实际值多为机器私有信息，真相源在 `project.yaml` 的 `nexusops.code_review_graph` 与 `project.local.yaml`。
 - 方法论在 `code-review-graph:code-review-graph` skill，落 rules 属复述。
-- 存量 `.claude/rules/code-exploration.md` 由 `/ainmm:ainmm-update` 提议迁移。
+- 存量 `.claude/rules/code-exploration.md` 由 `/ainmm:harness-update` 提议迁移。
 
 完成判据：装配方案要求的文件逐一存在；已有机制文件与陷阱清单未被覆盖。
