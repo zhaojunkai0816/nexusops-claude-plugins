@@ -7,7 +7,7 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
 ## 组成
 
 - **skills/**：vue skill 矩阵——
-  - `vue-coding-style`：主方法论（目录落位 / SFC 结构 / 命名 / 依赖方向 / 路由 / lint / 注释三层，含 lint-baseline 边界基线；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）。
+  - `vue-coding-style`：主方法论（目录落位 / SFC 结构 / 命名 / 依赖方向 / 路由 / lint / 注释三层，含分层边界基线，真相源在 ainmm:project-scaffold；注释门由项目 `eslint-plugin-jsdoc` 在 Gate1 `pnpm lint` 机械强制）。
   - `vue-state-management`：Pinia setup store/storeToRefs/$patch/Vuex 存量迁移。
   - `vue-performance`：v-if vs v-show/computed 拆分/虚拟滚动/懒加载/shallowRef。
   - `vue-test`：Vitest + @vue/test-utils。

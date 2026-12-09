@@ -37,7 +37,7 @@ src/
 - 共享判定：只本域用留 `views/<domain>/`，≥2 个业务域共用才提顶层。
 - 依赖单向是硬门，不是建议：`views/` → 顶层共享，反向与域间互引都由 lint 拦截。
   - `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 机械强制。
-  - 配置见 [`references/lint-baseline.md`](references/lint-baseline.md) 分层边界节。
+  - 配置见 `ainmm:project-scaffold` 的 Vue 标准「分层边界基线」节。
   - 项目已有同方向配置就跳过，不重复追加。
   - 参数 >4 收拢成参数对象，逐次追加参数是 AI 补丁膨胀的主因。
 - 公共组件用文件夹管理：`components/Foo/` 下 `Foo.vue` + `index.ts` 暴露。
@@ -52,7 +52,7 @@ src/
 项目既有约定优先于本规范，本规范只补项目没覆盖的部分。按下列分流：
 
 - 项目已有命名/目录/lint 约定：跟随项目，读到什么用什么，不按本规范强改存量。
-- 项目无 lint 基线：按 [`references/lint-baseline.md`](references/lint-baseline.md) 起步。
+- 项目无 lint 基线：按 `ainmm:project-scaffold` 的 Vue 标准起步。
 - 项目不能装 lint：按「无基线兜底」人工核查，全绿等同 Gate1 通过。
 - 文件路由框架（Nuxt/Umi/Next）：页面落框架目录，其余规则不变。
 - Vue 2 存量：新代码禁 options API，改到的组件按迁移条款重写。
@@ -161,7 +161,7 @@ import 路径的字母大小写是跨 OS 隐蔽故障，比命名风格更容易
 
 - Vue 3 改子组件/组件库样式统一 `:deep(.el-table__row)`。
 - 穿透只用于定向覆盖组件库内部结构，主题级定制走组件库 css 变量。
-- 关键规则、prettier 与分层边界全文见 [`references/lint-baseline.md`](references/lint-baseline.md)。
+- 关键规则、prettier 与分层边界全文见 `ainmm:project-scaffold` 的 Vue 标准。
 - 新项目按基线起步，已有配置以项目为准。
 - 样式不硬编码：颜色/间距走项目设计 token / 组件库变量，禁裸 `style="color:'#xxx'"` 硬编码（主题/暗色切换失效）。
   - 具体样式体系按项目既有（Grep 现状）。

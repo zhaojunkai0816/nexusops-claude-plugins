@@ -44,7 +44,7 @@ src/
 - 依赖方向单向：页面域只引本域 + 顶层共享。
 - 顶层共享禁引 `pages/`。页面域之间不互相 import，需要共享提升到顶层。
 - 分层方向由 `eslint-plugin-boundaries` + `import/no-cycle` 在 Gate1 `pnpm lint` 强制。
-- 落分层边界 + 参数上限的 lint 基线时必读 [`react-lint-baseline`](references/react-lint-baseline.md)。
+- 落分层边界 + 参数上限的 lint 基线时必读 `ainmm:project-scaffold` 的 React 标准。
 - 只写组件、不动 lint 配置时跳过该 reference。
 - 目录结构、命名按项目既有模式（Grep `src/` 现状）。
 - 文件路由框架沿用其路由目录：Umi `src/pages/`、Next `app/`、Nuxt `pages/`，域名目录就地组织，不另建并行体系。

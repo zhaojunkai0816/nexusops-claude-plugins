@@ -193,6 +193,48 @@ export default [
 
 - vitest + jsdom 环境 + `@testing-library/jest-dom`（setup 文件引入）；测试目录起步 `tests/`。
 
+## 六、分层边界基线（eslint-plugin-boundaries）
+
+`react:react-coding-style` 目录组织的机器投影：分层方向、参数上限（>4 收拢参数对象）、循环依赖三件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
+
+```js
+// eslint.config.mjs 追加（flat config；目录与页面框架按项目实际改，方向语义不变）
+import boundaries from 'eslint-plugin-boundaries'
+
+{
+  files: ['src/**/*.{ts,tsx}'],
+  plugins: { boundaries },
+  settings: {
+    'boundaries/include': ['src/**/*.{ts,tsx}'],
+    'boundaries/elements': [
+      { type: 'shared', pattern: ['src/{api,components,hooks,layouts,stores,styles,types,utils}/**'], mode: 'full' },
+      { type: 'router', pattern: ['src/router/**'], mode: 'full' },
+      { type: 'domain', pattern: ['src/pages/(*):domain/**'], mode: 'full' },
+    ],
+  },
+  rules: {
+    'boundaries/element-types': [
+      'error',
+      {
+        default: 'disallow',
+        message: '${file.type}(${file.domain}) 禁止依赖 ${dependency.type}(${dependency.domain})——跨域共享先提顶层',
+        rules: [
+          { from: 'domain', allow: ['shared', 'same'] },
+          { from: 'shared', allow: ['shared'] },
+          { from: 'router', allow: ['shared', 'domain'] },
+        ],
+      },
+    ],
+    'max-params': ['error', 4],
+    'import/no-cycle': ['error', { maxDepth: 1 }],
+  },
+}
+```
+
+- `allow: ['same']` 指捕获域相同的实例；文件路由框架（Next `app/` 等）把 `domain` pattern 对齐路由目录，`router` 对应路由清单文件。
+- 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
+- 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
+
 ## Checklist
 
 - [ ] Node ≥24 + pnpm + Vite 8 + React 19 + TS 6 + Tailwind 4，版本对表无漂移。
