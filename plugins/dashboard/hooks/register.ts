@@ -66,7 +66,7 @@ export function portCandidates(): number[] {
 export function commandSpec(): { name: string; description: string } {
   return {
     name: 'dashboard',
-    description: '启动并打开 NexusOps 项目驾驶舱（总览 / 覆盖率 / Hooks 门禁 / 观测台账）',
+    description: '启动并打开 NexusOps 项目驾驶舱（总览 / 会话 / 覆盖率 / Hooks 门禁 / 观测台账）',
   }
 }
 

@@ -1,6 +1,6 @@
 # dashboard
 
-`/dashboard` 启动并打开 NexusOps 项目驾驶舱网页：总览、覆盖率（轮次/明细/趋势/实时热区）、Hooks 门禁流水与观测台账。
+`/dashboard` 启动并打开 NexusOps 项目驾驶舱网页：总览、会话（轨迹/子代理/Skill）、覆盖率（轮次/明细/趋势/实时热区）、Hooks 门禁流水与观测台账。
 
 ## 用法
 
@@ -15,7 +15,12 @@
 - 已在运行 → 直接复用并打开页面（多会话、重复执行不打架）。
 - 服务随 Claude Code 会话结束而退出，不留守后台进程。
 
-页面是只读台账 UI：覆盖率数据来自 `nexusops-autotest-loop-cli` 写入的覆盖率台账（`.autotest-loop/coverage.db` 或 `project.yaml` 配置路径）；Hooks 读取当前项目的 `.claude/logs/hook/`，观测读取本机 `~/.nexusops/observation/`。没有覆盖率台账时仍可打开，覆盖率模块显示空态。
+页面是只读台账 UI：会话读取本机 `~/.claude/projects/` 的 transcript（主会话 + 子代理），覆盖率数据来自 `nexusops-autotest-loop-cli` 写入的覆盖率台账（`.autotest-loop/coverage.db` 或 `project.yaml` 配置路径）；Hooks 读取当前项目的 `.claude/logs/hook/`，观测读取本机 `~/.nexusops/observation/`。没有覆盖率台账时仍可打开，覆盖率模块显示空态。
+
+会话模块包含：
+
+- 会话列表：本项目的会话轨迹，按时间 / skill / 子代理筛选。
+- 会话详情：对话与工具时间线、子代理树、每个子代理触发的 skill、Hook 流水。
 
 ## 前置
 
