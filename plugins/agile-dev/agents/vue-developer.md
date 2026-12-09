@@ -31,7 +31,7 @@ skills:
 
 - `vue:vue-coding-style` 已由 frontmatter `skills:` 预载，覆盖组合式 API、目录落位、状态归属、就近 API 和四步验证。运行时不支持 `skills:` 时，例如 ZCode，先用 Skill 工具加载，未加载不写码。
 - 创建或修改 store、搬迁共享状态、判定状态是否提升时，加载 `vue:vue-pinia`。
-- 性能评估为「有」或任务本身是性能专项时，加载 `vue:vue-performance`。评估为「无」也要记录结论；四问见 `vue:vue-coding-style` 第十二节。
+- 性能评估为「有」或任务本身是性能专项时，加载 `vue:vue-performance`。评估为「无」也要记录结论；四问见 `vue:vue-coding-style` 的「十一、分批编码与四步验证」节。
 - 写 Vue 组件测试时加载 `vue:vue-test`，同时加载 `web:web-unit-test` 补通用测试层：分层、断言、mock、覆盖率和 AC 追溯。红-绿-重构加载 `tdd:tdd`。
 - story 有 `ui-states.json` 时加载 `ui:ui-states`。UI 视觉或交互批次加载 `ui:ui-design`；项目装了 `impeccable` 或 `ui-style-presets` 时一并使用。条件 skill 未安装时，按项目既有模式执行，并说明缺的是哪一个。
 - 改 Dockerfile、nginx 或 compose 时加载 `devops:docker`。做反调试或反爬时加载 `security:frontend-anti-tamper`；需要图标资产时加载 `lucide-icons:lucide-icons`；写 Playwright UI 测试时加载 `autotest:pytest-autotest`。

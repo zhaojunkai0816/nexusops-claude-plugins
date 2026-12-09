@@ -1,6 +1,6 @@
 ---
 name: vue-coding-style
-description: "Vue 3 组合式 API 编码方法论：目录落位、SFC 结构、命名、依赖方向、路由、lint、注释与分批验证。当用户要「写 Vue 组件、组织 Vue 项目目录、Vue 组件怎么命名、script setup 怎么写、路由怎么拆、ESLint 怎么配、注释怎么写、Pinia 状态放哪、排查 Vue 响应性踩坑」，或提到 Vue 3、Nuxt、composables、element-plus、data-testid、defineProps 时使用。"
+description: "Vue 3 组合式 API 编码方法论。当用户写 Vue 3 组件或页面、组织项目目录、起组件名、写 script setup、拆路由、配 ESLint、写注释、定 Pinia 状态放哪或排查响应性踩坑时加载；提到 Vue 3、Nuxt、composables、element-plus、data-testid、defineProps 时也加载。"
 user-invocable: false
 paths:
   - "**/*.vue"
@@ -33,9 +33,7 @@ src/
 ```
 
 - 只本域用留 `views/<domain>/`；≥2 个业务域共用才提顶层。
-- 依赖方向是硬门：`views/` 只能引本域与顶层共享，反向与域间互引由 lint 拦截。
-  - 规则由 eslint-plugin-boundaries、import/no-cycle、max-params 机械强制；项目已有同方向配置就跳过，不重复追加。
-  - 项目已有同方向配置就跳过，不重复追加。
+- 依赖方向是硬门：`views/` 只能引本域与顶层共享，反向与域间互引由 lint 拦截。规则由 eslint-plugin-boundaries、import/no-cycle、max-params 机械强制；项目已有同方向配置就跳过，不重复追加。
 - 参数 >4 收拢成参数对象，禁逐次追加参数。
 - 公共组件用 `components/Foo/` 下 `Foo.vue` 加 `index.ts`，引用方固定 `@/components/Foo`。
 - 文件路由框架沿用框架目录（Nuxt `pages/`、Umi `src/pages/`、Next `app/`），域名目录就地组织，不另建 `views/`。顶层共享与依赖方向不变。
@@ -45,10 +43,7 @@ src/
 项目既有约定优先，本规范只补没覆盖的部分：
 
 - 有约定跟随项目，不按本规范强改存量。
-- 项目无 lint 基线时，先落团队 ESLint 基线再写码；已有配置以项目为准。
-- 不能装 lint 按下方清单人工核，全绿等同类型检查加 lint 通过。
-- 文件路由框架页面落框架目录，其余规则不变。
-- Vue 2 存量新代码禁 options API，改到的组件按迁移条款重写。
+- 项目无 ESLint 基线时先落团队基线再写码；装不了 lint 就按下方清单人工核，全绿等同 lint 通过。
 
 无基线兜底清单：
 
@@ -91,7 +86,7 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 - 按项目既有库（Grep 确认），未定用 element-plus。
 - 只选一套，不混用。
-- 禁手搓基础控件：按钮、输入框、下拉、弹窗、表格、Toast、日期选择。
+- 禁手搓基础控件：按钮、输入框、下拉、弹窗、表格、Toast、日期选择。手搓的控件在无障碍、主题和手感上都对不齐组件库，后续维护成本翻倍。
 - 库内能组合就不自研；仍缺再自研，并在注释记录理由。
 - 表单 API 按项目既有用法。
 
@@ -210,10 +205,7 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 ## 十二、存量迁移（Vue 2 / options API）
 
-- 只维护不新增：新组件、新页面一律 Vue 3 组合式。
-- 改到即迁：只重写本次改动涉及的组件，不顺手重写无关组件。
-- 迁移期 options 顺序：name → components → props → data → computed → watch → 生命周期 → methods → render。props 用 `Object` 声明或 `PropType<T>`。
-- 全局 API 按 Vue 3 官方 mapping 替换，不保留双轨：`new Vue` → `createApp`，filters → 函数或 computed，`$listeners` → `$attrs`。
+只改到 Vue 2 或 options API 存量组件时读 [`references/vue2-migration.md`](references/vue2-migration.md)：只维护不新增、改到即迁、迁移期 options 顺序与全局 API mapping 替换。新项目、纯 Vue 3 组合式代码不加载。
 
 ## 十三、反模式
 

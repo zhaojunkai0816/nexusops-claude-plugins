@@ -1,6 +1,6 @@
 ---
 name: vue-test
-description: "Vue 组件测试：@vue/test-utils 的 mount/stubs/emitted、Pinia store 测试、Vue composable 与 useRouter 注入。当用户要写 Vue 组件单测、断言 emitted 事件、测 Vue store 或 composable、排查 Vue 测试环境报错时使用。"
+description: "Vue 组件测试。当用户写 Vue 组件单测、断言 emitted 事件、测 store 或 composable、排查 Vue 测试环境报错时加载；提到 @vue/test-utils、mount、stubs、useRouter 注入时也加载。"
 user-invocable: false
 ---
 

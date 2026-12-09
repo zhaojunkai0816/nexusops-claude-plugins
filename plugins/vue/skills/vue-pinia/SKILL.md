@@ -1,6 +1,6 @@
 ---
 name: vue-pinia
-description: "Vue 共享状态管理：Pinia setup store 的组织、拆分与消费，Vuex 存量迁移。当用户要「Pinia store 怎么写、状态放哪、全局状态、跨组件共享状态、$patch、store 怎么拆模块、Pinia 还是 Vuex、Vuex 怎么迁 Pinia」，或提到状态管理、Pinia、Vuex、store 时使用。"
+description: "Vue 共享状态管理。当用户写 Pinia setup store、定状态放哪、管全局或跨组件共享状态、用 $patch、拆 store 模块，或问 Pinia 还是 Vuex、Vuex 怎么迁 Pinia 时加载；提到状态管理、store 时也加载。"
 user-invocable: false
 ---
 

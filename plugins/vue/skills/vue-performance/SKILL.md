@@ -1,6 +1,6 @@
 ---
 name: vue-performance
-description: "Vue 性能优化方法论：先取证再优化。当用户要「Vue 页面卡、首屏慢、包体积大、列表几千条卡顿、组件懒加载、按需引入、性能优化」，或提到虚拟滚动、shallowRef、懒加载、白屏优化时使用。"
+description: "Vue 性能优化方法论。当用户遇到 Vue 页面卡、首屏慢、包体积大、列表几千条卡顿，或要组件懒加载、按需引入、性能优化时加载；提到虚拟滚动、shallowRef、白屏优化时也加载。"
 user-invocable: false
 ---
 
