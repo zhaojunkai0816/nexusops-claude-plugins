@@ -77,7 +77,7 @@ def main() -> int:
         with open(MARKETPLACE, encoding="utf-8") as f:
             marketplace = json.load(f)
     except Exception as e:  # noqa: BLE001
-        print(f"❌ marketplace.json 解析失败: {e}")
+        print(f"[FAIL] marketplace.json 解析失败: {e}")
         return 1
 
     mk = {p["name"]: p for p in marketplace.get("plugins", [])}
@@ -127,11 +127,11 @@ def main() -> int:
             problems.append(f"[{name}] marketplace 注册但磁盘无 plugins/{name}/ 或 external_plugins/{name}/")
 
     if problems:
-        print(f"❌ {len(problems)} 处不一致：")
+        print(f"[FAIL] {len(problems)} 处不一致：")
         for p in problems:
             print(f"  - {p}")
         return 1
-    print(f"✅ {len(on_disk)} 个插件 plugin.json ↔ marketplace.json 逐字一致，无僵尸/漏注册条目")
+    print(f"[PASS] {len(on_disk)} 个插件 plugin.json ↔ marketplace.json 逐字一致，无僵尸/漏注册条目")
     hints = []
     for root_name in PLUGIN_ROOTS:
         skills = skill_names_by_plugin(root_name)
@@ -139,7 +139,7 @@ def main() -> int:
             if owner == root_name and not os.path.isfile(os.path.join(ROOT, root_name, d, "upstream.json")):
                 hints += mandatory_dep_hints(d, root_name, pj, skills)
     if hints:
-        print(f"⚠️ {len(hints)} 条提醒（必载 skill 所属插件未进 dependencies，不阻塞）：")
+        print(f"[WARN] {len(hints)} 条提醒（必载 skill 所属插件未进 dependencies，不阻塞）：")
         for h in hints:
             print(f"  - {h}")
     return 0

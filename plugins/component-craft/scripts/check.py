@@ -188,7 +188,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"    ERROR {m}")
         for m in r["warnings"]:
             print(f"    WARN  {m}")
-    print(f"\n合计 {len(results)} 个目标：{error_count} ERROR / {warning_count} WARN")
+    summary_level = "FAIL" if error_count else ("WARN" if warning_count else "PASS")
+    print(f"\n[{summary_level}] 合计 {len(results)} 个目标：{error_count} ERROR / {warning_count} WARN")
     return 1 if error_count else 0
 
 

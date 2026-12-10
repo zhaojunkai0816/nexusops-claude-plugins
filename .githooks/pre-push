@@ -18,6 +18,6 @@ git rev-parse -q --verify HEAD >/dev/null 2>&1 || exit 0
 behind="$(git rev-list --count "HEAD..$upstream" 2>/dev/null)" || exit 0
 [ "$behind" -gt 0 ] || exit 0
 
-echo "✖ 远端 $upstream 有 $behind 个本地没有的新提交，现在推会被拒——先同步再推：" >&2
+echo "[FAIL] 远端 $upstream 有 $behind 个本地没有的新提交，现在推会被拒——先同步再推：" >&2
 echo "  git pull --rebase   （工作区有未提交改动时先提交或 stash）" >&2
 exit 1

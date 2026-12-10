@@ -370,11 +370,11 @@ def report(path: str, errors: List[str], warnings: List[str]) -> None:
     """输出单文件检查结果。"""
     rel = os.path.relpath(path)
     if errors:
-        print(f"❌ {rel}")
+        print(f"[FAIL] {rel}")
     elif warnings:
-        print(f"⚠️  {rel}")
+        print(f"[WARN] {rel}")
     else:
-        print(f"✅ {rel}")
+        print(f"[PASS] {rel}")
     for error in errors:
         print(f"    ERROR {error}")
     for warning in warnings:
@@ -396,9 +396,9 @@ def main() -> int:
         total_err += len(errors)
         total_warn += len(warnings)
     if total_err:
-        print(f"\n❌ {len(targets)} 个 agent：{total_err} ERROR / {total_warn} WARN")
+        print(f"\n[FAIL] {len(targets)} 个 agent：{total_err} ERROR / {total_warn} WARN")
         return 1
-    print(f"\n✅ {len(targets)} 个 agent 无 ERROR（{total_warn} 处 WARN）")
+    print(f"\n[PASS] {len(targets)} 个 agent 无 ERROR（{total_warn} 处 WARN）")
     return 0
 
 

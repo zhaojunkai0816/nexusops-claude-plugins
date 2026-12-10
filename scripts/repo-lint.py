@@ -36,6 +36,8 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           harness:project-harness 的 references/collaboration/context-layering.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:project-harness 的
                           references/collaboration/retired-contracts.md 改现行口径；ADR 等历史载体豁免
+  repo-output-badge       脚本用户可见输出禁 emoji 与对勾/叉号/三角等视觉符号——统一用
+                          [PASS] / [INFO] / [WARN] / [ERROR] / [FAIL]（日志级别风格，字符级判定）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -189,6 +191,7 @@ LEGACY_RULE_IDS = {
     "R25": "repo-user-facing-verdict",
     "R27": "repo-skill-reference-linked",
     "R28": "repo-host-launcher-sync",
+    "R29": "repo-output-badge",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -528,6 +531,7 @@ RULE_LABELS = {
     "repo-context-carrier": "常驻层语义近重复",
     "repo-stale-policy": "退役契约旧口径",
     "repo-prose-layout": "正文排版启发式",
+    "repo-output-badge": "脚本输出视觉符号",
 }
 
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
@@ -553,14 +557,15 @@ def excerpt_around(line, match, before=12, after=36):
     return f"{'…' if start else ''}{snippet}{'…' if end < len(line) else ''}"
 
 
-def print_grouped(entries, marker):
+def print_grouped(entries, level):
     """按规则分组输出条目（组头带标签、条数与 WARN 档处置指引）。"""
+    marker = f"[{level}]"
     by_rule = {}
     for rule, message in entries:
         by_rule.setdefault(rule, []).append(message)
     for rule in sorted(by_rule):
         label = RULE_LABELS.get(rule, "")
-        hint = RULE_HINTS.get(rule, "") if marker.strip() == "⚠️" else ""
+        hint = RULE_HINTS.get(rule, "") if level == "WARN" else ""
         head = f"{marker} [{rule}] {label}（{len(by_rule[rule])} 条）"
         print(f"{head}——{hint}" if hint else head)
         for message in by_rule[rule]:
@@ -1836,12 +1841,57 @@ def check_r24_stale_policy(plugins):
             )
 
 
+def _iter_output_scripts():
+    """遍历用户可见输出所在的脚本（仓库 scripts、.githooks、插件 scripts 目录）。"""
+    for base in ("scripts", ".githooks", "plugins"):
+        for dirpath, dirnames, filenames in os.walk(os.path.join(ROOT, base)):
+            dirnames[:] = [d for d in dirnames if d not in {"tests", "__pycache__", "node_modules", "dist"}]
+            rel_dir = os.path.relpath(dirpath, ROOT)
+            parts = rel_dir.split(os.sep)
+            if "scripts" not in parts and not rel_dir.startswith(".githooks"):
+                continue
+            for name in filenames:
+                if rel_dir.startswith(".githooks") or os.path.splitext(name)[1] in {".py", ".sh", ".mjs", ".ts"}:
+                    yield os.path.join(dirpath, name)
+
+
+def check_r29_output_badge():
+    """repo-output-badge：脚本用户可见输出禁 emoji / 对勾 / 叉号 / 三角等视觉符号，统一用五种徽章。"""
+    symbols = re.compile("[\\u2705\\u274c\\u26a0\\u2139\\u2714\\u2716\\u2717\\u2713\\u2718\\u2298\\u25b6\\U0001F527]")
+    output_call = re.compile(
+        r"(?:^|[\s;(])"
+        r"(?:print|printf|echo|console\.(?:log|error|warn)|sys\.(?:stdout|stderr)\.write|"
+        r"(?:lines|out|parts|rows|buf|buffer)\.push)\b"
+    )
+    for full in _iter_output_scripts():
+        rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
+        try:
+            text = read_text(full)
+        except (OSError, UnicodeDecodeError):
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            stripped = line.lstrip()
+            if stripped.startswith(("#", "//", "/*", "*")):
+                continue
+            if output_call.search(line) is None:
+                continue
+            hit = symbols.search(line)
+            if hit is not None:
+                problems.append(
+                    (
+                        "repo-output-badge",
+                        f"{rel_path}:{lineno} 输出含视觉符号「{hit.group()}」——"
+                        "统一用 [PASS] / [INFO] / [WARN] / [ERROR] / [FAIL]",
+                    )
+                )
+
+
 def main():
     """跑全部 repo 规则组检查并输出分组结果；ERROR 命中退出码 1，否则 0。"""
     global problems, warnings
     plugins = plugin_dirs()
     for message in CONFIG_WARNINGS:
-        print(f"⚠️  配置：{message}")
+        print(f"[WARN] 配置：{message}")
     if CONFIG_WARNINGS:
         print()
     check_r2_skill_lines(plugins)
@@ -1858,6 +1908,7 @@ def main():
     check_r16_git_hooks()
     check_r17_hook_log_guardian_only(plugins)
     check_r28_host_launcher_sync(plugins)
+    check_r29_output_badge()
     check_r18_component_reference_target(plugins)
     check_r19_prose_structure(plugins)
     check_r20_command_boundary_matrix(plugins)
@@ -1874,39 +1925,39 @@ def main():
 
     if IGNORE_WARNINGS:
         for warning in IGNORE_WARNINGS:
-            print(f"⚠️  ignore 配置：{warning}")
+            print(f"[WARN] ignore 配置：{warning}")
         print()
     if exempted:
-        print(f"ℹ️  已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
+        print(f"[INFO] 已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
     if warnings:
         if CHANGED_ONLY:
             changed = _changed_files()
             scoped = [(rule, message) for rule, message in warnings if _warning_in_scope(message, changed)]
             if scoped:
-                print(f"⚠️  本次提交命中 {len(scoped)} 条提醒（仅提示、不阻塞）\n")
-                print_grouped(scoped, "⚠️ ")
+                print(f"[WARN] 本次提交命中 {len(scoped)} 条提醒（仅提示、不阻塞）\n")
+                print_grouped(scoped, "WARN")
             rest = len(warnings) - len(scoped)
             if rest:
-                print(f"… 另有 {rest} 条存量提醒未命中本次提交（全量见 bash scripts/verify.sh）\n")
+                print(f"[INFO] 另有 {rest} 条存量提醒未命中本次提交（全量见 bash scripts/verify.sh）\n")
         elif VERBOSE:
-            print(f"⚠️  WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
-            print_grouped(warnings, "⚠️ ")
+            print(f"[WARN] WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
+            print_grouped(warnings, "WARN")
         else:
-            print(f"⚠️  WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；明细用 --verbose）")
+            print(f"[WARN] WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；明细用 --verbose）")
             print_warning_counts(warnings)
     if problems:
-        print_grouped(problems, "❌ ")
+        print_grouped(problems, "ERROR")
 
     counts_text = _counts_text
 
     if problems:
         tail = f"；已豁免 {len(exempted)} 条" if exempted else ""
         print(
-            f"❌ repo-lint 未通过：{len(problems)} 条 ERROR 拦截"
+            f"[FAIL] repo-lint 未通过：{len(problems)} 条 ERROR 拦截"
             f"（{counts_text(problems)}；另有 {len(warnings)} 条提醒{tail}）"
         )
         return 1
-    summary = f"✅ repo-lint 全绿（{len(plugins)} 个插件；{len(warnings)} 条提醒"
+    summary = f"[PASS] repo-lint 全绿（{len(plugins)} 个插件；{len(warnings)} 条提醒"
     detail = counts_text(warnings) if warnings else ""
     if exempted:
         detail = (detail + "；" if detail else "") + f"已豁免 {len(exempted)} 条"

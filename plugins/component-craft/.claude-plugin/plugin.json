@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "component-craft",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "组件（skill、command、agent）设计、评审评分与优化一体插件：designer 在隔离上下文写，reviewer 在隔离上下文评分，design 与 optimize 两个入口；插件级与项目级通用。",
   "author": {
     "name": "zhaojunkai"

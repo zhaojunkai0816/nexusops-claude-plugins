@@ -35,7 +35,7 @@ usage() {
 }
 
 die() {
-  echo "✘ $*" >&2
+  echo "[FAIL] $*" >&2
   exit 1
 }
 
@@ -128,7 +128,7 @@ command -v claude >/dev/null 2>&1 || die "claude CLI 不可用——先安装 / 
 command -v jq >/dev/null 2>&1 || die "jq 未安装——brew install jq"
 
 if [ "$refresh" -eq 1 ]; then
-  printf '▶ 刷新 marketplace %s … ' "$MARKETPLACE"
+  printf '== 刷新 marketplace %s … ' "$MARKETPLACE"
   if claude plugin marketplace update "$MARKETPLACE" >/dev/null 2>&1; then
     echo "完成"
   else
@@ -264,11 +264,11 @@ if [ "$prune_disabled" -eq 1 ]; then
     fi
     if [ "$alive" -eq 1 ]; then
       kept=$((kept + 1))
-      printf '  ·  %-18s[%-7s] %s\n' "$name" "$scope" "${note:-启用中，保留}"
+      printf '  [INFO]  %-18s[%-7s] %s\n' "$name" "$scope" "${note:-启用中，保留}"
       continue
     fi
     if [ "$dry" -eq 1 ]; then
-      printf '  ⊘  %-18s[%-7s] 装而未启用（dry-run，将删除）\n' "$name" "$scope"
+      printf '  [INFO]  %-18s[%-7s] 装而未启用（dry-run，将删除）\n' "$name" "$scope"
       continue
     fi
     if [ "$scope" = "user" ]; then
@@ -280,10 +280,10 @@ if [ "$prune_disabled" -eq 1 ]; then
     fi
     if [ "$rc" -eq 0 ]; then
       removed=$((removed + 1))
-      printf '  ✔  %-18s[%-7s] 装而未启用，已删除\n' "$name" "$scope"
+      printf '  [PASS]  %-18s[%-7s] 装而未启用，已删除\n' "$name" "$scope"
     else
       prune_failed=$((prune_failed + 1))
-      printf '  ✘  %-18s[%-7s] 删除失败（exit %d）；手动跑：cd %s && claude plugin uninstall %s -s %s -y\n' \
+      printf '  [FAIL]  %-18s[%-7s] 删除失败（exit %d）；手动跑：cd %s && claude plugin uninstall %s -s %s -y\n' \
         "$name" "$scope" "$rc" "${project:-.}" "$id" "$scope"
     fi
   done <"$tmp/plan.sorted"
@@ -292,14 +292,14 @@ if [ "$prune_disabled" -eq 1 ]; then
     echo ""
     echo "清理失效安装记录（项目目录已不存在）："
     while IFS=$'\x1f' read -r id scope project; do
-      printf '  ✔  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
+      printf '  [PASS]  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
     done <"$tmp/pruned"
   fi
   if [ -s "$tmp/skipped" ]; then
     echo ""
     echo "跳过："
     while IFS=$'\x1f' read -r id scope reason; do
-      printf '  ⊘  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
+      printf '  [INFO]  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
     done <"$tmp/skipped"
   fi
   echo ""
@@ -342,10 +342,10 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
   if [ "$(jq -r '.outcome // empty' <<<"$line" 2>/dev/null)" = "ok" ]; then
     if [ "$(jq -r '.updateOutcome // "updated"' <<<"$line")" = "up_to_date" ]; then
       uptodate=$((uptodate + 1))
-      printf '  ·  %-18s[%-7s] 已是 %s\n' "$name" "$scope" "$(jq -r '.newVersion // "?"' <<<"$line")"
+      printf '  [INFO]  %-18s[%-7s] 已是 %s\n' "$name" "$scope" "$(jq -r '.newVersion // "?"' <<<"$line")"
     else
       updated=$((updated + 1))
-      printf '  ✔  %-18s[%-7s] %s → %s\n' "$name" "$scope" \
+      printf '  [PASS]  %-18s[%-7s] %s → %s\n' "$name" "$scope" \
         "$(jq -r '.oldVersion // "?"' <<<"$line")" "$(jq -r '.newVersion // "?"' <<<"$line")"
     fi
   else
@@ -361,15 +361,15 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
         if (cd "$project" && claude plugin uninstall "$id" -s "$scope") >/dev/null 2>&1; then cleaned=1; fi
       fi
       if [ "$cleaned" -eq 1 ]; then
-        printf '  ✔  %-18s[%-7s] marketplace 已无此插件，残留安装已清理\n' "$name" "$scope"
+        printf '  [PASS]  %-18s[%-7s] marketplace 已无此插件，残留安装已清理\n' "$name" "$scope"
       else
-        printf '  ⊘  %-18s[%-7s] marketplace 已无此插件，自动清理失败；手动跑：cd %s && claude plugin uninstall %s -s %s\n' \
+        printf '  [FAIL]  %-18s[%-7s] marketplace 已无此插件，自动清理失败；手动跑：cd %s && claude plugin uninstall %s -s %s\n' \
           "$name" "$scope" "${project:-.}" "$id" "$scope"
       fi
     else
       failed=$((failed + 1))
       [ -n "$msg" ] || msg="exit $rc"
-      printf '  ✘  %-18s[%-7s] 失败：%s\n' "$name" "$scope" "$msg"
+      printf '  [FAIL]  %-18s[%-7s] 失败：%s\n' "$name" "$scope" "$msg"
     fi
   fi
 done <"$tmp/plan.sorted"
@@ -380,7 +380,7 @@ if [ -s "$tmp/pruned" ]; then
   echo "清理失效安装记录（项目目录已不存在）："
   while IFS=$'\x1f' read -r id scope project; do
     pruned_count=$((pruned_count + 1))
-    printf '  ✔  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
+    printf '  [PASS]  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
   done <"$tmp/pruned"
 fi
 
@@ -389,7 +389,7 @@ if [ "$dry" -eq 1 ]; then
     echo ""
     echo "跳过："
     while IFS=$'\x1f' read -r id scope reason; do
-      printf '  ⊘  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
+      printf '  [INFO]  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
     done <"$tmp/skipped"
   fi
   exit 0
@@ -401,13 +401,13 @@ if [ -s "$tmp/skipped" ]; then
   echo "跳过："
   while IFS=$'\x1f' read -r id scope reason; do
     skipped=$((skipped + 1))
-    printf '  ⊘  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
+    printf '  [INFO]  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
   done <"$tmp/skipped"
 fi
 
 echo ""
 echo "合计：更新 $updated · 已最新 $uptodate · 失效 $((stale + pruned_count)) · 失败 $failed · 跳过 $skipped"
 if [ "$updated" -gt 0 ]; then
-  echo "⚠ 改动需重启 Claude Code 才生效"
+  echo "[WARN] 改动需重启 Claude Code 才生效"
 fi
 [ "$failed" -eq 0 ]

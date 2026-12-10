@@ -50,9 +50,9 @@ def main() -> int:
         failed.append("仓库自检")
 
     if failed:
-        print(f"\n❌ 提交前检查未通过：{'、'.join(failed)}")
+        print(f"\n[FAIL] 提交前检查未通过：{'、'.join(failed)}")
         return 1
-    print("\n✅ 提交前检查全绿（清单 + docs 规范 + 仓库自检）")
+    print("\n[PASS] 提交前检查全绿（清单 + docs 规范 + 仓库自检）")
     return 0
 
 

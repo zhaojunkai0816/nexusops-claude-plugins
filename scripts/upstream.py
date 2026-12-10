@@ -160,7 +160,7 @@ def cmd_check(names):
         local_sha = meta.get("vendored_sha", "")
         latest_sha, latest_date, latest_msg = upstream_latest_for_path(meta)
         if local_sha == latest_sha:
-            print(f"✓ {meta['name']}：已是上游最新（{latest_sha[:8]} {latest_date[:10]}）")
+            print(f"[PASS] {meta['name']}：已是上游最新（{latest_sha[:8]} {latest_date[:10]}）")
         else:
             outdated += 1
             print(f"↑ {meta['name']}：有更新")
@@ -312,7 +312,7 @@ def cmd_update(names, no_mirror):
     if not targets:
         sys.exit("错误：没有指定要更新的插件（用 update <name>... 或 update --all）")
     for plugin_dir, meta in targets:
-        print(f"▶ 更新 {meta['name']} ← {meta['upstream_repo']}")
+        print(f"== 更新 {meta['name']} ← {meta['upstream_repo']}")
         src_root = clone_upstream(meta, no_mirror)
         src = src_root / meta["upstream_path"]
         if not src.is_dir():
@@ -348,12 +348,12 @@ def cmd_update(names, no_mirror):
             where = "skills/"
         else:
             where = f"skills/{skill_dir}/"
-        print(f"    ✓ 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
-        print(f"    ✓ 路径改写命中：{', '.join(changed) if changed else '（无）'}")
+        print(f"    [PASS] 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
+        print(f"    [PASS] 路径改写命中：{', '.join(changed) if changed else '（无）'}")
         if pruned:
-            print(f"    ✓ 裁剪（exclude/include）：{len(pruned)} 个文件（{pruned[0]} 等）")
+            print(f"    [PASS] 裁剪（exclude/include）：{len(pruned)} 个文件（{pruned[0]} 等）")
         if flattened:
-            print(f"    ✓ flatten 上提：{len(flattened)} 个文件（{flattened[0]} 等）")
+            print(f"    [PASS] flatten 上提：{len(flattened)} 个文件（{flattened[0]} 等）")
 
     validate_manifests()
 
@@ -367,10 +367,10 @@ def validate_manifests():
             plugin = json.load(f)
         name = plugin["name"]
         if name not in registry:
-            print(f"    ⚠ {name} 未注册进 marketplace.json")
+            print(f"    [WARN] {name} 未注册进 marketplace.json")
         elif plugin["version"] != registry[name]["version"] or plugin["description"] != registry[name]["description"]:
-            print(f"    ⚠ {name} 的 version/description 与 marketplace.json 不一致，须逐字同步")
-    print("✓ 清单自检完成")
+            print(f"    [WARN] {name} 的 version/description 与 marketplace.json 不一致，须逐字同步")
+    print("[PASS] 清单自检完成")
 
 
 def cmd_diff(names, no_mirror):
@@ -382,10 +382,10 @@ def cmd_diff(names, no_mirror):
     for plugin_dir, meta in discover(set(names) if names else None):
         target = local_target(plugin_dir, meta)
         if not target.is_dir():
-            print(f"✗ {meta['name']}：缺 {target.relative_to(plugin_dir)}/，先 update")
+            print(f"[FAIL] {meta['name']}：缺 {target.relative_to(plugin_dir)}/，先 update")
             bad += 1
             continue
-        print(f"▶ 核对 {meta['name']}：内容 ?= 上游 {meta.get('vendored_sha', '?')[:8]} + 已声明改写")
+        print(f"== 核对 {meta['name']}：内容 ?= 上游 {meta.get('vendored_sha', '?')[:8]} + 已声明改写")
         src_root = clone_upstream(meta, no_mirror)
         src = src_root / meta["upstream_path"]
         for extra in meta.get("copy_extra", []):  # copy_extra 并进上游副本，不算差异
@@ -401,10 +401,10 @@ def cmd_diff(names, no_mirror):
             text=True,
         )
         if result.returncode == 0:
-            print("    ✓ 零差异")
+            print("    [PASS] 零差异")
         else:
             bad += 1
-            print("    ✗ 有差异（未登记的手改，update 会冲掉；或上游已更新，跑 update）：")
+            print("    [FAIL] 有差异（未登记的手改，update 会冲掉；或上游已更新，跑 update）：")
             for line in result.stdout.splitlines():
                 print("      " + line)
         shutil.rmtree(src_root, ignore_errors=True)

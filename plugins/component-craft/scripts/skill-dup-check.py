@@ -95,13 +95,13 @@ def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
     if not errors and dup_total >= SCATTER_WARN:
         warnings.append(f"散点重复 {dup_total} 行（疑似换词复述，人工判定）")
     if errors or warnings:
-        print(f"{'❌' if errors else '⚠️'} {skill_name}")
+        print(f"{'[FAIL]' if errors else '[WARN]'} {skill_name}")
         for e in errors:
             print(f"    ERROR {e}")
         for w in warnings:
             print(f"    WARN  {w}")
     else:
-        print(f"✅ {skill_name}")
+        print(f"[PASS] {skill_name}")
     return errors, warnings
 
 
@@ -161,10 +161,10 @@ def main() -> int:
         total_err += len(errs)
         total_warn += len(warns)
     if total_err:
-        print(f"\n❌ {len(targets)} skill：{total_err} ERROR / {total_warn} WARN")
+        print(f"\n[FAIL] {len(targets)} skill：{total_err} ERROR / {total_warn} WARN")
         print("    判据见 known-bad-patterns 二十五")
         return 1
-    print(f"\n✅ {len(targets)} 个 skill 无跨文件大段重复（{total_warn} 处 WARN）")
+    print(f"\n[PASS] {len(targets)} 个 skill 无跨文件大段重复（{total_warn} 处 WARN）")
     return 0
 
 

@@ -19,7 +19,7 @@ bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if command -v "$bin" >/dev/null 2>&1; then
   "$bin" commit || exit $?
 else
-  echo "⚠ nexusops-plugins CLI 不可用，提交纪律门已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
+  echo "[WARN] nexusops-plugins CLI 不可用，提交纪律门已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
 fi
 
 # docs 门：暂存区动了 docs/ 且 docs 根存在才跑（全量扫知识库，跨文件规则如链接完整性要求全树绿）
@@ -31,7 +31,7 @@ root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 if [ -n "$root" ] && [ -d "$root/docs" ]; then
   if [ -n "$(git -C "$root" diff --cached --name-only -- docs/)" ]; then
     "$kbin" docs check || {
-      echo "⚠ docs 知识库机检未通过：修完上面列出的必须修复项再提交（明细重看：nexusops-knowledge docs check）" >&2
+      echo "[WARN] docs 知识库机检未通过：修完上面列出的必须修复项再提交（明细重看：nexusops-knowledge docs check）" >&2
       exit 1
     }
   fi

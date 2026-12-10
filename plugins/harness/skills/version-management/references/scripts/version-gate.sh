@@ -16,7 +16,7 @@ MODE="${VERSION_GATE_MODE:-freeze}"
 POM_SYNC="${VERSION_GATE_POM_SYNC:-0}"
 bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 if ! command -v "$bin" >/dev/null 2>&1; then
-  echo "⚠ nexusops-plugins CLI 不可用，版本门禁已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
+  echo "[WARN] nexusops-plugins CLI 不可用，版本门禁已跳过（安装团队 CLI 后重试，或设 NEXUSOPS_RULES_BIN）" >&2
   exit 0
 fi
 args=(version check --mode "$MODE")

@@ -29,6 +29,8 @@ export default function format(results, context) {
   if (!lines.length) {
     return ''
   }
-  lines.push(`✖ ${errors + warnings} problems (${errors} errors, ${warnings} warnings)`)
+  lines.push(
+    `${errors > 0 ? '[FAIL]' : '[WARN]'} ${errors + warnings} problems (${errors} errors, ${warnings} warnings)`,
+  )
   return `${lines.join('\n')}\n`
 }

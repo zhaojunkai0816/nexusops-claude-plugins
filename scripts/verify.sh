@@ -78,11 +78,11 @@ find_python() {
 fail=0
 run() {
   echo
-  echo "▶ $*"
+  echo "== $*"
   if "$@"; then
-    echo "✔ 通过"
+    echo "[PASS] 通过"
   else
-    echo "✖ 失败：$*" >&2
+    echo "[FAIL] 失败：$*" >&2
     fail=1
   fi
 }
@@ -111,7 +111,7 @@ check_script_syntax() {
   }
   for f in "${files[@]}"; do
     if ! bash -n "$f"; then
-      echo "✖ 语法错误：$f" >&2
+      echo "[FAIL] 语法错误：$f" >&2
       bad=1
     fi
   done
@@ -133,11 +133,11 @@ check_script_portability() {
     [ "$f" = "scripts/verify.sh" ] && continue
     checked=$((checked + 1))
     if grep -q $'\r' "$f"; then
-      echo "✖ CRLF：$f" >&2
+      echo "[FAIL] CRLF：$f" >&2
       bad=1
     fi
     if grep -nE "$pattern" "$f"; then
-      echo "✖ 非跨平台写法：$f" >&2
+      echo "[FAIL] 非跨平台写法：$f" >&2
       bad=1
     fi
   done
@@ -172,7 +172,7 @@ resolve_base() {
 list_changed() {
   local base_ref changed_files
   if ! base_ref="$(resolve_base)"; then
-    echo "⚠ 找不到比较基线（origin/master / master），改为全量校验" >&2
+    echo "[WARN] 找不到比较基线（origin/master / master），改为全量校验" >&2
     list_self_developed
     return
   fi
@@ -187,7 +187,7 @@ list_changed() {
   )"
 
   if printf '%s\n' "$changed_files" | grep -qx '.claude-plugin/marketplace.json'; then
-    echo "⚠ marketplace.json 有变更，改为全量校验" >&2
+    echo "[WARN] marketplace.json 有变更，改为全量校验" >&2
     list_self_developed
     return
   fi
@@ -221,14 +221,14 @@ check_component_rules() {
   for checker in agent-check command-check; do
     script="plugins/component-craft/scripts/$checker.py"
     if [ ! -f "$script" ]; then
-      echo "✖ 组件机检脚本缺失：$script" >&2
+      echo "[FAIL] 组件机检脚本缺失：$script" >&2
       fail=1
       continue
     fi
     echo
-    echo "▶ $py $script"
+    echo "== $py $script"
     if ! "$py" "$script" "${targets[@]}"; then
-      echo "✖ 失败 ${checker}：ERROR 明细见上" >&2
+      echo "[FAIL] 失败 ${checker}：ERROR 明细见上" >&2
       fail=1
     fi
   done
@@ -242,16 +242,16 @@ validate_one() {
   fi
 
   echo
-  echo "▶ claude ${args[*]}"
+  echo "== claude ${args[*]}"
   if ! claude "${args[@]}"; then
-    echo "✖ 校验失败：$name" >&2
+    echo "[FAIL] 校验失败：$name" >&2
     fail=1
   fi
 
   if grep -q '"modules"' "plugins/$name/hooks/hooks.json" 2>/dev/null; then
-    echo "▶ claude plugin test plugins/$name"
+    echo "== claude plugin test plugins/$name"
     if ! claude plugin test "plugins/$name"; then
-      echo "✖ mod 测试失败：$name" >&2
+      echo "[FAIL] mod 测试失败：$name" >&2
       fail=1
     fi
   fi
@@ -264,7 +264,7 @@ check_official() {
     return
   fi
   if ! command -v claude >/dev/null 2>&1; then
-    echo "✖ claude CLI 不可用——装 Claude Code 后重跑，或加 --skip-official 跳过官方校验" >&2
+    echo "[FAIL] claude CLI 不可用——装 Claude Code 后重跑，或加 --skip-official 跳过官方校验" >&2
     fail=1
     return
   fi
@@ -298,7 +298,7 @@ check_official() {
 echo "总检根：$ROOT"
 
 py="$(find_python)" || {
-  echo "✖ python 不可用——先安装 Python 3.11+" >&2
+  echo "[FAIL] python 不可用——先安装 Python 3.11+" >&2
   exit 1
 }
 run "$py" scripts/precommit-check.py
@@ -310,7 +310,7 @@ check_official
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✖ 总检未通过——先修失败项，再 push / 发版" >&2
+  echo "[FAIL] 总检未通过——先修失败项，再 push / 发版" >&2
   exit 1
 fi
-echo "✔ 总检全绿"
+echo "[PASS] 总检全绿"

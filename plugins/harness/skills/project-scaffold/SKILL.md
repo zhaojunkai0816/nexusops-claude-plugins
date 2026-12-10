@@ -87,7 +87,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 ### 步骤 5：质量度量 CLI 检查
 
-按「三、公共检查」的质量度量 CLI 执行，必做。完成判据：doctor 无 `[缺失]`。
+按「三、公共检查」的质量度量 CLI 执行，必做。完成判据：doctor 无 `[FAIL]`。
 
 ### 步骤 6：全局架构篇（条件步，料齐即产）
 
@@ -154,7 +154,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 步骤 6：质量度量 CLI 检查
 
-按「三、公共检查」的质量度量 CLI 执行；已装齐则跳过（幂等）。完成判据：doctor 无 `[缺失]`。
+按「三、公共检查」的质量度量 CLI 执行；已装齐则跳过（幂等）。完成判据：doctor 无 `[FAIL]`。
 
 ### 步骤 7：lint 圈范围对账（条件步，机器级）
 
@@ -180,7 +180,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 质量度量 CLI
 
-必做，机器级一次装好、多项目复用。跑 `nexusops-insight metrics doctor`，检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录），确认 `crapper/`、`dryer/`、`mutator/` 三库齐备且 mutator 与 crapper 同级，确认项目 `.gitignore` 含 `.metrics/`。`[缺失]` 时跑 `nexusops-insight metrics install` 补齐，insight 不可用才手工 clone。网络不通即报阻塞，不继续：三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `code-quality:quality-metrics` 为准；已装齐则跳过（幂等）。
+必做，机器级一次装好、多项目复用。跑 `nexusops-insight metrics doctor`，检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录），确认 `crapper/`、`dryer/`、`mutator/` 三库齐备且 mutator 与 crapper 同级，确认项目 `.gitignore` 含 `.metrics/`。`[FAIL]` 时跑 `nexusops-insight metrics install` 补齐，insight 不可用才手工 clone。网络不通即报阻塞，不继续：三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `code-quality:quality-metrics` 为准；已装齐则跳过（幂等）。
 
 ## 四、标准速查
 

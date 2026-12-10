@@ -97,7 +97,7 @@ def _write_exec(path, body, dry_run):
 def _copy_script(src, name, project_scripts, force, dry_run):
     """复制脚本到项目 scripts/（已存在且未 force 跳过）。返回 True=写入/已就位。"""
     if not os.path.isfile(src):
-        print("  ✖ 门禁脚本缺失：%s" % src)
+        print("  [FAIL] 门禁脚本缺失：%s" % src)
         return False
     dst = os.path.join(project_scripts, name)
     if os.path.exists(dst) and not force:
@@ -126,7 +126,7 @@ def _render_hook(tpl_name, hook_dir, extra, force, dry_run):
     """渲染薄转发 hook 到 hook_dir（生成物可覆盖；非本工具生成且未 force 跳过）。"""
     tpl = os.path.join(GITHOOKS_TPL, tpl_name + ".tmpl")
     if not os.path.isfile(tpl):
-        print("  ✖ hook 模板缺失：%s" % tpl)
+        print("  [FAIL] hook 模板缺失：%s" % tpl)
         return False
     hook_name = tpl_name
     dst = os.path.join(hook_dir, hook_name)
@@ -156,7 +156,7 @@ def main(argv):
 
     root = _git_root(ns.project)
     if not root:
-        print("✖ 前置错误：%s 不是 git 仓库或路径不存在，无处安装 git hook。" % ns.project)
+        print("[FAIL] 前置错误：%s 不是 git 仓库或路径不存在，无处安装 git hook。" % ns.project)
         return 2
     project_scripts = os.path.join(root, "scripts")
     if ns.husky:
@@ -165,7 +165,7 @@ def main(argv):
     else:
         hook_dir = _hooks_dir(root)
         if not _inside(root, hook_dir):
-            print("✖ 前置错误：hooks 目录不在项目内：%s" % hook_dir)
+            print("[FAIL] 前置错误：hooks 目录不在项目内：%s" % hook_dir)
             print(
                 "  core.hooksPath 来自全局或上层配置。在本项目执行 "
                 "git config --local core.hooksPath <项目内目录>，或传 --husky <目录>；本工具不向项目外写 hook。"

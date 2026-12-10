@@ -129,13 +129,13 @@ def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
         for ln, w, frag in body_vocab_hits(md):
             errors.append(f"讨论语汇「{w}」（{os.path.relpath(md)}:{ln}）：{frag}…")
     if errors or warnings:
-        print(f"{'❌' if errors else '⚠️'} {skill_name}")
+        print(f"{'[FAIL]' if errors else '[WARN]'} {skill_name}")
         for e in errors:
             print(f"    ERROR {e}")
         for w in warnings:
             print(f"    WARN  {w}")
     else:
-        print(f"✅ {skill_name}")
+        print(f"[PASS] {skill_name}")
     return errors, warnings
 
 
@@ -195,10 +195,10 @@ def main() -> int:
         total_err += len(errs)
         total_warn += len(warns)
     if total_err:
-        print(f"\n❌ {len(targets)} skill：{total_err} ERROR / {total_warn} WARN")
+        print(f"\n[FAIL] {len(targets)} skill：{total_err} ERROR / {total_warn} WARN")
         print("    判据见 known-bad-patterns 八/十八/十九")
         return 1
-    print(f"\n✅ {len(targets)} 个 skill 措辞全部达标（{total_warn} 处 WARN）")
+    print(f"\n[PASS] {len(targets)} 个 skill 措辞全部达标（{total_warn} 处 WARN）")
     return 0
 
 

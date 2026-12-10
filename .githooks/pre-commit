@@ -12,7 +12,7 @@
 set -uo pipefail
 
 die() {
-  echo "✖ $*" >&2
+  echo "[FAIL] $*" >&2
   exit 1
 }
 

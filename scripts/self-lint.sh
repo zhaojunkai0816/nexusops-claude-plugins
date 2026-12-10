@@ -11,7 +11,7 @@
 set -uo pipefail
 
 die() {
-  echo "✖ $*" >&2
+  echo "[FAIL] $*" >&2
   exit 1
 }
 
@@ -39,7 +39,7 @@ if [ "${1:-}" = "--staged" ]; then
       plugins/*.mjs | scripts/*.mjs) mjs_targets+=("$file") ;;
     esac
   done < <(cd "$root" && git diff --cached --name-only --diff-filter=ACMR)
-  [ ${#mjs_targets[@]} -gt 0 ] || echo "· 本次提交无 .mjs 改动，跳过 eslint / prettier"
+  [ ${#mjs_targets[@]} -gt 0 ] || echo "[INFO] 本次提交无 .mjs 改动，跳过 eslint / prettier"
 else
   mjs_targets=("plugins/**/*.mjs" "scripts/**/*.mjs")
 fi
@@ -78,14 +78,14 @@ rules_bin="${NEXUSOPS_RULES_BIN:-}"
 md_targets="plugins docs README.md"
 [ -f AGENTS.md ] && md_targets="$md_targets AGENTS.md"
 [ -f MEMORY.md ] && md_targets="$md_targets MEMORY.md"
-# 成功时不回放逐文件 ✅（全仓约 600 行纯噪音），只留汇总；失败时原样输出诊断
+# 成功时不回放逐文件 [PASS]（全仓约 600 行纯噪音），只留汇总；失败时原样输出诊断
 # 新版 CLI 用 --quiet；旧版没有该开关（strict 解析会报错），用本地过滤兜底
 md_quiet=""
 "$rules_bin" md --help 2>/dev/null | grep -q -- '--quiet' && md_quiet="--quiet"
 md_log="$(mktemp)"
 # shellcheck disable=SC2086
 if (cd "$root" && "$rules_bin" md --check $md_targets --exclude docs/references $md_quiet) >"$md_log" 2>&1; then
-  grep -v -E '^✅ .*\.md$' "$md_log" || true
+  grep -v -E '^\[PASS\] .*\.md$' "$md_log" || true
   rm -f "$md_log"
 else
   cat "$md_log" >&2

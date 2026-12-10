@@ -163,9 +163,9 @@ export function renderHuman(summary) {
     '',
   ]
   if (summary.issues.length === 0) {
-    lines.push('✅ 无问题：没有未升级的 claimed，原始引用齐全。')
+    lines.push('[PASS] 无问题：没有未升级的 claimed，原始引用齐全。')
   } else {
-    lines.push(`⚠️ 发现 ${summary.issues.length} 个问题：`)
+    lines.push(`[WARN] 发现 ${summary.issues.length} 个问题：`)
     for (const issue of summary.issues) {
       lines.push(`  - [${issue.ev_id}] ${issue.kind}: ${issue.message}`)
     }

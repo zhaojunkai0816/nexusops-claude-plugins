@@ -257,13 +257,13 @@ def check_file(path: str) -> Tuple[List[str], List[str]]:
             errors.append(f"视觉符号「{sym.group(0)}」（第 {lineno} 行，反模式二十七）：{line.strip()[:44]}")
     info = f"正文 {n} 行 · 代码块 {m['code_blocks']} · 粗体 {m['bold']}"
     if errors or warnings:
-        print(f"{'❌' if errors else '⚠️'} {rel}（{info}）")
+        print(f"{'[FAIL]' if errors else '[WARN]'} {rel}（{info}）")
         for e in errors:
             print(f"    ERROR {e}")
         for w in warnings:
             print(f"    WARN  {w}")
     else:
-        print(f"✅ {rel}（{info}）")
+        print(f"[PASS] {rel}（{info}）")
     return errors, warnings
 
 
@@ -324,13 +324,13 @@ def main() -> int:
                 flagged_files += 1
             for e in ref_errs:
                 total_err += 1
-                print(f"❌ {os.path.relpath(ref)}")
+                print(f"[FAIL] {os.path.relpath(ref)}")
                 print(f"    ERROR {e}")
     if total_err:
         summary = f"{flagged_files} 个文件命中，{total_err} 处 ERROR / {total_warn} 处 WARN"
-        print(f"\n❌ {summary}（判据见 known-bad-patterns 二十/二十七）")
+        print(f"\n[FAIL] {summary}（判据见 known-bad-patterns 二十/二十七）")
         return 1
-    print(f"\n✅ 排版达标（{len(targets)} 个文件 / {len(seen_roots)} 个范围，{total_warn} 处 WARN）")
+    print(f"\n[PASS] 排版达标（{len(targets)} 个文件 / {len(seen_roots)} 个范围，{total_warn} 处 WARN）")
     return 0
 
 

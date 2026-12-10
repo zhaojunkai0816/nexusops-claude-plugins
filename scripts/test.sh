@@ -63,18 +63,18 @@ find_python() {
 fail=0
 run() {
   echo
-  echo "▶ $*"
+  echo "== $*"
   if "$@"; then
-    echo "✔ 通过"
+    echo "[PASS] 通过"
   else
-    echo "✖ 失败：$*" >&2
+    echo "[FAIL] 失败：$*" >&2
     fail=1
   fi
 }
 
 run_node() {
   command -v node >/dev/null 2>&1 || {
-    echo "✖ node 不可用——先安装 Node.js ≥ 24" >&2
+    echo "[FAIL] node 不可用——先安装 Node.js ≥ 24" >&2
     fail=1
     return
   }
@@ -88,7 +88,7 @@ run_node() {
 run_python() {
   local py
   py="$(find_python)" || {
-    echo "✖ python 不可用——先安装 Python 3.11+（python3 / python / py 任一）" >&2
+    echo "[FAIL] python 不可用——先安装 Python 3.11+（python3 / python / py 任一）" >&2
     fail=1
     return
   }
@@ -109,7 +109,7 @@ esac
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✖ 测试未全绿——先修失败项，再跑 bash scripts/verify.sh" >&2
+  echo "[FAIL] 测试未全绿——先修失败项，再跑 bash scripts/verify.sh" >&2
   exit 1
 fi
-echo "✔ 测试全绿"
+echo "[PASS] 测试全绿"

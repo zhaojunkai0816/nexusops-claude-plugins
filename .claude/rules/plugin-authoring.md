@@ -135,6 +135,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - [ ] hook command 用 `${CLAUDE_PLUGIN_ROOT}`；hook 失败静默（详见失败静默节）；python 解释器按解析链 + `--version` 探测（跳过 WindowsApps stub）；凭据放项目配置载体（见 [`plugin-config.md`](plugin-config.md)）、文档占位符；配置缺失/disabled 静默退出。
 - [ ] hook 包装器预检分支与引擎检查一一对应；README 每条 hook 行为有一条经过包装器的用例（喂 payload 给 `.sh`，断言退出码），见 hooks-pitfalls H30。
 - [ ] 命令/agent 的用户可见输出契约：第一句用结果语言；评审枚举（`approve` / `request_changes` / `block`、`critical` / `important` / `suggestion`、`PASS` / `CONDITIONAL_PASS` / `FAIL`、`PROVEN` / `NOT PROVEN`）必须翻成人话，枚举只留技术结论字段（反模式二十四）。
+- [ ] 脚本 / CLI 用户可见输出只用 `[PASS]` / `[INFO]` / `[WARN]` / `[ERROR]` / `[FAIL]`，禁 emoji 与对勾 / 叉号 / 三角等视觉符号（`repo-output-badge`；CLI 侧 `check-output-badge.mjs`）。
 - [ ] 工具/服务类插件用 CLI 型（skill 指令直调标准 CLI，不写包装脚本），不注册常驻 MCP；skill 开头有 `command -v <tool>` 前置检查与安装指引（安装命令写在插件 skill / README 内联）；MCP 只保留项目级 opt-in 的 CRG；`.mcp.json.example` 用标准命令不写绝对路径。
 - [ ] hook 跨工具：事件只用 ZCode 共有的 PostToolUse/SessionStart/Stop；ZCode 侧红线走 additionalContext（exit 2 仅 Claude Code）；mod 型标注仅 Claude Code。
 - [ ] lint 规则改动走 CLI 仓流程（实现 + 规则文档 + 测试 + 消费侧登记），本仓只改 hook 装配；规则文档与索引在 CLI 仓；规则 ID 全局唯一 `<stack>-<规则名>`；确定性规则 B，W 仅限启发式。

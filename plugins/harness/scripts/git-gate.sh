@@ -15,10 +15,10 @@ root="$1"
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)" || exit 1
 src="$dir/pre-push"
 [ -f "$src" ] ||
-  { echo "✖ 装配失败:找不到 pre-push 源文件($src)——插件不完整,重装 project 插件后重跑" >&2; exit 1; }
+  { echo "[FAIL] 装配失败:找不到 pre-push 源文件($src)——插件不完整,重装 project 插件后重跑" >&2; exit 1; }
 
 git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
-  { echo "✖ 装配失败:$root 不是 git 仓库——先 git init 或确认项目根后重跑" >&2; exit 1; }
+  { echo "[FAIL] 装配失败:$root 不是 git 仓库——先 git init 或确认项目根后重跑" >&2; exit 1; }
 
 # 落点判定
 hooks_path="$(git -C "$root" config --get core.hooksPath || true)"
@@ -31,32 +31,32 @@ if [ -n "$hooks_path" ]; then
 elif [ -d "$root/.git/hooks" ] &&
   [ -n "$(ls "$root/.git/hooks" 2>/dev/null | grep -v '\.sample$' || true)" ]; then
   hooks_dir="$root/.git/hooks"
-  echo "· .git/hooks 已有自定义 hook,不切换 core.hooksPath,pre-push 就地装入"
+  echo "[INFO] .git/hooks 已有自定义 hook,不切换 core.hooksPath,pre-push 就地装入"
 else
   if git -C "$root" config core.hooksPath .githooks; then
     hooks_dir="$root/.githooks"
-    echo "✔ 已设 core.hooksPath=.githooks"
+    echo "[PASS] 已设 core.hooksPath=.githooks"
   else
-    echo "✖ 装配失败:写入 git config core.hooksPath 失败——检查项目根的 git 权限" >&2
+    echo "[FAIL] 装配失败:写入 git config core.hooksPath 失败——检查项目根的 git 权限" >&2
     exit 1
   fi
 fi
 
 mkdir -p "$hooks_dir" 2>/dev/null ||
-  { echo "✖ 装配失败:无法创建 hooks 目录($hooks_dir)——检查目录权限" >&2; exit 1; }
+  { echo "[FAIL] 装配失败:无法创建 hooks 目录($hooks_dir)——检查目录权限" >&2; exit 1; }
 
 # 一、装 pre-push：缺则装；与源逐字相同跳过；不同不覆盖（防吞项目自定义 hook）
 if [ -f "$hooks_dir/pre-push" ]; then
   if cmp -s "$src" "$hooks_dir/pre-push"; then
-    echo "✔ pre-push 同步检查已就位,跳过"
+    echo "[PASS] pre-push 同步检查已就位,跳过"
   else
-    echo "⚠ 已有自定义 pre-push($hooks_dir/pre-push),未覆盖——需要同步检查时人工比对合并,逻辑参考插件内 scripts/pre-push" >&2
+    echo "[WARN] 已有自定义 pre-push($hooks_dir/pre-push),未覆盖——需要同步检查时人工比对合并,逻辑参考插件内 scripts/pre-push" >&2
   fi
 else
   cp "$src" "$hooks_dir/pre-push" ||
-    { echo "✖ 装配失败:无法写入 $hooks_dir/pre-push——检查目录权限" >&2; exit 1; }
+    { echo "[FAIL] 装配失败:无法写入 $hooks_dir/pre-push——检查目录权限" >&2; exit 1; }
   chmod +x "$hooks_dir/pre-push" 2>/dev/null || true
-  echo "✔ 已装 pre-push 同步检查:push 前远端有新提交会拦截并提示先拉取"
+  echo "[PASS] 已装 pre-push 同步检查:push 前远端有新提交会拦截并提示先拉取"
 fi
 
 # 二、config 三件套：缺才设，已有值尊重不动
@@ -64,11 +64,11 @@ for kv in pull.rebase=true rebase.autoStash=true fetch.prune=true; do
   key="${kv%%=*}"
   cur="$(git -C "$root" config --get "$key" || true)"
   if [ -n "$cur" ]; then
-    echo "· $key 已配置($cur),未改动"
+    echo "[INFO] $key 已配置($cur),未改动"
   elif git -C "$root" config "$key" "${kv#*=}"; then
-    echo "✔ 已设 $key=${kv#*=}(项目级)"
+    echo "[PASS] 已设 $key=${kv#*=}(项目级)"
   else
-    echo "⚠ $key 写入失败,跳过——push 前同步检查仍生效,此项建议手动补" >&2
+    echo "[WARN] $key 写入失败,跳过——push 前同步检查仍生效,此项建议手动补" >&2
   fi
 done
 

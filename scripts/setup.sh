@@ -45,13 +45,13 @@ esac
 fail=0
 warn=0
 
-ok() { echo "✔ $*"; }
+ok() { echo "[PASS] $*"; }
 missing() {
-  echo "✖ $*" >&2
+  echo "[FAIL] $*" >&2
   fail=1
 }
 optional_missing() {
-  echo "⚠ $*" >&2
+  echo "[WARN] $*" >&2
   warn=1
 }
 
@@ -168,7 +168,7 @@ fi
 if [ "$check_only" -eq 0 ]; then
   echo
   if command -v npm >/dev/null 2>&1; then
-    echo "▶ npm install"
+    echo "== npm install"
     if npm install --no-audit --no-fund; then
       ok "npm devDeps 已安装"
     else
@@ -178,7 +178,7 @@ if [ "$check_only" -eq 0 ]; then
 
   if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo
-    echo "▶ git config core.hooksPath .githooks"
+    echo "== git config core.hooksPath .githooks"
     if git config core.hooksPath .githooks; then
       if [ "$(git config --get core.hooksPath)" = ".githooks" ]; then
         ok "git hooks 已挂到 .githooks"
@@ -190,7 +190,7 @@ if [ "$check_only" -eq 0 ]; then
     fi
 
     echo
-    echo "▶ git 同步配置（pull.rebase / rebase.autoStash / fetch.prune，已有值不动）"
+    echo "== git 同步配置（pull.rebase / rebase.autoStash / fetch.prune，已有值不动）"
     for kv in pull.rebase=true rebase.autoStash=true fetch.prune=true; do
       key="${kv%%=*}"
       if [ -n "$(git config --get "$key" 2>/dev/null || true)" ]; then
@@ -207,12 +207,12 @@ fi
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "✖ 环境未就绪——按上面缺项安装后重跑 bash scripts/setup.sh" >&2
+  echo "[FAIL] 环境未就绪——按上面缺项安装后重跑 bash scripts/setup.sh" >&2
   exit 1
 fi
 if [ "$warn" -ne 0 ]; then
-  echo "✔ 关键依赖就绪（有可选依赖未装）"
+  echo "[PASS] 关键依赖就绪（有可选依赖未装）"
 else
-  echo "✔ 环境就绪"
+  echo "[PASS] 环境就绪"
 fi
 echo "下一步：bash scripts/verify.sh（提交/推送前总检）"
