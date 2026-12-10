@@ -192,6 +192,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 - 前端 React：[standards/react.md](references/standards/react.md)，UI 库未定默认 shadcn/ui、禁手搓，配 eslint-plugin-jsdoc 注释门。
 - 前端 Vue：[standards/vue.md](references/standards/vue.md)，UI 库未定默认 element-plus、禁手搓，配 eslint-plugin-jsdoc 注释门。
 - 前端纯静态：[standards/vanilla.md](references/standards/vanilla.md)，不用 React/Vue，配 eslint-plugin-jsdoc 注释门。
+- 前端共享段：[standards/frontend-shared.md](references/standards/frontend-shared.md)，三份前端标准共读的契约生成接线与 prettier 格式基线。
 - 设计系统：`ui:design-system`，根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint，前端部件必做。
 - autotest：[standards/autotest.md](references/standards/autotest.md)，AO 骨架 + BDD 集中装配 + pre-commit ruff 门禁。
 - 镜像：[standards/images.md](references/standards/images.md)，temurin 非 root + 宿主构建只 COPY + compose。
@@ -200,23 +201,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ## 五、版本基线迁移（按栈）
 
-版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读对应文件：
-
-| 漂移栈 | 读哪份 |
-| --- | --- |
-| Python | [python.md][py] |
-| Java | [java.md][java] |
-| Go | [go.md][go] |
-| 前端 | [frontend.md][fe] |
-| autotest | [autotest.md][at] |
-| 镜像与部署 | [images.md][img] |
-
-[py]: references/migration/python.md
-[java]: references/migration/java.md
-[go]: references/migration/go.md
-[fe]: references/migration/frontend.md
-[at]: references/migration/autotest.md
-[img]: references/migration/images.md
+版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读 [references/migration/](references/migration/) 下对应文件：[python.md](references/migration/python.md) / [java.md](references/migration/java.md) / [go.md](references/migration/go.md) / [frontend.md](references/migration/frontend.md) / [autotest.md](references/migration/autotest.md) / [images.md](references/migration/images.md)。
 
 ## 六、红线
 

@@ -58,22 +58,7 @@
 - 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / 类 / Web Component 必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
 - `.gitignore`：node_modules / dist / *.local。
 
-格式基线（照抄即用，全仓唯一一份）：
-
-```js
-// prettier.config.mjs
-/** @type {import('prettier').Config} */
-export default {
-  printWidth: 100,
-  tabWidth: 2,
-  semi: false,
-  singleQuote: true,
-  trailingComma: 'all',
-  arrowParens: 'always',
-  endOfLine: 'lf',
-  plugins: ['prettier-plugin-tailwindcss'],
-};
-```
+格式基线（照抄即用，全仓唯一一份）见 [frontend-shared.md](frontend-shared.md) 的「格式基线」。
 
 Lint 基线（flat config，照抄即用）：
 

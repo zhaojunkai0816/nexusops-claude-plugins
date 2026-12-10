@@ -11,7 +11,7 @@ paths:
 
 # 脚本规范（语言选型与跨平台）
 
-> 适用：插件 hook 脚本、仓库 `scripts/`、`.githooks/`、生成到消费项目的运维脚本。本文件管语言选型与通用跨平台约束；hook 特有的装配 / 触发兼容见 [`plugin-authoring.md`](plugin-authoring.md) 插件形态节。
+> 适用：插件 hook 脚本、仓库 `scripts/`、`.githooks/`、生成到消费项目的运维脚本。本文件管语言选型与通用跨平台约束；hook 特有的装配 / 触发兼容见 [`plugin-authoring.md`](plugin-authoring.md) 形态与选型节。
 
 ## 一、语言选型（shell / Python / Node）
 

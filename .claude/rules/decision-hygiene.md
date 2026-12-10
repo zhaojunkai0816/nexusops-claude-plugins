@@ -1,3 +1,15 @@
+---
+paths:
+  - "docs/**"
+  - "README.md"
+  - "AGENTS.md"
+  - "MEMORY.md"
+  - "plugins/*/README.md"
+  - ".claude-plugin/**"
+  - ".claude/rules/**"
+  - ".claude/pitfalls/**"
+---
+
 # 决策档案保鲜规范（过时即删）
 
 > 本仓库的决策档案**不养尸**：过时/被取代的直接删除，不留 deprecated 挂着误导。git 历史兜底演进轨迹——挂着的过期知识比没有更害人。

@@ -42,7 +42,7 @@ nexusops-plugins/
 | CLI 型 | skill 直调标准 CLI，不写包装脚本、不注册常驻 MCP |
 | agent | `agents/*.md`，入口编排内聚合执行者 |
 
-手动入口一律 command 形态（默认进模型 Skill 列表；禁带 `disable-model-invocation`，实测该键连用户 `/` 菜单一并藏掉）；需被 agent / 流程加载的方法论用 skill，内容自闭环的可同时留 `/` 显式调（双角色，配 `argument-hint`）。
+手动入口一律 command 形态；方法论用 skill，自闭环的可同时留 `/` 显式调（双角色，配 `argument-hint`）。
 
 ## Skill 设计三原则
 
@@ -74,13 +74,11 @@ nexusops-plugins/
 
 - 开工前 `git diff --cached --name-only` + `git diff --name-only` 取未提交文件，与计划改动求交集；未跟踪不算。无交集在主工作区做。
 - 有交集 → 从当前分支最新本地提交派生 worktree（分支 `wt/<本次任务短名>`，如 `wt/guardian-concurrency`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支；主工作区未提交改动不 add、不提交、不覆盖。
-- 收尾：提交后确认干净（残留停下清点，不 `--force`）→ 能立即合回就 `git merge --no-ff wt/<slug>`，否则在 `.claude/todo/<日期>-merge-pending.md` 记一行；开工先扫 merge-pending 与 `git branch --list 'wt/*'`，冲突停下报告，不擅自 stash、不覆盖未提交改动。
-- 清理（合并后必做，不留僵尸 worktree）：分支已合回主分支 → `git worktree remove <路径>` + `git branch -d wt/<slug>`；挂 merge-pending 未合回的先保留 worktree（还要用），其交接合并完成后同样执行这两步清掉。
+- 收尾与清理：提交后确认干净（残留停下清点，不 `--force`）→ 能立即合回就 `git merge --no-ff wt/<slug>`，否则在 `.claude/todo/<日期>-merge-pending.md` 记一行；开工先扫 merge-pending 与 `git branch --list 'wt/*'`，冲突停下报告，不擅自 stash、不覆盖未提交改动。合并后 `git worktree remove <路径>` + `git branch -d wt/<slug>`，不留僵尸 worktree；挂 merge-pending 的先保留，交接合并完成后同样清掉。
 
 ## 发版与提交
 
-- 提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；commit-msg 兜底机写 AI 署名（宿主已注入则跳过，映射见 `tool_signature_map`）与会话 id（`Provenance-Session`），不剥除。
-- 单提交发版：`git add` 内容后跑 `scripts/release.sh`（自动 bump + 同步 marketplace + 提交）。全量 / 里程碑升版只覆盖自研插件，收录插件版本跟上游走。
+提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；单提交发版、hook 硬门、署名与会话 id 注入见 [`plugin-development.md`](.claude/rules/plugin-development.md)「三、提交规范」。
 
 ## 代码访问
 
