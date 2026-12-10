@@ -2,7 +2,7 @@
 """harness-init Git hook 安装器：把门禁脚本落到项目 scripts/、薄转发 hook 装进 .git/hooks（或 husky）。
 
 设计：hook 接线维护在本 skill 的 templates/githooks/*.tmpl（薄转发，几行），门禁逻辑本体是
-ainmm-norms/references/scripts 下的 commit-gate.sh / check-ai-signature.sh / provenance.mjs；
+references/scripts 下的 commit-gate.sh / check-ai-signature.sh / provenance.mjs；
 provenance.mjs 随本脚本一并落项目 scripts/，供 check-ai-signature.sh
 按同目录解析——git hook 环境不注入 CLAUDE_PLUGIN_ROOT）。本脚本复制模板 + 渲染转发 hook + chmod，
 替代手工接线。装完自检 project.yaml 的 provenance 开关：脚本装了但配置没开时打印提示（不失败）。
@@ -10,7 +10,7 @@ provenance.mjs 随本脚本一并落项目 scripts/，供 check-ai-signature.sh
 （Windows Git Bash 下 sh 仍可执行）。
 
 用法：
-  python3 install-git-hooks.py [--project ROOT] [--husky DIR] [--with-crg] [--force] [--dry-run]
+  python3 install-git-hooks.py [--project ROOT] [--husky DIR] [--force] [--dry-run]
 退出码：0 成功 / 1 部分被跳过（目标已存在且非本工具生成、未加 --force）/ 2 用法或前置错误。
 """
 
@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-NORMS_SCRIPTS = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "ainmm-norms", "references", "scripts"))
+NORMS_SCRIPTS = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "scripts"))
 GITHOOKS_TPL = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "templates", "githooks"))
 GENERATED_MARK = "生成自 harness-init"
 GATE_SCRIPTS = ("commit-gate.sh", "check-ai-signature.sh")
@@ -142,7 +142,6 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="install-git-hooks.py", description="harness-init Git hook 安装器")
     ap.add_argument("--project", default=os.getcwd(), help="消费项目根（默认当前目录）")
     ap.add_argument("--husky", default=None, help="husky hook 目录（如 web/.husky）；缺省装 .git/hooks")
-    ap.add_argument("--with-crg", action="store_true", help="post-commit 追加 CRG 图谱增量刷新")
     ap.add_argument("--force", action="store_true", help="覆盖已存在的脚本与 hook")
     ap.add_argument("--dry-run", action="store_true", help="只打印动作，不落盘")
     ns = ap.parse_args(argv)
@@ -179,10 +178,7 @@ def main(argv):
         pre_extra = 'bash "$root/scripts/version-gate.sh"'
     else:
         pre_extra = "# version 门禁未启用（项目未装 version-gate.sh）"
-    if ns.with_crg:
-        post_extra = 'code-review-graph update --skip-flows --repo "$root" >/dev/null 2>&1 &'
-    else:
-        post_extra = "# 无附加后置动作"
+    post_extra = "# 无附加后置动作"
 
     ok = _render_hook("pre-commit", hook_dir, pre_extra, ns.force, ns.dry_run) and ok
     ok = _render_hook("commit-msg", hook_dir, "", ns.force, ns.dry_run) and ok

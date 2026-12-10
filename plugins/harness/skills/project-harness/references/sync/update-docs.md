@@ -34,17 +34,17 @@
 - AGENTS.md「目录结构」段 ↔ `docs/` 实际结构。新增目录未登记或登记目录不存在 → 用扫到的实际结构回填，不凭记忆。
 - 需求流组（requirements/spec/backlog 落点约定）额外对 epic/feature。
 - 文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁，不产 rules 薄索引。
-  - 落点约定缺 flows 行 → 按 `harness:ainmm-knowledge` 结构 reference「需求流目录」节补丁补。
-  - 缺知识库准入判据行 → 按 `harness:ainmm-knowledge` 补。
+  - 落点约定缺 flows 行 → 按 `harness:harness-knowledge` 结构 reference「需求流目录」节补丁补。
+  - 缺知识库准入判据行 → 按 `harness:harness-knowledge` 补。
 
 ### 知识目录漂移与术语表
 
 - 新出现需求流目录（`docs/requirements/` 等）或业务知识目录（`docs/domain/`、`docs/decisions/` 等）→ 提议补齐对应知识结构，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁。
-- `docs/domain/` 已有多篇业务文档但无 `glossary.md` → 提议建术语表：懒填充不预填，每词条一小节（定义段 + 「别这么用」清单），规约见 `harness:ainmm-knowledge` 结构 reference 的 domain 目录说明。
+- `docs/domain/` 已有多篇业务文档但无 `glossary.md` → 提议建术语表：懒填充不预填，每词条一小节（定义段 + 「别这么用」清单），规约见 `harness:harness-knowledge` 结构 reference 的 domain 目录说明。
 
 ### 保鲜协议与新鲜度
 
-已确认业务知识目录执行；协议与工具见 `harness:ainmm-knowledge` 的「保鲜与废弃」节：
+已确认业务知识目录执行；协议与工具见 `harness:harness-knowledge` 的「保鲜与废弃」节：
 
 - docs/README 知识地图死链：知识地图是目标路由图，目录按需建，**未建目录不是漂移**；只查条目指向已建目录 / 文件时的死链，不把未建目录报为问题。
 - 挂保鲜协议（frontmatter `source_files`/`anchor_commit`）的文档跑 `nexusops-knowledge docs drift --format json`（项目根执行）。命中直接命中/间接影响/锚点问题/未纳管 → 提示人工复核；确认态保护，不自动改写。
@@ -71,14 +71,14 @@
 
 ### 旧版落点索引迁移
 
-- `docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 核对 AGENTS.md 目录段补丁在位（缺行按 `harness:ainmm-knowledge` 补），然后删除旧文件。落点约定真相源唯一化为 AGENTS.md。确认后执行。
+- `docs/ainmm-docs-contents.md` 或 `.claude/rules/docs-convention.md` 存在 → 核对 AGENTS.md 目录段补丁在位（缺行按 `harness:harness-knowledge` 补），然后删除旧文件。落点约定真相源唯一化为 AGENTS.md。确认后执行。
 
 ### SOP 形成与保鲜
 
 存在 `docs/sop/` 或 `docs/troubleshooting/` 时：
 
 - `last_verified` 超期且相关工具/版本已变 → 提示复核。
-- 同根因案例第 2 次复现且无 SOP → 提议形成 SOP（判据见 `harness:ainmm-knowledge` 的 SOP 形成节）。
+- 同根因案例第 2 次复现且无 SOP → 提议形成 SOP（判据见 `harness:harness-knowledge` 的 SOP 形成节）。
 - SOP 步骤与脚本双写 → 提议瘦身为脚本入口 + 确认点。
 - 流程消失或被脚本/skill 完全接管 → 提示删除或并入。
 
@@ -106,7 +106,7 @@
 建议级，只提示不拦：
 
 - 三键信封缺失或不完整 → 提示补：`name`/`description`/`metadata`；`metadata` 按类型带 `type`/`status`/`originSessionId`/`confirmed`；`sop/` 另必填 `owner` 与 `last_verified`；状态用固定英文枚举。对象是 `docs/` 知识文档；根 `docs/README.md` 与目录 README 是导航载体，不写文头。
-- 通用字段「可选但推荐」，ADR 决策人 / sop 负责人必填，判据见 `harness:ainmm-knowledge` 的文头元数据节；同一字段 frontmatter 与 blockquote 两处重复 → 提示去重。
+- 通用字段「可选但推荐」，ADR 决策人 / sop 负责人必填，判据见 `harness:harness-knowledge` 的文头元数据节；同一字段 frontmatter 与 blockquote 两处重复 → 提示去重。
 - 来源/关联指向 `.claude/specs/`、`.claude/todo/`、`.claude/plans/` 等 gitignore 过程产物 → 提示改指 ADR / `docs/` 长期文档（clone 后不可见即死链）。
 - `状态: deprecated` 仍被目录表/知识地图或别的文档当有效引用 → 提示复核（改废弃指针 / 移出目录表 / 人工确认删除），不自动删。
 - `docs/flows/*.md` 缺文头「校准状态」（`设计稿` 或 `已校准（<日期>）`）→ 提示补。

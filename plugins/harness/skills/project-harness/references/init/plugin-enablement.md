@@ -18,7 +18,7 @@
 ### 落盘
 
 1. 产 `project.example.yaml`（copy 完整分节模板）：机器私有 KEY 集随项目变，追加在 `nexusops.env`，不整文件重写。
-2. 骨架按 `harness:ainmm-norms` 的 `references/context-template.md`「project.local.yaml 骨架」节。
+2. 骨架按 `harness:project-harness` 的 `references/init/context-template.md`「project.local.yaml 骨架」节。
 3. `nexusops.env` 只放 KEY + 空值 / 占位符，禁真实值。
 4. 产 `project.local.yaml`，按实情填实，扫不到的 KEY 留空待用户填。
 5. 项目 `.gitignore` 补 `project.local.yaml` 行（缺则补）。
@@ -38,7 +38,7 @@
 - 按方案补：`preset`、`rules.lint.scan_paths`、`code_review_graph.enabled`、`autotest_loop`。
 - 完成自检：`validate.py config <项目根>` 退 0（CLI 不可用时跳过并提示）。
 
-### 规则预设声明（Q6 确认启用后执行）
+### 规则预设声明（确认启用后执行）
 
 - 预设名（推荐）：
   - 预设解包到机器级 `~/.nexusops/preset`（单套扁平，`preset.json` 在目录根）。

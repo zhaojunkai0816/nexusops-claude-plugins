@@ -32,7 +32,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 4 | PO 汇总定稿 | epic/feature/story 三层 | 产品红线扫过；粒度自查过 | `product-design:requirements-design` |
 | 5 | product-reviewer 评审 | verdict | PASS 或 CONDITIONAL；FAIL 最多 2 轮 | — |
 | 6 | 落盘 | `docs/requirements/...` | 相对链接、可读性、docs check 0 | — |
-| 7 | 学习沉淀与输出 | 报告 | 沉淀项或无；下一步命令可粘贴 | `harness:ainmm-self-improving` |
+| 7 | 学习沉淀与输出 | 报告 | 沉淀项或无；下一步命令可粘贴 | `harness:harness-self-improving` |
 
 ## 文档落点
 

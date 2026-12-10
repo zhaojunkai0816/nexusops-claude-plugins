@@ -1,5 +1,5 @@
 ---
-name: ainmm-knowledge
+name: harness-knowledge
 description: "用户要「设计 docs 目录、建知识库、做 docs 迁移、写知识文档或 SOP、定知识放哪、审计知识库或查文档过期、查知识怎么找、写 memory 条目或 todo」或提到知识漂移、知识保鲜时加载。项目知识库建设与整理方法论。"
 user-invocable: false
 ---

@@ -45,7 +45,7 @@ AINMM（AI Native Maturity Model）借鉴 CMMI，评的是「AI 参与的深度�
 - D2 能力封装：`skills/*/SKILL.md`、项目与已装插件封装的 agent 和 skill、协议桥或网关配置。评 AI 可调用的能力总量，自身封装与外部插件都算。
 - D3 验证回路：CI/CD、Makefile、Taskfile、maven 等构建检查配置，外加 ArchUnit 或 code-review-graph 约束、测试配置、known-bad-patterns 是否挂到门禁。
 - D4 协作契约：协作契约文档、`AGENTS.md` 或 `CLAUDE.md` 里的 SOP、置信度路由、偏航检测信号。
-- D5 自进化：`MEMORY.md`、known-bad-patterns 更新活跃度、观测飞轮、指标监控、跨项目复用证据。观测台账在全局 `~/.nexusops/observation/events.log`，报告落 `.claude/reports/harness/observation/`，跑法加载 `harness:ainmm-observation`。
+- D5 自进化：`MEMORY.md`、known-bad-patterns 更新活跃度、观测飞轮、指标监控、跨项目复用证据。观测台账在全局 `~/.nexusops/observation/events.log`，报告落 `.claude/reports/harness/observation/`，跑法加载 `harness:harness-observation`。
 
 `CLAUDE.md`、`.claude/rules/` 只作 D1 的「有没有」证据，不读其中的规则内容；读了会把项目规则当知识吃进来，评分不再客观。扫不到任何上下文（空仓或新项目）时判「低于 ML1」，给最小下一步（建 `AGENTS.md`），不交空报告。
 
@@ -116,10 +116,10 @@ D5 自进化      ████░░░░░░  8/20
 
 - 门禁升级：加载 `harness:project-harness` 取验证门禁底稿。
 - 版本管理：读 `harness:version-management` 的 references，取提交规范、版本纪律与发布说明。
-- 契约与 SOP（转 ML3）：加载 `harness:ainmm-norms`，取 DbC、置信度路由与 8 阶段 SOP。
+- 契约与 SOP（转 ML3）：加载 `harness:project-harness`，取 DbC、置信度路由与 8 阶段 SOP。
 - 踩坑沉淀：加载 `harness:project-scaffold`，按「标准速查」取对应栈陷阱底稿。
-- 知识库建设：加载 `harness:ainmm-knowledge`，按语义判定取结构与写法。
-- 观测飞轮：加载 `harness:ainmm-observation`，取指标定义、台账口径与报告方法。
+- 知识库建设：加载 `harness:harness-knowledge`，按语义判定取结构与写法。
+- 观测飞轮：加载 `harness:harness-observation`，取指标定义、台账口径与报告方法。
 
 输出核心行动、步骤（短板维度优先）、预期耗时（按团队实际）、常见障碍、关键里程碑。落盘 `.claude/reports/ainmm/assess/evolve-plan-<当前级>-到-<下一级>.md`。
 

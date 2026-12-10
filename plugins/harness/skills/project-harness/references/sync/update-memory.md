@@ -40,7 +40,7 @@
 
 ## self-improving 学习沉淀对账
 
-学习类条目（memory 学习事件与 rules/pitfalls 反例）按三态对账。学习事件的定义见 `harness:ainmm-self-improving` 的「五类学习事件」节。
+学习类条目（memory 学习事件与 rules/pitfalls 反例）按三态对账。学习事件的定义见 `harness:harness-self-improving` 的「五类学习事件」节。
 
 ### 三态处置
 
@@ -54,8 +54,8 @@
 ### 固化效果对账
 
 - 固化 skill 的效果用全局观测台账 `~/.nexusops/observation/events.log` 的 skill 事件拿触发证据。同类任务仍次次手写不走，就修 description 触发词与范围，或降级回 memory。
-- 草稿期转正：带 `disable-model-invocation: true` 的固化 skill 属草稿区（见 `harness:ainmm-self-improving` 的「操作型重复流程的固化」节），用台账拿显式调用证据。同类任务验证有效就提议转正，去 flag、用户确认后进生效区；草稿期零调用零需要就提议撤回，降级回 memory 条目，不占 skill 位。
-- outcome 存疑候选：观测台账 outcome 事件（self-improving 收尾自报）按 disputed 判据（failure 两次以上且 success 为零且跨两个以上会话）命中时，并入三态对账清单。观测只列清单，报告侧见 `harness:ainmm-observation` 的「outcome 信号」。
+- 草稿期转正：带 `disable-model-invocation: true` 的固化 skill 属草稿区（见 `harness:harness-self-improving` 的「操作型重复流程的固化」节），用台账拿显式调用证据。同类任务验证有效就提议转正，去 flag、用户确认后进生效区；草稿期零调用零需要就提议撤回，降级回 memory 条目，不占 skill 位。
+- outcome 存疑候选：观测台账 outcome 事件（self-improving 收尾自报）按 disputed 判据（failure 两次以上且 success 为零且跨两个以上会话）命中时，并入三态对账清单。观测只列清单，报告侧见 `harness:harness-observation` 的「outcome 信号」。
 - 高成本零证据的 harness 资产（rules 常驻字节大或项目 skill 长期零触发）建议跑 `/harness:optimize`。本命令不做效果实验，只管保鲜对账。
 
 ## self-improving 修正动作

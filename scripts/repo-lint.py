@@ -33,9 +33,9 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
-                          harness:ainmm-norms 的 references/context-layering.md）
-  repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:ainmm-norms 的
-                          references/retired-contracts.md 改现行口径；ADR 等历史载体豁免
+                          harness:project-harness 的 references/collaboration/context-layering.md）
+  repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:project-harness 的
+                          references/collaboration/retired-contracts.md 改现行口径；ADR 等历史载体豁免
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -447,8 +447,8 @@ VENDOR_DOC_PREFIXES = (
 
 CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
-# repo-stale-policy 退役契约旧口径：签名表唯一真相源是 ainmm-norms 的 retired-contracts.md
-RETIRED_CONTRACTS_REL = "plugins/harness/skills/ainmm-norms/references/retired-contracts.md"
+# repo-stale-policy 退役契约旧口径：签名表唯一真相源是 project-harness 的 retired-contracts.md
+RETIRED_CONTRACTS_REL = "plugins/harness/skills/project-harness/references/collaboration/retired-contracts.md"
 RETIRED_SIGNATURE_BLOCK = re.compile(
     r"<!-- repo-retired-signatures:start -->(.*?)<!-- repo-retired-signatures:end -->", re.S
 )

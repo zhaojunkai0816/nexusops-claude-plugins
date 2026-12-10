@@ -23,7 +23,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 - 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI 与旧项目回退 `config ainmm`；schema 见项目根 `project.example.yaml`）。缺失按内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑。
 - `git status` 检查工作区，不干净时建议先提交或开分支，重构要可回滚。
-- 方法论在单一 skill `harness:ainmm-knowledge`，references 分结构、内容、审计三份，按阶段读对应文件；Skill 工具不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/ainmm-knowledge/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/harness/skills/ainmm-knowledge/references/*.md`），仍读不到则该域降级为代码证据并在报告标「低置信 / 未加载方法论」，不静默假装。
+- 方法论在单一 skill `harness:harness-knowledge`，references 分结构、内容、审计三份，按阶段读对应文件；Skill 工具不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/harness-knowledge/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/harness/skills/harness-knowledge/references/*.md`），仍读不到则该域降级为代码证据并在报告标「低置信 / 未加载方法论」，不静默假装。
 - CRG 可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep 与 Glob 并显式告知。
 - 续跑检测：目标报告目录已有 `audit.md` 与 `actions.json` 时，先重跑审计按现状重算未达标项，再问继续还是重来。重来从审计重出，继续只做仍未达标的动作，不重复写盘。
 
@@ -39,7 +39,7 @@ nexusops-knowledge audit --root <项目根> --format json
 
 nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `docs` 与 `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` 与 `freshness.exclude` 读取后传入，配置解析交 CLI。
 
-- 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:ainmm-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准。格式基线：正文块 ≤500 字、无嵌套全角括号、标题不跳级、无超长小节；过程产物指 `.claude/specs|todo|plans|reports`。
+- 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:harness-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准。格式基线：正文块 ≤500 字、无嵌套全角括号、标题不跳级、无超长小节；过程产物指 `.claude/specs|todo|plans|reports`。
 - 覆盖分析用 CRG（`get_minimal_context_tool`、`list_communities_tool`、`list_flows_tool`）取模块与链路清单，对照 `docs/services/` 契约语义与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本、CRG 为准，不算文档缺口。CRG 不可用则扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号。
 - 语义评审默认关；用户要求或变更面大时提议，跑前报预估量。开启时逐篇读正文加一跳引用，只报矛盾、过期、双真相源、越界四类，`confirmed` 文档只给 diff。
 
@@ -81,7 +81,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 六、阶段 3 · 格式规范化
 
-对 `docs/` 下知识文档统一格式；文头键、blockquote 用法、相对链接与正文结构的细则读 `harness:ainmm-knowledge` 的 `references/content.md`「文头元数据」与「写法细则」，按 `nexusops-knowledge docs new` 的生成骨架填充。
+对 `docs/` 下知识文档统一格式；文头键、blockquote 用法、相对链接与正文结构的细则读 `harness:harness-knowledge` 的 `references/content.md`「文头元数据」与「写法细则」，按 `nexusops-knowledge docs new` 的生成骨架填充。
 
 - 入口 README（`docs/README.md` 与目录 README）是导航载体，不写 frontmatter；`docs/README.md` 维护目录表、知识地图与跨目录约定，不逐目录建 README。
 - 正文排版按「拆小节 → 拆子列表 → 拆段落」拆分，嵌套全角括号清零；命中用 `nexusops-knowledge audit` 的 prose 指标定位。
@@ -90,7 +90,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 七、阶段 4 · 分组归位
 
-类型清单与落位、存量迁移细则读 `harness:ainmm-knowledge` 的 `references/structure.md`「落位」与「存量迁移」，拆分阈值读 `references/content.md`「拆分阈值」。命令侧只执行：
+类型清单与落位、存量迁移细则读 `harness:harness-knowledge` 的 `references/structure.md`「落位」与「存量迁移」，拆分阈值读 `references/content.md`「拆分阈值」。命令侧只执行：
 
 - 错位文档归位：执行计划与任务清单 → 交付卡 `TODO.md` 或 `.claude/todo/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
 - `data-model/` 的数据架构（ER、约束、索引推导、取舍）并入 `architecture/<子系统>/`；字段字典与 DDL 直接读代码或迁移脚本，不迁清单，清空后删目录；新产出同样落 `architecture/`，不重建独立目录。
@@ -100,7 +100,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 ## 八、阶段 5 · 深度补全（子代理直派）
 
-按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `harness:knowledge-author` 只读子代理并行（工具层禁写、预加载 `harness:ainmm-knowledge`，不裸派全权限 `general-purpose`）。不派外部编排角色 agent，域方法论由子代理按路由表加载。
+按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `harness:knowledge-author` 只读子代理并行（工具层禁写、预加载 `harness:harness-knowledge`，不裸派全权限 `general-purpose`）。不派外部编排角色 agent，域方法论由子代理按路由表加载。
 
 派发 `harness:knowledge-author` 时的输入载荷：
 
@@ -121,12 +121,12 @@ findings: <审计发现>
 | 文档域 | 域方法论（含可选增强） | 证据来源 |
 | --- | --- | --- |
 | `architecture/**`、`flows/**` | `architecture:architecture` | 代码、CRG、ADR、需求 |
-| `services/**` | `harness:ainmm-knowledge` + 架构方法论 | Controller/Facade、OpenAPI、代码 |
-| `domain/**` | `harness:ainmm-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
+| `services/**` | `harness:harness-knowledge` + 架构方法论 | Controller/Facade、OpenAPI、代码 |
+| `domain/**` | `harness:harness-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document） | 路由/页面/组件、截图 |
 | `requirements/**`、`spec/**`、`backlog/**` | 只审格式与过程泄漏，不改内容 | — |
-| `decisions/**` | `harness:ainmm-knowledge` ADR 节 + 架构法 | git 历史、代码、既有 ADR |
+| `decisions/**` | `harness:harness-knowledge` ADR 节 + 架构法 | git 历史、代码、既有 ADR |
 
 - 路由增强：`architecture` 与 `flows` 画图加 `diagramming:diagramming`；`services`、`domain`、`decisions` 在 `architecture:architecture` 可用时加其边界与证据模型（`services` 只产契约语义，不抄端点与字段清单）；`ui` 深查设计系统加 `ui-ux-pro-max:design-system`。
 
@@ -136,7 +136,7 @@ findings: <审计发现>
 
 跑验收记分卡。未达标且轮次 < `refactor.max_rounds` 时只针对剩余缺口再走一次阶段 4 与阶段 5（缺口清单为重新审计后仍未达标的项）；仍不达标则如实列残留项与原因，不硬凑。
 
-收尾同步只做机械对账，不重写正文：`AGENTS.md` 的「目录结构」段在移动改变顶层结构时对账；`docs/README.md` 知识地图与实际目录保持一致；根 `README.md` 在仓库组成变化时只同步「仓库里有什么」一行；根 `CLAUDE.md` 存在时合并退役转交 `/harness:update`（口径见 `harness:project-harness` 的 `references/update-project-map.md`），本命令只在报告列出，不删除。
+收尾同步只做机械对账，不重写正文：`AGENTS.md` 的「目录结构」段在移动改变顶层结构时对账；`docs/README.md` 知识地图与实际目录保持一致；根 `README.md` 在仓库组成变化时只同步「仓库里有什么」一行；根 `CLAUDE.md` 存在时合并退役转交 `/harness:update`（口径见 `harness:project-harness` 的 `references/sync/update-project-map.md`），本命令只在报告列出，不删除。
 
 ### 验收记分卡
 
@@ -166,7 +166,7 @@ findings: <审计发现>
 
 - `generate` 产新知识页草稿，只写不可推导的语义、决策与规则，派生清单不生成，落点按既有轴；`modify` 局部修订，`append` 追加节，`rewrite` 整页重写。
 - 目标有 `confirmed` 时降级为修订建议模式，只产 diff 不直接写盘；无 `confirmed` 可直接写。
-- 写法对照 `harness:ainmm-knowledge`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注；用户提供的外部参考作输入，引用结论时标来源，不整篇搬运。
+- 写法对照 `harness:harness-knowledge`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注；用户提供的外部参考作输入，引用结论时标来源，不整篇搬运。
 
 ## 十三、红线
 

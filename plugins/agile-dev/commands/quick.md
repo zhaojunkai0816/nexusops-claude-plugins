@@ -116,7 +116,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### 5.3 知识沉淀判断（固定步骤）
 
-- 用 Skill 工具加载 `harness:ainmm-self-improving`（MANDATORY，不凭记忆）。
+- 用 Skill 工具加载 `harness:harness-self-improving`（MANDATORY，不凭记忆）。
 - 按五类学习事件 + 重复操作识别判定。
 - 有则落项目既有载体：项目 memory、known-bad-patterns、带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`。
 - 无则记「本轮无沉淀项」。

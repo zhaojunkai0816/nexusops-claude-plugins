@@ -26,13 +26,12 @@
 2. `get_minimal_context_tool(task=...)` 先行，是一切图谱任务的第一个调用。
 3. `detail_level="minimal"` 默认，不够再升 standard。
 4. 新鲜度：图谱只含已提交改动（git post-commit hook 自动增量）。查图前要反映未提交改动，先 `code-review-graph update --repo <path>` 或 MCP `build_or_update_graph_tool`。
-5. register 不等于 build：register 只写注册表不建图，空库必须 build，update 建不了空图。
 
 ## 降级链（图谱不可用时不硬等）
 
 CRG 工具通常是 deferred，不在直接可调列表，先 ToolSearch 载入（`select:mcp__code-review-graph__<工具名>`）再调，deferred 未载入不算不可见。调用报错才算不可用：权限被拒（缺权限白名单）、`.mcp.json` 未配、CLI 不在 PATH、图谱未建（0 节点），此时正常 Grep 与 Read 干活，同时 AskUserQuestion 问用户是否要接入。用户不确认就 Grep 与 Read 继续干，不纠缠。
 
-用户确认后 agent 自理接入：自装 CLI；最小 merge `.mcp.json` 与 `.mcp.json.example`，内容为 `{"command":"uvx","args":["code-review-graph","serve"],"type":"stdio"}`，`args` 必须含 `serve`（缺了 CLI 只打印帮助、连不上），command 用 `uvx`、要求它在 PATH，GUI spawn 的 PATH 不含 `~/.local/bin` 时改本机 `.mcp.json` 为绝对路径；`.claude/settings.json` 权限白名单加 `mcp__code-review-graph`（subagent 免弹窗）；register 加 build、装 git post-commit hook。全流程见 `code-review-graph:code-review-graph` skill 的「接入自理」节。
+接入与补差加载 `code-review-graph:code-review-graph` skill 的「接入自理」节；本文件只定何时用、硬约束与降级。
 
 ## `/harness:new-project` 的项目侧承载（不产 rule 文件）
 

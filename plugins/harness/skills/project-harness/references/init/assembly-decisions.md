@@ -1,20 +1,20 @@
-# 装配决策信号（Q1–Q6）
+# 装配决策信号
 
-> 按项目现状扫描证据，判断 Q1 知识库、Q2 版本模块、Q3 CRG、Q4 提交溯源、Q5 分支保护、Q6 规则预设的候选与推荐，再回主流程用 AskUserQuestion 确认。用户已明确的项不重复问；未确认的分支不加载、不引用。
+> 按项目现状扫描证据，判断知识库、版本模块、CRG、提交溯源、分支保护、规则预设的候选与推荐，再回主流程用 AskUserQuestion 确认。用户已明确的项不重复问；未确认的分支不加载、不引用。
 
 ## 通用布局信号
 
 扫这些信号先定布局：产物形态看 `package.json` 的 `exports`、`files` 与 `bin/`，以及 `pom.xml`、`build.gradle` 是应用还是库；脚本集合看 `scripts/` 与 `deploy/`，纯 `*.md` 仓库单独标记。工作区分三分支，口径是模块是否独立 git 仓：单仓、multi（sibling 独立 git 子仓）、monorepo（单仓多模块）。monorepo 信号有 `pnpm-workspace.yaml`、根 package.json 的 `workspaces`、lerna 或 turbo.json；目录与构建信号有 `go.work`、apps/packages/services 各含构建文件、根 pom.xml 多 `<modules>`。
 
-## Q1 知识库
+## 知识库
 
-先盘点既有知识载体与规范结构的偏差，形态与处置见 `harness:ainmm-knowledge` 结构 reference 的「存量迁移」节。既有布局不是遵循对象：自造目录与散落文件列迁移清单，确认后交 `/harness:update` 的 docs 结构对账归拢。外部 wiki 或文档站只留入口指针，不复制。「仓库即知识库」按产物形态例外处理。
+先盘点既有知识载体与规范结构的偏差，形态与处置见 `harness:harness-knowledge` 结构 reference 的「存量迁移」节。既有布局不是遵循对象：自造目录与散落文件列迁移清单，确认后交 `/harness:update` 的 docs 结构对账归拢。外部 wiki 或文档站只留入口指针，不复制。「仓库即知识库」按产物形态例外处理。
 
 没有既有载体时，初始化只建根：建 docs 根时跑 `nexusops-knowledge docs new readme` 建 `docs/` 与 README，不预建子目录。目录按需创建，有真实知识要落时再跑 `nexusops-knowledge docs new <type> --slug <kebab>`；本次扫到已有可归位的知识（散落文档、既有 ADR）时按归属新建对应目录并迁入，不建空目录。
 
 需求流目录只在用户确认要跑需求流时建。信号是已有 `docs/requirements/` 等需求目录，或用户明说要跑 `/agile-dev:design`、`/agile-dev:director`；不因扫到 DDD 自动建。多模块形态加一问「知识库落根 docs/，模块是否按需薄建」：multi 的根是 workspace 根，monorepo 的根是仓根；默认不建，monorepo 薄建的对象是模块级 AGENTS.md，不是模块 docs/。确认结果含需求流目录时，建目录并在 AGENTS.md 目录段补丁。存量系统不从代码反向生成现状文档，只从既有方案与复盘提炼，人工确认后落 `decisions/` 或 `domain/`。
 
-## Q2 版本模块
+## 版本模块
 
 | 信号 | 推荐与动作 |
 | --- | --- |
@@ -24,25 +24,25 @@
 
 门禁形态是 `nexusops-plugins version check`（freeze 与 pom-sync），判定细节查 `nexusops-plugins explain version-*`。`check-ai-signature.sh`（署名校验与溯源）与版本无关，默认装。`harness:version-management` 设了 `disable-model-invocation: true`，Claude 不能经 Skill 工具调它，直接 Read 其 references。
 
-## Q3 CRG 接入
+## CRG 接入
 
 | 信号 | 推荐 |
 | --- | --- |
-| 信号全绿（`project.yaml` 的 `nexusops.code_review_graph.enabled`、`.mcp.json` 条目与 `graph.db` 大于 0 字节） | 「已就绪」：只补 AGENTS.md 代码探索段并做 CRG 四件对账 |
-| 有源码仓 | 置首推荐「接入」，附一句收益（结构化查调用链与影响面，token 中位省约 65 倍）→ 写 AGENTS.md 代码探索段并落地 CRG 四件 |
-| 纯文档或无源码仓 | 「不接入」，两处都跳过 |
+| 信号全绿（`project.yaml` 的 `nexusops.code_review_graph.enabled`、`.mcp.json` 条目与 `graph.db` 大于 0 字节） | 「已就绪」：只补 AGENTS.md 代码探索段 |
+| 有源码仓 | 置首推荐「接入」，附一句收益（结构化查调用链与影响面，token 中位省约 65 倍）→ 写 AGENTS.md 代码探索段 |
+| 纯文档或无源码仓 | 「不接入」，跳过接线与 AGENTS 段 |
 
-CLI 可用性注意：`which code-review-graph` 不在 PATH 不等于不能用，再跑 `uvx code-review-graph --version` 验证。CLI 未装不是「不接入」的理由，确认后 agent 自装。workspace 之外的协作仓（代码 import 基座包名、文档提及）把路径收进 `project.local.yaml` 的 KEY。后续 agent 遇图谱需求时，按 `code-review-graph:code-review-graph` skill 的「接入自理」再问用户。
+接入动作交 `code-review-graph:code-review-graph` skill 的「接入自理」，本流程只询问、写 AGENTS.md 代码探索段并记录。workspace 之外的协作仓（代码 import 基座包名、文档提及）把路径收进 `project.local.yaml` 的 KEY。后续 agent 遇图谱需求时，按同一 skill 的「接入自理」再问用户。
 
-## Q4 提交溯源
+## 提交溯源
 
 概览信号：仓库有 Claude Code、ZCode 或 Cursor 的提交记录，启用带 hook 的插件，或团队要求提交可追溯到会话。有上述信号推荐开（`rules.provenance.enabled: true` 加 `tool_signature_map` 兜底署名）；纯人工、不接 AI 的仓可关。无会话环境时脚本自动跳过，不写空行；开关不开则提交不带 `Provenance-Session`，也没有任何报错。装完自检：`nexusops-plugins config nexusops.rules.provenance` 返回 `enabled: true` 才算落盘。
 
-## Q5 分支保护
+## 分支保护
 
 信号是 `git branch` 有 `master` 或 `main` 主干，或 CI 与团队约定禁直推。推荐把主干写进 `rules.push.protected_branches`，AI 直推会被安全 hook 拒绝。无远端或纯本地仓写空数组 `[]`，保留键不省略：缺键是未配置，与「明确不保护」语义不同。
 
-## Q6 规则预设
+## 规则预设
 
 信号是盘点扫到技术栈且有对应栈插件（java、react、vue、python、pytest、playwright）。推荐开：规则包由团队预设仓 `nexusops-claude-plugins-preset` 分发，`project.yaml` 或 `project.local.yaml` 的 `nexusops.preset` 声明后 CLI 自动加载。纯文档仓关。
 

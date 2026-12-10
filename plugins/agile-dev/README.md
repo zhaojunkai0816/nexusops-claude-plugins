@@ -106,7 +106,7 @@
 
 ## 收尾沉淀与工具访问
 
-- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `harness:ainmm-self-improving` 判定与落点路由，素材两路汇总——派工时要求各角色附的「学习事件候选」+ 主会话一手观察。
+- **收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）**：按 `harness:harness-self-improving` 判定与落点路由，素材两路汇总——派工时要求各角色附的「学习事件候选」+ 主会话一手观察。
   - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在任务书要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
@@ -193,7 +193,7 @@ UI 设计与评审角色在本插件：`@agile-dev:uiux-designer` / `@agile-dev:
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `ui:` 等）+ 项目 rules 机制规则（`/harness:new-project` 已实例化填实，agent 运行时只读项目版、不加载 ainmm-norms skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `ui:` 等）+ 项目 rules 机制规则（`/harness:new-project` 已实例化填实，agent 运行时只读项目版、不加载 project-harness skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -242,6 +242,6 @@ uiux-reviewer（a11y 深审模式）引用的 `ui:a11y`（WCAG 审查执行清�
 
 本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时加载项目 rules（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。
 
-**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/harness:new-project` 已把 `harness:ainmm-norms` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
+**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/harness:new-project` 已把 `harness:project-harness` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
 
 机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/harness:new-project`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

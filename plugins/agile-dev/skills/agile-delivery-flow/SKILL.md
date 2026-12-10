@@ -214,7 +214,7 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 派工时要求角色在报告末附学习事件候选（五类 + 重复操作识别）。
   - 五类：correction / refuted / verified / insufficient / outdated。
   - 逐条给事件类型 + 一句事实 + 出处，只报不落盘。
-  - 判据与落点路由归 `harness:ainmm-self-improving`。
+  - 判据与落点路由归 `harness:harness-self-improving`。
 - 角色不内置固定末节，未要求不写。
 - 主会话把各角色候选与自己的第一手观察合并判定，无命中显式记「本轮无沉淀项」。
 

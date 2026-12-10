@@ -52,7 +52,7 @@ skill（含 references）**禁止**反向引用「谁在用它」——不写「
 - **正例**：SKILL.md description 只写自己是什么、何时触发；不写“谁在用它”，也不写归属路由（反模式八）；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
 - **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
 - **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 harness 命令与 harness:version-management 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
-- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `harness:ainmm-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `harness:harness-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
 
 ### 引用优先自家收录版 + 命名空间全称（硬规范）
 
@@ -83,7 +83,7 @@ agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `harness:project-harness` 的 references，known-bad-patterns / collaboration-contract 骨架在 `harness:ainmm-norms` 的 references——都是 `/harness:new-project` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/harness:new-project`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `harness:project-harness` 的 references，known-bad-patterns / collaboration-contract 骨架在 `harness:project-harness` 的 references——都是 `/harness:new-project` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 project-harness skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/harness:new-project`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
 > 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 harness init 产物）读项目 rules 拿实例化。两者各司其职。
 
@@ -261,7 +261,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 - **P2（仅 review 建议）**：命名倾向、注释风格 —— review 检查项
 ```
 
-分级粒度随观测数据微调（`harness:ainmm-observation` 报告反馈：过严降使用率、过松漏拦截）。
+分级粒度随观测数据微调（`harness:harness-observation` 报告反馈：过严降使用率、过松漏拦截）。
 
 ## 十、生成文档引用项目内文件用绝对路径或不可跳转的行内代码
 
@@ -353,7 +353,7 @@ description: Python 编码规范 skill：……（……，提炼自 bosssoft-au
 ### 正例
 
 - 来源归属整句删除：正文直接从「本 skill 讲…怎么写」开始，不写从哪提炼——项目名、团队泛化都删。
-- 技术锚点指向自家插件/skill：「技术锚点见 `harness:ainmm-observation`」，不指向任何项目的文档库路径。
+- 技术锚点指向自家插件/skill：「技术锚点见 `harness:harness-observation`」，不指向任何项目的文档库路径。
 - 条件关联用泛称保留价值：「项目若有团队 base 库」而非「项目若有 nexusops-base」——条件结构留着（存在则用、缺失跳过），具体库名不进插件。
 - 机器/环境专属配置示例不受限（承接反模式十仓库外路径豁免）：CRG yaml 示例里的 repo 清单、`.mcp.json` command 绝对路径——那是环境实情，不是项目归属。
 
@@ -813,9 +813,9 @@ skills/<skill>/references/
 按**消费者**拆，不按章节拆：
 
 ```text
-skills/ainmm-knowledge/references/content.md    # 写作主干：分流 / 沉淀 / 写法 / 回源
-skills/ainmm-knowledge/references/structure.md  # 结构 / 多模块落位 / 需求流目录
-skills/ainmm-knowledge/references/audit.md      # 保鲜 + 深度契约 + 审计
+skills/harness-knowledge/references/content.md    # 写作主干：分流 / 沉淀 / 写法 / 回源
+skills/harness-knowledge/references/structure.md  # 结构 / 多模块落位 / 需求流目录
+skills/harness-knowledge/references/audit.md      # 保鲜 + 深度契约 + 审计
 ```
 
 - 每个 SKILL.md 开头写清边界与兄弟 skill，核心方法论留在本文件。
@@ -1112,8 +1112,8 @@ where=guardian
 
 ### 反例三：同一事实复制进 N 个 agent/skill（跨插件样板段）
 
-- ❌ 10 个 agile-dev agent 各自复制同一段：「`/harness:new-project` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
-- ❌ 同一「怎么加载 ainmm-norms」的解释同时出现在 agent 正文与 ainmm README。
+- ❌ 10 个 agile-dev agent 各自复制同一段：「`/harness:new-project` 已把 project-harness 的方法论骨架实例化填实…——不再加载 project-harness skill 骨架（防双份真相源）」。
+- ❌ 同一「怎么加载 project-harness」的解释同时出现在 agent 正文与 ainmm README。
 - ✅ 装载规则只在 `plugins/agile-dev/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
 
 ### 为什么错

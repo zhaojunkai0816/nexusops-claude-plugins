@@ -93,7 +93,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 先扫项目已有的业务文档：PRD、backlog、原型、需求文档。
 
-有业务文档时，加载 `architecture:architecture`（正文即架构契约与证据模型），建模走其 system-modeling 视图；初始化阶段无业务代码，按目标态蓝图建模，节点标 `state=proposed/target`。模块划分与架构建模按项目现状判断，不套模板。产出 L1 系统上下文与 L2 容器/模块视图，图源由 `diagramming:diagramming` 选型落盘。按 `harness:ainmm-knowledge` 的结构 reference 落 `architecture/` 目录，目录未建则首篇落盘即建。内容最低集按 `architecture:architecture`：技术标准引用本 skill 的 references 不重写，业务全景用来支撑领域划分、边界与横切决策。
+有业务文档时，加载 `architecture:architecture`（正文即架构契约与证据模型），建模走其 system-modeling 视图；初始化阶段无业务代码，按目标态蓝图建模，节点标 `state=proposed/target`。模块划分与架构建模按项目现状判断，不套模板。产出 L1 系统上下文与 L2 容器/模块视图，图源由 `diagramming:diagramming` 选型落盘。按 `harness:harness-knowledge` 的结构 reference 落 `architecture/` 目录，目录未建则首篇落盘即建。内容最低集按 `architecture:architecture`：技术标准引用本 skill 的 references 不重写，业务全景用来支撑领域划分、边界与横切决策。
 
 architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单，在交接语里标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。没有业务文档时跳过不硬产，交接语标注「全局架构篇待首个需规时由 architect 补产」。完成判据：有业务文档则架构篇落盘，无则交接语标注待补。
 

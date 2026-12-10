@@ -1,5 +1,5 @@
 ---
-name: ainmm-self-improving
+name: harness-self-improving
 description: "用户要「沉淀经验、记本次教训、判踩坑要不要记、记住用户纠正、把重复操作固化成 skill、判某次试错值不值得记、做任务收尾回写」或提到 Self-Improving 时加载。任务收尾沉淀经验与踩坑的方法论。"
 user-invocable: true
 argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
@@ -148,7 +148,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 下次做任务时，SOP ② 状态恢复按任务关键词查根 `MEMORY.md` 与已加载 rules，取回相关沉淀；项目 `.claude/skills/` 既有固化能力优先复用。回用须带上「被排除」与「被纠正」，同类问题不走已证伪的路径。条目边界与当前任务不符则不使用；用了发现不符，记一条纠正或过时，进效果核对。
 
-本 skill 收尾只提示，不执行效果核对；更新、降级还是停用，以及核对固化产物实际效果（grep `~/.nexusops/observation/events.log` 的 `skill` 事件），由 `/harness:update` 的 `references/update-memory.md`「固化效果对账」节做。
+本 skill 收尾只提示，不执行效果核对；更新、降级还是停用，以及核对固化产物实际效果（grep `~/.nexusops/observation/events.log` 的 `skill` 事件），由 `/harness:update` 的 `references/sync/update-memory.md`「固化效果对账」节做。
 
 「失败原因」与「信息已过时」分开处理：失败原因记「什么做法、错在哪」，作为负样本保留；「信息已变」属过时事实，走 update 以现状修正或删除。判别一句：是「错因」则留，是「信息变了」则删。
 

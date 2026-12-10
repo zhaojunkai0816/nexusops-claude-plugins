@@ -177,7 +177,7 @@ claude plugin update harness@nexusops-plugins -s project
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
-> 知识库建设与整理的能力在 harness 插件内（ainmm-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
+> 知识库建设与整理的能力在 harness 插件内（harness-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 

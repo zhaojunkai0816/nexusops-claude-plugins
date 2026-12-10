@@ -62,7 +62,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
    - 触达多栈或栈差异大的大批量可拆前端/后端子批（契约与映射以 PLAN 为准），子批可并行
    - 每单元过门后更新 `UNITS.md` + 最小提交（新树 git，不 push）→ 即时一行简报
 9. S7 验证：调 `@refactor:refactor-verifier`（投喂单元清单 + 轨）→ 脚本判定呈现 → FAIL 逐原因回炉（executor 修 / test-engineer 补录），同单元 3 轮上限仍不过停下问用户 → 人工门③：差异接受 + 签收（全留白给用户）。
-10. S8 收尾：读 `DECISIONS.md` 汇总；用 Skill 工具加载 `harness:ainmm-self-improving`（MANDATORY）做知识沉淀判定
+10. S8 收尾：读 `DECISIONS.md` 汇总；用 Skill 工具加载 `harness:harness-self-improving`（MANDATORY）做知识沉淀判定
     - 素材 = 派工时要求各 agent 在报告末附的「学习事件候选」+ 你的调度观察，纪律见 `refactoring` 收尾学习事件节
     - 有则落项目既有载体，无则显式记「本轮无沉淀项」
     - 汇总交付（见下）

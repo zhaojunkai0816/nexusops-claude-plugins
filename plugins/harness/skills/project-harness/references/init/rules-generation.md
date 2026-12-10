@@ -6,12 +6,12 @@
 
 - 不生成 `.claude/rules/context-layering.md`：它是插件侧维护 AI 上下文的方法论，项目不消费。
 - 载体边界（什么放 AGENTS / rules / pitfalls / docs、同域唯一、条件加载）由 AGENTS.md 模板的「上下文分层」段承载，生成 AGENTS.md 时保留该段。
-- 需要完整判据时按需加载 `harness:ainmm-norms` 的 `references/context-layering.md`，不复制进项目。
+- 需要完整判据时按需加载 `harness:project-harness` 的 `references/collaboration/context-layering.md`，不复制进项目。
 - 场景规则可加 `paths`（如模块专属红线），提交、凭据、发版、安全保持常驻。
 
 ## verification-gates.md
 
-- 底稿 = 本 skill 的 `references/verification-gates.md`。
+- 底稿 = 本 skill 的 `references/init/verification-gates.md`。
 - 复制到 `.claude/rules/` 后按下表填实：
   1. 按检测到的栈取「各栈命令形态速查」对应段。
   2. 扫构建与测试配置（`pom.xml`、`pyproject.toml`、`go.mod`、`package.json`、Taskfile、Makefile、pytest 配置）提取真实命令填进 Gate2-5。
@@ -22,7 +22,7 @@
 - 真实命令留在脚本里，不写进 rules。
 - 工具链模板按栈配 `harness:project-scaffold` 的 references。
 
-## 版本模块（仅 Q2 确认启用时接线）
+## 版本模块（仅确认启用时接线）
 
 - 不生成 rules 文件。开关写入项目 `project.yaml`：`nexusops.version.enabled: true`；方法论读 `harness:version-management`。
 - 发版形态四类：产品库、持续部署服务、前端 monorepo、无发版脚本；项目现状值（当前版本号、模块结构、发版命令）由 CLI 运行时扫，不落填实文件。
@@ -35,7 +35,7 @@
 
 - copy `known-bad-patterns.md.tmpl` → 填实 → check。
 - 每栈挑 3-5 条「不知道就会写错、且最常踩」，条目格式「反例 → 正解 → 错因」。
-- 通用红线只取 commit、workflow（底稿 [general.md](../../project-scaffold/references/pitfalls/general.md)）。
+- 通用红线只取 commit、workflow（底稿 [general.md](../../../project-scaffold/references/pitfalls/general.md)）。
 - 项目专属红线前与用户确认，不臆造。
 - 不复述 AGENTS.md 禁止事项（AGENTS.md 只留项目特有红线 + 本文件指针）。
 
@@ -46,12 +46,12 @@
 - 无底稿的栈（python / go）由项目发现填实，不预写。
 - 检测不到的栈不生成文件。
 - Grep 项目代码库发现项目专属陷阱填实（「反例 → 正解 → 错因」，新增前与用户确认）。
-- 三层落点、P0/P1/P2 分级见 `harness:ainmm-norms` 的 `references/pitfalls-layout.md`。
+- 三层落点、P0/P1/P2 分级见 `harness:project-harness` 的 `references/collaboration/pitfalls-layout.md`。
 
 ### `collaboration-contract.md`
 
 - 整文件 cp，逐字一致不重打。
-- 源 `harness:ainmm-norms` 的 `references/collaboration-contract.md`。
+- 源 `harness:project-harness` 的 `references/collaboration/collaboration-contract.md`。
 - 目标项目 `.claude/rules/`。
 
 ### 代码探索

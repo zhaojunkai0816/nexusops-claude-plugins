@@ -20,13 +20,13 @@ AI 对每个任务或子步骤自评置信度，按下表分流，阈值随项�
 ## 8 阶段协作 SOP
 
 1. 目标收敛：复述需求、成功标准、约束；完成判据是前置断言写清（用户确认或 AI 复述）。
-2. 状态恢复：加载项目上下文与 rules（本地记忆加项目特化，缺项如实说明不凭记忆），用 `git log` 核现状，按任务关键词查已有学习沉淀（含已排除路径与用户纠正，Self-Improving 注入见 `harness:ainmm-self-improving` 的「固化产物的回用与效果核对」节），并查项目 `.claude/skills/` 既有固化能力（存在则优先复用，不重写已固化流程）；完成判据是知道当前分支、已改了什么、相关约束、项目真实 Gate 命令、同类问题的已排除路径与已固化流程。
+2. 状态恢复：加载项目上下文与 rules（本地记忆加项目特化，缺项如实说明不凭记忆），用 `git log` 核现状，按任务关键词查已有学习沉淀（含已排除路径与用户纠正，Self-Improving 注入见 `harness:harness-self-improving` 的「固化产物的回用与效果核对」节），并查项目 `.claude/skills/` 既有固化能力（存在则优先复用，不重写已固化流程）；完成判据是知道当前分支、已改了什么、相关约束、项目真实 Gate 命令、同类问题的已排除路径与已固化流程。
 3. 上下文装配：用 code-review-graph 探影响面，先于 Grep 与 Read；完成判据是知道改动爆炸半径与相关调用链。
 4. 任务分块：拆成可独立验证的单元；完成判据是每块有独立成功标准。
 5. 链路设计：定改动文件与验证方式（跑哪个 Gate）；完成判据是改动清单加验证清单。
 6. 执行前校准：复述「将做什么」并自评置信度；完成判据是自评达标才执行。
 7. 外部验证：跑编译、架构、单测、集成等门，AC 变异按条件门补充，性能按发布补充，这就是后置断言；完成判据是证据齐（编译、测试、截图）。
-8. 回写：按 Self-Improving 学习事件清单提取（verified、refuted、insufficient、correction、outdated 五类，correction 与 refuted 全量、verified 按判据，判据与落点见 `harness:ainmm-self-improving` 的「五类学习事件」与「记下来的东西放在哪」节），做重复操作识别（固定 ≥3 步、跨会话重复的流程转操作型沉淀，固化判据见同 skill 的「操作型重复流程的固化」节），踩坑进 known-bad-patterns、架构变更进 AGENTS、未完成工作进 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前）；完成判据是学习事件沉淀到位（纠正与排除全量）、知识沉淀到位、重复操作已识别。
+8. 回写：按 Self-Improving 学习事件清单提取（verified、refuted、insufficient、correction、outdated 五类，correction 与 refuted 全量、verified 按判据，判据与落点见 `harness:harness-self-improving` 的「五类学习事件」与「记下来的东西放在哪」节），做重复操作识别（固定 ≥3 步、跨会话重复的流程转操作型沉淀，固化判据见同 skill 的「操作型重复流程的固化」节），踩坑进 known-bad-patterns、架构变更进 AGENTS、未完成工作进 `.claude/todo/<YYYYMMDD>-<slug>.md`（日期在前）；完成判据是学习事件沉淀到位（纠正与排除全量）、知识沉淀到位、重复操作已识别。
 
 小改动（typo、单行）可压缩第 2 至第 6 步，但第 1 步目标、第 7 步验证、第 8 步回写不可省。
 

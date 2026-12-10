@@ -8,7 +8,7 @@
 
 - 通用方法论 skill（java/react/pytest/playwright/code-review/product-design 等）**不读项目本地 `.claude/rules/`**：规则进自己 reference 或引用自家其他插件 skill；项目专属靠 agent 运行时 Grep/Read 代码现状。
 - **对照数据 ≠ 方法论外包**：把项目文件当输入数据读（REVIEW.md、Grep 项目现状）不违反。判据：拿掉项目文件后 skill 还能独立给出完整方法论吗——能就对；不能（只剩流程）就错。
-- **例外（agile-dev 编排入口/agent）**：可读项目 `.claude/rules/`（verification-gates / known-bad-patterns / collaboration-contract）拿机制实例化——存在则读、缺失如实标待确认（建议先 `/harness:new-project`）、不凭记忆、不阻塞；只读项目版、**不加载 `harness:ainmm-norms` 骨架**（防双份真相源）。
+- **例外（agile-dev 编排入口/agent）**：可读项目 `.claude/rules/`（verification-gates / known-bad-patterns / collaboration-contract）拿机制实例化——存在则读、缺失如实标待确认（建议先 `/harness:new-project`）、不凭记忆、不阻塞；只读项目版、**不加载 `harness:project-harness` 骨架**（防双份真相源）。
 - **引用方向单向 agent → skill**：skill（含 references）不反向点名消费它的 agent/command；分工说明只放插件 README / plugin.json description，description 不写归属路由（反模式八）。同插件 command↔skill 装配接线可一句带过（同版本同发版，不构成跨插件耦合）。
 - **引用用完整 `插件名:skill名`**：禁裸插件名；本 marketplace 已收录同源插件的用自家版；未收录外部 skill 只作可选增强（「已装则载」），MANDATORY 依赖先收录再引用。
 
@@ -127,7 +127,7 @@ marketplace 与 plugin.json description：一句话说明（是什么 → 管什
 
 ## 二十五、上下文载体卫生（P0/P1）
 
-同一事实在同一加载域只留一份：AGENTS（地图/事实）、rules（约束）、pitfalls（判例）、docs（why/长尾）、skill 与 README（消费面）。完整判据见 `harness:ainmm-norms` 的 `references/context-layering.md`。
+同一事实在同一加载域只留一份：AGENTS（地图/事实）、rules（约束）、pitfalls（判例）、docs（why/长尾）、skill 与 README（消费面）。完整判据见 `harness:project-harness` 的 `references/collaboration/context-layering.md`。
 
 - **常驻双写（P0）**：AGENTS.md 与 `.claude/rules/` 都自动加载，同一事实写两处 = 每会话过两次；只留一处，另一处写指针、不复述值。
 - **文件内不重复自述（P0）**：正文已给判据的 skill，不再用「常见合理化表 / 红旗 / 验证清单 / 最终规则」换词重述同一规则——同一规则全文只写一份，收束语并进最相关的验证节。重复不提升遵守度，只稀释注意力；删副本前先把副本独有的阈值/落点并入正文。判例见 pitfalls 二十五·反例六。

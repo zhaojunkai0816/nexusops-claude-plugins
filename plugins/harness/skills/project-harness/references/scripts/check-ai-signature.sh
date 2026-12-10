@@ -24,7 +24,7 @@ bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 script_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || script_dir=""
 provenance_script() {
   command -v node >/dev/null 2>&1 || return 1
-  for cand in "${script_dir}/provenance.mjs" "${CLAUDE_PLUGIN_ROOT:-}/skills/ainmm-norms/references/scripts/provenance.mjs"; do
+  for cand in "${script_dir}/provenance.mjs" "${CLAUDE_PLUGIN_ROOT:-}/skills/project-harness/references/scripts/provenance.mjs"; do
     if [ -n "$cand" ] && [ -f "$cand" ]; then
       printf '%s' "$cand"
       return 0

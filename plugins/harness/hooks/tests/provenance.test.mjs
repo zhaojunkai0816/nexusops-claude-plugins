@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const SCRIPT = new URL(
-  '../../skills/ainmm-norms/references/scripts/provenance.mjs',
+  '../../skills/project-harness/references/scripts/provenance.mjs',
   import.meta.url,
 ).pathname
 const roots = []

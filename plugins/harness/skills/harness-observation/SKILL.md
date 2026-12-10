@@ -1,5 +1,5 @@
 ---
-name: ainmm-observation
+name: harness-observation
 description: "用户要「出 AI Coding 工程化复盘报告、看月度观测、查 skill 使用频率、找死 skill、查漏触发或过度触发、调 skill description」或提到观测台账时加载。对全局观测台账出维护视角报告与调优建议。"
 user-invocable: true
 argument-hint: "<观测范围，如：上月报告 / 只看当前项目；可省略>"
@@ -89,7 +89,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 同一类问题（某种反复纠正、某个 skill 的老毛病）在多个项目都出现，就不是单个项目的事，而是插件本身该改。查法：按项目各跑一次 `nexusops-observability report --project <项目根>`，比对「纠正密度」里这类问题出在哪一层、哪个 skill。
 
 1. 同一层、同一个 skill 在 ≥2 个项目出现 → 记成插件改进候选。
-2. 候选要按 `harness:ainmm-self-improving` 的「一条知识留在项目，还是进插件库」几道判定过：跨项目这一关不过，就留在项目里；过了才提议搬进插件库。
+2. 候选要按 `harness:harness-self-improving` 的「一条知识留在项目，还是进插件库」几道判定过：跨项目这一关不过，就留在项目里；过了才提议搬进插件库。
 3. 提议只给证据（出现在几个项目、多少条、一行例子）、改哪个文件、怎么改；不直接改插件库，也不自动提 PR。
 4. 维护者在插件仓按仓库发版流程改并发版；下一个观测周期再看这类问题是否变少。
 

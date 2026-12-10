@@ -27,13 +27,12 @@
 
 | skill | 作用 |
 | --- | --- |
-| `harness:project-harness` | 项目 harness 方法论：上下文分层、验证门禁、机制 rules 生成、陷阱、模板、同步与优化口径；由 init/update/optimize 加载。 |
+| `harness:project-harness` | 项目 harness 与协作规范方法论：上下文分层、验证门禁、机制 rules、协作契约与置信度路由、memory、陷阱三层、代码探索、模板、同步与优化口径；由 init/update/optimize 加载。 |
 | `harness:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/standards。 |
 | `harness:version-management` | 版本管理方法论（选装，禁自动加载）：SemVer、提交规范、功能点变更记录、发版与 Gate1 版本门禁；开关在 `project.yaml` 的 `nexusops.version.enabled`。 |
-| `harness:ainmm-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
-| `harness:ainmm-norms` | 协作规范方法论：协作契约、置信度路由、memory 存放、Gate 验证门、陷阱三层、代码探索、上下文分层与载体卫生。 |
-| `harness:ainmm-observation` | 自进化观测：对全局观测台账出维护视角报告（消费总览、死 skill、漏触发、过度触发、纠正密度），驱动 description 调优。 |
-| `harness:ainmm-self-improving` | 学习闭环：五类学习事件提取、落既有载体、稳定模式两类沉淀与效果回写。 |
+| `harness:harness-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
+| `harness:harness-observation` | 自进化观测：对全局观测台账出维护视角报告（消费总览、死 skill、漏触发、过度触发、纠正密度），驱动 description 调优。 |
+| `harness:harness-self-improving` | 学习闭环：五类学习事件提取、落既有载体、稳定模式两类沉淀与效果回写。 |
 
 ### agent
 

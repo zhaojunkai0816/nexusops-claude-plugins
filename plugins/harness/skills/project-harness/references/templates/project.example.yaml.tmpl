@@ -44,10 +44,10 @@ nexusops:
       allow: {}                   # 相对仓库根路径 → 允许的命中子串列表
       tombstone:
         exempt_headings: []
-        skip_commands: []         # 跳过检查的命令目录，如 [ainmm]
+        skip_commands: []         # 跳过检查的命令目录，如 [harness]
       skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[skills, skill-design]]
 
-  # ③ 知识库：保鲜 / 审计与整理（/ainmm:knowledge-organize；旧 ainmm 分节兼容）
+  # ③ 知识库：保鲜 / 审计与整理（/harness:knowledge-organize；旧 ainmm 分节兼容）
   knowledge:
     enabled: true
     notes: []                     # 项目写作引导（text/author），注入生成与整理子代理

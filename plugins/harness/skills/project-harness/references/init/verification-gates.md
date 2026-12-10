@@ -28,7 +28,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试加强
 
 - 核心校验①（版本模块，选装）：普通提交禁带版本字段变更，版本字段只由发版脚本改，方法见 `harness:version-management` 的 `references/versioning.md`，发版提交用 `--no-verify` 过。门禁实现在 `nexusops-plugins version check --mode freeze`，判定细节查 `nexusops-plugins explain version-freeze`，薄入口是 `harness:version-management` 的 `references/scripts/version-gate.sh`（`MODE=freeze`）。
 - 核心校验②（版本模块，选装，Java 与 Maven）：pom 版本一致性，拦「bump 后没跟全」，判定细节查 `nexusops-plugins explain version-pom-sync`，门禁实现在 `nexusops-plugins version check --pom-sync`，薄入口同上（`POM_SYNC=1`）。
-- 核心校验③（默认装）：commit 署名与会话 id 自动注入，不剥除。门禁是 `scripts/check-ai-signature.sh`，挂 commit-msg hook，因为只有它拿得到 message 文件路径。脚本模板在 [check-ai-signature.sh](../../../../harness/skills/ainmm-norms/references/scripts/check-ai-signature.sh)。
+- 核心校验③（默认装）：commit 署名与会话 id 自动注入，不剥除。门禁是 `scripts/check-ai-signature.sh`，挂 commit-msg hook，因为只有它拿得到 message 文件路径。脚本模板在 [check-ai-signature.sh](../scripts/check-ai-signature.sh)。
 
 脚本模板由项目复制到 `scripts/` 并接入：前端 husky 项目挂 `.husky/`；无 npm 仓库直装 `.git/hooks/`，追加一行转发，逻辑本体留在版本化的 `scripts/`，重克隆后重接一次；`check-ai-signature.sh` 挂 commit-msg。
 

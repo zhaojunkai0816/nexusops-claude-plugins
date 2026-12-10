@@ -22,7 +22,7 @@
 - 旧口径：禁一切 AI 署名 trailer，commit-msg 硬门剥注入并拦残留（`signature-ai-trailer` / `signature-identity` / `signature-generated`）。
 - 现行口径：AI 署名与会话 id 自动注入，不剥除（`check-ai-signature.sh`）。
 - 检测点：`AGENTS.md` / `.claude/rules/` / `.claude/pitfalls/` / `docs/` 的署名条目；`scripts/check-ai-signature.sh` 与 commit-msg hook 是否仍是旧版剥离逻辑。
-- 处置：文案改现行口径；旧脚本重拷 `harness:ainmm-norms` 的 `references/scripts/check-ai-signature.sh`；hook 改接薄入口；删除 `project.yaml` 里退役规则 ID 的豁免。
+- 处置：文案改现行口径；旧脚本重拷 `harness:project-harness` 的 `references/scripts/check-ai-signature.sh`；hook 改接薄入口；删除 `project.yaml` 里退役规则 ID 的豁免。
 - 本仓机检签名：
 
 <!-- repo-retired-signatures:start -->

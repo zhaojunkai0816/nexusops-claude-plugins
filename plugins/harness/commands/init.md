@@ -1,5 +1,5 @@
 ---
-description: 已有项目的 harness 初始化（手动触发）：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate1 与 CRG。方法论加载 harness:project-harness；新项目先走 /harness:new-project（骨架 + 本流程）。
+description: 已有项目的 harness 初始化（手动触发）：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate1。方法论加载 harness:project-harness；新项目先走 /harness:new-project（骨架 + 本流程）。
 argument-hint: '<初始化范围，如：只建上下文 / 老项目上车 / 只扫描看方案>'
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/*), Bash(python ${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins config *), Bash(claude plugin *), Bash(git *)
 ---
@@ -11,7 +11,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_PLUGIN_ROOT}
 ## 开工
 
 - 用 TodoWrite 建四阶段：盘点、决策、落盘、校验。进入置 in_progress，完成置 completed。
-- 向用户预告要拍板的点：Q1–Q6 装配决策、需求流目录、版本模块、CRG、分支保护。
+- 向用户预告要拍板的点：装配决策清单、需求流目录、版本模块、CRG、分支保护。
 - `$ARGUMENTS` 当自由文本理解。只说「只扫描」「先看方案」时，阶段一结束后停下出方案，不落盘；说「只补缺失」时跳过已有产物，只补缺口。
 - 重操作开工报预估：全量扫描一次、每栈规则填实一轮。
 
@@ -37,7 +37,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" confi
 
 ## 阶段二 · 装配决策
 
-读 `references/assembly-decisions.md`，按 Q1 知识库、Q2 版本模块、Q3 CRG、Q4 提交溯源、Q5 分支保护、Q6 规则预设逐项给推荐，用 AskUserQuestion 一次确认（单次不超过 4 题，超了分批）。用户已明确说过的项不重复问；用户说「你看着办」仍给推荐方案并显式确认一次。完成判据：六项都有确认结果或「跳过」记录。
+读 `references/init/assembly-decisions.md`，按知识库、版本模块、CRG、提交溯源、分支保护、规则预设逐项给推荐，用 AskUserQuestion 一次确认（单次不超过 4 题，超了分批）。用户已明确说过的项不重复问；用户说「你看着办」仍给推荐方案并显式确认一次。完成判据：六项都有确认结果或「跳过」记录。
 
 ## 阶段三 · 落盘
 
@@ -50,16 +50,16 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" confi
 
 ### 机制 rules
 
-- `verification-gates.md`：按检测到的栈从 `references/verification-gates.md` 填实真实命令与模块名；填完删掉模板素材（各栈命令速查、未启用版本模块的条目、通用示例）。
+- `verification-gates.md`：按检测到的栈从 `references/init/verification-gates.md` 填实真实命令与模块名；填完删掉模板素材（各栈命令速查、未启用版本模块的条目、通用示例）。
 - `known-bad-patterns.md`：复制模板，按栈补 3–5 条项目特有陷阱。
 - `collaboration-contract.md`：整文件复制。
 - 陷阱清单：从 `harness:project-scaffold` 的 `references/pitfalls/` 按栈 seed。
-- 版本模块：Q2 启用时写 `project.yaml` 的 `nexusops.version.enabled: true`，在「门禁与接入」阶段装 `version-gate.sh`；不生成 `versioning.md`。
+- 版本模块：确认启用时写 `project.yaml` 的 `nexusops.version.enabled: true`，在「门禁与接入」阶段装 `version-gate.sh`；不生成 `versioning.md`。
 
 ### 配置与插件
 
 - `project.yaml`：缺则复制 `project.example.yaml` 填实。必落键 `project.name`、`rules.provenance.enabled`、`rules.push.protected_branches`、`knowledge.enabled`；按方案补 `preset`、`rules.lint.scan_paths`、`code_review_graph`、`autotest_loop`。已存在只补缺键，不覆盖。
-- `project.local.yaml` 与 `.example`：机器私有 KEY 收口，`nexusops.env` 只放占位符；`.gitignore` 排除 local 文件。细节读 `references/plugin-enablement.md`。
+- `project.local.yaml` 与 `.example`：机器私有 KEY 收口，`nexusops.env` 只放占位符；`.gitignore` 排除 local 文件。细节读 `references/init/plugin-enablement.md`。
 - `.claude/settings.json`：python3 最小 merge 补 `extraKnownMarketplaces`、`enabledPlugins` 子集与 `worktree.baseRef: head`；round-trip 校验失败还原不落盘。缺装插件由主会话 `claude plugin install <id>@nexusops-plugins --scope project` 补装。
 
 ### 门禁与接入
@@ -67,13 +67,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" confi
 - 装 Gate1：
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky] [--with-crg]
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/install-git-hooks.py" --project <项目根> [--husky <子包>/.husky]
 ```
 
 落 `scripts/` 的 `commit-gate.sh`、`check-ai-signature.sh`、`provenance.mjs`，接 pre-commit、commit-msg、post-commit。安装器退 2（hooks 不在项目内、非 git 仓）时停下如实报告，不绕过、不在项目外写 hook。
 
-- Q2 启用：复制 `version-gate.sh` 到 `scripts/`，固定 `freeze`，Maven 字面布局 `POM_SYNC=1`，自动接 pre-commit。
-- Q3 接入：读 `references/crg-integration.md`，四件逐一落地（`project.yaml` 配置、`.mcp.json` 与 example、AGENTS.md 代码探索段、权限白名单与验证）。
+- 版本模块启用：复制 `version-gate.sh` 到 `scripts/`，固定 `freeze`，Maven 字面布局 `POM_SYNC=1`，自动接 pre-commit。
+- CRG 接入：确认接入后加载 `code-review-graph:code-review-graph` 的接入自理；本命令只询问、写 AGENTS.md 代码探索段并记录。
 - 旧观测脚手架清理：`.claude/settings.json` 里 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目，确认后移除；旧目录只提示归档，不自动删。
 
 ## 阶段四 · 校验与报告

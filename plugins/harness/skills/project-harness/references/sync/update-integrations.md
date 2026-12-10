@@ -20,9 +20,8 @@
 
 ### 修正动作
 
-- 注册、建图、hook 类漂移按 `code-review-graph:code-review-graph` skill 的「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（已就绪仓会全量重 build）。
-- `project.yaml`、`.mcp.json`、example 与 AGENTS.md 段的补改，用户确认后落盘，沿 rules 确认红线。
-- AGENTS.md 代码探索段与 `nexusops.code_review_graph` 速查的机械同步可自动修。
+- 注册、建图、hook、MCP 条目与权限白名单类漂移按 `code-review-graph:code-review-graph` skill 的「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（已就绪仓会全量重 build）。
+- `project.yaml` 的 `nexusops.code_review_graph` 分节与 AGENTS.md 代码探索段的机械同步可自动修，用户确认后落盘，沿 rules 确认红线。
 - 旧载体 `.claude/code-review-graph.yaml` 的内容并进 `project.yaml` 的 `nexusops.code_review_graph`：删 `mode`，`repos` 非空即多仓，绝对路径移 `project.local.yaml`；删旧文件并清 `.gitignore` 行，确认后执行。
 - 存量 `.claude/rules/code-exploration.md`（旧版产物）提议迁移：`repo_root` 速查并进 `nexusops.code_review_graph`，原则并进 AGENTS.md 段后删文件并清 `.gitignore` 对应行，确认后执行。
 
@@ -73,7 +72,7 @@
 ### 存在性与旧载体
 
 - 项目 `.claude/commands/project-workspace.md`：有源码或外部依赖的项目应有；纯文档仓可无，不算漂移。
-- 项目根存在 `PREREQUISITES.md` 时，把仍有效的环境、版本、服务与 KEY 信息迁进 `project-workspace` 命令（骨架见 `harness:ainmm-norms` 的 `references/context-template.md`「project-workspace 命令骨架」节），删旧文件，AGENTS.md 指针改指命令，确认后执行。
+- 项目根存在 `PREREQUISITES.md` 时，把仍有效的环境、版本、服务与 KEY 信息迁进 `project-workspace` 命令（骨架见 `harness:project-harness` 的 `references/init/context-template.md`「project-workspace 命令骨架」节），删旧文件，AGENTS.md 指针改指命令，确认后执行。
 - 项目有源码或外部依赖但无该命令时，按同一骨架节生成，按项目实际裁剪，确认后落盘。
 
 ### 基线与能力清单对账

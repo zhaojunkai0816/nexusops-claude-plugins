@@ -16,7 +16,7 @@ AINA（AI Native Assessment）参考 CMMI 的 SCAMPI 方法设计，按评估严
 - D2 能力封装：`skills/*/SKILL.md`、项目与已装插件封装的 agent / skill、协议桥或网关配置；评 AI 可调用能力总量，自身封装与外部插件都算。
 - D3 验证回路：CI/CD、Makefile、Taskfile、Maven 等构建检查，ArchUnit 或 code-review-graph 约束，测试配置，known-bad-patterns 是否挂门禁。
 - D4 协作契约：协作契约文档、AGENTS.md 或 CLAUDE.md 里的 SOP、置信度路由、偏航检测信号。
-- D5 自进化：MEMORY.md、known-bad-patterns 更新活跃度、观测飞轮、指标监控、跨项目复用证据。观测台账在全局 `~/.nexusops/observation/events.log`，报告落 `.claude/reports/harness/observation/`，跑法加载 `harness:ainmm-observation`。
+- D5 自进化：MEMORY.md、known-bad-patterns 更新活跃度、观测飞轮、指标监控、跨项目复用证据。观测台账在全局 `~/.nexusops/observation/events.log`，报告落 `.claude/reports/harness/observation/`，跑法加载 `harness:harness-observation`。
 
 扫不到任何上下文（空仓或新项目）时判「低于 ML1」，给最小下一步（建 AGENTS.md），不交空报告。
 

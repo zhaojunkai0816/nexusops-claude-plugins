@@ -20,7 +20,7 @@ NexusOps 团队的 Claude Code 插件 marketplace（插件清单以 [`.claude-pl
 
 - **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
 - **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦被 agile-dev 编排入口调度，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
-- **敏捷交付入口** `agile-dev`：入口 command 编排（主会话调 Agent 工具，不用 workflow 脚本）——director（智能调度总入口，含技术链）/ design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）/ quick（小改动主会话直做），主会话调度角色 agent、阶段门控、产物落盘。线性链路用入口编排比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 harness（harness:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
+- **敏捷交付入口** `agile-dev`：入口 command 编排（主会话调 Agent 工具，不用 workflow 脚本）——director（智能调度总入口，含技术链）/ design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）/ quick（小改动主会话直做），主会话调度角色 agent、阶段门控、产物落盘。线性链路用入口编排比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 harness（harness:harness-observation 自进化观测报告），不重复造 loop 飞轮。
 
 Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 观测反哺（harness 自进化观测）——对应 2.0 的"可追溯/可验证/可优化"。
 

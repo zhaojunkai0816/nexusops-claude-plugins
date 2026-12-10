@@ -162,7 +162,7 @@ user-invocable: true
 - 新建文档先跑 `nexusops-knowledge docs new architecture|flow --slug <kebab>` 建骨架(文头与固定小节),再按视图方法填内容。
 - 项目无 `docs/` 知识库时落调用方指定的工作空间。过程态(待确认点、调研基线、批次计划)不进 `docs/`。
 - 带保鲜协议字段(`source_files`/`anchor_commit`)的知识文档挂 frontmatter。
-  - 字段语义按 `harness:ainmm-knowledge` 文头元数据节。
+  - 字段语义按 `harness:harness-knowledge` 文头元数据节。
 - 全局架构篇最小形态:L1 系统上下文 + L2 容器/模块两级视图,业务应用补 L0 能力/领域映射,每个视图配图源与证据索引。
 
 ## 反模式

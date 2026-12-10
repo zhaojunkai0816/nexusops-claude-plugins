@@ -241,7 +241,7 @@ requirements 的 epic _index.md · status: implemented
 - 卡片与列表项单块 ≤300 字，长内容先拆小节、再拆子列表
 - 标题短句化（≤50 字、不跳级），列举 ≥2 项用列表，禁嵌套全角括号
 - 要求文档能被人和 AI 扫读，文字墙里读不出约束
-- 落盘后跑 `harness:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中）
+- 落盘后跑 `harness:harness-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中）
 
 ## 九、产出工作流（pm- 系列 skill）
 
@@ -385,7 +385,7 @@ metadata:
 - spec 的 `sources` 是对应需规的唯一载体（机器校验）；正文不重复 `sources` 指针，也不重复 `status` / `trace` / `migration` 等 scalar 元数据。story 契约不写「呈现详设附录节」；跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），单次实现细节进交付 `DESIGN.md`，探索稿 / 单次设计稿留调用方指定的工作空间。
 - 决策定义格式固定：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story 契约与基线同形），供 `grep` / 脚本提取。不把决策 ID 再列进 frontmatter（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`harness:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`harness:harness-knowledge 的知识库检查（nexusops-knowledge docs check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。
   - docs-story-status-field（epic 状态汇总）、docs-spec-metadata（spec 文头）、docs-spec-decision-id（spec 决策 ID）。
   - docs-spec-mirror-layout（spec 目录镜像）、docs-header-schema（三键信封）、docs-header-status（固定英文状态）。
   - docs-header-version（version）、docs-header-session（originSessionId）。

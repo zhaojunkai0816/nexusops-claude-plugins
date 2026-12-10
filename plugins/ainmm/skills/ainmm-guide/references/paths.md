@@ -73,7 +73,7 @@
 步骤：
 
 1. 建立指标采集基线：系统性采集 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等指标。
-   - 建观测飞轮：ainmm hook 自动采集，跑 `harness:ainmm-observation` 出报告，含使用频率、死 skill、绕过率、过度触发；台账落点与口径见该 skill。
+   - 建观测飞轮：ainmm hook 自动采集，跑 `harness:harness-observation` 出报告，含使用频率、死 skill、绕过率、过度触发；台账落点与口径见该 skill。
    - 周期性反馈调优 description 与反模式分级。无数据无反馈，自进化转不起来。
 2. 引入 Critic Agent：部署 AI 审 AI 的对抗式审查，配合橡皮图章检测（大 diff + 零 issue = 可能走过场）。
 3. 建立进化元约束：所有控制面文本 Git 版本化、每次进化附带证据链、优化先在低风险任务验证。

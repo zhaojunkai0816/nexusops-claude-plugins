@@ -6,7 +6,7 @@ model: inherit
 color: pink
 omitClaudeMd: true
 skills:
-  - harness:ainmm-knowledge
+  - harness:harness-knowledge
 ---
 
 独立会话对抗性审查 docs/ 知识资产，只判不改。
@@ -20,7 +20,7 @@ skills:
 
 ## 预载 skill
 
-- `harness:ainmm-knowledge`（知识库深度契约、载体分流与写作规范）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始，按原文判定。
+- `harness:harness-knowledge`（知识库深度契约、载体分流与写作规范）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始，按原文判定。
 
 ## 审查六维
 
@@ -60,7 +60,7 @@ skills:
 
 ### 四、结构与格式
 
-- 跑 `nexusops-knowledge docs check`，方法见 `harness:ainmm-knowledge` 的 `references/audit.md`。
+- 跑 `nexusops-knowledge docs check`，方法见 `harness:harness-knowledge` 的 `references/audit.md`。
 - ERROR 必须为零。
 - 正文可读性达标：单块不超过 300 字，列举用列表，标题不跳级。
 - 标题不承载正文，禁嵌套全角括号。

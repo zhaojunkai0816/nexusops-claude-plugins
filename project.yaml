@@ -90,7 +90,7 @@ nexusops:
           - 暂缓该部件
           - deprecated
         # 同插件 skill 派发自家只读盲审子代理，非反向引用
-        plugins/harness/skills/ainmm-self-improving/SKILL.md:
+        plugins/harness/skills/harness-self-improving/SKILL.md:
           - "harness:gate-reviewer"
         plugins/security/skills/pentest-techniques/SKILL.md:
           - "agile-dev:security-developer"
@@ -109,11 +109,11 @@ nexusops:
         # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
         plugins/ui/skills/a11y/references/wcag-aa-checklist.md:
           - WCAG 2.2 已废弃
-        plugins/harness/skills/ainmm-knowledge/references/content.md:
+        plugins/harness/skills/harness-knowledge/references/content.md:
           - deprecated
-        plugins/harness/skills/ainmm-knowledge/references/audit.md:
+        plugins/harness/skills/harness-knowledge/references/audit.md:
           - deprecated
-        plugins/harness/skills/ainmm-knowledge/references/structure.md:
+        plugins/harness/skills/harness-knowledge/references/structure.md:
           - deprecated
         plugins/autotest/skills/autotest-loop/references/project-dir.md:
           - 已废弃

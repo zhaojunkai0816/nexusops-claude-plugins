@@ -6,7 +6,7 @@ allowed-tools: Bash, Read, Grep, Glob, TodoWrite, AskUserQuestion
 
 # /project-workspace — 项目工作空间初始化
 
-本命令把新成员的本机工作空间一次准备好：环境、依赖、git hooks、插件。工程骨架归 `/ainmm:project-new`，日常开发入口见 `AGENTS.md` 的「本地开发」。
+本命令把新成员的本机工作空间一次准备好：环境、依赖、git hooks、插件。工程骨架归 `/harness:new-project`，日常开发入口见 `AGENTS.md` 的「本地开发」。
 
 开工用 TodoWrite 建清单：读基线 → 体检 → 安装缺失 → 装依赖 → 补插件 → 装 hooks → 复核。安装动作先说明要装什么、影响哪些检查，用户确认后再执行；用户说「只体检」时只跑体检与复核。缺失项如实记「跳过」，不静默当通过。
 
