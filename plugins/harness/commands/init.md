@@ -11,7 +11,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_PLUGIN_ROOT}
 ## 开工
 
 - 用 TodoWrite 建四阶段：盘点、决策、落盘、校验。进入置 in_progress，完成置 completed。
-- 向用户预告要拍板的点：装配决策清单、需求流目录、版本模块、CRG、分支保护。
+- 向用户预告要拍板的点：装配决策清单、版本模块、CRG、分支保护。
 - `$ARGUMENTS` 当自由文本理解。只说「只扫描」「先看方案」时，阶段一结束后停下出方案，不落盘；说「只补缺失」时跳过已有产物，只补缺口。
 - 重操作开工报预估：全量扫描一次、每栈规则填实一轮。
 
@@ -44,7 +44,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/validate.py" confi
 ### 上下文骨架
 
 - AGENTS.md：用 `scripts/templates.py` 复制模板，再按扫描结果填实技术栈、目录结构、本地开发命令与陷阱；不凭记忆写。体量 100–200 行，`validate.py agents` 退 0。
-- docs：跑 `nexusops-knowledge docs new readme` 建根；需求流目录与知识目录只在确认后建，标准目录名不可自造。
+- docs：跑 `nexusops-knowledge docs new readme` 建根；知识目录只在确认后建，标准目录名不可自造。
 - MEMORY：`nexusops-knowledge memory init` 建空索引，`memory new` 加条目，`memory check` 校验；`.gitignore` 补 `.claude/memory/` 与 `MEMORY.md`。
 - project-workspace：用模板生成 `.claude/commands/project-workspace.md`，按项目实际填基线、依赖、插件与 hooks 步骤；`validate.py workspace` 退 0。
 

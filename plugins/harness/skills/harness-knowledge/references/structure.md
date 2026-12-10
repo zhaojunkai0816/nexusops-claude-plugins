@@ -16,29 +16,7 @@ nexusops-knowledge docs new readme
 nexusops-knowledge docs new <type> --slug <kebab>
 ```
 
-可用类型、落点目录与一句话定位执行 `nexusops-knowledge docs new` 查看，插件不维护第二份表。目录名与 `docs check` 的标准知识组一致，不自造顶层目录。证据指向标准目录没覆盖的形态（CLI 与 SDK 双产物、数据平台、monorepo 前端包等），用标准目录承载，必要时在目录内加子目录。需求流目录（`requirements/`、`spec/`、`backlog/`）只在用户确认要跑需求流时建，不因扫到 DDD 自动建。
-
-## 需求流目录（用户确认后装配）
-
-落点约定真相源是装配时写进 AGENTS.md「目录结构」段的补丁，agile-dev 各角色读它拿落点，不另产 rules 薄索引。
-
-目录形态：spec 目录镜像 requirements，逐字一致，不在 `docs/spec/` 根下平铺。story 文件名 `story-<简短标识>.md`，与需规 story 同名；feature 共享基线固定 `_baseline.md`。命名细则与内容规约归 `product-design:requirements-design` 的 `requirements-lifecycle` 的「requirements/ 三层结构与命名」与「spec/ 目录、命名与内容」节。
-
-本组装配时追加的 AGENTS.md 目录段补丁：
-
-```markdown
-- `docs/` —— 项目文档库（详见 docs/README.md）。
-  - **敏捷需求流形态**（跑敏捷需求流技术链的项目）：
-    - `docs/requirements/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— 需规
-    - `docs/spec/epic-<kebab>/feature-<kebab>/story-<简短标识>.md` —— story 契约（范围边界 / 结果锚点 / D 决策 / 债索引）
-    - `docs/spec/epic-<kebab>/feature-<kebab>/_baseline.md` —— feature 共享基线（按需）
-    - 调用方指定的工作空间 `DESIGN.md` —— 交付设计（过程产物，实现后以代码/DDL/OpenAPI 为准）
-    - `docs/flows/<链路名>.md` —— 域级关键链路
-    - `docs/backlog/` —— 需求池（未确认要做）
-    - 工程流程产物与任务清单落调用方指定的工作空间（交付卡 `TODO.md`）；无卡会话任务 → `.claude/todo/`
-    - 内容规约见 `product-design:requirements-design` 的 `requirements-lifecycle`
-    - <扫项目现状填实际 epic/feature 清单；空项目写「暂无，按规约新建」>
-```
+可用类型、落点目录与一句话定位执行 `nexusops-knowledge docs new` 查看，插件不维护第二份表。目录名与 `docs check` 的标准知识组一致，不自造顶层目录。证据指向标准目录没覆盖的形态（CLI 与 SDK 双产物、数据平台、monorepo 前端包等），用标准目录承载，必要时在目录内加子目录。
 
 ## 落位
 

@@ -68,7 +68,7 @@ skills:
 ## 加载
 
 - 公共协议：由 frontmatter 预载。
-- 核心 skill：`product-design:requirements-design`，含 requirements-lifecycle 与 cases-e2e。
+- 核心 skill：`product-design:requirements-design`，含 writing-rules / spec-contract / requirements-lifecycle / identifiers / migration 与 cases-e2e。
 - 项目补充：项目 requirements 规则与本地同领域方法论 skill 存在则读，取更严者。
 
 ## 流程

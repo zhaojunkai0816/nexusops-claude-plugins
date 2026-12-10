@@ -12,7 +12,7 @@
 
 没有既有载体时，初始化只建根：建 docs 根时跑 `nexusops-knowledge docs new readme` 建 `docs/` 与 README，不预建子目录。目录按需创建，有真实知识要落时再跑 `nexusops-knowledge docs new <type> --slug <kebab>`；本次扫到已有可归位的知识（散落文档、既有 ADR）时按归属新建对应目录并迁入，不建空目录。
 
-需求流目录只在用户确认要跑需求流时建。信号是已有 `docs/requirements/` 等需求目录，或用户明说要跑 `/agile-dev:design`、`/agile-dev:director`；不因扫到 DDD 自动建。多模块形态加一问「知识库落根 docs/，模块是否按需薄建」：multi 的根是 workspace 根，monorepo 的根是仓根；默认不建，monorepo 薄建的对象是模块级 AGENTS.md，不是模块 docs/。确认结果含需求流目录时，建目录并在 AGENTS.md 目录段补丁。存量系统不从代码反向生成现状文档，只从既有方案与复盘提炼，人工确认后落 `decisions/` 或 `domain/`。
+多模块形态加一问「知识库落根 docs/，模块是否按需薄建」：multi 的根是 workspace 根，monorepo 的根是仓根；默认不建，monorepo 薄建的对象是模块级 AGENTS.md，不是模块 docs/。存量系统不从代码反向生成现状文档，只从既有方案与复盘提炼，人工确认后落 `decisions/` 或 `domain/`。
 
 ## 版本模块
 

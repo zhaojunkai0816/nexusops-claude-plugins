@@ -16,7 +16,7 @@
 
 - `docs/README.md` 是唯一入口：只写定位/使用方式、目录表、知识地图、跨目录全局约定。
 - 发现逐文件手抄清单、生成索引段、单目录手册、状态跟踪 → 删除或收敛到详情文件，不逐目录建 README。
-- 生成索引清理：根 `docs/README.md` 或目录 README 存在 `## 索引` / `## 现有文档` 等逐文件清单段 → 展示条目后删除；`requirements/README.md` 的状态台账不删。
+- 生成索引清理：根 `docs/README.md` 或目录 README 存在 `## 索引` / `## 现有文档` 等逐文件清单段 → 展示条目后删除。
 
 ## 落点与知识结构
 
@@ -24,7 +24,7 @@
 
 机械项，自动修。harness hook 在 SessionStart/Stop 已自动兜底，此处清存量：
 
-- `docs/`、`requirements/`、`.autotest-loop/` 下目录实际有 git 可见文件时，残留 `.gitkeep` 删除。
+- `docs/`、`.autotest-loop/` 下目录实际有 git 可见文件时，残留 `.gitkeep` 删除。
 - 空目录、只剩空子目录、只剩被 ignore 文件、索引里有但工作区已删的文件，一律保留占位（删了目录会从 git 消失）。
 
 ### AGENTS 目录段对账
@@ -32,14 +32,12 @@
 机械同步，可自动修：
 
 - AGENTS.md「目录结构」段 ↔ `docs/` 实际结构。新增目录未登记或登记目录不存在 → 用扫到的实际结构回填，不凭记忆。
-- 需求流组（requirements/spec/backlog 落点约定）额外对 epic/feature。
-- 文档形态漂移（通用项目长出需求流目录）→ 补 AGENTS.md 落点约定补丁，不产 rules 薄索引。
-  - 落点约定缺 flows 行 → 按 `harness:harness-knowledge` 结构 reference「需求流目录」节补丁补。
-  - 缺知识库准入判据行 → 按 `harness:harness-knowledge` 补。
+- 落点约定缺 flows 行 → 在 AGENTS.md 目录段补 flows 行。
+- 缺知识库准入判据行 → 按 `harness:harness-knowledge` 补。
 
 ### 知识目录漂移与术语表
 
-- 新出现需求流目录（`docs/requirements/` 等）或业务知识目录（`docs/domain/`、`docs/decisions/` 等）→ 提议补齐对应知识结构，用户确认后落盘；需求流补 AGENTS.md 落点约定补丁。
+- 新出现业务知识目录（`docs/domain/`、`docs/decisions/` 等）→ 提议补齐对应知识结构，用户确认后落盘。
 - `docs/domain/` 已有多篇业务文档但无 `glossary.md` → 提议建术语表：懒填充不预填，每词条一小节（定义段 + 「别这么用」清单），规约见 `harness:harness-knowledge` 结构 reference 的 domain 目录说明。
 
 ### 保鲜协议与新鲜度
@@ -87,14 +85,6 @@
 - 「开发规范 / 详见」段指向已退役载体（如 `CLAUDE.md`）、旧 skill 名、旧组件库名 → 列清单改现行载体；相对链接按子包根解析，指向不存在的文件即断链。
 - 版本与栈对账：README 的环境要求/技术栈版本 ↔ `package.json` / 锁文件 / 构建文件 / `project-workspace` 命令基线行。如 README 写 Node 18 但锁文件已是 24 → 改现状，不保留过期下限。
 
-## 需求资产单源对账
-
-`docs/requirements/`、`docs/spec/` 存在时，先跑 `nexusops-insight harness` 的 `requirements-duplicate` / `spec-duplicate` 拿确定性清单，按两层单源收敛：
-
-- `_index.md` ↔ `_feature.md` / story 重复：无 `_feature.md` 时 feature 级规则只留 epic `_index.md`；有 `_feature.md` 时 `_index.md` 只留索引/状态/指针、规则留 `_feature.md`；story 一律引用，不重抄。
-- `_baseline.md` ↔ story 重复：共享内容只留基线，story 改引用基线节锚点；机械样板（覆盖矩阵说明 / 基线文头 / 机械契约说明）移 `docs/spec/README.md`，基线留一行指针。
-- ≥3 个基线共用同一段样板 → 按上一项下沉 README，删各基线副本。
-
 ## 保鲜与复盘对账
 
 ### 结构合规
@@ -105,49 +95,11 @@
 
 建议级，只提示不拦：
 
-- 三键信封缺失或不完整 → 提示补：`name`/`description`/`metadata`；`metadata` 按类型带 `type`/`status`/`originSessionId`/`confirmed`；`sop/` 另必填 `owner` 与 `last_verified`；状态用固定英文枚举。对象是 `docs/` 知识文档；根 `docs/README.md` 与目录 README 是导航载体，不写文头。
+- 三键信封缺失或不完整 → 提示补：`name`/`description`/`metadata`；`description` 只写一句话简介，不重复 name / 文件名 / 标题前缀；知识文档 `metadata` 按类型带 `type`/`status`/`originSessionId`/`confirmed`；`sop/` 另必填 `owner` 与 `last_verified`；状态用固定英文枚举。对象是 `docs/` 知识文档；根 `docs/README.md` 与目录 README 是导航载体，不写文头。
 - 通用字段「可选但推荐」，ADR 决策人 / sop 负责人必填，判据见 `harness:harness-knowledge` 的文头元数据节；同一字段 frontmatter 与 blockquote 两处重复 → 提示去重。
 - 来源/关联指向 `.claude/specs/`、`.claude/todo/`、`.claude/plans/` 等 gitignore 过程产物 → 提示改指 ADR / `docs/` 长期文档（clone 后不可见即死链）。
 - `状态: deprecated` 仍被目录表/知识地图或别的文档当有效引用 → 提示复核（改废弃指针 / 移出目录表 / 人工确认删除），不自动删。
 - `docs/flows/*.md` 缺文头「校准状态」（`设计稿` 或 `已校准（<日期>）`）→ 提示补。
-- `docs/spec/**/story-*.md` 缺反向 story 链接 → 提示补。
-- `docs/spec/` 根平铺、只按 `feature-<kebab>/` 一层分组或非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移，跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`（判据见 `product-design:requirements-design` 的 requirements-lifecycle「spec/ 目录、命名与内容」与「现状迁移」节）。
-- epic `_index.md` 的 `metadata.status` 缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按 `planned / in_progress / implemented` 归一，按代码实际判（判据见 requirements-lifecycle「生命周期与状态流转」节）。
-
-## 标识符与 spec 对账
-
-### 标识符
-
-真相源是 requirements-lifecycle「需求与决策标识符（AC / R / BR / INV / D / ADR）」节，不在此复制规则。列清单提议渐进迁移，不自动改（存量迁移不强制一次改完，迁移前保持原样）：
-
-- story 文头缺 `id:` 或非 `<域>-<NNN>` 形态。
-- 正文裸序号：`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号。
-- ADR 文头缺同串 ID（`id: ADR-YYYYMMDD-<slug>` 或 `**ID**：…`）。
-- 文件名承载 ID：`story-<域>-<NNN>`（如 `story-todo-001`）→ 改名为语义简短标识，frontmatter `id:` 不变；同步索引与正文链接，代码注释里的文档路径引用改指稳定 ID。
-- 代码注释/测试/OpenAPI 侧的 ID 引用不归 update（编码与审查门负责），update 只在文档侧定义缺失时列清单。
-
-### 字段约束表
-
-真相源 requirements-lifecycle「story vs 契约 vs 交付设计」与「现状迁移」节：
-
-- `planned` / `in_progress` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或交付设计/基线字段卡片重抄必填/长度/唯一/默认值 → 列清单提议补表或改引用 `R<n>`（确认后改）。
-- 补表取值必须产品侧确认，不从代码反向抄；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。
-- `implemented` 的 epic 默认不动。
-
-### spec 决策 ID
-
-先跑 `nexusops-knowledge docs check --rule docs-spec-metadata --rule docs-spec-decision-id` 初筛；真相源 requirements-lifecycle 第五、十二、十三节：
-
-- 一次拍板一条 D、非平凡技术决策缺 `D` 编号、同一决策 story 契约与基线双源定义、引用编号无定义处、域内撞号（各 feature 从 1 重编）、两层搬移改号 → 列清单提议补编号/改成引用/全量重映射（确认后改）。
-- story 契约含实现叙事（核心链路叙述/Props/文件落位/时序图/API 细节）→ 提议移当前交付 `DESIGN.md`，契约只留范围边界/结果锚点/D 表/债索引。
-- story 契约文头 → 提示补：`layer` 缺失或与文件形态不一致；`sources` 不含对应 story（story 层）或不足 2 个共享 story（feature 层）；`domain` 缺失导致域级 D 无法对账；决策未用固定四列表行。
-- 代码/测试侧引用章节号（`§n.n`）或裸短号或指向 `.claude/` 本地过程文件 → 只列清单提示，处置归编码与审查门。`implemented` 的 epic 默认不动。
-
-### 目录镜像与拆分
-
-- 镜像对账：跑 `--rule docs-spec-mirror-layout`。目录名非 `epic-<kebab>/feature-<kebab>/`、文件名非 `story-*.md`/`_baseline.md`、story 缺同名需规或 `sources` 缺镜像路径、基线缺镜像 feature 目录 → 列清单提议迁移。纯路径迁移不受「已实现 epic 默认不动」限制，文内相对链接同批修正。
-- 合并 spec 拆分：一个平铺 spec 覆盖多个 feature → 按 feature 拆各自 `_baseline.md`，共享内容只留一处引用。
-- 单 story 基线：feature 只有 1 个 story 时，feature 级稳定呈现并入该 story 契约，不建 `_baseline.md`（基线只在 ≥2 story 共享非平凡设计时建）。
 
 ### 墓碑句清理
 

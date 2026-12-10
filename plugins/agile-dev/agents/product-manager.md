@@ -18,7 +18,7 @@ skills:
 - 写需求文档：按 epic `_index.md` + feature 划分 + story-*.md 三层组织，story 含用户故事、Given-When-Then AC、业务规则 R、字段约束表、非目标。
 - 产品视角：用户故事主语是真实用户，AC 写用户可观察行为，不写接口动词与字段清单。
 - 归属建议：按需求内容推断 epic / feature 归属；归属不清标待确认。
-- story 文头 `id/title/type/epic/feature`，不写 status；文件名取内容语义，不用 `<域>-<NNN>` 编号名。
+- story 文头按三键信封（`name` / `description` / `metadata`），`metadata` 写 `type` / `id` / `originSessionId`；不写 status，状态进 feature `status.yaml`；文件名取内容语义，不用 `<域>-<NNN>` 编号名。
 
 ## 边界
 
@@ -56,4 +56,4 @@ skills:
 - 用户故事主语是真实用户；AC 是 Given-When-Then 业务行为，单结果、单 Given 分支。
 - 业务规则 R 与 AC 互补不重复，每条 R 原子且有 AC 承接或注明不可直接验收。
 - 字段约束表一行一个维度，值 + 业务理由 + 越界 AC 齐备。
-- 技术细节与 UI 细节已移出，story 不写状态字段。
+- 技术细节与 UI 细节已移出；story 文头不写 status，feature 有覆盖全部 story 的 `status.yaml`。

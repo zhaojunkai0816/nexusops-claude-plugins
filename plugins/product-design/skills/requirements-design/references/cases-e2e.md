@@ -8,7 +8,7 @@
 
 ### 对应规则
 
-[requirements-lifecycle.md](requirements-lifecycle.md) 的「requirements/ 是产品设计文档」节（产品视角红线）。
+[writing-rules.md](writing-rules.md) 的「产品视角」节（产品视角红线）。
 
 ### 反例（原技术 story）
 
@@ -118,7 +118,7 @@
 
 正例要点（测试覆盖核对报告的标准形态）：
 
-- AC 逐条核对带证据：N 条 AC 逐条标注状态（✅覆盖/⚠间接/❌缺口/N/A）+ 既有用例定位（文件:类:方法）+ 缺口说明
+- AC 逐条核对带证据：N 条 AC 逐条标注状态（覆盖 / 间接 / 缺口 / N/A）+ 既有用例定位（文件:类:方法）+ 缺口说明
 - 客观报真实覆盖率：不为流水线好看而虚报，缺口逐条列出、间接覆盖注明"间接"、非本端职责标 N/A（如前端降级归前端）
 - 诊断根因：区分"功能未实现"与"实现已有但测试侧基建缺"（如端点未注册、无 model、无测试分层），这是真实测试债
 - 给完整落地路径：前置基建清单 + 测试文件/用例规划（按业务场景组织、按项目既有约定标注）+ 待澄清问题
@@ -136,7 +136,7 @@
 
 ### 对应规则
 
-[requirements-lifecycle.md](requirements-lifecycle.md) 的「story vs spec」节（story vs spec 边界）与「requirements/ 是产品设计文档」节（产品视角红线）。
+[spec-contract.md](spec-contract.md) 的「三层边界」节（story vs spec 边界）与 [writing-rules.md](writing-rules.md) 的「产品视角」节（产品视角红线）。
 
 ### 反例（粒度混装）
 

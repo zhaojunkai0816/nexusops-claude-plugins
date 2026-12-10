@@ -104,7 +104,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、知识库治理、验证门禁、观测报告与自进化",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "name": "observability",
@@ -167,14 +167,14 @@
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计方法论 skill 集：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.12.0"
+      "description": "产品设计方法论 skill 集 + 需求文档守卫 hook：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
+      "version": "1.12.1"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.7.3"
+      "version": "4.7.4"
     },
     {
       "name": "debug",

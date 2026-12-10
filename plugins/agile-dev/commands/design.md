@@ -25,7 +25,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 派 PM | 1 到 2 份需求方案 | 每份有主方案、备选、归属、待确认 |
 | PO 汇总定稿 | epic、feature、story 三层 | 产品红线、业务规则两节与粒度自查过 |
 | 评审门 | verdict | PASS 或 CONDITIONAL_PASS；FAIL 最多 2 轮 |
-| 落盘 | `docs/requirements/` 三层文档 | 相对链接可用；可读性过；docs check 0 ERROR |
+| 落盘 | `docs/requirements/` 三层文档 + feature `status.yaml` | 相对链接可用；可读性过；台账覆盖全部 story；docs check 0 ERROR |
 | 学习沉淀与输出 | 报告、下一步命令 | 沉淀项写清或记「无」；下一步命令能粘贴 |
 
 ## 输入
@@ -85,8 +85,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 主会话统一写文件。PM 和 reviewer 只返回内容，不碰文件。
 
 - epic 层：写 `docs/requirements/epic-<english-kebab>/_index.md`。新建写全稿，既有写增量段。
-- feature 层：建 `feature-<english-kebab>/` 子目录。
-- story 层：写 `docs/requirements/epic-<name>/feature-<name>/story-<语义标识>.md`。
+- feature 层：建 `feature-<english-kebab>/` 子目录；同批建 `status.yaml`，登记本 feature 全部 story 为 `planned`（story ID 为 key；状态规则见 `product-design:requirements-design` 的 `requirements-lifecycle`「生命周期与状态台账」节）。
+- story 层：写 `docs/requirements/epic-<name>/feature-<name>/story-<语义标识>.md`；文头不写 `status`。
 - 没有文档库时，建轻量交付卡。需求稿落 `.claude/delivery/<id>/PRODUCT.md`，技术设计落 `DESIGN.md`，并在报告里说明。
 - 站内文件用 markdown 相对链接，禁绝对路径。
 - 可读性：单块不超过 500 字、列举用列表、标题不跳级。
@@ -95,7 +95,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - verdict 回主会话。进入交付时，verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
 - 呈现详设不在本命令产。交互和视觉设计走 `/agile-dev:ui`。
 
-完成标准：相对链接可用；可读性过；docs check 0 ERROR。
+完成标准：相对链接可用；可读性过；feature `status.yaml` 覆盖全部 story；docs check 0 ERROR。
 
 ## 学习沉淀与输出
 

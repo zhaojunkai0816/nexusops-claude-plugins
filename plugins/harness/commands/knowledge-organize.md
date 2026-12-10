@@ -92,7 +92,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 类型清单与落位、存量迁移细则读 `harness:harness-knowledge` 的 `references/structure.md`「落位」与「存量迁移」，拆分阈值读 `references/content.md`「拆分阈值」。命令侧只执行：
 
-- 错位文档归位：执行计划与任务清单 → 交付卡 `TODO.md` 或 `.claude/todo/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`；需求资产留 `requirements/spec/backlog`。
+- 错位文档归位：执行计划与任务清单 → 交付卡 `TODO.md` 或 `.claude/todo/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`。
 - `data-model/` 的数据架构（ER、约束、索引推导、取舍）并入 `architecture/<子系统>/`；字段字典与 DDL 直接读代码或迁移脚本，不迁清单，清空后删目录；新产出同样落 `architecture/`，不重建独立目录。
 - 重复或语义重叠文档合并，保留信息全的一份，另一份加指向；单文件 >500 行或单目录 >10 文件按「总览 + 每域一文件」拆分。
 - 缺失目录或主题文档生成；派生清单（端点、字段、列、依赖）不生成文档，直接读代码、DDL、OpenAPI、CRG；自造顶层目录归拢进规范目录。
@@ -125,7 +125,6 @@ findings: <审计发现>
 | `domain/**` | `harness:harness-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document） | 路由/页面/组件、截图 |
-| `requirements/**`、`spec/**`、`backlog/**` | 只审格式与过程泄漏，不改内容 | — |
 | `decisions/**` | `harness:harness-knowledge` ADR 节 + 架构法 | git 历史、代码、既有 ADR |
 
 - 路由增强：`architecture` 与 `flows` 画图加 `diagramming:diagramming`；`services`、`domain`、`decisions` 在 `architecture:architecture` 可用时加其边界与证据模型（`services` 只产契约语义，不抄端点与字段清单）；`ui` 深查设计系统加 `ui-ux-pro-max:design-system`。
@@ -172,7 +171,7 @@ findings: <审计发现>
 
 - 有 `confirmed` 的文档禁直接覆盖，propose diff 是唯一通路。
 - 方法论加载失败要显式降级并标注「低置信 / 未加载方法论」，跨插件 skill 不可用时用代码证据兜底。
-- AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（spec 与需规用 `metadata.status`）；业务规则语义不凭代码臆断，留白人工补。
+- AI 起草、尚未人工确认的知识文档标「AI 初稿待人工确认」（知识文档用 `metadata.status`）；业务规则语义不凭代码臆断，留白人工补。
 - 架构内容禁绕过 `architecture:architecture` 裸写：无证据模型（`state`、`confidence`、`sourceRefs`）、无 L1/L2 视图、图只在回复里 = 不合格。
 - 过程态不进 `docs/`；引用项目内文件一律相对链接，禁绝对路径；入口 README 不写 frontmatter；根 `README.md` 是项目门面、`AGENTS.md` 是地图，只同步目录行，禁整篇重写成指针索引。
 - 删除与归档不执行（交人工核对存活副本与证据）；移动用 `git mv`；不自动提交。

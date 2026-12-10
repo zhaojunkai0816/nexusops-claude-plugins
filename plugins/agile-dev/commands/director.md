@@ -256,6 +256,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - `SUMMARY.md` 写结果、提交、门禁、测试、偏离。
 - 有剩余项才建 `.claude/delivery/<id>/TODO.md`。同一动作只写一处，不建根 `TODO.md`。
+- 按 story 回写 feature `status.yaml`：全部 AC + 测试绿 → `implemented`（`evidence` 填提交 sha / 测试报告）；部分完成 → `in_progress`；外部阻塞 → `blocked`。用 `nexusops-knowledge docs status set <story-id> <status> --evidence <...>`，不手改 Markdown，也不手写 epic / feature 汇总。
 - `INTENT.status` 改成 `done` 或 `blocked`。过程文件永久保留。
 
 ### SUMMARY 防偷渡

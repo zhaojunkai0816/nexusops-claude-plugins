@@ -6,7 +6,7 @@
 
 可复制模板是 `harness:project-harness` 的 `references/templates/AGENTS.md.tmpl`，按项目填实占位符。git 项目保留工作树隔离段，非 git 项目整段删除，`<发起时所在分支>` 按 `git branch --show-current` 填实，不臆造。目录段默认只写 `docs/` 一行指针加已建目录，不预列未建目录。
 
-需求流目录确认后，按 `harness:harness-knowledge` 的 `structure.md`「需求流目录（用户确认后装配）」节的补丁追加。multi 工作区或 monorepo 多模块项目，在「目录结构」段后增设「仓库布局」表（模块、技术栈、职责加分流说明，multi 行对象是子仓、monorepo 行对象是模块目录），模板见 `harness:harness-knowledge` 的 `structure.md`「落位」节；monorepo 另有模块级 `<module>/AGENTS.md` 薄版（约 30-60 行，经确认确有独有复杂度的模块才生成，在该子树工作才按需加载，模板同 `structure.md`「落位」节），单仓项目不增设。
+multi 工作区或 monorepo 多模块项目，在「目录结构」段后增设「仓库布局」表（模块、技术栈、职责加分流说明，multi 行对象是子仓、monorepo 行对象是模块目录），模板见 `harness:harness-knowledge` 的 `structure.md`「落位」节；monorepo 另有模块级 `<module>/AGENTS.md` 薄版（约 30-60 行，经确认确有独有复杂度的模块才生成，在该子树工作才按需加载，模板同 `structure.md`「落位」节），单仓项目不增设。
 
 ## docs/ README 骨架
 

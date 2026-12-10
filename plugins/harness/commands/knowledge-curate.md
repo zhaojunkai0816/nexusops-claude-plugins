@@ -22,7 +22,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 | 载体 | 保留判据 | 清理动作 |
 | --- | --- | --- |
 | `docs/decisions/` ADR | 仍约束现状；被完整取代或机制不存在才删 | 族谱合并 / 降级 / 删除 |
-| `docs/requirements/` | 系统还在就保留 | 只剪过程态；系统消失或被替代才删 epic |
 | `docs/topics/` | 有独有增量，或仍服务现状 | 归位 / 精简 / 删除 |
 | `docs/backlog/` | 未否决且仍有价值 | 消费即销账；超期复评 |
 | `.claude/memory/` | 活跃 pending 或未沉淀 | 已解决或已沉淀则删并同步索引 |
@@ -69,7 +68,7 @@ nexusops-knowledge 不可用时先装（需 ≥ 0.1.0，含 `scan` 命令）。�
 ### 分类与取证
 
 - 强信号条目核对存活指针后进入待确认。
-- `review` 条目 Read 正文并按四问决策树核。用户要求语义核对时只对 topics、backlog、requirements 做一跳引用对照（被引方、引用方、ADR、rules），不递归、不评代码正确性。
+- `review` 条目 Read 正文并按四问决策树核。用户要求语义核对时只对 topics、backlog 做一跳引用对照（被引方、引用方、ADR、rules），不递归、不评代码正确性。
 - 每条给 `path`、证据、建议动作与 `survivor`（事实去哪儿了，删除项必填）。
 
 ### 确认
@@ -81,7 +80,7 @@ nexusops-knowledge 不可用时先装（需 ≥ 0.1.0，含 `scan` 命令）。�
 - `delete`：tracked 文档删除后同步相对链接；gitignored 过程产物先蒸馏再删。
 - `relocate`：移到归属载体，跨模块真相进根 docs，单模块内部进模块 README，不新建第二份真相。
 - ADR 族谱合并：同族决策合并进 `adr-YYYYMMDD-<族>.md`，每个决策保留 `D<n>`、原始日期、原文件名与完整正文；旧文件删除前，族谱决策索引必须已有旧文件名指针，并更新所有引用旧文件名的文档。
-- 台账同步 `MEMORY.md`（memory 索引）与 `docs/requirements/README.md`（状态总览）；不自动 commit，输出建议提交信息由用户决定提交时机。
+- 台账同步 `MEMORY.md`（memory 索引）；不自动 commit，输出建议提交信息由用户决定提交时机。
 
 ### 复验与收尾
 
@@ -103,7 +102,7 @@ nexusops-knowledge 不可用时先装（需 ≥ 0.1.0，含 `scan` 命令）。�
 小计：保留=...，待复核=...，合并=...，提炼=...，删除=...，阻塞=...
 ```
 
-删除项必须带 `survivor`，例如 `survivor: adr-20261117-<族>.md#D3`、`survivor: .claude/rules/<规则>.md`、`survivor: docs/requirements/<story>.md`。没有存活指针的删除一律阻塞。
+删除项必须带 `survivor`，例如 `survivor: adr-20261117-<族>.md#D3`、`survivor: .claude/rules/<规则>.md`、`survivor: docs/architecture/<子系统>.md`。没有存活指针的删除一律阻塞。
 
 ## 六、红线
 

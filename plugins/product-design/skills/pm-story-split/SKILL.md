@@ -9,7 +9,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 把一个 feature 拆成若干 `story-*.md`：每个 story 是独立可交付的用户故事 + AC + 业务规则。story 只写功能与约束值，字段呈现、交互细节移交付设计或共享基线。
 
-拆分前若不确定文档体系规约（story / 契约 / 交付设计边界、命名、产品视角、卡片风格、红线），读 `product-design:requirements-design` 的 `references/requirements-lifecycle.md` 对应节。规约已清楚则不加载。
+拆分前若不确定文档体系规约（story / 契约 / 交付设计边界、命名、产品视角、卡片风格、红线），读 `product-design:requirements-design` 的 `references/writing-rules.md`、`spec-contract.md` 或 `requirements-lifecycle.md` 对应节。规约已清楚则不加载。
 
 ## 输入
 
@@ -65,57 +65,14 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 ### 第 4 步：写 story-*.md
 
-每个 story 一个文件 `story-<简短标识>.md`，按以下模板输出。
+先跑 CLI 生成骨架（文头、小节、`status.yaml` 登记都由 CLI 完成）：
 
-```markdown
----
-name: story-<简短标识>  # 文件名去 .md
-description: {一句话简介}
-metadata:
-  type: story
-  id: {domain}-{nnn}  # 全小写稳定 ID：域前缀 + 域内序号，分配后不重排不复用（编号规则见 requirements-lifecycle「需求与决策标识符」节）
-  status: planned  # planned / in_progress / blocked / implemented
-  originSessionId: {运行 nexusops-host session-id 取真实会话 ID}
----
-# story-{简短标识}：{中文名}
-
-## 用户故事
-
-作为{真实用户角色}，我希望{做某事}，以便{业务价值}。
-
-## 验收标准（AC）
-
-- **{story-id}-ac1（正常）**：Given {业务前提}，When {用户操作}，Then {预期业务结果}。
-- **{story-id}-ac2（异常）**：Given {异常前提}，When {用户操作}，Then {业务反馈/处理}。
-- **{story-id}-ac3（边界）**：Given {边界条件}，When {用户操作}，Then {预期处理}。
-...
-
-> **非功能要求（性能 / 容量 / 并发）**：有可量化指标时写成 AC（如「列表页 P95 ≤ 300ms @100 并发」）。无指标不臆造，交技术侧评估后回填，不把「要快」当目标。
-
-## 业务规则
-
-### 不变量 / 跨 AC 约束
-
-- **{story-id}-r1** {产品级行为约束1，如"空间必须始终保留至少一名管理员"}
-- **{story-id}-r2** {产品级行为约束2}
-
-### 字段约束（业务定值）
-
-| 编号 | 字段 | 约束（单维度） | 业务理由 | 越界行为（AC） |
-| --- | --- | --- | --- | --- |
-| {story-id}-r3 | phone | 必填 | 通知唯一通道 | ac4 |
-| {story-id}-r4 | phone | 长度 = 11 位数字 | 与手机号口径一致 | ac5 |
-| {story-id}-r5 | phone | 格式 `^1\d{10}$` | 通知唯一通道 | ac5 |
-
-## 依赖
-
-- 依赖 [story-xxx](story-xxx.md) 的 {什么}
-- 被依赖：{其他 story 依赖本 story 的什么}
-
-## 非目标（按需）
-
-- {明确不做什么，划边界}
+```bash
+nexusops-knowledge docs new story --epic <epic-kebab> --feature <feature-kebab> \
+  --slug <简短标识> --id <域>-<nnn> --title "<中文名>" --session <会话 ID>
 ```
+
+生成后填内容：用户故事、Given-When-Then AC、业务规则与字段约束表、依赖、非目标。字段约束表规则与 ID 规则见下。
 
 #### 字段约束表规则
 
@@ -132,18 +89,11 @@ metadata:
 - story 稳定 ID 写在 `metadata.id`。
 - AC / R 标签一律带 story ID 前缀：`<id>-ac<n>` / `<id>-r<n>`，便于 `grep <id>` 同时命中需求定义与代码引用。
 - epic 级规则用 `<域>-BR<n>`。
-- BR / INV / D 的缩写与完整编号规则见 `requirements-lifecycle`「需求与决策标识符」节。
+- BR / INV / D 的缩写与完整编号规则见 `references/identifiers.md`。
 
-#### 文头 schema
+#### 文头
 
-需求文档统一三键信封 `name` / `description` / `metadata`。story 在 `metadata` 写：
-
-- `type: story`。
-- `id`：全小写，如 `order-003`。
-- `status`：`planned / in_progress / blocked / implemented`。
-- `originSessionId`。
-
-完整 schema 见 `requirements-lifecycle`「需求文档文头 schema」节；epic / feature 归属由目录路径表达，不进文头。
+文头由 `nexusops-knowledge docs new story` 生成，不手写；story 文头不写 `status`，状态由 CLI 写入 feature `status.yaml`（story ID 为 key）。
 
 ### 第 5 步：质量评估
 
@@ -200,6 +150,7 @@ metadata:
 requirements/
   epic-<name>/
     feature-<name>/
+      status.yaml             ← 本 skill 建 / 补，story ID 为 key
       story-<简短标识1>.md    ← 本 skill 产
       story-<简短标识2>.md
 ```
@@ -208,8 +159,9 @@ requirements/
   - 禁 `story-todo-001`、`story-ORDER-003` 这类 ID 编号名。
 - 文件名是检索入口，编号不承载内容语义。
 - feature 文件夹若只有 `.gitkeep` 占位，落首个 story 时一并删除。
-- story 是叶子，文头写 `metadata.status`。
-- epic `_index.md` 的 `status` 是各 story 汇总值（流转见 `requirements-lifecycle`「生命周期与状态流转」节）。
+- 每个 feature 维护一份 `status.yaml`（story ID 为 key）；新建 story 同批登记 `planned`，不漏行。模板见 `requirements-lifecycle`「生命周期与状态台账」节。
+- story 是叶子，但状态不写文头：story / epic / spec 的 Markdown 都不写 `status`，状态只在 `status.yaml`。
+- epic / feature 状态由台账汇总（`requirements-lifecycle`「生命周期与状态台账」节）。
 - 待确认事项只在 epic `_index.md` 维护。story 仅列本 story 专属未决点，与 epic 重复的引用 epic，不重写。
 - 拆分说明：拆完给一行拆分轴 + 独立交付块清单，写进 epic `_index.md` 的 feature 段或评审材料，不进 story 文件。
 - 拆分 / 重编号影响面：AC / R / D ID 是跨文档与代码的追溯锚点。
@@ -218,11 +170,11 @@ requirements/
 
 ## 红线
 
-体系规约类（产品视角禁实现口径 / story 只写功能与约束值 / 依赖用可跳转链接 / AC 一条一个可判定结果 / 一条 R 一个可独立失败谓词）以 `requirements-lifecycle`「红线」节与上文质量评估为准。本节只列文件操作与返工触发类：
+体系规约类（产品视角禁实现口径 / story 只写功能与约束值 / 依赖用可跳转链接 / AC 一条一个可判定结果 / 一条 R 一个可独立失败谓词）以 `references/writing-rules.md` 与 `references/requirements-lifecycle.md` 的红线为准。本节只列文件操作与返工触发类：
 
 1. story 不反向挂 spec 链接：依赖链接是 spec → story 单向（story 间 / feature 间依赖用 `[xxx](xxx.md)` 链接，不用纯文本）。
 2. 不手写 epic：epic 由 `/product-design:pm-prd` 产，本 skill 只在 feature 文件夹下拆 story。
-3. 文头缺必填字段或标签裸编号 → 返工：`metadata` 缺 `type` / `id` / `status` 任一，或 AC / R 标签仍是裸 `AC1` / `R1`。
+3. 文头缺必填字段或标签裸编号 → 返工：`metadata` 缺 `type` / `id` 任一，story 文头出现 `status`，AC / R 标签仍是裸 `AC1` / `R1`，或 feature 缺 `status.yaml` / 台账漏 story。
 
 ## 输入不足处理
 

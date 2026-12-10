@@ -54,11 +54,10 @@ memory new --slug <kebab> --description <摘要> --type <user|feedback|project|r
 
 ## 语义判定
 
-审计、整理或补全时读 [audit.md](references/audit.md)（审计六维、深度契约、整理动作），只新建或落点核验不读。写正文时读 [content.md](references/content.md)（什么该写、怎么写、回源），不写正文不读。定项目结构时读 [structure.md](references/structure.md)（多模块落位、需求流目录、AGENTS 目录段），单模块既有落点不读。
+审计、整理或补全时读 [audit.md](references/audit.md)（审计六维、深度契约、整理动作），只新建或落点核验不读。写正文时读 [content.md](references/content.md)（什么该写、怎么写、回源），不写正文不读。定项目结构时读 [structure.md](references/structure.md)（多模块落位、AGENTS 目录段），单模块既有落点不读。
 
 ## 硬约束
 
 - 只写代码、DDL、OpenAPI、CRG 推导不出的内容；要清单直接读源，不写也不生成替代文档。
 - 断言带证据：结构性断言标 `file:line`，链路配 mermaid，推断显式标 `assumed`、`inferred` 或 `unknown`。
 - `confirmed` 文档只给 diff，不直接覆盖；过期即删（git 兜底），不写墓碑句。
-- 需求流文档（story、AC、字段约束、spec）的内容规约归 `product-design:requirements-design`；需求流规约细节加载其 `requirements-lifecycle` 节，本 skill 只管落点与格式校验。
