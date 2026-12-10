@@ -104,7 +104,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、知识库治理、验证门禁、观测报告与自进化",
-      "version": "1.1.5"
+      "version": "1.1.6"
     },
     {
       "name": "observability",
@@ -116,7 +116,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 测试一体（接口/BDD 剧本/UI 自动化）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "5.0.4"
+      "version": "5.0.5"
     },
     {
       "name": "code-quality",
@@ -162,7 +162,7 @@
       "name": "refactor",
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割，产物接 agile-dev 交付链）。管存量理解与重构专项链，新需求开发走 agile-dev",
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "name": "product-design",

@@ -5,16 +5,14 @@
 ## 一、什么时候读
 
 - 状态恢复（协作 SOP 第 2 步）时，按任务关键词查已有沉淀。
-- 开始同类任务前，查项目 `.claude/skills/` 是否有已固化能力。
 - 只读与当前任务相关的条目，不把整库记忆当背景。
 
 ## 二、取回顺序
 
-1. 根 `MEMORY.md` 索引，按关键词定位条目。
-2. `.claude/memory/<name>.md` 正文，读结论、边界与来源。
-3. 项目 `.claude/skills/` 已固化能力，优先复用。
-4. rules 与 AGENTS 的机制约定和红线。
-5. docs 的领域知识与 ADR 的 why。
+MEMORY 索引、rules、AGENTS 与项目 skill 描述已常驻，不重复读；skill 命中时直接复用。需要翻正文的只有两处：
+
+1. `.claude/memory/<name>.md` 正文，按常驻索引定位，读结论、边界与来源。
+2. `docs/` 的领域知识与 ADR 的 why。
 
 ## 三、取回什么
 
