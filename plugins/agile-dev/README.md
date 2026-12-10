@@ -82,7 +82,7 @@
   - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：
   - 需规落项目文档库 `docs/requirements/`；story 契约（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留交付卡 `design/`）；交付设计 `DESIGN.md` 落交付卡，实现后以代码/DDL/OpenAPI 为准。
-  - 架构知识产物（领域模型/契约语义/数据架构决策）同批落项目地图声明的归属载体（domain/services/architecture 等，读根 AGENTS.md「文档落点」约定决定落点——ainmm initialize 敏捷形态产物）；字段级契约/列结构与 DDL 直接读代码/OpenAPI/模型代码/迁移脚本，不写入知识库。
+  - 架构知识产物（领域模型/契约语义/数据架构决策）同批落项目地图声明的归属载体（domain/services/architecture 等，读根 AGENTS.md「文档落点」约定决定落点——`/harness:init` 敏捷形态产物）；字段级契约/列结构与 DDL 直接读代码/OpenAPI/模型代码/迁移脚本，不写入知识库。
   - 执行进度 `TASKS.md`（随交付卡入库，唯一进度状态源）与单元计划 `PLAN.md` 同在交付卡目录；`TEST-DESIGN.md` 落交付卡根目录，review patch 等证据落 `attachments/`。
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md`/`DESIGN.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）。
   - `DESIGN.md` 装实现设计，长期事实回 story 契约；`DECISIONS/TODO` 按需。规约见 [agile-delivery-flow · delivery-workspace](skills/agile-delivery-flow/references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
@@ -235,7 +235,7 @@ uiux-designer / uiux-reviewer / react-developer / vue-developer 引用的 `ui-ux
 
 uiux-reviewer（a11y 深审模式）引用的 `ui:a11y`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（Chrome DevTools CLI + 调试 skill；插件默认不启用，需要 MCP 形态时项目级 `.mcp.json` 自配）也都是本 marketplace 内已收录插件（`/plugin install ui@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。
 
-- 必载方法论所在的插件已在 `plugin.json` 的 `dependencies` 声明（各栈、autotest、code-quality、code-review、tdd、product-design、ui、devops、security、ainmm、architecture、diagramming、db），随安装带入。
+- 必载方法论所在的插件已在 `plugin.json` 的 `dependencies` 声明（各栈、autotest、code-quality、code-review、tdd、product-design、ui、devops、security、harness、architecture、diagramming、db），随安装带入。
 - 其余被引用的 skill（ui-ux-pro-max、frontend-design、impeccable、vercel-*、antd、lucide-icons、chrome-devtools-mcp、incident、performance、web、code-review-graph）本 marketplace 均已收录，按条件加载、未装如实标注。
 
 ## agent 读项目 rules

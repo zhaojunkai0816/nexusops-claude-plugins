@@ -174,7 +174,7 @@ requirements/
 - feature 文件夹 `feature-<english-kebab>`，带 `feature-` 前缀、无序号。
 - `.gitkeep` 只在 feature 文件夹为空时占位。
 - `/product-design:pm-story-split` 落首个 story 时删除同目录 `.gitkeep`。
-- 装了 ainmm 插件时其 hook 自动清理非空目录的 `.gitkeep`。
+- 装了 harness 插件时其 hook 自动清理非空目录的 `.gitkeep`。
 
 ## 红线
 

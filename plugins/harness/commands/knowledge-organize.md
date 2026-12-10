@@ -21,7 +21,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Glob, Grep, Bash, AskUserQuestio
 
 ## 三、阶段 0 · 预检
 
-- 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI 与旧项目回退 `config ainmm`；schema 见项目根 `project.example.yaml`）。缺失按内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑。
+- 读配置：`nexusops-plugins config knowledge --format json`（schema 见项目根 `project.example.yaml`）。缺失按内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑。
 - `git status` 检查工作区，不干净时建议先提交或开分支，重构要可回滚。
 - 方法论在单一 skill `harness:harness-knowledge`，references 分结构、内容、审计三份，按阶段读对应文件；Skill 工具不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/harness-knowledge/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/harness/skills/harness-knowledge/references/*.md`），仍读不到则该域降级为代码证据并在报告标「低置信 / 未加载方法论」，不静默假装。
 - CRG 可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep 与 Glob 并显式告知。
@@ -160,7 +160,7 @@ findings: <审计发现>
 
 ## 十一、配置
 
-配置在 `project.yaml` 的 `nexusops.knowledge` 段（旧 `ainmm` 兼容），命令读取 `enabled`、`notes`、`documents`、`index`、`freshness.exclude`、`audit.exclude`、`audit.depth_threshold`、`refactor.max_rounds`、`refactor.batch_size`。字段语义与默认值以项目根 `project.example.yaml` 为真相源，本命令只解释消费方式；无配置按内置默认，不阻塞。全流程确认时可选写入 `enabled: true` 与 `index.root_mode: directories`。改配置后需重新触发整理才生效。
+配置在 `project.yaml` 的 `nexusops.knowledge` 段，命令读取 `enabled`、`notes`、`documents`、`index`、`freshness.exclude`、`audit.exclude`、`audit.depth_threshold`、`refactor.max_rounds`、`refactor.batch_size`。字段语义与默认值以项目根 `project.example.yaml` 为真相源，本命令只解释消费方式；无配置按内置默认，不阻塞。全流程确认时可选写入 `enabled: true` 与 `index.root_mode: directories`。改配置后需重新触发整理才生效。
 
 ## 十二、单文档模式（generate / modify / append / rewrite）
 

@@ -5,7 +5,7 @@
       --repo-root      仓库根目录，缺省当前目录；比对 checkstyle-comments.xml 与
                        checkstyle-suppressions.xml 两个固定文件。
       --canonical-dir  正典目录，缺省按本脚本安装位置解析为
-                       <ainmm 插件>/skills/project-scaffold/references/standards。
+                       <harness 插件>/skills/project-scaffold/references/standards。
 
 出参: 每个文件一行判定：
       EQUAL                       内容一致（归一化 BOM 与行尾后逐行相等）
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 FILES = ("checkstyle-comments.xml", "checkstyle-suppressions.xml")
-DEFAULT_CANONICAL = Path(__file__).resolve().parents[4] / "ainmm/skills/project-scaffold/references/standards"
+DEFAULT_CANONICAL = Path(__file__).resolve().parents[4] / "harness/skills/project-scaffold/references/standards"
 
 
 def normalize(path: Path) -> list[str]:

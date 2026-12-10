@@ -1,6 +1,6 @@
 # incident
 
-事故响应与复盘方法论 skill 插件。素材源自 CodeBuddy `incident-response` 三个 skill（runbook-templates / postmortem-writing / on-call-handoff-patterns）蒸馏改造，并做两处本仓衔接：根因排查挂接 `debug:debugging`（流程与查法分工）、复盘行动项沉淀出口对接 ainmm 体系（rules / MEMORY / Gate）。
+事故响应与复盘方法论 skill 插件。素材源自 CodeBuddy `incident-response` 三个 skill（runbook-templates / postmortem-writing / on-call-handoff-patterns）蒸馏改造，并做两处本仓衔接：根因排查挂接 `debug:debugging`（流程与查法分工）、复盘行动项沉淀出口对接 harness 体系（rules / MEMORY / Gate）。
 
 ## 组件
 
@@ -14,4 +14,4 @@
 
 - 根因排查的技术方法（假设评分/分布式调试）→ debug:debugging（本插件管响应与复盘流程）
 - 部署/健康验证执行 → agile-dev:devops-engineer
-- 规则沉淀的落点约定 → ainmm（init 产 rules/MEMORY 骨架）
+- 规则沉淀的落点约定 → harness（init 产 rules/MEMORY 骨架）

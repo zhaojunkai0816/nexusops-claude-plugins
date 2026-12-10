@@ -27,7 +27,7 @@ frontmatter：
   - 硬编码绝对路径 → WARN
   - 配置取值指引句（「看/读/速查 … project.yaml〈键〉」）→ ERROR
     （角色 agent 不携带配置载体取值说明：取值真相源在项目 AGENTS.md / project.yaml，
-     agent 正文只写动作纪律；owner 插件与 ainmm 生成端文档不受此限——本检查只扫 agents/）
+     agent 正文只写动作纪律；owner 插件与 harness 生成端文档不受此限——本检查只扫 agents/）
 
 跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：
   - `插件:skill` 在本仓找不到对应 skill / agent / command → ERROR

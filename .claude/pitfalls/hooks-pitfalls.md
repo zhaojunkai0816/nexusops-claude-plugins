@@ -682,7 +682,7 @@ README 每条声称的 hook 行为配一条经过包装器的用例：喂 payloa
 {"at":"2026-12-05T10:02:11.000Z"}
 ```
 
-文件名 `ainmm-memory-fresh.json`（藏在 `state/` 二层）、`doctor-env-cli.json`、`obs-cli.json`、隐藏点文件 `.knowledge-reminder-state`（还落在别人的来源目录 `logs/observation/`）——打开任何一个都看不出是谁写的、干啥用、删了会怎样；时间字段三套写法（`updated_at` / `at` / `ts`）；schema 文档漏登一半。
+文件名 `harness-memory-fresh.json`（藏在 `state/` 二层）、`doctor-env-cli.json`、`obs-cli.json`、隐藏点文件 `.knowledge-reminder-state`（还落在别人的来源目录 `logs/observation/`）——打开任何一个都看不出是谁写的、干啥用、删了会怎样；时间字段三套写法（`updated_at` / `at` / `ts`）；schema 文档漏登一半。
 
 **为什么错**
 

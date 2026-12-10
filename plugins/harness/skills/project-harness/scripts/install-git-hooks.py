@@ -22,7 +22,6 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 NORMS_SCRIPTS = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "scripts"))
 GITHOOKS_TPL = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "templates", "githooks"))
-GENERATED_MARK = "生成自 harness-init"
 GATE_SCRIPTS = ("commit-gate.sh", "check-ai-signature.sh")
 EXTRA_SCRIPTS = ((os.path.join(NORMS_SCRIPTS, "provenance.mjs"), "provenance.mjs"),)
 
@@ -114,6 +113,15 @@ def _copy_gate(src_name, project_scripts, force, dry_run):
     return _copy_script(os.path.join(NORMS_SCRIPTS, src_name), src_name, project_scripts, force, dry_run)
 
 
+def _looks_generated(existing, tpl_body):
+    """既有 hook 含模板的转发命令即视为本工具生成（不依赖溯源注释）。"""
+    for line in tpl_body.splitlines():
+        stripped = line.strip()
+        if stripped.startswith('bash "$root/scripts/'):
+            return stripped in existing
+    return False
+
+
 def _render_hook(tpl_name, hook_dir, extra, force, dry_run):
     """渲染薄转发 hook 到 hook_dir（生成物可覆盖；非本工具生成且未 force 跳过）。"""
     tpl = os.path.join(GITHOOKS_TPL, tpl_name + ".tmpl")
@@ -122,16 +130,16 @@ def _render_hook(tpl_name, hook_dir, extra, force, dry_run):
         return False
     hook_name = tpl_name
     dst = os.path.join(hook_dir, hook_name)
+    tpl_body = _read(tpl)
     if os.path.exists(dst) and not force:
         try:
-            if GENERATED_MARK not in _read(dst):
+            if not _looks_generated(_read(dst), tpl_body):
                 print("  - 跳过既有 hook（非本工具生成，加 --force 覆盖）：%s" % dst)
                 return False
         except OSError:
             return False
-    body = _read(tpl)
-    marker = "{{PRE_COMMIT_EXTRA}}" if "{{PRE_COMMIT_EXTRA}}" in body else "{{POST_COMMIT_EXTRA}}"
-    body = body.replace(marker, extra)
+    marker = "{{PRE_COMMIT_EXTRA}}" if "{{PRE_COMMIT_EXTRA}}" in tpl_body else "{{POST_COMMIT_EXTRA}}"
+    body = tpl_body.replace(marker, extra)
     _write_exec(dst, body, dry_run)
     print("  + hook：%s" % dst)
     return True

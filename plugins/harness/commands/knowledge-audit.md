@@ -20,7 +20,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, AskUserQuestion, Tod
 
 ## 三、阶段 0 · 预检
 
-- 读配置：`nexusops-plugins config knowledge --format json`（旧 CLI 与旧项目回退 `config ainmm`）；缺失按内置默认，不阻塞。
+- 读配置：`nexusops-plugins config knowledge --format json`；缺失按内置默认，不阻塞。
 - 方法论加载 `harness:harness-knowledge`：结构判定读其 `references/structure.md`，写法判定读其 `references/content.md`，六维判定读其 `references/audit.md`；Skill 工具不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/harness-knowledge/references/`，reference 也读不到才标「未加载方法论，按通用方法执行」，不静默冒充。
 - CRG 可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep 与 Glob 并显式告知。
 - 先确保 `.claude/reports/.gitignore` 存在（`*` 与 `!.gitignore`）。

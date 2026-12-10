@@ -80,6 +80,6 @@ proof_pack.py <工作区根> <name>
 ## 分工边界
 
 - **与 agile-dev**：agile-dev 管「需求→交付」通用链（正向 to-be 设计走 /agile-dev:design）；refactor 管「存量专项链」——逆向需规（specs，as-is 现状冻结）、规则提取、基线钉行为、证明协议是通用链没有的。存量演进先 specs 冻结现状再进交付链，动结构走 start。两插件独立，零代码接线（specs 产物落项目文档库，agile-dev 直接消费）。
-- **与 ainmm**：`project.local.yaml` 机器私有信息收口机制本体归 `/harness:new-project`，refactor:init 只增量补 KEY；项目机制 rules（verification-gates 等）真相源在项目 `.claude/rules/`，agent 运行时只读项目版。
+- **与 harness**：`project.local.yaml` 机器私有信息收口机制本体归 `/harness:new-project`，refactor:init 只增量补 KEY；项目机制 rules（verification-gates 等）真相源在项目 `.claude/rules/`，agent 运行时只读项目版。
 - **与 code-review-graph**：结构与影响面查询（盘点/计划/验证）CRG 图谱优先，`repo_root` 经解析器取值；未装回退 Grep/Read。
 - **可选增强**：`jacoco:jacoco`（Java 覆盖率证据）、`performance:performance-testing`（热点单元性能口径）——装了用，没装按通用方法并如实标注。

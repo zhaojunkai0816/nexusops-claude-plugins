@@ -1113,7 +1113,7 @@ where=guardian
 ### 反例三：同一事实复制进 N 个 agent/skill（跨插件样板段）
 
 - ❌ 10 个 agile-dev agent 各自复制同一段：「`/harness:new-project` 已把 project-harness 的方法论骨架实例化填实…——不再加载 project-harness skill 骨架（防双份真相源）」。
-- ❌ 同一「怎么加载 project-harness」的解释同时出现在 agent 正文与 ainmm README。
+- ❌ 同一「怎么加载 project-harness」的解释同时出现在 agent 正文与 harness README。
 - ✅ 装载规则只在 `plugins/agile-dev/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
 
 ### 为什么错

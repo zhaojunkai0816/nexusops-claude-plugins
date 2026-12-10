@@ -168,7 +168,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 收尾写 `SUMMARY.md`，模板：`${CLAUDE_PLUGIN_ROOT}/skills/agile-delivery-flow/references/templates/` 下 delivery-summary.md。
 - 代码审查 verdict → `SUMMARY.md`，需整改项 → `DECISIONS.md`，agent 产出/测试结果 → `attachments/`。
 - 确保 `.gitignore` 有 `.claude/delivery/**/attachments/`（附件不入 git）；过程文件永久保留，不删除。
-- 未满足门槛时只写 ainmm 任务台账、不建目录；决策与风险需要留档时建轻量交付卡。
+- 未满足门槛时只写 harness 任务台账、不建目录；决策与风险需要留档时建轻量交付卡。
 - 汇总前先重验事实：提交哈希可达、改动路径存在、Gate 证据与实际输出一致、文档同步项与工作区一致。
 - 确认不了的删掉该项，不写「应该/大概」。
 - 汇总交付按序给出：改动清单（文件 + 摘要）、各节点验证结果（含测试范围与全量触发条件）、文档同步结果、审查结论。
