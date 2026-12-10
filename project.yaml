@@ -167,7 +167,5 @@ nexusops:
         - "references/zcode-plugins/**"
 
   # ③ 机器私有 KEY→value 建议放 project.local.yaml；团队共享默认（failure mode 等）可在此声明：
-  env:
-    # 主工作区写门：写项目内文件前必须先派生 worktree（guardian prewrite）
-    GUARDIAN_MAIN_WRITE_MODE: deny
+  # env:
   #   JAVA_LINT_FAILURE_MODE: open

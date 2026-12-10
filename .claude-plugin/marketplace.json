@@ -174,7 +174,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.7.7"
+      "version": "4.7.8"
     },
     {
       "name": "debug",
@@ -380,7 +380,7 @@
       "name": "guardian",
       "source": "./plugins/guardian",
       "description": "会话运行时守护与接续：守失败循环、并发写冲突、上下文水位（常亮状态行 + 强制交接）三个失控面，超限强制交接续做（认领、租约、血缘），/guardian:handoff 手动交接与续做提示词，/guardian:status 看板。Claude Code / ZCode 共用",
-      "version": "1.12.0"
+      "version": "1.12.1"
     },
     {
       "name": "multica",
