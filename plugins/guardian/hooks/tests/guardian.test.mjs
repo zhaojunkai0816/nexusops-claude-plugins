@@ -316,11 +316,9 @@ test('压缩重注入：compact 注状态摘要，startup 静默', () => {
 
 // ── 写前检查与改动记录 ───────────────────────────────────────────────────────
 // 假项目根不能放 tmp：/tmp 与 /var/folders 是引擎的 scratch 豁免前缀（真实项目根也不在那）。
-// node_modules 已 gitignore 且非 scratch，测试残留随 rmSync 清理。
+// 也不能落在本仓内：会被判成主检出，撞上主工作区写门；放 home 下的非 git 目录，走旧并发门。
 function freshRoot() {
-  mkdirSync(join(process.cwd(), 'node_modules'), { recursive: true })
-  const root = mkdtempSync(join(process.cwd(), 'node_modules', '.guardian-root-'))
-  return root
+  return mkHomeProject('guardian-root-')
 }
 function cleanupRoot(root) {
   rmSync(root, { recursive: true, force: true })
@@ -509,7 +507,6 @@ test('主工作区写门：deny 拦项目内文件并指路 worktree', () => {
   const repo = mkGitRepo()
   const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
-    GUARDIAN_MAIN_WRITE_MODE: 'deny',
   })
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout).hookSpecificOutput
@@ -522,7 +519,6 @@ test('主工作区写门：gitignore 覆盖的协作产物放行', () => {
   const repo = mkGitRepo()
   const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, '.claude/todo/note.md')), {
     GUARDIAN_LOG_DIR: dir,
-    GUARDIAN_MAIN_WRITE_MODE: 'deny',
   })
   strictEqual(r.stdout, '')
 })
@@ -535,7 +531,6 @@ test('主工作区写门：linked worktree 内放行', () => {
   })
   const r = runHook(GUARD, ['prewrite'], writePayload(wt, join(wt, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
-    GUARDIAN_MAIN_WRITE_MODE: 'deny',
   })
   strictEqual(r.stdout, '')
 })

@@ -2,8 +2,8 @@
 // guardian.mjs —— guardian 过程守卫引擎（Claude Code / ZCode 共用）。
 //
 // 哨兵与写前门禁 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
-//   prewrite (PreToolUse Edit|Write)   写前检查：主工作区写门——主检出写项目内文件 → 按 GUARDIAN_MAIN_WRITE_MODE
-//                                     提醒/拦，指路先派生 worktree（gitignore 路径与 linked worktree 放行）；
+//   prewrite (PreToolUse Edit|Write)   写前检查：主工作区写门——主检出写项目内文件直接拦，指路先派生 worktree
+//                                     （gitignore 路径与 linked worktree 放行）；
 //                                     非 git 项目回落并发改动硬门（其他会话窗口内写过文件 → deny 逼转 worktree）；
 //                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）；
 //                                     同时记会话文件改动记录与跨会话改动流（并发检测数据源）、交接文件落盘留痕
@@ -114,14 +114,7 @@ const CONCURRENCY_MODE = (() => {
   return m === 'remind' || m === 'off' ? m : 'deny'
 })()
 // 主工作区写门：主检出是集成检出，不承载写操作，写项目内文件前先派生 worktree。
-// deny（拦写入）/ remind（默认，只提醒）/ off（关闭，回落旧的并发门）。
-// gitignore 覆盖的协作产物（.claude/logs、.claude/todo 等）不触发；linked worktree 内直接放行。
-const MAIN_WRITE_MODE = (() => {
-  const m = String(process.env.GUARDIAN_MAIN_WRITE_MODE || 'remind')
-    .trim()
-    .toLowerCase()
-  return m === 'deny' || m === 'off' ? m : 'remind'
-})()
+// 无条件拦；gitignore 覆盖的协作产物（.claude/logs、.claude/todo 等）不触发；linked worktree 内放行。
 // PreCompact 溢出让路线：上次已知水位 ≥ 此值的自动压缩视为溢出恢复型，直接放行（拦了会白丢一轮请求）
 const OVERFLOW_RELEASE_PCT = 95
 const CONTEXT_WINDOW_CFG =
@@ -1152,20 +1145,19 @@ try {
     }
     const st = loadState()
     if (!st) process.exit(0)
-    // 主工作区写门：主检出是集成检出，写项目内文件前先派生 worktree；
-    // gitignore 覆盖的协作产物放行；linked worktree 内直接放行。
+    // 主工作区写门：主检出是集成检出，写项目内文件前先派生 worktree，无条件拦。
+    // gitignore 覆盖的协作产物放行；linked worktree 内放行。
     // 租约冲突（leaseNote 非空）时让位：工作空间级冲突 lease 已给精确处置（等对方/接管）。
     const where = checkoutKind(root)
     // 隔离建议里的分支名前缀：本会话前 8 位，取不到用占位符
     const sessionTag = sid ? `session-${sid.slice(0, 8)}` : 'session-<会话前8位>'
-    if (MAIN_WRITE_MODE !== 'off' && !leaseNote && where === 'main' && !isIgnoredPath(root, file)) {
+    if (!leaseNote && where === 'main' && !isIgnoredPath(root, file)) {
       const note =
         `主工作区是集成检出，不承载写操作：${rel}\n` +
-        `先派生 worktree 再改：用 EnterWorktree 工具，name 传 ${sessionTag}-<任务短名>；` +
-        `没有这个工具就 git worktree add -b ${sessionTag}-<任务短名> .claude/worktrees/${sessionTag}-<任务短名>。\n` +
+        `先派生 worktree 再改：用 EnterWorktree 工具，name 传 ${sessionTag}-<任务短名>（如 ${sessionTag}-fix-login）；` +
+        `没有这个工具就 git worktree add -b 同名分支 .claude/worktrees/同名。\n` +
         `已写下的改动一并带过去：优先临时 WIP 提交；必须暂存时用带唯一标记的 git stash push -u -m <标记>，` +
-        `进 worktree 后 apply 对应 sha，不用 pop。\n` +
-        `确需在主工作区写，把 GUARDIAN_MAIN_WRITE_MODE 设为 remind 或 off。`
+        `进 worktree 后 apply 对应 sha，不用 pop。`
       logEvent(
         root,
         {
@@ -1173,27 +1165,24 @@ try {
           hook: 'write-guard',
           event: 'PreToolUse',
           file_path: clip(rel, 120),
-          action: MAIN_WRITE_MODE === 'deny' ? 'main-checkout-deny' : 'main-checkout-remind',
+          action: 'main-checkout-deny',
         },
         payload,
       )
-      if (MAIN_WRITE_MODE === 'deny') {
-        process.stdout.write(
-          JSON.stringify({
-            hookSpecificOutput: {
-              hookEventName: 'PreToolUse',
-              permissionDecision: 'deny',
-              permissionDecisionReason: note,
-            },
-          }),
-        )
-        process.exit(0)
-      }
-      concurrencyNote = note
+      process.stdout.write(
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: 'PreToolUse',
+            permissionDecision: 'deny',
+            permissionDecisionReason: note,
+          },
+        }),
+      )
+      process.exit(0)
     }
-    // 并发改动硬门：仅在拿不到 worktree 上下文（非 git 项目）或主工作区写门关闭时兜底。
-    // 写门开启时 linked worktree 内不再互相拦（各写各的树，冲突留给归并）。
-    const legacyConcurrency = where === 'unknown' || MAIN_WRITE_MODE === 'off'
+    // 并发改动硬门：仅在拿不到 worktree 上下文（非 git 项目）时兜底。
+    // linked worktree 内不互相拦（各写各的树，冲突留给归并）。
+    const legacyConcurrency = where === 'unknown'
     if (
       CONCURRENCY_MODE !== 'off' &&
       !leaseNote &&

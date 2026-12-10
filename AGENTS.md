@@ -72,7 +72,7 @@ nexusops-plugins/
 
 ### 工作树隔离（写文件前先派生 worktree）
 
-- 主工作区是集成检出，不承载写操作。会话在写第一个项目内文件之前，从当前分支最新本地提交派生 worktree（分支 `session-<会话前8位>-<任务短名>`，如 `session-d57cf133-worktree-naming`；会话前 8 位取 `nexusops-host session-id`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支。建树后跑 `bash scripts/worktree-setup.sh` 补齐 node_modules 与 project.local.yaml（EnterWorktree 建树同样适用）。
+- 主工作区是集成检出，不承载写操作。写第一个项目内文件前按 guardian 写门提示派生 worktree（命名由门给出，Claude Code 优先用 EnterWorktree），改动 / 验证 / 提交都在工作树分支。建树后跑 `bash scripts/worktree-setup.sh` 补齐 node_modules 与 project.local.yaml。
 - 判据是写动作，不是开工时的 git status：读代码、只读排查留在主工作区；一旦要落文件，先开 worktree。主工作区保持干净，任何分支完成即可合回，不互相等待。
 - 不入库的协作产物（`.claude/logs/`、`.claude/todo/`、`.claude/memory/`、`.claude/handoff/`）可直接写主工作区，不触发隔离。
 - 主工作区不 `git add`、不提交：索引与门禁全仓共享，并发会话的提交会互相卷带、互相拦截，文件不重叠也不行。

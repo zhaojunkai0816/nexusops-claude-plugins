@@ -12,7 +12,7 @@ user-invocable: false
 
 - 开工先读主会话给的 `.claude/delivery/<id>/INTENT.md`。没有建卡就跳过。
 - 按角色读 `PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`；文件职责与文头格式由主会话按交付卡约定落盘。
-- 状态文件（`INTENT.md`、`PLAN.md`、`TASKS.md`、`SUMMARY.md`、`DECISIONS.md` 等）由主会话独占写。你的代码、测试落工作树；设计草稿、证据写交付区 `design/`、`attachments/` 的独占文件，按 agent 或单元命名，禁写共享文件。
+- 状态文件（`INTENT.md`、`PLAN.md`、`TASKS.md`、`SUMMARY.md`、`DECISIONS.md` 等）由主会话独占写。你的代码、测试落自家工作树；设计草稿、证据写交付区 `design/`、`attachments/` 的独占文件，按 agent 或单元命名，禁写共享文件。
 - 规格、审查结论、学习候选进报告，由主会话验收后落盘。最终落点（memory、rules、docs、skills）只有主会话写。
 - 收尾按派工要求报学习事件候选（五类 + 一句事实 + 出处），只报不落盘；不加载 `harness:harness-self-improving` 自行沉淀，判定与落点归主会话。
 - 需求稿例外：product-manager 的 Write/Edit 由 tools 直接授予，按主会话指定的需求路径或 `proposals/` 子目录写；状态文件仍归主会话。

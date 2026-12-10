@@ -29,11 +29,10 @@ user-invocable: false
 命中后先读 [batch-splitting.md](references/batch-splitting.md)，按它拆单元、排波次、并行与提交。本 skill 只留硬约束：
 
 - 单元能独立编码、过门、提交、回退；写不出需求出处就是脑补，挪待确认。
-- 交付在独占工作区推进：主工作区有本交付之外的未提交改动，就从最新提交派生隔离分支，不 stash、不代为提交。
 - 并行三条全满足才开：写集不相交、不碰共享文件、依赖都已过门；同波 developer 最多 3 个。
-- 并行用 Agent 原生 `isolation: "worktree"`，从基线提交起，只在自家分支提交，带 `Unit: <单元号>` trailer。
+- 并行用 Agent 原生 `isolation: "worktree"`，从交付分支当前 HEAD 起，只在自家分支提交，带 `Unit: <单元号>` trailer。
 - 前后端并行以入库契约为交接面；后端改接口就重导出 OpenAPI 快照与类型镜像，和代码同提交。
-- 合入用 rebase + `git merge --ff-only`，禁 merge 提交；冲突归原单元 developer，共享契约 / 敏感路径 / 2 轮未解才上抛。
+- 单元合入交付分支用 rebase + `git merge --ff-only`，禁 merge 提交；冲突归原单元 developer，共享契约 / 敏感路径 / 2 轮未解才上抛。
 - 门控结论只有 `PASS` / `FAIL(原因)` / `SKIP(原因)`。SKIP 分替代补验 / 未验 / 不适用三档：未验不提交，所有 SKIP 在汇总里列出。
 
 ## 三、受影响测试作用域

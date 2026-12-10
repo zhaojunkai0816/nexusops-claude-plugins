@@ -12,7 +12,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 开工先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。然后做六件事：
 
-1. 检查工作区：有非本交付的未提交改动，直接从当前分支最新提交派生 `session-<会话前8位>-<deliveryId>` 隔离推进，不问用户；主工作区的改动不 stash、不覆盖、不代为提交。判据见交付流「并行与提交」。
+1. 开工先看 `git status`，不覆盖、不 stash、不代为提交别人的改动。工作树隔离由 guardian 写门保障，被拦时按提示处理。
 2. 用 TodoWrite 建阶段清单，按单元或波次跟踪。
 3. 向用户预告要拍板的点：门控结论只有三种、部署前先确认、返工最多 3 轮、大批量有几个单元和几波。
 4. 把 `$ARGUMENTS` 当自由文本读。缺关键项用 AskUserQuestion 问。
@@ -215,10 +215,10 @@ SUMMARY 不偷渡：
 1. architect 划完单元后，用 Grep 或 CRG 核每个单元改哪些文件，做写集相交分析。
 2. 有两个以上独立单元，且写集不相交、不碰共享文件、依赖都已过门，才排依赖波次并用 worktree 并行。三条缺一即串行。
 3. 先行波放契约、数据模型、共享基建、feature 共享基线。这些串行先做，先提交成基线。
-4. 同一波的 developer 用 Agent 原生的 `isolation: "worktree"`，从基线提交起，只在自家分支提交。提交信息带 `Unit: <单元号>`。同一波最多 3 个。
+4. 同一波的 developer 用 Agent 原生的 `isolation: "worktree"`，从交付分支当前 HEAD 起，只在自家分支提交。提交信息带 `Unit: <单元号>`。同一波最多 3 个。
 5. 评审和测试设计是只读角色，可以和开发同波并行。
-6. 构建门在各工作树里串行跑。按依赖顺序 rebase 重放后，用 `git merge --ff-only` 合入，禁 merge 提交。
-7. `TASKS.md` 和主分支提交只由主会话写。
+6. 构建门在各工作树里串行跑。按依赖顺序 rebase 重放后，用 `git merge --ff-only` 合入交付分支，禁 merge 提交。
+7. `TASKS.md` 和交付分支提交只由主会话写。
 8. rebase 冲突喂回原单元的 developer。命中这三条护栏就停下问用户：共享契约冲突、敏感八类冲突、2 轮没解决。
 9. 派工 prompt 按交付流「派工契约」给全六样，并行单元再加两样；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验，缺项先补。Agent 调用前 hook 会再查一次。
 
@@ -254,8 +254,9 @@ SUMMARY 不偷渡：
 
 ## 提交与部署
 
-- 每个单元或每批过门后，由主会话 `git commit`。门没过不提交，不攒大提交。
-- 不 push。要不要 push 由用户决定。并行单元的本地提交能通过共享对象库互相看到，合入用 rebase 加 fast-forward。
+- 每个单元或每批过门后，在交付 worktree 里由主会话 `git commit`。门没过不提交，不攒大提交。
+- 交付分支合回集成分支，冲突停下报告，不 stash、不 `--force`。
+- 不 push。要不要 push 由用户决定。并行单元的本地提交能通过共享对象库互相看到，单元分支合入交付分支用 rebase 加 fast-forward。
 - 提交信息带 `Task: <deliveryId>`。并行单元再带 `Unit: <单元号>`。
 - 部署或发布前先出方案：部署什么、去哪个环境、影响面、怎么回滚。用户确认后才调 devops-engineer。没确认就跳过部署，汇总里标 pending。
 
@@ -283,7 +284,7 @@ SUMMARY 不偷渡：
   - 测试设计退役：manual 和 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
   - story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退到交付设计。
   - feature 基线瘦身：字段级契约换指针，迁移保真清单回归通过就删。长期只留决策表、覆盖矩阵、文案表。
-- 现场清理：清点 worktree 和临时分支。已经合回主分支、或者确认可以清理，并且没有未提交改动的，移除。其余等用户决定。没有就记「无清理项」。
+- 现场清理：清点 worktree 和临时分支。已经合回集成分支、或者确认可以清理，并且没有未提交改动的，移除。移除前确认交付卡已提交；`attachments/` 是 gitignore 过程证据，需要保留的同步回主检出，不需要的随树丢弃。其余等用户决定。没有就记「无清理项」。
 - 文档结构过门：有 `docs/` 时跑 `nexusops-knowledge docs check`，ERROR 必须为零。
 - 完成判据：以上固定动作全做。没有的项也要写「无」。
 
