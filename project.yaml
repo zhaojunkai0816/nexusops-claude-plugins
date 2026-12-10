@@ -90,7 +90,7 @@ nexusops:
           - 暂缓该部件
           - deprecated
         # 同插件 skill 派发自家只读盲审子代理，非反向引用
-        plugins/harness/skills/harness-self-improving/SKILL.md:
+        plugins/harness/skills/harness-self-improving/references/high-risk-review.md:
           - "harness:gate-reviewer"
         plugins/security/skills/pentest-techniques/SKILL.md:
           - "agile-dev:security-developer"
