@@ -13,7 +13,7 @@
 //   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
 //                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
 //                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
-//   context (Stop)                    写跨会话接续摘要 + 上下文水位：读 transcript 末条 usage 算占用，
+//   context (Stop)                    上下文水位：写跨会话接续摘要 + 读 transcript 末条 usage 算占用，
 //                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
 //                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
 //                                     防死循环兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）；

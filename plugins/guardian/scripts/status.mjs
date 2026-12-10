@@ -124,7 +124,7 @@ try {
     }
   }
 
-  // 会话交接（handoff）：现存交接文件 + 触发链聚合（水位拦截 / 接手指路 / 压缩兜底 / 拉起后继）
+  // 会话交接（handoff）：现存交接文件 + 触发链聚合（强制交接 / 接手指路 / 压缩兜底 / 拉起后继）
   const handoffDir = join(root, '.claude', 'handoff')
   const handoffFiles = []
   try {
@@ -170,7 +170,7 @@ try {
   }
   out.push(
     `\n会话交接：${actives.length} 份待续接 / 共 ${handoffFiles.length} 份（${handoffDir}）；` +
-      `水位拦截 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 已被他会话认领 ${claimedElsewhere} 次 · 过期接管 ${takeovers} 次 · ` +
+      `强制交接 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 已被他会话认领 ${claimedElsewhere} 次 · 过期接管 ${takeovers} 次 · ` +
       `压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
   )
   for (const h of actives) {

@@ -95,7 +95,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 5. 收尾（固定步骤，逐条做完才算交付）
 
-> 中断例外：任务反复失败无进展、会话要断、guardian 失败循环提醒，或上下文水位到交接阈值，此时不硬凑交付。先运行 `/guardian:handoff` 写交接文件落 `.claude/handoff/`（「已排除的假设」「Do not」必填）再结束。guardian 水位硬门会在交接文件出现后放行，拉起后继按模板的拉起说明执行。
+> 中断例外：任务反复失败无进展、会话要断、guardian 失败循环提醒，或上下文水位到交接阈值，此时不硬凑交付。先运行 `/guardian:handoff` 写交接文件落 `.claude/handoff/`（「已排除的假设」「Do not」必填）再结束。guardian 交接硬门会在交接文件出现后放行，拉起后继按模板的拉起说明执行。
 
 ### 5.1 文档同步（硬约束）
 

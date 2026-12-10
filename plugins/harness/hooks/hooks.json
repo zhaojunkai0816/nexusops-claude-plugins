@@ -1,20 +1,9 @@
 {
-  "description": "harness 观测采集、环境与记忆保鲜体检、过期占位清理与会话水位监控",
-  "modules": [
-    "./lifeguard.ts"
-  ],
+  "description": "harness 环境与记忆保鲜体检、过期占位清理",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
-          },
           {
             "type": "command",
             "async": true,
@@ -38,92 +27,6 @@
             "shell": "bash",
             "onFailure": "continue",
             "statusMessage": "检查记忆和文档是否过期"
-          },
-          {
-            "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/harness-hook.sh\" obs-doctor.mjs",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Skill|Agent|Task",
-        "hooks": [
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
-          },
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-distill.sh\"",
-            "timeout": 60,
-            "shell": "bash",
-            "onFailure": "continue"
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "async": true,
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/obs-hook.sh\" capture",
-            "timeout": 10,
-            "shell": "bash",
-            "onFailure": "continue"
           }
         ]
       }

@@ -1,14 +1,15 @@
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 
-import { register as registerObservation, ctxOfUsage } from './register'
-import type { TurnUsageLike } from './register'
-
-// —— 会话水位监控（context-lifeguard；hooks.json 单模块装载的宿主入口）——
+// —— 上下文水位（guardian 的 context-meter mod；hooks.json modules 入口）——
+//
+// 与 guardian.mjs 的 Stop 钩子同属「上下文水位」这一面：这里负责常亮状态行与将满预警，
+// 那里负责 70% 硬门强制交接。显示档位与拦截档位同一阶梯（60 软提示 / 70 交接 / 85 将满）。
 //
 // 只做两件事，全部 observe（next(e) 直通 + .catch fail-open + 全程 try/catch，零阻塞零 stderr）：
-//   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%）· a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10`、
-//      警示 `⚠ 上下文 740k/1M（74%）· <完整 session_id>`、临终 `上下文 870k/1M（87%）· 预计还剩约 5 轮`
-//      （估算样本不足改「上下文将满」）。健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
+//   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%）· <完整 session_id>`、
+//      软提示 `[WARN] 上下文 620k/1M（62%）· <完整 session_id>`、交接档 `[WARN] 上下文 720k/1M（72%）· 建议交接 · <完整 session_id>`、
+//      临终 `[WARN] 上下文 870k/1M（87%）· 预计还剩约 5 轮`（估算样本不足改「上下文将满」）。
+//      健康也常亮（undefined 才清行），数据缺失保持上一已知状态。
 //      会话起点（session.start）先画一行：新会话 0/1M（0%），进程带 --resume 启动时
 //      usage 有历史读数就画真实值；轮内每个请求完成（turn.step）即刷新，不等轮末。
 //      即：打开会话就有，长轮次期间跟着涨，不是「发新消息才变」。
@@ -19,18 +20,43 @@ import type { TurnUsageLike } from './register'
 // 数据：session.measure 每轮推送为主驱动（免轮询），turn.complete 兜底；压缩点重置预警周期
 // 并计入序列基线（水位监控常开、无独立开关）。
 //
-// 本文件是 hooks.json 唯一 modules 入口：先原样装配观测采集（./register），再装配水位监控。
-// 会话复位走事件首发哨兵（ensureSameSession）——官方规则每插件 session.start 无 matcher
-// 只能注册一次（已被观测采集占用）。
+// 窗口固定按 1M 算（团队裁定，不读运行时上报的 window，也不看模型名后缀）；强制档的
+// GUARDIAN_CONTEXT_WARN / HANDOFF 可被 hook 启动器注入覆盖，mod 读不到该注入，显示档只作趋势参考。
+// 会话复位走事件首发对表（ensureSameSession）。
 
-/** 警示档阈值（水位档位） */
-export const WARN_PERCENT = 70
+/** 软提示档阈值（与 guardian Stop 的 GUARDIAN_CONTEXT_WARN 默认对齐） */
+export const WARN_PERCENT = 60
 
-/** 临终档阈值 */
+/** 交接档阈值（与 guardian Stop 的 GUARDIAN_CONTEXT_HANDOFF 默认对齐） */
+export const HANDOFF_PERCENT = 70
+
+/** 临终档阈值（压缩临近） */
 export const CRITICAL_PERCENT = 85
 
 /** 上下文窗口（tokens）固定按 1M 算：不读运行时上报的 window，也不看模型名后缀 */
 export const DEFAULT_WINDOW_TOKENS = 1_000_000
+
+/** turn.step 的 usage 形状（四项 token 计数 + 模型） */
+type TurnUsageLike = {
+  input_tokens: number
+  output_tokens: number
+  cache_read_input_tokens: number
+  cache_creation_input_tokens: number
+  model: string
+}
+
+/** in + cache_r + cache_w ≈ 该请求的完整 prompt（上下文占用口径） */
+function ctxOfUsage(usage: {
+  input_tokens?: number
+  cache_read_input_tokens?: number
+  cache_creation_input_tokens?: number
+}): number {
+  return (
+    (usage.input_tokens ?? 0) +
+    (usage.cache_read_input_tokens ?? 0) +
+    (usage.cache_creation_input_tokens ?? 0)
+  )
+}
 
 /** 预警周期回落迟滞（百分点）：从峰值回落超此值才允许再警 */
 export const FALLBACK_POINTS = 10
@@ -42,7 +68,7 @@ export const ESTIMATE_MIN_DIFFS = 3
 export const AVG_WINDOW_DIFFS = 5
 
 /** 水位档位 */
-export type WaterTier = 'safe' | 'warn' | 'critical'
+export type WaterTier = 'safe' | 'warn' | 'handoff' | 'critical'
 
 /** 数值防御窄化（事件字段运行时形状不作保证） */
 function numOf(v: unknown): number | undefined {
@@ -67,6 +93,7 @@ export function tierOf(percent: unknown): WaterTier | undefined {
   const p = numOf(percent)
   if (p === undefined) return undefined
   if (p >= CRITICAL_PERCENT) return 'critical'
+  if (p >= HANDOFF_PERCENT) return 'handoff'
   if (p >= WARN_PERCENT) return 'warn'
   return 'safe'
 }
@@ -125,8 +152,8 @@ export function fullWarningText(percent: number, turnsLeft: number | undefined):
 }
 
 /**
- * 状态行文案：安全 `上下文 420k/1M（42%）· a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10`、警示加 ⚠（status 样式属性 d.ts 未提供，
- * 文案标记兜底）、临终 `上下文 870k/1M（87%） · 预计还剩约 5 轮`（无估算改「上下文将满」）。
+ * 状态行文案：安全 `上下文 420k/1M（42%）· <完整 session_id>`、软提示与交接档加 `[WARN]` 前缀（status 样式属性 d.ts 未提供，
+ * 文案徽章兜底）、交接档追加「建议交接」、临终 `[WARN] 上下文 870k/1M（87%） · 预计还剩约 5 轮`（无估算改「上下文将满」）。
  * token 读数缺失时退回纯百分比 `上下文 42%`。尾缀常驻完整会话 id（用户定位会话流水用）。
  */
 export function meterLineOf(input: {
@@ -146,17 +173,18 @@ export function meterLineOf(input: {
   if (tier === 'critical') {
     return (
       (input.turnsLeft !== undefined
-        ? `上下文 ${sizePart} · 预计还剩约 ${input.turnsLeft} 轮`
-        : `上下文 ${sizePart} · 上下文将满`) + sidPart
+        ? `[WARN] 上下文 ${sizePart} · 预计还剩约 ${input.turnsLeft} 轮`
+        : `[WARN] 上下文 ${sizePart} · 上下文将满`) + sidPart
     )
   }
-  if (tier === 'warn') return `⚠ 上下文 ${sizePart}${sidPart}`
+  if (tier === 'handoff') return `[WARN] 上下文 ${sizePart} · 建议交接${sidPart}`
+  if (tier === 'warn') return `[WARN] 上下文 ${sizePart}${sidPart}`
   return `上下文 ${sizePart}${sidPart}`
 }
 
-// —— 模块级状态（会话级；会话切换哨兵清零）——
+// —— 模块级状态（会话级；会话切换对表清零）——
 
-type LifeguardStore = {
+type ContextMeterStore = {
   /** 已对表的会话 id（undefined = 尚未见过事件；变化即会话切换信号） */
   knownSid: string | undefined
   /** 逐轮上下文读数（含 cache；估算压缩后新基线的序列） */
@@ -175,11 +203,11 @@ type LifeguardStore = {
   warnPeak: number
 }
 
-const LIFEGUARD_STORE = Symbol.for('harness.lifeguard.store')
+const CONTEXT_METER_STORE = Symbol.for('guardian.context-meter.store')
 
-const S = ((globalThis as { [LIFEGUARD_STORE]?: LifeguardStore })[LIFEGUARD_STORE] ??= ((
-  globalThis as { [LIFEGUARD_STORE]?: LifeguardStore }
-)[LIFEGUARD_STORE] = {
+const S = ((globalThis as { [CONTEXT_METER_STORE]?: ContextMeterStore })[CONTEXT_METER_STORE] ??= ((
+  globalThis as { [CONTEXT_METER_STORE]?: ContextMeterStore }
+)[CONTEXT_METER_STORE] = {
   knownSid: undefined,
   turnTokens: [],
   compactMarks: [],
@@ -188,7 +216,7 @@ const S = ((globalThis as { [LIFEGUARD_STORE]?: LifeguardStore })[LIFEGUARD_STOR
   compactLine: undefined,
   warned: false,
   warnPeak: 0,
-}) as LifeguardStore)
+}) as ContextMeterStore)
 
 function resetSessionState(): void {
   S.turnTokens.length = 0
@@ -201,9 +229,8 @@ function resetSessionState(): void {
 }
 
 /**
- * 会话切换哨兵：对表 $.session.id()，与已知不同（新会话 / /clear）→ 先清零会话级状态。
- * 替代 session.start hook——官方规则每插件 session.start 无 matcher 只能注册一次
- * （已被观测采集占用），事件首发对表语义等价且测试可驱动。
+ * 会话切换对表：对表 $.session.id()，与已知不同（新会话 / /clear）→ 先清零会话级状态。
+ * 每会话只注册一次 session.start 场景由事件首发对表兜底，语义等价且测试可驱动。
  * sid 拿不到（空串，瞬态失败）按同会话处理——宁可不清不可误清（静默红线）。
  */
 async function ensureSameSession($: EngineInterface): Promise<void> {
@@ -319,20 +346,15 @@ function applyCompact(): void {
 }
 
 /**
- * 注册水位监控的 hook：全部 observe——next(e) 直通、.catch fail-open、全程 try/catch 静默；
- * 单模块装载：先装配既有观测采集（./register 原样复用），再装配本引擎。
+ * 注册上下文水位的 hook：全部 observe——next(e) 直通、.catch fail-open、全程 try/catch 静默；
  * 会话起点由 matcher-ful session.start 画初始行（新会话 0%，resume 有读数画真实值），
- * 会话复位仍走事件首发哨兵（ensureSameSession）；turn.step 轮内实时推进，
- * turn.complete / session.measure 兜底，session.compact 处理压缩点；
- * 各事件均用 matcher-ful 声明，与观测采集多路共存。
+ * 会话复位走事件首发对表（ensureSameSession）；turn.step 轮内实时推进，
+ * turn.complete / session.measure 兜底，session.compact 处理压缩点。
  */
-export function register(on: On, options: PluginOptions | undefined) {
-  registerObservation(on, options)
-
+export function register(on: On, _options: PluginOptions | undefined) {
   // 会话起点：先画一行初始水位。引擎在首个请求前没有 tokens 读数（usage() 缺失字段不补 0）——
   // 新会话按 0 画（尚未产生请求），进程带 --resume 启动时 usage 有历史读数就画真实值；
-  // 首个 measure / turn 到达后覆盖。matcher-ful 声明（cwd 是 SessionStartInput 必有字段）
-  // 与观测采集的无 matcher 注册共存（同 register.ts 备案）。
+  // 首个 measure / turn 到达后覆盖。matcher-ful 声明（cwd 是 SessionStartInput 必有字段）。
   on('session.start', { cwd: /.*/ }, async ($, e, next) => {
     const result = await next(e)
     try {
@@ -356,7 +378,6 @@ export function register(on: On, options: PluginOptions | undefined) {
 
   // 轮内实时水位：每个请求完成即按该响应 usage 推进——in+cache_r+cache_w ≈ 当前上下文，
   // 长轮次期间状态行也跟着涨，不必等 turn.complete。子代理步（带 agentId）不计。
-  // matcher-ful 与观测采集的无 matcher turn.step 共存。
   on('turn.step', { turnId: /.*/ }, async function* ($, e, next) {
     const result = yield* next(e)
     try {

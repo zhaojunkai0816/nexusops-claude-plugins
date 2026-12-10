@@ -1,6 +1,6 @@
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 
-// —— 观测采集升级（harness 的 mod 组件，与 settings hook 快照并存）——
+// —— 观测采集升级（observability 的 mod 组件，与 settings hook 快照并存）——
 //
 // settings hook（nexusops-observability capture stdin 模式）只能看到工具调用快照，三类信号它拿不到，
 // mod 在进程内补采（纯 observe：next(e) 直通 + .catch fail-open，全程静默）：
@@ -376,8 +376,7 @@ export function register(on: On, options: PluginOptions | undefined) {
 
   // 会话起点：清任务台账活跃状态（mod 实例即会话级，新会话起跑无活跃任务——兜底判定/turn 归账的干净起点）。
   // 带 { cwd: /.*/ } matcher（cwd 是 SessionStartInput 必有字段，正则全匹配=行为等价裸注册）：
-  // 官方规则同一事件无 matcher 每插件只能注册一次，1.12.0 起本插件由 lifeguard.ts 单模块
-  // 宿主装载、session.start 存在第二路消费的可能——matcher-ful 声明保证多路 hook 合法共存。
+  // 官方规则同一事件无 matcher 每插件只能注册一次；matcher-ful 声明保证与其他路 hook 合法共存。
   on('session.start', { cwd: /.*/ }, async ($, e, next) => {
     activeTask = null
     lastCtx.clear() // 水位表同复位（mod 实例即会话级，新会话干净起点；测试跨测试状态同理）

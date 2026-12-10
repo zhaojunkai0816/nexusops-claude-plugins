@@ -24,8 +24,8 @@ nexusops-plugins/
 
 ## 架构：三层
 
-- **基础设施（hook 型）**：`code-review-graph`（增量图谱 + 提交更新日志）、`guardian`（会话运行时守护与接续：失败循环哨兵 + 并发写冲突硬门 + 上下文水位强制交接 + hook 日志）。
-- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（成熟度模型）/ harness（harness 工程化、知识库、观测、协作规范）。
+- **基础设施（hook 型）**：`code-review-graph`（增量图谱 + 提交更新日志）、`observability`（跨项目观测采集：全事件快照、模式提炼与进程内补采，写全局台账）、`guardian`（hook + mod：会话运行时守护与接续——失败循环哨兵、并发写冲突硬门、上下文水位与强制交接、hook 日志）。
+- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（成熟度模型）/ harness（harness 工程化、知识库、观测报告、协作规范）。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘；观测交 `harness:harness-observation`。
 - **项目入口（mod 型）**：`dashboard`——`/dashboard` 启动并打开 NexusOps 项目驾驶舱（覆盖率台账 UI），服务随会话退出。
 

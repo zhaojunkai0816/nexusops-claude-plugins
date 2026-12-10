@@ -6,7 +6,7 @@
 /plugin install harness@nexusops-plugins --scope project
 ```
 
-本插件把 AINMM 五层模型落到工程：项目上下文骨架、工程骨架与版本基线、验证门禁、知识库治理、协作规范、观测与学习闭环。成熟度模型本身（评分、定级、提升路径）在 `ainmm` 插件，本插件只承载工程实现。
+本插件把 AINMM 五层模型落到工程：项目上下文骨架、工程骨架与版本基线、验证门禁、知识库治理、协作规范、观测报告与学习闭环。成熟度模型本身（评分、定级、提升路径）在 `ainmm` 插件，观测采集在 `observability` 插件，本插件只承载工程实现与观测消费。
 
 ## 组件清单
 
@@ -44,18 +44,13 @@
 | `harness:knowledge-author` | 知识文档只读起草与重写：按深度契约与域方法论取证，产出草稿、diff 或只列发现，交主会话落盘。 |
 | `harness:gate-reviewer` | 高风险知识载体独立盲审：`omitClaudeMd: true` 且只读，按五道门核查知识该留项目还是进插件库。 |
 
-### hook / mod
+### hook
 
 | 组件 | 作用 |
 | --- | --- |
-| 观测采集·快照层 | 经 `nexusops-observability capture` 采集 skill、references、agent 消费、全工具操作、prompt 意图与会话快照，写全局台账。 |
-| 全记录明细库 | 全局台账本地保存 prompt 明文、工具输入与响应摘录，按月分片，不进 git。 |
-| 模式提炼器 | Stop 时经 `nexusops-observability distill` 统计失败、重复操作与工具异常候选，只产候选不改规则。 |
 | 过期 `.gitkeep` 清理 | SessionStart 清理已有文档目录的残留占位。 |
 | 环境体检 | SessionStart 体检二进制、机器私有载体与 `.gitignore`，全绿静默。 |
 | 记忆保鲜 | SessionStart 检查 MEMORY 断链、孤儿与 frontmatter，有漂移提示 update。 |
-| 观测采集·进程内补采层 | skill 展开、agent 启动、token、任务台账，经 `nexusops-observability capture --append` 落全局台账。 |
-| 会话水位监控 | 上下文水位常亮状态行（占用与窗口 tokens 加百分比），85% 将满预警，固定按 1M 窗口算。 |
 
 ### scripts
 
@@ -73,7 +68,7 @@
 
 ## 配置
 
-- 观测开关在插件 `userConfig`：`AINMM_OBS_ENABLED` / `AINMM_OBS_FULL` / `AINMM_OBS_SEMANTIC` / `AINMM_OBS_TRACK_READS`；默认常开、失败静默，不阻塞会话。
+- 观测采集开关在 `observability` 插件的 `userConfig`（`AINMM_OBS_*`）；本插件只消费全局台账与出报告。
 - 项目配置统一读 `project.yaml` 的 `nexusops.*` 分节（规则豁免、knowledge、refactor、autotest_loop、version、code_review_graph 等），机器私有值放 `project.local.yaml`；schema 以项目根 `project.example.yaml` 为准。
 - 报告落 `.claude/reports/harness/`；项目日志落 `.claude/logs/<来源>/`；观测台账在全局 `~/.nexusops/observation/`，不进 git。
 
@@ -81,11 +76,10 @@
 
 - `nexusops-plugins`（规则引擎与配置解析，Node ≥24）
 - `nexusops-knowledge`（docs new / check / drift / freshness / audit）
-- `nexusops-observability`（capture / distill / report）
+- `nexusops-observability`（report；采集端在 `observability` 插件）
 - `nexusops-insight`（harness 载体卫生扫描、环境体检）
 
 ## 版本基线
 
-- mod 补采层与会话水位监控需 Claude Code v2.1.287+（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）；旧版本忽略 `modules` 键静默降级。
 - skill 来源字段需 v2.1.299+，旧版记 `-`；`onFailure` 兜底字段需 v2.1.295+。
-- 其余组件（command、skill、settings hook）无版本基线要求；采集与报告依赖团队 CLI（Node），事件 hook 在 Windows 上需 Git Bash。
+- 其余组件（command、skill、settings hook）无版本基线要求；报告依赖团队 CLI（Node），事件 hook 在 Windows 上需 Git Bash。

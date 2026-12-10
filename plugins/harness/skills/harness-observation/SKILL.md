@@ -20,13 +20,13 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 只看某项目时加 `--project <项目根>`。
 - 落盘用 `--out .claude/reports/harness/observation/skill-usage-<YYYY-MM>.md`。
 - CLI 缺失：`command -v nexusops-observability` 为空时如实报原因。
-- 台账为空：先查 harness 是否启用、`AINMM_OBS_ENABLED` 是否关闭，再如实报原因。
-- 「Token 成本与上下文水位」无数据但 skill 行有：mod 未生效（版本不足或升级后未重启），如实标注，不影响前面几节。
+- 台账为空：先查 observability 是否启用、`AINMM_OBS_ENABLED` 是否关闭，再如实报原因。
+- 「Token 成本与上下文水位」无数据但 skill 行有：observability 的 mod 未生效（版本不足或升级后未重启），如实标注，不影响前面几节。
 
 ## 二、核对数据来源与覆盖
 
 - 快照或意图覆盖率低：声明死 skill、漏触发、过度触发几节可信度受限，不硬凑结论。
-- mod 覆盖率低：声明 Token 成本与上下文水位样本薄、不可跨口径环比。
+- observability mod 覆盖率低：声明 Token 成本与上下文水位样本薄、不可跨口径环比。
 - 纠正密度无数据：旧版 CLI 无 `friction` 子命令，或 self-improving 未上报，如实标注，不影响前面几节。
 - 覆盖率随新数据积累自然回升。
 

@@ -27,8 +27,8 @@ export const ACTION_LABELS = {
   'handoff-guard/block': '拦截自动压缩',
   'handoff-guard/release-overflow': '溢出恢复放行',
   'context-meter/observe': '上下文水位观测',
-  'context-meter/warn': '上下文提醒水位',
-  'context-meter/handoff': '上下文硬门要求交接',
+  'context-meter/warn': '上下文水位提醒',
+  'context-meter/handoff': '强制交接',
   'context-meter/handoff-hold': '已有交接放行',
   'context-meter/no-usage': '读不到上下文用量',
   'lint-post/pass': '检查通过',
@@ -175,8 +175,8 @@ export function describeEvent(entry) {
       return ''
     case 'context-meter':
       if (action === 'no-usage') return '读不到上下文用量，跳过'
-      if (action === 'warn') return `上下文到达提醒水位 ${count(e.context_percent)}%`
-      if (action === 'handoff') return `上下文到达硬门 ${count(e.context_percent)}%，要求先交接`
+      if (action === 'warn') return `上下文水位提醒：${count(e.context_percent)}%`
+      if (action === 'handoff') return `强制交接：上下文 ${count(e.context_percent)}%，要求先写交接`
       if (action === 'handoff-hold') return `上下文 ${count(e.context_percent)}%，已有交接，放行`
       return `上下文 ${count(e.context_percent)}%（${count(e.context_tokens)}/${count(e.context_window_tokens)} tokens，窗口来源 ${text(e.context_window_source)}）`
     case 'test-signal':

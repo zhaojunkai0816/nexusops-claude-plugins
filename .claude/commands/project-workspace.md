@@ -77,9 +77,11 @@ tar -xzf nexusops-plugins-preset-<版本>.tgz -C "$HOME/.nexusops/preset" --stri
 
 ```bash
 claude plugin install <插件名>@nexusops-plugins --scope project
+claude plugin install observability@nexusops-plugins --scope user
+claude plugin install guardian@nexusops-plugins --scope user
 ```
 
-带 hook 的插件只项目级启用；已安装跳过。
+带 hook 的插件默认项目级启用；跨项目基础设施 `observability`（观测采集）与 `guardian`（运行时守护与上下文水位）用 `--scope user`。已安装跳过。
 
 ## 6. 收尾复核
 

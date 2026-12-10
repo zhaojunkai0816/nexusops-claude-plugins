@@ -1,6 +1,5 @@
 import type {
   On,
-  ProcessRunResult,
   SessionContextUsage,
   SessionMeasureInput,
   SessionUsage,
@@ -24,8 +23,9 @@ import {
   DEFAULT_WINDOW_TOKENS,
   ESTIMATE_MIN_DIFFS,
   FALLBACK_POINTS,
+  HANDOFF_PERCENT,
   WARN_PERCENT,
-} from '../hooks/lifeguard'
+} from '../hooks/context-meter'
 
 tier('user')
 
@@ -36,15 +36,6 @@ const flush = async () => {
   for (let i = 0; i < 5; i++) await new Promise<void>((resolve) => schedule(resolve, 0))
 }
 
-const okProc = (exitCode = 0): ProcessRunResult =>
-  ({
-    exitCode,
-    stdout: '',
-    stderr: '',
-    timedOut: false,
-    killed: false,
-  }) as unknown as ProcessRunResult
-
 const measure = (context: Partial<SessionContextUsage>): SessionMeasureInput => ({
   changed: ['context'] as UsageUnit[],
   rateLimits: [],
@@ -52,10 +43,9 @@ const measure = (context: Partial<SessionContextUsage>): SessionMeasureInput => 
 })
 
 /**
- * 模拟会话：hooks.json 装载的 lifeguard 会先装配 register.ts 的观测采集，桩要喂饱两者——
- * register.ts 需要 session.id/cwd、process.run（obs 采集）；lifeguard 需要 session.usage、
- * ui.status/toast、session.measure/compact。桩全部在首调 $ 前注册；运行中翻转用闭包状态。
- * sid 每条测试唯一：会话哨兵对表发现 sid 变化即清零状态——测试隔离与哨兵行为同点验证。
+ * 模拟会话：上下文水位需要 session.usage、ui.status/toast、session.measure/compact。
+ * 桩全部在首调 $ 前注册；运行中翻转用闭包状态。
+ * sid 每条测试唯一：会话对表发现 sid 变化即清零状态——测试隔离与对表行为同点验证。
  */
 let wireSeq = 0
 function wire(on: On) {
@@ -96,8 +86,7 @@ function wire(on: On) {
     } | null,
   }
   on('session.id', () => ({ value: sidRef.value }))
-  on('session.cwd', () => ({ value: '/work/app' }))
-  on('session.start', () => ({ cwd: '/work/app' })) // register.ts 的 session.start hook 底层自答
+  on('session.start', () => ({ cwd: '/work/app' })) // 核心 session.start 事件底层自答
   on('ui.status', (_$, e) => {
     if (uiFails.on) throw new Error('no ui')
     statuses.push(e.text)
@@ -118,16 +107,6 @@ function wire(on: On) {
     changed: [...((e as { changed?: UsageUnit[] }).changed ?? [])],
   }))
   on('session.compact', () => ({ skip: 'stub' }))
-  on('process.run', (_$, e) => {
-    const argv = (e as { argv: readonly string[] }).argv
-    if (String(argv[1]) === '--version') {
-      return { value: okProc(argv[0] === 'python3' ? 0 : 1) }
-    }
-    return { value: okProc(0) }
-  })
-  on('skill.prompt', (_$, e) => ({ text: e.text }))
-  on('agent.offer', () => ({ isOffered: true }))
-  on('agent.spawn', () => ({ model: 'claude-opus-5', agentId: 'agent-1' }))
   on('turn.complete', () => ({ text: '' }))
   // turn.step 是流式事件，stub 须为异步生成器（yield 流片段，return 整请求结果）
   on('turn.step', async function* (_$, e) {
@@ -185,7 +164,7 @@ const COMPACT = {
 /** 会话起跑事件驱动入参（session.start 画初始水位行） */
 const START = { surface: 'terminal' as const, isInteractive: true, cwd: '/work/app' }
 
-describe('lifeguard 纯函数', () => {
+describe('上下文水位纯函数', () => {
   test('fmtTokens：k / M 缩写', () => {
     expect(fmtTokens(10_000)).toBe('10k')
     expect(fmtTokens(1_234)).toBe('1.2k')
@@ -194,10 +173,12 @@ describe('lifeguard 纯函数', () => {
     expect(fmtTokens(undefined)).toBe('0')
   })
 
-  test('tierOf：<70 安全、70–84 警示、≥85 临终；非法 undefined', () => {
+  test('tierOf：<60 安全、60–69 软提示、70–84 交接、≥85 临终；非法 undefined', () => {
     expect(tierOf(WARN_PERCENT - 1)).toBe('safe')
     expect(tierOf(WARN_PERCENT)).toBe('warn')
-    expect(tierOf(CRITICAL_PERCENT - 1)).toBe('warn')
+    expect(tierOf(HANDOFF_PERCENT - 1)).toBe('warn')
+    expect(tierOf(HANDOFF_PERCENT)).toBe('handoff')
+    expect(tierOf(CRITICAL_PERCENT - 1)).toBe('handoff')
     expect(tierOf(CRITICAL_PERCENT)).toBe('critical')
     expect(tierOf(undefined)).toBeUndefined()
     expect(tierOf(Number.NaN)).toBeUndefined()
@@ -231,7 +212,7 @@ describe('lifeguard 纯函数', () => {
     expect(estimateTurnsLeft([10, 20, 30, 40], 40)).toBe(0)
   })
 
-  test('fullWarningText / meterLineOf：三档文案', () => {
+  test('fullWarningText / meterLineOf：四档文案', () => {
     expect(fullWarningText(87, 3)).toBe(
       '上下文快满了（87%）——预计还剩约 3 轮。建议先让 Claude 总结关键约束与结论。',
     )
@@ -240,19 +221,20 @@ describe('lifeguard 纯函数', () => {
       meterLineOf({ percent: 40, tokens: 400_000, window: 1_000_000, turnsLeft: undefined }),
     ).toBe('上下文 400k/1M（40%）')
     expect(meterLineOf({ percent: 40, turnsLeft: undefined })).toBe('上下文 40%')
-    expect(meterLineOf({ percent: 75, turnsLeft: undefined })).toBe('⚠ 上下文 75%')
+    expect(meterLineOf({ percent: 62, turnsLeft: undefined })).toBe('[WARN] 上下文 62%')
+    expect(meterLineOf({ percent: 75, turnsLeft: undefined })).toBe('[WARN] 上下文 75% · 建议交接')
     expect(meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: 3 })).toBe(
-      '上下文 870k/1M（87%） · 预计还剩约 3 轮',
+      '[WARN] 上下文 870k/1M（87%） · 预计还剩约 3 轮',
     )
     expect(
       meterLineOf({ percent: 87, tokens: 870_000, window: 1_000_000, turnsLeft: undefined }),
-    ).toBe('上下文 870k/1M（87%） · 上下文将满')
+    ).toBe('[WARN] 上下文 870k/1M（87%） · 上下文将满')
     expect(
       meterLineOf({ percent: 40, turnsLeft: undefined, sid: 'a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10' }),
     ).toBe('上下文 40% · a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10')
     expect(
       meterLineOf({ percent: 75, turnsLeft: undefined, sid: 'a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10' }),
-    ).toBe('⚠ 上下文 75% · a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10')
+    ).toBe('[WARN] 上下文 75% · 建议交接 · a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10')
     expect(
       meterLineOf({
         percent: 87,
@@ -261,19 +243,21 @@ describe('lifeguard 纯函数', () => {
         turnsLeft: 3,
         sid: 'a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10',
       }),
-    ).toBe('上下文 870k/1M（87%） · 预计还剩约 3 轮 · a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10')
+    ).toBe('[WARN] 上下文 870k/1M（87%） · 预计还剩约 3 轮 · a028e98e-4f2b-4c1d-9e3a-7b6f5d8c2a10')
   })
 })
 
 describe('session.measure 驱动水位状态行', () => {
-  test('安全 / 警示 / 临终三档', async ($, on) => {
+  test('安全 / 软提示 / 交接 / 临终四档', async ($, on) => {
     const { statuses, sidRef } = wire(on)
     await $.session.measure(measure({ tokens: 400_000, window: DEFAULT_WINDOW_TOKENS }))
     expect(statuses.at(-1)).toBe(`上下文 400k/1M（40%）${sidOf(sidRef)}`)
+    await $.session.measure(measure({ tokens: 650_000, window: DEFAULT_WINDOW_TOKENS }))
+    expect(statuses.at(-1)).toBe(`[WARN] 上下文 650k/1M（65%）${sidOf(sidRef)}`)
     await $.session.measure(measure({ tokens: 750_000, window: DEFAULT_WINDOW_TOKENS }))
-    expect(statuses.at(-1)).toBe(`⚠ 上下文 750k/1M（75%）${sidOf(sidRef)}`)
+    expect(statuses.at(-1)).toBe(`[WARN] 上下文 750k/1M（75%） · 建议交接${sidOf(sidRef)}`)
     await $.session.measure(measure({ tokens: 900_000, window: DEFAULT_WINDOW_TOKENS }))
-    expect(statuses.at(-1)).toBe(`上下文 900k/1M（90%） · 上下文将满${sidOf(sidRef)}`)
+    expect(statuses.at(-1)).toBe(`[WARN] 上下文 900k/1M（90%） · 上下文将满${sidOf(sidRef)}`)
   })
 
   test('运行时 window / percent 忽略，固定按 1M 算', async ($, on) => {

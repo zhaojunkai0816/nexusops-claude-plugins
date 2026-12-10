@@ -32,7 +32,7 @@
 ### 台账健康
 
 - 台账存在且有近期数据即健康。`NEXUSOPS_OBSERVABILITY_HOME` 可覆盖位置。
-- 不存在或长期无新增时逐项排查：harness 插件是否启用、userConfig 面板是否关了 `AINMM_OBS_ENABLED`、`command -v nexusops-observability` 是否可用。被关闭或 CLI 缺失就如实提示。
+- 不存在或长期无新增时逐项排查：observability 插件是否启用、其 userConfig 面板是否关了 `AINMM_OBS_ENABLED`、`command -v nexusops-observability` 是否可用。被关闭或 CLI 缺失就如实提示。
 - 超过约 10MB 应已自动轮转并入当月 `events-<YYYYMM>.log`。归档过大只做归档提示，不删历史。
 
 ### 旧台账迁移与残留

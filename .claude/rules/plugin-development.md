@@ -16,10 +16,10 @@
 ## 二、安装与生效
 
 - **marketplace 注册（机器级）**：`~/.claude/settings.json` 的 `extraKnownMarketplaces`，或项目 `.claude/settings.json`（随项目共享，信任后注册）。
-- **插件启用（项目级）**：`.claude/settings.json` 的 `enabledPlugins`，按项目栈裁剪、不全家桶。**带 hook 的插件（hook 型/mod 型）必须项目级启用**——用户级全局启用会让 hook 在所有项目的每次编辑/Bash/Stop 触发，静默 exit 0 不等于零成本；唯一可用户级常开的是 `harness`（跨项目观测采集设计如此）。
+- **插件启用（项目级）**：`.claude/settings.json` 的 `enabledPlugins`，按项目栈裁剪、不全家桶。**带 hook 的插件（hook 型/mod 型）默认项目级启用**——用户级全局启用会让 hook 在所有项目的每次编辑/Bash/Stop 触发，静默 exit 0 不等于零成本。用户级常开只留给跨项目基础设施：`observability`（跨项目观测采集）与 `guardian`（跨项目运行时守护与上下文水位，用户明确要求全局安装）。
   - 启用判定只认 `enabledPlugins` 显式 `true`：缺省与 `false` 同为不启用（自研清单不声明 `defaultEnabled`，缺省回落随 CLI 版本浮动，不赌缺省）；项目级 `true` 覆盖用户级 `false`。
   - 装而未启用的死装定期跑 `bash scripts/update-plugins.sh --prune-disabled` 清理（装而未启用 ≠ 不存在——安装记录仍在，update 仍会刷它）。
-- **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随项目 `/project-workspace` 命令交付。
+- **committed 声明 ≠ 队友机器已安装**：git 源插件在每台机器上仍需 `claude plugin install <id>@nexusops-plugins --scope project`（项目 settings 的 `true` 只声明启用、不触发拉取）；安装命令随项目 `/project-workspace` 命令交付。跨项目常开的 `observability` / `guardian` 用 `--scope user` 安装。
 - 插件改动 push 后**必须重启 Claude Code** 才生效；master 必须含最新内容（dev 开发完合 master 再 push）。
 
 ## 三、提交规范
@@ -37,7 +37,7 @@
 
 - 配置与凭据红线（真实值、用户级自造配置、committed `.mcp.json` / 模板绝对路径或明文）见 [`plugin-config.md`](plugin-config.md) 红线与禁止项。
 - **禁**删插件目录（`plugins/<name>/` 或 `external_plugins/<name>/`）不同步清 marketplace 注册项。
-- **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；唯一例外 `harness`（跨项目观测采集）。
+- **禁**带 hook 的插件（hook 型/mod 型）用户级全局默认启用——装在项目 `.claude/settings.json`，避免 hook 在所有项目触发；例外只有 `observability`（跨项目观测采集）与 `guardian`（跨项目运行时守护与上下文水位）。
 
 ## 五、Checklist（提交前）
 
@@ -49,7 +49,7 @@
 - [ ] 动过 `docs/` 知识文档：跑 `nexusops-knowledge docs check`（ERROR 零命中）。
   - `docs-*` 规则随 `nexusops-knowledge` 包发布，版本以私有制品库 latest 为准；对照 `npm view @nexusops/plugins-knowledge version` 与本机 `nexusops-knowledge --version`，落后再升级。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。
-- [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进项目 `/project-workspace` 命令；用户级仅 `harness`。
+- [ ] 插件启用按项目级交付：带 hook 插件写项目 `.claude/settings.json`、本机 `claude plugin install --scope project` 补装、安装命令进项目 `/project-workspace` 命令；用户级仅 `observability` / `guardian`。
 - [ ] 改 marketplace description 时保持一句话说明（≤150 字）；插件清单以 `.claude-plugin/marketplace.json` 为准，不再维护根 README 插件表格（见 `known-bad-patterns.md` 反模式十七）。
 - [ ] 插件产出物落点：报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`，工作空间与工具原生目录不搬；发版走 `scripts/release.sh`（内容 + 版本同一提交，收录插件不涉及）。
 - [ ] dev 开发完合 master，push 两分支；提交前扫凭据残留；改动 push 后提醒用户重启 Claude Code 生效。

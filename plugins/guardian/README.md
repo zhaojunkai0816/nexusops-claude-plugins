@@ -1,6 +1,6 @@
 # guardian
 
-会话运行时守护与接续插件（hook 型，Claude Code / ZCode 共用）：守「失败循环止损」「并发写冲突」「上下文水位」三个失控面，失控的出路是交接续做，hook 运行全程可观测；守护与接续都从模型自觉挪到 harness 控制面，判定只做确定性计数，语义判断归模型。
+会话运行时守护与接续插件（hook + mod 型，Claude Code / ZCode 共用）：守「失败循环止损」「并发写冲突」「上下文水位」三个失控面，失控的出路是交接续做，hook 运行全程可观测；守护与接续都从模型自觉挪到 harness 控制面，判定只做确定性计数，语义判断归模型。
 
 ## 事件装配（hooks/hooks.json）
 
@@ -15,7 +15,7 @@
 | `PreCompact`         | —                           | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
 | `SessionEnd`         | —                           | end        | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算）                                                                                                                                            |
 
-## 哨兵与水位
+## 哨兵
 
 ### 失败循环哨兵（WARN 档）
 
@@ -69,7 +69,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
-1. 水位注入（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。
+1. 强制交接（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。
 2. 落盘观测（PreToolUse，`handoff-write`）：交接文件写入时留痕（不进改动记录）。
 3. 认领与接手指路（SessionStart）：
    - 首个会话认领交接并注入路径与摘要（`handoff-resume`）
@@ -78,7 +78,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 4. 压缩兜底（PreCompact，`block`）：官方空闲压缩/自动压缩触发但无交接 → 拦一次先写交接（同窗口只拦一代，压缩完成后解锁）。
 5. 校验与拉起（`scripts/handoff.sh`）：validate/spawn/release 写 `.claude/logs/handoff/<delivery>/events.jsonl`；spawn 用新会话 id 预认领，被存活认领时拒绝重复拉起。
 
-配置经 `HANDOFF_*` 键（见配置表）。自动拉起默认开启：水位注入会要求会话写完交接并执行 `spawn`；项目设 `HANDOFF_AUTOSPAWN: 0` 可退回「只写交接、路径告诉用户」。
+配置经 `HANDOFF_*` 键（见配置表）。自动拉起默认开启：强制交接会要求会话写完交接并执行 `spawn`；项目设 `HANDOFF_AUTOSPAWN: 0` 可退回「只写交接、路径告诉用户」。
 
 认领（消费确认）：`.claude/handoff/.claims/<交接文件名>.json` 记录谁接手、由谁拉起（`by` / `source` / `parent`），`HANDOFF_CLAIM_TTL`（分钟，默认 1440）过期后可被接管；`handoff.sh release <file>` 手动释放。认领解决「自动拉起 + 人工会话重复认领同一交接」与双后继问题；交接文件里的 `to` 只是人读备注。
 
@@ -95,8 +95,9 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 - 过期接管时 fence +1；旧会话的迟到写入会拿到冲突提醒，提示执行权已转交。
 - 手动出口：`scripts/lease.sh status` 看占用，`lease.sh release delivery:<id>` 释放；租约存 `<日志根>/guardian-lease-state.json`。
 
-### 上下文水位（Stop）
+### 上下文水位（Stop + mod）
 
+- 状态行（mod `hooks/context-meter.ts`，Claude Code 独占，ZCode 静默降级）：常亮显示 `上下文 420k/1M（42%）· <会话 id>`，60% 软提示、70% 建议交接、85% 将满预警；窗口固定按 1M 算。
 - 取数：读 `transcript_path` 尾部（≤512KB）最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
 - 窗口分母（从高到低）：
   1. `GUARDIAN_CONTEXT_WINDOW`
@@ -108,7 +109,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
   7. 兜底 1M（默认）
 - 窗口校准：再与官方自动压缩窗口 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小，水位相对「实际会被压缩的点」而非名义满窗口；`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 的百分比语义未叠加，调过该值的项目以 `/context` 实测为准。
 - 网关别名：transcript 的 `message.model` 被网关改写成上游别名时，靠内置表、项目映射或别名环境变量兜底；水位日志落 `model` / `context_window_source` 便于对账。
-- 提醒：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入水位提醒。
+- 提醒：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入上下文水位提醒。
 - 硬门：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」。
 - 硬门放行：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。
 - 防死循环：最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
@@ -122,7 +123,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
   - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
 - `guardian-hook-errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
 - `sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `changed_files` + `context`），原子写，24h TTL。
-- 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）；`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照水位状态行尾缀的会话 id 前 8 位定位）。
+- 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）；`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照上下文水位状态行尾缀的会话 id 前 8 位定位）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 
@@ -136,7 +137,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 | `GUARDIAN_LOG`             | on                           | 观测日志开关（off 时哨兵照常工作，只是不落盘）                                                                                                             |
 | `GUARDIAN_LOG_DIR`         | `<项目根>/.claude/logs/hook` | 日志根重定向                                                                                                                                               |
 | `GUARDIAN_CONTEXT_MODE`    | handoff                      | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底）                                                                                              |
-| `GUARDIAN_CONTEXT_WARN`    | 60                           | 水位提醒阈值（%）                                                                                                                                          |
+| `GUARDIAN_CONTEXT_WARN`    | 60                           | 上下文水位提醒阈值（%）                                                                                                                                    |
 | `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
 | `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门：`deny`（写过文件才拦，拦到转 worktree 或用户确认）/ `remind` / `off`                                                                        |
@@ -162,9 +163,9 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 ## 前置与启用
 
 - 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-plugins` CLI 的 `env` 子命令。
-- `nexusops-plugins` 缺失时 hook 静默走默认值（水位默认 `handoff` 档）。
-- `PreCompact` 事件仅 Claude Code 有；ZCode 侧水位硬门与提醒不受影响，仅压缩兜底降级为无。
-- 带 hook 插件按项目级启用：`claude plugin install guardian@nexusops-plugins --scope project`，并登记项目 `.claude/settings.json` 的 `enabledPlugins`。
+- `nexusops-plugins` 缺失时 hook 静默走默认值（上下文水位默认 `handoff` 档）。
+- `PreCompact` 事件仅 Claude Code 有；ZCode 侧上下文水位硬门与提醒不受影响，仅压缩兜底降级为无。
+- 本插件设计为全局常开（跨项目运行时守护）：`claude plugin install guardian@nexusops-plugins --scope user`；装后重启 Claude Code 生效。项目级安装需在每个项目的 `.claude/settings.json` 单独启用。
 
 ## 测试
 

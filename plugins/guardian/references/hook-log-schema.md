@@ -57,11 +57,11 @@
 | `handoff-guard`   | `handoff-claim-takeover`    | 认领过期，本会话接管               | `handoff_file` / `handoff_generation`                                                    |
 | `handoff-guard`   | `block`                     | 拦截自动压缩，要求先写交接         | 无附加字段                                                                               |
 | `handoff-guard`   | `release-overflow`          | 水位过高，溢出恢复型压缩放行       | 无附加字段                                                                               |
-| `context-meter`   | `observe`                   | 正常记录上下文水位                 | `context_tokens` / `context_window_tokens` / `context_window_source` / `context_percent` |
-| `context-meter`   | `warn`                      | 达到提醒水位                       | `context_percent`                                                                        |
-| `context-meter`   | `handoff`                   | 达到硬门且无交接                   | `context_percent`                                                                        |
-| `context-meter`   | `handoff-hold`              | 达到硬门但已有交接，放行           | `context_percent`                                                                        |
-| `context-meter`   | `no-usage`                  | transcript 读不到用量，跳过        | 无附加字段                                                                               |
+| `context-meter` | `observe`                  | 正常记录上下文水位水位             | `context_tokens` / `context_window_tokens` / `context_window_source` / `context_percent` |
+| `context-meter` | `warn`                     | 达到提醒水位                       | `context_percent`                                                                        |
+| `context-meter` | `handoff`                  | 达到硬门且无交接                   | `context_percent`                                                                        |
+| `context-meter` | `handoff-hold`             | 达到硬门但已有交接，放行           | `context_percent`                                                                        |
+| `context-meter` | `no-usage`                 | transcript 读不到用量，跳过        | 无附加字段                                                                               |
 
 `context_window_source` 取值：`config` / `model-map` / `model-table` / `model-marker` / `env-alias` / `auto-compact` / `default`。
 
@@ -90,7 +90,7 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | `failure_signatures` | 失败签名表，键为归一化签名，值含 `failure_count` / `warned_count` / `display_text` / `last_seen_at`                                       |
 | `changed_files`      | 本会话改动过的项目内相对路径                                                                                                              |
 | `last_prompt`        | 最后一条用户指令的前 200 字符                                                                                                             |
-| `context`            | 上下文水位，含 `context_percent` / `model` / `context_window_tokens` / `context_window_source` / `warned` / `handoff` / `compact_blocked` |
+| `context`            | 上下文水位状态，含 `context_percent` / `model` / `context_window_tokens` / `context_window_source` / `warned` / `handoff` / `compact_blocked` |
 
 `guardian-last-session-summary.json`：`updated_at` / `session_id` / `last_prompt` / `changed_files`。
 
