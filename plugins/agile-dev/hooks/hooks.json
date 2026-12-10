@@ -44,6 +44,19 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/dispatch-guard.sh\"",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "检查派工内容是否完整"
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
           {

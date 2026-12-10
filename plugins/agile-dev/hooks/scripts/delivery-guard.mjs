@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// delivery-guard.mjs —— 交付工作空间守卫（PostToolUse，Claude Code / ZCode 共用）。
+// delivery-guard.mjs —— 交付卡守卫（PostToolUse，Claude Code / ZCode 共用）。
 //
 // 三项检查：交付卡写盘后的结构与文头（命名 / INTENT / 根目录白名单 / 附件忽略 / SUMMARY 前置 PLAN）、
 // docs 写盘后的反向引用（docs 不得引用具体交付卡）、
@@ -23,7 +23,7 @@ const CARD_FILES = new Set([
   'TEST-DESIGN.md',
 ])
 const CARD_DIRS = new Set(['attachments', 'design', 'proposals'])
-// INTENT 文头校验口径；canonical 在 templates/intent.md，tests 有对账用例防漂移。
+// INTENT 文头校验口径；字段定义在入口命令「交付卡」节，本文件与 delivery_audit.py 只做机检。
 export const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
 export const INTENT_ADVISORY = ['epic', 'feature', 'risk', 'task', 'refs']
 const ATTACHMENTS_IGNORE = /(^|\n)\s*\.claude\/delivery\/\*\*\/attachments\/?\s*(\n|$)/

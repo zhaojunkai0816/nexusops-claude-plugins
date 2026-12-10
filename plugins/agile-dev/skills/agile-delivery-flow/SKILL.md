@@ -8,7 +8,7 @@ user-invocable: false
 
 到哪个阶段读哪个 reference，不要一上来全读。
 
-- 起跑、续接：工作空间与状态文件，读 [delivery-workspace.md](references/delivery-workspace.md)。
+- 起跑、续接：先跑 `delivery_audit.py`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）；交付卡字段见入口命令正文。
 - 拆大批量：单元、优先级、波次，读 [batch-splitting.md](references/batch-splitting.md)。
 - 编码、测试：按节点和栈加载 skill，读 [skill-loading-rules.md](references/skill-loading-rules.md)。
 - 测试作用域：受影响集怎么判，读 [affected-test-scope.md](references/affected-test-scope.md)。
@@ -16,116 +16,33 @@ user-invocable: false
 - 过门：敏感单元二次确认，见本文「敏感单元二次确认自审」节。
 - 收尾：学习事件候选，见本文「收尾学习事件」节。
 
-## 一、交付工作空间
+## 一、交付卡以机检为准
 
-一次交付一个目录：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间戳按字典序排就是时间顺序。
+交付卡的目录、必备文件、文头与落盘归属由入口命令正文规定。写盘由 PostToolUse hook 机检，结论由 `scripts/delivery_audit.py` 机检；本 skill 不复制字段表。
 
-状态文件按需建：
-
-- `INTENT.md`：建了交付卡就必须有。
-- `PLAN.md` 和 `SUMMARY.md`：代码交付必须有。只做需求设计时，PLAN 只写一行，不写 SUMMARY。
-- `TASKS.md`：大批量必须有。
-- `PRODUCT.md`：项目没有 docs 需求库时用。
-- `TEST-DESIGN.md`：触发测试设计门时用。
-- `DESIGN.md`、`DECISIONS.md`、`TODO.md`：按需。
-
-东西放哪：
-
-- 设计草稿，比如 `UI-DESIGN.md`、`ui-states.json`、线框，放 `design/`。
-- 证据放 `attachments/`。这个目录 gitignore，不入 git。
-- verdict 放 `SUMMARY.md`。需要整改或需要拍板的项放 `DECISIONS.md`。
-- agent 产出和测试结果放 `attachments/`。
-
-写 SUMMARY 时不要偷渡。它是证据索引，不是结论自证：
-
-- 每条结论带证据指针。
-- 测试计数从结果文件重算，不手敲。
-- diff 对照 PLAN 的范围核。
-- 没证据，或范围外改动没列，`INTENT.status` 就不能标 `done`。
-
-不要把「对话里说过」当唯一状态源。进度和结论以状态文件为准，过程文件永久保留。
-
-交付提交带 `Task: <deliveryId>` trailer。代码和交付目录可以互查。
-
-目录结构由 PostToolUse hook 机检，检查命名、INTENT 文头、必备文件、附件忽略、反向引用。提交后核对 `Task` trailer 和交付卡对不对得上，有反馈就改。
-
-职责表、文头模板、不重复规则见 [delivery-workspace.md](references/delivery-workspace.md)。
+起跑和续接先跑确定性对账：`scripts/delivery_audit.py`（命令里用 `${CLAUDE_PLUGIN_ROOT}` 定位）。有 ERROR 先修；声明 done 前必须跑一次。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
 
 ## 二、大批量拆分与并行波次
 
-命中任一条就按大批量做：
+命中任一条就按大批量做：3 个以上能独立交付的单元；预估新增或改动 20 个以上文件；用户要求分批或后续还会追加同类任务；拿不准。
 
-- 有 3 个以上能独立交付的单元，比如多个 story、模块、接口或页面。
-- 预估新增或改动 20 个以上文件。
-- 用户要求分批，或明说后面还会追加同类任务。
-- 拿不准。
+命中后先读 [batch-splitting.md](references/batch-splitting.md)，按它拆单元、排波次、并行与提交。本 skill 只留硬约束：
 
-### 单元与计划
-
-单元是能独立编码、独立过门、独立提交、独立回退的最小切片；拆分上限与出处规则见 [batch-splitting.md](references/batch-splitting.md)。
-
-- 显式写清改哪些文件，不含「顺便」改动。
-- 每个单元标需求出处和类型。写不出出处就是脑补，挪到待确认。
-
-计划和进度写在 `TASKS.md` 同一张表里。固定列有：单元、状态、提交 sha、门控 verdict、证据路径、返工轮次、隔离方式、会话。每完成一个单元就回写，不攒到最后。
-
-门控结论只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。SKIP 又分三档：
-
-- `SKIP(替代补验: <手段>)`：门不可用，但已经做了等价检查。可以继续、可以提交。仍记 SKIP，不算 PASS。
-- `SKIP(未验: <原因>)`：没有替代检查。不提交，停下问用户。
-- `SKIP(不适用: <原因>)`：这个门对本单元本来就不适用，比如纯文案单元没有单测意义。不算降级。
-
-所有 SKIP 都要在交付汇总里列出来。`SKIP(未验)` 的降级交付由用户决定接不接受，不静默放行。
-
-依赖波次：契约、数据模型、共享基建、feature 共享基线是先行波。这些串行先做，先提交成基线提交。依赖全部完成后，再进下一波。
-
-### 并行与提交
-
-交付在独占工作区推进。开工先看主工作区：有本交付之外的未提交改动（其他会话的、来源不明的），就从当前分支最新提交派生 `session-<会话前8位>-<deliveryId>`，编码、过门、提交都在里面做，合回后再清理；主工作区的改动不 stash、不并入、不代为提交。提交前只 `git add` 本单元文件清单，发现清单外有未提交改动，停下报告。
-
-并行要同时满足三条：两个单元改的文件不重叠、都不碰共享文件、依赖都已过门。同波在跑的 developer 最多 3 个，只读角色可以全开。
-
-并行隔离用 Agent 原生的 `isolation: "worktree"`。从基线提交起，只在自家分支提交，提交带 `Unit: <单元号>` trailer。不要互看其他单元的分支或工作树。
-
-前后端单元并行时，以入库契约为交接面。设计期契约文档定形状，实现后 OpenAPI 快照和它生成的类型镜像是消费真相。前端不等活后端。后端改接口就重导出快照，和生成物同提交，类型对账由检查门兜底。
-
-并行单元先自审再报。重读任务和 spec、测试设计节，逐条把需求或 AC 追溯到实现和证据。报告固定有「完工自审」节。缺节，或自审结论和明细矛盾，退回重报。有自审节才合入。
-
-过门就做最小提交。显式 `git add <本单元文件清单>`，禁 `git add -A`。一个单元至少一个提交。提交结果不确定就记 `wip(uncertain)`，不写 sha，不推进后续波次。
-
-冲突归该单元的 developer 解决：在自家 worktree 按基线形状 rebase 重放。共享契约冲突、敏感路径冲突、2 轮没解决，才上抛用户。
-
-合入用 rebase 加 fast-forward，禁 merge 提交。
-
-完整拆分、优先级、并行、冲突和汇报纪律见 [batch-splitting.md](references/batch-splitting.md)。
+- 单元能独立编码、过门、提交、回退；写不出需求出处就是脑补，挪待确认。
+- 交付在独占工作区推进：主工作区有本交付之外的未提交改动，就从最新提交派生隔离分支，不 stash、不代为提交。
+- 并行三条全满足才开：写集不相交、不碰共享文件、依赖都已过门；同波 developer 最多 3 个。
+- 并行用 Agent 原生 `isolation: "worktree"`，从基线提交起，只在自家分支提交，带 `Unit: <单元号>` trailer。
+- 前后端并行以入库契约为交接面；后端改接口就重导出 OpenAPI 快照与类型镜像，和代码同提交。
+- 合入用 rebase + `git merge --ff-only`，禁 merge 提交；冲突归原单元 developer，共享契约 / 敏感路径 / 2 轮未解才上抛。
+- 门控结论只有 `PASS` / `FAIL(原因)` / `SKIP(原因)`。SKIP 分替代补验 / 未验 / 不适用三档：未验不提交，所有 SKIP 在汇总里列出。
 
 ## 三、受影响测试作用域
 
-默认不全量。
+默认只跑受影响集：改动文件对应的测试，加上被改符号的调用方测试（直接或一跳）；契约或共享层改动升到受影响模块级。
 
-受影响集等于：改动文件对应的测试，加上被改符号的调用方测试。直接调用或一跳都算。有契约或共享层改动时，升到受影响模块级。
+全量是例外，只在 reference 的触发条件命中时跑，并在证据里写「全量：<触发条件>」。返工只跑失败用例加本次新增的受影响用例，不重跑全量、不重建 worktree、不重装依赖。
 
-满足任一条才跑全量：
-
-- 交付基线、发版、CI。
-- 跨模块公共契约变更。
-- 影响面无法判定。
-- 用户明确要求。
-- 缓存或构建产物不可信。
-
-跑全量必须在证据里写「全量：<触发条件>」。没写就是违规。
-
-内环不跑打包。Gate2 只做增量编译或类型检查。`mvn verify`、`npm run build`、全栈启动属于交付基线，一次交付跑一次。
-
-返工只跑失败用例，加上本次返工新增的受影响用例。不重跑全量，不重建 worktree，不重装依赖。3 轮上限不变。
-
-证据格式要写四样：命令、作用域、命中原因、结果。只说「测试全绿」不合格。
-
-长日志落 `.claude/logs/gate/<delivery>-<unit>.log`。会话里只留失败摘要和路径，不要把全量日志贴进证据或上下文。
-
-不要为了看输出重复跑同一个门。需要时读已落日志和上次证据。
-
-各栈的受影响集命令和红线见 [affected-test-scope.md](references/affected-test-scope.md)。
+跑测试前读 [affected-test-scope.md](references/affected-test-scope.md)，拿全量触发条件、各栈命令、日志落点与证据格式。证据至少写：命令、作用域、命中原因、结果。
 
 ## 四、上下文预算
 
@@ -242,11 +159,16 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
 - 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M>0 时不宣称交付。
 
-## 九、模板
+## 九、派工契约
 
-- 建交付卡：[intent.md](references/templates/intent.md)
-- 写交付摘要：[delivery-summary.md](references/templates/delivery-summary.md)
-- 派工任务书：[task-brief.md](references/templates/task-brief.md)
-- 决策与风险条目：[decisions.md](references/templates/decisions.md)
+派工 prompt 必须给全六样；并行单元再加两样。派发前跑 `scripts/delivery_dispatch.py --check`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）校验，缺项先补；Agent 调用前 hook 会再查一次，缺项以 additionalContext 提示。
 
-复制模板，填占位符，不增删固定节。
+- 交付卡：`.claude/delivery/<id>/`，未建卡写「无」。
+- 任务：一句话做什么。
+- 上游产出：路径与节定位，不搬全文；无写「无」。
+- 期望产出与落点：状态文件在卡根，设计草稿 `design/`，证据 `attachments/`，`TEST-DESIGN.md` 在卡根。
+- 范围与禁做项：改动文件清单，禁仓库级格式化 / 生成 / 装依赖。
+- 技能清单：主会话按 `skill-loading-rules` 预判命中项写入。
+- 并行单元：完工自审 + worktree 纪律。
+
+校验只查字段在不在，内容质量仍归主会话。

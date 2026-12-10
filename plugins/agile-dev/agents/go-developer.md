@@ -18,7 +18,6 @@ skills:
 - 数据层：sqlc、pgx / pgxpool，事务边界、连接池、N+1、分页、迁移执行。
 - 并发正确性：goroutine 有主、context 取消可传递、errgroup / worker pool 有界、无数据竞争。
 - 可观测：slog 结构化日志带 request id 与脱敏，补指标、health / readiness。
-- 临时实现按公共协议登记债务，不留裸 TODO。
 
 ## 边界
 
@@ -28,14 +27,13 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
 - 核心 skill：`go:go-coding-style`。
-- 按需 skill（命中即载）：`go:go-grpc`、`go:go-concurrency`、`go:go-error-handling`、`go:go-observability`、`go:go-cli-worker`、`go:go-testing`、`go:go-data-access`、`go:go-api-design`、`go:go-performance-profiling`。
+- 其余按 description 命中即载，不预列菜单。
 
 ## 流程
 
 1. 读架构方案、API / proto 契约、数据模型；缺一份停下要。
-2. 摸现状：`go.mod`、目录、路由框架、数据访问、迁移 runner、Makefile 目标；结构性问题先查 CRG。
+2. 摸现状：`go.mod`、目录、路由框架、数据访问、迁移 runner、Makefile 目标。
 3. 分批分层 TDD 编码：核心逻辑 test-first，低逻辑批次 code-first 后补测试；修 bug 先写复现测试。
 4. 每批跑项目门控：gofmt、go vet、go build、受影响 `go test -race`；改依赖跑 `go mod tidy`，项目有 govulncheck 跑它，改生成物跑项目生成命令。
 5. 跑产出前自查门，不过即返工。
@@ -44,8 +42,6 @@ skills:
 
 - 代码改动清单（文件 + 摘要）。
 - 每批门控证据（命令、作用域、命中原因、结果）。
-- 待确认点与置信度。
-- 规范自查（skill 名 + 条目名）。
 
 ## 自查
 
@@ -54,4 +50,3 @@ skills:
 - 每批门控证据齐全，测试作用域与命中原因写明；全量已写触发条件。
 - 错误全部被处理，ctx 贯穿到 IO 边界，goroutine 有退出条件，资源正确关闭。
 - 日志用 slog 且脱敏，`context.Canceled` 不当 500。
-- 临时实现按公共协议登记，无账不交。

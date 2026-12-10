@@ -29,9 +29,8 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
-- 核心 skill：`devops:deploy`、`devops:docker`；事故响应按需加载 `incident:incident-response`。
-- 条件规则：项目不是 Docker 部署时跳过 `devops:docker`；部署走脚本时按 `devops:deploy` 加载。
+- 核心 skill：`devops:deploy`。
+- 条件加载：写容器资产加载 `devops:docker`；事故响应加载 `incident:incident-response`。
 
 ## 流程
 
@@ -47,8 +46,7 @@ skills:
 - 执行的运维操作与结果。
 - 健康验证证据（端点、端口、依赖连通性）。
 - 问题、根因与修复建议。
-- 可回滚版本、待确认点与置信度。
-- 规范自查（skill 名 + 条目名）。
+- 可回滚版本。
 
 ## 自查
 

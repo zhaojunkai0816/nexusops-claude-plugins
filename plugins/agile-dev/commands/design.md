@@ -41,10 +41,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 读根 `AGENTS.md` 的「目录结构」段，找「文档落点」。缺失就跳过，不凭记忆。
 
-### 交付工作空间
+### 建交付卡
 
 1. 建目录：`mkdir -p .claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间用 `date +%Y%m%d%H%M%S`。
-2. 按 intent.md 填 `INTENT.md`。`status=active`，`refs` 先空，定稿后补。模板见 [intent.md](../skills/agile-delivery-flow/references/templates/intent.md)。
+2. 写 `INTENT.md`：文头 `title` / `status: active` / `epic` / `feature` / `risk` / `task` / `refs`；正文目标、范围、非目标、约束、敏感路径、决策权。`refs` 先空，定稿后补。
 3. 这个阶段只写 `INTENT.md`。有决策才建 `DECISIONS.md`。`PLAN`、`DESIGN`、`TODO` 有内容再写。
 4. 确认 `.gitignore` 有 `.claude/delivery/**/attachments/`。过程文件永久保留。
 
@@ -54,7 +54,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 建骨架前先定方案数：
   - 单方案（只派 1 个 PM）：主会话跑 `nexusops-knowledge docs new epic|story ...`，骨架落 `docs/requirements/`。
   - 多方案（派 2 个或用户要比较）：每个方案跑 `nexusops-knowledge docs new ... --docs-root .claude/delivery/<id>/proposals/<pm>/docs`，骨架落各自 proposal 目录，互不覆盖。
-- 任务书按 task-brief 填：传需求议题、骨架路径、三层产出要求。PM 用 Write/Edit 在给定路径填正文，不新建骨架、不跨方案写。模板见 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md)。
+- 派工 prompt 按交付流「派工契约」给全；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验。传需求议题、骨架路径、三层产出要求。PM 用 Write/Edit 在给定路径填正文，不新建骨架、不跨方案写。
 - 三层产出是：epic `_index`、feature 划分、各 story。模板 `product-design:pm-prd` 和 `pm-story-split` 由 PM 自己加载。
 - 既有 feature 做增量时，先让 PM 读兄弟 story 和拆分轴。
 - PM 各跑各的上下文，互不共享。每份方案都要有主方案、备选思路、建议归属、待确认点。

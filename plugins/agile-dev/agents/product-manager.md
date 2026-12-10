@@ -29,7 +29,6 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
 - 按任务加载：写 epic `_index.md` 时加载 `product-design:pm-prd`；拆 story 时加载 `product-design:pm-story-split`；只做脑暴时加载 `product-design:pm-brainstorm`，不加载写作 skill。
 - 边界与分流：需要判断需求进哪条链时读 `product-design:requirements-design` 正文，不预载。
 
@@ -47,8 +46,7 @@ skills:
 
 - 脑暴时：创意清单、取舍与验证方式。
 - 写需求时：epic `_index.md` 落点路径、feature 拆分轴与独立交付块清单、story-*.md 落点路径清单。
-- 备选思路与取舍、待确认点、置信度。
-- 规范自查（skill 名 + 条目名）。
+- 备选思路与取舍。
 
 ## 自查
 

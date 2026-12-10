@@ -1,18 +1,12 @@
 // delivery-guard.test.mjs —— delivery-guard 守卫的单元测试与包装器端到端测试。
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import {
-  INTENT_ADVISORY,
-  STATUS_VALUES,
-  checkCommit,
-  checkDeliveryFile,
-  checkDocsFile,
-} from '../scripts/delivery-guard.mjs'
+import { checkCommit, checkDeliveryFile, checkDocsFile } from '../scripts/delivery-guard.mjs'
 
 const CARD = '20261202153000-demo'
 
@@ -259,30 +253,4 @@ test('包装器预检对无关路径静默退出', { skip: !bashReady }, () => {
   } finally {
     cleanup(root)
   }
-})
-
-test('INTENT 文头 schema：hook 校验与模板对账', () => {
-  const template = readFileSync(
-    join(
-      dirname(fileURLToPath(import.meta.url)),
-      '../../skills/agile-delivery-flow/references/templates/intent.md',
-    ),
-    'utf8',
-  )
-  const block = template.match(/```markdown\n([\s\S]*?)\n```/)
-  assert.ok(block, '模板含 frontmatter 代码块')
-  const fm = block[1].match(/^---\n([\s\S]*?)\n---/)
-  assert.ok(fm, '代码块含 frontmatter')
-  const keys = [...fm[1].matchAll(/^([a-z]+):/gm)].map((m) => m[1])
-  for (const key of ['title', 'status', ...INTENT_ADVISORY]) {
-    assert.ok(keys.includes(key), `模板文头缺键：${key}`)
-  }
-  const statusLine = template.match(/`status` 取值 ([^。\n]+)。/)
-  assert.ok(statusLine, '模板含 status 取值说明')
-  const values = (statusLine[1].match(/`([a-z-]+)`/g) || []).map((s) => s.replaceAll('`', ''))
-  assert.deepEqual(
-    [...values].sort(),
-    [...STATUS_VALUES].sort(),
-    '模板 status 取值与 hook 校验值不一致',
-  )
 })

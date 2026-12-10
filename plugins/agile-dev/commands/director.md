@@ -23,7 +23,70 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 门控结论只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。跳过不等于通过。
 
+## 交付卡
+
+一次交付一个目录：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间戳无分隔，字典序即时间序。
+
+状态文件按需建：
+
+| 文件 | 何时建 | 管什么 | 不写 |
+| --- | --- | --- | --- |
+| `INTENT.md` | 有卡必备 | 目标、范围、约束、决策权 | 需求正文、计划 |
+| `PLAN.md` | 代码交付 | 单元拆分、顺序、范围、验收 | 接口、表结构 |
+| `TASKS.md` | 大批量 | 进度、sha、门控、证据 | 拆分与验收标准 |
+| `DESIGN.md` | 有契约或链路 | 链路、接口、数据、落位 | 单元顺序 |
+| `DECISIONS.md` | 有拍板或整改 | 裁定、被拒方案、整改项 | 设计细节、全文 |
+| `SUMMARY.md` | 代码交付 | 结果、提交、门控、计数 | 设计正文、全文 |
+| `TODO.md` | 有剩余项 | 本批剩余动作 | 长期 backlog |
+| `PRODUCT.md` | 无 docs 需求库 | 目标、范围、AC、规则 | 技术设计 |
+| `TEST-DESIGN.md` | 测试设计门 | AC 覆盖、断言、锚点 | 测试代码、全文 |
+
+`INTENT.md` 文头：
+
+```yaml
+---
+title: <交付标题>
+status: active            # active | blocked | done
+epic: <epic-kebab>
+feature: <feature-kebab>
+risk: low                 # low | medium | high
+task: <specId / 任务标识>
+refs:
+  story: <需规路径>
+  spec: <技术 spec 路径>
+---
+```
+
+落盘与归属：
+
+- 主会话写交付卡状态文件。product-manager 可写主会话指定的需求路径或 `proposals/` 子目录；product-reviewer 只读；其他角色 agent 只产出内容与证据，不写 `.claude/delivery/`；开发 / 补测 agent 只改代码与测试。
+- 设计草稿放 `design/`，需求多方案放 `proposals/`；证据、日志、审查全文放 `attachments/`。`attachments/` 由项目 `.gitignore` 排除，不入 git。
+- verdict 落 `SUMMARY.md`，需整改或需拍板的项落 `DECISIONS.md`；不单独为每份审查建报告文件。
+- 过程文件永久保留；被取代在 `INTENT` 标 `status`，新交付开新时间戳目录。
+
+文件之间不重复：
+
+- INTENT 管目标与边界；PLAN 管拆分与顺序；TASKS 管进度（唯一进度源）；DESIGN 管怎么实现；DECISIONS 管裁定与整改；SUMMARY 管结果与证据；docs 管长期知识。
+- 一个事实只写一处，其他位置用链接指过去。
+- PLAN 与 DESIGN：PLAN 管切分、顺序、文件范围、验收标准；DESIGN 管接口、表结构、链路、失败处理。互不抄。
+- story 契约管长期事实（范围、结果锚点、D 决策、债索引）；DESIGN 管本次实现；实现细节不回写契约。
+
+提交与反查：
+
+- 提交带 `Task: <deliveryId>` trailer；并行单元再带 `Unit: <单元号>`。
+- 从代码反查：`git log --all --grep 'Task: <deliveryId>'`。
+- 从交付卡看历史：`git log --all --oneline -- .claude/delivery/`。
+
+SUMMARY 不偷渡：
+
+- 每条结论与数字带证据指针：commit sha、`DECISIONS.md` 行、`PLAN.md` 单元、runner 命令或结果文件。
+- 测试计数从结果文件重算，不手敲；确认不了记 `unverified` 或 `SKIP(未验)`。
+- `git diff --stat` 对照 PLAN 文件范围，范围外改动写进 SUMMARY 的「偏离」节。
+- 收尾由独立审查会话对账；没证据或范围外未列，`INTENT.status` 不得标 done。
+
 ### 状态恢复
+
+先跑确定性对账：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_audit.py" [<卡 id>]`。有 ERROR 先修，再按下面步骤找卡。
 
 1. 任务带 specId 时，到 `.claude/delivery/*/INTENT.md` 里找 `task:` 对得上的交付目录，读它的 `TASKS.md`。
 2. 找不到时，用 Glob 列出 `.claude/delivery/*/TASKS.md`。
@@ -32,7 +95,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 5. 状态标成 `wip(uncertain)` 的单元，先看 `git log` 和 `git status`，再定完成还是返工。
 6. 项目上下文存在就读，缺失就跳过。
 
-必读 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)。完成标准：已完成单元的提交 sha 能从当前分支到达；状态不确定的单元已定成完成或返工。
+完成标准：已完成单元的提交 sha 能从当前分支到达；状态不确定的单元已定成完成或返工。交付卡规则见本节「交付卡」。
 
 ## 流程总览
 
@@ -41,11 +104,15 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 判链路 | 链路判定、单元拆分 | 需求基线三态已判；大批量判据已过 |
 | 产品与设计 | 需规、PLAN、DESIGN、story 契约、feature 基线、flows、UI 规格 | product-reviewer PASS；PLAN / DESIGN 已写；UI story 有设计规格 |
 | 测试设计门 | `TEST-DESIGN.md`、`ui-states.json` | AC 覆盖零遗漏；每条结果锚点有断言；UI 状态契约过校验 |
-| 派开发与并行波次 | 代码 | 每个单元门控通过；任务书含 `# 技能加载` |
+| 派开发与并行波次 | 代码 | 每个单元门控通过；派工 prompt 含技能清单 |
 | 评审与门控 | verdict | 合规与质量两门 PASS；UI 视觉门 PASS |
 | 提交与部署 | 提交、部署记录 | 门没过不提交；不 push；部署经确认 |
 | 验收 | 验收报告 | 部署确认；验收通过；接缝验证完成 |
 | 收尾与汇总 | 沉淀、清理、SUMMARY、交付报告 | 固定动作全做；事实重验过；下一步命令可粘贴 |
+
+## 阶段收口
+
+每阶段结束给一行 `[PASS|WARN|FAIL] <阶段>：<一句话>`，再加一条可粘贴的下一步命令。门控失败当场返工，不带病进下一阶段。
 
 ## 判链路
 
@@ -153,11 +220,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 6. 构建门在各工作树里串行跑。按依赖顺序 rebase 重放后，用 `git merge --ff-only` 合入，禁 merge 提交。
 7. `TASKS.md` 和主分支提交只由主会话写。
 8. rebase 冲突喂回原单元的 developer。命中这三条护栏就停下问用户：共享契约冲突、敏感八类冲突、2 轮没解决。
-9. 任务书按 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) 填。
-   - `# 技能加载` 填栈、节点、核心必载 skill、强制触发项。
-   - `# 交付卡` 填当前卡路径。
-   - `# 期望产出` 填设计草稿 `design/`、证据 `attachments/`、TEST-DESIGN 卡根。
-   - 并行单元额外加「完工自审」和「worktree 纪律」两节。
+9. 派工 prompt 按交付流「派工契约」给全六样，并行单元再加两样；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验，缺项先补。Agent 调用前 hook 会再查一次。
 
 完整拆分、隔离、提交与冲突纪律见 batch-splitting，不在这里复述。
 
@@ -207,6 +270,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 收尾与汇总
 
+收尾先跑 `delivery_audit.py`；有 ERROR 先修，修完再走固定动作。`INTENT.status` 改成 done 前必须再跑一次且无 ERROR。
+
 ### 收尾固定动作
 
 - 学习沉淀：加载 `harness:harness-self-improving`，汇总各角色的学习事件候选，加上主会话自己的第一手观察。按五类事件和重复操作判定。有就落到既有载体，没有就记「本轮无沉淀项」。
@@ -224,7 +289,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### SUMMARY
 
-按 [delivery-summary.md](../skills/agile-delivery-flow/references/templates/delivery-summary.md) 写 `SUMMARY.md`。
+固定节：结果 / 提交 / 门禁 / 测试 / 偏离与未做；文头只放 `commits`。每条结论带证据指针，测试计数从结果文件重算，无偏离写「无」。
 
 ### 事实重验
 
@@ -249,7 +314,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### 续接
 
-- 大批量续接时提示：「下个会话用 `/agile-dev:director 继续 <taskId>`，先读 `TASKS.md`」。不承诺 `--resume`。
+- 大批量续接时提示：「下个会话先跑 `/agile-dev:status <卡 id>`，再用 `/agile-dev:director 继续 <taskId>`」。不承诺 `--resume`。
 - 有待确认项时明确说「停在这里等你拍板」，不说已交付。
 
 ### 回写工作空间
@@ -261,7 +326,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ### SUMMARY 防偷渡
 
-- 按 `delivery-workspace.md` 的「SUMMARY 不偷渡」写。
+- 按本节「交付卡」的「SUMMARY 不偷渡」写。
 - 写成后交 `code-reviewer` 独立对账：结论和证据对不对得上、测试计数和结果文件对不对得上、diff 和 PLAN 范围对不对得上。
 - 没证据、范围外改动没列、缺 PLAN，`INTENT.status` 就不能标 done。
 
@@ -272,12 +337,11 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 返回格式：问题、需要拍板的点、建议（含推荐）、回退。缺要素退回重报。
 - 每次 Agent 返回先过三道校验：自洽（结论与明细矛盾、并行单元缺完工自审）、契约（结论或改动清单、证据、待确认点与置信度、规范自查）、人工介入（验收口径、范围边界、不可逆操作、敏感路径拿不准）。
 - 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
+- 条目格式：决定：<结论>（理由；回退）；风险：<一句>（影响；回退）；审查整改：<严重度> + `file:line` + <fix / defer / accept>。
 - 技术债：有 `docs/debt/` 时用 `nexusops-knowledge docs new debt` 登记；没有台账只记 `DECISIONS.md`。允许欠债，不允许无账。
 - 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M 大于 0 时不宣称交付。
 
-## 模板与参考
+## 参考
 
-- INTENT 模板：[intent.md](../skills/agile-delivery-flow/references/templates/intent.md)
-- 决策条目模板：[decisions.md](../skills/agile-delivery-flow/references/templates/decisions.md)
 - 测试作用域：[affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)
 - 中断交接：`/guardian:handoff`

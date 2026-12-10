@@ -49,34 +49,21 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
-- 按需加载：写 story 契约、feature 基线或 D 决策时加载 `product-design:spec-design`；只出技术方案、接口或数据模型时不加载。
-- 需求边界：判断 story 与契约的边界时读 `product-design:requirements-design` 正文，不预载。
-- 条件加载：出数据模型加载 `db:db-design-migration`；出图加载 `architecture:architecture` 与 `diagramming:diagramming`。
+- 核心 skill：`architecture:architecture`。
+- 写 story 契约、feature 基线或 D 决策时加载 `product-design:spec-design`；只出技术方案、接口或数据模型时不加载。
+- 判断 story 与契约边界时读 `product-design:requirements-design` 正文，不预载。
+- 条件加载：Java 项目出分层 / 领域模型时加载 `java:ddd-architecture`；出接口契约加载 `java:java-api-design`；出数据模型加载 `db:db-design-migration`；出图加载 `diagramming:diagramming`。
 
 ## 流程
 
-1. 读需规，核前置条件，恢复状态，加载 skill。
-2. 读代码现状与既有架构：CRG 图谱、Grep、`git log`、`docs/architecture/`；缺失先补全局架构篇。
-3. 出技术方案：系统结构、主流程、模块划分、组件交互、性能节、技术债节。
-4. 定契约与数据模型：签名、字段、错误码、版本；ER、约束、索引推导。
-5. 定技术决策与前后端分工建议。
-6. 过产出前自查门，产出全文 + 落点交主会话。
+读需规与代码现状 → 出方案、契约、数据模型与决策 → 产出全文交主会话。
 
 ## 输出
 
-- story 契约全文（范围边界、结果锚点表、D 决策表、技术债索引、验收锚点）。
-- 交付设计 `DESIGN.md` 全文。
-- feature 基线（判定要建时）全文与落点。
-- 关键链路时序图（命中时）与全局架构篇（缺失时补产）。
-- 知识产出对账表：`| 载体 | 本次产出 | 无的理由 |`，覆盖 domain、flows、services、architecture、decisions、debt。
-- 待确认点、置信度、规范自查（skill 名 + 条目名）。
+- 上表产物全文与落点；命中时附时序图与知识产出对账表。
 
 ## 自查
 
-- 需规已过审或已标待确认；核心 skill 已加载；项目机制 rules 已读。
-- 代码现状已读，全局架构篇已对齐；缺失时已补产并随产出返回。
+- 需规已过审或标待确认；代码现状与全局架构篇已对齐，缺失已补产。
 - 方案无伪代码与呈现层字段；性能节、技术债节已写齐。
-- story 契约、交付设计、基线（要建时）、flows 都返回全文与明确落点。
-- 基线判定、引用、决策编号已核：≥2 story 共享非平凡设计才建，引用不重抄，决策全 ID 且不双源。
-- 知识产出对账表齐全；探索稿、批次计划、待确认点未混进 docs/。
+- 基线判定与决策编号已核：≥2 story 才建、引用不重抄、决策全 ID 不双源；对账表齐全，探索稿与批次计划未混进 docs/。

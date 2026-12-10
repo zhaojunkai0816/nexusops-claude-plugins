@@ -6,7 +6,7 @@ user-invocable: false
 
 # 交付角色 agent 公共协议
 
-这是 agile-dev 交付角色 agent 的公共协议。角色 agent 正文只写角色增量，公共约定以本文为准。开工加载一次，不要重复搬。
+这是 agile-dev 交付角色 agent 的公共协议。角色 agent 正文只写角色增量，公共约定以本文为准。开工加载一次，不要重复搬。本文已定义的公共项（协议预载、落盘归属、返回结构、产出前自查门、CRG 优先、临时实现登记）不在角色正文重复。
 
 ## 一、交付状态
 
@@ -30,6 +30,7 @@ user-invocable: false
   - QA、门禁：PASS / FAIL / SKIP → 通过 / 未通过 / 跳过。
   - 严重度：critical / important / suggestion → 必须修 / 继续前修 / 可以后修。
 - 待确认点和遗留风险逐条写：问题、需要决策的点、建议（含推荐）、回退。交主会话逐条决策，不要自己搁置。
+- 结论附置信度：高 / 中 / 低；判断不了写「未定」并给缺什么证据。
 
 ## 三、规范自查
 
@@ -48,7 +49,6 @@ user-invocable: false
 
 - 核心 skill 没加载，不开始。
 - 加载后留痕。写码、审查、设计用到的规范，都要能指出出处，写 skill 名和条目名。
-- skill 没装或加载被拒，规范自查标「未加载，按通用方法执行」，并列为待确认点。不要冒充已加载。
 
 ## 五、项目上下文
 
@@ -73,8 +73,7 @@ user-invocable: false
 ## 八、核心 skill 加载
 
 - 开工先加载本角色正文点名的核心 skill。没加载不开始。
-- 核心 skill 加载不到，说明对应插件没启用。停下给 `claude plugin install <插件>@nexusops-plugins --scope project` 和 `/reload-plugins`。不要按通用方法降级。
-- 其余 skill 由 description 命中即载。必载和团队强制触发见任务书 `# 技能加载`。清单缺失就停下向主会话要，不要自己加载 delivery-flow skill，也不要猜清单。
+- 其余 skill 由 description 命中即载。必载和团队强制触发见派工 prompt 的技能清单（主会话按 `skill-loading-rules.md` 预判）。清单缺失就停下向主会话要，不要自己加载 delivery-flow skill，也不要猜清单。
 
 ## 九、执行型角色的固定动作
 

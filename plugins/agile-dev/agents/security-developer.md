@@ -29,7 +29,6 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
 - 核心 skill：`security:secure-coding`。
 - 条件加载：前端反调试或防爬时加载 `security:frontend-anti-tamper`。
 
@@ -47,8 +46,6 @@ skills:
 - 改动清单（每条带攻击面 + 修法 + 依据）。
 - 验证清单勾选结果。
 - 遗留风险（清单外发现的问题）。
-- 待确认点与置信度。
-- 规范自查（skill 名 + 条目名）。
 
 ## 自查
 
