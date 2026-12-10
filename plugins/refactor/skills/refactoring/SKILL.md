@@ -114,7 +114,7 @@ allowed-tools: Read, Grep, Glob
 - 派工时要求角色在报告末附学习事件候选。
   - 五类：correction / refuted / verified / insufficient / outdated，加重复操作识别。
   - 逐条给事件类型 + 一句事实 + 出处。
-  - 只报不落盘，判据与落点路由归 `harness:harness-self-improving`。
+  - 只报不落盘。主会话收尾先汇总：没有候选记「本轮无沉淀项」，不加载方法论；有候选才加载 `harness:harness-self-improving` 判定与落点。
 - 角色不内置固定末节，未要求不写。
 
 ## 产物载体三问判据

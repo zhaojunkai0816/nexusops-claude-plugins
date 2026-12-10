@@ -59,7 +59,7 @@ refs:
 
 落盘与归属：
 
-- 主会话写交付卡状态文件。product-manager 可写主会话指定的需求路径或 `proposals/` 子目录；product-reviewer 只读；其他角色 agent 只产出内容与证据，不写 `.claude/delivery/`；开发 / 补测 agent 只改代码与测试。
+- 主会话独占写交付卡状态文件。product-manager 可写主会话指定的需求路径或 `proposals/` 子目录；product-reviewer 只读；其他角色 agent 不写状态文件，但可把设计草稿、证据写进 `design/`、`attachments/` 的独占文件；开发 / 补测 agent 只改代码与测试。
 - 设计草稿放 `design/`，需求多方案放 `proposals/`；证据、日志、审查全文放 `attachments/`。`attachments/` 由项目 `.gitignore` 排除，不入 git。
 - verdict 落 `SUMMARY.md`，需整改或需拍板的项落 `DECISIONS.md`；不单独为每份审查建报告文件。
 - 过程文件永久保留；被取代在 `INTENT` 标 `status`，新交付开新时间戳目录。
@@ -192,7 +192,7 @@ SUMMARY 不偷渡：
 - 结果锚点写四样：产物与消费方、证据类型、关联 AC 或 R、可破坏点。没有消费方的展示链写「无结果锚点」。
 - 主会话必写 `PLAN.md` 和 `DESIGN.md`，两个文件不重复。
   - `PLAN.md` 写单元拆分、顺序、文件范围、验收标准、风险。小交付写 3 到 5 行。
-- verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`，agent 产出和测试结果落 `attachments/`。
+- verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`，agent 产出和测试结果落 `attachments/` 的独占子目录，主会话只索引。
 
 ## 测试设计门
 
@@ -274,7 +274,7 @@ SUMMARY 不偷渡：
 
 ### 收尾固定动作
 
-- 学习沉淀：加载 `harness:harness-self-improving`，汇总各角色的学习事件候选，加上主会话自己的第一手观察。按五类事件和重复操作判定。有就落到既有载体，没有就记「本轮无沉淀项」。
+- 学习沉淀：先汇总各角色报告末的「学习事件候选」和自己的第一手观察。没有候选就在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选才加载 `harness:harness-self-improving` 判定与落点，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
 - 知识库审查：本轮 `docs/` 有改动，或声明了沉淀项，就派 `agile-dev:docs-reviewer`。block 修复后重审。没有就记「无知识库审查项」。
 - 退役仪式：
   - 台账对账：已拍板的补结论，没定的出 backlog。

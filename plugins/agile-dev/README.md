@@ -92,7 +92,7 @@
 
 ## 收尾沉淀与工具访问
 
-- 收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）：按 `harness:harness-self-improving` 判定与落点路由，素材两路汇总。派工时要求各角色附的「学习事件候选」+ 主会话一手观察。
+- 收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）：先汇总各角色附的「学习事件候选」+ 主会话一手观察；没有候选记「本轮无沉淀项」，有候选才加载 `harness:harness-self-improving` 判定与落点路由。
   - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在派工 prompt 要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
@@ -123,7 +123,7 @@ PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-gu
 
 - 交付卡目录名必须是 14 位时间戳（可带 `-<slug>`）；卡内文件先有 `INTENT.md`。
 - `INTENT.md` 文头必须有 `title` 与 `status`（active/blocked/done），其余键缺失只提示。
-- 卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO/PRODUCT/TEST-DESIGN 与 `attachments/`、`design/`、`proposals/`；设计草稿放 `design/`，需求多方案放 `proposals/`，证据放 `attachments/`。
+- 卡根目录只放 INTENT/PLAN/SUMMARY/TASKS/DESIGN/DECISIONS/TODO/PRODUCT/TEST-DESIGN 与 `attachments/`、`design/`、`proposals/`；设计草稿放 `design/`，需求多方案放 `proposals/`，证据放 `attachments/`。状态文件由主会话独占写；agent 只能写 `design/`、`attachments/` 里自己的独占文件，不写共享文件。
 - 写 `SUMMARY.md` 前必须有 `PLAN.md`；写 `attachments/` 前项目 `.gitignore` 必须已排除它。
 - `docs/` 不得引用具体交付卡（只允许交付卡单向引用 docs）。
 - 提交改了交付卡却缺 `Task: <id>` trailer，或 trailer 指向不存在的卡，会提示补正。

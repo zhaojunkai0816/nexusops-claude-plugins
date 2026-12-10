@@ -1,6 +1,6 @@
 ---
 name: harness-self-improving
-description: "用户要「沉淀经验、记本次教训、判踩坑要不要记、记住用户纠正、把重复操作固化成 skill、判某次试错值不值得记、做任务收尾回写」或提到 Self-Improving 时加载。任务收尾沉淀经验与踩坑的方法论。"
+description: "用户要「复盘本次经验、记本次教训、判踩坑要不要记、记住用户纠正、把重复操作固化成 skill、判试错值不值得记」或提到 Self-Improving 时加载。学习事件判定、落点路由与固化方法论。"
 user-invocable: true
 argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 ---
@@ -18,7 +18,7 @@ argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 1. 过五类清单：按「已验证、被排除、证据不足、被纠正、已过时」逐类判定有无；有的，补齐该类必带内容（见第三节）。
 2. 过沉淀判据：每条候选须答上「该不该记」的五问之一（见第四节），答不上不记。
 3. 补元数据：每条补来源、边界、版本三样。无证据的结论删除；边界写不清的不采用。
-4. 按落点写盘：团队级写 rules、pitfalls、docs，个人记忆写 memory，可反复执行的流程写 skill 或 hook（见第五、八节）。
+4. 按落点写盘：团队级写 rules、pitfalls、docs，个人记忆写 memory，可反复执行的流程写 skill 或 hook（落点见第五节，固化见 [references/solidify.md](references/solidify.md)）。
 5. 查近重复：写入前执行相似度检查，出现 0.85 以上的平行副本则合并改写。
 6. 记结果和纠正：记本批成功或失败（失败附一句原因），逐条记用户纠正；工具缺失则跳过并说明。
 
@@ -59,6 +59,8 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 - 可复用：固定三步以上、每次同序、跨会话仍会做；单会话内重复不算，可能只是本次任务长。
 - 可指令化：能写成清晰步骤清单；写不清说明流程未稳定，先不固化。
 - 没重复：项目 `.claude/skills/` 与插件库无覆盖；有则直接复用，并提议改其边界。
+
+固化落点、草稿区与跨项目提议见 [references/solidify.md](references/solidify.md)。
 
 ## 五、记下来的东西放在哪
 
@@ -120,37 +122,13 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 相似度 0.85 以上不追加平行副本：合并改写进旧条目；确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。此检查只防机械重复，「该不该沉淀」的语义判断归第四节，二者互补不互替。
 
-## 七、高风险内容的独立盲审
+## 七、条件动作的加载点
 
-写以下内容前，派独立盲审子代理 `harness:gate-reviewer`（`omitClaudeMd: true`、只读），写的人不评自己的内容：常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或触发边界、插件库 pitfalls 底稿。
+以下是只在对应决策点才需要的动作，不随本文一次性加载：
 
-派审只给三样：草稿正文、目标类型、目标路径；不给写作者的推理与结论。返回 `PASS` 才落盘；`FAIL` 或 `BLOCKED` 则改稿或留 todo，不自我盖章。低风险内容（memory、todo、结果记录、一次性报告）不设门。子代理不可用（工具缺失或环境不允许）则如实说明并留 todo，不绕过门落盘；改稿后重新派，不复用写作者会话。
-
-## 八、操作型重复流程的固化
-
-同类沉淀第 3 次出现才固化，稳定后固化。知识型固化到 rules 自动加载层（红线或检查项）；操作型按特征选放在哪：
-
-| 操作特征 | 放在哪 | 落点 |
-| --- | --- | --- |
-| 人工按步骤、需确认或回退的流程 | SOP | `docs/sop/<流程>.md` |
-| 每次靠理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` |
-| 确定性匹配、脚本可做的 | hook | 项目 `.claude/settings.json` |
-
-人工流程（发版、数据订正、权限变更、交接）先落 SOP：高风险首次执行前写，其余第 2 次前补。跨会话 3 次以上且可指令化，再固化成 skill 或 hook，SOP 瘦成「何时调 skill、在哪人工确认」。
-
-固化的 skill 先带 `disable-model-invocation: true` 进草稿区，只允许显式调用、AI 不自动加载；同类任务再出现 1–2 次、流程稳定后，由 `/harness:update` 提议去 flag、正式启用。hook 不进草稿区，但先手动接一次、确认不误报，再进 `settings.json`；hook 守静默红线，失败不报错、不阻塞。
-
-判定跨项目通用（不依赖项目业务名或结构）则提议进 `nexusops-plugins` 插件库，以 skill 形态为主；只提草稿，由人在插件仓库走仓库发版流程。
-
-固化后原 memory 条目的描述改为「已固化为 skill x」，正文保留步骤与计数，不删历史。
-
-## 九、固化产物的回用与效果核对
-
-下次做任务时，SOP ② 状态恢复按任务关键词查根 `MEMORY.md` 与已加载 rules，取回相关沉淀；项目 `.claude/skills/` 既有固化能力优先复用。回用须带上「被排除」与「被纠正」，同类问题不走已证伪的路径。条目边界与当前任务不符则不使用；用了发现不符，记一条纠正或过时，进效果核对。
-
-本 skill 收尾只提示，不执行效果核对；更新、降级还是停用，以及核对固化产物实际效果（grep `~/.nexusops/observation/events.log` 的 `skill` 事件），由 `/harness:update` 的 `references/sync/update-memory.md`「固化效果对账」节做。
-
-「失败原因」与「信息已过时」分开处理：失败原因记「什么做法、错在哪」，作为负样本保留；「信息已变」属过时事实，走 update 以现状修正或删除。判别一句：是「错因」则留，是「信息变了」则删。
+- 要写常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或触发边界、插件库 pitfalls 底稿 → 读 [references/high-risk-review.md](references/high-risk-review.md)，派独立盲审后再落盘。
+- 要把重复流程固化成 SOP、skill 或 hook → 读 [references/solidify.md](references/solidify.md)。
+- 固化产物的回用与效果核对由 `/harness:update` 做，判据见 [references/reuse.md](references/reuse.md)。
 
 ## 反模式
 
