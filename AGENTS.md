@@ -70,11 +70,13 @@ nexusops-plugins/
 - 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志 `~/.nexusops/logs`。
 - 第三方收录插件整目录不检、脚本原样保留。
 
-### 工作树隔离（未提交改动与本任务文件重叠时）
+### 工作树隔离（会提交的活不与别人的未提交改动共享工作树）
 
-- 开工前 `git diff --cached --name-only` + `git diff --name-only` 取未提交文件，与计划改动求交集；未跟踪不算。无交集在主工作区做。
-- 有交集 → 从当前分支最新本地提交派生 worktree（分支 `wt/<本次任务短名>`，如 `wt/guardian-concurrency`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支；主工作区未提交改动不 add、不提交、不覆盖。
-- 收尾与清理：提交后确认干净（残留停下清点，不 `--force`）→ 能立即合回就 `git merge --no-ff wt/<slug>`，否则在 `.claude/todo/<日期>-merge-pending.md` 记一行；开工先扫 merge-pending 与 `git branch --list 'wt/*'`，冲突停下报告，不擅自 stash、不覆盖未提交改动。合并后 `git worktree remove <路径>` + `git branch -d wt/<slug>`，不留僵尸 worktree；挂 merge-pending 的先保留，交接合并完成后同样清掉。
+- 开工前看工作区。本任务会产生提交（发版 / 提交入库文件），且工作区存在任何未提交改动（含未跟踪、含其他会话的改动）→ 从当前分支最新本地提交派生 worktree（分支 `wt/<本次任务短名>`，如 `wt/guardian-concurrency`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支。
+- 工作区干净，或任务纯只读、不产生提交 → 留在主工作区。
+- 主工作区不 `git add`、不提交：索引与门禁全仓共享，并发会话的提交会互相卷带、互相拦截，文件不重叠也不行。
+- 收尾与清理：提交后确认干净（残留停下清点，不 `--force`）→ 能立即合回就 `git merge --no-ff`，否则在 `.claude/todo/<日期>-merge-pending.md` 记一行；开工先扫 merge-pending 与 `git branch --list 'wt/*'`，冲突停下报告，不擅自 stash。合并后 `git worktree remove <路径>` + `git branch -d`，不留僵尸 worktree；挂 merge-pending 的先保留，交接合并完成后同样清掉。
+- 主工作区里非本会话的未提交改动不 stash、不覆盖、不代为提交，交所属会话收口；用户裁定另一分支 / worktree 为主时，按裁定清理主工作区副本。
 
 ## 发版与提交
 
