@@ -19,10 +19,14 @@ export function freshLogDir() {
  * 未显式给 GUARDIAN_LOG_DIR/GUARDIAN_LOG 时自动注入独立临时日志目录——任何用例都不写真仓库。
  */
 export function runHook(script, args, payload, env = {}) {
-  const base =
-    env.GUARDIAN_LOG_DIR || env.GUARDIAN_LOG
+  // 测试假项目根常落在真实仓库内：默认关掉主工作区写门，保持旧用例的并发门语义；
+  // 主工作区写门的用例显式传 GUARDIAN_MAIN_WRITE_MODE。
+  const base = {
+    GUARDIAN_MAIN_WRITE_MODE: 'off',
+    ...(env.GUARDIAN_LOG_DIR || env.GUARDIAN_LOG
       ? {}
-      : { GUARDIAN_LOG_DIR: mkdtempSync(join(tmpdir(), 'hook-run-')) }
+      : { GUARDIAN_LOG_DIR: mkdtempSync(join(tmpdir(), 'hook-run-')) }),
+  }
   const r = spawnSync(process.execPath, [script, ...args], {
     input: typeof payload === 'string' ? payload : JSON.stringify(payload),
     encoding: 'utf8',
