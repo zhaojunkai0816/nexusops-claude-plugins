@@ -16,7 +16,7 @@
 
 ## 安装与前置
 
-- 安装：`claude plugin install agile-dev@nexusops-plugins --scope project`，项目级启用（本插件带 hook，不在用户级全局开）。依赖插件随安装带入。
+- 安装：`claude plugin install agile-dev@nexusops-plugins --scope project`，项目级启用（本插件带 hook，不在用户级全局开）。核心依赖随安装带入；语言栈插件按项目按需安装。
 - 项目初始化：由项目初始化入口实例化项目 rules（Gate 命令、踩坑对照、协作契约），agent 运行时读项目版。
 - 团队 CLI（随团队 CLI 分发）：`nexusops-plugins`（提交门与栈规则）、`nexusops-knowledge`（docs check）、`nexusops-autotest`（AC 覆盖核对与变异门）、`nexusops-insight`（质量硬门）。质量三库 crapper / dryer / mutator 缺失时，评审与补测停止给结论。
 
@@ -38,7 +38,7 @@
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链；门控同 design；任务拆细粒度单元、按依赖波次推进（契约先行，写集不相交即多 worktree 并行）、逐个过门、过门即最小提交，纪律见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
 | [/agile-dev:ui](commands/ui.md) | 主会话（设计负责人） | 默认先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document），再读项目设计系统与页面现状，调度 `uiux-designer` 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）；重设计时用 impeccable critique/audit 取证，有设计稿/截图时走 `uiux-reviewer` 独立评审并返工一轮；不写代码 |
-| [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [agile-delivery-flow · stack-loading-map](skills/agile-delivery-flow/references/stack-loading-map.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate2-4；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
+| [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [agile-delivery-flow · skill-loading-rules](skills/agile-delivery-flow/references/skill-loading-rules.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate2-4；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
@@ -57,7 +57,7 @@
 
 ## 交付流纪律 skill
 
-`agile-dev:agile-delivery-flow` 把交付链执行纪律串成一条流，按阶段加载（也可读其 references）：
+`agile-dev:agile-delivery-flow` 把交付链执行纪律串成一条流，按阶段加载（也可读其 references）。角色 agent 正文只写角色增量，公共约定以 `agile-dev:agile-agent-protocol` 为准。
 
 - 交付工作空间与状态文件：`INTENT` / `PLAN` / `TASKS` / `DESIGN` / `DECISIONS` / `SUMMARY` / `TODO` 的职责、审查结论与证据落点、SUMMARY 证据对账。
 - 大批量拆分与并行波次：细粒度单元、依赖波次、原生 worktree 并行、逐单元最小提交。
@@ -235,7 +235,8 @@ uiux-designer / uiux-reviewer / react-developer / vue-developer 引用的 `ui-ux
 
 uiux-reviewer（a11y 深审模式）引用的 `ui:a11y`（WCAG 审查执行清单）与其浏览器实操依赖 `chrome-devtools-mcp`（Chrome DevTools CLI + 调试 skill；插件默认不启用，需要 MCP 形态时项目级 `.mcp.json` 自配）也都是本 marketplace 内已收录插件（`/plugin install ui@nexusops-plugins`、`/plugin install chrome-devtools-mcp@nexusops-plugins`），装了按清单执行、未装如实标注按通用方法。
 
-- 必载方法论所在的插件已在 `plugin.json` 的 `dependencies` 声明（各栈、autotest、code-quality、code-review、tdd、product-design、ui、devops、security、harness、architecture、diagramming、db），随安装带入。
+- 交付链核心依赖（autotest、code-quality、code-review、tdd、product-design、ui、devops、security、harness、architecture、diagramming、db）在 `plugin.json` 的 `dependencies` 声明，随安装带入。
+- 语言栈插件（java / python / go / react / vue）不在依赖内，按项目实际栈执行 `claude plugin install <栈>@nexusops-plugins --scope project` 后 `/reload-plugins`；栈核心 skill 缺失时角色停下给同款安装命令。
 - 其余被引用的 skill（ui-ux-pro-max、frontend-design、impeccable、vercel-*、antd、lucide-icons、chrome-devtools-mcp、incident、performance、web、code-review-graph）本 marketplace 均已收录，按条件加载、未装如实标注。
 
 ## agent 读项目 rules

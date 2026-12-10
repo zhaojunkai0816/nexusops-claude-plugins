@@ -12,6 +12,13 @@
 - <路径>：<节定位>
 - <路径>：<节定位>
 
+# 技能加载
+
+- 栈与节点：<Java / Python / Go / React / Vue；架构 / 实现 / 测试。>
+- 核心必载：`<插件:skill>`、`<插件:skill>`。
+- 团队强制触发：<按 `skill-loading-rules.md` 命中的强制项，逐条 skill 名 + 触发条目>。
+- 其余按 description 命中即载；核心 skill 加载不到 = 对应插件未启用，停下给安装命令与 `/reload-plugins`。
+
 # 期望产出
 
 - <产物形态与落点。>
@@ -29,6 +36,7 @@
 ## 落点填写
 
 - `# 交付卡` 填当前卡路径；无卡写「无」。
+- `# 技能加载` 由主会话写 PLAN 时按 `skill-loading-rules.md` 预判：填栈、节点、核心必载与强制触发项，developer 按清单加载不各自重判。
 - `# 期望产出` 写具体落点：状态文件在卡根，设计草稿 `design/`，证据 `attachments/`，`TEST-DESIGN.md` 在卡根。
 - 通用方法论 skill 不写死落点；由本任务书给。
 
