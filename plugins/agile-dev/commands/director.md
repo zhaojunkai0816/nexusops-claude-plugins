@@ -1,12 +1,12 @@
 ---
-description: "智能调度总入口：判任务性质选派 agile-dev 角色 agent、编排完整交付链，大批量任务自动拆分并按依赖波次并行。当用户丢一个任务不想自己挑角色或命令、要一站式从需求做到交付时使用。"
+description: "当用户丢一个任务、不想自己挑角色或命令，要一站式从需求做到交付时使用；也用于大批量任务拆批并行推进。"
 argument-hint: '<任务描述，如：把结算页改成新版设计并补测试>'
 allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
 ---
 
 # /agile-dev:director
 
-主会话当总监。你负责判性质、选角色、编排链路、把门控、汇总交付。你不亲自写产物。角色 agent 用 Agent 工具调，产物由主会话统一落盘。
+主会话当总监。判性质、选角色、编排链路、把门控、汇总交付。不亲自写产物；角色 agent 用 Agent 工具调，产物由主会话统一落盘。
 
 ## 开工
 
@@ -19,25 +19,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 5. 交付卡只落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。
 6. 收尾给下一步能直接粘贴的命令，并附一行理由。
 
-门控结论只有三种：
+读完 skill 后读项目 rules：拿到门控命令、契约和红线。缺项标待确认，不阻塞。
 
-- `PASS`：通过。
-- `FAIL(原因)`：不通过，写明原因。
-- `SKIP(原因)`：跳过，写明原因。跳过不等于通过。
-
-## 步骤
-
-1. 读任务，恢复状态。 产物是当前交付状态。完成标准：已完成单元的提交 sha 能从当前分支到达；状态不确定的单元已定成完成或返工。必读 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)。
-2. 读项目 rules。 拿到门控命令、契约和红线。缺项标待确认，不阻塞。
-3. 判链路，拆单元。 完成标准：需求基线三态已判；大批量判据已过。读 [batch-splitting.md](../skills/agile-delivery-flow/references/batch-splitting.md)。
-4. 做产品与设计。 产物是需规、PLAN、DESIGN、story 契约、feature 基线、flows。完成标准：product-reviewer 返回 PASS；PLAN 和 DESIGN 已写。读 [design.md](design.md)。
-5. 过测试设计门。 产物是 `TEST-DESIGN.md`。完成标准：AC 覆盖零遗漏；每条结果锚点有断言。读 `autotest:test-design`。
-6. 派开发。 产物是代码。完成标准：每个单元门控通过；任务书含 `# 技能加载`。读 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md)。
-7. 评审。 产物是 verdict。完成标准：合规与质量两道门都 PASS；UI 视觉门 PASS。
-8. 过门提交。 完成标准：门没过不提交；不 push。
-9. 部署并验收。 产物是验收报告。完成标准：部署经用户确认；验收通过；接缝验证完成。读 [敏感单元自审](../skills/agile-delivery-flow/SKILL.md)。
-10. 收尾。 产物是沉淀、清理、SUMMARY。完成标准：固定动作全做；没有的项写「无」。读 [delivery-summary.md](../skills/agile-delivery-flow/references/templates/delivery-summary.md)。
-11. 汇总。 产物是交付报告。完成标准：事实重验过；下一步命令能直接粘贴。
+门控结论只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。跳过不等于通过。
 
 ### 状态恢复
 
@@ -47,6 +31,21 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 4. 核对已完成单元的提交 sha 能不能从当前分支到达。到不了的报缺口，不要写成已完成。
 5. 状态标成 `wip(uncertain)` 的单元，先看 `git log` 和 `git status`，再定完成还是返工。
 6. 项目上下文存在就读，缺失就跳过。
+
+必读 [delivery-workspace.md](../skills/agile-delivery-flow/references/delivery-workspace.md)。完成标准：已完成单元的提交 sha 能从当前分支到达；状态不确定的单元已定成完成或返工。
+
+## 流程总览
+
+| 阶段 | 产物 | 完成标准 |
+| --- | --- | --- |
+| 判链路 | 链路判定、单元拆分 | 需求基线三态已判；大批量判据已过 |
+| 产品与设计 | 需规、PLAN、DESIGN、story 契约、feature 基线、flows、UI 规格 | product-reviewer PASS；PLAN / DESIGN 已写；UI story 有设计规格 |
+| 测试设计门 | `TEST-DESIGN.md`、`ui-states.json` | AC 覆盖零遗漏；每条结果锚点有断言；UI 状态契约过校验 |
+| 派开发与并行波次 | 代码 | 每个单元门控通过；任务书含 `# 技能加载` |
+| 评审与门控 | verdict | 合规与质量两门 PASS；UI 视觉门 PASS |
+| 提交与部署 | 提交、部署记录 | 门没过不提交；不 push；部署经确认 |
+| 验收 | 验收报告 | 部署确认；验收通过；接缝验证完成 |
+| 收尾与汇总 | 沉淀、清理、SUMMARY、交付报告 | 固定动作全做；事实重验过；下一步命令可粘贴 |
 
 ## 判链路
 
@@ -60,11 +59,11 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 以下都不算定稿需规：`.claude/todo/**`、`TASKS.md`、interface-contract、设计稿、聊天里的需求、既有代码 diff。
 
-判断结果有三种：
+判断结果有四种：
 
 - 有基线：直接走技术链。
 - 没有基线：先走产品链。主会话当 PO 调 product-manager 脑暴，汇总定稿，过 product-reviewer，落到 `docs/requirements/`，再走技术链。
-- 没有业务行为的单点，比如纯工程、配置、设计工艺：只做单点自检，记 `SKIP(不触发: 纯工程/配置/设计工艺单点)`，范围先问用户确认。
+- 没有业务行为的单点，比如纯工程、配置、设计工艺：只做单点自检，记 `SKIP(不适用: 纯工程/配置/设计工艺单点)`，范围先问用户确认。
 - 判不了：停下问用户。
 
 ### 大批量判据
@@ -80,14 +79,12 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 2. 拆成细粒度单元，排优先级和依赖波次。
 3. 每个单元过门后立即做最小提交，提交信息带 `Task: <deliveryId>`。
 
-拆出的独立单元只要改动文件不重叠，就可以并行。并行不设额外门槛。
-
 ### 路由表
 
 | 任务 | 怎么走 |
 | --- | --- |
-| 端到端全新交付 | 产品链，再走技术链的第 4 到第 9 步 |
-| 已有定稿需规 | 技术链的第 4 到第 9 步 |
+| 端到端全新交付 | 产品链，再走「产品与设计」到「验收」 |
+| 已有定稿需规 | 从「产品与设计」走到「验收」 |
 | 单点任务 | 只派一个角色，见下表 |
 | 兜底调研、搜索、多步执行 | `agile-dev:general-agent` |
 
@@ -118,12 +115,13 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 产品与设计
 
 - 端到端交付时，主会话当 PO 调 product-manager 脑暴，汇总定稿，再过 product-reviewer。
-- 已有需求直跳时，按 [design.md](design.md) 的流程做。
+- 已有需求直跳时，从本节走到「验收」，跳过产品链。
 - 技术方案要产四样：story 契约、交付设计 `DESIGN.md`、feature 基线、flows 设计稿。
   - story 契约写范围边界、结果锚点、技术决策 D 表、技术债索引、验收锚点。禁写实现叙事。
   - 交付设计写核心链路、复杂链路图或状态表、分层落位、组件与接口、Props、文件落位、API 与数据模型、性能目标与热点路径。实现后以代码、DDL、OpenAPI 为准。
   - feature 基线只在同一个 feature 有两个以上 story 共享非平凡设计时才产。
   - flows 设计稿写域级关键链路，落 `docs/flows/`。
+- UI story：先派 `agile-dev:uiux-designer` 产设计规格与 `ui-states.json`；缺设计上下文时先跑 `/agile-dev:ui`，或把其产物路径传入。没有设计规格与状态契约，不进测试设计门和编码。
 - 结果锚点写四样：产物与消费方、证据类型、关联 AC 或 R、可破坏点。没有消费方的展示链写「无结果锚点」。
 - 主会话必写 `PLAN.md` 和 `DESIGN.md`，两个文件不重复。
   - `PLAN.md` 写单元拆分、顺序、文件范围、验收标准、风险。小交付写 3 到 5 行。
@@ -143,12 +141,12 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 3. story 契约里每条结果锚点都要映射到证据断言和断言层。没有映射就不进编码。
 4. 不可验 AC 或未定义交互态，退回需求侧补，不带病进编码。
 5. 纯后端 API 或 UNIT 类 story 不前置测试设计，记「不触发：覆盖率反推」。
-6. UI story 同批要求 `ui-states.json` 已产，并通过 `ui:ui-states` 校验。缺失或失败不进编码。
+6. UI story 同批要求 `ui-states.json` 已产，并通过 `ui:ui-states` 校验。缺失或失败不进编码；没有设计规格时先回「产品与设计」派 designer。
 
 ## 派开发与并行波次
 
 1. architect 划完单元后，用 Grep 或 CRG 核每个单元改哪些文件，做写集相交分析。
-2. 有两个以上独立单元，且改动文件不重叠，就排依赖波次，用 worktree 并行。
+2. 有两个以上独立单元，且写集不相交、不碰共享文件、依赖都已过门，才排依赖波次并用 worktree 并行。三条缺一即串行。
 3. 先行波放契约、数据模型、共享基建、feature 共享基线。这些串行先做，先提交成基线。
 4. 同一波的 developer 用 Agent 原生的 `isolation: "worktree"`，从基线提交起，只在自家分支提交。提交信息带 `Unit: <单元号>`。同一波最多 3 个。
 5. 评审和测试设计是只读角色，可以和开发同波并行。
@@ -161,6 +159,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
    - `# 期望产出` 填设计草稿 `design/`、证据 `attachments/`、TEST-DESIGN 卡根。
    - 并行单元额外加「完工自审」和「worktree 纪律」两节。
 
+完整拆分、隔离、提交与冲突纪律见 batch-splitting，不在这里复述。
+
 ## 评审与门控
 
 - product-reviewer 返回 FAIL：不进下一棒。最多 2 轮，仍 FAIL 就停下问用户。
@@ -169,36 +169,25 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - code-reviewer 返回 block：返工重审。
 - 重审：只核上轮问题和新增 diff。3 轮仍不过就停下问用户。
 - 验收：不通过不交付。
-- 变异门：业务规则、字段约束、状态机、金额权限触发时才跑。有 survived 或 error 没处置就不交付。
-- 敏感八类：每道门 PASS 后，由同一个审查者再确认一次。结论变了就作废返工。`TASKS.md` 记 `self-audit: confirmed` 或 `self-audit: changed`。
-- 测试作用域：默认只跑受影响集。只有交付基线、公共契约、影响面不可判、CI 时才跑全量。返工只重跑失败和受影响的用例。
-
-补充规则：
-
-- 门控三态和 SKIP 的三档定义见 `agile-dev:agile-delivery-flow` 的「门控三态」条。所有 SKIP 都要在汇总里列出来。
-- 敏感八类清单见 `agile-dev:agile-delivery-flow` 的「敏感单元二次确认自审」触发节。
+- 变异门：业务规则、字段约束、状态机、金额权限或结果锚点触发时才跑。
+  ```bash
+  nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/delivery/<id>/attachments/mutation
+  ```
+  有 survived 回 developer 或 auto-tester 补断言；有 error 修 runner 或环境，修不了记 `SKIP(未验: 原因)`；等价变异留证据豁免。分报变异覆盖率与变异检出率，两个数不合并。
+- 敏感八类：支付/资金/计费、鉴权/权限、文件上传下载、外部系统调用、DB 结构变更或 migration、CI/发布配置、依赖升级、删改既有公共 API。每道门 PASS 后，由同一个审查者再确认一次。结论变了就作废返工。`TASKS.md` 记 `self-audit: confirmed` 或 `self-audit: changed`。
+- 测试作用域：默认只跑受影响集；全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。返工只重跑失败和受影响的用例。
 - 合规门按单元判，不按整个交付判。
   - 改了用户能观察到的行为，或命中敏感八类的单元，必须过合规门。用户能观察到的行为指接口契约、数据语义、权限、实体生命周期、页面流程。
-  - 行为没变的单元，比如重构、迁移、纯工程、配置，记 `SKIP(不触发: 行为不变)`，并写一句为什么算行为不变。
+  - 行为没变的单元，比如重构、迁移、纯工程、配置，记 `SKIP(不适用: 行为不变)`，并写一句为什么算行为不变。
 
 ### UI 视觉门
 
-1. 先做环境预检：端口能访问、登录态就绪、截图工具可用、渲染的是本单元改动后的代码。任一不过先修环境，修不了就停下报缺项。
-2. 跑机器门：`pnpm tokens:check` 零漂移，设计红线 lint 通过。不过先返工。
-3. 再做视觉评审：调 `agile-dev:uiux-reviewer` 的视觉模式，用 playwright-cli 或 chrome-devtools 截图。
+1. 环境预检：端口能访问、登录态就绪、截图工具可用、渲染的是本单元改动后的代码。任一不过先修环境，修不了就停下报缺项。
+2. 机器门：按项目 `verification-gates` 的 UI 门命令跑；项目未配置时回退 `pnpm tokens:check`。零漂移、设计红线 lint 通过。不过先返工。
+3. 视觉评审：调 `agile-dev:uiux-reviewer` 的视觉模式，用 playwright-cli 或 chrome-devtools 截图。
    - 截图工具没装时，人工核对过的记 `SKIP(替代补验: 人工核对)`，没核对的记 `SKIP(未验: 截图工具未装)`。
    - 按 `ui:ui-design` 的 P0 七条和 `ui-states.json` 逐状态、逐流转审计。P0 命中或缺状态就 FAIL。
-4. 最后核还原度：基准是 `design-tokens.json` 和 `DESIGN.md`。高、中级问题喂回 developer 返工。
-
-### 变异门执行
-
-```bash
-nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/delivery/<id>/attachments/mutation
-```
-
-- 有 survived：回 developer 或 auto-tester 补断言、改表驱动，只重跑受影响的变异。
-- 有 error：修 runner 或环境。修不了记 `SKIP(未验: 原因)`，不算 PASS。
-- 等价变异留证据后可以豁免。
+4. 还原度：基准是 `design-tokens.json` 和 `DESIGN.md`。高、中级问题喂回 developer 返工。
 
 ## 提交与部署
 
@@ -216,7 +205,9 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 - 验收发现设计外的新缺口，交用户决定：回设计补条目，还是直接补测。不要静默略过。
 - 设计条目没落码或断言不到位，喂回对应 developer 返工。
 
-## 收尾
+## 收尾与汇总
+
+### 收尾固定动作
 
 - 学习沉淀：加载 `harness:harness-self-improving`，汇总各角色的学习事件候选，加上主会话自己的第一手观察。按五类事件和重复操作判定。有就落到既有载体，没有就记「本轮无沉淀项」。
 - 知识库审查：本轮 `docs/` 有改动，或声明了沉淀项，就派 `agile-dev:docs-reviewer`。block 修复后重审。没有就记「无知识库审查项」。
@@ -231,7 +222,7 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 - 文档结构过门：有 `docs/` 时跑 `nexusops-knowledge docs check`，ERROR 必须为零。
 - 完成判据：以上固定动作全做。没有的项也要写「无」。
 
-## 汇总
+### SUMMARY
 
 按 [delivery-summary.md](../skills/agile-delivery-flow/references/templates/delivery-summary.md) 写 `SUMMARY.md`。
 
@@ -275,19 +266,13 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 
 ## 决策与风险
 
-每次 Agent 返回，先过三道校验：
+子代理只报待确认点与遗留风险，决策由主会话做，要可见可追溯。
 
-1. 自洽校验：结论和报告明细矛盾，或并行单元缺「完工自审」，判契约违约，退回重报。
-2. 契约校验：必备项是结论或改动清单、证据、待确认点与置信度、规范自查。缺项先请同一个角色补一次。补完仍缺，缺结论或证据就退回重报，缺规范自查就记 `unverified`。
-3. 人工介入校验：验收口径、范围边界、不可逆操作、敏感路径拿不准，就停下问人。
-
-处置规则：
-
-- 子代理只报待确认点和遗留风险，每条写问题、为什么需要决策、建议（含推荐）、回退。决策由主会话做，要可见可追溯。
-- 能自主决定的，直接定，记一行到 `DECISIONS.md`。
-- 需要用户拍板的，一次汇总问清。敏感或不可逆项必须问。
-- 技术债：有 `docs/debt/` 时跑 `nexusops-knowledge docs new debt --slug <kebab> --domain <域>`。没有台账就只记 `DECISIONS.md`。允许欠债，不允许无账。
-- 有未解决且必须用户拍板的事项，不宣称交付。汇总单列「待你确认」，写清为什么必须你定。
+- 返回格式：问题、需要拍板的点、建议（含推荐）、回退。缺要素退回重报。
+- 每次 Agent 返回先过三道校验：自洽（结论与明细矛盾、并行单元缺完工自审）、契约（结论或改动清单、证据、待确认点与置信度、规范自查）、人工介入（验收口径、范围边界、不可逆操作、敏感路径拿不准）。
+- 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
+- 技术债：有 `docs/debt/` 时用 `nexusops-knowledge docs new debt` 登记；没有台账只记 `DECISIONS.md`。允许欠债，不允许无账。
+- 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M 大于 0 时不宣称交付。
 
 ## 模板与参考
 

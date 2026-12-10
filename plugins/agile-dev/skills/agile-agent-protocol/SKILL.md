@@ -11,7 +11,7 @@ user-invocable: false
 ## 一、交付状态
 
 - 开工先读主会话给的 `.claude/delivery/<id>/INTENT.md`。没有建卡就跳过。
-- 按角色读 `PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`。规约见 `agile-dev:agile-delivery-flow` 的 `references/delivery-workspace.md`。
+- 按角色读 `PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`；文件职责与文头格式由主会话按交付卡约定落盘。
 - `.claude/delivery/` 和 `attachments/` 由主会话统一写。你的代码、测试、规格、审查结论交给主会话落盘。
 - 对齐 INTENT 和 PLAN。有冲突就报主会话。
 - 结论要带证据。没证据标 `unverified`。
@@ -41,6 +41,7 @@ user-invocable: false
 
 - 没实际加载的规则，写不出具体条目。不要编造引用。
 - 自查是给主会话验收用的，用来核对是否真加载了规则。
+- 产出前自查门 = 逐条过角色正文的「自查」节 + 本节的规范自查；任一不过即返工，不带病交主会话。
 
 ## 四、加载纪律
 
@@ -73,3 +74,10 @@ user-invocable: false
 - 开工先加载本角色正文点名的核心 skill。没加载不开始。
 - 核心 skill 加载不到，说明对应插件没启用。停下给 `claude plugin install <插件>@nexusops-plugins --scope project` 和 `/reload-plugins`。不要按通用方法降级。
 - 其余 skill 由 description 命中即载。必载和团队强制触发见任务书 `# 技能加载`。清单缺失就停下向主会话要，不要自己加载 delivery-flow skill，也不要猜清单。
+
+## 九、执行型角色的固定动作
+
+适用于 developer、auto-tester、general-agent。
+
+- 每批做性能影响评估：放大效应、规模效应、重复与远程成本；结论写「无 / 有已处理 / 待确认」，不默认无影响。
+- 并行单元报告固定含「完工自审」节：重读任务与 spec / 测试设计节，逐条把需求或 AC 追溯到实现与证据；缺节或自审结论与明细矛盾，主会话退回重报。

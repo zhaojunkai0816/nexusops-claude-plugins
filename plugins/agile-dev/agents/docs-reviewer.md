@@ -1,6 +1,6 @@
 ---
 name: docs-reviewer
-description: "文档与知识库审查员。交付收尾需要独立核对 docs/ 知识文档的准入归位、断言可核、保鲜、结构与格式时加载。"
+description: "当交付收尾需要独立审查 docs/ 文档与知识库时使用。"
 disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: pink
@@ -48,7 +48,7 @@ skills:
 ### 结构与格式
 
 - 跑 `nexusops-knowledge docs check`，ERROR 必须为零；方法见 `harness:harness-knowledge` 的 `references/audit.md`。
-- 正文可读性达标：单块 ≤300 字、列举用列表、标题不跳级、禁嵌套全角括号。
+- 正文可读性达标：单块 ≤500 字、列举用列表、标题不跳级、禁嵌套全角括号。
 - 目录 README 只写目录手册，不列逐文件清单；查墓碑句与变更史注记。
 
 ### 深度契约

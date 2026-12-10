@@ -62,7 +62,7 @@ user-invocable: false
 
 ### 单元与计划
 
-单元是能独立编码、独立过门、独立提交、独立回退的最小切片。参考上限是每个单元 10 个文件。
+单元是能独立编码、独立过门、独立提交、独立回退的最小切片；拆分上限与出处规则见 [batch-splitting.md](references/batch-splitting.md)。
 
 - 显式写清改哪些文件，不含「顺便」改动。
 - 每个单元标需求出处和类型。写不出出处就是脑补，挪到待确认。
@@ -233,12 +233,20 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 角色不内置固定末节，没要求就不写。
 - 主会话把各角色候选和自己的第一手观察合并判定。没命中就显式记「本轮无沉淀项」。
 
-## 八、模板
+## 八、决策与风险（主会话）
+
+子代理只报待确认点与遗留风险，决策由主会话做，要求可见可追溯。
+
+- 返回格式：问题、需要拍板的点、建议（含推荐）、回退。缺要素退回重报。
+- 每次 Agent 返回先过三道校验：自洽（结论与明细矛盾、并行单元缺完工自审）、契约（结论或改动清单、证据、待确认点与置信度、规范自查）、人工介入（验收口径、范围边界、不可逆操作、敏感路径拿不准）。
+- 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
+- 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M>0 时不宣称交付。
+
+## 九、模板
 
 - 建交付卡：[intent.md](references/templates/intent.md)
 - 写交付摘要：[delivery-summary.md](references/templates/delivery-summary.md)
 - 派工任务书：[task-brief.md](references/templates/task-brief.md)
 - 决策与风险条目：[decisions.md](references/templates/decisions.md)
-- 角色 agent 公共协议：`agile-dev:agile-agent-protocol`
 
 复制模板，填占位符，不增删固定节。

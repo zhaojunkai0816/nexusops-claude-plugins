@@ -1,6 +1,5 @@
 # 交付工作空间（delivery workspace）
 
-> `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在起跑 / 续接决策点链入。
 > 本文件规定交付状态文件、审查结论与证据落点、命名、保留与检索规则。状态在文件，不靠会话记忆；内容要求以本表为准。
 
 ## 一、模型

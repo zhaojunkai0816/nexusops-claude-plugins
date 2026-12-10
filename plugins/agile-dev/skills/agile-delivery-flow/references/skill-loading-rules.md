@@ -16,9 +16,9 @@
 
 ## 二、必载（团队硬性增量）
 
-### 跨栈常载
+### 跨栈常载与按需
 
-- `code-review-graph:code-review-graph`：找定义 / 调用关系 / 影响面时加载。CRG 工具是 deferred，先 ToolSearch 载入再调，显式传 `repo_root`。
+- `code-review-graph:code-review-graph`：找定义 / 调用关系 / 影响面等结构性问题时加载。CRG 工具是 deferred，先 ToolSearch 载入再调，显式传 `repo_root`。
 - `code-quality:quality-metrics`：质量门与补测门执行，三库缺任一即停。
 
 ### 节点 × 栈

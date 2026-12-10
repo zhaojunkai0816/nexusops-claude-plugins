@@ -17,7 +17,7 @@ skills:
 - 组合式 API：`<script setup>`，props 与 emits 类型化。
 - 状态管理：本页状态放 ref / composable，跨页状态提升到 store；项目无既有选择时默认 Pinia。
 - 接口对接：就近 API 层按契约实现，补齐加载态与空态。
-- UI 状态契约：按 `ui-states.json` 逐条实现并跑 `validate --states`；偏离先回报。
+- UI 状态契约：按 `ui-states.json` 逐条实现并跑 `validate --states`，交付前加载 `ui:ui-states`；偏离先回报。
 - 可访问性与样式：语义化 HTML、键盘可达、对比度、断点；样式与令牌按项目既有方案，令牌值只从 `design-tokens.json` 或生成物取。
 - 临时实现按公共协议登记债务，不留裸 TODO。
 

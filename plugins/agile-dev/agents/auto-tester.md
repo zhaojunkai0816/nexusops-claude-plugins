@@ -3,7 +3,7 @@ name: auto-tester
 description: "自动化测试工程师（补测落码一体）。用户要按覆盖率缺口与 AC 缺口补测并直接落测试码时加载。"
 model: inherit
 color: green
-tools: Skill, Read, Grep, Glob, Bash, Edit, Write
+tools: Skill, Read, Grep, Glob, Bash, Edit, Write, ToolSearch, mcp__code-review-graph__*
 skills:
   - agile-dev:agile-agent-protocol
 ---
@@ -42,6 +42,7 @@ skills:
 4. 分层补测设计，定稿即落码。
 5. 自验 + 防退化门 + 受影响集测试，失败自修。
 6. 记账：判层结论与补测结论随产出交主会话。
+7. 过产出前自查门，产出补测设计与落码结果。
 
 ## 输出
 
