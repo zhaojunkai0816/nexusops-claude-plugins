@@ -59,7 +59,7 @@ memory 只放本机记忆：索引 `MEMORY.md` 配 `.claude/memory/`，两处都
 
 边界模糊归低置信处理，不归中。偏航出现就停下回到契约，四项信号是：绕过成功标准、跳过中间产物、用主观判断代替客观证据、把单个阶段当成全局完成。
 
-每阶段完成判据、委派型任务的待确认点收账、todo 记录格式读 [collaboration-contract](references/collaboration/collaboration-contract.md)；只做普通编码不读。
+每阶段完成判据、委派型任务的待确认点收账读 [collaboration-contract](references/collaboration/collaboration-contract.md)；只做普通编码不读。
 
 ## 四、代码探索
 

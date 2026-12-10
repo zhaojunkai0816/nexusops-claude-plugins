@@ -19,7 +19,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 5. 交付卡只落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。
 6. 收尾给下一步能直接粘贴的命令，并附一行理由。
 
-读完 skill 后读项目 rules：拿到门控命令、契约和红线。缺项标待确认，不阻塞。
+按项目 rules 执行：门控命令、契约和红线。缺项标待确认，不阻塞。
 
 门控结论只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。跳过不等于通过。
 
