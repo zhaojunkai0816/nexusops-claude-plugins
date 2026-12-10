@@ -39,7 +39,7 @@ if [ "${1:-}" = "--staged" ]; then
       plugins/*.mjs | scripts/*.mjs) mjs_targets+=("$file") ;;
     esac
   done < <(cd "$root" && git diff --cached --name-only --diff-filter=ACMR)
-  [ ${#mjs_targets[@]} -gt 0 ] || echo "[INFO] 本次提交无 .mjs 改动，跳过 eslint / prettier"
+  [ ${#mjs_targets[@]} -gt 0 ] || echo "本次提交无 .mjs 改动，跳过 eslint / prettier"
 else
   mjs_targets=("plugins/**/*.mjs" "scripts/**/*.mjs")
 fi

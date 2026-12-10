@@ -36,8 +36,9 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           harness:project-harness 的 references/collaboration/context-layering.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:project-harness 的
                           references/collaboration/retired-contracts.md 改现行口径；ADR 等历史载体豁免
-  repo-output-badge       脚本用户可见输出禁 emoji 与对勾/叉号/三角等视觉符号——统一用
-                          [PASS] / [INFO] / [WARN] / [ERROR] / [FAIL]（日志级别风格，字符级判定）
+  repo-output-badge       脚本用户可见输出禁 emoji / 对勾 / 叉号 / 三角等视觉符号；判定行只用
+                          [PASS] / [WARN] / [FAIL]（结论）与 [ERROR] / [WARN]（发现），
+                          说明行不戴 [INFO] 徽章（字符级判定）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
@@ -1856,13 +1857,16 @@ def _iter_output_scripts():
 
 
 def check_r29_output_badge():
-    """repo-output-badge：脚本用户可见输出禁 emoji / 对勾 / 叉号 / 三角等视觉符号，统一用五种徽章。"""
+    """repo-output-badge：脚本输出禁视觉符号与 [INFO] 徽章，判定行只用四类标准徽章。"""
     symbols = re.compile("[\\u2705\\u274c\\u26a0\\u2139\\u2714\\u2716\\u2717\\u2713\\u2718\\u2298\\u25b6\\U0001F527]")
     output_call = re.compile(
         r"(?:^|[\s;(])"
         r"(?:print|printf|echo|console\.(?:log|error|warn)|sys\.(?:stdout|stderr)\.write|"
         r"(?:lines|out|parts|rows|buf|buffer)\.push)\b"
     )
+    badge_token = re.compile(r"\[([A-Z][A-Z_]{1,})\]")
+    allowed = {"PASS", "WARN", "FAIL", "ERROR"}
+    forbidden = {"INFO", "MISS", "OK", "SKIP", "ABORT", "NOTICE", "WARNING"}
     for full in _iter_output_scripts():
         rel_path = os.path.relpath(full, ROOT).replace(os.sep, "/")
         try:
@@ -1881,9 +1885,28 @@ def check_r29_output_badge():
                     (
                         "repo-output-badge",
                         f"{rel_path}:{lineno} 输出含视觉符号「{hit.group()}」——"
-                        "统一用 [PASS] / [INFO] / [WARN] / [ERROR] / [FAIL]",
+                        "判定行只用 [PASS] / [WARN] / [FAIL] / [ERROR]",
                     )
                 )
+            for match in badge_token.finditer(line):
+                token = match.group(1)
+                if token in forbidden:
+                    problems.append(
+                        (
+                            "repo-output-badge",
+                            f"{rel_path}:{lineno} 输出用了 [{token}] 徽章——"
+                            "说明行改语义前缀（跳过：… / 已截断：…），判定行只用 "
+                            "[PASS] / [WARN] / [FAIL] / [ERROR]",
+                        )
+                    )
+                elif token not in allowed:
+                    warnings.append(
+                        (
+                            "repo-output-badge",
+                            f"{rel_path}:{lineno} 输出含疑似自定义徽章 [{token}]——"
+                            "判定行只用 [PASS] / [WARN] / [FAIL] / [ERROR]",
+                        )
+                    )
 
 
 def main():
@@ -1928,7 +1951,7 @@ def main():
             print(f"[WARN] ignore 配置：{warning}")
         print()
     if exempted:
-        print(f"[INFO] 已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
+        print(f"已按 project.yaml exemptions.ignore 豁免 {len(exempted)} 条（{_counts_text(exempted)}）\n")
     if warnings:
         if CHANGED_ONLY:
             changed = _changed_files()
@@ -1938,7 +1961,7 @@ def main():
                 print_grouped(scoped, "WARN")
             rest = len(warnings) - len(scoped)
             if rest:
-                print(f"[INFO] 另有 {rest} 条存量提醒未命中本次提交（全量见 bash scripts/verify.sh）\n")
+                print(f"另有 {rest} 条存量提醒未命中本次提交（全量见 bash scripts/verify.sh）\n")
         elif VERBOSE:
             print(f"[WARN] WARN 档提醒 {len(warnings)} 条（仅提示、不阻塞；已附命中词与上下文）\n")
             print_grouped(warnings, "WARN")

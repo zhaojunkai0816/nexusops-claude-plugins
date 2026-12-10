@@ -264,11 +264,11 @@ if [ "$prune_disabled" -eq 1 ]; then
     fi
     if [ "$alive" -eq 1 ]; then
       kept=$((kept + 1))
-      printf '  [INFO]  %-18s[%-7s] %s\n' "$name" "$scope" "${note:-启用中，保留}"
+      printf '  %-6s %-18s[%-7s] %s\n' "NOTE" "$name" "$scope" "${note:-启用中，保留}"
       continue
     fi
     if [ "$dry" -eq 1 ]; then
-      printf '  [INFO]  %-18s[%-7s] 装而未启用（dry-run，将删除）\n' "$name" "$scope"
+      printf '  %-6s %-18s[%-7s] 装而未启用（dry-run，将删除）\n' "NOTE" "$name" "$scope"
       continue
     fi
     if [ "$scope" = "user" ]; then
@@ -280,11 +280,11 @@ if [ "$prune_disabled" -eq 1 ]; then
     fi
     if [ "$rc" -eq 0 ]; then
       removed=$((removed + 1))
-      printf '  [PASS]  %-18s[%-7s] 装而未启用，已删除\n' "$name" "$scope"
+      printf '  %-6s %-18s[%-7s] 装而未启用，已删除\n' "PASS" "$name" "$scope"
     else
       prune_failed=$((prune_failed + 1))
-      printf '  [FAIL]  %-18s[%-7s] 删除失败（exit %d）；手动跑：cd %s && claude plugin uninstall %s -s %s -y\n' \
-        "$name" "$scope" "$rc" "${project:-.}" "$id" "$scope"
+      printf '  %-6s %-18s[%-7s] 删除失败（exit %d）；手动跑：cd %s && claude plugin uninstall %s -s %s -y\n' \
+        "FAIL" "$name" "$scope" "$rc" "${project:-.}" "$id" "$scope"
     fi
   done <"$tmp/plan.sorted"
 
@@ -292,14 +292,14 @@ if [ "$prune_disabled" -eq 1 ]; then
     echo ""
     echo "清理失效安装记录（项目目录已不存在）："
     while IFS=$'\x1f' read -r id scope project; do
-      printf '  [PASS]  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
+      printf '  %-6s %-18s[%-7s] 已清理（%s）\n' "PASS" "${id%%@*}" "$scope" "$project"
     done <"$tmp/pruned"
   fi
   if [ -s "$tmp/skipped" ]; then
     echo ""
     echo "跳过："
     while IFS=$'\x1f' read -r id scope reason; do
-      printf '  [INFO]  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
+      printf '  %-6s %-18s[%-7s] %s\n' "NOTE" "${id%%@*}" "$scope" "$reason"
     done <"$tmp/skipped"
   fi
   echo ""
@@ -326,7 +326,7 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
   fi
 
   if [ "$dry" -eq 1 ]; then
-    printf '  -  %-18s[%-7s] 当前 %s\n' "$name" "$scope" "$version"
+    printf '  %-6s %-18s[%-7s] 当前 %s\n' "PLAN" "$name" "$scope" "$version"
     continue
   fi
 
@@ -342,10 +342,10 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
   if [ "$(jq -r '.outcome // empty' <<<"$line" 2>/dev/null)" = "ok" ]; then
     if [ "$(jq -r '.updateOutcome // "updated"' <<<"$line")" = "up_to_date" ]; then
       uptodate=$((uptodate + 1))
-      printf '  [INFO]  %-18s[%-7s] 已是 %s\n' "$name" "$scope" "$(jq -r '.newVersion // "?"' <<<"$line")"
+      printf '  %-6s %-18s[%-7s] 已是 %s\n' "NOTE" "$name" "$scope" "$(jq -r '.newVersion // "?"' <<<"$line")"
     else
       updated=$((updated + 1))
-      printf '  [PASS]  %-18s[%-7s] %s → %s\n' "$name" "$scope" \
+      printf '  %-6s %-18s[%-7s] %s → %s\n' "PASS" "$name" "$scope" \
         "$(jq -r '.oldVersion // "?"' <<<"$line")" "$(jq -r '.newVersion // "?"' <<<"$line")"
     fi
   else
@@ -361,15 +361,15 @@ while IFS=$'\x1f' read -r sortkey id scope project version; do
         if (cd "$project" && claude plugin uninstall "$id" -s "$scope") >/dev/null 2>&1; then cleaned=1; fi
       fi
       if [ "$cleaned" -eq 1 ]; then
-        printf '  [PASS]  %-18s[%-7s] marketplace 已无此插件，残留安装已清理\n' "$name" "$scope"
+        printf '  %-6s %-18s[%-7s] marketplace 已无此插件，残留安装已清理\n' "PASS" "$name" "$scope"
       else
-        printf '  [FAIL]  %-18s[%-7s] marketplace 已无此插件，自动清理失败；手动跑：cd %s && claude plugin uninstall %s -s %s\n' \
-          "$name" "$scope" "${project:-.}" "$id" "$scope"
+        printf '  %-6s %-18s[%-7s] marketplace 已无此插件，自动清理失败；手动跑：cd %s && claude plugin uninstall %s -s %s\n' \
+          "FAIL" "$name" "$scope" "${project:-.}" "$id" "$scope"
       fi
     else
       failed=$((failed + 1))
       [ -n "$msg" ] || msg="exit $rc"
-      printf '  [FAIL]  %-18s[%-7s] 失败：%s\n' "$name" "$scope" "$msg"
+      printf '  %-6s %-18s[%-7s] 失败：%s\n' "FAIL" "$name" "$scope" "$msg"
     fi
   fi
 done <"$tmp/plan.sorted"
@@ -380,7 +380,7 @@ if [ -s "$tmp/pruned" ]; then
   echo "清理失效安装记录（项目目录已不存在）："
   while IFS=$'\x1f' read -r id scope project; do
     pruned_count=$((pruned_count + 1))
-    printf '  [PASS]  %-18s[%-7s] 已清理（%s）\n' "${id%%@*}" "$scope" "$project"
+    printf '  %-6s %-18s[%-7s] 已清理（%s）\n' "PASS" "${id%%@*}" "$scope" "$project"
   done <"$tmp/pruned"
 fi
 
@@ -389,7 +389,7 @@ if [ "$dry" -eq 1 ]; then
     echo ""
     echo "跳过："
     while IFS=$'\x1f' read -r id scope reason; do
-      printf '  [INFO]  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
+      printf '  %-6s %-18s[%-7s] %s\n' "NOTE" "${id%%@*}" "$scope" "$reason"
     done <"$tmp/skipped"
   fi
   exit 0
@@ -401,7 +401,7 @@ if [ -s "$tmp/skipped" ]; then
   echo "跳过："
   while IFS=$'\x1f' read -r id scope reason; do
     skipped=$((skipped + 1))
-    printf '  [INFO]  %-18s[%-7s] %s\n' "${id%%@*}" "$scope" "$reason"
+    printf '  %-6s %-18s[%-7s] %s\n' "NOTE" "${id%%@*}" "$scope" "$reason"
   done <"$tmp/skipped"
 fi
 

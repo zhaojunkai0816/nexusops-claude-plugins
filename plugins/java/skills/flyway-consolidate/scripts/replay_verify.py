@@ -248,7 +248,7 @@ def main():
         if not fs:
             print(f"[FAIL] {label} 无版本化文件", file=sys.stderr)
             return 2
-        print(f"[INFO] {label}: 回放 {len(fs)} 个版本化文件")
+        print(f"{label}: 回放 {len(fs)} 个版本化文件")
 
     run = str(int(time.time()))[-6:]
     engs = {}
@@ -267,7 +267,7 @@ def main():
             if r.returncode:
                 print(f"[FAIL] {side} 侧回放报 SQL 错:\n{r.stderr[:2000]}", file=sys.stderr)
                 return 2
-            print(f"[INFO] {side} 侧回放完成")
+            print(f"{side} 侧回放完成")
         out_dir = Path(args.out_dir) if args.out_dir else Path(tempfile.gettempdir()) / f"flyway-consolidate-{run}"
         out_dir.mkdir(parents=True, exist_ok=True)
         for what, a, b in (("schema", "old_schema.sql", "new_schema.sql"), ("data", "old_data.sql", "new_data.sql")):
@@ -284,7 +284,7 @@ def main():
                 diff_shown[what] = "\n".join(d[:DIFF_CAP])
                 print(f"{what.upper()}-DIFF（摘要前 {DIFF_CAP} 行，全文见 {out_dir}/{a} vs {b}）")
                 print(diff_shown[what])
-        print(f"[INFO] dump 落盘: {out_dir}/（旧侧 data dump 即终态式种子数据搬运源）")
+        print(f"dump 落盘: {out_dir}/（旧侧 data dump 即终态式种子数据搬运源）")
     finally:
         if not args.keep:
             for eng in engs.values():

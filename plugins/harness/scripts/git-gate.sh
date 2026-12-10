@@ -31,7 +31,7 @@ if [ -n "$hooks_path" ]; then
 elif [ -d "$root/.git/hooks" ] &&
   [ -n "$(ls "$root/.git/hooks" 2>/dev/null | grep -v '\.sample$' || true)" ]; then
   hooks_dir="$root/.git/hooks"
-  echo "[INFO] .git/hooks 已有自定义 hook,不切换 core.hooksPath,pre-push 就地装入"
+  echo ".git/hooks 已有自定义 hook,不切换 core.hooksPath,pre-push 就地装入"
 else
   if git -C "$root" config core.hooksPath .githooks; then
     hooks_dir="$root/.githooks"
@@ -64,7 +64,7 @@ for kv in pull.rebase=true rebase.autoStash=true fetch.prune=true; do
   key="${kv%%=*}"
   cur="$(git -C "$root" config --get "$key" || true)"
   if [ -n "$cur" ]; then
-    echo "[INFO] $key 已配置($cur),未改动"
+    echo "$key 已配置($cur),未改动"
   elif git -C "$root" config "$key" "${kv#*=}"; then
     echo "[PASS] 已设 $key=${kv#*=}(项目级)"
   else

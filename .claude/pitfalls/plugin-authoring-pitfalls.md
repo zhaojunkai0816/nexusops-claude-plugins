@@ -977,8 +977,9 @@ where=guardian
 **正例**：
 
 ```text
-[FAIL] node 不在 PATH
-检查未通过：有必需项缺失，见上方标 [FAIL] 的条目。
+STATUS  DETAIL
+FAIL    node 不在 PATH
+[FAIL] 检查未通过：有必需项缺失，见上方 STATUS 为 FAIL 的条目。
 来源：guardian
 ```
 

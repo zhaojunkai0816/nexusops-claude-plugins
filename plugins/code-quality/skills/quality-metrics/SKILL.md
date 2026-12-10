@@ -47,8 +47,8 @@ nexusops-insight metrics doctor   # 三库 + mutator/crapper 同级 + .metrics/ 
 nexusops-insight metrics gate     # 质量硬门：读 .metrics/ 快照按阈值判定
 ```
 
-- `metrics doctor` 任一 `[FAIL]` → 跑上方安装命令补齐后重跑，不用人工判读代替。
-- 报告 `[INFO]` 只是覆盖率/快照提示，不阻塞。
+- `metrics doctor` 任一 `FAIL` 状态 → 跑上方安装命令补齐后重跑，不用人工判读代替。
+- 报告 `NOTE` 行只是覆盖率 / 快照提示，不阻塞。
 - CLI 未安装时手工核对：
 
 ```bash

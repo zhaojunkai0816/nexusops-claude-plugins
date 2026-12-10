@@ -81,7 +81,7 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 
 - 禁 hook command 写死绝对路径；禁 hook / mod 阻塞事件链。
 - 禁 frontmatter 列表用内联数组。
-- 脚本 / CLI 用户可见输出只用 `[PASS]` / `[INFO]` / `[WARN]` / `[ERROR]` / `[FAIL]`，禁 emoji 与对勾 / 叉号 / 三角（`repo-output-badge` 机检）。
+- 脚本 / CLI 判定行只用两类徽章：结论 `[PASS]` / `[WARN]` / `[FAIL]`，发现 `[ERROR]` / `[WARN]`；说明行不戴徽章，用语义前缀；表格状态项用对齐状态列（`PASS` / `FAIL` / `WARN` / `NOTE`）。禁 `[INFO]` 徽章、emoji 与对勾 / 叉号 / 三角（`repo-output-badge` 机检）。
 - 禁第三方收录插件手改上游内容或手工下载覆盖（只走 `upstream.py` + `replacements`）。
 - 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `harness:project-harness` 与 `harness:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
 - 其余写作、结构、引用、配置红线见 [`known-bad-patterns.md`](known-bad-patterns.md) 与 [`plugin-config.md`](plugin-config.md)。
