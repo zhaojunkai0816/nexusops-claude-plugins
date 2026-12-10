@@ -1099,6 +1099,8 @@ try {
     // 租约冲突（leaseNote 非空）时跳过：工作空间级冲突 lease 已给精确处置（等对方/接管），不重复拦。
     if (CONCURRENCY_MODE !== 'off' && !leaseNote && !rel.startsWith('.claude/worktrees/')) {
       const concurrent = detectConcurrentSessions(st.ackedSessions)
+      // 隔离建议里的分支名前缀：本会话前 8 位，取不到用占位符
+      const sessionTag = sid ? `session-${sid.slice(0, 8)}` : 'session-<会话前8位>'
       // 证据分级：窗口内真的写过文件（writers）才够 deny；纯活动痕迹（重启残留/收工/纯读）只提醒一次。
       // 并发文案统一并进流程尾部的 conflictText 输出点（ctx 内部会 exit，在 saveState 前调用会截断记账）
       const writers = concurrent.filter((c) => c.wrote)
@@ -1113,8 +1115,8 @@ try {
           .join('\n')
         concurrencyNote =
           `检测到 ${writers.length} 个会话正在本仓写文件：\n${evidence}\n` +
-          `先转入独立 worktree 再改：用 EnterWorktree 工具，name 传 wt/<本次任务短名>（如 wt/fix-login）；` +
-          `没有这个工具就手动 git worktree add -b wt/<本次任务短名>。已有未提交改动一并带过去，主工作区留给对方。` +
+          `先转入独立 worktree 再改：用 EnterWorktree 工具，name 传 ${sessionTag}-<任务短名>（如 ${sessionTag}-fix-login）；` +
+          `没有这个工具就手动 git worktree add -b ${sessionTag}-<任务短名>。已有未提交改动一并带过去，主工作区留给对方。` +
           (sameFile && writers.some((c) => c.sid === sameFile.session_id)
             ? `\n且 ${rel} ${sameFile.minutes} 分钟前刚被它改过。`
             : '') +
@@ -1169,7 +1171,7 @@ try {
           concurrencyNote =
             `有 ${toRemind.length} 个会话近期在本仓活动（可能已结束或只是在看代码）：${listText}。` +
             `写入前先 git status 看未提交改动是否与你要改的文件有交集；` +
-            `有交集或对方确实在改，先转独立 worktree（EnterWorktree 工具，name 传 wt/<本次任务短名>）；无关可忽略这条提醒。`
+            `有交集或对方确实在改，先转独立 worktree（EnterWorktree 工具，name 传 ${sessionTag}-<任务短名>）；无关可忽略这条提醒。`
           logEvent(
             root,
             {
