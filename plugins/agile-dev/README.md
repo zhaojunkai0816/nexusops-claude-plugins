@@ -1,6 +1,6 @@
 # agile-dev
 
-敏捷团队角色 agent 集。18 个交付角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演，调度与落盘集中在主会话、过程对用户可见。不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`。
+敏捷团队角色 agent 集。18 个交付角色 agent，每个 `@agile-dev:<role>` 独立可调；编排类角色（总监/PO/设计负责人）由入口 command 的主会话扮演，调度与落盘集中在主会话、过程对用户可见。不想自己挑角色用 `/agile-dev:director`、要做需求设计用 `/agile-dev:design`、要出 UI 设计规格用 `/agile-dev:ui`、小改动想在主会话直接做完用 `/agile-dev:quick`；查进度与对账用只读的 `/agile-dev:status`。
 
 ## 这是什么
 
@@ -31,7 +31,7 @@
 
 ## 交付入口（command 编排不用 workflow）
 
-当要交付时用入口 command。四个入口均仅 `/` 手动触发，Claude 不自动调。director/design/ui 由主会话调度角色 agent，quick 由主会话亲自执行；阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
+当要交付时用入口 command。四个交付入口均仅 `/` 手动触发，Claude 不自动调；status 只读查进度，不是交付入口。director/design/ui 由主会话调度角色 agent，quick 由主会话亲自执行；阶段门控、产物落盘，不依赖 workflow 脚本（线性链路用入口编排比确定性 workflow 更灵活：按复杂度动态调度、门控失败当场返工/问用户）。单角色仍可 `@agile-dev:<role>` 独立调：
 
 | 入口 | 负责 | 干什么 |
 | --- | --- | --- |
@@ -39,6 +39,7 @@
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
 | [/agile-dev:ui](commands/ui.md) | 主会话（设计负责人） | 默认先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document），再读项目设计系统与页面现状，调度 `uiux-designer` 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）；重设计时用 impeccable critique/audit 取证，有设计稿/截图时走 `uiux-reviewer` 独立评审并返工一轮；不写代码 |
 | [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent 干活，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [agile-delivery-flow · skill-loading-rules](skills/agile-delivery-flow/references/skill-loading-rules.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate2-4；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
+| [/agile-dev:status](commands/status.md) | 主会话（只读） | 查一张交付卡的进度与对账结论：跑 `scripts/delivery_audit.py` 核对结构、提交可达性、TASKS 进度、SUMMARY 证据指针与测试计数，最后给一条可粘贴的下一步命令；不改任何文件 |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
@@ -47,6 +48,7 @@
 /agile-dev:ui 重设计订单列表页，先出交互面清单和设计规格
 /agile-dev:ui 把结算页推大胆，先跑 impeccable 再评审设计稿
 /agile-dev:quick 把订单导出接口的分页参数加上，顺手补单测
+/agile-dev:status 20261210120000-order-export
 ```
 
 - 测试与运维不单开入口：qa-designer 测试设计（链上前置）、链尾验收与覆盖核对、devops 部署/健康都是 director 技术链内的调度环节；单角色仍可 `@agile-dev:qa-designer` / `@agile-dev:devops-engineer` 独立调。
@@ -73,6 +75,7 @@
 ## 大批量与落盘纪律
 
 - 大批量必须拆分：单元上限、依赖波次、并行三条件与最小提交见 [batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)，不在 README 复述。
+- 交付卡必备：`INTENT.md` 必有；代码交付加 `PLAN.md` + `SUMMARY.md`；大批量加 `TASKS.md`；设计、决策、待办按需。主会话写卡，角色 agent 只产出内容。
 - 需规落 `docs/requirements/`；story 契约与 feature 基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`；交付设计 `DESIGN.md` 落交付卡，实现后以代码、DDL、OpenAPI 为准。
 - 架构知识产物落项目地图声明的归属载体；字段级契约与列结构直接读代码、OpenAPI、模型代码或迁移脚本。
 - 执行进度 `TASKS.md` 是唯一进度状态源；交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`，过程文件永久保留。
@@ -89,7 +92,7 @@
 ## 收尾沉淀与工具访问
 
 - 收尾知识沉淀判断（入口统一，收尾固定步骤，未做不算交付）：按 `harness:harness-self-improving` 判定与落点路由，素材两路汇总。派工时要求各角色附的「学习事件候选」+ 主会话一手观察。
-  - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在任务书要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
+  - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在派工 prompt 要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
   - 项目 collaboration-contract 对收尾回写有特化约定则从之，未 init 标待确认、不阻塞。
@@ -113,7 +116,7 @@ PreToolUse: Bash 上运行（Claude Code / ZCode 共用，`hooks/scripts/nexusop
 命中 → `permissionDecision: deny` + 逐项规则 ID（`commit-*` / `signature-*`）。CLI 或 Node 缺失时静默放行；引擎运行期错误按 `AGILE_DEV_DEBT_GATE_FAILURE_MODE`（open 静默 / strict deny）。规则细节见 CLI 仓 `docs/rules/commit/README.md`。
 - SessionStart 健康探测：会话启动探测 nexusops-plugins CLI / Node 是否就绪。缺失时提示「提交纪律门空转」（additionalContext，非阻塞；会话启动与续接时各出现一次）。
 
-## 交付工作空间守卫（hook）
+## 交付卡守卫（hook）
 
 PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-guard.mjs`，Claude Code / ZCode 共用），写盘后与提交后各核对一次：
 
@@ -124,7 +127,19 @@ PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-gu
 - `docs/` 不得引用具体交付卡（只允许交付卡单向引用 docs）。
 - 提交改了交付卡却缺 `Task: <id>` trailer，或 trailer 指向不存在的卡，会提示补正。
 
-命中以反馈回会话（不拦写盘）：Claude Code 走 stderr，ZCode 走 additionalContext。规则正文见 [agile-delivery-flow · delivery-workspace](skills/agile-delivery-flow/references/delivery-workspace.md)。
+命中以反馈回会话（不拦写盘）：Claude Code 走 stderr，ZCode 走 additionalContext。卡结构以入口命令正文与这两个机检为准，不另设 reference。
+
+确定性对账另跑 `scripts/delivery_audit.py`：核对目录与文头、提交可达性、TASKS 完成行、附件入库、Task trailer、SUMMARY 证据指针与测试计数（对照 JUnit 结果文件）、PLAN 文件范围。ERROR 只给结构事实，WARN 给可能漂移项；`/agile-dev:status` 消费它的 `--json` 输出。
+
+## 派工守卫（hook）
+
+PreToolUse 的 Agent / Task 跑 `hooks/scripts/dispatch-guard.sh`（检测逻辑在 `scripts/delivery_dispatch.py --hook`）：派 `agile-dev:*` 角色时核对 prompt 的六项必填与并行两节，缺项以 additionalContext 提示，不阻塞。手动校验：
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check [--parallel] < prompt.md
+```
+
+退出码 0 完整，1 缺项，2 用法错误。校验只查字段在不在，内容质量仍归主会话。
 
 ## 18 个角色
 

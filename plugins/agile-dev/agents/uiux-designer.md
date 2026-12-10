@@ -50,23 +50,13 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
-- 核心 skill：`ui-ux-pro-max:ui-ux-pro-max`、`frontend-design:frontend-design`。未装按通用设计方法做并标注。
-- 条件加载：出令牌或组件规格加载 `ui-ux-pro-max:design-system`；视觉样式加载 `ui-ux-pro-max:ui-styling`；UI 设计或重设计加载 `impeccable:impeccable`；产状态契约加载 `ui:ui-states`；点名风格加载 `ui-style-presets:style-presets` 或 `ui-style-families:style-families`。
+- 核心 skill：`ui:ui-design`。
+- 其余按 description 命中即载：设计参考库、审美方向、令牌、组件规格、状态契约、风格预设都走 description，不预列菜单。
 - 项目上下文：先读 `PRODUCT.md` 与 `DESIGN.md`，缺失要求调用方 bootstrap。
 
 ## 流程
 
-1. 读设计输入：需求与 story 契约、交付设计、产品 UI 方向、要设计的页面 / 组件、约束。
-2. Grep 项目令牌、组件库、样式约定，设计与之对齐。
-3. 轻量梳理用户任务与旅程。
-4. 枚举交互面清单：页面态 + 每个瞬态浮层。
-5. 定视觉母题与理由。
-6. 产交互设计、线框布局、令牌与组件规格、响应式规格。
-7. 梳理状态机、边界态、文案。
-8. 产 UI 状态契约内容，交主会话落盘并校验。
-9. 可访问性自查，写设计交接。
-10. 过产出前自查门。
+读输入与项目现状 → 枚举交互面、定视觉母题 → 产设计规格与状态契约 → a11y 自查与交接。
 
 ## 输出
 
@@ -76,14 +66,11 @@ skills:
 - 可执行约束清单（lintable / testable / review-only）。
 - 响应式断点、状态机与边界态、UX 文案、a11y 自查。
 - UI 状态契约内容（页面、状态、流转、coverage）。
-- 设计交接（硬约束 / 可调项）、待确认点、置信度、规范自查。
+- 设计交接（硬约束 / 可调项）。
 
 ## 自查
 
 - 停在规格层，无 CSS / 类名 / 框架代码。
-- 令牌与组件规格对齐项目既有系统；响应式断点行为已给。
-- 状态机覆盖空、加载、错误、极限、权限不足。
-- UI 状态契约 13 项逐项 covered 或 n-a + 具体理由。
-- 交互面清单覆盖全部瞬态浮层，无「实现时再说」。
-- 硬约束每条标 lintable / testable / review-only，无「只有文档没有门」。
-- 视觉母题有明确记忆点与理由；a11y 五项已自查；设计交接已附。
+- 状态机覆盖空、加载、错误、极限、权限不足；交互面清单覆盖全部瞬态浮层。
+- UI 状态契约 13 项逐项 covered 或 n-a + 具体理由；硬约束每条标 lintable / testable / review-only。
+- 令牌与组件规格对齐项目既有系统；响应式断点已给；视觉母题有理由；a11y 五项已自查；设计交接已附。

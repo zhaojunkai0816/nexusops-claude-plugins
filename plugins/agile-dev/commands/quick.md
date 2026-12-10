@@ -119,7 +119,6 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 用 Skill 工具加载 `harness:harness-self-improving`。这一步是必须的，不凭记忆。
 - 按五类学习事件和重复操作判定。有沉淀项就落项目既有载体：memory、known-bad-patterns、或 `.claude/todo/<YYYYMMDD>-<slug>.md`。没有记「本轮无沉淀项」。
-- skill 没装或加载被拒，如实标待确认，不冒充已加载。
 
 ### 清理现场
 
@@ -146,7 +145,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 署名和会话 id 由宿主或提交钩子注入。不手写，也不剥除。
 - 用 `git log -1` 确认提交真的落地，才算完成。没落地就如实报失败。
 - 建卡门槛：需要长期留档或改动面接近 quick 上限时，先找已有卡复用，没有就新建 `.claude/delivery/<id>/` 加 `INTENT.md` 和 `PLAN.md`。
-- 收尾写 `SUMMARY.md`，模板在 delivery-summary.md。verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`，证据落 `attachments/`。
+- 建了交付卡就在提交前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_audit.py"`；有 ERROR 先修，不带着 ERROR 提交。
+- 建了交付卡，提交带 `Task: <deliveryId>` trailer；`attachments/` 由项目 `.gitignore` 排除，证据不入 git。
+- 收尾写 `SUMMARY.md`：结果 / 提交 / 门禁 / 测试 / 偏离与未做；每条结论带证据指针。verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`，证据落 `attachments/`。
 - 汇总按顺序给：改动清单、各节点验证结果、文档同步结果、审查结论。决策与风险报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。有未确认项或未验证的降级交付，说「停在这里等你拍板」，不说已交付。
 
 ## 边界

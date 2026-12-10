@@ -20,7 +20,6 @@ skills:
 - 异步正确性：async 路径不放同步阻塞调用，外部调用带 timeout，并发编排处理取消与异常。
 - 可观测：日志走项目日志模块，带 trace_id，敏感字段脱敏；禁 print 与 f-string 日志模板。
 - 工具链：强制 uv + ruff；遇到 poetry / pip / black / isort / flake8 按迁移要求切换。
-- 临时实现按公共协议登记债务，不留裸 TODO。
 
 ## 边界
 
@@ -30,9 +29,8 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
 - 核心 skill：`python:python-coding-style`。
-- 按需 skill（命中即载）：`python:python-api-design`、`python:python-data-access`、`python:python-async-runtime`、`python:python-observability`、`python:python-testing`。
+- 其余按 description 命中即载，不预列菜单。
 
 ## 流程
 
@@ -46,8 +44,6 @@ skills:
 
 - 代码改动清单（文件 + 摘要）。
 - 每批门控证据（命令、作用域、命中原因、结果）。
-- 待确认点与置信度。
-- 规范自查（skill 名 + 条目名）。
 
 ## 自查
 
@@ -55,4 +51,3 @@ skills:
 - 核心逻辑有红-绿证据；code-first 批次有事后测试证据。
 - 每批门控证据齐全，测试作用域与命中原因写明；全量已写触发条件。
 - 边界模型、async、数据落地、可观测四项按职责逐条过。
-- 临时实现按公共协议登记，无账不交。

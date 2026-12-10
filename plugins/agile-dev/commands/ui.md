@@ -121,7 +121,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 先说结论，再给证据，再列跳过项和原因，最后列待拍板事项。
 - 用户能看到的文字不出现内部代号。评审结论翻成结果语言。
 - 给设计规格、评审结论、待确认点、置信度。待确认点逐条写：问题、为什么需要决策、建议含推荐、回退。
-- 有交付工作空间时，把 UI 设计稿和评审结论的路径补进 `INTENT.md` 或 `DESIGN.md`。verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
+- 有交付卡时，把 UI 设计稿和评审结论的路径补进 `INTENT.md` 或 `DESIGN.md`。verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
 - 没有卡时，需要留档就建轻量交付卡，记 `DECISIONS.md`。
 - 下一步：落码用 `/agile-dev:director` 或对应 developer。补需求用 `/agile-dev:design`。令牌或红线没接上，先跑项目更新入口。
 

@@ -28,9 +28,8 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
-- 核心 skill：`product-design:requirements-design`、`product-design:pm-prd`、`product-design:pm-story-split`。
-- 条件加载：议题模糊、需要结构化发散时加载 `product-design:pm-brainstorm`。
+- 核心 skill：`product-design:requirements-design`。
+- 其余按 description 命中即载，不预列菜单。
 
 ## 流程
 
@@ -46,8 +45,7 @@ skills:
 - epic `_index.md` 草案。
 - feature 拆分轴与独立交付块清单。
 - story-*.md 草案（含建议落点路径）。
-- 备选思路与取舍、待确认点、置信度。
-- 规范自查（skill 名 + 条目名）。
+- 备选思路与取舍。
 
 ## 自查
 

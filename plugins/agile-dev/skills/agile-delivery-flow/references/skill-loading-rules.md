@@ -1,6 +1,6 @@
 # 技能加载规则
 
-交付链按「栈 × 节点」决定必须显式加载的 skill；其余 skill 由 description 发现，命中即载。核心必载未加载不开始写码。
+交付链按「栈 × 节点」只定 1 个核心 skill；其余 skill 由 description 发现，命中即载。核心必载未加载不开始写码。
 
 ## 一、栈识别（项目根特征）
 
@@ -26,12 +26,20 @@
 | 节点 | Java | Python | Go | React | Vue |
 | --- | --- | --- | --- | --- | --- |
 | 架构 | `java:ddd-architecture` | `python:python-coding-style` | `go:go-coding-style` | `react:react-coding-style` | `vue:vue-coding-style` |
-| 实现 | `java:java-coding-style` + `java:ddd-architecture` | `python:python-coding-style` | `go:go-coding-style` | `react:react-coding-style` | `vue:vue-coding-style` |
-| 测试 | `tdd:tdd` + `autotest:test-design` | 同左 | 同左 | 同左 | 同左 |
+| 实现 | `java:java-coding-style` | `python:python-coding-style` | `go:go-coding-style` | `react:react-coding-style` | `vue:vue-coding-style` |
+| 测试 | `tdd:tdd` | 同左 | 同左 | 同左 | 同左 |
 
-架构节点只定落位 / 契约 / 数据模型，不产正式 spec。Python 实现仅覆盖 FastAPI，Django/Flask 如实标注不覆盖、按项目既有约定实现。测试节点作用域先于命令，默认只跑受影响集，见 [affected-test-scope.md](affected-test-scope.md)。
+架构节点只定落位 / 契约 / 数据模型，不产正式 spec。Python 实现仅覆盖 FastAPI，Django/Flask 如实标注不覆盖、按项目既有约定实现。测试节点作用域先于命令，默认只跑受影响集，见 [affected-test-scope.md](affected-test-scope.md)。`autotest:test-design` 归 qa-designer 核心，不在每个开发角色预载。
 
-## 三、团队强制触发（description 表达不了）
+## 三、语言栈按项目安装
+
+java / python / go / react / vue 插件不在 `plugin.json` dependencies，按项目栈安装；项目用哪套就装哪套，加载对应核心 skill（见上表）。
+
+- Go 按需：`go:go-grpc`、`go:go-concurrency`、`go:go-error-handling`、`go:go-observability`、`go:go-cli-worker`、`go:go-testing`、`go:go-data-access`、`go:go-api-design`、`go:go-performance-profiling`。
+- Python 按需：`python:python-api-design`、`python:python-data-access`、`python:python-async-runtime`、`python:python-observability`、`python:python-testing`、`python:python-performance-profiling`。
+- Java / React / Vue 按需 skill 由 description 命中。
+
+## 四、团队强制触发（description 表达不了）
 
 - 落 Controller / Request / Vo 即载 `java:java-api-doc`，不等用户提「文档 / swagger」。
 - 认证 / 授权 / 输入处理 / 文件上传 / 外部调用 → `security:secure-coding`。
@@ -39,10 +47,9 @@
 
 其余按需 skill（数据访问 / 并发 / 可观测 / 测试写法 / 性能 / UI 组件等）由 description 发现，不在此列。
 
-## 四、加载纪律
+## 五、加载纪律
 
 - 核心 skill 未加载不开始写码。
-- 栈核心 skill 缺失（对应栈插件未启用）→ 停下给安装命令，不按通用方法降级。
+- 其余 skill 由 description 命中即载，不预加载。
 - 加载即留痕：产出注明 skill 名 + 条目名，门控证据写明对照过的规则。
-- 非核心 skill 未装 / 加载被拒 → 标「未加载，按通用方法执行」并列为待确认点，不冒充已加载。
 - 机制规则（门控命令 / 踩坑对照）按项目 AGENTS.md / `.claude/rules/` 实例化执行，缺失如实标待确认、不凭记忆、不阻塞。

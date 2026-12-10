@@ -30,3 +30,4 @@ convention = "google"
 "scripts/tests/*" = ["D102", "D103"]
 "plugins/harness/scripts/tests/*" = ["D102", "D103"]
 "plugins/component-craft/scripts/tests/*" = ["D102", "D103"]
+"plugins/agile-dev/scripts/tests/*" = ["D102", "D103"]

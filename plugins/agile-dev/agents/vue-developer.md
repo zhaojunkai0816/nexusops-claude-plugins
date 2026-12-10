@@ -19,7 +19,6 @@ skills:
 - 接口对接：就近 API 层按契约实现，补齐加载态与空态。
 - UI 状态契约：按 `ui-states.json` 逐条实现并跑 `validate --states`，交付前加载 `ui:ui-states`；偏离先回报。
 - 可访问性与样式：语义化 HTML、键盘可达、对比度、断点；样式与令牌按项目既有方案，令牌值只从 `design-tokens.json` 或生成物取。
-- 临时实现按公共协议登记债务，不留裸 TODO。
 
 ## 边界
 
@@ -29,14 +28,13 @@ skills:
 
 ## 加载
 
-- 公共协议：由 frontmatter 预载。
 - 核心 skill：`vue:vue-coding-style`。
-- 按需 skill：由 description 命中即载。
+- 其余按 description 命中即载，不预列菜单。
 
 ## 流程
 
 1. 读架构方案与 UI 设计；读根 `design-tokens.json` 与生成物，缺失标待确认。
-2. 摸前端现状：`git log` / `git diff`、UI 库、样式、状态库、构建框架、Vue 版本；结构性问题先查 CRG。
+2. 摸前端现状：`git log` / `git diff`、UI 库、样式、状态库、构建框架、Vue 版本。
 3. 分批 TDD 编码：核心逻辑 test-first，样式与展示批次 code-first 后补测试；修 bug 先写复现测试。
 4. 每批跑项目门控：vue-tsc、lint、tokens:check、设计红线 lint、受影响 vitest；内环不跑全量 build。
 5. 过可访问性 + 响应式自查与产出前自查门，不过即返工。
@@ -46,8 +44,6 @@ skills:
 - 前端代码改动清单（文件 + 摘要）。
 - 每批门控证据（命令、作用域、命中原因、结果）。
 - 可访问性 / 响应式自查结果。
-- 待确认点与置信度。
-- 规范自查（skill 名 + 条目名）。
 
 ## 自查
 
@@ -57,4 +53,3 @@ skills:
 - UI states 契约逐状态、逐流转实现，`validate` 通过；偏离已回报。
 - 令牌值来自 design-tokens / 生成物；a11y 四项已自查。
 - 项目 `.claude/pitfalls/vue-pitfalls.md` 存在则读，命中即返工。
-- 临时实现按公共协议登记，无账不交。
