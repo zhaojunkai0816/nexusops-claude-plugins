@@ -25,6 +25,7 @@
 ## 三、提交规范
 
 - **发版即一次提交**：不拆内容提交与发版提交——内容 + 版本同一提交。先 `git add` 内容，再跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"`（自动 bump/同步 marketplace/提交）；收录插件不手工发版。commit 中文 + conventional-commits（`feat`/`fix`/`docs`/`chore`）。
+- **提交与发版在隔离工作树里做**：主工作区存在未提交改动（含未跟踪、含其他会话的改动）时，从当前分支最新提交派生 `wt/<slug>`，在 worktree 里 `git add` + `release.sh`；主工作区不暂存、不提交。共享索引与全仓门禁会让并发会话的提交互相卷带或被 commit-scope-guard 误拦，文件不重叠也不行。判据与收尾见 [AGENTS.md](../../AGENTS.md)「工作树隔离」。
 - 本仓 git hooks 硬门（`.githooks/` + `core.hooksPath`，装机见 `scripts/setup.sh`）：
   - pre-commit 跑 `nexusops-plugins commit`（commit / signature / security-credential 规则组）。
   - `commit-scope-guard.py` 跨会话提交污染拦截：暂存文件最后编辑会话 ≠ 当前会话即拦，人工提交 / 归因不到放行，显式连带 `NEXUSOPS_ALLOW_CROSS_SESSION=1`（裁定见 [`adr-20261128-commit-scope-guard.md`](../../docs/decisions/adr-20261128-commit-scope-guard.md)）。
