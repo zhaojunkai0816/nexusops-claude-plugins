@@ -2,8 +2,9 @@
 // guardian.mjs —— guardian 过程守卫引擎（Claude Code / ZCode 共用）。
 //
 // 哨兵与写前门禁 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
-//   prewrite (PreToolUse Edit|Write)   写前检查：并发改动硬门——其他会话窗口内写过文件 → deny 逼转 worktree
-//                                     （GUARDIAN_CONCURRENCY_MODE=deny|remind|off，worktree 内路径豁免，纯活动只提醒）；
+//   prewrite (PreToolUse Edit|Write)   写前检查：主工作区写门——主检出写项目内文件 → 按 GUARDIAN_MAIN_WRITE_MODE
+//                                     提醒/拦，指路先派生 worktree（gitignore 路径与 linked worktree 放行）；
+//                                     非 git 项目回落并发改动硬门（其他会话窗口内写过文件 → deny 逼转 worktree）；
 //                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）；
 //                                     同时记会话文件改动记录与跨会话改动流（并发检测数据源）、交接文件落盘留痕
 //   postok  (PostToolUse Bash 成功)   同命令签名成功 → 清该签名失败计数（修好了就清零）
@@ -36,6 +37,7 @@ import {
   readFileSync,
   readdirSync,
   readSync,
+  realpathSync,
   renameSync,
   rmSync,
   statSync,
@@ -110,6 +112,15 @@ const CONCURRENCY_MODE = (() => {
     .trim()
     .toLowerCase()
   return m === 'remind' || m === 'off' ? m : 'deny'
+})()
+// 主工作区写门：主检出是集成检出，不承载写操作，写项目内文件前先派生 worktree。
+// deny（拦写入）/ remind（默认，只提醒）/ off（关闭，回落旧的并发门）。
+// gitignore 覆盖的协作产物（.claude/logs、.claude/todo 等）不触发；linked worktree 内直接放行。
+const MAIN_WRITE_MODE = (() => {
+  const m = String(process.env.GUARDIAN_MAIN_WRITE_MODE || 'remind')
+    .trim()
+    .toLowerCase()
+  return m === 'deny' || m === 'off' ? m : 'remind'
 })()
 // PreCompact 溢出让路线：上次已知水位 ≥ 此值的自动压缩视为溢出恢复型，直接放行（拦了会白丢一轮请求）
 const OVERFLOW_RELEASE_PCT = 95
@@ -288,6 +299,54 @@ function classifyPath(file) {
     norm(abs).startsWith(norm(join(rootAbs, '.claude', 'handoff')) + sep)
   const rel = underRoot ? norm(abs).slice(norm(rootAbs).length + 1) : ''
   return { abs, rel, scratch, underRoot, handoff }
+}
+
+/**
+ * 判定会话 cwd 是主工作区还是 linked worktree。
+ * 主工作区里 `--git-dir` 与 `--git-common-dir` 指向同一目录；linked worktree 里前者是
+ * `<common>/worktrees/<name>`，后者是主检出的 `.git`。非 git 目录返回 unknown（回落旧并发门）。
+ * @param {string} dir - 会话 cwd。
+ * @returns {'main'|'worktree'|'unknown'} 检出类型。
+ */
+function checkoutKind(dir) {
+  try {
+    const out = execFileSync('git', ['-C', dir, 'rev-parse', '--git-dir', '--git-common-dir'], {
+      encoding: 'utf8',
+      timeout: 2000,
+    })
+      .trim()
+      .split('\n')
+    if (out.length < 2 || !out[0] || !out[1]) return 'unknown'
+    const abs = (p) => {
+      try {
+        return realpathSync(resolve(dir, p))
+      } catch {
+        return resolve(dir, p)
+      }
+    }
+    return abs(out[0]) === abs(out[1]) ? 'main' : 'worktree'
+  } catch {
+    return 'unknown'
+  }
+}
+
+/**
+ * 目标路径是否被 git 忽略。协作产物与构建输出在主工作区可直接写，不触发写门。
+ * 非 git 目录或异常按未忽略处理（由调用方的 checkoutKind 兜底）。
+ * @param {string} dir - 会话 cwd。
+ * @param {string} absPath - 目标文件绝对路径。
+ * @returns {boolean} true 表示 gitignore 覆盖该路径。
+ */
+function isIgnoredPath(dir, absPath) {
+  try {
+    execFileSync('git', ['-C', dir, 'check-ignore', '-q', '--no-index', '--', absPath], {
+      stdio: 'ignore',
+      timeout: 2000,
+    })
+    return true
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -1093,14 +1152,55 @@ try {
     }
     const st = loadState()
     if (!st) process.exit(0)
-    // 并发改动硬门：其他会话窗口内有活动时按 GUARDIAN_CONCURRENCY_MODE 处置。
-    // worktree 内路径豁免——已隔离进 worktree 的会话继续干活不再被拦（EnterWorktree 与
-    // 手动 git worktree add 到 .claude/worktrees/ 两条路都在此前缀下）。
-    // 租约冲突（leaseNote 非空）时跳过：工作空间级冲突 lease 已给精确处置（等对方/接管），不重复拦。
-    if (CONCURRENCY_MODE !== 'off' && !leaseNote && !rel.startsWith('.claude/worktrees/')) {
+    // 主工作区写门：主检出是集成检出，写项目内文件前先派生 worktree；
+    // gitignore 覆盖的协作产物放行；linked worktree 内直接放行。
+    // 租约冲突（leaseNote 非空）时让位：工作空间级冲突 lease 已给精确处置（等对方/接管）。
+    const where = checkoutKind(root)
+    // 隔离建议里的分支名前缀：本会话前 8 位，取不到用占位符
+    const sessionTag = sid ? `session-${sid.slice(0, 8)}` : 'session-<会话前8位>'
+    if (MAIN_WRITE_MODE !== 'off' && !leaseNote && where === 'main' && !isIgnoredPath(root, file)) {
+      const note =
+        `主工作区是集成检出，不承载写操作：${rel}\n` +
+        `先派生 worktree 再改：用 EnterWorktree 工具，name 传 ${sessionTag}-<任务短名>；` +
+        `没有这个工具就 git worktree add -b ${sessionTag}-<任务短名> .claude/worktrees/${sessionTag}-<任务短名>。\n` +
+        `已写下的改动一并带过去：优先临时 WIP 提交；必须暂存时用带唯一标记的 git stash push -u -m <标记>，` +
+        `进 worktree 后 apply 对应 sha，不用 pop。\n` +
+        `确需在主工作区写，把 GUARDIAN_MAIN_WRITE_MODE 设为 remind 或 off。`
+      logEvent(
+        root,
+        {
+          plugin: 'guardian',
+          hook: 'write-guard',
+          event: 'PreToolUse',
+          file_path: clip(rel, 120),
+          action: MAIN_WRITE_MODE === 'deny' ? 'main-checkout-deny' : 'main-checkout-remind',
+        },
+        payload,
+      )
+      if (MAIN_WRITE_MODE === 'deny') {
+        process.stdout.write(
+          JSON.stringify({
+            hookSpecificOutput: {
+              hookEventName: 'PreToolUse',
+              permissionDecision: 'deny',
+              permissionDecisionReason: note,
+            },
+          }),
+        )
+        process.exit(0)
+      }
+      concurrencyNote = note
+    }
+    // 并发改动硬门：仅在拿不到 worktree 上下文（非 git 项目）或主工作区写门关闭时兜底。
+    // 写门开启时 linked worktree 内不再互相拦（各写各的树，冲突留给归并）。
+    const legacyConcurrency = where === 'unknown' || MAIN_WRITE_MODE === 'off'
+    if (
+      CONCURRENCY_MODE !== 'off' &&
+      !leaseNote &&
+      legacyConcurrency &&
+      !rel.startsWith('.claude/worktrees/')
+    ) {
       const concurrent = detectConcurrentSessions(st.ackedSessions)
-      // 隔离建议里的分支名前缀：本会话前 8 位，取不到用占位符
-      const sessionTag = sid ? `session-${sid.slice(0, 8)}` : 'session-<会话前8位>'
       // 证据分级：窗口内真的写过文件（writers）才够 deny；纯活动痕迹（重启残留/收工/纯读）只提醒一次。
       // 并发文案统一并进流程尾部的 conflictText 输出点（ctx 内部会 exit，在 saveState 前调用会截断记账）
       const writers = concurrent.filter((c) => c.wrote)

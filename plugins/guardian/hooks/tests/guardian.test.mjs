@@ -1,6 +1,7 @@
 // guardian.test.mjs —— guardian 哨兵引擎测试（stdin 模拟 + 协议断言 + 异常留痕元检查）。
 import { test, after } from 'node:test'
 import { strictEqual, ok, doesNotThrow } from 'node:assert'
+import { execFileSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -55,6 +56,21 @@ function mkHomeProject(prefix) {
   const p = mkdtempSync(join(homedir(), prefix))
   homeProjects.push(p)
   return p
+}
+
+/** 独立 git 仓库（home 下，避开 scratch 豁免）：主工作区写门靠 --git-dir / --git-common-dir 判定检出。 */
+function mkGitRepo() {
+  const root = mkHomeProject('guardian-git-')
+  const git = (...args) => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@example.com')
+  git('config', 'user.name', 'test')
+  writeFileSync(join(root, '.gitignore'), '.claude/todo/\n')
+  mkdirSync(join(root, 'src'), { recursive: true })
+  writeFileSync(join(root, 'src', 'seed.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'seed')
+  return root
 }
 
 const sid = (n) => `sid-${n}`
@@ -486,6 +502,42 @@ test('写冲突：同会话或超过 10 分钟不提示', () => {
   })
   strictEqual(r.stdout, '')
   cleanupRoot(root)
+})
+// ── 主工作区写门 ───────────────────────────────────────────────────────────────
+test('主工作区写门：deny 拦项目内文件并指路 worktree', () => {
+  const dir = setup()
+  const repo = mkGitRepo()
+  const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_WRITE_MODE: 'deny',
+  })
+  strictEqual(r.code, 0)
+  const out = JSON.parse(r.stdout).hookSpecificOutput
+  strictEqual(out.permissionDecision, 'deny')
+  ok(out.permissionDecisionReason.includes('主工作区是集成检出'), out.permissionDecisionReason)
+  ok(out.permissionDecisionReason.includes('EnterWorktree'), out.permissionDecisionReason)
+})
+test('主工作区写门：gitignore 覆盖的协作产物放行', () => {
+  const dir = setup()
+  const repo = mkGitRepo()
+  const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, '.claude/todo/note.md')), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_WRITE_MODE: 'deny',
+  })
+  strictEqual(r.stdout, '')
+})
+test('主工作区写门：linked worktree 内放行', () => {
+  const dir = setup()
+  const repo = mkGitRepo()
+  const wt = join(repo, '.claude', 'worktrees', 'task-a')
+  execFileSync('git', ['-C', repo, 'worktree', 'add', '-q', '-b', 'session-test-task-a', wt], {
+    stdio: 'ignore',
+  })
+  const r = runHook(GUARD, ['prewrite'], writePayload(wt, join(wt, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_WRITE_MODE: 'deny',
+  })
+  strictEqual(r.stdout, '')
 })
 test('Stop 写 catchup，SessionStart 注入接续摘要', () => {
   const dir = setup()

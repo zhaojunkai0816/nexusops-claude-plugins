@@ -33,7 +33,7 @@ __pycache__/
 *.pyc
 
 # Node 依赖与运行时缓存(lucide-icons skill 本地试跑时产生)
-node_modules/
+node_modules
 plugins/lucide-icons/skills/lucide-icons/cache/
 
 
@@ -44,6 +44,7 @@ plugins/*/evals/results/
 external_plugins/*/evals/results/
 # 插件产出物报告根(报告/评估/演练结果,本地数据不进 git)
 .claude/reports/
+.claude/worktrees/
 
 # 旧版 Python hook 的状态文件残留(状态文件方案已废弃,hook 只走 stdout/退出码)
 .claude/hook-status/

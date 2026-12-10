@@ -6,7 +6,7 @@
 
 | 事件                 | matcher                     | mode       | 行为                                                                                                                                                                                            |
 | -------------------- | --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | prewrite   | 写前检查：并发改动硬门——其他会话窗口内写过文件 → deny 逼转 worktree，纯活动只提醒（见「并发改动硬门」）；交付/规格工作空间先过租约闸门（见「工作空间租约」）；同时记入文件改动记录与跨会话改动流、交接文件落盘留痕 |
+| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | prewrite   | 写前检查：主工作区写门——主检出写项目内文件 → 按 `GUARDIAN_MAIN_WRITE_MODE` 提醒或拦，指路先派生 worktree（非 git 项目回落并发门，见「主工作区写门」）；交付/规格工作空间先过租约闸门（见「工作空间租约」）；同时记入文件改动记录与跨会话改动流、交接文件落盘留痕 |
 | `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
 | `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
 | `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 并发会话知情放行（并发门 deny 的重新授权出口；文件改动记录保留，在场并发源记入确认表）                                                                                    |
@@ -45,9 +45,26 @@
 
 摘要只做结构化提示，不是交接文件；复杂中断仍走 [handoff 模板](references/handoff-template.md)。
 
-### 并发改动硬门（PreToolUse，按证据分级）
+### 主工作区写门（PreToolUse）
 
-并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。写前检查 hook 在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置：
+主检出是集成检出，不承载写操作。写前检查在**每次写文件前**判定会话 cwd：`git rev-parse --git-dir` 与 `--git-common-dir` 指向同一目录即主工作区，不同即 linked worktree。
+
+| 位置 | 处置 |
+| --- | --- |
+| 主工作区写项目内文件 | `GUARDIAN_MAIN_WRITE_MODE=deny` 拒绝写入，reason 指路先派生 worktree；`remind`（默认）同文案只提醒；`off` 关闭本门 |
+| 主工作区写 gitignore 覆盖的路径（`.claude/logs`、`.claude/todo` 等协作产物与构建输出） | 放行 |
+| linked worktree | 放行，各写各的树，冲突留给归并 |
+| 非 git 项目 | 回落并发改动硬门（见下节） |
+
+deny reason 指路「先派生 worktree 再改（EnterWorktree 工具优先，没有就手动 git worktree add，分支名 `session-<本会话前8位>-<任务短名>`）」，并给出已写改动的迁移方式：优先临时 WIP 提交，必须暂存时用带唯一标记的 `git stash push -u -m`，进 worktree 后 apply 对应 sha，不用 pop（stash 栈全仓共享）。确需在主工作区写，把 `GUARDIAN_MAIN_WRITE_MODE` 设为 `remind` 或 `off`。
+
+- **持续拦**：deny 后继续写主工作区会持续被拦，直到转 worktree 或改配置。
+- **租约冲突让位**：交付/规格工作空间冲突由租约闸门给精确处置，主工作区写门不重复拦。
+- 自身会话跳过；分层上与编辑期同文件提示、提交期跨会话暂存拦截互补。
+
+### 并发改动硬门（非 git 项目回落）
+
+并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。旧并发门在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置；主工作区写门关闭（`off`）或项目不是 git 仓库时生效：
 
 | 证据（`GUARDIAN_ACTIVE_MIN` 窗口内，默认 10 分钟） | 处置 |
 | --- | --- |
@@ -140,7 +157,8 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 | `GUARDIAN_CONTEXT_WARN`    | 60                           | 上下文水位提醒阈值（%）                                                                                                                                    |
 | `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
-| `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门：`deny`（写过文件才拦，拦到转 worktree 或用户确认）/ `remind` / `off`                                                                        |
+| `GUARDIAN_MAIN_WRITE_MODE` | remind                       | 主工作区写门：`deny`（主检出写项目内文件直接拦，逼转 worktree）/ `remind` / `off`（关闭，回落并发门）                                                        |
+| `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门（非 git 项目或主工作区写门 off 时）：`deny`（写过文件才拦，拦到转 worktree 或用户确认）/ `remind` / `off`                                    |
 | `GUARDIAN_ACTIVE_MIN`      | 10                           | 并发窗口（分钟）：写过文件 → deny，纯活动痕迹 → 一次性提醒（宽松值即可，纯活动误报只是一条提醒）                                                          |
 | `GUARDIAN_MODEL_WINDOWS`   | 空                           | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时  |
 | `HANDOFF_AUTOSPAWN`        | 1                            | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭                                                                                  |

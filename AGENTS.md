@@ -70,13 +70,15 @@ nexusops-plugins/
 - 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志 `~/.nexusops/logs`。
 - 第三方收录插件整目录不检、脚本原样保留。
 
-### 工作树隔离（会提交的活不与别人的未提交改动共享工作树）
+### 工作树隔离（写文件前先派生 worktree）
 
-- 开工前看工作区。本任务会产生提交（发版 / 提交入库文件），且工作区存在任何未提交改动（含未跟踪、含其他会话的改动）→ 从当前分支最新本地提交派生 worktree（分支 `session-<会话前8位>-<任务短名>`，如 `session-d57cf133-worktree-naming`；会话前 8 位取 `nexusops-host session-id`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支。
-- 工作区干净，或任务纯只读、不产生提交 → 留在主工作区。
+- 主工作区是集成检出，不承载写操作。会话在写第一个项目内文件之前，从当前分支最新本地提交派生 worktree（分支 `session-<会话前8位>-<任务短名>`，如 `session-d57cf133-worktree-naming`；会话前 8 位取 `nexusops-host session-id`；Claude Code 会话优先用 EnterWorktree 工具，name 传同款分支名），改动 / 验证 / 提交都在工作树分支。建树后跑 `bash scripts/worktree-setup.sh` 补齐 node_modules 与 project.local.yaml（EnterWorktree 建树同样适用）。
+- 判据是写动作，不是开工时的 git status：读代码、只读排查留在主工作区；一旦要落文件，先开 worktree。主工作区保持干净，任何分支完成即可合回，不互相等待。
+- 不入库的协作产物（`.claude/logs/`、`.claude/todo/`、`.claude/memory/`、`.claude/handoff/`）可直接写主工作区，不触发隔离。
 - 主工作区不 `git add`、不提交：索引与门禁全仓共享，并发会话的提交会互相卷带、互相拦截，文件不重叠也不行。
-- 收尾与清理：提交后确认干净（残留停下清点，不 `--force`）→ 能立即合回就 `git merge --no-ff`，否则在 `.claude/todo/<日期>-merge-pending.md` 记一行；开工先扫 merge-pending 与 `git branch --list 'session-*'`，冲突停下报告，不擅自 stash。合并后 `git worktree remove <路径>` + `git branch -d`，不留僵尸 worktree；挂 merge-pending 的先保留，交接合并完成后同样清掉。
+- 收尾与清理：提交后在 worktree 内确认干净（残留停下清点，不 `--force`）→ `bash scripts/worktree-merge.sh <分支>` 合回；主工作区不干净或冲突时脚本停下并列出阻塞文件，在 `.claude/todo/<日期>-merge-pending.md` 记一行。开工先扫 merge-pending 与 `git branch --list 'session-*'`，冲突停下报告。合并后 `git worktree remove <路径>` + `git branch -d`，不留僵尸 worktree；挂 merge-pending 的先保留，交接合并完成后同样清掉。
 - 主工作区里非本会话的未提交改动不 stash、不覆盖、不代为提交，交所属会话收口；用户裁定另一分支 / worktree 为主时，按裁定清理主工作区副本。
+- 误在主工作区写下的改动迁到 worktree：优先临时 WIP 提交；必须暂存时 `git stash push -u -m "<唯一标记>"`，进 worktree 后用 `git stash apply <sha>` 恢复并 drop 该条（stash 栈全仓共享，禁裸 `git stash pop`，避免取走其他会话的条目）。
 
 ## 发版与提交
 
