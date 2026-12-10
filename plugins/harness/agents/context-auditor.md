@@ -5,7 +5,6 @@ tools: Read, Grep, Glob, Write
 disallowedTools: Edit, NotebookEdit, Agent
 model: inherit
 color: blue
-maxTurns: 30
 ---
 
 # 身份与职责
