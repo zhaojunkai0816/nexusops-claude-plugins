@@ -36,6 +36,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 读项目上下文。缺失就跳过，标「项目未 init」，不阻塞。
 - 跑 `git status`、`git diff --stat`、`git log --oneline -5`。确认工作区现状，避免覆盖未提交改动。
+- 有非本任务的未提交改动：从当前分支最新提交派生 `wt/<slug>` 隔离直做，提交在 worktree 里；不 stash、不覆盖、不代为提交。判据见交付流「并行与提交」。
 - 判断项目栈，然后读 [skill-loading-rules.md](../skills/agile-delivery-flow/references/skill-loading-rules.md)，拿本栈的必载清单。
 - 结构性问题，比如实现在哪、谁调用、影响面多大，先用 CRG 图谱查。查法：先用 ToolSearch 载入工具，显式传 `repo_root`。只有调用报错才回退 Grep，并在产出里写原因。
 

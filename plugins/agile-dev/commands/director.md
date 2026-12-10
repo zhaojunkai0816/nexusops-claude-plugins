@@ -10,13 +10,14 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 开工
 
-开工先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。然后做五件事：
+开工先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。然后做六件事：
 
-1. 用 TodoWrite 建阶段清单，按单元或波次跟踪。
-2. 向用户预告要拍板的点：门控结论只有三种、部署前先确认、返工最多 3 轮、大批量有几个单元和几波。
-3. 把 `$ARGUMENTS` 当自由文本读。缺关键项用 AskUserQuestion 问。
-4. 交付卡只落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。
-5. 收尾给下一步能直接粘贴的命令，并附一行理由。
+1. 检查工作区：有非本交付的未提交改动，就从当前分支最新提交派生 `wt/<deliveryId>` 隔离推进，或停下问用户；不 stash、不覆盖、不代为提交。判据见交付流「并行与提交」。
+2. 用 TodoWrite 建阶段清单，按单元或波次跟踪。
+3. 向用户预告要拍板的点：门控结论只有三种、部署前先确认、返工最多 3 轮、大批量有几个单元和几波。
+4. 把 `$ARGUMENTS` 当自由文本读。缺关键项用 AskUserQuestion 问。
+5. 交付卡只落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。
+6. 收尾给下一步能直接粘贴的命令，并附一行理由。
 
 门控结论只有三种：
 
