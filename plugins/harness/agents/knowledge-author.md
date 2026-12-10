@@ -5,7 +5,6 @@ tools: Skill, Read, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph
 disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: magenta
-maxTurns: 25
 skills:
   - harness:harness-knowledge
 ---
