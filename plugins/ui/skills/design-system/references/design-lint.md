@@ -100,7 +100,7 @@ export default [
 - `ignores` 必须排除 `src/styles/generated/**`（生成物允许含裸值）与测试文件（快照 / 固定值）。
 - 组件库不是 antd 的项目删掉 antd 规则，换成实际禁用的库。
 - 图标层路径按项目实际改。
-- 规则命中即 Gate1 红。
+- 规则命中即门禁红。
 - 禁以 eslint-disable 局部绕过设计红线，误报改选择器作用域。
 
 ## 三、Vue / 纯前端适配
@@ -125,7 +125,7 @@ export default [
 
 ## 五、门禁接线
 
-- `pnpm lint`（Gate1）已包含本配置。
+- `pnpm lint` 已包含本配置。
 - `--max-warnings=0` 可选，设计红线一律 error，不设 warn。
 - pre-commit / CI 与 `nexusops-plugins lint` 并行跑：前者管项目设计红线，后者管跨项目技术红线。
 - 新增设计约束时同步加规则。

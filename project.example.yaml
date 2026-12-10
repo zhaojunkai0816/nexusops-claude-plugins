@@ -2,7 +2,7 @@
 #
 # 复制为 project.yaml 填团队共享配置（入库）；机器私有值另建 project.local.yaml
 # （同结构，gitignore，读取时深合并覆盖 project.yaml）。
-# 顶层键固定 nexusops，按消费方分节：project / preset / rules / exemptions / knowledge / refactor / autotest_loop / mutation / env。
+# 顶层键固定 nexusops，按消费方分节：project / preset / rules / version / exemptions / knowledge / refactor / autotest_loop / mutation / code_review_graph / env。
 # 解析统一由 nexusops-plugins CLI 负责（bash hook 不解析 YAML）。规范见 .claude/rules/plugin-config.md。
 
 nexusops:
@@ -29,7 +29,11 @@ nexusops:
     scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
-  # ② 规则豁免：nexusops-knowledge docs check 与 scripts/repo-lint.py 共读同一份
+  # ② 版本模块（选装，单开关；方法论见 ainmm:version-management）
+  version:
+    enabled: false                # true = SemVer 发版流程 + version-freeze 门禁（Maven 字面布局叠加 pom-sync）；false / 省略 = 不启用，不检查、不阻塞。不生成 rules/versioning.md
+
+  # ③ 规则豁免：nexusops-knowledge docs check 与 scripts/repo-lint.py 共读同一份
   exemptions:
     # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check / repo-lint 各自消费本域规则）。
     # 例：
@@ -45,9 +49,9 @@ nexusops:
       tombstone:
         exempt_headings: []
         skip_commands: []         # 跳过检查的命令目录，如 [ainmm]
-      skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[skills, skill-design]]
+      skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[component-cli, component-cli]]
 
-  # ③ 知识库：保鲜 / 审计与整理（/ainmm:knowledge-organize）
+  # ④ 知识库：保鲜 / 审计与整理（/ainmm:knowledge-organize）
   knowledge:
     enabled: true
     notes: []                     # 项目写作引导（text/author），注入生成与整理子代理
@@ -61,10 +65,10 @@ nexusops:
       max_rounds: 2               # 审计→执行→复核迭代上限
       batch_size: 3               # 并行子代理数
 
-  # ④ refactor 插件项目级配置（scope / commands / baseline 策略；机器私有值本节放 project.local.yaml）
+  # ⑤ refactor 插件项目级配置（scope / commands / baseline 策略；机器私有值本节放 project.local.yaml）
   refactor: {}
 
-  # ⑤ autotest-loop 覆盖率闭环采集（nexusops-autotest-loop-cli 消费；项目名读 project.name）
+  # ⑥ autotest-loop 覆盖率闭环采集（nexusops-autotest-loop-cli 消费；项目名读 project.name）
   autotest_loop:
     enabled: false                # true 才注入采集配置
     # unit:                       # 单元测试覆盖率
@@ -84,7 +88,7 @@ nexusops:
     #     source_root: .
     #   tests: [reports/junit.xml]
 
-  # ⑥ 变异测试：源码变异（栈原生配置）+ AC 样例变异（自动化测试工程 tests/mutation）
+  # ⑦ 变异测试：源码变异（栈原生配置）+ AC 样例变异（自动化测试工程 tests/mutation）
   mutation:
     enabled: false                # true 才启用变异作业
     # source:                     # 源码变异；引擎配置优先写栈原生文件（pom.xml / stryker.config.json / pyproject.toml）
@@ -100,14 +104,14 @@ nexusops:
     #   examples: autotest/tests/mutation/examples
     #   runner: ""
 
-  # ⑦ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
+  # ⑧ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
   code_review_graph:
     enabled: false                # true 才装 post-commit hook、提交即增量更新图谱
     # repos: [repo-a, repo-b]     # 多仓工作区：子仓库目录名列表；省略 = 单仓
     # workspace_root: ""          # 多仓父路径；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
     # repo_root: ""               # 单仓仓库路径覆盖；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
 
-  # ⑧ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
+  # ⑨ 机器私有 KEY→value 展平（hook 用 `eval "$(nexusops-plugins env)"` 读取）
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-plugins

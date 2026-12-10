@@ -77,7 +77,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 ## 四、漂移门
 
 - `package.json` 增加 `tokens:generate` / `tokens:check`。
-- Gate1 必跑 `pnpm tokens:check`。
+- lint 阶段必跑 `pnpm tokens:check`。
 - 生成物入库，clone 后无需先跑生成。
 - pre-commit / CI 跑 `check`，漂移即拦。
 - 改令牌唯一流程：改 JSON → `pnpm tokens:generate` → 跟进受影响组件 → JSON 与生成物一起提交。
@@ -96,13 +96,13 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 3. 全局 CSS 手写令牌块替换为 `@import './generated/tokens.generated.css'`。
 4. 项目自有别名映射（如 shadcn 变量）改为引用生成变量。
 5. 跑 `generate`，逐页回归，删掉旧令牌字面值。
-6. 加 `tokens:check` 到 Gate1 / pre-commit。
+6. 加 `tokens:check` 到 lint 或 pre-commit。
 7. `scripts/design-tokens.mjs` 是机械件：项目对账时与插件现行版本逐字比对，不同默认覆盖。
 
 ## 七、多前端布局
 
 - 单应用：根 `design-tokens.json` + `src/styles/generated/`。
-- Monorepo：根 JSON 唯一，每个前端各自生成到自己的 `src/styles/generated/`，Gate1 各跑一次 `check`。
+- Monorepo：根 JSON 唯一，每个前端各自生成到自己的 `src/styles/generated/`，前端各自跑一次 `check`。
 - 后端 / 文档需要色值时读 JSON，不另建副本。
 
 ## 红线

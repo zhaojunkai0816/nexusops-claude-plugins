@@ -1,98 +1,67 @@
 # 知识库保鲜与深度审计
 
-知识库审计分两层：确定性信号管「有没有、规不规范」，语义复核管「够不够深、说法对不对」。两层各管一段，不互相替代。
+知识库审计分两层：确定性信号管「有没有、规不规范」，语义复核管「够不够深、说法对不对」，两层各管一段、不互相替代。体检范围是结构、覆盖、深度、格式、保鲜、过程泄漏六维；判断文档是否过期看自身年龄轴与引用对象轴，是否达标看深度契约；产出按 P0/P1/P2 分级排序，给可执行的验收记分卡。只诊断不改文档的入口是 `/ainmm:knowledge-audit`。
 
-## 适用
+## 原则
 
-- 全库或局部知识库体检：结构、覆盖、深度、格式、保鲜、过程泄漏六维。
-- 判断文档是否过期（自身年龄轴 + 引用对象轴）、是否达到深度契约。
-- 为整理动作分级排序（P0/P1/P2），给出可执行的验收记分卡。
-- 直接入口：`/ainmm:knowledge-audit`（只诊断，不改文档）。
-
-## 核心原则
-
-- 确定性优先：能机器判的用确定性检查，模型只解释与判断语义。
-- 深度按文档类型：各类型有各自必含小节，不用一套标准套所有文档。
+- 确定性优先：机器能判的用确定性检查，模型只解释与判断语义。
+- 深度按文档类型：各类型有各自必含内容，不用一套标准套所有文档。
 - 确认态保护：带 `confirmed` 的文档只给 diff，禁止直接覆盖。
-- 不自动删：过期 / 重复 / 无主文档标 `delete-candidate`，由人工核对存活副本与证据后处置。
+- 不自动删：过期、重复、无主文档标 `delete-candidate`，由人工核对存活副本与证据后处置。
 
-## 1. 保鲜与废弃
+## 保鲜与废弃
 
 ### 过期与废弃
 
-- 过期即删，取代才标废：
-  - 过时知识文档默认直接删（git 兜底）。
-  - 被取代且仍有存活引用时：文头状态改 `deprecated` 并注明被哪篇取代，到期复核后删除。
-  - 删除动作不自动执行，由人工核对存活副本与证据后决定。
+过期即删，取代才标废。过时知识文档默认直接删（git 兜底）；被取代且仍有存活引用的，文头状态改 `deprecated` 并注明取代者，到期复核后删除。删除动作不自动执行，由人工核对存活副本与证据后决定。
 
-### 漂移检测
+### 漂移与新鲜度
 
-- 协议挂载文档：`nexusops-knowledge docs drift` 读 `source_files` + `anchor_commit`。
-  - 两级比对：直接命中 + 图谱波及弱信号。
-  - 消费：项目上下文对账与架构健康检查的时效性检查。
-  - 排除：vendor 快照 / 第三方资料目录用 `--exclude` 跳过。
-  - 项目级默认排除配 `project.yaml` 的 `nexusops.knowledge.freshness.exclude`。
-- 对象轴新鲜度：`nexusops-knowledge freshness` 补无协议文档与 `.claude/memory/`。
-  - 引用源文件最后 git 提交晚于条目日期（默认 +1 天缓冲）→ `possibly_stale`。
-  - 判据不可得（未跟踪 / 无日期锚点 / 未检出关联源）如实 `unknown`，不猜。
-  - 源文件新鲜度只认 git 提交时间，mtime 禁用（clone 场景全量假阳性）；gitignore 忽略项自动剔除，memory 显式纳入例外。
+协议挂载文档跑 `nexusops-knowledge docs drift`，读 `source_files` 与 `anchor_commit` 做两级比对（直接命中加图谱波及弱信号）。用 `--exclude` 跳过 vendor 快照与第三方资料目录，项目级默认排除配 `project.yaml` 的 `nexusops.knowledge.freshness.exclude`。
 
-### 对账与升维
+无协议文档与 `.claude/memory/` 的对象轴新鲜度跑 `nexusops-knowledge freshness`：源文件最后 git 提交晚于条目日期（默认加 1 天缓冲）判 `possibly_stale`；判据不可得（未跟踪、无日期锚点、未检出关联源）如实 `unknown`，不猜。源文件新鲜度只认 git 提交时间，mtime 禁用（clone 场景全量假阳性）；gitignore 忽略项自动剔除，memory 显式纳入例外。
 
-- 派生镜像直接删：字段表 / 端点清单 / 列字典 / 依赖树这类可推导内容删掉读源（代码 / DDL / OpenAPI / 构建文件 / CRG）。
-- 时效对账（项目上下文对账执行）：
-  - 知识地图 ↔ 实际目录一致性。
-  - 协议挂载文档 `confirmed` 久远走 `docs drift`；无协议文档与 memory 的对象轴由 `freshness` 出确定性清单。
-  - 文头元数据行缺失 / 不完整、状态 `deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接 → 一并提示。
-- 下沉与上浮：
-  - 某类知识 ≥3 次被引用 / 踩坑 → 提示升维（进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程）。
-  - AGENTS.md 里展开过长的知识 → 下沉 docs、留一行链接。
+### 对账与固化
 
-## 2. 知识文档深度契约
+派生镜像直接删，字段表、端点清单、列字典、依赖树这类可推导内容删掉读源。时效对账在项目上下文对账时执行，一并提示这些偏差：知识地图与实际目录不一致、协议挂载文档 `confirmed` 久远、无协议文档与 memory 的对象轴未纳管、文头元数据缺失或不完整、`deprecated` 仍被当有效引用、flows 缺校准状态、spec 缺反向 story 链接。
 
-「够深」不是行数，是该类型必须回答的问题都回答了，且结构性断言带证据。低于契约 = thin，进入重写 / 补全。
+某类知识被引用或踩坑 ≥3 次，提示固化进 rules 红线或 AGENTS.md 约定，走 self-improving 固化流程；AGENTS.md 里展开过长的知识下沉 docs、留一行链接。
 
-| 文档类型 | 必含内容 | 不合格信号 |
-| --- | --- | --- |
-| `architecture/` | 上下文与边界、L1/L2 视图、关键决策与取舍、失败模式、部署 / 拓扑、证据模型 | 只有分层图 + 口号；无证据；无失败路径 |
-| `flows/` | 触发 / 前置条件、步骤时序（带 `file:line`）、状态流转、异常 / 补偿、可观测点 | 只画正常路径；无异常分支 |
-| `services/` | 职责边界、契约语义（错误语义/幂等/兼容承诺）、依赖与所有权、限流 / SLA | 出现端点/字段/错误码清单；模块/类落点清单；缺行为语义与对外承诺 |
-| `domain/` | 术语消歧表、业务不变式（编号）、状态机、规则与 why、反例 | 只有名词解释；why 凭代码臆断 |
-| `sop/` | 前置条件、步骤（命令 + 确认点）、完成判据、异常 / 回退、`owner` / `last_verified` | 只有步骤列表；超期未复核；步骤与脚本双写 |
-| `troubleshooting/` | 环境 / 版本、现象、原始错误（脱敏原文）、根因、处理、复验 | 只有结论无原始错误；无复验；同根因第 2 次复现仍未抽 SOP |
-| `ui/` | 页面 / 路由、交互流程、状态（loading/empty/error）、组件与视觉令牌、a11y | 只有截图 / 线框 |
-| 根 `docs/README.md` | 知识库怎么用 + 目录表 + 知识地图 + 跨目录约定 | 逐文件枚举；状态跟踪；单目录规范 |
-| `decisions/` | 背景、备选与否决理由、结论、后果 / 兼容原因 | 只有结论；记录任务 / 计划 |
+## 各类型深度契约
 
-- 数据架构：ER / 约束 / 索引推导按 `architecture/` 契约核；字段 / 列结构与 DDL 以模型代码 / 迁移脚本为唯一真相源。
-- 需求流文档（`requirements/` / `spec/` / `backlog/`）：只判结构 / 格式 / 保鲜 / 过程泄漏。
-  - 内容深度不在本契约内，契约归 `product-design:requirements-design` 的 `requirements-lifecycle`。
-- 业务 why 代码里没有 → 标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。
-- 豁免：`glossary.md`（术语表）是词条清单不是结构化知识文档，不做深度契约。
+「够深」不是行数，是该类型必须回答的问题都回答了，且结构性断言带证据。低于契约记 thin，进入重写或补全。
 
-## 3. 审计六维
+- `architecture/` 必含上下文与边界、L1/L2 视图、关键决策与取舍、失败模式、部署与拓扑、证据模型；只有分层图加口号、无证据、无失败路径算不合格。
+- `flows/` 必含触发与前置条件、带 `file:line` 的步骤时序、状态流转、异常与补偿、可观测点；只画正常路径、无异常分支算不合格。
+- `services/` 必含职责边界、契约语义（错误语义、幂等、兼容承诺）、依赖与所有权、限流与 SLA；出现端点、字段或错误码清单，或模块与类落点清单，或缺行为语义与对外承诺算不合格。
+- `domain/` 必含术语消歧表、带编号的业务不变式、状态机、规则与 why、反例；只有名词解释或 why 凭代码臆断算不合格。
+- `sop/` 必含前置条件、步骤（命令加确认点）、完成判据、异常与回退、`owner` 与 `last_verified`；只有步骤列表、超期未复核或步骤与脚本双写算不合格。
+- `troubleshooting/` 必含环境与版本、现象、脱敏原文的原始错误、根因、处理、复验；只有结论无原始错误、无复验，或同根因第 2 次复现仍未抽 SOP 算不合格。
+- `ui/` 必含页面与路由、交互流程、loading/empty/error 状态、组件与视觉令牌、a11y；只有截图或线框算不合格。
+- 根 `docs/README.md` 必含知识库怎么用、目录表、知识地图、跨目录约定；逐文件枚举、状态跟踪、单目录规范算不合格。
+- `decisions/` 必含背景、备选与否决理由、结论、后果与兼容原因；只有结论或记录任务计划算不合格。
 
-`/ainmm:knowledge-audit` 与 `/ainmm:knowledge-organize` 的验收基准。确定性信号用 `nexusops-knowledge docs check` / `docs drift` / `nexusops-knowledge audit`，语义复核由子代理读正文 + 一跳引用。
+数据架构的 ER、约束、索引推导按 `architecture/` 契约核，字段与列结构、DDL 以模型代码或迁移脚本为唯一真相源。需求流文档（`requirements/`、`spec/`、`backlog/`）只判结构、格式、保鲜与过程泄漏，内容深度契约归 `product-design:requirements-design` 的 `requirements-lifecycle`。业务 why 代码里没有就标 `unknown` 并列入「待人工补充」，不编造；「代码上是什么」必须有 `file:line` 或链接证据。`glossary.md` 是词条清单不是结构化知识文档，不做深度契约。
 
-| 维度 | 判定 | 确定性证据 |
-| --- | --- | --- |
-| 结构 | 规范目录 / 命名 / 落位；自造目录、错位文件、spec 镜像、ADR 命名 | `docs check` + [structure.md](structure.md) |
-| 覆盖 | 模块 / 服务 / 表 / 域 / 链路 / UI / 操作流程 / 故障案例 是否有对应文档；covered / thin / missing | CRG 模块与链路清单 + 代码扫描 + 目标计划 |
-| 深度 | 「知识文档深度契约」节契约逐项核 | `nexusops-knowledge audit` 的 `required_sections` / `depth_score` + 语义复核 |
-| 格式 | frontmatter schema（入口 `docs/README.md` 与目录 README 免）、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构 | `docs check` + `nexusops-knowledge audit` 的 `prose` 指标 |
-| 保鲜 | `source_files` / `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管 | `nexusops-knowledge docs drift` |
-| 过程泄漏 | `.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句 | `nexusops-knowledge audit` + `docs check` |
+## 审计六维
 
-## 4. 整理动作
+`/ainmm:knowledge-audit` 与 `/ainmm:knowledge-organize` 的验收基准。确定性信号用 `nexusops-knowledge docs check`、`nexusops-knowledge docs drift` 与 `nexusops-knowledge audit`；语义复核由子代理读正文加一跳引用。逐维看：
 
-| 动作 | 用途 | 执行约束 |
-| --- | --- | --- |
-| `normalize-header` | frontmatter / 保鲜字段 / 链接 / docs/README 目录表与知识地图规范化；入口 README 只规范正文与目录表，不补文头 | 全量执行；`confirmed` 文档只给 diff |
-| `replace-process-ref` | 过程产物引用改为长期载体（ADR/docs）或就地蒸馏结论 | 过程产物结论已由长期载体接管时删引用；否则先蒸馏 |
-| `move` | 错位文档归位 | `git mv` 保历史；同批修相对链接 |
-| `merge` / `split` | 重复合并 / 超大拆分 | 保留信息全的一份；拆分后 README 总览 + 每域一文件 |
-| `generate` | 覆盖缺口补不可推导的知识 | 用 `docs new <type>` 建骨架再填；派生清单不生成；业务 why 留白待人工 |
-| `rewrite` / `expand` | thin / 占位文档重写或补节 | 子代理按域加载方法论；证据回源 |
-| `delete-candidate` | 过期 / 重复 / 无主文档 | 本命令不删，人工核对存活副本 / 证据后处置 |
+- 结构：规范目录、命名与落位是否合规，自造目录、错位文件、spec 镜像、ADR 命名是否规范；确定性证据 `docs check` 与 [structure.md](structure.md)。
+- 覆盖：模块、服务、表、域、链路、UI、操作流程、故障案例是否有对应文档，分 covered、thin、missing；靠 CRG 模块与链路清单、代码扫描与目标计划。
+- 深度：逐项核各类型深度契约；确定性证据取 `nexusops-knowledge audit`，语义复核补判读。
+- 格式：frontmatter schema（入口 `docs/README.md` 与目录 README 免）、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构；确定性证据 `docs check` 与 `nexusops-knowledge audit`。
+- 保鲜：`source_files` 与 `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管；确定性证据 `nexusops-knowledge docs drift`。
+- 过程泄漏：`.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句；确定性证据 `nexusops-knowledge audit` 与 `docs check`。
 
-整理完成后跑「审计六维」节复核；不达标只对剩余缺口再迭代（默认最多 2 轮），仍不达标如实列残留，不硬凑。
+## 整理动作
+
+- `normalize-header`：规范化 frontmatter、保鲜字段、链接与 docs/README 目录表知识地图；全量执行，`confirmed` 文档只给 diff。
+- `replace-process-ref`：把过程产物引用改为长期载体（ADR 或 docs），或就地蒸馏结论；过程产物结论已由长期载体接管时删引用，否则先蒸馏。
+- `move`：错位文档归位，用 `git mv` 保历史，同批修相对链接。
+- `merge` 或 `split`：重复合并、超大拆分；保留信息全的一份，拆分后 README 总览加每域一文件。
+- `generate`：覆盖缺口补不可推导的知识；用 `docs new <type>` 建骨架再填，派生清单不生成，业务 why 留白待人工。
+- `rewrite` 或 `expand`：thin 或占位文档重写、补节；子代理按域加载方法论，证据回源。
+- `delete-candidate`：过期、重复、无主文档；本命令不删，人工核对存活副本与证据后处置。
+
+整理完成后重跑审计六维复核，不达标只对剩余缺口再迭代（默认最多 2 轮），仍不达标如实列残留，不硬凑。

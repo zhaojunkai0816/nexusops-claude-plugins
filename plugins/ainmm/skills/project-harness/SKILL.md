@@ -1,59 +1,68 @@
 ---
 name: project-harness
-description: "用户要「设计/审计项目 harness、定验证门禁、生成机制 rules、陷阱清单布局、上下文载体分层、插件启用、初始化/增量同步/质量优化 harness」时加载。我们自研的项目 harness 方法论（门禁 / 规则填实 / 陷阱 / 模板 / 同步 / 优化）。"
+description: "用户要「设计或审计项目 harness、定验证门禁、生成机制 rules、布局陷阱清单、做上下文载体分层、配置插件启用、初始化或增量同步 harness」时加载。项目 harness 的建设、同步与优化方法论。"
 user-invocable: false
 ---
 
-# project-harness —— 我们自研的项目 harness 方法论
+# 项目 harness 方法论
 
-本 skill 承载项目 harness 的方法论与可复制口径：上下文载体分层、验证门禁、机制 rules 生成、陷阱清单、插件启用、提交溯源、CRG 接入，以及增量同步与质量优化。执行步骤交给三个 command（`/ainmm:harness-init`、`/ainmm:harness-update`、`/ainmm:harness-optimize`）。
+本 skill 规范消费项目的 harness 长什么样、怎么建、怎么保鲜、怎么优化。判断在正文，机械检查交给脚本：正文不抄清单，脚本输出清单，模型只做判读与确认。三个入口是 `/ainmm:harness-init`、`/ainmm:harness-update`、`/ainmm:harness-optimize`。
 
-> 原 AINMM 方法论不在本篇：成熟度 `ainmm:ainmm-guide`、协作契约与上下文分层 `ainmm:ainmm-norms`、知识库 `ainmm:ainmm-knowledge`、学习闭环 `ainmm:ainmm-self-improving`、观测 `ainmm:ainmm-observation`。本篇是我们自研的工程 harness 层。
+## 一、目标形态
 
-## 一、harness 的组成
+基准是插件生成出来的项目（实践样例如 `nexusops-superteam`）。一个健康的 harness 有这些特征：
 
-消费项目的 harness 分五层，各层载体与落点：
+- `AGENTS.md` 是 100–200 行的地图，只放 AI 不知道就会写错的事实：技术栈、业务领域、目录结构、编码约定、本地开发命令、提交规范、禁止事项。细节不堆进来。
+- `.claude/rules/` 三份薄规则，各不超过 150 行：`verification-gates.md`（门禁与真实命令）、`collaboration-contract.md`（协作契约）、`known-bad-patterns.md`（红线精选与索引）。会话自动加载，所以每行都要挣得位置。
+- `.claude/pitfalls/<stack>-pitfalls.md` 放完整陷阱清单，按需读；rules 只留红线与索引。
+- `docs/` 是知识库：`docs/README.md` 只做目录表与知识地图，正文档按域分目录，目录按需创建。
+- `scripts/` 承载全部确定性操作：构建、检查、测试、起服务、门禁。规则与文档只写脚本入口，不写裸命令。
+- `MEMORY.md` 与 `.claude/memory/` 放本地记忆，gitignore；`project.yaml` 三件套放配置；`.claude/commands/project-workspace.md` 是新成员的一次性初始化命令。
 
-- 常驻上下文：`AGENTS.md`（地图）、`.claude/rules/`（约束）、`MEMORY.md`（本地记忆）。
-- 按需知识：`docs/` 知识库、`.claude/pitfalls/` 完整陷阱清单。
-- 门禁：Gate0-3 验证门 + 提交溯源 + 版本门。
-- 接入：插件启用、CRG 图谱、观测台账。
-- 项目组件：项目自己的 skill / command / agent。
+## 二、判断原则
 
-## 二、初始化（执行者 `/ainmm:harness-init`）
+- 地图与手册分开：AGENTS 管事实与地图，rules 管机制约束，pitfalls 管完整陷阱，docs 管长知识。同一事实只留一个载体，其他载体写一行指针。
+- 判定进规则，机械检查进脚本。文件名、行数、链接、键缺失、哈希漂移这类可数事实由脚本判定；该不该删、该不该合并这类语义判断由模型做，用户确认后落盘。
+- 项目版规则是唯一运行时真相源。插件 skill 只给方法与模板，不复制项目实例；项目真实命令由 init 扫描填实。
+- 可选模块经用户确认才装：版本模块、需求流目录、CRG 都是可选项，信号命中才推荐，未确认不装、不引用。
 
-- 装配决策：Q1 知识库 / Q2 版本模块 / Q3 CRG / Q4 提交溯源 / Q5 分支保护 / Q6 规则预设，信号与默认见 [assembly-decisions](references/assembly-decisions.md)。
-- 插件启用矩阵与钩子只读配置：见 [plugin-enablement](references/plugin-enablement.md)。
-- 机制 rules 生成（verification-gates / versioning / known-bad-patterns / pitfalls / collaboration-contract 的填实）：见 [rules-generation](references/rules-generation.md)。
-- 验证门禁底稿（Gate0-3 门序与各栈命令形态）：见 [verification-gates](references/verification-gates.md)。
-- 陷阱清单底稿：`references/pitfalls/`，按栈取用。
-- 模板：`references/templates/`（AGENTS.md / project.example.yaml / project-workspace）。
-- Gate0 转发 hook 模板：[commit-msg](references/templates/githooks/commit-msg.tmpl)、[post-commit](references/templates/githooks/post-commit.tmpl)、[pre-commit](references/templates/githooks/pre-commit.tmpl)。
-- 机器私有与配置载体：`project.yaml` / `project.local.yaml` / `project.example.yaml`（字段真相源见项目配置规范）。
-- CRG 接入：见 [crg-integration](references/crg-integration.md)。
+## 三、三个入口
 
-## 三、增量同步（执行者 `/ainmm:harness-update`）
+### 初始化：`/ainmm:harness-init`
 
-按类别分文件，各只承载一类工作流：
+先跑 `scripts/scan.py --format json` 拿项目现状（栈、配置键、memory、rules 体量、脚本引用面、docs 结构、hook 接线、版本开关、死链），再按 [assembly-decisions](references/assembly-decisions.md) 的 Q1–Q6 用 AskUserQuestion 确认装配方案，然后落盘，最后用 `scripts/validate.py` 与 `scan.py` 复验并出报告。新项目先走 `/ainmm:project-new` 落工程骨架。
 
-- memory / 学习沉淀：[update-memory](references/update-memory.md)
-- rules 与退役契约：[update-rules](references/update-rules.md)
-- docs 结构与保鲜：[update-docs](references/update-docs.md)
-- CRG / 观测 / workspace / 配置：[update-integrations](references/update-integrations.md)
-- AGENTS / 路径 / 脚本 / 骨架 / 项目组件：[update-project-map](references/update-project-map.md)
+### 增量同步：`/ainmm:harness-update`
 
-## 四、质量优化（执行者 `/ainmm:harness-optimize`）
+按类别跑 `scripts/scan.py --section <类别>`，先看脚本输出，再读对应对账 reference 判读语义项。逐项处置前先确认：机械项可自动修，语义项与删除类改动必须用户点头。执行步骤见命令正文；判定细节见 [update-memory](references/update-memory.md)、[update-rules](references/update-rules.md)、[update-docs](references/update-docs.md)、[update-integrations](references/update-integrations.md)、[update-project-map](references/update-project-map.md)。
 
-盘点全部 harness 资产（常驻上下文 / skills / commands / agents / docs / hooks / 集成），静态质量审查 + 成本与使用证据，出分级方案。审查器 agent：`ainmm:harness-scanner`、`ainmm:harness-context-auditor`、`ainmm:harness-knowledge-auditor`、`ainmm:harness-component-auditor`。
+### 质量优化：`/ainmm:harness-optimize`
 
-## 五、脚本
+盘点全部 harness 资产，做静态质量审查与成本、使用证据分析。盘点与审查派 `ainmm:harness-scanner`、`ainmm:harness-context-auditor`、`ainmm:harness-knowledge-auditor`，组件质量派 `component-craft:reviewer`，主会话汇合分级方案，用户确认后落地。
 
-- `scripts/templates.py`：模板列出 / 复制 / 占位符校验。
-- `scripts/validate.py`：产物结构校验（AGENTS / workspace / config）。
-- `scripts/install-git-hooks.py`：Gate0 提交门脚本安装。
+## 四、脚本
+
+| 脚本 | 用途 | 用法 |
+| --- | --- | --- |
+| `scripts/scan.py` | 确定性扫描：配置键、memory、rules 体量、脚本引用面、docs 结构、hook 接线、版本开关、死链 | `python3 scan.py [--root <项目根>] [--section <小节>\|all] [--format json\|text]`，退出 0 扫描完成（不代表全绿） |
+| `scripts/validate.py` | 产物结构校验：AGENTS 必填节与占位符、workspace 命令步骤、project.yaml 必落键 | `python3 validate.py agents\|workspace\|config <目标>`，退出 1 有 ERROR |
+| `scripts/templates.py` | 模板列出、复制与占位符校验 | `python3 templates.py list\|copy\|check ...` |
+| `scripts/install-git-hooks.py` | Gate1 提交门脚本安装与 hook 转发 | `python3 install-git-hooks.py --project <项目根> [--husky <目录>] [--with-crg]` |
+
+## 五、reference 加载点
+
+- 开局做装配决策（Q1–Q6）时读 [assembly-decisions](references/assembly-decisions.md)，其他步骤不读。
+- 落机器私有载体、插件启用、worktree 基线时读 [plugin-enablement](references/plugin-enablement.md)。
+- 生成或填实机制 rules 时读 [rules-generation](references/rules-generation.md)。
+- 判定门禁与各栈命令形态时读 [verification-gates](references/verification-gates.md)；模板素材各栈命令速查只在这一步用。
+- 接 CRG 时读 [crg-integration](references/crg-integration.md)。
+- 增量同步时按类别读 update-memory、update-rules、update-docs、update-integrations、update-project-map，对哪类读哪份。
+- 模板在 `references/templates/`，Gate1 转发 hook 模板在 `references/templates/githooks/`，落盘时用。
+- 陷阱清单底稿在 `ainmm:project-scaffold` 的 `references/pitfalls/`，按栈取用。
 
 ## 红线
 
-- 方法论与执行分离：本 skill 只放设计与口径，执行步骤归 `/ainmm:harness-init`、`/ainmm:harness-update`、`/ainmm:harness-optimize`。
-- 不复制原 AINMM 方法论（norms / guide / knowledge），需要时用完整 `ainmm:xxx` 引用。
+- 方法论与执行分离：本 skill 只放设计与口径，执行步骤归三个 harness command。
+- 不复制其他 AINMM 方法论 skill 的内容，需要时用完整 `ainmm:xxx` 加载。
 - 消费项目侧机制规则命令一律走 `scripts/` 薄入口，不写裸命令。
+- 机械检查不靠模型逐条读：先跑脚本拿清单，再判读；脚本能判的事实不再用正文清单兜底。

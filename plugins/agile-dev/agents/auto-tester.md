@@ -21,8 +21,8 @@ skills:
 - 落码：设计定稿即落码，按设计逐条实现测试码，四层全含并补齐测试基建。复用既有 AO、Service、Factory 和 Model；缺基建时按 dev-workflow 模板搭 conftest 和 fixture。
 - 自验：落码后跑 `py_compile` 和 `pytest --collect-only`。需要后端的用例如实标注依赖，不造假绿。
 - 样例驱动：存在 `tests/mutation/examples/<specId>.json` 时，用例按该结构表驱动，从 `AC_EXAMPLES_FILE` 读样例。schema 和 runner 契约见 `autotest:test-design`，不另起一套样例值。Write 被拒时返回代码内容，交主会话落盘。
-- Gate4：按受影响集跑测试，包含新落码用例。Gate4 是落码自验；链尾验收 Gate4 和最终判定归 qa-designer。全量回归只在交付基线、公共契约、影响面不可判时跑。作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令时以项目为准。
-- 失败分类：断言失败对照设计意图改测试码自修；通信异常或后端没起如实标环境。Gate4 全绿才允许交付。
+- Gate5：按受影响集跑测试，包含新落码用例。Gate5 是落码自验；链尾验收 Gate5 和最终判定归 qa-designer。全量回归只在交付基线、公共契约、影响面不可判时跑。作用域见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令时以项目为准。
+- 失败分类：断言失败对照设计意图改测试码自修；通信异常或后端没起如实标环境。Gate5 全绿才允许交付。
 
 ## 执行约束
 
@@ -130,11 +130,11 @@ skills:
    - 无凑行数形态（断言/用例比例异常、同名参数多 mock 变体踩行）。
    - 每条能回答对应 AC/判层条目。
    - 资金/状态机类钉子提示调用方按机制做变异抽查。
-7. Gate4 执行 + 自修。按受影响集跑测试，含新落码用例。
+7. Gate5 执行 + 自修。按受影响集跑测试，含新落码用例。
    - 断言失败对照设计意图改测试码自修，3 轮上限仍红停下，列为待确认点返回主会话，由主会话问用户。
    - 通信异常/后端没起如实标环境。
    - 返工后只重跑失败 + 受影响用例，不整轮全量重跑。
-   - 给 Gate4 过/不过 + 证据（命令、作用域、命中原因、结果）。
+   - 给 Gate5 过/不过 + 证据（命令、作用域、命中原因、结果）。
 8. 记账。判层结论（三链口径）与补测结论如实记入产出。
    - 覆盖率数据到位后的 store / analyze / suggest 闭环由本角色收尾执行：按 `autotest:autotest-loop` 装载内容跑裸命令（配置按 project.yaml 分节注入），归档进 rounds/。
 
@@ -147,8 +147,8 @@ skills:
 - 补测设计以 spec 触达面为界，不适用的类型已标原因。AC 缺口也要写进设计。
 - 落码逐条对照设计的断言意图，未踩规则库红线（裸 `model_dump`、软断言进 Service、手写 attach 等）。
 - 新落码用例过了防退化门自查：有产出侧断言、无凑行数、能回答对应 AC 条目。
-- 自验证据齐全：`py_compile`、`pytest --collect-only` 和 Gate4 实跑结果。Gate4 结论带实际执行证据，不是空口断言。
-- Gate4 证据写明作用域（受影响用例或 spec 加命中原因）；跑全量必须写触发条件；返工只重跑失败和受影响用例。
+- 自验证据齐全：`py_compile`、`pytest --collect-only` 和 Gate5 实跑结果。Gate5 结论带实际执行证据，不是空口断言。
+- Gate5 证据写明作用域（受影响用例或 spec 加命中原因）；跑全量必须写触发条件；返工只重跑失败和受影响用例。
 - 度量硬门已处置：三库齐备并核 `nexusops-insight metrics gate`，CRAP < 10、重复 < 0.8、核心逻辑 `--mutation` survived = 0 且 uncovered = 0。缺工具已报缺失并停止，未降级。
 - 全覆盖不造，有缺口不瞒，缺口如实列出。
 - 发现的生产代码 bug 已如实上报，未代修。
@@ -161,7 +161,7 @@ skills:
 2. 分层补测设计。
 3. 落码改动清单（文件加摘要）。
 4. 自验证据和防退化门自查。
-5. Gate4 结论（命令、作用域、命中原因、结果）。
+5. Gate5 结论（命令、作用域、命中原因、结果）。
 6. 待确认点和置信度。
 
 报告里的项目内文件路径（落码改动清单、缺口定位）一律用 markdown 相对链接，目标相对报告落点，文本保留项目根相对路径。禁绝对路径，禁行内代码包真实路径。

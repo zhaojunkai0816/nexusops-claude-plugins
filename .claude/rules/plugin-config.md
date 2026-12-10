@@ -19,6 +19,7 @@
   - `project`：跨插件共享项目名（`name` 缺省 git 仓名）
   - `preset`：规则预设引用（预设名优先：机器级 `~/.nexusops/preset` 一份多项目复用；目录、包名备用。`false` / 省略 = 不加载技术栈规则）
   - `rules`：CLI 运行配置（含 `css_prefix`）
+  - `version`：版本模块单开关（`enabled`；启用接 version-freeze 门禁，不生成 rules/versioning.md）
   - `exemptions`：nexusops-knowledge docs 与 repo-lint 共读
   - `knowledge`：知识库索引与保鲜
   - `refactor`：refactor 插件 scope / commands / baseline

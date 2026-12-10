@@ -48,8 +48,15 @@
 
 - 旧口径：AI 禁改版本字段，人只拍板何时发，AI 不单独发版。
 - 现行口径：AI 跑 `nexusops-plugins version plan` 推导并发起发版，人只确认 major 与 publish/deploy；开发期 Unreleased 累积。
-- 检测点：`.claude/rules/versioning.md` 的版本纪律段与 AI 纪律段、`scripts/version-gate.sh` 的 `MODE`。
+- 检测点：`project.yaml` 的 `nexusops.version` 分节、存量项目 `.claude/rules/versioning.md` 的版本纪律段与 AI 纪律段、`scripts/version-gate.sh` 的 `MODE`。
 - 处置：按 `ainmm:version-management` 最新骨架改写，保留项目现状值。
+
+## 版本模块 rules 载体
+
+- 旧口径：项目 `.claude/rules/versioning.md` 承载版本开关与填实版（当前版本号、模块布局、发版命令）。
+- 现行口径：开关写 `project.yaml` 的 `nexusops.version.enabled`；现状值由 CLI 运行时扫，不产填实文件；门禁走 `scripts/version-gate.sh` 薄入口。
+- 检测点：项目 `.claude/rules/versioning.md`、`AGENTS.md` / `docs/` 对它的引用。
+- 处置：开关迁 `project.yaml`，旧 rules 文件确认后删除；引用改新载体。
 
 ## 项目级观测脚手架
 

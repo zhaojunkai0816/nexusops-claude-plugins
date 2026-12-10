@@ -8,9 +8,9 @@
   - 设计令牌：根 `design-tokens.json` + 脚本 + 生成物 + tokens:check。
   - 设计红线：`eslint.design-rules.mjs` 接入 eslint。
   - 存量违规按「改到即迁」处理，不为存量一次性开 eslint-disable。
-  - 规则命中即 Gate1 红。
+  - 规则命中即 Gate2 红。
 - 配置唯一性：同目录同时存在 `.prettierrc` 与 `prettier.config.mjs` 时，`.prettierrc` 优先、Tailwind 插件静默失效。
-  - 确认后删 `.prettierrc`，Gate1 加 `pnpm format:check`。
+  - 确认后删 `.prettierrc`，Gate2 加 `pnpm format:check`。
 
 ## 框架版本、Tailwind 4 与注释门
 

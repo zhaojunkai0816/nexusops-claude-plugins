@@ -61,10 +61,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 分批编码：核心逻辑/修 bug 按 `tdd:tdd` test-first（红-绿-重构）；样式/胶水/CRUD 可 code-first 事后补测试。
 - 主会话直接用 Edit/Write 改码。
 - 每批跑 Gate：
-  - Gate1 编译/lint：命令取项目 `verification-gates.md`，缺失时用栈 skill 给的默认命令。
+  - Gate2 编译/lint：命令取项目 `verification-gates.md`，缺失时用栈 skill 给的默认命令。
   - 只做增量编译/类型检查，不在每批跑 `mvn verify` / `npm run build` / 全栈启动。
-  - Gate2 风险打分：优先 CRG `detect_changes`，不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`。
-  - Gate3 单测：只跑受影响集（改动对应测试 + 被改符号的调用方测试），全绿才算过。
+  - Gate3 风险打分：优先 CRG `detect_changes`，不可用则人工审 diff 并记 `SKIP(替代补验: 人工审 diff)`。
+  - Gate4 单测：只跑受影响集（改动对应测试 + 被改符号的调用方测试），全绿才算过。
   - 作用域判定与全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)，没触发条件不许跑全量。
 - 门控三态与 SKIP 三档见 [agile-delivery-flow · 门控三态](../skills/agile-delivery-flow/SKILL.md)；`SKIP` 不等于通过、不计入已过门，所有 SKIP 在汇总显式列出。
 - 触达 UI 视觉/交互的批次，按 ui:ui-design 过 P0 七条并渲染真实页面检查；P0 零命中再进收尾审查，截图与未跑项记入交付说明。
@@ -85,7 +85,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 改接口或改 UI 的测试 → 加载 `autotest:pytest-autotest`。
 - 跑受影响用例，不是项目全量回归：接口按受影响用例/marker，UI 按受影响 spec（`playwright test <spec>` / `--last-failed`）。
   - 全量只在交付基线/公共契约/影响面不可判时跑；作用域与命令见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。
-- Gate3 受影响集全绿才算过。
+- Gate4 受影响集全绿才算过。
 - 改动命中热点路径或存在性能目标时，在交付说明列出「待专项验证」项并指向交付设计性能节（无交付设计时写清目标 + 数据量/并发 + 场景）。
 - 长日志与大量输出落盘引用：测试/构建命令输出落 `.claude/logs/gate/`，只读失败行与末尾摘要，Gate 证据带日志路径。
 - 大文件按 `offset` / `limit` 分段读（口径见 [agile-delivery-flow · 读文件先定位再取段](../skills/agile-delivery-flow/SKILL.md)）。

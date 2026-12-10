@@ -216,6 +216,7 @@ claude plugin update ainmm@nexusops-plugins -s project
   },
   "enabledPlugins": {
     "ainmm@nexusops-plugins": true,
+    "component-craft@nexusops-plugins": true,
     "java@nexusops-plugins": true,
     "python@nexusops-plugins": true,
     "go@nexusops-plugins": true,
@@ -265,7 +266,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 ```
 
 - 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
-- 按栈裁剪：不做前端删 react / vue / web / ui 系；不用 MySQL 删 mysql；plugin-dev 是插件开发专用，消费项目不配。
+- 按栈裁剪：不做前端删 react / vue / web / ui 系；不用 MySQL 删 mysql。component-craft 管组件的设计、评审评分与优化，没有 hook，可以用户级常开，方便在任何项目里审项目自建的 skill、command、agent。
 - `true` 只是启用声明，新机器仍要 install 一次（见 [1.4](#14-让项目记住推荐)）；装完重启 Claude Code。
 
 ## 3. 日常怎么用（场景配方）
@@ -454,7 +455,7 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/ainmm:project-new` 是 command，方法论在 `ainmm:project-scaffold` / `ainmm:project-harness` skill）。插件作者专用的 `/plugin-dev:*` 入口不在本表，见 plugin-dev 插件 README。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/ainmm:project-new` 是 command，方法论在 `ainmm:project-scaffold` / `ainmm:project-harness` skill）。组件设计/审计/评分的 `/component-craft:*` 入口不在本表，见 component-craft 插件 README。
 
 ## 5. 配置放在哪
 
@@ -657,7 +658,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| plugin-dev | Agent Skill / Agent / 插件工程一体：设计、优化、校验（开发插件专用，消费项目不装） |
+| component-craft | 组件（skill/command/agent）的设计、评审评分与优化；插件仓与项目 .claude 组件通用 |
 
 > 完整一句话说明与分工边界见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；每个插件的组件清单、配置与规则明细在其目录下的 `README.md`。
 

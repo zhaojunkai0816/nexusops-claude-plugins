@@ -69,7 +69,7 @@
 
 - 拆分依据是**条件性**（只有部分触发场景才需要）不是行数；单场景 skill 的流程 + 操作细节 + 命令 + 模板全留 SKILL.md 本体（<500 行）。
 - **核心可交付物不能只活在 reference**：SKILL.md 只剩流程壳、判定标准/阈值/模板全在 reference，模型照流程走完不点开 = 必读内容被藏起来；reference 只在**决策点**给加载触发，不能只在文末清单列名字。机检 `repo-skill-reference-linked`（ERROR，references/ 文件必须从 SKILL.md 链达）；完整判例见 pitfalls 十四。
-- **高频小 reference 并回正文 / 相邻场景小文件对合并**：阈值与禁忌判据查 `plugin-dev:skill-design`「九 · reference 层拆合」；完整判例见 pitfalls 十四·变体 B/C。
+- **高频小 reference 并回正文 / 相邻场景小文件对合并**：阈值与禁忌判据查 `component-craft:component-design` 的「结构与引用」；完整判例见 pitfalls 十四·变体 B/C。
 
 ## 十五、正文不写死环境专属命令流水线（P1）
 
@@ -99,10 +99,10 @@ marketplace 与 plugin.json description：一句话说明（是什么 → 管什
 
 - **单块 ≤500 字**（一个段落或列表项，含续行）；超长拆小节或精简，拆到语义边界为止，禁为过检拆碎。
 - **标题**：H1 每篇一个；层级不跳级；写名词短语（目标 ≤20 字、机器上限 50），不写句子、不带句号、不把正文塞标题。
-- **列举选型**：逐条独立取用的才列表（步骤/优先级用有序列表），连贯叙述（因果/语序/条件上下文）留段落，两项并列可不列表；拆条判据 = 拆开后各条独立成立，禁为过机检拆分（完整判据查 `plugin-dev:plugin-writing-style` 的「列表的拆和并」）。条件分叉用缩进子项，禁嵌套全角括号；列表层级 ≤3。
+- **列举选型**：逐条独立取用的才列表（步骤/优先级用有序列表），连贯叙述（因果/语序/条件上下文）留段落，两项并列可不列表；拆条判据 = 拆开后各条独立成立，禁为过机检拆分（完整判据查 `component-craft:writing-style` 的「列表的拆和并」）。条件分叉用缩进子项，禁嵌套全角括号；列表层级 ≤3。
 - **小节体量**：单个小节直属**段落/引用块** >20 拆子节；叶子小节 >150 行拆文件。子标题下的块不计入父节——容器节有子节不算超标；列表项不计数，长清单按行数与单条长度管。
 - 表格只做二维对照、单格 ≤1 句（同十七）；代码块标语言；站内文件用相对链接；加粗不充当标题。机检：`repo-prose-structure` / `repo-command-boundary-matrix`（ERROR）、`repo-prose-layout`（WARN）；消费项目 `docs-prose-structure` / `docs-prose-layout`（CLI ≥ 7.1.0）；完整判例见 pitfalls 二十。
-- **md 排版四律**：正文句中破折号焊接分句 = 0（换冒号句号；标题分隔符除外）；粗体 ≤10 处/百正文行；可执行命令/代码判例进代码块，不塞行内反引号；表格单格只装短语。条目长度与分号串联是语感判据，不机检（裁定见 [`docs/decisions/adr-20261206-style-check-boundary.md`](../../docs/decisions/adr-20261206-style-check-boundary.md)）；疑似伪列表（连贯句拆成碎条：项尾接续标点收尾或项首顺序连接词开头，同一列表 ≥2 项命中）机检 WARN（启发式）。基线为官方语料实测（代码块、粗体、破折号），完整判据见 `plugin-dev:plugin-writing-style` 的「机检兜底的硬口径」。
+- **md 排版四律**：正文句中破折号焊接分句 = 0（换冒号句号；标题分隔符除外）；粗体 ≤10 处/百正文行；可执行命令/代码判例进代码块，不塞行内反引号；表格单格只装短语。条目长度与分号串联是语感判据，不机检（裁定见 [`docs/decisions/adr-20261206-style-check-boundary.md`](../../docs/decisions/adr-20261206-style-check-boundary.md)）；疑似伪列表（连贯句拆成碎条：项尾接续标点收尾或项首顺序连接词开头，同一列表 ≥2 项命中）机检 WARN（启发式）。基线为官方语料实测（代码块、粗体、破折号），完整判据见 `component-craft:writing-style` 的「机检兜底的硬口径」。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -112,7 +112,7 @@ marketplace 与 plugin.json description：一句话说明（是什么 → 管什
 ## 二十二、reference 按消费者拆分，不按章节平铺（P1）
 
 - 一个 reference 服务多种互不相干工作流、各取不同章节 → **按消费者拆文件**，每个文件只承载一类工作流；跨文件引用写「文件名 + 节名」，**禁「第 N 节」脆引用**（拆一次全失效）。
-- 阈值判据（≥3 工作流、拆后每文件 ≤200 行、reference 表逐文件列「管什么」）查 `plugin-dev:skill-design`「九 · reference 层拆合」；判据一句话：写文档的人需要读后端部署流程吗？不需要就拆。完整判例见 pitfalls 二十二。
+- 阈值判据（≥3 工作流、拆后每文件 ≤200 行、reference 表逐文件列「管什么」）查 `component-craft:component-design` 的「结构与引用」；判据一句话：写文档的人需要读后端部署流程吗？不需要就拆。完整判例见 pitfalls 二十二。
 
 ## 二十三、配置 schema 只写一处（P0）
 
@@ -142,7 +142,7 @@ marketplace 与 plugin.json description：一句话说明（是什么 → 管什
 
 ## 二十七、AI 读物禁视觉符号（P0）
 
-skill / agent / command 正文禁 emoji 与 `✅ ❌ ⚠ ✓ ✗` 等视觉符号当逻辑指令（判定、状态、步骤、必填/禁令）；一律文字词：对照判例用「正例 / 反例」、步骤用「第 N 步」、禁令用「禁」字句。豁免：产出外观指定（「」引号 / 代码块内，如报告模板「⚠ 可能永远不会被触发」）与官方文档快照原样；报告、终端输出等产出端不受限。机检：`plugins/plugin-dev/scripts/prose-style-check.py`（ERROR，字符集判定）。完整判例见 pitfalls 二十七。
+skill / agent / command 正文禁 emoji 与 `✅ ❌ ⚠ ✓ ✗` 等视觉符号当逻辑指令（判定、状态、步骤、必填/禁令）；一律文字词：对照判例用「正例 / 反例」、步骤用「第 N 步」、禁令用「禁」字句。豁免：产出外观指定（「」引号 / 代码块内，如报告模板「⚠ 可能永远不会被触发」）与官方文档快照原样；报告、终端输出等产出端不受限。机检：`plugins/component-craft/scripts/prose-style-check.py`（ERROR，字符集判定）。完整判例见 pitfalls 二十七。
 
 ---
 **完整判例**：[`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md) —— 每条的反例 / 为什么错 / 正例 / 边界成对给出；改具体条目前必读。

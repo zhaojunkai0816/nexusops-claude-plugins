@@ -1,12 +1,12 @@
 # CRG 代码图谱接入（四件套）
 
-> SKILL.md 步骤 11 读本文件：写入端、读取端、AGENTS.md 段、验证的落地细节。仅 Q3 确认「接入」或「已就绪」时执行。
+> 说明写入端、读取端、AGENTS.md 段与验证的落地细节。仅 Q3 确认「接入」或「已就绪」时执行。
 
-目标四件齐备：写入端（图谱 + git hook）+ 读取端（MCP 配置 + 权限白名单）+ AGENTS.md「代码探索」段（步骤 6 已落）+ 验证。agent 自理，不拿「请自己跑命令」打发用户。
+目标四件齐备：写入端（图谱 + git hook）+ 读取端（MCP 配置 + 权限白名单）+ AGENTS.md「代码探索」段（init 已落）+ 验证。agent 自理，不拿「请自己跑命令」打发用户。
 
 ## 写入端：`project.yaml` 的 `nexusops.code_review_graph`
 
-- 分节不存在则按步骤 3 判定的布局补（团队共享，入库）。
+- 分节不存在则按装配决策确定的布局补（团队共享，入库）。
   - 单仓：只写 `enabled: true`；仓库不在项目根下才写 `repo_root`（绝对路径放 `project.local.yaml`）。
   - 多仓：写 `enabled: true` + `repos`（子仓库目录名）；父路径不是项目根才写 `workspace_root`。
   - monorepo → 单仓，仓库根 = `project.yaml` 所在目录，不按模块拆库。
@@ -18,7 +18,7 @@
 
 - python3 最小 merge + round-trip 校验。
 - 仅缺 `mcpServers.code-review-graph` 条目时添加。
-- 条目固定为 `{"command":"uvx","args":["code-review-graph","serve"],"type":"stdio"}`——`args` 必须含 `serve` 子命令，缺了 CLI 只打印帮助、MCP 握手失败。
+- 条目固定为 `{"command":"uvx","args":["code-review-graph","serve"],"type":"stdio"}`。`args` 必须含 `serve` 子命令，缺了 CLI 只打印帮助、MCP 握手失败。
 - command 用 `uvx`，不写绝对路径。
 - GUI PATH 不含 `~/.local/bin` → 只改本机 `.mcp.json` 为绝对路径。
 - 已有条目校验 command 是 `uvx` 或绝对路径，且 args 含 `serve`；缺则补（`mcp` 别名能起服务但不标准，一并改 `serve`）。

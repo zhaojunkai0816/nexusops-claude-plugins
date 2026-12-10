@@ -41,11 +41,11 @@ test -f alembic.ini && echo "alembic"
 
 | 批次 | 典型内容 | 批次 Gate |
 | --- | --- | --- |
-| 边界层 | pydantic 请求/响应模型、路由签名、错误映射 | Gate1 + 契约自查 |
-| 业务层 | service 函数、领域规则、状态流转 | Gate1 + Gate3（核心逻辑 test-first） |
-| 数据层 | repository、模型、迁移 | Gate1 + 条件·迁移（`alembic check`） |
-| 外部集成 | HTTP/缓存/消息客户端 | Gate1 + Gate3（respx 打桩） |
-| 胶水 | 依赖注入装配、启动配置 | Gate1 |
+| 边界层 | pydantic 请求/响应模型、路由签名、错误映射 | lint + 契约自查 |
+| 业务层 | service 函数、领域规则、状态流转 | lint + 单测（核心逻辑 test-first） |
+| 数据层 | repository、模型、迁移 | lint + 条件·迁移（`alembic check`） |
+| 外部集成 | HTTP/缓存/消息客户端 | lint + 单测（respx 打桩） |
+| 胶水 | 依赖注入装配、启动配置 | lint |
 
 按改动定位首个批次：路由与模型 → 边界层。业务规则 → 业务层。表结构 → 数据层。外部调用 → 外部集成。装配 → 胶水。
 

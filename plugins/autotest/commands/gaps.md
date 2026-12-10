@@ -1,5 +1,5 @@
 ---
-description: 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实 Gate 命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop status/next/round → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收并更新 summary。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
+description: 自动化测试补全入口（手动触发）——覆盖率与缺口驱动的补测编排。读项目上下文与真实门禁命令 → 按栈采集单测/接口/UI 运行时覆盖率（无产物则跑现有测试采集）→ autotest-loop status/next/round → 缺口按测试分层边界归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 结合 AC 分层与视觉 AC 映射、字段契约三方一致性（前端规则 × 后端注解 × DB 约束）设计场景 → 调对应 autotest skill 落码 → 跑项目单测门与接口门、过防退化门、diff 验收并更新 summary。不写生产代码、不造 AC、不掩盖缺口。当用户要「补全自动化测试、补测、覆盖率缺口补齐、前端测试补齐、UI 场景补测、字段边界/必填长度补测、视觉 AC 没测、测试覆盖不够」时使用。
 argument-hint: "<补测范围，如：订单模块；可省略，默认全仓>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
@@ -39,7 +39,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
   - 后端 `tests/`、`unit_tests/`、`tests/e2e/`（pytest / pytest-playwright）。
   - 前端 vitest 目录、Playwright E2E 目录。
   - 项目既有 page object / fixture / factory 结构（复用现状，不另起一套）。
-- 从构建配置提取真实命令：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目真实 Gate3/Gate4 命令优先。
+- 从构建配置提取真实命令：`pom.xml`/`build.gradle`、`pyproject.toml`/`pytest.ini`（markers）、`package.json` scripts、coverage 配置（jacoco / pytest-cov / vitest coverage）。项目真实单测门与接口门命令优先。
 - 记录目标范围：从用户话里取目标模块或路径；没说就按整个仓（`nexusops-autotest-loop-cli config` 输出 `unit` / `auto` 的采集范围）。
 
 ## 2. 准备工作区与基线
@@ -109,8 +109,8 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 
 ## 7. 验证与验收
 
-- 跑项目真实 Gate3（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`），全量只在交付基线/公共契约/影响面不可判时。
-- 跑项目真实 Gate4：接口/后端在跑，按受影响用例/marker。
+- 跑项目真实单测门（受影响单测批次：`mvn -pl ... -Dtest=...` / 受影响 `pytest` 路径 / `vitest related`），全量只在交付基线/公共契约/影响面不可判时。
+- 跑项目真实接口门：接口/后端在跑，按受影响用例/marker。
 - 前端跑受影响 vitest 用例与对应 E2E spec。
 - 以上命令以项目真实 Gate 命令为准。
 - 失败分类：断言失败 / 通信异常 / 服务没起 / 选器失效（UI）；改测试码自修 3 轮上限，仍红停下问用户，不放宽断言掩盖。
@@ -158,6 +158,6 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 - [ ] 三路缺口盘点完成：AC 分层 + 视觉 AC 映射、字段三方对账、交互面清单。
 - [ ] 每个缺口已判层并进 ROI 队列；超出本轮范围已记残余。
 - [ ] 按层加载了对应 skill，先设计后落码，用例写全 AC ID。
-- [ ] Gate3/Gate4 实跑、失败已分类、防退化门已过。
+- [ ] 单测门与接口门实跑、失败已分类、防退化门已过。
 - [ ] 覆盖率 DELTA 已验证；summary 的 `current` / `next` 已更新。
 - [ ] 残余缺口与 manual 项显式列出；未默认提交。

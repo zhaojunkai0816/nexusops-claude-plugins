@@ -59,9 +59,9 @@
 - 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入；Vue 模板选择器按 `eslint-plugin-vue` AST 适配，禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack vue` 兜底，与项目 eslint 并行。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
-- prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
+- prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate2 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
-- 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / composable / 组件 / 类必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate1）强制，违规即红。
+- 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / composable / 组件 / 类必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
 - `index.html` + `public/` + `src/` 起步（main.ts / App.vue / router 入口 / stores / 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local / auto-imports.d.ts、components.d.ts（unplugin 生成物）。
 
@@ -75,7 +75,7 @@
 "openapi:check": "mkdir -p node_modules/.cache && openapi-typescript ../openapi.json -o node_modules/.cache/schema.check.ts && diff src/api/schema.gen.ts node_modules/.cache/schema.check.ts"
 ```
 
-- 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate1）加契约过期门步骤跑 `openapi:check`。
+- 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
 - 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `vue:vue-coding-style`「就近 API」节。
 
 格式基线（照抄即用，全仓唯一一份，子目录不另立）：
@@ -237,7 +237,7 @@ import boundaries from 'eslint-plugin-boundaries'
 
 - `allow: ['same']` 指捕获域相同的实例（页面域只可引自己域）；文件路由框架把 `domain` pattern 对齐路由目录，`router` 对应路由清单文件。
 - 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
-- 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
+- 配置落好后无新增命令，Gate2 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
 
 ## Checklist
 

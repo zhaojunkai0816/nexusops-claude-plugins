@@ -33,6 +33,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 - 文档生命周期治理 → `/ainmm:knowledge-curate`。
 - harness 质量审查与分级优化 → `/ainmm:harness-optimize`。
 
+## 门控与失败
+
+- 修正结果三态：修正并复验通过记 `PASS`；修正失败记 `FAIL(原因)`，修复后重跑该项；按范围或用户要求跳过记 `SKIP(原因)`，报告列明，不算通过。
+- 同一项返工上限 2 轮，超限列入未处理项并停下问用户，不无限重试。
+- 停下问人的条件：MCP 条目移除、rules / pitfalls 语义修改（逐项确认才落盘）；旧私有配置文件删除两道门任一不过（见第 0 步「旧机器私有配置收口」节），停下报告不删源文件；范围变化。
+- 用户要只看报告时全程只列清单不写盘。
+
 ## 三类文件区分（不互搬）
 
 - 消费者项目上下文：项目根 `AGENTS.md` / `MEMORY.md` / `docs`、项目 `.claude/memory/` / `.claude/skills/` / `.claude/commands/` / `.claude/agents/`、`.claude/commands/project-workspace.md`。项目自己真实在用，update 做漂移检测 + 修正。
@@ -94,17 +101,27 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 列「删除的 MCP 条目 / 迁移的 KEY / 改写的文档引用 / 保留项」。本步以机械迁移为主，直接落盘并列清单；MCP 条目移除先列清单并确认。
 
+## 扫机械项（脚本优先）
+
+先跑确定性扫描，机械项不逐条人工重扫：
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/scan.py" --root <项目根> --format json
+```
+
+八节输出里，`warn` 与 `missing` 进漂移清单，`unknown` 标未验（CLI 不可用）。config、memory、rules、scripts、docs、hooks、version、links 的机械判据以脚本输出为准；语义项（过时、归属漂移、双真相源、墓碑、迁移裁定）仍按分类明细判读，脚本判不了的才读正文。
+
 ## 扫现状：按类别读分类明细
 
 分类明细位于 `${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/ainmm/skills/project-harness/references/update-*.md`），每份只承载一类工作流。用户点名类别就读对应份；未点名全量同步则逐份读。只看报告时扫完即止，进入「列漂移清单」。
 
 | 类别 | 读哪份 | 管什么 |
 | --- | --- | --- |
-| memory / 学习沉淀 | [update-memory.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-memory.md) | memory 索引与位置、学习沉淀回写 |
-| rules | [update-rules.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-rules.md) | rules 增量同步与退役契约（必跑） |
+| memory / 学习沉淀 | [update-memory.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-memory.md) | memory 索引与学习沉淀 |
+| rules | [update-rules.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-rules.md) | rules 增量与退役契约（必跑） |
 | docs | [update-docs.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
-| crg / 观测 / workspace / 配置 | [update-integrations.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-integrations.md) | CRG 五面、观测台账、project.yaml 配置分节、workspace 命令 |
-| agents / 路径 / 脚本 / 骨架 / 项目组件 | [update-project-map.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-project-map.md) | AGENTS/CLAUDE、路径、运维入口与脚本必要性、骨架、项目 skills / commands / agents 的机械漂移 |
+| crg / 观测 / workspace / 配置 | [update-integrations.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-integrations.md) | CRG、观测、配置分节、workspace 命令 |
+| agents / 路径 / 脚本 / 骨架 / 项目组件 | [update-project-map.md](${CLAUDE_PLUGIN_ROOT}/skills/project-harness/references/update-project-map.md) | 项目地图与项目组件的机械漂移 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
 ## 插件自身 reference（plugin-refs）
@@ -134,7 +151,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 ```
 改了：强制迁移（删 MCP 条目 3 个 / CRG command 去绝对路径 / workspace.local 3 个 KEY 并入 project.local.yaml）、memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段
 收敛：CLAUDE.md 已合并退役（独有内容并入 AGENTS.md/rules 后删除）
-建议人工确认：verification-gates 的 Gate3 命令可能过时（项目已换构建工具）
+建议人工确认：verification-gates 的 Gate4 命令可能过时（项目已换构建工具）
 下一步：跑 /ainmm:ainmm-guide 让 AI 重新评估成熟度（看同步后分数变化）
 ```
 

@@ -1,6 +1,6 @@
 # 机器私有信息与插件启用（落地机制）
 
-> SKILL.md 步骤 4 读本文件：机器私有值如何命名 / 落盘，插件如何写项目 `settings.json`、worktree 基线与安装记录。主流程只保留载体表、按栈裁剪表与完成判据。
+> 说明机器私有值如何命名与落盘，插件如何写项目 `settings.json`、worktree 基线与安装记录。主流程只保留载体表、按栈裁剪表与完成判据。
 
 ## 机器私有信息（`project.local.yaml`）
 
@@ -24,7 +24,7 @@
 5. 项目 `.gitignore` 补 `project.local.yaml` 行（缺则补）。
 6. 已有 `project.local.yaml` → 只补缺失 KEY 不覆盖。
 
-- 收集信号：步骤 2/3 发现 workspace 之外的协作仓 → `REPO_*`。
+- 收集信号：盘点发现 workspace 之外的协作仓 → `REPO_*`。
 - 连接信息优先用应用实际读取的变量名。
 - 旧 KEY `DOC_AUTHOR` → 删除该 KEY 与生成物引用。
 - KEY 清单写入装配方案回显（用户可改，改模板同步）。
@@ -38,7 +38,7 @@
 - 按方案补：`preset`、`rules.lint.scan_paths`、`code_review_graph.enabled`、`autotest_loop`。
 - 完成自检：`validate.py config <项目根>` 退 0（CLI 不可用时跳过并提示）。
 
-### 规则预设声明（步骤 3 的 Q6 确认启用后执行）
+### 规则预设声明（Q6 确认启用后执行）
 
 - 预设名（推荐）：
   - 预设解包到机器级 `~/.nexusops/preset`（单套扁平，`preset.json` 在目录根）。
@@ -60,10 +60,10 @@
 
 | 项 | 做法 |
 | --- | --- |
-| 项目 settings | python3 最小 merge 写 `.claude/settings.json`：补 `extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）与 `enabledPlugins` 子集；round-trip 失败还原不落盘，已有条目只补不改，`permissions.allow` 不动（CRG 白名单由步骤 11 补） |
+| 项目 settings | python3 最小 merge 写 `.claude/settings.json`：补 `extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）与 `enabledPlugins` 子集；round-trip 失败还原不落盘，已有条目只补不改，`permissions.allow` 不动（CRG 白名单在 CRG 接入时补） |
 | worktree 基线 | git 项目同一 merge 补 `"worktree": { "baseRef": "head" }`；缺则补、已有不覆盖；从当前本地分支最新提交派生 |
 | 安装 | 读本机 `~/.claude/plugins/installed_plugins.json`；缺失由主会话 `claude plugin install <id>@nexusops-plugins --scope project` 补装，scope=user 或已装跳过，失败如实提示、重启生效 |
-| 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `ainmm` 才能跑本 skill，安装命令进步骤 5 的「插件补齐」 |
+| 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `ainmm` 才能跑本 skill，安装命令见 project-workspace 的「插件补齐」步骤 |
 | 其他 | ZCode 在「设置 → 插件」里启用；MCP 仍按需 `.mcp.json` 不强制全队 |
 
 完成判据：五项落盘或如实注明跳过原因（`project.yaml` / `project.example.yaml` / `project.local.yaml` / `.gitignore` 行 / `settings.json`），`validate.py config` 退 0。

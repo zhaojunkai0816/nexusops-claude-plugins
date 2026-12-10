@@ -29,7 +29,7 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
   repo-prose-structure    正文块 ≤500 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式二十；
-                          拆小节或精简，禁为过检拆碎列表——语感判据归 plugin-writing-style 的「列表的拆和并」）
+                          拆小节或精简，禁为过检拆碎列表——语感判据归 component-craft:writing-style 的「列表的拆和并」）
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
@@ -157,7 +157,7 @@ DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
     "变更记录",
 ]
 DEFAULT_TOMBSTONE_SKIP_COMMANDS = ["ainmm"]
-DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli"], ["skills", "skill-design"]]
+DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli"]]
 
 # 配置载体：仓库根 project.yaml 的 nexusops.exemptions（repo_lint 结构化豁免 + ignore 统一豁免）。
 CONFIG_FILE = os.path.join(ROOT, "project.yaml")
@@ -535,7 +535,7 @@ RULE_LABELS = {
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
 RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
-    "repo-prose-structure": "超限拆小节或精简；禁为过检拆碎列表（语感归 plugin-writing-style 的「列表的拆和并」）",
+    "repo-prose-structure": "超限拆小节或精简；禁为过检拆碎列表（语感判据见 component-craft:writing-style）",
     "repo-prose-layout": "启发式：小节段落拆细、深层列表改子节、伪标题改 ###；是否该拆需语义判断",
     "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR 属历史不改",
 }

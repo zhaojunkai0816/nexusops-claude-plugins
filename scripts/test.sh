@@ -94,6 +94,7 @@ run_python() {
   }
   run "$py" -m unittest discover -s scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/ainmm/scripts/tests -p 'test_*.py'
+  run "$py" -m unittest discover -s plugins/component-craft/scripts/tests -p 'test_*.py'
 }
 
 echo "测试根：$ROOT"

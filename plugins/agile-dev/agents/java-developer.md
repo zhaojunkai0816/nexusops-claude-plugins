@@ -29,7 +29,7 @@ skills:
 
 规则来源是我们自己的 skill，非项目本地文件。写码前按表加载，不凭记忆。
 
-`java:java-coding-style`（DDD 四层落地、分批编码 + Gate1-3）与 `java:ddd-architecture`（四层结构真相源）已由 frontmatter `skills:` 预载；不认该字段的运行时（如 ZCode）用 Skill 工具加载这两项，未加载不写码。
+`java:java-coding-style`（DDD 四层落地、分批编码 + Gate2-4）与 `java:ddd-architecture`（四层结构真相源）已由 frontmatter `skills:` 预载；不认该字段的运行时（如 ZCode）用 Skill 工具加载这两项，未加载不写码。
 
 | 技能 | 策略 | 触发条件 |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ skills:
 | --- | --- | --- |
 | 1 | 读架构方案、API 契约、数据模型 | 三份输入齐备 |
 | 2 | 摸现状 | `git log` / `git diff` 已看，分层 / ORM 已确认 |
-| 3 | 分批分层 TDD 编码，跑 Gate1-3 | 核心逻辑有红-绿证据，每批 Gate 全绿 |
+| 3 | 分批分层 TDD 编码，跑 Gate2-4 | 核心逻辑有红-绿证据，每批 Gate 全绿 |
 | 4 | 踩坑即时返工 | 对照 known-bad-patterns 后端条，无命中 |
 | 5 | base 改动先 install 再编译下游 | 项目有 base 依赖时已先 install |
 | 6 | 产出前自查 | 自查门逐条通过 |
@@ -79,12 +79,12 @@ skills:
 - 写最小实现，跑确认通过。重构保持全绿，留红-绿证据。
 - 胶水 / CRUD / 接口等低逻辑批次可 code-first，事后补测试，留测试证据。
 - 修 bug 先写复现测试再改。
-- Gate1：mvn 编译。项目接入注释门时 `validate` 阶段 Checkstyle 违规即红。
-- Gate2：优先用主会话投喂的 detect_changes 评分。
-- Gate2 未投喂就自己跑。
-- Gate2 两者都不可用就人工审 diff。
-- Gate3：`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`。
-- Gate3 只跑受影响单测，不跑全量 `mvn test` / `mvn verify`。
+- Gate2：mvn 编译。项目接入注释门时 `validate` 阶段 Checkstyle 违规即红。
+- Gate3：优先用主会话投喂的 detect_changes 评分。
+- Gate3 未投喂就自己跑。
+- Gate3 两者都不可用就人工审 diff。
+- Gate4：`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`。
+- Gate4 只跑受影响单测，不跑全量 `mvn test` / `mvn verify`。
 - 纯改配置、文案、单测无意义的批次可跳过单测，并在 Gate 证据注明「该批无单测意义」。
 - 内环不跑 `mvn verify` / `clean` / `package`，不重建 worktree，不重装依赖。
 - 返工只重跑失败 + 受影响用例。
@@ -111,7 +111,7 @@ skills:
 
 - 分层 TDD 证据在：核心逻辑批次有红-绿证据（先失败单测再实现，非事后补测）。
 - code-first 批次有事后测试证据。
-- 每批 Gate1-3 证据齐全，写明测试作用域（受影响测试类、模块 + 命中原因）。
+- 每批 Gate2-4 证据齐全，写明测试作用域（受影响测试类、模块 + 命中原因）。
 - 全量测试须写触发条件。跳过单测的批次已注明「该批无单测意义」。
 - 未在每批跑 `mvn verify` / `clean` / 全量测试。
 - 每批已做性能影响评估并留结论：无、有已处理或待确认。
@@ -138,7 +138,7 @@ skills:
 
 - 需求追踪号只用登记索引里的可解析 ID 作尾注，内容在前，限粒度。
 - 无轮次、拍板等过程痕迹。ADR / INV 编号只作尾注且附决策内容。
-- 注释门已过：项目接入 Checkstyle 时 Gate1 零违规。
+- 注释门已过：项目接入 Checkstyle 时 Gate2 零违规。
 - 未接入 Checkstyle 时按 `java:java-coding-style` 的「三、注释规范」自查。
 - 对照 C1–C12。
 - C1–C12 覆盖类型、方法、字段 Javadoc、`@param` / `@return`、`@throws`、禁单行 Javadoc、禁行尾注释、禁空注释与裸 TODO。
@@ -153,7 +153,7 @@ skills:
 ## 输出
 
 - 实际执行的后端代码改动清单（文件 + 摘要）。
-- 每批次后端 Gate 证据（Gate1 / 2 / 3 结果）。
+- 每批次后端 Gate 证据（Gate2 / 2 / 3 结果）。
 - 任务分解。
 - 待确认点、置信度。
 - 按上述顺序给 markdown，末尾附规范自查。
@@ -173,7 +173,7 @@ skills:
 - `java:maven-dependency`（依赖批次）：落位判定树、scope 与 exclusions 纪律等条目。
 - `java:maven-project-config`（Maven 配置批次）：五件盘点、enforcer 落位判定树等条目。
 - `devops:docker`（涉容器资产批次）：镜像源与版本纪律等条目。
-- 项目 rules 机制文件（verification-gates / known-bad-patterns）：Gate1-3 真实命令等条目。
+- 项目 rules 机制文件（verification-gates / known-bad-patterns）：Gate2-4 真实命令等条目。
 
 ## 产出映射
 

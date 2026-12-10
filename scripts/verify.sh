@@ -7,7 +7,7 @@
 #   3. scripts/test.sh              Node + Python 测试
 #   4. claude plugin validate       自研插件（收录插件有 upstream.json 的跳过）
 #      自研 mod 型另跑 claude plugin test
-#   5. plugin-dev 组件机检           agent-check + command-check（--changed 只门变更插件；全量口径全仓扫）
+#   5. 组件机检                   agent-check + command-check（--changed 只门变更插件；全量口径全仓扫）
 #
 # 用法:
 #   bash scripts/verify.sh                 全量自研插件
@@ -219,7 +219,7 @@ check_component_rules() {
   fi
 
   for checker in agent-check command-check; do
-    script="plugins/plugin-dev/scripts/$checker.py"
+    script="plugins/component-craft/scripts/$checker.py"
     if [ ! -f "$script" ]; then
       echo "✖ 组件机检脚本缺失：$script" >&2
       fail=1

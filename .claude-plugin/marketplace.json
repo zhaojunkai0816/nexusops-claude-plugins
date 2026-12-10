@@ -353,10 +353,10 @@
       "version": "1.9.1"
     },
     {
-      "name": "plugin-dev",
-      "source": "./plugins/plugin-dev",
-      "description": "Agent Skill、Agent 与插件工程一体插件：skill 设计/优化，agent 设计与优化，加插件结构、command/hook 工程与校验入口。管 skill、agent 与插件怎么造怎么改；交付链装配归 agile-dev",
-      "version": "6.2.8"
+      "name": "component-craft",
+      "source": "./plugins/component-craft",
+      "description": "组件（skill、command、agent）设计、评审评分与优化一体插件：designer 在隔离上下文写，reviewer 在隔离上下文评分，design 与 optimize 两个入口；插件级与项目级通用。",
+      "version": "0.1.0"
     },
     {
       "name": "component-cli",

@@ -38,15 +38,15 @@ grep -nE '^(build|test|vet|lint):' Makefile 2>/dev/null
 
 | 批次 | 典型内容 | 批次 Gate |
 | --- | --- | --- |
-| 契约/边界 | 请求/响应 DTO、proto、路由签名、错误映射 | Gate1 + Gate2 + 契约自查 |
-| 业务逻辑 | service/domain 函数、状态流转、规则 | Gate1 + Gate2 + Gate3 |
-| 数据层 | sqlc 查询、repository、迁移 | Gate1 + Gate2 + 条件·迁移 |
-| 外部集成 | HTTP/Redis/队列客户端 | Gate1 + Gate3（fake/stub） |
-| 生命周期 | 启动、信号、优雅停机、后台任务 | Gate1 + Gate2 + 集成验证 |
+| 契约/边界 | 请求/响应 DTO、proto、路由签名、错误映射 | lint + 变更审查 + 契约自查 |
+| 业务逻辑 | service/domain 函数、状态流转、规则 | lint + 变更审查 + 单测 |
+| 数据层 | sqlc 查询、repository、迁移 | lint + 变更审查 + 条件·迁移 |
+| 外部集成 | HTTP/Redis/队列客户端 | lint + 单测（fake/stub） |
+| 生命周期 | 启动、信号、优雅停机、后台任务 | lint + 变更审查 + 集成验证 |
 
 核心业务逻辑先写失败测试、再最小实现、重构保持全绿（加载 `tdd:tdd`）。每批跑完 Gate 再进下一批，红了当场修，不攒到最后。
 
-### Gate1 静态门
+### 静态门
 
 ```bash
 gofmt -l .          # 无输出才过
@@ -56,12 +56,12 @@ go build ./...
 
 项目配了 staticcheck 或 golangci-lint 时，追加跑项目既有命令，不另造参数。任一条红了当场修，不带红进下一批。
 
-### Gate2 变更审查门
+### 变更审查门
 
 - 接了 CRG 图谱时，用 `detect_changes` 取变更上下文，再人工读 diff。
 - 没接 CRG 时用 `git diff` 人工审，重点看跨包依赖方向与错误处理。
 
-### Gate3 测试门
+### 测试门
 
 ```bash
 go test -race ./<改动包>/...
@@ -70,7 +70,7 @@ go test -race -count=1 ./<改动包>/...   # 返工后关掉结果缓存
 
 - 只测改动包，内环不跑全量 `go test ./...`，全量留 CI。
 - 并发相关包必带 `-race`，返工后加 `-count=1`。
-- 纯配置或文案批次可以跳过 Gate3，但要在这批结论里注明「该批无测试意义」。
+- 纯配置或文案批次可以跳过测试门，但要在这批结论里注明「该批无测试意义」。
 
 ## 三、性能影响评估（每批必做）
 

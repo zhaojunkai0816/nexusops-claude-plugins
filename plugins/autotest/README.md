@@ -8,7 +8,7 @@
 
 | 入口 | 做什么 |
 | --- | --- |
-| `/autotest:gaps` | 覆盖率与缺口驱动的补测编排：读项目上下文与真实 Gate 命令 → 按栈采集覆盖率 → autotest-loop status/next/round → 缺口分层归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 调对应 skill 落码 → 跑 Gate3/Gate4、过防退化门、diff 验收。 |
+| `/autotest:gaps` | 覆盖率与缺口驱动的补测编排：读项目上下文与真实门禁命令 → 按栈采集覆盖率 → autotest-loop status/next/round → 缺口分层归因（后端单元/接口、前端组件/单元、UI/E2E、视觉）→ 调对应 skill 落码 → 跑项目单测门与接口门、过防退化门、diff 验收。 |
 
 本入口只做编排；方法论、场景模板、断言纪律与分层判据全在下面各 skill。
 
@@ -147,7 +147,7 @@ nexusops-autotest-loop-cli diff --kind auto --source java --last 2
 - 更新：`/plugin marketplace update` 后重启会话。
 - 覆盖率 CLI 走团队 CLI 包一条渠道：`npm i -g @nexusops/plugins-autotest-loop`（命令名仍是 `nexusops-autotest-loop-cli`；jar 随包分发，`AUTOTEST_LOOP_BIN` / `project.local.yaml` 可覆盖 jar 路径）；每台机器装一次，`/project-workspace` 环境体检核在位。
 - CLI 命令统一 `nexusops-autotest-loop-cli`（裸命令优先，缺失按 skill 装机指引补装）。
-- AC 追溯与变异门执行器是公共 CLI `nexusops-autotest`（`command -v nexusops-autotest` 自检；缺失时测试设计 / Gate6 显式报安装指引，不静默放行）。
+- AC 追溯与变异门执行器是公共 CLI `nexusops-autotest`（`command -v nexusops-autotest` 自检；缺失时测试设计 / 变异门 显式报安装指引，不静默放行）。
 
 ## 目录结构
 

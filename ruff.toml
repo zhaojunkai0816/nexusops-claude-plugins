@@ -29,5 +29,4 @@ convention = "google"
 # 测试函数名即规格（与消费项目基线一致：测试模块豁免 D102/D103）。
 "scripts/tests/*" = ["D102", "D103"]
 "plugins/ainmm/scripts/tests/test_scaffold.py" = ["D102", "D103"]
-# skill-eval 评测工具链：prompt 串与 markdown 表格行是内容数据（与上游逐字一致，便于人工对账），非代码风格问题。
-"plugins/plugin-dev/scripts/skill-eval/*" = ["E501"]
+"plugins/component-craft/scripts/tests/*" = ["D102", "D103"]

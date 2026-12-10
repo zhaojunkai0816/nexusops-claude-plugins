@@ -1,7 +1,7 @@
 # 受影响测试作用域（增量跑测纪律）
 
-> `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在跑 Gate3/Gate4/Gate6 或返工收敛时链入。
-> 跑 Gate3 / Gate4 前先定作用域：默认只跑本次改动影响到的用例。全量是例外，必须有触发条件并写进证据。
+> `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在跑 Gate4/Gate5/Gate6 或返工收敛时链入。
+> 跑 Gate4 / Gate5 前先定作用域：默认只跑本次改动影响到的用例。全量是例外，必须有触发条件并写进证据。
 > 本页只管「跑哪些」；「跑什么命令、什么算过」以项目真实 Gate 命令为准（会话自动加载；项目未定义时按 `ainmm:project-harness` 门禁底稿的通用形态）。
 
 违反本页的典型症状：
@@ -36,7 +36,7 @@
 | --- | --- | --- |
 | Java 单类/少数类 | `mvn -q -pl <改动模块> -am -Dtest=<Class1,Class2> -Dsurefire.failIfNoSpecifiedTests=false test` | `-am` 带上依赖模块；无匹配测试的模块不失败 |
 | Java 模块级 | `mvn -q -pl <改动模块>,<依赖模块> -am test` | 模块内测试全跑，不跨模块 |
-| Java 全量 | `mvn -f <后端根 pom 路径> test` | 仅全量触发条件满足时；`mvn verify` 属交付基线，不是 Gate3 |
+| Java 全量 | `mvn -f <后端根 pom 路径> test` | 仅全量触发条件满足时；`mvn verify` 属交付基线，不是 Gate4 |
 | Python 指定用例 | `uv run pytest tests/<受影响路径> -q` | 路径来自改动文件映射 |
 | Python 上次失败 | `uv run pytest --lf -q` | 返工回路首选，配合受影响路径收敛 |
 | Python 表达式 | `uv run pytest -k "<被测类名或场景词>" -q` | 命名可检索时用；不可检索回退路径 |
@@ -48,13 +48,13 @@
 | 前端单测（指定文件） | `pnpm exec vitest run <测试文件...>` | 改动文件映射明确时更可控 |
 | Playwright 单 spec | `pnpm exec playwright test <spec 文件> --grep "<场景>"` | 改动用例优先单跑 |
 | Playwright 上次失败 | `pnpm exec playwright test --last-failed` | 返工回路用；全量 E2E 仅交付基线 |
-| 接口 pytest（Gate4） | `uv run pytest <受影响用例/目录> -m "<相关 marker>"` | marker 口径以项目 `verification-gates.md` 为准 |
+| 接口 pytest（Gate5） | `uv run pytest <受影响用例/目录> -m "<相关 marker>"` | marker 口径以项目 `verification-gates.md` 为准 |
 
 > `vitest run --changed` 只跑「改动过的测试文件」，不覆盖「被改动代码影响的测试文件」，不等于受影响集，仅作辅助。
 
 ## 四、构建作用域（内环不跑打包）
 
-- Gate1 只做增量编译/类型检查：
+- Gate2 只做增量编译/类型检查：
   - Java：`-pl <模块> -am compile`
   - Python：`ruff + mypy`
   - Go：`go vet ./... + go build ./...`
@@ -82,8 +82,8 @@
 Gate 证据必须写成「命令 + 作用域 + 命中原因 + 结果」，例如：
 
 ```text
-Gate3 PASS：mvn -pl <改动模块> -am -Dtest=<受影响测试类> test（受影响：<改动类> 的直接测试）→ 12 passed
-Gate3 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 base 依赖）→ 486 passed
+Gate4 PASS：mvn -pl <改动模块> -am -Dtest=<受影响测试类> test（受影响：<改动类> 的直接测试）→ 12 passed
+Gate4 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 base 依赖）→ 486 passed
 ```
 
 只说「测试全绿」、不写作用域与命中原因即证据不合格，用「跑过全量」冒充影响面覆盖同样不合格。
@@ -94,7 +94,7 @@ Gate3 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 bas
 
 - 长输出命令（测试/构建/E2E）按 [SKILL.md](../SKILL.md) 的「命令输出落文件」形态跑。短输出一眼能看完时不落文件，别为形式而形式。
 - 日志落 `.claude/logs/gate/`（项目日志根，gitignore），文件名带交付 id 与单元号，返工复用同名文件或按轮次加后缀。缺失时提醒项目补 `.claude/logs/` 排除项。
-- Gate 证据只写「命令 + 作用域 + 命中原因 + 失败摘要或通过计数 + 日志路径」，如 `Gate3 FAIL：... → 2 failed（详见 .claude/logs/gate/<id>-<unit>.log）`。
+- Gate 证据只写「命令 + 作用域 + 命中原因 + 失败摘要或通过计数 + 日志路径」，如 `Gate4 FAIL：... → 2 failed（详见 .claude/logs/gate/<id>-<unit>.log）`。
   - 不把全量日志贴进证据。
 - 远程/容器内跑测试同理：把日志拉到本地文件，或只回传失败摘要与路径，不整段回显。
 - 平台会按长度截断工具输出（成功约 3 万字、失败约 1 万字且只给头尾）。长日志直接回显可能丢中段失败信息，落文件是唯一可控做法。

@@ -63,11 +63,11 @@ src/
 
 每批改完跑一遍 Gate，绿了再进下一批，不攒到最后；任一 Gate 红了就当场返工当前批。
 
-1. Gate1 跑类型检查和 lint（如 `pnpm type-check` 加 `pnpm lint`），只查改动面。
-2. Gate2 在项目接了 code-review-graph MCP 时用 `detect_changes` 对变更打风险分，否则人工审 diff。
-3. Gate3 只跑受影响集的单测（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过。全量单测只在交付基线、公共契约或影响面不可判断时跑，内环不跑 `pnpm build`。
+1. 类型检查和 lint（如 `pnpm type-check` 加 `pnpm lint`），只查改动面。
+2. 风险打分：项目接了 code-review-graph MCP 时用 `detect_changes` 对变更打风险分，否则人工审 diff。
+3. 受影响单测：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过。全量单测只在交付基线、公共契约或影响面不可判断时跑，内环不跑 `pnpm build`。
 4. 注释门，交付前自查：
-   - 导出的函数、hook 和组件的 props、emits 有 JSDoc（`eslint-plugin-jsdoc` 在 Gate1 的 lint 里强制）。
+   - 导出的函数、hook 和组件的 props、emits 有 JSDoc（`eslint-plugin-jsdoc` 在 lint 里强制）。
    - 单飞、去重、竞态、幂等、防御兜底、时序依赖这类非直觉机制，加注释写明原因。
    - 不复述代码的零价值注释。
    - 需求追踪号写成「规则内容加完整 ID」的尾注，禁裸 `AC5`、`§4.1` 和过程语言，测试用例名同样适用。

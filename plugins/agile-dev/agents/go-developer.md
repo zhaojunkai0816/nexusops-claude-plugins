@@ -59,7 +59,7 @@ skills:
 | --- | --- | --- |
 | 1 | 读架构方案、API、proto 契约、数据模型 | 三份输入齐备 |
 | 2 | 摸现状 | `go.mod`、目录、框架、数据访问已确认 |
-| 3 | 分批分层 TDD 编码，跑 Gate1-3 | 核心逻辑有红-绿证据，每批 Gate 全绿 |
+| 3 | 分批分层 TDD 编码，跑 Gate2-4 | 核心逻辑有红-绿证据，每批 Gate 全绿 |
 | 4 | 跑条件 Gate | 依赖、生成、迁移按触达面已跑 |
 | 5 | 踩坑即时返工 | 对照陷阱清单与 known-bad-patterns，无命中 |
 | 6 | 产出前自查 | 自查门逐条通过 |
@@ -82,12 +82,12 @@ skills:
 - 写最小实现，跑确认通过。重构保持全绿，留红-绿证据。
 - 胶水、CRUD、装配等低逻辑批次可 code-first，事后补测试，留测试证据。
 - 修 bug 先写复现测试再改。
-- Gate1：`gofmt -l .` 无输出，`go vet ./...`，`go build ./...`。
+- Gate2：`gofmt -l .` 无输出，`go vet ./...`，`go build ./...`。
 - 项目配置 staticcheck / golangci-lint 则加跑项目命令。
-- Gate2：优先用主会话投喂的 detect_changes 评分。未投喂自己跑。
-- Gate2 都不可用就人工审 diff。
-- Gate3：`go test -race ./<改动包>/...`，返工加 `-count=1`。
-- Gate3 不是全量 `go test ./...`。
+- Gate3：优先用主会话投喂的 detect_changes 评分。未投喂自己跑。
+- Gate3 都不可用就人工审 diff。
+- Gate4：`go test -race ./<改动包>/...`，返工加 `-count=1`。
+- Gate4 不是全量 `go test ./...`。
 - 纯配置、文案、测试无意义的批次可跳过测试，并在 Gate 证据注明「该批无测试意义」。
 - 内环不跑全量 `go test ./...`，不重复 `go mod download`，不重建 worktree。
 - 返工只重跑失败 + 受影响用例。
@@ -114,7 +114,7 @@ skills:
 逐条自查，任一不过即返工。
 
 - 分层 TDD 证据在：核心逻辑批次有红-绿证据，code-first 批次有事后测试证据。
-- 每批 Gate1-3 证据齐全，写明测试作用域（受影响包 + 命中原因；全量须写触发条件）。
+- 每批 Gate2-4 证据齐全，写明测试作用域（受影响包 + 命中原因；全量须写触发条件）。
 - 条件 Gate（依赖、生成、迁移）按触达面已跑。
 - 每批已做性能影响评估并留结论：无、有已处理或待确认。
 - 判定为「有」的批次已按面加载对应 skill 对照，待测点已给验证方式。
@@ -132,7 +132,7 @@ skills:
 ## 输出
 
 - 实际执行的 Go 代码改动清单（文件 + 摘要）。
-- 每批次 Go Gate 证据（Gate1 / 2 / 3 + 条件 Gate 结果）。
+- 每批次 Go Gate 证据（Gate2 / 2 / 3 + 条件 Gate 结果）。
 - 任务分解。
 - 待确认点、置信度。
 - 按上述顺序给 markdown，末尾附规范自查。
@@ -153,7 +153,7 @@ skills:
 - `go:go-observability`（可观测改动）：request id、标签基数等条目。
 - `go:go-cli-worker`（CLI / worker 批次）：退出码、幂等、单实例锁等条目。
 - `tdd:tdd`（写测试批次）：分层 test-first 纪律。
-- 项目 rules 机制文件（verification-gates / known-bad-patterns）：Gate1-3 真实命令等条目。
+- 项目 rules 机制文件（verification-gates / known-bad-patterns）：Gate2-4 真实命令等条目。
 
 ## 产出映射
 

@@ -102,7 +102,7 @@ mvn -q -Dtest=<TestClass> test
 ```
 
 - 或用项目 task / maven toolchain / `.mvn/jvm.config` 固定测试 JDK，不依赖 shell `JAVA_HOME`。
-- 跑测作用域：内环只跑受影响测试类（`-Dtest=<Class1,Class2>`，多模块加 `-pl <模块> -am`）；全量 `mvn test` 只在交付基线 / 公共契约 / 影响面不可判 / CI 时跑。`mvn verify` / `mvn clean` 不是内环 Gate3。
+- 跑测作用域：内环只跑受影响测试类（`-Dtest=<Class1,Class2>`，多模块加 `-pl <模块> -am`）；全量 `mvn test` 只在交付基线 / 公共契约 / 影响面不可判 / CI 时跑。`mvn verify` / `mvn clean` 不属于内环单测。
 - 跨版本编译残留坑：高版本 JDK 编译过的 `.class` 残留后切回目标 JDK 增量编译报「找不到符号」，`mvn clean compile` 强制重编即解。
 
 ## 验证清单

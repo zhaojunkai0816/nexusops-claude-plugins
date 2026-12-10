@@ -1,6 +1,6 @@
 # 提交规范（Conventional Commits——版本与发布说明的信号层）
 
-> 版本管理的信号层：提交的 type 是版本位的计算输入，也是发布说明的分类依据。格式细节（语言、subject 长度、scope 是否必填、扩展 type）按团队项目规范为准（项目填实版落 `.claude/rules/versioning.md`），本文件给通用骨架与版本映射。
+> 版本管理的信号层：提交的 type 是版本位的计算输入，也是发布说明的分类依据。格式细节（语言、subject 长度、scope 是否必填、扩展 type）按团队项目规范为准，本文件给通用骨架与版本映射。
 
 ## 格式
 
@@ -14,11 +14,11 @@
 
 | type | 版本位 | 发布说明归类 |
 | --- | --- | --- |
-| `feat` | minor | ✨ 新功能 |
-| `fix` | patch | 🐛 修复 |
-| `perf` | patch | ⚡ 优化（有用户可感收益才列） |
+| `feat` | minor | 新功能 |
+| `fix` | patch | 修复 |
+| `perf` | patch | 优化（有用户可感收益才列） |
 | `refactor` / `test` / `docs` / `ci` / `build` / `chore` / `style` / `typo` | 不驱动版本 | 噪音，默认不出现（内部版可归「内部改进」） |
-| 任意 type + `!` / `BREAKING CHANGE`（仅下游可见契约破坏） | major | 💥 破坏性变更（置顶 + 迁移提示） |
+| 任意 type + `!` / `BREAKING CHANGE`（仅下游可见契约破坏） | major | 破坏性变更（置顶 + 迁移提示） |
 | `feat-wip`（团队扩展示例） | 不驱动版本 | 不出现（WIP 不得顶高版本） |
 
 - 一张表两个消费者：发版脚本取「版本位」列算 next version，发布说明分组取「归类」列（翻译与过滤规则见 [changelog.md](changelog.md)）。
@@ -27,7 +27,7 @@
 ## release 提交（发版脚本的产物）
 
 - 格式 `chore(release): vX.Y.Z`，仓库里唯一允许携带版本字段变更的提交，由发版脚本（或 AI 执行发版步骤）产出，该提交同时把 `## [Unreleased]` 归位为 `## [X.Y.Z] - <日期>`。
-- 发版脚本打该提交时 `--no-verify` 过 Gate0 freeze 门禁，见 [versioning.md](versioning.md)「开发期（版本字段冻结）」节。版本变更只出现在发版提交，发版提交即版本锚点。
+- 发版脚本打该提交时 `--no-verify` 过冻结门禁，见 [versioning.md](versioning.md)「开发期（版本字段冻结）」节。版本变更只出现在发版提交，发版提交即版本锚点。
 
 ## 敏感信息禁令（硬约束）
 

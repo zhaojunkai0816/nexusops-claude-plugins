@@ -38,7 +38,7 @@
 | [/agile-dev:director](commands/director.md) | 主会话（总监） | 智能调度总入口：判任务性质选派角色、全权编排完整交付链（含技术链；门控同 design；任务拆细粒度单元、按依赖波次推进（契约先行，写集不相交即多 worktree 并行）、逐个过门、过门即最小提交，纪律见 [agile-delivery-flow · batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)），汇总交付 |
 | [/agile-dev:design](commands/design.md) | 主会话（PO） | 主会话当 PO：调度 product-manager 分头脑暴写需求方案 + 汇总定稿（对照产品视角红线），过 product-reviewer 独立产品评审门（质量五维含业务规则四查 + 规范质检），产定稿需规 story 落项目文档库 |
 | [/agile-dev:ui](commands/ui.md) | 主会话（设计负责人） | 默认先 bootstrap PRODUCT.md / DESIGN.md（impeccable init/document），再读项目设计系统与页面现状，调度 `uiux-designer` 产出可落地设计规格（视觉母题/交互面清单/线框布局/令牌与组件规格/浮层确认/响应式/状态/文案/a11y）；重设计时用 impeccable critique/audit 取证，有设计稿/截图时走 `uiux-reviewer` 独立评审并返工一轮；不写代码 |
-| [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [agile-delivery-flow · stack-loading-map](skills/agile-delivery-flow/references/stack-loading-map.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate1-3；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
+| [/agile-dev:quick](commands/quick.md) | 主会话（执行者） | 轻量直做：小改动不派角色 agent，主会话自己按「架构 → 实现 → 测试」三节点直线执行，每节点按 [agile-delivery-flow · stack-loading-map](skills/agile-delivery-flow/references/stack-loading-map.md) 加载栈 skill，架构只出 3–5 行方案不产 spec，逐批 Gate2-4；收尾做文档同步 / 决策与风险 / 知识沉淀 / 现场清理固定步骤，派一次 code-reviewer 独立审查后最小提交 |
 
 ```
 /agile-dev:director 这个需求从设计做到上线，你来安排
@@ -67,7 +67,7 @@
 
 ## 测试与评审门纪律
 
-- **测试按受影响集跑**：Gate3/Gate4/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [agile-delivery-flow · affected-test-scope](skills/agile-delivery-flow/references/affected-test-scope.md)。
+- **测试按受影响集跑**：Gate4/Gate5/Gate6 默认只跑改动对应测试 + 被改符号的调用方测试；全量只在交付基线/公共契约/影响面不可判/CI 触发并写原因。内环不跑 `mvn verify` / `npm run build` / 全栈回归，返工只重跑失败 + 受影响用例——作用域判定、各栈命令与红线见 [agile-delivery-flow · affected-test-scope](skills/agile-delivery-flow/references/affected-test-scope.md)。
 - **变异门（Gate6，条件门）**：story 有业务规则表/字段约束表（`R<n>`）、状态机、涉及金额/计费/权限/审批流转，或 story 契约有结果锚点时，qa-designer 按 `autotest:test-design` 设计 `ac-examples.json` 与 runner 命令（样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`，按 `AC_EXAMPLES_FILE` 表驱动）。
   - 验收阶段跑 `autotest:test-design 的 AC 样例变异门（nexusops-autotest ac-mutation）`，样例值变异与结果变异全 killed 才 PASS；survived 返工补断言，error 修环境或记 `SKIP(未验)`。
   - 分报变异覆盖率与变异检出率，两个数不合并；差分默认 `--mutation-level hard`，单 story ≤50 个变异，可独立成 CI meta-test 作业（PR 受影响 + 夜间全量），不塞进默认测试套件。
@@ -163,8 +163,8 @@ PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-gu
 | [spec-compliance-reviewer](agents/spec-compliance-reviewer.md) | 需求合规审查员 | `@agile-dev:spec-compliance-reviewer` | 对照需规 + story 契约 + 交付设计独立审实现「恰好等于基准」——漏做/多做（未被要求的功能一律删）/走样，FAIL 返工重审。两段式评审第一段 |
 | [code-reviewer](agents/code-reviewer.md) | 代码审查员 | `@agile-dev:code-reviewer` | 独立会话对抗性 review、PR 审查，多角色（研发/SRE）+ 测试质量 + 编码层性能纪律核对（性能敏感 diff 必须留下结论；量化验证归性能专项）。两段式评审第二段（工程质量） |
 | [docs-reviewer](agents/docs-reviewer.md) | 文档与知识库审查员 | `@agile-dev:docs-reviewer` | 独立会话只读审查 `docs/` 知识文档：准入与归位、断言可核（`file:line`）、保鲜元数据、索引与格式、深度契约、交付沉淀对账。交付收尾 `docs/` 有改动时派，block 项必改。`disallowedTools` 禁 Edit/Write。 |
-| [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 TEST-DESIGN.md 与 AC 样例，后置对照设计核验 + Gate4/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
-| [auto-tester](agents/auto-tester.md) | 自动化测试工程师（补测落码一体） | `@agile-dev:auto-tester` | 按覆盖率/AC 缺口分层补测：判层（单元/接口/UI/BDD e2e 三链口径）→ ROI 排队 → 补测设计 → 直接落测试码 + 自验（py_compile/collect-only/Gate4 受影响集），复用既有 AO/Service/Factory/Model，全程遵循 autotest-loop 机制（判层/ROI/防退化门 + `code-quality:quality-metrics` 度量硬门）；用户明说补测试时作为链尾补测棒接入 |
+| [qa-designer](agents/qa-designer.md) | 测试设计师（守门只读） | `@agile-dev:qa-designer` | 测试设计 + 链尾验收：前置产 TEST-DESIGN.md 与 AC 样例，后置对照设计核验 + Gate5/6 与覆盖矩阵。`disallowedTools` 禁 Edit/Write。 |
+| [auto-tester](agents/auto-tester.md) | 自动化测试工程师（补测落码一体） | `@agile-dev:auto-tester` | 按覆盖率/AC 缺口分层补测：判层（单元/接口/UI/BDD e2e 三链口径）→ ROI 排队 → 补测设计 → 直接落测试码 + 自验（py_compile/collect-only/Gate5 受影响集），复用既有 AO/Service/Factory/Model，全程遵循 autotest-loop 机制（判层/ROI/防退化门 + `code-quality:quality-metrics` 度量硬门）；用户明说补测试时作为链尾补测棒接入 |
 | [devops-engineer](agents/devops-engineer.md) | DevOps 工程师 | `@agile-dev:devops-engineer` | 部署/发布、环境健康验证、配置/密钥、CI/CD、监控、回滚 |
 
 UI 设计与评审角色在本插件：`@agile-dev:uiux-designer` / `@agile-dev:uiux-reviewer`；`/agile-dev:ui` 调度它们。`ui` 插件只提供 `ui-design` / `design-system` / `ui-states` / `a11y` 方法论与资产。
@@ -224,7 +224,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 - **交付链闭环**：/agile-dev:director 先过**需求基线门**（技术链只认定稿需规 story，todo / TASKS.md / interface-contract / 设计稿不顶替；无基线先走产品链补产），再定性路由。
   - 主会话当 PO 调度 PM（脑暴/写需求）→ PO 汇总定稿 → product-reviewer（产品评审+业务规则）→ architect（技术方案：story 契约 + 交付设计；核心链路产结果锚点：产物与消费方 | 证据类型 | 可破坏点）。
   - 测试设计（qa-designer 按 `autotest:test-design` 产 TEST-DESIGN.md 并映射结果锚点；命中 Gate6 触发条件时同批产 ac-examples.json，有锚点时含结果变异样例）→ java/react（实现）→ spec-compliance-reviewer（合规门）→ code-reviewer（质量门）。
-  - devops-engineer（部署/健康）→ qa-designer（验收：对照设计 + Gate4；触发时跑 Gate6 样例值变异与结果变异，分报变异覆盖率与变异检出率；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试接 auto-tester 补测棒）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
+  - devops-engineer（部署/健康）→ qa-designer（验收：对照设计 + Gate5；触发时跑 Gate6 样例值变异与结果变异，分报变异覆盖率与变异检出率；定稿聚合业务链路覆盖矩阵落 feature 基线；用户明说补全测试接 auto-tester 补测棒）→ 收尾知识沉淀判断（Self-Improving 学习事件）。
   - 敏感路径八类单元在各门 PASS 后追加二次确认自审。
 
 ## 可选外部 skill 依赖（增强非必需）

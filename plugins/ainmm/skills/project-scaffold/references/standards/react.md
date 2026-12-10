@@ -57,13 +57,13 @@
 - `vite.config.ts`：react 插件 + tailwindcss 插件（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - Tailwind 4：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
 - 设计令牌（必配）：根 `design-tokens.json` 是唯一真相；按 `ui:design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
-- 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入，禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate1）强制。
+- 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入，禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate2）强制。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack react` 兜底，与项目 eslint 并行。
 - `project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库，读取用 `nexusops-plugins config rules.css_prefix`）配 `css_prefix: <命名空间>`，scoped css 类前缀，lint R07 B 档校验，缺失即拦。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
-- prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先于 `prettier.config.mjs`，Tailwind 插件会静默失效），`.prettierignore` 排 dist；Gate1 跑 `pnpm format:check`。
+- prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先于 `prettier.config.mjs`，Tailwind 插件会静默失效），`.prettierignore` 排 dist；Gate2 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
-- 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / hook / 组件 / 类必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate1）强制，违规即红。
+- 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / hook / 组件 / 类必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
 - `index.html` + `public/` + `src/`（main.tsx / App.tsx / 路由入口 + 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local。
 
@@ -77,7 +77,7 @@
 "openapi:check": "mkdir -p node_modules/.cache && openapi-typescript ../openapi.json -o node_modules/.cache/schema.check.ts && diff src/api/schema.gen.ts node_modules/.cache/schema.check.ts"
 ```
 
-- 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate1）加契约过期门步骤跑 `openapi:check`。
+- 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
 - 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查 `react:react-coding-style`「就近 API」节。
 
 格式基线（照抄即用，全仓唯一一份，子目录不另立）：
@@ -228,7 +228,7 @@ import boundaries from 'eslint-plugin-boundaries'
 
 - `allow: ['same']` 指捕获域相同的实例；文件路由框架（Next `app/` 等）把 `domain` pattern 对齐路由目录，`router` 对应路由清单文件。
 - 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
-- 配置落好后无新增命令，Gate1 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
+- 配置落好后无新增命令，Gate2 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
 
 ## 七、变异测试（按需）
 

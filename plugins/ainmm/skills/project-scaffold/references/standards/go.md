@@ -1,6 +1,6 @@
 # Go 服务端工程标准
 
-> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 `go:` 插件，本文件单向引用不复制。完整模板查 [makefile-template.md](../templates/makefile-template.md) 与 [golangci-config.md](../templates/golangci-config.md)、`go:go-coding-style` 的 `references/service-layout.md`。
+> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 go 插件的方法论 skill（如 `go:go-coding-style`），本文件单向引用不复制。完整模板查 [makefile-template.md](../templates/makefile-template.md) 与 [golangci-config.md](../templates/golangci-config.md)、`go:go-coding-style` 的 `references/service-layout.md`。
 
 ## 一、版本基线
 

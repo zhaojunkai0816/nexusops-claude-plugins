@@ -10,7 +10,7 @@ paths:
 
 写任何新 Java 代码都默认适用两条强制标准，它们先于下面的流程，也不随项目配置开关：
 
-1. 注释门。public 类型、方法和字段要带 Javadoc。类型不写 `@author`、`@date`，归属和日期交给 git。`@param`、`@return` 按需写：有签名看不出的信息（格式、值域、单位、可空性）才写；缺标签放行，写了就要非空且参数名对齐。方法体显式 `throw` 的异常必须写 `@throws` 并说明触发条件。空注释和裸 `TODO` 不留。这是写代码的默认行为，项目 Checkstyle 和 Gate1 只是机检兜底。注释的内容质量与追踪号纪律见第三节。
+1. 注释门。public 类型、方法和字段要带 Javadoc。类型不写 `@author`、`@date`，归属和日期交给 git。`@param`、`@return` 按需写：有签名看不出的信息（格式、值域、单位、可空性）才写；缺标签放行，写了就要非空且参数名对齐。方法体显式 `throw` 的异常必须写 `@throws` 并说明触发条件。空注释和裸 `TODO` 不留。这是写代码的默认行为，项目 Checkstyle 只是机检兜底。注释的内容质量与追踪号纪律见第三节。
 2. 接口文档铁律。web 层的 Request、Vo 类和字段必须标 `@Schema(description=...)`，null 语义和取值边界写进描述；Controller 方法标 `@Operation` 摘要。未标就是缺陷，不是风格选择。
 
 ## 一、命名约定
@@ -61,7 +61,7 @@ C2 豁免：`@Override`、测试生命周期方法、trivial accessor（get/is/s
 - 编号必须可解析：项目有统一需求编号体系（全局唯一、有登记索引）时才用尾注引用，编号来自登记索引，禁自造局部编号（`story-xxx` 文件名、孤立 `AC2`、`§4.1` 章节号都不能跨文件解析）。
 - 内容在前，编号在后：编号不能代替机制或约束说明，只挂编号的注释视为不完整。
 - 限粒度：只标在非显然的业务规则、不变量、关键决策处（类或方法级），不逐字段堆编号，满屏即噪声。
-- 编号生命周期：ID 在需求文档 frontmatter 定义、永不复用；文件改名不动 ID；索引由脚本生成；配套校验脚本查死引用和孤儿需求，在 Gate2 或 CI 跑。
+- 编号生命周期：ID 在需求文档 frontmatter 定义、永不复用；文件改名不动 ID；索引由脚本生成；配套校验脚本查死引用和孤儿需求，在 CI 或项目门禁跑。
 - 禁过程痕迹：「二轮」「拍板」「评审 P2-2」「待确认点」都不进注释，那是过程记录不是持久知识。
 - ADR、不变量编号只能作尾注，必须同时写出决策内容（比如「明文不落库：current_value 存掩码、密文走 secret_value。ADR-0008 L1」），编号不单独承载信息。
 - 共享契约模块从严：错误码枚举、公共 DTO、跨域契约只放契约信息和可解析需求尾注。
@@ -158,9 +158,9 @@ private String code;
 
 每批改完就跑 Gate，绿了再下一批，不攒着；任一 Gate 红就返工当前批。
 
-1. Gate1 编译：`mvn -pl <改动模块> -am compile`（或项目对应命令）通过。内环只做增量编译，不 `clean`、不 `package`、不 `verify`。项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即 Gate1 红。门禁配置由项目根 `checkstyle-comments.xml` 承担（项目脚手架提供）。
-2. Gate2 风险打分：项目有 code-review-graph MCP 时跑 `detect_changes`，没有就人工审 diff 自评。顺带对照顶部铁律二：本批新增或改动的 web 层 Request、Vo 已标 `@Schema`，Controller 已标 `@Operation`。
-3. Gate3 单测：受影响单测通过（`mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test`），不是全量。全量只在交付基线、公共契约、影响面不可判或 CI 时跑，并写触发条件。返工只重跑失败与受影响用例。
+1. 编译：`mvn -pl <改动模块> -am compile`（或项目对应命令）通过。内环只做增量编译，不 `clean`、不 `package`、不 `verify`。项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即编译门红。门禁配置由项目根 `checkstyle-comments.xml` 承担（项目脚手架提供）。
+2. 风险打分：项目有 code-review-graph MCP 时跑 `detect_changes`，没有就人工审 diff 自评。顺带对照顶部铁律二：本批新增或改动的 web 层 Request、Vo 已标 `@Schema`，Controller 已标 `@Operation`。
+3. 受影响单测：跑 `mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test` 通过，不是全量。全量只在交付基线、公共契约、影响面不可判或 CI 时跑，并写触发条件。返工只重跑失败与受影响用例。
 4. 性能影响评估：每批必做，见下一节。
 
 Gate 命令以项目实际为准：Grep 项目构建脚本或 AGENTS.md 拿真实命令，拿不到就用门禁底稿的通用形态，不凭记忆臆造。

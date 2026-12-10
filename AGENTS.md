@@ -66,7 +66,7 @@ nexusops-plugins/
 | 清单校验 | `python3 scripts/manifest-check.py`、`claude plugin validate plugins/<name>` |
 | 发版 | `bash scripts/release.sh --patch\|--minor\|--major <插件...> --message "<信息>"` |
 
-- SKILL.md 质量机检：`plugins/plugin-dev/scripts/` 的 prose-style-check / skill-dup-check / skill-vocab-check（传文件或目录）。
+- 组件机检：`python3 plugins/component-craft/scripts/check.py <SKILL.md、command.md、agent.md 或目录>`，按路径判类型，只统计目标范围内的命中。
 - 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志 `~/.nexusops/logs`。
 - 第三方收录插件整目录不检、脚本原样保留。
 

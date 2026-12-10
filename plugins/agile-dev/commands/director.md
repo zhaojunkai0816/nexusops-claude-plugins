@@ -28,7 +28,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 6 | 派开发 | 代码 | 每单元 Gate 绿 | [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md) |
 | 7 | 评审 | verdict | 合规与质量两段 PASS；UI 视觉门 PASS | — |
 | 8 | 过门提交 | commit | 门没过不提交；不 push | — |
-| 9 | 部署 + 验收 | 验收报告 | 部署经确认；Gate4 绿；接缝验证完成 | [agile-delivery-flow · 敏感单元自审](../skills/agile-delivery-flow/SKILL.md) |
+| 9 | 部署 + 验收 | 验收报告 | 部署经确认；Gate5 绿；接缝验证完成 | [agile-delivery-flow · 敏感单元自审](../skills/agile-delivery-flow/SKILL.md) |
 | 10 | 收尾 | 沉淀 / 清理 / SUMMARY | 固定动作全做，无项记「无」 | [delivery-summary.md](../skills/agile-delivery-flow/references/templates/delivery-summary.md) |
 | 11 | 汇总 | 交付报告 | 事实重验；下一步命令可粘贴 | — |
 
@@ -149,10 +149,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 合规门 | spec-compliance-reviewer FAIL → 返工重审 |
 | 质量门 | code-reviewer block → 返工重审 |
 | 重审 | 只核上轮问题 + 新增 diff；3 轮上限仍不过停下问用户 |
-| qa Gate4 | 不绿不交付 |
+| qa Gate5 | 不绿不交付 |
 | Gate6 | 业务规则 / 字段约束 / 状态机 / 金额权限触发时跑 ac-mutation；survived / error 未处置不交付 |
 | 敏感八类 | 每门 PASS 后同一审查者二次确认；结论变化作废返工；`TASKS.md` 记 `self-audit: confirmed|changed` |
-| 测试作用域 | Gate3/4/6 默认受影响集；全量仅交付基线 / 公共契约 / 影响面不可判 / CI；返工只重跑失败 + 受影响 |
+| 测试作用域 | Gate4/4/6 默认受影响集；全量仅交付基线 / 公共契约 / 影响面不可判 / CI；返工只重跑失败 + 受影响 |
 | 三态 | `PASS` / `FAIL(原因)` / `SKIP(原因)` |
 
 - 三态与 SKIP 三档定义见 `agile-delivery-flow` 门控三态条；所有 SKIP 在汇总显式列出。

@@ -2,7 +2,7 @@
 
 > 项目没有等价防护基建（Grep `@DistributedLock`、`@Idempotent` 等无命中）时，按本模板自建，内容是注解、切面和共用的 SpEL 解析。装配注册（imports、开关、条件守卫）不在本文件，本文件只给防护本体。类名和包名按项目改。
 
-## 〇、共用 SpEL key 解析器（带缓存）
+## 共用 SpEL key 解析器（带缓存）
 
 ```java
 /** SpEL key 解析：字面量 / #param / 嵌套字段 / 方法调用，Expression 缓存防重复解析。 */

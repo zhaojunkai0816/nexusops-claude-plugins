@@ -70,9 +70,9 @@ skills:
 
 每批按顺序跑 Gate：
 
-- Gate1：`uv run ruff format --check . && uv run ruff check . && uv run mypy src`。
-- Gate2：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑；都不可用就人工审 diff。
-- Gate3：`uv run pytest <受影响测试路径> -q`；返工用 `--lf` 收敛，不跑全量 `uv run pytest`。
+- Gate2：`uv run ruff format --check . && uv run ruff check . && uv run mypy src`。
+- Gate3：优先用主会话投喂的 detect_changes 评分；未投喂就自己跑；都不可用就人工审 diff。
+- Gate4：`uv run pytest <受影响测试路径> -q`；返工用 `--lf` 收敛，不跑全量 `uv run pytest`。
 
 纯配置、文案或单测无意义的批次可以跳过单测，但要在 Gate 证据里注明「该批无单测意义」。内环不重装依赖、不重建 worktree。返工只重跑失败和受影响用例。受影响集与全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。
 
@@ -95,7 +95,7 @@ skills:
 逐项建 todo 执行，任一不过即返工。
 
 - 核心逻辑批次有红-绿证据，code-first 批次有事后测试证据。
-- Gate1-3 证据齐全，写明测试作用域和命中原因；跑全量必须写触发条件。
+- Gate2-4 证据齐全，写明测试作用域和命中原因；跑全量必须写触发条件。
 - 条件 Gate（迁移、依赖、分层）按触达面跑过。
 - 每批做过性能影响评估并留结论：无、有已处理或待确认；判定为「有」的批次已加载对应 skill，待测点有验证方式。
 - 代码边界按职责各条过一遍（边界模型、async、数据落地、可观测），命中问题当场修。
@@ -106,7 +106,7 @@ skills:
 按下面顺序给 markdown，末尾附规范自查：
 
 1. 实际执行的后端代码改动清单（文件加摘要）。
-2. 每批次 Python Gate 证据（Gate1、Gate2、Gate3 和条件 Gate 结果）。
+2. 每批次 Python Gate 证据（Gate2、Gate3、Gate4 和条件 Gate 结果）。
 3. 任务分解。
 4. 待确认点和置信度。
 
@@ -123,7 +123,7 @@ skills:
 - `python:python-testing`（测试批次）：fixture 分层、负向用例等条目。
 - `python:python-observability`（可观测改动）：trace_id、脱敏等条目。
 - `tdd:tdd`（写测试批次）：分层 test-first 纪律。
-- 项目 rules 机制文件（verification-gates、known-bad-patterns）：Gate1-3 真实命令等条目。
+- 项目 rules 机制文件（verification-gates、known-bad-patterns）：Gate2-4 真实命令等条目。
 
 ## 产出映射
 

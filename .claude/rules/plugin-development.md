@@ -3,7 +3,7 @@
 > 本仓库新增/改动插件时遵守的硬约束。
 >
 > - 编写期规则：[`plugin-authoring.md`](plugin-authoring.md)（按 `plugins/**`、`external_plugins/**` 等路径条件加载）
-> - 结构标准：`plugin-dev:plugin-structure`
+> - 结构标准：[`plugin-authoring.md`](plugin-authoring.md) 的形态与结构各节 + 官方 plugin-dev 插件（冲突时以本仓规则为准）
 > - 机制与裁定史：`docs/topics/20261021-plugin-development-notes.md`
 > - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
 
@@ -43,8 +43,9 @@
 
 - [ ] 自研插件在 `plugins/<name>/`、收录插件在 `external_plugins/<name>/`，kebab-case；两处同步（目录 / marketplace.json）。
 - [ ] 动过任一清单的提交前跑 `python3 scripts/manifest-check.py`（版本号按 name 定位条目改，禁盲替换字符串）。
+- [ ] 改名或删除插件、skill、agent、command 后连坐清一遍：`.claude/settings.json` 与用户级 `enabledPlugins` 的键、`scripts/verify.sh` 等脚本里的路径、规则与文档里的指针（含节号）、被取代的 ADR 双向同步；节号指针一律改「文件名 + 节名」。
 - [ ] 动过插件脚本（.mjs/.py/.sh）或 `.githooks/`：跑 `python3 scripts/repo-lint.py` + `bash scripts/self-lint.sh`（eslint / prettier --check / ruff check+format）；hook 日志走 CLI（插件侧无 hook-log 副本）、`nexusops-host.sh` 复制件与 java canonical 逐字同步后提交。
-- [ ] 新写/大改的 skill 过 `plugins/plugin-dev/scripts/` 三机检（传文件/目录参数）零 ERROR：prose-style-check（排版四律）/ skill-dup-check（跨文件重复）/ skill-vocab-check（description 硬门 + 讨论语汇）；存量按反模式十九「顺手收」，不要求一次清零。
+- [ ] 新写/大改的 skill、command、agent 过机检总入口 `python3 plugins/component-craft/scripts/check.py <目标>` 零 ERROR：按路径判类型，自动跑排版（含 references）、重复、措辞、command、agent 五项检查，只统计目标范围内的命中；存量按反模式十九「顺手收」，不要求一次清零。
 - [ ] 动过 `docs/` 知识文档：跑 `nexusops-knowledge docs check`（ERROR 零命中）。
   - `docs-*` 规则随 `nexusops-knowledge` 包发布，版本以私有制品库 latest 为准；对照 `npm view @nexusops/plugins-knowledge version` 与本机 `nexusops-knowledge --version`，落后再升级。
   - 或直接跑 `bash scripts/verify.sh` 总检（一致性 + 测试 + 脚本语法/跨平台扫描 + 官方插件校验；`--changed` 只验变更插件，`--skip-official` 跳过官方 CLI）。

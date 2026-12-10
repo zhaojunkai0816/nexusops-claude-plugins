@@ -29,7 +29,7 @@ user-invocable: false
    - 再跑 `pnpm tokens:generate`，产出 CSS 主题变量与 TS 常量。
    - 全局 CSS 的手写令牌块换成 import 生成物。
    - 生成物入库，clone 后无需先生成，CI 只跑 check 不写盘。
-   - Gate1 跑 `pnpm tokens:check`，生成物与 JSON 不一致即 exit 1。
+   - lint 阶段跑 `pnpm tokens:check`，生成物与 JSON 不一致即 exit 1。
    - 改令牌唯一流程：改 JSON → `pnpm tokens:generate` → 跟进受影响组件 → JSON 与生成物一起提交。
 
 ## 二、设计红线进 eslint
@@ -39,7 +39,7 @@ user-invocable: false
 - 禁组件 / 样式 / `DESIGN.md` 出现令牌裸值。裸值绕过漂移门，主题切换时漏改。
 - 禁非选定组件库、禁绕过项目图标层。混用两套库会带来不一致的 props、a11y 与主题行为。
 - 禁原生 `confirm/alert/prompt` 与整页跳转。原生交互破坏组件库的焦点管理与路由状态。
-- 规则接入 `eslint.config.js`，命中即 Gate1 红。误报改选择器作用域，不用 eslint-disable 绕过。
+- 规则接入 `eslint.config.js`，命中即门禁红。误报改选择器作用域，不用 eslint-disable 绕过。
 
 约束分类表、React flat config / Vue 模板适配片段、门禁接线在决策点读 [references/design-lint.md](references/design-lint.md)。
 
@@ -65,5 +65,5 @@ user-invocable: false
 
 - `validate` 失败：按报错修 JSON 后再生成，不带着非法结构往下走。
 - `tokens:check` exit 1：先重跑 `pnpm tokens:generate`。仍红说明有人手改生成物或漏提交 JSON 变更。
-- Monorepo：根 JSON 唯一，每个前端各自生成到自己的 `src/styles/generated/`，Gate1 各跑一次 check。
+- Monorepo：根 JSON 唯一，每个前端各自生成到自己的 `src/styles/generated/`，前端各自跑一次 check。
 - 生成物手改会被下次生成覆盖且 check 必红，改令牌只走 JSON。

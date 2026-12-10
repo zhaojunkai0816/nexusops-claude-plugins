@@ -54,11 +54,11 @@ skills:
 
 ### 三、逐批验证
 
-先跑 Gate1：执行 `vue-tsc`、`pnpm lint`、`pnpm tokens:check` 和 `nexusops-plugins lint --stack vue --changed`，只查本次改动面。令牌或设计红线报错先返工。
+先跑 Gate2：执行 `vue-tsc`、`pnpm lint`、`pnpm tokens:check` 和 `nexusops-plugins lint --stack vue --changed`，只查本次改动面。令牌或设计红线报错先返工。
 
-再做 Gate2：优先用主会话投喂的 `detect_changes` 评分；没有就按公共代码探索协议自己跑；两者都不可用时人工审 diff。
+再做 Gate3：优先用主会话投喂的 `detect_changes` 评分；没有就按公共代码探索协议自己跑；两者都不可用时人工审 diff。
 
-最后跑 Gate3：执行 `pnpm exec vitest related --run <改动文件>` 或指定测试文件，不跑全量 `vitest run`。受影响集和全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
+最后跑 Gate4：执行 `pnpm exec vitest related --run <改动文件>` 或指定测试文件，不跑全量 `vitest run`。受影响集和全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
 
 内环不跑 `npm run build`，不重装依赖，不重建 worktree。返工只重跑失败用例和受影响用例。
 
@@ -76,7 +76,7 @@ skills:
 
 - 核心 skill `vue:vue-coding-style` 已实际加载，未加载不写码。
 - 每批都有 TDD 证据：核心逻辑有红-绿证据，code-first 批次有事后测试证据。
-- Gate1、Gate2、Gate3 证据齐全，并写明测试作用域。作用域要写受影响测试文件和命中原因；跑全量时写触发条件。
+- Gate2、Gate3、Gate4 证据齐全，并写明测试作用域。作用域要写受影响测试文件和命中原因；跑全量时写触发条件。
 - 跳过单测的批次在 Gate 证据里写明了理由。
 - 每批都没有跑 `npm run build` 或全量测试。
 - known-bad-patterns 前端条已逐条对照。
@@ -103,7 +103,7 @@ skills:
 按下列顺序输出 markdown：
 
 - 前端代码改动，写文件和一句摘要。
-- 每批 Gate 证据，含 Gate1、Gate2、Gate3 结果。
+- 每批 Gate 证据，含 Gate2、Gate3、Gate4 结果。
 - 任务分解。
 - 可访问性和响应式自查结果。
 - 待确认点与置信度。

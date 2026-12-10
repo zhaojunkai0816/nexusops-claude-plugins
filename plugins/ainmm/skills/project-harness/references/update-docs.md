@@ -1,6 +1,8 @@
 # update · docs 对账
 
 > `/ainmm:harness-update` 的分类对账明细。管：docs 结构与落点、知识保鲜、文头与标识符、spec 对账、过程产物与语义评审。触发：用户点名 docs / 文档；未点名全量同步时同读。
+>
+> 先跑 `scan.py --section docs`（README、顶层目录、`.gitkeep`）与 `--section links`（相对链接死链），机械项以脚本为准；本节判读落点、迁移、保鲜与 spec 语义项。
 
 ## 结构与内容形态
 
@@ -109,14 +111,14 @@
 - `状态: deprecated` 仍被目录表/知识地图或别的文档当有效引用 → 提示复核（改废弃指针 / 移出目录表 / 人工确认删除），不自动删。
 - `docs/flows/*.md` 缺文头「校准状态」（`设计稿` 或 `已校准（<日期>）`）→ 提示补。
 - `docs/spec/**/story-*.md` 缺反向 story 链接 → 提示补。
-- `docs/spec/` 根平铺、只按 `feature-<kebab>/` 一层分组或非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移，跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`（判据见 `product-design:requirements-design` 的 requirements-lifecycle 第五、十节）。
-- epic `_index.md` 的 `metadata.status` 缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按 `planned / in_progress / implemented` 归一，按代码实际判（判据见 requirements-lifecycle 第七节）。
+- `docs/spec/` 根平铺、只按 `feature-<kebab>/` 一层分组或非 `epic-<kebab>/feature-<kebab>/` 层级 → 提示按镜像目录迁移，跑 `nexusops-knowledge docs check --rule docs-spec-mirror-layout`（判据见 `product-design:requirements-design` 的 requirements-lifecycle「spec/ 目录、命名与内容」与「现状迁移」节）。
+- epic `_index.md` 的 `metadata.status` 缺失或用旧词（目标模型 / tobe / 草稿 / 评审中 / 已确认）→ 提议按 `planned / in_progress / implemented` 归一，按代码实际判（判据见 requirements-lifecycle「生命周期与状态流转」节）。
 
 ## 标识符与 spec 对账
 
 ### 标识符
 
-真相源是 requirements-lifecycle 第十二节，不在此复制规则。列清单提议渐进迁移，不自动改（存量迁移不强制一次改完，迁移前保持原样）：
+真相源是 requirements-lifecycle「需求与决策标识符（AC / R / BR / INV / D / ADR）」节，不在此复制规则。列清单提议渐进迁移，不自动改（存量迁移不强制一次改完，迁移前保持原样）：
 
 - story 文头缺 `id:` 或非 `<域>-<NNN>` 形态。
 - 正文裸序号：`AC5` / `R1` / 裸 `INV-N` / `ADR-0007` 短号。
@@ -126,7 +128,7 @@
 
 ### 字段约束表
 
-真相源 requirements-lifecycle 第二、十节：
+真相源 requirements-lifecycle「story vs 契约 vs 交付设计」与「现状迁移」节：
 
 - `planned` / `in_progress` epic 下，涉及输入、数据写入或状态流转的 story 缺字段约束表，或交付设计/基线字段卡片重抄必填/长度/唯一/默认值 → 列清单提议补表或改引用 `R<n>`（确认后改）。
 - 补表取值必须产品侧确认，不从代码反向抄；确认不了的标 `[约束待确认]` 并列进 epic `_index.md`。

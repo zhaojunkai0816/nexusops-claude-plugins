@@ -12,7 +12,7 @@ paths:
 >
 > - 仓库级规则：[`plugin-development.md`](plugin-development.md)
 > - 配置载体：[`plugin-config.md`](plugin-config.md)
-> - 结构标准：`plugin-dev:plugin-structure`
+> - 结构标准：本文件的形态与结构各节 + 官方 plugin-dev 插件（冲突时以本文件为准）
 > - 机制与裁定史：`docs/topics/20261021-plugin-development-notes.md`
 > - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
 
@@ -48,7 +48,7 @@ paths:
 - **可见性**：方法论/规范/背景知识类设 `user-invocable: false`（藏 `/` 菜单、Claude 自动加载）；实操动作类留默认可 `/` 调。判据——用户会主动敲 `/` 的留可调，Claude 写代码时该自动引用的藏；内容自闭环的方法论 skill 可双角色（既被模型自动加载，也留默认可 `/` 调并配 `argument-hint`），不另造薄 command。
 - **skill 不自带知识副本**：涉及项目规则的任务只写流程指令，规则真相源在项目 `.claude/rules/`；项目规范指针只用 `context-layering.md` 的 canonical 条件句。
 - 正文对 Claude 写指令（祈使句），不写给用户。
-- **skill 共享契约层（插件根 `references/`）**：出现插件级契约层先过 `plugin-dev:skill-design` 九拆分判据——大多数 skill 共读同一契约 = 切分过碎，该合成一个方法 skill（契约内联正文），不建契约层；确属少数 skill 共享的口径文件放插件根 `references/`，skill 内以 `../../references/<文件>` 引用；**单消费者文件禁上浮**——只被一个 skill 消费的配方放该 skill 自己的 `references/`（判据：数消费面，<2 即下沉）。
+- **skill 共享契约层（插件根 `references/`）**：出现插件级契约层先过 `component-craft:component-design` 的拆分判据——大多数 skill 共读同一契约 = 切分过碎，该合成一个方法 skill（契约内联正文），不建契约层；确属少数 skill 共享的口径文件放插件根 `references/`，skill 内以 `../../references/<文件>` 引用；**单消费者文件禁上浮**——只被一个 skill 消费的配方放该 skill 自己的 `references/`（判据：数消费面，<2 即下沉）。
 
 ### command 型（手动入口，首选）
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。
@@ -122,6 +122,7 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**插件文案写来源归属句——「提炼自 XX」整句删（项目名与「团队实践」泛化都不要，删除不是换词）；项目文档锚点、条件逻辑绑定项目专属库名同禁（锚点指自家插件/skill，团队 base 库用泛称）；外部开源/官方文档借鉴只在 README 保留引用（尊重开源）；环境配置示例不受限（known-bad-patterns 反模式十二）。
 - **禁**文档索引层堆料——marketplace.json description 只写一句话说明（是什么 → 管什么 → 分工边界，≤150 字），组件/配置/规则明细沉插件 README；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表不用表格（known-bad-patterns 反模式十七）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
+- **禁**栈 / UI / 测试插件把门禁编号写进正文：门禁理论（Gate1–Gate6 的语义、顺序与判定）只属 `ainmm:project-harness` 与 `ainmm:project-scaffold`，消费项目的真实门禁在项目 rules；其他插件用通用语义（编译门、lint 门、单测门、接口门），不写 Gate 编号，不绑项目初始化。
 
 ## 七、Checklist（编写时）
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。

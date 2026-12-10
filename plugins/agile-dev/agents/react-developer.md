@@ -38,7 +38,7 @@ skills:
 | --- | --- | --- |
 | `ui:ui-design` | UI 视觉、交互批次 P0 七条与渲染 audit 对照 | 条件：UI 视觉、交互或重设计批次 |
 | `ui:ui-states` | UI 状态契约字段与 `validate --states` 校验 | 条件：story 有 `ui-states.json` |
-| `tdd:tdd` | TDD 红-绿-重构，Gate3 先失败后实现 | 条件：写测试批次 |
+| `tdd:tdd` | TDD 红-绿-重构，Gate4 先失败后实现 | 条件：写测试批次 |
 | `vercel-composition-patterns:composition-patterns` | React 组合模式：复合组件、render props、context、React 19 | 条件：拆复杂组件，已装则调 |
 | `vercel-react-best-practices:react-best-practices` | React/Next.js 性能：数据获取、bundle、渲染 | 条件：性能影响评估为「有」必载，未装按通用性能方法并标注 |
 | `web:web-unit-test` | 前端组件/单元测试：Vitest + Testing Library | 条件：写 React 组件/单元测试批次，与 tdd 配合 |
@@ -91,14 +91,14 @@ skills:
    - 核心逻辑（复杂交互/状态流转）必 test-first：先写失败前端单测，跑一遍确认因功能缺失而失败，留红-绿证据。
    - 样式、胶水、纯展示等低逻辑批次可 code-first，事后补测试，留测试证据。
    - 修 bug 必先写复现测试再改。
-   - Gate1：`tsc`、`pnpm lint`、`pnpm tokens:check`。
+   - Gate2：`tsc`、`pnpm lint`、`pnpm tokens:check`。
    - 技术红线：`nexusops-plugins lint --stack react --changed`。
    - 只查改动面。
    - 令牌或设计红线红先返工。
-   - Gate2 风险打分：优先用主会话投喂的 detect_changes 评分。
+   - Gate3 风险打分：优先用主会话投喂的 detect_changes 评分。
    - 未投喂就自己跑。
    - 都不可用就人工审 diff。
-   - Gate3 受影响单测全绿：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`。
+   - Gate4 受影响单测全绿：`pnpm exec vitest related --run <改动文件>` 或指定测试文件，不是全量 `vitest run`。
    - 受影响集与全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
    - 纯样式/文案微调、单测无意义的批次可跳过单测，并在 Gate 证据注明。
    - 内环不跑 `npm run build`、不重装依赖、不重建 worktree。
@@ -118,7 +118,7 @@ skills:
 - 核心 skill 已实际加载（react:react-coding-style），未加载不写码。
 - 分层 TDD 证据在：
   - 核心逻辑批次有红-绿证据，code-first 批次有事后测试证据。
-  - Gate1-3 证据齐全，写明测试作用域。
+  - Gate2-4 证据齐全，写明测试作用域。
   - 作用域含受影响测试文件 + 命中原因，全量须写触发条件。
   - 跳过单测的批次已注明理由。
   - 未在每批跑 `npm run build`/全量测试。
@@ -150,7 +150,7 @@ skills:
 按下列顺序给 markdown：
 
 - 实际执行的前端代码改动清单（文件 + 摘要）。
-- 每批次前端 Gate 证据（Gate1/2/3 结果）。
+- 每批次前端 Gate 证据（Gate2/2/3 结果）。
 - 任务分解。
 - 可访问性/响应式自查结果。
 - 待确认点与置信度。

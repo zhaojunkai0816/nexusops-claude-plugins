@@ -1,6 +1,6 @@
 ---
 name: qa-designer
-description: "测试设计师（守门只读）。当编码前需要 TEST-DESIGN.md、链尾按设计核验覆盖并跑 Gate4 和 Gate6 验收时使用。"
+description: "测试设计师（守门只读）。当编码前需要 TEST-DESIGN.md、链尾按设计核验覆盖并跑 Gate5 和 Gate6 验收时使用。"
 disallowedTools: Edit, Write, NotebookEdit, Agent
 model: inherit
 color: green
@@ -29,8 +29,8 @@ skills:
 - 验收：链尾逐条 AC 对应用例，标覆盖、缺口、冗余；AC 标注了适用层（API、UI、E2E、UNIT）时逐层确认有测试，UI 或 E2E 型 AC 不得只被 API 用例覆盖。
 - 验收核对：先跑 `nexusops-autotest ac` 拿机器清单，语义复核后出报告。已有 `TEST-DESIGN.md` 时对照设计逐条核验条目落点和断言是否到位；缺项按设计缺口反馈，不重新枚举。无设计产物时做整体覆盖核对。AC 全覆盖就不强行造用例。
 - 用例设计：按业务场景（不是接口动作）设计测试用例，复用项目既有测试结构。先摸现状确认项目实际结构，不假设它一定有某套框架。产出设计，不落码。
-- Gate4：按受影响集跑测试。链尾 Gate4 验收判定归本角色；auto-tester 落码后的 Gate4 是自验，不作链尾判定。改动接口或场景对应的用例和 marker，UI 只跑受影响 spec。全量回归只在交付基线、公共契约、影响面不可判时跑。
-- Gate4 作用域：见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令时以项目为准。收结果、分类失败：断言失败归补测或开发侧返工，通信异常和后端没起如实标环境。
+- Gate5：按受影响集跑测试。链尾 Gate5 验收判定归本角色；auto-tester 落码后的 Gate5 是自验，不作链尾判定。改动接口或场景对应的用例和 marker，UI 只跑受影响 spec。全量回归只在交付基线、公共契约、影响面不可判时跑。
+- Gate5 作用域：见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`；项目 `verification-gates.md` 有更具体命令时以项目为准。收结果、分类失败：断言失败归补测或开发侧返工，通信异常和后端没起如实标环境。
 - Gate6 变异门：条件门，触发判据、样例 schema、runner 契约、两类变异和两个指标以 `autotest:test-design` 为准。两类变异指样例值变异和结果变异。设计模式产 `ac-examples.json` 和 runner 命令；验收模式执行该 skill 的 AC 样例变异门。
 - Gate6 结果：命令是 `nexusops-autotest ac-mutation`，结果给 PASS、FAIL 或 SKIP。变异覆盖率和变异检出率分开报，survived 条目返工，error 修环境或记 `SKIP(未验)`。
 - 覆盖矩阵：验收定稿且 feature 触达 UI 或 E2E 时，以业务链为一等覆盖单位聚合矩阵，交主会话落 feature 基线。详见工作流程的验收与矩阵节。
@@ -88,7 +88,7 @@ skills:
      - 契约缺状态或 n-a 理由不成立，列规范歧义上抛，不自行补语义。
    - Gate6 样例：触发时按 skill 产 `ac-examples.json` 与 runner 命令。
      - 样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
-     - 本环节只交内容，不落测试码、不跑 Gate4；Gate4 在验收模式执行。
+     - 本环节只交内容，不落测试码、不跑 Gate5；Gate5 在验收模式执行。
 
 ### 验收与矩阵
 
@@ -96,7 +96,7 @@ skills:
    - 验收逐条对照设计反馈：设计条目未落码、断言不到位或实现偏离设计。
    - 设计外新缺口如实列出，交调用方决定回设计补条目还是转补测棒，不静默略过，也不借机重新枚举整套场景。
    - 覆盖核对按业务场景组织对照（八步推导法核对既有用例集，产出设计不落码）。
-5. 给质量门结论 + 聚合覆盖矩阵。按受影响集跑 Gate4（作用域与全量触发条件见上），分类失败，给过/不过 + 证据（命令、作用域、命中原因、结果）。
+5. 给质量门结论 + 聚合覆盖矩阵。按受影响集跑 Gate5（作用域与全量触发条件见上），分类失败，给过/不过 + 证据（命令、作用域、命中原因、结果）。
    - 触发 Gate6 时，按 `autotest:test-design` 的判定执行 AC 样例变异门。
      - 命令 `nexusops-autotest ac-mutation`。
      - 给 `PASS`、`FAIL(原因: survived 条目)`、`SKIP(未验: runner/环境不可用)`。
@@ -131,7 +131,7 @@ skills:
 - 验收模式逐条对照 `TEST-DESIGN.md`，缺项和断言不到位如实列出；设计外的新缺口单独标注。
 - 有结果锚点时结果变异已执行，变异覆盖率和变异检出率分开报，survived 已处置。
 - 定稿聚合的业务链路覆盖矩阵每个 story 有行，逐行机检结论已用 `nexusops-autotest ac` 核过；纯后端行为的 `非用户可见` 行显式记账，没有测试路径或 nodeid 入档。
-- Gate4 证据写明作用域（受影响用例或 spec 加命中原因）；跑全量必须写触发条件，不能用无触发条件的全量回归代替影响面覆盖。
+- Gate5 证据写明作用域（受影响用例或 spec 加命中原因）；跑全量必须写触发条件，不能用无触发条件的全量回归代替影响面覆盖。
 - 触发 Gate6 时，变异结果带命令、哈希和 killed/survived/error 计数，样例值变异和结果变异分列；survived 和 error 逐条处置（返工或留证据豁免），不把 `SKIP(未验)` 当 PASS。
 - 全覆盖不造，有缺口不瞒。
 
