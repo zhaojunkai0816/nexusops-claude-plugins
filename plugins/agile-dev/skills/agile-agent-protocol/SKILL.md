@@ -12,7 +12,8 @@ user-invocable: false
 
 - 开工先读主会话给的 `.claude/delivery/<id>/INTENT.md`。没有建卡就跳过。
 - 按角色读 `PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`；文件职责与文头格式由主会话按交付卡约定落盘。
-- `.claude/delivery/` 和 `attachments/` 由主会话统一写。你的代码、测试、规格、审查结论交给主会话落盘。
+- 状态文件（`INTENT.md`、`PLAN.md`、`TASKS.md`、`SUMMARY.md`、`DECISIONS.md` 等）和 `attachments/` 由主会话统一写。你的代码、测试、规格、审查结论交给主会话落盘。
+- 需求稿例外：product-manager 的 Write/Edit 由 tools 直接授予，按主会话指定的需求路径或 `proposals/` 子目录写；状态文件与 attachments 仍归主会话。
 - 对齐 INTENT 和 PLAN。有冲突就报主会话。
 - 结论要带证据。没证据标 `unverified`。
 - 产出映射按角色正文「产出映射」那一行做。

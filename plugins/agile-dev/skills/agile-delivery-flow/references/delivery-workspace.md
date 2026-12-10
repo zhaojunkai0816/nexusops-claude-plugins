@@ -101,7 +101,7 @@ refs:
   - `PLAN.md` 管单元拆分/顺序/文件范围/验收标准。
   - `TASKS.md` 管执行进度、提交回写与续接，是唯一进度状态源。
 - 交接文件 vs 状态文件：`handoff-<slug>.md` 只记续接所需（frontmatter + 八节），不复制 PLAN / `TASKS.md` 全文。
-  - 统一落项目 `.claude/handoff/`，不随任务工作空间走。模板与代数语义见 `guardian:handoff`。
+  - 统一落项目 `.claude/handoff/`，不随任务工作空间走。模板与代数语义见 `/guardian:handoff` 命令。
 - 长任务执行记录进交接：收尾或交接时，把跑长 Gate、后台子代理、长测试的执行记录写进交接的 `## Executions` 节。
   - 记执行 id / 命令 / running|done|unknown / 产物路径 / consumed|pending，接手会话按实际状态核对，不一律重跑。
 - 并行隔离：并行单元用原生 Agent worktree 隔离，工作树路径与分支不入状态文件。
@@ -118,7 +118,8 @@ refs:
 - 长期契约（story 契约的范围边界 / 结果锚点 / D 决策 / 债索引；feature 基线的共享呈现；架构蓝图、领域模型、UI 规格、契约语义）落 `docs/` 对应载体。`DESIGN.md` 只写过程设计并链接 docs，不复制；D 决策定义在 story 契约或基线，DESIGN 只引用。
 - `DESIGN.md` 默认单文件。特别大时在文件内分节，或另建 `design/` 子目录。
 - 设计草稿（`UI-DESIGN.md`、`ui-states.json`、线框与对比稿）落 `design/`；长期契约仍进 `docs/`。
-- 设计由架构 / 设计角色产出，主会话落盘。角色 agent 不直接写 `.claude/delivery/`。
+- 设计由架构 / 设计角色产出，主会话落盘。设计类 agent 不直接写 `.claude/delivery/`。
+- 需求类 agent 权限：product-manager 可写主会话指定的需求路径或 `proposals/` 子目录；product-reviewer 只读；状态文件、attachments 与 promote 归主会话。
 
 ## 六、发现与反查
 
@@ -139,7 +140,7 @@ git log --all --grep 'Task: 20261118153000-order-export'     # 从代码反查
 - 状态恢复由接手会话自己做：起跑读 `INTENT` / `PLAN` / `DESIGN` / `SUMMARY` 判断进度与缺口。
   - 有 `TASKS.md` 时以表为唯一进度源，跳过 done、从首个非 done 单元续接。状态在文件，直接读。
 - 落盘统一在主会话：角色 agent 产出内容/报告/证据，主会话落对应状态文件与 `attachments/`。
-- 权限边界：审查/设计/需求类 agent 无 Write/Edit，内容回主会话落盘。开发/补测类 agent 有 Write/Edit，只改代码/测试。`.claude/delivery/` 由主会话写。
+- 权限边界：审查/设计类 agent 无 Write/Edit；product-manager 有 Write/Edit，只写主会话指定的需求路径或 `proposals/` 子目录，不改状态文件、attachments 与交付卡；开发/补测类 agent 有 Write/Edit，只改代码/测试。`.claude/delivery/` 的状态文件由主会话写。
 - 决策台账：有卡记 `.claude/delivery/<id>/DECISIONS.md`；无卡不建全局台账，需要留档先建轻量卡，同一任务只写一处。
 - 过程文件永久保留，不删除。
 

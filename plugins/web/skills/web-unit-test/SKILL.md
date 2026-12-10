@@ -160,7 +160,7 @@ export default defineConfig({
 
 ## 七、AC 追溯
 
-- 用例标题或注释写全 AC ID（`<STORY-ID>-AC<n>`），AC 标 `UNIT` 层的必须由单测引用。
+- 用例标题或注释写全 AC ID（`<story-id>-ac<n>`），AC 标 `UNIT` 层的必须由单测引用。
 - 组件测试只覆盖 `UNIT` 和部分 `UI` 行为的逻辑面。
 - 视觉呈现、布局、响应式 AC 归 E2E 或人工验收，不在单测虚标。
 

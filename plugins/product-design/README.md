@@ -1,12 +1,13 @@
 # product-design 插件
 
-产品设计方法论 skill 集 + 需求文档守卫 hook（无 agent）。由 agile-dev 产品角色 agent 加载。
+产品设计方法论 skill 集 + 需求文档守卫 hook（无 agent）。由 agile-dev 交付链角色按需加载。
 
 | Skill | 用途 | 可 / 调 |
 | --- | --- | --- |
-| `requirements-design` | 需求优先级决策 / 产品视角需求规格产出（用户故事+Given-When-Then AC+业务规则与字段约束表+非目标）/ 独立会话质检 / 文档体系分流（+ writing-rules / spec-contract / requirements-lifecycle / identifiers / migration / cases-e2e 六个 reference） | 否（方法论，Claude 自动加载） |
+| `requirements-design` | 需求文档分流与路由 / 独立会话质检（+ requirements-lifecycle / cases-e2e 两个 reference） | 否（方法论，Claude 自动加载） |
+| `spec-design` | story 契约、feature 基线、D 决策与交付设计边界 | 否（方法论，Claude 自动加载） |
 | `pm-prd` | 写 epic `_index.md`（实操） | 是 |
-| `pm-story-split` | 拆 `story-*.md`（纵向切片 + 粒度判据，对齐三层体系） | 是 |
+| `pm-story-split` | 拆 `story-*.md`（纵向切片 + 粒度判据，对齐三层体系；+ story-granularity / identifiers 两个 reference） | 是 |
 | `pm-brainstorm` | 需求脑暴 | 是 |
 | `pm-prioritize` | 需求优先级排序 | 是 |
 

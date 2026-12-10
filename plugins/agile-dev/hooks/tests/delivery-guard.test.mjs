@@ -120,6 +120,22 @@ test('PRODUCT 与 TEST-DESIGN 允许在卡根目录', () => {
   }
 })
 
+test('proposals 子目录允许写需求方案', () => {
+  const root = makeProject()
+  try {
+    mkdirSync(join(root, '.claude', 'delivery', CARD, 'proposals', 'docs'), { recursive: true })
+    assert.deepEqual(
+      checkDeliveryFile(
+        join(root, '.claude', 'delivery', CARD, 'proposals', 'docs', 'story-demo.md'),
+        root,
+      ),
+      [],
+    )
+  } finally {
+    cleanup(root)
+  }
+})
+
 test('写 SUMMARY 前必须有 PLAN', () => {
   const root = makeProject()
   try {

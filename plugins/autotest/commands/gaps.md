@@ -103,7 +103,7 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 落码纪律：
 
 - 先设计后落码：每条缺口先给场景（AC ID / 约束 / 交互面来源 + 断言意图），再写实现；一条用例一个断言主题。
-- 用例标题写全 AC ID（`<STORY-ID>-AC<n>`）；字段用例对照三方矩阵；视觉 AC 对照映射表。
+- 用例标题写全 AC ID（`<story-id>-ac<n>`）；字段用例对照三方矩阵；视觉 AC 对照映射表。
 - 复用项目既有 AO / Factory / Page Object / fixture，缺基建按对应 skill 模板补，不另起一套。
 - 落码自验：Python `py_compile` + `pytest --collect-only`；前端 `vitest run <新落码用例文件>` / `playwright test --list`；需真栈的如实标依赖，不造假绿。自验只跑新落码/受影响用例，不全量跑。
 

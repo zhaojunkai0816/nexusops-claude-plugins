@@ -1,7 +1,7 @@
 ---
 name: pm-prioritize
 description: >-
-  需求优先级排序与取舍：用 RICE、ICE、MoSCoW、Kano 框架给需求排优先级，产出优先级矩阵与 Sprint 规划建议。当用户说「需求排序」「优先级」「RICE」「ICE」「需求排期」「MoSCoW」「排 backlog」「sprint 规划」「需求取舍」「迭代规划」时触发。
+  当用户说「需求排序」「优先级」「RICE」「ICE」「MoSCoW」「Kano」「排 backlog」「sprint 规划」「需求取舍」时使用。
 argument-hint: "需求列表，如：1.用户评价功能 2.商品推荐 3.订单导出"
 ---
 
@@ -12,9 +12,9 @@ argument-hint: "需求列表，如：1.用户评价功能 2.商品推荐 3.订�
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
 | 需求列表 | 是 | 需求名称加简要描述，至少 3 个，可附用户反馈或竞品结论 |
-| 排序框架 | 否 | RICE/ICE/MoSCoW/Kano，未指定按第一步推荐 |
-| 业务目标 | 否 | 当前核心目标（增长/留存/营收/效率），影响权重分配 |
-| 资源约束 | 否 | 本 Sprint/季度可用人天或 Story Points |
+| 排序框架 | 否 | RICE、ICE、MoSCoW 或 Kano，未指定时按第一步推荐 |
+| 业务目标 | 否 | 当前核心目标（增长、留存、营收或效率），影响权重分配 |
+| 资源约束 | 否 | 本 Sprint 或季度可用人天，或 Story Points |
 
 ## 第一步：选框架
 
@@ -66,13 +66,13 @@ ICE  = I × C × E
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | {需求名} | {数字} | {0.25-3} | {50-100%} | {人天} | {分数} | 本期必做 |
 
-四象限（影响 × 工作量）：Quick Wins 优先做 / Strategic 规划做 / Fill-ins 有空做 / Avoid 不做。
+按影响与工作量两个维度分四象限：Quick Wins 优先做，Strategic 规划做，Fill-ins 有空做，Avoid 不做。
 
 ### ICE 骨架
 
 | 排名 | 需求 | I | C | E | Score | 建议 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | {需求名} | {1-10} | {1-10} | {1-10} | {分数} | {立即做/本季做/有空做/不做} |
+| 1 | {需求名} | {1-10} | {1-10} | {1-10} | {分数} | {立即做、本季做、有空做或不做} |
 
 ### MoSCoW 骨架
 
@@ -89,7 +89,7 @@ Must Have 占比压到总需求 60% 以内，超线先把边缘需求降为 Shou
 
 | 需求 | 分类 | 交付策略 |
 | --- | --- | --- |
-| {需求名} | {基本型/期望型/兴奋型/无差异/反向} | {补齐/按投入产出排/小步快验/不做} |
+| {需求名} | {基本型、期望型、兴奋型、无差异或反向} | {补齐、按投入产出排、小步快验或不做} |
 
 分类靠功能有无两组问卷。无问卷时先按访谈标初步分类，并注明待验证。
 
@@ -110,20 +110,20 @@ Must Have 占比压到总需求 60% 以内，超线先把边缘需求降为 Shou
 
 ## 第四步：写入文档
 
-以 Markdown 输出完整排序结果。排序结果落项目 `backlog/`：排优先级、规划 Sprint 是 backlog 的事，requirements 是已确认要做的需求规格，排期不入 requirements story。
+以 Markdown 输出完整排序结果。排序结果落项目 `docs/backlog/`：排优先级、规划 Sprint 是 backlog 的事，`docs/requirements/` 是已确认要做的需求规格，排期不入 requirements story。
 
-高优先级需求进入 `requirements/` 时，走 `/product-design:pm-prd` 建 epic `_index.md`，再走 `/product-design:pm-story-split` 拆 story-*.md。
+高优先级需求进入 `docs/requirements/` 时，走 `/product-design:pm-prd` 建 epic `_index.md`，再走 `/product-design:pm-story-split` 拆 story-*.md。
 
-落到 `backlog/` 还是 `requirements/` 拿不准时，读 `product-design:requirements-design` 的 references/requirements-lifecycle.md，不拿不准不加载。
+落到 `docs/backlog/` 还是 `docs/requirements/` 拿不准时，读 `product-design:requirements-design` 的 references/requirements-lifecycle.md；判断清楚就不加载。
 
 ## 红线
 
-- NEVER 把排序结果当最终决定：输出是建议，优先级由团队对齐拍板。
-- NEVER 省略评分假设：每个分值的人口径、数据来源、时间窗写进决策记录。
-- NEVER 让 MoSCoW 的 Must Have 超过总需求 60%。
+- 禁把排序结果当最终决定：输出是建议，优先级由团队对齐拍板。
+- 禁省略评分假设：每个分值的人口径、数据来源、时间窗写进决策记录。
+- 禁让 MoSCoW 的 Must Have 超过总需求 60%。
   - 全员 Must 等于没有优先级，资源摊薄且冲突无人裁。
   - 超线先逼出 Should Have 与 Won't Have。
-- NEVER 把 Kano 兴奋型功能当永久护城河：兴奋型 2-3 年会退化为期望型甚至基本型，需按周期复检重新分类，持续造新的兴奋点。
+- 禁把 Kano 兴奋型功能当永久护城河：兴奋型 2-3 年会退化为期望型甚至基本型，需按周期复检重新分类，持续造新的兴奋点。
 
 ## 输入不足处理
 

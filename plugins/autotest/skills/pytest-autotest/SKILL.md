@@ -75,7 +75,7 @@ paths:
 
 - 按业务场景（非接口动作）组织，正向 / 负向 / 批量 / 边界 四类。
 - 需求侧（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补。
-- 用例名 / Allure 标题写全 AC ID（`<STORY-ID>-AC<n>`），供 `nexusops-autotest ac` 核对层级覆盖。
+- 用例名 / Allure 标题写全 AC ID（`<story-id>-ac<n>`），供 `nexusops-autotest ac` 核对层级覆盖。
 - 实现侧（存量补测）：从后端校验链路（校验注解 + 业务异常 + 错误码）反推用例集。
 - 字段校验对账（硬性，两入口共同底线）：带 jakarta 校验注解的接口必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态）。
 - 矩阵模板见 [case-design/api.md](references/case-design/api.md) 的字段校验节。

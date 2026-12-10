@@ -1,65 +1,81 @@
 ---
 name: requirements-design
-description: "产品设计方法论：需求优先级、产品视角 story、spec 契约边界、独立质检。当用户要「需求拆解、产品设计、写 story/spec、用户故事、验收标准 AC、story 拆分、需求文档放哪」或提到 epic-feature-story 时使用。"
+description: "当用户要判断需求文档放哪条链、定 story 与 spec 的边界、做需求文档独立质检，或提到 epic-feature-story 文档体系时使用。"
 user-invocable: false
 ---
 
-# requirements-design —— 产品设计方法论
+# 需求文档方法论
 
-本 skill 只给方法论与决策判据。文头、目录、状态台账由 `nexusops-knowledge` CLI 生成与校验，不手写模板。
+文头、目录和状态台账由 `nexusops-knowledge` CLI 生成，不手写。下文目录都在项目 `docs/` 下。
 
-## 一、先判定：需求进哪条链
+## 一、需求分流
 
-按需求成熟度路由，输出带理由（做 / 不做 / 先做 / 后做）：
+按需求成熟度决定落点，并给出理由：做、不做、先做还是后做。
 
-- 还在脑暴、方案飘忽：`pm-brainstorm` 产创意清单入 `backlog/`，不提前结构化。
-- 有需求池要排序或规划 Sprint：`pm-prioritize`，结果入 `backlog/`。
-- 可写成产品规格：进 `requirements/`，走 `pm-prd` + `pm-story-split`。
-- story 进入技术设计：补 `spec/` 契约（边界见第三节）。
-- 跨多个 epic / feature 的系统架构：`architecture/`。
+- 还在脑暴、方案飘忽：走 `pm-brainstorm`，创意清单进 `docs/backlog/`，不提前结构化。
+- 有需求池要排序或规划 Sprint：走 `pm-prioritize`，结果进 `docs/backlog/`。
+- 已确认要做、能写成产品规格：进 `docs/requirements/`，由 `pm-prd` 写 epic、`pm-story-split` 拆 story。
+- story 进入技术设计：补 `docs/spec/` 契约，边界见下一节。
+- 跨多个 epic 或 feature 的系统架构：进 `docs/architecture/`。
 
-单个 PM 动作直接调对应 pm-* skill；本 skill 管路由、边界与独立质检。
+单个 PM 动作直接调对应的 `/product-design:pm-brainstorm`、`pm-prd`、`pm-story-split` 或 `pm-prioritize`；本 skill 管路由、边界和独立质检。
 
-## 二、产出工作流
+## 二、story、契约与交付设计的边界
 
-- `/product-design:pm-brainstorm`：产创意清单，入 `backlog/`。
-- `/product-design:pm-prd`：写 epic `_index.md`；先跑 `docs new epic` 生成骨架。
-- `/product-design:pm-story-split`：拆 `story-*.md`；先跑 `docs new story`，同批自动登记 `status.yaml` 为 `planned`。
-- `/product-design:pm-prioritize`：排 backlog 优先级、规划 Sprint。
+- story 写做什么：用户故事、AC、业务规则和字段约束取值。
+- story 契约写长期怎么约束：范围边界、结果锚点、D 决策、债索引和验收锚点。
+- 交付设计 `DESIGN.md` 写这次怎么实现：链路、分层、组件、文件落位、API、数据和性能。
+- story 契约每个 story 必产，进 `docs/spec/`；基线只在至少两个 story 共享非平凡设计时建。
+- D 决策定义在契约或基线，不写进交付设计。
 
-文头、目录与状态由 CLI 创建；pm 技能只填产品内容。
+技术契约、feature 基线与 D 决策的产出规则归`product-design:spec-design` skill；本 skill 只定三层边界。
 
-## 三、story / 契约 / 交付设计边界
+## 三、story 的产品视角与结构
 
-- story 讲「做什么」：用户故事、AC、业务规则、字段约束取值。
-- story 契约讲长期约束：范围边界、结果锚点、D 决策、债索引、验收锚点。
-- 交付设计 `DESIGN.md` 讲本次实现：链路、分层、组件、文件落位、API、数据、性能。
-- story 契约每 story 必产，进 `docs/spec/`；基线仅当 ≥2 story 共享非平凡设计时建。
-- D 定义在契约或基线，不进交付设计。
-- 详细判据见 [spec-contract.md](references/spec-contract.md)。
+story 从产品和用户视角写，只写用户可观察的行为与约束。
+
+- 该写：用户故事，写清作为谁、我希望、以便；AC 用 Given-When-Then 写业务行为；业务规则、字段约束取值、筛选项、交互流程和异常反馈。
+- 禁写：权限码、API 路径、类名、方法名、技术机制、DB 字段、实现口径（更新策略、存储或序列化、操作顺序、并发、单号生成）和字段呈现细节（顺序、分组、空态、文案、控件）。
+- 必含结构：用户故事、AC、业务规则、字段约束表、非目标和依赖。含输入、写入或状态流转的 story 必须有字段约束表；没有就判需求不全。
+- 判定口诀：产品经理或用户关心，留下；程序员关心，移走。
 
 ## 四、状态与目录
 
-- 状态只在 feature `status.yaml`；四态 `planned / in_progress / blocked / implemented`。
-- `in_progress` 必填 `remaining`（未完成项数组）；`implemented` 必填 `evidence`（证据数组）。
-- 不新增「部分实现」状态；部分完成用 `in_progress` + `remaining` 表达。
-- 写入口：`nexusops-knowledge docs status set <story-id> <status> --evidence <...> --remaining <...>`。
-- 目录、文头、生命周期与迁移见 [requirements-lifecycle.md](references/requirements-lifecycle.md)。
+- 状态只写在 feature 的 `status.yaml`，四态是 `planned`、`in_progress`、`blocked`、`implemented`。
+- `in_progress` 必须填 `remaining`，逐条列未完成项；`implemented` 必须填 `evidence`，至少一条。
+- 不新增「部分实现」状态；部分完成用 `in_progress` 加 `remaining` 表达。
+- 唯一写入口是 `nexusops-knowledge docs status set <story-id> <status> --evidence <...> --remaining <...>`。
+- Markdown 文头和正文都不写状态。写了就与台账形成双源，汇总会失真。
 
-## 五、质检
+目录、文头、生命周期和存量迁移见 [requirements-lifecycle.md](references/requirements-lifecycle.md)。
 
-独立会话质检，不共享上下文：
+## 五、AC、R 与字段约束
 
-- 业务规则：遗漏分支？矛盾规则？未覆盖边界？含输入的 story 有字段约束表吗？
-- 产品视角：AC 是用户行为还是接口契约？story 是否掺了实现细节？
-- 单源：字段约束取值只在 story；spec 只引用 `R<n>`；共享设计只在基线。
-- 输出违规清单（位置 + 证据 + 改法）+ 漏洞 + 判定（PASS / CONDITIONAL_PASS / FAIL）。
+- 一条 AC 只含一个可独立判定的结果和一个 Given 分支；同一操作下的字段集、必填标记、提示文案和初始值分别成条。
+- 每条 story 至少一条正常 AC 和一条异常 AC；含输入、写入或状态流转的，再加一条边界 AC。
+- 一条 R 只表达一个可独立失败的谓词；构造一个输入能让子句 A 失败而 B 成立，就必须拆条。
+- 字段约束表一行一个维度，每行写约束值、业务理由和越界 AC；缺任一列判约束不完整。
+- 字段约束取值只写在 story；spec 契约、feature 基线、交付设计和代码只引用 `R<n>`，不重抄取值。
+- 产品级规则只收业务拍板的值；更新策略、存储口径、操作顺序、并发策略和呈现工艺归交付设计、契约或 `architecture/`。
 
-## 参考文件（按决策点加载）
+写 story 的完整产品视角、AC/R 细则与文档风格见 `product-design:pm-story-split` 正文；需要正反例时读 [cases-e2e.md](references/cases-e2e.md)。
 
-- 写 story / AC / 字段约束 / 文档风格 → [writing-rules.md](references/writing-rules.md)。
-- 写 spec / D 决策 / 基线 / 交付设计边界 → [spec-contract.md](references/spec-contract.md)。
-- 目录 / 生命周期 / 状态台账 / 文头 → [requirements-lifecycle.md](references/requirements-lifecycle.md)。
-- AC / R / BR / INV / D / ADR 编号 → [identifiers.md](references/identifiers.md)。
-- 存量迁移 → [migration.md](references/migration.md)。
-- 产品视角正反判例 → [cases-e2e.md](references/cases-e2e.md)。
+## 六、独立质检
+
+质检在独立会话里做，不共享写作者的上下文。逐项判，任一项不通过就出违规清单。
+
+业务规则：
+
+- 遗漏分支、矛盾规则、未覆盖边界都要点名，不能只写「需补充」。
+- 含用户输入的 story 没有字段约束表，判需求不全。
+
+产品视角：
+
+- AC 的主语是用户行为。出现「拉取」「返回」「调用」这类接口动词，或结果是字段清单，判技术设计混入需求。
+- story 正文出现权限码、API 路径、类名或技术机制，判技术污染。
+
+原子性与单源：按上一节的六条判据逐条核，任一不满足即判违规；同一个约束在 AC 和 R 两处定义，判双源。
+
+判定用 `PASS`、`CONDITIONAL_PASS` 或 `FAIL`，输出违规清单（位置、证据、改法）、漏洞清单和判定理由。
+
+核对或分配 story、AC、R、BR 的 ID 时，读 `product-design:pm-story-split` 的 `references/identifiers.md`；D 与 ADR 的 ID 归`product-design:spec-design` skill。

@@ -68,12 +68,12 @@ skills:
 ## 加载
 
 - 公共协议：由 frontmatter 预载。
-- 核心 skill：`product-design:requirements-design`，含 writing-rules / spec-contract / requirements-lifecycle / identifiers / migration 与 cases-e2e。
+- 核心 skill：`product-design:requirements-design`，含 requirements-lifecycle 与 cases-e2e；AC/R 细则按 `product-design:pm-story-split` 正文，标识规则按 `product-design:pm-story-split` 的 `references/identifiers.md`。
 - 项目补充：项目 requirements 规则与本地同领域方法论 skill 存在则读，取更严者。
 
 ## 流程
 
-1. 读需求文档，定评审深度（完整新需求深评 / 增量聚焦 / 返工只核上轮问题）。
+1. 按调用方给的路径读需求文档，不要求内联全文；再定评审深度（完整新需求深评 / 增量聚焦 / 返工只核上轮问题）。
 2. 质量五维逐条核，含业务规则四查与字段约束表四查。
 3. 规范质检逐条核，含三层结构与粒度判据。
 4. 每条 R 构造「A 失败而 B 成立」的输入验原子性。

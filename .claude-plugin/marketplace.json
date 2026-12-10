@@ -71,7 +71,7 @@
       "name": "web",
       "source": "./plugins/web",
       "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）+ 多包 workspace 编码纪律。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
-      "version": "2.0.8"
+      "version": "2.0.9"
     },
     {
       "name": "devops",
@@ -116,7 +116,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 测试一体（接口/BDD 剧本/UI 自动化）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "5.0.3"
+      "version": "5.0.4"
     },
     {
       "name": "code-quality",
@@ -167,14 +167,14 @@
     {
       "name": "product-design",
       "source": "./plugins/product-design",
-      "description": "产品设计方法论 skill 集 + 需求文档守卫 hook：需求优先级/spec 产出/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 产品角色 agent 加载",
-      "version": "1.12.1"
+      "description": "产品设计方法论 skill 集 + 需求文档守卫 hook：文档分流/spec 契约边界/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 交付链角色按需加载",
+      "version": "1.12.2"
     },
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.7.5"
+      "version": "4.7.6"
     },
     {
       "name": "debug",

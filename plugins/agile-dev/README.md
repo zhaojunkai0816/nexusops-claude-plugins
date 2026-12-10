@@ -60,6 +60,7 @@
 `agile-dev:agile-delivery-flow` 把交付链执行纪律串成一条流，按阶段加载。角色 agent 正文只写角色增量，公共约定以 `agile-dev:agile-agent-protocol` 为准。
 
 - 工作空间与状态文件、测试作用域、上下文预算、敏感单元自审、收尾学习事件：见 [agile-delivery-flow](skills/agile-delivery-flow/SKILL.md)。
+- story 契约、feature 基线、D 决策与交付设计边界：见 `product-design:spec-design`。
 - 大批量拆分、依赖波次、worktree 并行与最小提交：见 [batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)。
 - 各栈受影响集命令与全量触发条件：见 [affected-test-scope](skills/agile-delivery-flow/references/affected-test-scope.md)。
 - 决策与风险协议：见 [director](commands/director.md) 的「决策与风险」节。
@@ -96,7 +97,7 @@
 - 工具访问与代码探索 CRG 优先：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）；auto-tester 用 `tools` 精确放开写测试所需工具与 code-review-graph MCP。
   - 不写文件型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / uiux-reviewer）`disallowedTools` 禁 Edit、Write、NotebookEdit、Agent，其余含全部 MCP 继承。Bash 仍在，不改文件靠正文纪律约束，越权写由评审与提交门兜底；architect 的方案与 qa-designer 的测试设计、验收产出全文交主会话落盘，不落码。
-  - 允许列表型（devops-engineer / product-manager / product-reviewer / security-developer / uiux-designer）只给 `tools` 列出的工具，不含 MCP。devops-engineer 与 security-developer 带写文件与 Bash（要落部署脚本、自验编译与测试），其余三个只读。
+  - 允许列表型（devops-engineer / product-manager / product-reviewer / security-developer / uiux-designer）只给 `tools` 列出的工具，不含 MCP。devops-engineer 与 security-developer 带写文件与 Bash（要落部署脚本、自验编译与测试）；product-manager 带 Write/Edit，限主会话指定的需求路径或 `proposals/` 子目录；product-reviewer 仍只读。
   - `omitClaudeMd` 与 `memory`：独立对抗评审型（code-reviewer / docs-reviewer / product-reviewer / uiux-reviewer）设 `omitClaudeMd: true` 避开项目上下文锚定，需要的规则由委派提示与项目 rules 文件补齐。角色 agent 均不设 `memory`，每个角色跑独立会话。
   - 结构性问题（找定义/调用关系/影响面/测试覆盖）先查 code-review-graph 图谱（显式传 `repo_root`，取值看项目 `AGENTS.md` 代码探索段，缺省项目根），未装/图谱未建回退 Grep/Read 不硬等。
 
@@ -131,7 +132,7 @@ PostToolUse 跑 `hooks/scripts/delivery-guard.sh`（检测逻辑在 `delivery-gu
 | agent | 角色 | 调用 | 干什么 |
 | --- | --- | --- | --- |
 | [general-agent](agents/general-agent.md) | 通用代理（兜底执行者） | `@agile-dev:general-agent` | 兜底：大代码库搜索（代码/配置/模式，CRG 图谱优先）/ 多文件分析（理解系统架构）/ 跨文件取证的复杂问题调研 / 多步任务执行 / 无专职开发代理的编码兜底（各栈 developer 与 auto-tester 落码之外的语言、脚本、配置改动）。任务不落在任一专职角色边界内、或需要跨库广搜与多文件归纳时用它；只调研执行不做判定，落到专职角色则指路 |
-| [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、写需求文档（用户故事+Given-When-Then AC+业务规则与字段约束表+非目标），多个 PM 分头出方案供对比 |
+| [product-manager](agents/product-manager.md) | 产品经理（PM） | `@agile-dev:product-manager` | 脑暴设计需求、直接写需求文档（用户故事+Given-When-Then AC+业务规则与字段约束表+非目标；带 Write/Edit，限主会话指定路径或 proposals），多个 PM 分头出方案供对比 |
 | [product-reviewer](agents/product-reviewer.md) | 产品评审员 | `@agile-dev:product-reviewer` | 独立会话对抗评审需求方案：质量五维加权评分（目标与价值/完整性含业务规则四查与字段约束表/一致性/可测性/范围边界）+ 规范质检（技术污染/AC 用户行为/用户故事主语/命名/文档体系） |
 | [uiux-designer](agents/uiux-designer.md) | UI / 交互设计师 | `@agile-dev:uiux-designer` | 交互流程 / 线框布局 / 设计令牌与组件规格 / 状态机与浮层 / 响应式 / UX 文案 / a11y 设计；产设计规格与 `ui-states.json` 内容，不写代码 |
 | [uiux-reviewer](agents/uiux-reviewer.md) | UI / UX 评审员 | `@agile-dev:uiux-reviewer` | 独立双模式评审：视觉（识图 + 五维 + 还原度 + 交互面覆盖）与 a11y 深审（WCAG 2.2 A/AA + 键盘/读屏）；只审给结论，不改设计不改码 |
@@ -181,7 +182,7 @@ agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` /
 
 - general-agent 是兜底不是抢活：只在任务不落任一专职角色边界内、或需要跨库广搜/多文件归纳时派它（路由优先判专职角色，都匹配不上才落兜底）。它只做调研与执行、不做判定。调研过程中发现任务其实归某专职角色（要出方案/要判定/要写 Java/Python/Go/React/Vue 业务代码/要落测试码），如实指路，不硬扛；专职开发代理（java/python/go/react/vue-developer、auto-tester 补测落码）之外没有匹配的编码/改文件任务由它兜底执行。已知确切路径的单文件读取直接 Read，不必派它。
 - 总监是总入口、design 是需求设计直跳：/agile-dev:director 判任务性质选派角色、编排完整链路（技术链：门控语义与 design 一致，编排全在主会话层，PO 调 PM 也由主会话承担）；/agile-dev:design 是用户跳过总监路由、直入需求设计链的快捷方式。
-- 主会话当 PO 管、PM 写、reviewer 审：/agile-dev:design 里主会话扮演 PO。管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 脑暴设计需求、写需求文档；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
+- 主会话当 PO 管、PM 写、reviewer 审：/agile-dev:design 里主会话扮演 PO。管理调度 + 汇总定稿 + 拍板（不亲自写需求文档，归 PM）；product-manager 直接写需求文档（限指定路径或 proposals）；product-reviewer 独立对抗评审需求方案（质量五维加权评分 + 产品视角红线 + 文档体系）。
 - architect 纯做架构：需求侧评审（质量/规范/业务规则四查）全归 product-reviewer（design 链内闭环）；architect 只做技术转化。技术方案/API 契约/数据模型/技术决策/架构一致性，技术链由 director 主会话编排（按 architect 的方案与分工调度 developers）。
 - 设计工艺归 uiux-designer：交互/浮层与确认规格/线框/令牌/组件规格/状态机文案。需求文档只写到产品行为层（"用户要能做 X"），视觉/交互细节移出给 uiux-designer。浮层与瞬态态（弹窗/确认/Toast/离开拦截）是设计交付面，不是实现细节；载体一律组件库 AlertDialog/Dialog，禁原生浏览器弹窗。
 - uiux-designer 产、uiux-reviewer 审：设计工艺（交互/线框/令牌/组件规格）归 uiux-designer 产出；uiux-reviewer 独立会话双模式审。视觉评审（五维加权评分 + 还原度双图对比 + 可执行改法）+ a11y 深审（WCAG POUR 逐条 / 键盘 / 读屏走查，按 `ui:a11y` 清单执行）。

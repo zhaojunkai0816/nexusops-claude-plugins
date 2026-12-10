@@ -22,7 +22,7 @@ const CARD_FILES = new Set([
   'PRODUCT.md',
   'TEST-DESIGN.md',
 ])
-const CARD_DIRS = new Set(['attachments', 'design'])
+const CARD_DIRS = new Set(['attachments', 'design', 'proposals'])
 // INTENT 文头校验口径；canonical 在 templates/intent.md，tests 有对账用例防漂移。
 export const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
 export const INTENT_ADVISORY = ['epic', 'feature', 'risk', 'task', 'refs']
@@ -123,7 +123,7 @@ export function checkDeliveryFile(filePath, projectRoot) {
     }
   } else if (!CARD_DIRS.has(top)) {
     issues.push(
-      `交付卡里只允许 attachments/ 与 design/ 子目录：${top}/ 不受支持。设计草稿放 design/，证据放 attachments/。`,
+      `交付卡里只允许 attachments/、design/ 与 proposals/ 子目录：${top}/ 不受支持。设计草稿放 design/，证据放 attachments/，需求方案放 proposals/。`,
     )
   }
   if (base !== 'INTENT.md' && !existsSync(join(cardDir, 'INTENT.md'))) {

@@ -1,20 +1,20 @@
 ---
 name: pm-prd
 description: >-
-  写需求文档体系 epic 层的 epic `_index.md`（epic 概述 + feature 划分 + 实现顺序），落盘 requirements/epic-<name>/_index.md 并建 feature 子文件夹。当用户说"写PRD"、"需求文档"、"产品需求"、"建epic"、"epic索引"、"feature规划"、"写epic _index"、"产品需求文档"、"需求规格"、"写需求"时触发。
+  当用户说"写PRD"、"建epic"、"epic索引"、"feature规划"、"写需求文档"、"写需求规格"时使用。
 argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录/当前用户/个人资料/偏好"
 ---
 
-# pm-prd：写 epic `_index.md`
+# epic 索引编写
 
-把一个 epic 级需求写成 `requirements/epic-<english-kebab>/_index.md`，并建 feature 子文件夹。
+把一个 epic 级需求写成 `docs/requirements/epic-<english-kebab>/_index.md`，并建 feature 子文件夹。
 
 ## 产出定位
 
-- 只产 epic 层：epic 概述 + feature 描述 + 实现顺序；不写 status，状态由 feature `status.yaml` 汇总。
+- 只产 epic 层：写 epic 概述、feature 描述和实现顺序；不写 status，状态由 feature `status.yaml` 汇总。
 - feature 无独立索引，描述只在 epic `_index.md` 写一次。
 - story 层归 `/product-design:pm-story-split`。
-- story 落点：`requirements/epic-<name>/feature-<name>/story-*.md`。
+- story 落点：`docs/requirements/epic-<name>/feature-<name>/story-*.md`。
 - 功能级详细设计归 story 契约 + 交付设计，不塞回 epic。
 
 ## 输入
@@ -30,9 +30,9 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 
 只收敛四件事：
 
-- 一句话定位 epic 做什么，如「认证管理 = 验明身份 + 登录后个人身份维护」。
-- 背景写现状痛点、不做的代价、做的时机，各一句。
-- 目标用户用「角色 + 特征 + 场景」卡片，不写「所有用户」。
+- 一句话定位 epic 做什么，例如「认证管理等于验明身份，加上登录后的个人身份维护」。
+- 背景写现状痛点、不做的代价和做的时机，各一句。
+- 目标用户用「角色、特征和场景」卡片，不写「所有用户」。
 - epic 边界列出归属与不归属，不归属的指到对应 epic 或层。
 
 ### 第二步：划分 feature
@@ -41,7 +41,7 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 
 判据：
 
-- feature 等于一个业务对象（或一组高内聚操作）+ 一致的隔离维度 + 一个用户目标。
+- feature 等于一个业务对象或一组高内聚操作，加上一致的隔离维度和一个用户目标。
 - 命名 `feature-<english-kebab>`，不带序号，实现顺序写进 `_index.md`。
 - 一个 feature 下 2-8 个 story，story 体量大致同量级。
 
@@ -62,37 +62,37 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 
 ### 第三步：生成 epic `_index.md`
 
-先跑 CLI 生成骨架，再填内容（模板与文头由 CLI 维护，不手写）：
+主会话先跑 CLI 生成骨架；PM 只填内容（模板与文头由 CLI 维护，不手写）：
 
 ```bash
 nexusops-knowledge docs new epic --slug <epic-kebab> --title "<epic 中文名>" --session <会话 ID>
 ```
 
-骨架落 `docs/requirements/epic-<kebab>/_index.md`，填四块：背景与目标（现状痛点 / 目标用户 / 业务目标）、epic 边界（归属与不归属）、feature 描述（每个 feature 一句话 + story 概要）、实现顺序（一项一行、一项只挂一个链接）。epic 不写 `status`；状态由 feature `status.yaml` 汇总。
+骨架落 `docs/requirements/epic-<kebab>/_index.md`，填四块。背景与目标写现状痛点、目标用户和业务目标；epic 边界写归属与不归属；feature 描述给每个 feature 一句话和 story 概要；实现顺序一项一行，每项只挂一个链接。epic 不写 `status`；状态由 feature `status.yaml` 汇总。
 
 内容约定：
 
 - 待确认事项只在 epic `_index.md` 维护，story 文末不重复登记。story 专属未决点才写在该 story。
 - 文头由 `nexusops-knowledge docs new epic` 生成，不手写。
-- epic 级业务规则按需在「epic 边界」后加「业务规则（epic 级）」节，编号 `<域>-BR<n>`。
-- story 级 AC / R 由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
+- epic 级业务规则按需在「epic 边界」后加「业务规则（epic 级）」节，编号 `<域>-br<n>`。
+- story 级 AC、R 由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
 - 没有跨 story 规则时省略业务规则整节。
-- 实现顺序有序列表一项一行、一项只挂一个链接；feature 内 story 有先后时直接列 story 级项；批次/补充说明放列表后的独立行，禁列表项内 → 串联多个链接。
+- 实现顺序用有序列表，一项一行，每项只挂一个链接；feature 内 story 有先后时直接列 story 级项；批次说明或补充说明放在列表后的独立行，禁止在列表项内用箭头串联多个链接。
 
 ### 第四步：终态核对
 
-落盘前只查正文推不出的项，不通过即改：
+落盘前按下面三项核对，不通过即改：
 
-- epic 级规则编号为 `<域>-BR<n>`，不带裸 `BR-1`。
-- story 概要只列一行，不写 AC / 字段约束（归 `/product-design:pm-story-split`）。
-- 实现顺序每项只挂一个链接，无 → 串联；批次/补充说明在列表后的独立行。
+- epic 级规则编号为 `<域>-br<n>`，不带裸 `BR-1`。
+- story 概要只列一行，不写 AC 和字段约束（归 `/product-design:pm-story-split`）。
+- 实现顺序按上一节的规则复核，重点看每项是否只挂一个链接。
 
 ## 落盘
 
-落盘到项目 `requirements/epic-<english-kebab>/_index.md`，并建 feature 子文件夹：
+落盘到项目 `docs/requirements/epic-<english-kebab>/_index.md`，并建 feature 子文件夹：
 
 ```text
-requirements/
+docs/requirements/
   epic-<english-kebab>/
     _index.md                          ← 本 skill 产
     feature-<name1>/.gitkeep            ← 本 skill 建
@@ -107,7 +107,7 @@ requirements/
 
 ## 红线
 
-体系规约类（产品视角、依赖用链接、状态台账单源、待确认单源）以 `references/writing-rules.md` 与 `references/requirements-lifecycle.md` 的红线为准。本节只列文件操作类：
+体系规约类红线（产品视角、依赖用链接、状态台账单源、待确认单源）见 `product-design:requirements-design` 正文与 `references/requirements-lifecycle.md`；本节只列文件操作类：
 
 1. feature 无独立索引。feature 描述只在 epic `_index.md` 写一次，禁建 `feature-<name>/_index.md`。
    - 理由：两处写 feature 描述，改一处忘另一处即双源漂移，story 引用也会指向过期副本。

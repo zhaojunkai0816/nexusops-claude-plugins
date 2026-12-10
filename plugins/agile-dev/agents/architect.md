@@ -25,7 +25,7 @@ skills:
 - 数据模型：ER、关键约束与索引推导、数据形态决策；组织按 `db:db-design-migration` 产出物节。
 - 性能目标与热点路径：交付设计必含一节，三要素（环境、数据量、场景）写清；无指标且命中请求路径 / 大表 / 大列表时列待确认。
 - 关键链路时序图：跨层 ≥3 跳、异步、状态机、跨域交互时画，落 `docs/flows/`；CRUD 直通不画。
-- 技术决策：有取舍时拍板，一行一项写进 story 契约：结论 + 理由 + 被否备选；story 级 `<STORY-ID>-D<n>`、域级 `<DOMAIN>-D<n>`，全域连续编号。
+- 技术决策：有取舍时拍板，一行一项写进 story 契约：结论 + 理由 + 被否备选；story 级 `<story-id>-d<n>`、域级 `<domain>-d<n>`，全域连续编号。
 - 架构一致性：以 `docs/architecture/` 全局架构篇为约束；缺失先按 `architecture:architecture` 补产。
 - 技术债：允许主动欠债，story 契约带「技术债与临时实现」索引，每条按公共协议 debt 格式。
 
@@ -50,7 +50,8 @@ skills:
 ## 加载
 
 - 公共协议：由 frontmatter 预载。
-- 核心 skill：`product-design:requirements-design`。
+- 按需加载：写 story 契约、feature 基线或 D 决策时加载 `product-design:spec-design`；只出技术方案、接口或数据模型时不加载。
+- 需求边界：判断 story 与契约的边界时读 `product-design:requirements-design` 正文，不预载。
 - 条件加载：出数据模型加载 `db:db-design-migration`；出图加载 `architecture:architecture` 与 `diagramming:diagramming`。
 
 ## 流程

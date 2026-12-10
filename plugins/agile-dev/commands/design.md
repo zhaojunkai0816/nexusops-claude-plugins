@@ -10,7 +10,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 ## 开工
 
-先用 Skill 工具加载 `agile-dev:agile-delivery-flow` 和 `product-design:requirements-design`。
+先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。写作规范由 PM 加载，质检由 reviewer 加载；PO 只在拍板需要时按需读，不预载。
 
 1. 用 TodoWrite 建阶段清单。
 2. 向用户预告要拍板的点：需求归属、评审 FAIL 后最多返工 2 轮、多方案怎么取舍。
@@ -23,9 +23,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | --- | --- | --- |
 | 文档落点与工作空间 | `INTENT.md`、`.gitignore` | 读过 AGENTS.md 目录段；目录、INTENT、.gitignore 齐 |
 | 派 PM | 1 到 2 份需求方案 | 每份有主方案、备选、归属、待确认 |
-| PO 汇总定稿 | epic、feature、story 三层 | 产品红线、业务规则两节与粒度自查过 |
+| PO 汇总定稿 | epic、feature、story 三层 | 多方案已择优合并；业务取舍与归属已拍板 |
 | 评审门 | verdict | PASS 或 CONDITIONAL_PASS；FAIL 最多 2 轮 |
-| 落盘 | `docs/requirements/` 三层文档 + feature `status.yaml` | 相对链接可用；可读性过；台账覆盖全部 story；docs check 0 ERROR |
+| 收口 | 三层文档与 `status.yaml` | 链接可用；台账覆盖全部 story；docs check 0 ERROR |
 | 学习沉淀与输出 | 报告、下一步命令 | 沉淀项写清或记「无」；下一步命令能粘贴 |
 
 ## 输入
@@ -51,11 +51,14 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 ## 派 PM
 
 - 默认派 1 到 2 个，按复杂度定。要多方案先问用户。
-- 任务书按 task-brief 填。传需求议题、文档落点、三层产出要求。模板见 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md)。
-- 三层产出是：epic `_index` 草案、feature 划分、各 story 草案。模板 `product-design:pm-prd` 和 `pm-story-split` 由 PM 自己加载。
+- 建骨架前先定方案数：
+  - 单方案（只派 1 个 PM）：主会话跑 `nexusops-knowledge docs new epic|story ...`，骨架落 `docs/requirements/`。
+  - 多方案（派 2 个或用户要比较）：每个方案跑 `nexusops-knowledge docs new ... --docs-root .claude/delivery/<id>/proposals/<pm>/docs`，骨架落各自 proposal 目录，互不覆盖。
+- 任务书按 task-brief 填：传需求议题、骨架路径、三层产出要求。PM 用 Write/Edit 在给定路径填正文，不新建骨架、不跨方案写。模板见 [task-brief.md](../skills/agile-delivery-flow/references/templates/task-brief.md)。
+- 三层产出是：epic `_index`、feature 划分、各 story。模板 `product-design:pm-prd` 和 `pm-story-split` 由 PM 自己加载。
 - 既有 feature 做增量时，先让 PM 读兄弟 story 和拆分轴。
 - PM 各跑各的上下文，互不共享。每份方案都要有主方案、备选思路、建议归属、待确认点。
-- todolist 可以分组，每组派一个 PM 并行。PM 脑暴可以同批并行；汇总、定稿、落盘串行。
+- todolist 可以分组，每组派一个 PM 并行。PM 脑暴可以同批并行；汇总、定稿、收口串行。
 
 完成标准：每份方案有主方案、备选、归属、待确认。
 
@@ -67,30 +70,32 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 归属：按内容推断 epic 或 feature。不清楚就问用户，不臆造。
 - 价值：方案偏离业务目标时叫停，或调整方向。
 
-完成标准：产品红线、业务规则两节（不变量 / 跨 AC 约束与字段约束表）与粒度自查过。
+完成标准：多方案已择优合并；业务取舍与归属已拍板；待确认点已列。
 
 ## 评审门
 
-调 `agile-dev:product-reviewer`，用独立会话。只投喂定稿的三层全文，不投喂脑暴和汇总过程。
+调 `agile-dev:product-reviewer`，用独立会话。传路径与评审范围，reviewer 自己 Read；不投喂脑暴和汇总过程，也不要求内联全文。
 
 - 结论只有三种：PASS、CONDITIONAL_PASS（只剩命名建议）、FAIL。
 - 评审不可用或判不了，记 `SKIP(未验: 原因)`，不落盘定稿，停下问用户。缺料但能补验，记 `SKIP(替代补验: 手段)`，不算 PASS。
-- FAIL 时，PO 按违规清单修定稿。需要新方案就再调 PM，然后重审。最多 2 轮，仍 FAIL 就停下问用户。
+- FAIL 时，PO 把违规清单交 PM 修定稿，PO 不改正文。需要新方案就再调 PM，然后重审。最多 2 轮，仍 FAIL 就停下问用户。
 - 多个互不相关的 feature 可以拆多个 reviewer 并行。同一个需求内部保持一个评审整体看。
 
 完成标准：PASS 或 CONDITIONAL_PASS；FAIL 最多返工 2 轮。
 
-## 落盘
+## 收口
 
-主会话统一写文件。PM 和 reviewer 只返回内容，不碰文件。
+PM 直接写主会话指定的需求路径；主会话只做收口：`docs check`、`status.yaml` 登记、`INTENT.md` refs 和相对链接核对。
 
-- epic 层：写 `docs/requirements/epic-<english-kebab>/_index.md`。新建写全稿，既有写增量段。
-- feature 层：建 `feature-<english-kebab>/` 子目录；同批建 `status.yaml`，登记本 feature 全部 story 为 `planned`（story ID 为 key；状态规则见 `product-design:requirements-design` 的 `requirements-lifecycle`「生命周期与状态台账」节）。
-- story 层：写 `docs/requirements/epic-<name>/feature-<name>/story-<语义标识>.md`；文头不写 `status`。
-- 没有文档库时，建轻量交付卡。需求稿落 `.claude/delivery/<id>/PRODUCT.md`，技术设计落 `DESIGN.md`，并在报告里说明。
+- 单方案：PM 已写进 `docs/requirements/`，主会话直接核验。
+- 多方案：主会话把选中方案的 `.claude/delivery/<id>/proposals/<pm>/docs/requirements/epic-<name>/` 子树 `mv` 到 `docs/requirements/`，其余留在交付工作区或删除；既有 epic 只 promote 新增 feature / story 文件，目标已存在就停下问用户。
+- epic 层：主会话建骨架，PM 写 `docs/requirements/epic-<english-kebab>/_index.md`。新建写全稿，既有写增量段。
+- feature 层：主会话建 `feature-<english-kebab>/` 子目录，同批建 `status.yaml`，登记本 feature 全部 story 为 `planned`（story ID 为 key；状态规则见 `product-design:requirements-design` 的 `requirements-lifecycle`「生命周期与状态台账」节）。
+- story 层：主会话建骨架，PM 写 `docs/requirements/epic-<name>/feature-<name>/story-<语义标识>.md`；文头不写 `status`。
+- 没有文档库时，建轻量交付卡。需求稿由 PM 落 `.claude/delivery/<id>/PRODUCT.md`，技术设计落 `DESIGN.md`，并在报告里说明。
 - 站内文件用 markdown 相对链接，禁绝对路径。
 - 可读性：单块不超过 500 字、列举用列表、标题不跳级。
-- 落盘后跑 `nexusops-knowledge docs check`，ERROR 必须为零。
+- 收口后跑 `nexusops-knowledge docs check`，ERROR 必须为零。
 - 回写 `INTENT.md` 的 `refs.story` 和 `refs.spec`。交付目录只引用，不复制正文。
 - verdict 回主会话。进入交付时，verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
 - 呈现详设不在本命令产。交互和视觉设计走 `/agile-dev:ui`。
@@ -110,12 +115,12 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 ## 执行规则
 
-- 评审门独立：reviewer 只看定稿，不共享 PO 的汇总和 PM 的方案。
-- 主会话落盘：agent 只返回内容。
+- 评审门独立：reviewer 只看定稿文件，不共享 PO 的汇总和 PM 的方案。
+- 主会话收口：PM 直接落稿；主会话做 docs check、台账、refs、链接与 promote；reviewer 只读。
 - 不臆造：落点约定缺失、需求归属不清，就问用户。
-- reviewer FAIL 时不落盘定稿。PO 修完再重审。
+- reviewer FAIL 时不宣称定稿。FAIL 交 PM 原地改或返工；用户放弃时由主会话删除骨架，不留中间态。
 - PO 不亲自写需求文档，方案归 PM。
-- 并行只用于独立单元：PM 脑暴和互不相关 feature 的评审可以并行。汇总、定稿、落盘串行。
+- 并行只用于独立单元：PM 脑暴和互不相关 feature 的评审可以并行。汇总、定稿、收口串行。
 
 ## 相关
 
