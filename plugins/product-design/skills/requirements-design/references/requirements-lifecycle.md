@@ -127,7 +127,7 @@ requirements/
 - feature 层单源（模型二选一）：
   - 两层模型（默认）：不建 `_feature.md`；feature 描述与 feature 级业务规则只在所属 epic 的 `_index.md` 对应小节写一次，story 引用该小节，不重抄。
   - 三层模型（项目显式采用时）：`_feature.md` 是 feature 级真相源；`_index.md` 只放 feature ID / 名称 / 状态 / 指针，不重抄规则正文；story 引用 `_feature.md`，不重抄。
-  - 一个项目只选一种；`/ainmm:project-new` 按项目现状检测并沿用，`/ainmm:harness-update` 不做强制迁移，只按所选模型查重并收敛重复。
+  - 一个项目只选一种；`/harness:new-project` 按项目现状检测并沿用，`/harness:update` 不做强制迁移，只按所选模型查重并收敛重复。
 
 实现顺序写在 epic `_index.md` 的「实现顺序」小节：ordered 列表一项一行、一项只挂一个链接（feature 级；feature 内 story 有先后时直接列 story 级），先后关系用列表序号表达，禁列表项内 → 串联多个链接；批次/补充说明放列表后的独立行。不编码进文件夹名。
 
@@ -241,7 +241,7 @@ requirements 的 epic _index.md · status: implemented
 - 卡片与列表项单块 ≤300 字，长内容先拆小节、再拆子列表
 - 标题短句化（≤50 字、不跳级），列举 ≥2 项用列表，禁嵌套全角括号
 - 要求文档能被人和 AI 扫读，文字墙里读不出约束
-- 落盘后跑 `ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中）
+- 落盘后跑 `harness:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中）
 
 ## 九、产出工作流（pm- 系列 skill）
 
@@ -385,7 +385,7 @@ metadata:
 - spec 的 `sources` 是对应需规的唯一载体（机器校验）；正文不重复 `sources` 指针，也不重复 `status` / `trace` / `migration` 等 scalar 元数据。story 契约不写「呈现详设附录节」；跨 story 稳定的呈现规格进 feature 基线（组件/令牌级上收进项目 `DESIGN.md`），单次实现细节进交付 `DESIGN.md`，探索稿 / 单次设计稿留调用方指定的工作空间。
 - 决策定义格式固定：表行 `| 编号 | 结论 | 理由与被否备选 | 关联 |`（story 契约与基线同形），供 `grep` / 脚本提取。不把决策 ID 再列进 frontmatter（正文表是唯一定义处，列进元数据即双源）。
 - `migration` / `legacy_input` / `related` / `rules` 为可选字段，按需使用。
-- 机器检查：`ainmm:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。
+- 机器检查：`harness:ainmm-knowledge 的知识库检查（nexusops-knowledge docs check）` 的下列规则；规则未发版前由 product-reviewer 人工核对。
   - docs-story-status-field（epic 状态汇总）、docs-spec-metadata（spec 文头）、docs-spec-decision-id（spec 决策 ID）。
   - docs-spec-mirror-layout（spec 目录镜像）、docs-header-schema（三键信封）、docs-header-status（固定英文状态）。
   - docs-header-version（version）、docs-header-session（originSessionId）。

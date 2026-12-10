@@ -33,8 +33,8 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
-                          ainmm:ainmm-norms 的 references/context-layering.md）
-  repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 ainmm:ainmm-norms 的
+                          harness:ainmm-norms 的 references/context-layering.md）
+  repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:ainmm-norms 的
                           references/retired-contracts.md 改现行口径；ADR 等历史载体豁免
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
@@ -107,9 +107,7 @@ DEFAULT_ALLOW = {
         "风险待定",
     ],
     # 用户流程选项文案：AskUserQuestion「暂缓该部件」是执行事实，非讨论
-    "plugins/ainmm/skills/project-scaffold/SKILL.md": ["暂缓该部件"],
-    # 工具名提及（非 skill 引用）：CRG CLI 可用性探测
-    "plugins/ainmm/commands/initialize.md": ["见 `code-review-graph`"],
+    "plugins/harness/skills/project-scaffold/SKILL.md": ["暂缓该部件"],
     # 跨插件协作契约（漏洞交接修复 + 复验闭环例外）
     "plugins/security/skills/pentest-techniques/SKILL.md": ["agile-dev:security-developer"],
     "plugins/security/skills/pentest-techniques/references/web-vuln-testing.md": ["agile-dev:security-developer"],
@@ -156,7 +154,7 @@ DEFAULT_TOMBSTONE_EXEMPT_HEADINGS = [
     "演进史",
     "变更记录",
 ]
-DEFAULT_TOMBSTONE_SKIP_COMMANDS = ["ainmm"]
+DEFAULT_TOMBSTONE_SKIP_COMMANDS = ["harness"]
 DEFAULT_SKILL_WIRING_EXEMPT = [["component-cli", "component-cli"]]
 
 # 配置载体：仓库根 project.yaml 的 nexusops.exemptions（repo_lint 结构化豁免 + ignore 统一豁免）。
@@ -450,7 +448,7 @@ VENDOR_DOC_PREFIXES = (
 CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
 # repo-stale-policy 退役契约旧口径：签名表唯一真相源是 ainmm-norms 的 retired-contracts.md
-RETIRED_CONTRACTS_REL = "plugins/ainmm/skills/ainmm-norms/references/retired-contracts.md"
+RETIRED_CONTRACTS_REL = "plugins/harness/skills/ainmm-norms/references/retired-contracts.md"
 RETIRED_SIGNATURE_BLOCK = re.compile(
     r"<!-- repo-retired-signatures:start -->(.*?)<!-- repo-retired-signatures:end -->", re.S
 )
@@ -466,7 +464,7 @@ RETIRED_SKIP_PREFIXES = (
 )
 RETIRED_SKIP_FILES = {
     RETIRED_CONTRACTS_REL,
-    "plugins/ainmm/commands/harness-update.md",
+    "plugins/harness/commands/update.md",
 }
 
 # repo-process-artifact 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令

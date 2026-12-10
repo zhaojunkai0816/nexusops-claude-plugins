@@ -18,5 +18,5 @@ bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
 command -v "$bin" >/dev/null 2>&1 ||
   die "nexusops CLI 未安装，提交检查无法执行——必须先装：npm install -g @nexusops/plugins-cli（或设 NEXUSOPS_RULES_BIN），跑 scripts/setup.sh 检查环境"
 "$bin" commit --message-file "$msg_file" || exit 1
-node plugins/ainmm/skills/ainmm-norms/references/scripts/provenance.mjs append --message-file "$msg_file" >/dev/null 2>&1 || true
+node plugins/harness/skills/ainmm-norms/references/scripts/provenance.mjs append --message-file "$msg_file" >/dev/null 2>&1 || true
 exit 0

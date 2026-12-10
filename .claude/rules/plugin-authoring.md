@@ -14,7 +14,7 @@ paths:
 > - 配置载体：[`plugin-config.md`](plugin-config.md)
 > - 结构标准：本文件的形态与结构各节 + 官方 plugin-dev 插件（冲突时以本文件为准）
 > - 机制与裁定史：`docs/topics/20261021-plugin-development-notes.md`
-> - 载体分层：`ainmm:ainmm-norms` 的 `references/context-layering.md`
+> - 载体分层：`harness:ainmm-norms` 的 `references/context-layering.md`
 
 ## 一、插件形态
 ### hook 型（子进程脚本，事件驱动）
@@ -54,7 +54,7 @@ paths:
 - `commands/<name>.md`（frontmatter：`description`/`argument-hint`/`allowed-tools`；文件名即命令名，无 `name`）。
 - **禁**在 command frontmatter 带 `disable-model-invocation`：官方口径「只禁模型、用户照常 `/` 调用」，实测 v2.1.332 插件命令带键连用户 `/` 菜单一并消失，手动入口直接失效；模型侧误触发靠 description 场景词与正文门控治理（判例见 `.claude/pitfalls/plugin-authoring-pitfalls.md` 二十八）。
 - **调用形态 = 命令 + 一段描述**：`$ARGUMENTS` 当自由文本理解，**禁** `--flag` 语法；缺项按现状取默认（开工报一句），用户拍板的选项用 AskUserQuestion 问（单次 ≤4 题，超了分多次）。
-- **手动入口一律 command 形态**：agile-dev design/ui/director/quick · project new · ainmm update/eval/organize/audit/curate · autotest gaps · CRG setup/doctor · security pentest/audit。需要被 agent/流程加载的方法论与模块仍用 skill（ainmm:ainmm-knowledge / agile-dev:agile-delivery-flow 等）。
+- **手动入口一律 command 形态**：agile-dev design/ui/director/quick · harness init/update/optimize/new-project/migrate/knowledge-* · autotest gaps · CRG setup/doctor · security pentest/audit。需要被 agent/流程加载的方法论与模块仍用 skill（harness:ainmm-knowledge / agile-dev:agile-delivery-flow 等）。
 - **多阶段 command 写 TodoWrite 进度跟踪**：正文开头指导 Claude 开工用 TodoWrite 按各阶段建任务清单（进入置 in_progress、完成置 completed，用户全程看得到进度），`allowed-tools` 带 TodoWrite；单步查询类（status 等）不加。
 - **编排 command 交互三件套**：开跑先预告人工决策点（哪些位置要用户拍板，不搞突然袭击）；重操作（fan-out / 覆盖率采集 / 两臂跑批）开工报预估量与耗时；收尾必给「下一步精确命令」（可直接粘贴 + 一行理由）。实践盘点与官方出处见 `docs/topics/20261117-command-ux-notes.md`。
 - **AskUserQuestion 纪律**：选择题用弹窗、不用聊天文本（单次 ≤4 题，超了分批）；headless / 交互不可用时取默认值并记 open items，不卡死；用户说「你看着办」仍给具体推荐方案要一次显式确认，模糊授权不跳门。
@@ -114,15 +114,15 @@ hook 脚本**绝不阻塞 Claude**：`set -uo pipefail` + `|| true` 兜底 + std
 - **禁**hook 脚本阻塞 Claude（失败必须静默 exit 0）。
 - **禁**mod 阻塞事件链——observe 型 `next(e)` 直通；拦截/改写型 `.catch` fail-open。
 - **禁**npm 包式结构。
-- **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（command）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 ainmm-norms 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
-- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 是手动入口，默认进模型 Skill 列表，禁用 `disable-model-invocation` 藏——实测连用户菜单一并藏掉，见一节 command 型）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。**例外**：`ainmm:version-management` 是选装版本模块的 references 载体（ainmm init/update 在用户确认启用后直接 Read），保留 `disable-model-invocation: true` 以不进常驻上下文，不算纯手动入口。
+- **禁**通用方法论 skill 读项目本地 `.claude/rules/`（自包含通用，规则进自己 reference；项目专属靠 agent 运行时 Grep）。**例外**：agile-dev 编排入口（command）/agent 读项目 rules 拿机制实例化（存在则读、缺失如实标待确认、不凭记忆；不加载 `harness:ainmm-norms` 骨架），详见 `known-bad-patterns.md` 反模式一例外条款。
+- **禁**把需要模型自动/流程加载的方法论或模块做成 command（command 是手动入口，默认进模型 Skill 列表，禁用 `disable-model-invocation` 藏——实测连用户菜单一并藏掉，见一节 command 型）；纯手动入口一律 command 形态（调用简单），不新增 `disable-model-invocation` 的入口 skill。**例外**：`harness:version-management` 是选装版本模块的 references 载体（harness init/update 在用户确认启用后直接 Read），保留 `disable-model-invocation: true` 以不进常驻上下文，不算纯手动入口。
 - **禁**skill（含 references）反向引用消费它的 agent/插件命令——引用方向单向 agent → skill；分工说明只放插件 README / plugin.json description（例外：跨插件协作契约 reference 与观测事实陈述）。
 - **禁**agent/command 裸名引用 skill 或绕开自家收录版引外部源——一律完整 `插件名:skill名`；已收录同源用自家版；未收录外部 skill 只作可选增强，MANDATORY 依赖先收录再引用。
 - **禁**frontmatter 列表用内联数组。
 - **禁**插件文案写来源归属句——「提炼自 XX」整句删（项目名与「团队实践」泛化都不要，删除不是换词）；项目文档锚点、条件逻辑绑定项目专属库名同禁（锚点指自家插件/skill，团队 base 库用泛称）；外部开源/官方文档借鉴只在 README 保留引用（尊重开源）；环境配置示例不受限（known-bad-patterns 反模式十二）。
 - **禁**文档索引层堆料——marketplace.json description 只写一句话说明（是什么 → 管什么 → 分工边界，≤150 字），组件/配置/规则明细沉插件 README；表格只做索引（单格 10 秒读不完即 monster cell），流程性内容用列表不用表格（known-bad-patterns 反模式十七）。
 - **禁**第三方收录插件手改上游内容或手工下载覆盖（只走 upstream.py + replacements）。
-- **禁**栈 / UI / 测试插件把门禁编号写进正文：门禁理论（Gate1–Gate6 的语义、顺序与判定）只属 `ainmm:project-harness` 与 `ainmm:project-scaffold`，消费项目的真实门禁在项目 rules；其他插件用通用语义（编译门、lint 门、单测门、接口门），不写 Gate 编号，不绑项目初始化。
+- **禁**栈 / UI / 测试插件把门禁编号写进正文：门禁理论（Gate1–Gate6 的语义、顺序与判定）只属 `harness:project-harness` 与 `harness:project-scaffold`，消费项目的真实门禁在项目 rules；其他插件用通用语义（编译门、lint 门、单测门、接口门），不写 Gate 编号，不绑项目初始化。
 
 ## 七、Checklist（编写时）
 - [ ] `plugin.json` 齐全且 JSON 合法；形态文件齐（hook 型 hooks.json、command 型 commands/<name>.md、skill 型 SKILL.md、mod 型 modules + register.ts）。

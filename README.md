@@ -20,9 +20,9 @@ NexusOps 团队的 Claude Code 插件 marketplace（插件清单以 [`.claude-pl
 
 - **基础设施**：通知、图谱自动化等事件驱动 hook，无需语义理解。
 - **原子能力插件**：每种能力聚焦一个插件（agent + 方法论 skill + 规范 reference），独立可调（`/<plugin>:<agent>` 或 `/skill`）。agent 亦被 agile-dev 编排入口调度，靠命名空间区分不冲突（仿官方 feature-dev 与 code-review 同名 agent 共存）。
-- **敏捷交付入口** `agile-dev`：入口 command 编排（主会话调 Agent 工具，不用 workflow 脚本）——director（智能调度总入口，含技术链）/ design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）/ quick（小改动主会话直做），主会话调度角色 agent、阶段门控、产物落盘。线性链路用入口编排比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 ainmm（ainmm:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
+- **敏捷交付入口** `agile-dev`：入口 command 编排（主会话调 Agent 工具，不用 workflow 脚本）——director（智能调度总入口，含技术链）/ design（主会话当 PO 调度 PM + product-reviewer 评审门产需规）/ quick（小改动主会话直做），主会话调度角色 agent、阶段门控、产物落盘。线性链路用入口编排比确定性 workflow 灵活：按复杂度动态调度、门控失败当场返工/问用户。观测反哺交 harness（harness:ainmm-observation 自进化观测报告），不重复造 loop 飞轮。
 
-Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 观测反哺（ainmm 自进化观测）——对应 2.0 的"可追溯/可验证/可优化"。
+Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 流水线（需求对齐→质检→方案→编码→自检→测试）+ 独立会话质检（对抗确认偏差）+ 观测反哺（harness 自进化观测）——对应 2.0 的"可追溯/可验证/可优化"。
 
 ## 安装
 
@@ -33,7 +33,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 /plugin install <plugin-name>@nexusops-plugins --scope project
 ```
 
-- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。唯一可用户级常开的是 `ainmm`（跨项目观测采集设计如此）。
+- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。唯一可用户级常开的是 `harness`（跨项目观测采集设计如此）。
 - URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
 - `<plugin-name>` 以 `.claude-plugin/marketplace.json` 的 `name` 为准，例如 `java@nexusops-plugins`、`agile-dev@nexusops-plugins`，可多次 `/plugin install`。
 - 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。
@@ -56,11 +56,11 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 
 所有插件都可直接在项目级安装；插件全表用 `/plugin` 浏览，或看 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)。按项目实际栈只开真用的——带 hook 的插件在无关项目里也会触发 lint / 提交门禁 / 观测采集。常用组合：
 
-- Java 后端：`java` `jacoco` `autotest` `db` `code-review` `agile-dev` `ainmm` `code-review-graph`
-- React / Vue 前端：`react` 或 `vue` `web` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
-- Python / FastAPI：`python` `autotest` `code-review` `agile-dev` `ainmm` `code-review-graph`
-- Go 后端：`go` `autotest` `db` `devops` `code-review` `agile-dev` `ainmm` `code-review-graph`
-- 纯方法论 / 文档仓：`ainmm`（按需加 `tdd` `debug` `performance`）
+- Java 后端：`java` `jacoco` `autotest` `db` `code-review` `agile-dev` `harness` `code-review-graph`
+- React / Vue 前端：`react` 或 `vue` `web` `autotest` `code-review` `agile-dev` `harness` `code-review-graph`
+- Python / FastAPI：`python` `autotest` `code-review` `agile-dev` `harness` `code-review-graph`
+- Go 后端：`go` `autotest` `db` `devops` `code-review` `agile-dev` `harness` `code-review-graph`
+- 纯方法论 / 文档仓：`ainmm`（成熟度模型）+ `harness`（按需加 `tdd` `debug` `performance`）
 
 项目级样板（只列三项示意，其余按上面组合追加）：
 
@@ -76,7 +76,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
     }
   },
   "enabledPlugins": {
-    "ainmm@nexusops-plugins": true,
+    "harness@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true
   }
@@ -86,7 +86,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 > 写到**项目根 `.claude/settings.json`**（不是全局 `~/.claude/settings.json`），配置进 git 跟项目走。
 > 未列出的插件用 `/plugin` 安装后加一行；带 hook 的插件默认项目级启用，不在用户级全局开；`chrome-devtools-mcp` 需要时再开。
 
-> **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/ainmm:project-new` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `ainmm` 才能跑初始化。
+> **committed 声明 ≠ 机器已安装**：git 源插件在每台机器上仍需有安装记录——项目设置里的 `true` 只声明启用、不触发拉取（Claude Code 安全设计）。`/harness:new-project` 会自动核对并补装（已安装跳过，无需手动 `claude plugin install`）；队友全新机器先手动装一次 `harness` 才能跑初始化。
 > `ref: "dev"` 跟 dev 分支；要跟稳定版改 `"master"`。改完重启 Claude Code 生效。
 
 > 私库走 SSH，需本机已配 codeup 的 SSH key。

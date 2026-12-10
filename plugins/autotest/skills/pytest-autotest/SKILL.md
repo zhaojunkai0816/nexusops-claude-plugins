@@ -92,7 +92,7 @@ paths:
 - 团队统一 uv + ruff + pytest，测试命令一律 `uv run pytest ...`。
 - 禁新项目用 poetry / pip / black / isort / flake8。
 - 存量项目必须迁移到 uv + ruff（`uv init` → `uv add --dev ...` → `uv lock`）。
-- 迁移配置见 `ainmm:project-scaffold` 的 pyproject 模板。
+- 迁移配置见 `harness:project-scaffold` 的 pyproject 模板。
 - 迁移完成前可临时 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。
 - 跑 pytest 收结果，分类失败：断言失败 / 通信异常 / 后端没起。
 - AC 逐条核对 covered / gaps / redundant，全覆盖不强行造、有缺口不瞒。

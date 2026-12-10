@@ -6,7 +6,7 @@
 
 ## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
 
-> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 编排入口（skill）/agent 是例外**——它们不是通用方法论 skill，跑在已被 ainmm initialize 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
+> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 编排入口（skill）/agent 是例外**——它们不是通用方法论 skill，跑在已被 harness init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
 
 ### 反例
 
@@ -51,8 +51,8 @@ skill（含 references）**禁止**反向引用「谁在用它」——不写「
 - **为什么错**：skill 的定义是通用自包含。写死消费者 = 消费方改名/合并时 skill 跟着改（ui 评审角色两轮更名都牵连过 skill 文案）；装到没有那个 agent 的环境，描述变死引用、误导触发判断。
 - **正例**：SKILL.md description 只写自己是什么、何时触发；不写“谁在用它”，也不写归属路由（反模式八）；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
 - **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
-- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 ainmm 命令与 ainmm-versioning 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
-- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `ainmm:ainmm-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 harness 命令与 harness:version-management 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
+- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `harness:ainmm-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
 
 ### 引用优先自家收录版 + 命名空间全称（硬规范）
 
@@ -72,20 +72,20 @@ agent/command 引用 skill 时：
 
 **读项目 verification-gates 的合规判例**（2026-11-17 skill 全量评审立的边界，2026-11-17 评审中两批代理判定冲突后统一）：通用方法论 skill 读项目 `.claude/rules/verification-gates.md` 拿真实 Gate 命令，**同时满足以下两条才合规，任一不满足即本反模式**：
 
-1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 `ainmm:project-harness` 门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
+1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 `harness:project-harness` 门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
 2. **自述自洽**：skill 自身声明了「自包含 / 不读项目本地文件」的，正文不得再写读项目 rules 的路径——声明与行为矛盾本身即违规。实例：java-coding-style 一处声明自包含、另一处写读 verification-gates.md → 判违规整改；react / vue / python 同类写法因有通用兜底且无自相矛盾的声明 → 判合规。
 
 ### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
 
-agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/ainmm:project-new` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/harness:new-project` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `ainmm:project-harness` 的 references，known-bad-patterns / collaboration-contract 骨架在 `ainmm:ainmm-norms` 的 references——都是 `/ainmm:project-new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/ainmm:project-new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿在 `harness:project-harness` 的 references，known-bad-patterns / collaboration-contract 骨架在 `harness:ainmm-norms` 的 references——都是 `/harness:new-project` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载 ainmm-norms skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/harness:new-project`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
-> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 ainmm initialize 产物）读项目 rules 拿实例化。两者各司其职。
+> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 harness init 产物）读项目 rules 拿实例化。两者各司其职。
 
 ## 二、skill/agent 硬编码具体项目业务名
 
@@ -261,7 +261,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 - **P2（仅 review 建议）**：命名倾向、注释风格 —— review 检查项
 ```
 
-分级粒度随观测数据微调（`ainmm:ainmm-observation` 报告反馈：过严降使用率、过松漏拦截）。
+分级粒度随观测数据微调（`harness:ainmm-observation` 报告反馈：过严降使用率、过松漏拦截）。
 
 ## 十、生成文档引用项目内文件用绝对路径或不可跳转的行内代码
 
@@ -323,7 +323,7 @@ skill description 的触发词只管**主会话自动触发**；角色 agent 是
 - **生产端**：哪个角色 agent 干这活？把 skill 加进它的必载/按需清单（带触发判定：什么批次加载，如「凡落接口层即载，不等用户提『文档』」）。
 - **审查端**：纪律类 skill 对应的审查门（code-reviewer 等）加对照条目——开发端漏了审查端要能拦住（两道门独立，别指望一道）。
 - **中继可达**：自包含方法论 skill 经核心 skill 的规则来源索引中继也算接线（如 java-coding-style 规则来源列全插件专项），但中继 ≤ 一跳，别指望三级传递。
-- **判定要不要接**：工具型/直驱型不接——用户主动调的（/ainmm:project-new）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
+- **判定要不要接**：工具型/直驱型不接——用户主动调的（/harness:new-project）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
 
 ---
 
@@ -353,7 +353,7 @@ description: Python 编码规范 skill：……（……，提炼自 bosssoft-au
 ### 正例
 
 - 来源归属整句删除：正文直接从「本 skill 讲…怎么写」开始，不写从哪提炼——项目名、团队泛化都删。
-- 技术锚点指向自家插件/skill：「技术锚点见 `ainmm:ainmm-observation`」，不指向任何项目的文档库路径。
+- 技术锚点指向自家插件/skill：「技术锚点见 `harness:ainmm-observation`」，不指向任何项目的文档库路径。
 - 条件关联用泛称保留价值：「项目若有团队 base 库」而非「项目若有 nexusops-base」——条件结构留着（存在则用、缺失跳过），具体库名不进插件。
 - 机器/环境专属配置示例不受限（承接反模式十仓库外路径豁免）：CRG yaml 示例里的 repo 清单、`.mcp.json` command 绝对路径——那是环境实情，不是项目归属。
 
@@ -544,7 +544,7 @@ src/features/<domain>/{pages,components,api.ts,types.ts}
 - **两套域划分**：文件路由框架下路由目录本身就是页面边界，再建平行的 `src/features/` 树，路由与实现脱节，改一个业务要跨两棵树找。
 - **共享无处安放**：自造体系常把共享挤进 feature 内部或另开 `shared/`；而生态惯例本来就是「页面目录 + 顶层共享层（components/api/hooks/stores/utils）」——顶层共享目录是常规，不是缺陷。
 - **目录组织是项目特化**：通用 skill 只该给判定原则（页面放哪、共享何时提升），不能一刀切规定目录名；名字按生态/框架/项目现状定。
-- 实证：`/ainmm:project-new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
+- 实证：`/harness:new-project` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
 
 ### 正例
 
@@ -624,7 +624,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 ### 反例
 
 ```markdown
-# plugins/ainmm/skills/project-scaffold/references/standards/java.md
+# plugins/harness/skills/project-scaffold/references/standards/java.md
 ## 五、大版本迁移预研（暂缓，生态就绪再动）
 > 结论：当前基线留在旧版本……但部分按需依赖未跟上，迁移需专项排期。
 - 待生态就绪再动
@@ -750,10 +750,10 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 | 入口 | 管什么 | 不管什么 |
 | --- | --- | --- |
-| `/ainmm:knowledge-organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
-| `/ainmm:harness-update` | 增量漂移、索引、链接…… | 内容深度重写 |
-| `/ainmm:harness-update` | 老项目一次性结构收敛…… | 单篇内容深度 |
-| `/ainmm:knowledge-curate` | 该不该留、该归谁…… | 新增/改写内容 |
+| `/harness:knowledge-organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
+| `/harness:update` | 增量漂移、索引、链接…… | 内容深度重写 |
+| `/harness:update` | 老项目一次性结构收敛…… | 单篇内容深度 |
+| `/harness:knowledge-curate` | 该不该留、该归谁…… | 新增/改写内容 |
 ```
 
 （同一张矩阵在 organize / curate / update 三个 command 正文各写一遍；无任何机检保证一致。）
@@ -770,8 +770,8 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 ```markdown
 ## 不做（转交）
 
-- 生命周期去留（该不该留、该归谁）→ `/ainmm:knowledge-curate`
-- 纯机械增量漂移（索引/链接）→ `/ainmm:harness-update`
+- 生命周期去留（该不该留、该归谁）→ `/harness:knowledge-curate`
+- 纯机械增量漂移（索引/链接）→ `/harness:update`
 ```
 
 - 正文只留**可执行的重定向句**，一行一个去向。
@@ -800,7 +800,7 @@ skills/<skill>/references/
     # 反向填实 / 回源 / 保鲜 / 配置计划 / 检索协议 / 深度契约
 ```
 
-（写文档的人被迫加载后端部署流程；查知识的人被迫加载 SOP 写法；`/ainmm:knowledge-organize` 只为读深度契约也要读全篇。）
+（写文档的人被迫加载后端部署流程；查知识的人被迫加载 SOP 写法；`/harness:knowledge-organize` 只为读深度契约也要读全篇。）
 
 ### 为什么错
 
@@ -1065,7 +1065,7 @@ where=guardian
 
 一句话：**删掉这句话/这条路径/这个日期后，读者仍能通过指针到达同一事实 → 它就是重复或噪音，删。** 文件内没有指针机制——同一规则第二次出现且不带新阈值/落点 → 直接删副本，不留「再强调一次」的豁免。清单三问：条目是产物断言还是过程复述？正文有没有内联验证时机？skill 的失败模式是不是合理化跳步？——形态一占「产物断言 + 无内联」、形态二占「纪律类 + todo 机制」；都不占的清单删。
 
-机检：`nexusops-insight harness`（`/ainmm:harness-optimize` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
+机检：`nexusops-insight harness`（`/harness:optimize` 调用）输出 `always-loaded-duplicate` / `rule-path-noise` / `memory-rule` / `prose-date` / `monster-table-cell` / `summary-duplication`；命中逐条按本节判。
 
 ## 二十六、living 文档只写现状（墓碑句 / 填充标签 / 跨插件样板段）
 
@@ -1112,7 +1112,7 @@ where=guardian
 
 ### 反例三：同一事实复制进 N 个 agent/skill（跨插件样板段）
 
-- ❌ 10 个 agile-dev agent 各自复制同一段：「`/ainmm:project-new` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
+- ❌ 10 个 agile-dev agent 各自复制同一段：「`/harness:new-project` 已把 ainmm-norms 的方法论骨架实例化填实…——不再加载 ainmm-norms skill 骨架（防双份真相源）」。
 - ❌ 同一「怎么加载 ainmm-norms」的解释同时出现在 agent 正文与 ainmm README。
 - ✅ 装载规则只在 `plugins/agile-dev/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
 

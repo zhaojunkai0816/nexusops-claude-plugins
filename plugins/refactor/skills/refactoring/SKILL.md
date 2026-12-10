@@ -114,7 +114,7 @@ allowed-tools: Read, Grep, Glob
 - 派工时要求角色在报告末附学习事件候选。
   - 五类：correction / refuted / verified / insufficient / outdated，加重复操作识别。
   - 逐条给事件类型 + 一句事实 + 出处。
-  - 只报不落盘，判据与落点路由归 `ainmm:ainmm-self-improving`。
+  - 只报不落盘，判据与落点路由归 `harness:ainmm-self-improving`。
 - 角色不内置固定末节，未要求不写。
 
 ## 产物载体三问判据

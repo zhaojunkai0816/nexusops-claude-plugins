@@ -2,7 +2,7 @@
 
 回答:架构文档/图是否过期?和代码/配置/运行时/ADR 是否一致?产物能否追溯和再生?
 
-保鲜协议文档的漂移检测按 `ainmm:ainmm-knowledge` 执行。
+保鲜协议文档的漂移检测按 `harness:ainmm-knowledge` 执行。
 
 ## 检查维度
 

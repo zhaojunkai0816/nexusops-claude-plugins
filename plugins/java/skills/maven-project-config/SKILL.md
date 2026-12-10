@@ -61,7 +61,7 @@ mvn wrapper:wrapper -Dmaven=<团队约定版本>
 
 ## 五、checkstyle 接线与漂移检查
 
-- 正典（唯一真相源）在 `ainmm:project-scaffold` 的 `references/standards/checkstyle-comments.xml`，不在下游仓建第二份维护副本。
+- 正典（唯一真相源）在 `harness:project-scaffold` 的 `references/standards/checkstyle-comments.xml`，不在下游仓建第二份维护副本。
 - 接线时拷到仓根，父 pom 的 maven-checkstyle-plugin 经 `${maven.multiModuleProjectDirectory}` 引用仓根那份，多模块仓根拷一份全模块生效。
 - 漂移检查只读不改文件：
 

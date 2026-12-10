@@ -2,7 +2,7 @@
 
 > `agile-delivery-flow` skill 的细则 reference，由 SKILL.md 在跑 Gate4/Gate5/Gate6 或返工收敛时链入。
 > 跑 Gate4 / Gate5 前先定作用域：默认只跑本次改动影响到的用例。全量是例外，必须有触发条件并写进证据。
-> 本页只管「跑哪些」；「跑什么命令、什么算过」以项目真实 Gate 命令为准（会话自动加载；项目未定义时按 `ainmm:project-harness` 门禁底稿的通用形态）。
+> 本页只管「跑哪些」；「跑什么命令、什么算过」以项目真实 Gate 命令为准（会话自动加载；项目未定义时按 `harness:project-harness` 门禁底稿的通用形态）。
 
 违反本页的典型症状：
 
@@ -117,4 +117,4 @@ Gate4 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 bas
   - Maven `-pl ... -Dtest=...`、pytest 指定路径/`--lf`、`vitest related`/指定测试文件、Playwright 单 spec。
 - 项目明确要求全量时按全量跑并记触发原因。
 
-项目未初始化时按本页通用形态执行，并在交付汇总标「项目未初始化，建议 `/ainmm:project-new`」。
+项目未初始化时按本页通用形态执行，并在交付汇总标「项目未初始化，建议 `/harness:new-project`」。

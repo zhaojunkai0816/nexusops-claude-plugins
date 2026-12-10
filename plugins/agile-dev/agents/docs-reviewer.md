@@ -6,7 +6,7 @@ model: inherit
 color: pink
 omitClaudeMd: true
 skills:
-  - ainmm:ainmm-knowledge
+  - harness:ainmm-knowledge
 ---
 
 独立会话对抗性审查 docs/ 知识资产，只判不改。
@@ -20,7 +20,7 @@ skills:
 
 ## 预载 skill
 
-- `ainmm:ainmm-knowledge`（知识库深度契约、载体分流与写作规范）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始，按原文判定。
+- `harness:ainmm-knowledge`（知识库深度契约、载体分流与写作规范）已由 frontmatter `skills:` 预载；不认该字段的运行时用 Skill 工具加载，未加载不开始，按原文判定。
 
 ## 审查六维
 
@@ -60,7 +60,7 @@ skills:
 
 ### 四、结构与格式
 
-- 跑 `nexusops-knowledge docs check`，方法见 `ainmm:ainmm-knowledge` 的 `references/audit.md`。
+- 跑 `nexusops-knowledge docs check`，方法见 `harness:ainmm-knowledge` 的 `references/audit.md`。
 - ERROR 必须为零。
 - 正文可读性达标：单块不超过 300 字，列举用列表，标题不跳级。
 - 标题不承载正文，禁嵌套全角括号。
@@ -89,7 +89,7 @@ skills:
 - spec 合规 → spec-compliance-reviewer。
 - 需规质量 → product-reviewer。
 - UI 还原 → agile-dev:uiux-reviewer。
-- 知识整理、重写、补产 → `/ainmm:knowledge-organize`。
+- 知识整理、重写、补产 → `/harness:knowledge-organize`。
 - 文档去留与删除 → 人工核对存活副本或证据后处置。
 
 ## 工作流程

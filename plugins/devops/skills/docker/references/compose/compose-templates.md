@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `compose` | `docker-compose-infra.yml`（PG/Redis/可选 MQ）、`docker-compose-app.yml`（业务 + 可选前端） | `deploy/compose/` |
 
-渲染由 `/ainmm:project-new` 执行（条目 `compose`）；变量见下表。
+渲染由 `/harness:new-project` 执行（条目 `compose`）；变量见下表。
 
 ## 二、变量
 

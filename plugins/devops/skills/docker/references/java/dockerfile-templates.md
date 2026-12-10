@@ -9,7 +9,7 @@
 | `docker-java` | `Dockerfile`（生产）、`Dockerfile.dev.arm64`（dev） | `deploy/` |
 | `dockerignore` | `.dockerignore`（构建根） | 项目根 |
 
-渲染由 `/ainmm:project-new` 执行（条目 `dockerignore` + `docker-java`）；变量见下表，脚本位置与源解析以 `/ainmm:project-new` 为准。
+渲染由 `/harness:new-project` 执行（条目 `dockerignore` + `docker-java`）；变量见下表，脚本位置与源解析以 `/harness:new-project` 为准。
 
 ## 二、变量
 

@@ -27,7 +27,7 @@
 | **naive datetime** | `datetime.now()` / `utcnow()` | 时区错乱；ruff DTZ 应拦 |
 | **日志 f-string** | `logger.info(f"...")` | 级别关闭仍拼接；日志注入面；ruff G 应拦 |
 | **连接/客户端每请求新建** | 请求处理里 `create_async_engine` / `AsyncClient()` | 连接池反复建毁，资源泄漏 |
-| **依赖新增未过准入** | `pyproject.toml` 新依赖 | 对照 `ainmm:project-scaffold` 依赖准入清单：维护状态、license、`py.typed`、async 支持、CVE |
+| **依赖新增未过准入** | `pyproject.toml` 新依赖 | 对照 `harness:project-scaffold` 依赖准入清单：维护状态、license、`py.typed`、async 支持、CVE |
 | **测试只测 happy path** | 缺 422/401/403/404/409；外部依赖未打桩 | 边界与失败路径才是缺陷高发区 |
 
 ## P2 review 建议

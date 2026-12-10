@@ -97,8 +97,14 @@
     {
       "name": "ainmm",
       "source": "./plugins/ainmm",
-      "description": "AI Native 上下文演进 + 项目初始化与版本管理：project-new 落工程骨架并建上下文、harness-update/optimize 漂移对账与分级优化、version-management 管 SemVer/提交/发版；knowledge 三入口管知识库治理，附协作规范/学习沉淀/观测方法论",
-      "version": "7.1.0"
+      "description": "AI Native 成熟度模型（AINMM）：五维评分、ML1–ML5 定级、短板诊断与逐级提升路径",
+      "version": "8.0.0"
+    },
+    {
+      "name": "harness",
+      "source": "./plugins/harness",
+      "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、知识库治理、验证门禁、观测采集与自进化",
+      "version": "1.0.0"
     },
     {
       "name": "autotest",

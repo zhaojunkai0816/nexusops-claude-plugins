@@ -7,7 +7,7 @@
 #
 # 用法（任意目录执行均可）：
 #   bash scripts/update-plugins.sh                    # 全部已安装插件（所有项目 / 所有 scope）
-#   bash scripts/update-plugins.sh ainmm agile-dev    # 只更新指定插件
+#   bash scripts/update-plugins.sh harness agile-dev    # 只更新指定插件
 #   bash scripts/update-plugins.sh --current          # 只更新当前项目的 project/local + user scope
 #   bash scripts/update-plugins.sh --scope user       # 只更新指定 scope（可重复）
 #   bash scripts/update-plugins.sh --project <path>   # 只更新指定项目下的 project/local 安装

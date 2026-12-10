@@ -36,7 +36,7 @@
 - 建立 MEMORY.md，记录踩坑经验（问题→根因→解法）。
 - 上下文覆盖核心业务领域，AI 能理解业务语境。
 
-> 落地参考：项目 `AGENTS.md`「记忆」段（`/ainmm:project-new` 生成）即 PA1 的工程实现。
+> 落地参考：项目 `AGENTS.md`「记忆」段（`/harness:new-project` 生成）即 PA1 的工程实现。
 
 ---
 
@@ -76,7 +76,7 @@
 - 验证门禁指标（通过率、平均修复时间）被监控。
 - Critic Agent 运行（AI 审 AI + 橡皮图章检测）。
 
-> 落地参考：`ainmm:project-harness` 的 [verification-gates.md](../../project-harness/references/verification-gates.md)（门序与判定口径）即 PA3 的工程实现。
+> 落地参考：`harness:project-harness` 的 [verification-gates.md](../../../../harness/skills/project-harness/references/verification-gates.md)（门序与判定口径）即 PA3 的工程实现。
 
 ---
 
@@ -96,7 +96,7 @@
   - 流程：目标收敛 → 状态恢复 → 上下文装配 → 任务分块 → 链路设计 → 执行前校准 → 外部验证 → 回写。
 - SP4.4 偏航检测信号定义清晰：绕过阶段目标直接谈总目标、跳过中间产物直接改代码、用主观语气替代客观证据、混淆阶段完成和全局完成。
 
-> 落地参考：`ainmm:ainmm-norms` 的 [collaboration-contract.md](../../ainmm-norms/references/collaboration-contract.md)（DbC + 置信度路由 + 8 阶段 SOP + 偏航检测）即 PA4 的工程实现。
+> 落地参考：`harness:ainmm-norms` 的 [collaboration-contract.md](../../../../harness/skills/ainmm-norms/references/collaboration-contract.md)（DbC + 置信度路由 + 8 阶段 SOP + 偏航检测）即 PA4 的工程实现。
 
 ---
 
@@ -109,7 +109,7 @@
 ### SG1+：关键指标量化管理（ML4）
 
 - SP5.2 Gate 通过率、Review 修改率、AI 自主完成率、举手频率、Skill 调用频次等指标持续采集。
-  - skill 使用指标（使用频率、落地率、绕过率）与月度观测报告见 `ainmm:ainmm-observation`。
+  - skill 使用指标（使用频率、落地率、绕过率）与月度观测报告见 `harness:ainmm-observation`。
 
 ### SG2：自进化机制运行（ML4）
 
@@ -126,4 +126,4 @@
 - SP5.7 虚拟 Monorepo 运行：AI 上下文从代码扩展到产品 / 设计 / 运维文档。
 - SP5.8 组织级 AI Native 能力：人员轮岗不影响 AI 协作能力，能力成为组织资产。
 
-> 落地参考：把「经验沉淀」做成「飞轮反哺」（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形。完整观测闭环（Hook 采集 → 5 指标 → 观测报告 → 反馈调优）加载 `ainmm:ainmm-observation`。
+> 落地参考：把「经验沉淀」做成「飞轮反哺」（如 hook 自动扫 spec 完整性 + 分析 session log 反哺物料）即 PA5 的雏形。完整观测闭环（Hook 采集 → 5 指标 → 观测报告 → 反馈调优）加载 `harness:ainmm-observation`。

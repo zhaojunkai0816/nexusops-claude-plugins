@@ -23,16 +23,16 @@
 
 ```text
 /plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
-/plugin install ainmm@nexusops-plugins --scope project
+/plugin install harness@nexusops-plugins --scope project
 ```
 
 重启 Claude Code，在项目根目录敲：
 
 ```text
-/ainmm:project-new
+/harness:new-project
 ```
 
-`/ainmm:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/harness:new-project` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
@@ -74,7 +74,7 @@
 先装三个，覆盖 80% 日常：
 
 ```text
-/plugin install ainmm@nexusops-plugins --scope project
+/plugin install harness@nexusops-plugins --scope project
 /plugin install agile-dev@nexusops-plugins --scope project
 /plugin install code-review@nexusops-plugins --scope project
 ```
@@ -89,7 +89,7 @@
 /plugin install go@nexusops-plugins --scope project       # Go
 ```
 
-**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。唯一适合用户级常开的是 `ainmm`（它就是设计成跨项目采集观测的）。
+**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。唯一适合用户级常开的是 `harness`（它就是设计成跨项目采集观测的）。
 
 ### 1.4 让项目记住（推荐）
 
@@ -107,7 +107,7 @@
     }
   },
   "enabledPlugins": {
-    "ainmm@nexusops-plugins": true,
+    "harness@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,
@@ -119,7 +119,7 @@
 两点必须知道：
 
 - `true` 只代表**启用**，不会自动下载。新机器上每个插件仍需 `/plugin install` 一次。
-- 第一次装 `ainmm` 后跑 `/ainmm:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
+- 第一次装 `harness` 后跑 `/harness:new-project`，它会按声明自动补装缺的插件（已装的跳过）。
 
 ### 1.5 验证装好了
 
@@ -127,7 +127,7 @@
 
 ```bash
 claude plugin list
-claude plugin details ainmm@nexusops-plugins   # 组件清单 + 预估上下文成本
+claude plugin details harness@nexusops-plugins   # 组件清单 + 预估上下文成本
 ```
 
 会话里验证：
@@ -152,7 +152,7 @@ claude plugin details ainmm@nexusops-plugins   # 组件清单 + 预估上下文�
 
 ```bash
 claude plugin marketplace update nexusops-plugins
-claude plugin update ainmm@nexusops-plugins -s project
+claude plugin update harness@nexusops-plugins -s project
 ```
 
 三个高频坑，先记住：
@@ -167,29 +167,29 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 | 项目类型 | 建议插件 |
 | --- | --- |
-| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
-| Python / FastAPI | python、autotest、db、code-review、agile-dev、ainmm、code-review-graph |
-| Go 后端 | go、autotest、db、devops、code-review、agile-dev、ainmm、code-review-graph |
-| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、ainmm |
-| Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、ainmm |
+| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、harness、code-review-graph |
+| Python / FastAPI | python、autotest、db、code-review、agile-dev、harness、code-review-graph |
+| Go 后端 | go、autotest、db、devops、code-review、agile-dev、harness、code-review-graph |
+| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、harness |
+| Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、harness |
 | 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、impeccable、lucide-icons |
-| 纯文档 / 知识库 | ainmm；按需加 tdd、debug、architecture、diagramming |
+| 纯文档 / 知识库 | ainmm（成熟度模型）+ harness；按需加 tdd、debug、architecture、diagramming |
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
-> 知识库建设与整理的能力在 ainmm 插件内（ainmm-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
+> 知识库建设与整理的能力在 harness 插件内（ainmm-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 
 | 角色 | 主要用 |
 | --- | --- |
-| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + ainmm + knowledge |
+| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + harness |
 | 前端开发 | react/vue + web + a11y + antd + shadcn + autotest + code-review + agile-dev |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
 | 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + ui |
-| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + ainmm |
-| 产品 | product-design + agile-dev（design 入口）+ ainmm |
-| 全员底座 | ainmm + code-review + guardian |
+| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + harness |
+| 产品 | product-design + agile-dev（design 入口）+ harness |
+| 全员底座 | harness + code-review + guardian |
 
 ### 2.3 为什么不建议全装
 
@@ -215,7 +215,7 @@ claude plugin update ainmm@nexusops-plugins -s project
     }
   },
   "enabledPlugins": {
-    "ainmm@nexusops-plugins": true,
+    "harness@nexusops-plugins": true,
     "component-craft@nexusops-plugins": true,
     "java@nexusops-plugins": true,
     "python@nexusops-plugins": true,
@@ -261,8 +261,8 @@ claude plugin update ainmm@nexusops-plugins -s project
 
 ```text
 /plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
-/plugin install ainmm@nexusops-plugins --scope project
-/ainmm:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
+/plugin install harness@nexusops-plugins --scope project
+/harness:new-project     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
 ```
 
 - 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
@@ -274,10 +274,10 @@ claude plugin update ainmm@nexusops-plugins -s project
 ### 3.1 第一次接入一个项目
 
 ```text
-/ainmm:project-new
+/harness:new-project
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/ainmm:harness-update` 按类别增量对账收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/harness:update` 按类别增量对账收敛。
 
 ### 3.2 从需求做到交付
 
@@ -406,22 +406,22 @@ claude plugin update ainmm@nexusops-plugins -s project
 ### 3.15 维护项目知识库
 
 ```text
-/ainmm:harness-update      # 代码演进后，把文档 / rules / memory 对齐
-/ainmm:knowledge-curate       # 文档生命周期清理（默认只出方案）
-/ainmm:knowledge-organize   # 知识库审计 + 整理到规范态
-/ainmm:harness-optimize      # 优化 AGENTS.md / rules / skill / command / agent，出分级方案
+/harness:update      # 代码演进后，把文档 / rules / memory 对齐
+/harness:knowledge-curate       # 文档生命周期清理（默认只出方案）
+/harness:knowledge-organize   # 知识库审计 + 整理到规范态
+/harness:optimize      # 优化 AGENTS.md / rules / skill / command / agent，出分级方案
 ```
 
 ### 3.16 新项目初始化
 
-`/ainmm:project-new` 是 `ainmm` 插件的项目初始化入口：新项目一步搭工程骨架（`ainmm:project-scaffold`）+ 建 AI 上下文与协作规范（`ainmm:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
+`/harness:new-project` 是 `harness` 插件的项目初始化入口：新项目一步搭工程骨架（`harness:project-scaffold`）+ 建 AI 上下文与协作规范（`harness:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
-/ainmm:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
-/ainmm:harness-update      # 存量项目骨架漂移 / 上下文漂移对账
+/harness:new-project       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
+/harness:update      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/ainmm:harness-update`。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/harness:update`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -433,12 +433,12 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/agile-dev:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
 | `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
-| `/ainmm:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
-| `/ainmm:harness-update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
-| `/ainmm:knowledge-curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
-| `/ainmm:knowledge-organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
+| `/harness:new-project` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
+| `/harness:update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
+| `/harness:knowledge-curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
+| `/harness:knowledge-organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
-| `/ainmm:harness-optimize` | harness 质量审查与分级优化 | rules / skill / command / agent 该不该留、有没有用 |
+| `/harness:optimize` | harness 质量审查与分级优化 | rules / skill / command / agent 该不该留、有没有用 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
 | `/code-review-graph:setup` | 首次建图 | 项目还没接代码图谱 |
 | `/code-review-graph:doctor` | 图谱诊断 | 图谱过期、查不到结果 |
@@ -449,20 +449,20 @@ claude plugin update ainmm@nexusops-plugins -s project
 | `/refactor:verify` | 独立验证 | 重构结果复核（建议新会话） |
 | `/refactor:status` | 重构进度 | 看阶段与单元台账 |
 | `/refactor:specs` | 存量逆向需规 | 从代码整理出需求文档 |
-| `/ainmm:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
+| `/harness:migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
 | `/performance:analyze` | 分层性能诊断 | 慢接口、页面卡顿、找瓶颈 |
 | `/performance:test` | 压测与负载 | 容量评估、性能基线 |
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/ainmm:project-new` 是 command，方法论在 `ainmm:project-scaffold` / `ainmm:project-harness` skill）。组件设计/审计/评分的 `/component-craft:*` 入口不在本表，见 component-craft 插件 README。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/harness:new-project` 是 command，方法论在 `harness:project-scaffold` / `harness:project-harness` skill）。组件设计/审计/评分的 `/component-craft:*` 入口不在本表，见 component-craft 插件 README。
 
 ## 5. 配置放在哪
 
 ### 5.1 插件启用配置
 
 - 项目级：项目根 `.claude/settings.json` 的 `enabledPlugins`，入库、跟项目走。
-- 用户级：`~/.claude/settings.json`，只建议放 `ainmm` 和纯方法论插件。
+- 用户级：`~/.claude/settings.json`，只建议放 `harness` 和纯方法论插件。
 - 项目级 `true` 覆盖用户级 `false`；删条目会回到默认启用，想彻底关必须显式写 `false`。
 
 ### 5.2 项目配置三件套
@@ -557,7 +557,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 技术方案 | `docs/spec/` |
 | 交付过程状态 | `.claude/specs/`、`.claude/delivery/` |
 | 代码图谱 | `.code-review-graph/` |
-| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/ainmm/` |
+| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/harness/` |
 
 报告和日志默认 gitignore，是过程产物；要团队共享时手动拷进 `docs/`。
 
@@ -588,7 +588,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 插件 | 管什么 |
 | --- | --- |
 | agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
-| ainmm | 上下文初始化 / 对账 / 清理 / 重组 / eval（含知识库建设与整理 skill） |
+| harness | 上下文初始化 / 同步 / 优化 / 迁移、知识库治理、观测与自进化 |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
 | tdd | 红-绿-重构循环与遗留代码补测 |

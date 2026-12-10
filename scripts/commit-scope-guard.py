@@ -6,7 +6,7 @@
 git commit 提交整个暂存区）、release.sh 的 amend 流程。本脚本在提交点核对「暂存文件
 的最后编辑会话」，与当前提交会话不一致即拦截。
 
-数据源：ainmm 项目级观测日志的 edit-post 事件（含会话短号 / 仓库根 / 文件绝对路径），
+数据源：harness 项目级观测日志的 edit-post 事件（含会话短号 / 仓库根 / 文件绝对路径），
 默认扫仓库根下 .claude/logs/observation/events.log 与同目录最新一份 events-*.log（跨月兜底）。
 
 用法：python3 scripts/commit-scope-guard.py   （由 .githooks/pre-commit 调用）

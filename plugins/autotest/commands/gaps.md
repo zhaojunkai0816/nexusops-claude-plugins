@@ -23,7 +23,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 ## 前置检查（缺失如实报，不静默降级）
 
-1. 项目上下文：加载项目上下文与 rules（AGENTS.md / MEMORY.md 按需读；环境体检交 `/project-workspace`；缺项标「项目未初始化，建议先 `/ainmm:project-new`」，不阻塞）。
+1. 项目上下文：加载项目上下文与 rules（AGENTS.md / MEMORY.md 按需读；环境体检交 `/project-workspace`；缺项标「项目未初始化，建议先 `/harness:new-project`」，不阻塞）。
 2. 机器私有配置：存在项目根 `project.local.yaml` 时用 `eval "$(nexusops-plugins env)"` 取机器私有 KEY（测试库/账号/服务地址从 KEY 取，不猜；不 source YAML）。
 3. 依赖探测（按项目栈，缺什么报什么 + 安装方向）：
    - 接口测试：`command -v uv`（团队统一 uv + ruff + pytest）。

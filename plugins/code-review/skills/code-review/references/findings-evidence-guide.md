@@ -19,7 +19,7 @@
 
 - **带 convention / spec 轴**：引用条款原文（哪份文档哪一条），依据是项目拍过板的东西，处置争议时以条款为准。
 - **只有 general 轴**：正常报；被审者 push back 有依据时按 SKILL.md 十一节处理（审查者也会错）。
-- **轴本身可能过时**：finding 与 convention / spec 条款冲突且代码是对的 → 该条按 refuted 处理，并提示 `/ainmm:harness-update` 对账，不硬拗过时条款。
+- **轴本身可能过时**：finding 与 convention / spec 条款冲突且代码是对的 → 该条按 refuted 处理，并提示 `/harness:update` 对账，不硬拗过时条款。
 
 ## 三、覆盖纪律（结论不越界）
 

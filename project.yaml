@@ -86,12 +86,12 @@ nexusops:
         plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
           - 语义待定
           - 风险待定
-        plugins/ainmm/skills/project-scaffold/SKILL.md:
+        plugins/harness/skills/project-scaffold/SKILL.md:
           - 暂缓该部件
           - deprecated
         # 同插件 skill 派发自家只读盲审子代理，非反向引用
-        plugins/ainmm/skills/ainmm-self-improving/SKILL.md:
-          - "ainmm:gate-reviewer"
+        plugins/harness/skills/ainmm-self-improving/SKILL.md:
+          - "harness:gate-reviewer"
         plugins/security/skills/pentest-techniques/SKILL.md:
           - "agile-dev:security-developer"
         plugins/security/skills/pentest-techniques/references/web-vuln-testing.md:
@@ -109,20 +109,11 @@ nexusops:
         # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
         plugins/ui/skills/a11y/references/wcag-aa-checklist.md:
           - WCAG 2.2 已废弃
-        plugins/ainmm/skills/ainmm-knowledge/references/content.md:
+        plugins/harness/skills/ainmm-knowledge/references/content.md:
           - deprecated
-        plugins/ainmm/skills/ainmm-knowledge/references/audit.md:
+        plugins/harness/skills/ainmm-knowledge/references/audit.md:
           - deprecated
-        plugins/ainmm/skills/ainmm-knowledge/references/debt.md:
-          - deprecated
-        plugins/ainmm/skills/ainmm-knowledge/references/retrieval.md:
-          - deprecated
-        plugins/ainmm/skills/ainmm-knowledge/references/structure.md:
-          - deprecated
-        plugins/ainmm/skills/ainmm-norms/references/general.md:
-          - 已弃用
-        # 外部世界弃用知识：旧名只是 deprecated 别名，非本仓演进史
-        plugins/ainmm/skills/ainmm-init/references/pitfalls/java-pitfalls.md:
+        plugins/harness/skills/ainmm-knowledge/references/structure.md:
           - deprecated
         plugins/autotest/skills/autotest-loop/references/project-dir.md:
           - 已废弃
@@ -159,7 +150,7 @@ nexusops:
           - 演进史
           - 变更记录
         skip_commands:
-          - ainmm
+          - harness
       # repo-skill-wiring-orphan 直驱型/工具型方法论 skill 装配豁免
       skill_wiring_exempt:
         - [component-cli, component-cli]

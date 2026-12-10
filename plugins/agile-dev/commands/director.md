@@ -202,7 +202,7 @@ nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json -
 
 ## 收尾
 
-- 学习沉淀：加载 `ainmm:ainmm-self-improving`，汇总各角色学习事件候选 + 主会话第一手观察。
+- 学习沉淀：加载 `harness:ainmm-self-improving`，汇总各角色学习事件候选 + 主会话第一手观察。
 - 按五类事件 + 重复操作判定：有则落既有载体，无则记「本轮无沉淀项」。
 - 知识库审查：本轮 `docs/` 有改动或声明沉淀项 → 派 `agile-dev:docs-reviewer`；block 修复后重审；无则记「无知识库审查项」。
 - 退役仪式：
