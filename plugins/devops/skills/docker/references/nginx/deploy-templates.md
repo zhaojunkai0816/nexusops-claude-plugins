@@ -8,8 +8,6 @@
 | --- | --- | --- |
 | `nginx-web` | `Dockerfile.web`（宿主构建 dist 只 COPY）、`nginx.conf`（SPA + `/api` 剥前缀反代） | `deploy/` |
 
-渲染由 `/harness:new-project` 执行（条目 `nginx-web`）；变量见下表。
-
 ## 二、变量
 
 | 变量 | 用途 | 默认 |

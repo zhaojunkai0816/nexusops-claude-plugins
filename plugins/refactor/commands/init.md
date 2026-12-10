@@ -6,7 +6,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 # /refactor:init —— 项目级重构规范初始化
 
-扫项目现状，产重构机制三件套，让后续 `/refactor:start` 有真实配置可依。方法论依据：`refactor:refactoring`（先加载，MANDATORY）。原则与 `/harness:new-project` 一致：扫真实信息填实、不臆造、扫不到留 `<按项目实际填>`、已有跳过（用户明确要求重来并确认后才重生成）、不碰代码。
+扫项目现状，产重构机制三件套，让后续 `/refactor:start` 有真实配置可依。方法论依据：`refactor:refactoring`（先加载，MANDATORY）。原则与项目初始化入口一致：扫真实信息填实、不臆造、扫不到留 `<按项目实际填>`、已有跳过（用户明确要求重来并确认后才重生成）、不碰代码。
 
 进度跟踪：开工先用 TodoWrite 按下方各阶段建任务清单，进入某阶段置 in_progress、完成即置 completed，让用户全程看得到进度。
 

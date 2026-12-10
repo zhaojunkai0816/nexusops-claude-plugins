@@ -117,4 +117,4 @@ Gate4 PASS（全量）：mvn -f <后端根 pom> test（触发：升级公共 bas
   - Maven `-pl ... -Dtest=...`、pytest 指定路径/`--lf`、`vitest related`/指定测试文件、Playwright 单 spec。
 - 项目明确要求全量时按全量跑并记触发原因。
 
-项目未初始化时按本页通用形态执行，并在交付汇总标「项目未初始化，建议 `/harness:new-project`」。
+项目未初始化时按本页通用形态执行，并在交付汇总标「项目未初始化」。

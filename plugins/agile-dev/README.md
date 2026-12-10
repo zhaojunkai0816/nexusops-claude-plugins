@@ -17,7 +17,7 @@
 ## 安装与前置
 
 - 安装：`claude plugin install agile-dev@nexusops-plugins --scope project`，项目级启用（本插件带 hook，不在用户级全局开）。依赖插件随安装带入。
-- 项目初始化：`/harness:new-project` 实例化项目 rules（Gate 命令、踩坑对照、协作契约），agent 运行时读项目版。
+- 项目初始化：由项目初始化入口实例化项目 rules（Gate 命令、踩坑对照、协作契约），agent 运行时读项目版。
 - 团队 CLI（随团队 CLI 分发）：`nexusops-plugins`（提交门与栈规则）、`nexusops-knowledge`（docs check）、`nexusops-autotest`（AC 覆盖核对与变异门）、`nexusops-insight`（质量硬门）。质量三库 crapper / dryer / mutator 缺失时，评审与补测停止给结论。
 
 ## 排障
@@ -27,7 +27,7 @@
 - 评审或补测因质量三库缺失停止给结论：按 `code-quality:quality-metrics` 装 crapper / dryer / mutator 后重审；这一轮记 `SKIP(未验)`，不算 PASS。
 - 会话启动提示「提交纪律门空转」：`nexusops-plugins` CLI 或 Node 没就绪，装好 CLI 后重开会话。
 - 写交付卡后收到结构提示：按提示改目录名、补 `INTENT.md` 文头或 `.gitignore` 行。提示不拦写盘，但不过门不提交。
-- 角色报「项目未 init」：跑 `/harness:new-project` 实例化项目 rules；缺失期间角色标待确认、不凭记忆。
+- 角色报「项目未 init」：跑项目初始化入口实例化项目 rules；缺失期间角色标待确认、不凭记忆。
 
 ## 交付入口（command 编排不用 workflow）
 
@@ -82,7 +82,7 @@
   - 门控三态 `PASS / FAIL(原因) / SKIP(原因)`——`SKIP` 不等于通过、不计入已过门；提交结果不确定记 `wip(uncertain)`，不写 sha、不推进后续波次。
 - **落盘两路**：
   - 需规落项目文档库 `docs/requirements/`；story 契约（每 story 必产）与按需 feature 共享基线落 `docs/spec/epic-<kebab>/feature-<kebab>/`（镜像 requirements、禁平铺；呈现探索稿留交付卡 `design/`）；交付设计 `DESIGN.md` 落交付卡，实现后以代码/DDL/OpenAPI 为准。
-  - 架构知识产物（领域模型/契约语义/数据架构决策）同批落项目地图声明的归属载体（domain/services/architecture 等，读根 AGENTS.md「文档落点」约定决定落点——`/harness:init` 敏捷形态产物）；字段级契约/列结构与 DDL 直接读代码/OpenAPI/模型代码/迁移脚本，不写入知识库。
+  - 架构知识产物（领域模型/契约语义/数据架构决策）同批落项目地图声明的归属载体（domain/services/architecture 等，读根 AGENTS.md「文档落点」约定决定落点——项目初始化入口的敏捷形态产物）；字段级契约/列结构与 DDL 直接读代码/OpenAPI/模型代码/迁移脚本，不写入知识库。
   - 执行进度 `TASKS.md`（随交付卡入库，唯一进度状态源）与单元计划 `PLAN.md` 同在交付卡目录；`TEST-DESIGN.md` 落交付卡根目录，review patch 等证据落 `attachments/`。
   - 交付过程产物落 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`：`INTENT.md` 必备；`PLAN.md`/`SUMMARY.md`/`DESIGN.md` 代码交付必备（仅需求设计 PLAN 一行、不写 SUMMARY）。
   - `DESIGN.md` 装实现设计，长期事实回 story 契约；`DECISIONS/TODO` 按需。规约见 [agile-delivery-flow · delivery-workspace](skills/agile-delivery-flow/references/delivery-workspace.md)；过程文件永久保留、不删除，API/表结构设计统一在 DESIGN.md。
@@ -110,7 +110,7 @@
   - 派工要求：角色报告末附事件类型 + 一句事实 + 出处，只报不落盘；agent 不内置固定末节，由调用方按需在任务书要求（纪律见 `agile-delivery-flow` 收尾学习事件节）。
   - 判定口径：按五类学习事件（correction/refuted 全量、verified 过判据宁缺毋滥）+ 重复操作识别判定。
   - 落点：有则主会话落项目既有载体（memory / known-bad-patterns / 带日期前缀的 `.claude/todo/<YYYYMMDD>-<slug>.md`，零新载体），无则显式记「本轮无沉淀项」。
-  - 项目 collaboration-contract 对收尾回写有特化约定则从之，未 init 标注建议 `/harness:new-project`、不阻塞。
+  - 项目 collaboration-contract 对收尾回写有特化约定则从之，未 init 标待确认、不阻塞。
 - **工具访问与代码探索 CRG 优先**：涉代码探索的 agent（general-agent / architect / java-developer / python-developer / go-developer / react-developer / vue-developer / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / auto-tester）放开 MCP 访问。
   - 执行型（general-agent / java-developer / python-developer / go-developer / react-developer / vue-developer / auto-tester）默认继承主会话全部工具（含所有 MCP，新增 MCP 自动有权限）。
   - 不写文件型（architect / spec-compliance-reviewer / code-reviewer / docs-reviewer / qa-designer / uiux-reviewer）`disallowedTools` 禁 Edit、Write、NotebookEdit、Agent，其余含全部 MCP 继承。Bash 仍在，不改文件靠正文纪律约束，越权写由评审与提交门兜底；architect 的方案与 qa-designer 的测试设计、验收产出全文交主会话落盘，不落码。
@@ -193,7 +193,7 @@ UI 设计与评审角色在本插件：`@agile-dev:uiux-designer` / `@agile-dev:
 @agile-dev:devops-engineer 验下 user-service 起没起、健康检查过没过
 ```
 
-agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `ui:` 等）+ 项目 rules 机制规则（`/harness:new-project` 已实例化填实，agent 运行时只读项目版、不加载 project-harness skill 骨架）工作，产出 markdown。
+agent 按各自引用的方法论 skill（`product-design:` / `ui-ux-pro-max:` / `frontend-design:` / `impeccable:` / `java:` / `react:` / `autotest:` / `code-review:` / `tdd:` / `ui:` 等）+ 项目 rules 机制规则（项目初始化已实例化填实，agent 运行时只读项目版、不加载 project-harness skill 骨架）工作，产出 markdown。
 
 ## 角色分工边界
 
@@ -242,6 +242,6 @@ uiux-reviewer（a11y 深审模式）引用的 `ui:a11y`（WCAG 审查执行清�
 
 本插件 agent 是 project-context 角色 agent（非通用方法论 skill）：跑在具体项目里时加载项目 rules（verification-gates 拿真实 Gate 命令、known-bad-patterns 拿项目红线精选——其索引指向 `.claude/pitfalls/<stack>-pitfalls.md` 完整清单、collaboration-contract 拿协作契约）。
 
-**这些机制 rules 是 agent 运行时的唯一机制真相源**——`/harness:new-project` 已把 `harness:project-harness` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
+**这些机制 rules 是 agent 运行时的唯一机制真相源**——项目初始化已把 `harness:project-harness` skill 的方法论骨架实例化填实到项目（Gate 命令填真实值、踩坑填项目实情）。
 
-机制类规则存在则读、缺失如实标待确认（项目未 init，建议先跑 `/harness:new-project`）、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。
+机制类规则存在则读、缺失如实标待确认、不凭记忆、不阻塞；栈通用方法论仍在各自引用的 skill 里不丢。详见仓库 `.claude/rules/known-bad-patterns.md` 反模式一例外条款。

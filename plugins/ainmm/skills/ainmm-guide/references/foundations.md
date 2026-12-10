@@ -40,4 +40,4 @@
 ## 评估与提升入口
 
 - 评估：`ainmm:ainmm-guide`，五维打分、定级、短板与报告。
-- 提升：`ainmm:ainmm-evolution`，按等级选 Sprint、定路径与里程碑。
+- 提升：按本 skill 的提升路径，按等级选 Sprint、定路径与里程碑。

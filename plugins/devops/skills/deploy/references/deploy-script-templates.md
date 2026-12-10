@@ -14,8 +14,6 @@
 | `deploy-infra.sh` / `deploy-app.sh` / `reset-db.sh` / `deploy.sh` | 入口：infra / app / 重置 / 总入口 |
 | `.env.example` | 端口/凭据占位模板（架构敏感镜像行禁写） |
 
-渲染由 `/harness:new-project` 执行（条目 `deploy`），变量见下表。
-
 ## 二、变量
 
 | 变量 | 用途 |
