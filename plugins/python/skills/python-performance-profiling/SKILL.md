@@ -1,10 +1,10 @@
 ---
-name: python-performance-testing
+name: python-performance-profiling
 description: "Python/FastAPI 性能量化取证（函数耗时、内存增长、查询次数、事件循环阻塞）。当用户要「Python 性能分析、cProfile、py-spy、火焰图、内存泄漏、tracemalloc、asyncio 慢、事件循环阻塞、N+1 取证、FastAPI 接口慢」时使用。"
 user-invocable: false
 ---
 
-# python-performance-testing —— Python 性能怎么取证
+# Python 性能怎么取证
 
 本 skill 管函数 / 协程 / 内存 / 查询次数级的取证。接口负载与容量用 k6（`performance:performance-testing`），编码层纪律用 `python:python-coding-style` 及其数据访问 / 异步 skill。
 
@@ -98,7 +98,7 @@ def _count(conn, cursor, statement, parameters, context, executemany):
 - 一次列表请求的执行次数应接近常数。
 - 次数随返回条数线性增长就是 N+1。
 - 结合 `python:python-data-access` 的 eager loading / 分页改法。
-- 单条 SQL 的执行计划与索引 → `db:db-performance-testing`。
+- 单条 SQL 的执行计划与索引 → `db:db-performance-profiling`。
 
 ## 七、判定与产物
 

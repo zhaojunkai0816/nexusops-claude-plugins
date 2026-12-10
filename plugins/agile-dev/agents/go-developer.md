@@ -43,13 +43,13 @@ skills:
 | `go:go-testing` | 条件加载 | 写或改 Go 测试批次，管 Go 测试写法 |
 | `go:go-observability` | 条件加载 | 日志、指标、health、readiness 改动 |
 | `go:go-cli-worker` | 条件加载 | 写或改 CLI、daemon、worker、cron、backfill |
-| `go:go-performance-testing` | 条件加载 | 性能影响评估判定为「有」且需要 pprof、bench 取证 |
+| `go:go-performance-profiling` | 条件加载 | 性能影响评估判定为「有」且需要 pprof、bench 取证 |
 | `tdd:tdd` | 按需 | 写或改测试，管红-绿-重构纪律 |
 | `security:secure-coding` | 条件加载 | 写认证、授权、输入处理、文件上传、敏感数据、外部调用 |
 | `devops:docker` | 条件加载 | 写或改 Dockerfile、docker-compose、`.dockerignore` 等容器资产 |
 
 - `tdd:tdd` 管纪律，`go:go-testing` 管 Go 测试写法。
-- 性能影响评估判定为「无」也要留结论；判定为「有」且需要 pprof、bench 取证时加载 `go:go-performance-testing`。
+- 性能影响评估判定为「无」也要留结论；判定为「有」且需要 pprof、bench 取证时加载 `go:go-performance-profiling`。
 
 ## 工作流程
 

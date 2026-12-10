@@ -4,7 +4,7 @@ description: "前端性能量化验证：Lighthouse CI 指标门（LCP/CLS/TBT/�
 user-invocable: false
 ---
 
-# web-performance-testing —— 前端性能怎么量化验证
+# 前端性能怎么量化验证
 
 本 skill 管前端性能的取证与门禁：加载指标、运行时渲染、包体积。编码层怎么写才快归各栈性能 coding skill。
 

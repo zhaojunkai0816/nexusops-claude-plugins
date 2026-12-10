@@ -142,11 +142,11 @@ skills:
 
 | 验证面 | skill |
 | --- | --- |
-| Java 微基准、JVM | `java:java-performance-testing` |
-| Python profiling | `python:python-performance-testing` |
-| Go pprof、bench | `go:go-performance-testing` |
+| Java 微基准、JVM | `java:java-performance-profiling` |
+| Python profiling | `python:python-performance-profiling` |
+| Go pprof、bench | `go:go-performance-profiling` |
 | 前端指标 | `web:web-performance-testing` |
-| SQL | `db:db-performance-testing` |
+| SQL | `db:db-performance-profiling` |
 
 ### 架构与知识
 

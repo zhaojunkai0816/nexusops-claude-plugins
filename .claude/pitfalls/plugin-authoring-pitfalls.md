@@ -213,7 +213,7 @@ hook 绝对静默；诊断逻辑移到独立 command（用户主动调时才输�
 ### 反例
 
 ```yaml
-description: Go 并发与生命周期纪律：……当用户要「写 Go 并发、goroutine 泄漏、context 取消」时使用。不要用于：数据访问事务（查 go:go-data-access）、HTTP 中间件与路由（查 go:go-api-design）、通用编码规范（查 go:go-coding-style）、性能压测（查 go:go-performance-testing）。
+description: Go 并发与生命周期纪律：……当用户要「写 Go 并发、goroutine 泄漏、context 取消」时使用。不要用于：数据访问事务（查 go:go-data-access）、HTTP 中间件与路由（查 go:go-api-design）、通用编码规范（查 go:go-coding-style）、性能压测（查 go:go-performance-profiling）。
 ```
 
 ### 为什么错

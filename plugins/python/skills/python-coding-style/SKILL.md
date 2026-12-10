@@ -68,7 +68,7 @@ test -f alembic.ini && echo "alembic"
 - 判定为「有」→ 数据访问面加载 `python:python-data-access`，并发面加载 `python:python-async-runtime`。
 - 批内无法定论 → 列入待确认点，交付时给验证方式，不得默认无影响。
 - 待确认点的接口负载压测见 `performance:performance-testing`。
-- profiling / 内存取证类见 `python:python-performance-testing`。
+- profiling / 内存取证类见 `python:python-performance-profiling`。
 - 评估必做不等于微优化必做：非热点不做过度优化，可读性优先。
 - 「不做」是评估后的结论，不是跳过评估的理由。
 

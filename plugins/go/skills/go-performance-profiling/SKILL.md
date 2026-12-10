@@ -1,5 +1,5 @@
 ---
-name: go-performance-testing
+name: go-performance-profiling
 description: "Go 性能量化取证。当用户要「Go 性能分析、pprof 怎么用、Go CPU 火焰图、Go 内存泄漏、Go benchmark、benchstat、go trace、Go 逃逸分析」或提到 Go profiling 时使用。"
 user-invocable: false
 paths:

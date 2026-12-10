@@ -2,7 +2,7 @@
 
 Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包含（规则真相源在本插件 reference，不读项目本地 rules）。覆盖「怎么写代码」与「怎么保证代码质量」，工程骨架标准归 project 插件。
 
-> **每批性能影响评估（硬约束）**：`python-coding-style` 的「性能影响评估」节——每批三问必做并留结论，判定为「有」按面加载 `python-data-access`（N+1/分页/eager loading）或 `python-async-runtime`（同步阻塞/并发）。量化验证：接口负载压测查 `performance:performance-testing`，Python profiling / 内存取证查本插件 `python-performance-testing`，SQL 执行计划查 `db:db-performance-testing`。
+> **每批性能影响评估（硬约束）**：`python-coding-style` 的「性能影响评估」节——每批三问必做并留结论，判定为「有」按面加载 `python-data-access`（N+1/分页/eager loading）或 `python-async-runtime`（同步阻塞/并发）。量化验证：接口负载压测查 `performance:performance-testing`，Python profiling / 内存取证查本插件 `python-performance-profiling`，SQL 执行计划查 `db:db-performance-profiling`。
 
 ## 组成
 
@@ -14,7 +14,7 @@ Python 服务端（FastAPI）编码规范 skill 集。跨项目通用、自包�
 | [python-async-runtime](skills/python-async-runtime/SKILL.md) | 异步正确性：async 里禁同步阻塞、外部调用强制 timeout、TaskGroup/gather、取消与优雅关闭、后台任务边界、GIL、分布式锁与幂等 |
 | [python-testing](skills/python-testing/SKILL.md) | 测试写法：fixture 分层、TestClient/httpx、dependency_overrides、DB 每例事务回滚、respx/polyfactory/time-machine、负向用例、契约测试 |
 | [python-observability](skills/python-observability/SKILL.md) | 可观测：logging/structlog 门面、JSON 结构化、trace_id contextvars + 中间件、访问/错误日志、PII 脱敏、Prometheus 指标 |
-| [python-performance-testing](skills/python-performance-testing/SKILL.md) | 性能量化取证：cProfile/pyinstrument 函数耗时、py-spy 在线采样与火焰图、tracemalloc 内存增长、asyncio 慢回调与事件循环阻塞、SQLAlchemy 查询次数与 N+1 证据；接口负载压测归 `performance:performance-testing`，SQL 执行计划归 `db:db-performance-testing` |
+| [python-performance-profiling](skills/python-performance-profiling/SKILL.md) | 性能量化取证：cProfile/pyinstrument 函数耗时、py-spy 在线采样与火焰图、tracemalloc 内存增长、asyncio 慢回调与事件循环阻塞、SQLAlchemy 查询次数与 N+1 证据；接口负载压测归 `performance:performance-testing`，SQL 执行计划归 `db:db-performance-profiling` |
 
 ## references
 

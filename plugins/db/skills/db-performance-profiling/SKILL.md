@@ -1,5 +1,5 @@
 ---
-name: db-performance-testing
+name: db-performance-profiling
 description: "数据库性能取证：判读执行计划定位单条 SQL 的索引命中与扫描成本，覆盖 PostgreSQL 与 MySQL。当用户要「SQL 慢、慢查询、看 EXPLAIN、执行计划、索引没命中、全表扫描、filesort、临时表、大表查询优化、数据库性能测试」时使用。"
 user-invocable: false
 ---

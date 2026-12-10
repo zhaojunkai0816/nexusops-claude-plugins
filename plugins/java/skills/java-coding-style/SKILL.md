@@ -187,7 +187,7 @@ Gate 命令以项目实际为准：Grep 项目构建脚本或 AGENTS.md 拿真�
 
 细节技巧、正反例，以及只在热点才值得的微优化（位运算、字段宽度排序、对象池等）见 [references/performance.md](references/performance.md)。
 - 涉及缓存、DAO、表结构时按对应方法论对照，表结构设计加载 `db:db-design-migration`。
-- 批内无法定论，就列入待确认点，交付时给出验证方式，不得默认无影响：接口负载压测加载 `performance:performance-testing`，Java 微基准与 JVM 取证用 `java-performance-testing`。
+- 批内无法定论，就列入待确认点，交付时给出验证方式，不得默认无影响：接口负载压测加载 `performance:performance-testing`，Java 微基准与 JVM 取证用 `java:java-performance-profiling`。
 - 评估必做不等于微优化必做：判定不是热点的微优化不做，可读性优先。「不做」是评估结论，不是跳过评估的理由。
 
 ## 七、base 依赖处理（项目有团队 base 库时）

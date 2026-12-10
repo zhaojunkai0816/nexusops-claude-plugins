@@ -1,5 +1,5 @@
 ---
-name: java-performance-testing
+name: java-performance-profiling
 description: "Java 性能量化取证。当用户用 JMH 微基准、async-profiler 或 arthas 取火焰图、看 GC 日志或线程 dump、定位线程池瓶颈时加载。"
 user-invocable: false
 ---

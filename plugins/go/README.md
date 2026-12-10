@@ -23,7 +23,7 @@ Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通�
 | [go-error-handling](skills/go-error-handling/SKILL.md) | `%w` 包装、sentinel/自定义错误、`errors.Is/As`、边界错误分层、禁重复日志、panic/recover、HTTP/gRPC 错误映射 |
 | [go-testing](skills/go-testing/SKILL.md) | 标准库 testing、表驱动、httptest、testutil fixtures、DB 事务回滚/隔离库、共享库并行断言、fake 优先、golden、`-race`、benchmark/fuzz、集成 build tag |
 | [go-observability](skills/go-observability/SKILL.md) | slog 结构化日志、级别、request id、脱敏、Prometheus RED/USE 指标、OpenTelemetry 可选、health/readiness |
-| [go-performance-testing](skills/go-performance-testing/SKILL.md) | pprof（CPU/heap/block/mutex/goroutine）、`go tool pprof`、bench + benchstat、trace、逃逸分析、alloc 取证；负载压测归 `performance:performance-testing` |
+| [go-performance-profiling](skills/go-performance-profiling/SKILL.md) | pprof（CPU/heap/block/mutex/goroutine）、`go tool pprof`、bench + benchstat、trace、逃逸分析、alloc 取证；负载压测归 `performance:performance-testing` |
 | [go-cli-worker](skills/go-cli-worker/SKILL.md) | CLI（cobra/pflag/flag、命令结构、配置优先级、退出码、信号）与后台 worker/daemon（生命周期、优雅停机、重试/退避、幂等、at-least-once、outbox、cron、backfill、单实例锁） |
 
 ## 技术基线
