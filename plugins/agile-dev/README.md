@@ -86,7 +86,7 @@
 ## 自交接与并行隔离
 
 - 交接：中断、失败循环不过或 guardian 上下文水位到阈值时写交接文件，统一落 `.claude/handoff/`；模板与配置见 guardian README。
-- 并行隔离：并行单元用 Agent 原生 `isolation: "worktree"`，从交付分支 HEAD 起，只在自家分支提交；rebase + `git merge --ff-only` 合入交付分支。隔离与命名由 guardian 保障。
+- 并行隔离：并行单元用 Agent 原生 `isolation: "worktree"`，从交付分支 HEAD 起，只在自家分支提交；rebase + `git merge --ff-only` 合入交付分支。
 - 完工自审与冲突喂回见 [batch-splitting](skills/agile-delivery-flow/references/batch-splitting.md)；并行单元报告缺「完工自审」节不得合入。
 - 并行完工自审与冲突归属纪律参考开源项目 [swarm-forge](https://github.com/unclebob/swarm-forge) 的 handoff 协议设计。
 

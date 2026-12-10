@@ -12,7 +12,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 开工先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。然后做六件事：
 
-1. 开工先看 `git status`，不覆盖、不 stash、不代为提交别人的改动。工作树隔离由 guardian 写门保障，被拦时按提示处理。
+1. 开工先看 `git status`，不覆盖、不 stash、不代为提交别人的改动。
 2. 用 TodoWrite 建阶段清单，按单元或波次跟踪。
 3. 向用户预告要拍板的点：门控结论只有三种、部署前先确认、返工最多 3 轮、大批量有几个单元和几波。
 4. 把 `$ARGUMENTS` 当自由文本读。缺关键项用 AskUserQuestion 问。
@@ -254,7 +254,7 @@ SUMMARY 不偷渡：
 
 ## 提交与部署
 
-- 每个单元或每批过门后，在交付 worktree 里由主会话 `git commit`。门没过不提交，不攒大提交。
+- 每个单元或每批过门后，由主会话 `git commit`。门没过不提交，不攒大提交。
 - 交付分支合回集成分支，冲突停下报告，不 stash、不 `--force`。
 - 不 push。要不要 push 由用户决定。并行单元的本地提交能通过共享对象库互相看到，单元分支合入交付分支用 rebase 加 fast-forward。
 - 提交信息带 `Task: <deliveryId>`。并行单元再带 `Unit: <单元号>`。
@@ -284,7 +284,7 @@ SUMMARY 不偷渡：
   - 测试设计退役：manual 和 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
   - story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退到交付设计。
   - feature 基线瘦身：字段级契约换指针，迁移保真清单回归通过就删。长期只留决策表、覆盖矩阵、文案表。
-- 现场清理：清点 worktree 和临时分支。已经合回集成分支、或者确认可以清理，并且没有未提交改动的，移除。移除前确认交付卡已提交；`attachments/` 是 gitignore 过程证据，需要保留的同步回主检出，不需要的随树丢弃。其余等用户决定。没有就记「无清理项」。
+- 现场清理：清点 worktree 和临时分支。已经合回集成分支、或者确认可以清理，并且没有未提交改动的，移除。移除前确认交付卡已提交；`attachments/` 是 gitignore 过程证据，需要保留的同步回仓库根目录，不需要的随树丢弃。其余等用户决定。没有就记「无清理项」。
 - 文档结构过门：有 `docs/` 时跑 `nexusops-knowledge docs check`，ERROR 必须为零。
 - 完成判据：以上固定动作全做。没有的项也要写「无」。
 

@@ -61,8 +61,8 @@
 
 ### 并行隔离
 
-- 并行单元用 Agent 原生 `isolation: "worktree"`，从交付分支当前 HEAD 起；项目 `.claude/settings.json` 设 `"worktree": { "baseRef": "head" }`。返工在同一 worktree 继续，不重建。
-- 只在自家分支提交，带 `Unit: <单元号>`；不查看、不 diff 其他单元的分支或 worktree。工作树创建/清理与主工作区隔离由 guardian 保障。
+- 并行单元用 Agent 原生 `isolation: "worktree"`，从交付分支当前 HEAD 起。返工在同一 worktree 继续，不重建。
+- 只在自家分支提交，带 `Unit: <单元号>`；不查看、不 diff 其他单元的分支或 worktree。
 - 单元分支合入交付分支：rebase + `git merge --ff-only`，禁 merge 提交；冲突喂回原单元 developer。
 - 交付分支合回集成分支，冲突停下报告。
 
