@@ -2,9 +2,10 @@
 // handoff.mjs —— 自交接校验与拉起（guardian；Node 零依赖，CLI 由 handoff.sh 启动）。
 //
 // 子命令：
-//   new <slug>                生成交接骨架（frontmatter 已算好代数/commit/脏工作树，正文待补）
-//   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全
-//   prompt <file>             校验通过后输出新会话可直接粘贴的续做提示词
+//   new <slug>                生成交接骨架（frontmatter 已算好代数/chain/commit/脏工作树，正文待补）
+//   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全；
+//                             通过时把同链旧代自动置 superseded（每代落地只收口上一代）
+//   prompt <file>             校验通过后输出新会话可直接粘贴的续做提示词（同样收口旧代）
 //   spawn <file> [--force]    校验通过后认领并后台拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
 //   release <file>            释放交接认领（手动接管入口）
 //   status [dir]              列交接代际、状态、认领（含拉起方）与后续工作
@@ -31,7 +32,7 @@ import { claimHandoff, readClaim, releaseClaim } from './ownership.mjs'
 
 const REQUIRED_FIELDS = ['id', 'from', 'to', 'type', 'generation', 'commit', 'created', 'status']
 const TYPES = new Set(['continue', 'parallel'])
-const STATUSES = new Set(['active', 'blocked', 'done'])
+const STATUSES = new Set(['active', 'blocked', 'done', 'superseded'])
 const BODY_MARKERS = ['What is ruled out', 'Next move', 'Do not']
 const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i // 宽匹配：扫描/豁免兼容存量散落文件
 const STAMPED_NAME = /^handoff-\d{12}-.+\.md$/ // 新建强制：yymmddhhmmss 时间戳前缀，字典序即时间序
@@ -93,6 +94,58 @@ function scanHandoffs(workspace, self) {
     }
   }
   return items.sort((a, b) => a.generation - b.generation)
+}
+
+/** 交接链键：显式 chain 优先；缺省把无 chain 的存量文件视作同一条默认链。 */
+function chainKey(meta) {
+  return String(meta?.chain ?? '').trim() || '__default__'
+}
+
+/** 在给定状态集合里取代数最大的一条（链头候选）；没有命中返回 null。 */
+function latestOf(items, statuses) {
+  const picked = items.filter((it) => statuses.has(String(it.meta.status ?? '').trim()))
+  if (picked.length === 0) return null
+  return picked.reduce((a, b) => (a.generation >= b.generation ? a : b))
+}
+
+/** 只改 frontmatter 的 status / superseded_by，正文原样保留。 */
+function rewriteStatus(file, status, supersededBy) {
+  const text = readFileSync(file, 'utf8')
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
+  if (!m) return false
+  let fm = m[1]
+  fm = /^status:\s*.*$/m.test(fm)
+    ? fm.replace(/^status:\s*.*$/m, `status: ${status}`)
+    : `${fm}\nstatus: ${status}`
+  if (supersededBy) {
+    fm = /^superseded_by:\s*.*$/m.test(fm)
+      ? fm.replace(/^superseded_by:\s*.*$/m, `superseded_by: ${supersededBy}`)
+      : `${fm}\nsuperseded_by: ${supersededBy}`
+  }
+  writeFileSync(file, `---\n${fm}\n---\n${text.slice(m[0].length)}`)
+  return true
+}
+
+/**
+ * 新一代落地时收口同链旧代：同链、代数更小、非 done 的交接置 superseded 并回填 superseded_by。
+ * 健康链里只有上一代链头命中（更早的已是 superseded），每步 O(1)；扫全量是为了自愈存量多 active。
+ * @param {string} abs - 新代交接文件绝对路径（自身排除）。
+ * @param {Record<string,string>} meta - 新代 frontmatter。
+ * @returns {string[]} 实际被置为 superseded 的文件名。
+ */
+function supersedePredecessors(abs, meta) {
+  const dir = dirname(abs)
+  const chain = chainKey(meta)
+  const generation = Number.parseInt(String(meta.generation ?? ''), 10)
+  const changed = []
+  for (const it of scanHandoffs(dir, abs)) {
+    if (!Number.isFinite(generation) || it.generation >= generation) continue
+    const status = String(it.meta.status ?? '').trim()
+    if (status === 'done' || status === 'superseded') continue
+    if (chainKey(it.meta) !== chain) continue
+    if (rewriteStatus(it.file, 'superseded', meta.id)) changed.push(basename(it.file))
+  }
+  return changed
 }
 
 function auditDir(root, delivery) {
@@ -198,7 +251,7 @@ function handoffPrompt(abs) {
     `读取交接文件 ${abs} 并按其「Next move」继续。` +
     `先读 What is ruled out 与 Do not，不重复已排除方向。` +
     `动手前先判断原方向是否还成立：证据不足、需要用户拍板或原假设不成立时，把交接标 status: blocked 并写明卡点后停下，不猜着继续。` +
-    `完成后按 handoff-template 更新交接状态。`
+    `任务真完成标 status: done；需要再交接就跑 handoff.sh new 写下一代，脚本会在新代校验通过时把本代自动置 superseded。`
   )
 }
 
@@ -215,6 +268,11 @@ function cmdNew(rawSlug) {
   const abs = join(dir, name)
   const others = scanHandoffs(dir, abs)
   const generation = (others.length > 0 ? others[others.length - 1].generation : 0) + 1
+  // 链头继承：有未收口的上一代（active/blocked）就续同一条链，否则铸新链（新任务）。
+  const prevHead = latestOf(others, new Set(['active', 'blocked']))
+  const id = `${ts}-${slug}`
+  const chain = prevHead ? chainKey(prevHead.meta) : id
+  const supersedes = prevHead ? basename(prevHead.file) : 'none'
   const head = git(['rev-parse', 'HEAD'], root)
   const commit = head.ok ? head.out : 'none'
   const status = git(['status', '--porcelain'], root)
@@ -229,7 +287,8 @@ function cmdNew(rawSlug) {
     String(process.env.CLAUDE_CODE_SESSION_ID || process.env.ZCODE_SESSION_ID || '').trim() ||
     'unknown'
   const meta = [
-    `id: ${ts}-${slug}`,
+    `id: ${id}`,
+    `chain: ${chain}`,
     `from: ${sessionId}`,
     'to: pending',
     'type: continue',
@@ -238,6 +297,7 @@ function cmdNew(rawSlug) {
     `dirty: ${dirty ? 'true' : 'false'}`,
     `created: ${now.toISOString()}`,
     'status: active',
+    `supersedes: ${supersedes}`,
   ].join('\n')
   const body = [
     '',
@@ -282,6 +342,7 @@ function cmdPrompt(file) {
     printErrors(v.errors)
     return 2
   }
+  supersedePredecessors(v.abs, v.meta)
   process.stdout.write(`${handoffPrompt(v.abs)}\n`)
   return 0
 }
@@ -292,13 +353,18 @@ function cmdValidate(file) {
     printErrors(v.errors)
     return 2
   }
+  const superseded = supersedePredecessors(v.abs, v.meta)
   audit(v.root, v.meta.delivery, {
     event: 'validate',
     handoff_id: v.meta.id,
     handoff_generation: Number.parseInt(v.meta.generation, 10),
     handoff_status: v.meta.status,
+    ...(superseded.length > 0 ? { superseded_files: superseded } : {}),
   })
-  process.stdout.write(`handoff 校验通过：${v.abs}（第 ${v.meta.generation} 代）\n`)
+  process.stdout.write(
+    `handoff 校验通过：${v.abs}（第 ${v.meta.generation} 代）` +
+      `${superseded.length > 0 ? `，已收口上一代：${superseded.join(', ')}` : ''}\n`,
+  )
   return 0
 }
 
@@ -415,6 +481,8 @@ function cmdSpawn(file, force) {
     })
     return 2
   }
+  // 校验与认领都通过，这一代确定落地：收口同链旧代后再拉起
+  const superseded = supersedePredecessors(abs, meta)
   const sessionFile = join(auditDir(root, meta.delivery), 'sessions', `${sessionId}.jsonl`)
   const prompt = handoffPrompt(abs)
   const args = [
@@ -478,6 +546,7 @@ function cmdSpawn(file, force) {
     working_directory: root,
     permission_mode: envStr('HANDOFF_PERMISSION_MODE', 'acceptEdits'),
     max_budget_usd: budget || null,
+    ...(superseded.length > 0 ? { superseded_files: superseded } : {}),
   })
   process.stdout.write(
     `handoff 已拉起：第 ${generation} 代 · 父会话 ${parentSession || '?'} → 子会话 ${sessionId}\n` +

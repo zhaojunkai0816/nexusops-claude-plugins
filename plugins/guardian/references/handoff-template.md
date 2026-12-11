@@ -13,6 +13,7 @@
 ```yaml
 ---
 id: <短 id>
+chain: <链 id>             # 同一任务跨代共享；新一代缺省继承链头，任务结束后新开
 from: <session_id>
 to: pending
 type: continue            # continue | parallel
@@ -20,15 +21,18 @@ generation: 2             # 目录最大代 +1
 commit: <sha | none>
 dirty: false              # 工作树有未提交改动时 true，并在正文声明
 created: <ISO 时间>
-status: active            # active | blocked | done
+status: active            # active | blocked | done | superseded
+supersedes: <上一代文件名 | none>   # 脚本按此继承链并收口，手改时按链头填
+superseded_by: <新代 id | none>     # 被下一代接续时脚本回填，人工不填
 delivery: <交付 id | none> # 可选：交付链消费方填，缺省不校验
 unit: <单元 id | none>     # 可选：同上
 ---
 ```
 
-- 只有 `status: active` 可拉起；`blocked` 等用户拍板、`done` 不再续做。
+- 只有 `status: active` 可拉起；`blocked` 等用户拍板、`done` 任务已终结、`superseded` 已被下一代接续。
 - `commit` 必须能在当前仓库解析（`git cat-file -e`）；工作树有未提交改动而 `dirty` 未声明 `true` → 校验失败。
-- 后继会话接手后更新同一文件 `status`（完成/受阻），或写下一代交接。
+- 任务真完成写 `done`；需要再交接就跑 `handoff.sh new` 写下一代，**新代校验通过时脚本自动把同链旧代置 `superseded`**，更早的已在各自上一步置好，不用回头改。
+- 不变式：每条链任何时刻最多一个非 `superseded` 的文件（链头）。十代链 = 九个 `superseded` + 一个链头，SessionStart 只认链头，旧代不会被复活。
 - `to` 只作人读备注：认领状态由同目录 `.claims/<交接文件名>.json` 侧车记录（SessionStart 注入时认领，`spawn` 预认领；TTL 过期可接管，手动接管用 `handoff.sh release <file>`）。
 
 ## 三、模板（正文固定三节，其余按需）

@@ -25,12 +25,17 @@ function setup() {
   return dir
 }
 /** 在隔离项目根写一份 active 交接文件（activeHandoff 的扫描目标）。 */
-function writeActiveHandoff(proj, name = 'handoff-261123000001-t1.md', status = 'active') {
+function writeActiveHandoff(
+  proj,
+  name = 'handoff-261123000001-t1.md',
+  status = 'active',
+  generation = '1',
+) {
   const d = join(proj, '.claude', 'handoff')
   mkdirSync(d, { recursive: true })
   writeFileSync(
     join(d, name),
-    `---\nid: t1\nfrom: s1\nto: pending\ntype: continue\ngeneration: 1\ncommit: none\n` +
+    `---\nid: t1\nfrom: s1\nto: pending\ntype: continue\ngeneration: ${generation}\ncommit: none\n` +
       `dirty: false\ncreated: 2026-11-23T00:00:00Z\nstatus: ${status}\ndelivery: none\nunit: none\n---\n\n` +
       `# HANDOFF — t\n\n## What is ruled out\nnone\n\n## Agents\nnone\n\n## Next move\ndo\n\n## Do not\nthat\n`,
   )
@@ -1213,6 +1218,32 @@ test('activeHandoff：多个 active 交接取字典序最新（时间戳序）',
   const text = JSON.parse(r2.stdout).hookSpecificOutput.additionalContext
   ok(text.includes('handoff-261123000002-new.md'), `应取字典序最新：${text}`)
   ok(!text.includes('000001-old'), '不应取较旧交接')
+})
+
+test('activeHandoff：旧代 active 被新代压过，链头 done 后也不复活', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-chain-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj, 'handoff-261123000001-old.md', 'active', '1')
+  writeActiveHandoff(proj, 'handoff-261123000002-new.md', 'active', '2')
+  const start = (session_id) =>
+    runHook(
+      GUARD,
+      ['session'],
+      {
+        hook_event_name: 'SessionStart',
+        session_id: sid(session_id),
+        cwd: proj,
+        source: 'startup',
+      },
+      { GUARDIAN_LOG_DIR: dir },
+    )
+  const text = JSON.parse(start('c1').stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('handoff-261123000002-new.md'), text)
+  ok(!text.includes('000001-old'), '旧代 active 不应被接手')
+
+  writeActiveHandoff(proj, 'handoff-261123000002-new.md', 'done', '2')
+  strictEqual(start('c2').stdout, '', '链头 done 后不应回落到旧 active')
 })
 
 test('SessionStart：source=clear 不注入交接', () => {

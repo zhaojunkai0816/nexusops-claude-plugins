@@ -86,6 +86,8 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写成自己的总结。用户也可用 `/guardian:handoff` 主动生成交接并拿到续做提示词；hook 只负责在水位/压缩时注入「该写交接了」的指令。
 
+多代续做走代际链：同一任务的新一代交接继承链头 `chain`，`validate` / `prompt` / `spawn` 落地时脚本自动把同链上一代置 `superseded`（更早的已在各自上一步置好），每步只收口一代。不变式是每条链最多一个非 `superseded` 文件（链头），SessionStart 只认链头、不回落到已作废旧代，连着十次交接也只会剩一个 active 链头。
+
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
 1. 强制交接（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。

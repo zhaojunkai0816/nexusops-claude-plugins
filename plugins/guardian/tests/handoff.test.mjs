@@ -112,6 +112,15 @@ function run(root, args, env = {}) {
   return { code: r.status, stdout: r.stdout || '', stderr: r.stderr || '' }
 }
 
+/** 跑 new 并从 stdout 取骨架绝对路径。 */
+function newHandoff(root, slug) {
+  const r = run(root, ['new', slug])
+  strictEqual(r.code, 0, r.stderr)
+  const m = r.stdout.match(/交接骨架已创建：(.+)/)
+  ok(m, r.stdout)
+  return m[1].trim()
+}
+
 /** 等 stub 把参数与环境全部写完（出现完成标记）再断言，避免读到写了一半的文件。 */
 function waitFor(file, ms = 3000) {
   const end = Date.now() + ms
@@ -480,4 +489,42 @@ test('lineage：输出原会话 → 交接 → 接手会话血缘', () => {
   strictEqual(r.code, 0)
   ok(r.stdout.includes('s1 → handoff-261119000001-a.md → sid-b'), r.stdout)
   ok(r.stdout.includes('由 sid-a 拉起'), r.stdout)
+})
+
+test('validate：三代链逐代收口，只有链头 active，更早代不再被改写', () => {
+  const { root } = mkProject()
+  const f1 = newHandoff(root, 'gen-one')
+  strictEqual(run(root, ['validate', f1]).code, 0)
+  const t1 = readFileSync(f1, 'utf8')
+  ok(/^chain: .+$/m.test(t1), t1)
+  ok(t1.includes('supersedes: none'), t1)
+
+  const f2 = newHandoff(root, 'gen-two')
+  const t2 = readFileSync(f2, 'utf8')
+  ok(t2.includes('generation: 2'), t2)
+  ok(/^chain: /m.test(t2), t2)
+  ok(t2.includes(`supersedes: ${basename(f1)}`), t2)
+  strictEqual(run(root, ['validate', f2]).code, 0)
+  const t1b = readFileSync(f1, 'utf8')
+  ok(t1b.includes('status: superseded'), t1b)
+  ok(t1b.includes('superseded_by: '), t1b)
+  ok(!readFileSync(f2, 'utf8').includes('status: superseded'), '链头应保持 active')
+
+  const f3 = newHandoff(root, 'gen-three')
+  strictEqual(run(root, ['validate', f3]).code, 0)
+  ok(readFileSync(f2, 'utf8').includes('status: superseded'), '第三代落地应收口第二代')
+  ok(!readFileSync(f3, 'utf8').includes('status: superseded'), '第三代应是链头')
+  strictEqual(readFileSync(f1, 'utf8'), t1b, '更早的代在后续落地时不应再被改写')
+})
+
+test('validate：存量多个 active 一次收口为 superseded', () => {
+  const { root } = mkProject()
+  const dir = join('.claude', 'handoff')
+  const a = writeHandoff(root, 'handoff-261119000001-a.md', { generation: '1' }, dir)
+  const b = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2' }, dir)
+  const f3 = newHandoff(root, 'legacy-heal')
+  strictEqual(run(root, ['validate', f3]).code, 0)
+  ok(readFileSync(a, 'utf8').includes('status: superseded'), readFileSync(a, 'utf8'))
+  ok(readFileSync(b, 'utf8').includes('status: superseded'), readFileSync(b, 'utf8'))
+  ok(!readFileSync(f3, 'utf8').includes('status: superseded'), '新代应是唯一链头')
 })

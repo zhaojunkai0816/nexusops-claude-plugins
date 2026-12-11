@@ -779,54 +779,84 @@ function handoffDir() {
   return join(root, '.claude', 'handoff')
 }
 
+/** 交接链键：显式 chain 优先；无 chain 的存量文件视作同一条默认链。 */
+function handoffChainKey(meta) {
+  return String(meta?.chain ?? '').trim() || '__default__'
+}
+
 /**
- * 找工作空间里最新的 active 交接文件（status: active，按文件名倒序取首个命中）。
- * @returns {{name: string, meta: Record<string, string>}|null} 无 active 交接返回 null。
+ * 读取 .claude/handoff/ 下全部交接的 frontmatter，按文件名倒序（时间新→旧）。
+ * @returns {Array<{name: string, meta: Record<string,string>, generation: number, chain: string}>} 交接条目。
  */
-function activeHandoff() {
+function readHandoffItems() {
+  const items = []
   try {
-    const names = readdirSync(handoffDir()).filter((n) => /^handoff[\w.-]*\.md$/i.test(n))
-    names.sort()
-    for (const name of names.reverse()) {
+    const names = readdirSync(handoffDir())
+      .filter((n) => /^handoff[\w.-]*\.md$/i.test(n))
+      .sort()
+      .reverse()
+    for (const name of names) {
       try {
         const text = readFileSync(join(handoffDir(), name), 'utf8')
         const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-        if (!m || !/^status:\s*active\s*$/m.test(m[1])) continue
+        if (!m) continue
         const meta = {}
         for (const line of m[1].split(/\r?\n/)) {
           const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/)
           if (kv) meta[kv[1]] = kv[2].trim()
         }
-        return { name, meta }
+        items.push({
+          name,
+          meta,
+          generation: Number.parseInt(meta.generation, 10) || 0,
+          chain: handoffChainKey(meta),
+        })
       } catch {
-        continue
+        /* 跳过损坏文件 */
       }
     }
   } catch {
     /* 目录缺失 = 无交接 */
   }
+  return items
+}
+
+/** 每条链的链头代数（同链最大 generation）。 */
+function handoffHeadGenerations(items) {
+  const head = new Map()
+  for (const it of items) {
+    if (!head.has(it.chain) || it.generation > head.get(it.chain)) head.set(it.chain, it.generation)
+  }
+  return head
+}
+
+/**
+ * 找可接手的交接：只认链头（同链最新一代）且 status=active，不回落到被后代替换的旧代。
+ * @returns {{name: string, meta: Record<string, string>}|null} 无可用链头返回 null。
+ */
+function activeHandoff() {
+  const items = readHandoffItems()
+  const head = handoffHeadGenerations(items)
+  for (const it of items) {
+    if (it.meta.status !== 'active') continue
+    if (it.generation < (head.get(it.chain) ?? it.generation)) continue
+    return { name: it.name, meta: it.meta }
+  }
   return null
 }
 
 /**
- * 当前仍 active 的交接文件名集合（认领清理用）。
- * @returns {Set<string>} active 交接文件名。
+ * 当前有效链头交接文件名集合（只有 active 的链头算有效，认领清理用）。
+ * @returns {Set<string>} 有效链头交接文件名。
  */
 function activeHandoffNames() {
+  const items = readHandoffItems()
+  const head = handoffHeadGenerations(items)
   const names = new Set()
-  try {
-    for (const name of readdirSync(handoffDir())) {
-      if (!/^handoff[\w.-]*\.md$/i.test(name)) continue
-      try {
-        const text = readFileSync(join(handoffDir(), name), 'utf8')
-        const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-        if (m && /^status:\s*active\s*$/m.test(m[1])) names.add(name)
-      } catch {
-        /* 损坏文件不算 active */
-      }
-    }
-  } catch {
-    /* 目录缺失 = 无 active */
+  for (const it of items) {
+    if (it.meta.status !== 'active') continue
+    if (it.generation < (head.get(it.chain) ?? it.generation)) continue
+    names.add(it.name)
   }
   return names
 }
@@ -1480,7 +1510,7 @@ try {
               : ''
           sessionParts.push(
             `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）${spawnedBy}${takeover}。\n` +
-              `接手第一步先读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就先标 status: blocked 停手，不猜着改。完成后更新其 status（done/blocked）或写下一代交接。`,
+              `接手第一步先读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就先标 status: blocked 停手，不猜着改。任务真完成标 status: done；需要再交接就 handoff new 写下一代，脚本会在新代校验通过时把本代自动置 superseded。`,
           )
           logEvent(
             root,
