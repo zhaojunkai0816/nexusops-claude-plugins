@@ -116,6 +116,8 @@ nexusops:
   env: {}
     # JAVA_LINT_FAILURE_MODE: open
     # NEXUSOPS_RULES_BIN: /usr/local/bin/nexusops-plugins
+    # guardian 主工作区写门（默认 off，项目显式设 deny 才拦主检出写入）
+    # GUARDIAN_MAIN_CHECKOUT_MODE: deny
     # guardian 上下文水位（键语义见 guardian README；窗口按显式配置 → 项目映射/内置表 → [1m]/别名推断 → 1M）
     # GUARDIAN_CONTEXT_MODE: warn
     # GUARDIAN_CONTEXT_WINDOW: 200000

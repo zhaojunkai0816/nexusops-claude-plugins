@@ -502,11 +502,12 @@ test('写冲突：同会话或超过 10 分钟不提示', () => {
   cleanupRoot(root)
 })
 // ── 主工作区写门 ───────────────────────────────────────────────────────────────
-test('主工作区写门：deny 拦项目内文件并指路 worktree', () => {
+test('主工作区写门：显式 deny 时拦项目内文件并指路 worktree', () => {
   const dir = setup()
   const repo = mkGitRepo()
   const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_CHECKOUT_MODE: 'deny',
   })
   strictEqual(r.code, 0)
   const out = JSON.parse(r.stdout).hookSpecificOutput
@@ -514,11 +515,22 @@ test('主工作区写门：deny 拦项目内文件并指路 worktree', () => {
   ok(out.permissionDecisionReason.includes('主工作区是集成检出'), out.permissionDecisionReason)
   ok(out.permissionDecisionReason.includes('EnterWorktree'), out.permissionDecisionReason)
 })
+test('主工作区写门：默认 off，主检出写项目内文件放行', () => {
+  const dir = setup()
+  const repo = mkGitRepo()
+  const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, 'src/a.ts')), {
+    GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_CHECKOUT_MODE: 'off',
+  })
+  strictEqual(r.code, 0)
+  strictEqual(r.stdout, '')
+})
 test('主工作区写门：gitignore 覆盖的协作产物放行', () => {
   const dir = setup()
   const repo = mkGitRepo()
   const r = runHook(GUARD, ['prewrite'], writePayload(repo, join(repo, '.claude/todo/note.md')), {
     GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_CHECKOUT_MODE: 'deny',
   })
   strictEqual(r.stdout, '')
 })
@@ -531,6 +543,7 @@ test('主工作区写门：linked worktree 内放行', () => {
   })
   const r = runHook(GUARD, ['prewrite'], writePayload(wt, join(wt, 'src/a.ts')), {
     GUARDIAN_LOG_DIR: dir,
+    GUARDIAN_MAIN_CHECKOUT_MODE: 'deny',
   })
   strictEqual(r.stdout, '')
 })

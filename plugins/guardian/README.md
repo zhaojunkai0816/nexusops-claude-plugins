@@ -6,7 +6,7 @@
 
 | 事件                 | matcher                     | mode       | 行为                                                                                                                                                                                            |
 | -------------------- | --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | prewrite   | 写前检查：主工作区写门——主检出写项目内文件直接拦，指路先派生 worktree（非 git 项目回落并发门，见「主工作区写门」）；交付/规格工作空间先过租约闸门（见「工作空间租约」）；同时记入文件改动记录与跨会话改动流、交接文件落盘留痕 |
+| `PreToolUse`         | `Edit\|Write\|NotebookEdit` | prewrite   | 写前检查：主工作区写门——项目显式设 `GUARDIAN_MAIN_CHECKOUT_MODE=deny` 时，主检出写项目内文件直接拦，指路先派生 worktree（默认 off；非 git 项目回落并发门，见「主工作区写门」）；交付/规格工作空间先过租约闸门（见「工作空间租约」）；同时记入文件改动记录与跨会话改动流、交接文件落盘留痕 |
 | `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
 | `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
 | `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 并发会话知情放行（并发门 deny 的重新授权出口；文件改动记录保留，在场并发源记入确认表）                                                                                    |
@@ -47,7 +47,9 @@
 
 ### 主工作区写门（PreToolUse）
 
-主检出是集成检出，不承载写操作。写前检查在**每次写文件前**判定会话 cwd：`git rev-parse --git-dir` 与 `--git-common-dir` 指向同一目录即主工作区，不同即 linked worktree。工作树命名统一为 `session-<会话前8位>-<任务短名>`，由本门给出，其他插件不重复规定。
+默认关闭。全局安装的 guardian 不替其他项目做「主工作区不可写」的决策；项目在 `project.yaml` / `project.local.yaml` 的 `nexusops.env` 里显式设 `GUARDIAN_MAIN_CHECKOUT_MODE: deny` 后才生效。
+
+开启后主检出是集成检出，不承载写操作。写前检查在**每次写文件前**判定会话 cwd：`git rev-parse --git-dir` 与 `--git-common-dir` 指向同一目录即主工作区，不同即 linked worktree。工作树命名统一为 `session-<会话前8位>-<任务短名>`，由本门给出，其他插件不重复规定。
 
 | 位置 | 处置 |
 | --- | --- |
@@ -64,7 +66,7 @@ deny reason 指路「先派生 worktree 再改（EnterWorktree 工具优先，�
 
 ### 并发改动硬门（非 git 项目回落）
 
-并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。旧并发门在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置；主工作区写门关闭（`off`）或项目不是 git 仓库时生效：
+并行会话的开工检测只看 git diff 会漏掉「接了任务还没写文件」的会话——每个 hook 触发都会刷新本会话状态文件的 `updated_at`，所以活跃会话哪怕只在读代码也能被看见。旧并发门在**每次写文件前**重新检测（持续检测，不是开工时点采样），并按证据强度分两档处置；项目不是 git 仓库时生效：
 
 | 证据（`GUARDIAN_ACTIVE_MIN` 窗口内，默认 10 分钟） | 处置 |
 | --- | --- |
@@ -158,6 +160,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 | `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
 | `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
 | `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门（仅非 git 项目）：`deny`（写过文件才拦，拦到转 worktree 或用户确认）/ `remind` / `off`                                                       |
+| `GUARDIAN_MAIN_CHECKOUT_MODE` | off                       | 主工作区写门：`deny` 时主检出写项目内文件被拦（项目级 opt-in）；`off` 放行                                                                                  |
 | `GUARDIAN_ACTIVE_MIN`      | 10                           | 并发窗口（分钟）：写过文件 → deny，纯活动痕迹 → 一次性提醒（宽松值即可，纯活动误报只是一条提醒）                                                          |
 | `GUARDIAN_MODEL_WINDOWS`   | 空                           | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时  |
 | `HANDOFF_AUTOSPAWN`        | 1                            | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭                                                                                  |

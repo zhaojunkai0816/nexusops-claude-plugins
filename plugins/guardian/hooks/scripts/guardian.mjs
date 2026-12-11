@@ -2,8 +2,8 @@
 // guardian.mjs —— guardian 过程守卫引擎（Claude Code / ZCode 共用）。
 //
 // 哨兵与写前门禁 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
-//   prewrite (PreToolUse Edit|Write)   写前检查：主工作区写门——主检出写项目内文件直接拦，指路先派生 worktree
-//                                     （gitignore 路径与 linked worktree 放行）；
+//   prewrite (PreToolUse Edit|Write)   写前检查：主工作区写门——项目显式设 GUARDIAN_MAIN_CHECKOUT_MODE=deny 时，
+//                                     主检出写项目内文件直接拦，指路先派生 worktree（默认 off；gitignore 路径与 linked worktree 放行）；
 //                                     非 git 项目回落并发改动硬门（其他会话窗口内写过文件 → deny 逼转 worktree）；
 //                                     交付/规格工作空间先过租约闸门（他人持有 → 提醒或 deny，过期接管 fence+1）；
 //                                     同时记会话文件改动记录与跨会话改动流（并发检测数据源）、交接文件落盘留痕
@@ -114,7 +114,15 @@ const CONCURRENCY_MODE = (() => {
   return m === 'remind' || m === 'off' ? m : 'deny'
 })()
 // 主工作区写门：主检出是集成检出，不承载写操作，写项目内文件前先派生 worktree。
-// 无条件拦；gitignore 覆盖的协作产物（.claude/logs、.claude/todo 等）不触发；linked worktree 内放行。
+// 默认 off——全局安装的 guardian 不替其他项目做「主工作区不可写」的决策；项目在
+// nexusops.env 里显式设 GUARDIAN_MAIN_CHECKOUT_MODE=deny 才拦。off / deny。
+// gitignore 覆盖的协作产物（.claude/logs、.claude/todo 等）不触发；linked worktree 内放行。
+const MAIN_CHECKOUT_MODE = (() => {
+  const m = String(process.env.GUARDIAN_MAIN_CHECKOUT_MODE || 'off')
+    .trim()
+    .toLowerCase()
+  return m === 'deny' ? m : 'off'
+})()
 // PreCompact 溢出让路线：上次已知水位 ≥ 此值的自动压缩视为溢出恢复型，直接放行（拦了会白丢一轮请求）
 const OVERFLOW_RELEASE_PCT = 95
 const CONTEXT_WINDOW_CFG =
@@ -1151,7 +1159,12 @@ try {
     const where = checkoutKind(root)
     // 隔离建议里的分支名前缀：本会话前 8 位，取不到用占位符
     const sessionTag = sid ? `session-${sid.slice(0, 8)}` : 'session-<会话前8位>'
-    if (!leaseNote && where === 'main' && !isIgnoredPath(root, file)) {
+    if (
+      MAIN_CHECKOUT_MODE === 'deny' &&
+      !leaseNote &&
+      where === 'main' &&
+      !isIgnoredPath(root, file)
+    ) {
       const note =
         `主工作区是集成检出，不承载写操作：${rel}\n` +
         `先派生 worktree 再改：用 EnterWorktree 工具，name 传 ${sessionTag}-<任务短名>（如 ${sessionTag}-fix-login）；` +
