@@ -10,11 +10,12 @@ Unified IMA OpenAPI skill. Currently supports: **notes**, **knowledge-base**.
 
 ## 全局规则
 
-1. **先读对应模块：** 按模块决策表加载 `references/notes.md` 或 `references/knowledge-base.md`；跨模块任务必须按规定顺序读取两个模块。
-2. **凭证与请求边界：** IMA 凭证只发送到官方 IMA API；文件上传使用 API 返回的临时 COS 凭证，禁止记录、复用或发送到其他目的地。
-3. **原始内容完整性：** 二进制文件上传保持原始内容，不转码；各模块的文件类型、大小、MIME、签名和 URL 来源限制以对应子模块为准。
-4. **失败即停：** 任一前置检查、上传或写入接口失败时停止后续依赖步骤，按接口响应中的 `msg` 向用户说明，不用原始 URL 或未校验文件兜底。
-5. **PowerShell 5.1：** 如果运行在 PowerShell，首次 API 调用前检测版本；PS 5.1 请求 Body 必须使用 UTF-8 字节数组。详见 [PowerShell 5.1 环境检测](#powershell-51-environment-detection)。
+1. **先过预检：** 任何模块操作前先运行 `node ${CLAUDE_PLUGIN_ROOT}/skills/ima-skill/scripts/ima_api.cjs --preflight`。失败时直接返回错误信息并停止，不要继续构造或发送请求。预检覆盖凭证存在、凭证有效与网络联通。
+2. **先读对应模块：** 按模块决策表加载 `references/notes.md` 或 `references/knowledge-base.md`；跨模块任务必须按规定顺序读取两个模块。
+3. **凭证与请求边界：** IMA 凭证只发送到官方 IMA API；文件上传使用 API 返回的临时 COS 凭证，禁止记录、复用或发送到其他目的地。
+4. **原始内容完整性：** 二进制文件上传保持原始内容，不转码；各模块的文件类型、大小、MIME、签名和 URL 来源限制以对应子模块为准。
+5. **失败即停：** 任一前置检查、上传或写入接口失败时停止后续依赖步骤，按接口响应中的 `msg` 向用户说明，不用原始 URL 或未校验文件兜底。
+6. **PowerShell 5.1：** 如果运行在 PowerShell，首次 API 调用前检测版本；PS 5.1 请求 Body 必须使用 UTF-8 字节数组。详见 [PowerShell 5.1 环境检测](#powershell-51-environment-detection)。
 
 ## 模块决策表
 
@@ -76,7 +77,17 @@ export IMA_OPENAPI_CLIENTID="your_client_id"
 export IMA_OPENAPI_APIKEY="your_api_key"
 ```
 
-脚本按优先级依次尝试：环境变量 → `~/.nexusops/ima/` → `~/.config/ima/`（旧路径回退）。缺少凭证时 `node ${CLAUDE_PLUGIN_ROOT}/skills/ima-skill/scripts/ima_api.cjs` 以程序错误退出（`code: -100`），stderr 的 `msg` 会说明原因。
+脚本按优先级依次尝试：环境变量 → `~/.nexusops/ima/` → `~/.config/ima/`（旧路径回退）。
+
+`ima_api.cjs` 在首次调用前自动预检：凭证缺失、凭证无效或网络不通都以程序错误退出（`code: -100`），stderr 的 `msg` 给出原因与下一步，并指向 https://ima.qq.com/agent-interface。预检成功结果缓存 5 分钟，失败不缓存，修好凭证或网络后下一次调用立即重试。
+
+也可手动触发预检：
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/ima-skill/scripts/ima_api.cjs --preflight
+```
+
+成功时 stdout 返回 `{"pass":true,"cached":<bool>,...}`；失败时退出码 1，stderr 为 `{"code":-100,"msg":"..."}`。加 `--force-preflight` 忽略缓存重新检查。
 
 凭证只作为 HTTP Header 发往 ima.qq.com；文件上传使用接口返回的临时 COS 凭证，不发送用户的 Client ID / API Key。运行时依赖 Node 18+，版本要求见 [scripts/meta.json](scripts/meta.json)。
 
@@ -114,7 +125,7 @@ echo "$resp"
 >
 > **第一层 — 脚本执行错误**（进程非 0 退出，错误在 **stderr**）：
 >
-> - `-100`：程序错误（缺少凭证、参数非法、网络错误等），`msg` 可直接展示给用户
+> - `-100`：程序错误（预检失败：凭证缺失 / 凭证无效 / 网络不通，以及参数非法等），`msg` 可直接展示给用户
 > - `-200`：skill 需要更新，原请求未发送，stdout 中有更新上下文 JSON
 >
 > **第二层 — 后端业务错误**（进程正常退出，响应在 **stdout**）：
@@ -140,7 +151,7 @@ echo "$resp"
   - 含义：检测到可用更新，原请求**未发送**
   - 后续处理：从 `scripts/ima_api.cjs` 的 stdout 读取更新上下文 JSON，根据其中 `instruction`（prompt）引导用户完成更新，然后重试原请求
 - `-100`（程序错误，兜底）
-  - 含义：其他所有错误（缺少凭证、参数非法、缺少 apiPath、网络错误等）
+  - 含义：预检失败（凭证缺失 / 凭证无效 / 网络不通）及其他错误（参数非法、缺少 apiPath 等）
   - 后续处理：直接读取 `msg` 向用户展示；`msg` 已指出具体原因与修复建议
 
 > 更新检查调用本身失败时，会**直接跳过本次检查并继续原请求**，不会抛错。
