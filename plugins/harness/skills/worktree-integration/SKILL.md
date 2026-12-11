@@ -26,6 +26,7 @@ user-invocable: false
   - 多提交合成一个：squash，哈希重写；有台账先确认可对账。
 - 台账按哈希记录时，rebase / squash 前必须确认能对账，否则只用 fast-forward 或 merge。
 - 集成分支串行合入，同一时间只有一个合并者；有合并入口走入口（本 skill 自带 `scripts/worktree-merge.sh`，先 `--check` 再选 `--ff` 或 `--merge`），锁在入口内。
+- 合并成功后入口自动收尾：移除 worktree、删本地分支、`worktree prune`。只用非强制删除，清理失败保留现场并告警；需要保留现场时加 `--keep-worktree`。
 - 扁平集成：任务直接合集成分支一次；不让 reviewer、verifier、coordinator 各建一条链、每层 merge。
 - 台账规则作用于集成分支与主检出；单元、交付分支的内部分支策略按项目流程，不在此限。
 
@@ -43,7 +44,7 @@ user-invocable: false
 
 ## 收尾
 
-- 合并后删分支（本地；远端按项目策略）、移除 worktree、`git worktree prune`。
+- 清理由合并入口自动完成（`worktree remove` → `branch -d` → `worktree prune`）；手工合并时才按此步骤收尾。
 - 合不了在 `.claude/todo/<日期>-merge-pending.md` 记一行，开工先扫；挂 merge-pending 的 worktree 先保留。
 - 定期审计：`git worktree list`、`git branch --merged`、长期未合分支、baseline 类噪音提交。
 - 有哈希台账时，集成分支禁止 `pull --rebase`；已装 `pull.rebase=true` 先与用户确认改 `pull.ff=only`，不静默改。

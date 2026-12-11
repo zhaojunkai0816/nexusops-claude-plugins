@@ -3,10 +3,12 @@
 #
 # 本脚本不替人选合并方式：先 --check 看事实，再按 harness:worktree-integration 的判据
 # 显式传 --ff 或 --merge。主工作区保持干净，合并在 common git dir 的锁内串行执行。
+# 合并成功后自动收尾：移除 worktree、删本地分支、prune。清理只发生在成功路径，
+# 且只用非强制删除（worktree remove / branch -d）；清理失败保留现场并告警。
 #
 # 用法:
 #   bash skills/worktree-integration/scripts/worktree-merge.sh <分支> --check [--main <主工作区路径>]
-#   bash skills/worktree-integration/scripts/worktree-merge.sh <分支> --ff|--merge [--main <主工作区路径>]
+#   bash skills/worktree-integration/scripts/worktree-merge.sh <分支> --ff|--merge [--main <主工作区路径>] [--keep-worktree]
 #   bash skills/worktree-integration/scripts/worktree-merge.sh -h
 #
 # rebase / squash 会重写提交哈希，不在本脚本内执行；按 skill 评估台账影响后手工处理。
@@ -15,15 +17,18 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-用法: bash skills/worktree-integration/scripts/worktree-merge.sh <分支> (--check | --ff | --merge) [--main <路径>]
+用法: bash skills/worktree-integration/scripts/worktree-merge.sh <分支> (--check | --ff | --merge) [--main <路径>] [--keep-worktree]
 
   <分支>     要合回集成分支的工作树分支
   --check    只读事实：目标分支、base、ahead/behind、能否快进、是否已推送、worktree 路径与是否干净
   --ff       git merge --ff-only，要求集成分支是分支祖先
   --merge    git merge --no-ff，保留任务边界
   --main     指定主工作区（默认取 git worktree list 的第一条）
+  --keep-worktree  合并后保留 worktree 与分支，不自动清理
 
-rebase / squash 会重写提交哈希，不在本脚本内执行；先按 harness:worktree-integration 评估台账影响。
+合并成功后默认自动清理：worktree remove（非强制）→ branch -d（非强制）→ worktree prune。
+清理失败保留现场并告警，不影响已完成的合并。rebase / squash 会重写提交哈希，不在本脚本内执行；
+先按 harness:worktree-integration 评估台账影响。
 退出码: --check 恒 0，调用方解析 ff / main_clean / worktree_clean；其余模式 1 阻塞、2 用法错误。
 EOF
 }
@@ -31,6 +36,7 @@ EOF
 branch=""
 main_root=""
 mode=""
+keep_worktree=0
 while [ $# -gt 0 ]; do
   case "$1" in
     -h | --help)
@@ -43,6 +49,10 @@ while [ $# -gt 0 ]; do
         exit 2
       }
       mode="${1#--}"
+      shift
+      ;;
+    --keep-worktree)
+      keep_worktree=1
       shift
       ;;
     --main)
@@ -122,7 +132,7 @@ target_branch="$(git -C "$main_root" symbolic-ref --quiet --short HEAD)" || {
 }
 
 git -C "$main_root" rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || {
-  echo "[FAIL] 不是本地分支：$branch（只接受分支名，不接受 SHA 或 tag）" >&2
+  echo "[FAIL] 不是本地分支：${branch}（只接受分支名，不接受 SHA 或 tag）" >&2
   exit 1
 }
 
@@ -247,4 +257,47 @@ else
 fi
 
 echo "[PASS] 已合入 ${branch} → ${target_branch}"
-echo "下一步：git worktree remove <worktree路径> && git branch -d $branch"
+
+if [ "$keep_worktree" = 1 ]; then
+  echo "已跳过自动清理（--keep-worktree）：${wt_path}；分支 ${branch} 保留"
+  exit 0
+fi
+
+# 清理只在合并成功路径执行，且先用祖先关系复核一次，避免误删未合入的分支。
+if ! git -C "$main_root" merge-base --is-ancestor "$branch" "$target_branch" 2>/dev/null; then
+  echo "[WARN] 无法确认 ${branch} 已合入 ${target_branch}，跳过自动清理。" >&2
+  echo "       手动核对后执行：git -C \"$main_root\" worktree remove \"$wt_path\" && git -C \"$main_root\" branch -d \"$branch\"" >&2
+  exit 0
+fi
+
+cleanup_ok=1
+if [ "$wt_path" != "none" ]; then
+  case "$PWD" in
+    "$wt_path" | "$wt_path"/*)
+      echo "[WARN] 当前目录在待清理的 worktree 内，跳过自动移除：$wt_path" >&2
+      echo "       到主工作区执行：git -C \"$main_root\" worktree remove \"$wt_path\"" >&2
+      cleanup_ok=0
+      ;;
+    *)
+      # 不带 --force：有未提交改动或被锁定时 Git 会拒绝，保留现场。
+      if git -C "$main_root" worktree remove "$wt_path" 2>/dev/null; then
+        echo "[PASS] 已移除 worktree：$wt_path"
+      else
+        echo "[WARN] worktree 移除失败（可能有未提交改动或被锁定），已保留：$wt_path" >&2
+        cleanup_ok=0
+      fi
+      ;;
+  esac
+fi
+
+if [ "$cleanup_ok" = 1 ]; then
+  # 不带 -D：分支未合入时 Git 会拒绝。
+  if git -C "$main_root" branch -d "$branch" >/dev/null 2>&1; then
+    echo "[PASS] 已删除本地分支：$branch"
+  else
+    echo "[WARN] 本地分支删除失败，已保留：$branch" >&2
+  fi
+  git -C "$main_root" worktree prune >/dev/null 2>&1 || true
+else
+  echo "       清理未完成，确认无误后手动执行：git -C \"$main_root\" worktree remove \"$wt_path\" && git -C \"$main_root\" branch -d \"$branch\"" >&2
+fi
