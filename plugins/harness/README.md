@@ -33,6 +33,7 @@
 | `harness:harness-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
 | `harness:harness-observation` | 自进化观测：对全局观测台账出维护视角报告（消费总览、死 skill、漏触发、过度触发、纠正密度），驱动 description 调优。 |
 | `harness:harness-self-improving` | 学习闭环：五类学习事件提取、落既有载体、稳定模式两类沉淀与效果回写。 |
+| `harness:worktree-integration` | worktree 集成协议：派生、同步、合回、冲突解决与清理；按分支状态选快进或 merge，有台账不随意 rebase。 |
 
 ### agent
 

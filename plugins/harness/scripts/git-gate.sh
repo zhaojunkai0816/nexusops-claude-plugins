@@ -3,7 +3,7 @@
 #
 # 做什么：
 #   1. 装 pre-push 同步检查 hook（源 = 本脚本同目录 pre-push；已有不同版本不覆盖，提示人工合并）。
-#   2. 项目级 git config 三件套：pull.rebase / rebase.autoStash / fetch.prune（已有值不动）。
+#   2. 项目级 git config 三件套：pull.ff / rebase.autoStash / fetch.prune（已有值不动）。
 # hooks 落点：已设 core.hooksPath 用它；.git/hooks 已有自定义 hook 就地装（不切走旧 hook）；否则设 core.hooksPath .githooks。
 # 用法： bash git-gate.sh <项目根>
 # 退出码： 0 装好或幂等跳过；1 装配失败；2 用法错误。
@@ -60,7 +60,7 @@ else
 fi
 
 # 二、config 三件套：缺才设，已有值尊重不动
-for kv in pull.rebase=true rebase.autoStash=true fetch.prune=true; do
+for kv in pull.ff=only rebase.autoStash=true fetch.prune=true; do
   key="${kv%%=*}"
   cur="$(git -C "$root" config --get "$key" || true)"
   if [ -n "$cur" ]; then

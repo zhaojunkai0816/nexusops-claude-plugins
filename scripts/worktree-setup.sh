@@ -2,8 +2,9 @@
 # worktree-setup.sh —— 给隔离 worktree 补齐不随 git 检出的环境。
 #
 # git worktree 只共享对象库与 refs；gitignore 的 node_modules 与 project.local.yaml 不会跟过来。
-# 缺 node_modules 跑不了提交门（eslint / prettier / ruff），缺 project.local.yaml 会丢机器私有配置。
-# 两件都用 symlink 指回主检出（同一台机器、同一份文件），幂等：已存在就跳过。
+# 缺 node_modules 跑不了提交门（eslint / prettier / ruff），缺 project.local.yaml 会丢机器私有配置，
+# 缺 .claude/logs 会让 provenance 台账落进 worktree 并在删除时丢失。
+# 三件都用 symlink 指回主检出（同一台机器、同一份文件），幂等：已存在就跳过。
 #
 # 用法: bash scripts/worktree-setup.sh [-h]
 # 退出码: 0 已就绪或当前是主检出；1 主工作区缺失或 symlink 失败；2 用法错误。
@@ -15,7 +16,7 @@ usage() {
   cat <<'EOF'
 用法: bash scripts/worktree-setup.sh
 
-在隔离 worktree 内运行，把 node_modules 与 project.local.yaml 以 symlink 指回主检出。
+在隔离 worktree 内运行，把 node_modules、project.local.yaml 与 .claude/logs 以 symlink 指回主检出。
 幂等；主检出内运行直接返回。退出码: 0 已就绪；1 失败；2 用法错误。
 EOF
 }
@@ -85,4 +86,5 @@ link_from_main() {
 fail=0
 link_from_main "$main_root/node_modules" "$ROOT/node_modules" "node_modules" || fail=1
 link_from_main "$main_root/project.local.yaml" "$ROOT/project.local.yaml" "project.local.yaml" || fail=1
+link_from_main "$main_root/.claude/logs" "$ROOT/.claude/logs" ".claude/logs" || fail=1
 exit "$fail"
