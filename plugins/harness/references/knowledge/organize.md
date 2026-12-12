@@ -117,7 +117,7 @@ findings: <审计发现>
 | `architecture/**`、`flows/**` | `architecture:architecture` | 代码、CRG、ADR、需求 |
 | `services/**` | `harness:project-knowledge` + 架构方法论 | Controller/Facade、OpenAPI、代码 |
 | `domain/**` | `harness:project-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
-| `sop/**`、`troubleshooting/**` | `devops:deploy` / `devops:docker` | deploy/compose、脚本、CI、故障现场 |
+| `sop/**`、`troubleshooting/**` | `devops:docker` / `harness:project-scaffold` | deploy/compose、脚本、CI、故障现场 |
 | `ui/**` | `impeccable:impeccable`（document） | 路由/页面/组件、截图 |
 | `decisions/**` | `harness:project-knowledge` ADR 节 + 架构法 | git 历史、代码、既有 ADR |
 

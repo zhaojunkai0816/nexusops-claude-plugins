@@ -2,7 +2,7 @@
 
 > 触发条件：写/改 Java 服务的 Dockerfile，或 review 已有 Dockerfile（镜像太大、容器收不到 stop 信号、优雅停机失效、时区不对、容器内写文件权限拒绝、JVM 参数怎么配同查此文件）。
 
-> 生产/dev 模板位置、渲染变量与不变口径见 [`dockerfile-templates.md`](dockerfile-templates.md)（项目没有等价 Dockerfile 时按模板渲染）；镜像与版本 tag 见 [`../docker-images.md`](../docker-images.md)，容器编排与资源配额见 [`../compose/compose.md`](../compose/compose.md)，构建部署脚本见 `devops:deploy`。
+> 生产/dev 模板位置、渲染变量与不变口径见 [`dockerfile-templates.md`](dockerfile-templates.md)（项目没有等价 Dockerfile 时按模板渲染）；镜像与版本 tag 见 [`../docker-images.md`](../docker-images.md)，容器编排与资源配额见 [`../compose/compose.md`](../compose/compose.md)，构建部署脚本见 `harness:project-scaffold` 的 deploy reference。
 
 > 同族同构约定：基础镜像架构差异两形态二选一，单文件 `ARG RUNTIME_IMAGE=<国内源全称>` + compose `build.args`/构建脚本按目标架构注入（跨架构出包/换机共用唯一 Dockerfile 的推荐形态），或多文件变体（`Dockerfile` 生产 amd64 / `Dockerfile.dev.arm64` / `Dockerfile.dev.amd64` 本机固定机型）。文件头注释放「生产 vs dev」差异对照表。禁写死单一架构 FROM 全称作唯一 Dockerfile。
 

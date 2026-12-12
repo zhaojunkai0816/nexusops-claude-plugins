@@ -8,13 +8,13 @@ user-invocable: false
 
 ## 场景路由
 
-新建项目走 `/harness:project-new`，执行「一、新建」。存量对账与迁移走 `/harness:project-migrate`，执行「二、对账」并按栈读 migration/。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
+新建项目走 `/harness:project-new`，执行「一、新建」。存量对账与迁移走 `/harness:project-migrate`，执行「二、对账」并按栈读 `references/<stack>/migration.md`。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
 
-迁移矩阵按技术栈拆分在 [references/migration/](references/migration/)，只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
+每栈一个目录：`references/<stack>/standard.md` 是基线、必配清单、对账扫描面、冒烟验证与专属红线，`migration.md` 是版本迁移，`pitfalls.md` 是陷阱底稿（有则读）。只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
 
 ## 一、新建：按预设落骨架
 
-新建不读 migration/ 下的文件。
+新建不读各栈 `migration.md`。
 
 ### 初始化约束：只搭骨架，禁业务代码
 
@@ -35,13 +35,13 @@ user-invocable: false
 
 ### 步骤 2：确认版本基线
 
-读对应 reference 的版本基线，用 AskUserQuestion 逐项呈现完整版本表。推荐项是「按团队基线」，备选是「指定偏离（说明要改的项）」与「暂缓该部件」。用户提出偏离时，记录偏离项、影响与风险，再按确认结果执行。未确认禁编码、禁落盘；基线项不许默认暗落。完成判据：版本表逐项确认，无默认暗落。
+读对应栈 `standard.md` 的版本基线，用 AskUserQuestion 逐项呈现完整版本表。推荐项是「按团队基线」，备选是「指定偏离（说明要改的项）」与「暂缓该部件」。用户提出偏离时，记录偏离项、影响与风险，再按确认结果执行。未确认禁编码、禁落盘；基线项不许默认暗落。完成判据：版本表逐项确认，无默认暗落。
 
 ### 步骤 3：落骨架
 
 #### 模板渲染
 
-Java 后端与部署、autotest 部件走模板渲染，其余栈按 reference 对表。渲染前先确认 `python3 -c "import yaml"` 可用；缺失就停下，给 `pip install pyyaml` 或 `uv pip install pyyaml` 的指引，不静默失败。
+Java 后端与部署、autotest 部件走模板渲染，其余栈按对应 `standard.md` 对表。渲染前先确认 `python3 -c "import yaml"` 可用；缺失就停下，给 `pip install pyyaml` 或 `uv pip install pyyaml` 的指引，不静默失败。
 
 Java 后端先跑 `--dry-run`，核对文件树、变量替换表与模板版本；渲染输出含 `project@X.Y.Z`。确认后去掉 `--dry-run` 执行。版本基线偏离用 `--set KEY=VALUE` 传入。部署与 autotest 部件在用户选中时才拉，第二次调用追加到同一项目根；CLI 自动续渲，同路径冲突即失败。
 
@@ -65,9 +65,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 #### 非模板栈与前端
 
-Python、React、Vue、vanilla 未收录进模板库，按对应 reference 逐项对表落骨架。
-
-前端设计系统是前端部件的必做项。先确认 `ui:design-system` 可用；不可用就停下，提示用户在项目 `.claude/settings.json` 启用 `ui` 插件后重跑，不静默跳过。加载 `ui:design-system`，按其「一、接入设计令牌（四步）」落根 `design-tokens.json` 与拷贝脚本，生成 `src/styles/generated/`，令牌值来自 DESIGN.md 或预设卡，DESIGN.md 不复制值；再按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。全程只落骨架与必配基础组件，不写业务代码。
+Python、React、Vue、vanilla 未收录进模板库，按对应栈 `standard.md` 逐项对表落骨架。前端部件必做设计系统接线，步骤读 [frontend-shared.md](references/frontend-shared.md)「设计系统接线」；只落骨架与必配基础组件，不写业务代码。
 
 #### git 门禁装配
 
@@ -79,11 +77,11 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 脚本装 pre-push 同步检查，push 前远端有新提交即拦并提示 `git pull --rebase`；同时设项目级 `pull.rebase`、`rebase.autoStash`、`fetch.prune`。逐行核输出：项目已有自定义 pre-push 或同名配置时，装配器跳过并提示，不覆盖、不重装。
 
-完成判据：文件树匹配 reference 必配清单且无业务代码；git 门禁装配完成且无失败提示。
+完成判据：文件树匹配对应 `standard.md` 必配清单且无业务代码；git 门禁装配完成且无失败提示。
 
 ### 步骤 4：冒烟验证
 
-按「三、公共检查」的冒烟验证逐部件跑。渲染过的项目先跑残留扫描再冒烟。完成判据：各部件冒烟全过，无残留占位符。
+按对应栈 `standard.md` 的「冒烟验证」节逐部件跑。渲染过的项目先跑残留扫描再冒烟。完成判据：各部件冒烟全过，无残留占位符。
 
 ### 步骤 5：质量度量 CLI 检查
 
@@ -111,36 +109,25 @@ architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单
 
 ### 步骤 2：扫现状
 
-逐部件读项目实际配置。
-
-- Java 后端：读 pom.xml 的 properties 版本、依赖与模块结构。
-- Python 后端：读 pyproject.toml、uv.lock、alembic.ini、ruff/mypy/pytest 配置与 src/app 目录骨架。
-- Go 后端：读 go.mod 的 module/go/toolchain 与依赖、go.sum、sqlc.yaml、Makefile 目标，另读 Dockerfile、cmd/internal 目录骨架与测试 build tag。
-- 前端：读 package.json 的依赖、scripts 与配置文件存在性，另读 `design-tokens.json`、`scripts/design-tokens.mjs`、`src/styles/generated/` 与 `eslint.design-rules.mjs`，核对 prettier 配置是否唯一。
-- autotest：读 pyproject.toml、uv.lock、pytest.ini、.pre-commit-config.yaml、ruff 配置与目录骨架；poetry.lock、requirements.txt、.flake8、black 配置都是必须迁移的信号。另读 `config/settings.yaml`、`config/environments.yaml`（多环境）、`utils/env_config.py` 与 `.env.example`。
-- 镜像：读 Dockerfile、docker-compose.yml、.env.example。
-
-完成判据：各部件配置已读，栈证据齐。
+按栈读对应 `references/<stack>/standard.md` 的「对账扫描面」节，逐部件确认配置与栈证据。完成判据：各部件配置已读，栈证据齐。
 
 ### 步骤 3：逐项对表
 
-人工核对注释门配置（没有对应 CLI 规则时，按 standards 对应节逐项看）：Java 看两件 XML、pom 绑定与旧基线 `@author`/`@date`；Python 看 ruff `D`；前端看 eslint-plugin-jsdoc。
+注释门与 lint 圈的判据见对应栈 `standard.md` 的「对账扫描面」与 Checklist；解析失败、非法条目或圈定路径不存在都记 missing。
 
-人工核对 lint 圈范围配置：解析失败、非法条目或圈定路径不存在都记 missing；pytest 栈未圈范围且项目有 `.py` 时记 info 提示。
-
-对表以 [references/standards/](references/standards/) 的八份标准为基准，读对应 reference 的版本表、必配清单与 Checklist 逐项 diff。版本、命令、红线照抄，不自行替换。版本漂移时必须读 [references/migration/](references/migration/) 下当前栈的文件；未涉漂移不加载，只改单栈时只读对应栈节。
+对表以 `references/<stack>/standard.md` 为基准，读版本表、必配清单与 Checklist 逐项 diff。版本、命令、红线照抄，不自行替换。版本漂移读同目录 `migration.md`；未涉漂移不加载。
 
 处置分四类：
 
-- 缺：标准「必配」项在项目里找不到（含依赖、配置文件、骨架目录）。列出来，用户确认后按 reference 补齐。
+- 缺：标准「必配」项在项目里找不到（含依赖、配置文件、骨架目录）。列出来，用户确认后按 `standard.md` 补齐。
 - 漂：同一项存在但与基线不同。版本漂移按基线迁移，这是默认动作：列目标版本、breaking 风险与迁移步骤，用户确认范围后执行；不默认保留旧版本，确需保留必须写明理由与复评时间并记入项目 README/AGENTS.md。形态或换栈偏移（pip 换 uv、antd 换 element-plus、换 DB）只识别不实施，指路 architect 或 `/agile-dev:director`。
 - 按需：标准标注「按需」的项没配（如 openpyxl 或 POI），跳过不报或一行带过。
 
-Python 工具链不设保留偏离，必须迁移到 uv + ruff，执行闸门见「六、红线」。完成判据：四类处置逐项有结论。
+各栈专属红线见对应 `standard.md` 的「专属红线」节。完成判据：四类处置逐项有结论。
 
 ### 步骤 4：确认后补齐
 
-缺项按 reference 落依赖、配置与骨架目录，逐项标注「补了什么、怎么验证」。动存量文件前先读原文件，合并式补齐，不整体替换。
+缺项按 `standard.md` 落依赖、配置与骨架目录，逐项标注「补了什么、怎么验证」。动存量文件前先读原文件，合并式补齐，不整体替换。
 
 模板化项目（有 `.scaffold.json`）只对收录条目（Dockerfile、compose、deploy、autotest）做模板 diff/update：先跑 `scaffold.py diff <item> --dir <项目根>` 看上游差异，确认后跑 `scaffold.py update <item> --dir <项目根>`。update 只覆盖 hash 未变的文件，项目改过的一律跳过并列出，不自动合并；项目骨架（`managed: false`）永远不重渲染。`diff` 输出含模板版本（`recorded_version` → `source_version`），版本漂移写入对账报告。`removed-upstream`（上游已删除的条目文件）默认保留，清理必须带 `--prune` 并确认文件未被项目改动。
 
@@ -150,7 +137,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 步骤 5：冒烟复验
 
-按「三、公共检查」的冒烟验证逐部件复验补齐项，不只改文件。完成判据：各部件冒烟项全过，证据写进报告。
+按对应栈 `standard.md` 的「冒烟验证」节逐部件复验补齐项，不只改文件。完成判据：各部件冒烟项全过，证据写进报告。
 
 ### 步骤 6：质量度量 CLI 检查
 
@@ -158,7 +145,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 步骤 7：lint 圈范围对账（条件步，机器级）
 
-项目接规则 lint（hook、launcher 或手动全量）时，在项目根 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 配圈范围，按栈圈定生效目录。pytest 栈必圈：接口测试是专项，不圈则全仓 `.py` 都进检查面；其余栈按工程布局按需圈。条目相对 `project.yaml` 所在目录（即项目根）解析，前缀包含判定，findUp 取最近配置。语义按 `nexusops-plugins lint` 的项目级圈范围说明执行。补齐后按 standards 清单人工复核，missing 清零；项目不接 lint 或无对应栈源码可跳过（幂等）。完成判据：missing 清零或明确跳过理由。
+项目接规则 lint（hook、launcher 或手动全量）时，在项目根 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 配圈范围，按栈圈定生效目录。pytest 栈必圈：接口测试是专项，不圈则全仓 `.py` 都进检查面；其余栈按工程布局按需圈。条目相对 `project.yaml` 所在目录（即项目根）解析，前缀包含判定，findUp 取最近配置。语义按 `nexusops-plugins lint` 的项目级圈范围说明执行。补齐后按各栈 `standard.md` 的 Checklist 人工复核，missing 清零；项目不接 lint 或无对应栈源码可跳过（幂等）。完成判据：missing 清零或明确跳过理由。
 
 ### 步骤 8：报告
 
@@ -168,15 +155,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 冒烟验证
 
-按部件跑对应冒烟，落盘或补齐后必须复验，不只改文件。
-
-- Java 后端：`mvn validate`（注释门）+ `mvn compile` + 起 health 接口。
-- Python 后端：`uv sync` + `uv run ruff check .` + `uv run mypy src` + 起 `/health`。
-- 前端：`pnpm dev` 打开页面；对账复验可加 `pnpm test` 空跑。
-- autotest：`uv sync`（首次生成并提交 `uv.lock`）+ `uv run ruff check .` + `uv run pytest --collect-only`（后端没起时 conftest 探测 skip、全绿 exit 0）+ `uv run pre-commit run --all-files` 全绿。
-- 镜像：compose 起 health 返回 200。
-
-渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留，再按渲染内容跑对应冒烟（栈用 `--stack`，条目用 `--item`）。
+落盘或补齐后必须复验，不只改文件。按部件读对应栈 `standard.md` 的「冒烟验证」节执行。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留，再按渲染内容跑对应冒烟（栈用 `--stack`，条目用 `--item`）。
 
 ### 质量度量 CLI
 
@@ -184,46 +163,44 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ## 四、标准速查
 
-每栈的版本基线、必配清单与 Checklist 以对应 standards 文件为唯一真相源，这里只做导航。
+| 部件 / 栈 | reference | 关键点 |
+| --- | --- | --- |
+| 后端 Java | [Java](references/java/standard.md) | DDD 五模块 + Checkstyle 注释门 |
+| 后端 Python | [Python](references/python/standard.md) | uv + FastAPI + ruff/mypy strict |
+| 后端 Go | [Go](references/go/standard.md) | net/http + sqlc/pgx + slog |
+| 前端 React | [React](references/react/standard.md) | 默认 shadcn/ui，禁手搓 |
+| 前端 Vue | [Vue](references/vue/standard.md) | 默认 element-plus，禁手搓 |
+| 前端纯静态 | [vanilla](references/vanilla/standard.md) | 不用 React/Vue |
+| 前端共享 | [frontend-shared](references/frontend-shared.md) | 契约生成、格式基线、设计系统、前端红线 |
+| autotest | [autotest](references/autotest/standard.md) | AO 骨架 + BDD + pre-commit |
+| 部署与镜像 | [deploy](references/deploy/standard.md) | 镜像基线 + 部署脚本写法 |
+| 通用陷阱 | [general-pitfalls](references/general-pitfalls.md) | 跨栈公共陷阱骨架 |
 
-- 后端 Java：[standards/java.md](references/standards/java.md)，DDD 五模块 + Checkstyle 注释门（C1–C12）。
-- 后端 Python：[standards/python.md](references/standards/python.md)，uv + FastAPI 分层 + ruff/mypy strict + ruff `D` docstring 门。
-- 后端 Go：[standards/go.md](references/standards/go.md)，net/http + sqlc/pgx + slog；骨架不由模板库渲染，按 reference 与 `go:go-coding-style` 手工搭建。
-- 前端 React：[standards/react.md](references/standards/react.md)，UI 库未定默认 shadcn/ui、禁手搓，配 eslint-plugin-jsdoc 注释门。
-- 前端 Vue：[standards/vue.md](references/standards/vue.md)，UI 库未定默认 element-plus、禁手搓，配 eslint-plugin-jsdoc 注释门。
-- 前端纯静态：[standards/vanilla.md](references/standards/vanilla.md)，不用 React/Vue，配 eslint-plugin-jsdoc 注释门。
-- 前端共享段：[standards/frontend-shared.md](references/standards/frontend-shared.md)，三份前端标准共读的契约生成接线与 prettier 格式基线。
-- 设计系统：`ui:design-system`，根 `design-tokens.json` 单一真相 + 生成物漂移门 + 设计红线 eslint，前端部件必做。
-- autotest：[standards/autotest.md](references/standards/autotest.md)，AO 骨架 + BDD 集中装配 + pre-commit ruff 门禁。
-- 镜像：[standards/images.md](references/standards/images.md)，temurin 非 root + 宿主构建只 COPY + compose。
-- 工具链模板：[references/templates/](references/templates/)，含 Python 的 dependency-baseline、pyproject-template、legacy-black-migration。
-- 陷阱清单底稿（init seed 项目侧）：[general.md](references/pitfalls/general.md)、[java-pitfalls.md](references/pitfalls/java-pitfalls.md)、[react-pitfalls.md](references/pitfalls/react-pitfalls.md)、[vue-pitfalls.md](references/pitfalls/vue-pitfalls.md)、[pytest-pitfalls.md](references/pitfalls/pytest-pitfalls.md)；Go 另有 golangci-config 与 makefile-template。
+每栈目录内另有 `migration.md`（Java / Python / Go / autotest / deploy）与 `pitfalls.md`（Java / React / Vue / autotest），按当前栈读。部署脚本写法与模板读 [deploy-scripts.md](references/deploy/deploy-scripts.md) 与 [deploy-script-templates.md](references/deploy/deploy-script-templates.md)。
 
 ## 五、版本基线迁移（按栈）
 
-版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读 [references/migration/](references/migration/) 下对应文件：[python.md](references/migration/python.md) / [java.md](references/migration/java.md) / [go.md](references/migration/go.md) / [frontend.md](references/migration/frontend.md) / [autotest.md](references/migration/autotest.md) / [images.md](references/migration/images.md)。
+版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读 `references/<stack>/migration.md`；前端三栈读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。
 
 ## 六、红线
 
 - 初始化阶段禁实现业务代码：只落骨架、必配基础组件与健康检查，判据见「一、新建」的初始化约束。
 - 未经用户确认禁动工：后端栈、前端框架、UI 组件库、DB 选型必须先问。
 - 禁跳过版本基线逐项确认：全表确认后才可编码或落盘，禁默认暗落。
-- 搭骨架时禁把必配项降为「按需补」：各 reference 的「必配」清单是硬要求。
+- 搭骨架时禁把必配项降为「按需补」：各栈 `standard.md` 的「必配」清单是硬要求。
 - 禁现场漂移版本基线：项目确需偏离先向用户确认并记入项目 README/AGENTS.md；基线本身要改就改本插件并发版。
-- Python 项目禁用 poetry、pip、black、isort、flake8：工具链固定 uv + ruff。存量项目必须迁移，不提供保留偏离选项，向用户明确列为必做项。迁移执行按 [legacy-black-migration.md](references/templates/legacy-black-migration.md)，配置模板见 [pyproject-template.md](references/templates/pyproject-template.md)。pre-commit 配套段与机检脚本只从 pyproject-template 原样拷贝，块注释与镜像 URL 不剥不改，rev-pin 机检随拷贝带上。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入保留偏离清单。
+- 各栈专属红线读对应 `standard.md` 的「专属红线」节：Java Checkstyle、Python 工具链、前端设计系统与注释门、autotest lint 圈、镜像构建。
 - 禁把各栈编码方法论复制进本 skill：真相源在各栈 skill，本 skill 单向引用。
-- 注释门禁放水：Java Checkstyle、前端 `eslint-plugin-jsdoc`、Python ruff `D` 一律开，违规即 Gate2 红。确需放宽按规则精确 ignore，不关整族、不加 skip。禁现场改注释门规则：`checkstyle-comments.xml` 从本 skill 的 `assets/checkstyle-comments.xml` 原样拷贝，规则要变先改插件发版。Java 注释门不设保留偏离，所有 Java 项目都必须接 Checkstyle 注释门，配置原样拷贝。
-- 禁设计约束只写文档不落机器可查载体：设计令牌值只在根 `design-tokens.json` 与生成物里，生成物禁手改，禁只写在 DESIGN.md 或手写进 CSS；存量项目对账时必须迁到根 `design-tokens.json`。可机器判定的设计约束必须进项目 `eslint.design-rules.mjs`，Gate2 强制。
 - 未经用户确认禁动存量：版本漂移默认按基线迁移，确认范围后执行。确需保留必须写理由、owner 与复评期限，无期限不得保留，并记入项目 README/AGENTS.md。
 - 禁迁移与业务改动混提交：每项版本迁移单独提交，迁移失败可整体回退。
 - 禁只改一处版本：同一版本散布多处时逐处同步，漏一处即混搭。多处指 pom、pyproject、package.json、pre-commit、Dockerfile、compose、.env 与部署脚本。
 - 换栈迁移只识别不实施：组件库、DB、包管理形态的大迁移指路 architect 或 `/agile-dev:director`，不越界改存量代码。唯一例外是 Python 工具链迁移：先向用户确认范围，迁移本身是强制项。
 - 禁盲覆盖项目已有配置：合并式补齐，不动项目自有内容。
-- 禁补齐后不冒烟就报完成：每个部件按「三、公共检查」的冒烟验证复验。
+- 禁补齐后不冒烟就报完成：每个部件按对应栈 `standard.md` 的「冒烟验证」复验。
 
 ## 七、验收
 
-逐栈验收项按各 standards 文件的 Checklist 执行：Java、Python、Go、React、Vue、纯静态、autotest、镜像八份，链接见「四、标准速查」。
+逐栈验收项按各栈 `standard.md` 的 Checklist 执行，链接见「四、标准速查」。
 
 三条机器可判定验收命令全部退出 0 才算过：
 

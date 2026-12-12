@@ -1,6 +1,6 @@
 # Vue 前端初始化标准
 
-> harness:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-style`（目录骨架细节查 `vue:vue-coding-style`「一、目录与落位」节）。
+> harness:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [../react/standard.md](../react/standard.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-style`（目录骨架细节查 `vue:vue-coding-style`「一、目录与落位」节）。
 
 ## 一、版本基线
 
@@ -67,9 +67,9 @@
 
 ### 契约生成接线（带 OpenAPI 后端的全栈项目必配；纯前端跳过）
 
-链路口径与脚本见 [frontend-shared.md](frontend-shared.md) 的「契约生成接线」；消费纪律查 `vue:vue-coding-style`「就近 API」节。
+链路口径与脚本见 [../frontend-shared.md](../frontend-shared.md) 的「契约生成接线」；消费纪律查 `vue:vue-coding-style`「就近 API」节。
 
-格式基线（照抄即用，全仓唯一一份）见 [frontend-shared.md](frontend-shared.md) 的「格式基线」。
+格式基线（照抄即用，全仓唯一一份）见 [../frontend-shared.md](../frontend-shared.md) 的「格式基线」。
 
 Lint 基线（flat config，照抄即用）：
 
@@ -206,6 +206,23 @@ import boundaries from 'eslint-plugin-boundaries'
 - `allow: ['same']` 指捕获域相同的实例（页面域只可引自己域）；文件路由框架把 `domain` pattern 对齐路由目录，`router` 对应路由清单文件。
 - 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
 - 配置落好后无新增命令，Gate2 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
+
+## 对账扫描面
+
+- 读 `package.json` 的依赖、scripts 与配置文件存在性。
+- 读 `design-tokens.json`、`scripts/design-tokens.mjs`、`src/styles/generated/` 与 `eslint.design-rules.mjs`，核对 prettier 配置唯一。
+- 核对注释门：`eslint-plugin-jsdoc` 是否已接、`pnpm lint` 是否强制。
+- 契约生成接线与格式基线读 [frontend-shared.md](../frontend-shared.md)。
+
+## 冒烟验证
+
+`pnpm dev` 打开页面；对账复验加 `pnpm test` 空跑。完整迁移冒烟见 [frontend-shared.md](../frontend-shared.md)「版本迁移」。
+
+## 专属红线
+
+- UI 库未定默认 element-plus，禁手搓。
+- 注释门 `eslint-plugin-jsdoc` 必开，违规即 Gate2 红。
+- 设计约束按 [frontend-shared.md](../frontend-shared.md)「前端专属红线」执行。
 
 ## Checklist
 

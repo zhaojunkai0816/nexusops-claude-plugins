@@ -1,6 +1,6 @@
 # 迁移：Java
 
-基线见 [standards/java.md](../standards/java.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
+基线见 [standard.md](standard.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
 ## JDK 升级
 
@@ -41,7 +41,7 @@
   - 这是换栈级迁移，只识别并指路 architect / `/agile-dev:director`，本 skill 不直接实施。
 - 注释门（必补，不设保留偏离）：缺 `checkstyle-comments.xml` 或 pom 未绑 `validate` 时补齐。
   - 从 `java:java-coding-style` 的 `references/` 原样拷贝。
-  - 绑插件：Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0（绑法见 `standards/java.md` 三）。
+  - 绑插件：Checkstyle 14.4.0 + maven-checkstyle-plugin 3.6.0（绑法见 `standard.md` 三）。
   - `failOnViolation=true`、`includeTestSourceDirectory=true`。
   - 配置存在但与插件基线不一致（如旧版仍用 `JavadocType` / `WriteTag` 校验 `@author` / `@date`）→ 用现行两件覆盖。
     - 配置是拷贝件，禁手改 XML。

@@ -1,8 +1,8 @@
 # Python + FastAPI 工程标准
 
-> 仅覆盖 FastAPI 后端栈。管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 [pyproject-template.md](../templates/pyproject-template.md)。
+> 仅覆盖 FastAPI 后端栈。管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 `python:` 插件，本文件单向引用不复制。完整 pyproject 模板查 [pyproject-template.md](pyproject-template.md)。
 
-> 工具链强制：Python 项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 [legacy-black-migration.md](../templates/legacy-black-migration.md) 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
+> 工具链强制：Python 项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 [legacy-black-migration.md](legacy-black-migration.md) 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
 
 ## 一、版本基线
 
@@ -29,7 +29,7 @@
 | 结构/依赖门禁 | import-linter / pip-audit / deptry | `>=2.2,<3` / `>=2.7,<3` / `>=0.22,<1` |
 | 提交钩子 | pre-commit | `>=4,<5` |
 
-选型理由与「必须用/禁」全表查 [dependency-baseline.md](../templates/dependency-baseline.md)；新增任何第三方包先过该准入清单。
+选型理由与「必须用/禁」全表查 [dependency-baseline.md](dependency-baseline.md)；新增任何第三方包先过该准入清单。
 
 ## 二、必配清单（硬要求）
 
@@ -49,7 +49,7 @@
   - Python 版本三处同值（`[project] requires-python`、`[tool.ruff] target-version`、`[tool.mypy] python_version`），升级版本时三处一起改。
   - 依赖声明只在 `[project.dependencies]` / `[dependency-groups]`，由 `uv.lock` 锁死，禁手改 lock、禁 `pip install` 改环境后不落 pyproject。
   - 测试 / 开发依赖用 dependency-groups 不进生产依赖，工具配置全部 pin 在 `[dependency-groups] dev`（CI 与本地装同一份）。
-- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`；完整规则清单、per-file-ignores 与中文项目豁免以 [pyproject-template.md](../templates/pyproject-template.md) 为准，规则按「能稳定抓真问题」选，不追求数量。
+- `[tool.ruff]`：`line-length = 120`、`target-version = "py313"`；完整规则清单、per-file-ignores 与中文项目豁免以 [pyproject-template.md](pyproject-template.md) 为准，规则按「能稳定抓真问题」选，不追求数量。
   - 注释门（必配）：ruff `D`（`[tool.ruff.lint.pydocstyle] convention = "google"`）随 `ruff check` 强制，模块 / 类 / 公开函数与方法必须有 docstring，不设保留偏离；存量缺失按 `/harness:harness-update` 强制补齐，未补齐即不合规。
     - 中文兼容 ignore `["E501", "RUF001", "RUF002", "RUF003", "D400", "D415", "D105", "D107"]`，`__init__.py` 豁免 `D104`。
     - 测试模块 `test_*.py` 豁免 `D102`/`D103`（测试函数名即规格），`conftest.py` 与 helper 模块不豁免。
@@ -63,7 +63,7 @@
 - `[tool.pytest.ini_options]`：`asyncio_mode = "auto"`、markers（unit/integration/contract）、coverage 参数。
 - `[tool.importlinter]`：分层契约 `app.api → app.service → app.repository → app.models`；`models` 作为最底层谁都能引，`api` 不被任何层引。新项目第一天就加，存量项目按现状先声明再逐步收紧，不一次性声明理想态把 CI 卡死。
 - `[tool.coverage.*]`：source=src，排除 migrations / tests / 启动胶水；ratchet 不下降（CI 与基线比，低于即失败，基线只增不减），追「关键路径分支覆盖 + 不下降」不追 100%；无断言的执行也计入，断言质量配合变异测试（`code-quality:quality-metrics`）；新增代码用 `diff-cover` 单独看比全局数字更有约束力。
-- 禁 `setup.cfg` / `.flake8` / `mypy.ini` 散落配置，禁 black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 [legacy-black-migration.md](../templates/legacy-black-migration.md)）。
+- 禁 `setup.cfg` / `.flake8` / `mypy.ini` 散落配置，禁 black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 [legacy-black-migration.md](legacy-black-migration.md)）。
 
 ### 二.3 目录骨架
 
@@ -115,9 +115,9 @@ project/
 
 ### 二.5 pre-commit 与 CI
 
-- `.pre-commit-config.yaml` 只做「快」的检查（ruff、文件卫生与 rev-pin 机检钩子，清单见 [pyproject-template.md](../templates/pyproject-template.md) 配套段）；mypy 与 pytest 放 CI，慢检查进 pre-commit 会让人绕钩子，闸门失效。
+- `.pre-commit-config.yaml` 只做「快」的检查（ruff、文件卫生与 rev-pin 机检钩子，清单见 [pyproject-template.md](pyproject-template.md) 配套段）；mypy 与 pytest 放 CI，慢检查进 pre-commit 会让人绕钩子，闸门失效。
 - 同构硬约束：pre-commit 的 ruff `rev` 与 `[dependency-groups] dev` 的 ruff 同一个 pin，漂移则本地绿 CI 红；`ruff-pin-sync` local hook 机检兜底，漂移即拦提交。
-- 配套段原样拷贝：`.pre-commit-config.yaml` 与 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../templates/pyproject-template.md) 配套段原样拷贝（块注释与镜像 URL 不剥不改），升级 ruff 时 pin 与 rev 同一提交一起改。
+- 配套段原样拷贝：`.pre-commit-config.yaml` 与 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](pyproject-template.md) 配套段原样拷贝（块注释与镜像 URL 不剥不改），升级 ruff 时 pin 与 rev 同一提交一起改。
 - CI 是全量基线（不能只查改动），命令与本地全量逐字一致；本地内环只跑受影响集，交付前按全量触发条件再跑，不必逐字复刻 CI 全量：
   `uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run mypy src tests && uv run lint-imports && uv run pytest && uv run deptry . && uv run pip-audit`
 - 依赖门禁跑点：`uv lock --check` 每次 CI、改 pyproject 必跑；`uv sync --frozen` 用于 CI / 镜像构建（禁现场解析版本）；`pip-audit` CI + 新增 / 升级依赖时；`deptry` CI（抓「import 了但没声明」「声明了但没用」）。
@@ -161,7 +161,13 @@ CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", "-w", "4
 - 可观测：OpenTelemetry instrumentation + prometheus instrumentator（服务上线监控阶段）。
 - 契约测试：schemathesis（API 契约要求严格时）。
 
-## 四、初始化冒烟
+## 对账扫描面
+
+- 读 `pyproject.toml`、`uv.lock`、`alembic.ini`、ruff / mypy / pytest 配置与 `src/app` 目录骨架。
+- 核对注释门：ruff `D` 是否已开。
+- 出现 `poetry.lock`、`requirements.txt`、`setup.cfg`、`.flake8`、black 配置都是必须迁移信号。
+
+## 冒烟验证
 
 ```bash
 uv sync
@@ -175,7 +181,13 @@ uv run alembic upgrade head
 
 通过标准：依赖安装成功、静态检查零错、测试可收集、健康接口 200、迁移可从零跑到 head。
 
-## 五、Checklist
+## 专属红线
+
+- 固定 uv + ruff，禁 poetry / pip / black / isort / flake8；存量必须迁移，不设保留偏离。
+- 注释门 ruff `D` 必开，违规即 Gate2 红。
+- 迁移按 [legacy-black-migration.md](legacy-black-migration.md)，配置以 [pyproject-template.md](pyproject-template.md) 为唯一真相源。
+
+## Checklist
 
 - [ ] Python 3.13 + uv + `uv.lock` 进 git（禁 poetry/pip 新项目，存量必须迁移）。
 - [ ] pyproject 单一真相源，无散落 setup.cfg/.flake8/mypy.ini；无 black/isort/flake8 并存。

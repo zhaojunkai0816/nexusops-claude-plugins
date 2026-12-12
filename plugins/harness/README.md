@@ -30,7 +30,7 @@
 | `harness:project-harness` | 项目 harness 目标形态、设计判定与协作契约：载体分工、验证门禁、机制 rules、置信度路由、memory；执行步骤归 init/update 等 command。 |
 | `harness:project-harness-architecture` | 资产架构诊断与重构方法论：五层模型、八维判据、重复与缺口、重构动作；由 review 的结构面加载。 |
 | `harness:project-harness-component` | 组件标准与评审口径：证据、结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard；由 review command 与 reviewer 加载。 |
-| `harness:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/standards。 |
+| `harness:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/<stack>/standard.md。 |
 | `harness:version-management` | 版本管理方法论（选装，禁自动加载）：SemVer、提交规范、功能点变更记录、发版与 Gate1 版本门禁；开关在 `project.yaml` 的 `nexusops.version.enabled`。 |
 | `harness:project-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
 | `harness:observation` | 自进化观测：对全局观测台账出维护视角报告（消费总览、死 skill、漏触发、过度触发、纠正密度），驱动 description 调优。 |

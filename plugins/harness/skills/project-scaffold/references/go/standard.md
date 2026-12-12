@@ -1,6 +1,6 @@
 # Go 服务端工程标准
 
-> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 go 插件的方法论 skill（如 `go:go-coding-style`），本文件单向引用不复制。完整模板查 [makefile-template.md](../templates/makefile-template.md) 与 [golangci-config.md](../templates/golangci-config.md)、`go:go-coding-style` 的 `references/service-layout.md`。
+> 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 go 插件的方法论 skill（如 `go:go-coding-style`），本文件单向引用不复制。完整模板查 [makefile-template.md](makefile-template.md) 与 [golangci-config.md](golangci-config.md)、`go:go-coding-style` 的 `references/service-layout.md`。
 
 ## 一、版本基线
 
@@ -22,7 +22,7 @@
 - 必须用：`go.mod` + `go.sum`（入库）、`gofmt`、`go vet`、`go test -race`。
 - 按需用：Chi、sqlc、Prometheus、OpenTelemetry、golangci-lint、govulncheck。
 - 禁：为小工具引入大依赖（标准库能替代就替代）、`replace` 指向本地路径后提交（临时 replace 必须移除，或写明原因与期限）、手改 `go.sum`、硬编码版本到 Makefile/CI 而与 `go.mod` 不一致。
-- 初始化或调整 lint 配置时读 [golangci-config.md](../templates/golangci-config.md)。
+- 初始化或调整 lint 配置时读 [golangci-config.md](golangci-config.md)。
 
 ## 二、必配清单（硬要求）
 
@@ -62,8 +62,8 @@ server/
 - `gofmt`：格式唯一标准，禁 gofumpt、goimports 与 gofmt 混用（项目已统一用某个时跟随项目）。
 - `go vet`：零配置下限；项目有 build tag 时带 `-tags "<项目标签>"`。`go vet` 的 `-race` 只影响分析器，不替代测试的 `-race`。
 - 构建与测试命令只在 Makefile 定义，CI 调 `make <target>`；项目没有 Makefile 时在 CI 直接写 `go` 命令，两处一致。
-- 项目启用 golangci-lint 时 `.golangci.yml` 入库（初始化或调整配置读 [golangci-config.md](../templates/golangci-config.md)），版本与 CI pin；未启用不硬装（`go vet` 已覆盖主要确定性缺陷），禁在插件 hook 里用 grep 复刻 lint 规则。
-- `Makefile` 最小目标：`fmt-check` / `vet` / `build` / `test-race` / `check`；模板见 [makefile-template.md](../templates/makefile-template.md)。
+- 项目启用 golangci-lint 时 `.golangci.yml` 入库（初始化或调整配置读 [golangci-config.md](golangci-config.md)），版本与 CI pin；未启用不硬装（`go vet` 已覆盖主要确定性缺陷），禁在插件 hook 里用 grep 复刻 lint 规则。
+- `Makefile` 最小目标：`fmt-check` / `vet` / `build` / `test-race` / `check`；模板见 [makefile-template.md](makefile-template.md)。
 - 禁在 Makefile / CI 里另写一个 Go 版本。
 
 ### 2.4 配置与凭据
@@ -131,7 +131,16 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 - `/healthz`（liveness）与 `/readyz`（readiness）分离。
 - Prometheus RED 指标；`/metrics` 不暴露公网。
 
-## 三、新项目初始化顺序
+## 三、对账扫描面
+
+- 读 `go.mod` 的 module / go / toolchain 与依赖、`go.sum`、`sqlc.yaml`、Makefile 目标。
+- 另读 Dockerfile、`cmd/` / `internal/` 目录骨架与测试 build tag。
+
+## 四、冒烟验证
+
+`gofmt -l .` 无输出 → `go vet ./...` → `go build ./...` → `go test -race ./...` → 起服务探 `/healthz` → `docker build`。
+
+## 五、新项目初始化顺序
 
 1. AskUserQuestion 确认：服务形态（HTTP / gRPC / CLI / worker）、Go 版本、路由与数据访问是否按基线。
 2. 落 `go.mod` + 目录骨架 + `Makefile` + `Dockerfile` + `.env.example`。
@@ -139,7 +148,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 4. 跑冒烟：`make check` + 起服务探 `/healthz` + `docker build`。
 5. 指路：编码加载 `go:go-coding-style`（门禁命令以项目 rules 为准）；AI 上下文跑 `/harness:project-new`；交付走 `/agile-dev:director`。
 
-## 四、对账 Checklist（存量项目）
+## 六、对账 Checklist（存量项目）
 
 - [ ] `go.mod` 的 `go` / `toolchain` 与 CI / Dockerfile 构建镜像一致。
 - [ ] `go.sum` 入库，`go mod tidy` 零漂移。
@@ -151,3 +160,9 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 - [ ] 有 Dockerfile 且多阶段、非 root、pin 版本、exec ENTRYPOINT。
 - [ ] 有 health/readiness 与结构化日志。
 - [ ] 生成代码（sqlc/proto）有漂移门。
+
+## 七、专属红线
+
+- 未启用 golangci-lint 不硬装，`go vet` 已覆盖主要确定性缺陷；启用时配置与 CI 版本 pin。
+- 测试必须有 `-race`，集成测试用 build tag。
+- 生成代码（sqlc / proto）必须有 `git diff --exit-code` 漂移门。

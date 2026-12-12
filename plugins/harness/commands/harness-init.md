@@ -53,7 +53,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" config <项目根>
 - `verification-gates.md`：按检测到的栈从 `${CLAUDE_PLUGIN_ROOT}/references/init/verification-gates.md` 填实真实命令与模块名；填完删掉模板素材（各栈命令速查、未启用版本模块的条目、通用示例）。
 - `known-bad-patterns.md`：复制模板，按栈补 3–5 条项目特有陷阱。
 - `collaboration-contract.md`：整文件复制。
-- 陷阱清单：从 `harness:project-scaffold` 的 `references/pitfalls/` 按栈 seed。
+- 陷阱清单：从 `harness:project-scaffold` 的 `references/<stack>/pitfalls.md` 按栈 seed。
 - 版本模块：确认启用时写 `project.yaml` 的 `nexusops.version.enabled: true`，在「门禁与接入」阶段装 `version-gate.sh`；不生成 `versioning.md`。
 
 ### 配置与插件

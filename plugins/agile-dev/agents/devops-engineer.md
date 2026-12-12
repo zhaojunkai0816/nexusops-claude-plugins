@@ -29,8 +29,8 @@ skills:
 
 ## 加载
 
-- 核心 skill：`devops:deploy`。
-- 条件加载：写容器资产加载 `devops:docker`；事故响应加载 `incident:incident-response`。
+- 核心 skill：`devops:docker`。
+- 条件加载：写或改部署脚本、健康门控与回滚流程加载 `harness:project-scaffold` 的 deploy reference；事故响应加载 `incident:incident-response`。
 
 ## 流程
 

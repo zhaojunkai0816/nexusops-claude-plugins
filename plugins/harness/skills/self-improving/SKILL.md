@@ -78,7 +78,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 | 已过时 | 不落盘，提示 `/harness:harness-update` | 由 update 修正或删 |
 | 操作型重复流程 | memory（项目）或固化成 skill、hook | 步骤清单加出现次数 |
 
-两条纪律：一是纠正与被排除里，凡团队级判例与约定，必须写团队规定的位置（known-bad-patterns、pitfalls、rules、docs），只写 memory 会随换机器丢失、团队不可见。二是编码陷阱若跨项目通用、同类复发两次以上，提议收进 `harness:project-scaffold` 的 `references/pitfalls/` 对应栈底稿；该栈无底稿则先建文件再收，单条不成清单。收录由人在插件仓库发版，不自动提。
+两条纪律：一是纠正与被排除里，凡团队级判例与约定，必须写团队规定的位置（known-bad-patterns、pitfalls、rules、docs），只写 memory 会随换机器丢失、团队不可见。二是编码陷阱若跨项目通用、同类复发两次以上，提议收进 `harness:project-scaffold` 的 `references/<stack>/pitfalls.md` 对应栈底稿；该栈无底稿则先建文件再收，单条不成清单。收录由人在插件仓库发版，不自动提。
 
 ### 一条知识留在项目，还是进插件库
 

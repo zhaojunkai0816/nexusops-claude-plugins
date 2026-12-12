@@ -1,6 +1,6 @@
-# 镜像与部署初始化基线
+# 部署与镜像初始化基线
 
-> harness:project-scaffold 的镜像部件 reference。只定初始化时选什么；Dockerfile 写法细则、compose 编排规范、deploy 脚本模板查 `devops:docker` 与 `devops:deploy`（全文模板在那里，此处不重复）。
+> harness:project-scaffold 的部署与镜像部件 reference。只定初始化时选什么；Dockerfile 写法细则、compose 编排规范查 `devops:docker`，部署脚本写法与模板读同目录 [deploy-scripts.md](deploy-scripts.md) 与 [deploy-script-templates.md](deploy-script-templates.md)。
 
 ## 一、镜像选型基线
 
@@ -31,6 +31,20 @@
 - 两个服务起步：`db`（PG 18 + named volume + healthcheck）+ `app`（后端镜像，depends_on db healthy）。
 - `.env` 参数化：SERVER_PORT / RUNTIME_IMAGE / POSTGRES_IMAGE / DB 口令，端口冲突、换架构机器都改 .env 不改 yml。
 - `.env.example` 进 git（占位值），`.env` 不进 git。
+
+## 对账扫描面
+
+- 读 `Dockerfile`、`docker-compose.yml`、`.env.example`。
+
+## 冒烟验证
+
+`docker compose up -d` 后 health 接口 200。
+
+## 专属红线
+
+- 镜像 tag 全 pin，禁 digest；升级走换 tag。
+- 宿主构建只 COPY，镜像内不编译。
+- 非 root + exec ENTRYPOINT + HEALTHCHECK + 挂载点 chown 四条齐。
 
 ## Checklist
 

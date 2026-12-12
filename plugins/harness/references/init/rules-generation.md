@@ -35,14 +35,14 @@
 
 - copy `assets/templates/known-bad-patterns.md.tmpl` → 填实 → check。
 - 每栈挑 3-5 条「不知道就会写错、且最常踩」，条目格式「反例 → 正解 → 错因」。
-- 通用红线只取 commit、workflow（底稿 [general.md](../../skills/project-scaffold/references/pitfalls/general.md)）。
+- 通用红线只取 commit、workflow（底稿 [general-pitfalls.md](../../skills/project-scaffold/references/general-pitfalls.md)）。
 - 项目专属红线前与用户确认，不臆造。
 - 不复述 AGENTS.md 禁止事项（AGENTS.md 只留项目特有红线 + 本文件指针）。
 
 ### `.claude/pitfalls/<stack>-pitfalls.md`
 
 - 每栈一个文件。
-- 骨架 cp `harness:project-scaffold` 的 `references/pitfalls/` 底稿（java / react / vue / pytest / general）。
+- 骨架 cp `harness:project-scaffold` 的 `references/<stack>/pitfalls.md` 底稿（java / react / vue / autotest），通用取 `general-pitfalls.md`。
 - 无底稿的栈（python / go）由项目发现填实，不预写。
 - 检测不到的栈不生成文件。
 - Grep 项目代码库发现项目专属陷阱填实（「反例 → 正解 → 错因」，新增前与用户确认）。

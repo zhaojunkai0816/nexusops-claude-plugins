@@ -1,6 +1,6 @@
-# 迁移：镜像与部署
+# 迁移：部署与镜像
 
-基线见 [standards/images.md](../standards/images.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
+基线见 [standard.md](standard.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
 - 运行镜像：`eclipse-temurin:25-jre(-alpine)`、`node:24-alpine`。
 - 数据库与中间件镜像：`postgres:18-alpine`、`mysql:8.4`、`redis:8-alpine`。

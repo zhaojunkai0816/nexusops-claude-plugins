@@ -1,6 +1,6 @@
 # 迁移：Python
 
-基线见 [standards/python.md](../standards/python.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
+基线见 [standard.md](standard.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
 - Python 3.12 → 3.13，三处配置同改：
   - `requires-python = ">=3.13"`。
@@ -13,7 +13,7 @@
 - 测试 / 依赖目标版本：pytest `9.2`、pytest-asyncio `1.4`、pytest-cov `7.1`、polyfactory `3.5`。
   - 另有 redis `8.1`、structlog `26.1`、gunicorn `26`。
   - 逐项改 `[dependency-groups] dev` / `[project.dependencies]` 后 `uv lock`。
-- 注释门（必补）：ruff `D` 未开 → 按 [standards/python.md](../standards/python.md) 二.2 注释门补齐。
+- 注释门（必补）：ruff `D` 未开 → 按 [standard.md](standard.md) 二.2 注释门补齐。
   - `select = ["D"]` + `convention = "google"` + 中文 ignore。
   - ignore 清单：`D400` / `D415` / `D105` / `D107` / `RUF001-003`。
   - `__init__.py` 豁免 `D104`。

@@ -131,7 +131,7 @@
 
 ## 七、契约快照接线（全栈项目必配，纯后端跳过）
 
-- 仓库根 `openapi.json` 快照是前后端契约唯一交付真相：薄脚本 `scripts/openapi-export.sh` 拉运行中服务 `/v3/api-docs`（pretty + `ensure_ascii=false`）落盘入库；前端消费端接线查 [react.md](react.md) / [vue.md](vue.md)。
+- 仓库根 `openapi.json` 快照是前后端契约唯一交付真相：薄脚本 `scripts/openapi-export.sh` 拉运行中服务 `/v3/api-docs`（pretty + `ensure_ascii=false`）落盘入库；前端消费端接线查 [../react/standard.md](../react/standard.md) / [../vue/standard.md](../vue/standard.md)。
 - 门双检：项目检查薄入口加「生成物 vs 快照」契约过期门（离线可跑）；链路冒烟门加「快照 vs 活服务」对账步（复用运行中服务前置）。
 - 纪律：接口落地即重导出 + 前端重生成，快照、生成物与后端改动同一提交。
 
@@ -165,6 +165,22 @@
 
 - 变更范围由脚本按 git diff 收窄 `targetClasses`；排除 DTO / 枚举 / `@Configuration` / MapStruct 生成物 / 迁移脚本 / 启动类。
 - 执行脚本从 `code-quality:mutation-testing` 的 `assets/` 拷贝到 `scripts/`，不自行重写；运行日志 `.claude/logs/mutation/`，豁免台账 `scripts/mutation-exemptions.env`。
+
+## 对账扫描面
+
+- 读 `pom.xml` 的 properties 版本、依赖与模块结构。
+- 核对注释门两件：`checkstyle-comments.xml` 与 pom 的 `maven-checkstyle-plugin` 绑定。
+- 核对旧基线：`@author` / `@date` 等旧注释规则命中即列漂移。
+
+## 冒烟验证
+
+`mvn validate`（注释门）→ `mvn compile` → 起 health 接口。
+
+## 专属红线
+
+- Checkstyle 注释门必开，违规即 Gate2 红；确需放宽按规则精确 ignore，不关整族、不加 skip。
+- `checkstyle-comments.xml` 从本 skill 的 [`assets/checkstyle-comments.xml`](../../assets/checkstyle-comments.xml) 原样拷贝，禁现场改规则；规则要变先改插件发版。
+- Java 注释门不设保留偏离，所有 Java 项目都必须接 Checkstyle 注释门。
 
 ## Checklist
 

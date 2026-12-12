@@ -76,8 +76,8 @@
     {
       "name": "devops",
       "source": "./plugins/devops",
-      "description": "本地 Docker 部署双 skill：镜像选型/多架构构建/compose 编排 + 部署脚本（健康门控/失败自动回滚）。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
-      "version": "1.4.5",
+      "description": "本地 Docker 资产：镜像选型/多架构构建/Dockerfile/compose 编排。纯 CLI 形态，不注册常驻 MCP；由 agile-dev 开发 agent 加载",
+      "version": "2.0.0",
       "relevance": {
         "topic": "部署与运维",
         "signals": {
@@ -104,7 +104,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "2.0.3"
+      "version": "2.1.0"
     },
     {
       "name": "observability",
@@ -174,7 +174,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.7.9"
+      "version": "4.7.10"
     },
     {
       "name": "debug",
@@ -207,7 +207,7 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "1.1.1"
+      "version": "1.1.2"
     },
     {
       "name": "diagramming",

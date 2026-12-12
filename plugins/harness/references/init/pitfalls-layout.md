@@ -14,9 +14,9 @@
 
 ## 条目准入与固化
 
-条目只收踩过的，不按栈凑百科。seed 出的项目侧文件首行加 `投影：canonical=harness:project-scaffold references/pitfalls/<栈>-pitfalls.md`，本地只改项目特化条目，改正典走底稿。
+条目只收踩过的，不按栈凑百科。seed 出的项目侧文件首行加 `投影：canonical=harness:project-scaffold references/<栈>/pitfalls.md`，本地只改项目特化条目，改正典走底稿。
 
-准入三问占其一：近版本生态断层（模型训练数据不可靠，如 Boot 4 starter 换名）；团队裁定（禁 hutool、Snowflake 序列化 String）；项目侧实测 AI 复发 ≥2 次（评审驳回或返工有现场）。第 1 次踩坑落项目侧栈文件；同类复发 ≥2 次且跨项目通用，提议收录进 `harness:project-scaffold` 的 `references/pitfalls/` 底稿（迁移草稿，人在插件仓库发版）；高频致命且 ≥3 次升第 1 层红线精选。断层条目训练数据追平或跨 2 个大版本后删；无复发记录的条目深审从严复判。没踩过的不写，底稿清空即删文件、不留空壳（python 与 go 无底稿）。
+准入三问占其一：近版本生态断层（模型训练数据不可靠，如 Boot 4 starter 换名）；团队裁定（禁 hutool、Snowflake 序列化 String）；项目侧实测 AI 复发 ≥2 次（评审驳回或返工有现场）。第 1 次踩坑落项目侧栈文件；同类复发 ≥2 次且跨项目通用，提议收录进 `harness:project-scaffold` 的 `references/<栈>/pitfalls.md` 底稿（迁移草稿，人在插件仓库发版）；高频致命且 ≥3 次升第 1 层红线精选。断层条目训练数据追平或跨 2 个大版本后删；无复发记录的条目深审从严复判。没踩过的不写，底稿清空即删文件、不留空壳（python 与 go 无底稿）。
 
 ## 三层结构
 
@@ -56,7 +56,7 @@
 
 放 `.claude/` 根下，不放 `rules/`，放 rules 就会被自动加载、失去瘦身意义。按栈分文件，每栈一个，如 `java-pitfalls.md`、`react-pitfalls.md`、`vue-pitfalls.md`、`pytest-pitfalls.md`、`general-pitfalls.md`，没检测到的栈不生成。
 
-内容是该栈完整陷阱清单。通用骨架取 `harness:project-scaffold` 的 `references/pitfalls/` 底稿（java、react、vue、pytest、general），无底稿的栈（python、go 等）由项目发现填实，不预写教科书。项目特化填实靠 Grep 项目代码库发现项目专属的类、包、约定与已知债，整理进对应栈文件，用「反例 → 正例 → 错因」结构；新增项目专属陷阱前与用户确认，不臆造。体量不限，一个栈文件 200-400 行正常。
+内容是该栈完整陷阱清单。通用骨架取 `harness:project-scaffold` 的 `references/<stack>/pitfalls.md` 底稿（java、react、vue、autotest），通用取 `references/general-pitfalls.md`，无底稿的栈（python、go 等）由项目发现填实，不预写教科书。项目特化填实靠 Grep 项目代码库发现项目专属的类、包、约定与已知债，整理进对应栈文件，用「反例 → 正例 → 错因」结构；新增项目专属陷阱前与用户确认，不臆造。体量不限，一个栈文件 200-400 行正常。
 
 ### 第 3 层 · 栈规范 `.claude/rules/<stack>-*.md`
 

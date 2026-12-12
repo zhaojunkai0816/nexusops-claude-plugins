@@ -4,7 +4,7 @@
 
 > 必配清单是硬要求，只有标注「按需」的可省。
 
-> 工具链强制：Python 测试项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 [legacy-black-migration.md](../templates/legacy-black-migration.md) 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
+> 工具链强制：Python 测试项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 [legacy-black-migration.md](../python/legacy-black-migration.md) 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
 
 ## 一、包管理：uv（强制）；poetry/pip 存量必须迁移
 
@@ -34,7 +34,7 @@ dev = [
 ]
 ```
 
-- poetry/pip 存量项目必须迁移：迁移路径 `uv init` → 依赖搬进 `[project.dependencies]` / `[dependency-groups] dev` → `uv lock` → 删 `poetry.lock`/`requirements.txt`；迁移完成前可临时用 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。完整迁移与 pyproject 模板见 [pyproject-template.md](../templates/pyproject-template.md)。
+- poetry/pip 存量项目必须迁移：迁移路径 `uv init` → 依赖搬进 `[project.dependencies]` / `[dependency-groups] dev` → `uv lock` → 删 `poetry.lock`/`requirements.txt`；迁移完成前可临时用 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。完整迁移与 pyproject 模板见 [pyproject-template.md](../python/pyproject-template.md)。
 
 ## 二、pytest.ini 模板
 
@@ -115,7 +115,7 @@ autotest/
 ## 五、代码格式化与提交门禁：pre-commit + ruff
 
 > 提交即格式化，格式分歧不进 git。格式化工具链是必配，不是「按需」。
-> 统一 ruff（格式 + lint + import 排序），禁 black + isort + flake8 并存；存量 black 项目必须按 [legacy-black-migration.md](../templates/legacy-black-migration.md) 迁移。
+> 统一 ruff（格式 + lint + import 排序），禁 black + isort + flake8 并存；存量 black 项目必须按 [legacy-black-migration.md](../python/legacy-black-migration.md) 迁移。
 
 - 工具链放 `[dependency-groups] dev`（与工具链模板 pyproject-template 同源）：
 
@@ -159,8 +159,8 @@ repos:
         pass_filenames: false
 ```
 
-- 机检脚本 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../templates/pyproject-template.md) 配套段拷贝，本文件不复制副本。
-- pyproject 配置（完整规则族见 [pyproject-template.md](../templates/pyproject-template.md)；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
+- 机检脚本 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../python/pyproject-template.md) 配套段拷贝，本文件不复制副本。
+- pyproject 配置（完整规则族见 [pyproject-template.md](../python/pyproject-template.md)；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
 
 ```toml
 [tool.ruff]
@@ -221,6 +221,21 @@ indent_size = 4
 - 合并门：两类变异全 killed 且无 error；survived 逐条补断言返工，不得合并。
 - CI：配 required job，路径过滤 `tests/mutation/**` 与触发 story 的变更；命令与本地一致。
 - 分层：本门管需求级断言；核心逻辑源码变异走 `code-quality:mutation-testing` 的框架路由（Java PIT / 前端 Stryker / Python mutmut 或 cosmic-ray；`mutator` 做跨栈统一快照）。
+
+## 对账扫描面
+
+- 读 `pyproject.toml`、`uv.lock`、`pytest.ini`、`.pre-commit-config.yaml`、ruff 配置与目录骨架。
+- `poetry.lock`、`requirements.txt`、`.flake8`、black 配置都是必须迁移信号。
+- 另读 `config/settings.yaml`、`config/environments.yaml`（多环境）、`utils/env_config.py` 与 `.env.example`。
+
+## 冒烟验证
+
+`uv sync`（首次生成并提交 `uv.lock`）→ `uv run ruff check .` → `uv run pytest --collect-only`（后端没起时 conftest 探测 skip、全绿 exit 0）→ `uv run pre-commit run --all-files` 全绿。
+
+## 专属红线
+
+- 固定 uv + ruff + pytest，禁 poetry / pip / black / isort / flake8；存量必须迁移。
+- pytest 栈必须圈 lint 范围（`nexusops.rules.lint.scan_paths`），不圈则全仓 `.py` 进检查面。
 
 ## Checklist
 

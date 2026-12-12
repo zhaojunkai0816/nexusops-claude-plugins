@@ -1,12 +1,12 @@
 # 纯前端（无框架）初始化标准
 
-> harness:project-scaffold 的前端部件 reference（无框架形态；React 见 [react.md](react.md)，Vue 见 [vue.md](vue.md)）。只定栈与配置清单；原生 DOM/Web Components 写法按本文件「原生开发纪律」节执行。
+> harness:project-scaffold 的前端部件 reference（无框架形态；React 见 [../react/standard.md](../react/standard.md)，Vue 见 [../vue/standard.md](../vue/standard.md)）。只定栈与配置清单；原生 DOM/Web Components 写法按本文件「原生开发纪律」节执行。
 
 ## 一、适用与不适用
 
 适用：静态站点、落地页、单页小工具、少量交互页面、需要嵌入第三方页面的独立小组件、无需前端路由与复杂状态的项目。
 
-不适用：多角色/多模块后台、复杂路由与表单、复杂状态管理、需要成熟组件生态 → 选 [React](react.md) 或 [Vue](vue.md)。
+不适用：多角色/多模块后台、复杂路由与表单、复杂状态管理、需要成熟组件生态 → 选 [React](../react/standard.md) 或 [Vue](../vue/standard.md)。
 
 ## 二、版本基线
 
@@ -58,7 +58,7 @@
 - 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / 类 / Web Component 必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
 - `.gitignore`：node_modules / dist / *.local。
 
-格式基线（照抄即用，全仓唯一一份）见 [frontend-shared.md](frontend-shared.md) 的「格式基线」。
+格式基线（照抄即用，全仓唯一一份）见 [../frontend-shared.md](../frontend-shared.md) 的「格式基线」。
 
 Lint 基线（flat config，照抄即用）：
 
@@ -146,6 +146,23 @@ src/
 ## 七、测试基建
 
 - vitest + jsdom + `@testing-library/dom`：纯函数单测、DOM 行为测试（渲染/事件/可访问性）；测试目录起步 `tests/`。
+
+## 对账扫描面
+
+- 读 `package.json` 的依赖、scripts 与配置文件存在性。
+- 读 `design-tokens.json`、`scripts/design-tokens.mjs`、`src/styles/generated/` 与 `eslint.design-rules.mjs`，核对 prettier 配置唯一。
+- 核对注释门：`eslint-plugin-jsdoc` 是否已接、`pnpm lint` 是否强制。
+- 契约生成接线与格式基线读 [frontend-shared.md](../frontend-shared.md)。
+
+## 冒烟验证
+
+`pnpm dev` 打开页面；对账复验加 `pnpm test` 空跑。完整迁移冒烟见 [frontend-shared.md](../frontend-shared.md)「版本迁移」。
+
+## 专属红线
+
+- 不用 React / Vue；原生 DOM / Web Components 写法按本文件「原生开发纪律」节。
+- 禁手搓组件库，注释门 `eslint-plugin-jsdoc` 必开，违规即 Gate2 红。
+- 设计约束按 [frontend-shared.md](../frontend-shared.md)「前端专属红线」执行。
 
 ## Checklist
 

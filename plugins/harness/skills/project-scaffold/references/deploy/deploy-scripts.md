@@ -1,12 +1,6 @@
----
-name: deploy
-description: "本地 Docker 部署脚本规范（跨项目通用）。当用户要「写部署脚本、一键部署、重启服务、健康检查等待、部署失败回滚、清理容器网络、构建镜像脚本、reset 数据库、看容器日志」，或涉「双架构/arm64/amd64/交叉构建/buildx --platform/镜像架构不对/QEMU 慢/platform does not match」，或 review 部署/运维 bash 脚本时使用。覆盖部署脚本结构骨架、健康门控与自动回滚、清理与网络坑、镜像交叉构建的硬约定。"
-user-invocable: false
----
+# 部署脚本规范（本地 Docker）
 
-# deploy —— 本地 Docker 部署脚本规范
-
-> 驱动 compose/镜像构建的本地部署 bash 脚本；compose 与 Dockerfile 见 `devops:docker`。写新脚本、改架构解析/回滚/清理流程前读 [`references/deploy-script-templates.md`](references/deploy-script-templates.md)（脚本结构索引、变量与硬约定全文），只调参跑既有脚本不必读。可渲染全文在模板库 `deploy` 条目。
+> 驱动 compose/镜像构建的本地部署 bash 脚本；compose 与 Dockerfile 见 `devops:docker`。写新脚本、改架构解析/回滚/清理流程前读 [deploy-script-templates.md](deploy-script-templates.md)（脚本结构索引、变量与硬约定全文），只调参跑既有脚本不必读。可渲染全文在模板库 `deploy` 条目。
 
 ## 一、结构：公共库 + 薄壳
 
@@ -34,7 +28,7 @@ user-invocable: false
 
 ### 架构解析与镜像源
 
-- 架构解析链（双架构防线），全文见 [deploy-script-templates.md](references/deploy-script-templates.md)：
+- 架构解析链（双架构防线），全文见 [deploy-script-templates.md](deploy-script-templates.md)：
   - `uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）。
   - 按源的架构规则拼 tag 后缀：单架构源 arm64 用 `-linuxarm64`，amd64 用原 tag。
   - `with_arch` 幂等拼装，export 注入 compose。
@@ -42,7 +36,7 @@ user-invocable: false
 - `.env` 禁配架构敏感 `*_IMAGE` 行。
 - 镜像源前缀收敛为 `REGISTRY` 变量（脚本兜底国内源，换源只改 .env）。
 - 交叉构建：给异构架构出包的应用镜像走 `buildx --platform`（多平台必须 `--push`）。
-- 模板见 [deploy-script-templates.md](references/deploy-script-templates.md)。
+- 模板见 [deploy-script-templates.md](deploy-script-templates.md)。
 - 构建前 `export DOCKER_BUILDKIT=1`。
 
 ### .env 惯例与构建门禁
