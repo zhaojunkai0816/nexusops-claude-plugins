@@ -27,6 +27,8 @@ export default [
       // 构建产物（规则包 / 工具 bundle）：由 CLI 仓 esbuild 生成，不手工维护
       'plugins/*/rules/*-pack.mjs',
       'plugins/*/bin/*.cjs',
+      // 插件资产模板：随项目复制/渲染的产物模板，不是本仓代码
+      'plugins/**/assets/**',
     ],
   },
   js.configs.recommended,

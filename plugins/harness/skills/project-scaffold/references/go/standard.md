@@ -102,26 +102,7 @@ go test -tags integration ./...                         # 有集成测试时单�
 
 ### 2.7 Dockerfile 基线
 
-```dockerfile
-ARG REGISTRY=docker.io
-FROM ${REGISTRY}/golang:1.26 AS builder
-WORKDIR /src
-COPY go.mod go.sum ./
-RUN go mod download
-COPY . .
-ARG VERSION=dev
-ARG TARGETOS
-ARG TARGETARCH
-RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
-    go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/server ./cmd/server
-
-ARG DISTROLESS_REGISTRY=gcr.io
-FROM ${DISTROLESS_REGISTRY}/distroless/static-debian12:nonroot
-WORKDIR /app
-COPY --from=builder /out/server /app/server
-USER 1001:1001
-ENTRYPOINT ["/app/server"]
-```
+完整文件：[`assets/go/Dockerfile`](../../assets/go/Dockerfile)。
 
 distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hub 时，运行阶段改用 scratch（拷 CA 证书）或 `${REGISTRY}/debian:bookworm-slim`；`DISTROLESS_REGISTRY` 单独配置，不并入 `REGISTRY`。详细规范与 scratch/健康检查见 `devops:docker` 的 `references/go/dockerfile.md`。
 

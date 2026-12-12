@@ -176,7 +176,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 | 部署与镜像 | [deploy](references/deploy/standard.md) | 镜像基线 + 部署脚本写法 |
 | 通用陷阱 | [general-pitfalls](references/general-pitfalls.md) | 跨栈公共陷阱骨架 |
 
-每栈目录内另有 `migration.md`（Java / Python / Go / autotest / deploy）与 `pitfalls.md`（Java / React / Vue / autotest），按当前栈读。部署脚本写法与模板读 [deploy-scripts.md](references/deploy/deploy-scripts.md) 与 [deploy-script-templates.md](references/deploy/deploy-script-templates.md)。
+每栈目录内另有 `migration.md`（Java / Python / Go / autotest / deploy）与 `pitfalls.md`（Java / React / Vue / autotest），按当前栈读。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、Makefile、Dockerfile、pytest.ini 等），md 只留判据与指针。部署脚本写法与模板读 [deploy-scripts.md](references/deploy/deploy-scripts.md) 与 [deploy-script-templates.md](references/deploy/deploy-script-templates.md)。
 
 ## 五、版本基线迁移（按栈）
 

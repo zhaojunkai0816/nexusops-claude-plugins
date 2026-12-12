@@ -29,31 +29,7 @@ golangci-lint config verify    # 校验配置合法（v2）
 
 ## 三、最小可用配置（v2 形态示意）
 
-```yaml
-version: "2"
-
-linters:
-  default: standard
-  enable:
-    - bodyclose
-    - sqlclosecheck
-    - rowserrcheck
-    - errorlint
-    - nilerr
-  exclusions:
-    generated: lax
-    paths:
-      - "pkg/db/generated"
-      - ".*\\.pb\\.go$"
-
-formatters:
-  enable:
-    - gofmt
-
-issues:
-  max-issues-per-linter: 0
-  max-same-issues: 0
-```
+完整文件：[`assets/go/.golangci.yml`](../../assets/go/.golangci.yml)。
 
 > 键名随 golangci-lint 版本演进，落盘前用 `golangci-lint config verify` 验证。
 

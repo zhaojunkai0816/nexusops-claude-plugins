@@ -38,19 +38,7 @@ dev = [
 
 ## 二、pytest.ini 模板
 
-```ini
-[pytest]
-pythonpath = .
-testpaths = tests
-# 缺省不跑 e2e（命令行 -m e2e 显式覆盖）；allure 结果目录随跑随清
-addopts = -ra --strict-markers -m "not e2e" --alluredir=allure-results --clean-alluredir
-markers =
-    smoke: 核心冒烟（服务连通 + 统一响应契约），本地/CI 第一时间跑
-    regression: 业务回归用例集（story 落地后按 AC 扩充）
-    scenario: 业务场景/流程用例（跨接口编排与 BDD 流程）
-    e2e: 跨端端到端用例（依赖完整前端+后端栈，默认不跑，需显式 -m e2e）
-    requires(name): 当前环境必须具备的能力，缺失自动 skip（write_ops / db_assertions / e2e 等）
-```
+完整文件：[`assets/autotest/pytest.ini`](../../assets/autotest/pytest.ini)。
 
 ## 三、目录骨架
 
@@ -129,35 +117,7 @@ dev = [
 
 - `.pre-commit-config.yaml` 模板（repo 用 gitee nexusops 镜像源，直连 GitHub 慢且不稳；无镜像用 `astral-sh/ruff-pre-commit`）：
 
-```yaml
-repos:
-  # 通用钩子（基础检查）
-  - repo: https://gitee.com/nexusops/pre-commit-hooks
-    rev: v6.0.0
-    hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-json
-      - id: check-merge-conflict
-      - id: detect-private-key
-  # ruff - 格式 + lint + import 排序
-  - repo: https://gitee.com/nexusops/ruff-pre-commit
-    rev: v0.17.4   # 必须与 dev 组 ruff 版本一致
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-  # rev-pin 同版本机检（漂移即拦提交）
-  - repo: local
-    hooks:
-      - id: ruff-pin-sync
-        name: ruff rev 与 pyproject ruff pin 同版本
-        entry: uv run python scripts/check_ruff_pin.py
-        language: system
-        files: ^(pyproject\.toml|\.pre-commit-config\.yaml)$
-        pass_filenames: false
-```
+完整文件：[`assets/autotest/.pre-commit-config.yaml`](../../assets/autotest/.pre-commit-config.yaml)。
 
 - 机检脚本 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../python/pyproject-template.md) 配套段拷贝，本文件不复制副本。
 - pyproject 配置（完整规则族见 [pyproject-template.md](../python/pyproject-template.md)；autotest 至少含 `E/W/F/I/UP/B/S/PT/RUF/D`）：
@@ -184,19 +144,7 @@ convention = "google"
 
 - `.editorconfig`（root 兜底：UTF-8 / LF / 末行换行 / 去行尾空白，`[*.py]` 4 空格缩进，与通用钩子的 trailing-whitespace/end-of-file-fixer 双保险）：
 
-```ini
-root = true
-
-[*]
-charset = utf-8
-end_of_line = lf
-insert_final_newline = true
-trim_trailing_whitespace = true
-
-[*.py]
-indent_style = space
-indent_size = 4
-```
+完整文件：[`assets/autotest/.editorconfig`](../../assets/autotest/.editorconfig)。
 
 - 行宽只在 `pyproject.toml` 的 `[tool.ruff] line-length` 定义一处（ruff format 与 ruff check 共用），不再有 black/isort/flake8 三处同步问题。
 - 启用：`uv run pre-commit install`（新 clone 跑一次装钩子）；存量项目全量过一遍 `uv run pre-commit run --all-files`。
