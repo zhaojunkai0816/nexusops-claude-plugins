@@ -5,7 +5,7 @@
 ## 一、落点与命名
 
 - 一律落 `.claude/handoff/`（整目录 gitignore、guardian 预算豁免，交接是会话过程状态不随任务散落）。
-- 文件名 `handoff-<yymmddhhmmss>-<slug>.md`（时间戳前缀必填：目录字典序即时间序，`ls` 与扫描一眼排对；`<slug>` 小写连字符）。
+- 文件名 `handoff-<yyyyMMddHHmmss>-<slug>.md`（时间戳前缀必填：4 位年、各字段补零，目录字典序即时间序，`ls` 与扫描一眼排对；`<slug>` 小写连字符）。
 - 一代一文件，`generation` 只增不减；脚本按目录内 `handoff-*.md` 扫代。
 
 ## 二、frontmatter（必填）

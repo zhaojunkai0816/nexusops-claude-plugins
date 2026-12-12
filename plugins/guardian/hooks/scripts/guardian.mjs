@@ -1582,7 +1582,7 @@ try {
       JSON.stringify({
         decision: 'block',
         reason:
-          '上下文即将压缩但还没有交接文件。先在 .claude/handoff/ 写 handoff-<yymmddhhmmss>-<slug>.md（status: active），' +
+          '上下文即将压缩但还没有交接文件。先在 .claude/handoff/ 写 handoff-<yyyyMMddHHmmss>-<slug>.md（status: active），' +
           '按 guardian:handoff-template 各节全写（What is ruled out 与 Do not 必填），' +
           '在跑的后台子代理产出先落盘并记入 Agents 节。写完后下一轮压缩会正常放行。',
       }),
@@ -1649,7 +1649,7 @@ try {
         text =
           `上下文约 ${pct}%（${tokens} / ${windowTokens} tokens），本轮不能空手结束：\n` +
           bgLine +
-          `2) 在 .claude/handoff/ 写 handoff-<yymmddhhmmss>-<slug>.md（status: active），正文按 ${template} 各节全写（What is ruled out 与 Do not 必填）；\n` +
+          `2) 在 .claude/handoff/ 写 handoff-<yyyyMMddHHmmss>-<slug>.md（status: active），正文按 ${template} 各节全写（What is ruled out 与 Do not 必填）；\n` +
           (script
             ? autospawn
               ? `3) 写完先跑 bash "${script}" validate <交接文件>，通过后执行 bash "${script}" spawn <交接文件> 拉起后继会话（项目要关自动拉起设 HANDOFF_AUTOSPAWN=0）。\n`

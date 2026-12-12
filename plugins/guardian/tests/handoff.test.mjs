@@ -137,7 +137,7 @@ function waitFor(file, ms = 3000) {
 
 test('validate：合法交接通过', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 0, r.stderr)
   ok(r.stdout.includes('校验通过'), r.stdout)
@@ -145,12 +145,12 @@ test('validate：合法交接通过', () => {
 
 test('validate：缺必填字段与正文节被拦', () => {
   const { root } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { id: '' })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { id: '' })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('缺 id'), r.stderr)
 
-  const bad = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2' })
+  const bad = writeHandoff(root, 'handoff-20261119000002-b.md', { generation: '2' })
   writeFileSync(bad, readFileSync(bad, 'utf8').replace('## Do not', '## 随便'))
   const r2 = run(root, ['validate', bad])
   strictEqual(r2.code, 2)
@@ -159,7 +159,7 @@ test('validate：缺必填字段与正文节被拦', () => {
 
 test('validate：commit 不可解析被拦', () => {
   const { root } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: 'deadbeef' })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: 'deadbeef' })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('不可解析'), r.stderr)
@@ -168,12 +168,12 @@ test('validate：commit 不可解析被拦', () => {
 test('validate：脏工作树需声明 dirty: true', () => {
   const { root, sha } = mkProject()
   writeFileSync(join(root, 'tracked.txt'), 'changed\n')
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('dirty'), r.stderr)
 
-  const declared = writeHandoff(root, 'handoff-261119000002-b.md', {
+  const declared = writeHandoff(root, 'handoff-20261119000002-b.md', {
     generation: '2',
     commit: sha,
     dirty: 'true',
@@ -186,13 +186,13 @@ test('validate：文件名缺时间戳前缀被拦', () => {
   const file = writeHandoff(root, 'handoff-no-stamp.md')
   const r = run(root, ['validate', file])
   strictEqual(r.code, 2)
-  ok(r.stderr.includes('yymmddhhmmss'), r.stderr)
+  ok(r.stderr.includes('yyyyMMddHHmmss'), r.stderr)
 })
 
 test('validate：代数必须递增', () => {
   const { root } = mkProject()
-  writeHandoff(root, 'handoff-261119000001-a.md', { generation: '1' })
-  const dup = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '1' })
+  writeHandoff(root, 'handoff-20261119000001-a.md', { generation: '1' })
+  const dup = writeHandoff(root, 'handoff-20261119000002-b.md', { generation: '1' })
   const r = run(root, ['validate', dup])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('generation 须为 2'), r.stderr)
@@ -205,7 +205,7 @@ test('new：生成可直接校验的交接骨架', () => {
   const dir = join(root, '.claude', 'handoff')
   const names = readdirSync(dir).filter((n) => n.endsWith('.md'))
   strictEqual(names.length, 1)
-  ok(/^handoff-\d{12}-fix-login-timeout\.md$/.test(names[0]), names[0])
+  ok(/^handoff-\d{14}-fix-login-timeout\.md$/.test(names[0]), names[0])
   const text = readFileSync(join(dir, names[0]), 'utf8')
   ok(text.includes('generation: 1'), text)
   ok(text.includes('from: sid-x'), text)
@@ -220,7 +220,7 @@ test('new：生成可直接校验的交接骨架', () => {
 
 test('new：已有交接时代数递增，脏工作树声明 dirty', () => {
   const { root } = mkProject()
-  writeHandoff(root, 'handoff-261119000001-a.md', { generation: '1' }, join('.claude', 'handoff'))
+  writeHandoff(root, 'handoff-20261119000001-a.md', { generation: '1' }, join('.claude', 'handoff'))
   writeFileSync(join(root, 'tracked.txt'), 'changed\n')
   const r = run(root, ['new', 'next'])
   strictEqual(r.code, 0, r.stderr)
@@ -234,7 +234,7 @@ test('new：已有交接时代数递增，脏工作树声明 dirty', () => {
 
 test('prompt：校验通过后输出可直接粘贴的续做提示词', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['prompt', file])
   strictEqual(r.code, 0, r.stderr)
   ok(r.stdout.includes(file), r.stdout)
@@ -244,7 +244,7 @@ test('prompt：校验通过后输出可直接粘贴的续做提示词', () => {
 
 test('prompt：交接不合规时拒绝输出提示词', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeFileSync(file, readFileSync(file, 'utf8').replace('## Do not', '## 随便'))
   const r = run(root, ['prompt', file])
   strictEqual(r.code, 2)
@@ -277,7 +277,7 @@ function stubClaude() {
 test('spawn：拉起参数、环境清理、审计与 run card', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file], {
     HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
@@ -314,7 +314,7 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
 
 test('spawn：未开 HANDOFF_AUTOSPAWN 被拦', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('HANDOFF_AUTOSPAWN'), r.stderr)
@@ -322,8 +322,8 @@ test('spawn：未开 HANDOFF_AUTOSPAWN 被拦', () => {
 
 test('spawn：两代 commit 无变化判空转', () => {
   const { root, sha } = mkProject()
-  writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
-  const second = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2', commit: sha })
+  writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
+  const second = writeHandoff(root, 'handoff-20261119000002-b.md', { generation: '2', commit: sha })
   const r = run(root, ['spawn', second], { HANDOFF_AUTOSPAWN: '1' })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('空转'), r.stderr)
@@ -331,8 +331,8 @@ test('spawn：两代 commit 无变化判空转', () => {
 
 test('spawn：超过代数上限停止', () => {
   const { root, sha } = mkProject()
-  writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
-  const second = writeHandoff(root, 'handoff-261119000002-b.md', {
+  writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
+  const second = writeHandoff(root, 'handoff-20261119000002-b.md', {
     generation: '2',
     commit: 'none',
   })
@@ -343,8 +343,8 @@ test('spawn：超过代数上限停止', () => {
 
 test('status：按代际倒序列出', () => {
   const { root, sha } = mkProject()
-  writeHandoff(root, 'handoff-261119000001-a.md', { id: 'one', commit: sha })
-  writeHandoff(root, 'handoff-261119000002-b.md', { id: 'two', generation: '2' })
+  writeHandoff(root, 'handoff-20261119000001-a.md', { id: 'one', commit: sha })
+  writeHandoff(root, 'handoff-20261119000002-b.md', { id: 'two', generation: '2' })
   const r = run(root, ['status', join(root, '.claude', 'specs', 't1')])
   strictEqual(r.code, 0)
   const lines = r.stdout.trim().split('\n')
@@ -379,7 +379,7 @@ function setExecutions(file, line) {
 
 test('validate：Executions 与 delivery/unit 不再强制', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', {
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', {
     commit: sha,
     delivery: '',
     unit: '',
@@ -388,7 +388,7 @@ test('validate：Executions 与 delivery/unit 不再强制', () => {
   const r = run(root, ['validate', file])
   strictEqual(r.code, 0, r.stderr)
 
-  const noExec = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2', commit: sha })
+  const noExec = writeHandoff(root, 'handoff-20261119000002-b.md', { generation: '2', commit: sha })
   writeFileSync(noExec, readFileSync(noExec, 'utf8').replace(/## Executions\n- none\n\n/, ''))
   const r2 = run(root, ['validate', noExec])
   strictEqual(r2.code, 0, r2.stderr)
@@ -397,7 +397,7 @@ test('validate：Executions 与 delivery/unit 不再强制', () => {
 test('spawn：默认自动拉起且不设预算上限', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file], {
     HANDOFF_AUTOSPAWN: null, // 删掉环境键，验证插件默认开启
     HANDOFF_CLAUDE_BIN: stub,
@@ -412,7 +412,7 @@ test('spawn：默认自动拉起且不设预算上限', () => {
 test('spawn：被他会话认领时拒绝', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
   const r = run(root, ['spawn', file], {
     HANDOFF_AUTOSPAWN: '1',
@@ -427,7 +427,7 @@ test('spawn：被他会话认领时拒绝', () => {
 test('spawn：过期认领可接管', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-old', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
   const r = run(root, ['spawn', file], {
     HANDOFF_AUTOSPAWN: '1',
@@ -441,7 +441,7 @@ test('spawn：过期认领可接管', () => {
 test('spawn --force：接管已认领交接', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
   const r = run(root, ['spawn', file, '--force'], {
     HANDOFF_AUTOSPAWN: '1',
@@ -457,7 +457,7 @@ test('spawn --force：接管已认领交接', () => {
 test('release：释放认领后可拉起', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
   const rel = run(root, ['release', file])
   strictEqual(rel.code, 0, rel.stderr)
@@ -472,7 +472,7 @@ test('release：释放认领后可拉起', () => {
 
 test('status：展示认领', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
   setExecutions(file, '- e1 | cmd | done | /tmp/o.txt | pending')
   const r = run(root, ['status', join(root, '.claude', 'specs', 't1')])
@@ -483,11 +483,11 @@ test('status：展示认领', () => {
 
 test('lineage：输出原会话 → 交接 → 接手会话血缘', () => {
   const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-261119000001-a.md', { commit: sha })
+  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-b', new Date().toISOString(), { source: 'spawn', parent: 'sid-a' })
   const r = run(root, ['lineage', join(root, '.claude', 'specs', 't1')])
   strictEqual(r.code, 0)
-  ok(r.stdout.includes('s1 → handoff-261119000001-a.md → sid-b'), r.stdout)
+  ok(r.stdout.includes('s1 → handoff-20261119000001-a.md → sid-b'), r.stdout)
   ok(r.stdout.includes('由 sid-a 拉起'), r.stdout)
 })
 
@@ -520,8 +520,8 @@ test('validate：三代链逐代收口，只有链头 active，更早代不再�
 test('validate：存量多个 active 一次收口为 superseded', () => {
   const { root } = mkProject()
   const dir = join('.claude', 'handoff')
-  const a = writeHandoff(root, 'handoff-261119000001-a.md', { generation: '1' }, dir)
-  const b = writeHandoff(root, 'handoff-261119000002-b.md', { generation: '2' }, dir)
+  const a = writeHandoff(root, 'handoff-20261119000001-a.md', { generation: '1' }, dir)
+  const b = writeHandoff(root, 'handoff-20261119000002-b.md', { generation: '2' }, dir)
   const f3 = newHandoff(root, 'legacy-heal')
   strictEqual(run(root, ['validate', f3]).code, 0)
   ok(readFileSync(a, 'utf8').includes('status: superseded'), readFileSync(a, 'utf8'))

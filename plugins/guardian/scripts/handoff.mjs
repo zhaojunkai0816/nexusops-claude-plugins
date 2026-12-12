@@ -35,7 +35,7 @@ const TYPES = new Set(['continue', 'parallel'])
 const STATUSES = new Set(['active', 'blocked', 'done', 'superseded'])
 const BODY_MARKERS = ['What is ruled out', 'Next move', 'Do not']
 const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i // 宽匹配：扫描/豁免兼容存量散落文件
-const STAMPED_NAME = /^handoff-\d{12}-.+\.md$/ // 新建强制：yymmddhhmmss 时间戳前缀，字典序即时间序
+const STAMPED_NAME = /^handoff-\d{14}-.+\.md$/ // 新建强制：yyyyMMddHHmmss 时间戳前缀，字典序即时间序
 
 function envStr(name, fallback = '') {
   return String(process.env[name] ?? '').trim() || fallback
@@ -171,7 +171,7 @@ function validate(file) {
   const abs = resolve(file)
   if (!existsSync(abs)) return { ok: false, errors: [`文件不存在：${abs}`], abs }
   if (!STAMPED_NAME.test(basename(abs)))
-    errors.push('文件名须为 handoff-<yymmddhhmmss>-<slug>.md（时间戳前缀保证目录字典序即时间序）')
+    errors.push('文件名须为 handoff-<yyyyMMddHHmmss>-<slug>.md（时间戳前缀保证目录字典序即时间序）')
   const parsed = parseFrontmatter(abs)
   if (!parsed) return { ok: false, errors: [...errors, '缺少 frontmatter（--- … ---）'], abs }
   const meta = parsed.meta
@@ -232,11 +232,11 @@ function slugify(input) {
   return slug || 'task'
 }
 
-/** 文件名时间戳前缀 yymmddhhmmss（本地时间；字典序即时间序）。 */
+/** 文件名时间戳前缀 yyyyMMddHHmmss（本地时间；年份 4 位、各字段补零，字典序即时间序）。 */
 function stamp(date) {
-  const p = (n) => String(n).padStart(2, '0')
+  const p = (n, width = 2) => String(n).padStart(width, '0')
   return (
-    String(date.getFullYear()).slice(-2) +
+    p(date.getFullYear(), 4) +
     p(date.getMonth() + 1) +
     p(date.getDate()) +
     p(date.getHours()) +

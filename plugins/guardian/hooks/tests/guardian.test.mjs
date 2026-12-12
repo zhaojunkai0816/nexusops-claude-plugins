@@ -27,7 +27,7 @@ function setup() {
 /** 在隔离项目根写一份 active 交接文件（activeHandoff 的扫描目标）。 */
 function writeActiveHandoff(
   proj,
-  name = 'handoff-261123000001-t1.md',
+  name = 'handoff-20261123000001-t1.md',
   status = 'active',
   generation = '1',
 ) {
@@ -1193,7 +1193,7 @@ test('SessionStart：发现 active 交接注入接手指路', () => {
     pcEnv(dir),
   )
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('handoff-261123000001-t1.md'), r.stdout)
+  ok(text.includes('handoff-20261123000001-t1.md'), r.stdout)
   ok(text.includes('What is ruled out'), r.stdout)
   ok(text.includes('status: blocked'), '接手指路应给出方向不明就 blocked 的停手规则')
   const log = readFileSync(streamPath(dir, 'sid-s'), 'utf8')
@@ -1203,8 +1203,8 @@ test('activeHandoff：多个 active 交接取字典序最新（时间戳序）',
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-order-'))
   dirs.push(proj)
-  writeActiveHandoff(proj, 'handoff-261123000001-old.md')
-  writeActiveHandoff(proj, 'handoff-261123000002-new.md')
+  writeActiveHandoff(proj, 'handoff-20261123000001-old.md')
+  writeActiveHandoff(proj, 'handoff-20261123000002-new.md')
   const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
   // 硬门看「存在 active 交接」即放行；接手指路取字典序最新
   const r = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
@@ -1216,7 +1216,7 @@ test('activeHandoff：多个 active 交接取字典序最新（时间戳序）',
     { GUARDIAN_LOG_DIR: dir },
   )
   const text = JSON.parse(r2.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('handoff-261123000002-new.md'), `应取字典序最新：${text}`)
+  ok(text.includes('handoff-20261123000002-new.md'), `应取字典序最新：${text}`)
   ok(!text.includes('000001-old'), '不应取较旧交接')
 })
 
@@ -1224,8 +1224,8 @@ test('activeHandoff：旧代 active 被新代压过，链头 done 后也不复�
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-chain-'))
   dirs.push(proj)
-  writeActiveHandoff(proj, 'handoff-261123000001-old.md', 'active', '1')
-  writeActiveHandoff(proj, 'handoff-261123000002-new.md', 'active', '2')
+  writeActiveHandoff(proj, 'handoff-20261123000001-old.md', 'active', '1')
+  writeActiveHandoff(proj, 'handoff-20261123000002-new.md', 'active', '2')
   const start = (session_id) =>
     runHook(
       GUARD,
@@ -1239,10 +1239,10 @@ test('activeHandoff：旧代 active 被新代压过，链头 done 后也不复�
       { GUARDIAN_LOG_DIR: dir },
     )
   const text = JSON.parse(start('c1').stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('handoff-261123000002-new.md'), text)
+  ok(text.includes('handoff-20261123000002-new.md'), text)
   ok(!text.includes('000001-old'), '旧代 active 不应被接手')
 
-  writeActiveHandoff(proj, 'handoff-261123000002-new.md', 'done', '2')
+  writeActiveHandoff(proj, 'handoff-20261123000002-new.md', 'done', '2')
   strictEqual(start('c2').stdout, '', '链头 done 后不应回落到旧 active')
 })
 
@@ -1292,7 +1292,7 @@ test('SessionStart：spawn 后继日志记录 parent_session_id、原交接作�
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-lineage-'))
   dirs.push(proj)
-  const name = 'handoff-261123000001-t1.md'
+  const name = 'handoff-20261123000001-t1.md'
   writeActiveHandoff(proj, name)
   writeClaimFile(proj, name, {
     by: sid('child'),
@@ -1316,7 +1316,7 @@ test('SessionStart：认领过期由新会话接管并留痕', () => {
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-takeover-'))
   dirs.push(proj)
-  const name = 'handoff-261123000001-t1.md'
+  const name = 'handoff-20261123000001-t1.md'
   writeActiveHandoff(proj, name)
   writeClaimFile(proj, name, {
     by: sid('old'),
@@ -1338,7 +1338,7 @@ test('SessionStart：清理不再 active 的交接认领', () => {
   const dir = setup()
   const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-prune-'))
   dirs.push(proj)
-  const name = 'handoff-261123000001-t1.md'
+  const name = 'handoff-20261123000001-t1.md'
   writeActiveHandoff(proj, name, 'done')
   const claim = writeClaimFile(proj, name, { by: sid('old') })
   runHook(
