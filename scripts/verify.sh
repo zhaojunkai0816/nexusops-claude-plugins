@@ -219,7 +219,7 @@ check_component_rules() {
   fi
 
   for checker in agent-check command-check; do
-    script="plugins/component-craft/scripts/$checker.py"
+    script="plugins/component-authoring/scripts/$checker.py"
     if [ ! -f "$script" ]; then
       echo "[FAIL] 组件机检脚本缺失：$script" >&2
       fail=1

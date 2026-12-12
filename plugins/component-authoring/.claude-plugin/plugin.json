@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "component-authoring",
+  "version": "0.4.0",
+  "description": "Claude 组件与载体规范：skill、command、agent md、hook、rules 的设计，加载体准入、协同编排与评审；插件级与项目级通用",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

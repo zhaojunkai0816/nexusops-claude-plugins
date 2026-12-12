@@ -103,8 +103,8 @@
     {
       "name": "harness",
       "source": "./plugins/harness",
-      "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、知识库治理、验证门禁、观测报告与自进化",
-      "version": "1.2.2"
+      "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
+      "version": "1.4.0"
     },
     {
       "name": "observability",
@@ -365,10 +365,16 @@
       "version": "1.9.1"
     },
     {
-      "name": "component-craft",
-      "source": "./plugins/component-craft",
-      "description": "组件（skill、command、agent）设计、评审评分与优化一体插件：designer 在隔离上下文写，reviewer 在隔离上下文评分，design 与 optimize 两个入口；插件级与项目级通用。",
-      "version": "0.1.2"
+      "name": "component-authoring",
+      "source": "./plugins/component-authoring",
+      "description": "Claude 组件与载体规范：skill、command、agent md、hook、rules 的设计，加载体准入、协同编排与评审；插件级与项目级通用",
+      "version": "0.4.0"
+    },
+    {
+      "name": "writing-style",
+      "source": "./plugins/writing-style",
+      "description": "中英文内容表达规范：AI 执行型操作手册、用户可见文本、中文句子歧义审查、英文去 AI 腔，保留原意与作者语气。管内容表达；组件载体与内容取舍归 component-authoring",
+      "version": "0.3.0"
     },
     {
       "name": "component-cli",

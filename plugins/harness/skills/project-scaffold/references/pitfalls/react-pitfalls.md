@@ -12,7 +12,7 @@
 
 ### 禁原生浏览器弹窗
 
-- 反例：`window.confirm('确定删除？')` / `alert()` / `prompt()` ——包括未保存离开的 `beforeunload`/route guard 里用原生 confirm
+- 反例：`window.confirm('确定删除？')` / `alert()` / `prompt()`，包括未保存离开的 `beforeunload`/route guard 里用原生 confirm
 - 正例：组件库确认弹窗：shadcn `AlertDialog`（`pnpm dlx shadcn@latest add alert-dialog`）/ antd `Modal.confirm`（经 `<App>` bridge）；确认按钮写具体动作（「删除笔记」非「确定」），破坏性操作配 danger 色，异步操作给按钮 loading + 防重复点击
 - **为什么**：原生弹窗不受设计令牌控制（暗色/圆角/字体全脱节），按钮文案与焦点/键盘行为不可定制，是 UI 一致性最显眼的破口；它也不属于「组件库只选一套」的体系内控件。
 
@@ -28,7 +28,7 @@
 
 - 反例：`padding: 12px 16px` / `width: calc(100% - 12px)` / `font-size: 14px`(布局间距/尺寸/字号裸 px)
 - 正例：走 spacing/尺寸 token(Tailwind spacing scale / 项目尺寸变量);token 定义行(`--x-h: 320px`)本身就是 px,合法
-- **为什么**:px 合法场景多(1px 边框、box-shadow 偏移、媒体查询),且 token 体系未必有对应值——机械层无法区分合法 px 与硬编码。所以布局 px 是 **WARN 提醒档**(hook 走 `additionalContext` 注入,Claude 知悉可酌情处理),硬编码色值才是 ERROR 拦截档(exit 2 强制修)。规则本:`ts-hardcoded-px-css`(ts 栈跨框架规则,`--stack react` 自动并入;白名单属性法,豁免 1px/0px、`--` 定义行、`styles/`)。
+- **为什么**:px 合法场景多(1px 边框、box-shadow 偏移、媒体查询),且 token 体系未必有对应值，机械层无法区分合法 px 与硬编码。所以布局 px 是 **WARN 提醒档**(hook 走 `additionalContext` 注入,Claude 知悉可酌情处理),硬编码色值才是 ERROR 拦截档(exit 2 强制修)。规则本:`ts-hardcoded-px-css`(ts 栈跨框架规则,`--stack react` 自动并入;白名单属性法,豁免 1px/0px、`--` 定义行、`styles/`)。
 
 ### `@reference` 不能用 `@/` 别名
 

@@ -1,6 +1,6 @@
 # 后端 Java 初始化标准
 
-> harness:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-architecture`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码——初始化禁业务代码），编码规范查 `java:java-coding-style`。
+> harness:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-architecture`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码，初始化禁业务代码），编码规范查 `java:java-coding-style`。
 
 ## 一、版本基线
 
@@ -25,11 +25,11 @@
 - **MyBatis-Plus 包路径**：3.5.17 起 `IService`/`ServiceImpl` 在 `com.baomidou.mybatisplus.spring.service(.impl)`，旧 `extension.service` 无兼容类。
 - **模块化**：starter 拆细，部分自动装配（如 H2 console）需显式引入对应 starter 才生效。
 
-**Java 25 特性口径**：语言特性全开——record / sealed / text block（17 起）+ 21 的 switch 模式匹配 / record patterns / `SequencedCollection` + 25 正式定稿的 compact source files & instance main、flexible constructor bodies、scoped values、module import declarations。
+**Java 25 特性口径**：语言特性全开：record / sealed / text block（17 起）+ 21 的 switch 模式匹配 / record patterns / `SequencedCollection` + 25 正式定稿的 compact source files & instance main、flexible constructor bodies、scoped values、module import declarations。
 
-虚拟线程按需开（Boot 配 `spring.threads.virtual.enabled=true`，IO 密集服务收益大，注意 synchronized 长持锁块会 pin 平台载体的老坑——字节数组缓冲/文件 IO 段优先挪出 synchronized）。
+虚拟线程按需开（Boot 配 `spring.threads.virtual.enabled=true`，IO 密集服务收益大，注意 synchronized 长持锁块会 pin 平台载体的老坑，字节数组缓冲/文件 IO 段优先挪出 synchronized）。
 
-**preview 特性禁进生产**（如 string templates——21 时是预览、后续版本已回撤，未定稿的 API 会随 JDK 升级破坏编译）。
+**preview 特性禁进生产**（如 string templates，21 时是预览、后续版本已回撤，未定稿的 API 会随 JDK 升级破坏编译）。
 
 ## 二、必配依赖
 

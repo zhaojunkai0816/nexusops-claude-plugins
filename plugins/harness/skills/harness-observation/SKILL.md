@@ -69,7 +69,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 
 | 信号 | 处置 |
 | --- | --- |
-| 漏触发 | 补触发词；写法加载 `component-craft:component-design` |
+| 漏触发 | 补触发词，按 skill description 的触发写法补 |
 | 过度触发 | 收紧 description 边界，用反例查询集测 |
 | 死 skill | 先排除近期才装、场景少见；合并下线需用户确认 |
 | 工具失败的反复失败命令 | 修环境，或把前置检查写进项目 `/project-workspace` 命令 |

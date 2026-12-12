@@ -115,7 +115,7 @@ project/
 
 ### 二.5 pre-commit 与 CI
 
-- `.pre-commit-config.yaml` 只做「快」的检查（ruff、文件卫生与 rev-pin 机检钩子，清单见 [pyproject-template.md](../templates/pyproject-template.md) 配套段）；mypy 与 pytest 放 CI——慢检查进 pre-commit 会让人绕钩子，闸门失效。
+- `.pre-commit-config.yaml` 只做「快」的检查（ruff、文件卫生与 rev-pin 机检钩子，清单见 [pyproject-template.md](../templates/pyproject-template.md) 配套段）；mypy 与 pytest 放 CI，慢检查进 pre-commit 会让人绕钩子，闸门失效。
 - 同构硬约束：pre-commit 的 ruff `rev` 与 `[dependency-groups] dev` 的 ruff 同一个 pin，漂移则本地绿 CI 红；`ruff-pin-sync` local hook 机检兜底，漂移即拦提交。
 - 配套段原样拷贝：`.pre-commit-config.yaml` 与 `scripts/check_ruff_pin.py` 从 [pyproject-template.md](../templates/pyproject-template.md) 配套段原样拷贝（块注释与镜像 URL 不剥不改），升级 ruff 时 pin 与 rev 同一提交一起改。
 - CI 是全量基线（不能只查改动），命令与本地全量逐字一致；本地内环只跑受影响集，交付前按全量触发条件再跑，不必逐字复刻 CI 全量：

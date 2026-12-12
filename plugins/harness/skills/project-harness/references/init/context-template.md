@@ -1,6 +1,6 @@
 # AGENTS.md / docs/ / MEMORY.md 上下文模板
 
-本文件是 `harness:project-harness` 生成 ML1 起点骨架时参照的纯模板骨架，不含生成判定；占位符 `<...>` 按项目实际填，不臆造，扫到真实信息就替换。判定与方法（docs 结构选型、陷阱分层、装配流程）在本 skill 其余 reference 与命令正文。载体分层只写地图与「AI 不知道就会写错」的事实，机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，why 与长尾在 `docs/`，同一事实只留一处、其他载体写指针，判据见同 skill 的 `references/collaboration/context-layering.md`。
+本文件是 `harness:project-harness` 生成 ML1 起点骨架时参照的纯模板骨架，不含生成判定；占位符 `<...>` 按项目实际填，不臆造，扫到真实信息就替换。判定与方法（docs 结构选型、陷阱分层、装配流程）在本 skill 其余 reference 与命令正文。载体分层只写地图与「AI 不知道就会写错」的事实，机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，why 与长尾在 `docs/`，同一事实只留一处、其他载体写指针，判据见同 skill 所在插件的 `references/loading-model.md`。
 
 ## AGENTS.md 骨架（约 100-200 行，地图而非手册）
 

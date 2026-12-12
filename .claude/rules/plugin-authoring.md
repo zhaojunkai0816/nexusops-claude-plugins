@@ -8,7 +8,7 @@ paths:
 
 # 插件编写团队约束
 
-> 按路径条件加载。通用结构（目录、manifest、hooks、commands、agents、skills、MCP、可移植路径）以官方 `plugin-dev` 插件为准；组件设计判据查 `component-craft:component-design`，写作查 `component-craft:writing-style`。本文件只写团队约束，以及和通用规范冲突时的裁定。
+> 按路径条件加载。通用结构（目录、manifest、hooks、commands、agents、skills、MCP、可移植路径）以官方 `plugin-dev` 插件为准；组件设计判据查 `component-authoring:component-design`，操作手册文体查 `writing-style:operational-writing`，中文表达查 `writing-style:chinese-prose`。本文件只写团队约束，以及和通用规范冲突时的裁定。
 >
 > - 仓库级流程：[`plugin-development.md`](plugin-development.md)；配置载体：[`plugin-config.md`](plugin-config.md)
 > - 裁定史：`docs/topics/20261021-plugin-development-notes.md`
@@ -88,7 +88,7 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 
 ## 十、Checklist
 
-组件自查门查 `component-craft:component-design` 第七节；本仓提交前清单见 [`plugin-development.md`](plugin-development.md) 第五节。此处只加三项：
+组件自查门查 `component-authoring:component-design` 第七节；本仓提交前清单见 [`plugin-development.md`](plugin-development.md) 第五节。此处只加三项：
 
 - [ ] `claude plugin validate plugins/<name>` 通过；manifest 与 marketplace 逐字一致。
 - [ ] 语料类改动先在单个组件上实测（重启后看 `/` 菜单与触发），再铺开。

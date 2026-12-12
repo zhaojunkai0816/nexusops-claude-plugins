@@ -22,7 +22,7 @@ rules 是项目自定的真相源。update 可以加减，但每项修改前必�
 
 ### 重复检测
 
-先跑 `nexusops-insight harness --root <项目根> --format json` 拿确定性清单（逐字重复、近重复、概念簇、跨 skill 重复、孤儿、路径噪音）。按 `harness:project-harness` 的 [context-layering.md](../collaboration/context-layering.md) 判读并提议，清单交用户确认后落盘。处置口径：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则加 `paths` 条件加载；提交、凭据、发版、安全四类保持常驻。
+先跑 `nexusops-insight harness --root <项目根> --format json` 拿确定性清单（逐字重复、近重复、概念簇、跨 skill 重复、孤儿、路径噪音）。按 `harness:project-harness` 所在插件的 [loading-model.md](../../../../references/loading-model.md) 判读并提议，清单交用户确认后落盘。处置口径：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则加 `paths` 条件加载；提交、凭据、发版、安全四类保持常驻。
 
 ### 体量分层
 

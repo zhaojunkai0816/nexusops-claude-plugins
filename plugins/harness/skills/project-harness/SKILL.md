@@ -6,7 +6,7 @@ user-invocable: false
 
 # 项目 harness 方法论
 
-本 skill 定消费项目的 harness 长什么样、怎么建、怎么保鲜、怎么优化，并定任务执行时的协作契约与代码探索口径。判断与裁定在正文，机械检查交脚本：先跑脚本拿清单，模型只做判读与用户确认。三个入口是 `/harness:init`、`/harness:update`、`/harness:optimize`，新项目先 `/harness:new-project` 落工程骨架。
+本 skill 定消费项目的 harness 长什么样、怎么建、怎么保鲜、怎么优化，并定任务执行时的协作契约与代码探索口径。判断与裁定在正文，机械检查交脚本：先跑脚本拿清单，模型只做判读与用户确认。
 
 ## 一、目标形态与载体分工
 
@@ -31,7 +31,7 @@ user-invocable: false
 
 memory 只放本机记忆：索引 `MEMORY.md` 配 `.claude/memory/`，两处都 gitignore；写入约定写项目 `AGENTS.md` 的「记忆」段，不另产 rules；团队知识写 rules、pitfalls 或 docs，不进 memory；机器私有值写 `project.local.yaml`。
 
-判两处是否重复、或要改载体结构时读 [context-layering](references/collaboration/context-layering.md)；只编辑单个文件不读。
+判两处是否重复、或要改载体结构时读 [loading-model](../../references/loading-model.md)；只编辑单个文件不读。
 
 ## 二、设计判定
 
@@ -65,23 +65,9 @@ memory 只放本机记忆：索引 `MEMORY.md` 配 `.claude/memory/`，两处都
 
 结构性代码问题先查 CRG 图谱，覆盖定义、调用链、影响面、执行路径、测试覆盖与跨仓找码；非代码文本用 Grep，图谱不索引这些语义。图谱定位不等于读码，动手前仍 Read 实现与其测试确认现状。
 
-CRG 不可用时走 [code-exploration](references/collaboration/code-exploration.md) 的降级链：deferred 工具先 ToolSearch 载入再调，调用报错才算不可用；此后正常 Grep 与 Read 干活。接入与补差加载 `code-review-graph:code-review-graph` skill 的「接入自理」。项目侧不产 `.claude/rules/code-exploration.md`，原则与硬约束进 `AGENTS.md` 的「代码探索」段；`repo_root` 共享配置放 `project.yaml` 的 `nexusops.code_review_graph`，绝对路径覆盖放 `project.local.yaml`。
+CRG 不可用时走 [code-exploration](references/collaboration/code-exploration.md) 的降级链：deferred 工具先 ToolSearch 载入再调，调用报错才算不可用；此后正常 Grep 与 Read 干活。项目侧不产 `.claude/rules/code-exploration.md`，原则与硬约束进 `AGENTS.md` 的「代码探索」段；`repo_root` 共享配置放 `project.yaml` 的 `nexusops.code_review_graph`，绝对路径覆盖放 `project.local.yaml`。
 
-## 五、三个入口
-
-### 初始化：`/harness:init`
-
-先跑 `scripts/scan.py --format json` 拿项目现状（栈、配置键、memory、rules 体量、脚本引用面、docs 结构、hook 接线、版本开关、死链），再按 [assembly-decisions](references/init/assembly-decisions.md) 的装配决策清单（知识库、版本模块、CRG、提交溯源、分支保护、规则预设）用 AskUserQuestion 确认装配方案，然后落盘，最后用 `scripts/validate.py` 与 `scan.py` 复验并出报告。新项目先走 `/harness:new-project` 落工程骨架。
-
-### 增量同步：`/harness:update`
-
-按类别跑 `scripts/scan.py --section <类别>`，先看脚本输出，再读对应对账 reference 判读语义项。机械项可自动修；语义项与删除类改动必须用户点头。执行步骤见命令正文。
-
-### 质量优化：`/harness:optimize`
-
-盘点全部 harness 资产，做静态质量审查与成本、使用证据分析。分面派发与汇合流程见 `/harness:optimize` 命令正文；主会话汇合分级方案，用户确认后落地。
-
-## 六、脚本与校验
+## 五、脚本与校验
 
 - `scripts/scan.py`：确定性扫描配置键、memory、rules 体量、脚本引用面、docs 结构、hook 接线、版本开关、死链、引用互指。`python3 scan.py [--root <项目根>] [--section <小节>|all] [--format json|text]`，退出 0 只表示扫描完成，不代表全绿。
 - `scripts/validate.py`：校验产物结构（AGENTS 必填节与占位符、workspace 命令步骤、project.yaml 必落键）。`python3 validate.py agents|workspace|config <目标>`，退出 1 有 ERROR。
@@ -90,11 +76,11 @@ CRG 不可用时走 [code-exploration](references/collaboration/code-exploration
 
 模板在 [references/templates/](references/templates/)，Gate1 转发 hook 模板在 `references/templates/githooks/`，落盘时用。
 
-版本方法与提交前版本冻结门禁读 `harness:version-management` 的 `references/versioning.md`；该 skill 禁自动加载，直接 Read。默认装三件：署名校验 [check-ai-signature.sh](references/scripts/check-ai-signature.sh) 挂 commit-msg；提交门禁 [commit-gate.sh](references/scripts/commit-gate.sh) 挂 pre-commit；会话溯源 [provenance.mjs](references/scripts/provenance.mjs) 挂 commit-msg 与 post-commit。
+版本号改动集中在发版脚本，提交前冻结版本。默认装三件：署名校验 [check-ai-signature.sh](references/scripts/check-ai-signature.sh) 挂 commit-msg；提交门禁 [commit-gate.sh](references/scripts/commit-gate.sh) 挂 pre-commit；会话溯源 [provenance.mjs](references/scripts/provenance.mjs) 挂 commit-msg 与 post-commit。
 
-陷阱分三层：红线精选与索引放 `.claude/rules/known-bad-patterns.md`，自动加载；完整清单放 `.claude/pitfalls/<stack>-pitfalls.md`，按需读；底稿在 `harness:project-scaffold` 的 `references/pitfalls/`，由 init 自 seed。python 与 go 没有底稿，项目侧发现后填实。
+陷阱分三层：红线精选与索引放 `.claude/rules/known-bad-patterns.md`，自动加载；完整清单放 `.claude/pitfalls/<stack>-pitfalls.md`，按需读；陷阱底稿由 init 自 seed。python 与 go 没有底稿，项目侧发现后填实。
 
-## 七、reference 加载点
+## 六、reference 加载点
 
 按决策点加载，做到哪步读哪份，没做到的不读。
 
@@ -115,7 +101,47 @@ CRG 不可用时走 [code-exploration](references/collaboration/code-exploration
 - AGENTS 与全局物料：[update-project-map](references/sync/update-project-map.md)，不同步 AGENTS 或项目组件时不读
 - 退役契约对账：[retired-contracts](references/collaboration/retired-contracts.md)
 
-## 八、红线
+## 七、AI 协作资产架构
+
+诊断项目里 skill、command、agent、hook、rules、脚本、docs 的组织结构与加载层，找出重复、错层、缺失自动化与形态错位，给出大胆重构方案。默认只诊断；用户要求落地才动文件。
+
+五层模型与同一事实只留一份的判据见 [loading-model](../../references/loading-model.md)。逐维细则读 [audit-dimensions.md](references/architecture/audit-dimensions.md)；出重构动作与迁移顺序读 [redesign-playbook.md](references/architecture/redesign-playbook.md)。
+
+六步：
+
+1. 资产盘点：跑 `scripts/architecture-scan.py`，扫常驻面、组件面、知识面与脚本面。
+2. 加载层地图：每个资产定主层与触发；每个事实定正典载体。
+3. 重复与缺口检测：按重复、冲突、缺失、自动化缺口四类归档。
+4. 架构诊断：按八维逐项判；按域 fan-out，主会话合并去重。
+5. 大胆重构方案：每个资产给保留、合并、拆分、搬层、改名、删除、新建。
+6. 确认与落地：默认只诊断；删除、合并、改名、拆分、搬移逐项确认，按 expand-contract 落地。
+
+八维一句话：
+
+| 维度 | 核心问题 |
+| --- | --- |
+| 组织结构 | 每个资产有唯一 owner、主层、消费者吗？ |
+| 形态选型 | rule、skill、command、agent、script、hook、MCP 落对了吗？ |
+| 内容 | 只写 AI 不知道的程序性知识吗？判据四要素齐吗？ |
+| 格式 | frontmatter、标题、列表、链接、机检合规吗？ |
+| 加载与重复 | 同一事实只在一个加载域出现一次吗？ |
+| 自动化 | 确定性检查进脚本或 hook 了吗？ |
+| 接线与协同 | command 到 agent、agent 到 skill、hook 到脚本的契约齐吗？ |
+| 上下文预算 | 常驻层、激活层、派发层、按需层在预算内吗？ |
+
+八条硬判据：自动加载层不重复；方法论与工作流隔离；冗余默认删；能自动化就自动化；形态边界清楚；评审先看结构；command 不写跨入口矩阵；面向 AI 写作。命中任一条必须给结构动作，不留「观察」。
+
+按域 fan-out 时每域独立上下文，返回 `path:line`、维度、严重度、加载层、证据、建议动作与置信度；主会话按「资产路径加行号加维度」去重，矛盾标 `CONFLICT`，跨域重复按事实到正典层收敛。
+
+## 八、组件与载体评审
+
+评审项目自建或挂载插件的组件时，先做结构盘点，再走五视角，分阻断项与非阻断项，过硬门后评分。类型专属检查项按被评组件自己的自查门对照，不另立一份类型规范。
+
+完整的证据规则、结构盘点、五视角、硬门、scorecard 与项目面全量审查读 [component-review/review.md](references/component-review/review.md)；只做架构审查不读。
+
+评审在独立上下文执行，由调用方派只读评审员，只写报告。设计规范与行文规范在各自组件里，本 skill 只定评审口径。
+
+## 九、红线
 
 - 方法论与执行分离：本 skill 只放设计与口径，执行步骤归三个 harness 命令；项目专属内容（部署、主题、架构）不进本 skill。
 - 不复制其他方法论 skill 的内容，需要时用完整 `插件:skill` 加载；不凭记忆，以 reference 原文为准。

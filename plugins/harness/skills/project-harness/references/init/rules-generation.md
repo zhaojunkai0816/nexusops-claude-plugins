@@ -6,7 +6,7 @@
 
 - 不生成 `.claude/rules/context-layering.md`：它是插件侧维护 AI 上下文的方法论，项目不消费。
 - 载体边界（什么放 AGENTS / rules / pitfalls / docs、同域唯一、条件加载）由 AGENTS.md 模板的「上下文分层」段承载，生成 AGENTS.md 时保留该段。
-- 需要完整判据时按需加载 `harness:project-harness` 的 `references/collaboration/context-layering.md`，不复制进项目。
+- 需要完整判据时按需加载 `harness:project-harness` 所在插件的 `references/loading-model.md`，不复制进项目。
 - 场景规则可加 `paths`（如模块专属红线），提交、凭据、发版、安全保持常驻。
 
 ## verification-gates.md

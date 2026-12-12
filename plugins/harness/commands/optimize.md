@@ -47,8 +47,8 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 
 - 派 `harness:context-auditor` 审常驻上下文与配置面：AGENTS.md、CLAUDE.md、rules、memory、hooks 与 settings 的重复、陈旧、路径噪音、墓碑句、链接可达与引用结构。给项目根、范围、报告目录、`scan.md`、`insight.json` 与 `xref.json` 路径。
 - 派 `harness:knowledge-auditor` 审知识面：docs 的结构、入链可达、孤儿文档、死链、文头三键、墓碑句、保鲜与需求及 spec 重复。给项目根、范围、报告目录、`scan.md`、`docs-check.json` 与 `insight.json` 路径。
-- 派 `component-craft:reviewer` 审项目组件面：给项目根、范围（`.claude/skills`、`.claude/commands`、`.claude/agents`）、报告路径 `<报告目录>/audit-component.md`，以及 `scan.md` 与 `insight.json` 作底稿。它逐件评审并跨组件核对，标出与挂载插件能力重叠的候选。未装 component-craft 时按组件面清单人工审。
-- harness 审查员先读确定性 JSON 的 findings，再用 `file:line` 证据复核；JSON 缺失时纯人工审并标「无确定性底稿」。组件面由 `component-craft:reviewer` 出等级、分项与返工项。
+- 派 `harness:reviewer` 审项目组件面：给项目根、范围（`.claude/skills`、`.claude/commands`、`.claude/agents`、`.claude/rules`、hooks）、报告路径 `<报告目录>/audit-component.md`，以及 `scan.md` 与 `insight.json` 作底稿。它逐件评审并跨组件核对，标出与挂载插件能力重叠的候选。未装 component-authoring 时机检项标未验，其余照常。
+- harness 审查员先读确定性 JSON 的 findings，再用 `file:line` 证据复核；JSON 缺失时纯人工审并标「无确定性底稿」。组件面由 `harness:reviewer` 出等级、分项与返工项。
 - 某方向资产多时按 scope 分批派同一个 agent（如组件面按 skills、commands、agents 分三批），报告加批次后缀，主会话按方向合并。默认串行避免并发子代理触发限流，需要缩短时长时可并行。
 - 报告落 `audit-context.md`、`audit-knowledge.md`、`audit-component.md`。
 - 完成判据：每个方向都有「查过 / 命中」结论与 `file:line` 证据；scope 外的方向写「不在本次范围」，不报假阳性。

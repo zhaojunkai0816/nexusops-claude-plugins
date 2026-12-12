@@ -94,7 +94,7 @@ run_python() {
   }
   run "$py" -m unittest discover -s scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/harness/scripts/tests -p 'test_*.py'
-  run "$py" -m unittest discover -s plugins/component-craft/scripts/tests -p 'test_*.py'
+  run "$py" -m unittest discover -s plugins/component-authoring/scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/agile-dev/scripts/tests -p 'test_*.py'
 }
 

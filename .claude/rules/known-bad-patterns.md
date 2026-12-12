@@ -1,6 +1,6 @@
 # 插件反模式红线（known-bad-patterns）
 
-> 常驻红线层（会话自动加载）：只放判定句与指针，目标 ≤130 行。完整判例（反例 → 为什么错 → 正例 → 边界）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）；方法论在 `component-craft` 三个 skill 与官方 `plugin-dev`。Hook 专属反模式（H01–H30）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)。条目编号稳定，跨文件按「反模式 N」引用。
+> 常驻红线层（会话自动加载）：只放判定句与指针，目标 ≤130 行。完整判例（反例 → 为什么错 → 正例 → 边界）在 [`.claude/pitfalls/plugin-authoring-pitfalls.md`](../pitfalls/plugin-authoring-pitfalls.md)（不自动加载）；方法论在 `component-authoring` 三个 skill 与官方 `plugin-dev`。Hook 专属反模式（H01–H30）在 [`.claude/pitfalls/hooks-pitfalls.md`](../pitfalls/hooks-pitfalls.md)。条目编号稳定，跨文件按「反模式 N」引用。
 
 ## 一、通用方法论 skill 自包含（P0）
 
@@ -20,11 +20,11 @@
 
 ## 五、skill description 必须有触发词（P0）
 
-写用户会自然说的关键词；写法见 `component-craft:component-design`「二、description」。
+写用户会自然说的关键词；写法见 `component-authoring:component-design`「二、description」。
 
 ## 六、SKILL.md 不宜过长（P1）
 
-目标 <500 行；超出把条件性细节移 references，拆分判据见 `component-craft:component-design`「四、结构与引用」。
+目标 <500 行；超出把条件性细节移 references，拆分判据见 `component-authoring:component-design`「四、结构与引用」。
 
 ## 七、hook 脚本静默、不阻塞 Claude（P0）
 
@@ -32,7 +32,7 @@
 
 ## 八、description 只写正向触发（P0）
 
-不写否定边界与归属路由；跨引用只允许顺序前置与必须换入口的语义区分；判据见 `component-craft:component-design`「二、description」。
+不写否定边界与归属路由；跨引用只允许顺序前置与必须换入口的语义区分；判据见 `component-authoring:component-design`「二、description」。
 
 ## 九、反模式/规范条目分级（P1）
 
@@ -76,11 +76,11 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 十九、skill description 短、祈使、正向触发在前（P0）
 
-只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `component-craft:component-design`「二、description」。
+只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `component-authoring:component-design`「二、description」。
 
 ## 二十、正文可读性与结构化（P0）
 
-单块 ≤500 字；标题用名词短语、不跳级；按语义拆合，不为过检拆碎；表格单格只装短语；排版四律：破折号焊接分句 = 0、粗体 ≤10 处/百正文行、命令进代码块、表格单格只装短语。判据见 `component-craft:writing-style`。
+单块 ≤500 字；标题用名词短语、不跳级；按语义拆合，不为过检拆碎；表格单格只装短语；排版四律：破折号焊接分句 = 0、粗体 ≤10 处/百正文行、命令进代码块、表格单格只装短语。判据见 `writing-style:operational-writing`，阈值以机检脚本为准。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -88,7 +88,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十二、reference 按消费者拆分（P1）
 
-一份 reference 服务 ≥3 种互不相干工作流就按消费者拆文件；跨文件引用写文件名 + 节名。判据见 `component-craft:component-design`「四、结构与引用」。
+一份 reference 服务 ≥3 种互不相干工作流就按消费者拆文件；跨文件引用写文件名 + 节名。判据见 `component-authoring:component-design`「四、结构与引用」。
 
 ## 二十三、配置 schema 只写一处（P0）
 
@@ -100,7 +100,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十五、上下文载体卫生（P0）
 
-同一事实同一加载域只留一份（AGENTS / rules / pitfalls / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `harness:project-harness` 的 `references/collaboration/context-layering.md`。
+同一事实同一加载域只留一份（AGENTS / rules / pitfalls / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `harness:project-harness` 所在插件的 `references/loading-model.md`。
 
 ## 二十六、living 文档只写现状（P0）
 

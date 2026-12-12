@@ -18,6 +18,7 @@
 | `/harness:init` | 已有项目 harness 初始化：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate1 与 CRG。 |
 | `/harness:update` | harness 增量同步：memory、rules、docs、AGENTS.md、项目 skills/commands/agents、运维脚本、观测台账的漂移对账。 |
 | `/harness:optimize` | harness 优化：盘点全部资产，静态质量审查加成本与使用证据，出保留、修、精简、合并、下线分级方案。 |
+| `/harness:architecture` | AI 协作资产架构：诊断 skill、command、agent、hook、rules 的组织与加载层，出目标架构与迁移清单。 |
 | `/harness:migrate` | 存量项目工程标准对账与迁移：按 project-scaffold 标准扫现状、补缺、做版本漂移迁移、冒烟复验。 |
 | `/harness:knowledge-organize` | 知识库整理到规范态：全库审计、一次确认、格式规范化、分组归位、按域补全、复核验收。 |
 | `/harness:knowledge-audit` | 知识库只诊断体检：确定性检查、审计六维、分级动作表与验收记分卡。 |
@@ -27,13 +28,22 @@
 
 | skill | 作用 |
 | --- | --- |
-| `harness:project-harness` | 项目 harness 与协作规范方法论：上下文分层、验证门禁、机制 rules、协作契约与置信度路由、memory、陷阱三层、代码探索、模板、同步与优化口径；由 init/update/optimize 加载。 |
+| `harness:project-harness` | 项目 harness 与协作规范方法论：上下文分层、验证门禁、机制 rules、协作契约与置信度路由、memory、陷阱三层、代码探索、资产架构与加载层重构、组件与载体评审、模板、同步与优化口径；由 init/update/optimize/architecture 加载。 |
 | `harness:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/standards。 |
 | `harness:version-management` | 版本管理方法论（选装，禁自动加载）：SemVer、提交规范、功能点变更记录、发版与 Gate1 版本门禁；开关在 `project.yaml` 的 `nexusops.version.enabled`。 |
 | `harness:harness-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
 | `harness:harness-observation` | 自进化观测：对全局观测台账出维护视角报告（消费总览、死 skill、漏触发、过度触发、纠正密度），驱动 description 调优。 |
 | `harness:harness-self-improving` | 学习闭环：五类学习事件提取、落既有载体、稳定模式两类沉淀与效果回写。 |
 | `harness:worktree-integration` | worktree 集成协议：派生、同步、合回、冲突解决与清理；按分支状态选快进或 merge，有台账不随意 rebase。 |
+
+### 入口分工
+
+| 入口 | 管什么 |
+| --- | --- |
+| `/harness:init`、`/harness:new-project` | 冷启动建骨架与上下文 |
+| `/harness:update` | 机械漂移对账 |
+| `/harness:optimize` | 逐资产质量、成本与使用证据 |
+| `/harness:architecture` | 组织结构、加载层、跨层重复、形态选型与迁移 |
 
 ### agent
 
@@ -44,6 +54,7 @@
 | `harness:knowledge-auditor` | 知识库与文档面审查：查 docs 结构、入链可达、孤儿文档、死链、文头三键、墓碑句与保鲜。 |
 | `harness:knowledge-author` | 知识文档只读起草与重写：按深度契约与域方法论取证，产出草稿、diff 或只列发现，交主会话落盘。 |
 | `harness:gate-reviewer` | 高风险知识载体独立盲审：`omitClaudeMd: true` 且只读，按五道门核查知识该留项目还是进插件库。 |
+| `harness:reviewer` | 项目组件评审员：只读评审 skill、command、agent、hook、rules，出 scorecard 与返工清单。 |
 
 ### hook
 

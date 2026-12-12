@@ -29,11 +29,12 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
   repo-prose-structure    正文块 ≤500 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式二十；
-                          拆小节或精简，禁为过检拆碎列表——语感判据归 component-craft:writing-style 的「列表的拆和并」）
+                          拆小节或精简，禁为过检拆碎列表——语感判据归
+                          writing-style:operational-writing 的「列表的拆和并」）
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
-                          harness:project-harness 的 references/collaboration/context-layering.md）
+                          harness:project-harness 所在插件的 references/loading-model.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:project-harness 的
                           references/collaboration/retired-contracts.md 改现行口径；ADR 等历史载体豁免
   repo-output-badge       脚本用户可见输出禁 emoji / 对勾 / 叉号 / 三角等视觉符号；判定行只用
@@ -538,7 +539,7 @@ RULE_LABELS = {
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
 RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
-    "repo-prose-structure": "超限拆小节或精简；禁为过检拆碎列表（语感判据见 component-craft:writing-style）",
+    "repo-prose-structure": "超限拆小节或精简；禁为过检拆碎列表（语感判据见 writing-style:operational-writing）",
     "repo-prose-layout": "启发式：小节段落拆细、深层列表改子节、伪标题改 ###；是否该拆需语义判断",
     "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR 属历史不改",
 }
