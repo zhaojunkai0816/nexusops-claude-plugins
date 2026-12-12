@@ -104,7 +104,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "3.1.1"
+"version": "3.1.1"
     },
     {
       "name": "observability",
@@ -174,7 +174,7 @@
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
       "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.7.10"
+      "version": "4.7.12"
     },
     {
       "name": "debug",
@@ -295,20 +295,20 @@
     {
       "name": "ui-style-presets",
       "source": "./external_plugins/ui-style-presets",
-      "description": "产品级风格预设卡库 + 选卡灌注 skill：84 品牌 DESIGN.md（Linear/Vercel/Stripe/Notion/Supabase 等）按点名或产品气质选卡，令牌灌进项目 DESIGN.md 作唯一视觉真相源。管风格锚定与令牌灌注；审美方向归 frontend-design，迭代检测归 impeccable，知识库归 ui-ux-pro-max，规格产出归 ui 插件",
-      "version": "0.1.1"
+      "description": "84 张品牌 DESIGN.md 预设卡 + 选卡灌注 skill：按点名或产品气质选卡，把颜色、字体层级、圆角与组件形态灌进项目 DESIGN.md 作视觉值锚；产品版式与密度不归本插件，由设计链的版式骨架决策决定",
+      "version": "0.1.2"
     },
     {
       "name": "ui-style-families",
       "source": "./external_plugins/ui-style-families",
-      "description": "7 套风格族设计系统包（agentic/application/artistic/bento/bold/brutalism/glassmorphism）+ 选族灌注 skill：按产品气质选族，令牌灌进项目 design-tokens.json。品牌风格卡归 ui-style-presets；审美方向归 frontend-design",
-      "version": "0.1.0"
+      "description": "7 套风格族设计系统包（agentic/application/artistic/bento/bold/brutalism/glassmorphism）+ 选族灌注 skill：按产品气质选族，把颜色、字体族、基础间距阶与圆角灌进项目 design-tokens.json；产品版式与密度不归本插件",
+      "version": "0.1.1"
     },
     {
       "name": "impeccable",
       "source": "./external_plugins/impeccable",
       "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 62 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design，规格/独立评审归 ui 插件",
-      "version": "4.8.4"
+      "version": "4.8.5"
     },
     {
       "name": "antd",
@@ -356,7 +356,7 @@
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.1.7"
+      "version": "2.1.9"
     },
     {
       "name": "chrome-devtools-mcp",

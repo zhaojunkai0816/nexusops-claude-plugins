@@ -39,13 +39,15 @@ const TOP_LEVEL = new Set([
   'typography',
   'rounded',
   'spacing',
+  'layout',
+  'density',
   'components',
 ])
 const TOKEN_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const COLOR_VALUE =
   /^(#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(.+\)|var\(--[a-z0-9-]+\)|transparent|currentColor)$/
 const REFERENCE = /^\{([a-z0-9-]+)\.([a-z0-9-]+)\}$/
-const REF_GROUPS = new Set(['colors', 'typography', 'rounded', 'spacing'])
+const REF_GROUPS = new Set(['colors', 'typography', 'rounded', 'spacing', 'layout', 'density'])
 const TYPOGRAPHY_KEYS = new Set([
   'fontFamily',
   'fontSize',
@@ -89,7 +91,7 @@ export function validateTokens(tokens) {
   if (!isPlainObject(tokens.colors) || Object.keys(tokens.colors).length === 0) {
     errors.push('colors 必须是非空对象')
   }
-  for (const group of ['colors', 'rounded', 'spacing']) {
+  for (const group of ['colors', 'rounded', 'spacing', 'layout', 'density']) {
     validateSimpleGroup(tokens, group, errors, group === 'colors')
   }
   validateColorsDark(tokens, errors)
@@ -129,7 +131,7 @@ function validateColorsDark(tokens, errors) {
 }
 
 /**
- * 校验 colors / rounded / spacing 这类扁平字符串分组。
+ * 校验 colors / rounded / spacing / layout / density 这类扁平字符串分组。
  * @param {object} tokens - 令牌对象。
  * @param {string} group - 分组名。
  * @param {string[]} errors - 错误收集数组。
@@ -268,6 +270,12 @@ export function renderCss(tokens, format = 'tailwind') {
   for (const [name, value] of Object.entries(tokens.spacing ?? {})) {
     lines.push(`  --spacing-${name}: ${value};`)
   }
+  for (const [name, value] of Object.entries(tokens.layout ?? {})) {
+    lines.push(`  --layout-${name}: ${value};`)
+  }
+  for (const [name, value] of Object.entries(tokens.density ?? {})) {
+    lines.push(`  --density-${name}: ${value};`)
+  }
   for (const [name, spec] of Object.entries(tokens.typography ?? {})) {
     if (format === 'tailwind') {
       if (spec.fontFamily !== undefined) {
@@ -328,6 +336,8 @@ export function renderTs(tokens) {
     typography: tokens.typography ?? {},
     rounded: tokens.rounded ?? {},
     spacing: tokens.spacing ?? {},
+    layout: tokens.layout ?? {},
+    density: tokens.density ?? {},
     components: resolveComponents(tokens),
   }
   return [
@@ -340,6 +350,8 @@ export function renderTs(tokens) {
     'export const typography = designTokens.typography',
     'export const rounded = designTokens.rounded',
     'export const spacing = designTokens.spacing',
+    'export const layout = designTokens.layout',
+    'export const density = designTokens.density',
     'export const components = designTokens.components',
     '',
   ].join('\n')

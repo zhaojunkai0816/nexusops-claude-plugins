@@ -18,7 +18,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 PRESETS_DIR = PLUGIN_ROOT / "presets"
 OUT_FILE = PLUGIN_ROOT / "skills" / "style-families" / "references" / "family-catalog.md"
 
-SUMMARY_LIMIT = 150
+SUMMARY_LIMIT = 60
 
 
 def parse_manifest(path: Path):
@@ -73,7 +73,8 @@ def main():
     lines = [
         "# 风格族目录",
         "",
-        "> 生成物，勿手改——由 `external_plugins/ui-style-families/scripts/gen_catalog.py` 从 `presets/*/manifest.json` 生成；",
+        "> 生成物，勿手改；由 `external_plugins/ui-style-families/scripts/gen_catalog.py` "
+        "从 `presets/*/manifest.json` 生成；",
         "> 上游同步后重跑刷新。选族命中后读该族包的 USAGE.md、design-tokens.json 与 tokens.css。",
         "",
         "| 族名（presets/<名>/） | 名称 | 类别 | 气质摘要 |",

@@ -40,12 +40,15 @@ function baseTokens() {
     },
     rounded: { md: '8px' },
     spacing: { md: '16px' },
+    layout: { 'page-max': 'none', form: '720px' },
+    density: { row: '36px', control: '32px' },
     components: {
       'button-primary': {
         backgroundColor: '{colors.primary}',
         textColor: '{colors.on-primary}',
         typography: '{typography.body}',
         rounded: '{rounded.md}',
+        height: '{density.control}',
         padding: '8px 14px',
       },
     },
@@ -74,6 +77,15 @@ test('invalid color value is rejected', () => {
   assert.ok(validateTokens(tokens).some((error) => error.includes('非法颜色值 blue')))
 })
 
+test('layout and density reject non-string or empty values', () => {
+  const tokens = baseTokens()
+  tokens.layout.form = 720
+  tokens.density.row = ''
+  const errors = validateTokens(tokens)
+  assert.ok(errors.some((error) => error.includes('layout.form: 值必须是非空字符串')))
+  assert.ok(errors.some((error) => error.includes('density.row: 值必须是非空字符串')))
+})
+
 test('unresolved component reference is rejected', () => {
   const tokens = baseTokens()
   tokens.components['button-primary'].backgroundColor = '{colors.missing}'
@@ -91,6 +103,8 @@ test('tailwind css emits theme variables and text token metadata', () => {
   assert.match(css, /--color-primary: #5e6ad2;/)
   assert.match(css, /--radius-md: 8px;/)
   assert.match(css, /--spacing-md: 16px;/)
+  assert.match(css, /--layout-page-max: none;/)
+  assert.match(css, /--density-row: 36px;/)
   assert.match(css, /--font-body: Geist Variable/)
   assert.match(css, /--text-body: 14px;/)
   assert.match(css, /--text-body--line-height: 1.5;/)
@@ -107,6 +121,9 @@ test('ts output resolves component references', () => {
   assert.match(ts, /"backgroundColor": "#5e6ad2"/)
   assert.match(ts, /"textColor": "#ffffff"/)
   assert.match(ts, /"fontSize": "14px"/)
+  assert.match(ts, /"height": "32px"/)
+  assert.match(ts, /export const layout = designTokens.layout/)
+  assert.match(ts, /export const density = designTokens.density/)
   assert.match(ts, /export const designTokens/)
 })
 

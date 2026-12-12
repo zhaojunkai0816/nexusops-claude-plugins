@@ -24,12 +24,15 @@
   },
   "rounded": { "md": "8px" },
   "spacing": { "md": "16px" },
+  "layout": { "page-max": "none", "form": "720px", "reading": "680px" },
+  "density": { "row": "36px", "header": "32px", "control": "32px", "control-sm": "28px" },
   "components": {
     "button-primary": {
       "backgroundColor": "{colors.primary}",
       "textColor": "{colors.on-primary}",
       "typography": "{typography.body-sm}",
       "rounded": "{rounded.md}",
+      "height": "{density.control}",
       "padding": "8px 14px"
     }
   }
@@ -37,14 +40,16 @@
 ```
 
 - 顶层允许键：`$schema` / `name` / `description` / `preset`。
-- 顶层结构键：`colors` / `typography` / `rounded` / `spacing` / `components`。
+- 顶层结构键：`colors` / `typography` / `rounded` / `spacing` / `layout` / `density` / `components`。
+- `layout` 放页面级宽度与容器：`page-max` / `form` / `reading` / `detail`。
+- `density` 放产品密度：表行、表头、单元格、控件高度。
 - 未知键校验失败。
 - 名称一律 kebab-case。
 - `colors` 必填且非空。
 - `typography` 每项至少 `fontFamily` + `fontSize`。
 - `fontWeight` / `lineHeight` / `letterSpacing` 可选。
 - `components` 值可用跨键引用。
-- 引用形式：`{colors.primary}` / `{typography.body-sm}` / `{rounded.md}` / `{spacing.md}`。
+- 引用形式：`{colors.primary}` / `{typography.body-sm}` / `{rounded.md}` / `{spacing.md}` / `{layout.form}` / `{density.control}`。
 - 禁引用其他组件（防循环）。
 
 ## 二、校验与生成
@@ -70,7 +75,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 
 - CSS：全局 CSS import 生成物。
 - Tailwind 4 下用语义类（`bg-primary` / `text-ink` / `rounded-md` / `font-body` / `text-body`）。
-- TS：`import { colors, designTokens } from '@/styles/generated/tokens.generated'`。
+- TS：`import { colors, layout, density, designTokens } from '@/styles/generated/tokens.generated'`。
   - 用于 className 表达不了的场景（图表配置、canvas、第三方组件 props）。
 - 组件 / 样式里不写令牌裸值，值只能来自生成物。
 
@@ -84,14 +89,15 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 
 ## 五、与 DESIGN.md / 预设卡
 
-- `DESIGN.md` 保留：视觉母题、方向、`preset:` 锚定理由、组件语义说明，不写具体令牌值。
-- 预设卡（`ui-style-presets`）的令牌值由主会话一次性转写进 `design-tokens.json`，`preset` 字段记卡名，此后以 JSON 为准。
+- `DESIGN.md` 保留：视觉母题、方向、`preset:` 锚定理由、组件语义说明，以及「版式骨架」决策（页面宽度、列表形态、页头形态、密度档位）；不写具体令牌值。
+- 版式骨架的数值落 `layout` / `density` 组；DESIGN.md 只写决策与理由，值以 JSON / 生成物为准。
+- 预设卡（`ui-style-presets`）只提供视觉值：颜色、字体层级、圆角、组件形态。营销面卡的 Layout、节距与容器宽不转写进 JSON。
 - 令牌值只认 JSON / 生成物，前端代码、评审、测试不读 DESIGN.md 取值。
 
 ## 六、存量迁移
 
 1. DESIGN.md frontmatter 的令牌键原样搬进根 `design-tokens.json`。
-   - 搬运键：`colors` / `typography` / `rounded` / `spacing` / `components` / `preset`。
+   - 搬运键：`colors` / `typography` / `rounded` / `spacing` / `layout` / `density` / `components` / `preset`。
 2. DESIGN.md 删除令牌值，保留叙述与 `preset:` 锚，链接 JSON。
 3. 全局 CSS 手写令牌块替换为 `@import './generated/tokens.generated.css'`。
 4. 项目自有别名映射（如 shadcn 变量）改为引用生成变量。
