@@ -263,41 +263,71 @@ if [ "$keep_worktree" = 1 ]; then
   exit 0
 fi
 
-# 清理只在合并成功路径执行，且先用祖先关系复核一次，避免误删未合入的分支。
-if ! git -C "$main_root" merge-base --is-ancestor "$branch" "$target_branch" 2>/dev/null; then
+# 清理只在合并成功路径执行。先用祖先关系复核；dev 被 rebase 时用 patch-id 兜底，
+# 确认内容已合入后再删，避免误删未合入的分支。
+merged_by_ancestry=0
+merged_by_content=0
+if git -C "$main_root" merge-base --is-ancestor "$branch" "$target_branch" 2>/dev/null; then
+  merged_by_ancestry=1
+elif [ -z "$(git -C "$main_root" cherry "$target_branch" "$branch" 2>/dev/null | grep '^+' || true)" ]; then
+  merged_by_content=1
+fi
+
+if [ "$merged_by_ancestry" = 0 ] && [ "$merged_by_content" = 0 ]; then
   echo "[WARN] 无法确认 ${branch} 已合入 ${target_branch}，跳过自动清理。" >&2
   echo "       手动核对后执行：git -C \"$main_root\" worktree remove \"$wt_path\" && git -C \"$main_root\" branch -d \"$branch\"" >&2
   exit 0
 fi
 
+if [ "$merged_by_content" = 1 ]; then
+  echo "已确认内容合入：祖先关系不成立，但 git cherry 确认 ${target_branch} 已包含该分支；继续清理。"
+fi
+
+# 删除 worktree 前先把交接文件复制到主工作区，避免随 worktree 一起删掉。
+if [ "$wt_path" != "none" ] && [ -d "$wt_path/.claude/handoff" ]; then
+  mkdir -p "$main_root/.claude/handoff"
+  cp -f "$wt_path"/.claude/handoff/*.md "$main_root/.claude/handoff/" 2>/dev/null || true
+  echo "已复制交接文件到 $main_root/.claude/handoff/"
+fi
+
 cleanup_ok=1
 if [ "$wt_path" != "none" ]; then
+  # 调用方通常在 worktree 内执行合并。先切到主工作区，才能安全移除。
   case "$PWD" in
     "$wt_path" | "$wt_path"/*)
-      echo "[WARN] 当前目录在待清理的 worktree 内，跳过自动移除：$wt_path" >&2
-      echo "       到主工作区执行：git -C \"$main_root\" worktree remove \"$wt_path\"" >&2
-      cleanup_ok=0
-      ;;
-    *)
-      # 不带 --force：有未提交改动或被锁定时 Git 会拒绝，保留现场。
-      if git -C "$main_root" worktree remove "$wt_path" 2>/dev/null; then
-        echo "[PASS] 已移除 worktree：$wt_path"
-      else
-        echo "[WARN] worktree 移除失败（可能有未提交改动或被锁定），已保留：$wt_path" >&2
-        cleanup_ok=0
-      fi
+      cd "$main_root"
+      echo "已切换到主工作区：$main_root"
       ;;
   esac
+  if git -C "$main_root" worktree remove "$wt_path" 2>/dev/null; then
+    echo "[PASS] 已移除 worktree：$wt_path"
+  elif [ -z "$(git -C "$wt_path" status --porcelain 2>/dev/null)" ]; then
+    # 只有 ignored 过程产物（如 .claude/logs）阻塞时，才用 --force；有未提交改动仍保留现场。
+    if git -C "$main_root" worktree remove --force "$wt_path" 2>/dev/null; then
+      echo "[PASS] 已移除 worktree（仅清理 ignored 过程产物）：$wt_path"
+    else
+      echo "[WARN] worktree 移除失败（可能被锁定），已保留：$wt_path" >&2
+      cleanup_ok=0
+    fi
+  else
+    echo "[WARN] worktree 有未提交改动，已保留：$wt_path" >&2
+    cleanup_ok=0
+  fi
 fi
 
 if [ "$cleanup_ok" = 1 ]; then
-  # 不带 -D：分支未合入时 Git 会拒绝。
-  if git -C "$main_root" branch -d "$branch" >/dev/null 2>&1; then
+  if [ "$merged_by_ancestry" = 1 ]; then
+    branch_delete_flag="-d"
+  else
+    branch_delete_flag="-D"
+  fi
+  if git -C "$main_root" branch "$branch_delete_flag" "$branch" >/dev/null 2>&1; then
     echo "[PASS] 已删除本地分支：$branch"
   else
     echo "[WARN] 本地分支删除失败，已保留：$branch" >&2
   fi
   git -C "$main_root" worktree prune >/dev/null 2>&1 || true
+  echo "下一步：如果当前 shell 在已删除的 worktree 内，执行 cd $main_root"
 else
   echo "       清理未完成，确认无误后手动执行：git -C \"$main_root\" worktree remove \"$wt_path\" && git -C \"$main_root\" branch -d \"$branch\"" >&2
 fi
