@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "writing-style",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "中英文内容表达规范：AI 执行型操作手册、用户可见文本、中文句子歧义审查、英文去 AI 腔，保留原意与作者语气。管内容表达；组件载体与内容取舍归 component-authoring",
   "author": {
     "name": "zhaojunkai"

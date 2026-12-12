@@ -28,9 +28,9 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-component-reference-target  插件内容中的本地 `插件:组件名` 引用目标存在（skills/agents/commands）；只校验
                           含连字符的组件名——单段 token（`jacoco:check` Maven goal、`code-review-graph:up`
                           Taskfile task）是工具命令不是组件引用；收录内容跳过（机器可判，防陈旧引用）
-  repo-prose-structure    正文块 ≤500 字、禁嵌套全角括号、标题不跳级/不承载正文（反模式二十；
-                          拆小节或精简，禁为过检拆碎列表——语感判据归
-                          writing-style:operational-writing 的「列表的拆和并」）
+  repo-prose-structure    标题跳级（ERROR）；正文块长、嵌套全角括号、标题字数（WARN 提示，
+                          语感判断，不阻塞；反模式二十；拆小节或精简，禁为过检拆碎列表——
+                          语感判据归 writing-style:operational-writing 的「列表的拆和并」）
   repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
   repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
@@ -52,10 +52,13 @@ WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）�
   repo-agent-readonly-tools  agent 正文自称只读/不落码（不落码/只返回内容/交调用方落盘/不落任何码）但 frontmatter
                           未声明 tools 或 disallowedTools——只读约束疑似未落工具层（W：执行型 agent 刻意继承
                           全量工具是各插件 README 在案设计，不含只读表述即不命中）
-  repo-prose-layout       正文排版启发式：小节段落体量、列表深度、伪标题
+  repo-prose-layout       正文排版启发式：小节段落体量、列表深度
                           （检测确定、是否该拆需判断；小节体量只计段落/引用块，列表项按行数
                           管体量。分号枚举、列表项长度等语感判据不机检——语感归 skill-design
                           方法论，见 docs/decisions/adr-20261206-style-check-boundary.md）
+  repo-link-direction     站内 markdown 链接单向无环：双向（A↔B）与多向环（A→B→C→A）WARN；
+                          reference 回指 SKILL.md WARN。处理：先判 owner，删非 owner 一侧回链，
+                          共享内容抽公共 owner。
   repo-user-facing-copy   hooks 字符串字面量里的用户可见文本含内部代号（档位 / 脚本名 / 团队缩写；
                           反模式二十四。字符串字面量提取是启发式——多行模板拼接可能漏检，误报用 allow 收口）
   repo-user-facing-verdict 命令/agent/skill 的摘要契约行出现评审枚举却没有结果语言翻译（反模式二十四；
@@ -194,6 +197,7 @@ LEGACY_RULE_IDS = {
     "R27": "repo-skill-reference-linked",
     "R28": "repo-host-launcher-sync",
     "R29": "repo-output-badge",
+    "R30": "repo-link-direction",
 }
 
 REPO_RULE_IDS = frozenset(LEGACY_RULE_IDS.values())
@@ -533,14 +537,16 @@ RULE_LABELS = {
     "repo-context-carrier": "常驻层语义近重复",
     "repo-stale-policy": "退役契约旧口径",
     "repo-prose-layout": "正文排版启发式",
+    "repo-link-direction": "站内链接方向",
     "repo-output-badge": "脚本输出视觉符号",
 }
 
 # 组头一次说清的处置指引（逐条重复只会淹没命中本身）
 RULE_HINTS = {
     "repo-tombstone": "逐条判类：本仓演进史→删句（历史进 git/ADR/状态段）/ 外部世界知识→保留",
-    "repo-prose-structure": "超限拆小节或精简；禁为过检拆碎列表（语感判据见 writing-style:operational-writing）",
-    "repo-prose-layout": "启发式：小节段落拆细、深层列表改子节、伪标题改 ###；是否该拆需语义判断",
+    "repo-prose-structure": "标题跳级改层级；块长、括号、标题字数是否该改按语感判，WARN 只定位",
+    "repo-prose-layout": "启发式：小节段落拆细、深层列表改子节；是否该拆需语义判断",
+    "repo-link-direction": "单向无环：入口→细节、消费者→owner、索引→页面；双向/多向环先判 owner，删非 owner 回链",
     "repo-stale-policy": "按 retired-contracts.md 改现行口径；ADR 属历史不改",
 }
 
@@ -671,6 +677,7 @@ PROSE_DOCS_SKIP = (
 PROSE_FILE_SKIP = set()
 LIST_ITEM_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+LINK_RE = re.compile(r'(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
 
 
 def _block_length(text):
@@ -825,7 +832,7 @@ def prose_files(plugins):
 
 
 def check_r19_prose_structure(plugins):
-    """repo-prose-structure：正文块 ≤300 字、禁嵌套全角括号、标题不跳级/不承载正文。"""
+    """repo-prose-structure：标题跳级（ERROR）；块长、嵌套括号、标题字数（WARN）。"""
     for rel_path, full in prose_files(plugins):
         try:
             text = read_text(full)
@@ -835,11 +842,11 @@ def check_r19_prose_structure(plugins):
         for start, _kind, body in blocks:
             length = _block_length(body)
             if length > PROSE_BLOCK_MAX:
-                problems.append(
+                warnings.append(
                     (
                         "repo-prose-structure",
                         f"{rel_path}:{start} 正文块 {length} 字 > {PROSE_BLOCK_MAX}"
-                        "（拆小节或精简；禁为过检把连贯内容拆碎）",
+                        "（提醒线，先看是否该拆小节；禁为过检把连贯内容拆碎）",
                     )
                 )
         reported = set()
@@ -847,10 +854,10 @@ def check_r19_prose_structure(plugins):
             if line_no in reported:
                 continue
             reported.add(line_no)
-            problems.append(
+            warnings.append(
                 (
                     "repo-prose-structure",
-                    f"{rel_path}:{line_no} 嵌套全角括号（深度 {depth}）——改写句子：逗号/冒号/拆句承接，不用列表",
+                    f"{rel_path}:{line_no} 嵌套全角括号（深度 {depth}）——能改写就改写，不为过检硬拆",
                 )
             )
         prev_level = None
@@ -858,10 +865,10 @@ def check_r19_prose_structure(plugins):
             if prev_level is not None and level > prev_level + 1:
                 problems.append(("repo-prose-structure", f"{rel_path}:{line_no} 标题跳级 H{prev_level}→H{level}"))
             if len(title) > PROSE_HEADING_MAX or title.endswith(("。", "！", "？")):
-                problems.append(
+                warnings.append(
                     (
                         "repo-prose-structure",
-                        f"{rel_path}:{line_no} 标题承载正文（{len(title)} 字）——标题短句化，内容下移正文",
+                        f"{rel_path}:{line_no} 标题较长或带句号（{len(title)} 字）——短句化是建议，按语感判",
                     )
                 )
             prev_level = level
@@ -901,7 +908,7 @@ def check_r20_command_boundary_matrix(plugins):
 
 
 def check_r21_prose_layout(plugins):
-    """repo-prose-layout：段落内联枚举、小节段落体量、列表深度、伪标题（WARN 启发式）。"""
+    """repo-prose-layout：小节段落体量、列表深度（WARN 启发式）。"""
     for rel_path, full in prose_files(plugins):
         try:
             text = read_text(full)
@@ -943,19 +950,87 @@ def check_r21_prose_layout(plugins):
                         f"{rel_path}:{line_no} 小节 {direct_paras} 直属段落/{end_line - line_no} 行——{action}",
                     )
                 )
-        streak = []
-        for start, kind, body in blocks:
-            if kind == "para" and re.match(r"^\*\*[^*]{1,40}\*\*[：:]", body):
-                streak.append(start)
-            else:
-                streak = []
-            if len(streak) == 3:
+
+
+def _link_sccs(graph):
+    """Tarjan：返回节点数 ≥2 的强连通分量（双向对与多向环）。"""
+    index = {}
+    low = {}
+    stack = []
+    on_stack = set()
+    result = []
+    counter = [0]
+
+    def visit(node):
+        index[node] = low[node] = counter[0]
+        counter[0] += 1
+        stack.append(node)
+        on_stack.add(node)
+        for nxt in graph.get(node, ()):
+            if nxt not in index:
+                visit(nxt)
+                low[node] = min(low[node], low[nxt])
+            elif nxt in on_stack:
+                low[node] = min(low[node], index[nxt])
+        if low[node] == index[node]:
+            comp = []
+            while True:
+                item = stack.pop()
+                on_stack.discard(item)
+                comp.append(item)
+                if item == node:
+                    break
+            if len(comp) > 1:
+                result.append(comp)
+
+    for node in graph:
+        if node not in index:
+            visit(node)
+    return result
+
+
+def check_r30_link_direction(plugins):
+    """repo-link-direction：站内 markdown 链接单向无环（WARN）。"""
+    files = [(rel, full) for rel, full in prose_files(plugins) if not rel.startswith("external_plugins/")]
+    file_set = {os.path.abspath(full) for _, full in files}
+    rel_of = {os.path.abspath(full): rel for rel, full in files}
+    graph = {}
+    for rel_path, full in files:
+        src = os.path.abspath(full)
+        try:
+            text = read_text(full)
+        except OSError:
+            continue
+        for _label, target in LINK_RE.findall(text):
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            raw = target.split("#", 1)[0].strip()
+            if not raw or not raw.endswith(".md"):
+                continue
+            dst = os.path.abspath(os.path.normpath(os.path.join(os.path.dirname(full), raw)))
+            if dst not in file_set:
+                continue
+            graph.setdefault(src, set()).add(dst)
+            if "/references/" in src.replace(os.sep, "/") and os.path.basename(dst) == "SKILL.md":
                 warnings.append(
                     (
-                        "repo-prose-layout",
-                        f"{rel_path}:{streak[0]} 连续伪标题段落——改用 ### 小节标题",
+                        "repo-link-direction",
+                        f"{rel_path} 回指 {rel_of.get(dst, os.path.relpath(dst, ROOT))}"
+                        "——reference 不反向挂入口；删回链或改由入口单向指向",
                     )
                 )
+    for comp in _link_sccs(graph):
+        members = sorted(rel_of.get(node, os.path.relpath(node, ROOT)) for node in comp)
+        if len(members) == 2:
+            detail = f"双向链接：{members[0]} ↔ {members[1]}"
+        else:
+            detail = f"多向环（{len(members)} 个文件互相可达）：{'、'.join(members)}"
+        warnings.append(
+            (
+                "repo-link-direction",
+                f"{detail}——先判 owner，删非 owner 一侧回链；共享内容抽公共 owner",
+            )
+        )
 
 
 def check_r22_user_facing_copy(plugins):
@@ -1937,6 +2012,7 @@ def main():
     check_r19_prose_structure(plugins)
     check_r20_command_boundary_matrix(plugins)
     check_r21_prose_layout(plugins)
+    check_r30_link_direction(plugins)
     check_r22_user_facing_copy(plugins)
     check_r23_context_carrier()
     check_r24_stale_policy(plugins)

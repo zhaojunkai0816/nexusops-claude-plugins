@@ -10,8 +10,10 @@ frontmatter：
   - description 含否定边界词 / 归属路由 → ERROR；出现步骤字样 → WARN
   - description 用箭头串起多步 → WARN（流程总结；存量普遍这么写，先提醒，清零后升 ERROR）
   - description >1024 字符 → WARN（agent 无官方硬限，取 skill 同口径做团队提醒）
-  - 插件子代理忽略 permissionMode / hooks / mcpServers / initialPrompt → ERROR
+  - 插件子代理忽略 permissionMode / hooks / mcpServers → ERROR
     （写进插件 agents/ 不生效且不报错；非插件路径降为 WARN）
+  - initialPrompt 仅对主会话 agent（--agent）有效，插件子代理忽略 → WARN
+    （官方 claude-security 用它跑主会话；脚本不区分上下文，只提醒核对用途）
   - 未知字段 → WARN（Claude Code 静默忽略）
   - tools 与 disallowedTools 重复条目 → WARN（重复条目会被移除）
   - tools 为空、model / memory / omitClaudeMd 取值异常 → ERROR
@@ -20,7 +22,7 @@ frontmatter：
 
 正文：
   - 正文提到机检脚本名却没给隔离上下文能定位的路径 → WARN（委派信息自包含；路径写法不止一种，只提醒）
-  - 正文 <500 或 >3000 字符 → WARN（复杂角色可超，先看是否该拆）
+  - 正文 <500 或 >6000 字符 → WARN（复杂角色可超，先看是否该拆；官方 agent 中位数约 3500）
   - 正文声称只读 / 不落码但未声明 tools 或 disallowedTools → WARN
   - 硬编码绝对路径 → WARN
   - 配置取值指引句（「看/读/速查 … project.yaml〈键〉」）→ ERROR
@@ -185,9 +187,9 @@ def as_list(data: Dict[str, object], key: str) -> List[str]:
 
 
 def is_plugin_agent(path: str) -> bool:
-    """判断 agent 文件是否位于插件 agents/ 目录。"""
+    """判断 agent 文件是否位于插件根 agents/ 目录（不把 skills/*/agents 当插件代理）。"""
     normalized = path.replace(os.sep, "/")
-    return "/agents/" in normalized and ("/plugins/" in normalized or "/external_plugins/" in normalized)
+    return bool(re.search(r"/(?:plugins|external_plugins)/[^/]+/agents/[^/]+\.md$", normalized))
 
 
 def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], warnings: List[str]) -> None:
@@ -245,12 +247,16 @@ def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], war
         warnings.append(f"skills 预加载 {len(skills)} 个（上限 32）")
 
     for key in sorted(PLUGIN_IGNORED_KEYS):
-        if key in data:
-            message = f"字段「{key}」对插件子代理忽略，写了也不生效"
-            if is_plugin_agent(path):
-                errors.append(message)
-            else:
-                warnings.append(message)
+        if key not in data:
+            continue
+        if key == "initialPrompt":
+            warnings.append("字段「initialPrompt」仅对主会话 agent（--agent）有效，插件子代理忽略；按用途核对")
+            continue
+        message = f"字段「{key}」对插件子代理忽略，写了也不生效"
+        if is_plugin_agent(path):
+            errors.append(message)
+        else:
+            warnings.append(message)
 
     for key in sorted(set(data) - OFFICIAL_KEYS):
         warnings.append(f"未知字段「{key}」会被静默忽略")
@@ -282,9 +288,9 @@ def check_body(body: str, errors: List[str], warnings: List[str]) -> None:
     """检查体量、硬编码路径与配置取值指引句。"""
     length = len(body)
     if length < 500:
-        warnings.append(f"正文 {length} 字符（目标 500-3000，可能缺少流程或输出契约）")
-    elif length > 3000:
-        warnings.append(f"正文 {length} 字符（目标 500-3000，复杂角色可超，先看是否该拆角色或移条件性知识进 skill）")
+        warnings.append(f"正文 {length} 字符（提醒线 500-6000，可能缺少流程或输出契约）")
+    elif length > 6000:
+        warnings.append(f"正文 {length} 字符（提醒线 500-6000，复杂角色可超，先看是否该拆角色或移条件性知识进 skill）")
     if SCRIPT_NAME_RE.search(body) and "${CLAUDE_PLUGIN_ROOT}" not in body and "Glob" not in body:
         warnings.append(
             "正文提到机检脚本名，但没给隔离上下文能定位的路径（用 ${CLAUDE_PLUGIN_ROOT}/scripts/ 或写明用 Glob 定位）"
@@ -338,9 +344,8 @@ def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
         if os.path.isfile(path) and path.endswith(".md"):
             targets.append(path)
         elif os.path.isdir(path):
-            found = sorted(glob.glob(os.path.join(path, "agents", "*.md")))
-            if not found:
-                found = sorted(glob.glob(os.path.join(path, "**", "agents", "*.md"), recursive=True))
+            found = sorted(glob.glob(os.path.join(path, "**", "agents", "*.md"), recursive=True))
+            found = [item for item in found if is_plugin_agent(item)]
             if not found and os.path.basename(path.rstrip(os.sep)) == "agents":
                 found = sorted(glob.glob(os.path.join(path, "*.md")))
             if found:

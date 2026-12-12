@@ -43,7 +43,8 @@ command 是用户敲 `/插件:名` 才触发的一次性入口。正文不调用
 | `disable-model-invocation` | 禁带，实测连用户 `/` 菜单一并藏掉 |
 
 - 文件名即命令名，kebab-case，无 `name` 字段。
-- 随命令分发、模型要读的参考文档放插件根 `references/`，由脚本复制或写进产物的模板与资产放插件根 `assets/`，正文用相对路径引用。禁放 `commands/` 子目录。
+- 随命令分发、模型要读的参考文档放插件根 `references/`，由脚本复制或写进产物的模板与资产放插件根 `assets/`，正文用行内代码路径加触发句引用。禁放 `commands/` 子目录。
+- 引用方向单向：command 指向 references 或 skill；reference 不回指 command。跨入口只写重定向，不写双向矩阵。
 
 ## 四、参数与交互
 

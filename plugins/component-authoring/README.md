@@ -40,7 +40,9 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 
 ## 组合与预载
 
-- designer 按简报里的组件类型加载一个设计 skill，再按 `writing-style:operational-writing` 写正文。
+- designer 按简报里的组件类型加载一个设计 skill，再按 `writing-style:operational-writing` 写正文；存量修改模式按设计 skill 的自查门列清单并逐项改。
+- 批量修存量组件：主会话按组件分派 designer，一个子代理一个组件；designer 管结构、契约与内容取舍。
+- 纯文体批次派 `writing-style:document-editor`，只改表达，不改结构；两段可串行，先结构后文体。
 - 评审由 `harness:reviewer` 在独立上下文完成，不锚定写作者。
 - skill 之间零引用；组合只在 agent 预载与 command 委派层发生。
 

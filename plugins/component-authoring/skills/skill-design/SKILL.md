@@ -65,6 +65,7 @@ skill 是一类任务的可复用方法论。description 常驻，正文在触�
 - 每个 reference 写清什么时候读、读哪一份、读完产出什么。只有路径没有加载触发，等于没写。
 - 必读内容不进 reference。拿掉全部 reference 后正文仍能完成核心任务，正文才算合格。
 - reference 不回指自身 SKILL.md，不复制正文，不承担跨 skill 路由。
+- 引用方向单向：SKILL.md 指向 reference；reference 不互链、不回指。两个 reference 互相需要时，抽公共 reference 或指定 owner，不改成一侧回链。
 - 同一规则只放一处。正文与 reference 重复、两个 reference 重复、跨组件复制同一份 reference，都是漂移源。
 - skill 不点名其他 skill，不写「加载 X」。跨角色组合由 agent 预载与 command 委派完成。
 

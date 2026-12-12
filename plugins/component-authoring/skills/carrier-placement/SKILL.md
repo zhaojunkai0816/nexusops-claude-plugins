@@ -58,6 +58,19 @@ user-invocable: false
 - 同一份 reference 只服务一个 skill；要被两个以上 skill 共读，先判它是方法论还是数据。方法论上提成独立 skill，小数据允许各留一份并写投影声明。
 - 一份 reference 服务三种以上互不相干的工作流，按消费者拆文件。
 
+### 链接方向
+
+引用是一张有向无环图，不是关系网。合法方向只有三种：
+
+- 入口到细节：SKILL.md / command / agent 指向 reference。
+- 消费者到 owner：引用共享契约的一方指向 owner。
+- 索引到页面：README / docs 索引指向页面。
+
+- 禁 A 指向 B 且 B 指向 A，也禁 A 指向 B、B 指向 C、C 指向 A。
+- 两边都要指向对方时，先判事实归谁：owner 写事实，另一边只留单向指针。
+- 共享内容抽到公共 owner，双方都指向它，不互指。
+- reference 不回指自身 SKILL.md，不互链；跨 skill 路由不进 reference。
+
 ## 四、知识载体分工
 
 | 内容 | 载体 |

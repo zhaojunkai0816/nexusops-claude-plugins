@@ -33,7 +33,7 @@ nexusops-knowledge audit --root <项目根> --format json
 
 nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `docs` 与 `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` 与 `freshness.exclude` 读取后传入，配置解析交 CLI。
 
-- 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:project-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准。格式基线：正文块 ≤500 字、无嵌套全角括号、标题不跳级、无超长小节；过程产物指 `.claude/specs|todo|plans|reports`。
+- 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:project-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准。格式基线：标题不跳级、引用可解析；块长、括号、小节长度按语感判，机检只定位计数；过程产物指 `.claude/specs|todo|plans|reports`。
 - 覆盖分析用 CRG（`get_minimal_context_tool`、`list_communities_tool`、`list_flows_tool`）取模块与链路清单，对照 `docs/services/` 契约语义与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本、CRG 为准，不算文档缺口。CRG 不可用则扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号。
 - 语义评审默认关；用户要求或变更面大时提议，跑前报预估量。开启时逐篇读正文加一跳引用，只报矛盾、过期、双真相源、越界四类，`confirmed` 文档只给 diff。
 
@@ -78,7 +78,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 对 `docs/` 下知识文档统一格式；文头键、blockquote 用法、相对链接与正文结构的细则读 `harness:project-knowledge` 的 `references/content.md`「文头元数据」与「写法细则」，按 `nexusops-knowledge docs new` 的生成骨架填充。
 
 - 入口 README（`docs/README.md` 与目录 README）是导航载体，不写 frontmatter；`docs/README.md` 维护目录表、知识地图与跨目录约定，不逐目录建 README。
-- 正文排版按「拆小节 → 拆子列表 → 拆段落」拆分，嵌套全角括号清零；命中用 `nexusops-knowledge audit` 的 prose 指标定位。
+- 正文排版按「拆小节 → 拆子列表 → 拆段落」拆分；嵌套全角括号能改写就改写，不为过检硬拆。块长、括号、标题字数按语感判，机检只定位计数。
 - 找具体文件用 `rg` 搜文件名或 frontmatter，不维护生成索引。
 - `confirmed` 文档同样只给 unified diff，逐篇批准后落盘并刷新 `confirmed` 与 `anchor_commit`。
 
@@ -143,7 +143,7 @@ findings: <审计发现>
 | 目录 | `docs/README` 目录表与知识地图一致 |
 | 规范 | `docs check` 零 ERROR，WARN 均复核记理由 |
 
-- 验收明细：入口 README 免文头；正文块 ≤500 字、标题不跳级；`depth_score` 阈值取 `audit.depth_threshold`（默认 0.7）；`docs drift` 例外须在报告注明。
+- 验收明细：入口 README 免文头；标题不跳级、引用可解析；块长按 500 字提醒线复核，不设硬门；`depth_score` 阈值取 `audit.depth_threshold`（默认 0.7）；`docs drift` 例外须在报告注明。
 
 ## 十、收尾
 

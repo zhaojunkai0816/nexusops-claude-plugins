@@ -33,7 +33,9 @@ user-invocable: false
 
 DASH_SKILL = CLEAN_SKILL.replace("先判形态，再写正文。", "先判形态——再写正文。")
 
-DASH_NOTE = "# 备注\n\n先判形态——再写正文。\n"
+ZERO_SKILL = CLEAN_SKILL.replace("先判形态，再写正文。", "## 0、前置\n\n先判形态，再写正文。")
+
+ERROR_NOTE = "# 备注\n\n## 0、前置\n\n只放条件性细节。\n"
 
 ARROW_COMMAND = """---
 description: 从零设计并编写一个组件的手动入口：澄清 → 派执行者编写 → 复验
@@ -110,41 +112,41 @@ class CheckEntryTest(unittest.TestCase):
         results = self.run_check(skill)
         self.assertEqual([(r["type"], r["errors"], r["warnings"]) for r in results], [("skill", [], [])])
 
-    def test_dash_weld_in_skill_is_error(self):
+    def test_dash_weld_in_skill_is_allowed(self):
         skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), DASH_SKILL)
         results = self.run_check(skill)
         self.assertEqual(len(results), 1)
-        self.assertTrue(any("破折号焊接" in m for m in results[0]["errors"]), results[0]["errors"])
+        self.assertFalse(any("破折号" in m for m in results[0]["errors"]), results[0]["errors"])
 
     def test_reference_of_target_skill_is_checked(self):
         skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)
-        write(os.path.join(self.root, "skills", "demo", "references", "note.md"), DASH_NOTE)
+        write(os.path.join(self.root, "skills", "demo", "references", "note.md"), ERROR_NOTE)
         results = self.run_check(skill)
-        self.assertTrue(any("破折号焊接" in m for m in results[0]["errors"]), results[0]["errors"])
+        self.assertTrue(any("标题序号" in m for m in results[0]["errors"]), results[0]["errors"])
 
     def test_reference_hit_names_the_file(self):
         skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)
-        write(os.path.join(self.root, "skills", "demo", "references", "note.md"), DASH_NOTE)
+        write(os.path.join(self.root, "skills", "demo", "references", "note.md"), ERROR_NOTE)
         results = self.run_check(skill)
-        self.assertTrue(any("note.md" in m and "破折号焊接" in m for m in results[0]["errors"]), results[0]["errors"])
+        self.assertTrue(any("note.md" in m and "标题序号" in m for m in results[0]["errors"]), results[0]["errors"])
 
     def test_nested_reference_of_target_skill_is_checked(self):
         skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)
-        write(os.path.join(self.root, "skills", "demo", "references", "sub", "note.md"), DASH_NOTE)
+        write(os.path.join(self.root, "skills", "demo", "references", "sub", "note.md"), ERROR_NOTE)
         results = self.run_check(skill)
-        self.assertTrue(any("破折号焊接" in m for m in results[0]["errors"]), results[0]["errors"])
+        self.assertTrue(any("标题序号" in m for m in results[0]["errors"]), results[0]["errors"])
 
-    def test_dash_inside_inline_code_is_exempt(self):
+    def test_dash_is_not_checked(self):
         text = CLEAN_SKILL.replace("先判形态，再写正文。", '先判形态，再跑 `echo "a——b"`。')
         skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), text)
         results = self.run_check(skill)
-        self.assertFalse(any("破折号焊接" in m for m in results[0]["errors"]), results[0]["errors"])
+        self.assertFalse(any("破折号" in m for m in results[0]["errors"]), results[0]["errors"])
 
-    def test_symbol_error_reports_real_file_line(self):
-        text = CLEAN_SKILL.replace("先判形态，再写正文。", "第一行。\n\n第二行带符号 ✓。\n")
+    def test_zero_numbering_error_reports_real_file_line(self):
+        text = CLEAN_SKILL.replace("先判形态，再写正文。", "第一行。\n\n## 0、前置。\n")
         write(os.path.join(self.root, "skills", "demo", "SKILL.md"), text)
-        results = self.run_check(text and os.path.join(self.root, "skills", "demo", "SKILL.md"))
-        line = next(n for n, row in enumerate(text.splitlines(), 1) if "✓" in row)
+        results = self.run_check(os.path.join(self.root, "skills", "demo", "SKILL.md"))
+        line = next(n for n, row in enumerate(text.splitlines(), 1) if "0、" in row)
         self.assertTrue(any(f"第 {line} 行" in m for m in results[0]["errors"]), results[0]["errors"])
 
     def test_readonly_agent_with_agent_free_whitelist_is_not_flagged(self):
@@ -161,7 +163,7 @@ class CheckEntryTest(unittest.TestCase):
         """项目级 skill：同项目另一个 skill 的 reference 有问题，目标本身必须零命中。"""
         target = write(os.path.join(self.root, ".claude", "skills", "demo", "SKILL.md"), CLEAN_SKILL)
         write(os.path.join(self.root, ".claude", "skills", "other", "SKILL.md"), CLEAN_SKILL)
-        write(os.path.join(self.root, ".claude", "skills", "other", "references", "note.md"), DASH_NOTE)
+        write(os.path.join(self.root, ".claude", "skills", "other", "references", "note.md"), ERROR_NOTE)
         results = self.run_check(target)
         self.assertEqual(results[0]["errors"], [])
         self.assertEqual(results[0]["warnings"], [])
@@ -170,7 +172,7 @@ class CheckEntryTest(unittest.TestCase):
         """prose-style-check 直接跑项目级 skill 时，不再把 <项目>/.claude 当插件根扫全部 skill。"""
         target = write(os.path.join(self.root, ".claude", "skills", "demo", "SKILL.md"), CLEAN_SKILL)
         write(os.path.join(self.root, ".claude", "skills", "other", "SKILL.md"), CLEAN_SKILL)
-        write(os.path.join(self.root, ".claude", "skills", "other", "references", "note.md"), DASH_NOTE)
+        write(os.path.join(self.root, ".claude", "skills", "other", "references", "note.md"), ERROR_NOTE)
         prose = check.load_modules()["prose-style"]
         argv = sys.argv
         sys.argv = ["prose-style-check.py", target]
@@ -206,7 +208,7 @@ class CheckEntryTest(unittest.TestCase):
 
     def test_json_output_and_exit_codes(self):
         good = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)
-        bad = write(os.path.join(self.root, "skills", "dash", "SKILL.md"), DASH_SKILL)
+        bad = write(os.path.join(self.root, "skills", "dash", "SKILL.md"), ZERO_SKILL)
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             code = check.main([good, "--json"])

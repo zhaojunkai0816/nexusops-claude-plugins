@@ -10,20 +10,17 @@
 frontmatter：
   - 缺 description → ERROR；description 含否定边界词 / 归属路由 → ERROR；步骤字样或箭头串起多步 → WARN
     （箭头流程串是启发式：存量命令普遍这么写，先提醒，清零后升 ERROR）
-  - argument-hint 含 --flag 开关语法 → ERROR；缺失 → WARN（可选字段，建议给）
+  - argument-hint 含 --flag 开关语法 → WARN（官方命令也这么写；团队约定优先自由描述）
   - allowed-tools 缺失或为空 → WARN
   - 正文要改既有文件（回写 / 补进 / 增量段）但 allowed-tools 未预批 Edit → WARN（官方语义是免确认预批，不是限定可用）
   - 带 `disable-model-invocation: true` → ERROR（实测该键连用户 `/` 菜单一并藏掉，手动命令加了用户就调不了）
   - command 写 name 字段 → ERROR（文件名即命令名，该字段不生效）
   - 未知字段 → WARN（宿主静默忽略）
 
-正文（排版四律 ERROR，结构启发式 WARN）：
-  - 文件名非 kebab-case → ERROR；commands/ 子目录文件 → ERROR（会解析成命名空间命令）
-  - 正文句中破折号「——」焊接分句（标题分隔符、代码块内容除外）→ ERROR
-  - 视觉符号当逻辑指令（emoji 与对错勾叉，代码块与「」内豁免）→ ERROR
+正文（结构事实 ERROR，风格启发式 WARN）：
+  - 文件名非 kebab-case → WARN（命名约定，不阻塞）；commands/ 子目录文件 → ERROR（会解析成命名空间命令）
   - 讨论语汇（暂缓 / 待定 / 预研等）→ ERROR
   - 二级标题编号重复 → ERROR（小节骨架连续编号）；标题跳级 → WARN
-  - 粗体 > 10 处/百正文行 → ERROR；表格单格 > 40 字 → WARN
   - 伪列表对向：同一连续列表段 ≥2 项疑似连贯句碎片（项尾接续标点或项首顺序连接词）
     → WARN，启发式（并回段落或改有序列表；有序列表豁免；判据见 writing-style:operational-writing 的「列表的拆和并」）
   - 墓碑句（已退役 / 已迁移式变更史注记）→ WARN（机器判别是启发式）
@@ -76,15 +73,10 @@ TOMBSTONE_RE = re.compile(r"已(退役|删除|迁移|并入|下线|废弃)")
 DISCUSSION_WORDS = ["暂缓", "待定", "待实测", "预研", "待讨论", "TBD"]
 ENTRY_RE = re.compile(r"/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+")
 REQUIRED_REF_RE = re.compile(r"(必读|必须读|动刀前读|先读).{0,60}(references/|\.md)")
-DASH = "——"
-# 视觉符号：U+2600-27BF（对错勾叉与警示符）与 U+1F300-1FAFF emoji 区段。
-SYMBOL_RE = re.compile("[☀-➿\U0001f300-\U0001faff]")
 LIST_RE = re.compile(r"^([-*]|\d+[.])\s")
 HEADING_RE = re.compile(r"^#{1,6}\s")
 ORCHESTRATE_LINES = 120
 BODY_MAX_LINES = 300
-BOLD_PER_100 = 10
-TABLE_CELL_MAX = 40
 # 伪列表信号（启发式 → WARN）：项尾接续标点疑似句子被斩断（「；」多为独立条目的
 # 分隔标点，不查）；项首顺序连接词疑似顺序语义。同一连续列表段 ≥2 项命中才报。
 SOUP_TAIL_CHARS = "，、"
@@ -221,7 +213,7 @@ def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List
     if not hint:
         warnings.append("缺 argument-hint（可选字段，建议给人话示例）")
     elif re.search(r"(?<!\S)--[a-zA-Z]", hint):
-        errors.append("argument-hint 含开关语法（调用形态是命令 + 一段描述，禁 --flag）")
+        warnings.append("argument-hint 含开关语法（调用形态优先命令 + 一段自由描述；官方命令也接受 --flag）")
 
     tools = as_list(data, "allowed-tools")
     if not tools:
@@ -242,7 +234,7 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
     """检查正文：命名、目录、排版四律、语汇、编号、编排件与体量。"""
     stem = os.path.splitext(os.path.basename(path))[0]
     if not NAME_RE.match(stem):
-        errors.append(f"文件名「{stem}」非 kebab-case")
+        warnings.append(f"文件名「{stem}」非 kebab-case（命名约定，不阻塞）")
     normalized = path.replace(os.sep, "/")
     if re.search(r"/commands/.+/.+\.md$", normalized):
         errors.append("commands/ 子目录会被解析成命名空间命令；参考文档放 references/，产出资产放 assets/")
@@ -250,15 +242,6 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
     pairs = prose_lines_with_lineno(body, start_lineno)
     n_lines = len([line for _, line in pairs if line.strip()])
 
-    for lineno, line in pairs:
-        stripped = QUOTE_SPAN_RE.sub("", line)
-        if HEADING_RE.match(line.strip()):
-            continue
-        if DASH in stripped:
-            errors.append(f"{lineno} 行正文用破折号焊接分句（拆句或改冒号句号）")
-        hit = SYMBOL_RE.search(stripped)
-        if hit:
-            errors.append(f"{lineno} 行正文用视觉符号当逻辑指令（改文字词）")
     for word in DISCUSSION_WORDS:
         if word in body:
             errors.append(f"正文含讨论语汇「{word}」（只写执行事实）")
@@ -300,18 +283,6 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
         warnings.append(f"正文 {n_lines} 行（超 {BODY_MAX_LINES}，先看能否拆 skill 或收 references）")
 
     pseudo_list_warnings(pairs, warnings)
-
-    bold_count = sum(len(re.findall(r"\*\*[^*]+\*\*", line)) for _, line in pairs)
-    if n_lines and bold_count * 100 > BOLD_PER_100 * n_lines:
-        errors.append(f"粗体 {bold_count} 处 / {n_lines} 行（超 {BOLD_PER_100} 处/百行，到处加粗等于没加粗）")
-
-    for lineno, line in pairs:
-        stripped = line.strip()
-        if stripped.startswith("|") and stripped.endswith("|"):
-            for cell in stripped.strip("|").split("|"):
-                if len(cell.strip()) > TABLE_CELL_MAX:
-                    warnings.append(f"{lineno} 行表格单格超 {TABLE_CELL_MAX} 字（只装短语）")
-                    break
 
     for lineno, line in pairs:
         if ABS_PATH_RE.search(line):

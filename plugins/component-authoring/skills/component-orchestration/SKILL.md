@@ -21,6 +21,7 @@ user-invocable: false
 
 - 依赖单向：command 加载 skill、command 派 agent、agent 预载 skill、编排型 agent 派 worker。反向依赖一律不允许。
 - skill 不引用其他 skill，不引用 command，不引用消费它的 agent。跨角色组合只在 command 委派与 agent 预载层完成。
+- 共享契约只设一个 owner；两侧都需要时，各自单向指向 owner，不互指。禁双向绑定与多向环。
 - 方法论在 skill，入口在 command，隔离执行在 agent，事件反应在 hook。同一职责只落一个形态。
 - command 在决策点加载所需方法论，不预载全部。agent 用 frontmatter `skills:` 预载每轮都要用的方法论。
 - hook 不参与编排，只做事件路由与确定性检查。需要模型判断的环节不交给 hook。

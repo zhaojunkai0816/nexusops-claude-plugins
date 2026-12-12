@@ -73,6 +73,11 @@ nexusops:
         paths:
           - docs/backlog/hook-opportunity-designs.md
         reason: 存量设计探索稿，非 backlog 候选模板
+      - rule: docs-file-link
+        paths:
+          - docs/decisions/adr-20261121-commit-attribution-provenance.md
+          - docs/domain/glossary.md
+        reason: .claude/logs/provenance/commits.jsonl 是 gitignored 运行时台账，路径字面量不是可跳转的仓库文件
       # 仓库自检同规则域（repo-*）对同一批第三方快照的豁免
       - rule: repo-prose-structure
         paths:

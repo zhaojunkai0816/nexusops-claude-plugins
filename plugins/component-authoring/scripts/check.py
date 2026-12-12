@@ -77,6 +77,9 @@ def detect_kind(path: str) -> str:
     if parent == "commands":
         return "command"
     if parent == "agents":
+        agent_dir = os.path.dirname(path)
+        if os.path.basename(os.path.dirname(os.path.dirname(agent_dir))) == "skills":
+            return "doc"
         return "agent"
     return "doc"
 
