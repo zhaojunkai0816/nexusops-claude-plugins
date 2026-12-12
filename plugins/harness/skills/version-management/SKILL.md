@@ -52,7 +52,7 @@ major 只给下游可见契约破坏：规则 ID、API、档位与退出码、JS
 
 ### 项目侧 hook 接入
 
-版本门禁薄入口见 [references/scripts/version-gate.sh](references/scripts/version-gate.sh)。复制到项目 `scripts/`，`MODE` 固定 `freeze`，Maven 字面布局置 `POM_SYNC=1`；CLI 缺失时如实提示并放行，不因工具缺失卡住提交。
+版本门禁薄入口见 [assets/version-gate.sh](assets/version-gate.sh)。复制到项目 `scripts/`，`MODE` 固定 `freeze`，Maven 字面布局置 `POM_SYNC=1`；CLI 缺失时如实提示并放行，不因工具缺失卡住提交。
 
 敏感信息兜底走项目 harness 初始化装的两道门禁：pre-commit 的 `scripts/commit-gate.sh` 调 `nexusops-plugins commit` 扫凭据与提交纪律；commit-msg 的 `scripts/check-ai-signature.sh` 用 `--message-file` 扫消息凭据与署名。占位符放行，检不住不等于允许写。
 
@@ -63,4 +63,4 @@ major 只给下游可见契约破坏：规则 ID、API、档位与退出码、JS
 - 提交格式与映射矩阵：[references/commit-convention.md](references/commit-convention.md)。
 - SemVer、版本模型、多模块布局、前端与 Java 落地全文：[references/versioning.md](references/versioning.md)。
 - 功能点变更记录与发布说明生成方法与变体：[references/changelog.md](references/changelog.md)。
-- 门禁脚本模板：[references/scripts/](references/scripts/)，接入时按项目实际复制到 `scripts/`。
+- 门禁脚本模板：[assets/version-gate.sh](assets/version-gate.sh)，接入时按项目实际复制到 `scripts/`。

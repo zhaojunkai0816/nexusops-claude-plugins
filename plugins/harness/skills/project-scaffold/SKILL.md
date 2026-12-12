@@ -212,7 +212,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 - 禁现场漂移版本基线：项目确需偏离先向用户确认并记入项目 README/AGENTS.md；基线本身要改就改本插件并发版。
 - Python 项目禁用 poetry、pip、black、isort、flake8：工具链固定 uv + ruff。存量项目必须迁移，不提供保留偏离选项，向用户明确列为必做项。迁移执行按 [legacy-black-migration.md](references/templates/legacy-black-migration.md)，配置模板见 [pyproject-template.md](references/templates/pyproject-template.md)。pre-commit 配套段与机检脚本只从 pyproject-template 原样拷贝，块注释与镜像 URL 不剥不改，rev-pin 机检随拷贝带上。迁移期可临时保留旧命令，但列为阻塞项，不得作为终态记入保留偏离清单。
 - 禁把各栈编码方法论复制进本 skill：真相源在各栈 skill，本 skill 单向引用。
-- 注释门禁放水：Java Checkstyle、前端 `eslint-plugin-jsdoc`、Python ruff `D` 一律开，违规即 Gate2 红。确需放宽按规则精确 ignore，不关整族、不加 skip。禁现场改注释门规则：`checkstyle-comments.xml` 从本插件 `references/standards/checkstyle-comments.xml` 原样拷贝，规则要变先改插件发版。Java 注释门不设保留偏离，所有 Java 项目都必须接 Checkstyle 注释门，配置原样拷贝。
+- 注释门禁放水：Java Checkstyle、前端 `eslint-plugin-jsdoc`、Python ruff `D` 一律开，违规即 Gate2 红。确需放宽按规则精确 ignore，不关整族、不加 skip。禁现场改注释门规则：`checkstyle-comments.xml` 从本 skill 的 `assets/checkstyle-comments.xml` 原样拷贝，规则要变先改插件发版。Java 注释门不设保留偏离，所有 Java 项目都必须接 Checkstyle 注释门，配置原样拷贝。
 - 禁设计约束只写文档不落机器可查载体：设计令牌值只在根 `design-tokens.json` 与生成物里，生成物禁手改，禁只写在 DESIGN.md 或手写进 CSS；存量项目对账时必须迁到根 `design-tokens.json`。可机器判定的设计约束必须进项目 `eslint.design-rules.mjs`，Gate2 强制。
 - 未经用户确认禁动存量：版本漂移默认按基线迁移，确认范围后执行。确需保留必须写理由、owner 与复评期限，无期限不得保留，并记入项目 README/AGENTS.md。
 - 禁迁移与业务改动混提交：每项版本迁移单独提交，迁移失败可整体回退。

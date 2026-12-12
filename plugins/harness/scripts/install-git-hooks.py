@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """harness-init Git hook 安装器：把门禁脚本落到项目 scripts/、薄转发 hook 装进 .git/hooks（或 husky）。
 
-设计：hook 接线维护在本 skill 的 templates/githooks/*.tmpl（薄转发，几行），门禁逻辑本体是
+设计：hook 接线维护在本插件的 assets/templates/githooks/*.tmpl（薄转发，几行），门禁逻辑本体是
 assets/scripts 下的 commit-gate.sh / check-ai-signature.sh / provenance.mjs；
 provenance.mjs 随本脚本一并落项目 scripts/，供 check-ai-signature.sh
 按同目录解析——git hook 环境不注入 CLAUDE_PLUGIN_ROOT）。本脚本复制模板 + 渲染转发 hook + chmod，
@@ -21,7 +21,7 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 NORMS_SCRIPTS = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "assets", "scripts"))
-GITHOOKS_TPL = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "references", "templates", "githooks"))
+GITHOOKS_TPL = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "assets", "templates", "githooks"))
 GATE_SCRIPTS = ("commit-gate.sh", "check-ai-signature.sh")
 EXTRA_SCRIPTS = ((os.path.join(NORMS_SCRIPTS, "provenance.mjs"), "provenance.mjs"),)
 

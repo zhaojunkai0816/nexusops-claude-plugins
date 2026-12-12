@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """harness-init 模板资产：列出 / 复制骨架 / 校验占位符残留（确定性验收，替代凭记忆重打骨架）。
 
-模板存于本插件 references/templates/*.tmpl（AGENTS.md / project-workspace.md /
+模板存于本插件 assets/templates/*.tmpl（AGENTS.md / project-workspace.md /
 project.example.yaml / known-bad-patterns.md）。生成类任务一律先 copy 再填占位符，最后 check 确认无 `<...>` 残留。
 
 用法：
@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-TPL_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references", "templates"))
+TPL_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "templates"))
 # 占位符：尖括号内 1-60 字（先剥 HTML 注释、围栏代码块与行内代码，避免泛型/命令示例误报）。
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
 _FENCED = re.compile(r"```.*?```|~~~.*?~~~", re.S)

@@ -245,7 +245,7 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
         errors.append(f"文件名「{stem}」非 kebab-case")
     normalized = path.replace(os.sep, "/")
     if re.search(r"/commands/.+/.+\.md$", normalized):
-        errors.append("commands/ 子目录文件会被解析成命名空间命令；随命令分发的参考文件放插件根 references/")
+        errors.append("commands/ 子目录会被解析成命名空间命令；参考文档放 references/，产出资产放 assets/")
 
     pairs = prose_lines_with_lineno(body, start_lineno)
     n_lines = len([line for _, line in pairs if line.strip()])

@@ -80,7 +80,9 @@ skill 是一类任务的可复用方法论。description 常驻，正文在触�
 ## 六、scripts 与 assets
 
 - 确定性检查、格式校验、生成转换写成 `scripts/`，正文只写调用、参数、退出码。
-- 模板与资源放 `assets/`，不进上下文；生成类任务把产物模板放 `references/templates/`。
+- 模板与资源放 `assets/`，不进上下文：产出模板、图片、字体、样板代码与被脚本复制的配置都算。
+- `references/` 只放按需读进上下文的文档；模型不读、脚本复制或写进产物的文件不进 references。
+- 跨 skill / 跨 command 共用的资产放插件根 `assets/`；单 skill 私有资产放 `skills/<name>/assets/`。
 - 脚本自包含，报错具体，给排查方向。引用资源用相对 skill 根目录的一层路径。
 - 多个用例里模型反复手写同类辅助脚本，是把它放进 `scripts/` 的强信号。
 
@@ -101,6 +103,6 @@ skill 是一类任务的可复用方法论。description 常驻，正文在触�
 - [ ] 没有裸「见 X」、回指、跨 skill 点名、重复指针。
 - [ ] 正文与单份 reference 的体量在预算内。
 - [ ] 每步有可观测的完成判据，停止条件写死。
-- [ ] 确定性操作在 `scripts/`，模板在 `assets/` 或 `references/templates/`。
+- [ ] 确定性操作在 `scripts/`，产出模板与资源在 `assets/`（共享放插件根，私有放 skill 内）。
 - [ ] 同一规则只放一处。
 - [ ] 触发、自足、真实任务验证都做过；纪律执行型另做压力验证。

@@ -48,9 +48,10 @@ paths:
 - 可见性：用户会主动敲 `/` 的留可调；Claude 写代码时该自动引用的设 `user-invocable: false`；自闭环方法论可双角色（自动加载 + 留 `/` 调并配 `argument-hint`），不另造薄 command。
 - skill 不自带知识副本：项目规则真相源在项目 `.claude/rules/`，只写流程指令。
 - 插件根 `references/` 只放 ≥2 个 skill 共读的契约 / 口径文件；单消费者配方下沉该 skill 自己的 `references/`。
+- `references/` 只放按需读进上下文的文档；模型不读、由脚本复制或写进产物的模板、图片、样板代码与配置放 `assets/`。跨 skill / 跨 command 共享的资产放插件根 `assets/`，单消费者资产下沉该 skill 的 `assets/`。
 - command frontmatter：`description` / `argument-hint` / `allowed-tools`，文件名即命令名；调用形态 = 命令 + 一段自由描述，`$ARGUMENTS` 当自由文本，禁 `--flag` 语法。
 - 多阶段 command 正文要求 TodoWrite 进度跟踪；编排类 command 开工预告人工决策点与重操作预估量，收尾给可直接粘贴的下一步命令；AskUserQuestion 单次 ≤4 题，headless 取默认并记 open items。
-- 随命令分发的参考文件放插件根 `references/`，不放 `commands/` 子目录（会被解析成命名空间命令）。
+- 随命令分发的参考文档放插件根 `references/`，随命令产出或由脚本复制的资产放插件根 `assets/`；两者都不放 `commands/` 子目录（会被解析成命名空间命令）。
 
 ## 五、第三方收录
 

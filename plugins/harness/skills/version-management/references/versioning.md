@@ -8,7 +8,7 @@
 
 发版推导用 `nexusops-plugins version plan`（从 Conventional Commits 算 next version、给发版建议、输出发布说明分组原料；需 ≥ 0.12.0）。版本字段写入优先用 `version apply`（按布局写 JSON、Maven revision 或字面版本）或项目发版脚本，持续部署应用用 `version deploy` 记录基线。AI 不手写数字。
 
-提交前版本冻结门禁用 `nexusops-plugins version check`（`--mode freeze` 全项目统一，`--pom-sync` 用于 Maven 字面布局；判定与豁免细节 `nexusops-plugins explain version-freeze` 与 `version-pom-sync`），项目 hook 薄入口 [scripts/version-gate.sh](scripts/version-gate.sh)（MODE 固定 freeze，POM_SYNC 按布局，CLI 缺失放行）。
+提交前版本冻结门禁用 `nexusops-plugins version check`（`--mode freeze` 全项目统一，`--pom-sync` 用于 Maven 字面布局；判定与豁免细节 `nexusops-plugins explain version-freeze` 与 `version-pom-sync`），项目 hook 薄入口 [version-gate.sh](../assets/version-gate.sh)（MODE 固定 freeze，POM_SYNC 按布局，CLI 缺失放行）。
 
 敏感信息禁令：项目 `scripts/commit-gate.sh` 在 pre-commit 扫 staged diff，注释行一并命中（见 commit-convention.md「敏感信息禁令」）；署名与会话 id 注入归 commit-msg 与 `scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 

@@ -74,6 +74,7 @@
 - `scripts/pre-push`：push 前同步检查 canonical，`.githooks/pre-push` 为其逐字拷贝。
 - `scripts/`：`scan.py` / `validate.py` / `templates.py` / `install-git-hooks.py` / `architecture-scan.py`。
 - `assets/scripts/`：Gate1 转发与署名、溯源脚本模板（`check-ai-signature.sh` / `commit-gate.sh` / `provenance.mjs`）。
+- `assets/templates/`：初始化复制到项目的骨架模板（AGENTS.md / project-workspace / project.example.yaml / known-bad-patterns / githooks），由 `templates.py` 读取。
 
 ## 入口分工
 

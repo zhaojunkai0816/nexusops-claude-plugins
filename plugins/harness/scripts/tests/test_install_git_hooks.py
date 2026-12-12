@@ -18,7 +18,7 @@ from pathlib import Path
 AINMM = Path(__file__).resolve().parents[2]
 INIT_SCRIPTS = AINMM / "scripts"
 INSTALLER = INIT_SCRIPTS / "install-git-hooks.py"
-PRE_COMMIT_TMPL = AINMM / "references" / "templates" / "githooks" / "pre-commit.tmpl"
+PRE_COMMIT_TMPL = AINMM / "assets" / "templates" / "githooks" / "pre-commit.tmpl"
 VERSION_GATE_LINE = 'bash "$root/scripts/version-gate.sh"'
 NO_VERSION_GATE_LINE = "# version 门禁未启用（项目未装 version-gate.sh）"
 

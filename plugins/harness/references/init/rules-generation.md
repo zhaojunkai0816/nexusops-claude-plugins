@@ -11,7 +11,7 @@
 
 ## verification-gates.md
 
-- 底稿 = 本 skill 的 `references/init/verification-gates.md`。
+- 底稿 = 本命令的 `references/init/verification-gates.md`。
 - 复制到 `.claude/rules/` 后按下表填实：
   1. 按检测到的栈取「各栈命令形态速查」对应段。
   2. 扫构建与测试配置（`pom.xml`、`pyproject.toml`、`go.mod`、`package.json`、Taskfile、Makefile、pytest 配置）提取真实命令填进 Gate2-5。
@@ -33,9 +33,9 @@
 
 ### `.claude/rules/known-bad-patterns.md`（100 行内）
 
-- copy `known-bad-patterns.md.tmpl` → 填实 → check。
+- copy `assets/templates/known-bad-patterns.md.tmpl` → 填实 → check。
 - 每栈挑 3-5 条「不知道就会写错、且最常踩」，条目格式「反例 → 正解 → 错因」。
-- 通用红线只取 commit、workflow（底稿 [general.md](../../../project-scaffold/references/pitfalls/general.md)）。
+- 通用红线只取 commit、workflow（底稿 [general.md](../../skills/project-scaffold/references/pitfalls/general.md)）。
 - 项目专属红线前与用户确认，不臆造。
 - 不复述 AGENTS.md 禁止事项（AGENTS.md 只留项目特有红线 + 本文件指针）。
 
