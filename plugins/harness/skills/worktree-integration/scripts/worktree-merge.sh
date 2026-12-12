@@ -5,6 +5,8 @@
 # 显式传 --ff 或 --merge。主工作区保持干净，合并在 common git dir 的锁内串行执行。
 # 合并成功后自动收尾：移除 worktree、删本地分支、prune。清理只发生在成功路径，
 # 且只用非强制删除（worktree remove / branch -d）；清理失败保留现场并告警。
+# 合并（--ff/--merge）必须在主工作区运行：在 worktree 内执行会让调用方 shell 停在
+# 已删除目录，hook 随后把 .claude/logs 写回旧路径，留下空壳目录。
 #
 # 用法:
 #   bash skills/worktree-integration/scripts/worktree-merge.sh <分支> --check [--main <主工作区路径>]
@@ -164,6 +166,16 @@ else
 fi
 [ -n "$wt_path" ] || wt_path="none"
 
+if [ "$mode" != "check" ] && [ "$wt_path" != "none" ]; then
+  case "$PWD" in
+    "$wt_path" | "$wt_path"/*)
+      echo "[FAIL] 请在主工作区运行合并：cd \"$main_root\" 后重跑。" >&2
+      echo "       在 worktree 内运行会让调用方 shell 停在已删除目录，hook 会把 .claude/logs 写回旧路径。" >&2
+      exit 1
+      ;;
+  esac
+fi
+
 wt_clean="none"
 if [ "$wt_path" != "none" ]; then
   wt_clean="yes"
@@ -313,6 +325,10 @@ if [ "$wt_path" != "none" ]; then
     echo "[WARN] worktree 有未提交改动，已保留：$wt_path" >&2
     cleanup_ok=0
   fi
+  if [ -d "$wt_path" ]; then
+    echo "[WARN] worktree 注册已移除，但目录仍存在：$wt_path" >&2
+    echo "       多半是调用方 shell 或 hook 仍在旧路径写日志；先 cd 主工作区，再确认内容后手动删除。" >&2
+  fi
 fi
 
 if [ "$cleanup_ok" = 1 ]; then
@@ -327,7 +343,7 @@ if [ "$cleanup_ok" = 1 ]; then
     echo "[WARN] 本地分支删除失败，已保留：$branch" >&2
   fi
   git -C "$main_root" worktree prune >/dev/null 2>&1 || true
-  echo "下一步：如果当前 shell 在已删除的 worktree 内，执行 cd $main_root"
+  echo "下一步：确认当前 shell 在主工作区（cd $main_root）；不要留在已删除的 worktree。"
 else
   echo "       清理未完成，确认无误后手动执行：git -C \"$main_root\" worktree remove \"$wt_path\" && git -C \"$main_root\" branch -d \"$branch\"" >&2
 fi
