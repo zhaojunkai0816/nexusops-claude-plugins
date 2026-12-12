@@ -343,7 +343,7 @@ if [ "$cleanup_ok" = 1 ]; then
     echo "[WARN] 本地分支删除失败，已保留：$branch" >&2
   fi
   git -C "$main_root" worktree prune >/dev/null 2>&1 || true
-  echo "下一步：确认当前 shell 在主工作区（cd $main_root）；不要留在已删除的 worktree。"
+  echo "下一步：确认当前 shell 在主工作区（cd ${main_root}）；不要留在已删除的 worktree。"
 else
   echo "       清理未完成，确认无误后手动执行：git -C \"$main_root\" worktree remove \"$wt_path\" && git -C \"$main_root\" branch -d \"$branch\"" >&2
 fi
