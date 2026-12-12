@@ -2,7 +2,7 @@
 """子代理（agent）frontmatter 与正文机检。
 
 判据出处（规范真相源，本脚本只做机械复验）：
-  plugins/component-authoring/skills/agent-design/references/agent.md
+  plugins/component-authoring/skills/agent-design/references/definition-and-contract.md
   .claude/rules/known-bad-patterns.md 反模式八 / 十九 / 二十四
 
 frontmatter：

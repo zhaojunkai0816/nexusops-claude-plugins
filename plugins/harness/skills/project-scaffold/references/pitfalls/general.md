@@ -1,7 +1,7 @@
 # 通用 / 协作陷阱清单
 
 > 跨技术栈的公共陷阱骨架（commit / Claude Code workflow），每条按「反例 → 正例 → 错因」三段组织。
-> 项目专属陷阱由 `/harness:new-project` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
+> 项目专属陷阱由 `/harness:project-new` 探索代码库提取填实到项目 `.claude/rules/`，不在此。
 
 ## commit
 

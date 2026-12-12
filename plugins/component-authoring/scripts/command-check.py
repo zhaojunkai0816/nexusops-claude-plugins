@@ -2,7 +2,7 @@
 """command（手动入口）frontmatter 与正文机检。
 
 判据出处（规范真相源，本脚本只做机械复验）：
-  plugins/component-authoring/skills/command-design/references/command.md
+  plugins/component-authoring/skills/command-design/references/interaction-and-gates.md
   .claude/rules/plugin-authoring.md command 型节
   .claude/rules/known-bad-patterns.md 反模式八 / 十八 / 二十 / 二十七
   排版四律口径与 plugins/component-authoring/scripts/prose-style-check.py 对齐

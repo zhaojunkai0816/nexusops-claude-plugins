@@ -6,7 +6,7 @@ disallowedTools: Edit, Write, NotebookEdit
 model: inherit
 color: magenta
 skills:
-  - harness:harness-knowledge
+  - harness:project-knowledge
 ---
 
 # 身份与职责
@@ -33,9 +33,9 @@ skills:
 # 流程
 
 1. 读取既有文档（若存在）并接收 `notes` 写作引导；先判定 `confirmed` 状态。
-2. 若提供了 `route` 且可用，用 `Skill` 加载对应域方法论；加载失败时降级为已预加载的 `harness:harness-knowledge` 加代码证据，并在返回摘要标记降级。
+2. 若提供了 `route` 且可用，用 `Skill` 加载对应域方法论；加载失败时降级为已预加载的 `harness:project-knowledge` 加代码证据，并在返回摘要标记降级。
 3. 优先用 CRG 工具（显式传 `repo_root`）取模块、调用链与边界证据；CRG 不可用时改用 `Grep` / `Glob` / `Read` 取证，每条结构性断言记录 `file:line`。
-4. 按 `harness:harness-knowledge` 的深度契约、文头三键规范与正文排版要求起草内容（块 ≤500 字、列举用列表、站内文件用相对链接、链路与架构配 mermaid 图、禁引用 `.claude/specs|todo|plans|reports`）。
+4. 按 `harness:project-knowledge` 的深度契约、文头三键规范与正文排版要求起草内容（块 ≤500 字、列举用列表、站内文件用相对链接、链路与架构配 mermaid 图、禁引用 `.claude/specs|todo|plans|reports`）。
 
 # 质量标准
 

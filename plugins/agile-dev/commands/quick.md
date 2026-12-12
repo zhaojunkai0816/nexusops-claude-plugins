@@ -117,7 +117,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ### 沉淀知识
 
 - 收尾先过五类学习事件（被纠正 / 被排除 / 已验证 / 证据不足 / 已过时）加重复操作识别。没有候选就记「本轮无沉淀项」，不加载方法论。
-- 有候选时用 Skill 工具加载 `harness:harness-self-improving` 判定与落点，不凭记忆；沉淀落项目既有载体：memory、known-bad-patterns、或 `.claude/todo/<YYYYMMDD>-<slug>.md`。
+- 有候选时用 Skill 工具加载 `harness:self-improving` 判定与落点，不凭记忆；沉淀落项目既有载体：memory、known-bad-patterns、或 `.claude/todo/<YYYYMMDD>-<slug>.md`。
 
 ### 清理现场
 

@@ -8,7 +8,7 @@ user-invocable: false
 
 ## 场景路由
 
-新建项目走 `/harness:new-project`，执行「一、新建」。存量对账与迁移走 `/harness:migrate`，执行「二、对账」并按栈读 migration/。项目上下文初始化先走 `/harness:new-project`，再交给 `harness:project-harness`。
+新建项目走 `/harness:project-new`，执行「一、新建」。存量对账与迁移走 `/harness:project-migrate`，执行「二、对账」并按栈读 migration/。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
 
 迁移矩阵按技术栈拆分在 [references/migration/](references/migration/)，只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
 
@@ -93,13 +93,13 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 先扫项目已有的业务文档：PRD、backlog、原型、需求文档。
 
-有业务文档时，加载 `architecture:architecture`（正文即架构契约与证据模型），建模走其 system-modeling 视图；初始化阶段无业务代码，按目标态蓝图建模，节点标 `state=proposed/target`。模块划分与架构建模按项目现状判断，不套模板。产出 L1 系统上下文与 L2 容器/模块视图，图源由 `diagramming:diagramming` 选型落盘。按 `harness:harness-knowledge` 的结构 reference 落 `architecture/` 目录，目录未建则首篇落盘即建。内容最低集按 `architecture:architecture`：技术标准引用本 skill 的 references 不重写，业务全景用来支撑领域划分、边界与横切决策。
+有业务文档时，加载 `architecture:architecture`（正文即架构契约与证据模型），建模走其 system-modeling 视图；初始化阶段无业务代码，按目标态蓝图建模，节点标 `state=proposed/target`。模块划分与架构建模按项目现状判断，不套模板。产出 L1 系统上下文与 L2 容器/模块视图，图源由 `diagramming:diagramming` 选型落盘。按 `harness:project-knowledge` 的结构 reference 落 `architecture/` 目录，目录未建则首篇落盘即建。内容最低集按 `architecture:architecture`：技术标准引用本 skill 的 references 不重写，业务全景用来支撑领域划分、边界与横切决策。
 
 architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单，在交接语里标注「架构方法论未接入，全局架构篇待 architect 补产（需启用 architecture + diagramming 插件）」。没有业务文档时跳过不硬产，交接语标注「全局架构篇待首个需规时由 architect 补产」。完成判据：有业务文档则架构篇落盘，无则交接语标注待补。
 
 ### 步骤 7：交接
 
-编码时加载对应栈 skill。上下文初始化交 `harness:project-harness`；从 `/harness:new-project` 进入时入口已执行，不重复。后续交付走 `/agile-dev:director`。完成判据：交接报告含栈 skill、上下文入口与后续交付入口。
+编码时加载对应栈 skill。上下文初始化交 `harness:project-harness`；从 `/harness:project-new` 进入时入口已执行，不重复。后续交付走 `/agile-dev:director`。完成判据：交接报告含栈 skill、上下文入口与后续交付入口。
 
 ## 二、对账：按预设补齐存量
 

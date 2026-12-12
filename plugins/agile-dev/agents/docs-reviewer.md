@@ -47,7 +47,7 @@ skills:
 
 ### 结构与格式
 
-- 跑 `nexusops-knowledge docs check`，ERROR 必须为零；方法见 `harness:harness-knowledge` 的 `references/audit.md`。
+- 跑 `nexusops-knowledge docs check`，ERROR 必须为零；方法见 `harness:project-knowledge` 的 `references/audit.md`。
 - 正文可读性达标：单块 ≤500 字、列举用列表、标题不跳级、禁嵌套全角括号。
 - 目录 README 只写目录手册，不列逐文件清单；查墓碑句与变更史注记。
 
@@ -65,11 +65,11 @@ skills:
 ## 边界
 
 - 不审代码质量、测试质量、spec 合规、需规质量、UI 还原。
-- 知识整理、重写、补产交 `/harness:knowledge-organize`；文档去留交人工核对。
+- 知识整理、重写、补产交 `/harness:knowledge organize`；文档去留交人工核对。
 
 ## 加载
 
-- 核心 skill：`harness:harness-knowledge`。
+- 核心 skill：`harness:project-knowledge`。
 
 ## 流程
 

@@ -56,8 +56,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
     - delta story 同树落盘
     - 技术债落项目 debt 载体（有 `docs/debt/` 时跑 `nexusops-knowledge docs new debt` 建详情，带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）
     - 落盘内容引用项目内文件用 markdown 相对链接
-    - 跑 `harness:harness-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中；CLI 未装如实报，不阻塞）
-11. 收尾：先汇总各 agent 报告末的「学习事件候选」+ 你的调度观察；没有候选记「本轮无沉淀项」，不加载方法论；有候选才加载 `harness:harness-self-improving` 做知识沉淀判定，落项目既有载体。
+    - 跑 `harness:project-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中；CLI 未装如实报，不阻塞）
+11. 收尾：先汇总各 agent 报告末的「学习事件候选」+ 你的调度观察；没有候选记「本轮无沉淀项」，不加载方法论；有候选才加载 `harness:self-improving` 做知识沉淀判定，落项目既有载体。
 12. 交付汇总：先说结论（逆向了什么、产出了什么），再给可复核证据（产物路径），再列没做或跳过的项与原因，最后列要拍板的事
     - 用户可见文本说人话（评审结论翻成通过/退回/待确认，不裸内部代号）
     - 汇总内容：范围与阶段进度 + 产物路径（需规/域规则/债/backlog）+ 人工门状态 + **决策与风险（自主 N / 待你确认 M / 遗留 K）**

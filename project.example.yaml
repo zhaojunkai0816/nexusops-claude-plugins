@@ -51,7 +51,7 @@ nexusops:
         skip_commands: []         # 跳过检查的命令目录，如 [harness]
       skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[component-cli, component-cli]]
 
-  # ④ 知识库：保鲜 / 审计与整理（/harness:knowledge-organize）
+  # ④ 知识库：保鲜 / 审计与整理（/harness:knowledge organize）
   knowledge:
     enabled: true
     status_ledger: false          # true 时需求状态写 feature status.yaml，story / epic / spec 的 Markdown 不写 status

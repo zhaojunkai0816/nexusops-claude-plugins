@@ -22,7 +22,7 @@ color: cyan
    - 挂载插件：`claude plugin list` 或 installed_plugins.json。
 2. 跑确定性检查并落盘：`nexusops-insight harness --root <project_root> --format json` 写 `<report_dir>/insight.json`，取 `metrics.always_loaded` 做成本榜；命令不可用则用 `wc -c` / `wc -l` 统计并标「CLI 未装」。
 3. 跑 `nexusops-knowledge docs check -f json` 写 `<report_dir>/docs-check.json`；命令不可用标「CLI 未装」。
-4. 跑引用结构检查：`python3 ${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/scan.py --root <project_root> --section xref --format json` 写 `<report_dir>/xref.json`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/harness/skills/project-harness/scripts/scan.py`。缺 python 才标未跑。
+4. 跑引用结构检查：`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/scan.py --root <project_root> --section xref --format json` 写 `<report_dir>/xref.json`；`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/harness/scripts/scan.py`。缺 python 才标未跑。
 5. 使用证据：零触发清单取 `nexusops-observability report --project <项目根>`；CLI 不可用时才读 `~/.nexusops/observation/events.log` 兜底，按项目过滤 `skill`、`skill-read`、`skill-prompt` 事件统计次数，并在 `notes` 标明口径为事件兜底。台账不存在标「无数据」，不推断。
 6. 把资产清单、成本榜、零使用清单、异常项写入 `report_path`。
 

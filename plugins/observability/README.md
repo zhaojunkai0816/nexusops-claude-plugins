@@ -1,6 +1,6 @@
 # observability
 
-跨项目观测采集插件（hook + mod 型，Claude Code / ZCode 共用）：全事件快照、模式提炼与进程内补采，统一写全局 `~/.nexusops/observation/` 台账。消费端报告在 `harness:harness-observation`，本插件只负责采集。
+跨项目观测采集插件（hook + mod 型，Claude Code / ZCode 共用）：全事件快照、模式提炼与进程内补采，统一写全局 `~/.nexusops/observation/` 台账。消费端报告在 `harness:observation`，本插件只负责采集。
 
 ## 安装
 

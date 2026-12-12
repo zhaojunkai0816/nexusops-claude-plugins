@@ -29,10 +29,10 @@
 重启 Claude Code，在项目根目录敲：
 
 ```text
-/harness:new-project
+/harness:project-new
 ```
 
-`/harness:new-project` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/harness:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
@@ -119,7 +119,7 @@
 两点必须知道：
 
 - `true` 只代表**启用**，不会自动下载。新机器上每个插件仍需 `/plugin install` 一次。
-- 第一次装 `harness` 后跑 `/harness:new-project`，它会按声明自动补装缺的插件（已装的跳过）。
+- 第一次装 `harness` 后跑 `/harness:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
 
 ### 1.5 验证装好了
 
@@ -177,7 +177,7 @@ claude plugin update harness@nexusops-plugins -s project
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
-> 知识库建设与整理的能力在 harness 插件内（harness-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
+> 知识库建设与整理的能力在 harness 插件内（project-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 
@@ -262,7 +262,7 @@ claude plugin update harness@nexusops-plugins -s project
 ```text
 /plugin marketplace add git@codeup.aliyun.com:nexusops/ai/nexusops-claude-plugins.git#dev
 /plugin install harness@nexusops-plugins --scope project
-/harness:new-project     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
+/harness:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
 ```
 
 - 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
@@ -274,10 +274,10 @@ claude plugin update harness@nexusops-plugins -s project
 ### 3.1 第一次接入一个项目
 
 ```text
-/harness:new-project
+/harness:project-new
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/harness:update` 按类别增量对账收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/harness:harness-update` 按类别增量对账收敛。
 
 ### 3.2 从需求做到交付
 
@@ -406,22 +406,25 @@ claude plugin update harness@nexusops-plugins -s project
 ### 3.15 维护项目知识库
 
 ```text
-/harness:update      # 代码演进后，把文档 / rules / memory 对齐
-/harness:knowledge-curate       # 文档生命周期清理（默认只出方案）
-/harness:knowledge-organize   # 知识库审计 + 整理到规范态
-/harness:optimize      # 优化 AGENTS.md / rules / skill / command / agent，出分级方案
+/harness:harness-update       # 代码演进后，把文档 / rules / memory 对齐
+/harness:harness-review       # 总审计：上下文 / 知识 / 组件 / 结构，只读出报告
+/harness:harness-optimize     # 读 review 报告或快速审计，确认后落地优化
+/harness:knowledge audit      # 知识库只诊断
+/harness:knowledge organize   # 知识库整理到规范态
+/harness:knowledge curate     # 文档生命周期清理（默认只出方案）
+/harness:self-improve         # 观测 + 交付过程 → 沉淀与 skill 优化
 ```
 
 ### 3.16 新项目初始化
 
-`/harness:new-project` 是 `harness` 插件的项目初始化入口：新项目一步搭工程骨架（`harness:project-scaffold`）+ 建 AI 上下文与协作规范（`harness:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
+`/harness:project-new` 是 `harness` 插件的项目初始化入口：新项目一步搭工程骨架（`harness:project-scaffold`）+ 建 AI 上下文与协作规范（`harness:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
-/harness:new-project       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
-/harness:update      # 存量项目骨架漂移 / 上下文漂移对账
+/harness:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
+/harness:harness-update      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/harness:update`。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/harness:harness-update`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -433,12 +436,13 @@ claude plugin update harness@nexusops-plugins -s project
 | `/agile-dev:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
 | `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
-| `/harness:new-project` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
-| `/harness:update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
-| `/harness:knowledge-curate` | 文档生命周期治理（GC） | docs / memory / todo 太多太旧 |
-| `/harness:knowledge-organize` | 知识库审计与整理 | 一次性把 docs 整理到规范态 |
+| `/harness:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
+| `/harness:harness-update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
+| `/harness:harness-review` | harness 总审计 | 上下文 / 知识 / 组件 / 结构体检 |
+| `/harness:harness-optimize` | 优化落地 | 按 review 报告或快速审计改结构 / 上下文 / 组件 |
+| `/harness:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
+| `/harness:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
-| `/harness:optimize` | harness 质量审查与分级优化 | rules / skill / command / agent 该不该留、有没有用 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
 | `/code-review-graph:setup` | 首次建图 | 项目还没接代码图谱 |
 | `/code-review-graph:doctor` | 图谱诊断 | 图谱过期、查不到结果 |
@@ -449,13 +453,13 @@ claude plugin update harness@nexusops-plugins -s project
 | `/refactor:verify` | 独立验证 | 重构结果复核（建议新会话） |
 | `/refactor:status` | 重构进度 | 看阶段与单元台账 |
 | `/refactor:specs` | 存量逆向需规 | 从代码整理出需求文档 |
-| `/harness:migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
+| `/harness:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
 | `/performance:analyze` | 分层性能诊断 | 慢接口、页面卡顿、找瓶颈 |
 | `/performance:test` | 压测与负载 | 容量评估、性能基线 |
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/harness:new-project` 是 command，方法论在 `harness:project-scaffold` / `harness:project-harness` skill）。组件设计/审计/评分的 `/component-authoring:*` 入口不在本表，见 component-authoring 插件 README。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/harness:project-new` 是 command，方法论在 `harness:project-scaffold` / `harness:project-harness` skill）。组件设计/审计/评分的 `/component-authoring:*` 入口不在本表，见 component-authoring 插件 README。
 
 ## 5. 配置放在哪
 

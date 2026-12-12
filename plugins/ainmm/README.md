@@ -6,7 +6,7 @@
 /plugin install ainmm@nexusops-plugins
 ```
 
-本插件只承载 AINMM（AI Native Maturity Model）模型本身：五维评分、ML1–ML5 定级、短板诊断与逐级提升路径。工程实现（项目 harness、工程骨架、知识库、协作规范、观测与学习闭环）由 `harness` 插件承载，本插件不绑定具体工具与工程设施。
+本插件只承载 AINMM（AI Native Maturity Model）模型本身：五维评分、ML1–ML5 定级、短板诊断与逐级提升路径。工程实现由团队自选工程插件承载，本插件不绑定具体工具与工程设施。
 
 ## 解决什么问题
 

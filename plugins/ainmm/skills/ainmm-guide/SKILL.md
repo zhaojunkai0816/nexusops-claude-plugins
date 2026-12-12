@@ -41,13 +41,13 @@ AINMM（AI Native Maturity Model）借鉴 CMMI，评的是「AI 参与的深度�
 
 逐维扫证据源：
 
-- D1 上下文工程：`AGENTS.md`、`README.md`、`docs/`、`CLAUDE.md`、`.claude/rules/`，外加记忆类 `MEMORY.md`、`.claude/memory/`。
-- D2 能力封装：`skills/*/SKILL.md`、项目与已装插件封装的 agent 和 skill、协议桥或网关配置。评 AI 可调用的能力总量，自身封装与外部插件都算。
-- D3 验证回路：CI/CD、Makefile、Taskfile、maven 等构建检查配置，外加 ArchUnit 或 code-review-graph 约束、测试配置、known-bad-patterns 是否挂到门禁。
-- D4 协作契约：协作契约文档、`AGENTS.md` 或 `CLAUDE.md` 里的 SOP、置信度路由、偏航检测信号。
-- D5 自进化：`MEMORY.md`、known-bad-patterns 更新活跃度、观测飞轮、指标监控、跨项目复用证据。观测台账在全局 `~/.nexusops/observation/events.log`，报告落 `.claude/reports/harness/observation/`，跑法加载 `harness:harness-observation`。
+- D1 上下文工程：项目上下文文档、项目说明、知识库、工具约定文件、常驻规则，外加记忆文件与记忆目录。
+- D2 能力封装：项目与已装插件封装的 agent 和 skill、协议桥或网关配置。评 AI 可调用的能力总量，自身封装与外部插件都算。
+- D3 验证回路：构建与测试配置、架构约束工具、测试配置、反模式清单是否挂到门禁。
+- D4 协作契约：协作契约文档、项目上下文文档或工具约定文件里的 SOP、置信度路由、偏航检测信号。
+- D5 自进化：记忆与反模式清单的更新活跃度、观测飞轮、指标监控、跨项目复用证据。台账与报告的落点按团队观测设施执行，不绑定具体路径。
 
-`CLAUDE.md`、`.claude/rules/` 只作 D1 的「有没有」证据，不读其中的规则内容；读了会把项目规则当知识吃进来，评分不再客观。扫不到任何上下文（空仓或新项目）时判「低于 ML1」，给最小下一步（建 `AGENTS.md`），不交空报告。
+工具约定文件与常驻规则只作 D1 的「有没有」证据，不读其中的规则内容；读了会把项目规则当知识吃进来，评分不再客观。扫不到任何上下文（空仓或新项目）时判「低于 ML1」，给最小下一步（建项目上下文文档），不交空报告。
 
 ### 打分与定级
 
@@ -104,8 +104,8 @@ D5 自进化      ████░░░░░░  8/20
 
 | 起点 → 目标 | Sprint | 核心动作 |
 | --- | --- | --- |
-| 低于 ML1 → ML1 | Context Day | 建 AGENTS.md、docs/ 与信息分级，让 AI 答对项目三问 |
-| ML1 → ML2 | Skill Sprint + Gate Sprint | 封装 Top 高频 Skill，建编译门与架构门，启用 MEMORY.md |
+| 低于 ML1 → ML1 | Context Day | 建项目上下文文档、知识库与信息分级，让 AI 答对项目三问 |
+| ML1 → ML2 | Skill Sprint + Gate Sprint | 封装 Top 高频 Skill，建编译门与架构门，启用记忆文件 |
 | ML2 → ML3 | Contract Sprint | 契约式设计、置信度路由、8 阶段 SOP、偏航检测、全链路门禁 |
 | ML3 → ML4 | Metrics Sprint + Evolution Sprint | 指标采集基线、Critic Agent、进化元约束、阈值校准 |
 | ML4 → ML5 | Ecosystem Sprint | 提取 Kit、新项目验证、反哺与虚拟 Monorepo |
@@ -114,12 +114,12 @@ D5 自进化      ████░░░░░░  8/20
 
 按要做的转型主动加载对应规范，不涉及的加载：
 
-- 门禁升级：加载 `harness:project-harness` 取验证门禁底稿。
-- 版本管理：读 `harness:version-management` 的 references，取提交规范、版本纪律与发布说明。
-- 契约与 SOP（转 ML3）：加载 `harness:project-harness`，取 DbC、置信度路由与 8 阶段 SOP。
-- 踩坑沉淀：加载 `harness:project-scaffold`，按「标准速查」取对应栈陷阱底稿。
-- 知识库建设：加载 `harness:harness-knowledge`，按语义判定取结构与写法。
-- 观测飞轮：加载 `harness:harness-observation`，取指标定义、台账口径与报告方法。
+- 门禁升级：按验证门禁底稿的门序与判定口径执行。
+- 版本管理：按 SemVer、提交规范、版本纪律与发布说明执行。
+- 契约与 SOP（转 ML3）：用 DbC、置信度路由与 8 阶段 SOP 约束执行。
+- 踩坑沉淀：按栈整理陷阱底稿，红线进反模式清单。
+-知识库建设：按语义判定定结构与写法。
+- 观测飞轮：按指标定义、台账口径与报告方法执行。
 
 输出核心行动、步骤（短板维度优先）、预期耗时（按团队实际）、常见障碍、关键里程碑。落盘 `.claude/reports/ainmm/assess/evolve-plan-<当前级>-到-<下一级>.md`。
 

@@ -36,7 +36,7 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
                           harness:project-harness 所在插件的 references/loading-model.md）
   repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:project-harness 的
-                          references/collaboration/retired-contracts.md 改现行口径；ADR 等历史载体豁免
+                          references/sync/retired-contracts.md 改现行口径；ADR 等历史载体豁免
   repo-output-badge       脚本用户可见输出禁 emoji / 对勾 / 叉号 / 三角等视觉符号；判定行只用
                           [PASS] / [WARN] / [FAIL]（结论）与 [ERROR] / [WARN]（发现），
                           说明行不戴 [INFO] 徽章（字符级判定）
@@ -452,8 +452,8 @@ VENDOR_DOC_PREFIXES = (
 
 CN_DIGITS = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 
-# repo-stale-policy 退役契约旧口径：签名表唯一真相源是 project-harness 的 retired-contracts.md
-RETIRED_CONTRACTS_REL = "plugins/harness/skills/project-harness/references/collaboration/retired-contracts.md"
+# repo-stale-policy 退役契约旧口径：签名表唯一真相源是 harness 的 references/sync/retired-contracts.md
+RETIRED_CONTRACTS_REL = "plugins/harness/references/sync/retired-contracts.md"
 RETIRED_SIGNATURE_BLOCK = re.compile(
     r"<!-- repo-retired-signatures:start -->(.*?)<!-- repo-retired-signatures:end -->", re.S
 )
@@ -469,7 +469,7 @@ RETIRED_SKIP_PREFIXES = (
 )
 RETIRED_SKIP_FILES = {
     RETIRED_CONTRACTS_REL,
-    "plugins/harness/commands/update.md",
+    "plugins/harness/commands/harness-update.md",
 }
 
 # repo-process-artifact 过程产物（.claude/todo|.claude/plans）：文件名约定 + 入库禁令

@@ -145,9 +145,9 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 派工时要求角色在报告末附学习事件候选，五类加重复操作识别。
   - 五类：被纠正（correction）、被排除（refuted）、已验证（verified）、证据不足（insufficient）、已过时（outdated）。
   - 每条给事件类型、一句事实、出处；可选建议落点与草稿。只报，不落盘。
-  - 角色不加载 `harness:harness-self-improving` 自行沉淀。
+  - 角色不加载 `harness:self-improving` 自行沉淀。
 - 角色不内置固定末节，没要求就不写。
-- 主会话收尾先汇总各角色候选和自己的第一手观察：没有候选 → 在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选 → 加载 `harness:harness-self-improving` 判定，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
+- 主会话收尾先汇总各角色候选和自己的第一手观察：没有候选 → 在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选 → 加载 `harness:self-improving` 判定，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
 
 ## 八、决策与风险（主会话）
 

@@ -122,4 +122,4 @@
 - [ ] 无双向所有权环，reference 不回指自身 SKILL。`scan.py --section xref` 命中已复核。
 - [ ] 执行 skill 的项目规范只用 canonical 条件句。
 - [ ] 场景规则用 `paths`，提交、凭据、发版、安全保持常驻。
-- [ ] 改了载体结构后跑 `/harness:optimize` 的载体卫生扫描与 `/harness:update` 对账。
+- [ ] 改了载体结构后跑 `/harness:harness-optimize` 的载体卫生扫描与 `/harness:harness-update` 对账。
