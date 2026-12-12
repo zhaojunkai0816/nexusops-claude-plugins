@@ -42,7 +42,7 @@
 ### `.claude/pitfalls/<stack>-pitfalls.md`
 
 - 每栈一个文件。
-- 骨架 cp `harness:project-scaffold` 的 `references/<stack>/pitfalls.md` 底稿（java / react / vue / autotest），通用取 `general-pitfalls.md`。
+- 骨架 cp `harness:project-scaffold` 的 `references/<stack>.md` 底稿（java / react / vue / autotest），通用取 `general-pitfalls.md`。
 - 无底稿的栈（python / go）由项目发现填实，不预写。
 - 检测不到的栈不生成文件。
 - Grep 项目代码库发现项目专属陷阱填实（「反例 → 正解 → 错因」，新增前与用户确认）。

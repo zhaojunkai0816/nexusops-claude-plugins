@@ -1,12 +1,12 @@
 # 前端标准共享段（React / Vue / 纯静态）
 
-> harness:project-scaffold 前端 standards 的共享部分：带 OpenAPI 后端的契约接线与 prettier 格式基线。栈差异见 [react/standard.md](react/standard.md) / [vue/standard.md](vue/standard.md) / [vanilla/standard.md](vanilla/standard.md)。
+> harness:project-scaffold 前端 standards 的共享部分：带 OpenAPI 后端的契约接线与 prettier 格式基线。栈差异见 [react.md](react.md) / [vue.md](vue.md) / [vanilla.md](vanilla.md)。
 
 ## 契约生成接线
 
 带 OpenAPI 后端的全栈项目必配；纯前端跳过。
 
-- 仓库根 `openapi.json` 快照是前后端契约唯一交付真相（快照导出与门接线查 [java/standard.md](java/standard.md)）；本包只接消费端。
+- 仓库根 `openapi.json` 快照是前后端契约唯一交付真相（快照导出与门接线查 [java.md](java.md)）；本包只接消费端。
 - devDependencies 加 `openapi-typescript`（^7），scripts 加两条（scripts 工作目录在包根，快照在仓库根，包更深时相对路径跟着调）：
 
 ```json
@@ -29,7 +29,7 @@
 
 ## 版本迁移
 
-基线见 [react/standard.md](react/standard.md) / [vue/standard.md](vue/standard.md) / [vanilla/standard.md](vanilla/standard.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
+基线见 [react.md](react.md) / [vue.md](vue.md) / [vanilla.md](vanilla.md)。版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。
 
 ### 设计系统与工程配置
 

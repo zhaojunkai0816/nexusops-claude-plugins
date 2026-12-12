@@ -8,13 +8,13 @@ user-invocable: false
 
 ## 场景路由
 
-新建项目走 `/harness:project-new`，执行「一、新建」。存量对账与迁移走 `/harness:project-migrate`，执行「二、对账」并按栈读 `references/<stack>/migration.md`。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
+新建项目走 `/harness:project-new`，执行「一、新建」。存量对账与迁移走 `/harness:project-migrate`，执行「二、对账」并按栈读 `references/<stack>.md`。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
 
-每栈一个目录：`references/<stack>/standard.md` 是基线、必配清单、对账扫描面、冒烟验证与专属红线，`migration.md` 是版本迁移，`pitfalls.md` 是陷阱底稿（有则读）。只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
+每栈一个文件：`references/<stack>.md` 内含基线、必配清单、对账扫描面、冒烟验证、专属红线、版本迁移与陷阱清单。只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
 
 ## 一、新建：按预设落骨架
 
-新建不读各栈 `migration.md`。
+新建不读各栈文件的「版本迁移」节。
 
 ### 初始化约束：只搭骨架，禁业务代码
 
@@ -67,6 +67,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
 
 Python、React、Vue、vanilla 未收录进模板库，按对应栈 `standard.md` 逐项对表落骨架。前端部件必做设计系统接线，步骤读 [frontend-shared.md](references/frontend-shared.md)「设计系统接线」；只落骨架与必配基础组件，不写业务代码。
 
+根 `.gitignore` 与 `.editorconfig` 从 `assets/common/` 复制；前端 `tsconfig.json`、`vite.config.ts`、`.dockerignore` 与后端 `.dockerignore` 从对应 `assets/<stack>/` 复制。
+
 #### git 门禁装配
 
 全栈必做，幂等：
@@ -109,13 +111,13 @@ architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单
 
 ### 步骤 2：扫现状
 
-按栈读对应 `references/<stack>/standard.md` 的「对账扫描面」节，逐部件确认配置与栈证据。完成判据：各部件配置已读，栈证据齐。
+按栈读对应 `references/<stack>.md` 的「对账扫描面」节，逐部件确认配置与栈证据。完成判据：各部件配置已读，栈证据齐。
 
 ### 步骤 3：逐项对表
 
 注释门与 lint 圈的判据见对应栈 `standard.md` 的「对账扫描面」与 Checklist；解析失败、非法条目或圈定路径不存在都记 missing。
 
-对表以 `references/<stack>/standard.md` 为基准，读版本表、必配清单与 Checklist 逐项 diff。版本、命令、红线照抄，不自行替换。版本漂移读同目录 `migration.md`；未涉漂移不加载。
+对表以 `references/<stack>.md` 为基准，读版本表、必配清单与 Checklist 逐项 diff。版本、命令、红线照抄，不自行替换。版本漂移读同文件「版本迁移」节；未涉漂移不加载。
 
 处置分四类：
 
@@ -155,7 +157,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 冒烟验证
 
-落盘或补齐后必须复验，不只改文件。按部件读对应栈 `standard.md` 的「冒烟验证」节执行。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留，再按渲染内容跑对应冒烟（栈用 `--stack`，条目用 `--item`）。
+落盘或补齐后必须复验，不只改文件。按部件读对应 `references/<stack>.md` 的「冒烟验证」节执行。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留，再按渲染内容跑对应冒烟（栈用 `--stack`，条目用 `--item`）。
 
 ### 质量度量 CLI
 
@@ -165,22 +167,22 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 | 部件 / 栈 | reference | 关键点 |
 | --- | --- | --- |
-| 后端 Java | [Java](references/java/standard.md) | DDD 五模块 + Checkstyle 注释门 |
-| 后端 Python | [Python](references/python/standard.md) | uv + FastAPI + ruff/mypy strict |
-| 后端 Go | [Go](references/go/standard.md) | net/http + sqlc/pgx + slog |
-| 前端 React | [React](references/react/standard.md) | 默认 shadcn/ui，禁手搓 |
-| 前端 Vue | [Vue](references/vue/standard.md) | 默认 element-plus，禁手搓 |
-| 前端纯静态 | [vanilla](references/vanilla/standard.md) | 不用 React/Vue |
+| 后端 Java | [Java](references/java.md) | DDD 五模块 + Checkstyle 注释门 |
+| 后端 Python | [Python](references/python.md) | uv + FastAPI + ruff/mypy strict |
+| 后端 Go | [Go](references/go.md) | net/http + sqlc/pgx + slog |
+| 前端 React | [React](references/react.md) | 默认 shadcn/ui，禁手搓 |
+| 前端 Vue | [Vue](references/vue.md) | 默认 element-plus，禁手搓 |
+| 前端纯静态 | [vanilla](references/vanilla.md) | 不用 React/Vue |
 | 前端共享 | [frontend-shared](references/frontend-shared.md) | 契约生成、格式基线、设计系统、前端红线 |
-| autotest | [autotest](references/autotest/standard.md) | AO 骨架 + BDD + pre-commit |
-| 部署与镜像 | [deploy](references/deploy/standard.md) | 镜像基线 + 部署脚本写法 |
+| autotest | [autotest](references/autotest.md) | AO 骨架 + BDD + pre-commit |
+| 部署与镜像 | [deploy](references/deploy.md) | 镜像基线 + 部署脚本写法 |
 | 通用陷阱 | [general-pitfalls](references/general-pitfalls.md) | 跨栈公共陷阱骨架 |
 
-每栈目录内另有 `migration.md`（Java / Python / Go / autotest / deploy）与 `pitfalls.md`（Java / React / Vue / autotest），按当前栈读。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、Makefile、Dockerfile、pytest.ini 等），md 只留判据与指针。部署脚本写法与模板读 [deploy-scripts.md](references/deploy/deploy-scripts.md) 与 [deploy-script-templates.md](references/deploy/deploy-script-templates.md)。
+每栈文件的「版本迁移」「陷阱清单」按需读；前端三栈的版本迁移读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、tsconfig、vite、Makefile、Dockerfile、dockerignore、pytest.ini 等），根 `.gitignore` / `.editorconfig` 在 `assets/common/`，md 只留判据与指针。部署脚本写法读 [deploy.md](references/deploy.md)「部署脚本规范」与「部署脚本模板索引」。
 
 ## 五、版本基线迁移（按栈）
 
-版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读 `references/<stack>/migration.md`；前端三栈读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。
+版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读 `references/<stack>.md`；前端三栈读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。
 
 ## 六、红线
 

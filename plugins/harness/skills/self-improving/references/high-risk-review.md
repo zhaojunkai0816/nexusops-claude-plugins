@@ -9,7 +9,7 @@
 - 项目常驻 rules 红线（`.claude/rules/*.md`）。
 - `known-bad-patterns` 条目。
 - SKILL.md 的核心判据、触发边界、description。
-- 插件库 pitfalls 底稿（`references/<stack>/pitfalls.md`）。
+- 插件库 pitfalls 底稿（`references/<stack>.md`）。
 
 不设门：memory、todo、结果记录、一次性报告、草稿、纯格式调整。判不准按高风险处理。
 
