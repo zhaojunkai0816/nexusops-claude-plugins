@@ -35,37 +35,19 @@ user-invocable: false
 
 ### 步骤 2：确认版本基线
 
-读对应栈 `standard.md` 的版本基线，用 AskUserQuestion 逐项呈现完整版本表。推荐项是「按团队基线」，备选是「指定偏离（说明要改的项）」与「暂缓该部件」。用户提出偏离时，记录偏离项、影响与风险，再按确认结果执行。未确认禁编码、禁落盘；基线项不许默认暗落。完成判据：版本表逐项确认，无默认暗落。
+读对应栈 `references/<stack>.md` 的版本基线，用 AskUserQuestion 逐项呈现完整版本表。推荐项是「按团队基线」，备选是「指定偏离（说明要改的项）」与「暂缓该部件」。用户提出偏离时，记录偏离项、影响与风险，再按确认结果执行。未确认禁编码、禁落盘；基线项不许默认暗落。完成判据：版本表逐项确认，无默认暗落。
 
 ### 步骤 3：落骨架
 
-#### 模板渲染
+#### 复制骨架
 
-Java 后端与部署、autotest 部件走模板渲染，其余栈按对应 `standard.md` 对表。渲染前先确认 `python3 -c "import yaml"` 可用；缺失就停下，给 `pip install pyyaml` 或 `uv pip install pyyaml` 的指引，不静默失败。
+Java 后端按 `references/java.md` 与 `java:ddd-architecture` 的 minimal-example 创建 DDD 五模块，注释门配置从 `assets/java/` 复制；部署从 `assets/deploy/` 复制脚本与配置，autotest 从 `assets/autotest/` 复制；其余栈按对应 `references/<stack>.md` 与 `assets/<stack>/` 对表复制。所有 `{{...}}` 占位符按项目实际替换，落盘后 Grep `{{` 扫残留。不跑渲染 CLI，不由模板源生成。
 
-Java 后端先跑 `--dry-run`，核对文件树、变量替换表与模板版本；渲染输出含 `project@X.Y.Z`。确认后去掉 `--dry-run` 执行。版本基线偏离用 `--set KEY=VALUE` 传入。部署与 autotest 部件在用户选中时才拉，第二次调用追加到同一项目根；CLI 自动续渲，同路径冲突即失败。
-
-```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
-  --stack java --parts backend \
-  --project-name demo --group-id com.example --out /tmp/demo --dry-run
-```
-
-```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" render \
-  --item dockerignore --item docker-java --item nginx-web --item compose --item deploy --item autotest \
-  --project-name <name> --out <项目根>
-```
-
-#### 模板源与版本
-
-渲染输出与 `.scaffold.json` 记录 `sources.<project|templates>.version`；收尾把模板版本写进交接报告（`project@X.Y.Z` / `templates@X.Y.Z`），供 `diff`/`update` 对照。
-
-模板源按优先级解析：`--source` 参数，环境变量 `NEXUSOPS_SCAFFOLD_SOURCE` / `NEXUSOPS_TEMPLATES_SOURCE`，项目 `project.local.yaml` 的 `REPO_NEXUSOPS_PROJECT_SCAFFOLD` 与 `REPO_NEXUSOPS_TEMPLATE_LIBRARY`，最后是 skill 的 `references/scaffold-sources.yaml`。`${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/harness/scripts/scaffold.py`。拉不到源或渲染失败就停下如实报错，禁凭记忆手敲模板。
+版本基线以对应 `references/<stack>.md` 的版本表为准；偏离记入项目 README/AGENTS.md。
 
 #### 非模板栈与前端
 
-Python、React、Vue、vanilla 未收录进模板库，按对应栈 `standard.md` 逐项对表落骨架。前端部件必做设计系统接线，步骤读 [frontend-shared.md](references/frontend-shared.md)「设计系统接线」；只落骨架与必配基础组件，不写业务代码。
+Python、React、Vue、vanilla 按对应 `references/<stack>.md` 逐项对表落骨架。前端部件必做设计系统接线，步骤读 [frontend-shared.md](references/frontend-shared.md)「设计系统接线」；只落骨架与必配基础组件，不写业务代码。
 
 根 `.gitignore` 与 `.editorconfig` 从 `assets/common/` 复制；前端 `tsconfig.json`、`vite.config.ts`、`.dockerignore` 与后端 `.dockerignore` 从对应 `assets/<stack>/` 复制。
 
@@ -79,11 +61,11 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 脚本装 pre-push 同步检查，push 前远端有新提交即拦并提示 `git pull --rebase`；同时设项目级 `pull.rebase`、`rebase.autoStash`、`fetch.prune`。逐行核输出：项目已有自定义 pre-push 或同名配置时，装配器跳过并提示，不覆盖、不重装。
 
-完成判据：文件树匹配对应 `standard.md` 必配清单且无业务代码；git 门禁装配完成且无失败提示。
+完成判据：文件树匹配对应 `references/<stack>.md` 必配清单且无业务代码；git 门禁装配完成且无失败提示。
 
 ### 步骤 4：冒烟验证
 
-按对应栈 `standard.md` 的「冒烟验证」节逐部件跑。渲染过的项目先跑残留扫描再冒烟。完成判据：各部件冒烟全过，无残留占位符。
+按对应 `references/<stack>.md` 的「冒烟验证」节逐部件跑。复制过骨架的项目先 Grep `{{` 扫残留再冒烟。完成判据：各部件冒烟全过，无残留占位符。
 
 ### 步骤 5：质量度量 CLI 检查
 
@@ -115,31 +97,29 @@ architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单
 
 ### 步骤 3：逐项对表
 
-注释门与 lint 圈的判据见对应栈 `standard.md` 的「对账扫描面」与 Checklist；解析失败、非法条目或圈定路径不存在都记 missing。
+注释门与 lint 圈的判据见对应栈 `references/<stack>.md` 的「对账扫描面」与 Checklist；解析失败、非法条目或圈定路径不存在都记 missing。
 
 对表以 `references/<stack>.md` 为基准，读版本表、必配清单与 Checklist 逐项 diff。版本、命令、红线照抄，不自行替换。版本漂移读同文件「版本迁移」节；未涉漂移不加载。
 
 处置分四类：
 
-- 缺：标准「必配」项在项目里找不到（含依赖、配置文件、骨架目录）。列出来，用户确认后按 `standard.md` 补齐。
+- 缺：标准「必配」项在项目里找不到（含依赖、配置文件、骨架目录）。列出来，用户确认后按 `references/<stack>.md` 补齐。
 - 漂：同一项存在但与基线不同。版本漂移按基线迁移，这是默认动作：列目标版本、breaking 风险与迁移步骤，用户确认范围后执行；不默认保留旧版本，确需保留必须写明理由与复评时间并记入项目 README/AGENTS.md。形态或换栈偏移（pip 换 uv、antd 换 element-plus、换 DB）只识别不实施，指路 architect 或 `/agile-dev:director`。
 - 按需：标准标注「按需」的项没配（如 openpyxl 或 POI），跳过不报或一行带过。
 
-各栈专属红线见对应 `standard.md` 的「专属红线」节。完成判据：四类处置逐项有结论。
+各栈专属红线见对应 `references/<stack>.md` 的「专属红线」节。完成判据：四类处置逐项有结论。
 
 ### 步骤 4：确认后补齐
 
-缺项按 `standard.md` 落依赖、配置与骨架目录，逐项标注「补了什么、怎么验证」。动存量文件前先读原文件，合并式补齐，不整体替换。
+缺项按 `references/<stack>.md` 落依赖、配置与骨架目录，逐项标注「补了什么、怎么验证」。动存量文件前先读原文件，合并式补齐，不整体替换。
 
-模板化项目（有 `.scaffold.json`）只对收录条目（Dockerfile、compose、deploy、autotest）做模板 diff/update：先跑 `scaffold.py diff <item> --dir <项目根>` 看上游差异，确认后跑 `scaffold.py update <item> --dir <项目根>`。update 只覆盖 hash 未变的文件，项目改过的一律跳过并列出，不自动合并；项目骨架（`managed: false`）永远不重渲染。`diff` 输出含模板版本（`recorded_version` → `source_version`），版本漂移写入对账报告。`removed-upstream`（上游已删除的条目文件）默认保留，清理必须带 `--prune` 并确认文件未被项目改动。
-
-无 `.scaffold.json` 的存量项目走逐项对账，不做模板 diff。
+存量项目一律逐项对账，不做模板 diff/update；模板文件以 `assets/` 为基线，项目已改过的以项目为准。
 
 git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>`。输出「已就位 / 已配置」即绿；「未覆盖」说明项目有自定义 pre-push，列入报告交用户决策。完成判据：补齐项均带验证方式，存量文件未被整体覆盖。
 
 ### 步骤 5：冒烟复验
 
-按对应栈 `standard.md` 的「冒烟验证」节逐部件复验补齐项，不只改文件。完成判据：各部件冒烟项全过，证据写进报告。
+按对应栈 `references/<stack>.md` 的「冒烟验证」节逐部件复验补齐项，不只改文件。完成判据：各部件冒烟项全过，证据写进报告。
 
 ### 步骤 6：质量度量 CLI 检查
 
@@ -147,7 +127,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 步骤 7：lint 圈范围对账（条件步，机器级）
 
-项目接规则 lint（hook、launcher 或手动全量）时，在项目根 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 配圈范围，按栈圈定生效目录。pytest 栈必圈：接口测试是专项，不圈则全仓 `.py` 都进检查面；其余栈按工程布局按需圈。条目相对 `project.yaml` 所在目录（即项目根）解析，前缀包含判定，findUp 取最近配置。语义按 `nexusops-plugins lint` 的项目级圈范围说明执行。补齐后按各栈 `standard.md` 的 Checklist 人工复核，missing 清零；项目不接 lint 或无对应栈源码可跳过（幂等）。完成判据：missing 清零或明确跳过理由。
+项目接规则 lint（hook、launcher 或手动全量）时，在项目根 `project.yaml` 的 `nexusops.rules.lint.scan_paths` 配圈范围，按栈圈定生效目录。pytest 栈必圈：接口测试是专项，不圈则全仓 `.py` 都进检查面；其余栈按工程布局按需圈。条目相对 `project.yaml` 所在目录（即项目根）解析，前缀包含判定，findUp 取最近配置。语义按 `nexusops-plugins lint` 的项目级圈范围说明执行。补齐后按各栈 `references/<stack>.md` 的 Checklist 人工复核，missing 清零；项目不接 lint 或无对应栈源码可跳过（幂等）。完成判据：missing 清零或明确跳过理由。
 
 ### 步骤 8：报告
 
@@ -157,7 +137,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 冒烟验证
 
-落盘或补齐后必须复验，不只改文件。按部件读对应 `references/<stack>.md` 的「冒烟验证」节执行。渲染过的项目先跑 `scaffold.py verify --dir <项目根>` 扫残留，再按渲染内容跑对应冒烟（栈用 `--stack`，条目用 `--item`）。
+落盘或补齐后必须复验，不只改文件。按部件读对应 `references/<stack>.md` 的「冒烟验证」节执行。复制过骨架的项目先 Grep `{{` 扫残留，再按部件跑冒烟。
 
 ### 质量度量 CLI
 
@@ -189,25 +169,24 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 - 初始化阶段禁实现业务代码：只落骨架、必配基础组件与健康检查，判据见「一、新建」的初始化约束。
 - 未经用户确认禁动工：后端栈、前端框架、UI 组件库、DB 选型必须先问。
 - 禁跳过版本基线逐项确认：全表确认后才可编码或落盘，禁默认暗落。
-- 搭骨架时禁把必配项降为「按需补」：各栈 `standard.md` 的「必配」清单是硬要求。
+- 搭骨架时禁把必配项降为「按需补」：各栈 `references/<stack>.md` 的「必配」清单是硬要求。
 - 禁现场漂移版本基线：项目确需偏离先向用户确认并记入项目 README/AGENTS.md；基线本身要改就改本插件并发版。
-- 各栈专属红线读对应 `standard.md` 的「专属红线」节：Java Checkstyle、Python 工具链、前端设计系统与注释门、autotest lint 圈、镜像构建。
+- 各栈专属红线读对应 `references/<stack>.md` 的「专属红线」节：Java Checkstyle、Python 工具链、前端设计系统与注释门、autotest lint 圈、镜像构建。
 - 禁把各栈编码方法论复制进本 skill：真相源在各栈 skill，本 skill 单向引用。
 - 未经用户确认禁动存量：版本漂移默认按基线迁移，确认范围后执行。确需保留必须写理由、owner 与复评期限，无期限不得保留，并记入项目 README/AGENTS.md。
 - 禁迁移与业务改动混提交：每项版本迁移单独提交，迁移失败可整体回退。
 - 禁只改一处版本：同一版本散布多处时逐处同步，漏一处即混搭。多处指 pom、pyproject、package.json、pre-commit、Dockerfile、compose、.env 与部署脚本。
 - 换栈迁移只识别不实施：组件库、DB、包管理形态的大迁移指路 architect 或 `/agile-dev:director`，不越界改存量代码。唯一例外是 Python 工具链迁移：先向用户确认范围，迁移本身是强制项。
 - 禁盲覆盖项目已有配置：合并式补齐，不动项目自有内容。
-- 禁补齐后不冒烟就报完成：每个部件按对应栈 `standard.md` 的「冒烟验证」复验。
+- 禁补齐后不冒烟就报完成：每个部件按对应栈 `references/<stack>.md` 的「冒烟验证」复验。
 
 ## 七、验收
 
-逐栈验收项按各栈 `standard.md` 的 Checklist 执行，链接见「四、标准速查」。
+逐栈验收项按各 `references/<stack>.md` 的 Checklist 执行，链接见「四、标准速查」。
 
-三条机器可判定验收命令全部退出 0 才算过：
+两条机器可判定验收命令全部退出 0 才算过：
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scaffold.py" verify --dir <项目根>
 nexusops-insight metrics doctor
 nexusops-plugins lint --changed
 ```

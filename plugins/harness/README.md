@@ -69,7 +69,6 @@
 
 ### scripts
 
-- `scripts/scaffold.py`：模板渲染 CLI（list / info / render / verify / diff / update），随 project-scaffold 分发。
 - `scripts/git-gate.sh`：项目 git 门禁装配器（pre-push 同步检查 + 项目级 git config 三件套）。
 - `scripts/pre-push`：push 前同步检查 canonical，`.githooks/pre-push` 为其逐字拷贝。
 - `scripts/`：`scan.py` / `validate.py` / `templates.py` / `install-git-hooks.py` / `architecture-scan.py`。

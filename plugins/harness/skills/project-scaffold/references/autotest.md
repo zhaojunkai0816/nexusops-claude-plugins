@@ -187,7 +187,7 @@ convention = "google"
 
 ## Checklist
 
-- [ ] uv 管理：pyproject.toml + uv.lock 进 git（模板项目在渲染后首次 `uv sync` 生成 lock 并提交；poetry/pip 存量项目已列迁移项，未固化旧形态）。
+- [ ] uv 管理：pyproject.toml + uv.lock 进 git（项目骨架落盘后首次 `uv sync` 生成 lock 并提交；poetry/pip 存量项目已列迁移项，未固化旧形态）。
 - [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / pydantic / pyyaml / faker / psycopg，无「按需补」注释残留。
 - [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/scenario/e2e）+ `requires` 门控标记 / --alluredir。
 - [ ] 目录骨架照抄：ao/services/data/factories/models/pages/utils/constants/tests(+bdd) 全建。

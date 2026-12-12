@@ -16,7 +16,7 @@ paths:
 ## 一、语言选型（shell / Python / Node）
 
 - **shell（bash）**：入口编排、环境探测、命令分发、短管道、零依赖启动——如 `scripts/setup.sh` 本身要在 Python 可用性未知时运行。
-- **Python**：解析 JSON / YAML / TOML、规则引擎、结构化输出、复杂分支、需要单测的逻辑——现有 `precommit-check.py` / `manifest-check.py` / `repo-lint.py` / `scaffold.py`。
+- **Python**：解析 JSON / YAML / TOML、规则引擎、结构化输出、复杂分支、需要单测的逻辑——现有 `precommit-check.py` / `manifest-check.py` / `repo-lint.py` / `scan.py`。
 - **Node / TypeScript**：已属 JS 生态或 mod 形态。
 - 判据：纯转发、几十行以内的编排归 shell；出现数据解析、状态机、报告结构归 Python；不要为风格统一重写薄包装。
 - **禁**shell 内嵌大段 Python heredoc 或复杂 jq 表达式——直接落 `scripts/*.py`。
