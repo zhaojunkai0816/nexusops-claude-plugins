@@ -6,10 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
-const SCRIPT = new URL(
-  '../../skills/project-harness/references/scripts/provenance.mjs',
-  import.meta.url,
-).pathname
+const SCRIPT = new URL('../../assets/scripts/provenance.mjs', import.meta.url).pathname
 const roots = []
 const SESSION_ENVS = [
   'CLAUDE_CODE_SESSION_ID',
