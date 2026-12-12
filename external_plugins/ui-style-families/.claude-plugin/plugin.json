@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ui-style-families",
-  "version": "0.1.0",
-  "description": "7 套风格族设计系统包（agentic/application/artistic/bento/bold/brutalism/glassmorphism）+ 选族灌注 skill：按产品气质选族，令牌灌进项目 design-tokens.json。品牌风格卡归 ui-style-presets；审美方向归 frontend-design",
+  "version": "0.1.1",
+  "description": "7 套风格族设计系统包（agentic/application/artistic/bento/bold/brutalism/glassmorphism）+ 选族灌注 skill：按产品气质选族，把颜色、字体族、基础间距阶与圆角灌进项目 design-tokens.json；产品版式与密度不归本插件",
   "author": {
     "name": "zhaojunkai"
   }

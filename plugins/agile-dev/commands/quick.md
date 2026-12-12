@@ -75,7 +75,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 作用域判定和全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。没写触发条件，不许跑全量。
 - 门控三态：`PASS` / `FAIL(原因)` / `SKIP(原因)`。SKIP 分三档：`SKIP(替代补验: 手段)` 可继续可提交；`SKIP(未验: 原因)` 不提交并停下问用户；`SKIP(不适用: 原因)` 本门本就不适用。`SKIP` 不等于通过，不算已过门，所有 SKIP 在汇总里列出来。
 - 触达 UI 视觉或交互的批次：
-  - 按 `ui:ui-design` 过 P0 七条，并渲染真实页面检查。P0 零命中再进收尾审查。截图和未跑项写进交付说明。
+  - 按 `ui:ui-design` 过 P0 八条，并渲染真实页面检查。P0 零命中再进收尾审查。截图和未跑项写进交付说明。
   - 触达 UI 状态，比如弹窗、提交、空态、权限、跳转：按 `ui:ui-states` 产状态清单并跑 `validate`。纯样式或文案微调免。
 - 踩坑对照项目 `known-bad-patterns`。命中就返工。
 - 临时实现和兼容绕行可以做，但不允许无账。现场留 `debt-<域>-<3位序号>` 标记。

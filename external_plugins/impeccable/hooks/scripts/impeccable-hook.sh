@@ -45,9 +45,11 @@ out="$(IMPECCABLE_HOOK_HARNESS=vscode "$bin" hook 2>/dev/null || true)"
 # 只透传上下文注入形态的输出；JSON 含顶层 decision / continue 字段的丢弃——
 # vendored 引擎的 hook 输出契约未收录成文，Stop 事件上若引擎吐 decision:block 会让
 # Claude 空转续轮（官方 8 次上限兜底），宁丢一条设计提示也不放行一个停止环。
+# 无发现的扫描结果不注入：重复的「没有机检问题」会给模型「方向已通过」的假信号。
 case "$out" in
   *'"decision"'*|*'"continue"'*) ;;
   '') ;;
+  *'No deterministic design-quality issues'*) ;;
   *) printf '%s\n' "$out" ;;
 esac
 exit 0

@@ -249,7 +249,7 @@ SUMMARY 不偷渡：
 2. 机器门：按项目 `verification-gates` 的 UI 门命令跑；项目未配置时回退 `pnpm tokens:check`。零漂移、设计红线 lint 通过。不过先返工。
 3. 视觉评审：调 `agile-dev:uiux-reviewer` 的视觉模式，用 playwright-cli 或 chrome-devtools 截图。
    - 截图工具没装时，人工核对过的记 `SKIP(替代补验: 人工核对)`，没核对的记 `SKIP(未验: 截图工具未装)`。
-   - 按 `ui:ui-design` 的 P0 七条和 `ui-states.json` 逐状态、逐流转审计。P0 命中或缺状态就 FAIL。
+   - 按 `ui:ui-design` 的 P0 八条和 `ui-states.json` 逐状态、逐流转审计。P0 命中或缺状态就 FAIL。
 4. 还原度：基准是 `design-tokens.json` 和 `DESIGN.md`。高、中级问题喂回 developer 返工。
 
 ## 提交与部署

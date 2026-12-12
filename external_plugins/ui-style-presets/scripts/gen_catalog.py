@@ -18,7 +18,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 PRESETS_DIR = PLUGIN_ROOT / "presets"
 OUT_FILE = PLUGIN_ROOT / "skills" / "style-presets" / "references" / "preset-catalog.md"
 
-SUMMARY_LIMIT = 150
+SUMMARY_LIMIT = 60
 
 
 def parse_frontmatter(path: Path):
@@ -39,7 +39,7 @@ def parse_frontmatter(path: Path):
 
 
 def brand_label(name: str | None, preset: str) -> str:
-    """frontmatter name 去掉上游后缀模式（-design-analysis 等）；失败回退预设名。"""
+    """Frontmatter name 去掉上游后缀模式（-design-analysis 等）；失败回退预设名。"""
     if not name:
         return preset
     label = re.sub(r"(-Inspired)?-design-(analysis|system|language).*$", "", name, flags=re.IGNORECASE)
@@ -48,7 +48,7 @@ def brand_label(name: str | None, preset: str) -> str:
 
 
 def summarize(desc: str | None) -> str:
-    """description 取首句，超长截断；竖线转义防破坏表格。"""
+    """Description 取首句，超长截断；竖线转义防破坏表格。"""
     if not desc:
         return "（卡缺 description，读卡本体）"
     first = desc.split(". ")[0].strip()
@@ -60,6 +60,7 @@ def summarize(desc: str | None) -> str:
 
 
 def main():
+    """生成预设卡目录。"""
     if not PRESETS_DIR.is_dir():
         sys.exit(f"错误：缺 {PRESETS_DIR}，先跑 python3 scripts/upstream.py update ui-style-presets")
     rows = []
@@ -72,7 +73,8 @@ def main():
     lines = [
         "# 预设卡目录（84 品牌）",
         "",
-        f"> 生成物，勿手改——由 `external_plugins/ui-style-presets/scripts/gen_catalog.py` 从 `presets/*.md` frontmatter 生成；",
+        "> 生成物，勿手改；由 `external_plugins/ui-style-presets/scripts/gen_catalog.py` "
+        "从 `presets/*.md` frontmatter 生成；",
         "> 上游同步后重跑刷新。摘要为 description 首句（截断），选卡命中后读对应卡的完整文件；",
         "> 在线预览为上游 getdesign.md 的规律链接（收录侧已剔除其占位桩），仅人看参考用。",
         "",
