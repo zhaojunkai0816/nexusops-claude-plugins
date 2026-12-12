@@ -11,9 +11,12 @@ user-invocable: false
 1. 在项目根建 `design-tokens.json`，作为令牌唯一真相源。
    - 名称用 kebab-case 语义名（`primary` / `on-primary` / `canvas`），不用色值名（如 `blue-500`）。
    - 主题切换只换 JSON 值再重新生成，语义名让组件引用保持不动。
-   - 按 colors / typography / rounded / spacing / components 分层。
+   - 按 colors / typography / rounded / spacing / layout / density / components 分层。
+   - `layout` 放页面级宽度与容器（`page-max` / `form` / `reading` / `detail`）。
+   - `density` 放产品密度（表行 / 表头 / 单元格 / 控件高度）。
    - 组件用 `{colors.primary}` 这类跨键引用基础令牌，不重复写裸值。
-   - `DESIGN.md` 只留视觉母题 / 方向 / preset 锚，不复制令牌值。
+   - `DESIGN.md` 只留视觉母题 / 方向 / preset 锚 / 版式骨架决策，不复制令牌值。
+   - 版式骨架写页面宽度、列表形态、页头形态与密度档位；数值落 `layout` / `density` 组。
    - 结构与必填键在决策点读 [references/design-tokens.md](references/design-tokens.md)。
 2. 拷脚本到项目 `scripts/design-tokens.mjs`。
    - 源：`${CLAUDE_PLUGIN_ROOT}/skills/design-system/scripts/design-tokens.mjs`。
@@ -35,6 +38,9 @@ user-invocable: false
 ## 二、设计红线进 eslint
 
 设计约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落项目 `eslint.design-rules.mjs` 的 error，只写文档等于没有门。
+
+- 布局拓扑（外层卡、居中限宽、页头行数、行高与控件高）默认归「只能评审」：写进版式骨架，评审用截图与参考板对照，不要硬塞进 ESLint。
+- `tokens:check` 只报生成物漂移，不报版式；别把它当版式门。
 
 - 禁组件 / 样式 / `DESIGN.md` 出现令牌裸值。裸值绕过漂移门，主题切换时漏改。
 - 禁非选定组件库、禁绕过项目图标层。混用两套库会带来不一致的 props、a11y 与主题行为。

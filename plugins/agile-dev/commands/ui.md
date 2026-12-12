@@ -50,9 +50,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 方法：读 `impeccable:impeccable`，按它的 init / document / critique / audit 执行。
 - 用户不跑：回退到 Grep 既有令牌，标注没生成那三件。
 - 缺 `PRODUCT.md`：跑 `init`，问 1 到 3 个产品问题，写 PRODUCT.md，不臆造。
-- 缺 `DESIGN.md`，但有 UI：跑 `document` 提取视觉系统，令牌落点见「真相落点」。
+- 缺 `DESIGN.md`，但有 UI：新项目或已有好基线才跑 `document` 提取视觉系统；重设计禁用 document，改用 critique / audit 与参考板。
 - 全新项目，还没有 UI：`document` 不适用，跳过。
-- 已有 `preset:`：沿用。用户点名换风格才重选。
+- 已有 `preset:`：先判适用面。营销面卡只沿用视觉值，版式按参考板与骨架决策；用户点名换风格才重选。
 - 缺锚：选预设卡、风格族或方向法，令牌落点见「真相落点」。
 - 插件没装或引擎不可用：跳过并如实标注，回退 Grep 既有令牌，交付说明里给补装命令。
 - 重设计：跑 `critique` 或 `audit`，拿 P0 到 P3。
@@ -75,13 +75,14 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 明确是新建、重设计还是单点改造。列出影响的页面、组件、流程。记录有没有设计稿或截图。
 - 只出规格，不写代码。用户要求直接落码时，走「实现后视觉验收」分支，不能省。
 - 落点按项目 `AGENTS.md` 的「文档落点」。没有约定时，默认在会话内交付；用户要求落盘，就写 `.claude/delivery/<id>/design/UI-DESIGN.md`。没有卡就先建轻量卡。
-- 设计系统要产三件：令牌、状态契约、可执行约束清单。只产 prose 不算完成。
+- 设计系统要产四件：版式骨架、令牌、状态契约、可执行约束清单。只产 prose 不算完成。
 
 完成标准：明确新建 / 重设计 / 单点改造；只出规格。
 
 ### 真相落点
 
 - 令牌：放项目根 `design-tokens.json`。`DESIGN.md` 不复制值。
+- 版式骨架：决策与理由写 `DESIGN.md` 的「版式骨架」节；数值落 `design-tokens.json` 的 `layout` / `density` 组。
 - 状态契约：放 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。草稿放 `.claude/delivery/<id>/design/ui-states.json`。
 - 可执行约束：每条硬约束标成 `lintable`、`testable` 或 `review-only`。
 
