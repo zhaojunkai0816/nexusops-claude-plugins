@@ -50,7 +50,7 @@
 - 结构：规范目录、命名与落位是否合规，自造目录、错位文件、spec 镜像、ADR 命名是否规范；确定性证据 `docs check` 与 [structure.md](structure.md)。
 - 覆盖：模块、服务、表、域、链路、UI、操作流程、故障案例是否有对应文档，分 covered、thin、missing；靠 CRG 模块与链路清单、代码扫描与目标计划。
 - 深度：逐项核各类型深度契约；确定性证据取 `nexusops-knowledge audit`，语义复核补判读。
-- 格式：frontmatter schema（入口 `docs/README.md` 与目录 README 免）、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构；确定性证据 `docs check` 与 `nexusops-knowledge audit`。
+- 格式：frontmatter schema（入口 `docs/README.md` 与目录 README 免）、保鲜字段、状态枚举、相对链接、docs/README 目录表与知识地图、正文结构；链接方向单向无环（索引 → 页面、消费页 → owner），双向、多向环与 reference 回指各记一条；表达语义按操作手册文体复核（加粗锚点、符号二元判定、破折号不焊接、表格单格、列表拆并），只记影响阅读与执行的。确定性证据 `docs check` 与 `nexusops-knowledge audit`。
 - 保鲜：`source_files` 与 `anchor_commit` 缺失或过期、`confirmed` 久远且代码大改、未纳管；确定性证据 `nexusops-knowledge docs drift`。
 - 过程泄漏：`.claude/specs|todo|plans|reports` 引用、本机绝对路径、墓碑句；确定性证据 `nexusops-knowledge audit` 与 `docs check`。
 

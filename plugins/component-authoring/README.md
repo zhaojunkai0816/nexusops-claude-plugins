@@ -27,7 +27,7 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 ## 与 harness 的分工
 
 - 本插件管设计与载体选择，产出组件本身。
-- 项目组件评审归 `harness:project-harness-component` 与 `harness:reviewer`。`/design` 与 `/optimize` 在评审阶段派 harness 的 reviewer；harness 未安装时评审标 `SKIP(未验)`，不伪造结论。
+- 项目组件评审归 `harness:project-harness-component` 与 `harness:component-reviewer`。`/design` 与 `/optimize` 在评审阶段派 harness 的 component-reviewer；harness 未安装时评审标 `SKIP(未验)`，不伪造结论。
 - `writing-style` 管内容表达。组件正文的 AI 执行型文体由它提供。
 
 ## 怎么用
@@ -43,7 +43,7 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 - designer 按简报里的组件类型加载一个设计 skill，再按 `writing-style:operational-writing` 写正文；存量修改模式按设计 skill 的自查门列清单并逐项改。
 - 批量修存量组件：主会话按组件分派 designer，一个子代理一个组件；designer 管结构、契约与内容取舍。
 - 纯文体批次派 `writing-style:document-editor`，只改表达，不改结构；两段可串行，先结构后文体。
-- 评审由 `harness:reviewer` 在独立上下文完成，不锚定写作者。
+- 评审由 `harness:component-reviewer` 在独立上下文完成，不锚定写作者。
 - skill 之间零引用；组合只在 agent 预载与 command 委派层发生。
 
 ## 机检

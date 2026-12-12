@@ -20,6 +20,7 @@ skills:
 - `mode`：`review` 只出清单；`edit` 按清单落改。缺省 `review`。
 - `scope`：限定文件、章节或只改某类问题（加粗、符号、破折号、表格、列表、链接、标题）。
 - `reference`：是否对照官方语料，缺省关闭。
+- `link_findings`：`repo-link-direction` 或人工给的环清单，可为空；为空时在 review 模式自行跑检查。
 
 # 判据
 
@@ -36,12 +37,13 @@ skills:
 1. 读目标文件和同目录 references，先判断读者：人读文档还是 AI 加载内容。
 2. `review` 模式：逐条输出 `文件:行号 | 原文 | 问题 | 改法 | 风险 | 阻断/建议`，末尾 3 到 5 行人话摘要。
 3. `edit` 模式：按清单逐条 Edit；一条只改一处；事实、命令、阈值、引用目标不动；拿不准的标「建议保留」不改。
-4. 改完跑 `git diff --stat`，再跑调用方给的机检入口；没有就用 Glob 找 `**/component-authoring/scripts/check.py` 跑 `<target>`。报告机检结果与未改项。
+4. 改完跑 `git diff --stat`；review 模式在调用方没给 `link_findings` 时跑 `python3 scripts/repo-lint.py --verbose` 取 `repo-link-direction` 环清单；再跑调用方给的机检入口，没有就用 Glob 找 `**/component-authoring/scripts/check.py` 跑 `<target>`。报告机检结果与未改项。
 
 # 输出
 
 - 结论先行：改了几处、还剩几处风险。
 - 改动列表：文件、行号、改法。
+- 链接方向：双向、多向环、reference 回指的 owner 判定与处理建议。
 - 验证：机检退出码与命中摘要。
 - 未改项：需要用户拍板的表达取舍。
 

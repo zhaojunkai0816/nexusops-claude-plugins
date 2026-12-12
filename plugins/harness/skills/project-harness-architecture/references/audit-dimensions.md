@@ -39,7 +39,7 @@
 
 - frontmatter：name 与目录或文件名一致；skill description 1 至 1024 字符；user-invocable 与入口形态匹配；command 有 description、argument-hint、allowed-tools；agent 有 description、tools。
 - 标题名词短语、不跳级；粗体只标扫描锚点；表格单格优先短语，reference 矩阵允许长格；emoji 只做二元判定标记；破折号不焊接独立句。这些是语感判断，不进硬门，由评审按操作手册文体判。
-- 人读文档（README / docs / 报告）用相对链接，禁绝对路径；AI 加载内容（SKILL.md / references / commands / agents）用行内代码路径加触发句，reference 单向可达、不互链；`插件:skill`、`插件:agent` 可解析。
+- 人读文档（README / docs / 报告）用相对链接，禁绝对路径；AI 加载内容（SKILL.md / references / commands / agents）用行内代码路径加触发句，reference 单向可达、不互链；链接方向单向无环，双向 / 多向环与 reference 回指记阻断；`插件:skill`、`插件:agent` 可解析。
 - 命令进代码块；正文不写裸命令流水线；脚本调用只写入参、出参、退出码。
 - 机检：组件机检零 ERROR；repo-lint、docs check、链接扫描零命中或逐条复核。
 

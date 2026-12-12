@@ -29,7 +29,7 @@
 | --- | --- |
 | `harness:project-harness` | 项目 harness 目标形态、设计判定与协作契约：载体分工、验证门禁、机制 rules、置信度路由、memory；执行步骤归 init/update 等 command。 |
 | `harness:project-harness-architecture` | 资产架构诊断与重构方法论：五层模型、八维判据、重复与缺口、重构动作；由 review 的结构面加载。 |
-| `harness:project-harness-component` | 组件标准与评审口径：证据、结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard；由 review command 与 reviewer 加载。 |
+| `harness:project-harness-component` | 组件标准与评审口径：证据、结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard；由 review command 与 component-reviewer 加载。 |
 | `harness:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/<stack>.md。 |
 | `harness:version-management` | 版本管理方法论（选装，禁自动加载）：SemVer、提交规范、功能点变更记录、发版与 Gate1 版本门禁；开关在 `project.yaml` 的 `nexusops.version.enabled`。 |
 | `harness:project-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
@@ -57,7 +57,7 @@
 | `harness:knowledge-auditor` | 知识库与文档面审查：查 docs 结构、入链可达、孤儿文档、死链、文头三键、墓碑句与保鲜。 |
 | `harness:knowledge-author` | 知识文档只读起草与重写：按深度契约与域方法论取证，产出草稿、diff 或只列发现，交主会话落盘。 |
 | `harness:gate-reviewer` | 高风险知识载体独立盲审：`omitClaudeMd: true` 且只读，按五道门核查知识该留项目还是进插件库。 |
-| `harness:reviewer` | 项目组件评审员：只读评审 skill、command、agent、hook、rules，出 scorecard 与返工清单。 |
+| `harness:component-reviewer` | 项目组件评审员：只读评审 skill、command、agent、hook、rules，出 scorecard 与返工清单。 |
 
 ### hook
 

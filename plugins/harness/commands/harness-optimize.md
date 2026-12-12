@@ -23,7 +23,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
   2. 用 Glob 找 `.claude/reports/harness/review/*/summary.md`，按修改时间取最新一份。
   3. 都没有时做快速审计，不自行跳过取数：
      - 派 `harness:scanner`，按六项交接：目标=资产清单与 JSON；输入=项目根、范围、报告目录；输出=`scan.md`、`insight.json`、`docs-check.json`、`xref.json`；完成判据=文件存在且面有数量；停止=项目根不存在或目录不可写；范围=只读项目、只写报告目录。
-     - 按范围派 `harness:context-auditor`、`harness:knowledge-auditor`、`harness:reviewer`，每个都给目标、输入路径、输出契约、完成判据、停止条件、允许读取范围。
+     - 按范围派 `harness:context-auditor`、`harness:knowledge-auditor`、`harness:component-reviewer`，每个都给目标、输入路径、输出契约、完成判据、停止条件、允许读取范围。
      - 结构面由主会话跑：
 
 ```bash
@@ -43,7 +43,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 | 上下文/rules | 语义修改、覆盖范围 | 主会话 |
 | docs | 改写范围、删除候选 | `harness:knowledge-author` 起草 |
 | 组件 | 返工项、是否新建 | `component-authoring:designer` |
+| 表达与链接 | 加粗、符号、破折号、表格、列表、链接方向 | `writing-style:document-editor`（`edit` 模式）+ 主会话判 owner |
 
+- 组件组返工清单必须含链接方向与表达语义；纯文体项派 `writing-style:document-editor`（预载 `writing-style:operational-writing`），链接环由主会话判 owner 后再落改。
 - 结构组先加新正典与指针，再迁内容，再验证，最后删旧。
 - 上下文/rules 组只改报告里的最小修法；项目版规则是运行时真相源，不整体替换。
 - docs 组批量整理走 `/harness:knowledge` 的 organize 或 curate 模式；单篇改写由 `harness:knowledge-author` 起草。
@@ -58,7 +60,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 结构组按 `project-harness-architecture` 的 expand-contract 顺序执行；每步保留旧资产直到新资产验证通过。
 - 上下文/rules 组按最小修法改；改完复跑 `scan.py --section rules` 与 `--section config`。
 - docs 组由 `harness:knowledge-author` 起草，主会话确认后落盘；不改第三方 docs。
-- 组件组派 `component-authoring:designer` 修改，改完派 `harness:reviewer` 复评；两轮不过停下。
+- 组件组派 `component-authoring:designer` 修改，改完派 `harness:component-reviewer` 复评；两轮不过停下。
 - 派每个 agent 都给六项：目标、输入路径、输出契约、完成判据、停止条件、允许改动范围。返回按状态码分流，大产物落文件，主会话只收路径与摘要。
 - 不改源码、不改插件缓存。挂载插件只记改进候选，不碰插件目录。
 - 完成判据：确认项全部落地，或明确记录未做原因。
@@ -74,7 +76,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 ```
 
 - 组件机检用 Glob 定位 `**/component-authoring/scripts/check.py`，找到就对目标跑；找不到标「未验」。
-- 组件组复评由 `harness:reviewer` 做；结构组复跑 `architecture-scan`。
+- 组件组复评由 `harness:component-reviewer` 做；结构组复跑 `architecture-scan`。
 - 检查失败返工上限两轮；超限停下问用户，不无限重试。
 - 复验结果写 `<报告目录>/apply.md`，固定字段：
 

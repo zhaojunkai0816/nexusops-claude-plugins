@@ -6,7 +6,7 @@ allowed-tools: Read, Grep, Glob, Bash, Agent, TodoWrite, AskUserQuestion, Skill
 
 # 组件设计
 
-从零设计并编写一个组件，插件里的组件和项目 `.claude/` 下的自建组件都适用。本命令做澄清、编排与核对，编写交 `component-authoring:designer`，评审交 `harness:reviewer`，两个角色都在独立上下文里工作。
+从零设计并编写一个组件，插件里的组件和项目 `.claude/` 下的自建组件都适用。本命令做澄清、编排与核对，编写交 `component-authoring:designer`，评审交 `harness:component-reviewer`，两个角色都在独立上下文里工作。
 
 ## 开工
 
@@ -46,10 +46,10 @@ allowed-tools: Read, Grep, Glob, Bash, Agent, TodoWrite, AskUserQuestion, Skill
 
 ## 六、评审
 
-- 派 `harness:reviewer` 评产物，取回 `status`、等级、分项、阻断项、返工项。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装，不伪造评审结论。
-- 评审必须包含结构盘点与结构发现。返回里没有结构盘点、只有措辞与排版时，退回 reviewer 补结构盘点，不进入返工；结构盘点完成后允许「无阻断项」结论。
+- 派 `harness:component-reviewer` 评产物，取回 `status`、等级、分项、阻断项、返工项。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装，不伪造评审结论。
+- 评审必须包含结构盘点与结构发现。返回里没有结构盘点、只有措辞与排版时，退回 component-reviewer 补结构盘点，不进入返工；结构盘点完成后允许「无阻断项」结论。
 - 核对 scorecard 的结构行：文件数、references、孤儿、重复、正文 token。结构行缺失视为评审未完成。
-- 不把 designer 的说明转给 reviewer，避免锚定。
+- 不把 designer 的说明转给 component-reviewer，避免锚定。
 - 主会话复跑一次机检核对数字：
 
 ```bash
@@ -61,8 +61,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <目标>
 ## 门控与失败
 
 - 结论三态：`PASS`、`FAIL(原因)`、`SKIP(原因)`。触发实测默认不做，在报告里标 `SKIP(未验: 触发实测未做)`，用户要求时才做。
-- reviewer 返回 `REVISE` 时，把返工项交回 designer 修改，改完再派 `harness:reviewer` 评。最多两轮。
-- reviewer 没有结构盘点、只有措辞发现，或 scorecard 缺结构行，判评审未完成，退回补结构盘点，不进入返工；结构盘点完成后允许「无阻断项」结论。
+- component-reviewer 返回 `REVISE` 时，把返工项交回 designer 修改，改完再派 `harness:component-reviewer` 评。最多两轮。
+- component-reviewer 没有结构盘点、只有措辞发现，或 scorecard 缺结构行，判评审未完成，退回补结构盘点，不进入返工；结构盘点完成后允许「无阻断项」结论。
 - 两轮后仍未通过，停下向用户报告剩余问题与需要拍板的事，不继续改文案追分。
 - 机检有 ERROR 且 designer 修不完，停下报告，不交付。
 - 用户要求扩大范围、改动相邻组件、做不可逆操作时，先问再动。

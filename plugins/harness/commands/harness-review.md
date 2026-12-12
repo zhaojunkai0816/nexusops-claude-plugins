@@ -1,5 +1,5 @@
 ---
-description: "项目 harness 总审计（手动触发）：多 agent 编排，审上下文、知识、组件与结构四面，只读出报告与分级修复方案。"
+description: "项目 harness 总审计（手动触发）：多 agent 编排，审上下文、知识、组件、表达与链接、结构五面，只读出报告与分级修复方案。"
 argument-hint: "<审查范围，如：全量 / 只审组件 / 只审结构 / 只审 docs；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Agent, Skill, TodoWrite, AskUserQuestion
 ---
@@ -55,15 +55,18 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 
 ## 四、阶段二 · 分面审计
 
-每个在范围内的面派对应只读审查员：
+每个在范围内的面派对应只读审查员，按表中的技能预载执行；预载不可用时用 Skill 工具加载，仍拿不到就标 `BLOCKED(方法论未加载)`。
 
-| 面 | 执行者 | 必给输入 | 报告 |
-| --- | --- | --- | --- |
-| 上下文 | `harness:context-auditor` | 项目根、范围、`scan.md`、`insight.json`、`xref.json` | `audit-context.md` |
-| 知识 | `harness:knowledge-auditor` | 项目根、范围、`scan.md`、`docs-check.json`、`insight.json` | `audit-knowledge.md` |
-| 组件 | `harness:reviewer` | 项目根、范围或类型、`scan.md`、`insight.json`、机检结果 | `audit-component.md` |
-| 结构 | 主会话 | `architecture-scan` 结果、`project-harness-architecture` | `audit-structure.md` |
+| 面 | 执行者 | 预载 / 加载技能 | 必给输入 | 报告 |
+| --- | --- | --- | --- | --- |
+| 上下文 | `harness:context-auditor` | 本 agent 流程；需要时加载 `harness:project-harness` 的载体分层 | 项目根、范围、`scan.md`、`insight.json`、`xref.json` | `audit-context.md` |
+| 知识 | `harness:knowledge-auditor` | `harness:project-knowledge` + `writing-style:operational-writing` | 项目根、范围、`scan.md`、`docs-check.json`、`insight.json` | `audit-knowledge.md` |
+| 组件 | `harness:component-reviewer` | `harness:project-harness-component` + `writing-style:operational-writing` | 项目根、范围或类型、`scan.md`、`insight.json`、机检结果 | `audit-component.md` |
+| 表达与链接 | `writing-style:document-editor`（`review` 模式） | `writing-style:operational-writing` | 项目根、范围、组件与文档清单、`repo-link-direction` 输出 | `audit-expression.md` |
+| 结构 | 主会话 | `harness:project-harness-architecture` | `architecture-scan` 结果 | `audit-structure.md` |
 
+- 组件面单件按类型加载设计 skill 的自查门；项目 / 插件模式必须给编排图（节点、边、契约、职责、孤儿、重复、循环派发、fan-out 汇合）。
+- 组件面审组件级表达与链接，知识面审 docs 级表达与链接；表达与链接面单独派 `writing-style:document-editor` 做深审，输入必须带 `repo-link-direction` 的环清单。机检 WARN 只作线索，不作结论。
 - 派每个审查员都给六项：目标、输入路径、输出契约、完成判据、停止条件、允许读取范围。
 - 返回契约：首行结论、`status`、报告路径、`top_findings`、未验证项；声称 `PASS` 但明细含失败项的，退回重报一次。
 - 组件面资产多时按 skills、commands、agents、hooks 分批，报告加批次后缀；主会话按批次合并。

@@ -6,7 +6,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 
 # 组件优化手术
 
-对存量组件先评审、后动刀：派 `harness:reviewer` 取基线，出报告，用户确认后逐项手术，改完再派 reviewer 复评。插件里的组件和项目 `.claude/` 下的自建组件都适用。未经用户确认不动文件。
+对存量组件先评审、后动刀：派 `harness:component-reviewer` 取基线，出报告，用户确认后逐项手术，改完再派 component-reviewer 复评。插件里的组件和项目 `.claude/` 下的自建组件都适用。未经用户确认不动文件。
 
 ## 开工
 
@@ -25,8 +25,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 
 ## 二、基线评审
 
-- 派 `harness:reviewer` 评目标，取回 `status`、等级、分项、每条发现的行号证据、阻断项、返工项。对象是项目根或插件名时给 reviewer 传范围与报告路径，读回报告。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装。
-- 要求 reviewer 先给结构盘点与结构发现：文件清单、三层加载、reference 加载触发、孤儿、重复、死链、形态与角色。没有结构盘点、只有措辞与排版发现的基线退回补审。
+- 派 `harness:component-reviewer` 评目标，取回 `status`、等级、分项、每条发现的行号证据、阻断项、返工项。对象是项目根或插件名时给 component-reviewer 传范围与报告路径，读回报告。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装。
+- 要求 component-reviewer 先给结构盘点与结构发现：文件清单、三层加载、reference 加载触发、孤儿、重复、死链、形态与角色。没有结构盘点、只有措辞与排版发现的基线退回补审。
 - 把基线结论与返工项记下来，作为手术清单与复评对照。
 
 ## 三、报告与确认
@@ -50,6 +50,8 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 | 方法论在 command、入口在 skill、agent 复述 skill | 搬到正确形态，agent 改预载 |
 | 通识、废话、缺后果句 | 删通识，易错处补一句后果 |
 | command 装方法论、agent 带平台契约 | 移到 skill 或类型 reference，agent 只留契约 |
+| 链接双向或多向环 | 先判 owner，删非 owner 一侧回链；共享内容抽公共 reference |
+| 加粗整句、符号装饰、破折号焊接、表格塞段落、列表拆碎 | 纯文体派 `writing-style:document-editor`；结构与内容取舍归 designer |
 - 按确认过的范围逐项改。逐文件 Read 后 Edit，禁脚本批量替换。
 - 语义、阈值、裁定、命令、落点逐处人工判断，不因为精简误删。模板与自建实现公共化改写，不删。拿不准的保留并列为待确认。
 - 每改完一处做语义交叉核对：逐条抽取正文里的机制断言，回被引的原文核对阈值、节名、reference 路径、CLI 子命令、枚举与协作归属，报告列已核清单。
@@ -57,7 +59,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 
 ## 五、复评
 
-- 派 `harness:reviewer` 复评，必须新派一次，不复用基线会话。输入目标、基线报告与同一组用例，不传手术说明与自评。用同一口径比较手术前后的等级、分项与返工项。
+- 派 `harness:component-reviewer` 复评，必须新派一次，不复用基线会话。输入目标、基线报告与同一组用例，不传手术说明与自评。用同一口径比较手术前后的等级、分项与返工项。
 - 结构指标前后对比：references 数、孤儿数、重复处数、正文约 token、形态与角色问题数。
 - 复跑机检，零 ERROR 才算过：
 

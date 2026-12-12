@@ -60,7 +60,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 | skill 优化 | 改 description、正文、reference 或脚本 | `component-authoring:designer` |
 | 新 skill | 重复操作稳定且跨任务复用 | `component-authoring:designer` |
 
-- 派 designer 时给六项：目标、输入路径、设计简报、完成判据、停止条件、允许改动范围；改完派 `harness:reviewer` 复评。
+- 派 designer 时给六项：目标、输入路径、设计简报、完成判据、停止条件、允许改动范围；改完派 `harness:component-reviewer` 复评。
 - 派 knowledge-author 时给六项：目标、输入路径、输出契约、完成判据、停止条件、允许读取范围。
 - rules 与 pitfalls 的语义修改逐项确认，不自动改。
 - 只报不确定的候选，写「证据不足」，不硬凑结论。
@@ -70,7 +70,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - 先给人话摘要：最值得沉淀的三条、最该优化的 skill、证据不足项。
 - 用 AskUserQuestion 分批确认，单次最多 4 题；低风险 memory 与 docs 可批量确认，rules / pitfalls / skill 修改逐项确认。
 - 用户说「只看方案」时停在确认门，不写项目文件。
-- 落盘后复验：memory check、docs check、组件机检；skill 修改由 reviewer 复评。
+- 落盘后复验：memory check、docs check、组件机检；skill 修改由 component-reviewer 复评。
 - 报告落 `<报告目录>/plan.md`，固定字段：
 
 ```text
