@@ -6,7 +6,7 @@ user-invocable: false
 
 # 组件标准与评审口径
 
-本 skill 定 skill、command、agent、hook 的质量标准与评审口径。执行步骤归 review command，独立评审由 component-reviewer agent 在空上下文完成。类型专属检查项按被评组件自己的自查门对照，不另立一份类型规范。
+本 skill 定 skill、command、agent、hook 的质量标准与评审口径。执行步骤归 component-optimize command，独立评审由 component-reviewer agent 在空上下文完成。类型专属检查项按被评组件自己的自查门对照，不另立一份类型规范。
 
 ## 一、评审回答什么
 

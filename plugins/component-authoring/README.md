@@ -36,7 +36,8 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 - 写 skill / command / agent / hook / rules：加载对应设计 skill。
 - 设计多 agent 协作：加载 `component-orchestration`。
 - 新建或大改一个组件：跑 `/component-authoring:design`。
-- 优化存量组件：跑 `/component-authoring:optimize`，先评审后动刀。
+- 优化单个或小批量存量组件：跑 `/component-authoring:optimize`，先评审后动刀。
+- 项目级多资产深度优化（含规则、hook、知识、冗余、文风、自动化缺口、触发链路）：跑 `/harness:component-optimize`。
 
 ## 组合与预载
 

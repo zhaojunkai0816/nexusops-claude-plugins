@@ -1,12 +1,12 @@
 ---
-description: "对项目 harness 做优化（手动触发）：读 review 报告或快速审计，确认后改结构、上下文、rules、docs 与组件，逐批复验。"
-argument-hint: "<优化范围或报告路径，如：只优化结构 / 只优化组件；可省略，默认读最近一次 review 报告>"
+description: "对项目 harness 做优化（手动触发）：读 component-optimize 报告或快速审计，确认后改结构、上下文、rules、docs 与组件，逐批复验。"
+argument-hint: "<优化范围或报告路径，如：只优化结构 / 只优化组件；可省略，默认读最近一次 component-optimize 报告>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, AskUserQuestion
 ---
 
 # /harness:harness-optimize —— 项目 harness 优化
 
-一条命令完成优化：有 review 报告就直接用报告，没有就做快速审计；确认后落地，逐批复验。不把审计与落地拆成两个入口。
+一条命令完成优化：有 component-optimize 报告就直接用报告，没有就做快速审计；确认后落地，逐批复验。不把审计与落地拆成两个入口。
 
 ## 一、开工
 
@@ -20,7 +20,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - 项目根必给。没给就用 AskUserQuestion 问一次；仍缺返回 `BLOCKED(缺项目根)`。
 - 报告来源按顺序取：
   1. 用户给的报告路径。
-  2. 用 Glob 找 `.claude/reports/harness/review/*/summary.md`，按修改时间取最新一份。
+  2. 用 Glob 找 `.claude/reports/harness/component-optimize/*/summary.md`，按修改时间取最新一份。
   3. 都没有时做快速审计，不自行跳过取数：
      - 派 `harness:scanner`，按六项交接：目标=资产清单与 JSON；输入=项目根、范围、报告目录；输出=`scan.md`、`insight.json`、`docs-check.json`、`xref.json`；完成判据=文件存在且面有数量；停止=项目根不存在或目录不可写；范围=只读项目、只写报告目录。
      - 按范围派 `harness:context-auditor`、`harness:knowledge-auditor`、`harness:component-reviewer`，每个都给目标、输入路径、输出契约、完成判据、停止条件、允许读取范围。
@@ -31,7 +31,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 ```
 
      - 主会话汇成 `<报告目录>/plan.md`，标「快速审计，未跑全量 review」。
-- 有 review 报告时读它的 `fix_plan`，按结构、上下文/rules、docs、组件四组分类，不重复审计。
+- 有 component-optimize 报告时读它的 `fix_plan`；默认处理结构、上下文/rules、docs 与 memory/settings 组，组件、知识、表达、冗余、自动化、触发与时效组按 `fix_plan.items[].status` 跳过已执行项。
 - 只做报告或快速审计里有的项；范围外的问题记入收尾，不顺手改。
 - 完成判据：四组都有 findings 或「无发现」，每条带路径与证据。
 
@@ -44,6 +44,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 | docs | 改写范围、删除候选 | `harness:knowledge-author` 起草 |
 | 组件 | 返工项、是否新建 | `component-authoring:designer` |
 | 表达与链接 | 加粗、符号、破折号、表格、列表、链接方向 | `writing-style:document-editor`（`edit` 模式）+ 主会话判 owner |
+
+- component-optimize 已标记 `applied` 的组件、知识、表达、冗余、自动化、触发与时效项不再重复执行；只处理它未覆盖或未完成的项。
 
 - 组件组返工清单必须含链接方向与表达语义；纯文体项派 `writing-style:document-editor`（预载 `writing-style:operational-writing`），链接环由主会话判 owner 后再落改。
 - 结构组先加新正典与指针，再迁内容，再验证，最后删旧。
@@ -101,6 +103,6 @@ unverified: 没做的复验
 ## 七、收尾
 
 - 第一句给结论：方案已出、已落地 N 项、或仍有待确认；点出最高风险。
-- 给 `apply.md` 与残余 findings；下一步再跑 `/harness:harness-review` 复评。
+- 给 `apply.md` 与残余 findings；下一步再跑 `/harness:component-optimize` 复评。
 - 机械漂移走 `/harness:harness-update`；知识库生命周期治理走 `/harness:knowledge`。
 - 用户可见文本说人话，内部指标名只留在证据表。

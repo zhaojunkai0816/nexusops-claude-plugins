@@ -407,8 +407,8 @@ claude plugin update harness@nexusops-plugins -s project
 
 ```text
 /harness:harness-update       # 代码演进后，把文档 / rules / memory 对齐
-/harness:harness-review       # 总审计：上下文 / 知识 / 组件 / 结构，只读出报告
-/harness:harness-optimize     # 读 review 报告或快速审计，确认后落地优化
+/harness:component-optimize    # 组件与知识资产深度优化：审查 / 方案 / 落地 / 复评
+/harness:harness-optimize     # 读 component-optimize 报告或快速审计，确认后落地优化
 /harness:knowledge audit      # 知识库只诊断
 /harness:knowledge organize   # 知识库整理到规范态
 /harness:knowledge curate     # 文档生命周期清理（默认只出方案）
@@ -438,8 +438,8 @@ claude plugin update harness@nexusops-plugins -s project
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
 | `/harness:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
 | `/harness:harness-update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
-| `/harness:harness-review` | harness 总审计 | 上下文 / 知识 / 组件 / 结构体检 |
-| `/harness:harness-optimize` | 优化落地 | 按 review 报告或快速审计改结构 / 上下文 / 组件 |
+| `/harness:component-optimize` | 组件与知识资产深度优化 | 组件 / 规则 / 文风 / 知识库体检与优化 |
+| `/harness:harness-optimize` | 优化落地 | 按 component-optimize 报告或快速审计改结构 / 上下文 / 组件 |
 | `/harness:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
 | `/harness:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |

@@ -17,8 +17,8 @@
 | `/harness:project-new` | 项目初始化：新项目落工程骨架并建上下文，已有项目只建上下文。 |
 | `/harness:harness-init` | 已有项目 harness 初始化：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate1 与 CRG。 |
 | `/harness:harness-update` | harness 增量同步：memory、rules、docs、AGENTS.md、项目 skills/commands/agents、运维脚本、观测台账的漂移对账。 |
-| `/harness:harness-review` | harness 总审计：多 agent 编排，审上下文、知识、组件与结构，只读出报告与分级修复方案。 |
-| `/harness:harness-optimize` | harness 优化：读 review 报告或快速审计，确认后改结构、上下文、rules、docs 与组件，逐批复验。 |
+| `/harness:component-optimize` | 组件与知识资产深度优化：审 skill、command、agent、rules、hooks、docs 的设计、内容、冗余、文风、过时、自动化缺口与触发链路，确认后落地并复评。 |
+| `/harness:harness-optimize` | harness 优化：读 component-optimize 报告或快速审计，确认后改结构、上下文、rules、docs 与组件，逐批复验。 |
 | `/harness:project-migrate` | 存量项目工程标准对账与迁移：按 project-scaffold 标准扫现状、补缺、做版本漂移迁移、冒烟复验。 |
 | `/harness:knowledge` | 知识库治理：audit 诊断、organize 整理、curate 生命周期，按模式执行。 |
 | `/harness:self-improve` | 经验沉淀与 skill 优化：基于观测台账与交付过程文件，找可复用经验、失败模式与 skill 缺口。 |
@@ -28,8 +28,8 @@
 | skill | 作用 |
 | --- | --- |
 | `harness:project-harness` | 项目 harness 目标形态、设计判定与协作契约：载体分工、验证门禁、机制 rules、置信度路由、memory；执行步骤归 init/update 等 command。 |
-| `harness:project-harness-architecture` | 资产架构诊断与重构方法论：五层模型、八维判据、重复与缺口、重构动作；由 review 的结构面加载。 |
-| `harness:project-harness-component` | 组件标准与评审口径：证据、结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard；由 review command 与 component-reviewer 加载。 |
+| `harness:project-harness-architecture` | 资产架构诊断与重构方法论：五层模型、八维判据、重复与缺口、重构动作；由 component-optimize 的结构面加载。 |
+| `harness:project-harness-component` | 组件标准与评审口径：证据、结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard；由 component-optimize 与 component-reviewer 加载。 |
 | `harness:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/<stack>.md。 |
 | `harness:version-management` | 版本管理方法论（选装，禁自动加载）：SemVer、提交规范、功能点变更记录、发版与 Gate1 版本门禁；开关在 `project.yaml` 的 `nexusops.version.enabled`。 |
 | `harness:project-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
@@ -43,8 +43,8 @@
 | --- | --- |
 | `/harness:harness-init`、`/harness:project-new` | 冷启动建骨架与上下文 |
 | `/harness:harness-update` | 机械漂移对账 |
-| `/harness:harness-review` | 总审计：上下文、知识、组件、结构，只读 |
-| `/harness:harness-optimize` | 读 review 报告或快速审计，确认后落地优化 |
+| `/harness:component-optimize` | 组件与知识资产深度优化，含冗余、文风、自动化与触发 |
+| `/harness:harness-optimize` | 读 component-optimize 报告或快速审计，确认后落地优化 |
 | `/harness:knowledge` | 知识库诊断、整理与生命周期治理 |
 | `/harness:self-improve` | 观测与交付过程 → 沉淀与 skill 优化 |
 
@@ -58,6 +58,7 @@
 | `harness:knowledge-author` | 知识文档只读起草与重写：按深度契约与域方法论取证，产出草稿、diff 或只列发现，交主会话落盘。 |
 | `harness:gate-reviewer` | 高风险知识载体独立盲审：`omitClaudeMd: true` 且只读，按五道门核查知识该留项目还是进插件库。 |
 | `harness:component-reviewer` | 项目组件评审员：只读评审 skill、command、agent、hook、rules，出 scorecard 与返工清单。 |
+| `harness:trigger-reviewer` | 触发链路审查员：只读判断 description 是否抢位、调用链是否断开、观测台账是否显示漏触发或过度触发。 |
 
 ### hook
 
@@ -78,7 +79,7 @@
 ## 入口分工
 
 - `harness:harness-update` 管已初始化项目演进后的机械漂移，免费高频，直接回写。
-- `harness:harness-optimize` 读 review 报告或快速审计，确认后落地；建议先跑 review。
+- `harness:harness-optimize` 读 component-optimize 报告或快速审计，确认后落地；建议先跑 component-optimize。
 - 冷启动初始化归 `harness:project-new`；知识库治理统一走 `harness:knowledge`；补测入口 `/autotest:gaps` 在 autotest 插件。
 - 成熟度评估与提升走 `ainmm:ainmm-guide`，本插件不重复承载模型。
 

@@ -1,6 +1,6 @@
 ---
-description: 对存量组件（skill、command、agent、hook、rules）做评审与优化手术的手动入口，支持只评审不修改
-argument-hint: <组件文件、插件名或项目根，如：plugins/java/skills/junit；.claude/skills/my-skill>
+description: 对存量组件（skill、command、agent、hook、rules）做单组件或小批量评审与优化手术的手动入口，支持只评审不修改
+argument-hint: <组件文件或插件内目录，如：plugins/java/skills/junit；.claude/skills/my-skill>
 allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQuestion, Skill
 ---
 
@@ -12,20 +12,20 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 
 - 用 TodoWrite 建五阶段：基线、报告、确认、手术、复评。进入置 in_progress，完成置 completed。
 - 向用户预告要拍板的点：手术范围、是否连带相邻组件、每一项删除类改动。
-- 对象按 `$ARGUMENTS` 自由文本理解，组件文件、插件名、项目根皆可。缺项用 AskUserQuestion 问一句优化哪个。
+- 对象按 `$ARGUMENTS` 自由文本理解，组件文件、插件内目录、插件名皆可；项目根与多资产深度优化走 `/harness:component-optimize`。缺项用 AskUserQuestion 问一句优化哪个。
 - 用户说明只要评审不要改时，流程在确认门停住，不请求动刀授权。
 - 收录插件（有 `upstream.json`）如实报告禁改，只做只读评审。
 - 一次评多个组件时开工报组件数与单件耗时，评审分批派，默认串行。
 
 ## 一、判定类型与范围
 
-- 按路径判：`SKILL.md` 是 skill，`commands/` 下是 command，`agents/` 下是 agent。对象是插件名或项目根时先列组件，再问优化哪一类。
+- 按路径判：`SKILL.md` 是 skill，`commands/` 下是 command，`agents/` 下是 agent。对象是插件名时先列组件，再问优化哪一类。
 - 判断不了就问一次 AskUserQuestion。
 - 加载 `component-authoring:carrier-placement` 判载体；再按类型加载对应的设计 skill（skill-design、command-design、agent-design、hook-design、rules-design），手术判据取它的自查门。多组件批量手术时加载 `component-authoring:component-orchestration` 分批。
 
 ## 二、基线评审
 
-- 派 `harness:component-reviewer` 评目标，取回 `status`、等级、分项、每条发现的行号证据、阻断项、返工项。对象是项目根或插件名时给 component-reviewer 传范围与报告路径，读回报告。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装。
+- 派 `harness:component-reviewer` 评目标，取回 `status`、等级、分项、每条发现的行号证据、阻断项、返工项。对象是插件名时给 component-reviewer 传范围与报告路径，读回报告。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装。
 - 要求 component-reviewer 先给结构盘点与结构发现：文件清单、三层加载、reference 加载触发、孤儿、重复、死链、形态与角色。没有结构盘点、只有措辞与排版发现的基线退回补审。
 - 把基线结论与返工项记下来，作为手术清单与复评对照。
 

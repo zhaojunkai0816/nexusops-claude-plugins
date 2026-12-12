@@ -93,5 +93,5 @@ unverified: 证据不足或未验证项
 ## 七、收尾
 
 - 第一句给结论：沉淀 N 条、优化 M 个组件、仍有待确认。
-- 给报告路径与下一步精确命令：组件问题走 `/harness:harness-review`；机械漂移走 `/harness:harness-update`；知识库整理走 `/harness:knowledge`。
+- 给报告路径与下一步精确命令：组件问题走 `/harness:component-optimize`；机械漂移走 `/harness:harness-update`；知识库整理走 `/harness:knowledge`。
 - 用户可见文本说人话，内部指标名只留在证据表。
