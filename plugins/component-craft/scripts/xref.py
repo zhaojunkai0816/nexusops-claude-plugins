@@ -12,6 +12,7 @@
   - 同一行先出现 `插件:skill`、后面跟 reference 文件（references/… 或小写连字符 .md 文件名）：
     文件须在同行所指插件或本文件所属插件下存在；只在别的插件下有 → WARN，哪都没有 → ERROR（仅限带目录前缀的写法）
   - 同一行先出现 `插件:skill` 或 .md 文件名、其后出现 §N → WARN（跨文件节号脆引用，改「文件名 + 节名」）
+  - reference 回指自身 SKILL.md → ERROR（读 reference 时主文已在上下文，删回指、判据内联）
   - markdown 链接目标与链接文字、反引号内的节号示例不参与解析
   - 本仓外使用（找不到 plugins/ 目录）一律跳过
 """
@@ -19,7 +20,7 @@
 import glob
 import os
 import re
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 SKILL_REF_RE = re.compile(r"(?<![A-Za-z0-9_/.:\-])([a-z][a-z0-9-]*):([a-z][a-z0-9-]*)(?![\w*])")
 FILE_TOKEN_RE = re.compile(
@@ -28,6 +29,7 @@ FILE_TOKEN_RE = re.compile(
 )
 SECTION_RE = re.compile(r"§[0-9一二三四五六七八九十]")
 CODE_SPAN_RE = re.compile(r"`[^`]*`")
+REF_LINK_RE = re.compile(r"\]\(([^)\s]+\.md)(?:#[^)]*)?\)")
 DOC_EXT_RE = re.compile(r"\.(?:md|json|ya?ml|py|sh|mjs|c?js|ts)$", re.IGNORECASE)
 LOWER_KEBAB_MD_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)+\.md$")
 # 插件内相对目录：出现时按「插件根 / 各 skill 根」两处解析，单复数两种写法都认
@@ -246,3 +248,24 @@ def check_xref(path: str, text: str, errors: List[str], warnings: List[str]) -> 
             reported += 1
     if reported > MAX_REPORT:
         warnings.append(f"另有 {reported - MAX_REPORT} 处引用问题未逐条列出")
+
+
+def check_reference_backlinks(path: str, text: str) -> Tuple[List[str], List[str]]:
+    """Reference 回指自身 SKILL.md：读 reference 时主文已在上下文，回指是重复导航。"""
+    errors: List[str] = []
+    parts = os.path.abspath(path).split(os.sep)
+    if "references" not in parts:
+        return errors, []
+    idx = len(parts) - 1 - parts[::-1].index("references")
+    skill_md = os.path.abspath(os.sep.join(parts[:idx] + ["SKILL.md"]))
+    if not os.path.isfile(skill_md):
+        return errors, []
+    for row in prose_rows(text):
+        lineno, line = row.split("\x00", 1)
+        for match in REF_LINK_RE.finditer(line):
+            token = match.group(1)
+            if re.match(r"^[a-z]+://", token):
+                continue
+            if os.path.abspath(os.path.join(os.path.dirname(path), token)) == skill_md:
+                errors.append(f"{lineno} 行回指自身 SKILL.md（删回指，判据内联，反模式二十九）")
+    return errors, []

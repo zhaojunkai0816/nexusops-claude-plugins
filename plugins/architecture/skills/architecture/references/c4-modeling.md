@@ -176,7 +176,7 @@ deployment orderSystem "prod" "Production" {
 
 ## 自查补充
 
-交付前跑 [../SKILL.md](../SKILL.md)「产物前自查」,另确认:
+交付前另确认:
 
 - [ ] 上下文图没有混入内部容器。
 - [ ] 已装 Structurizr CLI 时 validate 通过,未装已说明。

@@ -89,7 +89,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --s
   - UI 视觉门按契约状态做覆盖审计。
 - react / vue developer：按契约逐条实现当前 story 涉及的 screen 的状态与流转，交付前跑 `validate`。
 - uiux-reviewer：视觉模式按契约逐状态审计覆盖，缺关键状态最高只到 CONDITIONAL_PASS。
-- story 文档：AC / spec 引用契约的 screen/state ID，不复制状态表。
+- story 文档：AC / spec 只引用契约的 screen/state ID。
   - 只新增/修改自己涉及的 screen 条目。
 
 ## 七、变更流程

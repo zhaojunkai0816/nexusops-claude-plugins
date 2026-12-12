@@ -4,8 +4,6 @@ Mermaid 文本源画图,随文档 diff、由 Markdown 渲染器显示,适合嵌�
 
 ## 按阶段读
 
-- 格式拿不准或怀疑 Mermaid 不合适 → [../SKILL.md](../SKILL.md)「图类型选型」。
-- 节点接近规模阈值、需要布局调优 → [../SKILL.md](../SKILL.md)「可读性与布局」。
 - 需要导出静态图或工具缺失 → [delivery-recipes.md](delivery-recipes.md)。
 - 首次画某类图(流程图/时序图/状态图/ER/时间线/甘特/旅程/思维导图) → 读本文「场景模板」节。
 

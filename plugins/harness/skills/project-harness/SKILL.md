@@ -83,7 +83,7 @@ CRG 不可用时走 [code-exploration](references/collaboration/code-exploration
 
 ## 六、脚本与校验
 
-- `scripts/scan.py`：确定性扫描配置键、memory、rules 体量、脚本引用面、docs 结构、hook 接线、版本开关、死链。`python3 scan.py [--root <项目根>] [--section <小节>|all] [--format json|text]`，退出 0 只表示扫描完成，不代表全绿。
+- `scripts/scan.py`：确定性扫描配置键、memory、rules 体量、脚本引用面、docs 结构、hook 接线、版本开关、死链、引用互指。`python3 scan.py [--root <项目根>] [--section <小节>|all] [--format json|text]`，退出 0 只表示扫描完成，不代表全绿。
 - `scripts/validate.py`：校验产物结构（AGENTS 必填节与占位符、workspace 命令步骤、project.yaml 必落键）。`python3 validate.py agents|workspace|config <目标>`，退出 1 有 ERROR。
 - `scripts/templates.py`：模板列出、复制与占位符校验。`python3 templates.py list|copy|check ...`。
 - `scripts/install-git-hooks.py`：安装 Gate1 提交门脚本与 hook 转发。`python3 install-git-hooks.py --project <项目根> [--husky <目录>]`。

@@ -6,7 +6,7 @@ project.yaml 的读取经 nexusops-plugins CLI（脚本不自行解析 YAML）�
 
 用法：
   python3 scan.py [--root <项目根>] [--section <小节>|all] [--format json|text]
-小节：config / memory / rules / scripts / docs / hooks / version / links
+小节：config / memory / rules / scripts / docs / hooks / version / links / xref
 退出码：0 扫描完成（不代表全绿）/ 2 用法或根目录不可用。
 
 检查项（--section）：
@@ -18,6 +18,7 @@ project.yaml 的读取经 nexusops-plugins CLI（脚本不自行解析 YAML）�
   hooks    core.hooksPath 与 pre-commit / commit-msg 转发
   version  版本开关、遗留 rules/versioning.md 与 version-gate.sh
   links    AGENTS.md、docs/、.claude/ 下 Markdown 的相对链接可达性
+  xref     AGENTS / rules / command / agent / skill 之间的双向引用、reference 回指自身 SKILL、reference 单源声明
 """
 
 import argparse
@@ -56,6 +57,9 @@ DOC_TOP_ALLOWED = {
     "references",
 }
 LINK_RE = re.compile(r"\]\(([^)#\s]+)(#[^)]*)?\)")
+MD_LINK_RE = re.compile(r"\]\(([^)\s]+\.md)(?:#[^)]*)?\)")
+MD_TICK_RE = re.compile(r"`([^`\s]+\.md)(?:#[^`]*)?`")
+OWNER_DECL_RE = re.compile(r"(单源是|唯一真相源|正典在|本文件不复制|不在此复制|投影：)")
 
 
 def finding(section, check, status, path="", detail=""):
@@ -263,6 +267,87 @@ def scan_links(root):
     return rows
 
 
+def _resolve_md(src, token, by_name):
+    """把 Markdown 引用解析成目标文件；相对路径优先，唯一同名文件兜底。"""
+    if token.startswith(("http://", "https://", "mailto:", "#")):
+        return None
+    candidate = (src.parent / token).resolve()
+    if candidate.is_file():
+        return candidate
+    same = by_name.get(Path(token).name, [])
+    return same[0] if len(same) == 1 else None
+
+
+def scan_xref(root):
+    """引用结构：双向引用、reference 回指自身 SKILL、reference 写单源声明。"""
+    root = Path(root)
+    files = [root / "AGENTS.md", root / "CLAUDE.md"]
+    for pattern in (".claude/rules/**/*.md", ".claude/commands/*.md", ".claude/agents/*.md", ".claude/skills/**/*.md"):
+        files.extend(sorted(root.glob(pattern)))
+    files = [path for path in dict.fromkeys(files) if path.is_file()]
+    if not files:
+        return [finding("xref", "引用结构", "missing", detail="未找到 AGENTS、rules、command、agent 或 skill 文件")]
+    by_name = {}
+    for path in files:
+        by_name.setdefault(path.name, []).append(path)
+    texts = {path: path.read_text(encoding="utf-8", errors="replace") for path in files}
+    edges = {}
+    first_line = {}
+    for path, text in texts.items():
+        refs = set()
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith(("```", "~~~")):
+                continue
+            for rx in (MD_LINK_RE, MD_TICK_RE):
+                for match in rx.finditer(line):
+                    target = _resolve_md(path, match.group(1), by_name)
+                    if target and target != path and target in texts:
+                        refs.add(target)
+                        first_line.setdefault((path, target), lineno)
+        edges[path] = refs
+    rows = []
+    seen = set()
+    for src, targets in edges.items():
+        for dst in targets:
+            pair = (min(src, dst), max(src, dst))
+            if pair in seen or src not in edges.get(dst, set()):
+                continue
+            seen.add(pair)
+            detail = (
+                f"与 {dst.relative_to(root)} 互指"
+                f"（{first_line.get((src, dst), '?')}/{first_line.get((dst, src), '?')} 行）"
+            )
+            rows.append(finding("xref", "双向引用", "warn", path=str(src.relative_to(root)), detail=detail))
+    for path, text in texts.items():
+        parts = path.parts
+        if "references" not in parts:
+            continue
+        index = len(parts) - 1 - parts[::-1].index("references")
+        skill_md = Path(*parts[:index], "SKILL.md").resolve()
+        for lineno, line in enumerate(text.splitlines(), 1):
+            if skill_md.is_file():
+                for match in MD_LINK_RE.finditer(line):
+                    if (path.parent / match.group(1)).resolve() == skill_md:
+                        detail = f"{lineno} 行"
+                        rows.append(
+                            finding(
+                                "xref",
+                                "reference 回指自身 SKILL",
+                                "warn",
+                                path=str(path.relative_to(root)),
+                                detail=detail,
+                            )
+                        )
+            if OWNER_DECL_RE.search(line) and (".md" in line or "skill" in line or "command" in line):
+                detail = f"{lineno} 行"
+                rows.append(
+                    finding("xref", "reference 写单源声明", "warn", path=str(path.relative_to(root)), detail=detail)
+                )
+    if not rows:
+        rows.append(finding("xref", "引用结构", "pass"))
+    return rows
+
+
 SECTIONS = {
     "config": scan_config,
     "memory": scan_memory,
@@ -272,6 +357,7 @@ SECTIONS = {
     "hooks": scan_hooks,
     "version": scan_version,
     "links": scan_links,
+    "xref": scan_xref,
 }
 
 

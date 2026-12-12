@@ -39,13 +39,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 ## 四、阶段一 · 盘点（派 `harness:scanner`）
 
 - 派 `harness:scanner`，给项目根、范围与报告目录。它产资产清单：常驻面（AGENTS.md、CLAUDE.md、rules、MEMORY.md 与 `.claude/memory`）、条件面、按需面（skills、commands、agents）、文档面、集成面，附字节、行数、description 长度、挂载插件与观测使用证据。
-- 确定性检查由 scanner 跑并落盘：`nexusops-insight harness --format json` 写 `insight.json`，`nexusops-knowledge docs check -f json` 写 `docs-check.json`；主会话只核对两份 JSON 在不在，不重跑。CLI 缺失时标「CLI 未装」，用 `wc` 补成本。
-- 报告落 `<报告目录>/scan.md`，两份 JSON 与报告同目录。
-- 完成判据：存在的面全部入清单，成本榜、使用证据与两份 JSON 有出处。
+- 确定性检查由 scanner 跑并落盘：`nexusops-insight harness --format json` 写 `insight.json`，`nexusops-knowledge docs check -f json` 写 `docs-check.json`，`project-harness/scripts/scan.py --section xref --format json` 写 `xref.json`；主会话只核对各份 JSON 在不在，不重跑。CLI 缺失时标「CLI 未装」，用 `wc` 补成本。
+- 报告落 `<报告目录>/scan.md`，各份 JSON 与报告同目录。
+- 完成判据：存在的面全部入清单，成本榜、使用证据与各份 JSON 有出处。
 
 ## 五、阶段二 · 分方向审查（派三个审查员）
 
-- 派 `harness:context-auditor` 审常驻上下文与配置面：AGENTS.md、CLAUDE.md、rules、memory、hooks 与 settings 的重复、陈旧、路径噪音、墓碑句与链接可达。给项目根、范围、报告目录、`scan.md` 与 `insight.json` 路径。
+- 派 `harness:context-auditor` 审常驻上下文与配置面：AGENTS.md、CLAUDE.md、rules、memory、hooks 与 settings 的重复、陈旧、路径噪音、墓碑句、链接可达与引用结构。给项目根、范围、报告目录、`scan.md`、`insight.json` 与 `xref.json` 路径。
 - 派 `harness:knowledge-auditor` 审知识面：docs 的结构、入链可达、孤儿文档、死链、文头三键、墓碑句、保鲜与需求及 spec 重复。给项目根、范围、报告目录、`scan.md`、`docs-check.json` 与 `insight.json` 路径。
 - 派 `component-craft:reviewer` 审项目组件面：给项目根、范围（`.claude/skills`、`.claude/commands`、`.claude/agents`）、报告路径 `<报告目录>/audit-component.md`，以及 `scan.md` 与 `insight.json` 作底稿。它逐件评审并跨组件核对，标出与挂载插件能力重叠的候选。未装 component-craft 时按组件面清单人工审。
 - harness 审查员先读确定性 JSON 的 findings，再用 `file:line` 证据复核；JSON 缺失时纯人工审并标「无确定性底稿」。组件面由 `component-craft:reviewer` 出等级、分项与返工项。

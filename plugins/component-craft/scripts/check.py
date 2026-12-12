@@ -10,7 +10,7 @@ designer、reviewer 与两个入口命令都只记这一条命令，不在正文
   - 其余目录 → 递归找出上述三类文件逐个查（跳过 node_modules、.git 与收录插件）
 
 统计口径：
-  - skill：SKILL.md 排版，加同目录 references/ 顶层 md 的排版与讨论语汇，加跨文件重复
+  - skill：SKILL.md 排版，加同目录 references/ 顶层 md 的排版、reference 回指检查与讨论语汇，加跨文件重复
   - command：command-check；agent：agent-check；其余 md：排版
   - 只统计落在目标目录下的命中，同仓其他组件的问题不带入
   - 不做本仓全量扫描；要全量扫描直接跑各脚本（不传参数）
@@ -38,11 +38,12 @@ MODULE_FILES = {
     "dup": "skill-dup-check",
     "command": "command-check",
     "agent": "agent-check",
+    "xref": "xref",
 }
 
 
 def load_modules() -> Dict[str, Any]:
-    """按文件名加载同目录的五个机检模块，键是 MODULE_FILES 的标签。"""
+    """按文件名加载同目录的六个机检模块，键是 MODULE_FILES 的标签。"""
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
     mods: Dict[str, Any] = {}
@@ -118,6 +119,11 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
         errs, warns = captured(mods["prose-style"].check_file, path)
         errors += [f"[prose-style] {label}{m}" for m in errs]
         warnings += [f"[prose-style] {label}{m}" for m in warns]
+        if path != skill_md:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                ref_errors, ref_warnings = captured(mods["xref"].check_reference_backlinks, path, handle.read())
+            errors += [f"[xref] {label}{m}" for m in ref_errors]
+            warnings += [f"[xref] {label}{m}" for m in ref_warnings]
     for tag in ("vocab", "dup"):
         errs, warns = captured(mods[tag].check_skill, skill_dir, name)
         errors += [f"[{tag}] {m}" for m in errs]

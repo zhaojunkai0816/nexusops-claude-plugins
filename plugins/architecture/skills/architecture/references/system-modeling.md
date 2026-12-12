@@ -22,7 +22,7 @@
 - 不把目录结构当运行时架构,除非调用/配置确认。
 - 外部系统、内部容器、模块、数据存储保持不同语义层级。
 - 低置信度区域如实记录,不抹平成图。
-- 现状证据门槛按 [../SKILL.md](../SKILL.md)「证据与置信度」节,`sourceRefs` 协议按「证据模型」节。
+- 现状节点至少 high 或 medium；`sourceRefs` 用相对项目根路径。
 - 业务应用输出纪律按本文「业务应用适配度与建模」节的输出纪律。
 
 ## 系统全景与上下文视图
@@ -160,7 +160,7 @@ digraph context {
 - 目录名不等于边界：workspace/tenant/permission 边界不能仅凭目录或指令文件路径确认为架构事实。
   - 必须有 schema、policy、controller、测试或产品文档证据。
   - 证据缺失时标 low/unknown 并给验证动作。
-- 结构、UI、fixture 三类证据边界按 [../SKILL.md](../SKILL.md)「图表确定性」节执行。
+- 结构证据不是行为证据，UI 证据不是后端行为，fixture 证据不是生产行为。
 - 业务动作证据：创建、递增、分配、执行、发送、移动、完成、删除、扣款、持久化等动作要有 handler/service/job/trace 证据。
 - 缺失的领域规则是发现，不是省略：指令文件或文档缺业务上下文、回归约束时，列为 finding，不静默略过。
 
@@ -182,7 +182,7 @@ agent-readiness 检查。评估「agent 能否在这个仓库安全工作」时�
 
 ## 全局架构篇
 
-要落/更新 `docs/architecture/` 全局架构篇或子系统蓝图时读本节。路由与场景选择归 SKILL.md 视图选择表，本节给全局篇的执行细节：场景组合、最小视图、证据要求、图源落点与交付自查。落盘时先跑 `nexusops-knowledge docs new architecture --slug <kebab>` 建骨架（边界 / 视图 / 关键决策 / 失败模式 / 部署），本节方法填内容。
+要落/更新 `docs/architecture/` 全局架构篇或子系统蓝图时读本节。本节给全局篇的执行细节：场景组合、最小视图、证据要求、图源落点与交付自查。落盘时先跑 `nexusops-knowledge docs new architecture --slug <kebab>` 建骨架（边界 / 视图 / 关键决策 / 失败模式 / 部署），本节方法填内容。
 
 1. 选场景：有代码现状按本文出证据模型。
    - 项目初始化或无代码的目标态按 [c4-modeling.md](c4-modeling.md) 建模，节点 `state` 标 `proposed` / `target`。
@@ -193,7 +193,7 @@ agent-readiness 检查。评估「agent 能否在这个仓库安全工作」时�
    - 图与正文确定性一致，未知不补成 happy path。
 4. 图源落盘：按 `diagramming:diagramming` 选型，图源文件落 `docs/architecture/`，正文引用路径不内联全文。
    - 稠密、多分支用其 graphviz 视图，文档内嵌小型图用其 mermaid 视图。
-5. 交付前：跑 [../SKILL.md](../SKILL.md) 的「产物前自查」。
+5. 交付前：核对产物落点与自查清单。
    - 落点、准入、内容最低集合遵循项目文档地图，无项目约定时默认 `docs/architecture/`。
 
 全局架构篇与 story 级技术 spec 是两层：全局篇跨需求长期演进，spec 只引用不复制。story 级决策、字段级 schema、批次计划、待确认点不进全局篇。
@@ -211,4 +211,4 @@ agent-readiness 检查。评估「agent 能否在这个仓库安全工作」时�
 
 ## 自查补充
 
-交付前跑 [../SKILL.md](../SKILL.md)「产物前自查」,另确认现状范围没有被目标态或建议段污染。
+交付前另确认现状范围没有被目标态或建议段污染。

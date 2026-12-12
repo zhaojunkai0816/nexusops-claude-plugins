@@ -104,7 +104,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、知识库治理、验证门禁、观测报告与自进化",
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "name": "observability",
@@ -116,7 +116,7 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 测试一体（接口/BDD 剧本/UI 自动化）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "5.0.5"
+      "version": "5.0.6"
     },
     {
       "name": "code-quality",
@@ -207,13 +207,13 @@
       "name": "architecture",
       "source": "./plugins/architecture",
       "description": "架构理解与建模方法论 skill：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "name": "diagramming",
       "source": "./plugins/diagramming",
       "description": "通用图格式与交付方法论：图类型→Mermaid/DOT/PlantUML/Structurizr/Draw.io 选型、布局可读性、源文件落盘与可选本地渲染。管软件/系统/流程图的表达与交付；数据图表归 dataviz，C4/架构建模归 architecture",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "name": "incident",
@@ -356,7 +356,7 @@
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.1.6"
+      "version": "2.1.7"
     },
     {
       "name": "chrome-devtools-mcp",
@@ -368,7 +368,7 @@
       "name": "component-craft",
       "source": "./plugins/component-craft",
       "description": "组件（skill、command、agent）设计、评审评分与优化一体插件：designer 在隔离上下文写，reviewer 在隔离上下文评分，design 与 optimize 两个入口；插件级与项目级通用。",
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "component-cli",

@@ -109,7 +109,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/project-harness/scripts/scan.py" --root <项目根> --format json
 ```
 
-八节输出里，`warn` 与 `missing` 进漂移清单，`unknown` 标未验（CLI 不可用）。config、memory、rules、scripts、docs、hooks、version、links 的机械判据以脚本输出为准；语义项（过时、归属漂移、双真相源、墓碑、迁移裁定）仍按分类明细判读，脚本判不了的才读正文。
+九节输出里，`warn` 与 `missing` 进漂移清单，`unknown` 标未验（CLI 不可用）。config、memory、rules、scripts、docs、hooks、version、links、xref 的机械判据以脚本输出为准；语义项（过时、归属漂移、双真相源、墓碑、迁移裁定）仍按分类明细判读，脚本判不了的才读正文。
 
 ## 扫现状：按类别读分类明细
 
