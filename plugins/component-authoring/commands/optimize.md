@@ -55,7 +55,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 - 按确认过的范围逐项改。逐文件 Read 后 Edit，禁脚本批量替换。
 - 语义、阈值、裁定、命令、落点逐处人工判断，不因为精简误删。模板与自建实现公共化改写，不删。拿不准的保留并列为待确认。
 - 每改完一处做语义交叉核对：逐条抽取正文里的机制断言，回被引的原文核对阈值、节名、reference 路径、CLI 子命令、枚举与协作归属，报告列已核清单。
-- 手术默认由主会话执行：反馈循环紧，基线与用户确认都在主会话。批量修存量组件时按组件分派 `component-authoring:designer`，一个子代理一个组件，主会话给手术清单与范围并验收；只改文体的批次派 `writing-style:document-editor`。删除、合并、改名仍由主会话发起并逐项确认。
+- 手术默认由主会话执行：反馈循环紧，基线与用户确认都在主会话。批量修存量组件时按组件分派 `component-authoring:designer`，一个子代理一个组件，主会话给手术清单与范围并验收；主会话自改文体前用 Skill 工具加载 `writing-style:operational-writing`，只改文体的批次派 `writing-style:document-editor`（预载同一 skill）。删除、合并、改名仍由主会话发起并逐项确认。
 
 ## 五、复评
 
@@ -81,4 +81,4 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <目标>
 
 ## 收尾
 
-报告第一句给结论：已优化、修后可过或仍有问题，附前后等级。随后给改动清单、复评分项、语义核对已核清单、未确认项，以及下一步精确命令，可直接粘贴并附一行理由。收尾报告按 `writing-style:user-facing-writing` 写。
+报告第一句给结论：已优化、修后可过或仍有问题，附前后等级。随后给改动清单、复评分项、语义核对已核清单、未确认项，以及下一步精确命令，可直接粘贴并附一行理由。写报告前用 Skill 工具加载 `writing-style:user-facing-writing`，收尾报告按它写；加载不到时按结论先行写并标未加载。

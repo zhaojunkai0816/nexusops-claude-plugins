@@ -1,5 +1,5 @@
 ---
-name: harness-knowledge-auditor
+name: knowledge-auditor
 description: "项目知识库与文档面的审查者。当需要检查 docs 的结构、入链可达、孤儿文档、死链、双向链接、文头三键、墓碑句、保鲜与需求 / spec 资产重复时使用。"
 skills:
   - harness:project-knowledge

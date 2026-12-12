@@ -69,4 +69,4 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <目标>
 
 ## 收尾
 
-报告第一句给结论：已写好、可发版、小改即可，或仍有问题。随后给改动清单、评分与分项、未验证项，以及下一步精确命令，可直接粘贴并附一行理由。收尾报告按 `writing-style:user-facing-writing` 写。
+报告第一句给结论：已写好、可发版、小改即可，或仍有问题。随后给改动清单、评分与分项、未验证项，以及下一步精确命令，可直接粘贴并附一行理由。写报告前用 Skill 工具加载 `writing-style:user-facing-writing`，收尾报告按它写；加载不到时按结论先行写并标未加载。

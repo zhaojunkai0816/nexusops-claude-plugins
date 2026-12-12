@@ -11,6 +11,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 ## 一、开工
 
 - 用 TodoWrite 建八阶段：开工、范围、取证、深审、汇合、审批、优化、复评。进入置 in_progress，完成置 completed。
+- 用 Skill 工具加载 `writing-style:operational-writing`，作为表达面审查、汇合与审批的判据；加载不到返回 `BLOCKED(方法论未加载)`，不凭记忆审。
 - 报告目录缺省 `.claude/reports/harness/component-optimize/<YYYYMMDD-HHmmss>/`，先建目录。
 - 确保 `.claude/reports/.gitignore` 存在，内容为 `*` 与 `!.gitignore`；项目根 `.gitignore` 未排除 `.claude/reports/` 时补一行。
 - 记录 `git status --porcelain` 到 `baseline.txt`，作为只读门比较基线。
@@ -57,7 +58,7 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 | 上下文成本 | `harness:scanner` | 资产清单、`insight.json` | `scan.md` 成本节 | 无 CLI → `SKIP(未验)` |
 
 - 组件与编排面：项目/插件模式必须产出编排图（节点、边、契约、职责、孤儿、重复、循环派发、fan-out 汇合）。缺图或图无边契约，整体判 `FAIL(编排图未完成)`。
-- 表达与链接面：用 `document-editor` 的 `review` 模式；范围含组件正文、references、commands、agents、rules、docs、README、hook 消息与错误提示。机检 WARN 只作线索，语义按 `operational-writing` 逐条取证。
+- 表达与链接面：派 `writing-style:document-editor`（预载 `writing-style:operational-writing`）用 `review` 模式；范围含组件正文、references、commands、agents、rules、docs、README、hook 消息与错误提示。机检 WARN 只作线索，语义按 `writing-style:operational-writing` 逐条取证；该 agent 不可用时主会话用 Skill 工具加载同一 skill 再审，仍拿不到标 `BLOCKED(方法论未加载)`。
 - 知识面：结构、文头、链接、墓碑、保鲜以 `docs-check.json` 与 `docs drift` 为准；只补语义内容，不重判 CLI 已判项。生命周期动作只进候选，不在本命令直接做。
 - 深度门：每个 in-scope 面必须有结论与 `file:line` 证据，或显式「该面不存在」/`BLOCKED`；静默跳过即 `FAIL(面未审)`。
 
@@ -137,7 +138,7 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 
 ## 九、收尾
 
-- 第一句给结论：优化了哪些、还剩哪些、哪些未验。
+- 写报告前用 Skill 工具加载 `writing-style:user-facing-writing`，报告按它写。第一句给结论：优化了哪些、还剩哪些、哪些未验。
 - 给报告路径与下一步精确命令：全量结构/上下文/memory/settings 优化走 `/harness:harness-optimize`。
 - 只写报告目录与已批准改动，不改范围外资产，不改插件缓存。
 

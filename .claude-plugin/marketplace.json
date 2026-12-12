@@ -104,7 +104,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "3.2.2"
+      "version": "3.2.3"
     },
     {
       "name": "observability",
@@ -368,7 +368,7 @@
       "name": "component-authoring",
       "source": "./plugins/component-authoring",
       "description": "Claude 组件与载体规范：skill、command、agent md、hook、rules 的设计，加载体准入、协同编排与评审；插件级与项目级通用",
-      "version": "0.7.0"
+      "version": "0.7.1"
     },
     {
       "name": "writing-style",

@@ -1,5 +1,5 @@
 ---
-name: harness-context-auditor
+name: context-auditor
 description: "项目常驻上下文与配置面的审查者。当需要检查 AGENTS.md、CLAUDE.md、.claude/rules、memory 与 hooks / settings 设置里的重复、陈旧、路径噪音、墓碑句、链接可达与链接方向时使用。"
 tools: Read, Grep, Glob, Write
 disallowedTools: Edit, NotebookEdit, Agent

@@ -1,5 +1,5 @@
 ---
-name: harness-scanner
+name: scanner
 description: "项目 harness 资产盘点与成本的执行者。当需要扫清 AGENTS.md、rules、memory、skills、commands、agents、docs 与集成面的文件、体量、挂载插件和使用证据，产出资产清单、成本榜与确定性检查 JSON 时使用。"
 tools: Bash, Read, Grep, Glob, Write
 disallowedTools: Edit, NotebookEdit, Agent
