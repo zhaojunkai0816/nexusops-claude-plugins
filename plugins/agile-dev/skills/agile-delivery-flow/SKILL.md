@@ -1,49 +1,46 @@
 ---
 name: agile-delivery-flow
-description: "当要发起或续接一次交付（需求到落码验收）、判断状态文件与证据落点、拆大批量单元、决定测试跑哪些、控制长任务上下文或处理敏感路径单元时加载。"
+description: "入口命令主会话的交付编排纪律：交付卡与对账、门控结论、上下文预算、敏感单元二次确认、收尾与派工契约。"
 user-invocable: false
 ---
 
-# 交付流执行纪律
+# 交付流编排纪律
 
-到哪个阶段读哪个 reference，不要一上来全读。
+本 skill 服务入口命令的主会话，不服务角色 agent。角色侧契约见 `agile-agent-protocol` 与各 agent md。
 
-- 起跑、续接：先跑 `delivery_audit.py`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）；交付卡字段见入口命令正文。
-- 拆大批量：单元、优先级、波次，读 [batch-splitting.md](references/batch-splitting.md)。
-- 编码、测试：按节点和栈加载 skill，读 [skill-loading-rules.md](references/skill-loading-rules.md)。
-- 测试作用域：受影响集怎么判，读 [affected-test-scope.md](references/affected-test-scope.md)。
-- 全程：上下文预算，见本文「上下文预算」节。
-- 过门：敏感单元二次确认，见本文「敏感单元二次确认自审」节。
-- 收尾：学习事件候选，见本文「收尾学习事件」节。
+- 起跑、续接：先跑 `delivery_audit.py`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）。
+- 命中大批量：读 [batch-splitting.md](references/batch-splitting.md)，判据在首节。
+- 跑测试前：读 [affected-test-scope.md](references/affected-test-scope.md)。
+- 摸栈、编码前：读 [skill-loading-rules.md](references/skill-loading-rules.md)。
+- 交付卡、门控、预算、敏感单元、收尾、决策、派工：本文。
 
 ## 一、交付卡以机检为准
 
-交付卡的目录、必备文件、文头与落盘归属由入口命令正文规定。写盘由 PostToolUse hook 机检，结论由 `scripts/delivery_audit.py` 机检；本 skill 不复制字段表。
+交付卡的目录、必备文件、文头与落盘归属按下面约定执行：写盘由 PostToolUse hook 机检，结论由 `scripts/delivery_audit.py` 机检。
 
-起跑和续接先跑确定性对账：`scripts/delivery_audit.py`（命令里用 `${CLAUDE_PLUGIN_ROOT}` 定位）。有 ERROR 先修；声明 done 前必须跑一次。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
+交付卡必备：
 
-## 二、大批量拆分与并行波次
+- `INTENT.md` 必有；代码交付加 `PLAN.md` + `SUMMARY.md`；大批量加 `TASKS.md`；`DESIGN.md`、`DECISIONS.md`、`TODO.md`、`PRODUCT.md`、`TEST-DESIGN.md` 按需。
+- `INTENT.md` 文头：`title`、`status`（active / blocked / done）必填；`task` 用于反查，`epic`、`feature`、`risk`、`refs` 建议补全。
+- 根目录只放上述文件与 `attachments/`、`design/`、`proposals/`；设计草稿放 `design/`，需求多方案放 `proposals/`，证据放 `attachments/`。
 
-命中任一条就按大批量做：3 个以上能独立交付的单元；预估新增或改动 20 个以上文件；用户要求分批或后续还会追加同类任务；拿不准。
+文件各管一段，不互相抄：INTENT 管目标与边界，PLAN 管拆分与顺序，TASKS 管进度，DESIGN 管怎么实现，DECISIONS 管裁定与整改，SUMMARY 管结果与证据，docs 管长期知识。一个事实只写一处，其他位置用链接。
 
-命中后先读 [batch-splitting.md](references/batch-splitting.md)，按它拆单元、排波次、并行与提交。本 skill 只留硬约束：
+起跑与续接先跑确定性对账；声明 done 前必须再跑一次。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
 
-- 单元能独立编码、过门、提交、回退；写不出需求出处就是脑补，挪待确认。
-- 并行三条全满足才开：写集不相交、不碰共享文件、依赖都已过门；同波 developer 最多 3 个。
-- 并行用 Agent 原生 `isolation: "worktree"`，从交付分支当前 HEAD 起，只在自家分支提交，带 `Unit: <单元号>` trailer。
-- 前后端并行以入库契约为交接面；后端改接口就重导出 OpenAPI 快照与类型镜像，和代码同提交。
-- 单元合入交付分支用 rebase + `git merge --ff-only`，禁 merge 提交；冲突归原单元 developer，共享契约 / 敏感路径 / 2 轮未解才上抛。
-- 门控结论只有 `PASS` / `FAIL(原因)` / `SKIP(原因)`。SKIP 分替代补验 / 未验 / 不适用三档：未验不提交，所有 SKIP 在汇总里列出。
+## 二、门控结论
 
-## 三、受影响测试作用域
+只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。跳过不等于通过，不算已过门。
 
-默认只跑受影响集：改动文件对应的测试，加上被改符号的调用方测试（直接或一跳）；契约或共享层改动升到受影响模块级。
+SKIP 分三档：
 
-全量是例外，只在 reference 的触发条件命中时跑，并在证据里写「全量：<触发条件>」。返工只跑失败用例加本次新增的受影响用例，不重跑全量、不重建 worktree、不重装依赖。
+- `SKIP(替代补验: 手段)`：用别的证据补上了，可继续、可提交。
+- `SKIP(未验: 原因)`：没验，不提交，停下问用户。
+- `SKIP(不适用: 原因)`：本门本就不适用，写一句为什么。
 
-跑测试前读 [affected-test-scope.md](references/affected-test-scope.md)，拿全量触发条件、各栈命令、日志落点与证据格式。证据至少写：命令、作用域、命中原因、结果。
+所有 SKIP 在汇总里列出。
 
-## 四、上下文预算
+## 三、上下文预算
 
 按代价从低到高做，前四级不需要额外模型调用：
 
@@ -55,7 +52,7 @@ user-invocable: false
 
 大范围探索交子代理：
 
-- 找代码、配置、模式在哪，做多文件归纳，跨文件取证，派通用调研子代理，CRG 优先。主会话只收结论、关键 `file:line`、未确认项。
+- 找代码、配置、模式在哪，做多文件归纳，跨文件取证，派调研子代理（宿主有 Explore 用 Explore，没有主会话直做），CRG 优先。主会话只收结论、关键 `file:line`、未确认项。
 - 已知确切路径的单文件，直接 Read，不派子代理。
 - 子代理 prompt 只给目标和边界，不贴大段文件内容，让它自己按需读。
 - 审查、测试、架构类角色本来就跑在独立上下文。主会话不回读它们的原始探索过程，只读产物。
@@ -89,7 +86,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
   - `User ask (verbatim)` 保留用户原话和关键约束。
   - 交接引用证据用 `file:line`、日志路径、commit，不复述全文。
 
-## 五、敏感单元二次确认自审
+## 四、敏感单元二次确认自审
 
 满足任一条就触发：
 
@@ -134,22 +131,24 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 必须要求重读基准和证据并逐条追溯。只说「我确认」不算 confirmed。
 - 结论变化是正常结果，不是审查者失误。记录下来，按新结论处置。
 
-## 六、加载纪律
+## 五、收尾
 
-- 没加载细则时，按本 skill 的阈值执行。阈值不够判定，再读对应 reference，不凭记忆。
+收尾先跑 `delivery_audit.py`；有 ERROR 先修。`INTENT.status` 改 done 前再跑一次且无 ERROR。
 
-## 七、收尾学习事件
+固定动作，缺一条不算交付；没有的项写「无」：
 
-调用方要求时执行：
+1. 学习沉淀：汇总各角色报告末的「学习事件候选」与自己的第一手观察。没有候选在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选加载 `harness:self-improving` 判定与落点，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
+2. 知识库审查：本轮 `docs/` 有改动或声明了沉淀项，派文档审查角色；block 修复后重审。没有记「无知识库审查项」。
+3. 现场清理：清点 worktree 与临时分支。已合回、可清理且无未提交改动的，确认后移除；其余等用户决定。没有记「无清理项」。
+4. 文档结构过门：有 `docs/` 时跑 `nexusops-knowledge docs check`，ERROR 必须为零。
 
-- 派工时要求角色在报告末附学习事件候选，五类加重复操作识别。
-  - 五类：被纠正（correction）、被排除（refuted）、已验证（verified）、证据不足（insufficient）、已过时（outdated）。
-  - 每条给事件类型、一句事实、出处；可选建议落点与草稿。只报，不落盘。
-  - 角色不加载 `harness:self-improving` 自行沉淀。
+学习事件候选的口径：
+
+- 五类：被纠正（correction）、被排除（refuted）、已验证（verified）、证据不足（insufficient）、已过时（outdated）。
+- 每条给事件类型、一句事实、出处；可选建议落点与草稿。只报，不落盘。
 - 角色不内置固定末节，没要求就不写。
-- 主会话收尾先汇总各角色候选和自己的第一手观察：没有候选 → 在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选 → 加载 `harness:self-improving` 判定，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
 
-## 八、决策与风险（主会话）
+## 六、决策与风险
 
 子代理只报待确认点与遗留风险，决策由主会话做，要求可见可追溯。
 
@@ -158,7 +157,7 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
 - 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M>0 时不宣称交付。
 
-## 九、派工契约
+## 七、派工契约
 
 派工 prompt 必须给全六样；并行单元再加两样。派发前跑 `scripts/delivery_dispatch.py --check`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）校验，缺项先补；Agent 调用前 hook 会再查一次，缺项以 additionalContext 提示。
 
@@ -167,7 +166,7 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 - 上游产出：路径与节定位，不搬全文；无写「无」。
 - 期望产出与落点：状态文件在卡根，设计草稿 `design/`，证据 `attachments/`，`TEST-DESIGN.md` 在卡根。
 - 范围与禁做项：改动文件清单，禁仓库级格式化 / 生成 / 装依赖。
-- 技能清单：主会话按 `skill-loading-rules` 预判命中项写入。
+- 技能清单：项目特有必载项；团队强制触发已写在角色正文，不靠清单转述。
 - 并行单元：完工自审 + worktree 纪律。
 
 校验只查字段在不在，内容质量仍归主会话。

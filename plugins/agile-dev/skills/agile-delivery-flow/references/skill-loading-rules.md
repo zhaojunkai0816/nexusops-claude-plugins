@@ -39,17 +39,9 @@ java / python / go / react / vue 插件不在 `plugin.json` dependencies，按�
 - Python 按需：`python:python-api-design`、`python:python-data-access`、`python:python-async-runtime`、`python:python-observability`、`python:python-testing`、`python:python-performance-profiling`。
 - Java / React / Vue 按需 skill 由 description 命中。
 
-## 四、团队强制触发（description 表达不了）
-
-- 落 Controller / Request / Vo 即载 `java:java-api-doc`，不等用户提「文档 / swagger」。
-- 认证 / 授权 / 输入处理 / 文件上传 / 外部调用 → `security:secure-coding`。
-- 写 / 改容器资产 → `devops:docker`。
-
-其余按需 skill（数据访问 / 并发 / 可观测 / 测试写法 / 性能 / UI 组件等）由 description 发现，不在此列。
-
-## 五、加载纪律
+## 四、加载纪律
 
 - 核心 skill 未加载不开始写码。
-- 其余 skill 由 description 命中即载，不预加载。
+- 其余 skill 由 description 命中即载，不预加载；团队强制触发写在对应角色正文。
 - 加载即留痕：产出注明 skill 名 + 条目名，门控证据写明对照过的规则。
-- 机制规则（门控命令 / 踩坑对照）按项目 AGENTS.md / `.claude/rules/` 实例化执行，缺失如实标待确认、不凭记忆、不阻塞。
+- 机制规则（门控 command / 踩坑对照）按项目 AGENTS.md / `.claude/rules/` 实例化执行，缺失如实标待确认、不凭记忆、不阻塞。

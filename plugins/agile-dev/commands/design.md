@@ -43,10 +43,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 ### 建交付卡
 
-1. 建目录：`mkdir -p .claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间用 `date +%Y%m%d%H%M%S`。
-2. 写 `INTENT.md`：文头 `title` / `status: active` / `epic` / `feature` / `risk` / `task` / `refs`；正文目标、范围、非目标、约束、敏感路径、决策权。`refs` 先空，定稿后补。
-3. 这个阶段只写 `INTENT.md`。有决策才建 `DECISIONS.md`。`PLAN`、`DESIGN`、`TODO` 有内容再写。
-4. 确认 `.gitignore` 有 `.claude/delivery/**/attachments/`。过程文件永久保留。
+建 `.claude/delivery/<YYYYMMDDHHmmss>-<slug>/` 与 `INTENT.md`，本阶段只写 `INTENT.md`；有决策才建 `DECISIONS.md`，`refs` 先空、定稿后补。
 
 ## 派 PM
 
@@ -104,14 +101,14 @@ PM 直接写主会话指定的需求路径；主会话只做收口：`docs check
 
 ## 学习沉淀与输出
 
-- 收尾先过五类学习事件和重复操作识别。没有候选就记「本轮无沉淀项」，不加载方法论；有候选才用 Skill 工具加载 `harness:self-improving` 判定与落点，落项目既有载体。
+- 收尾按 `agile-delivery-flow` 的收尾做学习沉淀。
 - 输出报告，给下一步命令：`/agile-dev:director <specId>`，附一行理由。
 
 完成标准：沉淀项写清或记「无」；下一步命令能粘贴。
 
 ## 决策与风险
 
-子代理只报待确认点与遗留风险，主会话做决策。能自主定的记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；产品语义、AC、范围变化、归属不清、与用户意图冲突必须问。有待确认项不宣称交付。
+产品语义、AC、范围变化、归属不清、与用户意图冲突必须问；有待确认项不宣称交付。
 
 ## 执行规则
 
@@ -125,7 +122,7 @@ PM 直接写主会话指定的需求路径；主会话只做收口：`docs check
 ## 相关
 
 - 角色：`agile-dev:product-manager`、`agile-dev:product-reviewer`
-- 调研：`agile-dev:general-agent`。只调研，不产出需求文档。
+- 调研：主会话直做；需要隔离上下文时派宿主 Explore，不产出需求文档。
 - 方法论：按需加载 `product-design:pm-prioritize`。
 - 模板：`product-design:pm-prd`、`product-design:pm-story-split`。
 - 下一步：`/agile-dev:director <specId>`。

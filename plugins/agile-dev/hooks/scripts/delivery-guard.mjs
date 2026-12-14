@@ -23,7 +23,7 @@ const CARD_FILES = new Set([
   'TEST-DESIGN.md',
 ])
 const CARD_DIRS = new Set(['attachments', 'design', 'proposals'])
-// INTENT 文头校验口径；字段定义在入口命令「交付卡」节，本文件与 delivery_audit.py 只做机检。
+// INTENT 文头校验口径；字段定义在 `agile-dev:agile-delivery-flow` 的「交付卡以机检为准」节，本文件与 delivery_audit.py 只做机检。
 export const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
 export const INTENT_ADVISORY = ['epic', 'feature', 'risk', 'task', 'refs']
 const ATTACHMENTS_IGNORE = /(^|\n)\s*\.claude\/delivery\/\*\*\/attachments\/?\s*(\n|$)/

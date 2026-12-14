@@ -21,70 +21,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 按项目 rules 执行：门控命令、契约和红线。缺项标待确认，不阻塞。
 
-门控结论只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。跳过不等于通过。
-
-## 交付卡
-
-一次交付一个目录：`.claude/delivery/<YYYYMMDDHHmmss>-<slug>/`。时间戳无分隔，字典序即时间序。
-
-状态文件按需建：
-
-| 文件 | 何时建 | 管什么 | 不写 |
-| --- | --- | --- | --- |
-| `INTENT.md` | 有卡必备 | 目标、范围、约束、决策权 | 需求正文、计划 |
-| `PLAN.md` | 代码交付 | 单元拆分、顺序、范围、验收 | 接口、表结构 |
-| `TASKS.md` | 大批量 | 进度、sha、门控、证据 | 拆分与验收标准 |
-| `DESIGN.md` | 有契约或链路 | 链路、接口、数据、落位 | 单元顺序 |
-| `DECISIONS.md` | 有拍板或整改 | 裁定、被拒方案、整改项 | 设计细节、全文 |
-| `SUMMARY.md` | 代码交付 | 结果、提交、门控、计数 | 设计正文、全文 |
-| `TODO.md` | 有剩余项 | 本批剩余动作 | 长期 backlog |
-| `PRODUCT.md` | 无 docs 需求库 | 目标、范围、AC、规则 | 技术设计 |
-| `TEST-DESIGN.md` | 测试设计门 | AC 覆盖、断言、锚点 | 测试代码、全文 |
-
-`INTENT.md` 文头：
-
-```yaml
----
-title: <交付标题>
-status: active            # active | blocked | done
-epic: <epic-kebab>
-feature: <feature-kebab>
-risk: low                 # low | medium | high
-task: <specId / 任务标识>
-refs:
-  story: <需规路径>
-  spec: <技术 spec 路径>
----
-```
-
-落盘与归属：
-
-- 主会话独占写交付卡状态文件。product-manager 可写主会话指定的需求路径或 `proposals/` 子目录；product-reviewer 只读；其他角色 agent 不写状态文件，但可把设计草稿、证据写进 `design/`、`attachments/` 的独占文件；开发 / 补测 agent 只改代码与测试。
-- 设计草稿放 `design/`，需求多方案放 `proposals/`；证据、日志、审查全文放 `attachments/`。`attachments/` 由项目 `.gitignore` 排除，不入 git。
-- verdict 落 `SUMMARY.md`，需整改或需拍板的项落 `DECISIONS.md`；不单独为每份审查建报告文件。
-- 过程文件永久保留；被取代在 `INTENT` 标 `status`，新交付开新时间戳目录。
-
-文件之间不重复：
-
-- INTENT 管目标与边界；PLAN 管拆分与顺序；TASKS 管进度（唯一进度源）；DESIGN 管怎么实现；DECISIONS 管裁定与整改；SUMMARY 管结果与证据；docs 管长期知识。
-- 一个事实只写一处，其他位置用链接指过去。
-- PLAN 与 DESIGN：PLAN 管切分、顺序、文件范围、验收标准；DESIGN 管接口、表结构、链路、失败处理。互不抄。
-- story 契约管长期事实（范围、结果锚点、D 决策、债索引）；DESIGN 管本次实现；实现细节不回写契约。
-
-提交与反查：
-
-- 提交带 `Task: <deliveryId>` trailer；并行单元再带 `Unit: <单元号>`。
-- 从代码反查：`git log --all --grep 'Task: <deliveryId>'`。
-- 从交付卡看历史：`git log --all --oneline -- .claude/delivery/`。
-
-SUMMARY 不偷渡：
-
-- 每条结论与数字带证据指针：commit sha、`DECISIONS.md` 行、`PLAN.md` 单元、runner 命令或结果文件。
-- 测试计数从结果文件重算，不手敲；确认不了记 `unverified` 或 `SKIP(未验)`。
-- `git diff --stat` 对照 PLAN 文件范围，范围外改动写进 SUMMARY 的「偏离」节。
-- 收尾由独立审查会话对账；没证据或范围外未列，`INTENT.status` 不得标 done。
-
-### 状态恢复
+## 状态恢复
 
 先跑确定性对账：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_audit.py" [<卡 id>]`。有 ERROR 先修，再按下面步骤找卡。
 
@@ -93,9 +30,8 @@ SUMMARY 不偷渡：
 3. 有未完成单元时，跳过已完成的，从第一个未完成的接着做。不要重跑已过门的单元。
 4. 核对已完成单元的提交 sha 能不能从当前分支到达。到不了的报缺口，不要写成已完成。
 5. 状态标成 `wip(uncertain)` 的单元，先看 `git log` 和 `git status`，再定完成还是返工。
-6. 项目上下文存在就读，缺失就跳过。
 
-完成标准：已完成单元的提交 sha 能从当前分支到达；状态不确定的单元已定成完成或返工。交付卡规则见本节「交付卡」。
+完成标准：已完成单元的提交 sha 能从当前分支到达；状态不确定的单元已定成完成或返工。
 
 ## 流程总览
 
@@ -133,18 +69,9 @@ SUMMARY 不偷渡：
 - 没有业务行为的单点，比如纯工程、配置、设计工艺：只做单点自检，记 `SKIP(不适用: 纯工程/配置/设计工艺单点)`，范围先问用户确认。
 - 判不了：停下问用户。
 
-### 大批量判据
+### 大批量
 
-命中任一条就按大批量做：
-
-- 有 3 个以上能独立交付的单元，比如多个 story、模块、接口或页面。
-- 预估新增或改动 20 个以上文件。
-
-按大批量做时：
-
-1. 读 [batch-splitting.md](../skills/agile-delivery-flow/references/batch-splitting.md)。
-2. 拆成细粒度单元，排优先级和依赖波次。
-3. 每个单元过门后立即做最小提交，提交信息带 `Task: <deliveryId>`。
+命中 [batch-splitting.md](../skills/agile-delivery-flow/references/batch-splitting.md) 首节判据时，按大批量做：读该 reference 拆单元、排优先级与依赖波次；每个单元过门后立即做最小提交，提交信息带 `Task: <deliveryId>`。
 
 ### 路由表
 
@@ -153,7 +80,7 @@ SUMMARY 不偷渡：
 | 端到端全新交付 | 产品链，再走「产品与设计」到「验收」 |
 | 已有定稿需规 | 从「产品与设计」走到「验收」 |
 | 单点任务 | 只派一个角色，见下表 |
-| 兜底调研、搜索、多步执行 | `agile-dev:general-agent` |
+| 兜底调研、搜索、多步执行 | 主会话直做；需要隔离上下文广搜时派宿主 Explore 子代理 |
 
 | 单点任务 | 派谁 |
 | --- | --- |
@@ -169,7 +96,7 @@ SUMMARY 不偷渡：
 | 部署 | devops-engineer，先确认 |
 | 补测试 | auto-tester |
 | 审 docs 知识文档 | docs-reviewer |
-| 调研、搜索、多步执行 | general-agent，最后兜底 |
+| 调研、搜索、多步执行 | 主会话直做；需要隔离上下文时派宿主 Explore |
 
 写代码按栈派：Java 用 `java-developer`，Python 用 `python-developer`，Go 用 `go-developer`，React 用 `react-developer`，Vue 用 `vue-developer`。
 
@@ -220,9 +147,9 @@ SUMMARY 不偷渡：
 6. 构建门在各工作树里串行跑。按依赖顺序 rebase 重放后，用 `git merge --ff-only` 合入交付分支，禁 merge 提交。
 7. `TASKS.md` 和交付分支提交只由主会话写。
 8. rebase 冲突喂回原单元的 developer。命中这三条护栏就停下问用户：共享契约冲突、敏感八类冲突、2 轮没解决。
-9. 派工 prompt 按交付流「派工契约」给全六样，并行单元再加两样；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验，缺项先补。Agent 调用前 hook 会再查一次。
+9. 派工 prompt 按 flow skill「派工契约」给全六样，并行单元再加两样；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验，缺项先补。Agent 调用前 hook 会再查一次。
 
-完整拆分、隔离、提交与冲突纪律见 batch-splitting，不在这里复述。
+完整拆分、隔离、提交与冲突纪律见 batch-splitting。
 
 ## 评审与门控
 
@@ -237,8 +164,8 @@ SUMMARY 不偷渡：
   nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/delivery/<id>/attachments/mutation
   ```
   有 survived 回 developer 或 auto-tester 补断言；有 error 修 runner 或环境，修不了记 `SKIP(未验: 原因)`；等价变异留证据豁免。分报变异覆盖率与变异检出率，两个数不合并。
-- 敏感八类：支付/资金/计费、鉴权/权限、文件上传下载、外部系统调用、DB 结构变更或 migration、CI/发布配置、依赖升级、删改既有公共 API。每道门 PASS 后，由同一个审查者再确认一次。结论变了就作废返工。`TASKS.md` 记 `self-audit: confirmed` 或 `self-audit: changed`。
-- 测试作用域：默认只跑受影响集；全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。返工只重跑失败和受影响的用例。
+- 敏感八类：触发条件与二次确认机制见 flow skill「敏感单元二次确认自审」。每道门 PASS 后由同一个审查者再确认一次；结论变了就作废返工。`TASKS.md` 记 `self-audit: confirmed` 或 `self-audit: changed`。
+- 测试作用域：默认只跑受影响集；全量触发条件与各栈命令见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。返工只重跑失败和受影响的用例。
 - 合规门按单元判，不按整个交付判。
   - 改了用户能观察到的行为，或命中敏感八类的单元，必须过合规门。用户能观察到的行为指接口契约、数据语义、权限、实体生命周期、页面流程。
   - 行为没变的单元，比如重构、迁移、纯工程、配置，记 `SKIP(不适用: 行为不变)`，并写一句为什么算行为不变。
@@ -260,6 +187,7 @@ SUMMARY 不偷渡：
 - 交付分支合回集成分支，冲突停下报告，不 stash、不 `--force`。
 - 不 push。要不要 push 由用户决定。并行单元的本地提交能通过共享对象库互相看到，单元分支合入交付分支用 rebase 加 fast-forward。
 - 提交信息带 `Task: <deliveryId>`。并行单元再带 `Unit: <单元号>`。
+- 从代码反查：`git log --all --grep 'Task: <deliveryId>'`；从交付卡看历史：`git log --all --oneline -- .claude/delivery/`。
 - 部署或发布前先出方案：部署什么、去哪个环境、影响面、怎么回滚。用户确认后才调 devops-engineer。没确认就跳过部署，汇总里标 pending。
 
 ## 验收
@@ -275,24 +203,18 @@ SUMMARY 不偷渡：
 
 收尾先跑 `delivery_audit.py`；有 ERROR 先修，修完再走固定动作。`INTENT.status` 改成 done 前必须再跑一次且无 ERROR。
 
-### 收尾固定动作
+通用固定动作（学习沉淀、知识库审查、现场清理、文档结构过门）按 flow skill「收尾」执行，缺一条不算交付。本轮 `docs/` 有改动或声明了沉淀项时，派 `agile-dev:docs-reviewer`；block 修复后重审。director 另做退役仪式：
 
-- 学习沉淀：先汇总各角色报告末的「学习事件候选」和自己的第一手观察。没有候选就在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选才加载 `harness:self-improving` 判定与落点，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
-- 知识库审查：本轮 `docs/` 有改动，或声明了沉淀项，就派 `agile-dev:docs-reviewer`。block 修复后重审。没有就记「无知识库审查项」。
-- 退役仪式：
-  - 台账对账：已拍板的补结论，没定的出 backlog。
-  - flows 设计稿校准，契约和取舍理由蒸馏。
-  - 知识库正向对账：domain、flows、services、architecture、decisions、sop、troubleshooting、debt 逐项写「已落」或「无 + 原因」。
-  - 测试设计退役：manual 和 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
-  - story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退到交付设计。
-  - feature 基线瘦身：字段级契约换指针，迁移保真清单回归通过就删。长期只留决策表、覆盖矩阵、文案表。
-- 现场清理：清点 worktree 和临时分支。已经合回集成分支、或者确认可以清理，并且没有未提交改动的，移除。移除前确认交付卡已提交；`attachments/` 是 gitignore 过程证据，需要保留的同步回仓库根目录，不需要的随树丢弃。其余等用户决定。没有就记「无清理项」。
-- 文档结构过门：有 `docs/` 时跑 `nexusops-knowledge docs check`，ERROR 必须为零。
-- 完成判据：以上固定动作全做。没有的项也要写「无」。
+- 台账对账：已拍板的补结论，没定的出 backlog。
+- flows 设计稿校准，契约和取舍理由蒸馏。
+- 知识库正向对账：domain、flows、services、architecture、decisions、sop、troubleshooting、debt 逐项写「已落」或「无 + 原因」。
+- 测试设计退役：manual 和 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
+- story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退到交付设计。
+- feature 基线瘦身：字段级契约换指针，迁移保真清单回归通过就删。长期只留决策表、覆盖矩阵、文案表。
 
 ### SUMMARY
 
-固定节：结果 / 提交 / 门禁 / 测试 / 偏离与未做；文头只放 `commits`。每条结论带证据指针，测试计数从结果文件重算，无偏离写「无」。
+固定节：结果 / 提交 / 门禁 / 测试 / 偏离与未做；文头只放 `commits`。每条结论带证据指针：commit sha、`DECISIONS.md` 行、`PLAN.md` 单元、runner 命令或结果文件。测试计数从结果文件重算，不手敲；确认不了记 `unverified` 或 `SKIP(未验)`。`git diff --stat` 对照 PLAN 文件范围，范围外改动写进 SUMMARY 的「偏离」节。
 
 ### 事实重验
 
@@ -312,7 +234,7 @@ SUMMARY 不偷渡：
 - 按棒次给每一步结果和产物路径。
 - 汇总沉淀结果、现场清理、退役仪式、大批量进度。已完成单元带提交 sha。
 - 带性能目标的 story 列「待专项验证」，指向 spec 的性能节，不标成已验收。
-- 决策与风险报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。台账在 `DECISIONS.md`。
+- 决策与风险按 flow skill「决策与风险」报三个数。台账在 `DECISIONS.md`。
 - 有未验证的降级交付时，单列「降级交付待确认」，停下问用户。
 
 ### 续接
@@ -329,20 +251,8 @@ SUMMARY 不偷渡：
 
 ### SUMMARY 防偷渡
 
-- 按本节「交付卡」的「SUMMARY 不偷渡」写。
-- 写成后交 `code-reviewer` 独立对账：结论和证据对不对得上、测试计数和结果文件对不对得上、diff 和 PLAN 范围对不对得上。
+- SUMMARY 写成后交 `code-reviewer` 独立对账：结论和证据对不对得上、测试计数和结果文件对不对得上、diff 和 PLAN 范围对不对得上。
 - 没证据、范围外改动没列、缺 PLAN，`INTENT.status` 就不能标 done。
-
-## 决策与风险
-
-子代理只报待确认点与遗留风险，决策由主会话做，要可见可追溯。
-
-- 返回格式：问题、需要拍板的点、建议（含推荐）、回退。缺要素退回重报。
-- 每次 Agent 返回先过三道校验：自洽（结论与明细矛盾、并行单元缺完工自审）、契约（结论或改动清单、证据、待确认点与置信度、规范自查）、人工介入（验收口径、范围边界、不可逆操作、敏感路径拿不准）。
-- 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
-- 条目格式：决定：<结论>（理由；回退）；风险：<一句>（影响；回退）；审查整改：<严重度> + `file:line` + <fix / defer / accept>。
-- 技术债：有 `docs/debt/` 时用 `nexusops-knowledge docs new debt` 登记；没有台账只记 `DECISIONS.md`。允许欠债，不允许无账。
-- 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M 大于 0 时不宣称交付。
 
 ## 参考
 

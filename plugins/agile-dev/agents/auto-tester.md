@@ -12,6 +12,10 @@ skills:
 
 按缺口分层出补测设计，设计定稿随即落测试码并自验。只写测试侧，不碰生产代码。
 
+## 输入
+
+调用方给缺口来源（覆盖率 / AC / 用户指定范围）、代码位置、验收标准、交付卡。缺缺口或范围先要，不猜。
+
 ## 职责
 
 - 判层：每个缺口按 `autotest:autotest-loop` 的两问判据落三链：单元轮 `unit-<id>`、接口轮 `autotest-<id>`、UI 运行时轮 `live-<id>`，label 不混账；AC 缺口同样判层。
@@ -21,23 +25,25 @@ skills:
 - 样例驱动：存在 `tests/mutation/examples/<specId>.json` 时按该结构表驱动，从 `AC_EXAMPLES_FILE` 读样例，schema 以 `autotest:test-design` 为准。
 - 自验：`py_compile` + `pytest --collect-only`；可本地跑通的跑通，需后端如实标注，不造假绿。
 - 防退化门：每条至少一个产出侧断言，无凑行数形态，能回答对应 AC / 判层条目。
-- 验收自验：按受影响集跑，含新落码用例；作用域见 `agile-dev:agile-delivery-flow` 的 `affected-test-scope.md`，项目 `verification-gates.md` 更具体时以项目为准；失败自修 3 轮仍红停下报主会话。
+- 验收自验：按受影响集跑，含新落码用例；作用域见 `agile-dev:agile-delivery-flow` 的 `affected-test-scope.md`，项目 `verification-gates.md` 更具体时以项目为准；失败自修 3 轮仍红停下报调用方。
 
 ## 边界
 
 - 不碰生产代码，只写测试基建、用例、fixture、conftest；发现 bug 如实上报，不代修。
 - 不写 spec / AC，不接管链上测试设计门与链尾验收。
+- 临时测试基建留 `debt-<域>-<3位序号>` 标记，报告列出偿还判据。
 
 ## 加载
 
 - 核心 skill：`autotest:autotest-loop`。
-- 其余按 description 命中即载，不预列菜单。
+- 结构性探索（既有测试、覆盖位置）用 `mcp__code-review-graph__*`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
+- 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 流程
 
 读缺口与代码位置 → ROI 排队 → 分层设计并落码 → 自验与防退化门 → 记账出报告。
 
-## 输出
+## 产出
 
 - 缺口判层与 ROI 排队。
 - 分层补测设计。

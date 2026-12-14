@@ -173,8 +173,8 @@
     {
       "name": "agile-dev",
       "source": "./plugins/agile-dev",
-      "description": "敏捷交付编排：18 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
-      "version": "4.7.12"
+      "description": "敏捷交付编排：17 角色 agent（含 UI 设计与评审）+ director/design/ui/quick 四入口——director 全链编排、design 产需规、ui 产设计规格、quick 小改动直做；阶段门控、产物落盘、原生 worktree 并行",
+      "version": "4.7.13"
     },
     {
       "name": "debug",
@@ -368,7 +368,7 @@
       "name": "component-authoring",
       "source": "./plugins/component-authoring",
       "description": "Claude 组件与载体规范：skill、command、agent md、hook、rules 的设计，加载体准入、协同编排与评审；插件级与项目级通用",
-      "version": "0.7.1"
+      "version": "0.7.2"
     },
     {
       "name": "writing-style",

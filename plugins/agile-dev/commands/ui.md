@@ -95,15 +95,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 项目上下文：`PRODUCT.md`、`DESIGN.md`、`design-tokens.json`、既有 `ui-states.json`、组件库、品牌约束、页面现状。
 - 重设计时，附 impeccable critique 或 audit 的 P0 到 P3。
 
-验收五项：
-
-- 参考板清单与版式骨架决策表，每行有参考依据。
-- 视觉母题与理由。
-- 交互面清单（含所有浮层、确认、Toast）与页面态、浮层态线框。
-- 令牌与组件规格、可执行约束清单（每条有执行方式）。
-- `ui-states.json`（13 项 coverage）、响应式、状态机、a11y 自查、交接说明、待确认点。
-
-完整产出契约见 `agile-dev:uiux-designer`；设计工艺判据见 `ui:ui-design`。浮层和确认必须给规格。禁原生浏览器弹窗。
+验收按 `agile-dev:uiux-designer` 的「产出」与「自查」节逐项核。浮层和确认必须给规格，禁原生浏览器弹窗。
 
 完成标准：参考板、骨架决策、母题、交互面、浮层、令牌、约束、状态契约齐。
 
@@ -111,8 +103,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 有设计稿或实现前截图时：
 
-- 调 `agile-dev:uiux-reviewer` 的视觉模式，传设计稿或截图、参考板、设计规格、项目令牌。
-- 要求版式拓扑硬检、五维评分、交互面覆盖审计、按 `ui:ui-design` 过 P0 八条、渲染 audit 证据、分级问题。
+- 调 `agile-dev:uiux-reviewer` 的视觉模式，按它的视觉评审与判定节出结论；传设计稿或截图、参考板、设计规格、项目令牌。
 - 结论只算规格 verdict，写「规格 PASS」或「规格 CONDITIONAL_PASS」，不写实现 PASS。
 - 规格 CONDITIONAL_PASS 或 FAIL：回 designer 修一轮；第二轮仍不过，列问题交用户。
 - 用户要求跳过规格评审直接落码：记录在 `DECISIONS.md`，落码后补实现后视觉验收。
@@ -125,8 +116,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 本会话写了 UI 代码，或用户要求直接落码时，完成前必须做：
 
 - 用 playwright-cli 或 chrome-devtools 截 after 图，断点至少 1440 / 1024 / 768 / 390。
-- 调 `agile-dev:uiux-reviewer` 视觉模式，传 after 截图、参考板、规格、项目令牌。
-- 要求版式拓扑硬检与 P0 八条；对照参考板判断密度与骨架。
+- 调 `agile-dev:uiux-reviewer` 视觉模式，按它的视觉评审与判定节判；传 after 截图、参考板、规格、项目令牌。
 - PASS 才能说完成；CONDITIONAL_PASS 或 FAIL 回 developer 修一轮。
 - 截图工具不可用：记 `SKIP(未验: 工具不可用)`，不得说完成。
 

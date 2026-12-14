@@ -12,7 +12,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。
 - 不跑产品链：不调度 PM 和 product-reviewer，不产需规，不跑合规门。
-- 工作空间、状态文件、测试作用域、上下文预算按 flow skill 做。到哪个阶段读哪个 reference，不要一上来全读。
+- 工作空间、状态文件、测试作用域、上下文预算按 `agile-delivery-flow` 执行。
 - 用 TodoWrite 按三节点加收尾建清单。进入某节点标 in_progress，完成标 completed。
 - 中途只在方向有分歧或高风险项时停下问。收尾给下一步能直接粘贴的命令，附一行理由。
 
@@ -67,13 +67,14 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 ## 实现节点
 
 - 加载本栈的核心必载 skill。没加载不写代码。按需 skill 命中才加载，不要一次全载。
+- 团队强制触发：落 Controller / Request / Vo 加载 `java:java-api-doc`；认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`。
 - 核心逻辑和修 bug 按 `tdd:tdd` 先写测试。样式、胶水、CRUD 可以先写实现，事后补测试。
 - 每批跑门控：
   - 编译和 lint：命令取项目 `verification-gates.md`。项目没写就用栈 skill 给的默认命令。
   - 风险打分：优先用 CRG 的 `detect_changes`。不可用时人工审 diff，记 `SKIP(替代补验: 人工审 diff)`。
   - 单测：只跑受影响集，全绿才算过。
 - 作用域判定和全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。没写触发条件，不许跑全量。
-- 门控三态：`PASS` / `FAIL(原因)` / `SKIP(原因)`。SKIP 分三档：`SKIP(替代补验: 手段)` 可继续可提交；`SKIP(未验: 原因)` 不提交并停下问用户；`SKIP(不适用: 原因)` 本门本就不适用。`SKIP` 不等于通过，不算已过门，所有 SKIP 在汇总里列出来。
+- 门控与 SKIP 分档按 `agile-delivery-flow` 的门控结论执行；所有 SKIP 在汇总里列出。
 - 触达 UI 视觉或交互的批次：
   - 按 `ui:ui-design` 过 P0 八条，并渲染真实页面检查。P0 零命中再进收尾审查。截图和未跑项写进交付说明。
   - 触达 UI 状态，比如弹窗、提交、空态、权限、跳转：按 `ui:ui-states` 产状态清单并跑 `validate`。纯样式或文案微调免。
@@ -110,20 +111,6 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 有 `docs/` 时跑 `nexusops-knowledge docs check`。
 - 需规或 story 跟实现漂移，不在 quick 里擅自改。如实列出，建议转 `/agile-dev:director`。没碰文档写「无文档同步项」。
 
-### 决策与风险
-
-自主决定逐条记「结论 + 理由 + 回退」；敏感、不可逆或方向性事项汇总问用户。有待确认项就不宣称交付。
-
-### 沉淀知识
-
-- 收尾先过五类学习事件（被纠正 / 被排除 / 已验证 / 证据不足 / 已过时）加重复操作识别。没有候选就记「本轮无沉淀项」，不加载方法论。
-- 有候选时用 Skill 工具加载 `harness:self-improving` 判定与落点，不凭记忆；沉淀落项目既有载体：memory、known-bad-patterns、或 `.claude/todo/<YYYYMMDD>-<slug>.md`。
-
-### 清理现场
-
-- 清点调试或试验留下的临时文件、开关、脚本。列单子让用户确认后清理。没有写「无清理项」。
-- 用 `git worktree list` 清点 worktree 和临时分支。已合回、确认可清理且无未提交改动的，确认后移除；有未提交改动的等用户决定。
-
 ### 自检
 
 - 核心 skill 已加载，规范自查能指出 skill 名和条目。
@@ -147,7 +134,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 建了交付卡就在提交前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_audit.py"`；有 ERROR 先修，不带着 ERROR 提交。
 - 建了交付卡，提交带 `Task: <deliveryId>` trailer；`attachments/` 由项目 `.gitignore` 排除，证据不入 git。
 - 收尾写 `SUMMARY.md`：结果 / 提交 / 门禁 / 测试 / 偏离与未做；每条结论带证据指针。verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`，证据落 `attachments/`。
-- 汇总按顺序给：改动清单、各节点验证结果、文档同步结果、审查结论。决策与风险报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。有未确认项或未验证的降级交付，说「停在这里等你拍板」，不说已交付。
+- 汇总按顺序给：改动清单、各节点验证结果、文档同步结果、审查结论。决策与风险按 flow skill 报三个数。有未确认项或未验证的降级交付，说「停在这里等你拍板」，不说已交付。
 
 ## 边界
 
