@@ -53,7 +53,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 缺 `DESIGN.md`，但有 UI：新项目或已有好基线才跑 `document` 提取视觉系统；重设计禁用 document，改用 critique / audit 与参考板。
 - 全新项目，还没有 UI：`document` 不适用，跳过。
 - 已有 `preset:`：先判适用面。营销面卡只沿用视觉值，版式按参考板与骨架决策；用户点名换风格才重选。
-- 缺锚：选预设卡、风格族或方向法，令牌落点见「真相落点」。
+- 缺锚：选预设卡或方向法；产品内版式的密度与结构走 `ui-ux-pro-max` dense + `impeccable` Operate，令牌落点见「真相落点」。
 - 插件没装或引擎不可用：跳过并如实标注，回退 Grep 既有令牌，交付说明里给补装命令。
 - 重设计：跑 `critique` 或 `audit`，拿 P0 到 P3。
 - bootstrap 由主会话执行。`uiux-designer` 没有 Bash 和 Write，不能越权。

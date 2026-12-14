@@ -51,7 +51,8 @@ skills:
 ## 加载
 
 - 核心 skill：`ui:ui-design`；设计令牌与组件规格按 `ui:design-system`，UI 状态契约按 `ui:ui-states`。
-- 缺视觉锚时加载 `ui-style-presets:style-presets` 或 `ui-style-families:style-families`；已有 `preset:` 时不重复加载。
+- 产品内 UI 核心：`ui-ux-pro-max`（产品类型、dense 密度、UX 准则）与 `impeccable`（Operate 原则与 critique）；版式与密度以此为准。
+- 缺视觉锚时加载 `ui-style-presets:style-presets`（只取颜色、字族、圆角与组件形态，不取版式）；已有 `preset:` 时不重复加载。
 - 其余 skill 按 description 命中即载，不预列菜单。
 - 项目上下文：先读 `PRODUCT.md` 与 `DESIGN.md`，缺失要求调用方 bootstrap。
 
