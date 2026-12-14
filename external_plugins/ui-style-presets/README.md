@@ -1,6 +1,8 @@
-# ui-style-presets —— 产品级风格预设卡库
+# ui-style-presets —— 品牌/营销视觉预设卡库
 
-把「Linear 风 / Vercel 风 / Stripe 风」这种**产品级审美预设**变成 agent 可用的具体数值：84 张品牌 DESIGN.md 风格卡 + 一个自研选卡灌注 skill。选卡后把卡的令牌（语义色 hex / 字体层级 / 间距 / 圆角 / 组件状态规格）灌进**项目根 DESIGN.md**，作为设计 / 编码 / 评审三方共用的唯一视觉真相源——解决 UI 产出退回模板默认值的问题。
+把「Linear 风 / Vercel 风 / Stripe 风」这种**品牌审美预设**变成 agent 可用的具体数值：84 张品牌官网 DESIGN.md 风格卡 + 一个自研选卡灌注 skill。选卡后把卡的令牌（语义色 hex / 字体层级 / 间距 / 圆角 / 组件状态规格）灌进**项目根 DESIGN.md**，作为设计 / 编码 / 评审三方共用的视觉值真相源。
+
+**适用面**：卡全部来自品牌官网/营销面，只供颜色、字族、圆角、组件形态。企业产品内 UI 的版式、密度、表格/表单/状态规格不在本库，走 `ui-ux-pro-max`（dense dashboard）与 `impeccable`（Operate）。
 
 ## 结构
 
@@ -18,8 +20,9 @@ external_plugins/ui-style-presets/
 
 ## 分工边界
 
-- **本插件管**：风格锚定与令牌灌注（选卡 → 灌 DESIGN.md → preset 锚定标记）。
-- **不归本插件**：审美方向方法论与大胆构图（`frontend-design`）；设计系统/配色/字体知识库查询（`ui-ux-pro-max`）；界面改造与机械检测（`impeccable`）；UI 设计规格产出与评审（`ui` 插件的 uiux-designer / uiux-reviewer）；shadcn/ui 官方样式（`ui-ux-pro-max:ui-styling`）。
+- **本插件管**：品牌视觉锚定与令牌灌注（选卡 → 灌 DESIGN.md → preset 锚定标记）。
+- **产品内 UI 核心**：设计系统与 dense 密度（`ui-ux-pro-max`）+ 界面改造与机械检测（`impeccable`）；本库不给产品版式。
+- **不归本插件**：审美方向方法论与大胆构图（`frontend-design`）；UI 设计规格产出与评审（`ui` 插件的 uiux-designer / uiux-reviewer）；shadcn/ui 官方样式（`ui-ux-pro-max:ui-styling`）。
 - 灌注后的项目 DESIGN.md 是唯一运行时真相源——未装本插件的机器/项目照常用 DESIGN.md，不依赖 presets/。
 
 ## 数据来源与许可

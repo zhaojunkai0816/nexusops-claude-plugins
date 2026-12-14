@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ui-style-presets",
-  "version": "0.1.2",
-  "description": "84 张品牌 DESIGN.md 预设卡 + 选卡灌注 skill：按点名或产品气质选卡，把颜色、字体层级、圆角与组件形态灌进项目 DESIGN.md 作视觉值锚；产品版式与密度不归本插件，由设计链的版式骨架决策决定",
+  "version": "0.1.3",
+  "description": "84 张品牌官网 DESIGN.md 预设卡 + 选卡灌注 skill：按点名选品牌视觉值，把颜色、字体层级、圆角与组件形态灌进项目 DESIGN.md；只供品牌/营销与视觉锚，企业产品内 UI 的版式与密度走 ui-ux-pro-max dense + impeccable Operate",
   "author": {
     "name": "zhaojunkai"
   }

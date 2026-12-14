@@ -245,7 +245,6 @@ claude plugin update harness@nexusops-plugins -s project
     "ui-ux-pro-max@nexusops-plugins": true,
     "frontend-design@nexusops-plugins": true,
     "ui-style-presets@nexusops-plugins": true,
-    "ui-style-families@nexusops-plugins": true,
     "impeccable@nexusops-plugins": true,
     "antd@nexusops-plugins": true,
     "shadcn@nexusops-plugins": true,
@@ -647,8 +646,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | ui | UI 设计方法论与资产：设计工艺 / 规格、设计系统（tokens / 红线）、UI 状态契约、a11y 清单与读屏走查 |
 | ui-ux-pro-max | 可搜索的设计知识库：风格、配色、字体、UX 准则 |
 | frontend-design | 大胆美学方向：字体、主色、动效、破格构图 |
-| ui-style-presets | 84 个品牌风格卡，按气质选卡并灌注令牌 |
-| ui-style-families | 7 套风格族设计系统包，灌注 design-tokens |
+| ui-style-presets | 84 个品牌官网风格卡，按气质选卡并灌注视觉值（产品版式走 ui-ux-pro-max） |
 | impeccable | 24 命令设计迭代与 62 条 anti-slop 机械检测 |
 | lucide-icons | Lucide 图标搜索 / 下载 / 定制 |
 
