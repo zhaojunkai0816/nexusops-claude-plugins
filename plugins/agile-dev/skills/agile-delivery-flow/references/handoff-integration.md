@@ -24,8 +24,8 @@
 
 ## 权威顺序
 
-- 机器事实以 `delivery.json` 为准；会话叙事以 handoff 为准。
-- 冲突时先按 `delivery.json` 恢复，再删 handoff 里过时的状态句，不反向覆盖。
+- 交付内容以 `INTENT / PLAN / DESIGN / DECISIONS / SUMMARY` 为准；执行状态以 `delivery.json` 为准；会话叙事以 handoff 为准。
+- 冲突时先按 `delivery.json` 恢复执行状态，再删 handoff 里过时的状态句，不反向覆盖核心文档或账本。
 - 交付状态 `in_progress/blocked/done` 与会话状态 `active/blocked/done/superseded` 不自动互改。
 
 ## 记录落点

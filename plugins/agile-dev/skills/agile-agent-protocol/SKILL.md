@@ -11,7 +11,7 @@ user-invocable: false
 ## 一、开工与写权
 
 - 开工先读调用方给的 `.claude/delivery/<id>/INTENT.md`；按角色再读 `PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`。没建卡就跳过。
-- 状态文件（`INTENT.md`、`PLAN.md`、`TASKS.md`、`SUMMARY.md`、`DECISIONS.md`）由调用方独占写。代码与测试落自家工作树；设计草稿、证据写交付区 `design/`、`attachments/` 的独占文件，按 agent 或单元命名，禁写共享文件。
+- 状态文件（`INTENT.md`、`PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`、`delivery.json`）由调用方独占写；`TASKS.md` 由脚本生成。代码与测试落自家工作树；设计草稿、过程材料写交付区 `design/`、`attachments/` 的独占文件，按 agent 或工作项编号命名，禁写共享文件。
 - 规格、审查结论、学习候选只进报告，由调用方验收后落盘。memory、rules、docs、skills 只有调用方写。
 - 对齐 INTENT 与 PLAN；冲突报调用方。
 - 派工要求报学习事件候选时，按五类 + 一句事实 + 出处报，只报不落盘；不加载 `harness:self-improving` 自行沉淀。

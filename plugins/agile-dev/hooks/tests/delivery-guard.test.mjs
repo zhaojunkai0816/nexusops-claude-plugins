@@ -274,11 +274,10 @@ test('delivery.json 非法 JSON 与枚举会提示', () => {
   }
 })
 
-test('有 delivery.json 时新卡不要求 INTENT 文头', () => {
+test('有 delivery.json 时 INTENT 仍是核心文档', () => {
   const root = makeProject()
   try {
     const card = join(root, '.claude', 'delivery', CARD)
-    rmSync(join(card, 'INTENT.md'))
     writeFileSync(
       join(card, 'delivery.json'),
       JSON.stringify({
@@ -289,9 +288,9 @@ test('有 delivery.json 时新卡不要求 INTENT 文头', () => {
         items: [],
       }),
     )
-    writeFileSync(join(card, 'INTENT.md'), '# INTENT\n\n叙事，无文头。\n')
+    writeFileSync(join(card, 'INTENT.md'), '# INTENT\n\n没有文头。\n')
+    assert.match(checkDeliveryFile(join(card, 'INTENT.md'), root).join('\n'), /缺少 frontmatter/)
     assert.deepEqual(checkDeliveryFile(join(card, 'PLAN.md'), root), [])
-    assert.deepEqual(checkDeliveryFile(join(card, 'INTENT.md'), root), [])
   } finally {
     cleanup(root)
   }

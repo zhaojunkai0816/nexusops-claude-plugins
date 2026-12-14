@@ -228,7 +228,6 @@ export function checkDeliveryFile(filePath, projectRoot) {
   const base = basename(path)
   const top = rest.split('/')[0]
   const cardDir = path.slice(0, path.length - rest.length - 1)
-  const hasJson = existsSync(join(cardDir, 'delivery.json'))
   const derivedRoot = path.slice(0, path.indexOf('/.claude/delivery/'))
   const root = derivedRoot || projectRoot || process.cwd()
   if (!rest.includes('/')) {
@@ -242,12 +241,12 @@ export function checkDeliveryFile(filePath, projectRoot) {
       `交付卡里只允许 attachments/、design/ 与 proposals/ 子目录：${top}/ 不受支持。设计草稿放 design/，证据放 attachments/，需求方案放 proposals/。`,
     )
   }
-  if (base !== 'INTENT.md' && !hasJson && !existsSync(join(cardDir, 'INTENT.md'))) {
+  if (base !== 'INTENT.md' && !existsSync(join(cardDir, 'INTENT.md'))) {
     issues.push(
-      `交付卡缺少 INTENT.md 或 delivery.json：${card}。新卡先写 delivery.json（目标/范围放 INTENT.md 叙事）；老卡先写 INTENT.md 再写其他文件。`,
+      `交付卡缺少 INTENT.md：${card}。INTENT 是交付核心文档（目标/范围/非目标/约束），先写它再写其他文件。`,
     )
   }
-  if (base === 'INTENT.md' && !hasJson) {
+  if (base === 'INTENT.md') {
     let text = ''
     try {
       text = readFileSync(path, 'utf8')

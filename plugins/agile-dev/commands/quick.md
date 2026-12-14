@@ -37,7 +37,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 11 到 19 个文件按复杂度判断，拿不准就转 `/agile-dev:director`。命中以下任一情况，停下换入口：
 
-- 20 个文件以上、跨多个模块、大面积改动，或有 3 个以上能独立交付的单元：转 `/agile-dev:director`。
+- 20 个文件以上、跨多个模块、大面积改动，或有 3 个以上能独立交付的工作项：转 `/agile-dev:director`。
 - 要新增接口契约、DB 迁移、跨服务契约变更：转 `/agile-dev:director`。
 - 需求模糊，要先定需求：转 `/agile-dev:design`。
 - 拿不准：问用户，或按 director 走。宁可升级，不偷工。
@@ -132,8 +132,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 用 `git log -1` 确认提交真的落地，才算完成。没落地就如实报失败。
 - 建卡门槛：需要长期留档或改动面接近 quick 上限时，先找已有卡复用，没有就新建 `.claude/delivery/<id>/` 加 `INTENT.md` 和 `PLAN.md`。
 - 建了交付卡就在提交前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_audit.py"`；有 ERROR 先修，不带着 ERROR 提交。
-- 建了交付卡，提交带 `Task: <deliveryId>` trailer；`attachments/` 由项目 `.gitignore` 排除，证据不入 git。
-- 收尾写 `SUMMARY.md`：结果 / 提交 / 门禁 / 测试 / 偏离与未做；每条结论带证据指针。verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`，证据落 `attachments/`。
+- 建了交付卡，提交带 `Delivery: <directory>` trailer；`attachments/` 由项目 `.gitignore` 排除，草稿不入 git。
+- 收尾写 `SUMMARY.md`：结果 / 提交 / 门禁 / 测试 / 偏离与未做；每条结论带凭证指针。门控结论落 `SUMMARY.md`，整改项落 `DECISIONS.md`，草稿落 `attachments/`，凭证是 commit + 可复跑命令。
 - 汇总按顺序给：改动清单、各节点验证结果、文档同步结果、审查结论。决策与风险按 flow skill 报三个数。有未确认项或未验证的降级交付，说「停在这里等你拍板」，不说已交付。
 
 ## 边界

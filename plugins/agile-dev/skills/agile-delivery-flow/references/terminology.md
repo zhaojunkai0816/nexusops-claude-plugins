@@ -12,6 +12,8 @@
 
 「单元」不再用于交付链，统一叫**工作项**；测试领域的「单元测试」保持原词。
 
+交付核心文档是 `INTENT / PLAN / DESIGN / DECISIONS / SUMMARY`；`delivery.json` 只跟踪执行状态（工作项、门控、提交、凭证），不改写核心文档。
+
 ## `delivery.json` 顶层
 
 | 字段 | 取值 / 规则 |

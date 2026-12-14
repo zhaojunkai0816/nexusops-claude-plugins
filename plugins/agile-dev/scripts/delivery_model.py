@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""交付状态模型：字段常量、读取、校验与渲染。
+"""交付执行跟踪模型：字段常量、读取、校验与渲染。
 
-`delivery.json` 是交付卡的机器状态唯一来源；本模块只做确定性读写与校验，
+`delivery.json` 只跟踪执行状态（工作项、门控、提交、凭证）；交付核心文档是
+INTENT / PLAN / DESIGN / DECISIONS / SUMMARY。本模块只做确定性读写与校验，
 不解析 Markdown。`delivery_state.py` 用它写，`delivery_audit.py` 用它查。
 """
 
@@ -168,6 +169,12 @@ def validate_card(data: Dict[str, Any], card: Path, root: Path) -> List[Issue]:
 
     if data.get("schema") != SCHEMA_VERSION:
         error("schema", f"schema 必须是 {SCHEMA_VERSION}", "按当前契约写 schema: 1。")
+    if not (Path(card) / "INTENT.md").is_file():
+        error(
+            "intent-missing",
+            "缺 INTENT.md（交付核心文档）",
+            "先写 INTENT（目标/范围/非目标/约束 + 文头）再跟踪执行。",
+        )
     if data.get("directory") != card.name:
         error("directory", f"directory={data.get('directory')!r} 与卡目录 {card.name!r} 不一致", "改成卡目录名。")
     status = data.get("status")

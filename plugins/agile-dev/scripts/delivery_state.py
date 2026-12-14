@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""交付状态账本写入口（delivery_state）。
+"""交付执行跟踪账本写入口（delivery_state）。
 
-唯一写 `.claude/delivery/<directory>/delivery.json` 的脚本；同时生成 TASKS.md
-人读视图、输出交接片段、只读扫描 handoff。校验不过不写盘。
+写 `.claude/delivery/<directory>/delivery.json`，生成 TASKS.md 人读视图、
+输出交接片段、只读扫描 handoff。`delivery.json` 只跟踪执行状态；交付核心
+文档是 INTENT / PLAN / DESIGN / DECISIONS / SUMMARY，不在本脚本维护。
 
 用法：
   python3 delivery_state.py [--root DIR] set <directory> <sequence> [选项]

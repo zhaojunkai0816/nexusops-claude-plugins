@@ -18,7 +18,7 @@ user-invocable: false
 
 ## 一、交付卡以机检为准
 
-新卡的机器状态只放 `.claude/delivery/<directory>/delivery.json`；`TASKS.md` 由脚本生成，人只读；`INTENT / PLAN / DESIGN / DECISIONS / SUMMARY` 只写叙事。没有 `delivery.json` 的卡按老模式读 `INTENT` / `TASKS.md`，不迁移。
+交付核心文档是 `INTENT / PLAN / DESIGN / DECISIONS / SUMMARY`；`delivery.json` 只跟踪执行状态（工作项、门控、提交、凭证）；`TASKS.md` 由脚本生成，人只读。没有 `delivery.json` 的卡按老模式读 `INTENT` / `TASKS.md`，不迁移。
 
 写入口只有 `scripts/delivery_state.py`：
 
@@ -34,11 +34,11 @@ delivery_state.py handoff <directory>
 
 交付卡必备：
 
-- 新卡必有 `delivery.json`；代码交付加 `PLAN.md` + `SUMMARY.md`；大批量必有 `items`；`DESIGN.md`、`DECISIONS.md`、`TODO.md`、`PRODUCT.md`、`TEST-DESIGN.md` 按需。
-- `delivery.json` 的 `directory` 与目录名一致；工作项 `sequence` 卡内唯一；`commit` 存 40 位完整 SHA。
+- 核心文档：`INTENT.md` 必有，代码交付加 `PLAN.md` + `SUMMARY.md`；`DESIGN.md`、`DECISIONS.md`、`TODO.md`、`PRODUCT.md`、`TEST-DESIGN.md` 按需。
+- 跟踪账本：新卡加 `delivery.json`；大批量必有 `items`。`directory` 与目录名一致；工作项 `sequence` 卡内唯一；`commit` 存 40 位完整 SHA。
 - 根目录只放上述文件与 `attachments/`、`design/`、`proposals/`；设计草稿放 `design/`，需求多方案放 `proposals/`，草稿放 `attachments/`。
 
-文件各管一段，不互相抄：`delivery.json` 管机器状态，INTENT 管目标与边界，PLAN 管拆分与顺序，DESIGN 管怎么实现，DECISIONS 管裁定与整改，SUMMARY 管结果与叙述，docs 管长期知识。一个事实只写一处，其他位置用链接。
+文件各管一段，不互相抄：`delivery.json` 只跟踪执行状态；INTENT 管目标与边界，PLAN 管拆分与顺序，DESIGN 管怎么实现，DECISIONS 管裁定与整改，SUMMARY 管结果与叙述，docs 管长期知识。交付内容以核心文档为准，执行状态以 `delivery.json` 为准；一个事实只写一处，其他位置用链接。
 
 起跑与续接先跑确定性对账；声明 done 前必须再跑一次。`delivery_audit.py` 有 `delivery.json` 走新规则，没有走老 Markdown 规则。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
 

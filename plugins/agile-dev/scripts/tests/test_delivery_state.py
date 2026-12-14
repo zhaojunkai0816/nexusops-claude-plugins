@@ -20,6 +20,11 @@ class DeliveryStateTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix="delivery-state-"))
         self.card = self.root / ".claude" / "delivery" / CARD
+        self.card.mkdir(parents=True)
+        (self.card / "INTENT.md").write_text(
+            "---\ntitle: 演示交付\nstatus: active\n---\n\n# 目标\n\n演示。\n",
+            encoding="utf-8",
+        )
         if GIT:
             self.git("init", "-q")
             self.git("config", "user.email", "test@example.com")
@@ -68,7 +73,7 @@ class DeliveryStateTest(unittest.TestCase):
     def make_done_card(self):
         """建一张合法 done 卡，返回 (code_sha, card_commit)。"""
         self.write("docs/req.md", "# 需求\n")
-        self.commit("docs: req")
+        self.commit(f"docs: req\n\nDelivery: {CARD}")
         self.assertEqual(
             self.state(
                 "set-delivery",
