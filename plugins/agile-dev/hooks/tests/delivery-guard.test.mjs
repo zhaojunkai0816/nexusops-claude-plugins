@@ -217,6 +217,101 @@ test('Task trailer 指向不存在的交付卡会提示', { skip: !gitReady }, (
   }
 })
 
+test('合法 delivery.json 通过', () => {
+  const root = makeProject()
+  try {
+    const file = join(root, '.claude', 'delivery', CARD, 'delivery.json')
+    writeFileSync(
+      file,
+      JSON.stringify({
+        schema: 1,
+        directory: CARD,
+        title: 'Demo',
+        status: 'in_progress',
+        reference: [],
+        proof: {},
+        items: [
+          {
+            sequence: 'U1',
+            name: '实现',
+            type: 'code',
+            status: 'todo',
+            gates: { compliance: 'pass' },
+            sensitive: ['authentication'],
+            confirmation: 'confirmed',
+            rework: 0,
+          },
+        ],
+      }),
+    )
+    assert.deepEqual(checkDeliveryFile(file, root), [])
+  } finally {
+    cleanup(root)
+  }
+})
+
+test('delivery.json 非法 JSON 与枚举会提示', () => {
+  const root = makeProject()
+  try {
+    const file = join(root, '.claude', 'delivery', CARD, 'delivery.json')
+    writeFileSync(file, '{')
+    assert.match(checkDeliveryFile(file, root).join('\n'), /不是合法 JSON/)
+    writeFileSync(
+      file,
+      JSON.stringify({
+        schema: 1,
+        directory: CARD,
+        title: 'Demo',
+        status: 'active',
+        items: [{ sequence: 'U1', name: '实现', type: 'code', status: 'done', commit: 'abc' }],
+      }),
+    )
+    const text = checkDeliveryFile(file, root).join('\n')
+    assert.match(text, /status 只能是 in_progress/)
+    assert.match(text, /commit 必须是 40 位完整 SHA/)
+  } finally {
+    cleanup(root)
+  }
+})
+
+test('有 delivery.json 时新卡不要求 INTENT 文头', () => {
+  const root = makeProject()
+  try {
+    const card = join(root, '.claude', 'delivery', CARD)
+    rmSync(join(card, 'INTENT.md'))
+    writeFileSync(
+      join(card, 'delivery.json'),
+      JSON.stringify({
+        schema: 1,
+        directory: CARD,
+        title: 'Demo',
+        status: 'in_progress',
+        items: [],
+      }),
+    )
+    writeFileSync(join(card, 'INTENT.md'), '# INTENT\n\n叙事，无文头。\n')
+    assert.deepEqual(checkDeliveryFile(join(card, 'PLAN.md'), root), [])
+    assert.deepEqual(checkDeliveryFile(join(card, 'INTENT.md'), root), [])
+  } finally {
+    cleanup(root)
+  }
+})
+
+test('提交带 Delivery trailer 与交付卡对应时通过', { skip: !gitReady }, () => {
+  const root = makeProject()
+  writeFileSync(join(root, '.gitignore'), '.claude/delivery/**/attachments/\n')
+  try {
+    git(root, ['init'])
+    git(root, ['config', 'user.email', 'test@example.com'])
+    git(root, ['config', 'user.name', 'Test'])
+    git(root, ['add', '.'])
+    git(root, ['commit', '-m', `feat: demo\n\nDelivery: ${CARD}`])
+    assert.deepEqual(checkCommit(root), [])
+  } finally {
+    cleanup(root)
+  }
+})
+
 // 包装器端到端：预检分支必须覆盖引擎里的每一类检查，否则规则在真实 hook 链路上静默失效。
 const bashReady = (() => {
   try {

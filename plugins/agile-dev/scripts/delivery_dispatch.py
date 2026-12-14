@@ -100,16 +100,16 @@ def validate(prompt: str, parallel: bool = False) -> List[Missing]:
             )
         )
     if parallel:
-        if "完工自审" not in prompt:
+        if "完工自检" not in prompt and "完工自审" not in prompt:
             missing.append(
-                Missing("self-audit", "并行单元缺「完工自审」要求", "要求报告含完工自审节：需求 / AC 逐条对照证据。")
+                Missing("self-check", "并行工作项缺「完工自检」要求", "要求报告含完工自检节：需求 / AC 逐条对照证据。")
             )
         if "worktree" not in prompt.lower():
             missing.append(
                 Missing(
                     "worktree",
-                    "并行单元缺「worktree 纪律」",
-                    "要求只在自家 worktree 与分支工作，提交带 Unit trailer。",
+                    "并行工作项缺「worktree 纪律」",
+                    "要求只在自家 worktree 与分支工作，提交带 Item trailer。",
                 )
             )
     return missing
@@ -136,7 +136,7 @@ def hook_main() -> int:
         if not subagent.startswith("agile-dev:"):
             return 0
         prompt = str(tool_input.get("prompt") or payload.get("prompt") or "")
-        parallel = "worktree" in prompt.lower() or "并行单元" in prompt
+        parallel = "worktree" in prompt.lower() or "并行单元" in prompt or "并行工作项" in prompt
         missing = validate(prompt, parallel)
         if not missing:
             return 0

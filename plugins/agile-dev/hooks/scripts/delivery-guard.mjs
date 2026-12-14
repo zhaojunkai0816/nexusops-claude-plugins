@@ -21,13 +21,38 @@ const CARD_FILES = new Set([
   'TODO.md',
   'PRODUCT.md',
   'TEST-DESIGN.md',
+  'delivery.json',
 ])
 const CARD_DIRS = new Set(['attachments', 'design', 'proposals'])
 // INTENT 文头校验口径；字段定义在 `agile-dev:agile-delivery-flow` 的「交付卡以机检为准」节，本文件与 delivery_audit.py 只做机检。
 export const STATUS_VALUES = new Set(['active', 'blocked', 'done'])
 export const INTENT_ADVISORY = ['epic', 'feature', 'risk', 'task', 'refs']
+export const DELIVERY_STATUS = new Set(['in_progress', 'blocked', 'done'])
+export const ITEM_STATUS = new Set(['todo', 'in_progress', 'done', 'blocked', 'skipped'])
+export const ITEM_TYPES = new Set([
+  'code',
+  'design',
+  'test',
+  'documentation',
+  'review',
+  'deployment',
+  'verification',
+])
+export const GATE_VALUES = new Set(['pass', 'fail', 'skip', 'not_applicable'])
+export const CONFIRMATION_VALUES = new Set(['confirmed', 'changed', 'not_required'])
+export const SENSITIVE_VALUES = new Set([
+  'payment',
+  'authentication',
+  'file_transfer',
+  'external_service',
+  'database_migration',
+  'release_configuration',
+  'dependency_upgrade',
+  'public_api_change',
+])
+const FULL_COMMIT = /^[0-9a-f]{40}$/
 const ATTACHMENTS_IGNORE = /(^|\n)\s*\.claude\/delivery\/\*\*\/attachments\/?\s*(\n|$)/
-const TASK_TRAILER = /^Task:\s*(\S+)\s*$/m
+const TASK_TRAILER = /^(?:Task|Delivery):\s*(\S+)\s*$/m
 const DELIVERY_CARD_REF =
   /(?<![A-Za-z0-9_.-])(?:\.claude\/)?delivery\/\d{8,14}(?:-[A-Za-z0-9._-]+)?/g
 
@@ -87,6 +112,96 @@ function git(root, args) {
 }
 
 /**
+ * 轻量校验 delivery.json：结构、枚举与完整 SHA；不查 git 可达性（审计脚本负责）。
+ * @param {string} filePath delivery.json 绝对路径。
+ * @param {string} card 交付目录名。
+ * @returns {string[]} 人类可读的问题列表；空数组表示通过。
+ */
+export function checkDeliveryJson(filePath, card) {
+  const issues = []
+  let data
+  try {
+    data = JSON.parse(readFileSync(filePath, 'utf8'))
+  } catch {
+    return [`delivery.json 不是合法 JSON：${card}。修 JSON 后继续。`]
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return [`delivery.json 顶层必须是对象：${card}。`]
+  }
+  if (data.schema !== 1) issues.push(`delivery.json 的 schema 必须是 1：${card}。`)
+  if (data.directory !== card) issues.push(`delivery.json 的 directory 必须是卡目录名：${card}。`)
+  if (typeof data.title !== 'string' || !data.title.trim()) {
+    issues.push(`delivery.json 缺 title：${card}。`)
+  }
+  if (!DELIVERY_STATUS.has(data.status)) {
+    issues.push(`delivery.json 的 status 只能是 in_progress / blocked / done：${card}。`)
+  }
+  if (!Array.isArray(data.items)) {
+    issues.push(`delivery.json 的 items 必须是数组：${card}。`)
+    return issues
+  }
+  const seen = new Set()
+  for (const [index, item] of data.items.entries()) {
+    const label = item?.sequence || `#${index + 1}`
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      issues.push(`delivery.json 第 ${index + 1} 个工作项不是对象：${card}。`)
+      continue
+    }
+    if (typeof item.sequence !== 'string' || !item.sequence.trim()) {
+      issues.push(`delivery.json 工作项缺 sequence：${card}。`)
+    } else if (seen.has(item.sequence)) {
+      issues.push(`delivery.json 工作项编号重复：${item.sequence}（${card}）。`)
+    } else {
+      seen.add(item.sequence)
+    }
+    if (typeof item.name !== 'string' || !item.name.trim()) {
+      issues.push(`delivery.json 工作项 ${label} 缺 name：${card}。`)
+    }
+    if (!ITEM_TYPES.has(item.type)) {
+      issues.push(`delivery.json 工作项 ${label} 的 type 非法：${card}。`)
+    }
+    if (!ITEM_STATUS.has(item.status)) {
+      issues.push(`delivery.json 工作项 ${label} 的 status 非法：${card}。`)
+    }
+    if (item.commit !== undefined && !FULL_COMMIT.test(String(item.commit))) {
+      issues.push(`delivery.json 工作项 ${label} 的 commit 必须是 40 位完整 SHA：${card}。`)
+    }
+    if (item.gates !== undefined) {
+      if (!item.gates || typeof item.gates !== 'object' || Array.isArray(item.gates)) {
+        issues.push(`delivery.json 工作项 ${label} 的 gates 必须是对象：${card}。`)
+      } else {
+        for (const [name, value] of Object.entries(item.gates)) {
+          if (!GATE_VALUES.has(value)) {
+            issues.push(`delivery.json 工作项 ${label} 的门控 ${name} 值非法：${card}。`)
+          }
+        }
+      }
+    }
+    if (item.sensitive !== undefined) {
+      if (!Array.isArray(item.sensitive)) {
+        issues.push(`delivery.json 工作项 ${label} 的 sensitive 必须是数组：${card}。`)
+      } else {
+        for (const value of item.sensitive) {
+          if (!SENSITIVE_VALUES.has(value)) {
+            issues.push(`delivery.json 工作项 ${label} 的敏感类别未知：${value}（${card}）。`)
+          }
+        }
+      }
+    }
+    if (item.confirmation !== undefined && !CONFIRMATION_VALUES.has(item.confirmation)) {
+      issues.push(`delivery.json 工作项 ${label} 的 confirmation 非法：${card}。`)
+    }
+    if (
+      item.rework !== undefined &&
+      (!Number.isInteger(item.rework) || item.rework < 0 || item.rework > 3)
+    ) {
+      issues.push(`delivery.json 工作项 ${label} 的 rework 必须是 0–3 的整数：${card}。`)
+    }
+  }
+  return issues
+}
+
+/**
  * 检查一次交付卡写盘。
  * @param {string} filePath 被写入文件的绝对路径（可含 Windows 反斜杠）。
  * @param {string} [projectRoot] 项目根目录回退值。
@@ -113,6 +228,7 @@ export function checkDeliveryFile(filePath, projectRoot) {
   const base = basename(path)
   const top = rest.split('/')[0]
   const cardDir = path.slice(0, path.length - rest.length - 1)
+  const hasJson = existsSync(join(cardDir, 'delivery.json'))
   const derivedRoot = path.slice(0, path.indexOf('/.claude/delivery/'))
   const root = derivedRoot || projectRoot || process.cwd()
   if (!rest.includes('/')) {
@@ -126,12 +242,12 @@ export function checkDeliveryFile(filePath, projectRoot) {
       `交付卡里只允许 attachments/、design/ 与 proposals/ 子目录：${top}/ 不受支持。设计草稿放 design/，证据放 attachments/，需求方案放 proposals/。`,
     )
   }
-  if (base !== 'INTENT.md' && !existsSync(join(cardDir, 'INTENT.md'))) {
+  if (base !== 'INTENT.md' && !hasJson && !existsSync(join(cardDir, 'INTENT.md'))) {
     issues.push(
-      `交付卡缺少 INTENT.md：${card}。先写 INTENT.md（目标/范围/非目标/约束 + title/status 文头）再写其他文件。`,
+      `交付卡缺少 INTENT.md 或 delivery.json：${card}。新卡先写 delivery.json（目标/范围放 INTENT.md 叙事）；老卡先写 INTENT.md 再写其他文件。`,
     )
   }
-  if (base === 'INTENT.md') {
+  if (base === 'INTENT.md' && !hasJson) {
     let text = ''
     try {
       text = readFileSync(path, 'utf8')
@@ -155,6 +271,9 @@ export function checkDeliveryFile(filePath, projectRoot) {
         issues.push(`INTENT.md 文头建议补全：${missing.join(' / ')}（状态恢复与反查依赖这些键）。`)
       }
     }
+  }
+  if (base === 'delivery.json') {
+    issues.push(...checkDeliveryJson(path, card))
   }
   if (base === 'SUMMARY.md' && !existsSync(join(cardDir, 'PLAN.md'))) {
     issues.push(
@@ -225,12 +344,12 @@ export function checkCommit(cwd) {
     }
     if (touched.length && !touched.includes(task)) {
       issues.push(
-        `提交的 Task trailer 与改动的交付卡不一致：trailer=${task}，改动=${touched.join(' / ')}。核对 id。`,
+        `提交的 Task/Delivery trailer 与改动的交付卡不一致：trailer=${task}，改动=${touched.join(' / ')}。核对 id。`,
       )
     }
   } else if (touched.length) {
     issues.push(
-      `这次提交改了交付卡（${touched.join(' / ')}），但提交信息缺少 Task: <交付卡 id> trailer。补上后 git commit --amend（未 push 时）。`,
+      `这次提交改了交付卡（${touched.join(' / ')}），但提交信息缺少 Task: <交付卡 id> 或 Delivery: <交付卡 id> trailer。补上后 git commit --amend（未 push 时）。`,
     )
   }
   return issues

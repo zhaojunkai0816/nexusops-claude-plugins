@@ -25,13 +25,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import delivery_model  # noqa: E402
+
 CARD_NAME = re.compile(r"^\d{14}(-[a-z0-9][a-z0-9-]*)?$")
 STATUS_VALUES = {"active", "blocked", "done"}
 INTENT_ADVISORY = ["epic", "feature", "risk", "task", "refs"]
 SHA = re.compile(r"\b(?:[0-9a-f]{40}|[0-9a-f]{7,12})\b")
 VERDICT = re.compile(r"^(?:PASS|FAIL\(.+\)|SKIP\(.+\))$")
 DONE_STATES = {"done", "完成", "已完成", "已合入", "merged", "closed", "pass"}
-TASK_TRAILER = "Task: {card}"
+TASK_TRAILERS = ("Task: {card}", "Delivery: {card}")
 ATTACHMENTS_IGNORE = re.compile(r"(^|\n)\s*\.claude/delivery/\*\*/attachments/?\s*(\n|$)")
 EVIDENCE_MARKERS = (
     "证据：",
@@ -507,14 +510,14 @@ def audit_trailer(audit: Audit, card: Path, root: Path) -> None:
     if not records:
         audit.add("WARN", "card-untracked", "交付卡没有入库提交", "确认是否需要把交付卡纳入 git。")
         return
-    expected = TASK_TRAILER.format(card=card.name)
+    expected = [trailer.format(card=card.name) for trailer in TASK_TRAILERS]
     for record in records:
         commit, _, body = record.partition("\x1f")
-        if not re.search(rf"(?m)^{re.escape(expected)}\s*$", body):
+        if not any(re.search(rf"(?m)^{re.escape(item)}\s*$", body) for item in expected):
             audit.add(
                 "ERROR",
                 "commit-trailer-missing",
-                f"提交 {commit[:12]} 改了交付卡但没有 `{expected}` trailer",
+                f"提交 {commit[:12]} 改了交付卡但没有 `Task: {card.name}` 或 `Delivery: {card.name}` trailer",
                 "补 trailer 后 amend（未 push 时）；已 push 的在新提交说明里补记。",
             )
 
@@ -564,8 +567,102 @@ def audit_staleness(audit: Audit, card: Path) -> None:
             audit.add("WARN", "summary-stale", f"SUMMARY 早于 {name}", "收尾改动后重写 SUMMARY，别拿旧结论交付。")
 
 
+def audit_item_scope(audit: Audit, card: Path, root: Path, data: Dict[str, object]) -> None:
+    """按工作项声明的 scope 核对提交改动。"""
+    items = data.get("items")
+    if not isinstance(items, list):
+        return
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        scope = item.get("scope")
+        commit = item.get("commit")
+        if not isinstance(scope, list) or not scope or not isinstance(commit, str) or not commit:
+            continue
+        ok, output = git(root, ["show", "--name-only", "--format=", commit])
+        if not ok:
+            continue
+        changed = [line.strip() for line in output.splitlines() if line.strip() and not line.startswith(".claude/")]
+        outside = [path for path in changed if not in_scope(path, [str(value) for value in scope])]
+        if outside:
+            audit.add(
+                "WARN",
+                "item-scope",
+                f"工作项 {item.get('sequence')} 的提交改动超出 scope：{'、'.join(outside[:8])}",
+                "补 scope 或在 description / DECISIONS 说明偏离。",
+            )
+
+
+def audit_json_card(root: Path, card: Path, has_git: bool) -> Audit:
+    """按 delivery.json 契约审计一张新格式卡。"""
+    audit = Audit(card.name, stats={"commits": 0, "units": 0, "open_units": 0})
+    try:
+        data = delivery_model.load_card(card / "delivery.json")
+    except ValueError as error:
+        audit.add("ERROR", "delivery-json", str(error), "修 JSON 后重跑。")
+        audit.next = "先修 delivery.json，再重跑 /agile-dev:status"
+        return audit
+    if data is None:
+        audit.add("ERROR", "delivery-json", "delivery.json 不见了", "重新生成。")
+        audit.next = "先修 delivery.json，再重跑 /agile-dev:status"
+        return audit
+    for issue in delivery_model.validate_card(data, card, root):
+        audit.add(issue.level, issue.rule, issue.message, issue.hint)
+    items = data.get("items") if isinstance(data.get("items"), list) else []
+    audit.stats["units"] = len(items)
+    audit.stats["open_units"] = sum(
+        1 for item in items if isinstance(item, dict) and item.get("status") in {"todo", "in_progress", "blocked"}
+    )
+    commits: List[str] = []
+    for item in items:
+        if isinstance(item, dict) and item.get("commit") and item["commit"] not in commits:
+            commits.append(str(item["commit"]))
+    proof = data.get("proof") if isinstance(data.get("proof"), dict) else {}
+    if proof.get("commit") and proof["commit"] not in commits:
+        commits.append(str(proof["commit"]))
+    audit.stats["commits"] = len(commits)
+
+    tasks = card / "TASKS.md"
+    expected = delivery_model.render_tasks(data)
+    if not tasks.is_file():
+        audit.add("WARN", "tasks-missing", "缺 TASKS.md 人读视图", "跑 delivery_state.py render <directory>。")
+    else:
+        try:
+            current = tasks.read_text(encoding="utf-8")
+        except OSError:
+            current = ""
+        if current != expected:
+            audit.add(
+                "WARN",
+                "tasks-stale",
+                "TASKS.md 与 delivery.json 不一致",
+                "跑 delivery_state.py render <directory>。",
+            )
+
+    if has_git:
+        audit_trailer(audit, card, root)
+        audit_item_scope(audit, card, root, data)
+    else:
+        audit.add(
+            "WARN",
+            "git-unavailable",
+            "当前目录不在 git 仓库内，跳过提交相关检查",
+            "在项目根运行，或先 git init。",
+        )
+
+    if audit.errors:
+        audit.next = "先修复上面的 ERROR，再重跑 /agile-dev:status"
+    elif data.get("status") == "done":
+        audit.next = "无待办；有新工作就开新交付卡"
+    else:
+        audit.next = f"/agile-dev:director 继续 {card.name}"
+    return audit
+
+
 def audit_card(root: Path, card: Path, has_git: bool) -> Audit:
     """审计一张交付卡。"""
+    if (card / "delivery.json").is_file():
+        return audit_json_card(root, card, has_git)
     audit = Audit(card.name, stats={"commits": 0, "units": 0, "open_units": 0})
     if not CARD_NAME.match(card.name):
         audit.add(
@@ -701,7 +798,7 @@ def render(audit: Audit) -> str:
                 lines.append(f"    修法：{item.hint}")
     lines.append("")
     lines.append(
-        f"统计：提交 {audit.stats.get('commits', 0)} / 单元 {audit.stats.get('units', 0)}"
+        f"统计：提交 {audit.stats.get('commits', 0)} / 工作项 {audit.stats.get('units', 0)}"
         f" / 未完成 {audit.stats.get('open_units', 0)}"
     )
     lines.append(f"下一步：{audit.next}")

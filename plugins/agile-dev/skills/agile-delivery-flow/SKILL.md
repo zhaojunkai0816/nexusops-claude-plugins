@@ -1,6 +1,6 @@
 ---
 name: agile-delivery-flow
-description: "入口命令主会话的交付编排纪律：交付卡与对账、门控结论、上下文预算、敏感单元二次确认、收尾与派工契约。"
+description: "入口命令主会话的交付编排纪律：交付卡与对账、门控结论、上下文预算、敏感改动二次确认、收尾与派工契约。"
 user-invocable: false
 ---
 
@@ -8,43 +8,57 @@ user-invocable: false
 
 本 skill 服务入口命令的主会话，不服务角色 agent。角色侧契约见 `agile-agent-protocol` 与各 agent md。
 
+- 术语、字段与枚举：读 `references/terminology.md`。
+- handoff 集成与无人值守边界：读 `references/handoff-integration.md`。
 - 起跑、续接：先跑 `delivery_audit.py`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）。
 - 命中大批量：读 [batch-splitting.md](references/batch-splitting.md)，判据在首节。
 - 跑测试前：读 [affected-test-scope.md](references/affected-test-scope.md)。
 - 摸栈、编码前：读 [skill-loading-rules.md](references/skill-loading-rules.md)。
-- 交付卡、门控、预算、敏感单元、收尾、决策、派工：本文。
+- 交付卡、门控、预算、敏感改动、收尾、决策、派工：本文。
 
 ## 一、交付卡以机检为准
 
-交付卡的目录、必备文件、文头与落盘归属按下面约定执行：写盘由 PostToolUse hook 机检，结论由 `scripts/delivery_audit.py` 机检。
+新卡的机器状态只放 `.claude/delivery/<directory>/delivery.json`；`TASKS.md` 由脚本生成，人只读；`INTENT / PLAN / DESIGN / DECISIONS / SUMMARY` 只写叙事。没有 `delivery.json` 的卡按老模式读 `INTENT` / `TASKS.md`，不迁移。
+
+写入口只有 `scripts/delivery_state.py`：
+
+```bash
+delivery_state.py set <directory> <sequence> --status ... --commit ... --gate compliance=pass ...
+delivery_state.py set-delivery <directory> --status ... --reference ...
+delivery_state.py confirm <directory> <sequence> --result confirmed|changed
+delivery_state.py rework <directory> <sequence>
+delivery_state.py render <directory> [--check]
+delivery_state.py show <directory>
+delivery_state.py handoff <directory>
+```
 
 交付卡必备：
 
-- `INTENT.md` 必有；代码交付加 `PLAN.md` + `SUMMARY.md`；大批量加 `TASKS.md`；`DESIGN.md`、`DECISIONS.md`、`TODO.md`、`PRODUCT.md`、`TEST-DESIGN.md` 按需。
-- `INTENT.md` 文头：`title`、`status`（active / blocked / done）必填；`task` 用于反查，`epic`、`feature`、`risk`、`refs` 建议补全。
-- 根目录只放上述文件与 `attachments/`、`design/`、`proposals/`；设计草稿放 `design/`，需求多方案放 `proposals/`，证据放 `attachments/`。
+- 新卡必有 `delivery.json`；代码交付加 `PLAN.md` + `SUMMARY.md`；大批量必有 `items`；`DESIGN.md`、`DECISIONS.md`、`TODO.md`、`PRODUCT.md`、`TEST-DESIGN.md` 按需。
+- `delivery.json` 的 `directory` 与目录名一致；工作项 `sequence` 卡内唯一；`commit` 存 40 位完整 SHA。
+- 根目录只放上述文件与 `attachments/`、`design/`、`proposals/`；设计草稿放 `design/`，需求多方案放 `proposals/`，草稿放 `attachments/`。
 
-文件各管一段，不互相抄：INTENT 管目标与边界，PLAN 管拆分与顺序，TASKS 管进度，DESIGN 管怎么实现，DECISIONS 管裁定与整改，SUMMARY 管结果与证据，docs 管长期知识。一个事实只写一处，其他位置用链接。
+文件各管一段，不互相抄：`delivery.json` 管机器状态，INTENT 管目标与边界，PLAN 管拆分与顺序，DESIGN 管怎么实现，DECISIONS 管裁定与整改，SUMMARY 管结果与叙述，docs 管长期知识。一个事实只写一处，其他位置用链接。
 
-起跑与续接先跑确定性对账；声明 done 前必须再跑一次。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
+起跑与续接先跑确定性对账；声明 done 前必须再跑一次。`delivery_audit.py` 有 `delivery.json` 走新规则，没有走老 Markdown 规则。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
 
 ## 二、门控结论
 
-只有三种：`PASS`、`FAIL(原因)`、`SKIP(原因)`。跳过不等于通过，不算已过门。
+`delivery.json` 的 `gates` 只收四个值：`pass`、`fail`、`skip`、`not_applicable`。人读报告显示为 `PASS` / `FAIL` / `SKIP` / `NA`。
 
-SKIP 分三档：
+SKIP 分三档，写在 `description` 或 `DECISIONS.md`，不塞进门控值：
 
 - `SKIP(替代补验: 手段)`：用别的证据补上了，可继续、可提交。
 - `SKIP(未验: 原因)`：没验，不提交，停下问用户。
 - `SKIP(不适用: 原因)`：本门本就不适用，写一句为什么。
 
-所有 SKIP 在汇总里列出。
+所有 SKIP 在汇总里列出。跳过不等于通过，不算已过门。
 
 ## 三、上下文预算
 
 按代价从低到高做，前四级不需要额外模型调用：
 
-1. 剪无关：和当前单元无关的探索、旁支问答，不进主线。
+1. 剪无关：和当前工作项无关的探索、旁支问答，不进主线。
 2. 控源头：能少拿就少拿。大范围搜索派子代理，命令输出落文件，大文件分段读。
 3. 替换结果：用完的大段结果只留结论和出处，比如 `file:line`、日志路径。需要时按出处重读，不靠回忆。
 4. 折叠：阶段产物落盘，比如 `TASKS.md`、`PLAN.md`、`DECISIONS.md`、交接文件。会话只留状态和指针。盘上文件才是事实源。
@@ -60,15 +74,15 @@ SKIP 分三档：
 长输出命令，比如测试、构建、安装、E2E，按这个形态跑：
 
 ```bash
-<命令> > .claude/logs/gate/<delivery>-<unit>.log 2>&1; rc=$?
-grep -nE 'FAIL|ERROR|AssertionError|Expected|✗|✘' .claude/logs/gate/<delivery>-<unit>.log | head -n 80
-tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
+<命令> > .claude/logs/gate/<delivery>-<item>.log 2>&1; rc=$?
+grep -nE 'FAIL|ERROR|AssertionError|Expected|✗|✘' .claude/logs/gate/<delivery>-<item>.log | head -n 80
+tail -n 40 .claude/logs/gate/<delivery>-<item>.log
 (exit $rc)
 ```
 
 - 失败先看失败行，再看末尾摘要。需要堆栈就按行号 Read 日志区间，不整文件读。
 - 退出码原样透传。末行用子 shell 退出，不会被管道吃掉。
-- 日志路径带交付 id 和单元号，返工复用。门控证据只带摘要和路径。
+- 日志路径带交付 id 和工作项编号，返工复用。门控凭证只带摘要和路径。
 - 短输出一眼能看完，不落文件，不为形式而形式。
 - 多步只读取证，比如批量 Grep、Read、日志统计、跨文件比对，合成一条命令流水或临时脚本一次跑完，只回结论和出处。
 
@@ -84,9 +98,11 @@ tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
 - 上下文到 guardian 水位，运行 `/guardian:handoff` 写交接。
   - `What is ruled out`、`Next move`、`Do not` 必填。
   - `User ask (verbatim)` 保留用户原话和关键约束。
-  - 交接引用证据用 `file:line`、日志路径、commit，不复述全文。
+  - 交接引用凭证用 `file:line`、日志路径、commit，不复述全文。
+  - frontmatter 填 `delivery: <directory>`；正文不复制 `delivery.json` 的状态。
+  - 默认写完停下，给用户 `/agile-dev:director 继续 <directory>`；无人值守才由用户显式开 `HANDOFF_AUTOSPAWN=1` 或手动 `handoff.sh spawn`。详见 `references/handoff-integration.md`。
 
-## 四、敏感单元二次确认自审
+## 四、敏感改动二次确认
 
 满足任一条就触发：
 
@@ -101,39 +117,35 @@ tail -n 40 .claude/logs/gate/<delivery>-<unit>.log
 
 用户明确要求时也触发，记「用户要求」。
 
+命中时把类别写进工作项的 `sensitive`，例如 `["authentication"]`；没命中的工作项不写这个字段。
+
 机制：
 
 1. 常规评审门，比如合规、质量、验收，先返回 PASS。
-2. 主会话向同一个审查者发第二次确认请求，附原产物、原 verdict、原证据路径。
+2. 主会话向同一个审查者发第二次确认请求，附原产物、原 verdict、原凭证路径。
 3. 确认请求的要求，原话写进 prompt：
-   - 重新读 spec、story、契约和全部证据，不沿用上一轮结论。
+   - 重新读 spec、story、契约和全部凭证，不沿用上一轮结论。
    - 逐条追溯需求、约束、边界和失败路径。
    - 重复提交没改动的结论。
    - 任何结论变化或新发现都要明说，不得为了保持一致压掉。
-4. 结论没变，记 `self-audit: confirmed`，原 PASS 生效。
-5. 结论变了或出现新发现，原 PASS 作废，按新结论返工重审。返工后重新走该门，仍受 3 轮上限约束，见 [batch-splitting.md](references/batch-splitting.md)。
+4. 结论没变，跑 `delivery_state.py confirm <directory> <sequence> --result confirmed`，原 PASS 生效。
+5. 结论变了，跑 `confirm --result changed`：原 PASS 作废，工作项退回 `in_progress`，`rework` 加 1，按新结论返工重审。返工后重新走该门，仍受 3 轮上限约束，见 [batch-splitting.md](references/batch-splitting.md)。
 
-记录：在 `TASKS.md` 对应单元行追加。
+交付汇总的门控栏写：`<审查门> PASS；二次确认 confirmed`。
 
-```text
-self-audit: confirmed   # 或 changed: <一句变化点>
-```
-
-交付汇总的门控栏写：`<审查门> PASS；self-audit confirmed`。
-
-没做二次确认的敏感单元，按门控不完整返工，不宣称交付。
+没做二次确认的敏感工作项，按门控不完整返工，不宣称交付。
 
 边界：
 
-- 只对敏感单元做，不扩散到普通单元。每个单元每道门只确认一次，不递归。
+- 只对含敏感改动的工作项做，不扩散到普通工作项。每个工作项每道门只确认一次，不递归。
 - 确认者必须和原审查者相同，同一会话或同一 agent 角色。换个审查者重审是重审，不是确认。
-- 不替代原门。确认通过不等于重做全套审查，原门的证据要求照旧。
-- 必须要求重读基准和证据并逐条追溯。只说「我确认」不算 confirmed。
+- 不替代原门。确认通过不等于重做全套审查，原门的凭证要求照旧。
+- 必须要求重读基准和凭证并逐条追溯。只说「我确认」不算 confirmed。
 - 结论变化是正常结果，不是审查者失误。记录下来，按新结论处置。
 
 ## 五、收尾
 
-收尾先跑 `delivery_audit.py`；有 ERROR 先修。`INTENT.status` 改 done 前再跑一次且无 ERROR。
+收尾先跑 `delivery_audit.py`；有 ERROR 先修。交付 `status` 改 `done` 前再跑一次且无 ERROR，并跑 `delivery_state.py render <directory> --check` 确认 `TASKS.md` 与 `delivery.json` 同步。
 
 固定动作，缺一条不算交付；没有的项写「无」：
 
@@ -153,20 +165,20 @@ self-audit: confirmed   # 或 changed: <一句变化点>
 子代理只报待确认点与遗留风险，决策由主会话做，要求可见可追溯。
 
 - 返回格式：问题、需要拍板的点、建议（含推荐）、回退。缺要素退回重报。
-- 每次 Agent 返回先过三道校验：自洽（结论与明细矛盾、并行单元缺完工自审）、契约（结论或改动清单、证据、待确认点与置信度、规范自查）、人工介入（验收口径、范围边界、不可逆操作、敏感路径拿不准）。
+- 每次 Agent 返回先过三道校验：自洽（结论与明细矛盾、并行工作项缺完工自检）、契约（结论或改动清单、凭证、待确认点与置信度、规范自查）、人工介入（验收口径、范围边界、不可逆操作、敏感路径拿不准）。
 - 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
 - 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M>0 时不宣称交付。
 
 ## 七、派工契约
 
-派工 prompt 必须给全六样；并行单元再加两样。派发前跑 `scripts/delivery_dispatch.py --check`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）校验，缺项先补；Agent 调用前 hook 会再查一次，缺项以 additionalContext 提示。
+派工 prompt 必须给全六样；并行工作项再加两样。派发前跑 `scripts/delivery_dispatch.py --check`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）校验，缺项先补；Agent 调用前 hook 会再查一次，缺项以 additionalContext 提示。
 
 - 交付卡：`.claude/delivery/<id>/`，未建卡写「无」。
 - 任务：一句话做什么。
 - 上游产出：路径与节定位，不搬全文；无写「无」。
-- 期望产出与落点：状态文件在卡根，设计草稿 `design/`，证据 `attachments/`，`TEST-DESIGN.md` 在卡根。
+- 期望产出与落点：状态写 `delivery.json`，设计草稿 `design/`，草稿 `attachments/`，`TEST-DESIGN.md` 在卡根。
 - 范围与禁做项：改动文件清单，禁仓库级格式化 / 生成 / 装依赖。
 - 技能清单：项目特有必载项；团队强制触发已写在角色正文，不靠清单转述。
-- 并行单元：完工自审 + worktree 纪律。
+- 并行工作项：完工自检 + worktree 纪律；提交带 `Item: <工作项编号>` trailer，交付级提交带 `Delivery: <交付目录名>` trailer。
 
 校验只查字段在不在，内容质量仍归主会话。

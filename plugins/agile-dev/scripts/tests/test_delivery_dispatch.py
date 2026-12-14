@@ -46,13 +46,13 @@ COMPLETE = """# 任务
 PARALLEL = (
     COMPLETE
     + """
-# 完工自审
+# 完工自检
 
 需求与 AC 逐条对照证据。
 
 # worktree 纪律
 
-只在自家 worktree 与分支工作，提交带 Unit trailer。
+只在自家 worktree 与分支工作，提交带 Item trailer。
 """
 )
 
@@ -89,7 +89,7 @@ class DispatchTest(unittest.TestCase):
 
     def test_parallel_requires_self_audit_and_worktree(self):
         rules = self.rules(dispatch.validate(COMPLETE, parallel=True))
-        self.assertIn("self-audit", rules)
+        self.assertIn("self-check", rules)
         self.assertIn("worktree", rules)
         self.assertEqual(dispatch.validate(PARALLEL, parallel=True), [])
 
