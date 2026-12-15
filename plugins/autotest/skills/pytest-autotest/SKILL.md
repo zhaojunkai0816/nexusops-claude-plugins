@@ -17,11 +17,13 @@ paths:
 | 你要做什么 | 走哪 | 读什么 |
 | --- | --- | --- |
 | 写/改接口测试 | 开发形态 | [dev-workflow.md](references/dev-workflow.md) + [case-design/api.md](references/case-design/api.md) |
+| 从 OpenAPI 生成端点与模型（或检查生成物过期） | 契约生成 | [dev-workflow.md](references/dev-workflow.md)「步骤 1 / 步骤 2 / 步骤 3」 |
 | 写多步骤业务流程/审批流/全生命周期剧本 | BDD 形态 | [bdd.md](references/bdd.md) |
 | 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui-runtime.md](references/ui-runtime.md) + [case-design/ui.md](references/case-design/ui.md) |
 | 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture.md](references/architecture.md) |
 | 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [architecture.md](references/architecture.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
 | 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
+| 结构化测试数据（账号池角色表 / 基线 ID / 数据集） | 规则库 | [environment-config.md](references/environment-config.md)「结构化数据」 |
 
 ## AO 四层落地
 
@@ -32,9 +34,18 @@ paths:
 | AO | 纯 HTTP 通信，一个 Controller 一个 AO | 业务逻辑、碰 TestContext、依赖 Service |
 | Service | 业务编排：context 取参 → Factory 构造 → AO 发请求 → 硬断言 → 写回 context | 持有 Fake、手搓 Request、绕过 AO 直连 api_client |
 | Factory | 纯数据构建，注入项目 Fake，纯函数无副作用 | 网络、副作用、接 context 参数 |
-| Model | 类型契约，继承基类，Request/Response 分离 | 照搬后端实体表 |
+| Model | 类型契约：OpenAPI 生成模型或手写模型继承基类，Request/Response 分离 | 手改生成物、照搬后端实体表 |
 
 依赖单向：Service → AO → APIClient。
+
+## 契约生成（有 OpenAPI 快照的项目）
+
+后端导出 `openapi.json` 快照入库，前端类型与 autotest 端点 / 模型都从同一份快照生成，不手写镜像：
+
+- 生成物落 `generated/endpoints.py`（`METHOD + path` 机械命名，路径含前缀）与 `generated/schema.py`（pydantic v2）；生成器 `scripts/gen_from_openapi.py` 带 `--check` 门禁，生成物与快照同一提交，勿手改。
+- schema 名以 `Request` 结尾的生成模型继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）；基类、统一信封与序列化助手留 `models/common.py`。
+- 生成模型带服务端约束：正向直接用；负向探针显式绕过本地校验（`model_construct`），交服务端裁决。
+- spec 未暴露的接口（`@Hidden` 等）进手写补充常量并注明原因；端点与模型不再进配置载体。
 
 ## 两层断言纪律
 

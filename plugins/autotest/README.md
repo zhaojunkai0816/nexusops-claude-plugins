@@ -20,15 +20,22 @@
 
 | Skill | 用途 |
 | --- | --- |
-| `pytest-autotest` | pytest 测试一体（五合一）：接口方法论总纲 + 开发全流程 + 架构合规审查 + 多环境配置 + BDD 流程剧本（适用边界判定、`tests/bdd/` 唯一大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）+ UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层）；references 14 份按需读。 |
+| `pytest-autotest` | pytest 测试一体（五合一）：接口方法论总纲 + 开发全流程 + 架构合规审查 + 多环境配置 + BDD 流程剧本（适用边界判定、`tests/bdd/` 唯一大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）+ UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层）；references 10 份按需读。 |
 | `pytest-unit-test` | 基础设施单测（utils 纯逻辑）+ pytest-cov 覆盖率 |
+
+**契约生成（OpenAPI 快照）**：
+
+- 后端 `openapi.json` 快照入库，`autotest/scripts/gen_from_openapi.py` 生成 `generated/endpoints.py`（`METHOD + path` 端点常量）与 `generated/schema.py`（pydantic 模型）；`--check` 门禁挡过期生成物，生成物与快照、前端类型同提交。
+- 请求模型（`*Request`）继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）；负向探针用 `model_construct` 绕过本地约束。
+- 端点与模型不进配置载体，禁手写接口镜像。
 
 **多环境**：
 
-- 三层载体：环境无关 `config/settings.yaml`、环境差异 `config/environments.yaml`、敏感值 `.env.<env>`。
-- 八段模型（http/web/db/data/auth/external/capabilities/limits）经 `TEST_ENV` / `--env` 选出并由 `utils/env_config.py` 深合并 + pydantic 校验。
+- env-only 载体：`utils/env.py`（pydantic-settings `Env` 模型）、`.env.<env>`（gitignore，如 `.env.local` / `.env.dev`，该环境配置与凭据）、`.env`（gitignore，可选公共底稿）、`.env.example`（入 git，键清单模板）。
+- 优先级：进程环境 > `.env` > `.env.<env>` > 字段默认值；环境经 `TEST_ENV` / `--env` 选出，未知环境 fail fast。
 - 环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip。
 - 受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。
+- 结构化非密测试数据（账号池角色表 / 基线 ID / 数据集）放 `data/*.json`，pydantic 校验；凭据只走 `.env` / CI。
 - 完整规则见 `pytest-autotest` 的 references/environment-config.md。
 
 **PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则）：
@@ -158,7 +165,7 @@ plugins/autotest/
 │   └── scripts/                     # 通用宿主 launcher nexusops-host.sh（协议互译在 nexusops-host）+ test-signal.sh（测试摘要入口，调 nexusops-host signal）
 ├── scripts/with_server.py           # 本地多服务器编排（pytest-autotest ui.md 视图配套）
 └── skills/
-    ├── pytest-autotest/             # pytest 测试一体：接口+开发+审查+多环境+BDD 剧本+UI 自动化（references 10 份：dev-workflow / bdd / ui-runtime / architecture / assertion-rules / allure-rules / environment-config / case-design（api/ui/field-contract）；assets/env_config.py + assert_utils.py）
+    ├── pytest-autotest/             # pytest 测试一体：接口+开发+审查+多环境+契约生成+BDD 剧本+UI 自动化（references 10 份：dev-workflow / bdd / ui-runtime / architecture / assertion-rules / allure-rules / environment-config / case-design（api/ui/field-contract）；assets/env.py + assert_utils.py）
     ├── pytest-unit-test/            # utils 单测 + pytest-cov
     ├── autotest-loop/               # 补测闭环与覆盖率 CLI 方法论（references）
     └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md；assets/test_ac_mutation.py runner 模板）

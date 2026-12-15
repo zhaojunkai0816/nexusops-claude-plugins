@@ -15,7 +15,7 @@
 | AO | `ao/<backend>/` | 纯 HTTP 通信 | 一个 Controller 一个 AO，只发请求 |
 | Service | `services/` | 业务编排 | 从 context 取参 → Factory 构造 → AO 发请求 → 断言 → 写回 context |
 | Factory | `data/factories/<backend>/` | 纯数据构建 | 注入 Fake，纯函数构造 Request，无副作用 |
-| Model | `models/` | 类型契约 | 继承项目 Model 基类，Request/Response 分离（细则见「Model 层建模规范」） |
+| Model | `generated/`（生成）+ `models/`（基类/助手） | 类型契约 | OpenAPI 生成模型继承项目 Model 基类，Request/Response 分离（细则见「Model 层建模规范」） |
 
 > 多后端项目按后端分 `ao/<backend>/` 子目录，backend 名按项目实际（Grep 项目 `ao/` 目录现状确认），每层文件同名便于 grep（如 `user_ao.py` / `user_service.py` / `user_factory.py` / `user.py`）。
 
@@ -27,8 +27,9 @@
 - 禁止业务逻辑（`if response.code == 0: ...` 属于 Service/Test，不属于 AO）。
 - 禁止触碰测试上下文（AO 不知道业务上下文）。
 - 禁止依赖 Service（依赖单向：Service → AO）。
-- 端点经项目端点常量/基类方法取（若有，如 `self._get_endpoint(Endpoints.X)`），禁魔法字符串。
-- 端点全路径/统一前缀的约定按项目实际：有的项目端点配置已是全路径、有的基类统一加前缀，Grep 项目现状确认，勿凭经验假设。
+- 端点经项目端点常量 / 基类方法取（若有，如 `self._get_endpoint(Endpoints.X)`，或 OpenAPI 生成的 `generated/endpoints.py`），禁魔法字符串。
+- docstring / 注释写业务意图（「查询用户目录」），不复制端点路径与 HTTP 方法：路径真相源是端点常量，写进注释即双真相源，改接口必漏改其一。
+- 端点全路径/统一前缀的约定按项目实际：有 OpenAPI 生成物的项目路径已是全路径（含 `/api` 等前缀），AO 不再拼前缀；无生成物的项目按既有约定，Grep 现状确认，勿凭经验假设。
 
 ### Service 层（业务编排）
 
@@ -52,16 +53,17 @@
 
 ### Model 层（类型契约，细则见「Model 层建模规范」）
 
-- 继承项目 Model 基类（若有，如 `JavaBaseModel`，统一 alias 转换 + `extra="ignore"`）。
+- 有 OpenAPI 快照时，DTO 由 `scripts/gen_from_openapi.py` 生成到 `generated/schema.py`，生成物禁手改；`models/common.py` 只留基类、统一信封泛型与序列化助手（如 `to_payload()` / `to_multipart_fields()`）。
+- 手写 Model（无 OpenAPI 时）继承项目 Model 基类（若有，如 `JavaBaseModel`，统一 alias 转换 + `extra="ignore"`）。
 - 禁止裸 `pydantic.BaseModel`，项目未建基类时先补基类再写 Model。
-- Request / Response 分离、标量 `data` 直接用项目响应包装类泛型（细则见「Model 层建模规范」规则三）。
+- Request / Response 分离、标量 `data` 直接用项目响应包装类泛型（细则见「Model 层建模规范」规则三）；生成模型带服务端约束，负向探针显式绕过（`model_construct`）。
 
 ### 依赖方向（单向无循环）
 
 ```
 Service → AO + Factory
-AO      → AO 基类 + Endpoints + Model
-Factory → Fake + Model
+AO      → AO 基类 + Endpoints（生成常量）+ Model
+Factory → Fake + Model（生成模型或手写基类）
 ```
 
 - 禁止反向依赖（AO 依赖 Service、Factory 依赖 AO 等）。
@@ -73,10 +75,20 @@ Factory → Fake + Model
 - [ ] Service 经 AO + Factory，不碰底层客户端、不持 Fake、不手搓 Request。
 - [ ] Factory 纯函数，注入项目 Fake，方法名 `build_*`。
 - [ ] Model 继承项目 Model 基类，Request/Response 分离。
-- [ ] 依赖单向无环，端点走项目端点常量。
+- [ ] 依赖单向无环，端点走项目端点常量（有 OpenAPI 快照时引用 `generated/endpoints.py`，生成物与快照一致）。
 - [ ] 成功判定用项目响应包装类 `is_success`（业务码），不是 HTTP 200。
 
 ## Model 层建模规范
+
+### 生成优先（有 OpenAPI 快照时）
+
+- 契约快照 `openapi.json` 入库，生成器 `scripts/gen_from_openapi.py` 产出 `generated/endpoints.py` + `generated/schema.py`；`--check` 进 CI 门禁，生成物与快照、前端类型同一提交。
+- 端点命名 `METHOD + path` 机械生成（如 `GET /api/admin/users/{id}` → `GET_ADMIN_USERS_BY_ID`），路径含前缀；AO 不再拼前缀。
+- schema 名以 `Request` 结尾的生成模型继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）。
+- 生成模型带服务端校验约束（`min_length` / `pattern` / 枚举）：正向构造 / 校验；负向探针用 `Model.model_construct(...)` 绕过本地校验，提交由服务端裁决。
+- 生成模型无业务方法：序列化统一走 `models/common.py` 的助手（`to_payload()` = `by_alias` + `exclude_none`；`to_multipart_fields()` 处理 multipart 文本字段）。
+- 生成物禁手改；spec 未暴露的 `@Hidden` 接口进手写补充常量并注明原因。
+- 无 OpenAPI 快照的项目按下文手写规则建模。
 
 ### 核心原则：不顺着后端烂设计
 
@@ -86,7 +98,8 @@ Factory → Fake + Model
 
 ### 文件组织约定
 
-- `models/<name>.py`（业务模型）+ `models/common.py`（基类与响应包装类所在，示例布局，按项目实际）。
+- 有生成物：`generated/schema.py`（DTO，生成）+ `models/common.py`（基类、统一信封、序列化助手）。
+- 无生成物：`models/<name>.py`（业务模型）+ `models/common.py`（基类与响应包装类所在，示例布局，按项目实际）。
 - 同一实体的 Request + Response 放同一文件，便于对照。
 - 命名后缀 `XxxRequest` / `XxxResponse`，禁止用一个类既当请求又当响应。
 
@@ -245,12 +258,12 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 | conftest 位置 | scope | 放什么 |
 | --- | --- | --- |
-| 项目根 conftest | session | 登录 fixture、测试上下文、APIClient、Endpoints 扁平化、环境解析（`utils/env_config.py` → `env_config` / `base_url`）、能力门控 autouse fixture、api/ui 路径自动打标 hook |
+| 项目根 conftest | session | 登录 fixture、测试上下文、APIClient、端点常量引用（生成物免扁平化）、环境解析（`utils/env.py` → `env` / `base_url`）、能力门控 autouse fixture、api/ui 路径自动打标 hook |
 | `tests/bdd/conftest.py` | function | BDD 全域唯一：steps 收编 star-import、`scenario_context` fixture |
 | feature 子目录 conftest（按需） | function/class | 该 feature 专用的 fixture / hook |
 
 - session 级共享（登录令牌、客户端）放根 conftest，禁止在 epic/feature conftest 重复定义 session 级登录（污染共享令牌）。
-- 多环境解析（`TEST_ENV` → `config/environments.yaml`）唯一收口在 `utils/env_config.py`，根 conftest 只装配 `env_config` / `base_url` fixture 与能力门控，epic/feature conftest 不重复解析环境，规则见 [environment-config.md](environment-config.md)。
+- 多环境解析（`TEST_ENV` → `.env.<env>` + `.env`）唯一收口在 `utils/env.py`，根 conftest 只装配 `env` / `base_url` fixture 与能力门控，epic/feature conftest 不重复解析环境，规则见 [environment-config.md](environment-config.md)。
 - 多后端客户端由根 conftest 统一注入各 AO。
 - steps 收编：step fixture 注册在定义模块 globals（`pytestbdd_stepdef_*` 名，源码机制见 [bdd.md](bdd.md)），runner 测试要看见就得进可见域。
   - `tests/bdd/conftest.py` 里 star-import 全部 steps 模块（`from steps.api.auth_steps import *`），对 `bdd/` 子树全场景可见。
@@ -264,7 +277,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 - [ ] epic/feature 两层镜像 requirements（kebab→snake），story 级只分 api/ui 两轮。
 - [ ] BDD 全在 tests/bdd/：features 唯一池 + steps 层级×域 + 双 runner，feature 内无 scenario/ 子目录。
 - [ ] pyproject：五 marker 全注册 + addopts `-m 'not e2e'`。
-- [ ] 根 conftest 有 `env_config` + `base_url` + 能力门控 autouse fixture + api/ui 路径自动打标 hook，bdd/conftest 有 steps star-import 收编且 scenario_context 唯一。
+- [ ] 根 conftest 有 `env` + `base_url` + 能力门控 autouse fixture + api/ui 路径自动打标 hook，bdd/conftest 有 steps star-import 收编且 scenario_context 唯一。
 - [ ] runner 与 feature 1:1 同名绑定，pytestmark 自报形态（scenario=api+scenario，e2e=ui+e2e）。
 - [ ] `pytest --collect-only -q` 场景全收集，`-m smoke` / `-m e2e` 过滤符合预期。
 
@@ -289,6 +302,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 | 级 | 信号 | 验证 | 失败症状 |
 | --- | --- | --- | --- |
+| P0 | 生成物纪律 | `generated/` 目录文件头标生成、`--check` 通过，无手改痕迹 | 手改生成物，契约漂移 |
 | P1 | 类继承 | 继承项目 Model 基类（若有，如 JavaBaseModel），非裸 pydantic | 序列化不带 alias/extra |
 | P0 | Request/Response 分离 | `XxxRequest`/`XxxResponse` 后缀，未一类两用 | 一个类既当请求又当响应 |
 | P1 | 不照搬实体表 | 只含链路读取字段，docstring 注明省略原因 | 字段一堆后端自动填充/只写项 |
@@ -304,7 +318,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 | P0 | 纯通信 | 无 `if response.code` / 无 `context.` / 无 factory | AO 里写业务逻辑 |
 | P0 | 序列化 | 用项目 Model 序列化方法（若有，如 `to_payload()`），无裸 `model_dump()` | 后端收到 snake_case / None 脏字段 |
 | P1 | 一 Controller 一 AO | 端点常量都属同一 Controller | 一个 AO 混多个 Controller |
-| P1 | 端点常量 | 用项目端点常量（若有，如 `Endpoints.X`），无魔法字符串 | 路径散落字符串 |
+| P1 | 端点常量 | 用项目端点常量 / OpenAPI 生成常量（如 `Endpoints.X`），无魔法字符串、无手写路径 | 路径散落字符串 / 手写镜像 |
 | P0 | 无反向依赖 | 不 import Service | AO 依赖 Service（成环） |
 
 ### Factory 层审查
@@ -354,12 +368,12 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 | 级 | 信号 | 验证 | 失败症状 |
 | --- | --- | --- | --- |
-| P0 | 地址 / 账号 / 数据域单点 | 地址、账号、租户、DSN 全从 `env_config` 派生（单环境项目可退回 env 变量） | 写死地址 / 账号、切环境漏改 |
+| P0 | 地址 / 账号 / 数据域单点 | 地址、账号、租户、DSN 全从 `env` 派生（不散落 `os.getenv`） | 写死地址 / 账号、切环境漏改 |
 | P0 | 环境不回退 | 未知环境 / 受保护未授权 / 缺密钥 / 缺 `base_url` 时 exit 2 | 静默跑错环境或半套配置 |
 | P0 | 能力门控 | 写操作用例挂 `requires("write_ops")`、DB 断言挂 `requires("db_assertions")`，无 `if env == ...` 分支 | 受保护环境误跑写操作 |
-| P1 | 配置分层 | 环境无关进 `settings.yaml`、环境差异进 `environments.yaml`，同一值不两处维护 | 配置漂移、双真相源 |
-| P1 | 凭据分离 | 凭据只在 `.env` / CI 密钥，YAML 无敏感值，`.env*` 已 gitignore | 凭据进 git |
-| P1 | 数据隔离 | 造数带 `data.prefix`，租户 / 账号按环境，存量 ID 走 `data.baseline` | 跨环境数据 / 账号串扰 |
+| P1 | 载体分工 | 字段模型与默认值在 `utils/env.py`、环境配置（含凭据）在 `.env.<env>`（gitignore）或 CI、`.env.example` 只放占位值，同一值不两处维护，端点/模型走 OpenAPI 生成物 | 配置漂移、双真相源 |
+| P1 | 凭据分离 | 凭据只在 `.env` / CI 密钥，`.env.<env>` 与 `data/*.json` 无敏感值，`.env*` 已 gitignore | 凭据进 git |
+| P1 | 数据隔离 | 造数带环境前缀，租户 / 账号按环境，存量 ID 走 `data/*.json` 基线或 Settings 字段 | 跨环境数据 / 账号串扰 |
 | P1 | 报告标识 | `environment.properties` 含 `TEST_ENV` / `API_BASE_URL` / `CAPABILITIES` | 报告无法归因环境 |
 | P2 | 受保护环境配置 | 只读 DB、`write_ops: false`、`e2e: false`、专用只读账号 | 用高权账号跑只读冒烟 |
 
@@ -368,7 +382,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 | 失败类别 | 修法参照 |
 | --- | --- |
 | 任何 P0 跨层红线 | 对照本篇「AO 四层边界（硬约束）」对应红线条目的「说明」列改 |
-| Model 层不合规 | 按 [dev-workflow.md](dev-workflow.md)「步骤 2」模板重写（继承基类、Field 约定、docstring） |
+| Model 层不合规 | 有 OpenAPI 快照时重跑生成器并按生成模型改引用；否则按 [dev-workflow.md](dev-workflow.md)「步骤 2」模板重写（继承基类、Field 约定、docstring） |
 | AO / Factory / Service 结构不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 4 / 步骤 5」模板重写 |
 | fixture 装配不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 5」fixture 三件套补齐 |
 | 断言纪律不对 | 对照 [assertion-rules.md](assertion-rules.md) 规则一/规则四 |
@@ -392,11 +406,11 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 - [ ] 层归属：每文件落在正确层目录、命名后缀对。
 - [ ] 依赖方向：Service→AO+Factory，AO→项目 AO 基类+端点常量+Model，Factory→项目 Fake+Model，无环。
 - [ ] 纯度（P0）：AO 纯通信、Factory 纯函数、Service 不持 Fake 不碰 api_client 不手搓 Request。
-- [ ] Model：项目 Model 基类（若有）、Request/Response 分离、项目序列化方法（若有）。
+- [ ] Model：有 OpenAPI 快照时引用 `generated/schema.py`（生成物与快照一致），否则继承项目 Model 基类、Request/Response 分离；序列化走项目助手。
 - [ ] Fixture：session 级、AO 依赖登录 fixture+正确 client、懒导入。
 - [ ] 断言：Service 硬断言、成功判项目响应包装类 `is_success`（若有）。
 - [ ] Allure：分层正确、Title+Severity+id 齐全、attach 走工具（若有）。
-- [ ] 环境（多环境项目）：地址 / 账号 / 数据域从 `env_config` 派生，未知 / 受保护环境 fail fast。
-- [ ] 写操作与 DB 断言有 `requires` 门控，凭据不进 YAML。
+- [ ] 环境（多环境项目）：地址 / 账号 / 数据域从 `env` 派生，未知 / 受保护环境 fail fast。
+- [ ] 写操作与 DB 断言有 `requires` 门控，凭据不进 `.env.<env>` 与 `data/*.json`。
 - [ ] 环境与配置纪律见 [environment-config.md](environment-config.md)。
 - [ ] 对账：带校验注解的接口有「注解 → 用例」矩阵，无静默遗漏（P1，见「用例集对账审查」）。

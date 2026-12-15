@@ -98,7 +98,8 @@ paths:
 - 走法判定：调用方能随发版同步升级（同仓、内部团队）直接开 `/v2`，旧版随后下线。
 - 调用方分散无法同步升级（对外契约）先双写过渡，旧版保留至调用方迁移完成再下线。
 - 响应模型字段默认值变化也算契约变更，评审时要标出来。
-- OpenAPI 文档进 CI 对照（如 `openapi.json` diff），契约漂移在评审可见。
+- OpenAPI 快照（`openapi.json`）入库并进 CI 对照（diff 门禁），契约漂移在评审可见。
+- 下游消费方（前端类型、自动化测试端点与模型）从同一份 `openapi.json` 快照生成，生成物入库、与快照同提交、禁手改；生成器带 `--check` 门禁（Python 侧可用 `datamodel-code-generator` 产 pydantic v2 模型）。
 
 ## FastAPI 注解即契约
 

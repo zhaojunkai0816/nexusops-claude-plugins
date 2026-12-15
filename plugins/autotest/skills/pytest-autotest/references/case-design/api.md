@@ -342,7 +342,7 @@ def test_create_nickname_invalid(self): ...
 
 后端同一 Request 多组必填（新增组 / 修改组）时：
 
-- 测试侧 Model 按「私有基类 + 分组子类」建模（见 [architecture.md](../architecture.md) 的校验分组规则）。
+- OpenAPI schema 不表达 jakarta groups：生成模型覆盖基础字段约束，分组用例在 `models/` 手写分组请求模型（私有基类 + 分组子类，见 [architecture.md](../architecture.md) 的校验分组规则）。
 - 用例按组分类：每组一套必填缺失参数化（只测该组声明的必填字段，别跨组）。
 
 ## 字段校验反例

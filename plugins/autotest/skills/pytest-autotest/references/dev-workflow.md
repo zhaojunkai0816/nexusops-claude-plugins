@@ -6,7 +6,7 @@
 
 ## 项目硬约定（搭之前必读，按项目实际确认）
 
-1. Model 继承项目 Model 基类（若有，如 `JavaBaseModel`），序列化用项目方法（若有，如 `to_payload()`），禁裸 `model_dump()`。
+1. 接口模型与端点常量来自 OpenAPI 生成物（`generated/schema.py` / `generated/endpoints.py`），生成物禁手改；生成模型继承项目 Model 基类（如 `ApiModel`），序列化走项目助手（如 `to_payload()` / `to_multipart_fields()`），禁裸 `model_dump()`。
 2. Factory 注入项目 Fake 工具（若有，如 `utils/fake.py` 的 `Fake`），禁裸 `from faker import Faker`。
 3. 成功判定用项目响应包装类（若有，如 `ApiResult.is_success` 即 `code == 0`，非 HTTP 200），Service 层硬断言用项目断言工具（若有，如 `assert_api_result_success` / `require_success`）。
 4. 跨步骤状态走项目测试上下文（若有，如 `TestContext` + `CtxKeys`）。
@@ -27,7 +27,7 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 
 | 层 | 目录 | 一句话 |
 | --- | --- | --- |
-| Model | `models/<name>.py` | Request/Response 类型契约，继承项目 Model 基类（若有） |
+| Model | `generated/schema.py`（生成）+ `models/common.py`（基类/信封/助手） | OpenAPI 生成的 Request/Response 类型契约；无 OpenAPI 时手写并继承项目 Model 基类 |
 | AO | `ao/<backend>/<name>_ao.py` | 纯 HTTP，一 Controller 一 AO，继承项目 AO 基类（若有） |
 | Factory | `data/factories/<backend>/<name>_factory.py` | 纯数据构建，注入项目 Fake |
 | Service | `services/<name>_service.py` | 编排 AO+Factory+context+断言（无基类） |
@@ -36,8 +36,8 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 
 ### 步骤 0：先定环境，再冒烟（确认接口能通）
 
-- 多环境项目按 [environment-config.md](environment-config.md) 落 `config/environments.yaml` + `utils/env_config.py`（加载与校验），`TEST_ENV`（缺省 `local`）或 `--env` 选环境。
-- 环境无关的端点路径树放 `config/settings.yaml`。
+- 多环境项目按 [environment-config.md](environment-config.md) 落 `utils/env.py`（env-only `Env` 模型）+ `.env.<env>`（如 `.env.local` / `.env.dev`，gitignore）+ `.env.example`（模板），`TEST_ENV`（缺省 `local`）或 `--env` 选环境。
+- 接口端点与模型不由配置承载：有 OpenAPI 快照时生成到 `generated/`（见「步骤 1」契约生成）。
 - 单环境项目可简化为 `base_url` 环境变量回退。
 - 环境差异进 YAML、行为差异用 `capabilities`，不进代码分支。
 - 确认项目登录 fixture（如有 `session_auth`）能登录：选中环境的 `base_url` 可达、对应 `.env.<env>` 配好账号凭据。
@@ -47,19 +47,28 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 
 ### 步骤 1：读契约，抽 4 项
 
-契约来源按入口定，抽的 4 项也是「设计用例：AC 映射 + 八步推导法」八步法第 1 步的输入，一次抽好两处用：
+契约真相源优先是后端导出的 `openapi.json` 快照（仓库根，入库）；抽的 4 项从快照与 Controller 注解取，一次抽好两处用：
 
-- 实现侧：在后端仓库定位 Controller 抽。
-- 需求侧：先从 story 的 tech spec / 接口文档抽，后端联调就绪后按实际实现校准，出入处以实际契约为准修 Model 并回写 spec 漂移（spec 是意图，wire 上跑的是真相）。
+- 契约生成（有快照的接口先做）：`uv run python scripts/gen_from_openapi.py` 生成 `generated/endpoints.py` + `generated/schema.py`（`datamodel-code-generator`，pydantic v2）；`--check` 进 CI 门禁。生成物进 git，与快照、前端类型同提交；生成物禁手改，接口变更走「导出快照 → 重生成」。
+- 实现侧：没有快照时在后端仓库定位 Controller 抽；有快照以快照为准，快照与实现不一致先重导快照。
+- 需求侧：先从 story 的 tech spec / 接口文档抽，后端联调就绪后按实际实现校准，出入处以实际契约为准重生成并回写 spec 漂移（spec 是意图，wire 上跑的是真相）。
 
-1. 端点：`@PostMapping("/xxx")` 路径（填进项目端点配置，如有 `settings.yaml` 的 `endpoints` 树）。
+1. 端点：`openapi.json` 的 `paths`（生成物 `Endpoints.METHOD_*`，全路径含前缀；spec 未暴露的 `@Hidden` 接口进手写补充常量）。
 2. 参数类型：`@RequestBody XxxRequest` / `@RequestParam` / `@PathVariable` / `List<Entity>`（批量契约）。
 3. 返回包裹：项目响应包装类（如有 `ApiResult<T>`，成功 code 按项目约定），参照项目全局异常处理器现状（Grep `@RestControllerAdvice` / `ApiResult`，按项目既有模式）。
 4. 校验注解/切面：`@Valid`、jakarta validation（如有 `@NotBlank`/`@Size`/`@Pattern`/groups）、`@PreAuthorize`（权限码）、自定义校验。
 
 ### 步骤 2：建 Model
 
-建模硬约束（不照搬实体、Field 约定、分组）见 [architecture.md](architecture.md) 的「Model 层建模规范」节。模板（`models/user.py` 节选，示例，按项目实际替换）：
+有 OpenAPI 快照时 Model 不手写，直接引用 `generated/schema.py`：请求 schema（名以 `Request` 结尾）继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）；`models/common.py` 只留基类、统一信封泛型与序列化助手。
+
+生成模型带服务端约束（`min_length` / `pattern` / 枚举），使用纪律：
+
+- 正向用例：直接构造 / 校验，本地校验提前拦住测试自己拼错的载荷。
+- 负向探针：显式绕过本地校验（`Model.model_construct(...)`），非法载荷交服务端校验链裁决，不因本地约束发不出请求。
+- multipart / 文件字段：用项目序列化助手（如 `to_multipart_fields()`）投影文本字段，文件字段单独组装。
+
+无 OpenAPI 的项目手写 Model，硬约束（不照搬实体、Field 约定、分组）见 [architecture.md](architecture.md) 的「Model 层建模规范」节。模板（`models/user.py` 节选，示例，按项目实际替换）：
 
 ```python
 from typing import Optional
@@ -89,11 +98,12 @@ class UserDetailResponse(JavaBaseModel):
 
 > snake_case 字段名靠项目 Model 基类的 alias 转换（若有，如 `alias_generator=to_camel`），项目序列化方法（若有，如 `to_payload()`）走 `by_alias`：后端收到 `userCode`，你写 `user_code`。
 
-### 步骤 3：加 Endpoints 常量
+### 步骤 3：端点常量（生成物）
 
-- 项目端点配置（如有 `config/settings.yaml`）：在 `endpoints.<backend>.<module>` 下加路径（全路径，无前缀，按项目约定）。
-- 项目端点常量（如有 `constants/endpoints.py`）：加 `Endpoints.XXX = "<backend>.<module>.<action>"` 点分 key。
-- 端点 fixture（项目根 conftest，若有）会自动扁平化。
+- 有 OpenAPI 快照：端点从 `generated/endpoints.py` 引用（`Endpoints.GET_ADMIN_USERS_BY_ID` / `POST_AUTH_LOGIN` 等，`METHOD + path` 机械命名，全路径含前缀），禁手写路径字符串，也不再维护端点配置树 / 点分 key。
+- 接口落地纪律：后端改接口 → 导出 `openapi.json` 快照 → 重跑生成器 → `--check` 门禁挡过期生成物。
+- spec 未暴露的接口（`@Hidden` 等）：在生成物之外的手写文件登记并注明原因，不混进生成物。
+- 无 OpenAPI 的项目：按项目既有端点配置 / 常量形态维护。
 
 ### 步骤 4：建 AO + Factory
 
@@ -102,7 +112,7 @@ AO（`ao/platform/user_ao.py`，示例，按项目实际替换）：
 ```python
 from typing import Any
 from ao.base_ao import BaseAO  # 示例：项目 AO 基类，按项目实际路径/类名替换
-from constants.endpoints import Endpoints  # 示例：项目端点常量，按项目实际路径替换
+from generated.endpoints import Endpoints  # 示例：OpenAPI 生成端点常量（METHOD_PATH 命名）
 
 
 class UserAO(BaseAO):
@@ -110,13 +120,13 @@ class UserAO(BaseAO):
 
     def create(self, request) -> Any:
         """创建用户。"""
-        return self._post(Endpoints.PLATFORM_USER_CREATE, json_data=request.to_payload())
+        return self._post(Endpoints.POST_PLATFORM_USER, json_data=request.to_payload())
 
     def page(self, request) -> Any:
-        return self._get(Endpoints.PLATFORM_USER_PAGE, params=request.to_payload())
+        return self._get(Endpoints.GET_PLATFORM_USER_PAGE, params=request.to_payload())
 
     def delete(self, id_list: list[int]) -> Any:
-        return self._delete(Endpoints.PLATFORM_USER_DELETE, params={"idList": id_list})
+        return self._delete(Endpoints.DELETE_PLATFORM_USER, params={"idList": id_list})
 ```
 
 Factory（`data/factories/platform/user_factory.py`，示例，按项目实际替换）：
@@ -195,6 +205,7 @@ def user_service(user_ao, user_factory):
 ```
 
 - AO 绑哪个客户端按项目实际后端（如 `platform` 模块 → `platform_client`）。
+- 项目端点来自生成常量时，fixture 不再注入 `endpoints` 字典，AO 直接引用 `Endpoints.*`（示例里的 `endpoints` 参数仅在无生成物的旧项目保留）。
 - 多后端是否共享登录令牌按项目约定。
 - fixture 内懒导入（import 写在 fixture 内）避免循环依赖。
 
@@ -387,8 +398,8 @@ allure generate allure-results -o pytest-allure-report --clean && open pytest-al
 ## Checklist
 
 - [ ] 正向用例可回溯 story AC（需求侧入口），AC 覆盖不到的负向/边界由八步推导法补齐。
-- [ ] Controller 4 契约已抽（端点/参数类型/返回包裹/校验注解），需求侧先按 spec 抽、联调后按实际校准。
-- [ ] Model 继承项目 Model 基类（若有）、Request/Response 分离，序列化走项目方法（无裸 `model_dump`）。
+- [ ] Controller 4 契约已抽（端点/参数类型/返回包裹/校验注解）；有 OpenAPI 快照的项目端点与模型由 `scripts/gen_from_openapi.py` 生成且 `--check` 通过，无手写路径 / 镜像。
+- [ ] Model 继承项目 Model 基类（若有）、Request/Response 分离，序列化走项目助手（无裸 `model_dump`）；负向探针显式绕过生成模型本地约束。
 - [ ] AO 纯 HTTP 无逻辑（继承项目 AO 基类若有），Factory 注入项目 Fake、`build_*` 纯函数。
 - [ ] Service 注入 AO+Factory、硬断言后返回业务数据，项目测试 conftest 加了 3 个 session fixture（懒导入）。
 - [ ] 用例按八步法覆盖正/负/批量/边界，负向直调 AO，无校验字段 skip 不硬凑。

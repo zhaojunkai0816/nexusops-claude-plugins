@@ -84,20 +84,20 @@ pytestmark = [
 ## 规则七：报告必须标识环境
 
 - 一份 Allure 报告对应一个被测环境，缺环境标识 = 结果无法归因，跨环境数字不可比。
-- 由 `env_config` fixture 首次加载时写 `allure-results/environment.properties`：
+- 由 `env` fixture 首次加载时写 `allure-results/environment.properties`：
   - 写入安全性：`--clean-alluredir` 在 configure 阶段清理，fixture 内写入安全。
 
 ```python
 # utils/allure_utils.py
-def write_allure_environment(env: EnvConfig, config: pytest.Config) -> None:
+def write_allure_environment(settings: Env, config: pytest.Config) -> None:
     """把环境标识写入 Allure environment.properties。"""
     results = Path(config.getoption("--alluredir") or "allure-results")
     results.mkdir(parents=True, exist_ok=True)
     values = {
         "TEST_ENV": env.name,
-        "API_BASE_URL": env.http.base_url,
-        "WEB_BASE_URL": env.web.base_url or "",
-        "CAPABILITIES": ",".join(env.capabilities.enabled()),
+        "API_BASE_URL": env.base_url,
+        "WEB_BASE_URL": env.web_base_url or "",
+        "CAPABILITIES": ",".join(env.enabled_capabilities()),
         "GIT_BRANCH": os.getenv("CI_COMMIT_REF_NAME", ""),
         "GIT_COMMIT": os.getenv("CI_COMMIT_SHA", ""),
     }
@@ -106,9 +106,9 @@ def write_allure_environment(env: EnvConfig, config: pytest.Config) -> None:
     )
 ```
 
-- 调用点在 `env_config` fixture（见 [environment-config.md](environment-config.md)「conftest 装配与 fixtures」）。
+- 调用点在 `env` fixture（见 [environment-config.md](environment-config.md)「conftest 装配与 fixtures」）。
 - 不用 `pytest_sessionstart`：会迫使 `pytest unit_tests/` 加载环境配置与密钥。
-- 单环境回退同样返回 `EnvConfig`，照常写 `TEST_ENV=local` / `API_BASE_URL`，报告仍可归因。
+- 单环境同样返回 `Env`，照常写 `TEST_ENV=local` / `API_BASE_URL`，报告仍可归因。
 - `CAPABILITIES` 记录本报告实际具备的能力，skip 的用例可据此解释。
 - 跨环境聚合报告时按 `TEST_ENV` 分组 / 过滤，禁把不同环境结果合成一个通过率。
 - 多环境配置整体纪律见 [environment-config.md](environment-config.md)。

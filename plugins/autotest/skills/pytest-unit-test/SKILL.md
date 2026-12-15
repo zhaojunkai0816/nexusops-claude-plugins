@@ -30,7 +30,7 @@ paths:
 不测项转交：接口与业务流程 → `autotest:pytest-autotest`（接口 / BDD 视图），真后端（AO/Service 联网）不进单测。
 
 > `unit_tests/` 在 `tests/` 之外，不触发 `tests/conftest.py` 的 session 级 fixture（如登录鉴权），可独立快速跑（`pytest unit_tests/`）。
-> 根 `conftest.py` 的 `env_config` 是懒加载：单测不请求它、也不挂 `requires` 时，不会读取 `config/environments.yaml` 与环境密钥，单测保持零环境依赖。
+> 根 `conftest.py` 的 `env` 是懒加载：单测不请求它、也不挂 `requires` 时，不会读取 `.env.<env>` / `.env` 与环境密钥，单测保持零环境依赖。
 
 ## 写法约定
 

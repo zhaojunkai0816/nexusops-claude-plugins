@@ -20,7 +20,7 @@ user-invocable: false
 
 本 skill 只做项目标准与骨架，不做业务实现，也不碰应用架构设计；交付物是能跑起来的地基，业务功能交 `/agile-dev:director`。
 
-允许落的内容：构建、依赖与配置文件（pom、package.json、pyproject、lock、tsconfig、lint 与注释门配置、Dockerfile、compose）；分层与模块目录（空目录放 `.gitkeep`）；框架装配（启动入口、路由汇总、中间件、统一响应与异常、日志、配置加载、DB 连接与会话、迁移基线）；必配基础组件（自动化测试 AO 基类、fixtures、数据工厂、断言与 allure 工具、env_config）；前端选定 UI 库的基础组件与请求封装；健康检查与应用壳。
+允许落的内容：构建、依赖与配置文件（pom、package.json、pyproject、lock、tsconfig、lint 与注释门配置、Dockerfile、compose）；分层与模块目录（空目录放 `.gitkeep`）；框架装配（启动入口、路由汇总、中间件、统一响应与异常、日志、配置加载、DB 连接与会话、迁移基线）；必配基础组件（自动化测试 AO 基类、fixtures、数据工厂、断言与 allure 工具、settings 配置）；前端选定 UI 库的基础组件与请求封装；健康检查与应用壳。
 
 禁止落业务实体与领域模型、业务表与业务种子、业务 API/Service/Repository 实现、业务页面与组件、业务用例与 BDD feature，以及 `users`/`todo`/`order` 这类示例业务模块；示例只用于理解分层，不落盘。唯一允许的接口是健康检查（Java `actuator/health`、FastAPI `/health`）。冒烟只验编译、启动、健康检查与测试空跑，不验业务功能。初始化结束时业务目录为空是正确状态。
 
