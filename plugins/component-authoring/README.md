@@ -27,7 +27,7 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 ## 与 harness 的分工
 
 - 本插件管设计与载体选择，产出组件本身。
-- 项目组件评审归 `harness:project-harness-component` 与 `harness:component-reviewer`。`/design` 与 `/optimize` 在评审阶段派 harness 的 component-reviewer；harness 未安装时评审标 `SKIP(未验)`，不伪造结论。
+- 项目组件评审归 `harness:project-harness-component` 与 `harness:component-reviewer`。`/design`、`/optimize` 与 `/rewrite` 在需要独立评审时派 harness 的 component-reviewer；harness 未安装时评审标 `SKIP(未验)`，不伪造结论。
 - `writing-style` 管内容表达。组件正文的 AI 执行型文体由它提供。
 
 ## 怎么用
@@ -36,6 +36,7 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 - 写 skill / command / agent / hook / rules：加载对应设计 skill。
 - 设计多 agent 协作：加载 `component-orchestration`。
 - 新建或大改一个组件：跑 `/component-authoring:design`。
+- 按规范与写作风格整篇重写存量组件：跑 `/component-authoring:rewrite`，直接改写，不走逐项确认。
 - 优化单个或小批量存量组件：跑 `/component-authoring:optimize`，先评审后动刀。
 - 项目级多资产深度优化（含规则、hook、知识、冗余、文风、自动化缺口、触发链路）：跑 `/harness:component-optimize`。
 
@@ -65,7 +66,8 @@ plugins/component-authoring/
 │   └── designer.md
 ├── commands/
 │   ├── design.md
-│   └── optimize.md
+│   ├── optimize.md
+│   └── rewrite.md
 ├── scripts/                  # check.py 总入口 + 五个机检 + 回归测试
 └── skills/
     ├── carrier-placement/

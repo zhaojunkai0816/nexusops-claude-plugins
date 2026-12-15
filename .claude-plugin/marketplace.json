@@ -362,7 +362,7 @@
       "name": "component-authoring",
       "source": "./plugins/component-authoring",
       "description": "Claude 组件与载体规范：skill、command、agent md、hook、rules 的设计，加载体准入、协同编排与评审；插件级与项目级通用",
-      "version": "0.7.3"
+      "version": "0.8.0"
     },
     {
       "name": "writing-style",
