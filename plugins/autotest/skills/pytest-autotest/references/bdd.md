@@ -252,7 +252,7 @@ pytestmark = [
 - 业务数据流程内 `service.create()` 自建，流程末步删除，样例以禁用、删除收尾。
 - 项目若无预算/组织/审批流预置数据体系，用 `.env` 超管经项目登录 fixture（如有 `session_auth`）登录即可。
 - 多环境账号从选中环境的账号池取（`account("role")`），feature 与 steps 禁写死地址、账号、租户。
-- 场景依赖环境能力（短信/审批流/写操作）时挂 `@pytest.mark.requires("能力名")`，缺能力自动 skip。
+- 场景依赖的环境前置（短信 / 审批流 / 写操作可用）不满足时直接失败并提示缺失项，不挂能力标记、不自动 skip。
 - 环境机制见 [environment-config.md](environment-config.md)。
 - 破坏性负向场景（故意制造脏数据）禁在 BDD 里跑，只跑业务应成功的正向链路，负向越权归 `api/` 的 pytest 编排。
 
@@ -262,7 +262,7 @@ pytestmark = [
 - 命名铁律破：runner 与 feature 不同名或绑定相对路径错层，场景绑不上、Allure Feature 错。
 - step 文本要 byte 一致：默认 string parser 是 `==` 全等，含标点、引号、空格。
 - 参数化步骤必须用 `parsers.parse`，占位名与函数参数名一致。
-- markers 未注册会刷 `PytestUnknownMarkWarning`，五件套加 `requires` 全注册。
+- markers 未注册会刷 `PytestUnknownMarkWarning`，五件套全注册。
 - addopts 漏配 `-m "not e2e"`：常规跑拉进页面级真 e2e，依赖完整前后端栈，CI 红一片。
 - 同层级目录同名模块无 `__init__.py`：pytest 模块名冲突（import file mismatch）。
 

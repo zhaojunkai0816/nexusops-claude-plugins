@@ -1,6 +1,6 @@
 ---
 name: pytest-autotest
-description: "pytest 自动化测试方法论与工程落地：接口用例（AO 四层、两层断言、Allure 分层、DB 只读、用例双入口、字段对账矩阵、多环境与账号池、能力门控）、BDD 业务流程剧本（Gherkin、tests/bdd/ 大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）与 UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层、E2E 运行口径）。当用户要「pytest 接口自动化、写业务流程测试、加 .feature 测试、审批或全生命周期场景、设计 UI 测试场景、写 Playwright/E2E 测试、选选择器、flaky 排查、page object、DB 只读断言、从需求/story 写接口测试、字段校验对账、搭分层骨架、审查测试代码架构、多环境跑测试」，或提到 pytest-bdd/Gherkin/Playwright/E2E/page object 时使用。"
+description: "pytest 自动化测试方法论与工程落地：接口用例（AO 四层、两层断言、Allure 分层、DB 只读、用例双入口、字段对账矩阵、多环境与账号池）、BDD 业务流程剧本（Gherkin、tests/bdd/ 大本营、scenario/e2e 双 runner、scenario_context 跨步骤状态）与 UI 自动化（选器优先级、web-first 断言、用例隔离、flaky 自愈、PO 四层、E2E 运行口径）。当用户要「pytest 接口自动化、写业务流程测试、加 .feature 测试、审批或全生命周期场景、设计 UI 测试场景、写 Playwright/E2E 测试、选选择器、flaky 排查、page object、DB 只读断言、从需求/story 写接口测试、字段校验对账、搭分层骨架、审查测试代码架构、多环境跑测试」，或提到 pytest-bdd/Gherkin/Playwright/E2E/page object 时使用。"
 user-invocable: false
 paths:
   - "**/*.py"
@@ -22,7 +22,7 @@ paths:
 | 写/改 UI 自动化（E2E、页面流程、选器、自愈） | UI 形态 | [ui-runtime.md](references/ui-runtime.md) + [case-design/ui.md](references/case-design/ui.md) |
 | 审查测试代码架构合规（四层边界/纯度/装配/Allure） | 审查形态 | [architecture.md](references/architecture.md) |
 | 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [architecture.md](references/architecture.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
-| 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
+| 配置多环境 / 切环境 / 账号池 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
 | 结构化测试数据（账号池角色表 / 基线 ID / 数据集） | 规则库 | [environment-config.md](references/environment-config.md)「结构化数据」 |
 
 ## AO 四层落地

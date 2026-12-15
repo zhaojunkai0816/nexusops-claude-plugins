@@ -33,7 +33,7 @@
 
 - env-only 载体：`utils/env.py`（pydantic-settings `Env` 模型）、`.env.<env>`（gitignore，如 `.env.local` / `.env.dev`，该环境配置与凭据）、`.env`（gitignore，可选公共底稿）、`.env.example`（入 git，键清单模板）。
 - 优先级：进程环境 > `.env` > `.env.<env>` > 字段默认值；环境经 `TEST_ENV` / `--env` 选出，未知环境 fail fast。
-- 环境差异不写 `if env ==`，用 `@pytest.mark.requires("write_ops")` 等能力门控自动 skip。
+- 不设能力开关：写操作 / DB 断言 / E2E 常开覆盖；环境缺前置条件时 fixture 直接失败，不静默 skip。
 - 受保护环境（如 prod）只读配置 + 显式授权；Allure 报告带 `environment.properties`。
 - 结构化非密测试数据（账号池角色表 / 基线 ID / 数据集）放 `data/*.json`，pydantic 校验；凭据只走 `.env` / CI。
 - 完整规则见 `pytest-autotest` 的 references/environment-config.md。
@@ -77,7 +77,7 @@
 - **场景设计**（`references/case-design/ui.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
 - **字段契约三方一致性**（`references/case-design/field-contract.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失；UI 负向只在「前端可绕过、后端必须拒绝」的安全边界与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
 - **工程结构**（`references/ui-runtime.md` 的「工程结构」节）：目录镜像需求层级、Page/Flow/Factory/API 四层、fixtures 与数据隔离、network mock 边界、并行分片、trace/screenshot/video 报告留存。
-- **多环境**（`references/environment-config.md` 的「UI / E2E 环境差异」节）：baseURL 注入、账号池与 storageState 按环境隔离、能力门控、受保护环境禁写。
+- **多环境**（`references/environment-config.md` 的「UI / E2E 环境差异」节）：baseURL 注入、账号池与 storageState 按环境隔离、受保护环境禁写。
 - **落码方法论**：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / flaky 排查 / 失败分类 / 选器失效自愈 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。
 
 `scripts/with_server.py`：起服务 → 等端口就绪 → 跑命令 → 统一清理的编排脚本，写 E2E 时把被测服务包起来；skill 内有路径解析说明（先 `--help` 当黑盒用）。

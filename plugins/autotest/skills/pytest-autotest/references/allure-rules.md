@@ -97,7 +97,6 @@ def write_allure_environment(settings: Env, config: pytest.Config) -> None:
         "TEST_ENV": env.name,
         "API_BASE_URL": env.base_url,
         "WEB_BASE_URL": env.web_base_url or "",
-        "CAPABILITIES": ",".join(env.enabled_capabilities()),
         "GIT_BRANCH": os.getenv("CI_COMMIT_REF_NAME", ""),
         "GIT_COMMIT": os.getenv("CI_COMMIT_SHA", ""),
     }
@@ -109,7 +108,6 @@ def write_allure_environment(settings: Env, config: pytest.Config) -> None:
 - 调用点在 `env` fixture（见 [environment-config.md](environment-config.md)「conftest 装配与 fixtures」）。
 - 不用 `pytest_sessionstart`：会迫使 `pytest unit_tests/` 加载环境配置与密钥。
 - 单环境同样返回 `Env`，照常写 `TEST_ENV=local` / `API_BASE_URL`，报告仍可归因。
-- `CAPABILITIES` 记录本报告实际具备的能力，skip 的用例可据此解释。
 - 跨环境聚合报告时按 `TEST_ENV` 分组 / 过滤，禁把不同环境结果合成一个通过率。
 - 多环境配置整体纪律见 [environment-config.md](environment-config.md)。
 
@@ -117,7 +115,7 @@ def write_allure_environment(settings: Env, config: pytest.Config) -> None:
 
 - [ ] API 测试 Epic/Feature（模块级常量）+ Story + Title + Severity + id，单测 suite/sub_suite，未混用。
 - [ ] 参数化 title 用 `{}` 或 `ids`（二选一），无 `{...}` 字面量。
-- [ ] 报告带环境标识（`TEST_ENV` / `API_BASE_URL`，多环境项目含 `WEB_BASE_URL` / `CAPABILITIES`）。
+- [ ] 报告带环境标识（`TEST_ENV` / `API_BASE_URL`，多环境项目含 `WEB_BASE_URL`）。
 - [ ] 多请求 / 流程用例按业务动作拆 step，单接口用例靠请求级 step（基建自动）兜底。
 - [ ] APIClient 留痕为请求级 step 收口且 attach 挂 step 内，业务 step ≤5-7、嵌套 ≤2。
 - [ ] attach 走项目 allure 工具（若有），未手写、未重复 attach。

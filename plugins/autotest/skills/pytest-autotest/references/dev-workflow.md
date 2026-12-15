@@ -39,7 +39,7 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 - 多环境项目按 [environment-config.md](environment-config.md) 落 `utils/env.py`（env-only `Env` 模型）+ `.env.<env>`（如 `.env.local` / `.env.dev`，gitignore）+ `.env.example`（模板），`TEST_ENV`（缺省 `local`）或 `--env` 选环境。
 - 接口端点与模型不由配置承载：有 OpenAPI 快照时生成到 `generated/`（见「步骤 1」契约生成）。
 - 单环境项目可简化为 `base_url` 环境变量回退。
-- 环境差异进 YAML、行为差异用 `capabilities`，不进代码分支。
+- 环境差异只影响 `.env.<env>` 配置值（地址 / 凭据 / 超时），不进代码分支，不改变用例集合。
 - 确认项目登录 fixture（如有 `session_auth`）能登录：选中环境的 `base_url` 可达、对应 `.env.<env>` 配好账号凭据。
 - 多角色场景走 `account("role")` 取账号池。
 - 手写一条最小冒烟：直调 AO，项目断言工具硬断言成功（如有 `assert_api_result_success(response)`），确认成功 code（按项目约定，如 `code == 0`）。

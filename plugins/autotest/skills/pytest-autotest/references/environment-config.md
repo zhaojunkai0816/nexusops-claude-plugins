@@ -6,8 +6,8 @@
 
 | 载体 | 放什么 | 禁止 |
 | --- | --- | --- |
-| `utils/env.py`（进 git） | `Env` 模型：字段 / 类型 / 默认值 / 校验 / 能力查询 | 密钥、环境专属地址 |
-| `.env.<env>`（gitignore，如 `.env.local` / `.env.dev`） | 某环境配置：`base_url` / `web_base_url` / `timeout_seconds` / `capabilities` / `protected` / 凭据 | 入库、团队共享、唯一真相源 |
+| `utils/env.py`（进 git） | `Env` 模型：字段 / 类型 / 默认值 / 字段校验 | 密钥、环境专属地址 |
+| `.env.<env>`（gitignore，如 `.env.local` / `.env.dev`） | 某环境配置：`base_url` / `web_base_url` / `timeout_seconds` / `protected` / 凭据 | 入库、团队共享、唯一真相源 |
 | `.env`（gitignore，可选） | 多环境共用底稿 | 唯一真相源 |
 | `.env.example`（进 git） | 键清单 + 占位值 + 注释（复制为 `.env.<env>`） | 真实值 |
 | `data/*.json`（进 git，按需） | 结构化非密测试数据：账号角色表、基线 ID、场景数据集（pydantic 校验） | 凭据、地址、接口契约 |
@@ -35,7 +35,6 @@
 | http | `base_url` / `timeout_seconds` / `verify_tls` | `AUTOTEST_BASE_URL` / `AUTOTEST_TIMEOUT_SECONDS` / `AUTOTEST_VERIFY_TLS` |
 | web | `web_base_url` | `AUTOTEST_WEB_BASE_URL` |
 | db | `db_host` / `db_port` / `db_user` / `db_password` / `db_name` | `AUTOTEST_DB_*` |
-| capabilities | `capabilities: dict[str, bool]` | `AUTOTEST_CAPABILITIES`（JSON） |
 | auth | `admin_user` / `admin_pass`（或按角色拆字段） | `AUTOTEST_ADMIN_USER` / `AUTOTEST_ADMIN_PASS` |
 | limits | `max_parallel` / `request_rate_per_second` | `AUTOTEST_MAX_PARALLEL` 等 |
 
@@ -86,31 +85,13 @@ AUTOTEST_DB_NAME=
 - 基线数据（只读用例依赖的存量 ID）放 `data/baseline.json` 或 `Env` 字段，禁散落魔法值。
 - 跨环境禁止共享数据库、租户、账号、登录态，`storageState` 按环境分文件。
 
-## 能力门控（环境差异不写 `if env ==`）
+## 测试覆盖不设环境开关
 
-环境间的行为差异（能不能写、有没有 DB、短信是否可用、是否跑 E2E）用 `capabilities` 声明，用例挂标记，缺能力自动 skip：
+写操作、DB 断言、页面 E2E 都是正常测试覆盖范围，常开：
 
-```python
-@pytest.mark.requires("write_ops")
-def test_create_order(service):
-    ...
-
-
-@pytest.mark.requires("db_assertions")
-def test_soft_delete_audit_field(service, db):
-    ...
-```
-
-- pyproject/pytest.ini 注册（与核心五件套并列，属于门控标记不是测试类别）：
-
-```ini
-markers =
-    requires(name): 当前环境必须具备的能力,缺失自动 skip(write_ops/db_assertions/e2e 等)
-```
-
-- 受保护环境把 `write_ops` / `e2e` 设为 `false`，所有写操作 / 页面 E2E 用例自动跳过，不靠人记得加 `if env == "prod"`。
-- 能力名写错（未在 `capabilities` 声明）→ `KeyError` 直接报错，不静默 skip，防拼写错误让用例假装通过。
-- 判断能力统一走 `Env.capability(name)` / 能力门控 fixture，不在用例分支里读环境名。
+- 不设 `capabilities` 配置、不挂 `@pytest.mark.requires(...)` 标记、不按环境自动 skip 用例：skip 会把未覆盖伪装成绿，环境差异只影响配置值（地址 / 凭据 / 超时），不改变「跑哪些用例」。
+- 环境缺前置条件（凭据未配、DB 未起或口令缺失、前端 / 浏览器不可用）→ 对应 fixture 直接失败并提示缺失项与配置指引，不用 `pytest.skip` 掩盖。
+- 受保护环境（如 prod）靠 `protected: true` 启动门禁与显式选择只读子集（如 `-m smoke`）控制，不靠能力开关批量 skip 测试面。
 
 ## conftest 装配与 fixtures
 
@@ -153,30 +134,19 @@ def base_url(env: Env) -> str:
     """当前环境的 API 根地址（派生自 env，禁裸读环境变量）。"""
     return env.base_url
 
-
-@pytest.fixture(autouse=True)
-def _gate_by_capabilities(request):
-    """只对挂了 requires 标记的用例加载环境配置并做能力门控。"""
-    marks = list(request.node.iter_markers("requires"))
-    if not marks:
-        return
-    current = request.getfixturevalue("env")
-    missing = sorted({str(name) for mark in marks for name in mark.args if not current.capability(str(name))})
-    if missing:
-        pytest.skip(f"[{current.name}] 当前环境不具备能力: {', '.join(missing)}")
 ```
 
-- 懒加载：`env` 只在首个依赖它的用例（或 `requires` 标记用例）出现时加载，`pytest unit_tests/` 不碰多环境配置、不需要密钥。
+- 懒加载：`env` 只在首个依赖它的用例出现时加载，`pytest unit_tests/` 不碰多环境配置、不需要密钥。
 - `base_url` 只从 `env.base_url` 派生，禁再裸读 `os.getenv(...)`（双真相源）。
-- 会话启动时打一行脱敏 resolved env 配置（环境名 / base_url / capabilities，凭据打码），CI 日志可归因。
-- 项目已有 `pytest_collection_modifyitems` 路径打标 hook 时保持两块职责分开：能力门控走上面的 autouse fixture，不塞进收集 hook。
+- 会话启动时打一行脱敏 resolved env 配置（环境名 / base_url，凭据打码），CI 日志可归因。
+- 路径打标走 `pytest_collection_modifyitems`，不塞进 `env` fixture；用例集合不由环境开关裁剪。
 - 项目已用 `pytest-base-url` / `pytest-env` 等插件时按项目现状接入同一份 `Env`，不双写两套环境来源。
 
 ## 受保护环境安全护栏
 
 - `Env.protected: true` 的环境（典型 `prod`）默认拒跑，`ALLOW_PROTECTED_ENV=1` 显式授权才启动。
-- 授权后默认只跑只读 / 冒烟（`uv run pytest -m smoke`），写操作用例靠 `requires("write_ops")` 自动 skip。
-- 受保护环境配置要求：DB 连接只读、`capabilities.write_ops: false`、`capabilities.e2e: false`、专用只读账号。
+- 授权后只跑显式选定的只读 / 冒烟子集（如 `uv run pytest -m smoke`），写操作用例不选入命令，不靠用例自动 skip。
+- 受保护环境配置要求：DB 连接只读、专用只读账号、不跑页面 E2E。
 - CI：受保护环境 job 必须人工审批，普通 PR 只跑 test 环境。
 - UI / E2E：受保护环境禁跑会写入真实业务数据的页面 E2E，只读冒烟可跑。
 
@@ -202,7 +172,7 @@ def _gate_by_capabilities(request):
 3. 凭据从原 YAML 的 `${VAR}` 引用改成 `.env.<env>` / CI 环境变量，键名与 `.env.example` 对齐。
 4. 删 `utils/env_config.py` / `load_env_file`、`pyyaml` / `python-dotenv` 依赖；`conftest.py` 的 `env_config` fixture 改名 `env`，地址 / 账号 / DB 全部从 `env` 派生。
 5. 结构化数据（账号池角色表、基线 ID）迁到 `data/*.json` 并加 pydantic 校验。
-6. 单测覆盖优先级（进程环境 > `.env.<env>` > `.env` > 默认）、缺环境文件 fail fast、能力门控与凭据缺失语义。
+6. 单测覆盖优先级（进程环境 > `.env.<env>` > `.env` > 默认）、缺环境文件 fail fast、凭据缺失失败语义。
 
 ## UI / E2E 环境差异
 
@@ -216,11 +186,10 @@ pytest-playwright 与 JS Playwright 共用本节的语义，差异集中在 web 
 | `api_base_url` / `AUTOTEST_WEB_API_BASE_URL` | 数据准备的接口地址 | 可能同域或独立网关 |
 | 账号池（`data/accounts.json`） | 各角色账号引用 | 管理员 / 普通用户 / 只读用户；密码从 `.env` 或 CI 取 |
 | storageState 路径 | 登录态文件 | 按环境分目录，不跨环境复用 |
-| `capabilities`（`e2e` / `write_ops` / `visual`） | 能力开关 | 能力缺失自动 skip，不硬跑 |
 | `e2e` 超时字段 | action / navigation 超时 | 按环境调，不写死在用例 |
 
 - 地址一律环境注入：`page.goto('/orders')` 相对路径，禁在用例/PO/配置默认值里写域名或 IP。
-- 环境差异不写 `if env == 'prod'`，用 `capabilities` 门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag）。
+- 环境差异不写 `if env == 'prod'` 分支；受保护环境靠 `protected` 启动门禁 + 显式选择只读用例子集（如 `-m smoke`），不靠能力开关 skip。
 
 ### 账号池与登录态
 
@@ -232,7 +201,7 @@ pytest-playwright 与 JS Playwright 共用本节的语义，差异集中在 web 
 
 ### 受保护环境补充
 
-- `protected: true` 的环境（生产/准生产）只读冒烟允许，禁跑写真实业务数据的 E2E，能力门控 `write_ops` 缺失即 skip。
+- `protected: true` 的环境（生产/准生产）只读冒烟允许，禁跑写真实业务数据的 E2E；用显式选择的只读子集控制，不靠自动 skip。
 - 读操作验证用专用只读账号，禁用管理员账号跑写流程「跑完再删」，删除失败就是生产脏数据。
 - 视觉回归在受保护环境只跑稳定只读页，且截图产物不落业务数据。
 
@@ -259,17 +228,16 @@ AUTOTEST_ENV=staging uv run pytest tests/ -m ui
 - [ ] baseURL / api_base_url 来自 `Env`，用例无写死域名。
 - [ ] 账号按角色池化，凭据只在 `.env` / CI，仓库无明文。
 - [ ] storageState 按环境 + 角色分文件，不跨环境复用，setup 幂等。
-- [ ] 能力门控 `e2e` / `write_ops` / `visual` 生效，缺失自动 skip。
 - [ ] 受保护环境只读/禁写，报告产物按环境隔离且不含敏感数据。
 
 ## Checklist（接入多环境时）
 
 - [ ] 载体分工干净：`utils/env.py` 放模型与默认值、`.env.<env>`（gitignore）放该环境配置与凭据、`.env.example` 占位值进 git、`.env*` 进 `.gitignore`，无明文密钥落盘，配置里无端点路径树。
-- [ ] 优先级 `进程环境 > .env > .env.<env> > 默认值` 有单测钉住；选择优先级 `--env` > 环境变量 > `local`。
-- [ ] 缺密钥语义显式（不阻塞无关用例 / DB 断言缺口令 skip），缺环境文件、受保护未授权、字段校验失败均 exit 2。
+- [ ] 优先级 `进程环境 > .env.<env> > .env > 默认值` 有单测钉住；选择优先级 `--env` > 环境变量 > `local`。
+- [ ] 必需凭据 / DB 口令缺失时对应 fixture 直接失败并提示缺失项（不 skip）；缺环境文件、受保护未授权、字段校验失败均 exit 2。
 - [ ] `utils/env.py` 单点加载、conftest 只做 fixture 装配，`base_url` / 账号 / 数据域 / DB 全部从 `env` 派生，无散落 `os.getenv`。
-- [ ] 写操作挂 `requires("write_ops")`，DB 断言挂 `requires("db_assertions")`，页面 E2E 由 `capabilities.e2e` 门控，无散落环境分支。
+- [ ] 写操作 / DB 断言 / E2E 常开覆盖，无 `capabilities` 开关与 `requires` 标记，无散落环境分支。
 - [ ] 造数带 `data.prefix` 且清理只清本前缀，账号按角色取、存量 ID 走基线数据，跨环境不共享账号 / 登录态。
-- [ ] 受保护环境只读 DB、`write_ops: false`、`e2e: false`、`ALLOW_PROTECTED_ENV=1` 才启动、CI 人工审批。
-- [ ] Allure 报告带环境标识（`TEST_ENV` / `API_BASE_URL` / `CAPABILITIES`），覆盖率 label 带环境名。
+- [ ] 受保护环境只读 DB、`protected: true`、`ALLOW_PROTECTED_ENV=1` 才启动、CI 人工审批，运行子集显式选择。
+- [ ] Allure 报告带环境标识（`TEST_ENV` / `API_BASE_URL`），覆盖率 label 带环境名。
 - [ ] `TEST_ENV=test uv run pytest -m smoke` 与 `--env test` 都选对配置，未知环境确实 exit 2，`pytest unit_tests/` 不需要环境密钥。

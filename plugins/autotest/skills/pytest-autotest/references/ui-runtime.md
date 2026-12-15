@@ -229,7 +229,6 @@ export default defineConfig({
 | `@smoke` | 核心链路冒烟 | PR 必跑 |
 | `@e2e` | 完整前后端栈的页面流程 | 默认屏蔽，发版/联调窗口跑 |
 | `@ui` | UI 层用例（PO 动作） | 按批次跑 |
-| `@requires:e2e` | 依赖真栈能力门控 | 能力缺失自动 skip |
 | `@flaky-env` | 已知环境类不稳定 | 允许重试，需登记原因 |
 
 - 受保护环境禁跑写真实业务数据的 E2E（见 [environment-config.md](environment-config.md)）。
@@ -252,7 +251,6 @@ export default defineConfig({
 - `baseURL` 环境注入（pytest-playwright `--base-url`，JS `use.baseURL`），禁写死域名。
 - `page.goto("/path")` 一律相对路径。
 - 登录凭据走账号池，`storageState` 按环境分文件，不跨环境复用。
-- 页面 E2E 由能力门控（`@pytest.mark.requires("e2e")` / `@requires:e2e` tag）。
 - 受保护环境禁跑写真实业务数据的 E2E。
 - 完整规则见 [environment-config.md](environment-config.md)。
 
@@ -264,7 +262,7 @@ export default defineConfig({
 - 默认 `-m "not e2e"` 屏蔽，发版或联调窗口显式 `-m e2e` 跑。
 - 其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池，剧本写法见 [bdd.md](bdd.md)。
 
-Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」，路径打标样板同节。JS 侧结构见本文「工程结构」。
+Python 栈目录与 marker 五件套真相源在 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」，路径打标样板同节。JS 侧结构见本文「工程结构」。
 
 ## 需求追溯
 

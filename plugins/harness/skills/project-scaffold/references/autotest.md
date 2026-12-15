@@ -53,7 +53,7 @@ autotest/
 ├── generated/                # OpenAPI 生成物（勿手改）：endpoints.py + schema.py
 ├── scripts/
 │   └── gen_from_openapi.py   # openapi.json -> generated/（生成 / --check 门禁）
-├── conftest.py               根装配：env / base_url + 能力门控 + 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
+├── conftest.py               根装配：env / base_url + 后端可达性探测（连不上 session 级 skip 全部，exit 0）+ api_client + 各 AO fixture
 ├── ao/                       一个 Controller 一个 AO（纯 HTTP）；初始化只放 BaseAO，业务 AO 随需求添加
 ├── services/                 业务编排：Factory 构造 → AO 发请求 → 硬断言（初始为空）
 ├── data/factories/           纯数据构建：BaseFactory + Fake（初始只有基类）；结构化非密数据放 data/*.json
@@ -88,19 +88,19 @@ autotest/
 
 ## conftest 装配要点
 
-- 根装配：`env` / `base_url` / `api_client` / `health_ao` / `fake` / `db_client` / `web_base_url` / `require_frontend` + 能力门控 + 路径自动打标（api/ui/e2e）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）。
+- 根装配：`env` / `base_url` / `api_client` / `health_ao` / `fake` / `db_client` / `web_base_url` / `require_frontend` + 路径自动打标（api/ui/e2e）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）。
 - `tests/conftest.py` 提供 `cleanup`（逆序清理登记）/ `auth_token`（CI 注入免登录）/ `anon_client` / `new_client`。
 - 环境配置：`utils/env.py`（pydantic-settings，env-only）单点加载——`.env.<env>`（如 `.env.local` / `.env.dev`，gitignore）→ `.env`（可选底稿，gitignore）→ 字段默认值，`TEST_ENV` 选环境（缺省 `local`，`--env` 可覆盖），优先级以进程环境为最高。
   - `env` fixture 懒加载，`base_url` 从 `env.base_url` 派生；`pytest unit_tests/` 不读 `.env` / 密钥。
   - 字段模型与默认值在 `utils/env.py`；新增环境 = 加 `.env.<env>` + CI 注入密钥，不改代码。
   - 完整纪律查 `autotest:pytest-autotest` 的 environment-config reference。
-- 能力门控：`requires(name)` 标记 + autouse fixture，环境缺能力自动 skip（`write_ops` / `db_assertions` / `e2e` 等）；禁写 `if env == ...`。
+- 不设能力开关 / 跳过开关：写操作、DB 断言、E2E 都是正常覆盖范围；缺前置条件（凭据 / DB / 前端）时 fixture 直接失败并提示缺失项，不靠 `requires` 标记自动 skip，不写 `if env == ...` 分支。
 - 受保护环境（如 prod）：`protected: true` 且缺 `ALLOW_PROTECTED_ENV=1` 启动即 exit 2；缺 `.env.<env>` 且无显式地址 / 字段校验失败同样 fail fast，不静默回退。
 - `.env.example` 进 git（占位值）、`.env*` 进 `.gitignore`；凭据缺失按用例语义 skip，缺必需配置字段启动即报错，不用空值续跑。
 - 接口端点与模型不进配置：有 OpenAPI 快照时由 `scripts/gen_from_openapi.py` 生成到 `generated/`，`--check` 进 CI 门禁，生成物与快照同提交。
 - 后端可达性探测（session 级 autouse）：TCP 连不上 `pytest.skip` 全部接口用例，后端没起 = SKIPPED（exit 0）不算失败；任何 HTTP 状态码（含 404）都算在跑。
 - AO/api_client 全 session 级共享；登录态 fixture 注入客户端，多角色账号走 `account("role")`。
-- DB 断言 fixture（`db_client`）：连接从 `env` 的 DB 字段取（可多库），只读，用例挂 `requires("db_assertions")`。
+- DB 断言 fixture（`db_client`）：连接从 `env` 的 DB 字段取（可多库），只读；DB 口令缺失直接失败，不 skip。
 
 ## 代码格式化与提交门禁：pre-commit + ruff
 
@@ -154,9 +154,9 @@ convention = "google"
 ## 多环境配置（出现多套被测环境时）
 
 - 载体分工：`utils/env.py`（字段模型 + 默认值 + 校验）、`.env.<env>`（gitignore，如 `.env.local` / `.env.dev`，该环境配置与凭据）、`.env`（gitignore，可选公共底稿）、`.env.example`（入 git，键清单模板）、`data/*.json`（结构化非密测试数据，pydantic 校验）。
-- 加载机制：pydantic-settings 原生读取，优先级 `进程环境 > .env > .env.<env> > 字段默认值`；根 conftest 只装配 `env` / `base_url` / `account` fixture 与能力门控。
+- 加载机制：pydantic-settings 原生读取，优先级 `进程环境 > .env > .env.<env> > 字段默认值`；根 conftest 只装配 `env` / `base_url` / `account` fixture。
 - 契约不进配置：端点路径与模型来自 OpenAPI 生成物（`generated/endpoints.py` / `generated/schema.py`），改接口走「导出快照 → 重生成 → `--check`」。
-- 行为差异：用 `capabilities` + `@pytest.mark.requires("...")`，禁 `if env == ...`；写操作 / DB 断言 / E2E 必须挂标记。
+- 行为差异：不设能力开关与 `requires` 标记，写操作 / DB 断言 / E2E 常开覆盖；环境差异只影响 `.env.<env>` 配置值，禁 `if env == ...` 分支。
 - 隔离：每环境独立数据前缀 / 租户 / 账号池 / DB，测试库与开发 / 生产物理隔离；造数带前缀、清理只清本前缀。
 - 受保护环境：只读 DB + `write_ops: false` + `e2e: false` + 专用只读账号；`protected: true` 且 `ALLOW_PROTECTED_ENV=1` 才启动，CI 人工审批。
 - 单环境项目只留 `Env` 字段默认值 + `.env.example`，不建 `.env.<env>`。
@@ -191,14 +191,14 @@ convention = "google"
 
 - [ ] uv 管理：pyproject.toml + uv.lock 进 git（项目骨架落盘后首次 `uv sync` 生成 lock 并提交；poetry/pip 存量项目已列迁移项，未固化旧形态）。
 - [ ] 必配依赖全绿：pytest / allure-pytest / pytest-bdd / pytest-check / requests / pydantic / pydantic-settings / faker / psycopg，无「按需补」注释残留。
-- [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/scenario/e2e）+ `requires` 门控标记 / --alluredir。
+- [ ] pytest.ini 齐：testpaths / strict-markers / markers 四枚（smoke/regression/scenario/e2e）/ --alluredir。
 - [ ] 目录骨架照抄：ao/services/data/factories/models/pages/utils/constants/tests(+bdd) 全建。
 - [ ] 工具类与基类齐（api_reply / assert_utils / db_assert_utils / poll / allure / settings / fake / BaseAO / BaseFactory / BasePage / Model 基类）。
-- [ ] conftest：`env` / `base_url` 从 `utils/env.py` 派生（单环境走字段默认值）+ 能力门控 + 后端探测 skip + session fixtures。
+- [ ] conftest：`env` / `base_url` 从 `utils/env.py` 派生（单环境走字段默认值）+ 后端探测 skip + session fixtures。
 - [ ] 多环境项目：env-only 载体（`utils/env.py` + `.env.<env>` + `.env` + `.env.example`）+ `TEST_ENV` 选择 + pydantic-settings 校验。
 - [ ] 有 OpenAPI 快照：`scripts/gen_from_openapi.py` + `generated/endpoints.py` + `generated/schema.py` 落盘，`--check` 通过，生成物与快照同提交。
 - [ ] 受保护环境只读、需授权、默认只跑只读。
-- [ ] 写操作 / DB 断言 / E2E 用例挂 `requires` 标记，无 `if env == ...` 环境分支。
+- [ ] 写操作 / DB 断言 / E2E 常开覆盖，无 `requires` / `capabilities` 开关，无 `if env == ...` 环境分支。
 - [ ] 格式化门禁齐：.pre-commit-config.yaml + pyproject `[tool.ruff]` + .editorconfig 落盘；行宽只在 pyproject 定义一处（120）。
 - [ ] 注释门齐：ruff `D` 已开（`convention = "google"` + 中文 ignore），模块 / 类 / 公开函数与方法 docstring 完整，`uv run ruff check .` 零错。
 - [ ] `uv run pre-commit install` 已装钩子，`uv run pre-commit run --all-files` 全绿。

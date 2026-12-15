@@ -2,7 +2,7 @@
 """环境配置唯一入口（env-only，pydantic-settings）。
 
 配置文件（项目根，gitignore，命名同前端 `.env.<mode>`）：
-- `.env.<env>`：某环境配置（如 `.env.local` / `.env.dev` / `.env.test`），包含该环境地址、能力开关与凭据。
+- `.env.<env>`：某环境配置（如 `.env.local` / `.env.dev` / `.env.test`），包含该环境地址、配置与凭据。
 - `.env`：可选公共底稿，优先级低于 `.env.<env>`。
 - `.env.example`：键清单模板（进 git）；复制为 `.env.<env>` 填值。
 
@@ -16,7 +16,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, SecretStr, ValidationError
+from pydantic import SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +43,6 @@ class Env(BaseSettings):
     base_url: str = LOCAL_BASE_URL
     web_base_url: str = "http://localhost:8000"
     timeout_seconds: float = 10.0
-    capabilities: dict[str, bool] = Field(default_factory=dict)
 
     admin_user: str | None = None
     admin_pass: SecretStr | None = None
@@ -52,16 +51,6 @@ class Env(BaseSettings):
     db_user: str = ""
     db_password: SecretStr | None = None
     db_name: str = ""
-
-    def capability(self, name: str) -> bool:
-        """查询环境能力；未声明能力名抛 KeyError（防拼写错误静默 skip）。"""
-        if name not in self.capabilities:
-            raise KeyError(f"未声明的环境能力: {name!r}（已声明: {', '.join(sorted(self.capabilities)) or '无'}）")
-        return self.capabilities[name]
-
-    def enabled_capabilities(self) -> list[str]:
-        """已启用的能力名（供日志与报告标识）。"""
-        return sorted(name for name, enabled in self.capabilities.items() if enabled)
 
 
 def current_env() -> str:
