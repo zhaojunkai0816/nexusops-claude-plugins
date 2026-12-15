@@ -5,9 +5,9 @@
 | Skill | 用途 | 可 / 调 |
 | --- | --- | --- |
 | `requirements-design` | 需求文档分流与路由 / 独立会话质检（+ requirements-lifecycle / cases-e2e 两个 reference） | 否（方法论，Claude 自动加载） |
-| `spec-design` | story 契约、feature 基线、D 决策与交付设计边界 | 否（方法论，Claude 自动加载） |
-| `pm-prd` | 写 epic `_index.md`（实操） | 是 |
-| `pm-story-split` | 拆 `story-*.md`（纵向切片 + 粒度判据，对齐三层体系；+ story-granularity / identifiers 两个 reference） | 是 |
+| `spec-design` | 技术设计边界、ADR 产出规则（契约只装需求与验收） | 否（方法论，Claude 自动加载） |
+| `pm-prd` | 写 epic 与 feature 划分（实操） | 是 |
+| `pm-story-split` | 写 `contract.json` 的 story（纵向切片 + 粒度判据，对齐三层体系；+ story-granularity / identifiers 两个 reference） | 是 |
 | `pm-brainstorm` | 需求脑暴 | 是 |
 | `pm-prioritize` | 需求优先级排序 | 是 |
 

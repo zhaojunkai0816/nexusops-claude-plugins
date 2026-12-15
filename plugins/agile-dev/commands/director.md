@@ -40,8 +40,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 | 阶段 | 产物 | 完成标准 |
 | --- | --- | --- |
 | 判链路 | 链路判定、工作项拆分 | 需求基线三态已判；大批量判据已过 |
-| 产品与设计 | 需规、PLAN、DESIGN、story 契约、feature 基线、flows、UI 规格 | product-reviewer PASS；PLAN / DESIGN 已写；UI story 有设计规格 |
-| 测试设计门 | `TEST-DESIGN.md`、`ui-states.json` | AC 覆盖零遗漏；每条结果锚点有断言；UI 状态契约过校验 |
+| 产品与设计 | 契约（Story contract）、PLAN、DESIGN、ADR、flows、UI 规格 | product-reviewer PASS；PLAN / DESIGN 已写；UI story 有设计规格 |
+| 测试设计门 | `TEST-DESIGN.md`、`ui-states.json` | AC 覆盖零遗漏；每条 AC 有断言映射；UI 状态契约过校验 |
 | 派开发与并行波次 | 代码 | 每个工作项门控通过；派工 prompt 含技能清单 |
 | 评审与门控 | 门控结论 | 合规与质量两门 PASS；UI 视觉门 PASS |
 | 提交与部署 | 提交、部署记录 | 门没过不提交；不 push；部署经确认 |
@@ -58,16 +58,16 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 先判断有没有定稿需规。认这三种：
 
-- 文件在 `docs/requirements/**/story-*.md`。
-- frontmatter 的 `id` 对得上任务标识。
-- 内容有用户故事、Given-When-Then AC、业务规则与字段约束表、非目标，并且过了 product-reviewer。
+- 文件在 `features/**/contract.json`，或由它生成的 `story-*.md`。
+- story 的 `id` 对得上任务标识。
+- 内容有用户故事、Given-When-Then AC（含唯一 `primary_layer` 与精确取值），并且过了 product-reviewer。
 
 以下都不算定稿需规：`.claude/todo/**`、`TASKS.md`、`delivery.json`、interface-contract、设计稿、聊天里的需求、既有代码 diff。
 
 判断结果有四种：
 
 - 有基线：直接走技术链。
-- 没有基线：先走产品链。主会话当 PO 调 product-manager 脑暴，汇总定稿，过 product-reviewer，落到 `docs/requirements/`，再走技术链。
+- 没有基线：先走产品链。主会话当 PO 调 product-manager 脑暴，汇总定稿，过 product-reviewer，落到 `features/`，再走技术链。
 - 没有业务行为的单点，比如纯工程、配置、设计工艺：只做单点自检，记 `SKIP(不适用: 纯工程/配置/设计工艺单点)`，范围先问用户确认。
 - 判不了：停下问用户。
 
@@ -112,13 +112,11 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 端到端交付时，主会话当 PO 调 product-manager 脑暴，汇总定稿，再过 product-reviewer。
 - 已有需求直跳时，从本节走到「验收」，跳过产品链。
-- 技术方案要产四样：story 契约、交付设计 `DESIGN.md`、feature 基线、flows 设计稿。
-  - story 契约写范围边界、结果锚点、技术决策 D 表、技术债索引、验收锚点。禁写实现叙事。
-  - 交付设计写核心链路、复杂链路图或状态表、分层落位、组件与接口、Props、文件落位、API 与数据模型、性能目标与热点路径。实现后以代码、DDL、OpenAPI 为准。
-  - feature 基线只在同一个 feature 有两个以上 story 共享非平凡设计时才产。
+- 技术方案要产：交付设计 `DESIGN.md`、flows 设计稿、有长期取舍时写 `docs/decisions/` ADR。
+  - 契约 `features/<epic>/<feature>/contract.json` 只装需求与验收（用户故事 / AC），技术方案不改写契约。
+  - 交付设计写核心链路、复杂链路图或状态表、分层落位、组件与接口、Props、文件落位、API 与数据模型、技术债索引、性能目标与热点路径。实现后以代码、DDL、OpenAPI 为准。
   - flows 设计稿写域级关键链路，落 `docs/flows/`。
 - UI story：先派 `agile-dev:uiux-designer` 产设计规格与 `ui-states.json`；缺设计上下文时先跑 `/agile-dev:ui`，或把其产物路径传入。没有设计规格与状态契约，不进测试设计门和编码。
-- 结果锚点写四样：产物与消费方、凭证类型、关联 AC 或 R、可破坏点。没有消费方的展示链写「无结果锚点」。
 - 主会话必写 `PLAN.md` 和 `DESIGN.md`，两个文件不重复。
   - `PLAN.md` 写工作项拆分、顺序、文件范围、验收标准、风险。小交付写 3 到 5 行。
 - 门控结论落 `SUMMARY.md`，整改项落 `DECISIONS.md`，agent 产出和测试结果落 `attachments/` 的独占子目录，主会话只索引。
@@ -134,7 +132,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 1. 把 `TEST-DESIGN.md` 落到 `.claude/delivery/<id>/TEST-DESIGN.md`。
 2. 主会话跑 `nexusops-autotest ac` 核 AC 覆盖，再按六节结构核。
-3. story 契约里每条结果锚点都要映射到凭证断言和断言层。没有映射就不进编码。
+3. 每条 AC 都要映射到断言层与断言。没有映射就不进编码。
 4. 不可验 AC 或未定义交互态，退回需求侧补，不带病进编码。
 5. 纯后端 API 或 UNIT 类 story 不前置测试设计，记「不触发：覆盖率反推」。
 6. UI story 同批要求 `ui-states.json` 已产，并通过 `ui:ui-states` 校验。缺失或失败不进编码；没有设计规格时先回「产品与设计」派 designer。
@@ -143,7 +141,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 1. architect 划完工作项后，用 Grep 或 CRG 核每个工作项改哪些文件，做写集相交分析。
 2. 有两个以上独立工作项，且写集不相交、不碰共享文件、依赖都已过门，才排依赖波次并用 worktree 并行。三条缺一即串行。
-3. 先行波放契约、数据模型、共享基建、feature 共享基线。这些串行先做，先提交成基线。
+3. 先行波放契约、数据模型、共享基建。这些串行先做，先提交成基线。
 4. 同一波的 developer 用 Agent 原生的 `isolation: "worktree"`，从交付分支当前 HEAD 起，只在自家分支提交。提交信息带 `Item: <工作项编号>`。同一波最多 3 个。
 5. 评审和测试设计是只读角色，可以和开发同波并行。
 6. 构建门在各工作树里串行跑。按依赖顺序 rebase 重放后，用 `git merge --ff-only` 合入交付分支，禁 merge 提交。
@@ -161,7 +159,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - code-reviewer 返回 block：返工重审。
 - 重审：只核上轮问题和新增 diff。3 轮仍不过就停下问用户。
 - 验收：不通过不交付。
-- 变异门：业务规则、字段约束、状态机、金额权限或结果锚点触发时才跑。
+- 变异门：字段取值约束、状态机或权限边界触发时才跑。
   ```bash
   nexusops-autotest ac-mutation --examples tests/mutation/examples/<specId>.json --runner "<test-design 的 runner>" --implementation-path "tests/mutation/**" --work-dir .claude/delivery/<id>/attachments/mutation
   ```
@@ -196,7 +194,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 多工作项或跨阶段交付时，主会话亲自跑接缝验证：每条「A 工作项产出被 B 工作项消费」的路径，都用真实用户操作跑通。UI 类还要刷新和整页冷启动。单工作项交付记「不涉及」。
 - 验收报告分开报两个数：变异覆盖率和变异检出率。两个数不合并，也不互相替代。等价变异留凭证。
-- feature 触达 UI 或 E2E 时，聚合业务链路覆盖矩阵，落到 feature 基线的 `_baseline.md`。每个 story 一行，逐行写机检结论。
+- feature 触达 UI 或 E2E 时，聚合业务链路覆盖矩阵，交调用方落盘（过程产物，不写回契约）。每个 story 一行，逐行写机检结论。
 - 用户明说要补全测试时，接补测阶段：由 auto-tester 一体补测单元测试、接口、UI、BDD e2e。
 - 验收发现设计外的新缺口，交用户决定：回设计补条目，还是直接补测。不要静默略过。
 - 设计条目没落码或断言不到位，喂回对应 developer 返工。
@@ -211,8 +209,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - flows 设计稿校准，契约和取舍理由蒸馏。
 - 知识库正向对账：domain、flows、services、architecture、decisions、sop、troubleshooting、debt 逐项写「已落」或「无 + 原因」。
 - 测试设计退役：manual 和 n-a 归 story AC。测试层归属台账（主断言层、禁测项、次层例外）并入 feature `_baseline.md`，长期保留；残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
-- story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退到交付设计。
-- feature 基线瘦身：字段级契约换指针，迁移保真清单回归通过就删。长期只留决策表、覆盖矩阵、文案表。
+- 契约保鲜：只留用户故事、AC 与状态；技术设计退到交付设计 / ADR / 代码。
 
 ### SUMMARY
 
@@ -248,7 +245,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - `SUMMARY.md` 写结果、提交、门禁、测试、偏离。
 - 有剩余项才建 `.claude/delivery/<id>/TODO.md`。同一动作只写一处，不建根 `TODO.md`。
-- 按 story 回写 feature `status.yaml`：全部 AC + 测试绿 → `implemented`（`evidence` 填提交 sha / 测试报告）；部分完成 → `in_progress`；外部阻塞 → `blocked`。用 `nexusops-knowledge docs status set <story-id> <status> --evidence <...>`，不手改 Markdown，也不手写 epic / feature 汇总。
+- 按 story 回写 feature 的 `contract.json`：全部 AC + 测试绿 → `status` 改 `implemented`（`evidence` 填提交 sha / 测试报告）；部分完成 → `in_progress` 加 `remaining`；外部阻塞 → `blocked` 加 `blocked_on`。用项目 feature 契约工具（如 `scripts/features.py status set <story-id> <status> ...`），不手改生成视图，也不手写 epic / feature 汇总。
 - `INTENT.status` 改成 `done` 或 `blocked`。过程文件永久保留。
 
 ### 交付对账

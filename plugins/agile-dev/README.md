@@ -45,7 +45,7 @@
 ## 交付链
 
 - 需求到交付：需求基线 → 产品与设计 → 测试设计 → 开发 → 合规 / 质量评审 → 部署 → 验收 → 收尾。阶段门控与产物落点见入口命令正文。
-- 交付卡落 `.claude/delivery/<时间戳>-<slug>/`；需规落 `docs/requirements/`，story 契约与 feature 基线落 `docs/spec/`。`INTENT / PLAN / DESIGN / DECISIONS / SUMMARY` 是交付核心文档；`delivery.json` 只跟踪执行状态，`TASKS.md` 由脚本生成。由 hook 与 `scripts/delivery_audit.py` 机检。
+- 交付卡落 `.claude/delivery/<时间戳>-<slug>/`；需规与契约落 `features/features.json` 与 `features/<epic>/<feature>/contract.json`。`INTENT / PLAN / DESIGN / DECISIONS / SUMMARY` 是交付核心文档；`delivery.json` 只跟踪执行状态，`TASKS.md` 由脚本生成。由 hook 与 `scripts/delivery_audit.py` 机检。
 - 大批量拆分、依赖波次、worktree 并行与最小提交见 `agile-dev:agile-delivery-flow` 的 `references/batch-splitting.md`。
 - 测试按受影响集跑，全量触发条件见 `agile-dev:agile-delivery-flow` 的 `references/affected-test-scope.md`。
 - 决策与风险、敏感改动二次确认、收尾固定动作见 `agile-dev:agile-delivery-flow`。
