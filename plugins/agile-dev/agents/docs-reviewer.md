@@ -51,9 +51,9 @@ skills:
 
 ### 结构与格式
 
-- 跑 `nexusops-knowledge docs check`，ERROR 必须为零；方法见 `harness:project-knowledge` 的 `references/audit.md`。
-- 正文可读性达标：单块 ≤500 字、列举用列表、标题不跳级、禁嵌套全角括号。
-- 目录 README 只写目录手册，不列逐文件清单；查墓碑句与变更史注记。
+- 跑 `nexusops-knowledge docs check`，ERROR 必须为零；结构方法见 `harness:project-knowledge` 的 `references/audit.md`。
+- 正文可读性与引用卫生按 `harness:project-knowledge` 的 `references/prose-audit.md` 逐类判：长块、长标题、行内代码路径、墓碑句、根 README 索引先跑候选定位（脚本名 `prose_candidates.py`，用 Glob 搜 `**/harness/scripts/prose_candidates.py` 定位，`--scope` 指到变更文件或目录），候选不等于违规，逐条读上下文给改、不改或待确认。
+- 目录 README 只写目录手册，不列逐文件清单。
 
 ### 深度契约
 

@@ -40,7 +40,7 @@
 
 ## 十、人读文档用链接，AI 加载内容用路径（P0）
 
-人读文档（spec / 审查报告 / memory / 知识文档 / README）引用项目内已存在文件一律 markdown 相对链接，禁绝对路径；行内代码只给标识符 / 命令 / 目录。机检 `docs-file-link`。
+人读文档（spec / 审查报告 / memory / 知识文档 / README）引用项目内已存在文件一律 markdown 相对链接，禁绝对路径；行内代码只给标识符 / 命令 / 目录。审计按知识库正文判据（`harness:project-knowledge` 的 prose-audit，候选由定位脚本给）。
 
 AI 加载内容（SKILL.md、references、commands、agents）不适用链接要求：用行内代码路径加决策点触发句（`需要完整字段表时读 references/x.md`）；引用从入口可达；reference 不回指 SKILL.md；对等 peer 不无 owner 互链；跨插件引用写 `插件:skill`。链接图按职责定向：入口→细节、消费者→owner、索引→页面；主子关系双向可引用；对等 peer 无 owner 互指才判环，两边互指时选 owner，共享内容抽公共 owner。官方实践以行内代码路径为主。
 

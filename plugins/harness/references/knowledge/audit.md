@@ -22,12 +22,15 @@
 ## 阶段 1 · 确定性检查（只读）
 
 ```bash
-nexusops-knowledge docs check -f json   # 结构 / 文头 / 链接 / 墓碑
+nexusops-knowledge docs check -f json   # 结构 / 文头 / 链接
 nexusops-knowledge docs drift -f json   # 保鲜
 nexusops-knowledge audit --root <项目根> --format json
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/prose_candidates.py --root <项目根>
 ```
 
-nexusops-knowledge 不可用时先装 `npm i -g @nexusops/plugins-knowledge`（Node 24+，需 ≥ 0.1.0，含 `docs` 与 `audit` 命令）；装不上则确定性检查标未验，六维审计照做并在报告标注。脚本 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` 与 `freshness.exclude` 读取后传入，配置解析交 CLI。
+`docs check` 只报确定性事实（目录与命名、文头与枚举、链接目标、story / spec / 状态台账、模板小节）。长块、长标题、行内代码路径、墓碑句、根 README 索引由 `prose_candidates.py` 给候选，按 `harness:project-knowledge` 的 `references/prose-audit.md` 逐条判；候选不是违规判定，报告里要写判定结论。脚本已按 `nexusops.exemptions.ignore` 过滤，报告不重复列豁免项。
+
+nexusops-knowledge 不可用时先装 `npm i -g @nexusops/plugins-knowledge`（Node 24+，需 ≥ 0.9.0）；装不上则确定性检查标未验，六维审计照做并在报告标注。脚本 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` 与 `freshness.exclude` 读取后传入，配置解析交 CLI。
 
 ## 阶段 2 · 六维审计
 

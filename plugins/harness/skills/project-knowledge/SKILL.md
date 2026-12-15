@@ -54,7 +54,7 @@ memory new --slug <kebab> --description <摘要> --type <user|feedback|project|r
 
 ## 语义判定
 
-审计、整理或补全时读 [audit.md](references/audit.md)（审计六维、深度契约、整理动作），只新建或落点核验不读。写正文时读 [content.md](references/content.md)（什么该写、怎么写、回源），不写正文不读。定项目结构时读 [structure.md](references/structure.md)（多模块落位、AGENTS 目录段），单模块既有落点不读。
+审计、整理或补全时读 [audit.md](references/audit.md)（审计六维、深度契约、整理动作），只新建或落点核验不读。查正文可读性与引用卫生（长块、长标题、行内路径、墓碑句、根 README 索引）时读 `references/prose-audit.md`（候选定位脚本与逐类判据），不查不读。写正文时读 [content.md](references/content.md)（什么该写、怎么写、回源），不写正文不读。定项目结构时读 [structure.md](references/structure.md)（多模块落位、AGENTS 目录段），单模块既有落点不读。
 
 ## 硬约束
 

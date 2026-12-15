@@ -103,7 +103,11 @@
 
 ### 墓碑句清理
 
-真相源是项目 AGENTS.md「上下文保鲜」段；先跑 `nexusops-knowledge docs check --rule docs-tombstone --rule docs-deprecated-word` 初筛：
+真相源是项目 AGENTS.md「上下文保鲜」段；先跑候选定位初筛（判据见 `harness:project-knowledge` 的 `references/prose-audit.md`）：
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/prose_candidates.py --root <项目根>
+```
 
 - living 文档（AGENTS.md / docs/ / README / rules）出现描述本仓内部机制增删 / 迁移的演进史注记 → 删句或改写为现状。
 - 判据：删掉该句后文档仍完整描述现状 → 它是墓碑，直接删。合法历史只进 git / `docs/decisions/` ADR / docs 文末状态段。
