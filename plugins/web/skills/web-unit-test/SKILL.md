@@ -15,13 +15,20 @@ user-invocable: false
 | 纯函数、工具、格式化、校验 schema（zod / yup / 自定义） | 单元测试 | Vitest，直接调用 |
 | hooks / composables / store 逻辑 | 单元测试 | `renderHook` / `withSetup` |
 | 组件渲染与交互（表单、列表、开关、错误态） | 组件测试 | Testing Library + jsdom |
-| 多组件协作 + 真实路由 | 组件集成 / E2E | 少量集成测试或 Playwright |
+| 多组件协作 + 真实路由 | 组件集成 / E2E | 每页面或每 feature ≤1–2 条集成测试；其余组件级，跨页流程交 Playwright |
 | 页面流程、跨页导航、真实接口、权限 | E2E | `autotest:pytest-autotest` |
 | 视觉/布局/响应式 | 视觉回归 / 人工 | Playwright 截图或人工验收 |
 
 - 断言能脱离真实浏览器 + 真后端成立 → 组件/单元测试。
 - 必须真栈才成立 → E2E。
 - 不用 E2E 验组件内部逻辑，也不用单测冒充跨页流程。
+
+## 测试预算与禁测
+
+- 整 App / 真实路由的集成测试每页面或每 feature ≤1–2 条，跨页流程交 E2E；其余用 `mount(Component)` + props / 回调。
+- 不写：静态页面标题、纯展示组件、设计系统陈列页、常量文案、只改 class 的样式。
+- 同一失败模式的完整断言只在 UI 层写一次；schema 层测边界，API 层测拒绝；三层观察同一句文案时命题必须不同，字面量从共享 fixture 引用。
+- 单测试文件建议 ≤300 行；同一 seed / token / fixture 出现 3 次抽 `tests/helpers`，禁止每个文件复制。
 
 ## 三种基本范式
 
@@ -137,6 +144,8 @@ export default defineConfig({
 ```
 
 - 只对组件/单元测试开 coverage，E2E 覆盖率走 `autotest:autotest-loop` 的 UI 运行时轮（istanbul 快照），两者不混算。
+- workspace 共享包（`packages/*`）要么进 `include`，要么在 `exclude` 写明豁免理由；不允许页面层重复测、共享包零测试。
+- 分母治理：纯展示组件、类型、生成代码、纯数据载体排除；不为了百分比给无行为代码写测试。
 - 阈值按层定，不追求 100%：
   - 纯函数 / schema ≥90%。
   - hooks / composables / store ≥80%。
@@ -161,7 +170,7 @@ export default defineConfig({
 ## AC 追溯
 
 - 用例标题或注释写全 AC ID（`<story-id>-ac<n>`），AC 标 `UNIT` 层的必须由单测引用。
-- 组件测试只覆盖 `UNIT` 和部分 `UI` 行为的逻辑面。
+- 组件测试只覆盖 `UNIT` 和部分 `UI` 行为的逻辑面；UI / E2E 型 AC 由对应层引用，组件测试不冒充。
 - 视觉呈现、布局、响应式 AC 归 E2E 或人工验收，不在单测虚标。
 
 ## 环境与工程坑

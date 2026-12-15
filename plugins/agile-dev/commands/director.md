@@ -210,7 +210,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 台账对账：已拍板的补结论，没定的出 backlog。
 - flows 设计稿校准，契约和取舍理由蒸馏。
 - 知识库正向对账：domain、flows、services、architecture、decisions、sop、troubleshooting、debt 逐项写「已落」或「无 + 原因」。
-- 测试设计退役：manual 和 n-a 归 story AC。残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
+- 测试设计退役：manual 和 n-a 归 story AC。测试层归属台账（主断言层、禁测项、次层例外）并入 feature `_baseline.md`，长期保留；残余缺口入 `docs/debt/`，覆盖率入 `.autotest-loop/summary.json`。`TEST-DESIGN.md` 不搬 docs。
 - story 契约保鲜：只留范围边界、结果锚点、D 表、技术债索引、验收锚点。实现叙事退到交付设计。
 - feature 基线瘦身：字段级契约换指针，迁移保真清单回归通过就删。长期只留决策表、覆盖矩阵、文案表。
 

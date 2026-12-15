@@ -23,11 +23,16 @@ paths:
 | domain 领域服务 `*DomainServiceImpl` | 首选 | 直接 new 测，不启动容器；mock Repository 接口，测业务规则 + 异常抛出 |
 | biz 编排服务 `*BizServiceImpl` | 测 | mock 掉 domain 服务，测编排 / 事务 / 权限码映射 |
 | base-core 纯工具类 | 测 | 纯函数 + 边界铺满（null / 空 / 空白） |
-| web 控制器 | 不测 | 零业务逻辑，走接口测试 |
-| infrastructure 仓储实现（RepositoryImpl） | 不测 | 依赖 MyBatis-Plus 等持久层框架，走集成测试 |
+| web 控制器 | 协议/横切测，薄代理不测 | 错误码映射、参数绑定、序列化用 standalone 帧测试；纯转发不测 |
+| infrastructure 仓储实现（RepositoryImpl） | 纯逻辑测，方言不测 | 分页工具、类型映射直测；SQL 方言 / ORM 拦截链走真库容器集成 |
 | Mapper | 不测 | 联查 SQL 走集成测试 |
 | feign | 不测 | 声明式客户端，靠对方服务集成验证 |
-| Entity / DTO / VO | 不测 | 纯数据载体，无逻辑 |
+| Entity / DTO / VO | 有行为才测 | 有校验 / 归一化 / 默认 / 派生 / 状态不变量才测；纯数据载体不测 |
+| 枚举 / 常量 / 纯工厂 / 纯转发 | 不测 | 语言与框架已保证，测消费方可见结果 |
+
+不写测试的对象：枚举 `values()` / `valueOf`、纯 getter/setter、纯字段赋值的工厂、纯转发、框架自身行为、只改文案的常量。
+
+同一失败模式不在入口层与领域层各写一遍；期望值只在错误码 / 契约定义一次。不同层可观察同一现象（如入口帧与领域错误码），但命题必须是不同失败模式。判据见 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md`。
 
 判定标准：能在进程内 `new` 出来 + 调用、不依赖 Spring 容器 / 数据库 / HTTP → 单测。需要容器或外部依赖 → 集成测试。
 
@@ -38,7 +43,8 @@ paths:
 - `@Nested` 按方法分组：一个被测方法一个内部类，类名用方法名（`class Save`）。
 - `@BeforeEach` 用 Entity 的 builder 造真实值对象，禁 mock 值对象。
 - 断言用 AssertJ：`assertThat(result).isNotNull()`；异常 `assertThatThrownBy(...).isInstanceOf(项目业务异常.class).hasMessageContaining("...")`。
-- `verify` 验证交互：尤其 `verify(repo, never()).save(any())`（异常路径不应落库）。
+- 断言优先产出侧：返回值、落库对象、日志事件、异常码；`ArgumentCaptor` 只在参数形状本身是契约时用。
+- `verify` 只用于「不该发生」的负向（异常路径不落库、非法输入不触编排）；能用输出断言就不用调用次数与顺序。
 - 禁 `@SpringBootTest`：起容器是集成测试。服务测试只用 `@ExtendWith(MockitoExtension.class)`。
 
 ## 范式一：服务测试（Mockito + AssertJ）
@@ -109,7 +115,8 @@ mvn -q -Dtest=<TestClass> test
 
 - [ ] 服务测试无 `@SpringBootTest`，只用 `@ExtendWith(MockitoExtension.class)`。
 - [ ] 非显然用例带完整需求 ID（`@DisplayName` 尾注或 Javadoc），无裸 `AC5` / 过程语言。
-- [ ] 异常路径 `verify(repo, never())` 验证不落库。
+- [ ] 异常路径 `verify(repo, never())` 验证不落库；其余断言以产出侧为主。
+- [ ] 无枚举 / 纯 getter / DTO / 框架语义测试；同一期望未在其他层重复。
 - [ ] 只 stub 当前用例用到的（严格模式）。
 - [ ] 值对象用 builder 造真实对象，不 mock。
 - [ ] 被 mock 的依赖走接口（DDD port）。

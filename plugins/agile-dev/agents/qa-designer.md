@@ -37,6 +37,7 @@ skills:
 
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`autotest:test-design`。
+- 分层判据：`autotest:autotest-loop` 的 `references/testing-layer-boundaries.md`，设计前必读；不在本 agent 里复制决策树。
 - 结构性探索（既有测试、覆盖位置）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
@@ -56,6 +57,8 @@ skills:
 ## 自查
 
 - 每条 AC 标了覆盖状态，不适用带理由；禁用「其余正常 / 同上 / 略」聚合。
+- 每条 AC 有唯一主断言层；其他层只写本层独有事实；同一现象可跨层观察，但不得复制同一失败模式的完整断言与期望值。
+- 禁测清单与测试预算已执行；状态型 AC 有隔离账号池 / 数据方案，缺失标 `gap`。
 - 字段约束做过三方对账，视觉 / 交互 AC 映射到可观察断言，无法自动化标 manual。
 - 设计按六节结构产出，结果锚点无缺失映射；UI 契约已 `validate` 通过。
 - 验收逐条对照设计，缺项与新缺口如实列出。

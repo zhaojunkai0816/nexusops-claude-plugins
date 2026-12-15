@@ -68,7 +68,7 @@
 `pytest-autotest` 的 ui.md 视图 + `with_server.py`：UI 测试（写/设计场景自动加载）已扩为**场景设计 → 用例落码 → 工程化**一体：
 
 - **场景设计**（`references/case-design/ui.md`）：AC 分层追溯 + **视觉层 AC 逐条映射到可观察断言**（可见/禁用/文案/aria/布局/浮层/响应式，无法自动化的显式标 manual）+ 交互面清单 + 正/负/边界/状态/权限/空加载错误/并发场景矩阵 + 覆盖率缺口归因补测。
-- **字段契约三方一致性**（`references/case-design/field-contract.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失，UI 负向与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
+- **字段契约三方一致性**（`references/case-design/field-contract.md`）：前端表单规则 × 后端校验注解 × DB 约束逐字段对账，判定前端严 / 后端严 / DB 严 / 缺失；UI 负向只在「前端可绕过、后端必须拒绝」的安全边界与 API 直调负向成对；覆盖多字节长度、精度、时区、唯一索引等边界口径。
 - **工程结构**（`references/ui-runtime.md` 的「工程结构」节）：目录镜像需求层级、Page/Flow/Factory/API 四层、fixtures 与数据隔离、network mock 边界、并行分片、trace/screenshot/video 报告留存。
 - **多环境**（`references/environment-config.md` 的「UI / E2E 环境差异」节）：baseURL 注入、账号池与 storageState 按环境隔离、能力门控、受保护环境禁写。
 - **落码方法论**：稳健选器（role > label > test-id > css）/ web-first 断言（禁 fixed sleep）/ 自动等待 / 用例隔离 / flaky 排查 / 失败分类 / 选器失效自愈 / 登录页 fresh context / strict mode 多元素匹配；本地应用验证（`scripts/with_server.py` 前后端多服务器编排 + 侦察-行动 + networkidle 陷阱）。

@@ -79,14 +79,14 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 
 1. AC 分层与视觉 AC：跑 `nexusops-autotest ac`（CLI 可用时）拿机器清单，逐条 AC 确认对应层用例（API / UI / E2E / UNIT），UI/E2E 型 AC 不得只被 API 用例覆盖。
    视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「AC 分层与视觉层 AC 一一映射」映射到具体断言，无法自动化的显式标 manual。
-2. 字段契约三方一致性：按 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。UI 负向用例必须与 API 直调负向成对，前端可绕过不能当后端已验证。
+2. 字段契约三方一致性：按 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。UI 负向只在「前端可绕过、后端必须拒绝」的安全边界与 API 直调负向成对；普通字段提示三层各测职责，不重复同一断言。
 3. 交互面与场景矩阵：按 `case-design/ui.md`「交互面清单」~「场景矩阵」扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
 
 ## 5. 判层与排队
 
-- 每个缺口按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层：后端单元 / 接口 / 前端组件单元 / UI-E2E / 视觉；先判层再写用例。
+- 每个缺口按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层：后端单元 / 接口 / 前端组件单元 / UI-E2E / 视觉；先判层再写用例。补测前查该失败模式是否已在其他层完整断言，有则标 `redundant` 不落码。
 - 按 loop 的 ROI 四区分级排队（豁免区 / 便宜区 / 容器区 / mock 区）；装了 `code-quality:quality-metrics` 三库则叠加 crapper `--changed` 的 CRAP 分与 mutator 幸存者，没装明确反馈缺什么，不阻塞。
-- 测试层：用户点名就按点名层过滤；没点名按缺口分析确定要覆盖的层（默认全层）。按批次拆轮（每轮可独立交付、独立验证）；时间盒遵循 loop 的轮型上限，超时拆轮。
+- 测试层：用户点名就按点名层过滤；没点名按缺口分析确定要覆盖的层（按判据选层，不默认全层）。按批次拆轮（每轮可独立交付、独立验证）；时间盒遵循 loop 的轮型上限，超时拆轮。
 - 只看设计不落码（用户说「先看方案/别写测试」）：只产第 4~5 步的缺口清单、判层结论与补测设计（含三张对账矩阵），不落测试码。
 
 ## 6. 分轮设计与落码（按层加载 skill）

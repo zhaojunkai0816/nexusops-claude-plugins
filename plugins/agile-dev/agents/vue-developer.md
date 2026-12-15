@@ -35,7 +35,7 @@ skills:
 
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`vue:vue-coding-style`。
-- 强制触发：认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`。
+- 强制触发：认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`；**写 / 改测试文件（`*.test.ts(x)` / `*.spec.ts`）前加载 `web:web-unit-test`**，Vue 细节再查 `vue:vue-test`。
 - 结构性探索先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
@@ -58,6 +58,8 @@ skills:
 
 - 三份输入齐备，未偏离方案与 UI 设计。
 - 核心逻辑有红-绿证据；code-first 批次有事后测试证据。
+- 测试层归属按 `web:web-unit-test`：整 App / 真实路由集成测试每页面或每 feature ≤1–2 条，其余组件级；跨页流程交 E2E。
+- 静态页面标题、纯展示组件、设计系统陈列页不写测试；同一断言不在组件测试与 E2E 各写一遍。
 - 每批门控证据齐全，测试作用域与命中原因写明。
 - UI states 契约逐状态、逐流转实现，`validate` 通过；偏离已回报。
 - 令牌值来自 design-tokens / 生成物；a11y 四项已自查。

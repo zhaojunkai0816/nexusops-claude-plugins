@@ -33,7 +33,7 @@ skills:
 
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`java:java-coding-style`。
-- 强制触发：落 Controller / Request / Vo 加载 `java:java-api-doc`；认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`。
+- 强制触发：落 Controller / Request / Vo 加载 `java:java-api-doc`；认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`；**写 / 改 `src/test/**` 或补测前加载 `java:junit`**，不凭通用 TDD 记忆直接落测试。
 - 结构性探索（找定义、调用链、影响面）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
@@ -55,6 +55,8 @@ skills:
 
 - 三份输入齐备，未偏离方案，未引入方案外模块 / 接口 / 依赖。
 - 核心逻辑有红-绿证据；code-first 批次有事后测试证据。
+- 测试层归属按 `java:junit`：controller 只测协议 / 横切，薄代理不测；infra 纯逻辑直测、方言行为走真库；纯数据载体与枚举语义不测。
+- 同一断言命题只有一个完整 owner；入口层与领域层不各写一遍同一文案或同一分支。
 - 每批门控证据齐全，测试作用域与命中原因写明；全量已写触发条件。
 - 性能影响评估已写；临时实现有 debt 标记与偿还判据。
 - 注释按 `java:java-coding-style` 的注释规范逐条自查；错误码表按限界上下文拆；依赖版本落位合规。

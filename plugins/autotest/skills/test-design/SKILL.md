@@ -13,6 +13,7 @@ user-invocable: false
 | 产物 | 落点 | 是否入库 |
 | --- | --- | --- |
 | `TEST-DESIGN.md` | 调用方指定位置 | 由调用方决定 |
+| 测试设计模板 | 调用方落点（模板见 `assets/test-design-template.md`） | 由调用方决定 |
 | `ac-examples.json` | `tests/mutation/examples/<specId>.json` | 是（版本化测试资产） |
 | 通用 runner | `tests/mutation/runner/test_ac_mutation.py`（模板见 [`assets/test_ac_mutation.py`](assets/test_ac_mutation.py)） | 是 |
 | 变异工作目录 | 调用方指定（CLI 缺省 `.ac-mutation`） | 否（过程产物） |
@@ -24,18 +25,29 @@ user-invocable: false
 - 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
 - 核心 skill：
   - `autotest:autotest-loop`（分层判据）
+  - `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md`（主断言层归属与去重，设计前必读）
   - `autotest:pytest-autotest`（断言与接口用例 + BDD 剧本 + UI 自动化）
   - `autotest:pytest-autotest` 的 `references/case-design/ui.md`（视觉 AC / 交互面 / 字段三方）
   - 涉字段校验加载 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md`
 
 ## TEST-DESIGN.md 结构
 
-1. AC 层矩阵：每行 `AC ID | 层（API/UI/E2E/UNIT/非用户可见）| 断言意图 | 状态（planned/gap/manual/n-a）`。视觉/交互 AC 必须映射到可观察断言，无法自动化的显式 `manual`，不虚标 covered。
+1. AC 层矩阵：每行 `AC ID | 主断言层（唯一）| 断言命题 | 其他层证据（只写本层独有事实）| 文案来源 ID | 状态（planned/covered/gap/manual/n-a/redundant）`。套模板 `assets/test-design-template.md`；落盘后跑 `scripts/check_test_design.py <TEST-DESIGN.md>`，零 ERROR 才交。
 2. 结果锚点证据映射：每行 `锚点 | 断言层 | 证据断言 | 原产物读取方式`。锚点来自 story 契约，无锚点写「无结果锚点」。
 3. 交互面清单：逐项 planned/gap/manual/n-a。项目有 UI 状态契约时消费契约，不另写一份状态表。
 4. 字段三方对账：前端规则 × 后端注解 × DB 约束，逐字段一行。每行业务依据 `R<n>`，无依据同样上抛。
 5. 状态转移矩阵：命中状态机/审批流时给出状态 × 合法转移 × 角色。每条状态与转移转成用例并回指状态 ID。
-6. 文案断言：错误提示 / Toast / 空态 / 浮层以项目文案逐字表为唯一期望源。无表先上抛，不自行改写。
+6. 文案断言：错误提示 / Toast / 空态 / 浮层只写文案表行 ID，不复制字面量；测试从共享 fixture / 常量引用。无表先上抛，不自行改写。
+
+## 层归属与去重
+
+- 每条 AC 设一个主断言层，按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 两问判据定。主层写完整断言。
+- 其他层只写本层独有事实：UNIT 写规则 / 分支 / 不变量；API 写协议 / 业务码 / 落库；UI 写渲染 / 交互 / 错误挂载；E2E 写跨页旅程。
+- 不同层可以观察同一现象（如同一句文案），但命题必须是不同失败模式：API 证明服务端契约，UI 证明页面渲染了服务端返回的值；两层硬编码同一字面量才是重复。
+- 期望值只在基线定义一次；同一失败模式的完整重复 = 设计缺陷，退回重写；「三层都写更保险」不是理由。
+- 禁测清单：枚举 `values()` / `valueOf`、纯 getter/setter/DTO、框架语义、静态页面标题与文案、纯展示组件。这些不占 AC 行。
+- 测试预算：一条 AC 一个主层；E2E 只给跨页用户旅程；视觉 AC 走截图 / 人工；不为覆盖率给无行为代码排测试。
+- 环境能力门：锁定、限流、多会话、DB 断言等状态型 AC，必须写隔离账号池、数据前缀、只读 DB 的落位；能力缺失标 `gap`，skip 不算 covered，不带病进编码。
 
 ## 设计流程
 
@@ -43,7 +55,7 @@ user-invocable: false
 1. 读 AC/R/字段约束/结果锚点，跑 nexusops-autotest ac 拿机器清单
 2. 摸项目既有测试与结构（CRG tests_for / Grep），复用现状
 3. 三路对账：AC 覆盖 | 接口校验约束 | 字段三方契约
-4. 映射结果锚点 → 证据断言与断言层
+4. 映射结果锚点 → 主归属层与证据断言；同层去重后再进矩阵
 5. 收口 TEST-DESIGN.md（六节齐全，逐行状态与断言意图）
 6. 命中样例变异门触发条件时同批产 ac-examples.json 与 runner 命令
 7. 设计缺口 / 不可验 AC / 未定义交互态上抛，不带病进编码
@@ -74,16 +86,20 @@ user-invocable: false
 ## 验收模式
 
 1. 有 `TEST-DESIGN.md` 时逐条对照：设计条目未落码 / 断言不到位 / 实现偏离设计。设计外新缺口单独列出，不重新枚举整套场景。
-2. 无设计产物时做整体覆盖核对：逐条 AC 标覆盖/缺口/冗余，核对层级别错配（UI/E2E 型 AC 不得只被 API 用例覆盖）。
+2. 无设计产物时做整体覆盖核对：逐条 AC 标覆盖/缺口/冗余，核对层级别错配（UI/E2E 型 AC 不得只被 API 用例覆盖）。冗余项给退役建议（删 / 并 / 降为 smoke），不只标「冗余」。
 3. 有结果锚点时执行结果变异，分报覆盖率与检出率，survived 逐条给返工建议。
 4. 业务链路覆盖矩阵：以用户旅程为一等单位，列 `业务链 | 需求 ID | 层 | 机检结论 | 缺口/备注`。每 story 有行，纯后端行为用 `非用户可见` 显式记账，不写测试路径/nodeid。
 
 ## 自查门
 
 - 六节齐全，每行有状态 + 断言意图 + AC ID，无静默遗漏。
+- AC 矩阵过机检：`python3 scripts/check_test_design.py <TEST-DESIGN.md>` 零 ERROR（主断言层唯一、文案引用编号、状态合法）。
 - 每条结果锚点有证据映射，无映射项已上抛。
 - 字段三方对账逐行有业务依据。
-- UI 负向与 API 直调负向成对。
+- 每条 AC 有唯一主断言层；其他层只写本层独有事实，同一命题无第二个完整 owner。
+- 禁测清单与测试预算已执行；状态型 AC 有隔离账号池 / 数据方案，缺失已标 `gap`。
+- 文案只引用文案表行 ID，测试无多份字面量副本。
+- UI 负向与 API 直调负向只在「前端可绕过、后端必须拒绝」的安全边界成对；普通字段提示不重复断言。
 - 视觉/交互 AC 逐条映射到可观察断言，manual 显式登记。
 - 命中样例变异门时样例已产：每 AC 有样例、每锚点有结果变异样例、值全为字符串、runner 命令已写明。
 - 验收时两个变异指标已分报，survived/error 已处置。
