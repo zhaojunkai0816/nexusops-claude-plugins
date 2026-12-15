@@ -57,7 +57,7 @@
 - `tsconfig.json`：strict、`lib` 含 `DOM`/`DOM.Iterable`/`ES2022`、paths alias 与 vite 一致、`noUncheckedIndexedAccess`。
 - prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate2 跑 `pnpm format:check`。
 - `eslint.config.js`（flat）：`@eslint/js` + `typescript-eslint` + `globals.browser` + `eslint-plugin-jsdoc`（注释门），末位挂 `eslint-config-prettier`。
-- 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-param` / `require-returns` / 描述非空，导出函数 / 类 / Web Component 必须有 JSDoc；TS 类型走签名，JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
+- 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-description`，导出函数 / 类 / Web Component 必须有 JSDoc 与描述；TS 类型走签名，props 语义写类型字段，其他参数标签按需写；JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
 - `.gitignore`：node_modules / dist / *.local。
 
 格式基线（照抄即用，全仓唯一一份）见 [frontend-shared.md](frontend-shared.md) 的「格式基线」。

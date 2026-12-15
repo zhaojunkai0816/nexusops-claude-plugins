@@ -95,12 +95,13 @@ test -f alembic.ini && echo "alembic"
 ## 注释与 docstring（需求追踪）
 
 - 公开函数 / 类写 docstring，ruff `D` 随 `ruff check` 跑，模块 / 类 / 公开函数与方法必须有。
-- docstring 一句话说明「做什么 + 边界」，不写实现细节。
+- docstring 一句话说明「做什么 + 边界」，不写实现细节，也不逐项复述签名；参数显然时不写 Args 段。
+- 模块 docstring 写职责与依赖方向，不写移植来源、批次号、评审轮次。
 - 中文注释与编码按项目 ruff 与工具链配置处理（文件 UTF-8）。
 - 非显然业务规则 / 取舍处，注释或 docstring 写「内容 + 完整需求 ID」尾注。
 - 需求 ID 写全带域前缀，不写裸 `AC5` / `§4.1`，不写 URL / 链接。
 - 禁「二轮 / 拍板 / 待确认」过程语言。
-- 测试文件同样适用：用例 docstring / 模块 docstring 写清对应 AC，写法见 `python:python-testing`。
+- 测试文件同样适用：用例 docstring 写对应 AC 与失败锚点（这条断言红了说明什么回归），不复述用例名或操作步骤；写法见 `python:python-testing`。
 
 示例：
 

@@ -56,11 +56,11 @@
 - 注释门（必补）：缺 `eslint-plugin-jsdoc` 时按前端三份 standard 补齐。
   - 依赖 `eslint-plugin-jsdoc` 65.4.4。
   - flat `flat/recommended-typescript`。
-  - `require-jsdoc` / `require-param` / `require-returns` 规则。
+  - `require-jsdoc` / `require-description` 规则；props 语义写类型字段，其他参数标签按需写。
   - 补齐后 `pnpm lint` 零错。
 - 冒烟：`pnpm install` → `pnpm type-check` → `pnpm lint` → `pnpm test` 空跑 → `pnpm build`。
 
 ## 前端专属红线
 
 - 设计约束只写文档不落机器可查载体：设计令牌值只在根 `design-tokens.json` 与生成物里，生成物禁手改，禁只写在 DESIGN.md 或手写进 CSS；存量项目对账时必须迁到根 `design-tokens.json`。可机器判定的设计约束必须进项目 `eslint.design-rules.mjs`，Gate2 强制。
-- 注释门必开：`eslint-plugin-jsdoc` 65.4.4，`require-jsdoc` / `require-param` / `require-returns`；违规即 Gate2 红，不放宽整族。
+- 注释门必开：`eslint-plugin-jsdoc` 65.4.4，`require-jsdoc` / `require-description`；props 语义写类型字段；违规即 Gate2 红，不放宽整族。
