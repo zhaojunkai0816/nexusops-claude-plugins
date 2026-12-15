@@ -10,7 +10,7 @@ paths:
 
 请求、响应、错误、分页四类边界全部用模型表达，禁裸 dict 跨层（跨层即契约只剩口头约定）。
 
-## 一、边界模型三件套
+## 边界模型三件套
 
 每个业务域至少三组模型，禁一个模型同时承担读写：
 
@@ -25,7 +25,7 @@ paths:
 - 字段描述写进 `Field(description=...)`，OpenAPI 即契约文档。
 - 枚举值、取值范围、null 语义必须写进 description。
 
-## 二、校验放模型，业务放 service
+## 校验放模型，业务放 service
 
 | 校验类型 | 放哪 | 例子 |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ paths:
 
 写边界模型（请求 / 响应 / 查询三件套）时必读 [`references/templates.md`](references/templates.md)，仅对照纪律不加载。
 
-## 三、统一错误结构
+## 统一错误结构
 
 所有业务失败返回同一结构，HTTP 状态码表达类别、响应体 `code` 表达具体业务错误：
 
@@ -76,21 +76,21 @@ paths:
 
 定义错误结构 / 异常基类 / 全局异常处理器时必读 [`references/templates.md`](references/templates.md)，仅对照纪律不加载。
 
-## 四、分页 / 过滤 / 排序
+## 分页 / 过滤 / 排序
 
 - 请求统一 `page` / `page_size`（或 `limit` / `offset`），`page_size` 设上限（如 100）。
 - 响应统一分页结构：`items` / `total` / `page` / `page_size`，不要让每个接口自定义。
 - 过滤参数显式声明在 `XxxQuery` 模型里，不用 `**filters` 透传。
 - 排序字段用白名单校验，禁止直接把用户输入拼进 `order_by`。
 
-## 五、幂等与重试
+## 幂等与重试
 
 - 创建类接口支持幂等键（`Idempotency-Key` 头或业务唯一键），重复提交返回同一结果。
 - POST 等非幂等操作要在契约里写明。
 - 重试只对幂等操作开放。
 - 客户端重试与超时策略写进契约文档。
 
-## 六、版本与兼容
+## 版本与兼容
 
 - URL 版本（`/api/v1/...`）或项目既有版本策略，选一种，不混用。
 - 加字段是兼容变更。
@@ -100,7 +100,7 @@ paths:
 - 响应模型字段默认值变化也算契约变更，评审时要标出来。
 - OpenAPI 文档进 CI 对照（如 `openapi.json` diff），契约漂移在评审可见。
 
-## 七、FastAPI 注解即契约
+## FastAPI 注解即契约
 
 - 每个端点 `summary` / `description` 写业务语义。
 - 参数与字段 description 写取值与 null 语义。
@@ -110,7 +110,7 @@ paths:
 - 认证方式用 `SecurityScheme` 声明（Bearer），不在每个接口手写 header 参数。
 - 示例数据进 `json_schema_extra`，禁含真实敏感信息。
 
-## 八、自查
+## 自查
 
 - [ ] 请求/响应/查询各有模型，写请求 `extra="forbid"`。
 - [ ] 响应模型字段白名单，敏感字段未出现。

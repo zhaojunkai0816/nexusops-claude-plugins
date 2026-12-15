@@ -2,7 +2,7 @@
 
 > harness:project-scaffold 的后端部件 reference。只定**栈与版本与骨架**；分层职责/包结构白名单查 `java:ddd-architecture`（搭模块按其 minimal-example 对齐**包结构与目录**，不落其 task 示例业务代码，初始化禁业务代码），编码规范查 `java:java-coding-style`。
 
-## 一、版本基线
+## 版本基线
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 
 **preview 特性禁进生产**（如 string templates，21 时是预览、后续版本已回撤，未定稿的 API 会随 JDK 升级破坏编译）。
 
-## 二、必配依赖
+## 必配依赖
 
 ```xml
 <properties>
@@ -52,7 +52,7 @@
 - **MapStruct**：用到对象转换的模块引 `mapstruct` + `mapstruct-processor`（processor 置 provided；与 Lombok 共存时按 mapstruct 官方 binding 配置，查 `java:java-coding-style` 的 `references/mapstruct.md`）。
 - **单测**：`h2`（test，PG 兼容模式跑 repo 层测试）；写法查 `java:junit`。
 
-## 三、注释门（必配，构建期强制）
+## 注释门（必配，构建期强制）
 
 - 根目录落 `checkstyle-comments.xml`：从本 skill 的 [`checkstyle-comments.xml`](../assets/java/checkstyle-comments.xml) 原样拷贝（正典随本标准维护，禁现场改规则）；基线更新后用现行文件覆盖旧文件，存量旧注释随重构自然淘汰。注释规则 C1–C12 与语义 S1–S8 见 `java:java-coding-style` 的注释规范。
   - 旧基线机检：`java-comment-baseline`（CLI ≥ 8.4.0）报 `authorFormat` / `WriteTag @date` 等旧配置，命中即用现行文件覆盖。
@@ -90,7 +90,7 @@
 
 - 通过标准：`mvn validate` / `mvn compile` 注释门零违规（测试源码经 `allowedAnnotations` 豁免生命周期方法，保留类级 Javadoc 与格式纪律）；违规即构建红，禁 `-Dcheckstyle.skip` 绕过。
 
-## 四、按需依赖（用到才引）
+## 按需依赖（用到才引）
 
 > 只列公共开源依赖，团队自研 base 模块不在本标准。用到才引、用到才进 properties，禁全量预铺。钉版为团队验证过的口径（与团队 base 库版本口径对齐）。
 
@@ -110,7 +110,7 @@
 
 > `rocketmq-spring-boot-starter` 2.3.6 的构建基线仍是 Boot 2.7 / Spring 5.3，Boot 4 不推荐（自动装配机制跨代风险）；`x-file-storage` 无 Boot 4 starter。
 
-## 五、模块骨架（DDD 五模块）
+## 模块骨架（DDD 五模块）
 
 ```
 <app>-backend/
@@ -124,18 +124,18 @@
 
 模块内包结构与 pom 依赖方向（**infra → domain**，不是 domain → infra）查 `java:ddd-architecture`。
 
-## 六、数据库迁移
+## 数据库迁移
 
 - **PostgreSQL**；Flyway 脚本在 `<app>-infra/src/main/resources/db/migration/`，初始化只落基础设施基线 `V1__init_schema.sql`（扩展/公共 schema，**不建业务表**）；业务表由需求开发期新增 `V<n+1>`，不预置业务种子。
 - 迁移只增不改：已合入的 `V<n>` 禁修改，变更新增 `V<n+1>`。
 
-## 七、契约快照接线（全栈项目必配，纯后端跳过）
+## 契约快照接线（全栈项目必配，纯后端跳过）
 
 - 仓库根 `openapi.json` 快照是前后端契约唯一交付真相：薄脚本 `scripts/openapi-export.sh` 拉运行中服务 `/v3/api-docs`（pretty + `ensure_ascii=false`）落盘入库；前端消费端接线查 [react.md](react.md) / [vue.md](vue.md)。
 - 门双检：项目检查薄入口加「生成物 vs 快照」契约过期门（离线可跑）；链路冒烟门加「快照 vs 活服务」对账步（复用运行中服务前置）。
 - 纪律：接口落地即重导出 + 前端重生成，快照、生成物与后端改动同一提交。
 
-## 八、变异测试（按需）
+## 变异测试（按需）
 
 - 引擎：PIT **1.30.2** + `pitest-junit5-plugin` **1.2.3**；1.30.x 内置 ASM 9.11，支持 Java 25 class（1.19.x 会在 major 69 报 `Unsupported class file major version`）。
 - 根 pom 只声明插件、不绑生命周期，按需跑 `org.pitest:pitest-maven:mutationCoverage`：
@@ -376,7 +376,7 @@ private static final String NAMESPACE = "acl";
 
 - 反例：`catch` 里写 `// 继续尝试下一个格式`（变量名 `ignored` 已自明）；`@param name 名称`；javadoc 首句只是方法名中文直译；类 javadoc 写「对应 xxx 表」；字段 javadoc 只写「主键 ID」。
 - 正例：注释写代码看不出来的信息。空 catch 靠变量名自明不写注释，确要写就写兜底契约；`@param` 写格式 / 值域 / 单位 / 可空性及空值语义；方法注释写边界与失败语义；ORM 字段只写来源表、值域、约束。
-- 踩坑：门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 `java:java-coding-style` 的「三、注释规范」）。
+- 踩坑：门禁只查「有没有」（C 门），评审查「有没有增量」（S4 / S7 / S8，条文见 `java:java-coding-style` 的「注释规范」）。
 
 ### 序列化约定
 

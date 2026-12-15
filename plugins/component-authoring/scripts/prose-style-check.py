@@ -86,13 +86,29 @@ def parse_sections(text: str) -> dict:
 
 
 def zero_numbering_errors(text: str) -> List[str]:
-    """第 1 检：标题用 〇 / 0 当序号（第 0 节）——序号从一始，前置内容写「前置：」。"""
+    """第 1 检：标题用 〇 / 0 当序号（第 0 节）——标题不写序号；0 是更明确的错误。"""
     errors: List[str] = []
     for lineno, line in enumerate(text.split("\n"), 1):
         s = line.strip()
         if re.match(r"^#{1,6}\s+(〇|0)[、.）:：]", s):
             errors.append(f"第 {lineno} 行标题序号 〇/0（前置写「前置:」，序号从一始）：{s[:40]}")
     return errors
+
+
+def ordinal_heading_warnings(text: str) -> List[str]:
+    """标题带中文序号（一、二、三）——改用无序号名词短语；有序步骤放列表。"""
+    warnings: List[str] = []
+    in_fence = False
+    for lineno, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith(("```", "~~~")):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        s = line.strip()
+        if re.match(r"^#{1,6}\s+[一二三四五六七八九十]+[、.．]", s):
+            warnings.append(f"第 {lineno} 行标题带中文序号（改无序号名词短语）：{s[:40]}")
+    return warnings
 
 
 def plugin_root_of(skill_path: str) -> Optional[str]:
@@ -197,6 +213,7 @@ def check_file(path: str) -> Tuple[List[str], List[str]]:
     errors.extend(zero_numbering_errors(text))
     errors.extend(checklist_ref_errors(text))
     warnings.extend(pseudo_list_warnings(text))
+    warnings.extend(ordinal_heading_warnings(text))
     n = m["body_count"]
     info = f"正文 {n} 行 · 代码块 {m['code_blocks']}"
     if errors or warnings:

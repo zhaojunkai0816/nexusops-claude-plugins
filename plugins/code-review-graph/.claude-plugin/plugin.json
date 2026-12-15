@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "code-review-graph",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
   "author": {
     "name": "zhaojunkai"

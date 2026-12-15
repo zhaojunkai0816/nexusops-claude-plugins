@@ -12,7 +12,7 @@ user-invocable: false
 > 契约是状态清单的唯一结构化载体，spec 状态表与 TEST-DESIGN 状态矩阵只引用 screen/state ID，不复制。
 > 状态与流转用可选 `ac` 数组挂 AC 溯源，`expected` 只写界面行为，不写 AC 编号。
 
-## 一、文件与校验
+## 文件与校验
 
 - 字段与方法论全文：[references/ui-states.md](references/ui-states.md)。
 - Schema（枚举 / 字段名 / ID 规则唯一来源）：[ui-states.schema.json](schemas/ui-states.schema.json)。
@@ -23,7 +23,7 @@ user-invocable: false
   node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --states <契约路径>
   ```
 
-## 二、13 项 coverage（每项必须表态）
+## 13 项 coverage（每项必须表态）
 
 `loading` / `empty` / `no-match` / `error` / `permission` / `extreme` / `disabled` / `submitting` / `success` / `failure` / `overlay-close` / `unsaved-leave` / `responsive-overflow`。
 

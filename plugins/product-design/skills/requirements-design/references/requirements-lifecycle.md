@@ -4,7 +4,7 @@
 >
 > 下文目录都在项目 `docs/` 下。
 
-## 一、四个目录
+## 四个目录
 
 ### `backlog/`
 
@@ -38,7 +38,7 @@
 
 一句话总览：`backlog/` 方案未定，`requirements/` 写做什么，`spec/` 写长期契约，`architecture/` 写系统怎么构建。
 
-## 二、requirements 三层结构与命名
+## requirements 三层结构与命名
 
 ```text
 requirements/
@@ -60,14 +60,14 @@ requirements/
 
 实现顺序写在 epic `_index.md` 的「实现顺序」小节：一项一行，一项只挂一个链接；先后用列表序号表达，禁止在列表项内用箭头串联；批次说明放在列表后的独立行。
 
-## 三、spec 目录
+## spec 目录
 
 - 镜像 requirements：`docs/spec/epic-<kebab>/feature-<kebab>/`。
 - story 契约用 `story-<同名>.md`；基线固定 `_baseline.md`。
 - 禁止平铺；`docs/spec/` 根下禁放 `story-*.md` 和 `feature-*.md`。
 - 内容、D 决策与 `sources` 单源归`product-design:spec-design` skill。
 
-## 四、生命周期与状态台账
+## 生命周期与状态台账
 
 ```text
 backlog（未确认）
@@ -98,7 +98,7 @@ epic 状态由 feature 台账汇总，不写 Markdown 文头
 - Markdown 文档，包括 story、`_index.md`、`_feature.md` 和 spec，一律不写 `status`，正文也不写「已实现」「进行中」这类进度句。
 - 待确认事项统一在 epic `_index.md` 维护，story 不重复登记。
 
-## 五、需求文档文头
+## 需求文档文头
 
 文头由 `nexusops-knowledge docs new <type>` 生成，不手写；字段与校验以 `docs check` 为准。
 
@@ -108,7 +108,7 @@ epic 状态由 feature 台账汇总，不写 Markdown 文头
 - 不写作者、日期和决策人；提交人、时间和拍板人由 git 回答。
 - 决策行固定为 `| 编号 | 结论 | 理由与被否备选 | 关联 |`；ID 不抄进 frontmatter。
 
-## 六、现状迁移
+## 现状迁移
 
 只补台账里 `planned` 或 `in_progress` 的 epic；`implemented` 的 epic 默认不动，除非该 feature 本次要改。
 
@@ -124,7 +124,7 @@ epic 状态由 feature 台账汇总，不写 Markdown 文头
 - 字段约束值补 story 约束表：约束只散在交付设计或代码注解时，补字段约束表，续编 `R<n>`，已有编号不变。取值必须产品侧确认，不从代码反向抄；确认不了标 `[约束待确认]` 并列进 epic 待确认事项。
 - 表格改卡片：可卡片化的表格转成卡片；字段约束表和权限矩阵这类二维对照保留。
 
-## 七、目录与状态红线
+## 目录与状态红线
 
 - `requirements/` 禁放未确认要做的需求，未确认的放 `backlog/`。
 - 状态只在 feature 的 `status.yaml`；Markdown 文头与正文都不写 status。

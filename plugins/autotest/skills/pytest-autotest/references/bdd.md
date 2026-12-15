@@ -20,7 +20,7 @@ Gherkin 只服务非技术人员可读的验收标准，有业务叙事的正向
 
 ## 目录与命名（bdd/ 唯一大本营）
 
-改 tests/ 目录镜像、marker 五件套或 conftest 分层时，读 [architecture.md](architecture.md)「三」。
+改 tests/ 目录镜像、marker 五件套或 conftest 分层时，读 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」。
 
 BDD 全部进 `tests/bdd/`：
 
@@ -30,7 +30,7 @@ BDD 全部进 `tests/bdd/`：
   - `common/` 放数据与 DB 等形态无关步骤，`api/` 走 AO 或 Service，`ui/` 走 pages 目录的 PO。
 - `scenario/` 接口驱动 runner：`test_<流程>.py` 与 feature 同名 1:1 绑定，pytestmark 为 api + scenario。
 - `e2e/` 页面驱动 runner：从 UI 出发依赖完整前后端栈，pytestmark 为 ui + e2e。
-- 默认 `-m "not e2e"` 屏蔽 e2e（addopts 样板见 architecture.md「三」）。
+- 默认 `-m "not e2e"` 屏蔽 e2e；addopts 样板见 architecture.md「测试目录组织（tests/ 镜像 requirements + marker 体系）」。
 - `bdd/conftest.py`：收编 steps 并收口 `scenario_context`。
 
 历史项目已有别的叫法或布局（`tests/flow/`、feature 内 `scenario/` 子目录、`step_defs/` 免前缀模式、`flow_context`）则遵循项目现状：先看项目已有 BDD 产物的目录与命名再动手，不把旧项目硬迁新约。新工程一律 bdd/ 大本营。维护历史 `step_defs/` 免前缀模式时读本篇「BDD 绑定与 step 机制」节。
@@ -296,7 +296,7 @@ pytestmark = [
   - 新建 steps 模块必须同步在 conftest 加 import（`from steps.api.auth_steps import *`），漏了场景报 `StepDefinitionNotFoundError`。
 - star-import 能收编的前提：注入名非下划线开头且 steps 模块不定义 `__all__`（定义了会截断 star-import，注入名导不出去）。
 - 历史 step_defs 免前缀模式（step_defs 含绑定与定义一体，pytest 不默认收集）配 `python_files = ["test_*.py", "*/step_defs/*.py"]`（pattern 含分隔符按全路径匹配，pytest `fnmatch_ex` 语义）。维护存量项目时保留，新工程不用。
-- 各目录放 `__init__.py`（包化，同 [architecture.md](architecture.md)「三」）：防同层级目录同名模块冲突 + steps 作为包被 import。
+- 各目录放 `__init__.py`：包化，同 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」；防同层级目录同名模块冲突 + steps 作为包被 import。
 - 自查：`pytest --collect-only -q` 应列出场景名，没列出 = 绑定/收集断了（见文末排障）。
 
 ### feature 文件路径解析（三层，就近覆盖）
@@ -371,7 +371,7 @@ session 级 fixture 只求值一次并缓存，登录不会每场景重复跑。
 
 ### conftest 共享 step
 
-step 是 fixture，直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义，适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`，见 [architecture.md](architecture.md)「三」conftest 分层），直写通用步骤与收编 import 共存。conftest 里的 step 也占名字空间，文本起业务语义名防撞。
+step 是 fixture，直接写在 conftest.py 里即对该目录下所有场景可见，测试文件里零定义，适合登录、造基础数据等通用步骤。新布局里 `tests/bdd/conftest.py` 同时承担 steps 模块收编 import（`from steps.api.auth_steps import *`）；分工见 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」conftest 分层，直写通用步骤与收编 import 共存。conftest 里的 step 也占名字空间，文本起业务语义名防撞。
 
 ### 程序化生成 step（批量）
 
@@ -425,7 +425,7 @@ generate_user_steps("second_user")
 | `pytest_bdd_step_func_lookup_error(..., exception)` | 步骤文本找不到定义 | 缺 step 的报告化（比裸报错友好） |
 
 - 参数里的 `feature` / `scenario` / `step` 是解析对象：`.name`、`.tags`、`.keyword`、`.line_number` 可用，按 tag/名字做逻辑不用解析 nodeid 字符串。
-- 团队现状：`@smoke` → Allure severity 映射走 pytest 原生 `pytest_collection_modifyitems`（tag 已自动变 mark），需要时在 `tests/bdd/conftest.py` 加。根 conftest 已有 api/ui 路径自动打标 hook 的，两个 hook 各写各的职责不混写，打标口径见 [architecture.md](architecture.md)「三」marker 节：
+- 团队现状：`@smoke` → Allure severity 映射走 pytest 原生 `pytest_collection_modifyitems`（tag 已自动变 mark），需要时在 `tests/bdd/conftest.py` 加。根 conftest 已有 api/ui 路径自动打标 hook 的，两个 hook 各写各的职责不混写，打标口径见 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」marker 节：
 
 ```python
 def pytest_collection_modifyitems(items):
@@ -472,7 +472,7 @@ pytest -v --gherkin-terminal-reporter
 
 ### conftest 放哪
 
-- BDD 全域 hook/marker 逻辑 → `tests/bdd/conftest.py`（steps 收编 import、`scenario_context`、severity 映射都在这里，分工见 [architecture.md](architecture.md)「三」conftest 分层）。
+- BDD 全域 hook/marker 逻辑 → `tests/bdd/conftest.py`：steps 收编 import、`scenario_context`、severity 映射都在这里，分工见 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」conftest 分层。
 - 只影响单个 feature 的 hook → 该 feature 子目录 conftest（按需）。
 - api/ui 目录路径自动打标 hook → 项目根 conftest（跨 api/ui 轮全量生效）。
 - 全局报告类（cucumberjson 配置在 CLI/ini）不受 conftest 影响。

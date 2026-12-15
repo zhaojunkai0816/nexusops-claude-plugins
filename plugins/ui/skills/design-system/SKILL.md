@@ -6,7 +6,7 @@ user-invocable: false
 
 # design-system —— 前端设计系统标准
 
-## 一、接入设计令牌（四步）
+## 接入设计令牌（四步）
 
 1. 在项目根建 `design-tokens.json`，作为令牌唯一真相源。
    - 名称用 kebab-case 语义名（`primary` / `on-primary` / `canvas`），不用色值名（如 `blue-500`）。
@@ -35,7 +35,7 @@ user-invocable: false
    - lint 阶段跑 `pnpm tokens:check`，生成物与 JSON 不一致即 exit 1。
    - 改令牌唯一流程：改 JSON → `pnpm tokens:generate` → 跟进受影响组件 → JSON 与生成物一起提交。
 
-## 二、设计红线进 eslint
+## 设计红线进 eslint
 
 设计约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落项目 `eslint.design-rules.mjs` 的 error，只写文档等于没有门。
 
@@ -49,7 +49,7 @@ user-invocable: false
 
 约束分类表、React flat config / Vue 模板适配片段、门禁接线在决策点读 [references/design-lint.md](references/design-lint.md)。
 
-## 三、存量迁移
+## 存量迁移
 
 - 有 DESIGN.md 令牌 frontmatter、无根 JSON：把令牌值搬进 JSON，DESIGN.md 只留叙述与 `preset:` 锚。
 - 搬法读 [references/design-tokens.md](references/design-tokens.md)。
@@ -67,7 +67,7 @@ user-invocable: false
   - `.prettierrc` 优先，Tailwind 插件静默失效，确认后删 `.prettierrc`。
 - 存量迁移逐页回归，不一次全量替换。
 
-## 四、异常与降级
+## 异常与降级
 
 - `validate` 失败：按报错修 JSON 后再生成，不带着非法结构往下走。
 - `tokens:check` exit 1：先重跑 `pnpm tokens:generate`。仍红说明有人手改生成物或漏提交 JSON 变更。

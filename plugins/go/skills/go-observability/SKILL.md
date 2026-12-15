@@ -10,7 +10,7 @@ paths:
 
 # Go 可观测性
 
-## 一、日志：log/slog
+## 日志：log/slog
 
 - 统一用 `log/slog`，禁 `log.Printf` / `fmt.Println` 混用。
 - logger 从构造函数注入，默认实例只在 `main` 设一次；子 logger 用 `With("component", "issue")` 派生，不每条重复传常量字段。
@@ -21,7 +21,7 @@ paths:
 - 同一错误只记一次：handler 记了 error，中间件就不再记，否则一条失败变两条。
 - 搭日志基础设施时读 [templates.md](references/templates.md)，只改动一处不预载。
 
-## 二、日志内容
+## 日志内容
 
 - 必带 component、request_id（请求路径）、trace_id（有 OTel 时）与关键业务 ID。
 - 脱敏清单：密码、token、cookie、完整手机号、身份证、银行卡，以及请求体里的敏感字段，一律不落日志。
@@ -30,7 +30,7 @@ paths:
 - 高频 debug 按比例采样，error 不采样，同类告警聚合。
 - 字段用白名单而不是事后正则脱敏，新增字段默认不落，评审后再加入。
 
-## 三、request id / trace
+## request id / trace
 
 - 入口生成或透传 `X-Request-ID` / `traceparent`，放进 ctx 并写回响应头；不写回响应头，用户报障时拿不到 id 关联日志。
 - 中间件把带 request id 的 logger 塞进 ctx，跨 goroutine 传 ctx，不用包级变量。
@@ -39,7 +39,7 @@ paths:
 - 异步任务从消息或任务里恢复 trace id，不新开孤立 id，否则链路在入队处断。
 - 中间件顺序上，request id 生成要在日志与 recover 之前，缺 id 的日志无法追踪。
 
-## 四、指标：Prometheus
+## 指标：Prometheus
 
 - 请求型服务选 RED（Rate、Errors、Duration），资源型选 USE（Utilization、Saturation、Errors）。
 - 标签只用有界值：`method`、`route`（路由模板）、`status`；禁用户 ID、原始 URL、错误消息当标签，原始 URL 每个路径一段时序，基数会爆炸。
@@ -50,7 +50,7 @@ paths:
 - 池指标给 Acquired、Idle、Total、AcquireDuration，用来判断是否饱和。
 - 新增指标或池埋点时读 [templates.md](references/templates.md)，只改动一处不预载。
 
-## 五、health / readiness
+## health / readiness
 
 - liveness 进程活着就回 200，不查下游；查 DB 会在依赖抖动时重启全部副本，放大故障。
 - readiness 要关键依赖（DB、缓存、必要下游）可用才回 200。
@@ -59,7 +59,7 @@ paths:
 - DB 连接池 `Ping` 失败时 readiness 非 200，liveness 仍 200。
 - readiness 逐请求串行 Ping 全部依赖会在大促打满下游，应缓存结果或读池状态。
 
-## 六、请求链路串联
+## 请求链路串联
 
 串起来才算可观测，单点齐全不等于能定位。
 
@@ -72,7 +72,7 @@ paths:
 
 完成判据：给定一个 request_id，能同时查到它的访问日志、业务日志、metric 时序与 trace span；readiness 失败时 liveness 仍为 200。
 
-## 七、OpenTelemetry（可选）
+## OpenTelemetry（可选）
 
 - 项目已有 OTel 就跟随：`otelhttp` / `otelgrpc` 中间件、span 命名与属性规范。
 - 小服务不必引入，request id、结构化日志、Prometheus 已覆盖多数定位需求。

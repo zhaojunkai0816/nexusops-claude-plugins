@@ -6,7 +6,7 @@
 
 > 工具链强制：Python 测试项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 [legacy-black-migration.md](python.md) 迁移到 uv + ruff（可分提交、分阶段，但不得作为终态长期保留）。
 
-## 一、包管理：uv（强制）；poetry/pip 存量必须迁移
+## 包管理：uv（强制）；poetry/pip 存量必须迁移
 
 - 新项目统一 uv：`pyproject.toml` + `uv.lock` 进 git，CI/本地 `uv sync --frozen`；禁裸 `pip install` 后不落 pyproject。
 - 必配依赖（测试项目的运行时就是测试本身，放 `[project.dependencies]`；工具链放 `[dependency-groups] dev`）：
@@ -36,11 +36,11 @@ dev = [
 
 - poetry/pip 存量项目必须迁移：迁移路径 `uv init` → 依赖搬进 `[project.dependencies]` / `[dependency-groups] dev` → `uv lock` → 删 `poetry.lock`/`requirements.txt`；迁移完成前可临时用 `poetry run pytest` / `pytest`，但列为阻塞项，不得作为终态。完整迁移与 pyproject 模板见 [pyproject-template.md](python.md)。
 
-## 二、pytest.ini 模板
+## pytest.ini 模板
 
 完整文件：[`assets/autotest/pytest.ini`](../assets/autotest/pytest.ini)。
 
-## 三、目录骨架
+## 目录骨架
 
 ```
 autotest/
@@ -85,7 +85,7 @@ autotest/
   - `services/` 保持空目录（`.gitkeep`），业务 AO / Service / Model / 页面 / 用例不落。
   - `constants/endpoints` 只登记 health，`tests/epic_<name>/` 随需求开发期用例才建。
 
-## 四、conftest 装配要点
+## conftest 装配要点
 
 - 根装配：`env_config` / `base_url` / `api_client` / `health_ao` / `fake` / `db_client` / `web_base_url` / `require_frontend` + 能力门控 + 路径自动打标（api/ui/e2e）+ 后端可达性探测（连不上 session 级 skip 全部，exit 0）。
 - `tests/conftest.py` 提供 `cleanup`（逆序清理登记）/ `auth_token`（CI 注入免登录）/ `anon_client` / `new_client`。
@@ -100,7 +100,7 @@ autotest/
 - AO/api_client 全 session 级共享；登录态 fixture 注入客户端，多角色账号走 `account("role")`。
 - DB 断言 fixture（`db_client`）：连接从 `env_config.db.connections` 取（可多库），只读，用例挂 `requires("db_assertions")`。
 
-## 五、代码格式化与提交门禁：pre-commit + ruff
+## 代码格式化与提交门禁：pre-commit + ruff
 
 > 提交即格式化，格式分歧不进 git。格式化工具链是必配，不是「按需」。
 > 统一 ruff（格式 + lint + import 排序），禁 black + isort + flake8 并存；存量 black 项目必须按 [legacy-black-migration.md](python.md) 迁移。
@@ -149,7 +149,7 @@ convention = "google"
 - 行宽只在 `pyproject.toml` 的 `[tool.ruff] line-length` 定义一处（ruff format 与 ruff check 共用），不再有 black/isort/flake8 三处同步问题。
 - 启用：`uv run pre-commit install`（新 clone 跑一次装钩子）；存量项目全量过一遍 `uv run pre-commit run --all-files`。
 
-## 六、多环境配置（出现多套被测环境时）
+## 多环境配置（出现多套被测环境时）
 
 - 三层载体：环境无关 → `config/settings.yaml`；环境差异 → `config/environments.yaml`；敏感值 → `.env.<env>` / CI 密钥；本机覆盖 → `config/environments.<env>.local.yaml`（gitignore）。
 - 八段模型：`http` / `web` / `db` / `data` / `auth` / `external` / `capabilities` / `limits`，主机、超时、账号池、数据域、DB 连接、外部依赖模式、能力开关、并发限流全部进配置，不进代码。
@@ -160,7 +160,7 @@ convention = "google"
 - 单环境项目不建 `environments.yaml`，继续走 `APP_API_BASE_URL` 回退。
 - 完整规则（YAML 模板、`utils/env_config.py` 代码、conftest 装配、报告环境标识、CI 跑法、迁移与红线）查 `autotest:pytest-autotest` 的 environment-config reference。
 
-## 七、AC 样例变异门（触发 story 必产）
+## AC 样例变异门（触发 story 必产）
 
 - 触发条件：story 的 AC 可举出具体输入/期望样例，或测试需要结果锚点时，按 `autotest:test-design` 产 `ac-examples.json` 与 runner。
 - 骨架初始化落 `tests/mutation/examples/`（`.gitkeep`）与 `tests/mutation/runner/test_ac_mutation.py`；runner 模板从 `autotest:test-design` 的 `assets/test_ac_mutation.py` 拷贝，不自行重写。

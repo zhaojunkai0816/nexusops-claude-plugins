@@ -8,7 +8,7 @@ user-invocable: false
 
 hook 是事件驱动的确定性自动化。它不做语义判断；观测与注入型不阻塞事件链，门禁型只在确定违规时拒绝；自身失败一律静默。需要模型理解的判断写成 skill，确定性的检查与路由写成 hook 加脚本。
 
-## 一、先判是否该用 hook
+## 先判是否该用 hook
 
 - 事件发生就必须自动跑，结果可机械判定，才用 hook。
 - 需要 LLM 语义判断、文案质量、架构取舍，写成 skill 或评审，不写成 hook。
@@ -16,7 +16,7 @@ hook 是事件驱动的确定性自动化。它不做语义判断；观测与注
 - 先判用途：观测型只记录与提醒，注入型给模型补上下文，门禁型在确定违规时拒绝。三者失败语义不同。
 - 不为「可能有用」注册常驻 hook。hook 在每次事件都 spawn 进程，静默退出不等于零成本。
 
-## 二、事件与 matcher
+## 事件与 matcher
 
 - 跨工具共有事件：`PostToolUse`、`SessionStart`、`Stop`、`PreToolUse`、`PostToolUseFailure`、`UserPromptSubmit`。
 - 仅 Claude Code：`PreCompact`、`Notification`。关键路径不建在仅 Claude Code 的事件上。
@@ -25,7 +25,7 @@ hook 是事件驱动的确定性自动化。它不做语义判断；观测与注
 - matcher 写工具名或通配，不用路径过滤。路径过滤在脚本内做。
 - 事件与 matcher 的完整表读 [events.md](references/events.md)；跨工具差异读 [cross-tool.md](references/cross-tool.md)。
 
-## 三、hooks.json 结构
+## hooks.json 结构
 
 - `hooks` 键下按事件分组，每组一个 `matcher` 与 `hooks` 数组。
 - 每条 hook 写 `type: command`、`command`、`timeout`、`shell`、`onFailure`、可选 `statusMessage`。
@@ -36,7 +36,7 @@ hook 是事件驱动的确定性自动化。它不做语义判断；观测与注
 - `async: true` 只用于不阻塞的观测；门禁与注入不能用 async，否则结果来不及生效。
 - `once` 只在 skill frontmatter 声明的 hooks 上生效，插件 hooks 用会话状态自己去重。
 
-## 四、输入协议
+## 输入协议
 
 - stdin 一次读完再解析。公共字段有 `session_id`、`hook_event_name`、`cwd`、`transcript_path`、`permission_mode`。
 - 工具事件另有 `tool_name`、`tool_input`、`tool_use_id`、`tool_response`。
@@ -46,7 +46,7 @@ hook 是事件驱动的确定性自动化。它不做语义判断；观测与注
 - Windows 路径反斜杠归一正斜杠后再用。
 - 事件字段与 payload 示例读 [protocol.md](references/protocol.md)。
 
-## 五、失败静默与门禁
+## 失败静默与门禁
 
 hook 脚本绝不因自身失败阻塞 Claude：
 
@@ -61,7 +61,7 @@ hook 脚本绝不因自身失败阻塞 Claude：
 
 细则读 [fail-open.md](references/fail-open.md)。
 
-## 六、输出协议
+## 输出协议
 
 - 退出码：`0` 成功；`2` 阻止，仅对支持阻止的事件有效；其他按非阻塞错误处理。
 - 要结构化控制就走 stdout 单行 JSON 并退出 `0`。stdout 除该 JSON 外不打印其他内容。
@@ -70,7 +70,7 @@ hook 脚本绝不因自身失败阻塞 Claude：
 - 跨工具优先用 `permissionDecision` JSON。ZCode 的 `PostToolUse` 没有 exit 2 语义，红线降级为 `additionalContext` 加 exit `0`。
 - 输出字段、各事件可用的决策控制与预算读 [protocol.md](references/protocol.md)。
 
-## 七、脚本与 stdin
+## 脚本与 stdin
 
 - 解释器走解析链：`command -v python3 || python || py`，逐个 `--version` 探测，跳过商店 stub。禁硬编码单名。
 - stdin JSON 保留 snake_case alias：`tool_input.file_path`、`stop_hook_active`、`cwd`。
@@ -78,14 +78,14 @@ hook 脚本绝不因自身失败阻塞 Claude：
 - hook 日志走 CLI（`nexusops-host` 内置），插件侧禁带 hook 日志库副本。
 - 状态写会话临时目录，不写插件安装目录。插件更新后安装路径会变。
 
-## 八、测试
+## 测试
 
 - 每条 hook 行为配一条经过包装器的用例：喂 payload 给 `.sh`，断言退出码与输出。
 - 覆盖正常路径、缺字段、坏 JSON、超时、权限不足。
 - 门禁型补一条「判定过程失败仍放行」的用例。
 - 包装器预检分支与引擎检查一一对应，不留未测分支。
 
-## 九、自检
+## 自检
 
 - [ ] 这条 hook 确实是确定性、事件驱动、无 LLM 判断。
 - [ ] 用途判对：观测、注入或门禁，失败语义与用途一致。

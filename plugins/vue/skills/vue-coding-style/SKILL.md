@@ -8,9 +8,9 @@ paths:
 
 # Vue 前端编码方法论
 
-Vue 编码单一入口：SFC、命名、目录、路由、lint、注释与组合式写法都在本篇。状态管理、性能、组件测试的细则按需加载对应 skill。基线 Vue 3 组合式 API；Vue 2 / options 存量按「十二、存量迁移」处理。
+Vue 编码单一入口：SFC、命名、目录、路由、lint、注释与组合式写法都在本篇。状态管理、性能、组件测试的细则按需加载对应 skill。基线 Vue 3 组合式 API；Vue 2 / options 存量按「存量迁移」处理。
 
-## 一、目录与落位
+## 目录与落位
 
 ```
 src/
@@ -19,7 +19,7 @@ src/
 ├── composables/  # 跨页面 composable
 ├── layouts/
 ├── router/       # modules/ 按域 + guards.ts
-├── stores/       # 全局状态（归属见第六节）
+├── stores/       # 全局状态（归属见「状态管理」）
 ├── styles/       # 全局样式与设计 token
 ├── types/        # 后端契约类型
 ├── utils/        # 与业务无关的工具
@@ -38,7 +38,7 @@ src/
 - 公共组件用 `components/Foo/` 下 `Foo.vue` 加 `index.ts`，引用方固定 `@/components/Foo`。
 - 文件路由框架沿用框架目录（Nuxt `pages/`、Umi `src/pages/`、Next `app/`），域名目录就地组织，不另建 `views/`。顶层共享与依赖方向不变。
 
-## 二、规范优先级
+## 规范优先级
 
 项目既有约定优先，本规范只补没覆盖的部分：
 
@@ -53,7 +53,7 @@ src/
 - `views/` 单向依赖。
 - 参数 ≤4。
 
-## 三、SFC 与 script 结构
+## SFC 与 script 结构
 
 单文件组件固定 `template` → `script setup` → `style scoped`，全局样式只进 `styles/`。
 
@@ -72,7 +72,7 @@ props/emits 必类型化：
 - props 用 `defineProps<{...}>()` 配 `withDefaults` 给默认值。
 - emits 用 `defineEmits<{ 'event-name': [arg: Type] }>()`，类型精确到事件参数元组。
 
-## 四、命名与跨 OS 大小写
+## 命名与跨 OS 大小写
 
 - 组件 PascalCase 多词。
 - composable、store 用 `use` 前缀。
@@ -80,7 +80,7 @@ props/emits 必类型化：
 
 import 路径大小写必须与文件名逐字一致。macOS 默认不区分大小写，Linux 区分；本机跑通不代表 CI 能找到模块。改文件名时全局搜旧名。
 
-## 五、组件写法
+## 组件写法
 
 ### 组件库选型
 
@@ -115,15 +115,15 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 - 存量缺失即债，改到哪个组件补哪个；新增代码不留缺失。
 - 组件库吞 testid 时按 `autotest:pytest-autotest` 的「选器优先级」处理。
 
-## 六、状态管理
+## 状态管理
 
 - 只本页用：组件 ref 或 composable。
 - 跨页：提升到全局 store，默认 Pinia（Vue 3 官方状态库）；Vuex 只做存量迁移，不新建。
-- 有状态逻辑要复用：封装 composable，落点同第一节。
+- 有状态逻辑要复用：封装 composable，落点同「目录与落位」。
 - 就近优先，提升是例外。
 - store 写法细则加载 `vue:vue-pinia`。
 
-## 七、就近 API
+## 就近 API
 
 页面或组件专属 API 与唯一消费者放一起，跨域复用才提公共 `services/`：
 
@@ -133,20 +133,20 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 项目接入 OpenAPI 契约生成时，接口类型 alias 自 `src/api/schema.gen.ts` 起友好名。禁手写接口镜像与逐字段 mapper；字段同构直接用生成物类型，仅真实形状分叉（单位换算、枚举转文案、分页结构、null 三态）在域内转换。无生成接线的项目不适用。
 
-## 八、路由组织
+## 路由组织
 
 - 路由组件一律懒加载：`component: () => import('@/views/order/OrderList.vue')`。禁静态 import 进路由表，否则全部页面打进首屏 bundle。
 - 重型组件（图表、编辑器）用 `defineAsyncComponent`，性能依据加载 `vue:vue-performance`。
 - 根路径 redirect 到默认页，换入口只改一行。
 - 按域拆 `router/modules/`，守卫集中 `router/guards.ts`，不散在组件里。
 
-## 九、样式与 lint
+## 样式与 lint
 
 - 颜色、间距走项目设计 token 或组件库变量，禁裸 `style="color:#xxx"` 硬编码。
 - lint 关键规则、prettier 与分层边界以项目配置为准；本 skill 管编码判据，不复制配置。
 - 新项目按基线起步，已有配置以项目为准。
 
-## 十、注释三层与必覆盖对象
+## 注释三层与必覆盖对象
 
 按「会不会被 grep 到」分层，不写复述代码的废话注释：
 
@@ -173,7 +173,7 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 项目已有好样例时先 Grep 跟随写法；冷启动区域按本清单兜底。
 
-## 十一、分批编码与四步验证
+## 分批编码与四步验证
 
 每批改完跑四步验证，绿了再下一批。任一步红即返工当前批，不攒到最后。
 
@@ -197,11 +197,11 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 > 项目真实验证命令以项目现状为准；缺失时按通用命令形态（类型检查、lint、单测）执行，不凭记忆臆造。涉及交互、样式补可视化验证。
 
-## 十二、存量迁移（Vue 2 / options API）
+## 存量迁移（Vue 2 / options API）
 
 只改到 Vue 2 或 options API 存量组件时读 [`references/vue2-migration.md`](references/vue2-migration.md)：只维护不新增、改到即迁、迁移期 options 顺序与全局 API mapping 替换。新项目、纯 Vue 3 组合式代码不加载。
 
-## 十三、反模式
+## 反模式
 
 - 禁裸数组声明 props/emits，例如 `defineProps(['title'])`。丢类型后 TS 查不出漏传与错传。
 - 禁 `/deep/` 与 `>>>`。Vue 3 编译器不再支持，存量遗留静默失效。

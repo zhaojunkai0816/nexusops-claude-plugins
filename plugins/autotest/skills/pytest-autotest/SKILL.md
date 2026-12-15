@@ -23,7 +23,7 @@ paths:
 | 查规则红线（层边界/断言/建模/Allure/DB/目录） | 规则库 | [architecture.md](references/architecture.md) / [assertion-rules.md](references/assertion-rules.md) / [allure-rules.md](references/allure-rules.md) |
 | 配置多环境 / 切环境 / 账号池 / 能力门控 / 受保护环境 | 规则库 | [environment-config.md](references/environment-config.md) |
 
-## 一、AO 四层落地
+## AO 四层落地
 
 一次请求生命周期：`Test → Service → AO → APIClient → ApiResult`，跨步骤状态走 `TestContext`。
 
@@ -36,7 +36,7 @@ paths:
 
 依赖单向：Service → AO → APIClient。
 
-## 二、两层断言纪律
+## 两层断言纪律
 
 | 类别 | 函数族 | 行为 | 用在哪 |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ paths:
 - 验收：`grep -rn '^[[:space:]]*assert ' tests/ services/` 应为 0。
 - `unit_tests/` 与 `conftest.py` 除外，Hook P13 红线拦截反馈。
 
-## 三、Allure 分层标签（团队强制）
+## Allure 分层标签（团队强制）
 
 - API 测试用 `Epic` + `Feature` + `Story`（取自 requirements 同名），单测用 `suite` + `sub_suite`，禁混用。
 - Title 必填语义化，Severity 必标，id 必填唯一稳定。
@@ -66,12 +66,12 @@ paths:
 - attach 走项目工具不手写。
 - lint P01（ERROR 档）按层校验：API 测试查 title/severity/id，单测只查 title。
 
-## 四、DB 只读断言（若项目接了 DB）
+## DB 只读断言（若项目接了 DB）
 
 - 只在 API 不可信/不可见时用（软删除、审计字段、状态、关联表、计数）。
 - 只读红线：不写、不替代 API 做数据准备。
 
-## 五、用例设计（双入口，AC 是验收真相源）
+## 用例设计（双入口，AC 是验收真相源）
 
 - 按业务场景（非接口动作）组织，正向 / 负向 / 批量 / 边界 四类。
 - 需求侧（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补。
@@ -83,7 +83,7 @@ paths:
 - 对账禁静默遗漏，连矩阵都没有 = 字段校验没做。
 - 复用既有 AO/Service/Model，不重复造。
 
-## 六、接口与 E2E 验证
+## 接口与 E2E 验证
 
 - 后端在跑才能跑接口测试（按项目部署规则确认），pytest 命令形态（全量/按域 marker/冒烟/回归/e2e）以项目真实 marker 为准。
 - 测试作用域默认受影响集，按变更接口/受影响用例/marker 选择。

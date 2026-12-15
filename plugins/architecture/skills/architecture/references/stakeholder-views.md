@@ -4,7 +4,7 @@
 
 本视图不发明新模型,只从有证据的现状或目标模型中选取并裁剪视图,让每个受众看到合适的细节层级。
 
-模型来源:[system-modeling.md](system-modeling.md)、[flow-mapping.md](flow-mapping.md)、[deployment-topology.md](deployment-topology.md)、[evolution-planner.md](evolution-planner.md)、[risk-review.md](risk-review.md) 的产物。尚无模型时先进 [system-modeling.md](system-modeling.md) 建模,再回本视图裁剪,不用受众视图替代建模入口。
+模型来源:[system-modeling.md](system-modeling.md)、[flow-mapping.md](flow-mapping.md)、[deployment-topology.md](deployment-topology.md)、[evolution-planner.md](evolution-planner.md)、[risk-review.md](risk-review.md) 的产物。尚无模型时先进 system-modeling.md 建模,再回本视图裁剪,不用受众视图替代建模入口。
 
 ## 受众裁剪矩阵
 

@@ -33,6 +33,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill 按任务选一个：写 epic `_index.md` 加载 `product-design:pm-prd`；拆 story 加载 `product-design:pm-story-split`；只脑暴加载 `product-design:pm-brainstorm`。
 - 判断需求进哪条链时读 `product-design:requirements-design` 正文，不预载。
 

@@ -2,7 +2,7 @@
 
 > 管「初始化用什么、钉什么版本、必配什么、工具链纪律」；编码方法论（How）归 go 插件的方法论 skill（如 `go:go-coding-style`），本文件单向引用不复制。完整模板查 本文件「Makefile 模板」节 与 本文件「golangci-lint 配置」节、`go:go-coding-style` 的 `references/service-layout.md`。
 
-## 一、版本基线
+## 版本基线
 
 | 类别 | 组件 | 版本基线 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@
 - 禁：为小工具引入大依赖（标准库能替代就替代）、`replace` 指向本地路径后提交（临时 replace 必须移除，或写明原因与期限）、手改 `go.sum`、硬编码版本到 Makefile/CI 而与 `go.mod` 不一致。
 - 初始化或调整 lint 配置时读 本文件「golangci-lint 配置」节。
 
-## 二、必配清单（硬要求）
+## 必配清单（硬要求）
 
 ### 2.1 模块与版本
 
@@ -114,16 +114,16 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 - `/healthz`（liveness）与 `/readyz`（readiness）分离。
 - Prometheus RED 指标；`/metrics` 不暴露公网。
 
-## 三、对账扫描面
+## 对账扫描面
 
 - 读 `go.mod` 的 module / go / toolchain 与依赖、`go.sum`、`sqlc.yaml`、Makefile 目标。
 - 另读 Dockerfile、`cmd/` / `internal/` 目录骨架与测试 build tag。
 
-## 四、冒烟验证
+## 冒烟验证
 
 `gofmt -l .` 无输出 → `go vet ./...` → `go build ./...` → `go test -race ./...` → 起服务探 `/healthz` → `docker build`。
 
-## 五、新项目初始化顺序
+## 新项目初始化顺序
 
 1. AskUserQuestion 确认：服务形态（HTTP / gRPC / CLI / worker）、Go 版本、路由与数据访问是否按基线。
 2. 落 `go.mod` + 目录骨架 + `Makefile` + `Dockerfile` + `.env.example`。
@@ -131,7 +131,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 4. 跑冒烟：`make check` + 起服务探 `/healthz` + `docker build`。
 5. 指路：编码加载 `go:go-coding-style`（门禁命令以项目 rules 为准）；AI 上下文跑 `/harness:project-new`；交付走 `/agile-dev:director`。
 
-## 六、对账 Checklist（存量项目）
+## 对账 Checklist（存量项目）
 
 - [ ] `go.mod` 的 `go` / `toolchain` 与 CI / Dockerfile 构建镜像一致。
 - [ ] `go.sum` 入库，`go mod tidy` 零漂移。
@@ -144,7 +144,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 - [ ] 有 health/readiness 与结构化日志。
 - [ ] 生成代码（sqlc/proto）有漂移门。
 
-## 七、专属红线
+## 专属红线
 
 - 未启用 golangci-lint 不硬装，`go vet` 已覆盖主要确定性缺陷；启用时配置与 CI 版本 pin。
 - 测试必须有 `-race`，集成测试用 build tag。
@@ -169,7 +169,7 @@ distroless 在 `gcr.io`（非 Docker Hub）：团队镜像源只代理 Docker Hu
 
 > 只在项目决定启用 golangci-lint、或调整既有 lint 配置时读。项目已有 `.golangci.yml` 时以项目为准，不照抄本文件覆盖。
 
-### 一、先确认版本与现状
+### 先确认版本与现状
 
 ```bash
 golangci-lint version          # 确认 v1 还是 v2
@@ -181,7 +181,7 @@ golangci-lint config verify    # 校验配置合法（v2）
 - 新项目先 `golangci-lint config init` 生成与版本匹配的默认配置，再按下面原则裁剪。
 - 存量项目从 v1 升 v2 用官方 `golangci-lint migrate`，不手改键名。
 
-### 二、启用原则
+### 启用原则
 
 1. 默认集优先：v2 的 `default: standard` 已含 `errcheck`、`govet`、`ineffassign`、`staticcheck`、`unused`，先跑默认，别一上来全开。
 2. 只加能稳定抓真问题的 linter：
@@ -194,13 +194,13 @@ golangci-lint config verify    # 校验配置合法（v2）
 4. 生成代码排除：sqlc、protobuf 生成目录加 `exclusions`，否则全量报错。
 5. 测试文件放宽：`_test.go` 可放宽 `errcheck` 等与测试写法相关的规则，但不关 `bodyclose`。
 
-### 三、最小可用配置（v2 形态示意）
+### 最小可用配置（v2 形态示意）
 
 完整文件：[`assets/go/.golangci.yml`](../assets/go/.golangci.yml)。
 
 > 键名随 golangci-lint 版本演进，落盘前用 `golangci-lint config verify` 验证。
 
-### 四、接入 Gate 与 CI
+### 接入 Gate 与 CI
 
 ```bash
 golangci-lint run ./...              # 本地全量
@@ -215,11 +215,11 @@ golangci-lint run ./internal/...     # 受影响包
 
 > 只在初始化项目或改造构建入口时读。项目已有 `Makefile` 或 `Taskfile` 时跟随项目，不强行替换。
 
-### 一、最小目标集
+### 最小目标集
 
 完整文件：[`assets/go/Makefile`](../assets/go/Makefile)，含最小目标集、服务/CLI 构建与迁移生成目标。
 
-### 二、服务与 CLI 构建
+### 服务与 CLI 构建
 
 服务与 CLI 构建目标在同一 `Makefile` 的 `build-server` / `build-cli`。
 
@@ -228,7 +228,7 @@ golangci-lint run ./internal/...     # 受影响包
 - 交叉编译与多架构交给 CI 或 release 工具（如 GoReleaser），Makefile 只保本机构建。
 - `CGO_ENABLED=0` 只用于确实不依赖 CGO 的产物，需要竞态检测或 cgo 依赖时不要全局设。
 
-### 三、迁移与生成
+### 迁移与生成
 
 迁移与生成目标在同一 `Makefile` 的 `migrate-up` / `migrate-down` / `sqlc` / `generate`。
 
@@ -236,7 +236,7 @@ golangci-lint run ./internal/...     # 受影响包
 - `sqlc` 的版本 pin 在 Makefile 或 `tools.go`。
 - `generate` 后 CI 用 `git diff --exit-code` 拦生成物漂移。
 
-### 四、CI 调用
+### CI 调用
 
 ```yaml
 - run: make fmt-check vet build test-race

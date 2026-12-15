@@ -1,6 +1,6 @@
 # 审计字段自动填充 + 乐观锁 + 软删除
 
-## 一、标准审计字段
+## 标准审计字段
 
 表内统一一组审计列（列 snake_case、字段 camelCase）：
 
@@ -18,7 +18,7 @@
 - 例：只增、只改某状态列的表不设 updated_by、updated_at、record_ver。
 - 删减时 PO 注释说明原因：不为没必要的表背乐观锁、审计更新成本。
 
-## 二、MetaObjectHandler（项目自建）
+## MetaObjectHandler（项目自建）
 
 ```java
 public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
@@ -55,7 +55,7 @@ public class MybatisPlusMetaObjectHandler implements MetaObjectHandler {
 - 字段名要与 PO `@TableField(fill=...)` 的 Java 字段名一一对应，否则 strictFill 找不到 TableInfo 元数据不生效。
 - 注册为 Bean 见 [config.md](config.md)。
 
-## 三、PO 注解
+## PO 注解
 
 ```java
 /** 主键：雪花 ID，MP 生成，不依赖 DB 自增 */
@@ -95,7 +95,7 @@ private Integer deleted;
   - 雪花 ID 出参到前端注意 JS 精度丢失，序列化为 String。
 - 所有 `@TableField` 显式给 value（snake_case 列名），禁依赖驼峰隐射。
 
-## 四、兜底语义
+## 兜底语义
 
 - 未登录用户：createdBy/updatedBy 填 null（不抛异常），deleted/recordVer/时间照填。
 - 禁业务代码手动 set 审计字段（MetaObjectHandler 统一）。
@@ -105,7 +105,7 @@ private Integer deleted;
 - [ ] PO fill 注解字段与 strictFill 声明一一对应（不一致静默不生效）。
 - [ ] 雪花 ID 出参序列化为 String（JS 精度）。
 
-## 五、踩坑与正反例
+## 踩坑与正反例
 
 - 反例：业务代码手动 `set(createdBy, ...)`。后果：与 MetaObjectHandler 双写，口径不一致。正例：全部交给处理器自动填充。
 - 反例：PO `@TableField(fill=...)` 的 Java 字段名与 strictFill 声明的字段名不一致。后果：strictFill 找不到 TableInfo 元数据，静默不填充。正例：字段名逐字对应。

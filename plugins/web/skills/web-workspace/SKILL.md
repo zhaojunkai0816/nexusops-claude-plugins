@@ -8,7 +8,7 @@ user-invocable: false
 
 管 pnpm workspace 多包前端的工程裁定：形态判定、安装、依赖方向、包形态、Gate 圈范围。pnpm 语法查官方文档，本 skill 只写团队裁定。单包项目（根无 `pnpm-workspace.yaml`）不适用本 skill，直接回单包方法论。
 
-## 一、形态判定（动手前先做）
+## 形态判定（动手前先做）
 
 读 `pnpm-workspace.yaml` 与根 package.json 判形态，后续纪律按形态执行：
 
@@ -21,20 +21,20 @@ user-invocable: false
 - 两种形态纪律同一套，差别只在应用代码位置；重形态里应用也是 `--filter` 对象。
 - 目录既非根兼应用也非 apps+packages（嵌套 / 变体）→ 按最近形态执行，差异写进任务汇报。
 
-## 二、安装纪律
+## 安装纪律
 
 - 一切依赖操作在 workspace 根执行：全仓 `pnpm install`；给指定包装 `pnpm --filter <包名> add <依赖>`。
 - 禁进包目录内跑 `pnpm install` / `npm install` / `yarn add`：产生包内独立 node_modules 与第二份 lockfile，全仓 lockfile 漂移。
 - lockfile 唯一（workspace 根一份）。发现包内出现 `package-lock.json` / `yarn.lock` / 第二份 `pnpm-lock.yaml` → 删掉，回根重装对账。
 
-## 三、依赖方向
+## 依赖方向
 
 - 共享包依赖声明用 `workspace:*` 协议。
 - 方向单向：应用 → 共享包；共享包之间有真实复用才互依，禁为「以后可能复用」预建依赖。
 - 出现环 = 拆包信号：把公共部分下沉为新共享包，不在环上补丁。
 - 共享包禁反向依赖应用代码；用 `eslint-plugin-boundaries` + `import/no-cycle` 与单包分层同机强制。
 
-## 四、包边界设计
+## 包边界设计
 
 新代码归属逐级上提、禁跳级：
 
@@ -55,13 +55,13 @@ user-invocable: false
 - 应用共享层被第二个应用需要（复制或跨应用引用）→ 下沉为共享包。
 - 包只剩一个消费者、或与另一包总同时改 → 合并或收回应用内，不留空壳包。
 
-## 五、包契约与形态
+## 包契约与形态
 
 - `exports` 只暴露消费方实际 import 的面，包内目录结构不进契约；改 `exports` 视同改公共 API，跑依赖方的 Gate。
 - 共享包默认 source package：`exports` 直出源码，无 build 脚本、无独立 tsconfig，编译由消费方构建器承担。
 - 只有要独立发布 registry 或被 workspace 外项目消费时才升级 built package。
 
-## 六、Gate 按包圈范围
+## Gate 按包圈范围
 
 - 内环 Gate（type-check / lint / 单测）按受影响包收敛：`pnpm --filter <改动包>... run <gate>`（`...` 圈改动包加依赖它的包），不全仓跑。
 - 受影响包拿不准 → 全量跑一遍，不猜。

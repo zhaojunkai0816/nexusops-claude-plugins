@@ -2,7 +2,7 @@
 
 > 新建 CLI 或改造命令树时读；项目已有 CLI 框架时跟随。
 
-## 一、目录
+## 目录
 
 ```text
 cmd/<cli>/main.go          # 只调 cli.Execute()
@@ -12,7 +12,7 @@ internal/cli/config.go     # 配置合并
 internal/<domain>/         # 命令复用的业务逻辑
 ```
 
-## 二、main.go
+## main.go
 
 ```go
 package main
@@ -28,7 +28,7 @@ func main() {
 }
 ```
 
-## 三、root.go
+## root.go
 
 ```go
 package cli
@@ -91,7 +91,7 @@ func exitCode(err error) int {
 - 错误由 CLI 自己打印一次。
 - 全局 flag 挂 `PersistentFlags`，子命令继承。
 
-## 四、子命令
+## 子命令
 
 ```go
 func newIssueCmd(g *globalOptions) *cobra.Command {
@@ -132,7 +132,7 @@ func newIssueListCmd(g *globalOptions) *cobra.Command {
 }
 ```
 
-## 五、配置合并
+## 配置合并
 
 ```go
 type Config struct {
@@ -164,7 +164,7 @@ func loadConfig(g *globalOptions) (Config, error) {
 
 优先级：flag → env → file → default，凭据只从环境变量或密钥链读。
 
-## 六、输出
+## 输出
 
 ```go
 func printIssues(w io.Writer, issues []Issue, asJSON bool) error {

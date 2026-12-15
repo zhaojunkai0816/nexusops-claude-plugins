@@ -12,7 +12,7 @@ paths:
 
 HTTP 契约归 `go:go-api-design`，本 skill 只管 gRPC 的 proto 契约与错误映射。
 
-## 一、proto 契约
+## proto 契约
 
 设计或评审 proto 前必读 [proto-contract.md](references/proto-contract.md) 的「proto 骨架」与「兼容规则」；只改 handler、不动 proto 时不预载。
 
@@ -25,7 +25,7 @@ HTTP 契约归 `go:go-api-design`，本 skill 只管 gRPC 的 proto 契约与错
 - 「是否设置」用 proto3 `optional` 表达，不要用零值兼表「未设置」与「空」。
 - 时间用 `google.protobuf.Timestamp`，ID 用 string，不自定义裸 int64 时间戳。
 
-## 二、代码生成
+## 代码生成
 
 - 基线用 buf：`buf.yaml` 加 `buf.gen.yaml` 统一 lint、breaking 检查与生成。
 - 项目已用 protoc 就跟随，不混两套。
@@ -34,7 +34,7 @@ HTTP 契约归 `go:go-api-design`，本 skill 只管 gRPC 的 proto 契约与错
 - 生成命令写进 Makefile 或 `go generate`，版本 pin。
 - `protoc-gen-go` / `protoc-gen-go-grpc` 版本与 `google.golang.org/grpc` 匹配，不写 `latest`。
 
-## 三、服务端
+## 服务端
 
 - 服务端 struct 嵌入 `pb.UnimplementedIssueServiceServer`，未实现的方法返回 `Unimplemented`。
 - service struct 持业务依赖，由构造函数注入；handler 里不连库。
@@ -42,7 +42,7 @@ HTTP 契约归 `go:go-api-design`，本 skill 只管 gRPC 的 proto 契约与错
 - deadline 必传：从 `ctx` 取出传给下游，下游调用带 `context.WithTimeout`。
 - 认证 token、request id 走 metadata；业务数据不塞 metadata。
 
-## 四、错误映射
+## 错误映射
 
 - 错误用 `status` 加 `codes` 返回，例如 `status.Error(codes.NotFound, "issue not found")`；不返回裸 `errors.New`。
 - 稳定机器码用 `errdetails.ErrorInfo`（`Reason` + `Domain` + metadata），业务码不塞进 message 字符串。
@@ -52,14 +52,14 @@ HTTP 契约归 `go:go-api-design`，本 skill 只管 gRPC 的 proto 契约与错
 
 建或改错误映射体系时必读 [proto-contract.md](references/proto-contract.md) 的「服务端错误映射」与「拦截器」模板；单个 handler 按已有 switch 返回时不预载。
 
-## 五、超时与流式
+## 超时与流式
 
 - 每次调用带 `context.WithTimeout`，默认超时来自配置，不无限等。
 - 服务端流在 `ctx.Done()` 退出，客户端断开要停止生产。
 - 流式发送无界会打爆内存，按消费速度生产，必要时限流。
 - 双向流明确半关闭语义与错误传播；一个方向出错就取消整个流。
 
-## 六、grpc-gateway（可选）
+## grpc-gateway（可选）
 
 - REST 兼容入口用 `grpc-gateway` 生成反向代理。
 - HTTP 契约与 proto 同源，不手写两套 DTO。

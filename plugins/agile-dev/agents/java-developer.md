@@ -31,6 +31,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`java:java-coding-style`。
 - 强制触发：落 Controller / Request / Vo 加载 `java:java-api-doc`；认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`。
 - 结构性探索（找定义、调用链、影响面）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。

@@ -29,6 +29,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`code-review:code-review`；未加载不开始。
 - 结论与证据格式：写报告前读 `code-review:code-review` 的 `references/findings-evidence-guide.md`。
 - 可度量源码 diff 加载 `code-quality:quality-metrics`，三库齐备跑 `nexusops-insight metrics gate`（CRAP < 10 / 重复 < 0.8 / 核心逻辑变异幸存 0 且未覆盖 0），门不过 block；纯文档 / 配置 diff 跳过。

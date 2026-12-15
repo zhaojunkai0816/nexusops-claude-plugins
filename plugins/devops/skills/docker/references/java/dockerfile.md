@@ -6,13 +6,13 @@
 
 > 同族同构约定：基础镜像架构差异两形态二选一，单文件 `ARG RUNTIME_IMAGE=<国内源全称>` + compose `build.args`/构建脚本按目标架构注入（跨架构出包/换机共用唯一 Dockerfile 的推荐形态），或多文件变体（`Dockerfile` 生产 amd64 / `Dockerfile.dev.arm64` / `Dockerfile.dev.amd64` 本机固定机型）。文件头注释放「生产 vs dev」差异对照表。禁写死单一架构 FROM 全称作唯一 Dockerfile。
 
-## 一、构建产物模式：宿主构建 + 镜像只 COPY
+## 构建产物模式：宿主构建 + 镜像只 COPY
 
 Java 镜像固定走宿主构建模式：宿主 `mvn package` 产出 app.jar，Dockerfile 只 `COPY` 产物、不在镜像内编译，构建快、上下文小、镜像层薄。代价是依赖宿主工具链版本一致（CI 里由流水线统一构建）。前端的多阶段镜像内构建模式见 [`../nginx/deploy.md`](../nginx/deploy.md)『进镜像两种模式』节。
 
 配套红线：`.dockerignore` 与模式配套，排除源码与构建中间物加速上下文传输，但必须保留 `target/app.jar`（漏保留产物 → build 直接失败）。排除清单随模板库 `dockerignore` 条目交付。
 
-## 二、Java 镜像规范
+## Java 镜像规范
 
 - 非 root 固定 UID/GID 1001：建 `app` 用户 + 末尾 `USER app`。UID 固定（不随机）是为了挂载卷属主可预期。
   - 基础镜像决定语法：alpine 用 `addgroup -S -g 1001 app && adduser -S -u 1001 -G app app`。
@@ -27,7 +27,7 @@ Java 镜像固定走宿主构建模式：宿主 `mvn package` 产出 app.jar，D
 - 基础镜像经 ARG 注入（双架构关键）：`ARG RUNTIME_IMAGE=<国内源 amd64 全称>` 置顶 + `FROM ${RUNTIME_IMAGE}`，本机构建用默认值，跨架构出包/换机由构建方覆盖（compose `build.args` 或构建脚本 `--build-arg`，值按目标架构带 `-linuxarm64` 后缀，见 [`../docker-images.md`](../docker-images.md)『应用镜像交叉构建』节）。禁写死单一架构 FROM 全称作唯一 Dockerfile，arm64 机写 amd64 tag（或反之）直接拉错架构。
 - 多模块 jar 路径：`COPY <module>-web/target/app.jar app.jar`（Maven finalName=app）。`.dockerignore` 保留该产物（见上文配套红线）。
 
-## 三、红线与豁免
+## 红线与豁免
 
 - 禁 FROM `:latest`（版本漂移不可复现）、禁 `@sha256:` digest 锁定（代理源淘汰旧 digest 直接构建失败）。豁免边界见 [`../docker-images.md`](../docker-images.md)『版本纪律』节。
 - 禁 `# syntax=` 解析器指令：它去 Docker Hub 拉 BuildKit frontend，国内网络直接超时卡死构建。需要新特性就升级本机 Docker，不加指令。

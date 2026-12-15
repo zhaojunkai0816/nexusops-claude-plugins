@@ -2,7 +2,7 @@
 
 > 项目还没配文档基建（Grep pom 无 `springdoc` 命中）时按本模板自建。已有基建的项目只对齐注解纪律与配置项，不重复引依赖。类名/包名/业务名按项目改，联系人写团队占位不硬编码个人信息。
 
-## 一、依赖与版本（父 pom 统一管）
+## 依赖与版本（父 pom 统一管）
 
 新项目（Boot 4，springdoc 3.x），父 pom properties + dependencyManagement：
 
@@ -33,7 +33,7 @@ web 模块引 starter（版本号交给父 pom，不重复写）：
 
 - 只需 JSON 契约（不要 UI）时改 `springdoc-openapi-starter-webmvc-api`。
 
-## 二、OpenAPI Bean（base 类 starter 默认 Bean 口径）
+## OpenAPI Bean（base 类 starter 默认 Bean 口径）
 
 公共库和 starter 收口时照此口径：
 
@@ -69,7 +69,7 @@ public class SwaggerConfig {
 - 两个条件守卫缺一不可：`@ConditionalOnProperty` 管环境开关，生产关文档即不装配；`@ConditionalOnMissingBean` 管下游覆盖点。
 - 可加 `@PostConstruct` 打印访问地址（`/swagger-ui/index.html`），`log.debug` 级别。
 
-## 三、下游定制：Bearer SecurityScheme（联调免手贴 token）
+## 下游定制：Bearer SecurityScheme（联调免手贴 token）
 
 需要登录态调试的项目，自声明 OpenAPI Bean（盖掉默认）加 SecurityScheme：
 
@@ -90,7 +90,7 @@ public OpenAPI openApi() {
 
 > 免登录的项目不配，不为配而配。多模块按业务分组可加 `GroupedOpenApi`（`group()` + `pathsToMatch()`），按需。
 
-## 四、yml 配置（dev 开 / prod 关）
+## yml 配置（dev 开 / prod 关）
 
 dev/local profile：
 
@@ -118,7 +118,7 @@ springdoc:
     enabled: false      # 关 UI，连带默认 SwaggerConfig 不装配（@ConditionalOnProperty）
 ```
 
-## 五、注解样例（Controller / Request）
+## 注解样例（Controller / Request）
 
 ```java
 @Tag(name = "订单管理")   // 文档分组名：中文业务域，不是类名直译

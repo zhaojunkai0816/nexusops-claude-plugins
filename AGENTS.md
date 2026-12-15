@@ -77,11 +77,12 @@ nexusops-plugins/
 - 分支基于当前集成分支：快进，无节点，哈希不变。
 - 落后、需要任务边界或分支已共享：`--no-ff`，原提交哈希不变，新增一个节点。
 - 项目有按哈希记录的溯源台账时，不用 rebase / squash，除非能对账。
+- 合回目标是 `dev`（集成分支）：**禁自动合并 master**，master 只在用户明确要求时合并与 push。
 - 合回用 `harness:worktree-integration` 自带脚本：先 `--check` 看事实，再选 `--ff` 或 `--merge`。
 
 ## 发版与提交
 
-提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；单提交发版、hook 硬门、署名与会话 id 注入见 [`plugin-development.md`](.claude/rules/plugin-development.md)「三、提交规范」。
+提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；单提交发版、hook 硬门、署名与会话 id 注入见 [`plugin-development.md`](.claude/rules/plugin-development.md)「提交规范」。
 
 ## 代码访问
 

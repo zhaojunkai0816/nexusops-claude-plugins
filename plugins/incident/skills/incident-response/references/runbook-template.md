@@ -1,6 +1,6 @@
 # 服务 runbook 模板（9 段式）
 
-> incident-response SKILL.md 三的模板。为凌晨 3 点的大脑写：命令可复制、链接可点、每步带验证。
+> incident-response SKILL.md「runbook（服务应急手册）」的模板。为凌晨 3 点的大脑写：命令可复制、链接可点、每步带验证。
 
 ## 完整模板
 

@@ -2,7 +2,7 @@
 
 > secure-coding SKILL.md 攻击面「认证授权」的展开。设计/实现认证授权功能时整节对照。
 
-## 一、密码存储
+## 密码存储
 
 - 哈希不加密：bcrypt（cost ≥10）/ Argon2id 是正解
 - 禁 MD5/SHA1/SHA256 裸哈希（太快，可彩虹表/爆破）
@@ -20,7 +20,7 @@ String hash = BCrypt.hashpw(password, BCrypt.gensalt(12));
 if (!BCrypt.checkpw(password, storedHash)) { /* 记失败计数 + 401 */ }
 ```
 
-## 二、JWT
+## JWT
 
 ### 该守的
 
@@ -53,7 +53,7 @@ if (!BCrypt.checkpw(password, storedHash)) { /* 记失败计数 + 401 */ }
 > 前端存 token：localStorage 有 XSS 风险，HttpOnly cookie 有 CSRF 风险。
 > 多数 Web 应用更优解是 cookie + HttpOnly + SameSite + CSRF 防御；API/移动端用 Bearer header + 短寿命。
 
-## 三、OAuth 2.0 / OIDC
+## OAuth 2.0 / OIDC
 
 - 公开客户端（SPA/移动端）必用 PKCE，防授权码拦截
 - `code_verifier` 随机 ≥43 字符，`code_challenge = BASE64URL(SHA256(verifier))`
@@ -64,7 +64,7 @@ if (!BCrypt.checkpw(password, storedHash)) { /* 记失败计数 + 401 */ }
 - scope 最小化申请
 - token 交换只发生在后端（client_secret 不进前端）
 
-## 四、会话管理
+## 会话管理
 
 - 会话 ID：服务端生成 ≥128bit 随机（CSPRNG），不重用、不含语义信息。
 - 登录后必须换新 session id，防 session fixation（攻击者预置 id 等受害者登录）。
@@ -73,7 +73,7 @@ if (!BCrypt.checkpw(password, storedHash)) { /* 记失败计数 + 401 */ }
 - 登出：服务端作废 session（不是只清客户端 cookie）+ 作废关联 refresh token。
 - 会话 cookie 配齐三属性（见 attack-surface-checklist.md「HTTP 安全头 / Cookie」节）。
 
-## 五、授权（Authentication ≠ Authorization）
+## 授权（Authentication ≠ Authorization）
 
 - 认证答「你是谁」，授权答「你能干什么」，过了认证不等于有权限。
 - 服务端逐资源校验：每个接口按 当前用户 × 目标资源 × 操作 判权（`user_id = ?` 进查询条件 / 注解 + 拦截器），不是只靠前端藏入口。
@@ -82,7 +82,7 @@ if (!BCrypt.checkpw(password, storedHash)) { /* 记失败计数 + 401 */ }
 - 权限默认拒绝（deny by default），新接口没配权限 = 不可访问。
 - 最小权限：DB 账号与应用权限分离（应用账号不给 DDL）、内部服务调用用服务身份而非用户透传凭证。
 
-## 六、限流与防滥用（对外 API 必配）
+## 限流与防滥用（对外 API 必配）
 
 - 维度组合：按 IP + 按用户/账号 + 按接口敏感度（登录/验证码/支付更严）。
 - 登录/找回密码/短信验证码接口：失败计数 + 指数退避 + 图形/行为验证码升级。

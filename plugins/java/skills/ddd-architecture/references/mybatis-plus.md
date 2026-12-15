@@ -3,7 +3,7 @@
 > 何时读：写或 review infra 层 DAO、搭 repo 四件套、生成代码验收时。与架构无关的 MP 能力（审计填充、JSON 列、全局装配、分页基础设施、版本迁移）见 `java:mybatis`。
 > 关联：枚举 code 边界转换见 `java:java-coding-style` 的 `references/enum-design.md`。
 
-## 一、repo 四件套结构
+## repo 四件套结构
 
 infra 层每个聚合一个 `repo/` 包，含四件套：
 
@@ -24,7 +24,7 @@ infra 层每个聚合一个 `repo/` 包，含四件套：
 > Repository 接口（`XxxRepository`）定义在 domain 层（依赖倒置：domain 定义「要什么数据」，infra 实现「怎么拿」），RepositoryImpl 在 infra 实现它。
 > 因此 Maven 多模块下是 infra 模块依赖 domain 模块；domain 依赖 infra 会与 implements 成环编译不过。两个方向的正误对照见 [`module-dependency.md`](module-dependency.md)。
 
-## 二、核心原则：RepositoryImpl 用 IService 查库，不直接用 Mapper
+## 核心原则：RepositoryImpl 用 IService 查库，不直接用 Mapper
 
 - RepositoryImpl 注入 `XxxService`（IService），用高阶方法查库。
 - Mapper 只被 ServiceImpl 持有，对 RepositoryImpl 不可见。
@@ -92,7 +92,7 @@ public class XxxRepositoryImpl implements XxxRepository {
 }
 ```
 
-## 三、Po ↔ Entity 转换
+## Po ↔ Entity 转换
 
 - Po（持久化对象，对应表）与 domain Entity 分离：RepositoryImpl 经 Converter（`XxxPoEntityConverter`）转换，对外暴露 Entity。
 - 后缀统一 `Po`（`TaskPo`、`TestPlanPo`），不写 `PO`（家族约定，全仓一致）。
@@ -102,14 +102,14 @@ public class XxxRepositoryImpl implements XxxRepository {
   - 手写 Converter 仅在 MapStruct 无法表达时例外，且必须在类 Javadoc 写明原因。
   - 枚举字段走 code 边界转换，见 `java:java-coding-style` 的 `references/enum-design.md`。
 
-## 四、跨表联查（JOIN）归层
+## 跨表联查（JOIN）归层
 
 - JOIN 是 Mapper 唯一例外：Wrapper 无法表达 JOIN，联查 SQL 放 Mapper（`@Select` 注解或 XML，只读侧、单聚合内）。
 - 返回单表 PO：JOIN 只做过滤、去重、排序，不跨表拼新结构。
 - 调用链仍收口：IService 声明方法加 ServiceImpl 透传 `baseMapper`，RepositoryImpl 依旧只注入 IService。
 - 多表查询的契约在 domain（Repository 接口方法），SQL 本体是技术实现只能落 infra（归层决策树：读 DB 归 infra）。
 
-## 五、LambdaQueryWrapper 要点
+## LambdaQueryWrapper 要点
 
 - 条件式传参：`.eq(condition, field, val)`，condition 为 false 时自动跳过，避免手写 if。
   - 如 `.like(StringUtils.isNotBlank(kw), XxxPo::getName, kw)`。
@@ -117,7 +117,7 @@ public class XxxRepositoryImpl implements XxxRepository {
   - 公共的 `buildQueryWrapper` 只拼 WHERE，排序由调用方追加。
 - select 优化：exists、count 只查 id 列（`.select(XxxPo::getId)`），少传数据。
 
-## 六、反模式
+## 反模式
 
 - 禁 RepositoryImpl 手写 SQL 字符串、拼 JDBC：走 wrapper 或 IService。
 - 禁一个 RepositoryImpl 操作多个聚合的 Po：一聚合一 repo 四件套。

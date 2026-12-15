@@ -6,7 +6,7 @@
 
 | 类型 | 组件 | 干什么 |
 | --- | --- | --- |
-| command | [/refactor:init](commands/harness-init.md) | 项目级规范初始化：`.claude/rules/refactoring.md` + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY 收口（每项目一次） |
+| command | [/refactor:init](commands/init.md) | 项目级规范初始化：`.claude/rules/refactoring.md` + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY 收口（每项目一次） |
 | command | [/refactor:start](commands/start.md) | 主编排：主会话当重构总监，八阶段（意图→前置→盘点→规则→计划→基线→执行→验证→收尾），三道人工门 |
 | command | [/refactor:specs](commands/specs.md) | 存量逆向需规：主会话当逆向编排者，盘点→提取（含债与优化收割）→交叉复核→翻译成 as-is 需规→忠实性三查，两道人工门；全程零代码改动，产物接 agile-dev 交付链 |
 | command | [/refactor:verify](commands/verify.md) | 独立验证：建议新会话跑——执行者不给自己开证明，重推导证据 + 脚本算判定 |

@@ -2,7 +2,7 @@
 
 > 设计或评审 proto、排查 gRPC 错误时读。
 
-## 一、proto 骨架
+## proto 骨架
 
 ```proto
 syntax = "proto3";
@@ -38,7 +38,7 @@ service IssueService {
 }
 ```
 
-## 二、兼容规则
+## 兼容规则
 
 | 变更 | 兼容 | 处理 |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ service IssueService {
 | 改枚举值编号 | 否 | 新增值，不复用 |
 | 改 RPC 方法签名 | 否 | 新方法 + 弃用旧方法 |
 
-## 三、buf 配置
+## buf 配置
 
 ```yaml
 # buf.yaml
@@ -86,7 +86,7 @@ buf generate
 git diff --exit-code
 ```
 
-## 四、服务端错误映射
+## 服务端错误映射
 
 ```go
 func (s *issueServer) GetIssue(ctx context.Context, req *pb.GetIssueRequest) (*pb.GetIssueResponse, error) {
@@ -122,7 +122,7 @@ st, _ = st.WithDetails(&errdetails.ErrorInfo{
 return st.Err()
 ```
 
-## 五、拦截器
+## 拦截器
 
 ```go
 srv := grpc.NewServer(
@@ -144,7 +144,7 @@ srv := grpc.NewServer(
 - 日志记录 method、code、latency、request id。
 - 不记录 message 敏感内容。
 
-## 六、客户端 deadline
+## 客户端 deadline
 
 ```go
 ctx, cancel := context.WithTimeout(ctx, 3*time.Second)

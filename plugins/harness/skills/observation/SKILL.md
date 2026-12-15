@@ -9,7 +9,7 @@ argument-hint: "<观测范围，如：上月报告 / 只看当前项目；可省
 
 前置：`nexusops-observability` 需 Node ≥24 在 PATH。CLI 缺失或台账为空时如实报告无法观测，不编造数字。安装：`npm i -g @nexusops/plugins-observability`。
 
-## 一、出报告
+## 出报告
 
 ```bash
 nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20] [--budget 30] [--project <项目根>] [--out FILE]
@@ -23,14 +23,14 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 台账为空：先查 observability 是否启用、`AINMM_OBS_ENABLED` 是否关闭，再如实报原因。
 - 「Token 成本与上下文水位」无数据但 skill 行有：observability 的 mod 未生效（版本不足或升级后未重启），如实标注，不影响前面几节。
 
-## 二、核对数据来源与覆盖
+## 核对数据来源与覆盖
 
 - 快照或意图覆盖率低：声明死 skill、漏触发、过度触发几节可信度受限，不硬凑结论。
 - observability mod 覆盖率低：声明 Token 成本与上下文水位样本薄、不可跨口径环比。
 - 纠正密度无数据：旧版 CLI 无 `friction` 子命令，或 self-improving 未上报，如实标注，不影响前面几节。
 - 覆盖率随新数据积累自然回升。
 
-## 三、读指标
+## 读指标
 
 口径由 CLI 钉死，模型只解释。样本底线：任何率值分母不足 20 个会话，标「样本不足」，不下结论。
 
@@ -53,19 +53,19 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 三类消费是 skill（模型调用）、skill-read（Read 直读）、agent（派子代理），报告里分列。
 - 意图分桶按关键词近似，宁可漏报不可误报；有编辑但 head 无变化，只算探索线索。
 
-## 四、报告分段
+## 报告分段
 
-报告栏目由 CLI 输出，模型只在「反馈建议」一节补写（写什么见第五节）。
+报告栏目由 CLI 输出，模型只在「反馈建议」一节补写（写什么见「写反馈建议与落盘」）。
 
 - `--budget` 默认 30；超限时压一行保留线索，全量传 `0`。
 
-## 五、写反馈建议与落盘
+## 写反馈建议与落盘
 
 - 每条写「指标行 → 现象 → 处置」三格，处置限四类：调 description、合并下线、分级调整、指路 `/harness:harness-optimize`。
 - 样本不足的行不下结论；每条必须能回指一行指标。
 - `--out` 已写就把反馈建议补进同一文件；否则整份写 `.claude/reports/harness/observation/`。
 
-## 六、反馈回路
+## 反馈回路
 
 | 信号 | 处置 |
 | --- | --- |
@@ -74,7 +74,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 | 死 skill | 先排除近期才装、场景少见；合并下线需用户确认 |
 | 工具失败的反复失败命令 | 修环境，或把前置检查写进项目 `/project-workspace` 命令 |
 | 工具失败的工具异常 | 核对使用姿势或环境 |
-| 工具失败的固化线索 | 判该知识该放项目还是进插件库（见第七节） |
+| 工具失败的固化线索 | 判该知识该放项目还是进插件库（见「跨项目反复出现的问题：该改插件」） |
 | outcome 存疑 | 跨 ≥2 会话全败且 ≥2 次，交 update 处置 |
 | 某层问题特别集中 | 按层补触发词、流程、知识或前置检查 |
 | 跨项目反复出现 | 同一层或 skill 跨 ≥2 项目 → 判该改插件还是留项目 |
@@ -84,7 +84,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 - 观测只列清单，不自动改；调优后同步版本、push、重启生效。
 - 下个窗口验证：漏触发该领域的零触发会话数应下降。
 
-## 七、跨项目反复出现的问题：该改插件
+## 跨项目反复出现的问题：该改插件
 
 同一类问题（某种反复纠正、某个 skill 的老毛病）在多个项目都出现，就不是单个项目的事，而是插件本身该改。查法：按项目各跑一次 `nexusops-observability report --project <项目根>`，比对「纠正密度」里这类问题出在哪一层、哪个 skill。
 
@@ -93,7 +93,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 3. 提议只给证据（出现在几个项目、多少条、一行例子）、改哪个文件、怎么改；不直接改插件库，也不自动提 PR。
 4. 维护者在插件仓按仓库发版流程改并发版；下一个观测周期再看这类问题是否变少。
 
-## 八、红线与局限
+## 红线与局限
 
 - 只出聚合指标与文件路径，不输出 prompt 明文或代码内容，不归因个人。
 - 台账、明细库在全局 `~/.nexusops/observation/`（权限 700/600），不进 git、不上传，仅本地按需人工查询。

@@ -11,7 +11,7 @@ paths:
 
 接口负载压测走 `performance:performance-testing`；本 skill 只管 Go 运行时内的 pprof、benchmark、trace 与逃逸分析。
 
-## 一、先问目标
+## 先问目标
 
 - 延迟：P95/P99 在哪儿超标，目标值多少。
 - 吞吐：饱和点在 CPU、IO、锁还是下游。
@@ -20,7 +20,7 @@ paths:
 
 没有目标就开 profile，只会看到无关热点，无法归因。
 
-## 二、pprof 入口
+## pprof 入口
 
 服务端暴露（仅内网或独立端口）：
 
@@ -42,7 +42,7 @@ go tool pprof 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=1'   # 按栈�
 
 block 与 mutex profile 取前要先开 `runtime.SetBlockProfileRate` / `SetMutexProfileFraction`，只在排障窗口开。取 profile 或判读时读 [pprof.md](references/pprof.md)，只写 benchmark 时不预载。
 
-## 三、pprof 判读
+## pprof 判读
 
 ```bash
 go tool pprof -top -cum profile.pb.gz        # 累计耗时
@@ -54,7 +54,7 @@ go tool pprof -http=:8080 profile.pb.gz      # 火焰图/调用图
 - 泄漏看 `inuse_space` 增长，分配热点看 `alloc_space`；goroutine 按栈聚合，找长期阻塞的栈。
 - 采样开关与 heap、goroutine、trace 的完整判读见 [pprof.md](references/pprof.md)。
 
-## 四、benchmark
+## benchmark
 
 ```go
 func BenchmarkListIssues(b *testing.B) {
@@ -78,7 +78,7 @@ benchstat old.txt new.txt
 - 分配数据靠 `b.ReportAllocs` 与 `-benchmem`，优化常从减少分配开始；benchmark 不含 setup 耗时，计时前调 `b.ResetTimer()`。
 - 微基准只证明函数级差异，端到端收益仍要压测或线上指标验证。
 
-## 五、runtime/trace
+## runtime/trace
 
 ```bash
 go test -run TestX -trace trace.out ./internal/...
@@ -88,7 +88,7 @@ go tool trace trace.out
 - 看 goroutine 调度延迟、GC 停顿、系统调用阻塞、channel 等待。
 - 适合「CPU 不高但延迟高」「goroutine 很多但不干活」这类问题；trace 文件大，只采短窗口。
 
-## 六、逃逸与分配
+## 逃逸与分配
 
 ```bash
 go build -gcflags='-m=2' ./internal/... 2>&1 | grep -E 'escapes to heap|moved to heap'
@@ -98,7 +98,7 @@ go test -run '^$' -bench . -benchmem -gcflags='-m' ./...
 - 热路径堆分配会放大 GC 压力，能栈分配就不让它逃逸。
 - 常见逃逸源：返回局部变量指针、interface 装箱、闭包捕获、切片扩容、字符串拼接。
 
-## 七、常见瓶颈
+## 常见瓶颈
 
 | 现象 | 常见原因 | 取证 |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ go test -run '^$' -bench . -benchmem -gcflags='-m' ./...
 | GC 频繁 | 分配率高、对象太大 | alloc profile + GOGC |
 | 启动慢 | 初始化串行、迁移、预热 | trace + 启动日志计时 |
 
-## 八、反模式
+## 反模式
 
 | 反模式 | 后果 |
 | --- | --- |

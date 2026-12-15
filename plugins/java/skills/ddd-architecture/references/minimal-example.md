@@ -1,9 +1,9 @@
 # 最小示例：一个聚合走通四层（task）
 
-> 搭多模块骨架、新聚合落包、审生成结果时，按第一节目录树逐包对齐，生成后过第六节的核对清单。类代码按需抄形态：Controller 要薄，接口和实现分开，infra 用 IService 四件套。
+> 搭多模块骨架、新聚合落包、审生成结果时，按「目录树（多模块全貌）」逐包对齐，生成后过「Checklist（骨架生成后逐包核对）」的核对清单。类代码按需抄形态：Controller 要薄，接口和实现分开，infra 用 IService 四件套。
 > 聚合名 `task`、包名 `com.example.app`、模块名 `<app>-xxx` 都是占位，换成实际业务即可。
 
-## 一、目录树（多模块全貌）
+## 目录树（多模块全貌）
 
 ```
 <app>/                                               Maven 多模块工程根
@@ -51,7 +51,7 @@
 - `src/test/java` 与 main 同构镜像（聚合包 + 层内子包），测试类跟着被测类走。
 - pom 依赖方向与成环坑见 [`module-dependency.md`](module-dependency.md)；repo 四件套细则见 [`mybatis-plus.md`](mybatis-plus.md)。
 
-## 二、web 层（协议适配）
+## web 层（协议适配）
 
 ```java
 // <app>-web: task.controller.TaskController —— 薄：@Valid → 调 biz → 转 Vo 组装响应
@@ -119,7 +119,7 @@ public interface TaskVoEntityConverter {
 }
 ```
 
-## 三、biz 层（业务编排）
+## biz 层（业务编排）
 
 ```java
 // <app>-biz: task.TaskBizService —— 接口平铺聚合根；签名只用 domain 类型，不建 model 包
@@ -154,7 +154,7 @@ public class TaskBizServiceImpl implements TaskBizService {
 }
 ```
 
-## 四、domain 层（领域规则）
+## domain 层（领域规则）
 
 ```java
 // <app>-domain: task.entity.TaskEntity —— 领域实体；核心不变量尽量放实体（可偏贫血，但别散在 biz）
@@ -246,7 +246,7 @@ public class TaskDomainServiceImpl implements TaskDomainService {
 }
 ```
 
-## 五、infrastructure 层（技术实现）
+## infrastructure 层（技术实现）
 
 ```java
 // <app>-infrastructure: task.repo.po.TaskPo —— 只在 infra 出现，经 Converter 转 Entity，不外泄
@@ -319,7 +319,7 @@ public interface TaskPoEntityConverter {
 }
 ```
 
-## 六、Checklist（骨架生成后逐包核对）
+## Checklist（骨架生成后逐包核对）
 
 - [ ] 四模块子包全部在白名单内，无 `model/`、`query/`、`file/` 等自造包。
 - [ ] infra 四件套收拢在 `<聚合>/repo/`，继承链完整，RepositoryImpl 注入 IService。

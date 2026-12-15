@@ -2,7 +2,7 @@
 
 > 建立或改造项目错误体系时读，已有模式时跟随项目。
 
-## 一、sentinel + typed error
+## sentinel + typed error
 
 ```go
 package service
@@ -34,7 +34,7 @@ var ErrInvalidInput = errors.New("invalid input")
 
 `Unwrap` 让 `errors.Is(err, ErrInvalidInput)` 与 `errors.As(*ValidationError)` 都成立。
 
-## 二、service 返回
+## service 返回
 
 ```go
 func (s *IssueService) Get(ctx context.Context, wsID, id string) (*Issue, error) {
@@ -52,7 +52,7 @@ func (s *IssueService) Get(ctx context.Context, wsID, id string) (*Issue, error)
 - 已知错误映射到 sentinel，未知错误原样包装。
 - 不在这里写「issue 不存在」这种用户文案。
 
-## 三、HTTP 映射
+## HTTP 映射
 
 ```go
 func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
@@ -83,7 +83,7 @@ func writeServiceError(w http.ResponseWriter, r *http.Request, err error) {
 }
 ```
 
-## 四、gRPC 映射
+## gRPC 映射
 
 ```go
 func toStatus(err error) error {
@@ -106,7 +106,7 @@ func toStatus(err error) error {
 }
 ```
 
-## 五、worker 单任务 recover
+## worker 单任务 recover
 
 ```go
 func safeHandle(ctx context.Context, job Job) (err error) {
@@ -121,7 +121,7 @@ func safeHandle(ctx context.Context, job Job) (err error) {
 }
 ```
 
-## 六、错误聚合（批量）
+## 错误聚合（批量）
 
 ```go
 var errs []error
@@ -135,7 +135,7 @@ return errors.Join(errs...)
 
 「部分失败」场景用 `errors.Join` 聚合，首错即停用 errgroup。
 
-## 七、反模式
+## 反模式
 
 - `if err != nil { return fmt.Errorf("failed: %v", err) }`：断链。
 - `if err != nil { log.Println(err); return nil }`：吞错。

@@ -6,14 +6,14 @@ user-invocable: false
 
 # Vue 状态管理
 
-## 一、拆分与归属
+## 拆分与归属
 
 - 一域一 store、一域一文件；状态与操作同生共死，不按实体或页面拆。大项目收 `stores/modules/`。
 - 跨域组合在 composable 里调多个 store，store 之间不成环。
 - 不进 store：本页用组件 ref 或 composable；跨页真全局（登录态、字典、权限、跨页业务实体）才进。
 - 页面跳转带状态优先路由参数或查询串；「以后可能共用」不是进 store 的理由。
 
-## 二、Setup store 三条纪律
+## Setup store 三条纪律
 
 - 异步三态统一在 store 管：loading、error、try-catch 在 store 处理一遍，组件只消费。禁组件再包一层重复 try/catch。
 - 状态导出 `readonly()`，组件只读，修改走 store 方法。
@@ -45,7 +45,7 @@ export const useUserStore = defineStore('user', () => {
 
 组件基于 store 的派生优先放 store computed；仅单组件用的留组件 computed。批量更新用 `$patch` 一次提交，禁循环逐条改触发多次订阅。
 
-## 三、Vuex 存量
+## Vuex 存量
 
 只维护不新建，改到即迁，不保留双轨。按模块迁移：
 

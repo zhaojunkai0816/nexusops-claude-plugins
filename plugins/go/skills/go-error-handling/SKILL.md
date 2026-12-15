@@ -8,7 +8,7 @@ paths:
 
 # Go 错误处理
 
-## 一、三层分工
+## 三层分工
 
 | 层 | 职责 | 不做什么 |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ paths:
 | 业务（service） | 判定业务语义，返回 sentinel/typed error，包装上下文 | 不 log（除真正的异常兜底）、不碰 `http.ResponseWriter` |
 | 边界（handler/server） | 映射状态码/code、记录一次日志、返回安全文案 | 不暴露内部错误原文、不重复记同一错误 |
 
-## 二、包装
+## 包装
 
 - 包装用 `%w` 保留错误链，例如 `fmt.Errorf("load issue %s: %w", id, err)`。
 - 包装只加上下文，不写废话：`"load issue"` 有用，`"error occurred"` 无用。
@@ -25,7 +25,7 @@ paths:
 - 错误消息用小写、不带标点，例如 `fmt.Errorf("open config: %w", err)`。
 - 禁吞错：每条错误要么返回要么处理，不要用 `_` 丢弃。
 
-## 三、sentinel 与 typed error
+## sentinel 与 typed error
 
 - 只需判定类别时用 sentinel，例如 `ErrNotFound`、`ErrConflict`。
 - 要携带字段详情时用 typed error，例如 `ValidationError{Field, Message}`。
@@ -36,7 +36,7 @@ paths:
 
 建或改错误体系时必读 [templates.md](references/templates.md)，里面有 sentinel/typed 模板、`Unwrap`、映射函数与 recover 模板；只判已有 sentinel 时看本节就够，不预载。
 
-## 四、判定
+## 判定
 
 ```go
 switch {
@@ -54,7 +54,7 @@ default:
 - `context.Canceled` 不当 500，客户端断开是正常路径。
 - 第三方错误（pgx、HTTP client）在边界映射，库类型不泄漏到上层。
 
-## 五、日志
+## 日志
 
 - 只在边界记录一次：handler/server 记 5xx 与需关注的 4xx，service 不重复记。
 - 日志带 `request_id`、操作与关键标识。
@@ -63,7 +63,7 @@ default:
 - 预期内业务错误（404、422）用 info 或 warn 带 code，不到 error 级。
 - 用结构化 `slog.ErrorContext(ctx, "msg", "err", err, ...)`，不拼字符串。
 
-## 六、panic / recover
+## panic / recover
 
 - panic 只用于程序错误（nil 解引用、不可能状态），不用于业务失败。
 - 边界必须有 recover：HTTP 中间件、gRPC 拦截器、worker 单任务包装。
@@ -72,7 +72,7 @@ default:
 - goroutine 内 panic 会杀进程，worker pool、后台任务这类入口 goroutine 要自带 recover。
 - recover 后不假装成功，该失败就失败，该重试就重试。
 
-## 七、映射
+## 映射
 
 HTTP 映射：
 

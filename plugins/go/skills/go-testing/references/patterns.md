@@ -2,7 +2,7 @@
 
 > 搭测试基础设施，或写 handler、DB、golden、benchmark 测试时读。
 
-## 一、可复用的 HTTP 断言 helper
+## 可复用的 HTTP 断言 helper
 
 ```go
 type TB interface {
@@ -42,7 +42,7 @@ func (r *Response) JSON(v any) *Response {
 }
 ```
 
-## 二、Chi 路由参数
+## Chi 路由参数
 
 ```go
 func withURLParams(req *http.Request, kv ...string) *http.Request {
@@ -54,7 +54,7 @@ func withURLParams(req *http.Request, kv ...string) *http.Request {
 }
 ```
 
-## 三、DB fixture
+## DB fixture
 
 ```go
 func TestIssueClose(t *testing.T) {
@@ -82,7 +82,7 @@ rows := listPendingForIDs(t, db, issue.ID)
 if len(rows) != 1 { ... } // 不用「全表 pending 数」
 ```
 
-## 四、fake store
+## fake store
 
 ```go
 type fakeIssueStore struct {
@@ -104,7 +104,7 @@ func (f *fakeIssueStore) Get(_ context.Context, id string) (*Issue, error) {
 
 只实现接口用到的方法，错误路径用 `err` 字段控制。
 
-## 五、golden 文件
+## golden 文件
 
 ```go
 var update = flag.Bool("update", false, "update golden files")
@@ -130,7 +130,7 @@ func checkGolden(t *testing.T, name string, got []byte) {
 
 运行 `go test ./... -update` 显式更新，不自动写。
 
-## 六、基准与 benchstat
+## 基准与 benchstat
 
 ```go
 func BenchmarkListIssues(b *testing.B) {
@@ -152,7 +152,7 @@ go test -run '^$' -bench BenchmarkListIssues -benchmem -count=6 ./... > new.txt
 benchstat old.txt new.txt
 ```
 
-## 七、fuzz
+## fuzz
 
 ```go
 func FuzzDecodeIssue(f *testing.F) {
@@ -169,7 +169,7 @@ func FuzzDecodeIssue(f *testing.F) {
 
 发现 panic 的输入自动写入 `testdata/fuzz/`，把种子提交入库。
 
-## 八、集成测试
+## 集成测试
 
 ```go
 //go:build integration
@@ -189,7 +189,7 @@ func TestIssueStoreIntegration(t *testing.T) {
 go test -tags integration ./...
 ```
 
-## 九、覆盖率
+## 覆盖率
 
 ```bash
 go test -coverprofile=coverage.out ./...

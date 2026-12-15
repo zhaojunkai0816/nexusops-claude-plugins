@@ -1,6 +1,6 @@
 # MyBatis-Plus 全局装配
 
-## 一、依赖
+## 依赖
 
 ```xml
 <dependency>
@@ -18,7 +18,7 @@
 - 新版 MP 将 JSqlParser 拆包：分页插件依赖 JSqlParser 做 SQL 改写，需单独引入 `mybatis-plus-jsqlparser`。
   - 不引入则分页、插件报找不到类。
 
-## 二、MybatisPlusConfig
+## MybatisPlusConfig
 
 ```java
 @Configuration
@@ -54,7 +54,7 @@ public class MybatisPlusConfig {
 
 审计填充器（见 [audit-and-lock.md](audit-and-lock.md)）注册为 Bean，MP 在 insert/update 时回调执行 strictInsertFill/strictUpdateFill。
 
-## 三、装配即生效的前提
+## 装配即生效的前提
 
 | 能力 | 前提 | 生效表现 |
 | --- | --- | --- |
@@ -67,13 +67,13 @@ public class MybatisPlusConfig {
 - [ ] `mybatis-plus-jsqlparser` 已单独引入（缺了分页报找不到类）。
 - [ ] 插件链乐观锁在前、分页最后，分页显式传 DbType（PostgreSQL）。
 
-## 四、MP 版本 import 迁移
+## MP 版本 import 迁移
 
 - 3.5.16 及更早：`IService`、`ServiceImpl` 在 `com.baomidou.mybatisplus.extension.service.*`。
 - 3.5.17 起（含 3.5.18）：移到 `com.baomidou.mybatisplus.spring.service.*`，类进了 `mybatis-plus-spring` 模块，旧包无兼容类。
 - 升级后 import 必须同步改，否则编译失败。依赖不用新增，starter 经 `mybatis-plus` 已传递依赖 `mybatis-plus-spring`。
 
-## 五、踩坑与正反例
+## 踩坑与正反例
 
 - 反例：分页插件不显式传 `DbType`，依赖自动探测。后果：PostgreSQL 等数据库探测失败或改写错误。正例：分页插件显式 `new PaginationInnerInterceptor(DbType.POSTGRE_SQL)`。
 - 反例：插件链先加分页、后加乐观锁。后果：分页须最后，顺序错会让 LIMIT/COUNT 与版本条件改写异常。正例：乐观锁在前、分页最后。

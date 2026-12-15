@@ -17,19 +17,19 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 - 收录插件（有 `upstream.json`）如实报告禁改，只做只读评审。
 - 一次评多个组件时开工报组件数与单件耗时，评审分批派，默认串行。
 
-## 一、判定类型与范围
+## 判定类型与范围
 
 - 按路径判：`SKILL.md` 是 skill，`commands/` 下是 command，`agents/` 下是 agent。对象是插件名时先列组件，再问优化哪一类。
 - 判断不了就问一次 AskUserQuestion。
 - 加载 `component-authoring:carrier-placement` 判载体；再按类型加载对应的设计 skill（skill-design、command-design、agent-design、hook-design、rules-design），手术判据取它的自查门。多组件批量手术时加载 `component-authoring:component-orchestration` 分批。
 
-## 二、基线评审
+## 基线评审
 
 - 派 `harness:component-reviewer` 评目标，取回 `status`、等级、分项、每条发现的行号证据、阻断项、返工项。对象是插件名时给 component-reviewer 传范围与报告路径，读回报告。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装。
 - 要求 component-reviewer 先给结构盘点与结构发现：文件清单、三层加载、reference 加载触发、孤儿、重复、死链、形态与角色。没有结构盘点、只有措辞与排版发现的基线退回补审。
 - 把基线结论与返工项记下来，作为手术清单与复评对照。
 
-## 三、报告与确认
+## 报告与确认
 
 - 报告先给用户看。每项发现三栏：症状与行号、手术方法、风险。风险写语义漂移的可能，拿不准的标「建议保留」。
 - 结构问题单列一组：正文与 reference 的分层、reference 加载触发、孤儿、重复、死链、形态与角色。项目面或插件面再加协同、重复与覆盖缺口。
@@ -37,7 +37,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 - AskUserQuestion 逐项确认，单次不超过 4 题：按报告逐项拍板做或不做。删除类改动逐项拍板，不打包在「优化」里顺手删。
 - 用户认可范围后开手术。未确认项保持原样，在收尾列出。
 
-## 四、逐项手术
+## 逐项手术
 
 - 动刀前按症状表分诊，命中哪类改哪类：
 
@@ -57,7 +57,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash, Agent, TodoWrite, AskUserQue
 - 每改完一处做语义交叉核对：逐条抽取正文里的机制断言，回被引的原文核对阈值、节名、reference 路径、CLI 子命令、枚举与协作归属，报告列已核清单。
 - 手术默认由主会话执行：反馈循环紧，基线与用户确认都在主会话。批量修存量组件时按组件分派 `component-authoring:designer`，一个子代理一个组件，主会话给手术清单与范围并验收；主会话自改文体前用 Skill 工具加载 `writing-style:operational-writing`，只改文体的批次派 `writing-style:document-editor`（预载同一 skill）。删除、合并、改名仍由主会话发起并逐项确认。
 
-## 五、复评
+## 复评
 
 - 派 `harness:component-reviewer` 复评，必须新派一次，不复用基线会话。输入目标、基线报告与同一组用例，不传手术说明与自评。用同一口径比较手术前后的等级、分项与返工项。
 - 结构指标前后对比：references 数、孤儿数、重复处数、正文约 token、形态与角色问题数。

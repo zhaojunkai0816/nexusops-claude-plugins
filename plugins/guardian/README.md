@@ -197,9 +197,6 @@ node --test plugins/guardian/hooks/tests/*.test.mjs plugins/guardian/tests/*.tes
 
 回归纪律：新增用例先在旧实现上确认 FAIL，再在新实现上确认 PASS；套件收尾统一元检查 `errors.jsonl` 增量（fail-open 吞异常会让「期望放行」用例假通过，留痕即失败）。
 
-## 设计裁定
+## 设计借鉴
 
-- 日志载体、「无状态裁定」修订边界、事件白名单扩展（`PostToolUseFailure` / `UserPromptSubmit` 两边同形）见 [ADR](../../docs/decisions/adr-20261117-observation-and-guard.md)。
-- 交接机制的宿主归位、落点统一、60/70 阈值与硬门、PreCompact 兜底见 [ADR D2](../../docs/decisions/adr-20261119-self-handoff-and-parallel-units.md)；认领、租约与自动拉起见 ADR D3，交接减重与「传感器 + 注入」定位见 ADR D4（同文件）。
-- hook 可靠性与门禁分层见 [设计裁定](../../docs/topics/20261111-hook-reliability-and-gates.md)。
-- 设计借鉴：腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。
+腾讯云开发者《用 Harness Hook 把止损写进架构》（2026-11，mp.weixin.qq.com/s/0nO92ufveC_cXjkMiontNg）。

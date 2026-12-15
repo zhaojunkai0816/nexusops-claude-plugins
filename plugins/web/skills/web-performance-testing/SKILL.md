@@ -8,7 +8,7 @@ user-invocable: false
 
 本 skill 管前端性能的取证与门禁：加载指标、运行时渲染、包体积。编码层怎么写才快归各栈性能 coding skill。
 
-## 一、指标与阈值
+## 指标与阈值
 
 指标口径（LCP/INP/CLS/TBT/bundle 体积）与公开分级阈值（好/需改进/差）是公开常识，不在此罗列。这里的判据是门禁阈值何时自定义：
 
@@ -21,7 +21,7 @@ user-invocable: false
 
 何时不必自定义：常规页面且 spec 无要求时直接用公开阈值，不为「数字好看」调阈值。
 
-## 二、Lighthouse CI 指标门
+## Lighthouse CI 指标门
 
 ```json
 {
@@ -45,7 +45,7 @@ user-invocable: false
 - 真实用户指标（RUM）用于发现门禁没覆盖的场景，两者不互相替代。
 - 接入 CI：`npx @lhci/cli autorun`，断言失败退出码非 0。
 
-## 三、bundle 体积门
+## bundle 体积门
 
 - 构建后看产物体积：Vite `build --report`、webpack-bundle-analyzer、或 `size-limit` 配阈值。
 - `size-limit` 阈值门（`package.json`，阈值数值按「指标与阈值」节判据定）：
@@ -60,7 +60,7 @@ user-invocable: false
 - 门加在 CI 构建步骤，体积超阈值直接失败，不做「先合再优化」。
 - 看增量而非总量：本次 diff 引入的依赖是否值这个体积，整包引入改按需引入。
 
-## 四、运行时取证
+## 运行时取证
 
 ### React
 
@@ -82,7 +82,7 @@ user-invocable: false
 - 长时间停留页面（列表滚动/弹窗反复开关）后看内存是否回落。
 - 更底层的浏览器取证（Performance 面板、堆快照、LCP 拆解）查 `chrome-devtools-mcp`。
 
-## 五、判过与产物
+## 判过与产物
 
 判定框架（有目标达标 / 无目标先建基线、基线退化门 / 环境不可比不横比 / 无基线不宣告通过）统一按 `performance:performance-testing`「什么算过」节判定口径执行，本节只补前端侧特殊性：
 

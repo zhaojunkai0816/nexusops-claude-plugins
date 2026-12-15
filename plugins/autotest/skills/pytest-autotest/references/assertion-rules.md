@@ -56,7 +56,7 @@ service.require_classify_saved(expected=classify_list)
 grep -rn '^[[:space:]]*assert ' tests/ services/ || true
 ```
 
-## 一、响应断言：两层纪律
+## 响应断言：两层纪律
 
 | 类别 | 函数族（示例） | 行为 | 用在哪 |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ grep -rn '^[[:space:]]*assert ' tests/ services/ || true
 - 软断言只读：不发请求、不改测试上下文、无副作用。
 - 单个用例 `check_*` 建议 ≤5-7 条，多了说明用例太杂，应拆。
 
-## 二、DB 只读断言
+## DB 只读断言
 
 > pytest 接入 PostgreSQL（示例库型，按项目实际）只读访问，验证接口落库真实状态。DB client 位于 utils 层，与 HTTP 客户端同级，不属于 AO/Service/Factory/Model 四层，Service 不碰 DB。
 

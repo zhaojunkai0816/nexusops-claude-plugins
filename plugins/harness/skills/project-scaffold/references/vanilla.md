@@ -2,13 +2,13 @@
 
 > harness:project-scaffold 的前端部件 reference（无框架形态；React 见 [react.md](react.md)，Vue 见 [vue.md](vue.md)）。只定栈与配置清单；原生 DOM/Web Components 写法按本文件「原生开发纪律」节执行。
 
-## 一、适用与不适用
+## 适用与不适用
 
 适用：静态站点、落地页、单页小工具、少量交互页面、需要嵌入第三方页面的独立小组件、无需前端路由与复杂状态的项目。
 
 不适用：多角色/多模块后台、复杂路由与表单、复杂状态管理、需要成熟组件生态 → 选 [React](react.md) 或 [Vue](vue.md)。
 
-## 二、版本基线
+## 版本基线
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
@@ -24,7 +24,7 @@
 - 不引入：jQuery、lodash 全量、Bootstrap 等老式全家桶，现代浏览器原生 API 已覆盖。
 - 运行时依赖应为 0 或极少；能用平台 API 就不加库。
 
-## 三、package.json 骨架要点
+## package.json 骨架要点
 
 - `"type": "module"`、`"private": true`、`engines.node >= 24`。
 - scripts 十一枚（缺一不可）：
@@ -47,7 +47,7 @@
 
 - devDependencies 关键件：`vite` + `@tailwindcss/vite` + `tailwindcss` + `typescript` + `@eslint/js` + `typescript-eslint` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@testing-library/dom` / `jsdom`）。
 
-## 四、工程配置清单
+## 工程配置清单
 
 完整 `tsconfig.json` / `vite.config.ts` / `.dockerignore` 见 `assets/vanilla/`。
 
@@ -66,7 +66,7 @@ Lint 基线（flat config，照抄即用）：
 
 完整文件：[`assets/vanilla/eslint.config.js`](../assets/vanilla/eslint.config.js)。
 
-## 五、目录骨架
+## 目录骨架
 
 多页面用根级 `.html` 入口 + `src/pages/<page>/` 脚本；不用前端路由，页面跳转走原生 `<a href>`。
 
@@ -90,7 +90,7 @@ src/
 - 组件：可复用 UI 用 Web Components（`customElements.define`）或返回 DOM 的纯函数；样式隔离需求明确时才用 Shadow DOM。
 - 初始化边界：只落应用壳/欢迎页与空页面目录，不建业务页面/业务组件/业务接口，业务页面由需求开发按上述落位规则新增。
 
-## 六、原生开发纪律（禁手搓组件库）
+## 原生开发纪律（禁手搓组件库）
 
 - 基础控件禁手搓：按钮、输入框、下拉、弹窗、日期选择、Toast 等，不允许用裸 `div` + CSS 拼一套。优先原生语义 HTML（`<button>` / `<input>` / `<select>` / `<dialog>`）配合 Tailwind 与可访问性属性。
 - 需要成体系组件库时：选 Web Components 形态的库（如 Shoelace / Web Awesome），或改选 React + shadcn/ui（shadcn/ui 仅 React，纯前端项目不适用），禁止自研一套设计系统。
@@ -100,7 +100,7 @@ src/
 - 请求：统一 `api/` 封装 `fetch`（AbortController 超时、非 2xx 抛错、JSON 解析），页面不裸写 fetch。
 - 兼容：只面向现代浏览器（ES2022+）；不引 polyfill，除非项目明确要求旧浏览器。
 
-## 七、测试基建
+## 测试基建
 
 - vitest + jsdom + `@testing-library/dom`：纯函数单测、DOM 行为测试（渲染/事件/可访问性）；测试目录起步 `tests/`。
 

@@ -17,7 +17,7 @@
         └── org.springframework.boot.autoconfigure.AutoConfiguration.imports   # Boot 3/4 注册
 ```
 
-## 一、装配类骨架（四守卫 + MissingBean 全家）
+## 装配类骨架（四守卫 + MissingBean 全家）
 
 ```java
 /**
@@ -80,7 +80,7 @@ public class RedissonAutoConfiguration {
 }
 ```
 
-## 二、注册文件（Boot 3/4，不是 spring.factories）
+## 注册文件（Boot 3/4，不是 spring.factories）
 
 `src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`：
 
@@ -90,9 +90,9 @@ com.example.lock.config.LockAutoConfiguration
 ```
 
 - 顺序 = 装配顺序，被依赖的在前（Redisson 客户端先于锁操作）。
-- `spring.factories` 只剩非装配入口在用（EnvironmentPostProcessor，见四）。
+- `spring.factories` 只剩非装配入口在用（EnvironmentPostProcessor，见「注册与配置绑定」）。
 
-## 三、配置绑定
+## 配置绑定
 
 ```java
 @Getter
@@ -122,7 +122,7 @@ public class LockProperties {
 
 配置项语义（尤其缺省值与 `matchIfMissing` 行为）写进 javadoc，消费方读配置文件猜语义是坑源。
 
-## 四、EnvironmentPostProcessor：零配置开箱的默认值注入
+## EnvironmentPostProcessor：零配置开箱的默认值注入
 
 「加依赖即能用」且第三方配置项较多时，context 初始化前注入一份默认配置；消费方显式配了就不注入：
 
@@ -159,7 +159,7 @@ org.springframework.boot.env.EnvironmentPostProcessor=\
 com.example.filestorage.config.FileStorageDefaultEnvironmentPostProcessor
 ```
 
-## 五、SPI 扩展点三件套
+## SPI 扩展点三件套
 
 ```java
 /** 扩展点接口：宿主可整段替换的自定义位。 */
@@ -203,7 +203,7 @@ ExceptionCounterMetrics metrics = metricsProvider.getIfAvailable();
 if (metrics != null) { metrics.record(e); }           // 不在类路径：安全跳过
 ```
 
-## 六、第三方库封装：@Import 吞掉 @Enable
+## 第三方库封装：@Import 吞掉 @Enable
 
 ```java
 /**
@@ -228,7 +228,7 @@ public class NexusopsFileStorageAutoConfiguration {
 
 starter 有版本耦合 / 传递冲突时改裸库自装配：引裸库、自己写 AutoConfiguration，pom 只引能力必需的 artifact。
 
-## 七、惰性装配（按配置键触发，与第三方装配条件对齐）
+## 惰性装配（按配置键触发，与第三方装配条件对齐）
 
 ```java
 /**
@@ -247,7 +247,7 @@ public class RocketMqConfig {
 }
 ```
 
-## 八、@Enable 注解入口（影响面大的能力显式开）
+## @Enable 注解入口（影响面大的能力显式开）
 
 ```java
 @Target(ElementType.TYPE)
@@ -263,7 +263,7 @@ public @interface EnableSso { }
 public class SsoConfiguration { }
 ```
 
-## 九、条件守卫正反例与踩坑
+## 条件守卫正反例与踩坑
 
 ### 只守类在、不守 Bean 在
 

@@ -12,7 +12,7 @@ paths:
 
 测试驱动纪律查 `tdd:tdd`，接口自动化框架（AO 四层、Allure、BDD）查 `autotest:pytest-autotest`。
 
-## 一、测试分层
+## 测试分层
 
 | 层 | 测什么 | 依赖 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ paths:
 | 契约 | 响应结构与 OpenAPI 一致 | 应用实例（可无 DB） |
 | 外部 | 第三方 HTTP 客户端适配 | respx 打桩 |
 
-## 二、fixture 分层
+## fixture 分层
 
 ```python
 # tests/conftest.py
@@ -50,7 +50,7 @@ async def client(app):
 - `httpx.ASGITransport` 不执行 FastAPI 的 `lifespan`。
 - 依赖 lifespan 初始化资源的测试，切换策略查「隔离与资源 fallback」表。
 
-## 三、数据库测试：每例事务回滚
+## 数据库测试：每例事务回滚
 
 ```python
 import pytest
@@ -86,7 +86,7 @@ async def db_session(engine):
 - 被测代码内部 commit 会提交外层事务，导致回滚失效。
 - 测试库与开发库物理隔离，禁指向开发或生产库。
 
-## 四、隔离与资源 fallback
+## 隔离与资源 fallback
 
 | 场景 | 做法 |
 | --- | --- |
@@ -98,7 +98,7 @@ async def db_session(engine):
 
 - 需验证跨库失败一致性时，用 truncate 集成测试注入第二库失败，断言补偿 / 对账逻辑。
 
-## 五、接口测试
+## 接口测试
 
 ```python
 async def test_create_user_returns_201(client: AsyncClient):
@@ -112,7 +112,7 @@ async def test_create_user_returns_201(client: AsyncClient):
 - 负向覆盖 422 / 401 / 403 / 404 / 409。
 - 用 `dependency_overrides` 替换认证/DB 依赖，不 mock 整个路由。
 
-## 六、外部依赖打桩
+## 外部依赖打桩
 
 ```python
 import respx
@@ -130,12 +130,12 @@ async def test_fetch_profile_handles_timeout(client):
 - 不 mock 被测代码自身的内部函数。
 - mock 边界只限外部 HTTP、时钟、随机数。
 
-## 七、时间与数据工厂
+## 时间与数据工厂
 
 - 时间相关逻辑用 `time-machine` 冻结时间，不用 `sleep` 等真实时间。
 - 测试数据用 `polyfactory` 的 `ModelFactory`，随机数/ID 用可注入 provider 固定。
 
-## 八、异步测试
+## 异步测试
 
 - `pytest-asyncio` 在 pyproject 配 `asyncio_mode = "auto"`。
 - 不在测试里 `asyncio.run()` 套已有事件循环。
@@ -144,19 +144,19 @@ async def test_fetch_profile_handles_timeout(client):
 - 报事件循环冲突时先核对 fixture 的 `loop_scope` 与 pytest-asyncio 版本。
 - 并发行为测试用 `asyncio.gather` 触发真实交错，配合锁/幂等断言。
 
-## 九、覆盖率与断言质量
+## 覆盖率与断言质量
 
 - 无断言、镜像断言（把实现又写一遍）、只断言不抛异常都算无效测试。
 - 新增代码用 `diff-cover` 看增量覆盖率。
 - 变异测试（`mutator` 等）作为抽查手段，不要求全绿。
 
-## 十、契约测试（可选）
+## 契约测试（可选）
 
 - 启动应用导出 `openapi.json` 与基线 diff，字段删除/类型变更直接失败。
 - 或用 `schemathesis` 按 OpenAPI 自动生成属性测试，覆盖参数边界。
 - 契约测试放 CI，与集成测试分开跑，不依赖数据库。
 
-## 十一、工具链
+## 工具链
 
 工具链基线 uv + ruff + pytest，配置按项目 pyproject 落。
 
@@ -176,7 +176,7 @@ uv run pytest --cov=src --cov-report=term-missing
 - `S105` / `S106` 的假密码、假 token 是固定装置，只做 per-file 豁免。
 - 禁为测试全局 ignore `PT` / `S101`，生产代码的 `assert` 仍要拦。
 
-## 十二、用例与需求追踪（ID 纪律）
+## 用例与需求追踪（ID 纪律）
 
 - 测试模块与用例 docstring 首行写清完整需求 ID，如 `"""ORDER-003-AC5 未读不可删"""`。
 - 一条用例覆盖多条 AC 时全部列出。

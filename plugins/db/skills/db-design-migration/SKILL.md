@@ -8,7 +8,7 @@ user-invocable: false
 
 先列访问模式（主查询、写入量级、增长预期），再定模型与索引。
 
-## 一、schema 设计
+## schema 设计
 
 设计表结构、选型、命名时读 [schema-design.md](references/schema-design.md)，取选型矩阵与非显然取舍。只做迁移或整理文档时跳过。
 
@@ -20,7 +20,7 @@ user-invocable: false
 - 隔离升级走独立 schema 或独立库。初期就设计迁出路径，从共享表迁出是数据迁移工程，不是改配置。
 - 分库分表：单库起步，QPS、锁等待、连接数实测到瓶颈才拆，不按行数预估拆。
 
-## 二、产出物组织
+## 产出物组织
 
 整理数据模型文档或建字段字典前读 [schema-deliverables.md](references/schema-deliverables.md)，取分层与拆分档位。只做 schema 设计或迁移时跳过。
 
@@ -29,7 +29,7 @@ user-invocable: false
 - 字段级信息只留模型代码或 DDL 一处。DDL 注释仅中文名，ER 不逐字段全列。
 - 全新空库用一个 DDL 文件直接建库，不预铺版本化迁移体系。
 
-## 三、零停机迁移
+## 零停机迁移
 
 产出任何线上 DDL 前读 [zero-downtime-migration.md](references/zero-downtime-migration.md)，取三阶段细节与 PG/MySQL 差异。全新空库建表时跳过。
 
@@ -42,7 +42,7 @@ user-invocable: false
 - 每次迁移带前置校验、后置核对、回滚脚本，三项在预发跑通才上生产。
 - 回滚脚本先备份再执行，校验版本号防回错。
 
-## 四、判例
+## 判例
 
 <Good>
 收紧手机号必填：v1 加可空列随代码上线 → 分批回填 → 上 NOT VALID 约束并 VALIDATE → 确认无旧代码写 NULL → 下一版本设 NOT NULL。

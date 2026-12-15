@@ -4,7 +4,7 @@
 
 > 工具链强制：Python 项目统一 uv + ruff + pytest。禁新项目用 poetry / pip / black / isort / flake8；存量项目必须按 本文件「存量 black 迁移」节 迁移到 uv + ruff（可分阶段，但不得作为终态长期保留）。
 
-## 一、版本基线
+## 版本基线
 
 | 类别 | 组件 | 版本基线 |
 | --- | --- | --- |
@@ -31,18 +31,18 @@
 
 选型理由与「必须用/禁」全表查 本文件「依赖基线」节；新增任何第三方包先过该准入清单。
 
-## 二、必配清单（硬要求）
+## 必配清单（硬要求）
 
 以下七项为硬要求，逐项对表落盘：
 
-### 二.1 包管理与项目元数据
+### 包管理与项目元数据
 
 - `pyproject.toml`：`[project]` 声明 `requires-python = ">=3.13"` 与依赖；`[dependency-groups] dev` 放开发依赖。
 - `uv.lock` 进 git，CI 与镜像用 `uv sync --frozen`。
 - `.python-version` 写 `3.13`（uv/pyenv 识别）。
 - 禁 `requirements.txt` 与 `pyproject.toml` 双份依赖，禁 poetry/pip 作为新项目包管理。存量 poetry/pip 项目必须迁移到 uv（迁移完成前列为阻塞项，不得作为终态）。
 
-### 二.2 工具配置（全部在 pyproject）
+### 工具配置（全部在 pyproject）
 
 - 单一真相源纪律：
   - 行宽只在 `[tool.ruff] line-length` 一处定义（format 与 check 共用）。
@@ -65,7 +65,7 @@
 - `[tool.coverage.*]`：source=src，排除 migrations / tests / 启动胶水；ratchet 不下降（CI 与基线比，低于即失败，基线只增不减），追「关键路径分支覆盖 + 不下降」不追 100%；无断言的执行也计入，断言质量配合变异测试（`code-quality:quality-metrics`）；新增代码用 `diff-cover` 单独看比全局数字更有约束力。
 - 禁 `setup.cfg` / `.flake8` / `mypy.ini` 散落配置，禁 black + isort + flake8 与 ruff 并存。存量 black 项目必须迁移到 ruff（迁移路径见 本文件「存量 black 迁移」节）。
 
-### 二.3 目录骨架
+### 目录骨架
 
 ```text
 project/
@@ -106,14 +106,14 @@ project/
 
 初始化只落上述骨架、基础组件与 `health.py`；`service/`、`repository/`、业务模型与业务用例保持空目录（`.gitkeep`），不落 `users`/`todo` 之类示例业务代码。
 
-### 二.4 配置与凭据
+### 配置与凭据
 
 - `.env.example` 进 git（占位符），`.env` 进 `.gitignore`。
 - 配置统一 `pydantic-settings` 的 `Settings`，字段带类型；密钥用 `SecretStr`。
 - 生产配置从环境变量/密钥管理读，不读 `.env`。
 - 禁真实凭据进 git。
 
-### 二.5 pre-commit 与 CI
+### pre-commit 与 CI
 
 - `.pre-commit-config.yaml` 只做「快」的检查（ruff、文件卫生与 rev-pin 机检钩子，清单见 本文件「pyproject 与配套配置」节 配套段）；mypy 与 pytest 放 CI，慢检查进 pre-commit 会让人绕钩子，闸门失效。
 - 同构硬约束：pre-commit 的 ruff `rev` 与 `[dependency-groups] dev` 的 ruff 同一个 pin，漂移则本地绿 CI 红；`ruff-pin-sync` local hook 机检兜底，漂移即拦提交。
@@ -122,7 +122,7 @@ project/
   `uv sync --frozen && uv run ruff format --check . && uv run ruff check . && uv run mypy src tests && uv run lint-imports && uv run pytest && uv run deptry . && uv run pip-audit`
 - 依赖门禁跑点：`uv lock --check` 每次 CI、改 pyproject 必跑；`uv sync --frozen` 用于 CI / 镜像构建（禁现场解析版本）；`pip-audit` CI + 新增 / 升级依赖时；`deptry` CI（抓「import 了但没声明」「声明了但没用」）。
 
-### 二.6 Dockerfile 基线
+### Dockerfile 基线
 
 完整文件：[`assets/python/Dockerfile`](../assets/python/Dockerfile)。
 
@@ -131,13 +131,13 @@ project/
 - 只 COPY 构建产物，多阶段；非 root；`uv sync --frozen` 保证可复现。
 - 镜像源按团队环境配置（已在 `devops:docker` 统一规范），本文件不重复镜像清单。
 
-### 二.7 测试基线
+### 测试基线
 
 - `tests/conftest.py`：app / client / db_session fixture（见 `python:python-testing`「fixture 分层」节）。
 - 测试库与开发/生产物理隔离，URL 走测试专用环境变量。
 - 必配 `pytest-asyncio`（auto 模式）、`pytest-cov`；HTTP 打桩 `respx`；数据工厂 `polyfactory`；时间 `time-machine`。
 
-## 三、按需清单（不强制）
+## 按需清单（不强制）
 
 - 缓存：redis（团队已有 Redis 时配）。
 - 任务队列：arq / celery（确需异步重任务时）。
@@ -198,7 +198,7 @@ uv run alembic upgrade head
 - 测试 / 依赖目标版本：pytest `9.2`、pytest-asyncio `1.4`、pytest-cov `7.1`、polyfactory `3.5`。
   - 另有 redis `8.1`、structlog `26.1`、gunicorn `26`。
   - 逐项改 `[dependency-groups] dev` / `[project.dependencies]` 后 `uv lock`。
-- 注释门（必补）：ruff `D` 未开 → 按 本文件标准节 二.2 注释门补齐。
+- 注释门（必补）：ruff `D` 未开 → 按本文件「工具配置（全部在 pyproject）」的注释门补齐。
   - `select = ["D"]` + `convention = "google"` + 中文 ignore。
   - ignore 清单：`D400` / `D415` / `D105` / `D107` / `RUF001-003`。
   - `__init__.py` 豁免 `D104`。
@@ -210,7 +210,7 @@ uv run alembic upgrade head
 
 新增任何第三方包前对照本表；评审时逐条过「准入清单」。目标是少而稳：每个领域一个主选，避免同类工具并存。
 
-### 一、按领域选型
+### 按领域选型
 
 | 领域 | 必须用 | 禁 / 替代 |
 | --- | --- | --- |
@@ -238,7 +238,7 @@ uv run alembic upgrade head
 
 存量 poetry / pip 项目必须迁移到 uv，迁移期可临时保留，不得作为终态。
 
-### 二、新依赖准入清单（逐条过，任一不过就问用户）
+### 新依赖准入清单（逐条过，任一不过就问用户）
 
 1. 标准库能替代吗？能就不引（`asyncio` / `contextvars` / `dataclasses` / `zoneinfo` 常被忽略）。
 2. **近 12 个月有发布吗**？无维护的包是负债。
@@ -249,14 +249,14 @@ uv run alembic upgrade head
 7. **传递依赖多吗**？为一个小功能拖进十几个包，升级与审计成本都转移给你。
 8. **有明确退出路径吗**？封装在项目自己的 adapter 后面，未来能换。
 
-### 三、版本写法
+### 版本写法
 
 - 应用/服务：`>=x.y,<next-major`，锁在 `uv.lock`。
 - 库：`>=x.y` 放宽，让下游解析。
 - 禁无上限宽版本进服务（`>=x` 单独用），大版本破坏性升级会静默进来。
 - 禁 `*` / `latest` / 直接引用 git 分支（除非临时排查并在 PR 里标 TODO 与回退）。
 
-### 四、审查信号
+### 审查信号
 
 - 新增依赖未见 `uv.lock` 变更 → 环境不可复现。
 - `pyproject.toml` 有依赖但代码未 import、或 import 了未声明 → `deptry` 会抓，评审也看。
@@ -269,7 +269,7 @@ uv run alembic upgrade head
 
 适用：已有 `black` / `isort` / `flake8` 配置的存量 Python 项目。目标是把三套配置收口到 ruff，且不改业务代码、不制造大 diff。
 
-### 一、迁移前检查
+### 迁移前检查
 
 ```bash
 ruff --version
@@ -281,7 +281,7 @@ black --check . | tail -5
 
 先记录当前基线：`git status` 干净、CI 全绿。迁移单独一个 `chore(tooling)` 提交，不与业务改动混在一起，方便回退。
 
-### 二、四步迁移
+### 四步迁移
 
 #### 1. 对齐格式（不换行为）
 
@@ -325,7 +325,7 @@ select = ["I"]
 - 删 `.flake8` / `setup.cfg` 里的 flake8/isort 段 / `mypy.ini`（mypy 配置并入 pyproject）。
 - README / AGENTS.md 的工具说明同步改。
 
-### 三、中文 docstring 的 D 规则
+### 中文 docstring 的 D 规则
 
 `D`（docstring）默认开：模块 / 类 / 公开函数与方法必须有 docstring，中文放宽配置与 本文件「pyproject 与配套配置」节 一致：
 
@@ -334,7 +334,7 @@ select = ["I"]
 - 全角标点项目另 ignore `RUF001` / `RUF002` / `RUF003`（与 D 无关，同属中文误报源）。
 - 不要为了绕开误报把 `D` 全关，收紧 ignore 到具体规则，保留「缺 docstring」信号。
 
-### 四、验证
+### 验证
 
 ```bash
 uv sync
@@ -347,7 +347,7 @@ uv run pre-commit run --all-files
 
 全部与迁移前行为一致（测试结果不变、无业务 diff），只剩工具配置与必要的格式统一改动。
 
-### 五、回退
+### 回退
 
 迁移提交是独立的 `chore(tooling)`，回退即 `git revert <sha>`。若已删旧配置，revert 会一并恢复；若旧配置在其他提交里删的，按提交顺序 revert。不要在迁移提交里夹带业务修改，否则无法干净回退。
 

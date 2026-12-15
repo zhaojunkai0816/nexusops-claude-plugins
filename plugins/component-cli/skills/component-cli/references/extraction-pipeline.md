@@ -1,6 +1,6 @@
 # 抽取管线
 
-## 一、主流程
+## 主流程
 
 ```
 extract(sourceDir, outputFile):
@@ -30,7 +30,7 @@ function extractProps(sourceDir: string, componentDir: string, componentName: st
 
 不要在抽取器里读全局缓存或写文件；需要共享的元数据（如 token-meta）用显式参数或一次性加载后传入。
 
-## 二、组件发现
+## 组件发现
 
 输入：组件库源码目录（通常 `<sourceDir>/components/` 或 package 的 exports）。
 
@@ -45,7 +45,7 @@ function extractProps(sourceDir: string, componentDir: string, componentName: st
 
 **边界**：组件名以对外导出名为准；目录名只用于定位文件。kebab-case 目录要能转 PascalCase，但不要覆盖 frontmatter 里的显式 `title`。
 
-## 三、props 抽取
+## props 抽取
 
 ### 来源选择
 
@@ -90,7 +90,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 - 默认值里的反引号保留，不要去掉。
 - 同一 prop 重复出现（多表合并）→ 加载时按 name 去重，首条优先。
 
-## 四、示例抽取
+## 示例抽取
 
 ### 来源
 
@@ -108,7 +108,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 **边界**：示例文件名要稳定；重命名会改变 `demo` 命令的查询 key。建议把文件名当公开 API 对待。
 
-## 五、token 抽取
+## token 抽取
 
 来源优先级：
 
@@ -123,7 +123,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 - 构建产物缺失时，从**对应版本的已发布包**获取，不能用别的版本顶替。
 - 如果目标 major 明确要求 token（如主题系统从该版本开始），缺失必须**抛错**，不能产空数组，否则 `token` 命令静默失效。
 
-## 六、semantic 抽取
+## semantic 抽取
 
 语义槽（classNames/styles 的可定制 key）来源：
 
@@ -136,7 +136,7 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 - 描述从中英文 locale 映射取；转义引号/反斜杠要解码。
 - **抽不到就省略** `semanticStructure`，不要根据组件名猜 slot。
 
-## 七、changelog 抽取
+## changelog 抽取
 
 来源：`CHANGELOG.md`、Changesets、Conventional Commits。
 
@@ -162,13 +162,13 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 组件名只在该名称能对应到真实组件时才采用，否则归 `General`；`style/locale/theme/version/overview` 等基础设施目录不算组件。
 
-## 八、FAQ / When To Use
+## FAQ / When To Use
 
 - `## When To Use` / `## 何时使用`：取到下一个 `##` 之前。
 - `## FAQ`：解析问题/答案对（标题+段落，或表格）。
 - 缺失就省略，不要编造。
 
-## 九、校验门（抽取后、写文件前）
+## 校验门（抽取后、写文件前）
 
 | 校验 | 判定 | 动作 |
 | --- | --- | --- |
@@ -181,14 +181,14 @@ TS 抽取细节见 [source-adapters.md](source-adapters.md)。下面以 markdown
 
 校验脚本要支持 `--quiet`（只打汇总），方便 CI；退出码非 0 即阻断发布。
 
-## 十、打包与体积
+## 打包与体积
 
 - 仓库里存**可读的纯 JSON**，方便 review diff。
 - 发布前压缩（gzip）可把体积降一个量级；`prepack` 压缩、`postpack` 还原；loader 同时支持 `.json` 和 `.json.gz`。
 - 不要把压缩包提交进 git；压缩只发生在发布产物里。
 - 大文件按 major 拆分，不要一个巨型 JSON 让 agent 每次查询都全量加载。
 
-## 十一、新增一个抽取器的检查清单
+## 新增一个抽取器的检查清单
 
 - [ ] 输入只有源目录/组件元数据，输出只有该类型数据。
 - [ ] 有单测覆盖正常样本 + 3 个边界样本（转义、缺失、旧格式）。

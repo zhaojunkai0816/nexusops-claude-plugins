@@ -1,6 +1,6 @@
 # 分页：PageResult + PageUtil
 
-## 一、PageResult（项目自建通用分页响应类）
+## PageResult（项目自建通用分页响应类）
 
 返回上层的统一分页结构，五元组 + `pages` 自动计算：
 
@@ -57,7 +57,7 @@ public class PageResult<T> implements Serializable {
 - `empty()` 用于无数据兜底。
 - `mapRecords` / `build` 供转换用。
 
-## 二、PageUtil（项目自建分页工具）
+## PageUtil（项目自建分页工具）
 
 ```java
 public class PageUtil {
@@ -93,7 +93,7 @@ public class PageUtil {
 - 参数归一化收口在 PageUtil：Controller 传入的 pageNum、pageSize 一律经它兜底（null、非法转默认，超限钳制），Repository 不再各自判断。
 - 带 mapper 版直接完成 `Page<Po>` 到 `PageResult<Entity>`，Repository 一行搞定。
 
-## 三、分层分页流
+## 分层分页流
 
 ```
 web   Controller：读 pageNum/pageSize（Integer 入参）→ QueryDto
@@ -108,13 +108,13 @@ infra RepositoryImpl：
 - 排序只作用于「返回行」查询（page、list），count 不需要。
 - Repository 返回 `PageResult<Entity>`（Po 已转换），上层不碰 Po。
 
-## 四、orderBy 与 count、exists 分离
+## orderBy 与 count、exists 分离
 
 - `buildWrapper`（公共条件构造）只拼 WHERE，排序不在里面。
 - 需要在返回行的 page/list 调用处按需 `.orderByDesc(...)`。
 - count、exists 复用带 ORDER BY 的 wrapper，PG 严格模式报错（MySQL 宽容，只在 PG 炸）。
 
-## 五、导出 / 大数据分批
+## 导出 / 大数据分批
 
 复用同一个 page 方法分批累积，不新增全量查询方法：
 
@@ -138,7 +138,7 @@ while (all.size() < total) {
 - [ ] count、exists 不复用带 ORDER BY 的 wrapper（PG 严格模式报错）。
 - [ ] 导出分批复用 page 方法，且有总量上限。
 
-## 六、踩坑与正反例
+## 踩坑与正反例
 
 - 反例：Controller、Repository 各自判断 pageNum/pageSize 的 null 与上限。后果：口径不一致，某处漏判断导致超大 pageSize 打爆 DB。正例：参数归一化统一收口在分页工具。
 - 反例：手算总页数。后果：整除边界易错（25/10 应为 3 页）。正例：分页对象构造时自动算 pages。

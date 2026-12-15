@@ -14,7 +14,7 @@ paths:
 
 预设卡在 `${CLAUDE_PLUGIN_ROOT}/presets/<预设名>.md`，文件名即预设名。卡结构与 DESIGN.md 官方规范同源：frontmatter 令牌加固定章节。在线预览目录在 [references/preset-catalog.md](references/preset-catalog.md)。
 
-## 一、适用面判定（灌注前必做）
+## 适用面判定（灌注前必做）
 
 读卡末尾的 Known Gaps 与来源页，判定卡的来源：
 
@@ -29,7 +29,7 @@ paths:
 - 产品内 UI 核心走 `ui-ux-pro-max`（`--design-system --density 8` 生成产品类型、dense 间距、配色与 UX 准则）与 `impeccable`（Operate 密度原则 + critique），版式再按项目参考板定。
 - 本 skill 只提供品牌色、字族、圆角、组件形态的视觉值；调用方要产品内版式时，先转上述两项能力，不用本库凑。
 
-## 二、执行流程
+## 执行流程
 
 ### 1. 选卡
 
@@ -74,21 +74,21 @@ paths:
 - 已有 DESIGN.md 不静默覆盖：先读现状，问 merge 还是 overwrite；已锚定别的卡时明确告知换锚。
 - 灌注完成报一句：锚定哪张卡、保留哪些项目品牌资产、改了哪些令牌。
 
-## 三、消费口径
+## 消费口径
 
 - DESIGN.md 是视觉值真相源。令牌与组件视觉规格从它来，不凭空造。
 - 卡只在灌注时读一次；DESIGN.md 的 `preset:` 标记满足回溯需求时，可回读原卡取组件状态细节。
 - 视觉值按 DESIGN.md 与原卡 Do's and Don'ts 审；版式按项目骨架决策审，不用卡的 Layout 评分。
 - quick 路径或未装本插件：DESIGN.md 已带全量令牌，照常生效。
 
-## 四、停止与异常
+## 停止与异常
 
 - 卡来源无法判定且用户未确认：停，不灌 Layout。
 - 项目已有 DESIGN.md 且用户未选择 merge / overwrite：停，不覆盖。
 - 点名卡不存在：如实说，不拿相近卡冒充。
 - 卡的 Known Gaps 写明产品内界面未覆盖：只灌视觉值，Layout 不灌。
 
-## 五、自检
+## 自检
 
 - [ ] 已判定卡的适用面，并在灌注说明里写明。
 - [ ] 产品项目没有继承营销卡的 Layout、节距、容器宽或卡片内边距。

@@ -16,7 +16,7 @@ user-invocable: false
 - 摸栈、编码前：读 [skill-loading-rules.md](references/skill-loading-rules.md)。
 - 交付卡、门控、预算、敏感改动、收尾、决策、派工：本文。
 
-## 一、交付卡以机检为准
+## 交付卡以机检为准
 
 交付核心文档是 `INTENT / PLAN / DESIGN / DECISIONS / SUMMARY`；`delivery.json` 只跟踪执行状态（工作项、门控、提交、凭证）；`TASKS.md` 由脚本生成，人只读。没有 `delivery.json` 的卡按老模式读 `INTENT` / `TASKS.md`，不迁移。
 
@@ -42,7 +42,7 @@ delivery_state.py handoff <directory>
 
 起跑与续接先跑确定性对账；声明 done 前必须再跑一次。`delivery_audit.py` 有 `delivery.json` 走新规则，没有走老 Markdown 规则。退出码 0 无 ERROR，1 有 ERROR，2 用法错误。
 
-## 二、门控结论
+## 门控结论
 
 `delivery.json` 的 `gates` 只收四个值：`pass`、`fail`、`skip`、`not_applicable`。人读报告显示为 `PASS` / `FAIL` / `SKIP` / `NA`。
 
@@ -54,7 +54,7 @@ SKIP 分三档，写在 `description` 或 `DECISIONS.md`，不塞进门控值：
 
 所有 SKIP 在汇总里列出。跳过不等于通过，不算已过门。
 
-## 三、上下文预算
+## 上下文预算
 
 按代价从低到高做，前四级不需要额外模型调用：
 
@@ -102,7 +102,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<item>.log
   - frontmatter 填 `delivery: <directory>`；正文不复制 `delivery.json` 的状态。
   - 默认写完停下，给用户 `/agile-dev:director 继续 <directory>`；无人值守才由用户显式开 `HANDOFF_AUTOSPAWN=1` 或手动 `handoff.sh spawn`。详见 `references/handoff-integration.md`。
 
-## 四、敏感改动二次确认
+## 敏感改动二次确认
 
 满足任一条就触发：
 
@@ -143,7 +143,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<item>.log
 - 必须要求重读基准和凭证并逐条追溯。只说「我确认」不算 confirmed。
 - 结论变化是正常结果，不是审查者失误。记录下来，按新结论处置。
 
-## 五、收尾
+## 收尾
 
 收尾先跑 `delivery_audit.py`；有 ERROR 先修。交付 `status` 改 `done` 前再跑一次且无 ERROR，并跑 `delivery_state.py render <directory> --check` 确认 `TASKS.md` 与 `delivery.json` 同步。
 
@@ -160,7 +160,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<item>.log
 - 每条给事件类型、一句事实、出处；可选建议落点与草稿。只报，不落盘。
 - 角色不内置固定末节，没要求就不写。
 
-## 六、决策与风险
+## 决策与风险
 
 子代理只报待确认点与遗留风险，决策由主会话做，要求可见可追溯。
 
@@ -169,7 +169,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<item>.log
 - 能自主决定的直接定，记一行「结论 + 理由 + 回退」到 `DECISIONS.md`；需要用户拍板的汇总一次问清；敏感或不可逆项必须问。
 - 汇总报三个数：自主决定 N 项、待你确认 M 项、遗留风险 K 项。M>0 时不宣称交付。
 
-## 七、派工契约
+## 派工契约
 
 派工 prompt 必须给全六样；并行工作项再加两样。派发前跑 `scripts/delivery_dispatch.py --check`（`${CLAUDE_PLUGIN_ROOT}/scripts/`）校验，缺项先补；Agent 调用前 hook 会再查一次，缺项以 additionalContext 提示。
 

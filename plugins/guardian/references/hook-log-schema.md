@@ -2,7 +2,7 @@
 
 > 适用项目级 `.claude/logs/hook/`。guardian 与 host CLI 写入端共用本表，驾驶舱 hooks 页按同名规则归一展示。
 
-## 一、目录布局
+## 目录布局
 
 | 路径                                          | 内容                                                                 |
 | --------------------------------------------- | -------------------------------------------------------------------- |
@@ -19,7 +19,7 @@
 
 目录 700、文件 600；单文件超过 5MB 轮转为 `.1`；SessionStart 清理超过 14 天的会话流水与超过 24 小时的会话状态。
 
-## 二、公共字段
+## 公共字段
 
 | 字段         | 含义                                                         |
 | ------------ | ------------------------------------------------------------ |
@@ -33,7 +33,7 @@
 
 命名规则：字段用全称 snake_case，不用 `ts` / `sid` / `sig` / `pct` 这类缩写；路径字段统一 `file_path`；数量字段带对象前缀，例如 `file_count` / `failure_count` / `context_tokens`。
 
-## 三、guardian 事件
+## guardian 事件
 
 | hook              | action                      | 含义                               | 主要字段                                                                                 |
 | ----------------- | --------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -65,7 +65,7 @@
 
 `context_window_source` 取值：`config` / `model-map` / `model-table` / `model-marker` / `env-alias` / `auto-compact` / `default`。
 
-## 四、host CLI 事件
+## host CLI 事件
 
 | hook                      | action                               | 含义                                    |
 | ------------------------- | ------------------------------------ | --------------------------------------- |
@@ -79,7 +79,7 @@
 
 lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `rule_ids`。commit 记录字段：`command` / `reason` / `error_count` / `warning_count` / `rule_ids`。test-signal 字段：`test_runner` / `passed_test_count` / `failed_test_count` / `test_command`。
 
-## 五、守卫状态
+## 守卫状态
 
 `sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json`：
 
@@ -98,7 +98,7 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 
 `guardian-lease-state.json`：键为租约键（`delivery:<id>`），值含 `by`（持有会话）/ `since` / `renewed` / `fence`（代数，过期接管 +1）。
 
-## 六、交接审计
+## 交接审计
 
 `<项目根>/.claude/logs/handoff/<delivery|adhoc>/events.jsonl`，一行一事件。
 
@@ -118,7 +118,7 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | `claim_removed`                                            | release 是否真的移除了认领                                                                                           |
 | `working_directory` / `permission_mode` / `max_budget_usd` | spawn 运行参数                                                                                                       |
 
-## 七、旧记录兼容
+## 旧记录兼容
 
 查看器读旧记录时按下表映射，写入端只写全称。
 
@@ -144,6 +144,6 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | `warn`                                  | `warning_count`                     |
 | `rules`                                 | `rule_ids`                          |
 
-## 八、查看
+## 查看
 
 hook 流水在驾驶舱查看：`/dashboard` 启动项目驾驶舱，开「Hooks / 门禁流水」页（事件列表、会话、时间范围、分级汇总）。

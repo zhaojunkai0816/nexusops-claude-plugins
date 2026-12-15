@@ -2,12 +2,12 @@
 
 > secure-coding SKILL.md 的攻击面展开。每节：防御要点 + 判例（Good/Bad）。写对应敏感代码时整节对照。
 
-## 一、注入（SQL / NoSQL / 命令 / LDAP / 表达式）
+## 注入（SQL / NoSQL / 命令 / LDAP / 表达式）
 
 ### 防御要点
 
 - 参数化查询 / 预编译是唯一正解：用户数据永远不进 SQL 字符串。
-- 排序字段/表名等标识符不能参数化的场合：服务端 allowlist 枚举（判例见 SKILL.md「常见判例」）。
+- 排序字段/表名等标识符不能参数化的场合：服务端 allowlist 枚举。
 - ORM 也别裸拼：`@Select("... ORDER BY ${sort}")` 的 `${}` 是字符串直通（MyBatis 记 `#{}` 参数化 / `${}` 拼接），动态排序用 `ORDER BY` 白名单或安全构造器（QueryWrapper 之类）。
 - 命令执行：不拼 shell 字符串，用参数数组形式的 API（`ProcessBuilder(List<String>)`），文件名走 allowlist。
 - NoSQL：Mongo 的 `$where`/操作符注入，入参先类型校验（期望字符串就拒对象/数组）。
@@ -32,7 +32,7 @@ User findByEmail(String email);   // email = "' OR '1'='1" 即绕过
 
 </Bad>
 
-## 二、输出编码（XSS / 模板 / JSON）
+## 输出编码（XSS / 模板 / JSON）
 
 - 按输出上下文选编码，用错上下文等于没防：
   - HTML 上下文 HTML-escape（`<>&"'`）
@@ -44,7 +44,7 @@ User findByEmail(String email);   // email = "' OR '1'='1" 即绕过
 - JSON 响应带对 `Content-Type: application/json` 头，防浏览器嗅探成 HTML
 - 拼 URL 跳转时校验目标（开放重定向）：只允许相对路径或 allowlist 域名。
 
-## 三、SSRF / 出站请求
+## SSRF / 出站请求
 
 - 目标 allowlist 三重校验：协议（只 https/http）+ 域名（枚举允许的第三方域名）+ 端口（80/443）
 - URL 先规整再校验，防 `evil.com#@good.com` 绕过
@@ -77,7 +77,7 @@ HttpResponse<String> resp = httpClient.send(
 
 </Bad>
 
-## 四、文件上传 / 下载
+## 文件上传 / 下载
 
 - 类型白名单按业务定（如 jpg/png/pdf），校验魔数（文件头）不是只看扩展名/MIME（都可伪造）。
 - 存储名服务端随机生成（UUID），不沿用用户文件名，扩展名由白名单映射决定。
@@ -87,7 +87,7 @@ HttpResponse<String> resp = httpClient.send(
 - 上传大小/频率限制
 - 图片二次处理（重编码）剥掉内嵌 payload
 
-## 五、HTTP 安全头 / Cookie
+## HTTP 安全头 / Cookie
 
 ### 安全头（后端或网关统一加）
 
@@ -110,7 +110,7 @@ Set-Cookie: session=xxx; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
 - `SameSite`：`Strict`（最强，跨站全不带）/ `Lax`（默认，顶级导航带）/ `None`（跨站带，必须配 Secure，只给确实需要跨站的）。
 - 域收窄：不设 `Domain`（仅当前域）优于 `Domain=.example.com`（全子域共享，一处 XSS 全线沦陷）。
 
-## 六、CSRF
+## CSRF
 
 五路防御（组合用，不是五选一）：
 
@@ -129,7 +129,7 @@ Set-Cookie: session=xxx; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
 - CORS 不是 CSRF 防御（CORS 是浏览器读响应的约束，请求已发出）
 - CORS 配置别用 `Access-Control-Allow-Origin: *` + `credentials: true` 组合
 
-## 七、敏感数据 / 错误 / 日志
+## 敏感数据 / 错误 / 日志
 
 ### 错误处理
 

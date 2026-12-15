@@ -2,7 +2,7 @@
 
 > 实际做 Go 性能取证时读。
 
-## 一、采集
+## 采集
 
 | 目标 | 命令 | 说明 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ go test -run '^$' -bench BenchmarkX -cpuprofile cpu.out -memprofile mem.out ./pk
 go tool pprof -top cpu.out
 ```
 
-## 二、采样开关
+## 采样开关
 
 ```go
 runtime.SetBlockProfileRate(1)      // 1 = 全采，生产慎用；按需临时开
@@ -30,7 +30,7 @@ runtime.SetMutexProfileFraction(5)  // 每 5 次采一次
 
 只在排障窗口开，排障结束关掉；长期全采有性能开销。
 
-## 三、判读命令
+## 判读命令
 
 ```bash
 go tool pprof -top -cum profile.out          # 累计
@@ -44,7 +44,7 @@ go tool pprof -http=:8080 profile.out        # 图形界面
 - `-list` 看函数内哪一行最热。
 - `-peek` 看某函数被谁调用、调用了谁。
 
-## 四、heap 判读
+## heap 判读
 
 ```bash
 go tool pprof -sample_index=inuse_space heap.out
@@ -57,7 +57,7 @@ go tool pprof -sample_index=inuse_objects heap.out
 - `inuse_objects` 看对象数量，定位小对象海量。
 - 对比两次 heap：`go tool pprof -base before.out after.out`。
 
-## 五、goroutine 判读
+## goroutine 判读
 
 ```bash
 curl -s 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2' | head -200
@@ -67,7 +67,7 @@ curl -s 'http://127.0.0.1:6060/debug/pprof/goroutine?debug=2' | head -200
 - 按栈分组看数量最多的，常见于 `chan receive`、`select`、`IO wait`、`semacquire`。
 - 数量随时间增长且栈固定就是泄漏，对照创建点找缺失的退出条件。
 
-## 六、trace 判读
+## trace 判读
 
 ```bash
 go tool trace trace.out
@@ -81,7 +81,7 @@ go tool trace trace.out
 - Syscalls / Network：阻塞在系统调用或网络。
 - Region：框选时间窗口看该段内的 goroutine 活动。
 
-## 七、优化验证
+## 优化验证
 
 1. 改前 benchmark + `-count=6`。
 2. 改后同条件 benchmark。

@@ -8,11 +8,11 @@ user-invocable: false
 
 ## 场景路由
 
-新建项目走 `/harness:project-new`，执行「一、新建」。存量对账与迁移走 `/harness:project-migrate`，执行「二、对账」并按栈读 `references/<stack>.md`。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
+新建项目走 `/harness:project-new`，执行「新建」。存量对账与迁移走 `/harness:project-migrate`，执行「对账」并按栈读 `references/<stack>.md`。项目上下文初始化先走 `/harness:project-new`，再交给 `harness:project-harness`。
 
 每栈一个文件：`references/<stack>.md` 内含基线、必配清单、对账扫描面、冒烟验证、专属红线、版本迁移与陷阱清单。只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
 
-## 一、新建：按预设落骨架
+## 新建：按预设落骨架
 
 新建不读各栈文件的「版本迁移」节。
 
@@ -69,7 +69,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/git-gate.sh" <项目根>
 
 ### 步骤 5：质量度量 CLI 检查
 
-按「三、公共检查」的质量度量 CLI 执行，必做。完成判据：doctor 无 `FAIL` 状态。
+按「公共检查」的质量度量 CLI 执行，必做。完成判据：doctor 无 `FAIL` 状态。
 
 ### 步骤 6：全局架构篇（条件步，料齐即产）
 
@@ -83,7 +83,7 @@ architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单
 
 编码时加载对应栈 skill。上下文初始化交 `harness:project-harness`；从 `/harness:project-new` 进入时入口已执行，不重复。后续交付走 `/agile-dev:director`。完成判据：交接报告含栈 skill、上下文入口与后续交付入口。
 
-## 二、对账：按预设补齐存量
+## 对账：按预设补齐存量
 
 ### 步骤 1：确认对账范围
 
@@ -123,7 +123,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 ### 步骤 6：质量度量 CLI 检查
 
-按「三、公共检查」的质量度量 CLI 执行；已装齐则跳过（幂等）。完成判据：doctor 无 `FAIL` 状态。
+按「公共检查」的质量度量 CLI 执行；已装齐则跳过（幂等）。完成判据：doctor 无 `FAIL` 状态。
 
 ### 步骤 7：lint 圈范围对账（条件步，机器级）
 
@@ -133,7 +133,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 对账报告必含四样：对账结果的四类计数（绿、缺、漂、按需）；补齐清单（文件:行 + 内容）与冒烟证据；保留偏离清单（理由 + owner + 复评期限，无期限不得保留）；每项补齐的一行回退方式。完成判据：四类计数、证据、回退行齐备。
 
-## 三、公共检查（新建与对账共用）
+## 公共检查（新建与对账共用）
 
 ### 冒烟验证
 
@@ -143,7 +143,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 必做，机器级一次装好、多项目复用。跑 `nexusops-insight metrics doctor`，检查默认目录 `~/.nexusops/tools`（`NEXUSOPS_HOME` 改根、`QUALITY_TOOLS_DIR` 改工具目录），确认 `crapper/`、`dryer/`、`mutator/` 三库齐备且 mutator 与 crapper 同级，确认项目 `.gitignore` 含 `.metrics/`。出现 `FAIL` 状态时跑 `nexusops-insight metrics install` 补齐，insight 不可用才手工 clone。网络不通即报阻塞，不继续：三库是质量硬门必需依赖，不降级、不跳过。布局与调用细节以 `code-quality:quality-metrics` 为准；已装齐则跳过（幂等）。
 
-## 四、标准速查
+## 标准速查
 
 | 部件 / 栈 | reference | 关键点 |
 | --- | --- | --- |
@@ -160,13 +160,13 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 
 每栈文件的「版本迁移」「陷阱清单」按需读；前端三栈的版本迁移读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、tsconfig、vite、Makefile、Dockerfile、dockerignore、pytest.ini 等），根 `.gitignore` / `.editorconfig` 在 `assets/common/`，md 只留判据与指针。部署脚本写法读 [deploy.md](references/deploy.md)「部署脚本规范」与「部署脚本模板索引」。
 
-## 五、版本基线迁移（按栈）
+## 版本基线迁移（按栈）
 
 版本漂移按目标迁移，每项迁移单独提交，不与业务改动混在一起。按漂移栈读 `references/<stack>.md`；前端三栈读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。
 
-## 六、红线
+## 红线
 
-- 初始化阶段禁实现业务代码：只落骨架、必配基础组件与健康检查，判据见「一、新建」的初始化约束。
+- 初始化阶段禁实现业务代码：只落骨架、必配基础组件与健康检查，判据见「新建」的初始化约束。
 - 未经用户确认禁动工：后端栈、前端框架、UI 组件库、DB 选型必须先问。
 - 禁跳过版本基线逐项确认：全表确认后才可编码或落盘，禁默认暗落。
 - 搭骨架时禁把必配项降为「按需补」：各栈 `references/<stack>.md` 的「必配」清单是硬要求。
@@ -180,9 +180,9 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 - 禁盲覆盖项目已有配置：合并式补齐，不动项目自有内容。
 - 禁补齐后不冒烟就报完成：每个部件按对应栈 `references/<stack>.md` 的「冒烟验证」复验。
 
-## 七、验收
+## 验收
 
-逐栈验收项按各 `references/<stack>.md` 的 Checklist 执行，链接见「四、标准速查」。
+逐栈验收项按各 `references/<stack>.md` 的 Checklist 执行，链接见「标准速查」。
 
 两条机器可判定验收命令全部退出 0 才算过：
 

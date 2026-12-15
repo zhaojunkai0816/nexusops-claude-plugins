@@ -2,7 +2,7 @@
 
 > 写后台 worker、daemon、消息消费、定时任务或 backfill 时读。
 
-## 一、worker 入口
+## worker 入口
 
 ```go
 func run(ctx context.Context, cfg Config, log *slog.Logger) error {
@@ -26,7 +26,7 @@ func run(ctx context.Context, cfg Config, log *slog.Logger) error {
 }
 ```
 
-## 二、消费循环
+## 消费循环
 
 ```go
 func (w *Worker) Consume(ctx context.Context) error {
@@ -62,7 +62,7 @@ func (w *Worker) Consume(ctx context.Context) error {
 }
 ```
 
-## 三、重试退避
+## 重试退避
 
 ```go
 func nextBackoff(attempt int) time.Duration {
@@ -90,7 +90,7 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 
 只重试可重试错误，参数、权限、404 类直接进死信或标失败。
 
-## 四、outbox
+## outbox
 
 ```sql
 -- 与业务写在同一事务
@@ -133,7 +133,7 @@ func (p *Publisher) Run(ctx context.Context) error {
 
 `ClaimOutbox` 用 `FOR UPDATE SKIP LOCKED` 支持多实例。
 
-## 五、单实例锁
+## 单实例锁
 
 ```go
 func acquireLock(path string) (*os.File, error) {
@@ -154,7 +154,7 @@ func acquireLock(path string) (*os.File, error) {
 - `status` 命令读状态文件，PID 不存在时标 stale。
 - 退出时释放锁并删状态文件，崩溃残留由下次启动检测。
 
-## 六、cron
+## cron
 
 ```go
 c := cron.New(cron.WithLocation(time.UTC))
@@ -173,7 +173,7 @@ defer c.Stop()
 - 任务可能超过间隔时用 `cron.WithChain(cron.SkipIfStillRunning(...))` 或自己加锁。
 - 多副本用数据库 leader lock，只让一个实例执行。
 
-## 七、backfill 命令
+## backfill 命令
 
 ```go
 var (

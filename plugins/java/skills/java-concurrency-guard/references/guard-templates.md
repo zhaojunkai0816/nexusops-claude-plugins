@@ -22,9 +22,9 @@ public class SpelKeyParser {
 }
 ```
 
-复用判据（见 java-autoconfigure 六）：多个防护模块共用一份解析器时，单向依赖可复用；会成环各自带一份。
+复用判据（见 `java-autoconfigure`「SPI 与可选协作」）：多个防护模块共用一份解析器时，单向依赖可复用；会成环各自带一份。
 
-## 一、@DistributedLock（短持有 + watchdog）
+## @DistributedLock（短持有 + watchdog）
 
 ```java
 /** 分布式锁注解：key 为 SpEL（必须含业务维度），waitTime 抢锁等待，expireTime=-1 启用 watchdog。 */
@@ -96,7 +96,7 @@ public class RedissonLockOperator implements LockOperator {
 }
 ```
 
-## 二、@Idempotent（长持有 token，TTL 不释放）
+## @Idempotent（长持有 token，TTL 不释放）
 
 ```java
 /** 幂等注解：TTL 窗口内同 key 第二次提交直接拦截。 */
@@ -162,7 +162,7 @@ public class RedissonTokenStore implements IdempotentTokenStore {
 }
 ```
 
-## 三、@RateLimit（令牌桶，SpEL 维度）
+## @RateLimit（令牌桶，SpEL 维度）
 
 ```java
 @Target(ElementType.METHOD)
@@ -200,7 +200,7 @@ public class RateLimitAspect {
 }
 ```
 
-## 四、@CircuitBreaker（resilience4j 状态机）
+## @CircuitBreaker（resilience4j 状态机）
 
 ```java
 @Target(ElementType.METHOD)

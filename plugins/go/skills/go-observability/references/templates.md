@@ -2,7 +2,7 @@
 
 > 搭日志、指标、健康检查时读；项目已有实现时跟随。
 
-## 一、slog 初始化
+## slog 初始化
 
 ```go
 func NewLogger(level string, w io.Writer, component string) *slog.Logger {
@@ -24,7 +24,7 @@ func NewLogger(level string, w io.Writer, component string) *slog.Logger {
 
 开发环境用可读 handler（如 tint），生产用 JSON；两者都走 slog，不换 API。
 
-## 二、request id 中间件
+## request id 中间件
 
 ```go
 type ctxKey int
@@ -49,7 +49,7 @@ func RequestIDFrom(ctx context.Context) string {
 }
 ```
 
-## 三、请求日志中间件
+## 请求日志中间件
 
 ```go
 func Logger(log *slog.Logger) func(http.Handler) http.Handler {
@@ -83,7 +83,7 @@ func (w *responseWriter) WriteHeader(code int) {
 
 `routePattern` 用路由模板（`/issues/{id}`），不用原始 URL，避免指标标签爆炸。
 
-## 四、Prometheus 指标
+## Prometheus 指标
 
 ```go
 var (
@@ -117,7 +117,7 @@ func Metrics(next http.Handler) http.Handler {
 mux.Handle("/metrics", promhttp.Handler()) // 独立端口或内网路由
 ```
 
-## 五、数据库池指标
+## 数据库池指标
 
 ```go
 prometheus.MustRegister(prometheus.NewGaugeFunc(prometheus.GaugeOpts{
@@ -131,7 +131,7 @@ prometheus.MustRegister(prometheus.NewGaugeFunc(prometheus.GaugeOpts{
 
 再补 `TotalConns`、`AcquireDuration`，用于判断池是否饱和。
 
-## 六、health / readiness
+## health / readiness
 
 ```go
 func Health(w http.ResponseWriter, _ *http.Request) {
@@ -158,7 +158,7 @@ func Ready(pool *pgxpool.Pool, redis *redis.Client) http.HandlerFunc {
 }
 ```
 
-## 七、脱敏
+## 脱敏
 
 ```go
 func redact(s string) string {

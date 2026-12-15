@@ -2,7 +2,7 @@
 
 > frontend-anti-tamper SKILL.md 的探测器展开。每种：原理 + 实现 + 误报面 + 适用。全部为 disable-devtool 类通用方案的公开技术，定时轮询并行运行、任一触发即判定。
 
-## 一、console 序列化劫持
+## console 序列化劫持
 
 变体：RegToString / DateToString / FuncToString，三种对象同原理，多维度提高跨浏览器覆盖率。
 
@@ -18,7 +18,7 @@ console.log(reg);          // 周期性触发；检测后 console.clear() 清输
 - 注意：检测对象会真实打进控制台，用户可见，用 `console.clear()` 清输出或收敛触发频率
 - 适用：桌面站主力探测器
 
-## 二、DefineId（DOM 属性 getter）
+## DefineId（DOM 属性 getter）
 
 原理：DevTools 的 Elements 面板打开时会主动读取 DOM 元素属性渲染 DOM 树。给假元素的 `id` 属性挂 getter，读取即触发。
 
@@ -32,7 +32,7 @@ console.log(el);
 - 注意：依赖 Elements 面板激活状态，与序列化类互补覆盖
 - 适用：桌面站，与 console 序列化类联用
 
-## 三、窗口尺寸（Size）
+## 窗口尺寸（Size）
 
 原理：DevTools 以侧边/底部内嵌时挤占视口，`outerWidth/Height`（窗口总尺寸）与 `innerWidth/Height`（内容区）差值显著增大，超阈值（经验值 160px）判定开启。
 
@@ -49,7 +49,7 @@ setInterval(() => {
 - 覆盖缺口：独立窗口（undocked into separate window）模式 DevTools 不占页面空间，完全探测不到
 - 适用：辅助手段，禁止单独使用，误伤代价高的消费者站慎用
 
-## 四、无限 debugger（断点计时）
+## 无限 debugger（断点计时）
 
 原理：`debugger` 语句在 DevTools 打开且 Sources 激活时触发断点暂停。`performance.now()` 计时，正常执行 <1ms，被暂停即远超阈值（~100ms）。用 `(function(){}).constructor('debugger')()` 动态生成而非字面书写，防静态分析与压缩器移除。
 
@@ -66,7 +66,7 @@ setInterval(() => {
 - 注意：对开发者骚扰最强（一开 DevTools 就被断点卡住），开发者占比高的产品慎用，或降级为只记录
 - 适用：内容/素材类站的强对抗场景
 
-## 五、Performance（大数据 console 计时）
+## Performance（大数据 console 计时）
 
 原理：DevTools 关闭时 `console.log` 近零开销（输出直接丢弃）。打开时控制台要真实渲染超大字符串，耗时从微秒级涨到数十毫秒。
 
@@ -83,7 +83,7 @@ setInterval(() => {
 - 注意：给控制台刷垃圾体验差，触发频率放最低档
 - 适用：补充维度，覆盖序列化劫持被中和的场合
 
-## 六、DebugLib（移动调试工具检测）
+## DebugLib（移动调试工具检测）
 
 原理：eruda / vConsole 是流行的移动端页内调试工具，检查其全局变量与特征 DOM 即可识别。
 
@@ -98,7 +98,7 @@ if (window.eruda || window.VConsole ||
 - 覆盖缺口：只认已知工具，自研调试面板识别不了
 - 适用：移动端站必配，桌面站不需要
 
-## 七、组合选型基线
+## 组合选型基线
 
 - 桌面站：序列化三变体 + DefineId（误报极低的默认组合）+ Size（宽松阈值、仅辅助）
 - 移动站：DebugLib + 序列化变体

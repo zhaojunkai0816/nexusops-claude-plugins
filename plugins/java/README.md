@@ -38,7 +38,7 @@ Java 后端编码规范 skill 集，附带一个 PostToolUse 红线 lint hook（
 
 - `java-repository-mapper-injection`、`java-service-mapper-injection`（CLI ≥ 2.9.0）把 DDD 数据访问依赖收口成 ERROR 拦截。前者禁 RepositoryImpl 直注 Mapper，必须经 repo/service 的 IService；后者禁 biz、domain 层依赖 `repo.mapper`、`com.baomidou.mybatisplus.*`、`org.apache.ibatis.*` 或 `BaseMapper`。写出来当场命中，不用等编译或人工评审。
 - `java-max-params`（CLI ≥ 2.19.0）在方法形参超过四个时 ERROR 拦截，要求收拢成参数对象或 DTO，record 组件豁免。补丁式逐个加参是参数膨胀的主因，也是 AI 的高发模式。
-- `java-manual-logger`、`java-manual-constructor`、`java-manual-accessors`（CLI ≥ 8.1.0）是 Lombok 样板红线三条：手写 `LoggerFactory` 日志字段、纯赋值构造器、三个以上纯样板 getter/setter，都 ERROR 拦截。record、已标生成注解的类、意图构造器豁免，条文和修法见 `java:java-coding-style` 的 `references/lombok.md` 第四节。
+- `java-manual-logger`、`java-manual-constructor`、`java-manual-accessors`（CLI ≥ 8.1.0）是 Lombok 样板红线三条：手写 `LoggerFactory` 日志字段、纯赋值构造器、三个以上纯样板 getter/setter，都 ERROR 拦截。record、已标生成注解的类、意图构造器豁免，条文和修法见 `java:java-coding-style` 的 `references/lombok.md`「机检红线（ERROR 拦截）」。
 
 ## 手动全量扫描
 

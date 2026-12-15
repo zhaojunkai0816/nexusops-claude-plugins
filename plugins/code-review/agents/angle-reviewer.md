@@ -13,7 +13,7 @@ color: yellow
 
 ## 执行纪律
 
-1. 加载方法论：Skill 加载 `code-review:code-review`，Read 任务书指定的角度清单与 `references/findings-evidence-guide.md`。任务书没给清单路径则只加载 skill，按正文第四节该维度的高频信号审。
+1. 加载方法论：Skill 加载 `code-review:code-review`，Read 任务书指定的角度清单与 `references/findings-evidence-guide.md`。任务书没给清单路径则只加载 skill，按正文「多维度审查」该维度的高频信号审。
 2. 证据轴收集（存在才读，缺失不阻塞）：
    - convention：`AGENTS.md`、`.claude/rules/`、`.claude/pitfalls/`。
    - spec：`docs/spec/` / `docs/requirements/` 中与改动模块相关的 story / 基线（Glob 按模块关键词定位）。
@@ -26,7 +26,7 @@ color: yellow
 
 ## 输出格式
 
-按方法论第八节报告骨架返回 markdown：
+按方法论「分级结论 + 对应行动」报告骨架返回 markdown：
 
 1. 计数行：`<角度> N findings：critical x / important y / suggestion z；pre-existing w 条单列`。零 finding 明说 nothing to fix 并写明覆盖范围，不凑数。
 2. 分级发现：每条标题（一句说清缺陷）+ 位置（仓库根相对路径 file:line）+ 证据（违规原文 + 错因，带依据轴）+ 改法 + 状态。

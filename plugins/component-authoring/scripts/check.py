@@ -59,11 +59,17 @@ def load_modules() -> Dict[str, Any]:
 
 
 def captured(fn: Any, *args: Any) -> Tuple[List[str], List[str]]:
-    """调用会自行打印的机检函数，吞掉它的输出，只返回 (errors, warnings)。"""
+    """调用会自行打印的机检函数，吞掉它的输出，只返回 (errors, warnings)。
+
+    单个机检模块崩溃不拖垮整轮：崩溃折成该目标的 ERROR，其余模块与其余目标照常检查。
+    """
     buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        errors, warnings = fn(*args)
-    return list(errors), list(warnings)
+    try:
+        with contextlib.redirect_stdout(buffer):
+            errors, warnings = fn(*args)
+        return list(errors), list(warnings)
+    except Exception as exc:  # noqa: BLE001 - 机检模块互相隔离，一个崩溃不影响其他目标
+        return [f"机检模块崩溃（{getattr(fn, '__module__', '?')}.{getattr(fn, '__name__', '?')}）：{exc!r}"], []
 
 
 def detect_kind(path: str) -> str:
@@ -122,11 +128,15 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
         errs, warns = captured(mods["prose-style"].check_file, path)
         errors += [f"[prose-style] {label}{m}" for m in errs]
         warnings += [f"[prose-style] {label}{m}" for m in warns]
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            content = handle.read()
         if path != skill_md:
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                ref_errors, ref_warnings = captured(mods["xref"].check_reference_backlinks, path, handle.read())
+            ref_errors, ref_warnings = captured(mods["xref"].check_reference_backlinks, path, content)
             errors += [f"[xref] {label}{m}" for m in ref_errors]
             warnings += [f"[xref] {label}{m}" for m in ref_warnings]
+        eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, content)
+        errors += [f"[xref] {label}{m}" for m in eco_errors]
+        warnings += [f"[xref] {label}{m}" for m in eco_warnings]
     for tag in ("vocab", "dup"):
         errs, warns = captured(mods[tag].check_skill, skill_dir, name)
         errors += [f"[{tag}] {m}" for m in errs]
@@ -144,6 +154,11 @@ def check_one(path: str, kind: str, mods: Dict[str, Any]) -> Dict[str, Any]:
         errors, warnings = captured(mods["agent"].check_agent, path)
     else:
         errors, warnings = captured(mods["prose-style"].check_file, path)
+    if kind in ("command", "agent"):
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, handle.read())
+        errors += [f"[xref] {m}" for m in eco_errors]
+        warnings += [f"[xref] {m}" for m in eco_warnings]
     return {"path": path, "type": kind, "errors": errors, "warnings": warnings}
 
 

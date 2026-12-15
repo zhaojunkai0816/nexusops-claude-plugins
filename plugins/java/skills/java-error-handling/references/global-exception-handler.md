@@ -2,7 +2,7 @@
 
 > 配合 [`error-infrastructure.md`](error-infrastructure.md) 的异常族使用；示例类名为示意，按项目替换。
 
-## 一、GlobalExceptionHandler 完整模板
+## GlobalExceptionHandler 完整模板
 
 ```java
 @Slf4j
@@ -10,7 +10,7 @@
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // ============ 401：认证异常族（只兜控制器内路径；过滤器路径见二） ============
+    // ============ 401：认证异常族（只兜控制器内路径；过滤器路径见「统一响应体」） ============
 
     // 按 IDE 提示替换为项目认证异常族（如 InvalidTokenException/TokenExpiredException/TokenRevokedException）
     @ExceptionHandler({InvalidTokenException.class, TokenExpiredException.class, TokenRevokedException.class})
@@ -146,7 +146,7 @@ public class GlobalExceptionHandler {
 - 同档不同类型须单独 handler：平行异常（不继承 Biz/System 的领域异常，如 FileStorageBizException）不会被父类 handler 接住，继承体系或独立 handler 二选一别漏。
 - handler 方法不加 public 之外的修饰，返回 `ResponseEntity<ApiResult<...>>`，别直接返回 ApiResult 丢失状态码控制。
 
-## 二、过滤器内异常处理模板（到不了 ControllerAdvice）
+## 过滤器内异常处理模板（到不了 ControllerAdvice）
 
 过滤器抛出的异常到不了 `@RestControllerAdvice`，须就地捕获，委托 EntryPoint 直接写响应：
 
@@ -231,7 +231,7 @@ public JwtAuthentication verify(String token) {
 }
 ```
 
-## 三、异步任务内异常模板（不传播，须就地处理）
+## 异步任务内异常模板（不传播，须就地处理）
 
 ```java
 @Async

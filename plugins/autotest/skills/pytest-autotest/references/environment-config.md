@@ -6,7 +6,7 @@
 
 > 关联：目录与 conftest 分层见 [architecture.md](architecture.md) 的「conftest 分层」节，报告标识见 [allure-rules.md](allure-rules.md) 规则七。
 
-## 一、先分清什么随环境变（配置分层）
+## 先分清什么随环境变（配置分层）
 
 | 载体 | 放什么 | 禁止 |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 
 判据：换环境必须变 → `environments.yaml`，不随环境变 → `settings.yaml`，敏感 → `.env`。同一个值只在一个载体出现，禁三处各写一份。
 
-## 二、环境模型与选择
+## 环境模型与选择
 
 - 环境身份用 `TEST_ENV`（缺省 YAML `default`，再缺省 `local`）。
 - 选择优先级：`pytest --env <name>` > `TEST_ENV` > YAML `default` > `local`。
@@ -26,12 +26,12 @@
 - 新增环境 = 加一个 YAML 键 + CI 加一个 job，不改代码。
 - 禁在用例 / Service / AO / page object 里散落读地址、账号、租户、DSN，统一从 `env_config` 取。
 
-## 三、配置模型（八个 section）
+## 配置模型（八个 section）
 
 | section | 关键字段 | 用途 |
 | --- | --- | --- |
 | `http` | `base_url` / `timeout_seconds` / `retry` / `verify_tls` / `proxy` / `headers` | API 端点与请求行为 |
-| `web` | `base_url` / `timeout_ms` / `api_base_url` / `accounts` / `storage_state` / `capabilities` / `limits` / `protected` | 页面 E2E 入口与登录态（见十三） |
+| `web` | `base_url` / `timeout_ms` / `api_base_url` / `accounts` / `storage_state` / `capabilities` / `limits` / `protected` | 页面 E2E 入口与登录态（见「UI / E2E 环境差异」） |
 | `db` | `connections.<name>.dsn` / `read_only` / `timeout_seconds` | DB 只读断言（可多库） |
 | `data` | `prefix` / `tenant_id` / `org_id` / `baseline` / `cleanup` | 数据域与基线数据 |
 | `auth` | `strategy` / `default_account` / `accounts.<role>` | 账号池（按角色登录） |
@@ -150,7 +150,7 @@ default_headers:
   Accept: application/json
 ```
 
-## 四、密钥与插值
+## 密钥与插值
 
 - `${VAR}`：必需，缺失即失败。
 - `${VAR:-default}`：可选，缺失取默认值（默认值不得是真实凭据）。
@@ -179,7 +179,7 @@ PROD_TENANT_ID=
 
 加载方式二选一（不引入隐式全局加载）：`uv run --env-file .env.<env> pytest ...`（uv 原生），或项目已用 `python-dotenv` 时在根 conftest 显式加载选中的那一份。
 
-## 五、加载机制（`utils/env_config.py`）
+## 加载机制（`utils/env_config.py`）
 
 模型用 pydantic（项目 Model 层已依赖），YAML 用 pyyaml。加载、合并、插值、校验只在这一个模块，conftest 只做调用。
 
@@ -189,7 +189,7 @@ PROD_TENANT_ID=
 - 单环境回退：无 `environments.yaml` 时用 `APP_API_BASE_URL` / `APP_DB_URL` / `APP_DATA_PREFIX`，旧项目零改动。
 - 配置错误统一抛 `ConfigError`，conftest 转 `pytest.exit(returncode=2)`。配置错是红，环境没起是 SKIPPED exit 0。
 
-## 六、conftest 装配与 fixtures
+## conftest 装配与 fixtures
 
 ```python
 # conftest.py（项目根）
@@ -260,7 +260,7 @@ def _gate_by_capabilities(request):
 - 项目已有 `pytest_collection_modifyitems` 路径打标 hook 时保持两块职责分开：能力门控走上面的 autouse fixture，不塞进收集 hook。
 - 项目已用 `pytest-base-url` / `pytest-env` 等插件时按项目现状接入同一份 YAML，不双写两套环境来源。
 
-## 七、能力门控（环境差异不写 `if env ==`）
+## 能力门控（环境差异不写 `if env ==`）
 
 环境间的行为差异（能不能写、有没有 DB、短信是否可用、是否跑 E2E）用 `capabilities` 声明，用例挂标记，缺能力自动 skip：
 
@@ -286,7 +286,7 @@ markers =
 - 自定义能力放 `capabilities.custom`（如 `custom: {approval_flow: true}`），用例同样用 `requires("approval_flow")`。
 - 能力名写错（未在 `custom` 声明）→ `KeyError` 直接报错，不静默 skip，防拼写错误让用例假装通过。
 
-## 八、数据与账号隔离
+## 数据与账号隔离
 
 - 数据域：每环境独立 `data.prefix` / `tenant_id` / `org_id`，造数统一带 `prefix`、清理只清本前缀。
 - 账号池：`auth.accounts` 按角色（admin / member / readonly…）配置，登录 fixture 按 `auth.strategy` 实现并暴露 `account("role")`，禁在用例里写死账号密码。
@@ -294,7 +294,7 @@ markers =
 - 跨环境禁止共享数据库、租户、账号、登录态，`storageState` 按环境分文件。
 - 沿用既有纪律：前置数据自建自清，不依赖库内存量（见 [case-design/api.md](case-design/api.md)）。前缀化是多环境下的额外保险，不是替代。
 
-## 九、受保护环境安全护栏
+## 受保护环境安全护栏
 
 - `protected` 列表里的环境（典型 `prod`）默认拒跑，`ALLOW_PROTECTED_ENV=1` 显式授权才启动。
 - 授权后默认只跑只读 / 冒烟（`uv run pytest -m smoke`），写操作用例靠 `requires("write_ops")` 自动 skip。
@@ -302,13 +302,13 @@ markers =
 - CI：受保护环境 job 必须人工审批，普通 PR 只跑 test 环境。
 - UI / E2E：受保护环境禁跑会写入真实业务数据的页面 E2E，只读冒烟可跑。
 
-## 十、报告标识
+## 报告标识
 
 - Allure 报告写 `environment.properties`：`TEST_ENV` / `API_BASE_URL` / `WEB_BASE_URL` / `CAPABILITIES` / `GIT_BRANCH` / `GIT_COMMIT`（写法见 [allure-rules.md](allure-rules.md) 规则七）。
 - 一份报告对应一个环境，跨环境聚合按 `TEST_ENV` 分组 / 过滤，禁把不同环境结果合成一个通过率。
 - 覆盖率台账 `--label` 带环境名（如 `test-api-r12`），不同环境数据不混比。
 
-## 十一、CI 跑法
+## CI 跑法
 
 - 一个环境一个 job，`TEST_ENV` 由 job 注入，密钥从 CI 密钥库注入（对应 `.env.<env>` 的键）。
 - 普通 PR 只跑 test，合并后跑 test 全量。
@@ -317,7 +317,7 @@ markers =
 - `--env` 只用于显式切环境，CI 用 `TEST_ENV`。
 - 跨环境结果不合并判定，失败按环境分别归因，禁拿 test 绿推断 prod 可用。
 
-## 十二、从单环境迁移
+## 从单环境迁移
 
 1. 建 `config/environments.yaml`：先把现有 `APP_API_BASE_URL`、账号、租户、DB 连接按环境填进对应块。
 2. 把散落的 `os.getenv(...)` 换成 `env_config.<section>.<key>` / `base_url` fixture。
@@ -325,7 +325,7 @@ markers =
 4. 把写死账号 / 租户 / 存量 ID 换成 `account("role")` / `env_config.data.*`。
 5. 单环境项目可不建文件，继续走 `APP_API_BASE_URL` 回退，迁移期间两者可并存，但同一值不能双写。
 
-## 十三、UI / E2E 环境差异
+## UI / E2E 环境差异
 
 pytest-playwright 与 JS Playwright 共用本节的语义，差异集中在 `web` 段与登录态。
 

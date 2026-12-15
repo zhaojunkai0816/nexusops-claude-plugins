@@ -2,18 +2,18 @@
 
 > Windows 提示：文中 `python3` 命令在 Windows 上按 `python3 → python → py` 择一执行。
 
-## 一、开工
+## 开工
 
 - 用 TodoWrite 按阶段建清单：preflight → audit → confirm → normalize → regroup → deepen → verify → iterate → report，进入置 in_progress、完成置 completed。
 - 开跑先预告决策点：整理范围、写不写配置、删除与合并项；重操作先报预估子代理数与批次。
 - 理解 `$ARGUMENTS`：默认走全流程（审计 → 一次确认 → 全量整理 → 复核 → 不达标迭代，最多 `refactor.max_rounds` 轮，默认 2）；说「先看报告 / 只审计」只出诊断与动作表不改 docs；说「按上次报告执行」或给报告目录时读该报告的 `actions.json` 执行；说「只写配置」只把 `nexusops.knowledge` 片段写入项目 `project.yaml` 并确认；点名 `generate|modify|append|rewrite` 与目标走「单文档模式」；明说「不用问、全做」跳过确认按全部执行。
 - 报告与动作表落 `.claude/reports/harness/knowledge/`；先确保 `.claude/reports/.gitignore` 存在（`*` 与 `!.gitignore`）。
 
-## 二、不做（转交）
+## 不做（转交）
 
 只把 `docs/` 整理到规范态：生命周期去留交 `/harness:knowledge curate`，纯机械漂移与整体结构对账交 `/harness:harness-update`；删除与归档只标 `delete-candidate`，交人工核对存活副本后处置；根 `README.md` 与 `AGENTS.md` 门面正文不整篇重写，只机械同步目录行。
 
-## 三、阶段 0 · 预检
+## 阶段 0 · 预检
 
 - 读配置：`nexusops-plugins config knowledge --format json`（schema 见项目根 `project.example.yaml`）。缺失按内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑。
 - `git status` 检查工作区，不干净时建议先提交或开分支，重构要可回滚。
@@ -21,7 +21,7 @@
 - CRG 可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep 与 Glob 并显式告知。
 - 续跑检测：目标报告目录已有 `audit.md` 与 `actions.json` 时，先重跑审计按现状重算未达标项，再问继续还是重来。重来从审计重出，继续只做仍未达标的动作，不重复写盘。
 
-## 四、阶段 1 · 审计（只读）
+## 阶段 1 · 审计（只读）
 
 确定性检查复用团队 CLI，不重造：
 
@@ -69,11 +69,11 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 }
 ```
 
-## 五、阶段 2 · 一次确认
+## 阶段 2 · 一次确认
 
 汇总 P0/P1/P2 数量、按目录分布、预计子代理数与批次、是否写配置，用 AskUserQuestion 一次问范围：全部整理（推荐）、仅 P0、选目录、先看报告。用户明说「不用问了，全做」时按全部执行。确认门回答范围、写配置、删除与合并项；范围外确认不做的动作跳过。
 
-## 六、阶段 3 · 格式规范化
+## 阶段 3 · 格式规范化
 
 对 `docs/` 下知识文档统一格式；文头键、blockquote 用法、相对链接与正文结构的细则读 `harness:project-knowledge` 的 `references/content.md`「文头元数据」与「写法细则」，按 `nexusops-knowledge docs new` 的生成骨架填充。
 
@@ -82,7 +82,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 - 找具体文件用 `rg` 搜文件名或 frontmatter，不维护生成索引。
 - `confirmed` 文档同样只给 unified diff，逐篇批准后落盘并刷新 `confirmed` 与 `anchor_commit`。
 
-## 七、阶段 4 · 分组归位
+## 阶段 4 · 分组归位
 
 类型清单与落位、存量迁移细则读 `harness:project-knowledge` 的 `references/structure.md`「落位」与「存量迁移」，拆分阈值读 `references/content.md`「拆分阈值」。命令侧只执行：
 
@@ -92,7 +92,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 - 缺失目录或主题文档生成；派生清单（端点、字段、列、依赖）不生成文档，直接读代码、DDL、OpenAPI、CRG；自造顶层目录归拢进规范目录。
 - 移动用 `git mv` 保历史，移动后同批修正文内相对链接。
 
-## 八、阶段 5 · 深度补全（子代理直派）
+## 阶段 5 · 深度补全（子代理直派）
 
 按文档域分组，每批最多 `refactor.batch_size`（默认 3）个 `harness:knowledge-author` 只读子代理并行（工具层禁写、预加载 `harness:project-knowledge`，不裸派全权限 `general-purpose`）。不派外部编排角色 agent，域方法论由子代理按路由表加载。
 
@@ -123,7 +123,7 @@ findings: <审计发现>
 
 - 路由增强：`architecture` 与 `flows` 画图加 `diagramming:diagramming`；`services`、`domain`、`decisions` 在 `architecture:architecture` 可用时加其边界与证据模型（`services` 只产契约语义，不抄端点与字段清单）；`ui` 深查设计系统加 `ui-ux-pro-max:design-system`。
 
-## 九、阶段 6 · 复核与迭代
+## 阶段 6 · 复核与迭代
 
 阶段收口三态：通过进入收尾；单项动作失败记原因继续其余，不中断；范围外或用户确认不做的动作跳过并在报告记原因。
 
@@ -145,23 +145,23 @@ findings: <审计发现>
 
 - 验收明细：入口 README 免文头；标题不跳级、引用可解析；块长按 500 字提醒线复核，不设硬门；`depth_score` 阈值取 `audit.depth_threshold`（默认 0.7）；`docs drift` 例外须在报告注明。
 
-## 十、收尾
+## 收尾
 
 - 报告落 `.claude/reports/harness/knowledge/refactor-<YYYYMMDD>.md`：改了什么、验收记分卡、残留项、下一步精确命令，附本轮动作摘要（执行数、失败项与原因、跳过项）。
 - 对用户先说结论（整理到什么程度、主要改了什么），再给报告路径与记分卡，最后列残留项与下一步精确命令；用户可见文本不出现脚本名与内部枚举，报告文件里可保留。
 - 删除与归档不在本命令执行，标 `delete-candidate` 交人工；改动不自动提交，提示在分支上 review 后提交。
 
-## 十一、配置
+## 配置
 
 配置在 `project.yaml` 的 `nexusops.knowledge` 段，命令读取 `enabled`、`notes`、`documents`、`index`、`freshness.exclude`、`audit.exclude`、`audit.depth_threshold`、`refactor.max_rounds`、`refactor.batch_size`。字段语义与默认值以项目根 `project.example.yaml` 为真相源，本命令只解释消费方式；无配置按内置默认，不阻塞。全流程确认时可选写入 `enabled: true` 与 `index.root_mode: directories`。改配置后需重新触发整理才生效。
 
-## 十二、单文档模式（generate / modify / append / rewrite）
+## 单文档模式（generate / modify / append / rewrite）
 
 - `generate` 产新知识页草稿，只写不可推导的语义、决策与规则，派生清单不生成，落点按既有轴；`modify` 局部修订，`append` 追加节，`rewrite` 整页重写。
 - 目标有 `confirmed` 时降级为修订建议模式，只产 diff 不直接写盘；无 `confirmed` 可直接写。
 - 写法对照 `harness:project-knowledge`：文头元数据、断言带 `file:line`、结构配 mermaid、未知显式标注；用户提供的外部参考作输入，引用结论时标来源，不整篇搬运。
 
-## 十三、红线
+## 红线
 
 - 有 `confirmed` 的文档禁直接覆盖，propose diff 是唯一通路。
 - 方法论加载失败要显式降级并标注「低置信 / 未加载方法论」，跨插件 skill 不可用时用代码证据兜底。

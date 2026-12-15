@@ -2,7 +2,7 @@
 
 > 项目没有等价基建（Grep `RedisTemplate` 封装、`RedisCacheOperations` 无命中）时，按本模板自建。装配注册（条件守卫、imports、开关）不在本文件。类名和包名按项目改。
 
-## 一、模块骨架
+## 模块骨架
 
 ```text
 <cache-module>/
@@ -18,7 +18,7 @@
         └── org.springframework.boot.autoconfigure.AutoConfiguration.imports
 ```
 
-## 二、序列化配置（RCE 防线核心，逐行照抄口径）
+## 序列化配置（RCE 防线核心，逐行照抄口径）
 
 ```java
 @Configuration
@@ -93,7 +93,7 @@ public class RedisConfigProperties {
 }
 ```
 
-## 三、key 拼接工具 + 统一入口
+## key 拼接工具 + 统一入口
 
 ```java
 public final class RedisUtils {
@@ -140,7 +140,7 @@ public class RedisClient implements RedisCacheOperations {
 }
 ```
 
-## 四、read-through + 正/负缓存模板
+## read-through + 正/负缓存模板
 
 ```java
 @Component
@@ -200,7 +200,7 @@ public XxxDetailVo rebuildCache(Long id) {           // 单飞回源：拿锁的
 }
 ```
 
-## 五、Lua 脚本（原子复合操作）
+## Lua 脚本（原子复合操作）
 
 ```java
 /** 原子复合操作（判断+写+过期/计数）走 Lua，禁应用层多步拼（并发窗口 + 多次 RTT）。 */
@@ -219,7 +219,7 @@ public class RedisScriptExecutor {
 }
 ```
 
-## 六、踩坑与正反例
+## 踩坑与正反例
 
 序列化：
 

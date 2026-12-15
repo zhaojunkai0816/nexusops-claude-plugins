@@ -8,7 +8,7 @@ user-invocable: false
 
 文头、目录和状态台账由 `nexusops-knowledge` CLI 生成，不手写。下文目录都在项目 `docs/` 下。
 
-## 一、需求分流
+## 需求分流
 
 按需求成熟度决定落点，并给出理由：做、不做、先做还是后做。
 
@@ -20,7 +20,7 @@ user-invocable: false
 
 单个 PM 动作直接调对应的 `/product-design:pm-brainstorm`、`pm-prd`、`pm-story-split` 或 `pm-prioritize`；本 skill 管路由、边界和独立质检。
 
-## 二、story、契约与交付设计的边界
+## story、契约与交付设计的边界
 
 - story 写做什么：用户故事、AC、业务规则和字段约束取值。
 - story 契约写长期怎么约束：范围边界、结果锚点、D 决策、债索引和验收锚点。
@@ -30,7 +30,7 @@ user-invocable: false
 
 技术契约、feature 基线与 D 决策的产出规则归`product-design:spec-design` skill；本 skill 只定三层边界。
 
-## 三、story 的产品视角与结构
+## story 的产品视角与结构
 
 story 从产品和用户视角写，只写用户可观察的行为与约束。
 
@@ -39,7 +39,7 @@ story 从产品和用户视角写，只写用户可观察的行为与约束。
 - 必含结构：用户故事、AC、业务规则、字段约束表、非目标和依赖。含输入、写入或状态流转的 story 必须有字段约束表；没有就判需求不全。
 - 判定口诀：产品经理或用户关心，留下；程序员关心，移走。
 
-## 四、状态与目录
+## 状态与目录
 
 - 状态只写在 feature 的 `status.yaml`，四态是 `planned`、`in_progress`、`blocked`、`implemented`。
 - `in_progress` 必须填 `remaining`，逐条列未完成项；`implemented` 必须填 `evidence`，至少一条。
@@ -49,7 +49,7 @@ story 从产品和用户视角写，只写用户可观察的行为与约束。
 
 目录、文头、生命周期和存量迁移见 [requirements-lifecycle.md](references/requirements-lifecycle.md)。
 
-## 五、AC、R 与字段约束
+## AC、R 与字段约束
 
 - 一条 AC 只含一个可独立判定的结果和一个 Given 分支；同一操作下的字段集、必填标记、提示文案和初始值分别成条。
 - 每条 story 至少一条正常 AC 和一条异常 AC；含输入、写入或状态流转的，再加一条边界 AC。
@@ -60,7 +60,7 @@ story 从产品和用户视角写，只写用户可观察的行为与约束。
 
 写 story 的完整产品视角、AC/R 细则与文档风格见 `product-design:pm-story-split` 正文；需要正反例时读 [cases-e2e.md](references/cases-e2e.md)。
 
-## 六、独立质检
+## 独立质检
 
 质检在独立会话里做，不共享写作者的上下文。逐项判，任一项不通过就出违规清单。
 

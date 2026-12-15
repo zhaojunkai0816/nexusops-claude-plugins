@@ -37,4 +37,4 @@ public enum OrderStatus {
 
 判定：进 DB / 出 API / 进测试断言都取 code，代码内部传枚举引用本身。
 
-> 枚举经 MapStruct 跨层映射（domain↔Vo / Entity↔Po）的 ordinal 陷阱 + default method 写法，见 [`mapstruct.md`](mapstruct.md) 第三节。
+> 枚举经 MapStruct 跨层映射（domain↔Vo / Entity↔Po）的 ordinal 陷阱 + default method 写法，见 [`mapstruct.md`](mapstruct.md)「enum 与 Integer：ordinal 陷阱」。

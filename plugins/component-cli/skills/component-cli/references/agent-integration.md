@@ -1,6 +1,6 @@
 # Agent 接入：skill / MCP / setup
 
-## 一、三层接入
+## 三层接入
 
 | 层 | 形态 | 解决 | 何时做 |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@
 | MCP | `<cli> mcp` stdio server | IDE 原生调用，省掉 shell 解析 | 有 IDE 用户时 |
 | setup | `<cli> setup` | 一键写入客户端配置/技能/工作流 | 对外分发时 |
 
-## 二、Skill 文件
+## Skill 文件
 
 ### 目标
 
@@ -58,7 +58,7 @@ allowed-tools:
 - 明确「不要凭记忆写 API」。
 - 双语：如果组件库有中文用户，skill 可以给中文说明，但命令与参数保持英文。
 
-## 三、MCP server
+## MCP server
 
 ### 进程模型
 
@@ -118,7 +118,7 @@ function toMcpResult(data: unknown) {
 
 prompt 文本要短，引用工具名，不要复制整份 skill。
 
-## 四、`setup` 命令
+## `setup` 命令
 
 ### 目标
 
@@ -170,7 +170,7 @@ prompt 文本要短，引用工具名，不要复制整份 skill。
 
 可选产出 advisory 工作流：checkout → setup node → install → build → `doctor --format json` → `lint ./src --format json`。不要在默认流程里自动提交/发布。
 
-## 五、更新检查与自升级
+## 更新检查与自升级
 
 ### 更新检查
 
@@ -192,7 +192,7 @@ prompt 文本要短，引用工具名，不要复制整份 skill。
 - `gh` 不可用时给安装链接或预填 URL。
 - 支持 opt-out 环境变量，设置后不再自动建议。
 
-## 六、agent 接入验收
+## agent 接入验收
 
 - [ ] skill 能在「写组件前」被触发；`allowed-tools` 只含本 CLI。
 - [ ] skill 场景表覆盖：写码、查文档、排障、升级、用量、选组件。

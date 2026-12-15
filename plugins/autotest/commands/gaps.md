@@ -78,9 +78,9 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
 1. AC 分层与视觉 AC：跑 `nexusops-autotest ac`（CLI 可用时）拿机器清单，逐条 AC 确认对应层用例（API / UI / E2E / UNIT），UI/E2E 型 AC 不得只被 API 用例覆盖。
-   视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/case-design/ui.md` §一 映射到具体断言，无法自动化的显式标 manual。
+   视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「AC 分层与视觉层 AC 一一映射」映射到具体断言，无法自动化的显式标 manual。
 2. 字段契约三方一致性：按 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。UI 负向用例必须与 API 直调负向成对，前端可绕过不能当后端已验证。
-3. 交互面与场景矩阵：按 `case-design/ui.md` §二~§三 扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
+3. 交互面与场景矩阵：按 `case-design/ui.md`「交互面清单」~「场景矩阵」扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
 
 ## 5. 判层与排队
 
@@ -98,7 +98,7 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 | 接口 / 业务行为 | `autotest:pytest-autotest` | 双入口（AC 映射 / 八步推导）；`case-design/api.md` 四类模板；字段契约三方对账；负向直调 AO |
 | UI / E2E 页面流程 | `autotest:pytest-autotest` 的 ui.md 视图 | `case-design/ui.md` 场景矩阵 + 视觉 AC 一一映射；`ui.md` 工程结构节的 PO 四层与数据隔离；`environment-config.md` 的 UI 环境差异节 |
 | BDD 多请求流程 | `autotest:pytest-autotest` 的 bdd.md 视图 | 先过适用边界，steps 薄胶水，e2e 默认屏蔽 |
-| 视觉呈现 | `case-design/ui.md` §一 + 截图基线 | 语义断言优先；截图回归遮罩动态区；主观/像素级显式 manual |
+| 视觉呈现 | `case-design/ui.md`「AC 分层与视觉层 AC 一一映射」+ 截图基线 | 语义断言优先；截图回归遮罩动态区；主观/像素级显式 manual |
 
 落码纪律：
 

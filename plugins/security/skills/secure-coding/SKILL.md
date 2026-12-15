@@ -16,7 +16,7 @@ user-invocable: false
 - 不泄漏：错误信息不含内部细节、日志不落敏感值、栈不给前端
 - 纵深防御：校验 + 参数化 + 最小权限 + 日志多层叠加
 
-## 一、攻击面清单（写敏感代码必对照）
+## 攻击面清单（写敏感代码必对照）
 
 | 攻击面 | 核心防御 | 对照节 |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ user-invocable: false
 | 敏感数据与日志 | 分类分级、脱敏、日志防注入 | 清单「敏感数据 / 错误 / 日志」 |
 | 认证授权 | 密码哈希/JWT/OAuth PKCE/会话管理 | auth-patterns 全篇 |
 
-## 二、CSRF 防御（组合用，不是单选）
+## CSRF 防御（组合用，不是单选）
 
 cookie 会话制的写操作必须多层组合：token / double-submit cookie / Origin 校验 / SameSite / 敏感操作再认证五路。逐路要点与落地细节见 [attack-surface-checklist.md](references/attack-surface-checklist.md) 的「CSRF」节：
 
@@ -37,7 +37,7 @@ cookie 会话制的写操作必须多层组合：token / double-submit cookie / 
 - 纯 Bearer token（不进 cookie）的 API 无 CSRF 风险。
 - 改密/支付等敏感操作另加再认证。
 
-## 三、写敏感代码的流程
+## 写敏感代码的流程
 
 1. 先问攻击面：这个功能暴露了什么输入？能触发什么副作用（写库/发请求/写文件/花额度）？
 2. 对照清单设计：按 attack-surface-checklist 逐攻击面定防御方案，认证授权按 auth-patterns。
@@ -45,7 +45,7 @@ cookie 会话制的写操作必须多层组合：token / double-submit cookie / 
 4. 实现：每条防御落到代码，校验失败的路径明确处理（400/403，不是静默忽略）。
 5. 产出自查：对照下面的验证清单勾完才算完。
 
-## 四、常见判例（正反对照）
+## 常见判例（正反对照）
 
 <Good>
 
@@ -119,7 +119,7 @@ if ("image/png".equals(file.getContentType())) {
 
 </Bad>
 
-## 五、验证清单
+## 验证清单
 
 写完敏感能力逐条勾：
 

@@ -6,7 +6,7 @@
 
 > 配套：Java Dockerfile 见 [`java/dockerfile.md`](java/dockerfile.md)，前端部署见 [`nginx/deploy.md`](nginx/deploy.md)，compose 编排见 [`compose/compose.md`](compose/compose.md)，部署脚本见 `harness:project-scaffold` 的 deploy reference。
 
-## 一、基础镜像清单
+## 基础镜像清单
 
 | 用途 | 镜像 | 关键差异 |
 | --- | --- | --- |
@@ -22,17 +22,17 @@
 
 写死某一架构的 FROM 全称作唯一 Dockerfile 是双架构事故形态，换机即错。
 
-## 二、中间件镜像清单（本地 compose 常用）
+## 中间件镜像清单（本地 compose 常用）
 
 | 中间件 | 镜像 |
 | --- | --- |
 | PostgreSQL | `postgres:18-alpine` |
 | MySQL | `mysql:8.4`（LTS；本地若只有 8.0 全称按「本地已有镜像优先」沿用，新项目基线用 8.4；init 仅建库，字符集 utf8mb4） |
 | Redis | `redis:8-alpine` |
-| RocketMQ | `apache/rocketmq:5.3.3`（基于 ubuntu：有 bash 无 nc/curl，探活写法见 [`compose/compose.md`](compose/compose.md)『healthcheck 与依赖顺序』节。默认以非 root 用户 rocketmq 跑，卷属主处理见 [`compose/compose.md`](compose/compose.md)『卷与初始化』节） |
+| RocketMQ | `apache/rocketmq:5.3.3`（基于 ubuntu：有 bash 无 nc/curl，探活写法见 [`compose/compose.md`](compose/compose.md)『healthcheck 与依赖顺序』节。默认以非 root 用户 rocketmq 跑，卷属主处理见同文件『卷与初始化』节） |
 | RocketMQ 控制台 | `apacherocketmq/rocketmq-dashboard:latest`（无版本化 tag 的看板工具，唯一 latest 豁免） |
 
-## 三、镜像源与架构
+## 镜像源与架构
 
 ### 1. 源前缀（网络事实）
 
@@ -72,7 +72,7 @@
 
 中间件官方多架构镜像 `docker pull` 自动选型，不需本条处理，本条只管本地构建的应用镜像。
 
-## 四、版本纪律
+## 版本纪律
 
 - 基础/中间件镜像 pin 具体版本 tag，禁 `:latest`。
   - latest 指向随时间漂移，同 Dockerfile 两次构建产物不可复现，问题无法归因。

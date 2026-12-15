@@ -1,6 +1,6 @@
 # on-call 交接模板
 
-> incident-response SKILL.md 六的模板。进行中的调查不交接 = 接班的人从头查一遍。
+> incident-response SKILL.md「on-call 交接」的模板。进行中的调查不交接 = 接班的人从头查一遍。
 
 ## 交接节奏
 

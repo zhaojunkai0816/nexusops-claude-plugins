@@ -2,7 +2,7 @@
 
 实测需要登录的应用时：先探环境能力，再选策略。目标只有一个——**拿到可用的登录态**。
 
-## 0. 环境检测
+## 环境检测
 
 ```bash
 uname -s                      # Darwin=macOS, Linux, MINGW*/MSYS*=Windows(Git Bash)

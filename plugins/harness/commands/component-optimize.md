@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 
 一条命令完成审查与优化：command 承载协议，复用现有审查 agent；审完出方案，逐项确认后落地并复评。全量 harness 结构、上下文、memory、settings 与插件优化走 `/harness:harness-optimize`。
 
-## 一、开工
+## 开工
 
 - 用 TodoWrite 建八阶段：开工、范围、取证、深审、汇合、审批、优化、复评。进入置 in_progress，完成置 completed。
 - 用 Skill 工具加载 `writing-style:operational-writing`，作为表达面审查、汇合与审批的判据；加载不到返回 `BLOCKED(方法论未加载)`，不凭记忆审。
@@ -18,7 +18,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - 开跑先预告决策点：审查范围、是否分批、报告路径、后续哪些改动要逐项拍板。
 - `$ARGUMENTS` 当自由文本理解；缺项目根或插件目录时用 AskUserQuestion 问一次，仍缺返回 `BLOCKED(缺项目根)`。
 
-## 二、范围锁定
+## 范围锁定
 
 - 识别输入形态：
   - 项目面：项目根含 `.claude/`，按 `.claude/skills`、`.claude/commands`、`.claude/agents`、`.claude/rules`、`.claude/settings.json`、`AGENTS.md`、`docs/` 盘点。
@@ -28,7 +28,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - 用 AskUserQuestion 确认范围；确认后写 `scope_lock: true`。范围外发现只进 `out_of_scope_candidates`，不生成 `audit-*` 文件。
 - 产物：`scope.md`、`chain.json`。`chain.json` 至少含节点、边、契约、阶段、角色、门。
 
-## 三、取证与机检
+## 取证与机检
 
 - 项目面派 `harness:scanner`，按六项交接：目标、输入、输出契约、完成判据、停止条件、允许范围。产物为 `scan.md`、`insight.json`、`docs-check.json`、`xref.json`。
 - 插件面由主会话直接盘点；`architecture-scan.py` 与 `check.py` 仍可跑，scanner 的 `.claude/` 面不适用。
@@ -42,7 +42,7 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 - 跑 `nexusops-insight harness --root <项目根> --format json`，先枚举真实规则 ID，再回填冗余与自动化面；不按记忆写规则名。
 - 缺 CLI 或脚本时逐项标 `SKIP(未验: 原因)`，不伪造结果。
 
-## 四、分面深审
+## 分面深审
 
 每个在范围内的面派一个 owner，按六项交接：目标、输入路径、输出契约、完成判据、停止条件、允许改动范围。agent 只读，只写自己的报告文件。
 
@@ -106,7 +106,7 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 - 成本优先 `/context` 或观测报告；无实测时 token 填 `null`，用行数/字节排序并标「估算」。
 - 预算引用 `audit-dimensions.md`：AGENTS 100–200 行、rules ≤150 行、skill 正文 ≤500 行、command 约 150 行、description 1–1024 字符。
 
-## 五、汇合与方案
+## 汇合与方案
 
 - 按「资产路径 + 行号 + 维度」去重；同一事实只留一个 owner，其他面引用 `canonical_finding_id`。
 - 矛盾标 `CONFLICT`，读原文裁决；裁决不了标 `UNVERIFIED`。
@@ -114,13 +114,13 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 - 汇成 `fix_plan`，按组给：上下文、知识、组件、表达、冗余、自动化、触发、时效、成本。每条给文件、动作、收益、风险、验证命令、依赖与 `status`。
 - 落 `summary.md` 与 `report.json`；schema 校验通过才进审批。
 
-## 六、审批
+## 审批
 
 - 用 AskUserQuestion 分批确认，单次不超过 4 题；删除、合并、改名、搬层、拆分、跨文件迁移、rules 语义修改、hook 行为修改逐项拍板。
 - 用户说「只看方案」时停在审批门，不请求动刀授权。
 - 每条决议写 `approval_log.md`：`item_id / decision(do|defer|reject) / note / timestamp`。
 
-## 七、优化
+## 优化
 
 - 只改已批准项；逐文件 Read 后 Edit，禁脚本批量替换。
 - 结构、契约与内容取舍派 `component-authoring:designer`；纯文体与链接派 `writing-style:document-editor`（edit 模式）；主会话负责范围、确认与验收。
@@ -129,14 +129,14 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 - 失败用 `git restore` 回到阶段 0 基线；保留现场时先停手报告。
 - 产物：`apply.md`，固定字段 `status / approved_ids / changed_files / checks / rollback`。
 
-## 八、复评
+## 复评
 
 - 必须新派 agent，不复用基线会话，不传自评与手术说明。
 - 同一口径复跑：`check.py`、相关 CLI、相关面审查；对比等级、分项、返工项与结构指标。
 - 返工上限两轮；超限停下问人，不无限追分。
 - 产物：`recheck.md`，固定字段 `status / baseline_report / recheck_findings / residual / unverified`。
 
-## 九、收尾
+## 收尾
 
 - 写报告前用 Skill 工具加载 `writing-style:user-facing-writing`，报告按它写。第一句给结论：优化了哪些、还剩哪些、哪些未验。
 - 给报告路径与下一步精确命令：全量结构/上下文/memory/settings 优化走 `/harness:harness-optimize`。

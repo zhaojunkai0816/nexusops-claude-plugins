@@ -9,16 +9,16 @@ argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 
 收尾时提取本次任务的经验、陷阱、纠正，写进对应位置供后续复用；不提取则随会话丢失。
 
-## 一、提取时机
+## 提取时机
 
 不在任务过程中写。假设表、审查打回、用户驳回对话可回放，收尾时一次性结构化提取；边做边写会打断主线。收尾被打断或上下文需压缩时，先执行 `nexusops-knowledge todo new --slug <kebab>` 建待办（自动生成骨架），把未提取的事件写入，下次续提。
 
-## 二、收尾六步
+## 收尾六步
 
-1. 过五类清单：按「已验证、被排除、证据不足、被纠正、已过时」逐类判定有无；有的，补齐该类必带内容（见第三节）。
-2. 过沉淀判据：每条候选须答上「该不该记」的五问之一（见第四节），答不上不记。
+1. 过五类清单：按「已验证、被排除、证据不足、被纠正、已过时」逐类判定有无；有的，补齐该类必带内容（见「五类学习事件」）。
+2. 过沉淀判据：每条候选须答上「该不该记」的五问之一（见「判该不该记」），答不上不记。
 3. 补元数据：每条补来源、边界、版本三样。无证据的结论删除；边界写不清的不采用。
-4. 按落点写盘：团队级写 rules、pitfalls、docs，个人记忆写 memory，可反复执行的流程写 skill 或 hook（落点见第五节，固化见 [references/solidify.md](references/solidify.md)）。
+4. 按落点写盘：团队级写 rules、pitfalls、docs，个人记忆写 memory，可反复执行的流程写 skill 或 hook（落点见「记下来的东西放在哪」，固化见 [references/solidify.md](references/solidify.md)）。
 5. 查近重复：写入前执行相似度检查，出现 0.85 以上的平行副本则合并改写。
 6. 记结果和纠正：记本批成功或失败（失败附一句原因），逐条记用户纠正；工具缺失则跳过并说明。
 
@@ -36,7 +36,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 - 纠正的 `--layer` 填缺失的层：`description`（触发写法）、`skill-body`（正文）、`reference`（引用文件）、`rule`（规则）、`scripts`（脚本）、`knowledge`（知识）；判不准填 `unknown`。
 - 命令不存在（旧版）或观测关闭时静默跳过，不阻塞收尾。
 
-## 三、五类学习事件
+## 五类学习事件
 
 逐类判定，各类必带内容不可缺：
 
@@ -48,7 +48,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 | 被纠正 | 用户改了 AI 的方向、产出或偏好 | 纠正要点加正确做法 |
 | 已过时 | memory、rules、AGENTS 与代码现状不符 | 哪条过时加现状是什么 |
 
-## 四、判该不该记
+## 判该不该记
 
 直接写必记项：用户纠正、被排除的假设、试错成本高的绕路、反直觉结论。记可复用且带明确边界的。不记一次性进度、随手可查的、未验证的猜测；进度进 todo，证据不足只记「下次先查什么」。
 
@@ -62,7 +62,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 
 固化落点、草稿区与跨项目提议见 [references/solidify.md](references/solidify.md)。
 
-## 五、记下来的东西放在哪
+## 记下来的东西放在哪
 
 只写既有位置：个人记忆写 `.claude/memory/` 与 `MEMORY.md`；团队反例写 `known-bad-patterns.md`；团队判例与约定写 rules、pitfalls、docs（优先于 memory）；可反复执行的操作写项目 skills 或 hooks。不为一条经验新建案例库、新文档类型或项目 rules 文件。
 
@@ -110,7 +110,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 
 一条纠正只改一层；同一现象跨两层才拆两条。上报纠正时用同一套层名，使观测与落点同口径。
 
-## 六、保证不重复、有来源、有边界
+## 保证不重复、有来源、有边界
 
 落盘前补三样元数据。来源：证据写进正文（测试结果、日志、trace、用户原话、Git commit 均算），无证据不沉淀。边界：描述写清适用与不适用场景，边界不清不采用。版本：相对日期转绝对；修订不叠加，一条一事，重复即合并。
 
@@ -120,9 +120,9 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 ```
 
-相似度 0.85 以上不追加平行副本：合并改写进旧条目；确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。此检查只防机械重复，「该不该沉淀」的语义判断归第四节，二者互补不互替。
+相似度 0.85 以上不追加平行副本：合并改写进旧条目；确属推翻旧知识时旧条目标 `superseded_by: <新条目名>` 后重写。此检查只防机械重复，「该不该沉淀」的语义判断归「判该不该记」，二者互补不互替。
 
-## 七、条件动作的加载点
+## 条件动作的加载点
 
 以下是只在对应决策点才需要的动作，不随本文一次性加载：
 

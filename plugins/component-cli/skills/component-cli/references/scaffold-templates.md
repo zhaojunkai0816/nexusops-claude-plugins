@@ -2,7 +2,7 @@
 
 可复制骨架，按自己的组件库适配。每段只保留结构与关键分支，省去参数校验、日志、边界处理。
 
-## 一、`package.json` 脚本
+## `package.json` 脚本
 
 ```json
 {
@@ -23,7 +23,7 @@
 }
 ```
 
-## 二、`src/types.ts`
+## `src/types.ts`
 
 ```ts
 export interface PropData {
@@ -116,7 +116,7 @@ export function localize(en: string | undefined, zh: string | undefined, lang: s
 }
 ```
 
-## 三、`src/data/version.ts`
+## `src/data/version.ts`
 
 ```ts
 import semver from 'semver';
@@ -155,7 +155,7 @@ export function detectVersion(flagVersion?: string): VersionInfo {
 
 `fallback` 不要写死常量。运行时探测打包数据里的最高 major（见 [data-contract.md](data-contract.md)）。
 
-## 四、`src/data/loader.ts`
+## `src/data/loader.ts`
 
 ```ts
 import { existsSync, readFileSync } from 'node:fs';
@@ -186,7 +186,7 @@ export function findComponent(store: MetadataStore, name: string): ComponentData
 
 版本快照解析、缓存、回填规则见 [data-contract.md](data-contract.md)。
 
-## 五、`src/commands/info.ts`
+## `src/commands/info.ts`
 
 ```ts
 import type { Command } from 'commander';
@@ -213,7 +213,7 @@ export function registerInfoCommand(program: Command): void {
 }
 ```
 
-## 六、`scripts/extractors/props.ts`
+## `scripts/extractors/props.ts`
 
 ```ts
 import type { PropData } from '../../src/types.js';
@@ -233,7 +233,7 @@ export function extractProps(sourceDir: string, componentDir: string, componentN
 }
 ```
 
-## 七、`src/mcp/tools.ts`
+## `src/mcp/tools.ts`
 
 ```ts
 export const TOOL_DEFINITIONS = [
@@ -265,7 +265,7 @@ export function createToolHandler(ctx: { version: string; lang: string }) {
 }
 ```
 
-## 八、`setup` 配置合并
+## `setup` 配置合并
 
 ```ts
 function mergeMcpConfig(existing: Record<string, unknown>, serverKey: 'mcpServers' | 'servers', entry: unknown) {
@@ -290,7 +290,7 @@ function writeManagedBlock(file: string, body: string) {
 | VS Code | `.vscode/mcp.json` | `servers` | `AGENTS.md` |
 | Codex | — | — | `AGENTS.md` |
 
-## 九、`scripts/validate-data.ts` 接口
+## `scripts/validate-data.ts` 接口
 
 ```ts
 // 输入：data/*.json
@@ -303,7 +303,7 @@ function writeManagedBlock(file: string, body: string) {
 //   - 组件名重复
 ```
 
-## 十、适配提示
+## 适配提示
 
 - 把 `<lib>` / `<scope>` / `<latest>` 换成你的组件库信息。
 - 骨架不含版本快照解析、缓存、回填、fuzzy match、分析命令，按 [data-contract.md](data-contract.md) / [command-surface.md](command-surface.md) 补。

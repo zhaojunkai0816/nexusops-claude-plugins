@@ -1,6 +1,6 @@
 # 通用缺陷速查
 
-语言无关缺陷 + 各栈高危模式。每条是判别信号，不是教程。命中信号再按证据四要素报告（见 SKILL.md 第七节）。资源清理代码模式见 [performance-review-guide.md](performance-review-guide.md) 内存节，注入防护见 [security-review-guide.md](security-review-guide.md)。
+语言无关缺陷 + 各栈高危模式。每条是判别信号，不是教程。命中信号再按证据四要素报告。资源清理代码模式见 [performance-review-guide.md](performance-review-guide.md) 内存节，注入防护见 [security-review-guide.md](security-review-guide.md)。
 
 ## 通用
 

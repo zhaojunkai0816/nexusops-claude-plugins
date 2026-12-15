@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "performance",
-  "version": "0.5.9",
+  "version": "0.5.10",
   "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库取证；/performance:test 跑 k6 负载与 Lighthouse/bundle 门禁并判定达标，基准与执行计划只出测量与证据。编码优化归各栈插件",
   "author": {
     "name": "zhaojunkai"

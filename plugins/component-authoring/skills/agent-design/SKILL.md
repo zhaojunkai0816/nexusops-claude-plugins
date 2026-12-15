@@ -8,7 +8,7 @@ user-invocable: false
 
 agent 是在隔离上下文里执行的角色。agent md 就是它的定义文件：frontmatter 定工具面与预载，系统提示定角色、职责、流程、质量标准和输出契约。
 
-## 一、何时派 agent
+## 何时派 agent
 
 - 派 agent 的信号：读一批文件只要结论、执行结果很长、必须限制工具面、工作自成一体验收、需要独立上下文。
 - 主会话自己做的信号：频繁往返、多阶段共享上下文、快速小改、延迟敏感。
@@ -17,7 +17,7 @@ agent 是在隔离上下文里执行的角色。agent md 就是它的定义文�
 - 不为显得有结构而派 agent。每个 agent 的 description 都进所有会话的调度预算。
 - 能力执行者若由入口主会话直接承担，不单独造 agent。
 
-## 二、agent md 结构
+## agent md 结构
 
 frontmatter 字段与团队口径读 [definition-and-contract.md](references/definition-and-contract.md) 的「frontmatter 字段口径」。必载方法论用 `skills:` 预载，工具面按最小权限给，审查型连 Agent 一起禁。
 
@@ -34,7 +34,7 @@ frontmatter 字段与团队口径读 [definition-and-contract.md](references/def
 
 写法细则读 [definition-and-contract.md](references/definition-and-contract.md)。
 
-## 三、工具面与预载
+## 工具面与预载
 
 - 必载方法论用 `skills:` 预载，不让 agent 运行时自己找。
 - 预载之外不再运行时自行找方法论。跨工具不认 `skills` 字段时，用 Skill 工具加载 frontmatter 声明的 skill，不加载其他方法论。
@@ -44,7 +44,7 @@ frontmatter 字段与团队口径读 [definition-and-contract.md](references/def
 - 子代理从空上下文开始，看不到主会话历史与已读文件。委派信息必须自包含，正文里用到的每个外部资源都要写出它能定位的路径。
 - 简单角色控制在 500 至 3000 字符。超出先看能否拆角色，或把跨角色条件性知识移进 skill；只属于该角色的内容留正文。
 
-## 四、输入契约与停止条件
+## 输入契约与停止条件
 
 调用方必须给六项：目标、输入路径、范围与禁区、输出契约、完成判据、停止条件。缺关键项返回 `BLOCKED(缺什么)`，不猜路径、不臆造输入。
 
@@ -60,7 +60,7 @@ frontmatter 字段与团队口径读 [definition-and-contract.md](references/def
 - 只做请求范围内的事。顺带发现写进报告，不直接改。
 - 项目专属信息不写死，运行时用 Grep 或 Read 取现状。
 
-## 五、输出契约与返回纪律
+## 输出契约与返回纪律
 
 - 首行给人话结论，第二行给下一步。内部枚举只留技术字段。
 - 状态码用 `PASS`、`FAIL(原因)`、`BLOCKED(原因)`、`SKIP(原因)`，主会话按码决定下一步。
@@ -69,14 +69,14 @@ frontmatter 字段与团队口径读 [definition-and-contract.md](references/def
 - 声称通过但明细含失败项，按契约违约处理，退回重报。
 - 只做请求范围内的事，顺带改动视为越界，交回主会话裁定。
 
-## 六、验证
+## 验证
 
 - 触发验证：两三种典型说法都能派发，一种不相干说法不派发。
 - 真实任务：给一个完整任务，核对流程、输出契约、停止条件与边界情形。
 - 隔离验证：确认正文里出现的路径、脚本、reference 在子代理空上下文里都能定位。
 - 发版前跑 `claude plugin validate <插件目录>`。
 
-## 七、自检
+## 自检
 
 - [ ] 这个角色确实需要独立上下文或工具隔离，不是为结构而建。
 - [ ] description 只写触发与派发时机，没有流程总结与否定边界。

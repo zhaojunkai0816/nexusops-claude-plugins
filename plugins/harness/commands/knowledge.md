@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, Skill, TodoWrite, Ask
 
 本命令是知识库的统一入口，按模式读对应执行明细，不把三套流程堆进正文。
 
-## 一、开工
+## 开工
 
 - 加载 `harness:project-knowledge`（MANDATORY）。
 - 用 TodoWrite 建三阶段：分诊、执行、收尾。进入置 in_progress，完成置 completed。
@@ -24,7 +24,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, Skill, TodoWrite, Ask
 - 报告目录缺省 `.claude/reports/harness/knowledge/<mode>/<YYYYMMDD-HHmmss>/`；先建目录并确保 `.claude/reports/.gitignore` 存在。
 - 开跑预告决策点：模式、范围、是否写盘。用户说「只看方案」时只出方案。
 
-## 二、执行
+## 执行
 
 按模式读对应执行明细，按其中步骤执行：
 
@@ -35,7 +35,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, Skill, TodoWrite, Ask
 `${CLAUDE_PLUGIN_ROOT}` 不可用时用 Glob 定位 `**/harness/references/knowledge/<mode>.md`。
 报告统一落报告目录；每份报告首行给结论，第二行给下一步。
 
-## 三、门控与失败
+## 门控与失败
 
 - 结论三态：`PASS`、`FAIL(原因)`、`SKIP(原因)`。`SKIP` 细分替代补验、未验、不适用。
 - 同一阶段重派上限 1 次；仍失败就停下问用户。
@@ -43,7 +43,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, Skill, TodoWrite, Ask
 - 只写报告目录；项目文件由主会话确认后落盘，逐文件 Read 后 Edit，禁脚本批量替换。
 - 删除与归档只标 `delete-candidate`，人工核对存活副本后处置。
 
-## 四、收尾
+## 收尾
 
 - 第一句给结论：健康、需整理、需治理，或仍有未验项。
 - 给报告路径与下一步精确命令：audit 后走 organize 或 curate；organize 或 curate 后复跑 audit。

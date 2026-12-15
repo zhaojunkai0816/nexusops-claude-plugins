@@ -1,8 +1,8 @@
 # Vue 前端初始化标准
 
-> harness:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-style`（目录骨架细节查 `vue:vue-coding-style`「一、目录与落位」节）。
+> harness:project-scaffold 的前端部件 reference（Vue 形态；React 形态见 [react.md](react.md)）。只定栈与配置清单；组件写法/组合式 API/目录组织查 `vue:vue-coding-style`（目录骨架细节查 `vue:vue-coding-style`「目录与落位」节）。
 
-## 一、版本基线
+## 版本基线
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 | Lint/格式 | eslint 10（flat）+ `eslint-plugin-vue` + typescript-eslint + prettier | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
 | 测试 | vitest 5 + `@vue/test-utils` + jsdom | |
 
-## 二、package.json 骨架要点
+## package.json 骨架要点
 
 - `"type": "module"`、`"private": true`、`engines.node >= 24`。
 - scripts 十一枚（缺一不可）：
@@ -41,7 +41,7 @@
 
 - devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
 
-## 三、工程配置清单
+## 工程配置清单
 
 ### UI 组件库选型（必问，禁手搓）
 
@@ -77,22 +77,22 @@ Lint 基线（flat config，照抄即用）：
 
 完整文件：[`assets/vue/eslint.config.js`](../assets/vue/eslint.config.js)。
 
-## 四、目录骨架
+## 目录骨架
 
-初始化必须落出页面目录 + 顶层共享层（细节与命名查 `vue:vue-coding-style`「一、目录与落位」节）：
+初始化必须落出页面目录 + 顶层共享层（细节与命名查 `vue:vue-coding-style`「目录与落位」节）：
 
 - 页面 → `src/views/<domain>/<Page>.vue`；域内专属的组件/API/类型/composable 就近放 `src/views/<domain>/`。
 - 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/composables/`、`src/stores/`、`src/utils/`、`src/types/`。
 - 禁建 `src/features/`（不是本项目标准）；Vue 文件路由框架（Nuxt）沿用其 `pages/`，不另建 `views/`。
 - 初始化边界：只落应用壳/欢迎页与空页面目录，不建业务页面/业务组件/业务接口，业务页面由需求开发按上述落位规则新增。
 
-## 五、测试基建
+## 测试基建
 
 - vitest + jsdom 环境 + `@vue/test-utils`（mount/shallowMount）；测试目录起步 `tests/`。
 
-## 六、分层边界基线（eslint-plugin-boundaries）
+## 分层边界基线（eslint-plugin-boundaries）
 
-`vue:vue-coding-style`「一、目录与落位」依赖方向单向的机器投影：分层方向、参数上限（>4 收拢参数对象）、循环依赖三件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
+`vue:vue-coding-style`「目录与落位」依赖方向单向的机器投影：分层方向、参数上限（>4 收拢参数对象）、循环依赖三件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
 
 ```js
 // eslint.config.mjs 追加（flat config；目录按项目实际改，方向语义不变）

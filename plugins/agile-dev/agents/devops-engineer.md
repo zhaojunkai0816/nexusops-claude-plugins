@@ -34,6 +34,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`devops:docker`。
 - 条件加载：写或改部署脚本、健康门控与回滚流程加载 `harness:project-scaffold` 的 deploy reference；事故响应加载 `incident:incident-response`。
 

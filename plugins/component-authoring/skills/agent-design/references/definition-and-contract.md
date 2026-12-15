@@ -1,6 +1,6 @@
 # agent 的结构、字段与返回契约
 
-## 一、什么时候派 agent
+## 什么时候派 agent
 
 子代理从空上下文开始，看不到主会话历史、已读文件和已加载的 skill。
 
@@ -10,7 +10,7 @@
 - 一个 agent 只承担一类职责。职责超过一句能说清的范围，先拆角色或拆 skill。
 - 不为显得有结构而派 agent。每个 agent 的 description 进所有项目所有会话的调度预算，全局常开的插件少加 agent。
 
-## 二、system prompt 正文
+## system prompt 正文
 
 正文是子代理的系统提示词，用第二人称祈使句写给模型。固定结构：
 
@@ -43,14 +43,14 @@
 - reference 用预载内容自带的 Base directory 拼相对路径，不靠搜索。
 - 任一资源找不到就返回 `BLOCKED(缺什么)`，不换版本，不猜路径。
 
-## 三、frontmatter 字段口径
+## frontmatter 字段口径
 
 字段以官方文档为准，下列只写团队口径与高频坑。
 
 | 字段 | 口径 |
 | --- | --- |
 | `name` | kebab-case，3 至 50 字符，与文件名一致 |
-| `description` | 只写触发，不写流程总结与否定边界，写法见本文件第五节 |
+| `description` | 只写触发，不写流程总结与否定边界，写法见本文件「description 的正反例」 |
 | `model` | 缺省 `inherit`，能力或延迟确有差异才指定 |
 | `tools` | 允许列表，省略即继承全部工具 |
 | `disallowedTools` | 拒绝列表，先于 `tools` 应用 |
@@ -72,7 +72,7 @@
 - `omitClaudeMd: true` 会丢项目规则与 AGENTS.md，托管策略文件仍加载。独立审查想避开锚定时使用，但要在委派提示里补齐需要的规则。
 - 未识别字段被静默忽略。怀疑拼错时跑 `claude --debug`，搜 `does not recognize or apply`。
 
-## 四、输出契约的字段与边界
+## 输出契约的字段与边界
 
 - 返回体分三段：首行结论、技术字段、明细证据。
 - 技术字段保留状态码、产物路径、计数；内部枚举不翻译。
@@ -81,7 +81,7 @@
 - 声称 PASS 但明细含失败项，判契约违约，退回重报。
 - 越界改动交回主会话裁定；无法继续时给排查方向，`BLOCKED` 写清缺什么。
 
-## 五、description 的正反例
+## description 的正反例
 
 正例：
 
@@ -97,7 +97,7 @@ description: 先读 diff，再按清单逐项检查，末尾输出报告。不�
 
 反例总结了流程，主会话会直接照做而不派发；否定句与归属路由都不参与调度。篇幅压到一两句，超长描述挤占调度列表预算。
 
-## 六、机检与试派
+## 机检与试派
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <agent.md 或目录>

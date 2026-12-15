@@ -2,7 +2,7 @@
 
 > harness:project-scaffold 的部署与镜像部件 reference。只定初始化时选什么；Dockerfile 写法细则、compose 编排规范查 `devops:docker`，部署脚本写法与模板读同目录 本文件「部署脚本规范」节 与 本文件「部署脚本模板索引」节。
 
-## 一、镜像选型基线
+## 镜像选型基线
 
 | 用途 | 镜像 | 说明 |
 | --- | --- | --- |
@@ -12,12 +12,12 @@
 
 - 版本 pin 用 tag，禁 digest，升级走换 tag。
 
-## 二、构建模式（后端）
+## 构建模式（后端）
 
 - 宿主构建只 COPY：宿主机 `mvn package` 产 jar，Dockerfile 只 `COPY target/app.jar`，不在镜像内编译（宿主有 Maven/.m2 缓存，构建秒级；镜像内 Maven 拉依赖慢且重）。
 - 部署脚本收口：`deploy/scripts/backend-build.sh`（宿主构建）→ compose up。
 
-## 三、运行时安全基线（Dockerfile 六条）
+## 运行时安全基线（Dockerfile 六条）
 
 1. 非 root：`useradd --system --uid 1001 appuser` + `USER appuser`。
 2. exec 形式 ENTRYPOINT：java 是 1 号进程，直收 SIGTERM 优雅停机。
@@ -26,7 +26,7 @@
 5. `EXPOSE 8080`（SERVER_PORT 走 ENV 可覆盖）。
 6. JaCoCo 覆盖率采集（按需）：agent 件 `jacoco/` 为仓库静态资产，ENTRYPOINT 挂 `-javaagent:...output=tcpserver`（用法查 `jacoco:jacoco`）。
 
-## 四、compose 骨架要点
+## compose 骨架要点
 
 - 两个服务起步：`db`（PG 18 + named volume + healthcheck）+ `app`（后端镜像，depends_on db healthy）。
 - `.env` 参数化：SERVER_PORT / RUNTIME_IMAGE / POSTGRES_IMAGE / DB 口令，端口冲突、换架构机器都改 .env 不改 yml。
@@ -74,7 +74,7 @@
 
 > 驱动 compose/镜像构建的本地部署 bash 脚本；compose 与 Dockerfile 见 `devops:docker`。写新脚本、改架构解析/回滚/清理流程前读 本文件「部署脚本模板索引」节（脚本结构索引、变量与硬约定全文），只调参跑既有脚本不必读。完整模板在 `assets/deploy/`。
 
-### 一、结构：公共库 + 薄壳
+### 结构：公共库 + 薄壳
 
 - 两个及以上服务/两份以上脚本抽公共库，公共能力全进 `deploy-common.sh` / `build-lib.sh`（被 source，不直接执行）：
   - 覆盖：颜色日志、compose 命令探测、健康等待、构建流程、回滚。
@@ -85,7 +85,7 @@
 - 构建职责分离：`build-<svc>.sh` 是单服务隔离调试薄壳（带头注释警告「常规部署请用总入口」），日常全量构建/部署走总入口。
 - 绕过总入口会留下无 label 裸网络等毒状态（见「清理与网络坑」节）。
 
-### 二、脚本骨架硬约定
+### 脚本骨架硬约定
 
 #### 开头与命令
 
@@ -126,7 +126,7 @@
 - 产物抽查：打完 jar 用 `jar tf` 抽查产物无 `Unresolved compilation` 病桩才允许部署。
 - clean 失败处理：`mvn clean` 失败重试 + 兜底强删 target。clean 失败继续 package 会复用旧坏桩。
 
-### 三、健康门控与自动回滚
+### 健康门控与自动回滚
 
 - wait_healthy 轮询：`docker inspect --format '{{.State.Health.Status}}'` 等 `healthy`。
 - 轮询上限 `${READY_TIMEOUT:-180}s`。
@@ -139,7 +139,7 @@
 - 取第一个重起 + wait_healthy 验证。
 - 前提：镜像 tag 不用 latest 覆盖历史（版本号 tag 留档）。
 
-### 四、清理与网络坑
+### 清理与网络坑
 
 - 精确删容器：逐个 `docker rm -f <容器名>`（容器名清单集中声明在 lib），只动业务不动中间件。
 - 禁 `docker rm -f $(docker ps -q)` 一把梭。
@@ -153,7 +153,7 @@
 - 重置（reset）语义明确：`down -v` + 重建，明确列出删哪些卷（DB/缓存卷删，MQ/上传卷按需保留）。
 - 收尾提示后续动作（「业务已断连，请跑 deploy-app --skip-build 重启」）。
 
-### 五、docker 命令与输出惯例
+### docker 命令与输出惯例
 
 - 存在性判断：`docker ps --format '{{.Names}}' | grep -qx "<name>"`。
 - 状态读取：`docker inspect --format` 配以下模板。
@@ -172,7 +172,7 @@
 
 > 完整模板在 `assets/deploy/`，结构与红线见本文件。项目名/服务名/端口由复制时替换的 `{{...}}` 占位符决定。
 
-### 一、模板位置与变量替换
+### 模板位置与变量替换
 
 路径相对 `assets/deploy/`：
 
@@ -188,7 +188,7 @@
 | `config/mq/broker.conf` | MQ broker 配置基线 |
 | `sql/init-db.sql` | 数据库初始化脚本 |
 
-### 二、变量
+### 变量
 
 | 变量 | 用途 |
 | --- | --- |
@@ -198,7 +198,7 @@
 | `frontend_dir` | 前端目录（构建 web 镜像时用） |
 | `registry` | 镜像源前缀（脚本内 `REGISTRY` 可覆盖） |
 
-### 三、硬约定（改模板前逐条核）
+### 硬约定（改模板前逐条核）
 
 - 公共逻辑全进 lib，薄壳只放差异变量，禁多服务整段复制。
 - lib 不 `set -euo pipefail`（被 source 会串改调用方），入口脚本必须有。
@@ -212,7 +212,7 @@
 - `--build-only` 路径不建网络（裸网络无 label 会毒化 compose up）。
 - 异构架构出包必须 `buildx --platform`，多平台禁 `--load`，必须 `--push`。
 
-### 四、冒烟
+### 冒烟
 
 ```bash
 for f in <项目根>/deploy/*.sh <项目根>/deploy/scripts/*.sh; do bash -n "$f" || exit 1; done

@@ -2,7 +2,7 @@
 
 > harness:project-scaffold 的前端部件 reference（React 形态；Vue 形态见 [vue.md](vue.md)）。只定栈与配置清单；组件写法/目录组织查 `react:react-coding-style`「目录组织」节。
 
-## 一、版本基线
+## 版本基线
 
 | 项 | 版本 | 说明 |
 | --- | --- | --- |
@@ -17,7 +17,7 @@
 | Lint/格式 | eslint 10（flat）+ typescript-eslint + prettier | 格式归 prettier，eslint 用 eslint-config-prettier 让路 |
 | 测试 | vitest 5 + @testing-library/react + jsdom | |
 
-## 二、package.json 骨架要点
+## package.json 骨架要点
 
 - `"type": "module"`、`"private": true`、`engines.node >= 24`。
 - scripts（缺一不可）：
@@ -42,7 +42,7 @@
   - `@eslint/js` + `typescript-eslint` + `eslint-plugin-react` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier`。
   - `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + `@types/react` + `@types/react-dom` + 测试三件（`vitest` / `@testing-library/react` / `jsdom`）。
 
-## 三、工程配置清单
+## 工程配置清单
 
 ### UI 组件库选型（必问，禁手搓）
 
@@ -79,7 +79,7 @@ Lint 基线（flat config，照抄即用）：
 
 完整文件：[`assets/react/eslint.config.js`](../assets/react/eslint.config.js)。
 
-## 四、目录骨架
+## 目录骨架
 
 初始化必须落出页面目录 + 顶层共享层（细节与命名查 `react:react-coding-style`「目录组织」节）：
 
@@ -89,11 +89,11 @@ Lint 基线（flat config，照抄即用）：
 - 禁建 `src/features/`（不是本项目标准）；文件路由框架（Umi `src/pages/`、Next `app/`）沿用其路由目录，不另建并行体系。
 - 初始化边界：只落应用壳/欢迎页与空页面目录，不建业务页面/业务组件/业务接口，业务页面由需求开发按上述落位规则新增。
 
-## 五、测试基建
+## 测试基建
 
 - vitest + jsdom 环境 + `@testing-library/jest-dom`（setup 文件引入）；测试目录起步 `tests/`。
 
-## 六、分层边界基线（eslint-plugin-boundaries）
+## 分层边界基线（eslint-plugin-boundaries）
 
 `react:react-coding-style` 目录组织的机器投影：分层方向、参数上限（>4 收拢参数对象）、循环依赖三件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
 
@@ -135,7 +135,7 @@ import boundaries from 'eslint-plugin-boundaries'
 - 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
 - 配置落好后无新增命令，Gate2 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
 
-## 七、变异测试（按需）
+## 变异测试（按需）
 
 - 引擎：StrykerJS **10.1.1** + `@stryker-mutator/vitest-runner` **10.1.1**；Vitest 必须 >= 2。
 - pnpm 严格依赖布局下，`stryker.config.json` 必须显式声明 `plugins`，否则 Stryker 报 `Cannot find TestRunner plugin "vitest"`。

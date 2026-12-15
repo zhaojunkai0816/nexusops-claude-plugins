@@ -73,6 +73,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`harness:project-knowledge`。
 - 项目文档规范（AGENTS.md 目录段或 docs 规范）存在则读，缺失标待确认。
 

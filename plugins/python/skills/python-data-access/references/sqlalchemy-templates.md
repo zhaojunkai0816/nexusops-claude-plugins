@@ -2,7 +2,7 @@
 
 按项目实际改表名/字段，结构纪律照用。
 
-## 一、Base 与 mixin
+## Base 与 mixin
 
 ```python
 from datetime import UTC, datetime
@@ -35,7 +35,7 @@ class TimestampMixin:
     )
 ```
 
-## 二、typed 模型
+## typed 模型
 
 ```python
 from datetime import datetime
@@ -91,7 +91,7 @@ class Order(TimestampMixin, Base):
 
 - `lazy="raise"` 强制调用方显式 `selectinload` / `joinedload`，从根上防 N+1 和 async 惰性加载报错。
 
-## 三、引擎与 session 工厂
+## 引擎与 session 工厂
 
 ```python
 from collections.abc import AsyncIterator
@@ -120,7 +120,7 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 - `expire_on_commit=False` 避免 commit 后访问属性触发额外查询（async 下会报错）。
 - 连接池参数按部署 worker 数调整，避免打满数据库连接。
 
-## 四、Repository
+## Repository
 
 ```python
 from sqlalchemy import func, select
@@ -160,7 +160,7 @@ class UserRepository:
         return user
 ```
 
-## 五、Service 事务边界
+## Service 事务边界
 
 ```python
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -189,7 +189,7 @@ class UserService:
         return UserResponse.model_validate(user)
 ```
 
-## 六、乐观锁更新
+## 乐观锁更新
 
 ```python
 from sqlalchemy import update
@@ -203,7 +203,7 @@ if result.rowcount == 0:
     raise ConcurrentUpdateError(user_id)
 ```
 
-## 七、认证依赖
+## 认证依赖
 
 ```python
 from typing import Annotated

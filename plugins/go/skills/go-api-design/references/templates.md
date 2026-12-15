@@ -2,7 +2,7 @@
 
 > 按项目实际框架调整，标准库与 Chi 写法为主。模板是起点，不是要整套抄进项目。
 
-## 一、handler 骨架
+## handler 骨架
 
 ```go
 type IssueHandler struct {
@@ -54,7 +54,7 @@ func (h *IssueHandler) Create(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-## 二、统一错误
+## 统一错误
 
 ```go
 type errorBody struct {
@@ -98,7 +98,7 @@ func (h *IssueHandler) writeServiceError(w http.ResponseWriter, r *http.Request,
 }
 ```
 
-## 三、分页
+## 分页
 
 ```go
 type pageRequest struct {
@@ -127,7 +127,7 @@ type listResponse[T any] struct {
 
 游标编码与解码放在 store/service 层，handler 只透传字符串。
 
-## 四、中间件
+## 中间件
 
 ```go
 func RequestID(next http.Handler) http.Handler {
@@ -156,7 +156,7 @@ func Recoverer(log *slog.Logger) func(http.Handler) http.Handler {
 }
 ```
 
-## 五、优雅停机
+## 优雅停机
 
 ```go
 func run(ctx context.Context, addr string, h http.Handler, log *slog.Logger) error {
@@ -185,7 +185,7 @@ func run(ctx context.Context, addr string, h http.Handler, log *slog.Logger) err
 }
 ```
 
-## 六、Chi 路由分组
+## Chi 路由分组
 
 ```go
 r := chi.NewRouter()

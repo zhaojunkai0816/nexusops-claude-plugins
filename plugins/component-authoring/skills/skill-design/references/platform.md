@@ -2,7 +2,7 @@
 
 本文件放随平台变化的事实：字段对照、调用控制、描述列表预算、路径变量。平台升级后以官方文档为准，文档索引是 https://code.claude.com/docs/llms.txt 。
 
-## 一、两层规范
+## 两层规范
 
 skill 规范分两层，别混为一谈：
 
@@ -11,7 +11,7 @@ skill 规范分两层，别混为一谈：
 
 处理原则是写作基线取交集，平台增强按需叠加。开放规范对未知字段是忽略不是报错，叠加扩展字段不破坏可移植性；但核心行为不能依赖扩展字段承载，换到不支持这些字段的工具上，行为会缺一角。
 
-## 二、基线字段
+## 基线字段
 
 | 字段 | 开放规范 | 写作基线 |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ description: Extracts text and tables from PDF files, fills PDF forms, and merge
 
 反例只写「Helps with PDFs」，没有任何触发信息。
 
-## 三、Claude Code 扩展字段
+## Claude Code 扩展字段
 
 | 字段 | 作用 |
 | --- | --- |
@@ -57,7 +57,7 @@ description: Extracts text and tables from PDF files, fills PDF forms, and merge
 
 skill 在 Claude Code 里的存放位置决定可见范围：企业托管设置、个人 `~/.claude/skills/`、项目 `.claude/skills/` 逐级生效。插件 skill 走 `插件名:skill名` 命名空间，不与其他级别冲突。
 
-## 四、描述列表预算
+## 描述列表预算
 
 description 的成本是全量常驻的，每轮会话所有 skill 的 name 与 description 都在上下文里。三层约束按顺序生效：
 
@@ -69,14 +69,14 @@ description 的成本是全量常驻的，每轮会话所有 skill 的 name 与 
 
 长触发上下文拆进 `when_to_use`：description 保短保触发，长示例请求迁过去。它是 Claude Code 扩展，跨工具分发时 description 仍须独立成立。
 
-## 五、文件引用与路径变量
+## 文件引用与路径变量
 
 - 引用资源用相对 skill 根目录的路径，比如 `references/REFERENCE.md`、`scripts/extract.py`。
 - 引用捆绑脚本用路径变量，免受安装位置影响：`${CLAUDE_SKILL_DIR}` 是 skill 目录，`${CLAUDE_PROJECT_DIR}` 是项目根，`${CLAUDE_PLUGIN_ROOT}` 是插件安装目录。
 - `${CLAUDE_PLUGIN_ROOT}` 在插件 skill、命令、agent 的内容里被替换。经 Read 读到的 reference 不替换，所以要给模型的命令行写在会被替换的位置。
 - 每个版本有自己的缓存目录，插件更新后安装路径会变。不在安装目录里写状态。
 
-## 六、加载行为
+## 加载行为
 
 - 调用后正文作为单条消息留存整场会话，不重读文件。skill 要写常设指令，不写一次性步骤。
 - 自动压缩后会重挂最近调用的 skill，每个保留前 5,000 tokens，合计 25,000 预算，最近优先。skill 过大时，较早的调用会被压缩裁掉。

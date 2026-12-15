@@ -86,7 +86,7 @@
 - 运行：`make smoke` / `make load`；未装 k6 用 Docker（`make docker-smoke`）。
 - 基线对比：`python3 scripts/compare_baseline.py <baseline>.json <current>.json --max-regression 10`。
 - 退出码：k6 `0` 通过 / `99` 阈值失败；对比脚本 `0` 无退化 / `1` 退化 / `2` 输入不可用。
-- 详细结构纪律见 `performance-testing` 第二节；理论推导见 `references/performance-theory.md`；k6 场景写法与模式库见 `k6-performance-testing`。
+- 详细结构纪律见 `performance-testing`「性能测试项目结构（独立压测仓）」；理论推导见 `references/performance-theory.md`；k6 场景写法与模式库见 `k6-performance-testing`。
 
 ## 分工
 

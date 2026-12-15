@@ -242,4 +242,4 @@ tabindex 只用 0/-1，不用正值
 - chrome-devtools MCP a11y 审查 / lighthouse `--only-categories=accessibility`
 - axe-core（`npx @axe-core/cli <url>`）、pa11y
 
-> 自动检查通过 ≠ a11y 通过，焦点顺序、读屏体验、语义合理性必须人工核（见 SKILL.md 审查纪律）。
+> 自动检查通过 ≠ a11y 通过，焦点顺序、读屏体验、语义合理性必须人工核。

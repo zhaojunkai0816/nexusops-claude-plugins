@@ -8,7 +8,7 @@ user-invocable: false
 
 本 skill 定消费项目的 harness 长什么样、怎么判、执行任务时守什么协作契约。初始化、同步、架构审查与组件评审的执行步骤归各自 command；架构方法论与组件标准在独立 skill。判断与裁定在正文，机械检查交脚本。
 
-## 一、目标形态与载体分工
+## 目标形态与载体分工
 
 健康 harness 的组成：
 
@@ -33,7 +33,7 @@ memory 只放本机记忆：索引 `MEMORY.md` 配 `.claude/memory/`，两处都
 
 判两处是否重复、或要改载体结构时读 [loading-model](../../references/loading-model.md)；只编辑单个文件不读。
 
-## 二、设计判定
+## 设计判定
 
 - 地图与手册分开：AGENTS 管事实与地图，rules 管机制约束，pitfalls 管完整陷阱，docs 管长知识。
 - 判定进规则，机械检查进脚本：文件名、行数、链接、键缺失、哈希漂移这类可数事实由脚本判；该不该删、该不该合并这类语义判断由模型做，用户确认后落盘。
@@ -42,7 +42,7 @@ memory 只放本机记忆：索引 `MEMORY.md` 配 `.claude/memory/`，两处都
 - 执行步骤与方法论分开：命令放流程、门控与产物落点，本 skill 只放判定与形态。
 - 代码探索只在 `AGENTS.md` 模板留一句：结构性代码问题先查 CRG 图谱，非代码文本用 Grep。详细用法归 `code-review-graph` 插件。
 
-## 三、协作契约与置信度路由
+## 协作契约与置信度路由
 
 执行任务分四步：
 
@@ -63,7 +63,7 @@ memory 只放本机记忆：索引 `MEMORY.md` 配 `.claude/memory/`，两处都
 
 每阶段完成判据、委派型任务的待确认点收账读 [collaboration-contract.md](references/collaboration-contract.md)；只做普通编码不读。
 
-## 四、红线
+## 红线
 
 - 方法论与执行分离：本 skill 只放目标形态、设计判定与协作契约；执行步骤归 command；架构与组件标准归各自 skill。
 - 不复制其他方法论 skill 的内容，需要时用完整 `插件:skill` 加载；不凭记忆，以 reference 原文为准。

@@ -13,9 +13,9 @@ user-invocable: false
 1. 先止血后根因（SEV1/SEV2）：服务恢复永远优先于搞清原因。回滚/扩容/降级开关是第一动作，分析等平息后离线做。
 2. 一个指挥：事故有唯一 incident commander（决策 + 对外沟通），其他人执行。多头决策是次生事故之源。
 3. blameless：复盘问「什么条件允许了这次事故」，不问「谁的错」。追责文化让下次事故被隐瞒。
-4. 行动项闭环：postmortem 要有带 owner 和截止日的行动项，完成后沉淀进规则（见五）。
+4. 行动项闭环：postmortem 要有带 owner 和截止日的行动项，完成后沉淀进规则（见「行动项沉淀」）。
 
-## 一、分级（SEV1-4）
+## 分级（SEV1-4）
 
 | 级别 | 影响 | 响应时限 | 动作 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ user-invocable: false
 
 postmortem 触发：SEV1/SEV2、客 visible 中断 >15 分钟、数据丢失/安全事件、险些酿成大祸的 near-miss、新失败模式。
 
-## 二、响应流程（SEV1/SEV2）
+## 响应流程（SEV1/SEV2）
 
 ```
 确认告警 → 定级 + 拉 IC（5 分钟内）
@@ -43,7 +43,7 @@ postmortem 触发：SEV1/SEV2、客 visible 中断 >15 分钟、数据丢失/安
 
 > 升级（Escalation）：SEV1 超 15 分钟无进展、疑似数据泄露（拉安全）、金额影响超阈值（拉财务/法务）、需要客户沟通（拉客服）。升级不丢人，拖到不可收拾才丢人。
 
-## 三、runbook（服务应急手册）
+## runbook（服务应急手册）
 
 为每个核心服务写 9 段式 runbook。新建或更新 runbook 时必读 [runbook-template.md](references/runbook-template.md)（模板与判例），事故进行中只做响应、不写手册时不加载：
 
@@ -61,17 +61,17 @@ postmortem 触发：SEV1/SEV2、客 visible 中断 >15 分钟、数据丢失/安
 
 写 runbook 的纪律：为凌晨 3 点的大脑写，命令可复制粘贴、链接可直接点、每步带验证。每平息一次事故回头更新 runbook，补没用到的与缺的段。
 
-## 四、postmortem（复盘）
+## postmortem（复盘）
 
 进入 postmortem 撰写时按档位必读 [postmortem-template.md](references/postmortem-template.md)（blameless 原则 + 完整模板 + SEV3 快速版）。事故未平息、仍在响应阶段不加载。骨架：
 
 - 摘要：影响面（用户数/时长/资损）+ 根因一句话 + 解决方式一句话
 - 时间线：从触发事件到恢复，每条带时间戳（UTC），含检测时长/响应时长/恢复时长三指标
-- 根因：直接原因 + 促成因素（Five Whys 追到流程/系统层，方法见 debug:debugging 三）
+- 根因：直接原因 + 促成因素（Five Whys 追到流程/系统层，方法见 `debug:debugging`「Five Whys 追根因」）
 - 评估：检测哪里快了哪里慢了、响应哪里顺了哪里卡了、哪里是运气好
 - 行动项：P0/P1/P2 + owner + 截止日，进跟踪系统不进聊天记录
 
-## 五、行动项沉淀（闭环，衔接 harness）
+## 行动项沉淀（闭环，衔接 harness）
 
 规则更新是复盘的终点。逐条核对载体前提：目标文件存在则先读再追加防重复。不存在则跳过该条沉淀，并在报告里提示项目未初始化，不擅自新建项目结构。
 
@@ -81,11 +81,11 @@ postmortem 触发：SEV1/SEV2、客 visible 中断 >15 分钟、数据丢失/安
 - Gate 类改进（「发布前必查连接池配置」）→ `.claude/rules/verification-gates.md`
 - 防复发动作（告警阈值/测试/检查项）按 P0 先落，文档后补
 
-## 六、on-call 交接
+## on-call 交接
 
 值班交接时必读 [oncall-handoff.md](references/oncall-handoff.md)（交接模板），本班次无交接动作不加载。要点：在途事故 / 进行中调查（含下一步）/ 本班次解决项 / 近期变更 / 已知 workaround。进行中的调查不交接 = 从头查一遍。
 
-## 七、验证清单
+## 验证清单
 
 - [ ] 事故已定级，SEV1/SEV2 先止血后根因（没在事故现场做分析）
 - [ ] 全程一个 IC，不可逆操作经确认

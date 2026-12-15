@@ -2,7 +2,7 @@
 
 > 本文件只在新建服务、调整目录或判断「这段代码该放哪」时读。项目已有约定时以项目为准。
 
-## 一、HTTP / gRPC 服务
+## HTTP / gRPC 服务
 
 ```text
 server/
@@ -30,7 +30,7 @@ server/
 - `store` 返回领域可用的类型或 sqlc 生成类型，不把 `pgx.Rows` 泄漏到上层。
 - `pkg/` 不是杂物间：只有确实被外部导入才放；否则留在 `internal/`。
 
-## 二、CLI
+## CLI
 
 ```text
 cmd/<cli>/main.go        # 只调 cli.Execute()
@@ -42,7 +42,7 @@ internal/<domain>/       # 命令复用的业务逻辑
 - `main()` 只做 `os.Exit(cli.Execute())`，业务错误在命令层转退出码，不 panic。
 - 输出默认人类可读，`--json` 给机器，不把日志混进 stdout（日志走 stderr）。
 
-## 三、worker / daemon
+## worker / daemon
 
 ```text
 cmd/<worker>/main.go     # 解析配置 → 建依赖 → run(ctx) → 优雅退出
@@ -55,7 +55,7 @@ internal/scheduler/      # cron/周期任务
 - 后台任务与 HTTP 服务分进程时，各自有独立 `cmd/`，同进程时用 `errgroup` 统一退出。
 - 一次性 backfill 命令单独 `cmd/<backfill>/`：可重入、可 dry-run、有进度与退出码。
 
-## 四、反例
+## 反例
 
 - `internal/common/`、`utils/`、`helpers/` 全家桶：职责不清，最后什么都能往里塞。
 - service 返回 `*http.Request` 或 `http.ResponseWriter`：业务与传输层耦合。

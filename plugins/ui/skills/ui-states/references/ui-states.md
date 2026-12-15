@@ -5,23 +5,23 @@
 
 > 字段 schema 见 [ui-states.schema.json](../schemas/ui-states.schema.json)，示例见 [ui-states.example.json](../examples/ui-states.example.json)。
 
-## 一、组织与拆分
+## 组织与拆分
 
 - 一个 feature 一份，同一 feature 下多个 story 共享。
 - screen 太多（>8 个）或文件 >300 行，再按 screen 组拆子文件，不要一上来就拆。
 
-## 二、schema 与版本
+## schema 与版本
 
 - 顶层字段：`schemaVersion` / `feature` / `stories`（可选）/ `source` / `screens`。
 - `schemaVersion` 当前为 `1`。
 - 字段、枚举、必填项以 schema 为唯一来源。
 - 破坏性变更（删字段、改枚举、增加必填 coverage 项）必须升 `schemaVersion` 并保留旧 schema。
 - 可选字段新增不升版本。
-- `state` / `transition` 可选 `ac`：AC 编号数组（`<story>-ac<n>`，大小写不限），承载验收标准溯源；格式与归属校验见第四节。
+- `state` / `transition` 可选 `ac`：AC 编号数组（`<story>-ac<n>`，大小写不限），承载验收标准溯源；格式与归属校验见「跨字段校验」。
 - `$schema` 可选，填写 `urn:nexusops:ui-states:v1` 供编辑器识别。
 - CLI 以本地 schema 为准。
 
-## 三、coverage 清单（每个 screen 13 项）
+## coverage 清单（每个 screen 13 项）
 
 每个 screen 必须写满 13 项。覆盖写 `covered` + 指向的状态 ID，不适用写 `n-a` + 理由，缺项即校验失败。
 
@@ -46,7 +46,7 @@
 - `responsive-overflow` 不限定 kind，但要求状态里写清断点与降级方式。
 - 单次会话的临时交互不直接写成通用状态，按 feature 确认后写入。
 
-## 四、跨字段校验
+## 跨字段校验
 
 - 每个 screen 有且仅有一个 `entry: true`。
 - 入口状态的 kind 只能是 `default` / `success` / `open`。
@@ -63,7 +63,7 @@
 - 顶部 `stories` 可选，用于追溯哪些 story 消费/更新本契约。
 - 重复 story ID 报错。
 
-## 五、CLI
+## CLI
 
 脚本随 ui 插件分发，不需要拷进项目：
 
@@ -77,7 +77,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --s
 - `--json`：机器可读输出。
 - 退出码：0 通过、1 校验失败、2 用法错误、3 读取 / 解析失败。
 
-## 六、产消分工
+## 产消分工
 
 - uiux-designer：按 feature 维护契约（新增/修改 screen 状态与流转、13 项 coverage）。
   - story 只声明涉及哪些 screen。
@@ -92,14 +92,14 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --s
 - story 文档：AC / spec 只引用契约的 screen/state ID。
   - 只新增/修改自己涉及的 screen 条目。
 
-## 七、变更流程
+## 变更流程
 
 1. 设计变更先改 feature 契约，跑 `validate` 通过。
 2. 开发按契约实现，评审与 QA 对照同一份契约。
 3. 实现偏差退开发，规范歧义退设计澄清，澄清后同步契约与代码。
 4. 增量设计用 `changeScope.locked` 声明本次不动的锚点，新增 story 只扩自己涉及的 screen，不重写整份契约。
 
-## 八、v1 未建模范围
+## v1 未建模范围
 
 当前 v1 只覆盖单页面静态边界态。未建模：
 

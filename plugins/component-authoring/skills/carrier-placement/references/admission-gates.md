@@ -2,7 +2,7 @@
 
 本文件展开每个载体的准入条件、正例与边界。SKILL.md 只给总表与判读顺序，拿不准某一条时读本文件。
 
-## 一、常驻 rules / known-bad-patterns
+## 常驻 rules / known-bad-patterns
 
 必过门：决策性、跨项目成立、非代码可推。
 
@@ -16,7 +16,7 @@
 
 边界：完整反例与判据展开进 pitfalls；决策缘由进 ADR。rules 只留一句判定与一行指针。
 
-## 二、AGENTS.md
+## AGENTS.md
 
 必过门：项目稳定事实、不可从代码推导、地图非手册。
 
@@ -26,7 +26,7 @@
 
 反例：把整份部署 SOP 抄进 AGENTS。正确做法是 AGENTS 写一句「部署见 docs/sop/deploy.md」。
 
-## 三、agent md
+## agent md
 
 必过门：角色隔离、工具边界、独立上下文、输出契约。
 
@@ -36,7 +36,7 @@
 
 反例：为了「显得有结构」给主会话能直接做的活建 agent。角色数量本身是固定成本。
 
-## 四、SKILL.md 正文
+## SKILL.md 正文
 
 必过门：跨项目成立、非代码可推、有边界可证伪。
 
@@ -48,7 +48,7 @@
 
 反例：某个项目的接口清单、某次事故的经过。
 
-## 五、command 正文
+## command 正文
 
 必过门：手动触发、单次操作、阶段与门控。
 
@@ -58,7 +58,7 @@
 
 反例：把可复用的方法论写成 command，模型永远加载不到。
 
-## 六、hook
+## hook
 
 必过门：确定性、事件驱动、无 LLM 判断。
 
@@ -68,7 +68,7 @@
 
 反例：把「判断这段文案是否合格」写成 hook。语义判断归 skill 或评审。
 
-## 七、references / pitfalls 底稿
+## references / pitfalls 底稿
 
 必过门：跨项目成立、非代码可推。
 
@@ -76,7 +76,7 @@
 - pitfalls 放完整反例、正例、错因与边界。
 - 两者都不放每次必读的核心判据；核心判据留正文。
 
-## 八、docs/decisions ADR
+## docs/decisions ADR
 
 必过门：决策性、跨项目成立、有边界可证伪。
 
@@ -84,7 +84,7 @@
 - 不写现行规则正文，规则以 rules 为准。
 - 没有备选、不约束未来、只记录一次执行过程的，不进 ADR。
 
-## 九、docs/ 知识文档与 memory
+## docs/ 知识文档与 memory
 
 - docs：长期有效、非代码可推、唯一真相源。概念消歧、SOP、排错、需求资产。
 - memory：本机、时序、个人工作记忆。索引 `MEMORY.md` 配 `.claude/memory/`，两处都 gitignore。

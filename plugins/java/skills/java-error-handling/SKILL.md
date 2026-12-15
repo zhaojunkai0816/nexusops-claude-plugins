@@ -10,7 +10,7 @@ paths:
 
 项目已有异常基建（Grep `@RestControllerAdvice`、统一响应体、业务异常类）就复用，没有就按本文的架构自建。具体类名与实现模板见 [references/error-infrastructure.md](references/error-infrastructure.md)、[references/global-exception-handler.md](references/global-exception-handler.md)，类名按项目改。
 
-## 一、两层机制：HTTP 状态码和响应体 code
+## 两层机制：HTTP 状态码和响应体 code
 
 两类问题用两层表达，不混用：
 
@@ -27,7 +27,7 @@ paths:
 
 反例：业务校验抛 RuntimeException → 落 500 兜底，前端当系统故障；余额不足返 500 → 业务失败塞进通信层；所有错误都 200 字符串 → 网关、监控、重试失明。
 
-## 二、统一响应体
+## 统一响应体
 
 - 结构 `{code, message, data}`，全 API 统一；`code = 0` 是唯一成功码，非 0 即失败。
 - 只走静态工厂（`success(data)` / `fail(code)`），不散落手拼数字和文案。
@@ -35,7 +35,7 @@ paths:
 - 前端靠 code 分支，不 parse message。
 - 字段级校验错误用 `data` 携带 `{字段名 → 错误消息}`，不拼进 message。
 
-## 三、异常分层：业务代码抛什么
+## 异常分层：业务代码抛什么
 
 按失败性质选异常类型：
 
@@ -52,7 +52,7 @@ paths:
 - 不裸抛 `RuntimeException` / `IllegalArgumentException` 表达业务失败，一律抛项目异常体系，裸抛会落 500 兜底。
 - 失败一律抛异常，不用 null / -1 / false 魔法值。
 
-## 四、错误码分段
+## 错误码分段
 
 - 用错误码接口加锚点枚举：`getCode()` / `getMessage()` 把数字码和中文文案绑定在同一个枚举项，业务层只传枚举，禁散落硬编码。
 - 分段每段预留容量：
@@ -72,7 +72,7 @@ paths:
 - 内部技术分诊码禁塞进 API 码表；禁预占未落地功能的码值；专用码优先，兜底码不滥用。
 - 业务唯一性冲突走业务码加 200，别落 SQL 约束违反的 500。
 
-## 五、全局异常处理器
+## 全局异常处理器
 
 用一个 `@RestControllerAdvice` 收口全部异常到响应的转换：
 
@@ -94,11 +94,11 @@ paths:
 
 异常基类、错误码接口、统一响应体模板见 [`references/error-infrastructure.md`](references/error-infrastructure.md)；全局异常处理器完整模板见 [`references/global-exception-handler.md`](references/global-exception-handler.md)（类名按项目改）。
 
-## 六、高频坑
+## 高频坑
 
 过滤器异常到不了 @RestControllerAdvice、认证三码 catch 顺序、沿 cause 链识别、异步异常静默丢、新异常漏加 handler 这几类高频坑与正反例，见 [references/global-exception-handler.md](references/global-exception-handler.md) 的「常见坑与正反例」。核心判据：任何 Filter、Interceptor 或异步任务里的可失败逻辑，都要说得出「这里抛了谁接」，接不到就就地处理。
 
-## 七、新增错误类型的路径
+## 新增错误类型的路径
 
 三选一：
 

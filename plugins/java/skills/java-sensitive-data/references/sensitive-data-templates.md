@@ -2,7 +2,7 @@
 
 > 项目没有等价基建（Grep `@Desensitize`、`@Encrypt` 无命中）时，按本模板自建。两个模块平级互不依赖：只脱敏不加密（内部系统展示合规就够）或只加密不脱敏（接口不出敏感值）都合法，按需引入或建。装配注册不在本文件。类名和包名按项目改。
 
-## 一、脱敏（输出层）
+## 脱敏（输出层）
 
 ### 1. 策略枚举 + 字段注解
 
@@ -86,7 +86,7 @@ public class DesensitizeSerializer extends JsonSerializer<String> {
 }
 ```
 
-注册到容器 ObjectMapper（非 web 库纯净写法，见 java-autoconfigure 一）：
+注册到容器 ObjectMapper（非 web 库纯净写法，见 `java-autoconfigure`「何时抽公共库」）：
 
 ```java
 @Bean
@@ -128,7 +128,7 @@ public final class DesensitizeContext {
 }
 ```
 
-## 二、加密（存储层）
+## 加密（存储层）
 
 ### 1. 字段注解 + 算法枚举
 

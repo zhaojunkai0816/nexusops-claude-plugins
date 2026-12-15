@@ -3,7 +3,7 @@
 > 设计规格里的硬约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落成项目 eslint error；只写进 `DESIGN.md` 或 `known-bad-patterns.md` 等于没有门。
 > 规则是项目级资产（绑定该项目选定的组件库、图标层、设计语言），不进团队通用规则集；通用技术红线仍归 `nexusops-plugins`。
 
-## 一、可 lint 的设计红线
+## 可 lint 的设计红线
 
 | 约束 | 规则形态 |
 | --- | --- |
@@ -15,7 +15,7 @@
 | 禁整页跳转（`window.location.*`） | `no-restricted-syntax`（Assignment / CallExpression） |
 | 项目设计语言（圆角控件 / 发丝边框等） | `no-restricted-syntax` 类名白黑名单 |
 
-## 二、React flat config 片段
+## React flat config 片段
 
 项目根新建 `eslint.design-rules.mjs`（照抄即用，按项目组件库 / 图标层改文案与路径）：
 
@@ -103,14 +103,14 @@ export default [
 - 规则命中即门禁红。
 - 禁以 eslint-disable 局部绕过设计红线，误报改选择器作用域。
 
-## 三、Vue / 纯前端适配
+## Vue / 纯前端适配
 
 - 同一组约束在 Vue 模板里走 `eslint-plugin-vue` 的模板 AST，选择器形态不同。
 - 至少先落 `no-restricted-imports` 与 `<script>` 层规则。
 - 纯前端（vanilla）无 JSX，落 `no-restricted-imports` + `Literal[value=/#[0-9a-fA-F]{3,8}\\b/]`（JS）与样式文件检查。
 - 模板内联样式 / 类名的规则按框架 AST 重写，不照抄 React 选择器。
 
-## 四、项目设计语言规则（B 类）
+## 项目设计语言规则（B 类）
 
 视觉语言如果可判（圆角控件、整页跳转、发丝边框、单一强调色），用类名白黑名单落规则：
 
@@ -123,7 +123,7 @@ export default [
 
 这类规则因项目而异，写在 `eslint.design-rules.mjs` 并注释设计依据。不进团队通用规则集。
 
-## 五、门禁接线
+## 门禁接线
 
 - `pnpm lint` 已包含本配置。
 - `--max-warnings=0` 可选，设计红线一律 error，不设 warn。

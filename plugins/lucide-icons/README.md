@@ -20,7 +20,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/lucide-icons/scripts/lucide.js" search heart
 node "${CLAUDE_PLUGIN_ROOT}/skills/lucide-icons/scripts/lucide.js" download heart --format svg,react -o ./src/icons/
 ```
 
-完整命令与输出示例见 [skills/lucide-icons/SKILL.md](skills/lucide-icons/SKILL.md) 与 [skills/lucide-icons/README.md](skills/lucide-icons/README.md)。
+完整命令与输出示例见 [skills/lucide-icons/SKILL.md](skills/lucide-icons/SKILL.md)。
 
 ## 推荐提示词
 

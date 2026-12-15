@@ -2,7 +2,7 @@
 
 正文已写协议要点。本文件放字段表、各事件差异与调试入口，写脚本或排查 hook 不生效时读。
 
-## 一、通用输入字段
+## 通用输入字段
 
 命令 hook 从 stdin 读一个 JSON 对象。公共字段：
 
@@ -35,7 +35,7 @@
 - `SessionStart` 的 `source` 决定注入内容：启动给环境摘要，压缩给关键状态，恢复给续接提示。
 - 事件专用字段以本机 `docs/references/claude/hooks.md` 或官方文档为准；版本升级后先核对再写。
 
-## 二、退出码
+## 退出码
 
 | 退出码 | 含义 | 后续 |
 | --- | --- | --- |
@@ -47,7 +47,7 @@
 - 要结构化控制时退出 `0` 并只打印一个 JSON 对象。混入其他 stdout 会被当成纯文本或解析失败。
 - 失败静默的 hook 任何路径都退出 `0`，用 JSON 的 `additionalContext` 或日志表达结果。
 
-## 三、stdout JSON 字段
+## stdout JSON 字段
 
 ```json
 {
@@ -86,21 +86,21 @@
 | `Stop` | 顶层 `decision` + `reason` | 阻止停止，继续对话 |
 | `SessionStart` | 仅 `additionalContext` | 无阻止能力 |
 
-## 四、跨工具差异
+## 跨工具差异
 
 - 两边 deny 都用 `permissionDecision` JSON，协议同形。
 - Claude Code 侧可用 exit `2` 加 stderr；ZCode 的 `PostToolUse` 没有 exit `2` 语义，改用 `additionalContext` 加 exit `0`。
 - ZCode 读同一 `hooks.json`，stdin 保留 snake_case alias；需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled`。
 - 跨工具只用共有事件，仅 Claude Code 的事件不承载关键路径。
 
-## 五、输出预算与并行
+## 输出预算与并行
 
 - 单次 `additionalContext`、`systemMessage`、纯 stdout 合计限 20 行或 2000 字符，超出落日志，注入只留路径与摘要。
 - 官方对 `additionalContext`、`systemMessage`、`initialUserMessage` 与纯 stdout 另有 10000 字符上限，团队预算更严。
 - 同一事件的多个 hook 并行执行，返回顺序不保证；汇聚时按事件与 session 键合并，不靠先后。
 - 同一事实一次会话只完整注入一次，重复触发补一行状态。
 
-## 六、调试
+## 调试
 
 - 跑 `claude --debug` 看 hook 执行、JSON 解析与匹配器命中。
 - 会话记录里出现 `<hook name> hook error` 时，先查脚本退出码与 JSON schema。

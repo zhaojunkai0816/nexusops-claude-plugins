@@ -1,17 +1,17 @@
 # 文档生命周期治理（GC）
 
-## 一、开工
+## 开工
 
 - 用 TodoWrite 按阶段建清单：preflight → scan → classify → confirm → apply → verify，进入置 in_progress、完成置 completed。
 - 默认只出方案（dry-run）：真相层（ADR、需求、规则）逐项确认，缓存层（topics、backlog、memory、todo）可分批但每项带证据；过程产物先蒸馏后删除。
 - 理解 `$ARGUMENTS`：点名载体（如「只清 memory」「先看 ADR」）就只扫这些，没说按全量；说「直接删 / 执行」也先过确认门；点名年龄阈值或语义评审才用，没说按脚本默认年龄、不做语义评审；范围说不清用 AskUserQuestion 问一次。
 - 开跑先预告决策点：删除与合并项、真相层逐项、是否写盘；收尾给下一步精确命令。
 
-## 二、不做（转交）
+## 不做（转交）
 
 只做生命周期动作，不顺手改语义：漂移条目交 `/harness:harness-update`，整体结构收敛交 `/harness:harness-update` 的 docs 结构对账，harness 质量审查交 `/harness:harness-optimize`，新增或改写内容交 `/harness:knowledge organize`。
 
-## 三、清理策略（按载体半衰期）
+## 清理策略（按载体半衰期）
 
 | 载体 | 保留判据 | 清理动作 |
 | --- | --- | --- |
@@ -39,7 +39,7 @@
 
 信号分级：强信号（ADR 被完整取代、todo 全部完成、功能已不存在、内容完全重复于更权威载体）可删；中信号（零活跃引用、超过 TTL、实现的 feature 已移除）只提议、人确认；弱信号（文件旧、行数大、看起来没人用）永不单独作为删除依据。孤儿不等于过期，troubleshooting 或 topic 可能零引用但正是需要时查的那一篇。
 
-## 四、步骤
+## 步骤
 
 ### 预检（不阻塞）
 
@@ -82,7 +82,7 @@ nexusops-knowledge 不可用时先装（需 ≥ 0.1.0，含 `scan` 命令）。�
 - 重跑 `nexusops-knowledge scan --only <已处理>`，列出剩余 `review` 与 `blocked`。
 - 输出删了什么、归位了什么、蒸馏到哪、阻塞项缺哪条、下一步精确命令。
 
-## 五、输出格式
+## 输出格式
 
 对用户先说结论（哪些保留、哪些待复核、哪些建议删），再给每类证据与存活副本，最后列需要你确认的项；用户可见文本不出现枚举值、脚本名与内部代号，输出文件里可保留原值。
 
@@ -98,7 +98,7 @@ nexusops-knowledge 不可用时先装（需 ≥ 0.1.0，含 `scan` 命令）。�
 
 删除项必须带 `survivor`，例如 `survivor: adr-20261117-<族>.md#D3`、`survivor: .claude/rules/<规则>.md`、`survivor: docs/architecture/<子系统>.md`。没有存活指针的删除一律阻塞。
 
-## 六、红线
+## 红线
 
 - docs 是真相源：删除前必须证明事实在别处存活或已不成立，不允许凭感觉。
 - tracked 文档删除与链接同步同批完成，不留死链。

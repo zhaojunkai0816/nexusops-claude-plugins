@@ -17,7 +17,7 @@ paths:
 
 禁跨层反向依赖。domain 依赖 infra 会和「RepositoryImpl implements domain 接口」成环，编译不过，pom 的正误对照见 [`references/module-dependency.md`](references/module-dependency.md)。
 
-## 一、四层职责
+## 四层职责
 
 | 层 | 职责 | 典型类 | 禁止 |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ paths:
 - 端点禁省：禁 `XxxPoConverter`，禁裸 `XxxConverter`。
 - 实体统一叫 `XxxEntity`，所以 Po 和 Entity 的转换就是 Po 和 `XxxEntity` 的转换。
 
-## 二、归层决策树
+## 归层决策树
 
 先跑协议交换测试：这段逻辑换掉 HTTP 协议之后还在不在？
 
@@ -58,7 +58,7 @@ paths:
 按三步顺序落层：
 
 1. 协议交换测试定大层。完成标准是能一句话说出换掉协议后逻辑归哪层。
-2. 查包结构白名单。完成标准是子包在第三节白名单内，没有自造包。
+2. 查包结构白名单。完成标准是子包在「包结构：按聚合分包」白名单内，没有自造包。
 3. 生成后核四件套继承链。完成标准是继承链和注入面逐项对上 infra 四件套。
 
 反例自检，命中即返工：
@@ -67,7 +67,7 @@ paths:
 - BizService 直接 `xxxMapper.selectList()`，改经 domain Repository 接口。
 - DomainService 注入 HTTP 客户端，外部调用归 infra。
 
-## 三、包结构：按聚合分包
+## 包结构：按聚合分包
 
 包组织第一维按聚合，第二维按层内子包。子包是固定白名单，禁自造；`model`、`query`、`file` 这类包是结构漂移信号，LLM 生成时高发。
 
@@ -127,9 +127,9 @@ domain 按需加 `event`、`strategy` 子包。infra 的 `repo/` 内含 po、map
 | 跨服务 RPC 契约 | 服务间调用对象 | 独立 feign 模块 | 单应用收参放 infra client 侧 |
 | 公共库 DTO | 技术域横切对象 | 平台级 common jar 技术域子包 | 随平台根包，不进应用聚合 |
 
-搭骨架、新聚合落包、校验生成结果时，按 [`references/minimal-example.md`](references/minimal-example.md) 的目录树逐包对齐，第六节是生成高发错位对照。
+搭骨架、新聚合落包、校验生成结果时，按 [`references/minimal-example.md`](references/minimal-example.md) 的目录树逐包对齐，「Checklist（骨架生成后逐包核对）」是生成高发错位对照。
 
-## 四、每层代码模式
+## 每层代码模式
 
 ### web 层
 
@@ -161,7 +161,7 @@ domain 按需加 `event`、`strategy` 子包。infra 的 `repo/` 内含 po、map
 
 repo 四件套一次建齐，判据是继承链和注入面，不是四个文件在不在：Mapper `extends BaseMapper`，Service `extends IService`，ServiceImpl `extends ServiceImpl`，RepositoryImpl 注入 IService。文件齐但继承链缺，就是空心四件套，返工。四件套结构、RepositoryImpl 查库范例、LambdaQueryWrapper 要点见 [`references/mybatis-plus.md`](references/mybatis-plus.md)。
 
-## 五、web 到 biz 的签名口径
+## web 到 biz 的签名口径
 
 biz 接口每个方法先分型再定签名。实体形态的写操作传 Entity，登录、查询、状态类操作散参直传。
 
@@ -197,16 +197,16 @@ void completePlan(Long projectId, Long planId);                                 
 
 所有跨层映射都走 MapStruct converter：web 层 Request 与 Entity 互转、Entity 与 Vo 互转，infra 层 Po 与 Entity 互转。controller 手写 `XxxEntity.builder()` 或 setter 组装是反例，存量项目改到即迁。映射含加工逻辑时写 converter 的 default 方法，不加在 controller。
 
-## 六、反模式
+## 反模式
 
-- 禁 pom 照抄调用链写 domain → infra：会成环编译不过，机理见 [`module-dependency`](references/module-dependency.md) 第三节。
-- 禁自造白名单外的子包，生成高发错位对照见 [`minimal-example`](references/minimal-example.md) 第六节。
+- 禁 pom 照抄调用链写 domain → infra：会成环编译不过，机理见 [`module-dependency`](references/module-dependency.md)「split package（共享根包的已知结果）」。
+- 禁自造白名单外的子包，生成高发错位对照见 [`minimal-example`](references/minimal-example.md)「Checklist（骨架生成后逐包核对）」。
 - 禁 RepositoryImpl 写业务规则，规则归 domain，infra 纯技术。
 - 禁贫血 Entity 加厚 Service，领域不变量放 Entity 和 DomainService。
 - 禁 repo 四件套建一半，po、mapper、service+impl、repository 一次建齐。
 - 禁 Po 与 Entity 手写 setter converter，MapStruct 表达不了才手写，并 Javadoc 写明原因。
 
-## 七、交付前机检
+## 交付前机检
 
 逐条跑，按注释里的判据验收：
 

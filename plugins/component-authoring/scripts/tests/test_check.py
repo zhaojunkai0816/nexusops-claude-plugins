@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import tempfile
+import types
 import unittest
 
 SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -205,6 +206,31 @@ class CheckEntryTest(unittest.TestCase):
         write(os.path.join(self.root, "agents", "demo-agent.md"), WIRED_AGENT)
         results = self.run_check(self.root)
         self.assertEqual(sorted(r["type"] for r in results), ["agent", "command", "skill"])
+
+    def test_module_crash_is_isolated(self):
+        """单个机检模块崩溃折成该目标的 ERROR，其余模块与目标照常跑。"""
+        skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)
+        mods = {
+            "prose-style": types.SimpleNamespace(check_file=lambda *args: (_ for _ in ()).throw(RuntimeError("boom"))),
+            "xref": types.SimpleNamespace(
+                check_reference_backlinks=lambda *args: ([], []),
+                check_reference_economy=lambda *args: ([], []),
+            ),
+            "vocab": types.SimpleNamespace(check_skill=lambda *args: ([], ["vocab-ran"])),
+            "dup": types.SimpleNamespace(check_skill=lambda *args: ([], [])),
+            "command": types.SimpleNamespace(check_command=lambda *args: ([], [])),
+            "agent": types.SimpleNamespace(check_agent=lambda *args: ([], [])),
+        }
+        original = check.load_modules
+        check.load_modules = lambda: mods
+        try:
+            results, errors, _warnings = check.run([skill])
+        finally:
+            check.load_modules = original
+        self.assertEqual(len(results), 1)
+        self.assertTrue(any("机检模块崩溃" in message and "boom" in message for message in results[0]["errors"]))
+        self.assertTrue(any("vocab-ran" in warning for warning in results[0]["warnings"]))
+        self.assertEqual(errors, 1)
 
     def test_json_output_and_exit_codes(self):
         good = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)

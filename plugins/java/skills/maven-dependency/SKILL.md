@@ -12,7 +12,7 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 
 边界（各归各处，本 skill 不越界）：自身模块版本的 freeze、bump 归版本管理规则；红线拦截走 lint CLI 仓的规则流程；漏洞审查归 `security:audit`；框架级升版走 `refactor:refactoring` 的 uplift 轨。本 skill 只做依赖口径和收敛。
 
-## 一、落位判定树
+## 落位判定树
 
 新增一个依赖前，先判「版本真相源放哪」，按类型分四支：
 
@@ -23,14 +23,14 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 
 灰色判例：跨分组共用但不属团队级的（本地开发工具类，其他仓不用），各分组各自属性化，域内自治，属性注释互指同一个版本。不硬拉进团队父 pom，避免 base 背本仓的工具债。
 
-## 二、scope、exclusions 与 optional 纪律
+## scope、exclusions 与 optional 纪律
 
 - scope 判定：只测试用给 `test`；容器或运行环境提供给 `provided`；编译不直接引用、运行时才加载（驱动、实现）给 `runtime`；默认 `compile` 不放宽。
 - exclusions 每处必须带一行注释，写剔除哪个传递依赖、剔除理由（防旧漏洞、防双栈、防日志实现冲突）。无理由的 exclusion 等于埋雷，不写。
 - optional 只对库型构件用，给下游选择权。应用模块内部依赖禁 optional，下游拿不到会运行时报错。
 - 删除依赖前先查引用面（代码 import、配置引用、反射或 SPI 字符串），确认零引用再删。删后全量编译验证，不靠单模块编译通过就下结论。
 
-## 三、冲突排查与收敛
+## 冲突排查与收敛
 
 ```bash
 ./mvnw dependency:tree -Dverbose -Dscope=runtime    # 有 wrapper 用 wrapper；无则 mvn
@@ -40,7 +40,7 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 - 四类关键行、dM 仲裁规则、收敛三步法见 [conflict-resolution](references/conflict-resolution.md)。
 - 收敛的主战场在 dM 和属性，改模块声明顺序治标不治本。
 
-## 四、健康巡检
+## 健康巡检
 
 一次性体检整个仓，纯静态，不调 mvn、不联网：
 
@@ -58,7 +58,7 @@ python3 <skill目录>/scripts/dependency_audit.py --repo-root . \
 
 判读和修复的排序：先修会炸的（R3 未定义属性、R4 混引、R8 悬空），再修双口径（R9），然后卫生项（R1、R2、R5、R6），最后文档（R7）。修不修、哪些记 debt，由用户拍板。
 
-## 五、升级专项
+## 升级专项
 
 升级按 patch、minor、major、框架级分四档。框架级（Spring Boot、Cloud、JDK 大版本线）走上面边界的 uplift 轨出口，其余三档的判据和动作清单见 [references/upgrade-playbook.md](references/upgrade-playbook.md)。
 

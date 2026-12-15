@@ -6,7 +6,7 @@
 
 > 基建类名约定：下文 `BaseAO` / `BaseFactory` / `JavaBaseModel` / `TestContext` / `to_payload()` / `ApiResult` 等均为项目基建示例名，各项目按等价基建替换，agent 运行时 Grep 项目现有工程确认实际类名与路径，不假设项目有某个类。
 
-## 一、AO 四层边界（硬约束）
+## AO 四层边界（硬约束）
 
 一次请求的生命周期：`Test → Service → AO → APIClient → 项目响应包装类`，跨步骤状态走项目测试上下文（示例名 `TestContext`）。
 
@@ -15,7 +15,7 @@
 | AO | `ao/<backend>/` | 纯 HTTP 通信 | 一个 Controller 一个 AO，只发请求 |
 | Service | `services/` | 业务编排 | 从 context 取参 → Factory 构造 → AO 发请求 → 断言 → 写回 context |
 | Factory | `data/factories/<backend>/` | 纯数据构建 | 注入 Fake，纯函数构造 Request，无副作用 |
-| Model | `models/` | 类型契约 | 继承项目 Model 基类，Request/Response 分离（细则见「二」） |
+| Model | `models/` | 类型契约 | 继承项目 Model 基类，Request/Response 分离（细则见「Model 层建模规范」） |
 
 > 多后端项目按后端分 `ao/<backend>/` 子目录，backend 名按项目实际（Grep 项目 `ao/` 目录现状确认），每层文件同名便于 grep（如 `user_ao.py` / `user_service.py` / `user_factory.py` / `user.py`）。
 
@@ -50,11 +50,11 @@
 - 纯函数：无网络、无副作用、不接 `context` 参数。
 - 方法名 `build_*`，必填参数显式列出，可选参数走 `**overrides`。
 
-### Model 层（类型契约，细则见「二」）
+### Model 层（类型契约，细则见「Model 层建模规范」）
 
 - 继承项目 Model 基类（若有，如 `JavaBaseModel`，统一 alias 转换 + `extra="ignore"`）。
 - 禁止裸 `pydantic.BaseModel`，项目未建基类时先补基类再写 Model。
-- Request / Response 分离、标量 `data` 直接用项目响应包装类泛型（细则见「二」规则三）。
+- Request / Response 分离、标量 `data` 直接用项目响应包装类泛型（细则见「Model 层建模规范」规则三）。
 
 ### 依赖方向（单向无循环）
 
@@ -76,7 +76,7 @@ Factory → Fake + Model
 - [ ] 依赖单向无环，端点走项目端点常量。
 - [ ] 成功判定用项目响应包装类 `is_success`（业务码），不是 HTTP 200。
 
-## 二、Model 层建模规范
+## Model 层建模规范
 
 ### 核心原则：不顺着后端烂设计
 
@@ -130,7 +130,7 @@ Factory → Fake + Model
 - 类 docstring 写明「参照后端 `XxxController.yyy` 链路」与有意省略了哪些字段及省略原因。
 - 枚举字段用 `code + label` 双字段（项目已有枚举建模约定的，以项目现状为准），DB/JSON 用 code。
 
-## 三、测试目录组织（tests/ 镜像 requirements + marker 体系）
+## 测试目录组织（tests/ 镜像 requirements + marker 体系）
 
 > 本节是目录结构与 marker 体系的唯一真相源，BDD 写法细节见 [bdd.md](bdd.md)。Allure 标签同名纪律见 [allure-rules.md](allure-rules.md) 规则一。
 
@@ -270,7 +270,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 ## architecture-review —— AO 四层架构合规审查（审查形态）
 
-按表逐项审查（信号 → 验证 → 失败症状），模板照 [dev-workflow.md](dev-workflow.md) 抄，规则红线详见本篇「一」。
+按表逐项审查（信号 → 验证 → 失败症状），模板照 [dev-workflow.md](dev-workflow.md) 抄，规则红线详见本篇「AO 四层边界（硬约束）」。
 
 ### 分级约定
 
@@ -282,7 +282,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 1. 定位层：先判断被审文件属于 Model / AO / Factory / Service / Fixture 哪一层（看目录）。
 2. 逐项过清单：按各层表逐条验证，记录命中的级别。
-3. 查反模式：逐条对照本篇「一」的跨层红线表。
+3. 查反模式：逐条对照本篇「AO 四层边界（硬约束）」的跨层红线表。
 4. 跨层一致性：依赖方向、命名、Allure 标签是否贯通。
 
 ### Model 层审查
@@ -367,12 +367,12 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 | 失败类别 | 修法参照 |
 | --- | --- |
-| 任何 P0 跨层红线 | 对照本篇「一」对应红线条目的「说明」列改 |
+| 任何 P0 跨层红线 | 对照本篇「AO 四层边界（硬约束）」对应红线条目的「说明」列改 |
 | Model 层不合规 | 按 [dev-workflow.md](dev-workflow.md)「步骤 2」模板重写（继承基类、Field 约定、docstring） |
 | AO / Factory / Service 结构不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 4 / 步骤 5」模板重写 |
 | fixture 装配不对 | 按 [dev-workflow.md](dev-workflow.md)「步骤 5」fixture 三件套补齐 |
 | 断言纪律不对 | 对照 [assertion-rules.md](assertion-rules.md) 规则一/规则四 |
-| Allure 标签不对 | 按 [dev-workflow.md](dev-workflow.md)「三、Allure 装饰与报告」速查表补 |
+| Allure 标签不对 | 按 [dev-workflow.md](dev-workflow.md)「Allure 装饰与报告」速查表补 |
 
 ### 输出格式建议
 
@@ -385,7 +385,7 @@ AO 四层（`ao/` / `services/` / `data/factories/` / `models/`）是跨 epic �
 
 | 级 | 信号 | 验证 | 失败症状 |
 | --- | --- | --- | --- |
-| P1 | 校验注解对账矩阵 | 带 jakarta 注解的接口能给出「注解 → 用例」对账（covered / n-a / skip 三态，见 [case-design/api.md](./case-design/api.md)「四」） | 用例几十条但字段校验用例个位数，多数注解静默无着落、无矩阵 |
+| P1 | 校验注解对账矩阵 | 带 jakarta 注解的接口能给出「注解 → 用例」对账（covered / n-a / skip 三态，见 [case-design/api.md](./case-design/api.md)「字段校验（必填 / 格式 / 长度 / 枚举 / 金额日期）」） | 用例几十条但字段校验用例个位数，多数注解静默无着落、无矩阵 |
 
 ### 一页纸总清单
 

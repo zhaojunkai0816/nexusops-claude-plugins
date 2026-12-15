@@ -25,7 +25,7 @@
 
 ## 设计系统接线
 
-前端部件必做。先确认 `ui:design-system` 可用；不可用就停下，提示用户在项目 `.claude/settings.json` 启用 `ui` 插件后重跑，不静默跳过。加载 `ui:design-system`，按其「一、接入设计令牌（四步）」落根 `design-tokens.json` 与拷贝脚本，生成 `src/styles/generated/`，令牌值来自 DESIGN.md 或预设卡。预设卡只提供视觉值；产品版式与密度按 DESIGN.md 的版式骨架落 `layout` / `density` 组，不从营销卡的 Layout 继承。DESIGN.md 不复制值；再按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。全程只落骨架与必配基础组件，不写业务代码。
+前端部件必做。先确认 `ui:design-system` 可用；不可用就停下，提示用户在项目 `.claude/settings.json` 启用 `ui` 插件后重跑，不静默跳过。加载 `ui:design-system`，按其「接入设计令牌（四步）」落根 `design-tokens.json` 与拷贝脚本，生成 `src/styles/generated/`，令牌值来自 DESIGN.md 或预设卡。预设卡只提供视觉值；产品版式与密度按 DESIGN.md 的版式骨架落 `layout` / `density` 组，不从营销卡的 Layout 继承。DESIGN.md 不复制值；再按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。全程只落骨架与必配基础组件，不写业务代码。
 
 ## 版本迁移
 

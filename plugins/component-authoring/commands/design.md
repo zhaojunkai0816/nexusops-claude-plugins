@@ -15,11 +15,11 @@ allowed-tools: Read, Grep, Glob, Bash, Agent, TodoWrite, AskUserQuestion, Skill
 - 对象按 `$ARGUMENTS` 自由文本理解，是一段组件描述或一个落点。
 - 加载 `component-authoring:carrier-placement`，先判内容该放哪个载体；再按类型加载对应的设计 skill 出简报。多角色串并行交付或多批组件时，加载 `component-authoring:component-orchestration` 出编排计划。
 
-## 一、判定类型
+## 判定类型
 
 按路径判：`SKILL.md` 是 skill，`commands/` 下是 command，`agents/` 下是 agent，`hooks/hooks.json` 是 hook，`.claude/rules/` 下是 rules。判不出或路径缺失时问一次 AskUserQuestion；类型不合适如实报告并给替代落点。载体拿不准时按 `carrier-placement` 的准入门判。
 
-## 二、澄清
+## 澄清
 
 只问要用户拍板的项，AskUserQuestion 单次不超过 4 题，超了分批：
 
@@ -30,21 +30,21 @@ allowed-tools: Read, Grep, Glob, Bash, Agent, TodoWrite, AskUserQuestion, Skill
 
 能从项目现状取默认的先取证再取值，开工报一句「我按什么处理」。
 
-## 三、结构设计
+## 结构设计
 
 按类型加载对应的设计 skill 出计划：skill 用 `component-authoring:skill-design`，command 用 `component-authoring:command-design`，agent 用 `component-authoring:agent-design`，hook 用 `component-authoring:hook-design`，rules 用 `component-authoring:rules-design`。出结构模式、三层加载、reference 清单与加载触发、角色边界、与相邻组件的触发与职责重叠。结果写进简报，不留给 designer 临场发挥。
 
-## 四、设计简报
+## 设计简报
 
 - 汇总成设计简报交 designer：类型、落点、场景与典型触发说法、职责边界、结构模式、三层加载计划、reference 清单与加载触发、工具面、输出契约、允许改动的文件、必须保留的阈值与裁定与命令与路径。
 - 简报里拿不准的项列为待确认，不替用户默认。
 
-## 五、派 designer 编写
+## 派 designer 编写
 
 - 把设计简报交给 `component-authoring:designer`，在独立上下文编写。简报必须写明组件类型，designer 按类型加载对应设计 skill。
 - 收取返回的 `status`、产物路径、机检数字、待确认项。designer 不打分。
 
-## 六、评审
+## 评审
 
 - 派 `harness:component-reviewer` 评产物，取回 `status`、等级、分项、阻断项、返工项。harness 未安装时评审标 `SKIP(未验: harness 未安装)`，提示安装，不伪造评审结论。
 - 评审必须包含结构盘点与结构发现。返回里没有结构盘点、只有措辞与排版时，退回 component-reviewer 补结构盘点，不进入返工；结构盘点完成后允许「无阻断项」结论。

@@ -10,7 +10,7 @@
 - **分页契约**（所有列表类工具）：默认值偏小，传 cap 参数（`max_results`/`limit`/`max_flows` 等）放宽到硬上限或收窄；截断必报告——响应带 `total` 或 `*_total`（未截断全量）+ `truncated: true`；cap 拒绝 <1 和布尔值。**分页/resolution 类参数为 2.3.8+ 增补**，旧版本（≤2.3.6）不存在，传了可能报参数错——`code-review-graph --version` 先确认。
 - **`context_savings`**：review/impact 类响应可能带估算的 token 节省元数据，仅供参考。
 
-## 一、核心与建图（5）
+## 核心与建图（5）
 
 ### `build_or_update_graph_tool`
 
@@ -53,7 +53,7 @@ section_name: usage|review-delta|review-pr|commands|legal|watch|embeddings|langu
 
 读上游内嵌文档的某节（~百 token 级）。**何时用**：要官方原文的精确表述时；比 WebFetch 上游仓库快。
 
-## 二、上下文与查询（5）
+## 上下文与查询（5）
 
 ### `get_minimal_context_tool`
 
@@ -100,7 +100,7 @@ min_lines=50 | kind: File|Class|Function|Test | file_path_pattern（子串过滤
 
 按行数找超大函数/类/文件。**何时用**：拆分候选、review 时点名肥函数。
 
-## 三、变更分析（3）
+## 变更分析（3）
 
 ### `detect_changes_tool`（代码审查主入口）
 
@@ -129,7 +129,7 @@ resolution: all|direct（2.3.8+，direct=只看已绑定节点的调用）
 
 纯波及面（BFS 深度可控）。一跳受影响节点带 `call_site`/`call_site_count`；`unresolved_call_sites` 计「点名了改动符号但从未绑定」的调用处——**空 radius 不等于无影响**，先看这个计数。
 
-## 四、执行流（3）
+## 执行流（3）
 
 ### `list_flows_tool`
 
@@ -157,7 +157,7 @@ changed_files | base="HEAD~1" | repo_root | detail_level | max_flows=50（2.3.8+
 
 改动波及哪些流。standard 模式带完整 steps（可见流上限 25、共享 400 步预算）；minimal 只要元数据（上限 500）。
 
-## 五、社区（3）
+## 社区（3）
 
 ### `get_architecture_overview_tool`
 
@@ -184,7 +184,7 @@ community_name（部分匹配）| community_id | include_members=False | repo_ro
 
 单社区详情（大小/内聚度/主导语言/成员）。
 
-## 六、架构健康（5）
+## 架构健康（5）
 
 ### `get_hub_nodes_tool`
 
@@ -226,7 +226,7 @@ repo_root
 
 由图谱自动生成值得问的审查问题（桥该有测试吗/意外耦合为何存在…）。没头绪时来一发。
 
-## 七、重构（2）
+## 重构（2）
 
 ### `refactor_tool`
 
@@ -245,7 +245,7 @@ refactor_id | repo_root | dry_run=False | max_diff_files=25（2.3.8+）
 
 应用预览（10 分钟有效）。**先 `dry_run=True` 看 diff，人确认了再落盘**。
 
-## 八、Wiki 与多仓（4）
+## Wiki 与多仓（4）
 
 ### `generate_wiki_tool`
 

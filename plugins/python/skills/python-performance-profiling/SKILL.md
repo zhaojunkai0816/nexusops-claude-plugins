@@ -8,7 +8,7 @@ user-invocable: false
 
 本 skill 管函数 / 协程 / 内存 / 查询次数级的取证。接口负载与容量用 k6（`performance:performance-testing`），编码层纪律用 `python:python-coding-style` 及其数据访问 / 异步 skill。
 
-## 一、先分流：CPU、等待还是查询多
+## 先分流：CPU、等待还是查询多
 
 | 现象 | 先看 | 工具 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ user-invocable: false
 | 接口慢但函数都快 | 查询次数多 / N+1 | SQL 日志计数、`echo=True` |
 | 周期性卡顿 | 慢回调 / 同步阻塞跑在事件循环 | asyncio slow callback |
 
-## 二、函数耗时：cProfile / pyinstrument
+## 函数耗时：cProfile / pyinstrument
 
 ```bash
 # 脚本/命令行入口（Windows 无 python3 常名时用 python/py）
@@ -36,7 +36,7 @@ pyinstrument -m uvicorn app.main:app --port 8000
 pyinstrument -r html -o profile.html script.py
 ```
 
-## 三、在线采样：py-spy
+## 在线采样：py-spy
 
 ```bash
 # 实时看当前栈（不侵入、不停服务）
@@ -52,7 +52,7 @@ py-spy record -o flame.svg --pid <pid> --duration 30
 - 火焰图看平台宽度，不看单个尖峰。
 - `py-spy dump --pid <pid>` 连续抓几次，看线程是否卡在同一点。
 
-## 四、异步与事件循环
+## 异步与事件循环
 
 ```python
 import asyncio
@@ -66,7 +66,7 @@ loop.slow_callback_duration = 0.05
 - 关注任务数增长（`asyncio.all_tasks()` 数量）、未消费的异常、`gather` 是否变成串行。
 - 同步库（requests、阻塞 ORM、文件 IO）跑在 async 路由里，py-spy 能看到栈停在 socket/read 上，别只看日志。
 
-## 五、内存：tracemalloc
+## 内存：tracemalloc
 
 ```python
 import tracemalloc
@@ -80,7 +80,7 @@ for stat in snapshot.statistics("lineno")[:20]:
 - 在「稳定运行一段」与「怀疑泄漏点之后」各取一次快照，按 `compare_to` 看净增长。
 - 常见来源：全局缓存无上限、闭包持有大对象、请求上下文未清理、连接/任务未关闭。
 
-## 六、查询次数与 N+1 取证
+## 查询次数与 N+1 取证
 
 ```python
 # 开发环境打开 SQL 日志
@@ -100,7 +100,7 @@ def _count(conn, cursor, statement, parameters, context, executemany):
 - 结合 `python:python-data-access` 的 eager loading / 分页改法。
 - 单条 SQL 的执行计划与索引 → `db:db-performance-profiling`。
 
-## 七、判定与产物
+## 判定与产物
 
 - 结论四要素：热点位置（函数/协程/查询）、调用次数、单次耗时、占比，缺一不成立。
 - 优化前后用同一输入、同一数据量、同一环境对比，只报「感觉快了」不算。

@@ -12,7 +12,7 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
   - `vue-performance`：先取证再优化、排查顺序、虚拟滚动/shallowRef、前后对比。
   - `vue-test`：Vitest + @vue/test-utils。
 - 语义类规范（组合式 API 写法、组件拆分、状态选型、目录组织 views/ + 共享层……）靠 skill。
-- **每批性能影响评估（硬约束）**：`vue-coding-style`「十一、分批编码与四步验证」的性能影响四问（渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载）必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。量化验证（Lighthouse CI / bundle / Vue DevTools）查 `web:web-performance-testing`。
+- **每批性能影响评估（硬约束）**：`vue-coding-style`「分批编码与四步验证」的性能影响四问（渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载）必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。量化验证（Lighthouse CI / bundle / Vue DevTools）查 `web:web-performance-testing`。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint vue vue ts,js,tsx,jsx,vue,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏 + ZCode 连续 3 次续跑上限双防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 

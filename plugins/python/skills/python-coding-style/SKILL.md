@@ -8,7 +8,7 @@ paths:
 
 # python-coding-style —— Python 后端编码方法论
 
-## 一、开工前：确认项目形态
+## 开工前：确认项目形态
 
 先 Grep 项目现状，项目现状是唯一真相：
 
@@ -35,7 +35,7 @@ test -f alembic.ini && echo "alembic"
 - 新增代码跟随现有目录与命名，不借机重构，确需偏离先在方案里说明。
 - 结构性问题 → 先查 code-review-graph 图谱（显式传 `repo_root`），配置 / 依赖类事实 Grep / Read。
 
-## 二、分批编码 + 每批 Gate
+## 分批编码 + 每批 Gate
 
 按可独立验证的最小批次写，不一次写完整个 story。
 
@@ -72,7 +72,7 @@ test -f alembic.ini && echo "alembic"
 - 评估必做不等于微优化必做：非热点不做过度优化，可读性优先。
 - 「不做」是评估后的结论，不是跳过评估的理由。
 
-## 三、编码纪律
+## 编码纪律
 
 - 类型是门禁：公开函数签名、类属性、边界返回值先定类型，`mypy --strict` 通过。
 - 边界模型化：外部数据（body / query / 环境变量 / 消息 / 第三方返回）先过 pydantic。
@@ -82,7 +82,7 @@ test -f alembic.ini && echo "alembic"
 - 可变默认参数用 `None` 哨兵或 `default_factory`，不用可变对象做默认值。
 - 时间统一 timezone-aware，禁 naive `datetime`。
 
-## 四、业务层写法
+## 业务层写法
 
 - service 收业务规则，不直接碰 HTTP 对象（`Request` / `Response` 不进 service）。
 - repository 收 SQL / ORM，返回 pydantic 模型或明确的领域对象，不返回会话外的惰性对象（避免 `DetachedInstanceError`）。
@@ -92,7 +92,7 @@ test -f alembic.ini && echo "alembic"
 - 不吞异常：`except Exception: pass` 是红线，吞掉后故障会延迟到下个不相关位置才暴露。
 - 捕获后必须处理：加日志再抛，或收窄到具体异常类型。
 
-## 五、注释与 docstring（需求追踪）
+## 注释与 docstring（需求追踪）
 
 - 公开函数 / 类写 docstring，ruff `D` 随 `ruff check` 跑，模块 / 类 / 公开函数与方法必须有。
 - docstring 一句话说明「做什么 + 边界」，不写实现细节。

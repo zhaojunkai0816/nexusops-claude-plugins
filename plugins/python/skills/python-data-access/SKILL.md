@@ -10,7 +10,7 @@ paths:
 
 FastAPI 服务端统一 SQLAlchemy 2.0 typed + Alembic。数据库设计（选型 / 索引 / 零停机）归 [`db:db-design-migration`](../../../db/skills/db-design-migration/SKILL.md)。
 
-## 一、模型：typed 优先
+## 模型：typed 优先
 
 - 模型用 2.0 的 `Mapped[]` / `mapped_column()` 声明，不用 1.x `Column` 裸写法。
 - 所有模型继承项目统一 `Base`（带 `id` / `created_at` / `updated_at` 的 mixin）。
@@ -22,7 +22,7 @@ FastAPI 服务端统一 SQLAlchemy 2.0 typed + Alembic。数据库设计（选�
 
 模板见 [`references/sqlalchemy-templates.md`](references/sqlalchemy-templates.md)，新建模型、装配引擎与 session、落 repository/service 模板时必读，仅改查询逻辑不加载。
 
-## 二、Session 与事务边界
+## Session 与事务边界
 
 - 每请求一个 session：经 FastAPI 依赖 `get_session` 注入。
 - 禁模块级全局 session，多请求共享会串数据。
@@ -34,7 +34,7 @@ FastAPI 服务端统一 SQLAlchemy 2.0 typed + Alembic。数据库设计（选�
 - 异常 rollback 由 session 上下文保证。
 - 禁 repository 吞异常后继续用同一 session。
 
-## 三、查询：防 N+1 与全表加载
+## 查询：防 N+1 与全表加载
 
 | 问题 | 正确做法 |
 | --- | --- |
@@ -48,14 +48,14 @@ FastAPI 服务端统一 SQLAlchemy 2.0 typed + Alembic。数据库设计（选�
 - 分页统一封装 `paginate(stmt, page, page_size)`，返回 `items` + `total`。
 - 复杂查询先写清 SQL 语义，再用 SQLAlchemy 构造。
 
-## 四、防注入
+## 防注入
 
 - 查询一律参数化：ORM 条件用 `where()`，`text()` 必配 `bindparams()`。
 - 禁 f-string、`%`、`+` 拼接用户输入进 SQL，`text()` 内同样适用。
 - 动态排序、列名走白名单映射，禁把用户输入直接传给 `order_by`。
 - 原生 SQL 只在确实需要时用。
 
-## 五、审计、软删除、乐观锁
+## 审计、软删除、乐观锁
 
 - 审计字段：`created_at` / `updated_at` / `created_by` / `updated_by`，由 mixin 或事件统一维护，不在每个方法手写。
 - 软删除统一 `deleted_at`（或 `is_deleted`），查询默认过滤。
@@ -63,7 +63,7 @@ FastAPI 服务端统一 SQLAlchemy 2.0 typed + Alembic。数据库设计（选�
 - 乐观锁用 `version` 字段 + `UPDATE ... WHERE version = :old`，受影响行数为 0 抛冲突异常，高并发更新必须用。
 - 唯一约束在数据库层建，不只靠应用层查重（并发下应用层查重必漏）。
 
-## 六、Alembic 迁移纪律
+## Alembic 迁移纪律
 
 - `--autogenerate` 生成后必读迁移文件，确认无意外删表、删列、改类型，`op.alter_column` 是否安全。
 - 迁移文件进 git，与模型改动同一提交，禁只改模型不生成迁移。
@@ -74,7 +74,7 @@ FastAPI 服务端统一 SQLAlchemy 2.0 typed + Alembic。数据库设计（选�
 
 详细流程与命令见 [`references/alembic-workflow.md`](references/alembic-workflow.md)，生成、评审迁移文件时必读，仅写模型不加载。
 
-## 七、自查
+## 自查
 
 - [ ] 无字符串拼 SQL，原生 SQL 走 `bindparams`。
 - [ ] 软删除有显式「含已删除」入口。

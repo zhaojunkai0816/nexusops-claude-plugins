@@ -1,6 +1,6 @@
 # DAO 层单测
 
-## 一、PageUtil：纯逻辑单测
+## PageUtil：纯逻辑单测
 
 不起 Spring 容器，纯 JUnit + AssertJ，`@Nested` + 中文 `@DisplayName` 分组，方法名 snake_case 语义化：
 
@@ -62,7 +62,7 @@ class PageUtilTest {
 - 期望值独立计算（pages 手算，不复用 `calculatePages`）：避免测试与被测共享同一套逻辑自我印证。
 - 覆盖 null / 越界 / 上限钳制 / 整除 / 空结果各分支。
 
-## 二、MetaObjectHandler：需注册 TableInfo
+## MetaObjectHandler：需注册 TableInfo
 
 `strictInsertFill/strictUpdateFill` 依赖 MyBatis-Plus 的 TableInfo（按实体 `@TableField(fill)` 元数据判定），被测实体带 `@TableName + @TableField(fill=...)`，并在启动时注册：
 
@@ -85,7 +85,7 @@ static void registerTableInfo() {
   - strict 语义：updatedBy 已有非空值不被覆盖。
   - 不触碰 deleted、recordVer（仍为 null）。
 
-## 三、TypeHandler：mock JDBC 三件套
+## TypeHandler：mock JDBC 三件套
 
 PreparedStatement / ResultSet / CallableStatement 全部 mock（Mockito），不起 DB：
 
@@ -156,7 +156,7 @@ class ExtAttrsTypeHandlerTest {
 - [ ] MetaObjectHandler 单测启动时注册 TableInfo。
 - [ ] TypeHandler 单测 mock JDBC 三件套。
 
-## 四、踩坑与正反例
+## 踩坑与正反例
 
 - 反例：分页工具单测复用被测的 `calculatePages` 算期望值。后果：测试与被测共享逻辑、自我印证，测不出错。正例：期望值手算。
 - 反例：审计填充器测试的实体不带 `@TableName`/`@TableField(fill)`。后果：strictFill 依赖 TableInfo 元数据，测不出真实行为。正例：实体带注解并在 `@BeforeAll` 注册 TableInfo。

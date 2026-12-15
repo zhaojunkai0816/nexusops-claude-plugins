@@ -316,6 +316,12 @@ def check_agent(path: str) -> Tuple[List[str], List[str]]:
         return errors, warnings
     data = parse_frontmatter(frontmatter)
     check_frontmatter(data, path, errors, warnings)
+    preloaded = as_list(data, "skills")
+    if preloaded and not ("预载不可用" in body or "Skill 工具加载" in body):
+        warnings.append(
+            "skills 预载了 " + "、".join(preloaded) + "，但正文没有「预载不可用 / Skill 工具加载」的跨工具回退句"
+            "（ZCode 等不支持 frontmatter 预载）"
+        )
     check_tools(data, body, errors, warnings)
     if not body.strip():
         errors.append("正文为空，缺少 system prompt")

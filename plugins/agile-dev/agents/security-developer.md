@@ -32,6 +32,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`security:secure-coding`。
 - 结构性探索（调用链、影响面）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装回退 Grep/Read 并写原因。
 - 条件加载：前端反调试或防爬时加载 `security:frontend-anti-tamper`。

@@ -12,7 +12,7 @@
 
 敏感信息禁令：项目 `scripts/commit-gate.sh` 在 pre-commit 扫 staged diff，注释行一并命中（见 commit-convention.md「敏感信息禁令」）；署名与会话 id 注入归 commit-msg 与 `scripts/check-ai-signature.sh`，不由本 skill 覆盖。
 
-## 一、SemVer 通用规则
+## SemVer 通用规则
 
 [SemVer](https://semver.org/lang/zh-CN/)：`主版本号.次版本号.修订号 (Major.Minor.Patch)`，如 `1.2.3`。
 
@@ -34,7 +34,7 @@
 1.0.0-alpha < 1.0.0-alpha.1 < 1.0.0-beta < 1.0.0 < 1.0.1 < 1.1.0 < 2.0.0
 ```
 
-## 二、AI 时代版本模型：构建身份 ≠ 发布版本
+## AI 时代版本模型：构建身份 ≠ 发布版本
 
 AI 高频改码下，版本管理的第一性原理是把「每次构建的唯一标识」与「对外发布的正式版本」分开。
 
@@ -42,7 +42,7 @@ AI 高频改码下，版本管理的第一性原理是把「每次构建的唯�
 2. 版本号是算出来的，不是写出来的：下一个版本由 `nexusops-plugins version plan` 从 Conventional Commits 推导（type 到版本位的映射见 [commit-convention.md](commit-convention.md) 矩阵），AI 跑脚本拿结果、禁手写数字，写盘由发版脚本按布局执行。
 3. AI 直接决定并发起发版：算版本、整理功能点记录、由发版脚本写版本字段、发版提交都由 AI 执行；人只保留两处介入点，major 的破坏性判断（对外契约承诺）与 publish 或 deploy 执行（不可逆对外动作）。发版记录以 `chore(release): vX.Y.Z` 提交加 CHANGELOG 为版本锚点。
 
-## 三、契约边界（什么才算 major）
+## 契约边界（什么才算 major）
 
 major 只给下游能观察到的契约破坏，不是「代码改动大」：
 
@@ -56,7 +56,7 @@ major 只给下游能观察到的契约破坏，不是「代码改动大」：
 
 不算 major（即使改动很大）：help 文案与分片、人读 text 行格式、着色、did-you-mean、内部重构、测试、脚本、文档、纯误报收口（patch）。判据一句话：下游不跟这个版本会不会出错或解析失败，不会就不是 major。把 UX 与内部整理升成 major 会让下游无法判断哪个版本真要跟，造成版本通胀。
 
-## 四、工具分工：算与查归 CLI，发版归项目
+## 工具分工：算与查归 CLI，发版归项目
 
 | 层 | 谁做 | 边界 |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ major 只给下游能观察到的契约破坏，不是「代码改动大」：
 
 推导层只读，不写文件、不发版；校验层的冻结与 Maven 同步由项目决定装不装；执行层调 `version apply` 或项目发版脚本写版本、发版提交、publish，插件不提供统一发版脚本。CLI 是可选加速与校验，不是发版控制器：不装 CLI 时按本文流程用标准命令或项目脚本执行同样成立，装了也只做推导与检查，发布动作永远在项目自己的执行层。
 
-## 五、版本纪律：角色与开发期
+## 版本纪律：角色与开发期
 
 ### 角色分工
 
@@ -80,7 +80,7 @@ major 只给下游能观察到的契约破坏，不是「代码改动大」：
 - 变更登记按功能点：完成一个用户或下游可感知的增量时在 `## [Unreleased]` 记一条（不写版本号）；内部重构、测试、构建、依赖升级、注释清理不记。发版时一次性归位到 `## [X.Y.Z] - <日期>`，版本号只在发布点出现，不会变成「提交计数器」。
 - 产物可追溯由构建身份承担：镜像 tag `X.Y.Z-<sha>`、CI 构建号或唯一 SNAPSHOT，下游区分产物靠 sha 化标识，不靠人改版本号。这同时消灭「忘升」（下游拿旧产物缓存）与「乱升」（AI 顺手填数字）两类事故。
 
-## 六、发版期（AI 发起，项目执行）
+## 发版期（AI 发起，项目执行）
 
 以下是一条参考流水线，按项目形态裁剪（见「适用形态分档」），不是插件强制的唯一路径，项目有自己发版脚本或 CI 时以项目流程为准。
 
@@ -103,7 +103,7 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 
 > 版本锚点：发版记录以 `chore(release): vX.Y.Z` 提交加 CHANGELOG 为准；`version plan` 缺省基线取最近发版提交，显式基线用 `--base` 或 `--current`。禁 bump 未发布，版本号、CHANGELOG、制品库版本必须对齐。
 
-## 七、无发版脚本：同一标准
+## 无发版脚本：同一标准
 
 暂无发版脚本或 CI 的项目不降级，仍走同一标准：
 
@@ -112,7 +112,7 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 - 不逐改动 bump：版本号只在发布点写，冻结门禁始终 `version check --mode freeze`。
 - 上了发版脚本或 CI 后，写盘与提交交给脚本，流程不变。
 
-## 八、适用形态分档（先认形态，再选工具）
+## 适用形态分档（先认形态，再选工具）
 
 | 形态 | 版本怎么管 | CLI 参与 | 版本锚点 / 门禁 |
 | --- | --- | --- | --- |
@@ -123,7 +123,7 @@ scripts/release（项目自有；本地 / CI 同一份，本地默认 --dry-run�
 
 形态是第一步：先确认项目属于哪档，再决定用不用 CLI、装不装门禁。产品库与基础组件用 `version check --mode freeze` 做冻结；持续部署服务的构建身份 `X.Y.Z-<sha>` 已够，不装 release 门禁；把某一档的默认值套到另一档，会出现「版本和发布对不上」的别扭感。
 
-## 九、多模块版本布局与一致性
+## 多模块版本布局与一致性
 
 ### 布局选型：`${revision}` 锁步（推荐）与字面版本（存量）
 
@@ -155,20 +155,20 @@ Maven 继承 parent ref 是机制层耦合，不一致要么编不过，要么�
 - 被引用模块新版本产物可拉取（deploy BUILD SUCCESS），下游编译解析到新版本、无旧产物残留。
 - 容器重建后启动无 `FileNotFoundException` 或版本冲突。
 
-## 十、前端 monorepo（pnpm）：release-please
+## 前端 monorepo（pnpm）：release-please
 
 - release-please（manifest 模式）：直接消费 Conventional Commits，合并进主分支后自动开 release PR（逐包版本与逐包 `CHANGELOG.md` 全算好），合并即发版。AI 复核 release PR 的版本与 CHANGELOG 后合并（无合并权限时请人合并）；本地可跑 `npx release-please release-pr` 或 `github-release`（与 CI 同一工具）。
 - 单选理由（对 CHANGELOG 维护最省）：从已有提交推导、零附加物，团队规范产出的提交就是版本与 CHANGELOG 的直接输入，CHANGELOG 维护零额外负担；release PR 是版本内容的透明复核点，AI 可直接推进。
 - 不选 Changesets：意图制要求每次改动附带一个 changeset 文件，AI 高频提交下是持续摩擦（未来确需逐包 bump 意图精控再引入）。
 - 不选 semantic-release：monorepo 支持弱，且把 publish（不可逆对外发布）也全自动，跳过 major 与 publish 的人工确认护栏。
 
-## 十一、Java 多模块：`${revision}` + flatten-maven-plugin
+## Java 多模块：`${revision}` + flatten-maven-plugin
 
 - 布局按「多模块版本布局与一致性」的 `${revision}` 锁步，必配 flatten-maven-plugin（`updatePomFile=true` 加 `flattenMode=resolveCiFriendliesOnly`，flatten 绑 process-resources、flatten.clean 绑 clean），否则 install 或 deploy 出去的 POM 带占位符，下游解析失败。
 - 日常构建：`mvn -Drevision=X.Y.Z-<sha>` 注入构建身份（或保持 `-SNAPSHOT` 加镜像 tag 带 sha），只 `install` 或打镜像、不 deploy，deploy 是发版动作，非 SNAPSHOT 构建号产物是不可变 release，逐提交 deploy 会污染制品库。
 - 镜像 tag 用 `X.Y.Z-<sha>`，构建产物天然可追溯到 commit。
 - 发版走「版本变更位置参照」的 `versions:set-property` 路径与「发版期（AI 发起，项目执行）」的参考流程，由项目脚本或 CI 执行。
 
-## 十二、功能点变更记录与发布说明（记录层）
+## 功能点变更记录与发布说明（记录层）
 
 记录内容边界、翻译方法、格式模板与变体见 [changelog.md](changelog.md)，本文件只管版本时点：开发期在 `## [Unreleased]` 按功能点登记（不写版本号），发版时用 `version plan` 的提交清单核对有没有漏记产品可见改动，再一次性归位为版本节；一个发布单元一份 CHANGELOG。CHANGELOG 语气与格式可由项目根 `CHANGELOG_STYLE.md` 定制。

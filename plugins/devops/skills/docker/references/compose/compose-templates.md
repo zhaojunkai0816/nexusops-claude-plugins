@@ -2,13 +2,13 @@
 
 > 触发条件：项目没有等价 compose（Grep `*compose*.yml` 无命中）时使用。模板在 `nexusops-template-library`；编排规范与红线见 [`compose.md`](compose.md)，镜像版本与源见 [`../docker-images.md`](../docker-images.md)。
 
-## 一、模板位置与渲染
+## 模板位置与渲染
 
 | 条目 | 文件 | 落点 |
 | --- | --- | --- |
 | `compose` | `docker-compose-infra.yml`（PG/Redis/可选 MQ）、`docker-compose-app.yml`（业务 + 可选前端） | `deploy/compose/` |
 
-## 二、变量
+## 变量
 
 | 变量 | 用途 |
 | --- | --- |
@@ -17,7 +17,7 @@
 | `app_name` | 业务 service / 容器名 / 镜像名 |
 | `http_port` / `web_port` | app / 前端端口 |
 
-## 三、必须保持不变的口径（改模板前先读 `compose.md`）
+## 必须保持不变的口径（改模板前先读 `compose.md`）
 
 - 两文件同一个 `name`（= 网络名）。infra 建网络，app 用 `external: true` 引用。
 - 所有 service 带 healthcheck，且 `mem_limit` 与 `memswap_limit` 成对相等（等于禁 swap）。
@@ -27,7 +27,7 @@
 - MQ 用 profile `mq`、前端用 profile `web`：不启用时不占资源。就绪顺序由部署脚本健康门控保证，app 不 `depends_on` 中间件。
 - 命名卷持久化。`sql/init-db.sql` 只放首启基础对象，业务 schema 走应用迁移。
 
-## 四、冒烟
+## 冒烟
 
 ```bash
 env POSTGRES_IMAGE=postgres:18-alpine REDIS_IMAGE=redis:8-alpine \

@@ -19,7 +19,7 @@ exception/
 
 领域专属码多了以后可另建 `XxxResultCode` 枚举（同样 `implements ResultCode`），处理器不感知枚举来源，只读异常携带的 int code。
 
-## 一、ResultCode 接口
+## ResultCode 接口
 
 ```java
 /**
@@ -35,7 +35,7 @@ public interface ResultCode {
 }
 ```
 
-## 二、CommonResultCode 锚点枚举（骨架）
+## CommonResultCode 锚点枚举（骨架）
 
 > 只列锚点码；领域码按段往下长（一个领域一个百位段）。每段预留百级容量防撞码。
 
@@ -80,7 +80,7 @@ public enum CommonResultCode implements ResultCode {
 }
 ```
 
-## 三、AbstractBaseException 基类
+## AbstractBaseException 基类
 
 ```java
 /**
@@ -116,7 +116,7 @@ public abstract class AbstractBaseException extends RuntimeException {
 }
 ```
 
-## 四、三个分层异常（同构，只差语义）
+## 三个分层异常（同构，只差语义）
 
 ```java
 /** 业务异常：预期内失败，全局处理器转 HTTP 200 + 业务码。 */
@@ -142,7 +142,7 @@ public class ParameterException extends AbstractBaseException { /* 同构构造�
 public class SystemException extends AbstractBaseException { /* 同构构造器，常走 (resultCode, cause) */ }
 ```
 
-## 五、ApiResult 统一响应体
+## ApiResult 统一响应体
 
 ```java
 /** API 统一返回结果：code=0 唯一成功码，message 可直显用户，校验失败时 data 为字段错误 map。 */

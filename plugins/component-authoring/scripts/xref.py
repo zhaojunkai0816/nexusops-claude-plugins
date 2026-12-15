@@ -20,6 +20,7 @@
 import glob
 import os
 import re
+from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 SKILL_REF_RE = re.compile(r"(?<![A-Za-z0-9_/.:\-])([a-z][a-z0-9-]*):([a-z][a-z0-9-]*)(?![\w*])")
@@ -30,6 +31,13 @@ FILE_TOKEN_RE = re.compile(
 SECTION_RE = re.compile(r"§[0-9一二三四五六七八九十]")
 CODE_SPAN_RE = re.compile(r"`[^`]*`")
 REF_LINK_RE = re.compile(r"\]\(([^)\s]+\.md)(?:#[^)]*)?\)")
+LOCAL_LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+INLINE_SKILL_BACKLINK_RE = re.compile(r"(?:见|参见|详见)\s*SKILL\.md")
+# reference 索引节是 skill 关联 reference 的主入口，其中的链接不按重复指针计。
+HEADING_RE = re.compile(r"^#{1,6}\s")
+INDEX_SECTION_RE = re.compile(
+    r"^#{1,6}\s*(References?|参考文件|参考文档|相关文档|何时读|延伸阅读|参考(?:$|[（(]))", re.I
+)
 DOC_EXT_RE = re.compile(r"\.(?:md|json|ya?ml|py|sh|mjs|c?js|ts)$", re.IGNORECASE)
 LOWER_KEBAB_MD_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)+\.md$")
 # 插件内相对目录：出现时按「插件根 / 各 skill 根」两处解析，单复数两种写法都认
@@ -269,3 +277,54 @@ def check_reference_backlinks(path: str, text: str) -> Tuple[List[str], List[str
             if os.path.abspath(os.path.join(os.path.dirname(path), token)) == skill_md:
                 errors.append(f"{lineno} 行回指自身 SKILL.md（删回指，判据内联，反模式二十九）")
     return errors, []
+
+
+def check_reference_economy(path: str, text: str) -> Tuple[List[str], List[str]]:
+    """引用经济性：自指、正文同一处重复链接、插件链 docs、行内回指 SKILL.md、AI 内容用 markdown 链接。
+
+    判据出处：known-bad-patterns 反模式十；pitfalls 二十九「引用」15/16/18/19/20。
+    索引节（References / 参考文件 / 何时读 reference 等）是 skill 关联 reference 的主入口，
+    其中的链接不计重复。自指与重复指针给 WARN；插件内容链仓库 docs 给 ERROR（装到消费项目是死链）。
+    """
+    errors: List[str] = []
+    warnings: List[str] = []
+    root = find_plugins_root(path)
+    here = os.path.abspath(path)
+    rel_path = os.path.relpath(here, root).replace(os.sep, "/") if root else path
+    in_plugin = rel_path.startswith(("plugins/", "external_plugins/"))
+    is_reference = "/references/" in f"/{rel_path}"
+    link_count = 0
+    in_index = False
+    for row in prose_rows(text):
+        lineno, line = row.split("\x00", 1)
+        stripped = line.strip()
+        if HEADING_RE.match(stripped):
+            in_index = bool(INDEX_SECTION_RE.match(stripped))
+        line_counts: Counter = Counter()
+        for match in LOCAL_LINK_RE.finditer(CODE_SPAN_RE.sub("", line)):
+            token = match.group(1)
+            if not token or token.startswith(("#", "http://", "https://", "mailto:")):
+                continue
+            raw = token.split("#", 1)[0]
+            if not raw.endswith(".md"):
+                continue
+            target = os.path.abspath(os.path.normpath(os.path.join(os.path.dirname(here), raw)))
+            if not in_index:
+                link_count += 1
+            line_counts[target] += 1
+            if target == here:
+                warnings.append(f"{lineno} 行链接指向文件自身（删链接，保留纯文本）")
+            if root and in_plugin:
+                rel_target = os.path.relpath(target, root).replace(os.sep, "/")
+                if rel_target.startswith("docs/"):
+                    errors.append(f"{lineno} 行插件内容链仓库 docs（{token}）——装到消费项目是死链，改行内代码或删")
+        if is_reference and INLINE_SKILL_BACKLINK_RE.search(line):
+            warnings.append(f"{lineno} 行回指 SKILL.md（删回指，判据内联，反模式二十九）")
+        if not in_index:
+            for target, count in sorted(line_counts.items()):
+                if count >= 2:
+                    shown = os.path.relpath(target, os.path.dirname(here)).replace(os.sep, "/")
+                    warnings.append(f"{lineno} 行同一行重复挂 {shown} {count} 次（同处留一处）")
+    if link_count:
+        warnings.append(f"正文含 {link_count} 处本地 markdown 链接（AI 加载内容用行内代码路径）")
+    return errors, warnings

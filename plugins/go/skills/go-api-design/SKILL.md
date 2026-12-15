@@ -12,7 +12,7 @@ paths:
 
 本 skill 定契约形态与中间件纪律。handler 只做传输层，不写业务分支，也不直接碰 SQL（数据访问加载 `go:go-data-access`）。
 
-## 一、路由与分层
+## 路由与分层
 
 - 标准库优先：Go 1.22+ 的 `http.ServeMux` 已支持方法与路径参数，简单服务不引框架。
 - 需要中间件链、路由组或子路由时选 `chi/v5`。
@@ -22,7 +22,7 @@ paths:
 
 设计新接口或评审契约前，逐项过 [http-contract.md](references/http-contract.md) 的检查表；只改单个 handler 时按正文，不预载。
 
-## 二、请求与响应 DTO
+## 请求与响应 DTO
 
 - 请求、响应各用独立 struct，字段带 `json` 标签。
 - 禁把 sqlc row 或 ORM model 直接当响应体。
@@ -31,7 +31,7 @@ paths:
 - 可选字段用指针或 `omitempty`，契约写清「缺省」与「值为 null」的语义。
 - 时间用 RFC3339 UTC 字符串，ID 用字符串传输，内部整数主键不进契约。
 
-## 三、错误结构
+## 错误结构
 
 统一错误响应示例：
 
@@ -47,7 +47,7 @@ paths:
 
 搭统一错误结构与 service 映射时，取 [templates.md](references/templates.md) 的「统一错误」模板（`writeError` 与 `writeServiceError`）；只对齐一个错误码时按正文。
 
-## 四、分页与列表
+## 分页与列表
 
 - 分页优先游标：`?cursor=<opaque>&limit=N`，游标对客户端不透明。
 - offset 分页只用于数据量小、需要跳页的场景。
@@ -56,14 +56,14 @@ paths:
 - 列表用 `next_cursor` 为空表示结束，不靠「返回条数小于 limit」推断。
 - 列表项关联数据要么批量预取，要么明确为子资源接口，不在契约层藏 N+1。
 
-## 五、幂等与并发
+## 幂等与并发
 
 - 创建类接口支持 `Idempotency-Key` 头，服务端存 key 与结果，重复请求返回同一结果。
 - 更新带 `version` / `If-Match`，冲突返回 409，不静默覆盖。
 - 重复提交防护靠服务端幂等或去重，前端禁用按钮只是体验。
 - 重复删除返回 204 还是 404 要在契约里定死，不能这次 500 下次 204。
 
-## 六、版本与兼容
+## 版本与兼容
 
 - URL 版本用 `/api/v1/...` 或项目既有前缀，不轻易加 v2。
 - 删字段、改类型是破坏性变更，走新版本或弃用周期。
@@ -71,7 +71,7 @@ paths:
 - 客户端对未知枚举要有 fallback。
 - 弃用走 `Deprecation` / `Sunset` 响应头加文档，不静默删。
 
-## 七、中间件
+## 中间件
 
 常见顺序（外到内）：`RequestID → RealIP → Logger → Recoverer → Timeout → CORS → Auth → RateLimit → Handler`。
 
@@ -84,7 +84,7 @@ paths:
 - CORS 显式白名单，不用 `*` 配凭据；自定义响应头加到 `ExposedHeaders`。
 - 限流按用户、IP 或租户维度，超限返回 429 与 `Retry-After`。
 
-## 八、WebSocket / 长连接
+## WebSocket / 长连接
 
 - 升级握手前完成鉴权，复用认证中间件，token 不放 query 明文。
 - 读与写各用一个 goroutine；写用 channel 串行化，避免并发写连接。
@@ -92,7 +92,7 @@ paths:
 - 发送缓冲有界，满了就断开慢客户端，不无限堆积。
 - 服务端主动关闭先发 close frame，等对端回应；连接池与订阅在 `defer` 清理。
 
-## 九、优雅停机
+## 优雅停机
 
 ```go
 srv := &http.Server{
@@ -116,13 +116,13 @@ _ = srv.Shutdown(shutdownCtx)
 
 写启动与停机入口时，取 [templates.md](references/templates.md) 的「优雅停机」完整 `run` 函数与启动错误回传；只调超时常量时按正文。
 
-## 十、OpenAPI（可选）
+## OpenAPI（可选）
 
 - 项目已有 OpenAPI 生成（swag、ogen 或手写）就跟随既有方式；小服务没有生成时不必引入。
 - 契约以代码 DTO 为准，文档是投影；改 DTO 必须同步更新注解与文档。
 - 生成物入库或 CI 校验二选一，不双轨。
 
-## 十一、产出前自查
+## 产出前自查
 
 - [ ] 请求与响应 DTO 独立于 DB 类型，时间、ID、可选字段语义明确。
 - [ ] 错误结构统一，状态码与业务 code 稳定，内部错误不外泄。

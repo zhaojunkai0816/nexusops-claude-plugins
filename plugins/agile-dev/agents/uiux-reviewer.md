@@ -92,6 +92,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill 按模式只载 1 个：视觉 `ui:ui-design`，a11y `ui:a11y`。
 - 其余 skill 按 description 命中即载，不预列菜单。
 - 项目上下文：视觉模式读 `design-tokens.json`、`DESIGN.md` 与调用方提供的参考板；参考板缺失标「未验: 无参考板」。

@@ -16,18 +16,18 @@
 
 ## 按任务读
 
-- 写或改用例：按「一」到「七」落码。
+- 写或改用例：按「选器优先级」到「自愈优先（语义锚点 + 失败自愈）」落码。
 - 设计 UI 场景：读 [case-design/ui.md](case-design/ui.md) 全文。
 - 只写用例：不加载 [case-design/ui.md](case-design/ui.md) 全文，按矩阵行直接落码。
 - 视觉 AC 映射断言：读 [case-design/ui.md](case-design/ui.md)「视觉层 AC」节。
 - 字段三方对账：读 [case-design/field-contract.md](case-design/field-contract.md)。
-- 搭或改用例工程：读本文「八、工程结构」节。
+- 搭或改用例工程：读本文「工程结构」节。
 - 多环境与受保护环境：读 [environment-config.md](environment-config.md)。
 - 起本地前后端服务联调：读本篇「本地应用验证」节。
 - 按覆盖率补 UI 用例：走 `autotest:autotest-loop` 的 UI 运行时轮。
-- 覆盖率缺口归因：读 [case-design/ui.md](case-design/ui.md) 第五节。
+- 覆盖率缺口归因：读 [case-design/ui.md](case-design/ui.md)「覆盖率缺口 → 补 UI 场景（UI 运行时轮）」。
 
-## 一、选器优先级
+## 选器优先级
 
 优先级 role（`getByRole`）→ label（`getByLabel` / `getByText`）→ test-id（`getByTestId`）→ css 兜底（`locator('.cls')`）。
 
@@ -57,21 +57,21 @@ ProForm / ProField 这类包装组件，顶层写 `data-testid` 不透传到底�
 
 lint 拦截：上述脆弱定位器由 `nexusops-plugins` CLI playwright 栈 lint 拦截，共 6 条，`nexusops-plugins list --stack playwright` 可查。css 兜底定位（`playwright-locator-css-fallback`）为 WARN 提醒。
 
-## 二、断言与等待
+## 断言与等待
 
 - 断言用 `expect(locator)`（`toBeVisible` / `toHaveText` 等），自动重试到超时。
 - action 自带等待，禁 `waitForTimeout` / `sleep` 补偿时序，改 web-first 断言或 `waitFor` 事件。
 - 等网络响应用 `waitForResponse` / `waitForLoadState`。
 - 视觉取证先断言状态：截图前先断言目标状态成立，如截「选中态」先断言已选中，不拿错误状态截图比对。
 
-## 三、用例隔离
+## 用例隔离
 
 - 每条用例独立 `BrowserContext`（`test.use({ storageState: ... })` 或新建 context），不共享登录态与 cookie。
-- 用例间数据隔离：每条自建自清，不依赖前一条副作用，写法见本文「八、工程结构」的 Fixtures 与隔离。
+- 用例间数据隔离：每条自建自清，不依赖前一条副作用，写法见本文「工程结构」的 Fixtures 与隔离。
 - 登录页用例必须 fresh context：显式 `test.use({ storageState: undefined })`。
 - 带预登录态或共享 storageState 访问 `/login` 可能表单不就绪或行为异常。
 
-## 四、稳定性策略
+## 稳定性策略
 
 - flaky 先归因再修：时序改 web-first 断言，隔离改独立 context，选器换稳健选器，不靠 `retries` 掩盖。
 - 仅环境类 flaky 允许重试，断言与选器失败不重试。
@@ -90,7 +90,7 @@ playwright test --last-failed
 - 虚拟滚动与懒加载列表：用组件库滚动容器 + `scrollIntoViewIfNeeded()` + `expect.poll(...)` 等目标行出现。
 - 禁页面整体滚动与 `.nth()` 位置取元素，定位稳定后再跑该 spec 完整场景。
 
-## 五、strict mode 多元素匹配
+## strict mode 多元素匹配
 
 locator 匹配多个元素时 action 报 `strict mode violation`。
 
@@ -98,15 +98,15 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 - 确实要操作多个中的某一个：`.first()` / `.nth(n)` 显式指定。
 - 断言多个错误提示：用 `.first()` 或遍历，直接 `expect(locator).toHaveText()` 会报 strict。
 
-## 六、失败分类
+## 失败分类
 
 每条失败用例归入三类之一，驱动后续动作：
 
-- 选器失效（DOM 结构变 / 选器脆性）：走「七、自愈优先」路径，重跑。
+- 选器失效（DOM 结构变 / 选器脆性）：走「自愈优先」路径，重跑。
 - 断言失败（实际行为与预期不符）：报缺陷，不擅自放宽断言。
 - 环境问题（服务未起 / 网络 / 超时）：报环境，标记重跑。
 
-## 七、自愈优先（语义锚点 + 失败自愈）
+## 自愈优先（语义锚点 + 失败自愈）
 
 选器失效按自愈处理：语义锚点、locator 集中、先语义重定位后手改。
 
@@ -114,7 +114,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 
 - page object 与用例引用目标一律用业务语义名（如 `搜索输入框`、`提交订单按钮`），用例正文不散落裸 locator。
 - locator 实现集中在 page object 元素区一处定义，DOM 变了只改实现一处。
-- 每个语义名按「一、选器优先级」选当前最优实现，修选器即替换实现，不碰断言与流程。
+- 每个语义名按「选器优先级」选当前最优实现，修选器即替换实现，不碰断言与流程。
 
 ### 修：失败先自愈，治愈必复核
 
@@ -133,7 +133,7 @@ locator 匹配多个元素时 action 报 `strict mode violation`。
 
 边界：自愈只管「目标还在、找法失效」。重定位找不到合理候选即目标本身没了，按断言失败或产品变更报缺陷，不自愈。自愈不是重试，不靠重跑掩盖失败，每次自愈留「旧 → 新」痕迹待复核。
 
-## 八、工程结构
+## 工程结构
 
 ### 目录组织（跟项目框架约定，无约定用默认骨架）
 
@@ -159,7 +159,7 @@ tests/e2e/
 - 用例目录镜像需求层级（epic / feature），与后端 `tests/epic_*/feature_*/` 同构。
 - 项目已有 E2E 目录则跟随现状，不另起一套。
 - 单元/组件测试不混放（归 `web:web-unit-test` 的 vitest 目录）。
-- Python 栈（pytest-playwright）复用后端 [architecture.md](architecture.md)「三」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
+- Python 栈（pytest-playwright）复用后端 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」的目录与 marker 约定，PO/Flow/Factory/API 四层概念一一对应。
 
 ### Page Object 四层（语义与实现分离）
 
@@ -171,7 +171,7 @@ tests/e2e/
 | API | 用接口准备/清理数据（不走 UI） | 用于「测 UI」，API 只做前置与后置 |
 
 - locator 集中在 Page 层，用例正文只消费语义名（`orderPage.searchInput`）。
-- DOM 变了只改 Page 一处，用例与断言不动（自愈前提，见「七、自愈优先」）。
+- DOM 变了只改 Page 一处，用例与断言不动（自愈前提，见「自愈优先」）。
 - Factory 基线 + 篡改：`buildOrder({ status: 'paid' })` 默认全合法，只传要变的字段。
 - 数据准备走 API 不走 UI，用 UI 造前置数据会把「造数据失败」混进「被测流程失败」。
 - 纯 UI 流程（如注册链路）例外，需在用例注释说明。
@@ -209,7 +209,7 @@ export default defineConfig({
 ```
 
 - `baseURL` 只从环境注入，用例一律相对路径 `page.goto('/orders')`，多环境见 [environment-config.md](environment-config.md)。
-- 重试只给环境类，断言/选器失败要修根因（见「四、稳定性策略」）。
+- 重试只给环境类，断言/选器失败要修根因（见「稳定性策略」）。
 - 报告三件套：HTML 报告 + JUnit XML（CI 消费）+ 失败 trace/screenshot/video。
 - 产物路径进 `.gitignore`，CI 作 artifact 上传。
 - sharding：大量用例用 `--shard=i/N` 水平拆分，不靠单机堆超时。
@@ -245,7 +245,7 @@ export default defineConfig({
 - [ ] 不 mock 自有后端；错误态用故障注入。
 - [ ] tag/marker 分层，e2e 默认屏蔽，受保护环境禁写。
 
-## 九、运行口径与落点
+## 运行口径与落点
 
 多环境：
 
@@ -264,7 +264,7 @@ export default defineConfig({
 - 默认 `-m "not e2e"` 屏蔽，发版或联调窗口显式 `-m e2e` 跑。
 - 其 steps 走 pages/ PO，剧本共享 `tests/bdd/features/` 池，剧本写法见 [bdd.md](bdd.md)。
 
-Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [architecture.md](architecture.md)「三」，路径打标样板同节。JS 侧结构见本文「八、工程结构」。
+Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源在 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」，路径打标样板同节。JS 侧结构见本文「工程结构」。
 
 ## 需求追溯
 
@@ -280,7 +280,7 @@ Python 栈目录与 marker 五件套（含 `requires` 能力门控）真相源�
 
 > 要起本地服务看真实页面或跑自动化时读：多服务器生命周期、侦察-行动模式、networkidle 陷阱。
 
-### 一、服务器生命周期（scripts/with_server.py）
+### 服务器生命周期（scripts/with_server.py）
 
 本插件自带编排脚本 `<插件根>/scripts/with_server.py`。插件根解析：本 reference 位于 `<插件根>/skills/pytest-autotest/references/`，插件根即其上三级目录，Bash 里 `PLUGIN_ROOT="$(cd "$(dirname "<本文件绝对路径>")/../../.." && pwd)"`。脚本起一个或多个服务，等端口就绪，跑你的命令，结束后统一清理。先 `--help` 再用，脚本当黑盒调不读源码（防上下文污染）。
 
@@ -301,20 +301,20 @@ python3 "$PLUGIN_ROOT/scripts/with_server.py" \
 - 验证脚本里只写 Playwright 逻辑，服务器启停由编排脚本管，脚本结束时自动 terminate。
 - 服务起不来（端口等待超时）先排查命令本身：单独跑 `--server` 的命令看报错，再回到编排。
 
-### 二、侦察-行动模式（reconnaissance-then-action）
+### 侦察-行动模式（reconnaissance-then-action）
 
 对不熟悉的页面，先侦察后操作，不盲写选器：
 
 ```
-1. 打开页面 + 等就绪（见三）
+1. 打开页面 + 等就绪（见「断言与等待」）
 2. 侦察：整页截图 + page.content() / locator('button').all() 列交互元素
-3. 从侦察结果定选器（对照 SKILL 选器优先级）
+3. 从侦察结果定选器（对照 SKILL「选器优先级」）
 4. 用确定的选器执行动作
 ```
 
 > 盲写的选器十有八九对不上真实 DOM（组件库包装、异步渲染都会改变结构），先截图看一眼再动手。
 
-### 三、networkidle 陷阱（动态应用必守）
+### networkidle 陷阱（动态应用必守）
 
 动态应用（React/Vue SPA）JS 渲染是异步的，没等 networkidle 就查 DOM，查到的是空壳：
 
@@ -328,7 +328,7 @@ page.wait_for_load_state('networkidle')   # 先等 JS 执行完
 
 > networkidle 一直不达（长连接/轮询页面）：改用 `wait_for_selector` 等关键元素出现，或 `wait_for_load_state('domcontentloaded')` + 元素级等待。
 
-### 四、验证脚本骨架
+### 验证脚本骨架
 
 ```python
 from playwright.sync_api import sync_playwright
@@ -343,7 +343,7 @@ with sync_playwright() as p:
     browser.close()
 ```
 
-### 五、何时用哪条路（决策树）
+### 何时用哪条路（决策树）
 
 ```
 验证目标页面是静态 HTML？

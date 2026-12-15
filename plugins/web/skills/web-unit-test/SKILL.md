@@ -8,7 +8,7 @@ user-invocable: false
 
 管组件/单元层测试（Vitest + Testing Library 基线）：能脱离真浏览器与真后端断言的进单测，否则交 E2E、视觉回归与选器自愈。用户给组件、hook 或工具函数与测试目标，产出通过的 spec 文件与 `coverage-final.json`。
 
-## 一、范围与分层判定
+## 范围与分层判定
 
 | 被测对象 | 归属 | 手段 |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ user-invocable: false
 - 必须真栈才成立 → E2E。
 - 不用 E2E 验组件内部逻辑，也不用单测冒充跨页流程。
 
-## 二、三种基本范式
+## 三种基本范式
 
 ### 范式一：纯函数 / schema（最便宜，覆盖边界最彻底）
 
@@ -69,7 +69,7 @@ expect(onSubmit).not.toHaveBeenCalled()
 - Vue 侧用 `@vue/test-utils` 的 `mount` / `trigger` / `emitted`。
 - 本 skill 只给跨框架通用纪律。
 
-## 三、断言三原则
+## 断言三原则
 
 - 行为不实现：断言用户可见结果或发出的请求，不断言内部 state、组件实例、class。
 - 查询按用户视角：`getByRole` > `getByLabelText` > `getByText` > `getByTestId`。
@@ -79,7 +79,7 @@ expect(onSubmit).not.toHaveBeenCalled()
 - 异步断言用 `findBy*` / `waitFor`，不用固定 `setTimeout`。
 - 红-绿-重构与断言强度查 `tdd:tdd`。
 
-## 四、Mock 边界
+## Mock 边界
 
 - 网络 mock 在 API 层：MSW（推荐）或 `vi.mock('@/api/order')`，测组件对数据的消费。
 - 不 mock 被测对象本身，mock 掉被测 hook 或组件的核心逻辑等于测了个 mock。
@@ -105,7 +105,7 @@ afterAll(() => server.close())
 - handler 的 method 与 URL 逐字匹配实际请求，路径参数用 `:id`。
 - 用 MSW 时不再 `vi.mock` HTTP 客户端，两层拦截会互相遮蔽。
 
-## 五、异步与 act 警告
+## 异步与 act 警告
 
 - 警告文案：`An update to X inside a test was not wrapped in act(...)`。
 - 根因三类：
@@ -117,7 +117,7 @@ afterAll(() => server.close())
 - 请求后先 `await screen.findBy...` 再断言，不等会让 MSW 响应落到测试外。
 - 禁 `IS_REACT_ACT_ENVIRONMENT = false` 压警告，它掩盖真实泄漏。
 
-## 六、覆盖率
+## 覆盖率
 
 ```ts
 // vitest.config.ts
@@ -158,13 +158,13 @@ export default defineConfig({
 - 确认 sourcemap 映射正确（Vue SFC / TS），否则覆盖记到构建产物。
 - 防御式不可达分支用 `/* v8 ignore next */` 并写明依据，不整文件忽略。
 
-## 七、AC 追溯
+## AC 追溯
 
 - 用例标题或注释写全 AC ID（`<story-id>-ac<n>`），AC 标 `UNIT` 层的必须由单测引用。
 - 组件测试只覆盖 `UNIT` 和部分 `UI` 行为的逻辑面。
 - 视觉呈现、布局、响应式 AC 归 E2E 或人工验收，不在单测虚标。
 
-## 八、环境与工程坑
+## 环境与工程坑
 
 - jsdom 不是浏览器：无真实布局，`getBoundingClientRect` 全 0，`scrollIntoView` 不存在。
 - 布局相关断言放 E2E。
@@ -179,7 +179,7 @@ export default defineConfig({
 - 自定义组件或 UI 库吞 `data-testid` 时先查透传，不改 `querySelector` 绕过。
 - 自愈选器与视觉回归归 `autotest:pytest-autotest`，单测不复制。
 
-## 九、Flaky 用例分类
+## Flaky 用例分类
 
 - 先单独跑该用例，再串行跑，定位是否隔离问题。
 - 时序：异步未 await、`waitFor` 超时、fake timers 与真实 timer 混用。
@@ -189,7 +189,7 @@ export default defineConfig({
 - 断言过严：精确等动态文案、像素快照、依赖元素顺序。
 - 修根因，不靠 `retry` 掩盖。仅环境类允许重试并登记。
 
-## 十、失败处理
+## 失败处理
 
 | 现象 | 先查 | 处置 |
 | --- | --- | --- |
@@ -197,7 +197,7 @@ export default defineConfig({
 | 覆盖率未达阈值 | 层阈值、分母、分支价值 | 调层阈值或补高价值分支 |
 | 用例间歇失败 | flaky 分类 | 按时序、状态、数据、环境修根因 |
 
-## 十一、交付收尾
+## 交付收尾
 
 - 受影响用例全绿：`vitest related --run <改动文件>` 或指定测试文件。
 - 交付基线或 CI 再跑全量 `pnpm test` / `vitest run`。

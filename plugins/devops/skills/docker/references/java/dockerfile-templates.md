@@ -2,14 +2,14 @@
 
 > 覆盖生产 + dev arm64 + .dockerignore 三份模板。触发条件：项目没有等价 Dockerfile（Grep `Dockerfile*` 无命中）时使用。模板在 `nexusops-template-library` 仓；编写规范与红线见 [`dockerfile.md`](dockerfile.md)，镜像源与 tag 见 [`../docker-images.md`](../docker-images.md)。
 
-## 一、模板位置与渲染
+## 模板位置与渲染
 
 | 条目 | 文件 | 落点 |
 | --- | --- | --- |
 | `docker-java` | `Dockerfile`（生产）、`Dockerfile.dev.arm64`（dev） | `deploy/` |
 | `dockerignore` | `.dockerignore`（构建根） | 项目根 |
 
-## 二、变量
+## 变量
 
 | 变量 | 含义 | 默认 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 | `runtime_image` | 生产基础镜像（含 registry） | 华为云 SWR temurin |
 | `runtime_image_arm64` | dev arm64 基础镜像 | SWR temurin `-linuxarm64` |
 
-## 三、必须保持不变的口径（改模板前先读 `dockerfile.md`）
+## 必须保持不变的口径（改模板前先读 `dockerfile.md`）
 
 - 单阶段 + 宿主构建只 COPY：镜像内不跑 Maven。`.dockerignore` 必须保留 `jar_path`。
 - 禁 `# syntax=` 指令：国内网络拉 BuildKit frontend 易超时。
@@ -30,7 +30,7 @@
 - 生产 JVM 参数硬编码，dev 走 `JAVA_OPTS`：空串会冲掉镜像内默认值，部署脚本必须兜底非空。
 - 基础镜像用 `ARG RUNTIME_IMAGE` 注入：跨架构构建（`buildx --platform`）时由脚本显式传入目标架构 tag。
 
-## 四、冒烟
+## 冒烟
 
 ```bash
 bash <template-library>/scripts/dockerfile-check.sh <项目根>/deploy/Dockerfile <项目根>

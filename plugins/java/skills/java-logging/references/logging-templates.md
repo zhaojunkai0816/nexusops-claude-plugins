@@ -2,7 +2,7 @@
 
 > 类名与包路径按项目实际改，结构照抄。
 
-## 一、分级速查表
+## 分级速查表
 
 | 场景 | 级别 | 要点 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 | MDC 读写、单循环逐条、底层探针 | TRACE | 仅排障 |
 | 入参、出参、耗时 | INFO | 经操作日志切面，自动脱敏 |
 
-## 二、特殊场景
+## 特殊场景
 
 | 场景 | 级别 | 要点 |
 | --- | --- | --- |
@@ -37,7 +37,7 @@
 | 第三方调用失败 | ERROR | 加耗时 |
 | 第三方超时 | WARN | 区分连接、读超时 |
 
-## 三、生产配置
+## 生产配置
 
 - root 用 INFO；第三方噪音压低到 WARN（`org.springframework`、`org.hibernate`、`com.zaxxer.hikari`）。
 - 本项目包按需：本地、排障把项目根包开 DEBUG，生产收回 INFO。
@@ -45,7 +45,7 @@
 - 高并发服务用 `AsyncAppender` 包 FILE，控制台保持同步；滚动按天加按大小（如 100MB），`maxHistory` 30 天，`totalSizeCap` 防磁盘打爆。
 - 禁生产只用 CONSOLE 不落文件，容器重启日志丢，无法聚合。
 
-## 四、异常打印踩坑
+## 异常打印踩坑
 
 反例：`e.printStackTrace();` 或 `System.out.println(...)`。
 后果：不走日志框架，没有 traceId、没有级别、不落文件、无法聚合检索。
@@ -63,7 +63,7 @@ if (log.isDebugEnabled()) {
 
 低频路径无需守卫，直接调。
 
-## 五、TraceId 过滤器
+## TraceId 过滤器
 
 ```java
 public class TraceIdFilter extends OncePerRequestFilter {
@@ -87,7 +87,7 @@ public class TraceIdFilter extends OncePerRequestFilter {
 后果：pattern 已用 `[%X{traceId}]` 输出，手拼是重复，且容易漏拼、拼错。
 正例：只 `log.info("下单成功");`，traceId 由 pattern 统一带出。
 
-## 六、MDC 透传装饰器
+## MDC 透传装饰器
 
 反例：手起 `Executors.newFixedThreadPool` 或 `@Async` 不配装饰器。
 后果：子线程拿不到父线程 MDC，日志丢 traceId，链路断在异步边界。
@@ -110,7 +110,7 @@ public class MdcTaskDecorator implements TaskDecorator {
 }
 ```
 
-## 七、操作日志切面
+## 操作日志切面
 
 ```java
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD)
@@ -142,7 +142,7 @@ public class OperateLogAspect {
 后果：切面已记 args、result、cost，手写是重复日志，刷屏且两处口径可能不一致。
 正例：标了注解就不再手写耗时与入出参；只补充注解覆盖不到的分支与中间态。
 
-## 八、审计切面与派发器
+## 审计切面与派发器
 
 ```java
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD)
@@ -153,7 +153,7 @@ public class AuditLogDispatcher {          // 异步投递本地队列或 MQ
 }
 ```
 
-## 九、日志脱敏器
+## 日志脱敏器
 
 ```java
 public class LogDesensitizer {             // 字段名匹配加正则匹配

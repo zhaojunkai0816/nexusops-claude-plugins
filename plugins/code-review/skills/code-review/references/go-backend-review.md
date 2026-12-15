@@ -2,7 +2,7 @@
 
 > Go diff 的专项审查对照。P0 = 线上故障/数据错/安全，P1 = 维护性/性能/可靠性隐患，P2 = 风格与可读性。每条给「看什么 → 常见形态 → 怎么判」。
 
-## 一、错误处理（P0）
+## 错误处理（P0）
 
 - **错误被吞**：`result, _ := f()`、`defer resp.Body.Close()` 不查错、`if err != nil { log.Println(err); return nil }`。
   - 判：失败是否被上层感知？有没有返回、记录并继续、或明确说明可忽略？
@@ -13,7 +13,7 @@
 - **重复日志**：service log 后 return，handler 又 log；同一错误两遍。
 - **边界未映射**：handler 直接把内部错误原文返回客户端，泄漏 SQL/路径/下游细节。
 
-## 二、并发（P0）
+## 并发（P0）
 
 - **无主 goroutine**：`go func(){...}()` 没有退出条件、没有 `Wait`。
   - 判：谁让它停？谁等它结束？停止时资源是否释放？
@@ -25,7 +25,7 @@
 - **锁拷贝**：含 `sync.Mutex` 的 struct 按值传递/返回（`go vet` 会报）。
 - **锁内做 IO**：临界区包含 DB/HTTP 调用，吞吐塌陷。
 
-## 三、context 与生命周期（P0）
+## context 与生命周期（P0）
 
 - **context 未传递**：下游用 `context.Background()` 替代调用方 `ctx`。
 - **cancel 未调用**：`context.WithTimeout` 后没有 `defer cancel()`。
@@ -33,7 +33,7 @@
 - **停机不完整**：`http.Server` 无 `Shutdown`、后台任务不响应 `ctx.Done()`、信号未处理、子进程留孤儿。
 - **二次信号未处理**：第一次优雅、第二次仍不强制退出。
 
-## 四、资源与 IO（P0/P1）
+## 资源与 IO（P0/P1）
 
 - **HTTP body 未关**：`resp, err := client.Do(req)` 后没有 `defer resp.Body.Close()`，或未读掉 body。
 - **client/server 无 timeout**：默认 `http.Client` 无超时；`http.Server` 缺 `ReadHeaderTimeout` / `ReadTimeout` / `WriteTimeout` / `IdleTimeout`。
@@ -44,7 +44,7 @@
 - **ticker/timer 泄漏**：`time.Tick` 不可停止、`NewTicker` 未 `Stop()`。
 - **大 body 无上限**：未用 `http.MaxBytesReader`，可被大请求打爆内存。
 
-## 五、数据与 SQL（P0）
+## 数据与 SQL（P0）
 
 - **SQL 拼接**：`fmt.Sprintf("WHERE id = %s", id)`、动态排序字段直接拼用户输入。
 - **事务边界错**：handler 开事务、store 自行嵌套、事务内做 HTTP/文件 IO、长事务。
@@ -54,13 +54,13 @@
 - **迁移危险**：大表非并发建索引、破坏性改列、down 为空、迁移与代码不同批。
 - **生成代码手改**：sqlc/protobuf 生成目录被直接编辑。
 
-## 六、接口契约（P1）
+## 接口契约（P1）
 
 - **HTTP**：DTO 直接用 DB 生成类型；错误结构不统一；列表无分页上限；写接口无幂等；未知字段处理未定。
 - **gRPC**：已发布字段改编号/改类型；枚举无 0 值；错误不用 `status`/`codes`；内部错误透传；调用无 deadline；流式无退出/背压。
 - **版本兼容**：删字段、改语义、改枚举值编号；客户端未知枚举无 fallback。
 
-## 七、可观测与安全（P1）
+## 可观测与安全（P1）
 
 - **日志**：`log.Printf` / `fmt.Println` 混用；敏感字段（token、密码、完整手机号）入日志；请求体整段打印；日志无 request id。
 - **指标**：标签用原始 URL / 用户 ID / 错误消息，基数爆炸；`/metrics` 暴露公网。
@@ -68,7 +68,7 @@
 - **输入**：文件上传无类型/大小限制；路径可由用户控制；外部 URL 无 SSRF 防护。
 - **密钥**：硬编码 token / 连接串；凭据进 tracked 文件。
 
-## 八、CLI / worker（P1）
+## CLI / worker（P1）
 
 - **退出码不稳定**：同一失败不同码；错误打 stdout；`os.Exit` 散落在命令层。
 - **信号**：长任务不响应 SIGINT/SIGTERM；子进程未终止。
@@ -78,7 +78,7 @@
 - **daemon**：无单实例锁；状态文件不校验 PID；日志未落盘；退出不清理。
 - **cron**：时区依赖机器本地；多副本重复执行；上次未结束又起一次。
 
-## 九、工程卫生（P2）
+## 工程卫生（P2）
 
 - **格式**：`gofmt` 未过；import 分组乱。
 - **`go vet`**：printf 参数、锁拷贝、不可达代码、struct tag 错。

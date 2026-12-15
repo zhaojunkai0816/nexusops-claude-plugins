@@ -4,7 +4,7 @@
 
 > 工具原生 / 外部服务载体不纳入（MCP 的 `.mcp.json`、数据库连接等由各工具自管）；禁 frontmatter 配置；禁 bash sed/awk 解析 YAML。裁定背景见 [`adr-20261117-plugin-form-and-config.md`](../../docs/decisions/adr-20261117-plugin-form-and-config.md)。
 
-## 一、载体
+## 载体
 
 | 场景 | 载体 | 解析 |
 | --- | --- | --- |
@@ -17,14 +17,14 @@
 - 分节与字段唯一真相源是仓库根 `project.example.yaml`；本文件不复制字段表。
 - 不建用户级自造配置文件（`~/.claude/nexusops.*`）；用户级只用官方 settings。
 
-## 二、共享与机器私有
+## 共享与机器私有
 
 - `project.yaml`：纯 YAML、无 `---` 包裹；键名 snake_case；数组深合并时整体替换、不拼接。
 - `project.local.yaml` 与 `project.yaml` 同结构，读取时深合并覆盖（local 优先）；缺文件是无覆盖，不报错。
 - `project.example.yaml` 只放占位符 / 空值，禁真实凭据；`.gitignore` 排除 `project.local.yaml`。
 - 规则豁免唯一载体 `nexusops.exemptions`：docs check、`nexusops-plugins lint`、`repo-lint` 读同一份；优先 `exemptions.ignore`（规则 ID + 路径 glob + reason），各消费方只消费本域规则，异域静默跳过。
 
-## 三、解析责任（硬约束）
+## 解析责任（硬约束）
 
 - 统一由 `nexusops-plugins` CLI 解析并深合并；bash hook 不解析 YAML（`source` / sed / awk 是红线），hook 退化为哑启动器调 CLI。
 - shell 取值两条统一入口：`nexusops-plugins env`（展平 `nexusops.env` 供 `eval`）、`nexusops-plugins config <点分路径>`。

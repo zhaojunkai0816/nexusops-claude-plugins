@@ -10,10 +10,10 @@ paths:
 
 写任何新 Java 代码都默认适用两条强制标准，它们先于下面的流程，也不随项目配置开关：
 
-1. 注释门。public 类型、方法和字段要带 Javadoc。类型不写 `@author`、`@date`，归属和日期交给 git。`@param`、`@return` 按需写：有签名看不出的信息（格式、值域、单位、可空性）才写；缺标签放行，写了就要非空且参数名对齐。方法体显式 `throw` 的异常必须写 `@throws` 并说明触发条件。空注释和裸 `TODO` 不留。这是写代码的默认行为，项目 Checkstyle 只是机检兜底。注释的内容质量与追踪号纪律见第三节。
+1. 注释门。public 类型、方法和字段要带 Javadoc。类型不写 `@author`、`@date`，归属和日期交给 git。`@param`、`@return` 按需写：有签名看不出的信息（格式、值域、单位、可空性）才写；缺标签放行，写了就要非空且参数名对齐。方法体显式 `throw` 的异常必须写 `@throws` 并说明触发条件。空注释和裸 `TODO` 不留。这是写代码的默认行为，项目 Checkstyle 只是机检兜底。注释的内容质量与追踪号纪律见「注释规范」。
 2. 接口文档铁律。web 层的 Request、Vo 类和字段必须标 `@Schema(description=...)`，null 语义和取值边界写进描述；Controller 方法标 `@Operation` 摘要。未标就是缺陷，不是风格选择。
 
-## 一、命名约定
+## 命名约定
 
 - DTO 全拼不缩写：请求用 `XxxRequest`，响应用 `XxxResponse`（web 层也可以用 `XxxVo`），禁 `XxxReq`、`XxxResp`；普通 DTO 用 `XxxDTO`。
 - Controller 一文件一类，一个 `.java` 只放一个 Controller。
@@ -21,14 +21,14 @@ paths:
 - 集合用复数：`tenants`、`members`，禁 `tenantList`、`memberArrayList`。
 - 枚举类型字段必须逐项注释，说明每个数据项用途。错误码枚举的项注释只写码值语义、默认用户文案、归属段，禁写 story、ADR 或领域内部决策。
 
-## 二、专题规则，按需加载
+## 专题规则，按需加载
 
 - 业务枚举：有持久化或跨层语义的枚举用数字 code 加 label，禁 `name()`、`ordinal()`。结构、反向禁用和 DB/API 边界转换细则见 [`references/enum-design.md`](references/enum-design.md)。
 - 工具类：新增工具能力前，按 JDK、Spring、Commons、项目 base 的顺序查现成，找到就不自建。优先级表、可自建边界和反例见 [`references/tool-selection.md`](references/tool-selection.md)。
 - 对象样板：DTO、VO、Entity 出现重复 getter/setter、全参构造、builder、toString、日志字段，一律用 Lombok 注解（`@Data` / `@Builder` / `@RequiredArgsConstructor` / `@Slf4j`），禁手写样板。依赖注入固定 `@RequiredArgsConstructor`；Hibernate `@Entity` 禁 `@Data`（懒加载 equals 会炸）；`@Builder` 必配无参 + 全参构造。细则与避坑见 [`references/lombok.md`](references/lombok.md)。
 - 跨层映射：web 层 domain↔Vo、infra 层 Entity↔Po 之间一律用 MapStruct，禁手写转换循环或逐字段 set。`enum→Integer` 默认调 `ordinal()` 会静默错数据，出参必须写 `getCode()` expression、入参用 default method 调 `fromCode`。陷阱与写法见 [`references/mapstruct.md`](references/mapstruct.md)。
 
-## 三、注释规范
+## 注释规范
 
 注释是最高标准：先把机器门守住，再谈内容质量。
 
@@ -137,7 +137,7 @@ private String code;
 
 机检：`java-orm-doc-duplicate`（类表名或字段列名同文，ERROR）加 `java-orm-doc-boilerplate`（纯标签词，WARN 启发式），需 CLI ≥ 8.5.0。
 
-## 四、DDD 四层落地
+## DDD 四层落地
 
 后端按 web、biz、domain、infra 四层组织：
 
@@ -154,7 +154,7 @@ private String code;
 - 归层判断：换掉 HTTP 协议这段逻辑还在，就归 biz 或 domain；不在就归 web。
 - 包结构白名单、归层决策树、DTO 落位、模块依赖与各层代码模式，见 `java:ddd-architecture` 的完整分层规范。
 
-## 五、分批编码与 Gate
+## 分批编码与 Gate
 
 每批改完就跑 Gate，绿了再下一批，不攒着；任一 Gate 红就返工当前批。
 
@@ -165,7 +165,7 @@ private String code;
 
 Gate 命令以项目实际为准：Grep 项目构建脚本或 AGENTS.md 拿真实命令，拿不到就用门禁底稿的通用形态，不凭记忆臆造。
 
-## 六、性能影响评估（每批必做）
+## 性能影响评估（每批必做）
 
 每批改动都要回答三个问题，并在批次输出里留结论，不允许「没想过」：
 
@@ -190,13 +190,13 @@ Gate 命令以项目实际为准：Grep 项目构建脚本或 AGENTS.md 拿真�
 - 批内无法定论，就列入待确认点，交付时给出验证方式，不得默认无影响：接口负载压测加载 `performance:performance-testing`，Java 微基准与 JVM 取证用 `java:java-performance-profiling`。
 - 评估必做不等于微优化必做：判定不是热点的微优化不做，可读性优先。「不做」是评估结论，不是跳过评估的理由。
 
-## 七、base 依赖处理（项目有团队 base 库时）
+## base 依赖处理（项目有团队 base 库时）
 
 - 改了 base 先 `mvn install -DskipTests` 再编译下游。下游编译从本地 .m2 拉 base，不 install 就拉到上一版，编译报符号缺失，或者行为是旧的。
 - base 版本号变更要 bump 修订号（`0.0.N` → `0.0.(N+1)-SNAPSHOT`，不突破 `1.0.0`），只 bump 改动模块并同步下游。否则快照缓存复用旧 jar，容器起不来。
 - 不改 base 只消费时，确认本地 .m2 有对应版本。
 
-## 八、踩坑返工（编码中即时对照）
+## 踩坑返工（编码中即时对照）
 
 命中即记、即修。各 reference 的加载时机：
 

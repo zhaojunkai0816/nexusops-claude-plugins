@@ -3,7 +3,7 @@
 > 本文件是 k6 使用细节参考：executor 参数、options 优先级、HTTP 参数、指标与阈值、生命周期语义、调试与陷阱。
 > 场景模式见 [scenario-patterns.md](scenario-patterns.md)。通用性能方法论见 `performance:performance-testing`。
 
-## 一、options 与优先级
+## options 与优先级
 
 `options` 可来自（后者覆盖前者）：
 
@@ -20,7 +20,7 @@
 - `discardResponseBodies: true` 是全局选项，能显著降内存。
   - 需要断言 body 的场景单独覆盖。
 
-## 二、executor 参数细节
+## executor 参数细节
 
 ### 闭环类
 
@@ -48,7 +48,7 @@
 - `startTime`：多场景错开启动。
 - `exec`：指定该场景调用的导出函数。
 
-## 三、HTTP 参数
+## HTTP 参数
 
 常用 `http.get/post/put/del/head/options/patch` 的 `params`：
 
@@ -69,7 +69,7 @@
 - `http.asyncRequest`：低层异步，通常用不到，优先 `batch`。
 - `http.url` 模板标签：`http.url\`${base}/api/users/${id}\`` 可把 ID 从 tag 里剥离，比手写 `tags.name` 更彻底。
 
-## 四、指标与阈值
+## 指标与阈值
 
 ### 内置指标（报告最常看）
 
@@ -115,7 +115,7 @@ thresholds: {
 - `delayAbortEval` 先跑一段时间再判，避免爬坡初期误杀。
 - 阈值失败退出码 `99`，脚本异常/环境错误是其他非 0 码，CI 要区分。
 
-## 五、生命周期精确语义
+## 生命周期精确语义
 
 - init：模块顶层代码，每个 VU 各执行一次。
   - `open()` 只能在这里调用。
@@ -138,7 +138,7 @@ thresholds: {
 - 每 VU 会话状态（token、游标）→ 模块级变量。
 - 跨 VU 汇总 → 自定义 `Counter`/`Rate`，不要用全局对象。
 
-## 六、数据与模块
+## 数据与模块
 
 - `open(path)`：只读文件，路径相对调用它的脚本文件。
   - 文本默认返回字符串，`'b'` 返回二进制。
@@ -147,7 +147,7 @@ thresholds: {
 - 环境变量：`__ENV.KEY`，CI 里用平台变量/密钥注入，不写进脚本。
 - 每个 VU 有独立 cookie jar 与 HTTP 连接池，需要共享会话就显式传 token。
 
-## 七、调试
+## 调试
 
 ```bash
 k6 inspect scenarios/<scene>.js          # 查看解析后的 options（确认 executor/阈值生效）
@@ -158,7 +158,7 @@ k6 run --vus 1 --iterations 1 scenarios/<scene>.js   # 单次最小化复现
 - 脚本报错先确认是 init 阶段还是 VU 阶段：init 错误一次就红，VU 错误会累加 `http_req_failed`/异常计数。
 - `console.log` 在 init 阶段打印一次/VU，在 default 里每迭代打印。大量输出会拖慢压测，正式跑前删掉。
 
-## 八、常见陷阱与修法
+## 常见陷阱与修法
 
 | 现象 | 根因 | 修法 |
 | --- | --- | --- |
@@ -174,9 +174,9 @@ k6 run --vus 1 --iterations 1 scenarios/<scene>.js   # 单次最小化复现
 | 数据库被压出脏数据 | 写操作无前缀、无清理 | 独立前缀 + 外部清理脚本 |
 | CI 偶发失败 | 远程模块下载失败/环境不稳定 | vendored 依赖；阈值给噪声余量；固定镜像版本 |
 
-## 九、CI 产物与判定
+## CI 产物与判定
 
 - 产物：`--summary-export=<file>.json`（基线/对比用）、`--out json=<file>`（逐请求明细，体积大）、`--out csv=<file>`（表格分析）。
 - 判定：靠退出码（0/99/其他），不要解析控制台文本。
-- 基线对比：`scripts/compare_baseline.py`，用法见 SKILL.md「基线对比（退化门）」节，退化超阈值退出 1。
+- 基线对比：`scripts/compare_baseline.py`，退化超阈值退出 1。
 - 工件保留：结果文件传 CI artifact，保留期按团队规范，基线 JSON 进 git。

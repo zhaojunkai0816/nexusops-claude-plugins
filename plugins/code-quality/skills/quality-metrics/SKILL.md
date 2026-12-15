@@ -14,7 +14,7 @@ user-invocable: false
 | mutator | 变异测试（改算符/常量看测试杀不杀） | 定位测试全绿但断言不住的函数（幸存变异体） |
 | dryer | 结构重复检测（Jaccard 指纹，剥掉命名/字面量） | 零成本（不跑测试）的重复代码候选，佐证抽提/合并判断 |
 
-## 一、安装布局
+## 安装布局
 
 前置：`command -v nexusops-insight`（缺失时给安装指引，随团队 CLI 分发）。
 
@@ -74,7 +74,7 @@ for t in crapper mutator dryer; do [ -x "$TOOLS_DIR/$t/$t" ] && echo "$t install
 - mutator 依赖：运行时自动找 `../crapper/src`（同级布局即满足）或 pip 已装的 crapper，无需额外配置。
 - 项目侧 gitignore：`.metrics/`（工具快照产物，禁进 git），工程骨架检查负责确认项目里有这条。
 
-## 二、调用速查（cwd = 目标项目根；`--root <path>` 可显式指定）
+## 调用速查（cwd = 目标项目根；`--root <path>` 可显式指定）
 
 crapper（风险分）：
 
@@ -115,7 +115,7 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
   - TS 覆盖只解析 LCOV，分母即命中报告的文件；不在覆盖 include 内的 source package / 未进 vitest 覆盖的源码会被按 0% 计入并抬 CRAP，用 `--source-root` 收口到覆盖范围。
 - 语言级判定细则（各语言计什么分支、变异什么算符、覆盖命令）查上游仓库 README。
 
-## 三、分数解读与行动映射
+## 分数解读与行动映射
 
 | 信号 | 阈值/判读 | 行动 | 消费场景 |
 | --- | --- | --- | --- |
@@ -129,9 +129,9 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
 - 排序融合：覆盖率信号（autotest-loop suggest）只说「没测到」，CRAP 叠加复杂度说「没测到且复杂」。补测排队按 CRAP 降序，同分按业务核心度。
 - 幸存者 ≠ bug：幸存只说明测试没卡住该改动，可能是等价变异体（行为不变），定性后再决定补断言或豁免，不当缺陷报。
 
-## 四、质量度量硬门
+## 质量度量硬门
 
-度量结果是硬门，不是仅供参考的信号。它与交付链验证门分开，只判 CRAP / 重复 / 变异。源码变异不等于 AC 样例变异，见第五节。
+度量结果是硬门，不是仅供参考的信号。它与交付链验证门分开，只判 CRAP / 重复 / 变异。源码变异不等于 AC 样例变异，见「两类变异与资产落点」。
 
 | 门 | 阈值 | 判定 |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
 - 存量处理：门默认圈本次改动（`--changed` 快照），存量高分不要求一次清零，按项目治理单独立项。
 - 无证据豁免不算过：等价变异体、确认不值得抽提的重复，写进项目 `docs/debt/` 台账或 gate 豁免清单后才算通过。
 
-## 五、两类变异与资产落点
+## 两类变异与资产落点
 
 | 类型 | 破坏对象 | 执行 | 版本化资产 | 运行产物 |
 | --- | --- | --- | --- | --- |

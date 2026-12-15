@@ -2,7 +2,7 @@
 
 > 新项目容器化、改造 Go 镜像、排查镜像过大/架构不对/收不到 SIGTERM 时读。通用红线（镜像源/版本/非 root/SIGTERM/compose 纪律）见 `devops:docker` 正文，本文件只给 Go 专属写法。
 
-## 一、Go 镜像要点
+## Go 镜像要点
 
 - 多阶段构建：构建阶段用 `golang` 镜像，运行阶段只放二进制（distroless / scratch / 精简 debian）。
 - 静态二进制：`CGO_ENABLED=0`（除非确实依赖 cgo），产物可跑在无 libc 的运行镜像。
@@ -12,7 +12,7 @@
 - 双架构：构建用 `ARG TARGETOS TARGETARCH` + `GOOS/GOARCH`。镜像变量带架构后缀全称，部署脚本注入（见 `devops:docker` 双架构红线）。
 - 镜像源：FROM 行用 `${REGISTRY}` 前缀，禁 Docker Hub 裸名。pin 具体版本，禁 `latest`。
 
-## 二、模板（distroless）
+## 模板（distroless）
 
 ```dockerfile
 # syntax 指令禁用：国内拉 BuildKit frontend 会超时
@@ -56,7 +56,7 @@ ENTRYPOINT ["/app/server"]
 - `nonroot` tag 默认 UID 65532。团队统一 1001 时显式 `USER 1001:1001`（数值 UID 无需 passwd 条目）。
 - 应用若需写文件，提前建目录并 `chown 1001:1001`。运行镜像只读根文件系统时用挂载卷。
 
-## 三、模板（scratch，极致小镜像）
+## 模板（scratch，极致小镜像）
 
 ```dockerfile
 ARG REGISTRY=docker.io
@@ -81,7 +81,7 @@ ENTRYPOINT ["/server"]
 
 scratch 没有 `/etc/passwd`、tzdata、shell：需要时区文件或 shell 时改用 distroless/debian。
 
-## 四、健康检查
+## 健康检查
 
 distroless/scratch 没有 `curl`/`wget`，不能用 shell 版 healthcheck：
 
@@ -96,7 +96,7 @@ healthcheck:
   retries: 3
 ```
 
-## 五、.dockerignore
+## .dockerignore
 
 ```text
 .git
@@ -111,7 +111,7 @@ coverage.out
 
 保留构建需要的文件，排除测试与文档，减少上下文与层缓存失效。
 
-## 六、常见问题
+## 常见问题
 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |

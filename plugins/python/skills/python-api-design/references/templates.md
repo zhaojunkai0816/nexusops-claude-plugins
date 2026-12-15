@@ -2,7 +2,7 @@
 
 以下模板按项目实际改类型与命名，结构纪律照用。依赖 pydantic v2 + FastAPI。
 
-## 一、请求 / 响应 / 查询模型
+## 请求 / 响应 / 查询模型
 
 ```python
 from datetime import datetime
@@ -73,7 +73,7 @@ class TimeRangeQuery(BaseModel):
         return self
 ```
 
-## 二、业务异常与错误码
+## 业务异常与错误码
 
 ```python
 from http import HTTPStatus
@@ -101,7 +101,7 @@ class UserNotFoundError(AppError):
 
 错误码按域分段并集中登记（一个 `errors.py` 或枚举），禁止散落魔法字符串。
 
-## 三、统一错误响应模型
+## 统一错误响应模型
 
 ```python
 class ErrorDetail(BaseModel):
@@ -116,7 +116,7 @@ class ErrorResponse(BaseModel):
     details: list[ErrorDetail] = []
 ```
 
-## 四、全局异常处理器
+## 全局异常处理器
 
 ```python
 import logging
@@ -161,7 +161,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 ```
 
-## 五、路由示例
+## 路由示例
 
 ```python
 from typing import Annotated
@@ -211,7 +211,7 @@ async def get_user(
     return await service.get(user_id)
 ```
 
-## 六、服务层只抛业务异常
+## 服务层只抛业务异常
 
 ```python
 class UserService:

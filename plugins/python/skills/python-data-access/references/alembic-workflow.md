@@ -1,6 +1,6 @@
 # Alembic 迁移工作流（FastAPI + SQLAlchemy async）
 
-## 一、一次性初始化
+## 一次性初始化
 
 ```bash
 uv run alembic init -t async migrations
@@ -29,7 +29,7 @@ context.configure(
 
 `alembic.ini` 里 `sqlalchemy.url` 留空或占位，真实值从配置读，避免凭据进 git。
 
-## 二、日常流程
+## 日常流程
 
 ```bash
 # 1. 改模型后生成迁移（必须带业务语义的 message）
@@ -54,7 +54,7 @@ uv run alembic check
 - 禁手改已合入主干的迁移文件，新建一个迁移修正。
 - 禁迁移里写业务数据逻辑，数据迁移单独一个 revision 并标注清楚。
 
-## 三、迁移文件评审清单
+## 迁移文件评审清单
 
 - [ ] `revision` / `down_revision` 链正确，无分叉（多人同时生成会产生分叉，需 `alembic merge`）。
 - [ ] `upgrade()` 与 `downgrade()` 成对，不可逆操作有注释说明回滚方案。
@@ -64,7 +64,7 @@ uv run alembic check
 - [ ] 默认值/约束命名符合项目的 naming convention。
 - [ ] 迁移与模型改动在同一个提交。
 
-## 四、多环境与回滚
+## 多环境与回滚
 
 - 生产迁移前先备份、确认回滚点。
 - 迁移与应用版本一起发布，先迁移后切流量（Expand-Contract 归 `db:db-design-migration`）。
@@ -72,7 +72,7 @@ uv run alembic check
 - 不可逆操作走备份恢复或补偿迁移。
 - 每个迁移在交付说明里附一行「如何回退」（命令 + 前提）。
 
-## 五、常见坑
+## 常见坑
 
 1. `autogenerate` 漏检：`env.py` 没 import 的模型进不了 metadata，用 `models/__init__.py` 汇总导入。
 2. async 项目用了同步模板：`env.py` 跑不起来，初始化必须 `alembic init -t async`。

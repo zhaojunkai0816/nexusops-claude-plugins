@@ -1,6 +1,6 @@
 # 安全审查
 
-分级口径统一用 SKILL.md 第八节：可直接利用的漏洞判 critical（block），防御纵深与加固判 important，最佳实践判 suggestion。以下每条是判别信号，命中再提出。
+分级口径统一用 SKILL.md「分级结论 + 对应行动」：可直接利用的漏洞判 critical（block），防御纵深与加固判 important，最佳实践判 suggestion。以下每条是判别信号，命中再提出。
 
 ## 认证与授权
 

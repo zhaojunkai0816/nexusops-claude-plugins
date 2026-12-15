@@ -20,7 +20,7 @@ argument-hint: "[迁移目录路径，如：src/main/resources/db/migration]"
 
 随本 skill 的 `scripts/` 分发三个脚本：四类判别、表归属摸底、双库回放比对。调用按 skill 实际安装路径执行。示例表名 `iam_*`、`order_*` 只是通用域示意。
 
-## 一、扫描分类与摸底
+## 扫描分类与摸底
 
 1. 定位目录：`$ARGUMENTS` 指定，缺省 `src/main/resources/db/migration`（Liquibase changelog 目录或纯编号 SQL 目录同理适用）。
 2. 跑四类判别：
@@ -52,7 +52,7 @@ python3 <skill目录>/scripts/table_migration_map.py src/main/resources/db/migra
 
 5. 向用户汇报现状：文件数、总行数、版本空洞、版本冲突、反复改同一张表的链、种子数据表清单。
 
-## 二、域划分设计
+## 域划分设计
 
 方案核心，用户拍板后再动手。归域规则：
 
@@ -85,7 +85,7 @@ python3 <skill目录>/scripts/table_migration_map.py src/main/resources/db/migra
 - 终态式，默认推荐：每域一份最终态干净建表脚本，可读性最好。它属语义改写，靠回放验证硬门兜底；迁移里含大量数据加工语句、难以归约时改选拼接式。
 - 拼接式，保守可选：域文件就是该域语句按版本序拼接，零改写零风险，保留演进噪音。
 
-## 三、生成合并文件
+## 生成合并文件
 
 先落保护点：确认 git 工作区干净，确认 HEAD 已 push 或打 `pre-flyway-consolidate` tag。旧文件靠 git 兜底。
 
@@ -127,7 +127,7 @@ done
 
 旧文件用 `git rm` 删除，新文件按方案表命名编号。
 
-## 四、回放验证（硬门，零差异才交付）
+## 回放验证（硬门，零差异才交付）
 
 方法论是引擎无关的不变量：起两个一次性干净库，一边按版本序回放旧迁移序列，一边回放新整合文件，各自 dump schema 和 data，归一化噪音（AUTO_INCREMENT 尾值、DEFINER、PG owner 与权限）后 diff。
 
@@ -171,7 +171,7 @@ diff -u old_schema.sql new_schema.sql   # data 同样两侧各导再 diff；零�
 docker rm -f mig-old mig-new
 ```
 
-## 五、存量库处置指引
+## 存量库处置指引
 
 | 库型 | 判据 | 处置 |
 | --- | --- | --- |

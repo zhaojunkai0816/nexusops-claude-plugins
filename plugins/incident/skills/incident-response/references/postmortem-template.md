@@ -1,6 +1,6 @@
 # postmortem 模板（blameless）
 
-> incident-response SKILL.md 四的模板。复盘问「什么条件允许了这次事故」，不问「谁的错」。
+> incident-response SKILL.md「postmortem（复盘）」的模板。复盘问「什么条件允许了这次事故」，不问「谁的错」。
 
 ## blameless 对照
 

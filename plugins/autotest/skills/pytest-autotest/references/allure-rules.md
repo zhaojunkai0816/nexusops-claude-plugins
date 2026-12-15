@@ -1,6 +1,6 @@
 # Allure 报告规范（硬约束）
 
-> 操作（装饰器速查、生成查看）查 SKILL.md「三、Allure 装饰与报告」节。
+> 操作（装饰器速查、生成查看）查 SKILL.md「Allure 装饰与报告」节。
 > 基建类名约定：下文 `allure_utils` / `apply_common_allure_labels` / `attach_json` 等为项目 allure 工具，agent 运行时 Grep 项目现有 allure 工具确认，按等价基建替换，不假设项目有某个工具。
 > 关联：测试目录组织与四层边界见 [architecture.md](architecture.md)。
 
@@ -12,7 +12,7 @@
 
 ## 规则一：分层标签禁混用
 
-> Epic / Feature / Story 取自 requirements 文档同名（epic / feature / story 的中文名），与测试目录三者同名，见 [architecture.md](architecture.md)「三」。
+> Epic / Feature / Story 取自 requirements 文档同名（epic / feature / story 的中文名），与测试目录三者同名，见 [architecture.md](architecture.md)「测试目录组织（tests/ 镜像 requirements + marker 体系）」。
 
 | 测试类型 | 用 | 位置 |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ def write_allure_environment(env: EnvConfig, config: pytest.Config) -> None:
     )
 ```
 
-- 调用点在 `env_config` fixture（见 [environment-config.md](environment-config.md)「六」）。
+- 调用点在 `env_config` fixture（见 [environment-config.md](environment-config.md)「conftest 装配与 fixtures」）。
 - 不用 `pytest_sessionstart`：会迫使 `pytest unit_tests/` 加载环境配置与密钥。
 - 单环境回退同样返回 `EnvConfig`，照常写 `TEST_ENV=local` / `API_BASE_URL`，报告仍可归因。
 - `CAPABILITIES` 记录本报告实际具备的能力，skip 的用例可据此解释。

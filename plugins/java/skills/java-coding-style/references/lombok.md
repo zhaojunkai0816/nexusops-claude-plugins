@@ -1,6 +1,6 @@
 # Lombok 注解规范
 
-## 一、核心纪律与团队裁定
+## 核心纪律与团队裁定
 
 - 判定口诀：手写代码里出现三个以上 `getXxx` / `setXxx`、或一个构造器列了全字段、或一个 `equals` 比字段数还长，就停下换 Lombok。
 - 依赖注入规定写法：用 `@RequiredArgsConstructor` 构造器注入，只 final 和 `@NonNull` 字段进构造。单构造器时 Spring 自动注入，不用写 `@Autowired`，多构造器才在主构造器标。注入禁用 `@AllArgsConstructor`（坑四）。框架不支持构造注入的组件（Servlet Filter、Listener、Quartz Job、`@Configurable`）是例外，字段注入须就地注释原因。
@@ -8,7 +8,7 @@
 - 对象映射用 MapStruct，不用 Lombok 做转换。
 - 纯静态工具类用 `@UtilityClass`。
 
-## 二、按场景选注解
+## 按场景选注解
 
 | 场景 | 选型 | 要点 |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 
 不可变数据载体先想 record，再想 `@Value` 和 `@Data`。Lombok 只处理 record 表达不了的：可变（需要 setter 或字段重新赋值）用 `@Data`；继承（extends 别的类）用 `@Data` 或 `@Value`；JPA `@Entity` 用 `@Getter` 加手写 equals（坑二）；有复杂默认值或 `@Builder.Default` 需求用 `@Builder` 全家桶；带可变集合字段的「半可变」载体用 `@Data`。纯数据快照（wire DTO、查询结果、命令参数、事件负载）一律 record。拿不准时问一句「这类的字段会变吗、有继承吗」，都不会就是 record。
 
-## 三、避坑
+## 避坑
 
 ### 坑一：@Builder 单用，丢了无参和全参构造
 
@@ -79,7 +79,7 @@ MyBatis 的纯 PO（没有关联懒加载）用 `@Data` 一般没事，有关联
 
 `@Builder.Default` 只在 builder 路径生效，走无参构造加 setter 的路径拿到的是字段原始默认（null 或 0）。有 `@Builder.Default` 的字段如果也可能走无参构造加 setter，直接在字段声明处初始化（`private int retry = 3;`）。
 
-## 四、机检红线（ERROR 拦截）
+## 机检红线（ERROR 拦截）
 
 三条样板红线已经升成确定性机检（java 插件 hook 编辑即拦，pre-commit 兜底，CLI ≥ 8.1.0）。命中就改注解、删样板，不做「两种写法都行」的辩护。
 

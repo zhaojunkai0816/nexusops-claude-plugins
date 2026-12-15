@@ -8,7 +8,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 
 本命令不是任务收尾动作，而是按时间窗分析可观测数据与交付过程文件，判断哪些经验值得沉淀、哪些 skill 需要优化。默认只出方案，确认后落盘。
 
-## 一、开工
+## 开工
 
 - 加载 `harness:self-improving`（MANDATORY）取学习事件判定与落点路由；需要读观测口径时加载 `harness:observation`。
 - 用 TodoWrite 建五阶段：取证、分析、分类、确认、落盘。进入置 in_progress，完成置 completed。
@@ -16,7 +16,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - `$ARGUMENTS` 当自由文本理解：给了时间窗就用它；点名项目或类别就缩小范围。
 - 报告目录缺省 `.claude/reports/harness/self-improve/<YYYYMMDD-HHmmss>/`；先建目录并确保 `.claude/reports/.gitignore` 存在。
 
-## 二、取证
+## 取证
 
 按时间窗收集证据，缺数据如实标「无数据」，不编造：
 
@@ -33,7 +33,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - 交付过程文件按时间窗过滤，只读不写。
 - 完成判据：每个来源有「读到 / 无数据」结论；证据带路径或事件行号。
 
-## 三、分析
+## 分析
 
 按五类信号找候选，每条带证据：
 
@@ -48,7 +48,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - 只报有证据的候选；证据不足写「证据不足」，不硬凑结论。
 - 同一信号在多处出现时合并为一条，保留最强证据。
 
-## 四、分类与处置
+## 分类与处置
 
 每条候选给一个落点：
 
@@ -65,7 +65,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 - rules 与 pitfalls 的语义修改逐项确认，不自动改。
 - 只报不确定的候选，写「证据不足」，不硬凑结论。
 
-## 五、确认与落盘
+## 确认与落盘
 
 - 先给人话摘要：最值得沉淀的三条、最该优化的 skill、证据不足项。
 - 用 AskUserQuestion 分批确认，单次最多 4 题；低风险 memory 与 docs 可批量确认，rules / pitfalls / skill 修改逐项确认。
@@ -83,14 +83,14 @@ skipped: 未做项与原因
 unverified: 证据不足或未验证项
 ```
 
-## 六、门控与失败
+## 门控与失败
 
 - 三态：`PASS`、`FAIL(原因)`、`SKIP(原因)`。无观测数据标 `SKIP(无数据)`，不推出结论。
 - 同一 skill 修改返工上限两轮；超限停下问用户。
 - 停下问人的条件：删除、合并、rules 语义修改、范围变化、报告目录不可写。
 - 只改确认过的载体；组件修改交 designer，不直接手改。
 
-## 七、收尾
+## 收尾
 
 - 第一句给结论：沉淀 N 条、优化 M 个组件、仍有待确认。
 - 给报告路径与下一步精确命令：组件问题走 `/harness:component-optimize`；机械漂移走 `/harness:harness-update`；知识库整理走 `/harness:knowledge`。

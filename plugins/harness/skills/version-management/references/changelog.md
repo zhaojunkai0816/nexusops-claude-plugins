@@ -1,6 +1,6 @@
 # 功能点变更记录与发布说明（产品特性 → 用户语言）
 
-记录层方法论：开发期按功能点登记产品特性，发版时把功能点与提交分组翻译成用户看得懂的发布说明。有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md)「前端 monorepo」节）；其余项目由 AI 跑 `nexusops-plugins version plan` 取分组原料后翻译，半自动，禁手写编造。本方法同样用于周报月报汇总、应用商店文案等变体。信号来源：分类矩阵（type 到发布说明归列）在 [commit-convention.md](commit-convention.md)，版本号决策在 [versioning.md](versioning.md)。
+记录层方法论：开发期按功能点登记产品特性，发版时把功能点与提交分组翻译成用户看得懂的发布说明。有 release-please 的项目由工具自动生成（见 [versioning.md](versioning.md)「前端 monorepo」节）；其余项目由 AI 跑 `nexusops-plugins version plan` 取分组原料后翻译，半自动，禁手写编造。本方法同样用于周报月报汇总、应用商店文案等变体。信号来源：分类矩阵（type 到发布说明归列）在 [commit-convention.md](commit-convention.md)，版本号决策在 versioning.md。
 
 ## 记录边界与载体
 

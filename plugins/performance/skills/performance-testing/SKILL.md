@@ -8,7 +8,7 @@ user-invocable: false
 
 栈专项取证不在本 skill，按触达面加载 `performance:k6-performance-testing`（k6 脚本）、`java:java-performance-profiling`（JMH / JVM）、`python:python-performance-profiling`（profiling）、`web:web-performance-testing`（前端指标）、`db:db-performance-profiling`（SQL 执行计划）。
 
-## 一、场景分层（先定问什么）
+## 场景分层（先定问什么）
 
 | 场景 | 目的 | 形态 | 判据 | 何时跑 |
 | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ user-invocable: false
 
 顺序：先 smoke 再 load，脚本本身没跑通时压出来的数字没有意义。stress/spike/soak 只在上表场景触发时做，不每次改代码都跑。
 
-## 二、性能测试项目结构（独立压测仓）
+## 性能测试项目结构（独立压测仓）
 
 形态判定：压测代码默认进独立压测仓，跨服务场景、独立 CI 节奏、压测权限与数据隔离都更干净；被测服务就在本仓、要跟业务代码一起评审时，放服务仓 `performance/` 目录。两种形态目录一致，只是根位置不同。
 
@@ -44,15 +44,15 @@ user-invocable: false
 - 参数化（VU/QPS/时长/数据量）走环境变量或场景 `options`，不硬编码。
 - 基线跟着场景走：新增场景先建基线，再谈退化门。
 
-## 三、性能测试理论（指标与负载模型）
+## 性能测试理论（指标与负载模型）
 
 > 指标口径、负载模型与容量推算见 [references/performance-theory.md](references/performance-theory.md)。设计负载模型、做容量评估、解释异常指标时读；按既有场景分层跑 smoke/load、套判定口径出结论时不必读。
 
-## 四、k6 实现与场景模式
+## k6 实现与场景模式
 
 本 skill 只定「测什么、怎么判、结构怎么组织」。k6 的 executor 选型、通用场景模式库（只读列表/详情/登录/写操作/混合链路/数据驱动/上传下载/尖峰/长稳）、thresholds 与自定义指标、生命周期、数据加载、运行与 CI、常见陷阱，查 `performance:k6-performance-testing`。
 
-## 五、环境与数据纪律（结论可信的前提）
+## 环境与数据纪律（结论可信的前提）
 
 - 专用环境：压测期间没有其他负载。
 - 共享环境先确认不会影响他人。
@@ -63,7 +63,7 @@ user-invocable: false
 - 同一场景同一参数才可比：改环境、改数据量、改脚本 = 新基线。
 - 不在生产压测：除非明确授权 + 限流 + 低峰 + 可回滚，且提前通知相关方。
 
-## 六、什么算过
+## 什么算过
 
 | 情况 | 判定 |
 | --- | --- |
@@ -75,7 +75,7 @@ user-invocable: false
 
 接口可按重要性分档：核心链路（支付/登录/下单）、普通接口、后台任务，各自目标不同，不搞一刀切。
 
-## 七、报告与产物
+## 报告与产物
 
 ```markdown
 # 性能测试报告：<场景>
@@ -117,7 +117,7 @@ user-invocable: false
 
 报告里引用项目内文件一律相对项目根，禁绝对路径。
 
-## 八、失败与不可测
+## 失败与不可测
 
 - k6 未安装、环境起不来、测试数据造不出 → 如实标「未做性能验证」+ 原因 + 建议，不拿本机空跑、mock 数据或估算值冒充压测结果。
 - 压出瓶颈 → 交编码层优化（各栈性能 coding skill）或架构决策。

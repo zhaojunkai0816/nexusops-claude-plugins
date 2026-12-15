@@ -10,7 +10,7 @@ paths:
 
 入参校验只放在 web 层边界。能用 jakarta 内置注解表达的用内置，内置表达不了的业务规则自己写一个约束注解，禁把规则散写成 if。
 
-## 一、只在 web 层入参校验
+## 只在 web 层入参校验
 
 | 层 | 用 jakarta validation | 说明 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ paths:
 
 校验失败的 400 响应由全局异常处理器统一处理，`MethodArgumentNotValidException` 与 `BindException` 双路转换归 `java:java-error-handling`。
 
-## 二、内置注解优先，不造等价物
+## 内置注解优先，不造等价物
 
 - 非空三件套：`@NotNull`（对象）、`@NotBlank`（字符串非空白）、`@NotEmpty`（集合、数组、字符串非空）。
 - 格式与值域：`@Size`、`@Pattern`、`@Email`、`@Min`、`@Max`、`@Positive`、`@PositiveOrZero`。
@@ -34,7 +34,7 @@ private String phone;   // null 由 @NotBlank 拦，非空时 @Pattern 校验格
 
 - 集合元素级联必须写 `List<@Valid T>`，只在外层标 `@Valid` 不够。
 
-## 三、自定义约束注解：内置表达不了时
+## 自定义约束注解：内置表达不了时
 
 内置注解覆盖不了业务规则（手机号、身份证、枚举 code、值域、日期格式）时，定义一个约束注解加校验器，禁把同一规则散写成多段 if：
 
@@ -67,7 +67,7 @@ public class PhoneValidator implements ConstraintValidator<Phone, String> {
 - 枚举 code 校验器读 `getCode()`，入参 Integer 或 String 都能兜住。别和持久层的 `@EnumValue`（MyBatis-Plus 的 DB 映射注解）混为一谈，两者同名不同义。
 - 注解放 web 模块的校验包，随 web 基建分发，业务模块直接可用。
 
-## 四、分组校验
+## 分组校验
 
 新增、更新、删除复用同一 DTO 时，用方法参数级 `@Validated(分组.class)`，不用类级 `@Validated`；字段注解配 `groups`：
 

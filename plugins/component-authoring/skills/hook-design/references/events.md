@@ -1,6 +1,6 @@
 # hook 事件与 matcher
 
-## 一、事件表
+## 事件表
 
 | 事件 | 何时触发 | 跨工具 | 典型用途 |
 | --- | --- | --- | --- |
@@ -13,20 +13,20 @@
 | `PreCompact` | 上下文压缩前 | 仅 Claude Code | 兜底保存，不承载关键路径 |
 | `Notification` | 通知事件 | 仅 Claude Code | 提示 |
 
-## 二、matcher
+## matcher
 
 - matcher 写工具名或通配，如 `Bash`、`Edit|Write`、`*`。
 - 工具事件的 matcher 覆盖 Bash 时必须同时覆盖 PowerShell。
 - 不用 matcher 做路径过滤；路径过滤在脚本内。
 - 同一个事件的多条 hook 合并到一个 `hooks` 数组，避免重复注册。
 
-## 三、`if` 条件
+## `if` 条件
 
 - `if` 按工具限定，如 `Bash(git commit *)`。
 - Bash 与 PowerShell 拆两组各写各的，防某工具忽略 `if` 时双 handler 重复触发。
 - `if` 不作为权限边界，权限边界用项目 `permissions.deny`。
 
-## 四、hooks.json 骨架
+## hooks.json 骨架
 
 ```json
 {
@@ -49,7 +49,7 @@
 }
 ```
 
-## 五、常见错误
+## 常见错误
 
 - matcher 只写 `Bash`，Windows 无 Git Bash 时不触发。
 - `if` 写在一个 handler 里同时匹配 Bash 与 PowerShell，某工具忽略 `if` 时重复触发。

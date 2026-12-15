@@ -1,10 +1,10 @@
 # JSON 扩展列：TypeHandler
 
-## 一、场景
+## 场景
 
 业务表除固定列外常需保留一组不固定扩展属性（各租户/场景自定义字段），用一列 JSON 承载比频繁 DDL 加列灵活。TypeHandler 在持久化时自动完成 Map/对象 与 JSON 字符串互转，实体侧只面对 Map/对象，不感知序列化细节。
 
-## 二、Map 扩展属性 → 自定义 TypeHandler（推荐）
+## Map 扩展属性 → 自定义 TypeHandler（推荐）
 
 ```java
 public class ExtAttrsTypeHandler extends BaseTypeHandler<Map<String, Object>> {
@@ -75,7 +75,7 @@ public class XxxPo {
 }
 ```
 
-## 三、autoResultMap = true（最高频坑）
+## autoResultMap = true（最高频坑）
 
 `@TableField(typeHandler=...)` 的读取（select）要生效，PO 必须 `@TableName(value=..., autoResultMap = true)`。
 
@@ -86,7 +86,7 @@ public class XxxPo {
 
 这是 JSON 列最高频踩坑。
 
-## 四、结构化 JSON 列 → JacksonTypeHandler
+## 结构化 JSON 列 → JacksonTypeHandler
 
 字段为固定结构（String 承载 JSON 原文 / List / 简单对象）时用 `JacksonTypeHandler`：
 

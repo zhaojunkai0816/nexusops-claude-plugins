@@ -8,7 +8,7 @@ paths:
 
 # REST 接口设计与契约产出物
 
-## 一、决策分支
+## 决策分支
 
 设计接口前先落这三个判断：
 
@@ -22,7 +22,7 @@ paths:
   - 数据变动频繁或深翻页 → 游标。
   - 否则 offset。
 
-## 二、跨端序列化约定（团队硬约定）
+## 跨端序列化约定（团队硬约定）
 
 - Long 雪花 ID 一律 String 序列化（超过 JS `Number.MAX_SAFE_INTEGER`，前端会截断）。
 - 金额用分（整数）存储与传输，字段名带单位语义（`amountInCents`），不用浮点。
@@ -30,43 +30,43 @@ paths:
 - 时间是 ISO-8601 UTC 或毫秒时间戳，全 API 统一一种；字段命名 camelCase 统一。
 - 可空字段给默认值或文档标注。
 
-## 三、URL 与请求头
+## URL 与请求头
 
 - 层级最多两层，更深关系用查询参数（`GET /orders?userId=x`）；状态机迁移等无法映射 CRUD 的动作，用「子资源 + 动词」收敛到一处：`POST /orders/{id}/cancellation`。
 - 自定义头不加 `X-` 前缀（RFC 6648）：用描述性名（`Idempotency-Key`、`Request-Id`、`Trace-Id`）；对接既有事实标准头（网关 `X-Forwarded-For` 等）照旧跟对方走。
 
-## 四、错误响应与状态码
+## 错误响应与状态码
 
 - 响应结构 `{code, message, data}`：`code` 业务错误码、`message` 用户可读、`data` 可选（字段级校验错误放这里）。前端靠 `code` 分支，不 parse `message`。
 - 校验错误给字段级明细：哪个字段、错在哪、收到什么值，不是一句 invalid。
-- 错误信息不泄漏内部细节（栈 / SQL / 类名），见 `security:secure-coding`；业务失败边界见 §一。
+- 错误信息不泄漏内部细节（栈 / SQL / 类名），见 `security:secure-coding`；业务失败边界见「决策分支」。
 
-## 五、分页 / 过滤 / 排序
+## 分页 / 过滤 / 排序
 
 - 列表必须分页：默认 `page=1&page_size=20`，`page_size` 服务端设上限（≤100）。
 - 响应结构 `items` + `total` + `page` + `page_size`，字段名全 API 统一（Grep 项目既有分页对象照办）。
 - 过滤走查询参数（`?status=PAID&type=X`）；排序 `?sort=created_at:desc`，排序字段白名单（防任意列名进 SQL，见 `security:secure-coding` 注入节）。
 - 深翻页 / 数据变动频繁用游标（`?cursor=xxx`，offset 深了会漏重）。
 
-## 六、方法语义与幂等
+## 方法语义与幂等
 
 - POST 默认不重试；支付 / 下单等重试敏感写操作加幂等键（客户端生成 `Idempotency-Key` 头或业务单号，服务端查重返回原结果）。
 - PATCH 是唯一顺序敏感的方法：部分更新语义固定（JSON Merge Patch 类），不随实现漂移。
 - 乐观锁：更新带版本号（`If-Match: v3` 或 body 的 `version`），冲突返 409，防 ABA 覆盖。
 - 重复创建判重：唯一约束 + 冲突返 409 带已有资源 id。
 
-## 七、批量与异步
+## 批量与异步
 
 - 批量接口 `POST /orders/batch-retrieval`：批量上限 + 部分失败结构（每项独立 success / error），不是全成全败。
 - 耗时操作（导出 / 报表）：202 + 任务资源（`POST /exports` 返 202 带 `/exports/{id}`），前端轮询任务状态。
 
-## 八、版本与兼容
+## 版本与兼容
 
 - URL 版本（`/api/v1/`）最直白，起步首选；Header 版本留给纯 API 平台。
-- 升不升版本按 §一判据；废弃走两步：标 `Deprecated` 头 + 文档公告，观察调用量归零，下个大版本删。
+- 升不升版本按「决策分支」判据；废弃走两步：标 `Deprecated` 头 + 文档公告，观察调用量归零，下个大版本删。
 - DTO 与内部领域模型分开：API 结构不镜像数据库表，内部重构不破坏契约。
 
-## 九、反模式
+## 反模式
 
 - 全 POST 动词式 RPC（`POST /createUser`）：丢掉 GET 缓存与幂等语义，网关与监控无法按方法分类。
 - 用 500 表达业务失败：5xx 触发基础设施告警与网关重试，业务错被当系统故障。
@@ -75,7 +75,7 @@ paths:
 - 雪花 ID 传 Long：JS Number 截断成全 0 或错位。
 - 实现后手工逐字段镜像契约文档：字段表与代码必然漂移，失真的契约比没有更害人。
 
-## 十、契约产出物组织
+## 契约产出物组织
 
 产出或重组契约文档（设计期契约、技术方案里的 API 契约、契约知识库落位）时读 [contract-deliverables.md](references/contract-deliverables.md)。仅做接口设计评审、不出契约产物时不加载。
 

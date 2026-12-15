@@ -6,15 +6,15 @@ user-invocable: false
 
 # a11y —— WCAG 审查执行清单
 
-## 一、审查流程
+## 审查流程
 
 1. 自动检查打底：主会话代跑 chrome-devtools MCP a11y / lighthouse（覆盖约 30-50% 问题），结果随 prompt 投喂。agent 工具集不含 MCP，自己调不到。
 2. 逐条人工核：打开 [wcag-aa-checklist.md](references/wcag-aa-checklist.md)，按 POUR 四原则（可感知 / 可操作 / 可理解 / 健壮）逐条标 过 / 不过 / 不适用。AA 为基准线，AAA 抽查。
 3. 键盘走查：纯键盘走主路径（Tab / Shift+Tab / Enter / Space / Esc / 方向键），查焦点可达、顺序合理、指示可见、模态陷阱、无死角。
 4. 读屏走查：按 [screen-reader-walkthrough.md](references/screen-reader-walkthrough.md) 走关键路径（macOS 用 VoiceOver），查加载播报、地标与标题导航、表单标签与错误、动态更新播报。
-5. 分级出报告：每条缺陷定级，附 WCAG 条款号 + good/bad 对照改法。没有 MCP / 浏览器工具时按第五节补。
+5. 分级出报告：每条缺陷定级，附 WCAG 条款号 + good/bad 对照改法。没有 MCP / 浏览器工具时按「无浏览器工具兜底」补。
 
-## 二、判定阈值（不过即缺陷）
+## 判定阈值（不过即缺陷）
 
 - 对比度：正文 ≥4.5:1，大字（18pt+ / 14pt bold）≥3:1，UI 组件与图形 ≥3:1。
 - 焦点：可聚焦元素焦点指示可见且 ≥3:1，`tabindex` 只用 0 / -1，不被粘性头/底栏遮挡。
@@ -24,7 +24,7 @@ user-invocable: false
 - 缩放与重排：文本放大 200% 不丢内容，320px 宽单列重排无双向滚动。
 - 图片：功能性图片 alt 描述信息而非图片本身，装饰图 `alt=""`。
 
-## 三、缺陷分级（按能否完成核心任务）
+## 缺陷分级（按能否完成核心任务）
 
 - Critical（block）：读屏或键盘用户对该功能完全不可用。
   - 功能性图片无替代文本
@@ -45,7 +45,7 @@ user-invocable: false
   - 标题层级跳级
 - 判级口径：核心任务完全做不了 → Critical，能做但障碍大 → Serious，能随手绕开 → Moderate。
 
-## 四、审查纪律
+## 审查纪律
 
 - 语义 HTML 优先：原生标签能解决的绝不上 ARIA（no ARIA better than bad ARIA）。
 - 自动检查 ≠ 通过：自动工具抓不全焦点顺序、读屏体验、语义合理性，键盘与读屏走查必做。
@@ -54,7 +54,7 @@ user-invocable: false
 - 组件级 ARIA 写法与行为要求见 [读屏走查手册](references/screen-reader-walkthrough.md)「常见组件模式」。
   - 覆盖模态、live region、标签页、图标按钮。
 
-## 五、无浏览器工具兜底
+## 无浏览器工具兜底
 
 主会话未投喂自动检查时按下面各条补齐，覆盖损失如实注明：
 

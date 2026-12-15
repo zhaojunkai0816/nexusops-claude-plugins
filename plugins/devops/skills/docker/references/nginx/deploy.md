@@ -3,7 +3,7 @@
 > 触发条件：写/改前端镜像与 nginx 配置，或 review（前端怎么进镜像、SPA 刷新 404、反代 502/404、上传 413 同查此文件）。
 > 模板位置、渲染变量与不变口径（前端 Dockerfile / nginx.conf）见 [`deploy-templates.md`](deploy-templates.md)；镜像与版本 tag 见 [`../docker-images.md`](../docker-images.md)，compose 编排见 [`../compose/compose.md`](../compose/compose.md)。
 
-## 一、进镜像两种模式
+## 进镜像两种模式
 
 | 模式 | 做法 | 适用 | 取舍 |
 | --- | --- | --- | --- |
@@ -14,7 +14,7 @@
 
 配套红线：`.dockerignore` 排除 `node_modules`、`src`、`tests`、`coverage`，但宿主构建变体必须保留 `dist/`（多阶段 dist 由 builder 产出，不进上下文），排掉产物构建直接失败。排除清单随模板库 `dockerignore` 条目交付。
 
-## 二、部署规范
+## 部署规范
 
 - 子路径部署：dist 拷到 `/usr/share/nginx/html/<项目名>/` 时，前端构建的 base 路径要与之匹配，API 前缀约定走 `/api`。
 - nginx.conf 六条惯例（模板见 [`deploy-templates.md`](deploy-templates.md)『模板位置与渲染』节）：
@@ -27,7 +27,7 @@
 - host.docker.internal 坑（Linux）：容器内反代宿主服务用 `host.docker.internal`，macOS Docker Desktop 原生解析，Linux 默认不解析。`docker run` 必须加 `--add-host=host.docker.internal:host-gateway`（模板注释里标红，远程部署机是 Linux 时必查）。
 - 健康检查：nginx 容器探活用 `wget -q -O /dev/null http://127.0.0.1/`（compose 侧配置见 [`../compose/compose.md`](../compose/compose.md)『healthcheck 与依赖顺序』节）。
 
-## 三、红线
+## 红线
 
 - 禁 FROM `:latest` / `@sha256:` digest 锁定（豁免边界见 [`../docker-images.md`](../docker-images.md)『版本纪律』节）。禁 Docker Hub 官方裸名 FROM 与 `# syntax=` 解析器指令（前者直连 Hub 国内拉不动，后者去 Hub 拉 BuildKit frontend 国内超时，详见 [`../java/dockerfile.md`](../java/dockerfile.md)『红线与豁免』节）。
 - 禁 builder/nginx 基础镜像写死单一架构裸 tag（单架构源无 manifest list，arm64 机拉到 amd64 走 QEMU 静默降级），必须 `ARG <镜像变量>` 注入（见『进镜像两种模式』节）。

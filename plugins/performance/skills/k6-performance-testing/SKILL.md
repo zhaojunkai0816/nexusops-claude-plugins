@@ -8,7 +8,7 @@ user-invocable: false
 
 写 k6 压测脚本前先定问题与目标：场景分层、判定口径、报告模板归 `performance:performance-testing`，前端指标归 `web:web-performance-testing`。
 
-## 一、场景组织
+## 场景组织
 
 场景组织纪律（一场景一文件、场景名用业务名、独立压测仓结构、参数化不硬编码）归 `performance:performance-testing` 的「性能测试项目结构」节，本 skill 不重复。k6 侧只补三点：
 
@@ -16,7 +16,7 @@ user-invocable: false
 - 同一文件需要同时施加不同负载形态（如 80% 读 + 20% 写）时用 `scenarios` 多键，不为每个比例复制文件。
 - k6 侧参数化载体是 `__ENV` 或 `options`，不硬编码。
 
-## 二、executor 选型（先决定开环还是闭环）
+## executor 选型（先决定开环还是闭环）
 
 写 executor 配置、调 thresholds 语法前必读 [references/k6-api-and-pitfalls.md](references/k6-api-and-pitfalls.md)（各 executor 必填参数、`preAllocatedVUs`/`gracefulStop` 等参数细节与阈值表达式全在 ref，本节只留选型结论）。只套用场景模式、不改 executor/阈值配置时不要加载它。
 
@@ -39,11 +39,11 @@ user-invocable: false
 - 爬坡场景用 `stages`，不要用多个独立场景拼时间轴。
   - `gracefulRampDown` 给收尾留时间。
 
-## 三、通用场景模式库
+## 通用场景模式库
 
 按被测接口的读写性质与用户行为选模式：只读列表/详情用 `ramping-vus` 或 `constant-arrival-rate`，写操作与混合链路按业务比例分 `scenarios`，尖峰/限流验证用 `ramping-arrival-rate`，长稳用 `constant-arrival-rate`。落具体场景代码时读 [references/scenario-patterns.md](references/scenario-patterns.md)（十种模式的代码骨架与要点）；只改 executor 参数、不套场景骨架时不加载。
 
-## 四、断言与门禁
+## 断言与门禁
 
 - check 记录、threshold 判死：`check()` 只统计通过率，不会让运行失败。
   - 门禁必须写 `thresholds`（失败退出码 99）。
@@ -62,7 +62,7 @@ thresholds: {
 - 自定义指标按需建：`Trend`（耗时）、`Counter`（次数）、`Rate`（比例）、`Gauge`（瞬时值），配合 `tags` 聚合。
 - `summaryTrendStats` 明确要哪些分位（`p(90)`/`p(95)`/`p(99)`），默认集合可能不够。
 
-## 五、数据与参数化
+## 数据与参数化
 
 - 共享只读数据用 `SharedArray`：全 VU 一份，不每 VU 复制，在 init 阶段加载。
 - `open()` 只能在 init 阶段调用，路径相对「调用它的脚本文件」。
@@ -74,7 +74,7 @@ thresholds: {
 - 每 VU 需要独立数据时（如并发写同一资源）按 `__VU`/`__ITER` 分配，避免互相覆盖。
 - 敏感信息（密码/token）只从 `__ENV` 注入，不写进脚本、不写进仓库。
 
-## 六、生命周期与状态
+## 生命周期与状态
 
 | 阶段 | 执行次数 | 能做什么 | 不能做什么 |
 | --- | --- | --- | --- |
@@ -90,7 +90,7 @@ thresholds: {
   - 压满吞吐时去掉。
   - 稳态模拟时按真实用户行为给值。
 
-## 七、运行与 CI
+## 运行与 CI
 
 ```bash
 # 本机（压测仓根）
@@ -108,7 +108,7 @@ k6 run --summary-export=baselines/<scene>-<date>.json scenarios/<scene>.js
 - 结果留档：`--summary-export` 的 JSON 或 `--out json=<file>`，不要用控制台截图当证据。
 - 镜像/CLI 版本钉死，避免版本漂移导致指标不可比。
 
-## 八、基线对比（退化门）
+## 基线对比（退化门）
 
 脚本随本 skill 分发（Windows 无 `python3` 常名时用 `python`/`py`）：
 
@@ -125,7 +125,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/k6-performance-testing/scripts/compare_bas
 - 出参：逐指标 `baseline / current / change / verdict` 表。
 - 退出码：`0` 无退化 / `1` 退化超阈值 / `2` 输入不可用或缺指标。
 
-## 九、常见陷阱
+## 常见陷阱
 
 P0（结果直接不可信）
 

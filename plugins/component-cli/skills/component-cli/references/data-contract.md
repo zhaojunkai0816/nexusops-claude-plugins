@@ -1,6 +1,6 @@
 # 数据契约与运行时数据层
 
-## 一、核心类型
+## 核心类型
 
 ```ts
 export interface PropData {
@@ -77,7 +77,7 @@ export interface MetadataStore {
 }
 ```
 
-## 二、双语规则
+## 双语规则
 
 - 所有面向人的文本都用**成对字段**：`description` / `descriptionZh`、`title` / `titleZh`、`whenToUse` / `whenToUseZh`。
 - 只写一个 helper：
@@ -92,7 +92,7 @@ export function localize(en: string | undefined, zh: string | undefined, lang: s
 - 英文缺失时中文不能替代英文（除非明确允许）；**中文缺失时回落英文**。
 - 抽取时按语言分别解析，再按 name 合并；不要把中英文表行按行号硬对齐。
 
-## 三、版本与快照模型
+## 版本与快照模型
 
 ### 快照粒度
 
@@ -130,7 +130,7 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 
 `source` 字段用于输出/排障（`flag` / `node_modules` / `package.json` / `fallback`），也让 agent 知道结果可信度。
 
-## 四、加载与回填
+## 加载与回填
 
 ### 加载
 
@@ -157,7 +157,7 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 - 上限固定（如 32），插入时淘汰最旧条目。
 - 缓存的是规范化后的 store；返回给调用方前如需修改，做浅拷贝。
 
-## 五、JSON 输出示例
+## JSON 输出示例
 
 ### `list`
 
@@ -207,7 +207,7 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 
 错误只写 stderr。stdout 永远只放成功数据。
 
-## 六、Schema 演进规则
+## Schema 演进规则
 
 1. **只加不改**：新增字段可选；不改已有字段名/语义。跨版本 diff 依赖字段稳定。
 2. **废弃字段先保留一个 major**，文档标注，再删。
@@ -216,7 +216,7 @@ major 本身无法识别时直接加载 `v<major>.json`。快照不存在时回�
 5. **`default` 缺失统一写 `"-"`**，不要用空串/null 混用；agent 解析时行为一致。
 6. **代码/类型字段保留原始 markdown 形式**（如 `` `primary` | `dashed` ``），不要为了好看去掉反引号，下游按需渲染。
 
-## 七、数据层验收
+## 数据层验收
 
 - [ ] 给定 `--version 5.12.0` 能命中 `5.12.x` 快照，而不是 latest。
 - [ ] `versions.json` 缺 minor 时能回落到最近的更早 minor。

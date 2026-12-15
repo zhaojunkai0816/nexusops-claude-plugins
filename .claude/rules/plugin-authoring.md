@@ -8,12 +8,12 @@ paths:
 
 # 插件编写团队约束
 
-> 按路径条件加载。通用结构（目录、manifest、hooks、commands、agents、skills、MCP、可移植路径）以官方 `plugin-dev` 插件为准；组件设计判据查 `component-authoring:component-design`，操作手册文体查 `writing-style:operational-writing`，中文表达查 `writing-style:chinese-prose`。本文件只写团队约束，以及和通用规范冲突时的裁定。
+> 按路径条件加载。通用结构（目录、manifest、hooks、commands、agents、skills、MCP、可移植路径）以官方 `plugin-dev` 插件为准；组件设计判据按类型查 `component-authoring:skill-design` / `command-design` / `agent-design` / `hook-design` / `rules-design`，载体与引用判据查 `component-authoring:carrier-placement`，操作手册文体查 `writing-style:operational-writing`，中文表达查 `writing-style:chinese-prose`。本文件只写团队约束，以及和通用规范冲突时的裁定。
 >
 > - 仓库级流程：[`plugin-development.md`](plugin-development.md)；配置载体：[`plugin-config.md`](plugin-config.md)
 > - 裁定史：`docs/topics/20261021-plugin-development-notes.md`
 
-## 一、形态与选型
+## 形态与选型
 
 模式匹配 / bash 能做 → hook 型；纯手动入口 → command 型；LLM 语义、需被 agent 或流程加载 → skill 型；工具 / 服务读写 → CLI 型（skill + `scripts/`，不注册 MCP）；进程内事件 / 界面 / 交互确认 / 遥测 → mod 型；兼有则混合。
 
@@ -23,7 +23,7 @@ paths:
 - CLI 型 skill 开头 `command -v <tool>` 前置检查，缺失给安装指引，不静默跳过、不伪造结果。
 - 连接信息从项目配置载体读取，不进仓库；需要 MCP 的用户按上游文档自行在项目 `.mcp.json` 配置，插件 README 指路。
 
-## 二、hook 型团队约束
+## hook 型团队约束
 
 - `hooks/hooks.json` 引脚本用 shell 形式，`${CLAUDE_PLUGIN_ROOT}` 双引号包路径，禁绝对路径；Windows 加 `"shell": "bash"` + `"onFailure": "continue"`。
 - 工具事件（PreToolUse / PostToolUse / PostToolUseFailure）的 matcher 覆盖 Bash 命令的必须带 PowerShell——无 Git Bash 的 Windows 不注册 Bash 工具。`if` 按工具限定，Bash / PowerShell 拆两组各写各的，防 ZCode 忽略 `if` 时双 handler 重复触发。
@@ -34,7 +34,7 @@ paths:
 - 不重复 L2 工具链：格式化 / 通用 lint 归项目 Gate，度量（crapper / mutator / dryer）归 `code-quality:quality-metrics`。
 - hook 包装器预检分支与引擎检查一一对应；每条 hook 行为配一条经过包装器的用例（喂 payload 给 `.sh`，断言退出码），见 `hooks-pitfalls` H30。机制与裁定见 `docs/topics/20261111-hook-reliability-and-gates.md`。
 
-## 三、mod 型团队约束
+## mod 型团队约束
 
 - `hooks/hooks.json` 的 `"modules": ["./<entry>.ts"]` + 入口 `export function register(on)` + `tests/*.test.ts`，可与 settings hooks 的 `hooks` 键共存。
 - observe 型必须 `next(e)` 直通 + `.catch` fail-open；全程 try/catch，UI 状态静默清理，禁阻塞事件链。
@@ -42,7 +42,7 @@ paths:
 - README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+）；ZCode 无进程内 mod，标注该侧降级；改完 `claude plugin test` 全绿。
 - 范式与坑见 `docs/topics/20261021-mod-development-notes.md`（开发前必读）。
 
-## 四、skill / command 团队约束
+## skill / command 团队约束
 
 - skill frontmatter：`name` / `description` / `allowed-tools`，可选 `argument-hint`（只写人话示例，禁开关语法）。
 - 可见性：用户会主动敲 `/` 的留可调；Claude 写代码时该自动引用的设 `user-invocable: false`；自闭环方法论可双角色（自动加载 + 留 `/` 调并配 `argument-hint`），不另造薄 command。
@@ -53,7 +53,7 @@ paths:
 - 多阶段 command 正文要求 TodoWrite 进度跟踪；编排类 command 开工预告人工决策点与重操作预估量，收尾给可直接粘贴的下一步命令；AskUserQuestion 单次 ≤4 题，headless 取默认并记 open items。
 - 随命令分发的参考文档放插件根 `references/`，随命令产出或由脚本复制的资产放插件根 `assets/`；两者都不放 `commands/` 子目录（会被解析成命名空间命令）。
 
-## 五、第三方收录
+## 第三方收录
 
 - 一个第三方 skill = 一个独立插件（`external_plugins/<上游 skill 名>/`）；同仓库 skill 家族用 `skills_root: true` 全家收录；`skills/` 内禁混装自研。
 - 非 skill 数据 / 资产库用 `target` 声明插件内落点，`exclude` / `flatten_files` 做机械变换。
@@ -63,22 +63,22 @@ paths:
 - 上游同步只用 `scripts/upstream.py`（check / update / diff），禁手工下载覆盖；更新后 bump + marketplace 逐字同步。
 - `author` 署上游作者（附 URL），LICENSE 随目录保留；README + plugin.json description 写明管什么、与哪些自研插件分工。
 
-## 六、上下文注入预算
+## 上下文注入预算
 
 - hook 单次注入 ≤20 行 / 2000 字符，只放结论与下一步；超限落 `.claude/logs/<来源>/`，注入只留路径与摘要。
 - 同一事实一次会话只完整注入一次，重复触发补一行状态。
 - skill / command 读长日志、截图、DOM 只带回结论与路径。
 - 工具输出先截断，全文落文件按需读，截断长度按工具定。
 
-## 七、失败静默（硬约束）
+## 失败静默（硬约束）
 
 hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 重定向；配置 / 凭据缺失、失败、超时一律静默 exit 0；curl 加 `--max-time`。
 
-## 八、配置载体
+## 配置载体
 
 见 [`plugin-config.md`](plugin-config.md)，此处不复述字段与语义。
 
-## 九、红线（团队特有）
+## 红线（团队特有）
 
 - 禁 hook command 写死绝对路径；禁 hook / mod 阻塞事件链。
 - 禁 frontmatter 列表用内联数组。
@@ -87,9 +87,9 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 - 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `harness:project-harness` 与 `harness:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
 - 其余写作、结构、引用、配置红线见 [`known-bad-patterns.md`](known-bad-patterns.md) 与 [`plugin-config.md`](plugin-config.md)。
 
-## 十、Checklist
+## Checklist
 
-组件自查门查 `component-authoring:component-design` 第七节；本仓提交前清单见 [`plugin-development.md`](plugin-development.md) 第五节。此处只加三项：
+组件自查门查对应类型设计 skill 的「自检」节；本仓提交前清单见 [`plugin-development.md`](plugin-development.md)「Checklist（提交前）」。此处只加三项：
 
 - [ ] `claude plugin validate plugins/<name>` 通过；manifest 与 marketplace 逐字一致。
 - [ ] 语料类改动先在单个组件上实测（重启后看 `/` 菜单与触发），再铺开。

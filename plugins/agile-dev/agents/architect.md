@@ -48,6 +48,7 @@ skills:
 
 ## 加载
 
+- 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`architecture:architecture`。
 - 写 story 契约、feature 基线或 D 决策时加载 `product-design:spec-design`；只出技术方案、接口或数据模型时不加载。
 - 判断 story 与契约边界时读 `product-design:requirements-design` 正文，不预载。

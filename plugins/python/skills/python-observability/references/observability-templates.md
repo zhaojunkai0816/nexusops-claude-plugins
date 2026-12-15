@@ -2,7 +2,7 @@
 
 按项目实际改模块路径（`app.core.logging`）与格式字段。
 
-## 一、logging 配置收口
+## logging 配置收口
 
 ```python
 import logging.config
@@ -27,7 +27,7 @@ LOGGING_CONFIG = {
 }
 ```
 
-## 二、trace_id 贯穿（filter + middleware）
+## trace_id 贯穿（filter + middleware）
 
 ```python
 import contextvars

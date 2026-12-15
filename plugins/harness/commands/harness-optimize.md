@@ -8,14 +8,14 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 
 一条命令完成优化：有 component-optimize 报告就直接用报告，没有就做快速审计；确认后落地，逐批复验。不把审计与落地拆成两个入口。
 
-## 一、开工
+## 开工
 
 - 加载 `harness:project-harness-component` 与 `harness:project-harness-architecture`（MANDATORY），取组件标准与结构迁移规则。
 - 用 TodoWrite 建六阶段：取数、分组、确认、落地、复验、收尾。进入置 in_progress，完成置 completed。
 - 开跑先预告决策点：优化范围、哪些建议要落地、删除与合并及 rules 语义修改逐项拍板；重操作先报量级。
 - `$ARGUMENTS` 当自由文本理解：给了报告路径就用它；点名组就只优化该组；说「只看方案」停在确认门。
 
-## 二、取数
+## 取数
 
 - 项目根必给。没给就用 AskUserQuestion 问一次；仍缺返回 `BLOCKED(缺项目根)`。
 - 报告来源按顺序取：
@@ -35,7 +35,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 只做报告或快速审计里有的项；范围外的问题记入收尾，不顺手改。
 - 完成判据：四组都有 findings 或「无发现」，每条带路径与证据。
 
-## 三、分组与确认
+## 分组与确认
 
 | 组 | 先确认什么 | 谁执行 |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 用户说「只看方案」时停在确认门，不请求动刀授权。
 - 完成判据：每组有「做 / 不做 / 待确认」结论。
 
-## 四、落地
+## 落地
 
 - 一次只改一类。逐文件 Read 后 Edit，禁脚本批量替换。
 - 结构组按 `project-harness-architecture` 的 expand-contract 顺序执行；每步保留旧资产直到新资产验证通过。
@@ -67,7 +67,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 不改源码、不改插件缓存。挂载插件只记改进候选，不碰插件目录。
 - 完成判据：确认项全部落地，或明确记录未做原因。
 
-## 五、复验
+## 复验
 
 - 每批改完跑对应检查：
 
@@ -92,7 +92,7 @@ unverified: 没做的复验
 
 - 完成判据：已落地项有复验结果；未做项有原因。
 
-## 六、门控与失败
+## 门控与失败
 
 - 三态：`PASS`、`FAIL(原因)`、`SKIP(原因)`。`SKIP` 细分替代补验、未验、不适用。
 - 单个执行者失败：该组标「未验」，其余继续；全部失败才停。
@@ -100,7 +100,7 @@ unverified: 没做的复验
 - 停下问人的条件：删除、合并、改名、rules 语义修改、范围变化、报告目录不可写。
 - 扫描失败、CLI 缺失、无数据如实标注，不编造结论。
 
-## 七、收尾
+## 收尾
 
 - 第一句给结论：方案已出、已落地 N 项、或仍有待确认；点出最高风险。
 - 给 `apply.md` 与残余 findings；下一步再跑 `/harness:component-optimize` 复评。

@@ -2,13 +2,13 @@
 
 > 触发判定（命中才读）：任务被中断、门控/失败循环反复不过、同向重试无进展、需换会话续做、guardian 上下文水位提醒或硬门触发后决定收手。
 
-## 一、落点与命名
+## 落点与命名
 
 - 一律落 `.claude/handoff/`（整目录 gitignore、guardian 预算豁免，交接是会话过程状态不随任务散落）。
 - 文件名 `handoff-<yyyyMMddHHmmss>-<slug>.md`（时间戳前缀必填：4 位年、各字段补零，目录字典序即时间序，`ls` 与扫描一眼排对；`<slug>` 小写连字符）。
 - 一代一文件，`generation` 只增不减；脚本按目录内 `handoff-*.md` 扫代。
 
-## 二、frontmatter（必填）
+## frontmatter（必填）
 
 ```yaml
 ---
@@ -35,7 +35,7 @@ unit: <单元 id | none>     # 可选：同上
 - 不变式：每条链任何时刻最多一个非 `superseded` 的文件（链头）。十代链 = 九个 `superseded` + 一个链头，SessionStart 只认链头，旧代不会被复活。
 - `to` 只作人读备注：认领状态由同目录 `.claims/<交接文件名>.json` 侧车记录（SessionStart 注入时认领，`spawn` 预认领；TTL 过期可接管，手动接管用 `handoff.sh release <file>`）。
 
-## 三、模板（正文固定三节，其余按需）
+## 模板（正文固定三节，其余按需）
 
 ```markdown
 # HANDOFF — <一句话任务>
@@ -47,7 +47,7 @@ Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 
 ## What is true        已验证的事实，每条附验证方式（命令 + 输出要点）
 ## What is done        已完成的改动，path:line + 验证方式；已提交的给 commit hash
-## Agents              按需：在飞/已完成的子代理：名字、状态、产物落点（见五的两种接手形态）
+## Agents              按需：在飞/已完成的子代理：名字、状态、产物落点（见「子代理的两种接手形态」）
 ## Executions          按需：长耗时工具/后台任务的执行记录（命令、状态、产物路径）
 ## What is ruled out   已排除的假设及证据 ← 本模板最有价值的一节（必填）
 ## Where it broke      错误签名（掩码后）、出现次数、最后的命令与输出要点
@@ -57,7 +57,7 @@ Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 
 校验只认 `What is ruled out` / `Next move` / `Do not` 三节；`Agents` / `Executions` 等按实际情况写，没有就省略，别为凑格式空跑。
 
-## 四、拉起与校验
+## 拉起与校验
 
 ```bash
 bash plugins/guardian/scripts/handoff.sh new <slug>               # 生成骨架（frontmatter 代数/commit/脏声明已算好）
@@ -84,7 +84,7 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 
 跑过长耗时命令或后台任务时，在 `Executions` 记一行实际状态与产物路径（命令、running/done/unknown、产物）。接手时先看产物是否已存在，再决定是等、直接消费还是重跑；不确认状态就一律重跑等于浪费。
 
-## 五、子代理的两种接手形态
+## 子代理的两种接手形态
 
 子代理不能跨主会话进程存活：spawn 拉起的后继是新进程，原子代理必死；compact 接手是同一会话，子代理还活着。Agents 节按形态写清处置：
 
@@ -93,7 +93,7 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 
 主会话退出前先收割全部后台子代理产出落盘，再写交接；这是 Agents 节的第一条纪律。
 
-## 六、止损
+## 止损
 
 - 代数上限 `HANDOFF_MAX_GENERATIONS`（默认 5），超过拒绝拉起。
 - 相邻两代 `commit` 相同判空转，拒绝拉起。
@@ -101,7 +101,7 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 - 方向证据不足、需要用户拍板或原假设不成立：接手会话把交接标 `status: blocked` 停手，等人工处置；不猜着继续。
 - guardian 70% 硬门在交接文件出现后自动放行；PreCompact 兜底同一压缩窗口只拦一代。
 
-## 七、写法纪律
+## 写法纪律
 
 1. User ask 保留原话：用户原始需求与关键约束逐字或近逐字段保留（尤其「腿脚不好」这类口语约束），不改写成自己的总结；约束丢失比事实丢失更致命。
 2. What is ruled out 必填：每个被证伪的方向一行（假设 → 排除证据），哪怕只排除了一条也比空着强。

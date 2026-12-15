@@ -137,6 +137,22 @@ nexusops:
           - 已废弃
         plugins/component-cli/skills/component-cli/references/extraction-pipeline.md:
           - deprecated
+          # 变更条目 emoji→类型映射是上游提交约定数据，非判定符号（repo-output-badge 文档面）
+          - 🐞
+          - 🛠
+          - 🔥
+          - 💄
+          - ⚡
+          - 🗑
+          - 💥
+        # 外部工具文档用符号标注 API 权限属性，属数据非判定（repo-output-badge 文档面）
+        external_plugins/ima/skills/ima-skill/references/notes-api.md:
+          - 🔒
+        external_plugins/ima/skills/ima-skill/references/knowledge-base.md:
+          - ✓
+        external_plugins/ima/skills/ima-skill/references/knowledge-base-api.md:
+          - 🔒
+          - 🌐
         plugins/java/skills/java-coding-style/references/java-pitfalls.md:
           - deprecated
           - Deprecated

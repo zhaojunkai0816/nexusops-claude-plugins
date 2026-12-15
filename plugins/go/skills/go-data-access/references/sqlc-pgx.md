@@ -2,7 +2,7 @@
 
 > 写数据层、配 sqlc、处理事务与批量时读。项目已有生成目录与命名时跟随项目。
 
-## 一、sqlc.yaml（v2）
+## sqlc.yaml（v2）
 
 ```yaml
 version: "2"
@@ -30,7 +30,7 @@ sql:
 go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate
 ```
 
-## 二、查询文件
+## 查询文件
 
 ```sql
 -- name: GetIssue :one
@@ -61,7 +61,7 @@ WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL;
 
 要点：显式列、工作区过滤、游标分页、`execrows` 拿影响行数判冲突。
 
-## 三、事务
+## 事务
 
 ```go
 type IssueService struct {
@@ -96,7 +96,7 @@ func (s *IssueService) Close(ctx context.Context, wsID, issueID string) error {
 }
 ```
 
-## 四、批量查询（防 N+1）
+## 批量查询（防 N+1）
 
 ```sql
 -- name: ListLabelsByIssueIDs :many
@@ -114,7 +114,7 @@ for _, l := range labels {
 }
 ```
 
-## 五、批量写
+## 批量写
 
 ```go
 rows := make([][]any, 0, len(items))
@@ -130,7 +130,7 @@ n, err := pool.CopyFrom(ctx,
 
 小批量也可用 `INSERT ... VALUES (...), (...)`。
 
-## 六、乐观锁
+## 乐观锁
 
 ```sql
 -- name: UpdateIssueOptimistic :execrows
@@ -145,7 +145,7 @@ if err != nil { return fmt.Errorf("update: %w", err) }
 if n == 0 { return ErrVersionConflict } // handler 映射 409
 ```
 
-## 七、连接池
+## 连接池
 
 ```go
 cfg, err := pgxpool.ParseConfig(dsn)
@@ -164,7 +164,7 @@ if err := pool.Ping(ctx); err != nil {
 }
 ```
 
-## 八、错误判定
+## 错误判定
 
 ```go
 if errors.Is(err, pgx.ErrNoRows) {

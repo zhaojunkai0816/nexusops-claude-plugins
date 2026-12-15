@@ -8,7 +8,7 @@ paths:
 
 # Go 并发与生命周期纪律
 
-## 一、所有权与三条铁律
+## 所有权与三条铁律
 
 谁创建 goroutine，谁负责让它退出并等它结束。
 
@@ -16,7 +16,7 @@ paths:
 2. 每个 goroutine 都要有等待方式：`errgroup.Wait()`、`sync.WaitGroup.Wait()` 或 `<-done`；起了不等就是泄漏。
 3. 并发写共享状态必须同步：mutex、channel、atomic 三选一；map 并发写直接 fatal。
 
-## 二、context
+## context
 
 - 入口用 `signal.NotifyContext` 或 `r.Context()` 创建，一路传到 IO 边界。
 - `ctx` 作第一个参数传递，不存进 struct。
@@ -24,7 +24,7 @@ paths:
 - 调用前检查 `ctx.Err()`，不对已取消的 ctx 做重活。
 - 只有 `main` 或独立的明确后台任务可以新建 `context.Background()`。
 
-## 三、errgroup
+## errgroup
 
 并行子任务遇到首错就取消全部，用 `SetLimit` 把在途 goroutine 数量钉死：
 
@@ -44,7 +44,7 @@ if err := g.Wait(); err != nil {
 - 需要收集全部结果而不是首错时，改用 channel 加 WaitGroup，每个结果里带错误。
 - 需要单飞、限流、并发安全缓存、原子计数或排查泄漏时读 [patterns.md](references/patterns.md)；只用基础 errgroup 或 worker pool 时不加载。
 
-## 四、channel
+## channel
 
 - 关闭责任只归发送方。
 - 用 `chan<-`、`<-chan` 表达方向。
@@ -53,7 +53,7 @@ if err := g.Wait(); err != nil {
 - 传指针或 ID，不传大对象。
 - 不用 channel 做锁，互斥用 `sync.Mutex`。
 
-## 五、worker pool 与背压
+## worker pool 与背压
 
 worker 数按下游容量从配置取，不是越多越快；过多并发打爆下游，还加剧调度抖动。生产端在队列满时要阻塞或降级，不能无限入队，否则背压变成内存增长。关闭顺序固定：停生产、关 jobs、等 worker、关 errCh、读 errCh。消费循环的最小团队形：
 
@@ -77,14 +77,14 @@ for {
 }
 ```
 
-## 六、定时器与泄漏
+## 定时器与泄漏
 
 - `time.Tick` 不可停止，用 `time.NewTicker` 并 `defer ticker.Stop()`。
 - `context.WithTimeout` 不 cancel 会泄漏 timer，记得 `defer cancel()`。
 - 每个长生命周期 goroutine 在退出时释放它持有的 ticker、timer、订阅与连接。
 - `httptest.Server`、`grpc.Server`、`sql.DB`、`pgxpool.Pool` 在测试与进程退出时关闭。
 
-## 七、竞态检测
+## 竞态检测
 
 ```bash
 go test -race ./...
@@ -95,7 +95,7 @@ go build -race ./...
 - `-race` 依赖 CGO 竞态运行时；`CGO_ENABLED=0` 或交叉编译的构建要另设一个开 CGO 的 job，否则检测器没编进去，跑出来的「通过」是假阴性。
 - 竞态报告是真 bug，不要用 sleep 或重试掩盖。
 
-## 八、优雅停机
+## 优雅停机
 
 ```go
 ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -114,7 +114,7 @@ if err := g.Wait(); err != nil && !errors.Is(err, context.Canceled) {
 - `http.Server.Shutdown` 要给超时，超时后再 `Close`。
 - 后台任务把 `ctx.Done()` 当作唯一退出信号，不用全局 flag 轮询。
 
-## 九、反模式
+## 反模式
 
 - 无界 `g.Go`：万级任务瞬间起万级 goroutine，内存与调度一起失控。
 - 关闭顺序反了：生产端还在发送就关 jobs，或 worker 还在发送就关 errCh，都会 `send on closed channel` panic 并丢错误。

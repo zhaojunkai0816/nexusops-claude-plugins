@@ -2,7 +2,7 @@
 
 > 代码只消费生成物，不直接读令牌源文件。
 
-## 一、文件结构
+## 文件结构
 
 ```json
 {
@@ -52,7 +52,7 @@
 - 引用形式：`{colors.primary}` / `{typography.body-sm}` / `{rounded.md}` / `{spacing.md}` / `{layout.form}` / `{density.control}`。
 - 禁引用其他组件（防循环）。
 
-## 二、校验与生成
+## 校验与生成
 
 脚本随 `ui` 插件分发，初始化时原样拷贝到项目 `scripts/design-tokens.mjs`，项目自包含，CI 不依赖插件安装。
 
@@ -71,7 +71,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 
 生成物带 `AUTO-GENERATED` 头，禁手改。重建只走 `generate`。
 
-## 三、代码怎么用
+## 代码怎么用
 
 - CSS：全局 CSS import 生成物。
 - Tailwind 4 下用语义类（`bg-primary` / `text-ink` / `rounded-md` / `font-body` / `text-body`）。
@@ -79,7 +79,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
   - 用于 className 表达不了的场景（图表配置、canvas、第三方组件 props）。
 - 组件 / 样式里不写令牌裸值，值只能来自生成物。
 
-## 四、漂移门
+## 漂移门
 
 - `package.json` 增加 `tokens:generate` / `tokens:check`。
 - lint 阶段必跑 `pnpm tokens:check`。
@@ -87,14 +87,14 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 - pre-commit / CI 跑 `check`，漂移即拦。
 - 改令牌唯一流程：改 JSON → `pnpm tokens:generate` → 跟进受影响组件 → JSON 与生成物一起提交。
 
-## 五、与 DESIGN.md / 预设卡
+## 与 DESIGN.md / 预设卡
 
 - `DESIGN.md` 保留：视觉母题、方向、`preset:` 锚定理由、组件语义说明，以及「版式骨架」决策（页面宽度、列表形态、页头形态、密度档位）；不写具体令牌值。
 - 版式骨架的数值落 `layout` / `density` 组；DESIGN.md 只写决策与理由，值以 JSON / 生成物为准。
 - 预设卡（`ui-style-presets`）只提供视觉值：颜色、字体层级、圆角、组件形态。营销面卡的 Layout、节距与容器宽不转写进 JSON。
 - 令牌值只认 JSON / 生成物，前端代码、评审、测试不读 DESIGN.md 取值。
 
-## 六、存量迁移
+## 存量迁移
 
 1. DESIGN.md frontmatter 的令牌键原样搬进根 `design-tokens.json`。
    - 搬运键：`colors` / `typography` / `rounded` / `spacing` / `layout` / `density` / `components` / `preset`。
@@ -105,7 +105,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 6. 加 `tokens:check` 到 lint 或 pre-commit。
 7. `scripts/design-tokens.mjs` 是机械件：项目对账时与插件现行版本逐字比对，不同默认覆盖。
 
-## 七、多前端布局
+## 多前端布局
 
 - 单应用：根 `design-tokens.json` + `src/styles/generated/`。
 - Monorepo：根 JSON 唯一，每个前端各自生成到自己的 `src/styles/generated/`，前端各自跑一次 `check`。
