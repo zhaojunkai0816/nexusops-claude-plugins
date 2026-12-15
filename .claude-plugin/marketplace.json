@@ -168,7 +168,7 @@
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集 + 需求文档守卫 hook：文档分流/spec 契约边界/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 交付链角色按需加载",
-      "version": "1.12.4"
+      "version": "1.12.5"
     },
     {
       "name": "agile-dev",

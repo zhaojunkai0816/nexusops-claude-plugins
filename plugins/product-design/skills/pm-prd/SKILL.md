@@ -28,11 +28,12 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 
 ### 第一步：解析 epic 需求
 
-只收敛四件事：
+只收敛五件事：
 
 - 一句话定位 epic 做什么，例如「认证管理等于验明身份，加上登录后的个人身份维护」。
 - 背景写现状痛点、不做的代价和做的时机，各一句。
 - 目标用户用「角色、特征和场景」卡片，不写「所有用户」。
+- 成功指标：一句可度量的结果（指标 + 目标值 + 观测窗），如「上线后 2 周 7 日回访率 ≥ X%」；缺数据写「[指标待确认]」，不写「体验更好」。写进 epic 的 `description`，不新增字段、不进 story AC。
 - epic 边界列出归属与不归属，不归属的指到对应 epic 或层。
 
 ### 第二步：划分 feature
@@ -68,7 +69,7 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 
 内容约定：
 
-- 待确认事项在 epic 级载体维护，story 不重复登记。story 专属未决点才写在该 story。
+- 待确认事项在 epic 级载体维护，每条标负责人与阻塞性（阻塞 / 非阻塞）；story 不重复登记。story 专属未决点才写在该 story。
 - 能验收的跨 feature 约束写成对应 story 的 AC（与普通 AC 同一验收口径），不再单列 epic 级规则。
 - story 级 AC（含精确取值）由 `/product-design:pm-story-split` 产出并带 story ID 前缀。
 - 实现顺序写 `epics[].order`，一项一个 story ID；批次说明或补充说明另写，禁止在单项内串联多个 ID。
@@ -116,10 +117,11 @@ features/
 - 仅说「写个 PRD」：追问 epic 做什么业务、覆盖哪些功能域，给示例引导。
 - feature 划分不清：按业务边界给候选划分，标「待用户确认」再落盘。
 - 需求太大，feature 超过 6 个：建议拆为多个 epic，先定 epic 边界。
+- 缺成功指标且无法从背景推断：写「[指标待确认]」进 epic 级待确认事项，不臆造目标值。
 
 ## 生成后调整
 
-- 用户调整背景、目标、边界：只改 `features.json` 对应条目，不动 feature 枚举。
+- 用户调整背景、目标、成功指标、边界：只改 `features.json` 对应条目，不动 feature 枚举。
 - 增 feature：在对应 epic 的 `features[]` 加对象条目，建 `feature-<name>/` 目录与 `.gitkeep`，同步 `epics[].order`。
 - 删 feature：先确认该 feature 下已拆 story 的处置，再删目录与 `epics[].features[]` 条目。
   - story 迁到其他 feature 或标待确认，不直接删用户产出。
