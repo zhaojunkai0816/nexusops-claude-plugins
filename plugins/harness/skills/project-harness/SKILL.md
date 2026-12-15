@@ -16,7 +16,7 @@ user-invocable: false
 - `.claude/rules/` 三份薄规则，单文件不超过 150 行：`verification-gates.md`（门禁与真实命令）、`collaboration-contract.md`（协作契约）、`known-bad-patterns.md`（红线精选与索引）。会话自动加载，每行都要挣得位置。
 - `.claude/pitfalls/<stack>-pitfalls.md` 放完整陷阱清单，按需读；rules 只留红线与索引。
 - `docs/` 是知识库：`docs/README.md` 只做目录表与知识地图，正文档按域分目录，目录按需创建。
-- `scripts/` 承载全部确定性操作：构建、检查、测试、起服务、门禁。规则与文档只写脚本入口，不写裸命令。
+- `scripts/` 承载常驻确定性操作：构建、检查、测试、起服务、门禁。一次性测量、盘点与审计脚本落 `.claude/reports/<插件>/`，不入库、不挂门禁。规则与文档只写脚本入口，不写裸命令。
 - `MEMORY.md` 与 `.claude/memory/` 放本地记忆，gitignore；`project.yaml` 三件套放配置；`.claude/commands/project-workspace.md` 是新成员的一次性初始化命令。
 
 同一事实只留一个载体，其他载体写一行指针：

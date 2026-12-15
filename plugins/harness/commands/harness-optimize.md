@@ -12,7 +12,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 
 - 加载 `harness:project-harness-component` 与 `harness:project-harness-architecture`（MANDATORY），取组件标准与结构迁移规则。
 - 用 TodoWrite 建六阶段：取数、分组、确认、落地、复验、收尾。进入置 in_progress，完成置 completed。
-- 开跑先预告决策点：优化范围、哪些建议要落地、删除与合并及 rules 语义修改逐项拍板；重操作先报量级。
+- 开跑先预告决策点：优化范围、哪些建议要落地、逐项拍板项（删除、合并、改名、rules 语义修改、新增或修改门禁）、重操作量级。
 - `$ARGUMENTS` 当自由文本理解：给了报告路径就用它；点名组就只优化该组；说「只看方案」停在确认门。
 
 ## 取数
@@ -52,7 +52,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 上下文/rules 组只改报告里的最小修法；项目版规则是运行时真相源，不整体替换。
 - docs 组批量整理走 `/harness:knowledge` 的 organize 或 curate 模式；单篇改写由 `harness:knowledge-author` 起草。
 - 组件组由 `component-authoring:designer` 按返工项修改；两轮不过停下问人。
-- 用 AskUserQuestion 分批确认，单次最多 4 题；删除、合并、改名、rules 语义修改逐项拍板。
+- 用 AskUserQuestion 分批确认，单次最多 4 题；删除、合并、改名、rules 语义修改、新增或修改门禁逐项拍板。
 - 用户说「只看方案」时停在确认门，不请求动刀授权。
 - 完成判据：每组有「做 / 不做 / 待确认」结论。
 
@@ -65,6 +65,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 组件组派 `component-authoring:designer` 修改，改完派 `harness:component-reviewer` 复评；两轮不过停下。
 - 派每个 agent 都给六项：目标、输入路径、输出契约、完成判据、停止条件、允许改动范围。返回按状态码分流，大产物落文件，主会话只收路径与摘要。
 - 不改源码、不改插件缓存。挂载插件只记改进候选，不碰插件目录。
+- 脚本落点按用途定死：常驻门禁脚本（被 verify、hook 或 CI 反复调用）进 `scripts/`；一次性测量、扫描与优化过程脚本进 `<报告目录>`（`.claude/reports/harness/<日期>/`，整根 gitignore），不入库、不挂门禁。
 - 完成判据：确认项全部落地，或明确记录未做原因。
 
 ## 复验
@@ -80,6 +81,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/architecture-scan.py" --root <项目根> 
 - 组件机检用 Glob 定位 `**/component-authoring/scripts/check.py`，找到就对目标跑；找不到标「未验」。
 - 组件组复评由 `harness:component-reviewer` 做；结构组复跑 `architecture-scan`。
 - 检查失败返工上限两轮；超限停下问用户，不无限重试。
+- 新增或修改门禁后过三问：拦的是哪个真实故障、历史发生过几次、为什么评审拦不住。任一答不上来，就撤出 `scripts/` 与 verify 链路，降级为报告项。
 - 复验结果写 `<报告目录>/apply.md`，固定字段：
 
 ```text
@@ -97,7 +99,7 @@ unverified: 没做的复验
 - 三态：`PASS`、`FAIL(原因)`、`SKIP(原因)`。`SKIP` 细分替代补验、未验、不适用。
 - 单个执行者失败：该组标「未验」，其余继续；全部失败才停。
 - 同一阶段重派上限 1 次；仍失败就停下问用户。
-- 停下问人的条件：删除、合并、改名、rules 语义修改、范围变化、报告目录不可写。
+- 停下问人的条件：删除、合并、改名、rules 语义修改、新增或修改门禁、范围变化、报告目录不可写。
 - 扫描失败、CLI 缺失、无数据如实标注，不编造结论。
 
 ## 收尾
