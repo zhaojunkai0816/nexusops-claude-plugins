@@ -54,7 +54,7 @@
 
 ## 注释门（必配，构建期强制）
 
-- 根目录落 `checkstyle-comments.xml`：从本 skill 的 [`checkstyle-comments.xml`](../assets/java/checkstyle-comments.xml) 原样拷贝（正典随本标准维护，禁现场改规则）；基线更新后用现行文件覆盖旧文件，存量旧注释随重构自然淘汰。注释规则 C1–C12 与语义 S1–S8 见 `java:java-coding-style` 的注释规范。
+- 根目录落 `checkstyle-comments.xml`：从本 skill 的 [`checkstyle-comments.xml`](../assets/java/checkstyle-comments.xml) 原样拷贝（正典随本标准维护，禁现场改规则）；基线更新后用现行文件覆盖旧文件，存量旧注释随重构自然淘汰。注释规则 C1–C12 与语义纪律见 `java:java-coding-style` 的注释规范。
   - 旧基线机检：`java-comment-baseline`（CLI ≥ 8.4.0）报 `authorFormat` / `WriteTag @date` 等旧配置，命中即用现行文件覆盖。
 - 根 pom 绑 `maven-checkstyle-plugin` 3.6.0 到 `validate` 阶段：
 
