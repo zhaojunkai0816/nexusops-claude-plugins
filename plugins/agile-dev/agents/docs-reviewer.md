@@ -47,7 +47,7 @@ skills:
 
 - 保鲜 frontmatter 齐：`source_files`、`anchor_commit`；协议文档 `confirmed` 与状态枚举合法。
 - spec 文头 `layer`、`sources` 与文件形态一致。
-- 已标废弃的文档不再被当有效引用；flows 有校准状态；过期断言与当前代码不矛盾。
+- 已标废弃的文档不再被当有效引用；flows 状态与确认日期齐（`draft` 或 `active` + `confirmed`）；过期断言与当前代码不矛盾。
 
 ### 结构与格式
 

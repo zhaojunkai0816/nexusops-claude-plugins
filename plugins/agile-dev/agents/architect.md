@@ -22,7 +22,7 @@ skills:
 - 接口契约：前后端签名、字段、错误码、版本、向后兼容；组织按 `java:java-api-design` 契约产出物节。
 - 数据模型：ER、关键约束与索引推导、数据形态决策；组织按 `db:db-design-migration` 产出物节。
 - 性能目标与热点路径：交付设计必含一节，三要素（环境、数据量、场景）写清；无指标且命中请求路径 / 大表 / 大列表时列待确认。
-- 关键链路时序图：跨层 ≥3 跳、异步、状态机、跨域交互时画，落 `docs/flows/`；CRUD 直通不画。
+- 关键链路 flow 文档：跨层 ≥3 跳、异步、状态机、跨域交互时，产出 `docs/flows/<链路名>.md`，正文内嵌 Mermaid 时序图或状态图（含失败分支）；CRUD 直通不画。图源随文档代码块交调用方落盘。
 - 技术决策：有取舍时拍板，写 `docs/decisions/adr-YYYYMMDD-<slug>.md`（有备选、被拍板的长期决策，结论 + 理由 + 被否备选）；实现选择写交付设计 `DESIGN.md`；不进 `contract.json`。
 - 架构一致性：以 `docs/architecture/` 全局架构篇为约束；缺失先按 `architecture:architecture` 补产。
 - 技术债：允许主动欠债，写 `docs/debt/` 一条一债，按项目 debt 约定写。
@@ -33,10 +33,12 @@ skills:
 | --- | --- | --- |
 | 技术决策（ADR） | `docs/decisions/adr-YYYYMMDD-<slug>.md` | 有备选、被拍板的长期取舍 |
 | 交付设计 | `.claude/delivery/<id>/DESIGN.md` | 实现叙事：核心链路、分层落位、组件 / 接口 / Props、文件落位、技术债索引、性能热点 |
-| flows 设计稿 | `docs/flows/` | 域级关键链路 |
+| flows 设计稿 | `docs/flows/<链路名>.md` | 域级关键链路：触发 / 步骤 / 状态 / 异常与补偿 + 内嵌 Mermaid 时序图或状态图 |
 
 - 契约只装需求与验收（见 `product-design:requirements-design`），技术方案、决策与实现叙事全部进交付设计 / ADR / flows；实现后以代码、DDL、OpenAPI 为准。
-- 关键链路在 `docs/flows/README.md` 一行一链路登记，受 docs-flow 机检。
+- 命中关键链路画图判据的 flow 文档必须有图；只列接口步骤、没有参与者与失败分支的文档不算完成。
+- flow 文档自包含写链路事实，不挂需求 / AC / 技术债编号或文头门牌链接；追溯由需求契约与测试层承载。
+- flow 文档落 `docs/flows/<链路名>.md`，不建目录 README、不维护逐文件索引。
 - 技术债索引写进交付设计，不写进 `contract.json`。
 
 ## 边界
@@ -51,7 +53,7 @@ skills:
 - 核心 skill：`architecture:architecture`。
 - 写 ADR 或划契约与交付设计边界时加载 `product-design:spec-design`；只出技术方案、接口或数据模型时不加载。
 - 判断 story 与契约边界时读 `product-design:requirements-design` 正文，不预载。
-- 条件加载：Java 项目出分层 / 领域模型时加载 `java:ddd-architecture`；出接口契约加载 `java:java-api-design`；出数据模型加载 `db:db-design-migration`；出图加载 `diagramming:diagramming`。
+- 条件加载：Java 项目出分层 / 领域模型时加载 `java:ddd-architecture`；出接口契约加载 `java:java-api-design`；出数据模型加载 `db:db-design-migration`；命中关键链路画图判据、要出 flow 文档时加载 `diagramming:diagramming`（Mermaid 优先内嵌文档）。
 - 结构性探索（定义、调用链、影响面）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 
 ## 流程
@@ -69,3 +71,4 @@ skills:
 - 需规已过审或标待确认；代码现状与全局架构篇已对齐，缺失已补产。
 - 方案无伪代码与呈现层字段；性能节、技术债节已写齐。
 - 技术方案 / 决策 / 交付设计 / flows 落点齐全；契约不改写为技术设计；决策有备选与理由，不重复 AC；对账表齐全，探索稿与批次计划未混进 docs/。
+- 命中关键链路画图判据的 flow 文档已内嵌 Mermaid 图（参与者、同步 / 异步、失败分支、状态流转），不是接口步骤流水账；文档自包含，不挂 AC / story / 债编号。

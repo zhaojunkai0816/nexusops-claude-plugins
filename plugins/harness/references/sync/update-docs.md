@@ -99,7 +99,7 @@
 - 通用字段「可选但推荐」，ADR 决策人 / sop 负责人必填，判据见 `harness:project-knowledge` 的文头元数据节；同一字段 frontmatter 与 blockquote 两处重复 → 提示去重。
 - 来源/关联指向 `.claude/specs/`、`.claude/todo/`、`.claude/plans/` 等 gitignore 过程产物 → 提示改指 ADR / `docs/` 长期文档（clone 后不可见即死链）。
 - `状态: deprecated` 仍被目录表/知识地图或别的文档当有效引用 → 提示复核（改废弃指针 / 移出目录表 / 人工确认删除），不自动删。
-- `docs/flows/*.md` 缺文头「校准状态」（`设计稿` 或 `已校准（<日期>）`）→ 提示补。
+- `docs/flows/*.md` 为 `draft` 设计稿或 `active` 缺 `confirmed` 日期 → 提示补按码校准日期。
 
 ### 墓碑句清理
 
