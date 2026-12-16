@@ -63,8 +63,8 @@ Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 bash plugins/guardian/scripts/handoff.sh new <slug>               # 生成骨架（frontmatter 代数/commit/脏声明已算好）
 bash plugins/guardian/scripts/handoff.sh validate <file>          # 校验 frontmatter / commit / 脏声明 / 代数 / 关键节
 bash plugins/guardian/scripts/handoff.sh prompt <file>            # 校验通过后输出新会话可直接粘贴的续做提示词
-bash plugins/guardian/scripts/handoff.sh spawn <file>             # 认领并后台拉起后继会话（默认开启自动拉起）
-bash plugins/guardian/scripts/handoff.sh spawn <file> --force     # 手动拉起（开关为 0 或被他会话认领时显式接管）
+bash plugins/guardian/scripts/handoff.sh spawn <file>             # 显式手动认领并后台拉起后继会话（hook 不自动调用）
+bash plugins/guardian/scripts/handoff.sh spawn <file> --force     # 被他会话认领时显式接管
 bash plugins/guardian/scripts/handoff.sh release <file>           # 释放认领（上一个接手的会话已经结束）
 bash plugins/guardian/scripts/handoff.sh status                   # 列代际、状态、认领（含拉起方）
 bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输出「原会话 → 交接文件 → 接手会话」血缘链
@@ -78,7 +78,7 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 - 血缘：`lineage` 子命令与 `/guardian:status` 输出「原会话 → 交接 → 接手会话」链。spawn 审计、认领侧车与后继 SessionStart 日志三处都带父/子会话 id，可互相追溯。
 - 审计：validate / spawn / release / blocked 各写一行 `.claude/logs/handoff/<delivery>/events.jsonl`。
 - 结论出口：`status` 输出与 exit code 为唯一出口（0 成功 / 2 校验不过或被止损拦截 / 1 意外异常）。
-- 配置键（`HANDOFF_AUTOSPAWN` / `HANDOFF_MAX_GENERATIONS` / `HANDOFF_MAX_BUDGET_USD` / `HANDOFF_PERMISSION_MODE` / `HANDOFF_CLAUDE_BIN` / `HANDOFF_CLAIM_TTL`）见 [guardian README](../README.md) 配置表。
+- 配置键（`HANDOFF_MAX_GENERATIONS` / `HANDOFF_MAX_BUDGET_USD` / `HANDOFF_PERMISSION_MODE` / `HANDOFF_CLAUDE_BIN` / `HANDOFF_CLAIM_TTL`）见 [guardian README](../README.md) 配置表。
 
 ### 长耗时执行（可选）
 
@@ -109,5 +109,7 @@ bash plugins/guardian/scripts/handoff.sh lineage                  # 按代际输
 4. Do not 防复读：刚失败 N 次的同一动作写进这里，附失败次数。
 5. Agents 不留悬空句柄：每个子代理一行（名字 / 状态 / 产物路径 / 下一步谁接）；跨进程接手形态的产物没落盘就等于没做。
 6. Executions 记状态不记愿望：长耗时工具/后台任务写实际状态与产物路径，`done` 必须有可读产物；无法确认写 `unknown` 并注核实方式。
-7. 交接写完再结束/换会话；默认自动拉起后继（写完交接后执行 `spawn`），项目设 `HANDOFF_AUTOSPAWN=0` 时把交接路径告诉用户手动续接。
+7. 交接写完再结束/换会话；把交接文件路径告诉用户，由用户决定何时续接。用户明确要求「直接拉起」时才手动执行 `spawn`，hook 不自动拉起后继会话。
 8. 接手先判方向：先读 `What is ruled out` / `Do not`，再按 `What is true` / `Where it broke` 核对原方向是否还成立；证据不足、需要用户拍板或原假设不成立 → 标 `status: blocked` 停手，不猜着改。方向成立再动手，验证过的方向不重跑。
+
+子代理水位满时走的是「收敛 + 结构化返回」而不是 handoff：父会话收到结果后决定接受或重派新子代理，子代理不写交接文件、不拉起后继会话。

@@ -95,7 +95,6 @@ function run(root, args, env = {}) {
   const merged = {
     ...process.env,
     CLAUDE_PROJECT_DIR: root,
-    HANDOFF_AUTOSPAWN: '0',
     HANDOFF_CLAUDE_BIN: '',
     ...env,
   }
@@ -279,7 +278,6 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
   const { stub, out } = stubClaude()
   const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file], {
-    HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
     CLAUDE_CODE_CHILD_SESSION: '1',
@@ -312,19 +310,11 @@ test('spawn：拉起参数、环境清理、审计与 run card', () => {
   strictEqual(sessions.length, 1)
 })
 
-test('spawn：未开 HANDOFF_AUTOSPAWN 被拦', () => {
-  const { root, sha } = mkProject()
-  const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
-  const r = run(root, ['spawn', file])
-  strictEqual(r.code, 2)
-  ok(r.stderr.includes('HANDOFF_AUTOSPAWN'), r.stderr)
-})
-
 test('spawn：两代 commit 无变化判空转', () => {
   const { root, sha } = mkProject()
   writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const second = writeHandoff(root, 'handoff-20261119000002-b.md', { generation: '2', commit: sha })
-  const r = run(root, ['spawn', second], { HANDOFF_AUTOSPAWN: '1' })
+  const r = run(root, ['spawn', second])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('空转'), r.stderr)
 })
@@ -336,7 +326,7 @@ test('spawn：超过代数上限停止', () => {
     generation: '2',
     commit: 'none',
   })
-  const r = run(root, ['spawn', second], { HANDOFF_AUTOSPAWN: '1', HANDOFF_MAX_GENERATIONS: '1' })
+  const r = run(root, ['spawn', second], { HANDOFF_MAX_GENERATIONS: '1' })
   strictEqual(r.code, 2)
   ok(r.stderr.includes('代数上限'), r.stderr)
 })
@@ -394,12 +384,11 @@ test('validate：Executions 与 delivery/unit 不再强制', () => {
   strictEqual(r2.code, 0, r2.stderr)
 })
 
-test('spawn：默认自动拉起且不设预算上限', () => {
+test('spawn：手动调用不设预算上限', () => {
   const { root, sha } = mkProject()
   const { stub, out } = stubClaude()
   const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   const r = run(root, ['spawn', file], {
-    HANDOFF_AUTOSPAWN: null, // 删掉环境键，验证插件默认开启
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
   })
@@ -415,7 +404,6 @@ test('spawn：被他会话认领时拒绝', () => {
   const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
   const r = run(root, ['spawn', file], {
-    HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
   })
@@ -430,7 +418,6 @@ test('spawn：过期认领可接管', () => {
   const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-old', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString())
   const r = run(root, ['spawn', file], {
-    HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
   })
@@ -444,7 +431,6 @@ test('spawn --force：接管已认领交接', () => {
   const file = writeHandoff(root, 'handoff-20261119000001-a.md', { commit: sha })
   writeClaim(file, 'sid-a')
   const r = run(root, ['spawn', file, '--force'], {
-    HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
   })
@@ -463,7 +449,6 @@ test('release：释放认领后可拉起', () => {
   strictEqual(rel.code, 0, rel.stderr)
   ok(rel.stdout.includes('认领已释放'), rel.stdout)
   const r = run(root, ['spawn', file], {
-    HANDOFF_AUTOSPAWN: '1',
     HANDOFF_CLAUDE_BIN: stub,
     HANDOFF_STUB_OUT: out,
   })

@@ -14,6 +14,33 @@
             "statusMessage": "检查其他会话是否在改文件"
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Glob|WebSearch|WebFetch|Bash|PowerShell|Agent|Skill|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/guardian.sh\" subguard",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "检查子代理上下文水位"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/guardian.sh\" subagent",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "检查子代理上下文水位"
+          }
+        ]
       }
     ],
     "PostToolUse": [

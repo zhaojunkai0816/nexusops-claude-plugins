@@ -31,6 +31,13 @@ export const ACTION_LABELS = {
   'context-meter/handoff': '强制交接',
   'context-meter/handoff-hold': '已有交接放行',
   'context-meter/no-usage': '读不到上下文用量',
+  'subagent-context/observe': '子代理上下文水位观测',
+  'subagent-context/warn': '子代理上下文水位提醒',
+  'subagent-context/converge': '子代理上下文收敛提醒',
+  'subagent-context/critical': '子代理上下文临界提醒',
+  'subagent-context/deny': '子代理临界档拒绝扩展工具',
+  'subagent-context/stop-block': '子代理收尾拦截',
+  'subagent-context/stop-allow': '子代理收尾放行',
   'lint-post/pass': '检查通过',
   'lint-post/red': '检查发现问题',
   'lint-post/warn': '检查只有警告',
@@ -115,6 +122,14 @@ export function normalizeEntry(entry) {
       out.context_window_tokens = pick(entry.context_window_tokens, entry.window)
       out.context_window_source = pick(entry.context_window_source, entry.windowSource)
       break
+    case 'subagent-context':
+      out.agent_id = pick(entry.agent_id, entry.agentId)
+      out.agent_type = pick(entry.agent_type, entry.agentType)
+      out.context_percent = pick(entry.context_percent, entry.pct)
+      out.context_tokens = pick(entry.context_tokens, entry.tokens)
+      out.context_window_tokens = pick(entry.context_window_tokens, entry.window)
+      out.context_window_source = pick(entry.context_window_source, entry.windowSource)
+      break
     case 'test-signal':
       out.test_runner = pick(entry.test_runner, entry.runner)
       out.passed_test_count = pick(entry.passed_test_count, entry.passed)
@@ -179,6 +194,21 @@ export function describeEvent(entry) {
       if (action === 'handoff') return `强制交接：上下文 ${count(e.context_percent)}%，要求先写交接`
       if (action === 'handoff-hold') return `上下文 ${count(e.context_percent)}%，已有交接，放行`
       return `上下文 ${count(e.context_percent)}%（${count(e.context_tokens)}/${count(e.context_window_tokens)} tokens，窗口来源 ${text(e.context_window_source)}）`
+    case 'subagent-context': {
+      const who = text(e.agent_type) || text(e.agent_id)
+      if (action === 'deny')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，拒绝扩展工具 ${text(e.tool_name)}`
+      if (action === 'warn') return `子代理 ${who} 上下文水位提醒：${count(e.context_percent)}%`
+      if (action === 'converge')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，要求收敛收尾`
+      if (action === 'critical')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，临界收尾提醒`
+      if (action === 'stop-block')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，收尾拦截：要求结构化答复`
+      if (action === 'stop-allow')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，收尾放行`
+      return `子代理 ${who} 上下文 ${count(e.context_percent)}%（${count(e.context_tokens)}/${count(e.context_window_tokens)} tokens，窗口来源 ${text(e.context_window_source)}）`
+    }
     case 'test-signal':
       return `测试结果：${text(e.test_runner)}，通过 ${count(e.passed_test_count)} / 失败 ${count(e.failed_test_count)}`
     default:

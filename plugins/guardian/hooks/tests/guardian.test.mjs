@@ -1,7 +1,7 @@
 // guardian.test.mjs —— guardian 哨兵引擎测试（stdin 模拟 + 协议断言 + 异常留痕元检查）。
 import { test, after } from 'node:test'
 import { strictEqual, ok, doesNotThrow } from 'node:assert'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -960,6 +960,7 @@ test('上下文交接：mode=handoff 达硬门注入交接指令，无 active �
   ok(out.hookSpecificOutput.additionalContext.includes('handoff-'), '应给出交接文件命名')
   ok(out.hookSpecificOutput.additionalContext.includes('.claude/handoff/'), '应给出统一落点')
   ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求关键节模板')
+  ok(!out.hookSpecificOutput.additionalContext.includes('spawn <交接文件>'), '不再自动拉起后继会话')
   // 硬门：无 active 交接，下一轮仍拦（每轮拦到写完为止）
   const again = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
   ok(again.stdout.includes('不能空手结束'), `无交接时应反复拦截：${again.stdout}`)
@@ -1460,4 +1461,232 @@ test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', ()
     pcEnv(dir),
   )
   ok(JSON.parse(late.stdout).hookSpecificOutput.additionalContext.includes('另一个会话写入'))
+})
+
+// ── 子代理上下文水位（subguard / subagent）──────────────────────────────────────
+/** 在 dir 下按 host 布局造主 transcript 与子代理 transcript，返回两路径。 */
+function writeSubagentTranscript(dir, sidTag, agentId, tokens, opts = {}) {
+  const main = join(dir, `${sidTag}.jsonl`)
+  const sub = join(dir, sidTag, 'subagents', `agent-${agentId}.jsonl`)
+  mkdirSync(join(dir, sidTag, 'subagents'), { recursive: true })
+  writeFileSync(
+    main,
+    JSON.stringify({ type: 'user', message: { role: 'user', content: 'main' } }) + '\n',
+  )
+  const lines = [JSON.stringify({ type: 'user', message: { role: 'user', content: 'task' } })]
+  if (opts.compactPreTokens) {
+    lines.push(
+      JSON.stringify({
+        type: 'system',
+        subtype: 'compact_boundary',
+        compactMetadata: { trigger: 'auto', preTokens: opts.compactPreTokens },
+      }),
+    )
+  }
+  lines.push(
+    JSON.stringify({
+      type: 'assistant',
+      message: {
+        role: 'assistant',
+        model: opts.model || 'claude-test',
+        usage: {
+          input_tokens: 10,
+          cache_creation_input_tokens: 0,
+          cache_read_input_tokens: Math.max(0, tokens - 10),
+        },
+      },
+    }),
+  )
+  writeFileSync(sub, lines.join('\n') + '\n')
+  return { main, sub }
+}
+
+function subagentToolPayload(files, agentId, agentType, toolName, extra = {}) {
+  return {
+    hook_event_name: 'PreToolUse',
+    session_id: sid('sub'),
+    cwd: process.cwd(),
+    transcript_path: files.main,
+    agent_id: agentId,
+    agent_type: agentType,
+    tool_name: toolName,
+    tool_input: { file_path: 'x' },
+    ...extra,
+  }
+}
+
+function subagentStopPayload(files, agentId, agentType, extra = {}) {
+  return {
+    hook_event_name: 'SubagentStop',
+    session_id: sid('sub'),
+    cwd: process.cwd(),
+    transcript_path: files.main,
+    agent_id: agentId,
+    agent_type: agentType,
+    agent_transcript_path: files.sub,
+    stop_hook_active: false,
+    last_assistant_message: 'done',
+    ...extra,
+  }
+}
+
+test('子代理水位：60% 注入收敛提醒一次，回落 >10 点后重置', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-a', 'abc123', 650)
+  const first = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  const out = JSON.parse(first.stdout)
+  strictEqual(out.hookSpecificOutput.hookEventName, 'PreToolUse')
+  ok(out.hookSpecificOutput.additionalContext.includes('开始收敛'), first.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('65%'), first.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, undefined, '提醒不改变工具权限')
+
+  const again = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  strictEqual(again.stdout, '', '同档不重复提醒')
+
+  writeSubagentTranscript(dir, 'main-a', 'abc123', 350) // 回落 30 点，重置额度
+  runHook(GUARD, ['subguard'], subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'), env)
+  writeSubagentTranscript(dir, 'main-a', 'abc123', 700)
+  const converge = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  ok(
+    JSON.parse(converge.stdout).hookSpecificOutput.additionalContext.includes('收尾线'),
+    converge.stdout,
+  )
+
+  const log = readFileSync(streamPath(dir, sid('sub')), 'utf8')
+  ok(log.includes('"hook":"subagent-context"'), log)
+  ok(log.includes('"action":"warn"'), log)
+  ok(log.includes('"action":"converge"'), log)
+})
+
+test('子代理水位：85% 拒绝扩展类工具、放行 Write 类', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-b', 'def456', 900)
+
+  const write = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'def456', 'agile-dev:dev', 'Write'),
+    env,
+  )
+  const writeOut = JSON.parse(write.stdout)
+  strictEqual(writeOut.hookSpecificOutput.permissionDecision, undefined, 'Write 放行')
+  ok(writeOut.hookSpecificOutput.additionalContext.includes('90%'), write.stdout)
+
+  const read = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'def456', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  const readOut = JSON.parse(read.stdout)
+  strictEqual(readOut.hookSpecificOutput.permissionDecision, 'deny')
+  ok(readOut.hookSpecificOutput.permissionDecisionReason.includes('停止扩展调研'), read.stdout)
+  const log = readFileSync(streamPath(dir, sid('sub')), 'utf8')
+  ok(log.includes('"action":"deny"'), log)
+})
+
+test('子代理水位：发生过自动压缩按临界档处理', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-c', 'ghi789', 200, { compactPreTokens: 800 })
+  const r = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'ghi789', 'agile-dev:dev', 'Grep'),
+    env,
+  )
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
+  ok(out.hookSpecificOutput.permissionDecisionReason.includes('自动压缩'), r.stdout)
+})
+
+test('子代理水位：SubagentStop 70% 以上拦一次，stop_hook_active 放行', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-d', 'jkl012', 750)
+  const blocked = runHook(
+    GUARD,
+    ['subagent'],
+    subagentStopPayload(files, 'jkl012', 'agile-dev:dev'),
+    env,
+  )
+  const out = JSON.parse(blocked.stdout)
+  strictEqual(out.decision, 'block')
+  ok(out.reason.includes('证据路径') && out.reason.includes('未完成项'), blocked.stdout)
+  ok(out.reason.includes('75%'), blocked.stdout)
+
+  const allowed = runHook(
+    GUARD,
+    ['subagent'],
+    subagentStopPayload(files, 'jkl012', 'agile-dev:dev', { stop_hook_active: true }),
+    env,
+  )
+  strictEqual(allowed.stdout, '')
+
+  const log = readFileSync(streamPath(dir, sid('sub')), 'utf8')
+  ok(log.includes('"action":"stop-block"'), log)
+  ok(log.includes('"action":"stop-allow"'), log)
+})
+
+test('子代理水位：SubagentStop 低水位 / 内部 agent / warn 模式放行', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const low = writeSubagentTranscript(dir, 'main-e', 'low123', 400)
+  const rLow = runHook(GUARD, ['subagent'], subagentStopPayload(low, 'low123', 'Explore'), env)
+  strictEqual(rLow.stdout, '')
+
+  const high = writeSubagentTranscript(dir, 'main-f', 'inner1', 900)
+  const rInner = runHook(GUARD, ['subagent'], subagentStopPayload(high, 'inner1', ''), env)
+  strictEqual(rInner.stdout, '', 'agent_type 为空的内部 agent 跳过')
+
+  const rWarn = runHook(
+    GUARD,
+    ['subagent'],
+    subagentStopPayload(high, 'inner1', 'agile-dev:dev'),
+    ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'warn' }),
+  )
+  strictEqual(rWarn.stdout, '', 'warn 模式只记录不拦')
+})
+
+test('子代理水位：SubagentStop 检测到自动压缩也拦', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-g', 'cmp123', 200, { compactPreTokens: 800 })
+  const r = runHook(GUARD, ['subagent'], subagentStopPayload(files, 'cmp123', 'agile-dev:dev'), env)
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.decision, 'block')
+  ok(out.reason.includes('自动压缩'), r.stdout)
+})
+
+test('子代理水位：启动器 subguard 主会话载荷快退（无 agent_id 不启 Node）', () => {
+  const sh = new URL('../scripts/guardian.sh', import.meta.url).pathname
+  const r = spawnSync('bash', [sh, 'subguard'], {
+    input: JSON.stringify({
+      hook_event_name: 'PreToolUse',
+      session_id: 'x',
+      tool_name: 'Read',
+      tool_input: {},
+    }),
+    encoding: 'utf8',
+    timeout: 10000,
+  })
+  strictEqual(r.status, 0)
+  strictEqual(r.stdout, '')
 })

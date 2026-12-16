@@ -100,7 +100,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<item>.log
   - `User ask (verbatim)` 保留用户原话和关键约束。
   - 交接引用凭证用 `file:line`、日志路径、commit，不复述全文。
   - frontmatter 填 `delivery: <directory>`；正文不复制 `delivery.json` 的状态。
-  - 默认写完停下，给用户 `/agile-dev:director 继续 <directory>`；无人值守才由用户显式开 `HANDOFF_AUTOSPAWN=1` 或手动 `handoff.sh spawn`。详见 `references/handoff-integration.md`。
+  - 默认写完停下，给用户 `/agile-dev:director 继续 <directory>`；需要无人值守时由用户显式手动执行 `handoff.sh spawn <file>`，模型不得自行拉起。详见 `references/handoff-integration.md`。
 
 ## 敏感改动二次确认
 

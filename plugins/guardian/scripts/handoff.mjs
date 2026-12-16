@@ -6,14 +6,14 @@
 //   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全；
 //                             通过时把同链旧代自动置 superseded（每代落地只收口上一代）
 //   prompt <file>             校验通过后输出新会话可直接粘贴的续做提示词（同样收口旧代）
-//   spawn <file> [--force]    校验通过后认领并后台拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
+//   spawn <file> [--force]    校验通过后认领并手动拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
 //   release <file>            释放交接认领（手动接管入口）
 //   status [dir]              列交接代际、状态、认领（含拉起方）与后续工作
 //   lineage [dir]             按代际输出「原会话 → 交接文件 → 接手会话」血缘链
 //
-// 配置（nexusops.env，启动器已注入）：HANDOFF_AUTOSPAWN / HANDOFF_MAX_GENERATIONS /
+// 配置（nexusops.env，启动器已注入）：HANDOFF_MAX_GENERATIONS /
 // HANDOFF_MAX_BUDGET_USD / HANDOFF_PERMISSION_MODE / HANDOFF_CLAUDE_BIN / HANDOFF_CLAIM_TTL。
-// 默认自动拉起开启、单代预算默认不设上限；项目用 HANDOFF_AUTOSPAWN=0 关闭自动拉起，或用 HANDOFF_MAX_BUDGET_USD 设上限。
+// 单代预算默认不设上限，用 HANDOFF_MAX_BUDGET_USD 设上限；spawn 只由用户显式调用，hook 不自动拉起。
 // 退出码：0 成功；2 校验不过或被止损拦截；1 意外异常。
 import { spawn, spawnSync } from 'node:child_process'
 import {
@@ -399,17 +399,6 @@ function cmdSpawn(file, force) {
       handoff_id: meta.id,
       handoff_generation: generation,
       reason: 'max-generations',
-    })
-    return 2
-  }
-  const autospawnOff = envStr('HANDOFF_AUTOSPAWN', '1') === '0'
-  if (autospawnOff && !force) {
-    printErrors(['HANDOFF_AUTOSPAWN=0 已关闭自动拉起（需要拉起时加 --force）'])
-    audit(root, meta.delivery, {
-      event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
-      reason: 'autospawn-off',
     })
     return 2
   }

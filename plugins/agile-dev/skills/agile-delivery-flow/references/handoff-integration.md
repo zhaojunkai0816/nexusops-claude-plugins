@@ -15,9 +15,9 @@
 4. 停下，给用户 `/agile-dev:director 继续 <directory>`。
 5. 不调用 `handoff.sh spawn`。
 
-## 无人值守（显式 opt-in）
+## 无人值守（用户显式动作）
 
-- 开启：用户设项目 `project.yaml` 的 `nexusops.env.HANDOFF_AUTOSPAWN: "1"`，或手动 `handoff.sh spawn <file>`。模型不得自行决定。
+- 开启：由用户显式手动执行 `handoff.sh spawn <file>`。模型不得自行决定拉起；guardian 不再提供自动拉起开关或自动调用。
 - 前置：交付边界清楚、预算/代数上限已设、子会话有工作区权限、敏感确认与用户拍板点不会被跳过。
 - 子会话顺序：先读 handoff 的排除项与下一步，再跑 `/agile-dev:status <directory>` 读 `delivery.json`，从第一个未完成工作项继续。
 - 命中即停：敏感改动二次确认、需要用户拍板、3 轮返工、代数/预算上限、状态冲突无法用 git 判定。
@@ -36,7 +36,7 @@
 | 会话排除项、下一步、禁止动作 | handoff 正文 | 否 |
 | handoff 属于哪张卡 | handoff `delivery` 字段 | 否 |
 | 交接/拉起/认领事件 | `.claude/logs/handoff/<delivery>/events.jsonl` | 否 |
-| 无人值守开关 | `project.yaml` 的 `nexusops.env.HANDOFF_AUTOSPAWN` | 是 |
+| 拉起后继会话 | 用户显式执行 `handoff.sh spawn <file>` | 否 |
 | 「经过 N 次交接」叙事 | `SUMMARY.md` / `DECISIONS.md` 一行 | 是，可选 |
 
 查看某张卡的交接：`delivery_state.py show <directory>` 只读扫描，不落盘。
