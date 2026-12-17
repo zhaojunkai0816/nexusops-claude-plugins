@@ -1651,11 +1651,11 @@ try {
             .join('\n')
           text =
             `检测到 ${actives.length} 份 active 交接（异常，正常至多一份）：\n${listed}\n` +
-            `先用 \`${sh} activate .claude/handoff/<要保留的文件>\` 选定一份（其余自动置 superseded），再按它的 Next move 接手。`
+            `先用 \`${sh} activate .claude/handoff/<要保留的文件>\` 选定一份（其余自动置 superseded），再通读它的上下文按 Next move 接手。`
         } else {
           text =
             `有待续接的交接文件：.claude/handoff/${first.name}（来自会话 ${first.meta.from || '?'}）。\n` +
-            `接手第一步先跑 \`${sh} validate .claude/handoff/${first.name}\`（旧格式缺节按报错补齐）；通过后再读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就把 status 改为 blocked 停手，不猜着改。任务真完成把 status 改为 done；需要再交接就跑 \`${sh} new <slug>\` 写新一代（validate 通过后本代自动置 superseded）。`
+            `接手第一步先跑 \`${sh} validate .claude/handoff/${first.name}\`（旧格式缺节按报错补齐）；通过后先通读交接文件：User ask 的原始约束、What is true 的已确认结论与决定、What is ruled out 的排除项与 Do not，继承会话上下文后再按 Next move 接着做；方向不明或需要用户拍板就把 status 改为 blocked 停手，不猜着改。任务真完成把 status 改为 done；需要再交接就跑 \`${sh} new <slug>\` 写新一代（validate 通过后本代自动置 superseded）。`
         }
         sessionParts.push(text)
         logEvent(

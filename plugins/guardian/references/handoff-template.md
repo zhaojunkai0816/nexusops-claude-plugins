@@ -46,7 +46,7 @@ User ask (verbatim): <用户原话或关键约束原句；跨代交接必填，�
 Stopped by : loop | stuck | budget | boundary | manual
 Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 
-## What is true        已验证的事实，每条附验证方式（命令 + 输出要点）
+## What is true        本次讨论已确认的结论、决定与事实（含依据；代码事实附命令 + 输出要点）
 ## What is done        已完成的改动，path:line + 验证方式；已提交的给 commit hash
 ## Agents              按需：在飞/已完成的子代理：名字、状态、产物落点
 ## Executions          按需：长耗时工具/后台任务的执行记录（命令、状态、产物路径）
@@ -56,7 +56,9 @@ Budget used: <失败签名连败次数 / 已改文件数 / 关键预算占用>
 ## Do not              刚刚浪费掉预算的那件事——下一个会话禁止重复（必填）
 ```
 
-`agents` / `executions` / `where it broke` 按实际写，没有就省略。worktree 里未提交的工作把路径、分支与 HEAD 写进 `What is true`；接手先跑 `git status` 核对。
+`Agents` / `Executions` / `Where it broke` 按实际写，没有就省略。worktree 里未提交的工作把路径、分支与 HEAD 写进 `What is true`；接手先跑 `git status` 核对。
+
+`What is true` 是会话 A 传给会话 B 的上下文主体（讨论共识、决定、已验证结论），`What is ruled out` 记录被否掉的方向与证据；两节一起保证 B 不用重新问、重新推演，不只是记录代码改动。交接相当于跨会话的 compact：把对话里文件读不回来的上下文写成自包含摘要，B 继承后直接接着干。
 
 ## 校验（结构门禁）
 
@@ -77,7 +79,7 @@ bash plugins/guardian/scripts/handoff.sh status
 ## 接手纪律
 
 1. 先跑 `handoff.sh validate <file>`（旧格式缺节按报错补齐）。
-2. 读 `What is ruled out` / `Do not`，再按 `What is true` / `Where it broke` 核对原方向是否还成立。
+2. 先通读交接上下文：`User ask` 的原始约束、`What is true` 的已确认结论与决定、`What is ruled out` 的排除项与证据、`Do not`，再核对原方向是否还成立；不要只看 `Next move` 就动手。
 3. 证据不足、需要用户拍板或原假设不成立：把 `status` 改为 `blocked` 并写明卡点，停手；不猜着改。
 4. 方向成立再动手，验证过的方向不重跑。任务真完成把 `status` 改为 `done`；需要再交接就跑 `handoff.sh new` 写新一代（validate 通过自动收口本代）。
 
@@ -96,7 +98,8 @@ bash plugins/guardian/scripts/handoff.sh status
 ## 写法纪律
 
 1. `User ask` 保留原话：原始需求与关键约束逐字或近逐字段保留，不改写成自己的总结。
-2. `What is ruled out` 必填：每个被证伪的方向一行（假设 → 排除证据），确实没有写 `none`。
-3. `Next move` 必须可执行：给出具体文件/命令/参数，接手者第一步就能动手。
-4. `Do not` 防复读：刚失败 N 次的同一动作写进这里，附失败次数。
-5. 写完跑 `validate` 通过后再结束/换会话；把交接文件路径告诉用户，由用户决定何时续接。用户明确要求「直接拉起」时才 `spawn`。
+2. `What is true` 记上下文：把讨论中确认的结论、决定与依据写全（别只记代码改动），这是下一个会话继承的上下文主体。
+3. `What is ruled out` 必填：每个被证伪的方向一行（假设 → 排除证据），确实没有写 `none`。
+4. `Next move` 必须可执行：给出具体文件/命令/参数，接手者第一步就能动手。
+5. `Do not` 防复读：刚失败 N 次的同一动作写进这里，附失败次数。
+6. 写完跑 `validate` 通过后再结束/换会话；把交接文件路径告诉用户，由用户决定何时续接。用户明确要求「直接拉起」时才 `spawn`。
