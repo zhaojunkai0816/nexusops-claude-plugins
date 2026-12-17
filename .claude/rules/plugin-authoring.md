@@ -52,6 +52,8 @@ paths:
 - command frontmatter：`description` / `argument-hint` / `allowed-tools`，文件名即命令名；调用形态 = 命令 + 一段自由描述，`$ARGUMENTS` 当自由文本，禁 `--flag` 语法。
 - 多阶段 command 正文要求 TodoWrite 进度跟踪；编排类 command 开工预告人工决策点与重操作预估量，收尾给可直接粘贴的下一步命令；AskUserQuestion 单次 ≤4 题，headless 取默认并记 open items。
 - 随命令分发的参考文档放插件根 `references/`，随命令产出或由脚本复制的资产放插件根 `assets/`；两者都不放 `commands/` 子目录（会被解析成命名空间命令）。
+- 正文写任务与意图（探索代码库、定位实现、追踪调用链），工具名只进 frontmatter 或必须说明工具行为差异之处；禁「用 Grep / Glob 做 XX」式工具流水账。
+- 插件隔离：本插件正文不写其他插件的调用规程、参数与注意事项；项目级使用约定归项目 `AGENTS.md`（第三方工具 install 注入的受管块原样保留起止标记）。跨插件只保留必要的 `插件:skill` 名称引用。
 
 ## 第三方收录
 
@@ -62,6 +64,7 @@ paths:
 - `upstream.json` 必备：`upstream_repo` / `upstream_ref` / `upstream_path` / `vendored_sha`（path 级）/ `vendored_date` / `mirror` / `copy_extra`（LICENSE 必收）/ `replacements`。
 - 上游同步只用 `scripts/upstream.py`（check / update / diff），禁手工下载覆盖；更新后 bump + marketplace 逐字同步。
 - `author` 署上游作者（附 URL），LICENSE 随目录保留；README + plugin.json description 写明管什么、与哪些自研插件分工。
+- 收录后项目侧使用约定走官方 install 写入项目 `AGENTS.md` 的受管块（起止标记原样保留），不在插件正文或其他插件重复写。
 
 ## 上下文注入预算
 
