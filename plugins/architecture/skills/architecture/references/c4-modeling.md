@@ -160,7 +160,7 @@ deployment orderSystem "prod" "Production" {
 | 陷阱 | 后果 | 修正 |
 | --- | --- | --- |
 | 上下文图里出现数据库/队列 | 层级混乱 | 移到 container 视图 |
-| 容器图里画类/函数 | 过度细化 | 交给 CRG/代码 |
+| 容器图里画类/函数 | 过度细化 | 交给源码 |
 | 节点没有声明就引用 | DSL 解析失败 | 先声明再连边 |
 | 视图 `include *` 但模型为空 | 空图 | 先建模型 |
 | 边没有标签 | 读者不知关系 | 标 calls/reads/publishes 等 |

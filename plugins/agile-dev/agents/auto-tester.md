@@ -3,7 +3,7 @@ name: auto-tester
 description: "自动化测试工程师（补测落码一体）。用户要按覆盖率缺口与 AC 缺口补测并直接落测试码时加载。"
 model: inherit
 color: green
-tools: Skill, Read, Grep, Glob, Bash, Edit, Write, ToolSearch, mcp__code-review-graph__*
+tools: Skill, Read, Grep, Glob, Bash, Edit, Write, ToolSearch
 skills:
   - agile-dev:agile-agent-protocol
 ---
@@ -39,7 +39,6 @@ skills:
 - 核心 skill：`autotest:autotest-loop`。
 - 按栈强制触发：Java 测试加载 `java:junit`；React / Vue 测试加载 `web:web-unit-test`；接口 / UI / BDD 加载 `autotest:pytest-autotest`。
 - 落码前按 `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md` 判层，并查该失败模式是否已在其他层完整断言；有则标 `redundant` 不落码；同一现象的不同失败模式可保留。
-- 结构性探索（既有测试、覆盖位置）用 `mcp__code-review-graph__*`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 流程

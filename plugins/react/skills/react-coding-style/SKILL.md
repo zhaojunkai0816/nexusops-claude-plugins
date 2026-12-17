@@ -64,7 +64,7 @@ src/
 每批改完跑一遍 Gate，绿了再进下一批，不攒到最后；任一 Gate 红了就当场返工当前批。
 
 1. 类型检查和 lint（如 `pnpm type-check` 加 `pnpm lint`），只查改动面。
-2. 风险打分：项目接了 code-review-graph MCP 时用 `detect_changes` 对变更打风险分，否则人工审 diff。
+2. 风险打分：人工审 diff。
 3. 受影响单测：只跑受影响集（`vitest related --run <改动文件>` 或指定测试文件），全绿才算过。全量单测只在交付基线、公共契约或影响面不可判断时跑，内环不跑 `pnpm build`。
 4. 注释门，交付前自查：
    - 导出的函数、hook、组件、类有 JSDoc 与描述（`eslint-plugin-jsdoc` 在 lint 里强制存在性）。

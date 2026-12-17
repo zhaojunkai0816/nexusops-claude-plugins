@@ -16,7 +16,6 @@
 
 - 读配置：`nexusops-plugins config knowledge --format json`；缺失按内置默认，不阻塞。
 - 方法论加载 `harness:project-knowledge`：结构判定读其 `references/structure.md`，写法判定读其 `references/content.md`，六维判定读其 `references/audit.md`；Skill 工具不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/project-knowledge/references/`，reference 也读不到才标「未加载方法论，按通用方法执行」，不静默冒充。
-- CRG 可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep 与 Glob 并显式告知。
 - 先确保 `.claude/reports/.gitignore` 存在（`*` 与 `!.gitignore`）。
 
 ## 阶段 1 · 确定性检查（只读）
@@ -36,7 +35,7 @@ nexusops-knowledge 不可用时先装 `npm i -g @nexusops/plugins-knowledge`（N
 
 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:project-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准，不在此复制。
 
-- 覆盖分析用 CRG 取模块与链路清单，对照 `docs/services/` 与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本、CRG 为准，不算文档缺口。CRG 不可用则扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号。
+- 覆盖分析扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号，对照 `docs/services/` 与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本为准，不算文档缺口。
 - 深度契约按 `references/audit.md`「知识文档深度契约」逐文档类型核。
 
 ## 阶段 3 · 语义复核（可选，默认关）

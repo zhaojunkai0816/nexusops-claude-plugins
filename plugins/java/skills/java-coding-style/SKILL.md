@@ -170,7 +170,7 @@ private String code;
 每批改完就跑 Gate，绿了再下一批，不攒着；任一 Gate 红就返工当前批。
 
 1. 编译：`mvn -pl <改动模块> -am compile`（或项目对应命令）通过。内环只做增量编译，不 `clean`、不 `package`、不 `verify`。项目接入注释门机检时，`validate` 阶段的 Checkstyle 违规即编译门红。门禁配置由项目根 `checkstyle-comments.xml` 承担（项目脚手架提供）。
-2. 风险打分：项目有 code-review-graph MCP 时跑 `detect_changes`，没有就人工审 diff 自评。顺带对照顶部铁律二：本批新增或改动的 web 层 Request、Vo 已标 `@Schema`，Controller 已标 `@Operation`。
+2. 风险打分：人工审 diff 自评。顺带对照顶部铁律二：本批新增或改动的 web 层 Request、Vo 已标 `@Schema`，Controller 已标 `@Operation`。
 3. 受影响单测：跑 `mvn -pl <改动模块> -am -Dtest=<受影响测试类> -Dsurefire.failIfNoSpecifiedTests=false test` 通过，不是全量。全量只在交付基线、公共契约、影响面不可判或 CI 时跑，并写触发条件。返工只重跑失败与受影响用例。
 4. 性能影响评估：每批必做，见下一节。
 

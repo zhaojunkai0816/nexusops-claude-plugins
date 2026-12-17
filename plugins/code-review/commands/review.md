@@ -1,7 +1,7 @@
 ---
 description: "多角度并行代码审查入口。当用户要「审查代码、review diff、合并前把关、多角度审查、出审查报告」时使用。"
 argument-hint: "<审查目标，如：dev 分支未合并的改动；可省略，默认未提交改动>"
-allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion, ToolSearch, mcp__code-review-graph
+allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQuestion, ToolSearch
 ---
 
 # /code-review:review 多角度并行代码审查
@@ -21,7 +21,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 ## 第 2 步：分诊角度集
 
-先取影响面（可选增强）：项目接了 code-review-graph MCP 就跑 `detect_changes` / `get_impact_radius`（ToolSearch 载入、显式传 `repo_root`）。没接用文件路径与改动量人工判，降级不阻塞。
+按文件路径与改动量人工判影响面。
 
 | 角度 | 任务书配的清单（前缀 `${CLAUDE_PLUGIN_ROOT}/skills/code-review/`） | 派发条件 |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 | 性能 | `references/performance-review-guide.md` | 常驻 |
 | 架构与兼容 | `references/architecture-review-guide.md` | 常驻 |
 | 可维护性 | `references/code-quality-universal.md` | 常驻 |
-| 测试充分性 | CRG `tests_for` 找覆盖缺口；`tdd:tdd` 已装则载 | 含逻辑/行为改动时 |
+| 测试充分性 | 按改动读测试找覆盖缺口；`tdd:tdd` 已装则载 | 含逻辑/行为改动时 |
 | Python 后端专项 | `references/python-backend-review.md` | diff 触达 Python 后端时加挂 |
 | Go 后端专项 | `references/go-backend-review.md` | diff 触达 Go 后端时加挂 |
 

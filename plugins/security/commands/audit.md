@@ -37,7 +37,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 ## 第 2 步：攻击面盘点
 
-用 Glob/Grep/CRG 识别（按项目实际栈）：
+按项目实际栈识别：
 
 - 入口：HTTP Controller/Route、RPC、消息消费者、定时任务、CLI、Webhook。
 - 认证授权：登录/JWT/OAuth/Session、权限注解/中间件、角色与数据范围、IDOR 风险点。

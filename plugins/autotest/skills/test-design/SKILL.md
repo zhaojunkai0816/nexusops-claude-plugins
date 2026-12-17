@@ -22,7 +22,7 @@ user-invocable: false
 
 - AC / 业务规则 `R<n>` / 字段约束表 / story 契约中的结果锚点。
 - `command -v nexusops-autotest`：缺失时给安装命令（随团队 CLI 分发），不静默跳过 AC 核对与变异门。
-- 项目既有测试结构与真实 Gate 命令：先 Grep / CRG 摸现状，不假设项目有某套。
+- 项目既有测试结构与真实 Gate 命令：先摸清现状，不假设项目有某套。
 - 核心 skill：
   - `autotest:autotest-loop`（分层判据）
   - `autotest:autotest-loop` 的 `references/testing-layer-boundaries.md`（主断言层归属与去重，设计前必读）
@@ -53,7 +53,7 @@ user-invocable: false
 
 ```text
 1. 读 AC/R/字段约束/结果锚点，跑 nexusops-autotest ac 拿机器清单
-2. 摸项目既有测试与结构（CRG tests_for / Grep），复用现状
+2. 摸项目既有测试与结构，复用现状
 3. 三路对账：AC 覆盖 | 接口校验约束 | 字段三方契约
 4. 映射结果锚点 → 主归属层与证据断言；同层去重后再进矩阵
 5. 收口 TEST-DESIGN.md（六节齐全，逐行状态与断言意图）

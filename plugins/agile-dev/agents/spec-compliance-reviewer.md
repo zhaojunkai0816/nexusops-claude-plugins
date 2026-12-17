@@ -26,7 +26,6 @@ skills:
 
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - story 契约的产出规则按需加载 `product-design:spec-design`；只按已有契约核对实现时不加载。
-- 结构性核对（实现位置、调用链）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装回退 Grep/Read 并写原因。
 
 ## 三张清单
 

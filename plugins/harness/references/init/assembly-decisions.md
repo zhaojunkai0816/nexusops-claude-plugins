@@ -1,6 +1,6 @@
 # 装配决策信号
 
-> 按项目现状扫描证据，判断知识库、版本模块、CRG、提交溯源、分支保护、规则预设的候选与推荐，再回主流程用 AskUserQuestion 确认。用户已明确的项不重复问；未确认的分支不加载、不引用。
+> 按项目现状扫描证据，判断知识库、版本模块、提交溯源、分支保护、规则预设的候选与推荐，再回主流程用 AskUserQuestion 确认。用户已明确的项不重复问；未确认的分支不加载、不引用。
 
 ## 通用布局信号
 
@@ -23,16 +23,6 @@
 | 用户明说不要 | 不问，直接标「不启用」 |
 
 门禁形态是 `nexusops-plugins version check`（freeze 与 pom-sync），判定细节查 `nexusops-plugins explain version-*`。`check-ai-signature.sh`（署名校验与溯源）与版本无关，默认装。`harness:version-management` 设了 `disable-model-invocation: true`，Claude 不能经 Skill 工具调它，直接 Read 其 references。
-
-## CRG 接入
-
-| 信号 | 推荐 |
-| --- | --- |
-| 信号全绿（`project.yaml` 的 `nexusops.code_review_graph.enabled`、`.mcp.json` 条目与 `graph.db` 大于 0 字节） | 「已就绪」：只补 AGENTS.md 代码探索段 |
-| 有源码仓 | 置首推荐「接入」，附一句收益（结构化查调用链与影响面，token 中位省约 65 倍）→ 写 AGENTS.md 代码探索段 |
-| 纯文档或无源码仓 | 「不接入」，跳过接线与 AGENTS 段 |
-
-接入动作交 `code-review-graph:code-review-graph` skill 的「接入自理」，本流程只询问、写 AGENTS.md 代码探索段并记录。workspace 之外的协作仓（代码 import 基座包名、文档提及）把路径收进 `project.local.yaml` 的 KEY。后续 agent 遇图谱需求时，按同一 skill 的「接入自理」再问用户。
 
 ## 提交溯源
 

@@ -42,7 +42,7 @@ nexusops-plugins lint <file.tsx|.ts|.css | dir>
 
 ## 搭配推荐：代码智能 LSP（消费侧自装）
 
-装官方 **typescript-lsp** 插件获得 TS/JSX 代码智能——跳转定义/引用查找/类型信息走 LSP，与 CRG 图谱互补（图谱管调用链/影响面结构查询，LSP 管精确符号定位）：
+装官方 **typescript-lsp** 插件获得 TS/JSX 代码智能——跳转定义/引用查找/类型信息走 LSP：
 
 ```
 /plugin install typescript-lsp@claude-plugins-official

@@ -11,7 +11,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash(python3 ${CLAUDE_PLUGIN_ROOT}
 ## 开工
 
 - 用 TodoWrite 建四阶段：盘点、决策、落盘、校验。进入置 in_progress，完成置 completed。
-- 向用户预告要拍板的点：装配决策清单、版本模块、CRG、分支保护。
+- 向用户预告要拍板的点：装配决策清单、版本模块、分支保护。
 - `$ARGUMENTS` 当自由文本理解。只说「只扫描」「先看方案」时，阶段一结束后停下出方案，不落盘；说「只补缺失」时跳过已有产物，只补缺口。
 - 重操作开工报预估：全量扫描一次、每栈规则填实一轮。
 
@@ -37,7 +37,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" config <项目根>
 
 ## 阶段二 · 装配决策
 
-读 `${CLAUDE_PLUGIN_ROOT}/references/init/assembly-decisions.md`，按知识库、版本模块、CRG、提交溯源、分支保护、规则预设逐项给推荐，用 AskUserQuestion 一次确认（单次不超过 4 题，超了分批）。用户已明确说过的项不重复问；用户说「你看着办」仍给推荐方案并显式确认一次。完成判据：六项都有确认结果或「跳过」记录。
+读 `${CLAUDE_PLUGIN_ROOT}/references/init/assembly-decisions.md`，按知识库、版本模块、提交溯源、分支保护、规则预设逐项给推荐，用 AskUserQuestion 一次确认（单次不超过 4 题，超了分批）。用户已明确说过的项不重复问；用户说「你看着办」仍给推荐方案并显式确认一次。完成判据：五项都有确认结果或「跳过」记录。
 
 ## 阶段三 · 落盘
 
@@ -58,7 +58,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" config <项目根>
 
 ### 配置与插件
 
-- `project.yaml`：缺则复制 `project.example.yaml` 填实。必落键 `project.name`、`rules.provenance.enabled`、`rules.push.protected_branches`、`knowledge.enabled`；按方案补 `preset`、`rules.lint.scan_paths`、`code_review_graph`、`autotest_loop`。已存在只补缺键，不覆盖。
+- `project.yaml`：缺则复制 `project.example.yaml` 填实。必落键 `project.name`、`rules.provenance.enabled`、`rules.push.protected_branches`、`knowledge.enabled`；按方案补 `preset`、`rules.lint.scan_paths`、`autotest_loop`。已存在只补缺键，不覆盖。
 - `project.local.yaml` 与 `.example`：机器私有 KEY 收口，`nexusops.env` 只放占位符；`.gitignore` 排除 local 文件。细节读 `${CLAUDE_PLUGIN_ROOT}/references/init/plugin-enablement.md`。
 - `.claude/settings.json`：python3 最小 merge 补 `extraKnownMarketplaces`、`enabledPlugins` 子集与 `worktree.baseRef: head`；round-trip 校验失败还原不落盘。缺装插件由主会话 `claude plugin install <id>@nexusops-plugins --scope project` 补装。
 
@@ -73,7 +73,6 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/install-git-hooks.py" --project <项目�
 落 `scripts/` 的 `commit-gate.sh`、`check-ai-signature.sh`、`provenance.mjs`，接 pre-commit、commit-msg、post-commit。安装器退 2（hooks 不在项目内、非 git 仓）时停下如实报告，不绕过、不在项目外写 hook。
 
 - 版本模块启用：复制 `version-gate.sh` 到 `scripts/`，固定 `freeze`，Maven 字面布局 `POM_SYNC=1`，自动接 pre-commit。
-- CRG 接入：确认接入后加载 `code-review-graph:code-review-graph` 的接入自理；本命令只询问、写 AGENTS.md 代码探索段并记录。
 - 旧观测脚手架清理：`.claude/settings.json` 里 command 指向 `.claude/observation/scripts/obs-capture.sh` 的条目，确认后移除；旧目录只提示归档，不自动删。
 
 ## 阶段四 · 校验与报告

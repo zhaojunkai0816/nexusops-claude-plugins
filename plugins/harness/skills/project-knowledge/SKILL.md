@@ -58,6 +58,6 @@ memory new --slug <kebab> --description <摘要> --type <user|feedback|project|r
 
 ## 硬约束
 
-- 只写代码、DDL、OpenAPI、CRG 推导不出的内容；要清单直接读源，不写也不生成替代文档。
+- 只写代码、DDL、OpenAPI 推导不出的内容；要清单直接读源，不写也不生成替代文档。
 - 断言带证据：结构性断言标 `file:line`，链路配 mermaid，推断显式标 `assumed`、`inferred` 或 `unknown`。
 - `confirmed` 文档只给 diff，不直接覆盖；过期即删（git 兜底），不写墓碑句。

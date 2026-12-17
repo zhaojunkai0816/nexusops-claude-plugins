@@ -178,7 +178,7 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 每批改完跑四步验证，绿了再下一批。任一步红即返工当前批，不攒到最后。
 
 1. 类型检查加 lint，只查改动面。
-2. diff 审查：有 code-review-graph MCP 用 `detect_changes` 风险打分；否则人工审 diff。
+2. diff 审查：人工审 diff。
 3. 受影响单测：全量只在交付基线、公共契约、影响面不可判时跑；内环不跑 `pnpm build`。写法加载 `vue:vue-test`。
 4. 注释门：`eslint-plugin-jsdoc` 在 lint 里强制存在性，语义与增量归评审。
 
