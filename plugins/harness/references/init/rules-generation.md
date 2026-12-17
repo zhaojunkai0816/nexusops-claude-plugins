@@ -56,7 +56,7 @@
 
 ### 代码探索
 
-- 落 AGENTS.md「代码探索」段。
-- 代码探索约定由项目 AGENTS.md 承载，插件不复制。
+- 落 AGENTS.md 的 `code-review-graph` 受管块（模板见 `assets/templates/AGENTS.md.tmpl`，起止标记原样保留）。
+- 项目级代码探索约定由项目 AGENTS.md 承载，插件不复制。
 
 完成判据：装配方案要求的文件逐一存在；已有机制文件与陷阱清单未被覆盖。
