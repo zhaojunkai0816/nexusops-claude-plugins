@@ -3,7 +3,7 @@
 *.swp
 *~
 
-# 本地配置不进 git(见 .claude/rules/plugin-config.md)
+# 本地配置不进 git(见 .claude/rules/plugin-development.md)
 # .claude/settings.json 是 Claude Code 本地设置(用户级权限规则等),不入仓库
 .claude/settings.json
 .claude/settings.local.json

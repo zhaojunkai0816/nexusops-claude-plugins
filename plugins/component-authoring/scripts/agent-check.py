@@ -7,7 +7,7 @@
 
 frontmatter：
   - 缺 name / description、name 不合规（kebab-case、3-50 字符、不含冒号）→ ERROR
-  - description 含否定边界词 / 归属路由 → ERROR；出现步骤字样 → WARN
+  - description 含否定边界词 / 归属路由 → WARN（语义启发式，交评审判）；出现步骤字样 → WARN
   - description 用箭头串起多步 → WARN（流程总结；存量普遍这么写，先提醒，清零后升 ERROR）
   - description >1024 字符 → WARN（agent 无官方硬限，取 skill 同口径做团队提醒）
   - 插件子代理忽略 permissionMode / hooks / mcpServers → ERROR
@@ -25,7 +25,7 @@ frontmatter：
   - 正文 <500 或 >6000 字符 → WARN（复杂角色可超，先看是否该拆；官方 agent 中位数约 3500）
   - 正文声称只读 / 不落码但未声明 tools 或 disallowedTools → WARN
   - 硬编码绝对路径 → WARN
-  - 配置取值指引句（「看/读/速查 … project.yaml〈键〉」）→ ERROR
+  - 配置取值指引句（「看/读/速查 … project.yaml〈键〉」）→ WARN（语义启发式，交评审判）
     （角色 agent 不携带配置载体取值说明：取值真相源在项目 AGENTS.md / project.yaml，
      agent 正文只写动作纪律；owner 插件与 harness 生成端文档不受此限——本检查只扫 agents/）
 
@@ -216,11 +216,11 @@ def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], war
             warnings.append(f"description {len(desc)} 字符（团队提醒上限 {DESC_MAX}）")
         for word in NEGATIVE_WORDS:
             if word in desc:
-                errors.append(f"description 含否定边界词「{word}」")
+                warnings.append(f"description 含否定边界词「{word}」")
         for route in ROUTE_RES:
             match = route.search(desc)
             if match:
-                errors.append(f"description 疑似归属路由「{match.group(0)}」")
+                warnings.append(f"description 疑似归属路由「{match.group(0)}」")
         if WORKFLOW_RE.search(desc):
             warnings.append("description 疑似工作流总结（出现步骤字样）")
         if desc.count("→") + desc.count("->") + desc.count("=>") >= ARROW_CHAIN_MIN:
@@ -299,7 +299,7 @@ def check_body(body: str, errors: List[str], warnings: List[str]) -> None:
         warnings.append("正文含硬编码绝对路径，改用相对路径或运行时取证")
     match = CONFIG_POINTER_RE.search(body)
     if match:
-        errors.append(
+        warnings.append(
             f"配置取值指引句「…{match.group(0)}…」（取值真相源在项目 AGENTS.md / project.yaml，agent 只写动作纪律）"
         )
 

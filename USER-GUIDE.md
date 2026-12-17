@@ -488,7 +488,7 @@ nexusops:
     GUARDIAN_CONTEXT_MODE: warn
 ```
 
-完整字段与语义见 [project.example.yaml](project.example.yaml) 与[配置规范](.claude/rules/plugin-config.md)，不要在各插件文档里找第二份字段表。
+完整字段与语义见 [project.example.yaml](project.example.yaml) 与[配置规范](.claude/rules/plugin-development.md)，不要在各插件文档里找第二份字段表。
 
 ### 5.3 凭据铁律
 

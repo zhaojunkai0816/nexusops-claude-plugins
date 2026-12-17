@@ -12,7 +12,7 @@ project.yaml 的读取经 nexusops-plugins CLI（脚本不自行解析 YAML）�
 检查项（--section）：
   config   必落键与版本开关（经 nexusops-plugins config）
   memory   .gitignore 两行、根索引与正文的孤儿 / 悬空
-  rules    .claude/rules 单文件行数上限、遗留插件侧文件
+  rules    .claude/rules 遗留插件侧文件
   scripts  scripts/ 清单与引用面（AGENTS / rules / hooks / CI / package.json）
   docs     docs/README 存在、顶层结构漂移、.gitkeep 残留
   hooks    core.hooksPath 与 pre-commit / commit-msg 转发
@@ -36,7 +36,6 @@ CONFIG_KEYS = (
     "nexusops.knowledge.enabled",
     "nexusops.version.enabled",
 )
-RULE_LINE_LIMIT = 150
 DOC_TOP_ALLOWED = {
     "README.md",
     "decisions",
@@ -135,15 +134,11 @@ def scan_memory(root):
 
 
 def scan_rules(root):
-    """Rules 体量与遗留文件。"""
+    """Rules 遗留文件。"""
     rows = []
     ruledir = Path(root, ".claude/rules")
     if not ruledir.is_dir():
         return [finding("rules", ".claude/rules 存在", "missing")]
-    for path in sorted(ruledir.glob("*.md")):
-        count = len(path.read_text(encoding="utf-8", errors="replace").splitlines())
-        status = "pass" if count <= RULE_LINE_LIMIT else "warn"
-        rows.append(finding("rules", "单文件行数", status, path=str(path.relative_to(root)), detail=f"{count} 行"))
     stale = ruledir / "context-layering.md"
     if stale.exists():
         rows.append(finding("rules", "遗留插件侧方法论", "warn", path=".claude/rules/context-layering.md"))

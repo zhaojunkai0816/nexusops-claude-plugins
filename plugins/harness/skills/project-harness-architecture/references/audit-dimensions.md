@@ -81,7 +81,7 @@
 
 ## D8 上下文预算
 
-- 常驻层：AGENTS 100 至 200 行；rules 单文件不超过 150 行；skill description 1 至 1024 字符；agent description 一句话加触发。
+- 常驻层：AGENTS 100 至 200 行；rules 只留判定句；skill description 1 至 1024 字符；agent description 一句话加触发。
 - 激活层：skill 正文目标 500 行以内；核心判据在正文；条件细节在 reference。
 - 派发层：agent 正文只放角色、输入、流程、输出、边界；不复述 skill；预载清单最小。
 - 按需层：每个 reference 有加载触发；单 reference 过长且消费者三类以上时按消费者拆；无孤儿。

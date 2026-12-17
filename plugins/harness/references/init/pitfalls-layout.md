@@ -22,7 +22,7 @@
 
 ### 第 1 层 · `.claude/rules/known-bad-patterns.md`
 
-会话自动加载，严格控制体量（目标约 100 行，硬上限 150）。只放四类：头部一句话说明完整清单在 `.claude/pitfalls/<stack>-pitfalls.md`、涉该栈时主动读；每栈 3-5 条最致命红线，从完整清单挑「不知道就会写错加最常踩」的，用「反例 → 正例 → 错因」三行结构；commit 与 workflow 通用红线，同样挑高频几条；索引段列出 `.claude/pitfalls/` 下各文件加一句话内容。协作流程偏航归 `collaboration-contract.md`，不在此重复，两个 rules 文件都自动加载。
+会话自动加载，只放红线精选、索引与触发句（完整清单与判例下沉 pitfalls）。只放四类：头部一句话说明完整清单在 `.claude/pitfalls/<stack>-pitfalls.md`、涉该栈时主动读；每栈 3-5 条最致命红线，从完整清单挑「不知道就会写错加最常踩」的，用「反例 → 正例 → 错因」三行结构；commit 与 workflow 通用红线，同样挑高频几条；索引段列出 `.claude/pitfalls/` 下各文件加一句话内容。协作流程偏航归 `collaboration-contract.md`，不在此重复，两个 rules 文件都自动加载。
 
 模板：
 

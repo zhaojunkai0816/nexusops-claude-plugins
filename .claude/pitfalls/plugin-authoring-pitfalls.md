@@ -814,7 +814,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 - 正文只留**可执行的重定向句**，一行一个去向。
 - 命令族的分工总览只写一处（插件 README 的命令表）；description 只写触发与一句必要区分。
-- 机检：`repo-command-boundary-matrix`（ERROR）。
+- 机检：`repo-command-boundary-matrix`（WARN，语义启发式，交评审判）。
 
 ### 边界
 

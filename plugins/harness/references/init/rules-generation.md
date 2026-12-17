@@ -31,7 +31,7 @@
 
 ## 红线与陷阱
 
-### `.claude/rules/known-bad-patterns.md`（100 行内）
+### `.claude/rules/known-bad-patterns.md`
 
 - copy `assets/templates/known-bad-patterns.md.tmpl` → 填实 → check。
 - 每栈挑 3-5 条「不知道就会写错、且最常踩」，条目格式「反例 → 正解 → 错因」。

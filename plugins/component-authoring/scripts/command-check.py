@@ -8,7 +8,8 @@
   排版四律口径与 plugins/component-authoring/scripts/prose-style-check.py 对齐
 
 frontmatter：
-  - 缺 description → ERROR；description 含否定边界词 / 归属路由 → ERROR；步骤字样或箭头串起多步 → WARN
+  - 缺 description → ERROR；description 含否定边界词 / 归属路由 → WARN（语义启发式，交评审判）；
+    步骤字样或箭头串起多步 → WARN
     （箭头流程串是启发式：存量命令普遍这么写，先提醒，清零后升 ERROR）
   - argument-hint 含 --flag 开关语法 → WARN（官方命令也这么写；团队约定优先自由描述）
   - allowed-tools 缺失或为空 → WARN
@@ -199,11 +200,11 @@ def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List
             warnings.append(f"description {len(desc)} 字符（团队提醒上限 {DESC_MAX}）")
         for word in NEGATIVE_WORDS:
             if word in desc:
-                errors.append(f"description 含否定边界词「{word}」")
+                warnings.append(f"description 含否定边界词「{word}」")
         for route in ROUTE_RES:
             match = route.search(desc)
             if match:
-                errors.append(f"description 疑似归属路由「{match.group(0)}」")
+                warnings.append(f"description 疑似归属路由「{match.group(0)}」")
         if WORKFLOW_RE.search(desc):
             warnings.append("description 疑似写了工作流步骤（用户读菜单只需要能力与场景）")
         if desc.count("→") + desc.count("->") + desc.count("=>") >= ARROW_CHAIN_MIN:

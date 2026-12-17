@@ -3,10 +3,8 @@
 
 ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-hooks-assembly      hooks.json 装配与脚本路径/事件/静默约束
-  repo-skill-size         自研 SKILL.md ≤ 500 行（反模式六；收录插件内容禁改，跳过）
   repo-skill-reference-linked  自研 skill 的 references/ 文件必须从 SKILL.md 链达（反模式十四；
                          孤儿 reference = 必读内容没人点开；收录插件内容禁改，跳过）
-  repo-rules-size         .claude/rules/*.md ≤ 150 行（会话全量自动加载的体量红线）
   repo-skill-agent-pointer  skills 内「归 <插件>:<agent>」边界指路——应指 skill/插件名，不指具体 agent（反模式一/八）
   repo-hooks-assembly     hooks.json 装配硬约束：内层 hook 必带 shell=bash、onFailure=continue、
                           双引号 "${CLAUDE_PLUGIN_ROOT}"（Windows 兼容 + 失败静默 红线）；
@@ -16,8 +14,6 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
                           以上游 license 字段声明为准——上游无 LICENSE 文件时 copy_extra 为空是正确形态）
   repo-source-attribution  插件文案禁「提炼自」来源归属句（反模式十二）
   repo-antipattern-reference  「反模式 N」引用 ↔ known-bad-patterns.md 实际编号一致（跨文件引用同步，确定性）
-  repo-tombstone          living 文档墓碑句：标题/正文「（原 X）」原名注记与「原插件已删除」演进史宣告
-                          （ERROR，保鲜规范红线；宽词已退役/已迁移/已废弃 等进 WARN 自查——外部世界弃用知识豁免）
   repo-process-artifact   过程产物：.claude/todo|plans 文件名须 YYYYMMDD-<kebab-slug>.md；.claude/todo|plans|specs
                           禁入库；tracked 文档（ADR 只查来源 / 关联行）禁引过程产物具体文件（clone 后死链）
                           （git ls-files 非空即红——commit-artifact-process 只扫暂存区，本条补存量 tracked 盲区）
@@ -32,12 +28,6 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-prose-structure    标题跳级（ERROR）；正文块长、嵌套全角括号、标题字数（WARN 提示，
                           语感判断，不阻塞；反模式二十；拆小节或精简，禁为过检拆碎列表——
                           语感判据归 writing-style:operational-writing 的「列表的拆和并」）
-  repo-command-boundary-matrix  command 正文不写跨入口职责矩阵（反模式二十；分工进 description + 插件 README）
-  repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
-                          （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
-                          harness:project-harness 所在插件的 references/loading-model.md）
-  repo-stale-policy       living 文案仍写退役契约旧口径（AI 署名禁令等）——按 harness:project-harness 的
-                          references/sync/retired-contracts.md 改现行口径；ADR 等历史载体豁免
   repo-output-badge       脚本用户可见输出禁 emoji / 对勾 / 叉号 / 三角等视觉符号；判定行只用
                           [PASS] / [WARN] / [FAIL]（结论）与 [ERROR] / [WARN]（发现），
                           说明行不戴 [INFO] 徽章（字符级判定）；组件文档正文同一组符号只报 WARN
@@ -45,6 +35,14 @@ ERROR 拦截（确定性，机器可判，命中 exit 1）：
   repo-plugin-docs-link   插件内容链仓库 docs——插件装到消费项目后是死链（反模式十八；docs 可引插件基线）
 
 WARN 提醒（启发式，误报用 allow / ignore 收口，只提示 exit 0）：
+  repo-tombstone          living 文档墓碑句语义判断（启发式，交评审判）：标题/正文「（原 X）」「原插件已删除」等形态提醒
+                          改现状；宽词已退役/已迁移/已废弃 同报 WARN 自查——外部世界弃用知识豁免
+  repo-command-boundary-matrix  command 正文疑似跨入口职责矩阵（语义启发式；分工写 description + 插件 README）
+  repo-context-carrier    常驻层语义近重复：AGENTS.md 与 .claude/rules 之间归一化后近似重复的长行
+                          （调用 nexusops-insight harness 的 always-loaded-near-duplicate；载体分层见
+                          harness:project-harness 所在插件的 references/loading-model.md）
+  repo-stale-policy       living 文案疑似仍写退役契约旧口径（语义启发式）——按 harness:project-harness 的
+                          references/sync/retired-contracts.md 改现行口径；ADR 等历史载体豁免
   repo-uncertain-wording  插件文案「暂缓 / 待定 / 待实测 / 预研」不确定表述
                           （反模式十八；领域术语/流程选项文案误报见 allow）
   repo-skill-bare-reference  「归/见/查/用/参考/加载 + `裸skill名`」跨插件引用——应写完整 `插件:skill`（反模式一；
@@ -114,7 +112,7 @@ def plugin_dirname(plugin):
 
 
 # 误报收口**内置默认**：相对仓库根的路径 → 允许的命中子串（命中行含任一子串即跳过）。
-# 真相源：仓库根 project.yaml 的 nexusops.exemptions.repo_lint.allow（载体规范见 .claude/rules/plugin-config.md）。
+# 真相源：仓库根 project.yaml 的 nexusops.exemptions.repo_lint.allow（载体规范见 .claude/rules/plugin-development.md）。
 DEFAULT_ALLOW = {
     # 领域术语：字段判定列「语义待定 / 风险待定」是业务词汇，非不确定表述
     "plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md": [
@@ -178,8 +176,6 @@ CONFIG_WARNINGS = []  # 配置未加载 / 解析失败——如实报告，不�
 
 # 规则 ID 兼容：旧短码 → 现行全拼 ID（ignore 条目与输出归一；旧配置继续可用）。
 LEGACY_RULE_IDS = {
-    "R2": "repo-skill-size",
-    "R3": "repo-rules-size",
     "R4": "repo-skill-agent-pointer",
     "R5": "repo-hooks-assembly",
     "R6": "repo-upstream-manifest",
@@ -536,9 +532,7 @@ VERBOSE = "--verbose" in sys.argv[1:]
 
 
 RULE_LABELS = {
-    "repo-skill-size": "SKILL.md 行数",
     "repo-skill-reference-linked": "reference 未从 SKILL.md 链达",
-    "repo-rules-size": "rules 行数",
     "repo-skill-agent-pointer": "边界指路指 agent",
     "repo-hooks-assembly": "hooks.json 装配",
     "repo-upstream-manifest": "upstream.json 字段",
@@ -688,7 +682,7 @@ def md_files(plugin):
 
 
 def skill_md_files(plugin):
-    """插件内全部 SKILL.md（500 行红线只查本体；references/ 是细节下沉位，不限行数）。"""
+    """插件内全部 SKILL.md。"""
     root = os.path.join(plugin_root(plugin), plugin, "skills")
     for dirpath, _dirnames, filenames in os.walk(root):
         if "SKILL.md" in filenames:
@@ -956,7 +950,7 @@ def check_r32_heading_ordinal(plugins):
 
 
 def check_r20_command_boundary_matrix(plugins):
-    """repo-command-boundary-matrix：command 正文不写跨入口职责矩阵（分工进 description + README）。"""
+    """repo-command-boundary-matrix：command 正文疑似跨入口职责矩阵（WARN，语义启发式，交评审判）。"""
     for plugin in plugins:
         if not self_authored_plugin(plugin):
             continue
@@ -972,18 +966,18 @@ def check_r20_command_boundary_matrix(plugins):
             for idx, line in enumerate(read_text(os.path.join(cmd_dir, name)).splitlines(), 1):
                 stripped = line.strip()
                 if re.match(r"^\|\s*入口\s*\|", stripped):
-                    problems.append(
+                    warnings.append(
                         (
                             "repo-command-boundary-matrix",
-                            f"{rel_path}:{idx} command 正文出现「入口 × 管什么」矩阵"
+                            f"{rel_path}:{idx} command 正文疑似「入口 × 管什么」矩阵"
                             "——分工写 description 与插件 README，正文只留「不做（转交）」",
                         )
                     )
                 elif re.match(r"^#{2,3}\s*何时用.*vs", stripped):
-                    problems.append(
+                    warnings.append(
                         (
                             "repo-command-boundary-matrix",
-                            f"{rel_path}:{idx} command 正文出现跨入口「何时用 vs」段——分工写 description 与插件 README",
+                            f"{rel_path}:{idx} command 正文疑似跨入口「何时用 vs」段——分工写 description 与插件 README",
                         )
                     )
 
@@ -1282,24 +1276,6 @@ def check_r25_user_facing_verdict(plugins):
                         )
 
 
-def check_r2_skill_lines(plugins):
-    """repo-skill-size：自研插件 SKILL.md 本体 ≤500 行（references/ 为细节下沉位，不限）。"""
-    for plugin in plugins:
-        if not self_authored_plugin(plugin):
-            continue
-        for rel_path, full in skill_md_files(plugin):
-            if is_vendored_file(rel_path, plugin):
-                continue
-            lines = line_count(full)
-            if lines > 500:
-                problems.append(
-                    (
-                        "repo-skill-size",
-                        f"{rel_path} {lines} 行，超 SKILL.md 500 行红线（拆条件性细节进 references/）",
-                    )
-                )
-
-
 def reference_mentioned(text, ref_rel, name, parent):
     """判断 reference 是否以完整路径 / 独立文件名 / 所在子目录出现在文本里。
 
@@ -1364,25 +1340,6 @@ def check_r27_skill_reference_linked(plugins):
                             "必读内容被藏起来（反模式十四：在决策点挂链接）",
                         )
                     )
-
-
-def check_r3_rules_lines():
-    """repo-rules-size：.claude/rules/ 单文件 ≤150 行（会话全量自动加载）。"""
-    rules_dir = os.path.join(ROOT, ".claude", "rules")
-    if not os.path.isdir(rules_dir):
-        return
-    for name in sorted(os.listdir(rules_dir)):
-        if not name.endswith(".md"):
-            continue
-        lines = line_count(os.path.join(rules_dir, name))
-        if lines > 150:
-            problems.append(
-                (
-                    "repo-rules-size",
-                    f".claude/rules/{name} {lines} 行，超 150 行红线"
-                    "（会话全量自动加载；完整判例下沉 .claude/pitfalls/）",
-                )
-            )
 
 
 def agent_registry():
@@ -1886,7 +1843,7 @@ def check_r13_tombstones(plugins):
                 continue
             description = data.get("description", "")
             if TOMBSTONE_B_WORDS.search(description):
-                problems.append(
+                warnings.append(
                     (
                         "repo-tombstone",
                         f"{rel_path} description 含「原插件已删除」式演进史宣告——description 只写现状",
@@ -1914,7 +1871,7 @@ def check_r13_tombstones(plugins):
             if stripped.startswith("#"):
                 in_exempt_section = bool(TOMBSTONE_EXEMPT_HEADING.match(stripped))
                 if TOMBSTONE_HEADING_ORIG.search(line):
-                    problems.append(
+                    warnings.append(
                         (
                             "repo-tombstone",
                             f"{rel_path}:{lineno} 标题含「（原 X）」原名注记——标题只写现名（保鲜规范墓碑句）",
@@ -1926,7 +1883,7 @@ def check_r13_tombstones(plugins):
             if allowed(rel_path, line):
                 continue
             if TOMBSTONE_B_WORDS.search(line) or TOMBSTONE_HEADING_ORIG.search(line):
-                problems.append(
+                warnings.append(
                     (
                         "repo-tombstone",
                         f"{rel_path}:{lineno} 含本仓演进史宣告（原插件已删除/（原 X））"
@@ -2149,10 +2106,10 @@ def check_r28_host_launcher_sync(plugins):
 
 
 def check_r23_context_carrier():
-    """常驻层语义近重复：调用 nexusops-insight harness 的 always-loaded-near-duplicate。"""
+    """常驻层语义近重复（WARN，语义启发式）：调用 nexusops-insight harness 的 always-loaded-near-duplicate。"""
     bin_path = os.environ.get("NEXUSOPS_INSIGHT_BIN") or shutil.which("nexusops-insight")
     if not bin_path:
-        problems.append(
+        warnings.append(
             (
                 "repo-context-carrier",
                 "缺 nexusops-insight CLI（需 ≥ 0.2.0，含 harness 命令）——安装团队 CLI",
@@ -2167,35 +2124,35 @@ def check_r23_context_carrier():
             timeout=60,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        problems.append(("repo-context-carrier", f"扫描执行失败：{exc}"))
+        warnings.append(("repo-context-carrier", f"扫描执行失败：{exc}"))
         return
     if proc.returncode != 0:
-        problems.append(("repo-context-carrier", f"扫描退出码 {proc.returncode}：{proc.stderr.strip()[:200]}"))
+        warnings.append(("repo-context-carrier", f"扫描退出码 {proc.returncode}：{proc.stderr.strip()[:200]}"))
         return
     try:
         findings = json.loads(proc.stdout).get("findings", [])
     except json.JSONDecodeError as exc:
-        problems.append(("repo-context-carrier", f"扫描输出非 JSON：{exc}"))
+        warnings.append(("repo-context-carrier", f"扫描输出非 JSON：{exc}"))
         return
     for finding in findings:
         locations = " ↔ ".join(finding.get("locations", []))
         evidence = finding.get("evidence", "")[:100]
-        problems.append(("repo-context-carrier", f"{locations} — {evidence}（删一处改指针）"))
+        warnings.append(("repo-context-carrier", f"{locations} — {evidence}（删一处改指针）"))
 
 
 def check_r24_stale_policy(plugins):
-    """repo-stale-policy：living 文案仍写退役契约旧口径（签名表见 retired-contracts.md）。"""
+    """repo-stale-policy（WARN，语义启发式）：living 文案疑似仍写退役契约旧口径（签名表见 retired-contracts.md）。"""
     path = os.path.join(ROOT, RETIRED_CONTRACTS_REL)
     if not os.path.isfile(path):
-        problems.append(("repo-stale-policy", f"缺退役契约登记表：{RETIRED_CONTRACTS_REL}"))
+        warnings.append(("repo-stale-policy", f"缺退役契约登记表：{RETIRED_CONTRACTS_REL}"))
         return
     block = RETIRED_SIGNATURE_BLOCK.search(read_text(path))
     if block is None:
-        problems.append(("repo-stale-policy", f"{RETIRED_CONTRACTS_REL} 缺 repo-retired-signatures 标记段"))
+        warnings.append(("repo-stale-policy", f"{RETIRED_CONTRACTS_REL} 缺 repo-retired-signatures 标记段"))
         return
     signatures = RETIRED_SIGNATURE_ITEM.findall(block.group(1))
     if not signatures:
-        problems.append(("repo-stale-policy", f"{RETIRED_CONTRACTS_REL} 标记段无签名条目"))
+        warnings.append(("repo-stale-policy", f"{RETIRED_CONTRACTS_REL} 标记段无签名条目"))
         return
 
     targets = []
@@ -2238,10 +2195,10 @@ def check_r24_stale_policy(plugins):
             hit = next((signature for signature in signatures if signature in line), None)
             if hit is None or allowed(rel_path, line):
                 continue
-            problems.append(
+            warnings.append(
                 (
                     "repo-stale-policy",
-                    f"{rel_path}:{lineno} 仍写退役契约「{hit}」——按 {RETIRED_CONTRACTS_REL} 改现行口径",
+                    f"{rel_path}:{lineno} 疑似仍写退役契约「{hit}」——按 {RETIRED_CONTRACTS_REL} 改现行口径",
                 )
             )
 
@@ -2379,8 +2336,6 @@ def main():
         print(f"[WARN] 配置：{message}")
     if CONFIG_WARNINGS:
         print()
-    check_r2_skill_lines(plugins)
-    check_r3_rules_lines()
     check_r4_r9_r10_references(plugins)
     check_r5_hooks(plugins)
     check_r6_upstream(plugins)

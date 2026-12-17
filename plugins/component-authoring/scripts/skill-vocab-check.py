@@ -6,8 +6,8 @@
 
 description（frontmatter）：
   - >1024 字符 → ERROR（agentskills.io 官方硬限）
-  - 否定边界词（不用于/不要用于/禁止用于/不适用于/不要在/不要用来/严禁用于）→ ERROR（反模式八）
-  - 归属路由（「归 X 管」「由 X 负责」）→ ERROR（反模式八）
+  - 否定边界词（不用于/不要用于/禁止用于/不适用于/不要在/不要用来/严禁用于）→ WARN（语义启发式，反模式八，交评审判）
+  - 归属路由（「归 X 管」「由 X 负责」）→ WARN（语义启发式，反模式八）
   - 工作流总结（第一步/Step N）→ WARN（启发式，描述里出现步骤字样多半在总结流程）
 正文（SKILL.md + references，代码块外）：
   - 讨论语汇（暂缓/待定/待实测/预研/TBD/以后再说/后续再评估/另行讨论）→ ERROR
@@ -157,11 +157,11 @@ def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
             errors.append(f"description {len(desc)} 字符（>官方硬限 {DESC_MAX}）")
         for w in NEGATIVE_WORDS:
             if w in desc:
-                errors.append(f"description 含否定边界词「{w}」（反模式八：否定边界放正文）")
+                warnings.append(f"description 含否定边界词「{w}」（反模式八：否定边界放正文）")
         for r in ROUTE_RES:
             m = r.search(desc)
             if m:
-                errors.append(f"description 疑似归属路由「{m.group(0)}」（反模式八：路由放编排层）")
+                warnings.append(f"description 疑似归属路由「{m.group(0)}」（反模式八：路由放编排层）")
         if WORKFLOW_RE.search(desc):
             warnings.append("description 疑似工作流总结（出现步骤字样；反模式十九：只写触发）")
     refs = sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))

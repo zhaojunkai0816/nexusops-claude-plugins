@@ -5,8 +5,8 @@
   1. scripts/manifest-check.py        plugin.json ↔ marketplace.json 逐字一致、无僵尸/漏注册
   2. nexusops-knowledge docs check    docs-* 规则组（目录/文头/链接/生命周期等）
      （团队 CLI nexusops-knowledge；NEXUSOPS_KNOWLEDGE_BIN 可覆盖）
-  3. scripts/repo-lint.py             repo-* 规则组（SKILL.md 与 rules 行数 /
-     引用规范 / hooks.json 装配 / upstream.json 字段 / 禁词；B 红线 exit 1、W 仅提示）
+  3. scripts/repo-lint.py             repo-* 规则组（引用规范 / hooks.json 装配 /
+     upstream.json 字段 / 禁词；确定性事实 ERROR exit 1，启发式 W 仅提示）
 
 用法：python3 scripts/precommit-check.py
 退出码：0 全绿；1 任一检查失败（输出各自诊断）。

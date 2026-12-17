@@ -26,7 +26,7 @@ rules 是项目自定的真相源。update 可以加减，但每项修改前必�
 
 ### 体量分层
 
-`.claude/rules/*.md` 会话全量自动加载，单文件目标不超过 150 行，`known-bad-patterns.md` 是硬上限 150。超限或明显堆料时，提议把完整陷阱与判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`，rules 只留红线精选、索引与触发句。分层规则见 [pitfalls-layout.md](../init/pitfalls-layout.md)，不在此复制；确认后执行。
+`.claude/rules/*.md` 会话全量自动加载，只留红线精选、判定句、索引与触发句；出现完整判例、条件性细节或明显堆料时，提议把完整陷阱与判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`。分层规则见 [pitfalls-layout.md](../init/pitfalls-layout.md)，不在此复制；确认后执行。
 
 ### 版本模块形态漂移
 

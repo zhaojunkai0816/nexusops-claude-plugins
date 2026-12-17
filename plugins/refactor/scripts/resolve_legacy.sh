@@ -4,7 +4,7 @@
 # 用法:
 #   resolve_legacy.sh <KEY> <fallback仓库名> [项目根]
 #
-# 行为（与配置载体规范一致，见 nexusops-plugins 仓 .claude/rules/plugin-config.md）:
+# 行为（与配置载体规范一致，见 nexusops-plugins 仓 .claude/rules/plugin-development.md）:
 #   1. 环境变量 $KEY 非空且路径存在 → 输出该路径（绝对路径一行），exit 0
 #   2. 读 <项目根>/project.local.yaml 的 nexusops.env.KEY（统一由 nexusops-plugins CLI
 #      解析，bash 不解析 YAML），路径存在 → 输出，exit 0

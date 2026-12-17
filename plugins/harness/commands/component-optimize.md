@@ -104,7 +104,7 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 
 - 采用 `carrier-placement/references/loading-domains.md` 六层：常驻、入口、激活、派发、事件、按需；与 `project-harness-architecture` 五层给映射。
 - 成本优先 `/context` 或观测报告；无实测时 token 填 `null`，用行数/字节排序并标「估算」。
-- 预算引用 `audit-dimensions.md`：AGENTS 100–200 行、rules ≤150 行、skill 正文 ≤500 行、command 约 150 行、description 1–1024 字符。
+- 预算参考 `audit-dimensions.md`（行数 / 字符数只作评审证据，不设门禁）：AGENTS 100–200 行、skill 正文 ≤500 行、command 约 150 行、description 1–1024 字符。
 
 ## 汇合与方案
 
