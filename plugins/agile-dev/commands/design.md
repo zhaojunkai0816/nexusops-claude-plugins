@@ -25,7 +25,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 派 PM | 1 到 2 份需求方案 | 每份有主方案、备选、归属、待确认 |
 | PO 汇总定稿 | epic、feature、story 三层 | 多方案已择优合并；业务取舍与归属已拍板 |
 | 评审门 | verdict | PASS 或 CONDITIONAL_PASS；FAIL 最多 2 轮 |
-| 收口 | 三层契约与生成视图 | 链接可用；`contract.json` 覆盖全部 story；features 校验 0 ERROR |
+| 收口 | 三层契约与关联索引 | 链接可用；story md 与 `contract.json` 对齐；features 校验 0 ERROR |
 | 学习沉淀与输出 | 报告、下一步命令 | 沉淀项写清或记「无」；下一步命令能粘贴 |
 
 ## 输入
@@ -82,22 +82,22 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 ## 收口
 
-PM 直接写主会话指定的契约路径；主会话只做收口：features 契约校验、生成视图导出、`INTENT.md` refs 和相对链接核对。
+PM 直接写主会话指定的契约路径；主会话只做收口：features 契约校验、`story-*.md` 与 `contract.json` 对齐核对、`INTENT.md` refs 和相对链接核对。
 
-- 单方案：PM 已写进 `features/`，主会话直接核验并生成视图。
+- 单方案：PM 已写进 `features/`，主会话直接核验。
 - 多方案：主会话把选中方案的 `.claude/delivery/<id>/proposals/<pm>/features/` 子树 `mv` 到 `features/`，其余留在交付工作区或删除；既有 epic 只 promote 新增 feature / story，目标已存在就停下问用户。
 - epic 层：PM 写 `features/features.json` 的 `epics[]`（feature 挂在 epic 下）。
 - feature 层：主会话建 `feature-<english-kebab>/` 目录；PM 写 `contract.json` 的 `stories[]`，新建 story 的 `status` 写 `planned`（状态规则见 `product-design:requirements-design` 的 `requirements-lifecycle`「contract.json」节）。
-- story 层：`story-*.md` 由 `contract.json` 生成，不手写；生成视图不写状态。
+- story 层：`story-*.md` 写需求内容；`contract.json` 只放状态与 `test` / `impl` 关联，不写 scenario。
 - 没有文档库时，建轻量交付卡。需求稿由 PM 落 `.claude/delivery/<id>/PRODUCT.md`，技术设计落 `DESIGN.md`，并在报告里说明。
 - 站内文件用 markdown 相对链接，禁绝对路径。
 - 可读性：单块不超过 500 字、列举用列表、标题不跳级。
-- 收口后跑 feature 契约校验（`features check`、`render --check`），ERROR 必须为零。
+- 收口后跑 feature 契约校验（`features check`），ERROR 必须为零。
 - 回写 `INTENT.md` 的 `refs.story` 和 `refs.spec`。交付目录只引用，不复制正文。
 - verdict 回主会话。进入交付时，verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
 - 呈现详设不在本命令产。交互和视觉设计走 `/agile-dev:ui`。
 
-完成标准：相对链接可用；可读性过；`contract.json` 覆盖全部 story 且生成视图最新；features 校验 0 ERROR。
+完成标准：相对链接可用；可读性过；story md 与 `contract.json` 对齐；features 校验 0 ERROR。
 
 ## 学习沉淀与输出
 

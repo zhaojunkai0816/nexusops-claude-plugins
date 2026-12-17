@@ -32,7 +32,10 @@ paths:
 
 ## URL 与请求头
 
-- 层级最多两层，更深关系用查询参数（`GET /orders?userId=x`）；状态机迁移等无法映射 CRUD 的动作，用「子资源 + 动词」收敛到一处：`POST /orders/{id}/cancellation`。
+- 资源路径写复数名词（`/users`、`/admins`、`/organization`），权限分组走安全规则、不写进路径段；全局前缀 `/api` 只配置一次（给本应用 `@RestController` 统一加前缀），控制器只写资源路径，禁每个类重复 `/api` 或 `/api/admin/...`。
+- 每个接口显式写唯一 `operationId`（`@Operation(operationId = "...")`），命名 `<控制器路由语义><方法名>`（`/users` 的 `list` → `usersList`，`/admins` 的 `list` → `adminsList`），跨 Controller 不复用；禁依赖 springdoc 自动方法名（重名会变 `list_1` / `detail_1`）。前端与测试的端点常量按 `operationId` 生成。
+- HTTP 方法只用 GET 与 POST：查询用 GET（无副作用、可缓存），创建 / 更新 / 删除 / 状态迁移 / 批量等一切写操作用 POST；禁 PUT / PATCH / DELETE。
+- 层级最多两层，更深关系用查询参数（`GET /orders?userId=x`）；状态机迁移、删除等无法映射为资源名的动作，用「子资源 + 动词」收敛到一处：`POST /orders/{id}/cancellation`、`POST /orders/{id}/deletion`。
 - 自定义头不加 `X-` 前缀（RFC 6648）：用描述性名（`Idempotency-Key`、`Request-Id`、`Trace-Id`）；对接既有事实标准头（网关 `X-Forwarded-For` 等）照旧跟对方走。
 
 ## 错误响应与状态码
@@ -50,8 +53,8 @@ paths:
 
 ## 方法语义与幂等
 
+- GET 只读、无副作用、幂等可重试；写操作一律 POST（含更新与删除），路径用资源名词，动作走子资源（见「URL 与请求头」）。
 - POST 默认不重试；支付 / 下单等重试敏感写操作加幂等键（客户端生成 `Idempotency-Key` 头或业务单号，服务端查重返回原结果）。
-- PATCH 是唯一顺序敏感的方法：部分更新语义固定（JSON Merge Patch 类），不随实现漂移。
 - 乐观锁：更新带版本号（`If-Match: v3` 或 body 的 `version`），冲突返 409，防 ABA 覆盖。
 - 重复创建判重：唯一约束 + 冲突返 409 带已有资源 id。
 
@@ -68,7 +71,7 @@ paths:
 
 ## 反模式
 
-- 全 POST 动词式 RPC（`POST /createUser`）：丢掉 GET 缓存与幂等语义，网关与监控无法按方法分类。
+- 路径写动词式 RPC（`POST /createUser`）：方法虽只用 GET/POST，路径仍用资源名词（`POST /users`），动作走子资源（`POST /orders/{id}/cancellation`），否则网关与监控无法按资源归类。
 - 用 500 表达业务失败：5xx 触发基础设施告警与网关重试，业务错被当系统故障。
 - 前端靠 `message` 分支：文案随时改，一改分支全炸。
 - 深层过滤加深嵌套：URL 层级膨胀，权限与路由规则难表达。

@@ -12,28 +12,48 @@ Vue 编码单一入口：SFC、命名、目录、路由、lint、注释与组合
 
 ## 目录与落位
 
+`src/` 顶层只放技术分层与共享基建，不出现业务域目录；页面与页面私有的代码收路由页面目录，跨页面共享的按形态分到 `api/`、`composables/`、`components/`、`lib/`。
+
 ```
 src/
-├── api/          # 跨页面请求层：modules/ 按域 + interceptors.ts
-├── components/   # 跨页面共享：common/ + business/
-├── composables/  # 跨页面 composable
+├── api/          # 纯请求、生成契约与共享 query key；不依赖 Vue / 状态库
+│   ├── query-keys.ts  # 共享域 base key + key 工厂（纯常量，不是 composable）
+│   └── <domain>.ts    # 跨页面共享请求模块
+├── components/   # 跨页面共享：common/ + business/<域>/
+├── composables/  # 跨页面复用 composable：use-<name>.ts（只导出 useXxx，不混 key 常量）
 ├── layouts/
+├── lib/          # 跨页面非 UI 基础设施：auth/ · 默认值 · 纯函数
 ├── router/       # modules/ 按域 + guards.ts
 ├── stores/       # 全局状态（归属见「状态管理」）
 ├── styles/       # 全局样式与设计 token
 ├── types/        # 后端契约类型
 ├── utils/        # 与业务无关的工具
-└── views/        # 路由页面：一域一目录
+└── views/        # 路由页面：按页面域平铺，不按路由前缀嵌套
     └── order/
-        ├── OrderList.vue
-        ├── components/  # 仅本域使用
-        ├── api.ts
-        ├── composables.ts
-        └── types.ts
+        ├── index.ts          # 唯一出口：只 re-export 页面入口（禁 index.ts 写逻辑 / index.vue）
+        ├── OrderList.vue     # 页面入口，文件名不加 Page 后缀
+        ├── api.ts            # 仅本页使用的请求（没有则省略）
+        ├── types.ts          # 纯类型声明
+        ├── schema.ts         # 运行时校验（多表单拆 <form>-schema.ts）
+        ├── model.ts          # 纯函数：文案映射 / 格式化 / 参数构造
+        ├── query-keys.ts     # 仅本页域 key（共享域 base key 从 api/query-keys.ts 扩展）
+        ├── components/       # 页面私有组件一律放这里（含模板的列定义放 columns.ts）
+        ├── dialogs/
+        └── composables/      # 页面私有 composable：use-*.ts，只导出 useXxx
 ```
 
-- 只本域用留 `views/<domain>/`；≥2 个业务域共用才提顶层。
-- 依赖方向是硬门：`views/` 只能引本域与顶层共享，反向与域间互引由 lint 拦截。规则由 eslint-plugin-boundaries、import/no-cycle、max-params 机械强制；项目已有同方向配置就跳过，不重复追加。
+- 路由页面按页面域平铺（`views/order/`、`views/users/`），不按路由前缀再嵌一层；页面入口文件名与导出组件名去 `Page` 后缀。
+- 提升判定树：请求、composable、key 被 ≥2 个页面域或非页面共享层（`components/`、`composables/`、`lib/`、`router/`）使用 → 顶层 `api/<domain>.ts` 或 `composables/use-<name>.ts`；只被单页使用 → `views/<domain>/`。模块内共享与页面私有混杂时按消费者拆分。
+- `api/`：共享请求模块平铺为 `api/<domain>.ts`（多文件才建目录），只放请求、生成物与纯常量，不依赖 Vue / 状态库；请求客户端、拦截器这类基建留在 `api/` 根。
+- `api/query-keys.ts`：存在跨页共享查询的域，base key 常量与 key 工厂只在此声明（`export const usersBaseKey = ['users'] as const`）；页面私有 key 用 `[...usersBaseKey, ...]` 扩展，禁硬编码前缀；纯页面域的 base 与工厂放页面 `query-keys.ts`；不 re-export 工厂对象、不建汇总桶。
+- `composables/`：跨页面复用的 composable 文件按主 composable 命名 `use-<name>.ts`，只导出 `useXxx`；禁止与页面内 composable 文件同名。
+- 页面根只放页面入口、`index.ts` 与非 UI 契约文件（`api.ts` / `types.ts` / `schema.ts` / `model.ts` / `query-keys.ts`）；页面私有 UI 组件一律 `components/`、弹窗一律 `dialogs/`、页面私有 composables 一律 `composables/use-*.ts`，出现该类文件即建子目录。
+- `index.ts` 铁律：纯 re-export，只导出页面入口与页面级类型，禁导出 api / composables / model / query-keys / components；只供 router 与外部测试消费，页面内部互引用相对路径，禁引用自身 `@/views/<自身>`。
+- `types.ts` 只放纯类型；`schema.ts` 放运行时校验及推断的表单值类型；`model.ts` 只放纯函数（数据转换、文案映射、参数序列化），禁组件模板、composables、浏览器 API。
+- 页面文案集中 `messages.ts` 导出 Key-Value 对象，不导出裸字符串常量。
+- 跨页面非 UI 基础设施（token 存取、会话过期、权限判断、默认值等）放 `lib/`，按域建子目录。
+- 依赖方向是硬门：`api/`、`components/`、`composables/`、`lib/` 禁引用 `views/`；`views/` 只能引本页与顶层共享，页面域之间禁止互引；跨目录一律 `@/` 别名，同目录/子目录才相对路径。规则由 eslint-plugin-boundaries、import/no-cycle、max-params 机械强制；项目已有同方向配置就跳过，不重复追加。
+- 页面私有单测与源码同目录（`<Name>.spec.ts` / `use-<name>.spec.ts`，按项目既有测试扩展名统一）；跨页集成测试放测试根目录，共享 mocks/fixtures 统一复用，不在页面测试硬编码全局 mock。
 - 参数 >4 收拢成参数对象，禁逐次追加参数。
 - 公共组件用 `components/Foo/` 下 `Foo.vue` 加 `index.ts`，引用方固定 `@/components/Foo`。
 - 文件路由框架沿用框架目录（Nuxt `pages/`、Umi `src/pages/`、Next `app/`），域名目录就地组织，不另建 `views/`。顶层共享与依赖方向不变。
@@ -125,17 +145,19 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 ## 就近 API
 
-页面或组件专属 API 与唯一消费者放一起，跨域复用才提公共 `services/`：
+只被一个页面域使用的请求、类型 alias、composables、key 留页面目录（没有私有请求就不建 `api.ts`）；两个以上页面域或非页面共享层共用才提取：请求模块平铺到 `api/<domain>.ts`，共用 composables 放 `composables/use-<name>.ts`（只导出 `useXxx`），共享 query key base + 工厂放 `api/query-keys.ts`（纯常量；`api/` 不依赖 Vue / 状态库），提取时把消费者改过来，原页面目录不留副本。单文件还是拆分跟随项目既有约定。
 
-- 1 个消费者：放对应目录。
-- ≥2 个：提公共 `services/`。
-- 文件名按项目既有约定。
+项目接入 OpenAPI 契约生成（`src/api/schema.gen.ts` 与 `src/api/endpoints.gen.ts`，`openapi:gen` 产出 / `openapi:check` 校验）时：
 
-项目接入 OpenAPI 契约生成时，接口类型 alias 自 `src/api/schema.gen.ts` 起友好名。禁手写接口镜像与逐字段 mapper；字段同构直接用生成物类型，仅真实形状分叉（单位换算、枚举转文案、分页结构、null 三态）在域内转换。无生成接线的项目不适用。
+- 请求路径与方法引生成端点常量（`ENDPOINTS.<OPERATION_ID>.path` / `.method`，键 = 后端显式唯一 `operationId` 大写下划线，如 `AUTH_LOGIN`、`USERS_LIST`），不在请求函数手写 `/api/...` 字面量；`.gen.ts` 落 `api/` 层，禁手改。
+- 手写 API 函数的入参、出参类型必须直接取自 `components['schemas']` 或 `operations`，禁止重复定义镜像后端的 interface；浏览器特有输入可从生成类型 `Omit` / `Pick` 派生。
+- 字段同构直接用生成物类型，仅真实形状分叉（单位换算、枚举转文案、分页结构、null 三态）与前端 UI 模型在域内定义。
+
+无生成接线的项目不适用。
 
 ## 路由组织
 
-- 路由组件一律懒加载：`component: () => import('@/views/order/OrderList.vue')`。禁静态 import 进路由表，否则全部页面打进首屏 bundle。
+- 路由组件一律懒加载：`component: () => import('@/views/order')`（经页面域 `index.ts` 入口）。禁静态 import 进路由表，否则全部页面打进首屏 bundle。
 - 重型组件（图表、编辑器）用 `defineAsyncComponent`，性能依据加载 `vue:vue-performance`。
 - 根路径 redirect 到默认页，换入口只改一行。
 - 按域拆 `router/modules/`，守卫集中 `router/guards.ts`，不散在组件里。

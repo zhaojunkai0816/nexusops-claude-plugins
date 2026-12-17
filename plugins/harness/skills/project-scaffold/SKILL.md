@@ -49,7 +49,7 @@ Java 后端按 `references/java.md` 与 `java:ddd-architecture` 的 minimal-exam
 
 Python、React、Vue、vanilla 按对应 `references/<stack>.md` 逐项对表落骨架。前端部件必做设计系统接线，步骤读 [frontend-shared.md](references/frontend-shared.md)「设计系统接线」；只落骨架与必配基础组件，不写业务代码。
 
-根 `.gitignore` 与 `.editorconfig` 从 `assets/common/` 复制；前端 `tsconfig.json`、`vite.config.ts`、`.dockerignore` 与后端 `.dockerignore` 从对应 `assets/<stack>/` 复制。
+根 `.gitignore` 与 `.editorconfig` 从 `assets/common/` 复制；前端 `tsconfig.json`、`vite.config.ts`、`.dockerignore`、`assets/frontend/gen-api-endpoints.mjs`（带 OpenAPI 后端时落项目根 `scripts/`）与后端 `.dockerignore` 从对应 `assets/<stack>/` 复制。
 
 #### git 门禁装配
 
@@ -158,7 +158,7 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 | 部署与镜像 | [deploy](references/deploy.md) | 镜像基线 + 部署脚本写法 |
 | 通用陷阱 | [general-pitfalls](references/general-pitfalls.md) | 跨栈公共陷阱骨架 |
 
-每栈文件的「版本迁移」「陷阱清单」按需读；前端三栈的版本迁移读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、tsconfig、vite、Makefile、Dockerfile、dockerignore、pytest.ini 等），根 `.gitignore` / `.editorconfig` 在 `assets/common/`，md 只留判据与指针。部署脚本写法读 [deploy.md](references/deploy.md)「部署脚本规范」与「部署脚本模板索引」。
+每栈文件的「版本迁移」「陷阱清单」按需读；前端三栈的版本迁移读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、tsconfig、vite、Makefile、Dockerfile、dockerignore、pytest.ini 等）与 `assets/frontend/`（prettier 配置、`gen-api-endpoints.mjs`），根 `.gitignore` / `.editorconfig` 在 `assets/common/`，md 只留判据与指针。部署脚本写法读 [deploy.md](references/deploy.md)「部署脚本规范」与「部署脚本模板索引」。
 
 ## 版本基线迁移（按栈）
 

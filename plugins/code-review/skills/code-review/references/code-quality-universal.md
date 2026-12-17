@@ -145,17 +145,17 @@ def validate(order):
 ```typescript
 // ❌ copy-paste 只改了 URL
 async function deletePost(id: string) {
-  await fetch(`/api/posts/${id}`, { method: "DELETE" });
+  await fetch(`/api/posts/${id}/deletion`, { method: "POST" });
   router.push("/posts");
 }
 async function deleteComment(id: string) {
-  await fetch(`/api/comments/${id}`, { method: "DELETE" });
+  await fetch(`/api/comments/${id}/deletion`, { method: "POST" });
   router.push("/comments");
 }
 
 // ✅ 参数化
 async function deleteResource(resource: string, id: string) {
-  await fetch(`/api/${resource}/${id}`, { method: "DELETE" });
+  await fetch(`/api/${resource}/${id}/deletion`, { method: "POST" });
   router.push(`/${resource}`);
 }
 ```

@@ -24,7 +24,7 @@ const HELP = `用法:
   node skills/ui-states/scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
   node skills/ui-states/scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
 
-契约为 per-feature：docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json。
+契约为 per-feature：features/<epic>/<feature>/ui-states.json。
 字段见 skills/ui-states/references/ui-states.md，schema 见 skills/ui-states/schemas/ui-states.schema.json。`
 
 const SCHEMA_FILE = fileURLToPath(new URL('../schemas/ui-states.schema.json', import.meta.url))
@@ -62,9 +62,9 @@ const ANNOTATION_KEYS = keysOf(DEFS.annotation)
 const CHANGE_SCOPE_KEYS = keysOf(DEFS.changeScope)
 const COVERAGE_KEYS = keysOf(DEFS.coverage)
 export const COVERAGE_ITEMS = [...(DEFS.coverageItem?.enum ?? [])]
-export const STATE_KINDS = new Set(DEFS.stateKind?.enum ?? [])
+export const STATE_TYPES = new Set(DEFS.stateType?.enum ?? [])
 /** 由数据条件直接进入的状态类型：可达性检查的额外起点，不需要入边。 */
-export const DATA_STATE_KINDS = new Set([
+export const DATA_STATE_TYPES = new Set([
   'empty',
   'loading',
   'error',
@@ -80,10 +80,10 @@ const AC_REF = new RegExp(DEFS.acRef?.pattern ?? '^[a-z0-9]+(?:-[a-z0-9]+)*-[Aa]
 const AC_SUFFIX = /-[Aa][Cc][0-9]+$/
 /** 描述字段里出现的 AC 编号（去掉 schema 锚点后扫描）。 */
 const AC_MENTION = new RegExp(AC_REF.source.replace(/^\^/, '').replace(/\$$/, ''), 'g')
-/** 入口状态允许的 kind；缺省按 default 处理。 */
-const ENTRY_KINDS = new Set(['default', 'success', 'open'])
-/** coverage 项与状态 kind 的语义对应；responsive-overflow 不限定 kind。 */
-const COVERAGE_KINDS = {
+/** 入口状态允许的 type；缺省按 default 处理。 */
+const ENTRY_TYPES = new Set(['default', 'success', 'open'])
+/** coverage 项与状态 type 的语义对应；responsive-overflow 不限定 type。 */
+const COVERAGE_TYPES = {
   loading: ['loading'],
   empty: ['empty'],
   'no-match': ['no-match'],
@@ -239,7 +239,7 @@ function validateHeader(doc, baseDir, errors) {
  * 校验页面对象的结构字段，并把状态 ID 写入映射。
  * @param {object} screen - 页面对象。
  * @param {string} path - 错误信息里的字段路径前缀。
- * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → kind）映射。
+ * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → type）映射。
  * @param {Set<string>|null} storyIds - 顶层 stories 集合；用于校验 ac 归属。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
@@ -263,27 +263,27 @@ function validateScreen(screen, path, stateIndex, storyIds, errors) {
     }
   }
   validateChangeScope(screen.changeScope, `${path}.changeScope`, errors)
-  const stateKinds = validateStateList(screen.states, `${path}.states`, storyIds, errors)
+  const stateTypes = validateStateList(screen.states, `${path}.states`, storyIds, errors)
   if (isNonEmptyString(screen.id)) {
-    stateIndex.set(screen.id, stateKinds)
+    stateIndex.set(screen.id, stateTypes)
   }
-  validateCoverage(screen.coverage, `${path}.coverage`, stateKinds, errors)
+  validateCoverage(screen.coverage, `${path}.coverage`, stateTypes, errors)
   validateAnnotations(screen.annotations, `${path}.annotations`, errors)
 }
 
 /**
- * 校验状态数组，返回状态 ID → kind 的映射。
+ * 校验状态数组，返回状态 ID → type 的映射。
  * @param {unknown} states - 状态数组。
  * @param {string} path - 错误信息里的字段路径前缀。
  * @param {Set<string>|null} storyIds - 顶层 stories 集合；用于校验 ac 归属。
  * @param {string[]} errors - 错误收集数组。
- * @returns {Map<string, string>} 状态 ID 到 kind 的映射。
+ * @returns {Map<string, string>} 状态 ID 到 type 的映射。
  */
 function validateStateList(states, path, storyIds, errors) {
-  const stateKinds = new Map()
+  const stateTypes = new Map()
   if (!Array.isArray(states) || states.length === 0) {
     errors.push(`${path}: 必须是非空数组`)
-    return stateKinds
+    return stateTypes
   }
   let entryCount = 0
   states.forEach((state, index) => {
@@ -299,10 +299,10 @@ function validateStateList(states, path, storyIds, errors) {
     }
     if (!isNonEmptyString(state.id) || !ID_NAME.test(state.id)) {
       errors.push(`${spot}.id: 必填且为 kebab-case`)
-    } else if (stateKinds.has(state.id)) {
+    } else if (stateTypes.has(state.id)) {
       errors.push(`${spot}.id: 重复状态 ID ${state.id}`)
     } else {
-      stateKinds.set(state.id, state.kind ?? 'default')
+      stateTypes.set(state.id, state.type ?? 'default')
     }
     for (const key of ['anchor', 'condition', 'expected']) {
       if (!isNonEmptyString(state[key])) {
@@ -312,24 +312,24 @@ function validateStateList(states, path, storyIds, errors) {
     rejectAcMentions(state.condition, `${spot}.condition`, errors)
     rejectAcMentions(state.expected, `${spot}.expected`, errors)
     validateAcField(state.ac, `${spot}.ac`, storyIds, errors)
-    if (state.kind !== undefined && !STATE_KINDS.has(state.kind)) {
-      errors.push(`${spot}.kind: 只支持 ${[...STATE_KINDS].join('|')}`)
+    if (state.type !== undefined && !STATE_TYPES.has(state.type)) {
+      errors.push(`${spot}.type: 只支持 ${[...STATE_TYPES].join('|')}`)
     }
     if (state.entry !== undefined && typeof state.entry !== 'boolean') {
       errors.push(`${spot}.entry: 必须是布尔值`)
     }
     if (state.entry === true) {
       entryCount += 1
-      const entryKind = state.kind ?? 'default'
-      if (!ENTRY_KINDS.has(entryKind)) {
-        errors.push(`${spot}.kind: 入口状态不能是 ${entryKind}`)
+      const entryType = state.type ?? 'default'
+      if (!ENTRY_TYPES.has(entryType)) {
+        errors.push(`${spot}.type: 入口状态不能是 ${entryType}`)
       }
     }
   })
   if (entryCount !== 1) {
     errors.push(`${path}: 必须有且仅有一个 entry: true 的入口状态，当前 ${entryCount} 个`)
   }
-  return stateKinds
+  return stateTypes
 }
 
 /**
@@ -342,14 +342,14 @@ function validateStateList(states, path, storyIds, errors) {
  */
 /**
  * 校验 coverage 清单：固定项齐全、无重复、covered 指向存在的状态、n-a 给理由，
- * 并核对 covered 状态的 kind 与覆盖项语义一致。
+ * 并核对 covered 状态的 type 与覆盖项语义一致。
  * @param {unknown} coverage - coverage 数组。
  * @param {string} path - 错误信息里的字段路径前缀。
- * @param {Map<string, string>} stateKinds - 本页面的状态 ID → kind 映射。
+ * @param {Map<string, string>} stateTypes - 本页面的状态 ID → type 映射。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
  */
-function validateCoverage(coverage, path, stateKinds, errors) {
+function validateCoverage(coverage, path, stateTypes, errors) {
   if (!Array.isArray(coverage)) {
     errors.push(`${path}: 必须是数组（固定 ${COVERAGE_ITEMS.length} 项）`)
     return
@@ -380,13 +380,13 @@ function validateCoverage(coverage, path, stateKinds, errors) {
     if (row.status === 'covered') {
       if (!isNonEmptyString(row.state)) {
         errors.push(`${spot}.state: covered 必须指向一个状态 ID`)
-      } else if (!stateKinds.has(row.state)) {
+      } else if (!stateTypes.has(row.state)) {
         errors.push(`${spot}.state: 状态不存在 ${row.state}`)
-      } else if (COVERAGE_KINDS[row.item]) {
-        const kind = stateKinds.get(row.state)
-        if (!COVERAGE_KINDS[row.item].includes(kind)) {
+      } else if (COVERAGE_TYPES[row.item]) {
+        const type = stateTypes.get(row.state)
+        if (!COVERAGE_TYPES[row.item].includes(type)) {
           errors.push(
-            `${spot}.state: ${row.item} 应指向 kind ${COVERAGE_KINDS[row.item].join('|')} 的状态，当前 ${kind}`,
+            `${spot}.state: ${row.item} 应指向 type ${COVERAGE_TYPES[row.item].join('|')} 的状态，当前 ${type}`,
           )
         }
       }
@@ -487,7 +487,7 @@ function validateAnnotations(annotations, path, errors) {
  * 校验状态流转引用与页面内可达性。
  * @param {object} screen - 页面对象。
  * @param {string} path - 错误信息里的字段路径前缀。
- * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → kind）映射。
+ * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → type）映射。
  * @param {Set<string>|null} storyIds - 顶层 stories 集合；用于校验 ac 归属。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
@@ -575,7 +575,7 @@ function validateTransitions(screen, path, stateIndex, storyIds, errors) {
  * 从入口与数据条件状态出发做 BFS，检出不可达状态。
  * @param {object} screen - 页面对象。
  * @param {string} path - 错误信息里的字段路径前缀。
- * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → kind）映射。
+ * @param {Map<string, Map<string, string>>} stateIndex - 页面 ID 到（状态 ID → type）映射。
  * @param {Map<string, Set<string>>} edges - 页面内状态转移边。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
@@ -586,7 +586,7 @@ function validateReachability(screen, path, stateIndex, edges, errors) {
     (state) =>
       isPlainObject(state) &&
       isNonEmptyString(state.id) &&
-      (state.entry === true || DATA_STATE_KINDS.has(state.kind)),
+      (state.entry === true || DATA_STATE_TYPES.has(state.type)),
   )
   if (roots.length === 0) {
     return
@@ -676,7 +676,7 @@ export function validateStates(doc, options = {}) {
  */
 export function summarizeStates(doc) {
   const screens = Array.isArray(doc?.screens) ? doc.screens : []
-  const kinds = {}
+  const types = {}
   let stateCount = 0
   let transitionCount = 0
   let annotationCount = 0
@@ -692,8 +692,8 @@ export function summarizeStates(doc) {
     transitionCount += transitions.length
     annotationCount += annotations.length
     for (const state of states) {
-      const kind = isPlainObject(state) && isNonEmptyString(state.kind) ? state.kind : 'default'
-      kinds[kind] = (kinds[kind] ?? 0) + 1
+      const type = isPlainObject(state) && isNonEmptyString(state.type) ? state.type : 'default'
+      types[type] = (types[type] ?? 0) + 1
       if (Array.isArray(state?.ac)) acRefs += state.ac.length
     }
     for (const transition of transitions) {
@@ -721,7 +721,7 @@ export function summarizeStates(doc) {
     annotations: annotationCount,
     acRefs,
     coverage: { covered, 'n-a': notApplicable },
-    kinds,
+    types,
     rows,
   }
 }
@@ -801,10 +801,10 @@ function renderReport(summary) {
       `- ${row.id}（${row.title ?? '未命名'}）：状态 ${row.states}，流转 ${row.transitions}，批注 ${row.annotations}，coverage ${row.coverage}`,
     )
   }
-  const kinds = Object.entries(summary.kinds)
-    .map(([kind, count]) => `${kind} ${count}`)
+  const types = Object.entries(summary.types)
+    .map(([type, count]) => `${type} ${count}`)
     .join('，')
-  lines.push(`状态类型：${kinds || '无'}`)
+  lines.push(`状态类型：${types || '无'}`)
   return `${lines.join('\n')}\n`
 }
 

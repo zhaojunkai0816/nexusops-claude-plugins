@@ -12,7 +12,7 @@ skills:
 
 独立会话核对实现是否恰好等于基准：不多、不少、不走样。只给清单不改码。
 
-基准 = 定稿契约 `features/<epic>/<feature>/contract.json` 的 story（用户故事 / AC）+ 交付设计 `DESIGN.md` + 相关 `docs/decisions/` ADR。
+基准 = 定稿契约 `features/<epic>/<feature>/contract.json` 的 story（用户故事 / AC）+ feature 技术规格 `features/<epic>/<feature>/spec.md` + 交付批次记录 `DESIGN.md` + 相关 `docs/decisions/` ADR。
 
 ## 输入
 
@@ -39,16 +39,17 @@ skills:
 | 来源 | 权威级 |
 | --- | --- |
 | 契约 `contract.json` 的 story / AC | 最高；基准没要求却做了即 Extra |
-| 交付设计 `DESIGN.md` | 交付期内高；之后以代码、DDL、OpenAPI 为准 |
+| feature 技术规格 `features/<epic>/<feature>/spec.md` | 高，长期结构约束 |
+| 交付批次 `DESIGN.md` | 交付期内高；之后以代码、DDL、OpenAPI 为准 |
 | `docs/decisions/` ADR | 高，有备选被拍板的长期决策 |
 | 你对「合理」的想象 | 零 |
 
 ## 边界
 
 - 只对照基准核符合度，不评实现好坏；不重写不改码。
-- 不凭记忆：契约 story、交付设计缺失先要。
+- 不凭记忆：契约 story、feature 交付设计与批次记录缺失先要。
 - 找不到基准就不审。
-- 交付设计性能节核完整性：目标、三要素、出处；无目标或无热点要有显式结论。
+- 交付设计 / 批次记录性能节核完整性：目标、三要素、出处；无目标或无热点要有显式结论。
 
 ## 流程
 

@@ -6,7 +6,7 @@
 2. 扫交互面（页面态 × 角色 × 数据态 × 操作 × 浮层），逐项标 covered / gap / manual / n-a。交接：交互面清单。
 3. 字段三方对账（前端规则 × 后端注解 × DB 约束），逐字段判定一致。交接：字段矩阵。方法与处置见 [case-design/field-contract.md](case-design/field-contract.md)。
 4. 出场景矩阵：输入 AC，输出正向、负向、边界、状态、权限、空载错误、并发防重、导航回退各一行。交接：矩阵表。
-5. 用例落码：输入矩阵行，输出 spec 路径与用例名，标题写全 AC ID。交接：spec 文件。
+5. 用例落码：输入矩阵行，输出 spec 路径与用例名，用标注引用 AC ID（标题与注释不写 AC ID）。交接：spec 文件。
 6. 搭工程结构：PO 四层（Page / Flow / Factory / API），locator 只在 Page。交接：目录骨架。
 7. 配环境：baseURL 环境注入、账号池、storageState 按角色分文件。交接：环境配置。
 8. 运行：只跑受影响 spec，发版与联调才全量 e2e。交接：运行结果与退出码。
@@ -266,7 +266,7 @@ Python 栈目录与 marker 五件套真相源在 [architecture.md](architecture.
 
 ## 需求追溯
 
-用例标题与注释写全 AC ID（`<story-id>-ac<n>`），UI/E2E 型 AC 必须在对应层有引用，API 用例引用不能替代。视觉与交互呈现类 AC 逐条映射到断言行，人工验收显式标 manual，不虚标 covered。`nexusops-autotest ac` 据此核对层级覆盖。
+用例用项目约定的标注（如 `ac(ids, title, fn)`）引用 AC ID（`<story-id>-ac<n>`），只标本用例直接证明的 AC；UI/E2E 型 AC 必须在对应层有引用，API 用例引用不能替代。标题与注释只写场景描述与失败锚点，不写 AC ID。视觉与交互呈现类 AC 逐条映射到断言行，人工验收显式标 manual，不虚标 covered。项目契约工具的 trace 据此核对层级覆盖。
 
 ## 规则来源（项目特化靠 agent Grep 现状，不读项目本地 rules、不凭记忆）
 

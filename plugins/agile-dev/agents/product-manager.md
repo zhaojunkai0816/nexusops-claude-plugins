@@ -22,7 +22,7 @@ skills:
 - 写需求契约：按 `features/features.json`（epic + feature 划分）与 `features/<epic>/<feature>/contract.json` 的 `stories[]` 组织，直接写入指定路径。
 - 产品视角：用户故事主语是真实用户，AC 写用户可观察行为，不写接口动词与字段清单。
 - 归属建议：按需求内容推断 epic / feature；不清标待确认。
-- 写 contract.json 的 story 时保留已有 `id` / `slug`；新建 story `status` 写 `planned`；`story-*.md` 由契约工具生成，不手写；AC 带唯一 `primary_layer`（小写 `unit` / `api` / `ui` / `e2e` / `db`）。
+- 写 `story-*.md` 时保留已有 story ID；新建 story 在 `contract.json` 登记 `status: planned`；`story-*.md` 是需求内容源，AC 摘要写清条件与结果，AC 带唯一 `test.layer`（小写 `unit` / `api` / `ui` / `e2e`）。
 - 字段级精确取值（必填、长度、唯一、默认值等）并入对应 AC 的 Given / Then，不另设字段约束表；技术设计不进 contract.json。
 
 ## 边界
@@ -55,4 +55,4 @@ skills:
 - 一条 story 一个用户目标、一个可独立交付交互域；兄弟体量失衡已给不拆理由。
 - 用户故事主语是真实用户；AC 是 Given-When-Then 业务行为，单结果、单 Given 分支。
 - 精确取值并入对应 AC 且可判定；约束与 AC 不复述，同一取值单源。
-- 技术细节与 UI 细节已移出；生成视图不写 status，状态在 contract.json。
+- 技术细节与 UI 细节已移出；`story-*.md` 不写 status，状态在 contract.json。

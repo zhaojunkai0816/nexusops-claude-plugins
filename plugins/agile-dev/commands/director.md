@@ -58,9 +58,9 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 先判断有没有定稿需规。认这三种：
 
-- 文件在 `features/**/contract.json`，或由它生成的 `story-*.md`。
+- 文件在 `features/**/story-*.md` 与 `features/**/contract.json`。
 - story 的 `id` 对得上任务标识。
-- 内容有用户故事、Given-When-Then AC（含唯一 `primary_layer` 与精确取值），并且过了 product-reviewer。
+- 内容有用户故事、Given-When-Then AC（含唯一 `test.layer` 与精确取值），并且过了 product-reviewer。
 
 以下都不算定稿需规：`.claude/todo/**`、`TASKS.md`、`delivery.json`、interface-contract、设计稿、聊天里的需求、既有代码 diff。
 
@@ -112,9 +112,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - 端到端交付时，主会话当 PO 调 product-manager 脑暴，汇总定稿，再过 product-reviewer。
 - 已有需求直跳时，从本节走到「验收」，跳过产品链。
-- 技术方案要产：交付设计 `DESIGN.md`、flows 设计稿、有长期取舍时写 `docs/decisions/` ADR。
+- 技术方案要产：feature 技术规格 `features/<epic>/<feature>/spec.md`（先于编码；增量改动先改规格再改代码）、交付批次记录 `DESIGN.md`、flows 设计稿、有长期取舍时写 `docs/decisions/` ADR。
   - 契约 `features/<epic>/<feature>/contract.json` 只装需求与验收（用户故事 / AC），技术方案不改写契约。
-  - 交付设计写核心链路、复杂链路图或状态表、分层落位、组件与接口、Props、文件落位、API 与数据模型、技术债索引、性能目标与热点路径。实现后以代码、DDL、OpenAPI 为准。
+  - 交付设计按 feature 聚合：页面与交互、核心流程、配置与运维、性能 / 并发 / 边界；让读者不翻代码即可理解设计，接口字段、数据表、错误码表与代码入口不复述。实现后以代码、DDL、OpenAPI 为准。
+  - 交付批次 `DESIGN.md` 写本次文件落位、实施顺序与技术债索引，指向 feature 交付设计，不重复其内容。
   - flows 设计稿写域级关键链路，落 `docs/flows/`。
 - UI story：先派 `agile-dev:uiux-designer` 产设计规格与 `ui-states.json`；缺设计上下文时先跑 `/agile-dev:ui`，或把其产物路径传入。没有设计规格与状态契约，不进测试设计门和编码。
 - 主会话必写 `PLAN.md` 和 `DESIGN.md`，两个文件不重复。
@@ -131,7 +132,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 执行规则：
 
 1. 把 `TEST-DESIGN.md` 落到 `.claude/delivery/<id>/TEST-DESIGN.md`。
-2. 主会话跑 `nexusops-autotest ac` 核 AC 覆盖，再按六节结构核。
+2. 主会话跑项目契约工具的 trace（如 `scripts/features.py trace`）核 AC 覆盖，再按六节结构核。
 3. 每条 AC 都要映射到断言层与断言。没有映射就不进编码。
 4. 不可验 AC 或未定义交互态，退回需求侧补，不带病进编码。
 5. 纯后端 API 或 UNIT 类 story 不前置测试设计，记「不触发：覆盖率反推」。
@@ -245,7 +246,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 - `SUMMARY.md` 写结果、提交、门禁、测试、偏离。
 - 有剩余项才建 `.claude/delivery/<id>/TODO.md`。同一动作只写一处，不建根 `TODO.md`。
-- 按 story 回写 feature 的 `contract.json`：全部 AC + 测试绿 → `status` 改 `implemented`（`evidence` 填提交 sha / 测试报告）；部分完成 → `in_progress` 加 `remaining`；外部阻塞 → `blocked` 加 `blocked_on`。用项目 feature 契约工具（如 `scripts/features.py status set <story-id> <status> ...`），不手改生成视图，也不手写 epic / feature 汇总。
+- 按 story 回写 feature 的 `contract.json`：全部 AC + 测试绿 → `status` 改 `implemented`；部分完成 → `in_progress` 加 `remaining`；外部阻塞 → `blocked` 加 `blocked_on`。用项目 feature 契约工具（如 `scripts/features.py status set <story-id> <status> ...`），不在 story md 写状态，也不手写 epic / feature 汇总。
 - `INTENT.status` 改成 `done` 或 `blocked`。过程文件永久保留。
 
 ### 交付对账

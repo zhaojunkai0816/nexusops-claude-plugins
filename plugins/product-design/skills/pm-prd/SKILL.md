@@ -14,7 +14,7 @@ argument-hint: "epic 级需求描述，如：做认证管理 epic，覆盖登录
 - 只产 epic 层：写 `features.json` 的 epic 概述、feature 列表和实现顺序；不写 status，feature 状态由各 feature `contract.json` 的 story 汇总。
 - feature 挂在 epic 下，描述只在 `epics[].features[]` 写一次；不再有顶层 feature 列表与 epic 级规则。
 - story 层归 `/product-design:pm-story-split`，落 `features/<epic>/<feature>/contract.json` 的 `stories[]`。
-- 技术设计归 `docs/decisions/` ADR 与交付设计，不进 contract.json，也不塞回 epic。
+- 技术设计归 feature 技术规格（`features/<epic>/<feature>/spec.md`）、`docs/decisions/` ADR 与交付批次记录，不进 contract.json，也不塞回 epic。
 - `features/features.json` 是全局最高契约，直接读它，不再生成 `_epic.md`。
 
 ## 输入

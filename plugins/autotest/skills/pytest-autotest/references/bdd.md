@@ -156,7 +156,7 @@ feature 首行 `# language: zh-CN` 后可用中文关键字（假如/当/那么/
 
 `#` 开头行是注释（`# language:` 头是特例）。
 
-- 需求追踪：场景上方注释行写规范 ID `# ORDER-003-AC5`（canonical，grep 直接命中），按需求过滤另加合法 tag `@ORDER_003_AC5`（tag 不能含 `-`/`.`）。注释是追溯锚，tag 是过滤手段，两者并存。
+- 需求追踪：在 runner 用例上用项目约定的标注引用 AC（pytest 为 `@pytest.mark.ac(...)`），只标本用例直接证明的 AC；场景上方注释与 tag 不写 AC ID。按需求过滤另加合法 tag `@ORDER_003_AC5`（tag 不能含 `-`/`.`），tag 只做过滤手段，不作追溯锚。
 
 ### 团队使用边界速览
 

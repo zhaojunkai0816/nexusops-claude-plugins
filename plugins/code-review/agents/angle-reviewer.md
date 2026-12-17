@@ -16,7 +16,7 @@ color: yellow
 1. 加载方法论：Skill 加载 `code-review:code-review`，Read 任务书指定的角度清单与 `references/findings-evidence-guide.md`。任务书没给清单路径则只加载 skill，按正文「多维度审查」该维度的高频信号审。
 2. 证据轴收集（存在才读，缺失不阻塞）：
    - convention：`AGENTS.md`、`.claude/rules/`、`.claude/pitfalls/`。
-   - spec：`docs/spec/` / `docs/requirements/` 中与改动模块相关的 story / 基线（Glob 按模块关键词定位）。
+   - spec：`features/<epic>/<feature>/` 中与改动模块相关的 `spec.md` / `story-*.md`（Glob 按模块关键词定位）。
    - module_knowledge：`docs/` 与 `.claude/memory/` 中该模块历史知识（Grep 命中才读，≤3 篇）。
    - 每条 finding 的错因标注依据轴。与条款冲突且代码是对的按 refuted 处理，并提示项目更新入口对账。
 3. 只审任务书范围：范围外发现标 pre-existing 单列或一句附注，不展开、不扩范围。

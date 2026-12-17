@@ -199,8 +199,8 @@ r.Route("/api/v1", func(r chi.Router) {
         r.Post("/", ih.Create)
         r.Route("/{issueID}", func(r chi.Router) {
             r.Get("/", ih.Get)
-            r.Patch("/", ih.Update)
-            r.Delete("/", ih.Delete)
+            r.Post("/", ih.Update)
+            r.Post("/deletion", ih.Delete)
         })
     })
 })

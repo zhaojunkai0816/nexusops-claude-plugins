@@ -4,7 +4,7 @@
 
 ## 它回答什么
 
-现有 `nexusops-autotest ac` 做的是引用级静态追溯：这条 AC 有没有被某个测试引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
+现有项目 `features trace` 做的是引用级静态追溯：这条 AC 有没有被某个测试或实现文件引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
 
 两类变异：
 
@@ -156,7 +156,7 @@ nexusops-autotest ac-mutation \
 ## 7. 边界
 
 - 不引入 Gherkin/IR 依赖，样例就是结构化 JSON，测试侧自行参数化。
-- 不替代静态 AC 机检（`nexusops-autotest ac` / `nexusops-autotest scenario`），两者同时保留。
+- 不替代静态 AC 机检（项目 `features trace` / `nexusops-autotest scenario`），两者同时保留。
 - 不改源码质量度量链路（`code-quality:quality-metrics` 的 CRAP/变异/DRY 硬门照旧）。
 - 不把 `survived` 直接当缺陷：先定性是断言弱、测试没消费样例、没读原产物，还是等价变异。前者返工，后者留证据豁免。
 - 结果变异不是源码变异：它只破坏测试可观察的产物/消费边界，不修改生产代码。源码逻辑覆盖仍归 mutator。

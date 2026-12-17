@@ -25,7 +25,7 @@
 
 **契约生成（OpenAPI 快照）**：
 
-- 后端 `openapi.json` 快照入库，`autotest/scripts/gen_from_openapi.py` 生成 `generated/endpoints.py`（`METHOD + path` 端点常量）与 `generated/schema.py`（pydantic 模型）；`--check` 门禁挡过期生成物，生成物与快照、前端类型同提交。
+- 后端 `openapi.json` 快照入库，`autotest/scripts/gen_from_openapi.py` 生成 `generated/endpoints.py`（按后端显式唯一 `operationId` 转大写下划线命名）与 `generated/schema.py`（pydantic 模型）；`--check` 门禁挡过期生成物，生成物与快照、前端类型同提交。
 - 请求模型（`*Request`）继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）；负向探针用 `model_construct` 绕过本地约束。
 - 端点与模型不进配置载体，禁手写接口镜像。
 

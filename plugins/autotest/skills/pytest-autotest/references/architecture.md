@@ -22,7 +22,7 @@
 ### AO 层（纯通信）
 
 - 继承项目 AO 基类（若有，如 `BaseAO`），一个 Controller 一个 AO。
-- 只用基类 HTTP 方法（`_post` / `_get` / `_put` / `_delete`）发请求。
+- 只用基类 HTTP 方法（`_get` / `_post`；接口只允许 GET / POST，禁 PUT / PATCH / DELETE）发请求。
 - 序列化一律走项目 Model 序列化方法（若有，如 `to_payload()`），禁裸 `model_dump()`（不带 alias、不排除 None，后端收到脏字段）。
 - 禁止业务逻辑（`if response.code == 0: ...` 属于 Service/Test，不属于 AO）。
 - 禁止触碰测试上下文（AO 不知道业务上下文）。
@@ -83,7 +83,7 @@ Factory → Fake + Model（生成模型或手写基类）
 ### 生成优先（有 OpenAPI 快照时）
 
 - 契约快照 `openapi.json` 入库，生成器 `scripts/gen_from_openapi.py` 产出 `generated/endpoints.py` + `generated/schema.py`；`--check` 进 CI 门禁，生成物与快照、前端类型同一提交。
-- 端点命名 `METHOD + path` 机械生成（如 `GET /api/admin/users/{id}` → `GET_ADMIN_USERS_BY_ID`），路径含前缀；AO 不再拼前缀。
+- 端点命名按后端显式唯一 `operationId` 转大写下划线（如 `usersDetail` → `USERS_DETAIL`），路径含前缀；缺 `operationId` 或撞名生成器报错；AO 不再拼前缀。
 - schema 名以 `Request` 结尾的生成模型继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）。
 - 生成模型带服务端校验约束（`min_length` / `pattern` / 枚举）：正向构造 / 校验；负向探针用 `Model.model_construct(...)` 绕过本地校验，提交由服务端裁决。
 - 生成模型无业务方法：序列化统一走 `models/common.py` 的助手（`to_payload()` = `by_alias` + `exclude_none`；`to_multipart_fields()` 处理 multipart 文本字段）。

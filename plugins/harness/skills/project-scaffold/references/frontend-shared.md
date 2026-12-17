@@ -7,15 +7,15 @@
 带 OpenAPI 后端的全栈项目必配；纯前端跳过。
 
 - 仓库根 `openapi.json` 快照是前后端契约唯一交付真相（快照导出与门接线查 [java.md](java.md)）；本包只接消费端。
-- devDependencies 加 `openapi-typescript`（^7），scripts 加两条（scripts 工作目录在包根，快照在仓库根，包更深时相对路径跟着调）：
+- devDependencies 加 `openapi-typescript`（^7）；端点常量生成脚本从 [`assets/frontend/gen-api-endpoints.mjs`](../assets/frontend/gen-api-endpoints.mjs) 原样复制到项目根 `scripts/gen-api-endpoints.mjs`（遍历快照 `paths` 的 GET / POST 方法，按后端显式唯一 `operationId` 转大写下划线生成 `ENDPOINTS.<OPERATION_ID>` = `{ method, path }`，`satisfies` `keyof paths`；缺 `operationId`、非 GET / POST 或键撞名直接报错），scripts 加两条（scripts 工作目录在包根，快照在仓库根，包更深时相对路径跟着调）：
 
 ```json
-"openapi:gen": "openapi-typescript ../openapi.json -o src/api/schema.gen.ts",
-"openapi:check": "mkdir -p node_modules/.cache && openapi-typescript ../openapi.json -o node_modules/.cache/schema.check.ts && diff src/api/schema.gen.ts node_modules/.cache/schema.check.ts"
+"openapi:gen": "openapi-typescript ../openapi.json -o src/api/schema.gen.ts && node ../scripts/gen-api-endpoints.mjs --spec ../openapi.json --out src/api/endpoints.gen.ts",
+"openapi:check": "mkdir -p node_modules/.cache && openapi-typescript ../openapi.json -o node_modules/.cache/schema.check.ts && diff src/api/schema.gen.ts node_modules/.cache/schema.check.ts && node ../scripts/gen-api-endpoints.mjs --check --spec ../openapi.json --out src/api/endpoints.gen.ts"
 ```
 
-- 生成物落顶层共享层 `src/api/schema.gen.ts`（入库，diff 可评审）；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
-- 消费纪律（域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查对应栈 `coding-style` 的「就近 API」节。
+- 生成物落顶层共享层 `src/api/`：`schema.gen.ts`（类型）与 `endpoints.gen.ts`（方法与路径常量，键 = operationId 大写下划线如 `AUTH_LOGIN` / `USERS_LIST`），均入库、diff 可评审、`.gen.ts` 后缀标明禁手改，并加入 eslint / prettier 忽略；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
+- 消费纪律（请求路径与方法引 `ENDPOINTS.<OPERATION_ID>.path` / `.method`、不手写 `/api/...` 字面量；域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查对应栈 `coding-style` 的「就近 API」节。
 
 ## 格式基线
 

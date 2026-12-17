@@ -7,7 +7,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 # story 拆分
 
-把一个 feature 拆成若干 story，写入 feature 的 `contract.json` 的 `stories[]`；`story-*.md` 是由契约生成的只读视图。每条 story 是可独立交付的用户故事，包含 AC。story 只写功能与验收（精确取值并入 AC）；字段呈现和交互细节移到交付设计或 `docs/architecture/`。
+把一个 feature 拆成若干 story：内容写入 feature 的 `story-*.md`（需求内容唯一真相源），同时在 `contract.json` 的 `stories[]` 登记 story 状态与 AC 关联。每条 story 是可独立交付的用户故事，包含 AC。story 只写功能与验收（精确取值并入 AC）；字段呈现和交互细节移到交付设计或 `docs/architecture/`。
 
 拆分前若不确定 story 与契约的边界，读 `product-design:requirements-design` 正文的「story、契约与交付设计的边界」节。规约已清楚就不加载。
 
@@ -63,7 +63,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 ### 第 4 步：写 contract.json 的 story
 
-在 feature 的 `contract.json` 的 `stories[]` 增加 story 条目（或由项目 feature 契约工具写入）；`story-*.md` 由契约生成，不手写：
+在 feature 的 `story-*.md` 写入需求内容，并在 `contract.json` 的 `stories[]` 增加对应 story / AC 条目：
 
 ```json
 {
@@ -73,13 +73,14 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
   "status": "planned",
   "user_story": "作为……我希望……以便……",
   "acs": [
-    { "id": "auth-001-ac1", "summary": "正常登录", "primary_layer": "api",
-      "given": "……", "when": "……", "then": "……" }
+    { "id": "auth-001-ac1", "summary": "正常登录",
+      "scenario": { "given": "……", "when": "……", "then": "……" },
+      "impl": [], "test": { "layer": "api", "link": [] } }
   ]
 }
 ```
 
-写内容：用户故事、Given-When-Then AC（每条一个 `primary_layer`，值小写）。契约不装业务规则 `rules`、字段约束表、依赖或技术设计；可验收行为与精确取值一律写 AC。
+写内容：用户故事、Given-When-Then AC（每条一个 `test.layer`，值小写）。契约不装业务规则 `rules`、字段约束表、依赖或技术设计；可验收行为与精确取值一律写 AC。
 
 #### 精确取值规则
 
@@ -97,14 +98,14 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 - AC 标签一律带 story ID 前缀：`<id>-ac<n>`，便于 `grep <id>` 同时命中需求定义与代码引用。
 - 领域不变量用 `<prefix>-inv<n>`。
 - 域前缀不得取保留词 `AC`、`INV`、`D`、`ADR` 或 `PLAT`；跨域约束归权威域或 `PLAT-INV<n>`。
-- 每条 AC 只设一个主责层 `primary_layer`（`unit`、`api`、`ui`、`e2e`、`db` 之一），不写多值层级；测试用例名、Allure 标题和 Gherkin 注释写全 AC ID。
+- 每条 AC 只设一个测试层 `test.layer`（`unit`、`api`、`ui`、`e2e` 之一），不写多值层级；测试用 `@Ac` / `@pytest.mark.ac` / `ac()` 标注 AC ID，前端实现用 JSDoc `@ac` 标签，只标本用例直接证明的 AC，标题与散文注释不写 AC ID。
 - 拆分或合并 story 时，旧 ID 标 `superseded` 废弃，新 story 取新号；已删 ID 永不复用。
 - 验收：`grep -rn "<ID>" features <code-root>` 必须同时命中定义处和引用处。
 - 完整标识总表、定义处、测试层引用与存量短号迁移见 [identifiers.md](references/identifiers.md)。
 
-#### 生成视图
+#### 内容与关联
 
-`story-*.md` 由 contract.json 生成，不手写；story 在 contract.json 里写 `status` / `evidence` / `remaining` / `blocked_on`，四态与约束见 `references/requirements-lifecycle.md`「contract.json」节。生成视图不写状态。
+`story-*.md` 写需求内容（用户故事 / AC 场景 / 摘要），`contract.json` 写 `status` / `remaining` / `blocked_on` 与 AC 的 `test` / `impl` 关联；md 不写状态，四态与约束见 `references/requirements-lifecycle.md`「contract.json」节。
 
 ### 第 5 步：质量评估
 
@@ -148,7 +149,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 - 卡片优先，少用表格；权限矩阵这类二维对照才用表。
 - 卡片单块不超过 300 字；长内容拆小节；标题用名词短语，不跳级。
 - 列表两项以上用列表；禁止嵌套全角括号。
-- 落盘后由主会话跑项目 feature 契约校验（如 `scripts/features.py check` 与 `render --check`），ERROR 必须零命中；PM 不跑。
+- 落盘后由主会话跑项目 feature 契约校验（如 `scripts/features.py check`），校验 story md 与 contract.json 对齐，ERROR 必须零命中；PM 不跑。
 
 ### 第 6 步：INVEST 校验
 
@@ -162,7 +163,7 @@ argument-hint: "feature 描述或 epic _index.md 的某个 feature，如：拆 f
 
 ### 第 7 步：落盘
 
-落盘到 feature 的 `contract.json`（写 `stories[]`）；`story-*.md` 由契约生成：
+落盘到 feature 的 `story-*.md`（需求内容）与 `contract.json`（状态与关联索引）：
 
 ```text
 features/
@@ -170,11 +171,11 @@ features/
   epic-<name>/
     feature-<name>/
       contract.json                  ← 唯一契约：本 skill 写 stories[]
-      story-<简短标识>.md             ← 生成视图（勿手改）
+      story-<简短标识>.md             ← 需求内容（用户故事 / AC）
 ```
 
 - story 的 `slug` 用内容语义的 kebab，同 feature 内不重复；禁 `todo-001` 这类编号名。
-- 新建 story 时 `status` 写 `planned`，`evidence` / `remaining` / `blocked_on` 留空；状态更新走项目 feature 契约工具。
+- 新建 story 时 `status` 写 `planned`，`remaining` / `blocked_on` 留空；状态更新走项目 feature 契约工具。
 - feature / epic 状态由脚本按 story 汇总，不落文件。
 - 待确认事项在 epic 级载体维护；story 只列本 story 专属未决点，与 epic 重复的引用 epic。
 - 拆分说明写进评审材料或交付卡。
@@ -186,7 +187,7 @@ features/
 
 1. story 不反向挂 spec 链接；story 依赖用 `[xxx](xxx.md)` 相对链接，不用纯文本。
 2. 不手写 epic。epic 由 `/product-design:pm-prd` 写入 `features/features.json`，本 skill 只在既有 feature 下拆 story。
-3. 以下任一即返工：AC 标签是裸编号（缺 story ID 前缀）；AC 缺 `primary_layer` 或写多值 / 大写；story 前缀未在 `features.json` 注册；手改 `story-*.md` 生成视图；story 缺非空 `user_story` / `acs`。
+3. 以下任一即返工：AC 标签是裸编号（缺 story ID 前缀）；AC 缺 `test.layer` 或写多值 / 大写；story 前缀未在 `features.json` 注册；`story-*.md` 缺用户故事 / AC 场景；story md 与 `contract.json` 的 AC ID 列表不一致。
 4. 状态不写进 story 视图或任何 Markdown；只写 contract.json 的 story，AC 例外用 `state` 加 `state_reason`。
 
 ## 输入不足处理

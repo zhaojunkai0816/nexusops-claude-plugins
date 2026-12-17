@@ -53,7 +53,7 @@ Test ──只调 Service、做断言──▶ Service ──context 取参─�
 - 实现侧：没有快照时在后端仓库定位 Controller 抽；有快照以快照为准，快照与实现不一致先重导快照。
 - 需求侧：先从 story 的 tech spec / 接口文档抽，后端联调就绪后按实际实现校准，出入处以实际契约为准重生成并回写 spec 漂移（spec 是意图，wire 上跑的是真相）。
 
-1. 端点：`openapi.json` 的 `paths`（生成物 `Endpoints.METHOD_*`，全路径含前缀；spec 未暴露的 `@Hidden` 接口进手写补充常量）。
+1. 端点：`openapi.json` 的 `paths`（生成物按后端显式唯一 `operationId` 转大写下划线命名，全路径含前缀；spec 未暴露的 `@Hidden` 接口进手写补充常量）。
 2. 参数类型：`@RequestBody XxxRequest` / `@RequestParam` / `@PathVariable` / `List<Entity>`（批量契约）。
 3. 返回包裹：项目响应包装类（如有 `ApiResult<T>`，成功 code 按项目约定），参照项目全局异常处理器现状（Grep `@RestControllerAdvice` / `ApiResult`，按项目既有模式）。
 4. 校验注解/切面：`@Valid`、jakarta validation（如有 `@NotBlank`/`@Size`/`@Pattern`/groups）、`@PreAuthorize`（权限码）、自定义校验。
@@ -100,7 +100,7 @@ class UserDetailResponse(JavaBaseModel):
 
 ### 步骤 3：端点常量（生成物）
 
-- 有 OpenAPI 快照：端点从 `generated/endpoints.py` 引用（`Endpoints.GET_ADMIN_USERS_BY_ID` / `POST_AUTH_LOGIN` 等，`METHOD + path` 机械命名，全路径含前缀），禁手写路径字符串，也不再维护端点配置树 / 点分 key。
+- 有 OpenAPI 快照：端点从 `generated/endpoints.py` 引用（`Endpoints.USERS_DETAIL` / `Endpoints.AUTH_LOGIN` 等，按后端显式 `operationId` 转大写下划线命名，全路径含前缀），禁手写路径字符串，也不再维护端点配置树 / 点分 key；只允许 GET / POST。
 - 接口落地纪律：后端改接口 → 导出 `openapi.json` 快照 → 重跑生成器 → `--check` 门禁挡过期生成物。
 - spec 未暴露的接口（`@Hidden` 等）：在生成物之外的手写文件登记并注明原因，不混进生成物。
 - 无 OpenAPI 的项目：按项目既有端点配置 / 常量形态维护。
@@ -112,7 +112,7 @@ AO（`ao/platform/user_ao.py`，示例，按项目实际替换）：
 ```python
 from typing import Any
 from ao.base_ao import BaseAO  # 示例：项目 AO 基类，按项目实际路径/类名替换
-from generated.endpoints import Endpoints  # 示例：OpenAPI 生成端点常量（METHOD_PATH 命名）
+from generated.endpoints import Endpoints  # 示例：OpenAPI 生成端点常量（operationId 大写下划线命名）
 
 
 class UserAO(BaseAO):
@@ -120,13 +120,13 @@ class UserAO(BaseAO):
 
     def create(self, request) -> Any:
         """创建用户。"""
-        return self._post(Endpoints.POST_PLATFORM_USER, json_data=request.to_payload())
+        return self._post(Endpoints.USERS_CREATE, json_data=request.to_payload())
 
     def page(self, request) -> Any:
-        return self._get(Endpoints.GET_PLATFORM_USER_PAGE, params=request.to_payload())
+        return self._get(Endpoints.USERS_LIST, params=request.to_payload())
 
     def delete(self, id_list: list[int]) -> Any:
-        return self._delete(Endpoints.DELETE_PLATFORM_USER, params={"idList": id_list})
+        return self._post(Endpoints.USERS_DELETE, json_data={"idList": id_list})
 ```
 
 Factory（`data/factories/platform/user_factory.py`，示例，按项目实际替换）：

@@ -163,7 +163,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 
 - general：角度清单/通用原理（默认轴）。
 - convention：项目规范条款，AGENTS.md / `.claude/rules/` / `.claude/pitfalls/`。
-- spec：设计文档条款，`docs/spec/` / `docs/requirements/` 中与改动相关的 story/基线（存在才读）。
+- spec：设计文档条款，`features/<epic>/<feature>/` 中与改动相关的 `spec.md` / `story-*.md`（存在才读）。
 - module_knowledge：模块历史知识，`docs/` 与 `.claude/memory/` 中该模块的踩坑/决策（命中才读，≤3 篇）。
 
 轴的存在性探测是确定性收集，读什么、信什么由审查员推理。带 convention/spec 轴的 finding 依据是项目拍过板的条款，优先级高于 general 直觉。

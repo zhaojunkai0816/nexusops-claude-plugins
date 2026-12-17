@@ -23,7 +23,7 @@ skills:
 - UI 契约门：UI story 先核对 `ui-states.json` 存在并通过 `ui:ui-states` 的 `validate`；缺失或校验失败不进编码。
 - 文案断言：以 `ui-states.json` / 项目文案常量为唯一期望源；无表先上抛。
 - 验收：链尾逐条 AC 对应用例，标覆盖 / 缺口 / 冗余；UI、E2E 型 AC 不得只被 API 用例覆盖。
-- 验收核对：先跑 `nexusops-autotest ac` 拿机器清单；有 `TEST-DESIGN.md` 时对照设计核验，无设计产物做整体覆盖核对，AC 全覆盖不强行造用例。
+- 验收核对：先跑项目契约工具的 trace（如 `scripts/features.py trace`）拿机器清单；有 `TEST-DESIGN.md` 时对照设计核验，无设计产物做整体覆盖核对，AC 全覆盖不强行造用例。
 - 质量门与变异门：按受影响集跑验收；变异门触发判据、schema、runner 契约与两个指标以 `autotest:test-design` 为准，分报变异覆盖率与检出率。
 - 业务链路矩阵：验收定稿且触达 UI / E2E 时按 `autotest:test-design` 产出，交调用方落盘（过程产物，不写回契约）。
 

@@ -16,13 +16,13 @@
 ## 编号规则
 
 - 域前缀先写入 `features/features.json` 的 `prefixes`，小写 2–5 位字母数字，全局唯一、不复用；一个域一个前缀，跨 epic 共享域只登记一次。
-- Story 号在所属前缀内分配，形如 `<prefix>-<NNN>`，三位补零，全小写；分配后不重排、不复用；取现有最大值 + 1。Story `id` 写在 contract.json 的 story 上，生成视图的文头由生成器写入。
+- Story 号在所属前缀内分配，形如 `<prefix>-<NNN>`，三位补零，全小写；分配后不重排、不复用；取现有最大值 + 1。Story `id` 写在 `story-*.md` frontmatter `metadata.id` 与 `contract.json` 的 story 上，两处必须一致。
 - AC 标签一律带 story ID 前缀；`grep <story-id>` 同时命中定义与代码引用。
 - 领域不变量用 `<prefix>-inv<n>`。
 - 域前缀不得取保留词 `AC`、`INV`、`D`、`ADR` 或 `PLAT`；跨域约束归权威域或 `PLAT-INV<n>`。
 - 禁裸 `INV-N` 和 `ADR-0007` 短号；必须带域前缀或完整日期制文件名。
 - 拆分或合并 story 时，旧 ID 标 `superseded` 废弃，新 story 取新号；已删 ID 永不复用。
-- JSON 里的枚举值一律小写（`primary_layer` 取 `unit` / `api` / `ui` / `e2e` / `db`）。
+- JSON 里的枚举值一律小写（`test.layer` 取 `unit` / `api` / `ui` / `e2e`）。
 
 ## 定义处与校验
 
@@ -34,14 +34,15 @@
 | ADR | ADR 文头 | `name: adr-YYYYMMDD-<slug>` |
 
 - `docs/domain/<域>.md` 跑 `nexusops-knowledge docs new domain --slug <域>` 建骨架。
-- 验收：`grep -rn "<ID>" features <code-root>` 必须同时命中定义处和引用处；生成视图 `story-*.md` 不作为定义处。
+- 验收：`grep -rn "<ID>" features <code-root>` 必须同时命中定义处和引用处；`story-*.md` 的 AC 标题是定义处。
 
 ## 测试层与引用
 
-- 每条 AC 只设一个主责层 `primary_layer`（`unit` / `api` / `ui` / `e2e` / `db` 之一）；不再写多值 `层级：`。
-- 测试引用 AC：用例名 / Allure 标题 / DisplayName 写全 AC ID，或使用 `@Ac` / `@pytest.mark.ac` / `acTest` 标注。
+- 每条 AC 只设一个测试层 `test.layer`（`unit` / `api` / `ui` / `e2e` 之一）；不再写多值 `层级：`。
+- 测试引用 AC：只用标注（`@Ac` / `@pytest.mark.ac` / `ac()`），只标本用例直接证明的 AC；标题、docstring 与散文注释不写 AC ID。
+- 前端实现侧用 JSDoc `@ac` 标签（如 `@ac iam-005-ac6 iam-005-ac7`）挂声明；Java 实现用 `@Ac` 注解。
 - 同一断言命题只有一个完整 owner；其他层只写本层独有事实，不重复主层断言；两层硬编码同一字面量才算重复。
-- 代码注释内容在前、ID 在尾；ID 写全，不写 URL；只标类或方法级的非显然规则。
+- 代码注释只写规则内容，不写 AC ID（AC 关联走标注 / `@ac` 标签）；ID 写全，不写 URL；只标类或方法级的非显然规则。
 
 ## 技术决策与 ADR
 
