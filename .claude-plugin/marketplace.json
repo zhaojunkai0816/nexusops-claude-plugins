@@ -98,7 +98,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "3.3.3"
+      "version": "3.3.4"
     },
     {
       "name": "observability",

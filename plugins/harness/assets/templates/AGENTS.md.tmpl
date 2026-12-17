@@ -32,7 +32,6 @@
 
 > 完整陷阱清单按栈分文件在 `.claude/pitfalls/`（按需读），红线精选 + 索引在 `.claude/rules/known-bad-patterns.md`（自动加载）。两者若无则删本行。
 
-<!-- code-review-graph MCP tools -->
 ## MCP Tools: code-review-graph
 
 > Structural exploration: load `code-review-graph:explore-codebase` first, pass `repo_root` explicitly, `ToolSearch` deferred CRG tools; if CRG is unavailable, fall back to Grep/Read and state why.
@@ -78,7 +77,6 @@ gives you structural context (callers, dependents, test coverage) that file sear
 2. Use `detect_changes_tool` for code review.
 3. Use `get_affected_flows_tool` to understand impact.
 4. Use `query_graph_tool` pattern="tests_for" to check coverage.
-<!-- /code-review-graph MCP tools -->
 
 ## 本地开发
 
