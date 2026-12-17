@@ -34,7 +34,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 
 - 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:project-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准。格式基线：标题不跳级、引用可解析；块长、括号、小节长度按语感判，机检只定位计数；过程产物指 `.claude/specs|todo|plans|reports`。
 - 覆盖分析扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号，对照 `docs/services/` 契约语义与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本为准，不算文档缺口。
-- 语义评审默认关；用户要求或变更面大时提议，跑前报预估量。开启时逐篇读正文加一跳引用，只报矛盾、过期、双真相源、越界四类，`confirmed` 文档只给 diff。
+- 语义评审每次全量执行，不设开关，跑前报预估量；逐篇读正文加一跳引用，不抽样，只报矛盾、过期、双真相源、越界四类，`confirmed` 文档只给 diff。
 
 产出 `.claude/reports/harness/knowledge/audit-<YYYYMMDD>/`：
 

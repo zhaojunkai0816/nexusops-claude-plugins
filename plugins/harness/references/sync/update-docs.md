@@ -144,7 +144,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/prose_candidates.py --root <项目根>
 
 ### 语义评审
 
-按需，不默认跑。三层分工：结构检查（`docs check`）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾/与裁定相反」。只对变更文档做，只列清单不自动改：
+每次执行，不设开关。三层分工：结构检查（`docs check`）管「写得对不对」，漂移检测（`docs drift`）管「素材变没变」，语义评审管「说法自相矛盾/与裁定相反」。只对变更文档做，只列清单不自动改：
 
 - 取变更集：`git diff --name-only HEAD -- docs/` 合并未跟踪新文档（`git ls-files --others --exclude-standard -- docs/`）；用户点名路径以点名为准。
 - 每篇变更文档读正文 + frontmatter，再 Grep 引用它的文档与被它引用的 ADR/rules。只读一跳，不递归。

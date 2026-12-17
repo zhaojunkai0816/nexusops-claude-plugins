@@ -4,7 +4,7 @@
 
 - 用 TodoWrite 按阶段建清单：preflight → scan → classify → confirm → apply → verify，进入置 in_progress、完成置 completed。
 - 默认只出方案（dry-run）：真相层（ADR、需求、规则）逐项确认，缓存层（topics、backlog、memory、todo）可分批但每项带证据；过程产物先蒸馏后删除。
-- 理解 `$ARGUMENTS`：点名载体（如「只清 memory」「先看 ADR」）就只扫这些，没说按全量；说「直接删 / 执行」也先过确认门；点名年龄阈值或语义评审才用，没说按脚本默认年龄、不做语义评审；范围说不清用 AskUserQuestion 问一次。
+- 理解 `$ARGUMENTS`：点名载体（如「只清 memory」「先看 ADR」）就只扫这些，没说按全量；说「直接删 / 执行」也先过确认门；点名年龄阈值才用，没说按脚本默认年龄；语义核对每次全量执行，不设开关；范围说不清用 AskUserQuestion 问一次。
 - 开跑先预告决策点：删除与合并项、真相层逐项、是否写盘；收尾给下一步精确命令。
 
 ## 不做（转交）
@@ -62,7 +62,7 @@ nexusops-knowledge 不可用时先装（需 ≥ 0.1.0，含 `scan` 命令）。�
 ### 分类与取证
 
 - 强信号条目核对存活指针后进入待确认。
-- `review` 条目 Read 正文并按四问决策树核。用户要求语义核对时只对 topics、backlog 做一跳引用对照（被引方、引用方、ADR、rules），不递归、不评代码正确性。
+- `review` 条目 Read 正文并按四问决策树核。语义核对每次全量执行，不设开关：对 topics、backlog 做一跳引用对照（被引方、引用方、ADR、rules），不递归、不评代码正确性。
 - 每条给 `path`、证据、建议动作与 `survivor`（事实去哪儿了，删除项必填）。
 
 ### 确认
