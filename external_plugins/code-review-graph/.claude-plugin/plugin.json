@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "code-review-graph",
+  "version": "2.4.0",
+  "description": "code-review-graph 官方 skill 集（7 个）：用代码图谱探索代码库、变更与 PR 审查、调试排障、安全重构、建图维护；读取端配合 CRG CLI/MCP 使用",
+  "author": {
+    "name": "Tirth",
+    "url": "https://github.com/tirth8205"
+  }
+}

@@ -89,7 +89,7 @@
 /plugin install go@nexusops-plugins --scope project       # Go
 ```
 
-**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。唯一适合用户级常开的是 `harness`（它就是设计成跨项目采集观测的）。
+**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是 `harness`（设计成跨项目采集观测）与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
 
 ### 1.4 让项目记住（推荐）
 
@@ -387,12 +387,15 @@ claude plugin update harness@nexusops-plugins -s project
 
 ### 3.13 代码图谱
 
+本插件收录官方 `code-review-graph` 的 7 个场景 skill；图谱接入与维护走官方 CLI：
+
 ```text
-/code-review-graph:setup     # 首次在项目里建图
-/code-review-graph:doctor    # 图谱不新鲜 / 查不到东西时诊断
+code-review-graph install     # 首次接入（MCP 配置 / hooks / 指令注入）
+code-review-graph build       # 首次全量建图
+code-review-graph status      # 查看图谱状态
 ```
 
-建图后提交会自动增量更新。之后直接问「谁调用了这个方法」「改这个接口影响哪些页面」，Claude 会用图谱回答。
+接入后直接问「谁调用了这个方法」「改这个接口影响哪些页面」，Claude 会按场景自动触发图谱 skill（探索 / 变更审查 / PR 审查 / 调试 / 重构 / 建图）。多仓工作区调 MCP 工具须显式传 `repo_root=<仓库绝对路径>`，注意事项见项目 `AGENTS.md`。
 
 ### 3.14 会话太长 / 要换人接手
 
@@ -443,8 +446,6 @@ claude plugin update harness@nexusops-plugins -s project
 | `/harness:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
-| `/code-review-graph:setup` | 首次建图 | 项目还没接代码图谱 |
-| `/code-review-graph:doctor` | 图谱诊断 | 图谱过期、查不到结果 |
 | `/guardian:handoff` | 生成交接 | 会话中断、换人、续做 |
 | `/guardian:status` | 守卫看板 | 看失败循环 / 预算 / 日志 |
 | `/refactor:init` | 重构规范初始化 | 第一次在项目里做重构 |
@@ -581,7 +582,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| code-review-graph | 代码知识图谱：提交增量更新、影响面 / 调用链查询 |
+| code-review-graph | 官方代码图谱 skill 集（7 个场景）：探索、变更 / PR 审查、调试、重构、建图；接入走 CLI |
 | guardian | 过程守卫：失败循环、并发写冲突、上下文水位、交接、hook 观测 |
 | dashboard | 项目驾驶舱：`/dashboard` 启动本地网页（总览、覆盖率、门禁流水、观测） |
 | multica | Multica 平台操作契约与接入建模 |

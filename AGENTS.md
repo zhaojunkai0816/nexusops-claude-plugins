@@ -24,10 +24,11 @@ nexusops-plugins/
 
 ## 架构：三层
 
-- **基础设施（hook 型）**：`code-review-graph`（增量图谱 + 提交更新日志）、`observability`（跨项目观测采集：全事件快照、模式提炼与进程内补采，写全局台账）、`guardian`（hook + mod：会话运行时守护与接续——失败循环哨兵、并发写冲突硬门、上下文水位与强制交接、hook 日志）。
+- **基础设施（hook 型）**：`observability`（跨项目观测采集：全事件快照、模式提炼与进程内补采，写全局台账）、`guardian`（hook + mod：会话运行时守护与接续——失败循环哨兵、并发写冲突硬门、上下文水位与强制交接、hook 日志）。
 - **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm（成熟度模型）/ harness（harness 工程化、知识库、观测报告、协作规范）。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘；观测交 `harness:observation`。
 - **项目入口（mod 型）**：`dashboard`——`/dashboard` 启动并打开 NexusOps 项目驾驶舱（覆盖率台账 UI），服务随会话退出。
+- **第三方收录**：`external_plugins/<name>/`，原样收录官方 skill 集（如 `code-review-graph` 官方 7 个图谱场景 skill，图谱接入走官方 CLI `code-review-graph install`）。
 
 插件全表见 `.claude-plugin/marketplace.json`；形态判据见 `docs/domain/plugin-forms-and-visibility.md`。
 
@@ -84,6 +85,13 @@ nexusops-plugins/
 
 提交信息中文 + conventional-commits（`feat` / `fix` / `docs` / `chore`）；单提交发版、hook 硬门、署名与会话 id 注入见 [`plugin-development.md`](.claude/rules/plugin-development.md)「提交规范」。
 
-## 代码访问
+## 代码访问（code-review-graph）
 
-理解 / 查找代码优先用 CRG MCP（`mcp__code-review-graph__*`，显式传 `repo_root`）；MCP 未接入用 `code-review-graph` CLI 读同一图谱。`repo_root` 见 `project.yaml` 的 `nexusops.code_review_graph`（缺省项目根）与 `project.local.yaml`。
+理解 / 查找代码优先用 CRG 图谱；场景 skill 见 `external_plugins/code-review-graph/skills/`（`explore-codebase` / `review-changes` / `review-delta` / `review-pr` / `debug-issue` / `refactor-safely` / `build-graph`）。
+
+- 图谱接入与维护走官方 CLI：`code-review-graph install`（MCP 配置 / hooks / 指令注入）、`build`（首次全量）、`update`（增量）、`status`。本仓图谱在 `.code-review-graph/graph.db`。
+- 调任何 CRG MCP 工具（`mcp__code-review-graph__*`）显式传 `repo_root=<仓库绝对路径>`；不传时 MCP server 连工作区根空库，返回「源码片段 + 0 nodes」。例外：`cross_repo_search_tool` / `list_repos_tool`。`repo_root` 见 `project.yaml` 的 `nexusops.code_review_graph`（缺省项目根）与 `project.local.yaml`。
+- CRG MCP 工具是 deferred：先 ToolSearch 载入再调；未接入或调用失败回退 Grep/Read 并注明原因。
+- 图谱新鲜度：图谱只含已提交改动（或已 `update` 的改动）；查未提交改动前先 `code-review-graph update --repo <仓库路径>`。
+- 图谱只缩小阅读范围，动手前仍要读实现与测试；图谱与源码不一致时以源码为准。
+- 未提交 / 重开会话等 MCP 配置变更后需重启会话才生效。

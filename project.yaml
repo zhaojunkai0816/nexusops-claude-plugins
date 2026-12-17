@@ -3,7 +3,7 @@
 # 规则豁免由 scripts/repo-lint.py 与 nexusops-knowledge docs check 共读同一份。
 
 nexusops:
-  # code-review-graph 写入端：提交后增量更新图谱（读取端 MCP 配置在项目 .mcp.json）
+  # CRG 图谱仓库路径约定（repo_root 解析；图谱接入走官方 code-review-graph CLI）
   code_review_graph:
     enabled: true
   # guardian 主工作区写门：本仓主检出是集成检出，写项目内文件前先派生 worktree

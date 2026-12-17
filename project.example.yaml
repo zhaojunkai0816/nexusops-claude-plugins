@@ -105,9 +105,9 @@ nexusops:
     #   examples: autotest/tests/mutation/examples
     #   runner: ""
 
-  # ⑧ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
+  # ⑧ CRG 代码图谱仓库约定（repo_root 解析；图谱接入与维护走官方 code-review-graph CLI）
   code_review_graph:
-    enabled: false                # true 才装 post-commit hook、提交即增量更新图谱
+    enabled: false                # true 表示本项目使用 CRG 图谱约定
     # repos: [repo-a, repo-b]     # 多仓工作区：子仓库目录名列表；省略 = 单仓
     # workspace_root: ""          # 多仓父路径；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
     # repo_root: ""               # 单仓仓库路径覆盖；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）

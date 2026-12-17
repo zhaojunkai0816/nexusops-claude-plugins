@@ -181,7 +181,7 @@ def clone_upstream(meta, no_mirror):
     print(f"    克隆 {clone_url}")
     try:
         subprocess.run(
-            ["git", "clone", "--depth", "1", clone_url, str(tmp)],
+            ["git", "clone", "--depth", "1", "--branch", meta["upstream_ref"], clone_url, str(tmp)],
             check=True,
             capture_output=True,
             timeout=CLONE_TIMEOUT,

@@ -6,12 +6,6 @@
   },
   "plugins": [
     {
-      "name": "code-review-graph",
-      "source": "./plugins/code-review-graph",
-      "description": "代码图谱自动化基础设施：git 提交即增量更新图谱（post-commit hook，更新记日志）+ setup/doctor 入口 command（手动触发） + 使用手册 skill（CLI/MCP 查询方法论）。依赖项目已建图谱",
-      "version": "3.0.4"
-    },
-    {
       "name": "mysql",
       "source": "./plugins/mysql",
       "description": "MySQL 查询通道（CLI skill，零常驻进程）：表结构/元数据查询与只读 SQL 执行（建议只读账号）。连接信息只放项目 project.local.yaml，不进仓库；库表设计与零停机迁移方法论归 db 插件",
@@ -206,7 +200,7 @@
     {
       "name": "architecture",
       "source": "./plugins/architecture",
-      "description": "架构理解与建模方法论 skill：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达，结构化证据源归 CRG",
+      "description": "架构理解与建模方法论 skill：证据驱动的现状建模/C4/流程/依赖影响/部署拓扑/演进规划/风险评审/遗留系统/干系人视图/架构健康。图格式与交付复用 diagramming 插件；补 agile-dev:architect 架构表达",
       "version": "1.1.3"
     },
     {
@@ -279,6 +273,12 @@
           ]
         }
       }
+    },
+    {
+      "name": "code-review-graph",
+      "source": "./external_plugins/code-review-graph",
+      "description": "code-review-graph 官方 skill 集（7 个）：用代码图谱探索代码库、变更与 PR 审查、调试排障、安全重构、建图维护；读取端配合 CRG CLI/MCP 使用",
+      "version": "2.4.0"
     },
     {
       "name": "ui-ux-pro-max",
